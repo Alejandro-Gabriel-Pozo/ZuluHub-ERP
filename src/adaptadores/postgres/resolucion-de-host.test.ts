@@ -16,6 +16,7 @@ const servible: HostServible = {
   superficie: "APP",
   duenio: { tipo: "MARCA", marcaId: marcaComercialId("m1") },
   marcaId: marcaComercialId("m1"),
+  empresaUnicaDeLaMarca: null,
 };
 
 function conLectura(respuesta: HostServible | null) {

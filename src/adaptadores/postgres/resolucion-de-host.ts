@@ -45,7 +45,7 @@ export function pedidoServible(
  *
  *  - Un host que no normaliza (`normalizarHost`: IP, puerto fuera de rango, no ASCII, etiquetas largas…)
  *    responde `ok(null)` SIN tocar la base: igual que uno desconocido, y sin consulta que se note.
- *  - Todo lo demás es UNA consulta (`LecturaPublicaDeMarcas.resolverHost`) que devuelve el host o nada:
+ *  - Todo lo demás es UNA consulta (`LecturaPublicaDeMarcas.resolverHost`; un host de carta de una marca suma la cuenta de sus empresas, DEC-CAT-051) que devuelve el host o nada:
  *    el motivo por el que no se sirve no sale de acá (sin oráculo).
  *  - No guarda nada entre llamadas. Cachear la respuesta (hasta 60 s por instancia, §B.2.3) es decisión
  *    de la puerta web (M9), que además tiene que cachear también el `null`.

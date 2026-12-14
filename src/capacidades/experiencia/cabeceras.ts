@@ -68,20 +68,23 @@ export function politicaDeContenido(nonce: string): string {
 }
 
 /**
- * De quién es el host que responde: de una marca (host COMPARTIDO por todas sus empresas) o de una empresa (host dedicado,
- * el dominio propio). Es el mismo valor que `DuenioDeLaPuerta["tipo"]`; se repite acá solo para no importar `puerta.ts` (que importa este archivo).
+ * De quién es el host que responde, para la regla de indexación: de una marca (host COMPARTIDO por todas sus empresas), de una marca de cliente que tiene UNA sola empresa (DEC-CAT-051: su dominio
+ * propio, registrado a nombre de la marca) o de una empresa (host dedicado). Lo traduce `duenioParaIndexar` de `puerta.ts` (que importa este archivo).
  */
-export type TipoDeDuenioDeHost = "MARCA" | "EMPRESA";
+export type TipoDeDuenioDeHost = "MARCA" | "MARCA_DE_UNA_EMPRESA" | "EMPRESA";
 
 /**
  * Si la carta se deja indexar según de quién es el host. ÚNICO lugar de esta regla (la cabecera `X-Robots-Tag`, la etiqueta `<meta robots>`, `robots.txt` y `sitemap.xml` salen de `esIndexable`).
  * Dueño, 16/11/2026: las cartas del host compartido (`MARCA`) siguen «no indexar». Dueño, 14/12/2026 (DEC-CAT-050, «2 y el portal también»): las cartas y el portal de una empresa con DOMINIO PROPIO
  * (`EMPRESA`) se indexan. Un host de dueño `EMPRESA` solo llega acá si su dominio está ACTIVO: la puerta pública no resuelve otro (`resolucion_de_host`, migración 0007), así que «dominio propio activo»
- * ya lo garantiza la resolución. Previene: indexar por error las cartas del host compartido (códigos largos, duplicados con el dominio propio, cartas que el cliente quiso discretas).
+ * ya lo garantiza la resolución. DEC-CAT-051 (amplía DEC-CAT-050): el alta de un cliente dedicado registra su dominio a nombre de la MARCA del cliente, no de la empresa; ese host se indexa
+ * si la marca NO es la principal y tiene EXACTAMENTE una empresa (`MARCA_DE_UNA_EMPRESA`, lo calcula la resolución). La marca principal, una marca con varias empresas (un revendedor) o sin
+ * dato siguen cerradas. Previene: indexar por error las cartas del host compartido (códigos largos, duplicados con el dominio propio, cartas que el cliente quiso discretas).
  */
 export const CARTA_INDEXABLE_SEGUN_DUENIO: Readonly<Record<TipoDeDuenioDeHost, boolean>> =
   Object.freeze({
     MARCA: false,
+    MARCA_DE_UNA_EMPRESA: true,
     EMPRESA: true,
   });
 

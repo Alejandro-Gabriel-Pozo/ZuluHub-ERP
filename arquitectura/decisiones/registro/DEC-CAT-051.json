@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-051",
+  "fecha": "2026-12-14",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El dominio propio que el alta de un cliente dedicado registra a nombre de la marca del cliente se indexa si esa marca no es la principal y tiene exactamente una empresa.",
+  "que_cambia": "carta.hotelesdelneuquen.com.ar (dominio de la marca hdn, una sola empresa) pasa a indexarse como un dominio de empresa: robots.txt con Allow, sitemap con sus cartas y portal sin noindex. La marca principal, una marca con varias empresas o fuera de producción siguen cerradas. Amplía DEC-CAT-050.",
+  "donde": "Pedido del orquestador, 14/12/2026 (HDN desplegado seguía noindex: su dominio tiene dueño marca, no empresa); cabeceras.ts (MARCA_DE_UNA_EMPRESA), puerta.ts (duenioParaIndexar), lecturas.ts de marcas (empresaUnicaDeLaMarca) y buscadores.ts."
+}

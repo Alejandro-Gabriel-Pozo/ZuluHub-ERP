@@ -84,6 +84,29 @@ describe("armarFuenteDePuertas.consultarHost", () => {
     });
   });
 
+  it("DEC-CAT-051: un host de marca con su única empresa la pasa como `empresaUnica`; sin ella (null o ausente), el dueño MARCA de siempre", async () => {
+    const conUnica = (empresaUnicaDeLaMarca: unknown) =>
+      ({
+        ...resuelto,
+        superficie: "CARTA",
+        duenio: { tipo: "MARCA", marcaId: "marca-a" },
+        empresaUnicaDeLaMarca,
+      }) as unknown as HostResuelto;
+    const consultar = async (valor: unknown) =>
+      armar(
+        () => Promise.resolve(ok(conUnica(valor))),
+        () => Promise.resolve(ok(null)),
+      ).fuente.consultarHost("carta.a.test", "CARTA");
+    expect(await consultar("empresa-1")).toEqual({
+      ok: true,
+      valor: { marcaId: "marca-a", duenio: { tipo: "MARCA", empresaUnica: "empresa-1" } },
+    });
+    for (const nada of [null, undefined]) {
+      const r = await consultar(nada);
+      expect(r.ok && r.valor !== null && Object.keys(r.valor.duenio)).toEqual(["tipo"]);
+    }
+  });
+
   it("el host que no se sirve es ok(null), sin leer la marca", async () => {
     const { fuente, pedidos } = armar(
       () => Promise.resolve(ok(null)),

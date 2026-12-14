@@ -107,6 +107,7 @@ export function crearPuertaFalsa(): PuertaFalsa {
         superficie: fila[1],
         duenio: { tipo: "MARCA", marcaId: fila[2].id },
         marcaId: fila[2].id,
+        empresaUnicaDeLaMarca: null,
       };
       return Promise.resolve(ok(resuelto));
     },
