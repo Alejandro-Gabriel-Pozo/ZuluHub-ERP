@@ -16,6 +16,9 @@ import {
   visibilidadDeLaCarta,
   type VisibilidadDeLaCarta,
 } from "../casos-de-uso/visibilidad-de-la-carta";
+import type { OrdenLeidoDeSeccion, PlatoParaLaCarta } from "../persistencia/lector-de-carta";
+import type { ProductoLeidoSinSeccion } from "../persistencia/productos-para-la-carta";
+import type { FamiliaLeidaParaRenglones } from "../persistencia/repositorio-de-orden-de-carta";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 
 type R<S> = Resultado<S, ErrorDeCatalogo>;
@@ -69,6 +72,29 @@ export type ProductoOcultoParaAdministrar = Readonly<{
 export type ProductoFueraDeLaCarta = Readonly<{ productoId: string }>;
 
 /**
+ * Lo que lee la lista de platos de «Carta en línea» (DEC-CAT-048), en FILAS: qué renglones tiene cada sección, en qué orden, a qué precio y si están ocultos lo decide la composición
+ * con las reglas únicas del dominio (`renglonesDeSeccion`, `renglonesEnSuOrden`, `ocultoPor`, `listaDePreciosParaLaCarta`), porque una consulta no importa el dominio (ADR-005).
+ */
+export type PlatosDeLaCartaLeidos = Readonly<{
+  /** Las secciones de la empresa en el orden de la carta, con el modo y la versión de su orden. */
+  secciones: readonly Readonly<{
+    id: string;
+    nombre: string;
+    activa: boolean;
+    orden: OrdenLeidoDeSeccion | null;
+  }>[];
+  /** Los productos activos que se venden, por nombre. */
+  platos: readonly PlatoParaLaCarta[];
+  familias: readonly FamiliaLeidaParaRenglones[];
+  /** Lo oculto en toda la empresa (`sucursalId` `null`) o en la sucursal de la carta. */
+  ocultos: readonly Readonly<{ productoId: string; sucursalId: string | null }>[];
+  /** Grupos, precios y foto de los platos de la sección pedida (o de los sin sección); vacío si no se pidió ninguna. */
+  paraLaCarta: readonly ProductoLeidoSinSeccion[];
+  /** Las cuentas de imagen activas de la empresa: una foto de otra cuenta no se muestra (la regla del logo y de la carta pública). */
+  cuentasDeImagen: readonly string[];
+}>;
+
+/**
  * Las consultas de la carta (carta real §6.2), de solo lectura: cada una pide `vidrieras.ver` (los tres roles). El operador solo mira SUS locales (alcance):
  * una sucursal fuera de su alcance es indistinguible de una inexistente en el error (`SUCURSAL_FUERA_DE_ALCANCE`). Lo de otra empresa no se ve nunca.
  */
@@ -91,6 +117,66 @@ export function crearConsultasDeCarta(d: DependenciasDeConsultasDeCatalogo) {
     );
 
   return {
+    /**
+     * Los platos de la carta de una sucursal (DEC-CAT-048), para la lista por secciones de «Carta en línea». Pide `productos.ver` (lo que se lee son productos; la pantalla ya exigió
+     * `vidrieras.ver`) y que la sucursal esté en el alcance de quien pide y exista en la empresa. `seccionId`: la sección elegida, `null` = los sin sección, ausente = ninguna (solo las
+     * cantidades). Una sección ajena o inexistente no trae nada de más: sus platos no son de la empresa. Es una LECTURA: no escribe ni audita.
+     */
+    verPlatosDeLaCarta: (
+      contexto: ContextoOperativo,
+      entrada: Readonly<{ sucursalId: string; seccionId?: string | null }>,
+    ): Promise<R<PlatosDeLaCartaLeidos>> =>
+      d.transacciones.ejecutar(
+        { contexto, aislamiento: "read committed", soloLectura: true },
+        async (tx): Promise<R<PlatosDeLaCartaLeidos>> => {
+          const permiso = await exigirAccion(
+            d.reglas,
+            DECLARACIONES_DE_CONSULTAS.verPlatosDeLaCarta.accion,
+            () => tx.autorizacion.delActor(contexto),
+          );
+          if (!permiso.ok) return permiso;
+          if (!FORMA_DE_UUID.test(entrada.sucursalId)) return err("SUCURSAL_NO_ENCONTRADA");
+          const sucursal = sucursalId(entrada.sucursalId);
+          const dentro = exigirSucursal(
+            await tx.autorizacion.sucursalesDelActor(contexto),
+            sucursal,
+          );
+          if (!dentro.ok) return dentro;
+          if ((await tx.sucursales.obtener(contexto.empresaId, sucursal)) === null)
+            return err("SUCURSAL_NO_ENCONTRADA");
+          const { empresaId } = contexto;
+          const secciones = await tx.seccionesDeCarta.todas(empresaId);
+          const ordenes = await tx.lectorDeCarta.ordenesDeSecciones(empresaId);
+          const platos = await tx.lectorDeCarta.platos(empresaId);
+          const familias = await tx.familias.familiasConMiembros(empresaId);
+          const ocultos = (await tx.disponibilidadDeProductos.delLocal(empresaId, sucursal))
+            .filter((f) => f.oculto)
+            .map((f) => ({ productoId: f.productoId, sucursalId: f.sucursalId }));
+          const pedida = entrada.seccionId;
+          const deLaPedida =
+            pedida === undefined ? [] : platos.filter((p) => p.seccionId === pedida);
+          const paraLaCarta = await tx.lectorDeCarta.paraLaCarta(
+            empresaId,
+            sucursal,
+            deLaPedida.map((p) => p.id),
+            contexto.ahora,
+          );
+          return ok({
+            secciones: secciones.map((x) => ({
+              id: x.id,
+              nombre: x.nombre,
+              activa: x.activa,
+              orden: ordenes.find((o) => o.seccionId === x.id) ?? null,
+            })),
+            platos,
+            familias,
+            ocultos,
+            paraLaCarta,
+            cuentasDeImagen: (await tx.cuentasDeImagen.activas(empresaId)).map((x) => x.cuenta),
+          });
+        },
+      ),
+
     /** La carta de una sucursal (o «no hay»), cuántos productos saldrían y cuántos faltan y por qué. */
     verCartaPublica: (
       contexto: ContextoOperativo,

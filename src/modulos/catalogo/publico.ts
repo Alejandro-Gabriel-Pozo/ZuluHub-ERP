@@ -156,7 +156,9 @@ export type {
 export { esUuid, seccionDeCartaId, cartaPublicaId } from "./dominio/identificadores";
 export {
   renglonesDeSeccion,
+  renglonesEnSuOrden,
   validarOrdenPedido,
+  type Renglon,
   type TipoDeRenglon,
   type ErrorDeOrdenPedido,
 } from "./dominio/renglones-de-seccion";
@@ -213,7 +215,8 @@ export type {
   PrecioLeido,
   ProductoLeido,
 } from "./dominio/carta-publicada";
-export { armarVidrieraPublicada } from "./dominio/carta-publicada";
+export { armarVidrieraPublicada, listaDePreciosParaLaCarta } from "./dominio/carta-publicada";
+export type { PlatosDeLaCartaLeidos } from "./consultas/consultas-de-carta";
 export {
   crearLecturaPublicaDeCartas,
   type LecturaPublicaDeCartas,

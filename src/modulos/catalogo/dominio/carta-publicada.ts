@@ -29,7 +29,10 @@ import {
 } from "./carta-publica";
 import { claveDeNombre } from "../../../primitivas/texto/nombre-de-producto";
 import type { FormaDeLaFamiliaEnLaCarta } from "../../../capacidades/experiencia/vidriera/formas-de-familia";
-import { listaDePreciosDelProducto } from "../../../capacidades/experiencia/vidriera/precios";
+import {
+  listaDePreciosDelProducto,
+  type ListaDePrecios,
+} from "../../../capacidades/experiencia/vidriera/precios";
 import { ordenarPorMayorPrecio } from "../../../capacidades/experiencia/vidriera/orden-de-miembros-por-precio";
 import { formaDeFamilia } from "./forma-de-familia";
 import { filaConPrecio } from "./fila-con-precio";
@@ -198,7 +201,7 @@ function gruposConRecargos(
  */
 /** Una foto de una cuenta no declarada (o retirada) NO se muestra: la misma regla del logo (`armarDestino`, defensa en profundidad). */
 function fotoPublicada(
-  p: ProductoLeido,
+  p: Omit<ProductoLeido, "seccionId">,
   cuentasDeImagen: readonly string[],
 ): ProductoPublicado["foto"] {
   if (p.foto === null) return null;
@@ -206,7 +209,10 @@ function fotoPublicada(
   return { partes: p.foto, alt: null, visible: p.fotoVisible };
 }
 
-function productoPublicado(p: ProductoLeido, cuentas: readonly string[]): ProductoPublicado | null {
+function productoPublicado(
+  p: Omit<ProductoLeido, "seccionId">,
+  cuentas: readonly string[],
+): ProductoPublicado | null {
   const variante = p.grupos.find((g) => g.clase === "VARIANTE");
   let precioBase: string;
   let tamanos: readonly OpcionConRecargo[] = [];
@@ -231,6 +237,19 @@ function productoPublicado(p: ProductoLeido, cuentas: readonly string[]): Produc
     obligatorios: gruposConRecargos(p.grupos, (g) => g.clase !== "VARIANTE" && g.esObligatorio),
     adicionales: gruposConRecargos(p.grupos, (g) => g.clase !== "VARIANTE" && !g.esObligatorio),
   };
+}
+
+/**
+ * El precio de lista de UN producto en la carta de una sucursal, con la MISMA regla que la carta pública (DEC-CAT-036: base o tamaños, más el menor recargo obligatorio): lo usa la lista de
+ * platos de «Carta en línea» (DEC-CAT-048), también para los ocultos. `null` si no tiene precio para la carta (o un dato malo no deja calcularlo): la pantalla dice «Sin precio».
+ */
+export function listaDePreciosParaLaCarta(
+  p: Omit<ProductoLeido, "seccionId">,
+): ListaDePrecios | null {
+  const publicado = productoPublicado(p, []);
+  if (publicado === null) return null;
+  const lista = listaDePreciosDelProducto(publicado);
+  return lista.ok ? lista.valor : null;
 }
 
 /**
