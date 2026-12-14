@@ -13,6 +13,7 @@ import {
   metadatosDePagina,
   type EntradaDeMetadatos,
 } from "./metadatos";
+import { texto } from "../vocabulario/vocabulario";
 
 const CARTA = {
   tipo: "CARTA",
@@ -110,19 +111,30 @@ describe("metadatosDePagina: espacios sobrantes y largo justo", () => {
 });
 
 describe("metadatosDePagina: el portal", () => {
+  // El título de la página lo resuelve el servidor del portal con el vocabulario y el nombre del sitio (DEC-CAT-055), como acá.
+  const tituloDePagina = texto({}, "portal.titulo_de_pagina", { sitio: "Hostería Los Andes" });
   const portal = (linea: string, lugares: readonly string[]) =>
-    ({ tipo: "PORTAL", titulo: "  Elegí dónde ir  ", linea, lugares }) as const;
+    ({ tipo: "PORTAL", tituloDePagina, linea, lugares }) as const;
 
-  it("el título lleva el del portal sin espacios sobrantes y el sitio; se indexa con la misma regla que la carta (DEC-CAT-050)", () => {
+  it("el título es exactamente «Cartas de {sitio}» (DEC-CAT-055); se indexa con la misma regla que la carta (DEC-CAT-050)", () => {
     const abierto = metadatosDePagina(
       base({ pagina: portal("Nuestros restaurantes", ["Norte"]), superficieIndexable: true }),
     );
-    expect(abierto.titulo).toBe("Elegí dónde ir · Hostería Los Andes");
+    expect(abierto.titulo).toBe("Cartas de Hostería Los Andes");
     expect(abierto.indexable).toBe(true);
     const cerrado = metadatosDePagina(
       base({ pagina: portal("Nuestros restaurantes", ["Norte"]), superficieIndexable: false }),
     );
     expect(cerrado.indexable).toBe(false);
+  });
+
+  it("un sitio de nombre largo se corta en el máximo, con «…»", () => {
+    const largo = texto({}, "portal.titulo_de_pagina", { sitio: "S".repeat(80) });
+    const m = metadatosDePagina(
+      base({ pagina: { ...portal("Línea", []), tituloDePagina: largo } }),
+    );
+    expect([...m.titulo].length).toBe(LARGO_DEL_TITULO_DE_PAGINA);
+    expect(m.titulo.endsWith("…")).toBe(true);
   });
 
   it("la descripción sale del dato: «{línea}: {lugares}.», sin repetir lugares ni espacios sobrantes", () => {
