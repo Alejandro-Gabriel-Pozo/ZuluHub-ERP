@@ -724,6 +724,37 @@ describe("armarVistaDeVidriera: el modelo efectivo (L1 del Libro)", () => {
   it("Cuadrícula sin ninguna foto visible cae a Lista aunque su perilla esté encendida", () => {
     expect(con("CUADRICULA", ["vidriera_modelo_cuadricula"])).toBe("LISTA");
   });
+
+  it("Cuadrícula con una foto VISIBLE se dibuja Cuadrícula; con la foto oculta, Lista", () => {
+    const base = publicada(CAFETERIA);
+    const conFoto = (visible: boolean) => {
+      const [primera, ...resto] = base.secciones;
+      const [uno, ...otros] = primera!.productos;
+      const foto = {
+        partes: {
+          proveedor: "CLOUDINARY",
+          cuenta: "demo",
+          idPublico: "fotos/cafe",
+          version: "1700000000",
+          extension: "jpg",
+        },
+        alt: null,
+        visible,
+      } as const;
+      return armarVistaDeVidriera(
+        {
+          ...base,
+          identidad: { ...base.identidad, modelo: "CUADRICULA" },
+          perillasDeModelo: ["vidriera_modelo_cuadricula"],
+          cuentasDeImagen: ["demo"],
+          secciones: [{ ...primera!, productos: [{ ...uno!, foto }, ...otros] }, ...resto],
+        },
+        "/c",
+      ).modelo;
+    };
+    expect(conFoto(true)).toBe("CUADRICULA");
+    expect(conFoto(false)).toBe("LISTA");
+  });
 });
 
 describe("la descripción de la opción y la guía llegan de la lectura", () => {
