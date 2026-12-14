@@ -71,5 +71,8 @@ describe("senalesDelHuesped", () => {
   it("alcanza con una sola señal", () => {
     expect(hayAlgunaSenal(senalesDelHuesped({ email: "a@b" }))).toBe(true);
     expect(hayAlgunaSenal(senalesDelHuesped({ telefono: "299 4123456" }))).toBe(true);
+    expect(
+      hayAlgunaSenal(senalesDelHuesped({ documentoTipo: "DNI", documentoNumero: "30123456" })),
+    ).toBe(true);
   });
 });

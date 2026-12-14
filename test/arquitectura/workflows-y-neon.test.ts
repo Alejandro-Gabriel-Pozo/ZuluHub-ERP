@@ -36,7 +36,8 @@ const CON_CADENA_DEL_DUENO: readonly string[] = [
   "cargar-carta-de-cliente.yml",
   // Cuarto flujo de un cliente con base propia (dueño, 01/12/2026, «Si»; sin NEON_API_KEY ni snapshot: los ajustes son solo inserción y reversibles): enciende las perillas del plan con el login temporal del rol de plataforma.
   "alta-de-cliente.yml",
-  // Séptimo flujo de un cliente con base propia (copia de seguridad a demanda, pendiente el «mergeá» del dueño: ver CLAUDE.md): de SOLO
+  // Séptimo flujo de un cliente con base propia (copia de seguridad a demanda: ver CLAUDE.md); desde el 14/12/2026 (dueño, «Si lo apruebo y
+  // mergear...») también respalda `produccion`, el ÚNICO de cliente que la acepta (ver `CLIENTE_QUE_ACEPTA_PRODUCCION`). De SOLO
   // LECTURA, sin NEON_API_KEY ni snapshot de Neon (el manifiesto y el volcado van dentro de una foto exportada con `pg_export_snapshot`,
   // comparados contra una restauración de control en un postgres:18 descartable del runner, nada que ver con Neon).
   "respaldar-cliente.yml",
@@ -47,6 +48,24 @@ const CON_CADENA_DEL_DUENO: readonly string[] = [
   "preparar-empresa-de-pruebas.yml",
   "reemitir-invitacion-de-cliente.yml",
 ];
+
+/**
+ * El único workflow de cliente con la cadena del dueño que acepta el ambiente `produccion` (dueño, 14/12/2026, «Si lo apruebo y mergear...»):
+ * el respaldo, de solo lectura. Los otros seis (alta, desplegar, reemitir, ajustar perillas, activar módulos, cargar carta) escriben o despliegan
+ * y nunca reciben la cadena de `frosty-pond-14815728` ni la de `flat-flower-36030007`. Previene: que se sume `produccion` a uno que escribe.
+ */
+const CLIENTE_QUE_ACEPTA_PRODUCCION = "respaldar-cliente.yml";
+
+/** Los workflows de cliente con la cadena del dueño (los de `CON_CADENA_DEL_DUENO` con «cliente» en el nombre, menos los de cargar entorno). */
+const deCliente = (lista: readonly string[]) =>
+  lista.filter((n) => n.includes("cliente")).filter((n) => !n.startsWith("cargar-entorno"));
+
+/** Los de cliente con la cadena del dueño que nombran `produccion` (o `preview`) en su texto activo: opción, caso o Environment. */
+function deClienteQueAceptanOtroAmbiente(archivos: Archivos): string[] {
+  return deCliente(CON_CADENA_DEL_DUENO)
+    .filter((nombre) => /\b(produccion|preview)\b/.test(sinComentarios(archivos[nombre] ?? "")))
+    .sort();
+}
 
 /** Los únicos workflows con la clave de la API de Neon y el identificador del proyecto: crean la rama de respaldo antes de migrar. */
 const CON_CLAVE_DE_NEON: readonly string[] = ["migrar.yml"];
@@ -124,10 +143,7 @@ describe("workflows y Neon: el conjunto", () => {
   });
 
   it("los workflows de un cliente con base propia con la cadena del dueño son exactamente estos siete (excepción de CLAUDE.md): un octavo es decisión del dueño", () => {
-    const deCliente = CON_CADENA_DEL_DUENO.filter((n) => n.includes("cliente"))
-      .filter((n) => !n.startsWith("cargar-entorno"))
-      .sort();
-    expect(deCliente).toEqual([
+    expect([...deCliente(CON_CADENA_DEL_DUENO)].sort()).toEqual([
       "activar-modulos-de-cliente.yml",
       "ajustar-perillas-de-cliente.yml",
       "alta-de-cliente.yml",
@@ -138,6 +154,26 @@ describe("workflows y Neon: el conjunto", () => {
     ]);
     expect(CON_CADENA_DEL_DUENO).toHaveLength(11);
   });
+
+  it("de los workflows de cliente con la cadena del dueño, solo el respaldo acepta produccion (dueño, 14/12/2026)", () => {
+    expect(deClienteQueAceptanOtroAmbiente(TODOS)).toEqual([CLIENTE_QUE_ACEPTA_PRODUCCION]);
+    expect(sinComentarios(TODOS[CLIENTE_QUE_ACEPTA_PRODUCCION] ?? "")).toMatch(
+      /^ {10}- produccion$/m,
+    );
+  });
+
+  it.each(deCliente(CON_CADENA_DEL_DUENO).filter((n) => n !== CLIENTE_QUE_ACEPTA_PRODUCCION))(
+    "violación inyectada: %s con la opción produccion falla",
+    (nombre) => {
+      const texto = TODOS[nombre] ?? "";
+      const roto = texto.replace(
+        "          - cliente-hdn\n",
+        "          - cliente-hdn\n          - produccion\n",
+      );
+      expect(roto, nombre).not.toBe(texto);
+      expect(deClienteQueAceptanOtroAmbiente({ ...TODOS, [nombre]: roto })).toContain(nombre);
+    },
+  );
 
   it("cumplen todas las propiedades", () => {
     expect(problemasDeLosWorkflows(TODOS)).toEqual([]);

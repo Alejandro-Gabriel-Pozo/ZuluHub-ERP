@@ -34,6 +34,7 @@ export const ESTADOS_DE_ESTADIA = [
 export type EstadoDeEstadia = (typeof ESTADOS_DE_ESTADIA)[number];
 
 export function esEstadoDeEstadia(valor: unknown): valor is EstadoDeEstadia {
+  // Stryker disable next-line ConditionalExpression: equivalente; `includes` sobre una lista de textos da falso para todo lo que no es texto.
   return typeof valor === "string" && (ESTADOS_DE_ESTADIA as readonly string[]).includes(valor);
 }
 
@@ -46,8 +47,11 @@ export function estaAbierta(estado: EstadoDeEstadia): boolean {
 const TRANSICIONES: Readonly<Record<EstadoDeEstadia, readonly EstadoDeEstadia[]>> = {
   CONFIRMADA: ["EN_CASA", "CANCELADA", "NO_SHOW"],
   EN_CASA: ["FINALIZADA"],
+  // Stryker disable next-line ArrayDeclaration: equivalente; `TRANSICIONES` es privada y `transicionPermitida` recibe un `EstadoDeEstadia`: ningún estado es «Stryker was here».
   FINALIZADA: [],
+  // Stryker disable next-line ArrayDeclaration: equivalente, por lo mismo que FINALIZADA.
   CANCELADA: [],
+  // Stryker disable next-line ArrayDeclaration: equivalente, por lo mismo que FINALIZADA.
   NO_SHOW: [],
 };
 
@@ -90,6 +94,7 @@ export function personasDeLaEstadia(
   menores: unknown,
 ): Resultado<Readonly<{ adultos: number; menores: number }>, "PERSONAS_INVALIDAS"> {
   const dentro = (v: unknown, l: Readonly<{ minimo: number; maximo: number }>): v is number =>
+    // Stryker disable next-line ConditionalExpression: equivalente; `Number.isInteger` da falso para todo lo que no es un número (también para `new Number(1)`).
     typeof v === "number" && Number.isInteger(v) && v >= l.minimo && v <= l.maximo;
   if (!dentro(adultos, LIMITES_DE_LAS_PERSONAS.adultos)) return err("PERSONAS_INVALIDAS");
   if (!dentro(menores, LIMITES_DE_LAS_PERSONAS.menores)) return err("PERSONAS_INVALIDAS");
@@ -104,6 +109,7 @@ export function documentoDelTitular(
   numero: unknown,
 ): Resultado<DocumentoDelTitular | null, "DOCUMENTO_INVALIDO"> {
   if (tipo === undefined && numero === undefined) return ok(null);
+  // Stryker disable next-line ConditionalExpression: equivalente sobre `tipo`; un tipo que no es texto nunca está en la lista de la línea siguiente (`includes` compara por identidad).
   if (typeof tipo !== "string" || typeof numero !== "string") return err("DOCUMENTO_INVALIDO");
   const permitido = (TIPOS_DE_DOCUMENTO_DE_IDENTIDAD as readonly string[]).includes(tipo);
   if (!permitido) return err("DOCUMENTO_INVALIDO");
@@ -122,6 +128,7 @@ export function importePactadoDeLaEstadia(
 ): Resultado<string | null, "IMPORTE_INVALIDO"> {
   if (valor === undefined || valor === null) return ok(null);
   if (typeof valor !== "string" || !FORMA_DEL_IMPORTE.test(valor)) return err("IMPORTE_INVALIDO");
+  // Stryker disable next-line StringLiteral: equivalente; `split` siempre devuelve al menos un elemento, así que el valor por defecto de `enteros` nunca se usa.
   const [enteros = "0", decimales = ""] = valor.split(".");
   return ok(`${enteros.replace(/^0+(?=[0-9])/, "")}.${decimales.padEnd(2, "0")}`);
 }
@@ -155,7 +162,9 @@ export function salidaAcortada(
   salidaPrevista: FechaCivil,
 ): FechaCivil | null {
   const primeraNoche = sumarDiasCiviles(entrada, 1);
+  // Stryker disable next-line ConditionalExpression: equivalente; si la suma falla, `valor` es indefinido, `hoy > undefined` y `undefined < salidaPrevista` dan falso y el resultado es el mismo `null`.
   if (!primeraNoche.ok) return null;
+  // Stryker disable next-line EqualityOperator: equivalente; con `hoy` igual a la primera noche las dos ramas dan la misma fecha.
   const efectiva = hoy > primeraNoche.valor ? hoy : primeraNoche.valor;
   return efectiva < salidaPrevista ? efectiva : null;
 }

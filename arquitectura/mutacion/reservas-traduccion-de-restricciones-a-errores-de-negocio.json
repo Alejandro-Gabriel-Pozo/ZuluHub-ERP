@@ -1,0 +1,7 @@
+{
+  "grupo": "reservas (traducción de restricciones a errores de negocio)",
+  "archivos": "src/modulos/reservas/casos-de-uso/traducir.ts,src/modulos/reservas/casos-de-uso/errores.ts",
+  "minutos": 1,
+  "pruebas": "src/modulos/reservas/casos-de-uso/traducir.test.ts",
+  "nivel": "SERVIDOR"
+}
