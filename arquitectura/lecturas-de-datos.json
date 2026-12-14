@@ -33,7 +33,8 @@
   "test/arquitectura/decisiones-familias.test.ts": ["arquitectura/decisiones/familias.json"],
   "test/arquitectura/decisiones-mutantes.test.ts": [
     "arquitectura/decisiones/*.json",
-    "arquitectura/decisiones/registro/DEC-0001.json"
+    "arquitectura/decisiones/registro/DEC-0001.json",
+    "arquitectura/decisiones/registro/DEC-0007.json"
   ],
   "test/arquitectura/decisiones-registro-real.test.ts": [
     "arquitectura/decisiones/*.json",
