@@ -34,7 +34,18 @@ describe("xmlDelMapa", () => {
     expect(xml.indexOf("/portal/P")).toBeLessThan(xml.indexOf("/A<"));
   });
 
-  it("escapa los caracteres de XML", () => {
+  it("el texto exacto del mapa", () => {
+    expect(xmlDelMapa(["https://carta.x.test/portal/P", "https://carta.x.test/A"])).toBe(
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        "<url><loc>https://carta.x.test/portal/P</loc></url>\n" +
+        "<url><loc>https://carta.x.test/A</loc></url>\n" +
+        "</urlset>\n",
+    );
+  });
+
+  it("escapa los caracteres de XML, sin escapar dos veces", () => {
+    expect(xmlDelMapa(["https://x.test/a&amp;"])).toContain("<loc>https://x.test/a&amp;amp;</loc>");
     expect(xmlDelMapa([`https://x.test/a?b=1&c=<"'>`])).toContain(
       "<loc>https://x.test/a?b=1&amp;c=&lt;&quot;&apos;&gt;</loc>",
     );

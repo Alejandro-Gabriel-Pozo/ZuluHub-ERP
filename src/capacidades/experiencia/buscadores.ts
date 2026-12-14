@@ -16,15 +16,14 @@ export function textoDeRobots(indexable: boolean, mapa: string | null): string {
   return `User-agent: *\nAllow: /\n${mapa === null ? "" : `Sitemap: ${mapa}\n`}`;
 }
 
-const ESCAPES_XML: Readonly<Record<string, string>> = Object.freeze({
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&apos;",
-});
-
-const escaparXml = (texto: string): string => texto.replace(/[&<>"']/g, (c) => ESCAPES_XML[c] ?? c);
+/** Los cinco caracteres reservados de XML; `&` primero, así no se escapa dos veces lo ya escapado. */
+const escaparXml = (texto: string): string =>
+  texto
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
 
 /** El `sitemap.xml` con esas direcciones (absolutas, `https`), sin repetir y en su orden. Sin fecha de cambio ni prioridad: no hay un dato fiable de cuándo cambió cada carta. */
 export function xmlDelMapa(direcciones: readonly string[]): string {

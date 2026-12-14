@@ -161,6 +161,59 @@ describe("datosEstructuradosDeLaCarta", () => {
   });
 });
 
+describe("datosEstructuradosDeLaCarta: la forma exacta", () => {
+  it("Restaurant → Menu → MenuSection → MenuItem, con Offer o AggregateOffer", () => {
+    const base = vistaDe(VIDRIERAS_DE_EJEMPLO[0] as VidrieraDeEjemplo);
+    const seccion = base.secciones[0];
+    const producto = seccion?.productos[0];
+    if (seccion === undefined || producto === undefined) throw new Error("falta el ejemplo");
+    const plato = (nombre: string, monto: string, desde: boolean) => ({
+      ...producto,
+      nombre,
+      descripcion: null,
+      importeDeLista: { importe: { moneda: "ARS", monto }, desde },
+    });
+    const datos = datosEstructuradosDeLaCarta({
+      ...base,
+      nombre: "Los Andecitos",
+      secciones: [
+        {
+          ...seccion,
+          nombre: "Cafés",
+          productos: [plato("Espresso", "2500.00", false), plato("Capuchino", "3300.50", true)],
+        },
+      ],
+    });
+    expect(datos).toEqual({
+      "@context": "https://schema.org",
+      "@type": "Restaurant",
+      name: "Los Andecitos",
+      hasMenu: {
+        "@type": "Menu",
+        name: "Los Andecitos",
+        hasMenuSection: [
+          {
+            "@type": "MenuSection",
+            name: "Cafés",
+            hasMenuItem: [
+              {
+                "@type": "MenuItem",
+                name: "Espresso",
+                offers: { "@type": "Offer", price: "2500.00", priceCurrency: "ARS" },
+              },
+              {
+                "@type": "MenuItem",
+                name: "Capuchino",
+                offers: { "@type": "AggregateOffer", lowPrice: "3300.50", priceCurrency: "ARS" },
+              },
+            ],
+          },
+        ],
+      },
+    });
+  });
+});
+
 describe("jsonParaEtiqueta", () => {
   const HOSTIL = `</script><script>alert("x")</script> &    <!--`;
 
