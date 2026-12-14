@@ -10,13 +10,19 @@
  *    = la página neutra (nunca la marca principal): 404, y 503 si la causa fue un fallo de la base;
  *  - nadie entra por una URL interna (`/s/…`): pedida desde afuera es la neutra, aunque el host sea bueno;
  *  - `/api/**` solo en un host APP; en cualquier otro (landing, carta, neutra) es la neutra. La ÚNICA excepción es
- *    la lista cerrada `RUTAS_DE_SISTEMA` (el cron de trabajos y la salud): Vercel las pide con un host técnico
- *    que no es de ninguna marca, así que responden en cualquier host, sin mirar la marca, y cada una se
- *    autoriza o se limita por su cuenta;
+ *    la lista cerrada `RUTAS_DE_SISTEMA` (el cron de trabajos, la salud y el reporte de violaciones de la CSP):
+ *    Vercel pide las dos primeras con un host técnico que no es de ninguna marca, y la tercera la manda el
+ *    navegador de cualquier visitante (landing, carta o un host desconocido) sin sesión ni marca resuelta; las
+ *    tres responden en cualquier host, sin mirar la marca, y cada una se autoriza o se limita por su cuenta;
  *  - toda respuesta de la puerta lleva las cabeceras de `cabeceras.ts`.
  * Cada página, acción y ruta vuelve a resolver la puerta por su cuenta: nada de esto es la única barrera.
  */
-import { cabecerasDe, politicaDeContenido, type SuperficieDeRespuesta } from "./cabeceras";
+import {
+  cabecerasDe,
+  politicaDeContenido,
+  RUTA_DEL_REPORTE_DE_CSP,
+  type SuperficieDeRespuesta,
+} from "./cabeceras";
 import { caminoDeRutaPropia } from "./ruta-propia";
 
 /** Prefijo de los encabezados que solo pone la puerta. En minúsculas: `Headers` normaliza los nombres. */
@@ -24,13 +30,16 @@ export const PREFIJO_DE_ENCABEZADO_INTERNO = "x-pd-";
 
 /**
  * Las rutas de sistema: lista CERRADA y exacta (sin prefijos, sin mayúsculas, sin barra final). El cron de
- * Vercel y quien vigila la salud las piden con un host que no es de ninguna marca (`*.vercel.app`), y el
- * resto de `/api/**` fuera de un host APP es la neutra. Agregar una ruta acá es abrir una puerta a cualquier
- * host: se hace a propósito y con su propia garantía (la del cron, el secreto; la de la salud, no decir nada).
+ * Vercel y quien vigila la salud las piden con un host que no es de ninguna marca (`*.vercel.app`); el reporte de
+ * CSP lo manda el navegador de cualquier visitante de la landing, la carta o un host que ni siquiera se resuelve,
+ * también sin marca ni sesión. El resto de `/api/**` fuera de un host APP es la neutra. Agregar una ruta acá es
+ * abrir una puerta a cualquier host: se hace a propósito y con su propia garantía (la del cron, el secreto; la de
+ * la salud y la del reporte de CSP, no decir nada).
  */
 export const RUTAS_DE_SISTEMA: readonly string[] = Object.freeze([
   "/api/trabajos/cron",
   "/api/salud",
+  RUTA_DEL_REPORTE_DE_CSP,
 ]);
 
 export const esRutaDeSistema = (ruta: string): boolean => RUTAS_DE_SISTEMA.includes(ruta);

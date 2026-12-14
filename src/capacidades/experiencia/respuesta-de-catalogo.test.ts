@@ -29,14 +29,9 @@ describe("códigos públicos de la ficha de un producto", () => {
       CATALOGO_DESCRIPCION_LARGA: "catalogo.error.descripcion_larga",
       CATALOGO_OPCIONES_DESACTUALIZADAS: "catalogo.error.otra_persona_cambio_las_opciones",
       CATALOGO_ACCION_NO_PERMITIDA: "catalogo.error.accion_no_permitida",
-      CATALOGO_FOTO_NO_SE_GUARDO: "catalogo.error.foto_no_se_guardo",
       CATALOGO_PRODUCTO_CON_EXISTENCIA: "catalogo.error.primero_existencia_en_cero",
       CATALOGO_PRODUCTO_CON_CONTEO_ABIERTO: "catalogo.error.conteo_abierto_con_el_producto",
     });
-    // La foto, caso de uso aparte (DEC-CAT-044): si falla DESPUÉS de que la ficha ya guardó, este texto (no el genérico) deja claro que lo demás sí se guardó (DEC-CAT-045).
-    expect(CATALOGO_DE_TEXTOS["catalogo.error.foto_no_se_guardo"].porDefecto).toBe(
-      "Guardamos los demás datos, pero no la foto. Volvé a intentar.",
-    );
     expect(CATALOGO_DE_TEXTOS["catalogo.error.primero_existencia_en_cero"].porDefecto).toBe(
       "Primero dejá la existencia en 0.",
     );

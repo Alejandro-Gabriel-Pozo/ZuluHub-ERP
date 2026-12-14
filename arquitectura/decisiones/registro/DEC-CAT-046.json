@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-046",
+  "fecha": "2026-12-13",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "Separar la carta pública en su propio módulo ya (mudanza pura, sin pantallas nuevas), aunque el patrón hoy tenga un solo caso real — a sabiendas de ADR-014.",
+  "que_cambia": "src/modulos/carta nuevo: ocultar-producto, carta pública, secciones y orden de renglones salen de catálogo (misma Tx, sin migración ni cambio de permisos/auditoría/rutas). Nombre carta (DEC-0826: módulo comercial vidriera, desajuste aceptado). editarProducto deja la sección a su propio caso de uso.",
+  "donde": "Pedido directo del dueño en esta conversación, 13/12/2026: alcance cerrado que remplaza lo relayado antes por Padre (que proponía el nombre vidriera)."
+}

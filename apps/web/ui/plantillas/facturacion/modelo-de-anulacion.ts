@@ -102,6 +102,12 @@ export type VistaDeLaAnulacion = Readonly<{
     /** El botón que cambia de modo: «Anular solo una parte» o «Anular el total». */
     cambiarDeModo: string;
     sePuedeSeguir: boolean;
+    /**
+     * Aviso, sin bloquear, de que el comprobante ya está acreditado al 100 % (o más) por otras notas de crédito; `null` si no. No hay
+     * tope (D-11, D-12, D-15, D-16): se puede seguir igual, como en el paso de revisión. Reusa el mismo texto que la insignia del
+     * Detalle y el listado (`fiscal.pantalla.anulacion_total`), sin agregar uno nuevo (dueño, 13/12/2026).
+     */
+    avisoDeAcreditadoTotal: string | null;
   }>;
   /** Paso 2. */
   revision: Readonly<{
@@ -184,6 +190,8 @@ export function armarLaVista(
   const supera = new Set(
     calculo.partes.filter((p) => p.superaLoFacturado).map((p) => p.fila.clave),
   );
+  const avisoDeAcreditadoTotal =
+    f.acreditacion === "TOTAL" ? texto(d, "fiscal.pantalla.anulacion_total") : null;
   return {
     titulo: texto(d, "fiscal.pantalla.anular_titulo"),
     subtitulo: texto(d, "fiscal.pantalla.anular_subtitulo", {
@@ -202,6 +210,7 @@ export function armarLaVista(
           fila: { rotulo: texto(d, "fiscal.pantalla.anular_a_anular"), importe: aAnular },
           cambiarDeModo: texto(d, "fiscal.pantalla.anular_el_total"),
           sePuedeSeguir: calculo.sePuedeSeguir,
+          avisoDeAcreditadoTotal,
         }
       : {
           titulo: texto(d, "fiscal.pantalla.anular_se_anula_el_total"),
@@ -210,6 +219,7 @@ export function armarLaVista(
           fila: { rotulo: rotuloTotal, importe: totalDeLaFactura },
           cambiarDeModo: texto(d, "fiscal.pantalla.anular_solo_una_parte"),
           sePuedeSeguir: calculo.sePuedeSeguir,
+          avisoDeAcreditadoTotal,
         },
     revision: {
       motivo: {

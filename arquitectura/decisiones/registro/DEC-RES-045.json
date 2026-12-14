@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-045",
+  "fecha": "2026-12-12",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Cargar reserva avisa «Este huésped ya se alojó antes» si documento, teléfono o correo coinciden con los de otra estadía EN_CASA o FINALIZADA de la empresa; solo el aviso, sin datos de la visita.",
+  "que_cambia": "Coincide si UNO de: documento (tipo y número), teléfono (últimos 10 dígitos; menos de 8 no cuenta) o correo exacto. El nombre nunca cuenta. No muestra datos de la visita anterior, no precarga ni se vincula con Clientes; no bloquea guardar.",
+  "donde": "Pedido del dueño transmitido por la orquestadora el 12/12/2026 (fila 173, texto «Este huésped ya se alojó antes»). Sin datos ni migración nuevos (usa los índices de 0177). Alcance «de la empresa», con el cruce entre sucursales que implica, confirmado por el dueño el 13/12/2026."
+}

@@ -10,6 +10,7 @@ import {
   crearConsultasDeCatalogo,
   type DependenciasDeCatalogo,
 } from "../../src/modulos/catalogo/publico";
+import { crearCasosDeUsoDeCarta } from "../../src/modulos/carta/publico";
 import {
   empresaId,
   personaId,
@@ -320,7 +321,12 @@ export async function montarCatalogo(
     existencias: opciones.existencias ?? stockFalso,
     generarCodigoDeCarta: opciones.generarCodigoDeCarta ?? codigoAlAzar,
   } as DependenciasDeCatalogo;
-  const casos = crearCasosDeUsoDeCatalogo(dependencias);
+  // Separación de la carta: las pruebas de este archivo de apoyo ejercitan ambos módulos como un solo `casos`, igual que antes de la separación
+  // (son pruebas de comportamiento, no de ubicación de archivo; las dos fábricas toman la MISMA `dependencias`, no hay Tx propia todavía).
+  const casos = {
+    ...crearCasosDeUsoDeCatalogo(dependencias),
+    ...crearCasosDeUsoDeCarta(dependencias),
+  };
   const consultas = crearConsultasDeCatalogo({ transacciones: entorno, reglas });
 
   const miembro = async (empresa: string, rol: RolDePrueba) => {
@@ -393,6 +399,8 @@ export async function montarCatalogo(
     },
     casos,
     consultas,
+    /** Para quien compone un `…EnTx` de catálogo o carta a mano (hoy: `ficha-de-producto-web.ts`, con la base real). */
+    reglas,
     escenario,
     filas,
     contar,

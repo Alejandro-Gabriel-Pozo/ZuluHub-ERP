@@ -23,6 +23,8 @@ const TODAS: Partial<OfertasDeLaPantalla> = {
   registrarSalida: true,
   noSePresento: true,
   cancelarEstadia: true,
+  editarEstadia: true,
+  crearCliente: true,
 };
 const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
   id: "e1",
@@ -37,10 +39,22 @@ const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
   adultos: 2,
   menores: 0,
   motivoDeCancelacion: null,
+  conCliente: false,
+  version: 1,
+  habitacionId: "h101",
+  titular: "Pérez, Ana",
+  telefono: null,
+  email: null,
+  documentoTipo: "DNI",
+  documentoNumero: "30123456",
+  armadoId: null,
+  camaId: null,
+  parteId: null,
   ...h,
 });
 const DATOS: DatosDeLaReserva = {
   id: "r1",
+  hoy: "2026-12-12",
   numero: 17,
   huesped: {
     titular: "Pérez, Ana",
@@ -49,6 +63,7 @@ const DATOS: DatosDeLaReserva = {
     telefono: "+54 9 299 412-3456",
     email: "ana.perez@correo.com",
     nota: "Llegan tarde, después de las 22.",
+    yaSeAlojo: false,
   },
   habitaciones: [
     habitacion({}),
@@ -214,5 +229,52 @@ describe("PantallaDeLaReserva", () => {
     await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar" }));
     await expect.element(page.getByRole("dialog")).toBeVisible();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  describe("el aviso «Este huésped ya se alojó antes» (DEC-RES-048)", () => {
+    const RECURRENTE: DatosDeLaReserva = {
+      ...DATOS,
+      huesped: { ...DATOS.huesped, yaSeAlojo: true },
+    };
+    const aviso = () =>
+      page.getByRole("status").filter({ hasText: "Este huésped ya se alojó antes" });
+    const crear = () => page.getByRole("link", { name: "Crear cliente a partir de este huésped" });
+
+    it("sin huésped recurrente no hay aviso ni enlace", async () => {
+      await render(pantalla(TODAS, acciones()));
+      expect(document.body.textContent).not.toContain("ya se alojó antes");
+      expect(document.body.textContent).not.toContain("Crear cliente");
+    });
+
+    it("con huésped recurrente y los permisos, el aviso lleva el enlace a Clientes precargado con la ruta de vuelta; pasa axe", async () => {
+      await render(pantalla(TODAS, acciones(), RECURRENTE));
+      await expect.element(aviso()).toBeVisible();
+      await expect.element(crear()).toBeVisible();
+      const url = new URL(crear().element().getAttribute("href") ?? "", "https://x.test");
+      expect(url.pathname).toBe("/clientes/nuevo");
+      expect(url.searchParams.get("nombre")).toBe("Pérez, Ana");
+      expect(url.searchParams.get("telefono")).toBe("+54 9 299 412-3456");
+      expect(url.searchParams.get("volver")).toBe("/reservas/vincular-cliente?reservaId=r1");
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    });
+
+    it.each([
+      ["sin permiso de editar la estadía", { editarEstadia: false }],
+      ["sin permiso de Clientes", { crearCliente: false }],
+    ])("%s: el aviso queda y el enlace no se dibuja", async (_caso, cambio) => {
+      await render(pantalla({ ...TODAS, ...cambio }, acciones(), RECURRENTE));
+      await expect.element(aviso()).toBeVisible();
+      expect(document.body.textContent).not.toContain("Crear cliente");
+    });
+
+    it("con todas las habitaciones ya vinculadas el enlace no se ofrece", async () => {
+      const vinculada: DatosDeLaReserva = {
+        ...RECURRENTE,
+        habitaciones: RECURRENTE.habitaciones.map((h) => ({ ...h, conCliente: true })),
+      };
+      await render(pantalla(TODAS, acciones(), vinculada));
+      await expect.element(aviso()).toBeVisible();
+      expect(document.body.textContent).not.toContain("Crear cliente");
+    });
   });
 });

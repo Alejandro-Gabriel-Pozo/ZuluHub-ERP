@@ -62,6 +62,8 @@ export type TextosDeCargarReserva = Readonly<{
   nota: string;
   guardar: string;
   cancelar: string;
+  /** El aviso de huésped recurrente (DEC-RES-045). */
+  huespedYaSeAlojo: string;
   /** La opción vacía del tipo de documento y de la cama. */
   sinElegir: string;
 }>;
@@ -77,7 +79,8 @@ export type FormularioDeReservaArmado = Readonly<{
 }>;
 
 /** Los tipos de documento que ofrece la maqueta (de los que acepta el servidor), con el valor con el que viajan. */
-const TIPOS_DE_DOCUMENTO = [
+/** Los tipos de documento que ofrecen «Cargar reserva» y «Editar» de la ficha de la reserva (DEC-RES-042), con su texto. */
+export const TIPOS_DE_DOCUMENTO = [
   { valor: "DNI", clave: "fiscal.pantalla.documento_dni" },
   { valor: "CUIT", clave: "fiscal.pantalla.documento_cuit" },
   { valor: "PASAPORTE", clave: "fiscal.pantalla.documento_pasaporte" },
@@ -109,11 +112,29 @@ function textosDeCargarReserva(d: DiccionarioResuelto): TextosDeCargarReserva {
     nota: texto(d, "clientes.formulario.nota"),
     guardar: texto(d, "catalogo.accion.guardar"),
     cancelar: texto(d, "catalogo.accion.cancelar"),
+    huespedYaSeAlojo: texto(d, "reservas.cargar_reserva.huesped_ya_se_alojo"),
     sinElegir: texto(d, "fiscal.pantalla.listado_sin_documento"),
   };
 }
 
 /** El formulario con lo que ofrece; `null` sin la oferta o sin una habitación que admita algún armado activo. */
+/** Una habitación con sus productos y camas, con las etiquetas de la maqueta («101 · Estándar», «Habitación Estándar Single», «Single (1 cama de una plaza)»). La usan «Cargar reserva» y «Cambiar producto» de la ficha. */
+export function habitacionOfrecida(
+  h: DatosDeCargarReserva["habitaciones"][number],
+  rotuloDeHabitacion: string,
+): HabitacionOfrecida {
+  return {
+    id: h.id,
+    etiqueta: `${h.nombre} · ${h.tipo}`,
+    productos: h.productos.map((p) => ({
+      id: p.id,
+      etiqueta: `${rotuloDeHabitacion} ${h.tipo} ${p.nombre}`,
+      plazas: p.plazas,
+      camas: p.camas.map((c) => ({ id: c.id, etiqueta: `${c.nombre} (${c.descripcion})` })),
+    })),
+  };
+}
+
 export function armarElFormularioDeReserva(
   datos: DatosDeCargarReserva,
   ofertas: Readonly<{ crearReserva?: boolean | undefined }>,
@@ -123,16 +144,7 @@ export function armarElFormularioDeReserva(
   const rotuloDeHabitacion = texto(d, "reservas.bloqueos.habitacion");
   const habitaciones: HabitacionOfrecida[] = datos.habitaciones
     .filter((h) => h.productos.length > 0)
-    .map((h) => ({
-      id: h.id,
-      etiqueta: `${h.nombre} · ${h.tipo}`,
-      productos: h.productos.map((p) => ({
-        id: p.id,
-        etiqueta: `${rotuloDeHabitacion} ${h.tipo} ${p.nombre}`,
-        plazas: p.plazas,
-        camas: p.camas.map((c) => ({ id: c.id, etiqueta: `${c.nombre} (${c.descripcion})` })),
-      })),
-    }));
+    .map((h) => habitacionOfrecida(h, rotuloDeHabitacion));
   if (habitaciones.length === 0) return null;
   return {
     textos: textosDeCargarReserva(d),

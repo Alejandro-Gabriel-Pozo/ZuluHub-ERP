@@ -948,6 +948,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["activa"].map((c) => `pedernal_app:habitacion_armado.${c}`),
           ...["ultimo"].map((c) => `pedernal_app:contador_de_reserva.${c}`),
           ...["armado_id", "cama_id"].map((c) => `pedernal_app:estadia.${c}`),
+          // 0178: la estadía se vincula una vez con un cliente y se anonimiza una vez
+          ...["parte_id", "anonimizada_en"].map((c) => `pedernal_app:estadia.${c}`),
           // 0171: figuras del salón; la figura cambia de lugar, de tamaño y de estado (nunca de tipo ni de sucursal); su casilla solo se activa o se desactiva
           ...["columna", "fila", "ancho", "alto", "activa"].map(
             (c) => `pedernal_app:figura_de_salon.${c}`,

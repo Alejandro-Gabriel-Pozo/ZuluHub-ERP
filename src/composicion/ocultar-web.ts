@@ -4,7 +4,8 @@ import {
   type Respuesta,
 } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import type { CasosDeUsoDeCatalogo, ConsultasDeCatalogo } from "../modulos/catalogo/publico";
+import type { ConsultasDeCatalogo } from "../modulos/catalogo/publico";
+import type { CasosDeUsoDeCarta } from "../modulos/carta/publico";
 import { err } from "../primitivas/resultado/resultado";
 import {
   aRespuesta,
@@ -32,7 +33,7 @@ import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
  */
 
 export type DependenciasDeOcultarWeb = Readonly<{
-  casosDeUso: () => Pick<CasosDeUsoDeCatalogo, "ocultarProducto">;
+  casosDeUso: () => Pick<CasosDeUsoDeCarta, "ocultarProducto">;
   consultas: () => Pick<ConsultasDeCatalogo, "productosOcultos">;
   respuesta: DependenciasDeRespuesta;
 }>;

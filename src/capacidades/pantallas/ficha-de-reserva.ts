@@ -5,8 +5,16 @@ import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
  * `ficha-de-cargar-reserva.ts`. La comprueba `test/web/ficha-de-reservas.test.ts` contra el catálogo de textos y el de módulos. No crea acciones ni permisos: cada botón es el caso de uso que ya
  * existe (`registrarEntrada`, `registrarSalida`, `marcarNoShow` y `cancelarEstadia`) y se ofrece solo con el permiso de ESA acción (`estadias.registrar_entrada`, `estadias.registrar_salida`,
  * `estadias.marcar_no_show`, `estadias.cancelar`); la pantalla se lee con `estadias.ver`. NO tiene fila de menú: se llega desde el enlace «Ver reserva» de la ventana del Calendario (la alcanzabilidad
- * la cubre ese enlace). Recortes: sin dinero (ni importe pactado, seña, cobro ni penalidad), sin editar ni reprogramar, sin cancelar toda la reserva junta y sin el aviso «Este huésped ya se alojó antes»
- * (va aparte). Previene: un botón o un texto que nadie aprobó, y una ruta que se mueve sin que la ficha lo note.
+ * la cubre ese enlace). Recortes: sin dinero (ni importe pactado, seña, cobro ni penalidad), sin editar ni reprogramar, sin cancelar toda la reserva junta. DEC-RES-048 suma, dentro de esta misma pantalla, el aviso «Este huésped ya se alojó antes» (el de «Cargar reserva», que se calcula en el servidor con los datos
+ * del titular y sin contar las otras habitaciones de la misma reserva) y su acción «Crear cliente a partir de este huésped»: lleva a Clientes (`/clientes/nuevo`) con el formulario precargado y `volver`, y se
+ * ofrece solo si alguna habitación no tiene cliente y la persona puede editar la estadía (`estadias.editar`, el permiso de Reservas que exige el vínculo) Y crear clientes (`partes.crear`, de Clientes: la
+ * ficha solo declara una acción de permiso por botón); el servidor decide igual al ejecutar. Al guardar, Clientes vuelve a la página `/reservas/vincular-cliente` (dos ids, sin otro dato del navegador), que
+ * vincula todas las habitaciones sin cliente y lleva a la ficha; si el servidor rechaza, muestra el mensaje general de siempre y «Volver». LÍMITE aceptado (DEC-RES-048): quien conozca ambos identificadores
+ * y consiga que un operador con permiso abra ese enlace vincula esa reserva a ese cliente de la misma empresa, una sola vez y con constancia. Los datos del titular viajan en la dirección (aceptado por el
+ * dueño). DEC-RES-049 suma, en cada habitación abierta, «Editar» (los datos del huésped de ESA habitación; `estadias.editar`), «Reprogramar» (las fechas, en la misma habitación; `estadias.reprogramar`),
+ * «Cambiar producto» (armado y cama; `estadias.editar`) y «Vincular cliente» (uno ya cargado; `estadias.editar`, y la lista de Clientes con `partes.ver`), cada uno en su ventana y UN caso de uso; vincular
+ * pide confirmar porque no se deshace. Una versión vieja sale con «Los datos cambiaron mientras los mirabas…»; lo demás, con el mensaje general. Sin dinero: el importe pactado no se ve ni se toca.
+ * Previene: un botón o un texto que nadie aprobó, y una ruta que se mueve sin que la ficha lo note.
  */
 
 const MAQUETA_V1 = {
@@ -20,7 +28,25 @@ const USO_DE_LA_PANTALLA = "pantalla de la reserva (PantallaDeLaReserva.tsx)";
 const USO_DE_LAS_ACCIONES = "acciones de la habitación (AccionesDeLaHabitacion.cliente.tsx)";
 const USO_DE_LA_VENTANA = "ventana de cancelar (VentanaDeCancelarEstadia.cliente.tsx)";
 const USO_DEL_CALENDARIO = "ventana de una reserva del Calendario (modelo-del-calendario.ts)";
+const USO_DEL_AVISO =
+  "aviso del huésped que ya se alojó (modelo-de-la-reserva.ts, PantallaDeLaReserva.tsx)";
+const USO_DE_LA_VUELTA = "página de vuelta de Clientes (VincularClienteYVolver.cliente.tsx)";
+const CREAR_CLIENTE = {
+  decidio:
+    "el dueño, 13/12/2026: crear un cliente a partir del huésped desde el aviso de la ficha de la reserva, con el texto «Crear cliente a partir de este huésped» (DEC-RES-048)",
+  donde:
+    "Pedernal-docs: pedido del dueño transmitido por la orquestadora el 13/12/2026 (fila 173 del DDD) y arquitectura/decisiones/registro/DEC-RES-048.json del repositorio de código",
+} as const;
+const MODIFICAR = {
+  decidio:
+    "el dueño, 13/12/2026 («Aprobadas las dos maquetas»; los ajustes de confirmar y de versión vieja, por delegación, fila 173 del DDD): modificar una habitación desde la ficha, con la misma habitación al reprogramar, un cliente existente, confirmar el vínculo y el aviso de versión vieja (DEC-RES-049)",
+  donde:
+    "Pedernal-docs: maqueta «Modificar una habitación» (13/12/2026, artifact RikdBum13PRv2GZw6bks5x) y arquitectura/decisiones/registro/DEC-RES-049.json del repositorio de código",
+} as const;
+const USO_DE_MODIFICAR =
+  "ventanas de modificar una habitación (VentanasDeModificarLaHabitacion.cliente.tsx)";
 const de = (...usos: string[]) => ({ usos, fuente: MAQUETA_V1 }) as const;
+const alModificar = (...usos: string[]) => ({ usos, fuente: MODIFICAR }) as const;
 
 export const FICHA_DE_RESERVA = {
   archivos: [
@@ -31,8 +57,12 @@ export const FICHA_DE_RESERVA = {
     "apps/web/ui/plantillas/reservas/modelo-de-la-reserva.ts",
     "apps/web/ui/plantillas/reservas/vista-de-la-reserva.ts",
     "apps/web/ui/plantillas/reservas/rutas-de-reservas.ts",
+    "apps/web/app/s/app/(operacion)/reservas/vincular-cliente/page.tsx",
+    "apps/web/ui/plantillas/reservas/VincularClienteYVolver.cliente.tsx",
+    "apps/web/ui/plantillas/reservas/VentanasDeModificarLaHabitacion.cliente.tsx",
+    "apps/web/ui/plantillas/reservas/VentanaDeReservas.cliente.tsx",
   ],
-  rutas: ["/reservas/reserva"],
+  rutas: ["/reservas/reserva", "/reservas/vincular-cliente"],
   titulo: "reservas.reserva.titulo",
   acceso: "estadias.ver",
   botones: [
@@ -60,6 +90,36 @@ export const FICHA_DE_RESERVA = {
       hace: { envia: "estadias.registrar_salida" },
       sinPermiso: "AUSENTE",
     },
+    {
+      id: "editar",
+      texto: "catalogo.accion.editar",
+      hace: { envia: "estadias.editar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "reprogramar",
+      texto: "reservas.reserva.reprogramar",
+      hace: { envia: "estadias.reprogramar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "cambiar-producto",
+      texto: "reservas.reserva.cambiar_producto",
+      hace: { envia: "estadias.editar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "vincular-cliente",
+      texto: "reservas.reserva.vincular_cliente",
+      hace: { envia: "estadias.editar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "crear-cliente",
+      texto: "reservas.reserva.crear_cliente",
+      hace: { envia: "estadias.editar" },
+      sinPermiso: "AUSENTE",
+    },
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
@@ -79,6 +139,55 @@ export const FICHA_DE_RESERVA = {
       "estado de una habitación",
     ),
     "reservas.reserva.cancelada": de(USO_DEL_MODELO, "estado de una habitación"),
+    "reservas.reserva.crear_cliente": {
+      usos: [USO_DEL_AVISO, "acción del aviso: lleva a Clientes con el formulario precargado"],
+      fuente: CREAR_CLIENTE,
+    },
+    "reservas.cargar_reserva.huesped_ya_se_alojo": de(
+      USO_DEL_AVISO,
+      "aviso calculado en el servidor con el titular, sin contar las habitaciones de la misma reserva",
+    ),
+    "reservas.reserva.reprogramar": alModificar(USO_DE_MODIFICAR, "botón y título de la ventana"),
+    "reservas.reserva.cambiar_producto": alModificar(
+      USO_DE_MODIFICAR,
+      "botón y título de la ventana",
+    ),
+    "reservas.reserva.vincular_cliente": alModificar(
+      USO_DE_MODIFICAR,
+      "botón y título de la ventana",
+      "botón que confirma el vínculo",
+    ),
+    "reservas.reserva.vincular_pregunta": alModificar(
+      USO_DE_MODIFICAR,
+      "confirmación antes de vincular (no se deshace)",
+    ),
+    "catalogo.accion.editar": alModificar(USO_DE_MODIFICAR, "botón y título de la ventana"),
+    "catalogo.accion.guardar": alModificar(USO_DE_MODIFICAR, "botón que envía cada ventana"),
+    "clientes.formulario.tipo_de_documento": alModificar(USO_DE_MODIFICAR, "campo de «Editar»"),
+    "ventas_cargadas.carga.numero_de_documento": alModificar(USO_DE_MODIFICAR, "campo de «Editar»"),
+    "catalogo.opciones.producto": alModificar(USO_DE_MODIFICAR, "campo de «Cambiar producto»"),
+    "reservas.camas.ventana.titulo": alModificar(USO_DE_MODIFICAR, "campo de «Cambiar producto»"),
+    "reservas.bloqueos.habitacion": alModificar(
+      USO_DEL_MODELO,
+      "etiqueta de cada producto (la de «Cargar reserva»)",
+    ),
+    "fiscal.pantalla.listado_sin_documento": alModificar(
+      USO_DE_MODIFICAR,
+      "opción «Sin elegir» de los selectores",
+    ),
+    "fiscal.pantalla.rotulo_cliente": alModificar(
+      USO_DE_MODIFICAR,
+      "campo de «Vincular cliente»",
+      "línea «Cliente: …» de la habitación",
+    ),
+    "error.fiscal_version_desactualizada": alModificar(
+      USO_DE_MODIFICAR,
+      "una versión vieja al guardar (otra persona la cambió antes)",
+    ),
+    "reservas.error.habitacion_ocupada": alModificar(
+      USO_DE_MODIFICAR,
+      "reprogramar a noches ya ocupadas o bloqueadas",
+    ),
     // Los de otras pantallas que la maqueta repite y se reusan de su clave.
     "reservas.cargar_reserva.huesped": de(USO_DEL_MODELO, "título del grupo del huésped"),
     "reservas.cargar_reserva.adultos": de(USO_DEL_MODELO, "línea de la habitación"),
@@ -112,7 +221,11 @@ export const FICHA_DE_RESERVA = {
       "botón de la habitación confirmada",
       "título y botón de la ventana de cancelar",
     ),
-    "ventas.ticket.volver": de(USO_DE_LA_VENTANA, "botón que cierra la ventana sin cancelar"),
+    "ventas.ticket.volver": de(
+      USO_DE_LA_VENTANA,
+      "botón que cierra la ventana sin cancelar",
+      USO_DE_LA_VUELTA,
+    ),
     "salon.texto.escritorio_cerrar": de(USO_DE_LA_VENTANA, "botón de cerrar de la ventana"),
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",

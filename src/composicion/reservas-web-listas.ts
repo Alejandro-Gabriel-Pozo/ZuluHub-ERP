@@ -54,6 +54,11 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "registrarSalida"
     | "cancelarEstadia"
     | "marcarNoShow"
+    | "vincularReservaConCliente"
+    | "editarEstadia"
+    | "reprogramarEstadia"
+    | "cambiarArmadoDeLaEstadia"
+    | "vincularEstadiaConCliente"
   >;
   consultas: () => Pick<
     ConsultasDeReservas,
@@ -65,6 +70,7 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "armadosDeLasHabitaciones"
     | "disponibilidad"
     | "listarEstadias"
+    | "huespedYaSeAlojo"
     | "verEstadia"
     | "verReserva"
   >;

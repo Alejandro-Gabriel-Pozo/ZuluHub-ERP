@@ -19,16 +19,28 @@ export type {
   ProductoDeLista,
 } from "./consultas/consultas";
 export { comoPrefijo } from "./persistencia/como-prefijo";
+/**
+ * La traducción de una restricción de la base a un error de negocio del catálogo (ADR-004), para quien compone un `…EnTx` de este módulo con
+ * el de otro en una misma transacción (como `editarProductoEnTx` con `editarSeccionDeCartaDeProductoEnTx` de carta, en `ficha-de-producto-web.ts`):
+ * cada `armarX` ya la aplica sola al salir de SU transacción; esto es para cuando la transacción la abre la composición.
+ */
+export { traducir as traducirErroresDeCatalogo } from "./casos-de-uso/comun";
 export {
   cotizarParaVender,
   tienePrecioParaLaCartaEnSucursal,
   type CotizacionParaVender,
   type EntradaDeCotizarParaVender,
 } from "./casos-de-uso/cotizar-para-vender";
+// Cuántos productos saldrían en la carta de una sucursal: es del catálogo (lee sus repositorios) y lo usan tanto su propia consulta como `guardarCartaPublica`, del módulo carta.
+export {
+  visibilidadDeLaCarta,
+  type VisibilidadDeLaCarta,
+} from "./casos-de-uso/visibilidad-de-la-carta";
 export type { ClasificacionDelRenglon } from "./dominio/cotizar";
 export type {
   DependenciasDeCatalogo,
   DependenciasDeConsultasDeCatalogo,
+  LecturaDeEstados,
   LecturasDeCatalogo,
   TxDeCatalogo,
   TxDeConsultasDeCatalogo,
@@ -39,15 +51,12 @@ export type {
   EntradaDeCrearProductoRapido,
   SalidaDeCrearProducto,
 } from "./casos-de-uso/crear-producto";
+export { editarProductoEnTx } from "./casos-de-uso/editar-producto";
 export type {
   EntradaDeEditarProducto,
   SalidaDeEditarProducto,
   SalidaDeCambiarActivo,
 } from "./casos-de-uso/editar-producto";
-export type {
-  EntradaDeEditarFotoDeProducto,
-  SalidaDeEditarFotoDeProducto,
-} from "./casos-de-uso/editar-foto-de-producto";
 export type { EntradaDeCambiarPrecio, SalidaDeCambiarPrecio } from "./casos-de-uso/cambiar-precio";
 export type {
   EntradaDeCambiarClaseDeProducto,
@@ -69,12 +78,6 @@ export type {
   EntradaDeCopiarOpciones,
   SalidaDeCopiarOpciones,
 } from "./casos-de-uso/copiar-opciones";
-export type {
-  EntradaDeDestacarRenglon,
-  EntradaDeOrdenarRenglones,
-  SalidaDeDestacarRenglon,
-  SalidaDeOrdenarRenglones,
-} from "./casos-de-uso/orden-de-carta";
 export type {
   EntradaDeAgregarProductoAFamilia,
   EntradaDeCambiarMiembroDeFamilia,
@@ -112,12 +115,6 @@ export type {
   OpcionParaEditar,
   OpcionesParaLaPantalla,
 } from "./consultas/opciones-para-la-pantalla-contrato";
-export type {
-  EntradaDeCrearSeccion,
-  EntradaDeEditarSeccion,
-  SalidaDeCrearSeccion,
-  SalidaDeEditarSeccion,
-} from "./casos-de-uso/secciones";
 export type { GrupoPedido, OpcionPedida } from "./dominio/opciones";
 export type {
   InstantaneaDeProducto,
@@ -143,6 +140,8 @@ export { ALCANCES_DE_PRECIO, sucursalDelAlcanceDePrecio } from "./dominio/alcanc
 export type { FormaDeVenta } from "./dominio/forma-de-venta";
 export { formaDeVentaDelPiloto } from "./dominio/forma-de-venta";
 export type { FilaDePrecio, Producto } from "./dominio/modelo";
+export { claveDeNombre } from "../../primitivas/texto/nombre-de-producto";
+export { validarFotoDeProducto, type FichaValida } from "./dominio/producto";
 export { tienePrecioParaLaCarta } from "./dominio/cotizar";
 export type {
   ProductoId,
@@ -153,6 +152,15 @@ export type {
   GrupoDeEleccionesId,
   CopiaDeOpcionesId,
 } from "./dominio/identificadores";
+// Para la carta (ocultar-producto, secciones y orden de carta: T2 y T-carta): el id y la validación de forma son del catálogo, el resto de la regla no.
+export { esUuid, seccionDeCartaId, cartaPublicaId } from "./dominio/identificadores";
+export {
+  renglonesDeSeccion,
+  validarOrdenPedido,
+  type TipoDeRenglon,
+  type ErrorDeOrdenPedido,
+} from "./dominio/renglones-de-seccion";
+export type { ModoDeOrden } from "./persistencia/repositorio-de-orden-de-carta";
 export {
   COLUMNAS_DE_CATALOGO,
   ERRORES_DE_CATALOGO_POR_RESTRICCION,
@@ -248,10 +256,6 @@ export {
 
 export type { AlcanceDeExistencia, ExistenciasDelProducto } from "./casos-de-uso/contrato";
 export type {
-  EntradaDeGuardarCartaPublica,
-  SalidaDeGuardarCartaPublica,
-} from "./casos-de-uso/guardar-carta-publica";
-export type {
   EntradaDeDeclararCuentaDeImagen,
   SalidaDeDeclararCuentaDeImagen,
 } from "./casos-de-uso/declarar-cuenta-de-imagen";
@@ -261,19 +265,10 @@ export type {
 } from "./casos-de-uso/retirar-cuenta-de-imagen";
 export type { CuentaDeImagenDeclarada } from "./dominio/cuenta-de-imagen";
 export type {
-  AlcanceDeOcultamiento,
-  EntradaDeOcultarProducto,
-  SalidaDeOcultarProducto,
-} from "./casos-de-uso/ocultar-producto";
-export type {
   AlcanceDeNoOfrecer,
   EntradaDeNoOfrecerHoy,
   SalidaDeNoOfrecerHoy,
 } from "./casos-de-uso/no-ofrecer-hoy";
-export type {
-  EntradaDeReordenarSecciones,
-  SalidaDeReordenarSecciones,
-} from "./casos-de-uso/reordenar-secciones";
 export type { EntradaDeProductosParaVender } from "./consultas/consultas-para-vender";
 export { soltarLasFamiliasSinGrupo } from "./casos-de-uso/familias-del-pos";
 export type {

@@ -19,6 +19,17 @@ export const BYTES_DE_UN_NONCE = 16;
 
 export const esNonceValido = (nonce: string): boolean => NONCE_VALIDO.test(nonce);
 
+/**
+ * Ruta del endpoint que recibe los reportes de violaciones de la CSP que manda el navegador. ÚNICA fuente de la
+ * CADENA: `puerta.ts` la suma a la lista cerrada `RUTAS_DE_SISTEMA` (responde en cualquier host, sin sesión). La
+ * carpeta real de la ruta (`apps/web/app/api/seguridad/reporte-csp` y su espejo en `apps/plataforma`) la fija el
+ * ruteo por archivos de Next: si se mueve la carpeta, hay que mover también esta constante a mano.
+ */
+export const RUTA_DEL_REPORTE_DE_CSP = "/api/seguridad/reporte-csp";
+
+/** Nombre con el que la CSP referencia el endpoint en `Reporting-Endpoints` (Reporting API); arbitrario, pero estable. */
+const NOMBRE_DEL_REPORTE_DE_CSP = "reporte-csp";
+
 /** El nonce de un pedido a partir de bytes al azar (los sortea quien llama: acá no hay azar). */
 export function nonceDe(aleatorio: Uint8Array): string {
   if (aleatorio.length < BYTES_DE_UN_NONCE) {
@@ -48,6 +59,11 @@ export function politicaDeContenido(nonce: string): string {
     "base-uri 'none'",
     "form-action 'self'",
     "frame-ancestors 'none'",
+    // El navegador manda el reporte de lo que la política bloqueó: `report-to` para los que soportan la Reporting
+    // API (con el nombre que declara la cabecera `Reporting-Endpoints`), `report-uri` como respaldo en los que no.
+    // Nunca se pierde en silencio una violación (queda en el registro del servidor, nivel warning).
+    `report-to ${NOMBRE_DEL_REPORTE_DE_CSP}`,
+    `report-uri ${RUTA_DEL_REPORTE_DE_CSP}`,
   ].join("; ");
 }
 
@@ -114,6 +130,7 @@ export function cabecerasDe(
 ): Readonly<Record<string, string>> {
   return Object.freeze({
     "Content-Security-Policy": politicaDeContenido(nonce),
+    "Reporting-Endpoints": `${NOMBRE_DEL_REPORTE_DE_CSP}="${RUTA_DEL_REPORTE_DE_CSP}"`,
     "Strict-Transport-Security": HSTS,
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "same-origin",

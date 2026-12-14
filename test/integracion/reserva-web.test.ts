@@ -235,7 +235,8 @@ describe.skipIf(base === null)("reserva de la web", () => {
   it("LECTURA: la reserva con el huésped y una tarjeta por habitación (tipo, armado, noches, personas); sin dinero ni nada de más", async () => {
     const r = await reservar(2);
     const v: ReservaParaLaPantalla = dato(await ver(r.reservaId));
-    expect(Object.keys(v).sort()).toEqual(["habitaciones", "huesped", "id", "numero"]);
+    expect(Object.keys(v).sort()).toEqual(["habitaciones", "hoy", "huesped", "id", "numero"]);
+    expect(v.hoy).toBe(dia(0));
     expect(v.id).toBe(r.reservaId);
     expect(v.numero).toBe(r.numero);
     expect(v.huesped).toEqual({
@@ -245,22 +246,35 @@ describe.skipIf(base === null)("reserva de la web", () => {
       telefono: "+5492994123456",
       email: "ana.perez@correo.com",
       nota: "Llegan tarde",
+      yaSeAlojo: false,
     });
     expect(v.habitaciones.map((h) => h.id).sort()).toEqual([...r.estadiaIds].sort());
     const h = v.habitaciones[0];
+    // DEC-RES-049: para modificar la habitación salen su versión, su habitación, su titular y contacto, su armado y cama y su cliente; nunca el importe ni la nota de la estadía.
     expect(Object.keys(h ?? {}).sort()).toEqual([
       "adultos",
       "armado",
+      "armadoId",
       "cama",
+      "camaId",
+      "conCliente",
+      "documentoNumero",
+      "documentoTipo",
+      "email",
       "entrada",
       "estado",
       "habitacion",
+      "habitacionId",
       "id",
       "menores",
       "motivoDeCancelacion",
       "noches",
+      "parteId",
       "salida",
+      "telefono",
       "tipo",
+      "titular",
+      "version",
     ]);
     expect(h).toMatchObject({
       estado: "CONFIRMADA",
@@ -270,6 +284,15 @@ describe.skipIf(base === null)("reserva de la web", () => {
       adultos: 2,
       menores: 1,
       motivoDeCancelacion: null,
+      conCliente: false,
+      version: 1,
+      titular: "Pérez, Ana",
+      telefono: "+5492994123456",
+      email: "ana.perez@correo.com",
+      documentoTipo: "DNI",
+      documentoNumero: "30123456",
+      armadoId: r.armadoId,
+      parteId: null,
     });
     expect(h?.tipo).toMatch(/^Tipo/);
     expect(h?.armado).toMatch(/^Armado/);

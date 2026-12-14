@@ -92,11 +92,17 @@ describe("ficha de la pantalla «reserva»", () => {
     const acciones = Object.keys(CATALOGO_DE_MODULOS.reservas.acciones);
     expect(acciones).toContain(ficha.acceso);
     for (const b of ficha.botones) if ("envia" in b.hace) expect(acciones).toContain(b.hace.envia);
+    // DEC-RES-049: «Editar», «Cambiar producto» y «Vincular cliente» envían `estadias.editar` (como «Crear cliente…»); «Reprogramar», `estadias.reprogramar`.
     expect(ficha.botones.map((b) => ("envia" in b.hace ? b.hace.envia : null)).sort()).toEqual([
       "estadias.cancelar",
+      "estadias.editar",
+      "estadias.editar",
+      "estadias.editar",
+      "estadias.editar",
       "estadias.marcar_no_show",
       "estadias.registrar_entrada",
       "estadias.registrar_salida",
+      "estadias.reprogramar",
     ]);
     const hrefs: string[] = FILAS_DEL_MENU.flatMap((f) => (f.tipo === "pantalla" ? [f.href] : []));
     expect(hrefs).not.toContain(ficha.rutas[0]);

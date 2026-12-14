@@ -773,6 +773,13 @@
     },
     "marcadores": ["n", "m"]
   },
+  "reservas.cargar_reserva.huesped_ya_se_alojo": {
+    "porDefecto": "Este huésped ya se alojó antes",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-045"
+    }
+  },
   "reservas.reserva.titulo": {
     "porDefecto": "Reserva N.º {numero}",
     "usos": ["DE_FICHA"],
@@ -815,5 +822,41 @@
     "fuente": {
       "decision": "DEC-RES-046"
     }
+  },
+  "reservas.reserva.crear_cliente": {
+    "porDefecto": "Crear cliente a partir de este huésped",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-048"
+    }
+  },
+  "reservas.reserva.reprogramar": {
+    "porDefecto": "Reprogramar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-049"
+    }
+  },
+  "reservas.reserva.cambiar_producto": {
+    "porDefecto": "Cambiar producto",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-049"
+    }
+  },
+  "reservas.reserva.vincular_cliente": {
+    "porDefecto": "Vincular cliente",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-049"
+    }
+  },
+  "reservas.reserva.vincular_pregunta": {
+    "porDefecto": "¿Vincular a {nombre}? No se puede deshacer.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-049"
+    },
+    "marcadores": ["nombre"]
   }
 }

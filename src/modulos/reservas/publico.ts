@@ -8,6 +8,10 @@ export {
   type RepositoriosDeReservas,
 } from "./persistencia/repositorios-de-reservas";
 export { ERRORES_DE_RESERVAS_POR_RESTRICCION } from "./persistencia/errores-por-restriccion";
+export {
+  crearPasoDeAnonimizacionDeReservas,
+  type PasoDeAnonimizacionDeReservas,
+} from "./persistencia/paso-de-anonimizacion";
 export type { ReservasDb } from "./persistencia/esquema";
 export type { DependenciasDeReservas, TxDeReservas } from "./casos-de-uso/contrato";
 export type { ErrorDeReservas } from "./casos-de-uso/errores";
@@ -15,6 +19,10 @@ export { crearCasosDeUsoDeReservas, type CasosDeUsoDeReservas } from "./casos-de
 export { DECLARACIONES as DECLARACIONES_DE_RESERVAS } from "./casos-de-uso/declaraciones";
 export { crearConsultasDeReservas, type ConsultasDeReservas } from "./consultas/listas";
 export { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS } from "./consultas/declaraciones";
+export type {
+  EntradaDelHuespedRecurrente,
+  HuespedRecurrente,
+} from "./consultas/huesped-recurrente";
 export type { BloqueoParaLaLista, EntradaDeLaListaDeBloqueos } from "./consultas/bloqueos";
 export type {
   EntradaDeLaFichaDeEstadia,

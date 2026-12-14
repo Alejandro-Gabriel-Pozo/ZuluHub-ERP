@@ -1,9 +1,11 @@
 import type { PartesDeDireccion } from "../../../capacidades/activos/direccion-externa";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { asegurarCuentaDeImagen } from "./asegurar-cuenta-de-imagen";
-import type { TxDeCatalogo } from "./contrato";
-import type { ErrorDeCatalogo } from "./errores";
+import {
+  asegurarCuentaDeImagen,
+  type ErrorDeCatalogo,
+  type TxDeCatalogo,
+} from "../../catalogo/publico";
 
 type R<S> = Resultado<S, ErrorDeCatalogo>;
 

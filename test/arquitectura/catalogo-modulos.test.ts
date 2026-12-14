@@ -13,6 +13,7 @@ import {
   DECLARACIONES_DE_CATALOGO,
   DECLARACIONES_DE_CONSULTAS_DE_CATALOGO,
 } from "../../src/modulos/catalogo/publico";
+import { DECLARACIONES_DE_CARTA } from "../../src/modulos/carta/publico";
 import {
   DECLARACIONES_DE_CONSULTAS_DE_PRODUCCION,
   DECLARACIONES_DE_PRODUCCION,
@@ -135,10 +136,10 @@ const CERRADOS_HASTA_LA_PANTALLA: readonly string[] = ["reservas"];
 const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   "variantes.editar": "src/modulos/catalogo/casos-de-uso/editar-opciones.ts",
   "movimientos_caja.anular_de_otros": "src/modulos/caja/casos-de-uso/anular-movimiento.ts",
-  "vidrieras.ocultar_en_empresa": "src/modulos/catalogo/casos-de-uso/ocultar-producto.ts",
-  "vidrieras.crear": "src/modulos/catalogo/casos-de-uso/guardar-carta-publica.ts",
-  "vidrieras.publicar_en_linea": "src/modulos/catalogo/casos-de-uso/guardar-carta-publica.ts",
-  "vidrieras.retirar_de_linea": "src/modulos/catalogo/casos-de-uso/guardar-carta-publica.ts",
+  "vidrieras.ocultar_en_empresa": "src/modulos/carta/casos-de-uso/ocultar-producto.ts",
+  "vidrieras.crear": "src/modulos/carta/casos-de-uso/guardar-carta-publica.ts",
+  "vidrieras.publicar_en_linea": "src/modulos/carta/casos-de-uso/guardar-carta-publica.ts",
+  "vidrieras.retirar_de_linea": "src/modulos/carta/casos-de-uso/guardar-carta-publica.ts",
   // La declara `modulos/portal`, carpeta que `vidriera` todavía no lista en `implementadoPor` (lo mira el PR del portal).
   "vidrieras.administrar_portal": "src/modulos/portal/casos-de-uso/declaraciones.ts",
 };
@@ -320,6 +321,8 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       DECLARACIONES_DE_CATALOGO,
       DECLARACIONES_DE_CONSULTAS_DE_CATALOGO,
     ),
+    // Separación de la carta (DEC-CAT-046): ocultar-producto, la carta pública y las secciones se mudaron a su propio módulo.
+    "modulos/carta": accionesDe(DECLARACIONES_DE_CARTA),
     "modulos/caja": accionesDe(DECLARACIONES_DE_CAJA, DECLARACIONES_DE_CONSULTAS_DE_CAJA),
     "modulos/cierre": accionesDe(DECLARACIONES_DE_CIERRE, DECLARACIONES_DE_CONSULTAS_DE_CIERRE),
     // Las lecturas del servicio (SAL-SRV) son una pieza aparte de las consultas de ventas (su archivo está en el tope de líneas): su acción también cuenta.

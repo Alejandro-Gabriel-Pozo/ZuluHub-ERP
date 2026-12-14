@@ -14,6 +14,7 @@ import {
   DECLARACIONES_DE_CONSULTAS_DE_PORTAL,
   DECLARACIONES_DE_PORTAL,
 } from "../modulos/portal/publico";
+import { DECLARACIONES_DE_CARTA } from "../modulos/carta/publico";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -628,9 +629,13 @@ type Decision =
   | Readonly<{ conGuard: Declaraciones; exentos?: Readonly<Record<string, string>> }>
   | Readonly<{ sinGuard: string }>;
 
-/** Lo que incumple la regla; vacío si cumple. Recibe `web` y las decisiones para poder probarla con un doble. */
+/**
+ * Lo que incumple la regla; vacío si cumple. Recibe `web` y las decisiones para poder probarla con un doble. `web[nombre]` es `() => object`
+ * para un grupo de casos de uso o consultas, pero `sinGuard` (ver `transaccionesDeCatalogo`/`editarProductoEnTx`…) puede ser otra cosa: no se
+ * llama en esa rama, así que el tipo de `web` se queda en `unknown` por entrada.
+ */
 function incumplimientosDeLaWeb(
-  web: Readonly<Record<string, () => object>>,
+  web: Readonly<Record<string, unknown>>,
   decisiones: Readonly<Record<string, Decision>>,
 ): string[] {
   const falta = Object.keys(web)
@@ -641,7 +646,7 @@ function incumplimientosDeLaWeb(
     if (grupo === undefined) return [`${nombre}: decidida pero web no la expone`];
     if ("sinGuard" in decision) return [];
     const exentos = decision.exentos ?? {};
-    const expuestos = Object.keys(grupo());
+    const expuestos = Object.keys((grupo as () => object)());
     return [
       ...expuestos.flatMap((caso) => {
         const declaracion = decision.conGuard[caso];
@@ -661,6 +666,7 @@ function incumplimientosDeLaWeb(
 /** Una entrada nueva de `armarWeb` no compila hasta que se la decide acá. */
 const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   casosDeUsoDeCatalogo: { conGuard: DECLARACIONES_DE_CATALOGO },
+  casosDeUsoDeCarta: { conGuard: DECLARACIONES_DE_CARTA },
   consultasDeCatalogo: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_CATALOGO },
   casosDeUsoDePortal: { conGuard: DECLARACIONES_DE_PORTAL },
   consultasDePortal: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_PORTAL },
@@ -740,6 +746,27 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
       "no es una consulta: junta en una transacción de solo lectura las que ya hace el pedido, y cada una exige SU acción al guard",
   },
   consultasDeSesion: { sinGuard: "contexto SESION: todavía no hay empresa; acota la base (RLS)" },
+  // Corrección de atomicidad de «Guardar» en la ficha del producto (revisión de #924): las dos escrituras corren en UNA
+  // transacción abierta por la composición (`ficha-de-producto-web.ts`), no por `armarEditarProducto`/`armarEditarSeccionDeCartaDeProducto`.
+  transaccionesDeCatalogo: {
+    sinGuard:
+      "no es un caso de uso: el runner de transacciones: el guard lo pide cada `…EnTx` adentro",
+  },
+  reglasDeCatalogo: {
+    sinGuard: "no es un caso de uso: el catálogo de permisos que el guard usa, no algo que lo pida",
+  },
+  editarProductoEnTx: {
+    sinGuard:
+      "ya trae su propio guard adentro (`productos.editar`, igual que `armarEditarProducto`); se expone sin envolver para que la composición lo corra en la MISMA transacción que `editarSeccionDeCartaDeProductoEnTx`",
+  },
+  editarSeccionDeCartaDeProductoEnTx: {
+    sinGuard:
+      "ya trae su propio guard adentro (`productos.editar`, igual que `armarEditarSeccionDeCartaDeProducto`); se expone sin envolver por la misma razón que `editarProductoEnTx`",
+  },
+  editarFotoDeProductoEnTx: {
+    sinGuard:
+      "ya trae su propio guard adentro (`productos.editar`, igual que `armarEditarFotoDeProducto`); se expone sin envolver por la misma razón que `editarProductoEnTx`",
+  },
 };
 
 describe("toda acción o consulta de la web pasa por el guard o figura con su motivo", () => {

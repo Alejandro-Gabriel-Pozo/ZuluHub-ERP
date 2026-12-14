@@ -2,6 +2,7 @@ import { sql, type Kysely, type UpdateObject } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import { esEstadoDeEstadia, type EstadoDeEstadia } from "../dominio/estadias";
 import type { ReservasDb } from "./esquema";
+import { crearRepositorioDeEstadiasCliente } from "./repositorio-de-estadias-cliente";
 import type { Estadia, RepositorioDeEstadias } from "./tipos-de-estadias";
 
 export type {
@@ -14,6 +15,8 @@ export type {
   MotivoDeLiberacionDeEstadia,
   OcupacionDeEstadia,
   RepositorioDeEstadias,
+  ResultadoDeVincularEstadia,
+  ResultadoDeVincularLasDeLaReserva,
 } from "./tipos-de-estadias";
 
 /** El conjunto de estados de una estadía, para quien filtra sin importar el dominio (las consultas no lo importan). */
@@ -37,6 +40,7 @@ const COLUMNAS = [
   "armado_id",
   "cama_id",
   "reserva_id",
+  "parte_id",
   "estado",
   "creada_por",
   "motivo_de_cancelacion",
@@ -61,6 +65,7 @@ type Fila = {
   armado_id: string | null;
   cama_id: string | null;
   reserva_id: string | null;
+  parte_id: string | null;
   estado: string;
   creada_por: string;
   motivo_de_cancelacion: string | null;
@@ -88,6 +93,7 @@ const aEstadia = (f: Fila): Estadia => {
     armadoId: f.armado_id,
     camaId: f.cama_id,
     reservaId: f.reserva_id,
+    parteId: f.parte_id,
     estado: f.estado,
     creadaPor: f.creada_por,
     motivoDeCancelacion: f.motivo_de_cancelacion,
@@ -128,6 +134,7 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
         "e.armado_id as armado_id",
         "e.cama_id as cama_id",
         "e.reserva_id as reserva_id",
+        "e.parte_id as parte_id",
         "e.estado as estado",
         "e.creada_por as creada_por",
         "e.motivo_de_cancelacion as motivo_de_cancelacion",
@@ -154,6 +161,7 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
     return fila === undefined ? null : aEstadia(fila);
   };
   return {
+    ...crearRepositorioDeEstadiasCliente(db),
     async insertar(empresa, alta) {
       const fila = await db
         .insertInto("estadia")

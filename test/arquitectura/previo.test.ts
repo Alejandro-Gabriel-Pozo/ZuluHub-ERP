@@ -17,6 +17,8 @@ const RAIZ = join(import.meta.dirname, "../..");
 const require = createRequire(import.meta.url);
 const previo = require("../../arquitectura/previo.cjs") as {
   PASOS_FIJOS: Paso[];
+  CANDIDATAS_DE_BASE: string[];
+  problemasDeCandidatasDeBase: (candidatas: string[]) => string[];
   MEMORIA_MINIMA_PARA_PARALELO: number;
   tandasDeLaCorrida: (pasos: Paso[], memoriaTotal: number) => Paso[][];
   correrTandas: (
@@ -163,6 +165,47 @@ describe("npm run previo", () => {
         "el paso «codigo-muerto» corre el script inexistente «analizar:muerto»",
       ]);
     });
+  });
+});
+
+/**
+ * La rama de integración (`integracion/modulos-v2`) se RETIRÓ el 27/11/2026 (CLAUDE.md, «CI liviano RETIRADO»; PR final #641): un PR
+ * ya va directo a `main`. Su ref viejo sigue congelado en GitHub porque nadie lo borró, así que si `CANDIDATAS_DE_BASE` volviera a
+ * nombrarla antes que `origin/main` (o directamente la nombrara), `referenciaDeBase` -que usa la primera candidata que exista como
+ * ref remoto- la preferiría por sobre `main` y el diff de `previo` saldría comparado contra dos semanas de commits ajenos al PR real
+ * en vez de contra la base de verdad (visto a mano: con `PEDERNAL_BASE=origin/main` el mismo PR da 0 fallas). Esta prueba falla si
+ * `CANDIDATAS_DE_BASE` no empieza por `origin/main` o si trae cualquier rama de integración.
+ */
+describe("la base de comparación no vuelve a ceder ante una rama de integración retirada", () => {
+  it("CANDIDATAS_DE_BASE es, literalmente, [origin/main]", () => {
+    expect(previo.CANDIDATAS_DE_BASE).toEqual(["origin/main"]);
+  });
+
+  it("sin violaciones: la lista real no tiene problemas", () => {
+    expect(previo.problemasDeCandidatasDeBase(previo.CANDIDATAS_DE_BASE)).toEqual([]);
+  });
+
+  it("violación inyectada: la rama de integración retirada antes de origin/main falla", () => {
+    expect(
+      previo.problemasDeCandidatasDeBase(["origin/integracion/modulos-v2", "origin/main"]),
+    ).toEqual([
+      "`origin/main` tiene que ser la primera candidata de base.",
+      "«origin/integracion/modulos-v2» es una rama de integración retirada (CLAUDE.md, «CI liviano RETIRADO»): no puede ser candidata de base.",
+    ]);
+  });
+
+  it("violación inyectada: una rama de integración retirada después de origin/main también falla", () => {
+    expect(
+      previo.problemasDeCandidatasDeBase(["origin/main", "origin/integracion/modulos-v2"]),
+    ).toEqual([
+      "«origin/integracion/modulos-v2» es una rama de integración retirada (CLAUDE.md, «CI liviano RETIRADO»): no puede ser candidata de base.",
+    ]);
+  });
+
+  it("violación inyectada: origin/main que no va primero falla aunque no haya ninguna rama de integración", () => {
+    expect(previo.problemasDeCandidatasDeBase(["origin/otra-rama", "origin/main"])).toEqual([
+      "`origin/main` tiene que ser la primera candidata de base.",
+    ]);
   });
 });
 

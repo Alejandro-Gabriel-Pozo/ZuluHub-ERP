@@ -8,6 +8,12 @@ import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
  * (`ficha-de-reserva.ts`): `usos: ["DE_FICHA"]`.
  */
 const DE_LA_MAQUETA_V1: FuenteDeTexto = { decision: "DEC-RES-046" };
+/** «Crear cliente a partir de este huésped»: el único texto nuevo de DEC-RES-048 (pedido del dueño, transmitido por la orquestadora el 13/12/2026; fila 173 aceptada por ella). */
+const DE_CREAR_CLIENTE: FuenteDeTexto = { decision: "DEC-RES-048" };
+/** Modificar una habitación (DEC-RES-049): «Reprogramar», «Cambiar producto» y «Vincular cliente» (maqueta RikdBum13PRv2GZw6bks5x, aprobada por el dueño el 13/12/2026: «Aprobadas las dos maquetas») y la confirmación del vínculo, que pidió la orquestadora por delegación (fila 173). */
+const DE_MODIFICAR: FuenteDeTexto = { decision: "DEC-RES-049" };
+const deModificar = (porDefecto: string) =>
+  ({ porDefecto, usos: ["DE_FICHA"], fuente: DE_MODIFICAR }) as const;
 const de = (porDefecto: string) =>
   ({ porDefecto, usos: ["DE_FICHA"], fuente: DE_LA_MAQUETA_V1 }) as const;
 
@@ -18,4 +24,16 @@ export const TEXTOS_DE_LA_RESERVA = {
   "reservas.reserva.registrar_salida": de("Registrar salida"),
   "reservas.reserva.no_se_presento": de("No se presentó"),
   "reservas.reserva.cancelada": de("Cancelada"),
+  "reservas.reserva.crear_cliente": {
+    porDefecto: "Crear cliente a partir de este huésped",
+    usos: ["DE_FICHA"],
+    fuente: DE_CREAR_CLIENTE,
+  },
+  "reservas.reserva.reprogramar": deModificar("Reprogramar"),
+  "reservas.reserva.cambiar_producto": deModificar("Cambiar producto"),
+  "reservas.reserva.vincular_cliente": deModificar("Vincular cliente"),
+  "reservas.reserva.vincular_pregunta": {
+    ...deModificar("¿Vincular a {nombre}? No se puede deshacer."),
+    marcadores: ["nombre"],
+  },
 } as const;

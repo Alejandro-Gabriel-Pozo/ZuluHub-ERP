@@ -141,6 +141,11 @@ export function PantallaDeAnularComprobante({
           <h2 id="anular-que" className={estilos["titulo"]}>
             {vista.queAnular.titulo}
           </h2>
+          {vista.queAnular.avisoDeAcreditadoTotal === null ? null : (
+            <p>
+              <Insignia tono="aviso">{vista.queAnular.avisoDeAcreditadoTotal}</Insignia>
+            </p>
+          )}
           {vista.queAnular.parcial ? (
             <>
               {vista.queAnular.filas.map((fila) => (

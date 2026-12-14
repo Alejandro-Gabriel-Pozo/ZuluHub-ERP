@@ -70,11 +70,6 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
     usos: [{ como: "DATO", dato: "foto-visible-de-producto" }],
     fuente: { decision: "DEC-CAT-044" },
   },
-  // La foto es un caso de uso aparte de la ficha (DEC-CAT-044): si falla DESPUÉS de que la ficha ya guardó, este texto (no el genérico) deja claro que lo demás sí se guardó.
-  "catalogo.error.foto_no_se_guardo": {
-    porDefecto: "Guardamos los demás datos, pero no la foto. Volvé a intentar.",
-    fuente: { decision: "DEC-CAT-045" },
-  },
   // Capa Libro (L1+L2a): inventario aceptado por el orquestador, ver DEC-CAT-003.
   "vidriera.libro.desliza": {
     porDefecto: "Desliza para ver el menú",

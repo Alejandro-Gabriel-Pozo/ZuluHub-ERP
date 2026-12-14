@@ -33,7 +33,11 @@ import { dependenciasDeSesion } from "./sesion";
  */
 
 const dependencias: DependenciasDeFichaDeProductoWeb = {
-  casosDeUso: web.casosDeUsoDeCatalogo,
+  transacciones: web.transaccionesDeCatalogo,
+  reglas: web.reglasDeCatalogo,
+  editarProductoEnTx: web.editarProductoEnTx,
+  editarSeccionDeCartaDeProductoEnTx: web.editarSeccionDeCartaDeProductoEnTx,
+  editarFotoDeProductoEnTx: web.editarFotoDeProductoEnTx,
   consultas: web.consultasDeCatalogo,
   respuesta: dependenciasDeSesion.respuesta,
 };

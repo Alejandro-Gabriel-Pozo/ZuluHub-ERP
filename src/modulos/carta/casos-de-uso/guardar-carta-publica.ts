@@ -11,8 +11,16 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { sucursalId, type SucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { codigoDeCartaDesdeTexto } from "../../../primitivas/texto/datos-de-carta-publica";
-import type { CartaPublica, EstadoDeCarta } from "../dominio/carta-publica";
-import { cartaPublicaId, esUuid } from "../dominio/identificadores";
+import {
+  cartaPublicaId,
+  esUuid,
+  visibilidadDeLaCarta,
+  type CartaPublica,
+  type DependenciasDeCatalogo,
+  type ErrorDeCatalogo,
+  type EstadoDeCarta,
+  type TxDeCatalogo,
+} from "../../catalogo/publico";
 import { autorizar, exigirAlcanceTotal, exigirSucursalAbierta, traducir } from "./comun";
 import { exigirCuentaDelLogo } from "./cuenta-del-logo";
 import {
@@ -21,9 +29,6 @@ import {
   validar,
   type EntradaDeGuardarCartaPublica,
 } from "./datos-de-la-carta-publica";
-import type { DependenciasDeCatalogo, TxDeCatalogo } from "./contrato";
-import type { ErrorDeCatalogo } from "./errores";
-import { visibilidadDeLaCarta } from "./visibilidad-de-la-carta";
 
 export type { EntradaDeGuardarCartaPublica } from "./datos-de-la-carta-publica";
 

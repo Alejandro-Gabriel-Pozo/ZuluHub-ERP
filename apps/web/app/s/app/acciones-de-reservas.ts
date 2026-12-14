@@ -10,6 +10,7 @@ import {
   guardarLaCama,
 } from "../../../servidor/armados-de-reservas";
 import {
+  avisarSiElHuespedYaSeAlojo,
   bloquearLaHabitacionDeReservas,
   cambiarElEstadoDelTipo,
   cambiarElTipoDeLaHabitacion,
@@ -25,10 +26,15 @@ import {
   reactivarLaHabitacionDeReservas,
 } from "../../../servidor/reservas";
 import {
+  cambiarElProductoDeLaHabitacionDeLaReserva,
   cancelarLaEstadia,
+  editarLaHabitacionDeLaReserva,
+  reprogramarLaHabitacionDeLaReserva,
+  vincularLaHabitacionConElCliente,
   marcarElNoShowDeLaEstadia,
   registrarLaEntradaDeLaEstadia,
   registrarLaSalidaDeLaEstadia,
+  vincularLaReservaConElClienteDeReservas,
 } from "../../../servidor/reserva-de-reservas";
 
 // Las acciones de servidor de «Tipos de habitación», «Habitaciones», «Bloqueos», «Armados», «Camas», «Cargar reserva» y «Reserva» (Reservas), expuestas a Next. Finas a propósito (ADR-015, punto 2): la directiva `"use server"` tiene que ser lo primero
@@ -227,6 +233,21 @@ export async function crearReservaAccion(
   return crearLaReservaDeReservas(reservaId, estadiaIds, datos);
 }
 
+/** El aviso de «Cargar reserva» (DEC-RES-045): lo que el operador escribió en el documento, el teléfono y el correo; un sí o un no. La empresa y la sucursal no viajan: las decide el servidor. */
+export async function huespedYaSeAlojoAccion(datos: {
+  documentoTipo: string;
+  documentoNumero: string;
+  telefono: string;
+  email: string;
+}): Promise<boolean> {
+  return avisarSiElHuespedYaSeAlojo({
+    documentoTipo: String(datos.documentoTipo),
+    documentoNumero: String(datos.documentoNumero),
+    telefono: String(datos.telefono),
+    email: String(datos.email),
+  });
+}
+
 /** Las cuatro acciones de cada habitación de «Reserva»: la estadía la liga la página con `.bind`, así que repetirlas es inocuo (el caso de uso devuelve lo ya hecho). */
 export async function registrarEntradaAccion(
   estadiaId: string,
@@ -260,4 +281,53 @@ export async function cancelarEstadiaAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return cancelarLaEstadia(estadiaId, datos);
+}
+
+/** Vincula la reserva con el cliente que se acaba de crear (la página de vuelta de Clientes): los dos ids llegan ligados por la página con `.bind`; repetirla es inocuo. */
+export async function vincularReservaConClienteAccion(
+  reservaId: string,
+  parteId: string,
+): Promise<ResultadoDeAccion> {
+  return vincularLaReservaConElClienteDeReservas(reservaId, parteId);
+}
+
+/** Modificar una habitación de «Reserva» (DEC-RES-049): la estadía y la versión que se vio las liga la página con `.bind`; repetir el envío es inocuo (lo mismo es `yaEstaba`; otra cosa con la versión vieja se rechaza). */
+export async function editarHabitacionDeLaReservaAccion(
+  estadiaId: string,
+  versionEsperada: number,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return editarLaHabitacionDeLaReserva(estadiaId, versionEsperada, datos);
+}
+
+export async function reprogramarHabitacionDeLaReservaAccion(
+  estadiaId: string,
+  versionEsperada: number,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return reprogramarLaHabitacionDeLaReserva(estadiaId, versionEsperada, datos);
+}
+
+export async function cambiarProductoDeLaHabitacionAccion(
+  estadiaId: string,
+  versionEsperada: number,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return cambiarElProductoDeLaHabitacionDeLaReserva(estadiaId, versionEsperada, datos);
+}
+
+/** Vincula UNA habitación con el cliente elegido (solo se lee ese campo); repetir el mismo vínculo es inocuo. */
+export async function vincularHabitacionConClienteAccion(
+  estadiaId: string,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return vincularLaHabitacionConElCliente(estadiaId, datos);
 }

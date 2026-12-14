@@ -8,6 +8,7 @@ import {
   type EntradaDeEditarProducto,
   type Producto,
 } from "../modulos/catalogo/publico";
+import type { EntradaDeEditarFotoDeProducto } from "../modulos/carta/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
 
@@ -64,7 +65,11 @@ export type ProductoParaEditar = Pick<
   | "seccionDeCartaId"
 >;
 
-/** El pedido a `editarProducto`: ver arriba las dos reglas. El nombre siempre viene del pedido (es el dato obligatorio de la pantalla). */
+/**
+ * El pedido a `editarProducto`: ver arriba las dos reglas. El nombre siempre viene del pedido (es el dato obligatorio de la pantalla). La sección de la carta NO
+ * va acá (separación de la carta, decisión del dueño): la edita su propio caso de uso, `editarSeccionDeCartaDeProducto`, en una segunda escritura
+ * (`entradaDeEditarSeccionDeCartaDeProducto`, debajo), con la versión que devuelve esta primera.
+ */
 export function entradaDeEditarProducto(
   pedido: PedidoDeLaFicha,
   actual: ProductoParaEditar,
@@ -79,14 +84,31 @@ export function entradaDeEditarProducto(
     codigo: pedido.codigo ?? actual.codigo,
     codigoDeBarras: pedido.codigoDeBarras ?? actual.codigoDeBarras,
     alicuota: vende ? (pedido.alicuota ?? actual.alicuota) : null,
+  };
+}
+
+/**
+ * La sección de la carta que se quiere para el producto, tal como ya la decidía `entradaDeEditarProducto` (si la clase no se vende, ninguna): ahora es el pedido a
+ * `editarSeccionDeCartaDeProducto`, con `versionEsperada` la que dejó la escritura de `editarProducto` que la precede (no la que vio la pantalla: esta es la
+ * SEGUNDA de las tres escrituras de la misma acción «Guardar», ver `entradaDeEditarFotoDeProducto` para la tercera).
+ */
+export function entradaDeEditarSeccionDeCartaDeProducto(
+  pedido: PedidoDeLaFicha,
+  actual: ProductoParaEditar,
+  versionEsperada: number,
+): Readonly<{ productoId: string; versionEsperada: number; seccionDeCartaId: string | null }> {
+  const vende = vendeLaClase(actual.claseDeUso);
+  return {
+    productoId: actual.id,
+    versionEsperada,
     seccionDeCartaId: vende ? (pedido.seccionDeCartaId ?? actual.seccionDeCartaId) : null,
   };
 }
 
 /**
- * La foto de un producto en la carta en línea (DEC-CAT-044): caso de uso APARTE (`editarFotoDeProducto`, no `editarProducto`; dueño, 13/12/2026).
- * Vive hoy en la misma pantalla que la ficha (la reubicación a «Carta en línea» está pendiente de diseño), así que se parsea del mismo crudo, con
- * su propio esquema chico.
+ * La foto de un producto en la carta en línea (DEC-CAT-044): caso de uso APARTE (`editarFotoDeProducto`, del módulo carta, no `editarProducto`;
+ * dueño, 13/12/2026). Vive hoy en la misma pantalla que la ficha (la reubicación a «Carta en línea» está pendiente de diseño), así que se parsea
+ * del mismo crudo, con su propio esquema chico.
  */
 const FORMA_DE_LA_FOTO = z.object({ foto: opcional, fotoVisible: z.boolean().optional() });
 
@@ -115,4 +137,16 @@ export function leerElPedidoDeLaFoto(crudo: unknown): Resultado<PedidoDeLaFoto, 
     ...(laFoto.valor === undefined ? {} : { foto: laFoto.valor }),
     fotoVisible: forma.valor.fotoVisible,
   });
+}
+
+/**
+ * El pedido a `editarFotoDeProducto` (carta): TERCERA de las tres escrituras de la misma acción «Guardar», con `versionEsperada` la que dejó
+ * `editarSeccionDeCartaDeProducto` (no la que vio la pantalla ni la que dejó `editarProducto`).
+ */
+export function entradaDeEditarFotoDeProducto(
+  pedido: PedidoDeLaFoto,
+  productoId: string,
+  versionEsperada: number,
+): EntradaDeEditarFotoDeProducto {
+  return { productoId, versionEsperada, ...pedido };
 }

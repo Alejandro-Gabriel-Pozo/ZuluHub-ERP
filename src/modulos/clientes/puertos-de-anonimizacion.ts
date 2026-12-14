@@ -18,8 +18,8 @@ export interface ImpedimentosDeAnonimizacion {
 }
 
 /**
- * Los módulos que guardan una COPIA de datos personales de la parte y pueden vaciarla en la misma transacción (hoy ninguno: compras y fiscal conservan la copia
- * impresa por obligación fiscal y reservas todavía no existe). Todo o nada: si falla, `anonimizarParte` no confirma nada. Repetible: se llama una sola vez por
+ * Los módulos que guardan una COPIA de datos personales de la parte y pueden vaciarla en la misma transacción (hoy, `reservas`: las estadías vinculadas a la parte; compras y fiscal
+ * conservan la copia impresa por obligación fiscal). Todo o nada: si falla, `anonimizarParte` no confirma nada. Repetible: se llama una sola vez por
  * anonimización, pero cada paso tiene que dejar el mismo resultado si corre de nuevo.
  */
 export interface CopiasDePartes {

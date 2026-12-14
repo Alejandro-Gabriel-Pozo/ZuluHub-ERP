@@ -18,6 +18,7 @@ import {
   verLaCargaDeReserva,
   type CargaDeReservaParaLaPantalla,
 } from "../../../src/composicion/cargar-reserva-web";
+import { huespedYaSeAlojo } from "../../../src/composicion/huesped-recurrente-web";
 import {
   verElCalendario,
   type CalendarioParaLaPantalla,
@@ -336,4 +337,28 @@ export function crearLaReservaDeReservas(
       ),
     [RUTA_DE_CALENDARIO],
   );
+}
+
+/**
+ * El aviso «Este huésped ya se alojó antes» de «Cargar reserva» (DEC-RES-045): un sí o un no, en la sucursal de trabajo y para la empresa de la persona (la pone `conLaEmpresa`). Solo lee: sin
+ * `revalidatePath`. Es una ayuda: cualquier fallo (sin sesión, sin permiso, sin sucursal, error) sale como «no», sin detalle.
+ */
+export async function avisarSiElHuespedYaSeAlojo(datos: {
+  documentoTipo: string;
+  documentoNumero: string;
+  telefono: string;
+  email: string;
+}): Promise<boolean> {
+  const respuesta = await conLaEmpresa(async (contexto) => {
+    const sucursal = await sucursalDeTrabajo(contexto);
+    return sucursal.ok
+      ? huespedYaSeAlojo(dependencias, contexto, sucursal.dato, {
+          ...(datos.documentoTipo === "" ? {} : { documentoTipo: datos.documentoTipo }),
+          ...(datos.documentoNumero === "" ? {} : { documentoNumero: datos.documentoNumero }),
+          ...(datos.telefono === "" ? {} : { telefono: datos.telefono }),
+          ...(datos.email === "" ? {} : { email: datos.email }),
+        })
+      : sucursal;
+  });
+  return respuesta.ok && respuesta.dato.yaSeAlojo;
 }

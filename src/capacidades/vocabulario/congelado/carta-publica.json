@@ -314,12 +314,6 @@
       "decision": "DEC-CAT-044"
     }
   },
-  "catalogo.error.foto_no_se_guardo": {
-    "porDefecto": "Guardamos los demás datos, pero no la foto. Volvé a intentar.",
-    "fuente": {
-      "decision": "DEC-CAT-045"
-    }
-  },
   "vidriera.libro.desliza": {
     "porDefecto": "Desliza para ver el menú",
     "usos": [

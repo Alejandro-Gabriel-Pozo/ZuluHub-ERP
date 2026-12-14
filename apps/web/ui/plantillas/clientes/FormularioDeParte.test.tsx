@@ -11,16 +11,21 @@ import {
   type ResultadoDelFormularioDeParte,
 } from "./FormularioDeParte.cliente";
 import { armarElFormularioDeParte } from "./modelo-de-formulario-de-parte";
+import { leerLaPrecarga } from "./precarga-de-parte";
 
 /**
  * El formulario de una persona o empresa en Chromium (maqueta `directorio.html`, «Nuevo» y la ficha): el doble toque (un solo envío), el error de un campo asociado por `aria-describedby`,
  * los posibles duplicados con «Guardar igual», sin permiso «Guardar» apagado, el cambio a «Empresa» (sin apellido y solo CUIT), lo que viaja y axe en 390 y 1280 px.
  */
+const irA = vi.hoisted(() => vi.fn<(direccion: string) => void>());
+vi.mock("../../navegacion/ir-a", () => ({ irA }));
+
 const TODO = { crear: true, editar: true, desactivar: true, reactivar: true };
 const resultado = (extra: Partial<ResultadoDelFormularioDeParte> = {}) =>
   Promise.resolve<ResultadoDelFormularioDeParte>({
     error: null,
     guardada: false,
+    parteId: null,
     duplicados: [],
     ...extra,
   });
@@ -29,6 +34,7 @@ const ok: Accion = () => resultado();
 const okDeEstado: AccionDeFormulario = () => Promise.resolve({ error: null });
 
 afterEach(async () => {
+  irA.mockClear();
   await page.viewport(390, 844);
 });
 
@@ -96,7 +102,7 @@ describe("FormularioDeParte", () => {
       await new Promise<void>((r) => {
         liberar = r;
       });
-      return { error: null, guardada: false, duplicados: [] };
+      return { error: null, guardada: false, parteId: null, duplicados: [] };
     });
     await render(formulario(accion));
     await userEvent.fill(nombre(), "Ana");
@@ -234,5 +240,123 @@ describe("FormularioDeParte", () => {
       />,
     );
     await expect.element(page.getByRole("button", { name: "Desactivar" })).toBeDisabled();
+  });
+});
+
+/** Al guardar el alta: vuelve a quien mandó a crear la parte (`volver`) con su id, o a la lista de siempre (DEC-RES-048). */
+describe("FormularioDeParte: adónde vuelve al guardar", () => {
+  const PARTE = "3f2b6c1e-8a4d-4e55-9b0a-1c2d3e4f5a6b";
+  const guardadaCon = (rutaDeVuelta: string | null | undefined, parteId: string | null = PARTE) => (
+    <FormularioDeParte
+      formulario={armarElFormularioDeParte(null, TODO)}
+      accion={() => resultado({ guardada: true, parteId })}
+      accionDeEstado={null}
+      {...(rutaDeVuelta === undefined ? {} : { rutaDeVuelta })}
+    />
+  );
+  const guardarAlta = async () => {
+    await userEvent.fill(nombre(), "Ana");
+    tocar(guardar());
+  };
+
+  it("con una ruta de vuelta válida navega a ella con el id de la parte creada (con `&` si ya tenía consulta)", async () => {
+    await render(guardadaCon("/reservas/vincular-cliente?reservaId=r1"));
+    await guardarAlta();
+    await vi.waitFor(() =>
+      expect(irA.mock.calls).toEqual([
+        [`/reservas/vincular-cliente?reservaId=r1&parteId=${PARTE}`],
+      ]),
+    );
+  });
+
+  it("una ruta de vuelta sin consulta recibe el id con `?`", async () => {
+    await render(guardadaCon("/reservas/reserva"));
+    await guardarAlta();
+    await vi.waitFor(() =>
+      expect(irA.mock.calls).toEqual([[`/reservas/reserva?parteId=${PARTE}`]]),
+    );
+  });
+
+  it.each([
+    ["sin ruta de vuelta", undefined],
+    ["con una ruta de vuelta nula", null],
+    ["con una ruta de vuelta de otro sitio", "//evil.com"],
+    ["con un esquema", "https://evil.com"],
+    ["con barras invertidas", "/\\evil.com"],
+    ["con un recorrido hacia arriba", "/a/../../x"],
+  ])("%s: vuelve a la lista de clientes", async (_caso, ruta) => {
+    await render(guardadaCon(ruta));
+    await guardarAlta();
+    await vi.waitFor(() => expect(irA.mock.calls).toEqual([["/clientes"]]));
+  });
+
+  it("si la respuesta no trae el id de la parte, vuelve a la lista aunque haya ruta de vuelta", async () => {
+    await render(guardadaCon("/reservas/vincular-cliente?reservaId=r1", null));
+    await guardarAlta();
+    await vi.waitFor(() => expect(irA.mock.calls).toEqual([["/clientes"]]));
+  });
+
+  it("sin guardar (error o duplicados) no navega a ningún lado", async () => {
+    await render(
+      <FormularioDeParte
+        formulario={armarElFormularioDeParte(null, TODO)}
+        accion={() => resultado({ duplicados: [{ parteId: PARTE, nombre: "Ana" }] })}
+        accionDeEstado={null}
+        rutaDeVuelta="/reservas/vincular-cliente?reservaId=r1"
+      />,
+    );
+    await guardarAlta();
+    await expect.element(page.getByRole("button", { name: "Guardar igual" })).toBeVisible();
+    expect(irA).not.toHaveBeenCalled();
+  });
+});
+
+describe("FormularioDeParte: precargado desde la dirección", () => {
+  it("nace «Persona» con el titular entero en «Nombre» y el documento, el teléfono y el correo escritos; la persona confirma a mano y lo que manda es lo escrito", async () => {
+    const accion = vi.fn((_previo: ResultadoDelFormularioDeParte, datos: FormData) => {
+      void datos;
+      return resultado();
+    });
+    await render(
+      <FormularioDeParte
+        formulario={armarElFormularioDeParte(
+          null,
+          TODO,
+          "",
+          {},
+          leerLaPrecarga({
+            nombre: "Pérez, Ana",
+            documentoTipo: "DNI",
+            documentoNumero: "30123456",
+            telefono: "+54 9 299 412-3456",
+            email: "ana.perez@correo.com",
+          }),
+        )}
+        accion={accion}
+        accionDeEstado={null}
+      />,
+    );
+    await expect.element(nombre()).toHaveValue("Pérez, Ana");
+    await expect.element(page.getByLabelText("Apellido (opcional)")).toHaveValue("");
+    await expect.element(page.getByLabelText("Tipo de documento")).toHaveValue("DNI");
+    await expect
+      .element(page.getByLabelText("Teléfono (opcional)"))
+      .toHaveValue("+54 9 299 412-3456");
+    await expect
+      .element(page.getByLabelText("Email (opcional)"))
+      .toHaveValue("ana.perez@correo.com");
+    // Nada se guarda solo: sin tocar «Guardar» no se mandó nada.
+    expect(accion).not.toHaveBeenCalled();
+    tocar(guardar());
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    const datos = Object.fromEntries((accion.mock.calls[0]?.[1] as FormData).entries());
+    expect(datos).toMatchObject({
+      naturaleza: "HUMANA",
+      nombre: "Pérez, Ana",
+      documentoTipo: "DNI",
+      documentoNumero: "30.123.456",
+      telefono: "+54 9 299 412-3456",
+      email: "ana.perez@correo.com",
+    });
   });
 });

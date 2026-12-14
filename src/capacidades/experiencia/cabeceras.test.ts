@@ -7,6 +7,7 @@ import {
   esNonceValido,
   nonceDe,
   politicaDeContenido,
+  RUTA_DEL_REPORTE_DE_CSP,
   type SuperficieDeRespuesta,
 } from "./cabeceras";
 
@@ -92,7 +93,12 @@ describe("politicaDeContenido", () => {
     expect(directivas.get("font-src")).toBe("'self'");
     expect(directivas.get("connect-src")).toBe("'self'");
     expect(directivas.get("form-action")).toBe("'self'");
-    expect([...directivas.keys()]).toHaveLength(10);
+    expect([...directivas.keys()]).toHaveLength(12);
+  });
+
+  it("el navegador reporta lo que bloquea: report-to (Reporting API) y report-uri de respaldo", () => {
+    expect(directivas.get("report-to")).toBe("reporte-csp");
+    expect(directivas.get("report-uri")).toBe(RUTA_DEL_REPORTE_DE_CSP);
   });
 
   it("un nonce distinto da una política distinta", () => {
@@ -200,6 +206,7 @@ describe("cabecerasDe", () => {
   it.each(SUPERFICIES)("%s: las cabeceras de seguridad, con sus valores exactos", (s) => {
     const c = cabecerasDe(s, NONCE, { produccion: true });
     expect(c["Content-Security-Policy"]).toBe(politicaDeContenido(NONCE));
+    expect(c["Reporting-Endpoints"]).toBe(`reporte-csp="${RUTA_DEL_REPORTE_DE_CSP}"`);
     expect(c["Strict-Transport-Security"]).toBe("max-age=31536000");
     // Los hosts son dominios de clientes: sus subdominios no son nuestros.
     expect(c["Strict-Transport-Security"]).not.toMatch(/includeSubDomains|preload/i);
@@ -238,10 +245,10 @@ describe("cabecerasDe", () => {
         const c = cabecerasDe(s, NONCE, { produccion });
         if (s === "LANDING" && produccion) {
           expect(Object.keys(c)).not.toContain("X-Robots-Tag");
-          expect(Object.keys(c)).toHaveLength(6);
+          expect(Object.keys(c)).toHaveLength(7);
         } else {
           expect(c["X-Robots-Tag"]).toBe("noindex");
-          expect(Object.keys(c)).toHaveLength(7);
+          expect(Object.keys(c)).toHaveLength(8);
         }
       }
     }
