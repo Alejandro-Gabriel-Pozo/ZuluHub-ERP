@@ -1,4 +1,7 @@
-import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
+import type {
+  DeclaracionDeCaso,
+  DeclaracionDeCasoDeUso,
+} from "../../../capacidades/permisos/declaracion";
 
 /**
  * La cobranza a cuenta del cliente y su saldo a favor (T1b; CC-013 del dueño, DEC-CCL-014): qué acción exige cada caso y cómo se repite. Cobrar exige además `ingresos_de_dinero.registrar` de Caja
@@ -46,3 +49,8 @@ export const DECLARACIONES_DE_COBRANZA_A_CUENTA = {
     },
   },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;
+
+/** T1b-2a: la vista previa del reparto (solo lectura) la ve quien puede cobrar a cuenta. */
+export const DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA = {
+  previsualizarCobranzaACuenta: { accion: "cuenta_corriente.cobrar_a_cuenta" },
+} as const satisfies Record<string, DeclaracionDeCaso>;

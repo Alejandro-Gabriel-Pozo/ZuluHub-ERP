@@ -42,6 +42,7 @@ import {
   claveDelIngresoDeLaCobranza,
   repartirLaCobranza,
 } from "../dominio/cobranza-a-cuenta";
+import { cargosParaElReparto } from "./cargos-para-el-reparto";
 import { prepararCaso, repetirSiOtroGano } from "./comun";
 import type { TxDeCuentaCorriente } from "./contrato";
 import { DECLARACIONES_DE_COBRANZA_A_CUENTA } from "./declaraciones-de-cobranza-a-cuenta";
@@ -158,40 +159,9 @@ export function armarCobrarACuenta<Tx extends TxDeCobranzaACuenta>(
               }
 
               // Los cargos abiertos, leídos AHORA (serializable) y dentro del alcance de quien cobra.
-              const hoy = hoyEnArgentina(contexto.ahora);
-              if (!hoy.ok)
-                throw new Error("invariante rota: el reloj del contexto no da una fecha");
-              const abiertos = await cargosAbiertos(
-                tx,
-                contexto,
-                entrada.clienteId,
-                "A_COBRAR",
-                hoy.valor,
-              );
-              const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
-              const cargos: CargoAbierto[] = [];
-              const distribuciones = new Map<string, readonly Reparto[]>();
-              for (const a of abiertos) {
-                const distribucion = await tx.asientos.distribucionDe(
-                  contexto.empresaId,
-                  a.asientoId,
-                );
-                for (const r of distribucion) {
-                  if (
-                    r.centroDeCosto !== null &&
-                    !exigirSucursal(alcance, sucursalId(r.centroDeCosto)).ok
-                  ) {
-                    return err("DEUDA_FUERA_DE_ALCANCE");
-                  }
-                }
-                distribuciones.set(a.asientoId, distribucion);
-                cargos.push({
-                  id: a.asientoId,
-                  venceEl: a.venceEl,
-                  registradoEn: a.registradoEn,
-                  pendiente: a.pendiente,
-                });
-              }
+              const leidos = await cargosParaElReparto(tx, contexto, entrada.clienteId);
+              if (!leidos.ok) return leidos;
+              const { cargos, distribuciones } = leidos.valor;
               const reparto = repartirLaCobranza(total, cargos);
               if (!reparto.ok) return reparto;
               const { imputaciones, imputado, excedente } = reparto.valor;

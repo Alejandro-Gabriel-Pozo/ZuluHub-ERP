@@ -4,7 +4,11 @@ import {
   type DependenciasDeCobranzaACuenta,
   type TxDeCobranzaACuenta,
 } from "./cobranza-a-cuenta";
-import type { DECLARACIONES_DE_COBRANZA_A_CUENTA } from "./declaraciones-de-cobranza-a-cuenta";
+import type {
+  DECLARACIONES_DE_COBRANZA_A_CUENTA,
+  DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA,
+} from "./declaraciones-de-cobranza-a-cuenta";
+import { armarPrevisualizarCobranzaACuenta } from "./previsualizar-cobranza-a-cuenta";
 import { armarAplicarSaldoAFavor } from "./saldo-a-favor";
 
 /**
@@ -20,4 +24,13 @@ export function crearCasosDeCobranzaACuenta<Tx extends TxDeCobranzaACuenta>(
     aplicarSaldoAFavor: armarAplicarSaldoAFavor(dependencias, "APLICAR"),
     deshacerAplicacionDeSaldoAFavor: armarAplicarSaldoAFavor(dependencias, "DESHACER"),
   } satisfies Record<keyof typeof DECLARACIONES_DE_COBRANZA_A_CUENTA, unknown>;
+}
+
+/** La consulta de la vista previa del reparto (T1b-2a), con las mismas dependencias. */
+export function crearConsultasDeCobranzaACuenta<Tx extends TxDeCobranzaACuenta>(
+  dependencias: DependenciasDeCobranzaACuenta<Tx>,
+) {
+  return {
+    previsualizarCobranzaACuenta: armarPrevisualizarCobranzaACuenta(dependencias),
+  } satisfies Record<keyof typeof DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA, unknown>;
 }
