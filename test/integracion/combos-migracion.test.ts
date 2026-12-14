@@ -7,6 +7,10 @@ import { grupoDeBase, opcionDeBase, precioDeBase, productoDeBase } from "./catal
 import { crearBaseAparte } from "./entorno";
 import { acepta, check, clave, conAppDe, crearMundo, referencia, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import {
+  ALICUOTAS_DEL_PRODUCTO,
+  CODIGOS_DE_ALICUOTA,
+} from "../../src/modulos/fiscal/dominio/alicuota";
 import type { Intento, SesionDePrueba } from "./sesiones";
 
 /**
@@ -640,6 +644,31 @@ describe.skipIf(base === null)("migración 0181: combos (SQL directo)", () => {
       acepta(await opcionSellada(s, linea, 2, 2, naranja));
       await rechazadoAlConfirmar(s, "linea_de_conjunto_incompleta");
     });
+  });
+
+  it("la alícuota sellada es la lista del producto (`ALICUOTAS_DEL_PRODUCTO`, una regla, un lugar) y con el mismo formato que la de la línea: con cada una, la línea completa confirma", async () => {
+    for (const codigo of [...CODIGOS_DE_ALICUOTA, "21.0", "10.50", "10,5", "20", ""]) {
+      await conAppDe(b(), m, async (s) => {
+        const v = await contenidoValido(s);
+        const linea = await insertarLinea(s, await cuenta(s));
+        acepta(await conjuntoDeLinea(s, linea, v));
+        const r = await unidad(s, linea, v, 1, 1, p.hamburguesa, { alicuota: codigo });
+        if ((ALICUOTAS_DEL_PRODUCTO as readonly string[]).includes(codigo)) acepta(r);
+        else check(r, "linea_componente_alicuota_ck");
+      });
+    }
+    for (const alicuota of ALICUOTAS_DEL_PRODUCTO) {
+      await conAppDe(b(), m, async (s) => {
+        const v = await contenidoValido(s);
+        const linea = await insertarLinea(s, await cuenta(s), { alicuota });
+        acepta(await conjuntoDeLinea(s, linea, v));
+        acepta(await unidad(s, linea, v, 1, 1, p.hamburguesa, { alicuota }));
+        acepta(await unidad(s, linea, v, 2, 1, p.gaseosa, { alicuota }));
+        acepta(await unidad(s, linea, v, 2, 2, p.jugo, { alicuota, opciones: 1 }));
+        acepta(await opcionSellada(s, linea, 2, 2, naranja));
+        acepta(await diferidos(s));
+      });
+    }
   });
 
   it("solo la línea de un combo lleva sellos de combo, y del mismo combo que la versión", async () => {

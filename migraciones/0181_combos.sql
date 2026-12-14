@@ -6,7 +6,8 @@
 --
 -- Es ADITIVA y compatible hacia atrás:
 --  * `producto`: el CHECK de la clase de uso SUMA el valor `CONJUNTO` (superconjunto: ninguna fila existente cambia) y un CHECK nuevo que solo mira las filas
---    `CONJUNTO` (no hay ninguna). `se_vende` NO cambia: un combo tiene `se_vende = false` (no tiene alícuota propia) y lo venden sus propios casos de uso.
+--    `CONJUNTO` (no hay ninguna). Re-crear y agregar un CHECK valida toda la tabla: toma ACCESS EXCLUSIVE sobre `producto` un instante (tabla chica; se migra
+--    fuera de horario con `migrar.yml`, como siempre). `se_vende` NO cambia: un combo tiene `se_vende = false` (no tiene alícuota propia) y lo venden sus propios casos de uso.
 --  * `precio_de_venta_validar()`: mismo cuerpo de 0025 con UN cambio, `CONJUNTO` admite precio (el precio del combo).
 --  * `linea_cuenta`: un disparador de restricción NUEVO, diferido (no reemplaza ninguno): una línea de un producto `CONJUNTO` tiene sus sellos completos.
 --  * Siete tablas nuevas.
