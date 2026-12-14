@@ -61,14 +61,13 @@ const combinacion = (
   }>,
 ) => `${v.periodoId}|${v.categoriaId}|${v.productoId}|${v.clave}|${v.adultos ?? ""}`;
 
+/** Que lo pedido sea una lista (llega del navegador): sin estrechar el tipo a `any[]`, como haría `Array.isArray`. */
+const esLista = (valor: unknown): boolean => Array.isArray(valor);
+
 function validar(
   valores: readonly ValorPedido[],
 ): Resultado<readonly ValorValidado[], ErrorDeTarifas> {
-  if (
-    !Array.isArray(valores) ||
-    valores.length === 0 ||
-    valores.length > MAXIMO_DE_VALORES_POR_CARGA
-  ) {
+  if (!esLista(valores) || valores.length === 0 || valores.length > MAXIMO_DE_VALORES_POR_CARGA) {
     return err("VALORES_INVALIDOS");
   }
   const ids = new Set<string>();
