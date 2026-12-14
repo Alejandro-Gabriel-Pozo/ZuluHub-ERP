@@ -658,6 +658,9 @@ describe("planificador de mutación: apps/** (las aplicaciones importan de src, 
       /^test\/arquitectura\/planificar-mutacion\.test\.ts$/,
       // El registro de relajaciones: usa nombres `apps/web/ui/...` de juguete y del árbol real solo lista los archivos que expanden los grupos de mutación (no lee su contenido).
       /^test\/arquitectura\/relajaciones-de-pruebas\.test\.ts$/,
+      // El generador de fichas de pantalla: crea un `page.tsx` de juguete bajo un `apps/web/...` DENTRO de un repositorio temporal
+      // (nunca el real) solo para que `existsSync`/`readdirSync` lo encuentren; nunca lee su contenido como texto.
+      /^test\/arquitectura\/generar-ficha-de-pantalla\.test\.ts$/,
     ];
     const LECTURA_DE_ARCHIVOS =
       /\b(readFileSync|readdirSync|readdir|globSync|existsSync|statSync|lstatSync|readFile|opendirSync|cpSync|copyFileSync)\b/;
