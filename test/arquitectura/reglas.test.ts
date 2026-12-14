@@ -1849,6 +1849,26 @@ describe("facturación F6: las consultas del facturador (spec H7 facturación §
     }
   });
 
+  it("una consulta de tarifas importa cotizar (T2), pero ningún otro archivo del dominio ni el cotizar de otro módulo", async () => {
+    const permitido = await violacionesDe({
+      "src/modulos/tarifas/dominio/cotizar.ts": exporta,
+      "src/modulos/tarifas/consultas/c.ts": importa("../dominio/cotizar"),
+    });
+    expect(permitido).not.toContain("consultas-sin-dominio");
+    for (const otro of ["cotizar-de-otra-cosa", "tarifas", "reglas"]) {
+      const prohibido = await violacionesDe({
+        [`src/modulos/tarifas/dominio/${otro}.ts`]: exporta,
+        "src/modulos/tarifas/consultas/c.ts": importa(`../dominio/${otro}`),
+      });
+      expect(prohibido, otro).toContain("consultas-sin-dominio");
+    }
+    const ajena = await violacionesDe({
+      "src/modulos/ventas/dominio/cotizar.ts": exporta,
+      "src/modulos/ventas/consultas/c.ts": importa("../dominio/cotizar"),
+    });
+    expect(ajena).toContain("consultas-sin-dominio");
+  });
+
   it("una consulta de caja importa la anulación (e3 §3.10), pero ningún otro archivo del dominio ni la anulación de otro módulo", async () => {
     const permitido = await violacionesDe({
       "src/modulos/caja/dominio/anulacion.ts": exporta,
