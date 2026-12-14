@@ -12,6 +12,8 @@ import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
  * acciones de servidor con su `bind` cifrado, la CSP y que ningún componente rompa en el navegador.
  */
 const base = inject("baseDePruebas");
+/** El botón que abre cada plato, en las filas de la lista (las que llevan ↑/↓; el menú también tiene botones). */
+const FILAS = 'li:has(button[aria-label^="Subir "]) > button[type=button]';
 
 describe.skipIf(base === null)(
   "recorrido de Carta en línea por secciones: de la Portada al orden de los platos",
@@ -33,9 +35,7 @@ describe.skipIf(base === null)(
         ).rows[0]?.n,
       );
     const nombresDeLaLista = async () =>
-      (await pagina.locator("ul li button[type=button]").allInnerTexts()).map(
-        (t) => t.split("\n")[0]?.trim() ?? "",
-      );
+      (await pagina.locator(FILAS).allInnerTexts()).map((t) => t.split("\n")[0]?.trim() ?? "");
 
     beforeAll(async () => {
       if (base === null) return;
@@ -93,10 +93,10 @@ describe.skipIf(base === null)(
 
     it("↓ con DOBLE TOQUE: el plato baja UN lugar y queda UNA auditoría del orden", async () => {
       await pagina.getByRole("button", { name: "Bajar Empanada", exact: true }).dblclick();
-      await pagina.waitForFunction(() => {
-        const primero = document.querySelector("ul li button[type=button]");
+      await pagina.waitForFunction((filas) => {
+        const primero = document.querySelector(filas);
         return primero?.textContent?.startsWith("Provoleta") === true;
-      });
+      }, FILAS);
       await pagina.waitForLoadState("networkidle");
       expect(await nombresDeLaLista()).toEqual(["Provoleta", "Empanada", "Rabas"]);
       expect(await auditorias("ORDEN_DE_CARTA_CAMBIADO")).toBe(1);

@@ -77,7 +77,7 @@ export function ListaDePlatos({ lista, textos, accionDeMover, accionesDe }: Prop
                     <span className={estilos["nombreDelPlato"]}>{fila.nombre}</span>
                     {fila.precio === null && fila.oculto === null ? null : (
                       <span className={estilos["precioDelPlato"]}>
-                        {fila.precio}
+                        {fila.precio === null ? null : <span>{fila.precio}</span>}
                         {fila.oculto === null ? null : (
                           <Insignia tono="neutro">{fila.oculto}</Insignia>
                         )}

@@ -193,6 +193,7 @@ button.tocarPlato {
   border-radius: var(--radio-base);
   background: var(--color-fondo);
   color: var(--color-texto);
+  font: inherit;
   cursor: pointer;
 }
 
