@@ -36,6 +36,10 @@ const CON_CADENA_DEL_DUENO: readonly string[] = [
   "cargar-carta-de-cliente.yml",
   // Cuarto flujo de un cliente con base propia (dueño, 01/12/2026, «Si»; sin NEON_API_KEY ni snapshot: los ajustes son solo inserción y reversibles): enciende las perillas del plan con el login temporal del rol de plataforma.
   "alta-de-cliente.yml",
+  // Séptimo flujo de un cliente con base propia (copia de seguridad a demanda, pendiente el «mergeá» del dueño: ver CLAUDE.md): de SOLO
+  // LECTURA, sin NEON_API_KEY ni snapshot de Neon (el manifiesto y el volcado van dentro de una foto exportada con `pg_export_snapshot`,
+  // comparados contra una restauración de control en un postgres:18 descartable del runner, nada que ver con Neon).
+  "respaldar-cliente.yml",
   "cargar-entorno-consola.yml",
   "cargar-entorno.yml",
   "desplegar-cliente.yml",
@@ -119,7 +123,7 @@ describe("workflows y Neon: el conjunto", () => {
     for (const nombre of CON_CLAVE_DE_NEON) expect(CON_CADENA_DEL_DUENO).toContain(nombre);
   });
 
-  it("los workflows de un cliente con base propia con la cadena del dueño son exactamente estos seis (excepción de CLAUDE.md): un séptimo es decisión del dueño", () => {
+  it("los workflows de un cliente con base propia con la cadena del dueño son exactamente estos siete (excepción de CLAUDE.md): un octavo es decisión del dueño", () => {
     const deCliente = CON_CADENA_DEL_DUENO.filter((n) => n.includes("cliente"))
       .filter((n) => !n.startsWith("cargar-entorno"))
       .sort();
@@ -130,8 +134,9 @@ describe("workflows y Neon: el conjunto", () => {
       "cargar-carta-de-cliente.yml",
       "desplegar-cliente.yml",
       "reemitir-invitacion-de-cliente.yml",
+      "respaldar-cliente.yml",
     ]);
-    expect(CON_CADENA_DEL_DUENO).toHaveLength(10);
+    expect(CON_CADENA_DEL_DUENO).toHaveLength(11);
   });
 
   it("cumplen todas las propiedades", () => {

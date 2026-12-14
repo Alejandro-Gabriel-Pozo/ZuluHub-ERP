@@ -1,10 +1,11 @@
 import { chromium, type Browser, type BrowserContext, type Locator, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
- * PR-RES-1, «Bloqueos», «Armados», «Camas», «Calendario», «Cargar reserva» y «Reserva» (desde «Ver reserva» del Calendario: entrada, salida y cancelar con motivo; y, para el huésped que ya se alojó, el aviso y «Crear cliente a partir de este huésped», que pasa por Clientes y vuelve con las habitaciones vinculadas, DEC-RES-048): «Habitaciones», «Tipos de habitación», «Bloqueos», «Armados», «Camas», «Calendario» y «Cargar reserva» de punta a punta, con la app REAL construida, un navegador real y una base real. El módulo `reservas` sigue «en desarrollo» en el catálogo:
+ * PR-RES-1, «Bloqueos», «Armados», «Camas», «Calendario», «Cargar reserva» y «Reserva» (desde «Ver reserva» del Calendario: reprogramar una habitación desde el menú con doble toque y una pestaña vieja, DEC-RES-049; entrada, salida y cancelar con motivo; y, para el huésped que ya se alojó, el aviso y «Crear cliente a partir de este huésped», que pasa por Clientes y vuelve con las habitaciones vinculadas, DEC-RES-048): «Habitaciones», «Tipos de habitación», «Bloqueos», «Armados», «Camas», «Calendario» y «Cargar reserva» de punta a punta, con la app REAL construida, un navegador real y una base real. El módulo `reservas` sigue «en desarrollo» en el catálogo:
  * acá se lee como disponible SOLO en el proceso de esta app (`activarModulosEnDesarrollo`). El gerente entra a «Habitaciones» sin ningún tipo y la pantalla lo manda a «Tipos de habitación»;
  * agrega «Doble» con un DOBLE toque en «Guardar» (queda UN tipo), vuelve, agrega la habitación «101» (queda con el tipo y las horas de siempre) y la da de baja desde mañana. Lo que esta prueba
  * ve y las de componentes no: la página en el servidor (permisos, módulo, sucursal), las acciones de servidor, la revalidación y las cabeceras de la app. Lo escrito lo comprueba contra la base.
@@ -422,6 +423,92 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     ).toBe(1);
     expect(pagina.url()).toBe(`${mundo.url}/reservas/cargar-reserva`);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("«Reserva», modificar una habitación (DEC-RES-049): desde el menú, «Calendario» → «Ver reserva» → «Reprogramar» la «103» un día más con DOBLE toque (UN cambio, se ve reflejado); otra pestaña con la versión vieja recibe «Los datos cambiaron…» y no pisa", async () => {
+    const reprogramadas = () =>
+      contar(
+        "select count(*)::text as n from auditoria_empresa where empresa_id = $1 and accion = 'ESTADIA_REPROGRAMADA'",
+        [mundo.empresa],
+      );
+    const salidaDe103 = async () =>
+      (
+        await mundo.mundo.dueno.query<{ salida: string }>(
+          `select e.salida::text as salida from estadia e join recurso r on r.id = e.recurso_id
+            where e.empresa_id = $1 and r.nombre = '103' and e.estado = 'CONFIRMADA'`,
+          [mundo.empresa],
+        )
+      ).rows[0]?.salida;
+    await pagina.goto(`${mundo.url}/reservas/cargar-reserva`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Calendario", exact: true }).click();
+    await pagina.waitForURL("**/reservas/calendario");
+    await pagina.waitForLoadState("networkidle");
+    await pagina
+      .getByRole("main")
+      .getByRole("region", { name: "Calendario" })
+      .getByRole("button", { name: /^Pérez, Ana/ })
+      .first()
+      .click();
+    await pagina
+      .getByRole("dialog", { name: "Pérez, Ana" })
+      .getByRole("link", { name: "Ver reserva" })
+      .click();
+    await pagina.waitForURL(/\/reservas\/reserva\?id=[0-9a-f-]{36}$/);
+    await pagina.waitForLoadState("networkidle");
+    const direccion = pagina.url();
+    // La otra pestaña abre la MISMA reserva antes del cambio: queda con la versión vieja.
+    const otra = await contexto.newPage();
+    await otra.goto(direccion);
+    await otra.waitForLoadState("networkidle");
+
+    const h103 = pagina
+      .getByRole("main")
+      .getByRole("listitem")
+      .filter({ hasText: "Habitación 103" });
+    await h103.getByText("2 noches", { exact: false }).waitFor();
+    const antes = await salidaDe103();
+    if (antes === undefined) throw new Error("sin la 103");
+    const unDiaMas = new Date(`${antes}T12:00:00Z`);
+    unDiaMas.setUTCDate(unDiaMas.getUTCDate() + 1);
+    const nuevaSalida = unDiaMas.toISOString().slice(0, 10);
+    await h103.getByRole("button", { name: "Reprogramar" }).click();
+    const ventana = pagina.getByRole("dialog", { name: "Reprogramar · Habitación 103" });
+    await ventana.getByLabel("Salida", { exact: true }).fill(nuevaSalida);
+    await ventana.getByText("3 noches", { exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const guardado = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await ventana.getByRole("button", { name: "Guardar" }).dblclick();
+    await guardado;
+    await ventana.waitFor({ state: "hidden" });
+    await h103.getByText(/· 3 noches ·/).waitFor();
+    expect(await salidaDe103()).toBe(nuevaSalida);
+    expect(await reprogramadas()).toBe(1);
+
+    // La pestaña vieja intenta otra salida: el servidor rechaza por la versión y no pisa.
+    const vieja = otra
+      .getByRole("main")
+      .getByRole("listitem")
+      .filter({ hasText: "Habitación 103" });
+    await vieja.getByRole("button", { name: "Reprogramar" }).click();
+    const ventanaVieja = otra.getByRole("dialog", { name: "Reprogramar · Habitación 103" });
+    unDiaMas.setUTCDate(unDiaMas.getUTCDate() + 1);
+    await ventanaVieja
+      .getByLabel("Salida", { exact: true })
+      .fill(unDiaMas.toISOString().slice(0, 10));
+    const rechazo = otra.waitForResponse((r) => r.request().method() === "POST");
+    await ventanaVieja.getByRole("button", { name: "Guardar" }).click();
+    await rechazo;
+    await ventanaVieja
+      .getByText(
+        "Los datos cambiaron mientras los mirabas. Actualizá la pantalla e intentá de nuevo.",
+      )
+      .waitFor();
+    expect(await salidaDe103()).toBe(nuevaSalida);
+    expect(await reprogramadas()).toBe(1);
+    await otra.close();
     expect(vigilante.tomar()).toEqual([]);
   });
 

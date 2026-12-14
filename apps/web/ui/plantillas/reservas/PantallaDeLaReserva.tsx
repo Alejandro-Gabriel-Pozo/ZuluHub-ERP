@@ -2,16 +2,26 @@ import { Aviso } from "../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { AccionesDeLaHabitacion, type AccionesLigadas } from "./AccionesDeLaHabitacion.cliente";
 import type { ReservaArmada } from "./vista-de-la-reserva";
+import {
+  BotonesDeModificar,
+  type AccionesDeModificar,
+} from "./VentanasDeModificarLaHabitacion.cliente";
 import estilos from "./Reserva.module.css";
 
 /**
  * «Reserva» (maqueta v1 del dueño, DEC-RES-046): el huésped y una tarjeta por habitación con su estado y las acciones de recepción que el estado y el permiso permiten. Sin dinero. El `h1` (con el
- * número) lo pone el armazón. Si el huésped ya se alojó antes, un aviso con «Crear cliente a partir de este huésped» (solo con los permisos y si falta vincular; DEC-RES-048). Sin textos propios: todos llegan resueltos. `acciones` trae, por estadía, las acciones de servidor ya ligadas por la página.
+ * número) lo pone el armazón. Cada habitación abierta suma «Editar», «Reprogramar», «Cambiar producto» y «Vincular cliente» (DEC-RES-049), cada uno solo con su permiso. Si el huésped ya se alojó antes, un aviso con «Crear cliente a partir de este huésped» (solo con los permisos y si falta vincular; DEC-RES-048). Sin textos propios: todos llegan resueltos. `acciones` trae, por estadía, las acciones de servidor ya ligadas por la página.
  */
 export function PantallaDeLaReserva({
   reserva,
   acciones,
-}: Readonly<{ reserva: ReservaArmada; acciones: Readonly<Record<string, AccionesLigadas>> }>) {
+  modificar = {},
+}: Readonly<{
+  reserva: ReservaArmada;
+  acciones: Readonly<Record<string, AccionesLigadas>>;
+  /** Por estadía, las acciones de modificar ya ligadas con la estadía y la versión que se ve (DEC-RES-049). */
+  modificar?: Readonly<Record<string, AccionesDeModificar>>;
+}>) {
   return (
     <div className={estilos["raiz"]}>
       <section aria-labelledby="reserva-huesped" className={estilos["seccion"]}>
@@ -57,6 +67,8 @@ export function PantallaDeLaReserva({
               {t.producto === null ? null : <p className={estilos["linea"]}>{t.producto}</p>}
               <p className={estilos["suave"]}>{t.detalle}</p>
               {t.motivo === null ? null : <p className={estilos["suave"]}>{t.motivo}</p>}
+              {t.titular === null ? null : <p className={estilos["suave"]}>{t.titular}</p>}
+              {t.cliente === null ? null : <p className={estilos["suave"]}>{t.cliente}</p>}
               {t.botones.length === 0 ? null : (
                 <AccionesDeLaHabitacion
                   titulo={t.titulo}
@@ -64,6 +76,16 @@ export function PantallaDeLaReserva({
                   acciones={acciones[t.id] ?? {}}
                   ventana={reserva.ventana}
                 />
+              )}
+              {Object.values(t.modificar).every((parte) => parte === null) ? null : (
+                <div className={estilos["acciones"]}>
+                  <BotonesDeModificar
+                    titulo={t.titulo}
+                    modificar={t.modificar}
+                    acciones={modificar[t.id] ?? {}}
+                    textos={reserva.modificar}
+                  />
+                </div>
               )}
             </li>
           ))}

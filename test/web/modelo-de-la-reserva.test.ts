@@ -38,10 +38,21 @@ const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
   menores: 0,
   motivoDeCancelacion: null,
   conCliente: false,
+  version: 1,
+  habitacionId: "a0000000-0000-4000-8000-000000000101",
+  titular: "Pérez, Ana",
+  telefono: "+54 9 299 412-3456",
+  email: "ana.perez@correo.com",
+  documentoTipo: "DNI",
+  documentoNumero: "30123456",
+  armadoId: null,
+  camaId: null,
+  parteId: null,
   ...h,
 });
 const DATOS: DatosDeLaReserva = {
   id: "11111111-1111-4111-8111-111111111111",
+  hoy: "2026-12-13",
   numero: 17,
   huesped: {
     titular: "Pérez, Ana",
@@ -298,5 +309,179 @@ describe("el aviso «Este huésped ya se alojó antes» y «Crear cliente a part
     expect(aviso(parcial, TODAS)?.crearCliente?.texto).toBe(
       "Crear cliente a partir de este huésped",
     );
+  });
+});
+
+describe("modificar una habitación (DEC-RES-049)", () => {
+  const H101 = "a0000000-0000-4000-8000-000000000101";
+  const PRODUCTOS = [
+    {
+      id: H101,
+      nombre: "101",
+      tipo: "Estándar Doble",
+      productos: [
+        {
+          id: "arm-matri",
+          nombre: "Doble matrimonial",
+          plazas: 2,
+          camas: [{ id: "cama-m", nombre: "Matrimonial", descripcion: "1 cama de dos plazas" }],
+        },
+        {
+          id: "arm-twin",
+          nombre: "Doble twin",
+          plazas: 2,
+          camas: [
+            { id: "cama-t", nombre: "Twin", descripcion: "2 camas de una plaza" },
+            { id: "cama-s", nombre: "Dos singles", descripcion: "2 camas separadas" },
+          ],
+        },
+      ],
+    },
+  ];
+  const CLIENTES = [
+    { id: "p-activo", nombre: "Agencia Patagonia Tur SRL", activo: true },
+    { id: "p-baja", nombre: "Minera del Sur SA", activo: false },
+  ];
+  const EXTRAS = { productos: PRODUCTOS, clientes: CLIENTES };
+  const TODO: Partial<OfertasDeLaPantalla> = { ...TODAS, reprogramarEstadia: true };
+  const tarjetaDe = (
+    id: string,
+    ofertas: Partial<OfertasDeLaPantalla> = TODO,
+    extras: Parameters<typeof armarLaReserva>[2] = EXTRAS,
+    datos: DatosDeLaReserva = DATOS,
+  ) => {
+    const t = armarLaReserva(datos, ofertas, extras).habitaciones.tarjetas.find((x) => x.id === id);
+    if (t === undefined) throw new Error(id);
+    return t;
+  };
+  const partes = (id: string, ofertas?: Partial<OfertasDeLaPantalla>) =>
+    Object.entries(tarjetaDe(id, ofertas).modificar)
+      .filter(([, v]) => v !== null)
+      .map(([k]) => k);
+
+  it("solo una habitación abierta (confirmada o en la casa) se modifica; finalizada, cancelada y no se presentó, nada", () => {
+    expect(partes("e1")).toEqual(["editar", "reprogramar", "producto", "cliente"]);
+    expect(partes("e2")).toEqual(["editar", "reprogramar", "producto", "cliente"]);
+    for (const id of ["e3", "e4", "e5"]) expect(partes(id)).toEqual([]);
+  });
+
+  it("cada parte con SU permiso: editar, producto y cliente con editarEstadia; reprogramar con reprogramarEstadia; sin ninguno, nada", () => {
+    expect(partes("e1", {})).toEqual([]);
+    expect(partes("e1", { reprogramarEstadia: true })).toEqual(["reprogramar"]);
+    expect(partes("e1", { editarEstadia: true })).toEqual(["editar", "producto", "cliente"]);
+  });
+
+  it("sin productos leídos de esa habitación no se ofrece «Cambiar producto»; sin clientes activos leídos, ni «Vincular cliente»", () => {
+    const sin = tarjetaDe("e1", TODO, { productos: null, clientes: null }).modificar;
+    expect(sin.producto).toBeNull();
+    expect(sin.cliente).toBeNull();
+    const otraHabitacion = tarjetaDe("e1", TODO, {
+      productos: [{ ...PRODUCTOS[0]!, id: "otra" }],
+      clientes: [{ ...CLIENTES[1]! }],
+    }).modificar;
+    expect(otraHabitacion.producto).toBeNull();
+    expect(otraHabitacion.cliente).toBeNull();
+  });
+
+  it("«Vincular cliente» ofrece solo los activos y no sale si la habitación ya tiene cliente; el vinculado se nombra en la tarjeta", () => {
+    expect(tarjetaDe("e1").modificar.cliente).toEqual({
+      opciones: [{ valor: "p-activo", etiqueta: "Agencia Patagonia Tur SRL" }],
+    });
+    const datos = { ...DATOS, habitaciones: [habitacion({ parteId: "p-baja", conCliente: true })] };
+    const t = tarjetaDe("e1", TODO, EXTRAS, datos);
+    expect(t.modificar.cliente).toBeNull();
+    expect(t.cliente).toBe("Cliente: Minera del Sur SA");
+    expect(tarjetaDe("e1").cliente).toBeNull();
+  });
+
+  it("«Editar» trae los datos de ESA habitación como texto, sin importe; un tipo de documento que no se ofrece se agrega con su valor (nunca se pierde)", () => {
+    const editar = tarjetaDe("e1").modificar.editar;
+    expect(editar).toMatchObject({
+      titular: "Pérez, Ana",
+      telefono: "+54 9 299 412-3456",
+      documentoTipo: "DNI",
+      documentoNumero: "30123456",
+      adultos: "2",
+      menores: "0",
+    });
+    expect(Object.keys(editar ?? {})).not.toContain("importePactado");
+    expect(editar?.tiposDeDocumento.map((t) => t.valor)).toEqual(["DNI", "CUIT", "PASAPORTE"]);
+    const datos = { ...DATOS, habitaciones: [habitacion({ documentoTipo: "CDI" })] };
+    expect(
+      tarjetaDe("e1", TODO, EXTRAS, datos).modificar.editar?.tiposDeDocumento.map((t) => t.valor),
+    ).toEqual(["DNI", "CUIT", "PASAPORTE", "CDI"]);
+  });
+
+  it("«Reprogramar»: confirmada, entrada libre desde hoy (o desde la que ya tiene si es anterior); en la casa, la entrada fija y la salida después de hoy", () => {
+    expect(tarjetaDe("e1").modificar.reprogramar).toEqual({
+      entrada: "2026-12-12",
+      salida: "2026-12-15",
+      entradaFija: false,
+      minimoDeEntrada: "2026-12-12",
+      minimoDeSalida: null,
+    });
+    const futura = {
+      ...DATOS,
+      habitaciones: [habitacion({ entrada: "2026-12-20", salida: "2026-12-22" })],
+    };
+    expect(tarjetaDe("e1", TODO, EXTRAS, futura).modificar.reprogramar?.minimoDeEntrada).toBe(
+      "2026-12-13",
+    );
+    expect(tarjetaDe("e2").modificar.reprogramar).toMatchObject({
+      entradaFija: true,
+      minimoDeSalida: "2026-12-14",
+    });
+  });
+
+  it("«Cambiar producto»: los productos que ESA habitación admite con las etiquetas de «Cargar reserva»; arranca con el armado y la cama que tiene", () => {
+    const datos = {
+      ...DATOS,
+      habitaciones: [habitacion({ armadoId: "arm-twin", camaId: "cama-t" })],
+    };
+    expect(tarjetaDe("e1", TODO, EXTRAS, datos).modificar.producto).toEqual({
+      armadoId: "arm-twin",
+      camaId: "cama-t",
+      productos: [
+        {
+          id: "arm-matri",
+          etiqueta: "Habitación Estándar Doble Doble matrimonial",
+          camas: [{ id: "cama-m", etiqueta: "Matrimonial (1 cama de dos plazas)" }],
+        },
+        {
+          id: "arm-twin",
+          etiqueta: "Habitación Estándar Doble Doble twin",
+          camas: [
+            { id: "cama-t", etiqueta: "Twin (2 camas de una plaza)" },
+            { id: "cama-s", etiqueta: "Dos singles (2 camas separadas)" },
+          ],
+        },
+      ],
+    });
+  });
+
+  it("la tarjeta nombra al titular de ESA habitación solo si no es el del grupo «Huésped», y lleva su versión", () => {
+    expect(tarjetaDe("e1").titular).toBeNull();
+    const datos = {
+      ...DATOS,
+      habitaciones: [habitacion({}), habitacion({ id: "e2", titular: "Gómez, Luis", version: 4 })],
+    };
+    const t = tarjetaDe("e2", TODO, EXTRAS, datos);
+    expect(t.titular).toBe("Titular: Gómez, Luis");
+    expect(t.version).toBe(4);
+  });
+
+  it("los textos de modificar son los del catálogo (los nuevos de DEC-RES-049 y los ya aprobados)", () => {
+    expect(armarLaReserva(DATOS, TODO).modificar).toMatchObject({
+      editar: "Editar",
+      reprogramar: "Reprogramar",
+      cambiarProducto: "Cambiar producto",
+      vincularCliente: "Vincular cliente",
+      vincularConfirmar: "¿Vincular a {nombre}? No se puede deshacer.",
+      guardar: "Guardar",
+      volver: "Volver",
+      cliente: "Cliente",
+      producto: "Producto",
+      cama: "Cama",
+    });
   });
 });

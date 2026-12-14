@@ -41,6 +41,16 @@ export function traducirErrorDeReservas(error: unknown): unknown {
   return error;
 }
 
+/**
+ * Modificar una habitación desde la ficha de la reserva (DEC-RES-049, punto 4): la versión vieja sale con el aviso ya aprobado «Los datos cambiaron mientras los mirabas…» (`FISCAL_VERSION_DESACTUALIZADA`,
+ * sin duplicar la clave) en vez del genérico, que haría pensar que falta un permiso; lo demás, como `traducirErrorDeReservas`. Solo lo usan esas cuatro acciones: las demás pantallas de Reservas no cambian.
+ */
+export function traducirErrorAlModificarLaEstadia(error: unknown): unknown {
+  return error === "VERSION_DESACTUALIZADA"
+    ? { codigo: "FISCAL_VERSION_DESACTUALIZADA" }
+    : traducirErrorDeReservas(error);
+}
+
 /** El genérico ya como respuesta: un pedido sin la forma pedida, sin sucursal con la que trabajar, o de un tipo o una habitación que no es de esa sucursal. */
 export const respuestaGenericaDeReservas = (): Respuesta<never> => ({
   ok: false,
@@ -57,6 +67,7 @@ async function correrLaAccion<E, S, D>(
   leerElPedido: (crudo: unknown) => Resultado<E, unknown>,
   hacer: (pedido: E) => Promise<Resultado<S, unknown> | null>,
   presentar: (salida: S) => D,
+  traducir: (error: unknown) => unknown,
 ): Promise<Respuesta<D>> {
   const pedido = leerElPedido(crudo);
   if (!pedido.ok) {
@@ -68,7 +79,7 @@ async function correrLaAccion<E, S, D>(
     const hecho = await hacer(pedido.valor);
     if (hecho === null) return respuestaGenericaDeReservas();
     return aRespuesta(
-      hecho.ok ? hecho : errDelRechazo(respuesta, "reservas", hecho.error, traducirErrorDeReservas),
+      hecho.ok ? hecho : errDelRechazo(respuesta, "reservas", hecho.error, traducir),
       respuesta,
       presentar,
     );
@@ -85,9 +96,10 @@ export function accionDeReservas<E, S, D>(
   leerElPedido: (crudo: unknown) => Resultado<E, unknown>,
   hacer: (pedido: E) => Promise<Resultado<S, unknown> | null>,
   presentar: (salida: S) => D,
+  traducir: (error: unknown) => unknown = traducirErrorDeReservas,
 ): Promise<Respuesta<D>> {
   if (sucursalId === "") return Promise.resolve(respuestaGenericaDeReservas());
-  return correrLaAccion(respuesta, crudo, leerElPedido, hacer, presentar);
+  return correrLaAccion(respuesta, crudo, leerElPedido, hacer, presentar, traducir);
 }
 
 /** Una acción del catálogo de la EMPRESA (armados y camas: no son de una sucursal), sin sucursal que exigir; lo demás, como `correrLaAccion`. */
@@ -98,5 +110,5 @@ export function accionDeReservasDeLaEmpresa<E, S, D>(
   hacer: (pedido: E) => Promise<Resultado<S, unknown>>,
   presentar: (salida: S) => D,
 ): Promise<Respuesta<D>> {
-  return correrLaAccion(respuesta, crudo, leerElPedido, hacer, presentar);
+  return correrLaAccion(respuesta, crudo, leerElPedido, hacer, presentar, traducirErrorDeReservas);
 }
