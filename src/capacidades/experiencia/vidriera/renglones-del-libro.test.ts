@@ -10,6 +10,7 @@ const producto = (nombre: string, precio = "$ 1.000"): VistaDeProducto => ({
   descripcion: null,
   agotado: false,
   precioEnLista: precio,
+  importeDeLista: { importe: { moneda: "ARS", monto: "0.00" }, desde: false },
   guarnicion: null,
   tamanos: [],
   obligatorios: [],

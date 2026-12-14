@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as Cabeceras from "./cabeceras";
 
 /**
- * El dueño del host (marca o empresa) llega a las cabeceras tal cual lo resolvió la puerta, y sin host resuelto llega `null` (se cierra). Hoy la tabla de la carta está cerrada y
- * por eso ninguna respuesta lo delata: se mira lo que `decidirPuerta` le pasa a `cabecerasDe`.
+ * El dueño del host (marca o empresa) y la ruta pedida llegan a las cabeceras tal cual los resolvió la puerta, y sin host resuelto llega `null` (se cierra): se mira lo que `decidirPuerta`
+ * le pasa a `cabecerasDe`.
  */
 const llamadas = vi.hoisted(() => ({ opciones: [] as unknown[] }));
 vi.mock("./cabeceras", async (importar) => {
@@ -20,6 +20,7 @@ vi.mock("./cabeceras", async (importar) => {
 import { nonceDe } from "./cabeceras";
 import { decidirPuerta, type EstadoDeLaResolucion } from "./puerta";
 
+const RUTA = "/q7H2xk9Pq7H2xk9Pq7H2xk";
 const NONCE = nonceDe(new Uint8Array(16).fill(7));
 
 const resuelta = (tipo: "MARCA" | "EMPRESA"): EstadoDeLaResolucion => ({
@@ -36,7 +37,7 @@ const resuelta = (tipo: "MARCA" | "EMPRESA"): EstadoDeLaResolucion => ({
 const decidir = (resolucion: EstadoDeLaResolucion, produccion: boolean) =>
   decidirPuerta({
     encabezados: new Headers(),
-    ruta: "/q7H2xk9Pq7H2xk9Pq7H2xk",
+    ruta: RUTA,
     resolucion,
     produccion,
     nonce: NONCE,
@@ -49,13 +50,15 @@ beforeEach(() => {
 describe("decidirPuerta: el dueño del host llega a las cabeceras", () => {
   it.each(["MARCA", "EMPRESA"] as const)("host de %s: se pasa ese tipo y la producción", (tipo) => {
     decidir(resuelta(tipo), true);
-    expect(llamadas.opciones).toEqual([{ produccion: true, duenio: tipo, cacheDelLogo: false }]);
+    expect(llamadas.opciones).toEqual([
+      { produccion: true, duenio: tipo, ruta: RUTA, cacheDelLogo: false },
+    ]);
   });
 
   it("la producción se pasa tal cual (no se fija)", () => {
     decidir(resuelta("MARCA"), false);
     expect(llamadas.opciones).toEqual([
-      { produccion: false, duenio: "MARCA", cacheDelLogo: false },
+      { produccion: false, duenio: "MARCA", ruta: RUTA, cacheDelLogo: false },
     ]);
   });
 

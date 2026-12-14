@@ -193,6 +193,25 @@ describe("campos con dato: las evasiones fallan (fail-closed)", () => {
     expect(cuenta(`export const f = (s: { write: () => void }) => s.write();`)).toBe(0);
   });
 
+  it('el `<script>` de datos estructurados pasa SOLO con `type="application/ld+json"` literal y a lo sumo `nonce`', () => {
+    const crudos = (jsx: string) =>
+      analizar(pantalla(jsx)).crudosPorEtiqueta.get("etiqueta-no-permitida") ?? 0;
+    expect(crudos(`<script type="application/ld+json" nonce={n}>{json}</script>`)).toBe(0);
+    expect(crudos(`<script type={"application/ld+json"}>{json}</script>`)).toBe(0);
+    // Violaciones inyectadas: otro tipo, tipo dinámico, `src`, un evento, un spread o con mayúsculas en el nombre.
+    for (const jsx of [
+      `<script>{codigo}</script>`,
+      `<script type="text/javascript">{codigo}</script>`,
+      `<script type={tipo}>{json}</script>`,
+      `<script type="application/ld+json" src="https://x.test/a.js" />`,
+      `<script type="application/ld+json" onLoad={f}>{json}</script>`,
+      `<script type="application/ld+json" {...resto}>{json}</script>`,
+      `<scRipt type="application/ld+json">{json}</scRipt>`,
+    ]) {
+      expect(crudos(jsx), jsx).toBe(1);
+    }
+  });
+
   it("compara los tags sin distinguir mayúsculas y solo deja pasar la lista de permitidos", () => {
     for (const etiqueta of ["iNput", "sElect", "tEXTAREA", "input", "select", "textarea"]) {
       const r = analizar(pantalla(`<${etiqueta} />`));

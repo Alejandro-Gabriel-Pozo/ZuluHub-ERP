@@ -9,6 +9,7 @@ import {
   LARGO_DE_LA_DESCRIPCION_DE_PAGINA,
   LARGO_DEL_TITULO_DE_PAGINA,
   acortar,
+  direccionCanonica,
   metadatosDePagina,
   type EntradaDeMetadatos,
 } from "./metadatos";
@@ -109,17 +110,52 @@ describe("metadatosDePagina: espacios sobrantes y largo justo", () => {
 });
 
 describe("metadatosDePagina: el portal", () => {
-  it("el título lleva el del portal sin espacios sobrantes y el sitio; sin descripción; nunca se indexa, ni con la superficie abierta", () => {
-    const m = metadatosDePagina(
-      base({ pagina: { tipo: "PORTAL", titulo: "  Elegí dónde ir  " }, superficieIndexable: true }),
+  const portal = (linea: string, lugares: readonly string[]) =>
+    ({ tipo: "PORTAL", titulo: "  Elegí dónde ir  ", linea, lugares }) as const;
+
+  it("el título lleva el del portal sin espacios sobrantes y el sitio; se indexa con la misma regla que la carta (DEC-CAT-050)", () => {
+    const abierto = metadatosDePagina(
+      base({ pagina: portal("Nuestros restaurantes", ["Norte"]), superficieIndexable: true }),
     );
-    expect(m.titulo).toBe("Elegí dónde ir · Hostería Los Andes");
-    expect(m.descripcion).toBeNull();
-    expect(m.indexable).toBe(false);
+    expect(abierto.titulo).toBe("Elegí dónde ir · Hostería Los Andes");
+    expect(abierto.indexable).toBe(true);
+    const cerrado = metadatosDePagina(
+      base({ pagina: portal("Nuestros restaurantes", ["Norte"]), superficieIndexable: false }),
+    );
+    expect(cerrado.indexable).toBe(false);
+  });
+
+  it("la descripción sale del dato: «{línea}: {lugares}.», sin repetir lugares ni espacios sobrantes", () => {
+    const m = metadatosDePagina(
+      base({ pagina: portal("  Nuestros restaurantes ", [" Norte ", "Sur", "Norte", "  "]) }),
+    );
+    expect(m.descripcion).toBe("Nuestros restaurantes: Norte, Sur.");
+  });
+
+  it("sin lugares o sin línea no hay descripción (no se inventa)", () => {
+    expect(metadatosDePagina(base({ pagina: portal("Línea", []) })).descripcion).toBeNull();
+    expect(metadatosDePagina(base({ pagina: portal("Línea", ["  "]) })).descripcion).toBeNull();
+    expect(metadatosDePagina(base({ pagina: portal("  ", ["Norte"]) })).descripcion).toBeNull();
+  });
+
+  it("una descripción larga se corta en el máximo, con «…»", () => {
+    const lugares = Array.from({ length: 40 }, (_, i) => `Lugar número ${String(i)}`);
+    const m = metadatosDePagina(base({ pagina: portal("Nuestros restaurantes", lugares) }));
+    expect([...(m.descripcion ?? "")].length).toBe(LARGO_DE_LA_DESCRIPCION_DE_PAGINA);
+    expect(m.descripcion?.endsWith("…")).toBe(true);
   });
 });
 
 describe("metadatosDePagina: indexable", () => {
+  it("la dirección canónica es `https://<host><ruta>`, la misma función que usa el mapa del sitio", () => {
+    expect(direccionCanonica("carta.ejemplo.com.ar", "/abc")).toBe(
+      "https://carta.ejemplo.com.ar/abc",
+    );
+    expect(metadatosDePagina(base({ host: "carta.ejemplo.com.ar", ruta: "/abc" })).canonica).toBe(
+      direccionCanonica("carta.ejemplo.com.ar", "/abc"),
+    );
+  });
+
   it("la carta toma lo que decide la única regla (esIndexable); no lo inventa", () => {
     expect(metadatosDePagina(base({ superficieIndexable: false })).indexable).toBe(false);
     expect(metadatosDePagina(base({ superficieIndexable: true })).indexable).toBe(true);

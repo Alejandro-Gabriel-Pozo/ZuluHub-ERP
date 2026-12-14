@@ -74,22 +74,22 @@ export function politicaDeContenido(nonce: string): string {
 export type TipoDeDuenioDeHost = "MARCA" | "EMPRESA";
 
 /**
- * Si la carta se deja indexar según de quién es el host. ÚNICO lugar de esta regla (la cabecera `X-Robots-Tag` y la etiqueta `<meta robots>` salen de `esIndexable`).
- * Dueño, 16/11/2026: las cartas del host compartido siguen «no indexar» hasta que exista dominio propio. Hoy AMBAS entradas están cerradas (nace cerrado: la de
- * `EMPRESA` se abre cuando el dueño lo decida y haya dominio propio ACTIVO, cambiando esa única línea y su prueba; no hay perilla ni texto que lo active).
- * Previene: indexar por error las cartas del host compartido (códigos largos, duplicados al sumar el dominio propio, cartas que el cliente quiso discretas).
+ * Si la carta se deja indexar según de quién es el host. ÚNICO lugar de esta regla (la cabecera `X-Robots-Tag`, la etiqueta `<meta robots>`, `robots.txt` y `sitemap.xml` salen de `esIndexable`).
+ * Dueño, 16/11/2026: las cartas del host compartido (`MARCA`) siguen «no indexar». Dueño, 14/12/2026 (DEC-CAT-050, «2 y el portal también»): las cartas y el portal de una empresa con DOMINIO PROPIO
+ * (`EMPRESA`) se indexan. Un host de dueño `EMPRESA` solo llega acá si su dominio está ACTIVO: la puerta pública no resuelve otro (`resolucion_de_host`, migración 0007), así que «dominio propio activo»
+ * ya lo garantiza la resolución. Previene: indexar por error las cartas del host compartido (códigos largos, duplicados con el dominio propio, cartas que el cliente quiso discretas).
  */
 export const CARTA_INDEXABLE_SEGUN_DUENIO: Readonly<Record<TipoDeDuenioDeHost, boolean>> =
   Object.freeze({
     MARCA: false,
-    EMPRESA: false,
+    EMPRESA: true,
   });
 
 /** La tabla de quién deja indexar su carta, como dato: `esIndexable` y `cabecerasDe` la reciben para poder probar la regla con la tabla abierta mientras la de producción sigue cerrada. */
 type TablaDeCartaIndexable = Readonly<Record<TipoDeDuenioDeHost, boolean>>;
 
 /**
- * ¿Se deja indexar? La landing en producción; la carta solo en producción y según el dueño del host (tabla de arriba: hoy nunca). La app y la neutra nunca.
+ * ¿Se deja indexar lo que sirve este HOST? La landing en producción; la carta solo en producción y según el dueño del host (tabla de arriba). La app, la neutra y las rutas de sistema nunca.
  * Fuera de producción nada, sea cual sea la superficie. Sin dueño conocido (`null`) o con uno que la tabla no conoce, se cierra.
  */
 export const esIndexable = (
@@ -104,6 +104,16 @@ export const esIndexable = (
 };
 
 /**
+ * Las páginas de un host de carta que PUEDEN indexarse cuando el host lo es: la carta (`/<código>` o su nombre de dirección, un solo tramo) y el portal (`/portal/<código>`). Lista de permitidos:
+ * la raíz (`/`, que redirige), el producto (`/<código>/<producto>`, decenas de páginas casi iguales a la carta, §2.3), las imágenes y todo lo demás llevan `X-Robots-Tag: noindex` aunque el host
+ * sea indexable. Se mira la ruta tal como llegó, sin decodificar: un tramo con `%2F` sigue siendo un tramo, y una ruta rara cae del lado cerrado.
+ */
+const RUTA_INDEXABLE_DE_LA_CARTA = /^\/(?:portal\/)?[A-Za-z0-9_-]{1,64}$/;
+
+export const esRutaIndexableDeLaCarta = (ruta: string): boolean =>
+  RUTA_INDEXABLE_DE_LA_CARTA.test(ruta);
+
+/**
  * HSTS: solo el host que responde, SIN `includeSubDomains`. Los hosts son dominios de CLIENTES (APP, CARTA,
  * LANDING y las rutas de sistema en cualquiera de ellos): un cliente puede tener subdominios que no
  * controlamos (su correo, un sitio viejo sin https), y obligarlos a https desde acá los rompería sin
@@ -116,10 +126,12 @@ const HSTS = "max-age=31536000";
 export function cabecerasDe(
   superficie: SuperficieDeRespuesta,
   nonce: string,
-  /** `duenio` solo importa para la carta; si falta, se cierra (nunca indexable). */
+  /** `duenio` y `ruta` solo importan para la carta; si falta alguno, se cierra (nunca indexable). */
   opciones: Readonly<{
     produccion: boolean;
     duenio?: TipoDeDuenioDeHost | null;
+    /** La ruta pedida (sin consulta), para la carta: solo la carta y el portal pueden quedar sin `noindex` (`esRutaIndexableDeLaCarta`). */
+    ruta?: string;
     tabla?: TablaDeCartaIndexable;
     /**
      * EXCEPCIÓN declarada (V1c): la ruta del logo de la carta decide su propio `Cache-Control` (`public, max-age=86400` solo en el 200 de la imagen; todo lo demás, `private, no-store`).
@@ -136,7 +148,9 @@ export function cabecerasDe(
     "Referrer-Policy": "same-origin",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     ...(opciones.cacheDelLogo === true ? {} : { "Cache-Control": "private, no-store" }),
-    ...(esIndexable(superficie, opciones.produccion, opciones.duenio ?? null, opciones.tabla)
+    ...(esIndexable(superficie, opciones.produccion, opciones.duenio ?? null, opciones.tabla) &&
+    (superficie !== "CARTA" ||
+      (opciones.ruta !== undefined && esRutaIndexableDeLaCarta(opciones.ruta)))
       ? {}
       : { "X-Robots-Tag": "noindex" }),
   });
