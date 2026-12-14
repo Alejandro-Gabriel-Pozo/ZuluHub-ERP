@@ -250,6 +250,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/opciones"
     },
+    "catalogo.crearConjunto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E8 combos, PR 2 (14/12/2026): el servidor se construye antes que la pantalla; la pantalla de combos va con maqueta, ficha e inventario de textos aprobados primero (Padre).",
+      "tramo": "E8-T10: pantallas de combos (lista, combo con lugares, lista de platos y medida).",
+      "vence": "2027-03-10"
+    },
     "catalogo.crearFamilia": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/familias/nueva"
@@ -323,6 +329,12 @@
       "tramo": "Opciones: receta y ficha, pantallas: maqueta aprobada por el dueño y construcción en el tramo siguiente.",
       "vence": "2027-02-28"
     },
+    "catalogo.guardarConjunto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E8 combos, PR 2 (14/12/2026): el servidor se construye antes que la pantalla; la pantalla de combos va con maqueta, ficha e inventario de textos aprobados primero (Padre).",
+      "tramo": "E8-T10: pantallas de combos (lista, combo con lugares, lista de platos y medida).",
+      "vence": "2027-03-10"
+    },
     "catalogo.guardarConsumoDeGrupo": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo"
@@ -395,6 +407,12 @@
       "tramo": "Opciones: pantallas (servidor primero, pantalla de Libro encima).",
       "vence": "2027-02-28"
     },
+    "catalogo.pausarConjunto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E8 combos, PR 2 (14/12/2026): el servidor se construye antes que la pantalla; la pantalla de combos va con maqueta, ficha e inventario de textos aprobados primero (Padre).",
+      "tramo": "E8-T10: pantallas de combos (lista, combo con lugares, lista de platos y medida).",
+      "vence": "2027-03-10"
+    },
     "catalogo.preciosDelProducto": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
@@ -405,6 +423,12 @@
     "catalogo.productosFueraDeLaCarta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/secciones/[id]"
+    },
+    "catalogo.reactivarConjunto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E8 combos, PR 2 (14/12/2026): el servidor se construye antes que la pantalla; la pantalla de combos va con maqueta, ficha e inventario de textos aprobados primero (Padre).",
+      "tramo": "E8-T10: pantallas de combos (lista, combo con lugares, lista de platos y medida).",
+      "vence": "2027-03-10"
     },
     "catalogo.verPlatosDeLaCarta": {
       "estado": "CON_PANTALLA",

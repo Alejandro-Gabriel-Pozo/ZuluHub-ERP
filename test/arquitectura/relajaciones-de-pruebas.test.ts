@@ -557,6 +557,8 @@ describe("el repositorio real", () => {
         .map((g) => g.id)
         .sort(),
     ).toEqual([
+      // El reparto del precio de un combo entre sus platos (E8 §3.2, 14/12/2026): cálculo puro de dinero sobre `prorratear`.
+      "catalogo-combos-reparto-del-precio",
       "dinero-calculo-exacto-y-redondeo",
       "dinero-importe-prorrateo-y-moneda",
       // Food cost y margen (02/12/2026): cálculo puro de dinero con el redondeo del sistema; 100 % como el resto.
