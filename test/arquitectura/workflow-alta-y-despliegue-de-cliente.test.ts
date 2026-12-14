@@ -71,7 +71,12 @@ function textoDeLosRun(texto: string): string {
 
 const CODIGOS = new Set<string>();
 
-function comunes(texto: string, job: string, frase: RegExp): string[] {
+function comunes(
+  texto: string,
+  job: string,
+  frase: RegExp,
+  entradas: readonly string[] = ["ambiente", "confirmacion"],
+): string[] {
   const limpio = sinComentarios(texto);
   const problemas: string[] = [];
   const exigir = (codigo: string, cumple: boolean) => {
@@ -86,7 +91,7 @@ function comunes(texto: string, job: string, frase: RegExp): string[] {
   exigir(
     "dos-entradas-ambiente-y-frase",
     JSON.stringify(dentroDeOn.match(/^ {6}[a-z_]+:$/gm)) ===
-      '["      ambiente:","      confirmacion:"]',
+      JSON.stringify(entradas.map((e) => `      ${e}:`)),
   );
   // El ambiente es una lista cerrada y es la MISMA de los clientes de `migrar.yml` y del código.
   const clientes = Object.keys(PROYECTOS_DE_VERCEL_DE_CLIENTES);
@@ -207,8 +212,20 @@ function problemasDelAlta(texto: string): string[] {
   return problemas;
 }
 
+/** El token de cada superficie, y solo el suyo: la otra recibe el texto vacío. */
+const TOKEN_DE_LA_WEB =
+  "needs.validar.outputs.superficie == 'web' && secrets.PEDERNAL_VERCEL_TOKEN || ''";
+const TOKEN_DE_LA_CONSOLA =
+  "needs.validar.outputs.superficie == 'consola' && secrets.PEDERNAL_VERCEL_TOKEN_CONSOLA || ''";
+const TOKEN_DE_LA_CLI =
+  "needs.validar.outputs.superficie == 'consola' && secrets.PEDERNAL_VERCEL_TOKEN_CONSOLA || needs.validar.outputs.superficie == 'web' && secrets.PEDERNAL_VERCEL_TOKEN || ''";
+
 function problemasDelDespliegue(texto: string): string[] {
-  const problemas = comunes(texto, "desplegar", /DESPLEGAR CLIENTE-[A-Z]+/);
+  const problemas = comunes(texto, "desplegar", /DESPLEGAR CLIENTE-[A-Z]+/, [
+    "ambiente",
+    "superficie",
+    "confirmacion",
+  ]);
   const limpio = sinComentarios(texto);
   const pasos = pasosDe(texto, "desplegar");
   const exigir = (codigo: string, cumple: boolean) => {
@@ -224,7 +241,51 @@ function problemasDelDespliegue(texto: string): string[] {
   exigir("sin-proyecto-ni-token-en-la-linea", !/--scope|--project|--token|--org/.test(limpio));
   exigir(
     "token-solo-por-entorno",
-    /^\s+VERCEL_TOKEN: \$\{\{ secrets\.PEDERNAL_VERCEL_TOKEN \}\}$/m.test(limpio),
+    limpio.includes(`\n          VERCEL_TOKEN: \${{ ${TOKEN_DE_LA_CLI} }}\n`),
+  );
+  // Superficie (dueño, 14/12/2026, consola de HDN): lista cerrada `web | consola`, la consola con su propia frase, y cada paso recibe SOLO el token de la superficie elegida.
+  const opcionesDeSuperficie =
+    /superficie:\n(?:.*\n)*?\s+options:\n((?:\s+- .*\n)+)/.exec(limpio)?.[1] ?? "";
+  exigir(
+    "superficie-lista-cerrada",
+    JSON.stringify(
+      opcionesDeSuperficie
+        .split("\n")
+        .map((l) => /^\s+- (\S+)$/.exec(l)?.[1])
+        .filter((o) => o !== undefined),
+    ) === '["web","consola"]' &&
+      /\n {12}web\) ;;\n/.test(limpio) &&
+      /\n {12}\*\) echo "::error::Superficie no permitida \(web o consola\)\."; exit 1 ;;\n/.test(
+        limpio,
+      ),
+  );
+  exigir(
+    "frase-propia-de-la-consola",
+    limpio.includes('consola) esperado="DESPLEGAR CONSOLA ${esperado#DESPLEGAR }" ;;'),
+  );
+  const usosDeTokens = [
+    ...limpio.matchAll(/^\s+(\w+): \$\{\{ (.*secrets\.PEDERNAL_VERCEL_TOKEN.*) \}\}$/gm),
+  ];
+  exigir(
+    "cada-paso-recibe-solo-el-token-de-su-superficie",
+    usosDeTokens.length > 0 &&
+      usosDeTokens.every(
+        ([, nombre, valor]) =>
+          (nombre === "PEDERNAL_VERCEL_TOKEN" && valor === TOKEN_DE_LA_WEB) ||
+          (nombre === "PEDERNAL_VERCEL_TOKEN_CONSOLA" && valor === TOKEN_DE_LA_CONSOLA) ||
+          (nombre === "VERCEL_TOKEN" && valor === TOKEN_DE_LA_CLI),
+      ),
+  );
+  exigir(
+    "la-superficie-llega-a-cada-paso-del-script",
+    pasos
+      .filter((p) => p.texto.includes("npm run desplegar-cliente"))
+      .every((p) => p.texto.includes("SUPERFICIE: ${{ needs.validar.outputs.superficie }}")) &&
+      pasos.filter((p) => p.texto.includes("npm run desplegar-cliente")).length === 3,
+  );
+  exigir(
+    "no-despliega-sin-el-token-de-la-superficie",
+    /if \[ -z "\$\{VERCEL_TOKEN:-\}" \]; then\n.*\n\s+exit 1/.test(limpio),
   );
   exigir(
     "proyecto-sale-de-la-lista-cerrada",
@@ -273,7 +334,13 @@ function problemasDelDespliegue(texto: string): string[] {
   const secretos = [...limpio.matchAll(/secrets\.([A-Z_]+)/g)].map((m) => m[1] as string);
   exigir(
     "solo-los-secretos-del-cliente",
-    secretos.every((s) => ["PEDERNAL_DB_DUENO_DIRECTA", "PEDERNAL_VERCEL_TOKEN"].includes(s)),
+    secretos.every((s) =>
+      [
+        "PEDERNAL_DB_DUENO_DIRECTA",
+        "PEDERNAL_VERCEL_TOKEN",
+        "PEDERNAL_VERCEL_TOKEN_CONSOLA",
+      ].includes(s),
+    ),
   );
   exigir("cli-sin-scripts-de-instalacion", /NPM_CONFIG_IGNORE_SCRIPTS: "true"/.test(limpio));
   return problemas;
@@ -621,9 +688,50 @@ const VIOLACIONES_DESPLIEGUE: Array<[string, (t: string) => string]> = [
     "token-solo-por-entorno",
     (t) =>
       t.replace(
-        "\n          VERCEL_TOKEN: ${{ secrets.PEDERNAL_VERCEL_TOKEN }}",
+        `\n          VERCEL_TOKEN: \${{ ${TOKEN_DE_LA_CLI} }}`,
         "\n          VERCEL_TOKEN: ${{ inputs.confirmacion }}",
       ),
+  ],
+  [
+    "superficie-lista-cerrada",
+    (t) => t.replace("          - consola\n", "          - consola\n          - otra\n"),
+  ],
+  [
+    "superficie-lista-cerrada",
+    (t) =>
+      t.replace(
+        '            *) echo "::error::Superficie no permitida (web o consola)."; exit 1 ;;\n',
+        "            *) ;;\n",
+      ),
+  ],
+  [
+    "frase-propia-de-la-consola",
+    (t) =>
+      t.replace('consola) esperado="DESPLEGAR CONSOLA ${esperado#DESPLEGAR }" ;;', "consola) ;;"),
+  ],
+  [
+    "cada-paso-recibe-solo-el-token-de-su-superficie",
+    (t) => t.replace(TOKEN_DE_LA_CONSOLA, "secrets.PEDERNAL_VERCEL_TOKEN_CONSOLA"),
+  ],
+  [
+    "cada-paso-recibe-solo-el-token-de-su-superficie",
+    (t) =>
+      t.replace(
+        `PEDERNAL_VERCEL_TOKEN: \${{ ${TOKEN_DE_LA_WEB} }}`,
+        "PEDERNAL_VERCEL_TOKEN: ${{ needs.validar.outputs.superficie == 'consola' && secrets.PEDERNAL_VERCEL_TOKEN || '' }}",
+      ),
+  ],
+  [
+    "la-superficie-llega-a-cada-paso-del-script",
+    (t) =>
+      t.replace(
+        "          AMBIENTE: ${{ needs.validar.outputs.ambiente }}\n          SUPERFICIE: ${{ needs.validar.outputs.superficie }}\n          DIRECCION",
+        "          AMBIENTE: ${{ needs.validar.outputs.ambiente }}\n          DIRECCION",
+      ),
+  ],
+  [
+    "no-despliega-sin-el-token-de-la-superficie",
+    (t) => t.replace('if [ -z "${VERCEL_TOKEN:-}" ]; then', 'if [ -z "" ]; then'),
   ],
   ["proyecto-sale-de-la-lista-cerrada", (t) => t.replace('datos "$AMBIENTE"', 'datos "otro"')],
   [
@@ -666,7 +774,7 @@ const VIOLACIONES_DESPLIEGUE: Array<[string, (t: string) => string]> = [
     "orden-de-los-pasos",
     (t) =>
       t.replace(
-        "name: Verificar el despliegue (/api/salud en el dominio del cliente)",
+        "name: Verificar el despliegue (/api/salud en el dominio del cliente, o /ingreso de su consola)",
         "name: Otro paso",
       ),
   ],

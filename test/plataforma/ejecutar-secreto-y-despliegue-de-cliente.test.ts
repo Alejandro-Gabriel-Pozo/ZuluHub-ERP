@@ -5,6 +5,7 @@ import {
   comprobarUltimoDespliegue,
   datosDelDespliegue,
   hostDeLaAppDelCliente,
+  leerSuperficie,
   verificarEnElDominio,
 } from "../../scripts/ejecutar-despliegue-de-cliente";
 import {
@@ -175,6 +176,7 @@ describe("datos del despliegue del cliente", () => {
     const pedidos: Array<{ url: string; encabezados: unknown }> = [];
     const entrada = {
       ambiente,
+      superficie: "web",
       entorno,
       pedir: (url: string, encabezados?: Readonly<Record<string, string>>) => {
         pedidos.push({ url, encabezados });
@@ -274,6 +276,7 @@ describe("verificación del despliegue en el dominio del cliente", () => {
       leidos,
       entrada: {
         ambiente: ambiente ?? undefined,
+        superficie: "web",
         leerDatosDelCliente: (codigo: string) => {
           leidos.push(codigo);
           return datos;
@@ -438,6 +441,7 @@ describe("comprobar el último despliegue de producción del cliente (antes de e
       pedidos,
       entrada: {
         ambiente,
+        superficie: "web",
         direccion,
         entorno: { PEDERNAL_VERCEL_TOKEN: TOKEN },
         pedir: (url: string, h?: Readonly<Record<string, string>>) => {
@@ -489,5 +493,226 @@ describe("comprobar el último despliegue de producción del cliente (antes de e
     const t = armar(lista("x.vercel.app", "READY"), direccion, ambiente);
     expect(await comprobarUltimoDespliegue(t.entrada)).toBe(2);
     expect(t.pedidos).toEqual([]);
+  });
+});
+
+describe("despliegue de la CONSOLA de un cliente (superficie consola; dueño, 14/12/2026)", () => {
+  const ID_DE_LA_CONSOLA = "prj_ConsolaHdnConsolaHdnConsola1";
+  const TOKEN_CONSOLA = ["tok", "consola", "XYZuvw987654"].join("-");
+  const ENTORNO = {
+    ...TOKEN_DE_VERCEL,
+    PEDERNAL_VERCEL_TOKEN: undefined,
+    PEDERNAL_VERCEL_TOKEN_CONSOLA: TOKEN_CONSOLA,
+  };
+  const PROYECTO_OK = {
+    estado: 200,
+    cuerpo: JSON.stringify({
+      id: ID_DE_LA_CONSOLA,
+      name: "pedernal-plataforma-hdn",
+      accountId: "team_abc123",
+    }),
+  };
+  const pedidor = (respuestas: Array<{ estado: number; cuerpo: string } | "falla">) => {
+    const cola = [...respuestas];
+    const pedidos: Array<{ url: string; h: unknown }> = [];
+    const pedir = (url: string, h?: Readonly<Record<string, string>>) => {
+      pedidos.push({ url, h });
+      const r = cola.length > 1 ? cola.shift() : cola[0];
+      return r === "falla" || r === undefined
+        ? Promise.reject(new Error(TOKEN_CONSOLA))
+        : Promise.resolve(r);
+    };
+    return { pedir, pedidos };
+  };
+
+  it("leerSuperficie acepta solo web y consola", () => {
+    expect(leerSuperficie("web")).toBe("web");
+    expect(leerSuperficie("consola")).toBe("consola");
+    for (const t of ["Consola", "app", "", undefined, "web "]) expect(leerSuperficie(t)).toBeNull();
+  });
+
+  it("datos: el proyecto se pide por NOMBRE (pedernal-plataforma-hdn) con el token de la consola y se entrega el id que confirma Vercel", async () => {
+    const p = pedidor([PROYECTO_OK]);
+    const entregadas: string[] = [];
+    const errores: string[] = [];
+    const codigo = await datosDelDespliegue({
+      ambiente: "cliente-hdn",
+      superficie: "consola",
+      entorno: ENTORNO,
+      pedir: p.pedir,
+      entregar: (l) => entregadas.push(l),
+      info: () => undefined,
+      error: (l) => errores.push(l),
+    });
+    expect(errores).toEqual([]);
+    expect(codigo).toBe(0);
+    expect(p.pedidos).toHaveLength(1);
+    expect(p.pedidos[0]?.url).toBe(
+      "https://api.vercel.com/v9/projects/pedernal-plataforma-hdn?slug=alepozod",
+    );
+    expect(p.pedidos[0]?.h).toEqual({ authorization: `Bearer ${TOKEN_CONSOLA}` });
+    expect(entregadas).toEqual([
+      "VERCEL_ORG_ID=team_abc123",
+      `VERCEL_PROJECT_ID=${ID_DE_LA_CONSOLA}`,
+    ]);
+  });
+
+  it.each([
+    ["el token de la web en vez del de la consola", { ...TOKEN_DE_VERCEL }],
+    ["sin token de la consola", { ...ENTORNO, PEDERNAL_VERCEL_TOKEN_CONSOLA: undefined }],
+    ["cadena de otra base", { ...ENTORNO, PEDERNAL_DB_MIGRACIONES: "postgres://u:p@otro.test/db" }],
+  ])("datos: cierra sin consultar nada con %s", async (_n, entorno) => {
+    const p = pedidor([PROYECTO_OK]);
+    const entregadas: string[] = [];
+    const codigo = await datosDelDespliegue({
+      ambiente: "cliente-hdn",
+      superficie: "consola",
+      entorno,
+      pedir: p.pedir,
+      entregar: (l) => entregadas.push(l),
+      info: () => undefined,
+      error: () => undefined,
+    });
+    expect(codigo).toBe(2);
+    expect(p.pedidos).toEqual([]);
+    expect(entregadas).toEqual([]);
+  });
+
+  it.each([
+    ["superficie fuera de la lista", "cliente-hdn", "app"],
+    ["sin superficie", "cliente-hdn", undefined],
+    ["la consola de preview no es de un cliente", "preview", "consola"],
+    ["cliente fuera de la lista", "cliente-otro", "consola"],
+  ])("datos: falla cerrado con %s", async (_n, ambiente, superficie) => {
+    const p = pedidor([PROYECTO_OK]);
+    const codigo = await datosDelDespliegue({
+      ambiente,
+      superficie,
+      entorno: ENTORNO,
+      pedir: p.pedir,
+      entregar: () => undefined,
+      info: () => undefined,
+      error: () => undefined,
+    });
+    expect(codigo).toBe(2);
+    expect(p.pedidos).toEqual([]);
+  });
+
+  it.each([
+    [
+      "otro nombre",
+      { id: ID_DE_LA_CONSOLA, name: "pedernal-plataforma", accountId: "team_abc123" },
+    ],
+    [
+      "id sin forma prj_",
+      { id: "otro", name: "pedernal-plataforma-hdn", accountId: "team_abc123" },
+    ],
+    ["sin cuenta", { id: ID_DE_LA_CONSOLA, name: "pedernal-plataforma-hdn" }],
+  ])("datos: no entrega nada si Vercel no confirma la consola (%s)", async (_n, cuerpo) => {
+    const p = pedidor([{ estado: 200, cuerpo: JSON.stringify(cuerpo) }]);
+    const entregadas: string[] = [];
+    const errores: string[] = [];
+    const codigo = await datosDelDespliegue({
+      ambiente: "cliente-hdn",
+      superficie: "consola",
+      entorno: ENTORNO,
+      pedir: p.pedir,
+      entregar: (l) => entregadas.push(l),
+      info: () => undefined,
+      error: (l) => errores.push(l),
+    });
+    expect(codigo).toBe(1);
+    expect(entregadas).toEqual([]);
+    expect(errores.join("\n")).not.toContain(TOKEN_CONSOLA);
+  });
+
+  const verificar = (respuestas: Array<{ estado: number; cuerpo: string } | "falla">) => {
+    const p = pedidor(respuestas);
+    const salida: string[] = [];
+    const errores: string[] = [];
+    const leidos: string[] = [];
+    const entrada = {
+      ambiente: "cliente-hdn",
+      superficie: "consola",
+      leerDatosDelCliente: (codigo: string) => {
+        leidos.push(codigo);
+        return {};
+      },
+      pedir: p.pedir,
+      esperar: () => Promise.resolve(),
+      info: (l: string) => salida.push(l),
+      error: (l: string) => errores.push(l),
+    };
+    return { entrada, pedidos: p.pedidos, salida, errores, leidos };
+  };
+  const INGRESO = { estado: 200, cuerpo: "<html><h1>Consola de plataforma</h1></html>" };
+
+  it("verificar: mira /ingreso del host de la consola (bajo pedernal.com.ar) y da LISTO con la marca del ingreso", async () => {
+    const t = verificar([INGRESO]);
+    expect(await verificarEnElDominio(t.entrada)).toBe(0);
+    expect(t.pedidos.map((x) => x.url)).toEqual(["https://consola-hdn.pedernal.com.ar/ingreso"]);
+    expect(t.leidos).toEqual([]);
+    expect(t.salida.join("\n")).toContain("LISTO");
+  });
+
+  it("verificar: un 200 sin la marca (otra página) no es la consola: agota los intentos y falla", async () => {
+    const t = verificar([{ estado: 200, cuerpo: '{"ok":true}' }]);
+    expect(await verificarEnElDominio(t.entrada)).toBe(1);
+    expect(t.pedidos).toHaveLength(PEDIDOS_DE_SALUD);
+  });
+
+  it.each([302, 401, 403])(
+    "verificar: %s es NO VERIFICADO (no se sigue ni se reintenta)",
+    async (estado) => {
+      const t = verificar([{ estado, cuerpo: "" }]);
+      expect(await verificarEnElDominio(t.entrada)).toBe(3);
+      expect(t.pedidos).toHaveLength(1);
+    },
+  );
+
+  it("verificar: superficie fuera de la lista no pide nada", async () => {
+    const t = verificar([INGRESO]);
+    expect(await verificarEnElDominio({ ...t.entrada, superficie: "otra" })).toBe(2);
+    expect(t.pedidos).toEqual([]);
+  });
+
+  it("comprobar: resuelve el id por nombre y lista los despliegues de ESE id, con el token de la consola", async () => {
+    const p = pedidor([
+      PROYECTO_OK,
+      {
+        estado: 200,
+        cuerpo: JSON.stringify({
+          deployments: [{ url: "pedernal-plataforma-hdn-abc.vercel.app", state: "READY" }],
+        }),
+      },
+    ]);
+    const codigo = await comprobarUltimoDespliegue({
+      ambiente: "cliente-hdn",
+      superficie: "consola",
+      direccion: "https://pedernal-plataforma-hdn-abc.vercel.app",
+      entorno: ENTORNO,
+      pedir: p.pedir,
+      info: () => undefined,
+      error: () => undefined,
+    });
+    expect(codigo).toBe(0);
+    expect(p.pedidos).toHaveLength(2);
+    expect(p.pedidos[1]?.url).toContain(`projectId=${ID_DE_LA_CONSOLA}`);
+    for (const x of p.pedidos) expect(x.h).toEqual({ authorization: `Bearer ${TOKEN_CONSOLA}` });
+  });
+
+  it("comprobar: si Vercel no confirma la consola, no lista despliegues y falla", async () => {
+    const p = pedidor([{ estado: 403, cuerpo: "{}" }]);
+    const codigo = await comprobarUltimoDespliegue({
+      ambiente: "cliente-hdn",
+      superficie: "consola",
+      direccion: "https://pedernal-plataforma-hdn-abc.vercel.app",
+      entorno: ENTORNO,
+      pedir: p.pedir,
+      info: () => undefined,
+      error: () => undefined,
+    });
+    expect(codigo).toBe(1);
+    expect(p.pedidos).toHaveLength(1);
   });
 });
