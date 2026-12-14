@@ -105,6 +105,24 @@ export function huellaDeLaDevolucion(
   ]);
 }
 
+/**
+ * La huella del pedido de devolver un INGRESO de dinero (T1a, PR-D1): el ingreso, la caja (la sesión todavía no se conoce al buscar por clave), la única línea (medio, cuenta e importe
+ * como texto decimal, ADR-006) y el motivo. Otra etiqueta que la de la cobranza: la misma clave usada para devolver una cobranza y un ingreso nunca se toma por repetición.
+ */
+export function huellaDeLaDevolucionDeUnIngreso(
+  d: Readonly<{ ingresoId: string; cajaId: string; linea: LineaDeDevolucion; motivo: string }>,
+): string {
+  return huellaDeCampos([
+    "caja.devolucion_de_un_ingreso",
+    d.ingresoId,
+    d.cajaId,
+    d.linea.medioDePagoId,
+    d.linea.cuentaDeCobroId ?? "",
+    importeATexto(d.linea.importe),
+    d.motivo,
+  ]);
+}
+
 /** La clave de la línea `orden` (desde 1) de un pedido: derivada de la clave del pedido, con la forma que piden las claves de la base (`^[A-Za-z0-9_-]{16,128}$`). Determinística. */
 export function claveDeLinea(claveDelPedido: string, orden: number): string {
   const h = createHash("sha256")

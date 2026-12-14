@@ -10,6 +10,7 @@ import {
   decidirDevolucion,
   devolucionIdDe,
   huellaDeLaDevolucion,
+  huellaDeLaDevolucionDeUnIngreso,
   type LineaDeDevolucion,
   validarLineasDeDevolucion,
 } from "./devolucion";
@@ -86,6 +87,53 @@ describe("decidirDevolucion", () => {
       ok: false,
       error: "DEVOLUCION_SUPERA_LO_COBRADO",
     });
+  });
+});
+
+describe("huella de la devolución de un ingreso (T1a)", () => {
+  const base = {
+    ingresoId: "ing",
+    cajaId: "caja",
+    linea: { medioDePagoId: "m1", cuentaDeCobroId: "c1", importe: imp("10.50") },
+    motivo: "Se cancela la reserva",
+  };
+  const esperada = (campos: readonly string[]) =>
+    createHash("sha256").update(JSON.stringify(campos)).digest("hex");
+  it("es el hash de sus campos con su propia etiqueta, el importe como texto decimal y la cuenta vacía cuando no hay", () => {
+    expect(huellaDeLaDevolucionDeUnIngreso(base)).toBe(
+      esperada([
+        "caja.devolucion_de_un_ingreso",
+        "ing",
+        "caja",
+        "m1",
+        "c1",
+        "10.50",
+        "Se cancela la reserva",
+      ]),
+    );
+    expect(
+      huellaDeLaDevolucionDeUnIngreso({ ...base, linea: { ...base.linea, cuentaDeCobroId: null } }),
+    ).toBe(
+      esperada([
+        "caja.devolucion_de_un_ingreso",
+        "ing",
+        "caja",
+        "m1",
+        "",
+        "10.50",
+        "Se cancela la reserva",
+      ]),
+    );
+  });
+  it("no coincide con la de una devolución de cobranza con los mismos datos", () => {
+    expect(huellaDeLaDevolucionDeUnIngreso(base)).not.toBe(
+      huellaDeLaDevolucion({
+        cobranzaId: "ing",
+        sesionId: "caja",
+        lineas: [base.linea],
+        motivo: base.motivo,
+      }),
+    );
   });
 });
 

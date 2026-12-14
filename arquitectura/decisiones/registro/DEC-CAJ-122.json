@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-122",
+  "fecha": "2026-12-14",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Devolver un ingreso de dinero exige devoluciones.registrar (gerente y administrador), sale por cualquier medio, uno por devolución, sin pedir tercero, y se anula por la puerta de la devolución.",
+  "que_cambia": "Nace caja.devolverIngresoDeDinero (solo servidor); anularDevolucion acepta la devolución de un ingreso y la anulación genérica ya no anula su egreso. Ningún rol cambia. Sin migración (0091). Revertir: quitar el caso de uso.",
+  "donde": "Plan v3 de Reservas, tramo T1a (repositorio de documentos, rama plan-pantallas/reservas-v3-dinero); OK de Padre al paso 0 del 14/12/2026 (S1 a S4); src/modulos/caja/casos-de-uso/devolver-ingreso-de-dinero.ts y anular-devolucion.ts"
+}
