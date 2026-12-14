@@ -6,6 +6,8 @@ import type { DefinicionDeDato } from "./tipos-de-datos";
  */
 
 const FICHA_DE_PRODUCTO = "apps/web/ui/plantillas/catalogo/FormularioDeFichaDeProducto.cliente.tsx";
+/** La hoja del plato en «Carta en línea» (DEC-CAT-048): los mismos dos campos, con el mismo caso de uso. */
+const HOJA_DEL_PLATO = "apps/web/ui/plantillas/carta/HojaDelPlato.cliente.tsx";
 const REQUIERE_CATALOGO = { modulo: "catalogo", estadoDeEmpresa: ["ACTIVE"] } as const;
 const FUENTE =
   "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (maqueta aprobada el 11/12/2026 y decisión de Cloudinary del dueño el 12/12/2026); arquitectura/decisiones/registro/DEC-CAT-044.json";
@@ -20,7 +22,7 @@ export const DATOS_DE_PRODUCTOS_FOTO = {
         fuente: FUENTE,
       },
     ],
-    consumidores: [FICHA_DE_PRODUCTO],
+    consumidores: [FICHA_DE_PRODUCTO, HOJA_DEL_PLATO],
     ponerPor: ["productos.editar"],
     requiere: REQUIERE_CATALOGO,
   },
@@ -33,7 +35,7 @@ export const DATOS_DE_PRODUCTOS_FOTO = {
         fuente: FUENTE,
       },
     ],
-    consumidores: [FICHA_DE_PRODUCTO],
+    consumidores: [FICHA_DE_PRODUCTO, HOJA_DEL_PLATO],
     ponerPor: ["productos.editar"],
     requiere: REQUIERE_CATALOGO,
   },

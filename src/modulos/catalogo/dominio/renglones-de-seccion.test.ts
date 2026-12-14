@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   renglonesDeSeccion,
+  renglonesEnSuOrden,
   seccionDeLaFamilia,
   validarOrdenPedido,
   type FamiliaParaRenglones,
@@ -158,5 +159,37 @@ describe("validarOrdenPedido", () => {
       ]),
     ).toEqual({ ok: false, error: "RENGLON_NO_ENCONTRADO" });
     expect(validarOrdenPedido([], [])).toMatchObject({ ok: true });
+  });
+});
+
+describe("renglonesEnSuOrden (la lista que se ve y se reordena, DEC-CAT-048)", () => {
+  const A = { tipo: "PRODUCTO" as const, id: "a", nombre: "Agua" };
+  const B = { tipo: "FAMILIA" as const, id: "b", nombre: "Café" };
+  const C = { tipo: "PRODUCTO" as const, id: "c", nombre: "Té" };
+  const D = { tipo: "PRODUCTO" as const, id: "d", nombre: "Zumo" };
+  const lugares = (m: Record<string, number | null>) => (r: { id: string }) => m[r.id] ?? null;
+
+  it("«Alfabético» devuelve la lista tal cual, sin mirar los lugares guardados", () => {
+    expect(renglonesEnSuOrden("ALFABETICO", [A, B, C], lugares({ a: 2, b: 1, c: 0 }))).toEqual([
+      A,
+      B,
+      C,
+    ]);
+  });
+
+  it("«A mano» ordena por el lugar guardado; los que no tienen lugar van al final, en orden alfabético; un empate de lugar respeta el alfabético", () => {
+    expect(renglonesEnSuOrden("A_MANO", [A, B, C, D], lugares({ a: 2, b: 0, c: 1 }))).toEqual([
+      B,
+      C,
+      A,
+      D,
+    ]);
+    expect(renglonesEnSuOrden("A_MANO", [A, B, C, D], lugares({ c: 0 }))).toEqual([C, A, B, D]);
+    expect(renglonesEnSuOrden("A_MANO", [A, B, C], lugares({ a: 1, b: 1, c: 0 }))).toEqual([
+      C,
+      A,
+      B,
+    ]);
+    expect(renglonesEnSuOrden("A_MANO", [], lugares({}))).toEqual([]);
   });
 });

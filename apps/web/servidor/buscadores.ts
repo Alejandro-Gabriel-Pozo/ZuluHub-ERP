@@ -13,7 +13,7 @@ import { codigoDelPortalDeLaRaiz, rutaPublicaDelPortal } from "./portal-publico"
 import { cartasDeLaRaiz, rutaPublicaDe } from "./vidriera";
 
 /**
- * `robots.txt` y `sitemap.xml` de cada host (DEC-CAT-048). El host se resuelve OTRA VEZ acá (S2: nunca un dato del cliente) y la decisión es la única regla (`puertaEsIndexable`, la misma de
+ * `robots.txt` y `sitemap.xml` de cada host (DEC-CAT-050). El host se resuelve OTRA VEZ acá (S2: nunca un dato del cliente) y la decisión es la única regla (`puertaEsIndexable`, la misma de
  * `X-Robots-Tag` y `<meta robots>`). Lo que no se resuelve o no se indexa queda cerrado: `Disallow: /` y el mapa no existe (404 neutro).
  */
 

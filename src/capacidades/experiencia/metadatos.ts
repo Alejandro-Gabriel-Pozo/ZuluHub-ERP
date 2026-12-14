@@ -4,7 +4,7 @@
  * empresa, solo lo que la página puede mostrar, así que por su firma no puede filtrar datos ajenos. Los datos estructurados de la carta los arma `vidriera/datos-estructurados.ts`.
  * No publica domicilio, horario, teléfono, correo ni web (decisión del dueño, 12/11/2026). Los textos salen del dato (nombre, rubro, lugar; en el portal, su línea y sus lugares), nunca de un campo propio.
  *
- * «Indexable» NO se decide acá: llega de `esIndexable` (`cabeceras.ts`), la única regla; acá solo se le suma que un producto nunca se indexa (la carta y el portal sí, DEC-CAT-048).
+ * «Indexable» NO se decide acá: llega de `esIndexable` (`cabeceras.ts`), la única regla; acá solo se le suma que un producto nunca se indexa (la carta y el portal sí, DEC-CAT-050).
  */
 
 /** Cuánto muestra Google del título y de la descripción (§2.1; el 60 y el 155 viven SOLO acá). */
@@ -26,7 +26,7 @@ export type PaginaDeCarta =
   | Readonly<{ tipo: "PRODUCTO"; nombreDelProducto: string; nombreDeLaCarta: string }>
   /**
    * El portal de la empresa (la página del QR): su título, su línea superior y los nombres de los lugares a los que lleva (tarjetas o zonas), para la descripción. Se indexa con la misma regla que la
-   * carta (DEC-CAT-048).
+   * carta (DEC-CAT-050).
    */
   | Readonly<{ tipo: "PORTAL"; titulo: string; linea: string; lugares: readonly string[] }>;
 
@@ -127,7 +127,7 @@ export function metadatosDePagina(entrada: EntradaDeMetadatos): MetadatosDePagin
     canonica: direccionCanonica(entrada.host, entrada.ruta),
     nombreDelSitio: sitio,
     idioma: IDIOMA_DE_LA_PAGINA,
-    // Un producto nunca se indexa (§2.3): decenas de páginas casi iguales a la carta. La carta y el portal, según la única regla (DEC-CAT-048, que corrige DEC-CAT-011).
+    // Un producto nunca se indexa (§2.3): decenas de páginas casi iguales a la carta. La carta y el portal, según la única regla (DEC-CAT-050, que corrige DEC-CAT-011).
     indexable: pagina.tipo !== "PRODUCTO" && entrada.superficieIndexable,
   };
 }

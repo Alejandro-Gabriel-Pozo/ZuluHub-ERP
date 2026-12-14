@@ -1,7 +1,7 @@
 import type { VistaDeProducto, VistaDeVidriera } from "./vista";
 
 /**
- * Datos estructurados (schema.org, JSON-LD) de una carta que se indexa (DEC-CAT-048): un `Restaurant` con su `Menu`, sus secciones y sus platos con el precio. Función pura sobre la VISTA ya armada,
+ * Datos estructurados (schema.org, JSON-LD) de una carta que se indexa (DEC-CAT-050): un `Restaurant` con su `Menu`, sus secciones y sus platos con el precio. Función pura sobre la VISTA ya armada,
  * así que dice exactamente lo que la carta muestra: las mismas secciones, los mismos platos (un plato sin precio no está en la vista y tampoco acá) y el mismo precio (`importeDeLista`, que sale de la
  * misma lista de precios que `precioEnLista`, DEC-CAT-036), en texto decimal y con su moneda, nunca `number`.
  * NO lleva domicilio, teléfono, horario ni web (decisión del dueño, 12/11/2026): la lista de propiedades es cerrada y la fija la prueba. Solo se emite en una página que se indexa (lo decide la página con

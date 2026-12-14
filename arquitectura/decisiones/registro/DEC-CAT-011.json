@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CORREGIDA",
   "decision": "Portal público: se ve en la ruta portal del host de carta, sin indexar, con sus imágenes servidas desde el propio dominio.",
-  "que_cambia": "El comensal entra por la ruta portal con el código del QR y vuelve con el enlace PORTAL desde la carta. Imagen y fotos desde el dominio propio, solo con cuenta declarada. Textos por delegación (fila 173). Corregida por DEC-CAT-048: en el dominio propio el portal se indexa.",
+  "que_cambia": "El comensal entra por la ruta portal con el código del QR y vuelve con el enlace PORTAL desde la carta. Imagen y fotos desde el dominio propio, solo con cuenta declarada. Textos por delegación (fila 173). Corregida por DEC-CAT-050: en el dominio propio el portal se indexa.",
   "donde": "portal-de-la-empresa.html (10-ux-ui del repo de docs); apps/web/app/s/carta/portal; textos-del-portal.ts; migración 0118"
 }

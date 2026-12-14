@@ -5,6 +5,18 @@
   min-width: 0;
 }
 
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+/* «Ver», arriba a la derecha (DEC-CAT-048). */
+.ver {
+  margin-left: auto;
+}
+
 .subtitulo {
   margin: 0;
   color: var(--color-texto);
@@ -84,4 +96,124 @@
   padding: 0;
   color: var(--color-texto);
   font-weight: var(--tipo-peso-fuerte);
+}
+
+/* La lista de platos de una sección (DEC-CAT-048): miniatura, nombre y precio; las flechas a la derecha. */
+.platos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plato {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-2);
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-base);
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto);
+}
+
+.tocarPlato {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-width: 0;
+  min-height: var(--objetivo-minimo);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.tocarPlato {
+  cursor: pointer;
+}
+
+.miniatura {
+  display: block;
+  flex: 0 0 auto;
+  width: 4rem;
+  height: 4rem;
+  overflow: hidden;
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-base);
+  background: var(--color-fondo);
+}
+
+.miniatura img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.datosDelPlato {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-width: 0;
+}
+
+.nombreDelPlato {
+  font-weight: var(--tipo-peso-fuerte);
+  overflow-wrap: anywhere;
+}
+
+.precioDelPlato {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--color-texto-suave);
+}
+
+.flechas {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.flecha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--objetivo-minimo);
+  min-height: var(--objetivo-minimo);
+  border: var(--borde-grosor-fuerte) solid var(--color-borde);
+  border-radius: var(--radio-base);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font: inherit;
+  cursor: pointer;
+}
+
+.flecha:disabled {
+  border-color: transparent;
+  background: var(--color-deshabilitado);
+  color: var(--color-sobre-deshabilitado);
+  cursor: not-allowed;
+}
+
+.flecha[aria-disabled="true"]:not(:disabled) {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+.fotoGrande {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-base);
 }

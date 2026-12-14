@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
-  "decision": "Las cartas y el portal de una empresa con dominio propio se indexan en Google; el host compartido de la marca, los productos, la app y todo lo que no es producción siguen sin indexar.",
-  "que_cambia": "Dominio propio: sin noindex en portal y cartas, robots.txt con Allow y Sitemap, sitemap.xml con portal y cartas en línea de esa empresa (canónicas, sin productos), JSON-LD Restaurant/Menu con el precio visible y descripción del portal de su dato. Sin domicilio, teléfono, horario ni web.",
-  "donde": "Dueño, 14/12/2026, «2 y el portal también» (vía el orquestador); cabeceras.ts (CARTA_INDEXABLE_SEGUN_DUENIO), metadatos.ts, buscadores.ts, vidriera/datos-estructurados.ts y las rutas robots.txt y sitemap.xml. Corrige DEC-CAT-011."
+  "decision": "«Carta en línea» por chips que son pestañas: «Portada» y uno por sección con sus platos; «Ver», arriba a la derecha, abre la carta pública en otra pestaña.",
+  "que_cambia": "Dos claves nuevas: «Ver» y «Portada»; los demás textos ya estaban aprobados. Ordenar platos usa ordenarRenglonesDeSeccion, que ya existía; la base no cambia.",
+  "donde": "Maqueta «Carta en línea con secciones» v2, aprobada por el dueño el 13/12/2026 vía Padre («Aprobadas las dos maquetas»); pedido del dueño del 14/12/2026: «Segunda parte»."
 }

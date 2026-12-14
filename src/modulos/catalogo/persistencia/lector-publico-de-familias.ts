@@ -23,6 +23,7 @@ export async function leerLasFamiliasDeLaCarta(
       "agrupar_en_carta",
       "forma_en_la_carta",
       "mayor_precio_primero",
+      "orden",
     ])
     .where("empresa_id", "=", empresa)
     .where("activa", "=", true)
@@ -49,6 +50,7 @@ export async function leerLasFamiliasDeLaCarta(
     // Un valor que no es de la lista (no debería llegar: lo impide el CHECK) se lee como «sin elegir»: rige la regla automática.
     formaEnLaCarta: esFormaDeLaFamiliaEnLaCarta(f.forma_en_la_carta) ? f.forma_en_la_carta : null,
     mayorPrecioPrimero: f.mayor_precio_primero,
+    orden: f.orden,
     miembros: miembrosFilas
       .filter((m) => m.familia_id === f.id && seccionDelProducto.has(m.producto_id))
       .map((m) => ({

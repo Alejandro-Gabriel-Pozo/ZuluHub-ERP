@@ -1074,7 +1074,7 @@ describe("R-W0: el comando de arquitectura alcanza a apps y scripts", () => {
  * R-W9: sin metadatos estáticos globales en `apps/<app>/app/` ni en `apps/<app>/public/`. Previene que todas
  * las marcas compartan el mismo ícono, `robots.txt` o manifiesto (el plan de marca los resuelve por
  * host con la API de metadatos dinámica: `icon.tsx`, `robots.ts`, `manifest.ts`, que sí se permiten). Solo cuentan los ARCHIVOS: una
- * carpeta con ese nombre es una ruta dinámica por host (`s/carta/robots.txt/route.ts`, DEC-CAT-048), que es lo que la regla pide.
+ * carpeta con ese nombre es una ruta dinámica por host (`s/carta/robots.txt/route.ts`, DEC-CAT-050), que es lo que la regla pide.
  * Chequeo: la función se prueba con archivos de verdad en un árbol temporal y se aplica al repo real.
  */
 const METADATO_ESTATICO =

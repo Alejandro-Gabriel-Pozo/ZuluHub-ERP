@@ -139,7 +139,7 @@ describe("esIndexable", () => {
     expect(esIndexable("CARTA", false, "MARCA")).toBe(false);
   });
 
-  it("la carta de un dominio propio (dueño EMPRESA) se indexa solo en producción (dueño, 14/12/2026, DEC-CAT-048)", () => {
+  it("la carta de un dominio propio (dueño EMPRESA) se indexa solo en producción (dueño, 14/12/2026, DEC-CAT-050)", () => {
     expect(esIndexable("CARTA", true, "EMPRESA")).toBe(true);
     expect(esIndexable("CARTA", false, "EMPRESA")).toBe(false);
   });
@@ -208,7 +208,7 @@ describe("esIndexable: la regla con la tabla como dato", () => {
   });
 });
 
-describe("cabecerasDe: en un host de carta indexable, solo la carta y el portal quedan sin `noindex` (DEC-CAT-048)", () => {
+describe("cabecerasDe: en un host de carta indexable, solo la carta y el portal quedan sin `noindex` (DEC-CAT-050)", () => {
   const indexable = (ruta?: string) =>
     cabecerasDe("CARTA", NONCE, {
       produccion: true,

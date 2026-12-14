@@ -562,7 +562,7 @@ describe("decidirPuerta: cabeceras de respuesta por superficie", () => {
     },
   );
 
-  it("DEC-CAT-048: en el dominio propio (dueño EMPRESA) y en producción, la carta y el portal van sin noindex", () => {
+  it("DEC-CAT-050: en el dominio propio (dueño EMPRESA) y en producción, la carta y el portal van sin noindex", () => {
     expect(robots("/CODIGOdeVEINTIDOSletras", "EMPRESA", true)).toBeUndefined();
     expect(robots("/los-miches", "EMPRESA", true)).toBeUndefined();
     expect(robots("/portal/CODIGOdelPORTAL", "EMPRESA", true)).toBeUndefined();

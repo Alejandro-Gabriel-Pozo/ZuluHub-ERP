@@ -79,3 +79,24 @@ export function validarOrdenPedido(
   }
   return ordenado.length === actuales.length ? ok(ordenado) : err("LISTA_DE_RENGLONES_INCOMPLETA");
 }
+
+/**
+ * Los renglones de la sección en el orden en que se ven (DEC-CAT-048): «Alfabético», tal cual; «A mano», por su lugar guardado, y los que todavía no tienen lugar (un producto que llegó después
+ * del último reordenamiento) al final, en orden alfabético. Es el mismo punto de partida que `ordenarRenglonesDeSeccion`: lo que se reordena es esta lista.
+ */
+export function renglonesEnSuOrden(
+  modo: "ALFABETICO" | "A_MANO",
+  alfabeticos: readonly Renglon[],
+  lugarDe: (renglon: Renglon) => number | null,
+): readonly Renglon[] {
+  if (modo === "ALFABETICO") return alfabeticos;
+  const conLugar = alfabeticos.map((r, i) => ({ r, i, lugar: lugarDe(r) }));
+  return conLugar
+    .sort((a, b) => {
+      if (a.lugar !== null && b.lugar !== null && a.lugar !== b.lugar) return a.lugar - b.lugar;
+      if (a.lugar === null && b.lugar !== null) return 1;
+      if (a.lugar !== null && b.lugar === null) return -1;
+      return a.i - b.i;
+    })
+    .map((x) => x.r);
+}

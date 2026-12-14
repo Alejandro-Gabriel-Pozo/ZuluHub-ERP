@@ -1,5 +1,5 @@
 /**
- * `robots.txt` y `sitemap.xml` de un host (DEC-CAT-048). Funciones puras: si el host se indexa lo decide la única regla (`esIndexable` de `cabeceras.ts`) y entra como dato; qué páginas van al
+ * `robots.txt` y `sitemap.xml` de un host (DEC-CAT-050). Funciones puras: si el host se indexa lo decide la única regla (`esIndexable` de `cabeceras.ts`) y entra como dato; qué páginas van al
  * mapa lo decide quien las lee con la puerta del host (nunca un dato del cliente). Acá solo se escribe el formato.
  *  - Host indexable: `Allow: /` y, si tiene mapa, la línea `Sitemap:` con su dirección absoluta.
  *  - Cualquier otro (host compartido, app, fuera de producción, host que no se resuelve): `Disallow: /`, todo cerrado.

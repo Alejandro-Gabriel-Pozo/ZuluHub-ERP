@@ -3,7 +3,7 @@ import type { AlcanceDelHost } from "../../src/capacidades/experiencia/puerta";
 import type { CartaDeLaLista } from "../../src/puertos/vidriera-publica";
 
 /**
- * `robots.txt` y `sitemap.xml` por host (DEC-CAT-048), llamando a las rutas reales con una puerta falsa que sabe de un host DEDICADO a una empresa, el COMPARTIDO de la marca y uno de la app.
+ * `robots.txt` y `sitemap.xml` por host (DEC-CAT-050), llamando a las rutas reales con una puerta falsa que sabe de un host DEDICADO a una empresa, el COMPARTIDO de la marca y uno de la app.
  * Previene: (1) que el host compartido, la app o un despliegue que no es de producción se abran a los buscadores; (2) que el mapa de un host liste cartas que la lectura no devolvió para ESE host
  * (el alcance que se pide es siempre el de la puerta resuelta, nunca un dato del pedido). Que la lectura misma no traiga cartas de otra empresa lo cubren `test/integracion/carta-publica-raiz-hosts.test.ts`
  * y `test/integracion/portal-raiz.test.ts` contra la base real.

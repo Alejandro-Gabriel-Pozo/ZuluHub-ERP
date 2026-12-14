@@ -6,7 +6,7 @@ import type { VidrieraPublicada } from "../../src/puertos/vidriera-publica";
 /// <reference path="../../apps/web/ui/css-modules.d.ts" />
 
 /**
- * La página de la carta emite los datos estructurados (DEC-CAT-048) SOLO si se indexa: dominio propio de una empresa y producción. Previene: un `Restaurant` con menú y precios en el host compartido
+ * La página de la carta emite los datos estructurados (DEC-CAT-050) SOLO si se indexa: dominio propio de una empresa y producción. Previene: un `Restaurant` con menú y precios en el host compartido
  * o en un despliegue de prueba (la misma regla que `robots`, nunca una propia). Se llama a la página real con una puerta y una lectura de cartas falsas y se mira el árbol que devuelve.
  */
 vi.mock("server-only", () => ({}));

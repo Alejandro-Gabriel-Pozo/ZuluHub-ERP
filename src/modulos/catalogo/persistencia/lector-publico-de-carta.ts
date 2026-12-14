@@ -2,25 +2,13 @@ import { sql, type Kysely } from "kysely";
 import type { EstadoDeEmpresa, EstadoDeTenant } from "../../../contexto/estados";
 import { empresaId, sucursalId, tenantId } from "../../../primitivas/identificadores/marca";
 import { fueraDeLaCartaPor } from "../dominio/carta-publica";
-import type {
-  CartaLeida,
-  GrupoLeido,
-  OpcionLeida,
-  PrecioLeido,
-  ProductoLeido,
-} from "../dominio/carta-publicada";
+import type { CartaLeida, ProductoLeido } from "../dominio/carta-publicada";
 import { productoId } from "../dominio/identificadores";
-import {
-  caraDeCarta,
-  imagenDeCarta,
-  logoDeCarta,
-  modeloDeCarta,
-  portadaDeCarta,
-} from "./filas-de-carta";
+import { caraDeCarta, logoDeCarta, modeloDeCarta, portadaDeCarta } from "./filas-de-carta";
 import { FORMA_DE_UUID } from "./filas";
 import type { CatalogoDb } from "./esquema";
 import { leerLasFamiliasDeLaCarta } from "./lector-publico-de-familias";
-import { crearRepositorioDePrecios } from "./repositorio-de-precios";
+import { leerProductosParaLaCarta } from "./productos-para-la-carta";
 
 /** Las tres tablas que la carta pública mira y no son del catálogo (0044: columnas exactas). */
 export type PublicoDeCartaDb = {
@@ -72,15 +60,10 @@ function estadoDe<E extends string>(permitidos: readonly E[], texto: string): E 
   return estado;
 }
 
-const aPrecioLeido = (
-  f: Readonly<{ precio: string | null; sucursalId: string | null }> | null,
-): PrecioLeido | null => (f === null ? null : { precio: f.precio, sucursalId: f.sucursalId });
-
 export function crearLecturaPublicaDeCartas(db: {
   withTables<T extends object>(): Kysely<T & CatalogoDb & PublicoDeCartaDb>;
 }): LecturaPublicaDeCartas {
   const k = db.withTables<object>();
-  const precios = crearRepositorioDePrecios(k);
   return {
     async codigosDeLaEmpresa(empresa, tope) {
       if (!FORMA_DE_UUID.test(empresa)) return [];
@@ -195,7 +178,7 @@ export function crearLecturaPublicaDeCartas(db: {
 
       const secciones = await k
         .selectFrom("seccion_de_carta")
-        .select(["id", "nombre", "activa"])
+        .select(["id", "nombre", "activa", "orden_de_renglones"])
         .where("empresa_id", "=", empresa)
         .orderBy("orden")
         // El rol público no lee `nombre_clave` (0044): el desempate es el mismo que el de gestión (`nombre_clave` = el nombre en minúsculas), con `id` si aun así empatan.
@@ -240,126 +223,32 @@ export function crearLecturaPublicaDeCartas(db: {
             sucursalDeLaCarta,
           ) === null,
       );
-      const ids = visibles.map((p) => p.id);
-      const gruposFilas =
-        ids.length === 0
-          ? []
-          : await k
-              .selectFrom("grupo_de_elecciones")
-              .select([
-                "id",
-                "producto_id",
-                "clase",
-                "nombre",
-                "es_obligatorio",
-                "aparece_en_la_guia",
-              ])
-              .where("empresa_id", "=", empresa)
-              .where("producto_id", "in", ids)
-              .orderBy("producto_id")
-              .orderBy("orden")
-              .orderBy("id")
-              .execute();
-      const gruposIds = gruposFilas.map((g) => g.id);
-      const opcionesFilas =
-        gruposIds.length === 0
-          ? []
-          : await k
-              .selectFrom("opcion")
-              .select(["id", "grupo_id", "ficha_id"])
-              .where("empresa_id", "=", empresa)
-              .where("grupo_id", "in", gruposIds)
-              .orderBy("grupo_id")
-              .orderBy("orden")
-              .orderBy("id")
-              .execute();
-      const versiones = new Map<string, { numero: number; nombre: string; recargo: string }>();
-      if (opcionesFilas.length > 0) {
-        const filas = await k
-          .selectFrom("version_de_opcion")
-          .select(["opcion_id", "numero", "nombre", "recargo"])
-          .where("empresa_id", "=", empresa)
-          .where(
-            "opcion_id",
-            "in",
-            opcionesFilas.map((o) => o.id),
-          )
-          .execute();
-        for (const f of filas) {
-          const actual = versiones.get(f.opcion_id);
-          if (actual === undefined || f.numero > actual.numero) versiones.set(f.opcion_id, f);
-        }
-      }
-
-      // La descripción de la opción sale de su ficha (0126), solo si la ficha está activa: una ficha desactivada deja de mostrar su texto sin desvincular nada.
-      const fichaIds = [
-        ...new Set(opcionesFilas.flatMap((o) => (o.ficha_id === null ? [] : [o.ficha_id]))),
-      ];
-      const descripciones = new Map<string, string>();
-      if (fichaIds.length > 0) {
-        const fichas = await k
-          .selectFrom("ficha_de_opcion")
-          .select(["id", "descripcion"])
-          .where("empresa_id", "=", empresa)
-          .where("id", "in", fichaIds)
-          .where("activa", "=", true)
-          .execute();
-        for (const f of fichas) descripciones.set(f.id, f.descripcion);
-      }
-
-      const precioDe = async (producto: string, opcion: string | null) =>
-        aPrecioLeido(
-          await precios.vigente(empresaId(empresa), producto, opcion, cartaFila.sucursal_id, ahora),
-        );
-      const productos: ProductoLeido[] = [];
-      for (const p of visibles) {
-        if (p.seccion_de_carta_id === null) continue;
-        const grupos: GrupoLeido[] = [];
-        for (const g of gruposFilas.filter((x) => x.producto_id === p.id)) {
-          const clase = estadoDe(["VARIANTE", "INCLUIDA", "ADICIONAL"] as const, g.clase);
-          const opciones: OpcionLeida[] = [];
-          for (const o of opcionesFilas.filter((x) => x.grupo_id === g.id)) {
-            const version = versiones.get(o.id);
-            if (version === undefined) continue;
-            opciones.push({
-              nombre: version.nombre,
-              recargoDeLaVersion: version.recargo,
-              descripcion: o.ficha_id === null ? null : (descripciones.get(o.ficha_id) ?? null),
-              // Las opciones incluidas no llevan precio propio (recargo siempre 0): no se pregunta.
-              precio: clase === "INCLUIDA" ? null : await precioDe(p.id, o.id),
-            });
-          }
-          grupos.push({
-            titulo: g.nombre,
-            clase,
-            esObligatorio: g.es_obligatorio,
-            apareceEnLaGuia: g.aparece_en_la_guia,
-            opciones,
-          });
-        }
-        const conTamanos = grupos.some((g) => g.clase === "VARIANTE");
-        productos.push({
-          id: p.id,
-          nombre: p.nombre,
-          descripcion: p.descripcion_en_carta,
-          seccionId: p.seccion_de_carta_id,
-          activo: p.activo,
-          // Con tamaños el precio vive en cada tamaño: el del producto sin opción no se pregunta.
-          precioBase: conTamanos ? null : await precioDe(p.id, null),
-          grupos,
-          foto: imagenDeCarta(
-            {
-              proveedor: p.foto_proveedor,
-              cuenta: p.foto_cuenta,
-              idPublico: p.foto_id_publico,
-              version: p.foto_version,
-              extension: p.foto_extension,
-            },
-            "foto",
-          ),
-          fotoVisible: p.foto_visible,
-        });
-      }
+      // El lugar guardado de cada producto suelto (0081: el rol público lee `empresa_id`, `producto_id` y `orden`, y la política solo los de la empresa de esta carta en línea).
+      const lugares = new Map(
+        (
+          await k
+            .selectFrom("lugar_en_carta_de_producto")
+            .select(["producto_id", "orden"])
+            .where("empresa_id", "=", empresa)
+            .execute()
+        ).map((l) => [l.producto_id, l.orden] as const),
+      );
+      const conSeccion = visibles.filter(
+        (p): p is (typeof visibles)[number] & { seccion_de_carta_id: string } =>
+          p.seccion_de_carta_id !== null,
+      );
+      const productos: ProductoLeido[] = (
+        await leerProductosParaLaCarta(k, {
+          empresa,
+          sucursal: cartaFila.sucursal_id,
+          ahora,
+          filas: conSeccion,
+        })
+      ).map(({ fila, leido }) => ({
+        ...leido,
+        seccionId: fila.seccion_de_carta_id,
+        lugarEnLaCarta: lugares.get(fila.id) ?? null,
+      }));
       return {
         carta: {
           id: cartaFila.id,
@@ -390,7 +279,12 @@ export function crearLecturaPublicaDeCartas(db: {
         marcaId: tenantFila.marca_id,
         estadoDeLaEmpresa: estadoDe(COMO_ESTADO_DE_EMPRESA, empresaFila.estado),
         estadoDelTenant: estadoDe(COMO_ESTADO_DE_TENANT, tenantFila.estado),
-        secciones: secciones.map((s) => ({ id: s.id, nombre: s.nombre, activa: s.activa })),
+        secciones: secciones.map((s) => ({
+          id: s.id,
+          nombre: s.nombre,
+          activa: s.activa,
+          ordenDeRenglones: s.orden_de_renglones === "A_MANO" ? "A_MANO" : "ALFABETICO",
+        })),
         productos,
         disponibilidad,
         familias,

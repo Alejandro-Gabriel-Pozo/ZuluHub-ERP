@@ -113,7 +113,7 @@ describe("metadatosDePagina: el portal", () => {
   const portal = (linea: string, lugares: readonly string[]) =>
     ({ tipo: "PORTAL", titulo: "  Elegí dónde ir  ", linea, lugares }) as const;
 
-  it("el título lleva el del portal sin espacios sobrantes y el sitio; se indexa con la misma regla que la carta (DEC-CAT-048)", () => {
+  it("el título lleva el del portal sin espacios sobrantes y el sitio; se indexa con la misma regla que la carta (DEC-CAT-050)", () => {
     const abierto = metadatosDePagina(
       base({ pagina: portal("Nuestros restaurantes", ["Norte"]), superficieIndexable: true }),
     );

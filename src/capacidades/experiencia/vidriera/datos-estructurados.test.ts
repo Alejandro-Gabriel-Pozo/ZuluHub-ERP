@@ -9,7 +9,7 @@ import {
 import { armarVistaDeVidriera, formatearImporte, type VistaDeVidriera } from "./vista";
 
 /**
- * Datos estructurados de la carta (DEC-CAT-048). Previene: (1) publicar domicilio, teléfono, horario o web, que el dueño decidió no publicar (12/11/2026); (2) un precio en Google distinto del que
+ * Datos estructurados de la carta (DEC-CAT-050). Previene: (1) publicar domicilio, teléfono, horario o web, que el dueño decidió no publicar (12/11/2026); (2) un precio en Google distinto del que
  * dice la carta (DEC-CAT-036); (3) un nombre de plato que cierre la etiqueta `<script>` e inyecte código.
  */
 

@@ -48,7 +48,7 @@ export default async function PaginaDeLaVidriera({ params }: Props) {
   const nonce = await nonceDelPedido();
   return (
     <>
-      {/* Los datos estructurados (DEC-CAT-048) solo en una carta que se indexa: la misma regla que `robots` y `X-Robots-Tag`. */}
+      {/* Los datos estructurados (DEC-CAT-050) solo en una carta que se indexa: la misma regla que `robots` y `X-Robots-Tag`. */}
       {puertaEsIndexable(puerta) ? (
         <DatosEstructurados
           json={jsonParaEtiqueta(datosEstructuradosDeLaCarta(vidriera.vista))}

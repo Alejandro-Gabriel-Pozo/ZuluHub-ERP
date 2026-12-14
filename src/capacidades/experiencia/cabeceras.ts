@@ -75,7 +75,7 @@ export type TipoDeDuenioDeHost = "MARCA" | "EMPRESA";
 
 /**
  * Si la carta se deja indexar según de quién es el host. ÚNICO lugar de esta regla (la cabecera `X-Robots-Tag`, la etiqueta `<meta robots>`, `robots.txt` y `sitemap.xml` salen de `esIndexable`).
- * Dueño, 16/11/2026: las cartas del host compartido (`MARCA`) siguen «no indexar». Dueño, 14/12/2026 (DEC-CAT-048, «2 y el portal también»): las cartas y el portal de una empresa con DOMINIO PROPIO
+ * Dueño, 16/11/2026: las cartas del host compartido (`MARCA`) siguen «no indexar». Dueño, 14/12/2026 (DEC-CAT-050, «2 y el portal también»): las cartas y el portal de una empresa con DOMINIO PROPIO
  * (`EMPRESA`) se indexan. Un host de dueño `EMPRESA` solo llega acá si su dominio está ACTIVO: la puerta pública no resuelve otro (`resolucion_de_host`, migración 0007), así que «dominio propio activo»
  * ya lo garantiza la resolución. Previene: indexar por error las cartas del host compartido (códigos largos, duplicados con el dominio propio, cartas que el cliente quiso discretas).
  */

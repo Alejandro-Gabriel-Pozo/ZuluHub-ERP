@@ -7,7 +7,7 @@ import { exigirPuerta } from "../../../servidor/pedido";
 import { codigoDelPortalDeLaRaiz, rutaPublicaDelPortal } from "../../../servidor/portal-publico";
 import { cartasDeLaRaiz, rutaPublicaDe } from "../../../servidor/vidriera";
 
-// La raíz no se indexa en ningún caso (redirige al portal o a la carta, que son las que se indexan en un dominio propio, DEC-CAT-048): los mismos metadatos que la carta que no está.
+// La raíz no se indexa en ningún caso (redirige al portal o a la carta, que son las que se indexan en un dominio propio, DEC-CAT-050): los mismos metadatos que la carta que no está.
 export const metadata: Metadata = METADATOS_DE_CARTA_NO_DISPONIBLE;
 
 /**
