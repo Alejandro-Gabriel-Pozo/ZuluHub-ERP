@@ -10,8 +10,18 @@ import {
   type ReservaParaLaPantalla,
 } from "../../../src/composicion/reserva-web";
 import { vincularLaReservaConElCliente } from "../../../src/composicion/reserva-cliente-web";
+import {
+  cambiarElProductoDeLaHabitacion,
+  clientesParaLaReserva,
+  editarLaHabitacion,
+  reprogramarLaHabitacion,
+  vincularLaHabitacionConCliente,
+  type ClienteDeLaReserva,
+} from "../../../src/composicion/reserva-modificar-web";
 import { RUTA_DE_CALENDARIO, RUTA_DE_RESERVA } from "../ui/plantillas/reservas/rutas-de-reservas";
 import type { ResultadoDeAccion } from "./acciones";
+import { web } from "./composicion";
+import { dependenciasDeSesion } from "./sesion";
 import { dependencias, enLaSucursal, sucursalDeTrabajo } from "./reservas";
 import { textoDe } from "./formularios-de-caja";
 
@@ -79,5 +89,95 @@ export function vincularLaReservaConElClienteDeReservas(
     (contexto, sucursalId) =>
       vincularLaReservaConElCliente(dependencias, contexto, sucursalId, { reservaId, parteId }),
     POR_UNA_ESTADIA,
+  );
+}
+
+/** Un campo opcional del formulario: vacío es «sin dato» (no viaja). */
+const opcional = (datos: FormData, nombre: string): string | undefined => {
+  const valor = textoDe(datos, nombre);
+  return valor === "" ? undefined : valor;
+};
+
+/**
+ * Modificar una habitación (DEC-RES-049). La estadía y la versión que se vio al abrir la ficha las liga la página con `.bind`; del formulario solo se leen los campos de cada ventana, por nombre. El importe
+ * pactado, la nota y la habitación no se leen nunca (la composición conserva los de la estadía). Con éxito, la reserva y el Calendario se vuelven a pedir.
+ */
+export function editarLaHabitacionDeLaReserva(
+  estadiaId: string,
+  versionEsperada: number,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal(
+    (contexto, sucursalId) =>
+      editarLaHabitacion(dependencias, contexto, sucursalId, {
+        estadiaId,
+        versionEsperada,
+        titular: textoDe(datos, "titular"),
+        telefono: opcional(datos, "telefono"),
+        email: opcional(datos, "email"),
+        documentoTipo: opcional(datos, "documentoTipo"),
+        documentoNumero: opcional(datos, "documentoNumero"),
+        adultos: textoDe(datos, "adultos"),
+        menores: textoDe(datos, "menores"),
+      }),
+    POR_UNA_ESTADIA,
+  );
+}
+
+export function reprogramarLaHabitacionDeLaReserva(
+  estadiaId: string,
+  versionEsperada: number,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal(
+    (contexto, sucursalId) =>
+      reprogramarLaHabitacion(dependencias, contexto, sucursalId, {
+        estadiaId,
+        versionEsperada,
+        entrada: textoDe(datos, "entrada"),
+        salida: textoDe(datos, "salida"),
+      }),
+    POR_UNA_ESTADIA,
+  );
+}
+
+export function cambiarElProductoDeLaHabitacionDeLaReserva(
+  estadiaId: string,
+  versionEsperada: number,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal(
+    (contexto, sucursalId) =>
+      cambiarElProductoDeLaHabitacion(dependencias, contexto, sucursalId, {
+        estadiaId,
+        versionEsperada,
+        armadoId: textoDe(datos, "armadoId"),
+        camaId: opcional(datos, "camaId"),
+      }),
+    POR_UNA_ESTADIA,
+  );
+}
+
+export function vincularLaHabitacionConElCliente(
+  estadiaId: string,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal(
+    (contexto, sucursalId) =>
+      vincularLaHabitacionConCliente(dependencias, contexto, sucursalId, {
+        estadiaId,
+        parteId: textoDe(datos, "parteId"),
+      }),
+    POR_UNA_ESTADIA,
+  );
+}
+
+/** Los clientes para «Vincular cliente» y para nombrar el de cada habitación; `null` sin el permiso de Clientes o ante un fallo (la ficha se ve igual). */
+export function cargarLosClientesDeLaReserva(
+  contexto: ContextoOperativo,
+): Promise<readonly ClienteDeLaReserva[] | null> {
+  return clientesParaLaReserva(
+    { consultas: web.consultasDeClientes, respuesta: dependenciasDeSesion.respuesta },
+    contexto,
   );
 }

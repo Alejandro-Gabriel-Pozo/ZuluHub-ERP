@@ -15,6 +15,10 @@ import {
  *  - **Los números viajan como texto** (adultos, menores e importe): nunca como número de JavaScript.
  */
 
+/** El formato del número de documento solo conoce tres tipos; sin tipo elegido (u otro), el del DNI. Lo usan «Cargar reserva» y «Editar» de la ficha de la reserva. */
+export const tipoParaElFormato = (tipo: string): "DNI" | "CUIT" | "PASAPORTE" =>
+  tipo === "CUIT" || tipo === "PASAPORTE" ? tipo : "DNI";
+
 type CamaOfrecida = Readonly<{ id: string; etiqueta: string }>;
 
 type ProductoOfrecido = Readonly<{
