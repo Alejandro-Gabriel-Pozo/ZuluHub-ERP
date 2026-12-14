@@ -19,12 +19,18 @@ const HOST_COMPARTIDO = "carta.plataforma.test";
 const HOST_DE_APP = "app.cliente-a.test";
 const HOST_DE_LANDING = "www.plataforma.test";
 
-const estado = vi.hoisted(() => ({
+type Estado = {
   /** Lo que la lectura devuelve, por empresa dueña del host (como el real: el host compartido no lista nada). */
+  cartasPorEmpresa: Record<string, readonly CartaDeLaLista[]>;
+  portalPorEmpresa: Record<string, string>;
+  portalDeLaMarca: string | null;
+  pedidos: AlcanceDelHost[];
+};
+const estado: Estado = vi.hoisted((): Estado => ({
   cartasPorEmpresa: {},
   portalPorEmpresa: {},
-  portalDeLaMarca: null as string | null,
-  pedidos: [] as AlcanceDelHost[],
+  portalDeLaMarca: null,
+  pedidos: [],
 }));
 
 vi.mock("../../apps/web/servidor/fuente-de-puertas", async () => {
