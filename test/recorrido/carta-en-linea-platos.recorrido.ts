@@ -93,10 +93,9 @@ describe.skipIf(base === null)(
 
     it("↓ con DOBLE TOQUE: el plato baja UN lugar y queda UNA auditoría del orden", async () => {
       await pagina.getByRole("button", { name: "Bajar Empanada", exact: true }).dblclick();
-      await pagina.waitForFunction((filas) => {
-        const primero = document.querySelector(filas);
-        return primero?.textContent?.startsWith("Provoleta") === true;
-      }, FILAS);
+      await expect
+        .poll(nombresDeLaLista, { timeout: 30_000 })
+        .toEqual(["Provoleta", "Empanada", "Rabas"]);
       await pagina.waitForLoadState("networkidle");
       expect(await nombresDeLaLista()).toEqual(["Provoleta", "Empanada", "Rabas"]);
       expect(await auditorias("ORDEN_DE_CARTA_CAMBIADO")).toBe(1);

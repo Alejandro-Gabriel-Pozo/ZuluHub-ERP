@@ -4,7 +4,6 @@ import { empresaId, sucursalId, tenantId } from "../../../primitivas/identificad
 import { formaDeFamilia } from "./forma-de-familia";
 import {
   armarVidrieraPublicada,
-  listaDePreciosParaLaCarta,
   type CartaLeida,
   type FamiliaLeida,
   type GrupoLeido,
@@ -1120,44 +1119,5 @@ describe("la marca «aparece en la guía» del grupo (0127)", () => {
       ...sinMarcar?.obligatorios[0],
       enGuia: undefined,
     });
-  });
-});
-
-describe("listaDePreciosParaLaCarta (la lista de platos de «Carta en línea», DEC-CAT-048)", () => {
-  it("es el MISMO precio que la carta pública: base sin medidas; con medidas, el menor y «desde»; con una guarnición sin recargo, igual", () => {
-    expect(listaDePreciosParaLaCarta(producto("p", "Flan", "s"))?.precioDeLista).toEqual({
-      monto: "1000.00",
-      moneda: "ARS",
-    });
-    const conMedidas = listaDePreciosParaLaCarta(
-      producto("p", "Café", "s", { precioBase: null, grupos: [TAMANO] }),
-    );
-    expect(conMedidas?.desde).toBe(true);
-    expect(conMedidas?.precioDeLista.monto).toBe("2000.00");
-    expect(
-      listaDePreciosParaLaCarta(producto("p", "Bife", "s", { grupos: [GUARNICION] }))?.desde,
-    ).toBe(false);
-  });
-
-  it("sin precio para la carta (sin fila, precio abierto o medidas sin precio) es `null`: la pantalla dice «Sin precio»", () => {
-    expect(listaDePreciosParaLaCarta(producto("p", "Flan", "s", { precioBase: null }))).toBeNull();
-    expect(
-      listaDePreciosParaLaCarta(producto("p", "Flan", "s", { precioBase: empresa(null) })),
-    ).toBeNull();
-    expect(
-      listaDePreciosParaLaCarta(
-        producto("p", "Café", "s", {
-          precioBase: null,
-          grupos: [{ ...TAMANO, opciones: TAMANO.opciones.map((o) => ({ ...o, precio: null })) }],
-        }),
-      ),
-    ).toBeNull();
-  });
-
-  it("el precio propio de la sucursal gana al de la empresa (lo resuelve la lectura: llega como precio leído)", () => {
-    expect(
-      listaDePreciosParaLaCarta(producto("p", "Flan", "s", { precioBase: sucursal("2500") }))
-        ?.precioDeLista.monto,
-    ).toBe("2500.00");
   });
 });

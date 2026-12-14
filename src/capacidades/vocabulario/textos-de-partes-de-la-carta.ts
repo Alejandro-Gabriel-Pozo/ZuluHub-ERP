@@ -1,3 +1,4 @@
+import { TEXTOS_DE_CONFIRMACION_DE_LA_CARTA } from "./textos-de-confirmacion-de-la-carta";
 import type { FuenteDeTexto, UsoDeTexto } from "./uso-y-fuente-de-texto";
 
 /**
@@ -14,7 +15,13 @@ const USOS: readonly [UsoDeTexto] = [
   },
 ];
 
-export const TEXTOS_DE_PARTES_DE_LA_CARTA = {
+const TEXTOS_DE_PARTES_DE_LA_CARTA = {
   "catalogo.carta.ver": { porDefecto: "Ver", usos: USOS, fuente: FUENTE },
   "catalogo.carta.parte_portada": { porDefecto: "Portada", usos: USOS, fuente: FUENTE },
+} as const;
+
+/** La confirmación (DEC-CAT-047) y las partes (DEC-CAT-048) de «Carta en línea», juntas: `catalogo-catalogo.ts` está en el tope de líneas y las suma con una sola línea. */
+export const TEXTOS_DE_LA_CARTA_EN_LINEA = {
+  ...TEXTOS_DE_CONFIRMACION_DE_LA_CARTA,
+  ...TEXTOS_DE_PARTES_DE_LA_CARTA,
 } as const;

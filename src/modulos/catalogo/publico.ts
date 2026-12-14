@@ -215,7 +215,8 @@ export type {
   PrecioLeido,
   ProductoLeido,
 } from "./dominio/carta-publicada";
-export { armarVidrieraPublicada, listaDePreciosParaLaCarta } from "./dominio/carta-publicada";
+export { armarVidrieraPublicada } from "./dominio/carta-publicada";
+export { listaDePreciosParaLaCarta } from "./dominio/precio-de-un-plato";
 export type { PlatosDeLaCartaLeidos } from "./consultas/consultas-de-carta";
 export {
   crearLecturaPublicaDeCartas,
