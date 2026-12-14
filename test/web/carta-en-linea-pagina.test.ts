@@ -27,6 +27,8 @@ const mundo = vi.hoisted(
     claves: string[];
     ligadas: { accion: string; args: unknown[] }[];
     redirigido: string | null;
+    platos: unknown;
+    pedidosDePlatos: unknown[][];
   } => ({
     permisos: null,
     sucursal: "",
@@ -35,6 +37,8 @@ const mundo = vi.hoisted(
     claves: [],
     ligadas: [],
     redirigido: null,
+    platos: null,
+    pedidosDePlatos: [],
   }),
 );
 vi.mock("next/navigation", () => ({
@@ -68,6 +72,17 @@ vi.mock("../../apps/web/app/s/app/acciones-de-carta-en-linea", () => ({
   guardarLosTextosAccion: accion("guardar"),
   estadoDeLaCartaAccion: accion("estado"),
 }));
+vi.mock("../../apps/web/servidor/platos-de-la-carta", () => ({
+  cargarLosPlatos: (...args: unknown[]) => {
+    mundo.pedidosDePlatos.push(args);
+    return Promise.resolve(mundo.platos);
+  },
+}));
+vi.mock("../../apps/web/app/s/app/acciones-de-platos-de-la-carta", () => ({
+  moverElRenglonAccion: accion("mover"),
+  guardarLaFotoDelPlatoAccion: accion("foto"),
+  ocultarOMostrarElPlatoAccion: accion("ocultar"),
+}));
 vi.mock("../../apps/web/servidor/sesion", () => ({
   dependenciasDeSesion: {},
   empresaDelPedido: () =>
@@ -87,11 +102,13 @@ vi.mock("../../apps/web/servidor/sesion", () => ({
 const CARTA = "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b";
 const SUCURSAL = "5c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f";
 const PAGINA = "../../apps/web/app/s/app/(operacion)/catalogo/carta-en-linea/page";
-const html = async () => {
+const html = async (direccion: Record<string, string> = {}) => {
   const { default: Pagina } = (await import(/* @vite-ignore */ PAGINA)) as {
-    default: () => Promise<unknown>;
+    default: (props: { searchParams: Promise<Record<string, string>> }) => Promise<unknown>;
   };
-  return renderToStaticMarkup((await Pagina()) as ReactNode);
+  return renderToStaticMarkup(
+    (await Pagina({ searchParams: Promise.resolve(direccion) })) as ReactNode,
+  );
 };
 const principal = (m: string) => /<main\b[^>]*>(.*)<\/main>/s.exec(m)?.[1] ?? "";
 const texto = (m: string) =>
@@ -146,6 +163,9 @@ beforeEach(() => {
     ligadas: [],
     redirigido: null,
     respuesta: dato(EXISTENTE),
+    // Sin `productos.ver` la lectura de los platos falla: no hay chips (solo la Portada de siempre).
+    platos: { ok: false, error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA") },
+    pedidosDePlatos: [],
   });
   puede(TODOS);
 });
@@ -265,5 +285,111 @@ describe("la página «Carta en línea»", () => {
     expect(h1(marcado)).toEqual(["Carta en línea"]);
     expect(texto(marcado)).not.toContain("Parador");
     expect(mundo.ligadas).toEqual([]);
+  });
+
+  describe("por partes (DEC-CAT-048)", () => {
+    const SECCION = "7e2a1b3c-4d5e-4f60-8a1b-2c3d4e5f6a7b";
+    const PRODUCTO = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
+    const FAMILIA = "1f2e3d4c-5b6a-4978-8a69-5b4c3d2e1f0a";
+    const PLATOS = {
+      ok: true,
+      dato: {
+        secciones: [{ id: SECCION, nombre: "Entradas", cantidad: 2 }],
+        sinSeccion: 0,
+        elegida: {
+          seccionId: SECCION,
+          versionDelOrden: 5,
+          renglones: [
+            { tipo: "FAMILIA", id: FAMILIA, nombre: "Empanadas" },
+            {
+              tipo: "PRODUCTO",
+              id: PRODUCTO,
+              nombre: "Provoleta",
+              version: 7,
+              precio: "$ 6.800",
+              oculto: true,
+              foto: null,
+              fotoVisible: true,
+            },
+          ],
+        },
+      },
+    };
+
+    it("en la Portada: los chips (Portada actual, la sección con su cantidad, Nueva sección), «Ver» y la Portada de siempre; pide los platos sin sección elegida", async () => {
+      mundo.platos = { ...PLATOS, dato: { ...PLATOS.dato, elegida: null } };
+      const marcado = await html();
+      expect(mundo.pedidosDePlatos).toEqual([[{ id: "contexto" }, { sucursalId: SUCURSAL }]]);
+      expect(marcado).toMatch(
+        /<a[^>]*href="\/catalogo\/carta-en-linea"[^>]*aria-current="page"[^>]*>Portada<\/a>/,
+      );
+      expect(marcado).toContain(`href="/catalogo/carta-en-linea?seccion=${SECCION}"`);
+      expect(texto(marcado)).toContain("Entradas 2");
+      expect(marcado).toContain('href="/catalogo/secciones/nueva"');
+      expect(marcado).toMatch(
+        /<a[^>]*href="https:\/\/app\.ejemplo\.test\/CODIGO"[^>]*target="_blank"[^>]*>Ver<\/a>/,
+      );
+      expect(texto(marcado)).toContain("Salen 12 productos");
+    });
+
+    it("en una sección: su lista (sin la Portada), y liga a ↑/↓ la sección, la versión de su orden y la lista como se ve; a la hoja, el producto, su versión y el ESTADO que pide", async () => {
+      mundo.platos = PLATOS;
+      const marcado = await html({ seccion: SECCION });
+      expect(mundo.pedidosDePlatos).toEqual([
+        [{ id: "contexto" }, { sucursalId: SUCURSAL, seccionId: SECCION }],
+      ]);
+      const t = texto(marcado);
+      expect(t).toContain("Provoleta");
+      expect(t).toContain("$ 6.800");
+      expect(t).toContain("Oculto");
+      expect(t).toContain("Agregar producto");
+      expect(t).not.toContain("Salen 12 productos");
+      expect(marcado).toMatch(/<a[^>]*aria-current="page"[^>]*>Entradas/);
+      expect(mundo.ligadas.filter((l) => l.accion !== "guardar" && l.accion !== "estado")).toEqual([
+        {
+          accion: "mover",
+          args: [
+            null,
+            {
+              seccionId: SECCION,
+              versionDelOrden: 5,
+              renglones: [
+                { tipo: "FAMILIA", id: FAMILIA },
+                { tipo: "PRODUCTO", id: PRODUCTO },
+              ],
+            },
+          ],
+        },
+        { accion: "foto", args: [null, { productoId: PRODUCTO, versionEsperada: 7 }] },
+        // Está oculto: el botón pide MOSTRARLO (no alterna).
+        { accion: "ocultar", args: [null, PRODUCTO, false] },
+      ]);
+    });
+
+    it("los sin sección: se pide con `null`, sin flechas ni «Agregar producto»", async () => {
+      mundo.platos = {
+        ok: true,
+        dato: {
+          ...PLATOS.dato,
+          sinSeccion: 1,
+          elegida: {
+            seccionId: null,
+            versionDelOrden: null,
+            renglones: [PLATOS.dato.elegida.renglones[1]],
+          },
+        },
+      };
+      const marcado = await html({ seccion: "sin" });
+      expect(mundo.pedidosDePlatos[0]?.[1]).toEqual({ sucursalId: SUCURSAL, seccionId: null });
+      expect(marcado).not.toContain("Subir");
+      expect(texto(marcado)).not.toContain("Agregar producto");
+      expect(mundo.ligadas.map((l) => l.accion)).not.toContain("mover");
+    });
+
+    it("sin poder leer los platos (sin `productos.ver`) no hay chips: solo la Portada", async () => {
+      const marcado = await html({ seccion: SECCION });
+      expect(marcado).not.toContain("aria-current");
+      expect(texto(marcado)).toContain("Salen 12 productos");
+    });
   });
 });

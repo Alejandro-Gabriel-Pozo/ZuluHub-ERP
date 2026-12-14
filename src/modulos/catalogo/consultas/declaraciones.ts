@@ -29,5 +29,6 @@ export const DECLARACIONES_DE_CONSULTAS = {
   verCartaPublica: { accion: "vidrieras.ver" },
   productosOcultos: { accion: "vidrieras.ver" },
   productosFueraDeLaCarta: { accion: "vidrieras.ver" },
+  verPlatosDeLaCarta: { accion: "productos.ver" },
   listarCuentasDeImagen: { accion: "vidrieras.administrar_cuentas_de_imagen" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

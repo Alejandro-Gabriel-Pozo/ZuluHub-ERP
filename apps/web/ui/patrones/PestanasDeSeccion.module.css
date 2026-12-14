@@ -19,6 +19,11 @@
   text-decoration: none;
 }
 
+.cantidad {
+  margin-left: var(--espacio-2);
+  color: var(--color-texto-suave);
+}
+
 .pestana[aria-current="page"] {
   border-color: var(--color-foco);
   font-weight: var(--tipo-peso-fuerte);

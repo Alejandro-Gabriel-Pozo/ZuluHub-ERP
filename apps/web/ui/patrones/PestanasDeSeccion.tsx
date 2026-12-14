@@ -1,7 +1,12 @@
 import estilos from "./PestanasDeSeccion.module.css";
 
-/** Una pestaña de sección: adónde lleva, su texto ya resuelto y si es la pantalla actual. */
-export type PestanaDeSeccion = Readonly<{ href: string; texto: string; actual: boolean }>;
+/** Una pestaña de sección: adónde lleva, su texto ya resuelto, si es la pantalla actual y, si la tiene, una cantidad que se muestra al lado (los platos de una sección de la carta). */
+export type PestanaDeSeccion = Readonly<{
+  href: string;
+  texto: string;
+  actual: boolean;
+  cantidad?: number;
+}>;
 
 /**
  * Las pestañas de una sección con varias pantallas (configuración de caja, Stock): cada una es un enlace a su pantalla y la actual se marca con `aria-current`. Los textos llegan resueltos (son los de los
@@ -20,6 +25,9 @@ export function PestanasDeSeccion({
             {...(p.actual ? { "aria-current": "page" as const } : {})}
           >
             {p.texto}
+            {p.cantidad === undefined ? null : (
+              <span className={estilos["cantidad"]}>{p.cantidad}</span>
+            )}
           </a>
         </li>
       ))}

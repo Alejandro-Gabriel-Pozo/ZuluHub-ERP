@@ -411,6 +411,32 @@
       "decision": "DEC-CAT-047"
     }
   },
+  "catalogo.carta.ver": {
+    "porDefecto": "Ver",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/carta/modelo-de-carta-en-linea.ts",
+        "nombre": "armarLaCartaEnLinea"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-048"
+    }
+  },
+  "catalogo.carta.parte_portada": {
+    "porDefecto": "Portada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/carta/modelo-de-carta-en-linea.ts",
+        "nombre": "armarLaCartaEnLinea"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-048"
+    }
+  },
   "catalogo.lista.titulo": {
     "porDefecto": "Productos"
   },
