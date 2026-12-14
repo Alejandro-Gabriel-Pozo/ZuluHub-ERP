@@ -3,7 +3,7 @@ import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/decla
 const ARCHIVO = "test/integracion/combos-casos-de-uso.test.ts";
 
 /**
- * Los casos de uso de los combos (E8, 0181) y la acción principal que cada uno exige al guard, sin acciones nuevas (DEC-CAT-055): `crearConjunto` exige además
+ * Los casos de uso de los combos (E8, 0181) y la acción principal que cada uno exige al guard, sin acciones nuevas (DEC-CAT-057): `crearConjunto` exige además
  * `productos.cambiar_precio` (nace con su precio), pedida dentro del caso con las dos acciones. Cómo se repite sin duplicar (ADR-015 §4) y la prueba que lo fija.
  */
 export const DECLARACIONES_DE_CONJUNTOS = {

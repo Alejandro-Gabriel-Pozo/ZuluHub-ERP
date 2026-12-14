@@ -14,7 +14,7 @@ import {
 
 /**
  * Los casos de uso de los combos (E8, 0181) con la base real: crear, guardar el contenido, pausar y reactivar, el precio del combo, los permisos (sin acciones
- * nuevas, DEC-CAT-055), la perilla `conjuntos`, el aislamiento entre empresas, la repetición (clic doble) y la concurrencia (dos administradores guardan a la vez).
+ * nuevas, DEC-CAT-057), la perilla `conjuntos`, el aislamiento entre empresas, la repetición (clic doble) y la concurrencia (dos administradores guardan a la vez).
  * Previene: un combo duplicado por un reintento, dos versiones nuevas desde la misma versión vista, un combo cargado sin el extra del plan, un operador que carga
  * combos, un combo con un plato de otra sección o de otra empresa, y que el combo aparezca o se edite por los caminos del producto común.
  */
@@ -509,7 +509,7 @@ describe.skipIf(base === null)("combos: casos de uso del catálogo", () => {
     await c.dueno.query("update producto set activo = true where id = $1", [p.jugo]);
   });
 
-  it("permisos sin acciones nuevas (DEC-CAT-055): el operador no carga, guarda, pausa ni reactiva combos", async () => {
+  it("permisos sin acciones nuevas (DEC-CAT-057): el operador no carga, guarda, pausa ni reactiva combos", async () => {
     const combo = await crearCombo();
     expect(await c.casos.crearConjunto(e.operador, pedidoDeCrear())).toEqual({
       ok: false,

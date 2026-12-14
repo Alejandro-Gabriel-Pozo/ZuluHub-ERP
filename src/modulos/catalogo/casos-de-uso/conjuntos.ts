@@ -22,7 +22,7 @@ type R<S> = Resultado<S, ErrorDeCatalogo>;
 
 /**
  * Los combos (E8 §3.3 y §11; 0181): crear, guardar el contenido (versión nueva), pausar y reactivar. Permisos SIN acciones nuevas (dueño vía Padre, 14/12/2026,
- * DEC-CAT-055; `conjuntos.editar_contenido` se retiró el 23/11/2026): crear = `productos.crear` y `productos.cambiar_precio` (nace con su precio), guardar el
+ * DEC-CAT-057; `conjuntos.editar_contenido` se retiró el 23/11/2026): crear = `productos.crear` y `productos.cambiar_precio` (nace con su precio), guardar el
  * contenido = `productos.editar`, pausar y reactivar = `productos.desactivar` y `productos.reactivar`. Crear y cambiar el contenido exigen la perilla `conjuntos` del
  * plan (extra, apagada de base); pausar y reactivar no (una baja de plan no deja colgado lo ya cargado). Todo en la transacción serializable del adaptador, con
  * auditoría en la misma transacción. El precio y el contenido NUNCA salen de la pantalla sin validar: el contenido se valida contra los productos de la empresa en
