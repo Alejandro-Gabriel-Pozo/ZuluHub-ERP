@@ -88,6 +88,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/medios-de-pago"
     },
+    "caja.devolverIngresoDeDinero": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T1a, Reservas cadena del dinero v3 (14/12/2026): devolver un ingreso de dinero es solo servidor; la pantalla del ingreso (E1b) no existe todavía y Reservas la llama desde «Cancelar con seña» (T7).",
+      "tramo": "E1b: pantalla del ingreso de dinero; T7: cancelar una reserva con seña cobrada.",
+      "vence": "2027-03-05"
+    },
     "caja.devolverDinero": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas/tickets-del-dia/[ticketId]"
