@@ -29,7 +29,10 @@ import { dirname, join, relative, sep } from "node:path";
 const DIAS_MAXIMOS_DE_DEUDA = 90;
 const RE_NOMBRE = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 const RE_MODULO = /^[a-z][a-z0-9_]*$/;
-const RE_RUTA = /^(web|plataforma):\/\S*$/;
+// Lista de PERMITIDOS, no de prohibidos (CLAUDE.md «Todo nace cerrado»): letras, dígitos, `._-/[]` (lo que ya
+// aparece en las rutas reales de funciones.json y alcanzabilidad.json, con segmentos dinámicos como `[id]` o
+// catch-all `[...ruta]`), nunca "todo menos espacio" (`\S`).
+const RE_RUTA = /^(web|plataforma):\/[A-Za-z0-9_.[\]/-]*$/;
 const RE_FUNCION = /^[a-z][a-zA-Z0-9]*\.[a-zA-Z][a-zA-Z0-9]*$/;
 
 export type OpcionesDeFicha = Readonly<{

@@ -57,6 +57,10 @@
   ],
   "test/arquitectura/gate-coincide-con-ci.test.ts": [".github/workflows/gate-rapido.yml"],
   "test/arquitectura/gate-rapido-coincide.test.ts": [".github/workflows/gate-rapido.yml"],
+  "test/arquitectura/generar-ficha-de-pantalla.test.ts": [
+    "arquitectura/pantallas/alcanzabilidad.json",
+    "arquitectura/pantallas/funciones.json"
+  ],
   "test/arquitectura/grafo-indice-de-docs.test.ts": ["arquitectura/grafo/indice-de-docs.json"],
   "test/arquitectura/grafo.test.ts": ["arquitectura/grafo/indice-de-docs.json"],
   "test/arquitectura/grupos-por-filtro.test.ts": [
