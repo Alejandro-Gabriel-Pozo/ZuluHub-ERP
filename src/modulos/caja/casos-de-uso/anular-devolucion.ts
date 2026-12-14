@@ -21,7 +21,9 @@ import {
 } from "../dominio/idempotencia-de-operacion";
 import { sumarImportes } from "../dominio/importes";
 import type { ErrorDeEgresoDeEfectivo } from "../dominio/movimiento";
+import { ORIGEN_DEL_MOVIMIENTO_DE_DINERO } from "../dominio/movimiento-de-dinero";
 import { motivoObligatorio } from "../dominio/texto";
+import type { MovimientoDeDineroGuardado } from "../persistencia/repositorio-de-movimientos-de-dinero";
 import type { MovimientoConSesion } from "../persistencia/repositorio-de-movimientos";
 import { anularMovimientoEnTx } from "./anular-movimiento-en-tx";
 import {
@@ -40,7 +42,7 @@ import { traducirErrores } from "./traducir";
 export type EntradaDeAnularDevolucion = Readonly<{
   /** La genera la pantalla al abrir el diálogo: repetir el pedido (doble clic, dos pestañas) no anula dos veces. */
   claveDeIdempotencia: string;
-  /** El pedido de devolución (el `devolucionId` que devolvió `devolverDinero`). */
+  /** El pedido de devolución: el `devolucionId` que devolvió `devolverDinero` o el que devolvió `devolverIngresoDeDinero`. */
   devolucionId: string;
   motivo: string;
 }>;
@@ -77,7 +79,7 @@ const RESTRICCIONES_ADMITIDAS = [
 ] as const;
 
 /**
- * Anular una devolución (DEC-VEN-004): TODAS sus líneas o ninguna, con la misma anulación espejo de siempre (`anularMovimientoEnTx`: mismo medio y cuenta, importe opuesto) sobre
+ * Anular una devolución (DEC-VEN-004), de la cobranza de un ticket o de un ingreso de dinero (T1a, DEC-CAJ-122: la misma puerta y el mismo permiso): TODAS sus líneas o ninguna, con la misma anulación espejo de siempre (`anularMovimientoEnTx`: mismo medio y cuenta, importe opuesto) sobre
  * el egreso de cada línea, en una transacción serializable. Exige `devoluciones.registrar` (no `movimientos_caja.anular_de_otros`), motivo obligatorio y que la sesión del
  * pedido siga ABIERTA con su jornada abierta (la cerradura es el disparador de `movimiento_caja`). El pedido se lee entero por `devolucion_id` y se verifica su integridad
  * (todas las líneas de la misma sesión, sucursal y cobranza); si no cierra, falla cerrado. Idempotencia por clave y huella ANTES de mirar el estado (repetir devuelve lo hecho);
@@ -114,10 +116,12 @@ export function armarAnularDevolucion({ transacciones, reglas }: DependenciasDeC
           if (!motivo.ok) return motivo;
           if (!esUuidCanonico(entrada.devolucionId)) return err("DEVOLUCION_NO_ENCONTRADA");
 
-          const actos = await tx.movimientosDeDinero.deLaDevolucion(
-            empresaId,
-            entrada.devolucionId,
-          );
+          // Una devolución de cobranza se identifica por su `devolucion_id` (varias líneas); una de un INGRESO de dinero (T1a) es un solo acto con `devuelve_a` y se identifica por el id de ese acto.
+          let actos = await tx.movimientosDeDinero.deLaDevolucion(empresaId, entrada.devolucionId);
+          if (actos.length === 0) {
+            const acto = await tx.movimientosDeDinero.obtener(empresaId, entrada.devolucionId);
+            if (acto !== null && acto.devuelveA !== null) actos = [acto];
+          }
           const primero = actos[0];
           if (primero === undefined) return err("DEVOLUCION_NO_ENCONTRADA");
           const alcance = await exigirAlcance(tx, contexto, primero.sucursalId);
@@ -125,7 +129,7 @@ export function armarAnularDevolucion({ transacciones, reglas }: DependenciasDeC
 
           // La integridad del pedido: las líneas de un `devolucion_id` son de UNA cobranza, UNA sesión y UNA sucursal, con su egreso cada una. La base no lo impide (cada alta se
           // valida sola), así que acá falla cerrado: anular un pedido armado a mano o mezclado dejaría una anulación a medias.
-          const origen = primero.devuelveOrigen;
+          const origen = origenDevuelto(primero);
           const integro =
             origen !== null &&
             actos.length <= MAXIMO_DE_LINEAS_DE_UNA_DEVOLUCION &&
@@ -136,9 +140,8 @@ export function armarAnularDevolucion({ transacciones, reglas }: DependenciasDeC
                 a.movimientoId !== null &&
                 a.sesionId === primero.sesionId &&
                 a.sucursalId === primero.sucursalId &&
-                a.devuelveOrigen !== null &&
-                a.devuelveOrigen.tipo === origen.tipo &&
-                a.devuelveOrigen.id === origen.id,
+                origenDevuelto(a)?.tipo === origen.tipo &&
+                origenDevuelto(a)?.id === origen.id,
             );
           if (!integro)
             throw new Error("invariante rota: una devolución con líneas que no cierran");
@@ -227,7 +230,9 @@ export function armarAnularDevolucion({ transacciones, reglas }: DependenciasDeC
             entidadId: primero.id,
             despues: {
               devolucionId: entrada.devolucionId,
-              cobranzaId: cobranza.id,
+              ...(cobranza.tipo === ORIGEN_DE_LA_COBRANZA
+                ? { cobranzaId: cobranza.id }
+                : { ingresoId: cobranza.id }),
               importeTotal: importeATexto(total),
               motivo: motivo.valor,
             },
@@ -241,4 +246,13 @@ export function armarAnularDevolucion({ transacciones, reglas }: DependenciasDeC
     const error = traducida.error;
     return error === "MOVIMIENTO_YA_ANULADO" ? err("DEVOLUCION_YA_ANULADA") : err(error);
   };
+}
+
+/** Lo que devuelve un acto de devolución: la cobranza de un ticket (0114) o un ingreso de dinero (0091, `devuelve_a`). `null` si el acto no es una devolución. */
+function origenDevuelto(
+  acto: MovimientoDeDineroGuardado,
+): Readonly<{ tipo: string; id: string }> | null {
+  if (acto.devuelveOrigen !== null) return acto.devuelveOrigen;
+  if (acto.devuelveA !== null) return { tipo: ORIGEN_DEL_MOVIMIENTO_DE_DINERO, id: acto.devuelveA };
+  return null;
 }

@@ -242,6 +242,16 @@ export const DECLARACIONES = {
       },
     },
   },
+  devolverIngresoDeDinero: {
+    accion: "devoluciones.registrar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/caja-devolver-ingreso.test.ts",
+        it: "la misma devolución dos veces con la misma clave: la segunda devuelve yaExistia y no escribe ni audita",
+      },
+    },
+  },
   anularIngresoDeDinero: {
     accion: "movimientos_caja.anular",
     repeticion: {
