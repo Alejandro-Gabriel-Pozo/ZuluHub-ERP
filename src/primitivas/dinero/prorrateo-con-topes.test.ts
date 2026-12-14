@@ -112,7 +112,7 @@ describe("prorratearVariosConTopes: propiedades", () => {
     .map(({ topes, fracciones }) => {
       // Totales que entre todos no pasan la suma de los topes.
       const suma = topes.reduce((a, t) => a + t, 0n);
-      const cuantos = BigInt(Math.max(fracciones.length, 1));
+      const cuantos = fracciones.length === 0 ? 1n : BigInt(fracciones.length);
       return { topes, totales: fracciones.map((f) => (suma * f) / (1_000n * cuantos)) };
     });
 
