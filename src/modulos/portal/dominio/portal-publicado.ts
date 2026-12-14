@@ -10,6 +10,8 @@ import { textoDesdeCentesimas, type DatosDelPortal, type Tarjeta, type Zona } fr
 export type CartaDelPortal = Readonly<{
   sucursalId: string;
   codigo: string;
+  /** El nombre de dirección vigente de la carta (DEC-CAT-017), o `null`: el enlace del portal va a su dirección pública (DEC-CAT-052). */
+  nombreDeDireccion: string | null;
   nombre: string;
   /** La identidad propia de esa carta (la de su sucursal): su color y su logo, tal como la carta los guarda. */
   colorPropio: string | null;
@@ -95,6 +97,7 @@ export function armarPortalPublicado(
           telefono: t.telefono,
           foto: t.foto,
           codigoDeCarta: carta.codigo,
+          nombreDeDireccionDeCarta: carta.nombreDeDireccion,
           color: carta.colorPropio,
           logo: logoServible(carta, leido.cuentasDeImagen),
         },
@@ -111,6 +114,7 @@ export function armarPortalPublicado(
           ancho: textoDesdeCentesimas(z.ancho),
           alto: textoDesdeCentesimas(z.alto),
           codigoDeCarta: carta.codigo,
+          nombreDeDireccionDeCarta: carta.nombreDeDireccion,
         },
       ];
     }),

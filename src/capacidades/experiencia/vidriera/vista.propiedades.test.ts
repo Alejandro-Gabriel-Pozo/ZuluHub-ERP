@@ -46,6 +46,7 @@ const producto: fc.Arbitrary<ProductoPublicado> = fc.record({
 const vidriera: fc.Arbitrary<VidrieraPublicada> = fc.record({
   id: uuid,
   codigo: fc.constant("c"),
+  nombreDeDireccion: fc.constant(null),
   nombre,
   rubro: nombre,
   lugar: fc.constant(null),

@@ -29,6 +29,7 @@ function publicada(c: VidrieraDeEjemplo, lugar: string | null = null): VidrieraP
     rubro: c.rubro,
     lugar,
     mensajeDePortada: null,
+    nombreDeDireccion: null,
     perillasDeModelo: [],
     identidad: {
       modelo: "LISTA",

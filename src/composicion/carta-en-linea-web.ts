@@ -24,6 +24,7 @@ import {
   leerElPedidoDeCambiarElEstadoDeLaCarta,
   leerElPedidoDeGuardarLaCarta,
 } from "./entradas-de-carta-en-linea";
+import { rutaPublicaDeLaCarta } from "../capacidades/experiencia/vidriera/ruta-publica";
 
 /**
  * La pantalla «Carta en línea» (C1; maqueta aprobada `carta-en-linea.html`, filas 60 y 70 de `decisiones-del-dueno-2026-11.md`): ver la carta de UNA sucursal (sus textos, su estado,
@@ -126,14 +127,14 @@ const conError = (error: unknown, d: DependenciasDeCartaEnLineaWeb): Respuesta<n
 
 /**
  * La dirección pública de la carta: el host público de la carta (`hostPublicoDeLaCarta`: el propio de la empresa o el de su marca, nunca el de la aplicación) y el camino de la carta
- * (`/<nombre>` si la empresa eligió uno, DEC-CAT-017; si no, `/<código>`, el mismo de `rutaPublicaDe` de la vidriera); sin host, solo el camino (y sin QR). UN solo lugar para armarla.
+ * (`rutaPublicaDeLaCarta`, la única regla: `/<nombre>` si la empresa eligió uno, DEC-CAT-017; si no, `/<código>`); sin host, solo el camino (y sin QR).
  */
 export function direccionPublicaDeLaCarta(
   host: string | null,
   codigo: string,
   nombreDeDireccion: string | null = null,
 ): string {
-  const camino = `/${encodeURIComponent(nombreDeDireccion ?? codigo)}`;
+  const camino = rutaPublicaDeLaCarta({ codigo, nombreDeDireccion });
   return host === null ? camino : `https://${host}${camino}`;
 }
 

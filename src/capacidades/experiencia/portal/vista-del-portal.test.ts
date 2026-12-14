@@ -34,6 +34,7 @@ const PORTAL: PortalPublicado = {
       telefono: "299 123-456",
       foto: null,
       codigoDeCarta: "carta-norte",
+      nombreDeDireccionDeCarta: null,
       color: null,
       logo: null,
     },
@@ -43,6 +44,7 @@ const PORTAL: PortalPublicado = {
       telefono: null,
       foto: null,
       codigoDeCarta: "carta/central",
+      nombreDeDireccionDeCarta: null,
       color: null,
       logo: null,
     },
@@ -55,6 +57,7 @@ const PORTAL: PortalPublicado = {
       ancho: "30.00",
       alto: "40.25",
       codigoDeCarta: "carta-central",
+      nombreDeDireccionDeCarta: null,
     },
     {
       nombre: "Norte",
@@ -63,6 +66,7 @@ const PORTAL: PortalPublicado = {
       ancho: "25.00",
       alto: "25.00",
       codigoDeCarta: "carta-norte",
+      nombreDeDireccionDeCarta: null,
     },
   ],
 };
@@ -156,14 +160,74 @@ describe("armarVistaDelPortal", () => {
           ancho: "2",
           alto: "3",
           codigoDeCarta: "c1",
+          nombreDeDireccionDeCarta: null,
         },
-        { nombre: "Buena", x: "1", y: "1.5", ancho: "2", alto: "3.25", codigoDeCarta: "c2" },
+        {
+          nombre: "Buena",
+          x: "1",
+          y: "1.5",
+          ancho: "2",
+          alto: "3.25",
+          codigoDeCarta: "c2",
+          nombreDeDireccionDeCarta: null,
+        },
       ],
     };
     const v = armarVistaDelPortal(rota, TEXTOS, CON_IMAGENES);
     expect(v.zonas.map((z) => z.nombre)).toEqual(["Buena"]);
     expect(v.css).not.toContain("display");
     expect(v.css).toContain(".pz0{left:1%;top:1.5%;width:2%;height:3.25%}");
+  });
+
+  it("DEC-CAT-052: tarjetas y zonas enlazan a la dirección pública de la carta (su nombre si lo tiene); el logo de la sucursal sigue colgando del código", () => {
+    const conNombre: PortalPublicado = {
+      ...PORTAL,
+      variante: "A",
+      tarjetas: PORTAL.tarjetas.map((t, i) => ({
+        ...t,
+        nombreDeDireccionDeCarta: i === 0 ? "los-miches" : null,
+        logo:
+          i === 0
+            ? {
+                proveedor: "CLOUDINARY",
+                cuenta: "mi-cuenta",
+                idPublico: "logo",
+                version: "7",
+                extension: "png",
+              }
+            : null,
+      })),
+    };
+    const v = armarVistaDelPortal(conNombre, TEXTOS, SIN_IMAGENES);
+    const primera = v.tarjetas.find((t) => t.href === "/los-miches");
+    expect(primera).toBeDefined();
+    // El logo de esa sucursal sigue colgando del CÓDIGO de su carta (su ruta solo acepta el código).
+    expect(primera?.logo).toMatch(/^\/carta-norte\/logo\//);
+    // La que no tiene nombre sigue con el código.
+    expect(v.tarjetas.map((t) => t.href)).toContain("/carta%2Fcentral");
+    const zonas = armarVistaDelPortal(
+      {
+        ...PORTAL,
+        zonas: PORTAL.zonas.map((z) => ({ ...z, nombreDeDireccionDeCarta: "la-terraza" })),
+      },
+      TEXTOS,
+      CON_IMAGENES,
+    ).zonas;
+    expect(zonas.length).toBeGreaterThan(0);
+    expect(zonas.every((z) => z.href === "/la-terraza")).toBe(true);
+  });
+
+  it("violación inyectada: un nombre que no es válido no se usa en el enlace (queda el código)", () => {
+    const v = armarVistaDelPortal(
+      {
+        ...PORTAL,
+        variante: "A",
+        tarjetas: PORTAL.tarjetas.map((t) => ({ ...t, nombreDeDireccionDeCarta: "../otra" })),
+      },
+      TEXTOS,
+      SIN_IMAGENES,
+    );
+    expect(v.tarjetas.map((t) => t.href).sort()).toEqual(["/carta%2Fcentral", "/carta-norte"]);
   });
 
   it("los colores salen con el contraste de la carta: el texto lo elige el sistema (blanco sobre oscuro, negro sobre claro); sin color, nada", () => {
@@ -210,6 +274,7 @@ describe("armarVistaDelPortal", () => {
           telefono: null,
           foto: null,
           codigoDeCarta: "carta-fragua",
+          nombreDeDireccionDeCarta: null,
           color: "#4b2e83",
           logo: {
             proveedor: "CLOUDINARY",
@@ -225,6 +290,7 @@ describe("armarVistaDelPortal", () => {
           telefono: null,
           foto: null,
           codigoDeCarta: "carta-otra",
+          nombreDeDireccionDeCarta: null,
           color: null,
           logo: null,
         },
@@ -234,6 +300,7 @@ describe("armarVistaDelPortal", () => {
           telefono: null,
           foto: null,
           codigoDeCarta: "carta-rota",
+          nombreDeDireccionDeCarta: null,
           color: "red;}x{",
           logo: null,
         },

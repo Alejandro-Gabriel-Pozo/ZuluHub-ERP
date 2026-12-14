@@ -152,6 +152,7 @@ export function crearVidrieraPublica(
         if (vidriera === null) continue;
         lista.push({
           codigo: vidriera.codigo,
+          nombreDeDireccion: vidriera.nombreDeDireccion,
           nombre: vidriera.nombre,
           rubro: vidriera.rubro,
           lugar: vidriera.lugar,

@@ -100,8 +100,9 @@ const pedir = async (host: string, camino: string): Promise<Response> => {
   return (await ruta(camino)).GET();
 };
 
-const carta = (codigo: string): CartaDeLaLista => ({
+const carta = (codigo: string, nombreDeDireccion: string | null = null): CartaDeLaLista => ({
   codigo,
+  nombreDeDireccion,
   nombre: `Carta ${codigo}`,
   rubro: null,
   lugar: null,
@@ -191,6 +192,18 @@ describe("DEC-CAT-051: el dominio de una marca de cliente con una sola empresa",
 });
 
 describe("sitemap.xml por host", () => {
+  it("DEC-CAT-052: una carta con nombre de dirección figura con /<nombre>; la que no tiene, con el código", async () => {
+    estado.cartasPorEmpresa = { [EMPRESA_A]: [carta(CODIGO_A1, "los-miches"), carta(CODIGO_A2)] };
+    const xml = await (await pedir(HOST_DE_A, "carta/sitemap.xml")).text();
+    const direcciones = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+    expect(direcciones).toEqual([
+      `https://${HOST_DE_A}/portal/${PORTAL_A}`,
+      `https://${HOST_DE_A}/los-miches`,
+      `https://${HOST_DE_A}/${CODIGO_A2}`,
+    ]);
+    expect(xml).not.toContain(CODIGO_A1);
+  });
+
   it("el dominio propio de A lista SOLO el portal y las cartas de A, con su canónica y sin productos", async () => {
     const r = await pedir(HOST_DE_A, "carta/sitemap.xml");
     expect(r.status).toBe(200);

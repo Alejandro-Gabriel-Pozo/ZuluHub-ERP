@@ -3,8 +3,8 @@ import estilos from "./ListaDeCartasDeLaRaiz.module.css";
 
 export type PropsDeListaDeCartasDeLaRaiz = Readonly<{
   cartas: readonly CartaDeLaLista[];
-  /** El camino de cada carta: lo arma el servidor (`rutaPublicaDe`), nunca esta pieza. */
-  rutaDe: (codigo: string) => string;
+  /** La dirección de cada carta: la arma el servidor (`rutaPublicaDeLaCarta`), nunca esta pieza. */
+  rutaDe: (carta: CartaDeLaLista) => string;
 }>;
 
 /**
@@ -16,7 +16,7 @@ export function ListaDeCartasDeLaRaiz({ cartas, rutaDe }: PropsDeListaDeCartasDe
     <ul className={estilos["lista"]}>
       {cartas.map((carta) => (
         <li key={carta.codigo}>
-          <a className={estilos["enlace"]} href={rutaDe(carta.codigo)}>
+          <a className={estilos["enlace"]} href={rutaDe(carta)}>
             <span className={estilos["nombre"]}>{carta.nombre}</span>
             {carta.rubro === null ? null : (
               <span className={estilos["detalle"]}>{carta.rubro}</span>

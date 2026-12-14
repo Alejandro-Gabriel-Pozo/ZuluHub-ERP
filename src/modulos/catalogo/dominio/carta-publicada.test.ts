@@ -76,6 +76,7 @@ function ensayo(cambios: Partial<CartaLeida> = {}): CartaLeida {
       rubro: null,
       lugar: null,
       mensajeDePortada: null,
+      nombreDeDireccion: null,
       estado: "EN_LINEA",
       sucursalId: S1,
       modelo: "LISTA",
