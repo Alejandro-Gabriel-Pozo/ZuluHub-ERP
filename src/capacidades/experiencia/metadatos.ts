@@ -25,7 +25,7 @@ export type PaginaDeCarta =
   | Readonly<{ tipo: "CARTA"; nombre: string; rubro: string | null; lugar: string | null }>
   | Readonly<{ tipo: "PRODUCTO"; nombreDelProducto: string; nombreDeLaCarta: string }>
   /**
-   * El portal de la empresa (la página del QR): el título de la página (ya resuelto del vocabulario, «Cartas de {sitio}», DEC-CAT-053; no es el h1 que se ve), su línea superior y los nombres de los lugares a los que lleva (tarjetas o zonas), para la descripción. Se indexa con la misma regla que la
+   * El portal de la empresa (la página del QR): el título de la página (ya resuelto del vocabulario, «Cartas de {sitio}», DEC-CAT-055; no es el h1 que se ve), su línea superior y los nombres de los lugares a los que lleva (tarjetas o zonas), para la descripción. Se indexa con la misma regla que la
    * carta (DEC-CAT-050).
    */
   | Readonly<{

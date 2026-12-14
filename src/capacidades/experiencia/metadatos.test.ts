@@ -111,12 +111,12 @@ describe("metadatosDePagina: espacios sobrantes y largo justo", () => {
 });
 
 describe("metadatosDePagina: el portal", () => {
-  // El título de la página lo resuelve el servidor del portal con el vocabulario y el nombre del sitio (DEC-CAT-053), como acá.
+  // El título de la página lo resuelve el servidor del portal con el vocabulario y el nombre del sitio (DEC-CAT-055), como acá.
   const tituloDePagina = texto({}, "portal.titulo_de_pagina", { sitio: "Hostería Los Andes" });
   const portal = (linea: string, lugares: readonly string[]) =>
     ({ tipo: "PORTAL", tituloDePagina, linea, lugares }) as const;
 
-  it("el título es exactamente «Cartas de {sitio}» (DEC-CAT-053); se indexa con la misma regla que la carta (DEC-CAT-050)", () => {
+  it("el título es exactamente «Cartas de {sitio}» (DEC-CAT-055); se indexa con la misma regla que la carta (DEC-CAT-050)", () => {
     const abierto = metadatosDePagina(
       base({ pagina: portal("Nuestros restaurantes", ["Norte"]), superficieIndexable: true }),
     );

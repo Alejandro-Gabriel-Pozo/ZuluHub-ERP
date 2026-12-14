@@ -326,7 +326,7 @@ describe("armarVistaDelPortal", () => {
   });
 });
 
-describe("título de la página y título visible (DEC-CAT-053)", () => {
+describe("título de la página y título visible (DEC-CAT-055)", () => {
   it("la página se titula «Cartas de {sitio}» y el h1 sigue siendo el título del portal, sin cambios", () => {
     const vista = armarVistaDelPortal(PORTAL, TEXTOS, SIN_IMAGENES);
     const m = metadatosDePagina({

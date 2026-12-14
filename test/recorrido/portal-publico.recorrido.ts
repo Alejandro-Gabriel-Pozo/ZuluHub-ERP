@@ -83,7 +83,7 @@ describe.skipIf(base === null)("recorrido del portal público", () => {
     });
     const respuesta = await pagina.goto(direccion(`/portal/${codigoDelPortal}`));
     expect(respuesta?.status()).toBe(200);
-    // El título de la página es «Cartas de {sitio}» (DEC-CAT-053); el h1 sigue siendo el del portal.
+    // El título de la página es «Cartas de {sitio}» (DEC-CAT-055); el h1 sigue siendo el del portal.
     expect(await pagina.title()).toBe("Cartas de Zulú Pan");
     expect(await pagina.locator('meta[property="og:title"]').getAttribute("content")).toBe(
       "Cartas de Zulú Pan",

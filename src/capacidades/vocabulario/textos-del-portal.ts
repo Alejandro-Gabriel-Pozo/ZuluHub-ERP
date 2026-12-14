@@ -95,7 +95,7 @@ export const TEXTOS_DEL_PORTAL = {
     ],
     fuente: FUENTE,
   },
-  // El título de la PÁGINA del portal (`<title>`, og:title, twitter:title), con el nombre del sitio; lo visible (línea superior y h1) no cambia (DEC-CAT-053).
+  // El título de la PÁGINA del portal (`<title>`, og:title, twitter:title), con el nombre del sitio; lo visible (línea superior y h1) no cambia (DEC-CAT-055).
   "portal.titulo_de_pagina": {
     porDefecto: "Cartas de {sitio}",
     marcadores: ["sitio"],
@@ -106,6 +106,6 @@ export const TEXTOS_DEL_PORTAL = {
         nombre: "portalParaLaPantalla",
       },
     ],
-    fuente: { decision: "DEC-CAT-053" },
+    fuente: { decision: "DEC-CAT-055" },
   },
 } as const;

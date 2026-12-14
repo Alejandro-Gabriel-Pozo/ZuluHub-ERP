@@ -24,7 +24,7 @@ import { web } from "./composicion";
  * lleva la marca y el dueño del host, y un host dedicado a una empresa solo sirve el portal de ella. Sin vocabulario de marca todavía: los textos son los del catálogo.
  */
 
-/** `tituloDePagina`: el de `<title>` y de compartir («Cartas de {sitio}», DEC-CAT-053); el que se ve en la página es `vista.titulo`, que no cambia. */
+/** `tituloDePagina`: el de `<title>` y de compartir («Cartas de {sitio}», DEC-CAT-055); el que se ve en la página es `vista.titulo`, que no cambia. */
 export type PortalParaElComensal = Readonly<{ vista: VistaDelPortal; tituloDePagina: string }>;
 
 /**
