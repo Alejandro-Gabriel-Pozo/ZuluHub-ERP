@@ -15,5 +15,9 @@
     "^apps/web/ui/plantillas/catalogo/modelo-de-precios",
     "^apps/web/ui/plantillas/recetas/modelo-de-formulario-de-receta\\.ts$"
   ],
-  "dinero_exacto": ["^src/primitivas/dinero/", "^src/modulos/stock/dominio/valores-de-venta\\.ts$"]
+  "dinero_exacto": [
+    "^src/primitivas/dinero/",
+    "^src/modulos/stock/dominio/valores-de-venta\\.ts$",
+    "^src/modulos/compras/dominio/reparto-del-pago-a-cuenta\\.ts$"
+  ]
 }

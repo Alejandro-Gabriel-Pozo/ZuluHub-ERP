@@ -1,0 +1,7 @@
+{
+  "grupo": "compras (reparto del pago a cuenta: retención proporcional)",
+  "archivos": "src/modulos/compras/dominio/reparto-del-pago-a-cuenta.ts",
+  "minutos": 1,
+  "pruebas": "src/modulos/compras/dominio/reparto-del-pago-a-cuenta.test.ts",
+  "nivel": "DINERO_EXACTO"
+}
