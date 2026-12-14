@@ -29,6 +29,8 @@ const PRODUCTO = {
   alicuota: "21",
   seccionDeCartaId: SECCION,
   version: 4,
+  foto: null,
+  fotoVisible: true,
 };
 const mundo = vi.hoisted(
   (): {
@@ -37,6 +39,8 @@ const mundo = vi.hoisted(
     resultado: unknown;
     seccionesEditadas: unknown[];
     resultadoSeccion: unknown;
+    fotosEditadas: unknown[];
+    resultadoFoto: unknown;
     producto: unknown;
   } => ({
     contextos: [],
@@ -44,6 +48,8 @@ const mundo = vi.hoisted(
     resultado: null,
     seccionesEditadas: [],
     resultadoSeccion: null,
+    fotosEditadas: [],
+    resultadoFoto: null,
     producto: null,
   }),
 );
@@ -63,6 +69,10 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
     editarSeccionDeCartaDeProductoEnTx: (_tx: unknown, _contexto: unknown, entrada: unknown) => {
       mundo.seccionesEditadas.push(entrada);
       return Promise.resolve(mundo.resultadoSeccion);
+    },
+    editarFotoDeProductoEnTx: (_tx: unknown, _contexto: unknown, entrada: unknown) => {
+      mundo.fotosEditadas.push(entrada);
+      return Promise.resolve(mundo.resultadoFoto);
     },
     consultasDeCatalogo: () => ({
       verProducto: () =>
@@ -132,6 +142,8 @@ beforeEach(() => {
     resultado: ok({ version: 5 }),
     seccionesEditadas: [],
     resultadoSeccion: ok({ yaEstaba: false, version: 5 }),
+    fotosEditadas: [],
+    resultadoFoto: ok({ version: 5 }),
     producto: PRODUCTO,
   });
   Object.assign(control, { puede: true, pedidos: [], resultado: ok({ yaEstaba: false }) });

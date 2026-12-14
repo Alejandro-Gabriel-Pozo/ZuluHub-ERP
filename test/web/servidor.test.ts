@@ -89,6 +89,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "consultasDeVentaSinEmision",
       "consultasDeVentas",
       "cuentaDelProveedor",
+      "editarFotoDeProductoEnTx",
       "editarProductoEnTx",
       "editarSeccionDeCartaDeProductoEnTx",
       "hostPublicoDeLaCarta",

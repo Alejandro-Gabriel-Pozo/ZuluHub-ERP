@@ -47,7 +47,8 @@ const DEL_DUENO: FuenteDeTexto = {
 const DEL_DUENO_FOTO: FuenteDeTexto = {
   decidio:
     "el dueño: maqueta aprobada el 11/12/2026 (artifact 2BAMQKgAeMMJvrpFQg2uZy, foto por plato) y decisión de Cloudinary el 12/12/2026; por delegación (fila 173) el orquestador aceptó el checkbox «Mostrar en la carta» el 13/12/2026",
-  donde: "arquitectura/decisiones/registro/DEC-CAT-044.json",
+  donde:
+    "Pedernal-docs: maqueta «foto por plato» (11/12/2026, artifact 2BAMQKgAeMMJvrpFQg2uZy) y arquitectura/decisiones/registro/DEC-CAT-044.json del repositorio de código",
 };
 const USO = "apps/web/ui/plantillas/catalogo/";
 
