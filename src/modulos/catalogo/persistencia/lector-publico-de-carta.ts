@@ -178,7 +178,7 @@ export function crearLecturaPublicaDeCartas(db: {
 
       const secciones = await k
         .selectFrom("seccion_de_carta")
-        .select(["id", "nombre", "activa"])
+        .select(["id", "nombre", "activa", "orden_de_renglones"])
         .where("empresa_id", "=", empresa)
         .orderBy("orden")
         // El rol público no lee `nombre_clave` (0044): el desempate es el mismo que el de gestión (`nombre_clave` = el nombre en minúsculas), con `id` si aun así empatan.
@@ -223,6 +223,16 @@ export function crearLecturaPublicaDeCartas(db: {
             sucursalDeLaCarta,
           ) === null,
       );
+      // El lugar guardado de cada producto suelto (0081: el rol público lee `empresa_id`, `producto_id` y `orden`, y la política solo los de la empresa de esta carta en línea).
+      const lugares = new Map(
+        (
+          await k
+            .selectFrom("lugar_en_carta_de_producto")
+            .select(["producto_id", "orden"])
+            .where("empresa_id", "=", empresa)
+            .execute()
+        ).map((l) => [l.producto_id, l.orden] as const),
+      );
       const conSeccion = visibles.filter(
         (p): p is (typeof visibles)[number] & { seccion_de_carta_id: string } =>
           p.seccion_de_carta_id !== null,
@@ -234,7 +244,11 @@ export function crearLecturaPublicaDeCartas(db: {
           ahora,
           filas: conSeccion,
         })
-      ).map(({ fila, leido }) => ({ ...leido, seccionId: fila.seccion_de_carta_id }));
+      ).map(({ fila, leido }) => ({
+        ...leido,
+        seccionId: fila.seccion_de_carta_id,
+        lugarEnLaCarta: lugares.get(fila.id) ?? null,
+      }));
       return {
         carta: {
           id: cartaFila.id,
@@ -265,7 +279,12 @@ export function crearLecturaPublicaDeCartas(db: {
         marcaId: tenantFila.marca_id,
         estadoDeLaEmpresa: estadoDe(COMO_ESTADO_DE_EMPRESA, empresaFila.estado),
         estadoDelTenant: estadoDe(COMO_ESTADO_DE_TENANT, tenantFila.estado),
-        secciones: secciones.map((s) => ({ id: s.id, nombre: s.nombre, activa: s.activa })),
+        secciones: secciones.map((s) => ({
+          id: s.id,
+          nombre: s.nombre,
+          activa: s.activa,
+          ordenDeRenglones: s.orden_de_renglones === "A_MANO" ? "A_MANO" : "ALFABETICO",
+        })),
         productos,
         disponibilidad,
         familias,

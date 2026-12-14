@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Platos de «Carta en línea»: familia = renglón que se ordena sin hoja; Ocultar en este local; precio de la sucursal con la regla de la carta pública; los sin sección no se ordenan.",
-  "que_cambia": "«Nueva sección» y «Agregar producto» llevan a las pantallas existentes (SUPUESTO; la maqueta los tenía en línea). Sin productos.ver no hay chips; sin productos.editar el servidor rechaza.",
+  "que_cambia": "«Nueva sección» y «Agregar producto» llevan a las pantallas existentes (SUPUESTO). Sin productos.ver no hay chips; sin productos.editar rechaza el servidor. La carta pública aplica el orden a mano; Alfabético sale igual.",
   "donde": "Delegación de pantallas, fila 174 de decisiones-del-dueno-2026-11.md; respuestas de Padre a P1–P7 del 14/12/2026 en la sesión de construcción de la pantalla."
 }

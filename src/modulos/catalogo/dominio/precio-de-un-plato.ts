@@ -2,7 +2,8 @@ import {
   listaDePreciosDelProducto,
   type ListaDePrecios,
 } from "../../../capacidades/experiencia/vidriera/precios";
-import { productoPublicado, type ProductoLeido } from "./carta-publicada";
+import type { ProductoLeido } from "./carta-publicada";
+import { productoPublicado } from "./producto-publicado";
 
 /**
  * El precio de lista de UN producto en la carta de una sucursal, con la MISMA regla que la carta pública (DEC-CAT-036: base o medidas, más el menor recargo obligatorio; `productoPublicado` y
@@ -12,8 +13,8 @@ import { productoPublicado, type ProductoLeido } from "./carta-publicada";
 export function listaDePreciosParaLaCarta(
   p: Omit<ProductoLeido, "seccionId">,
 ): ListaDePrecios | null {
-  // La sección no cuenta para el precio (`productoPublicado` no la mira); las cuentas de imagen tampoco (solo deciden la foto).
-  const publicado = productoPublicado({ ...p, seccionId: "" }, []);
+  // Las cuentas de imagen no cuentan para el precio: solo deciden la foto.
+  const publicado = productoPublicado(p, []);
   if (publicado === null) return null;
   const lista = listaDePreciosDelProducto(publicado);
   return lista.ok ? lista.valor : null;
