@@ -1,8 +1,13 @@
-name: Desplegar la web de un cliente (producción)
+name: Desplegar un cliente (web o consola, producción)
 
-# Despliega la web de un cliente con proyecto de Vercel propio y SIN Git (hoy `pedernal-hdn`, Hoteles del Neuquén; PRIMER-DESPLIEGUE.md, H.5):
-# Actions → «Desplegar la web de un cliente» → Run workflow. Solo a mano, solo desde main, solo para un cliente de la lista cerrada, con su frase y con la aprobación
+# Despliega la web de un cliente con proyecto de Vercel propio y SIN Git (hoy `pedernal-hdn`, Hoteles del Neuquén; PRIMER-DESPLIEGUE.md, H.5), o su CONSOLA de plataforma dedicada
+# (superficie `consola`; dueño, 14/12/2026, «Si»: consola de HDN de solo lectura, DEC-CI-004; apps/plataforma/PRIMER-DESPLIEGUE.md, sección 5):
+# Actions → «Desplegar un cliente» → Run workflow. Solo a mano, solo desde main, solo para un cliente de la lista cerrada, con la frase de la superficie y con la aprobación
 # del dueño (Environment del cliente).
+#
+#  - Superficie (lista cerrada): `web` (frase DESPLEGAR CLIENTE-<CODIGO>, proyecto por id de `PROYECTOS_DE_VERCEL_DE_CLIENTES`, token PEDERNAL_VERCEL_TOKEN, salud en `/api/salud` del dominio APP)
+#    o `consola` (frase DESPLEGAR CONSOLA CLIENTE-<CODIGO>, proyecto `pedernal-plataforma-<codigo>` confirmado por nombre en la API de Vercel, token PROPIO PEDERNAL_VERCEL_TOKEN_CONSOLA con alcance
+#    solo a ese proyecto, verificación en `/ingreso` de `consola-<codigo>.pedernal.com.ar`). Cada paso recibe SOLO el token de la superficie elegida (el otro llega vacío).
 #
 #  - Sube el código de ESTE commit de main con la CLI de Vercel (versión fija, de más de dos semanas) al proyecto del cliente, a producción. El proyecto sale de la
 #    lista cerrada del código (`PROYECTOS_DE_VERCEL_DE_CLIENTES`), nunca de una entrada: un ambiente que no está en la lista no resuelve a ningún proyecto.
@@ -15,7 +20,9 @@ name: Desplegar la web de un cliente (producción)
 #    cambió, se vuelve a desplegar para que la web la tome.
 #  - Los dominios (`app.` y `carta.`) los sirve este proyecto recién cuando el dueño cambia el DNS (H.9); este flujo no lo hace.
 #  - Concurrencia: el MISMO grupo que `migrar.yml` y el alta (`migrar-<ambiente>`): nunca se despliega mientras se migra o se da el alta; una corrida que ya corre nunca se cancela.
-#  - Secretos del Environment del cliente (nunca en el repositorio): PEDERNAL_DB_DUENO_DIRECTA y PEDERNAL_VERCEL_TOKEN (alcance al proyecto del cliente). Ningún paso los imprime.
+#  - Las variables de la consola NO se tocan acá (las carga `cargar-entorno-consola-de-cliente.yml`).
+#  - Secretos del Environment del cliente (nunca en el repositorio): PEDERNAL_DB_DUENO_DIRECTA, PEDERNAL_VERCEL_TOKEN (alcance al proyecto de la web del cliente) y PEDERNAL_VERCEL_TOKEN_CONSOLA
+#    (alcance al proyecto de la consola del cliente). Ningún paso los imprime.
 
 on:
   workflow_dispatch:
@@ -27,8 +34,16 @@ on:
         options:
           # Clientes con base propia (lista cerrada): `- cliente-<codigo>`, la misma de `migrar.yml`.
           - cliente-hdn
+      superficie:
+        description: "web = la app del cliente · consola = su consola de plataforma (solo lectura)"
+        type: choice
+        required: true
+        default: web
+        options:
+          - web
+          - consola
       confirmacion:
-        description: "Escribir DESPLEGAR CLIENTE-HDN"
+        description: "Escribir DESPLEGAR CLIENTE-HDN (web) o DESPLEGAR CONSOLA CLIENTE-HDN (consola)"
         type: string
         required: true
 
@@ -47,6 +62,7 @@ jobs:
     permissions: {}
     outputs:
       ambiente: ${{ steps.validar.outputs.ambiente }}
+      superficie: ${{ steps.validar.outputs.superficie }}
     steps:
       - id: validar
         run: |
@@ -60,18 +76,26 @@ jobs:
             cliente-hdn) esperado="DESPLEGAR CLIENTE-HDN" ;;
             *) echo "::error::Ambiente no permitido."; exit 1 ;;
           esac
+          case "$SUPERFICIE" in
+            web) ;;
+            # La consola lleva su propia frase: DESPLEGAR CONSOLA CLIENTE-<CODIGO>.
+            consola) esperado="DESPLEGAR CONSOLA ${esperado#DESPLEGAR }" ;;
+            *) echo "::error::Superficie no permitida (web o consola)."; exit 1 ;;
+          esac
           if [ "$CONFIRMACION" != "$esperado" ]; then
-            echo "::error::Para desplegar $AMBIENTE hay que escribir exactamente «$esperado» en el campo de confirmación."
+            echo "::error::Para desplegar $SUPERFICIE de $AMBIENTE hay que escribir exactamente «$esperado» en el campo de confirmación."
             exit 1
           fi
           echo "ambiente=$AMBIENTE" >> "$GITHUB_OUTPUT"
+          echo "superficie=$SUPERFICIE" >> "$GITHUB_OUTPUT"
         env:
           REF: ${{ github.ref }}
           AMBIENTE: ${{ inputs.ambiente }}
+          SUPERFICIE: ${{ inputs.superficie }}
           CONFIRMACION: ${{ inputs.confirmacion }}
 
   desplegar:
-    name: Desplegar ${{ needs.validar.outputs.ambiente }}
+    name: Desplegar ${{ needs.validar.outputs.superficie }} de ${{ needs.validar.outputs.ambiente }}
     needs: validar
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -86,14 +110,20 @@ jobs:
           faltan=""
           [ -n "${PEDERNAL_DB_MIGRACIONES:-}" ] || faltan="$faltan PEDERNAL_DB_DUENO_DIRECTA"
           [ -n "${PEDERNAL_HOST_DE_LA_BASE:-}" ] || faltan="$faltan PEDERNAL_HOST_DE_LA_BASE"
-          [ -n "${PEDERNAL_VERCEL_TOKEN:-}" ] || faltan="$faltan PEDERNAL_VERCEL_TOKEN"
+          case "$SUPERFICIE" in
+            web) [ -n "${PEDERNAL_VERCEL_TOKEN:-}" ] || faltan="$faltan PEDERNAL_VERCEL_TOKEN" ;;
+            consola) [ -n "${PEDERNAL_VERCEL_TOKEN_CONSOLA:-}" ] || faltan="$faltan PEDERNAL_VERCEL_TOKEN_CONSOLA" ;;
+            *) faltan="$faltan SUPERFICIE" ;;
+          esac
           if [ -n "$faltan" ]; then
             echo "::error::Faltan estos secretos o variables en el Environment del cliente (Settings → Environments → Secrets y Variables):$faltan"
             exit 1
           fi
         env:
+          SUPERFICIE: ${{ needs.validar.outputs.superficie }}
           PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
-          PEDERNAL_VERCEL_TOKEN: ${{ secrets.PEDERNAL_VERCEL_TOKEN }}
+          PEDERNAL_VERCEL_TOKEN: ${{ needs.validar.outputs.superficie == 'web' && secrets.PEDERNAL_VERCEL_TOKEN || '' }}
+          PEDERNAL_VERCEL_TOKEN_CONSOLA: ${{ needs.validar.outputs.superficie == 'consola' && secrets.PEDERNAL_VERCEL_TOKEN_CONSOLA || '' }}
           PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -124,15 +154,22 @@ jobs:
         run: npm run desplegar-cliente -- datos "$AMBIENTE"
         env:
           AMBIENTE: ${{ needs.validar.outputs.ambiente }}
+          SUPERFICIE: ${{ needs.validar.outputs.superficie }}
           PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
           PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}
-          PEDERNAL_VERCEL_TOKEN: ${{ secrets.PEDERNAL_VERCEL_TOKEN }}
+          PEDERNAL_VERCEL_TOKEN: ${{ needs.validar.outputs.superficie == 'web' && secrets.PEDERNAL_VERCEL_TOKEN || '' }}
+          PEDERNAL_VERCEL_TOKEN_CONSOLA: ${{ needs.validar.outputs.superficie == 'consola' && secrets.PEDERNAL_VERCEL_TOKEN_CONSOLA || '' }}
 
       - name: Desplegar a producción (CLI de Vercel, versión fija)
         id: desplegar
         shell: bash
         run: |
           set -eu
+          # Fail closed: sin el token de la superficie elegida no se despliega (la CLI no busca otro).
+          if [ -z "${VERCEL_TOKEN:-}" ]; then
+            echo "::error::Falta el token de Vercel de la superficie elegida. No se desplegó nada."
+            exit 1
+          fi
           # La CLI imprime la dirección del despliegue por la salida estándar y su registro por la de error.
           direccion="$(npx --yes vercel@65.15.0 deploy --prod --yes 2>"$RUNNER_TEMP/vercel.log")" || {
             echo "::error::El despliegue falló. Últimas líneas del registro de la CLI:"
@@ -141,7 +178,7 @@ jobs:
           }
           echo "direccion=$direccion" >> "$GITHUB_OUTPUT"
         env:
-          VERCEL_TOKEN: ${{ secrets.PEDERNAL_VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ needs.validar.outputs.superficie == 'consola' && secrets.PEDERNAL_VERCEL_TOKEN_CONSOLA || needs.validar.outputs.superficie == 'web' && secrets.PEDERNAL_VERCEL_TOKEN || '' }}
           # La CLI se baja con `npx` y no corre los scripts de instalación de sus dependencias. NO VERIFICADO que la CLI funcione así: si falla, el registro lo dice (H.5).
           NPM_CONFIG_IGNORE_SCRIPTS: "true"
 
@@ -149,10 +186,13 @@ jobs:
         run: npm run desplegar-cliente -- comprobar "$AMBIENTE" "$DIRECCION"
         env:
           AMBIENTE: ${{ needs.validar.outputs.ambiente }}
+          SUPERFICIE: ${{ needs.validar.outputs.superficie }}
           DIRECCION: ${{ steps.desplegar.outputs.direccion }}
-          PEDERNAL_VERCEL_TOKEN: ${{ secrets.PEDERNAL_VERCEL_TOKEN }}
+          PEDERNAL_VERCEL_TOKEN: ${{ needs.validar.outputs.superficie == 'web' && secrets.PEDERNAL_VERCEL_TOKEN || '' }}
+          PEDERNAL_VERCEL_TOKEN_CONSOLA: ${{ needs.validar.outputs.superficie == 'consola' && secrets.PEDERNAL_VERCEL_TOKEN_CONSOLA || '' }}
 
-      - name: Verificar el despliegue (/api/salud en el dominio del cliente)
+      - name: Verificar el despliegue (/api/salud en el dominio del cliente, o /ingreso de su consola)
         run: npm run desplegar-cliente -- verificar "$AMBIENTE"
         env:
           AMBIENTE: ${{ needs.validar.outputs.ambiente }}
+          SUPERFICIE: ${{ needs.validar.outputs.superficie }}
