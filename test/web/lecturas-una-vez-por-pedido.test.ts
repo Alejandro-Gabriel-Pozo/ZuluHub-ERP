@@ -1,3 +1,4 @@
+import type * as React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AlcanceDelHost } from "../../src/capacidades/experiencia/puerta";
 import type { PortalPublicado } from "../../src/puertos/portal-publico";
@@ -13,7 +14,7 @@ vi.mock("server-only", () => ({}));
 
 const memoria = vi.hoisted(() => ({ pedido: new Map<unknown, Map<string, unknown>>() }));
 vi.mock("react", async (original) => {
-  const real = await original<typeof import("react")>();
+  const real = await original<typeof React>();
   // Como `cache` de React en un pedido de Next: misma función y mismos argumentos (por identidad) devuelven lo mismo, hasta que empieza otro pedido.
   const cache = <A extends unknown[], R>(fn: (...args: A) => R) => {
     const ids = new WeakMap<object, number>();
