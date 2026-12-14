@@ -215,13 +215,13 @@ describe("datosEstructuradosDeLaCarta: la forma exacta", () => {
 });
 
 describe("jsonParaEtiqueta", () => {
-  const HOSTIL = `</script><script>alert("x")</script> &    <!--`;
+  const HOSTIL = `</script><script>alert("x")</script> & \u2028\u2029 <!--`;
 
   it("ni `<`, `>`, `&` ni los separadores de línea quedan crudos, y el JSON vuelve a leerse igual", () => {
     const vista = vistaDe(VIDRIERAS_DE_EJEMPLO[0] as VidrieraDeEjemplo);
     const datos = datosEstructuradosDeLaCarta({ ...vista, nombre: HOSTIL });
     const json = jsonParaEtiqueta(datos);
-    for (const crudo of ["<", ">", "&", " ", " "]) {
+    for (const crudo of ["<", ">", "&", "\u2028", "\u2029"]) {
       expect(json.includes(crudo), JSON.stringify(crudo)).toBe(false);
     }
     expect(JSON.parse(json)).toEqual(datos);
