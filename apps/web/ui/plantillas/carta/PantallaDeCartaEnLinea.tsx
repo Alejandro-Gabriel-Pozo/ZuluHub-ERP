@@ -16,7 +16,8 @@ export type PropsDePantallaDeCartaEnLinea = Readonly<{
 }>;
 
 /**
- * «Carta en línea» (C1; maqueta `carta-en-linea.html`): el estado y su botón, los textos, la dirección pública con su QR y cuántos productos salen, con los motivos de los que no. Sin textos propios:
+ * «Carta en línea» (C1; maqueta `carta-en-linea.html`): el estado, los textos, la dirección pública con su QR, cuántos productos salen (con los motivos de los que no) y, al final, el botón que la pone o
+ * la saca de línea con su confirmación (DEC-CAT-047: lejos del alcance de un toque equivocado). Sin textos propios:
  * todos llegan resueltos. El `h1` lo pone el armazón.
  */
 export function PantallaDeCartaEnLinea({
@@ -26,15 +27,8 @@ export function PantallaDeCartaEnLinea({
 }: PropsDePantallaDeCartaEnLinea) {
   return (
     <div className={estilos["raiz"]}>
-      {carta.estado === null || carta.alternar === null || accionDeEstado === null ? null : (
-        <Pila separacion={3}>
-          <Insignia tono={carta.estado.enLinea ? "exito" : "neutro"}>{carta.estado.texto}</Insignia>
-          <FormularioDeEstadoDeCarta
-            texto={carta.alternar.texto}
-            accion={accionDeEstado}
-            apagado={carta.alternar.apagado}
-          />
-        </Pila>
+      {carta.estado === null ? null : (
+        <Insignia tono={carta.estado.enLinea ? "exito" : "neutro"}>{carta.estado.texto}</Insignia>
       )}
       <FormularioDeCartaEnLinea formulario={carta.formulario} accion={accionDeGuardar} />
       {carta.direccion === null ? null : <DireccionDeLaCarta direccion={carta.direccion} />}
@@ -48,6 +42,15 @@ export function PantallaDeCartaEnLinea({
           ))}
         </ul>
       </Pila>
+      {carta.estado === null || carta.alternar === null || accionDeEstado === null ? null : (
+        <FormularioDeEstadoDeCarta
+          texto={carta.alternar.texto}
+          accion={accionDeEstado}
+          apagado={carta.alternar.apagado}
+          peligro={carta.estado.enLinea}
+          confirmacion={carta.alternar.confirmacion}
+        />
+      )}
     </div>
   );
 }
