@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * `respaldar-cliente.yml` (séptimo flujo de un cliente con base propia; excepción nueva de `CLAUDE.md`, pendiente el «mergeá» del dueño):
- * copia de seguridad de SOLO LECTURA de la base de `cliente-hdn`. Candados de `PR-ARCH-copias-de-seguridad-DISENO.md` §2.3, una violación
+ * `respaldar-cliente.yml` (séptimo flujo de un cliente con base propia; excepción de `CLAUDE.md`): copia de seguridad de SOLO LECTURA de
+ * la base de `cliente-hdn` y, desde el 14/12/2026 (dueño, «Si lo apruebo y mergear...»), de la de `produccion`. Candados de `PR-ARCH-copias-de-seguridad-DISENO.md` §2.3, una violación
  * inyectada por cada uno. Lee el texto del archivo (no hay un lector de YAML entre las dependencias); `zizmor` (job «flujos» del CI) revisa
  * el resto. Previene: que este workflow, el único de un cliente que lee TODA la base con la cadena del dueño, se use alguna vez para migrar,
  * para hablar con la API de Neon, para escribir contra el origen, para correr solo (programado) o para imprimir un secreto.
@@ -46,6 +46,87 @@ const CON_SECRETOS_DE_RESPALDO = ["respaldar-cliente.yml", "probar-restauracion-
 
 const CODIGOS = new Set<string>();
 
+/** Los ambientes que se respaldan, cada uno con su frase EXACTA y su prefijo en R2 (lista cerrada; uno nuevo es decisión del dueño). */
+const AMBIENTES_PERMITIDOS: Readonly<Record<string, { frase: string; codigo: string }>> = {
+  "cliente-hdn": { frase: "RESPALDAR CLIENTE-HDN", codigo: "hdn" },
+  produccion: { frase: "RESPALDAR PRODUCCION", codigo: "produccion" },
+};
+
+/**
+ * Lo único que puede tocar la conexión al ORIGEN (`$PEDERNAL_DB_MIGRACIONES`): lista de PERMITIDOS, línea por línea. Cualquier otra línea
+ * que la nombre (otro psql, un `-c`, `pg_restore`, `COPY … FROM` por psql) falla. Las de psql abren con `default_transaction_read_only=on`.
+ */
+const LINEAS_PERMITIDAS_CONTRA_EL_ORIGEN: readonly RegExp[] = [
+  /^\s*\[ -n "\$\{PEDERNAL_DB_MIGRACIONES:-\}" \] \|\| faltan="\$faltan PEDERNAL_DB_DUENO_DIRECTA"$/,
+  /^\s*PEDERNAL_DB_MIGRACIONES: \$\{\{ secrets\.PEDERNAL_DB_DUENO_DIRECTA \}\}$/,
+  /^\s*evade=\$\(PGOPTIONS='-c default_transaction_read_only=on' psql "\$PEDERNAL_DB_MIGRACIONES" -tAc "SELECT [^"]*"\)$/,
+  /^\s*fuera=\$\(PGOPTIONS='-c row_security=off -c default_transaction_read_only=on' psql "\$PEDERNAL_DB_MIGRACIONES" -tAc "SHOW [a-z_]+"\)$/,
+  /^\s*psql -q "\$PEDERNAL_DB_MIGRACIONES" -v ON_ERROR_STOP=1 -f manifiesto\.sql$/,
+  /^\s*pg_dump --dbname="\$PEDERNAL_DB_MIGRACIONES" --snapshot="\$snap" \\$/,
+  /^\s*pg_dumpall --dbname="\$PEDERNAL_DB_MIGRACIONES" --roles-only --no-role-passwords \\$/,
+];
+
+/** Las sentencias permitidas en `manifiesto.sql` (lo único de SQL que corre contra el origen): lectura y la transacción de la foto. */
+const SENTENCIAS_PERMITIDAS: readonly RegExp[] = [
+  /^BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY$/,
+  /^SELECT\b/,
+  /^COMMIT$/,
+];
+const META_COMANDOS_PERMITIDOS: readonly RegExp[] = [
+  /^\\set ON_ERROR_STOP on$/,
+  /^\\pset (format unaligned|tuples_only on)$/,
+  /^\\o( [a-z_]+\.(txt|json))?$/,
+  /^\\! bash volcar\.sh$/,
+];
+/** Las funciones que puede llamar `manifiesto.sql` (incluida la consulta armada para `query_to_xml`): todas de solo lectura. */
+const FUNCIONES_PERMITIDAS = new Set([
+  "pg_export_snapshot",
+  "json_build_object",
+  "jsonb_build_object",
+  "json_object_agg",
+  "jsonb_object_agg",
+  "current_setting",
+  "count",
+  "sum",
+  "coalesce",
+  "hashtextextended",
+  "xpath",
+  "query_to_xml",
+  "format",
+  // El `text()` de las rutas XPath (`/row/filas/text()`): no es una función de SQL.
+  "text",
+]);
+
+/** El texto de `manifiesto.sql` tal como lo escribe el heredoc (sin la sangría del YAML). */
+function manifiestoDelOrigen(limpio: string): string | null {
+  const m = /cat > manifiesto\.sql <<'SQL'\n([\s\S]*?)\n {10}SQL\n/.exec(limpio);
+  return m === null ? null : (m[1] as string).replace(/^ {10}/gm, "");
+}
+
+/** Sentencias de SQL (cortadas por `;` al final de línea) y meta-comandos de psql (líneas que empiezan con `\`). */
+function partesDelManifiesto(sql: string): { meta: string[]; sentencias: string[] } {
+  const meta: string[] = [];
+  const sentencias: string[] = [];
+  let actual: string[] = [];
+  for (const linea of sql.split("\n")) {
+    const l = linea.trim();
+    if (l === "" && actual.length === 0) continue;
+    if (l.startsWith("\\") && actual.length === 0) {
+      meta.push(l);
+      continue;
+    }
+    // `SELECT … \gset` termina la sentencia con un meta-comando en vez de `;`.
+    const conGset = /^(.*?)\s*\\gset$/.exec(l);
+    actual.push(conGset === null ? l : (conGset[1] as string));
+    if (conGset !== null || l.endsWith(";")) {
+      sentencias.push(actual.join(" ").replace(/;$/, "").replace(/\s+/g, " ").trim());
+      actual = [];
+    }
+  }
+  if (actual.length > 0) sentencias.push(actual.join(" ").trim());
+  return { meta, sentencias };
+}
+
 function problemasDe(texto: string, todos: Record<string, string>): string[] {
   const limpio = sinComentarios(texto);
   const problemas: string[] = [];
@@ -67,21 +148,70 @@ function problemasDe(texto: string, todos: Record<string, string>): string[] {
     "environment-del-cliente-con-revisor",
     /^ {4}environment: \$\{\{ needs\.validar\.outputs\.ambiente \}\}$/m.test(limpio),
   );
+  const opciones = [...limpio.matchAll(/^ {10}- (\S+)$/gm)].map((m) => m[1] as string);
   exigir(
     "ambiente-es-la-lista-cerrada-de-un-cliente",
-    JSON.stringify([...limpio.matchAll(/^ {10}- (\S+)$/gm)].map((m) => m[1])) === '["cliente-hdn"]',
+    JSON.stringify(opciones) === JSON.stringify(Object.keys(AMBIENTES_PERMITIDOS)),
+  );
+  // Cada ambiente con SU frase exacta y SU prefijo, y ningún otro caso en la validación (el `*)` corta).
+  const casos = [
+    ...limpio.matchAll(/^ {12}([a-z][a-z0-9-]*)\) esperado="([^"]*)"; codigo="([a-z0-9-]*)" ;;$/gm),
+  ].map((m) => [m[1] as string, { frase: m[2] as string, codigo: m[3] as string }] as const);
+  exigir(
+    "frase-exacta-por-ambiente",
+    JSON.stringify(Object.fromEntries(casos)) === JSON.stringify(AMBIENTES_PERMITIDOS) &&
+      /^ {12}\*\) echo "::error::Ambiente no permitido\."; exit 1 ;;$/m.test(limpio) &&
+      /if \[ "\$CONFIRMACION" != "\$esperado" \]; then/.test(limpio),
+  );
+  // Cada ambiente guarda, lista y limpia SOLO bajo su prefijo: comparten bucket sin pisarse.
+  exigir(
+    "prefijo-propio-por-ambiente",
+    /prefijo="respaldos\/\$CODIGO\/\$anio\/\$mes\/\$\{CODIGO\}_/.test(limpio) &&
+      /--prefix "respaldos\/\$CODIGO\/"/.test(limpio) &&
+      /registro\/\$CODIGO\/limpieza-/.test(limpio) &&
+      ![...limpio.matchAll(/respaldos\/[^$\s"]/g)].length &&
+      ![...limpio.matchAll(/registro\/limpieza/g)].length,
   );
 
   // §2.3-3: nunca la clave de la API de Neon.
   exigir("sin-neon-api-key", !/NEON_API_KEY|NEON_PROJECT_ID/.test(limpio));
 
-  // §2.3-4: solo lectura contra el ORIGEN (todo lo que pasa ANTES de abrir el postgres:18 descartable).
-  const hastaRestaurar = limpio.slice(0, limpio.indexOf("Restaurar en un postgres:18 descartable"));
+  // §2.3-4: solo lectura contra el ORIGEN. Lista de PERMITIDOS: qué líneas tocan la conexión, qué sentencias y qué funciones corren.
+  const lineasConElOrigen = limpio
+    .split("\n")
+    .filter((l) => l.includes("PEDERNAL_DB_MIGRACIONES") && !/127\.0\.0\.1/.test(l));
   exigir(
-    "sin-escrituras-contra-el-origen",
-    !/\bINSERT INTO\b|\bUPDATE \w|\bDELETE FROM\b|\bTRUNCATE\b|\bCREATE (ROLE|DATABASE|TABLE)\b|\bDROP (ROLE|DATABASE|TABLE)\b|\bGRANT \w|\bREVOKE \w/i.test(
-      hastaRestaurar,
+    "origen-solo-comandos-permitidos",
+    lineasConElOrigen.length > 0 &&
+      lineasConElOrigen.every((l) => LINEAS_PERMITIDAS_CONTRA_EL_ORIGEN.some((p) => p.test(l))),
+  );
+  exigir(
+    "origen-psql-en-solo-lectura",
+    /PGOPTIONS='[^']*-c default_transaction_read_only=on[^']*' \\\n\s+psql -q "\$PEDERNAL_DB_MIGRACIONES" -v ON_ERROR_STOP=1 -f manifiesto\.sql/.test(
+      limpio,
     ),
+  );
+  const manifiesto = manifiestoDelOrigen(limpio);
+  const partes = partesDelManifiesto(manifiesto ?? "");
+  exigir(
+    "manifiesto-solo-sentencias-permitidas",
+    manifiesto !== null &&
+      partes.sentencias.length > 0 &&
+      partes.sentencias.every((x) => SENTENCIAS_PERMITIDAS.some((p) => p.test(x))) &&
+      partes.meta.every((x) => META_COMANDOS_PERMITIDOS.some((p) => p.test(x))),
+  );
+  // Las consultas armadas adentro de `query_to_xml` (texto de `format`) también son solo SELECT.
+  const consultasArmadas = [...(manifiesto ?? "").matchAll(/format\('([^']*)'/g)].map(
+    (m) => m[1] as string,
+  );
+  const funciones = [...(manifiesto ?? "").matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*\(/g)]
+    .map((m) => (m[1] as string).toLowerCase())
+    .filter((f) => !["select", "from", "in", "as", "and", "or", "not"].includes(f));
+  exigir(
+    "manifiesto-solo-funciones-permitidas",
+    funciones.length > 0 &&
+      funciones.every((f) => FUNCIONES_PERMITIDAS.has(f)) &&
+      consultasArmadas.every((q) => /^SELECT\b/.test(q)),
   );
   exigir("sin-enable-row-security", !/--enable-row-security/.test(limpio));
   exigir(
@@ -113,6 +243,15 @@ function problemasDe(texto: string, todos: Record<string, string>): string[] {
     "comparte-el-grupo-de-migrar",
     /group: migrar-\$\{\{ inputs\.ambiente \}\}/.test(limpio) &&
       /cancel-in-progress: false/.test(limpio),
+  );
+  // Y ese grupo COINCIDE con el de `migrar.yml` para cada ambiente (incluido `produccion`): mismo texto de grupo y el ambiente en su lista.
+  const migrar = sinComentarios(todos["migrar.yml"] ?? "");
+  const opcionesDeMigrar = new Set([...migrar.matchAll(/^ {10}- (\S+)$/gm)].map((m) => m[1]));
+  exigir(
+    "mismo-grupo-que-migrar-en-cada-ambiente",
+    /^ {2}group: migrar-\$\{\{ inputs\.ambiente \}\}$/m.test(migrar) &&
+      opciones.length > 0 &&
+      opciones.every((o) => opcionesDeMigrar.has(o)),
   );
 
   // §2.3-8: ningún OTRO workflow nombra los secretos de R2 ni la frase (mirado sobre TODOS los archivos, no solo este).
@@ -174,6 +313,44 @@ const VIOLACIONES: Array<[string, (t: string) => string]> = [
     "ambiente-es-la-lista-cerrada-de-un-cliente",
     (t) => t.replace("          - cliente-hdn\n", "          - cliente-hdn\n          - preview\n"),
   ],
+  ["ambiente-es-la-lista-cerrada-de-un-cliente", (t) => t.replace("          - produccion\n", "")],
+  [
+    "frase-exacta-por-ambiente",
+    (t) => t.replace('esperado="RESPALDAR PRODUCCION"', 'esperado="RESPALDAR"'),
+  ],
+  [
+    "frase-exacta-por-ambiente",
+    (t) => t.replace('esperado="RESPALDAR CLIENTE-HDN"', 'esperado="RESPALDAR PRODUCCION"'),
+  ],
+  [
+    "frase-exacta-por-ambiente",
+    (t) =>
+      t.replace(
+        '            *) echo "::error::Ambiente no permitido."; exit 1 ;;',
+        '            preview) esperado="RESPALDAR PREVIEW"; codigo="preview" ;;\n            *) echo "::error::Ambiente no permitido."; exit 1 ;;',
+      ),
+  ],
+  ["frase-exacta-por-ambiente", (t) => t.replace('codigo="produccion" ;;', 'codigo="hdn" ;;')],
+  [
+    "prefijo-propio-por-ambiente",
+    (t) => t.replace('--prefix "respaldos/$CODIGO/"', '--prefix "respaldos/"'),
+  ],
+  [
+    "prefijo-propio-por-ambiente",
+    (t) =>
+      t.replace(
+        'prefijo="respaldos/$CODIGO/$anio/$mes/${CODIGO}_',
+        'prefijo="respaldos/hdn/$anio/$mes/${CODIGO}_',
+      ),
+  ],
+  [
+    "prefijo-propio-por-ambiente",
+    (t) =>
+      t.replace(
+        'registro/$CODIGO/limpieza-$registro_hora-ART.json" \\',
+        'registro/limpieza-$registro_hora-ART.json" \\',
+      ),
+  ],
   [
     "sin-neon-api-key",
     (t) =>
@@ -183,11 +360,63 @@ const VIOLACIONES: Array<[string, (t: string) => string]> = [
       ),
   ],
   [
-    "sin-escrituras-contra-el-origen",
+    "origen-solo-comandos-permitidos",
     (t) =>
       t.replace(
-        'evade=$(psql "$PEDERNAL_DB_MIGRACIONES"',
-        'psql "$PEDERNAL_DB_MIGRACIONES" -c "INSERT INTO x values (1)"; evade=$(psql "$PEDERNAL_DB_MIGRACIONES"',
+        "evade=$(PGOPTIONS='-c default_transaction_read_only=on' psql",
+        'psql "$PEDERNAL_DB_MIGRACIONES" -c "SELECT 1"\n          evade=$(PGOPTIONS=\'-c default_transaction_read_only=on\' psql',
+      ),
+  ],
+  [
+    "origen-solo-comandos-permitidos",
+    (t) =>
+      t.replace(
+        '-tAc "SHOW row_security")',
+        '-tAc "SHOW row_security")\n          pg_restore --dbname="$PEDERNAL_DB_MIGRACIONES" base.dump',
+      ),
+  ],
+  [
+    "origen-solo-comandos-permitidos",
+    (t) =>
+      t.replace(
+        'evade=$(PGOPTIONS=\'-c default_transaction_read_only=on\' psql "$PEDERNAL_DB_MIGRACIONES" -tAc "SELECT',
+        'evade=$(psql "$PEDERNAL_DB_MIGRACIONES" -tAc "SELECT',
+      ),
+  ],
+  [
+    "origen-psql-en-solo-lectura",
+    (t) => t.replace(" -c default_transaction_read_only=on -c TimeZone=UTC", " -c TimeZone=UTC"),
+  ],
+  [
+    "manifiesto-solo-funciones-permitidas",
+    (t) => t.replace("SELECT :'snap';", "SELECT :'snap', nextval('cualquiera');"),
+  ],
+  [
+    "manifiesto-solo-funciones-permitidas",
+    (t) => t.replace("SELECT :'snap';", "SELECT :'snap', lo_import('/etc/passwd');"),
+  ],
+  [
+    "manifiesto-solo-funciones-permitidas",
+    (t) =>
+      t.replace(
+        "format('SELECT count(*) AS filas,",
+        "format('DELETE FROM %I.%I RETURNING 1; SELECT count(*) AS filas,",
+      ),
+  ],
+  [
+    "manifiesto-solo-sentencias-permitidas",
+    (t) =>
+      t.replace(
+        "          \\! bash volcar.sh",
+        "          \\! rm -rf /\n          \\! bash volcar.sh",
+      ),
+  ],
+  [
+    "manifiesto-solo-sentencias-permitidas",
+    (t) =>
+      t.replace(
+        "          \\! bash volcar.sh",
+        "          DO $do$ BEGIN PERFORM 1; END $do$;\n          \\! bash volcar.sh",
       ),
   ],
   [
@@ -208,8 +437,8 @@ const VIOLACIONES: Array<[string, (t: string) => string]> = [
     "secretos-solo-en-env-nunca-en-run",
     (t) =>
       t.replace(
-        'evade=$(psql "$PEDERNAL_DB_MIGRACIONES"',
-        'echo "${{ secrets.PEDERNAL_RESPALDO_FRASE }}"; evade=$(psql "$PEDERNAL_DB_MIGRACIONES"',
+        "evade=$(PGOPTIONS=",
+        'echo "${{ secrets.PEDERNAL_RESPALDO_FRASE }}"; evade=$(PGOPTIONS=',
       ),
   ],
   [
@@ -250,6 +479,21 @@ const VIOLACIONES: Array<[string, (t: string) => string]> = [
   ],
 ];
 
+/** Una escritura por cada clase pedida (dueño, 14/12/2026): cada una, metida en `manifiesto.sql`, tiene que fallar por la lista de permitidos. */
+const ESCRITURAS: readonly string[] = [
+  "INSERT INTO migracion VALUES ('x', 'y');",
+  "UPDATE migracion SET checksum = 'x';",
+  "DELETE FROM migracion;",
+  "CREATE TEMP TABLE t (x int);",
+  "CREATE FUNCTION f() RETURNS int LANGUAGE sql AS 'SELECT 1';",
+  "ALTER TABLE migracion ADD COLUMN x int;",
+  "DROP TABLE migracion;",
+  "TRUNCATE migracion;",
+  "GRANT SELECT ON migracion TO PUBLIC;",
+  "COPY migracion FROM '/tmp/x';",
+  "\\copy migracion FROM 'x.csv'",
+];
+
 describe("workflow respaldar-cliente.yml", () => {
   it("cumple todas las propiedades", () => {
     expect(problemasDe(ARCHIVO, leerTodos())).toEqual([]);
@@ -260,6 +504,35 @@ describe("workflow respaldar-cliente.yml", () => {
     expect(roto, codigo).not.toBe(ARCHIVO);
     const todos = { ...leerTodos(), "respaldar-cliente.yml": roto };
     expect(problemasDe(roto, todos)).toContain(codigo);
+  });
+
+  it.each(ESCRITURAS)(
+    "manifiesto-solo-sentencias-permitidas: una escritura contra el origen falla (%s)",
+    (escritura) => {
+      const roto = ARCHIVO.replace(
+        "          \\! bash volcar.sh",
+        `          ${escritura}\n          \\! bash volcar.sh`,
+      );
+      expect(roto).not.toBe(ARCHIVO);
+      expect(problemasDe(roto, leerTodos())).toContain("manifiesto-solo-sentencias-permitidas");
+    },
+  );
+
+  it("mismo-grupo-que-migrar-en-cada-ambiente: si migrar.yml cambia su grupo o deja de listar produccion, falla", () => {
+    const todos = leerTodos();
+    const migrar = todos["migrar.yml"] ?? "";
+    for (const roto of [
+      migrar.replace(
+        "group: migrar-${{ inputs.ambiente }}",
+        "group: migrar-x-${{ inputs.ambiente }}",
+      ),
+      migrar.replace("          - produccion\n", ""),
+    ]) {
+      expect(roto).not.toBe(migrar);
+      expect(problemasDe(ARCHIVO, { ...todos, "migrar.yml": roto })).toContain(
+        "mismo-grupo-que-migrar-en-cada-ambiente",
+      );
+    }
   });
 
   it("secretos-de-respaldo-solo-en-sus-dos-workflows: un workflow ajeno que los nombre también falla", () => {
@@ -274,6 +547,7 @@ describe("workflow respaldar-cliente.yml", () => {
     for (const codigo of CODIGOS) {
       // Cubierta por su propia prueba, con la lista completa de workflows (no por VIOLACIONES, que solo rompe este archivo).
       if (codigo === "secretos-de-respaldo-solo-en-sus-dos-workflows") continue;
+      if (codigo === "mismo-grupo-que-migrar-en-cada-ambiente") continue;
       expect(cubiertos.has(codigo), codigo).toBe(true);
     }
   });
