@@ -1,0 +1,96 @@
+import { importeCero, restar, sumar, type Importe } from "../../../primitivas/dinero/importe";
+import { uuidV5DeLista } from "../../../primitivas/identificadores/uuid-determinista";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import {
+  repartirLoMasAntiguo,
+  type CargoAbierto,
+  type ImputacionRepartida,
+} from "../../saldos_de_partes/publico";
+
+/**
+ * La cobranza a cuenta del cliente (T1b; brief PR-CCB-1, CC-010 del dueño a 015; DEC-CCL-011): un cliente identificado paga CUALQUIER importe, sin ticket. La plata entra a la caja como un ingreso de
+ * dinero y el libro la reparte entre sus cargos abiertos, lo más antiguo primero; lo que sobra queda A SU FAVOR. En el libro son hasta dos asientos con el ORIGEN del ingreso de caja:
+ *   · orden 1, COBRANZA (−) por lo que se imputa, imputada a los cargos;
+ *   · orden 2, CREDITO_A_FAVOR (−) por el excedente, sin imputar (DEC-CCL-012, el molde del pago a cuenta de Compras).
+ * Puro: sin reloj ni azar. Las claves salen de la clave del pedido: un reintento repite las mismas y el libro devuelve lo hecho.
+ */
+export const ORIGEN_DE_LA_COBRANZA_A_CUENTA = "caja.movimiento_de_dinero";
+export const CLASE_DE_LA_COBRANZA_A_CUENTA = "COBRANZA";
+export const CLASE_DEL_CREDITO_A_FAVOR = "CREDITO_A_FAVOR";
+/** La seña de una reserva (0182; P-V3-1 = A): NUNCA se reparte ni se aplica como un saldo a favor cualquiera; solo la aplica su reserva (T5). */
+export const CLASE_DE_LA_SENA = "SENA";
+export const ORDEN_DE_LA_COBRANZA = 1;
+export const ORDEN_DEL_EXCEDENTE = 2;
+/** Los textos del espejo al anular: códigos, no textos que vea el cliente (el motivo queda en la auditoría). */
+export const DETALLE_DE_LA_ANULACION_DE_LA_COBRANZA_A_CUENTA = "ANULACION-DE-COBRANZA-A-CUENTA";
+
+/**
+ * Qué crédito se puede aplicar a mano a una deuda (CC-012 del dueño): SOLO el saldo a favor. La seña queda afuera (es de su reserva y no se usa para otra cosa mientras la reserva esté viva); la
+ * cobranza ya nace imputada. Lista blanca: una clase nueva no se aplica hasta que alguien la sume acá.
+ */
+export function creditoAplicable(clase: string): boolean {
+  return clase === CLASE_DEL_CREDITO_A_FAVOR;
+}
+
+export type RepartoDeLaCobranza = Readonly<{
+  /** A qué cargos y cuánto, lo más antiguo primero. Vacío si no hay deuda. */
+  imputaciones: readonly ImputacionRepartida[];
+  /** Σ de las imputaciones: el importe del asiento COBRANZA (cero si no hay deuda). */
+  imputado: Importe;
+  /** Lo que sobra: el importe del CREDITO_A_FAVOR (cero si cubre justo o no alcanza). */
+  excedente: Importe;
+}>;
+
+/**
+ * Reparte lo cobrado entre los cargos abiertos (CC-010 del dueño y 011): hasta lo adeudado, lo más antiguo primero (`repartirLoMasAntiguo`, la única regla del reparto); lo que sobra es el excedente.
+ * Siempre `total = imputado + excedente`, en centavos enteros, sin redondeo. Un total no positivo o en otra moneda se rechaza.
+ */
+export function repartirLaCobranza(
+  total: Importe,
+  cargos: readonly CargoAbierto[],
+): Resultado<RepartoDeLaCobranza, "IMPORTE_INVALIDO"> {
+  if (total.unidades <= 0n) return err("IMPORTE_INVALIDO");
+  let deuda = importeCero(total.moneda);
+  for (const cargo of cargos) {
+    // Un cargo en otra moneda o con lo pendiente negativo es un dato roto: no se reparte con él.
+    if (cargo.pendiente.moneda !== total.moneda || cargo.pendiente.unidades < 0n) {
+      return err("IMPORTE_INVALIDO");
+    }
+    deuda = sumar(deuda, cargo.pendiente);
+  }
+  const imputado = deuda.unidades < total.unidades ? deuda : total;
+  const excedente = restar(total, imputado);
+  if (imputado.unidades === 0n) return ok({ imputaciones: [], imputado, excedente });
+  const reparto = repartirLoMasAntiguo(cargos, imputado);
+  // Con `imputado` ≤ la deuda y todo en la misma moneda, el reparto no puede fallar: si falla, la regla cambió y no se sigue.
+  // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral: inalcanzable con las validaciones de arriba (imputado ≤ deuda, misma moneda, pendientes no negativos).
+  if (!reparto.ok) throw new Error(`invariante rota: el reparto falló (${reparto.error})`);
+  return ok({ imputaciones: reparto.valor, imputado, excedente });
+}
+
+// Los espacios de nombres son fijos: cambiar uno reescribiría la identidad de lo ya asentado.
+const ESPACIO_DEL_ASIENTO = "6c0e2b7a-91d4-4f3e-8a25-d7b40c19e6f1";
+const ESPACIO_DE_LA_IMPUTACION = "e4b81f39-2a6c-4d05-9b72-58f1c3a0d7e4";
+const ESPACIO_DE_LA_ANULACION = "1a93d6c4-7e5b-4f28-a0c1-b6e2f8d4359a";
+const ESPACIO_DE_LA_APLICACION = "b75c02e8-3f19-4a6d-8e41-9d0a6c7b2f53";
+const ESPACIO_DEL_INGRESO = "3d8f4a61-c25e-4b97-a3d0-71e9b5c84f2a";
+
+/** La clave del ingreso de caja de la cobranza: derivada de la del pedido (otro espacio que la del pedido mismo, para que no choque con otra cosa que use la clave cruda). */
+export const claveDelIngresoDeLaCobranza = (clave: string): string =>
+  uuidV5DeLista(ESPACIO_DEL_INGRESO, [clave]);
+
+/** La clave del asiento `orden` (1 = cobranza, 2 = excedente) del ingreso. */
+export const claveDelAsientoDeLaCobranza = (ingresoId: string, orden: number): string =>
+  uuidV5DeLista(ESPACIO_DEL_ASIENTO, [ingresoId, String(orden)]);
+
+/** La clave de la imputación de la cobranza a sus cargos. */
+export const claveDeLaImputacionDeLaCobranzaACuenta = (ingresoId: string): string =>
+  uuidV5DeLista(ESPACIO_DE_LA_IMPUTACION, [ingresoId]);
+
+/** La clave del espejo del asiento `orden` al anular la cobranza con el pedido `clave`. */
+export const claveDeLaAnulacionDeLaCobranzaACuenta = (clave: string, orden: number): string =>
+  uuidV5DeLista(ESPACIO_DE_LA_ANULACION, [clave, String(orden)]);
+
+/** La clave de una aplicación (o de deshacerla) del saldo a favor: derivada de la clave del pedido. */
+export const claveDeLaAplicacion = (clave: string): string =>
+  uuidV5DeLista(ESPACIO_DE_LA_APLICACION, [clave]);

@@ -3094,6 +3094,45 @@
       "decision": "DEC-IDE-002"
     }
   },
+  "roles.accion.cuenta_corriente.cobrar_a_cuenta": {
+    "porDefecto": "Cobrar a cuenta a un cliente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
+  "roles.accion.cuenta_corriente.aplicar_saldo_a_favor": {
+    "porDefecto": "Aplicar el saldo a favor de un cliente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
+  "roles.accion.cuenta_corriente.anular_cobranza_a_cuenta": {
+    "porDefecto": "Anular una cobranza a cuenta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
   "roles.accion.transformaciones.ver": {
     "porDefecto": "Ver las órdenes de producción",
     "usos": [

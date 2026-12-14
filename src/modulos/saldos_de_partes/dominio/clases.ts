@@ -77,7 +77,7 @@ export const CLASES_DE_ASIENTO: readonly ClaseDeAsiento[] = [
     exigeDetalle: true,
     admiteVencimiento: false,
   },
-  // A_COBRAR (clientes): las tres de v1, que siembra la migración 0106 (CC-1). Las demás (crédito a favor, nota de crédito de venta) nacen cerradas y las siembra CC-6.
+  // A_COBRAR (clientes): las tres de v1, que siembra la migración 0106 (CC-1), y el crédito a favor y la seña, que siembra 0182 (T1b). La nota de crédito de venta sigue cerrada.
   {
     sentido: "A_COBRAR",
     clase: "CARGO_DE_VENTA_A_CUENTA",
@@ -97,6 +97,22 @@ export const CLASES_DE_ASIENTO: readonly ClaseDeAsiento[] = [
     clase: "AJUSTE_DE_SALDO",
     signo: "±",
     exigeDetalle: true,
+    admiteVencimiento: false,
+  },
+  // T1b (0182): lo que el cliente pagó de más queda a su favor; admite vencimiento (lo pone quien lo registra).
+  {
+    sentido: "A_COBRAR",
+    clase: "CREDITO_A_FAVOR",
+    signo: "-",
+    exigeDetalle: false,
+    admiteVencimiento: true,
+  },
+  // T1b (0182; P-V3-1 = A, dueño 14/12/2026): la seña de una reserva, sin vencimiento (lo impone la base).
+  {
+    sentido: "A_COBRAR",
+    clase: "SENA",
+    signo: "-",
+    exigeDetalle: false,
     admiteVencimiento: false,
   },
 ];
