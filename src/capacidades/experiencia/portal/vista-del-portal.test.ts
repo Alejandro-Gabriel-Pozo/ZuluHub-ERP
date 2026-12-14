@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PortalPublicado } from "../../../puertos/portal-publico";
+import { texto } from "../../vocabulario/vocabulario";
+import { metadatosDePagina } from "../metadatos";
 import { armarVistaDelPortal, type RutasDeImagenDelPortal } from "./vista-del-portal";
 
 const TEXTOS = {
@@ -321,5 +323,27 @@ describe("armarVistaDelPortal", () => {
       "/portal/CODIGO/logo/5.webp",
     );
     expect(armarVistaDelPortal(PORTAL, TEXTOS, SIN_IMAGENES).logo).toBeNull();
+  });
+});
+
+describe("título de la página y título visible (DEC-CAT-053)", () => {
+  it("la página se titula «Cartas de {sitio}» y el h1 sigue siendo el título del portal, sin cambios", () => {
+    const vista = armarVistaDelPortal(PORTAL, TEXTOS, SIN_IMAGENES);
+    const m = metadatosDePagina({
+      pagina: {
+        tipo: "PORTAL",
+        tituloDePagina: texto({}, "portal.titulo_de_pagina", { sitio: "Hoteles del Neuquén" }),
+        linea: vista.lineaSuperior,
+        lugares: vista.tarjetas.map((t) => t.nombre),
+      },
+      sitio: "Hoteles del Neuquén",
+      host: "carta.ejemplo.com.ar",
+      ruta: "/portal/CODIGO",
+      superficieIndexable: true,
+      imagen: null,
+    });
+    expect(m.titulo).toBe("Cartas de Hoteles del Neuquén");
+    expect(vista.titulo).toBe("Elegí dónde ir");
+    expect(vista.lineaSuperior).toBe("Nuestros locales");
   });
 });

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-053",
+  "fecha": "2026-12-14",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "El título de la página del portal público (<title>, og:title y twitter:title) es «Cartas de {sitio}», con el nombre del sitio de la marca. Lo que se ve en la página (la línea superior y el título debajo del nombre de la empresa) no cambia.",
+  "que_cambia": "Texto nuevo portal.titulo_de_pagina en el vocabulario del portal; la rama PORTAL de metadatos.ts usa ese título en vez de «{título del portal} · {sitio}». Sin columna ni opción nueva: es igual para todas las empresas. Descripción, indexación y canónica sin cambios.",
+  "donde": "Dueño, 14/12/2026, vía el orquestador: «Sí, cambiá el título del portal pero eso no tiene que cambiar el que va debajo del nombre de la empresa»; metadatos.ts, textos-del-portal.ts, servidor/portal-publico.ts y la página del portal."
+}

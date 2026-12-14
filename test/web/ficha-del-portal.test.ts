@@ -46,6 +46,8 @@ describe("ficha de la pantalla «Portal»", () => {
       ["portal.volver", "← PORTAL"],
       ["portal.linea_por_defecto", "Nuestros restaurantes"],
       ["portal.titulo_por_defecto", "Hacé clic en el restaurante"],
+      // El título de la página (`<title>` y compartir), no el h1: lo decidió el dueño el 14/12/2026 (DEC-CAT-053).
+      ["portal.titulo_de_pagina", "Cartas de {sitio}"],
     ];
     for (const [clave, texto] of nuevos) {
       const definicion = (
@@ -54,7 +56,11 @@ describe("ficha de la pantalla «Portal»", () => {
       expect(definicion?.porDefecto, clave).toBe(texto);
       // Las dos etiquetas del Aspecto las decidió el dueño el 01/12/2026 (DEC-CAT-013); el resto, la maqueta (DEC-CAT-008).
       const decision =
-        clave === "portal.linea" || clave === "portal.tit" ? "DEC-CAT-013" : "DEC-CAT-008";
+        clave === "portal.linea" || clave === "portal.tit"
+          ? "DEC-CAT-013"
+          : clave === "portal.titulo_de_pagina"
+            ? "DEC-CAT-053"
+            : "DEC-CAT-008";
       expect(definicion?.fuente, clave).toEqual({ decision });
     }
     expect(

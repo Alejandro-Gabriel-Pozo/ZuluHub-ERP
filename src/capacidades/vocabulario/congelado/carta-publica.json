@@ -176,6 +176,20 @@
       "decision": "DEC-CAT-008"
     }
   },
+  "portal.titulo_de_pagina": {
+    "porDefecto": "Cartas de {sitio}",
+    "marcadores": ["sitio"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/servidor/portal-publico.ts",
+        "nombre": "portalParaLaPantalla"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-053"
+    }
+  },
   "catalogo.carta.no_ofrecer": {
     "porDefecto": "No ofrecer hoy",
     "usos": [
