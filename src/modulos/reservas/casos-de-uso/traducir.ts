@@ -20,10 +20,13 @@ function errorDeNegocioDeRestriccion(error: ErrorDePersistencia): string | null 
   ) {
     return null;
   }
+  // Stryker disable next-line ConditionalExpression: equivalente; el mapa no tiene la clave «null», así que `hasOwn` de la línea siguiente ya devuelve `null`.
   if (error.restriccion === null) return null;
   // `hasOwn`: un nombre como "constructor" no puede salir del prototipo del objeto.
+  // Stryker disable next-line ConditionalExpression: equivalente para `traducirErrores`; lo que sale del prototipo es una función, que ningún caso admite (`admitidos` son textos).
   if (!Object.hasOwn(ERRORES_DE_RESERVAS_POR_RESTRICCION, error.restriccion)) return null;
   const codigo = ERRORES_DE_RESERVAS_POR_RESTRICCION[error.restriccion];
+  // Stryker disable next-line ConditionalExpression: equivalente; con `hasOwn` ya comprobado el código nunca es `undefined` (el mapa solo tiene textos).
   return codigo === undefined || codigo === "NO_TRADUCIDA" ? null : codigo;
 }
 

@@ -40,6 +40,7 @@ export function nochesDeLaDisponibilidad(
   for (let i = 0; i < cantidad; i += 1) {
     const noche = sumarDiasCiviles(d.valor, i);
     // Nunca falla: las dos puntas ya son fechas del módulo (2000 a 2200).
+    // Stryker disable next-line ConditionalExpression,StringLiteral: equivalente; rama inalcanzable (sumar de 0 a 61 días a una fecha de 2000 a 2200 siempre da una fecha).
     if (!noche.ok) return err("FECHA_INVALIDA");
     noches.push(noche.valor);
   }
@@ -84,6 +85,7 @@ function tipoDeLaNoche(
 ): string | null {
   let elegida: Readonly<{ tipoId: string; vigenteDesde: string }> | null = null;
   for (const a of asignaciones) {
+    // Stryker disable next-line EqualityOperator: equivalente; la base no admite dos asignaciones de la misma habitación con la misma fecha (`categoria_del_recurso_vigencia_uk`, 0168).
     if (a.vigenteDesde <= noche && (elegida === null || a.vigenteDesde > elegida.vigenteDesde)) {
       elegida = a;
     }
@@ -105,8 +107,10 @@ export function habitacionesPorNoche(
   }
   const filas: HabitacionPorNoche[] = [];
   for (const h of habitaciones) {
+    // Stryker disable next-line ArrayDeclaration: equivalente; un texto de relleno no tiene `desde` y el filtro de abajo lo descarta (`undefined <= noche` es falso).
     const propias = porHabitacion.get(h.id) ?? [];
     const porNoche = noches.map((noche): NocheDeLaHabitacion | null => {
+      // Stryker disable next-line ConditionalExpression: equivalente; comparar una fecha en texto con `null` da falso (`"2027-01-10" >= null`), igual que la guarda.
       if (noche < h.activoDesde || (h.inactivoDesde !== null && noche >= h.inactivoDesde)) {
         return null;
       }

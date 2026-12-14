@@ -1,0 +1,7 @@
+{
+  "grupo": "reservas (dominio: habitaciones, disponibilidad, bloqueos, vigencia y huésped)",
+  "archivos": "src/modulos/reservas/dominio/habitaciones.ts,src/modulos/reservas/dominio/disponibilidad.ts,src/modulos/reservas/dominio/bloqueos.ts,src/modulos/reservas/dominio/vigencia.ts,src/modulos/reservas/dominio/huesped-recurrente.ts",
+  "minutos": 3,
+  "pruebas": "src/modulos/reservas/dominio",
+  "nivel": "SERVIDOR"
+}

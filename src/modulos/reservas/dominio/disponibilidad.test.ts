@@ -168,6 +168,7 @@ describe("habitacionesPorNoche", () => {
       [],
     );
     expect(fila?.porNoche.map((n) => n?.tipoId ?? null)).toEqual([null, "T1", "T2", "T2"]);
+    expect(fila?.porNoche[0]).toBeNull();
   });
 
   it("la fecha de entrada de un cambio de tipo es la primera noche del tipo nuevo", () => {
@@ -230,6 +231,28 @@ describe("cuposPorTipo", () => {
     const cupos = cuposPorTipo(NOCHES.length, filas);
     expect(cupos.get("T1")?.map((c) => c.total)).toEqual([1, 1, 0, 0]);
     expect(cupos.get("T2")?.map((c) => c.total)).toEqual([0, 0, 1, 1]);
+  });
+
+  it("las noches en que una habitación no se ofrece no cuentan para ningún tipo", () => {
+    const filas = habitacionesPorNoche(
+      NOCHES,
+      [hab("h1", { activoDesde: "2027-01-12" }), hab("h2")],
+      [],
+    );
+    expect(
+      cuposPorTipo(NOCHES.length, filas)
+        .get("T1")
+        ?.map((c) => c.total),
+    ).toEqual([1, 1, 2, 2]);
+  });
+
+  it("solo cuenta las primeras `cantidadDeNoches` noches de cada fila", () => {
+    const filas = habitacionesPorNoche(NOCHES, [hab("h1")], []);
+    expect(
+      cuposPorTipo(2, filas)
+        .get("T1")
+        ?.map((c) => c.libres),
+    ).toEqual([1, 1]);
   });
 
   it("sin habitaciones no hay tipos", () => {
