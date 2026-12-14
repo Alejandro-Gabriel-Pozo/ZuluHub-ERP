@@ -25,10 +25,10 @@ import {
 import {
   VARIABLE_CLAVE_CONTEXTO,
   VARIABLE_DEL_TOKEN_DE_LA_CONSOLA,
-  leerConsolaDeCliente,
   leerTokenDeVercel,
   type VariableRemota,
 } from "../src/adaptadores/vercel/plan-de-variables";
+import { leerConsolaDeCliente } from "../src/adaptadores/vercel/consolas-de-clientes";
 import {
   GOOGLE_CLIENT_ID_PLATAFORMA,
   GOOGLE_CLIENT_SECRET_PLATAFORMA,

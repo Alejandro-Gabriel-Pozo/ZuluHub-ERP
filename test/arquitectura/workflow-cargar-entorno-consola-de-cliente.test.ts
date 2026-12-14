@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ROLES_DE_LA_CONSOLA_DE_CLIENTE } from "../../src/adaptadores/postgres/consola-de-plataforma";
-import { CLIENTES_CON_CONSOLA } from "../../src/adaptadores/vercel/plan-de-variables";
+import { CLIENTES_CON_CONSOLA } from "../../src/adaptadores/vercel/consolas-de-clientes";
 
 /**
  * `cargar-entorno-consola-de-cliente.yml` (octava excepción de CLAUDE.md, «Ninguna sesión escribe en la base production»; dueño, 14/12/2026, «Si»: consola de HDN de solo lectura):

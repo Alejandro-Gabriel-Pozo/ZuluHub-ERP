@@ -6,10 +6,10 @@ import {
   VARIABLE_DEL_TOKEN,
   VARIABLE_DEL_TOKEN_DE_LA_CONSOLA,
   esIdDeProyectoDeVercel,
-  leerConsolaDeCliente,
   leerPedidoDeVercel,
   leerTokenDeVercel,
 } from "../src/adaptadores/vercel/plan-de-variables";
+import { leerConsolaDeCliente } from "../src/adaptadores/vercel/consolas-de-clientes";
 
 /**
  * Lo que rodea al despliegue de la web de un CLIENTE (`desplegar-cliente.yml`; PRIMER-DESPLIEGUE.md, H.5). El despliegue en sí lo hace la CLI de Vercel (versión fija en el workflow); acá

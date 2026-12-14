@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   CARACTERES_DISTINTOS_PEDIDOS,
-  CLIENTES_CON_CONSOLA,
-  DOMINIO_DE_LAS_CONSOLAS,
   VARIABLE_DEL_TOKEN_DE_LA_CONSOLA,
   esIdDeProyectoDeVercel,
-  leerConsolaDeCliente,
   EQUIPO_DE_VERCEL,
   NOMBRE_DE_LA_CADENA_DE_DUENO,
   PROYECTO_DE_VERCEL,
@@ -29,6 +26,11 @@ import {
   sobraEnVercel,
   type VariableRemota,
 } from "./plan-de-variables";
+import {
+  leerConsolaDeCliente,
+  CLIENTES_CON_CONSOLA,
+  DOMINIO_DE_LAS_CONSOLAS,
+} from "./consolas-de-clientes";
 
 function variable(parcial: Partial<VariableRemota> & { key: string }): VariableRemota {
   return {
