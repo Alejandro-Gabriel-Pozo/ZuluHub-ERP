@@ -52,8 +52,8 @@ BEGIN
      OR to_regclass('public.linea_cuenta') IS NULL OR to_regclass('public.linea_copiada') IS NULL
      OR to_regprocedure('public.solo_insercion()') IS NULL OR to_regprocedure('public.empresa_operable(uuid)') IS NULL
      OR to_regprocedure('public.app_persona_id()') IS NULL OR to_regprocedure('public.app_empresa_id()') IS NULL
-     OR to_regprocedure('public.texto_de_catalogo_valido(text, integer)') IS NULL OR to_regprocedure('public.uuidv7()') IS NULL THEN
-    RAISE EXCEPTION 'los combos requieren 0001, 0025, 0028, 0036 y 0038 aplicadas antes (producto, precios, opciones, línea de la cuenta y copias del salón)'
+     OR to_regprocedure('public.texto_de_catalogo_valido(text, integer)') IS NULL OR to_regprocedure('pg_catalog.uuidv7()') IS NULL THEN
+    RAISE EXCEPTION 'los combos requieren 0001, 0025, 0028, 0036 y 0038 aplicadas antes (producto, precios, opciones, línea de la cuenta y copias del salón) y Postgres 18 (uuidv7)'
       USING ERRCODE = '55000';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
@@ -441,7 +441,12 @@ DECLARE
   v_version uuid;
   v_declarados smallint;
 BEGIN
-  v_version := CASE WHEN TG_TABLE_NAME = 'version_de_conjunto' THEN NEW.id ELSE NEW.version_id END;
+  -- Con IF y no con CASE: PL/pgSQL arma la expresión entera y `NEW.id` no existe en la fila de un lugar (ni `NEW.version_id` en la de una versión).
+  IF TG_TABLE_NAME = 'version_de_conjunto' THEN
+    v_version := NEW.id;
+  ELSE
+    v_version := NEW.version_id;
+  END IF;
   SELECT v.componentes INTO v_declarados FROM public.version_de_conjunto v WHERE v.id = v_version AND v.empresa_id = NEW.empresa_id;
   IF (SELECT count(*) FROM public.componente_de_conjunto c WHERE c.version_id = v_version AND c.empresa_id = NEW.empresa_id) <> v_declarados
      OR EXISTS (SELECT 1 FROM public.componente_de_conjunto c
@@ -530,7 +535,12 @@ DECLARE
   v_version uuid;
   v_origen uuid;
 BEGIN
-  v_linea := CASE WHEN TG_TABLE_NAME = 'linea_cuenta' THEN NEW.id ELSE NEW.linea_id END;
+  -- Con IF y no con CASE (ver `conjunto_version_cuadra`).
+  IF TG_TABLE_NAME = 'linea_cuenta' THEN
+    v_linea := NEW.id;
+  ELSE
+    v_linea := NEW.linea_id;
+  END IF;
   SELECT * INTO v_l FROM public.linea_cuenta l WHERE l.id = v_linea AND l.empresa_id = NEW.empresa_id;
   IF NOT EXISTS (SELECT 1 FROM public.producto p WHERE p.id = v_l.producto_id AND p.empresa_id = v_l.empresa_id AND p.clase_de_uso = 'CONJUNTO') THEN
     IF TG_TABLE_NAME = 'linea_cuenta' THEN
