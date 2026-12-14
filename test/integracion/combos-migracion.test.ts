@@ -327,7 +327,8 @@ describe.skipIf(base === null)("migración 0181: combos (SQL directo)", () => {
         d.variante?.opcion ?? null,
         d.variante?.version ?? null,
         d.variante === undefined || d.variante === null ? null : "Mediano",
-        randomUUID(),
+        // El mismo precio congelado en toda unidad: una copia del salón con los mismos sellos tiene que ser idéntica (C7).
+        PRECIO_ID,
         d.precio ?? "500",
         d.alicuota ?? "21",
         d.opciones ?? 0,

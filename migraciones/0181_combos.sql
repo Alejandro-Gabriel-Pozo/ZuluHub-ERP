@@ -218,6 +218,7 @@ CREATE TABLE candidato_de_componente (
   CONSTRAINT candidato_de_componente_pkey PRIMARY KEY (empresa_id, version_id, posicion, producto_id),
   CONSTRAINT candidato_destino_uk UNIQUE (version_id, posicion, producto_id, empresa_id),
   CONSTRAINT candidato_orden_uk UNIQUE (empresa_id, version_id, posicion, orden),
+  CONSTRAINT candidato_empresa_fkey FOREIGN KEY (empresa_id) REFERENCES empresa (id),
   CONSTRAINT candidato_componente_fkey FOREIGN KEY (version_id, posicion, empresa_id) REFERENCES componente_de_conjunto (version_id, posicion, empresa_id),
   CONSTRAINT candidato_producto_fkey FOREIGN KEY (producto_id, empresa_id) REFERENCES producto (id, empresa_id),
   CONSTRAINT candidato_variante_fkey FOREIGN KEY (variante_opcion_id, producto_id, empresa_id) REFERENCES opcion (id, producto_id, empresa_id),
@@ -235,6 +236,7 @@ CREATE TABLE opcion_predefinida_de_candidato (
   creado_en    timestamptz NOT NULL DEFAULT now(),
   -- A lo sumo una por grupo (C4).
   CONSTRAINT opcion_predefinida_pkey PRIMARY KEY (empresa_id, version_id, posicion, producto_id, grupo_id),
+  CONSTRAINT opcion_predefinida_empresa_fkey FOREIGN KEY (empresa_id) REFERENCES empresa (id),
   CONSTRAINT opcion_predefinida_candidato_fkey FOREIGN KEY (version_id, posicion, producto_id, empresa_id)
     REFERENCES candidato_de_componente (version_id, posicion, producto_id, empresa_id),
   CONSTRAINT opcion_predefinida_opcion_fkey FOREIGN KEY (opcion_id, producto_id, empresa_id) REFERENCES opcion (id, producto_id, empresa_id)
@@ -276,6 +278,7 @@ CREATE TABLE linea_cuenta_componente (
   creado_en                     timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT linea_cuenta_componente_pkey PRIMARY KEY (empresa_id, linea_id, posicion, unidad),
   CONSTRAINT linea_componente_destino_uk UNIQUE (linea_id, posicion, unidad, empresa_id),
+  CONSTRAINT linea_componente_empresa_fkey FOREIGN KEY (empresa_id) REFERENCES empresa (id),
   CONSTRAINT linea_componente_conjunto_fkey FOREIGN KEY (linea_id, version_id, empresa_id) REFERENCES linea_cuenta_conjunto (linea_id, version_id, empresa_id),
   CONSTRAINT linea_componente_componente_fkey FOREIGN KEY (version_id, posicion, empresa_id) REFERENCES componente_de_conjunto (version_id, posicion, empresa_id),
   CONSTRAINT linea_componente_producto_fkey FOREIGN KEY (producto_id, empresa_id) REFERENCES producto (id, empresa_id),
@@ -309,6 +312,7 @@ CREATE TABLE componente_de_linea_opcion (
   creado_en            timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT componente_de_linea_opcion_pkey PRIMARY KEY (empresa_id, linea_id, posicion, unidad, orden),
   CONSTRAINT componente_de_linea_opcion_uk UNIQUE (empresa_id, linea_id, posicion, unidad, opcion_id),
+  CONSTRAINT componente_opcion_empresa_fkey FOREIGN KEY (empresa_id) REFERENCES empresa (id),
   CONSTRAINT componente_opcion_componente_fkey FOREIGN KEY (linea_id, posicion, unidad, empresa_id)
     REFERENCES linea_cuenta_componente (linea_id, posicion, unidad, empresa_id),
   CONSTRAINT componente_opcion_version_fkey FOREIGN KEY (version_de_opcion_id, empresa_id) REFERENCES version_de_opcion (id, empresa_id),

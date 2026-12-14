@@ -277,6 +277,13 @@ const TABLAS_DE_NEGOCIO = [
   "contador_de_reserva", // 0176
   "figura_de_salon", // 0171
   "figura_celda", // 0171
+  "version_de_conjunto", // 0181
+  "componente_de_conjunto", // 0181
+  "candidato_de_componente", // 0181
+  "opcion_predefinida_de_candidato", // 0181
+  "linea_cuenta_conjunto", // 0181
+  "linea_cuenta_componente", // 0181
+  "componente_de_linea_opcion", // 0181
   "vinculo_de_diferencia",
   "cobertura_de_documento",
   "devolucion_a_proveedor",
@@ -648,6 +655,13 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "contador_de_reserva:SELECT", // 0176
           "figura_de_salon:SELECT", // 0171
           "figura_celda:SELECT", // 0171
+          "version_de_conjunto:SELECT", // 0181
+          "componente_de_conjunto:SELECT", // 0181
+          "candidato_de_componente:SELECT", // 0181
+          "opcion_predefinida_de_candidato:SELECT", // 0181
+          "linea_cuenta_conjunto:SELECT", // 0181
+          "linea_cuenta_componente:SELECT", // 0181
+          "componente_de_linea_opcion:SELECT", // 0181
           "vinculo_de_cobro_de_venta_cargada:SELECT", // 0157
           "vinculo_de_diferencia:SELECT",
           "cobertura_de_documento:SELECT",
@@ -2346,6 +2360,73 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["empresa_id", "sucursal_id", "figura_id", "columna", "fila"].map(
             (c) => `figura_celda.${c}`,
           ),
+          // 0181: combos (contenido versionado y sellos de la línea), solo inserción y por columna
+          ...[
+            "id",
+            "empresa_id",
+            "producto_id",
+            "numero",
+            "componentes",
+            "creada_por",
+            "creada_en",
+          ].map((c) => `version_de_conjunto.${c}`),
+          ...[
+            "empresa_id",
+            "version_id",
+            "posicion",
+            "tipo",
+            "cantidad",
+            "producto_id",
+            "variante_opcion_id",
+            "seccion_de_carta_id",
+            "candidatos",
+          ].map((c) => `componente_de_conjunto.${c}`),
+          ...[
+            "empresa_id",
+            "version_id",
+            "posicion",
+            "producto_id",
+            "orden",
+            "variante_opcion_id",
+            "opciones_predefinidas",
+          ].map((c) => `candidato_de_componente.${c}`),
+          ...["empresa_id", "version_id", "posicion", "producto_id", "grupo_id", "opcion_id"].map(
+            (c) => `opcion_predefinida_de_candidato.${c}`,
+          ),
+          ...["empresa_id", "linea_id", "producto_id", "version_id"].map(
+            (c) => `linea_cuenta_conjunto.${c}`,
+          ),
+          ...[
+            "empresa_id",
+            "linea_id",
+            "version_id",
+            "posicion",
+            "unidad",
+            "producto_id",
+            "descripcion",
+            "nombre_de_cocina",
+            "variante_opcion_id",
+            "variante_version_de_opcion_id",
+            "variante_nombre",
+            "precio_id",
+            "precio_de_lista",
+            "moneda",
+            "alicuota",
+            "opciones",
+          ].map((c) => `linea_cuenta_componente.${c}`),
+          ...[
+            "empresa_id",
+            "linea_id",
+            "posicion",
+            "unidad",
+            "orden",
+            "opcion_id",
+            "version_de_opcion_id",
+            "grupo_id",
+            "nombre_de_grupo",
+            "nombre",
+            "clase",
+          ].map((c) => `componente_de_linea_opcion.${c}`),
           ...[
             "id",
             "empresa_id",
