@@ -21,8 +21,8 @@ const HOST_DE_LANDING = "www.plataforma.test";
 
 const estado = vi.hoisted(() => ({
   /** Lo que la lectura devuelve, por empresa dueña del host (como el real: el host compartido no lista nada). */
-  cartasPorEmpresa: {} as Record<string, readonly CartaDeLaLista[]>,
-  portalPorEmpresa: {} as Record<string, string>,
+  cartasPorEmpresa: {},
+  portalPorEmpresa: {},
   portalDeLaMarca: null as string | null,
   pedidos: [] as AlcanceDelHost[],
 }));
