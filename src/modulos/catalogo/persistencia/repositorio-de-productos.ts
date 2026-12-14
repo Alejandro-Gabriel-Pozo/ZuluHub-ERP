@@ -136,6 +136,11 @@ export function aSeccion(f: {
   };
 }
 
+/**
+ * Un combo (clase CONJUNTO, 0181, DEC-CAT-053) NO es un producto común: estos caminos (leer, bloquear, listar, editar la ficha, activar, cambiar clase, forma de venta
+ * u opciones) no lo ven ni lo tocan y responden como si no existiera. Lo leen y lo escriben solo los casos de uso de combos (`repositorio-de-conjuntos.ts`).
+ * Previene: editar la ficha de un combo como si fuera un plato, darle grupos de opciones o listarlo entre los productos.
+ */
 export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): RepositorioDeProductos {
   return {
     async bloquear(empresa, id) {
@@ -144,6 +149,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
         .selectFrom("producto")
         .selectAll()
         .where("empresa_id", "=", empresa)
+        .where("clase_de_uso", "<>", "CONJUNTO")
         .where("id", "=", id)
         .forUpdate()
         .executeTakeFirst();
@@ -155,6 +161,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
         .selectFrom("producto")
         .selectAll()
         .where("empresa_id", "=", empresa)
+        .where("clase_de_uso", "<>", "CONJUNTO")
         .where("id", "=", id)
         .executeTakeFirst();
       return fila === undefined ? null : aProducto(fila);
@@ -197,6 +204,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
         .updateTable("producto")
         .set({ ...columnasDeFicha(ficha), falta_completar: false })
         .where("empresa_id", "=", empresa)
+        .where("clase_de_uso", "<>", "CONJUNTO")
         .where("id", "=", id)
         .where("version", "=", versionEsperada)
         .returningAll()
@@ -210,6 +218,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
         .updateTable("producto")
         .set({ activo })
         .where("empresa_id", "=", empresa)
+        .where("clase_de_uso", "<>", "CONJUNTO")
         .where("id", "=", id)
         .returningAll()
         .executeTakeFirst();
@@ -220,6 +229,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
         .updateTable("producto")
         .set({ clase_de_uso: clase })
         .where("empresa_id", "=", empresa)
+        .where("clase_de_uso", "<>", "CONJUNTO")
         .where("id", "=", id)
         .returningAll()
         .executeTakeFirst();
@@ -234,6 +244,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
           porciones_ofrecidas: [...porciones],
         })
         .where("empresa_id", "=", empresa)
+        .where("clase_de_uso", "<>", "CONJUNTO")
         .where("id", "=", id)
         .returningAll()
         .executeTakeFirst();
@@ -244,6 +255,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
         .updateTable("producto")
         .set({ version_de_opciones: sql`version_de_opciones + 1` })
         .where("empresa_id", "=", empresa)
+        .where("clase_de_uso", "<>", "CONJUNTO")
         .where("id", "=", id)
         .returningAll()
         .executeTakeFirst();
@@ -262,7 +274,11 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
       return r.rows[0]?.hay === true;
     },
     async listar(empresa, filtro) {
-      let consulta = db.selectFrom("producto").selectAll().where("empresa_id", "=", empresa);
+      let consulta = db
+        .selectFrom("producto")
+        .selectAll()
+        .where("empresa_id", "=", empresa)
+        .where("clase_de_uso", "<>", "CONJUNTO");
       if (filtro.texto !== undefined && filtro.texto !== "") {
         consulta = consulta.where(nombreContiene("nombre_clave", filtro.texto));
       }
