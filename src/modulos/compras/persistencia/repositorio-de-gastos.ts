@@ -1,7 +1,7 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { ComprasDb } from "./esquema";
-import { imputacionVigenteFueraDelAlcance } from "./alcance-de-comprobantes";
+import { imputacionVigenteTocaElAlcance } from "./alcance-de-comprobantes";
 import { esUuid } from "./filas";
 
 /**
@@ -191,8 +191,8 @@ export function crearRepositorioDeGastos(db: Kysely<ComprasDb>): RepositorioDeGa
       }
       if (filtro.alcance !== null) {
         const ids = filtro.alcance;
-        // Solo los gastos cuya imputación VIGENTE (la del último ajuste o, si no hubo, la original) cae TODA en el alcance.
-        consulta = consulta.where(sql<boolean>`not ${imputacionVigenteFueraDelAlcance(ids)}`);
+        // Los gastos cuya imputación VIGENTE (la del último ajuste o, si no hubo, la original) toca al menos una sucursal del alcance (ver, DEC-COM-177).
+        consulta = consulta.where(imputacionVigenteTocaElAlcance(ids));
       }
       const filas = await consulta
         .orderBy(sql`c.fecha_negocio`, "desc")
