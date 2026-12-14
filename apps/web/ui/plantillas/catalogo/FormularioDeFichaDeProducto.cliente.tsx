@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { leerDireccionPegada } from "../../../../../src/capacidades/activos/direccion-externa";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import type { CodigoDeProduccion } from "../../../../../src/capacidades/experiencia/respuesta-de-produccion";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
@@ -33,7 +34,7 @@ export type PropsDeFormularioDeFichaDeProducto = Readonly<{
 }>;
 
 /** Los campos del formulario a los que un error puede apuntarse (los que muestran su propio error). */
-const CAMPOS = ["nombre", "codigo", "codigoDeBarras", "alicuota"];
+const CAMPOS = ["nombre", "codigo", "codigoDeBarras", "alicuota", "foto"];
 
 /** El código del aviso «hay cuentas abiertas con este plato» (DEC-PRO-004): no es un fallo, la persona confirma y se reenvía. */
 const CODIGO_DE_AVISO = "PRODUCCION_CUENTAS_ABIERTAS" satisfies CodigoDeProduccion;
@@ -51,10 +52,12 @@ function SoloLectura({ etiqueta, valor }: Readonly<{ etiqueta: string; valor: st
 }
 
 /**
- * Los datos de un producto (maqueta `productos.html`, solapa «Datos»): la clase y la unidad, solo a la vista; y el nombre, el nombre de cocina, los códigos, la alícuota y la sección
- * para editar, en ese orden (cocina, alícuota y sección solo si el producto se vende). La validez la decide el servidor: acá no se valida nada. Un error que apunta a un campo se
+ * Los datos de un producto (maqueta `productos.html`, solapa «Datos»): la clase y la unidad, solo a la vista; y el nombre, el nombre de cocina, los códigos, la alícuota, la sección y la
+ * foto de la carta en línea (DEC-CAT-044) para editar, en ese orden (cocina, alícuota, sección y foto solo si el producto se vende). La validez la decide el servidor: acá solo se avisa si
+ * la dirección pegada de la foto no tiene la forma de Cloudinary (mismo aviso que el logo y la portada de la carta); el resto no se valida. Un error que apunta a un campo se
  * asocia a ese campo (`aria-describedby`); el resto sale debajo con el patrón común. Un desplegable apagado (lo guardado no está entre las opciones) no se manda: el servidor
- * conserva lo guardado. Repetir el envío no duplica: lo evita la regla de repetición del caso de uso; el botón solo ignora el segundo toque.
+ * conserva lo guardado. El checkbox «Mostrar en la carta» no viaja como casilla nativa (una destildada no manda nada): se manda siempre que hay una foto, como «true» o «false»
+ * (mismo patrón que el portal). Repetir el envío no duplica: lo evita la regla de repetición del caso de uso; el botón solo ignora el segundo toque.
  */
 export function FormularioDeFichaDeProducto({
   ficha,
@@ -64,8 +67,12 @@ export function FormularioDeFichaDeProducto({
 }: PropsDeFormularioDeFichaDeProducto) {
   // Con cuentas abiertas que tienen el plato, encender el stock propio vuelve con un aviso: el botón pasa a «Confirmar» y reenvía con `confirmarCuentasAbiertas=1`. Cambiar cualquier dato descarta la confirmación.
   const [avisado, setAvisado] = useState(false);
+  const [foto, setFoto] = useState(ficha.foto?.valor ?? "");
+  const [fotoVisible, setFotoVisible] = useState(ficha.fotoVisible?.valor ?? true);
   const conAviso: AccionDeFormulario = async (previo, datos) => {
     if (avisado) datos.set("confirmarCuentasAbiertas", "1");
+    // El checkbox no es una casilla nativa (ver el comentario de arriba): se manda siempre que hay una foto, nunca si no.
+    if (foto.trim() !== "") datos.set("fotoVisible", fotoVisible ? "true" : "false");
     // Cuando la acción sale bien, Next redirige y el pedido no devuelve valor: por eso `| undefined`.
     const respuesta: Awaited<ReturnType<AccionDeFormulario>> | undefined = await accion(
       previo,
@@ -82,6 +89,7 @@ export function FormularioDeFichaDeProducto({
   const [alicuota, setAlicuota] = useState(ficha.alicuota?.valor ?? "");
   const [seccion, setSeccion] = useState(ficha.seccion?.valor ?? "");
   const [controlado, setControlado] = useState(controlDeStock?.marcada ?? false);
+  const fotoMalEscrita = foto.trim() !== "" && !leerDireccionPegada(foto).ok;
   // El valor que la persona pidió y espera confirmación; `null` sin diálogo. La casilla no cambia hasta confirmar.
   const [porConfirmar, setPorConfirmar] = useState<boolean | null>(null);
   const confirmacion = ficha.confirmacionDelControlDeStock;
@@ -187,6 +195,51 @@ export function FormularioDeFichaDeProducto({
                 {ficha.enlaceDeSecciones.texto}
               </a>
             )}
+            {ficha.foto === null ? null : (
+              <Pila separacion={2}>
+                <Campo
+                  dato="foto-de-producto"
+                  etiqueta={ficha.foto.etiqueta}
+                  nombre="foto"
+                  valor={foto}
+                  alCambiar={(valor) => {
+                    setAvisado(false);
+                    setFoto(valor);
+                  }}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  error={
+                    errorDe("foto") ?? (fotoMalEscrita ? ficha.foto.direccionNoSirve : undefined)
+                  }
+                />
+                {foto === "" ? null : (
+                  <>
+                    <Boton
+                      variante="secundaria"
+                      alTocar={() => {
+                        setAvisado(false);
+                        setFoto("");
+                        setFotoVisible(true);
+                      }}
+                    >
+                      {ficha.foto.quitar}
+                    </Boton>
+                    {ficha.fotoVisible === null ? null : (
+                      <Casilla
+                        dato="foto-visible-de-producto"
+                        etiqueta={ficha.fotoVisible.etiqueta}
+                        nombre="fotoVisibleCasilla"
+                        marcada={fotoVisible}
+                        alCambiar={(valor) => {
+                          setAvisado(false);
+                          setFotoVisible(valor);
+                        }}
+                      />
+                    )}
+                  </>
+                )}
+              </Pila>
+            )}
             {controlDeStock === null || ficha.etiquetaDelControlDeStock === null ? null : (
               <Casilla
                 dato="control-de-stock-de-producto"
@@ -203,7 +256,7 @@ export function FormularioDeFichaDeProducto({
               />
             )}
             {sinCampo ? <ErrorDeRespuesta error={error} /> : null}
-            {puedeGuardar ? (
+            {puedeGuardar && !fotoMalEscrita ? (
               <BotonDeEnvio>
                 {avisado && confirmacion !== null ? confirmacion.confirmar : ficha.guardar}
               </BotonDeEnvio>

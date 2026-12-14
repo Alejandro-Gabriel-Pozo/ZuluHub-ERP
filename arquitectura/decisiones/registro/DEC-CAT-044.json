@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-044",
+  "fecha": "2026-12-13",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Foto por plato: miniatura en la fila, tarjeta al tocarla (foto, nombre, precio, descripción). Sin foto: fila de solo texto, como hoy. Se carga por dirección de Cloudinary, con visible/oculta propio.",
+  "que_cambia": "Seis columnas nuevas en `producto` (foto_* y foto_visible); dato `foto-de-producto` reusa `direccion-externa.ts` (como el logo y la portada); checkbox «Mostrar en la carta»; la tarjeta solo abre con foto cargada.",
+  "donde": "Maqueta del dueño 11/12/2026 (artifact 2BAMQKgAeMMJvrpFQg2uZy); decisión de Cloudinary del dueño 12/12/2026; confirmación del orquestador 13/12/2026 (migración 0179, checkbox, aviso genérico)"
+}

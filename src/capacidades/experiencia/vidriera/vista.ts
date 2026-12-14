@@ -1,15 +1,17 @@
 import type { ImporteJson } from "../../../primitivas/dinero/importe";
 import type {
   VidrieraPublicada,
-  FotoPublicada,
+  FotoDeProducto,
   ProductoPublicado,
 } from "../../../puertos/vidriera-publica";
+import { ANCHO_DE_LA_FOTO_DE_TARJETA } from "../../activos/proveedores-de-imagen";
 import { CARA_POR_DEFECTO, type CaraDeVidriera } from "./caras";
 import { COLOR_POR_DEFECTO_DE_LA_CARTA } from "./color-de-la-carta";
 import { direccionesDeVidriera, slugDeNombre } from "./direccion";
 import { modeloEfectivo, type ModeloDeVidriera } from "./modelos";
 import { rutaDelLogoServido } from "./logo-publico";
 import { rutaDeLaPortadaServida } from "./portada-publica";
+import { rutaDeLaFotoDelProducto } from "./foto-publica";
 import { enlaceDeLaRed } from "../../../primitivas/texto/redes-de-carta";
 import { temaDeLaCarta, type TemaDeLaCarta } from "./tema-de-la-carta";
 import { LARGO_MAXIMO_DEL_NOMBRE_DE_ELECCION } from "../../../primitivas/texto/nombre-de-eleccion";
@@ -203,13 +205,23 @@ function guarnicionDe(lista: ListaDePrecios, plantillaDeAEleccion: string | null
   return grupo === undefined ? null : lineaDeGuarnicion(grupo, plantillaDeAEleccion);
 }
 
-function fotoParaLaVista(foto: FotoPublicada | null, nombre: string): VistaDeFoto | null {
-  if (foto === null || foto.estado !== "VISIBLE") return null;
+/**
+ * La foto de un producto, servida desde la propia carta (`rutaDeLaFotoDelProducto`, DEC-CAT-044): `armarVidrieraPublicada` ya anuló la foto de una cuenta que la empresa no declaró (o
+ * retiró, misma regla que el logo), así que acá solo falta mirar si la empresa la tilda visible (`foto.visible`, aparte del «Ocultar» del producto) y armar la ruta con el segmento de ESTE
+ * producto (§3.3, para que dos productos que chocan pidan la foto correcta).
+ */
+function fotoParaLaVista(
+  foto: FotoDeProducto | null,
+  nombre: string,
+  rutaPublica: string,
+  segmento: string,
+): VistaDeFoto | null {
+  if (foto === null || !foto.visible) return null;
   return {
-    direccion: foto.direccion,
+    direccion: rutaDeLaFotoDelProducto(rutaPublica, segmento, foto.partes.version),
     alt: foto.alt ?? `Foto de ${nombre}`,
-    ancho: foto.ancho,
-    alto: foto.alto,
+    ancho: ANCHO_DE_LA_FOTO_DE_TARJETA,
+    alto: Math.round(ANCHO_DE_LA_FOTO_DE_TARJETA * (3 / 4)),
   };
 }
 
@@ -255,7 +267,7 @@ function productoParaLaVista(
     tamanos: lista.tamanos.map((t) => ({ nombre: t.nombre, precio: formatearImporte(t.precio) })),
     obligatorios: lista.obligatorios.map(grupoParaLaVista),
     adicionales: lista.adicionales.map(grupoParaLaVista),
-    foto: fotoParaLaVista(producto.foto, producto.nombre),
+    foto: fotoParaLaVista(producto.foto, producto.nombre, rutaPublica, segmento),
   };
 }
 
@@ -338,7 +350,7 @@ export function armarVistaDeVidriera(
     modelo: modeloEfectivo({
       elegido: vidriera.identidad.modelo,
       perillasEncendidas: vidriera.perillasDeModelo,
-      fotosVisibles: todos.filter((p) => p.foto?.estado === "VISIBLE").length,
+      fotosVisibles: todos.filter((p) => p.foto !== null && p.foto.visible).length,
       ahorroDeDatos,
     }),
     nombre: vidriera.nombre,

@@ -13,6 +13,7 @@ import {
 import type { AlcanceDelHost } from "../../../src/capacidades/experiencia/puerta";
 import { logoPublicoDeLaCarta } from "../../../src/capacidades/experiencia/vidriera/logo-publico";
 import { portadaPublicaDeLaCarta } from "../../../src/capacidades/experiencia/vidriera/portada-publica";
+import { fotoPublicaDelProducto } from "../../../src/capacidades/experiencia/vidriera/foto-publica";
 import type { CartaDeLaLista, VidrieraPublica } from "../../../src/puertos/vidriera-publica";
 import { tieneFormaDeNombreDeDireccion } from "../../../src/primitivas/texto/nombre-de-direccion-de-carta";
 import { web } from "./composicion";
@@ -149,6 +150,29 @@ export async function portadaDeLaVidriera(
     },
     puerta,
     codigo,
+    tramoDeVersion,
+  );
+}
+
+/**
+ * Los bytes de la foto de un producto (DEC-CAT-044), o `null` (la ruta responde un 404 neutro): la misma puerta que la página y el resto es `fotoPublicaDelProducto`.
+ * `puerta` es la resuelta para el host del pedido (S2), nunca un dato del cliente.
+ */
+export async function fotoDeProductoDeLaVidriera(
+  puerta: AlcanceDelHost,
+  codigo: string,
+  segmento: string,
+  tramoDeVersion: string,
+): Promise<Uint8Array | null> {
+  return fotoPublicaDelProducto(
+    {
+      vidriera: vidrieras(),
+      traedor: web.imagenesExternas(),
+      memoria: web.memoriaDeLogos(),
+    },
+    puerta,
+    codigo,
+    segmento,
     tramoDeVersion,
   );
 }

@@ -1,21 +1,14 @@
-import type {
-  VidrieraPublica,
-  VidrieraPublicada,
-  FotoPublicada,
-} from "../../src/puertos/vidriera-publica";
-import {
-  VIDRIERAS_DE_EJEMPLO,
-  type VidrieraDeEjemplo,
-  type ProductoDeEjemplo,
-} from "../fixtures/vidrieras";
+import type { VidrieraPublica, VidrieraPublicada } from "../../src/puertos/vidriera-publica";
+import { VIDRIERAS_DE_EJEMPLO, type VidrieraDeEjemplo } from "../fixtures/vidrieras";
 
 /**
  * Falso del puerto `VidrieraPublica`: sirve las cuatro cartas de ejemplo de `test/fixtures/vidrieras`, que son datos INVENTADOS (ningún nombre,
  * precio ni foto es de un cliente). Es solo de pruebas: la web usa el adaptador real de la composición (`web.vidrieraPublica()`, T3/T5 de la carta
  * real) y nada fuera de `test/` puede importar de acá (`test/arquitectura/sin-importar-de-test.test.ts`).
  *
- * Lo que las cartas de ejemplo no traen (el lugar, la perilla de letra y las fotos) se completa acá con datos
- * igual de inventados: la hostería parte con la letra GRANDE para poder ver la perilla del comerciante.
+ * Lo que las cartas de ejemplo no traen (el lugar y la perilla de letra) se completa acá con datos igual de inventados: la hostería parte con la
+ * letra GRANDE para poder ver la perilla del comerciante. Las fotos de ejemplo (DEC-CAT-044) ya vienen completas de la carta de ejemplo: la
+ * dirección final (ruta propia del host) la arma la vista (`armarVistaDeVidriera`), no este falso.
  */
 
 const RUBROS: Readonly<Record<VidrieraDeEjemplo["rubro"], string>> = {
@@ -34,32 +27,6 @@ const COMPLEMENTOS: Readonly<Record<string, Pick<VidrieraPublicada, "lugar" | "l
   "ejemplo-hosteria": { lugar: "Ruta 40, km 12 · cenas de 20 a 23", letraBase: "GRANDE" },
   "ejemplo-barberia": { lugar: "San Martín 230 · de martes a sábado", letraBase: "NORMAL" },
 };
-
-/** Un tono estable por nombre, para que cada foto de ejemplo sea de un color distinto. */
-function tonoDe(nombre: string): number {
-  let tono = 0;
-  for (const caracter of nombre) tono = (tono * 31 + (caracter.codePointAt(0) ?? 0)) % 360;
-  return tono;
-}
-
-/** Una "foto" de ejemplo: un bloque de color como SVG en línea (no hay archivos ni pedidos de red). */
-function bloqueDeColor(producto: ProductoDeEjemplo, ancho: number, alto: number): string {
-  const tono = tonoDe(producto.nombre);
-  const svg =
-    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${ancho} ${alto}'>` +
-    `<rect width='${ancho}' height='${alto}' fill='hsl(${tono} 38% 46%)'/></svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-}
-
-function conFotoDeEjemplo(producto: ProductoDeEjemplo): ProductoDeEjemplo {
-  const foto = producto.foto;
-  if (foto === null) return producto;
-  const reemplazo: FotoPublicada = {
-    ...foto,
-    direccion: bloqueDeColor(producto, foto.ancho, foto.alto),
-  };
-  return { ...producto, foto: reemplazo };
-}
 
 function comoVidrieraPublicada(vidriera: VidrieraDeEjemplo): VidrieraPublicada {
   const complemento = COMPLEMENTOS[vidriera.codigo] ?? {
@@ -84,10 +51,7 @@ function comoVidrieraPublicada(vidriera: VidrieraDeEjemplo): VidrieraPublicada {
     redes: { instagram: null, whatsapp: null, ubicacion: null, facebook: null },
     cuentasDeImagen: [],
     ...complemento,
-    secciones: vidriera.secciones.map((s) => ({
-      ...s,
-      productos: s.productos.map(conFotoDeEjemplo),
-    })),
+    secciones: vidriera.secciones,
   };
 }
 

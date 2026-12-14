@@ -1,3 +1,4 @@
+import type { PartesDeDireccion } from "../../../capacidades/activos/direccion-externa";
 import type { EmpresaId, SucursalId } from "../../../primitivas/identificadores/marca";
 import type { ClaseDeUso } from "./clases";
 import type {
@@ -21,6 +22,10 @@ export type Producto = Readonly<{
   descripcionEnCarta: string | null;
   codigo: string | null;
   codigoDeBarras: string | null;
+  /** La foto de la carta en línea (DEC-CAT-044), por sus partes; `null` si no tiene. */
+  foto: PartesDeDireccion | null;
+  /** Si la foto se muestra en la carta; aparte del «Ocultar» del producto. Sin foto no tiene efecto. */
+  fotoVisible: boolean;
   claseDeUso: ClaseDeUso;
   unidadBaseId: string;
   unidadDeVentaId: string;

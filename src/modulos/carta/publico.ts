@@ -37,3 +37,8 @@ export type {
   EntradaDeEditarSeccionDeCartaDeProducto,
   SalidaDeEditarSeccionDeCartaDeProducto,
 } from "./casos-de-uso/seccion-de-carta-de-producto";
+export { editarFotoDeProductoEnTx } from "./casos-de-uso/foto-de-producto";
+export type {
+  EntradaDeEditarFotoDeProducto,
+  SalidaDeEditarFotoDeProducto,
+} from "./casos-de-uso/foto-de-producto";

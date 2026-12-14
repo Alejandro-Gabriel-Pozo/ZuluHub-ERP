@@ -34,6 +34,8 @@ const producto = (
   activo: true,
   precioBase: empresa("1000"),
   grupos: [],
+  foto: null,
+  fotoVisible: true,
   ...extra,
 });
 
@@ -282,6 +284,49 @@ describe("L-1: lo que sale y en qué orden", () => {
       "Frita o al horno",
     );
     expect(todos.find((p) => p.nombre === "Flan")?.descripcion).toBeNull();
+  });
+});
+
+describe("foto por plato (DEC-CAT-044): la misma regla de defensa en profundidad que el logo y la portada", () => {
+  const foto = {
+    proveedor: "CLOUDINARY",
+    cuenta: "mi-cafe",
+    idPublico: "carta/plato",
+    version: "1712345680",
+    extension: "jpg",
+  } as const;
+  const conFoto = (fotoVisible: boolean, cuentasDeImagen: readonly string[]) =>
+    armarVidrieraPublicada(
+      ensayo({
+        productos: [producto("p-flan", "Flan", "postres", { foto, fotoVisible })],
+        cuentasDeImagen,
+      }),
+      deLaMarca(MARCA),
+    )?.secciones[0]?.productos[0]?.foto;
+
+  it("con la cuenta declarada y visible, sale con sus partes, sin alt y visible", () => {
+    expect(conFoto(true, ["mi-cafe"])).toEqual({ partes: foto, alt: null, visible: true });
+  });
+
+  it("fotoVisible en falso sale igual pero visible en falso: el comensal no la ve, aparte de «Ocultar» del producto", () => {
+    expect(conFoto(false, ["mi-cafe"])).toEqual({ partes: foto, alt: null, visible: false });
+  });
+
+  it("de una cuenta que la empresa NO declaró (o retiró) no se muestra, aunque fotoVisible sea true", () => {
+    for (const cuentasDeImagen of [[], ["otra-cuenta"], ["otra", "ajena-2"]]) {
+      expect(conFoto(true, cuentasDeImagen), cuentasDeImagen.join(",")).toBeNull();
+    }
+  });
+
+  it("sin foto cargada sale null, visible o no (fila de solo texto, como hoy)", () => {
+    expect(
+      armarVidrieraPublicada(
+        ensayo({
+          productos: [producto("p-flan", "Flan", "postres", { foto: null, fotoVisible: false })],
+        }),
+        deLaMarca(MARCA),
+      )?.secciones[0]?.productos[0]?.foto,
+    ).toBeNull();
   });
 });
 

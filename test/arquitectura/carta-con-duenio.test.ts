@@ -18,6 +18,7 @@ const AYUDANTES = [
   "portalParaLaPantalla",
   "atenderLaImagenDelPortal",
   "atenderLaFotoDelPortal",
+  "atenderLaFotoDeProducto",
 ] as const;
 
 const sinComentarios = (fuente: string): string =>

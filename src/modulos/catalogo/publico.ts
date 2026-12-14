@@ -141,7 +141,7 @@ export type { FormaDeVenta } from "./dominio/forma-de-venta";
 export { formaDeVentaDelPiloto } from "./dominio/forma-de-venta";
 export type { FilaDePrecio, Producto } from "./dominio/modelo";
 export { claveDeNombre } from "../../primitivas/texto/nombre-de-producto";
-export type { FichaValida } from "./dominio/producto";
+export { validarFotoDeProducto, type FichaValida } from "./dominio/producto";
 export { tienePrecioParaLaCarta } from "./dominio/cotizar";
 export type {
   ProductoId,

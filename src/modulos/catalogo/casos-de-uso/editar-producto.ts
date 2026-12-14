@@ -1,6 +1,7 @@
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import type { Dato } from "../../../puertos/sin-secretos";
 import { esUuid } from "../dominio/identificadores";
 import type { Producto } from "../dominio/modelo";
 import { validarFicha, type EntradaDeFicha, type FichaValida } from "../dominio/producto";
@@ -56,14 +57,25 @@ function fusionarConLoGuardado(actual: Producto, e: EntradaDeEditarProducto): En
   };
 }
 
+/** Los campos de la ficha: se comparan por igualdad simple. */
+const CAMPOS_DE_TEXTO = [
+  "nombre",
+  "nombreDeCocina",
+  "descripcionEnCarta",
+  "codigo",
+  "codigoDeBarras",
+  "alicuota",
+  "seccionDeCartaId",
+] as const satisfies ReadonlyArray<keyof Omit<FichaValida, "nombreClave">>;
+
 /** Solo lo que cambia, antes y después (la auditoría no guarda lo que no se tocó). */
 function diferencias(
   antes: Omit<FichaValida, "nombreClave">,
   despues: Omit<FichaValida, "nombreClave">,
 ) {
-  const a: Record<string, string | null> = {};
-  const d: Record<string, string | null> = {};
-  for (const campo of Object.keys(antes) as Array<keyof typeof antes>) {
+  const a: Record<string, Dato> = {};
+  const d: Record<string, Dato> = {};
+  for (const campo of CAMPOS_DE_TEXTO) {
     if (antes[campo] !== despues[campo]) {
       a[campo] = antes[campo];
       d[campo] = despues[campo];

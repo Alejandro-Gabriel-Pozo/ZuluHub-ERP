@@ -4,6 +4,7 @@ const ARCHIVO_DE_CARTA = "test/integracion/carta-publica-casos-de-uso.test.ts";
 const ARCHIVO_DE_SECCIONES = "test/integracion/catalogo-casos-de-uso.test.ts";
 const ARCHIVO_DE_ORDEN = "test/integracion/familias-orden.test.ts";
 const ARCHIVO_DE_SECCION_DEL_PRODUCTO = "test/integracion/secciones-web.test.ts";
+const ARCHIVO_DE_CUENTAS_DE_IMAGEN = "test/integracion/cuentas-de-imagen-casos-de-uso.test.ts";
 
 /**
  * Los casos de uso de la carta (cómo se presenta el catálogo al público: la carta pública, sus secciones, el orden de sus renglones y el botón «Ocultar») y la acción
@@ -115,6 +116,17 @@ export const DECLARACIONES = {
       prueba: {
         archivo: ARCHIVO_DE_SECCION_DEL_PRODUCTO,
         it: "editarSeccionDeCartaDeProducto: repetir la misma sección (o el mismo null) es yaEstaba, sin escribir ni auditar, aunque la versión esperada sea vieja",
+      },
+    },
+  },
+  /** La foto de un producto en la carta en línea (DEC-CAT-044). Mudado de `catalogo` a `carta` (separación de la carta, decisión del dueño): mismo permiso y misma repetición que tenía ahí. */
+  editarFotoDeProducto: {
+    accion: "productos.editar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: ARCHIVO_DE_CUENTAS_DE_IMAGEN,
+        it: "repetir el mismo editarFotoDeProducto ya aplicado es SIN_CAMBIOS: no reescribe la foto ni audita de nuevo (idempotencia; doble clic)",
       },
     },
   },

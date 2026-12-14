@@ -763,6 +763,10 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
     sinGuard:
       "ya trae su propio guard adentro (`productos.editar`, igual que `armarEditarSeccionDeCartaDeProducto`); se expone sin envolver por la misma razón que `editarProductoEnTx`",
   },
+  editarFotoDeProductoEnTx: {
+    sinGuard:
+      "ya trae su propio guard adentro (`productos.editar`, igual que `armarEditarFotoDeProducto`); se expone sin envolver por la misma razón que `editarProductoEnTx`",
+  },
 };
 
 describe("toda acción o consulta de la web pasa por el guard o figura con su motivo", () => {

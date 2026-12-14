@@ -50,6 +50,9 @@ export type FichaDeLaPantalla = Readonly<{
   seccion: Readonly<{ id: string; nombre: string; activa: boolean }> | null;
   alicuotas: readonly string[];
   secciones: readonly Readonly<{ id: string; nombre: string }>[];
+  /** La foto de la carta en línea (DEC-CAT-044), como la dirección canónica guardada; `null` si no tiene. */
+  foto: string | null;
+  fotoVisible: boolean;
 }>;
 
 type Opcion = Readonly<{ valor: string; etiqueta: string }>;
@@ -80,6 +83,15 @@ export type FichaArmada = Readonly<{
   seccion: DesplegableArmado | null;
   /** «Secciones», junto al campo de la sección (A8, maqueta `productos-secciones.html`, línea 368); `null` si la clase no se vende (el campo no está). */
   enlaceDeSecciones: Readonly<{ href: string; texto: string }> | null;
+  /** La foto de la carta en línea (DEC-CAT-044); `null` si la clase no se vende (el producto no sale en la carta). */
+  foto: Readonly<{
+    etiqueta: string;
+    valor: string;
+    quitar: string;
+    direccionNoSirve: string;
+  }> | null;
+  /** El checkbox «Mostrar en la carta», aparte del «Ocultar» del producto; `null` si la clase no se vende. */
+  fotoVisible: Readonly<{ etiqueta: string; valor: boolean }> | null;
   /** Solo si el producto admite el tilde (la clase se controla y está activo): el texto de la casilla; si no, `null`. */
   etiquetaDelControlDeStock: string | null;
   /** Lo que dice el diálogo que confirma el cambio del control de stock; `null` cuando no hay casilla. */
@@ -160,6 +172,17 @@ export function armarLaFicha(f: FichaDeLaPantalla, d: DiccionarioResuelto = {}):
       : null,
     enlaceDeSecciones: f.seVende
       ? { href: RUTA_DE_SECCIONES, texto: texto(d, "catalogo.seccion.titulo") }
+      : null,
+    foto: f.seVende
+      ? {
+          etiqueta: texto(d, "catalogo.carta.direccion_de_la_imagen"),
+          valor: f.foto ?? "",
+          quitar: texto(d, "catalogo.carta.quitar"),
+          direccionNoSirve: texto(d, "catalogo.carta.direccion_no_sirve"),
+        }
+      : null,
+    fotoVisible: f.seVende
+      ? { etiqueta: texto(d, "catalogo.producto.foto_visible_en_la_carta"), valor: f.fotoVisible }
       : null,
     etiquetaDelControlDeStock: f.admiteControlDeStock
       ? texto(

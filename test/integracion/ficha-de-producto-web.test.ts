@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { direccionCanonica } from "../../src/capacidades/activos/direccion-externa";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import {
@@ -7,7 +8,10 @@ import {
   type DependenciasDeFichaDeProductoWeb,
 } from "../../src/composicion/ficha-de-producto-web";
 import { editarProductoEnTx } from "../../src/modulos/catalogo/publico";
-import { editarSeccionDeCartaDeProductoEnTx } from "../../src/modulos/carta/publico";
+import {
+  editarFotoDeProductoEnTx,
+  editarSeccionDeCartaDeProductoEnTx,
+} from "../../src/modulos/carta/publico";
 import {
   montarCatalogo,
   nombreAlAzarDeProducto,
@@ -57,6 +61,7 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
       reglas: () => c.reglas,
       editarProductoEnTx,
       editarSeccionDeCartaDeProductoEnTx,
+      editarFotoDeProductoEnTx,
       consultas: () => c.consultas,
       respuesta: { registrar: (detalle) => registrados.push(detalle) },
     };
@@ -147,6 +152,8 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
       seccion: { id: seccionId, nombre: "Minutas", activa: true },
       alicuotas: ["21", "10.5", "27", "5", "2.5", "0"],
       secciones: [{ id: seccionId, nombre: "Minutas" }],
+      foto: null,
+      fotoVisible: true,
     });
     expect(Object.keys(f)).not.toContain("descripcionEnCarta");
   });
@@ -313,6 +320,105 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
       expect(await fila(id)).toEqual(antes);
     },
   );
+
+  it("si la foto falla (una cuenta de imagen retirada), NADA del guardado queda: ni el nombre, ni la sección, ni la foto (atomicidad: las tres escrituras, UNA sola transacción)", async () => {
+    const x = await c.escenario();
+    const retirada = valorDe(
+      await c.casos.declararCuentaDeImagen(x.gerente, {
+        claveDeIdempotencia: nuevoId(),
+        proveedor: "CLOUDINARY",
+        cuenta: "cuenta-retirada",
+      }),
+    );
+    valorDe(
+      await c.casos.retirarCuentaDeImagen(x.gerente, {
+        id: retirada.cuenta.id,
+        motivo: "Cerramos esta cuenta",
+        versionEsperada: retirada.cuenta.version,
+      }),
+    );
+    const seccionId = nuevoId();
+    valorDe(
+      await c.casos.crearSeccionDeCarta(x.gerente, { id: seccionId, nombre: "Minutas", orden: 1 }),
+    );
+    const id = await nuevoProducto({}, x);
+    const antes = await fila(id);
+    const foto = direccionCanonica({
+      proveedor: "CLOUDINARY",
+      cuenta: "cuenta-retirada",
+      idPublico: "carta/plato",
+      version: "1",
+      extension: "jpg",
+    });
+    const r = await guardar(
+      id,
+      1,
+      { nombre: "Nombre nuevo", seccionDeCartaId: seccionId, foto },
+      x.gerente,
+    );
+    expect(codigoDe(r)).toBe(GENERICO);
+    expect(await version(id)).toBe(1);
+    expect(await fila(id)).toEqual(antes);
+    expect(await auditorias(id)).toBe(0);
+  });
+
+  it("doble clic guardando también la foto: las tres escrituras son UNA sola vez cada una, aunque el pedido llegue dos veces (idempotencia real)", async () => {
+    const x = await c.escenario();
+    const id = await nuevoProducto({}, x);
+    const foto = direccionCanonica({
+      proveedor: "CLOUDINARY",
+      cuenta: "mi-cafe",
+      idPublico: "carta/plato",
+      version: "1",
+      extension: "jpg",
+    });
+    const pedido = { nombre: "Con foto", foto };
+    const [a, b] = await Promise.all([
+      guardar(id, 1, pedido, x.gerente),
+      guardar(id, 1, pedido, x.gerente),
+    ]);
+    expect([codigoDe(a), codigoDe(b)]).toEqual(["OK", "OK"]);
+    // Dos bumps de versión (editarProducto: el nombre cambia; editarFotoDeProducto: la foto cambia; la sección no se toca, no suma un tercero).
+    expect(await version(id)).toBe(3);
+    expect(await auditorias(id)).toBe(1);
+    expect(
+      await c.contar(
+        "select count(*) as n from auditoria_empresa where entidad_id = $1 and accion = 'PRODUCTO_FOTO_EDITADA'",
+        [id],
+      ),
+    ).toBe(1);
+    expect((await fila(id))?.["foto_cuenta"]).toBe("mi-cafe");
+  });
+
+  it(`dos guardados a la vez con foto distinta (${String(RONDAS)} rondas): uno gana, el otro el genérico, y la foto del ganador es la que queda`, async () => {
+    for (let ronda = 0; ronda < RONDAS; ronda += 1) {
+      const id = await nuevoProducto();
+      const fotoA = direccionCanonica({
+        proveedor: "CLOUDINARY",
+        cuenta: "mi-cafe",
+        idPublico: `carta/a-${String(ronda)}`,
+        version: "1",
+        extension: "jpg",
+      });
+      const fotoB = direccionCanonica({
+        proveedor: "CLOUDINARY",
+        cuenta: "mi-cafe",
+        idPublico: `carta/b-${String(ronda)}`,
+        version: "1",
+        extension: "jpg",
+      });
+      const [a, b] = await Promise.all([
+        guardar(id, 1, { nombre: `Ganador foto A ${String(ronda)}`, foto: fotoA }),
+        guardar(id, 1, { nombre: `Ganador foto B ${String(ronda)}`, foto: fotoB }),
+      ]);
+      expect([codigoDe(a), codigoDe(b)].sort()).toEqual([GENERICO, "OK"]);
+      // Dos bumps de versión en la transacción ganadora (producto + foto); la perdedora revierte entera, no suma nada.
+      expect(await version(id)).toBe(3);
+      const ganoA = codigoDe(a) === "OK";
+      const guardada = (await fila(id))?.["foto_id_publico"];
+      expect(guardada).toBe(ganoA ? `carta/a-${String(ronda)}` : `carta/b-${String(ronda)}`);
+    }
+  });
 
   it("una alícuota que el producto no ofrece (Exento, No gravado) se rechaza al crear y al editar, sin tocar lo guardado", async () => {
     for (const alicuota of ["EXENTO", "NO_GRAVADO"]) {

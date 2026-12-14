@@ -35,21 +35,24 @@ const PRODUCTO = {
   activo: true,
   versionDeOpciones: 1,
   version: 4,
+  foto: null,
+  fotoVisible: true,
 };
 
-/** El `tx` de mentira que recibe el trabajo de la transacción falsa: las dos escrituras tienen que recibir el MISMO objeto. */
+/** El `tx` de mentira que recibe el trabajo de la transacción falsa: las tres escrituras tienen que recibir el MISMO objeto. */
 const TX_DE_MENTIRA = Object.freeze({ txDeMentira: true });
 
 type Montaje = {
   llamadas: { que: string; entrada: unknown }[];
   registrados: string[];
-  /** Los `tx` que vio cada escritura (`editarProductoEnTx`/`editarSeccionDeCartaDeProductoEnTx`): tienen que ser el mismo objeto. */
+  /** Los `tx` que vio cada escritura (`editarProductoEnTx`/`editarSeccionDeCartaDeProductoEnTx`/`editarFotoDeProductoEnTx`): tienen que ser el mismo objeto. */
   txsDeEscritura: unknown[];
   transacciones: number;
   ver: () => unknown;
   secciones: () => unknown;
   editar: () => unknown;
   editarSeccion: () => unknown;
+  editarFoto: () => unknown;
 };
 const montar = (cambios: Partial<Montaje> = {}) => {
   const m: Montaje = {
@@ -67,8 +70,9 @@ const montar = (cambios: Partial<Montaje> = {}) => {
       }),
     secciones: () => ok([{ id: SECCION, nombre: "Minutas", orden: 1, activa: true, version: 1 }]),
     editar: () => ok({ version: 5 }),
-    // Separación de la carta: segunda escritura, con la MISMA transacción que la de arriba, y con la versión que esa dejó.
+    // Separación de la carta: segunda y tercera escritura, con la MISMA transacción que la primera, y cada una con la versión que dejó la anterior.
     editarSeccion: () => ok({ yaEstaba: false, version: 6 }),
+    editarFoto: () => ok({ version: 7 }),
     ...cambios,
   };
   const d = {
@@ -90,6 +94,11 @@ const montar = (cambios: Partial<Montaje> = {}) => {
       m.llamadas.push({ que: "editarSeccion", entrada });
       m.txsDeEscritura.push(tx);
       return Promise.resolve(m.editarSeccion());
+    },
+    editarFotoDeProductoEnTx: (tx: unknown, _c: unknown, entrada: unknown) => {
+      m.llamadas.push({ que: "editarFoto", entrada });
+      m.txsDeEscritura.push(tx);
+      return Promise.resolve(m.editarFoto());
     },
     consultas: () => ({
       verProducto: (_c: unknown, entrada: unknown) => {
@@ -133,6 +142,8 @@ describe("verLaFichaDeProducto", () => {
         seccion: { id: SECCION, nombre: "Minutas", activa: true },
         alicuotas: ["21", "10.5", "27", "5", "2.5", "0"],
         secciones: [{ id: SECCION, nombre: "Minutas" }],
+        foto: null,
+        fotoVisible: true,
       },
     });
   });
@@ -326,10 +337,10 @@ describe("verLaFichaDeProducto", () => {
 });
 
 describe("guardarLaFichaDeProducto", () => {
-  it("lee el producto, pide a editarProducto el pedido completo y, con esa versión, la sección a editarSeccionDeCartaDeProducto (carta); las dos, en LA MISMA transacción", async () => {
+  it("lee el producto, pide a editarProducto el pedido completo y, con esa versión, la sección a editarSeccionDeCartaDeProducto y, con la versión que esa deja, la foto a editarFotoDeProducto (carta); las tres, en LA MISMA transacción", async () => {
     const { m, d } = montar();
     const r = await guardarLaFichaDeProducto(d, contexto, { ...PEDIDO, alicuota: "10.5" });
-    expect(r).toEqual({ ok: true, dato: { productoId: ID, version: 6 } });
+    expect(r).toEqual({ ok: true, dato: { productoId: ID, version: 7 } });
     expect(m.llamadas).toEqual([
       { que: "ver", entrada: { productoId: ID } },
       {
@@ -350,13 +361,18 @@ describe("guardarLaFichaDeProducto", () => {
         // Con la versión que dejó `editar` (5), no la que vio la pantalla (4): es la SEGUNDA escritura de la misma acción «Guardar».
         entrada: { productoId: ID, versionEsperada: 5, seccionDeCartaId: SECCION },
       },
+      {
+        que: "editarFoto",
+        // Con la versión que dejó `editarSeccion` (6): es la TERCERA escritura de la misma acción «Guardar».
+        entrada: { productoId: ID, versionEsperada: 6, fotoVisible: undefined },
+      },
     ]);
-    // Una sola transacción abierta, y las dos escrituras corren con el MISMO `tx` (corregido tras la revisión de #924).
+    // Una sola transacción abierta, y las tres escrituras corren con el MISMO `tx` (corregido tras la revisión de #924).
     expect(m.transacciones).toBe(1);
-    expect(m.txsDeEscritura).toEqual([TX_DE_MENTIRA, TX_DE_MENTIRA]);
+    expect(m.txsDeEscritura).toEqual([TX_DE_MENTIRA, TX_DE_MENTIRA, TX_DE_MENTIRA]);
   });
 
-  it("si editar sale bien pero editarSeccionDeCartaDeProducto falla, el error que sale es el genérico de la segunda, con la MISMA transacción que la primera (corregido tras la revisión de #924: ya no es «lo primero queda guardado», ver `test/integracion/ficha-de-producto-web.test.ts`)", async () => {
+  it("si editar sale bien pero editarSeccionDeCartaDeProducto falla, el error que sale es el genérico, con la MISMA transacción que la primera (no llega a pedir la foto)", async () => {
     const { m, d } = montar({ editarSeccion: () => err("SECCION_NO_ENCONTRADA") });
     const r = await guardarLaFichaDeProducto(d, contexto, PEDIDO);
     expect(!r.ok && r.error.codigo).toBe("CATALOGO_ACCION_NO_PERMITIDA");
@@ -364,6 +380,23 @@ describe("guardarLaFichaDeProducto", () => {
     expect(m.transacciones).toBe(1);
     expect(m.txsDeEscritura).toEqual([TX_DE_MENTIRA, TX_DE_MENTIRA]);
   });
+
+  it.each(["VERSION_DESACTUALIZADA", "CUENTA_DE_IMAGEN_RETIRADA", "FOTO_DE_PRODUCTO_INVALIDA"])(
+    "si editar y editarSeccion salen bien pero editarFotoDeProducto falla con %s, el error que sale es el genérico, con la MISMA transacción (atomicidad: #924/corrección, nada queda guardado; ver `test/integracion/ficha-de-producto-web.test.ts`)",
+    async (errorDeLaFoto) => {
+      const { m, d } = montar({ editarFoto: () => err(errorDeLaFoto) });
+      const r = await guardarLaFichaDeProducto(d, contexto, PEDIDO);
+      expect(!r.ok && r.error.codigo).toBe("CATALOGO_ACCION_NO_PERMITIDA");
+      expect(m.llamadas.map((l) => l.que)).toEqual([
+        "ver",
+        "editar",
+        "editarSeccion",
+        "editarFoto",
+      ]);
+      expect(m.transacciones).toBe(1);
+      expect(m.txsDeEscritura).toEqual([TX_DE_MENTIRA, TX_DE_MENTIRA, TX_DE_MENTIRA]);
+    },
+  );
 
   it("un pedido sin la forma pedida es el genérico y no toca el módulo", async () => {
     const { m, d } = montar();

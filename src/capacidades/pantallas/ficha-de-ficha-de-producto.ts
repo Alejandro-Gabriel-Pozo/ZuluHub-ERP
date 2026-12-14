@@ -44,6 +44,12 @@ const DEL_DUENO: FuenteDeTexto = {
     "el dueño, 09/11/2026 y 12/11/2026 (aprobó la maqueta de productos y su tabla «Textos nuevos»), con la regla «manda la maqueta»; decisiones-del-dueno-2026-11.md filas 100 y 104; por delegación (fila 173) el orquestador acepta los textos ya aprobados",
   donde: "Pedernal-docs 10-ux-ui, maqueta productos.html (vDatos, tabla Textos nuevos); DEC-0797",
 };
+const DEL_DUENO_FOTO: FuenteDeTexto = {
+  decidio:
+    "el dueño: maqueta aprobada el 11/12/2026 (artifact 2BAMQKgAeMMJvrpFQg2uZy, foto por plato) y decisión de Cloudinary el 12/12/2026; por delegación (fila 173) el orquestador aceptó el checkbox «Mostrar en la carta» el 13/12/2026",
+  donde:
+    "Pedernal-docs: maqueta «foto por plato» (11/12/2026, artifact 2BAMQKgAeMMJvrpFQg2uZy) y arquitectura/decisiones/registro/DEC-CAT-044.json del repositorio de código",
+};
 const USO = "apps/web/ui/plantillas/catalogo/";
 
 export const FICHA_DE_FICHA_DE_PRODUCTO = {
@@ -101,6 +107,8 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
     alicuota: "catalogo.dato.alicuota_de_iva",
     seccionDeCartaId: "catalogo.dato.seccion_de_la_carta",
     seControlaElStock: "catalogo.dato.se_controla_el_stock",
+    foto: "catalogo.carta.direccion_de_la_imagen",
+    fotoVisible: "catalogo.producto.foto_visible_en_la_carta",
   },
   // Todo rechazo del tilde sale como el genérico: no se crea un texto por motivo.
   estados: { ERROR: "catalogo.error.accion_no_permitida" },
@@ -167,6 +175,30 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
     "catalogo.error.accion_no_permitida": {
       usos: ["rechazo al guardar (también el del tilde)"],
       fuente: DEL_DUENO,
+    },
+    "catalogo.carta.direccion_de_la_imagen": {
+      usos: [
+        "rótulo del campo «Foto» (DEC-CAT-044); el mismo texto que el logo y la portada de la carta en línea",
+      ],
+      fuente: DEL_DUENO_FOTO,
+    },
+    "catalogo.carta.direccion_no_sirve": {
+      usos: [
+        "error del campo «Foto» cuando la dirección pegada no es de Cloudinary o no tiene esa forma",
+      ],
+      fuente: DEL_DUENO_FOTO,
+    },
+    "catalogo.carta.quitar": {
+      usos: [
+        "botón junto al campo «Foto», solo con una foto cargada: la quita (no envía nada por sí solo)",
+      ],
+      fuente: DEL_DUENO_FOTO,
+    },
+    "catalogo.producto.foto_visible_en_la_carta": {
+      usos: [
+        "casilla junto al campo «Foto», solo con una foto cargada; tildada por defecto al cargarla",
+      ],
+      fuente: DEL_DUENO_FOTO,
     },
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",

@@ -1,4 +1,5 @@
 import { sql, type Kysely } from "kysely";
+import type { PartesDeDireccion } from "../../../capacidades/activos/direccion-externa";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import { CLASES_DE_USO, seConsumeLaClase, type ClaseDeUso } from "../dominio/clases";
 import type { ProductoId, SeccionDeCartaId } from "../dominio/identificadores";
@@ -6,8 +7,9 @@ import type { Producto } from "../dominio/modelo";
 import type { FichaValida } from "../dominio/producto";
 import { nombreContiene } from "./como-prefijo";
 import type { CatalogoDb } from "./esquema";
-import { aProducto, FORMA_DE_UUID } from "./filas";
+import { aProducto, columnasDeFicha, FORMA_DE_UUID } from "./filas";
 import { insertarIdempotente } from "./insertar-idempotente";
+import { actualizarFotoDeProducto } from "./repositorio-de-productos-foto";
 
 export type SeccionDeCarta = Readonly<{
   id: SeccionDeCartaId;
@@ -63,6 +65,12 @@ export interface RepositorioDeProductos {
     id: ProductoId,
     versionEsperada: number,
     ficha: FichaValida,
+  ): Promise<Producto | null>;
+  actualizarFoto(
+    empresa: EmpresaId,
+    id: ProductoId,
+    versionEsperada: number,
+    cambios: Readonly<{ foto: PartesDeDireccion | null; fotoVisible: boolean }>,
   ): Promise<Producto | null>;
   cambiarActivo(empresa: EmpresaId, id: ProductoId, activo: boolean): Promise<Producto | null>;
   /**
@@ -129,16 +137,6 @@ export function aSeccion(f: {
 }
 
 export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): RepositorioDeProductos {
-  const comunes = (f: FichaValida) => ({
-    nombre: f.nombre,
-    nombre_clave: f.nombreClave,
-    nombre_de_cocina: f.nombreDeCocina,
-    descripcion_en_carta: f.descripcionEnCarta,
-    codigo: f.codigo,
-    codigo_de_barras: f.codigoDeBarras,
-    alicuota_iva: f.alicuota,
-    seccion_de_carta_id: f.seccionDeCartaId,
-  });
   return {
     async bloquear(empresa, id) {
       if (!FORMA_DE_UUID.test(id)) return null;
@@ -167,7 +165,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
         db.insertInto("producto").values({
           id: alta.id,
           empresa_id: empresa,
-          ...comunes(f),
+          ...columnasDeFicha(f),
           tipo: "BIEN",
           clase_de_uso: alta.claseDeUso,
           unidad_base_id: alta.unidadBaseId,
@@ -197,7 +195,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
     async actualizarFicha(empresa, id, versionEsperada, ficha) {
       const fila = await db
         .updateTable("producto")
-        .set({ ...comunes(ficha), falta_completar: false })
+        .set({ ...columnasDeFicha(ficha), falta_completar: false })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)
         .where("version", "=", versionEsperada)
@@ -205,6 +203,8 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
         .executeTakeFirst();
       return fila === undefined ? null : aProducto(fila);
     },
+    actualizarFoto: (empresa, id, versionEsperada, cambios) =>
+      actualizarFotoDeProducto(db, empresa, id, versionEsperada, cambios),
     async cambiarActivo(empresa, id, activo) {
       const fila = await db
         .updateTable("producto")

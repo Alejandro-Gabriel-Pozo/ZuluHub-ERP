@@ -10,6 +10,8 @@ import {
   versionDeOpcionId,
 } from "../dominio/identificadores";
 import type { ClaseDeGrupo, FilaDePrecio, Grupo, Opcion, Producto } from "../dominio/modelo";
+import type { FichaValida } from "../dominio/producto";
+import { imagenDeCarta } from "./filas-de-carta";
 import type { CatalogoDb } from "./esquema";
 
 /** Un texto que no es un UUID no puede ser el id de nada: la base lo rechazaría por formato en lugar de decir «no existe». */
@@ -43,6 +45,17 @@ export function aProducto(fila: Selectable<CatalogoDb["producto"]>): Producto {
     descripcionEnCarta: fila.descripcion_en_carta,
     codigo: fila.codigo,
     codigoDeBarras: fila.codigo_de_barras,
+    foto: imagenDeCarta(
+      {
+        proveedor: fila.foto_proveedor,
+        cuenta: fila.foto_cuenta,
+        idPublico: fila.foto_id_publico,
+        version: fila.foto_version,
+        extension: fila.foto_extension,
+      },
+      "foto",
+    ),
+    fotoVisible: fila.foto_visible,
     claseDeUso: claseDeUso(fila.clase_de_uso),
     unidadBaseId: fila.unidad_base_id,
     unidadDeVentaId: fila.unidad_de_venta_id,
@@ -56,6 +69,20 @@ export function aProducto(fila: Selectable<CatalogoDb["producto"]>): Producto {
     activo: fila.activo,
     versionDeOpciones: fila.version_de_opciones,
     version: fila.version,
+  };
+}
+
+/** Las columnas comunes al alta y a la edición de la ficha (`insertar` y `actualizarFicha` de `repositorio-de-productos.ts`), en su archivo junto a `aProducto` (la lectura inversa). */
+export function columnasDeFicha(f: FichaValida) {
+  return {
+    nombre: f.nombre,
+    nombre_clave: f.nombreClave,
+    nombre_de_cocina: f.nombreDeCocina,
+    descripcion_en_carta: f.descripcionEnCarta,
+    codigo: f.codigo,
+    codigo_de_barras: f.codigoDeBarras,
+    alicuota_iva: f.alicuota,
+    seccion_de_carta_id: f.seccionDeCartaId,
   };
 }
 

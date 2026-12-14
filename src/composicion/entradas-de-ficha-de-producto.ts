@@ -1,10 +1,15 @@
 import { z } from "zod";
 import {
+  leerDireccionPegada,
+  type PartesDeDireccion,
+} from "../capacidades/activos/direccion-externa";
+import {
   vendeLaClase,
   type EntradaDeEditarProducto,
   type Producto,
 } from "../modulos/catalogo/publico";
-import { err, type Resultado } from "../primitivas/resultado/resultado";
+import type { EntradaDeEditarFotoDeProducto } from "../modulos/carta/publico";
+import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
 
 /**
@@ -43,7 +48,8 @@ export function leerElPedidoDeLaFicha(
   crudo: unknown,
 ): Resultado<PedidoDeLaFicha, "PEDIDO_INVALIDO"> {
   const forma = leer(FORMA_DEL_PEDIDO, crudo);
-  return forma.ok ? forma : err("PEDIDO_INVALIDO");
+  if (!forma.ok) return err("PEDIDO_INVALIDO");
+  return ok(forma.valor);
 }
 
 /** Lo que de un producto hace falta para armar el pedido al caso de uso. */
@@ -84,7 +90,7 @@ export function entradaDeEditarProducto(
 /**
  * La sección de la carta que se quiere para el producto, tal como ya la decidía `entradaDeEditarProducto` (si la clase no se vende, ninguna): ahora es el pedido a
  * `editarSeccionDeCartaDeProducto`, con `versionEsperada` la que dejó la escritura de `editarProducto` que la precede (no la que vio la pantalla: esta es la
- * SEGUNDA escritura de la misma acción «Guardar»).
+ * SEGUNDA de las tres escrituras de la misma acción «Guardar», ver `entradaDeEditarFotoDeProducto` para la tercera).
  */
 export function entradaDeEditarSeccionDeCartaDeProducto(
   pedido: PedidoDeLaFicha,
@@ -97,4 +103,50 @@ export function entradaDeEditarSeccionDeCartaDeProducto(
     versionEsperada,
     seccionDeCartaId: vende ? (pedido.seccionDeCartaId ?? actual.seccionDeCartaId) : null,
   };
+}
+
+/**
+ * La foto de un producto en la carta en línea (DEC-CAT-044): caso de uso APARTE (`editarFotoDeProducto`, del módulo carta, no `editarProducto`;
+ * dueño, 13/12/2026). Vive hoy en la misma pantalla que la ficha (la reubicación a «Carta en línea» está pendiente de diseño), así que se parsea
+ * del mismo crudo, con su propio esquema chico.
+ */
+const FORMA_DE_LA_FOTO = z.object({ foto: opcional, fotoVisible: z.boolean().optional() });
+
+/** La foto pegada: ausente conserva (`undefined`), vacía la quita (`null`), y si trae algo se lee con `leerDireccionPegada` y viaja en PARTES, nunca como dirección (igual que el logo y la portada de la carta). */
+function fotoPegada(
+  pegada: string | undefined,
+): Resultado<PartesDeDireccion | null | undefined, "PEDIDO_INVALIDO"> {
+  if (pegada === undefined) return ok(undefined);
+  if (pegada.trim() === "") return ok(null);
+  const leida = leerDireccionPegada(pegada);
+  return leida.ok ? ok(leida.valor.partes) : err("PEDIDO_INVALIDO");
+}
+
+/** Lo que pide la pantalla al guardar la foto; ver `fotoPegada` (ausente conserva, vacía la quita). */
+export type PedidoDeLaFoto = Readonly<{
+  foto?: PartesDeDireccion | null | undefined;
+  fotoVisible?: boolean | undefined;
+}>;
+
+export function leerElPedidoDeLaFoto(crudo: unknown): Resultado<PedidoDeLaFoto, "PEDIDO_INVALIDO"> {
+  const forma = leer(FORMA_DE_LA_FOTO, crudo);
+  if (!forma.ok) return err("PEDIDO_INVALIDO");
+  const laFoto = fotoPegada(forma.valor.foto);
+  if (!laFoto.ok) return laFoto;
+  return ok({
+    ...(laFoto.valor === undefined ? {} : { foto: laFoto.valor }),
+    fotoVisible: forma.valor.fotoVisible,
+  });
+}
+
+/**
+ * El pedido a `editarFotoDeProducto` (carta): TERCERA de las tres escrituras de la misma acción «Guardar», con `versionEsperada` la que dejó
+ * `editarSeccionDeCartaDeProducto` (no la que vio la pantalla ni la que dejó `editarProducto`).
+ */
+export function entradaDeEditarFotoDeProducto(
+  pedido: PedidoDeLaFoto,
+  productoId: string,
+  versionEsperada: number,
+): EntradaDeEditarFotoDeProducto {
+  return { productoId, versionEsperada, ...pedido };
 }

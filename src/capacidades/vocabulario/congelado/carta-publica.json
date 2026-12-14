@@ -302,6 +302,18 @@
       "decision": "DEC-CAT-001"
     }
   },
+  "catalogo.producto.foto_visible_en_la_carta": {
+    "porDefecto": "Mostrar en la carta",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "foto-visible-de-producto"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-044"
+    }
+  },
   "vidriera.libro.desliza": {
     "porDefecto": "Desliza para ver el menú",
     "usos": [

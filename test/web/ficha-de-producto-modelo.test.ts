@@ -38,6 +38,8 @@ const ficha = (cambios: Partial<FichaDeLaPantalla> = {}): FichaDeLaPantalla => (
     { id: SECCION, nombre: "Minutas" },
     { id: "otra", nombre: "Bebidas" },
   ],
+  foto: null,
+  fotoVisible: true,
   ...cambios,
 });
 

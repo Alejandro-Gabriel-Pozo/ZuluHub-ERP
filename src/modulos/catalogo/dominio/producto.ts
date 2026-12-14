@@ -1,4 +1,8 @@
 import { esAlicuotaDelProducto } from "../../fiscal/publico";
+import {
+  sonPartesValidas,
+  type PartesDeDireccion,
+} from "../../../capacidades/activos/direccion-externa";
 import { descripcionDeCartaDesdeTexto } from "../../../primitivas/texto/descripcion-de-carta";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import {
@@ -130,4 +134,25 @@ export function validarFicha(
     alicuota,
     seccionDeCartaId: seccion === null ? null : seccionDeCartaId(seccion),
   });
+}
+
+export type ErrorDeFotoDeProducto =
+  | "FOTO_DE_PRODUCTO_INVALIDA"
+  | Readonly<{ error: "CAMPO_NO_ADMITIDO_POR_LA_CLASE"; campo: "foto" }>;
+
+/**
+ * La foto de un producto en la carta en línea (DEC-CAT-044): caso de uso APARTE de la ficha (`editarFotoDeProducto`, no `editarProducto`), igual que
+ * «Ocultar» (`ocultarProducto`) — es presentación de la carta, no un dato del producto (dueño, 13/12/2026). Solo tiene sentido en lo que se muestra en
+ * la carta, igual que la descripción y la sección.
+ */
+export function validarFotoDeProducto(
+  clase: ClaseDeUso,
+  foto: PartesDeDireccion | null,
+): Resultado<PartesDeDireccion | null, ErrorDeFotoDeProducto> {
+  if (!vendeLaClase(clase)) {
+    if (foto !== null) return err({ error: "CAMPO_NO_ADMITIDO_POR_LA_CLASE", campo: "foto" });
+    return ok(null);
+  }
+  if (foto !== null && !sonPartesValidas(foto)) return err("FOTO_DE_PRODUCTO_INVALIDA");
+  return ok(foto);
 }

@@ -6,6 +6,7 @@ import {
   type DestinoValidado,
   type PartesDeDireccion,
 } from "../../activos/direccion-externa";
+import { ANCHO_DE_LA_FOTO_DE_TARJETA } from "../../activos/proveedores-de-imagen";
 import type { FalloDeTraida, MemoriaDeLogos } from "../../activos/memoria-de-logos";
 import type { ImagenesExternas } from "../../../puertos/imagenes-externas";
 import type { PortalPublicado, PortalPublico } from "../../../puertos/portal-publico";
@@ -36,9 +37,6 @@ export type DependenciasDeLaImagenDelPortal = Readonly<{
   traedor: Pick<ImagenesExternas, "traerImagenDelPortal" | "traerLogo">;
   memoria: MemoriaDeLogos;
 }>;
-
-/** El ancho que se pide al proveedor para la foto de una tarjeta (una de las variantes de foto de la carta). */
-const ANCHO_DE_LA_FOTO_DE_TARJETA = 480;
 
 /** La dirección de la imagen servida (relativa al host de carta): la que arma la página y la que atiende la ruta. */
 export const rutaDeLaImagenDelPortal = (codigo: string, version: string): string =>

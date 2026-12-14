@@ -178,6 +178,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0176_reserva_cabecera.sql",
         "0177_estadia_para_huesped_recurrente.sql",
         "0178_estadia_cliente_y_anonimizacion.sql",
+        "0179_foto_de_producto.sql",
         "0180_indices_brin_de_auditorias.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
@@ -338,6 +339,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0176_reserva_cabecera.sql",
           "0177_estadia_para_huesped_recurrente.sql",
           "0178_estadia_cliente_y_anonimizacion.sql",
+          "0179_foto_de_producto.sql",
           "0180_indices_brin_de_auditorias.sql",
         ],
       });
@@ -605,6 +607,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0176_reserva_cabecera.sql",
         "0177_estadia_para_huesped_recurrente.sql",
         "0178_estadia_cliente_y_anonimizacion.sql",
+        "0179_foto_de_producto.sql",
         "0180_indices_brin_de_auditorias.sql",
       ]);
     } finally {

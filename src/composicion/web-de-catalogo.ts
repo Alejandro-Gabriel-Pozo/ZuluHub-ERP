@@ -12,6 +12,7 @@ import {
 } from "../modulos/catalogo/publico";
 import {
   crearCasosDeUsoDeCarta,
+  editarFotoDeProductoEnTx,
   editarSeccionDeCartaDeProductoEnTx,
 } from "../modulos/carta/publico";
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
@@ -126,11 +127,12 @@ export function armarWebDeCatalogo({ conexiones, reglas, reloj }: BaseDeWeb) {
     ),
     /**
      * Los cuerpos `…EnTx` de catálogo y de carta (sin transacción propia; mismo patrón que `emitirFacturaDeOrigenEnTx` de fiscal), más la
-     * transacción y las reglas con las que correrlos, para quien compone las dos escrituras de un mismo botón en UNA sola transacción (hoy:
+     * transacción y las reglas con las que correrlos, para quien compone las tres escrituras de un mismo botón en UNA sola transacción (hoy:
      * `ficha-de-producto-web.ts`, «Guardar» de la ficha del producto). Puros o ya armados (sin estado propio): no hace falta `perezoso`.
      */
     editarProductoEnTx,
     editarSeccionDeCartaDeProductoEnTx,
+    editarFotoDeProductoEnTx,
     transaccionesDeCatalogo: (): Transacciones<TxDeCatalogo> => conexiones.transaccionesDeApp(),
     reglasDeCatalogo: (): ReglasDeEmpresa => reglas,
   };

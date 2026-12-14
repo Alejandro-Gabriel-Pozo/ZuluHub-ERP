@@ -1,5 +1,6 @@
 import type { DependenciasDeCatalogo } from "../../catalogo/publico";
 import type { DECLARACIONES } from "./declaraciones";
+import { armarEditarFotoDeProducto } from "./foto-de-producto";
 import { armarGuardarCartaPublica } from "./guardar-carta-publica";
 import { armarOcultarProducto } from "./ocultar-producto";
 import { armarDestacarRenglon, armarOrdenarRenglonesDeSeccion } from "./orden-de-carta";
@@ -30,6 +31,7 @@ export function crearCasosDeUsoDeCarta(dependencias: DependenciasDeCatalogo) {
     ordenarRenglonesDeSeccion: armarOrdenarRenglonesDeSeccion(dependencias),
     destacarRenglon: armarDestacarRenglon(dependencias),
     editarSeccionDeCartaDeProducto: armarEditarSeccionDeCartaDeProducto(dependencias),
+    editarFotoDeProducto: armarEditarFotoDeProducto(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 

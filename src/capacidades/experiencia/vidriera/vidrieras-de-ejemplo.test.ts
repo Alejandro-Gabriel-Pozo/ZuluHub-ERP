@@ -52,9 +52,11 @@ describe("cartas de ejemplo: estructura", () => {
     expect(ps.every((p) => p.foto === null)).toBe(true);
   });
 
-  it("la panadería tiene fotos visibles, ocultas y rotas, y productos sin foto", () => {
-    const estados = productosDe(PANADERIA).map((p) => p.foto?.estado ?? "SIN_FOTO");
-    for (const e of ["VISIBLE", "OCULTA", "ROTA", "SIN_FOTO"]) expect(estados).toContain(e);
+  it("la panadería tiene fotos visibles, ocultas y productos sin foto", () => {
+    const estados = productosDe(PANADERIA).map((p) =>
+      p.foto === null ? "SIN_FOTO" : p.foto.visible ? "VISIBLE" : "OCULTA",
+    );
+    for (const e of ["VISIBLE", "OCULTA", "SIN_FOTO"]) expect(estados).toContain(e);
     expect(productosDe(PANADERIA).some((p) => p.foto?.alt === null)).toBe(true);
   });
 
@@ -177,7 +179,7 @@ describe("cartas de ejemplo: contra las piezas puras", () => {
   });
 
   it("la panadería mantiene la Cuadrícula con las fotos visibles y cae a Lista si el plan baja o no hay fotos", () => {
-    const visibles = productosDe(PANADERIA).filter((p) => p.foto?.estado === "VISIBLE").length;
+    const visibles = productosDe(PANADERIA).filter((p) => p.foto !== null && p.foto.visible).length;
     expect(visibles).toBeGreaterThan(0);
     const base = { elegido: PANADERIA.modeloElegido ?? "", ahorroDeDatos: false };
     const perillasEncendidas = PANADERIA.perillasEncendidas;

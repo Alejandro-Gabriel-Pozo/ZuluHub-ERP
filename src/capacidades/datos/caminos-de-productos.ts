@@ -110,9 +110,10 @@ export const CAMINOS_DE_PRODUCTOS = {
     },
     camposDeError: [],
   },
-  // Productos, ficha de datos: el nombre es el único dato obligatorio para todas las clases; el nombre de cocina, la alícuota (obligatoria si se vende, lo decide el servidor) y la
-  // sección son de las clases que se venden. La descripción de la carta no se pide acá (la maqueta no la trae) y se conserva. Los errores con campo son los cuatro que la maqueta
-  // `productos.html` redacta para la ficha: nombre repetido o vacío, código repetido, código de barras inválido y alícuota sin elegir.
+  // Productos, ficha de datos: el nombre es el único dato obligatorio para todas las clases; el nombre de cocina, la alícuota (obligatoria si se vende, lo decide el servidor), la
+  // sección y la foto (DEC-CAT-044) son de las clases que se venden. La descripción de la carta no se pide acá (la maqueta no la trae) y se conserva. Los errores con campo son los
+  // cuatro que la maqueta `productos.html` redacta para la ficha (nombre repetido o vacío, código repetido, código de barras inválido y alícuota sin elegir) más «La dirección no sirve»
+  // de la foto (mismo texto que el logo y la portada de la carta).
   "guardar-ficha-de-producto": {
     funcion: "Guardar los datos de un producto de la empresa",
     pantallas: [FORMULARIO_DE_FICHA_DE_PRODUCTO],
@@ -126,6 +127,8 @@ export const CAMINOS_DE_PRODUCTOS = {
           codigoDeBarras: "codigo-de-barras-de-producto",
           alicuota: "alicuota-de-iva-de-producto",
           seccionDeCartaId: "seccion-de-carta-de-producto",
+          foto: "foto-de-producto",
+          fotoVisible: "foto-visible-de-producto",
         },
       },
     ],
@@ -139,9 +142,11 @@ export const CAMINOS_DE_PRODUCTOS = {
         "codigo-de-barras-de-producto",
         "alicuota-de-iva-de-producto",
         "seccion-de-carta-de-producto",
+        "foto-de-producto",
+        "foto-visible-de-producto",
       ],
     },
-    camposDeError: ["nombre", "codigo", "codigoDeBarras", "alicuota"],
+    camposDeError: ["nombre", "codigo", "codigoDeBarras", "alicuota", "foto"],
   },
   // Productos, alta: la clase, la unidad y el nombre son obligatorios para todas las clases; el nombre de cocina, la alícuota (obligatoria si se vende, lo decide el servidor) y la sección
   // son de las clases que se venden. La clase y la unidad no se cambian después (dueño, 12/11 y 13/11/2026). Los errores con campo son los que la maqueta `productos.html` redacta: nombre

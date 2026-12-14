@@ -20,6 +20,7 @@ import {
   ERRORES_DE_PRESENTACIONES_POR_RESTRICCION,
   type TablasDePresentaciones,
 } from "./esquema-de-presentaciones";
+import { COLUMNAS_DE_PRODUCTO, type TablasDeProducto } from "./esquema-de-producto";
 
 /**
  * Las tablas del catálogo (0025). Los decimales llegan como TEXTO (`numeric` de Postgres): nunca se pasan por `number` (ADR-006). Un test
@@ -29,6 +30,7 @@ export type CatalogoDb = TablasDeFichasDeOpcion &
   TablasDePresentaciones &
   TablasDeCarta &
   TablasDeCuentasDeImagen &
+  TablasDeProducto &
   clasificacion.TablasDeClasificacion & {
     unidad_de_medida: {
       id: string;
@@ -36,34 +38,6 @@ export type CatalogoDb = TablasDeFichasDeOpcion &
       simbolo: string;
       factor_a_base: string;
       es_base: boolean;
-    };
-    producto: {
-      id: string;
-      empresa_id: string;
-      nombre: string;
-      nombre_clave: string;
-      nombre_de_cocina: string | null;
-      descripcion_en_carta: string | null;
-      codigo: string | null;
-      codigo_de_barras: string | null;
-      tipo: string;
-      clase_de_uso: string;
-      unidad_base_id: string;
-      dimension: string;
-      unidad_de_venta_id: string;
-      paso_minimo: Generated<string>;
-      porciones_ofrecidas: Generated<number[]>;
-      alicuota_iva: string | null;
-      falta_completar: Generated<boolean>;
-      /** Columna generada: no se escribe. */
-      se_vende: Generated<boolean>;
-      seccion_de_carta_id: string | null;
-      activo: Generated<boolean>;
-      version_de_opciones: Generated<number>;
-      creado_por: string | null;
-      creado_en: Generated<Date>;
-      actualizado_en: Generated<Date>;
-      version: Generated<number>;
     };
     grupo_de_elecciones: {
       /** El que manda la aplicación (idempotencia); si no lo manda, lo genera la base. */
@@ -144,35 +118,9 @@ export const COLUMNAS_DE_CATALOGO = {
   ...COLUMNAS_DE_PRESENTACIONES,
   ...COLUMNAS_DE_CARTA,
   ...COLUMNAS_DE_CUENTAS_DE_IMAGEN,
+  ...COLUMNAS_DE_PRODUCTO,
   ...clasificacion.COLUMNAS_DE_CLASIFICACION,
   unidad_de_medida: ["id", "dimension", "simbolo", "factor_a_base", "es_base"],
-  producto: [
-    "id",
-    "empresa_id",
-    "nombre",
-    "nombre_clave",
-    "nombre_de_cocina",
-    "descripcion_en_carta",
-    "codigo",
-    "codigo_de_barras",
-    "tipo",
-    "clase_de_uso",
-    "unidad_base_id",
-    "dimension",
-    "unidad_de_venta_id",
-    "paso_minimo",
-    "alicuota_iva",
-    "falta_completar",
-    "se_vende",
-    "seccion_de_carta_id",
-    "activo",
-    "version_de_opciones",
-    "creado_por",
-    "creado_en",
-    "actualizado_en",
-    "version",
-    "porciones_ofrecidas",
-  ],
   grupo_de_elecciones: [
     "id",
     "empresa_id",
@@ -293,6 +241,7 @@ export const ERRORES_DE_CATALOGO_POR_RESTRICCION: Readonly<Record<string, string
   producto_descripcion_ck: "DESCRIPCION_INVALIDA",
   producto_codigo_ck: "CODIGO_INVALIDO",
   producto_codigo_de_barras_ck: "CODIGO_DE_BARRAS_INVALIDO",
+  producto_foto_ck: "FOTO_DE_PRODUCTO_INVALIDA", // 0179: defensa en profundidad; la ficha ya valida las partes antes de escribir
   producto_tipo_ck: "NO_TRADUCIDA",
   producto_clase_de_uso_ck: "CLASE_INVALIDA",
   producto_paso_ck: "FORMA_DE_VENTA_INVALIDA",

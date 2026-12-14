@@ -40,6 +40,11 @@ const REVERSION_DE_LAS_CUENTAS_DE_IMAGEN = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0102_revertir_cuentas_de_imagen_declaradas.sql",
 );
+/** 0179 (la foto del producto) también reusa `imagen_externa_valida` de 0077 (su CHECK la cita): se revierte antes que ella. */
+const REVERSION_DE_LA_FOTO_DE_PRODUCTO = join(
+  import.meta.dirname,
+  "../../migraciones/reversiones/0179_revertir_foto_de_producto.sql",
+);
 /** 0118 (las cuentas de imagen del portal) cuelga de `portal_de_empresa` (0078): se revierte antes que 0083 y 0078. */
 const REVERSION_DE_LAS_CUENTAS_DEL_PORTAL = join(
   import.meta.dirname,
@@ -514,8 +519,10 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
           );
         }
         await c.query("set local pedernal.confirmar_reversion = ''");
-        // 0102 (cuentas de imagen) cuelga del logo de 0077: se revierte primero; después 0077 (identidad), que también mira `carta_publica` (sin datos, no frenan).
+        // 0102 (cuentas de imagen) y 0179 (foto del producto) cuelgan de `imagen_externa_valida` (0077): se revierten primero; después 0077 (identidad), que también mira
+        // `carta_publica` (sin datos, no frenan).
         await c.query(await readFile(REVERSION_DE_LAS_CUENTAS_DE_IMAGEN, "utf8"));
+        await c.query(await readFile(REVERSION_DE_LA_FOTO_DE_PRODUCTO, "utf8"));
         await c.query(await readFile(REVERSION_DE_LA_IDENTIDAD, "utf8"));
         await c.query(await readFile(REVERSION_DEL_PLAN, "utf8"));
         await c.query(await readFile(REVERSION_DE_LA_LECTURA, "utf8"));

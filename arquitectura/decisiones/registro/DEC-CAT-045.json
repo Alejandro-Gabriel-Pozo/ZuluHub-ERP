@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-045",
+  "fecha": "2026-12-13",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CORREGIDA",
+  "decision": "Texto «catalogo.error.foto_no_se_guardo» RETIRADO (corregido el 14/12/2026, tras #924): «Guardar» pasó a ser UNA sola transacción, sin el caso «ya guardó pero la foto no».",
+  "que_cambia": "Guardar la ficha vuelve a dar siempre el genérico (CATALOGO_ACCION_NO_PERMITIDA) si cualquiera de los tres pasos falla: SQL revierte los tres, nunca queda un estado a medias que justifique un texto propio.",
+  "donde": "Padre, relevo cruzado tras #924 (14/12/2026): la foto se mueve al módulo carta y el guardado se une en una sola transacción con editarProducto y editarSeccionDeCartaDeProducto."
+}

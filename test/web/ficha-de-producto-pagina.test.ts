@@ -302,7 +302,7 @@ describe("la página de la ficha de datos de un producto", () => {
         .replace(/\s+/g, " ")
         .trim(),
     );
-    expect(rotulos.filter((r) => r !== "" && !/^(Inicio|Cuenta)/.test(r)).slice(-15)).toEqual([
+    expect(rotulos.filter((r) => r !== "" && !/^(Inicio|Cuenta)/.test(r)).slice(-16)).toEqual([
       "¿Qué es?",
       "Nombre",
       "Nombre de cocina",
@@ -311,6 +311,8 @@ describe("la página de la ficha de datos de un producto", () => {
       "Unidad",
       "Alícuota de IVA",
       "Sección de la carta",
+      // La foto de la carta en línea (DEC-CAT-044): mismo rótulo que el logo y la portada («Dirección de la imagen», DEC-0827).
+      "Dirección de la imagen",
       "Guardar",
       // La clasificación comercial (A14) va debajo de los datos: una fila por nivel, «Vigente desde» y «Cambiar».
       "Departamento",
@@ -419,7 +421,8 @@ describe("la página de la ficha de datos de un producto", () => {
     expect(marcado).not.toMatch(/name="clase/);
     expect(marcado).not.toMatch(/name="unidad/);
     expect(marcado).not.toMatch(/name="descripcion/);
-    expect(marcado.match(/<input[^>]*type="text"/g)).toHaveLength(4);
+    // nombre, nombreDeCocina, codigo, codigoDeBarras y foto (DEC-CAT-044): la foto es un campo de texto más del formulario.
+    expect(marcado.match(/<input[^>]*type="text"/g)).toHaveLength(5);
     expect(marcado.match(/<select/g)).toHaveLength(2);
   });
 
