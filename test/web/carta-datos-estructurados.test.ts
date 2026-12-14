@@ -72,15 +72,17 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
   },
 }));
 
+// Las rutas van en variables: así el compilador de la raíz (sin DOM) no arrastra la UI de la web, igual que `carta-raiz.test.ts`.
+const PAGINA = "../../apps/web/app/s/carta/[codigo]/page";
+const COMPONENTE = "../../apps/web/ui/componentes/DatosEstructurados";
+
 type Props = Readonly<{ params: Promise<{ codigo: string }> }>;
 type Modulo = Readonly<{ default: (p: Props) => Promise<ReactElement> }>;
 
 /** Los hijos directos del fragmento que devuelve la página. */
 async function hijosDeLaPagina(host: string): Promise<ReactNode[]> {
   pedidoActual.encabezados = new Headers({ host, "x-pd-nonce": NONCE });
-  const { default: Pagina } = (await import(
-    /* @vite-ignore */ "../../apps/web/app/s/carta/[codigo]/page"
-  )) as Modulo;
+  const { default: Pagina } = (await import(/* @vite-ignore */ PAGINA)) as Modulo;
   const pagina = await Pagina({ params: Promise.resolve({ codigo: HOSTERIA.codigo }) });
   const { children } = pagina.props as { children: ReactNode[] };
   return children;
@@ -88,7 +90,9 @@ async function hijosDeLaPagina(host: string): Promise<ReactNode[]> {
 
 /** El JSON de los datos estructurados que lleva la página, o `null` si no lleva. */
 async function datosEstructurados(host: string): Promise<string | null> {
-  const { DatosEstructurados } = await import("../../apps/web/ui/componentes/DatosEstructurados");
+  const { DatosEstructurados } = (await import(/* @vite-ignore */ COMPONENTE)) as Readonly<{
+    DatosEstructurados: unknown;
+  }>;
   const elemento = (await hijosDeLaPagina(host)).find(
     (h): h is ReactElement<{ json: string; nonce: string | null }> =>
       typeof h === "object" && h !== null && "type" in h && h.type === DatosEstructurados,
