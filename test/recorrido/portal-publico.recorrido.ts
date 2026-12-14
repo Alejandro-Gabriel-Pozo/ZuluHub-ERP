@@ -83,6 +83,11 @@ describe.skipIf(base === null)("recorrido del portal público", () => {
     });
     const respuesta = await pagina.goto(direccion(`/portal/${codigoDelPortal}`));
     expect(respuesta?.status()).toBe(200);
+    // El título de la página es «Cartas de {sitio}» (DEC-CAT-053); el h1 sigue siendo el del portal.
+    expect(await pagina.title()).toBe("Cartas de Zulú Pan");
+    expect(await pagina.locator('meta[property="og:title"]').getAttribute("content")).toBe(
+      "Cartas de Zulú Pan",
+    );
     expect(await pagina.getByRole("heading", { level: 1 }).textContent()).toBe("Elegí dónde ir");
     await pagina.getByText("Nuestros restaurantes").waitFor();
     const enlace = pagina.getByRole("link", { name: "Ver la carta de Casa central" });
