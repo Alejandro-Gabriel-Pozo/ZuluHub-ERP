@@ -254,6 +254,7 @@ export const ERRORES_DE_CATALOGO_POR_RESTRICCION: Readonly<Record<string, string
   producto_seccion_fkey: "SECCION_NO_ENCONTRADA",
   producto_clase_sin_venta_ck: "CAMPO_NO_ADMITIDO_POR_LA_CLASE",
   producto_forma_de_venta_sin_venta_ck: "FORMA_DE_VENTA_INVALIDA",
+  producto_conjunto_ck: "NO_TRADUCIDA", // 0181: un combo se mide en UNIDAD; solo lo escribe el alta de combos, que ya lo arma así
   producto_nombre_uk: "PRODUCTO_DUPLICADO",
   producto_codigo_uk: "CODIGO_DUPLICADO",
   producto_codigo_de_barras_uk: "CODIGO_DE_BARRAS_DUPLICADO",
