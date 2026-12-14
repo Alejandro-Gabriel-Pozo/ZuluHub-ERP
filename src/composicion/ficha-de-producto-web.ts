@@ -77,9 +77,13 @@ type EditarSeccionDeCartaDeProductoEnTx = (
  */
 
 export type DependenciasDeFichaDeProductoWeb = Readonly<{
-  /** La transacción la abre esta composición (ver arriba): catálogo y carta escriben con la MISMA `tx`, así las dos escrituras son todo o nada. */
-  transacciones: Transacciones<TxDeCatalogo>;
-  reglas: ReglasDeEmpresa;
+  /**
+   * La transacción la abre esta composición (ver arriba): catálogo y carta escriben con la MISMA `tx`, así las dos escrituras son todo o
+   * nada. Perezosa (función, no valor): armar las dependencias no puede abrir ninguna conexión, o `next build` se rompe sin variables
+   * `PEDERNAL_*` (como las demás dependencias de este archivo; corregido tras la revisión de #924, run 49184996333).
+   */
+  transacciones: () => Transacciones<TxDeCatalogo>;
+  reglas: () => ReglasDeEmpresa;
   /** Los cuerpos reales (`web.editarProductoEnTx`/`web.editarSeccionDeCartaDeProductoEnTx`); las pruebas sin base ponen uno falso. */
   editarProductoEnTx: EditarProductoEnTx;
   editarSeccionDeCartaDeProductoEnTx: EditarSeccionDeCartaDeProductoEnTx;
@@ -203,26 +207,29 @@ export async function guardarLaFichaDeProducto(
     if (!leida.ok) return conError(leida.error, d);
     if (leida.valor === null) return { ok: false, error: GENERICO };
     const producto = leida.valor.producto;
+    const reglas = d.reglas();
     // Una sola transacción para las dos escrituras (ver el comentario de arriba): si la de la sección falla, SQL revierte también la del nombre/código/alícuota.
-    const resultado = await d.transacciones.ejecutar(
-      { contexto },
-      async (tx): Promise<Resultado<Readonly<{ version: number }>, ErrorDeCatalogo>> => {
-        const editado = await d.editarProductoEnTx(
-          tx,
-          contexto,
-          entradaDeEditarProducto(pedido.valor, producto),
-          d.reglas,
-        );
-        if (!editado.ok) return editado;
-        // Si el producto no cambió de sección, es `yaEstaba` y no escribe ni audita de nuevo (doble clic en «Guardar» sin tocar nada sigue siendo una sola escritura real).
-        return d.editarSeccionDeCartaDeProductoEnTx(
-          tx,
-          contexto,
-          entradaDeEditarSeccionDeCartaDeProducto(pedido.valor, producto, editado.valor.version),
-          d.reglas,
-        );
-      },
-    );
+    const resultado = await d
+      .transacciones()
+      .ejecutar(
+        { contexto },
+        async (tx): Promise<Resultado<Readonly<{ version: number }>, ErrorDeCatalogo>> => {
+          const editado = await d.editarProductoEnTx(
+            tx,
+            contexto,
+            entradaDeEditarProducto(pedido.valor, producto),
+            reglas,
+          );
+          if (!editado.ok) return editado;
+          // Si el producto no cambió de sección, es `yaEstaba` y no escribe ni audita de nuevo (doble clic en «Guardar» sin tocar nada sigue siendo una sola escritura real).
+          return d.editarSeccionDeCartaDeProductoEnTx(
+            tx,
+            contexto,
+            entradaDeEditarSeccionDeCartaDeProducto(pedido.valor, producto, editado.valor.version),
+            reglas,
+          );
+        },
+      );
     // Dos traducciones, igual que antes de combinar las dos escrituras: primero la de persistencia a negocio (acá: la que cada `armarX`
     // aplicaba sola al salir de SU transacción), después la de negocio a público (`traducirErrorDeCatalogo`, la de siempre).
     const deNegocio = traducirErroresDeCatalogo(resultado);

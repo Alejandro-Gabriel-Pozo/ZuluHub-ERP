@@ -599,7 +599,9 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
     c
       .filas("select seccion_de_carta_id, version from producto where id = $1", [id])
       .then((f) => f[0] as { seccion_de_carta_id: string | null; version: number });
-  const auditoriasDelProducto = (id: string) => auditorias(id, "PRODUCTO_EDITADO");
+  // Separación de la carta: agregar/quitar/mover de sección auditan como `PRODUCTO_SECCION_DE_CARTA_CAMBIADA` (editarSeccionDeCartaDeProducto), no `PRODUCTO_EDITADO`.
+  const auditoriasDelProducto = (id: string) =>
+    auditorias(id, "PRODUCTO_SECCION_DE_CARTA_CAMBIADA");
   /** Lo que la pantalla de la sección o de «Agregar» liga a la acción: el producto como se vio, con su versión. */
   const visto = async (id: string) => [
     { productoId: id, versionEsperada: (await productoEnBase(id)).version },

@@ -749,7 +749,8 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   // Corrección de atomicidad de «Guardar» en la ficha del producto (revisión de #924): las dos escrituras corren en UNA
   // transacción abierta por la composición (`ficha-de-producto-web.ts`), no por `armarEditarProducto`/`armarEditarSeccionDeCartaDeProducto`.
   transaccionesDeCatalogo: {
-    sinGuard: "no es un caso de uso: el runner de transacciones: el guard lo pide cada `…EnTx` adentro",
+    sinGuard:
+      "no es un caso de uso: el runner de transacciones: el guard lo pide cada `…EnTx` adentro",
   },
   reglasDeCatalogo: {
     sinGuard: "no es un caso de uso: el catálogo de permisos que el guard usa, no algo que lo pida",

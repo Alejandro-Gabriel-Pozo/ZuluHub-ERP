@@ -53,8 +53,8 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
     e = await c.escenario();
     registrados = [];
     d = {
-      transacciones: c.entorno,
-      reglas: c.reglas,
+      transacciones: () => c.entorno,
+      reglas: () => c.reglas,
       editarProductoEnTx,
       editarSeccionDeCartaDeProductoEnTx,
       consultas: () => c.consultas,
@@ -459,8 +459,8 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
     const id = await productoDeBase(cerrado.dueno, x.empresa, { nombre: "Cerrado" });
     const dependencias: DependenciasDeFichaDeProductoWeb = {
       ...d,
-      transacciones: cerrado.entorno,
-      reglas: cerrado.reglas,
+      transacciones: () => cerrado.entorno,
+      reglas: () => cerrado.reglas,
       consultas: () => cerrado.consultas,
     };
     for (const contexto of [x.gerente, x.administrador, x.operador]) {

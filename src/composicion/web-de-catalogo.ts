@@ -10,7 +10,10 @@ import {
   editarProductoEnTx,
   type TxDeCatalogo,
 } from "../modulos/catalogo/publico";
-import { crearCasosDeUsoDeCarta, editarSeccionDeCartaDeProductoEnTx } from "../modulos/carta/publico";
+import {
+  crearCasosDeUsoDeCarta,
+  editarSeccionDeCartaDeProductoEnTx,
+} from "../modulos/carta/publico";
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import type { Transacciones } from "../puertos/transacciones";
 import { crearExistenciasDeCatalogo, generarCodigoDeCarta } from "./existencias-de-catalogo";

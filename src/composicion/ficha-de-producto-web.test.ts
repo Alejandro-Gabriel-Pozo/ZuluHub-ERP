@@ -72,14 +72,15 @@ const montar = (cambios: Partial<Montaje> = {}) => {
     ...cambios,
   };
   const d = {
-    // Transacción falsa: una sola, que corre el trabajo con el MISMO `tx` (la prueba de que «Guardar» es una sola transacción).
-    transacciones: {
+    // Transacción falsa: una sola, que corre el trabajo con el MISMO `tx` (la prueba de que «Guardar» es una sola transacción). Perezosa
+    // (función), igual que la real: armar las dependencias no abre ninguna conexión.
+    transacciones: () => ({
       ejecutar: (_opciones: unknown, trabajo: (tx: unknown) => unknown) => {
         m.transacciones += 1;
         return Promise.resolve(trabajo(TX_DE_MENTIRA));
       },
-    },
-    reglas: {},
+    }),
+    reglas: () => ({}),
     editarProductoEnTx: (tx: unknown, _c: unknown, entrada: unknown) => {
       m.llamadas.push({ que: "editar", entrada });
       m.txsDeEscritura.push(tx);
