@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   CARACTERES_DISTINTOS_PEDIDOS,
+  CLIENTES_CON_CONSOLA,
+  DOMINIO_DE_LAS_CONSOLAS,
+  VARIABLE_DEL_TOKEN_DE_LA_CONSOLA,
+  esIdDeProyectoDeVercel,
+  leerConsolaDeCliente,
   EQUIPO_DE_VERCEL,
   NOMBRE_DE_LA_CADENA_DE_DUENO,
   PROYECTO_DE_VERCEL,
@@ -595,5 +600,96 @@ describe("leerPedidoDeVercel (proyectos de clientes con base propia)", () => {
     const lista = { "cliente-ejemplo": ID, "cliente-otro": OTRO_ID };
     expect(leerPedidoDeVercel("cliente-ejemplo", lista)?.proyecto).toBe(ID);
     expect(leerPedidoDeVercel("cliente-otro", lista)?.proyecto).toBe(OTRO_ID);
+  });
+});
+
+describe("leerTokenDeVercel con otra variable (el token de la consola de un cliente)", () => {
+  it("lee la variable pedida y no la de siempre", () => {
+    expect(
+      leerTokenDeVercel(
+        { PEDERNAL_VERCEL_TOKEN: "de-la-web", PEDERNAL_VERCEL_TOKEN_CONSOLA: " de-la-consola\n" },
+        VARIABLE_DEL_TOKEN_DE_LA_CONSOLA,
+      ),
+    ).toEqual({ token: "de-la-consola" });
+    expect(VARIABLE_DEL_TOKEN_DE_LA_CONSOLA).toBe("PEDERNAL_VERCEL_TOKEN_CONSOLA");
+  });
+
+  it("sin ella (aunque esté la de la web) es un problema que nombra la variable pedida", () => {
+    expect(
+      leerTokenDeVercel({ PEDERNAL_VERCEL_TOKEN: "de-la-web" }, VARIABLE_DEL_TOKEN_DE_LA_CONSOLA),
+    ).toEqual({ problema: "falta la variable PEDERNAL_VERCEL_TOKEN_CONSOLA." });
+    expect(
+      leerTokenDeVercel({ PEDERNAL_VERCEL_TOKEN_CONSOLA: "  " }, VARIABLE_DEL_TOKEN_DE_LA_CONSOLA),
+    ).toEqual({ problema: "falta la variable PEDERNAL_VERCEL_TOKEN_CONSOLA." });
+    expect(
+      leerTokenDeVercel({ PEDERNAL_VERCEL_TOKEN_CONSOLA: "a b" }, VARIABLE_DEL_TOKEN_DE_LA_CONSOLA),
+    ).toEqual({
+      problema:
+        "PEDERNAL_VERCEL_TOKEN_CONSOLA tiene espacios, saltos de línea o letras raras: copialo de nuevo.",
+    });
+  });
+});
+
+describe("leerConsolaDeCliente (consola de plataforma dedicada de un cliente; dueño, 14/12/2026)", () => {
+  it("la lista real tiene solo a Hoteles del Neuquén", () => {
+    expect([...CLIENTES_CON_CONSOLA]).toEqual(["cliente-hdn"]);
+    expect(DOMINIO_DE_LAS_CONSOLAS).toBe("pedernal.com.ar");
+  });
+
+  it("cliente-hdn: proyecto pedernal-plataforma-hdn y host bajo el dominio de Pedernal (nunca el del hotel)", () => {
+    expect(leerConsolaDeCliente("cliente-hdn")).toEqual({
+      ambiente: "cliente-hdn",
+      nombreDelProyecto: "pedernal-plataforma-hdn",
+      host: "consola-hdn.pedernal.com.ar",
+    });
+  });
+
+  it("deriva el proyecto y el host del código: no pueden apuntar a otro cliente ni a la consola de preview", () => {
+    const clientes = { "cliente-uno-b": "prj_EjemploEjemploEjemploEjemplo1" };
+    expect(leerConsolaDeCliente("cliente-uno-b", ["cliente-uno-b"], clientes)).toEqual({
+      ambiente: "cliente-uno-b",
+      nombreDelProyecto: "pedernal-plataforma-uno-b",
+      host: "consola-uno-b.pedernal.com.ar",
+    });
+  });
+
+  it.each([
+    [
+      "un cliente con base propia sin consola",
+      "cliente-uno",
+      [],
+      { "cliente-uno": "prj_EjemploEjemploEjemploEjemplo1" },
+    ],
+    [
+      "una consola declarada para un cliente que no tiene base propia",
+      "cliente-dos",
+      ["cliente-dos"],
+      {},
+    ],
+    ["preview aunque figure en la lista", "preview", ["preview"], {}],
+    ["production aunque figure en la lista", "production", ["production"], {}],
+    ["sin texto", undefined, ["cliente-hdn"], PROYECTOS_DE_VERCEL_DE_CLIENTES],
+    ["otro texto", "hdn", ["cliente-hdn"], PROYECTOS_DE_VERCEL_DE_CLIENTES],
+  ] as const)("falla cerrado (null): %s", (_n, texto, conConsola, clientes) => {
+    expect(leerConsolaDeCliente(texto, conConsola, clientes)).toBeNull();
+  });
+
+  it("esIdDeProyectoDeVercel acepta solo la forma prj_ con su largo", () => {
+    expect(esIdDeProyectoDeVercel("prj_EjemploEjemploEjemploEjemplo1")).toBe(true);
+    expect(esIdDeProyectoDeVercel(PROYECTO_DE_VERCEL)).toBe(true);
+    for (const otro of [
+      "pedernal-plataforma-hdn",
+      "prj_corto",
+      "prj_EjemploEjemploEjemploEjemplo1 ",
+      "xprj_EjemploEjemploEjemploEjemplo1",
+      `prj_${"a".repeat(41)}`,
+      42,
+      null,
+    ]) {
+      expect(esIdDeProyectoDeVercel(otro)).toBe(false);
+    }
+    expect(esIdDeProyectoDeVercel(`prj_${"a".repeat(20)}`)).toBe(true);
+    expect(esIdDeProyectoDeVercel(`prj_${"a".repeat(40)}`)).toBe(true);
+    expect(esIdDeProyectoDeVercel(`prj_${"a".repeat(19)}`)).toBe(false);
   });
 });

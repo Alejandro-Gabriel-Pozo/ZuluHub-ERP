@@ -26,6 +26,8 @@ describe.skipIf(base === null)("consola de plataforma contra una base real", () 
     .replace(/[^a-z0-9]/g, "");
   const ROL_A = `prueba_consola_a_${sufijo}`;
   const ROL_B = `prueba_consola_b_${sufijo}`;
+  // El «rol que escribe» de la prueba: tiene que seguir sin login (consola de un cliente, dueño, 14/12/2026).
+  const ROL_C = `prueba_consola_c_${sufijo}`;
   const opciones = { rolesPermitidos: [ROL_A, ROL_B] };
   const secreto = (n: number) => Buffer.alloc(32, n);
 
@@ -34,14 +36,14 @@ describe.skipIf(base === null)("consola de plataforma contra una base real", () 
     propia = await crearBaseAparte(base);
     admin = new pg.Client({ connectionString: base.admin });
     await admin.connect();
-    for (const rol of [ROL_A, ROL_B]) await admin.query(`CREATE ROLE ${rol} NOLOGIN`);
+    for (const rol of [ROL_A, ROL_B, ROL_C]) await admin.query(`CREATE ROLE ${rol} NOLOGIN`);
     dueno = new pg.Client({ connectionString: propia.base.dueno });
     await dueno.connect();
   });
   afterAll(async () => {
     await dueno.end();
     await propia.destruir();
-    for (const rol of [ROL_A, ROL_B]) await admin.query(`DROP ROLE IF EXISTS ${rol}`);
+    for (const rol of [ROL_A, ROL_B, ROL_C]) await admin.query(`DROP ROLE IF EXISTS ${rol}`);
     await admin.end();
   });
 
@@ -154,5 +156,75 @@ describe.skipIf(base === null)("consola de plataforma contra una base real", () 
     const a = await rol(ROL_A);
     expect(a?.entra).toBe(true);
     expect(((a?.vence?.getTime() ?? 0) - Date.now()) / 86_400_000).toBeGreaterThan(89);
+  });
+
+  it("consola de un cliente: si el rol que escribe tiene login, no queda NADA (ni la clave, ni el login pedido) y no se escribe en Vercel", async () => {
+    await dueno.query(`ALTER ROLE ${ROL_C} LOGIN`);
+    try {
+      const antes = await claves();
+      const entraB = (await rol(ROL_B))?.entra;
+      let vercel = false;
+      await expect(
+        aplicarCambioDeLaConsola(
+          propia.base.dueno,
+          cambio(7, 21, [{ rol: ROL_B, clave: "clave-de-prueba-c" }]),
+          () => {
+            vercel = true;
+            return Promise.resolve(true);
+          },
+          { ...opciones, sinLogin: [ROL_C] },
+        ),
+      ).rejects.toThrow(`el rol ${ROL_C} tiene login y tiene que seguir sin login`);
+      expect(vercel).toBe(false);
+      expect(await claves()).toEqual(antes);
+      expect((await rol(ROL_B))?.entra).toBe(entraB);
+    } finally {
+      await dueno.query(`ALTER ROLE ${ROL_C} NOLOGIN`);
+    }
+  });
+
+  it("consola de un cliente: con el rol que escribe sin login, confirma y ese rol sigue sin login", async () => {
+    expect(
+      await aplicarCambioDeLaConsola(
+        propia.base.dueno,
+        { claveDeContexto: null, loginsNuevos: [], renovar: [ROL_A] },
+        () => Promise.resolve(true),
+        { ...opciones, sinLogin: [ROL_C] },
+      ),
+    ).toBe(true);
+    expect((await rol(ROL_C))?.entra).toBe(false);
+  });
+
+  it("lee los días que le quedan a cada login: ~90 al abrirlo, null sin vencimiento o «infinity», negativo si ya venció", async () => {
+    const leer = async () =>
+      (await leerEstadoDeLaConsola(propia.base.dueno, { rolesALeer: [ROL_A, ROL_B, ROL_C] })).roles;
+    const enDias = (dias: number) => new Date(Date.now() + dias * 86_400_000).toISOString();
+    expect((await leer())[ROL_C]).toEqual({
+      existe: true,
+      puedeEntrar: false,
+      diasParaVencer: null,
+    });
+    await dueno.query(`ALTER ROLE ${ROL_A} VALID UNTIL '${enDias(90)}'`);
+    await dueno.query(`ALTER ROLE ${ROL_B} VALID UNTIL 'infinity'`);
+    await dueno.query(`ALTER ROLE ${ROL_C} VALID UNTIL '${enDias(-2.5)}'`);
+    try {
+      const roles = await leer();
+      expect(roles[ROL_A]).toEqual({ existe: true, puedeEntrar: true, diasParaVencer: 89 });
+      expect(roles[ROL_B]?.diasParaVencer).toBeNull();
+      expect(roles[ROL_C]).toEqual({ existe: true, puedeEntrar: false, diasParaVencer: -3 });
+    } finally {
+      await dueno.query(`ALTER ROLE ${ROL_C} VALID UNTIL 'infinity'`);
+    }
+  });
+
+  it("los tres roles reales de la consola de un cliente existen en una base migrada (su login depende del servidor entero: no se afirma acá)", async () => {
+    const roles = (await leerEstadoDeLaConsola(propia.base.dueno)).roles;
+    for (const r of [
+      "pedernal_plataforma",
+      "pedernal_plataforma_lectura",
+      "pedernal_autenticacion_plataforma",
+    ]) {
+      expect(roles[r]?.existe, r).toBe(true);
+    }
   });
 });

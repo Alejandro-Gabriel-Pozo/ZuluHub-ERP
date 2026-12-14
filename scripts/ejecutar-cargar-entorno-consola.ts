@@ -23,6 +23,7 @@ import {
   PROYECTO_DE_VERCEL,
   PROYECTO_DE_VERCEL_DE_LA_CONSOLA,
   VARIABLE_CLAVE_CONTEXTO,
+  VARIABLE_DEL_TOKEN_DE_LA_CONSOLA,
   VARIABLE_SECRETO_INVITACIONES,
   type VariableRemota,
 } from "../src/adaptadores/vercel/plan-de-variables";
@@ -61,8 +62,6 @@ import { leerCadenaDeDueno } from "./ejecutar-instalar-clave";
  * Código de salida: 0 bien, 1 falla o problema de configuración.
  */
 
-/** El token del flujo: DISTINTO de `PEDERNAL_VERCEL_TOKEN`, con alcance a los DOS proyectos y vencimiento corto. */
-export const VARIABLE_DEL_TOKEN_DE_LA_CONSOLA = "PEDERNAL_VERCEL_TOKEN_CONSOLA";
 export const DESTINO_UNICO = "preview";
 
 const A_MANO_DEL_DUENO: readonly string[] = [
