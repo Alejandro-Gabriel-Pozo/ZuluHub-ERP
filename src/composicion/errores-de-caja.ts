@@ -10,6 +10,7 @@ import type {
   ErrorAlAbrirSesion,
   ErrorAlAnularDevolucion,
   ErrorAlAnularIngresoDeDinero,
+  ErrorAlDevolverIngresoDeDinero,
   ErrorAlRegistrarIngresoDeDinero,
   ErrorAlAnularMovimientoDeCaja,
   ErrorAlCancelarCierre,
@@ -86,6 +87,7 @@ type ErrorDeCaja =
   | ErrorAlAnularDevolucion
   | ErrorAlRegistrarIngresoDeDinero
   | ErrorAlAnularIngresoDeDinero
+  | ErrorAlDevolverIngresoDeDinero
   | ErrorAlConsultarCobrosDevolubles
   | ErrorAlConsultarElEstadoDeLaCaja
   | ErrorAlVerLaUltimaSesion
@@ -179,6 +181,8 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   INGRESO_NO_ENCONTRADO: "CAJA_ACCION_NO_PERMITIDA",
   INGRESO_YA_ANULADO: "CAJA_ACCION_NO_PERMITIDA",
   INGRESO_CON_DEVOLUCION: "CAJA_ACCION_NO_PERMITIDA",
+  // Devolver un ingreso de dinero (T1a): sin pantalla ni texto aprobado propio, el genérico.
+  INGRESO_DE_OTRA_SUCURSAL: "CAJA_ACCION_NO_PERMITIDA",
   // CCB-1 (DEC-CVC-022): un cobro vinculado a un comprobante cargado no se anula; sin texto propio aprobado, el genérico.
   COBRO_CON_FACTURA_VINCULADA: "CAJA_ACCION_NO_PERMITIDA",
   // El piso de cero del efectivo (DEC-CAJ-100/103): texto aprobado propio, con el motivo corregible (pagar por otro medio o abrir con más fondo).

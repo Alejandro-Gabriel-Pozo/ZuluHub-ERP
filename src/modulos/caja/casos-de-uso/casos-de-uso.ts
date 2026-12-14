@@ -27,6 +27,7 @@ import { armarEditarCuentaDeCobro } from "./editar-cuenta-de-cobro";
 import { armarEditarMedioDePago } from "./editar-medio-de-pago";
 import { armarIniciarCierre } from "./iniciar-cierre";
 import { armarAnularIngresoDeDinero } from "./anular-ingreso-de-dinero";
+import { armarDevolverIngresoDeDinero } from "./devolver-ingreso-de-dinero";
 import { armarRegistrarAjuste } from "./registrar-ajuste";
 import { armarRegistrarIngresoDeDinero } from "./registrar-ingreso-de-dinero";
 import { armarRegistrarDiferenciaDeJornadaCerrada } from "./registrar-diferencia-de-jornada-cerrada";
@@ -68,6 +69,7 @@ export function crearCasosDeUsoDeCaja(dependencias: DependenciasDeCaja) {
     anularDevolucion: armarAnularDevolucion(dependencias),
     registrarIngresoDeDinero: armarRegistrarIngresoDeDinero(dependencias),
     anularIngresoDeDinero: armarAnularIngresoDeDinero(dependencias),
+    devolverIngresoDeDinero: armarDevolverIngresoDeDinero(dependencias),
     registrarAjuste: armarRegistrarAjuste(dependencias),
     registrarDiferenciaDeJornadaCerrada: armarRegistrarDiferenciaDeJornadaCerrada(dependencias),
     anularMovimientoDeCaja: armarAnularMovimientoDeCaja(dependencias),

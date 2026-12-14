@@ -102,8 +102,11 @@ export function armarAnularMovimientoDeCaja({ transacciones, reglas }: Dependenc
 
           // El egreso de una devolución se anula SOLO anulando la devolución (`anularDevolucion`, con `devoluciones.registrar`): si no, quien tiene
           // `movimientos_caja.anular_de_otros` se saltearía ese permiso y dejaría el pedido a medias. Falla cerrado, antes de mirar la repetición.
+          // También el de la devolución de un ingreso de dinero (T1a, `devuelve_a`): solo se anula con `anularDevolucion`.
+          const actoDelEgreso = await tx.movimientosDeDinero.delMovimiento(empresaId, original.id);
           if (
-            (await tx.movimientosDeDinero.delMovimiento(empresaId, original.id))?.devuelveOrigen
+            actoDelEgreso !== null &&
+            (actoDelEgreso.devuelveOrigen !== null || actoDelEgreso.devuelveA !== null)
           ) {
             return err("MOVIMIENTO_CON_DEVOLUCION");
           }
