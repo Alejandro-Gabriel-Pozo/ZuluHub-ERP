@@ -126,7 +126,7 @@ describe("FormularioDeFichaDeProducto", () => {
     await render(formulario());
     await userEvent.click(campo("Nombre"));
     const recorrido: string[] = [];
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 8; i++) {
       await userEvent.tab();
       recorrido.push(
         document.activeElement?.getAttribute("name") ?? document.activeElement?.textContent ?? "?",
@@ -139,6 +139,7 @@ describe("FormularioDeFichaDeProducto", () => {
       "alicuota",
       "seccionDeCartaId",
       "Secciones",
+      "foto",
       "Guardar",
     ]);
   });
@@ -156,7 +157,7 @@ describe("FormularioDeFichaDeProducto", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("al guardar manda los seis campos por su nombre, con lo editado", async () => {
+  it("al guardar manda los siete campos por su nombre, con lo editado", async () => {
     const accion = vi.fn(ok);
     await render(formulario(armarLaFicha(FICHA), accion));
     await userEvent.fill(campo("Nombre"), "Milanesa napolitana");
@@ -173,6 +174,7 @@ describe("FormularioDeFichaDeProducto", () => {
       codigoDeBarras: "87654321",
       alicuota: "21",
       seccionDeCartaId: "otra",
+      foto: "",
     });
   });
 
