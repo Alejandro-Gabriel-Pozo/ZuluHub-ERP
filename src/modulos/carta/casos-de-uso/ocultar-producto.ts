@@ -2,11 +2,14 @@ import { exigirAcciones } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { sucursalId, type SucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { ocultoPor } from "../dominio/carta-publica";
-import { esUuid } from "../dominio/identificadores";
+import {
+  esUuid,
+  ocultoPor,
+  type AlcanceDeExistencia,
+  type DependenciasDeCatalogo,
+  type ErrorDeCatalogo,
+} from "../../catalogo/publico";
 import { autorizar, exigirAlcanceTotal, exigirSucursalAbierta, traducir } from "./comun";
-import type { AlcanceDeExistencia, DependenciasDeCatalogo } from "./contrato";
-import type { ErrorDeCatalogo } from "./errores";
 
 type R<S> = Resultado<S, ErrorDeCatalogo>;
 

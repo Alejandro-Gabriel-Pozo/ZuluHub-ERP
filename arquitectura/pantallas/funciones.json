@@ -276,10 +276,6 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/carga-rapida"
     },
-    "catalogo.crearSeccionDeCarta": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/secciones"
-    },
     "catalogo.declararCuentaDeImagen": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/carta-en-linea/cuentas-de-fotos"
@@ -291,17 +287,6 @@
     "catalogo.desactivarProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
-    },
-    "catalogo.desactivarSeccionDeCarta": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/secciones"
-    },
-    "catalogo.destacarRenglon": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
     },
     "catalogo.destinosParaMoverNodo": {
       "estado": "SOLO_SERVIDOR",
@@ -332,19 +317,11 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
     },
-    "catalogo.editarSeccionDeCarta": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/secciones"
-    },
     "catalogo.fichasDeLasOpcionesDelProducto": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla todavía: la maqueta HTML (administrar fichas, vincular a la opción e indicador «lleva receta») espera la aprobación del dueño (02/12/2026); la carga de carta y la carta pública ya usan el dato.",
       "tramo": "Opciones: receta y ficha, pantallas: maqueta aprobada por el dueño y construcción en el tramo siguiente.",
       "vence": "2027-02-28"
-    },
-    "catalogo.guardarCartaPublica": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/carta-en-linea"
     },
     "catalogo.guardarConsumoDeGrupo": {
       "estado": "CON_PANTALLA",
@@ -412,22 +389,11 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/secciones/[id]"
     },
-    "catalogo.ocultarProducto": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/productos"
-    },
     "catalogo.opcionesParaLaPantalla": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla todavía en el servidor: la pantalla de opciones del administrador (maqueta aprobada por el dueño el 02/12/2026) la cablea Libro en su rama; al entrar pasa a CON_PANTALLA.",
       "tramo": "Opciones: pantallas (servidor primero, pantalla de Libro encima).",
       "vence": "2027-02-28"
-    },
-    "catalogo.ordenarRenglonesDeSeccion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
     },
     "catalogo.preciosDelProducto": {
       "estado": "SOLO_SERVIDOR",
@@ -468,17 +434,9 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
     },
-    "catalogo.reactivarSeccionDeCarta": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/secciones"
-    },
     "catalogo.renombrarNodoDeClasificacion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/clasificacion"
-    },
-    "catalogo.reordenarSeccionesDeCarta": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/secciones"
     },
     "catalogo.retirarCuentaDeImagen": {
       "estado": "CON_PANTALLA",
@@ -2730,6 +2688,52 @@
     "reservas.verReserva": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/reserva"
+    },
+    "carta.ocultarProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos"
+    },
+    "carta.guardarCartaPublica": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/carta-en-linea"
+    },
+    "carta.crearSeccionDeCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones"
+    },
+    "carta.editarSeccionDeCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones"
+    },
+    "carta.desactivarSeccionDeCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones"
+    },
+    "carta.reactivarSeccionDeCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones"
+    },
+    "carta.reordenarSeccionesDeCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones"
+    },
+    "carta.ordenarRenglonesDeSeccion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "carta.destacarRenglon": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "carta.editarSeccionDeCartaDeProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]"
     }
   }
 }

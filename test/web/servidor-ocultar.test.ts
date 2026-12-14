@@ -31,7 +31,7 @@ const mundo = vi.hoisted(
 );
 vi.mock("../../apps/web/servidor/composicion", () => ({
   web: {
-    casosDeUsoDeCatalogo: () => ({
+    casosDeUsoDeCarta: () => ({
       ocultarProducto: (contexto: unknown, entrada: unknown) => {
         mundo.contextos.push(contexto);
         mundo.pedidos.push(entrada);

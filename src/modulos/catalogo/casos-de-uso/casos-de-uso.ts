@@ -34,20 +34,10 @@ import {
 import { armarMarcarGrupoEnLaGuia } from "./grupo-en-la-guia";
 import { armarGuardarGrupoDeOpciones } from "./guardar-grupo-de-opciones";
 import { armarDeclararCuentaDeImagen } from "./declarar-cuenta-de-imagen";
-import { armarGuardarCartaPublica } from "./guardar-carta-publica";
 import { armarRetirarCuentaDeImagen } from "./retirar-cuenta-de-imagen";
 import { armarGuardarConsumoDeGrupo } from "./guardar-consumo";
-import { armarDestacarRenglon, armarOrdenarRenglonesDeSeccion } from "./orden-de-carta";
 import { armarNoOfrecerHoy } from "./no-ofrecer-hoy";
-import { armarOcultarProducto } from "./ocultar-producto";
-import { armarReordenarSeccionesDeCarta } from "./reordenar-secciones";
 import { armarCrearPresentacion, armarEditarPresentacion } from "./presentaciones";
-import {
-  armarCrearSeccionDeCarta,
-  armarDesactivarSeccionDeCarta,
-  armarEditarSeccionDeCarta,
-  armarReactivarSeccionDeCarta,
-} from "./secciones";
 
 /**
  * Los casos de uso del catálogo (E2 mínimo), listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que
@@ -73,29 +63,20 @@ export function crearCasosDeUsoDeCatalogo(dependencias: DependenciasDeCatalogo) 
     guardarGrupoDeOpciones: armarGuardarGrupoDeOpciones(dependencias),
     crearPresentacion: armarCrearPresentacion(dependencias),
     editarPresentacion: armarEditarPresentacion(dependencias),
-    crearSeccionDeCarta: armarCrearSeccionDeCarta(dependencias),
-    editarSeccionDeCarta: armarEditarSeccionDeCarta(dependencias),
-    desactivarSeccionDeCarta: armarDesactivarSeccionDeCarta(dependencias),
-    reactivarSeccionDeCarta: armarReactivarSeccionDeCarta(dependencias),
-    reordenarSeccionesDeCarta: armarReordenarSeccionesDeCarta(dependencias),
     clasificarProducto: armarClasificarProducto(dependencias),
     crearNodoDeClasificacion: armarCrearNodoDeClasificacion(dependencias),
     renombrarNodoDeClasificacion: armarRenombrarNodoDeClasificacion(dependencias),
     moverNodoDeClasificacion: armarMoverNodoDeClasificacion(dependencias),
     desactivarNodoDeClasificacion: armarDesactivarNodoDeClasificacion(dependencias),
     reactivarNodoDeClasificacion: armarReactivarNodoDeClasificacion(dependencias),
-    guardarCartaPublica: armarGuardarCartaPublica(dependencias),
     declararCuentaDeImagen: armarDeclararCuentaDeImagen(dependencias),
     retirarCuentaDeImagen: armarRetirarCuentaDeImagen(dependencias),
-    ocultarProducto: armarOcultarProducto(dependencias),
     noOfrecerHoy: armarNoOfrecerHoy(dependencias),
     crearFamilia: armarCrearFamilia(dependencias),
     editarFamilia: armarEditarFamilia(dependencias),
     agregarProductoAFamilia: armarAgregarProductoAFamilia(dependencias),
     quitarProductoDeFamilia: armarQuitarProductoDeFamilia(dependencias),
     cambiarNombreEnLaFamilia: armarCambiarNombreEnLaFamilia(dependencias),
-    ordenarRenglonesDeSeccion: armarOrdenarRenglonesDeSeccion(dependencias),
-    destacarRenglon: armarDestacarRenglon(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 
