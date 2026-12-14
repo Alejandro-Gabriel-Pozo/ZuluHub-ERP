@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Las reglas de un período (por día de la semana o por feriado de la sucursal) varían el precio con un porcentaje de −100 a +1000, una suma fija con signo o un precio de reemplazo (este exige tipo y ocupación); manda el feriado, después el día, después la base, y dentro del nivel la regla más específica (tipo, ocupación, cantidad de adultos). Una noche que da negativa no se cotiza.",
-  "que_cambia": "regla_de_tarifa (solo inserción, rige la más reciente por combinación) y el orden de precedencia de cotizar; la noche negativa sale como SIN_VALOR (REGLA_NEGATIVA), nunca como un cero.",
-  "donde": "Paso 0 de T2 (tarifas, PR-R8) aceptado por Padre el 14/12/2026; plan v3 00-cadena-del-dinero-v3.md (rama plan-pantallas/reservas-v3-dinero del repositorio de documentos)."
+  "decision": "Las reglas varían el precio por día o feriado: manda el feriado, después el día, después la base; gana la regla más específica; una noche negativa no se cotiza.",
+  "que_cambia": "regla_de_tarifa: porcentaje de -100 a +1000, suma fija con signo o reemplazo (exige tipo y ocupación); solo inserción, rige la más reciente; la noche negativa sale SIN_VALOR (REGLA_NEGATIVA), nunca cero.",
+  "donde": "Paso 0 de T2 (tarifas, PR-R8) aceptado por Padre el 14/12/2026; plan v3 00-cadena-del-dinero-v3.md (rama plan-pantallas/reservas-v3-dinero del repo de documentos)."
 }
