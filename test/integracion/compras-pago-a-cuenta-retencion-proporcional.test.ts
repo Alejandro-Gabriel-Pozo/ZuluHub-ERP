@@ -119,15 +119,10 @@ describe.skipIf(base === null)("compras: la retención proporcional del pago a c
       const m = await armarMundo(c);
       const { a, b, extra } = await facturasDeLaMaqueta(m);
       c.armarBarrera(2);
-      let rs: Awaited<ReturnType<MontajeDeCompras["casos"]["declararPagoACuenta"]>>[] = [];
-      try {
-        rs = await Promise.all([
-          c.casos.declararPagoACuenta(m.e.gerente, pagoACuenta(m, extra) as never),
-          c.casos.declararPagoACuenta(m.e.gerente, pagoACuenta(m, extra) as never),
-        ]);
-      } finally {
-        c.soltarBarrera();
-      }
+      const rs = await Promise.all([
+        c.casos.declararPagoACuenta(m.e.gerente, pagoACuenta(m, extra) as never),
+        c.casos.declararPagoACuenta(m.e.gerente, pagoACuenta(m, extra) as never),
+      ]).finally(() => c.soltarBarrera());
       for (const r of rs) expect(codigoDe(r)).not.toBe("ConcurrenciaAgotada");
       const [uno, otro] = rs.map((r) => valorDe(r));
       if (uno === undefined || otro === undefined) throw new Error("faltan los dos pagos");

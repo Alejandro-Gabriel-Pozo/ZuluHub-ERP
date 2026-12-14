@@ -6,5 +6,5 @@
   "estado": "CONFIRMADA",
   "decision": "Si un pago cubre varias facturas, cada retención se reparte proporcional a lo que el pago imputa a cada una, en centavos, con el sobrante del redondeo a la primera. Reemplaza el reparto en orden.",
   "que_cambia": "Cuánto de cada retención cancela cada factura de un pago a cuenta; los pagos ya registrados no cambian. Revertir: volver al reparto en orden en reparto-del-pago-a-cuenta.ts (sin migración).",
-  "donde": "Respuesta del dueño del 14/12/2026, textual «Proporcional» (vía Padre); peso = lo imputado por el pago, aceptado por Padre el 14/12/2026; redondeo a la primera según la maqueta aprobada (avisado a Padre el 14/12/2026); src/modulos/compras/dominio/reparto-del-pago-a-cuenta.ts"
+  "donde": "Dueño 14/12/2026, «Proporcional» (vía Padre); peso = lo imputado por el pago y sobrante a la primera (regla del dueño del 21/11/2026, prorratearConSobranteAlPrimero), aceptados por Padre; aceptación: ejemplo de la maqueta (2.141,62 y 622,38); reparto-del-pago-a-cuenta.ts"
 }
