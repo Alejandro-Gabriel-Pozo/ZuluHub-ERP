@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-004",
+  "fecha": "2026-12-14",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "Consola de plataforma de HDN en SOLO LECTURA (pedernal-plataforma-hdn, consola-hdn.pedernal.com.ar); workflow nuevo que carga su entorno y superficie consola en desplegar-cliente.yml.",
+  "que_cambia": "La carga da login de 90 días solo a pedernal_plataforma_lectura y pedernal_autenticacion_plataforma; pedernal_plataforma sigue sin login. Revertir: dejar esos roles sin login, borrar las variables y apagar el proyecto. Escribir (etapa 2) es otra decisión.",
+  "donde": "CLAUDE.md; cargar-entorno-consola-de-cliente.yml, desplegar-cliente.yml y sus pruebas; apps/plataforma/PRIMER-DESPLIEGUE.md §5; FICHA-HDN-1 y HDN-1b (H-2, H-4, H-5); dueño, chat del orquestador, 14/12/2026: «Si»."
+}

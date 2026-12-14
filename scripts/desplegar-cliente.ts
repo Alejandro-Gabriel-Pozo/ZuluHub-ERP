@@ -25,6 +25,9 @@ const pedir = async (url: string, encabezados: Readonly<Record<string, string>> 
   };
 };
 const info = (linea: string) => console.log(linea);
+// `SUPERFICIE` (web o consola) la pasa `desplegar-cliente.yml`; sin ella es la web, que es lo único que despliega la reemisión (`reemitir-invitacion-de-cliente.yml`).
+// Un valor que no es de la lista falla cerrado en cada función.
+const superficie = process.env["SUPERFICIE"] ?? "web";
 const error = (linea: string) => console.error(linea);
 
 if (process.argv[2] === "datos") {
@@ -35,6 +38,7 @@ if (process.argv[2] === "datos") {
   } else {
     process.exitCode = await datosDelDespliegue({
       ambiente: process.argv[3],
+      superficie,
       entorno: process.env,
       pedir,
       entregar: (linea) => appendFileSync(archivo, `${linea}\n`),
@@ -45,6 +49,7 @@ if (process.argv[2] === "datos") {
 } else if (process.argv[2] === "verificar") {
   process.exitCode = await verificarEnElDominio({
     ambiente: process.argv[3],
+    superficie,
     leerDatosDelCliente: (codigo) =>
       JSON.parse(readFileSync(`scripts/clientes/${codigo}.json`, "utf8")) as unknown,
     pedir,
@@ -55,6 +60,7 @@ if (process.argv[2] === "datos") {
 } else if (process.argv[2] === "comprobar") {
   process.exitCode = await comprobarUltimoDespliegue({
     ambiente: process.argv[3],
+    superficie,
     direccion: process.argv[4],
     entorno: process.env,
     pedir,

@@ -41,6 +41,10 @@ const CON_CADENA_DEL_DUENO: readonly string[] = [
   // LECTURA, sin NEON_API_KEY ni snapshot de Neon (el manifiesto y el volcado van dentro de una foto exportada con `pg_export_snapshot`,
   // comparados contra una restauración de control en un postgres:18 descartable del runner, nada que ver con Neon).
   "respaldar-cliente.yml",
+  // Octavo flujo de un cliente con base propia (dueño, 14/12/2026, «Si»: consola de HDN de solo lectura): da o renueva login con vigencia de 90 días SOLO a
+  // `pedernal_plataforma_lectura` y `pedernal_autenticacion_plataforma` (nunca a `pedernal_plataforma`, que sigue sin login) y carga las variables de la consola en Vercel sin
+  // mostrarlas. Sin NEON_API_KEY ni snapshot. Sus cerraduras y su única DDL las fija `workflow-cargar-entorno-consola-de-cliente.test.ts`.
+  "cargar-entorno-consola-de-cliente.yml",
   "cargar-entorno-consola.yml",
   "cargar-entorno.yml",
   "desplegar-cliente.yml",
@@ -51,14 +55,16 @@ const CON_CADENA_DEL_DUENO: readonly string[] = [
 
 /**
  * El único workflow de cliente con la cadena del dueño que acepta el ambiente `produccion` (dueño, 14/12/2026, «Si lo apruebo y mergear...»):
- * el respaldo, de solo lectura. Los otros seis (alta, desplegar, reemitir, ajustar perillas, activar módulos, cargar carta) escriben o despliegan
+ * el respaldo, de solo lectura. Los otros siete (alta, desplegar, reemitir, ajustar perillas, activar módulos, cargar carta, cargar el entorno de la consola) escriben o despliegan
  * y nunca reciben la cadena de `frosty-pond-14815728` ni la de `flat-flower-36030007`. Previene: que se sume `produccion` a uno que escribe.
  */
 const CLIENTE_QUE_ACEPTA_PRODUCCION = "respaldar-cliente.yml";
 
-/** Los workflows de cliente con la cadena del dueño (los de `CON_CADENA_DEL_DUENO` con «cliente» en el nombre, menos los de cargar entorno). */
-const deCliente = (lista: readonly string[]) =>
-  lista.filter((n) => n.includes("cliente")).filter((n) => !n.startsWith("cargar-entorno"));
+/**
+ * Los workflows de cliente con la cadena del dueño (los de `CON_CADENA_DEL_DUENO` con «cliente» en el nombre). Los de cargar entorno de `preview` (`cargar-entorno.yml` y
+ * `cargar-entorno-consola.yml`) no lo llevan y quedan afuera solos; el de la consola de un cliente sí lo lleva y cuenta (sin excepción por prefijo).
+ */
+const deCliente = (lista: readonly string[]) => lista.filter((n) => n.includes("cliente"));
 
 /** Los de cliente con la cadena del dueño que nombran `produccion` (o `preview`) en su texto activo: opción, caso o Environment. */
 function deClienteQueAceptanOtroAmbiente(archivos: Archivos): string[] {
@@ -142,17 +148,29 @@ describe("workflows y Neon: el conjunto", () => {
     for (const nombre of CON_CLAVE_DE_NEON) expect(CON_CADENA_DEL_DUENO).toContain(nombre);
   });
 
-  it("los workflows de un cliente con base propia con la cadena del dueño son exactamente estos siete (excepción de CLAUDE.md): un octavo es decisión del dueño", () => {
+  it("los workflows de un cliente con base propia con la cadena del dueño son exactamente estos ocho (excepción de CLAUDE.md): un noveno es decisión del dueño", () => {
     expect([...deCliente(CON_CADENA_DEL_DUENO)].sort()).toEqual([
       "activar-modulos-de-cliente.yml",
       "ajustar-perillas-de-cliente.yml",
       "alta-de-cliente.yml",
       "cargar-carta-de-cliente.yml",
+      "cargar-entorno-consola-de-cliente.yml",
       "desplegar-cliente.yml",
       "reemitir-invitacion-de-cliente.yml",
       "respaldar-cliente.yml",
     ]);
-    expect(CON_CADENA_DEL_DUENO).toHaveLength(11);
+    expect(CON_CADENA_DEL_DUENO).toHaveLength(12);
+  });
+
+  it("violación inyectada: un workflow de cliente nuevo con la cadena del dueño fuera de la lista falla, aunque su nombre empiece con cargar-entorno", () => {
+    const nuevo =
+      "name: Nuevo\non:\n  workflow_dispatch:\njobs:\n  uno:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo\n        env:\n          X: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}\n";
+    expect(
+      problemasDeLosWorkflows({ ...TODOS, "cargar-entorno-otra-cosa-de-cliente.yml": nuevo }),
+    ).toContain("cadena-del-dueno-fuera-de-la-lista: cargar-entorno-otra-cosa-de-cliente.yml");
+    expect(deCliente(["cargar-entorno-consola-de-cliente.yml"])).toEqual([
+      "cargar-entorno-consola-de-cliente.yml",
+    ]);
   });
 
   it("de los workflows de cliente con la cadena del dueño, solo el respaldo acepta produccion (dueño, 14/12/2026)", () => {

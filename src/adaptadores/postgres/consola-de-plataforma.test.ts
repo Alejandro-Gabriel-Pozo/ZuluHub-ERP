@@ -3,6 +3,7 @@ import {
   aplicarCambioDeLaConsola,
   kidDeLaClaveNueva,
   leerEstadoDeLaConsola,
+  ROLES_DE_LA_CONSOLA_DE_CLIENTE,
   type CambioDeLaConsola,
 } from "./consola-de-plataforma";
 import type { ClienteDeBase } from "./login-temporal-de-plataforma";
@@ -110,17 +111,108 @@ describe("consola de plataforma (base)", () => {
     expect(f.sentencias).toEqual([]);
   });
 
-  it("lee el kid más alto y si cada rol existe y puede entrar", async () => {
+  it("lee el kid más alto y, de cada rol, si existe, si puede entrar y cuántos días le quedan", async () => {
     const f = clienteFalso({
       "max(kid)": [{ maximo: 4 }],
-      pg_roles: [{ rolname: "pedernal_plataforma", rolcanlogin: true }],
+      pg_roles: [
+        { rolname: "pedernal_plataforma", rolcanlogin: true, dias: null },
+        { rolname: "pedernal_plataforma_lectura", rolcanlogin: true, dias: 59 },
+      ],
     });
     expect(await leerEstadoDeLaConsola(DUENO, { crearCliente: () => f.cliente })).toEqual({
       kidMaximo: 4,
       roles: {
-        pedernal_plataforma: { existe: true, puedeEntrar: true },
-        pedernal_autenticacion_plataforma: { existe: false, puedeEntrar: false },
+        pedernal_plataforma: { existe: true, puedeEntrar: true, diasParaVencer: null },
+        pedernal_autenticacion_plataforma: {
+          existe: false,
+          puedeEntrar: false,
+          diasParaVencer: null,
+        },
+        pedernal_plataforma_lectura: { existe: true, puedeEntrar: true, diasParaVencer: 59 },
       },
     });
+  });
+
+  it("sin ninguna clave instalada, el kid más alto es null", async () => {
+    const f = clienteFalso({ "max(kid)": [{ maximo: null }] });
+    expect((await leerEstadoDeLaConsola(DUENO, { crearCliente: () => f.cliente })).kidMaximo).toBe(
+      null,
+    );
+  });
+});
+
+describe("consola de plataforma de un CLIENTE (base): solo el rol de lectura y el de autenticación", () => {
+  const CAMBIO_DE_CLIENTE: CambioDeLaConsola = {
+    claveDeContexto: CLAVE,
+    loginsNuevos: [{ rol: "pedernal_plataforma_lectura", clave: "una-clave" }],
+    renovar: ["pedernal_autenticacion_plataforma"],
+  };
+  const DE_CLIENTE = {
+    rolesPermitidos: ROLES_DE_LA_CONSOLA_DE_CLIENTE,
+    sinLogin: ["pedernal_plataforma"],
+  };
+
+  it("la lista de lo permitido es exactamente el de lectura y el de autenticación (nunca el que escribe)", () => {
+    expect([...ROLES_DE_LA_CONSOLA_DE_CLIENTE]).toEqual([
+      "pedernal_plataforma_lectura",
+      "pedernal_autenticacion_plataforma",
+    ]);
+  });
+
+  it("confirma si el rol que escribe sigue sin login; la comprobación va antes de escribir en Vercel", async () => {
+    const f = clienteFalso(RESPUESTAS);
+    const orden: string[] = [];
+    expect(
+      await aplicarCambioDeLaConsola(
+        DUENO,
+        CAMBIO_DE_CLIENTE,
+        () => {
+          orden.push(f.sentencias.at(-1) ?? "");
+          return Promise.resolve(true);
+        },
+        { ...DE_CLIENTE, crearCliente: () => f.cliente },
+      ),
+    ).toBe(true);
+    expect(orden).toEqual(["SELECT rolname FROM pg_roles WHERE rolna"]);
+    expect(f.sentencias.at(-1)).toBe("COMMIT");
+  });
+
+  it("si el rol que escribe tiene login, deshace todo y no escribe en Vercel", async () => {
+    const f = clienteFalso({ ...RESPUESTAS, pg_roles: [{ rolname: "pedernal_plataforma" }] });
+    let vercel = false;
+    await expect(
+      aplicarCambioDeLaConsola(
+        DUENO,
+        CAMBIO_DE_CLIENTE,
+        () => {
+          vercel = true;
+          return Promise.resolve(true);
+        },
+        { ...DE_CLIENTE, crearCliente: () => f.cliente },
+      ),
+    ).rejects.toThrow("pedernal_plataforma tiene login y tiene que seguir sin login");
+    expect(vercel).toBe(false);
+    expect(f.sentencias.at(-1)).toBe("ROLLBACK");
+    expect(f.sentencias).not.toContain("COMMIT");
+  });
+
+  it("pedir login (o renovar) para el rol que escribe falla antes de abrir nada", async () => {
+    for (const cambio of [
+      {
+        claveDeContexto: null,
+        loginsNuevos: [{ rol: "pedernal_plataforma", clave: "x" }],
+        renovar: [],
+      },
+      { claveDeContexto: null, loginsNuevos: [], renovar: ["pedernal_plataforma"] },
+    ]) {
+      const f = clienteFalso(RESPUESTAS);
+      await expect(
+        aplicarCambioDeLaConsola(DUENO, cambio, () => Promise.resolve(true), {
+          ...DE_CLIENTE,
+          crearCliente: () => f.cliente,
+        }),
+      ).rejects.toThrow("el rol pedernal_plataforma no es uno de los de la consola");
+      expect(f.sentencias).toEqual([]);
+    }
   });
 });
