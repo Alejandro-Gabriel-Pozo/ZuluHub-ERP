@@ -1,10 +1,10 @@
 /**
  * Metadatos de una página pública de la carta (SEO y metadatos, §2 de `11-especificaciones/seo-y-metadatos-especificacion.md`, aprobada por el
  * dueño el 12/11/2026): título, descripción, imagen para compartir, dirección canónica e «indexable». Función pura: NO recibe id de empresa, plan ni datos de otra
- * empresa, solo lo que la página puede mostrar, así que por su firma no puede filtrar datos ajenos. Sin datos estructurados (la carta no los lleva en v1, §5).
- * No publica domicilio, horario, teléfono, correo ni web (decisión del dueño, 12/11/2026). Los textos salen del dato (nombre, rubro, lugar), nunca de un campo propio.
+ * empresa, solo lo que la página puede mostrar, así que por su firma no puede filtrar datos ajenos. Los datos estructurados de la carta los arma `vidriera/datos-estructurados.ts`.
+ * No publica domicilio, horario, teléfono, correo ni web (decisión del dueño, 12/11/2026). Los textos salen del dato (nombre, rubro, lugar; en el portal, su línea y sus lugares), nunca de un campo propio.
  *
- * «Indexable» NO se decide acá: llega de `esIndexable` (`cabeceras.ts`), la única regla; acá solo se le suma que un producto nunca se indexa.
+ * «Indexable» NO se decide acá: llega de `esIndexable` (`cabeceras.ts`), la única regla; acá solo se le suma que un producto nunca se indexa (la carta y el portal sí, DEC-CAT-048).
  */
 
 /** Cuánto muestra Google del título y de la descripción (§2.1; el 60 y el 155 viven SOLO acá). */
@@ -24,8 +24,11 @@ export type ImagenParaCompartir = Readonly<{ url: string; ancho: number }>;
 export type PaginaDeCarta =
   | Readonly<{ tipo: "CARTA"; nombre: string; rubro: string | null; lugar: string | null }>
   | Readonly<{ tipo: "PRODUCTO"; nombreDelProducto: string; nombreDeLaCarta: string }>
-  /** El portal de la empresa (la página del QR): su título; nunca se indexa. */
-  | Readonly<{ tipo: "PORTAL"; titulo: string }>;
+  /**
+   * El portal de la empresa (la página del QR): su título, su línea superior y los nombres de los lugares a los que lleva (tarjetas o zonas), para la descripción. Se indexa con la misma regla que la
+   * carta (DEC-CAT-048).
+   */
+  | Readonly<{ tipo: "PORTAL"; titulo: string; linea: string; lugares: readonly string[] }>;
 
 export type EntradaDeMetadatos = Readonly<{
   pagina: PaginaDeCarta;
@@ -43,7 +46,7 @@ export type EntradaDeMetadatos = Readonly<{
 
 export type MetadatosDePagina = Readonly<{
   titulo: string;
-  /** `null` si la página no tiene una descripción aprobada (el producto). */
+  /** `null` si la página no tiene una descripción aprobada (el producto) o el dato no alcanza para armarla (un portal sin lugares). */
   descripcion: string | null;
   /** `null` si no hay imagen que llegue al tamaño mínimo: no se emite `og:image`. */
   imagen: ImagenParaCompartir | null;
@@ -72,6 +75,20 @@ function descripcionDeLaCarta(nombre: string, rubro: string | null, lugar: strin
   return `Carta de ${nombre.trim()}${detalle}.`;
 }
 
+/**
+ * «{línea}: {lugar}, {lugar}.» con la línea superior del portal (la del comerciante o la aprobada por defecto) y los nombres de sus lugares, sin repetir y en su orden: ninguna palabra escrita acá.
+ * Sin lugares no hay descripción (`null`): no se inventa una.
+ */
+function descripcionDelPortal(linea: string, lugares: readonly string[]): string | null {
+  const nombres = [...new Set(lugares.map((l) => l.trim()).filter((l) => l !== ""))];
+  const encabezado = linea.trim();
+  if (nombres.length === 0 || encabezado === "") return null;
+  return `${encabezado}: ${nombres.join(", ")}.`;
+}
+
+/** La dirección canónica de una página en su host: `https://<host><ruta>`. UN lugar: la usan los metadatos de cada página y el `sitemap.xml`. */
+export const direccionCanonica = (host: string, ruta: string): string => `https://${host}${ruta}`;
+
 /** Solo una dirección `https` absoluta de un host, sin consulta ni ancla, y de al menos el ancho mínimo. */
 function imagenUsable(imagen: ImagenParaCompartir | null): ImagenParaCompartir | null {
   if (imagen === null) return null;
@@ -90,7 +107,12 @@ function imagenUsable(imagen: ImagenParaCompartir | null): ImagenParaCompartir |
 
 export function metadatosDePagina(entrada: EntradaDeMetadatos): MetadatosDePagina {
   const { pagina, sitio } = entrada;
-  const esCarta = pagina.tipo === "CARTA";
+  const descripcion =
+    pagina.tipo === "CARTA"
+      ? descripcionDeLaCarta(pagina.nombre, pagina.rubro, pagina.lugar)
+      : pagina.tipo === "PORTAL"
+        ? descripcionDelPortal(pagina.linea, pagina.lugares)
+        : null;
   const titulo =
     pagina.tipo === "CARTA"
       ? `${pagina.nombre.trim()}${SEPARADOR_DE_TITULO}${sitio}`
@@ -100,17 +122,12 @@ export function metadatosDePagina(entrada: EntradaDeMetadatos): MetadatosDePagin
   return {
     titulo: acortar(titulo, LARGO_DEL_TITULO_DE_PAGINA),
     descripcion:
-      pagina.tipo === "CARTA"
-        ? acortar(
-            descripcionDeLaCarta(pagina.nombre, pagina.rubro, pagina.lugar),
-            LARGO_DE_LA_DESCRIPCION_DE_PAGINA,
-          )
-        : null,
+      descripcion === null ? null : acortar(descripcion, LARGO_DE_LA_DESCRIPCION_DE_PAGINA),
     imagen: imagenUsable(entrada.imagen),
-    canonica: `https://${entrada.host}${entrada.ruta}`,
+    canonica: direccionCanonica(entrada.host, entrada.ruta),
     nombreDelSitio: sitio,
     idioma: IDIOMA_DE_LA_PAGINA,
-    // Un producto nunca se indexa (§2.3): decenas de páginas casi iguales a la carta. Tampoco el portal (SUPUESTO DEC-CAT-011: como las cartas del host compartido, hasta que el dueño decida otra cosa).
-    indexable: esCarta && entrada.superficieIndexable,
+    // Un producto nunca se indexa (§2.3): decenas de páginas casi iguales a la carta. La carta y el portal, según la única regla (DEC-CAT-048, que corrige DEC-CAT-011).
+    indexable: pagina.tipo !== "PRODUCTO" && entrada.superficieIndexable,
   };
 }

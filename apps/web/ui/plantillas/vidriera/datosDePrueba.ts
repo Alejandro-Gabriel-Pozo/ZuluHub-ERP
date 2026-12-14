@@ -53,6 +53,7 @@ export function productoDePrueba(
     descripcion: null,
     agotado: false,
     precioEnLista: "$ 1.500",
+    importeDeLista: { importe: { moneda: "ARS", monto: "1500.00" }, desde: false },
     guarnicion: null,
     tamanos: [],
     obligatorios: [],

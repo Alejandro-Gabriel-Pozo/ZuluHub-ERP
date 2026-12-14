@@ -542,22 +542,43 @@ describe("decidirPuerta: cabeceras de respuesta por superficie", () => {
     expect(d.encabezadosDeRespuesta["X-Robots-Tag"] === "noindex").toBe(noindex);
   });
 
+  const cartaDe = (tipo: "MARCA" | "EMPRESA"): EstadoDeLaResolucion => ({
+    tipo: "RESUELTA",
+    puerta: {
+      host: "carta.x.test",
+      superficie: "CARTA",
+      marcaId: "m1",
+      duenio: tipo === "MARCA" ? { tipo } : { tipo, empresaId: "e1" },
+      marca: { nombre: "Marca", tema: {}, hostDeApp: null },
+    },
+  });
+  const robots = (ruta: string, tipo: "MARCA" | "EMPRESA", produccion: boolean) =>
+    decidir(ruta, cartaDe(tipo), {}, produccion).encabezadosDeRespuesta["X-Robots-Tag"];
+
   it.each(["MARCA", "EMPRESA"] as const)(
-    "la carta de un host con dueño %s lleva noindex en producción (host compartido: nunca indexable)",
+    "la raíz de un host de carta con dueño %s lleva noindex en producción (redirige; nunca se indexa)",
     (tipo) => {
-      const estado: EstadoDeLaResolucion = {
-        tipo: "RESUELTA",
-        puerta: {
-          host: "carta.x.test",
-          superficie: "CARTA",
-          marcaId: "m1",
-          duenio: tipo === "MARCA" ? { tipo } : { tipo, empresaId: "e1" },
-          marca: { nombre: "Marca", tema: {}, hostDeApp: null },
-        },
-      };
-      expect(decidir("/", estado, {}, true).encabezadosDeRespuesta["X-Robots-Tag"]).toBe("noindex");
+      expect(robots("/", tipo, true)).toBe("noindex");
     },
   );
+
+  it("DEC-CAT-048: en el dominio propio (dueño EMPRESA) y en producción, la carta y el portal van sin noindex", () => {
+    expect(robots("/CODIGOdeVEINTIDOSletras", "EMPRESA", true)).toBeUndefined();
+    expect(robots("/los-miches", "EMPRESA", true)).toBeUndefined();
+    expect(robots("/portal/CODIGOdelPORTAL", "EMPRESA", true)).toBeUndefined();
+  });
+
+  it("violación inyectada: el host compartido, fuera de producción y el producto siguen con noindex", () => {
+    for (const ruta of ["/CODIGOdeVEINTIDOSletras", "/portal/CODIGOdelPORTAL"]) {
+      expect(robots(ruta, "MARCA", true), `compartido ${ruta}`).toBe("noindex");
+      expect(robots(ruta, "EMPRESA", false), `fuera de producción ${ruta}`).toBe("noindex");
+      expect(robots(ruta, "MARCA", false), `compartido fuera de producción ${ruta}`).toBe(
+        "noindex",
+      );
+    }
+    expect(robots("/CODIGOdeVEINTIDOSletras/milanesa-1a2b3c4d", "EMPRESA", true)).toBe("noindex");
+    expect(robots("/los-miches/milanesa-1a2b3c4d", "EMPRESA", true)).toBe("noindex");
+  });
 
   it("la neutra es noindex aun en producción, y toda respuesta trae las cabeceras de seguridad", () => {
     for (const d of [

@@ -65,6 +65,11 @@ export type VistaDeProducto = Readonly<{
    * Siempre está en la lista (D3).
    */
   precioEnLista: string;
+  /**
+   * El importe exacto que dice `precioEnLista` (texto decimal y moneda, nunca `number`): sale de la MISMA lista de precios en el mismo paso, así los datos estructurados para buscadores
+   * (`datos-estructurados.ts`) dicen exactamente el precio visible. `desde` es el mismo «desde» del texto.
+   */
+  importeDeLista: Readonly<{ importe: ImporteJson; desde: boolean }>;
   /** «Con papas fritas, puré o ensalada», o «Con guarnición a elección» si no entra (§3.1). */
   guarnicion: string | null;
   tamanos: readonly VistaDeTamano[];
@@ -263,6 +268,7 @@ function productoParaLaVista(
     descripcion: producto.descripcion,
     agotado: producto.agotado,
     precioEnLista: textoDelPrecioDeLista(lista),
+    importeDeLista: { importe: lista.precioDeLista, desde: lista.desde },
     guarnicion: guarnicionDe(lista, plantillaDeAEleccion),
     tamanos: lista.tamanos.map((t) => ({ nombre: t.nombre, precio: formatearImporte(t.precio) })),
     obligatorios: lista.obligatorios.map(grupoParaLaVista),

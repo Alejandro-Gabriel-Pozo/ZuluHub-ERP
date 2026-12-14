@@ -190,6 +190,7 @@ export function decidirPuerta(entrada: EntradaDePuerta): DecisionDePuerta {
       encabezadosDeRespuesta: cabecerasDe(superficie, nonce, {
         produccion,
         duenio: puerta?.duenio.tipo ?? null,
+        ruta,
         cacheDelLogo,
       }),
     };

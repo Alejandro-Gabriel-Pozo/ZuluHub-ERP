@@ -4,6 +4,7 @@ import {
   cabecerasDe,
   CARTA_INDEXABLE_SEGUN_DUENIO,
   esIndexable,
+  esRutaIndexableDeLaCarta,
   esNonceValido,
   nonceDe,
   politicaDeContenido,
@@ -138,9 +139,8 @@ describe("esIndexable", () => {
     expect(esIndexable("CARTA", false, "MARCA")).toBe(false);
   });
 
-  it("la carta de un dominio propio (dueño EMPRESA) nace cerrada: hoy tampoco se indexa", () => {
-    // Cuando el dueño lo decida, se abre en `CARTA_INDEXABLE_SEGUN_DUENIO` y esta prueba cambia a `true` solo para producción.
-    expect(esIndexable("CARTA", true, "EMPRESA")).toBe(false);
+  it("la carta de un dominio propio (dueño EMPRESA) se indexa solo en producción (dueño, 14/12/2026, DEC-CAT-048)", () => {
+    expect(esIndexable("CARTA", true, "EMPRESA")).toBe(true);
     expect(esIndexable("CARTA", false, "EMPRESA")).toBe(false);
   });
 
@@ -149,12 +149,12 @@ describe("esIndexable", () => {
   });
 });
 
-describe("esIndexable: la regla con la tabla abierta (hoy cerrada en producción)", () => {
+describe("esIndexable: la regla con la tabla como dato", () => {
   const ABIERTA = { MARCA: true, EMPRESA: true } as const;
   const SOLO_EMPRESA = { MARCA: false, EMPRESA: true } as const;
 
-  it("la tabla de producción es exactamente esta: ambos dueños cerrados, y no se puede cambiar en caliente", () => {
-    expect(CARTA_INDEXABLE_SEGUN_DUENIO).toEqual({ MARCA: false, EMPRESA: false });
+  it("la tabla de producción es exactamente esta: el host compartido cerrado, el dominio propio abierto, y no se puede cambiar en caliente", () => {
+    expect(CARTA_INDEXABLE_SEGUN_DUENIO).toEqual({ MARCA: false, EMPRESA: true });
     expect(Object.isFrozen(CARTA_INDEXABLE_SEGUN_DUENIO)).toBe(true);
   });
 
@@ -188,17 +188,77 @@ describe("esIndexable: la regla con la tabla abierta (hoy cerrada en producción
     const con = cabecerasDe("CARTA", NONCE, {
       produccion: true,
       duenio: "EMPRESA",
+      ruta: "/abc",
       tabla: SOLO_EMPRESA,
     });
     expect(con["X-Robots-Tag"]).toBeUndefined();
-    const sinDuenio = cabecerasDe("CARTA", NONCE, { produccion: true, tabla: SOLO_EMPRESA });
+    const sinDuenio = cabecerasDe("CARTA", NONCE, {
+      produccion: true,
+      ruta: "/abc",
+      tabla: SOLO_EMPRESA,
+    });
     expect(sinDuenio["X-Robots-Tag"]).toBe("noindex");
     const marca = cabecerasDe("CARTA", NONCE, {
       produccion: true,
       duenio: "MARCA",
+      ruta: "/abc",
       tabla: SOLO_EMPRESA,
     });
     expect(marca["X-Robots-Tag"]).toBe("noindex");
+  });
+});
+
+describe("cabecerasDe: en un host de carta indexable, solo la carta y el portal quedan sin `noindex` (DEC-CAT-048)", () => {
+  const indexable = (ruta?: string) =>
+    cabecerasDe("CARTA", NONCE, {
+      produccion: true,
+      duenio: "EMPRESA",
+      ...(ruta === undefined ? {} : { ruta }),
+    })["X-Robots-Tag"];
+
+  it("la carta (por código o por nombre de dirección) y el portal, sin `noindex`", () => {
+    for (const ruta of ["/CODIGOdeVEINTIDOSletras", "/los-miches", "/portal/CODIGOdelPORTAL_1-x"]) {
+      expect(indexable(ruta), ruta).toBeUndefined();
+    }
+  });
+
+  it("violación inyectada: el producto, la raíz, las imágenes, el mapa y cualquier ruta rara siguen con `noindex`", () => {
+    for (const ruta of [
+      "/",
+      "/CODIGOdeVEINTIDOSletras/milanesa-1a2b3c4d",
+      "/CODIGOdeVEINTIDOSletras/logo/3.webp",
+      "/portal/CODIGO/imagen/3.webp",
+      "/portal/",
+      "/los-miches/",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/los%2Fmiches",
+      "/" + "a".repeat(65),
+      "",
+    ]) {
+      expect(indexable(ruta), JSON.stringify(ruta)).toBe("noindex");
+    }
+    expect(esRutaIndexableDeLaCarta("/portal")).toBe(true);
+  });
+
+  it("sin ruta se cierra, y fuera de producción o en el host compartido ni la carta se abre", () => {
+    expect(indexable()).toBe("noindex");
+    const fuera = cabecerasDe("CARTA", NONCE, {
+      produccion: false,
+      duenio: "EMPRESA",
+      ruta: "/abc",
+    });
+    expect(fuera["X-Robots-Tag"]).toBe("noindex");
+    const compartido = cabecerasDe("CARTA", NONCE, {
+      produccion: true,
+      duenio: "MARCA",
+      ruta: "/abc",
+    });
+    expect(compartido["X-Robots-Tag"]).toBe("noindex");
+  });
+
+  it("la landing no depende de la ruta", () => {
+    expect(cabecerasDe("LANDING", NONCE, { produccion: true })["X-Robots-Tag"]).toBeUndefined();
   });
 });
 
