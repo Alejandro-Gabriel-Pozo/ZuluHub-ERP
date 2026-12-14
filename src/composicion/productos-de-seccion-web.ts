@@ -1,6 +1,7 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import type { CasosDeUsoDeCatalogo, ConsultasDeCatalogo } from "../modulos/catalogo/publico";
+import type { ConsultasDeCatalogo } from "../modulos/catalogo/publico";
+import type { CasosDeUsoDeCarta } from "../modulos/carta/publico";
 import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } from "./a-respuesta";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
 import { codificarLaPagina, leerLaPagina } from "./entradas-de-productos";
@@ -17,15 +18,15 @@ import { GENERICO, buscarLaSeccion, conError, type SeccionParaLaPantalla } from 
  * `test/integracion/secciones-web.test.ts`.
  *
  * Reglas que cumple (cada una con su prueba):
- *  - **Agregar y quitar son `editarProducto` con la versión que la persona vio** (parte 2): la sección del producto es un campo de su ficha, y esa edición es parcial (no toca nada más). Con una
+ *  - **Agregar y quitar son `editarSeccionDeCartaDeProducto` con la versión que la persona vio** (parte 2; carta, no catálogo: separación del módulo, decisión del dueño). Con una
  *    versión vieja el caso de uso rechaza sin escribir (el genérico) y la pantalla recarga; repetir lo ya aplicado (agregar a la misma sección, quitar lo ya quitado) es éxito sin escribir.
- *    Lo que sale de un error es SIEMPRE el genérico o el motivo del guard: los textos propios de la ficha del producto («Elegí la alícuota», nombre repetido…) no tienen campo en esta pantalla.
+ *    Lo que sale de un error es SIEMPRE el genérico o el motivo del guard: los textos propios de la ficha del producto no tienen campo en esta pantalla.
  *  - **Los candidatos son lo que se vende** (clases VENDIBLE y REVENTA, activos; los insumos no aparecen, maqueta línea 490), sin los que ya están en la sección, con su sección actual al lado. Uno
  *    que falta completar se ve pero no se puede elegir. Una búsqueda inválida o una página que la consulta no pudo dar es una lista vacía (nunca se ensancha el filtro).
  */
 
 export type DependenciasDeProductosDeSeccionWeb = Readonly<{
-  casosDeUso: () => Pick<CasosDeUsoDeCatalogo, "editarProducto">;
+  casosDeUso: () => Pick<CasosDeUsoDeCarta, "editarSeccionDeCartaDeProducto">;
   consultas: () => Pick<ConsultasDeCatalogo, "listarSeccionesParaGestionar" | "listarProductos">;
   respuesta: DependenciasDeRespuesta;
 }>;
@@ -124,7 +125,7 @@ async function cambiarLaSeccionDelProducto(
   const visto = versionVistaDelProducto(pedido.valor);
   if (visto === null) return { ok: false, error: GENERICO };
   try {
-    const editado = await d.casosDeUso().editarProducto(contexto, {
+    const editado = await d.casosDeUso().editarSeccionDeCartaDeProducto(contexto, {
       productoId: visto.productoId,
       versionEsperada: visto.versionEsperada,
       seccionDeCartaId: poner ? pedido.valor.seccionId : null,

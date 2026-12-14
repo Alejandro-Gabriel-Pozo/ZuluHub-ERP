@@ -192,7 +192,7 @@ export const DATOS_DE_PRODUCTOS = {
   },
   "seccion-de-carta-de-producto": {
     // Una referencia a una sección activa de la carta de la empresa (no hay primitiva de texto: la fuente de las opciones es la consulta de secciones del catálogo).
-    ficha: "src/modulos/catalogo/casos-de-uso/secciones.ts",
+    ficha: "src/modulos/carta/casos-de-uso/secciones.ts",
     propositos: [
       FICHA_PROPOSITO(
         "Sección de la carta a la que pertenece un producto que se vende, en su ficha de datos: una de las secciones activas de la empresa, o ninguna.",

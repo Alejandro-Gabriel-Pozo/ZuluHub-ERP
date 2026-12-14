@@ -379,14 +379,14 @@ describe.skipIf(base === null)(
           valor: { version: v2 },
         });
         expect(await cambiosEn(p)).toBe(auditorias2);
-        // `null` y vacío borran; lo que no se manda se conserva.
+        // `null` y vacío borran; lo que no se manda se conserva. La sección NO se toca acá (separación de la carta, decisión del dueño): su propio caso de uso,
+        // `editarSeccionDeCartaDeProducto`, tiene su prueba en `secciones-web.test.ts` y en la familia de pruebas de la carta.
         valorDe(
           await c.casos.editarProducto(e.gerente, {
             productoId: p,
             versionEsperada: v2,
             nombreDeCocina: null,
             codigo: "",
-            seccionDeCartaId: null,
           }),
         );
         const b = await producto(p);
@@ -394,7 +394,7 @@ describe.skipIf(base === null)(
           nombre: nuevoNombre,
           nombre_de_cocina: null,
           codigo: null,
-          seccion_de_carta_id: null,
+          seccion_de_carta_id: seccionId,
           descripcion_en_carta: "Una descripción",
           codigo_de_barras: "7790000000017",
           alicuota_iva: "10.5",
@@ -606,14 +606,13 @@ describe.skipIf(base === null)(
         const sin = await nuevoProducto({ nombre: nombreAlAzarDeProducto("SinSeccion") });
         const todos = valorDe(await c.consultas.listarProductos(e.operador, {}));
         expect(todos.productos.find((x) => x.id === sin)?.seccion).toBeNull();
-        // Guardar solo el nombre nuevo, con la sección apagada tal como estaba: se acepta (no obliga a tocarlas).
+        // Guardar solo el nombre nuevo (editarProducto ya NO toca la sección: separación de la carta, decisión del dueño): la sección apagada sigue intacta.
         const nuevoNombre = nombreAlAzarDeProducto("Renombrado");
         const editado = await c.casos.editarProducto(e.gerente, {
           productoId: p,
           versionEsperada: await version(p),
           nombre: nuevoNombre,
           alicuota: "21",
-          seccionDeCartaId: seccionId,
         });
         expect(editado.ok).toBe(true);
         const ficha = valorDe(await c.consultas.verProducto(e.operador, { productoId: p }));
@@ -623,13 +622,19 @@ describe.skipIf(base === null)(
           seccionDeCartaId: seccionId,
         });
         expect(ficha?.seccion).toMatchObject({ id: seccionId, activa: false });
-        // Pasar a una sección apagada que el producto NO tenía sí se rechaza.
+        // Repetir la MISMA sección (apagada) por su propio caso de uso: yaEstaba, no obliga a que esté activa.
         expect(
-          await c.casos.editarProducto(e.gerente, {
+          await c.casos.editarSeccionDeCartaDeProducto(e.gerente, {
+            productoId: p,
+            versionEsperada: await version(p),
+            seccionDeCartaId: seccionId,
+          }),
+        ).toEqual({ ok: true, valor: { yaEstaba: true, version: await version(p) } });
+        // Pasar a una sección apagada que el producto NO tenía sí se rechaza (editarSeccionDeCartaDeProducto, carta).
+        expect(
+          await c.casos.editarSeccionDeCartaDeProducto(e.gerente, {
             productoId: sin,
             versionEsperada: await version(sin),
-            nombre: String((await producto(sin))?.["nombre"]),
-            alicuota: "21",
             seccionDeCartaId: seccionId,
           }),
         ).toEqual({ ok: false, error: "SECCION_NO_ENCONTRADA" });
