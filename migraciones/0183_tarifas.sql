@@ -16,7 +16,7 @@
 --
 -- Decisiones de diseño (probadas por `test/integracion/tarifas-migracion.test.ts`):
 --  T1. La tarifa es de UNA sucursal (como el tipo de habitación al que pone precio). Nombre único por sucursal sin distinguir mayúsculas (orden ICU de 0005, como 0168 H1).
---  T2. `unidad_de_cobro` es INMUTABLE (D-14 del dueño). Hoy solo `UNIDAD_NOCHE` (DEC-RES-001: primera entrega solo hotel); por persona, por salida o por mes se agregan ampliando el CHECK.
+--  T2. `unidad_de_cobro` es INMUTABLE (D-14 del dueño). Hoy solo `UNIDAD_NOCHE` (decisión del dueño del 08/12/2026: la primera entrega de Reservas es solo hotel); por persona, por salida o por mes se agregan ampliando el CHECK.
 --  T3. `redondeo` es obligatorio y sin valor por defecto (decisión del 19/11: «a $100 o a $1.000»); se aplica solo al resultado de una regla de PORCENTAJE (`cotizar`, mitad hacia arriba).
 --  T4. Los períodos de una misma tarifa no se superponen: EXCLUSIÓN en la base entre los vigentes. Un período nace vigente y se da de baja UNA vez, con quién y cuándo; nunca se edita.
 --  T5. `valor_de_tarifa` y `regla_de_tarifa` son de SOLO INSERCIÓN con `vigente_desde` (el patrón de `precio_de_venta`, 0025): rige la fila más reciente de cada combinación; retirar un valor
