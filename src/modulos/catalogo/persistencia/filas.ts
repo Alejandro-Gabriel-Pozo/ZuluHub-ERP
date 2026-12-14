@@ -1,4 +1,5 @@
-import type { Selectable } from "kysely";
+import type { Kysely, Selectable } from "kysely";
+import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import { empresaId, sucursalId } from "../../../primitivas/identificadores/marca";
 import type { ClaseDeUso } from "../dominio/clases";
 import {
@@ -35,6 +36,18 @@ export function claseDeGrupo(texto: string): ClaseDeGrupo {
   if (texto === "VARIANTE" || texto === "INCLUIDA" || texto === "ADICIONAL") return texto;
   throw new RangeError(`clase de grupo inválida en la base: ${texto}`);
 }
+
+/**
+ * Los productos COMUNES de la empresa, con todas sus columnas: sin los combos (clase CONJUNTO, 0181, DEC-CAT-053), que solo leen y escriben los casos de uso de
+ * combos (`repositorio-de-conjuntos.ts`). Para los caminos del producto común (ficha, lista, editar, desactivar, opciones) un combo no existe.
+ * Previene: editar la ficha de un combo como si fuera un plato, darle grupos de opciones o listarlo entre los productos.
+ */
+export const productosComunes = (db: Kysely<CatalogoDb>, empresa: EmpresaId) =>
+  db
+    .selectFrom("producto")
+    .selectAll()
+    .where("empresa_id", "=", empresa)
+    .where("clase_de_uso", "<>", "CONJUNTO");
 
 export function aProducto(fila: Selectable<CatalogoDb["producto"]>): Producto {
   return {
