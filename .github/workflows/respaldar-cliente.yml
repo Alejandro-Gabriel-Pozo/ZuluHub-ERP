@@ -1,6 +1,7 @@
 name: Respaldar un cliente
 
-# Copia de seguridad, a demanda, de la base PROPIA de un cliente (hoy, `cliente-hdn`): Actions → «Respaldar un cliente» → Run workflow.
+# Copia de seguridad, a demanda, de la base PROPIA de un cliente (hoy, `cliente-hdn`) o de la de PRODUCCIÓN de Pedernal (`produccion`,
+# dueño, 14/12/2026, «Si lo apruebo y mergear...»): Actions → «Respaldar un cliente» → Run workflow.
 # Dos destinos: el artefacto de la corrida (descarga a la PC, dura 3 días) y, opcional, un bucket privado de Cloudflare R2 (12 copias,
 # nunca menos de 3). Solo a mano, solo desde main, con la aprobación del dueño en cada corrida (Environment del cliente).
 # Diseño: `11-especificaciones/briefs/transversal/PR-ARCH-copias-de-seguridad-DISENO.md` del repositorio de documentos.
@@ -19,6 +20,10 @@ name: Respaldar un cliente
 #  - Idempotencia: el nombre del archivo sale de la huella de CONTENIDO del manifiesto (no del archivo cifrado, que lleva sal). Si ya
 #    existe una copia con la misma huella y no se pidió `forzar`, la corrida termina bien sin cifrar ni subir de nuevo.
 #  - Mismo grupo de concurrencia que `migrar.yml` (y los demás flujos de este cliente): nunca respalda mientras se está migrando.
+#  - Cada ambiente guarda en R2 bajo SU prefijo (`respaldos/hdn/`, `respaldos/produccion/`; el registro de limpieza, en `registro/<codigo>/`):
+#    pueden compartir bucket sin pisarse, y la limpieza de uno nunca lista ni borra lo del otro.
+#  - Contra el origen solo se corre lectura: `SELECT`, `SHOW`, una transacción `READ ONLY` y `pg_dump`/`pg_dumpall --roles-only`; cada
+#    conexión de psql abre además con `default_transaction_read_only=on` (si algo intentara escribir, la base lo rechaza).
 #  - Secretos del Environment del cliente (nunca en el repositorio): PEDERNAL_DB_DUENO_DIRECTA (ya existe), PEDERNAL_RESPALDO_FRASE,
 #    PEDERNAL_R2_ACCESS_KEY_ID, PEDERNAL_R2_SECRET_ACCESS_KEY. Variables (no secretas): PEDERNAL_R2_CUENTA, PEDERNAL_R2_BUCKET.
 #    Ningún paso imprime un secreto (sin `set -x` en los pasos que los usan; la frase y las claves de R2 viajan por variables de
@@ -39,8 +44,10 @@ on:
         options:
           # Clientes con base propia (lista cerrada): `- cliente-<codigo>`, la misma de `migrar.yml`.
           - cliente-hdn
+          # La base de producción de Pedernal (dueño, 14/12/2026): el mismo Environment que `migrar.yml`.
+          - produccion
       confirmacion:
-        description: "Escribir RESPALDAR CLIENTE-HDN"
+        description: "Escribir RESPALDAR CLIENTE-HDN o RESPALDAR PRODUCCION"
         type: string
         required: true
       subir_a_r2:
@@ -75,6 +82,7 @@ jobs:
     permissions: {}
     outputs:
       ambiente: ${{ steps.validar.outputs.ambiente }}
+      codigo: ${{ steps.validar.outputs.codigo }}
       subir_a_r2: ${{ steps.validar.outputs.subir_a_r2 }}
       forzar: ${{ steps.validar.outputs.forzar }}
     steps:
@@ -86,8 +94,10 @@ jobs:
             exit 1
           fi
           case "$AMBIENTE" in
-            # Un cliente con base propia (lista cerrada), con su frase: `cliente-<codigo>) esperado="RESPALDAR CLIENTE-<CODIGO>" ;;`
-            cliente-hdn) esperado="RESPALDAR CLIENTE-HDN" ;;
+            # Un cliente con base propia (lista cerrada), con su frase y su prefijo en R2:
+            # `cliente-<codigo>) esperado="RESPALDAR CLIENTE-<CODIGO>"; codigo="<codigo>" ;;`
+            cliente-hdn) esperado="RESPALDAR CLIENTE-HDN"; codigo="hdn" ;;
+            produccion) esperado="RESPALDAR PRODUCCION"; codigo="produccion" ;;
             *) echo "::error::Ambiente no permitido."; exit 1 ;;
           esac
           if [ "$CONFIRMACION" != "$esperado" ]; then
@@ -95,6 +105,7 @@ jobs:
             exit 1
           fi
           echo "ambiente=$AMBIENTE" >> "$GITHUB_OUTPUT"
+          echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
           echo "subir_a_r2=$SUBIR_A_R2" >> "$GITHUB_OUTPUT"
           echo "forzar=$FORZAR" >> "$GITHUB_OUTPUT"
         env:
@@ -142,12 +153,12 @@ jobs:
       - name: "Guardia de rol: quien respalda tiene que evadir RLS (si no, se corta ANTES de leer)"
         run: |
           set -eu
-          evade=$(psql "$PEDERNAL_DB_MIGRACIONES" -tAc "SELECT rolbypassrls FROM pg_roles WHERE rolname = current_user")
+          evade=$(PGOPTIONS='-c default_transaction_read_only=on' psql "$PEDERNAL_DB_MIGRACIONES" -tAc "SELECT rolbypassrls FROM pg_roles WHERE rolname = current_user")
           if [ "$evade" != "t" ]; then
             echo "::error::El rol de PEDERNAL_DB_DUENO_DIRECTA no evade RLS (rolbypassrls=$evade): la copia saldría incompleta sin avisar. No se respalda."
             exit 1
           fi
-          fuera=$(PGOPTIONS='-c row_security=off' psql "$PEDERNAL_DB_MIGRACIONES" -tAc "SHOW row_security")
+          fuera=$(PGOPTIONS='-c row_security=off -c default_transaction_read_only=on' psql "$PEDERNAL_DB_MIGRACIONES" -tAc "SHOW row_security")
           if [ "$fuera" != "off" ]; then
             echo "::error::No se pudo apagar row_security para el volcado (quedó «$fuera»). No se respalda."
             exit 1
@@ -189,7 +200,10 @@ jobs:
           # de la foto exportada: por cada tabla ordinaria o particionada (no cada partición suelta,
           # para no contar dos veces) de `public` y `autenticacion`, filas y una huella que no
           # depende del orden (`sum`, no concatenación). TimeZone/DateStyle/extra_float_digits fijos
-          # para que `fila::text` dé lo mismo acá y en la restauración de control.
+          # para que `fila::text` dé lo mismo acá y en la restauración de control. Contra el origen
+          # solo hay SELECT (ni `DO`, ni funciones, ni tablas temporales): el conteo por tabla corre
+          # con `query_to_xml`, que ejecuta una consulta armada adentro de un SELECT, y da los mismos
+          # valores que el bloque `DO` de la restauración de control (comparados en cada corrida).
           cat > manifiesto.sql <<'SQL'
           \set ON_ERROR_STOP on
           \pset format unaligned
@@ -199,33 +213,6 @@ jobs:
           \o snapshot_id.txt
           SELECT :'snap';
           \o
-
-          DO $do$
-          DECLARE
-            r record;
-            filas bigint;
-            huella numeric;
-            manifiesto jsonb := '{}'::jsonb;
-          BEGIN
-            FOR r IN
-              SELECT n.nspname, c.relname
-              FROM pg_class c
-              JOIN pg_namespace n ON n.oid = c.relnamespace
-              WHERE n.nspname IN ('public', 'autenticacion')
-                AND c.relkind IN ('r', 'p')
-                AND NOT c.relispartition
-              ORDER BY n.nspname, c.relname
-            LOOP
-              EXECUTE format('SELECT count(*), COALESCE(sum(hashtextextended(t::text, 0)), 0) FROM %I.%I t', r.nspname, r.relname)
-                INTO filas, huella;
-              manifiesto := manifiesto || jsonb_build_object(
-                r.nspname || '.' || r.relname,
-                jsonb_build_object('filas', filas, 'huella', huella::text)
-              );
-            END LOOP;
-            PERFORM set_config('pedernal_respaldo.manifiesto_tablas', manifiesto::text, false);
-          END
-          $do$;
 
           \o canonical.json
           SELECT json_build_object(
@@ -237,7 +224,27 @@ jobs:
             ),
             'cantidad_migraciones', (SELECT count(*) FROM migracion),
             'extensiones', (SELECT json_object_agg(extname, extversion ORDER BY extname) FROM pg_extension),
-            'tablas', current_setting('pedernal_respaldo.manifiesto_tablas')::jsonb
+            'tablas', (
+              SELECT COALESCE(jsonb_object_agg(
+                t.nspname || '.' || t.relname,
+                jsonb_build_object(
+                  'filas', (xpath('/row/filas/text()', t.conteo))[1]::text::bigint,
+                  'huella', (xpath('/row/huella/text()', t.conteo))[1]::text
+                )
+              ), '{}'::jsonb)
+              FROM (
+                SELECT n.nspname, c.relname,
+                  query_to_xml(
+                    format('SELECT count(*) AS filas, COALESCE(sum(hashtextextended(t::text, 0)), 0) AS huella FROM %I.%I t', n.nspname, c.relname),
+                    false, true, ''
+                  ) AS conteo
+                FROM pg_class c
+                JOIN pg_namespace n ON n.oid = c.relnamespace
+                WHERE n.nspname IN ('public', 'autenticacion')
+                  AND c.relkind IN ('r', 'p')
+                  AND NOT c.relispartition
+              ) t
+            )
           );
           \o
 
@@ -376,10 +383,11 @@ jobs:
           hora_art="$(TZ=America/Argentina/Buenos_Aires date +%Y%m%d-%H%M%S)"
           anio="$(TZ=America/Argentina/Buenos_Aires date +%Y)"
           mes="$(TZ=America/Argentina/Buenos_Aires date +%m)"
-          prefijo="respaldos/hdn/$anio/$mes/hdn_${hora_art}-ART_c${huella12}"
+          # Cada ambiente bajo SU prefijo (`respaldos/hdn/`, `respaldos/produccion/`): comparten bucket sin pisarse.
+          prefijo="respaldos/$CODIGO/$anio/$mes/${CODIGO}_${hora_art}-ART_c${huella12}"
           echo "huella_contenido=$huella_contenido" >> "$GITHUB_OUTPUT"
           echo "prefijo=$prefijo" >> "$GITHUB_OUTPUT"
-          echo "nombre_base=hdn_${hora_art}-ART_c${huella12}" >> "$GITHUB_OUTPUT"
+          echo "nombre_base=${CODIGO}_${hora_art}-ART_c${huella12}" >> "$GITHUB_OUTPUT"
 
           ya_existe=false
           if [ "$SUBIR_A_R2" = "true" ] && [ "$FORZAR" != "true" ]; then
@@ -392,6 +400,7 @@ jobs:
           fi
           echo "ya_existe=$ya_existe" >> "$GITHUB_OUTPUT"
         env:
+          CODIGO: ${{ needs.validar.outputs.codigo }}
           SUBIR_A_R2: ${{ needs.validar.outputs.subir_a_r2 }}
           FORZAR: ${{ needs.validar.outputs.forzar }}
           PEDERNAL_R2_ACCESS_KEY_ID: ${{ secrets.PEDERNAL_R2_ACCESS_KEY_ID }}
@@ -504,10 +513,11 @@ jobs:
           endpoint="https://$PEDERNAL_R2_CUENTA.r2.cloudflarestorage.com"
 
           aws s3api list-objects-v2 --endpoint-url "$endpoint" --region auto \
-            --bucket "$PEDERNAL_R2_BUCKET" --prefix "respaldos/hdn/" \
+            --bucket "$PEDERNAL_R2_BUCKET" --prefix "respaldos/$CODIGO/" \
             --query 'Contents[].{Key:Key,LastModified:LastModified}' --output json > objetos.json
 
-          # Manifiestos, del más nuevo al más viejo (el nombre ordena solo: AAAA/MM/hdn_AAAAMMDD-HHMMSS...).
+          # Manifiestos, del más nuevo al más viejo (el nombre ordena solo: AAAA/MM/<codigo>_AAAAMMDD-HHMMSS...).
+          # Solo los de ESTE ambiente (su prefijo): la limpieza de uno nunca toca las copias del otro.
           jq -r '[.[] | select(.Key | endswith(".manifiesto.json"))] | sort_by(.Key) | reverse | .[].Key' objetos.json > manifiestos_por_fecha.txt
           total=$(wc -l < manifiestos_por_fecha.txt)
           a_borrar_manifiestos=""
@@ -563,12 +573,13 @@ jobs:
             '{hora_art: $hora, corrida: $corrida, aprobado_por: $aprobado_por, borrados: $borrados}' \
             > "registro-limpieza-$registro_hora.json"
           aws s3 cp "registro-limpieza-$registro_hora.json" \
-            "s3://$PEDERNAL_R2_BUCKET/registro/limpieza-$registro_hora-ART.json" \
+            "s3://$PEDERNAL_R2_BUCKET/registro/$CODIGO/limpieza-$registro_hora-ART.json" \
             --endpoint-url "$endpoint" --region auto --content-type application/json
-          echo "Limpieza con registro: registro/limpieza-$registro_hora-ART.json"
+          echo "Limpieza con registro: registro/$CODIGO/limpieza-$registro_hora-ART.json"
           }
           limpiar || echo "::warning::La limpieza de copias viejas en R2 falló. La copia de ESTA corrida ya quedó a salvo (pasos anteriores); revisar el bucket a mano."
         env:
+          CODIGO: ${{ needs.validar.outputs.codigo }}
           PEDERNAL_R2_ACCESS_KEY_ID: ${{ secrets.PEDERNAL_R2_ACCESS_KEY_ID }}
           PEDERNAL_R2_SECRET_ACCESS_KEY: ${{ secrets.PEDERNAL_R2_SECRET_ACCESS_KEY }}
           PEDERNAL_R2_CUENTA: ${{ vars.PEDERNAL_R2_CUENTA }}

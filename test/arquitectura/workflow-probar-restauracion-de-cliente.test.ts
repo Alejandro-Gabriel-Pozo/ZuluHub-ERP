@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * `probar-restauracion-de-cliente.yml`: prueba de verdad de una copia de seguridad de `cliente-hdn` (bajarla de R2, descifrarla, restaurarla
+ * `probar-restauracion-de-cliente.yml`: prueba de verdad de una copia de seguridad de `cliente-hdn` o, desde el 14/12/2026 (dueño, «Si lo
+ * apruebo y mergear...», DEC-CI-003), de `produccion` (bajarla de R2, descifrarla, restaurarla
  * en un `postgres:18` descartable del runner y comparar con su manifiesto). A diferencia de `respaldar-cliente.yml`, este workflow NO tiene
  * la cadena del dueño ni habla con Neon: por eso no necesita la excepción de `CLAUDE.md`. Previene: que una prueba de restauración termine
  * usando la cadena de Neon por error (dejaría de ser «sin tocar producción»), que se restaure sin comprobar el sha-256 primero, o que corra
@@ -44,6 +45,12 @@ function textoDeLosRun(texto: string): string {
 
 const CODIGOS = new Set<string>();
 
+/** Los ambientes cuya copia se prueba, cada uno con su frase EXACTA y su prefijo en R2 (los mismos que `respaldar-cliente.yml`). */
+const AMBIENTES_PERMITIDOS: Readonly<Record<string, { frase: string; codigo: string }>> = {
+  "cliente-hdn": { frase: "PROBAR RESTAURACION CLIENTE-HDN", codigo: "hdn" },
+  produccion: { frase: "PROBAR RESTAURACION PRODUCCION", codigo: "produccion" },
+};
+
 function problemasDe(texto: string): string[] {
   const limpio = sinComentarios(texto);
   const problemas: string[] = [];
@@ -65,7 +72,28 @@ function problemasDe(texto: string): string[] {
   );
   exigir(
     "ambiente-es-la-lista-cerrada-de-un-cliente",
-    JSON.stringify([...limpio.matchAll(/^ {10}- (\S+)$/gm)].map((m) => m[1])) === '["cliente-hdn"]',
+    JSON.stringify([...limpio.matchAll(/^ {10}- (\S+)$/gm)].map((m) => m[1])) ===
+      JSON.stringify(Object.keys(AMBIENTES_PERMITIDOS)),
+  );
+  const casos = [
+    ...limpio.matchAll(/^ {12}([a-z][a-z0-9-]*)\) esperado="([^"]*)"; codigo="([a-z0-9-]*)" ;;$/gm),
+  ].map((m) => [m[1] as string, { frase: m[2] as string, codigo: m[3] as string }] as const);
+  exigir(
+    "frase-exacta-por-ambiente",
+    JSON.stringify(Object.fromEntries(casos)) === JSON.stringify(AMBIENTES_PERMITIDOS) &&
+      /^ {12}\*\) echo "::error::Ambiente no permitido\."; exit 1 ;;$/m.test(limpio) &&
+      /if \[ "\$CONFIRMACION" != "\$esperado" \]; then/.test(limpio),
+  );
+  // Solo copias de SU prefijo: «ultima» se busca bajo `respaldos/$CODIGO/` y un prefijo explícito tiene que tener la forma exacta de ESTE
+  // ambiente (lista de permitidos), así una corrida de un ambiente nunca restaura la copia de otro.
+  exigir(
+    "copia-solo-del-prefijo-del-ambiente",
+    /--prefix "respaldos\/\$CODIGO\/"/.test(limpio) &&
+      limpio.includes(
+        '[ "$COPIA" != "ultima" ] && ! [[ "$COPIA" =~ ^respaldos/${codigo}/[0-9]{4}/[0-9]{2}/${codigo}_[0-9]{8}-[0-9]{6}-ART_c[0-9a-f]{12}$ ]]; then',
+      ) &&
+      /- id: validar\n {8}shell: bash\n/.test(limpio) &&
+      ![...textoDeLosRun(texto).matchAll(/respaldos\/[^$\s"]/g)].length,
   );
 
   // Lo que distingue a este workflow de `respaldar-cliente.yml`: nunca la cadena del dueño ni Neon.
@@ -127,6 +155,32 @@ const VIOLACIONES: Array<[string, (t: string) => string]> = [
   [
     "ambiente-es-la-lista-cerrada-de-un-cliente",
     (t) => t.replace("          - cliente-hdn\n", "          - cliente-hdn\n          - preview\n"),
+  ],
+  ["ambiente-es-la-lista-cerrada-de-un-cliente", (t) => t.replace("          - produccion\n", "")],
+  [
+    "frase-exacta-por-ambiente",
+    (t) => t.replace('esperado="PROBAR RESTAURACION PRODUCCION"', 'esperado="PROBAR RESTAURACION"'),
+  ],
+  ["frase-exacta-por-ambiente", (t) => t.replace('codigo="produccion" ;;', 'codigo="hdn" ;;')],
+  [
+    "frase-exacta-por-ambiente",
+    (t) =>
+      t.replace(
+        '            *) echo "::error::Ambiente no permitido."; exit 1 ;;',
+        '            *) esperado="$CONFIRMACION"; codigo="hdn" ;;',
+      ),
+  ],
+  [
+    "copia-solo-del-prefijo-del-ambiente",
+    (t) => t.replace('--prefix "respaldos/$CODIGO/"', '--prefix "respaldos/"'),
+  ],
+  [
+    "copia-solo-del-prefijo-del-ambiente",
+    (t) => t.replace("^respaldos/${codigo}/[0-9]{4}", "^respaldos/[a-z]+/[0-9]{4}"),
+  ],
+  [
+    "copia-solo-del-prefijo-del-ambiente",
+    (t) => t.replace("      - id: validar\n        shell: bash\n", "      - id: validar\n"),
   ],
   [
     "sin-cadena-del-dueno-ni-neon",
