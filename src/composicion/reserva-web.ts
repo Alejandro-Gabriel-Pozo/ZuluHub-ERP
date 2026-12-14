@@ -11,6 +11,7 @@ import { accionDeReservas, respuestaGenericaDeReservas } from "./errores-de-rese
 import {
   conError,
   habitacionesDeLaSucursal,
+  hoyDe,
   tiposDeLaSucursal,
   type DependenciasDeReservasWeb,
 } from "./reservas-web-listas";
@@ -52,12 +53,25 @@ export type HabitacionDeLaReserva = Readonly<{
   menores: number;
   /** El motivo guardado de una cancelada; `null` en las demás. */
   motivoDeCancelacion: string | null;
-  /** ¿Ya tiene un cliente vinculado (0178)? El cliente mismo no sale. */
+  /** ¿Ya tiene un cliente vinculado (0178)? */
   conCliente: boolean;
+  /** Modificar la habitación (DEC-RES-049): la versión que se ve (viaja ligada con cada cambio), el titular y su contacto de ESTA habitación, el armado y la cama elegidos y el cliente vinculado. */
+  version: number;
+  habitacionId: string;
+  titular: string;
+  telefono: string | null;
+  email: string | null;
+  documentoTipo: string | null;
+  documentoNumero: string | null;
+  armadoId: string | null;
+  camaId: string | null;
+  parteId: string | null;
 }>;
 
 export type ReservaParaLaPantalla = Readonly<{
   id: string;
+  /** El día de negocio de Argentina (`aaaa-mm-dd`): desde cuándo se ofrecen las fechas al reprogramar. */
+  hoy: string;
   numero: number;
   huesped: Readonly<{
     titular: string;
@@ -111,6 +125,8 @@ export async function verLaReserva(
   reservaId: string,
 ): Promise<Respuesta<ReservaParaLaPantalla>> {
   if (sucursalId === "") return respuestaGenericaDeReservas();
+  const hoy = hoyDe(contexto);
+  if (!hoy.ok) return conError(hoy.error, d);
   try {
     const ficha = await d.consultas().verReserva(contexto, { reservaId });
     if (!ficha.ok) return conError(ficha.error, d);
@@ -139,6 +155,7 @@ export async function verLaReserva(
       ok: true,
       dato: {
         id: reserva.id,
+        hoy: hoy.valor,
         numero: reserva.numero,
         huesped: {
           titular: primera.titular,
@@ -164,6 +181,16 @@ export async function verLaReserva(
             menores: e.menores,
             motivoDeCancelacion: e.estado === "CANCELADA" ? e.motivoDeCancelacion : null,
             conCliente: e.parteId !== null,
+            version: e.version,
+            habitacionId: e.habitacionId,
+            titular: e.titular,
+            telefono: e.telefono,
+            email: e.email,
+            documentoTipo: e.documentoTipo,
+            documentoNumero: e.documentoNumero,
+            armadoId: e.armadoId,
+            camaId: e.camaId,
+            parteId: e.parteId,
           }))
           .sort(porNombre),
       },

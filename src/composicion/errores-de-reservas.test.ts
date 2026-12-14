@@ -5,6 +5,7 @@ import {
   accionDeReservas,
   accionDeReservasDeLaEmpresa,
   respuestaGenericaDeReservas,
+  traducirErrorAlModificarLaEstadia,
   traducirErrorDeReservas,
 } from "./errores-de-reservas";
 
@@ -57,6 +58,23 @@ describe("traducirErrorDeReservas", () => {
     expect(traducirErrorDeReservas("MODULO_EN_DESARROLLO")).toBe("MODULO_EN_DESARROLLO");
     const defecto = { tipo: "RESTRICCION_DESCONOCIDA" };
     expect(traducirErrorDeReservas(defecto)).toBe(defecto);
+  });
+});
+
+describe("traducirErrorAlModificarLaEstadia (DEC-RES-049)", () => {
+  it("la versión vieja sale con el aviso ya aprobado «Los datos cambiaron…» (no el genérico); lo demás, como el resto de Reservas", () => {
+    expect(traducirErrorAlModificarLaEstadia("VERSION_DESACTUALIZADA")).toEqual({
+      codigo: "FISCAL_VERSION_DESACTUALIZADA",
+    });
+    expect(traducirErrorDeReservas("VERSION_DESACTUALIZADA")).toEqual(GENERICO);
+    for (const e of [
+      "RECURSO_OCUPADO",
+      "ESTADIA_CERRADA",
+      "ESTADIA_CON_OTRO_CLIENTE",
+      "TITULAR_INVALIDO",
+    ]) {
+      expect(traducirErrorAlModificarLaEstadia(e)).toEqual(traducirErrorDeReservas(e));
+    }
   });
 });
 
@@ -116,6 +134,19 @@ describe("accionDeReservas", () => {
       error: errorDeCodigo("RESERVAS_TIPO_YA_EXISTE"),
     });
     expect(registrados).toEqual(["[rechazo] modulo=reservas interno=TIPO_YA_EXISTE"]);
+  });
+
+  it("con su propio traductor (modificar una habitación), el rechazo sale traducido por ese", async () => {
+    const r = await accionDeReservas(
+      respuesta,
+      "s",
+      { n: 1 },
+      leer,
+      () => Promise.resolve(err("VERSION_DESACTUALIZADA")),
+      (n: number) => ({ n }),
+      traducirErrorAlModificarLaEstadia,
+    );
+    expect(r).toEqual({ ok: false, error: errorDeCodigo("FISCAL_VERSION_DESACTUALIZADA") });
   });
 
   it("una excepción sale sin detalle y con referencia", async () => {

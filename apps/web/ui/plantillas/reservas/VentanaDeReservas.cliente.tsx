@@ -2,6 +2,7 @@
 
 import { useActionState, useState, type ReactNode } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
+import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
@@ -31,6 +32,11 @@ export type PropsDeVentanaDeReservas = Readonly<{
   cerrar: string;
   /** Si ya están los datos para enviar; si no, el botón que envía sale apagado (el servidor vuelve a decidir). */
   completo: boolean;
+  /**
+   * Para lo que no se deshace (vincular un cliente, DEC-RES-049): el botón que envía primero pide confirmar en la misma ventana, con `texto`, el botón `confirmar` (que envía) y «Volver» (`cancelar`, que
+   * vuelve al paso anterior sin cerrar). Sin esto, envía directo.
+   */
+  confirmacion?: Readonly<{ texto: string; confirmar: string }> | undefined;
   children: ReactNode;
 }>;
 
@@ -49,13 +55,21 @@ export function VentanaDeReservas({
   cancelar,
   cerrar,
   completo,
+  confirmacion,
   children,
 }: PropsDeVentanaDeReservas) {
+  const [confirmando, setConfirmando] = useState(false);
   const [resultado, enviar, enviando] = useActionState(accion, SIN_ERROR);
   // El resultado que había al abrir: la ventana queda abierta hasta que llega OTRO resultado sin error (el envío salió bien). Se deriva en vez de cerrarla desde un efecto.
   const [abiertaCon, setAbiertaCon] = useState<Resultado | null>(null);
   const abierta = abiertaCon !== null && (resultado === abiertaCon || resultado.error !== null);
-  const setAbierta = (abrirla: boolean): void => setAbiertaCon(abrirla ? resultado : null);
+  const setAbierta = (abrirla: boolean): void => {
+    setConfirmando(false);
+    setAbiertaCon(abrirla ? resultado : null);
+  };
+  // Confirmando solo mientras los datos siguen completos (si se vació la elección, vuelve al primer paso).
+  const enConfirmacion = confirmacion !== undefined && completo && confirmando;
+  const pideConfirmar = confirmacion !== undefined && completo && !confirmando;
   return (
     <>
       <Boton variante={varianteDeAbrir} alTocar={() => setAbierta(true)}>
@@ -74,9 +88,16 @@ export function VentanaDeReservas({
             <Pila separacion={3}>
               {resultado.error === null ? null : <ErrorDeRespuesta error={resultado.error} />}
               {children}
+              {enConfirmacion ? <Aviso tono="aviso">{confirmacion.texto}</Aviso> : null}
               <div className={estilos["acciones"]}>
-                {completo ? (
-                  <BotonDeEnvio variante={varianteDeConfirmar}>{confirmar}</BotonDeEnvio>
+                {pideConfirmar ? (
+                  <Boton variante={varianteDeConfirmar} alTocar={() => setConfirmando(true)}>
+                    {confirmar}
+                  </Boton>
+                ) : completo ? (
+                  <BotonDeEnvio variante={varianteDeConfirmar}>
+                    {enConfirmacion ? confirmacion.confirmar : confirmar}
+                  </BotonDeEnvio>
                 ) : (
                   <Boton variante={varianteDeConfirmar} deshabilitado>
                     {confirmar}
@@ -85,7 +106,7 @@ export function VentanaDeReservas({
                 <Boton
                   variante="secundaria"
                   deshabilitado={enviando}
-                  alTocar={() => setAbierta(false)}
+                  alTocar={() => (enConfirmacion ? setConfirmando(false) : setAbierta(false))}
                 >
                   {cancelar}
                 </Boton>

@@ -15,6 +15,8 @@ const VENTANA_DE_ARMADOS_DE_LA_HABITACION =
   "apps/web/ui/plantillas/reservas/VentanaDeArmadosDeLaHabitacion.cliente.tsx";
 const VENTANA_DE_CANCELAR_ESTADIA =
   "apps/web/ui/plantillas/reservas/VentanaDeCancelarEstadia.cliente.tsx";
+const VENTANAS_DE_MODIFICAR =
+  "apps/web/ui/plantillas/reservas/VentanasDeModificarLaHabitacion.cliente.tsx";
 const CALENDARIO_DE_HABITACIONES =
   "apps/web/ui/plantillas/reservas/CalendarioDeHabitaciones.cliente.tsx";
 const DOMINIO = "src/modulos/reservas/dominio/habitaciones.ts";
@@ -276,6 +278,19 @@ export const DATOS_DE_RESERVAS = {
     ],
     consumidores: [VENTANA_DE_CANCELAR_ESTADIA],
     ponerPor: ["estadias.cancelar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "cliente-de-la-estadia": {
+    ficha: "src/modulos/reservas/casos-de-uso/estadias-cliente.ts",
+    propositos: [
+      {
+        para: "El cliente (uno ya cargado en Clientes) de UNA habitación de la reserva; se fija una sola vez y no se cambia ni se quita.",
+        fuente:
+          "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (13/12/2026, «Aprobadas las dos maquetas»: maqueta «Modificar una habitación», DEC-RES-049); quién: quien tenga la acción de editar o de reprogramar estadías",
+      },
+    ],
+    consumidores: [VENTANAS_DE_MODIFICAR],
+    ponerPor: ["estadias.editar"],
     requiere: REQUIERE_RESERVAS,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

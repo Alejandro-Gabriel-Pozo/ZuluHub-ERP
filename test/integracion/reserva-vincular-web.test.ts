@@ -24,7 +24,7 @@ import {
 import { personaConRolPropio } from "./roles-propios-apoyo";
 
 /**
- * Vincular la reserva con el cliente desde la ficha «Reserva» (`vincularLaReservaConElCliente`; DEC-RES-048) con una base real y los roles reales: `conCliente` por habitación (el cliente mismo no sale), nada del
+ * Vincular la reserva con el cliente desde la ficha «Reserva» (`vincularLaReservaConElCliente`; DEC-RES-048) con una base real y los roles reales: `conCliente` y el id del cliente por habitación (sus datos no salen), nada del
  * navegador más que los dos ids (lo mal formado, inexistente, de otra sucursal o de otra empresa sale como el genérico y no vincula), una parte ajena o una reserva con otro cliente, y el permiso de editar
  * estadías. Previene: vincular una reserva ajena, con un cliente ajeno o sin permiso.
  */
@@ -91,7 +91,7 @@ describe.skipIf(base === null)("ficha de la reserva: vincular con el cliente", (
   ) => reservador(cantidad, titular, mundo, sucursal);
   const ver = (reservaId: string) => verLaReserva(d, a.ctx(), a.sucursal, reservaId);
 
-  it("CLIENTE: `conCliente` marca las habitaciones vinculadas y el cliente mismo no sale en la lectura", async () => {
+  it("CLIENTE: `conCliente` marca las habitaciones vinculadas y la lectura trae el id del cliente de cada una (para nombrarlo; DEC-RES-049), nunca sus datos", async () => {
     const r = await reservar(2, { telefono: telefonoUnico() });
     const antes = dato(await ver(r.reservaId));
     expect(antes.habitaciones.map((h) => h.conCliente)).toEqual([false, false]);
@@ -109,7 +109,7 @@ describe.skipIf(base === null)("ficha de la reserva: vincular con el cliente", (
     });
     const despues = dato(await ver(r.reservaId));
     expect(despues.habitaciones.map((h) => h.conCliente)).toEqual([true, true]);
-    expect(JSON.stringify(despues)).not.toContain(parte);
+    expect(despues.habitaciones.map((h) => h.parteId)).toEqual([parte, parte]);
     expect(
       dato(
         await vincularLaReservaConElCliente(d, a.ctx(), a.sucursal, {

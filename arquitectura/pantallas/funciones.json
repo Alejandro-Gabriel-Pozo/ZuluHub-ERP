@@ -2564,16 +2564,12 @@
       "vence": "2027-03-10"
     },
     "reservas.editarEstadia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.reprogramarEstadia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.registrarEntrada": {
       "estado": "CON_PANTALLA",
@@ -2596,10 +2592,8 @@
       "ruta": "web:/s/app/reservas/calendario"
     },
     "reservas.verEstadia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.crearBloqueo": {
       "estado": "CON_PANTALLA",
@@ -2706,16 +2700,12 @@
       "ruta": "web:/s/app/reservas/vincular-cliente"
     },
     "reservas.vincularEstadiaConCliente": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Cliente de la estadía (13/12/2026): la ficha de la reserva vincula todas sus habitaciones juntas con `vincularReservaConCliente` (DEC-RES-048); vincular UNA estadía suelta, desde una pantalla propia de la estadía, se construye en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de estadías de Reservas: cliente de la estadía (tras 0178).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.cambiarArmadoDeLaEstadia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Armados y camas de Reservas (12/12/2026): el servidor nace primero (migración 0175); las pantallas de armados, camas y su elección al cargar la reserva se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de armados y camas de Reservas (tras 0175).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.listarArmados": {
       "estado": "CON_PANTALLA",

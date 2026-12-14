@@ -372,6 +372,45 @@
       "decision": "DEC-CAT-024"
     }
   },
+  "catalogo.carta.sacar_titulo": {
+    "porDefecto": "¿Sacar la carta de línea?",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/carta/modelo-de-carta-en-linea.ts",
+        "nombre": "armarLaCartaEnLinea"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-047"
+    }
+  },
+  "catalogo.carta.sacar_aviso": {
+    "porDefecto": "Quien escanee el QR no la va a ver.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/carta/modelo-de-carta-en-linea.ts",
+        "nombre": "armarLaCartaEnLinea"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-047"
+    }
+  },
+  "catalogo.carta.poner_titulo": {
+    "porDefecto": "¿Poner la carta en línea?",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/carta/modelo-de-carta-en-linea.ts",
+        "nombre": "armarLaCartaEnLinea"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-047"
+    }
+  },
   "catalogo.lista.titulo": {
     "porDefecto": "Productos"
   },

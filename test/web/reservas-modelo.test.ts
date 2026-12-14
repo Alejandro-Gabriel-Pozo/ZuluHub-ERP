@@ -50,6 +50,7 @@ const TODAS: OfertasDeLaPantalla = {
   cancelarEstadia: true,
   editarEstadia: true,
   crearCliente: true,
+  reprogramarEstadia: true,
 };
 const DOBLE: CapacidadDeLaLista = {
   maximoAdultos: 2,

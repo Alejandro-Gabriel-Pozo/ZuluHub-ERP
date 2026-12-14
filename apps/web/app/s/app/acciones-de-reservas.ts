@@ -26,7 +26,11 @@ import {
   reactivarLaHabitacionDeReservas,
 } from "../../../servidor/reservas";
 import {
+  cambiarElProductoDeLaHabitacionDeLaReserva,
   cancelarLaEstadia,
+  editarLaHabitacionDeLaReserva,
+  reprogramarLaHabitacionDeLaReserva,
+  vincularLaHabitacionConElCliente,
   marcarElNoShowDeLaEstadia,
   registrarLaEntradaDeLaEstadia,
   registrarLaSalidaDeLaEstadia,
@@ -285,4 +289,45 @@ export async function vincularReservaConClienteAccion(
   parteId: string,
 ): Promise<ResultadoDeAccion> {
   return vincularLaReservaConElClienteDeReservas(reservaId, parteId);
+}
+
+/** Modificar una habitación de «Reserva» (DEC-RES-049): la estadía y la versión que se vio las liga la página con `.bind`; repetir el envío es inocuo (lo mismo es `yaEstaba`; otra cosa con la versión vieja se rechaza). */
+export async function editarHabitacionDeLaReservaAccion(
+  estadiaId: string,
+  versionEsperada: number,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return editarLaHabitacionDeLaReserva(estadiaId, versionEsperada, datos);
+}
+
+export async function reprogramarHabitacionDeLaReservaAccion(
+  estadiaId: string,
+  versionEsperada: number,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return reprogramarLaHabitacionDeLaReserva(estadiaId, versionEsperada, datos);
+}
+
+export async function cambiarProductoDeLaHabitacionAccion(
+  estadiaId: string,
+  versionEsperada: number,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return cambiarElProductoDeLaHabitacionDeLaReserva(estadiaId, versionEsperada, datos);
+}
+
+/** Vincula UNA habitación con el cliente elegido (solo se lee ese campo); repetir el mismo vínculo es inocuo. */
+export async function vincularHabitacionConClienteAccion(
+  estadiaId: string,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return vincularLaHabitacionConElCliente(estadiaId, datos);
 }

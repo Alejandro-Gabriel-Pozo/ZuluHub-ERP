@@ -11,7 +11,10 @@ import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
  * ficha solo declara una acción de permiso por botón); el servidor decide igual al ejecutar. Al guardar, Clientes vuelve a la página `/reservas/vincular-cliente` (dos ids, sin otro dato del navegador), que
  * vincula todas las habitaciones sin cliente y lleva a la ficha; si el servidor rechaza, muestra el mensaje general de siempre y «Volver». LÍMITE aceptado (DEC-RES-048): quien conozca ambos identificadores
  * y consiga que un operador con permiso abra ese enlace vincula esa reserva a ese cliente de la misma empresa, una sola vez y con constancia. Los datos del titular viajan en la dirección (aceptado por el
- * dueño). Previene: un botón o un texto que nadie aprobó, y una ruta que se mueve sin que la ficha lo note.
+ * dueño). DEC-RES-049 suma, en cada habitación abierta, «Editar» (los datos del huésped de ESA habitación; `estadias.editar`), «Reprogramar» (las fechas, en la misma habitación; `estadias.reprogramar`),
+ * «Cambiar producto» (armado y cama; `estadias.editar`) y «Vincular cliente» (uno ya cargado; `estadias.editar`, y la lista de Clientes con `partes.ver`), cada uno en su ventana y UN caso de uso; vincular
+ * pide confirmar porque no se deshace. Una versión vieja sale con «Los datos cambiaron mientras los mirabas…»; lo demás, con el mensaje general. Sin dinero: el importe pactado no se ve ni se toca.
+ * Previene: un botón o un texto que nadie aprobó, y una ruta que se mueve sin que la ficha lo note.
  */
 
 const MAQUETA_V1 = {
@@ -34,7 +37,16 @@ const CREAR_CLIENTE = {
   donde:
     "Pedernal-docs: pedido del dueño transmitido por la orquestadora el 13/12/2026 (fila 173 del DDD) y arquitectura/decisiones/registro/DEC-RES-048.json del repositorio de código",
 } as const;
+const MODIFICAR = {
+  decidio:
+    "el dueño, 13/12/2026 («Aprobadas las dos maquetas»; los ajustes de confirmar y de versión vieja, por delegación, fila 173 del DDD): modificar una habitación desde la ficha, con la misma habitación al reprogramar, un cliente existente, confirmar el vínculo y el aviso de versión vieja (DEC-RES-049)",
+  donde:
+    "Pedernal-docs: maqueta «Modificar una habitación» (13/12/2026, artifact RikdBum13PRv2GZw6bks5x) y arquitectura/decisiones/registro/DEC-RES-049.json del repositorio de código",
+} as const;
+const USO_DE_MODIFICAR =
+  "ventanas de modificar una habitación (VentanasDeModificarLaHabitacion.cliente.tsx)";
 const de = (...usos: string[]) => ({ usos, fuente: MAQUETA_V1 }) as const;
+const alModificar = (...usos: string[]) => ({ usos, fuente: MODIFICAR }) as const;
 
 export const FICHA_DE_RESERVA = {
   archivos: [
@@ -47,6 +59,8 @@ export const FICHA_DE_RESERVA = {
     "apps/web/ui/plantillas/reservas/rutas-de-reservas.ts",
     "apps/web/app/s/app/(operacion)/reservas/vincular-cliente/page.tsx",
     "apps/web/ui/plantillas/reservas/VincularClienteYVolver.cliente.tsx",
+    "apps/web/ui/plantillas/reservas/VentanasDeModificarLaHabitacion.cliente.tsx",
+    "apps/web/ui/plantillas/reservas/VentanaDeReservas.cliente.tsx",
   ],
   rutas: ["/reservas/reserva", "/reservas/vincular-cliente"],
   titulo: "reservas.reserva.titulo",
@@ -74,6 +88,30 @@ export const FICHA_DE_RESERVA = {
       id: "registrar-salida",
       texto: "reservas.reserva.registrar_salida",
       hace: { envia: "estadias.registrar_salida" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "editar",
+      texto: "catalogo.accion.editar",
+      hace: { envia: "estadias.editar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "reprogramar",
+      texto: "reservas.reserva.reprogramar",
+      hace: { envia: "estadias.reprogramar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "cambiar-producto",
+      texto: "reservas.reserva.cambiar_producto",
+      hace: { envia: "estadias.editar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "vincular-cliente",
+      texto: "reservas.reserva.vincular_cliente",
+      hace: { envia: "estadias.editar" },
       sinPermiso: "AUSENTE",
     },
     {
@@ -108,6 +146,47 @@ export const FICHA_DE_RESERVA = {
     "reservas.cargar_reserva.huesped_ya_se_alojo": de(
       USO_DEL_AVISO,
       "aviso calculado en el servidor con el titular, sin contar las habitaciones de la misma reserva",
+    ),
+    "reservas.reserva.reprogramar": alModificar(USO_DE_MODIFICAR, "botón y título de la ventana"),
+    "reservas.reserva.cambiar_producto": alModificar(
+      USO_DE_MODIFICAR,
+      "botón y título de la ventana",
+    ),
+    "reservas.reserva.vincular_cliente": alModificar(
+      USO_DE_MODIFICAR,
+      "botón y título de la ventana",
+      "botón que confirma el vínculo",
+    ),
+    "reservas.reserva.vincular_pregunta": alModificar(
+      USO_DE_MODIFICAR,
+      "confirmación antes de vincular (no se deshace)",
+    ),
+    "catalogo.accion.editar": alModificar(USO_DE_MODIFICAR, "botón y título de la ventana"),
+    "catalogo.accion.guardar": alModificar(USO_DE_MODIFICAR, "botón que envía cada ventana"),
+    "clientes.formulario.tipo_de_documento": alModificar(USO_DE_MODIFICAR, "campo de «Editar»"),
+    "ventas_cargadas.carga.numero_de_documento": alModificar(USO_DE_MODIFICAR, "campo de «Editar»"),
+    "catalogo.opciones.producto": alModificar(USO_DE_MODIFICAR, "campo de «Cambiar producto»"),
+    "reservas.camas.ventana.titulo": alModificar(USO_DE_MODIFICAR, "campo de «Cambiar producto»"),
+    "reservas.bloqueos.habitacion": alModificar(
+      USO_DEL_MODELO,
+      "etiqueta de cada producto (la de «Cargar reserva»)",
+    ),
+    "fiscal.pantalla.listado_sin_documento": alModificar(
+      USO_DE_MODIFICAR,
+      "opción «Sin elegir» de los selectores",
+    ),
+    "fiscal.pantalla.rotulo_cliente": alModificar(
+      USO_DE_MODIFICAR,
+      "campo de «Vincular cliente»",
+      "línea «Cliente: …» de la habitación",
+    ),
+    "error.fiscal_version_desactualizada": alModificar(
+      USO_DE_MODIFICAR,
+      "una versión vieja al guardar (otra persona la cambió antes)",
+    ),
+    "reservas.error.habitacion_ocupada": alModificar(
+      USO_DE_MODIFICAR,
+      "reprogramar a noches ya ocupadas o bloqueadas",
     ),
     // Los de otras pantallas que la maqueta repite y se reusan de su clave.
     "reservas.cargar_reserva.huesped": de(USO_DEL_MODELO, "título del grupo del huésped"),
