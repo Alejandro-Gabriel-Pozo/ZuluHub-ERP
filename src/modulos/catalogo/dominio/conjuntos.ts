@@ -118,7 +118,9 @@ export type CausaDeComponenteInvalido =
   | "NO_SE_VENDE"
   | "ES_CONJUNTO"
   | "TIENE_VARIANTE"
-  | "OPCION_NO_ES_TAMANO";
+  | "OPCION_NO_ES_TAMANO"
+  /** La sección del lugar a elegir no existe o está desactivada (la mira el caso de uso en la base). */
+  | "SECCION_NO_EXISTE";
 
 export type CausaDeCandidatoInvalido =
   | "NO_EXISTE"

@@ -12,7 +12,8 @@ export type TablasDeConjuntos = {
     producto_id: string;
     numero: number;
     componentes: number;
-    creada_por: string;
+    /** NOT NULL en la base; el tipo admite `null` para que la base, y no el código, rechace una versión sin persona. */
+    creada_por: string | null;
     creada_en: Date;
     creado_en: Generated<Date>;
   };

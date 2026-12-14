@@ -37,7 +37,7 @@ export type AltaDeCombo = Readonly<{
   id: ProductoId;
   nombre: string;
   nombreClave: string;
-  creadoPor: PersonaId;
+  creadoPor: PersonaId | null;
 }>;
 
 export type AltaDeVersion = Readonly<{
@@ -45,7 +45,8 @@ export type AltaDeVersion = Readonly<{
   productoId: ProductoId;
   numero: number;
   componentes: readonly ComponenteDeConjunto[];
-  creadaPor: PersonaId;
+  /** La persona del contexto; la base exige que exista y sea ella (`conjunto_version_persona_del_contexto`). */
+  creadaPor: PersonaId | null;
   creadaEn: Date;
 }>;
 
