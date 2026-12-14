@@ -113,6 +113,11 @@ export const ERRORES_DE_CONJUNTOS_POR_RESTRICCION: Readonly<Record<string, strin
   conjunto_incoherente: "NO_TRADUCIDA",
   conjunto_version_fuera_de_orden: "CONJUNTO_DESACTUALIZADO",
   conjunto_version_incompleta: "NO_TRADUCIDA",
+  // Los disparadores diferidos de C2 (cuentan como restricciones de cada tabla)
+  conjunto_version_cuadra_version: "NO_TRADUCIDA",
+  conjunto_version_cuadra_componente: "NO_TRADUCIDA",
+  conjunto_version_cuadra_candidato: "NO_TRADUCIDA",
+  conjunto_version_cuadra_opcion: "NO_TRADUCIDA",
   // componente_de_conjunto
   componente_de_conjunto_pkey: "NO_TRADUCIDA",
   componente_de_conjunto_destino_uk: "NO_TRADUCIDA",
@@ -132,6 +137,7 @@ export const ERRORES_DE_CONJUNTOS_POR_RESTRICCION: Readonly<Record<string, strin
   candidato_de_componente_pkey: "NO_TRADUCIDA",
   candidato_destino_uk: "NO_TRADUCIDA",
   candidato_orden_uk: "NO_TRADUCIDA",
+  candidato_empresa_fkey: "NO_TRADUCIDA",
   candidato_componente_fkey: "NO_TRADUCIDA",
   candidato_producto_fkey: "NO_TRADUCIDA",
   candidato_variante_fkey: "NO_TRADUCIDA",
@@ -141,6 +147,7 @@ export const ERRORES_DE_CONJUNTOS_POR_RESTRICCION: Readonly<Record<string, strin
   candidato_medida_no_fijada: "NO_TRADUCIDA",
   // opcion_predefinida_de_candidato
   opcion_predefinida_pkey: "NO_TRADUCIDA",
+  opcion_predefinida_empresa_fkey: "NO_TRADUCIDA",
   opcion_predefinida_candidato_fkey: "NO_TRADUCIDA",
   opcion_predefinida_opcion_fkey: "NO_TRADUCIDA",
   opcion_predefinida_incoherente: "NO_TRADUCIDA",
