@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { ListaDeCartasDeLaRaiz } from "../../../ui/plantillas/vidriera/ListaDeCartasDeLaRaiz";
 import { PlantillaNeutra } from "../../../ui/plantillas/PlantillaNeutra";
-import { METADATOS_DE_CARTA_NO_DISPONIBLE } from "../../../servidor/metadatos-de-carta";
+import { METADATOS_DE_CARTA_NO_DISPONIBLE, sinIndexar } from "../../../servidor/metadatos-de-carta";
 import { exigirPuerta, nonceDelPedido } from "../../../servidor/pedido";
 import {
   codigoDelPortalDeLaRaiz,
@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const codigo = await codigoDelPortalDeLaRaiz(puerta);
   const portal = codigo === null ? null : await portalParaLaPantalla(puerta, codigo);
   if (codigo === null || portal === null) return METADATOS_DE_CARTA_NO_DISPONIBLE;
-  return { ...metadatosDelPortal(puerta, portal, codigo), robots: { index: false, follow: false } };
+  return sinIndexar(metadatosDelPortal(puerta, portal, codigo));
 }
 
 /**

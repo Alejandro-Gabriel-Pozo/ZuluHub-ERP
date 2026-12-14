@@ -21,6 +21,15 @@ export const METADATOS_DE_CARTA_NO_DISPONIBLE: Metadata = Object.freeze({
   robots: { index: false, follow: false },
 });
 
+/**
+ * Los metadatos de una página que MUESTRA lo mismo que otra pero no se indexa (la raíz del host que muestra el portal): los mismos datos y la misma canónica (la de la página que sí se indexa),
+ * con `robots` cerrado como el de la carta que no está. Acá y no en la página: una página de la carta no escribe su propio `robots` (`carta-compartida-no-indexa.test.ts`).
+ */
+export const sinIndexar = (metadatos: Metadata): Metadata => ({
+  ...metadatos,
+  robots: METADATOS_DE_CARTA_NO_DISPONIBLE.robots,
+});
+
 export function metadatosDeLaCarta(
   puerta: PuertaResuelta,
   pagina: PaginaDeCarta,
