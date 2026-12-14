@@ -71,7 +71,7 @@ export type PlatoDeLaHoja = Readonly<{
   fotoVisible: boolean;
 }>;
 
-export type FilaDePlato = Readonly<{
+type FilaDePlato = Readonly<{
   clave: string;
   nombre: string;
   /** «$ 3.300», «desde $ 3.300» o «Sin precio»; `null` en una familia (no tiene precio propio). */

@@ -14,7 +14,7 @@ import { HojaDelPlato } from "./HojaDelPlato.cliente";
 import estilos from "./PantallaDeCartaEnLinea.module.css";
 import type { Flecha, PlatosArmados } from "./modelo-de-platos-de-la-carta";
 
-export type AccionesDeUnPlato = Readonly<{
+type AccionesDeUnPlato = Readonly<{
   guardar: AccionDeFormulario;
   ocultar: AccionDeFormulario;
 }>;
