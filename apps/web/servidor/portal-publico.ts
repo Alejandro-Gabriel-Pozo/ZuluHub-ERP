@@ -1,6 +1,8 @@
 import "server-only";
 
-import type { AlcanceDelHost } from "../../../src/capacidades/experiencia/puerta";
+import type { Metadata } from "next";
+import { cache } from "react";
+import type { AlcanceDelHost, PuertaResuelta } from "../../../src/capacidades/experiencia/puerta";
 import {
   armarVistaDelPortal,
   tarjetasEnOrden,
@@ -17,6 +19,7 @@ import {
 import { texto } from "../../../src/capacidades/vocabulario/vocabulario";
 import type { PortalPublicado } from "../../../src/puertos/portal-publico";
 import { web } from "./composicion";
+import { metadatosDeLaCarta } from "./metadatos-de-carta";
 
 /**
  * Lo que la página pública del portal pide al servidor (la que ve el comensal al escanear el QR de la empresa). Es el único lugar que elige la implementación del puerto `PortalPublico`: el
@@ -25,6 +28,14 @@ import { web } from "./composicion";
  */
 
 export type PortalParaElComensal = Readonly<{ vista: VistaDelPortal }>;
+
+/**
+ * La lectura del portal, una vez por pedido: la página y su `generateMetadata` (y la raíz del host, que muestra el portal en `/`) piden lo mismo. `cache` de React no cruza pedidos; la clave es la
+ * puerta del pedido (el mismo objeto: `puertaOpcional` es por pedido) y el código. Previene: la misma consulta dos veces por visita (medido el 14/12/2026 en el portal de HDN).
+ */
+const portalDelPedido = cache((puerta: AlcanceDelHost, codigo: string) =>
+  web.portalPublico().porCodigo(puerta, codigo),
+);
 
 /**
  * Las direcciones de las imágenes que el portal sirve desde la suya: solo las de una cuenta que la empresa tiene declarada y activa (la ruta lo vuelve a exigir), así la página no enlaza una imagen que
@@ -56,7 +67,7 @@ export async function portalParaLaPantalla(
   puerta: AlcanceDelHost,
   codigo: string,
 ): Promise<PortalParaElComensal | null> {
-  const portal = await web.portalPublico().porCodigo(puerta, codigo);
+  const portal = await portalDelPedido(puerta, codigo);
   if (portal === null) return null;
   return {
     vista: armarVistaDelPortal(
@@ -80,8 +91,30 @@ export const rutaPublicaDelPortal = (codigo: string): string =>
  * El código del portal que muestra la RAÍZ del host, o `null` si no hay ninguno que se sirva o hay más de uno (la raíz queda como siempre). `puerta` es la resuelta para el host del pedido
  * (`exigirPuerta("CARTA")`), nunca un dato del cliente.
  */
-export function codigoDelPortalDeLaRaiz(puerta: AlcanceDelHost): Promise<string | null> {
-  return web.portalPublico().codigoDeLaRaiz(puerta);
+export const codigoDelPortalDeLaRaiz = cache((puerta: AlcanceDelHost): Promise<string | null> =>
+  web.portalPublico().codigoDeLaRaiz(puerta),
+);
+
+/**
+ * Los metadatos del portal (título, descripción, canónica `/portal/<código>`, Open Graph y `robots`): los arma `metadatosDeLaCarta`, como los de la carta. Un solo lugar para la página del portal y
+ * para la raíz del host, que muestra el mismo portal (la raíz cambia solo `robots`: no se indexa, y su canónica es la del portal).
+ */
+export function metadatosDelPortal(
+  puerta: PuertaResuelta,
+  portal: PortalParaElComensal,
+  codigo: string,
+): Metadata {
+  const { vista } = portal;
+  return metadatosDeLaCarta(
+    puerta,
+    {
+      tipo: "PORTAL",
+      titulo: vista.titulo,
+      linea: vista.lineaSuperior,
+      lugares: (vista.tarjetas.length > 0 ? vista.tarjetas : vista.zonas).map((l) => l.nombre),
+    },
+    rutaPublicaDelPortal(codigo),
+  );
 }
 
 export type EnlaceAlPortal = Readonly<{ href: string; texto: string }>;

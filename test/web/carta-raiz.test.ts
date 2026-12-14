@@ -2,11 +2,13 @@ import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AlcanceDelHost } from "../../src/capacidades/experiencia/puerta";
 import type { CartaDeLaLista } from "../../src/puertos/vidriera-publica";
+import type { PortalPublicado } from "../../src/puertos/portal-publico";
 
 /// <reference path="../../apps/web/ui/css-modules.d.ts" />
 
 /**
- * La raíz de la carta (`/` en un host de carta, P3 del dominio propio): con UNA carta en línea redirige (307) a `/<código>`, con varias lista, sin ninguna o en un host compartido da la 404 neutra.
+ * La raíz de la carta (`/` en un host de carta, P3 del dominio propio): con un portal que se sirve lo MUESTRA (sin 307, canónica `/portal/<código>`, nunca indexada); con UNA carta en línea redirige
+ * (307) a `/<código>`, con varias lista, sin ninguna o en un host compartido da la 404 neutra.
  * El alcance sale de la PUERTA resuelta para el host del pedido, nunca de un dato del navegador (S2). Las páginas se llaman con una puerta falsa que sabe de hosts de empresa y con una lectura de cartas falsa.
  */
 vi.mock("server-only", () => ({}));
@@ -25,6 +27,10 @@ const estado = vi.hoisted(() => ({
   /** El código del portal que sirve la raíz del host (lo decide la lectura pública; acá se simula) o `null`. */
   portal: null as string | null,
   pedidosDeLaRaiz: [] as AlcanceDelHost[],
+  /** Las lecturas del portal por código: (alcance, código). */
+  pedidosDelPortal: [] as [AlcanceDelHost, string][],
+  /** Lo que devuelve la lectura del portal por código (`null`: no se sirve, p. ej. se despublicó entre las dos lecturas). */
+  publicado: null as PortalPublicado | null,
 }));
 
 vi.mock("../../apps/web/servidor/fuente-de-puertas", async () => {
@@ -58,6 +64,10 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
         estado.pedidosDeLaRaiz.push(alcance);
         return Promise.resolve(estado.portal);
       },
+      porCodigo: (alcance: AlcanceDelHost, codigo: string) => {
+        estado.pedidosDelPortal.push([alcance, codigo]);
+        return Promise.resolve(estado.publicado);
+      },
     }),
     vidrieraPublica: () => ({
       porCodigo: () => Promise.resolve(null),
@@ -70,7 +80,15 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
   },
 }));
 
-type Modulo = Readonly<{ default: () => Promise<unknown>; metadata: { robots: unknown } }>;
+type Metadatos = Readonly<{
+  robots?: unknown;
+  title?: unknown;
+  alternates?: { canonical?: unknown };
+}>;
+type Modulo = Readonly<{
+  default: () => Promise<unknown>;
+  generateMetadata: () => Promise<Metadatos>;
+}>;
 const cargar = (): Promise<Modulo> =>
   import(/* @vite-ignore */ "../../apps/web/app/s/carta/page") as Promise<Modulo>;
 
@@ -110,33 +128,90 @@ beforeEach(() => {
   estado.pedidos = [];
   estado.portal = null;
   estado.pedidosDeLaRaiz = [];
+  estado.pedidosDelPortal = [];
+  estado.publicado = null;
   vi.stubEnv("VERCEL_ENV", "preview");
 });
 
 describe("la raíz de la carta con un portal que se sirve en el host", () => {
   const PORTAL = "codigo-del-portal-xxxxxxxxxxxxxxxx";
 
-  it("el portal MANDA sobre la lista de cartas: 307 temporal a /portal/<código>, aunque haya cartas", async () => {
+  const publicado = (codigo: string): PortalPublicado => ({
+    codigo,
+    cuentasDeImagen: [],
+    variante: "A",
+    lineaSuperior: null,
+    titulo: "Elegí dónde ir",
+    colorEncabezado: null,
+    colorPagina: null,
+    colorDetras: null,
+    logoVisible: false,
+    imagen: null,
+    logo: null,
+    tarjetas: [],
+    zonas: [],
+  });
+
+  /** Lo que se pinta: el `<style>` de la marca y la pantalla del portal, sin redirección. */
+  const pantallaDelPortal = (pagina: ReactElement): ReactElement => {
+    const hijos = (pagina.props as { children: readonly (ReactElement | null)[] }).children;
+    const pantalla = hijos.find(
+      (h): h is ReactElement =>
+        h !== null && typeof h.props === "object" && h.props !== null && "vista" in h.props,
+    );
+    if (pantalla === undefined) throw new Error("la raíz no pintó la pantalla del portal");
+    return pantalla;
+  };
+
+  it("el portal MANDA sobre la lista de cartas: la raíz lo MUESTRA sin redirigir (antes 307), aunque haya cartas", async () => {
     estado.portal = PORTAL;
+    estado.publicado = publicado(PORTAL);
     estado.cartas = [carta(1), carta(2)];
     comoPedido(HOST_DE_EMPRESA);
     const r = await resultado();
-    expect(r.tipo).toBe("redireccion");
-    if (r.tipo !== "redireccion") return;
-    expect(r.digest).toContain(`/portal/${PORTAL}`);
-    expect(r.digest).toContain("307");
-    // No llegó a pedir la lista de cartas: el portal decidió antes.
+    expect(r.tipo).toBe("pagina");
+    if (r.tipo !== "pagina") return;
+    const vista = (pantallaDelPortal(r.pagina).props as { vista: { titulo: string } }).vista;
+    expect(vista.titulo).toBe("Elegí dónde ir");
+    // Se leyó EL portal de la raíz, con el alcance de la puerta; no llegó a pedir la lista de cartas: el portal decidió antes.
+    expect(estado.pedidosDelPortal).toHaveLength(1);
+    expect(estado.pedidosDelPortal[0]?.[1]).toBe(PORTAL);
+    expect(estado.pedidosDelPortal[0]?.[0]).toMatchObject({
+      marcaId: MARCA,
+      duenio: { tipo: "EMPRESA", empresaId: EMPRESA },
+    });
     expect(estado.pedidos).toEqual([]);
   });
 
-  it("en el host compartido de la marca (el del hotel): con un portal, redirige a él; sin portal, la 404 de siempre", async () => {
+  it("si el portal de la raíz deja de servirse entre las dos lecturas: la 404 neutra (lo mismo que daba el 307 al llegar)", async () => {
     estado.portal = PORTAL;
+    estado.publicado = null;
+    estado.cartas = [carta(1)];
+    comoPedido(HOST_DE_EMPRESA);
+    expect(await resultado()).toEqual({ tipo: "noEncontrada" });
+    expect(estado.pedidos).toEqual([]);
+  });
+
+  it("en el host compartido de la marca (el del hotel): con un portal, lo muestra; sin portal, la 404 de siempre", async () => {
+    estado.portal = PORTAL;
+    estado.publicado = publicado(PORTAL);
     comoPedido(HOST_COMPARTIDO);
     const r = await resultado();
-    expect(r.tipo).toBe("redireccion");
-    if (r.tipo === "redireccion") expect(r.digest).toContain(`/portal/${PORTAL}`);
+    expect(r.tipo).toBe("pagina");
     estado.portal = null;
     expect(await resultado()).toEqual({ tipo: "noEncontrada" });
+  });
+
+  it("metadatos con portal: los del portal, con canónica /portal/<código> (la que se indexa) y la raíz SIN indexar", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    estado.portal = PORTAL;
+    estado.publicado = publicado(PORTAL);
+    comoPedido(HOST_DE_EMPRESA);
+    const { generateMetadata } = await cargar();
+    const m = await generateMetadata();
+    expect(m.robots).toEqual({ index: false, follow: false });
+    expect(m.alternates?.canonical).toBe(`https://${HOST_DE_EMPRESA}/portal/${PORTAL}`);
+    expect(m.title).toBeDefined();
   });
 
   it("la lectura recibe el alcance de la puerta (marca y dueño), nunca un dato del navegador; un host que no es de carta ni la consulta", async () => {
@@ -228,9 +303,13 @@ describe("la raíz de la carta en un host de carta", () => {
     expect(estado.pedidos).toEqual([]);
   });
 
-  it("no se indexa nunca: los mismos metadatos que la carta que no está", async () => {
-    const { metadata } = await cargar();
-    expect(metadata.robots).toEqual({ index: false, follow: false });
+  it("sin portal no se indexa nunca: los mismos metadatos que la carta que no está", async () => {
+    estado.cartas = [carta(1), carta(2)];
+    for (const host of [HOST_DE_EMPRESA, HOST_COMPARTIDO]) {
+      comoPedido(host);
+      const { generateMetadata } = await cargar();
+      expect(await generateMetadata(), host).toEqual({ robots: { index: false, follow: false } });
+    }
   });
 
   it("un fallo de la lectura NO se disfraza de lista vacía: se propaga", async () => {

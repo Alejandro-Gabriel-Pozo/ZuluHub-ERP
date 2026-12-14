@@ -41,11 +41,14 @@ export default async function PaginaDeLaVidriera({ params }: Props) {
   const puerta = await exigirPuerta("CARTA");
   const codigo = await codigoDeLaCartaDeLaRuta(puerta, (await params).codigo);
   if (codigo === null) notFound();
-  const vidriera = await vidrieraParaLaPantalla(puerta, codigo, await ahorroDeDatosDelPedido());
+  // «← PORTAL»: solo si la empresa de esta carta tiene un portal que se sirve (la misma regla que la visita al portal). Se lee a la par de la carta: son independientes, y en serie sumaban una
+  // consulta más a la espera de cada visita (medido el 14/12/2026). Si la carta no está, el enlace se descarta sin mostrarse.
+  const [vidriera, alPortal] = await Promise.all([
+    vidrieraParaLaPantalla(puerta, codigo, await ahorroDeDatosDelPedido()),
+    enlaceAlPortalDeLaCarta(puerta, codigo),
+  ]);
   if (vidriera === null) notFound();
   const { tema } = vidriera.vista.identidad;
-  // «← PORTAL»: solo si la empresa de esta carta tiene un portal que se sirve (la misma regla que la visita al portal).
-  const alPortal = await enlaceAlPortalDeLaCarta(puerta, codigo);
   const nonce = await nonceDelPedido();
   return (
     <>

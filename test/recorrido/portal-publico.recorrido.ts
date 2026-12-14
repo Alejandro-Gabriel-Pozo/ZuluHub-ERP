@@ -106,6 +106,35 @@ describe.skipIf(base === null)("recorrido del portal público", () => {
     await contexto.close();
   });
 
+  it("el QR apunta a la raíz: `/` MUESTRA el portal sin redirigir (200, antes 307), con su canónica /portal/<código>, sin indexar y sin errores de política", async () => {
+    if (base === null) return;
+    const contexto = await navegador.newContext({ ignoreHTTPSErrors: true });
+    const sinSeguir = await contexto.request.get(direccion("/"), { maxRedirects: 0 });
+    expect(sinSeguir.status()).toBe(200);
+    expect(sinSeguir.headers()["location"]).toBeUndefined();
+    expect(sinSeguir.headers()["x-robots-tag"]).toBe("noindex");
+    const pagina = await contexto.newPage();
+    const avisos: string[] = [];
+    pagina.on("console", (m) => {
+      if (/content security policy|refused to/i.test(m.text())) avisos.push(m.text());
+    });
+    const respuesta = await pagina.goto(direccion("/"));
+    expect(respuesta?.status()).toBe(200);
+    expect(new URL(pagina.url()).pathname).toBe("/");
+    expect(await pagina.getByRole("heading", { level: 1 }).textContent()).toBe("Elegí dónde ir");
+    expect(await pagina.locator('link[rel="canonical"]').getAttribute("href")).toBe(
+      direccion(`/portal/${codigoDelPortal}`).replace(`:${String(fachada.puerto)}`, ""),
+    );
+    expect(await pagina.locator('meta[name="robots"]').getAttribute("content")).toContain(
+      "noindex",
+    );
+    // Desde la raíz se llega a la carta igual que desde /portal/<código>.
+    const enlace = pagina.getByRole("link", { name: "Ver la carta de Casa central" });
+    expect(await enlace.getAttribute("href")).toBe(`/${codigoDeLaCarta}`);
+    expect(avisos).toEqual([]);
+    await contexto.close();
+  });
+
   it("un código inventado responde la misma página neutra que un portal que no se sirve (sin oráculo)", async () => {
     if (base === null) return;
     const contexto = await navegador.newContext({ ignoreHTTPSErrors: true });

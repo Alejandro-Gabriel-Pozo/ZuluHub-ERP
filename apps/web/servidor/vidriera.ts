@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { resolverProductoPorSegmento } from "../../../src/capacidades/experiencia/vidriera/direccion";
 import {
   textosDeVidriera,
@@ -26,6 +27,17 @@ import { web } from "./composicion";
  * los del catálogo.
  */
 const vidrieras = (): VidrieraPublica => web.vidrieraPublica();
+
+/**
+ * Las dos lecturas que la página de la carta y su `generateMetadata` hacen con los MISMOS datos, una vez por pedido (`cache` de React no cruza pedidos ni, por lo tanto, empresas ni hosts). La clave
+ * es la puerta (el mismo objeto en todo el pedido: `puertaOpcional` también es por pedido) y el código o el tramo. Previene: la misma consulta dos veces por visita (medido el 14/12/2026).
+ */
+const vidrieraDelPedido = cache((puerta: AlcanceDelHost, codigo: string) =>
+  vidrieras().porCodigo(puerta, codigo),
+);
+const codigoDeLaDireccionDelPedido = cache((puerta: AlcanceDelHost, tramo: string) =>
+  vidrieras().codigoDeLaDireccion(puerta, tramo),
+);
 
 /** Los textos de la carta cuando no hay una carta a mano (las pantallas de «no está»). */
 export function textosPorDefectoDeLaVidriera(): TextosDeVidriera {
@@ -56,9 +68,7 @@ export async function codigoDeLaCartaDeLaRuta(
   puerta: AlcanceDelHost,
   tramo: string,
 ): Promise<string | null> {
-  return tieneFormaDeNombreDeDireccion(tramo)
-    ? vidrieras().codigoDeLaDireccion(puerta, tramo)
-    : tramo;
+  return tieneFormaDeNombreDeDireccion(tramo) ? codigoDeLaDireccionDelPedido(puerta, tramo) : tramo;
 }
 
 /**
@@ -72,7 +82,7 @@ export async function vidrieraParaLaPantalla(
   /** El pedido trae `Save-Data: on` (`ahorroDeDatosDelPedido`): el modelo efectivo es Lista. */
   ahorroDeDatos = false,
 ): Promise<VidrieraParaLaPantalla | null> {
-  const vidriera = await vidrieras().porCodigo(puerta, codigo);
+  const vidriera = await vidrieraDelPedido(puerta, codigo);
   if (vidriera === null) return null;
   const textos = textosDeVidriera({});
   return {
@@ -101,7 +111,7 @@ export async function productoParaLaPantalla(
   codigo: string,
   segmento: string,
 ): Promise<(VidrieraParaLaPantalla & Readonly<{ producto: VistaDeProducto }>) | null> {
-  const vidriera = await vidrieras().porCodigo(puerta, codigo);
+  const vidriera = await vidrieraDelPedido(puerta, codigo);
   if (vidriera === null) return null;
   const textos = textosDeVidriera({});
   const vista = armarVistaDeVidriera(

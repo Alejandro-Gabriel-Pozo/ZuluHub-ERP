@@ -3,6 +3,7 @@ import "server-only";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { esIndexable, esNonceValido } from "../../../src/capacidades/experiencia/cabeceras";
 import { pideAhorroDeDatos } from "../../../src/capacidades/experiencia/vidriera/modelos";
 import {
@@ -25,15 +26,19 @@ export async function exigirPuerta(superficie: SuperficieServible): Promise<Puer
   return puerta;
 }
 
-/** Lo mismo sin cortar: `null` si el host no es de esa superficie. Para una ruta (`route.ts`) que arma ella misma su 404. */
-export async function puertaOpcional(
+/**
+ * Lo mismo sin cortar: `null` si el host no es de esa superficie. Para una ruta (`route.ts`) que arma ella misma su 404.
+ * Una vez por pedido (`cache` de React vive solo dentro de UN pedido): `generateMetadata` y la página reciben el MISMO objeto de puerta, y así las lecturas de la carta y del portal
+ * memorizadas por pedido (`servidor/vidriera.ts`, `servidor/portal-publico.ts`) no se repiten. Previene: la misma consulta dos veces por visita (medido el 14/12/2026 en el portal de HDN).
+ */
+export const puertaOpcional = cache(async function puertaOpcional(
   superficie: SuperficieServible,
 ): Promise<PuertaResuelta | null> {
   const estado = await resolverPuerta(hostDelPedido(await headers()));
   return estado.tipo === "RESUELTA" && estado.puerta.superficie === superficie
     ? estado.puerta
     : null;
-}
+});
 
 /** El nonce que puso la puerta para este pedido; `null` si no vino o no tiene la forma de un nonce. */
 export async function nonceDelPedido(): Promise<string | null> {
