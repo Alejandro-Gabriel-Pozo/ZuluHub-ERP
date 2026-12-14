@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { AlcanceDelHost } from "../../../src/capacidades/experiencia/puerta";
+import type { AlcanceDelHost, PuertaResuelta } from "../../../src/capacidades/experiencia/puerta";
 import {
   armarVistaDelPortal,
   tarjetasEnOrden,
@@ -24,7 +24,8 @@ import { web } from "./composicion";
  * lleva la marca y el dueño del host, y un host dedicado a una empresa solo sirve el portal de ella. Sin vocabulario de marca todavía: los textos son los del catálogo.
  */
 
-export type PortalParaElComensal = Readonly<{ vista: VistaDelPortal }>;
+/** `tituloDePagina`: el de `<title>` y de compartir («Cartas de {sitio}», DEC-CAT-055); el que se ve en la página es `vista.titulo`, que no cambia. */
+export type PortalParaElComensal = Readonly<{ vista: VistaDelPortal; tituloDePagina: string }>;
 
 /**
  * Las direcciones de las imágenes que el portal sirve desde la suya: solo las de una cuenta que la empresa tiene declarada y activa (la ruta lo vuelve a exigir), así la página no enlaza una imagen que
@@ -53,7 +54,7 @@ function rutasDeImagenDe(portal: PortalPublicado): RutasDeImagenDelPortal {
 
 /** El portal listo para pintar, o `null` si no se sirve (código inexistente, de otra marca o de otra empresa en un host dedicado, plan que no lo deja, empresa que no opera: la misma respuesta para todo). */
 export async function portalParaLaPantalla(
-  puerta: AlcanceDelHost,
+  puerta: PuertaResuelta,
   codigo: string,
 ): Promise<PortalParaElComensal | null> {
   const portal = await web.portalPublico().porCodigo(puerta, codigo);
@@ -69,6 +70,8 @@ export async function portalParaLaPantalla(
       },
       rutasDeImagenDe(portal),
     ),
+    // El sitio es el mismo nombre de marca que `metadatosDeLaCarta` pone como nombre del sitio: una sola fuente, la puerta del host.
+    tituloDePagina: texto({}, "portal.titulo_de_pagina", { sitio: puerta.marca.nombre }),
   };
 }
 
