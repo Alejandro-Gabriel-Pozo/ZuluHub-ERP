@@ -44,7 +44,13 @@ describe.skipIf(base === null)("raíz de la carta: las cartas de la empresa del 
     const lista = await vidriera.listarDelHost(delA());
     expect(lista.map((x) => x.codigo).sort()).toEqual([a.carta1.codigo, a.carta2.codigo].sort());
     for (const carta of lista) {
-      expect(Object.keys(carta).sort()).toEqual(["codigo", "lugar", "nombre", "rubro"]);
+      expect(Object.keys(carta).sort()).toEqual([
+        "codigo",
+        "lugar",
+        "nombre",
+        "nombreDeDireccion",
+        "rubro",
+      ]);
       expect(carta.nombre.length).toBeGreaterThan(0);
     }
     expect(lista.map((x) => x.codigo)).not.toContain(b.carta1.codigo);

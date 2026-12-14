@@ -13,8 +13,9 @@ export type TarjetaPublicada = Readonly<{
   nombre: string;
   telefono: string | null;
   foto: PartesDeDireccion | null;
-  /** La carta en línea a la que lleva (el enlace es `/s/carta/<código>`). */
+  /** La carta en línea a la que lleva: su código y su nombre de dirección; el enlace es su dirección pública (`rutaPublicaDeLaCarta`, DEC-CAT-052). */
   codigoDeCarta: string;
+  nombreDeDireccionDeCarta: string | null;
   /** El color propio de la carta de esa sucursal (`#rrggbb`) y su logo (solo si su cuenta está declarada): la identidad de la sucursal en su tarjeta. */
   color: string | null;
   logo: PartesDeDireccion | null;
@@ -29,6 +30,7 @@ export type ZonaPublicada = Readonly<{
   ancho: string;
   alto: string;
   codigoDeCarta: string;
+  nombreDeDireccionDeCarta: string | null;
 }>;
 
 export type PortalPublicado = Readonly<{

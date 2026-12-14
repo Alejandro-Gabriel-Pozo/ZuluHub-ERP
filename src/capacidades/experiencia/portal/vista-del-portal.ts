@@ -1,6 +1,7 @@
 import type { PortalPublicado } from "../../../puertos/portal-publico";
 import { rutaDelLogoServido } from "../vidriera/logo-publico";
 import { colorDeLaCarta, type TextoSobreColor } from "../vidriera/color-de-la-carta";
+import { rutaPublicaDeLaCarta } from "../vidriera/ruta-publica";
 
 /**
  * La vista del portal público (la página que ve el comensal al escanear el QR de la empresa), ya lista para pintar: función PURA, sin base, red ni reloj. De lo que lee la puerta pública
@@ -79,7 +80,8 @@ const colorVisto = (hex: string | null): ColorVisto | null => {
   return c.ok ? { hex: c.valor.hex, texto: c.valor.textoSobreColor } : null;
 };
 
-const enlaceDeCarta = (codigo: string): string => `/${encodeURIComponent(codigo)}`;
+/** El camino de los RECURSOS de una carta (su logo): cuelgan del código. El enlace a la carta en sí es su dirección pública (`rutaPublicaDeLaCarta`). */
+const caminoDeRecursosDeCarta = (codigo: string): string => `/${encodeURIComponent(codigo)}`;
 
 const soloDigitos = (t: string): string => t.replace(/[^0-9]/g, "");
 
@@ -130,11 +132,16 @@ export function armarVistaDelPortal(
     return {
       clase,
       logo:
-        t.logo === null ? null : rutaDelLogoServido(enlaceDeCarta(t.codigoDeCarta), t.logo.version),
+        t.logo === null
+          ? null
+          : rutaDelLogoServido(caminoDeRecursosDeCarta(t.codigoDeCarta), t.logo.version),
       nombre: t.nombre,
       telefono: t.telefono,
       hrefDelTelefono: digitos === "" ? null : `tel:${digitos}`,
-      href: enlaceDeCarta(t.codigoDeCarta),
+      href: rutaPublicaDeLaCarta({
+        codigo: t.codigoDeCarta,
+        nombreDeDireccion: t.nombreDeDireccionDeCarta,
+      }),
       etiqueta: reemplazar(textos.verLaCarta, t.nombre),
       foto: rutas.foto(indice),
     };
@@ -156,7 +163,10 @@ export function armarVistaDelPortal(
   const zonas: ZonaVista[] = dibujables.map((z, i) => ({
     clase: `pz${String(i)}`,
     nombre: z.nombre,
-    href: enlaceDeCarta(z.codigoDeCarta),
+    href: rutaPublicaDeLaCarta({
+      codigo: z.codigoDeCarta,
+      nombreDeDireccion: z.nombreDeDireccionDeCarta,
+    }),
     etiqueta: reemplazar(textos.verLaCarta, z.nombre),
   }));
   return {

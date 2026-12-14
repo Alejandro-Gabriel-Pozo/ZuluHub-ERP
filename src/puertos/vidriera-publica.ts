@@ -110,6 +110,8 @@ export type VidrieraPublicada = Readonly<{
    * modelo Libro), no una regla del servidor.
    */
   mensajeDePortada: string | null;
+  /** El nombre de dirección vigente de la carta (DEC-CAT-017), o `null`: de él sale su dirección pública (`rutaPublicaDeLaCarta`, DEC-CAT-052). */
+  nombreDeDireccion: string | null;
   identidad: IdentidadPublicada;
   redes: RedesPublicadas;
   /**
@@ -127,9 +129,10 @@ export type VidrieraPublicada = Readonly<{
   secciones: readonly SeccionPublicada[];
 }>;
 
-/** Una carta en la lista de la raíz de un host dedicado: lo mismo que ya muestra su cabecera, y la dirección sale de su código. */
+/** Una carta en la lista de la raíz de un host dedicado: lo mismo que ya muestra su cabecera, y la dirección sale de su código y su nombre de dirección (`rutaPublicaDeLaCarta`). */
 export type CartaDeLaLista = Readonly<{
   codigo: string;
+  nombreDeDireccion: string | null;
   nombre: string;
   rubro: string | null;
   lugar: string | null;

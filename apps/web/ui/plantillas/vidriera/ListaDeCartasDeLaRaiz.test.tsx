@@ -8,16 +8,23 @@ import { ListaDeCartasDeLaRaiz } from "./ListaDeCartasDeLaRaiz";
 const CARTAS = [
   {
     codigo: "codigo-uno-xxxxxxxxxxxxxxxxxx",
+    nombreDeDireccion: null,
     nombre: "Restaurante",
     rubro: "Cocina",
     lugar: "Av. Argentina 123",
   },
-  { codigo: "codigo-dos-xxxxxxxxxxxxxxxxxx", nombre: "Pileta", rubro: null, lugar: null },
+  {
+    codigo: "codigo-dos-xxxxxxxxxxxxxxxxxx",
+    nombreDeDireccion: null,
+    nombre: "Pileta",
+    rubro: null,
+    lugar: null,
+  },
 ] as const;
 
 const lista = () => (
   <PlantillaNeutra titulo="Hoteles del Sur">
-    <ListaDeCartasDeLaRaiz cartas={CARTAS} rutaDe={(codigo) => `/${codigo}`} />
+    <ListaDeCartasDeLaRaiz cartas={CARTAS} rutaDe={(carta) => `/${carta.codigo}`} />
   </PlantillaNeutra>
 );
 

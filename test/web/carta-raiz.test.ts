@@ -76,6 +76,7 @@ const cargar = (): Promise<Modulo> =>
 
 const carta = (n: number, extra: Partial<CartaDeLaLista> = {}): CartaDeLaLista => ({
   codigo: `codigo-de-la-carta-numero-${n}-xxxxxxxx`,
+  nombreDeDireccion: null,
   nombre: `Carta ${n}`,
   rubro: null,
   lugar: null,
@@ -168,6 +169,16 @@ describe("la raíz de la carta en un host de carta", () => {
     expect(r.digest).toContain("307");
   });
 
+  it("DEC-CAT-052: con UNA carta que tiene nombre de dirección, la redirección va a /<nombre>", async () => {
+    estado.cartas = [carta(1, { nombreDeDireccion: "los-miches" })];
+    comoPedido(HOST_DE_EMPRESA);
+    const r = await resultado();
+    expect(r.tipo).toBe("redireccion");
+    if (r.tipo !== "redireccion") return;
+    expect(r.digest).toContain("/los-miches");
+    expect(r.digest).not.toContain(carta(1).codigo);
+  });
+
   it("con VARIAS: la lista, con el nombre, el rubro y el lugar de cada una, bajo el nombre de la marca", async () => {
     estado.cartas = [
       carta(1, { rubro: "Cafetería", lugar: "Av. Belgrano 412" }),
@@ -182,10 +193,12 @@ describe("la raíz de la carta en un host de carta", () => {
     expect(props.titulo).toBe("Hoteles del Sur");
     const lista = props.children.props as {
       cartas: readonly CartaDeLaLista[];
-      rutaDe: (codigo: string) => string;
+      rutaDe: (carta: CartaDeLaLista) => string;
     };
     expect(lista.cartas).toEqual(estado.cartas);
-    expect(lista.rutaDe("abc")).toBe("/abc");
+    expect(lista.rutaDe(carta(9, { codigo: "abc" }))).toBe("/abc");
+    // DEC-CAT-052: la que tiene nombre de dirección enlaza a él.
+    expect(lista.rutaDe(carta(9, { nombreDeDireccion: "los-miches" }))).toBe("/los-miches");
   });
 
   it("el alcance es el de la puerta del host (marca y dueño), nunca un dato del navegador", async () => {

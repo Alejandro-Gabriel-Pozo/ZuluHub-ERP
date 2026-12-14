@@ -5,7 +5,8 @@ import { PlantillaNeutra } from "../../../ui/plantillas/PlantillaNeutra";
 import { METADATOS_DE_CARTA_NO_DISPONIBLE } from "../../../servidor/metadatos-de-carta";
 import { exigirPuerta } from "../../../servidor/pedido";
 import { codigoDelPortalDeLaRaiz, rutaPublicaDelPortal } from "../../../servidor/portal-publico";
-import { cartasDeLaRaiz, rutaPublicaDe } from "../../../servidor/vidriera";
+import { rutaPublicaDeLaCarta } from "../../../../../src/capacidades/experiencia/vidriera/ruta-publica";
+import { cartasDeLaRaiz } from "../../../servidor/vidriera";
 
 // La raíz no se indexa en ningún caso (redirige al portal o a la carta, que son las que se indexan en un dominio propio, DEC-CAT-050): los mismos metadatos que la carta que no está.
 export const metadata: Metadata = METADATOS_DE_CARTA_NO_DISPONIBLE;
@@ -25,10 +26,10 @@ export default async function RaizDeLaCarta() {
   const cartas = await cartasDeLaRaiz(puerta);
   const [unica] = cartas;
   if (unica === undefined) notFound();
-  if (cartas.length === 1) redirect(rutaPublicaDe(unica.codigo));
+  if (cartas.length === 1) redirect(rutaPublicaDeLaCarta(unica));
   return (
     <PlantillaNeutra titulo={puerta.marca.nombre}>
-      <ListaDeCartasDeLaRaiz cartas={cartas} rutaDe={rutaPublicaDe} />
+      <ListaDeCartasDeLaRaiz cartas={cartas} rutaDe={rutaPublicaDeLaCarta} />
     </PlantillaNeutra>
   );
 }

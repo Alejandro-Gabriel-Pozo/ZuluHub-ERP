@@ -21,6 +21,7 @@ export type PublicoDePortalDb = TablasDePortal & {
     empresa_id: string;
     sucursal_id: string;
     codigo: string;
+    nombre_de_direccion: string | null;
     nombre: string;
     estado: string;
     color_propio: string | null;
@@ -151,6 +152,7 @@ export function crearLecturaPublicaDePortales(db: {
         .select([
           "sucursal_id",
           "codigo",
+          "nombre_de_direccion",
           "nombre",
           "color_propio",
           "logo_proveedor",
@@ -194,6 +196,7 @@ export function crearLecturaPublicaDePortales(db: {
         cartas: cartas.map((c) => ({
           sucursalId: c.sucursal_id,
           codigo: c.codigo,
+          nombreDeDireccion: c.nombre_de_direccion,
           nombre: c.nombre,
           colorPropio: c.color_propio,
           logo: imagenDeLaFila({

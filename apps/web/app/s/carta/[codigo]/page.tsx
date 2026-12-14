@@ -32,8 +32,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const codigo = await codigoDeLaCartaDeLaRuta(puerta, (await params).codigo);
   const vidriera = codigo === null ? null : await vidrieraParaLaPantalla(puerta, codigo);
   if (vidriera === null) return METADATOS_DE_CARTA_NO_DISPONIBLE;
-  const { nombre, rubro, lugar, hrefDeLaVidriera } = vidriera.vista;
-  return metadatosDeLaCarta(puerta, { tipo: "CARTA", nombre, rubro, lugar }, hrefDeLaVidriera);
+  const { nombre, rubro, lugar } = vidriera.vista;
+  // La canónica es la dirección pública de la carta (DEC-CAT-052): `/<nombre>` si lo tiene, aunque se haya entrado por el código.
+  return metadatosDeLaCarta(puerta, { tipo: "CARTA", nombre, rubro, lugar }, vidriera.rutaPublica);
 }
 
 export default async function PaginaDeLaVidriera({ params }: Props) {

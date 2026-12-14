@@ -40,13 +40,16 @@ vi.mock("../../apps/web/servidor/fuente-de-puertas", async () => {
   };
 });
 
-const PUBLICADA: VidrieraPublicada = {
+const nombreActual = vi.hoisted(() => ({ valor: null as string | null }));
+
+const PUBLICADA_BASE: VidrieraPublicada = {
   id: HOSTERIA.id,
   codigo: HOSTERIA.codigo,
   nombre: HOSTERIA.nombre,
   rubro: HOSTERIA.rubro,
   lugar: null,
   mensajeDePortada: null,
+  nombreDeDireccion: null,
   perillasDeModelo: [],
   identidad: {
     modelo: "LISTA",
@@ -65,7 +68,8 @@ const PUBLICADA: VidrieraPublicada = {
 vi.mock("../../apps/web/servidor/composicion", () => ({
   web: {
     vidrieraPublica: () => ({
-      porCodigo: () => Promise.resolve(PUBLICADA),
+      porCodigo: () =>
+        Promise.resolve({ ...PUBLICADA_BASE, nombreDeDireccion: nombreActual.valor }),
       codigoDeLaDireccion: () => Promise.resolve(HOSTERIA.codigo),
     }),
     portalPublico: () => ({ codigoDelPortalDeLaCarta: () => Promise.resolve(null) }),
@@ -104,6 +108,35 @@ async function datosEstructurados(host: string): Promise<string | null> {
 
 beforeEach(() => {
   vi.stubEnv("VERCEL_ENV", "production");
+  nombreActual.valor = null;
+});
+
+type ModuloConMetadatos = Readonly<{
+  generateMetadata: (
+    p: Props,
+  ) => Promise<{ alternates?: { canonical?: string }; openGraph?: { url?: string } }>;
+}>;
+
+async function canonicaDeLaPagina(
+  tramo: string,
+): Promise<[string | undefined, string | undefined]> {
+  pedidoActual.encabezados = new Headers({ host: HOST_DE_EMPRESA, "x-pd-nonce": NONCE });
+  const { generateMetadata } = (await import(/* @vite-ignore */ PAGINA)) as ModuloConMetadatos;
+  const m = await generateMetadata({ params: Promise.resolve({ codigo: tramo }) });
+  return [m.alternates?.canonical, m.openGraph?.url];
+}
+
+describe("la canónica de la carta (DEC-CAT-052)", () => {
+  it("con nombre de dirección, la canónica y og:url son /<nombre>, aunque se entre por el código", async () => {
+    nombreActual.valor = "los-miches";
+    const esperada = `https://${HOST_DE_EMPRESA}/los-miches`;
+    expect(await canonicaDeLaPagina(HOSTERIA.codigo)).toEqual([esperada, esperada]);
+  });
+
+  it("sin nombre, la canónica sigue siendo el código", async () => {
+    const esperada = `https://${HOST_DE_EMPRESA}/${HOSTERIA.codigo}`;
+    expect(await canonicaDeLaPagina(HOSTERIA.codigo)).toEqual([esperada, esperada]);
+  });
 });
 
 describe("los datos estructurados de la carta", () => {

@@ -21,6 +21,7 @@ function publicada(c: VidrieraDeEjemplo): VidrieraPublicada {
     rubro: c.rubro,
     lugar: "Huinganco, Neuquén",
     mensajeDePortada: null,
+    nombreDeDireccion: null,
     perillasDeModelo: [],
     identidad: {
       modelo: "LISTA",

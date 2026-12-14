@@ -39,6 +39,7 @@ function comoVidrieraPublicada(vidriera: VidrieraDeEjemplo): VidrieraPublicada {
     nombre: vidriera.nombre,
     rubro: RUBROS[vidriera.rubro],
     mensajeDePortada: null,
+    nombreDeDireccion: null,
     perillasDeModelo: [],
     identidad: {
       modelo: "LISTA",

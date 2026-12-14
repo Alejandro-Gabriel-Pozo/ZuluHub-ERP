@@ -83,6 +83,8 @@ export type CartaLeida = Readonly<{
     rubro: string | null;
     lugar: string | null;
     mensajeDePortada: string | null;
+    /** El nombre de dirección vigente (DEC-CAT-017), tal cual está guardado; `null` si la carta no eligió uno. */
+    nombreDeDireccion: string | null;
     estado: EstadoDeCarta;
     sucursalId: SucursalId;
     /** Lo que eligió la carta (0077), tal cual está guardado. Vacío = usa lo de la empresa. */
@@ -258,6 +260,7 @@ export function armarVidrieraPublicada(
     rubro: leida.carta.rubro,
     lugar: leida.carta.lugar,
     mensajeDePortada: leida.carta.mensajeDePortada,
+    nombreDeDireccion: leida.carta.nombreDeDireccion,
     // Lo ELEGIDO, sin ajustar. Punto de enganche de los tokens ya resueltos (color ajustado por contraste 7:1, texto blanco o negro, tema por cara): los calcula la
     // primitiva pura de la sesión C5 al armar la vista; no se duplica acá ni se guarda.
     identidad: {

@@ -100,6 +100,7 @@ describe.skipIf(base === null)("lectura pública del portal (0078 y 0083)", () =
         ancho: "20.00",
         alto: "20.00",
         codigoDeCarta: m.carta1.codigo,
+        nombreDeDireccionDeCarta: null,
       },
     ]);
   });
