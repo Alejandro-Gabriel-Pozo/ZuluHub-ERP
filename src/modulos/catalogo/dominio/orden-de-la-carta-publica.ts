@@ -1,6 +1,16 @@
 import type { ProductoPublicado } from "../../../puertos/vidriera-publica";
-import type { CartaLeida, SeccionLeida } from "./carta-publicada";
-import { renglonesDeSeccion, renglonesEnSuOrden } from "./renglones-de-seccion";
+import {
+  renglonesDeSeccion,
+  renglonesEnSuOrden,
+  type FamiliaParaRenglones,
+  type ProductoParaRenglones,
+} from "./renglones-de-seccion";
+
+/** Lo que el orden mira de lo leído (la forma de `CartaLeida`, sin depender de ella). */
+type LeidoParaElOrden = Readonly<{
+  productos: readonly (ProductoParaRenglones & Readonly<{ lugarEnLaCarta?: number | null }>)[];
+  familias?: readonly (FamiliaParaRenglones & Readonly<{ orden?: number }>)[];
+}>;
 
 /**
  * El orden de los productos de UNA sección en la carta que ve el comensal (DEC-CAT-048): en una sección «Alfabético» (la de siempre, y la de todas hasta que alguien toque ↑/↓) salen tal como llegaron
@@ -8,8 +18,8 @@ import { renglonesDeSeccion, renglonesEnSuOrden } from "./renglones-de-seccion";
  * ocupa su lugar con sus productos juntos, en el orden de la familia (el Libro la dibuja en el lugar del primero); lo que no es de ningún renglón (no debería pasar) va al final, como llegó. Pura.
  */
 export function enElOrdenDeLaSeccion(
-  leida: Pick<CartaLeida, "productos" | "familias">,
-  seccion: SeccionLeida,
+  leida: LeidoParaElOrden,
+  seccion: Readonly<{ id: string; ordenDeRenglones?: "ALFABETICO" | "A_MANO" }>,
   publicados: readonly ProductoPublicado[],
 ): readonly ProductoPublicado[] {
   if (seccion.ordenDeRenglones !== "A_MANO") return publicados;

@@ -27,7 +27,7 @@ import { listaDePreciosDelProducto } from "../../../capacidades/experiencia/vidr
 import { ordenarPorMayorPrecio } from "../../../capacidades/experiencia/vidriera/orden-de-miembros-por-precio";
 import { formaDeFamilia } from "./forma-de-familia";
 import { enElOrdenDeLaSeccion } from "./orden-de-la-carta-publica";
-import { productoPublicado } from "./producto-publicado";
+import { productoPublicado, type ProductoParaPublicar } from "./producto-publicado";
 import { seccionDeLaFamilia } from "./renglones-de-seccion";
 
 /**
@@ -35,48 +35,15 @@ import { seccionDeLaFamilia } from "./renglones-de-seccion";
  * `precio_vigente` de la base; TODA la decisión de qué sale y a qué precio vive acá, una sola vez, para que una prueba pura la ejerza con valores exactos.
  */
 
-/** Lo que devolvió `precio_vigente` para un alcance: el precio (texto decimal, `null` si es «precio abierto» o «vuelve al de la empresa») y de quién es. */
-export type PrecioLeido = Readonly<{ precio: string | null; sucursalId: string | null }>;
+export type { GrupoLeido, OpcionLeida, PrecioLeido } from "./producto-publicado";
 
-export type OpcionLeida = Readonly<{
-  nombre: string;
-  /** El recargo de la EMPRESA de la última versión de la opción (texto decimal). */
-  recargoDeLaVersion: string;
-  /** La descripción breve de la opción (de su ficha, 0126), o `null` si no tiene ficha o la ficha está desactivada. Ausente en lecturas viejas: se trata igual que `null`. */
-  descripcion?: string | null;
-  /**
-   * `precio_vigente` de ESTA opción en la sucursal de la carta: en una opción de un grupo de tamaño es el precio final del tamaño; en un adicional, el recargo propio de
-   * la sucursal (si lo hay). `null` si no hay ninguna fila.
-   */
-  precio: PrecioLeido | null;
-}>;
-
-export type GrupoLeido = Readonly<{
-  titulo: string;
-  clase: "VARIANTE" | "INCLUIDA" | "ADICIONAL";
-  esObligatorio: boolean;
-  /** 0127: el comerciante puso el grupo en la guía de la carta (ausente = no). */
-  apareceEnLaGuia?: boolean;
-  /** Las opciones ACTIVAS, en el orden del comerciante. */
-  opciones: readonly OpcionLeida[];
-}>;
-
-export type ProductoLeido = Readonly<{
-  id: string;
-  nombre: string;
-  descripcion: string | null;
-  seccionId: string;
-  activo: boolean;
-  /** `precio_vigente` del producto (sin opción) en la sucursal de la carta; `null` si no se leyó o no hay fila. */
-  precioBase: PrecioLeido | null;
-  /** Los grupos ACTIVOS que SE MUESTRAN en la carta, en su orden. */
-  grupos: readonly GrupoLeido[];
-  /** La foto de la carta en línea (DEC-CAT-044), por sus partes (`null` si no tiene), y si se muestra (aparte del «Ocultar» del producto). */
-  foto: PartesDeDireccion | null;
-  fotoVisible: boolean;
-  /** Su lugar guardado como renglón suelto (0081, `lugar_en_carta_de_producto.orden`); ausente o `null` = sin lugar. */
-  lugarEnLaCarta?: number | null;
-}>;
+/** Un producto leído para la carta: lo que hace falta para publicarlo (`ProductoParaPublicar`), su sección y su lugar guardado. */
+export type ProductoLeido = ProductoParaPublicar &
+  Readonly<{
+    seccionId: string;
+    /** Su lugar guardado como renglón suelto (0081, `lugar_en_carta_de_producto.orden`); ausente o `null` = sin lugar. */
+    lugarEnLaCarta?: number | null;
+  }>;
 
 /**
  * Una familia de la carta con TODOS sus miembros vigentes (también los ocultos o sin precio: la regla «misma sección» es la del orden y mira a todos), cada uno con la sección de su producto y, si lo tiene,

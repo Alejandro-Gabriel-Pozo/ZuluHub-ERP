@@ -5,7 +5,7 @@ import type {
   OpcionConRecargo,
 } from "../../../capacidades/experiencia/vidriera/precios";
 import type { ProductoPublicado } from "../../../puertos/vidriera-publica";
-import type { GrupoLeido, OpcionLeida, ProductoLeido } from "./carta-publicada";
+import type { PartesDeDireccion } from "../../../capacidades/activos/direccion-externa";
 import { filaConPrecio } from "./fila-con-precio";
 
 /**
@@ -13,6 +13,47 @@ import { filaConPrecio } from "./fila-con-precio";
  * líneas por archivo) para que lo usen la carta pública (`armarVidrieraPublicada`) y el precio de un plato en «Carta en línea» (`precio-de-un-plato.ts`, DEC-CAT-048) sin repetir la regla. La sección
  * no cuenta: no se mira.
  */
+
+/** Lo que devolvió `precio_vigente` para un alcance: el precio (texto decimal, `null` si es «precio abierto» o «vuelve al de la empresa») y de quién es. */
+export type PrecioLeido = Readonly<{ precio: string | null; sucursalId: string | null }>;
+
+export type OpcionLeida = Readonly<{
+  nombre: string;
+  /** El recargo de la EMPRESA de la última versión de la opción (texto decimal). */
+  recargoDeLaVersion: string;
+  /** La descripción breve de la opción (de su ficha, 0126), o `null` si no tiene ficha o la ficha está desactivada. Ausente en lecturas viejas: se trata igual que `null`. */
+  descripcion?: string | null;
+  /**
+   * `precio_vigente` de ESTA opción en la sucursal de la carta: en una opción de un grupo de tamaño es el precio final del tamaño; en un adicional, el recargo propio de
+   * la sucursal (si lo hay). `null` si no hay ninguna fila.
+   */
+  precio: PrecioLeido | null;
+}>;
+
+export type GrupoLeido = Readonly<{
+  titulo: string;
+  clase: "VARIANTE" | "INCLUIDA" | "ADICIONAL";
+  esObligatorio: boolean;
+  /** 0127: el comerciante puso el grupo en la guía de la carta (ausente = no). */
+  apareceEnLaGuia?: boolean;
+  /** Las opciones ACTIVAS, en el orden del comerciante. */
+  opciones: readonly OpcionLeida[];
+}>;
+
+/** Lo que hace falta de un producto leído para publicarlo (la sección no: la pone quien lo lee). */
+export type ProductoParaPublicar = Readonly<{
+  id: string;
+  nombre: string;
+  descripcion: string | null;
+  activo: boolean;
+  /** `precio_vigente` del producto (sin opción) en la sucursal de la carta; `null` si no se leyó o no hay fila. */
+  precioBase: PrecioLeido | null;
+  /** Los grupos ACTIVOS que SE MUESTRAN en la carta, en su orden. */
+  grupos: readonly GrupoLeido[];
+  /** La foto de la carta en línea (DEC-CAT-044), por sus partes (`null` si no tiene), y si se muestra (aparte del «Ocultar» del producto). */
+  foto: PartesDeDireccion | null;
+  fotoVisible: boolean;
+}>;
 
 const CERO = "0";
 
@@ -65,7 +106,7 @@ function gruposConRecargos(
  */
 /** Una foto de una cuenta no declarada (o retirada) NO se muestra: la misma regla del logo (`armarDestino`, defensa en profundidad). */
 function fotoPublicada(
-  p: Omit<ProductoLeido, "seccionId">,
+  p: ProductoParaPublicar,
   cuentasDeImagen: readonly string[],
 ): ProductoPublicado["foto"] {
   if (p.foto === null) return null;
@@ -74,7 +115,7 @@ function fotoPublicada(
 }
 
 export function productoPublicado(
-  p: Omit<ProductoLeido, "seccionId">,
+  p: ProductoParaPublicar,
   cuentas: readonly string[],
 ): ProductoPublicado | null {
   const variante = p.grupos.find((g) => g.clase === "VARIANTE");
