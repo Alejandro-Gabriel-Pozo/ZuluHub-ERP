@@ -1,7 +1,6 @@
-import { exactoDeImporte } from "../../../primitivas/dinero/monto-exacto";
 import { importeDesdeTexto } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
-import { prorratearConSobranteAlPrimero } from "../../../primitivas/dinero/prorrateo";
+import { prorratearVariosConTopes } from "../../../primitivas/dinero/prorrateo-con-topes";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { textoDeImporte } from "./decimal";
 import { ORDEN_DEL_PAGO_A_CUENTA, ordenDeLaRetencion } from "./pago-a-cuenta";
@@ -11,8 +10,8 @@ import { ORDEN_DEL_PAGO_A_CUENTA, ordenDeLaRetencion } from "./pago-a-cuenta";
  * dinero: centavos enteros (`bigint`), sin reloj ni azar, nunca `number`.
  *
  * Retención PROPORCIONAL (DEC-COM-176, dueño, 14/12/2026, «Proporcional»): cuando un pago cubre varias facturas, cada retención se reparte proporcional a lo que ESTE pago imputa a cada factura
- * (`prorratearConSobranteAlPrimero`: el piso en centavos para cada factura y el sobrante del redondeo a la primera, la regla del dueño del 21/11/2026 para los repartos internos y la de la maqueta
- * aprobada: «el redondeo, a la primera»; la suma siempre igual a la retención). Cada retención por separado (cada certificado queda repartido igual). Lo transferido de cada
+ * (`prorratearVariosConTopes`: el piso en centavos para cada factura y el sobrante del redondeo a la primera, la regla del dueño del 21/11/2026 para los repartos internos y la de la maqueta
+ * aprobada: «el redondeo, a la primera»; la suma siempre igual a la retención; ninguna factura recibe más que lo imputado). Cada retención por separado (cada certificado queda repartido igual). Lo transferido de cada
  * factura es lo que le falta para llegar a lo imputado. Previene: que la retención de un pago caiga entera en las últimas facturas (la regla anterior, «en orden»).
  */
 export type CargoParaElReparto = Readonly<{
@@ -43,14 +42,6 @@ export type RepartoDelPago = Readonly<{
 export type ErrorDeReparto = "IMPUTACIONES_EXCEDEN_LO_CANCELADO";
 
 const comoImporte = (centavos: bigint) => importeDesdeTexto(ARS, textoDeImporte(centavos));
-
-/** `total` repartido proporcional a `pesos` (centavos), con el sobrante del redondeo a la primera (la primitiva: una regla, un lugar). */
-function proporcional(total: bigint, pesos: readonly bigint[]): bigint[] {
-  return prorratearConSobranteAlPrimero(
-    comoImporte(total),
-    pesos.map((p) => exactoDeImporte(comoImporte(p))),
-  ).map((parte) => parte.unidades);
-}
 
 /**
  * Reparte lo cancelado entre las facturas. Cada factura se imputa hasta lo pendiente (lo que pide, topado con lo pendiente); lo imputado no puede pasar de lo cancelado. El excedente se descuenta
@@ -92,10 +83,11 @@ export function repartirElPagoACuenta(
     return toma;
   });
 
-  // Cada retención, proporcional a lo imputado a cada factura: `partes[j][k]` es lo de la retención j en la factura k.
-  const pesos = imputado.map((f) => f.importe);
-  const partes = imputables.map((r) => proporcional(r, pesos));
-  corregirLosTopes(partes, pesos);
+  // Cada retención, proporcional a lo imputado a cada factura y sin pasar lo imputado a ninguna: `partes[j][k]` es lo de la retención j en la factura k (la primitiva: una regla, un lugar).
+  const partes = prorratearVariosConTopes(
+    imputables.map(comoImporte),
+    imputado.map((f) => comoImporte(f.importe)),
+  ).map((fila) => fila.map((parte) => parte.unidades));
 
   const asignaciones: AsignacionDelPago[] = [];
   for (const [k, factura] of imputado.entries()) {
@@ -122,23 +114,4 @@ export function repartirElPagoACuenta(
   return ok({ imputado, delPago, excedente, retencionAbierta, asignaciones });
 }
 
-/** La celda `k` de una fila del reparto (siempre existe: las filas tienen una celda por factura). */
 const celda = (fila: readonly bigint[], k: number): bigint => fila[k] as bigint;
-
-/**
- * El redondeo puede dejar a una factura con más retención que lo imputado (el sobrante de cada retención va a la primera, así que pasa cuando casi todo el pago es retención). Lo que sobra se
- * corre de a un centavo a la primera factura con lugar, empezando por la ÚLTIMA retención. La suma de cada retención no cambia y, como lo retenido no pasa de lo imputado en total, siempre hay
- * una factura con lugar. Modifica `partes` en el lugar.
- */
-function corregirLosTopes(partes: bigint[][], topes: readonly bigint[]): void {
-  const retenidoEn = (k: number): bigint => partes.reduce((a, parte) => a + celda(parte, k), 0n);
-  for (const [k, tope] of topes.entries()) {
-    for (const parte of [...partes].reverse()) {
-      while (retenidoEn(k) > tope && celda(parte, k) > 0n) {
-        const destino = topes.findIndex((t, d) => retenidoEn(d) < t);
-        parte[k] = celda(parte, k) - 1n;
-        parte[destino] = celda(parte, destino) + 1n;
-      }
-    }
-  }
-}
