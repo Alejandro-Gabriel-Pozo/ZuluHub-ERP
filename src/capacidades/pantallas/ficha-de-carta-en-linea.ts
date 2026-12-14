@@ -7,7 +7,11 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  * No crea acciones ni permisos. Los campos y sus datos son los del formulario (`nombre-de-la-carta`, `rubro-de-la-carta`, `lugar-de-la-carta`, `cara-de-la-carta`, `color-de-la-carta`, `logo-de-la-carta`, `nombre-de-direccion-de-la-carta`, `portada-de-la-carta` y los de las cuatro redes: no se
  * repiten acá). Previene: un botón o un texto que nadie aprobó, y una acción de permiso que se mueve sin que la ficha lo note.
  *
- * Estados: sin carta (solo el formulario), fuera de línea, en línea y sin sucursal elegida (la página manda a `/sucursal`). Sin permiso, los controles salen apagados y el servidor devuelve el genérico. Sin modales.
+ * Estados: sin carta (solo el formulario), fuera de línea, en línea y sin sucursal elegida (la página manda a `/sucursal`). Sin permiso, los controles salen apagados y el servidor devuelve el genérico.
+ * Un modal (DEC-CAT-047): la confirmación de «Poner en línea» / «Sacar de línea», con el botón al final de la pantalla. Título «¿Poner la carta en línea?» o «¿Sacar la carta de línea?» (este con
+ * «Quien escanee el QR no la va a ver.»), «Cancelar» (no envía nada; el foco vuelve al botón) y el mismo verbo, que envía (sacar, en rojo). Mientras envía no se cierra; el error queda en la hoja.
+ * Diferencia con la maqueta v2: los botones de la hoja van uno debajo del otro, «Cancelar» primero, como toda hoja de confirmación de la app (`HojaDeDejarDeUsar`); la maqueta los pone en fila con el
+ * verbo primero. Revertirlo cuesta cambiar el orden en `FormularioDeEstadoDeCarta.cliente.tsx`.
  *
  * DIFERENCIAS CON LA MAQUETA (la maqueta manda: cada desvío lleva su fundamento y lo decide el dueño):
  *  1. La maqueta de la identidad (`carta.html`) es de la EMPRESA con herencia por sucursal («Usar lo de la empresa» / «Propio»); acá cada sucursal elige su cara, su color y su logo propios (plan P4 del 16/11:
@@ -56,6 +60,12 @@ const DE_LA_DIRECCION: FuenteDeTexto = {
     "el dueño, 01/12/2026 (aprobó «Nombre de la dirección» y la maqueta v4 del Libro: portada e íconos de las redes) y 02/12/2026 («Ese nombre ya está en uso»); por delegación (fila 173) el orquestador acepta el resto (DEC-CAT-017 a 019)",
   donde:
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md y la maqueta v4 del Libro; arquitectura/decisiones/registro/DEC-CAT-017.json, DEC-CAT-018.json y DEC-CAT-019.json",
+};
+const DE_LA_CONFIRMACION: FuenteDeTexto = {
+  decidio:
+    "el dueño, 13/12/2026 (aprobó la maqueta «Carta en línea con secciones» v2: «Aprobadas las dos maquetas»), DEC-CAT-047; «Cancelar» y «Cerrar» son los ya aprobados de toda hoja",
+  donde:
+    "maqueta «Carta en línea con secciones» v2 (tabla de textos: los dos títulos y la frase del QR), artefacto aprobado vía Padre y todavía sin copia en Pedernal-docs; arquitectura/decisiones/registro/DEC-CAT-047.json",
 };
 const USO = "apps/web/ui/plantillas/carta/";
 
@@ -131,6 +141,26 @@ export const FICHA_DE_CARTA_EN_LINEA = {
       fuente: DE_LA_CARTA,
     },
     "catalogo.carta.sacar": { usos: ["botón de estado, carta en línea"], fuente: DE_LA_CARTA },
+    "catalogo.carta.sacar_titulo": {
+      usos: ["título de la confirmación de sacar de línea"],
+      fuente: DE_LA_CONFIRMACION,
+    },
+    "catalogo.carta.sacar_aviso": {
+      usos: ["aviso de la confirmación de sacar de línea"],
+      fuente: DE_LA_CONFIRMACION,
+    },
+    "catalogo.carta.poner_titulo": {
+      usos: ["título de la confirmación de poner en línea"],
+      fuente: DE_LA_CONFIRMACION,
+    },
+    "catalogo.accion.cancelar": {
+      usos: ["botón de la confirmación que cierra sin enviar"],
+      fuente: DE_LA_CONFIRMACION,
+    },
+    "vidriera.producto.cerrar": {
+      usos: ["nombre accesible del botón que cierra la confirmación"],
+      fuente: DE_LA_CONFIRMACION,
+    },
     "catalogo.carta.en_linea": { usos: ["insignia de estado"], fuente: DE_LA_CARTA },
     "catalogo.carta.fuera_de_linea": { usos: ["insignia de estado"], fuente: DE_LA_CARTA },
     "catalogo.carta.direccion": { usos: ["título de la dirección pública"], fuente: DE_LA_CARTA },
