@@ -92,7 +92,11 @@ export const TEXTOS_DE_LA_FICHA_DE_COBRANZA_A_CUENTA = {
   },
 } as const satisfies Readonly<Record<string, TextoDeFicha>>;
 
-/** Los botones de «Cobrar a cuenta» (T1b-2a) y de «Aplicar saldo a favor» y «Anular cobranza a cuenta» (T1b-2b) en la ficha de la cuenta corriente (aparte por el tope de tamaño de archivo). */
+/**
+ * Los botones de «Cobrar a cuenta» (T1b-2a) y de «Aplicar saldo a favor» y «Anular cobranza a cuenta» (T1b-2b) en la ficha de la cuenta corriente (aparte por el tope de tamaño de archivo).
+ * Dónde va cada uno (DEC-CCL-018, el orquestador por la fila 174): «Deshacer» en la pantalla de aplicar saldo a favor, no en la lista de movimientos; la aplicación no entra al estado de cuenta;
+ * «Anular cobranza» en toda fila de cobro a cuenta de la ficha, y sin el permiso el formulario sale apagado (el servidor decide).
+ */
 export const BOTONES_DE_LA_COBRANZA_A_CUENTA = [
   {
     id: "cobrar-a-cuenta",
