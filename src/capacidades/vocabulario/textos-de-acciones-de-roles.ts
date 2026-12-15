@@ -20,8 +20,7 @@ const FUENTE_DE_RUBROS_PARA_CAJA: FuenteDeTexto = { decision: "DEC-COM-054" };
 const FUENTE_DE_RESERVAS: FuenteDeTexto = { decision: "DEC-RES-016" };
 /** Los nombres de los tres permisos de bloqueos de habitación (Reservas): DEC-RES-033, por aceptar por el orquestador (delegación fila 173); las reglas de quién los tiene, DEC-RES-032. */
 const FUENTE_DE_BLOQUEOS: FuenteDeTexto = { decision: "DEC-RES-033" };
-/** Los nombres de los cinco permisos de las tarifas (Reservas, T2): DEC-RES-055, PENDIENTE del dueño (Padre se los lleva); las reglas de quién los tiene, en la misma decisión. */
-const FUENTE_DE_TARIFAS: FuenteDeTexto = { decision: "DEC-RES-055" };
+const FUENTE_DE_TARIFAS: FuenteDeTexto = { decision: "DEC-RES-055" }; // Los cinco permisos de las tarifas (Reservas, T2): DEC-RES-055, PENDIENTE del dueño; las reglas de quién los tiene, en la misma decisión.
 /** El permiso de ajustar la imputación de un gasto y su etiqueta: los aprobó el dueño el 04/12/2026 (DEC-COM-035). */
 const FUENTE_DE_AJUSTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-035" };
 /** El permiso de ajustar el saldo de un proveedor y su etiqueta (el texto «Ajustar saldo» ya lo aprobó el dueño el 04/12/2026): DEC-COM-075. */
