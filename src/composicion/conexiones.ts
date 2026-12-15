@@ -50,7 +50,6 @@ import {
 } from "../adaptadores/tokens/tokens-hmac";
 import type { TxDeCola } from "../adaptadores/trabajos/procesador";
 import type { NivelesDeControl } from "../capacidades/controles/niveles";
-import type { EmpresaId } from "../primitivas/identificadores/marca";
 import { crearRepositorioDeJornadas, type CierreDb } from "../modulos/cierre/publico";
 import {
   crearLecturaDeSucursalBloqueada,
@@ -89,7 +88,6 @@ import {
   crearRepositorioDeSeries,
   type FiscalDb,
   type LecturasDeComprobantes,
-  type MarcaParaImprimir,
   type RepositorioDeAccesos,
   type RepositorioDeCertificados,
   type RepositorioDeComprobantes,
@@ -131,6 +129,7 @@ import {
 import { leerClaveDeCertificados } from "./clave-de-certificados";
 import { perezoso } from "./perezoso";
 import { armarPiezasDeCajaEnTx, type PiezasDeCajaEnTx } from "./tx-de-caja";
+import { crearMarcaDeImpresion, type MarcaDeImpresion } from "./marca-de-impresion";
 import { armarPiezasDeModulosEnTx, type PiezasDeModulosEnTx } from "./tx-de-modulos";
 
 /**
@@ -183,10 +182,10 @@ export type TxDeApp = PiezasDeModulosEnTx &
     certificados: RepositorioDeCertificados;
     accesos: RepositorioDeAccesos;
     /**
-     * La marca con que se imprime un comprobante (solo la pide `modeloDeImpresion`). Hoy es `MARCA_DE_IMPRESION_VACIA` para todas las
-     * empresas (D-112); ver la constante.
+     * La marca con que se imprime un comprobante (solo la pide `modeloDeImpresion`): el logo de la carta de su sucursal y nada más (D-112, DEC-FIS-052);
+     * ver `marca-de-impresion.ts`.
      */
-    marca: Readonly<{ deLaEmpresa(empresa: EmpresaId): Promise<MarcaParaImprimir> }>;
+    marca: MarcaDeImpresion;
     /** El nivel vigente de cada control (permitir, avisar, bloquear), leído en la misma transacción. */
     niveles: NivelesDeControl;
     /** Lo que lee la puerta `SESION` (la persona del usuario y sus empresas). */
@@ -238,23 +237,6 @@ export type OpcionesDeConexiones = Readonly<{
 }>;
 
 /**
- * SUPUESTO (DEC-0051) provisorio (D-112, dueño, 2026-11-04): la primera entrega imprime SIN logo, SIN color y SIN nombre de fantasía (blanco y negro): ese
- * nombre no existe como dato por empresa. La marca de impresión es vacía para todas las empresas y no lee la base (nada de la marca del
- * producto, p. ej. Pedernal, llega a la hoja). Previene: que la ruta de impresión falle siempre mientras el dueño no decide de dónde sale el
- * nombre comercial de la empresa o la sucursal. Chequeo: `test/integracion/fiscal-modelo-de-impresion-web.test.ts`.
- * Cómo revertir: reemplazar `deLaEmpresa` por una lectura real de `marcas` (en `src/modulos/marcas/persistencia`) cuando esa decisión exista;
- * el modelo y la consulta no cambian (el tipo `MarcaParaImprimir` ya admite los tres campos).
- */
-const MARCA_DE_IMPRESION_VACIA: MarcaParaImprimir = {
-  nombreDeFantasia: null,
-  logoUrl: null,
-  colorPrincipal: null,
-};
-const marcaDeImpresion: TxDeApp["marca"] = {
-  deLaEmpresa: () => Promise.resolve(MARCA_DE_IMPRESION_VACIA),
-};
-
-/**
  * Lo que recibe el trabajo de una transacción de la puerta de la aplicación, con la carga de autorización que le toca: la que lee cada vez
  * (escritura) o la que resuelve una vez lo que se repite (solo lectura). Es el ÚNICO lugar que arma `TxDeApp`.
  */
@@ -268,6 +250,7 @@ const armarTxDeLectura = (db: ConexionDeTx, a: CargaDeAutorizacionDeLectura): Tx
   armarTx(db, a);
 
 function armarTx(db: ConexionDeTx, autorizacion: CargaDeAutorizacion): TxDeApp {
+  const piezasDeModulos = armarPiezasDeModulosEnTx(db);
   return {
     tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
     empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
@@ -296,8 +279,8 @@ function armarTx(db: ConexionDeTx, autorizacion: CargaDeAutorizacion): TxDeApp {
     lecturasDeCertificados: crearLecturasDeCertificados(db.withTables<FiscalDb>()),
     certificados: crearRepositorioDeCertificados(db.withTables<FiscalDb>()),
     accesos: crearRepositorioDeAccesos(db.withTables<FiscalDb>()),
-    marca: marcaDeImpresion,
-    ...armarPiezasDeModulosEnTx(db),
+    marca: crearMarcaDeImpresion(piezasDeModulos),
+    ...piezasDeModulos,
     niveles: crearNivelesDeControlDePostgres(db.withTables<NivelesDeControlDb>()),
     sesion: crearLecturasDeSesionDePostgres(db.withTables<SesionDb>()),
   };

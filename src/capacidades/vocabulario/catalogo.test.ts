@@ -335,6 +335,8 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "fiscal.pantalla.imprimir_vencimiento_del_pago": "Fecha de Vto. para el pago",
       // DEC-FIS-048 (dueño, 15/12/2026): el cliente consumidor final sin nombre, con F mayúscula; la clave existente no se toca.
       "fiscal.pantalla.imprimir_cliente_consumidor_final": "Consumidor Final",
+      // DEC-FIS-052 (dueño, 15/12/2026): el rótulo del domicilio del emisor; el del receptor sigue siendo «Domicilio».
+      "fiscal.pantalla.imprimir_domicilio_comercial": "Domicilio comercial",
     });
     // «Hasta» es el rótulo ya aprobado del listado: el bloque de servicio lo reutiliza, sin clave nueva (una regla, un lugar).
     expect(CATALOGO_DE_TEXTOS["fiscal.pantalla.listado_rotulo_hasta"].porDefecto).toBe("Hasta");

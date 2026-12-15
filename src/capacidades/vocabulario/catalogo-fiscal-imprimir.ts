@@ -133,6 +133,19 @@ export const TEXTOS_DE_FISCAL_IMPRIMIR = {
     ],
     fuente: { decision: "DEC-FIS-048" },
   },
+  // Dueño, 15/12/2026, maqueta de factura aprobada (DEC-FIS-052): el rótulo del domicilio del emisor. Solo el emisor: el domicilio del receptor sigue con `fiscal.pantalla.config_df_domicilio_fiscal`
+  // («Domicilio»). Es el domicilio fiscal congelado al emitir; a confirmar con el contador si la RG 1415 A.I.a lo distingue del comercial.
+  "fiscal.pantalla.imprimir_domicilio_comercial": {
+    porDefecto: "Domicilio comercial",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/impresion/filas-del-emisor.ts",
+        nombre: "filasDelEmisor",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-052" },
+  },
   // Dueño, 2026-11-04, D-105: la numeración de las hojas, «Hoja 2 de 3». RG 1415, Anexo IV, punto 6 b) 2: «Hoja 1 de n; 2 de n; … n de n»
   // (Pedernal-docs/12-referencias-externas/arca-normas-de-comprobantes/rg1415_dcp.html).
   "fiscal.pantalla.imprimir_hoja": {

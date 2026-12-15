@@ -66,7 +66,7 @@
 
 .cabecera {
   display: grid;
-  grid-template-columns: 1fr 24mm 1fr;
+  grid-template-columns: 1.1fr 22mm 1.15fr;
   border: var(--borde-grosor) solid var(--color-texto);
 }
 
@@ -110,6 +110,33 @@
 
 .dato {
   overflow-wrap: anywhere;
+}
+
+/* El logo y el nombre, lado a lado; el logo es chico y de lado fijo para no empujar los datos fiscales. */
+.marca {
+  display: flex;
+  gap: 2.5mm;
+  align-items: center;
+  margin-bottom: 1.5mm;
+}
+
+.logo {
+  flex: none;
+  width: 16mm;
+  height: 16mm;
+  object-fit: contain;
+}
+
+/* Un dato del emisor: el rótulo chico arriba y el dato debajo. */
+.datoApilado {
+  margin-top: 1.2mm;
+  overflow-wrap: anywhere;
+}
+
+.rotuloChico {
+  font-size: 7pt;
+  line-height: 1.2;
+  color: var(--color-texto-suave);
 }
 
 .negrita {
