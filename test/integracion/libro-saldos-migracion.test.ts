@@ -1403,7 +1403,7 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
       const carpeta = await mkdtemp(join(tmpdir(), "pedernal-sin-0092-"));
       try {
         for (const f of await readdir(CARPETA_DE_MIGRACIONES)) {
-          // 0106 (cuenta corriente), 0110 (clase de la nota de débito) y 0133 (pago a cuenta) y 0136 (reintegro) y 0144 (reintegro en efectivo) dependen de 0092: sin el libro no corren,
+          // 0106 (cuenta corriente), 0110 (clase de la nota de débito), 0133 (pago a cuenta), 0136 (reintegro), 0144 (reintegro en efectivo), 0182 (clases de T1b) y 0187 (corte del día) dependen de 0092: sin el libro no corren,
           // y no son parte de «lo que ya existía».
           if (
             f.endsWith(".sql") &&
@@ -1412,7 +1412,11 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             !f.startsWith("0110_") &&
             f !== "0133_pago_a_cuenta_y_retenciones.sql" &&
             f !== "0136_reintegro_de_proveedor.sql" &&
-            f !== "0144_reintegro_de_proveedor_en_efectivo.sql"
+            f !== "0144_reintegro_de_proveedor_en_efectivo.sql" &&
+            // 0182 (T1b) siembra clases A_COBRAR: necesita 0092 y 0106.
+            f !== "0182_clases_a_cobrar_credito_a_favor_y_sena.sql" &&
+            // 0187 (corte del día del libro) reescribe la validación de alta de 0092.
+            f !== "0187_corte_del_dia_del_libro.sql"
           )
             await cp(join(CARPETA_DE_MIGRACIONES, f), join(carpeta, f));
         }

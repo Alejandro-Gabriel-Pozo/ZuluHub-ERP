@@ -873,7 +873,7 @@ describe.skipIf(base === null)("cuenta corriente de clientes: casos de uso y con
       ).toBe("CUENTA_NO_ENCONTRADA");
     });
 
-    it("la clase CREDITO_A_FAVOR de A_COBRAR no está sembrada: el libro la rechaza (una clase no sembrada no se usa)", async () => {
+    it("una clase de A_COBRAR que no está sembrada: el libro la rechaza (una clase no sembrada no se usa; CREDITO_A_FAVOR la siembra 0182)", async () => {
       const parte = await cliente();
       const contexto = m.ctx();
       const importe = importeDesdeTexto(ARS, "-10");
@@ -881,7 +881,7 @@ describe.skipIf(base === null)("cuenta corriente de clientes: casos de uso y con
         registrarAsientoEnTx(tx, contexto, {
           parteId: parte,
           sentido: "A_COBRAR",
-          clase: "CREDITO_A_FAVOR",
+          clase: "CLASE_NO_SEMBRADA",
           importe,
           origen: { tipo: "ventas.credito", id: randomUUID() },
           clave: randomUUID(),
