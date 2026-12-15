@@ -36,7 +36,7 @@ describe.skipIf(base === null)("combos: casos de uso del catálogo", () => {
     pechuga: "",
     insumo: "",
   };
-  const o = { naranja: "", mediano: "", fritas: "", huevo: "" };
+  const o = { naranja: "", chico: "", mediano: "", fritas: "", huevo: "" };
 
   const seccion = async (empresa: string, nombre: string): Promise<string> => {
     const id = nuevoId();
@@ -90,6 +90,9 @@ describe.skipIf(base === null)("combos: casos de uso del catálogo", () => {
     });
     o.mediano = (
       await opcionDeBase(c.dueno, e.empresa, p.cafe, medida, { nombre: "Mediano" })
+    ).opcion;
+    o.chico = (
+      await opcionDeBase(c.dueno, e.empresa, p.cafe, medida, { nombre: "Chico", orden: 2 })
     ).opcion;
     const guarnicion = await grupoDeBase(c.dueno, e.empresa, p.pechuga, {
       clase: "INCLUIDA",
@@ -270,6 +273,123 @@ describe.skipIf(base === null)("combos: casos de uso del catálogo", () => {
     const fila = guardado.find((a) => a["entidad_id"] === combo);
     expect(fila?.["antes"]).toMatchObject({ version: 1 });
     expect(fila?.["despues"]).toMatchObject({ version: 2 });
+  });
+
+  it("0189: un plato que ofrece Chico o Mediano se guarda con sus medidas en orden, se audita y repetirlo es yaExistia; una medida ajena o una sola no se guardan", async () => {
+    const combo = await crearCombo();
+    const conMedidas = (medidas: string[]): EntradaDeLugar[] => [
+      {
+        tipo: "ELECCION_EN_SECCION",
+        cantidad: 1,
+        seccionDeCartaId: p.bebidas,
+        platos: [{ productoId: p.cafe, medidas }],
+      },
+    ];
+    const pedido = {
+      productoId: combo,
+      versionId: nuevoId(),
+      versionEsperada: 1,
+      componentes: conMedidas([o.mediano, o.chico]),
+    };
+    expect(await c.casos.guardarConjunto(e.gerente, pedido)).toEqual({
+      ok: true,
+      valor: { version: 2, yaExistia: false },
+    });
+    expect(
+      await c.filas<{ variante_opcion_id: string; orden: number }>(
+        `select m.variante_opcion_id, m.orden from medida_de_candidato m join version_de_conjunto v on v.id = m.version_id
+          where v.producto_id = $1 order by m.orden`,
+        [combo],
+      ),
+    ).toEqual([
+      { variante_opcion_id: o.mediano, orden: 1 },
+      { variante_opcion_id: o.chico, orden: 2 },
+    ]);
+    const fila = (await c.auditoria(e.empresa, "CONJUNTO_GUARDADO")).find(
+      (a) => a["entidad_id"] === combo,
+    );
+    expect(fila?.["despues"]).toMatchObject({
+      version: 2,
+      componentes: [{ platos: [{ productoId: p.cafe, medidas: [o.mediano, o.chico] }] }],
+    });
+    expect(await c.casos.guardarConjunto(e.gerente, { ...pedido, versionId: nuevoId() })).toEqual({
+      ok: true,
+      valor: { version: 2, yaExistia: true },
+    });
+    for (const medidas of [[o.chico], [o.chico, o.naranja]]) {
+      expect(
+        (
+          await c.casos.guardarConjunto(e.gerente, {
+            ...pedido,
+            versionId: nuevoId(),
+            versionEsperada: 2,
+            componentes: conMedidas(medidas),
+          })
+        ).ok,
+        medidas.join(","),
+      ).toBe(false);
+    }
+    expect(await versiones(combo)).toBe(2);
+  });
+
+  it("0189: dos altas a la vez de la misma versión con medidas: una sola versión, sus medidas una sola vez y una sola auditoría", async () => {
+    for (let ronda = 0; ronda < 5; ronda++) {
+      const combo = await crearCombo();
+      const componentes: EntradaDeLugar[] = [
+        {
+          tipo: "ELECCION_EN_SECCION",
+          cantidad: 1,
+          seccionDeCartaId: p.bebidas,
+          platos: [{ productoId: p.cafe, medidas: [o.mediano, o.chico] }],
+        },
+      ];
+      // Mismo contenido en dos pestañas (cada una con su id de versión): una crea, la otra ve «yaExistia» o pierde la carrera sin escribir.
+      c.armarBarrera(2);
+      let resultados;
+      try {
+        resultados = await Promise.all([
+          c.casos.guardarConjunto(e.gerente, {
+            productoId: combo,
+            versionId: nuevoId(),
+            versionEsperada: 1,
+            componentes,
+          }),
+          c.casos.guardarConjunto(e.administrador, {
+            productoId: combo,
+            versionId: nuevoId(),
+            versionEsperada: 1,
+            componentes,
+          }),
+        ]);
+      } finally {
+        c.soltarBarrera();
+      }
+      for (const r of resultados) {
+        if (r.ok) continue;
+        const agotada =
+          typeof r.error === "object" &&
+          r.error !== null &&
+          "tipo" in r.error &&
+          r.error.tipo === "ConcurrenciaAgotada";
+        expect(r.error === "CONJUNTO_DESACTUALIZADO" || agotada, JSON.stringify(r.error)).toBe(
+          true,
+        );
+      }
+      expect(resultados.filter((r) => r.ok && !r.valor.yaExistia)).toHaveLength(1);
+      expect(await versiones(combo)).toBe(2);
+      expect(
+        await c.contar(
+          `select count(*) as n from medida_de_candidato m join version_de_conjunto v on v.id = m.version_id
+            where v.producto_id = $1`,
+          [combo],
+        ),
+      ).toBe(2);
+      expect(
+        (await c.auditoria(e.empresa, "CONJUNTO_GUARDADO")).filter(
+          (a) => a["entidad_id"] === combo,
+        ),
+      ).toHaveLength(1);
+    }
   });
 
   it("guardar dos veces el mismo contenido no crea otra versión ni audita: yaExistia, aunque la versión esperada sea vieja", async () => {

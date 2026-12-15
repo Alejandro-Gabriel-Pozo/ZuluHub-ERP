@@ -861,6 +861,9 @@ describe.skipIf(base === null)("migración 0181: combos (SQL directo)", () => {
   describe("reversión", () => {
     const REVERSION = "reversiones/0181_revertir_combos.sql";
     const MIGRACION = "0181_combos.sql";
+    // 0189 (medidas de un plato del combo) apunta al plato de la lista: se revierte antes y se vuelve a aplicar después.
+    const REVERSION_DE_0189 = "reversiones/0189_revertir_medidas_de_un_plato_del_combo.sql";
+    const MIGRACION_0189 = "0189_medidas_de_un_plato_del_combo.sql";
     const FUNCIONES = [
       "conjunto_version_validar_alta",
       "conjunto_componente_validar_alta",
@@ -907,6 +910,8 @@ describe.skipIf(base === null)("migración 0181: combos (SQL directo)", () => {
         const con = await foto(c);
         const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
+        const leer = (archivo: string) => readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
+        await c.query(await leer(REVERSION_DE_0189));
         await c.query(reversion);
         const sin = JSON.parse(await foto(c)) as unknown[][];
         expect(sin.slice(0, 3)).toEqual([[], [], []]);
@@ -920,6 +925,7 @@ describe.skipIf(base === null)("migración 0181: combos (SQL directo)", () => {
           (error: unknown) => expect((error as { code?: string }).code).toBe("55000"),
         );
         await c.query(migracion);
+        await c.query(await leer(MIGRACION_0189));
         expect(await foto(c)).toBe(con);
       } finally {
         await c.end();
