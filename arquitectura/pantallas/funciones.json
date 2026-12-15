@@ -2278,6 +2278,12 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "ventas.agregarLineaDeConjunto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E8 combos, PR 3 (15/12/2026): vender una promoción se construye en el servidor antes que la hoja de elecciones; la pantalla va con maqueta, ficha e inventario de textos aprobados primero (Padre).",
+      "tramo": "E8-T10: hoja de elecciones al vender una promoción (venta rápida y salón).",
+      "vence": "2027-03-10"
+    },
     "ventas.anulacionesDeLaJornada": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",

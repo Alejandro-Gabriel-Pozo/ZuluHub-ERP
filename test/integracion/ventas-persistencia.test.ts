@@ -52,6 +52,9 @@ describe.skipIf(base === null)("ventas: la persistencia contra el esquema real",
     // De 0038 (E7) solo la parte de ventas: lo que sigue a esta marca es de salón y comandas, que traducen lo suyo.
     const de0038 =
       (await leer("0038_salon.sql")).split("-- SALÓN: la mesa y sus casillas")[0] ?? "";
+    // De 0181 (E8) solo los sellos de la línea: el contenido del combo es del catálogo, que traduce lo suyo.
+    const de0181 =
+      (await leer("0181_combos.sql")).split("-- Disparadores de los sellos de la línea")[1] ?? "";
     const migracion = [
       ...(await Promise.all(
         [
@@ -64,6 +67,7 @@ describe.skipIf(base === null)("ventas: la persistencia contra el esquema real",
         ].map(leer),
       )),
       de0038,
+      de0181,
     ].join("\n");
     const deDisparadores = [...migracion.matchAll(/CONSTRAINT = '(\w+)'/g)].map(
       (m) => m[1] as string,

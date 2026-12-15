@@ -65,6 +65,8 @@ export type RepositorioDeConjuntos = Readonly<{
   cambiarActivo(empresa: EmpresaId, id: ProductoId, activo: boolean): Promise<ComboGuardado | null>;
   /** La versión vigente (la de mayor número) con su contenido completo, o `null` si el combo no tiene ninguna. */
   ultimaVersion(empresa: EmpresaId, producto: ProductoId): Promise<VersionDeConjunto | null>;
+  /** Una versión por su id (la que selló una línea vendida): de solo inserción, así que es la misma que se vendió. */
+  version(empresa: EmpresaId, id: string): Promise<VersionDeConjunto | null>;
   insertarVersion(empresa: EmpresaId, alta: AltaDeVersion): Promise<void>;
   /** Los datos de cada producto que se valida como lugar fijo o plato de lista (con sus grupos y opciones, también las inactivas). */
   productosParaElCombo(
@@ -95,6 +97,64 @@ export function crearRepositorioDeConjuntos(db: Kysely<CatalogoDb>): Repositorio
       .select(COLUMNAS_DEL_COMBO)
       .where("empresa_id", "=", empresa)
       .where("clase_de_uso", "=", "CONJUNTO");
+  /** El contenido completo de una versión (lugares, listas y opciones predefinidas), en orden de posición. */
+  const contenido = async (
+    empresa: EmpresaId,
+    version: Readonly<{ id: string; numero: number }>,
+  ): Promise<VersionDeConjunto> => {
+    const lugares = await db
+      .selectFrom("componente_de_conjunto")
+      .selectAll()
+      .where("empresa_id", "=", empresa)
+      .where("version_id", "=", version.id)
+      .orderBy("posicion")
+      .execute();
+    const platos = await db
+      .selectFrom("candidato_de_componente")
+      .selectAll()
+      .where("empresa_id", "=", empresa)
+      .where("version_id", "=", version.id)
+      .orderBy("posicion")
+      .orderBy("orden")
+      .execute();
+    const opciones = await db
+      .selectFrom("opcion_predefinida_de_candidato")
+      .select(["posicion", "producto_id", "opcion_id"])
+      .where("empresa_id", "=", empresa)
+      .where("version_id", "=", version.id)
+      .orderBy("opcion_id")
+      .execute();
+    const componentes = lugares.map((l): ComponenteDeConjunto => {
+      if (l.tipo === "FIJO" && l.producto_id !== null) {
+        return {
+          tipo: "FIJO",
+          cantidad: l.cantidad,
+          productoId: productoId(l.producto_id),
+          varianteOpcionId: l.variante_opcion_id === null ? null : opcionId(l.variante_opcion_id),
+        };
+      }
+      if (l.tipo === "ELECCION_EN_SECCION" && l.seccion_de_carta_id !== null) {
+        const lista = platos
+          .filter((p) => p.posicion === l.posicion)
+          .map((p): PlatoDeLista => ({
+            productoId: productoId(p.producto_id),
+            varianteOpcionId: p.variante_opcion_id === null ? null : opcionId(p.variante_opcion_id),
+            opcionIds: opciones
+              .filter((o) => o.posicion === p.posicion && o.producto_id === p.producto_id)
+              .map((o) => opcionId(o.opcion_id)),
+          }));
+        return {
+          tipo: "ELECCION_EN_SECCION",
+          cantidad: l.cantidad,
+          seccionDeCartaId: seccionDeCartaId(l.seccion_de_carta_id),
+          platos: lista,
+        };
+      }
+      // La base no deja guardar otra forma (`componente_forma_ck`): leerla es una falla, no un dato.
+      throw new RangeError(`lugar de combo inválido en la base: ${l.tipo}`);
+    });
+    return { id: version.id, numero: version.numero, componentes };
+  };
   return {
     async bloquear(empresa, id) {
       if (!FORMA_DE_UUID.test(id)) return null;
@@ -159,60 +219,17 @@ export function crearRepositorioDeConjuntos(db: Kysely<CatalogoDb>): Repositorio
         .orderBy("numero", "desc")
         .limit(1)
         .executeTakeFirst();
-      if (version === undefined) return null;
-      const lugares = await db
-        .selectFrom("componente_de_conjunto")
-        .selectAll()
+      return version === undefined ? null : contenido(empresa, version);
+    },
+    async version(empresa, id) {
+      if (!FORMA_DE_UUID.test(id)) return null;
+      const version = await db
+        .selectFrom("version_de_conjunto")
+        .select(["id", "numero"])
         .where("empresa_id", "=", empresa)
-        .where("version_id", "=", version.id)
-        .orderBy("posicion")
-        .execute();
-      const platos = await db
-        .selectFrom("candidato_de_componente")
-        .selectAll()
-        .where("empresa_id", "=", empresa)
-        .where("version_id", "=", version.id)
-        .orderBy("posicion")
-        .orderBy("orden")
-        .execute();
-      const opciones = await db
-        .selectFrom("opcion_predefinida_de_candidato")
-        .select(["posicion", "producto_id", "opcion_id"])
-        .where("empresa_id", "=", empresa)
-        .where("version_id", "=", version.id)
-        .orderBy("opcion_id")
-        .execute();
-      const componentes = lugares.map((l): ComponenteDeConjunto => {
-        if (l.tipo === "FIJO" && l.producto_id !== null) {
-          return {
-            tipo: "FIJO",
-            cantidad: l.cantidad,
-            productoId: productoId(l.producto_id),
-            varianteOpcionId: l.variante_opcion_id === null ? null : opcionId(l.variante_opcion_id),
-          };
-        }
-        if (l.tipo === "ELECCION_EN_SECCION" && l.seccion_de_carta_id !== null) {
-          const lista = platos
-            .filter((p) => p.posicion === l.posicion)
-            .map((p): PlatoDeLista => ({
-              productoId: productoId(p.producto_id),
-              varianteOpcionId:
-                p.variante_opcion_id === null ? null : opcionId(p.variante_opcion_id),
-              opcionIds: opciones
-                .filter((o) => o.posicion === p.posicion && o.producto_id === p.producto_id)
-                .map((o) => opcionId(o.opcion_id)),
-            }));
-          return {
-            tipo: "ELECCION_EN_SECCION",
-            cantidad: l.cantidad,
-            seccionDeCartaId: seccionDeCartaId(l.seccion_de_carta_id),
-            platos: lista,
-          };
-        }
-        // La base no deja guardar otra forma (`componente_forma_ck`): leerla es una falla, no un dato.
-        throw new RangeError(`lugar de combo inválido en la base: ${l.tipo}`);
-      });
-      return { id: version.id, numero: version.numero, componentes };
+        .where("id", "=", id)
+        .executeTakeFirst();
+      return version === undefined ? null : contenido(empresa, version);
     },
     async insertarVersion(empresa, alta) {
       await db
