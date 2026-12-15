@@ -20,6 +20,7 @@ import type { ComprobanteId, PuntoDeVentaId } from "../dominio/identificadores";
 import type { ErrorDeNota } from "../dominio/nota-asociada";
 import type { Receptor } from "../dominio/receptor";
 import type { ErrorDeSucursalCerrada } from "../dominio/sucursales-de-la-emision";
+import { condicionesDeVentaValidas } from "../dominio/condicion-de-venta";
 import { huellaDe } from "./llamadas-a-arca";
 
 /**
@@ -36,6 +37,8 @@ export type EntradaDeComprobanteManual = Readonly<{
   modoDePrecio: ModoDePrecio;
   receptor: Receptor;
   renglones: readonly RenglonAFacturar[];
+  /** Los códigos tildados (DEC-FIS-045); el dominio los valida y los deja en el orden canónico. */
+  condicionDeVenta: readonly string[];
 }>;
 
 export type EntradaDeNotaManual = Readonly<{
@@ -49,6 +52,8 @@ export type EntradaDeNotaManual = Readonly<{
   modoDePrecio: ModoDePrecio;
   renglones: readonly RenglonAFacturar[];
   motivo: string | null;
+  /** La de la nota (se elige, no se hereda del asociado: DEC-FIS-045). */
+  condicionDeVenta: readonly string[];
 }>;
 
 export type SalidaDeEmitir = Readonly<{
@@ -105,8 +110,18 @@ const renglonCanonico = (r: RenglonAFacturar) => ({
 });
 
 /**
+ * La condición de venta como entra a la huella: la canónica (orden de la lista) si es válida, así tildar lo mismo en otro orden es el mismo
+ * pedido; si no lo es, tal cual (el dominio la rechaza después, y no puede coincidir con la de un pedido válido). Siempre entra: desde 0188 es
+ * obligatoria, así que ningún pedido guardado antes puede repetirse con el código nuevo (el que no la manda se rechaza antes de escribir).
+ */
+const condicionCanonica = (elegidas: readonly string[]): readonly string[] => {
+  const validas = condicionesDeVentaValidas(elegidas);
+  return validas.ok ? validas.valor : elegidas;
+};
+
+/**
  * La huella del pedido canónico (§B.4.1): SHA-256 de lo que la persona pidió (clase, punto de venta, concepto y
- * fechas, modo, receptor o asociado, renglones y motivo), con cantidades y precios como texto exacto.
+ * fechas, modo, receptor o asociado, renglones, motivo y condición de venta), con cantidades y precios como texto exacto.
  */
 export function huellaDelPedido(pedido: Pedido): string {
   const { entrada } = pedido;
@@ -117,6 +132,7 @@ export function huellaDelPedido(pedido: Pedido): string {
     servicio: entrada.servicio,
     modoDePrecio: entrada.modoDePrecio,
     renglones: entrada.renglones.map(renglonCanonico),
+    condicionDeVenta: condicionCanonica(entrada.condicionDeVenta),
   };
   return pedido.clase === "FACTURA"
     ? huellaDe({ ...comun, receptor: pedido.entrada.receptor })
@@ -143,6 +159,7 @@ export function huellaDeLaFacturaDeOrigen(
     servicio,
     modoDePrecio,
     renglones: renglones.map(renglonCanonico),
+    condicionDeVenta: condicionCanonica(entrada.condicionDeVenta),
     receptor,
     origen: { tipo: origen.tipo, id: origen.id },
   });

@@ -78,6 +78,7 @@ describe.skipIf(base === null)("facturación E1-T2: facturar un documento de ori
     e: EscenarioDeCasos,
     cambios: Partial<EntradaDeFacturaDeOrigen> = {},
   ): EntradaDeFacturaDeOrigen => ({
+    condicionDeVenta: ["CONTADO"],
     origen: { tipo: "EJEMPLAR_DE_TICKET", id: randomUUID() },
     comprobanteId: randomUUID(),
     puntoDeVentaId: puntoDeVentaId(e.pv),

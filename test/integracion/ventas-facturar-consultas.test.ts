@@ -45,7 +45,7 @@ describe.skipIf(base === null)("ventas: pendientes de facturar y ticket para fac
         { ...e.gerente, ahora: fiscal.reloj.ahora() },
         {
           ticketId,
-          receptor: receptorConsumidorFinal(),
+          receptor: receptorConsumidorFinal(), condicionDeVenta: ["CONTADO"],
           puntoDeVentaId: e.pv,
           clave: nuevaClaveDeFactura(),
         },

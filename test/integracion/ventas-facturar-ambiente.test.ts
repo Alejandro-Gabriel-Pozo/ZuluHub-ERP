@@ -78,7 +78,7 @@ describe.skipIf(base === null)(
     ) =>
       m.casos.emitirComprobanteDeTicket(
         { ...e.gerente, ahora: reloj.ahora() },
-        { ticketId, receptor: receptorConsumidorFinal(), puntoDeVentaId: e.pv, clave },
+        { ticketId, receptor: receptorConsumidorFinal(), condicionDeVenta: ["CONTADO"], puntoDeVentaId: e.pv, clave },
       );
 
     const pasarAProduccion = async (

@@ -641,7 +641,7 @@ describe.skipIf(base === null)(
           { ...fe.gerente, ahora: new Date(Date.now() + 60_000) },
           {
             ticketId,
-            receptor: receptorConsumidorFinal(),
+            receptor: receptorConsumidorFinal(), condicionDeVenta: ["CONTADO"],
             puntoDeVentaId: fe.pv,
             clave: randomUUID(),
           },

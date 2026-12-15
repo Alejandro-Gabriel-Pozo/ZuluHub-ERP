@@ -240,6 +240,7 @@ export async function emitirEnTx(
         concepto: pedido.entrada.concepto,
         servicio: pedido.entrada.servicio,
         renglones: pedido.entrada.renglones,
+        condicionDeVenta: pedido.entrada.condicionDeVenta,
       },
       contextoDeEmision,
     );

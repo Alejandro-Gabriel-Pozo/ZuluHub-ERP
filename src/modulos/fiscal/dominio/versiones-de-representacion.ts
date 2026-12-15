@@ -19,14 +19,16 @@
  *   de débito que lo tienen (DEC-FIS-018 a 020). Sin período, la 5 imprime igual que la 4; las versiones 1 a 4 no lo llevan y reimprimen idéntico.
  * - 6: la Factura A cuyo precio se cargó con IVA incluido imprime el precio unitario SIN IVA (4 decimales); el importe de la línea sigue con IVA
  *   (DEC-FIS-041 a 043). La B, la C y la A cargada sin IVA no cambian; las versiones 1 a 5 reimprimen idéntico.
+ * - 7: suma la condición de venta que eligió quien emite (RG 1415 Anexo II B.e; DEC-FIS-045), en el bloque del receptor. La base la exige desde
+ *   la 7 (0188); lo sellado con 1 a 6 no la tiene y reimprime idéntico. Los datos de la estadía que DEC-FIS-043 anotaba para la 7 pasan a la 8.
  * Previene que reimprimir un AUTORIZADO muestre textos que su original no tenía. Sin migración: la columna es
  * `smallint` con `CHECK (>= 1)` (0009) y `emitir-comprobante` sella `VERSION_DE_REPRESENTACION_ACTUAL`. Chequeo:
- * los golden de la 1, la 2, la 3, la 4, la 5 y la 6 y la prueba de versiones desconocidas de `modelo-de-impresion.test.ts`.
+ * los golden de la 1 a la 7 y la prueba de versiones desconocidas de `modelo-de-impresion.test.ts`.
  */
-export const VERSIONES_SOPORTADAS: readonly number[] = [1, 2, 3, 4, 5, 6];
+export const VERSIONES_SOPORTADAS: readonly number[] = [1, 2, 3, 4, 5, 6, 7];
 
 /** La que sellan los comprobantes nuevos. */
-export const VERSION_DE_REPRESENTACION_ACTUAL = 6;
+export const VERSION_DE_REPRESENTACION_ACTUAL = 7;
 
 /** Primera versión que lleva los textos legales de la norma; las anteriores no los llevan. */
 export const PRIMERA_VERSION_CON_TEXTOS_LEGALES = 2;
@@ -70,6 +72,12 @@ export const PRIMERA_VERSION_CON_SERVICIO = 5;
  * el contacto. Las versiones 1 a 5 reimprimen idéntico aunque el comprobante sea una A.
  */
 export const PRIMERA_VERSION_CON_NETO_EN_LA_A = 6;
+
+/**
+ * Primera versión que imprime la condición de venta (DEC-FIS-045). Constante propia por la misma razón que el contacto. Es también desde la
+ * que la base la exige (`comprobante_condicion_de_venta_obligatoria_ck`, 0188, escribe el número a mano): una prueba de integración compara.
+ */
+export const PRIMERA_VERSION_CON_CONDICION_DE_VENTA = 7;
 
 /** La unidad que se imprime en un renglón de un comprobante de esa versión: nada si la versión no la lleva o el renglón no tiene. */
 export const unidadSegunLaVersion = (

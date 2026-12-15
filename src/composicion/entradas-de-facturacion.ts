@@ -3,6 +3,7 @@ import {
   AMBIENTES,
   CODIGOS_DE_ALICUOTA,
   CONCEPTOS,
+  CONDICIONES_DE_VENTA,
   ESTADOS_DE_COMPROBANTE_ARCA,
   LIMITES_DE_COMPROBANTE,
   MODOS_DE_PRECIO,
@@ -89,12 +90,19 @@ const receptor = z.object({
   domicilio: texto.nullable(),
 });
 
+/**
+ * La condición de venta (DEC-FIS-045): solo códigos de la lista y a lo sumo uno por código; que no esté vacía, que no se repita y su orden
+ * los decide el dominio (`condicionesDeVentaValidas`), que es la única fuente de la regla.
+ */
+export const condicionDeVenta = z.array(z.enum(CONDICIONES_DE_VENTA)).max(CONDICIONES_DE_VENTA.length);
+
 const comunDeEmision = {
   clave: identificador,
   concepto: z.enum(CONCEPTOS),
   servicio,
   modoDePrecio: z.enum(MODOS_DE_PRECIO),
   renglones: z.array(renglon).max(500),
+  condicionDeVenta,
 };
 
 const formaDeFactura = z.object({
@@ -263,6 +271,7 @@ export function entradaDeFactura(
     modoDePrecio: f.modoDePrecio,
     receptor: f.receptor,
     renglones: renglones.valor,
+    condicionDeVenta: f.condicionDeVenta,
   });
 }
 
@@ -305,6 +314,7 @@ function leerNota(
     modoDePrecio: n.modoDePrecio,
     renglones: renglones.valor,
     motivo: motivo.valor,
+    condicionDeVenta: n.condicionDeVenta,
   });
 }
 

@@ -70,7 +70,7 @@ describe.skipIf(base === null)("0108: facturar antes de cobrar (documento_valida
   const facturar = (esc: EscenarioDeFacturacionDeTickets, ticketId: string) =>
     m.casos.emitirComprobanteDeTicket(ctx(esc), {
       ticketId,
-      receptor: receptorConsumidorFinal(),
+      receptor: receptorConsumidorFinal(), condicionDeVenta: ["CONTADO"],
       puntoDeVentaId: esc.pv,
       clave: nuevaClave(),
     });
@@ -413,7 +413,7 @@ describe.skipIf(base === null)("0108: facturar antes de cobrar (documento_valida
         (
           await m.casos.emitirComprobanteDeTicket(ctx(e), {
             ticketId: t.emitidoLibre.ticketId,
-            receptor: receptorConsumidorFinal(),
+            receptor: receptorConsumidorFinal(), condicionDeVenta: ["CONTADO"],
             puntoDeVentaId: e.pv,
             clave: nuevaClave(),
           })

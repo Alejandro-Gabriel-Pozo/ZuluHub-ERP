@@ -68,6 +68,7 @@ function notaSobreFacturaAMonotributista(): ComprobanteParaImprimir {
       receptor: receptorMonotributista,
     },
     {
+      condicionDeVenta: ["CONTADO"],
       clase: "NOTA_CREDITO",
       motivo: "Devolución parcial",
       modoDePrecio: "IVA_DISCRIMINADO",

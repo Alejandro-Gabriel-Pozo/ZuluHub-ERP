@@ -235,6 +235,8 @@ export const FISCAL_POR_ERROR_CON_CODIGO: Readonly<Record<ErrorConCodigo["codigo
     FALTA_ALICUOTA: "FISCAL_FALTA_ALICUOTA",
     MODO_DE_PRECIO_INVALIDO_PARA_C: "FISCAL_MODO_DE_PRECIO_INVALIDO_PARA_C",
     FECHAS_DE_SERVICIO_INVALIDAS: "FISCAL_FECHAS_DE_SERVICIO_INVALIDAS",
+    // DEC-FIS-045: sin texto propio (interfaz sobria); la pantalla ya no deja seguir sin tildar una.
+    CONDICION_DE_VENTA_INVALIDA: "FISCAL_DATOS_INVALIDOS",
     TOTAL_FUERA_DE_RANGO: "FISCAL_TOTAL_FUERA_DE_RANGO",
     ASOCIADO_NO_AUTORIZADO: "FISCAL_ASOCIADO_NO_AUTORIZADO",
     ASOCIADO_DE_OTRA_EMPRESA: "FISCAL_COMPROBANTE_NO_ENCONTRADO",
@@ -280,6 +282,8 @@ function campoDeError(error: Readonly<Record<string, unknown>>): string | undefi
       return campoDeRenglon(error["posicion"], "alicuota");
     case "MOTIVO_INVALIDO":
       return "motivo";
+    case "CONDICION_DE_VENTA_INVALIDA":
+      return "condicionDeVenta";
     case "DATOS_FISCALES_INCOMPLETOS": {
       const primero: unknown = Array.isArray(error["faltantes"])
         ? error["faltantes"][0]

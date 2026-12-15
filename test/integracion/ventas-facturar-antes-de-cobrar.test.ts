@@ -100,7 +100,7 @@ describe.skipIf(base === null)("ventas: facturar antes de cobrar (R-05a)", () =>
   const facturar = (e: EscenarioDeFacturacionDeTickets, ticketId: string, clave = nuevaClave()) =>
     m.casos.emitirComprobanteDeTicket(ctx(e), {
       ticketId,
-      receptor: receptorConsumidorFinal(),
+      receptor: receptorConsumidorFinal(), condicionDeVenta: ["CONTADO"],
       puntoDeVentaId: e.pv,
       clave,
     });
