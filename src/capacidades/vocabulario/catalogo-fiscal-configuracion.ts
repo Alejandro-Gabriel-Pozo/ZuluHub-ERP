@@ -209,4 +209,76 @@ export const TEXTOS_DE_FISCAL_CONFIGURACION = {
     usos: ["DE_FICHA"],
     fuente: { decision: "DEC-FIS-050" },
   },
+  // «Activar facturación» (DEC-FIS-049; maqueta v5 aprobada por el dueño el 15/12/2026, inventario aceptado por el orquestador, fila 173). Los
+  // textos 8 (ruta del servicio) y 14 («el sistema tiene que ser») quedan afuera hasta verificar el nombre exacto del servicio y la columna «Sistema».
+  "fiscal.pantalla.activar_titulo": {
+    porDefecto: "Activar facturación",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-FIS-049" },
+  },
+  "fiscal.pantalla.activar_paso_servicio": {
+    porDefecto: "Servicio de facturación electrónica",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-FIS-049" },
+  },
+  "fiscal.pantalla.activar_estado_ok": {
+    porDefecto: "Listo",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-FIS-049" },
+  },
+  "fiscal.pantalla.activar_estado_falla": {
+    porDefecto: "Falta resolver",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-FIS-049" },
+  },
+  "fiscal.pantalla.activar_revisar": {
+    porDefecto: "Revisar de nuevo",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-FIS-049" },
+  },
+  "fiscal.pantalla.activar_revisando": {
+    porDefecto: "Revisando…",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-FIS-049" },
+  },
+  "fiscal.pantalla.activar_en_arca": {
+    porDefecto: "En ARCA, con la clave fiscal del titular:",
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-FIS-049" },
+  },
+  "fiscal.pantalla.activar_ruta_pv_monotributo": {
+    porDefecto:
+      "Administración de puntos de venta y domicilios › A/B/M de puntos de venta › Agregar › Sistema: Factura Electrónica - Monotributo - Webservices",
+    largoMaximo: 200,
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-FIS-049" },
+  },
+  "fiscal.pantalla.activar_ruta_pv_inscripto": {
+    porDefecto:
+      "Administración de puntos de venta y domicilios › A/B/M de puntos de venta › Agregar › Sistema: Factura Electrónica - RI IVA - Aplicativo y Webservices",
+    largoMaximo: 200,
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-FIS-049" },
+  },
+  "fiscal.pantalla.activar_pv_disponibles": {
+    porDefecto: "ARCA tiene estos puntos de venta para facturar por web services:",
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-FIS-049" },
+  },
+  "fiscal.pantalla.activar_pv_usar": {
+    porDefecto: "Usar {numero}",
+    marcadores: ["numero"],
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-FIS-049" },
+  },
+  // Inferencia, no dato verificado (DEC-FIS-049): por eso dice «lo más probable».
+  "fiscal.pantalla.activar_aviso_en_linea": {
+    porDefecto:
+      "Si ya creaste un punto de venta en ARCA y no aparece acá, lo más probable es que sea de «Factura en línea» y no sirve para Pedernal.",
+    largoMaximo: 200,
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-FIS-049" },
+  },
 } as const;

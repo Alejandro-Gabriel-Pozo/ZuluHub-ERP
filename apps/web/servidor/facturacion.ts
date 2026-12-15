@@ -18,6 +18,7 @@ import {
   type DependenciasDeFacturacionWeb,
   type DetalleParaLaPantalla,
 } from "../../../src/composicion/facturacion-web";
+import { diagnosticarActivacion } from "../../../src/composicion/activar-facturacion-web";
 import {
   discriminaIvaAlEmitir,
   listarPuntosDeVentaParaEmitir,
@@ -134,6 +135,14 @@ export function cambiarElAmbiente(entrada: unknown) {
  */
 export function traerLosPuntosDeVentaDeArca(contexto: ContextoOperativo, entrada: unknown) {
   return traerDesdeArca(dependencias, contexto, entrada);
+}
+
+/**
+ * «Activar facturación» (DEC-FIS-049): los tres pasos de un punto de venta de pruebas, solo lectura. La corre la página del servidor al
+ * abrirse (no una acción del navegador): el id del punto de venta sale de la dirección y el servidor valida permiso y empresa.
+ */
+export function diagnosticarLaActivacion(contexto: ContextoOperativo, entrada: unknown) {
+  return diagnosticarActivacion(dependencias, contexto, entrada);
 }
 
 /**
