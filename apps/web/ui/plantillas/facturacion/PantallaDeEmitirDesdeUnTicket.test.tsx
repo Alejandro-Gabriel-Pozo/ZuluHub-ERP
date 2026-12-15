@@ -12,6 +12,7 @@ import {
   PUNTO_1,
   PUNTO_2_PRUEBAS,
   servidorFalso,
+  tildarLaCondicionSiHaceFalta,
 } from "../../pruebas/ayudas-de-emision";
 import { ArmazonDeOperacion } from "../sesion/ArmazonDeOperacion";
 import {
@@ -99,6 +100,7 @@ describe("emitir desde un ticket: lo que se ve", () => {
     ).toEqual(["1 Cliente", "2 Revisar"]);
     // No hay «Renglones» (no se editan) ni «+ Agregar renglón».
     expect(document.body.textContent).not.toContain("Agregar renglón");
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     await expect.element(page.getByText("Milanesa · Grande · Napolitana · Carne")).toBeVisible();
     await expect.element(page.getByText("1,25 kg × $ 4.420,00 · IVA 10,5 %")).toBeVisible();
@@ -111,6 +113,7 @@ describe("emitir desde un ticket: lo que se ve", () => {
 
   it("una empresa que no discrimina IVA (letra C) no muestra la alícuota de los renglones", async () => {
     await render(enArmazon({ discriminaIva: false }));
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     await expect.element(page.getByText("1,25 kg × $ 4.420,00")).toBeVisible();
     expect(document.body.textContent).not.toContain("IVA 10,5");
@@ -118,6 +121,7 @@ describe("emitir desde un ticket: lo que se ve", () => {
 
   it("sin puntos de venta, sin dónde emitir: cartel y «Emitir factura» apagado", async () => {
     await render(enArmazon({ puntosDeVenta: [] }));
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     await expect.element(page.getByText("Ninguno activo")).toBeVisible();
     await expect.element(boton("Emitir factura")).toBeDisabled();
@@ -134,6 +138,7 @@ describe("emitir desde un ticket: lo que se ve", () => {
       const { unmount } = await render(enArmazon());
       expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
       legibleYTocable();
+      await tildarLaCondicionSiHaceFalta();
       await userEvent.click(boton("Siguiente"));
       expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
       legibleYTocable();
@@ -143,13 +148,14 @@ describe("emitir desde un ticket: lo que se ve", () => {
 });
 
 describe("emitir desde un ticket: el pedido y el envío", () => {
-  it("el pedido lleva SOLO el ticket, el punto de venta, el receptor y UNA clave (ni renglones, ni importes, ni sucursal, ni empresa)", async () => {
+  it("el pedido lleva SOLO el ticket, el punto de venta, el receptor, la condición de venta y UNA clave (ni renglones, ni importes, ni sucursal, ni empresa)", async () => {
     const servidor = servidorFalso();
     await render(enArmazon({ emitir: servidor.emitir }));
     await userEvent.selectOptions(campo("Documento"), "DNI");
     await userEvent.type(campo("DNI"), "27345678");
     await userEvent.type(campo("Nombre o razón social"), "Juan Pérez");
     await userEvent.selectOptions(campo("Condición frente al IVA"), "CONSUMIDOR_FINAL");
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     tocar(boton("Emitir factura"));
     await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
@@ -164,12 +170,14 @@ describe("emitir desde un ticket: el pedido y el envío", () => {
         condicionIva: "CONSUMIDOR_FINAL",
         domicilio: null,
       },
+      condicionDeVenta: ["CONTADO"],
     });
   });
 
   it("consumidor final: receptor sin documento ni nombre; con varios puntos manda el elegido", async () => {
     const servidor = servidorFalso();
     await render(enArmazon({ emitir: servidor.emitir, puntosDeVenta: [PUNTO_1, PUNTO_2_PRUEBAS] }));
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     await userEvent.selectOptions(
       page.getByRole("combobox", { name: "Punto de venta" }),
@@ -195,6 +203,7 @@ describe("emitir desde un ticket: el pedido y el envío", () => {
     );
     const irA = vi.fn();
     await render(enArmazon({ emitir: servidor.emitir, irA }));
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     tocar(boton("Emitir factura"));
     tocar(boton("Emitir factura"));
@@ -214,6 +223,7 @@ describe("emitir desde un ticket: el pedido y el envío", () => {
     );
     const irA = vi.fn();
     await render(enArmazon({ emitir: servidor.emitir, irA }));
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     tocar(boton("Emitir factura"));
     await vi.waitFor(() =>
@@ -239,6 +249,7 @@ describe("emitir desde un ticket: el pedido y el envío", () => {
     );
     const irA = vi.fn();
     await render(enArmazon({ emitir: servidor.emitir, irA }));
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     tocar(boton("Emitir factura"));
     await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
@@ -263,6 +274,7 @@ describe("emitir desde un ticket: el tope de consumidor final sin identificar (P
   it("el servidor frena: vuelve al paso del cliente con «DNI» elegido, los campos a la vista, la condición sin elegir y el aviso aprobado debajo, sin mostrar el código", async () => {
     const servidor = servidorFalso((n) => Promise.resolve(n === 1 ? sobreElTope : listo));
     await render(enArmazon({ emitir: servidor.emitir }));
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     tocar(boton("Emitir factura"));
     await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
@@ -285,12 +297,14 @@ describe("emitir desde un ticket: el tope de consumidor final sin identificar (P
     const servidor = servidorFalso((n) => Promise.resolve(n === 1 ? sobreElTope : listo));
     const irA = vi.fn();
     await render(enArmazon({ emitir: servidor.emitir, irA }));
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     tocar(boton("Emitir factura"));
     await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
     await userEvent.type(campo("DNI"), "27345678");
     await userEvent.type(campo("Nombre o razón social"), "Juan Pérez");
     await userEvent.selectOptions(campo("Condición frente al IVA"), "CONSUMIDOR_FINAL");
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     tocar(boton("Emitir factura"));
     tocar(boton("Emitir factura"));
@@ -312,6 +326,7 @@ describe("emitir desde un ticket: el tope de consumidor final sin identificar (P
     await render(enArmazon({ emitir: servidor.emitir }));
     await expect.element(campo("Documento")).toHaveValue("SIN_IDENTIFICAR");
     expect(document.body.textContent).not.toContain("hay que identificar a quien compra");
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     tocar(boton("Emitir factura"));
     await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));

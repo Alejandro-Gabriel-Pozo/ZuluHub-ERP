@@ -290,7 +290,10 @@ describe.skipIf(base === null)("Emitir (8B): la página y la acción contra el b
     ];
     const calculo = calcularLaEmision(renglones);
     expect(calculo).not.toBeNull();
-    const pedido = { ...armarElPedido(cliente(), renglones, e.pv, true), clave: randomUUID() };
+    const pedido = {
+      ...armarElPedido(cliente(), renglones, e.pv, true, ["CONTADO"]),
+      clave: randomUUID(),
+    };
     const r = await acciones.emitirLaFactura(pedido);
     expect(r).toMatchObject({
       ok: true,
@@ -325,7 +328,7 @@ describe.skipIf(base === null)("Emitir (8B): la página y la acción contra el b
     const ri = await empresaFacturadora(persona);
     comoNavegador(yo, ri.empresa);
     const final = await acciones.emitirLaFactura({
-      ...armarElPedido(clienteInicial, [renglon({})], ri.pv, true),
+      ...armarElPedido(clienteInicial, [renglon({})], ri.pv, true, ["CONTADO"]),
       clave: randomUUID(),
     });
     expect(final).toMatchObject({ ok: true, dato: { tipo: "FACTURA_B", total: "121.00" } });
@@ -341,6 +344,7 @@ describe.skipIf(base === null)("Emitir (8B): la página y la acción contra el b
         [renglon({})],
         ri.pv,
         true,
+        ["CONTADO"],
       ),
       clave: randomUUID(),
     });
@@ -358,6 +362,7 @@ describe.skipIf(base === null)("Emitir (8B): la página y la acción contra el b
           [renglon({})],
           ri.pv,
           true,
+          ["CONTADO"],
         ),
         clave: randomUUID(),
       }),
@@ -374,14 +379,14 @@ describe.skipIf(base === null)("Emitir (8B): la página y la acción contra el b
     });
     // Sin IVA la pantalla no manda alícuota: el servidor lo acepta como letra C.
     const c = await acciones.emitirLaFactura({
-      ...armarElPedido(clienteInicial, [renglon({ alicuota: "21" })], mono.pv, false),
+      ...armarElPedido(clienteInicial, [renglon({ alicuota: "21" })], mono.pv, false, ["CONTADO"]),
       clave: randomUUID(),
     });
     expect(c).toMatchObject({ ok: true, dato: { tipo: "FACTURA_C", total: "121.00" } });
     // Y si la pantalla mandara la alícuota donde no corresponde, el servidor la rechaza.
     expect(
       await acciones.emitirLaFactura({
-        ...armarElPedido(clienteInicial, [renglon({})], mono.pv, true),
+        ...armarElPedido(clienteInicial, [renglon({})], mono.pv, true, ["CONTADO"]),
         clave: randomUUID(),
       }),
     ).toMatchObject({ ok: false, error: { codigo: "FISCAL_ALICUOTA_EN_LETRA_C" } });
@@ -436,7 +441,7 @@ describe.skipIf(base === null)("Emitir (8B): la página y la acción contra el b
     const ofrecido = await acciones.puntosDeVentaParaEmitir(await contextoDeLaPagina());
     expect(ofrecido).toMatchObject({ ok: true, dato: { items: [{ id: e.pv }] } });
     const pedido = (cambios: Partial<RenglonEscrito> = {}, c = clienteInicial) => ({
-      ...armarElPedido(c, [renglon(cambios)], e.pv, true),
+      ...armarElPedido(c, [renglon(cambios)], e.pv, true, ["CONTADO"]),
       clave: randomUUID(),
     });
     // Mientras la persona revisaba, desactivaron el punto de venta.
@@ -472,7 +477,7 @@ describe.skipIf(base === null)("Emitir (8B): la página y la acción contra el b
     });
     expect(
       await acciones.emitirLaFactura({
-        ...armarElPedido(clienteInicial, [renglon({})], e.pv, true),
+        ...armarElPedido(clienteInicial, [renglon({})], e.pv, true, ["CONTADO"]),
         clave: randomUUID(),
       }),
     ).toMatchObject({ ok: false, error: { codigo: "FISCAL_SIN_CERTIFICADO" } });
@@ -484,7 +489,10 @@ describe.skipIf(base === null)("Emitir (8B): la página y la acción contra el b
     const e = await empresaFacturadora(persona);
     comoNavegador(yo, e.empresa);
     const clave = randomUUID();
-    const pedido = { ...armarElPedido(clienteInicial, [renglon({})], e.pv, true), clave };
+    const pedido = {
+      ...armarElPedido(clienteInicial, [renglon({})], e.pv, true, ["CONTADO"]),
+      clave,
+    };
     const primera = await acciones.emitirLaFactura(pedido);
     expect(primera).toMatchObject({ ok: true, dato: { comprobanteId: clave, yaExistia: false } });
     expect(await acciones.emitirLaFactura(pedido)).toMatchObject({
@@ -493,7 +501,7 @@ describe.skipIf(base === null)("Emitir (8B): la página y la acción contra el b
     });
     expect(
       await acciones.emitirLaFactura({
-        ...armarElPedido(clienteInicial, [renglon({ precio: "242.00" })], e.pv, true),
+        ...armarElPedido(clienteInicial, [renglon({ precio: "242.00" })], e.pv, true, ["CONTADO"]),
         clave,
       }),
     ).toMatchObject({ ok: false, error: { codigo: "FISCAL_PEDIDO_REPETIDO" } });
@@ -517,6 +525,7 @@ describe.skipIf(base === null)("Emitir (8B): la página y la acción contra el b
         [renglon({})],
         e.pv,
         true,
+        ["CONTADO"],
       ),
       clave,
     };
@@ -560,7 +569,7 @@ describe.skipIf(base === null)("Emitir (8B): la página y la acción contra el b
       expect(await acciones.puntosDeVentaParaEmitir(contextoSinActivar)).toMatchObject(noActivo);
       expect(
         await acciones.emitirLaFactura({
-          ...armarElPedido(clienteInicial, [renglon({})], sinActivar.pv, true),
+          ...armarElPedido(clienteInicial, [renglon({})], sinActivar.pv, true, ["CONTADO"]),
           clave: randomUUID(),
         }),
       ).toMatchObject(noActivo);
@@ -568,7 +577,7 @@ describe.skipIf(base === null)("Emitir (8B): la página y la acción contra el b
 
       comoNavegador(yo, activa.empresa);
       const emitida = await acciones.emitirLaFactura({
-        ...armarElPedido(clienteInicial, [renglon({})], activa.pv, true),
+        ...armarElPedido(clienteInicial, [renglon({})], activa.pv, true, ["CONTADO"]),
         clave: randomUUID(),
       });
       expect(emitida.ok).toBe(true);
@@ -585,12 +594,12 @@ describe.skipIf(base === null)("Emitir (8B): la página y la acción contra el b
     comoNavegador(yo, a.empresa);
     expect(
       await acciones.emitirLaFactura({
-        ...armarElPedido(clienteInicial, [renglon({})], b.pv, true),
+        ...armarElPedido(clienteInicial, [renglon({})], b.pv, true, ["CONTADO"]),
         clave: randomUUID(),
       }),
     ).toMatchObject({ ok: false, error: { codigo: "FISCAL_PUNTO_DE_VENTA_NO_ENCONTRADO" } });
     const propio = await acciones.emitirLaFactura({
-      ...armarElPedido(clienteInicial, [renglon({})], a.pv, true),
+      ...armarElPedido(clienteInicial, [renglon({})], a.pv, true, ["CONTADO"]),
       empresaId: b.empresa,
       emisorId: b.emisor,
       clave: randomUUID(),
@@ -615,7 +624,7 @@ describe.skipIf(base === null)("Emitir (8B): la página y la acción contra el b
       dato: { items: [] },
     });
     const rechazo = await acciones.emitirLaFactura({
-      ...armarElPedido(clienteInicial, [renglon({})], a.pv, true),
+      ...armarElPedido(clienteInicial, [renglon({})], a.pv, true, ["CONTADO"]),
       clave: randomUUID(),
     });
     expect(rechazo).toMatchObject({

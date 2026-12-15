@@ -25,6 +25,8 @@ import {
 import { direccionDelDetalle } from "./filtros-del-listado";
 import { armarLaVista, contadorDelMotivo, type VistaDeLaAnulacion } from "./modelo-de-anulacion";
 import { armarElPedido } from "./pedido-de-anulacion";
+import { CampoDeCondicionDeVenta } from "./CampoDeCondicionDeVenta";
+import { vistaDeCondicionDeVenta } from "./condicion-de-venta";
 import { useEnvioDeLaAnulacion, type EmitirLaNota } from "./useEnvioDeLaAnulacion.cliente";
 
 export type PropsDePantallaDeAnularComprobante = Readonly<{
@@ -62,6 +64,10 @@ export function PantallaDeAnularComprobante({
   const [eleccion, setEleccion] = useState<EleccionDeAnulacion>(anulacionTotal);
   const [paso, setPaso] = useState<1 | 2>(1);
   const [motivo, setMotivo] = useState("");
+  // DEC-FIS-045: la nota precarga la condición de la factura y la persona la ve antes de confirmar; sin ella (anterior a 0188), se pide.
+  const [condicionDeVenta, setCondicionDeVenta] = useState<readonly string[]>(
+    factura.condicionDeVenta ?? [],
+  );
   const { envio, anular, inesperado } = useEnvioDeLaAnulacion({
     emitir,
     diccionario,
@@ -96,9 +102,12 @@ export function PantallaDeAnularComprobante({
     envio.reiniciar();
   }
 
+  // Como el motivo: sin condición no se confirma (el botón queda deshabilitado); el servidor la valida igual.
+  const faltaAlgo =
+    problemaDelMotivo(motivo, limiteDelMotivo) !== null || condicionDeVenta.length === 0;
   function tocarAnular() {
-    if (!editable || problemaDelMotivo(motivo, limiteDelMotivo) !== null) return;
-    anular(armarElPedido(diccionario, factura, eleccion, motivo));
+    if (!editable || faltaAlgo) return;
+    anular(armarElPedido(diccionario, factura, eleccion, motivo, condicionDeVenta));
   }
 
   const cambiarDeModo = (
@@ -210,6 +219,20 @@ export function PantallaDeAnularComprobante({
           aria-label={vista.pasos[1]?.nombre}
           className={estilos["seccion"]}
         >
+          <CampoDeCondicionDeVenta
+            vista={vistaDeCondicionDeVenta(diccionario)}
+            elegidas={condicionDeVenta}
+            deshabilitado={!editable}
+            error={
+              estado.tipo === "rechazado" && estado.rechazo.campo === "condicionDeVenta"
+                ? texto(diccionario, "error.fiscal_configuracion_datos_invalidos")
+                : undefined
+            }
+            alCambiar={(elegidas) => {
+              setCondicionDeVenta(elegidas);
+              envio.reiniciar();
+            }}
+          />
           <Motivo
             vista={vista}
             diccionario={diccionario}
@@ -273,11 +296,7 @@ export function PantallaDeAnularComprobante({
                 alTocar={tocarAnular}
                 enviando={envio.enCurso || hecho}
                 textoEnviando={vista.botones.enviando}
-                deshabilitado={
-                  !envio.enCurso &&
-                  !hecho &&
-                  (problemaDelMotivo(motivo, limiteDelMotivo) !== null || envio.bloqueado)
-                }
+                deshabilitado={!envio.enCurso && !hecho && (faltaAlgo || envio.bloqueado)}
                 // Con el resultado incierto el aviso de arriba ya dice «Verificando…»: no se repite junto al botón.
                 motivo={incierto ? undefined : envio.motivoQueNoPuede}
               >

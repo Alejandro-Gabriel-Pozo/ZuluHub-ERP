@@ -10,6 +10,7 @@ import {
   type ParteAAnular,
 } from "./eleccion-de-anulacion";
 import { formatearAlicuota } from "../../patrones/formato-fiscal";
+import { condicionDeVentaDelPedido } from "./condicion-de-venta";
 
 /**
  * El pedido de la nota de crédito (D-69, D-71): UN renglón por alícuota con importe, de cantidad 1 y con el TOTAL CON IVA a anular en
@@ -35,6 +36,8 @@ export type PedidoDeAnulacion = Readonly<{
   modoDePrecio: "IVA_INCLUIDO";
   renglones: readonly RenglonDeLaNota[];
   motivo: string;
+  /** La que la persona confirmó (precargada con la de la factura), en el orden de RCEL (DEC-FIS-045). */
+  condicionDeVenta: readonly string[];
 }>;
 
 /**
@@ -74,6 +77,7 @@ export function armarElPedido(
   f: FacturaParaAnular,
   e: EleccionDeAnulacion,
   motivo: string,
+  condicionDeVenta: readonly string[],
 ): PedidoDeAnulacion {
   return {
     comprobanteAsociadoId: f.id,
@@ -89,5 +93,6 @@ export function armarElPedido(
       alicuota: parte.fila.alicuota,
     })),
     motivo: motivo.trim(),
+    condicionDeVenta: condicionDeVentaDelPedido(condicionDeVenta),
   };
 }

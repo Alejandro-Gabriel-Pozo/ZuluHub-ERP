@@ -16,6 +16,7 @@ import {
 } from "../dominio/comprobante-emitido";
 import { AMBIENTES, CONCEPTOS, type PeriodoDeServicio } from "../dominio/comprobante-nuevo";
 import { MODOS_DE_PRECIO } from "../dominio/calculo-de-renglones";
+import { condicionesDeVentaValidas, type CondicionesDeVenta } from "../dominio/condicion-de-venta";
 import { CONDICIONES_DE_IVA_DEL_RECEPTOR } from "../dominio/condicion-iva-receptor";
 import { esCondicionDeIibb, type CondicionIibb } from "../dominio/datos-fiscales";
 import { esCondicionDeIva, type CondicionIva } from "../dominio/emisor";
@@ -114,6 +115,7 @@ export const COLUMNAS_DE_COMPROBANTE = [
   "sucursal_correo",
   "sucursal_web",
   "sucursal_nombre",
+  "condicion_de_venta",
   "creado_por",
   "creado_en",
   "version",
@@ -192,6 +194,14 @@ function aServicio(fila: FilaDeComprobante): PeriodoDeServicio | null {
   };
 }
 
+/** Nula: anterior a la versión 7 (0188), no se inventa. Presente: el CHECK de la base ya la dejó válida y canónica; se vuelve a validar igual. */
+function aCondicionDeVenta(valor: readonly string[] | null): CondicionesDeVenta | null {
+  if (valor === null) return null;
+  const condicion = condicionesDeVentaValidas(valor);
+  if (!condicion.ok) throw new RangeError("condición de venta inválida en la base");
+  return condicion.valor;
+}
+
 export function aComprobante(
   fila: FilaDeComprobante,
   renglones: readonly FilaDeRenglon[],
@@ -228,6 +238,7 @@ export function aComprobante(
     receptor: aReceptor(fila),
     asociado,
     motivo: fila.motivo,
+    condicionDeVenta: aCondicionDeVenta(fila.condicion_de_venta),
     renglones: renglones.map((r) => ({
       posicion: r.posicion,
       descripcion: r.descripcion,
@@ -319,6 +330,7 @@ export function valoresDelComprobante(alta: AltaDeComprobante) {
     receptor_domicilio: c.receptor.domicilio,
     comprobante_asociado_id: alta.asociadoId,
     motivo: c.motivo,
+    condicion_de_venta: [...c.condicionDeVenta],
     huella: alta.huella,
     version_de_representacion: alta.versionDeRepresentacion,
     creado_por: alta.creadoPor,

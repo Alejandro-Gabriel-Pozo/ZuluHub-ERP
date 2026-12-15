@@ -5,7 +5,7 @@ import {
   emisorInstantaneo,
   facturaArmada,
   fecha,
-  imprimibleDe as imprimible,
+  imprimibleDe,
   receptorInscripto,
   renglon,
 } from "../../../../test/utilidades/facturacion";
@@ -34,6 +34,10 @@ import {
 
 const MARCA: MarcaParaImprimir = { nombreDeFantasia: null, logoUrl: null, colorPrincipal: null };
 
+/** Esta prueba fija la 6 (la 7, con la condición de venta, tiene la suya): sin versión explícita, sella la 6, no la actual. */
+const imprimible: typeof imprimibleDe = (contenido, cambios = {}) =>
+  imprimibleDe(contenido, { versionDeRepresentacion: 6, ...cambios });
+
 const modelo = (c: ComprobanteParaImprimir): ModeloImpreso => {
   const r = modeloDeImpresion(c, MARCA);
   if (!r.ok) throw new Error(r.error);
@@ -53,10 +57,10 @@ const facturaA = facturaArmada(receptorInscripto, RENGLONES);
 const precios = (m: ModeloImpreso) => m.renglones.map((r) => r.precioUnitario);
 
 describe("modelo de impresión v6: el precio neto en la Factura A", () => {
-  it("la 6 es la versión actual y la primera con neto en la A", () => {
+  it("la 6 es la primera con neto en la A y sigue soportada (la actual es posterior)", () => {
     expect(PRIMERA_VERSION_CON_NETO_EN_LA_A).toBe(6);
-    expect(VERSION_DE_REPRESENTACION_ACTUAL).toBe(6);
-    expect(VERSIONES_SOPORTADAS).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(VERSION_DE_REPRESENTACION_ACTUAL).toBeGreaterThan(6);
+    expect(VERSIONES_SOPORTADAS).toContain(6);
   });
 
   it("golden: la A con precio final imprime el neto con 4 decimales y el importe sigue con IVA", async () => {
@@ -150,6 +154,7 @@ describe("modelo de impresión v6: el precio neto en la Factura A", () => {
         receptor: receptorInscripto,
       },
       {
+        condicionDeVenta: ["CONTADO"],
         clase: "NOTA_CREDITO",
         motivo: "Devolución",
         modoDePrecio: "IVA_INCLUIDO",
@@ -172,7 +177,7 @@ describe("modelo de impresión v6: el precio neto en la Factura A", () => {
   });
 
   it("una versión desconocida se rechaza como siempre", () => {
-    expect(modeloDeImpresion(imprimible(facturaA, { versionDeRepresentacion: 7 }), MARCA)).toEqual({
+    expect(modeloDeImpresion(imprimible(facturaA, { versionDeRepresentacion: 8 }), MARCA)).toEqual({
       ok: false,
       error: "VERSION_DE_REPRESENTACION_DESCONOCIDA",
     });

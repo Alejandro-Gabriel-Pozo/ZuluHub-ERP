@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-045",
+  "fecha": "2026-12-15",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "La condición de venta (RG 1415 Anexo II B.e) la elige quien emite, al emitir, de la lista de RCEL de ARCA (selección múltiple); no se calcula a partir del cobro.",
+  "que_cambia": "Factura y notas la exigen al emitir, sin valor por defecto, y la imprimen desde la versión 7 en el bloque del receptor; queda congelada. Lo ya emitido no la tiene y reimprime igual. No viaja a ARCA. Revertir: volver a sellar la 6.",
+  "donde": "Dueño, 15/12/2026, «B como en Arca», vía Padre; lista: rcel-condiciones-de-venta.md del repo de docs (PR #19); migraciones/0188_condicion_de_venta.sql; src/primitivas/comprobante-fiscal/condicion-de-venta.ts"
+}

@@ -95,6 +95,7 @@ function aEntradaDeFiscal(
     sucursalEsperadaId: sucursalId(entrada.sucursalId),
     receptor: receptor.valor,
     renglones,
+    condicionDeVenta: entrada.condicionDeVenta,
     totalEsperado: total,
   });
 }

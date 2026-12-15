@@ -232,6 +232,7 @@ describe("coincideConLoRegistrado", () => {
     const nota = armarNotaAsociada(
       autorizada,
       {
+        condicionDeVenta: ["CONTADO"],
         clase: "NOTA_CREDITO",
         motivo: "Devolución",
         modoDePrecio: "IVA_INCLUIDO",

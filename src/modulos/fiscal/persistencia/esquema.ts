@@ -158,6 +158,7 @@ export const COLUMNAS_DE_FISCAL = {
     "sucursal_correo",
     "sucursal_web",
     "sucursal_nombre", // 0022: el nombre de la sucursal al emitir; lo copia la base.
+    "condicion_de_venta", // 0188: la condición de venta que eligió quien emite (DEC-FIS-045).
   ],
   comprobante_linea: [
     "empresa_id",
@@ -404,6 +405,8 @@ export const ERRORES_DE_FISCAL_POR_RESTRICCION = {
   comprobante_pv_fkey: "PUNTO_DE_VENTA_NO_ENCONTRADO",
   comprobante_sucursal_nombre_ck: "NO_TRADUCIDA", // 0022: lo copia el disparador de alta desde una sucursal que ya cumple el mismo CHECK
   comprobante_sucursal_fkey: "NO_TRADUCIDA", // la copia el disparador de alta del punto de venta, que ya apunta a una sucursal de la empresa
+  comprobante_condicion_de_venta_ck: "NO_TRADUCIDA", // 0188: catálogo cerrado; el dominio la valida antes (CONDICION_DE_VENTA_INVALIDA)
+  comprobante_condicion_de_venta_obligatoria_ck: "NO_TRADUCIDA", // 0188: el dominio la exige siempre y el alta sella la versión 7
   comprobante_datos_fiscales_fkey: "DATOS_FISCALES_NO_ENCONTRADOS",
   comprobante_asociado_fkey: "COMPROBANTE_ASOCIADO_NO_ENCONTRADO",
   comprobante_identidad_uk: "COMPROBANTE_YA_EXISTE", // el alta del repositorio lo absorbe y devuelve el existente

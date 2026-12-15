@@ -232,6 +232,7 @@ export function altaDeNota(
       renglones: o.renglones ?? [
         renglon("121.00", "1", asociado.tipo.endsWith("_C") ? null : "21"),
       ],
+      condicionDeVenta: ["CONTADO"],
     },
     contexto,
   );

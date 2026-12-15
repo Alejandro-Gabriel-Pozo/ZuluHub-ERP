@@ -5,6 +5,7 @@ import { cuitConGuiones, type Cuit } from "../../../primitivas/identificacion-fi
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { CODIGO_DE_TIPO_DE_COMPROBANTE } from "./codigos-de-arca";
+import * as cv from "./condicion-de-venta-impresa";
 import type { DesgloseDeAlicuota } from "./comprobante";
 import {
   claseDeComprobante,
@@ -123,6 +124,7 @@ export type ComprobanteParaImprimir = Readonly<{
   sucursalNombre: NombreDeSucursalCongelado;
   /** El período y el vencimiento de pago guardados; `null` en un comprobante de productos. Se imprime desde la versión 5. */
   servicio: PeriodoDeServicio | null;
+  condicionDeVenta: cv.CondicionesDeVenta | null; // la que eligió quien emitió (DEC-FIS-045); nula antes de 0188
 }>;
 
 /**
@@ -191,6 +193,7 @@ export type ModeloImpreso = Readonly<{
      * versiones 1 y 2 y en las condiciones sin leyenda.
      */
     leyendaDeCondicion?: string;
+    condicionDeVenta?: readonly cv.CondicionDeVenta[]; // versión 7 en adelante, si la tiene (códigos, sin rótulo)
   }>;
   /**
    * Versión 2 en adelante: si los precios unitarios llevan el IVA incluido o van sin IVA. Lo guardó el comprobante; la C siempre es
@@ -313,16 +316,12 @@ export function modeloDeImpresion(
   });
   if (!qr.ok) return qr;
   const totales = totalesImpresos(comprobante, letra);
-  const conTextosLegales =
-    comprobante.versionDeRepresentacion >= PRIMERA_VERSION_CON_TEXTOS_LEGALES;
+  const version = comprobante.versionDeRepresentacion;
+  const conTextosLegales = version >= PRIMERA_VERSION_CON_TEXTOS_LEGALES;
   const contacto =
-    comprobante.versionDeRepresentacion >= PRIMERA_VERSION_CON_CONTACTO
-      ? contactoImpreso(comprobante.contacto)
-      : null;
+    version >= PRIMERA_VERSION_CON_CONTACTO ? contactoImpreso(comprobante.contacto) : null;
   const sucursal =
-    comprobante.versionDeRepresentacion >= PRIMERA_VERSION_CON_SUCURSAL
-      ? sucursalImpresa(comprobante.sucursalNombre)
-      : null;
+    version >= PRIMERA_VERSION_CON_SUCURSAL ? sucursalImpresa(comprobante.sucursalNombre) : null;
   const conNeto = conNetoEnLaA(comprobante, letra);
   const conModoDePrecio = comprobante.versionDeRepresentacion >= PRIMERA_VERSION_CON_MODO_DE_PRECIO;
   const leyendaDeCredito = conTextosLegales
@@ -366,6 +365,7 @@ export function modeloDeImpresion(
         ? { leyenda: LEYENDA_A_CONSUMIDOR_FINAL }
         : {}),
       ...(leyendaDeCondicion === null ? {} : { leyendaDeCondicion }),
+      ...cv.condicionDeVentaSegunLaVersion(version, comprobante.condicionDeVenta),
     },
     ...(conModoDePrecio ? { modoDePrecio: comprobante.modoDePrecio } : {}),
     ...(conNeto ? { precioUnitarioSinIva: true as const } : {}),
