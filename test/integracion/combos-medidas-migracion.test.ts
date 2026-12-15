@@ -348,6 +348,10 @@ describe.skipIf(base === null)(
     describe("reversión", () => {
       const REVERSION = "reversiones/0189_revertir_medidas_de_un_plato_del_combo.sql";
       const MIGRACION = "0189_medidas_de_un_plato_del_combo.sql";
+      // 0190 (lugares con platos de varias secciones) reemplaza cuerpos de 0189: se revierte antes y se vuelve a aplicar después.
+      const REVERSION_DE_0190 =
+        "reversiones/0190_revertir_lugares_con_platos_de_varias_secciones.sql";
+      const MIGRACION_0190 = "0190_lugares_con_platos_de_varias_secciones.sql";
       const leer = (archivo: string) => readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
       const foto = async (c: pg.Client): Promise<string> => {
         const tabla = await c.query(
@@ -384,6 +388,7 @@ describe.skipIf(base === null)(
         await c.connect();
         try {
           const con = await foto(c);
+          await c.query(await leer(REVERSION_DE_0190));
           await c.query(await leer(REVERSION));
           const sin = JSON.parse(await foto(c)) as unknown[][];
           expect(sin[0]).toEqual([{ hay: false }]);
@@ -412,6 +417,7 @@ describe.skipIf(base === null)(
             (error: unknown) => expect((error as { code?: string }).code).toBe("55000"),
           );
           await c.query(await leer(MIGRACION));
+          await c.query(await leer(MIGRACION_0190));
           expect(await foto(c)).toBe(con);
         } finally {
           await c.end();

@@ -392,6 +392,168 @@ describe.skipIf(base === null)("combos: casos de uso del catálogo", () => {
     }
   });
 
+  /** 0190: una bebida a elegir entre la gaseosa (Bebidas), la pechuga (Platos) y la hamburguesa (sin sección). */
+  const listaMixta = (platos = [p.gaseosa, p.pechuga, p.hamburguesa]): EntradaDeLugar[] => [
+    {
+      tipo: "ELECCION_EN_LISTA",
+      cantidad: 1,
+      platos: platos.map((productoId) => ({ productoId })),
+    },
+  ];
+
+  it("0190: un lugar con platos de varias secciones se guarda sin sección, se audita y repetirlo es yaExistia", async () => {
+    const combo = await crearCombo();
+    const pedido = {
+      productoId: combo,
+      versionId: nuevoId(),
+      versionEsperada: 1,
+      componentes: listaMixta(),
+    };
+    expect(await c.casos.guardarConjunto(e.gerente, pedido)).toEqual({
+      ok: true,
+      valor: { version: 2, yaExistia: false },
+    });
+    expect(
+      await c.filas<{ tipo: string; seccion_de_carta_id: string | null; candidatos: number }>(
+        `select c.tipo, c.seccion_de_carta_id, c.candidatos from componente_de_conjunto c join version_de_conjunto v on v.id = c.version_id
+          where v.producto_id = $1 and v.numero = 2`,
+        [combo],
+      ),
+    ).toEqual([{ tipo: "ELECCION_EN_LISTA", seccion_de_carta_id: null, candidatos: 3 }]);
+    const fila = (await c.auditoria(e.empresa, "CONJUNTO_GUARDADO")).find(
+      (a) => a["entidad_id"] === combo,
+    );
+    expect(fila?.["despues"]).toMatchObject({
+      version: 2,
+      componentes: [{ tipo: "ELECCION_EN_LISTA", platos: [{ productoId: p.gaseosa }, {}, {}] }],
+    });
+    expect(JSON.stringify(fila?.["despues"])).not.toContain("seccionDeCartaId");
+    expect(await c.casos.guardarConjunto(e.gerente, { ...pedido, versionId: nuevoId() })).toEqual({
+      ok: true,
+      valor: { version: 2, yaExistia: true },
+    });
+    expect(await versiones(combo)).toBe(2);
+  });
+
+  it("0190: la lista mixta se valida contra los productos de la empresa y no escribe nada si falla", async () => {
+    const otra = await c.escenario();
+    const deOtra = await productoDeBase(c.dueno, otra.empresa, {
+      nombre: nombreAlAzarDeProducto("Ajeno"),
+    });
+    const combo = await crearCombo();
+    const casos: [EntradaDeLugar[], unknown][] = [
+      [listaMixta([]), { codigo: "LISTA_CON_POCOS_PLATOS", posicion: 1 }],
+      [listaMixta([p.gaseosa]), { codigo: "LISTA_CON_POCOS_PLATOS", posicion: 1 }],
+      [
+        listaMixta([p.gaseosa, p.gaseosa]),
+        { codigo: "PLATO_REPETIDO", posicion: 1, productoId: p.gaseosa },
+      ],
+      [
+        listaMixta([p.gaseosa, deOtra]),
+        { codigo: "CANDIDATO_INVALIDO", posicion: 1, productoId: deOtra, causa: "NO_EXISTE" },
+      ],
+      [
+        listaMixta([p.gaseosa, combo]),
+        { codigo: "CANDIDATO_INVALIDO", posicion: 1, productoId: combo, causa: "ES_CONJUNTO" },
+      ],
+      [
+        listaMixta([p.gaseosa, p.insumo]),
+        { codigo: "CANDIDATO_INVALIDO", posicion: 1, productoId: p.insumo, causa: "NO_SE_VENDE" },
+      ],
+      [
+        listaMixta([p.gaseosa, p.cafe]),
+        {
+          codigo: "CANDIDATO_INVALIDO",
+          posicion: 1,
+          productoId: p.cafe,
+          causa: "MEDIDA_NO_FIJADA",
+        },
+      ],
+    ];
+    for (const [componentes, error] of casos) {
+      expect(
+        await c.casos.guardarConjunto(e.gerente, {
+          productoId: combo,
+          versionId: nuevoId(),
+          versionEsperada: 1,
+          componentes,
+        }),
+        JSON.stringify(error),
+      ).toEqual({ ok: false, error });
+    }
+    expect(await versiones(combo)).toBe(1);
+    // Con la medida fijada, o con medidas a elegir, el café entra a la lista mixta.
+    expect(
+      await c.casos.guardarConjunto(e.gerente, {
+        productoId: combo,
+        versionId: nuevoId(),
+        versionEsperada: 1,
+        componentes: [
+          {
+            tipo: "ELECCION_EN_LISTA",
+            cantidad: 1,
+            platos: [
+              { productoId: p.pechuga },
+              { productoId: p.cafe, medidas: [o.chico, o.mediano] },
+            ],
+          },
+        ],
+      }),
+    ).toEqual({ ok: true, valor: { version: 2, yaExistia: false } });
+  });
+
+  it("0190: dos altas a la vez de la misma versión con lista mixta: una sola versión, sus platos una sola vez y una sola auditoría", async () => {
+    for (let ronda = 0; ronda < 5; ronda++) {
+      const combo = await crearCombo();
+      const componentes = listaMixta();
+      c.armarBarrera(2);
+      let resultados;
+      try {
+        resultados = await Promise.all([
+          c.casos.guardarConjunto(e.gerente, {
+            productoId: combo,
+            versionId: nuevoId(),
+            versionEsperada: 1,
+            componentes,
+          }),
+          c.casos.guardarConjunto(e.administrador, {
+            productoId: combo,
+            versionId: nuevoId(),
+            versionEsperada: 1,
+            componentes,
+          }),
+        ]);
+      } finally {
+        c.soltarBarrera();
+      }
+      for (const r of resultados) {
+        if (r.ok) continue;
+        const agotada =
+          typeof r.error === "object" &&
+          r.error !== null &&
+          "tipo" in r.error &&
+          r.error.tipo === "ConcurrenciaAgotada";
+        expect(r.error === "CONJUNTO_DESACTUALIZADO" || agotada, JSON.stringify(r.error)).toBe(
+          true,
+        );
+      }
+      expect(resultados.filter((r) => r.ok && !r.valor.yaExistia)).toHaveLength(1);
+      expect(await versiones(combo)).toBe(2);
+      expect(
+        await c.contar(
+          `select count(*) as n from candidato_de_componente k join version_de_conjunto v on v.id = k.version_id
+            where v.producto_id = $1 and v.numero = 2`,
+          [combo],
+        ),
+      ).toBe(3);
+      expect(
+        (await c.auditoria(e.empresa, "CONJUNTO_GUARDADO")).filter(
+          (a) => a["entidad_id"] === combo,
+        ),
+      ).toHaveLength(1);
+    }
+  });
+
   it("guardar dos veces el mismo contenido no crea otra versión ni audita: yaExistia, aunque la versión esperada sea vieja", async () => {
     const combo = await crearCombo();
     const cuantas = async () =>

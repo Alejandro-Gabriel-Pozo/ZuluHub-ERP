@@ -140,25 +140,28 @@ export function crearRepositorioDeConjuntos(db: Kysely<CatalogoDb>): Repositorio
           varianteOpcionId: l.variante_opcion_id === null ? null : opcionId(l.variante_opcion_id),
         };
       }
+      const lista = platos
+        .filter((p) => p.posicion === l.posicion)
+        .map((p): PlatoDeLista => ({
+          productoId: productoId(p.producto_id),
+          varianteOpcionId: p.variante_opcion_id === null ? null : opcionId(p.variante_opcion_id),
+          opcionIds: opciones
+            .filter((o) => o.posicion === p.posicion && o.producto_id === p.producto_id)
+            .map((o) => opcionId(o.opcion_id)),
+          medidas: medidas
+            .filter((m) => m.posicion === p.posicion && m.producto_id === p.producto_id)
+            .map((m) => opcionId(m.variante_opcion_id)),
+        }));
       if (l.tipo === "ELECCION_EN_SECCION" && l.seccion_de_carta_id !== null) {
-        const lista = platos
-          .filter((p) => p.posicion === l.posicion)
-          .map((p): PlatoDeLista => ({
-            productoId: productoId(p.producto_id),
-            varianteOpcionId: p.variante_opcion_id === null ? null : opcionId(p.variante_opcion_id),
-            opcionIds: opciones
-              .filter((o) => o.posicion === p.posicion && o.producto_id === p.producto_id)
-              .map((o) => opcionId(o.opcion_id)),
-            medidas: medidas
-              .filter((m) => m.posicion === p.posicion && m.producto_id === p.producto_id)
-              .map((m) => opcionId(m.variante_opcion_id)),
-          }));
         return {
           tipo: "ELECCION_EN_SECCION",
           cantidad: l.cantidad,
           seccionDeCartaId: seccionDeCartaId(l.seccion_de_carta_id),
           platos: lista,
         };
+      }
+      if (l.tipo === "ELECCION_EN_LISTA" && l.seccion_de_carta_id === null) {
+        return { tipo: "ELECCION_EN_LISTA", cantidad: l.cantidad, platos: lista };
       }
       // La base no deja guardar otra forma (`componente_forma_ck`): leerla es una falla, no un dato.
       throw new RangeError(`lugar de combo inválido en la base: ${l.tipo}`);
@@ -266,7 +269,7 @@ export function crearRepositorioDeConjuntos(db: Kysely<CatalogoDb>): Repositorio
             cantidad: c.cantidad,
             producto_id: c.tipo === "FIJO" ? c.productoId : null,
             variante_opcion_id: c.tipo === "FIJO" ? c.varianteOpcionId : null,
-            seccion_de_carta_id: c.tipo === "FIJO" ? null : c.seccionDeCartaId,
+            seccion_de_carta_id: c.tipo === "ELECCION_EN_SECCION" ? c.seccionDeCartaId : null,
             candidatos: c.tipo === "FIJO" ? 0 : c.platos.length,
           })
           .execute();
