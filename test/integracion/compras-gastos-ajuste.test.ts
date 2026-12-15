@@ -375,14 +375,18 @@ describe.skipIf(base === null)("compras: ajustar la imputación de un gasto", ()
     } finally {
       c.alcances.delete(persona);
     }
-    // Con TODAS se reparte con Norte; entonces quien solo alcanza Casa central ya no lo ve ni lo ajusta.
+    // Con TODAS se reparte con Norte; entonces quien solo alcanza Casa central lo sigue VIENDO (DEC-COM-177: incluye su sucursal) pero ya no lo ajusta.
     valorDe(await ajustar(m));
     c.alcances.set(persona, [m.e.sucursal]);
     try {
-      expect(valorDe(await c.consultas.listarGastos(m.e.administrador, {})).filas).toEqual([]);
-      expect(await c.consultas.fichaDeGasto(m.e.administrador, { comprobanteId: m.gasto })).toEqual(
-        { ok: false, error: "SUCURSAL_FUERA_DE_ALCANCE" },
-      );
+      expect(
+        valorDe(await c.consultas.listarGastos(m.e.administrador, {})).filas.map(
+          (f) => f.comprobanteId,
+        ),
+      ).toEqual([m.gasto]);
+      expect(
+        (await c.consultas.fichaDeGasto(m.e.administrador, { comprobanteId: m.gasto })).ok,
+      ).toBe(true);
       expect(
         await ajustar(m, [{ sucursalId: m.e.sucursal, porcentaje: "100" }], {
           quien: m.e.administrador,
@@ -392,10 +396,12 @@ describe.skipIf(base === null)("compras: ajustar la imputación de un gasto", ()
     } finally {
       c.alcances.delete(persona);
     }
-    // El historial no muestra una versión con una sucursal fuera del alcance de quien mira (la original era 100 % Casa central: ahora la vigente es Casa central/Norte).
+    // El historial muestra las versiones que tocan el alcance de quien mira (la original era 100 % Casa central; la vigente, Casa central/Norte): quien solo alcanza Norte ve la vigente y no la original.
     c.alcances.set(persona, [m.e.sucursal, m.e.otraSucursal]);
     try {
       expect((await ficha(m, m.e.administrador)).historial.map((h) => h.numero)).toEqual([0, 1]);
+      c.alcances.set(persona, [m.e.otraSucursal]);
+      expect((await ficha(m, m.e.administrador)).historial.map((h) => h.numero)).toEqual([1]);
     } finally {
       c.alcances.delete(persona);
     }

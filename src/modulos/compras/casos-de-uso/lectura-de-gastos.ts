@@ -2,7 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import { crearDirectorioDePartes } from "../../clientes/publico";
-import { alcanzaAlGasto } from "../dominio/alcance-del-gasto";
+import { alcanzaParaVerElGasto } from "../dominio/alcance-del-gasto";
 import { repartoDelCargoDelGasto } from "../dominio/gasto";
 import { esUuid } from "../dominio/identificadores";
 import type { TxDeConsultasDeCompras } from "./contrato";
@@ -10,8 +10,8 @@ import { FORMA_DEL_CURSOR_SEPARADO, type PaginaDe } from "./lectura-separada";
 import { TAMANO_DE_PAGINA } from "./lectura";
 
 /**
- * Lo que leen las pantallas de «Gastos» (Compras, GS-2): la lista y la ficha de un gasto. SOLO LECTURA. Todo filtra por la empresa del contexto; el alcance es el de su imputación (GS-3: todas las
- * sucursales con porcentaje dentro del alcance de quien mira; «sin sucursal» exige TODAS; la lista trae solo los alcanzados). Los importes salen SOLO si la consulta que envuelve esta lectura exigió `costos.ver` (`conImportes`); sin ellos nada de dinero viaja.
+ * Lo que leen las pantallas de «Gastos» (Compras, GS-2): la lista y la ficha de un gasto. SOLO LECTURA. Todo filtra por la empresa del contexto; el alcance es el de VER (DEC-COM-177: TODAS o al menos
+ * una sucursal con porcentaje de su imputación vigente; «sin sucursal» exige TODAS; la lista trae solo los que se ven). Los importes salen SOLO si la consulta que envuelve esta lectura exigió `costos.ver` (`conImportes`); sin ellos nada de dinero viaja.
  */
 
 const directorio = crearDirectorioDePartes();
@@ -106,7 +106,7 @@ export async function listarGastosDentro(
   contexto: ContextoOperativo,
   entrada: EntradaDeListarGastos,
 ): Promise<RLectura<PaginaDe<GastoDeLista>>> {
-  // Con alcance acotado la lista trae solo los gastos cuya imputación cae TODA dentro del alcance (GS-3); «sin sucursal» exige TODAS y una lista vacía no ve ninguno.
+  // Con alcance acotado la lista trae los gastos cuya imputación vigente toca AL MENOS UNA sucursal del alcance (ver, DEC-COM-177); «sin sucursal» exige TODAS y una lista vacía no ve ninguno.
   const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
   let despuesDe: { fechaNegocio: string; id: string } | null = null;
   if (entrada.despuesDe !== undefined) {
@@ -161,11 +161,11 @@ export async function fichaDeGastoDentro(
   const { empresaId } = contexto;
   const gasto = await tx.gastos.periodoDe(empresaId, entrada.comprobanteId);
   if (gasto === null) return ok(null);
-  // El alcance de un gasto es el de su imputación (GS-3): se mira ANTES de leer nada más.
+  // Ver un gasto exige TODAS o al menos una sucursal de su imputación vigente (DEC-COM-177): se mira ANTES de leer nada más.
   const vigente = await tx.gastos.imputacionVigenteDe(empresaId, entrada.comprobanteId);
   const imputaciones = vigente.filas;
   const alcanceDeQuienMira = await tx.autorizacion.sucursalesDelActor(contexto);
-  if (!alcanzaAlGasto(alcanceDeQuienMira, imputaciones)) {
+  if (!alcanzaParaVerElGasto(alcanceDeQuienMira, imputaciones)) {
     return err("SUCURSAL_FUERA_DE_ALCANCE");
   }
   const c = await tx.comprobantesDeProveedor.obtener(empresaId, entrada.comprobanteId);
@@ -225,7 +225,7 @@ export async function fichaDeGastoDentro(
       importe: importeDe(i.sucursalId),
     })),
     ajusteVigente: vigente.ajusteNumero,
-    // La historia: la imputación original (número 0) y cada ajuste, del primero al último; nada se borra. Se muestra cada versión que quien mira alcanza entera (DEC-COM-037): una anterior con una sucursal fuera de su alcance no sale.
+    // La historia: la imputación original (número 0) y cada ajuste, del primero al último; nada se borra. Se muestra cada versión que quien mira podría ver (DEC-COM-177: toca al menos una sucursal de su alcance); una anterior sin ninguna de sus sucursales no sale.
     historial: [
       {
         numero: 0,
@@ -244,7 +244,7 @@ export async function fichaDeGastoDentro(
         registradoEn: a.registradoEn.toISOString(),
         imputaciones: a.filas.map((i) => ({ sucursalId: i.sucursalId, porcentaje: i.porcentaje })),
       })),
-    ].filter((h) => alcanzaAlGasto(alcanceDeQuienMira, h.imputaciones)),
+    ].filter((h) => alcanzaParaVerElGasto(alcanceDeQuienMira, h.imputaciones)),
     totales: conImportes
       ? {
           netoGravado: c.netoGravado,
