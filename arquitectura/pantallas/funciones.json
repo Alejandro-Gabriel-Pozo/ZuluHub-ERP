@@ -1882,6 +1882,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon"
     },
+    "salon.agregarPromocionAlPedido": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E8 combos, PR 4 (15/12/2026): vender una promoción en la mesa se construye en el servidor antes que la hoja de elecciones del salón (Padre: T10 cubre solo la venta rápida).",
+      "tramo": "E8: hoja de elecciones de la promoción en el salón, tramo aparte después de T10.",
+      "vence": "2027-03-10"
+    },
     "salon.anularItemEnviado": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/comandas"

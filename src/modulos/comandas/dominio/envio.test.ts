@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+  LARGO_MAXIMO_DE_UN_DETALLE_DE_COCINA,
+  MAXIMO_DE_DETALLES_DE_COCINA,
+} from "../../../primitivas/texto/detalle-de-cocina";
+import {
   decidirCambiarSalida,
   estadoDeLineaDeComanda,
   nombreDeImpresora,
+  detalleDeCocinaDeConjunto,
   nombreParaLaCocina,
+  type UnidadParaLaCocina,
   puedeCobrarse,
   rotuloDeEnvio,
   seleccionarParaElEnvio,
@@ -116,5 +122,69 @@ describe("nombreParaLaCocina (CYN 72)", () => {
       "Medallón",
     );
     expect(nombreParaLaCocina({ nombreDeCocina: null, descripcion: "Bife" })).toBe("Bife");
+  });
+});
+
+describe("detalleDeCocinaDeConjunto (E8 §6.2)", () => {
+  const u = (nombre: string, extras: Partial<UnidadParaLaCocina> = {}): UnidadParaLaCocina => ({
+    nombreDeCocina: null,
+    descripcion: nombre,
+    medida: null,
+    opciones: [],
+    ...extras,
+  });
+
+  it("un texto por componente, en el orden sellado, con el nombre de cocina y la medida y las opciones entre paréntesis", () => {
+    expect(
+      detalleDeCocinaDeConjunto([
+        u("Hamburguesa Barbacoa", { nombreDeCocina: "Burger BBQ" }),
+        u("Pechuga grillada", { opciones: ["Papas fritas", "Sin sal"] }),
+        u("Café con leche", { medida: "Mediano", opciones: ["Sin azúcar"] }),
+        u("Agua sin gas"),
+      ]),
+    ).toEqual([
+      "Burger BBQ",
+      "Pechuga grillada (Papas fritas, Sin sal)",
+      "Café con leche (Mediano, Sin azúcar)",
+      "Agua sin gas",
+    ]);
+  });
+
+  it("los componentes iguales van juntos con su cantidad, en el lugar del primero; distintos por una opción no se juntan", () => {
+    expect(
+      detalleDeCocinaDeConjunto([
+        u("Gaseosa"),
+        u("Pechuga grillada"),
+        u("Gaseosa"),
+        u("Gaseosa", { opciones: ["Con hielo"] }),
+      ]),
+    ).toEqual(["2 x Gaseosa", "Pechuga grillada", "Gaseosa (Con hielo)"]);
+  });
+
+  it("un texto que no entra en el largo de la base (dejando lugar a la cantidad) sale con el nombre solo", () => {
+    const opcion = "o".repeat(LARGO_MAXIMO_DE_UN_DETALLE_DE_COCINA);
+    const justo = "a".repeat(
+      LARGO_MAXIMO_DE_UN_DETALLE_DE_COCINA - "180 x ".length - " (b)".length,
+    );
+    expect(
+      detalleDeCocinaDeConjunto([
+        u("Plato", { opciones: [opcion] }),
+        u(justo, { opciones: ["b"] }),
+      ]),
+    ).toEqual(["Plato", `${justo} (b)`]);
+    expect(detalleDeCocinaDeConjunto([u(`${justo}c`, { opciones: ["b"] })])).toEqual([`${justo}c`]);
+  });
+
+  it("nunca más textos de los que admite la base por renglón", () => {
+    const muchos = Array.from({ length: MAXIMO_DE_DETALLES_DE_COCINA + 3 }, (_, i) =>
+      u(`Plato ${i}`),
+    );
+    const detalle = detalleDeCocinaDeConjunto(muchos);
+    expect(detalle).toHaveLength(MAXIMO_DE_DETALLES_DE_COCINA);
+    expect(detalle[0]).toBe("Plato 0");
+  });
+
+  it("sin componentes no hay detalle", () => {
+    expect(detalleDeCocinaDeConjunto([])).toEqual([]);
   });
 });

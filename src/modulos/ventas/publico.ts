@@ -44,6 +44,11 @@ export {
   type EntradaDeAgregarLinea,
   type SalidaDeAgregarLinea,
 } from "./casos-de-uso/agregar-linea";
+// E8: la línea de un combo (promoción), para el salón; y sus sellos, para la comanda.
+export {
+  agregarLineaDeConjuntoEnTx,
+  type EntradaDeAgregarLineaDeConjunto,
+} from "./casos-de-uso/agregar-linea-de-conjunto";
 export {
   agregarLineaConPeriodoEnTx,
   type EntradaDeAgregarLineaConPeriodo,
@@ -147,6 +152,7 @@ export {
 } from "./persistencia/repositorio-de-cuentas";
 export {
   crearRepositorioDeLineasDeConjunto,
+  type LineaDeConjuntoSellada,
   type RepositorioDeLineasDeConjunto,
 } from "./persistencia/repositorio-de-lineas-de-conjunto";
 export {

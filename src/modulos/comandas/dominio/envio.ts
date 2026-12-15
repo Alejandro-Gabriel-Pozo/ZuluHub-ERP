@@ -1,4 +1,8 @@
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import {
+  LARGO_MAXIMO_DE_UN_DETALLE_DE_COCINA,
+  MAXIMO_DE_DETALLES_DE_COCINA,
+} from "../../../primitivas/texto/detalle-de-cocina";
 import { textoDeUnaLineaDesdeTexto } from "../../../primitivas/texto/texto-de-una-linea";
 
 /**
@@ -121,4 +125,39 @@ export function nombreDeImpresora(
     exigirUnaLetra: true,
   });
   return r.ok ? ok(r.valor) : err("NOMBRE_DE_IMPRESORA_INVALIDO");
+}
+
+/** Una unidad sellada de un combo, con lo que la cocina tiene que leer (0181): su nombre de cocina o comercial, la medida y las opciones. */
+export type UnidadParaLaCocina = Readonly<{
+  nombreDeCocina: string | null;
+  descripcion: string;
+  medida: string | null;
+  opciones: readonly string[];
+}>;
+
+/** Lo que ocupa como mucho el prefijo de cantidad de un componente repetido («180 x »): una línea de combo tiene a lo sumo 20 lugares de 9 unidades. */
+const LARGO_DEL_PREFIJO_DE_CANTIDAD = "180 x ".length;
+
+/**
+ * El detalle de cocina de la línea de un combo (E8 §6.2): un texto por componente, en el orden sellado `(posición, unidad)`, con el nombre para la cocina y, entre
+ * paréntesis, la medida y las opciones («Pechuga grillada (Papas fritas)»); los componentes iguales van juntos con su cantidad («2 x Gaseosa 500 ml»). Lee solo lo
+ * sellado: reimprimir sale idéntico. SUPUESTO (DEC-COM-177): la forma del texto; un texto que no entra en el largo de la base sale con el nombre solo, y más de
+ * `MAXIMO_DE_DETALLES_DE_COCINA` componentes distintos no caben en un renglón (el combo más grande posible no llega). Previene: un combo que la cocina recibe sin saber
+ * qué preparar.
+ */
+export function detalleDeCocinaDeConjunto(unidades: readonly UnidadParaLaCocina[]): string[] {
+  const cuantos = new Map<string, number>();
+  for (const u of unidades) {
+    const nombre = nombreParaLaCocina(u);
+    const extras = [...(u.medida === null ? [] : [u.medida]), ...u.opciones];
+    const completo = extras.length === 0 ? nombre : `${nombre} (${extras.join(", ")})`;
+    const texto =
+      completo.length <= LARGO_MAXIMO_DE_UN_DETALLE_DE_COCINA - LARGO_DEL_PREFIJO_DE_CANTIDAD
+        ? completo
+        : nombre;
+    cuantos.set(texto, (cuantos.get(texto) ?? 0) + 1);
+  }
+  return [...cuantos]
+    .map(([texto, n]) => (n === 1 ? texto : `${n} x ${texto}`))
+    .slice(0, MAXIMO_DE_DETALLES_DE_COCINA);
 }
