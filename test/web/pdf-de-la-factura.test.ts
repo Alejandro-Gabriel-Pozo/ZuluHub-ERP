@@ -105,9 +105,10 @@ function datosObligatorios(m: Modelo): readonly (readonly [string, string])[] {
     ["fecha de emisión", formatearFecha(m.fiscal.fecha)],
     ["CAE", m.fiscal.cae],
     ["vencimiento del CAE", formatearFecha(m.fiscal.caeVence)],
-    ["receptor", m.receptor.nombre ?? m.receptor.leyenda ?? "Consumidor Final"],
+    ["receptor", m.receptor.nombre ?? "Consumidor Final"],
     ["total", `Total ${formatearImporte(m.totales.total)}`],
   ];
+  if (m.receptor.leyenda !== undefined) datos.push(["leyenda del receptor", m.receptor.leyenda]);
   if (e.iibbNumero !== null) datos.push(["ingresos brutos", e.iibbNumero]);
   if (m.sucursal !== undefined) datos.push(["nombre de la sucursal", m.sucursal.nombre]);
   if (m.receptor.leyendaDeCondicion !== undefined) {
@@ -341,7 +342,7 @@ describe("mutaciones: si el PDF pierde un dato, la comprobación lo detecta", ()
       "receptor",
       m,
       (h: HojaParaElPdf) => ({ receptor: h.receptor.filter(sin("A CONSUMIDOR FINAL")) }),
-      "receptor",
+      "leyenda del receptor",
     ],
     ["leyenda de homologación", m, () => ({ leyendas: [] }), "leyenda de homologación"],
     ["transparencia fiscal", m, () => ({ transparencia: null }), "transparencia fiscal: título"],
