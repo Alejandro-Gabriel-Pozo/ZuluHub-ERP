@@ -1383,6 +1383,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/facturacion/comprobantes"
     },
+    "fiscal.diagnosticarActivacion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "PR1 de «Activar facturación» (DEC-FIS-049, 15/12/2026): el diagnóstico de los tres pasos es solo servidor; la pantalla es el PR2 con los textos y la maqueta aprobados.",
+      "tramo": "PR2: pantalla «Activar facturación» enganchada al botón «Pasar a producción» (ruta /configuracion-fiscal/puntos-de-venta/[id]/activar).",
+      "vence": "2027-02-26"
+    },
     "fiscal.discriminaIvaAlEmitir": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/facturacion/comprobantes"

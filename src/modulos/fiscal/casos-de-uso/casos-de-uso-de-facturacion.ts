@@ -1,5 +1,6 @@
 import type { DependenciasDeFacturacion } from "./contrato-de-facturacion";
 import type { DECLARACIONES_DE_FACTURACION } from "./declaraciones-de-facturacion";
+import { armarDiagnosticarActivacion } from "./diagnosticar-activacion";
 import { armarDescartarComprobante, armarReintentarComprobante } from "./descartar-y-reintentar";
 import {
   armarEmitirComprobanteManual,
@@ -30,6 +31,7 @@ export function crearCasosDeUsoDeFacturacion(dependencias: DependenciasDeFactura
     reintentarComprobante: armarReintentarComprobante(dependencias),
     resincronizarSerie: armarResincronizarSerie(dependencias),
     cambiarAmbienteDePuntoDeVenta: armarCambiarAmbienteDePuntoDeVenta(dependencias),
+    diagnosticarActivacion: armarDiagnosticarActivacion(dependencias),
     validarComprobante: armarValidarComprobante(dependencias),
     reconciliarComprobantes: armarReconciliarComprobantes(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES_DE_FACTURACION, unknown>;

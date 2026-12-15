@@ -192,6 +192,8 @@ export class EmisionFalsa implements EmisionElectronica {
   consultaCaida = false;
   /** Con `true`, `puntosDeVenta` responde que el servicio no está disponible. */
   puntosDeVentaCaido = false;
+  /** Con un error, `puntosDeVenta` responde ese error (con su `causa`): para probar cada falla que distingue el servicio real. Tiene prioridad sobre `puntosDeVentaCaido`. */
+  puntosDeVentaConError: ErrorDeEmision | null = null;
   /** Cada consulta de los puntos de venta, con la CUIT que se pidió, en orden. */
   readonly consultasDePuntosDeVenta: Cuit[] = [];
 
@@ -243,6 +245,8 @@ export class EmisionFalsa implements EmisionElectronica {
 
   puntosDeVenta(cuit: Cuit): Promise<Resultado<readonly PuntoDeVentaDeArca[], ErrorDeEmision>> {
     this.consultasDePuntosDeVenta.push(cuit);
+    if (this.puntosDeVentaConError !== null)
+      return Promise.resolve(err(this.puntosDeVentaConError));
     if (this.puntosDeVentaCaido) {
       return Promise.resolve(
         err({ codigo: "SERVICIO_NO_DISPONIBLE", detalle: "servicio caído (falso)" }),
