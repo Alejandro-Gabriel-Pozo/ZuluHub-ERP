@@ -1,0 +1,60 @@
+import { z } from "zod";
+import type { EntradaDeCrearConjunto } from "../modulos/catalogo/publico";
+import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
+import { identificador, leer, texto } from "./entradas-de-facturacion";
+
+/**
+ * La entrada de «Nueva promoción» (E8-T10): de lo que manda la pantalla a lo que acepta `crearConjunto`. Pura: sin base ni servidor.
+ *
+ * Lista de permitidos (CLAUDE.md, «todo nace cerrado»): del pedido solo se leen las claves de este esquema; la empresa, la persona y el precio de la sucursal no viajan (los pone el
+ * servidor), y un lugar de otro tipo (`ELECCION_EN_LISTA`, que es de otra pantalla) o con una clave de más se rechaza entero. Los topes son de seguridad (el servidor vuelve a validar
+ * todo contra la base y el dominio: 20 lugares, 50 platos por lista, 10 medidas, 20 opciones por plato). Los tres identificadores son la clave de idempotencia del alta: repetir el mismo
+ * pedido devuelve la promoción ya creada. Chequeo: `test/web/entradas-de-promocion.test.ts`.
+ */
+
+const PLATO = z
+  .object({
+    productoId: identificador,
+    varianteOpcionId: identificador.nullable(),
+    opcionIds: z.array(identificador).max(20),
+    medidas: z.array(identificador).max(10),
+  })
+  .strict();
+
+const LUGAR = z.discriminatedUnion("tipo", [
+  z
+    .object({
+      tipo: z.literal("FIJO"),
+      cantidad: z.number(),
+      productoId: identificador,
+      varianteOpcionId: identificador.nullable(),
+    })
+    .strict(),
+  z
+    .object({
+      tipo: z.literal("ELECCION_EN_SECCION"),
+      cantidad: z.number(),
+      seccionDeCartaId: identificador,
+      platos: z.array(PLATO).max(50),
+    })
+    .strict(),
+]);
+
+const FORMA_DEL_PEDIDO = z
+  .object({
+    id: identificador,
+    precioId: identificador,
+    versionId: identificador,
+    nombre: texto,
+    precio: texto,
+    componentes: z.array(LUGAR).min(1).max(20),
+  })
+  .strict();
+
+/** El pedido, o `"PEDIDO_INVALIDO"` si no tiene la forma pedida (sin decir cuál campo ni el valor recibido). */
+export function leerElPedidoDePromocion(
+  crudo: unknown,
+): Resultado<EntradaDeCrearConjunto, "PEDIDO_INVALIDO"> {
+  const forma = leer(FORMA_DEL_PEDIDO, crudo);
+  return forma.ok ? ok(forma.valor) : err("PEDIDO_INVALIDO");
+}

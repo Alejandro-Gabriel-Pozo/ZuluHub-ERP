@@ -388,5 +388,11 @@
     "apps/web/ui/plantillas/catalogo/CamposDeAltaRapida.cliente.tsx",
     "apps/web/ui/plantillas/catalogo/modelo-de-carga-rapida.ts",
     "apps/web/ui/plantillas/catalogo/modelo-de-alta-rapida.ts"
+  ],
+  "test/web/ficha-de-nueva-promocion.test.ts": [
+    "apps/web/app/s/app/(operacion)/catalogo/promociones/nueva/**",
+    "apps/web/app/s/app/acciones-de-promociones.ts",
+    "apps/web/servidor/promociones.ts",
+    "apps/web/ui/plantillas/promociones/*"
   ]
 }

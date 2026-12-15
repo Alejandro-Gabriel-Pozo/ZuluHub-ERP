@@ -1,0 +1,140 @@
+import { describe, expect, it } from "vitest";
+import { errorDeCodigo } from "../capacidades/experiencia/respuesta";
+import type { ContextoOperativo } from "../contexto/contexto";
+import { err, ok } from "../primitivas/resultado/resultado";
+import { crearLaPromocion, type DependenciasDePromocionesWeb } from "./promociones-web";
+
+/**
+ * «Nueva promoción» con el módulo simulado: qué pide la composición, qué le pasa al caso de uso y qué sale hacia la pantalla en cada resultado. Contra la base real,
+ * `test/integracion/promociones-web.test.ts`.
+ */
+const U1 = "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b";
+const U2 = "1c0a7b2f-3d4e-4f60-9b8c-0d1e2f3a4b5c";
+const U3 = "2d1b8c3a-4e5f-4071-8c9d-1e2f3a4b5c6d";
+const U4 = "3e2c9d4b-5f60-4182-9dae-2f3a4b5c6d7e";
+const contexto = { empresaId: "e1" } as unknown as ContextoOperativo;
+
+const PEDIDO = {
+  id: U1,
+  precioId: U2,
+  versionId: U3,
+  nombre: "Menú ejecutivo",
+  precio: "11000.50",
+  componentes: [
+    { tipo: "FIJO", cantidad: 1, productoId: U4, varianteOpcionId: null },
+    {
+      tipo: "ELECCION_EN_SECCION",
+      cantidad: 2,
+      seccionDeCartaId: U4,
+      platos: [{ productoId: U1, varianteOpcionId: null, opcionIds: [U2], medidas: [U3, U4] }],
+    },
+  ],
+};
+
+const montar = (
+  resultado: () => unknown = () => ok({ productoId: U1, version: 1, yaExistia: false }),
+) => {
+  const llamadas: unknown[] = [];
+  const registrados: string[] = [];
+  const d = {
+    casosDeUsoDeCatalogo: () => ({
+      crearConjunto: (_c: unknown, entrada: unknown) => {
+        llamadas.push(entrada);
+        return Promise.resolve(resultado());
+      },
+    }),
+    respuesta: { registrar: (detalle: string) => registrados.push(detalle) },
+  } as unknown as DependenciasDePromocionesWeb;
+  return { d, llamadas, registrados };
+};
+const GENERICO = { ok: false, error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA") };
+
+describe("crearLaPromocion", () => {
+  it("manda al caso de uso exactamente lo pedido y devuelve la promoción y si ya existía", async () => {
+    const { d, llamadas } = montar();
+    expect(await crearLaPromocion(d, contexto, PEDIDO)).toEqual({
+      ok: true,
+      dato: { productoId: U1, yaExistia: false },
+    });
+    expect(llamadas).toEqual([PEDIDO]);
+    const repetida = montar(() => ok({ productoId: U1, version: 1, yaExistia: true }));
+    expect(await crearLaPromocion(repetida.d, contexto, PEDIDO)).toEqual({
+      ok: true,
+      dato: { productoId: U1, yaExistia: true },
+    });
+  });
+
+  it("lista de permitidos: una clave de más, un tipo de lugar que no es de esta pantalla, un id que no es uuid o una forma rota salen como el genérico sin llamar al caso de uso", async () => {
+    const malos: unknown[] = [
+      null,
+      "texto",
+      [],
+      { ...PEDIDO, empresaId: "otra" },
+      { ...PEDIDO, id: "no-es-uuid" },
+      { ...PEDIDO, componentes: [] },
+      { ...PEDIDO, componentes: Array.from({ length: 21 }, () => PEDIDO.componentes[0]) },
+      { ...PEDIDO, componentes: [{ tipo: "ELECCION_EN_LISTA", cantidad: 1, platos: [] }] },
+      { ...PEDIDO, componentes: [{ ...PEDIDO.componentes[0], sobra: 1 }] },
+      { ...PEDIDO, componentes: [{ ...PEDIDO.componentes[0], cantidad: "1" }] },
+      { ...PEDIDO, precio: 11000 },
+      { ...PEDIDO, nombre: "x".repeat(1001) },
+      { ...PEDIDO, componentes: [{ tipo: "FIJO", cantidad: 1, productoId: U1 }] },
+    ];
+    for (const malo of malos) {
+      const { d, llamadas } = montar();
+      expect(await crearLaPromocion(d, contexto, malo), JSON.stringify(malo)).toEqual(GENERICO);
+      expect(llamadas).toEqual([]);
+    }
+  });
+
+  it("un rechazo de negocio es el genérico: del contenido (objeto del dominio), del permiso o de la perilla", async () => {
+    for (const rechazo of [
+      { codigo: "CANDIDATO_INVALIDO", posicion: 1, productoId: U1, causa: "NO_EXISTE" },
+      { codigo: "COMPONENTE_INVALIDO", posicion: 1, causa: "NO_SE_VENDE" },
+      { codigo: "DEMASIADOS_LUGARES" },
+      "ID_REUTILIZADO",
+      "FUNCION_NO_INCLUIDA",
+    ]) {
+      const { d, registrados } = montar(() => err(rechazo));
+      expect(await crearLaPromocion(d, contexto, PEDIDO), JSON.stringify(rechazo)).toEqual(
+        GENERICO,
+      );
+      expect(registrados).toEqual([]);
+    }
+  });
+
+  it("sin permiso sale con el motivo del guard (su texto ya está aprobado) y un precio inválido con el suyo, sobre el campo precio", async () => {
+    const sinPermiso = montar(() => err("SIN_PERMISO"));
+    expect(JSON.stringify(await crearLaPromocion(sinPermiso.d, contexto, PEDIDO))).toContain(
+      "SIN_PERMISO",
+    );
+    const precio = montar(() => err("PRECIO_INVALIDO"));
+    expect(await crearLaPromocion(precio.d, contexto, PEDIDO)).toMatchObject({
+      ok: false,
+      error: { codigo: "CATALOGO_PRECIO_INVALIDO", campo: "precio" },
+    });
+  });
+
+  it("un nombre repetido tiene su texto propio, apuntando al campo nombre", async () => {
+    const { d } = montar(() => err("PRODUCTO_DUPLICADO"));
+    expect(await crearLaPromocion(d, contexto, PEDIDO)).toMatchObject({
+      ok: false,
+      error: { codigo: "CATALOGO_NOMBRE_REPETIDO", campo: "nombre" },
+    });
+  });
+
+  it("un fallo inesperado (excepción o defecto de la base) sale sin detalle y con referencia, y el detalle va al registro del servidor", async () => {
+    const roto = montar(() => {
+      throw new Error("conexión caída con secreto");
+    });
+    const r = await crearLaPromocion(roto.d, contexto, PEDIDO);
+    expect(r.ok).toBe(false);
+    expect(JSON.stringify(r)).not.toContain("secreto");
+    expect(roto.registrados).toHaveLength(1);
+    expect(roto.registrados[0]).toContain("secreto");
+    const defecto = montar(() => err("ERROR_DE_LA_BASE_NO_TRADUCIDO"));
+    const r2 = await crearLaPromocion(defecto.d, contexto, PEDIDO);
+    expect(r2.ok).toBe(false);
+    expect(defecto.registrados).toHaveLength(1);
+  });
+});
