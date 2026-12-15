@@ -16,7 +16,7 @@ import { formatearPuntoDeVenta } from "../../patrones/formato-fiscal";
  * Lo que entrega el diagnóstico del servidor (`DiagnosticoDeActivacionParaLaPantalla` de la composición), sin importarlo: la UI no importa la
  * composición. Solo nombres: ninguna credencial de acceso, certificado ni texto de ARCA.
  */
-export type PasoDeActivacionParaLaPantalla = Readonly<{
+type PasoDeActivacionParaLaPantalla = Readonly<{
   paso: "CERTIFICADO" | "SERVICIO" | "PUNTO_DE_VENTA";
   estado: "LISTO" | "FALLA" | "PENDIENTE";
   motivo:
