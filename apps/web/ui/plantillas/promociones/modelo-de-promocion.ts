@@ -1,5 +1,3 @@
-import type { ProductoParaVender } from "../../../../../src/modulos/catalogo/publico";
-
 /**
  * El modelo de «Nueva promoción» (E8-T10; maqueta «Armar promoción por secciones», aprobada por el dueño el 15/12/2026): lo que la persona marca (secciones enteras o platos sueltos, con
  * su medida, sus opciones ya decididas y su cantidad) y cómo eso se convierte en los lugares que el servidor guarda. PURO: sin React ni servidor. Qué es válido (que el plato exista, se
@@ -16,6 +14,28 @@ import type { ProductoParaVender } from "../../../../../src/modulos/catalogo/pub
 
 /** La ruta de «Nueva promoción»: se llega por la fila «Promociones» del menú de Catálogo. */
 export const RUTA_DE_NUEVA_PROMOCION = "/catalogo/promociones/nueva";
+
+/**
+ * Un plato como lo entrega la lectura de la venta rápida (`cargarVentaRapida`; la misma forma, sin importar de dónde venga: la pantalla no importa módulos). Solo lo que esta pantalla usa:
+ * su sección, su precio, sus medidas con precio y sus grupos de opciones.
+ */
+export type ProductoParaArmar = Readonly<{
+  id: string;
+  nombre: string;
+  seccionId: string | null;
+  precio: Readonly<
+    { tipo: "BASE"; importe: string } | { tipo: "SEGUN_MEDIDA" } | { tipo: "SIN_PRECIO" }
+  >;
+  variante: Readonly<{
+    opciones: readonly Readonly<{ id: string; nombre: string; precio: string }>[];
+  }> | null;
+  grupos: readonly Readonly<{
+    id: string;
+    clase: "INCLUIDA" | "ADICIONAL";
+    nombre: string;
+    opciones: readonly Readonly<{ id: string; nombre: string }>[];
+  }>[];
+}>;
 
 /** La cantidad de un lugar: de 1 a 9 (`componente_cantidad_ck`; el servidor la vuelve a validar). */
 export const CANTIDAD_MINIMA = 1;
@@ -50,7 +70,7 @@ export type EstadoDeLaPromocion = Readonly<{
 /** Lo que la pantalla sabe de la carta: las secciones y los platos que se ofrecen (los de la venta rápida: el mismo origen, una regla). */
 export type CartaParaArmar = Readonly<{
   secciones: readonly Readonly<{ id: string; nombre: string }>[];
-  productos: readonly ProductoParaVender[];
+  productos: readonly ProductoParaArmar[];
 }>;
 
 export const estadoInicial = (): EstadoDeLaPromocion => ({ nombre: "", precio: "", secciones: {} });
@@ -207,7 +227,7 @@ export const fijarOpcion = (
 export const faltaLaMedida = (
   e: EstadoDeLaPromocion,
   seccionId: string,
-  producto: ProductoParaVender,
+  producto: ProductoParaArmar,
 ): boolean => {
   const s = seccionDe(e, seccionId);
   const marcado = s.platos[producto.id];
@@ -216,17 +236,17 @@ export const faltaLaMedida = (
   );
 };
 
-const gruposIncluidos = (p: ProductoParaVender) => p.grupos.filter((g) => g.clase === "INCLUIDA");
+const gruposIncluidos = (p: ProductoParaArmar) => p.grupos.filter((g) => g.clase === "INCLUIDA");
 
 /** Las opciones ya decididas de un plato (las de grupos de incluidas que existen, sin las «sin elegir»), en el orden de los grupos. */
-const opcionesDecididas = (p: ProductoParaVender, marcado: PlatoMarcado): string[] =>
+const opcionesDecididas = (p: ProductoParaArmar, marcado: PlatoMarcado): string[] =>
   gruposIncluidos(p).flatMap((g) => {
     const o = marcado.opciones[g.id];
     return o !== undefined && g.opciones.some((x) => x.id === o) ? [o] : [];
   });
 
 /** El plato tal como lo guarda la promoción. Una sola medida va fija; dos o más las elige quien vende. */
-const platoDelPedido = (p: ProductoParaVender, m: PlatoMarcado) => ({
+const platoDelPedido = (p: ProductoParaArmar, m: PlatoMarcado) => ({
   productoId: p.id,
   varianteOpcionId: m.medidas.length === 1 ? (m.medidas[0] ?? null) : null,
   opcionIds: opcionesDecididas(p, m),
@@ -252,7 +272,7 @@ export type LugarDelPedido =
 /** Un solo plato con cantidad: fijo si no lleva opciones ni dos o más medidas; si no, una lista de ese plato. */
 function lugarDeUnPlato(
   seccionId: string,
-  producto: ProductoParaVender,
+  producto: ProductoParaArmar,
   marcado: PlatoMarcado,
   cantidad: number,
 ): LugarDelPedido {
@@ -324,7 +344,7 @@ export type RenglonDelResumen = Readonly<{
 const parteDe = (
   e: EstadoDeLaPromocion,
   seccionId: string,
-  p: ProductoParaVender,
+  p: ProductoParaArmar,
 ): ParteDelResumen => {
   const m = seccionDe(e, seccionId).platos[p.id] ?? PLATO_NUEVO;
   const nombresDeMedidas = (p.variante?.opciones ?? [])

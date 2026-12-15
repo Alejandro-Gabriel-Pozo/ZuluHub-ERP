@@ -1,6 +1,5 @@
 "use client";
 
-import type { ProductoParaVender } from "../../../../../src/modulos/catalogo/publico";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Casilla } from "../../componentes/Casilla";
 import { Icono } from "../../iconos/Icono";
@@ -16,6 +15,7 @@ import {
   type CartaParaArmar,
   type EstadoDeLaPromocion,
   type ModoDeLaSeccion,
+  type ProductoParaArmar,
 } from "./modelo-de-promocion";
 import estilos from "./PantallaDePromocion.module.css";
 import type { TextosDePromocion } from "./textos-de-promocion";
@@ -94,7 +94,7 @@ function ConfiguracionDelPlato({
   cambios,
   deshabilitado,
 }: Readonly<{
-  producto: ProductoParaVender;
+  producto: ProductoParaArmar;
   seccionId: string;
   estado: EstadoDeLaPromocion;
   carta: CartaParaArmar;

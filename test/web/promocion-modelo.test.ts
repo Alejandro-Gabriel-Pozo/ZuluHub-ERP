@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ProductoParaVender } from "../../src/modulos/catalogo/publico";
+import type { ProductoParaArmar } from "../../apps/web/ui/plantillas/promociones/modelo-de-promocion";
 import {
   alternarMedida,
   alternarPlato,
@@ -22,39 +22,26 @@ import {
 const plato = (
   id: string,
   seccionId: string,
-  cambios: Partial<ProductoParaVender> = {},
-): ProductoParaVender => ({
+  cambios: Partial<ProductoParaArmar> = {},
+): ProductoParaArmar => ({
   id,
   nombre: id,
-  codigo: null,
-  codigoDeBarras: null,
   seccionId,
-  unidadDeVentaId: "UNIDAD",
-  pasoMinimo: "1",
-  porcionesOfrecidas: [],
   precio: { tipo: "BASE", importe: "1000" },
   variante: null,
   grupos: [],
-  familia: null,
-  nombreEnLaFamilia: null,
-  posicionEnLaFamilia: null,
   ...cambios,
 });
 const medidas = (...ids: string[]) => ({
-  grupoId: "g-medida",
-  nombre: "Tamaño",
-  esTamano: true,
   opciones: ids.map((id) => ({ id, nombre: id.toUpperCase(), precio: "100" })),
 });
 const guarnicion = {
   id: "g-gu",
   clase: "INCLUIDA" as const,
   nombre: "Guarnición",
-  obligatorio: false,
-  admiteVarias: false,
   opciones: [
-    { id: "fritas", nombre: "Papas fritas", recargo: "0" },
-    { id: "pure", nombre: "Puré", recargo: "0" },
+    { id: "fritas", nombre: "Papas fritas" },
+    { id: "pure", nombre: "Puré" },
   ],
 };
 const adicional = { ...guarnicion, id: "g-ad", clase: "ADICIONAL" as const };
