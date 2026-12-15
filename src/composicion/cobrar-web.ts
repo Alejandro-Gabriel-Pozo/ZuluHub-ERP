@@ -40,7 +40,9 @@ export type DependenciasDeCobrarWeb = Readonly<{
 
 type Importe = Readonly<{ moneda: string; monto: string }>;
 
-export { sinAusentes } from "./sin-ausentes";
+import { sinAusentes } from "./sin-ausentes";
+
+export { sinAusentes };
 const importe = (i: Importe): Importe => ({ moneda: i.moneda, monto: i.monto });
 
 // ---------------------------------------------------------------------------------------------------------------
