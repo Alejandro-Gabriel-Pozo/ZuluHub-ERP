@@ -37,17 +37,6 @@ export type TablasDeConjuntos = {
     orden: number;
     variante_opcion_id: string | null;
     opciones_predefinidas: number;
-    /** 0189: cuántas medidas ofrece el plato para que elija el cliente (0 = la fija `variante_opcion_id` o no tiene). */
-    medidas: Generated<number>;
-    creado_en: Generated<Date>;
-  };
-  medida_de_candidato: {
-    empresa_id: string;
-    version_id: string;
-    posicion: number;
-    producto_id: string;
-    variante_opcion_id: string;
-    orden: number;
     creado_en: Generated<Date>;
     /** 0189: cuántas medidas ofrece el plato para que elija el cliente (0 = la fija `variante_opcion_id` o no tiene). Va después de `creado_en`: la migración la agrega al final. */
     medidas: Generated<number>;
@@ -103,16 +92,6 @@ export const COLUMNAS_DE_CONJUNTOS = {
     "orden",
     "variante_opcion_id",
     "opciones_predefinidas",
-    "medidas",
-    "creado_en",
-  ],
-  medida_de_candidato: [
-    "empresa_id",
-    "version_id",
-    "posicion",
-    "producto_id",
-    "variante_opcion_id",
-    "orden",
     "creado_en",
     "medidas",
   ],
