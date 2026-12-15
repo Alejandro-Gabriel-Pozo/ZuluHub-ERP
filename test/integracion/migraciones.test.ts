@@ -181,6 +181,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0179_foto_de_producto.sql",
         "0180_indices_brin_de_auditorias.sql",
         "0181_combos.sql",
+        "0188_condicion_de_venta.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -343,6 +344,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0179_foto_de_producto.sql",
           "0180_indices_brin_de_auditorias.sql",
           "0181_combos.sql",
+          "0188_condicion_de_venta.sql",
         ],
       });
     } finally {
@@ -612,6 +614,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0179_foto_de_producto.sql",
         "0180_indices_brin_de_auditorias.sql",
         "0181_combos.sql",
+        "0188_condicion_de_venta.sql",
       ]);
     } finally {
       await aparte.destruir();

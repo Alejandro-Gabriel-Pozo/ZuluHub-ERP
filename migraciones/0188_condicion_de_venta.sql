@@ -27,6 +27,7 @@
 --  V3. Inmutable sin código nuevo: `comprobante_validar_cambio` (0009) compara todo el contenido (`to_jsonb`) salvo las columnas del estado; la
 --      condición no es del estado, así que ni el dueño de la base puede cambiarla después de emitir.
 --  V4. La aplicación recibe INSERT sobre la columna (la elige quien emite) y ningún UPDATE; ya lee `comprobante` entera con el SELECT de tabla de 0009.
+--      Y EXECUTE sobre la función del CHECK (0001 quita EXECUTE a PUBLIC por defecto): sin él, ni el alta ni el cambio de estado pasan.
 
 DO $$
 BEGIN
@@ -64,4 +65,7 @@ ALTER TABLE comprobante
     version_de_representacion < 7 OR condicion_de_venta IS NOT NULL) NOT VALID;
 ALTER TABLE comprobante VALIDATE CONSTRAINT comprobante_condicion_de_venta_obligatoria_ck;
 
+-- La función la evalúa el CHECK al insertar y al mover el estado (UPDATE): quien escribe `comprobante` necesita ejecutarla (como `texto_fiscal_valido`, 0009).
+REVOKE ALL ON FUNCTION condicion_de_venta_valida(text[]) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION condicion_de_venta_valida(text[]) TO pedernal_app;
 GRANT INSERT (condicion_de_venta) ON comprobante TO pedernal_app;
