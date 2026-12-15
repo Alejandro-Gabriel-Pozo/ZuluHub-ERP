@@ -10,10 +10,15 @@ const NRO = /^[0-9]{1,5}$/;
 /** Los únicos `EmisionTipo` que se entienden: el valor entero o el primer token de «<tipo> - <texto>» (ver `emisionDe`). */
 const EMISIONES = ["CAE", "CAEA"] as const;
 /**
- * Lo permitido en un `EmisionTipo` (lista de permitidos, de 1 a 60): letras sin y con tilde, ñ, dígitos, espacio, guion y punto.
- * Es la forma que se copia al registro del servidor y la que tiene que tener el valor entero de «<tipo> - <texto>».
+ * Lo permitido en un `EmisionTipo` que se ACEPTA como «<tipo> - <texto>» (lista de permitidos, de 1 a 60): letras sin y con tilde, ñ,
+ * dígitos, espacio, guion y punto.
  */
 const FORMA_DE_EMISION_TIPO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ0-9 .-]{1,60}$/;
+/**
+ * Lo que se COPIA al registro del servidor de un `EmisionTipo` que no se entiende (lista de permitidos, de 1 a 80): lo de
+ * `FORMA_DE_EMISION_TIPO` más paréntesis, barra, coma y dos puntos, para diagnosticar sin aceptar nada más. Solo va al log.
+ */
+const FORMA_DE_EMISION_TIPO_PARA_EL_REGISTRO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ0-9 .()/,:-]{1,80}$/;
 /**
  * SUPUESTO (DEC-FIS-044), hasta tener una grabación real: «CAE - <texto>» o «CAEA - <texto>», con el primer token exacto, exactamente
  * « - » y un texto que empieza con letra o dígito (lo demás del texto lo acota `FORMA_DE_EMISION_TIPO`).
@@ -50,7 +55,7 @@ function emisionDe(recibido: string | undefined): (typeof EMISIONES)[number] | u
 /** El `EmisionTipo` recibido (recortado), saneado para el registro: si no tiene la forma permitida, un texto fijo (nunca un pedazo de la respuesta). */
 function formaDeEmisionTipo(recibido: string | undefined): string {
   const valor = recortado(recibido);
-  return FORMA_DE_EMISION_TIPO.test(valor) ? valor : EMISION_TIPO_SIN_FORMA;
+  return FORMA_DE_EMISION_TIPO_PARA_EL_REGISTRO.test(valor) ? valor : EMISION_TIPO_SIN_FORMA;
 }
 
 function aPuntoDeVenta(fila: FilaDeParametro): PuntoDeVentaDeArca | null {

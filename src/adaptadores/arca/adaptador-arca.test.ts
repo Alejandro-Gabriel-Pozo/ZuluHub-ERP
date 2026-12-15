@@ -529,7 +529,7 @@ describe("las operaciones del puerto, con las respuestas reales", () => {
       ]);
     });
 
-    it("si EmisionTipo viene con una forma inesperada, el log lleva el valor recibido SANEADO (letras con tilde y ñ, dígitos, espacio, guion y punto, hasta 60) o FORMA_INVALIDA", async () => {
+    it("si EmisionTipo viene con una forma inesperada, el log lleva el valor recibido SANEADO (letras con tilde y ñ, dígitos, espacio, guion, punto, paréntesis, barra, coma y dos puntos, hasta 80) o FORMA_INVALIDA", async () => {
       for (const [recibido, enElLog] of [
         ["cae", "cae"],
         ["CAEAX", "CAEAX"],
@@ -537,8 +537,10 @@ describe("las operaciones del puerto, con las respuestas reales", () => {
         ["CAE-Monotributo", "CAE-Monotributo"],
         ["CAEX - Régimen Simplificado Ñ v.2", "CAEX - Régimen Simplificado Ñ v.2"],
         ["CAE  -  algo", "CAE  -  algo"],
-        [`X${"y".repeat(59)}`, `X${"y".repeat(59)}`],
-        [`X${"y".repeat(60)}`, "FORMA_INVALIDA"],
+        [`X${"y".repeat(79)}`, `X${"y".repeat(79)}`],
+        [`X${"y".repeat(80)}`, "FORMA_INVALIDA"],
+        ["CAE - Factura Electrónica (Monotributo)", "CAE - Factura Electrónica (Monotributo)"],
+        ["CAE - RI/Mono, Tipo: 1", "CAE - RI/Mono, Tipo: 1"],
         ["<b>CAE</b>", "FORMA_INVALIDA"],
         ["rutas C:\\secreto", "FORMA_INVALIDA"],
         ["CAE - a_b", "FORMA_INVALIDA"],

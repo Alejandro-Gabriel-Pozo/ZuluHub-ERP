@@ -156,6 +156,7 @@ describe("EmisionTipo con otra forma: toda la respuesta es «servicio no disponi
     leer(respuestaDePtosVentaDelManual({ puntos: [{ ...habilitado, EmisionTipo }] }));
 
   const SESENTA_Y_UNO = `CAE - ${"x".repeat(55)}`;
+  const OCHENTA_Y_UNO = `CAE - ${"x".repeat(75)}`;
 
   it.each([
     ["ausente", undefined, "FORMA_INVALIDA"],
@@ -179,14 +180,30 @@ describe("EmisionTipo con otra forma: toda la respuesta es «servicio no disponi
     ["«CAE - -» (el texto no empieza con letra ni dígito)", "CAE - -", "CAE - -"],
     ["«CAE Monotributo» (sin guion)", "CAE Monotributo", "CAE Monotributo"],
     ["«X CAE - algo» (el tipo no está al principio)", "X CAE - algo", "X CAE - algo"],
-    ["de 61 caracteres", SESENTA_Y_UNO, "FORMA_INVALIDA"],
-    ["«CAE - Monotributo/RI» (barra fuera de la lista)", "CAE - Monotributo/RI", "FORMA_INVALIDA"],
-    ["«CAE - Ws_Mono» (guion bajo fuera de la lista)", "CAE - Ws_Mono", "FORMA_INVALIDA"],
+    ["de 61 caracteres (el registro copia hasta 80)", SESENTA_Y_UNO, SESENTA_Y_UNO],
+    ["de 81 caracteres", OCHENTA_Y_UNO, "FORMA_INVALIDA"],
     [
-      "«CAE - Monotributo (RI)» (paréntesis fuera de la lista)",
-      "CAE - Monotributo (RI)",
-      "FORMA_INVALIDA",
+      "«CAE - Monotributo/RI» (barra: se rechaza, el registro la copia)",
+      "CAE - Monotributo/RI",
+      "CAE - Monotributo/RI",
     ],
+    [
+      "«CAE - Factura Electrónica (Monotributo)» (paréntesis: se rechaza, el registro lo copia)",
+      "CAE - Factura Electrónica (Monotributo)",
+      "CAE - Factura Electrónica (Monotributo)",
+    ],
+    [
+      "«CAE - RI, Mono» (coma: se rechaza, el registro la copia)",
+      "CAE - RI, Mono",
+      "CAE - RI, Mono",
+    ],
+    [
+      "«CAE - Tipo: Mono» (dos puntos: se rechaza, el registro los copia)",
+      "CAE - Tipo: Mono",
+      "CAE - Tipo: Mono",
+    ],
+    ["«CAE - Mono;RI» (punto y coma fuera de las dos listas)", "CAE - Mono;RI", "FORMA_INVALIDA"],
+    ["«CAE - Ws_Mono» (guion bajo fuera de la lista)", "CAE - Ws_Mono", "FORMA_INVALIDA"],
     ["«CAE - <b>x</b>» (marcas fuera de la lista)", "CAE - <b>x</b>", "FORMA_INVALIDA"],
     [
       "«CAE - Mono\u200Btributo» (invisible fuera de la lista)",
@@ -199,8 +216,9 @@ describe("EmisionTipo con otra forma: toda la respuesta es «servicio no disponi
     expect(con(EmisionTipo)).toEqual(NO_SE_ENTIENDE_EMISION(enElDetalle));
   });
 
-  it("el texto de 61 caracteres sí tiene 61 (y el mismo de 60 se acepta)", () => {
+  it("los textos de 61 y 81 caracteres sí los tienen (y el de 61 recortado a 60 se acepta)", () => {
     expect(SESENTA_Y_UNO).toHaveLength(61);
+    expect(OCHENTA_Y_UNO).toHaveLength(81);
     expect(con(SESENTA_Y_UNO.slice(0, 60)).ok).toBe(true);
   });
 
