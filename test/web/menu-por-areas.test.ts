@@ -411,6 +411,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "catalogo.clasificacion.titulo",
       ],
       [
+        "promociones",
+        "catalogo",
+        "productos",
+        "catalogo",
+        "productos.crear",
+        "/catalogo/promociones/nueva",
+        "catalogo.promocion.menu",
+      ],
+      [
         "secciones",
         "catalogo",
         "carta",
@@ -886,6 +895,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "clientes",
     "productos",
     "clasificacion",
+    "promociones",
     "secciones",
     "familias",
     "carta-en-linea",
