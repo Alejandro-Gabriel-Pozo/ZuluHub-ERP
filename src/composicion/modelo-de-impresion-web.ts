@@ -20,6 +20,11 @@ import type { DependenciasDeFacturacionWeb } from "./facturacion-web";
 export type ModeloDeImpresionParaLaPantalla = Readonly<{
   modelo: ModeloImpreso;
   qrSvg: string;
+  /**
+   * El logo de la empresa como `data:` WebP, traído por el servidor (DEC-FIS-052), o `null` si no hay, no se pudo traer o no corresponde: la hoja sale sin logo. No es contenido del
+   * comprobante: no está en `modelo` ni cambia la versión de representación, y una reimpresión muestra el logo vigente.
+   */
+  logo: string | null;
 }>;
 
 /**
@@ -31,16 +36,33 @@ export type ModeloDeImpresionParaLaPantalla = Readonly<{
  * o el comprobante no se puede imprimir (no autorizado, versión que no se sabe dibujar, CAE inválido), sale el error del camino común: los
  * del negocio con su código y los demás como inesperado con su referencia `PD-…`, sin texto nuevo.
  */
-export function verModeloDeImpresion(
+export async function verModeloDeImpresion(
   d: DependenciasDeFacturacionWeb,
   contexto: ContextoOperativo,
   crudo: unknown,
 ): Promise<Respuesta<ModeloDeImpresionParaLaPantalla>> {
-  return accionDeWeb(
+  const respuesta = await accionDeWeb(
     d.respuesta,
     crudo,
     entradaDeVerComprobante,
     (entrada) => d.consultas().modeloDeImpresion(contexto, entrada),
-    (modelo) => ({ modelo, qrSvg: qrDeFacturaComoSvg(modelo.qr.url) }),
+    (modelo) => ({ modelo, qrSvg: qrDeFacturaComoSvg(modelo.qr.url), logo: null }),
   );
+  // El logo se trae DESPUÉS de la consulta (que ya validó permiso, empresa y sucursal) y fuera de su transacción. Sin traedor, o si falla: sin logo.
+  if (!respuesta.ok || d.logoDeImpresion === undefined) return respuesta;
+  const logo = await traerElLogo(d.logoDeImpresion, contexto, respuesta.dato.modelo.marca.logoUrl);
+  return { ...respuesta, dato: { ...respuesta.dato, logo } };
+}
+
+/** El logo, o `null` si no se pudo por cualquier motivo (también una excepción del armado del traedor): la hoja nunca se rompe por el logo. */
+async function traerElLogo(
+  traer: NonNullable<DependenciasDeFacturacionWeb["logoDeImpresion"]>,
+  contexto: ContextoOperativo,
+  logoUrl: string | null,
+): Promise<string | null> {
+  try {
+    return await traer(contexto.empresaId, logoUrl);
+  } catch {
+    return null;
+  }
 }

@@ -14,6 +14,7 @@ import { CLAVE_DE_CONDICION } from "../modelo-de-emision";
 import { documentoDe, type TipoDeDocumentoVisible } from "../modelo-del-detalle";
 import { filaDeCondicionDeVenta } from "./fila-de-condicion-de-venta";
 import { claveDelClienteSinNombre, filaDeLeyenda, leyendaAparte } from "./fila-de-leyenda";
+import { filasDelEmisor } from "./filas-del-emisor";
 import { filasDeServicio, type ServicioParaLaHoja } from "./filas-de-servicio";
 
 /**
@@ -28,7 +29,7 @@ export type FormatoDeImpresion = "A4" | "TICKET";
 type TipoDeLetra = "A" | "B" | "C";
 
 export type ComprobanteParaLaHoja = Readonly<{
-  marca: Readonly<{ nombreDeFantasia: string | null }>;
+  marca: Readonly<{ nombreDeFantasia: string | null; logo?: string }>;
   fiscal: Readonly<{
     /** «FACTURA», «NOTA DE CRÉDITO» o «NOTA DE DÉBITO»: sale del modelo y no se edita. */
     rotulo: string;
@@ -137,6 +138,8 @@ export type HojaArmada = Readonly<{
   /** Los textos legales del modelo, tal cual; vacío si no hay. */
   leyendasLegales: readonly string[];
   nombreDeFantasia: string | null;
+  /** El logo de la empresa como `data:` URI (lo trae el servidor; solo la hoja A4); `null` si no hay o el formato no lo lleva: la hoja sale sin hueco. */
+  logo: string | null;
   /** El nombre de la sucursal, tal cual (sin trim ni reformateo); `null` si el comprobante no lo trae o la regla de abajo dice que no se imprime. */
   nombreDeLaSucursal: string | null;
   emisor: readonly FilaArmada[];
@@ -340,19 +343,9 @@ export function armarLaHoja(
     leyendas: c.leyendas,
     leyendasLegales: c.leyendasLegales ?? [],
     nombreDeFantasia: c.marca.nombreDeFantasia,
+    logo: formato === "A4" ? (c.marca.logo ?? null) : null,
     nombreDeLaSucursal: nombreDeLaSucursalAImprimir(c.sucursal),
-    emisor: [
-      { rotulo: texto(d, "fiscal.pantalla.config_df_razon_social"), valor: e.razonSocial },
-      { rotulo: texto(d, "fiscal.pantalla.config_df_domicilio_fiscal"), valor: e.domicilioFiscal },
-      {
-        rotulo: texto(d, "fiscal.pantalla.config_pv_domicilio"),
-        valor: e.domicilioDelPuntoDeVenta,
-      },
-      {
-        rotulo: texto(d, "fiscal.pantalla.config_df_condicion_iva"),
-        valor: condicionVisible(d, e.condicionIva),
-      },
-    ],
+    emisor: filasDelEmisor(d, e, condicionVisible(d, e.condicionIva)),
     contacto: contactoDe(c.contacto),
     letra: c.fiscal.letra,
     codigo: `${texto(d, "fiscal.pantalla.imprimir_codigo")} ${c.fiscal.codigoDelTipo}`,

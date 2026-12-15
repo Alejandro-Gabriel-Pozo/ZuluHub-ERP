@@ -6,7 +6,7 @@ import {
   type DetalleDeComprobante,
   type PaginaDeComprobantes,
 } from "../modulos/fiscal/publico";
-import type { SucursalId } from "../primitivas/identificadores/marca";
+import type { EmpresaId, SucursalId } from "../primitivas/identificadores/marca";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { accionDeWeb } from "./accion-de-web";
@@ -48,6 +48,11 @@ export type DependenciasDeFacturacionWeb = Readonly<{
   casosDeUso: () => ReturnType<Web["casosDeUsoDeFacturacion"]>;
   consultas: () => ReturnType<Web["consultasDeFacturacion"]>;
   respuesta: DependenciasDeRespuesta;
+  /**
+   * Trae el logo de impresión (`logo-de-impresion.ts`): lo arma la aplicación con el traedor seguro y la memoria de logos. Sin esto, la hoja sale sin logo. Nunca lanza:
+   * si falla, devuelve `null`.
+   */
+  logoDeImpresion?: (empresa: EmpresaId, logoUrl: string | null) => Promise<string | null>;
 }>;
 
 /** Lee el pedido, corre el caso de uso con el contexto del servidor y traduce el resultado (ver `accion-de-web.ts`). */

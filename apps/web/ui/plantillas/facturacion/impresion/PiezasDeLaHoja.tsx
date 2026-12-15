@@ -24,6 +24,16 @@ function Fila({ fila }: Readonly<{ fila: FilaArmada }>) {
   );
 }
 
+/** Un dato del emisor: el rótulo chico arriba y el dato debajo, en una columna (maqueta aprobada, DEC-FIS-052). */
+function FilaDelEmisor({ fila }: Readonly<{ fila: FilaArmada }>) {
+  return (
+    <div className={estilos["datoApilado"]}>
+      {fila.rotulo === null ? null : <div className={estilos["rotuloChico"]}>{fila.rotulo}</div>}
+      <div>{fila.valor}</div>
+    </div>
+  );
+}
+
 export function EncabezadoDeHoja({ a }: Readonly<{ a: HojaArmada }>) {
   return (
     <header className={estilos["encabezado"]} data-medida="encabezado">
@@ -39,16 +49,27 @@ export function EncabezadoDeHoja({ a }: Readonly<{ a: HojaArmada }>) {
       ))}
       <div className={estilos["cabecera"]}>
         <div>
-          {a.nombreDeFantasia === null ? null : (
-            <div className={estilos["nombre"]}>{a.nombreDeFantasia}</div>
-          )}
-          {a.nombreDeLaSucursal === null ? null : (
-            <div className={estilos["nombre"]} data-sucursal="">
-              {a.nombreDeLaSucursal}
+          {a.logo === null &&
+          a.nombreDeFantasia === null &&
+          a.nombreDeLaSucursal === null ? null : (
+            <div className={estilos["marca"]}>
+              {a.logo === null ? null : (
+                <img className={estilos["logo"]} src={a.logo} alt="" data-logo="" />
+              )}
+              <div>
+                {a.nombreDeFantasia === null ? null : (
+                  <div className={estilos["nombre"]}>{a.nombreDeFantasia}</div>
+                )}
+                {a.nombreDeLaSucursal === null ? null : (
+                  <div className={estilos["nombre"]} data-sucursal="">
+                    {a.nombreDeLaSucursal}
+                  </div>
+                )}
+              </div>
             </div>
           )}
           {a.emisor.map((fila) => (
-            <Fila key={fila.rotulo ?? fila.valor} fila={fila} />
+            <FilaDelEmisor key={fila.rotulo ?? fila.valor} fila={fila} />
           ))}
           {a.contacto === null ? null : <div className={estilos["dato"]}>{a.contacto}</div>}
         </div>
