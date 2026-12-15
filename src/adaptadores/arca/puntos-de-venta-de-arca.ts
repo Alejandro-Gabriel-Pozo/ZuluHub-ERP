@@ -18,6 +18,7 @@ const FORMA_DE_EMISION_TIPO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ0-9 .-]{1,60}$/;
  * Lo que se COPIA al registro del servidor de un `EmisionTipo` que no se entiende (lista de permitidos, de 1 a 80): lo de
  * `FORMA_DE_EMISION_TIPO` más paréntesis, barra, coma y dos puntos, para diagnosticar sin aceptar nada más. Solo va al log.
  */
+// fuente-unica: ajeno — el 80 es el tope del registro de diagnóstico de ARCA, no el nombre de una primitiva
 const FORMA_DE_EMISION_TIPO_PARA_EL_REGISTRO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ0-9 .()/,:-]{1,80}$/;
 /**
  * SUPUESTO (DEC-FIS-044), hasta tener una grabación real: «CAE - <texto>» o «CAEA - <texto>», con el primer token exacto, exactamente
