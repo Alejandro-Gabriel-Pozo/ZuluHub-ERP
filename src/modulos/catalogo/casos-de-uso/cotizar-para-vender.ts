@@ -35,7 +35,7 @@ export type CotizacionParaVender = InstantaneaDeProducto &
  * La clasificación que rige para el producto (el último cambio guardado), con el camino (departamento → nodo) y los nombres de cada nodo, leída en la MISMA transacción que la cotización. Un nodo desactivado
  * después de asignarlo se copia igual (el producto lo conserva). Un árbol dañado no se interpreta: `CLASIFICACION_INCONSISTENTE` (no se vende con un camino inventado).
  */
-async function clasificacionDelRenglon(
+export async function clasificacionDelRenglon(
   tx: LecturasDeCatalogo,
   empresaId: EmpresaId,
   productoId: string,
@@ -70,7 +70,11 @@ export async function cotizarParaVender(
 ): Promise<Resultado<CotizacionParaVender, ErrorDeCotizacion>> {
   const { empresaId } = entrada;
   const producto = await tx.productos.obtener(empresaId, entrada.productoId);
-  if (producto === null) return err("PRODUCTO_NO_ENCONTRADO");
+  if (producto === null) {
+    // Un combo no se cotiza por el camino del producto suelto (no tiene alícuota ni variante propias): se vende con `cotizarConjunto` (E8 §3.4).
+    const combo = await tx.conjuntos.obtener(empresaId, entrada.productoId);
+    return err(combo === null ? "PRODUCTO_NO_ENCONTRADO" : "PRODUCTO_ES_CONJUNTO");
+  }
   const seVende = comprobarQueSeVende(producto);
   if (!seVende.ok) return seVende;
   const sucursal = await tx.sucursales.obtener(empresaId, entrada.sucursalId);

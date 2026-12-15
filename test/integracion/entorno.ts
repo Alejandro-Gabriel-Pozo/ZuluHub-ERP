@@ -30,6 +30,7 @@ import {
 import {
   crearLecturaDeTicketsParaCuentas,
   crearRepositorioDeCuentas,
+  crearRepositorioDeLineasDeConjunto,
   crearRepositorioDeDocumentos,
   crearRepositorioDeServicios,
   crearRepositorioDeLecturas,
@@ -37,6 +38,7 @@ import {
   type LecturaDeTicketsParaCuentas,
   type LecturasDeVentas,
   type RepositorioDeCuentas,
+  type RepositorioDeLineasDeConjunto,
   type RepositorioDeServicios,
   type RepositorioDeDocumentos,
   type RepositorioDeTickets,
@@ -182,6 +184,7 @@ export type TxDePrueba = Readonly<{
   sucursalBloqueada: LecturaDeSucursalBloqueada;
   /** Ventas (E4, 0028). */
   cuentas: RepositorioDeCuentas;
+  lineasDeConjunto: RepositorioDeLineasDeConjunto;
   /** El servicio de la sucursal (0119). */
   servicios: RepositorioDeServicios;
   hayServicioAbierto: (empresa: EmpresaId, sucursal: SucursalId) => Promise<boolean>;
@@ -260,6 +263,7 @@ export function crearEntornoDePrueba(
       ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
       ...crearRepositoriosDeClientes(db),
       cuentas: crearRepositorioDeCuentas(db.withTables<VentasDb>()),
+      lineasDeConjunto: crearRepositorioDeLineasDeConjunto(db.withTables<VentasDb>()),
       servicios: crearRepositorioDeServicios(db.withTables<VentasDb>()),
       hayServicioAbierto: async (empresa, sucursal) =>
         (await crearRepositorioDeServicios(db.withTables<VentasDb>()).abiertoDeLaSucursal(
