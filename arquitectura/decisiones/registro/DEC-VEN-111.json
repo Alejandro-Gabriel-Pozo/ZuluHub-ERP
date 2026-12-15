@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-111",
+  "fecha": "2026-12-15",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "En la venta rápida un producto simple (sin medida ni opciones) se suma con un toque, sin hoja; la cantidad se corrige con «Restar uno» y «Sumar uno» en la cuenta. Reemplaza la decisión 171 en eso.",
+  "que_cambia": "Un toque = un producto (dos toques suman dos). Computadora: cuenta fija a la derecha y grilla automática; celular: barra en un renglón. Textos «Restar uno» y «Sumar uno». Servidor, permisos, dinero, datos y la mesa del salón sin cambios.",
+  "donde": "Dueño, 15/12/2026, «Sí, producto simple con un solo toque» (traído por Padre); ficha de la disposición aceptada por Padre por delegación (fila 174); maqueta claude.ai/artifact/GZ3mUapuuuQb5WCXLgKbar"
+}

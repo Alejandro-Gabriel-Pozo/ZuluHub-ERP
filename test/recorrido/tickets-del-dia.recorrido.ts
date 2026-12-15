@@ -112,7 +112,6 @@ describe.skipIf(base === null)(
     it("se cobra una venta y la lista de la jornada la muestra arriba, con «Cobrado», la hora y el total; el menú tiene la entrada", async () => {
       await ir("/ventas/venta-rapida");
       await pagina.getByRole("button", { name: /^Medialuna/ }).click();
-      await pagina.getByRole("button", { name: "Agregar" }).click();
       await expect.poll(() => pagina.locator("[data-total]").innerText()).toBe("$ 800,00");
       await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
       await pagina.getByRole("heading", { name: "Cobro", level: 2 }).waitFor();
