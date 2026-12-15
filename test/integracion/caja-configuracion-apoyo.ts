@@ -27,6 +27,7 @@ import {
   type CierreDb,
   type TxDeCierre,
 } from "../../src/modulos/cierre/publico";
+import { armarTxDeSaldos } from "../../src/composicion/libro-de-saldos";
 import { rubrosParaCaja } from "../../src/composicion/tx-de-caja";
 import { crearRepositoriosDeCompras } from "../../src/modulos/compras/publico";
 import { crearRepositorioDeTickets, type VentasDb } from "../../src/modulos/ventas/publico";
@@ -54,6 +55,7 @@ import {
   type TxDeAporteDeCaja,
   type TxDeCaja,
   type TxDeConsultasDeCaja,
+  ORIGEN_DEL_MOVIMIENTO_DE_DINERO,
 } from "../../src/modulos/caja/publico";
 import {
   crearCasosDeUsoDeEmpresas,
@@ -171,6 +173,13 @@ export function crearEntornoDeCaja(
       // CCB-1: como la composición, con la lectura pública de comprobantes cargados.
       cobrosConVinculoVigente: (empresa, cobroIds) =>
         cobrosConVinculoVigente(crearRepositoriosDeVentaSinEmision(db), empresa, cobroIds),
+      // T1b (DEC-CCL-013): como la composición, con la lectura pública del libro de saldos.
+      ingresosConAsientoVigente: (empresa, ingresoIds) =>
+        armarTxDeSaldos(db).asientos.origenesConAsientoVigente(
+          empresa,
+          ORIGEN_DEL_MOVIMIENTO_DE_DINERO,
+          ingresoIds,
+        ),
       arqueos: crearRepositorioDeArqueos(db.withTables<CajaDb>()),
       correcciones: crearRepositorioDeCorrecciones(db.withTables<CajaDb>()),
       declaraciones: crearRepositorioDeDeclaraciones(db.withTables<CajaDb>()),

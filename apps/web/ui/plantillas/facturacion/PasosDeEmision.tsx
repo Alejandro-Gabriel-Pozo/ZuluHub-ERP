@@ -196,11 +196,14 @@ export function PasoDeRevisar({
   puntoElegido,
   alElegirPunto,
   deshabilitado,
+  condicionDeVenta,
 }: Readonly<{
   vista: VistaDeLaRevision;
   puntoElegido: string;
   alElegirPunto: (id: string) => void;
   deshabilitado: boolean;
+  /** La condición de venta tildada en el paso 1 (DEC-FIS-045), ya como texto: se revisa junto al cliente. */
+  condicionDeVenta: Readonly<{ rotulo: string; valor: string }>;
 }>) {
   const { cliente, renglones, puntoDeVenta } = vista;
   return (
@@ -212,6 +215,10 @@ export function PasoDeRevisar({
         {cliente.secundario === null ? null : (
           <p className={estilos["suave"]}>{cliente.secundario}</p>
         )}
+      </section>
+      <section className={estilos["tarjeta"]} aria-label={condicionDeVenta.rotulo}>
+        <p className={estilos["rotulo"]}>{condicionDeVenta.rotulo}</p>
+        <p className={estilos["dato"]}>{condicionDeVenta.valor}</p>
       </section>
       <section className={estilos["tarjeta"]} aria-label={renglones.rotulo}>
         <p className={estilos["rotulo"]}>{renglones.rotulo}</p>

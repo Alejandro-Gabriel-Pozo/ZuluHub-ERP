@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import {
+  condicionDeVenta,
   entero,
   identificador,
   leer,
@@ -20,6 +21,7 @@ const formaDeEmitir = z.object({
   /** Un uuid por intento de la pantalla (idempotencia). */
   clave: identificador,
   receptor: z.unknown(),
+  condicionDeVenta,
 });
 
 export type EntradaWebDeEmitirDesdeTicket = Readonly<{
@@ -27,6 +29,7 @@ export type EntradaWebDeEmitirDesdeTicket = Readonly<{
   puntoDeVentaId: string;
   clave: string;
   receptor: Readonly<Record<string, unknown>>;
+  condicionDeVenta: readonly string[];
 }>;
 
 export function entradaDeEmitirDesdeTicket(
@@ -41,6 +44,7 @@ export function entradaDeEmitirDesdeTicket(
     puntoDeVentaId: forma.valor.puntoDeVentaId,
     clave: forma.valor.clave,
     receptor: receptor.valor,
+    condicionDeVenta: forma.valor.condicionDeVenta,
   });
 }
 

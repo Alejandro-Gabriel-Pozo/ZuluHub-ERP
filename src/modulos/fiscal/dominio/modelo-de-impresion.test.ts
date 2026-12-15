@@ -106,6 +106,7 @@ describe("modeloDeImpresion: golden de una nota de crédito A en producción (ve
         receptor: receptorInscripto,
       },
       {
+        condicionDeVenta: ["CONTADO"],
         clase: "NOTA_CREDITO",
         motivo: "Devolución parcial",
         modoDePrecio: "IVA_DISCRIMINADO",
@@ -159,7 +160,7 @@ describe("modeloDeImpresion: bloque fiscal", () => {
       caeVence: "2026-10-23",
     });
     expect(m.versionDeRepresentacion).toBe(VERSION_DE_REPRESENTACION_ACTUAL);
-    expect(VERSION_DE_REPRESENTACION_ACTUAL).toBe(6);
+    expect(VERSION_DE_REPRESENTACION_ACTUAL).toBe(7);
     expect(modelo(imprimible(facturaB, V1)).versionDeRepresentacion).toBe(1);
   });
 
@@ -268,6 +269,7 @@ describe("modeloDeImpresion: receptor, renglones y totales", () => {
       domicilio: null,
       leyenda: "A CONSUMIDOR FINAL",
       leyendaDeCondicion: "A CONSUMIDOR FINAL",
+      condicionDeVenta: ["CONTADO"],
     });
     expect(modelo(imprimible(facturaB, V1)).receptor).toEqual({
       nombre: null,
@@ -391,6 +393,7 @@ describe("modeloDeImpresion: notas, QR y leyendas", () => {
         receptor: consumidorFinal,
       },
       {
+        condicionDeVenta: ["CONTADO"],
         clase: "NOTA_CREDITO",
         motivo: "Devolución",
         modoDePrecio: "IVA_INCLUIDO",
@@ -433,7 +436,7 @@ describe("modeloDeImpresion: notas, QR y leyendas", () => {
 
 describe("modeloDeImpresion: errores", () => {
   it("una versión de representación desconocida no se dibuja", () => {
-    for (const versionDeRepresentacion of [0, 7, -1, 1.5, Number.NaN]) {
+    for (const versionDeRepresentacion of [0, 8, -1, 1.5, Number.NaN]) {
       expect(
         modeloDeImpresion(imprimible(facturaB, { versionDeRepresentacion }), MARCA_UNO),
       ).toEqual({
@@ -525,6 +528,7 @@ function notaSobreFacturaAMonotributista(): ComprobanteParaImprimir {
       receptor: receptorMonotributista,
     },
     {
+      condicionDeVenta: ["CONTADO"],
       clase: "NOTA_CREDITO",
       motivo: "Devolución parcial",
       modoDePrecio: "IVA_DISCRIMINADO",
@@ -553,6 +557,7 @@ function notaSobreFacturaB(clase: "NOTA_CREDITO" | "NOTA_DEBITO"): ComprobantePa
       receptor: consumidorFinal,
     },
     {
+      condicionDeVenta: ["CONTADO"],
       clase,
       motivo: "Devolución parcial",
       modoDePrecio: "IVA_INCLUIDO",

@@ -21,6 +21,8 @@ export type EntradaDeEmitirComprobanteDeTicket = Readonly<{
   ticketId: string;
   /** El receptor tal como lo manda la pantalla: ventas lo pasa a fiscal, que lo valida. */
   receptor: ReceptorDeFactura;
+  /** La condición de venta tal como la tildó la pantalla (DEC-FIS-045): ventas la pasa a fiscal, que la valida. */
+  condicionDeVenta: readonly string[];
   puntoDeVentaId: string;
   /** La clave de la pantalla, un uuid por intento (idempotencia). */
   clave: string;
@@ -124,6 +126,7 @@ async function emitir(
     puntoDeVentaId: entrada.puntoDeVentaId,
     sucursalId: ticket.sucursalId,
     receptor: entrada.receptor,
+    condicionDeVenta: entrada.condicionDeVenta,
     // Una estadía sale con una línea por cada precio (cantidad = noches); lo demás, renglón por renglón (Q-PF-4, `renglones-de-la-factura.ts`).
     renglones: renglonesDeLaFactura(datos.renglones, facturador.largoMaximoDeLaDescripcion),
     totalEsperado: datos.total,

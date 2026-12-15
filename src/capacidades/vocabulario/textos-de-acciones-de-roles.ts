@@ -387,6 +387,12 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.cuenta_corriente.consultar_al_vender": nombre(
     "Consultar la cuenta corriente al vender",
   ),
+  // T1b: SUPUESTO hasta que el orquestador apruebe el inventario de textos (DEC-CCL-014).
+  "roles.accion.cuenta_corriente.cobrar_a_cuenta": nombre("Cobrar a cuenta a un cliente"),
+  "roles.accion.cuenta_corriente.aplicar_saldo_a_favor": nombre(
+    "Aplicar el saldo a favor de un cliente",
+  ),
+  "roles.accion.cuenta_corriente.anular_cobranza_a_cuenta": nombre("Anular una cobranza a cuenta"),
   "roles.accion.transformaciones.ver": nombre("Ver las órdenes de producción"),
   "roles.accion.transformaciones.abrir": nombre("Abrir una orden de producción"),
   "roles.accion.transformaciones.cerrar": nombre("Cerrar una orden de producción"),

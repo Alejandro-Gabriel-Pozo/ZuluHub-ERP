@@ -218,19 +218,7 @@
       "vence": "2027-02-26"
     },
     {
-      "ruta": "web:/s/app/facturacion/comprobantes/[id]/anular",
-      "vence": "2027-02-26"
-    },
-    {
       "ruta": "web:/s/app/facturacion/comprobantes/[id]/imprimir",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/facturacion/comprobantes/emitir",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/facturacion/comprobantes/emitir/venta/[ticketId]",
       "vence": "2027-02-26"
     },
     {

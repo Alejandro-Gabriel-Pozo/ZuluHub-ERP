@@ -20,7 +20,6 @@ export const TEXTOS_DE_VENTAS = {
   // El genérico aprobado por el dueño el 30/10/2026 («Interfaz sobria»: mensaje genérico antes que uno por acción; `CLAUDE.md`); el mismo texto ya aprobado de `caja.error.accion_no_permitida`
   // (maqueta `medios.html`, 09/11/2026). Fuente de que ventas lo use: `servidor-del-mostrador-minimo.md` §8, «Los seis avisos sin texto usan el genérico».
   "ventas.error.accion_no_permitida": { porDefecto: "Esta acción no está permitida" },
-
   // PANTALLA «VENTA RÁPIDA» (maqueta `venta-rapida-v4.html`). Fuente de cada texto, salvo donde se dice otra cosa: `textos-mostrador-pendientes.md` (Pedernal-docs, 11-especificaciones) y la
   // fila 171 de `decisiones-del-dueno-2026-11.md` («Acepto todos los textos», 15/11/2026); «aprobado 09/11» = la versión aprobada de la venta rápida (`venta-rapida.html`, §4 de ese documento).
   // «Venta»: título de la pantalla. Figura en la maqueta aprobada de la venta rápida (`venta-rapida.html:551`, carpeta de prototipos de Pedernal-docs 10-ux-ui) y se mantiene en `venta-rapida-v4.html`;
@@ -57,6 +56,8 @@ export const TEXTOS_DE_VENTAS = {
   "ventas.venta.cantidad": { porDefecto: "Cantidad" },
   "ventas.venta.quitar": { porDefecto: "Quitar" },
   "ventas.venta.cancelar": { porDefecto: "Cancelar" },
+  "ventas.venta.restar_uno": { porDefecto: "Restar uno", fuente: { decision: "DEC-VEN-111" } },
+  "ventas.venta.sumar_uno": { porDefecto: "Sumar uno", fuente: { decision: "DEC-VEN-111" } },
   // «Confirmar» del diálogo de venta a $ 0 (PR-6): aprobado (DDD:171, alcance e, M1 a M14; `venta-rapida-v4.html:918`). La clave dice «validar» porque el catálogo rechaza todo nombre que contenga «firma» (`NOMBRE_DE_SECRETO`), como `compras.recepcion.validar_recepcion`. Clave propia de ventas: la única otra, `fiscal.pantalla.config_df_que_rija`, es de otra función (SUPUESTO de PR-6, DEC-0788, a aceptar por el orquestador).
   "ventas.venta.validar": { porDefecto: "Confirmar" },
   // «Cantidad no válida»: `prototipo-caja.html`, aprobado 09/11 (`venta-rapida-v4.html`, tabla «Textos ya aprobados que se reutilizan»; `e4-venta-rapida-especificacion.md` §3.16).

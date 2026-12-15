@@ -46,6 +46,7 @@ describe.skipIf(base === null)("ventas: pendientes de facturar y ticket para fac
         {
           ticketId,
           receptor: receptorConsumidorFinal(),
+          condicionDeVenta: ["CONTADO"],
           puntoDeVentaId: e.pv,
           clave: nuevaClaveDeFactura(),
         },

@@ -76,11 +76,14 @@ describe("armarLaHoja: factura B a consumidor final", () => {
     ]);
   });
 
-  it("el cliente es «A CONSUMIDOR FINAL» del modelo y no lleva documento", () => {
+  it("el cliente sin nombre es «Consumidor Final», la leyenda del modelo sale aparte y no lleva documento (DEC-FIS-048)", () => {
     expect(m.receptor.leyenda).toBe("A CONSUMIDOR FINAL");
     expect(a4.receptor).toEqual([
-      { rotulo: "Cliente", valor: "A CONSUMIDOR FINAL" },
+      { rotulo: "Cliente", valor: "Consumidor Final" },
       { rotulo: "Condición frente al IVA", valor: "Consumidor Final" },
+      { rotulo: null, valor: "A CONSUMIDOR FINAL" },
+      // Versión 7 (DEC-FIS-045): la condición de venta que eligió quien emitió, después de la condición frente al IVA.
+      { rotulo: "Condiciones de venta", valor: "Contado" },
     ]);
   });
 

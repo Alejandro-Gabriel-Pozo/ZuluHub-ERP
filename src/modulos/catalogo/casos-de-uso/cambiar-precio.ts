@@ -106,10 +106,31 @@ export function armarCambiarPrecio(dependencias: DependenciasDeCatalogo) {
           precio = precioUnitarioATexto(leido.valor);
         }
 
-        const producto = await tx.productos.bloquear(empresaId, entrada.productoId);
+        // Un combo (0181) no es un producto común (`productos` no lo ve): su precio se cambia por acá igual, en UNIDAD y paso 1 y sin opciones (no tiene grupos).
+        const comun = await tx.productos.bloquear(empresaId, entrada.productoId);
+        const combo =
+          comun === null ? await tx.conjuntos.bloquear(empresaId, entrada.productoId) : null;
+        const producto =
+          comun !== null
+            ? {
+                id: comun.id,
+                activo: comun.activo,
+                vende: vendeLaClase(comun.claseDeUso),
+                unidadDeVentaId: comun.unidadDeVentaId,
+                pasoMinimo: comun.pasoMinimo,
+              }
+            : combo !== null
+              ? {
+                  id: combo.id,
+                  activo: combo.activo,
+                  vende: true,
+                  unidadDeVentaId: "UNIDAD",
+                  pasoMinimo: "1",
+                }
+              : null;
         if (producto === null) return err("PRODUCTO_NO_ENCONTRADO");
         if (!producto.activo) return err("PRODUCTO_INACTIVO");
-        if (!vendeLaClase(producto.claseDeUso)) return err("PRODUCTO_NO_VENDIBLE");
+        if (!producto.vende) return err("PRODUCTO_NO_VENDIBLE");
         const grupos = await tx.opciones.gruposDelProducto(empresaId, producto.id);
         const varianteActiva = grupos.some(
           ({ grupo }) => grupo.clase === "VARIANTE" && grupo.activo,

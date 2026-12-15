@@ -220,6 +220,9 @@ const MATRIZ_CONGELADA: readonly (readonly [string, readonly RolDeEmpresa[]])[] 
   ["cuenta_corriente.cargar_a_cuenta", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["cuenta_corriente.aprobar_exceso", ["GERENTE", "ADMINISTRADOR"]],
   ["cuenta_corriente.consultar_al_vender", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["cuenta_corriente.cobrar_a_cuenta", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["cuenta_corriente.aplicar_saldo_a_favor", ["GERENTE", "ADMINISTRADOR"]],
+  ["cuenta_corriente.anular_cobranza_a_cuenta", ["GERENTE", "ADMINISTRADOR"]],
   // CVC-2a: comprobantes de venta cargados (módulo `venta_sin_emision`, DEC-CVC-018: supuesto conservador de la tabla del brief §6).
   ["ventas_cargadas.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["ventas_cargadas.cargar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
@@ -271,8 +274,8 @@ const MATRIZ_CONGELADA: readonly (readonly [string, readonly RolDeEmpresa[]])[] 
 ];
 
 /** Cifras del congelado: filas, y cuántas acciones puede cada rol. */
-const FILAS = 248;
-const PUEDEN = { GERENTE: 248, ADMINISTRADOR: 223, OPERADOR: 92 } as const satisfies Record<
+const FILAS = 251;
+const PUEDEN = { GERENTE: 251, ADMINISTRADOR: 226, OPERADOR: 93 } as const satisfies Record<
   RolDeEmpresa,
   number
 >;
@@ -322,7 +325,7 @@ describe("la matriz de permisos de la empresa es idéntica a la congelada", () =
       }
     }
     expect(comparadas).toBe(FILAS * ROLES_DE_EMPRESA.length);
-    expect(comparadas).toBe(744);
+    expect(comparadas).toBe(753);
   });
 
   it("la tabla leída por rol es la misma", () => {

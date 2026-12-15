@@ -108,7 +108,6 @@ describe.skipIf(base === null)("recorrido en celular: la pantalla de cobro", () 
   it("el servidor registra el cobro y justo se corta la red: se ve «Cobrado» con su ticket y NO el aviso «no se envió nada»", async () => {
     await ir("/ventas/venta-rapida");
     await pagina.getByRole("button", { name: /^Medialuna/ }).click();
-    await pagina.getByRole("button", { name: "Agregar" }).click();
     await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
     await pagina.getByRole("heading", { name: "Cobro", level: 2 }).waitFor();
     await pagina.waitForTimeout(700);

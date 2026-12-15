@@ -452,6 +452,7 @@ describe("con el entorno completo", () => {
     expect(Object.keys(web.casosDeUsoDeFacturacion()).sort()).toEqual([
       "cambiarAmbienteDePuntoDeVenta",
       "descartarComprobante",
+      "diagnosticarActivacion",
       "emitirComprobanteManual",
       "emitirNotaDeCredito",
       "emitirNotaDeDebito",

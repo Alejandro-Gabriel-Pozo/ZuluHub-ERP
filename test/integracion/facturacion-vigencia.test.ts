@@ -246,6 +246,7 @@ describe.skipIf(base === null)("facturación E1-T2: la vigencia de los comproban
       tipo: "EJEMPLAR_DE_TICKET" | "REEMISION_DE_TICKET",
       origen: string,
     ): EntradaDeFacturaDeOrigen => ({
+      condicionDeVenta: ["CONTADO"],
       origen: { tipo, id: origen },
       comprobanteId: randomUUID(),
       puntoDeVentaId: puntoDeVentaId(e.pv),

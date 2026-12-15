@@ -24,13 +24,16 @@ export type PropsDeCuentaDeLaVenta = Readonly<{
   cotizacion: CotizacionDeLaVenta | null;
   textos: TextosDeLaVenta;
   alCambiarCantidad: (clave: string, cantidad: number | null) => void;
+  /** «Restar uno» y «Sumar uno» de una línea por unidad: mueve la cantidad un paso (DEC-VEN-111). */
+  alMover: (clave: string, paso: number, sentido: 1 | -1) => void;
   alQuitar: (clave: string) => void;
 }>;
 
 /**
  * La cuenta (maqueta `venta-rapida-v4.html`): cada línea con su cantidad, que se corrige escribiéndola, y su importe. El importe de cada línea y el total salen SIEMPRE de la cotización del servidor
  * (`cotizacion`): esta pantalla no suma nada; mientras la cotización de la cuenta actual no llega, no se muestra ningún importe (nunca uno viejo ni uno calculado acá). Con la cuenta vacía dice
- * «La cuenta está vacía». «Quitar» saca la línea; todo es local: nada se escribe ni se audita.
+ * «La cuenta está vacía». Una línea por unidad se corrige con «−» y «+» (DEC-VEN-111); una por fracciones o por medida, escribiendo la cantidad. «Quitar» saca la línea; todo es local: nada se escribe
+ * ni se audita.
  */
 export function CuentaDeLaVenta({
   cuenta,
@@ -38,6 +41,7 @@ export function CuentaDeLaVenta({
   cotizacion,
   textos,
   alCambiarCantidad,
+  alMover,
   alQuitar,
 }: PropsDeCuentaDeLaVenta) {
   if (cuenta.length === 0) {
@@ -68,7 +72,39 @@ export function CuentaDeLaVenta({
                 </span>
               </div>
               {detalle === "" ? null : <p className={estilos["detalle"]}>{detalle}</p>}
-              {forma === null ? null : (
+              {forma?.tipo === "UNIDAD" ? (
+                <div className={estilos["pasos"]}>
+                  <button
+                    type="button"
+                    className={estilos["paso"]}
+                    aria-label={textos.restarUno}
+                    disabled={linea.cantidad <= forma.paso}
+                    onClick={() => {
+                      alMover(linea.clave, forma.paso, -1);
+                    }}
+                  >
+                    <span aria-hidden="true">−</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={estilos["paso"]}
+                    aria-label={textos.sumarUno}
+                    onClick={() => {
+                      alMover(linea.clave, forma.paso, 1);
+                    }}
+                  >
+                    <span aria-hidden="true">+</span>
+                  </button>
+                  <Boton
+                    variante="secundaria"
+                    alTocar={() => {
+                      alQuitar(linea.clave);
+                    }}
+                  >
+                    {textos.quitar}
+                  </Boton>
+                </div>
+              ) : forma === null ? null : (
                 <ControlDeCantidad
                   key={linea.revision}
                   forma={forma}
@@ -83,14 +119,16 @@ export function CuentaDeLaVenta({
                   }}
                 />
               )}
-              <Boton
-                variante="secundaria"
-                alTocar={() => {
-                  alQuitar(linea.clave);
-                }}
-              >
-                {textos.quitar}
-              </Boton>
+              {forma?.tipo === "UNIDAD" ? null : (
+                <Boton
+                  variante="secundaria"
+                  alTocar={() => {
+                    alQuitar(linea.clave);
+                  }}
+                >
+                  {textos.quitar}
+                </Boton>
+              )}
             </li>
           );
         })}

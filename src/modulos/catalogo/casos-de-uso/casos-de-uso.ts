@@ -2,6 +2,12 @@ import { armarCambiarNombreEnLaFamilia } from "./nombre-en-la-familia";
 import { armarCambiarClaseDeProducto } from "./cambiar-clase-de-producto";
 import { armarCambiarFormaDeVenta } from "./cambiar-forma-de-venta";
 import { armarCambiarPrecio } from "./cambiar-precio";
+import {
+  armarCrearConjunto,
+  armarGuardarConjunto,
+  armarPausarConjunto,
+  armarReactivarConjunto,
+} from "./conjuntos";
 import type { DependenciasDeCatalogo } from "./contrato";
 import {
   armarCrearNodoDeClasificacion,
@@ -77,6 +83,10 @@ export function crearCasosDeUsoDeCatalogo(dependencias: DependenciasDeCatalogo) 
     agregarProductoAFamilia: armarAgregarProductoAFamilia(dependencias),
     quitarProductoDeFamilia: armarQuitarProductoDeFamilia(dependencias),
     cambiarNombreEnLaFamilia: armarCambiarNombreEnLaFamilia(dependencias),
+    crearConjunto: armarCrearConjunto(dependencias),
+    guardarConjunto: armarGuardarConjunto(dependencias),
+    pausarConjunto: armarPausarConjunto(dependencias),
+    reactivarConjunto: armarReactivarConjunto(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 
