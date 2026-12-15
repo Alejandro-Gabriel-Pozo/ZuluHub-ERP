@@ -16,6 +16,9 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  5. Ticket del cliente (PR-5, `vTicket`): el papel va con letra de ancho fijo (lo arma el servidor en columnas), el botón «Imprimir ticket» queda ocupado hasta que el servidor responde, y medida y opciones van en renglones sangrados.
  *     Fundamento: lo que se ve en pantalla es lo que se imprime (una sola forma de armar el papel). Aceptado por el dueño el 18/11/2026 (I3, I7 y T4).
  *  6. Con el día en cierre o cerrado las tarjetas de producto se apagan (maqueta `bloqueaAgregar`): es la integridad de la jornada, no un control de la empresa.
+ *  7. Toque único y disposición para computadora (DEC-VEN-111, dueño 15/12/2026): un producto simple (sin medida ni opciones, por unidad, con precio de lista) se suma con un toque, sin la hoja de la
+ *     maqueta; la cantidad de una línea por unidad se corrige con «−» y «+» («Restar uno», «Sumar uno»). En una pantalla ancha la cuenta va fija a la derecha (sin «Ver cuenta») y la grilla usa tantas
+ *     columnas como entren; en el celular la barra va en un solo renglón. El grupo «Promociones» queda para cuando entre la venta de combos.
  */
 
 type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;
@@ -52,6 +55,12 @@ const DE_LA_MAQUETA: FuenteDeTexto = {
   donde:
     "Pedernal-docs 10-ux-ui, maqueta venta-rapida-v4.html (vCobro, vResultado, vDlg, franjaCaja); DEC-0500 y DEC-0769",
 };
+const DE_LA_VENTA_EN_COMPUTADORA: FuenteDeTexto = {
+  decidio:
+    "el dueño, 15/12/2026 («Sí, producto simple con un solo toque»), con la ficha de la disposición aceptada por delegación (fila 174)",
+  donde:
+    "Pedernal-docs, decisiones-del-dueno-2026-12.md (15/12/2026); maqueta claude.ai/artifact/GZ3mUapuuuQb5WCXLgKbar; DEC-VEN-111",
+};
 const DE_CAJA_SIN_CAJA: FuenteDeTexto = {
   decidio:
     "el dueño, 05/12/2026 (aprobó «Todavía no hay una caja en esta sucursal.»; DEC-CAJ-105); aquí se reusa para el mismo hecho en la barra de la venta (hallazgo H6 del informe de Usuario 0)",
@@ -79,6 +88,7 @@ export const FICHA_DE_COBRAR = {
     "apps/web/app/s/app/acciones-de-cobrar.ts",
     "apps/web/servidor/cobrar.ts",
     "apps/web/ui/plantillas/venta/PantallaDeVentaRapida.cliente.tsx",
+    "apps/web/ui/plantillas/venta/CuentaDeLaVenta.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/PantallaDeCobro.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/RechazoDelCobro.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/confirmaciones-de-la-venta.ts",
@@ -263,6 +273,20 @@ export const FICHA_DE_COBRAR = {
       fuente: DE_LA_MAQUETA,
     },
     "caja.sesion.abrir": { usos: ["enlace del aviso de la barra"], fuente: DE_LA_MAQUETA },
+    "ventas.venta.restar_uno": {
+      usos: [
+        "apps/web/ui/plantillas/venta/CuentaDeLaVenta.cliente.tsx",
+        "nombre accesible de «−» en una línea por unidad de la cuenta",
+      ],
+      fuente: DE_LA_VENTA_EN_COMPUTADORA,
+    },
+    "ventas.venta.sumar_uno": {
+      usos: [
+        "apps/web/ui/plantillas/venta/CuentaDeLaVenta.cliente.tsx",
+        "nombre accesible de «+» en una línea por unidad de la cuenta",
+      ],
+      fuente: DE_LA_VENTA_EN_COMPUTADORA,
+    },
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",
 } as const satisfies FichaDeCobrar;

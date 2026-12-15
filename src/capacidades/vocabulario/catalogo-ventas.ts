@@ -57,6 +57,10 @@ export const TEXTOS_DE_VENTAS = {
   "ventas.venta.cantidad": { porDefecto: "Cantidad" },
   "ventas.venta.quitar": { porDefecto: "Quitar" },
   "ventas.venta.cancelar": { porDefecto: "Cancelar" },
+  // «Restar uno» y «Sumar uno»: nombres accesibles de «−» y «+» en cada línea por unidad de la cuenta de la venta rápida (no se ven). Aceptados por Padre el 15/12/2026 con la ficha de la venta rápida en
+  // computadora (delegación del dueño, fila 174), junto con el toque único que decidió el dueño ese día (DEC-VEN-111).
+  "ventas.venta.restar_uno": { porDefecto: "Restar uno" },
+  "ventas.venta.sumar_uno": { porDefecto: "Sumar uno" },
   // «Confirmar» del diálogo de venta a $ 0 (PR-6): aprobado (DDD:171, alcance e, M1 a M14; `venta-rapida-v4.html:918`). La clave dice «validar» porque el catálogo rechaza todo nombre que contenga «firma» (`NOMBRE_DE_SECRETO`), como `compras.recepcion.validar_recepcion`. Clave propia de ventas: la única otra, `fiscal.pantalla.config_df_que_rija`, es de otra función (SUPUESTO de PR-6, DEC-0788, a aceptar por el orquestador).
   "ventas.venta.validar": { porDefecto: "Confirmar" },
   // «Cantidad no válida»: `prototipo-caja.html`, aprobado 09/11 (`venta-rapida-v4.html`, tabla «Textos ya aprobados que se reutilizan»; `e4-venta-rapida-especificacion.md` §3.16).

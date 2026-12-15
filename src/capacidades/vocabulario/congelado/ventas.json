@@ -52,6 +52,12 @@
   "ventas.venta.cancelar": {
     "porDefecto": "Cancelar"
   },
+  "ventas.venta.restar_uno": {
+    "porDefecto": "Restar uno"
+  },
+  "ventas.venta.sumar_uno": {
+    "porDefecto": "Sumar uno"
+  },
   "ventas.venta.validar": {
     "porDefecto": "Confirmar"
   },

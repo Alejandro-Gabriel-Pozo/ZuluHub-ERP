@@ -28,6 +28,7 @@ import { useCotizacionDeLaCuenta } from "./useCotizacionDeLaCuenta.cliente";
 import { useVentaACero } from "./useVentaACero.cliente";
 import {
   cantidadParaLeer,
+  esProductoSimple,
   formaDeCantidad,
   precioDeLaTarjeta,
   sePuedeAgregar,
@@ -43,6 +44,7 @@ import {
   cambiarCantidad,
   cantidadDelProductoEnLaCuenta,
   confirmacionDeCero,
+  moverCantidad,
   quitarDeLaCuenta,
   type CotizacionDeLaVenta,
   type LineaDeLaVenta,
@@ -143,10 +145,26 @@ export function PantallaDeVentaRapida({
     }, ESPERA_TRAS_CERRAR_LA_HOJA_MS);
     setAbierto(null);
   };
-  const agregar = (linea: LineaElegida) => {
+  /** Suma la línea a la cuenta local (misma configuración = misma clave = la misma línea, que suma cantidad). Nada viaja al servidor hasta cobrar: no hay reintento que pueda duplicarla. */
+  const sumar = (linea: LineaElegida) => {
     setCuenta((previa) => agregarALaCuenta(previa, linea));
     setAviso(`${textos.agregado} · ${porId.get(linea.productoId)?.nombre ?? ""}`);
+  };
+  const agregar = (linea: LineaElegida) => {
+    sumar(linea);
     cerrarHoja();
+  };
+  /**
+   * El toque sobre una tarjeta (DEC-VEN-111): un producto simple se suma con un toque, de a uno (dos toques seguidos suman dos, a propósito: cada toque es un producto); el resto abre la hoja para elegir
+   * medida, opciones o cantidad.
+   */
+  const tocarProducto = (producto: ProductoDeLaVenta) => {
+    const forma = formaDeCantidad(producto);
+    if (esProductoSimple(producto) && forma !== null) {
+      sumar({ productoId: producto.id, varianteId: null, opcionIds: [], cantidad: forma.paso });
+      return;
+    }
+    abrirHoja(producto);
   };
 
   const cotizacion = estado.tipo === "LISTA" ? estado.cotizacion : null;
@@ -198,7 +216,7 @@ export function PantallaDeVentaRapida({
         data-en-la-cuenta={enLaCuenta > 0 ? "" : undefined}
         disabled={!sePuedeAgregar(p) || sinJornada}
         onClick={() => {
-          abrirHoja(p);
+          tocarProducto(p);
         }}
       >
         <span className={estilos["nombre"]}>{etiqueta}</span>
@@ -218,87 +236,90 @@ export function PantallaDeVentaRapida({
   };
 
   return (
-    <div className={estilos["pantalla"]}>
-      <Campo
-        dato="texto-de-busqueda-de-producto"
-        etiqueta={textos.buscar}
-        tipo="search"
-        autoComplete="off"
-        valor={busqueda}
-        alCambiar={setBusqueda}
-      />
-      {secciones.length === 0 ? null : (
-        <div className={estilos["secciones"]} role="group" aria-label={textos.secciones}>
-          <button
-            type="button"
-            className={estilos["seccion"]}
-            aria-pressed={seccionId === null}
-            onClick={() => {
-              setSeccionId(null);
-            }}
-          >
-            {textos.todo}
-          </button>
-          {secciones.map((s) => (
+    <div className={estilos["pantalla"]} data-con-cuenta-al-lado="">
+      <div className={estilos["catalogo"]}>
+        <Campo
+          dato="texto-de-busqueda-de-producto"
+          etiqueta={textos.buscar}
+          tipo="search"
+          autoComplete="off"
+          valor={busqueda}
+          alCambiar={setBusqueda}
+        />
+        {secciones.length === 0 ? null : (
+          <div className={estilos["secciones"]} role="group" aria-label={textos.secciones}>
             <button
-              key={s.id}
               type="button"
               className={estilos["seccion"]}
-              aria-pressed={seccionId === s.id}
+              aria-pressed={seccionId === null}
               onClick={() => {
-                setSeccionId(s.id);
+                setSeccionId(null);
               }}
             >
-              {s.nombre}
+              {textos.todo}
             </button>
-          ))}
-        </div>
-      )}
-      {visibles.length === 0 && busqueda.trim() !== "" ? (
-        <div className={estilos["sinResultados"]}>
-          <p className={estilos["vacia"]}>{textoSinResultados(busqueda.trim())}</p>
-          <p className={estilos["ayuda"]}>{textos.sinResultadosAyuda}</p>
-          <Boton
-            variante="secundaria"
-            alTocar={() => {
-              setBusqueda("");
-            }}
-          >
-            {textos.borrarBusqueda}
-          </Boton>
-        </div>
-      ) : null}
-      {visibles.map((grupo) => (
-        <section key={grupo.seccion?.id ?? "sin-seccion"} className={estilos["grupoDeProductos"]}>
-          {grupo.seccion === null ? null : (
-            <h2 className={estilos["titulo"]}>{grupo.seccion.nombre}</h2>
-          )}
-          <RenglonesDeLaSeccion grupo={grupo} textos={textos} tarjeta={tarjeta} />
-        </section>
-      ))}
+            {secciones.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className={estilos["seccion"]}
+                aria-pressed={seccionId === s.id}
+                onClick={() => {
+                  setSeccionId(s.id);
+                }}
+              >
+                {s.nombre}
+              </button>
+            ))}
+          </div>
+        )}
+        {visibles.length === 0 && busqueda.trim() !== "" ? (
+          <div className={estilos["sinResultados"]}>
+            <p className={estilos["vacia"]}>{textoSinResultados(busqueda.trim())}</p>
+            <p className={estilos["ayuda"]}>{textos.sinResultadosAyuda}</p>
+            <Boton
+              variante="secundaria"
+              alTocar={() => {
+                setBusqueda("");
+              }}
+            >
+              {textos.borrarBusqueda}
+            </Boton>
+          </div>
+        ) : null}
+        {visibles.map((grupo) => (
+          <section key={grupo.seccion?.id ?? "sin-seccion"} className={estilos["grupoDeProductos"]}>
+            {grupo.seccion === null ? null : (
+              <h2 className={estilos["titulo"]}>{grupo.seccion.nombre}</h2>
+            )}
+            <RenglonesDeLaSeccion grupo={grupo} textos={textos} tarjeta={tarjeta} />
+          </section>
+        ))}
 
-      <p className={estilos["aviso"]} role="status">
-        {aviso}
-      </p>
+        <p className={estilos["aviso"]} role="status">
+          {aviso}
+        </p>
+      </div>
 
-      {cuentaAbierta ? (
-        <>
-          {estado.tipo === "ERROR" ? <ErrorDeRespuesta error={estado.error} /> : null}
-          <CuentaDeLaVenta
-            cuenta={cuenta}
-            productos={porId}
-            cotizacion={cotizacion}
-            textos={textos}
-            alCambiarCantidad={(clave, cantidad) => {
-              if (cantidad !== null)
-                setCuenta((previa) => cambiarCantidad(previa, clave, cantidad));
-            }}
-            alQuitar={(clave) => {
-              setCuenta((previa) => quitarDeLaCuenta(previa, clave));
-            }}
-          />
-        </>
-      ) : null}
+      {/* La cuenta: en una pantalla ancha va siempre al costado (la hoja de estilos la muestra aunque «Ver cuenta» esté cerrado); en una angosta, solo con «Ver cuenta». */}
+      <aside className={estilos["lateral"]} data-abierta={cuentaAbierta ? "" : undefined}>
+        {estado.tipo === "ERROR" ? <ErrorDeRespuesta error={estado.error} /> : null}
+        <CuentaDeLaVenta
+          cuenta={cuenta}
+          productos={porId}
+          cotizacion={cotizacion}
+          textos={textos}
+          alCambiarCantidad={(clave, cantidad) => {
+            if (cantidad !== null) setCuenta((previa) => cambiarCantidad(previa, clave, cantidad));
+          }}
+          alMover={(clave, paso, sentido) => {
+            setCuenta((previa) => moverCantidad(previa, clave, paso, sentido));
+          }}
+          alQuitar={(clave) => {
+            setCuenta((previa) => quitarDeLaCuenta(previa, clave));
+          }}
+        />
+      </aside>
 
       <div className={estilos["barra"]}>
         {cobro === undefined || preparado === undefined ? null : (
