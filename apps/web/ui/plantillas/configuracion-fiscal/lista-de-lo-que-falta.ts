@@ -121,11 +121,16 @@ export const RUTAS_DE_CONFIGURACION = {
   datosFiscales: "/configuracion-fiscal/datos-fiscales",
   puntosDeVenta: "/configuracion-fiscal/puntos-de-venta",
   nuevoPuntoDeVenta: "/configuracion-fiscal/puntos-de-venta/nuevo",
+  traerDesdeArca: "/configuracion-fiscal/puntos-de-venta/traer-desde-arca",
   certificado: "/configuracion-fiscal/certificado-de-arca",
 } as const;
 
 export const rutaDeUnPuntoDeVenta = (id: string): string =>
   `${RUTAS_DE_CONFIGURACION.puntosDeVenta}/${id}`;
+
+/** «Activar facturación» de un punto de venta de pruebas (DEC-FIS-049): a donde lleva su «Pasar a producción». */
+export const rutaDeActivarFacturacion = (id: string): string =>
+  `${rutaDeUnPuntoDeVenta(id)}/activar`;
 
 export function conCartel(cartel: CartelDeLaLista | null): FilaDeLaLista["cartel"] {
   return cartel === null
