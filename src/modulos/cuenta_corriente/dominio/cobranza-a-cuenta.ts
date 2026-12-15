@@ -58,12 +58,13 @@ export function repartirLaCobranza(
     }
     deuda = sumar(deuda, cargo.pendiente);
   }
+  // Stryker disable next-line EqualityOperator: equivalente, con deuda igual al total las dos ramas dan el mismo importe (lo prueba «justo 160 no deja excedente»).
   const imputado = deuda.unidades < total.unidades ? deuda : total;
   const excedente = restar(total, imputado);
   if (imputado.unidades === 0n) return ok({ imputaciones: [], imputado, excedente });
   const reparto = repartirLoMasAntiguo(cargos, imputado);
   // Con `imputado` ≤ la deuda y todo en la misma moneda, el reparto no puede fallar: si falla, la regla cambió y no se sigue.
-  // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral: inalcanzable con las validaciones de arriba (imputado ≤ deuda, misma moneda, pendientes no negativos).
+  // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral,CallExpression: inalcanzable con las validaciones de arriba (imputado ≤ deuda, misma moneda, pendientes no negativos).
   if (!reparto.ok) throw new Error(`invariante rota: el reparto falló (${reparto.error})`);
   return ok({ imputaciones: reparto.valor, imputado, excedente });
 }

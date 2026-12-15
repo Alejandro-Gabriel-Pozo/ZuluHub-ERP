@@ -180,6 +180,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0178_estadia_cliente_y_anonimizacion.sql",
         "0179_foto_de_producto.sql",
         "0180_indices_brin_de_auditorias.sql",
+        "0181_combos.sql",
         "0182_clases_a_cobrar_credito_a_favor_y_sena.sql",
         "0187_corte_del_dia_del_libro.sql",
       ]);
@@ -343,6 +344,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0178_estadia_cliente_y_anonimizacion.sql",
           "0179_foto_de_producto.sql",
           "0180_indices_brin_de_auditorias.sql",
+          "0181_combos.sql",
           "0182_clases_a_cobrar_credito_a_favor_y_sena.sql",
           "0187_corte_del_dia_del_libro.sql",
         ],
@@ -613,6 +615,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0178_estadia_cliente_y_anonimizacion.sql",
         "0179_foto_de_producto.sql",
         "0180_indices_brin_de_auditorias.sql",
+        "0181_combos.sql",
         "0182_clases_a_cobrar_credito_a_favor_y_sena.sql",
         "0187_corte_del_dia_del_libro.sql",
       ]);
