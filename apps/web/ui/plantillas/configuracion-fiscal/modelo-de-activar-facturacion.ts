@@ -1,7 +1,3 @@
-import type {
-  DiagnosticoDeActivacionParaLaPantalla,
-  PasoDeActivacionParaLaPantalla,
-} from "../../../../../src/composicion/facturacion-web";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
 import type { TonoDeEstado } from "../../componentes/Insignia";
@@ -15,6 +11,37 @@ import { formatearPuntoDeVenta } from "../../patrones/formato-fiscal";
  * Previene: una ruta de ARCA adivinada para una condición que no se conoce (con `OTRA` o `SIN_DATO` salen las dos, rotuladas).
  * Chequeo: `modelo-de-activar-facturacion.test.ts`.
  */
+
+/**
+ * Lo que entrega el diagnóstico del servidor (`DiagnosticoDeActivacionParaLaPantalla` de la composición), sin importarlo: la UI no importa la
+ * composición. Solo nombres: ninguna credencial de acceso, certificado ni texto de ARCA.
+ */
+export type PasoDeActivacionParaLaPantalla = Readonly<{
+  paso: "CERTIFICADO" | "SERVICIO" | "PUNTO_DE_VENTA";
+  estado: "LISTO" | "FALLA" | "PENDIENTE";
+  motivo:
+    | "CERTIFICADO_FALTANTE"
+    | "CERTIFICADO_VENCIDO"
+    | "CERTIFICADO_NO_SIRVE"
+    | "CUIT_NO_REPRESENTADA"
+    | "SERVICIO_NO_AUTORIZADO"
+    | "SIN_PUNTOS_DE_VENTA"
+    | "NO_FIGURA"
+    | "REPETIDO"
+    | "DADO_DE_BAJA"
+    | "BLOQUEADO"
+    | "SOLO_CAEA"
+    | null;
+}>;
+
+export type DiagnosticoDeActivacionParaLaPantalla = Readonly<{
+  numero: number;
+  pasos: readonly PasoDeActivacionParaLaPantalla[];
+  arcaNoResponde: boolean;
+  puedePasar: boolean;
+  condicion: "MONOTRIBUTO" | "RESPONSABLE_INSCRIPTO" | "OTRA" | "SIN_DATO";
+  numerosDeArcaParaUsar: readonly number[];
+}>;
 
 type Motivo = NonNullable<PasoDeActivacionParaLaPantalla["motivo"]>;
 

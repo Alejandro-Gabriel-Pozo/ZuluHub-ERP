@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { DiagnosticoDeActivacionParaLaPantalla } from "../../src/composicion/facturacion-web";
-import { armarActivarFacturacion } from "../../apps/web/ui/plantillas/configuracion-fiscal/modelo-de-activar-facturacion";
+import {
+  armarActivarFacturacion,
+  type DiagnosticoDeActivacionParaLaPantalla,
+} from "../../apps/web/ui/plantillas/configuracion-fiscal/modelo-de-activar-facturacion";
 
 /**
  * El modelo de «Activar facturación» (DEC-FIS-049): del diagnóstico del servidor, lo que se ve. Solo elige el texto aprobado de cada motivo;

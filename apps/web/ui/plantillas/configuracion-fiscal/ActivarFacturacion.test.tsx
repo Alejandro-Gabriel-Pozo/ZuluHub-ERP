@@ -5,11 +5,13 @@ import {
   errorDeCodigo,
   type Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
-import type { DiagnosticoDeActivacionParaLaPantalla } from "../../../../../src/composicion/facturacion-web";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { PERMITIDO, enArmazon, legibleYTocable, ventana } from "./ayudas-de-pruebas";
 import { ActivarFacturacion } from "./ActivarFacturacion.cliente";
-import { armarActivarFacturacion } from "./modelo-de-activar-facturacion";
+import {
+  armarActivarFacturacion,
+  type DiagnosticoDeActivacionParaLaPantalla,
+} from "./modelo-de-activar-facturacion";
 
 /**
  * «Activar facturación» en Chromium (DEC-FIS-049): los tres pasos, la primera falla abierta con su ruta, «Revisar de nuevo» (pide la pantalla
