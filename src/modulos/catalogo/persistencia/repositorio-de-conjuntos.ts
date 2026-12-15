@@ -124,6 +124,13 @@ export function crearRepositorioDeConjuntos(db: Kysely<CatalogoDb>): Repositorio
       .where("version_id", "=", version.id)
       .orderBy("opcion_id")
       .execute();
+    const medidas = await db
+      .selectFrom("medida_de_candidato")
+      .select(["posicion", "producto_id", "variante_opcion_id"])
+      .where("empresa_id", "=", empresa)
+      .where("version_id", "=", version.id)
+      .orderBy("orden")
+      .execute();
     const componentes = lugares.map((l): ComponenteDeConjunto => {
       if (l.tipo === "FIJO" && l.producto_id !== null) {
         return {
@@ -142,6 +149,9 @@ export function crearRepositorioDeConjuntos(db: Kysely<CatalogoDb>): Repositorio
             opcionIds: opciones
               .filter((o) => o.posicion === p.posicion && o.producto_id === p.producto_id)
               .map((o) => opcionId(o.opcion_id)),
+            medidas: medidas
+              .filter((m) => m.posicion === p.posicion && m.producto_id === p.producto_id)
+              .map((m) => opcionId(m.variante_opcion_id)),
           }));
         return {
           tipo: "ELECCION_EN_SECCION",
@@ -272,8 +282,22 @@ export function crearRepositorioDeConjuntos(db: Kysely<CatalogoDb>): Repositorio
               orden: orden + 1,
               variante_opcion_id: plato.varianteOpcionId,
               opciones_predefinidas: plato.opcionIds.length,
+              medidas: plato.medidas.length,
             })
             .execute();
+          for (const [ordenDeMedida, medida] of plato.medidas.entries()) {
+            await db
+              .insertInto("medida_de_candidato")
+              .values({
+                empresa_id: empresa,
+                version_id: alta.id,
+                posicion,
+                producto_id: plato.productoId,
+                variante_opcion_id: medida,
+                orden: ordenDeMedida + 1,
+              })
+              .execute();
+          }
           if (plato.opcionIds.length === 0) continue;
           // El grupo de cada opción lo pone la base desde la opción misma (no lo manda nadie): la clave primaria asegura una por grupo.
           await sql`
