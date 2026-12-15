@@ -56,6 +56,7 @@ const URL_DEL_QR = "https://www.arca.gob.ar/fe/qr/?p=eyJ2ZXIiOjF9";
 const MODELO = {
   versionDeRepresentacion: 2,
   qr: { url: URL_DEL_QR },
+  marca: { nombreDeFantasia: null, logoUrl: null, colorPrincipal: null },
   fiscal: { numero: "00001-00000011" },
 };
 

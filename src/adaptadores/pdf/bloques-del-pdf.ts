@@ -1,4 +1,4 @@
-import { ANCHO_DE_LA_LETRA_MM, LETRA_EN_PT } from "./medidas-del-papel";
+import { ANCHO_DE_LA_LETRA_MM, FRACCIONES_DE_LA_CABECERA, LETRA_EN_PT } from "./medidas-del-papel";
 import { GROSOR, GROSOR_FUERTE, mm, type Pincel } from "./pincel-del-pdf";
 import type { HojaParaElPdf } from "./tipos-del-pdf";
 
@@ -58,9 +58,12 @@ export function encabezado(
 
 /** Emisor | letra y código | tipo, número y datos. */
 function cabecera(p: Pincel, h: HojaParaElPdf, x: number, y: number, ancho: number): number {
-  const lado = (ancho - ANCHO_DE_LA_LETRA) / 2;
-  const interior = lado - 2 * RELLENO;
-  const xCentro = x + lado;
+  const { emisor, datos } = FRACCIONES_DE_LA_CABECERA;
+  const resto = ancho - ANCHO_DE_LA_LETRA;
+  const ladoDelEmisor = (resto * emisor) / (emisor + datos);
+  const interior = ladoDelEmisor - 2 * RELLENO;
+  const interiorDeLosDatos = resto - ladoDelEmisor - 2 * RELLENO;
+  const xCentro = x + ladoDelEmisor;
   const xDerecha = xCentro + ANCHO_DE_LA_LETRA;
 
   let yIzquierda = y + RELLENO;
@@ -100,15 +103,16 @@ function cabecera(p: Pincel, h: HojaParaElPdf, x: number, y: number, ancho: numb
   );
 
   let yDerecha = y + RELLENO;
-  yDerecha += p.texto(h.rotulo, xDerecha + RELLENO, yDerecha, interior, {
+  yDerecha += p.texto(h.rotulo, xDerecha + RELLENO, yDerecha, interiorDeLosDatos, {
     tam: LETRA_EN_PT.nombre,
     negrita: true,
   });
-  yDerecha += p.texto(h.numero, xDerecha + RELLENO, yDerecha, interior, {
+  yDerecha += p.texto(h.numero, xDerecha + RELLENO, yDerecha, interiorDeLosDatos, {
     tam: LETRA_EN_PT.numeroDeComprobante,
     negrita: true,
   });
-  for (const fila of h.datos) yDerecha += p.fila(fila, xDerecha + RELLENO, yDerecha, interior, TAM);
+  for (const fila of h.datos)
+    yDerecha += p.fila(fila, xDerecha + RELLENO, yDerecha, interiorDeLosDatos, TAM);
 
   const alto = Math.max(yIzquierda, yCentro, yDerecha) - y + RELLENO;
   p.recuadro(x, y, ancho, alto, GROSOR);

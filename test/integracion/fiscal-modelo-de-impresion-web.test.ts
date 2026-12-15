@@ -48,9 +48,9 @@ import {
  *    camino común (error con referencia, sin código ni texto nuevo);
  *  - el éxito trae el modelo y el QR dibujado desde su url; repetir la lectura da lo mismo y no escribe nada;
  *  - ningún valor secreto (clave cifrada, pedido y certificado, cadenas de conexión, clave del contexto) sale en la respuesta.
- * La MARCA de impresión es hoy la VACÍA para toda empresa (D-112: sin logo, sin color y sin nombre de fantasía; `conexiones.ts`): lo que ofrece
- * la web (`dReal`) se prueba tal cual, y para contar cuántas veces se pide la marca (y ver que viaja en el modelo) otras pruebas le dan una a
- * la transacción de la consulta.
+ * La MARCA de impresión es hoy solo el logo de la carta de la sucursal del comprobante (D-112 sigue para color y nombre de fantasía; el logo se prueba aparte en
+ * `fiscal-logo-de-impresion.test.ts`): lo que ofrece la web (`dReal`) se prueba tal cual (estas empresas no tienen carta: marca vacía), y para contar cuántas veces se
+ * pide la marca (y ver que viaja en el modelo) otras pruebas le dan una a la transacción de la consulta.
  */
 
 const base = inject("baseDePruebas");
@@ -224,7 +224,7 @@ describe.skipIf(base === null)("el modelo de impresión en la web, con la compos
       expect(r.ok).toBe(true);
       if (!r.ok || !detalle.ok) return;
       const { modelo, qrSvg } = r.dato;
-      expect(Object.keys(r.dato).sort()).toEqual(["modelo", "qrSvg"]);
+      expect(Object.keys(r.dato).sort()).toEqual(["logo", "modelo", "qrSvg"]);
       // Lo que se imprime es lo que se guardó: número, CAE y total del detalle, la marca que dio la consulta.
       expect(modelo.fiscal.numero).toBe(detalle.dato.numero);
       expect(modelo.fiscal.cae).toBe(detalle.dato.cae);

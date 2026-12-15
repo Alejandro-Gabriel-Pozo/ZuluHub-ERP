@@ -7,7 +7,9 @@
  */
 
 export const ANCHOS_DE_COLUMNA_MM = { cantidad: 18, precio: 30, iva: 22, importe: 30 } as const;
-export const ANCHO_DE_LA_LETRA_MM = 24;
+export const ANCHO_DE_LA_LETRA_MM = 22;
+/** Reparto del resto de la cabecera entre el emisor y los datos del comprobante (`1.1fr` y `1.15fr` en la hoja en pantalla, maqueta de DEC-FIS-052). */
+export const FRACCIONES_DE_LA_CABECERA = { emisor: 1.1, datos: 1.15 } as const;
 export const ANCHO_DEL_QR_MM = 28;
 
 export const LETRA_EN_PT = {
