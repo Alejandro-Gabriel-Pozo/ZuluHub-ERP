@@ -497,7 +497,7 @@ describe("migración 0106: cuenta del cliente", () => {
   });
 
   describe("siembra de las clases A_COBRAR", () => {
-    it("las tres clases existen con el signo y los indicadores del brief; las demás no", async () => {
+    it("las tres clases existen con el signo y los indicadores del brief; las demás no (salvo las dos que suma 0182)", async () => {
       if (base === null) return;
       const r = await dueno.query<{
         clase: string;
@@ -516,6 +516,9 @@ describe("migración 0106: cuenta del cliente", () => {
           admite_vencimiento: true,
         },
         { clase: "COBRANZA", signo: "-", exige_detalle: false, admite_vencimiento: false },
+        // 0182 (T1b) siembra el saldo a favor y la seña; las prueba `cuenta-corriente-clases-0182-migracion.test.ts`.
+        { clase: "CREDITO_A_FAVOR", signo: "-", exige_detalle: false, admite_vencimiento: true },
+        { clase: "SENA", signo: "-", exige_detalle: false, admite_vencimiento: false },
       ]);
     });
 
@@ -529,7 +532,8 @@ describe("migración 0106: cuenta del cliente", () => {
              values ($1, $2, 'A_COBRAR', $3, $4, 'ventas.cargo', gen_random_uuid(), $5, $6, now(), $7) returning id`,
             [m.empresa, parte, clase, importe, claveNueva(), HUELLA, m.persona],
           );
-        referencia(await insertar("CREDITO_A_FAVOR", "-10"), "asiento_de_saldo_clase_fkey");
+        // Una clase que ninguna migración siembra (CREDITO_A_FAVOR la siembra 0182 desde T1b).
+        referencia(await insertar("CLASE_NO_SEMBRADA", "-10"), "asiento_de_saldo_clase_fkey");
         acepta(await insertar("CARGO_DE_VENTA_A_CUENTA", "10"));
       });
     });
@@ -574,7 +578,8 @@ describe("migración 0106: cuenta del cliente", () => {
         const clases = async () =>
           (
             await c.query<{ n: number }>(
-              "select count(*)::int as n from clase_de_asiento where sentido = 'A_COBRAR'",
+              // Solo las tres de esta migración: 0182 siembra otras dos en la misma base migrada.
+              "select count(*)::int as n from clase_de_asiento where sentido = 'A_COBRAR' and clase in ('AJUSTE_DE_SALDO', 'CARGO_DE_VENTA_A_CUENTA', 'COBRANZA')",
             )
           ).rows[0]?.n;
 
