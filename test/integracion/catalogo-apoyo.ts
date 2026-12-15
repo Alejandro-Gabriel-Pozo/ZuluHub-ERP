@@ -42,7 +42,8 @@ import { nombreDeLetrasUnico } from "./unicos";
  * los casos de uso, nunca por estos atajos.
  */
 
-export type ClaseDeUsoDePrueba = "MATERIA_PRIMA" | "INSUMO" | "REVENTA" | "ELABORADO" | "VENDIBLE";
+export type ClaseDeUsoDePrueba =
+  "MATERIA_PRIMA" | "INSUMO" | "REVENTA" | "ELABORADO" | "VENDIBLE" | "CONJUNTO";
 
 export const nombreAlAzarDeProducto = (prefijo = "Producto"): string =>
   nombreDeLetrasUnico(prefijo);
