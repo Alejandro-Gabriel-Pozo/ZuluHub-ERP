@@ -25,6 +25,7 @@ import { motivoObligatorio } from "../dominio/texto";
 import type { ErrorAlEgresar } from "../egreso/contrato";
 import { origenDeSalidaPorClave, registrarEgresoEnTx } from "../egreso/egreso-por-origen";
 import { exigirOrigenSinVinculo } from "./cobranza-sin-vinculo";
+import { exigirIngresoSinAsiento } from "./ingreso-sin-asiento";
 import {
   dejarConstancia,
   exigirAlcance,
@@ -73,6 +74,8 @@ type ErrorPropio =
   | "INGRESO_DE_OTRA_SUCURSAL"
   | "INGRESO_YA_ANULADO"
   | "SIN_COBRO_PARA_DEVOLVER"
+  /** T1b (DEC-CCL-013): el ingreso respalda una cobranza a cuenta del cliente: no se devuelve por esta puerta. */
+  | "INGRESO_DE_CUENTA_CORRIENTE"
   /** DEC-CVC-029: un cobro del ingreso sigue vinculado a un comprobante de venta cargado: primero se desvincula. */
   | "COBRO_CON_FACTURA_VINCULADA"
   | "CLAVE_REUTILIZADA";
@@ -260,6 +263,9 @@ export function armarDevolverIngresoDeDinero({ transacciones, reglas }: Dependen
           if (ingreso === null || ingreso.sentido !== "ENTRADA")
             return err("INGRESO_NO_ENCONTRADO");
           if (ingreso.sucursalId !== caja.sucursalId) return err("INGRESO_DE_OTRA_SUCURSAL");
+          // T1b (DEC-CCL-013): el ingreso de una cobranza a cuenta no se devuelve por esta puerta (la cuenta del cliente seguiría mostrándolo cobrado).
+          const sinAsiento = await exigirIngresoSinAsiento(tx, contexto, ingreso.id);
+          if (!sinAsiento.ok) return sinAsiento;
 
           // Las sesiones del ingreso y de la caja `FOR UPDATE` (en orden) y el vínculo con un comprobante cargado, ANTES de medir lo devolvible.
           const sinVinculo = await exigirOrigenSinVinculo(tx, contexto, entrada.cajaId, {

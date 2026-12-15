@@ -26,3 +26,7 @@ export type {
   ErrorAlDevolverIngresoDeDinero,
   SalidaDeDevolverIngresoDeDinero,
 } from "../casos-de-uso/devolver-ingreso-de-dinero";
+/** T1b (DEC-CCL-011): el ingreso de dinero en la transacción de quien llama, sin autorizar (la cobranza a cuenta del cliente: Cuenta corriente exige su acción y la de Caja antes). */
+export { registrarIngresoDeDineroEnTx } from "../casos-de-uso/registrar-ingreso-de-dinero";
+/** T1b (DEC-CCL-013): anular el ingreso de una cobranza a cuenta, desde Cuenta corriente y en su transacción (que espeja el libro). */
+export { anularIngresoDeDineroEnTx } from "../casos-de-uso/anular-ingreso-de-dinero";

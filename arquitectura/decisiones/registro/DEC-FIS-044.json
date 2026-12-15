@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-044",
+  "fecha": "2026-12-15",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO hasta tener una grabación real: EmisionTipo de ARCA acepta además blancos en los bordes y «CAE - texto» o «CAEA - texto» (texto de la lista de permitidos), por su primer token.",
+  "que_cambia": "Un monotributista al que ARCA contesta, p. ej., «CAE - Monotributo» ve sus puntos de venta en vez de «servicio no disponible»; el registro copia el valor saneado (hasta 80, con paréntesis, barra, coma y dos puntos). «CAE - CAEA» se lee CAE. Revertir: igualdad exacta en emisionDe.",
+  "donde": "Padre, 15/12/2026, pedido de tolerancia acotada; src/adaptadores/arca/puntos-de-venta-de-arca.ts; puntos-de-venta-de-arca.test.ts; adaptador-arca.test.ts"
+}

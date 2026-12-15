@@ -104,6 +104,39 @@ describe("los puntos de venta de ARCA, tal como los describe el manual", () => {
     });
   });
 
+  it.each([
+    ["«CAE - Monotributo»", "CAE - Monotributo", "CAE"],
+    ["«CAEA - Monotributo»", "CAEA - Monotributo", "CAEA"],
+    ["«CAE - CAEA» (se interpreta el primer token)", "CAE - CAEA", "CAE"],
+    ["con tildes, ñ, dígitos, guion y punto", "CAE - Régimen Simplificado Ñ-2 v.1", "CAE"],
+    ["en minúscula después del guion", "CAE - monotributo", "CAE"],
+    ["de 60 caracteres justos", `CAEA - ${"x".repeat(53)}`, "CAEA"],
+    ["con un texto que empieza con dígito", "CAE - 1 Monotributo", "CAE"],
+  ] as const)(
+    "SUPUESTO (DEC-FIS-044): EmisionTipo %s se lee por su primer token",
+    (_nombre, EmisionTipo, emision) => {
+      expect(
+        leer(respuestaDePtosVentaDelManual({ puntos: [{ ...habilitado, EmisionTipo }] })),
+      ).toEqual({ ok: true, valor: [{ numero: 1, bloqueado: false, dadoDeBaja: false, emision }] });
+    },
+  );
+
+  it("los blancos al principio y al final se recortan (sobre las filas ya leídas: el lector XML ya recorta los espacios)", () => {
+    for (const [EmisionTipo, emision] of [
+      [" CAE", "CAE"],
+      ["CAE ", "CAE"],
+      ["CAE\n", "CAE"],
+      ["\t CAEA \r\n", "CAEA"],
+      ["  CAE - Monotributo  ", "CAE"],
+    ] as const) {
+      const fila = { Nro: "1", Bloqueado: "N", EmisionTipo };
+      expect(aPuntosDeVentaDeArca(ok([fila])), EmisionTipo).toEqual({
+        ok: true,
+        valor: [{ numero: 1, bloqueado: false, dadoDeBaja: false, emision }],
+      });
+    }
+  });
+
   it("EmisionTipo «CAE» y «CAEA» se leen tal cual (igualdad exacta)", () => {
     const con = (EmisionTipo: string) =>
       leer(respuestaDePtosVentaDelManual({ puntos: [{ ...habilitado, EmisionTipo }] }));
@@ -122,24 +155,89 @@ describe("EmisionTipo con otra forma: toda la respuesta es «servicio no disponi
   const con = (EmisionTipo: string | undefined) =>
     leer(respuestaDePtosVentaDelManual({ puntos: [{ ...habilitado, EmisionTipo }] }));
 
+  const SESENTA_Y_UNO = `CAE - ${"x".repeat(55)}`;
+  const OCHENTA_Y_UNO = `CAE - ${"x".repeat(75)}`;
+
   it.each([
     ["ausente", undefined, "FORMA_INVALIDA"],
     ["vacío", "", "FORMA_INVALIDA"],
     ["en minúscula", "cae", "cae"],
+    [
+      "«Cae - Monotributo» (primer token en otras mayúsculas)",
+      "Cae - Monotributo",
+      "Cae - Monotributo",
+    ],
+    ["«cae - monotributo» (en minúscula)", "cae - monotributo", "cae - monotributo"],
     ["CAEAX", "CAEAX", "CAEAX"],
     ["«NULL»", "NULL", "NULL"],
-    ["«CAE - CAEA»", "CAE - CAEA", "FORMA_INVALIDA"],
-    ["de más de 8 caracteres", "ABCDEFGHI", "FORMA_INVALIDA"],
+    ["«CAEX - algo» (primer token que no es CAE ni CAEA)", "CAEX - algo", "CAEX - algo"],
+    ["«CAE-algo» (guion sin espacios)", "CAE-algo", "CAE-algo"],
+    ["«CAE -algo» (sin espacio después)", "CAE -algo", "CAE -algo"],
+    ["«CAE- algo» (sin espacio antes)", "CAE- algo", "CAE- algo"],
+    ["«CAE  -  algo» (doble espacio)", "CAE  -  algo", "CAE  -  algo"],
+    ["«CAE -  algo» (doble espacio después del guion)", "CAE -  algo", "CAE -  algo"],
+    ["«CAE - » (sin texto)", "CAE - ", "CAE -"],
+    ["«CAE - -» (el texto no empieza con letra ni dígito)", "CAE - -", "CAE - -"],
+    ["«CAE Monotributo» (sin guion)", "CAE Monotributo", "CAE Monotributo"],
+    ["«X CAE - algo» (el tipo no está al principio)", "X CAE - algo", "X CAE - algo"],
+    ["de 61 caracteres (el registro copia hasta 80)", SESENTA_Y_UNO, SESENTA_Y_UNO],
+    ["de 81 caracteres", OCHENTA_Y_UNO, "FORMA_INVALIDA"],
+    [
+      "«CAE - Monotributo/RI» (barra: se rechaza, el registro la copia)",
+      "CAE - Monotributo/RI",
+      "CAE - Monotributo/RI",
+    ],
+    [
+      "«CAE - Factura Electrónica (Monotributo)» (paréntesis: se rechaza, el registro lo copia)",
+      "CAE - Factura Electrónica (Monotributo)",
+      "CAE - Factura Electrónica (Monotributo)",
+    ],
+    [
+      "«CAE - RI, Mono» (coma: se rechaza, el registro la copia)",
+      "CAE - RI, Mono",
+      "CAE - RI, Mono",
+    ],
+    [
+      "«CAE - Tipo: Mono» (dos puntos: se rechaza, el registro los copia)",
+      "CAE - Tipo: Mono",
+      "CAE - Tipo: Mono",
+    ],
+    ["«CAE - Mono;RI» (punto y coma fuera de las dos listas)", "CAE - Mono;RI", "FORMA_INVALIDA"],
+    ["«CAE - Ws_Mono» (guion bajo fuera de la lista)", "CAE - Ws_Mono", "FORMA_INVALIDA"],
+    ["«CAE - <b>x</b>» (marcas fuera de la lista)", "CAE - <b>x</b>", "FORMA_INVALIDA"],
+    [
+      "«CAE - Mono\u200Btributo» (invisible fuera de la lista)",
+      "CAE - Mono\u200Btributo",
+      "FORMA_INVALIDA",
+    ],
+    ["«CAE - Monotribüto» (ü fuera de la lista)", "CAE - Monotribüto", "FORMA_INVALIDA"],
     ["con signos", "C@E", "FORMA_INVALIDA"],
   ] as const)("%s", (_nombre, EmisionTipo, enElDetalle) => {
     expect(con(EmisionTipo)).toEqual(NO_SE_ENTIENDE_EMISION(enElDetalle));
   });
 
-  it("« CAE» y «CAE » (con espacios) se rechazan (el lector XML recorta los espacios antes, por eso se prueba sobre las filas ya leídas)", () => {
-    for (const EmisionTipo of [" CAE", "CAE ", "CAE\n"]) {
+  it("los textos de 61 y 81 caracteres sí los tienen (y el de 61 recortado a 60 se acepta)", () => {
+    expect(SESENTA_Y_UNO).toHaveLength(61);
+    expect(OCHENTA_Y_UNO).toHaveLength(81);
+    expect(con(SESENTA_Y_UNO.slice(0, 60)).ok).toBe(true);
+  });
+
+  it("blancos en el medio o un salto de línea en el medio se rechazan (el recorte es solo en los bordes; sobre las filas ya leídas)", () => {
+    for (const [EmisionTipo, enElDetalle] of [
+      ["C AE", "C AE"],
+      ["CAE\n- algo", "FORMA_INVALIDA"],
+      ["CAE -\talgo", "FORMA_INVALIDA"],
+    ] as const) {
       const fila = { Nro: "1", Bloqueado: "N", EmisionTipo };
-      expect(aPuntosDeVentaDeArca(ok([fila]))).toEqual(NO_SE_ENTIENDE_EMISION("FORMA_INVALIDA"));
+      expect(aPuntosDeVentaDeArca(ok([fila])), EmisionTipo).toEqual(
+        NO_SE_ENTIENDE_EMISION(enElDetalle),
+      );
     }
+  });
+
+  it("lo que llega al detalle es el valor sin los blancos de los bordes", () => {
+    const fila = { Nro: "1", Bloqueado: "N", EmisionTipo: " \t Factura B \n" };
+    expect(aPuntosDeVentaDeArca(ok([fila]))).toEqual(NO_SE_ENTIENDE_EMISION("Factura B"));
   });
 
   it("si lo ilegible es otro campo y EmisionTipo está bien, el detalle no lo menciona", () => {
@@ -168,6 +266,8 @@ describe("lo que no se entiende no se interpreta: toda la respuesta es «servici
     ["FchBaja «NULO»", { ...habilitado, FchBaja: "NULO" }],
     ["FchBaja de 7 dígitos (ceros)", { ...habilitado, FchBaja: "0000000" }],
     ["FchBaja de 7 dígitos (fecha)", { ...habilitado, FchBaja: "2026111" }],
+    ["FchBaja de 8 dígitos con algo antes", { ...habilitado, FchBaja: "x20260131" }],
+    ["FchBaja de 8 dígitos con algo después", { ...habilitado, FchBaja: "20260131x" }],
   ] as const)("%s", (_nombre, punto) => {
     expect(con(punto)).toEqual(NO_SE_ENTIENDE);
   });
