@@ -94,7 +94,8 @@ describe.skipIf(base === null)(
       await pagina.waitForURL(`**${RUTA_DE_LA_CUENTA_CORRIENTE}/${c}/saldo-a-favor`);
       await pagina.waitForLoadState("networkidle");
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
-      const [tercero] = nueva.tickets as [{ numero: string }];
+      const tercero = nueva.tickets[0];
+      if (tercero === undefined) throw new Error("no se sembró la deuda nueva");
       const opcion = pagina.getByRole("option", { name: new RegExp(`^${tercero.numero} · `) });
       await pagina
         .getByRole("combobox", { name: "Deuda a la que se aplica" })
