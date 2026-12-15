@@ -499,7 +499,7 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
     await nada(m);
   });
 
-  it("ALCANCE (GS-3): con alcance de UNA sola sucursal se registra, se lista y se abre solo el gasto que cae TODO en ella; el repartido con otra y el «sin sucursal» quedan cerrados", async () => {
+  it("ALCANCE (GS-3 y DEC-COM-177): con alcance de UNA sola sucursal se registra solo el gasto que cae TODO en ella; se listan y se abren el suyo y el repartido que la incluye; el «sin sucursal» queda cerrado", async () => {
     const m = await armar();
     const repartido = valorDe(await registrar(m));
     const central = valorDe(
@@ -527,23 +527,30 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
       ).toEqual({ ok: false, error: "SUCURSAL_FUERA_DE_ALCANCE" });
       const propioPedido = propio(pedido(m));
       const suyo = valorDe(await registrar(m, propioPedido, m.e.administrador));
-      // La lista trae solo el suyo; la ficha abre el suyo y cierra los otros.
+      // Ver (DEC-COM-177): la lista trae el suyo y el repartido que incluye su sucursal; la ficha los abre y cierra el «sin sucursal».
       const lista = valorDe(await c.consultas.listarGastos(m.e.administrador, {}));
-      expect(lista.filas.map((f) => f.comprobanteId)).toEqual([suyo.comprobanteId]);
-      expect(
-        (await c.consultas.fichaDeGasto(m.e.administrador, { comprobanteId: suyo.comprobanteId }))
-          .ok,
-      ).toBe(true);
-      for (const cerrado of [repartido, central]) {
+      expect(lista.filas.map((f) => f.comprobanteId).sort()).toEqual(
+        [suyo.comprobanteId, repartido.comprobanteId].sort(),
+      );
+      for (const abierto of [suyo, repartido]) {
         expect(
-          await c.consultas.fichaDeGasto(m.e.administrador, {
-            comprobanteId: cerrado.comprobanteId,
-          }),
-        ).toEqual({ ok: false, error: "SUCURSAL_FUERA_DE_ALCANCE" });
+          (
+            await c.consultas.fichaDeGasto(m.e.administrador, {
+              comprobanteId: abierto.comprobanteId,
+            })
+          ).ok,
+        ).toBe(true);
       }
-      // Otra sucursal no ve el gasto de la primera.
+      expect(
+        await c.consultas.fichaDeGasto(m.e.administrador, { comprobanteId: central.comprobanteId }),
+      ).toEqual({ ok: false, error: "SUCURSAL_FUERA_DE_ALCANCE" });
+      // La otra sucursal no ve el gasto de la primera, pero sí el repartido que también la incluye.
       c.alcances.set(persona, [m.e.otraSucursal]);
-      expect(valorDe(await c.consultas.listarGastos(m.e.administrador, {})).filas).toEqual([]);
+      expect(
+        valorDe(await c.consultas.listarGastos(m.e.administrador, {})).filas.map(
+          (f) => f.comprobanteId,
+        ),
+      ).toEqual([repartido.comprobanteId]);
       // Un alcance vacío no ve nada.
       c.alcances.set(persona, []);
       expect(valorDe(await c.consultas.listarGastos(m.e.administrador, {})).filas).toEqual([]);

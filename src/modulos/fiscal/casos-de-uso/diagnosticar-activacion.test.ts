@@ -25,10 +25,8 @@ import type { Serie } from "../dominio/numeracion";
 import type { PuntoDeVentaGuardado } from "../persistencia/repositorios";
 import { crearCasosDeUsoDeFacturacion } from "./casos-de-uso-de-facturacion";
 import type { TxDeFacturacion } from "./contrato-de-facturacion";
-import {
-  VIGENCIA_DE_LA_RESPUESTA_DE_ARCA_EN_MS,
-  type DiagnosticoDeActivacion,
-} from "./diagnosticar-activacion";
+import type { DiagnosticoDeActivacion } from "./diagnosticar-activacion";
+import { VIGENCIA_DE_LA_RESPUESTA_DE_ARCA_EN_MS } from "./puntos-de-venta-de-arca-con-tope";
 import type { ErrorDeEmision } from "./emision-electronica";
 
 /**
