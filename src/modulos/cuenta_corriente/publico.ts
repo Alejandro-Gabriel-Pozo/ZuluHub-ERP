@@ -121,6 +121,7 @@ export type {
   ErrorAlVerSaldoAFavor,
   SaldoAFavorDelCliente,
 } from "./casos-de-uso/saldo-a-favor-del-cliente";
+export { MOVIMIENTOS_MAXIMOS_DEL_CLIENTE } from "./casos-de-uso/saldo-a-favor-del-cliente";
 export type {
   EntradaDeCobrarACuenta,
   SalidaDeCobrarACuenta,

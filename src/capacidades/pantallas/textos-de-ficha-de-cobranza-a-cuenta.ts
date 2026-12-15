@@ -7,7 +7,7 @@ import type { FuenteDeTexto, TextoDeFicha } from "./textos-de-ficha-de-cobrar-a-
  */
 const T1B2: FuenteDeTexto = {
   decidio:
-    "el orquestador, 14/12/2026, por la delegación del dueño de la fila 173 (inventario de textos de la maqueta T1b-2: acepta título, reparto, pendiente, registrado y el origen del cobro a cuenta)",
+    "el orquestador, 14/12/2026, por la delegación del dueño de la fila 173 (inventario de textos de la maqueta T1b-2: acepta título, reparto, pendiente, registrado, el origen del cobro a cuenta, aplicar y deshacer el saldo a favor y anular la cobranza)",
   donde: "maqueta T1b-2 «Cobrar a cuenta»; arquitectura/decisiones/registro/DEC-CCL-016.json",
 };
 const AL_DUENO: FuenteDeTexto = {
@@ -44,6 +44,42 @@ export const TEXTOS_DE_LA_FICHA_DE_COBRANZA_A_CUENTA = {
     usos: [
       "modelo-de-cuenta-corriente.ts (origen de una cobranza o un saldo a favor de un cobro a cuenta)",
     ],
+    fuente: T1B2,
+  },
+  "cuenta_corriente.saldo_a_favor.aplicar_titulo": {
+    usos: ["título de la pantalla «Aplicar saldo a favor» y enlace de la ficha que la abre"],
+    fuente: T1B2,
+  },
+  "cuenta_corriente.saldo_a_favor.deuda": {
+    usos: ["rótulo del selector de la deuda a la que se aplica el saldo a favor"],
+    fuente: T1B2,
+  },
+  "cuenta_corriente.saldo_a_favor.importe": {
+    usos: ["rótulo del importe a aplicar"],
+    fuente: T1B2,
+  },
+  "cuenta_corriente.saldo_a_favor.aplicar": {
+    usos: ["botón de aplicar el saldo a favor"],
+    fuente: T1B2,
+  },
+  "cuenta_corriente.saldo_a_favor.deshacer": {
+    usos: ["botón de cada aplicación vigente: la deshace"],
+    fuente: T1B2,
+  },
+  "cuenta_corriente.movimiento.saldo_a_favor_aplicado": {
+    usos: ["título de la lista de aplicaciones vigentes del saldo a favor"],
+    fuente: T1B2,
+  },
+  "cuenta_corriente.cobro_a_cuenta.anular_titulo": {
+    usos: ["título de la pantalla «Anular cobranza a cuenta»"],
+    fuente: T1B2,
+  },
+  "cuenta_corriente.cobro_a_cuenta.motivo": {
+    usos: ["rótulo del motivo de la anulación"],
+    fuente: T1B2,
+  },
+  "cuenta_corriente.cobro_a_cuenta.anular": {
+    usos: ["enlace de la fila de un cobro a cuenta en la ficha y botón de enviar la anulación"],
     fuente: T1B2,
   },
   "cuenta_corriente.cobro_a_cuenta.se_imputa": {

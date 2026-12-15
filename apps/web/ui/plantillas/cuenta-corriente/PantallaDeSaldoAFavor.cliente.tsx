@@ -1,0 +1,206 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import { Boton } from "../../componentes/Boton.cliente";
+import { CampoImporte } from "../../componentes/CampoImporte";
+import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
+import { Selector } from "../../componentes/Selector";
+import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
+import { formatearImporte } from "../../patrones/formato-fiscal";
+import { useEnvioDelPedido } from "../cobrar/useEnvioDelPedido.cliente";
+import estilos from "./CuentaCorriente.module.css";
+import {
+  deudasParaElegir,
+  nombreDeLaDeuda,
+  pedidoDeAplicar,
+  pedidoDeDeshacer,
+  sePuedeAplicar,
+  type HojaDeSaldoAFavor,
+} from "./modelo-de-saldo-a-favor";
+import type { TextosDeSaldoAFavor } from "./textos-de-saldo-a-favor";
+
+type Hecho = Readonly<{ yaExistia: boolean }>;
+type Accion = (pedido: unknown) => Promise<Respuesta<Hecho>>;
+type TextosDeConexion = Readonly<{
+  sinConexion: string;
+  verificando: string;
+  enviando: string;
+}>;
+
+export type PropsDePantallaDeSaldoAFavor = Readonly<{
+  hoja: HojaDeSaldoAFavor;
+  textos: TextosDeSaldoAFavor;
+  conexion: TextosDeConexion;
+  /** `cuenta_corriente.aplicar_saldo_a_favor` (el mismo permiso hace y deshace): sin él, los botones salen apagados. Ayuda: el servidor decide. */
+  puedeAplicar: boolean;
+  aplicar: Accion;
+  deshacer: Accion;
+  hrefDeLaFicha: string;
+  esperaEntreVerificacionesMs?: number | undefined;
+}>;
+
+/** Al terminar bien, la página se vuelve a leer del servidor: el saldo a favor, las deudas y las aplicaciones son los de la base, no una cuenta de la pantalla. */
+function useRefrescarAlTerminar(hecho: boolean) {
+  const router = useRouter();
+  useEffect(() => {
+    if (hecho) router.refresh();
+  }, [hecho, router]);
+}
+
+/**
+ * «Aplicar saldo a favor» (T1b-2b; maqueta T1b-2, B): el saldo a favor del cliente, la deuda a la que se aplica, el importe y «Aplicar»; debajo, cada aplicación vigente con «Deshacer». El saldo a favor
+ * que se usa y lo que se deshace los decide el servidor. Cada envío lleva su clave de idempotencia (un doble clic o un reintento no aplica ni deshace dos veces) y, al terminar, la página se relee.
+ */
+export function PantallaDeSaldoAFavor({
+  hoja,
+  textos,
+  conexion,
+  puedeAplicar,
+  aplicar,
+  deshacer,
+  hrefDeLaFicha,
+  esperaEntreVerificacionesMs,
+}: PropsDePantallaDeSaldoAFavor) {
+  const deudas = deudasParaElegir(hoja, textos);
+  const [cargoId, setCargoId] = useState(deudas.length === 1 ? (deudas[0]?.valor ?? "") : "");
+  const [importe, setImporte] = useState("");
+  const { envio, enviar, inesperado } = useEnvioDelPedido<Hecho>({
+    mandar: aplicar,
+    textos: conexion,
+    esperaEntreVerificacionesMs,
+  });
+  const hecho = envio.estado.tipo === "hecho";
+  useRefrescarAlTerminar(hecho);
+  const congelado = envio.enCurso || envio.estado.tipo === "incierto" || hecho;
+  const puede = sePuedeAplicar({ hoja, puede: puedeAplicar, cargoId, importe });
+
+  return (
+    <div className={estilos["cuerpo"]}>
+      <dl className={estilos["condiciones"]}>
+        <div>
+          <dt>{textos.saldoAFavor}</dt>
+          <dd>{formatearImporte(hoja.saldoAFavor.monto)}</dd>
+        </div>
+      </dl>
+      <Selector
+        dato="cargo-a-aplicar-de-saldo-a-favor"
+        etiqueta={textos.deuda}
+        textoDeElegir={textos.sinElegir}
+        valor={cargoId}
+        alCambiar={setCargoId}
+        opciones={deudas}
+        deshabilitado={congelado}
+      />
+      <CampoImporte
+        dato="importe-a-aplicar-de-saldo-a-favor"
+        etiqueta={textos.importe}
+        valor={importe}
+        alCambiar={setImporte}
+        deshabilitado={congelado}
+      />
+      {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
+      {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
+      <div className={estilos["acciones"]}>
+        <EnlaceDeAccion href={hrefDeLaFicha} variante="secundaria">
+          {textos.verCuenta}
+        </EnlaceDeAccion>
+        <Boton
+          // Hecho, queda apagado hasta que la página se relea (otro toque sería otro intento, con otra clave: aplicaría dos veces).
+          deshabilitado={!puede || hecho || envio.bloqueado}
+          motivo={envio.motivoQueNoPuede}
+          enviando={envio.enCurso}
+          textoEnviando={conexion.enviando}
+          alTocar={() => {
+            if (puede) enviar(pedidoDeAplicar(hoja, cargoId, importe));
+          }}
+        >
+          {textos.aplicar}
+        </Boton>
+      </div>
+      {hoja.aplicaciones.length === 0 ? null : (
+        <section>
+          <h2>{textos.aplicado}</h2>
+          <table className={estilos["tabla"]}>
+            <thead>
+              <tr>
+                <th scope="col">{textos.movimiento}</th>
+                <th scope="col" className={estilos["numerica"]}>
+                  {textos.importe}
+                </th>
+                <th scope="col">
+                  <span className={estilos["suave"]}>{textos.deshacer}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {hoja.aplicaciones.map((a) => (
+                <FilaDeAplicacion
+                  key={`${a.creditoId}-${a.cargoId}`}
+                  hoja={hoja}
+                  aplicacion={a}
+                  textos={textos}
+                  conexion={conexion}
+                  puede={puedeAplicar}
+                  deshacer={deshacer}
+                  esperaEntreVerificacionesMs={esperaEntreVerificacionesMs}
+                />
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function FilaDeAplicacion({
+  hoja,
+  aplicacion,
+  textos,
+  conexion,
+  puede,
+  deshacer,
+  esperaEntreVerificacionesMs,
+}: Readonly<{
+  hoja: HojaDeSaldoAFavor;
+  aplicacion: HojaDeSaldoAFavor["aplicaciones"][number];
+  textos: TextosDeSaldoAFavor;
+  conexion: TextosDeConexion;
+  puede: boolean;
+  deshacer: Accion;
+  esperaEntreVerificacionesMs: number | undefined;
+}>) {
+  const { envio, enviar, inesperado } = useEnvioDelPedido<Hecho>({
+    mandar: deshacer,
+    textos: conexion,
+    esperaEntreVerificacionesMs,
+  });
+  const hecho = envio.estado.tipo === "hecho";
+  useRefrescarAlTerminar(hecho);
+  return (
+    <tr>
+      <td>{nombreDeLaDeuda(aplicacion.deuda, textos)}</td>
+      <td className={estilos["numerica"]}>{formatearImporte(aplicacion.importe.monto)}</td>
+      <td>
+        <Boton
+          variante="secundaria"
+          deshabilitado={!puede || hecho || envio.bloqueado}
+          motivo={envio.motivoQueNoPuede}
+          enviando={envio.enCurso}
+          textoEnviando={conexion.enviando}
+          alTocar={() => {
+            if (puede) enviar(pedidoDeDeshacer(hoja, aplicacion));
+          }}
+        >
+          {textos.deshacer}
+        </Boton>
+        {envio.estado.tipo === "rechazado" ? (
+          <ErrorDeRespuesta error={envio.estado.rechazo} />
+        ) : null}
+        {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
+      </td>
+    </tr>
+  );
+}

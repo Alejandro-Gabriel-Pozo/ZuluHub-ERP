@@ -4,7 +4,10 @@ import { exigirAcciones } from "../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { crearDirectorioDePartes } from "../modulos/clientes/publico";
-import { ORIGEN_DEL_CARGO_DE_VENTA } from "../modulos/cuenta_corriente/publico";
+import {
+  MOVIMIENTOS_MAXIMOS_DEL_CLIENTE,
+  ORIGEN_DEL_CARGO_DE_VENTA,
+} from "../modulos/cuenta_corriente/publico";
 import { crearTicketACobrar } from "../modulos/ventas/publico";
 import {
   estaVencida,
@@ -36,9 +39,6 @@ export type CargoACobrar = Readonly<{
   pendiente: ImporteJson;
   cliente: Readonly<{ id: string; nombre: string | null }>;
 }>;
-
-/** Cuántos movimientos del libro de UN cliente se leen para elegir el cargo más antiguo: por encima se rechaza (nace cerrado) en vez de elegir con un libro leído a medias. */
-const MOVIMIENTOS_MAXIMOS_DEL_CLIENTE = 5_000;
 
 export type ErrorDeCobroACuenta =
   MotivoDeRechazo | ErrorDePersistencia | "IDENTIFICADOR_INVALIDO" | "CUENTA_DEMASIADO_GRANDE";

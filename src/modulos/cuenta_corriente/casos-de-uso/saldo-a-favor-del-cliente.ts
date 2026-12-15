@@ -11,7 +11,7 @@ import { ARS } from "../../../primitivas/dinero/moneda";
 import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { creditosAbiertos } from "../../saldos_de_partes/publico";
+import { creditosAbiertos, movimientosDeLasPartes } from "../../saldos_de_partes/publico";
 import { creditoAplicable } from "../dominio/cobranza-a-cuenta";
 import type { DependenciasDeCobranzaACuenta, TxDeCobranzaACuenta } from "./cobranza-a-cuenta";
 import { prepararCaso } from "./comun";
@@ -26,10 +26,19 @@ export type SaldoAFavorDelCliente = Readonly<{
   }>[];
   /** Σ de lo pendiente: el «Saldo a favor» de la hoja de cobro. */
   total: ImporteJson;
+  /** T1b-2b: lo que está aplicado HOY de cada saldo a favor a cada deuda (neto de lo deshecho), para poder deshacerlo. */
+  aplicaciones: readonly Readonly<{ creditoId: string; cargoId: string; importe: ImporteJson }>[];
 }>;
 
+/** Cuántos movimientos del libro de UN cliente se leen: por encima se rechaza (nace cerrado) en vez de responder con un libro leído a medias. Lo comparte la composición de «Cobrar un ticket a cuenta». */
+export const MOVIMIENTOS_MAXIMOS_DEL_CLIENTE = 5_000;
+
 export type ErrorAlVerSaldoAFavor =
-  "CLIENTE_NO_ENCONTRADO" | MotivoDeRechazo | EmpresaNoOpera | ErrorDePersistencia;
+  | "CLIENTE_NO_ENCONTRADO"
+  | "CUENTA_DEMASIADO_GRANDE"
+  | MotivoDeRechazo
+  | EmpresaNoOpera
+  | ErrorDePersistencia;
 
 /**
  * El saldo a favor del cliente (T1b-2a, cabecera de «Cobrar a cuenta»; T1b-2b, el diálogo de aplicarlo): solo lo que se puede APLICAR (`creditoAplicable`: la clase CREDITO_A_FAVOR; una SEÑA no
@@ -70,6 +79,30 @@ export function armarSaldoAFavorDelCliente<Tx extends TxDeCobranzaACuenta>(
         );
         let total = importeCero(ARS);
         for (const c of abiertos) total = sumar(total, c.pendiente);
+        // Las aplicaciones vigentes: de cada saldo a favor original (aplicado del todo o no), los pares con algo imputado.
+        const libro = await movimientosDeLasPartes(
+          tx,
+          contexto,
+          [entrada.clienteId],
+          "A_COBRAR",
+          MOVIMIENTOS_MAXIMOS_DEL_CLIENTE,
+        );
+        if (libro.length > MOVIMIENTOS_MAXIMOS_DEL_CLIENTE) return err("CUENTA_DEMASIADO_GRANDE");
+        const aplicaciones: { creditoId: string; cargoId: string; importe: ImporteJson }[] = [];
+        for (const m of libro) {
+          if (m.naturaleza !== "ORIGINAL" || m.anulado || !creditoAplicable(m.clase)) continue;
+          for (const par of await tx.imputaciones.paresVigentesDe(
+            contexto.empresaId,
+            m.asientoId,
+          )) {
+            if (par.saldanteId !== m.asientoId || par.importe.unidades <= 0n) continue;
+            aplicaciones.push({
+              creditoId: par.saldanteId,
+              cargoId: par.saldadoId,
+              importe: importeAJson(par.importe),
+            });
+          }
+        }
         return ok({
           creditos: abiertos.map((c) => ({
             creditoId: c.asientoId,
@@ -77,6 +110,7 @@ export function armarSaldoAFavorDelCliente<Tx extends TxDeCobranzaACuenta>(
             pendiente: importeAJson(c.pendiente),
           })),
           total: importeAJson(total),
+          aplicaciones,
         });
       },
     );

@@ -124,6 +124,8 @@ export type FichaDeCuentaParaLaPantalla = Readonly<{
     mediosDePago: readonly string[];
     /** El movimiento nació de un cobro a cuenta, sin ticket (T1b). */
     cobroACuenta: boolean;
+    /** El ingreso de Caja de un cobro a cuenta (para anularlo, T1b-2b); `null` en el resto. */
+    ingresoId: string | null;
   }>[];
 }>;
 
@@ -160,6 +162,7 @@ export function fichaDeLaCuenta(
         medioDePago: l.medioDePago,
         mediosDePago: l.mediosDePago,
         cobroACuenta: l.cobroACuenta,
+        ingresoId: l.ingresoId,
       })),
     }),
   );

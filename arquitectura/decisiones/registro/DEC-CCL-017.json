@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-017",
+  "fecha": "2026-12-15",
+  "quien": "sesión",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Al aplicar saldo a favor, el servidor usa el saldo a favor más antiguo que alcance para el importe; si ninguno alcanza, el más antiguo, y el libro rechaza: la pantalla no elige.",
+  "que_cambia": "Qué cobro a cuenta queda con saldo a favor después de aplicar; nunca se aplica más de lo que hay. Si se corrige, la pantalla ofrece elegir el saldo a favor (texto nuevo).",
+  "donde": "src/composicion/saldo-a-favor-web.ts (aplicarElSaldoAFavor); T1b-2b, maqueta T1b-2 B"
+}

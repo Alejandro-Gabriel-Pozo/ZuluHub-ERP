@@ -15,6 +15,15 @@ const COBRAR_A_CUENTA =
 const COBRANZA_A_CUENTA =
   "apps/web/ui/plantillas/cuenta-corriente/PantallaDeCobranzaACuenta.cliente.tsx";
 const VENDER = "apps/web/ui/plantillas/cobrar/HojaDeVenderACuenta.cliente.tsx";
+const SALDO_A_FAVOR = "apps/web/ui/plantillas/cuenta-corriente/PantallaDeSaldoAFavor.cliente.tsx";
+const ANULAR_COBRANZA =
+  "apps/web/ui/plantillas/cuenta-corriente/FormularioDeAnularCobranzaACuenta.cliente.tsx";
+/** T1b-2b: aplicar el saldo a favor y anular una cobranza a cuenta (maqueta T1b-2, B y C; inventario aceptado por el orquestador, DEC-CCL-016; CC-012 y CC-013 del dueño). */
+const PROPOSITO_DEL_SALDO = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs/11-especificaciones/briefs/reservas/00-cadena-del-dinero-v3.md (T1b) y la maqueta T1b-2 («Aplicar saldo a favor» y «Anular cobranza a cuenta»); arquitectura/decisiones/registro/DEC-CCL-012.json, DEC-CCL-013.json y DEC-CCL-016.json",
+});
 const REQUIERE_CUENTA_CORRIENTE = {
   modulo: "cuenta_corriente",
   estadoDeEmpresa: ["ACTIVE"],
@@ -103,6 +112,40 @@ export const DATOS_DE_CUENTA_CORRIENTE = {
     consumidores: [COBRAR_A_CUENTA, COBRANZA_A_CUENTA],
     ponerPor: ["tickets.cobrar", "cuenta_corriente.cobrar_a_cuenta"],
     requiere: { modulo: "caja", estadoDeEmpresa: ["ACTIVE"] },
+  },
+  "cargo-a-aplicar-de-saldo-a-favor": {
+    // Sin primitiva: es la elección de una de las deudas abiertas del cliente (lista cerrada que arma el servidor); el servidor revalida que sea un cargo del mismo cliente con algo pendiente.
+    ficha: "src/modulos/cuenta_corriente/casos-de-uso/saldo-a-favor.ts",
+    propositos: [
+      PROPOSITO_DEL_SALDO(
+        "Deuda abierta del cliente (un cargo del libro) a la que se aplica su saldo a favor, en la pantalla «Aplicar saldo a favor».",
+      ),
+    ],
+    consumidores: [SALDO_A_FAVOR],
+    ponerPor: ["cuenta_corriente.aplicar_saldo_a_favor"],
+    requiere: REQUIERE_CUENTA_CORRIENTE,
+  },
+  "importe-a-aplicar-de-saldo-a-favor": {
+    ficha: "src/primitivas/dinero/forma-del-importe.ts",
+    propositos: [
+      PROPOSITO_DEL_SALDO(
+        "Importe en pesos del saldo a favor que se aplica a la deuda elegida; el tope (ni más que el saldo a favor ni más que lo pendiente de la deuda) lo impone el libro en la base.",
+      ),
+    ],
+    consumidores: [SALDO_A_FAVOR],
+    ponerPor: ["cuenta_corriente.aplicar_saldo_a_favor"],
+    requiere: REQUIERE_CUENTA_CORRIENTE,
+  },
+  "motivo-de-anulacion-de-cobranza-a-cuenta": {
+    ficha: "src/modulos/caja/dominio/texto.ts",
+    propositos: [
+      PROPOSITO_DEL_SALDO(
+        "Motivo, obligatorio, con el que se anula una cobranza a cuenta: la plata sale de la caja por los mismos medios y las deudas vuelven a quedar abiertas; queda en el movimiento y en la auditoría.",
+      ),
+    ],
+    consumidores: [ANULAR_COBRANZA],
+    ponerPor: ["cuenta_corriente.anular_cobranza_a_cuenta"],
+    requiere: REQUIERE_CUENTA_CORRIENTE,
   },
   "cliente-a-cuenta-de-la-venta": {
     ficha: "src/modulos/cuenta_corriente/casos-de-uso/ver-cliente-para-vender.ts",
