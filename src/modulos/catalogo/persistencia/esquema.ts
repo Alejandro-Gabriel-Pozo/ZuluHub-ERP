@@ -20,6 +20,11 @@ import {
   ERRORES_DE_PRESENTACIONES_POR_RESTRICCION,
   type TablasDePresentaciones,
 } from "./esquema-de-presentaciones";
+import {
+  COLUMNAS_DE_CONJUNTOS,
+  ERRORES_DE_CONJUNTOS_POR_RESTRICCION,
+  type TablasDeConjuntos,
+} from "./esquema-de-conjuntos";
 import { COLUMNAS_DE_PRODUCTO, type TablasDeProducto } from "./esquema-de-producto";
 
 /**
@@ -31,6 +36,7 @@ export type CatalogoDb = TablasDeFichasDeOpcion &
   TablasDeCarta &
   TablasDeCuentasDeImagen &
   TablasDeProducto &
+  TablasDeConjuntos &
   clasificacion.TablasDeClasificacion & {
     unidad_de_medida: {
       id: string;
@@ -119,6 +125,7 @@ export const COLUMNAS_DE_CATALOGO = {
   ...COLUMNAS_DE_CARTA,
   ...COLUMNAS_DE_CUENTAS_DE_IMAGEN,
   ...COLUMNAS_DE_PRODUCTO,
+  ...COLUMNAS_DE_CONJUNTOS,
   ...clasificacion.COLUMNAS_DE_CLASIFICACION,
   unidad_de_medida: ["id", "dimension", "simbolo", "factor_a_base", "es_base"],
   grupo_de_elecciones: [
@@ -205,6 +212,7 @@ export const COLUMNAS_DE_CATALOGO = {
  */
 export const ERRORES_DE_CATALOGO_POR_RESTRICCION: Readonly<Record<string, string>> = {
   ...ERRORES_DE_PRESENTACIONES_POR_RESTRICCION,
+  ...ERRORES_DE_CONJUNTOS_POR_RESTRICCION,
   ...ERRORES_DE_FICHAS_DE_OPCION_POR_RESTRICCION,
   ...ERRORES_DE_CARTA_POR_RESTRICCION,
   ...ERRORES_DE_CUENTAS_DE_IMAGEN_POR_RESTRICCION,
@@ -254,6 +262,7 @@ export const ERRORES_DE_CATALOGO_POR_RESTRICCION: Readonly<Record<string, string
   producto_seccion_fkey: "SECCION_NO_ENCONTRADA",
   producto_clase_sin_venta_ck: "CAMPO_NO_ADMITIDO_POR_LA_CLASE",
   producto_forma_de_venta_sin_venta_ck: "FORMA_DE_VENTA_INVALIDA",
+  producto_conjunto_ck: "NO_TRADUCIDA", // 0181: un combo se mide en UNIDAD; solo lo escribe el alta de combos, que ya lo arma así
   producto_nombre_uk: "PRODUCTO_DUPLICADO",
   producto_codigo_uk: "CODIGO_DUPLICADO",
   producto_codigo_de_barras_uk: "CODIGO_DE_BARRAS_DUPLICADO",

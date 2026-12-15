@@ -1,6 +1,7 @@
 import { armarAbrirCuenta } from "./abrir-cuenta";
 import { armarAbrirServicio } from "./abrir-servicio";
 import { armarAgregarLinea } from "./agregar-linea";
+import { armarAgregarLineaDeConjunto } from "./agregar-linea-de-conjunto";
 import { armarAnularCuenta } from "./anular-cuenta";
 import { armarAnularLinea } from "./anular-linea";
 import { armarAnularTicket } from "./anular-ticket";
@@ -21,6 +22,7 @@ export function crearCasosDeUsoDeVentas(dependencias: DependenciasDeVentas) {
   return {
     abrirCuenta: armarAbrirCuenta(dependencias),
     agregarLinea: armarAgregarLinea(dependencias),
+    agregarLineaDeConjunto: armarAgregarLineaDeConjunto(dependencias),
     anularLinea: armarAnularLinea(dependencias),
     anularCuenta: armarAnularCuenta(dependencias),
     cerrarCuenta: armarCerrarCuenta(dependencias),

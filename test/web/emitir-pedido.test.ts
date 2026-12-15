@@ -37,7 +37,7 @@ const cliente = (cambios: Partial<ClienteEscrito> = {}): ClienteEscrito => ({
 
 describe("el pedido de la factura", () => {
   it("el consumidor final va sin documento ni nombre y con su condición; sin descuento, IVA incluido y productos", () => {
-    expect(armarElPedido(clienteInicial, [renglon()], PUNTO, true)).toEqual({
+    expect(armarElPedido(clienteInicial, [renglon()], PUNTO, true, ["CONTADO"])).toEqual({
       puntoDeVentaId: PUNTO,
       concepto: "PRODUCTOS",
       servicio: null,
@@ -57,7 +57,21 @@ describe("el pedido de la factura", () => {
           alicuota: "21",
         },
       ],
+      condicionDeVenta: ["CONTADO"],
     });
+  });
+
+  it("la condición de venta viaja en el orden de RCEL, sin repetidos ni códigos ajenos (DEC-FIS-045)", () => {
+    const pedido = armarElPedido(clienteInicial, [renglon()], PUNTO, true, [
+      "CHEQUE",
+      "OTRO",
+      "CONTADO",
+      "CHEQUE",
+    ]);
+    expect(pedido.condicionDeVenta).toEqual(["CONTADO", "CHEQUE"]);
+    expect(armarElPedido(clienteInicial, [renglon()], PUNTO, true, []).condicionDeVenta).toEqual(
+      [],
+    );
   });
 
   it("un pasaporte con letras viaja como se escribió (el servidor lo pasa a mayúsculas y lo guarda tal cual)", () => {
@@ -67,12 +81,13 @@ describe("el pedido de la factura", () => {
         [renglon()],
         PUNTO,
         true,
+        ["CONTADO"],
       ).receptor.documento,
     ).toEqual({ tipo: "PASAPORTE", numero: "abc123456" });
   });
 
   it("un receptor escrito a mano: el número como se escribió (el servidor lo vuelve canónico), el nombre y el domicilio sin los blancos de los bordes y la condición elegida", () => {
-    const { receptor } = armarElPedido(cliente(), [renglon()], PUNTO, true);
+    const { receptor } = armarElPedido(cliente(), [renglon()], PUNTO, true, ["CONTADO"]);
     expect(receptor).toEqual({
       nombre: "Juan Pérez",
       documento: { tipo: "DNI", numero: "27.345.678" },
@@ -81,7 +96,8 @@ describe("el pedido de la factura", () => {
     });
     // Un domicilio en blanco viaja como «sin domicilio»: el servidor decide si hace falta.
     expect(
-      armarElPedido(cliente({ domicilio: "   " }), [renglon()], PUNTO, true).receptor.domicilio,
+      armarElPedido(cliente({ domicilio: "   " }), [renglon()], PUNTO, true, ["CONTADO"]).receptor
+        .domicilio,
     ).toBeNull();
     expect(
       armarElPedido(
@@ -93,13 +109,14 @@ describe("el pedido de la factura", () => {
         [renglon()],
         PUNTO,
         true,
+        ["CONTADO"],
       ).receptor.documento,
     ).toEqual({ tipo: "CUIT", numero: "30-71234567-8" });
   });
 
   it("un cliente identificado que pasó a «Consumidor final» no arrastra lo escrito", () => {
     const vuelto = conDocumento(cliente(), "SIN_IDENTIFICAR");
-    expect(armarElPedido(vuelto, [renglon()], PUNTO, true).receptor).toEqual({
+    expect(armarElPedido(vuelto, [renglon()], PUNTO, true, ["CONTADO"]).receptor).toEqual({
       nombre: null,
       documento: { tipo: "SIN_IDENTIFICAR" },
       condicionIva: "CONSUMIDOR_FINAL",
@@ -109,15 +126,15 @@ describe("el pedido de la factura", () => {
 
   it("la alícuota solo viaja si la empresa discrimina IVA (la letra C no la admite)", () => {
     expect(
-      armarElPedido(clienteInicial, [renglon()], PUNTO, false).renglones[0]?.alicuota,
+      armarElPedido(clienteInicial, [renglon()], PUNTO, false, ["CONTADO"]).renglones[0]?.alicuota,
     ).toBeNull();
     expect(
-      armarElPedido(clienteInicial, [renglon({ alicuota: "" })], PUNTO, true).renglones[0]
-        ?.alicuota,
+      armarElPedido(clienteInicial, [renglon({ alicuota: "" })], PUNTO, true, ["CONTADO"])
+        .renglones[0]?.alicuota,
     ).toBeNull();
     expect(
-      armarElPedido(clienteInicial, [renglon({ alicuota: "NO_GRAVADO" })], PUNTO, true).renglones[0]
-        ?.alicuota,
+      armarElPedido(clienteInicial, [renglon({ alicuota: "NO_GRAVADO" })], PUNTO, true, ["CONTADO"])
+        .renglones[0]?.alicuota,
     ).toBe("NO_GRAVADO");
   });
 
@@ -127,6 +144,7 @@ describe("el pedido de la factura", () => {
       [renglon({ cantidad: "1,5", precio: "1234.50" })],
       PUNTO,
       true,
+      ["CONTADO"],
     );
     expect(pedido.renglones[0]).toMatchObject({ cantidad: "1.5", precioUnitario: "1234.50" });
     const numeros = JSON.stringify(pedido).match(/:\s*-?\d/g);
@@ -134,7 +152,7 @@ describe("el pedido de la factura", () => {
   });
 
   it("no lleva clave, empresa, emisor ni ambiente: la clave la pone el intento y lo demás, el servidor", () => {
-    const pedido = armarElPedido(clienteInicial, [renglon()], PUNTO, true) as Record<
+    const pedido = armarElPedido(clienteInicial, [renglon()], PUNTO, true, ["CONTADO"]) as Record<
       string,
       unknown
     >;
@@ -149,6 +167,7 @@ describe("el pedido de la factura", () => {
       [renglon({ id: 1, descripcion: "A" }), renglon({ id: 2, descripcion: "B" })],
       PUNTO,
       true,
+      ["CONTADO"],
     );
     expect(pedido.renglones.map((r) => r.descripcion)).toEqual(["A", "B"]);
   });
@@ -167,6 +186,7 @@ describe("el pedido de la factura", () => {
         [renglon(), renglon({ id: 2, cantidad: "0,5" })],
         PUNTO,
         discrimina,
+        ["CONTADO"],
       );
       const leido = entradaDeFactura({ ...pedido, clave: CLAVE });
       expect(leido.ok).toBe(true);

@@ -48,6 +48,9 @@ export function comprobanteParaLaHoja(m: Modelo): ComprobanteParaLaHoja {
       ...(m.receptor.leyendaDeCondicion === undefined
         ? {}
         : { leyendaDeCondicion: m.receptor.leyendaDeCondicion }),
+      ...(m.receptor.condicionDeVenta === undefined
+        ? {}
+        : { condicionDeVenta: m.receptor.condicionDeVenta }),
     },
     ...(m.modoDePrecio === undefined ? {} : { modoDePrecio: m.modoDePrecio }),
     ...(m.precioUnitarioSinIva === true ? { precioUnitarioSinIva: true as const } : {}),

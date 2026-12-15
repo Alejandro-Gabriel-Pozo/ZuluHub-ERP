@@ -31,6 +31,16 @@ export {
   type CotizacionParaVender,
   type EntradaDeCotizarParaVender,
 } from "./casos-de-uso/cotizar-para-vender";
+// E8 §3.4: la línea de un combo (promoción) se fija con este puerto, no con `cotizarParaVender`.
+export {
+  cotizarConjunto,
+  type CotizacionDeConjunto,
+  type EntradaDeCotizarConjunto,
+  type ErrorDeCotizarConjunto,
+  type UnidadCotizada,
+} from "./casos-de-uso/cotizar-conjunto";
+export { eleccionesDeUnaLineaSellada } from "./dominio/eleccion-de-conjunto";
+export { huellaDeLineaDeConjunto } from "./dominio/huella-de-conjunto";
 // Cuántos productos saldrían en la carta de una sucursal: es del catálogo (lee sus repositorios) y lo usan tanto su propia consulta como `guardarCartaPublica`, del módulo carta.
 export {
   visibilidadDeLaCarta,
@@ -173,6 +183,10 @@ export {
   type RepositorioDeProductos,
   type SeccionDeCarta,
 } from "./persistencia/repositorio-de-productos";
+export {
+  crearRepositorioDeConjuntos,
+  type RepositorioDeConjuntos,
+} from "./persistencia/repositorio-de-conjuntos";
 export {
   crearRepositorioDeOpciones,
   type RepositorioDeOpciones,

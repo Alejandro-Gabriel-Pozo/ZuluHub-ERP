@@ -23,6 +23,7 @@ import {
   PUNTO_1,
   PUNTO_2_PRUEBAS,
   servidorFalso,
+  tildarLaCondicionSiHaceFalta,
 } from "../../pruebas/ayudas-de-emision";
 
 /**
@@ -67,6 +68,7 @@ describe("emitir: el pedido", () => {
           alicuota: "21",
         },
       ],
+      condicionDeVenta: ["CONTADO"],
     });
   });
 
@@ -75,6 +77,7 @@ describe("emitir: el pedido", () => {
     await render(enArmazon({ emitir: servidor.emitir, discriminaIva: false }));
     await alPaso2();
     await escribirRenglon(1, { descripcion: "Café", cantidad: "1,5", precio: "1000,50" });
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     tocar(boton("Emitir factura"));
     await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
@@ -115,6 +118,7 @@ describe("emitir: el pedido", () => {
       precio: "5000",
       iva: "10.5",
     });
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     await expect.element(page.getByText("$ 40.000,00")).toBeVisible();
     tocar(boton("Emitir factura"));
@@ -272,8 +276,10 @@ describe("emitir: lo que rechaza el servidor se ve por la vía común", () => {
     await expect.element(campo("Nombre o razón social")).toBeVisible();
     await userEvent.clear(campo("Nombre o razón social"));
     await userEvent.type(campo("Nombre o razón social"), "Juana Pérez");
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     await expect.element(page.getByRole("region", { name: "Renglones" })).toBeVisible();
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     await expect.element(page.getByText("Revisá y emití")).toBeVisible();
     // El error anterior ya no está.
@@ -315,7 +321,9 @@ describe("emitir: lo que rechaza el servidor se ve por la vía común", () => {
     expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
     await userEvent.type(campo("Domicilio"), "Av. Siempreviva 742");
     await expect.element(campo("Domicilio")).not.toHaveAttribute("aria-invalid");
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     tocar(boton("Emitir factura"));
     await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));
@@ -329,6 +337,7 @@ describe("emitir: lo que rechaza el servidor se ve por la vía común", () => {
     await userEvent.selectOptions(campo("Documento"), "CUIT");
     await userEvent.type(campo("CUIT"), "30-71234567-2");
     await userEvent.type(campo("Nombre o razón social"), "12345");
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     await expect.element(campo("CUIT")).toHaveAttribute("aria-invalid", "true");
     await expect.element(campo("Nombre o razón social")).toHaveAttribute("aria-invalid", "true");
@@ -347,6 +356,7 @@ describe("emitir: lo que rechaza el servidor se ve por la vía común", () => {
     await userEvent.clear(campo("Nombre o razón social"));
     await userEvent.type(campo("Nombre o razón social"), "Distribuidora Sur SA");
     await userEvent.selectOptions(campo("Condición frente al IVA"), "RESPONSABLE_INSCRIPTO");
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     await expect.element(campo("Descripción")).toBeVisible();
   });
@@ -419,7 +429,9 @@ describe("emitir: el tope de consumidor final sin identificar (PR-VFCP-TOPE-CF)"
     await userEvent.type(campo("DNI"), "27345678");
     await userEvent.type(campo("Nombre o razón social"), "Juan Pérez");
     await userEvent.selectOptions(campo("Condición frente al IVA"), "CONSUMIDOR_FINAL");
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     tocar(boton("Emitir factura"));
     await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));

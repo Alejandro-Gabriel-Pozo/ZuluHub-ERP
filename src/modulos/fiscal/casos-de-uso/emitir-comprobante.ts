@@ -138,10 +138,15 @@ export async function emitirEnTx(
   const origen: OrigenDeComprobante =
     deOrigen === null ? { tipo: "MANUAL", id: origenId(entrada.clave) } : deOrigen.origen;
   const huella = deOrigen === null ? huellaDelPedido(pedido) : deOrigen.huella;
+  // P9 (DEC-FIS-045): un comprobante guardado antes de 0188 no tiene condición y su huella es la de antes; repetir ese pedido es el mismo pedido.
+  const huellaSinCondicion =
+    deOrigen === null ? huellaDelPedido(pedido, false) : deOrigen.huellaSinCondicion;
+  const esElMismo = (c: ComprobanteGuardado): boolean =>
+    c.huella === huella || (c.condicionDeVenta === null && c.huella === huellaSinCondicion);
   const previos = await tx.comprobantes.delOrigen(empresaId, origen.tipo, origen.id);
   const previo = previos[0];
   if (previo !== undefined) {
-    return previo.huella === huella ? ok(salidaDe(previo, true)) : err("CLAVE_REUTILIZADA");
+    return esElMismo(previo) ? ok(salidaDe(previo, true)) : err("CLAVE_REUTILIZADA");
   }
 
   // 4. El punto de venta (activo, de una sucursal abierta), el emisor, sus datos y su certificado.
@@ -240,6 +245,7 @@ export async function emitirEnTx(
         concepto: pedido.entrada.concepto,
         servicio: pedido.entrada.servicio,
         renglones: pedido.entrada.renglones,
+        condicionDeVenta: pedido.entrada.condicionDeVenta,
       },
       contextoDeEmision,
     );
@@ -285,7 +291,7 @@ export async function emitirEnTx(
   if (!alta.ok) return err("CLAVE_REUTILIZADA");
   const creado = alta.valor.valor;
   if (!alta.valor.creado) {
-    return creado.huella === huella ? ok(salidaDe(creado, true)) : err("CLAVE_REUTILIZADA");
+    return esElMismo(creado) ? ok(salidaDe(creado, true)) : err("CLAVE_REUTILIZADA");
   }
 
   // 7. Auditoría, sin datos de la persona receptora. 8. El trabajo de validación.

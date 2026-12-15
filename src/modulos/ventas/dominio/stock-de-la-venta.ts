@@ -26,6 +26,73 @@ export type RenglonDeSalidaDeStock = Readonly<{
   opciones: readonly Readonly<{ versionDeOpcionId: string }>[];
 }>;
 
+/** Una unidad sellada de un combo, con lo que stock necesita para explotarla (0181). */
+export type UnidadDeConjuntoParaStock = Readonly<{
+  productoId: string;
+  varianteOpcionId: string | null;
+  varianteVersionDeOpcionId: string | null;
+  opciones: readonly Readonly<{ versionDeOpcionId: string }>[];
+}>;
+
+/** Las unidades selladas de una línea de combo como las necesita stock (`undefined` si la línea no es de un combo). */
+export function unidadesParaStock(
+  sellos:
+    | Readonly<{
+        unidades: readonly Readonly<{
+          productoId: string;
+          variante: Readonly<{ opcionId: string; versionDeOpcionId: string }> | null;
+          opciones: readonly Readonly<{ versionDeOpcionId: string }>[];
+        }>[];
+      }>
+    | undefined,
+): UnidadDeConjuntoParaStock[] | undefined {
+  return sellos?.unidades.map((u) => ({
+    productoId: u.productoId,
+    varianteOpcionId: u.variante?.opcionId ?? null,
+    varianteVersionDeOpcionId: u.variante?.versionDeOpcionId ?? null,
+    opciones: u.opciones,
+  }));
+}
+
+/**
+ * La línea tal como la ve stock (E8 §3.5): una línea común es ella misma; la de un combo es UNA por unidad sellada (cantidad 1 en `UNIDAD`, con la medida y las
+ * opciones selladas), todas con la posición del combo hasta que `conPosicionesUnicas` las numere. El combo nunca va como renglón (no tiene receta ni artículo).
+ * Previene: descontar el combo en vez de lo que se eligió, o no descontar la gaseosa elegida.
+ */
+export function lineasParaStockDe(
+  linea: LineaParaStock,
+  unidades: readonly UnidadDeConjuntoParaStock[] | undefined,
+): LineaParaStock[] {
+  if (unidades === undefined) return [linea];
+  return unidades.map((u) => ({
+    posicion: linea.posicion,
+    productoId: u.productoId,
+    cantidad: "1",
+    unidadDeVenta: "UNIDAD",
+    varianteOpcionId: u.varianteOpcionId,
+    varianteVersionDeOpcionId: u.varianteVersionDeOpcionId,
+    opciones: u.opciones,
+  }));
+}
+
+/**
+ * Stock pide una posición distinta por renglón (la usa para nombrar el renglón de un error o de una falta de receta; no la guarda). Cada línea conserva la suya;
+ * la segunda y siguientes con una posición repetida (las unidades de un mismo combo) reciben las siguientes a la mayor, en el orden dado: el mismo ticket arma
+ * siempre los mismos renglones (la salida es idempotente por ejemplar). Previene: una salida de stock rechazada por traer el combo como varios renglones.
+ */
+export function conPosicionesUnicas(lineas: readonly LineaParaStock[]): LineaParaStock[] {
+  let siguiente = Math.max(0, ...lineas.map((l) => l.posicion));
+  const vistas = new Set<number>();
+  return lineas.map((l) => {
+    if (!vistas.has(l.posicion)) {
+      vistas.add(l.posicion);
+      return l;
+    }
+    siguiente += 1;
+    return { ...l, posicion: siguiente };
+  });
+}
+
 /**
  * Los renglones de la salida, uno por línea y en el orden dado. La cantidad sale como texto decimal canónico. Una línea con variante pero sin la
  * versión sellada (anterior a 0036) no se puede explotar con el factor de lo que se vendió: `VARIANTE_SIN_VERSION_SELLADA`, y el cierre falla

@@ -65,6 +65,7 @@ function notaSobreFactura(
       receptor: consumidorFinal,
     },
     {
+      condicionDeVenta: ["CONTADO"],
       clase,
       motivo: "Devolución",
       modoDePrecio: "IVA_INCLUIDO",
@@ -166,7 +167,7 @@ describe("modelo de impresión v5: el bloque de servicio", () => {
 
   it("una versión desconocida se rechaza como siempre, también con período", () => {
     expect(
-      modeloDeImpresion(imprimible(facturaDeServicio, { versionDeRepresentacion: 7 }), MARCA),
+      modeloDeImpresion(imprimible(facturaDeServicio, { versionDeRepresentacion: 8 }), MARCA),
     ).toEqual({ ok: false, error: "VERSION_DE_REPRESENTACION_DESCONOCIDA" });
   });
 });

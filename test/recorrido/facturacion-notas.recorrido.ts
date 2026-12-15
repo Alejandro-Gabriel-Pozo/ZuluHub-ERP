@@ -69,6 +69,8 @@ describe.skipIf(base === null)(
     /** Emite una Factura C de consumidor final por `precio` (empresa monotributista: sin selector de IVA) y espera a que quede en `estado`. */
     const emitirFacturaC = async (precio: string, estado: "Autorizada" | "Confirmando") => {
       await ir("/facturacion/comprobantes/emitir");
+      // DEC-FIS-045: la condición de venta se tilda en el paso del cliente (sin ninguna marcada de entrada).
+      await pagina.getByRole("checkbox", { name: "Contado" }).check();
       await pagina.getByRole("button", { name: "Siguiente" }).click();
       await pagina.getByLabel("Descripción").fill("Servicio de reparación");
       // El monotributista no discrimina IVA: el campo se llama «Precio» y no hay selector de alícuota.
@@ -152,6 +154,8 @@ describe.skipIf(base === null)(
       await pagina.getByText("Se anula el total").first().waitFor();
       await sinViolacionesDeAxe();
       await pagina.getByRole("button", { name: "Siguiente" }).click();
+      // DEC-FIS-045: la nota precarga la condición de venta de la factura y se ve antes de confirmar.
+      expect(await pagina.getByRole("checkbox", { name: "Contado" }).isChecked()).toBe(true);
       await pagina.getByLabel("Motivo (obligatorio)").fill("El cliente devolvió el servicio");
       await sinViolacionesDeAxe();
       await pagina.getByRole("button", { name: "Anular comprobante" }).click();

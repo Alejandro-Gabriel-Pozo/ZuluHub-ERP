@@ -65,6 +65,12 @@ describe.skipIf(base === null)("catálogo: la persistencia contra el esquema rea
         "0179_foto_de_producto.sql",
       ].map((archivo) => readFile(join(import.meta.dirname, "../../migraciones", archivo), "utf8")),
     );
+    // De 0181 (combos), solo el contenido: los disparadores de los sellos de la línea de la cuenta son de ventas (los traduce su prueba).
+    const combos = await readFile(
+      join(import.meta.dirname, "../../migraciones", "0181_combos.sql"),
+      "utf8",
+    );
+    migraciones.push(combos.split("-- Disparadores de los sellos de la línea")[0] ?? "");
     const deDisparadores = migraciones.flatMap((sql) =>
       [...sql.matchAll(/CONSTRAINT = '(\w+)'/g)].map((m) => m[1] as string),
     );

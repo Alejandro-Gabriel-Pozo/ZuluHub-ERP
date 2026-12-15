@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-046",
+  "fecha": "2026-12-15",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Textos de la condición de venta (DEC-FIS-045): rótulo «Condiciones de venta», en plural como RG 1415 B.e y RCEL, y los 8 valores de RCEL tal cual; en la hoja, tras la condición frente al IVA.",
+  "que_cambia": "Rótulo de las casillas de Emitir, Emitir desde una venta y Anular, de «Revisar» y de la hoja impresa; valores separados por «, » en el orden de RCEL. Revertir: cambiar el texto en el catálogo.",
+  "donde": "Padre, 15/12/2026, delegación del dueño fila 173 (inventario aceptado); fuente: rcel-condiciones-de-venta.md del repo de docs y RG 1415; src/capacidades/vocabulario/catalogo-fiscal-imprimir.ts"
+}

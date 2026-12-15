@@ -59,6 +59,7 @@ const facturaCruda = (e: Pick<EscenarioDeCasos, "pv">, cambios: Record<string, u
   concepto: "PRODUCTOS",
   servicio: null,
   modoDePrecio: "IVA_INCLUIDO",
+  condicionDeVenta: ["CONTADO"],
   receptor: {
     nombre: null,
     documento: { tipo: "SIN_IDENTIFICAR" },
@@ -249,6 +250,7 @@ describe.skipIf(base === null)("la sucursal de los comprobantes y del listado y 
         concepto: "PRODUCTOS",
         servicio: null,
         modoDePrecio: "IVA_INCLUIDO",
+        condicionDeVenta: ["CONTADO"],
         renglones: [renglonCrudo({ precioUnitario: "10" })],
         motivo: "Devolución",
       });

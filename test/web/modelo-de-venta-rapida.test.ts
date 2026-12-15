@@ -7,6 +7,7 @@ import {
   cantidadParaLeer,
   deDiezmilesimos,
   esCantidadValida,
+  esProductoSimple,
   formaDeCantidad,
   fraccionesOfrecidas,
   nombreDeLaUnidad,
@@ -26,6 +27,7 @@ import {
   cantidadDelProductoEnLaCuenta,
   claveDeLinea,
   detalleDeLaLinea,
+  moverCantidad,
   pedidoDeCotizacion,
   quitarDeLaCuenta,
   type LineaDeLaVenta,
@@ -276,6 +278,74 @@ describe("la búsqueda y las secciones", () => {
         ).toContain(p);
       }),
     );
+  });
+});
+
+describe("el producto simple: un toque lo suma, sin hoja (DEC-VEN-111)", () => {
+  const extras = {
+    id: "g",
+    clase: "ADICIONAL" as const,
+    nombre: "Extra",
+    obligatorio: false,
+    admiteVarias: true,
+    opciones: [],
+  };
+  it("sin medida ni opciones, por unidad y con precio de lista: simple", () => {
+    expect(esProductoSimple(producto())).toBe(true);
+  });
+  it("con medida, con opciones, sin precio, por fracciones o por peso: pasa por la hoja", () => {
+    expect(
+      esProductoSimple(
+        producto({ variante: { grupoId: "g", nombre: "Medida", esTamano: true, opciones: [] } }),
+      ),
+    ).toBe(false);
+    expect(esProductoSimple(producto({ grupos: [extras] }))).toBe(false);
+    expect(esProductoSimple(producto({ precio: { tipo: "SIN_PRECIO" } }))).toBe(false);
+    expect(esProductoSimple(producto({ precio: { tipo: "SEGUN_MEDIDA" } }))).toBe(false);
+    expect(esProductoSimple(producto({ porcionesOfrecidas: [2, 4], pasoMinimo: "0.2500" }))).toBe(
+      false,
+    );
+    expect(esProductoSimple(producto({ unidadDeVentaId: "KILOGRAMO", pasoMinimo: "0.0010" }))).toBe(
+      false,
+    );
+    expect(esProductoSimple(producto({ pasoMinimo: "2.0000" }))).toBe(false);
+  });
+});
+
+describe("«Sumar uno» y «Restar uno» en la cuenta (DEC-VEN-111)", () => {
+  const una = agregarALaCuenta([], {
+    productoId: "p1",
+    varianteId: null,
+    opcionIds: [],
+    cantidad: DIEZMILESIMOS_POR_UNIDAD,
+  });
+  const otra = agregarALaCuenta(una, {
+    productoId: "p2",
+    varianteId: null,
+    opcionIds: [],
+    cantidad: DIEZMILESIMOS_POR_UNIDAD,
+  });
+  const clave = otra[0]?.clave ?? "";
+  const paso = DIEZMILESIMOS_POR_UNIDAD;
+
+  it("suma y resta un paso solo en esa línea, y sube la revisión", () => {
+    const mas = moverCantidad(otra, clave, paso, 1);
+    expect(mas[0]?.cantidad).toBe(2 * paso);
+    expect(mas[0]?.revision).toBe(1);
+    expect(mas[1]).toBe(otra[1]);
+    const menos = moverCantidad(mas, clave, paso, -1);
+    expect(menos[0]?.cantidad).toBe(paso);
+    expect(menos[0]?.revision).toBe(2);
+  });
+
+  it("no baja de un paso (para sacarla está «Quitar») ni pasa el máximo: sin cambio, la misma línea", () => {
+    expect(moverCantidad(otra, clave, paso, -1)[0]).toBe(otra[0]);
+    const tope = cambiarCantidad(otra, clave, MAXIMO_DE_DIEZMILESIMOS);
+    expect(moverCantidad(tope, clave, paso, 1)[0]).toBe(tope[0]);
+  });
+
+  it("una clave que no está no cambia nada", () => {
+    expect(moverCantidad(otra, "otra-clave", paso, 1)).toEqual(otra);
   });
 });
 

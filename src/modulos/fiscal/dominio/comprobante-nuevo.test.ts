@@ -333,7 +333,7 @@ describe("armarComprobanteNuevo: errores", () => {
     ).toEqual(invalida);
   });
 
-  it("el orden: renglones, modo de precio, fechas y total", () => {
+  it("el orden: renglones, modo de precio, fechas, condición de venta y total", () => {
     const contexto = contextoDeEmision({
       emisor: emisorInstantaneo({ condicionIva: "MONOTRIBUTO" }),
     });
@@ -341,6 +341,7 @@ describe("armarComprobanteNuevo: errores", () => {
       modoDePrecio: "IVA_DISCRIMINADO",
       concepto: "SERVICIOS",
       servicio: null,
+      condicionDeVenta: [],
     });
     expect(error(conTodoMal, contexto)).toEqual({ codigo: "MODO_DE_PRECIO_INVALIDO_PARA_C" });
     expect(error({ ...conTodoMal, modoDePrecio: "IVA_INCLUIDO" }, contexto)).toEqual({
@@ -348,9 +349,31 @@ describe("armarComprobanteNuevo: errores", () => {
     });
     expect(
       error({ ...conTodoMal, modoDePrecio: "IVA_INCLUIDO", concepto: "PRODUCTOS" }, contexto),
+    ).toEqual({ codigo: "CONDICION_DE_VENTA_INVALIDA" });
+    expect(
+      error(
+        {
+          ...conTodoMal,
+          modoDePrecio: "IVA_INCLUIDO",
+          concepto: "PRODUCTOS",
+          condicionDeVenta: ["CONTADO"],
+        },
+        contexto,
+      ),
     ).toEqual({
       codigo: "TOTAL_FUERA_DE_RANGO",
     });
+  });
+
+  it("la condición de venta (DEC-FIS-045): obligatoria, de la lista, sin repetidos y guardada en el orden de la lista", () => {
+    const invalida = { codigo: "CONDICION_DE_VENTA_INVALIDA" };
+    for (const condicionDeVenta of [[], ["EFECTIVO"], ["CHEQUE", "CHEQUE"]]) {
+      expect(error(entradaDeFactura(consumidorFinal, uno, { condicionDeVenta }))).toEqual(invalida);
+    }
+    const armada = facturaArmada(consumidorFinal, uno, {
+      condicionDeVenta: ["OTROS_MEDIOS_ELECTRONICOS", "CONTADO"],
+    });
+    expect(armada?.condicionDeVenta).toEqual(["CONTADO", "OTROS_MEDIOS_ELECTRONICOS"]);
   });
 
   it("un total de cero o sobre el tope", () => {

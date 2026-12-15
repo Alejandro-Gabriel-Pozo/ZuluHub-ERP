@@ -10,8 +10,8 @@ import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } fr
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
- * La VENTA RÁPIDA del mostrador, de punta a punta en la app REAL construida y con un navegador real: la persona abre la venta, ve lo que se ofrece, agrega un producto simple, uno por
- * fracciones (con un doble toque en «Agregar») y uno con medida y opciones, y mira el total. Lo que esta prueba ve y las de componentes no: la página en el servidor (el permiso, la
+ * La VENTA RÁPIDA del mostrador, de punta a punta en la app REAL construida y con un navegador real (pantalla de computadora: la cuenta va al costado, DEC-VEN-111): la persona abre la venta, ve
+ * lo que se ofrece, suma un producto simple con un toque (un doble toque suma dos), uno por fracciones (con un doble toque en «Agregar») y uno con medida y opciones, corrige con «−» y «+» y mira el total. Lo que esta prueba ve y las de componentes no: la página en el servidor (el permiso, la
  * sucursal, la lectura de la base), la acción de servidor que cotiza, las cabeceras de la app (CSP) y que ningún componente rompa en el navegador (un `Boton` sin `"use client"`, React #441).
  *
  * Los módulos `catalogo`, `caja` y `ventas` están «en desarrollo» en la app real: SOLO en el proceso de esta prueba se leen como «disponibles» (`apoyo/activar-modulos-en-desarrollo.mjs`);
@@ -116,7 +116,10 @@ describe.skipIf(base === null)("recorrido de la venta rápida: de la lista al to
       ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),
       args: ["--no-proxy-server"],
     });
-    contexto = await navegador.newContext({ ignoreHTTPSErrors: true });
+    contexto = await navegador.newContext({
+      ignoreHTTPSErrors: true,
+      viewport: { width: 1440, height: 900 },
+    });
     await contexto.addCookies([...mundo.cookies]);
     pagina = await contexto.newPage();
     vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
@@ -155,14 +158,15 @@ describe.skipIf(base === null)("recorrido de la venta rápida: de la lista al to
     pantallaLimpia();
   });
 
-  it("un producto simple: toca, «Agregar» y el total es el que calcula el servidor", async () => {
-    await tarjeta("Medialuna").click();
-    await pagina.getByRole("dialog", { name: "Medialuna" }).waitFor();
+  it("un producto simple con DOBLE TOQUE: sin hoja, suma dos en una sola línea y el total es el que calcula el servidor (DEC-VEN-111)", async () => {
+    // En la computadora la cuenta está al costado sin tocar «Ver cuenta».
+    await pagina.getByText("La cuenta está vacía").waitFor();
+    await tarjeta("Medialuna").dblclick();
+    await expect.poll(() => total().innerText()).toBe("$ 1.600,00");
+    expect(await pagina.getByRole("dialog", { name: "Medialuna" }).count()).toBe(0);
+    await pagina.getByText("2 Medialuna").waitFor();
+    expect(await pagina.getByText("2 Medialuna").count()).toBe(1);
     await sinViolacionesDeAxe();
-    // El importe del botón lo cotiza el servidor (lectura): la maqueta lo calcula en el navegador, esta pantalla no.
-    await pagina.getByRole("button", { name: "Agregar · $ 800,00" }).waitFor();
-    await pagina.getByRole("button", { name: "Agregar" }).click();
-    await expect.poll(() => total().innerText()).toBe("$ 800,00");
     pantallaLimpia();
   });
 
@@ -172,9 +176,8 @@ describe.skipIf(base === null)("recorrido de la venta rápida: de la lista al to
     await pagina.getByRole("textbox", { name: "Cantidad" }).fill("4");
     await pagina.getByRole("button", { name: "½" }).click();
     await pagina.getByRole("button", { name: "Agregar" }).dblclick();
-    // 800 + 4,5 × 9000 = 41.300
-    await expect.poll(() => total().innerText()).toBe("$ 41.300,00");
-    await pagina.getByRole("button", { name: /Ver cuenta/ }).click();
+    // 2 × 800 + 4,5 × 9000 = 42.100
+    await expect.poll(() => total().innerText()).toBe("$ 42.100,00");
     await pagina.getByText("4 ½ Muzzarella").waitFor();
     expect(await pagina.getByText("4 ½ Muzzarella").count()).toBe(1);
     await sinViolacionesDeAxe();
@@ -188,18 +191,21 @@ describe.skipIf(base === null)("recorrido de la venta rápida: de la lista al to
     await pagina.getByRole("radio", { name: /Mediano/ }).check();
     await pagina.getByRole("checkbox", { name: /Leche de almendras/ }).check();
     await pagina.getByRole("button", { name: "Agregar" }).click();
-    // 41.300 + 3.800 + 700 = 45.800
-    await expect.poll(() => total().innerText()).toBe("$ 45.800,00");
+    // 42.100 + 3.800 + 700 = 46.600
+    await expect.poll(() => total().innerText()).toBe("$ 46.600,00");
     pantallaLimpia();
   });
 
-  it("la cuenta se corrige escribiendo la cantidad y el total vuelve a salir del servidor; nada se escribe en la base", async () => {
+  it("la cuenta se corrige con «−» y «+» (por unidad) o escribiendo (por fracciones) y el total vuelve a salir del servidor; nada se escribe en la base", async () => {
+    // La medialuna es la primera línea por unidad: «+» y «−» la mueven de a una.
+    await pagina.getByRole("button", { name: "Sumar uno" }).first().click();
+    await expect.poll(() => total().innerText()).toBe("$ 47.400,00"); // 3 × 800 + 40.500 + 4.500
+    await pagina.getByRole("button", { name: "Restar uno" }).first().click();
+    await expect.poll(() => total().innerText()).toBe("$ 46.600,00");
+    // La muzzarella (por fracciones) se corrige escribiendo el entero: 2 ½ (lo no válido lo cubre la prueba de componentes, con un producto por peso).
     const campo = pagina.getByRole("textbox", { name: "Cantidad" }).first();
     await campo.fill("2");
-    await expect.poll(() => total().innerText()).toBe("$ 46.600,00"); // 2 × 800 + 40.500 + 4.500
-    await campo.fill("0");
-    await pagina.getByText("Cantidad no válida").waitFor();
-    expect(await total().innerText()).toBe("$ 46.600,00"); // lo no válido no se manda
+    await expect.poll(() => total().innerText()).toBe("$ 28.600,00"); // 2 × 800 + 2,5 × 9000 + 4.500
     pantallaLimpia();
     // Armar la cuenta es local: no hay cuentas, tickets ni cobros, y la auditoría no se movió.
     expect(await contarEnLaBase("cuenta_consumo")).toBe(0);

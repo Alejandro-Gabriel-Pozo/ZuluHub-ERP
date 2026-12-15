@@ -168,9 +168,12 @@ describe("comprobanteParaLaHoja: cada comprobante", () => {
     expect(filas[i - 1]?.valor).toBe("IVA Responsable Inscripto");
   });
 
-  it("consumidor final sin nombre: «A CONSUMIDOR FINAL» sale una sola vez; con nombre, sale como fila propia", () => {
+  it("consumidor final sin nombre (DEC-FIS-048): el cliente es «Consumidor Final» y «A CONSUMIDOR FINAL» sale una sola vez, aparte y sin rótulo; con nombre, el cliente es el nombre", () => {
     const sinNombre = hoja(modelo(imprimibleDe(facturaB, { contacto: SIN_CONTACTO }))).receptor;
-    expect(sinNombre.filter((f) => f.valor === "A CONSUMIDOR FINAL")).toHaveLength(1);
+    expect(sinNombre[0]).toEqual({ rotulo: "Cliente", valor: "Consumidor Final" });
+    expect(sinNombre.filter((f) => f.valor === "A CONSUMIDOR FINAL")).toEqual([
+      { rotulo: null, valor: "A CONSUMIDOR FINAL" },
+    ]);
     const conNombre = hoja(
       modelo(
         imprimibleDe(facturaB, {
@@ -180,13 +183,65 @@ describe("comprobanteParaLaHoja: cada comprobante", () => {
       ),
     ).receptor;
     expect(conNombre.filter((f) => f.valor === "A CONSUMIDOR FINAL")).toHaveLength(1);
-    expect(conNombre[0]?.valor).toBe("Juan Gómez");
+    expect(conNombre[0]).toEqual({ rotulo: "Cliente", valor: "Juan Gómez" });
+  });
+
+  it("consumidor final sin nombre en un comprobante ya emitido: la versión 2 dibuja su leyenda aparte y la 1, sin leyenda, no cambia (DEC-FIS-048)", () => {
+    const v2 = hoja(modelo(imprimibleDe(facturaB, { versionDeRepresentacion: 2 }))).receptor;
+    expect(v2[0]).toEqual({ rotulo: "Cliente", valor: "Consumidor Final" });
+    expect(v2.filter((f) => f.valor === "A CONSUMIDOR FINAL")).toEqual([
+      { rotulo: null, valor: "A CONSUMIDOR FINAL" },
+    ]);
+    const v1 = hoja(modelo(imprimibleDe(facturaB, { versionDeRepresentacion: 1 }))).receptor;
+    expect(v1[0]).toEqual({ rotulo: "Cliente", valor: "Consumidor final" });
+    expect(v1.some((f) => f.valor === "A CONSUMIDOR FINAL")).toBe(false);
   });
 
   it("v2: no trae leyenda de condición y la hoja no la dibuja (lo sellado con la 2 reimprime igual)", () => {
     const m = modelo({ ...imprimibleDe(facturaA("IVA_DISCRIMINADO")), versionDeRepresentacion: 2 });
     expect("leyendaDeCondicion" in m.receptor).toBe(false);
     expect(hoja(m).receptor.some((f) => f.valor === "IVA RESPONSABLE INSCRITO")).toBe(false);
+  });
+
+  it("v7 (DEC-FIS-045): la condición de venta pasa tal cual y la hoja la dibuja después de la condición frente al IVA, con los textos de RCEL", () => {
+    const m = modelo(
+      imprimibleDe(
+        facturaArmada(consumidorFinal, [renglon("1210.00", "1", "21", null, "Torta")], {
+          condicionDeVenta: ["TARJETA_CREDITO", "CONTADO"],
+        }),
+      ),
+    );
+    expect(comprobanteParaLaHoja(m).receptor.condicionDeVenta).toEqual([
+      "CONTADO",
+      "TARJETA_CREDITO",
+    ]);
+    for (const formato of ["A4", "TICKET"] as const) {
+      const filas = armarLaHoja({}, comprobanteParaLaHoja(m), formato).receptor;
+      const i = filas.findIndex((f) => f.rotulo === "Condición frente al IVA");
+      // Después de la condición frente al IVA y de la leyenda aparte del consumidor final (DEC-FIS-048).
+      expect(filas[i + 1]).toEqual({ rotulo: null, valor: "A CONSUMIDOR FINAL" });
+      expect(filas[i + 2]).toEqual({
+        rotulo: "Condiciones de venta",
+        valor: "Contado, Tarjeta de Crédito",
+      });
+    }
+  });
+
+  it("v7 con leyenda de condición y domicilio: la condición de venta va después de la leyenda y antes del domicilio", () => {
+    const filas = hoja(modelo(imprimibleDe(facturaA("IVA_DISCRIMINADO")))).receptor;
+    const rotulos = filas.map((f) => f.rotulo ?? f.valor);
+    const venta = rotulos.indexOf("Condiciones de venta");
+    expect(rotulos[venta - 1]).toBe("IVA RESPONSABLE INSCRITO");
+    expect(rotulos.slice(venta + 1)).toEqual(["Domicilio"]);
+  });
+
+  it("v6 o un comprobante sin condición (anterior a 0188): no pasa y la hoja no dibuja la fila", () => {
+    for (const cambios of [{ versionDeRepresentacion: 6 }, { condicionDeVenta: null }]) {
+      const m = modelo(imprimibleDe(facturaB, cambios));
+      expect(Object.keys(m.receptor)).not.toContain("condicionDeVenta");
+      expect(Object.keys(comprobanteParaLaHoja(m).receptor)).not.toContain("condicionDeVenta");
+      expect(hoja(m).receptor.some((f) => f.rotulo === "Condiciones de venta")).toBe(false);
+    }
   });
 
   it("A: el encabezado del precio sigue al modo de precio, en las dos variantes", () => {

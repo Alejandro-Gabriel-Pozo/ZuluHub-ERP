@@ -141,6 +141,8 @@ export type DetalleDeComprobante = Readonly<{
     hasta: FechaCivil;
     vencimientoDePago: FechaCivil;
   }> | null;
+  /** La que eligió quien emitió (DEC-FIS-045), en el orden de RCEL; `null` si se emitió antes de 0188. Anular la precarga en la nota. */
+  condicionDeVenta: readonly string[] | null;
   modoDePrecio: ComprobanteGuardado["modoDePrecio"];
   estado: ComprobanteGuardado["estado"];
   /** Cuántas veces se mandó a ARCA. */
@@ -230,6 +232,7 @@ export function detalleDe(
     tipo: c.tipo,
     concepto: c.concepto,
     servicio: c.servicio,
+    condicionDeVenta: c.condicionDeVenta === null ? null : [...c.condicionDeVenta],
     modoDePrecio: c.modoDePrecio,
     estado: c.estado,
     envios: c.envios,

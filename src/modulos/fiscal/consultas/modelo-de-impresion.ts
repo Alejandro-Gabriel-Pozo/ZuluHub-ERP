@@ -48,6 +48,7 @@ export function paraImprimir(c: ComprobanteGuardado): ComprobanteParaImprimir {
     contacto: c.contacto,
     sucursalNombre: c.sucursalNombre,
     servicio: c.servicio,
+    condicionDeVenta: c.condicionDeVenta,
   };
 }
 
