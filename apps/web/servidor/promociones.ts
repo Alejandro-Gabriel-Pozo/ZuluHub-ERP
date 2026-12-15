@@ -1,0 +1,55 @@
+import "server-only";
+import {
+  errorDeCodigo,
+  type ErrorPublico,
+  type Respuesta,
+} from "../../../src/capacidades/experiencia/respuesta";
+import {
+  crearLaPromocion,
+  type DependenciasDePromocionesWeb,
+} from "../../../src/composicion/promociones-web";
+import type { ContextoOperativo } from "../../../src/contexto/contexto";
+import type { CartaParaArmar } from "../ui/plantillas/promociones/modelo-de-promocion";
+import { web } from "./composicion";
+import { conLaEmpresa } from "./con-la-empresa";
+import { dependenciasDeSesion } from "./sesion";
+import { cargarLaVentaRapida } from "./venta-rapida";
+
+/**
+ * «Nueva promoción» (E8-T10): lo que la pantalla ofrece y el alta. Finas a propósito (ADR-015, punto 2): resuelven QUIÉN y DÓNDE actúa (`conLaEmpresa`: sesión, origen propio y empresa elegida,
+ * nunca los que diga el navegador) y llaman a `src/composicion/`, donde se prueba el resto. Lo que se ofrece (secciones, platos, medidas con precio y opciones) es lo MISMO que lee la venta
+ * rápida de la sucursal elegida en este dispositivo: una regla, un lugar; si hay más platos que los que una carga trae, no se arma una lista que parezca completa (el genérico). Los permisos
+ * (`productos.crear` y `productos.cambiar_precio`), el alcance, la perilla `conjuntos` y la validez de todo los decide `crearConjunto` dentro de su transacción: la pantalla no valida nada.
+ */
+
+const dependencias: DependenciasDePromocionesWeb = {
+  casosDeUsoDeCatalogo: web.casosDeUsoDeCatalogo,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
+/** Lo que la pantalla ofrece para armar una promoción, o el error ya traducido. */
+export async function cargarParaArmarLaPromocion(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<CartaParaArmar>> {
+  const venta = await cargarLaVentaRapida(contexto);
+  if (!venta.ok) return venta;
+  if (venta.dato.incompleta) {
+    return { ok: false, error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA") };
+  }
+  return { ok: true, dato: { secciones: venta.dato.secciones, productos: venta.dato.productos } };
+}
+
+/** Lo que devuelve la acción: el error ya traducido o que quedó guardada. */
+export type ResultadoDeLaPromocion = Readonly<
+  { error: ErrorPublico } | { error: null; yaExistia: boolean }
+>;
+
+/** Da de alta la promoción de la empresa elegida con el pedido de la pantalla. */
+export async function darDeAltaLaPromocion(crudo: unknown): Promise<ResultadoDeLaPromocion> {
+  const respuesta = await conLaEmpresa((contexto) =>
+    crearLaPromocion(dependencias, contexto, crudo),
+  );
+  return respuesta.ok
+    ? { error: null, yaExistia: respuesta.dato.yaExistia }
+    : { error: respuesta.error };
+}

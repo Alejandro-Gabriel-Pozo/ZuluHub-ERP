@@ -1,0 +1,66 @@
+import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
+
+/**
+ * Los datos de «Nueva promoción» (E8-T10): el nombre y el precio de una promoción (un combo, que es un producto) y las casillas con las que se marca una sección entera o un plato, en su propio
+ * archivo para no pasar el tope de líneas por archivo del registro de productos. `registro.ts` los junta con el resto. Las medidas, las opciones y las cantidades son botones, no campos.
+ */
+
+const REQUIERE_CATALOGO = { modulo: "catalogo", estadoDeEmpresa: ["ACTIVE"] } as const;
+const PANTALLA_DE_PROMOCION = "apps/web/ui/plantillas/promociones/PantallaDePromocion.cliente.tsx";
+const SECCION_DE_PROMOCION = "apps/web/ui/plantillas/promociones/SeccionDeLaPromocion.cliente.tsx";
+const PROMOCION_PROPOSITO = (para: string): Proposito => ({
+  para,
+  fuente:
+    "la maqueta «Armar promoción por secciones» (aprobada por el dueño el 15/12/2026, vía Padre: «Aprobada la maqueta de promociones»; DEC-CAT-061) y 11-especificaciones/e8-combos-especificacion.md (`crearConjunto`, permisos `productos.crear` y `productos.cambiar_precio`)",
+});
+
+export const DATOS_DE_PROMOCIONES = {
+  "nombre-de-la-promocion": {
+    // Es el nombre de un producto (el combo): una sola regla, la de `nombre-de-producto.ts`; `crearConjunto` lo valida con ella.
+    ficha: "src/primitivas/texto/nombre-de-producto.ts",
+    propositos: [
+      PROMOCION_PROPOSITO(
+        "Nombre de una promoción nueva (obligatorio, único entre los productos de la empresa).",
+      ),
+    ],
+    consumidores: [PANTALLA_DE_PROMOCION],
+    ponerPor: ["productos.crear"],
+    requiere: REQUIERE_CATALOGO,
+  },
+  "precio-de-la-promocion": {
+    // El importe se tipea en pesos con dos decimales (`CampoImporte`) y viaja como texto decimal (ADR-006); la validez la decide la primitiva del precio de venta dentro de `crearConjunto`.
+    ficha: "src/primitivas/dinero/precio-de-venta.ts",
+    propositos: [
+      PROMOCION_PROPOSITO(
+        "Precio de venta de una promoción nueva, IVA incluido, para toda la empresa: un solo precio, no depende de lo que lleva ni de la medida que elige el cliente.",
+      ),
+    ],
+    consumidores: [PANTALLA_DE_PROMOCION],
+    ponerPor: ["productos.crear", "productos.cambiar_precio"],
+    requiere: REQUIERE_CATALOGO,
+  },
+  "seccion-de-la-promocion": {
+    // Un sí o un no: «esta sección entera va en la promoción». El lugar que se guarda es «a elegir» sin lista de platos; las reglas son las de `conjuntos.ts` (el servidor decide).
+    ficha: "src/modulos/catalogo/dominio/conjuntos.ts",
+    propositos: [
+      PROMOCION_PROPOSITO(
+        "Marcar una sección de la carta entera como parte de una promoción nueva («Toda la sección»): el cliente elige entre sus platos que no tienen medidas.",
+      ),
+    ],
+    consumidores: [SECCION_DE_PROMOCION],
+    ponerPor: ["productos.crear"],
+    requiere: REQUIERE_CATALOGO,
+  },
+  "plato-de-la-promocion": {
+    // Un sí o un no: «este plato va en la promoción». Con su medida, sus opciones y su cantidad (botones, no campos de texto).
+    ficha: "src/modulos/catalogo/dominio/conjuntos.ts",
+    propositos: [
+      PROMOCION_PROPOSITO(
+        "Marcar un plato de una sección como parte de una promoción nueva: va siempre si es el único marcado de su sección, o entra a elegir o a llevar según el modo de la sección.",
+      ),
+    ],
+    consumidores: [SECCION_DE_PROMOCION],
+    ponerPor: ["productos.crear"],
+    requiere: REQUIERE_CATALOGO,
+  },
+} as const satisfies Readonly<Record<string, DefinicionDeDato>>;
