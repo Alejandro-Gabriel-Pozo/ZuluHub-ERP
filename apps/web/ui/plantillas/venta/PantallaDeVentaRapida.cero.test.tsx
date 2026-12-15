@@ -110,11 +110,9 @@ async function pantalla(
   return { cobrar };
 }
 
+// Los productos de esta prueba son simples: un toque los suma a la cuenta (DEC-VEN-111).
 const agregar = async (nombre: RegExp) => {
-  // Tras cerrar la hoja un segundo toque se ignora un rato (500 ms): se espera antes de elegir otro producto.
-  await new Promise((r) => setTimeout(r, 600));
   await userEvent.click(page.getByRole("button", { name: nombre }));
-  await userEvent.click(page.getByRole("button", { name: /^Agregar( ·|$)/ }));
 };
 const cobrarBoton = () => page.getByRole("button", { name: "Cobrar", exact: true });
 const confirmar = () => page.getByRole("button", { name: "Confirmar", exact: true });

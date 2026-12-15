@@ -40,7 +40,7 @@ export type SalidaDeCopiarLinea = Readonly<{
  * recotizar: copia los valores CONGELADOS (precio, alícuota, unidad, paso, foto de opciones; no mira el catálogo) con una posición nueva. No anula la
  * origen: la anuló quien llama ANTES (el `UPDATE … WHERE estado = 'VIGENTE'` es el árbitro de «se traslada una sola vez»: `LINEA_YA_MOVIDA`). La base
  * comprueba al confirmar (`copias_cuadran`) que lo congelado es idéntico y que las partes suman la origen. Idempotente por `lineaNuevaId`. El
- * permiso lo exige quien llama. Audita `LINEA_COPIADA`.
+ * permiso lo exige quien llama. Audita `LINEA_COPIADA`. La copia de una línea de combo lleva sus sellos (E8, 0181).
  */
 export async function copiarLineaEnTx(
   tx: TxDeVentas,
@@ -150,6 +150,11 @@ export async function copiarLineaEnTx(
     opciones: origen.opciones,
   });
   if (!insertada) return err("LINEA_ID_EN_USO");
+  // E8 (0181, C7): la copia de una línea de combo lleva los MISMOS sellos que la origen (versión, unidades y opciones); la base lo comprueba al confirmar.
+  const sellos = (await tx.lineasDeConjunto.deLasLineas(empresaId, [origen.id])).get(origen.id);
+  if (sellos !== undefined) {
+    await tx.lineasDeConjunto.sellar(empresaId, { ...sellos, lineaId: entrada.lineaNuevaId });
+  }
   await tx.cuentas.insertarCopia(empresaId, {
     lineaNuevaId: lineaId(entrada.lineaNuevaId),
     lineaOrigenId: origen.id,

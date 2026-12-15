@@ -105,6 +105,7 @@ export function legibleYTocable(): void {
 }
 
 export async function alPaso2(): Promise<void> {
+  await tildarLaCondicionSiHaceFalta();
   await userEvent.click(boton("Siguiente"));
   await expect.element(page.getByRole("region", { name: "Renglones" })).toBeVisible();
 }
@@ -146,4 +147,15 @@ export async function llegarARevisar(
   });
   await userEvent.click(boton("Siguiente"));
   await expect.element(page.getByText("Revisá y emití")).toBeVisible();
+}
+
+/**
+ * DEC-FIS-045: en el paso del cliente la condición de venta nace sin tildar y sin ella no se sigue. Antes de «Siguiente», si la casilla «Contado»
+ * está a la vista y sin tildar, se la tilda (en los otros pasos no está y no hace nada). Lo usan las pruebas de Emitir y de Emitir desde una venta.
+ */
+export async function tildarLaCondicionSiHaceFalta(): Promise<void> {
+  const contado = Array.from(
+    document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
+  ).find((casilla) => casilla.closest("label")?.textContent?.trim() === "Contado");
+  if (contado !== undefined && !contado.checked) await userEvent.click(contado);
 }

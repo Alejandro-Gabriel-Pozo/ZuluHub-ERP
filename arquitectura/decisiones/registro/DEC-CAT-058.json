@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-058",
+  "fecha": "2026-12-15",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Cada unidad de un combo es 1 unidad del producto: un producto que se vende por peso o volumen no se puede vender dentro de un combo (COMPONENTE_NO_DISPONIBLE).",
+  "que_cambia": "Stock descuenta cada unidad como 1 UNIDAD (E8 3.5) y la unidad sellada no guarda otra forma de venta: nada se inventa. Si un combo necesita 250 g de algo, se agrega con una columna nueva.",
+  "donde": "E8 3.5 (repositorio de documentos); src/modulos/catalogo/casos-de-uso/cotizar-conjunto.ts (cotizarUnidad)"
+}

@@ -1525,6 +1525,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "huella",
           "version_de_representacion",
           "creado_por",
+          "condicion_de_venta", // 0188 (DEC-FIS-045): la elige quien emite
         ].map((c) => `comprobante.${c}`),
         ...[
           "empresa_id",

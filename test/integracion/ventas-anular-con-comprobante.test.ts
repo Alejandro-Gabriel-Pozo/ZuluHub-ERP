@@ -60,7 +60,13 @@ describe.skipIf(base === null)("ventas: anular un ticket con comprobante", () =>
   const facturar = (e: EscenarioDeFacturacionDeTickets, ticketId: string, clave = nuevaClave()) =>
     m.casos.emitirComprobanteDeTicket(
       { ...e.gerente, ahora: fiscal.reloj.ahora() },
-      { ticketId, receptor: receptorConsumidorFinal(), puntoDeVentaId: e.pv, clave },
+      {
+        ticketId,
+        receptor: receptorConsumidorFinal(),
+        condicionDeVenta: ["CONTADO"],
+        puntoDeVentaId: e.pv,
+        clave,
+      },
     );
 
   const pedido = (p: Preparado, cambios: { clave?: string; ejemplarNuevoId?: string } = {}) => ({

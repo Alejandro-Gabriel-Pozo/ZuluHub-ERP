@@ -18,6 +18,8 @@ import type { OpcionId, PrecioDeVentaId, ProductoId, VersionDeOpcionId } from ".
  */
 export type ErrorDeCotizacion =
   | "PRODUCTO_NO_ENCONTRADO"
+  /** E8 §3.4: el producto es un combo; se vende con `cotizarConjunto`, no por el camino del producto suelto. */
+  | "PRODUCTO_ES_CONJUNTO"
   | "PRODUCTO_INACTIVO"
   | "PRODUCTO_NO_VENDIBLE"
   /** Carta real T8: el producto está oculto en esa sucursal (por la empresa o por el local): no se carga una línea NUEVA; las ya cargadas se cobran con su precio. */

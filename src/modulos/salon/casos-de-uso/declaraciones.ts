@@ -96,6 +96,18 @@ export const DECLARACIONES = {
       },
     },
   },
+  /** E8: una promoción al pedido; la misma puerta y las mismas acciones que `agregarAlPedido` (sin acciones nuevas, PP-5). */
+  agregarPromocionAlPedido: {
+    accion: "mesas.ver",
+    tambien: ["cuentas.agregar_linea"],
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/combos-salon.test.ts",
+        it: "repetir agregarPromocionAlPedido con el mismo id deja una línea, sus sellos y un estado de comanda, y devuelve yaExistia",
+      },
+    },
+  },
   liberarMesa: {
     accion: "mesas.ver",
     tambien: ["cuentas.anular"],

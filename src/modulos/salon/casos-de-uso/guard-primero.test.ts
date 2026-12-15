@@ -28,6 +28,7 @@ const LLAMADAS: Record<keyof typeof DECLARACIONES, (c: Casos) => Promise<unknown
   tomarPedido: (c) => c.tomarPedido(contextoDeParidad, ENTRADA),
   corregirComensales: (c) => c.corregirComensales(contextoDeParidad, ENTRADA),
   agregarAlPedido: (c) => c.agregarAlPedido(contextoDeParidad, ENTRADA),
+  agregarPromocionAlPedido: (c) => c.agregarPromocionAlPedido(contextoDeParidad, ENTRADA),
   liberarMesa: (c) => c.liberarMesa(contextoDeParidad, ENTRADA),
   cambiarDeMesa: (c) => c.cambiarDeMesa(contextoDeParidad, ENTRADA),
   cobrarMesa: (c) => c.cobrarMesa(contextoDeParidad, ENTRADA),

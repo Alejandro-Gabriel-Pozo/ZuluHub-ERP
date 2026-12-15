@@ -26,7 +26,10 @@ const aProducto = (fila: Selectable<StockDb["producto"]>): ProductoParaStock => 
   dimension: fila.dimension,
 });
 
-/** El lector que el catálogo promete (`ProductosParaStock`), sobre las columnas que declara `tablas.ts`. */
+/**
+ * El lector que el catálogo promete (`ProductosParaStock`), sobre las columnas que declara `tablas.ts`. Un combo (clase CONJUNTO, 0181) no tiene stock propio: para stock
+ * no existe (su consumo sale de los platos que lleva). Previene: un error interno al leer una clase que stock no conoce.
+ */
 export function crearProductosParaStock(db: Kysely<StockDb>): ProductosParaStock {
   const columnas = [
     "id",
@@ -45,6 +48,7 @@ export function crearProductosParaStock(db: Kysely<StockDb>): ProductosParaStock
         .selectFrom("producto")
         .select(columnas)
         .where("empresa_id", "=", empresa)
+        .where("clase_de_uso", "<>", "CONJUNTO")
         .where("id", "=", id)
         .executeTakeFirst();
       return fila === undefined ? null : aProducto(fila);
@@ -55,6 +59,7 @@ export function crearProductosParaStock(db: Kysely<StockDb>): ProductosParaStock
         .selectFrom("producto")
         .select(columnas)
         .where("empresa_id", "=", empresa)
+        .where("clase_de_uso", "<>", "CONJUNTO")
         .where("id", "=", id)
         .forShare()
         .executeTakeFirst();
@@ -67,6 +72,7 @@ export function crearProductosParaStock(db: Kysely<StockDb>): ProductosParaStock
         .selectFrom("producto")
         .select(columnas)
         .where("empresa_id", "=", empresa)
+        .where("clase_de_uso", "<>", "CONJUNTO")
         .where("id", "in", validos)
         .orderBy("id")
         .execute();

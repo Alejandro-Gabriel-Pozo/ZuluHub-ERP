@@ -291,6 +291,7 @@ export type DetalleParaLaPantalla = Readonly<{
   tipo: DetalleDeComprobante["tipo"];
   concepto: DetalleDeComprobante["concepto"];
   servicio: DetalleDeComprobante["servicio"];
+  condicionDeVenta: DetalleDeComprobante["condicionDeVenta"];
   modoDePrecio: DetalleDeComprobante["modoDePrecio"];
   estado: DetalleDeComprobante["estado"];
   envios: number;
@@ -327,6 +328,7 @@ export function presentarDetalle(c: DetalleDeComprobante): DetalleParaLaPantalla
     tipo: c.tipo,
     concepto: c.concepto,
     servicio: c.servicio,
+    condicionDeVenta: c.condicionDeVenta,
     modoDePrecio: c.modoDePrecio,
     estado: c.estado,
     envios: c.envios,

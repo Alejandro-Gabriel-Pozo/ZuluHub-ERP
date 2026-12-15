@@ -165,6 +165,7 @@ describe("la nota hereda la letra del asociado y es positiva", () => {
           const r = armarNotaAsociada(
             asociado,
             {
+              condicionDeVenta: ["CONTADO"],
               clase,
               // La nota de crédito exige motivo (D-17); acá no se prueba el motivo.
               motivo: "Devolución",

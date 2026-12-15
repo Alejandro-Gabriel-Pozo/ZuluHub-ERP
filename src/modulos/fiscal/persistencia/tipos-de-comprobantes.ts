@@ -18,6 +18,7 @@ import {
   type RenglonCalculado,
 } from "../dominio/comprobante-nuevo";
 import { type ModoDePrecio } from "../dominio/calculo-de-renglones";
+import type { CondicionesDeVenta } from "../dominio/condicion-de-venta";
 import { type CondicionIibb } from "../dominio/datos-fiscales";
 import { type CondicionIva } from "../dominio/emisor";
 import { type EstadoDeComprobanteArca } from "../dominio/estados-de-comprobante";
@@ -97,6 +98,8 @@ export type ComprobanteGuardado = Readonly<{
   receptor: Receptor;
   asociado: AsociadoGuardado | null;
   motivo: string | null;
+  /** La que eligió quien emitió (DEC-FIS-045); `null` en lo emitido antes de 0188 (no se imprime). */
+  condicionDeVenta: CondicionesDeVenta | null;
   renglones: readonly RenglonGuardado[];
   desglose: readonly DesgloseDeAlicuota[];
   estado: EstadoDeComprobanteArca;

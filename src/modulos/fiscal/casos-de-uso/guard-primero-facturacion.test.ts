@@ -117,6 +117,7 @@ const nota = {
   servicio: null,
   modoDePrecio: "IVA_INCLUIDO",
   renglones: [renglon("121.00", "1", "21")],
+  condicionDeVenta: ["CONTADO"],
   motivo: "Devolución",
 } as const;
 
@@ -136,6 +137,7 @@ const deOrigen = {
       alicuota: "21",
     },
   ],
+  condicionDeVenta: ["CONTADO"],
   totalEsperado: importeDesdeTexto(ARS, "121.00"),
 } as const;
 
@@ -150,6 +152,7 @@ const LLAMADAS: Record<ConAccion, (casos: CasosDeUsoDeFacturacion) => Promise<un
       modoDePrecio: "IVA_INCLUIDO",
       receptor: consumidorFinal,
       renglones: [renglon("121.00", "1", "21")],
+      condicionDeVenta: ["CONTADO"],
     }),
   emitirFacturaDeOrigen: (c) => c.emitirFacturaDeOrigen(contexto, deOrigen),
   emitirNotaDeCredito: (c) => c.emitirNotaDeCredito(contexto, nota),
@@ -319,6 +322,7 @@ describe("emitir a mano exige una persona y una clave con forma de uuid", () => 
         modoDePrecio: "IVA_INCLUIDO",
         receptor: consumidorFinal,
         renglones: [renglon("121.00", "1", "21")],
+        condicionDeVenta: ["CONTADO"],
       }),
     ).rejects.toThrow(RangeError);
     expect(vigilada.accesos).toEqual([]);

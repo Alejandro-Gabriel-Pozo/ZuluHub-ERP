@@ -12,6 +12,7 @@ import type { CuentaCorrienteDeVentas } from "./puertos-de-cuenta-corriente";
 import type { StockDeVentas } from "./puertos-de-stock";
 import type { LecturasDeVentas } from "../persistencia/repositorio-de-lecturas";
 import type { RepositorioDeCuentas } from "../persistencia/repositorio-de-cuentas";
+import type { RepositorioDeLineasDeConjunto } from "../persistencia/repositorio-de-lineas-de-conjunto";
 import type { RepositorioDeServicios } from "../persistencia/repositorio-de-servicios";
 import type { RepositorioDeDocumentos } from "../persistencia/repositorio-de-documentos";
 import type { RepositorioDeTickets } from "../persistencia/repositorio-de-tickets";
@@ -28,6 +29,8 @@ export type TxDeVentas = LecturaDeEstados &
   TxDeJornadas &
   Readonly<{
     cuentas: RepositorioDeCuentas;
+    /** E8: los sellos de la línea de un combo (versión, unidades y opciones), escritos con la línea. */
+    lineasDeConjunto: RepositorioDeLineasDeConjunto;
     /** El servicio de la sucursal (0119): lo que se abre y se cierra, y contra lo que se toma el pedido de una mesa. */
     servicios: RepositorioDeServicios;
     tickets: RepositorioDeTickets;

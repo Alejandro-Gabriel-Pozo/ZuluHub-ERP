@@ -22,6 +22,7 @@ export const factura: FacturaParaAnular = {
   numero: "00001-00000123",
   concepto: "PRODUCTOS",
   servicio: null,
+  condicionDeVenta: ["CONTADO"],
   importes: { total: "90750.00" },
   alicuotas: [
     { alicuota: "21", total: "60500.00" },

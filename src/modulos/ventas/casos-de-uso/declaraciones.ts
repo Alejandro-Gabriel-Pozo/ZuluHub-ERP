@@ -3,6 +3,7 @@ import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/decla
 const ARCHIVO = "test/integracion/ventas-casos-de-uso.test.ts";
 const ARCHIVO_DE_COBRO = "test/integracion/ventas-cobro.test.ts";
 const ARCHIVO_DE_SERVICIO = "test/integracion/servicio-de-sucursal.test.ts";
+const ARCHIVO_DE_COMBOS = "test/integracion/combos-ventas.test.ts";
 
 /**
  * Los casos de uso de ventas (E4 §3.4 y §3.8) y la acción que cada uno exige al guard (cruce X1 de ADR-003), con cómo se repite sin duplicar
@@ -27,6 +28,17 @@ export const DECLARACIONES = {
       prueba: {
         archivo: ARCHIVO,
         it: "I2: repetir agregarLinea con el mismo id deja una línea y devuelve yaExistia; con otro contenido, LINEA_ID_EN_USO",
+      },
+    },
+  },
+  /** E8 §3.4: la línea de un combo (promoción); misma acción que `agregarLinea` (PP-5: sin acciones nuevas). */
+  agregarLineaDeConjunto: {
+    accion: "cuentas.agregar_linea",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: ARCHIVO_DE_COMBOS,
+        it: "repetir agregarLineaDeConjunto con el mismo id deja una línea y devuelve yaExistia; con otras elecciones, LINEA_ID_EN_USO",
       },
     },
   },

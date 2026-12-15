@@ -173,7 +173,8 @@ describe.skipIf(base === null)(
       );
       await pagina.getByText(`Venta N.º ${ticket.numero}`).first().waitFor();
       await sinViolacionesDeAxe();
-      // Consumidor final por el total (lo que la pantalla propone): se sigue al paso de revisar.
+      // Consumidor final por el total (lo que la pantalla propone) y la condición de venta tildada (DEC-FIS-045): se sigue al paso de revisar.
+      await pagina.getByRole("checkbox", { name: "Contado" }).check();
       await pagina.getByRole("button", { name: "Siguiente" }).click();
       const revision = await pagina.locator("main").innerText();
       expect(revision).toContain("Medialunas x12");

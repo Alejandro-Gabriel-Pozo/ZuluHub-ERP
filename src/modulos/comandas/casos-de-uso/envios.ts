@@ -1,9 +1,16 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { cuentaPorId, idDerivado, lineasDeCuenta, type Linea } from "../../ventas/publico";
+import {
+  cuentaPorId,
+  idDerivado,
+  lineasDeCuenta,
+  type Linea,
+  type LineaDeConjuntoSellada,
+} from "../../ventas/publico";
 import { huellaDeEnvio, huellaDeImpresion } from "../dominio/huella";
 import {
+  detalleDeCocinaDeConjunto,
   nombreParaLaCocina,
   rotuloDeEnvio,
   seleccionarParaElEnvio,
@@ -123,6 +130,8 @@ function renglonDeLaLinea(
   orden: number,
   rol: "SALE" | "ESPERA",
   nota: string | null,
+  /** Los componentes sellados si la línea es de un combo (0181): el detalle son ellos (E8 §6.2). */
+  combo: LineaDeConjuntoSellada | undefined,
 ): Renglon {
   return {
     orden,
@@ -130,10 +139,20 @@ function renglonDeLaLinea(
     cantidad: linea.cantidad,
     rol,
     nombreDeCocina: nombreParaLaCocina(linea),
-    detalleDeCocina: [
-      ...(linea.varianteNombre === null ? [] : [linea.varianteNombre]),
-      ...linea.opciones.map((o) => o.nombre),
-    ],
+    detalleDeCocina:
+      combo === undefined
+        ? [
+            ...(linea.varianteNombre === null ? [] : [linea.varianteNombre]),
+            ...linea.opciones.map((o) => o.nombre),
+          ]
+        : detalleDeCocinaDeConjunto(
+            combo.unidades.map((u) => ({
+              nombreDeCocina: u.nombreDeCocina,
+              descripcion: u.descripcion,
+              medida: u.variante?.nombre ?? null,
+              opciones: u.opciones.map((o) => o.nombre),
+            })),
+          ),
     nota,
   };
 }
@@ -261,17 +280,25 @@ async function enviarConTipoEnTx(
     ...seleccion.salen.filter((id) => tomadas.has(id)),
     ...seleccion.esperan,
   ]);
+  const combos = await tx.lineasDeConjunto.deLasLineas(empresaId, [
+    ...seleccion.salen,
+    ...seleccion.esperan,
+  ]);
   const renglones: Renglon[] = [];
   for (const id of seleccion.salen) {
     const l = porLinea.get(id);
     if (l !== undefined && tomadas.has(id)) {
-      renglones.push(renglonDeLaLinea(l, renglones.length + 1, "SALE", notas.get(id) ?? null));
+      renglones.push(
+        renglonDeLaLinea(l, renglones.length + 1, "SALE", notas.get(id) ?? null, combos.get(id)),
+      );
     }
   }
   for (const id of seleccion.esperan) {
     const l = porLinea.get(id);
     if (l !== undefined) {
-      renglones.push(renglonDeLaLinea(l, renglones.length + 1, "ESPERA", notas.get(id) ?? null));
+      renglones.push(
+        renglonDeLaLinea(l, renglones.length + 1, "ESPERA", notas.get(id) ?? null, combos.get(id)),
+      );
     }
   }
   await tx.envios.insertarRenglones(empresaId, envio.id, renglones);
