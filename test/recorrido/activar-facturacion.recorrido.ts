@@ -18,6 +18,13 @@ describe.skipIf(base === null)(
     let contexto: BrowserContext;
     let pagina: Page;
     let vigilante: Vigilante;
+    let idDelPuntoDeVenta = "";
+
+    const ir = async (ruta: string) => {
+      const respuesta = await pagina.goto(`${mundo.url}${ruta}`);
+      await pagina.waitForLoadState("networkidle");
+      return respuesta;
+    };
 
     beforeAll(async () => {
       if (base === null) return;
