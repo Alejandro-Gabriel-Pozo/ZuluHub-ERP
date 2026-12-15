@@ -186,6 +186,45 @@
   "fiscal.pantalla.config_cert_siguiente": {
     "porDefecto": "Siguiente"
   },
+  "fiscal.pantalla.config_pv_traer": {
+    "porDefecto": "Traer desde ARCA",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-FIS-050"
+    }
+  },
+  "fiscal.pantalla.config_pv_traer_agregar": {
+    "porDefecto": "Agregar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-FIS-050"
+    }
+  },
+  "fiscal.pantalla.config_pv_traer_vacio": {
+    "porDefecto": "ARCA no tiene otros puntos de venta para facturar por web services.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-FIS-050"
+    }
+  },
+  "fiscal.pantalla.config_pv_traer_ya_estan": {
+    "porDefecto": "Ya están en Pedernal: {numeros} (no se listan).",
+    "largoMaximo": 160,
+    "marcadores": ["numeros"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-FIS-050"
+    }
+  },
+  "fiscal.pantalla.config_pv_traer_queda_en_pruebas": {
+    "porDefecto": "El que se agrega queda en Pruebas, sin domicilio: para activarlo hace falta cargarlo.",
+    "largoMaximo": 160,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-FIS-050"
+    }
+  },
   "fiscal.pantalla.activar_titulo": {
     "porDefecto": "Activar facturación",
     "usos": ["DE_FICHA"],

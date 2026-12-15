@@ -66,14 +66,19 @@ export function PantallaDePuntosDeVenta({
         </>
       )}
       <div className={estilos["acciones"]}>
-        {[agregar, traer].map((accion) =>
+        {[agregar, traer].map((accion, i) =>
           accion.oferta.permitida ? (
             <EnlaceDeAccion key={accion.href} href={accion.href}>
               {accion.texto}
             </EnlaceDeAccion>
           ) : (
-            // Apagado con su motivo visible y asociado, igual que «Anular» en el Detalle de comprobantes.
-            <Boton key={accion.href} deshabilitado motivo={accion.oferta.motivo ?? undefined}>
+            // Apagado con su motivo visible y asociado, igual que «Anular» en el Detalle de comprobantes. «Traer desde ARCA» tiene el mismo permiso y el mismo
+            // motivo que «Nuevo punto de venta»: se dice una sola vez, en el primero.
+            <Boton
+              key={accion.href}
+              deshabilitado
+              motivo={i === 0 ? (accion.oferta.motivo ?? undefined) : undefined}
+            >
               {accion.texto}
             </Boton>
           ),
