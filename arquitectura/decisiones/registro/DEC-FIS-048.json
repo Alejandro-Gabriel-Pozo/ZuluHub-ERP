@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-048",
+  "fecha": "2026-12-15",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "El consumidor final sin nombre se imprime como cliente «Consumidor Final»; la leyenda legal «A CONSUMIDOR FINAL» sigue siempre impresa, en una fila aparte.",
+  "que_cambia": "Hoja A4, ticket y PDF: Cliente dice «Consumidor Final» y «A CONSUMIDOR FINAL» sale aparte, sin rótulo. Reimprimir un comprobante ya emitido muestra «Consumidor Final» en el cliente y la leyenda aparte; el contenido fiscal no cambia. Sin subir la versión de representación.",
+  "donde": "Dueño, 15/12/2026, «Consumidor Final como cliente sin nombre, leyenda aparte»; leyenda-de-condicion-del-receptor.ts (RG 1415 A.II d)1, P4 06/11/2026); modelo-de-la-hoja.ts"
+}

@@ -119,6 +119,20 @@ export const TEXTOS_DE_FISCAL_IMPRIMIR = {
     ],
     fuente: "HEREDADO",
   },
+  // Dueño, 15/12/2026, «Consumidor Final como cliente sin nombre, leyenda aparte» (DEC-FIS-048): el consumidor final sin nombre se imprime
+  // como cliente «Consumidor Final» (F mayúscula, distinto de `fiscal.pantalla.consumidor_final`, que usan otras pantallas); la leyenda
+  // legal «A CONSUMIDOR FINAL» sale aparte, sin rótulo.
+  "fiscal.pantalla.imprimir_cliente_consumidor_final": {
+    porDefecto: "Consumidor Final",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/impresion/modelo-de-la-hoja.ts",
+        nombre: "armarLaHoja",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-048" },
+  },
   // Dueño, 2026-11-04, D-105: la numeración de las hojas, «Hoja 2 de 3». RG 1415, Anexo IV, punto 6 b) 2: «Hoja 1 de n; 2 de n; … n de n»
   // (Pedernal-docs/12-referencias-externas/arca-normas-de-comprobantes/rg1415_dcp.html).
   "fiscal.pantalla.imprimir_hoja": {

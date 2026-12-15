@@ -13,7 +13,7 @@ import {
 import { CLAVE_DE_CONDICION } from "../modelo-de-emision";
 import { documentoDe, type TipoDeDocumentoVisible } from "../modelo-del-detalle";
 import { filaDeCondicionDeVenta } from "./fila-de-condicion-de-venta";
-import { filaDeLeyenda } from "./fila-de-leyenda";
+import { claveDelClienteSinNombre, filaDeLeyenda, leyendaAparte } from "./fila-de-leyenda";
 import { filasDeServicio, type ServicioParaLaHoja } from "./filas-de-servicio";
 
 /**
@@ -238,8 +238,7 @@ function transparenciaDe(
 function receptorDe(d: DiccionarioResuelto, c: ComprobanteParaLaHoja): readonly FilaArmada[] {
   const { receptor } = c;
   const documento = documentoDe(d, receptor.documento);
-  const nombre =
-    receptor.nombre ?? receptor.leyenda ?? texto(d, "fiscal.pantalla.consumidor_final");
+  const nombre = receptor.nombre ?? texto(d, claveDelClienteSinNombre(receptor));
   return [
     { rotulo: texto(d, "fiscal.pantalla.rotulo_cliente"), valor: nombre },
     ...(documento === null ? [] : [{ rotulo: null, valor: documento }]),
@@ -247,7 +246,7 @@ function receptorDe(d: DiccionarioResuelto, c: ComprobanteParaLaHoja): readonly 
       rotulo: texto(d, "fiscal.pantalla.config_df_condicion_iva"),
       valor: condicionVisible(d, receptor.condicionIva),
     },
-    ...filaDeLeyenda(receptor.leyendaDeCondicion, nombre),
+    ...filaDeLeyenda(leyendaAparte(receptor)),
     ...filaDeCondicionDeVenta(d, receptor.condicionDeVenta),
     ...(receptor.domicilio === null || receptor.domicilio === ""
       ? []
