@@ -216,7 +216,12 @@ describe.skipIf(base === null)(
         check(await q.lugar(s, v.id, "ELECCION_EN_LISTA", 0, null), "componente_forma_ck");
         check(await q.lugar(s, v.id, "ELECCION_EN_LISTA", 1, null), "componente_forma_ck");
         check(await q.lugar(s, v.id, "ELECCION_EN_LISTA", 51, null), "componente_candidatos_ck");
-        check(await q.lugar(s, v.id, "OTRO_TIPO", 2, null), "componente_tipo_ck");
+        // Un tipo que no existe rompe `componente_tipo_ck` y también `componente_forma_ck` (la forma enumera los tipos): Postgres informa el primero por orden de nombre, así que se pide
+        // que sea un rechazo de CHECK de cualquiera de las dos.
+        const otroTipo = await q.lugar(s, v.id, "OTRO_TIPO", 2, null);
+        expect(otroTipo.ok).toBe(false);
+        expect(otroTipo.ok ? null : otroTipo.codigo).toBe("23514");
+        expect(otroTipo.ok ? null : otroTipo.restriccion).toMatch(/^componente_(tipo|forma)_ck$/);
         // Un lugar de una sección sigue exigiendo su sección.
         check(await q.lugar(s, v.id, "ELECCION_EN_SECCION", 2, null), "componente_forma_ck");
         const conProducto = await s.intentar(
