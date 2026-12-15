@@ -116,11 +116,11 @@ describe.skipIf(base === null)(
       );
     };
     /** Un cliente con $500 a favor (cobró $1.500 contra una deuda de $1.000) y una deuda nueva de $1.000 abierta. */
-    const conSaldoAFavorYUnaDeuda = async () => {
-      const c = await cliente();
-      await aCuenta(c);
-      const caja = await m.cajaAbierta(e);
-      const cobrado = await cobrarACuentaDelCliente(cobranza, e.gerente, {
+    const conSaldoAFavorYUnaDeuda = async (de: EscenarioDeVentas = e) => {
+      const c = await cliente(de);
+      await aCuenta(c, de);
+      const caja = await m.cajaAbierta(de);
+      const cobrado = await cobrarACuentaDelCliente(cobranza, de.gerente, {
         claveIdempotencia: nuevaClave(),
         clienteId: c,
         cajaId: caja.cajaId,
@@ -129,12 +129,19 @@ describe.skipIf(base === null)(
         ],
       });
       if (!cobrado.ok) throw new Error("no cobró");
-      await aCuenta(c);
-      const hoja = await hojaDelSaldoAFavor(d, e.gerente, { parteId: c });
+      await aCuenta(c, de);
+      const hoja = await hojaDelSaldoAFavor(d, de.gerente, { parteId: c });
       if (!hoja.ok) throw new Error("sin hoja");
       const deuda = hoja.dato.deudas[0];
       if (deuda === undefined) throw new Error("sin deuda");
       return { clienteId: c, cargoId: deuda.cargoId, ingresoId: cobrado.dato.ingresoId };
+    };
+    const creditoDe = async (clienteId: string, de: EscenarioDeVentas = e): Promise<string> => {
+      const h = await hojaDelSaldoAFavor(d, de.gerente, { parteId: clienteId });
+      if (!h.ok) throw new Error("sin hoja");
+      const c = h.dato.creditos[0];
+      if (c === undefined) throw new Error("sin saldo a favor");
+      return c.creditoId;
     };
     const hoja = async (clienteId: string) => {
       const h = await hojaDelSaldoAFavor(d, e.gerente, { parteId: clienteId });
@@ -145,7 +152,14 @@ describe.skipIf(base === null)(
     it("aplicar: baja el saldo a favor y la deuda; la misma clave otra vez no aplica dos veces; deshacer devuelve todo", async () => {
       const { clienteId, cargoId } = await conSaldoAFavorYUnaDeuda();
       expect((await hoja(clienteId)).saldoAFavor.monto).toBe("500.00");
-      const pedido = { claveIdempotencia: nuevaClave(), clienteId, cargoId, monto: "300.00" };
+      const creditoId = await creditoDe(clienteId);
+      const pedido = {
+        claveIdempotencia: nuevaClave(),
+        clienteId,
+        creditoId,
+        cargoId,
+        monto: "300.00",
+      };
       const r = await aplicarElSaldoAFavor(d, e.gerente, pedido);
       expect(r).toEqual({ ok: true, dato: { yaExistia: false } });
       expect(await aplicarElSaldoAFavor(d, e.gerente, pedido)).toEqual({
@@ -180,11 +194,36 @@ describe.skipIf(base === null)(
       expect((await hoja(clienteId)).saldoAFavor.monto).toBe("500.00");
     });
 
+    it("IDEMPOTENCIA: aplicar el saldo a favor ENTERO y repetir el mismo pedido devuelve lo hecho (el saldo ya no figura abierto) y no aplica dos veces", async () => {
+      const { clienteId, cargoId } = await conSaldoAFavorYUnaDeuda();
+      const pedido = {
+        claveIdempotencia: nuevaClave(),
+        clienteId,
+        creditoId: await creditoDe(clienteId),
+        cargoId,
+        monto: "500.00",
+      };
+      expect(await aplicarElSaldoAFavor(d, e.gerente, pedido)).toEqual({
+        ok: true,
+        dato: { yaExistia: false },
+      });
+      expect((await hoja(clienteId)).creditos).toEqual([]);
+      expect(await aplicarElSaldoAFavor(d, e.gerente, pedido)).toEqual({
+        ok: true,
+        dato: { yaExistia: true },
+      });
+      const despues = await hoja(clienteId);
+      expect(despues.saldoAFavor.monto).toBe("0.00");
+      expect(despues.aplicaciones.map((a) => a.importe.monto)).toEqual(["500.00"]);
+    });
+
     it("CONCURRENCIA: dos aplicaciones a la vez que juntas pasan el saldo a favor: una sola entra", async () => {
       const { clienteId, cargoId } = await conSaldoAFavorYUnaDeuda();
+      const creditoId = await creditoDe(clienteId);
       const pedido = () => ({
         claveIdempotencia: nuevaClave(),
         clienteId,
+        creditoId,
         cargoId,
         monto: "400.00",
       });
@@ -198,9 +237,11 @@ describe.skipIf(base === null)(
 
     it("no se aplica más que el saldo a favor; un pedido con claves de más o un deshacer con importe es el genérico", async () => {
       const { clienteId, cargoId } = await conSaldoAFavorYUnaDeuda();
+      const creditoId = await creditoDe(clienteId);
       const deMas = await aplicarElSaldoAFavor(d, e.gerente, {
         claveIdempotencia: nuevaClave(),
         clienteId,
+        creditoId,
         cargoId,
         monto: "600.00",
       });
@@ -209,9 +250,10 @@ describe.skipIf(base === null)(
         await aplicarElSaldoAFavor(d, e.gerente, {
           claveIdempotencia: nuevaClave(),
           clienteId,
+          creditoId,
           cargoId,
           monto: "10.00",
-          creditoId: randomUUID(),
+          sucursalId: randomUUID(),
         }),
       ).toMatchObject(GENERICO);
       expect(
@@ -231,6 +273,7 @@ describe.skipIf(base === null)(
       await aplicarElSaldoAFavor(d, e.gerente, {
         claveIdempotencia: nuevaClave(),
         clienteId,
+        creditoId: await creditoDe(clienteId),
         cargoId,
         monto: "100.00",
       });
@@ -263,10 +306,77 @@ describe.skipIf(base === null)(
       const r = await aplicarElSaldoAFavor(d, e.gerente, {
         claveIdempotencia: nuevaClave(),
         clienteId: ajeno,
+        creditoId: randomUUID(),
         cargoId: randomUUID(),
         monto: "10.00",
       });
       expect(r.ok).toBe(false);
+    });
+
+    it("elegir un saldo a favor que no es del cliente (de otro cliente o de otra empresa) es el genérico y no mueve nada", async () => {
+      const { clienteId, cargoId } = await conSaldoAFavorYUnaDeuda();
+      const otroCliente = await conSaldoAFavorYUnaDeuda();
+      const deOtraEmpresa = await conSaldoAFavorYUnaDeuda(otra);
+      const ajenos = [
+        await creditoDe(otroCliente.clienteId),
+        await creditoDe(deOtraEmpresa.clienteId, otra),
+      ];
+      for (const creditoId of ajenos) {
+        expect(
+          await aplicarElSaldoAFavor(d, e.gerente, {
+            claveIdempotencia: nuevaClave(),
+            clienteId,
+            creditoId,
+            cargoId,
+            monto: "100.00",
+          }),
+        ).toMatchObject(GENERICO);
+      }
+      expect((await hoja(clienteId)).saldoAFavor.monto).toBe("500.00");
+      expect((await hoja(otroCliente.clienteId)).saldoAFavor.monto).toBe("500.00");
+      const ajena = await hojaDelSaldoAFavor(d, otra.gerente, { parteId: deOtraEmpresa.clienteId });
+      expect(ajena.ok && ajena.dato.saldoAFavor.monto).toBe("500.00");
+    });
+
+    it("elegir un saldo a favor que no alcanza es rechazado aunque otro del cliente sí alcance: no se elige solo", async () => {
+      const { clienteId, cargoId } = await conSaldoAFavorYUnaDeuda();
+      // Un segundo saldo a favor, más chico ($200): el cobro de $1.200 salda la deuda abierta y deja $200 a favor; después nace una deuda nueva.
+      const caja = await m.cajaAbierta(e);
+      const segundo = await cobrarACuentaDelCliente(cobranza, e.gerente, {
+        claveIdempotencia: nuevaClave(),
+        clienteId,
+        cajaId: caja.cajaId,
+        cobros: [
+          { medioDePagoId: caja.medios["EFECTIVO"], cuentaDeCobroId: null, monto: "1200.00" },
+        ],
+      });
+      expect(segundo.ok).toBe(true);
+      await aCuenta(clienteId);
+      const antes = await hoja(clienteId);
+      const chico = antes.creditos.find((c) => c.pendiente.monto === "200.00");
+      const grande = antes.creditos.find((c) => c.pendiente.monto === "500.00");
+      const deuda = antes.deudas[0];
+      if (chico === undefined || grande === undefined || deuda === undefined) {
+        throw new Error("faltan los dos saldos a favor o la deuda");
+      }
+      expect(cargoId).not.toBe(deuda.cargoId);
+      const pedido = (creditoId: string) => ({
+        claveIdempotencia: nuevaClave(),
+        clienteId,
+        creditoId,
+        cargoId: deuda.cargoId,
+        monto: "300.00",
+      });
+      expect(await aplicarElSaldoAFavor(d, e.gerente, pedido(chico.creditoId))).toMatchObject(
+        GENERICO,
+      );
+      expect((await hoja(clienteId)).saldoAFavor.monto).toBe(antes.saldoAFavor.monto);
+      // El que alcanza, elegido a mano, sí se aplica.
+      expect(await aplicarElSaldoAFavor(d, e.gerente, pedido(grande.creditoId))).toEqual({
+        ok: true,
+        dato: { yaExistia: false },
+      });
+      expect((await hoja(clienteId)).saldoAFavor.monto).toBe("400.00");
     });
   },
 );

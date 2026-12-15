@@ -1,10 +1,10 @@
 {
   "id": "DEC-CCL-017",
   "fecha": "2026-12-15",
-  "quien": "sesión",
+  "quien": "dueño",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "Al aplicar saldo a favor, el servidor usa el saldo a favor más antiguo que alcance para el importe; si ninguno alcanza, el más antiguo, y el libro rechaza: la pantalla no elige.",
-  "que_cambia": "Qué cobro a cuenta queda con saldo a favor después de aplicar; nunca se aplica más de lo que hay. Si se corrige, la pantalla ofrece elegir el saldo a favor (texto nuevo).",
-  "donde": "src/composicion/saldo-a-favor-web.ts (aplicarElSaldoAFavor); T1b-2b, maqueta T1b-2 B"
+  "estado": "CONFIRMADA",
+  "decision": "Al aplicar saldo a favor, quien cobra ELIGE A MANO cuál saldo usar, siempre y por ahora; el servidor no elige solo, valida que sea del cliente y que alcance.",
+  "que_cambia": "Qué cobro a cuenta queda con saldo la decide la persona; nunca se aplica más de lo que hay (tope del libro). Selector nuevo con textos ya aprobados; sin texto nuevo.",
+  "donde": "Dueño 15/12/2026, en el chat de Padre (canal: Padre), DEC-CCL-017; src/composicion/saldo-a-favor-web.ts (aplicarElSaldoAFavor); T1b-2b, maqueta T1b-2 B"
 }

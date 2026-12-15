@@ -12,7 +12,7 @@ import type { HojaDeSaldoAFavor } from "./modelo-de-saldo-a-favor";
 import { textosDeSaldoAFavor } from "./textos-de-saldo-a-favor";
 
 /**
- * «Aplicar saldo a favor» y «Anular cobranza a cuenta» (T1b-2b) en Chromium: lo que se ve, qué pedido sale (sin crédito ni moneda al aplicar; sin importe al deshacer), el doble toque (un solo envío),
+ * «Aplicar saldo a favor» y «Anular cobranza a cuenta» (T1b-2b) en Chromium: lo que se ve, qué pedido sale (con el saldo a favor elegido a mano y sin moneda al aplicar; sin importe al deshacer), el doble toque (un solo envío),
  * lo que apaga los botones y el genérico. Lo que valida de verdad (permiso, topes, cliente) lo decide el servidor.
  */
 const refrescar = vi.fn();
@@ -26,6 +26,10 @@ const CONEXION = { sinConexion: "Sin conexión", verificando: "Verificando", env
 const HOJA: HojaDeSaldoAFavor = {
   cliente: { id: "cliente-1", nombre: "Hotel Patagonia S.A." },
   saldoAFavor: { moneda: "ARS", monto: "500.00" },
+  creditos: [
+    { creditoId: "credito-1", fecha: "2026-12-10", pendiente: { moneda: "ARS", monto: "300.00" } },
+    { creditoId: "credito-2", fecha: "2026-12-11", pendiente: { moneda: "ARS", monto: "200.00" } },
+  ],
   deudas: [
     {
       cargoId: "cargo-1",
@@ -82,12 +86,28 @@ describe("PantallaDeSaldoAFavor", () => {
       .element(page.getByRole("option", { name: "1102 · Salón · 12/12/2026 · $ 800,00" }))
       .toBeInTheDocument();
     await expect.element(page.getByText("1001 · Mostrador · 01/12/2026")).toBeVisible();
+    // El saldo a favor nunca se elige solo: ni con uno ni con varios.
+    await expect.element(page.getByRole("combobox", { name: "Saldo a favor" })).toHaveValue("");
+    await expect
+      .element(page.getByRole("option", { name: "10/12/2026 · $ 300,00" }))
+      .toBeInTheDocument();
     await expect.element(boton("Aplicar")).toBeDisabled();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("aplicar manda la deuda y el monto (sin crédito ni moneda); un doble toque manda UN pedido y relee la página", async () => {
+  it("sin elegir el saldo a favor, «Aplicar» no sale", async () => {
     const { aplicar } = await saldo();
+    await userEvent.fill(page.getByRole("textbox", { name: "Importe a aplicar" }), "100");
+    await expect.element(boton("Aplicar")).toBeDisabled();
+    expect(aplicar).not.toHaveBeenCalled();
+  });
+
+  it("aplicar manda el saldo a favor elegido, la deuda y el monto (sin moneda); un doble toque manda UN pedido y relee la página", async () => {
+    const { aplicar } = await saldo();
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: "Saldo a favor" }),
+      "credito-2",
+    );
     await userEvent.fill(page.getByRole("textbox", { name: "Importe a aplicar" }), "300");
     await userEvent.dblClick(boton("Aplicar"));
     await vi.waitFor(() => {
@@ -96,7 +116,12 @@ describe("PantallaDeSaldoAFavor", () => {
     expect(aplicar).toHaveBeenCalledTimes(1);
     const { claveIdempotencia, ...resto } = aplicar.mock.calls[0]?.[0] as Record<string, unknown>;
     expect(typeof claveIdempotencia).toBe("string");
-    expect(resto).toEqual({ clienteId: "cliente-1", cargoId: "cargo-1", monto: "300.00" });
+    expect(resto).toEqual({
+      clienteId: "cliente-1",
+      creditoId: "credito-2",
+      cargoId: "cargo-1",
+      monto: "300.00",
+    });
   });
 
   it("deshacer manda el par sin importe", async () => {
@@ -122,6 +147,10 @@ describe("PantallaDeSaldoAFavor", () => {
       aplicar: () =>
         Promise.resolve({ ok: false, error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA") }),
     });
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: "Saldo a favor" }),
+      "credito-1",
+    );
     await userEvent.fill(page.getByRole("textbox", { name: "Importe a aplicar" }), "300");
     tocar(boton("Aplicar"));
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();

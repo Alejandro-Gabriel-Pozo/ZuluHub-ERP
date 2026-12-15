@@ -113,6 +113,19 @@ export const DATOS_DE_CUENTA_CORRIENTE = {
     ponerPor: ["tickets.cobrar", "cuenta_corriente.cobrar_a_cuenta"],
     requiere: { modulo: "caja", estadoDeEmpresa: ["ACTIVE"] },
   },
+  "saldo-a-favor-a-aplicar": {
+    // Sin primitiva: es la elección de uno de los saldos a favor abiertos del cliente (lista cerrada que arma el servidor); el servidor revalida que sea de ese cliente y de la empresa, y que alcance.
+    ficha: "src/modulos/cuenta_corriente/casos-de-uso/saldo-a-favor.ts",
+    propositos: [
+      {
+        para: "Saldo a favor del cliente que se usa al aplicarlo a una deuda, elegido a mano por quien cobra (la empresa decide: nunca se elige solo), en la pantalla «Aplicar saldo a favor».",
+        fuente: "arquitectura/decisiones/registro/DEC-CCL-017.json",
+      },
+    ],
+    consumidores: [SALDO_A_FAVOR],
+    ponerPor: ["cuenta_corriente.aplicar_saldo_a_favor"],
+    requiere: REQUIERE_CUENTA_CORRIENTE,
+  },
   "cargo-a-aplicar-de-saldo-a-favor": {
     // Sin primitiva: es la elección de una de las deudas abiertas del cliente (lista cerrada que arma el servidor); el servidor revalida que sea un cargo del mismo cliente con algo pendiente.
     ficha: "src/modulos/cuenta_corriente/casos-de-uso/saldo-a-favor.ts",

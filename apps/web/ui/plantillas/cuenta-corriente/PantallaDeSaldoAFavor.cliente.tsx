@@ -12,6 +12,7 @@ import { formatearImporte } from "../../patrones/formato-fiscal";
 import { useEnvioDelPedido } from "../cobrar/useEnvioDelPedido.cliente";
 import estilos from "./CuentaCorriente.module.css";
 import {
+  creditosParaElegir,
   deudasParaElegir,
   nombreDeLaDeuda,
   pedidoDeAplicar,
@@ -51,7 +52,7 @@ function useRefrescarAlTerminar(hecho: boolean) {
 
 /**
  * «Aplicar saldo a favor» (T1b-2b; maqueta T1b-2, B): el saldo a favor del cliente, la deuda a la que se aplica, el importe y «Aplicar»; debajo, cada aplicación vigente con «Deshacer». El saldo a favor
- * que se usa y lo que se deshace los decide el servidor. Cada envío lleva su clave de idempotencia (un doble clic o un reintento no aplica ni deshace dos veces) y, al terminar, la página se relee.
+ * que se usa lo elige quien cobra (siempre a mano) y lo que se deshace lo decide el servidor. Cada envío lleva su clave de idempotencia (un doble clic o un reintento no aplica ni deshace dos veces) y, al terminar, la página se relee.
  */
 export function PantallaDeSaldoAFavor({
   hoja,
@@ -63,7 +64,10 @@ export function PantallaDeSaldoAFavor({
   hrefDeLaFicha,
   esperaEntreVerificacionesMs,
 }: PropsDePantallaDeSaldoAFavor) {
+  const creditos = creditosParaElegir(hoja);
   const deudas = deudasParaElegir(hoja, textos);
+  // Siempre a mano: aunque haya un solo saldo a favor, queda sin elegir hasta que la persona lo elige (DEC-CCL-017).
+  const [creditoId, setCreditoId] = useState("");
   const [cargoId, setCargoId] = useState(deudas.length === 1 ? (deudas[0]?.valor ?? "") : "");
   const [importe, setImporte] = useState("");
   const { envio, enviar, inesperado } = useEnvioDelPedido<Hecho>({
@@ -74,7 +78,7 @@ export function PantallaDeSaldoAFavor({
   const hecho = envio.estado.tipo === "hecho";
   useRefrescarAlTerminar(hecho);
   const congelado = envio.enCurso || envio.estado.tipo === "incierto" || hecho;
-  const puede = sePuedeAplicar({ hoja, puede: puedeAplicar, cargoId, importe });
+  const puede = sePuedeAplicar({ hoja, puede: puedeAplicar, creditoId, cargoId, importe });
 
   return (
     <div className={estilos["cuerpo"]}>
@@ -84,6 +88,15 @@ export function PantallaDeSaldoAFavor({
           <dd>{formatearImporte(hoja.saldoAFavor.monto)}</dd>
         </div>
       </dl>
+      <Selector
+        dato="saldo-a-favor-a-aplicar"
+        etiqueta={textos.saldoAFavor}
+        textoDeElegir={textos.sinElegir}
+        valor={creditoId}
+        alCambiar={setCreditoId}
+        opciones={creditos}
+        deshabilitado={congelado}
+      />
       <Selector
         dato="cargo-a-aplicar-de-saldo-a-favor"
         etiqueta={textos.deuda}
@@ -113,7 +126,7 @@ export function PantallaDeSaldoAFavor({
           enviando={envio.enCurso}
           textoEnviando={conexion.enviando}
           alTocar={() => {
-            if (puede) enviar(pedidoDeAplicar(hoja, cargoId, importe));
+            if (puede) enviar(pedidoDeAplicar(hoja, creditoId, cargoId, importe));
           }}
         >
           {textos.aplicar}

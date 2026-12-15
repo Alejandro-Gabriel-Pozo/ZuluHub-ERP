@@ -6,7 +6,7 @@ import type { TextosDeSaldoAFavor } from "./textos-de-saldo-a-favor";
 
 /**
  * El modelo de vista de «Aplicar saldo a favor» (T1b-2b; maqueta T1b-2, B): qué deudas se ofrecen, si se puede aplicar, qué pedido sale y cómo se nombra cada aplicación vigente. Puro: sin React ni
- * servidor. Qué saldo a favor se aplica y cuánto se deshace lo decide el servidor (no viaja). Lo que se apaga es una ayuda: el servidor vuelve a decidir permisos, topes y cliente.
+ * servidor. Qué saldo a favor se aplica lo elige quien cobra; cuánto se deshace lo decide el servidor (no viaja). Lo que se apaga es una ayuda: el servidor vuelve a decidir permisos, topes y cliente.
  */
 
 type Importe = Readonly<{ moneda: string; monto: string }>;
@@ -15,6 +15,8 @@ type Ticket = Readonly<{ numero: number; canal: "SALON" | "MOSTRADOR"; sucursal:
 export type HojaDeSaldoAFavor = Readonly<{
   cliente: Readonly<{ id: string; nombre: string | null }>;
   saldoAFavor: Importe;
+  /** Los saldos a favor abiertos del cliente, el más antiguo primero: quien cobra elige a mano cuál usar (DEC-CCL-017). */
+  creditos: readonly Readonly<{ creditoId: string; fecha: string; pendiente: Importe }>[];
   deudas: readonly Readonly<{
     cargoId: string;
     fecha: string;
@@ -56,28 +58,45 @@ export function deudasParaElegir(
   }));
 }
 
-/** ¿Se puede aplicar? Permiso, saldo a favor mayor que cero, una deuda de las ofrecidas y un importe válido. */
+/** Los saldos a favor que se ofrecen: cada uno con su fecha y lo que le queda («12/12/2026 · $ 500,00»). Nunca queda uno elegido de antemano: se elige a mano. */
+export function creditosParaElegir(
+  hoja: HojaDeSaldoAFavor,
+): readonly Readonly<{ valor: string; etiqueta: string }>[] {
+  return hoja.creditos.map((c) => ({
+    valor: c.creditoId,
+    etiqueta: `${formatearFecha(c.fecha)} · ${formatearImporte(c.pendiente.monto)}`,
+  }));
+}
+
+/** ¿Se puede aplicar? Permiso, un saldo a favor y una deuda de los ofrecidos y un importe válido. */
 export function sePuedeAplicar(entrada: {
   hoja: HojaDeSaldoAFavor;
   puede: boolean;
+  creditoId: string;
   cargoId: string;
   importe: string;
 }): boolean {
-  const { hoja, puede, cargoId, importe } = entrada;
+  const { hoja, puede, creditoId, cargoId, importe } = entrada;
   return (
     puede &&
-    esImporteValido(hoja.saldoAFavor.monto) &&
+    hoja.creditos.some((c) => c.creditoId === creditoId) &&
     hoja.deudas.some((d) => d.cargoId === cargoId) &&
     esImporteValido(importe)
   );
 }
 
-/** El pedido de aplicar (la forma de `entradas-de-saldo-a-favor.ts`): sin crédito (lo elige el servidor) y sin moneda. La clave la pone el envío. */
+/** El pedido de aplicar (la forma de `entradas-de-saldo-a-favor.ts`): con el saldo a favor que se eligió a mano y sin moneda. La clave la pone el envío. */
 export const pedidoDeAplicar = (
   hoja: HojaDeSaldoAFavor,
+  creditoId: string,
   cargoId: string,
   importe: string,
-): Readonly<Record<string, unknown>> => ({ clienteId: hoja.cliente.id, cargoId, monto: importe });
+): Readonly<Record<string, unknown>> => ({
+  clienteId: hoja.cliente.id,
+  creditoId,
+  cargoId,
+  monto: importe,
+});
 
 /** El pedido de deshacer una aplicación: sin importe (deshace todo lo aplicado de ese par; lo lee el servidor). */
 export const pedidoDeDeshacer = (

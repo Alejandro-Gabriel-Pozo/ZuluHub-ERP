@@ -100,6 +100,10 @@ describe.skipIf(base === null)(
       await pagina
         .getByRole("combobox", { name: "Deuda a la que se aplica" })
         .selectOption((await opcion.getAttribute("value")) ?? "");
+      // El saldo a favor se elige a mano: la hoja ofrece el único que hay y no lo deja elegido.
+      const saldoAFavor = pagina.getByRole("combobox", { name: "Saldo a favor", exact: true });
+      const unico = pagina.getByRole("option", { name: /^\d{2}\/\d{2}\/\d{4} · \$ 500,00$/ });
+      await saldoAFavor.selectOption((await unico.getAttribute("value")) ?? "");
       await pagina.getByRole("textbox", { name: "Importe a aplicar" }).fill("300");
       await pagina.getByRole("button", { name: "Aplicar", exact: true }).dblclick();
       // La página se relee después de aplicar: el saldo a favor nuevo ($200) dice que ya es la hoja nueva.

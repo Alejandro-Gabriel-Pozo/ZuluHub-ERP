@@ -1,7 +1,7 @@
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import { importeDesdeTexto } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
+import { instanteIsoEnArgentina } from "../primitivas/tiempo/instante-en-argentina";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
 import type { crearCobranzaACuenta, crearConsultasDeLaCobranzaACuenta } from "./cobranza-a-cuenta";
@@ -19,7 +19,7 @@ import type { Web } from "./web";
  * Las acciones de la web del saldo a favor y de la anulación de una cobranza a cuenta (T1b-2b; DEC-CCL-012 a 014): la hoja de «Aplicar saldo a favor» (el saldo, las deudas abiertas y lo ya aplicado),
  * aplicar, deshacer una aplicación y anular una cobranza a cuenta. La acción del servidor resuelve el CONTEXTO; del navegador vienen solo ids, la clave, el monto a aplicar (texto decimal; la moneda la
  * pone el servidor) y el motivo. Lo que el navegador NO decide:
- *  - qué saldo a favor se aplica: el MÁS ANTIGUO que alcance para el monto (si ninguno alcanza, el más antiguo, y el libro rechaza con el genérico) — SUPUESTO (DEC-CCL-017), reversible: la pantalla no elige crédito;
+ *  - qué saldo a favor se aplica: lo ELIGE a mano quien cobra, siempre (DEC-CCL-017, dueño 15/12/2026); el servidor no elige solo: valida que sea un saldo a favor abierto DE ESE cliente (y de esta empresa) y que alcance para el monto;
  *  - cuánto se deshace: TODO lo aplicado hoy de ese saldo a favor a esa deuda, leído del libro (el par tiene que ser de este cliente).
  * Idempotencia: la clave la genera la pantalla al abrir el formulario y la repite en cada reintento. Permisos: los exige cada caso de uso. Errores: el genérico (`errores-de-cobrar.ts`).
  * Chequeo: `test/integracion/saldo-a-favor-web.test.ts`.
@@ -67,9 +67,17 @@ export type AplicacionParaLaPantalla = Readonly<{
   }> | null;
 }>;
 
+/** Un saldo a favor abierto del cliente, para que quien cobra elija cuál usar: cuándo se registró (día en Argentina) y lo que le queda por aplicar. */
+export type SaldoAFavorParaElegir = Readonly<{
+  creditoId: string;
+  fecha: string;
+  pendiente: Importe;
+}>;
+
 export type HojaDeSaldoAFavorParaLaPantalla = Readonly<{
   cliente: Readonly<{ id: string; nombre: string | null }>;
   saldoAFavor: Importe;
+  creditos: readonly SaldoAFavorParaElegir[];
   deudas: readonly DeudaAbiertaParaLaPantalla[];
   aplicaciones: readonly AplicacionParaLaPantalla[];
 }>;
@@ -93,6 +101,11 @@ export async function hojaDelSaldoAFavor(
     return ok({
       cliente: { id: e.cuenta.parteId, nombre: e.cliente.nombre },
       saldoAFavor: aFavor.valor.total,
+      creditos: aFavor.valor.creditos.map((c) => ({
+        creditoId: c.creditoId,
+        fecha: instanteIsoEnArgentina(new Date(c.registradoEn)).slice(0, 10),
+        pendiente: c.pendiente,
+      })),
       deudas: e.cargosPendientes.map((c) => ({
         cargoId: c.asientoId,
         fecha: c.fechaDeNegocio,
@@ -128,14 +141,16 @@ export async function aplicarElSaldoAFavor(
       .consultasDeLaCobranza()
       .saldoAFavorDelCliente(contexto, { clienteId: e.clienteId });
     if (!aFavor.ok) return aFavor;
-    const creditos = aFavor.valor.creditos;
-    // El más antiguo que alcance; si ninguno alcanza, el más antiguo (el libro rechaza: nunca se aplica de más).
-    const credito =
-      creditos.find((c) => alcanza(c.pendiente.monto, e.monto)) ?? creditos[0] ?? null;
-    if (credito === null) return err("SIN_SALDO_A_FAVOR");
+    // El crédito lo eligió la persona: tiene que ser un saldo a favor DE ESTE cliente (la lista sale del libro de la empresa): uno abierto o uno que ya tiene aplicaciones (si se aplicó del todo, ya no figura
+    // abierto y repetir el mismo pedido tiene que devolver lo hecho, no rechazarse). Uno de otro cliente u otra empresa no está: es el genérico, sin decir si existe.
+    // El tope («que alcance») NO se adelanta acá: lo impone el libro en la base, en la misma transacción, y así un reintento con la misma clave sigue siendo idempotente aunque el saldo ya haya bajado.
+    const esDelCliente =
+      aFavor.valor.creditos.some((c) => c.creditoId === e.creditoId) ||
+      aFavor.valor.aplicaciones.some((a) => a.creditoId === e.creditoId);
+    if (!esDelCliente) return err("SALDO_A_FAVOR_NO_ENCONTRADO");
     const r = await d.cobranza().aplicarSaldoAFavor(contexto, {
       claveDeIdempotencia: e.claveIdempotencia,
-      creditoId: credito.creditoId,
+      creditoId: e.creditoId,
       cargoId: e.cargoId,
       importe: { moneda: MONEDA, monto: e.monto },
     });
@@ -189,13 +204,4 @@ export async function anularLaCobranzaACuenta(
     });
     return r.ok ? ok({ yaExistia: r.valor.yaExistia }) : r;
   });
-}
-
-/** ¿`pendiente` alcanza para `monto`? En centavos exactos (`primitivas/dinero`); un monto que no es un importe no alcanza (el caso de uso lo rechaza después). */
-function alcanza(pendiente: string, monto: string): boolean {
-  try {
-    return importeDesdeTexto(ARS, pendiente).unidades >= importeDesdeTexto(ARS, monto).unidades;
-  } catch {
-    return false;
-  }
 }
