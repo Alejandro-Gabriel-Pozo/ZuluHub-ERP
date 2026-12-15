@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-011",
+  "fecha": "2026-12-14",
+  "quien": "sesión",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una cobranza a cuenta del cliente entra a la caja como un ingreso de dinero y se asienta en su cuenta en la misma operación: un solo camino para cobrar sin ticket.",
+  "que_cambia": "Sin tablas nuevas ni puerto de cobro nuevo (0182 solo siembra clases). Revertir: un puerto y tablas propios, como pedía el brief original.",
+  "donde": "Plan v3 de Reservas, tramo T1b (repositorio de documentos, rama plan-pantallas/reservas-v3-dinero); brief PR-CCB-1; OK de Padre al plan fino del 14/12/2026 (D1 = A); src/modulos/cuenta_corriente/casos-de-uso/cobranza-a-cuenta.ts y src/composicion/caja-para-cuenta-corriente.ts"
+}

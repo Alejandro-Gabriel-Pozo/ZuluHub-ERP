@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-015",
+  "fecha": "2026-12-14",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Un asiento de la cuenta del cliente que nace de un cobro de caja cae en la jornada de esa caja; si su cobro no existe, se rechaza. El resto sigue con el corte 00:00 de la empresa.",
+  "que_cambia": "La seña o cobranza cobrada a la 01:30 con corte 04:00 queda en el mismo día en caja y en la cuenta. Los asientos viejos no cambian. La app no manda la fecha hasta T7. Revertir: la reversión de 0187.",
+  "donde": "Propuesta del 14/12/2026, opción B aprobada por Padre con su ajuste; migraciones/0187_corte_del_dia_del_libro.sql"
+}

@@ -4,6 +4,7 @@ import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import type { ErrorDeContenido, ErrorDeLugar } from "../dominio/conjuntos";
 import type { ErrorDeCotizacion } from "../dominio/cotizar";
 import type { ErrorDeFicha, ErrorDeFotoDeProducto } from "../dominio/producto";
 import type { ErrorDeFichaDeOpcion } from "../dominio/ficha-de-opcion";
@@ -119,6 +120,10 @@ export type ErrorDeCatalogo =
   | "NOMBRE_EN_FAMILIA_INVALIDO"
   | "NOMBRE_EN_FAMILIA_REPETIDO"
   | ErrorDePresentacion
+  /** Combos (E8, 0181): la forma del contenido, un lugar o plato inválido y el control de versión del contenido. */
+  | ErrorDeContenido
+  | ErrorDeLugar
+  | "CONJUNTO_DESACTUALIZADO"
   | Readonly<{
       error: "PRECIO_DESACTUALIZADO";
       /** Lo que rige ahora en el mismo alcance (null si no hay ninguna fila). */

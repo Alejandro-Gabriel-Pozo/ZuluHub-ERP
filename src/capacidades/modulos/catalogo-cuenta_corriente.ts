@@ -23,5 +23,9 @@ export const MODULO_DE_CUENTA_CORRIENTE = {
     "cuenta_corriente.aprobar_exceso": { capacidad: null, efecto: "CREA_AMPLIA" },
     // CC-5 (C3 del dueño, 26/11/2026): quien vende a cuenta ve el estado, el saldo y el crédito disponible de UN cliente (el que elige para ese ticket), sin ver la lista con saldos ni el estado de cuenta.
     "cuenta_corriente.consultar_al_vender": { capacidad: null, efecto: "LECTURA" },
+    // T1b (CC-013 del dueño, DEC-CCL-014): cobrar a cuenta cualquier importe (lo que sobra queda a favor), aplicar o deshacer un saldo a favor y anular una cobranza a cuenta.
+    "cuenta_corriente.cobrar_a_cuenta": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "cuenta_corriente.aplicar_saldo_a_favor": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "cuenta_corriente.anular_cobranza_a_cuenta": { capacidad: null, efecto: "CREA_AMPLIA" },
   },
 } as const;
