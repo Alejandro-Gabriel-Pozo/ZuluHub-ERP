@@ -33,7 +33,13 @@ describe.skipIf(base === null)("compras: quién ve un gasto repartido", () => {
 
   /** Una empresa con un gasto de 12.100 repartido 60 % Casa central y 40 % Norte. Las sucursales de la empresa: Casa central, Norte y, para el encargado de una NO incluida, una tercera. */
   const armar = async (): Promise<
-    Readonly<{ e: EscenarioDeCompras; gasto: string; tercera: SucursalId }>
+    Readonly<{
+      e: EscenarioDeCompras;
+      gasto: string;
+      tercera: SucursalId;
+      proveedor: string;
+      cuerpo: Record<string, unknown>;
+    }>
   > => {
     const e = await c.escenario();
     const proveedor = await c.proveedor(e.operador, { condicionIva: "RESPONSABLE_INSCRIPTO" });
@@ -41,29 +47,30 @@ describe.skipIf(base === null)("compras: quién ve un gasto repartido", () => {
     const rubro = valorDe(
       await c.casos.crearRubroDeGasto(e.gerente, { id: randomUUID(), nombre: "Lavandería" }),
     ).rubro.id;
+    const cuerpo = {
+      tipo: "FACTURA_A",
+      puntoDeVenta: 5,
+      numero: numeroUnico(),
+      fecha: "2026-10-15",
+      vencimientoDePago: "2026-11-15",
+      renglones: [{ rubroId: rubro, neto: "10000", alicuota: "21" }],
+      percepciones: null,
+      totalSegunFactura: "12100.00",
+      cuitDelProveedor: cuitUnico(),
+      imputaciones: [
+        { sucursalId: e.sucursal, porcentaje: "60" },
+        { sucursalId: e.otraSucursal, porcentaje: "40" },
+      ],
+    };
     const gasto = valorDe(
       await c.casos.registrarGasto(e.gerente, {
         clave: nuevoId(),
         proveedorId: proveedor,
-        gasto: {
-          tipo: "FACTURA_A",
-          puntoDeVenta: 5,
-          numero: numeroUnico(),
-          fecha: "2026-10-15",
-          vencimientoDePago: "2026-11-15",
-          renglones: [{ rubroId: rubro, neto: "10000", alicuota: "21" }],
-          percepciones: null,
-          totalSegunFactura: "12100.00",
-          cuitDelProveedor: cuitUnico(),
-          imputaciones: [
-            { sucursalId: e.sucursal, porcentaje: "60" },
-            { sucursalId: e.otraSucursal, porcentaje: "40" },
-          ],
-        },
+        gasto: cuerpo,
       }),
     ).comprobanteId;
     // Una sucursal que no está en el reparto: alcanza con un id que la persona tenga en su lista (el alcance se simula; ninguna fila del reparto la nombra).
-    return { e, gasto, tercera: sucursalId(randomUUID()) };
+    return { e, gasto, tercera: sucursalId(randomUUID()), proveedor, cuerpo };
   };
 
   const listados = async (quien: ContextoOperativo) =>
@@ -146,8 +153,9 @@ describe.skipIf(base === null)("compras: quién ve un gasto repartido", () => {
       codigoDe(
         await c.casos.registrarGasto(m.e.operador, {
           clave: nuevoId(),
-          proveedorId: m.gasto,
-          gasto: {},
+          proveedorId: m.proveedor,
+          // Entrada VÁLIDA y con otro número: lo único que puede rechazarla es el permiso (leer la entrada corre antes que el guard, como en el resto de Compras).
+          gasto: { ...m.cuerpo, numero: numeroUnico() },
         }),
       ),
     ).toBe("SIN_PERMISO");
