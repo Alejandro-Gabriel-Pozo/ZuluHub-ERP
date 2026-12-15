@@ -30,7 +30,6 @@ vi.mock("next/navigation", () => ({ useRouter: () => router }));
 type Accion = (pedido: unknown) => Promise<Respuesta<unknown>>;
 const activar = vi.fn<Accion>();
 const desactivar = vi.fn<Accion>();
-const cambiarAmbiente = vi.fn<Accion>();
 
 const EN_DESARROLLO = "Esta función todavía está en desarrollo.";
 const SIN_PERMISO = "No tenés permiso para hacer esto.";
@@ -59,7 +58,7 @@ const pantalla = (
       punto={{ id: punto.id, activo: punto.activo, version: punto.version }}
       activar={activar}
       desactivar={desactivar}
-      cambiarAmbiente={cambiarAmbiente}
+      rutaDeActivacion={`/configuracion-fiscal/puntos-de-venta/${punto.id}/activar`}
       rutaDeEdicion={`/configuracion-fiscal/puntos-de-venta/${punto.id}?editar=1`}
       acciones={acciones}
     />
@@ -72,8 +71,7 @@ const DE_HOY: AccionesDePuntosDeVenta = {
 };
 
 beforeEach(() => {
-  for (const f of [activar, desactivar, cambiarAmbiente, router.push, router.refresh])
-    f.mockReset();
+  for (const f of [activar, desactivar, router.push, router.refresh]) f.mockReset();
 });
 
 const boton = (nombre: string) => page.getByRole("button", { name: nombre });
@@ -101,11 +99,11 @@ describe("el detalle con lo que el servidor deja hacer hoy", () => {
     await expect.element(boton("Editar")).toBeEnabled();
   });
 
-  it("tocar «Pasar a producción» apagado no abre la ventana ni envía nada", async () => {
+  it("tocar «Pasar a producción» apagado no navega ni abre nada", async () => {
     await render(pantalla(DE_HOY));
     tocar(boton("Pasar a producción"));
     expect(page.getByRole("dialog").elements()).toHaveLength(0);
-    expect(cambiarAmbiente).not.toHaveBeenCalled();
+    expect(router.push).not.toHaveBeenCalled();
   });
 
   it("sin permiso de desactivar: «Desactivar» apagado con su motivo; tocarlo no envía", async () => {
@@ -129,30 +127,12 @@ describe("el detalle con lo que el servidor deja hacer hoy", () => {
     expect(router.push).not.toHaveBeenCalled();
   });
 
-  it("cuando el servidor lo deja, «Pasar a producción» está activo y abre la ventana (la regla es del servidor, no de la pantalla)", async () => {
+  it("cuando el servidor lo deja, «Pasar a producción» está activo y lleva a «Activar facturación» (la regla es del servidor, no de la pantalla)", async () => {
     await render(pantalla({ ...DE_HOY, pasarAProduccion: PERMITIDO }));
     await expect.element(boton("Pasar a producción")).toBeEnabled();
     tocar(boton("Pasar a producción"));
-    await expect.element(page.getByRole("dialog", { name: "¿Pasar a producción?" })).toBeVisible();
-  });
-
-  it("tras pasar a producción, la ventana se cierra y el foco va a la tarjeta del ambiente (el botón desaparece al refrescar)", async () => {
-    cambiarAmbiente.mockResolvedValue({ ok: true, dato: { yaEstaba: false } });
-    await render(pantalla(TODO_PERMITIDO));
-    tocar(boton("Pasar a producción"));
-    const ventanaDeConfirmar = page.getByRole("dialog", { name: "¿Pasar a producción?" });
-    await expect.element(ventanaDeConfirmar).toBeVisible();
-    tocar(ventanaDeConfirmar.getByRole("button", { name: "Pasar a producción" }));
-    await vi.waitFor(() => {
-      expect(cambiarAmbiente).toHaveBeenCalledTimes(1);
-      expect(page.getByRole("dialog").elements()).toHaveLength(0);
-      const activo = document.activeElement;
-      expect(activo?.getAttribute("role")).toBe("group");
-      expect(activo?.textContent).toContain("Ambiente");
-    });
-    // Se nombra con lo que dice: «Ambiente Pruebas» (el lector de pantalla lo anuncia al caer el foco).
-    await expect.element(page.getByRole("group", { name: "Ambiente Pruebas" })).toBeVisible();
-    expect(router.refresh).toHaveBeenCalled();
+    expect(router.push).toHaveBeenCalledTimes(1);
+    expect(router.push.mock.calls[0]?.[0]).toMatch(/\/puntos-de-venta\/[^/]+\/activar$/);
   });
 });
 
