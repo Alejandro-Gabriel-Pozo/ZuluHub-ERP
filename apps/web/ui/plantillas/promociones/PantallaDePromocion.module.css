@@ -62,7 +62,7 @@
 }
 
 .seccion[data-activa="true"] {
-  border-color: var(--brand-primary);
+  border-color: var(--accion-primaria-fondo);
 }
 
 .cabecera {
@@ -78,7 +78,7 @@
 
 .insignia {
   padding: 0 var(--espacio-2);
-  border-radius: 999px;
+  border-radius: var(--radio-chico);
   background: var(--color-info-suave);
   color: var(--color-info);
   font-variant-numeric: tabular-nums;
@@ -86,8 +86,8 @@
 }
 
 .insignia[data-total="true"] {
-  background: var(--brand-primary);
-  color: var(--brand-on-primary);
+  background: var(--accion-primaria-fondo);
+  color: var(--accion-primaria-texto);
 }
 
 .desplegar {
@@ -198,7 +198,7 @@
 .cantidad {
   grid-row: span 2;
   font-weight: 700;
-  color: var(--brand-primary);
+  color: var(--accion-primaria-fondo);
   font-variant-numeric: tabular-nums;
 }
 
