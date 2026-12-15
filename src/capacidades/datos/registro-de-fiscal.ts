@@ -170,7 +170,7 @@ export const DATOS_DE_FISCAL = {
       {
         para: "Sucursal de la empresa a la que se asigna un punto de venta que ARCA ya tiene y el gerente trae a Pedernal: una sola, entre las abiertas (pantalla «Traer desde ARCA»).",
         fuente:
-          "Pedernal-docs 10-ux-ui, maqueta «Activar facturación» v5 (claude.ai/artifact/F8x6fZM4myRuycZKhYiM6X), aprobada por el dueño el 15/12/2026 («Bien, está bien», DEC-FIS-050)",
+          "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-11.md, aprobación del dueño del 15/12/2026 («Bien, está bien») de la maqueta «Activar facturación» v5 y DEC-FIS-050",
       },
     ],
     consumidores: ["apps/web/ui/plantillas/configuracion-fiscal/TraerDesdeArca.cliente.tsx"],
