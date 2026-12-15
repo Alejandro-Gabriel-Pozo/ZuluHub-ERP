@@ -98,6 +98,19 @@
     ],
     "fuente": "HEREDADO"
   },
+  "fiscal.pantalla.imprimir_cliente_consumidor_final": {
+    "porDefecto": "Consumidor Final",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/impresion/modelo-de-la-hoja.ts",
+        "nombre": "armarLaHoja"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-048"
+    }
+  },
   "fiscal.pantalla.imprimir_hoja": {
     "porDefecto": "Hoja {k} de {n}",
     "marcadores": ["k", "n"],
