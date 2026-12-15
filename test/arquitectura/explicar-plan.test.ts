@@ -1132,6 +1132,9 @@ describe("explicar el plan: en el job (log y resumen del paso)", () => {
     esDelGuardian,
     pruebasDelFiltro,
     dependenciasDelGrafo,
+    ahora: () => 0,
+    leerTexto: () => null,
+    leerBase: () => null,
     raicesGlobales: planificador.RAICES_GLOBALES,
     lecturas: LECTURAS_APPS,
     lecturasDeDatos: LECTURAS_DATOS,
@@ -1177,8 +1180,11 @@ describe("explicar el plan: en el job (log y resumen del paso)", () => {
     expect(salida).toContain(
       "- a (4 min): src/primitivas/resultado.ts ← src/a/dominio/a.ts ← src/a/dominio/a.test.ts",
     );
+    const [explicacion = "", porSimbolo = ""] = salida
+      .slice(0, -1)
+      .split("\nSelección por símbolo");
     expect(readFileSync(resumen, "utf8")).toBe(
-      `### Mutación: por qué corre cada grupo\n\n\`\`\`text\n${salida.slice(0, -1)}\n\`\`\`\n`,
+      `### Mutación: por qué corre cada grupo\n\n\`\`\`text\n${explicacion}\n\`\`\`\n\n### Mutación: selección por símbolo\n\n\`\`\`text\nSelección por símbolo${porSimbolo}\n\`\`\`\n`,
     );
   });
 
@@ -1198,7 +1204,7 @@ describe("explicar el plan: en el job (log y resumen del paso)", () => {
     vi.stubEnv("GITHUB_STEP_SUMMARY", resumen);
     correr(["src/primitivas/resultado.ts"]);
     correr(["src/primitivas/resultado.ts"]);
-    expect(readFileSync(resumen, "utf8").match(/### Mutación/g)).toHaveLength(2);
+    expect(readFileSync(resumen, "utf8").match(/### Mutación: por qué corre/g)).toHaveLength(2);
     expect(existsSync(resumen)).toBe(true);
   });
 
@@ -1244,7 +1250,9 @@ describe("explicar el plan: en el job (log y resumen del paso)", () => {
       rota(() => {
         throw new Error("boom");
       }),
-    ).toBe("Explicación no disponible (no afecta al plan): boom\n");
+    ).toMatch(
+      /^Explicación no disponible \(no afecta al plan\): boom\nSelección por símbolo \(observación/,
+    );
     expect(
       rota(() => {
         const lanzar: (valor: unknown) => never = (valor) => {
@@ -1252,7 +1260,26 @@ describe("explicar el plan: en el job (log y resumen del paso)", () => {
         };
         lanzar("texto suelto");
       }),
-    ).toBe("Explicación no disponible (no afecta al plan): texto suelto\n");
+    ).toMatch(/^Explicación no disponible \(no afecta al plan\): texto suelto\n/);
+  });
+
+  it("si falla la selección por símbolo o el resumen del paso, lo dice y la explicación sale igual", () => {
+    vi.stubEnv("GITHUB_STEP_SUMMARY", "");
+    const sin = correr(
+      ["src/a/dominio/a.ts"],
+      {},
+      {
+        leerBase: () => {
+          throw new Error("sin git");
+        },
+      },
+    );
+    expect(sin).toContain("Explicación (por qué corre cada grupo:");
+    expect(sin).toContain("Selección por símbolo no disponible (no afecta al plan): sin git\n");
+    vi.stubEnv("GITHUB_STEP_SUMMARY", join(tmpdir(), "pedernal-no-existe", "x", "resumen.md"));
+    const sinResumen = correr(["src/a/dominio/a.ts"]);
+    expect(sinResumen).toContain("Resumen del paso no disponible (no afecta al plan): ");
+    expect(sinResumen).toContain("Explicación (por qué corre cada grupo:");
   });
 
   it("con varias lecturas del mismo test, vale la que coincide aunque no sea la primera", () => {
