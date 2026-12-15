@@ -138,6 +138,8 @@ import {
   type RepositorioDeUnidades,
   type LectorDeCarta,
   crearRepositorioDeProductos,
+  crearRepositorioDeConjuntos,
+  type RepositorioDeConjuntos,
   type CatalogoDb,
   type RepositorioDeOpciones,
   type RepositorioDePrecios,
@@ -208,6 +210,7 @@ export type TxDePrueba = Readonly<{
   sesion: LecturasDeSesion;
   /** Catálogo (E2): los repositorios que arma la composición. */
   productos: RepositorioDeProductos;
+  conjuntos: RepositorioDeConjuntos;
   opciones: RepositorioDeOpciones;
   precios: RepositorioDePrecios;
   presentacionesDeProducto: RepositorioDePresentaciones;
@@ -301,6 +304,7 @@ export function crearEntornoDePrueba(
       niveles: crearNivelesDeControlDePostgres<string>(db.withTables<NivelesDeControlDb>()),
       sesion: crearLecturasDeSesionDePostgres(db.withTables<SesionDb>()),
       productos: crearRepositorioDeProductos(db.withTables<CatalogoDb>()),
+      conjuntos: crearRepositorioDeConjuntos(db.withTables<CatalogoDb>()),
       opciones: crearRepositorioDeOpciones(db.withTables<CatalogoDb>()),
       precios: crearRepositorioDePrecios(db.withTables<CatalogoDb>()),
       presentacionesDeProducto: crearRepositorioDePresentaciones(db.withTables<CatalogoDb>()),

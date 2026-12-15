@@ -80,6 +80,15 @@ export interface RepositorioDeAsientos {
     orden: number,
   ): Promise<AsientoGuardado | null>;
   obtener(empresa: EmpresaId, id: string): Promise<AsientoGuardado | null>;
+  /**
+   * De esos orígenes (un tipo, varios ids), los que tienen al menos un asiento ORIGINAL sin anular (sin espejo), en minúscula. Solo lectura. Lo usa la cerradura Caja↔libro (T1b, DEC-CCL-013):
+   * Caja no anula ni devuelve un ingreso que respalda un asiento vigente. Ids mal formados no cuentan.
+   */
+  origenesConAsientoVigente(
+    empresa: EmpresaId,
+    tipo: string,
+    ids: readonly string[],
+  ): Promise<ReadonlySet<string>>;
   /** La distribución por centro de costo de un asiento, en el orden fijo (sucursal ascendente, «sin centro» al final). */
   distribucionDe(empresa: EmpresaId, asientoId: string): Promise<Reparto[]>;
 }
@@ -222,6 +231,32 @@ export function crearRepositorioDeAsientos(db: Kysely<SaldosDb>): RepositorioDeA
         .where("a.anula_a", "is", null)
         .executeTakeFirst();
       return fila === undefined ? null : aGuardado(fila);
+    },
+
+    async origenesConAsientoVigente(empresa, tipo, ids) {
+      const validos = [...new Set(ids.filter(esUuidCanonico).map((i) => i.toLowerCase()))];
+      if (validos.length === 0) return new Set();
+      const filas = await db
+        .selectFrom("asiento_de_saldo as a")
+        .select("a.origen_id")
+        .distinct()
+        .where("a.empresa_id", "=", empresa)
+        .where("a.origen_tipo", "=", tipo)
+        .where("a.origen_id", "in", validos)
+        .where("a.anula_a", "is", null)
+        .where((eb) =>
+          eb.not(
+            eb.exists(
+              eb
+                .selectFrom("asiento_de_saldo as e")
+                .select("e.id")
+                .whereRef("e.empresa_id", "=", "a.empresa_id")
+                .whereRef("e.anula_a", "=", "a.id"),
+            ),
+          ),
+        )
+        .execute();
+      return new Set(filas.map((f) => f.origen_id.toLowerCase()));
     },
 
     async obtener(empresa, id) {

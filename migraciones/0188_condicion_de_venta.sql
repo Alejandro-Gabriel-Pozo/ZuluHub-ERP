@@ -17,7 +17,7 @@
 --  * DEPENDE de 0009 (la tabla `comprobante`, su `version_de_representacion` y `comprobante_validar_cambio`); se comprueba al empezar.
 --
 -- Decisiones de diseño (probadas por `test/integracion/fiscal-condicion-de-venta.test.ts`):
---  V1. `text[]` de CÓDIGOS estables (`CONDICIONES_DE_VENTA` de `src/modulos/fiscal/dominio/condicion-de-venta.ts`); el texto visible lo da el catálogo.
+--  V1. `text[]` de CÓDIGOS estables (`CONDICIONES_DE_VENTA` de `src/primitivas/comprobante-fiscal/condicion-de-venta.ts` (fiscal la reexporta)); el texto visible lo da el catálogo.
 --      `condicion_de_venta_valida` acepta solo un arreglo de una dimensión, no vacío, sin nulos ni repetidos, con valores de la lista y en el ORDEN
 --      CANÓNICO de la lista (el mismo que normaliza el dominio: la huella de idempotencia no depende del orden en que se tildó). Lista de permitidos:
 --      lo que no figura no pasa. Una prueba compara la lista de la base con la del dominio.

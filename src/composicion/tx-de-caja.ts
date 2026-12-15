@@ -35,6 +35,7 @@ import {
   type RepositorioDeMovimientosDeDinero,
   type RepositorioDeSesiones,
   type RubrosParaCaja,
+  ORIGEN_DEL_MOVIMIENTO_DE_DINERO,
 } from "../modulos/caja/publico";
 import { crearRepositoriosDeCompras } from "../modulos/compras/publico";
 import { crearRepositorioDeMembresias, type IdentidadDb } from "../modulos/identidad/publico";
@@ -43,6 +44,7 @@ import {
   crearRepositoriosDeVentaSinEmision,
 } from "../modulos/venta_sin_emision/publico";
 import { crearLecturaDePlanes, type PlanesDb } from "../modulos/planes/publico";
+import { armarTxDeSaldos } from "./libro-de-saldos";
 import type { EmpresaId, PersonaId } from "../primitivas/identificadores/marca";
 import type { LecturaDeDerechosDeUso } from "../puertos/derechos-de-uso";
 
@@ -74,6 +76,11 @@ export type PiezasDeCajaEnTx = Readonly<{
   cobrosConVinculoVigente: (
     empresa: EmpresaId,
     cobroIds: readonly string[],
+  ) => Promise<ReadonlySet<string>>;
+  /** T1b (DEC-CCL-013): qué ingresos de dinero respaldan un asiento vigente del libro de saldos (solo lectura, misma conexión): Caja no los anula ni devuelve por su puerta. */
+  ingresosConAsientoVigente: (
+    empresa: EmpresaId,
+    ingresoIds: readonly string[],
   ) => Promise<ReadonlySet<string>>;
   arqueos: RepositorioDeArqueos;
   /**
@@ -132,6 +139,12 @@ export function armarPiezasDeCajaEnTx(
     cobros: crearRepositorioDeCobros(db.withTables<CajaDb>()),
     cobrosConVinculoVigente: (empresa, cobroIds) =>
       cobrosConVinculoVigente(crearRepositoriosDeVentaSinEmision(db), empresa, cobroIds),
+    ingresosConAsientoVigente: (empresa, ingresoIds) =>
+      armarTxDeSaldos(db).asientos.origenesConAsientoVigente(
+        empresa,
+        ORIGEN_DEL_MOVIMIENTO_DE_DINERO,
+        ingresoIds,
+      ),
     arqueos: crearRepositorioDeArqueos(db.withTables<CajaDb>()),
     correcciones: crearRepositorioDeCorrecciones(db.withTables<CajaDb>()),
     declaraciones: crearRepositorioDeDeclaraciones(db.withTables<CajaDb>()),

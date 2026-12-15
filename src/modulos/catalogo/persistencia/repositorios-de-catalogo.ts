@@ -20,6 +20,10 @@ import {
   crearRepositorioDeFichasDeOpcion,
   type RepositorioDeFichasDeOpcion,
 } from "./repositorio-de-fichas-de-opcion";
+import {
+  crearRepositorioDeConjuntos,
+  type RepositorioDeConjuntos,
+} from "./repositorio-de-conjuntos";
 import { crearRepositorioDeOpciones, type RepositorioDeOpciones } from "./repositorio-de-opciones";
 import { crearRepositorioDePrecios, type RepositorioDePrecios } from "./repositorio-de-precios";
 import {
@@ -38,6 +42,8 @@ import {
 /** Los repositorios del catálogo, armados sobre la MISMA conexión de la transacción. */
 export type RepositoriosDeCatalogo = Readonly<{
   productos: RepositorioDeProductos;
+  /** Los combos (0181): el único repositorio que ve un producto de clase CONJUNTO. */
+  conjuntos: RepositorioDeConjuntos;
   opciones: RepositorioDeOpciones;
   precios: RepositorioDePrecios;
   presentacionesDeProducto: RepositorioDePresentaciones;
@@ -58,6 +64,7 @@ export function crearRepositoriosDeCatalogo(db: {
   const conexion = db.withTables<CatalogoDb>();
   return {
     productos: crearRepositorioDeProductos(conexion),
+    conjuntos: crearRepositorioDeConjuntos(conexion),
     opciones: crearRepositorioDeOpciones(conexion),
     precios: crearRepositorioDePrecios(conexion),
     presentacionesDeProducto: crearRepositorioDePresentaciones(conexion),
