@@ -30,6 +30,8 @@ export type EntradaDeFacturaDeTicket = Readonly<{
   /** La sucursal del ticket, leída de lo guardado (nunca del navegador). */
   sucursalId: string;
   receptor: ReceptorDeFactura;
+  /** La condición de venta que eligió quien factura (DEC-FIS-045): ventas no la interpreta ni la deduce del cobro; la valida fiscal. */
+  condicionDeVenta: readonly string[];
   renglones: readonly RenglonDeFactura[];
   /** El total del ejemplar vigente del ticket, es decir lo vendido (texto decimal; no lo cobrado: R-05 permite facturar antes de cobrar); el cálculo de fiscal tiene que igualarlo al centavo. */
   totalEsperado: string;

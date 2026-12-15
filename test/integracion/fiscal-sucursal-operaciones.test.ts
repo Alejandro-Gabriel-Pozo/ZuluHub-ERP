@@ -69,6 +69,7 @@ const facturaCruda = (pv: string, cambios: Record<string, unknown> = {}) => ({
   concepto: "PRODUCTOS",
   servicio: null,
   modoDePrecio: "IVA_INCLUIDO",
+  condicionDeVenta: ["CONTADO"],
   receptor: {
     nombre: null,
     documento: { tipo: "SIN_IDENTIFICAR" },
@@ -89,6 +90,7 @@ const notaCruda = (
   concepto: "PRODUCTOS",
   servicio: null,
   modoDePrecio: "IVA_INCLUIDO",
+  condicionDeVenta: ["CONTADO"],
   renglones: [renglonCrudo({ precioUnitario: "10" })],
   motivo: "Devolución",
   ...cambios,

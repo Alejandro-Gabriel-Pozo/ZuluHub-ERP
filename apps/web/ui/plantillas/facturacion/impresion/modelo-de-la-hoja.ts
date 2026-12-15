@@ -12,7 +12,8 @@ import {
 } from "../../../patrones/formato-fiscal";
 import { CLAVE_DE_CONDICION } from "../modelo-de-emision";
 import { documentoDe, type TipoDeDocumentoVisible } from "../modelo-del-detalle";
-import { filaDeLeyenda } from "./fila-de-leyenda";
+import { filaDeCondicionDeVenta } from "./fila-de-condicion-de-venta";
+import { claveDelClienteSinNombre, filaDeLeyenda, leyendaAparte } from "./fila-de-leyenda";
 import { filasDeServicio, type ServicioParaLaHoja } from "./filas-de-servicio";
 
 /**
@@ -32,8 +33,7 @@ export type ComprobanteParaLaHoja = Readonly<{
     /** «FACTURA», «NOTA DE CRÉDITO» o «NOTA DE DÉBITO»: sale del modelo y no se edita. */
     rotulo: string;
     letra: TipoDeLetra;
-    /** Tres dígitos: «006». */
-    codigoDelTipo: string;
+    codigoDelTipo: string; // tres dígitos: «006»
     /** `PPPPP-NNNNNNNN`. */
     numero: string;
     fecha: string;
@@ -54,12 +54,11 @@ export type ComprobanteParaLaHoja = Readonly<{
     documento:
       | Readonly<{ tipo: TipoDeDocumentoVisible; numero: string }>
       | Readonly<{ tipo: "SIN_IDENTIFICAR" }>;
-    /** El nombre de la condición (`RESPONSABLE_INSCRIPTO`), como lo trae el modelo de impresión. */
-    condicionIva: string;
+    condicionIva: string; // el nombre (`RESPONSABLE_INSCRIPTO`), como lo trae el modelo de impresión
     domicilio: string | null;
-    /** «A CONSUMIDOR FINAL», del modelo (versión 2 en adelante). */
-    leyenda?: string;
+    leyenda?: string; // «A CONSUMIDOR FINAL», del modelo (versión 2 en adelante)
     leyendaDeCondicion?: string; // versión 3: RG 1415 Anexo II A.II
+    condicionDeVenta?: readonly string[]; // versión 7: los códigos de RCEL (DEC-FIS-045)
   }>;
   renglones: readonly Readonly<{
     descripcion: string;
@@ -239,8 +238,7 @@ function transparenciaDe(
 function receptorDe(d: DiccionarioResuelto, c: ComprobanteParaLaHoja): readonly FilaArmada[] {
   const { receptor } = c;
   const documento = documentoDe(d, receptor.documento);
-  const nombre =
-    receptor.nombre ?? receptor.leyenda ?? texto(d, "fiscal.pantalla.consumidor_final");
+  const nombre = receptor.nombre ?? texto(d, claveDelClienteSinNombre(receptor));
   return [
     { rotulo: texto(d, "fiscal.pantalla.rotulo_cliente"), valor: nombre },
     ...(documento === null ? [] : [{ rotulo: null, valor: documento }]),
@@ -248,7 +246,8 @@ function receptorDe(d: DiccionarioResuelto, c: ComprobanteParaLaHoja): readonly 
       rotulo: texto(d, "fiscal.pantalla.config_df_condicion_iva"),
       valor: condicionVisible(d, receptor.condicionIva),
     },
-    ...filaDeLeyenda(receptor.leyendaDeCondicion, nombre),
+    ...filaDeLeyenda(leyendaAparte(receptor)),
+    ...filaDeCondicionDeVenta(d, receptor.condicionDeVenta),
     ...(receptor.domicilio === null || receptor.domicilio === ""
       ? []
       : [

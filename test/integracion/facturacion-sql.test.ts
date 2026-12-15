@@ -173,6 +173,8 @@ describe.skipIf(base === null)("facturación: la migración 0009 contra una base
         "sucursal_web",
         // 0022: el nombre de la sucursal al darse de alta el comprobante (lo copia la base)
         "sucursal_nombre",
+        // 0188: la condición de venta que eligió quien emite (DEC-FIS-045)
+        "condicion_de_venta",
       ]);
       expect(await columnasDe("comprobante_linea")).toEqual([
         "empresa_id",
@@ -299,6 +301,8 @@ describe.skipIf(base === null)("facturación: la migración 0009 contra una base
         "comprobante_coherente_con_serie:t",
         "comprobante_con_sucursal:t",
         "comprobante_concepto_ck:c",
+        "comprobante_condicion_de_venta_ck:c", // 0188
+        "comprobante_condicion_de_venta_obligatoria_ck:c", // 0188
         "comprobante_creado_por_fkey:f",
         "comprobante_cuadra:t",
         "comprobante_datos_fiscales_fkey:f",

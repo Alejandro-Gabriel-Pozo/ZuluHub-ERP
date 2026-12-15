@@ -78,6 +78,7 @@ describe.skipIf(base === null)("facturación E1-T2: facturar un documento de ori
     e: EscenarioDeCasos,
     cambios: Partial<EntradaDeFacturaDeOrigen> = {},
   ): EntradaDeFacturaDeOrigen => ({
+    condicionDeVenta: ["CONTADO"],
     origen: { tipo: "EJEMPLAR_DE_TICKET", id: randomUUID() },
     comprobanteId: randomUUID(),
     puntoDeVentaId: puntoDeVentaId(e.pv),
@@ -664,17 +665,41 @@ describe.skipIf(base === null)("facturación E1-T2: facturar un documento de ori
     it("un pedido manual guardado con la fórmula anterior: repetirlo da yaExistia, no CLAVE_REUTILIZADA", async () => {
       const p = await preparar();
       const pedido = facturaManual(p.e);
-      const primera = exito(await p.casos.emitirComprobanteManual(p.como(), pedido));
-      const [guardada] = await filas<{ huella: string }>(
-        "select huella from comprobante where id = $1",
-        [primera.comprobanteId],
+      // La fórmula de antes, sin la condición de venta (DEC-FIS-045), sigue siendo la de antes.
+      expect(huellaDelPedido({ clase: "FACTURA", entrada: pedido }, false)).toBe(
+        huellaDeAntes(pedido),
       );
-      expect(guardada?.huella).toBe(huellaDeAntes(pedido));
-      expect(huellaDelPedido({ clase: "FACTURA", entrada: pedido })).toBe(huellaDeAntes(pedido));
+      const primera = exito(await p.casos.emitirComprobanteManual(p.como(), pedido));
+      // Un comprobante guardado antes de 0188: sin condición, con la versión 6 y la huella de antes. Solo se puede armar a mano, apagando
+      // la cerradura de inmutabilidad en una transacción de la prueba (en la base real nadie puede hacerlo).
+      await dueno.query("begin");
+      await dueno.query("alter table comprobante disable trigger comprobante_cambio");
+      await dueno.query(
+        "update comprobante set condicion_de_venta = null, version_de_representacion = 6, huella = $2 where id = $1",
+        [primera.comprobanteId, huellaDeAntes(pedido)],
+      );
+      await dueno.query("set constraints all immediate");
+      await dueno.query("alter table comprobante enable trigger comprobante_cambio");
+      await dueno.query("commit");
       expect(exito(await p.casos.emitirComprobanteManual(p.como(), pedido))).toEqual({
         ...primera,
         yaExistia: true,
       });
+      // Con la condición de antes ausente, cualquier condición del reintento es el mismo pedido; otro contenido, no.
+      expect(
+        exito(
+          await p.casos.emitirComprobanteManual(p.como(), {
+            ...pedido,
+            condicionDeVenta: ["CHEQUE"],
+          }),
+        ),
+      ).toEqual({ ...primera, yaExistia: true });
+      expect(
+        await p.casos.emitirComprobanteManual(p.como(), {
+          ...pedido,
+          renglones: [{ ...pedido.renglones[0]!, descripcion: "Otra cosa" }],
+        }),
+      ).toEqual({ ok: false, error: "CLAVE_REUTILIZADA" });
     });
   });
 });

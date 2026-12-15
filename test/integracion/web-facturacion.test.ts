@@ -134,6 +134,7 @@ const factura = (puntoDeVentaId: string, cambios: Record<string, unknown> = {}) 
   concepto: "PRODUCTOS",
   servicio: null,
   modoDePrecio: "IVA_INCLUIDO",
+  condicionDeVenta: ["CONTADO"],
   receptor: {
     nombre: null,
     documento: { tipo: "SIN_IDENTIFICAR" },

@@ -6,6 +6,10 @@ import {
   type RepositorioDeDocumentos,
 } from "./repositorio-de-documentos";
 import { crearRepositorioDeCuentas, type RepositorioDeCuentas } from "./repositorio-de-cuentas";
+import {
+  crearRepositorioDeLineasDeConjunto,
+  type RepositorioDeLineasDeConjunto,
+} from "./repositorio-de-lineas-de-conjunto";
 import { crearRepositorioDeLecturas, type LecturasDeVentas } from "./repositorio-de-lecturas";
 import {
   crearLecturaDeTicketsParaCuentas,
@@ -24,6 +28,8 @@ import { crearRepositorioDeTickets, type RepositorioDeTickets } from "./reposito
 /** Los repositorios de ventas, armados sobre la MISMA conexión de la transacción (la composición los suma a la `Tx` compuesta). */
 export type RepositoriosDeVentas = Readonly<{
   cuentas: RepositorioDeCuentas;
+  /** 0181 (E8): los sellos de la línea de un combo. */
+  lineasDeConjunto: RepositorioDeLineasDeConjunto;
   /** 0119: el servicio de la sucursal (abrir y cerrar el servicio). */
   servicios: RepositorioDeServicios;
   /** SAL-SRV (D6): lo único que caja mira del servicio, con la forma que caja espera (`TxDeCaja.hayServicioAbierto`). */
@@ -49,6 +55,7 @@ export function crearRepositoriosDeVentas(db: {
   const tickets = crearRepositorioDeTickets(conexion);
   return {
     cuentas: crearRepositorioDeCuentas(conexion),
+    lineasDeConjunto: crearRepositorioDeLineasDeConjunto(conexion),
     servicios,
     hayServicioAbierto: async (empresa, sucursal) =>
       (await servicios.abiertoDeLaSucursal(empresa, sucursal, "VER")) !== null,

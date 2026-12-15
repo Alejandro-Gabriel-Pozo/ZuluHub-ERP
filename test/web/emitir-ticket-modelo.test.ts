@@ -110,9 +110,14 @@ describe("el modelo de «Emitir desde un ticket»", () => {
 });
 
 describe("el pedido de «Emitir desde un ticket»", () => {
-  it("lleva solo el ticket, el punto de venta y el receptor", () => {
-    const pedido = armarElPedidoDelTicket(clienteInicial, TICKET.ticketId, PUNTO.id);
-    expect(Object.keys(pedido).sort()).toEqual(["puntoDeVentaId", "receptor", "ticketId"]);
+  it("lleva solo el ticket, el punto de venta, el receptor y la condición de venta", () => {
+    const pedido = armarElPedidoDelTicket(clienteInicial, TICKET.ticketId, PUNTO.id, ["CONTADO"]);
+    expect(Object.keys(pedido).sort()).toEqual([
+      "condicionDeVenta",
+      "puntoDeVentaId",
+      "receptor",
+      "ticketId",
+    ]);
     expect(pedido).toEqual({
       ticketId: TICKET.ticketId,
       puntoDeVentaId: PUNTO.id,
@@ -122,6 +127,7 @@ describe("el pedido de «Emitir desde un ticket»", () => {
         condicionIva: "CONSUMIDOR_FINAL",
         domicilio: null,
       },
+      condicionDeVenta: ["CONTADO"],
     });
   });
 
@@ -137,6 +143,7 @@ describe("el pedido de «Emitir desde un ticket»", () => {
       },
       TICKET.ticketId,
       PUNTO.id,
+      ["CONTADO"],
     );
     expect(pedido.receptor).toEqual({
       nombre: "Juan Pérez",

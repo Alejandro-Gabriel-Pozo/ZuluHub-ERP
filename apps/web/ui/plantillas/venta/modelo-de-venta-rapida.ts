@@ -208,6 +208,9 @@ export type TextosDeLaVenta = Readonly<{
   sinElegir: string;
   noPermitido: string;
   cerrar: string;
+  /** Nombres accesibles de «−» y «+» en una línea por unidad de la cuenta (DEC-VEN-111). */
+  restarUno: string;
+  sumarUno: string;
 }>;
 
 /**
@@ -242,6 +245,8 @@ export function textosDeLaVenta(): TextosDeLaVenta {
     sinElegir: texto({}, "catalogo.dato.sin_elegir"),
     noPermitido: texto({}, "ventas.error.accion_no_permitida"),
     cerrar: texto({}, "vidriera.producto.cerrar"),
+    restarUno: texto({}, "ventas.venta.restar_uno"),
+    sumarUno: texto({}, "ventas.venta.sumar_uno"),
   };
 }
 
@@ -269,3 +274,12 @@ export function sePuedeAgregar(producto: ProductoDeLaVenta): boolean {
 /** ¿El producto tiene medidas u opciones? Si sí, la tarjeta dice «Con opciones». */
 export const tieneOpciones = (producto: ProductoDeLaVenta): boolean =>
   producto.variante !== null || producto.grupos.length > 0;
+
+/**
+ * ¿Producto SIMPLE? Sin medida ni opciones, por unidad y con precio de lista: el toque sobre su tarjeta lo suma a la cuenta sin abrir la hoja (dueño, 15/12/2026, DEC-VEN-111). Todo lo demás sigue pasando
+ * por la hoja (medida, opciones, fracciones o peso).
+ */
+export const esProductoSimple = (producto: ProductoDeLaVenta): boolean =>
+  !tieneOpciones(producto) &&
+  producto.precio.tipo === "BASE" &&
+  formaDeCantidad(producto)?.tipo === "UNIDAD";

@@ -1,0 +1,175 @@
+import { exigirPerilla } from "../../../capacidades/planes/derechos";
+import type { ContextoOperativo } from "../../../contexto/contexto";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import {
+  validarContenidoDeConjunto,
+  validarLugarFijo,
+  validarPlatoDeLista,
+  type ComponenteDeConjunto,
+  type ErrorDeContenido,
+  type ErrorDeLugar,
+} from "../dominio/conjuntos";
+import { esUuid, opcionId, productoId, seccionDeCartaId } from "../dominio/identificadores";
+import type { TxDeCatalogo } from "./contrato";
+
+/**
+ * El contenido de un combo tal como lo manda quien lo carga, leído y validado contra los productos y secciones de la empresa en la transacción del caso de uso
+ * (`conjuntos.ts`), y lo que comparan la repetición y la auditoría. Vive aparte para que los casos de uso no pasen el tope de líneas.
+ */
+/** Un lugar como lo manda quien carga el combo (todo texto). La posición es el lugar en la lista (desde 1). */
+export type EntradaDeLugar =
+  | Readonly<{
+      tipo: "FIJO";
+      cantidad: number;
+      productoId: string;
+      varianteOpcionId?: string | null | undefined;
+    }>
+  | Readonly<{
+      tipo: "ELECCION_EN_SECCION";
+      cantidad: number;
+      seccionDeCartaId: string;
+      platos?:
+        | readonly Readonly<{
+            productoId: string;
+            varianteOpcionId?: string | null | undefined;
+            opcionIds?: readonly string[] | undefined;
+          }>[]
+        | undefined;
+    }>;
+
+/** Los `id` del pedido, leídos: un texto que no es un uuid no puede ser el id de nada. */
+function leerLugares(
+  lugares: readonly EntradaDeLugar[],
+): Resultado<readonly ComponenteDeConjunto[], "IDENTIFICADOR_INVALIDO"> {
+  const ids: string[] = [];
+  const componentes = lugares.map((l): ComponenteDeConjunto => {
+    if (l.tipo === "FIJO") {
+      const variante = l.varianteOpcionId ?? null;
+      ids.push(l.productoId, ...(variante === null ? [] : [variante]));
+      return {
+        tipo: "FIJO",
+        cantidad: l.cantidad,
+        productoId: productoId(l.productoId),
+        varianteOpcionId: variante === null ? null : opcionId(variante),
+      };
+    }
+    const platos = (l.platos ?? []).map((p) => {
+      const variante = p.varianteOpcionId ?? null;
+      const opciones = p.opcionIds ?? [];
+      ids.push(p.productoId, ...(variante === null ? [] : [variante]), ...opciones);
+      return {
+        productoId: productoId(p.productoId),
+        varianteOpcionId: variante === null ? null : opcionId(variante),
+        opcionIds: opciones.map(opcionId),
+      };
+    });
+    ids.push(l.seccionDeCartaId);
+    return {
+      tipo: "ELECCION_EN_SECCION",
+      cantidad: l.cantidad,
+      seccionDeCartaId: seccionDeCartaId(l.seccionDeCartaId),
+      platos,
+    };
+  });
+  return ids.every(esUuid) ? ok(componentes) : err("IDENTIFICADOR_INVALIDO");
+}
+
+/**
+ * El contenido, validado: su forma (`validarContenidoDeConjunto`) y cada lugar contra los productos y secciones de la empresa leídos en ESTA transacción. Un producto,
+ * una opción o una sección de otra empresa no se ven: salen como «no existe».
+ */
+export async function validarElContenido(
+  tx: TxDeCatalogo,
+  contexto: ContextoOperativo,
+  lugares: readonly EntradaDeLugar[],
+): Promise<
+  Resultado<
+    readonly ComponenteDeConjunto[],
+    ErrorDeContenido | ErrorDeLugar | "IDENTIFICADOR_INVALIDO"
+  >
+> {
+  const leidos = leerLugares(lugares);
+  if (!leidos.ok) return leidos;
+  const forma = validarContenidoDeConjunto(leidos.valor);
+  if (!forma.ok) return forma;
+  const componentes = forma.valor;
+  const ids = componentes.flatMap((c) =>
+    c.tipo === "FIJO" ? [c.productoId] : c.platos.map((p) => p.productoId),
+  );
+  const productos = await tx.conjuntos.productosParaElCombo(contexto.empresaId, ids);
+  for (const [indice, c] of componentes.entries()) {
+    const posicion = indice + 1;
+    if (c.tipo === "FIJO") {
+      const fijo = validarLugarFijo(
+        posicion,
+        c.varianteOpcionId,
+        productos.get(c.productoId) ?? null,
+      );
+      if (!fijo.ok) return fijo;
+      continue;
+    }
+    const seccion = await tx.productos.obtenerSeccion(contexto.empresaId, c.seccionDeCartaId);
+    if (seccion === null || !seccion.activa) {
+      return err({ codigo: "COMPONENTE_INVALIDO", posicion, causa: "SECCION_NO_EXISTE" });
+    }
+    for (const plato of c.platos) {
+      const valido = validarPlatoDeLista(
+        posicion,
+        c.seccionDeCartaId,
+        plato,
+        productos.get(plato.productoId) ?? null,
+      );
+      if (!valido.ok) return valido;
+    }
+  }
+  return ok(componentes);
+}
+
+/** Dos contenidos son el mismo combo (para la repetición): mismo orden de lugares y platos; las opciones de un plato, en cualquier orden. */
+export function mismoContenido(
+  a: readonly ComponenteDeConjunto[],
+  b: readonly ComponenteDeConjunto[],
+): boolean {
+  const canonico = (cs: readonly ComponenteDeConjunto[]) =>
+    JSON.stringify(
+      cs.map((c) =>
+        c.tipo === "FIJO"
+          ? [c.tipo, c.cantidad, c.productoId, c.varianteOpcionId]
+          : [
+              c.tipo,
+              c.cantidad,
+              c.seccionDeCartaId,
+              c.platos.map((p) => [p.productoId, p.varianteOpcionId, [...p.opcionIds].sort()]),
+            ],
+      ),
+    );
+  return canonico(a) === canonico(b);
+}
+
+/** La perilla `conjuntos` del plan, leída en esta transacción y sin caché: cargar y cambiar el contenido la exigen. */
+export async function exigirLaPerilla(tx: TxDeCatalogo, contexto: ContextoOperativo) {
+  const derechos = await tx.derechos.deLaEmpresa(contexto);
+  return exigirPerilla(derechos, "conjuntos", { empresaId: contexto.empresaId });
+}
+
+/** Lo que queda en la auditoría de un contenido: los lugares tal como se guardaron. */
+export const contenidoParaAuditar = (componentes: readonly ComponenteDeConjunto[]) =>
+  componentes.map((c) =>
+    c.tipo === "FIJO"
+      ? {
+          tipo: c.tipo,
+          cantidad: c.cantidad,
+          productoId: c.productoId,
+          varianteOpcionId: c.varianteOpcionId,
+        }
+      : {
+          tipo: c.tipo,
+          cantidad: c.cantidad,
+          seccionDeCartaId: c.seccionDeCartaId,
+          platos: c.platos.map((p) => ({
+            productoId: p.productoId,
+            varianteOpcionId: p.varianteOpcionId,
+            opcionIds: [...p.opcionIds],
+          })),
+        },
+  );

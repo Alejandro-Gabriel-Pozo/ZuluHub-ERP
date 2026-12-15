@@ -84,6 +84,7 @@ describe.skipIf(base === null)("ventas: facturar un ticket cobrado", () => {
       {
         ticketId,
         receptor: receptorConsumidorFinal(),
+        condicionDeVenta: ["CONTADO"],
         puntoDeVentaId: cambios.puntoDeVentaId ?? e.pv,
         clave: cambios.clave ?? nuevaClave(),
       },
@@ -253,6 +254,7 @@ describe.skipIf(base === null)("ventas: facturar un ticket cobrado", () => {
     const r = await sin.emitirComprobanteDeTicket(e.gerente, {
       ticketId: t.ticketId,
       receptor: receptorConsumidorFinal(),
+      condicionDeVenta: ["CONTADO"],
       puntoDeVentaId: e.pv,
       clave: nuevaClave(),
     });

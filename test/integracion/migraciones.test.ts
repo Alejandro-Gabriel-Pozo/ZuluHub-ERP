@@ -183,6 +183,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0181_combos.sql",
         "0182_clases_a_cobrar_credito_a_favor_y_sena.sql",
         "0187_corte_del_dia_del_libro.sql",
+        "0188_condicion_de_venta.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -347,6 +348,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0181_combos.sql",
           "0182_clases_a_cobrar_credito_a_favor_y_sena.sql",
           "0187_corte_del_dia_del_libro.sql",
+          "0188_condicion_de_venta.sql",
         ],
       });
     } finally {
@@ -618,6 +620,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0181_combos.sql",
         "0182_clases_a_cobrar_credito_a_favor_y_sena.sql",
         "0187_corte_del_dia_del_libro.sql",
+        "0188_condicion_de_venta.sql",
       ]);
     } finally {
       await aparte.destruir();

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-047",
+  "fecha": "2026-12-15",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "En «¿Pasar a producción?», el botón queda deshabilitado mientras se ve el aviso «ARCA no tiene este punto de venta para facturar por web services»; el servidor lo sigue rechazando (D-77).",
+  "que_cambia": "Pantalla de Puntos de venta: sin texto nuevo (el aviso ya dice el motivo); cerrar y reabrir la ventana lo vuelve a habilitar. El servidor ya rechazaba si ARCA no lo lista o no contesta. Revertir: quitar la condición del botón.",
+  "donde": "Dueño, 15/12/2026, chat del orquestador, «Ok, dale», vía Padre (caso real: PV 00003 dado de alta como Factura en línea); apps/web/ui/plantillas/configuracion-fiscal/DetalleDelPuntoDeVenta.cliente.tsx"
+}

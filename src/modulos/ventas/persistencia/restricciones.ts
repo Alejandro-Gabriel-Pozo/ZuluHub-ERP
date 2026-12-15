@@ -1,3 +1,5 @@
+import { ERRORES_DE_CONJUNTOS_DE_VENTA } from "./esquema-de-conjuntos";
+
 /**
  * Restricción de la base → error de negocio (ADR-004). Un test exige que no falte ninguna (ni las que lanzan los disparadores) y que no
  * sobre ninguna. `NO_TRADUCIDA`: una restricción que ningún caso de uso debería provocar si valida antes; si llega, sale como el error de
@@ -5,6 +7,8 @@
  * de importes o de números): es un defecto del código, no un error del usuario.
  */
 export const ERRORES_DE_VENTAS_POR_RESTRICCION: Readonly<Record<string, string>> = {
+  // 0181 (E8): los sellos de la línea de un combo.
+  ...ERRORES_DE_CONJUNTOS_DE_VENTA,
   // 0119 (SAL-SRV): el servicio de la sucursal. Dos aperturas a la vez (o el mismo número de la jornada) las decide la única parcial: se traduce a «ya abierto» y el caso de uso devuelve el
   // que ganó. Cerrar con mesas abiertas lo comprueba antes el caso de uso (con la lista); si la base salta es la carrera que la serializable no vio: un defecto, no un error del usuario.
   servicio_un_abierto_uk: "SERVICIO_YA_ABIERTO",

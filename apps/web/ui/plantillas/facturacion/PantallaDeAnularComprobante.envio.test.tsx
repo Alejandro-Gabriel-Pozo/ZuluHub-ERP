@@ -74,6 +74,7 @@ describe("anular: el envío es idempotente por intento", () => {
         },
       ],
       motivo: "Se facturó de más",
+      condicionDeVenta: ["CONTADO"],
     });
     // Mientras se envía no se edita nada.
     await expect.element(motivo()).toBeDisabled();

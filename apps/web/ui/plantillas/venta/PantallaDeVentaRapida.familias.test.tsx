@@ -86,7 +86,6 @@ async function pantalla(lista: readonly ProductoDeLaVenta[] = productos) {
   return cotizar;
 }
 const renglonDeLaFamilia = () => page.getByRole("button", { name: "Gaseosas", exact: true });
-const botonAgregar = () => page.getByRole("button", { name: /^Agregar( ·|$)/ });
 const buscador = () => page.getByRole("searchbox", { name: "Buscar por nombre o código" });
 const ultimoPedido = (cotizar: ReturnType<typeof vi.fn>) =>
   cotizar.mock.calls.at(-1)?.[0] as { lineas: readonly Record<string, unknown>[] } | undefined;
@@ -117,30 +116,28 @@ describe("VentaRapida: las familias del POS (FAM-3)", () => {
     expect(page.getByRole("button", { name: /Zero/ }).elements()).toHaveLength(0);
   });
 
-  it("al elegir un miembro la hoja y la cuenta llevan el NOMBRE COMPLETO, y se pide el producto completo al servidor", async () => {
+  it("al tocar un miembro simple se suma con su NOMBRE COMPLETO, sin hoja, y se pide el producto completo al servidor (DEC-VEN-111)", async () => {
     const cotizar = await pantalla();
     await userEvent.click(renglonDeLaFamilia());
     await userEvent.click(page.getByRole("button", { name: "Zero $ 2.000,00" }));
-    await expect.element(page.getByRole("dialog", { name: "Coca-Cola Zero 500 cc" })).toBeVisible();
-    await userEvent.click(botonAgregar());
     await expect.element(page.getByText("Agregado · Coca-Cola Zero 500 cc")).toBeVisible();
-    expect(ultimoPedido(cotizar)).toEqual({
-      lineas: [{ productoId: "zero", opcionIds: [], cantidad: "1" }],
-    });
+    expect(page.getByRole("dialog", { name: "Coca-Cola Zero 500 cc" }).elements()).toHaveLength(0);
+    await expect
+      .poll(() => ultimoPedido(cotizar))
+      .toEqual({
+        lineas: [{ productoId: "zero", opcionIds: [], cantidad: "1" }],
+      });
   });
 
-  it("DOBLE TOQUE en «Agregar» de un miembro: una sola unidad", async () => {
+  it("DOBLE TOQUE en un miembro simple: dos unidades en UNA línea (cada toque es un producto, a propósito)", async () => {
     const cotizar = await pantalla();
     await userEvent.click(renglonDeLaFamilia());
-    await userEvent.click(page.getByRole("button", { name: "Zero $ 2.000,00" }));
-    const agregar = botonAgregar();
-    await expect.element(agregar).toBeEnabled();
-    tocar(agregar);
-    tocar(agregar);
-    await new Promise((r) => setTimeout(r, 250));
-    expect(ultimoPedido(cotizar)?.lineas).toEqual([
-      { productoId: "zero", opcionIds: [], cantidad: "1" },
-    ]);
+    const zero = page.getByRole("button", { name: "Zero $ 2.000,00" });
+    tocar(zero);
+    tocar(zero);
+    await expect
+      .poll(() => ultimoPedido(cotizar)?.lineas)
+      .toEqual([{ productoId: "zero", opcionIds: [], cantidad: "2" }]);
   });
 
   it("con algo escrito en el buscador no se agrupa y se encuentra por el nombre COMPLETO y por el CORTO", async () => {

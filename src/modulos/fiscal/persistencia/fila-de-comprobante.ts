@@ -59,6 +59,7 @@ export type FilaDeComprobante = Readonly<{
   sucursal_correo: string | null;
   sucursal_web: string | null;
   sucursal_nombre: string | null;
+  condicion_de_venta: readonly string[] | null;
   creado_por: string;
   creado_en: Date;
   version: number;

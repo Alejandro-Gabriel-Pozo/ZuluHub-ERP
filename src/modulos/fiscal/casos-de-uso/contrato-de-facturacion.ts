@@ -56,7 +56,10 @@ export type TxDeFacturacion = Omit<TxDeNumeracion, "empresas" | "puntosDeVenta" 
      * venta): el cierre de esa sucursal espera a que termine el pasaje, o el pasaje la ve cerrada. Solo dentro de una transacción.
      */
     sucursalBloqueada: TxDeConfiguracionFiscal["sucursalBloqueada"];
-    puntosDeVenta: Pick<RepositorioDePuntosDeVenta, "obtener" | "cambiarAmbiente">;
+    puntosDeVenta: Pick<
+      RepositorioDePuntosDeVenta,
+      "obtener" | "listarDelEmisor" | "cambiarAmbiente"
+    >;
     series: Pick<
       RepositorioDeSeries,
       "obtener" | "crear" | "guardar" | "enCursoVencidas" | "delPuntoDeVenta"

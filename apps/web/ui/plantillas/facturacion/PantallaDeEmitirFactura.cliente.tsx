@@ -35,6 +35,8 @@ import {
   type PuntoParaEmitir,
 } from "./modelo-de-emision";
 import { armarElPedido } from "./pedido-de-emision";
+import { CampoDeCondicionDeVenta } from "./CampoDeCondicionDeVenta";
+import { condicionDeVentaVisible, vistaDeCondicionDeVenta } from "./condicion-de-venta";
 import {
   PasoDeLosRenglones,
   PasoDeRevisar,
@@ -84,6 +86,8 @@ export function PantallaDeEmitirFactura({
   const [bloqueos, setBloqueos] = useState(0);
   const [cliente, setCliente] = useState<ClienteEscrito>(clienteInicial);
   const [renglones, setRenglones] = useState<readonly RenglonEscrito[]>([renglonVacio(1)]);
+  // DEC-FIS-045: la condición de venta se tilda en el paso 1, sin ninguna marcada de entrada (todo nace cerrado: nadie la elige por la persona).
+  const [condicionDeVenta, setCondicionDeVenta] = useState<readonly string[]>([]);
   const [puntoElegido, setPuntoElegido] = useState("");
   const {
     envio,
@@ -112,11 +116,14 @@ export function PantallaDeEmitirFactura({
     domicilio: campoRechazado === "receptor.domicilio" || invalidos?.domicilio === true,
     condicion: campoRechazado === "receptor.condicionIva",
   };
+  const condicionConError =
+    campoRechazado === "condicionDeVenta" || (intentoElCliente && condicionDeVenta.length === 0);
   const rechazoDelCliente = [
     campoRechazado === "receptor.documento",
     campoRechazado === "receptor.nombre",
     campoRechazado === "receptor.domicilio",
     campoRechazado === "receptor.condicionIva",
+    campoRechazado === "condicionDeVenta",
   ].some(Boolean);
   const paso: 1 | 2 | 3 = rechazoDelCliente ? 1 : pasoElegido;
   function cambioElTotal(): void {
@@ -164,7 +171,10 @@ export function PantallaDeEmitirFactura({
 
   /** «Siguiente» del paso 1: no sigue si lo escrito no cumple la regla de su dato; marca el campo y se queda. */
   function seguirDelCliente(): void {
-    if (Object.values(camposDelClienteInvalidos(clienteElegido)).some(Boolean)) {
+    if (
+      Object.values(camposDelClienteInvalidos(clienteElegido)).some(Boolean) ||
+      condicionDeVenta.length === 0
+    ) {
       setIntentoElCliente(true);
       setBloqueos((n) => n + 1);
       return;
@@ -179,10 +189,13 @@ export function PantallaDeEmitirFactura({
 
   function tocarEmitir(): void {
     if (!editable || elegido === null) return;
-    emitirFactura(armarElPedido(clienteElegido, renglones, elegido.id, discriminaIva));
+    emitirFactura(
+      armarElPedido(clienteElegido, renglones, elegido.id, discriminaIva, condicionDeVenta),
+    );
   }
 
   const nombreDelPaso = pasos.pasos[paso - 1]?.nombre;
+  const vistaDeLaCondicion = vistaDeCondicionDeVenta(diccionario);
 
   return (
     <div className={estilos["raiz"]}>
@@ -224,6 +237,22 @@ export function PantallaDeEmitirFactura({
             }
           />
         ) : null}
+        {paso === 1 ? (
+          <CampoDeCondicionDeVenta
+            vista={vistaDeLaCondicion}
+            elegidas={condicionDeVenta}
+            error={
+              condicionConError
+                ? vistaDelCliente(diccionario, clienteElegido).campoInvalido
+                : undefined
+            }
+            alCambiar={(elegidas) => {
+              if (rechazoDelCliente) setPaso(1);
+              setCondicionDeVenta(elegidas);
+              editado();
+            }}
+          />
+        ) : null}
         {paso === 2 ? (
           <PasoDeLosRenglones
             vista={vistaDeLosRenglones(diccionario, discriminaIva)}
@@ -262,6 +291,10 @@ export function PantallaDeEmitirFactura({
                 editado();
               }}
               deshabilitado={!editable}
+              condicionDeVenta={{
+                rotulo: vistaDeLaCondicion.nombre,
+                valor: condicionDeVentaVisible(diccionario, condicionDeVenta),
+              }}
             />
             {/* Dueño, 2026-11-03, cuestionario “Emitir”, «Errores»: el error del servidor se ve en el paso final y se vuelve con «Volver». Lo cambió el dueño el 2026-11-06 (Q21): si el servidor dice qué campo del cliente falló, se vuelve a ese paso y se lo marca; el aviso queda para los errores sin campo. */}
             {estado.tipo === "rechazado" ? (

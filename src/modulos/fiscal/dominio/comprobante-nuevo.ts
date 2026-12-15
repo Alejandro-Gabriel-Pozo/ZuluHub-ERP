@@ -18,6 +18,7 @@ import {
   type TipoDeComprobante,
 } from "./comprobante-emitido";
 import { calcularRenglones, type ModoDePrecio } from "./calculo-de-renglones";
+import { condicionesDeVentaValidas, type CondicionesDeVenta } from "./condicion-de-venta";
 import type { EmisorId, PuntoDeVentaId } from "./identificadores";
 import { letraParaFactura, tipoDeComprobante } from "./letra-de-comprobante";
 import { validarReceptor, type ErrorDeReceptor, type Receptor } from "./receptor";
@@ -108,6 +109,8 @@ export type ComprobanteNuevo = Readonly<{
   /** Solo las notas de crédito y de débito. */
   asociado: ComprobanteAsociado | null;
   motivo: string | null;
+  /** La condición de venta que eligió quien emite (DEC-FIS-045): no vacía, sin repetidos y en el orden canónico. Solo se imprime. */
+  condicionDeVenta: CondicionesDeVenta;
 }>;
 
 /** Quién emite y desde dónde: lo fijan la sesión y la configuración, no el formulario. */
@@ -127,6 +130,8 @@ export type EntradaDeComprobante = Readonly<{
   concepto: Concepto;
   servicio: PeriodoDeServicio | null;
   renglones: readonly RenglonAFacturar[];
+  /** Los códigos tildados, en cualquier orden (DEC-FIS-045). Obligatoria: vacía, repetida o fuera de la lista se rechaza. */
+  condicionDeVenta: readonly string[];
 }>;
 
 export type CampoDeRenglon = "descripcion" | "cantidad" | "unidad";
@@ -141,6 +146,7 @@ export type ErrorDeComprobanteNuevo =
   | Readonly<{ codigo: "FALTA_ALICUOTA"; posicion: number }>
   | Readonly<{ codigo: "MODO_DE_PRECIO_INVALIDO_PARA_C" }>
   | Readonly<{ codigo: "FECHAS_DE_SERVICIO_INVALIDAS" }>
+  | Readonly<{ codigo: "CONDICION_DE_VENTA_INVALIDA" }>
   | Readonly<{ codigo: "TOTAL_FUERA_DE_RANGO" }>;
 
 /** Lo que cambia entre armar una factura y armar una nota: la clase, la letra, el receptor y el asociado. */
@@ -194,7 +200,7 @@ function servicioValido(concepto: Concepto, servicio: PeriodoDeServicio | null):
 /**
  * El armado común de facturas y notas: valida renglones, modo de precio y fechas del servicio,
  * calcula con el redondeo vigente (una sola vez por comprobante) y devuelve el contenido completo.
- * Devuelve el PRIMER error: renglones (en orden), modo de precio, fechas del servicio, total.
+ * Devuelve el PRIMER error: renglones (en orden), modo de precio, fechas del servicio, condición de venta, total.
  */
 export function armarContenido(
   para: PedidoDeArmado,
@@ -208,6 +214,8 @@ export function armarContenido(
   if (!servicioValido(entrada.concepto, entrada.servicio)) {
     return err({ codigo: "FECHAS_DE_SERVICIO_INVALIDAS" });
   }
+  const condicionDeVenta = condicionesDeVentaValidas(entrada.condicionDeVenta);
+  if (!condicionDeVenta.ok) return err({ codigo: condicionDeVenta.error });
   const calculo = calcularRenglones(ARS, renglones.valor, entrada.modoDePrecio, POLITICA_VIGENTE);
   if (!calculo.ok) return err({ codigo: "TOTAL_FUERA_DE_RANGO" });
   const { total, neto, iva, desglose } = calculo.valor;
@@ -234,6 +242,7 @@ export function armarContenido(
     desglose,
     asociado: para.asociado,
     motivo: para.motivo,
+    condicionDeVenta: condicionDeVenta.valor,
   });
 }
 
