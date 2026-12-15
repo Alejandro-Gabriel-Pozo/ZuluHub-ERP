@@ -410,10 +410,7 @@ function principal() {
   const raiz = process.cwd();
   const grupos = leerGrupos(raiz);
   const evento = process.env["GITHUB_EVENT_NAME"] ?? "";
-  // Un solo recorrido del grafo para el plan y para explicarlo.
-  let modulos;
-  let entradaDelPlan;
-  let visto;
+  let modulos, entradaDelPlan, visto; // el grafo se lee una vez para el plan y para explicarlo
   const { plan, estabilidad, web, perfil } = decidirElPlan({
     evento,
     origen: process.env["ORIGEN_DEL_PR"] ?? "",
