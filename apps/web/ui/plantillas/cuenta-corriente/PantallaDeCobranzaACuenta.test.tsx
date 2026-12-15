@@ -175,7 +175,7 @@ describe("PantallaDeCobranzaACuenta", () => {
   it("con dos medios manda un cobro por fila (solo el monto), un doble toque manda UN pedido y el recibo muestra cada medio", async () => {
     const { cobrar } = await pantalla();
     await userEvent.fill(importes(), "1500");
-    await tocar(boton("Agregar otro medio"));
+    tocar(boton("Agregar otro medio"));
     await userEvent.fill(importes().nth(1), "1000");
     await userEvent.selectOptions(
       page.getByRole("combobox", { name: "Cuenta de cobro" }),
@@ -185,8 +185,9 @@ describe("PantallaDeCobranzaACuenta", () => {
     await userEvent.dblClick(boton("Cobrar $ 2.500,00"));
     await expect.element(page.getByText("Cobro registrado", { exact: true })).toBeVisible();
     expect(cobrar).toHaveBeenCalledTimes(1);
-    expect(cobrar.mock.calls[0]?.[0]).toEqual({
-      claveIdempotencia: expect.any(String),
+    const { claveIdempotencia, ...resto } = cobrar.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(typeof claveIdempotencia).toBe("string");
+    expect(resto).toEqual({
       clienteId: "cliente-1",
       cajaId: "caja-1",
       cobros: [
@@ -223,7 +224,7 @@ describe("PantallaDeCobranzaACuenta", () => {
         Promise.resolve({ ok: false, error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA") }),
     });
     await userEvent.fill(importes(), "100");
-    await tocar(boton("Cobrar $ 100,00"));
+    tocar(boton("Cobrar $ 100,00"));
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
   });
 });

@@ -1,5 +1,5 @@
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
-import { exigirSucursal, type ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
+import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -12,21 +12,18 @@ import {
   type ImporteJson,
 } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
-import { esUuidCanonico, sucursalId } from "../../../primitivas/identificadores/marca";
+import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
 import { exigirClave } from "../../../primitivas/libro/publico";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
 import type { ErrorDePersistencia, Transacciones } from "../../../puertos/transacciones";
 import {
   ERRORES_DEL_LIBRO,
   traducirErroresDelLibro,
-  cargosAbiertos,
   conSigno,
   distribuirPorCentroDeCosto,
   imputarEnTx,
   registrarAsientoEnTx,
   type AsientoGuardado,
-  type CargoAbierto,
   type ErrorDelLibro,
   type Reparto,
   type TxDeSaldos,

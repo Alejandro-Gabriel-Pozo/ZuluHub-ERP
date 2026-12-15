@@ -82,8 +82,11 @@ export function PantallaDeCobranzaACuenta({
   });
   // La clave del intento: nace con el formulario y se repite en cada reintento del mismo pedido.
   const [clave] = useState(nuevoId);
-  const [vista, setVista] = useState<VistaPreviaDelReparto | null>(null);
-  const [errorDeLaVista, setErrorDeLaVista] = useState<Respuesta<never> | null>(null);
+  // La última respuesta de la vista previa, con el monto que se preguntó: solo vale mientras ese siga siendo el total (cambiar el importe la deja vieja sin tocar el estado).
+  const [respuestaDeLaVista, setRespuestaDeLaVista] = useState<Readonly<{
+    monto: string;
+    respuesta: Respuesta<VistaPreviaDelReparto> | null;
+  }> | null>(null);
   const pedidoVigente = useRef(0);
   const { envio, enviar, inesperado } = useEnvioDelPedido<CobranzaRegistrada>({
     mandar: cobrar,
@@ -96,30 +99,25 @@ export function PantallaDeCobranzaACuenta({
   const medios = hoja.opciones?.medios ?? [];
   const total = totalDeLosPagos(pagos);
   const registrada = envio.estado.tipo === "hecho" ? envio.estado.valor : null;
+  const vigente =
+    total !== null && respuestaDeLaVista?.monto === total ? respuestaDeLaVista.respuesta : null;
+  const vista = vigente?.ok === true ? vigente.dato : null;
+  const errorDeLaVista = vigente?.ok === false ? vigente.error : null;
   const congelado = envio.enCurso || envio.estado.tipo === "incierto" || registrada !== null;
 
   // La vista previa: cuando cambia el total, una lectura al servidor; solo cuenta la respuesta del último pedido (una vieja que llega tarde se descarta).
   useEffect(() => {
     const numero = ++pedidoVigente.current;
-    if (total === null) {
-      setVista(null);
-      setErrorDeLaVista(null);
-      return;
-    }
+    if (total === null) return;
     const espera = setTimeout(() => {
       void previsualizar({ clienteId: hoja.cliente.id, monto: total }).then(
-        (r) => {
-          if (numero !== pedidoVigente.current) return;
-          if (r.ok) {
-            setVista(r.dato);
-            setErrorDeLaVista(null);
-          } else {
-            setVista(null);
-            setErrorDeLaVista(r);
-          }
+        (respuesta) => {
+          if (numero === pedidoVigente.current) setRespuestaDeLaVista({ monto: total, respuesta });
         },
         () => {
-          if (numero === pedidoVigente.current) setVista(null);
+          if (numero === pedidoVigente.current) {
+            setRespuestaDeLaVista({ monto: total, respuesta: null });
+          }
         },
       );
     }, esperaDeLaVistaPreviaMs);
@@ -242,38 +240,30 @@ export function PantallaDeCobranzaACuenta({
       {vista === null || vista.imputaciones.length === 0 ? null : (
         <section>
           <h2>{textos.reparto}</h2>
-          {/* Con poco ancho la tabla se desplaza: el contenedor recibe el foco para poder recorrerla con el teclado. */}
-          <div
-            className={estilos["contenedorDeTabla"]}
-            role="region"
-            aria-label={textos.reparto}
-            tabIndex={0}
-          >
-            <table className={estilos["tabla"]}>
-              <thead>
-                <tr>
-                  <th scope="col">{textos.movimiento}</th>
-                  <th scope="col">{textos.venciaEl}</th>
-                  <th scope="col" className={estilos["numerica"]}>
-                    {textos.pendiente}
-                  </th>
-                  <th scope="col" className={estilos["numerica"]}>
-                    {textos.seImputa}
-                  </th>
+          <table className={estilos["tabla"]}>
+            <thead>
+              <tr>
+                <th scope="col">{textos.movimiento}</th>
+                <th scope="col">{textos.venciaEl}</th>
+                <th scope="col" className={estilos["numerica"]}>
+                  {textos.pendiente}
+                </th>
+                <th scope="col" className={estilos["numerica"]}>
+                  {textos.seImputa}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {filasDelReparto(hoja, vista, textos).map((f) => (
+                <tr key={f.cargoId}>
+                  <td>{f.movimiento}</td>
+                  <td>{f.venceEl}</td>
+                  <td className={estilos["numerica"]}>{f.pendiente}</td>
+                  <td className={estilos["numerica"]}>{f.seImputa}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {filasDelReparto(hoja, vista, textos).map((f) => (
-                  <tr key={f.cargoId}>
-                    <td>{f.movimiento}</td>
-                    <td>{f.venceEl}</td>
-                    <td className={estilos["numerica"]}>{f.pendiente}</td>
-                    <td className={estilos["numerica"]}>{f.seImputa}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </section>
       )}
       {vista === null ? null : (
@@ -284,9 +274,7 @@ export function PantallaDeCobranzaACuenta({
           </div>
         </dl>
       )}
-      {errorDeLaVista === null || errorDeLaVista.ok ? null : (
-        <ErrorDeRespuesta error={errorDeLaVista.error} />
-      )}
+      {errorDeLaVista === null ? null : <ErrorDeRespuesta error={errorDeLaVista} />}
       {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
       {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
       <div className={estilos["acciones"]}>
