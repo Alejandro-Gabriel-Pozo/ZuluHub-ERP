@@ -177,4 +177,36 @@ export const TEXTOS_DE_FISCAL_CONFIGURACION = {
   "fiscal.pantalla.config_cert_reemplazar": { porDefecto: "Reemplazar" },
   // Dueño, 2026-11-03, cuestionario «Certificado», textos nuevos: «Siguiente».
   "fiscal.pantalla.config_cert_siguiente": { porDefecto: "Siguiente" },
+  // «Traer desde ARCA» (DEC-FIS-050; maqueta v5 aprobada por el dueño el 15/12/2026, inventario aceptado por el orquestador, fila 173). «Ya están…» y «El que se
+  // agrega…» eran una sola frase en la maqueta: se parten (mismas palabras) para mostrar solo la segunda cuando no hay ninguno cargado.
+  "fiscal.pantalla.config_pv_traer": {
+    porDefecto: "Traer desde ARCA",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-FIS-050" },
+  },
+  "fiscal.pantalla.config_pv_traer_agregar": {
+    porDefecto: "Agregar",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-FIS-050" },
+  },
+  "fiscal.pantalla.config_pv_traer_vacio": {
+    porDefecto: "ARCA no tiene otros puntos de venta para facturar por web services.",
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-FIS-050" },
+  },
+  "fiscal.pantalla.config_pv_traer_ya_estan": {
+    porDefecto: "Ya están en Pedernal: {numeros} (no se listan).",
+    largoMaximo: 160,
+    marcadores: ["numeros"],
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-FIS-050" },
+  },
+  "fiscal.pantalla.config_pv_traer_queda_en_pruebas": {
+    porDefecto:
+      "El que se agrega queda en Pruebas, sin domicilio: para activarlo hace falta cargarlo.",
+    largoMaximo: 160,
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-FIS-050" },
+  },
 } as const;

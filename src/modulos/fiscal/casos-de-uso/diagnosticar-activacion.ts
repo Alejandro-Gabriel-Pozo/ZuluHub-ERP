@@ -2,7 +2,6 @@ import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
-import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
@@ -13,14 +12,14 @@ import {
 import type { EmisorId, PuntoDeVentaId } from "../dominio/identificadores";
 import { hayNumerosUsados } from "../dominio/numeracion";
 import { empresaOpera } from "./comun";
-import {
-  opcionesDe,
-  type DependenciasDeFacturacion,
-  type TxDeFacturacion,
-} from "./contrato-de-facturacion";
+import { type DependenciasDeFacturacion, type TxDeFacturacion } from "./contrato-de-facturacion";
 import { DECLARACIONES_DE_FACTURACION } from "./declaraciones-de-facturacion";
-import type { ErrorDeEmision, PuntoDeVentaParaEmision } from "./emision-electronica";
-import { puntosDeVentaConLimite } from "./llamadas-a-arca";
+import type { PuntoDeVentaParaEmision } from "./emision-electronica";
+import {
+  fallaDeAcceso,
+  numerosHabilitadosEnArca,
+  type PreguntarAArca,
+} from "./puntos-de-venta-de-arca-con-tope";
 
 // =================================================================================================
 // Activar facturación: el diagnóstico de los tres pasos (DEC-FIS-049)
@@ -79,14 +78,6 @@ export type ErrorAlDiagnosticarActivacion =
   | EmpresaNoOpera
   | ErrorDePersistencia;
 
-/** Cuánto vale lo que ARCA contestó para el mismo emisor: más seguido no se le vuelve a preguntar (DEC-FIS-049). */
-export const VIGENCIA_DE_LA_RESPUESTA_DE_ARCA_EN_MS = 15_000;
-/** Cuántas respuestas se guardan a lo sumo (las vencidas se descartan antes): un tope para que la memoria no crezca. */
-const MAXIMO_DE_RESPUESTAS_GUARDADAS = 500;
-
-type RespuestaDeArca = Resultado<readonly PuntoDeVentaDeArca[], ErrorDeEmision>;
-type Guardada = Readonly<{ hasta: number; respuesta: Promise<RespuestaDeArca> }>;
-
 const PASOS: readonly PasoDeActivacion[] = ["CERTIFICADO", "SERVICIO", "PUNTO_DE_VENTA"];
 
 function pasos(
@@ -102,52 +93,6 @@ function pasos(
     motivo: falla !== null && falla.paso === paso ? falla.motivo : null,
   })) as [PasoDiagnosticado, PasoDiagnosticado, PasoDiagnosticado];
   return [a, b, c];
-}
-
-/**
- * Qué paso y qué motivo corresponde a un error del servicio de emisión, o `null` si no se sabe (ARCA caída, acceso en trámite, un problema
- * del sistema): lo que no se sabe no se da por bueno ni por malo. La `causa`, cuando ARCA la dio con certeza, manda sobre el `codigo`.
- */
-function fallaDe(
-  error: ErrorDeEmision,
-): Readonly<{ paso: PasoDeActivacion; motivo: MotivoDeFallaDeActivacion }> | null {
-  switch (error.causa) {
-    case "CERTIFICADO_VENCIDO":
-      return { paso: "CERTIFICADO", motivo: "CERTIFICADO_VENCIDO" };
-    case "CERTIFICADO_NO_RECONOCIDO":
-      return { paso: "CERTIFICADO", motivo: "CERTIFICADO_NO_SIRVE" };
-    case "CUIT_NO_REPRESENTADA":
-      return { paso: "SERVICIO", motivo: "CUIT_NO_REPRESENTADA" };
-    case "PUNTO_DE_VENTA_NO_HABILITADO":
-    case "PROBLEMA_DEL_SISTEMA":
-      return null;
-    case undefined:
-      break;
-  }
-  switch (error.codigo) {
-    case "SIN_CREDENCIAL":
-      return { paso: "CERTIFICADO", motivo: "CERTIFICADO_NO_SIRVE" };
-    case "AUTORIZACION_DEL_SERVICIO_FALTANTE":
-      return { paso: "SERVICIO", motivo: "SERVICIO_NO_AUTORIZADO" };
-    case "SERVICIO_NO_DISPONIBLE":
-    case "ACCESO_YA_EMITIDO":
-      return null;
-  }
-}
-
-/** Los números de ARCA para facturar por web services que el emisor aún no tiene: CAE, sin baja ni bloqueo, sin repetidos, ascendentes. */
-function numerosHabilitados(
-  informados: readonly PuntoDeVentaDeArca[],
-  ocupados: ReadonlySet<number>,
-): number[] {
-  const unicos = new Set(
-    informados
-      .filter(
-        (p) => p.emision === "CAE" && !p.bloqueado && !p.dadoDeBaja && !ocupados.has(p.numero),
-      )
-      .map((p) => p.numero),
-  );
-  return [...unicos].sort((a, b) => a - b);
 }
 
 function condicionDe(condicionIva: string | null): CondicionParaLaRuta {
@@ -229,37 +174,11 @@ async function leer(
  * Previene: mandar a la persona a producción con un paso que ARCA va a rechazar, y que cada clic en «Revisar de nuevo» le pegue a ARCA.
  * Chequeo: `diagnosticar-activacion.test.ts` (cada motivo, ARCA caído, el tope, la lectura sin escribir y el guard).
  */
-export function armarDiagnosticarActivacion(dependencias: DependenciasDeFacturacion) {
-  const { transacciones, reglas, emision, reloj } = dependencias;
-  const opciones = opcionesDe(dependencias);
-  const guardadas = new Map<string, Guardada>();
-
-  function preguntarAArca(
-    empresaId: EmpresaId,
-    emisorId: EmisorId,
-    cuit: PuntoDeVentaParaEmision["cuit"],
-  ): Promise<RespuestaDeArca> {
-    const ahora = reloj.ahora().getTime();
-    const clave = `${empresaId}|${emisorId}`;
-    const vigente = guardadas.get(clave);
-    if (vigente !== undefined && vigente.hasta > ahora) return vigente.respuesta;
-    if (guardadas.size >= MAXIMO_DE_RESPUESTAS_GUARDADAS) {
-      for (const [otra, g] of guardadas) if (g.hasta <= ahora) guardadas.delete(otra);
-      // Si siguen todas vigentes (un pico), se suelta la más vieja: nunca se supera el tope.
-      if (guardadas.size >= MAXIMO_DE_RESPUESTAS_GUARDADAS) {
-        const primera = guardadas.keys().next();
-        if (primera.done !== true) guardadas.delete(primera.value);
-      }
-    }
-    const respuesta = puntosDeVentaConLimite(
-      emision.para(empresaId, emisorId, "PRODUCCION"),
-      cuit,
-      opciones.tiempos,
-    );
-    guardadas.set(clave, { hasta: ahora + VIGENCIA_DE_LA_RESPUESTA_DE_ARCA_EN_MS, respuesta });
-    return respuesta;
-  }
-
+export function armarDiagnosticarActivacion(
+  dependencias: DependenciasDeFacturacion,
+  preguntarAArca: PreguntarAArca,
+) {
+  const { transacciones, reglas } = dependencias;
   return async function diagnosticarActivacion(
     contexto: ContextoOperativo,
     entrada: EntradaDeDiagnosticarActivacion,
@@ -289,7 +208,7 @@ export function armarDiagnosticarActivacion(dependencias: DependenciasDeFacturac
 
     const informados = await preguntarAArca(empresaId, l.emisorId, l.puntoDeVenta.cuit);
     if (!informados.ok) {
-      const falla = fallaDe(informados.error);
+      const falla = fallaDeAcceso(informados.error);
       if (falla === null) {
         return ok({
           ...base,
@@ -329,7 +248,7 @@ export function armarDiagnosticarActivacion(dependencias: DependenciasDeFacturac
       // Solo cuando el número no figura: en los demás motivos el punto de venta existe en ARCA y hay que arreglarlo allá.
       numerosDeArcaParaUsar:
         motivo === "NO_FIGURA" && l.puedeTomarOtroNumero
-          ? numerosHabilitados(informados.valor, l.numerosOcupados)
+          ? numerosHabilitadosEnArca(informados.valor).filter((n) => !l.numerosOcupados.has(n))
           : [],
     });
   };

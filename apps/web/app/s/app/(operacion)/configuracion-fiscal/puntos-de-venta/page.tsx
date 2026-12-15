@@ -31,6 +31,11 @@ export default async function PaginaDePuntosDeVenta() {
             href: RUTAS_DE_CONFIGURACION.nuevoPuntoDeVenta,
             oferta: acciones.agregar,
           }}
+          traer={{
+            texto: texto({}, "fiscal.pantalla.config_pv_traer"),
+            href: RUTAS_DE_CONFIGURACION.traerDesdeArca,
+            oferta: acciones.agregar,
+          }}
         />
       );
     },

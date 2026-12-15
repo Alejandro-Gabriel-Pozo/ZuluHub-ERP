@@ -77,6 +77,11 @@ const puntos = (items = PUNTOS, oferta: OfertaDeAccion = PERMITIDO) => (
       href: "/configuracion-fiscal/puntos-de-venta/nuevo",
       oferta,
     }}
+    traer={{
+      texto: "Traer desde ARCA",
+      href: "/configuracion-fiscal/puntos-de-venta/traer-desde-arca",
+      oferta,
+    }}
   />
 );
 

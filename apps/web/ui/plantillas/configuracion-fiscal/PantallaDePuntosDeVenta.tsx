@@ -15,6 +15,8 @@ export type PropsDePantallaDePuntosDeVenta = Readonly<{
   ayuda: string;
   /** «Nuevo punto de venta», adónde lleva y si el servidor lo deja hacer hoy (apagado, con su motivo, si no). */
   agregar: Readonly<{ texto: string; href: string; oferta: OfertaDeAccion }>;
+  /** «Traer desde ARCA» (DEC-FIS-050): lo mismo, con el mismo permiso que «Nuevo punto de venta». */
+  traer: Readonly<{ texto: string; href: string; oferta: OfertaDeAccion }>;
 }>;
 
 /**
@@ -28,6 +30,7 @@ export function PantallaDePuntosDeVenta({
   vacio,
   ayuda,
   agregar,
+  traer,
 }: PropsDePantallaDePuntosDeVenta) {
   return (
     <div className={estilos["raiz"]}>
@@ -62,14 +65,18 @@ export function PantallaDePuntosDeVenta({
           <Texto variante="suave">{ayuda}</Texto>
         </>
       )}
-      <div>
-        {agregar.oferta.permitida ? (
-          <EnlaceDeAccion href={agregar.href}>{agregar.texto}</EnlaceDeAccion>
-        ) : (
-          // Apagado con su motivo visible y asociado, igual que «Anular» en el Detalle de comprobantes.
-          <Boton deshabilitado motivo={agregar.oferta.motivo ?? undefined}>
-            {agregar.texto}
-          </Boton>
+      <div className={estilos["acciones"]}>
+        {[agregar, traer].map((accion) =>
+          accion.oferta.permitida ? (
+            <EnlaceDeAccion key={accion.href} href={accion.href}>
+              {accion.texto}
+            </EnlaceDeAccion>
+          ) : (
+            // Apagado con su motivo visible y asociado, igual que «Anular» en el Detalle de comprobantes.
+            <Boton key={accion.href} deshabilitado motivo={accion.oferta.motivo ?? undefined}>
+              {accion.texto}
+            </Boton>
+          ),
         )}
       </div>
     </div>

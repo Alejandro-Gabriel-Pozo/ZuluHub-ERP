@@ -121,6 +121,7 @@ export const RUTAS_DE_CONFIGURACION = {
   datosFiscales: "/configuracion-fiscal/datos-fiscales",
   puntosDeVenta: "/configuracion-fiscal/puntos-de-venta",
   nuevoPuntoDeVenta: "/configuracion-fiscal/puntos-de-venta/nuevo",
+  traerDesdeArca: "/configuracion-fiscal/puntos-de-venta/traer-desde-arca",
   certificado: "/configuracion-fiscal/certificado-de-arca",
 } as const;
 
