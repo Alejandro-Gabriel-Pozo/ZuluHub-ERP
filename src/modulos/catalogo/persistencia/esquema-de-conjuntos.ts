@@ -37,6 +37,17 @@ export type TablasDeConjuntos = {
     orden: number;
     variante_opcion_id: string | null;
     opciones_predefinidas: number;
+    /** 0189: cuántas medidas ofrece el plato para que elija el cliente (0 = la fija `variante_opcion_id` o no tiene). */
+    medidas: Generated<number>;
+    creado_en: Generated<Date>;
+  };
+  medida_de_candidato: {
+    empresa_id: string;
+    version_id: string;
+    posicion: number;
+    producto_id: string;
+    variante_opcion_id: string;
+    orden: number;
     creado_en: Generated<Date>;
   };
   opcion_predefinida_de_candidato: {
@@ -81,6 +92,16 @@ export const COLUMNAS_DE_CONJUNTOS = {
     "orden",
     "variante_opcion_id",
     "opciones_predefinidas",
+    "medidas",
+    "creado_en",
+  ],
+  medida_de_candidato: [
+    "empresa_id",
+    "version_id",
+    "posicion",
+    "producto_id",
+    "variante_opcion_id",
+    "orden",
     "creado_en",
   ],
   opcion_predefinida_de_candidato: [
@@ -118,6 +139,7 @@ export const ERRORES_DE_CONJUNTOS_POR_RESTRICCION: Readonly<Record<string, strin
   conjunto_version_cuadra_componente: "NO_TRADUCIDA",
   conjunto_version_cuadra_candidato: "NO_TRADUCIDA",
   conjunto_version_cuadra_opcion: "NO_TRADUCIDA",
+  conjunto_version_cuadra_medida: "NO_TRADUCIDA",
   // componente_de_conjunto
   componente_de_conjunto_pkey: "NO_TRADUCIDA",
   componente_de_conjunto_destino_uk: "NO_TRADUCIDA",
@@ -145,6 +167,16 @@ export const ERRORES_DE_CONJUNTOS_POR_RESTRICCION: Readonly<Record<string, strin
   candidato_opciones_ck: "NO_TRADUCIDA",
   candidato_incoherente: "NO_TRADUCIDA",
   candidato_medida_no_fijada: "NO_TRADUCIDA",
+  candidato_medidas_ck: "NO_TRADUCIDA",
+  candidato_medidas_sin_fija_ck: "NO_TRADUCIDA",
+  // medida_de_candidato (0189)
+  medida_de_candidato_pkey: "NO_TRADUCIDA",
+  medida_de_candidato_orden_uk: "NO_TRADUCIDA",
+  medida_de_candidato_empresa_fkey: "NO_TRADUCIDA",
+  medida_de_candidato_candidato_fkey: "NO_TRADUCIDA",
+  medida_de_candidato_opcion_fkey: "NO_TRADUCIDA",
+  medida_de_candidato_orden_ck: "NO_TRADUCIDA",
+  medida_de_candidato_incoherente: "NO_TRADUCIDA",
   // opcion_predefinida_de_candidato
   opcion_predefinida_pkey: "NO_TRADUCIDA",
   opcion_predefinida_empresa_fkey: "NO_TRADUCIDA",

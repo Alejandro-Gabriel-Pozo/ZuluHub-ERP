@@ -27,11 +27,15 @@ import type { ErrorDeVentas } from "./errores";
 
 type R<S> = Resultado<S, ErrorDeVentas>;
 
-/** Una elección de la hoja de venta: una por cada `(posición, unidad)` del combo. En un lugar fijo no se manda producto. */
+/**
+ * Una elección de la hoja de venta: una por cada `(posición, unidad)` del combo. En un lugar fijo no se manda producto. La medida se manda solo si el plato
+ * ofrece varias (0189).
+ */
 export type EleccionDeLineaDeConjunto = Readonly<{
   posicion: number;
   unidad: number;
   productoId?: string | undefined;
+  varianteOpcionId?: string | undefined;
   opcionIds: readonly string[];
 }>;
 
@@ -52,6 +56,7 @@ const comoPedido = (entrada: EntradaDeAgregarLineaDeConjunto) =>
     posicion: e.posicion,
     unidad: e.unidad,
     productoId: e.productoId ?? null,
+    varianteOpcionId: e.varianteOpcionId ?? null,
     opcionIds: e.opcionIds,
   }));
 
@@ -80,6 +85,7 @@ async function esElMismoPedido(
       posicion: u.posicion,
       unidad: u.unidad,
       productoId: u.productoId,
+      varianteOpcionId: u.variante?.opcionId ?? null,
       opcionIds: u.opciones.map((o) => o.opcionId),
     })),
   );
@@ -116,6 +122,7 @@ export async function agregarLineaDeConjuntoEnTx(
     entrada.productoId,
     ...entrada.elecciones.flatMap((e) => [
       ...(e.productoId === undefined ? [] : [e.productoId]),
+      ...(e.varianteOpcionId === undefined ? [] : [e.varianteOpcionId]),
       ...e.opcionIds,
     ]),
   );

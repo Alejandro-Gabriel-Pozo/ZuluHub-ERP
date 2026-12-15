@@ -23,12 +23,21 @@ export const CANTIDAD_MAXIMA_DE_COMPONENTE = 9;
 export const MAXIMO_DE_LUGARES = 20;
 export const MAXIMO_DE_PLATOS_POR_LISTA = 50;
 export const MAXIMO_DE_OPCIONES_PREDEFINIDAS = 20;
+/** Las medidas que un plato de lista puede ofrecer para elegir (0189, `candidato_medidas_ck`: 2 a 10; una sola va fija). */
+export const MINIMO_DE_MEDIDAS_A_ELEGIR = 2;
+export const MAXIMO_DE_MEDIDAS_A_ELEGIR = 10;
 
-/** Un plato de la lista de un lugar «a elegir» (§11): el producto, la medida fijada (si el plato tiene medidas) y las opciones que la promoción predefine. */
+/**
+ * Un plato de la lista de un lugar «a elegir» (§11): el producto, la medida fijada (si el plato tiene medidas) y las opciones que la promoción predefine. Con
+ * `medidas` (0189, dueño 15/12/2026: «cuesta lo mismo con cualquier medida»), el plato ofrece dos o más medidas y el cliente elige una al vender; entonces no lleva
+ * medida fijada.
+ */
 export type PlatoDeLista = Readonly<{
   productoId: ProductoId;
   varianteOpcionId: OpcionId | null;
   opcionIds: readonly OpcionId[];
+  /** Las medidas para elegir, en el orden en que se ofrecen; vacía si el plato tiene una sola medida (fija) o ninguna. */
+  medidas: readonly OpcionId[];
 }>;
 
 export type ComponenteDeConjunto =
@@ -54,7 +63,9 @@ export type ErrorDeContenido =
   | Readonly<{ codigo: "DEMASIADOS_PLATOS"; posicion: number }>
   | Readonly<{ codigo: "PLATO_REPETIDO"; posicion: number; productoId: ProductoId }>
   | Readonly<{ codigo: "DEMASIADAS_OPCIONES"; posicion: number; productoId: ProductoId }>
-  | Readonly<{ codigo: "OPCION_REPETIDA"; posicion: number; productoId: ProductoId }>;
+  | Readonly<{ codigo: "OPCION_REPETIDA"; posicion: number; productoId: ProductoId }>
+  /** 0189: las medidas para elegir son de 2 a 10, sin repetir, y entonces el plato no lleva medida fijada. */
+  | Readonly<{ codigo: "MEDIDAS_INVALIDAS"; posicion: number; productoId: ProductoId }>;
 
 /**
  * La FORMA del contenido, sin mirar la base: al menos un lugar y como mucho `MAXIMO_DE_LUGARES`; cada cantidad un ENTERO de 1 a 9; en un lugar a elegir, hasta
@@ -89,6 +100,14 @@ export function validarContenidoDeConjunto(
       if (new Set(plato.opcionIds).size !== plato.opcionIds.length) {
         return err({ codigo: "OPCION_REPETIDA", posicion, productoId });
       }
+      const { medidas } = plato;
+      const medidasValidas =
+        medidas.length === 0 ||
+        (plato.varianteOpcionId === null &&
+          medidas.length >= MINIMO_DE_MEDIDAS_A_ELEGIR &&
+          medidas.length <= MAXIMO_DE_MEDIDAS_A_ELEGIR &&
+          new Set(medidas).size === medidas.length);
+      if (!medidasValidas) return err({ codigo: "MEDIDAS_INVALIDAS", posicion, productoId });
     }
   }
   return ok(componentes);
@@ -195,7 +214,10 @@ export function validarPlatoDeLista(
   if (producto.esConjunto) return falla("ES_CONJUNTO");
   if (!producto.seVende) return falla("NO_SE_VENDE");
   if (producto.seccionDeCartaId !== seccion) return falla("NO_ES_DE_LA_SECCION");
-  if (plato.varianteOpcionId === null) {
+  if (plato.medidas.length > 0) {
+    // 0189: cada medida para elegir es una medida activa de él.
+    if (!plato.medidas.every((m) => esMedidaActiva(producto, m))) return falla("MEDIDA_INVALIDA");
+  } else if (plato.varianteOpcionId === null) {
     if (varianteActiva(producto) !== undefined) return falla("MEDIDA_NO_FIJADA");
   } else if (!esMedidaActiva(producto, plato.varianteOpcionId)) {
     return falla("MEDIDA_INVALIDA");
@@ -236,8 +258,9 @@ export type Elegible = Readonly<{ productoId: ProductoId; varianteOpcionId: Opci
 /**
  * Quién es elegible en un lugar «a elegir» al vender (E8 §3.3 y §11.2): el producto no es otro combo, está activo, se vende, es de la sección del lugar, no está
  * oculto en la sucursal y tiene precio (el suyo, o el de la medida fijada). Sin lista: rige la sección, en el orden de `candidatos`, y un producto con medidas NO
- * entra (S-5). Con lista: solo esos platos, en el orden de la lista; uno con medidas entra con la medida fijada si es una medida activa con precio; uno que hoy
- * no tiene medidas entra solo si la lista no le fijó ninguna. Un candidato que la lista nombra pero no llega (no existe, de otra empresa) no entra.
+ * entra (S-5). Con lista: solo esos platos, en el orden de la lista; uno con medidas entra con la medida fijada si es una medida activa con precio, o una vez
+ * por cada medida para elegir que tenga precio (0189); uno que hoy no tiene medidas entra solo si la lista no le fijó ninguna. Un candidato que la lista nombra
+ * pero no llega (no existe, de otra empresa) no entra.
  * Previene: ofrecer al vender lo que la promoción no incluye, lo oculto o lo que no tiene precio para repartir.
  */
 export function elegiblesDeLugar(
@@ -257,11 +280,14 @@ export function elegiblesDeLugar(
   for (const plato of platos) {
     const c = porId.get(plato.productoId);
     if (c === undefined || !vendible(c)) continue;
-    const medida = plato.varianteOpcionId;
-    const conPrecio = c.tieneMedidas
-      ? c.medidasConPrecio.some((m) => m === medida)
-      : medida === null && c.conPrecioVigente;
-    if (conPrecio) salida.push({ productoId: c.productoId, varianteOpcionId: medida });
+    // 0189: con medidas para elegir, un elegible por cada una que tenga precio; si no, la medida fijada (o ninguna).
+    const ofrecidas = plato.medidas.length > 0 ? plato.medidas : [plato.varianteOpcionId];
+    for (const medida of ofrecidas) {
+      const conPrecio = c.tieneMedidas
+        ? c.medidasConPrecio.some((m) => m === medida)
+        : medida === null && c.conPrecioVigente;
+      if (conPrecio) salida.push({ productoId: c.productoId, varianteOpcionId: medida });
+    }
   }
   return salida;
 }
