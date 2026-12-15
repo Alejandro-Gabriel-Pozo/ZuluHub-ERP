@@ -201,9 +201,10 @@ describe.skipIf(base === null)(
           await q.medida(s, v.id, d.cafe, d.entera.opcion, 1),
           "medida_de_candidato_incoherente",
         );
-        referencia(
+        // Una opción de OTRO producto: el disparador (BEFORE) la rechaza antes de que la clave foránea (que es la segunda defensa) llegue a mirarla.
+        check(
           await q.medida(s, v.id, d.cafe, d.naranja.opcion, 1),
-          "medida_de_candidato_opcion_fkey",
+          "medida_de_candidato_incoherente",
         );
         check(await q.medida(s, v.id, d.cafe, d.chico.opcion, 0), "medida_de_candidato_orden_ck");
         check(await q.medida(s, v.id, d.cafe, d.chico.opcion, 11), "medida_de_candidato_orden_ck");
@@ -248,6 +249,8 @@ describe.skipIf(base === null)(
       await conAppDe(b(), m, async (s) => {
         const v = await q.cafeChicoOMediano(s);
         acepta(await diferidos(s));
+        // `SET CONSTRAINTS ALL IMMEDIATE` deja el cuadre inmediato el resto de la transacción: se vuelve a diferir para ver que lo rechaza AL CIERRE y no al insertar.
+        acepta(await s.intentar("set constraints all deferred"));
         acepta(await q.medida(s, v, d.cafe, d.grande.opcion, 3));
         check(await diferidos(s), "conjunto_version_incompleta");
       });
@@ -340,8 +343,14 @@ describe.skipIf(base === null)(
            values ($1, $2, 1, $3, $4, 3)`,
             [m.empresa, v, d.cafe, d.grande.opcion],
           );
-          expect(ajena.ok ? null : ajena.codigo).toBe("42501");
+          // No entra: la política de la fila lo corta (42501) o, antes, el disparador que no ve la opción de otra empresa (23514). Lo que importa es que no se escribe.
+          expect(ajena.ok ? null : ajena.codigo).toMatch(/^(42501|23514)$/);
         });
+        const quedan = await dueno.query<{ n: string }>(
+          "select count(*)::text as n from medida_de_candidato where version_id = $1",
+          [v],
+        );
+        expect(quedan.rows[0]?.n).toBe("2");
       });
     });
 

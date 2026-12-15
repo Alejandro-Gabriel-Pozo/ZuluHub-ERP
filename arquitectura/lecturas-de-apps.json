@@ -220,6 +220,12 @@
     "apps/web/ui/plantillas/compras/facturas/*",
     "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
   ],
+  "test/web/ficha-de-emitir-y-anular-comprobantes.test.ts": [
+    "apps/web/app/s/app/(operacion)/facturacion/comprobantes/**",
+    "apps/web/app/s/app/acciones-de-facturacion.ts",
+    "apps/web/app/s/app/acciones-de-facturar-tickets.ts",
+    "apps/web/ui/plantillas/facturacion/*"
+  ],
   "test/web/ficha-de-reemplazo-de-compras.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/**",
     "apps/web/app/s/app/acciones-de-reemplazo.ts",
