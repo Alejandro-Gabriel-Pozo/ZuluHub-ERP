@@ -11,7 +11,7 @@ import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 import { nuevaClave, nuevoId, valorDe, type EscenarioDeVentas } from "./ventas-apoyo";
 
 /**
- * Una promoción en la mesa (E8, 0181): se agrega con la misma puerta que un plato (`agregarPromocionAlPedido`), sale a cocina con sus componentes como detalle (DEC-COM-177)
+ * Una promoción en la mesa (E8, 0181): se agrega con la misma puerta que un plato (`agregarPromocionAlPedido`), sale a cocina con sus componentes como detalle (DEC-COM-178)
  * y, al dividir la cuenta, cada copia lleva los mismos sellos que la línea de origen (C7: la base lo comprueba al confirmar). Previene: una promoción que la cocina recibe
  * sin saber qué preparar, o una división que la base rechaza porque la copia perdió sus componentes.
  */

@@ -141,7 +141,7 @@ const LARGO_DEL_PREFIJO_DE_CANTIDAD = "180 x ".length;
 /**
  * El detalle de cocina de la línea de un combo (E8 §6.2): un texto por componente, en el orden sellado `(posición, unidad)`, con el nombre para la cocina y, entre
  * paréntesis, la medida y las opciones («Pechuga grillada (Papas fritas)»); los componentes iguales van juntos con su cantidad («2 x Gaseosa 500 ml»). Lee solo lo
- * sellado: reimprimir sale idéntico. SUPUESTO (DEC-COM-177): la forma del texto; un texto que no entra en el largo de la base sale con el nombre solo, y más de
+ * sellado: reimprimir sale idéntico. SUPUESTO (DEC-COM-178): la forma del texto; un texto que no entra en el largo de la base sale con el nombre solo, y más de
  * `MAXIMO_DE_DETALLES_DE_COCINA` componentes distintos no caben en un renglón (el combo más grande posible no llega). Previene: un combo que la cocina recibe sin saber
  * qué preparar.
  */
