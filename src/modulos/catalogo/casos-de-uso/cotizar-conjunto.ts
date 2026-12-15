@@ -153,7 +153,7 @@ async function cotizarUnidad(
   });
   if (!cotizada.ok) return noDisponible(cotizada.error);
   const i = cotizada.valor;
-  // La medida es la que fija la promoción (o ninguna): el cliente no la elige.
+  // La medida es la que fija la promoción, la que eligió el cliente entre las que ofrece (0189) o ninguna: una medida mandada como opción no cuenta.
   if ((i.variante?.opcionId ?? null) !== u.varianteOpcionId) {
     return err({ error: "ELECCION_INVALIDA", posicion, unidad });
   }
