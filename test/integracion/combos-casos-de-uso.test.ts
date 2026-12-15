@@ -176,7 +176,7 @@ describe.skipIf(base === null)("combos: casos de uso del catálogo", () => {
     const auditoria = await c.auditoria(e.empresa, "CONJUNTO_CREADO");
     const fila = auditoria.find((a) => a["entidad_id"] === pedido.id);
     expect(fila?.["entidad"]).toBe("producto");
-    expect(fila?.["despues"]).toMatchObject({ precio: "5000", version: 1 });
+    expect(fila?.["despues"]).toMatchObject({ precio: "5000.000000", version: 1 });
   });
 
   it("crear dos veces el mismo combo (mismo id y contenido) deja un producto, un precio y una versión y devuelve yaExistia; con otro contenido, ID_REUTILIZADO", async () => {
