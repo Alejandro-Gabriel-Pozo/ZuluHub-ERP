@@ -62,7 +62,7 @@ describe.skipIf(base === null)("combos: una promoción en el salón", () => {
       await m.salon.crearMesa(e.gerente, {
         mesaId,
         sucursalId: e.sucursal,
-        numero: 200 + n,
+        numero: n,
         forma: "CUADRADA",
         tamano: "CHICA",
         sillas: 4,
