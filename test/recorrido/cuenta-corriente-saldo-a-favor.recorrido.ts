@@ -9,8 +9,8 @@ import { sembrarTicketsACuenta, type TicketsACuentaSembrados } from "./apoyo/tic
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
- * «APLICAR SALDO A FAVOR», «DESHACER» y «ANULAR COBRANZA A CUENTA» de punta a punta en la app REAL con un navegador real (T1b-2b). Tres tickets de $1.000 a cuenta; un cobro a cuenta de $2.500 salda
- * los dos más antiguos y deja $500 a favor. Desde la ficha: «Aplicar saldo a favor» → $300 a la deuda que queda, con DOBLE CLIC (una sola imputación) → «Deshacer» → la ficha → «Anular cobranza» de la
+ * «APLICAR SALDO A FAVOR», «DESHACER» y «ANULAR COBRANZA A CUENTA» de punta a punta en la app REAL con un navegador real (T1b-2b). Dos tickets de $1.000 a cuenta; un cobro a cuenta de $2.500 los
+ * salda y deja $500 a favor; después, una deuda nueva de $1.000. Desde la ficha: «Aplicar saldo a favor» → $300 a la deuda que queda, con DOBLE CLIC (una sola imputación) → «Deshacer» → la ficha → «Anular cobranza» de la
  * fila del cobro, con motivo y doble clic: un solo espejo en el libro y las dos deudas vuelven a quedar abiertas. Lo que no ven las pruebas de componentes ni las de servidor: las páginas y acciones
  * reales, el relectura de la página después de aplicar y que ningún componente rompa en el navegador.
  */
@@ -56,7 +56,7 @@ describe.skipIf(base === null)(
         ],
         activarModulosEnDesarrollo: true,
       });
-      sembrado = await sembrarTicketsACuenta(mundo, { precio: "1000.00", cantidad: 3 });
+      sembrado = await sembrarTicketsACuenta(mundo, { precio: "1000.00", cantidad: 2 });
       const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
       navegador = await chromium.launch({
         ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),
@@ -81,29 +81,36 @@ describe.skipIf(base === null)(
       await pagina.getByRole("button", { name: "Cobrar $ 2.500,00", exact: true }).click();
       await pagina.getByText("Cobro registrado", { exact: true }).waitFor();
 
+      // Una deuda nueva, cargada DESPUÉS del cobro: el saldo a favor y la deuda conviven.
+      const nueva = await sembrarTicketsACuenta(mundo, {
+        precio: "1000.00",
+        cantidad: 1,
+        mismoCliente: { clienteId: c, clienteNombre: sembrado.clienteNombre },
+      });
+
       // Desde la ficha: «Aplicar saldo a favor».
       await ir(rutaDeLaFichaDeCuenta(c));
       await pagina.getByRole("link", { name: "Aplicar saldo a favor", exact: true }).click();
       await pagina.waitForURL(`**${RUTA_DE_LA_CUENTA_CORRIENTE}/${c}/saldo-a-favor`);
       await pagina.waitForLoadState("networkidle");
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
-      const [, , tercero] = sembrado.tickets as [unknown, unknown, { numero: string }];
+      const [tercero] = nueva.tickets as [{ numero: string }];
       const opcion = pagina.getByRole("option", { name: new RegExp(`^${tercero.numero} · `) });
       await pagina
         .getByRole("combobox", { name: "Deuda a la que se aplica" })
         .selectOption((await opcion.getAttribute("value")) ?? "");
       await pagina.getByRole("textbox", { name: "Importe a aplicar" }).fill("300");
       await pagina.getByRole("button", { name: "Aplicar", exact: true }).dblclick();
-      await pagina.getByRole("button", { name: "Deshacer", exact: true }).waitFor();
-      expect(await imputadoAFavor()).toBe("300.00");
+      // La página se relee después de aplicar: el saldo a favor nuevo ($200) dice que ya es la hoja nueva.
+      await pagina.getByText("$ 200,00", { exact: true }).waitFor();
+      await expect.poll(imputadoAFavor).toBe("300.00");
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
 
-      // «Deshacer»: vuelve todo.
+      // «Deshacer»: vuelve todo (y la hoja relee $500 a favor).
       await pagina.getByRole("button", { name: "Deshacer", exact: true }).click();
-      await pagina
-        .getByRole("button", { name: "Deshacer", exact: true })
-        .waitFor({ state: "detached" });
-      expect(await imputadoAFavor()).toBe("0.00");
+      await pagina.getByText("$ 500,00", { exact: true }).waitFor();
+      await expect.poll(imputadoAFavor).toBe("0.00");
+      expect(await pagina.getByRole("button", { name: "Deshacer", exact: true }).count()).toBe(0);
 
       // La ficha → «Anular cobranza» de la fila del cobro a cuenta.
       await ir(rutaDeLaFichaDeCuenta(c));
@@ -121,7 +128,7 @@ describe.skipIf(base === null)(
         `select count(*)::text as n from asiento_de_saldo where empresa_id = $1 and parte_id = $2 and naturaleza = 'ANULACION' and origen_tipo = 'caja.movimiento_de_dinero'`,
         [mundo.empresa, c],
       );
-      // Un espejo por asiento de la cobranza (COBRANZA y CREDITO_A_FAVOR), no dos por el doble clic.
+      // Un espejo por asiento de la cobranza (COBRANZA y CREDITO_A_FAVOR), no dos por el doble clic; las tres deudas vuelven a quedar abiertas.
       expect(espejos).toEqual([{ n: "2" }]);
       const pendiente = await consulta<{ v: string }>(
         `select sum(importe)::text as v from asiento_de_saldo where empresa_id = $1 and parte_id = $2`,
