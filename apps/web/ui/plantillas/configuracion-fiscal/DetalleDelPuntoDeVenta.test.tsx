@@ -340,12 +340,43 @@ describe("el cambio de ambiente y su ventana de confirmación (D-48)", () => {
       .toBeVisible();
     expect(document.body.textContent).not.toContain("FISCAL_SERIE_EN_CURSO");
     expect(router.refresh).not.toHaveBeenCalled();
+    // Otro rechazo (no el de ARCA sin el punto de venta) deja el botón disponible: la regla es solo la de ese aviso.
+    await expect.element(enLaVentana("Pasar a producción")).toBeEnabled();
     // Cancelar y volver a abrirla: el error anterior ya no está.
     tocar(enLaVentana("Cancelar"));
     await expect.element(dialogo()).not.toBeInTheDocument();
     tocar(pasarAProduccion());
     await expect.element(dialogo()).toBeVisible();
     expect(dialogo().element().textContent).not.toContain("en proceso");
+  });
+
+  it("ARCA no tiene el punto de venta (dueño, 15/12/2026): con el aviso a la vista, «Pasar a producción» queda deshabilitado; al cerrar y reabrir, vuelve", async () => {
+    cambiarAmbiente.mockResolvedValue({
+      ok: false,
+      error: errorDeCodigo("FISCAL_PUNTO_DE_VENTA_NO_HABILITADO_EN_ARCA"),
+    });
+    await render(pantalla());
+    tocar(pasarAProduccion());
+    await expect.element(dialogo()).toBeVisible();
+    tocar(enLaVentana("Pasar a producción"));
+    await expect
+      .element(
+        dialogo().getByText("ARCA no tiene este punto de venta para facturar por web services", {
+          exact: false,
+        }),
+      )
+      .toBeVisible();
+    await expect.element(enLaVentana("Pasar a producción")).toBeDisabled();
+    // Tocarlo igual no manda otro pedido.
+    tocar(enLaVentana("Pasar a producción"));
+    expect(cambiarAmbiente).toHaveBeenCalledTimes(1);
+    // Cerrar y volver a abrir la ventana se lleva el aviso y el botón vuelve (para reintentar después de darlo de alta en ARCA).
+    tocar(enLaVentana("Cancelar"));
+    await expect.element(dialogo()).not.toBeInTheDocument();
+    tocar(pasarAProduccion());
+    await expect.element(dialogo()).toBeVisible();
+    await expect.element(enLaVentana("Pasar a producción")).toBeEnabled();
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
   });
 
   it("versión desactualizada: avisa y recarga lo último", async () => {
