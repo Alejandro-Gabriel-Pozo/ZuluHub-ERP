@@ -14,6 +14,9 @@ import type { ProductoParaVender } from "../../../../../src/modulos/catalogo/pub
  *  - Dos o más platos «Van todos» → un lugar por plato, cada uno con su cantidad y una sola medida.
  */
 
+/** La ruta de «Nueva promoción»: se llega por la fila «Promociones» del menú de Catálogo. */
+export const RUTA_DE_NUEVA_PROMOCION = "/catalogo/promociones/nueva";
+
 /** La cantidad de un lugar: de 1 a 9 (`componente_cantidad_ck`; el servidor la vuelve a validar). */
 export const CANTIDAD_MINIMA = 1;
 export const CANTIDAD_MAXIMA = 9;

@@ -1,0 +1,182 @@
+"use client";
+
+import { useRef, useState } from "react";
+import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
+import { Boton } from "../../componentes/Boton.cliente";
+import { Campo } from "../../componentes/Campo";
+import { CampoImporte } from "../../componentes/CampoImporte";
+import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
+import { Pila } from "../../primitivas/Pila";
+import {
+  alternarMedida,
+  alternarPlato,
+  alternarSeccionEntera,
+  cambiarCantidadDeLaSeccion,
+  cambiarCantidadDelPlato,
+  estadoInicial,
+  fijarModo,
+  fijarOpcion,
+  pedidoDeLaPromocion,
+  resumenDeLaPromocion,
+  sePuedeGuardar,
+  type CartaParaArmar,
+  type EstadoDeLaPromocion,
+  type PedidoDePromocion,
+} from "./modelo-de-promocion";
+import estilos from "./PantallaDePromocion.module.css";
+import { ResumenDeLaPromocion } from "./ResumenDeLaPromocion";
+import { SeccionDeLaPromocion, type CambiosDeLaSeccion } from "./SeccionDeLaPromocion.cliente";
+import type { TextosDePromocion } from "./textos-de-promocion";
+
+/** Lo que devuelve la acción de servidor: el error ya traducido, o que quedó guardada (`yaExistia` si era un reintento). */
+export type ResultadoDeGuardarLaPromocion = Readonly<
+  { error: ErrorPublico } | { error: null; yaExistia: boolean }
+>;
+
+export type PropsDePantallaDePromocion = Readonly<{
+  carta: CartaParaArmar;
+  textos: TextosDePromocion;
+  /** La acción de servidor (`crearLaPromocionAccion`): la empresa y la persona no viajan, las decide el servidor. */
+  guardar: (pedido: PedidoDePromocion) => Promise<ResultadoDeGuardarLaPromocion>;
+}>;
+
+const nuevasClaves = () => ({
+  id: crypto.randomUUID(),
+  precioId: crypto.randomUUID(),
+  versionId: crypto.randomUUID(),
+});
+
+/**
+ * «Nueva promoción» (E8-T10; maqueta «Armar promoción por secciones», aprobada por el dueño el 15/12/2026): nombre, precio y «Qué lleva» por secciones, con «Así queda» al lado. Todo lo que
+ * la persona toca cambia un estado puro (`modelo-de-promocion.ts`) y «Guardar versión» manda el pedido armado con ese modelo. Qué es válido (que el plato exista y se venda, la medida sea suya,
+ * los topes) y quién puede lo decide el servidor al guardar: acá solo se frena lo que no tiene sentido mandar (sin nombre, sin precio, sin nada marcado o con una medida sin tocar). Repetir
+ * «Guardar versión» (clic doble, reintento) no duplica: los tres identificadores del pedido se generan una vez por promoción y el servidor devuelve la ya creada; el segundo toque mientras se
+ * envía se ignora. Al guardar bien la pantalla queda en blanco para cargar otra.
+ */
+export function PantallaDePromocion({ carta, textos, guardar }: PropsDePantallaDePromocion) {
+  const [estado, setEstado] = useState<EstadoDeLaPromocion>(estadoInicial);
+  const [abiertas, setAbiertas] = useState<ReadonlySet<string>>(new Set());
+  const [claves, setClaves] = useState(nuevasClaves);
+  const [error, setError] = useState<ErrorPublico | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  /** El segundo toque no manda un segundo envío: el estado se actualiza después del toque, la marca no. */
+  const enCurso = useRef(false);
+
+  const cambios: CambiosDeLaSeccion = {
+    alternarEntera: (s) => {
+      setEstado((e) => alternarSeccionEntera(e, carta, s));
+    },
+    alternarPlato: (s, p) => {
+      setEstado((e) => alternarPlato(e, carta, s, p));
+    },
+    fijarModo: (s, m) => {
+      setEstado((e) => fijarModo(e, s, m));
+    },
+    cantidadDeLaSeccion: (s, d) => {
+      setEstado((e) => cambiarCantidadDeLaSeccion(e, s, d));
+    },
+    cantidadDelPlato: (s, p, d) => {
+      setEstado((e) => cambiarCantidadDelPlato(e, s, p, d));
+    },
+    alternarMedida: (s, p, m) => {
+      setEstado((e) => alternarMedida(e, carta, s, p, m));
+    },
+    fijarOpcion: (s, p, g, o) => {
+      setEstado((e) => fijarOpcion(e, s, p, g, o));
+    },
+  };
+
+  const alAbrir = (seccionId: string) => {
+    setAbiertas((actuales) => {
+      const nuevas = new Set(actuales);
+      if (!nuevas.delete(seccionId)) nuevas.add(seccionId);
+      return nuevas;
+    });
+  };
+
+  const guardable = sePuedeGuardar(estado, carta);
+
+  const enviar = async () => {
+    if (enCurso.current || !guardable) return;
+    enCurso.current = true;
+    setEnviando(true);
+    setError(null);
+    try {
+      const r = await guardar(pedidoDeLaPromocion(estado, carta, claves));
+      if (r.error !== null) {
+        setError(r.error);
+        return;
+      }
+      setEstado(estadoInicial());
+      setAbiertas(new Set());
+      setClaves(nuevasClaves());
+    } finally {
+      enCurso.current = false;
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <form
+      onSubmit={(evento) => {
+        evento.preventDefault();
+        void enviar();
+      }}
+    >
+      <div className={estilos["escena"]}>
+        <section className={estilos["panel"]} aria-labelledby="promocion-que-lleva">
+          <div className={estilos["datos"]}>
+            <Campo
+              dato="nombre-de-producto"
+              etiqueta={textos.nombre}
+              autoComplete="off"
+              valor={estado.nombre}
+              alCambiar={(nombre) => {
+                setEstado((e) => ({ ...e, nombre }));
+              }}
+              deshabilitado={enviando}
+            />
+            <CampoImporte
+              dato="precio-de-venta-de-producto"
+              etiqueta={textos.precio}
+              valor={estado.precio}
+              alCambiar={(precio) => {
+                setEstado((e) => ({ ...e, precio }));
+              }}
+              deshabilitado={enviando}
+            />
+          </div>
+          <h2 id="promocion-que-lleva">{textos.queLleva}</h2>
+          <ul className={estilos["lista"]}>
+            {carta.secciones.map((s) => (
+              <SeccionDeLaPromocion
+                key={s.id}
+                seccion={s}
+                estado={estado}
+                carta={carta}
+                textos={textos}
+                abierta={abiertas.has(s.id)}
+                alAbrir={alAbrir}
+                cambios={cambios}
+                deshabilitado={enviando}
+              />
+            ))}
+          </ul>
+        </section>
+        <aside
+          className={`${estilos["panel"]} ${estilos["resumen"]}`}
+          aria-labelledby="promocion-asi-queda"
+        >
+          <Pila separacion={3}>
+            <h2 id="promocion-asi-queda">{textos.asiQueda}</h2>
+            <ResumenDeLaPromocion textos={textos} renglones={resumenDeLaPromocion(estado, carta)} />
+            {error === null ? null : <ErrorDeRespuesta error={error} />}
+            <Boton tipo="submit" ancho="completo" enviando={enviando} deshabilitado={!guardable}>
+              {textos.guardarVersion}
+            </Boton>
+          </Pila>
+        </aside>
+      </div>
+    </form>
+  );
+}

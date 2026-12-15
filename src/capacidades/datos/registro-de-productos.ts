@@ -45,6 +45,13 @@ const CLASIFICACION_PROPOSITO = (para: string): Proposito => ({
   fuente:
     "Pedernal-docs/11-especificaciones/pantallas-de-catalogo-restante-inventario.md §2.5 (Clasificación), la maqueta aprobada el 12/11/2026 (`clasificacion.html`, carpeta de prototipos de Pedernal-docs 10-ux-ui) y 11-especificaciones/decisiones-del-dueno-2026-11.md (filas del 12/11 y 13/11/2026: árbol departamento → categoría de hasta 4 niveles; el cambio de un producto rige solo desde ahora)",
 });
+const PANTALLA_DE_PROMOCION = "apps/web/ui/plantillas/promociones/PantallaDePromocion.cliente.tsx";
+const SECCION_DE_PROMOCION = "apps/web/ui/plantillas/promociones/SeccionDeLaPromocion.cliente.tsx";
+const PROMOCION_PROPOSITO = (para: string): Proposito => ({
+  para,
+  fuente:
+    "la maqueta «Armar promoción por secciones» (aprobada por el dueño el 15/12/2026, vía Padre: «Aprobada la maqueta de promociones»; DEC-CAT-061) y 11-especificaciones/e8-combos-especificacion.md (`crearConjunto`, permisos `productos.crear` y `productos.cambiar_precio`)",
+});
 const FORMULARIO_DE_SECCION_DE_CARTA =
   "apps/web/ui/plantillas/catalogo/FormularioDeSeccionDeCarta.cliente.tsx";
 
@@ -113,8 +120,11 @@ export const DATOS_DE_PRODUCTOS = {
         "Nombre de un producto en su ficha de datos (obligatorio, único por empresa).",
       ),
       ALTA_PROPOSITO("Nombre de un producto nuevo en el alta (obligatorio, único por empresa)."),
+      PROMOCION_PROPOSITO(
+        "Nombre de una promoción nueva (un combo, que es un producto) en «Nueva promoción» (obligatorio, único por empresa).",
+      ),
     ],
-    consumidores: [FICHA_DE_PRODUCTO, ALTA_DE_PRODUCTO, ALTA_RAPIDA],
+    consumidores: [FICHA_DE_PRODUCTO, ALTA_DE_PRODUCTO, ALTA_RAPIDA, PANTALLA_DE_PROMOCION],
     ponerPor: ["productos.editar", "productos.crear"],
     requiere: REQUIERE_CATALOGO,
   },
@@ -239,9 +249,39 @@ export const DATOS_DE_PRODUCTOS = {
         fuente:
           "Pedernal-docs/11-especificaciones/fichas-de-modulo/a1-productos-y-precios.md §2 (`cambiarPrecio`) y §5 (dinero en texto decimal, ADR-006) y la maqueta aprobada el 12/11/2026 (`productos.html`, solapa «Precios», carpeta de prototipos de Pedernal-docs 10-ux-ui)",
       },
+      PROMOCION_PROPOSITO(
+        "Precio de una promoción nueva, IVA incluido, para toda la empresa, en «Nueva promoción» (el precio de venta del combo; no depende de lo que lleva).",
+      ),
     ],
-    consumidores: ["apps/web/ui/plantillas/catalogo/FormularioDePrecioDeProducto.cliente.tsx"],
+    consumidores: [
+      "apps/web/ui/plantillas/catalogo/FormularioDePrecioDeProducto.cliente.tsx",
+      PANTALLA_DE_PROMOCION,
+    ],
     ponerPor: ["productos.cambiar_precio"],
+    requiere: REQUIERE_CATALOGO,
+  },
+  "seccion-de-la-promocion": {
+    // Un sí o un no: «esta sección entera va en la promoción». El lugar que se guarda es «a elegir» sin lista de platos; las reglas son las de `conjuntos.ts` (el servidor decide).
+    ficha: "src/modulos/catalogo/dominio/conjuntos.ts",
+    propositos: [
+      PROMOCION_PROPOSITO(
+        "Marcar una sección de la carta entera como parte de una promoción nueva («Toda la sección»): el cliente elige entre sus platos que no tienen medidas.",
+      ),
+    ],
+    consumidores: [SECCION_DE_PROMOCION],
+    ponerPor: ["productos.crear"],
+    requiere: REQUIERE_CATALOGO,
+  },
+  "plato-de-la-promocion": {
+    // Un sí o un no: «este plato va en la promoción». Con su medida, sus opciones y su cantidad (botones, no campos de texto).
+    ficha: "src/modulos/catalogo/dominio/conjuntos.ts",
+    propositos: [
+      PROMOCION_PROPOSITO(
+        "Marcar un plato de una sección como parte de una promoción nueva: va siempre si es el único marcado de su sección, o entra a elegir o a llevar según el modo de la sección.",
+      ),
+    ],
+    consumidores: [SECCION_DE_PROMOCION],
+    ponerPor: ["productos.crear"],
     requiere: REQUIERE_CATALOGO,
   },
   "nombre-de-nodo-de-clasificacion": {
