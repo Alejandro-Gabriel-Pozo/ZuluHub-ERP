@@ -50,7 +50,8 @@ export const DECLARACIONES_DE_COBRANZA_A_CUENTA = {
   },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;
 
-/** T1b-2a: la vista previa del reparto (solo lectura) la ve quien puede cobrar a cuenta. */
+/** T1b-2a: la vista previa del reparto (solo lectura) la ve quien puede cobrar a cuenta; el saldo a favor, quien ve la cuenta. */
 export const DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA = {
   previsualizarCobranzaACuenta: { accion: "cuenta_corriente.cobrar_a_cuenta" },
+  saldoAFavorDelCliente: { accion: "cuenta_corriente.ver" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

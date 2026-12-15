@@ -17,10 +17,8 @@ const texto = <T extends string>(
 
 export const TEXTOS_DE_COBRO_A_CUENTA = {
   "cuenta_corriente.cobro.titulo": texto("Cobrar un ticket a cuenta"),
-  "cuenta_corriente.cobro.nota": texto(
-    "Cobro por el total del ticket. El cobro parcial y el de varias ventas juntas todavía no están.",
-    { largoMaximo: 120 },
-  ),
+  // T1b-2 (DEC-CCL-016): se retira «El cobro parcial y el de varias ventas juntas todavía no están.»: ya están, en «Cobrar a cuenta».
+  "cuenta_corriente.cobro.nota": texto("Cobro por el total del ticket.", { largoMaximo: 120 }),
   "cuenta_corriente.cobro.ticket_valor": texto(
     "{n} · {canal} · {fecha}",
     {

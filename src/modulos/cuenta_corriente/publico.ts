@@ -117,6 +117,10 @@ export type {
   VistaPreviaDeLaCobranza,
 } from "./casos-de-uso/previsualizar-cobranza-a-cuenta";
 export type {
+  ErrorAlVerSaldoAFavor,
+  SaldoAFavorDelCliente,
+} from "./casos-de-uso/saldo-a-favor-del-cliente";
+export type {
   EntradaDeCobrarACuenta,
   SalidaDeCobrarACuenta,
   ErrorAlCobrarACuenta,
