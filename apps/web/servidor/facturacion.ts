@@ -7,7 +7,6 @@ import {
   cambiarAmbienteDePuntoDeVenta,
   clavesDeLaValidacionInicial,
   descartarComprobante,
-  diagnosticarActivacion,
   emitirFactura,
   emitirNotaDeCredito,
   emitirNotaDeDebito,
@@ -19,6 +18,7 @@ import {
   type DependenciasDeFacturacionWeb,
   type DetalleParaLaPantalla,
 } from "../../../src/composicion/facturacion-web";
+import { diagnosticarActivacion } from "../../../src/composicion/activar-facturacion-web";
 import {
   discriminaIvaAlEmitir,
   listarPuntosDeVentaParaEmitir,

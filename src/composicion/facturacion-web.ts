@@ -12,7 +12,6 @@ import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { accionDeWeb } from "./accion-de-web";
 import {
   entradaDeCambiarAmbiente,
-  entradaDeDiagnosticarActivacion,
   entradaDeDescartar,
   entradaDeFactura,
   entradaDeListar,
@@ -201,59 +200,6 @@ export function cambiarAmbienteDePuntoDeVenta(
     entradaDeCambiarAmbiente,
     (entrada) => d.casosDeUso().cambiarAmbienteDePuntoDeVenta(contexto, entrada),
     (s) => ({ yaEstaba: s.yaEstaba }),
-  );
-}
-
-/** Un paso de «Activar facturación» tal como lo ve la pantalla: solo nombres (ningún texto de ARCA, credencial ni certificado). */
-export type PasoDeActivacionParaLaPantalla = Readonly<{
-  paso: "CERTIFICADO" | "SERVICIO" | "PUNTO_DE_VENTA";
-  estado: "LISTO" | "FALLA" | "PENDIENTE";
-  motivo:
-    | "CERTIFICADO_FALTANTE"
-    | "CERTIFICADO_VENCIDO"
-    | "CERTIFICADO_NO_SIRVE"
-    | "CUIT_NO_REPRESENTADA"
-    | "SERVICIO_NO_AUTORIZADO"
-    | "SIN_PUNTOS_DE_VENTA"
-    | "NO_FIGURA"
-    | "REPETIDO"
-    | "DADO_DE_BAJA"
-    | "BLOQUEADO"
-    | "SOLO_CAEA"
-    | null;
-}>;
-
-export type DiagnosticoDeActivacionParaLaPantalla = Readonly<{
-  numero: number;
-  pasos: readonly PasoDeActivacionParaLaPantalla[];
-  arcaNoResponde: boolean;
-  puedePasar: boolean;
-  condicion: "MONOTRIBUTO" | "RESPONSABLE_INSCRIPTO" | "OTRA" | "SIN_DATO";
-  numerosDeArcaParaUsar: readonly number[];
-}>;
-
-/**
- * «Activar facturación» (DEC-FIS-049): los tres pasos de un punto de venta de pruebas, de solo lectura. El `puntoDeVentaId` es lo único que
- * viaja del navegador; el servidor valida permiso y empresa. Solo estados y motivos con nombre: ninguna credencial de acceso, certificado ni texto de ARCA.
- */
-export function diagnosticarActivacion(
-  d: DependenciasDeFacturacionWeb,
-  contexto: ContextoOperativo,
-  crudo: unknown,
-): Promise<Respuesta<DiagnosticoDeActivacionParaLaPantalla>> {
-  return accion(
-    d,
-    crudo,
-    entradaDeDiagnosticarActivacion,
-    (entrada) => d.casosDeUso().diagnosticarActivacion(contexto, entrada),
-    (s) => ({
-      numero: s.numero,
-      pasos: s.pasos.map((p) => ({ paso: p.paso, estado: p.estado, motivo: p.motivo })),
-      arcaNoResponde: s.arcaNoResponde,
-      puedePasar: s.puedePasar,
-      condicion: s.condicion,
-      numerosDeArcaParaUsar: [...s.numerosDeArcaParaUsar],
-    }),
   );
 }
 
