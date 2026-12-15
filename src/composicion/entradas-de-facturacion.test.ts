@@ -235,10 +235,9 @@ describe("entradaDeFactura: la condición de venta (DEC-FIS-045)", () => {
       factura({ condicionDeVenta: "CONTADO" }),
       factura({ condicionDeVenta: nueve }),
     ]) {
-      expect(mal(entradaDeFactura(pedido)).error).toMatchObject({
-        codigo: "FISCAL_DATOS_INVALIDOS",
-        campo: expect.stringMatching(/^condicionDeVenta/),
-      });
+      const error = mal(entradaDeFactura(pedido)).error as { codigo: string; campo?: string };
+      expect(error.codigo).toBe("FISCAL_DATOS_INVALIDOS");
+      expect(error.campo?.startsWith("condicionDeVenta"), JSON.stringify(error)).toBe(true);
     }
   });
 });
