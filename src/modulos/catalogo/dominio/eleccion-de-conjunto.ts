@@ -90,7 +90,7 @@ export function resolverElecciones(
       }
       if (e.productoId === null) return err({ error: "ELECCION_INCOMPLETA", posicion, unidad });
       const plato =
-        lugar.platos.length === 0
+        lugar.platos.length === 0 && lugar.tipo === "ELECCION_EN_SECCION"
           ? { varianteOpcionId: null, opcionIds: [], medidas: [] }
           : lugar.platos.find((p) => p.productoId === e.productoId);
       if (plato === undefined) return invalida;

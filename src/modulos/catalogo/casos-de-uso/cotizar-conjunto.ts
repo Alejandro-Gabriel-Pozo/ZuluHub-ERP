@@ -130,10 +130,10 @@ async function cotizarUnidad(
   const { posicion, unidad } = u;
   const noDisponible = (causa: ErrorDeCotizacion | "NO_SE_VENDE_POR_UNIDAD") =>
     err({ error: "COMPONENTE_NO_DISPONIBLE" as const, posicion, unidad, causa });
-  if (u.lugar.tipo === "ELECCION_EN_SECCION") {
+  if (u.lugar.tipo !== "FIJO") {
     const c = await candidato(tx, entrada, u.productoId);
     const elegible = elegiblesDeLugar(
-      u.lugar.seccionDeCartaId,
+      u.lugar.tipo === "ELECCION_EN_SECCION" ? u.lugar.seccionDeCartaId : null,
       u.lugar.platos,
       c === null ? [] : [c],
     ).some((e) => e.productoId === u.productoId && e.varianteOpcionId === u.varianteOpcionId);

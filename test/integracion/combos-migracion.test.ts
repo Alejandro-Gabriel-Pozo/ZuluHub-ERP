@@ -864,6 +864,10 @@ describe.skipIf(base === null)("migración 0181: combos (SQL directo)", () => {
     // 0189 (medidas de un plato del combo) apunta al plato de la lista: se revierte antes y se vuelve a aplicar después.
     const REVERSION_DE_0189 = "reversiones/0189_revertir_medidas_de_un_plato_del_combo.sql";
     const MIGRACION_0189 = "0189_medidas_de_un_plato_del_combo.sql";
+    // 0190 (lugares con platos de varias secciones) reemplaza cuerpos de 0189: se revierte antes que 0189 y se vuelve a aplicar después.
+    const REVERSION_DE_0190 =
+      "reversiones/0190_revertir_lugares_con_platos_de_varias_secciones.sql";
+    const MIGRACION_0190 = "0190_lugares_con_platos_de_varias_secciones.sql";
     const FUNCIONES = [
       "conjunto_version_validar_alta",
       "conjunto_componente_validar_alta",
@@ -911,6 +915,7 @@ describe.skipIf(base === null)("migración 0181: combos (SQL directo)", () => {
         const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
         const leer = (archivo: string) => readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
+        await c.query(await leer(REVERSION_DE_0190));
         await c.query(await leer(REVERSION_DE_0189));
         await c.query(reversion);
         const sin = JSON.parse(await foto(c)) as unknown[][];
@@ -926,6 +931,7 @@ describe.skipIf(base === null)("migración 0181: combos (SQL directo)", () => {
         );
         await c.query(migracion);
         await c.query(await leer(MIGRACION_0189));
+        await c.query(await leer(MIGRACION_0190));
         expect(await foto(c)).toBe(con);
       } finally {
         await c.end();
