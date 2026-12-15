@@ -84,7 +84,6 @@ describe.skipIf(base === null)("recorrido: la caja lista sin ayuda", () => {
   const cobrarUnaMedialuna = async (medio: string, cuenta: string | null) => {
     await ir("/ventas/venta-rapida");
     await pagina.getByRole("button", { name: /^Medialuna/ }).click();
-    await pagina.getByRole("button", { name: "Agregar" }).click();
     await expect.poll(() => pagina.locator("[data-total]").innerText()).toBe("$ 800,00");
     await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
     await pagina.getByRole("heading", { name: "Cobro", level: 2 }).waitFor();
@@ -216,7 +215,6 @@ describe.skipIf(base === null)("recorrido: la caja lista sin ayuda", () => {
     await pagina.getByText("Abierta").first().waitFor({ timeout: 30_000 });
     await ir("/ventas/venta-rapida");
     await pagina.getByRole("button", { name: /^Medialuna/ }).click();
-    await pagina.getByRole("button", { name: "Agregar" }).click();
     await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
     await pagina.getByRole("heading", { name: "Cobro", level: 2 }).waitFor();
     await pagina

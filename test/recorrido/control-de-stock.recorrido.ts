@@ -205,7 +205,6 @@ describe.skipIf(base === null || !stockAbierto)(
       await pagina.goto(`${mundo.url}/ventas/venta-rapida`);
       await pagina.waitForLoadState("networkidle");
       await pagina.getByRole("button", { name: /^Gaseosa/ }).click();
-      await pagina.getByRole("button", { name: "Agregar" }).click();
       await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
       await pagina.getByRole("heading", { name: "Cobro", level: 2 }).waitFor();
       // Pasada la espera de apertura del cobro (500 ms), «Cobrar» manda el pedido.

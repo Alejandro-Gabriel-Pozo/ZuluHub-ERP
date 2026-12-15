@@ -114,7 +114,6 @@ describe.skipIf(base === null)(
     it("arma la cuenta y abre la vista de cobro con el total del servidor, el efectivo y «Cobro completo»", async () => {
       await ir("/ventas/venta-rapida");
       await pagina.getByRole("button", { name: /^Medialuna/ }).click();
-      await pagina.getByRole("button", { name: "Agregar" }).click();
       await expect.poll(() => pagina.locator("[data-total]").innerText()).toBe("$ 800,00");
       await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
       await pagina.getByRole("heading", { name: "Cobro", level: 2 }).waitFor();

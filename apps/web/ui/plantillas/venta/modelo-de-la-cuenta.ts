@@ -67,6 +67,23 @@ export const cambiarCantidad = (
   cantidad: number,
 ): readonly LineaDeLaVenta[] => cuenta.map((l) => (l.clave === clave ? { ...l, cantidad } : l));
 
+/**
+ * «Sumar uno» y «Restar uno» de una línea por unidad (DEC-VEN-111): mueven la cantidad de a un paso, con el tope de siempre (9999) y sin bajar de un paso (para sacarla está «Quitar»). Suben `revision`
+ * para que el campo de cantidad de la línea, si lo hay, muestre la nueva. Una clave que no está no cambia nada.
+ */
+export const moverCantidad = (
+  cuenta: readonly LineaDeLaVenta[],
+  clave: string,
+  paso: number,
+  sentido: 1 | -1,
+): readonly LineaDeLaVenta[] =>
+  cuenta.map((l) => {
+    if (l.clave !== clave) return l;
+    const cantidad =
+      sentido === 1 ? sumarCantidades(l.cantidad, paso) : Math.max(l.cantidad - paso, paso);
+    return cantidad === l.cantidad ? l : { ...l, cantidad, revision: l.revision + 1 };
+  });
+
 /** Quita una línea de la cuenta. */
 export const quitarDeLaCuenta = (
   cuenta: readonly LineaDeLaVenta[],

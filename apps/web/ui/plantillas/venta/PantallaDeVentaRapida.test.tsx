@@ -25,7 +25,25 @@ const base = {
 } as const;
 
 const productos: readonly ProductoDeLaVenta[] = [
+  // Simple (sin medida ni opciones, por unidad): un toque lo suma a la cuenta, sin hoja (DEC-VEN-111).
   { ...base, id: "medialuna", nombre: "Medialuna", precio: { tipo: "BASE", importe: "800.00" } },
+  // Con un adicional opcional: pasa por la hoja, y «Agregar» vale de entrada (lo que antes probaba la medialuna).
+  {
+    ...base,
+    id: "torta",
+    nombre: "Torta",
+    precio: { tipo: "BASE", importe: "1500.00" },
+    grupos: [
+      {
+        id: "extras-torta",
+        clase: "ADICIONAL",
+        nombre: "Extras",
+        obligatorio: false,
+        admiteVarias: true,
+        opciones: [{ id: "crema", nombre: "Crema", recargo: "300.00" }],
+      },
+    ],
+  },
   {
     ...base,
     id: "latte",
@@ -257,25 +275,33 @@ describe("VentaRapida: lo que se ve", () => {
 });
 
 describe("VentaRapida: la hoja y la cuenta", () => {
-  it("un producto simple: toca, «Agregar» ya vale con 1 y la cuenta se cotiza en el servidor", async () => {
+  it("un producto simple: UN toque lo suma a la cuenta, sin hoja, y la cuenta se cotiza en el servidor (DEC-VEN-111)", async () => {
     const cotizar = await pantalla();
     await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
-    const hoja = page.getByRole("dialog", { name: "Medialuna" });
-    await expect.element(hoja).toBeVisible();
-    await expect.element(botonAgregar()).toBeEnabled();
-    await agregarEnLaHoja();
     await expect.element(page.getByText("Agregado · Medialuna")).toBeVisible();
+    expect(page.getByRole("dialog", { name: "Medialuna" }).elements()).toHaveLength(0);
     await expect.poll(textoDelTotal).toBe("$ 7.777,00");
     expect(ultimoPedido(cotizar)).toEqual({
       lineas: [{ productoId: "medialuna", opcionIds: [], cantidad: "1" }],
     });
+    expect(cotizar).toHaveBeenCalledTimes(1); // solo la cuenta: no hubo hoja
+  });
+
+  it("DOBLE TOQUE en un producto simple: dos unidades en UNA línea (cada toque es un producto, a propósito)", async () => {
+    const cotizar = await pantalla();
+    const tarjeta = page.getByRole("button", { name: /Medialuna/ });
+    tocar(tarjeta);
+    tocar(tarjeta);
+    await expect
+      .poll(() => ultimoPedido(cotizar)?.lineas)
+      .toEqual([{ productoId: "medialuna", opcionIds: [], cantidad: "2" }]);
+    await expect.element(page.getByRole("button", { name: "Ver cuenta 1" })).toBeVisible();
   });
 
   it("el total NUNCA es una cuenta del navegador: sin respuesta del servidor no hay total", async () => {
     const pendiente = diferida<Respuesta<CotizacionDeLaVenta>>();
     await pantalla(vi.fn(() => pendiente.promesa));
     await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
-    await agregarEnLaHoja();
     expect(textoDelTotal()).toBe("");
     await expect.element(total()).toHaveAttribute("aria-busy", "true");
     pendiente.resolver(ok(cotizacion("123456.00", ["123456.00"])));
@@ -286,18 +312,16 @@ describe("VentaRapida: la hoja y la cuenta", () => {
     const primera = diferida<Respuesta<CotizacionDeLaVenta>>();
     const segunda = diferida<Respuesta<CotizacionDeLaVenta>>();
     const inmediata = () => Promise.resolve(ok(cotizacion("1.00", ["1.00"])));
-    // Orden de las llamadas: 1) la hoja de la medialuna, 2) la cuenta con la medialuna (la que llega tarde), 3) la hoja de la milanesa, 4) la cuenta con las dos (la vigente).
-    const respuestas = [inmediata, () => primera.promesa, inmediata, () => segunda.promesa];
+    // Orden de las llamadas: 1) la cuenta con la medialuna (la que llega tarde; un toque, sin hoja), 2) la hoja de la milanesa, 3) la cuenta con las dos (la vigente).
+    const respuestas = [() => primera.promesa, inmediata, () => segunda.promesa];
     const cotizar = vi.fn(() => (respuestas.shift() ?? inmediata)());
     await pantalla(cotizar);
     await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
-    await agregarEnLaHoja();
-    await expect.poll(() => cotizar.mock.calls.length).toBe(2);
-    await new Promise((r) => setTimeout(r, 600)); // pasa la espera tras cerrar la hoja
+    await expect.poll(() => cotizar.mock.calls.length).toBe(1);
     await userEvent.click(page.getByRole("button", { name: /Milanesa/ }));
     await userEvent.click(page.getByRole("radio", { name: /Pollo/ }));
     await agregarEnLaHoja();
-    await expect.poll(() => cotizar.mock.calls.length).toBe(4);
+    await expect.poll(() => cotizar.mock.calls.length).toBe(3);
     segunda.resolver(ok(cotizacion("2000.00", ["1.00", "1999.00"])));
     await expect.poll(textoDelTotal).toBe("$ 2.000,00");
     primera.resolver(ok(cotizacion("1.00", ["1.00"])));
@@ -373,7 +397,7 @@ describe("VentaRapida: la hoja y la cuenta", () => {
 
   it("un número del 1 al 6 elige la cantidad de un producto por unidad", async () => {
     const cotizar = await pantalla();
-    await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
+    await userEvent.click(page.getByRole("button", { name: /Torta/ }));
     await userEvent.click(page.getByRole("button", { name: "3", exact: true }));
     await agregarEnLaHoja();
     await expect.poll(textoDelTotal).toBe("$ 7.777,00");
@@ -382,7 +406,7 @@ describe("VentaRapida: la hoja y la cuenta", () => {
 
   it("DOBLE TOQUE en «Agregar»: la línea se agrega una sola vez", async () => {
     const cotizar = await pantalla();
-    await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
+    await userEvent.click(page.getByRole("button", { name: /Torta/ }));
     const agregar = botonAgregar();
     await expect.element(agregar).toBeEnabled();
     tocar(agregar);
@@ -392,15 +416,15 @@ describe("VentaRapida: la hoja y la cuenta", () => {
     // Dos pedidos en total: el de la hoja (el importe de «Agregar · $ …») y el de la cuenta. Una línea agregada dos veces pediría un tercero, con cantidad 2.
     expect(cotizar).toHaveBeenCalledTimes(2);
     expect(ultimoPedido(cotizar)?.lineas).toEqual([
-      { productoId: "medialuna", opcionIds: [], cantidad: "1" },
+      { productoId: "torta", opcionIds: [], cantidad: "1" },
     ]);
   });
 
-  it("DOBLE TOQUE en un producto: la hoja se abre una vez y un segundo toque tras cerrar se ignora", async () => {
+  it("DOBLE TOQUE en un producto que pasa por la hoja: la hoja se abre una vez y un segundo toque tras cerrar se ignora", async () => {
     await pantalla();
-    const tarjeta = page.getByRole("button", { name: /Medialuna/ });
+    const tarjeta = page.getByRole("button", { name: /Torta/ });
     tocar(tarjeta);
-    await expect.element(page.getByRole("dialog", { name: "Medialuna" })).toBeVisible();
+    await expect.element(page.getByRole("dialog", { name: "Torta" })).toBeVisible();
     await userEvent.click(page.getByRole("button", { name: "Cancelar" }));
     tocar(tarjeta); // cae dentro de los 500 ms de espera
     await new Promise((r) => setTimeout(r, 100));
@@ -412,25 +436,25 @@ describe("VentaRapida: la hoja y la cuenta", () => {
     ).toHaveLength(0);
     await new Promise((r) => setTimeout(r, 550));
     tocar(tarjeta);
-    await expect.element(page.getByRole("dialog", { name: "Medialuna" })).toBeVisible();
+    await expect.element(page.getByRole("dialog", { name: "Torta" })).toBeVisible();
   });
 
   it("agregar lo mismo dos veces suma la cantidad en una sola línea", async () => {
     const cotizar = await pantalla();
-    await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
+    await userEvent.click(page.getByRole("button", { name: /Torta/ }));
     await agregarEnLaHoja();
     await new Promise((r) => setTimeout(r, 600));
-    await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
+    await userEvent.click(page.getByRole("button", { name: /Torta/ }));
     await userEvent.click(page.getByRole("button", { name: "2", exact: true }));
     await agregarEnLaHoja();
     await expect.poll(() => ultimoPedido(cotizar)?.lineas[0]?.["cantidad"]).toBe("3");
     expect(ultimoPedido(cotizar)?.lineas).toEqual([
-      { productoId: "medialuna", opcionIds: [], cantidad: "3" },
+      { productoId: "torta", opcionIds: [], cantidad: "3" },
     ]);
     await expect.element(page.getByRole("button", { name: "Ver cuenta 1" })).toBeVisible();
   });
 
-  it("la cuenta: importes del servidor, cantidad que se corrige escribiendo y «Quitar»", async () => {
+  it("la cuenta: importes del servidor, «−» y «+» en la línea por unidad, cantidad que se escribe en la de peso y «Quitar»", async () => {
     const cotizar = vi.fn((pedido: { lineas: readonly { cantidad: string }[] }) =>
       Promise.resolve(
         ok(
@@ -443,8 +467,6 @@ describe("VentaRapida: la hoja y la cuenta", () => {
     );
     await pantalla(cotizar as never);
     await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
-    await agregarEnLaHoja();
-    await new Promise((r) => setTimeout(r, 600));
     await userEvent.click(page.getByRole("button", { name: /Queso cremoso/ }));
     await userEvent.fill(page.getByRole("textbox", { name: "Cantidad" }), "0,5");
     await agregarEnLaHoja();
@@ -452,10 +474,20 @@ describe("VentaRapida: la hoja y la cuenta", () => {
     await expect.element(page.getByText("$ 1.000,00", { exact: true })).toBeVisible();
     await expect.element(page.getByText("$ 2.000,00", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Los precios incluyen IVA.")).toBeVisible();
+    // La medialuna (por unidad): «−» no baja de uno; «+» suma uno.
+    const restar = page.getByRole("button", { name: "Restar uno" });
+    const sumar = page.getByRole("button", { name: "Sumar uno" });
+    await expect.element(restar).toBeDisabled();
+    await userEvent.click(sumar);
+    await userEvent.click(sumar);
+    await expect.poll(() => ultimoPedido(cotizar as never)?.lineas[0]?.["cantidad"]).toBe("3");
+    await userEvent.click(restar);
+    await expect.poll(() => ultimoPedido(cotizar as never)?.lineas[0]?.["cantidad"]).toBe("2");
+    expect(ultimoPedido(cotizar as never)?.lineas[0]).toMatchObject({ productoId: "medialuna" });
+    // El queso (por peso) se corrige escribiendo; lo no válido no se manda.
     const campos = page.getByRole("textbox", { name: "Cantidad" });
     await userEvent.fill(campos.first(), "4");
-    await expect.poll(() => ultimoPedido(cotizar as never)?.lineas[0]?.["cantidad"]).toBe("4");
-    expect(ultimoPedido(cotizar as never)?.lineas[0]).toMatchObject({ productoId: "medialuna" });
+    await expect.poll(() => ultimoPedido(cotizar as never)?.lineas[1]?.["cantidad"]).toBe("4");
     const pedidos = cotizar.mock.calls.length;
     await userEvent.fill(campos.first(), "0");
     await expect.element(page.getByText("Cantidad no válida")).toBeVisible();
@@ -483,7 +515,6 @@ describe("VentaRapida: la hoja y la cuenta", () => {
       vi.fn(() => Promise.resolve({ ok: false, error } as Respuesta<CotizacionDeLaVenta>)),
     );
     await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
-    await agregarEnLaHoja();
     await userEvent.click(page.getByRole("button", { name: /Ver cuenta/ }));
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     expect(textoDelTotal()).toBe("");
@@ -491,16 +522,13 @@ describe("VentaRapida: la hoja y la cuenta", () => {
 
   it("un corte de red al cotizar sale como el genérico y no deja un total viejo", async () => {
     const bien = () => Promise.resolve(ok(cotizacion("800.00", ["800.00"])));
-    // Orden de las llamadas: 1) la hoja, 2) la cuenta (bien), 3) la hoja otra vez, 4) la cuenta con más cantidad (se corta la red).
-    const respuestas = [bien, bien, bien, () => Promise.reject(new Error("red"))];
+    // Orden de las llamadas: 1) la cuenta (bien), 2) la cuenta con una más (se corta la red). Un producto simple no pasa por la hoja.
+    const respuestas = [bien, () => Promise.reject(new Error("red"))];
     const cotizar = vi.fn(() => (respuestas.shift() ?? bien)());
     await pantalla(cotizar);
     await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
-    await agregarEnLaHoja();
     await expect.poll(textoDelTotal).toBe("$ 800,00");
-    await new Promise((r) => setTimeout(r, 600));
     await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
-    await agregarEnLaHoja();
     await userEvent.click(page.getByRole("button", { name: /Ver cuenta/ }));
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     expect(textoDelTotal()).toBe("");
@@ -554,10 +582,10 @@ describe("VentaRapida: la hoja y la cuenta", () => {
     const cotizar = await pantalla(
       vi.fn(() => Promise.resolve(ok(cotizacion("1200.00", ["1200.00"])))),
     );
-    await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
+    await userEvent.click(page.getByRole("button", { name: /Torta/ }));
     await expect.element(page.getByRole("button", { name: "Agregar · $ 1.200,00" })).toBeEnabled();
     expect(ultimoPedido(cotizar)).toEqual({
-      lineas: [{ productoId: "medialuna", opcionIds: [], cantidad: "1" }],
+      lineas: [{ productoId: "torta", opcionIds: [], cantidad: "1" }],
     });
   });
 
@@ -579,10 +607,10 @@ describe("VentaRapida: la hoja y la cuenta", () => {
         (respuestas.shift() ?? (() => Promise.resolve(ok(cotizacion("800.00", ["800.00"])))))(),
       ),
     );
-    await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
+    await userEvent.click(page.getByRole("button", { name: /Torta/ }));
     await expect.element(page.getByRole("button", { name: "Agregar", exact: true })).toBeEnabled();
     await agregarEnLaHoja();
-    await expect.element(page.getByText("Agregado · Medialuna")).toBeVisible();
+    await expect.element(page.getByText("Agregado · Torta")).toBeVisible();
   });
 
   it("una respuesta tardía de una elección anterior se descarta: el botón muestra el importe de la elección actual", async () => {
@@ -615,9 +643,9 @@ describe("VentaRapida: la hoja y la cuenta", () => {
 
   it("la hoja se cierra con Escape y devuelve el foco a la tarjeta", async () => {
     await pantalla();
-    const tarjeta = page.getByRole("button", { name: /Medialuna/ });
+    const tarjeta = page.getByRole("button", { name: /Torta/ });
     await userEvent.click(tarjeta);
-    await expect.element(page.getByRole("dialog", { name: "Medialuna" })).toBeVisible();
+    await expect.element(page.getByRole("dialog", { name: "Torta" })).toBeVisible();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
     await userEvent.keyboard("{Escape}");
     await expect.poll(() => document.activeElement).toBe(tarjeta.element());

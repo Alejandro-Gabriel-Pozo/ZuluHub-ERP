@@ -107,9 +107,9 @@ async function pantalla(
   return { cobrar };
 }
 
+// Un producto simple se suma con un toque (DEC-VEN-111).
 const agregarUna = async () => {
   await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
-  await userEvent.click(page.getByRole("button", { name: /^Agregar( ·|$)/ }));
 };
 const cobrarBoton = () => page.getByRole("button", { name: "Cobrar", exact: true });
 
