@@ -134,6 +134,8 @@ const formaDeCambiarAmbiente = z.object({
   versionEsperada: entero,
 });
 
+const formaDeDiagnosticarActivacion = z.object({ puntoDeVentaId: identificador });
+
 const formaDeVerComprobante = z.object({ comprobanteId: identificador });
 
 const formaDeListar = z.object({
@@ -319,6 +321,13 @@ export function entradaDeCambiarAmbiente(
     ambiente: c.ambiente,
     versionEsperada: c.versionEsperada,
   });
+}
+
+export function entradaDeDiagnosticarActivacion(
+  crudo: unknown,
+): Resultado<Readonly<{ puntoDeVentaId: ReturnType<typeof puntoDeVentaId> }>, ErrorDeEntrada> {
+  const forma = leer(formaDeDiagnosticarActivacion, crudo);
+  return forma.ok ? ok({ puntoDeVentaId: puntoDeVentaId(forma.valor.puntoDeVentaId) }) : forma;
 }
 
 export function entradaDeVerComprobante(

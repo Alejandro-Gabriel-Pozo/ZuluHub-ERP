@@ -174,6 +174,7 @@ const LLAMADAS: Record<ConAccion, (casos: CasosDeUsoDeFacturacion) => Promise<un
       ambiente: "PRODUCCION",
       versionEsperada: 1,
     }),
+  diagnosticarActivacion: (c) => c.diagnosticarActivacion(contexto, { puntoDeVentaId: PV }),
 };
 
 const NOMBRES = clavesDe(LLAMADAS);
@@ -188,6 +189,7 @@ const ROLES_ESPERADOS: Record<ConAccion, readonly RolDeEmpresa[]> = {
   reintentarComprobante: ROLES_DE_EMPRESA,
   resincronizarSerie: ["GERENTE"],
   cambiarAmbienteDePuntoDeVenta: ["GERENTE"],
+  diagnosticarActivacion: ["GERENTE"],
 };
 
 /** En solo lectura (baja de plan): no se crea nada nuevo; lo que cierra lo existente, sí (§C). */
@@ -201,6 +203,8 @@ const EN_SOLO_LECTURA: Record<ConAccion, boolean> = {
   reintentarComprobante: true,
   resincronizarSerie: true,
   cambiarAmbienteDePuntoDeVenta: false,
+  // Orienta el pasaje a producción (que crea y amplía): en solo lectura tampoco se ofrece.
+  diagnosticarActivacion: false,
 };
 
 const pasoElGuard = async (llamada: Promise<unknown>): Promise<boolean> => {
@@ -214,13 +218,13 @@ const pasoElGuard = async (llamada: Promise<unknown>): Promise<boolean> => {
 };
 
 describe("P7: el guard va primero en cada caso de uso de facturación", () => {
-  it("hay ocho casos con acción y dos trabajos de sistema", () => {
+  it("hay nueve casos con acción y dos trabajos de sistema", () => {
     expect([...NOMBRES].sort()).toEqual(
       Object.keys(DECLARACIONES_DE_FACTURACION)
         .filter((n) => "accion" in DECLARACIONES_DE_FACTURACION[n as ConAccion])
         .sort(),
     );
-    expect(NOMBRES).toHaveLength(8);
+    expect(NOMBRES).toHaveLength(9);
     expect(DECLARACIONES_DE_FACTURACION.validarComprobante).toHaveProperty("sinGuard");
     expect(DECLARACIONES_DE_FACTURACION.reconciliarComprobantes).toHaveProperty("sinGuard");
   });
@@ -237,6 +241,7 @@ describe("P7: el guard va primero en cada caso de uso de facturación", () => {
       reintentarComprobante: "comprobantes.reintentar",
       resincronizarSerie: "series.resincronizar",
       cambiarAmbienteDePuntoDeVenta: "puntos_de_venta.cambiar_ambiente",
+      diagnosticarActivacion: "puntos_de_venta.cambiar_ambiente",
     });
   });
 
