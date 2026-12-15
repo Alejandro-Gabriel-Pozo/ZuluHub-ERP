@@ -3,7 +3,6 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { PRIMERA_VERSION_CON_CONDICION_DE_VENTA } from "../../src/modulos/fiscal/dominio/versiones-de-representacion";
 import { CONDICIONES_DE_VENTA } from "../../src/primitivas/comprobante-fiscal/condicion-de-venta";
-import type { ComprobanteId } from "../../src/modulos/fiscal/publico";
 import { EmisionFalsa } from "../utilidades/emision-falsa";
 import { correrEnParalelo } from "./concurrencia-apoyo";
 import { crearBaseAparte } from "./entorno";
@@ -230,7 +229,7 @@ describe.skipIf(base === null)("condición de venta (0188, DEC-FIS-045)", () => 
       const { e, reloj, casos } = await preparar();
       const factura = await casos.emitirComprobanteManual(e.como(reloj.ahora()), facturaManual(e));
       if (!factura.ok) throw new Error(JSON.stringify(factura.error));
-      const id = factura.valor.comprobanteId as ComprobanteId;
+      const id = factura.valor.comprobanteId;
       const validada = await casos.validarComprobante(e.sistema(reloj.ahora()), {
         comprobanteId: id,
       });
