@@ -49,7 +49,6 @@ export type DependenciasDeFacturacionWeb = Readonly<{
   casosDeUso: () => ReturnType<Web["casosDeUsoDeFacturacion"]>;
   consultas: () => ReturnType<Web["consultasDeFacturacion"]>;
   respuesta: DependenciasDeRespuesta;
-  /** Logo de impresión (`logo-de-impresion.ts`, traedor seguro): sin esto la hoja sale sin logo; nunca lanza, si falla devuelve `null`. */
   logoDeImpresion?: (empresa: EmpresaId, logoUrl: string | null) => Promise<string | null>;
 }>;
 
