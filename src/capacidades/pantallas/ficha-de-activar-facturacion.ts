@@ -164,6 +164,18 @@ export const FICHA_DE_ACTIVAR_FACTURACION = {
       usos: ["PasarAProduccion.cliente.tsx (botón final y botón de la ventana de confirmación)"],
       fuente: YA_APROBADO,
     },
+    "fiscal.pantalla.config_pv_ventana_titulo": {
+      usos: ["PasarAProduccion.cliente.tsx (título de la ventana de confirmación, D-48)"],
+      fuente: YA_APROBADO,
+    },
+    "fiscal.pantalla.config_pv_cancelar": {
+      usos: ["PasarAProduccion.cliente.tsx (cerrar la ventana sin pasar)"],
+      fuente: YA_APROBADO,
+    },
+    "fiscal.pantalla.config_pv_guardando": {
+      usos: ["PasarAProduccion.cliente.tsx (mientras cambia el ambiente)"],
+      fuente: YA_APROBADO,
+    },
     "fiscal.pantalla.config_df_condicion_iva": {
       usos: [USO_DE_LA_PANTALLA + " (condición cargada, con el enlace a Datos fiscales)"],
       fuente: YA_APROBADO,

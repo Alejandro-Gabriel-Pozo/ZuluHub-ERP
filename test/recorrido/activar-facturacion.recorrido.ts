@@ -45,6 +45,8 @@ describe.skipIf(base === null)(
       await pagina.getByRole("link", { name: /^00001/ }).click();
       await pagina.getByRole("button", { name: "Pasar a producción" }).click();
       await pagina.waitForURL(/\/configuracion-fiscal\/puntos-de-venta\/[0-9a-f-]{36}\/activar$/);
+      idDelPuntoDeVenta = /puntos-de-venta\/([0-9a-f-]{36})\/activar/.exec(pagina.url())?.[1] ?? "";
+      expect(idDelPuntoDeVenta).not.toBe("");
       await pagina.getByRole("heading", { name: "Activar facturación" }).waitFor();
       await pagina.getByText("Servicio de facturación electrónica").waitFor();
       await pagina.getByText("Falta resolver").waitFor();
@@ -54,6 +56,16 @@ describe.skipIf(base === null)(
         true,
       );
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      expect(vigilante.tomar()).toEqual([]);
+    });
+
+    it("al reabrirla por su dirección sigue igual: los mismos tres pasos, sin escribir nada", async () => {
+      const respuesta = await ir(
+        `/configuracion-fiscal/puntos-de-venta/${idDelPuntoDeVenta}/activar`,
+      );
+      expect(respuesta?.status()).toBe(200);
+      await pagina.getByText("Falta resolver").waitFor();
+      expect(await pagina.getByText("Pendiente").count()).toBe(2);
       expect(vigilante.tomar()).toEqual([]);
     });
 
