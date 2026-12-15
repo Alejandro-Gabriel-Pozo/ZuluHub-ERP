@@ -5,7 +5,7 @@ import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilan
 
 /**
  * «Activar facturación» (DEC-FIS-049) en la app REAL y con un navegador real: de Configuración fiscal a Puntos de venta, al punto de venta de pruebas y a
- * «Pasar a producción», que ahora lleva a la revisión de los tres pasos. El mundo trae un certificado de homologación y ninguno de producción: el primer paso
+ * «Pasar a producción», que ahora lleva a la revisión de los tres pasos. El mundo nace sin puntos de venta y con un certificado de homologación pero ninguno de producción: la persona carga el primer punto de venta (queda en pruebas) y el primer paso
  * dice «Falta cargar», los otros quedan «Pendiente» y «Pasar a producción» sale apagado. Solo lectura: no se pregunta nada a ARCA mientras falta el certificado.
  */
 const base = inject("baseDePruebas");
@@ -47,8 +47,17 @@ describe.skipIf(base === null)(
     });
 
     it("de Puntos de venta, «Pasar a producción» lleva a «Activar facturación» con los tres pasos", async () => {
-      const respuesta = await pagina.goto(`${mundo.url}/configuracion-fiscal/puntos-de-venta`);
-      expect(respuesta?.status()).toBe(200);
+      // La empresa nace sin puntos de venta: la persona carga el primero (queda en pruebas), como en el recorrido de facturación.
+      const alta = await ir("/configuracion-fiscal/puntos-de-venta/nuevo");
+      expect(alta?.status()).toBe(200);
+      await pagina.getByLabel("Número de punto de venta").fill("1");
+      await pagina.getByLabel("Calle").fill("Avenida Siempre Viva");
+      await pagina.getByLabel("Número", { exact: true }).fill("742");
+      await pagina.getByLabel("Localidad").fill("Rosario");
+      await pagina.getByLabel("Provincia").selectOption({ label: "Santa Fe" });
+      await pagina.getByLabel("Código postal").fill("2000");
+      await pagina.getByRole("button", { name: "Guardar" }).click();
+      await pagina.waitForURL(/\/configuracion-fiscal\/puntos-de-venta$/);
       await pagina.getByRole("link", { name: /^00001/ }).click();
       await pagina.getByRole("button", { name: "Pasar a producción" }).click();
       await pagina.waitForURL(/\/configuracion-fiscal\/puntos-de-venta\/[0-9a-f-]{36}\/activar$/);
