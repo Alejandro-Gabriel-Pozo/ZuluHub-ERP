@@ -164,4 +164,17 @@ export const DATOS_DE_FISCAL = {
     ponerPor: ["datos_fiscales.editar"],
     requiere: REQUIERE_ADMINISTRACION,
   },
+  "sucursal-de-punto-de-venta-traido-de-arca": {
+    ficha: "src/primitivas/identificadores/marca.ts",
+    propositos: [
+      {
+        para: "Sucursal de la empresa a la que se asigna un punto de venta que ARCA ya tiene y el gerente trae a Pedernal: una sola, entre las abiertas (pantalla «Traer desde ARCA»).",
+        fuente:
+          "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-11.md, aprobación del dueño del 15/12/2026 («Bien, está bien») de la maqueta «Activar facturación» v5 y DEC-FIS-050",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/configuracion-fiscal/TraerDesdeArca.cliente.tsx"],
+    ponerPor: ["puntos_de_venta.crear"],
+    requiere: REQUIERE_ADMINISTRACION,
+  },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;
