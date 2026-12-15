@@ -9,7 +9,7 @@ import {
 } from "../../src/modulos/catalogo/dominio/conjuntos";
 import { grupoDeBase, opcionDeBase, precioDeBase, productoDeBase } from "./catalogo-apoyo";
 import { crearBaseAparte } from "./entorno";
-import { acepta, check, clave, conAppDe, crearMundo, referencia, type Mundo } from "./fiscal-apoyo";
+import { acepta, check, clave, conAppDe, crearMundo, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import type { Intento, SesionDePrueba } from "./sesiones";
 
@@ -208,9 +208,10 @@ describe.skipIf(base === null)(
         );
         check(await q.medida(s, v.id, d.cafe, d.chico.opcion, 0), "medida_de_candidato_orden_ck");
         check(await q.medida(s, v.id, d.cafe, d.chico.opcion, 11), "medida_de_candidato_orden_ck");
-        referencia(
+        // Un plato que no es de la lista y cuya opción no es una medida: el disparador (BEFORE) lo rechaza antes que la clave foránea del candidato (segunda defensa).
+        check(
           await q.medida(s, v.id, d.jugo, d.naranja.opcion, 1),
-          "medida_de_candidato_candidato_fkey",
+          "medida_de_candidato_incoherente",
         );
         acepta(await q.medida(s, v.id, d.cafe, d.chico.opcion, 1));
         clave(await q.medida(s, v.id, d.cafe, d.chico.opcion, 2), "medida_de_candidato_pkey");
