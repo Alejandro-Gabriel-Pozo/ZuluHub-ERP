@@ -15,7 +15,12 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { confirmacionesDesdeTexto, decidirCierre } from "../dominio/decisiones";
 import { cuentaId, ejemplarId, type EjemplarId, type TicketId } from "../dominio/identificadores";
 import { numeroDeCorreccion } from "../dominio/rotulo";
-import { lineasParaStockDe, renglonesParaStock } from "../dominio/stock-de-la-venta";
+import {
+  conPosicionesUnicas,
+  lineasParaStockDe,
+  renglonesParaStock,
+  unidadesParaStock,
+} from "../dominio/stock-de-la-venta";
 import type { EstadoDeTicket } from "../dominio/estados";
 import type { Linea } from "../persistencia/modelo-de-cuentas";
 import type { Ticket } from "../persistencia/repositorio-de-tickets";
@@ -122,24 +127,8 @@ async function descontarStock(
     contexto.empresaId,
     marcadas.map((l) => l.id),
   );
-  const paraStock = marcadas.flatMap((l) =>
-    lineasParaStockDe(
-      {
-        posicion: l.posicion,
-        productoId: l.productoId,
-        cantidad: l.cantidad,
-        unidadDeVenta: l.unidadDeVenta,
-        varianteOpcionId: l.varianteOpcionId,
-        varianteVersionDeOpcionId: l.varianteVersionDeOpcionId,
-        opciones: l.opciones,
-      },
-      combos.get(l.id)?.unidades.map((u) => ({
-        productoId: u.productoId,
-        varianteOpcionId: u.variante?.opcionId ?? null,
-        varianteVersionDeOpcionId: u.variante?.versionDeOpcionId ?? null,
-        opciones: u.opciones,
-      })),
-    ),
+  const paraStock = conPosicionesUnicas(
+    marcadas.flatMap((l) => lineasParaStockDe(l, unidadesParaStock(combos.get(l.id)))),
   );
   const hoy = await stock.controla(
     tx,
