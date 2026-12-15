@@ -121,6 +121,7 @@ export async function emitirFacturaDeOrigenEnTx(
       origen,
       comprobanteId: comprobanteId(entrada.comprobanteId),
       huella: huellaDeLaFacturaDeOrigen(origen, comoManual),
+      huellaSinCondicion: huellaDeLaFacturaDeOrigen(origen, comoManual, false),
       sucursalEsperadaId: entrada.sucursalEsperadaId,
       totalEsperado: entrada.totalEsperado,
     },

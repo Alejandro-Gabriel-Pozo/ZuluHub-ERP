@@ -110,20 +110,24 @@ const renglonCanonico = (r: RenglonAFacturar) => ({
 });
 
 /**
- * La condición de venta como entra a la huella: la canónica (orden de la lista) si es válida, así tildar lo mismo en otro orden es el mismo
- * pedido; si no lo es, tal cual (el dominio la rechaza después, y no puede coincidir con la de un pedido válido). Siempre entra: desde 0188 es
- * obligatoria, así que ningún pedido guardado antes puede repetirse con el código nuevo (el que no la manda se rechaza antes de escribir).
+ * La condición de venta como entra a la huella (DEC-FIS-045): la canónica (orden de la lista) si es válida, así tildar lo mismo en otro orden es el
+ * mismo pedido; si no lo es, tal cual (el dominio la rechaza después). Con `conCondicion: false` no entra: es la fórmula de ANTES de 0188, con la
+ * que se comparan los comprobantes guardados sin condición (P9: repetir un pedido de antes del cambio da `yaExistia`, no `CLAVE_REUTILIZADA`).
  */
-const condicionCanonica = (elegidas: readonly string[]): readonly string[] => {
+const condicionParaLaHuella = (
+  elegidas: readonly string[],
+  conCondicion: boolean,
+): Readonly<{ condicionDeVenta?: readonly string[] }> => {
+  if (!conCondicion) return {};
   const validas = condicionesDeVentaValidas(elegidas);
-  return validas.ok ? validas.valor : elegidas;
+  return { condicionDeVenta: validas.ok ? validas.valor : elegidas };
 };
 
 /**
  * La huella del pedido canónico (§B.4.1): SHA-256 de lo que la persona pidió (clase, punto de venta, concepto y
  * fechas, modo, receptor o asociado, renglones, motivo y condición de venta), con cantidades y precios como texto exacto.
  */
-export function huellaDelPedido(pedido: Pedido): string {
+export function huellaDelPedido(pedido: Pedido, conCondicion = true): string {
   const { entrada } = pedido;
   const comun = {
     clase: pedido.clase,
@@ -132,7 +136,7 @@ export function huellaDelPedido(pedido: Pedido): string {
     servicio: entrada.servicio,
     modoDePrecio: entrada.modoDePrecio,
     renglones: entrada.renglones.map(renglonCanonico),
-    condicionDeVenta: condicionCanonica(entrada.condicionDeVenta),
+    ...condicionParaLaHuella(entrada.condicionDeVenta, conCondicion),
   };
   return pedido.clase === "FACTURA"
     ? huellaDe({ ...comun, receptor: pedido.entrada.receptor })
@@ -150,6 +154,7 @@ export function huellaDelPedido(pedido: Pedido): string {
 export function huellaDeLaFacturaDeOrigen(
   origen: OrigenDeComprobante,
   entrada: EntradaDeComprobanteManual,
+  conCondicion = true,
 ): string {
   const { renglones, puntoDeVentaId, concepto, servicio, modoDePrecio, receptor } = entrada;
   return huellaDe({
@@ -159,7 +164,7 @@ export function huellaDeLaFacturaDeOrigen(
     servicio,
     modoDePrecio,
     renglones: renglones.map(renglonCanonico),
-    condicionDeVenta: condicionCanonica(entrada.condicionDeVenta),
+    ...condicionParaLaHuella(entrada.condicionDeVenta, conCondicion),
     receptor,
     origen: { tipo: origen.tipo, id: origen.id },
   });
@@ -174,6 +179,8 @@ export type DeOrigen = Readonly<{
   origen: OrigenDeComprobante;
   comprobanteId: ComprobanteId;
   huella: string;
+  /** La misma huella sin la condición de venta: la de un comprobante del mismo origen guardado antes de 0188 (P9). */
+  huellaSinCondicion: string;
   sucursalEsperadaId: SucursalId;
   totalEsperado: Importe;
 }>;
