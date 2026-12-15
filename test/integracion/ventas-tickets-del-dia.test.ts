@@ -180,7 +180,8 @@ describe.skipIf(base === null)("ventas: tickets del día y ficha del ticket", ()
           { ...e.gerente, ahora: fiscal.reloj.ahora() },
           {
             ticketId,
-            receptor: receptorConsumidorFinal(), condicionDeVenta: ["CONTADO"],
+            receptor: receptorConsumidorFinal(),
+            condicionDeVenta: ["CONTADO"],
             puntoDeVentaId: e.pv,
             clave: nuevaClaveDeFactura(),
           },
