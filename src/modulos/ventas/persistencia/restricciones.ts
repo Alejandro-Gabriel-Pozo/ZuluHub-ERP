@@ -207,6 +207,8 @@ export const ERRORES_DE_VENTAS_POR_RESTRICCION: Readonly<Record<string, string>>
   linea_precio_base_ck: "NO_TRADUCIDA",
   linea_precio_cuadra: "INVARIANTE_DE_VENTAS",
   linea_precio_de_la_linea: "NO_TRADUCIDA",
+  // 0181 (combos): el disparador diferido que exige los sellos completos de una línea de combo; la escribe solo la venta de combos (PR 3), que los arma enteros.
+  linea_de_conjunto_cuadra_linea: "NO_TRADUCIDA",
   linea_precio_unitario_ck: "NO_TRADUCIDA",
   linea_precio_unitario_minimo_ck: "NO_TRADUCIDA",
   linea_unidad_de_venta_ck: "NO_TRADUCIDA",
