@@ -162,5 +162,127 @@
     "fuente": {
       "decision": "DEC-FIS-018"
     }
+  },
+  "fiscal.pantalla.condicion_de_venta": {
+    "porDefecto": "Condición de venta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        "nombre": "vistaDeCondicionDeVenta"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/impresion/fila-de-condicion-de-venta.ts",
+        "nombre": "filaDeCondicionDeVenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-045"
+    }
+  },
+  "fiscal.pantalla.condicion_de_venta_contado": {
+    "porDefecto": "Contado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        "nombre": "CLAVE_DE_CONDICION_DE_VENTA"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-045"
+    }
+  },
+  "fiscal.pantalla.condicion_de_venta_tarjeta_debito": {
+    "porDefecto": "Tarjeta de Débito",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        "nombre": "CLAVE_DE_CONDICION_DE_VENTA"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-045"
+    }
+  },
+  "fiscal.pantalla.condicion_de_venta_tarjeta_credito": {
+    "porDefecto": "Tarjeta de Crédito",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        "nombre": "CLAVE_DE_CONDICION_DE_VENTA"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-045"
+    }
+  },
+  "fiscal.pantalla.condicion_de_venta_cuenta_corriente": {
+    "porDefecto": "Cuenta Corriente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        "nombre": "CLAVE_DE_CONDICION_DE_VENTA"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-045"
+    }
+  },
+  "fiscal.pantalla.condicion_de_venta_cheque": {
+    "porDefecto": "Cheque",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        "nombre": "CLAVE_DE_CONDICION_DE_VENTA"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-045"
+    }
+  },
+  "fiscal.pantalla.condicion_de_venta_transferencia_bancaria": {
+    "porDefecto": "Transferencia Bancaria",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        "nombre": "CLAVE_DE_CONDICION_DE_VENTA"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-045"
+    }
+  },
+  "fiscal.pantalla.condicion_de_venta_otra": {
+    "porDefecto": "Otra",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        "nombre": "CLAVE_DE_CONDICION_DE_VENTA"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-045"
+    }
+  },
+  "fiscal.pantalla.condicion_de_venta_otros_medios_electronicos": {
+    "porDefecto": "Otros medios de pago electrónico",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        "nombre": "CLAVE_DE_CONDICION_DE_VENTA"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-045"
+    }
   }
 }
