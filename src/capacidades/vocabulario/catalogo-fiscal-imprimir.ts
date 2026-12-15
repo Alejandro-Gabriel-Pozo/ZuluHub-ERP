@@ -191,10 +191,10 @@ export const TEXTOS_DE_FISCAL_IMPRIMIR = {
     ],
     fuente: { decision: "DEC-FIS-018" },
   },
-  // Dueño, 15/12/2026, «B como en Arca» (DEC-FIS-045): el rótulo de la condición de venta (RG 1415 Anexo II B.e), en las casillas de Emitir, Emitir desde una
+  // Padre, 15/12/2026, por delegación del dueño (fila 173; DEC-FIS-046), sobre el concepto del dueño «B como en Arca» (DEC-FIS-045): el rótulo, en plural como la RG 1415 Anexo II B.e y RCEL, en las casillas de Emitir, Emitir desde una
   // venta y Anular, en «Revisar» y en el bloque del receptor de la hoja impresa (versión 7 del modelo de impresión).
   "fiscal.pantalla.condicion_de_venta": {
-    porDefecto: "Condición de venta",
+    porDefecto: "Condiciones de venta",
     usos: [
       {
         como: "FUNCION",
@@ -207,9 +207,9 @@ export const TEXTOS_DE_FISCAL_IMPRIMIR = {
         nombre: "filaDeCondicionDeVenta",
       },
     ],
-    fuente: { decision: "DEC-FIS-045" },
+    fuente: { decision: "DEC-FIS-046" },
   },
-  // DEC-FIS-045: las opciones de RCEL, tal cual (captura del paso 2, `12-referencias-externas/arca-normas-de-comprobantes/rcel-condiciones-de-venta.md` de Pedernal-docs).
+  // DEC-FIS-046 (sobre DEC-FIS-045): las opciones de RCEL, tal cual (captura del paso 2, `12-referencias-externas/arca-normas-de-comprobantes/rcel-condiciones-de-venta.md` de Pedernal-docs).
   "fiscal.pantalla.condicion_de_venta_contado": {
     porDefecto: "Contado",
     usos: [
@@ -219,7 +219,7 @@ export const TEXTOS_DE_FISCAL_IMPRIMIR = {
         nombre: "CLAVE_DE_CONDICION_DE_VENTA",
       },
     ],
-    fuente: { decision: "DEC-FIS-045" },
+    fuente: { decision: "DEC-FIS-046" },
   },
   "fiscal.pantalla.condicion_de_venta_tarjeta_debito": {
     porDefecto: "Tarjeta de Débito",
@@ -230,7 +230,7 @@ export const TEXTOS_DE_FISCAL_IMPRIMIR = {
         nombre: "CLAVE_DE_CONDICION_DE_VENTA",
       },
     ],
-    fuente: { decision: "DEC-FIS-045" },
+    fuente: { decision: "DEC-FIS-046" },
   },
   "fiscal.pantalla.condicion_de_venta_tarjeta_credito": {
     porDefecto: "Tarjeta de Crédito",
@@ -241,7 +241,7 @@ export const TEXTOS_DE_FISCAL_IMPRIMIR = {
         nombre: "CLAVE_DE_CONDICION_DE_VENTA",
       },
     ],
-    fuente: { decision: "DEC-FIS-045" },
+    fuente: { decision: "DEC-FIS-046" },
   },
   "fiscal.pantalla.condicion_de_venta_cuenta_corriente": {
     porDefecto: "Cuenta Corriente",
@@ -252,7 +252,7 @@ export const TEXTOS_DE_FISCAL_IMPRIMIR = {
         nombre: "CLAVE_DE_CONDICION_DE_VENTA",
       },
     ],
-    fuente: { decision: "DEC-FIS-045" },
+    fuente: { decision: "DEC-FIS-046" },
   },
   "fiscal.pantalla.condicion_de_venta_cheque": {
     porDefecto: "Cheque",
@@ -263,7 +263,7 @@ export const TEXTOS_DE_FISCAL_IMPRIMIR = {
         nombre: "CLAVE_DE_CONDICION_DE_VENTA",
       },
     ],
-    fuente: { decision: "DEC-FIS-045" },
+    fuente: { decision: "DEC-FIS-046" },
   },
   "fiscal.pantalla.condicion_de_venta_transferencia_bancaria": {
     porDefecto: "Transferencia Bancaria",
@@ -274,7 +274,7 @@ export const TEXTOS_DE_FISCAL_IMPRIMIR = {
         nombre: "CLAVE_DE_CONDICION_DE_VENTA",
       },
     ],
-    fuente: { decision: "DEC-FIS-045" },
+    fuente: { decision: "DEC-FIS-046" },
   },
   "fiscal.pantalla.condicion_de_venta_otra": {
     porDefecto: "Otra",
@@ -285,7 +285,7 @@ export const TEXTOS_DE_FISCAL_IMPRIMIR = {
         nombre: "CLAVE_DE_CONDICION_DE_VENTA",
       },
     ],
-    fuente: { decision: "DEC-FIS-045" },
+    fuente: { decision: "DEC-FIS-046" },
   },
   "fiscal.pantalla.condicion_de_venta_otros_medios_electronicos": {
     porDefecto: "Otros medios de pago electrónico",
@@ -296,6 +296,6 @@ export const TEXTOS_DE_FISCAL_IMPRIMIR = {
         nombre: "CLAVE_DE_CONDICION_DE_VENTA",
       },
     ],
-    fuente: { decision: "DEC-FIS-045" },
+    fuente: { decision: "DEC-FIS-046" },
   },
 } as const;

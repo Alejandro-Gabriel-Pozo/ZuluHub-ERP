@@ -189,7 +189,7 @@ describe("comprobanteParaLaHoja: cada comprobante", () => {
     expect(hoja(m).receptor.some((f) => f.valor === "IVA RESPONSABLE INSCRITO")).toBe(false);
   });
 
-  it("v7 (DEC-FIS-045): la condición de venta pasa tal cual y la hoja la dibuja al final del receptor, con los textos de RCEL", () => {
+  it("v7 (DEC-FIS-045): la condición de venta pasa tal cual y la hoja la dibuja después de la condición frente al IVA, con los textos de RCEL", () => {
     const m = modelo(
       imprimibleDe(
         facturaArmada(consumidorFinal, [renglon("1210.00", "1", "21", null, "Torta")], {
@@ -203,11 +203,20 @@ describe("comprobanteParaLaHoja: cada comprobante", () => {
     ]);
     for (const formato of ["A4", "TICKET"] as const) {
       const filas = armarLaHoja({}, comprobanteParaLaHoja(m), formato).receptor;
-      expect(filas.at(-1)).toEqual({
-        rotulo: "Condición de venta",
+      const i = filas.findIndex((f) => f.rotulo === "Condición frente al IVA");
+      expect(filas[i + 1]).toEqual({
+        rotulo: "Condiciones de venta",
         valor: "Contado, Tarjeta de Crédito",
       });
     }
+  });
+
+  it("v7 con leyenda de condición y domicilio: la condición de venta va después de la leyenda y antes del domicilio", () => {
+    const filas = hoja(modelo(imprimibleDe(facturaA("IVA_DISCRIMINADO")))).receptor;
+    const rotulos = filas.map((f) => f.rotulo ?? f.valor);
+    const venta = rotulos.indexOf("Condiciones de venta");
+    expect(rotulos[venta - 1]).toBe("IVA RESPONSABLE INSCRITO");
+    expect(rotulos.slice(venta + 1)).toEqual(["Domicilio"]);
   });
 
   it("v6 o un comprobante sin condición (anterior a 0188): no pasa y la hoja no dibuja la fila", () => {
@@ -215,7 +224,7 @@ describe("comprobanteParaLaHoja: cada comprobante", () => {
       const m = modelo(imprimibleDe(facturaB, cambios));
       expect(Object.keys(m.receptor)).not.toContain("condicionDeVenta");
       expect(Object.keys(comprobanteParaLaHoja(m).receptor)).not.toContain("condicionDeVenta");
-      expect(hoja(m).receptor.some((f) => f.rotulo === "Condición de venta")).toBe(false);
+      expect(hoja(m).receptor.some((f) => f.rotulo === "Condiciones de venta")).toBe(false);
     }
   });
 

@@ -81,8 +81,8 @@ describe("armarLaHoja: factura B a consumidor final", () => {
     expect(a4.receptor).toEqual([
       { rotulo: "Cliente", valor: "A CONSUMIDOR FINAL" },
       { rotulo: "Condición frente al IVA", valor: "Consumidor Final" },
-      // Versión 7 (DEC-FIS-045): la condición de venta que eligió quien emitió, al final del bloque del receptor.
-      { rotulo: "Condición de venta", valor: "Contado" },
+      // Versión 7 (DEC-FIS-045): la condición de venta que eligió quien emitió, después de la condición frente al IVA.
+      { rotulo: "Condiciones de venta", valor: "Contado" },
     ]);
   });
 

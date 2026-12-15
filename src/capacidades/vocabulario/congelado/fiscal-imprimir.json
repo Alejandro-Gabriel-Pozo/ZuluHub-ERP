@@ -164,7 +164,7 @@
     }
   },
   "fiscal.pantalla.condicion_de_venta": {
-    "porDefecto": "Condición de venta",
+    "porDefecto": "Condiciones de venta",
     "usos": [
       {
         "como": "FUNCION",
@@ -178,7 +178,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-FIS-045"
+      "decision": "DEC-FIS-046"
     }
   },
   "fiscal.pantalla.condicion_de_venta_contado": {
@@ -191,7 +191,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-FIS-045"
+      "decision": "DEC-FIS-046"
     }
   },
   "fiscal.pantalla.condicion_de_venta_tarjeta_debito": {
@@ -204,7 +204,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-FIS-045"
+      "decision": "DEC-FIS-046"
     }
   },
   "fiscal.pantalla.condicion_de_venta_tarjeta_credito": {
@@ -217,7 +217,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-FIS-045"
+      "decision": "DEC-FIS-046"
     }
   },
   "fiscal.pantalla.condicion_de_venta_cuenta_corriente": {
@@ -230,7 +230,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-FIS-045"
+      "decision": "DEC-FIS-046"
     }
   },
   "fiscal.pantalla.condicion_de_venta_cheque": {
@@ -243,7 +243,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-FIS-045"
+      "decision": "DEC-FIS-046"
     }
   },
   "fiscal.pantalla.condicion_de_venta_transferencia_bancaria": {
@@ -256,7 +256,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-FIS-045"
+      "decision": "DEC-FIS-046"
     }
   },
   "fiscal.pantalla.condicion_de_venta_otra": {
@@ -269,7 +269,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-FIS-045"
+      "decision": "DEC-FIS-046"
     }
   },
   "fiscal.pantalla.condicion_de_venta_otros_medios_electronicos": {
@@ -282,7 +282,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-FIS-045"
+      "decision": "DEC-FIS-046"
     }
   }
 }

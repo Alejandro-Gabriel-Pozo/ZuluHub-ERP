@@ -16,7 +16,7 @@ import { CONDICIONES_DE_VENTA } from "../../src/primitivas/comprobante-fiscal/co
 describe("condición de venta en la web", () => {
   it("las casillas son las de la lista de RCEL, en su orden y con sus textos tal cual", () => {
     const vista = vistaDeCondicionDeVenta({});
-    expect(vista.nombre).toBe("Condición de venta");
+    expect(vista.nombre).toBe("Condiciones de venta");
     expect(vista.opciones.map((o) => o.id)).toEqual([...CONDICIONES_DE_VENTA]);
     expect(vista.opciones.map((o) => o.etiqueta)).toEqual([
       "Contado",
@@ -50,7 +50,7 @@ describe("condición de venta en la web", () => {
     expect(filaDeCondicionDeVenta({}, undefined)).toEqual([]);
     expect(filaDeCondicionDeVenta({}, [])).toEqual([]);
     expect(filaDeCondicionDeVenta({}, ["CHEQUE"])).toEqual([
-      { rotulo: "Condición de venta", valor: "Cheque" },
+      { rotulo: "Condiciones de venta", valor: "Cheque" },
     ]);
   });
 });

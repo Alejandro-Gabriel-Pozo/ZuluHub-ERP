@@ -248,6 +248,7 @@ function receptorDe(d: DiccionarioResuelto, c: ComprobanteParaLaHoja): readonly 
       valor: condicionVisible(d, receptor.condicionIva),
     },
     ...filaDeLeyenda(receptor.leyendaDeCondicion, nombre),
+    ...filaDeCondicionDeVenta(d, receptor.condicionDeVenta),
     ...(receptor.domicilio === null || receptor.domicilio === ""
       ? []
       : [
@@ -256,7 +257,6 @@ function receptorDe(d: DiccionarioResuelto, c: ComprobanteParaLaHoja): readonly 
             valor: receptor.domicilio,
           },
         ]),
-    ...filaDeCondicionDeVenta(d, receptor.condicionDeVenta),
   ];
 }
 
