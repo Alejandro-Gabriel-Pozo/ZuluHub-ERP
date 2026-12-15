@@ -26,6 +26,35 @@ export type RenglonDeSalidaDeStock = Readonly<{
   opciones: readonly Readonly<{ versionDeOpcionId: string }>[];
 }>;
 
+/** Una unidad sellada de un combo, con lo que stock necesita para explotarla (0181). */
+export type UnidadDeConjuntoParaStock = Readonly<{
+  productoId: string;
+  varianteOpcionId: string | null;
+  varianteVersionDeOpcionId: string | null;
+  opciones: readonly Readonly<{ versionDeOpcionId: string }>[];
+}>;
+
+/**
+ * La línea tal como la ve stock (E8 §3.5): una línea común es ella misma; la de un combo es UNA por unidad sellada (cantidad 1 en `UNIDAD`, con la medida y las
+ * opciones selladas) y con la posición del combo, así una falta de receta se informa con la posición que ve quien vende. El combo nunca va como renglón (no tiene
+ * receta ni artículo). Previene: descontar el combo en vez de lo que se eligió, o no descontar la gaseosa elegida.
+ */
+export function lineasParaStockDe(
+  linea: LineaParaStock,
+  unidades: readonly UnidadDeConjuntoParaStock[] | undefined,
+): LineaParaStock[] {
+  if (unidades === undefined) return [linea];
+  return unidades.map((u) => ({
+    posicion: linea.posicion,
+    productoId: u.productoId,
+    cantidad: "1",
+    unidadDeVenta: "UNIDAD",
+    varianteOpcionId: u.varianteOpcionId,
+    varianteVersionDeOpcionId: u.varianteVersionDeOpcionId,
+    opciones: u.opciones,
+  }));
+}
+
 /**
  * Los renglones de la salida, uno por línea y en el orden dado. La cantidad sale como texto decimal canónico. Una línea con variante pero sin la
  * versión sellada (anterior a 0036) no se puede explotar con el factor de lo que se vendió: `VARIANTE_SIN_VERSION_SELLADA`, y el cierre falla

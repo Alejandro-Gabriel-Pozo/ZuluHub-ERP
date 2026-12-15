@@ -146,6 +146,10 @@ export {
   type RepositorioDeCuentas,
 } from "./persistencia/repositorio-de-cuentas";
 export {
+  crearRepositorioDeLineasDeConjunto,
+  type RepositorioDeLineasDeConjunto,
+} from "./persistencia/repositorio-de-lineas-de-conjunto";
+export {
   crearRepositorioDeServicios,
   type AltaDeServicio,
   type CuentaConAnclaAbierta,

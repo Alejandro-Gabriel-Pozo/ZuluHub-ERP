@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { detalleDeLaDevolucionDeStock, renglonesParaStock } from "./stock-de-la-venta";
+import {
+  detalleDeLaDevolucionDeStock,
+  lineasParaStockDe,
+  renglonesParaStock,
+} from "./stock-de-la-venta";
 
 const base = {
   posicion: 1,
@@ -91,5 +95,60 @@ describe("detalleDeLaDevolucionDeStock", () => {
   it("es solo el número del ticket: el motivo que escribe quien anula no viaja a stock", () => {
     expect(detalleDeLaDevolucionDeStock(7)).toBe("Anulación del ticket 7");
     expect(detalleDeLaDevolucionDeStock(1234)).toBe("Anulación del ticket 1234");
+  });
+});
+
+describe("lineasParaStockDe (E8 §3.5)", () => {
+  it("una línea común va tal cual, una sola", () => {
+    expect(lineasParaStockDe(base, undefined)).toEqual([base]);
+  });
+
+  it("la línea de un combo va como sus unidades: con la posición del combo, cantidad 1 en UNIDAD, medida y opciones selladas; nunca el combo", () => {
+    const combo = {
+      ...base,
+      posicion: 3,
+      productoId: "99999999-9999-4999-8999-999999999999",
+      cantidad: "1",
+    };
+    const lineas = lineasParaStockDe(combo, [
+      {
+        productoId: "22222222-2222-4222-8222-222222222222",
+        varianteOpcionId: "33333333-3333-4333-8333-333333333333",
+        varianteVersionDeOpcionId: "44444444-4444-4444-8444-444444444444",
+        opciones: [{ versionDeOpcionId: "55555555-5555-4555-8555-555555555555" }],
+      },
+      {
+        productoId: "22222222-2222-4222-8222-222222222222",
+        varianteOpcionId: null,
+        varianteVersionDeOpcionId: null,
+        opciones: [],
+      },
+    ]);
+    expect(lineas).toEqual([
+      {
+        posicion: 3,
+        productoId: "22222222-2222-4222-8222-222222222222",
+        cantidad: "1",
+        unidadDeVenta: "UNIDAD",
+        varianteOpcionId: "33333333-3333-4333-8333-333333333333",
+        varianteVersionDeOpcionId: "44444444-4444-4444-8444-444444444444",
+        opciones: [{ versionDeOpcionId: "55555555-5555-4555-8555-555555555555" }],
+      },
+      {
+        posicion: 3,
+        productoId: "22222222-2222-4222-8222-222222222222",
+        cantidad: "1",
+        unidadDeVenta: "UNIDAD",
+        varianteOpcionId: null,
+        varianteVersionDeOpcionId: null,
+        opciones: [],
+      },
+    ]);
+    // Dos gaseosas iguales descuentan como una línea de 2 (stock suma antes de redondear): acá solo se arman los renglones.
+    expect(renglonesParaStock(lineas).ok).toBe(true);
+  });
+
+  it("un combo sin unidades no manda nada a stock", () => {
+    expect(lineasParaStockDe(base, [])).toEqual([]);
   });
 });
