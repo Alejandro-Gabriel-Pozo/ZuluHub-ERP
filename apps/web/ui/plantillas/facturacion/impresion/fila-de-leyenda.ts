@@ -1,10 +1,24 @@
 /**
- * La fila sin rótulo de una leyenda del modelo (la de la condición del receptor, versión 3 en adelante): ninguna fila si el modelo no la
- * trae o si esa misma leyenda ya salió como nombre del cliente (el consumidor final sin nombre, que se muestra como «A CONSUMIDOR FINAL» en el renglón del cliente). DECISIÓN: la leyenda de la norma sale una sola vez; el caso de un cliente cuyo nombre sea justo la leyenda es absurdo y se trata igual. Chequeo: `test/web/impresion-mapeo.test.ts`. Aparte de `modelo-de-la-hoja.ts`, que está
+ * La leyenda del receptor que la hoja dibuja en una fila propia, sin rótulo, y la fila. La de la condición frente al IVA (versión 3 en
+ * adelante); en la versión 2, que no la trae, la del consumidor final sin nombre (`receptor.leyenda`). DECISIÓN del dueño, 15/12/2026
+ * (DEC-FIS-048): el consumidor final sin nombre se imprime «Consumidor Final» en el cliente y la leyenda legal «A CONSUMIDOR FINAL» va
+ * SIEMPRE en su propia fila, nunca como nombre. Chequeo: `test/web/impresion-mapeo.test.ts`. Aparte de `modelo-de-la-hoja.ts`, que está
  * en el tope de 400 líneas (por eso el tipo es estructural: importarlo haría un ciclo).
  */
+export const leyendaAparte = (receptor: {
+  nombre: string | null;
+  leyenda?: string;
+  leyendaDeCondicion?: string;
+}): string | undefined =>
+  receptor.leyendaDeCondicion ?? (receptor.nombre === null ? receptor.leyenda : undefined);
+
 export const filaDeLeyenda = (
   valor: string | undefined,
-  yaDicha: string,
 ): readonly { rotulo: null; valor: string }[] =>
-  valor === undefined || valor === yaDicha ? [] : [{ rotulo: null, valor }];
+  valor === undefined ? [] : [{ rotulo: null, valor }];
+
+/** Con `leyenda` (versión 2 en adelante) el receptor es consumidor final: sin nombre es «Consumidor Final»; en la versión 1, el texto de siempre. */
+export const claveDelClienteSinNombre = (receptor: { leyenda?: string }) =>
+  receptor.leyenda === undefined
+    ? ("fiscal.pantalla.consumidor_final" as const)
+    : ("fiscal.pantalla.imprimir_cliente_consumidor_final" as const);
