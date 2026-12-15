@@ -16,6 +16,8 @@ import {
   estadoInicial,
   fijarModo,
   fijarOpcion,
+  RUTA_DE_NUEVA_PROMOCION,
+  seccionDe,
   type CartaParaArmar,
   type EstadoDeLaPromocion,
   type ProductoParaArmar,
@@ -369,3 +371,141 @@ describe("el pedido y el resumen", () => {
 function armadaConDatos() {
   return datos(con(estadoInicial(), marcar("s-platos", "milanesa")));
 }
+
+describe("lo que no se ve en los otros casos", () => {
+  it("la ruta de «Nueva promoción», el estado inicial y la sección sin tocar son los de la maqueta", () => {
+    expect(RUTA_DE_NUEVA_PROMOCION).toBe("/catalogo/promociones/nueva");
+    expect(estadoInicial()).toEqual({ nombre: "", precio: "", secciones: {} });
+    expect(seccionDe(estadoInicial(), "s-bebidas")).toEqual({
+      entera: false,
+      modo: "uno",
+      cantidad: 1,
+      platos: {},
+    });
+  });
+
+  it("volver a «Elige uno» no toca las medidas que ya estaban (solo «Van todos» deja una)", () => {
+    const base = con(
+      estadoInicial(),
+      marcar("s-cafes", "cafe"),
+      (x) => alternarMedida(x, CARTA, "s-cafes", "cafe", "chico"),
+      (x) => alternarMedida(x, CARTA, "s-cafes", "cafe", "mediano"),
+    );
+    expect(fijarModo(base, "s-cafes", "uno").secciones["s-cafes"]?.platos["cafe"]?.medidas).toEqual(
+      ["chico", "mediano"],
+    );
+  });
+
+  it("tocar una medida de un plato que no tiene medidas, o que no está en la carta, no cambia nada", () => {
+    const marcado = con(
+      estadoInicial(),
+      marcar("s-platos", "milanesa"),
+      marcar("s-platos", "fantasma"),
+    );
+    expect(alternarMedida(marcado, CARTA, "s-platos", "milanesa", "chico")).toEqual(marcado);
+    expect(alternarMedida(marcado, CARTA, "s-platos", "fantasma", "chico")).toEqual(marcado);
+  });
+
+  it("con «Van todos» y un solo plato marcado las medidas se suman y se sacan una a una como siempre", () => {
+    const e = con(
+      estadoInicial(),
+      marcar("s-cafes", "cafe"),
+      marcar("s-cafes", "medialuna"),
+      (x) => fijarModo(x, "s-cafes", "todos"),
+      marcar("s-cafes", "medialuna"),
+      (x) => alternarMedida(x, CARTA, "s-cafes", "cafe", "chico"),
+      (x) => alternarMedida(x, CARTA, "s-cafes", "cafe", "mediano"),
+    );
+    expect(e.secciones["s-cafes"]?.platos["cafe"]?.medidas).toEqual(["chico", "mediano"]);
+    // Sacar una deja la otra (no las vacía).
+    expect(
+      alternarMedida(e, CARTA, "s-cafes", "cafe", "chico").secciones["s-cafes"]?.platos["cafe"]
+        ?.medidas,
+    ).toEqual(["mediano"]);
+  });
+
+  it("una opción decidida en un plato de «Elige uno» viaja con ESE plato y no con los otros", () => {
+    const e = con(
+      estadoInicial(),
+      marcar("s-platos", "pechuga"),
+      marcar("s-platos", "milanesa"),
+      (x) => fijarOpcion(x, "s-platos", "pechuga", "g-gu", "pure"),
+    );
+    expect(lugaresDeLaPromocion(e, CARTA)).toEqual([
+      {
+        tipo: "ELECCION_EN_SECCION",
+        cantidad: 1,
+        seccionDeCartaId: "s-platos",
+        platos: [
+          { productoId: "pechuga", varianteOpcionId: null, opcionIds: ["pure"], medidas: [] },
+          { productoId: "milanesa", varianteOpcionId: null, opcionIds: [], medidas: [] },
+        ],
+      },
+    ]);
+  });
+
+  it("«Van todos»: cada plato con su cantidad y su opción, en el pedido y en el resumen (un renglón con su plato)", () => {
+    const e = con(
+      estadoInicial(),
+      marcar("s-platos", "pechuga"),
+      marcar("s-platos", "milanesa"),
+      (x) => fijarModo(x, "s-platos", "todos"),
+      (x) => fijarOpcion(x, "s-platos", "pechuga", "g-gu", "fritas"),
+      (x) => cambiarCantidadDelPlato(x, "s-platos", "milanesa", 2),
+    );
+    expect(lugaresDeLaPromocion(e, CARTA)).toEqual([
+      {
+        tipo: "ELECCION_EN_SECCION",
+        cantidad: 1,
+        seccionDeCartaId: "s-platos",
+        platos: [
+          { productoId: "pechuga", varianteOpcionId: null, opcionIds: ["fritas"], medidas: [] },
+        ],
+      },
+      { tipo: "FIJO", cantidad: 3, productoId: "milanesa", varianteOpcionId: null },
+    ]);
+    expect(resumenDeLaPromocion(e, CARTA)).toEqual([
+      {
+        cantidad: 1,
+        titulo: "pechuga",
+        marca: null,
+        partes: [
+          { nombre: "pechuga", medidas: [], opciones: ["Papas fritas"], faltaLaMedida: false },
+        ],
+      },
+      {
+        cantidad: 3,
+        titulo: "milanesa",
+        marca: null,
+        partes: [{ nombre: "milanesa", medidas: [], opciones: [], faltaLaMedida: false }],
+      },
+    ]);
+  });
+
+  it("un plato solo con varias opciones decididas de grupos distintos las lleva todas, en el orden de los grupos", () => {
+    const carta: CartaParaArmar = {
+      ...CARTA,
+      productos: [
+        plato("bife", "s-platos", {
+          grupos: [
+            guarnicion,
+            {
+              id: "g-pu",
+              clase: "INCLUIDA",
+              nombre: "Punto",
+              opciones: [{ id: "jugoso", nombre: "Jugoso" }],
+            },
+          ],
+        }),
+      ],
+    };
+    const e = con(
+      estadoInicial(),
+      (x) => alternarPlato(x, carta, "s-platos", "bife"),
+      (x) => fijarOpcion(x, "s-platos", "bife", "g-pu", "jugoso"),
+      (x) => fijarOpcion(x, "s-platos", "bife", "g-gu", "pure"),
+    );
+    const lugar = lugaresDeLaPromocion(e, carta)[0];
+    expect(lugar).toMatchObject({ platos: [{ opcionIds: ["pure", "jugoso"] }] });
+  });
+});

@@ -76,7 +76,7 @@ export type CartaParaArmar = Readonly<{
 export const estadoInicial = (): EstadoDeLaPromocion => ({ nombre: "", precio: "", secciones: {} });
 
 const SECCION_VACIA: SeccionArmada = { entera: false, modo: "uno", cantidad: 1, platos: {} };
-export const PLATO_NUEVO: PlatoMarcado = { medidas: [], opciones: {}, cantidad: 1 };
+const PLATO_NUEVO: PlatoMarcado = { medidas: [], opciones: {}, cantidad: 1 };
 
 const acotar = (n: number) => Math.min(CANTIDAD_MAXIMA, Math.max(CANTIDAD_MINIMA, n));
 
@@ -95,9 +95,20 @@ const conSeccion = (
 export const seccionDe = (e: EstadoDeLaPromocion, seccionId: string): SeccionArmada =>
   e.secciones[seccionId] ?? SECCION_VACIA;
 
-export const marcadosDe = (e: EstadoDeLaPromocion, carta: CartaParaArmar, seccionId: string) => {
+/** Un plato marcado de una sección, con lo que se marcó de él. */
+export type PlatoConDatos = Readonly<{ producto: ProductoParaArmar; marcado: PlatoMarcado }>;
+
+/** Los platos marcados de una sección, en el orden de la carta. */
+export const marcadosDe = (
+  e: EstadoDeLaPromocion,
+  carta: CartaParaArmar,
+  seccionId: string,
+): PlatoConDatos[] => {
   const s = seccionDe(e, seccionId);
-  return platosDeLaSeccion(carta, seccionId).filter((p) => s.platos[p.id] !== undefined);
+  return platosDeLaSeccion(carta, seccionId).flatMap((producto) => {
+    const marcado = s.platos[producto.id];
+    return marcado === undefined ? [] : [{ producto, marcado }];
+  });
 };
 
 export type EstadoDeLaSeccion = "total" | "parcial" | "nada";
@@ -199,7 +210,8 @@ export const alternarMedida = (
   medidaId: string,
 ): EstadoDeLaPromocion => {
   const producto = carta.productos.find((p) => p.id === productoId);
-  const orden = producto?.variante?.opciones.map((m) => m.id) ?? [];
+  if (producto === undefined || producto.variante === null) return e;
+  const orden = producto.variante.opciones.map((m) => m.id);
   const enTodos =
     seccionDe(e, seccionId).modo === "todos" && marcadosDe(e, carta, seccionId).length >= 2;
   return conPlato(e, seccionId, productoId, (p) => {

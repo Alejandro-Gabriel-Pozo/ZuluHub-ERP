@@ -1,11 +1,11 @@
 import {
-  PLATO_NUEVO,
   faltaLaMedida,
   marcadosDe,
   platosDeLaSeccion,
   seccionDe,
   type CartaParaArmar,
   type EstadoDeLaPromocion,
+  type PlatoConDatos,
   type PlatoMarcado,
   type ProductoParaArmar,
 } from "./modelo-de-promocion";
@@ -20,8 +20,8 @@ const gruposIncluidos = (p: ProductoParaArmar) => p.grupos.filter((g) => g.clase
 /** Las opciones ya decididas de un plato (las de grupos de incluidas que existen, sin las «sin elegir»), en el orden de los grupos. */
 const opcionesDecididas = (p: ProductoParaArmar, marcado: PlatoMarcado): string[] =>
   gruposIncluidos(p).flatMap((g) => {
-    const o = marcado.opciones[g.id];
-    return o !== undefined && g.opciones.some((x) => x.id === o) ? [o] : [];
+    const elegida = g.opciones.find((o) => o.id === marcado.opciones[g.id]);
+    return elegida === undefined ? [] : [elegida.id];
   });
 
 /** El plato tal como lo guarda la promoción. Una sola medida va fija; dos o más las elige quien vende. */
@@ -83,21 +83,23 @@ export function lugaresDeLaPromocion(
         seccionDeCartaId: seccion.id,
         platos: [],
       });
-    } else if (marcados.length === 1 && marcados[0] !== undefined) {
-      const [p] = marcados;
-      lugares.push(lugarDeUnPlato(seccion.id, p, s.platos[p.id] ?? PLATO_NUEVO, s.cantidad));
-    } else if (marcados.length >= 2 && s.modo === "todos") {
-      for (const p of marcados) {
-        const m = s.platos[p.id] ?? PLATO_NUEVO;
-        lugares.push(lugarDeUnPlato(seccion.id, p, m, m.cantidad));
+    } else if (marcados.length === 1) {
+      for (const { producto, marcado } of marcados) {
+        lugares.push(lugarDeUnPlato(seccion.id, producto, marcado, s.cantidad));
       }
     } else if (marcados.length >= 2) {
-      lugares.push({
-        tipo: "ELECCION_EN_SECCION",
-        cantidad: s.cantidad,
-        seccionDeCartaId: seccion.id,
-        platos: marcados.map((p) => platoDelPedido(p, s.platos[p.id] ?? PLATO_NUEVO)),
-      });
+      if (s.modo === "todos") {
+        for (const { producto, marcado } of marcados) {
+          lugares.push(lugarDeUnPlato(seccion.id, producto, marcado, marcado.cantidad));
+        }
+      } else {
+        lugares.push({
+          tipo: "ELECCION_EN_SECCION",
+          cantidad: s.cantidad,
+          seccionDeCartaId: seccion.id,
+          platos: marcados.map(({ producto, marcado }) => platoDelPedido(producto, marcado)),
+        });
+      }
     }
   }
   return lugares;
@@ -123,22 +125,20 @@ export type RenglonDelResumen = Readonly<{
 const parteDe = (
   e: EstadoDeLaPromocion,
   seccionId: string,
-  p: ProductoParaArmar,
-): ParteDelResumen => {
-  const m = seccionDe(e, seccionId).platos[p.id] ?? PLATO_NUEVO;
-  const nombresDeMedidas = (p.variante?.opciones ?? [])
-    .filter((o) => m.medidas.includes(o.id))
-    .map((o) => o.nombre);
-  const nombresDeOpciones = gruposIncluidos(p).flatMap((g) =>
-    g.opciones.filter((o) => m.opciones[g.id] === o.id).map((o) => o.nombre),
-  );
-  return {
-    nombre: p.nombre,
-    medidas: nombresDeMedidas,
-    opciones: nombresDeOpciones,
-    faltaLaMedida: faltaLaMedida(e, seccionId, p),
-  };
-};
+  { producto, marcado }: PlatoConDatos,
+): ParteDelResumen => ({
+  nombre: producto.nombre,
+  medidas:
+    producto.variante === null
+      ? []
+      : producto.variante.opciones
+          .filter((o) => marcado.medidas.includes(o.id))
+          .map((o) => o.nombre),
+  opciones: gruposIncluidos(producto).flatMap((g) =>
+    g.opciones.filter((o) => marcado.opciones[g.id] === o.id).map((o) => o.nombre),
+  ),
+  faltaLaMedida: faltaLaMedida(e, seccionId, producto),
+});
 
 /** «Así queda»: lo que lleva la promoción, un renglón por lugar, en el orden de las secciones. */
 export function resumenDeLaPromocion(
@@ -156,26 +156,35 @@ export function resumenDeLaPromocion(
         marca: "TODA_LA_SECCION",
         partes: [],
       });
-    } else if (marcados.length === 1 && marcados[0] !== undefined) {
-      const parte = parteDe(e, seccion.id, marcados[0]);
-      renglones.push({ cantidad: s.cantidad, titulo: parte.nombre, marca: null, partes: [parte] });
-    } else if (marcados.length >= 2 && s.modo === "todos") {
-      for (const p of marcados) {
-        const parte = parteDe(e, seccion.id, p);
+    } else if (marcados.length === 1) {
+      for (const m of marcados) {
+        const parte = parteDe(e, seccion.id, m);
         renglones.push({
-          cantidad: s.platos[p.id]?.cantidad ?? 1,
+          cantidad: s.cantidad,
           titulo: parte.nombre,
           marca: null,
           partes: [parte],
         });
       }
     } else if (marcados.length >= 2) {
-      renglones.push({
-        cantidad: s.cantidad,
-        titulo: seccion.nombre,
-        marca: "ELIGE_UNO",
-        partes: marcados.map((p) => parteDe(e, seccion.id, p)),
-      });
+      if (s.modo === "todos") {
+        for (const m of marcados) {
+          const parte = parteDe(e, seccion.id, m);
+          renglones.push({
+            cantidad: m.marcado.cantidad,
+            titulo: parte.nombre,
+            marca: null,
+            partes: [parte],
+          });
+        }
+      } else {
+        renglones.push({
+          cantidad: s.cantidad,
+          titulo: seccion.nombre,
+          marca: "ELIGE_UNO",
+          partes: marcados.map((m) => parteDe(e, seccion.id, m)),
+        });
+      }
     }
   }
   return renglones;
