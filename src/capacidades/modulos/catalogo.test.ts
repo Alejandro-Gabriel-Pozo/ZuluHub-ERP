@@ -343,6 +343,9 @@ describe("el catálogo comercial de módulos", () => {
           "cuenta_corriente.cargar_a_cuenta": { capacidad: null, efecto: "CREA_AMPLIA" },
           "cuenta_corriente.aprobar_exceso": { capacidad: null, efecto: "CREA_AMPLIA" },
           "cuenta_corriente.consultar_al_vender": { capacidad: null, efecto: "LECTURA" },
+          "cuenta_corriente.cobrar_a_cuenta": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "cuenta_corriente.aplicar_saldo_a_favor": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "cuenta_corriente.anular_cobranza_a_cuenta": { capacidad: null, efecto: "CREA_AMPLIA" },
         },
       },
       produccion: {
@@ -446,8 +449,8 @@ describe("el catálogo comercial de módulos", () => {
     // 30 de administración (18 de usuarios, sucursales, gerencia y permisos, 5 de roles propios y su asignación de H4b T4, y 7 de la configuración fiscal de H7 T5),
     // 9 de facturación (2 de H7, 6 de F5 y 1 de F7), 49 de catálogo, carta y stock (54 menos las 6 retiradas por las
     // decisiones 138 y 133 y `depositos.asignar_emisor`, que E5 retiró: el piloto no exige emisor, D156, más `costos.ver`
-    // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 35 de caja, cierre y ventas (E0-T1; una más del ingreso de dinero, PR-E1), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 16 de salón y comandas (E7), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 5 de cuenta corriente (CC-1, CC-2 y CC-5) y 13 de reservas (tipos de habitación y habitaciones, PR-1 de Reservas, y 3 de bloqueos).
-    expect(todas).toHaveLength(30 + 9 + 45 + 41 + 51 + 16 + 5 + 5 + 10 + 31);
+    // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 35 de caja, cierre y ventas (E0-T1; una más del ingreso de dinero, PR-E1), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 16 de salón y comandas (E7), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 8 de cuenta corriente (CC-1, CC-2, CC-5 y las 3 de T1b) y 13 de reservas (tipos de habitación y habitaciones, PR-1 de Reservas, y 3 de bloqueos).
+    expect(todas).toHaveLength(30 + 9 + 45 + 41 + 51 + 16 + 5 + 8 + 10 + 31);
     expect(new Set(todas).size).toBe(todas.length);
   });
 
@@ -650,8 +653,11 @@ const EFECTOS_DE_EMPRESA = {
     "comprobantes_de_proveedor.registrar",
     "conteos.abrir",
     "cuenta_corriente.administrar",
+    "cuenta_corriente.anular_cobranza_a_cuenta",
+    "cuenta_corriente.aplicar_saldo_a_favor",
     "cuenta_corriente.aprobar_exceso",
     "cuenta_corriente.cargar_a_cuenta",
+    "cuenta_corriente.cobrar_a_cuenta",
     "cuenta_de_proveedor.ajustar",
     "cuentas.abrir",
     "cuentas.agregar_linea",

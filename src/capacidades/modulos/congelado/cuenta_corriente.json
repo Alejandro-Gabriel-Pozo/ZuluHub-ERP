@@ -25,6 +25,18 @@
     "cuenta_corriente.consultar_al_vender": {
       "capacidad": null,
       "efecto": "LECTURA"
+    },
+    "cuenta_corriente.cobrar_a_cuenta": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "cuenta_corriente.aplicar_saldo_a_favor": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "cuenta_corriente.anular_cobranza_a_cuenta": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     }
   }
 }

@@ -1175,6 +1175,18 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "cuenta_corriente.anularCobranzaACuenta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T1b, Reservas cadena del dinero v3 (14/12/2026): cobranza a cuenta y saldo a favor del cliente, solo servidor; la pantalla (T1b-2) espera maqueta y textos aprobados (brief PR-CCB-1 §6).",
+      "tramo": "T1b-2: pantalla «Cobrar a cuenta» y «Aplicar saldo a favor» en la ficha de cuenta corriente.",
+      "vence": "2027-03-05"
+    },
+    "cuenta_corriente.aplicarSaldoAFavor": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T1b, Reservas cadena del dinero v3 (14/12/2026): cobranza a cuenta y saldo a favor del cliente, solo servidor; la pantalla (T1b-2) espera maqueta y textos aprobados (brief PR-CCB-1 §6).",
+      "tramo": "T1b-2: pantalla «Cobrar a cuenta» y «Aplicar saldo a favor» en la ficha de cuenta corriente.",
+      "vence": "2027-03-05"
+    },
     "cuenta_corriente.cambiarCondicionesDeLaCuenta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente"
@@ -1192,6 +1204,18 @@
       "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
       "vence": "2027-02-26",
       "legada": true
+    },
+    "cuenta_corriente.cobrarACuenta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T1b, Reservas cadena del dinero v3 (14/12/2026): cobranza a cuenta y saldo a favor del cliente, solo servidor; la pantalla (T1b-2) espera maqueta y textos aprobados (brief PR-CCB-1 §6).",
+      "tramo": "T1b-2: pantalla «Cobrar a cuenta» y «Aplicar saldo a favor» en la ficha de cuenta corriente.",
+      "vence": "2027-03-05"
+    },
+    "cuenta_corriente.deshacerAplicacionDeSaldoAFavor": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T1b, Reservas cadena del dinero v3 (14/12/2026): cobranza a cuenta y saldo a favor del cliente, solo servidor; la pantalla (T1b-2) espera maqueta y textos aprobados (brief PR-CCB-1 §6).",
+      "tramo": "T1b-2: pantalla «Cobrar a cuenta» y «Aplicar saldo a favor» en la ficha de cuenta corriente.",
+      "vence": "2027-03-05"
     },
     "cuenta_corriente.exportarCuentaCorriente": {
       "estado": "SOLO_SERVIDOR",

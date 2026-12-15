@@ -557,6 +557,8 @@ describe("el repositorio real", () => {
         .map((g) => g.id)
         .sort(),
     ).toEqual([
+      // T1b (14/12/2026): el reparto de la cobranza a cuenta del cliente entre sus deudas y el saldo a favor; cálculo puro de dinero, 100 %.
+      "cuenta-corriente-reparto-de-la-cobranza-a-cuenta",
       "dinero-calculo-exacto-y-redondeo",
       "dinero-importe-prorrateo-y-moneda",
       // Food cost y margen (02/12/2026): cálculo puro de dinero con el redondeo del sistema; 100 % como el resto.
