@@ -6,8 +6,12 @@ import {
   productoId,
   seccionDeCartaId,
 } from "../../src/modulos/catalogo/dominio/identificadores";
-import { ok } from "../../src/primitivas/resultado/resultado";
 import { nombreAlAzarDeProducto, productoDeBase } from "./catalogo-apoyo";
+import {
+  crearComboParaVender,
+  nuevaVersionDelCombo,
+  seccionParaCombos,
+} from "./combos-ventas-apoyo";
 import {
   montarVentas,
   nuevoId,
@@ -35,72 +39,22 @@ describe.skipIf(base === null)("combos: vender una promoción", () => {
   const o = { naranja: "", hielo: "", chico: "", mediano: "" };
   const s = { bebidas: "", cafes: "" };
 
-  const seccion = async (empresa: string, nombre: string): Promise<string> => {
-    const id = nuevoId();
-    await m.dueno.query(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4, 0)",
-      [id, empresa, nombre, nombre.toLowerCase()],
-    );
-    return id;
-  };
   const enSeccion = (producto: string, seccionId: string) =>
     m.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
       producto,
       seccionId,
     ]);
 
-  /**
-   * El combo con el repositorio real del catálogo, en una transacción con el contexto firmado del administrador (la base exige que la versión la cree la persona
-   * del contexto), y su precio de la empresa. Es lo que deja `crearConjunto` (probado en `combos-casos-de-uso.test.ts`), sin pasar por la perilla del plan.
-   */
-  const crearCombo = async (
+  const crearCombo = (
     esc: EscenarioDeVentas,
     componentes: readonly ComponenteDeConjunto[],
-    precio = "5000",
-  ): Promise<string> => {
-    const id = nuevoId();
-    const nombre = nombreAlAzarDeProducto("Promo");
-    valorDe(
-      await m.entorno.ejecutar({ contexto: esc.administrador }, async (tx) => {
-        await tx.conjuntos.insertarCombo(esc.administrador.empresaId, {
-          id: productoId(id),
-          nombre,
-          nombreClave: nombre.normalize("NFC").toLowerCase(),
-          creadoPor: esc.administrador.personaId,
-        });
-        await tx.conjuntos.insertarVersion(esc.administrador.empresaId, {
-          id: nuevoId(),
-          productoId: productoId(id),
-          numero: 1,
-          componentes,
-          creadaPor: esc.administrador.personaId,
-          creadaEn: esc.administrador.ahora,
-        });
-        return ok(null);
-      }),
-    );
-    await m.precio({ empresa: esc.empresa, producto: id, precio, desde: AHORA });
-    return id;
-  };
-  /** Una versión nueva del combo (lo que deja `guardarConjunto`). */
-  const nuevaVersion = async (
+    precio?: string,
+  ) => crearComboParaVender(m, esc, componentes, precio);
+  const nuevaVersion = (
     combo: string,
     numero: number,
     componentes: readonly ComponenteDeConjunto[],
-  ) =>
-    valorDe(
-      await m.entorno.ejecutar({ contexto: e.administrador }, async (tx) => {
-        await tx.conjuntos.insertarVersion(e.administrador.empresaId, {
-          id: nuevoId(),
-          productoId: productoId(combo),
-          numero,
-          componentes,
-          creadaPor: e.administrador.personaId,
-          creadaEn: e.administrador.ahora,
-        });
-        return ok(null);
-      }),
-    );
+  ) => nuevaVersionDelCombo(m, e, combo, numero, componentes);
 
   /** Hamburguesa fija + 2 bebidas de la lista: gaseosa, o jugo con «Naranja» predefinida. */
   const comboClasico = (): ComponenteDeConjunto[] => [
@@ -179,8 +133,8 @@ describe.skipIf(base === null)("combos: vender una promoción", () => {
     if (base === null) return;
     m = await montarVentas(base, { conexiones: 8 });
     e = await m.escenario();
-    s.bebidas = await seccion(e.empresa, "Bebidas");
-    s.cafes = await seccion(e.empresa, "Cafes");
+    s.bebidas = await seccionParaCombos(m, e.empresa, "Bebidas");
+    s.cafes = await seccionParaCombos(m, e.empresa, "Cafes");
     p.hamburguesa = await m.productoVendible(e.empresa, "4000", {
       nombre: nombreAlAzarDeProducto("Hamburguesa"),
     });
