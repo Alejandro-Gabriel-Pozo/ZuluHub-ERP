@@ -8,7 +8,7 @@ import type {
   CodigoDeCajaParaCuentaCorriente,
 } from "../modulos/cuenta_corriente/publico";
 import { importeDesdeJson } from "../primitivas/dinero/importe";
-import { sinAusentes } from "./cobrar-web";
+import { sinAusentes } from "./sin-ausentes";
 
 /**
  * El puerto de Caja de la cobranza a cuenta del cliente (T1b, DEC-CCL-011 y 013): Cuenta corriente lo declara y esta composición lo implementa con Caja, que Cuenta corriente no importa. La

@@ -3,8 +3,13 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { sucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
-import { cargosAbiertos, type CargoAbierto, type Reparto } from "../../saldos_de_partes/publico";
-import type { TxDeCobranzaACuenta } from "./cobranza-a-cuenta";
+import {
+  cargosAbiertos,
+  type CargoAbierto,
+  type Reparto,
+  type TxDeSaldos,
+} from "../../saldos_de_partes/publico";
+import type { TxDeCuentaCorriente } from "./contrato";
 
 /**
  * Los cargos abiertos A_COBRAR de un cliente, leídos en la transacción de quien llama, con su distribución por centro de costo, para repartir una cobranza (T1b). Espejo de DEC-COM-040: si
@@ -12,7 +17,7 @@ import type { TxDeCobranzaACuenta } from "./cobranza-a-cuenta";
  * para su vista previa: las dos reparten exactamente lo mismo.
  */
 export async function cargosParaElReparto(
-  tx: TxDeCobranzaACuenta,
+  tx: TxDeCuentaCorriente & TxDeSaldos,
   contexto: ContextoOperativo,
   clienteId: string,
 ): Promise<

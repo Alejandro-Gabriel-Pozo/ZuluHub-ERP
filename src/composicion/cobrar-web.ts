@@ -1,6 +1,6 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import type { DatosDelCobro, OpcionesDeCobro } from "../modulos/caja/publico";
+import type { OpcionesDeCobro } from "../modulos/caja/publico";
 import { ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import {
@@ -40,10 +40,7 @@ export type DependenciasDeCobrarWeb = Readonly<{
 
 type Importe = Readonly<{ moneda: string; monto: string }>;
 
-/** Los datos del cobro sin las claves ausentes: para el dominio `undefined` es «no vino» y no puede viajar como valor (`exactOptionalPropertyTypes`). */
-export const sinAusentes = (
-  datos: Readonly<Record<string, string | number | undefined>>,
-): DatosDelCobro => Object.fromEntries(Object.entries(datos).filter(([, v]) => v !== undefined));
+export { sinAusentes } from "./sin-ausentes";
 const importe = (i: Importe): Importe => ({ moneda: i.moneda, monto: i.monto });
 
 // ---------------------------------------------------------------------------------------------------------------
