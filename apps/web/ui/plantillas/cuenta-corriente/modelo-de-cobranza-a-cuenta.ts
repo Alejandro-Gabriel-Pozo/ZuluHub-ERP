@@ -31,7 +31,7 @@ import type { TextosDeCobranzaACuenta } from "./textos-de-cobranza-a-cuenta";
 
 type Importe = Readonly<{ moneda: string; monto: string }>;
 
-export type DeudaAbierta = Readonly<{
+type DeudaAbierta = Readonly<{
   cargoId: string;
   fecha: string;
   venceEl: string | null;
