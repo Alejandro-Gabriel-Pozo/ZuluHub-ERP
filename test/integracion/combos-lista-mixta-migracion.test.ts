@@ -240,6 +240,8 @@ describe.skipIf(base === null)(
       await conAppDe(b(), m, async (s) => {
         const v = await q.gaseosaOAgua(s);
         acepta(await diferidos(s));
+        // `SET CONSTRAINTS ALL IMMEDIATE` deja el cuadre inmediato el resto de la transacción: se vuelve a diferir para ver que lo rechaza AL CIERRE.
+        acepta(await s.intentar("set constraints all deferred"));
         acepta(await q.candidato(s, v, d.soda, 3));
         check(await diferidos(s), "conjunto_version_incompleta");
       });
@@ -256,7 +258,7 @@ describe.skipIf(base === null)(
           "candidato_de_componente_pkey",
         );
         clave(
-          await q.candidato(s, v.id, d.cafe, 1, { medidas: 2 }),
+          await q.candidato(s, v.id, d.cafe, 3, { medidas: 2 }),
           "candidato_de_componente_pkey",
         );
       });
