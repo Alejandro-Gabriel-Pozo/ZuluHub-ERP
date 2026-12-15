@@ -7,6 +7,9 @@
     "arquitectura/pantallas/acciones-reservadas.json",
     "arquitectura/pantallas/tope-reservadas.json"
   ],
+  "test/arquitectura/alcance-de-archivos-real.test.ts": [
+    "arquitectura/deuda/alcance-de-archivos.json"
+  ],
   "test/arquitectura/alcance-de-sucursal.test.ts": ["arquitectura/alcance-excepciones.json"],
   "test/arquitectura/alcanzabilidad.test.ts": ["arquitectura/pantallas/alcanzabilidad.json"],
   "test/arquitectura/apt-con-reintentos.test.ts": [".github/workflows/gate-rapido.yml"],
