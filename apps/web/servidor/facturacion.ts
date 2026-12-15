@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import { aRespuestaDeExcepcion } from "../../../src/composicion/a-respuesta";
+import { logoDeImpresion } from "../../../src/composicion/logo-de-impresion";
 import {
   cambiarAmbienteDePuntoDeVenta,
   clavesDeLaValidacionInicial,
@@ -79,6 +80,15 @@ const dependencias: DependenciasDeFacturacionWeb = {
   casosDeUso: web.casosDeUsoDeFacturacion,
   consultas: web.consultasDeFacturacion,
   respuesta: dependenciasDeSesion.respuesta,
+  // El logo de la hoja impresa: el traedor seguro y la memoria de logos de la carta (una sola de cada una por instancia).
+  logoDeImpresion: (empresa, logoUrl) =>
+    logoUrl === null
+      ? Promise.resolve(null)
+      : logoDeImpresion(
+          { traedor: web.imagenesExternas(), memoria: web.memoriaDeLogos() },
+          empresa,
+          logoUrl,
+        ),
 };
 
 /** Pide el intento inmediato de un comprobante recién emitido, sin esperar ni cambiar lo que ve la persona. Exportada: facturar un ticket emite igual. */

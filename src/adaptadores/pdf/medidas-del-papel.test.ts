@@ -4,6 +4,7 @@ import {
   ANCHO_DE_LA_LETRA_MM,
   ANCHO_DEL_QR_MM,
   ANCHOS_DE_COLUMNA_MM,
+  FRACCIONES_DE_LA_CABECERA,
   LETRA_EN_PT,
 } from "./medidas-del-papel";
 
@@ -55,8 +56,11 @@ describe("el PDF repite las medidas de la hoja en pantalla", () => {
     expect(valorDe(selector, "width")).toBe(`${milimetros}mm`);
   });
 
-  it("la letra del comprobante ocupa la columna central de 24 mm de la cabecera", () => {
-    expect(valorDe(".cabecera", "grid-template-columns")).toBe(`1fr ${ANCHO_DE_LA_LETRA_MM}mm 1fr`);
+  it("la letra del comprobante ocupa la columna central de la cabecera y el resto se reparte como en el PDF", () => {
+    const { emisor, datos } = FRACCIONES_DE_LA_CABECERA;
+    expect(valorDe(".cabecera", "grid-template-columns")).toBe(
+      `${emisor}fr ${ANCHO_DE_LA_LETRA_MM}mm ${datos}fr`,
+    );
   });
 
   it("la prueba no es trivial: un selector o una propiedad que no existe falla", () => {

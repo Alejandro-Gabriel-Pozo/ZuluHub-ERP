@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-052",
+  "fecha": "2026-12-15",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Logo de la factura: 1) el de la sucursal (aún no existe), 2) el de la carta de la sucursal, 3) ninguno. La hoja A4 lo imprime junto al nombre; el domicilio sale una vez.",
+  "que_cambia": "Hoja A4: logo (hoy el de la carta), domicilio comercial una vez (dos si difieren). Ticket: domicilio una vez. Reimprimir muestra «Domicilio comercial» y el logo vigente; el contenido fiscal no cambia ni sube la versión. Levanta D-112 solo para el logo. PDF con logo: otro PR.",
+  "donde": "Dueño aprobó la maqueta v5 el 15/12/2026 y recordó el logo propio por sucursal (marca blanca Nivel 1, decisión 104), vía Padre; logo-para-imprimir.ts. A confirmar con el contador: RG 1415 A.I.a «domicilio comercial»"
+}

@@ -239,6 +239,10 @@ export {
 } from "./persistencia/lector-publico-de-carta";
 export { crearLectorDeCarta, type LectorDeCarta } from "./persistencia/lector-de-carta";
 export {
+  logoParaImprimirDeLaSucursal,
+  type PiezasDelLogoParaImprimir,
+} from "./consultas/logo-para-imprimir";
+export {
   crearRepositorioDeFamilias,
   type Familia,
   type MiembroDeFamilia,

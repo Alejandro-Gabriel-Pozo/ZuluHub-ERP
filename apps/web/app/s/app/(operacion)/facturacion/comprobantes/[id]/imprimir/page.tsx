@@ -26,7 +26,7 @@ export default async function PaginaDeImprimirComprobante({
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
     return (
       <PantallaDeImprimirComprobante
-        comprobante={comprobanteParaLaHoja(respuesta.dato.modelo)}
+        comprobante={comprobanteParaLaHoja(respuesta.dato.modelo, respuesta.dato.logo)}
         qrSvg={respuesta.dato.qrSvg}
         urlDelPdf={direccionDelPdf(id)}
       />

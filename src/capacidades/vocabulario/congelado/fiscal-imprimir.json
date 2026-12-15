@@ -111,6 +111,19 @@
       "decision": "DEC-FIS-048"
     }
   },
+  "fiscal.pantalla.imprimir_domicilio_comercial": {
+    "porDefecto": "Domicilio comercial",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/impresion/filas-del-emisor.ts",
+        "nombre": "filasDelEmisor"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-052"
+    }
+  },
   "fiscal.pantalla.imprimir_hoja": {
     "porDefecto": "Hoja {k} de {n}",
     "marcadores": ["k", "n"],
