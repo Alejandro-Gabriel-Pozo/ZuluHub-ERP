@@ -22,6 +22,8 @@ export const CANTIDAD_MAXIMA_DE_COMPONENTE = 9;
  */
 export const MAXIMO_DE_LUGARES = 20;
 export const MAXIMO_DE_PLATOS_POR_LISTA = 50;
+/** Un lugar con platos de varias secciones (0190, `componente_forma_ck`) lista de 2 a 50 platos: con uno solo no hay nada que elegir y nunca rige «toda la sección». */
+export const MINIMO_DE_PLATOS_EN_LISTA_MIXTA = 2;
 export const MAXIMO_DE_OPCIONES_PREDEFINIDAS = 20;
 /** Las medidas que un plato de lista puede ofrecer para elegir (0189, `candidato_medidas_ck`: 2 a 10; una sola va fija). */
 export const MINIMO_DE_MEDIDAS_A_ELEGIR = 2;
@@ -54,6 +56,12 @@ export type ComponenteDeConjunto =
       seccionDeCartaId: SeccionDeCartaId;
       /** La lista de platos permitidos, en el orden en que se ofrecen. Vacía: rige toda la sección. */
       platos: readonly PlatoDeLista[];
+    }>
+  | Readonly<{
+      tipo: "ELECCION_EN_LISTA";
+      cantidad: number;
+      /** 0190: los platos permitidos, de cualquier sección de la carta, en el orden en que se ofrecen: de 2 a 50. Sin sección y sin «toda la sección». */
+      platos: readonly PlatoDeLista[];
     }>;
 
 export type ErrorDeContenido =
@@ -61,6 +69,8 @@ export type ErrorDeContenido =
   | Readonly<{ codigo: "DEMASIADOS_LUGARES" }>
   | Readonly<{ codigo: "CANTIDAD_INVALIDA"; posicion: number }>
   | Readonly<{ codigo: "DEMASIADOS_PLATOS"; posicion: number }>
+  /** 0190: un lugar con platos de varias secciones lista al menos dos platos. */
+  | Readonly<{ codigo: "LISTA_CON_POCOS_PLATOS"; posicion: number }>
   | Readonly<{ codigo: "PLATO_REPETIDO"; posicion: number; productoId: ProductoId }>
   | Readonly<{ codigo: "DEMASIADAS_OPCIONES"; posicion: number; productoId: ProductoId }>
   | Readonly<{ codigo: "OPCION_REPETIDA"; posicion: number; productoId: ProductoId }>
@@ -69,7 +79,7 @@ export type ErrorDeContenido =
 
 /**
  * La FORMA del contenido, sin mirar la base: al menos un lugar y como mucho `MAXIMO_DE_LUGARES`; cada cantidad un ENTERO de 1 a 9; en un lugar a elegir, hasta
- * `MAXIMO_DE_PLATOS_POR_LISTA` platos sin repetir y, por plato, hasta `MAXIMO_DE_OPCIONES_PREDEFINIDAS` opciones sin repetir. La posición de un lugar es su lugar en
+ * `MAXIMO_DE_PLATOS_POR_LISTA` platos sin repetir (con platos de varias secciones, al menos `MINIMO_DE_PLATOS_EN_LISTA_MIXTA`) y, por plato, hasta `MAXIMO_DE_OPCIONES_PREDEFINIDAS` opciones sin repetir. La posición de un lugar es su lugar en
  * la lista (desde 1): no se manda. Previene: un combo vacío, con «2,5 gaseosas» o con un plato dos veces en la misma lista.
  */
 export function validarContenidoDeConjunto(
@@ -88,6 +98,12 @@ export function validarContenidoDeConjunto(
     if (componente.tipo === "FIJO") continue;
     if (componente.platos.length > MAXIMO_DE_PLATOS_POR_LISTA) {
       return err({ codigo: "DEMASIADOS_PLATOS", posicion });
+    }
+    if (
+      componente.tipo === "ELECCION_EN_LISTA" &&
+      componente.platos.length < MINIMO_DE_PLATOS_EN_LISTA_MIXTA
+    ) {
+      return err({ codigo: "LISTA_CON_POCOS_PLATOS", posicion });
     }
     const vistos = new Set<ProductoId>();
     for (const plato of componente.platos) {
@@ -196,14 +212,15 @@ export function validarLugarFijo(
 }
 
 /**
- * Un plato de la lista de un lugar «a elegir» contra los datos de su producto (§11.2): existe, no es otro combo, se vende, es de la sección del lugar; con medidas,
+ * Un plato de la lista de un lugar «a elegir» contra los datos de su producto (§11.2): existe, no es otro combo, se vende, es de la sección del lugar (`seccion` es
+ * `null` en un lugar con platos de varias secciones, 0190: cualquier sección de la carta de la empresa); con medidas,
  * la medida fijada es una medida activa de él (sin medida fijada no entra: S-5); sin medidas, no se fija ninguna. Cada opción predefinida es de un grupo `INCLUIDA` de
  * ESE producto (nunca `ADICIONAL`: PP-3, sin recargos dentro del combo) y a lo sumo una por grupo. Un plato inactivo SÍ se puede guardar en la lista (se pausa y
  * se activa a mano: menú ejecutivo, §11.6): lo saca de lo elegible `elegiblesDeLugar`, al vender.
  */
 export function validarPlatoDeLista(
   posicion: number,
-  seccion: SeccionDeCartaId,
+  seccion: SeccionDeCartaId | null,
   plato: PlatoDeLista,
   producto: ProductoParaElCombo | null,
 ): Resultado<null, ErrorDeLugar> {
@@ -213,7 +230,9 @@ export function validarPlatoDeLista(
   if (producto === null) return falla("NO_EXISTE");
   if (producto.esConjunto) return falla("ES_CONJUNTO");
   if (!producto.seVende) return falla("NO_SE_VENDE");
-  if (producto.seccionDeCartaId !== seccion) return falla("NO_ES_DE_LA_SECCION");
+  if (seccion !== null && producto.seccionDeCartaId !== seccion) {
+    return falla("NO_ES_DE_LA_SECCION");
+  }
   if (plato.medidas.length > 0) {
     // 0189: cada medida para elegir es una medida activa de él.
     if (!plato.medidas.every((m) => esMedidaActiva(producto, m))) return falla("MEDIDA_INVALIDA");
@@ -256,21 +275,26 @@ export type CandidatoDeLugar = Readonly<{
 export type Elegible = Readonly<{ productoId: ProductoId; varianteOpcionId: OpcionId | null }>;
 
 /**
- * Quién es elegible en un lugar «a elegir» al vender (E8 §3.3 y §11.2): el producto no es otro combo, está activo, se vende, es de la sección del lugar, no está
- * oculto en la sucursal y tiene precio (el suyo, o el de la medida fijada). Sin lista: rige la sección, en el orden de `candidatos`, y un producto con medidas NO
+ * Quién es elegible en un lugar «a elegir» al vender (E8 §3.3 y §11.2): el producto no es otro combo, está activo, se vende, es de la sección del lugar (`seccion` es
+ * `null` en un lugar con platos de varias secciones, 0190: ahí rige solo la lista, y sin lista no es elegible NADIE, nunca «toda la sección»), no está oculto en la sucursal y tiene precio (el suyo, o el de la medida fijada). Sin lista: rige la sección, en el orden de `candidatos`, y un producto con medidas NO
  * entra (S-5). Con lista: solo esos platos, en el orden de la lista; uno con medidas entra con la medida fijada si es una medida activa con precio, o una vez
  * por cada medida para elegir que tenga precio (0189); uno que hoy no tiene medidas entra solo si la lista no le fijó ninguna. Un candidato que la lista nombra
  * pero no llega (no existe, de otra empresa) no entra.
  * Previene: ofrecer al vender lo que la promoción no incluye, lo oculto o lo que no tiene precio para repartir.
  */
 export function elegiblesDeLugar(
-  seccion: SeccionDeCartaId,
+  seccion: SeccionDeCartaId | null,
   platos: readonly PlatoDeLista[],
   candidatos: readonly CandidatoDeLugar[],
 ): Elegible[] {
   const vendible = (c: CandidatoDeLugar) =>
-    !c.esConjunto && c.activo && c.seVende && !c.oculto && c.seccionDeCartaId === seccion;
+    !c.esConjunto &&
+    c.activo &&
+    c.seVende &&
+    !c.oculto &&
+    (seccion === null || c.seccionDeCartaId === seccion);
   if (platos.length === 0) {
+    if (seccion === null) return [];
     return candidatos
       .filter((c) => vendible(c) && !c.tieneMedidas && c.conPrecioVigente)
       .map((c) => ({ productoId: c.productoId, varianteOpcionId: null }));
