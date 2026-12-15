@@ -7,6 +7,7 @@ import type { EmpresaNoOpera } from "../contexto/estados";
 import type {
   ErrorAlActivarPuntoDeVenta,
   ErrorAlCambiarAmbiente,
+  ErrorAlDiagnosticarActivacion,
   ErrorAlConfirmarDatosFiscales,
   ErrorAlCrearPuntoDeVenta,
   ErrorAlDescartarComprobante,
@@ -67,6 +68,7 @@ type ErrorDeNegocioFiscal = Exclude<
   | ErrorAlReintentarComprobante
   | ErrorAlResincronizarSerie
   | ErrorAlCambiarAmbiente
+  | ErrorAlDiagnosticarActivacion
   | ErrorAlLeerComprobantes
   // La configuración fiscal (D-43): datos fiscales, puntos de venta y las consultas de esas pantallas (`EMISOR_NO_ENCONTRADO`).
   | ErrorAlGuardarElBorrador
@@ -95,6 +97,8 @@ export const FISCAL_POR_ERROR_DE_TEXTO: Readonly<
   CLAVE_INVALIDA: "FISCAL_PEDIDO_SIN_IDENTIFICAR",
   CLAVE_REUTILIZADA: "FISCAL_PEDIDO_REPETIDO",
   PUNTO_DE_VENTA_NO_ENCONTRADO: "FISCAL_PUNTO_DE_VENTA_NO_ENCONTRADO",
+  // «Activar facturación» (DEC-FIS-049) de un punto de venta que ya está en producción: no hay nada que activar; sin texto propio (interfaz sobria).
+  PUNTO_DE_VENTA_YA_EN_PRODUCCION: SIN_TEXTO_APROBADO,
   PUNTO_DE_VENTA_INACTIVO: "FISCAL_PUNTO_DE_VENTA_INACTIVO",
   EMISOR_INACTIVO: "FISCAL_EMISOR_INACTIVO",
   SIN_DATOS_FISCALES_VIGENTES: "FISCAL_SIN_DATOS_FISCALES",
