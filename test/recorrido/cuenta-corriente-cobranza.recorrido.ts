@@ -1,6 +1,7 @@
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import {
+  RUTA_DE_LA_CUENTA_CORRIENTE,
   rutaDeCobranzaACuenta,
   rutaDeLaFichaDeCuenta,
 } from "../../apps/web/ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
@@ -109,7 +110,8 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar a cuenta",
 
   it("un cliente ajeno o inexistente: el genérico y no cobra nada", async () => {
     const ajeno = `00000000-0000-4000-8000-${"0".repeat(12)}`;
-    await ir(rutaDeCobranzaACuenta(ajeno));
+    // La dirección escrita entera (constante y plantilla): así la lee la regla de recorrido por pantalla.
+    await ir(`${RUTA_DE_LA_CUENTA_CORRIENTE}/${ajeno}/cobrar-a-cuenta`);
     await pagina.getByText("Esta acción no está permitida", { exact: false }).first().waitFor();
     expect(vigilante.tomar()).toEqual([]);
   });
