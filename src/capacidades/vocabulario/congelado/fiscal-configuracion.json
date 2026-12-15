@@ -217,14 +217,6 @@
       "decision": "DEC-FIS-050"
     }
   },
-  "fiscal.pantalla.config_pv_traer_queda_en_pruebas": {
-    "porDefecto": "El que se agrega queda en Pruebas, sin domicilio: para activarlo hace falta cargarlo.",
-    "largoMaximo": 160,
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-FIS-050"
-    }
-  },
   "fiscal.pantalla.activar_titulo": {
     "porDefecto": "Activar facturación",
     "usos": ["DE_FICHA"],

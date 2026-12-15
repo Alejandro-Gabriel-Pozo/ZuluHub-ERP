@@ -27,18 +27,14 @@ describe("traer desde ARCA: lo consultado", () => {
     expect(a.sinConsultar).toBeNull();
   });
 
-  it("el pie dice cuáles ya están y que el que se agrega queda en pruebas y sin domicilio", () => {
-    const a = consultado([1], [2, 3]);
-    expect(a.yaEstan).toBe("Ya están en Pedernal: 00002, 00003 (no se listan).");
-    expect(a.quedaEnPruebas).toBe(
-      "El que se agrega queda en Pruebas, sin domicilio: para activarlo hace falta cargarlo.",
+  it("el pie dice cuáles ya están en Pedernal", () => {
+    expect(consultado([1], [2, 3]).yaEstan).toBe(
+      "Ya están en Pedernal: 00002, 00003 (no se listan).",
     );
   });
 
-  it("sin ninguno cargado, «Ya están…» no sale (y el aviso de pruebas sí)", () => {
-    const a = consultado([1]);
-    expect(a.yaEstan).toBeNull();
-    expect(a.quedaEnPruebas).not.toBeNull();
+  it("sin ninguno cargado, «Ya están…» no sale", () => {
+    expect(consultado([1]).yaEstan).toBeNull();
   });
 
   it("sin nada para traer: el texto del vacío y el aviso de «Factura en línea»", () => {
@@ -76,7 +72,6 @@ describe("traer desde ARCA: cuando no se pudo preguntar", () => {
       expect(a.filas).toEqual([]);
       expect(a.vacio).toBeNull();
       expect(a.yaEstan).toBeNull();
-      expect(a.quedaEnPruebas).toBeNull();
     },
   );
 });

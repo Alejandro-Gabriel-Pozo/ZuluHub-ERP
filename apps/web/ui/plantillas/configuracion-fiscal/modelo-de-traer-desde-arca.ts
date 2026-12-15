@@ -53,9 +53,8 @@ export type PantallaDeTraerArmada = Readonly<{
   textoDeDisponibles: string;
   /** Cuando se consultó y no hay nada para traer: el texto del vacío y el aviso de «Factura en línea». */
   vacio: Readonly<{ mensaje: string; avisoEnLinea: string }> | null;
-  /** «Ya están en Pedernal: …» (solo si hay alguno) y «El que se agrega queda en Pruebas…» (siempre que se consultó). */
+  /** «Ya están en Pedernal: …», solo si hay alguno. */
   yaEstan: string | null;
-  quedaEnPruebas: string | null;
 }>;
 
 export function armarTraerDesdeArca(r: PuntosDeArcaParaTraerParaLaPantalla): PantallaDeTraerArmada {
@@ -72,7 +71,6 @@ export function armarTraerDesdeArca(r: PuntosDeArcaParaTraerParaLaPantalla): Pan
       textoDeDisponibles,
       vacio: null,
       yaEstan: null,
-      quedaEnPruebas: null,
     };
   }
   return {
@@ -93,6 +91,5 @@ export function armarTraerDesdeArca(r: PuntosDeArcaParaTraerParaLaPantalla): Pan
         : texto({}, "fiscal.pantalla.config_pv_traer_ya_estan", {
             numeros: r.yaEstan.map(formatearPuntoDeVenta).join(", "),
           }),
-    quedaEnPruebas: texto({}, "fiscal.pantalla.config_pv_traer_queda_en_pruebas"),
   };
 }

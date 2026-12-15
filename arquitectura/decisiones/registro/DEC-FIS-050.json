@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
-  "decision": "«Traer desde ARCA»: lista los puntos de venta de ARCA (CAE, sin baja ni bloqueo) que Pedernal no tiene, y «Agregar» los da de alta con el alta existente, en pruebas y sin domicilio.",
+  "decision": "«Traer desde ARCA»: lista los puntos de venta de ARCA (CAE, sin baja ni bloqueo) que Pedernal no tiene, y «Agregar» los da de alta con el alta existente, como siempre.",
   "que_cambia": "Botón junto a «Nuevo punto de venta» y pantalla nueva; consulta de solo lectura con el permiso de crear punto de venta; un solo tope de 15 s con «Activar facturación». Sin migración ni dinero. Revertir: quitar el botón y la consulta.",
   "donde": "Dueño, 15/12/2026, «Bien, está bien» sobre la maqueta v5 (claude.ai/artifact/F8x6fZM4myRuycZKhYiM6X), vía Padre; src/modulos/fiscal/casos-de-uso/traer-desde-arca.ts"
 }

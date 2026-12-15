@@ -31,7 +31,7 @@ export type PropsDeTraerDesdeArca = Readonly<{
 
 /**
  * «Traer desde ARCA» (DEC-FIS-050): los puntos de venta que ARCA tiene para facturar por web services y Pedernal todavía no, cada uno con su selector de
- * sucursal y «Agregar». Agregar es el alta de siempre, con el número que dice ARCA: nace en pruebas y sin domicilio. El pedido lleva un id que genera esta
+ * sucursal y «Agregar». Agregar es el alta de siempre, con el número que dice ARCA: nace en pruebas y sin domicilio (el alta existente no lo pide). El pedido lleva un id que genera esta
  * pantalla al abrirse y se fija en el primer toque (`useEnvioFijado`): dos toques seguidos o un reintento tras un corte son UN punto de venta.
  */
 export function TraerDesdeArca({
@@ -96,9 +96,6 @@ export function TraerDesdeArca({
         </Pila>
       )}
       {armado.yaEstan === null ? null : <Texto variante="suave">{armado.yaEstan}</Texto>}
-      {armado.quedaEnPruebas === null ? null : (
-        <Texto variante="suave">{armado.quedaEnPruebas}</Texto>
-      )}
     </Pila>
   );
 }

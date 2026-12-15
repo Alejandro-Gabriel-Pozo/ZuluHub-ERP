@@ -34,7 +34,7 @@ describe("ficha de la pantalla «Traer desde ARCA»", () => {
     const nuevas = Object.keys(ficha.textos).filter((c) =>
       c.startsWith("fiscal.pantalla.config_pv_traer"),
     );
-    expect(nuevas).toHaveLength(5);
+    expect(nuevas).toHaveLength(4);
     for (const clave of nuevas) {
       const definicion = (
         CATALOGO_DE_TEXTOS as Record<string, { usos?: unknown; fuente?: unknown }>

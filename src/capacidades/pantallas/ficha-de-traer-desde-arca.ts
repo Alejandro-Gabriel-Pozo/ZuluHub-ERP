@@ -5,7 +5,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  * ruta y archivos, el acceso, los botones con la acción de permiso que cada uno envía, los estados y cada texto con SU uso y SU fuente. Misma forma que
  * `ficha-de-mesas.ts` y la comprueba `ficha-de-traer-desde-arca.test.ts`. No crea acciones ni permisos: declara los que ya existen (módulo `administracion`).
  * Se llega desde el botón «Traer desde ARCA» de Puntos de venta (junto a «Nuevo punto de venta», con su mismo permiso). Lista, solo lectura, los puntos de venta
- * de ARCA (CAE, sin baja ni bloqueo) que el emisor no tiene en Pedernal; «Agregar» es el alta existente con el número de ARCA, en pruebas y sin domicilio.
+ * de ARCA (CAE, sin baja ni bloqueo) que el emisor no tiene en Pedernal; «Agregar» es el alta existente con el número de ARCA.
  * Qué se ve sin el permiso: «Traer desde ARCA» sale apagado en la lista y «Agregar» también. Todo rechazo sin texto propio sale con el genérico.
  * Previene: un botón o un texto que nadie aprobó, y una ruta que se mueve sin que la ficha lo note.
  */
@@ -70,10 +70,6 @@ export const FICHA_DE_TRAER_DESDE_ARCA = {
     },
     "fiscal.pantalla.config_pv_traer_ya_estan": {
       usos: [USO_DEL_MODELO + " (pie: los que ya están en Pedernal, solo si hay alguno)"],
-      fuente: MAQUETA_APROBADA,
-    },
-    "fiscal.pantalla.config_pv_traer_queda_en_pruebas": {
-      usos: [USO_DEL_MODELO + " (pie: el alta nace en pruebas y sin domicilio)"],
       fuente: MAQUETA_APROBADA,
     },
     "fiscal.pantalla.activar_pv_disponibles": {
