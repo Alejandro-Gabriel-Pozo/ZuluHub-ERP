@@ -46,6 +46,7 @@ const factura = (cambios: Record<string, unknown> = {}) => ({
     domicilio: null,
   },
   renglones: [renglon()],
+  condicionDeVenta: ["CONTADO"],
   ...cambios,
 });
 
@@ -80,6 +81,7 @@ describe("entradaDeFactura", () => {
     expect(Object.keys(r.valor).sort()).toEqual([
       "clave",
       "concepto",
+      "condicionDeVenta",
       "modoDePrecio",
       "puntoDeVentaId",
       "receptor",
@@ -207,6 +209,40 @@ describe("entradaDeFactura", () => {
   });
 });
 
+describe("entradaDeFactura: la condición de venta (DEC-FIS-045)", () => {
+  it("toma los códigos de la lista tal cual (el orden y los repetidos los decide el dominio)", () => {
+    const r = entradaDeFactura(factura({ condicionDeVenta: ["CHEQUE", "CONTADO"] }));
+    expect(r.ok && r.valor.condicionDeVenta).toEqual(["CHEQUE", "CONTADO"]);
+  });
+
+  it("rechaza que falte, un código fuera de la lista o una lista más larga que la de RCEL, con su campo y sin el valor", () => {
+    const sinCondicion: Record<string, unknown> = factura();
+    delete sinCondicion["condicionDeVenta"];
+    const nueve = [
+      "CONTADO",
+      "CONTADO",
+      "CONTADO",
+      "CONTADO",
+      "CONTADO",
+      "CONTADO",
+      "CONTADO",
+      "CONTADO",
+      "CONTADO",
+    ];
+    for (const pedido of [
+      sinCondicion,
+      factura({ condicionDeVenta: ["EFECTIVO"] }),
+      factura({ condicionDeVenta: "CONTADO" }),
+      factura({ condicionDeVenta: nueve }),
+    ]) {
+      expect(mal(entradaDeFactura(pedido)).error).toMatchObject({
+        codigo: "FISCAL_DATOS_INVALIDOS",
+        campo: expect.stringMatching(/^condicionDeVenta/),
+      });
+    }
+  });
+});
+
 describe("entradaDeNotaDeCredito y entradaDeNotaDeDebito", () => {
   const nota = (cambios: Record<string, unknown> = {}) => ({
     clave: ID,
@@ -217,6 +253,7 @@ describe("entradaDeNotaDeCredito y entradaDeNotaDeDebito", () => {
     modoDePrecio: "IVA_INCLUIDO",
     renglones: [renglon()],
     motivo: "Devolución",
+    condicionDeVenta: ["CONTADO"],
     ...cambios,
   });
 

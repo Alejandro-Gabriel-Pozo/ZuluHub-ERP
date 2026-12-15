@@ -219,6 +219,29 @@ describe("anular, paso 2: motivo y revisar", () => {
     await expect.element(boton("Anular comprobante")).toBeEnabled();
   });
 
+  it("la condición de venta (DEC-FIS-045): precargada con la de la factura y a la vista; sin ninguna no se confirma", async () => {
+    await render(enArmazon());
+    await irAlPaso2();
+    await userEvent.type(motivo(), "Error de carga");
+    await expect.element(page.getByRole("checkbox", { name: "Contado" })).toBeChecked();
+    await expect.element(boton("Anular comprobante")).toBeEnabled();
+    await userEvent.click(page.getByRole("checkbox", { name: "Contado" }));
+    await expect.element(boton("Anular comprobante")).toBeDisabled();
+    await userEvent.click(page.getByRole("checkbox", { name: "Cheque" }));
+    await expect.element(boton("Anular comprobante")).toBeEnabled();
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+  });
+
+  it("una factura emitida antes de la condición de venta: ninguna casilla tildada y no se confirma hasta elegir", async () => {
+    await render(enArmazon({ factura: { ...factura, condicionDeVenta: null } }));
+    await irAlPaso2();
+    await userEvent.type(motivo(), "Error de carga");
+    await expect.element(page.getByRole("checkbox", { name: "Contado" })).not.toBeChecked();
+    await expect.element(boton("Anular comprobante")).toBeDisabled();
+    await userEvent.click(page.getByRole("checkbox", { name: "Cuenta Corriente" }));
+    await expect.element(boton("Anular comprobante")).toBeEnabled();
+  });
+
   it("«Volver» regresa al paso 1 conservando lo escrito; el paso nuevo recibe el foco", async () => {
     await render(enArmazon());
     await anularUnaParte();

@@ -104,6 +104,8 @@ describe.skipIf(base === null)(
     // la persona no pasa al paso 2 y los campos inválidos se marcan.
     it("Emitir: un documento no numérico y un nombre numérico dan error de campo", async () => {
       await ir("/facturacion/comprobantes/emitir");
+      // DEC-FIS-045: la condición de venta se tilda en el paso del cliente (sin ninguna marcada de entrada).
+      await pagina.getByRole("checkbox", { name: "Contado" }).check();
       await pagina.getByLabel("Documento").selectOption({ label: "DNI" });
       await pagina.getByRole("textbox", { name: "DNI" }).fill("abc");
       await pagina.getByRole("textbox", { name: "Nombre o razón social" }).fill("12345");
@@ -128,6 +130,11 @@ describe.skipIf(base === null)(
 
     it("Emitir: una Factura B de consumidor final termina AUTORIZADA con el CAE de ARCA", async () => {
       await ir("/facturacion/comprobantes/emitir");
+      // DEC-FIS-045: sin tildar la condición de venta no se sigue; se tildan dos y la revisión las muestra en el orden de RCEL.
+      await pagina.getByRole("button", { name: "Siguiente" }).click();
+      await pagina.getByText("Revisá los datos marcados.").first().waitFor();
+      await pagina.getByRole("checkbox", { name: "Tarjeta de Débito" }).check();
+      await pagina.getByRole("checkbox", { name: "Contado" }).check();
       await sinViolacionesDeAxe();
       await pagina.getByRole("button", { name: "Siguiente" }).click();
       await pagina.getByLabel("Descripción").fill("Medialunas x12");
@@ -135,6 +142,7 @@ describe.skipIf(base === null)(
       await pagina.getByLabel("IVA", { exact: true }).selectOption({ label: "IVA 21 %" });
       await sinViolacionesDeAxe();
       await pagina.getByRole("button", { name: "Siguiente" }).click();
+      expect(await pagina.locator("main").innerText()).toContain("Contado, Tarjeta de Débito");
       await pagina.getByRole("button", { name: "Emitir factura" }).click();
       await pagina.waitForURL(/\/facturacion\/comprobantes\/[0-9a-f-]{36}$/);
       // La emisión sale a ARCA después de responder; la pantalla se actualiza al recargar.
@@ -194,6 +202,12 @@ describe.skipIf(base === null)(
       expect(await pagina.getByRole("radio", { name: "A4" }).isChecked()).toBe(true);
       // Hay una copia oculta (el medidor de la hoja): se espera la visible.
       await pagina.getByText("Hoja 1 de 1").locator("visible=true").first().waitFor();
+      // La condición de venta tildada al emitir sale impresa en el bloque del receptor (versión 7, DEC-FIS-045).
+      await pagina
+        .getByText("Contado, Tarjeta de Débito")
+        .locator("visible=true")
+        .first()
+        .waitFor();
       // El QR de la factura carga de verdad (no solo está en el HTML): lo bloquearía `img-src` si faltara `data:`.
       const imagenes = await pagina.locator("img").evaluateAll((els) =>
         els.map((e) => {
@@ -246,6 +260,8 @@ describe.skipIf(base === null)(
 
     it("Emitir: una Factura A a un responsable inscripto sin domicilio marca el domicilio y con domicilio termina AUTORIZADA", async () => {
       await ir("/facturacion/comprobantes/emitir");
+      // DEC-FIS-045: la condición de venta se tilda en el paso del cliente (sin ninguna marcada de entrada).
+      await pagina.getByRole("checkbox", { name: "Contado" }).check();
       await pagina.getByLabel("Documento").selectOption({ label: "CUIT" });
       await pagina.getByRole("textbox", { name: "CUIT" }).fill("30-71234567-1");
       await pagina
@@ -293,6 +309,8 @@ describe.skipIf(base === null)(
       domicilio: string;
     }) => {
       await ir("/facturacion/comprobantes/emitir");
+      // DEC-FIS-045: la condición de venta se tilda en el paso del cliente (sin ninguna marcada de entrada).
+      await pagina.getByRole("checkbox", { name: "Contado" }).check();
       await pagina.getByLabel("Documento").selectOption({ label: "CUIT" });
       await pagina.getByRole("textbox", { name: "CUIT" }).fill(cliente.cuit);
       await pagina.getByRole("textbox", { name: "Nombre o razón social" }).fill(cliente.nombre);
@@ -361,6 +379,8 @@ describe.skipIf(base === null)(
     // solo la parte numérica con el tipo 94. NO VERIFICADO contra ARCA real: eso lo prueba el dueño en homologación.
     it("Emitir: una Factura B a un turista con pasaporte ABC123456 termina AUTORIZADA, la hoja lo muestra completo y ARCA recibe solo 123456", async () => {
       await ir("/facturacion/comprobantes/emitir");
+      // DEC-FIS-045: la condición de venta se tilda en el paso del cliente (sin ninguna marcada de entrada).
+      await pagina.getByRole("checkbox", { name: "Contado" }).check();
       await pagina.getByLabel("Documento").selectOption({ label: "Pasaporte" });
       const campo = pagina.getByRole("textbox", { name: "Pasaporte" });
       expect(await campo.getAttribute("inputmode")).toBe("text");
