@@ -4,11 +4,13 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import {
   anularCuentaEnTx,
   abrirCuentaEnTx,
+  agregarLineaDeConjuntoEnTx,
   agregarLineaEnTx,
   cuentaAbiertaPorAncla,
   cuentaPorId,
   lineasDeCuenta,
   type EntradaDeAgregarLinea,
+  type EntradaDeAgregarLineaDeConjunto,
   type SalidaDeAgregarLinea,
 } from "../../ventas/publico";
 import { notaDeCocinaDesdeTexto } from "../../../primitivas/texto/nota-de-cocina";
@@ -45,6 +47,13 @@ export type EntradaDeAgregarAlPedido = EntradaDeAgregarLinea &
   Readonly<{
     salida?: "AHORA" | "DESPUES" | undefined;
     /** La nota libre para la cocina («sin cebolla», SAL-G); no cambia precio, stock ni ticket. Vacía o ausente = sin nota. */
+    nota?: string | undefined;
+  }>;
+
+/** E8: una promoción al pedido de la mesa, con la misma salida a cocina y la misma nota que un producto. */
+export type EntradaDeAgregarPromocionAlPedido = EntradaDeAgregarLineaDeConjunto &
+  Readonly<{
+    salida?: "AHORA" | "DESPUES" | undefined;
     nota?: string | undefined;
   }>;
 
@@ -136,17 +145,22 @@ async function tomar(
 }
 
 /**
- * `agregarAlPedido`: agrega un producto a la cuenta de una mesa (o de una hija de una división) con el precio del catálogo, nunca el del cliente, y deja
+ * `agregarAlPedido` y `agregarPromocionAlPedido` (E8): agregan un producto o una promoción a la cuenta de una mesa (o de una hija de una división) con el precio del catálogo, nunca el del cliente, y deja
  * su estado de comanda (`AHORA` por defecto) en la misma transacción. Guard (`cuentas.agregar_linea`); la cuenta es de una mesa usable (la de reserva
  * de una unión o división no admite pedidos). Todo lo demás es de ventas (`agregarLineaEnTx`: jornada abierta, precio, congelado, repetir devuelve la
  * misma posición).
  */
 async function agregar(
   tx: TxDeSalon,
-  dependencias: DependenciasDeSalon,
   contexto: ContextoOperativo,
-  persona: PersonaId,
-  entrada: EntradaDeAgregarAlPedido,
+  entrada: Readonly<{
+    cuentaId: string;
+    lineaId: string;
+    salida?: "AHORA" | "DESPUES" | undefined;
+    nota?: string | undefined;
+  }>,
+  /** La línea la agrega ventas: un producto (`agregarLineaEnTx`) o una promoción (`agregarLineaDeConjuntoEnTx`). */
+  agregarLaLinea: () => Promise<R<SalidaDeAgregarLinea>>,
 ): Promise<R<SalidaDeAgregarLinea>> {
   const { empresaId } = contexto;
   const ids = exigirUuid(entrada.cuentaId, entrada.lineaId);
@@ -166,15 +180,10 @@ async function agregar(
   ) {
     return err("SERVICIO_NO_ABIERTO");
   }
-  const { salida: _salida, nota: _nota, ...paraVentas } = entrada;
-  void _salida;
-  void _nota;
   // La nota se valida ANTES de escribir nada (una inválida no deja la línea a medias): vacía = sin nota.
   const nota = entrada.nota === undefined || entrada.nota.trim() === "" ? undefined : entrada.nota;
   if (nota !== undefined && !notaDeCocinaDesdeTexto(nota).ok) return err("ENTRADA_INVALIDA");
-  const agregada = await agregarLineaEnTx(tx, contexto, persona, paraVentas, {
-    stock: dependencias.stock,
-  });
+  const agregada = await agregarLaLinea();
   if (!agregada.ok) return agregada;
   const comanda = await registrarLineaDeComandaEnTx(tx, contexto, {
     cuentaId: entrada.cuentaId,
@@ -236,8 +245,28 @@ export function armarPedido(dependencias: DependenciasDeSalon) {
     },
     agregarAlPedido: comando(
       accionesDeCaso(DECLARACIONES.agregarAlPedido),
-      (tx, contexto, persona, entrada: EntradaDeAgregarAlPedido) =>
-        agregar(tx, dependencias, contexto, persona, entrada),
+      (tx, contexto, persona, entrada: EntradaDeAgregarAlPedido) => {
+        const { salida: _salida, nota: _nota, ...paraVentas } = entrada;
+        void _salida;
+        void _nota;
+        return agregar(tx, contexto, entrada, () =>
+          agregarLineaEnTx(tx, contexto, persona, paraVentas, { stock: dependencias.stock }),
+        );
+      },
+    ),
+    /** E8: la misma puerta que `agregarAlPedido`, para una promoción (la línea la sella ventas con `agregarLineaDeConjuntoEnTx`). */
+    agregarPromocionAlPedido: comando(
+      accionesDeCaso(DECLARACIONES.agregarPromocionAlPedido),
+      (tx, contexto, persona, entrada: EntradaDeAgregarPromocionAlPedido) => {
+        const { salida: _salida, nota: _nota, ...paraVentas } = entrada;
+        void _salida;
+        void _nota;
+        return agregar(tx, contexto, entrada, () =>
+          agregarLineaDeConjuntoEnTx(tx, contexto, persona, paraVentas, {
+            stock: dependencias.stock,
+          }),
+        );
+      },
     ),
     liberarMesa: comando(accionesDeCaso(DECLARACIONES.liberarMesa), liberar),
   };
