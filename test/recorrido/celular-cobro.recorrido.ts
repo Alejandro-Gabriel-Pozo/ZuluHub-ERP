@@ -98,7 +98,6 @@ describe.skipIf(base === null)("recorrido en celular: la pantalla de cobro", () 
   it("el selector «Medio» muestra el medio elegido y el importe entra en su recuadro", async () => {
     await ir("/ventas/venta-rapida");
     await pagina.getByRole("button", { name: /^Medialuna/ }).click();
-    await pagina.getByRole("button", { name: "Agregar" }).click();
     await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
     await pagina.getByRole("heading", { name: "Cobro", level: 2 }).waitFor();
     const selector = pagina.getByRole("combobox", { name: "Medio" });

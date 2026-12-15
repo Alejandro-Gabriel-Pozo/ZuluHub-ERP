@@ -101,6 +101,10 @@ export const ERRORES_DEL_LIBRO_POR_RESTRICCION: Readonly<Record<string, string>>
   asiento_de_saldo_detalle_no_admitido: "DETALLE_NO_ADMITIDO",
   asiento_de_saldo_vencimiento_no_admitido: "VENCIMIENTO_NO_ADMITIDO",
   asiento_de_saldo_espejo_invalido: "ESPEJO_INVALIDO",
+  // 0187 (corte del día del libro): la fecha de negocio no es la de la jornada de caja del cobro, o está fuera del rango de su hecho.
+  asiento_de_saldo_fecha_negocio_distinta_de_la_caja: "FECHA_INVALIDA",
+  asiento_de_saldo_fecha_negocio_fuera_de_rango: "FECHA_INVALIDA",
+  asiento_de_saldo_cobro_de_caja_inexistente: "ORIGEN_INVALIDO",
   imputacion_de_saldo_signos_invalidos: "IMPUTACION_INVALIDA",
   imputacion_de_saldo_asiento_anulado: "ASIENTO_ANULADO",
   distribucion_de_asiento_no_cuadra: "DISTRIBUCION_INVALIDA",
@@ -112,7 +116,7 @@ export const ERRORES_DEL_LIBRO_POR_RESTRICCION: Readonly<Record<string, string>>
   saldo_de_parte_por_centro_de_costo_solo_por_disparadores: "NO_TRADUCIDA",
 };
 
-/** Los nombres con que los disparadores de `0092` lanzan sus errores: no figuran en el catálogo de la base. */
+/** Los nombres con que los disparadores de `0092` (y `0187`) lanzan sus errores: no figuran en el catálogo de la base. */
 export const RESTRICCIONES_DE_DISPARADORES_DEL_LIBRO: readonly string[] = [
   "asiento_de_saldo_parte_anonimizada",
   "asiento_de_saldo_parte_inactiva",
@@ -121,6 +125,9 @@ export const RESTRICCIONES_DE_DISPARADORES_DEL_LIBRO: readonly string[] = [
   "asiento_de_saldo_detalle_no_admitido",
   "asiento_de_saldo_vencimiento_no_admitido",
   "asiento_de_saldo_espejo_invalido",
+  "asiento_de_saldo_fecha_negocio_distinta_de_la_caja",
+  "asiento_de_saldo_fecha_negocio_fuera_de_rango",
+  "asiento_de_saldo_cobro_de_caja_inexistente",
   "imputacion_de_saldo_signos_invalidos",
   "imputacion_de_saldo_asiento_anulado",
   "distribucion_de_asiento_no_cuadra",

@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  conPosicionesUnicas,
   detalleDeLaDevolucionDeStock,
   lineasParaStockDe,
   renglonesParaStock,
+  unidadesParaStock,
 } from "./stock-de-la-venta";
 
 const base = {
@@ -150,5 +152,58 @@ describe("lineasParaStockDe (E8 §3.5)", () => {
 
   it("un combo sin unidades no manda nada a stock", () => {
     expect(lineasParaStockDe(base, [])).toEqual([]);
+  });
+});
+
+describe("conPosicionesUnicas (stock pide una posición por renglón)", () => {
+  it("cada línea conserva su posición; las repetidas (las unidades de un combo) siguen a la mayor, en orden", () => {
+    const en = (posicion: number, productoId: string) => ({ ...base, posicion, productoId });
+    expect(
+      conPosicionesUnicas([en(1, "a"), en(3, "b"), en(3, "c"), en(2, "d"), en(3, "e")]).map((l) => [
+        l.posicion,
+        l.productoId,
+      ]),
+    ).toEqual([
+      [1, "a"],
+      [3, "b"],
+      [4, "c"],
+      [2, "d"],
+      [5, "e"],
+    ]);
+  });
+
+  it("sin repetidas no cambia nada; sin líneas, nada", () => {
+    const lineas = [base, { ...base, posicion: 2 }];
+    expect(conPosicionesUnicas(lineas)).toEqual(lineas);
+    expect(conPosicionesUnicas([])).toEqual([]);
+  });
+});
+
+describe("unidadesParaStock", () => {
+  it("una línea que no es de un combo no tiene unidades", () => {
+    expect(unidadesParaStock(undefined)).toBeUndefined();
+  });
+
+  it("toma de cada unidad sellada el producto, la medida con su versión y las versiones de sus opciones", () => {
+    expect(
+      unidadesParaStock({
+        unidades: [
+          {
+            productoId: "p1",
+            variante: { opcionId: "o1", versionDeOpcionId: "v1" },
+            opciones: [{ versionDeOpcionId: "v2" }],
+          },
+          { productoId: "p2", variante: null, opciones: [] },
+        ],
+      }),
+    ).toEqual([
+      {
+        productoId: "p1",
+        varianteOpcionId: "o1",
+        varianteVersionDeOpcionId: "v1",
+        opciones: [{ versionDeOpcionId: "v2" }],
+      },
+      { productoId: "p2", varianteOpcionId: null, varianteVersionDeOpcionId: null, opciones: [] },
+    ]);
   });
 });

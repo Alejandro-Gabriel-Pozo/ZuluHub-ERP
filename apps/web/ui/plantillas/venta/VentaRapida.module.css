@@ -41,7 +41,8 @@
 
 .grilla {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Tantas columnas como entren (DEC-VEN-111): dos en un celular, cinco o seis en una computadora. */
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
   gap: var(--espacio-3);
   margin: 0;
   padding: 0;
@@ -100,6 +101,8 @@
 }
 
 .nombre {
+  /* Lugar para el contador de la esquina: no tapa el nombre. */
+  padding-inline-end: 2rem;
   font-weight: var(--tipo-peso-fuerte);
 }
 
@@ -133,11 +136,12 @@
 }
 
 .barra {
-  flex-wrap: wrap;
   position: fixed;
   inset: auto 0 0;
   z-index: var(--capa-sobre-contenido);
-  display: flex;
+  /* Un solo renglón (DEC-VEN-111): «Ver cuenta», el total y «Cobrar»; el aviso de la caja, si lo hay, va arriba a todo el ancho. */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   justify-content: space-between;
   gap: var(--espacio-3);
@@ -332,7 +336,97 @@
 
 /* El aviso de la caja va encima de «Ver cuenta» (maqueta `franjaCaja`): ocupa todo el ancho de la barra. */
 .franjaDeCaja {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
+}
+
+.barra .verCuenta {
+  grid-column: 1;
+  order: 1;
+}
+
+.barra .total {
+  grid-column: 2;
+  order: 2;
+  white-space: nowrap;
+}
+
+.barra .envolturaDeCobrar > * {
+  grid-column: 3;
+  order: 3;
+}
+
+/* La cuenta: en una pantalla angosta se ve solo con «Ver cuenta»; en una ancha va siempre al costado (abajo). */
+.lateral:not([data-abierta]) {
+  display: none;
+}
+
+.catalogo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+/* Las líneas por unidad: «−», «+» y «Quitar» en un renglón. */
+.pasos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.paso {
+  min-width: var(--objetivo-minimo);
+  min-height: var(--objetivo-minimo);
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-base);
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto);
+  font: inherit;
+  font-weight: var(--tipo-peso-fuerte);
+  cursor: pointer;
+}
+
+.paso:disabled {
+  background: var(--color-deshabilitado);
+  color: var(--color-sobre-deshabilitado);
+  cursor: not-allowed;
+}
+
+@media (max-width: 30rem) {
+  .barra .total strong {
+    font-size: var(--tipo-tamano-medio);
+  }
+}
+
+/* Computadora: los productos a la izquierda y la cuenta fija a la derecha, siempre a la vista; «Ver cuenta» sobra. */
+@media (min-width: 64rem) {
+  .pantalla[data-con-cuenta-al-lado] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+    align-items: start;
+    column-gap: var(--espacio-6);
+  }
+
+  .catalogo {
+    grid-column: 1;
+  }
+
+  .lateral,
+  .lateral:not([data-abierta]) {
+    position: sticky;
+    top: var(--espacio-4);
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-3);
+    max-height: calc(100dvh - var(--objetivo-minimo) * 2 - var(--espacio-6) * 2);
+    overflow-y: auto;
+  }
+
+  .verCuenta {
+    display: none;
+  }
 }
 
 .envolturaDeCobrar {
