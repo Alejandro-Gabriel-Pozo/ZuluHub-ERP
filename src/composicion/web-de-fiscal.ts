@@ -30,7 +30,7 @@ export function armarWebDeFiscal({
   cadenasDeConfianza,
 }: BaseDeWeb) {
   return {
-    /** Las siete acciones de facturación que dispara una persona; los trabajos de sistema NO salen por acá. */
+    /** Las ocho acciones de facturación que dispara una persona; los trabajos de sistema NO salen por acá. */
     casosDeUsoDeFacturacion: perezoso(() => {
       const casos = crearCasosDeUsoDeFacturacion({
         transacciones: conexiones.transaccionesDeApp(),
@@ -46,6 +46,7 @@ export function armarWebDeFiscal({
         reintentarComprobante: casos.reintentarComprobante,
         resincronizarSerie: casos.resincronizarSerie,
         cambiarAmbienteDePuntoDeVenta: casos.cambiarAmbienteDePuntoDeVenta,
+        diagnosticarActivacion: casos.diagnosticarActivacion,
       };
     }),
     /**
