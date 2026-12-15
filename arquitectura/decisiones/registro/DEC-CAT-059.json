@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-059",
+  "fecha": "2026-12-15",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Un plato «a elegir» de una promoción puede ofrecer 2 a 10 medidas y quien vende elige una; la promoción cuesta lo mismo con cualquier medida, sin adicional.",
+  "que_cambia": "Migración 0189: la unidad vendida sella la medida elegida; la base rechaza una unidad sin medida o con una que el plato no ofrece. El precio de la promoción no cambia por medida.",
+  "donde": "Dueño, 15/12/2026, canal: sesión de combos, vía Padre: «Sí, cuesta lo mismo con cualquier medida».; src/modulos/catalogo/dominio/conjuntos.ts; migraciones/0189_medidas_de_un_plato_del_combo.sql"
+}

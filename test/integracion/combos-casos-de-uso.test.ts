@@ -332,6 +332,66 @@ describe.skipIf(base === null)("combos: casos de uso del catálogo", () => {
     expect(await versiones(combo)).toBe(2);
   });
 
+  it("0189: dos altas a la vez de la misma versión con medidas: una sola versión, sus medidas una sola vez y una sola auditoría", async () => {
+    for (let ronda = 0; ronda < 5; ronda++) {
+      const combo = await crearCombo();
+      const componentes: EntradaDeLugar[] = [
+        {
+          tipo: "ELECCION_EN_SECCION",
+          cantidad: 1,
+          seccionDeCartaId: p.bebidas,
+          platos: [{ productoId: p.cafe, medidas: [o.mediano, o.chico] }],
+        },
+      ];
+      // Mismo contenido en dos pestañas (cada una con su id de versión): una crea, la otra ve «yaExistia» o pierde la carrera sin escribir.
+      c.armarBarrera(2);
+      let resultados;
+      try {
+        resultados = await Promise.all([
+          c.casos.guardarConjunto(e.gerente, {
+            productoId: combo,
+            versionId: nuevoId(),
+            versionEsperada: 1,
+            componentes,
+          }),
+          c.casos.guardarConjunto(e.administrador, {
+            productoId: combo,
+            versionId: nuevoId(),
+            versionEsperada: 1,
+            componentes,
+          }),
+        ]);
+      } finally {
+        c.soltarBarrera();
+      }
+      for (const r of resultados) {
+        if (r.ok) continue;
+        const agotada =
+          typeof r.error === "object" &&
+          r.error !== null &&
+          "tipo" in r.error &&
+          r.error.tipo === "ConcurrenciaAgotada";
+        expect(r.error === "CONJUNTO_DESACTUALIZADO" || agotada, JSON.stringify(r.error)).toBe(
+          true,
+        );
+      }
+      expect(resultados.filter((r) => r.ok && !r.valor.yaExistia)).toHaveLength(1);
+      expect(await versiones(combo)).toBe(2);
+      expect(
+        await c.contar(
+          `select count(*) as n from medida_de_candidato m join version_de_conjunto v on v.id = m.version_id
+            where v.producto_id = $1`,
+          [combo],
+        ),
+      ).toBe(2);
+      expect(
+        (await c.auditoria(e.empresa, "CONJUNTO_GUARDADO")).filter(
+          (a) => a["entidad_id"] === combo,
+        ),
+      ).toHaveLength(1);
+    }
+  });
+
   it("guardar dos veces el mismo contenido no crea otra versión ni audita: yaExistia, aunque la versión esperada sea vieja", async () => {
     const combo = await crearCombo();
     const cuantas = async () =>
