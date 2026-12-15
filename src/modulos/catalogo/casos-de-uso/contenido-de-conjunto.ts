@@ -33,6 +33,8 @@ export type EntradaDeLugar =
             productoId: string;
             varianteOpcionId?: string | null | undefined;
             opcionIds?: readonly string[] | undefined;
+            /** Las medidas entre las que elige el cliente (0189); sin medidas, la fija `varianteOpcionId` o el plato no tiene. */
+            medidas?: readonly string[] | undefined;
           }>[]
         | undefined;
     }>;
@@ -56,11 +58,13 @@ function leerLugares(
     const platos = (l.platos ?? []).map((p) => {
       const variante = p.varianteOpcionId ?? null;
       const opciones = p.opcionIds ?? [];
-      ids.push(p.productoId, ...(variante === null ? [] : [variante]), ...opciones);
+      const medidas = p.medidas ?? [];
+      ids.push(p.productoId, ...(variante === null ? [] : [variante]), ...opciones, ...medidas);
       return {
         productoId: productoId(p.productoId),
         varianteOpcionId: variante === null ? null : opcionId(variante),
         opcionIds: opciones.map(opcionId),
+        medidas: medidas.map(opcionId),
       };
     });
     ids.push(l.seccionDeCartaId);
@@ -125,7 +129,10 @@ export async function validarElContenido(
   return ok(componentes);
 }
 
-/** Dos contenidos son el mismo combo (para la repetición): mismo orden de lugares y platos; las opciones de un plato, en cualquier orden. */
+/**
+ * Dos contenidos son el mismo combo (para la repetición): mismo orden de lugares y platos; las opciones de un plato, en cualquier orden; las medidas que ofrece,
+ * en su orden (es el orden en que las ve quien toma el pedido).
+ */
 export function mismoContenido(
   a: readonly ComponenteDeConjunto[],
   b: readonly ComponenteDeConjunto[],
@@ -139,7 +146,12 @@ export function mismoContenido(
               c.tipo,
               c.cantidad,
               c.seccionDeCartaId,
-              c.platos.map((p) => [p.productoId, p.varianteOpcionId, [...p.opcionIds].sort()]),
+              c.platos.map((p) => [
+                p.productoId,
+                p.varianteOpcionId,
+                [...p.opcionIds].sort(),
+                p.medidas,
+              ]),
             ],
       ),
     );
@@ -170,6 +182,7 @@ export const contenidoParaAuditar = (componentes: readonly ComponenteDeConjunto[
             productoId: p.productoId,
             varianteOpcionId: p.varianteOpcionId,
             opcionIds: [...p.opcionIds],
+            medidas: [...p.medidas],
           })),
         },
   );
