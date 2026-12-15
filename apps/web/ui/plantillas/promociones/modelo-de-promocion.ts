@@ -24,7 +24,7 @@ export const CANTIDAD_MAXIMA = 9;
 export type ModoDeLaSeccion = "uno" | "todos";
 
 /** Un plato marcado dentro de una sección. */
-export type PlatoMarcado = Readonly<{
+type PlatoMarcado = Readonly<{
   /** Las medidas tocadas, en el orden de la ficha del producto. */
   medidas: readonly string[];
   /** La opción ya decidida de cada grupo de incluidas (`grupoId` → `opcionId`); un grupo sin clave o con `""` queda sin elegir. */
@@ -233,7 +233,7 @@ const platoDelPedido = (p: ProductoParaVender, m: PlatoMarcado) => ({
   medidas: m.medidas.length >= 2 ? [...m.medidas] : [],
 });
 
-export type PlatoDelPedido = ReturnType<typeof platoDelPedido>;
+type PlatoDelPedido = ReturnType<typeof platoDelPedido>;
 
 export type LugarDelPedido =
   | Readonly<{

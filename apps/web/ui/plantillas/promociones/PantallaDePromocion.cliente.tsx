@@ -29,7 +29,7 @@ import { SeccionDeLaPromocion, type CambiosDeLaSeccion } from "./SeccionDeLaProm
 import type { TextosDePromocion } from "./textos-de-promocion";
 
 /** Lo que devuelve la acción de servidor: el error ya traducido, o que quedó guardada (`yaExistia` si era un reintento). */
-export type ResultadoDeGuardarLaPromocion = Readonly<
+type ResultadoDeGuardarLaPromocion = Readonly<
   { error: ErrorPublico } | { error: null; yaExistia: boolean }
 >;
 
