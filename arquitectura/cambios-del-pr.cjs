@@ -51,4 +51,27 @@ function leerCi(raiz) {
   };
 }
 
-module.exports = { leerCambios, leerBorrados, leerCi };
+/** El texto de un archivo en la base del PR (primer padre del commit de merge) o `null` si no existía allí. */
+function leerBase(raiz, archivo) {
+  try {
+    return execFileSync("git", ["show", `HEAD^1:${archivo}`], {
+      cwd: raiz,
+      encoding: "utf8",
+      maxBuffer: 16 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** El texto de un archivo del árbol, o `null` si no está. */
+function leerTexto(raiz, archivo) {
+  try {
+    return fs.readFileSync(path.join(raiz, archivo), "utf8");
+  } catch {
+    return null;
+  }
+}
+
+module.exports = { leerCambios, leerBorrados, leerCi, leerBase, leerTexto };

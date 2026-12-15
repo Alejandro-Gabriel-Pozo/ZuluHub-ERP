@@ -25,7 +25,9 @@
         "arquitectura/explicar-plan.cjs",
         "arquitectura/alcance-de-archivos.cjs",
         "arquitectura/grafo-de-importaciones.cjs",
-        "arquitectura/cambios-del-pr.cjs"
+        "arquitectura/cambios-del-pr.cjs",
+        "arquitectura/seleccion-por-simbolo.cjs",
+        "arquitectura/informe-de-seleccion.cjs"
       ],
       "project": ["src/**/*.ts", "test/**/*.ts", "arquitectura/**/*.cjs"],
       "ignoreDependencies": ["@stryker-mutator/command-runner"],
