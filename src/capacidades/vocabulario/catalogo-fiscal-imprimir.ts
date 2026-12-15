@@ -191,4 +191,111 @@ export const TEXTOS_DE_FISCAL_IMPRIMIR = {
     ],
     fuente: { decision: "DEC-FIS-018" },
   },
+  // Dueño, 15/12/2026, «B como en Arca» (DEC-FIS-045): el rótulo de la condición de venta (RG 1415 Anexo II B.e), en las casillas de Emitir, Emitir desde una
+  // venta y Anular, en «Revisar» y en el bloque del receptor de la hoja impresa (versión 7 del modelo de impresión).
+  "fiscal.pantalla.condicion_de_venta": {
+    porDefecto: "Condición de venta",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "vistaDeCondicionDeVenta",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/impresion/fila-de-condicion-de-venta.ts",
+        nombre: "filaDeCondicionDeVenta",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-045" },
+  },
+  // DEC-FIS-045: las opciones de RCEL, tal cual (captura del paso 2, `12-referencias-externas/arca-normas-de-comprobantes/rcel-condiciones-de-venta.md` de Pedernal-docs).
+  "fiscal.pantalla.condicion_de_venta_contado": {
+    porDefecto: "Contado",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "CLAVE_DE_CONDICION_DE_VENTA",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-045" },
+  },
+  "fiscal.pantalla.condicion_de_venta_tarjeta_debito": {
+    porDefecto: "Tarjeta de Débito",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "CLAVE_DE_CONDICION_DE_VENTA",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-045" },
+  },
+  "fiscal.pantalla.condicion_de_venta_tarjeta_credito": {
+    porDefecto: "Tarjeta de Crédito",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "CLAVE_DE_CONDICION_DE_VENTA",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-045" },
+  },
+  "fiscal.pantalla.condicion_de_venta_cuenta_corriente": {
+    porDefecto: "Cuenta Corriente",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "CLAVE_DE_CONDICION_DE_VENTA",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-045" },
+  },
+  "fiscal.pantalla.condicion_de_venta_cheque": {
+    porDefecto: "Cheque",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "CLAVE_DE_CONDICION_DE_VENTA",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-045" },
+  },
+  "fiscal.pantalla.condicion_de_venta_transferencia_bancaria": {
+    porDefecto: "Transferencia Bancaria",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "CLAVE_DE_CONDICION_DE_VENTA",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-045" },
+  },
+  "fiscal.pantalla.condicion_de_venta_otra": {
+    porDefecto: "Otra",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "CLAVE_DE_CONDICION_DE_VENTA",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-045" },
+  },
+  "fiscal.pantalla.condicion_de_venta_otros_medios_electronicos": {
+    porDefecto: "Otros medios de pago electrónico",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "CLAVE_DE_CONDICION_DE_VENTA",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-045" },
+  },
 } as const;

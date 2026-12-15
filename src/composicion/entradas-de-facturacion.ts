@@ -94,7 +94,9 @@ const receptor = z.object({
  * La condición de venta (DEC-FIS-045): solo códigos de la lista y a lo sumo uno por código; que no esté vacía, que no se repita y su orden
  * los decide el dominio (`condicionesDeVentaValidas`), que es la única fuente de la regla.
  */
-export const condicionDeVenta = z.array(z.enum(CONDICIONES_DE_VENTA)).max(CONDICIONES_DE_VENTA.length);
+export const condicionDeVenta = z
+  .array(z.enum(CONDICIONES_DE_VENTA))
+  .max(CONDICIONES_DE_VENTA.length);
 
 const comunDeEmision = {
   clave: identificador,

@@ -189,6 +189,36 @@ describe("comprobanteParaLaHoja: cada comprobante", () => {
     expect(hoja(m).receptor.some((f) => f.valor === "IVA RESPONSABLE INSCRITO")).toBe(false);
   });
 
+  it("v7 (DEC-FIS-045): la condición de venta pasa tal cual y la hoja la dibuja al final del receptor, con los textos de RCEL", () => {
+    const m = modelo(
+      imprimibleDe(
+        facturaArmada(consumidorFinal, [renglon("1210.00", "1", "21", null, "Torta")], {
+          condicionDeVenta: ["TARJETA_CREDITO", "CONTADO"],
+        }),
+      ),
+    );
+    expect(comprobanteParaLaHoja(m).receptor.condicionDeVenta).toEqual([
+      "CONTADO",
+      "TARJETA_CREDITO",
+    ]);
+    for (const formato of ["A4", "TICKET"] as const) {
+      const filas = armarLaHoja({}, comprobanteParaLaHoja(m), formato).receptor;
+      expect(filas.at(-1)).toEqual({
+        rotulo: "Condición de venta",
+        valor: "Contado, Tarjeta de Crédito",
+      });
+    }
+  });
+
+  it("v6 o un comprobante sin condición (anterior a 0188): no pasa y la hoja no dibuja la fila", () => {
+    for (const cambios of [{ versionDeRepresentacion: 6 }, { condicionDeVenta: null }]) {
+      const m = modelo(imprimibleDe(facturaB, cambios));
+      expect(Object.keys(m.receptor)).not.toContain("condicionDeVenta");
+      expect(Object.keys(comprobanteParaLaHoja(m).receptor)).not.toContain("condicionDeVenta");
+      expect(hoja(m).receptor.some((f) => f.rotulo === "Condición de venta")).toBe(false);
+    }
+  });
+
   it("A: el encabezado del precio sigue al modo de precio, en las dos variantes", () => {
     const incluido = modelo(imprimibleDe(facturaA("IVA_INCLUIDO")));
     const discriminado = modelo(imprimibleDe(facturaA("IVA_DISCRIMINADO")));

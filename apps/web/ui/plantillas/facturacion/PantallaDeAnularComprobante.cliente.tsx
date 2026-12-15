@@ -25,6 +25,8 @@ import {
 import { direccionDelDetalle } from "./filtros-del-listado";
 import { armarLaVista, contadorDelMotivo, type VistaDeLaAnulacion } from "./modelo-de-anulacion";
 import { armarElPedido } from "./pedido-de-anulacion";
+import { CampoDeCondicionDeVenta } from "./CampoDeCondicionDeVenta";
+import { vistaDeCondicionDeVenta } from "./condicion-de-venta";
 import { useEnvioDeLaAnulacion, type EmitirLaNota } from "./useEnvioDeLaAnulacion.cliente";
 
 export type PropsDePantallaDeAnularComprobante = Readonly<{
@@ -62,6 +64,12 @@ export function PantallaDeAnularComprobante({
   const [eleccion, setEleccion] = useState<EleccionDeAnulacion>(anulacionTotal);
   const [paso, setPaso] = useState<1 | 2>(1);
   const [motivo, setMotivo] = useState("");
+  // DEC-FIS-045 (Padre, 15/12/2026): la nota precarga la condición de la factura y la persona la ve (y puede cambiarla) antes de confirmar; si la
+  // factura no tiene (emitida antes de 0188), se pide. El servidor la valida igual.
+  const [condicionDeVenta, setCondicionDeVenta] = useState<readonly string[]>(
+    factura.condicionDeVenta ?? [],
+  );
+  const [intentoSinCondicion, setIntentoSinCondicion] = useState(false);
   const { envio, anular, inesperado } = useEnvioDeLaAnulacion({
     emitir,
     diccionario,
@@ -98,8 +106,15 @@ export function PantallaDeAnularComprobante({
 
   function tocarAnular() {
     if (!editable || problemaDelMotivo(motivo, limiteDelMotivo) !== null) return;
-    anular(armarElPedido(diccionario, factura, eleccion, motivo));
+    if (condicionDeVenta.length === 0) {
+      setIntentoSinCondicion(true);
+      return;
+    }
+    anular(armarElPedido(diccionario, factura, eleccion, motivo, condicionDeVenta));
   }
+  const condicionConError =
+    (estado.tipo === "rechazado" && estado.rechazo.campo === "condicionDeVenta") ||
+    (intentoSinCondicion && condicionDeVenta.length === 0);
 
   const cambiarDeModo = (
     <Boton
@@ -210,6 +225,20 @@ export function PantallaDeAnularComprobante({
           aria-label={vista.pasos[1]?.nombre}
           className={estilos["seccion"]}
         >
+          <CampoDeCondicionDeVenta
+            vista={vistaDeCondicionDeVenta(diccionario)}
+            elegidas={condicionDeVenta}
+            deshabilitado={!editable}
+            error={
+              condicionConError
+                ? texto(diccionario, "error.fiscal_configuracion_datos_invalidos")
+                : undefined
+            }
+            alCambiar={(elegidas) => {
+              setCondicionDeVenta(elegidas);
+              envio.reiniciar();
+            }}
+          />
           <Motivo
             vista={vista}
             diccionario={diccionario}
