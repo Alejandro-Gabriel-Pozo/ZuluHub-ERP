@@ -7,7 +7,6 @@ import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
   motivoDeNoHabilitacion,
   type MotivoDeNoHabilitacion,
-  type PuntoDeVentaDeArca,
 } from "../dominio/habilitacion-en-arca";
 import type { EmisorId, PuntoDeVentaId } from "../dominio/identificadores";
 import { hayNumerosUsados } from "../dominio/numeracion";
