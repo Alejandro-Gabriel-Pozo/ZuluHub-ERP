@@ -1036,6 +1036,20 @@
       "decision": "DEC-CCL-016"
     }
   },
+  "cuenta_corriente.movimiento.origen_cobro_a_cuenta": {
+    "porDefecto": "Cobro a cuenta del {fecha}",
+    "marcadores": ["fecha"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/modelo-de-cuenta-corriente.ts",
+        "nombre": "armarLaFichaDeLaCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-016"
+    }
+  },
   "cuenta_corriente.cobro_a_cuenta.se_imputa": {
     "porDefecto": "Se imputa",
     "usos": [

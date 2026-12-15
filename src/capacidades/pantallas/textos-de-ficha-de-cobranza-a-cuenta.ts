@@ -7,7 +7,7 @@ import type { FuenteDeTexto, TextoDeFicha } from "./textos-de-ficha-de-cobrar-a-
  */
 const T1B2: FuenteDeTexto = {
   decidio:
-    "el orquestador, 14/12/2026, por la delegación del dueño de la fila 173 (inventario de textos de la maqueta T1b-2: acepta título, reparto, pendiente y registrado)",
+    "el orquestador, 14/12/2026, por la delegación del dueño de la fila 173 (inventario de textos de la maqueta T1b-2: acepta título, reparto, pendiente, registrado y el origen del cobro a cuenta)",
   donde: "maqueta T1b-2 «Cobrar a cuenta»; arquitectura/decisiones/registro/DEC-CCL-016.json",
 };
 const AL_DUENO: FuenteDeTexto = {
@@ -38,6 +38,12 @@ export const TEXTOS_DE_LA_FICHA_DE_COBRANZA_A_CUENTA = {
   },
   "cuenta_corriente.cobro_a_cuenta.registrado": {
     usos: ["insignia del recibo después de cobrar"],
+    fuente: T1B2,
+  },
+  "cuenta_corriente.movimiento.origen_cobro_a_cuenta": {
+    usos: [
+      "modelo-de-cuenta-corriente.ts (origen de una cobranza o un saldo a favor de un cobro a cuenta)",
+    ],
     fuente: T1B2,
   },
   "cuenta_corriente.cobro_a_cuenta.se_imputa": {

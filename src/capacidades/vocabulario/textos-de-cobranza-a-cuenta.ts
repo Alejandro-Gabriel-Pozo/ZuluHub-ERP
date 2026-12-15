@@ -31,6 +31,19 @@ export const TEXTOS_DE_COBRANZA_A_CUENTA = {
   "cuenta_corriente.cobro_a_cuenta.reparto": aceptado("Cómo se reparte"),
   "cuenta_corriente.cobro_a_cuenta.pendiente": aceptado("Pendiente"),
   "cuenta_corriente.cobro_a_cuenta.registrado": aceptado("Cobro registrado"),
+  // El origen de los movimientos de un cobro a cuenta en el estado de cuenta de la ficha (inventario T1b-2, «Como "Cobro del ticket {n}", aprobado»).
+  "cuenta_corriente.movimiento.origen_cobro_a_cuenta": {
+    porDefecto: "Cobro a cuenta del {fecha}",
+    marcadores: ["fecha"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cuenta-corriente/modelo-de-cuenta-corriente.ts",
+        nombre: "armarLaFichaDeLaCuenta",
+      },
+    ] as const,
+    fuente: FUENTE,
+  },
   "cuenta_corriente.cobro_a_cuenta.se_imputa": pendienteDelDueno("Se imputa"),
   "cuenta_corriente.cobro_a_cuenta.queda_a_favor": pendienteDelDueno("Queda a favor del cliente"),
 } as const;

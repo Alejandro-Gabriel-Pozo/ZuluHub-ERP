@@ -189,6 +189,17 @@ describe.skipIf(base === null)("composición web: cobrar a cuenta (T1b-2a)", () 
 
     const hoja = await hojaDeLaCobranzaACuenta(d, e.gerente, e.sucursal, { parteId: c });
     expect(hoja.ok && hoja.dato.saldoAFavor).toEqual({ moneda: "ARS", monto: "500.00" });
+
+    // El estado de cuenta de la ficha: la cobranza con sus dos medios y el saldo a favor, los dos con origen «cobro a cuenta».
+    const estado = await d.cuenta().verEstadoDeCuenta(e.gerente, { parteId: c });
+    expect(estado.ok).toBe(true);
+    if (!estado.ok) return;
+    const delCobro = estado.valor.lineas.filter((l) => l.cobroACuenta);
+    expect(delCobro.map((l) => [l.tipo, l.importe.monto, l.mediosDePago])).toEqual([
+      ["COBRANZA", "-2000.00", ["EFECTIVO", "TRANSFERENCIA"]],
+      ["SALDO_A_FAVOR", "-500.00", ["EFECTIVO", "TRANSFERENCIA"]],
+    ]);
+    expect(delCobro.every((l) => l.ticket === null && l.medioDePago === null)).toBe(true);
   });
 
   it("CONCURRENCIA: el mismo pedido dos veces a la vez (doble clic) deja un solo ingreso", async () => {

@@ -92,6 +92,7 @@ export {
   ORIGEN_DE_LA_COBRANZA_DE_VENTA,
   ORIGEN_DEL_CARGO_DE_VENTA,
 } from "./dominio/cargo-de-venta";
+export { ORIGEN_DE_LA_COBRANZA_A_CUENTA } from "./dominio/cobranza-a-cuenta";
 export {
   armarHojaDeLaExportacion,
   type RotulosDeLaExportacion,
