@@ -81,6 +81,11 @@ export function DetalleDelPuntoDeVenta({
     estadoDelPunto.envio.estado.tipo === "rechazado" ? estadoDelPunto.envio.estado.rechazo : null;
   const rechazoDelAmbiente =
     ambiente.envio.estado.tipo === "rechazado" ? ambiente.envio.estado.rechazo : null;
+  // Dueño, 15/12/2026 («Ok, dale», vía Padre): mientras se ve «ARCA no tiene este punto de venta para facturar por web services…», «Pasar a producción»
+  // queda deshabilitado; el aviso ya dice el motivo (sin texto nuevo). Para reintentar se cierra y se vuelve a abrir la ventana (ahí se va el aviso). El servidor
+  // lo rechaza igual (D-77: si ARCA no lo lista o no contesta, no pasa). Caso real: un punto de venta dado de alta en ARCA como «Factura en línea».
+  const arcaNoLoTiene =
+    rechazoDelAmbiente?.codigo === "FISCAL_PUNTO_DE_VENTA_NO_HABILITADO_EN_ARCA";
   const ambienteHecho = ambiente.envio.estado.tipo === "hecho";
   const ambienteIncierto = ambiente.envio.estado.tipo === "incierto";
   const estadoIncierto = estadoDelPunto.envio.estado.tipo === "incierto";
@@ -231,7 +236,7 @@ export function DetalleDelPuntoDeVenta({
             <Boton
               enviando={ambiente.envio.enCurso}
               textoEnviando={texto({}, "fiscal.pantalla.config_pv_guardando")}
-              deshabilitado={!ambiente.envio.enCurso && ambiente.envio.bloqueado}
+              deshabilitado={!ambiente.envio.enCurso && (ambiente.envio.bloqueado || arcaNoLoTiene)}
               motivo={ambiente.envio.motivoQueNoPuede}
               alTocar={() => {
                 ambiente.enviarCon({
