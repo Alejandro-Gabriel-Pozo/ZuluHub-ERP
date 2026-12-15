@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-025",
+  "fecha": "2026-12-09",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La Factura T (195) se importa con los importes tal como vienen (con alarma «Diferencia con ARCA» si no cierra por más de 0,10) y su reintegro al turista se guarda aparte.",
+  "que_cambia": "Una factura T importada guarda su reintegro derivado del archivo (suma de las partes menos el total) y no se reescribe su IVA. Revertir: sacar la columna `reintegro` (la 0166 la agrega, nula en lo manual).",
+  "donde": "Brief PR-CVC-7 §6 (Pedernal-docs, 11-especificaciones/briefs/ventas/PR-CVC-7-importador-desde-arca-DISENO.md); relayado por Padre el 09/12/2026; migraciones/0166_importacion_de_comprobantes_de_arca.sql"
+}

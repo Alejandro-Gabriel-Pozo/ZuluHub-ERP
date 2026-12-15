@@ -3,10 +3,11 @@ import type { ResumenDeProcesamiento } from "../../src/adaptadores/trabajos/proc
 import type { ResumenDelBarrido } from "../../src/puertos/autenticacion";
 
 /**
- * W6: las dos rutas de `apps/web/app/api` son delgadas; esta prueba verifica el cableado real
+ * W6: las rutas de sistema de `apps/web/app/api` son delgadas; esta prueba verifica el cableado real
  * (`servidor/rutas-de-sistema.ts`) contra una composición falsa: quién autoriza, qué se llama y con qué. La
  * lógica de cada ruta tiene sus pruebas en `src/composicion/rutas-de-sistema.test.ts`, y la prueba con base
- * real está en `test/integracion/rutas-de-sistema.test.ts`.
+ * real está en `test/integracion/rutas-de-sistema.test.ts` (el cron y la salud; el reporte de CSP no toca la
+ * base, así que no necesita esa prueba).
  */
 vi.mock("server-only", () => ({}));
 const mundo = vi.hoisted(() => {
@@ -56,6 +57,7 @@ vi.mock("../../apps/web/servidor/composicion", () => {
 
 import * as rutaDelCron from "../../apps/web/app/api/trabajos/cron/route";
 import * as rutaDeLaSalud from "../../apps/web/app/api/salud/route";
+import * as rutaDelReporteDeCsp from "../../apps/web/app/api/seguridad/reporte-csp/route";
 
 const SECRETO = "el-secreto-largo-del-cron-de-prueba";
 const pedido = (url: string, autorizacion?: string) =>
@@ -146,5 +148,38 @@ describe("app/api/salud", () => {
     const r = await rutaDeLaSalud.GET();
     expect(r.status).toBe(503);
     expect(await r.text()).toBe('{"ok":false}');
+  });
+});
+
+describe("app/api/seguridad/reporte-csp", () => {
+  it("expone solo POST, en Node y sin generarse al compilar", () => {
+    expect(Object.keys(rutaDelReporteDeCsp).sort()).toEqual(["POST", "dynamic", "runtime"]);
+    expect(rutaDelReporteDeCsp.runtime).toBe("nodejs");
+    expect(rutaDelReporteDeCsp.dynamic).toBe("force-dynamic");
+  });
+
+  it("un reporte válido: 204 y queda registrado en el servidor (nivel warning)", async () => {
+    const avisos = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const pedido = new Request("https://app.marca-a.test/api/seguridad/reporte-csp", {
+      method: "POST",
+      headers: { "content-type": "application/csp-report" },
+      body: JSON.stringify({ "csp-report": { "document-uri": "https://app.marca-a.test/x" } }),
+    });
+    const r = await rutaDelReporteDeCsp.POST(pedido);
+    expect(r.status).toBe(204);
+    expect(await r.text()).toBe("");
+    expect(avisos).toHaveBeenCalledTimes(1);
+    expect(String(avisos.mock.calls[0]?.[0])).toContain("https://app.marca-a.test/x");
+  });
+
+  it("un cuerpo mal formado: 204 igual, sin registrar nada", async () => {
+    const avisos = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const pedido = new Request("https://app.marca-a.test/api/seguridad/reporte-csp", {
+      method: "POST",
+      body: "esto no es json",
+    });
+    const r = await rutaDelReporteDeCsp.POST(pedido);
+    expect(r.status).toBe(204);
+    expect(avisos).not.toHaveBeenCalled();
   });
 });

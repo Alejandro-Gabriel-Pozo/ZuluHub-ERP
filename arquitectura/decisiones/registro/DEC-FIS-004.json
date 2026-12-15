@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-004",
+  "fecha": "2026-12-10",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El alojamiento de una estadía es un servicio con período (entrada a salida): el renglón guarda ese período. Este paso solo guarda el dato; ninguna factura cambia todavía.",
+  "que_cambia": "Hoy un renglón no tiene período y toda factura de ticket sale como productos. Desde 0165 el renglón puede llevar desde y hasta (fechas civiles de Argentina), y quien reserva los fija. Revertir: la reversión 0165 (frena si ya hay renglones con período) y no usar el caso de uso nuevo.",
+  "donde": "Dueño, 10/12/2026, mensaje directo: «Para mí es un servicio» (brief PR-FIS-servicios-con-periodo-DISENO v1.1, §0 y §3.1; cambia D-84 y D-109 del facturador, que asienta Padre); migraciones/0165_periodo_y_encuadre_en_el_renglon.sql; src/modulos/ventas/dominio/periodo-de-servicio.ts"
+}

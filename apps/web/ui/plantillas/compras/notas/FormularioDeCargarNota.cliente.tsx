@@ -11,6 +11,8 @@ import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { Texto } from "../../../primitivas/Texto";
 import { comoRegistro } from "../facturas/apoyo-de-facturas";
+import { CampoDelMotivoDeLaDiferencia } from "../CampoDelMotivoDeLaDiferencia.cliente";
+import { esPedidoDelMotivo } from "../modelo-del-motivo-de-la-diferencia";
 import {
   conElPeriodoElegido,
   conLaFechaDelComprobante,
@@ -25,6 +27,7 @@ import {
   NOTA_VACIA,
   armarElPedidoDeNota,
   discriminaIvaLaNota,
+  huellaDeLaNota,
   type NotaEscrita,
 } from "./modelo-de-pedido-de-nota";
 import type { TextosDeNotas } from "./textos-de-notas";
@@ -65,13 +68,16 @@ export function FormularioDeCargarNota({
   esperaEntreVerificacionesMs,
 }: PropsDeFormularioDeCargarNota) {
   const [nota, setNota] = useState<NotaEscrita>(NOTA_VACIA);
-  const { envio, comprar, inesperado } = useEnvioDeLaCompra({
+  const { envio, comprar, inesperado, soltarLaClave } = useEnvioDeLaCompra({
     accion: comoRegistro(registrar, (n) => n.comprobanteId),
     diccionario: {},
     esperaEntreVerificacionesMs,
+    // Sin motivo el servidor no escribe nada ni consume la clave: el reenvío con el motivo usa la MISMA clave (una sola nota aunque se repita o se mande a la vez).
+    conservarLaClaveSi: esPedidoDelMotivo,
   });
   const pedido = armarElPedidoDeNota(facturaId, nota);
   const { estado } = envio;
+  const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
   const editable = !envio.enCurso && !incierto && !hecho;
@@ -83,6 +89,7 @@ export function FormularioDeCargarNota({
   const cambiar = (cambios: Partial<NotaEscrita>) => {
     setNota({ ...nota, ...cambios });
     envio.reiniciar();
+    soltarLaClave();
   };
   const importe = nota.importes[0];
   const conImporte = (cambios: Partial<NonNullable<typeof importe>>) => {
@@ -138,6 +145,7 @@ export function FormularioDeCargarNota({
           alCambiar={(fecha) => {
             setNota(conLaFechaDelComprobante(nota, fecha, hoy));
             envio.reiniciar();
+            soltarLaClave();
           }}
         />
         <Campo
@@ -148,6 +156,7 @@ export function FormularioDeCargarNota({
           alCambiar={(periodo) => {
             setNota(conElPeriodoElegido(nota, periodo));
             envio.reiniciar();
+            soltarLaClave();
           }}
         />
         {hayAvisoDePeriodoTardio(nota.fecha, hoy) ? (
@@ -185,6 +194,17 @@ export function FormularioDeCargarNota({
             cambiar({ totalSegunNota });
           }}
         />
+        <CampoDelMotivoDeLaDiferencia
+          motivo={nota.motivo}
+          huella={huellaDeLaNota(nota)}
+          estado={null}
+          pideElServidor={pideElMotivo}
+          alCambiar={(motivo) => {
+            setNota({ ...nota, motivo });
+          }}
+          etiqueta={textos.motivoDeLaDiferencia}
+          textoDelRechazo={textos.motivoDeLaDiferenciaRequerido}
+        />
       </fieldset>
       {clase === "credito" && todaviaSePuedeAcreditar !== null ? (
         <p className={estilos["total"]}>
@@ -192,7 +212,9 @@ export function FormularioDeCargarNota({
           <span className={estilos["importe"]}>{formatearImporte(todaviaSePuedeAcreditar)}</span>
         </p>
       ) : null}
-      {estado.tipo === "rechazado" ? <ErrorDelDetalle error={estado.rechazo} /> : null}
+      {estado.tipo === "rechazado" && !pideElMotivo ? (
+        <ErrorDelDetalle error={estado.rechazo} />
+      ) : null}
       {incierto ? (
         <Aviso
           tono="aviso"

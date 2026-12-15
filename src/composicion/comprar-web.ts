@@ -159,6 +159,12 @@ export type FacturaCotizadaParaLaPantalla = Readonly<{
   totalSegunFactura: string;
   /** `false`: no coincide (a lo sumo un centavo de diferencia es «coincide»); avisa y la factura se carga igual. */
   totalCoincide: boolean;
+  /** Cuánto difiere del total del papel y contra qué tope (COM-02b): `FUERA_DEL_TOPE` es cuando se pide el motivo. Lo calcula el servidor con la regla del alta; la pantalla solo lo lee. */
+  diferenciaDelTotal: Readonly<{
+    estado: "IGUAL" | "REDONDEO" | "FUERA_DEL_TOPE";
+    diferencia: string;
+    tope: string;
+  }>;
 }>;
 
 /**
@@ -188,6 +194,11 @@ export function cotizarLaFactura(
       totalCalculado: c.totalCalculado,
       totalSegunFactura: c.totalSegunFactura,
       totalCoincide: c.totalCoincide,
+      diferenciaDelTotal: {
+        estado: c.diferenciaDelTotal.estado,
+        diferencia: c.diferenciaDelTotal.diferencia,
+        tope: c.diferenciaDelTotal.tope,
+      },
     }),
   );
 }

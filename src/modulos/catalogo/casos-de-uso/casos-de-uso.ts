@@ -1,3 +1,5 @@
+import { armarCambiarNombreEnLaFamilia } from "./nombre-en-la-familia";
+import { armarCambiarClaseDeProducto } from "./cambiar-clase-de-producto";
 import { armarCambiarFormaDeVenta } from "./cambiar-forma-de-venta";
 import { armarCambiarPrecio } from "./cambiar-precio";
 import type { DependenciasDeCatalogo } from "./contrato";
@@ -32,19 +34,10 @@ import {
 import { armarMarcarGrupoEnLaGuia } from "./grupo-en-la-guia";
 import { armarGuardarGrupoDeOpciones } from "./guardar-grupo-de-opciones";
 import { armarDeclararCuentaDeImagen } from "./declarar-cuenta-de-imagen";
-import { armarGuardarCartaPublica } from "./guardar-carta-publica";
 import { armarRetirarCuentaDeImagen } from "./retirar-cuenta-de-imagen";
 import { armarGuardarConsumoDeGrupo } from "./guardar-consumo";
-import { armarDestacarRenglon, armarOrdenarRenglonesDeSeccion } from "./orden-de-carta";
-import { armarOcultarProducto } from "./ocultar-producto";
-import { armarReordenarSeccionesDeCarta } from "./reordenar-secciones";
+import { armarNoOfrecerHoy } from "./no-ofrecer-hoy";
 import { armarCrearPresentacion, armarEditarPresentacion } from "./presentaciones";
-import {
-  armarCrearSeccionDeCarta,
-  armarDesactivarSeccionDeCarta,
-  armarEditarSeccionDeCarta,
-  armarReactivarSeccionDeCarta,
-} from "./secciones";
 
 /**
  * Los casos de uso del catálogo (E2 mínimo), listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que
@@ -57,6 +50,7 @@ export function crearCasosDeUsoDeCatalogo(dependencias: DependenciasDeCatalogo) 
     editarProducto: armarEditarProducto(dependencias),
     desactivarProducto: armarDesactivarProducto(dependencias),
     reactivarProducto: armarReactivarProducto(dependencias),
+    cambiarClaseDeProducto: armarCambiarClaseDeProducto(dependencias),
     cambiarFormaDeVenta: armarCambiarFormaDeVenta(dependencias),
     cambiarPrecio: armarCambiarPrecio(dependencias),
     editarOpciones: armarEditarOpciones(dependencias),
@@ -69,27 +63,20 @@ export function crearCasosDeUsoDeCatalogo(dependencias: DependenciasDeCatalogo) 
     guardarGrupoDeOpciones: armarGuardarGrupoDeOpciones(dependencias),
     crearPresentacion: armarCrearPresentacion(dependencias),
     editarPresentacion: armarEditarPresentacion(dependencias),
-    crearSeccionDeCarta: armarCrearSeccionDeCarta(dependencias),
-    editarSeccionDeCarta: armarEditarSeccionDeCarta(dependencias),
-    desactivarSeccionDeCarta: armarDesactivarSeccionDeCarta(dependencias),
-    reactivarSeccionDeCarta: armarReactivarSeccionDeCarta(dependencias),
-    reordenarSeccionesDeCarta: armarReordenarSeccionesDeCarta(dependencias),
     clasificarProducto: armarClasificarProducto(dependencias),
     crearNodoDeClasificacion: armarCrearNodoDeClasificacion(dependencias),
     renombrarNodoDeClasificacion: armarRenombrarNodoDeClasificacion(dependencias),
     moverNodoDeClasificacion: armarMoverNodoDeClasificacion(dependencias),
     desactivarNodoDeClasificacion: armarDesactivarNodoDeClasificacion(dependencias),
     reactivarNodoDeClasificacion: armarReactivarNodoDeClasificacion(dependencias),
-    guardarCartaPublica: armarGuardarCartaPublica(dependencias),
     declararCuentaDeImagen: armarDeclararCuentaDeImagen(dependencias),
     retirarCuentaDeImagen: armarRetirarCuentaDeImagen(dependencias),
-    ocultarProducto: armarOcultarProducto(dependencias),
+    noOfrecerHoy: armarNoOfrecerHoy(dependencias),
     crearFamilia: armarCrearFamilia(dependencias),
     editarFamilia: armarEditarFamilia(dependencias),
     agregarProductoAFamilia: armarAgregarProductoAFamilia(dependencias),
     quitarProductoDeFamilia: armarQuitarProductoDeFamilia(dependencias),
-    ordenarRenglonesDeSeccion: armarOrdenarRenglonesDeSeccion(dependencias),
-    destacarRenglon: armarDestacarRenglon(dependencias),
+    cambiarNombreEnLaFamilia: armarCambiarNombreEnLaFamilia(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 

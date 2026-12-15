@@ -1,0 +1,44 @@
+import type { CATALOGO_DE_MODULOS } from "../modulos/catalogo";
+import type { RolDeEmpresa } from "./roles";
+
+/**
+ * Quién tiene cada permiso de la configuración de Reservas (PR-RES-1). Decisión del dueño (DEC-RES-014, confirmada 11/12/2026): son PERMISOS; ante la duda, más cerrado.
+ * Recepción (el operador) mira los tipos y las habitaciones; darlos de alta, editarlos (incluido el encuadre fiscal del tipo, que el brief fiscal §3.10 deja en administración o gerencia),
+ * desactivarlos y reactivarlos es del gerente y del administrador. Bloqueos (decisión del dueño, 12/12/2026: «mientras se le pueda delegar todo al operador»): bloquear una habitación es de los tres roles, levantar un bloqueo del gerente y del administrador; ninguna de las dos acciones tiene piso SOLO_GERENTE, así que el gerente se las puede dar al operador o a un rol propio desde Permisos. El módulo nace `en_desarrollo`: mientras no se abra, el guard rechaza todo y estos permisos no dan nada a nadie.
+ */
+export const PERMISOS_DE_RESERVAS = {
+  "tipos_de_habitacion.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "tipos_de_habitacion.crear": ["GERENTE", "ADMINISTRADOR"],
+  "tipos_de_habitacion.editar": ["GERENTE", "ADMINISTRADOR"],
+  "tipos_de_habitacion.desactivar": ["GERENTE", "ADMINISTRADOR"],
+  "tipos_de_habitacion.reactivar": ["GERENTE", "ADMINISTRADOR"],
+  "habitaciones.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "habitaciones.crear": ["GERENTE", "ADMINISTRADOR"],
+  "habitaciones.editar": ["GERENTE", "ADMINISTRADOR"],
+  "habitaciones.dar_de_baja": ["GERENTE", "ADMINISTRADOR"],
+  "habitaciones.reactivar": ["GERENTE", "ADMINISTRADOR"],
+  "bloqueos.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "bloqueos.crear": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "bloqueos.levantar": ["GERENTE", "ADMINISTRADOR"],
+  "estadias.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "estadias.crear": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "estadias.editar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "estadias.reprogramar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "estadias.registrar_entrada": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "estadias.cancelar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "estadias.registrar_salida": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "estadias.marcar_no_show": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "armados.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "camas.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "armados.crear": ["GERENTE", "ADMINISTRADOR"],
+  "armados.editar": ["GERENTE", "ADMINISTRADOR"],
+  "armados.desactivar": ["GERENTE", "ADMINISTRADOR"],
+  "armados.reactivar": ["GERENTE", "ADMINISTRADOR"],
+  "camas.crear": ["GERENTE", "ADMINISTRADOR"],
+  "camas.editar": ["GERENTE", "ADMINISTRADOR"],
+  "camas.desactivar": ["GERENTE", "ADMINISTRADOR"],
+  "camas.reactivar": ["GERENTE", "ADMINISTRADOR"],
+} as const satisfies Record<
+  keyof (typeof CATALOGO_DE_MODULOS)["reservas"]["acciones"],
+  readonly RolDeEmpresa[]
+>;

@@ -2,6 +2,7 @@ import { sql, type Kysely } from "kysely";
 import {
   empresaId,
   marcaComercialId,
+  type EmpresaId,
   type MarcaComercialId,
   type TenantId,
 } from "../../../primitivas/identificadores/marca";
@@ -32,6 +33,11 @@ export type HostServible = Readonly<{
   superficie: SuperficieDeDominio;
   duenio: DuenioDeDominio;
   marcaId: MarcaComercialId;
+  /**
+   * La ÚNICA empresa de la marca dueña de un host de CARTA (DEC-CAT-051): el dominio de una marca de cliente que, de hecho, es de una sola empresa. `null` en cualquier otro caso (host de una empresa,
+   * otra superficie, la marca principal, una marca con cero o con más de una empresa). Lo usa la regla de indexación; nunca amplía lo que el host sirve.
+   */
+  empresaUnicaDeLaMarca: EmpresaId | null;
 }>;
 
 export interface LecturaPublicaDeMarcas {
@@ -45,7 +51,7 @@ export interface LecturaPublicaDeMarcas {
    *     prueba de integración que falla si se la quita.
    * Cualquier otro caso (desconocido, retirado, en verificación, de otra superficie, de una marca
    * retirada o sin versión) es `null`, sin distinguir cuál. Una sola consulta: ningún caso toma otro
-   * camino que se pueda notar.
+   * camino que se pueda notar. Solo un host de CARTA servible de una marca suma después la cuenta de sus empresas (`empresaUnicaDeLaMarca`, DEC-CAT-051).
    */
   resolverHost(host: Host, superficie: SuperficieDeDominio): Promise<HostServible | null>;
 
@@ -61,6 +67,57 @@ export interface LecturaPublicaDeMarcas {
     host: Host,
     superficie: SuperficieDeDominio,
   ): Promise<ConfiguracionPublica | null>;
+}
+
+/** Hasta dos empresas alcanza para saber si hay exactamente una. */
+const EMPRESAS_PARA_SABER_SI_ES_UNA = 2;
+
+/**
+ * La única empresa de una marca de CLIENTE, o `null` (DEC-CAT-051). Lista de permitidos: solo cuenta si la marca NO es la principal y sus tenants suman EXACTAMENTE una empresa (en cualquier estado:
+ * una dada de baja también cuenta, así un host compartido nunca pasa por «una» mientras quede otra). Lee con las políticas `*_publico_de_host` de 0122 (la marca → sus tenants → sus empresas), fijando
+ * las variables solo dentro de esta transacción y vaciándolas al terminar, como `codigosDelHost` del portal. Ninguna política ni columna nueva.
+ */
+async function empresaUnicaDeLaMarca(
+  db: Kysely<PublicoDb>,
+  marca: MarcaComercialId,
+): Promise<EmpresaId | null> {
+  const fila = await db
+    .selectFrom("marca")
+    .select(["es_principal"])
+    .where("id", "=", marca)
+    .executeTakeFirst();
+  if (fila === undefined || fila.es_principal) return null;
+  const fijar = async (clave: string, valor: string): Promise<void> => {
+    await sql`select set_config(${clave}, ${valor}, true)`.execute(db);
+  };
+  try {
+    await fijar("app.marca_del_host", marca);
+    await fijar("app.empresa_del_host", "");
+    const tenants = await db
+      .selectFrom("tenant")
+      .select(["id"])
+      .where("marca_id", "=", marca)
+      .execute();
+    if (tenants.length === 0) return null;
+    await fijar("app.tenants_del_host", tenants.map((t) => t.id).join(","));
+    const empresas = await db
+      .selectFrom("empresa")
+      .select(["id"])
+      .where(
+        "tenant_id",
+        "in",
+        tenants.map((t) => t.id),
+      )
+      .limit(EMPRESAS_PARA_SABER_SI_ES_UNA)
+      .execute();
+    const [unica] = empresas;
+    return empresas.length === 1 && unica !== undefined ? empresaId(unica.id) : null;
+  } finally {
+    // Lo que siga en la misma transacción no tiene que ver de más.
+    for (const clave of ["app.marca_del_host", "app.empresa_del_host", "app.tenants_del_host"]) {
+      await fijar(clave, "");
+    }
+  }
 }
 
 /** La cadena de herencia llega a tres marcas (la base limita el nivel a 2): se corta ahí por si acaso. */
@@ -110,12 +167,27 @@ async function buscarHostServible(
     superficie: superficieDeLaBase(fila.superficie),
     duenio,
     marcaId: marcaComercialId(fila.marca_id),
+    empresaUnicaDeLaMarca: null,
   };
 }
 
 export function crearLecturaPublicaDeMarcas(db: Kysely<PublicoDb>): LecturaPublicaDeMarcas {
   return {
-    resolverHost: (host, superficie) => buscarHostServible(db, host, superficie),
+    async resolverHost(host, superficie) {
+      const servible = await buscarHostServible(db, host, superficie);
+      // Solo el host de CARTA de una marca pregunta por su única empresa: es lo único que la regla de indexación mira (DEC-CAT-051).
+      if (
+        servible === null ||
+        servible.superficie !== "CARTA" ||
+        servible.duenio.tipo !== "MARCA"
+      ) {
+        return servible;
+      }
+      return {
+        ...servible,
+        empresaUnicaDeLaMarca: await empresaUnicaDeLaMarca(db, servible.duenio.marcaId),
+      };
+    },
 
     async configuracionDeHost(host, superficie) {
       const servible = await buscarHostServible(db, host, superficie);

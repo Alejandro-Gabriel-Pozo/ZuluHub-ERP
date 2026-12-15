@@ -5,6 +5,8 @@ import {
   entradaDeCobrarLaVenta,
   entradaDeOpcionesDeCobro,
 } from "./entradas-de-cobrar";
+import { cobrarLaVenta, type DependenciasDeCobrarWeb } from "./cobrar-web";
+import { cobrarLaMesa, type DependenciasDeCobrarMesaWeb } from "./cobrar-mesa-web";
 import { accionDeCobrar, traducirErrorDeCobrar } from "./errores-de-cobrar";
 
 const ID = "0b0b0b0b-1111-4222-8333-444444444444";
@@ -82,6 +84,19 @@ describe("traducirErrorDeCobrar", () => {
     const salida = traducirErrorDeCobrar(error);
     expect(salida).toEqual({ codigo });
     expect(Object.keys(salida as object)).toEqual(["codigo"]);
+  });
+
+  it("sin depósito de venta (STOCK_SIN_DEPOSITO_DE_VENTA, DEC-STK-016) pasa con su código público; otra forma de ese nombre sigue siendo genérica", () => {
+    expect(traducirErrorDeCobrar("STOCK_SIN_DEPOSITO_DE_VENTA")).toBe(
+      "STOCK_SIN_DEPOSITO_DE_VENTA",
+    );
+    for (const error of [
+      { error: "STOCK_SIN_DEPOSITO_DE_VENTA" },
+      "stock_sin_deposito_de_venta",
+      { error: "STOCK_FALLIDO", causa: "STOCK_SIN_DEPOSITO_DE_VENTA" },
+    ]) {
+      expect(traducirErrorDeCobrar(error)).toEqual(GENERICO);
+    }
   });
 
   it("anular un ticket con factura vigente sale con su código propio y sin el comprobante; el resto de anular, genérico", () => {
@@ -240,5 +255,52 @@ describe("entradas de cobrar", () => {
     expect(entradaDeAnularElTicket(base).ok).toBe(true);
     expect(entradaDeAnularElTicket({ ...base, ejemplarNuevoId: undefined }).ok).toBe(false);
     expect(entradaDeAnularElTicket({ ...base, sucursalId: ID }).ok).toBe(false);
+  });
+});
+
+describe("el cobro sin depósito de venta dice qué falta, en la venta rápida y en la mesa (DEC-STK-016)", () => {
+  const respuesta = { registrar: () => undefined, azar: () => new Uint8Array([1, 2, 3, 4]) };
+  const pesos = (monto: string) => ({ moneda: "ARS", monto });
+  const cobros = [{ medioDePagoId: ID, cuentaDeCobroId: null, importe: pesos("1000.00") }];
+  const sinDeposito = () => Promise.resolve(err("STOCK_SIN_DEPOSITO_DE_VENTA" as const));
+
+  it("venta rápida", async () => {
+    const d = {
+      casosDeUso: () => ({ venderYCobrar: sinDeposito, anularTicket: sinDeposito }),
+      consultas: () => ({}),
+      respuesta,
+    } as unknown as DependenciasDeCobrarWeb;
+    const r = await cobrarLaVenta(d, {} as never, ID, {
+      claveIdempotencia: "clave-0123456789abcdef",
+      cuentaId: ID,
+      ejemplarId: ID,
+      lineas: [{ lineaId: ID, productoId: ID, opcionIds: [], cantidad: "1" }],
+      totalEsperado: pesos("1000.00"),
+      cajaId: ID,
+      cobros,
+    });
+    expect(r).toMatchObject({
+      ok: false,
+      error: { codigo: "STOCK_SIN_DEPOSITO_DE_VENTA", clave: "stock.error.sin_deposito_de_venta" },
+    });
+  });
+
+  it("mesa", async () => {
+    const d = {
+      casosDeUso: () => ({ cobrarMesa: sinDeposito }),
+      respuesta,
+    } as unknown as DependenciasDeCobrarMesaWeb;
+    const r = await cobrarLaMesa(d, {} as never, ID, {
+      claveIdempotencia: "clave-0123456789abcdef",
+      cuentaId: ID,
+      ejemplarId: ID,
+      totalEsperado: pesos("1000.00"),
+      cajaId: ID,
+      cobros,
+    });
+    expect(r).toMatchObject({
+      ok: false,
+      error: { codigo: "STOCK_SIN_DEPOSITO_DE_VENTA", clave: "stock.error.sin_deposito_de_venta" },
+    });
   });
 });

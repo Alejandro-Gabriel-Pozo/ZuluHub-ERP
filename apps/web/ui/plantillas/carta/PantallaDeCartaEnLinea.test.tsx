@@ -64,7 +64,7 @@ describe("PantallaDeCartaEnLinea", () => {
     }
   });
 
-  it("muestra el estado, «Poner en línea», los campos con sus valores, la dirección, «Descargar QR» (un SVG), el contador y los motivos", async () => {
+  it("muestra el estado, «Poner en línea», los campos con sus valores, la dirección, «Descargar QR» (un botón que baja un PNG), el contador y los motivos", async () => {
     await render(pantalla());
     await expect.element(page.getByText("Fuera de línea")).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Poner en línea" })).toBeEnabled();
@@ -72,16 +72,44 @@ describe("PantallaDeCartaEnLinea", () => {
     await expect.element(page.getByLabelText("Rubro")).toHaveValue("Parrilla");
     await expect.element(page.getByLabelText("Lugar")).toHaveValue("Huinganco");
     await expect.element(page.getByText("https://app.ejemplo.test/CODIGO")).toBeVisible();
-    const descargar = page.getByRole("link", { name: "Descargar QR" });
-    await expect.element(descargar).toHaveAttribute("download", "qr-de-la-carta.svg");
-    expect(descargar.element().getAttribute("href")).toMatch(/^data:image\/svg\+xml/);
+    await expect.element(page.getByRole("link", { name: "Descargar QR" })).toBeVisible();
+    expect(document.querySelector("a[download]")?.getAttribute("download")).toBe(
+      "qr-de-la-carta.svg",
+    );
     await expect.element(page.getByText("Salen 12 productos")).toBeVisible();
     expect(document.body.textContent).toContain("Sin precio · 2");
     expect(document.body.textContent).toContain("No disponible");
     expect(document.querySelector("img[data-qr]")).not.toBeNull();
   });
 
-  it("«Poner en línea» manda el envío; el segundo toque no manda un segundo envío", async () => {
+  const hoja = () => page.getByRole("dialog");
+  const EN_LINEA = (): CartaEnLineaDeLaPantalla =>
+    dato({
+      carta: {
+        id: "c-1",
+        nombre: "Parador",
+        rubro: null,
+        lugar: null,
+        estado: "EN_LINEA",
+        version: 4,
+        cara: null,
+        colorPropio: null,
+        logo: null,
+      },
+    });
+
+  it("el botón de línea está al FINAL, después del contador (DEC-CAT-047); la insignia del estado queda arriba", async () => {
+    await render(pantalla());
+    const boton = page.getByRole("button", { name: "Poner en línea" }).element();
+    const contador = page.getByText("Salen 12 productos").element();
+    const insignia = page.getByText("Fuera de línea").element();
+    expect(contador.compareDocumentPosition(boton) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(insignia.compareDocumentPosition(contador) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(
+      0,
+    );
+  });
+
+  it("«Poner en línea» abre la confirmación (sin envío), el foco entra a ella y axe pasa; confirmar manda UN envío aunque se toque tres veces, y la hoja se cierra", async () => {
     let liberar: () => void = () => undefined;
     const envio = vi.fn(async (_previo: unknown, datos: FormData) => {
       void datos;
@@ -91,18 +119,54 @@ describe("PantallaDeCartaEnLinea", () => {
       return { error: null };
     });
     await render(pantalla(dato(), TODO, ok, envio));
-    const boton = page.getByRole("button", { name: "Poner en línea" });
-    tocar(boton);
-    await expect.element(boton).toHaveAttribute("aria-busy", "true");
-    tocar(boton);
-    tocar(boton);
+    await userEvent.click(page.getByRole("button", { name: "Poner en línea" }));
+    await expect.element(hoja()).toBeVisible();
+    await expect
+      .element(hoja().getByRole("heading", { name: "¿Poner la carta en línea?" }))
+      .toHaveFocus();
+    expect(hoja().element().textContent).not.toContain("Quien escanee el QR");
+    expect(envio).not.toHaveBeenCalled();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    const confirmar = hoja().getByRole("button", { name: "Poner en línea" });
+    expect(confirmar.element().getAttribute("data-variante")).toBe("primaria");
+    tocar(confirmar);
+    await expect.element(confirmar).toHaveAttribute("aria-busy", "true");
+    tocar(confirmar);
+    tocar(confirmar);
     await vi.waitFor(() => expect(envio).toHaveBeenCalledTimes(1));
     liberar();
-    await expect.element(boton).not.toHaveAttribute("aria-busy", "true");
+    await expect.element(hoja()).not.toBeInTheDocument();
     expect(envio).toHaveBeenCalledTimes(1);
   });
 
-  it("el error de la acción sale debajo del botón y el de «Falta el nombre» sobre el campo", async () => {
+  it("«Sacar de línea» pide confirmación con el aviso del QR y confirma en rojo; «Cancelar» no manda nada y el foco vuelve al botón", async () => {
+    const envio = vi.fn(ok);
+    await render(pantalla(EN_LINEA(), TODO, ok, envio));
+    const abrir = page.getByRole("button", { name: "Sacar de línea" });
+    await userEvent.click(abrir);
+    await expect
+      .element(hoja().getByRole("heading", { name: "¿Sacar la carta de línea?" }))
+      .toHaveFocus();
+    await expect.element(hoja()).toHaveAccessibleDescription("Quien escanee el QR no la va a ver.");
+    expect(
+      hoja()
+        .getByRole("button", { name: "Sacar de línea" })
+        .element()
+        .getAttribute("data-variante"),
+    ).toBe("peligro");
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await userEvent.click(hoja().getByRole("button", { name: "Cancelar" }));
+    await expect.element(hoja()).not.toBeInTheDocument();
+    await expect.element(abrir).toHaveFocus();
+    // Escape tampoco manda nada.
+    await userEvent.click(abrir);
+    await expect.element(hoja()).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(hoja()).not.toBeInTheDocument();
+    expect(envio).not.toHaveBeenCalled();
+  });
+
+  it("el error de la acción sale dentro de la confirmación, que queda abierta", async () => {
     const rechazo: AccionDeFormulario = () =>
       Promise.resolve({
         error: {
@@ -113,7 +177,8 @@ describe("PantallaDeCartaEnLinea", () => {
       });
     await render(pantalla(dato(), TODO, ok, rechazo));
     await userEvent.click(page.getByRole("button", { name: "Poner en línea" }));
-    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+    await userEvent.click(hoja().getByRole("button", { name: "Poner en línea" }));
+    await expect.element(hoja().getByText("Esta acción no está permitida")).toBeVisible();
   });
 
   it("sin permiso los botones salen apagados; con la carta en línea dice «Sacar de línea» y sin «No disponible»", async () => {

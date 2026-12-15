@@ -233,7 +233,6 @@ describe.skipIf(base === null)("operación de caja: consultas y aislamiento entr
           cuentaDeCobroId: cuenta,
           importe: pesos(importe),
           motivo: "Dinero sin otro registro",
-          corrigeJornada: null,
         });
         expect(r.ok).toBe(true);
       }
@@ -405,7 +404,6 @@ describe.skipIf(base === null)("operación de caja: consultas y aislamiento entr
         cuentaDeCobroId: terminal,
         importe: pesos("-12.34"),
         motivo: "Faltante",
-        corrigeJornada: null,
       });
       if (!ajuste.ok) throw new Error("no ajustó");
       const anulacion = await casos().anularMovimientoDeCaja(ctxEn(m, 1, 6), {
@@ -572,7 +570,6 @@ describe.skipIf(base === null)("operación de caja: consultas y aislamiento entr
         cuentaDeCobroId: null,
         importe: pesos("40.00"),
         motivo: "Dinero sin otro registro",
-        corrigeJornada: null,
       });
       const cierre = await casos().cerrarSesion(ctxEn(m, 1, 30), {
         sesionId: sesion,

@@ -1,7 +1,13 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { ok } from "../../src/primitivas/resultado/resultado";
-import { montarCatalogo, valorDe, type EscenarioDeCatalogo } from "./catalogo-apoyo";
+import {
+  montarCatalogo,
+  nombreAlAzarDeProducto,
+  nuevoId,
+  valorDe,
+  type EscenarioDeCatalogo,
+} from "./catalogo-apoyo";
 import { cuentaDeImagenDeBase } from "./carta-publica-apoyo";
 import { agotadaEnElResultado, repetirSiAgotada } from "./concurrencia-apoyo";
 
@@ -19,6 +25,14 @@ const LOGO = {
   idPublico: "logos/casa-central",
   version: "1731700000",
   extension: "png",
+} as const;
+
+const FOTO = {
+  proveedor: "CLOUDINARY",
+  cuenta: "mi-cuenta_1",
+  idPublico: "carta/plato",
+  version: "1731700001",
+  extension: "jpg",
 } as const;
 
 describe.skipIf(base === null)("cuentas de imagen declaradas: casos de uso", () => {
@@ -58,6 +72,24 @@ describe.skipIf(base === null)("cuentas de imagen declaradas: casos de uso", () 
         [cartaId],
       )
     ).rows[0]?.logo_cuenta ?? null;
+  const nuevoProducto = async (e: EscenarioDeCatalogo, extra: Record<string, unknown> = {}) =>
+    valorDe(
+      await c.casos.crearProducto(e.gerente, {
+        id: nuevoId(),
+        claseDeUso: "VENDIBLE",
+        nombre: nombreAlAzarDeProducto(),
+        unidadBaseId: "UNIDAD",
+        alicuota: "21",
+        ...extra,
+      }),
+    ).productoId;
+  const fotoGuardada = async (productoId: string): Promise<string | null> =>
+    (
+      await c.dueno.query<{ foto_cuenta: string | null }>(
+        "select foto_cuenta from producto where id = $1",
+        [productoId],
+      )
+    ).rows[0]?.foto_cuenta ?? null;
 
   describe("declarar", () => {
     it("I-1: declarar con la misma clave dos veces deja UNA cuenta y una auditoría; la segunda es yaExistia; con la misma clave y otra cuenta, CLAVE_REUTILIZADA", async () => {
@@ -361,6 +393,105 @@ describe.skipIf(base === null)("cuentas de imagen declaradas: casos de uso", () 
         error: { tipo: "Check", restriccion: "carta_publica_logo_cuenta_declarada" },
       });
       expect(await logoGuardado(creada.cartaId)).toBe(LOGO.cuenta);
+    });
+  });
+
+  describe("la foto del producto al editar (DEC-CAT-044, editarFotoDeProducto: caso de uso APARTE de editarProducto, misma regla que el logo)", () => {
+    it("una foto de una cuenta que la empresa nunca declaró anota la cuenta sola y se guarda; la cuenta de OTRA empresa no vale ni se mezcla", async () => {
+      const a = await c.escenario();
+      const b = await c.escenario();
+      valorDe(await declarar(b, FOTO.cuenta));
+      expect(await filas(a)).toBe(0);
+      const id = await nuevoProducto(a);
+      valorDe(
+        await c.casos.editarFotoDeProducto(a.gerente, {
+          productoId: id,
+          versionEsperada: 1,
+          foto: FOTO,
+        }),
+      );
+      expect(await fotoGuardada(id)).toBe(FOTO.cuenta);
+      expect(await filas(a, "ACTIVA")).toBe(1);
+      expect(await filas(b, "ACTIVA")).toBe(1);
+      expect(await auditorias(a, "CUENTA_DE_IMAGEN_DECLARADA")).toBe(1);
+      // Repetir la MISMA foto en otro producto (u otra edición del mismo) no duplica la cuenta ni audita de nuevo.
+      const id2 = await nuevoProducto(a);
+      valorDe(
+        await c.casos.editarFotoDeProducto(a.gerente, {
+          productoId: id2,
+          versionEsperada: 1,
+          foto: FOTO,
+        }),
+      );
+      expect(await filas(a)).toBe(1);
+      expect(await auditorias(a, "CUENTA_DE_IMAGEN_DECLARADA")).toBe(1);
+    });
+
+    it("repetir el mismo editarFotoDeProducto ya aplicado es SIN_CAMBIOS: no reescribe la foto ni audita de nuevo (idempotencia; doble clic)", async () => {
+      const e = await c.escenario();
+      const id = await nuevoProducto(e);
+      const pedido = { productoId: id, versionEsperada: 1, foto: FOTO };
+      expect(await c.casos.editarFotoDeProducto(e.gerente, pedido)).toEqual({
+        ok: true,
+        valor: { version: 2 },
+      });
+      const antes = await auditorias(e, "PRODUCTO_FOTO_EDITADA");
+      // Mismo pedido, con la versión ya vieja: SIN_CAMBIOS devuelve lo vigente sin escribir ni auditar.
+      expect(await c.casos.editarFotoDeProducto(e.gerente, pedido)).toEqual({
+        ok: true,
+        valor: { version: 2 },
+      });
+      expect(await auditorias(e, "PRODUCTO_FOTO_EDITADA")).toBe(antes);
+      expect(await fotoGuardada(id)).toBe(FOTO.cuenta);
+    });
+
+    it("cambiar la foto a una cuenta que la empresa RETIRÓ se rechaza (no se reactiva sola); repetir la MISMA foto (de una cuenta retirada) no la vuelve a pedir; quitar la foto siempre se puede", async () => {
+      const e = await c.escenario();
+      const { cuenta } = valorDe(await declarar(e, FOTO.cuenta));
+      const id = await nuevoProducto(e);
+      valorDe(
+        await c.casos.editarFotoDeProducto(e.gerente, {
+          productoId: id,
+          versionEsperada: 1,
+          foto: FOTO,
+        }),
+      );
+      valorDe(
+        await c.casos.retirarCuentaDeImagen(e.gerente, {
+          id: cuenta.id,
+          motivo: "Cerramos la cuenta",
+          versionEsperada: cuenta.version,
+        }),
+      );
+      // Repetir la MISMA foto (cuenta ya retirada) es SIN_CAMBIOS: no se vuelve a pedir la cuenta.
+      expect(
+        await c.casos.editarFotoDeProducto(e.gerente, {
+          productoId: id,
+          versionEsperada: 2,
+          foto: FOTO,
+        }),
+      ).toEqual({ ok: true, valor: { version: 2 } });
+      // Otra versión de la foto de la cuenta retirada: no se reactiva sola, y no se escribe ni se audita nada.
+      const antes = await filas(e);
+      expect(
+        await c.casos.editarFotoDeProducto(e.gerente, {
+          productoId: id,
+          versionEsperada: 2,
+          foto: { ...FOTO, version: "1800000000" },
+        }),
+      ).toEqual({ ok: false, error: "CUENTA_DE_IMAGEN_RETIRADA" });
+      expect(await filas(e)).toBe(antes);
+      expect(await filas(e, "ACTIVA")).toBe(0);
+      expect(await fotoGuardada(id)).toBe(FOTO.cuenta);
+      // Quitar la foto siempre se puede.
+      valorDe(
+        await c.casos.editarFotoDeProducto(e.gerente, {
+          productoId: id,
+          versionEsperada: 2,
+          foto: null,
+        }),
+      );
+      expect(await fotoGuardada(id)).toBeNull();
     });
   });
 

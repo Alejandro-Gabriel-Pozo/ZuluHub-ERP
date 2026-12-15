@@ -12,15 +12,18 @@ export default async function PaginaDeFacturas({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const parametros = await searchParams;
-  return pantallaDeOperacion({ titulo: "compras.factura.titulo_lista" }, async ({ contexto }) => {
-    const lista = await cargarLasFacturas(contexto, parametros);
-    if (!lista.ok) return <ErrorDelDetalle error={lista.error} />;
-    return (
-      <PantallaDeListaDeFacturas
-        lista={lista.dato}
-        textos={textosDeFacturas()}
-        puedeCargar={(await accionesDeLaFactura(contexto)).cargar}
-      />
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.factura.titulo_lista", actual: "facturas" },
+    async ({ contexto }) => {
+      const lista = await cargarLasFacturas(contexto, parametros);
+      if (!lista.ok) return <ErrorDelDetalle error={lista.error} />;
+      return (
+        <PantallaDeListaDeFacturas
+          lista={lista.dato}
+          textos={textosDeFacturas()}
+          puedeCargar={(await accionesDeLaFactura(contexto)).cargar}
+        />
+      );
+    },
+  );
 }

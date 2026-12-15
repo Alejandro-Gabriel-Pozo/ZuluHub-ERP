@@ -387,6 +387,90 @@
   border-bottom: 1px solid var(--libro-linea);
 }
 
+/* Una familia (FAM-2c): su nombre como título y, debajo, una línea por producto; la línea de arriba y la de abajo son las del grupo, no las de cada ítem. */
+.familia {
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--libro-linea);
+}
+
+.familia:last-child {
+  border-bottom: 1px solid var(--libro-linea);
+}
+
+.tituloDeLaFamilia {
+  margin: 0 0 0.125rem;
+  color: var(--libro-texto);
+  font-family: var(--libro-serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.familiaConCierre {
+  padding-bottom: 0.875rem;
+}
+
+/* Familia de un solo precio: el título y el precio en la misma línea, como un ítem. */
+.cabeceraDeLaFamilia {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.375rem;
+}
+
+.familia .item:last-child {
+  border-bottom: none;
+}
+
+/* La tabla de medidas de una familia: filas = productos, columnas = medidas (maqueta `familias.html`). */
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.5rem 0.25rem;
+  vertical-align: baseline;
+  text-align: right;
+}
+
+.tabla th:first-child,
+.tabla td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+/* Cada fila es el área del enlace de su producto (el enlace cubre toda la fila, como el ítem de la lista). */
+.tabla tbody tr {
+  position: relative;
+  border-top: 1px solid var(--libro-linea);
+}
+
+.tabla tbody tr:has(.itemEnlace:focus-visible) {
+  outline: 2px solid var(--libro-acento);
+  outline-offset: -2px;
+}
+
+.medida {
+  color: var(--libro-tenue);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.filaDeLaTabla {
+  font-weight: 400;
+}
+
+.celda {
+  color: var(--libro-texto);
+  font-family: var(--libro-serif);
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
 .itemTexto {
   min-width: 0;
 }

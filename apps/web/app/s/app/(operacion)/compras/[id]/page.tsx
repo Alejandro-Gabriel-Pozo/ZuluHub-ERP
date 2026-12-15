@@ -16,21 +16,24 @@ export default async function PaginaDeLaFichaDeCompra({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return pantallaDeOperacion({ titulo: "compras.compra.compras" }, async ({ contexto }) => {
-    const ficha = await cargarLaFichaDeCompra(contexto, id);
-    if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
-    const textos = textosDeCompras();
-    return conTitulo(
-      `${textos.compra} ${String(ficha.dato.numero)}`,
-      <PantallaDeFichaDeCompra
-        ficha={ficha.dato}
-        textos={textos}
-        acciones={await accionesDeLaCompra(contexto)}
-        accionDeAnular={anularCompraAccion.bind(null, ficha.dato.recepcionId)}
-        accionDeAnularPago={(pagoId) =>
-          anularElPagoAccion.bind(null, ficha.dato.recepcionId, pagoId)
-        }
-      />,
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.compra.compras", actual: "compras" },
+    async ({ contexto }) => {
+      const ficha = await cargarLaFichaDeCompra(contexto, id);
+      if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
+      const textos = textosDeCompras();
+      return conTitulo(
+        `${textos.compra} ${String(ficha.dato.numero)}`,
+        <PantallaDeFichaDeCompra
+          ficha={ficha.dato}
+          textos={textos}
+          acciones={await accionesDeLaCompra(contexto)}
+          accionDeAnular={anularCompraAccion.bind(null, ficha.dato.recepcionId)}
+          accionDeAnularPago={(pagoId) =>
+            anularElPagoAccion.bind(null, ficha.dato.recepcionId, pagoId)
+          }
+        />,
+      );
+    },
+  );
 }

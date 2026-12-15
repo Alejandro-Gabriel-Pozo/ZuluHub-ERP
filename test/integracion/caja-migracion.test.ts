@@ -1273,9 +1273,10 @@ describe.skipIf(base === null)(
           corrigeJornada: corrige,
         });
 
-      it("corrige_jornada solo en un AJUSTE, y solo hacia una jornada CERRADA anterior", async () => {
+      it("corrige_jornada solo en un AJUSTE, solo hacia una jornada CERRADA anterior y, desde 0152, nunca en filas nuevas", async () => {
         await conSesion(async (s, sesion) => {
-          acepta(await ajuste(s, sesion, "2026-10-01"));
+          // 0152: un ajuste NUEVO ya no lleva `corrige_jornada` ni hacia una jornada cerrada y anterior (la corrección es la diferencia de jornada cerrada).
+          check(await ajuste(s, sesion, "2026-10-01"), "movimiento_caja_sin_corrige_jornada_ck");
           acepta(await ajuste(s, sesion, null));
           check(
             await ajuste(s, sesion, "2026-10-02"),
@@ -2396,6 +2397,15 @@ describe.skipIf(base === null)(
             join(CARPETA_DE_MIGRACIONES, "reversiones", "0084_revertir_compras_devoluciones.sql"),
             "utf8",
           );
+          // La diferencia de jornada cerrada (0152) apunta a la sesión y a la jornada: se baja primero.
+          const deLaDiferenciaDeJornada = await readFile(
+            join(
+              CARPETA_DE_MIGRACIONES,
+              "reversiones",
+              "0152_revertir_diferencia_de_jornada_cerrada.sql",
+            ),
+            "utf8",
+          );
           // El acto «movimiento de dinero» (0091) apunta a los movimientos de caja: se baja primero.
           const deMovimientosDeDinero = await readFile(
             join(CARPETA_DE_MIGRACIONES, "reversiones", "0091_revertir_movimiento_de_dinero.sql"),
@@ -2428,10 +2438,45 @@ describe.skipIf(base === null)(
             ),
             "utf8",
           );
+          // Los comprobantes de venta cargados (0154) apuntan a los medios de pago, a las sucursales y a las partes: se bajan antes que todo.
+          // La importación de ARCA (0166) agrega columnas y un lote que cuelgan del comprobante y de la importación: se baja antes que los tiques.
+          const deImportacion = await readFile(
+            join(
+              CARPETA_DE_MIGRACIONES,
+              "reversiones",
+              "0166_revertir_importacion_de_comprobantes_de_arca.sql",
+            ),
+            "utf8",
+          );
+          const deTiques = await readFile(
+            join(
+              CARPETA_DE_MIGRACIONES,
+              "reversiones",
+              "0158_revertir_tiques_y_factura_t_de_venta_cargada.sql",
+            ),
+            "utf8",
+          );
+          const deVinculos = await readFile(
+            join(
+              CARPETA_DE_MIGRACIONES,
+              "reversiones",
+              "0157_revertir_vinculo_de_cobros_de_venta_cargada.sql",
+            ),
+            "utf8",
+          );
+          const deVentaSinEmision = await readFile(
+            join(CARPETA_DE_MIGRACIONES, "reversiones", "0154_revertir_venta_sin_emision_base.sql"),
+            "utf8",
+          );
           await c.query("begin");
+          await c.query(deImportacion);
+          await c.query(deTiques);
+          await c.query(deVinculos);
+          await c.query(deVentaSinEmision);
           await c.query(deDiferencias);
           await c.query(deLaMarca);
           await c.query(dePagosACuenta);
+          await c.query(deLaDiferenciaDeJornada);
           await c.query(deMovimientosDeDinero);
           await c.query(deDevoluciones);
           await c.query(sql);

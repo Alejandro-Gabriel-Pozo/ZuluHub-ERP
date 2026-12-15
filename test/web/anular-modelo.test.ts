@@ -130,6 +130,27 @@ describe("paso 1, solo una parte", () => {
   });
 });
 
+describe("paso 1: aviso de acreditado al 100 % (dueño, 13/12/2026; D-11, D-12, D-15, D-16)", () => {
+  it("ya acreditado al 100 % (o más): avisa con el mismo texto de la insignia del Detalle, sin bloquear «Siguiente»", () => {
+    const f = conFactura({ acreditacion: "TOTAL" });
+    const total = armarLaVista({}, f, anulacionTotal);
+    expect(total.queAnular.avisoDeAcreditadoTotal).toBe("Anulación total");
+    expect(total.queAnular.sePuedeSeguir).toBe(true);
+    const parcial = armarLaVista({}, f, unaParte(["21", "1.00"]));
+    expect(parcial.queAnular.avisoDeAcreditadoTotal).toBe("Anulación total");
+    expect(parcial.queAnular.sePuedeSeguir).toBe(true);
+  });
+
+  it("sin acreditar o acreditado solo en parte: sin aviso", () => {
+    expect(
+      armarLaVista({}, conFactura({ acreditacion: "NINGUNA" }), anulacionTotal).queAnular,
+    ).toMatchObject({ avisoDeAcreditadoTotal: null });
+    expect(
+      armarLaVista({}, conFactura({ acreditacion: "PARCIAL" }), anulacionTotal).queAnular,
+    ).toMatchObject({ avisoDeAcreditadoTotal: null });
+  });
+});
+
 describe("paso 2, motivo y revisar", () => {
   it("el motivo, el título con la letra de la factura, «A anular ahora», el total y «Sin notas»", () => {
     const { revision } = armarLaVista(

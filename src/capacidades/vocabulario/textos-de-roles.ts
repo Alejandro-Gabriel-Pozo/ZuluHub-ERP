@@ -160,6 +160,18 @@ export const TEXTOS_DE_ROLES = {
     usos: usoDe("armarElFormularioDeRol"),
     fuente: APROBADO,
   },
+  // CVC-2a: el título del grupo de los diez permisos de «Comprobantes de venta cargados» en la ficha de un rol: el nombre aprobado del módulo (DEC-CVC-012), propuesto, pendiente de la aceptación del orquestador (DEC-IDE-009).
+  "roles.modulo.venta_sin_emision": {
+    porDefecto: "Comprobantes de venta cargados",
+    usos: usoDe("armarElFormularioDeRol"),
+    fuente: { decision: "DEC-IDE-009" },
+  },
+  // PR-1 de Reservas: el título del grupo de los diez permisos de Reservas en la ficha de un rol, el nombre del módulo (DEC-RES-015), aceptado para esta pantalla en DEC-IDE-010.
+  "roles.modulo.reservas": {
+    porDefecto: "Reservas",
+    usos: usoDe("armarElFormularioDeRol"),
+    fuente: { decision: "DEC-IDE-010" },
+  },
   "roles.historial.titulo": {
     porDefecto: "Historial",
     usos: usoDe("armarElHistorialDelRol"),

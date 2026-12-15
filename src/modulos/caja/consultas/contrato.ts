@@ -6,6 +6,7 @@ import type { TxDeLecturaDeLaJornada } from "../aporte/contrato";
 import type { RepositorioDeArqueos } from "../persistencia/repositorio-de-arqueos";
 import type { RepositorioDeCajas } from "../persistencia/repositorio-de-cajas";
 import type { RepositorioDeCuentasDeCobro } from "../persistencia/repositorio-de-cuentas";
+import type { RepositorioDeDiferenciasDeJornada } from "../persistencia/repositorio-de-diferencias-de-jornada";
 import type { RepositorioDeMediosDePago } from "../persistencia/repositorio-de-medios";
 import type { RepositorioDeCobrosDeLaJornada } from "../persistencia/repositorio-de-cobros-de-la-jornada";
 import type { RepositorioDeFotos } from "../persistencia/repositorio-de-fotos";
@@ -38,6 +39,8 @@ export type TxDeConsultasDeCaja = TxDeLecturaDeLaJornada &
       "movimientosManuales" | "ajustesPosteriores" | "cobradoPorMedioVigente"
     >;
     cobrosDeLaJornada: RepositorioDeCobrosDeLaJornada;
+    /** Las diferencias de jornada cerrada que corrigen la jornada que se mira (solo lectura). */
+    diferenciasDeJornada: Pick<RepositorioDeDiferenciasDeJornada, "diferenciasDeUnaJornada">;
     fotos: Pick<RepositorioDeFotos, "lineas" | "origenes">;
     autorizacion: CargaDeAutorizacion;
   }>;

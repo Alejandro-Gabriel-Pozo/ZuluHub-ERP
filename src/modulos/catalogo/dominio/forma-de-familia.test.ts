@@ -203,3 +203,123 @@ describe("formaDeFamilia: cómo sale una familia en la carta", () => {
     expect(r.productos).toEqual(["z", "a", "m"]);
   });
 });
+
+describe("formaDeFamilia con la forma elegida en la familia (0163)", () => {
+  const gaseosa = (id: string, precio = "2200", extra: Partial<MiembroParaForma> = {}) =>
+    miembro(id, { precio, ...extra });
+  const con = (
+    formaElegida: "DESCRIPCION" | "TABLA" | "EN_FILA" | null,
+    miembros: MiembroParaForma[],
+  ) => formaDeFamilia(entrada(miembros, { formaElegida }));
+
+  it("sin forma elegida (null o ausente) rige la regla de siempre", () => {
+    const miembros = [gaseosa("a"), gaseosa("b", "2400")];
+    expect(formaDeFamilia(entrada(miembros))).toEqual(con(null, miembros));
+    expect(con(null, miembros)).toMatchObject({ forma: "SUELTOS", motivo: "PRECIOS_DISTINTOS" });
+    expect(con(null, [cafe("a"), cafe("b")]).forma).toBe("TABLA");
+  });
+
+  it("En fila: cada producto con su precio, con o sin medidas y con precios iguales o distintos", () => {
+    expect(con("EN_FILA", [gaseosa("a"), gaseosa("b", "2400")])).toEqual({
+      forma: "EN_FILA",
+      productos: ["a", "b"],
+    });
+    expect(con("EN_FILA", [cafe("a"), cafe("b")]).forma).toBe("EN_FILA");
+    expect(con("EN_FILA", [gaseosa("a"), cafe("b")]).forma).toBe("EN_FILA");
+  });
+
+  it("Tabla: tabla con todos con medidas, lista con más de 3, y en fila si alguno no tiene medidas o ninguno", () => {
+    expect(con("TABLA", [cafe("a"), cafe("b")])).toMatchObject({
+      forma: "TABLA",
+      productos: ["a", "b"],
+    });
+    const cuatro = [medida("A", 0), medida("B", 1), medida("C", 2), medida("D", 3)];
+    expect(
+      con("TABLA", [cafe("a", { medidas: cuatro }), cafe("b", { medidas: cuatro })]).forma,
+    ).toBe("LISTA");
+    expect(con("TABLA", [cafe("a"), gaseosa("b")]).forma).toBe("EN_FILA");
+    expect(con("TABLA", [gaseosa("a"), gaseosa("b")]).forma).toBe("EN_FILA");
+  });
+
+  it("Descripción con todos al mismo precio: la línea de siempre, sin «aparte»", () => {
+    const r = con("DESCRIPCION", [gaseosa("a"), gaseosa("b"), gaseosa("c")]);
+    expect(r).toEqual({ forma: "LINEA", precio: "2200.000000", productos: ["a", "b", "c"] });
+    expect(Object.keys(r)).not.toContain("aparte");
+  });
+
+  it("Descripción con precios distintos: la línea lleva el más frecuente y los otros van aparte, en el orden de la familia", () => {
+    expect(
+      con("DESCRIPCION", [
+        gaseosa("a", "2400"),
+        gaseosa("b"),
+        gaseosa("c"),
+        gaseosa("d", "3000"),
+        gaseosa("e"),
+      ]),
+    ).toEqual({
+      forma: "LINEA",
+      precio: "2200.000000",
+      productos: ["b", "c", "e"],
+      aparte: ["a", "d"],
+    });
+  });
+
+  it("Descripción con empate de frecuencia: gana el precio más bajo (comparado como número exacto, no como texto)", () => {
+    expect(con("DESCRIPCION", [gaseosa("a", "950"), gaseosa("b", "2200")])).toMatchObject({
+      precio: "950.000000",
+      productos: ["a"],
+      aparte: ["b"],
+    });
+    expect(
+      con("DESCRIPCION", [
+        gaseosa("a", "2200"),
+        gaseosa("b", "950"),
+        gaseosa("c", "2200"),
+        gaseosa("d", "950"),
+      ]),
+    ).toMatchObject({
+      precio: "950.000000",
+      productos: ["b", "d"],
+      aparte: ["a", "c"],
+    });
+    // Un decimal que como texto «ordena» al revés.
+    expect(con("DESCRIPCION", [gaseosa("a", "10"), gaseosa("b", "9")])).toMatchObject({
+      precio: "9.000000",
+    });
+  });
+
+  it("Descripción con medidas (algunos o todos) cae a «En fila»", () => {
+    expect(con("DESCRIPCION", [cafe("a"), cafe("b")]).forma).toBe("EN_FILA");
+    expect(con("DESCRIPCION", [cafe("a"), gaseosa("b")]).forma).toBe("EN_FILA");
+  });
+
+  it("con cualquier forma elegida valen las condiciones de arriba: apagada, un solo producto, secciones distintas", () => {
+    for (const forma of ["DESCRIPCION", "TABLA", "EN_FILA"] as const) {
+      expect(
+        formaDeFamilia(
+          entrada([gaseosa("a"), gaseosa("b")], { formaElegida: forma, familiaActiva: false }),
+        ),
+      ).toMatchObject({ motivo: "FAMILIA_APAGADA" });
+      expect(
+        formaDeFamilia(
+          entrada([gaseosa("a"), gaseosa("b")], { formaElegida: forma, agruparEnCarta: false }),
+        ),
+      ).toMatchObject({ motivo: "CARTA_APAGADA" });
+      expect(con(forma, [gaseosa("a")])).toMatchObject({ motivo: "MENOS_DE_DOS" });
+      expect(con(forma, [gaseosa("a"), gaseosa("b", "2200", { seccionId: OTRA })])).toMatchObject({
+        motivo: "SECCIONES_DISTINTAS",
+      });
+    }
+  });
+
+  it("un miembro desactivado, oculto o sin precio queda fuera de la cuenta del precio más frecuente", () => {
+    const r = con("DESCRIPCION", [
+      gaseosa("a", "2400"),
+      gaseosa("b", "2400", { activo: false }),
+      gaseosa("c", "2200", { oculto: true }),
+      gaseosa("d", "2200", { precio: null }),
+      gaseosa("e", "2200"),
+    ]);
+    expect(r).toMatchObject({ precio: "2200.000000", productos: ["e"], aparte: ["a"] });
+  });
+});

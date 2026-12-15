@@ -19,6 +19,7 @@ import {
 } from "../../../../../../../servidor/modulos";
 import { EnlaceDeAccion } from "../../../../../../../ui/componentes/EnlaceDeAccion";
 import { EstadoDeLaFichaDeProducto } from "../../../../../../../ui/plantillas/catalogo/EstadoDeLaFichaDeProducto.cliente";
+import { ClaseDeLaFichaDeProducto } from "../../../../../../../ui/plantillas/catalogo/ClaseDeLaFichaDeProducto.cliente";
 import { ClasificacionDelProducto } from "../../../../../../../ui/plantillas/catalogo/ClasificacionDelProducto.cliente";
 import { FormularioDeFichaDeProducto } from "../../../../../../../ui/plantillas/catalogo/FormularioDeFichaDeProducto.cliente";
 import { armarLaClasificacionDelProducto } from "../../../../../../../ui/plantillas/catalogo/modelo-de-clasificacion";
@@ -29,26 +30,35 @@ import {
 import { rutaDeLosPrecios } from "../../../../../../../ui/plantillas/catalogo/modelo-de-precios-de-producto";
 import { rutaDeLasOpciones } from "../../../../../../../ui/plantillas/catalogo/modelo-de-opciones";
 import { rutaDeLaCompraDelProducto } from "../../../../../../../ui/plantillas/catalogo/modelo-de-presentaciones";
+import { armarLaClaseDelProducto } from "../../../../../../../ui/plantillas/catalogo/modelo-de-clase-de-producto";
 import { armarElEstadoDelProducto } from "../../../../../../../ui/plantillas/catalogo/modelo-de-estado-de-producto";
 import { armarLaVisibilidad } from "../../../../../../../ui/plantillas/catalogo/modelo-de-visibilidad-de-producto";
 import { VisibilidadDeLaFichaDeProducto } from "../../../../../../../ui/plantillas/catalogo/VisibilidadDeLaFichaDeProducto.cliente";
 import { Pila } from "../../../../../../../ui/primitivas/Pila";
 import { Texto } from "../../../../../../../ui/primitivas/Texto";
+import { AvisoDeGuardado } from "../../../../../../../ui/patrones/AvisoDeGuardado.cliente";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
+import { seGuardo } from "../../../../../../../ui/patrones/guardado";
 import { clasificarProductoAccion } from "../../../../acciones-de-clasificacion";
+import { cambiarLaClaseDelProductoAccion } from "../../../../acciones-de-clase-de-producto";
 import { cambiarElEstadoDelProductoAccion } from "../../../../acciones-de-estado-de-producto";
 import { ocultarOMostrarAccion } from "../../../../acciones-de-ocultar";
 import { guardarFichaAccion } from "../../../../acciones-de-productos";
 
-type PropsDePagina = Readonly<{ params: Promise<{ id: string }> }>;
+type PropsDePagina = Readonly<{
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}>;
 
 // `/catalogo/productos/[id]`: los datos de un producto (maqueta `productos.html`, solapa «Datos», 12/11/2026). El id de la dirección es lo único que viene del navegador: se busca entre
 // los productos de la empresa; uno que no está ahí (ajeno, inexistente, mal escrito) sale como el genérico y no dice cuál de los casos es. La acción lleva la versión que se vio; si
 // otra persona guardó antes, el servidor rechaza. Se llega desde la lista de productos (el nombre de cada tarjeta enlaza acá). El permiso (`productos.ver`) y el módulo en desarrollo los decide la consulta.
 // Desactivar y reactivar (CAT-C1): un botón con la marca «Desactivado»; el estado que se quiere lo liga la página con `.bind` y el permiso y las condiciones (existencia, conteo abierto) los decide el servidor.
+// Al guardar vuelve acá con `?guardado=1` y se ve «Guardado» una vez (`ui/patrones/guardado.ts`).
 // Debajo, la tarjeta de visibilidad (A15, «Ocultar»): solo si se pudo leer dónde está oculto (la consulta pide `vidrieras.ver` y el módulo `vidriera` activo; si no, la ficha sigue sin ella).
-export default async function PaginaDeLaFichaDeUnProducto({ params }: PropsDePagina) {
+export default async function PaginaDeLaFichaDeUnProducto({ params, searchParams }: PropsDePagina) {
   const { id } = await params;
+  const guardado = seGuardo(await searchParams);
   return pantallaDeOperacion({ titulo: "catalogo.lista.titulo" }, async ({ contexto }) => {
     const respuesta = await cargarLaFicha(contexto, id);
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
@@ -60,6 +70,8 @@ export default async function PaginaDeLaFichaDeUnProducto({ params }: PropsDePag
       admiteControlDeStock: respuesta.dato.admiteControlDeStock || conStockPropio,
     });
     const puedeEditar = await puedeEditarProductos(contexto);
+    // «Cambiar clase» (vendible <-> reventa): solo en un producto activo que se vende; el permiso apaga el botón y las condiciones las decide el servidor al pedirlo.
+    const claseDelProducto = armarLaClaseDelProducto(respuesta.dato.claseAlCambiar, puedeEditar);
     // La clasificación comercial (A14) reemplaza al campo suelto «Categoría» (dueño, 12/11/2026): una sección propia debajo de los datos, con su hoja «Cambiar».
     const clasificacion = await cargarLaClasificacionDelProducto(contexto, ficha.id);
     const oculto = await cargarLaVisibilidad(contexto, ficha.id);
@@ -88,6 +100,7 @@ export default async function PaginaDeLaFichaDeUnProducto({ params }: PropsDePag
     return conTitulo(
       ficha.titulo,
       <Pila separacion={5}>
+        {guardado ? <AvisoDeGuardado texto={texto({}, "catalogo.ficha.guardada")} /> : null}
         <FormularioDeFichaDeProducto
           key={`${ficha.id}-${String(ficha.version)}-${String(controlVisto)}`}
           ficha={ficha}
@@ -126,6 +139,17 @@ export default async function PaginaDeLaFichaDeUnProducto({ params }: PropsDePag
             }}
           />
         ) : null}
+        {claseDelProducto === null ? null : (
+          <ClaseDeLaFichaDeProducto
+            clase={claseDelProducto}
+            accion={cambiarLaClaseDelProductoAccion.bind(
+              null,
+              ficha.id,
+              claseDelProducto.claseNueva,
+              ficha.version,
+            )}
+          />
+        )}
         <EstadoDeLaFichaDeProducto
           estado={armarElEstadoDelProducto(
             respuesta.dato.activo,

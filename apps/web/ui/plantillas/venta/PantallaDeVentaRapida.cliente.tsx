@@ -21,6 +21,7 @@ import { CuentaDeLaVenta } from "./CuentaDeLaVenta.cliente";
 import { useAperturaDelCobro } from "./useAperturaDelCobro.cliente";
 import { DialogoDeVentaACero } from "./DialogoDeVentaACero.cliente";
 import { FranjaDeCaja } from "./FranjaDeCaja.cliente";
+import { RenglonesDeLaSeccion } from "./RenglonesDeLaSeccion.cliente";
 import { HojaDeProducto, type LineaElegida } from "./HojaDeProducto.cliente";
 import estilos from "./VentaRapida.module.css";
 import { useCotizacionDeLaCuenta } from "./useCotizacionDeLaCuenta.cliente";
@@ -29,7 +30,6 @@ import {
   cantidadParaLeer,
   formaDeCantidad,
   precioDeLaTarjeta,
-  productosVisibles,
   sePuedeAgregar,
   textoSinResultados,
   tieneOpciones,
@@ -37,6 +37,7 @@ import {
   type SeccionDeLaVenta,
   type TextosDeLaVenta,
 } from "./modelo-de-venta-rapida";
+import { precioDelMiembro, productosVisibles } from "./modelo-de-familias-en-el-pos";
 import {
   agregarALaCuenta,
   cambiarCantidad,
@@ -187,6 +188,34 @@ export function PantallaDeVentaRapida({
   // Sin caja abierta, o sin permiso, se avisa en la barra y «Cobrar» queda apagado; con el día en cierre o cerrado tampoco se arma la cuenta (maqueta `franjaCaja` y `bloqueaAgregar`).
   const preparado = cobro?.preparado;
   const sinJornada = preparado?.estado === "NO_PERMITIDO" && !preparado.jornadaAbierta;
+  /** La tarjeta de un producto; `etiqueta` es lo que se lee (el nombre en la familia dentro del desplegable). Lo que se agrega a la cuenta es siempre el producto, con su nombre completo. */
+  const tarjeta = (p: ProductoDeLaVenta, etiqueta: string, enFamilia: boolean) => {
+    const enLaCuenta = cantidadDelProductoEnLaCuenta(cuenta, p.id);
+    return (
+      <button
+        type="button"
+        className={estilos["tarjeta"]}
+        data-en-la-cuenta={enLaCuenta > 0 ? "" : undefined}
+        disabled={!sePuedeAgregar(p) || sinJornada}
+        onClick={() => {
+          abrirHoja(p);
+        }}
+      >
+        <span className={estilos["nombre"]}>{etiqueta}</span>
+        {tieneOpciones(p) ? (
+          <span className={estilos["subtitulo"]}>{textos.conOpciones}</span>
+        ) : null}
+        <span className={estilos["precio"]}>
+          {enFamilia ? precioDelMiembro(p, textos) : precioDeLaTarjeta(p, textos)}
+        </span>
+        {enLaCuenta > 0 ? (
+          <span className={estilos["contador"]}>
+            {cantidadParaLeer(enLaCuenta, formaDeCantidad(p))}
+          </span>
+        ) : null}
+      </button>
+    );
+  };
 
   return (
     <div className={estilos["pantalla"]}>
@@ -244,35 +273,7 @@ export function PantallaDeVentaRapida({
           {grupo.seccion === null ? null : (
             <h2 className={estilos["titulo"]}>{grupo.seccion.nombre}</h2>
           )}
-          <ul className={estilos["grilla"]}>
-            {grupo.productos.map((p) => {
-              const enLaCuenta = cantidadDelProductoEnLaCuenta(cuenta, p.id);
-              return (
-                <li key={p.id}>
-                  <button
-                    type="button"
-                    className={estilos["tarjeta"]}
-                    data-en-la-cuenta={enLaCuenta > 0 ? "" : undefined}
-                    disabled={!sePuedeAgregar(p) || sinJornada}
-                    onClick={() => {
-                      abrirHoja(p);
-                    }}
-                  >
-                    <span className={estilos["nombre"]}>{p.nombre}</span>
-                    {tieneOpciones(p) ? (
-                      <span className={estilos["subtitulo"]}>{textos.conOpciones}</span>
-                    ) : null}
-                    <span className={estilos["precio"]}>{precioDeLaTarjeta(p, textos)}</span>
-                    {enLaCuenta > 0 ? (
-                      <span className={estilos["contador"]}>
-                        {cantidadParaLeer(enLaCuenta, formaDeCantidad(p))}
-                      </span>
-                    ) : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          <RenglonesDeLaSeccion grupo={grupo} textos={textos} tarjeta={tarjeta} />
         </section>
       ))}
 

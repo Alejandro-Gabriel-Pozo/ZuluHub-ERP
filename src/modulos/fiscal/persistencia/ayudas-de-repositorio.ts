@@ -1,4 +1,6 @@
 import { sql, type Kysely } from "kysely";
+import type { TipoDeComprobante } from "../dominio/comprobante-emitido";
+import { tipoEmitibleAhora } from "../dominio/tipo-emitible";
 import type { FiscalDb } from "./tablas";
 
 /** Las ayudas comunes de los repositorios fiscales (altas con `id` de la aplicación, valores de la base). Salieron de `repositorios.ts` al partirlo: viven en una hoja para que los repositorios que las usan no se importen en círculo. */
@@ -22,6 +24,17 @@ export function deLaLista<T extends string>(lista: readonly T[], valor: string, 
   const encontrado = lista.find((v) => v === valor);
   if (encontrado === undefined) throw new RangeError(`${nombre} desconocido en la base: ${valor}`);
   return encontrado;
+}
+
+/**
+ * El tipo de comprobante de una fila de la base. La base admite también la Factura T y sus notas (195 a 197), que `fiscal` todavía NO emite ni lee: una fila así falla cerrado con el nombre `TIPO_T_NO_EMITIBLE_AUN` (ver `tipo-emitible.ts`),
+ * no como un «tipo desconocido» cualquiera, y nunca se trata como A, B o C.
+ */
+export function tipoDeComprobanteDeLaBase(valor: string): TipoDeComprobante {
+  const r = tipoEmitibleAhora(valor);
+  if (!r.ok)
+    throw new RangeError(`tipo de comprobante no leíble en la base (${r.error.codigo}): ${valor}`);
+  return r.valor;
 }
 
 /** Los bytes cifrados como `Buffer` para la base (certificados y accesos). */

@@ -165,7 +165,7 @@ export function armarElEnvioDeSucursales(
 const PORCENTAJE_ESCRITO = /^(\d{1,3})(?:[.,](\d{1,2}))?$/;
 
 /** Un porcentaje escrito, para dibujarlo en la vista previa (el CSS lo toma como texto): `null` si no se puede dibujar. NO decide qué se guarda: eso lo decide el servidor. */
-const porcentajeParaDibujar = (t: string): string | null => {
+export const porcentajeParaDibujar = (t: string): string | null => {
   const m = PORCENTAJE_ESCRITO.exec(t.trim());
   if (m === null) return null;
   return Number(m[1]) > 100 ? null : `${m[1] ?? ""}${m[2] === undefined ? "" : `.${m[2]}`}`;

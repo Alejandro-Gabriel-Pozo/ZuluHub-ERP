@@ -9,7 +9,7 @@ import { armarPlataforma } from "./plataforma";
  */
 
 const VALIDA: FuenteDeEntorno = {
-  PEDERNAL_DB_PLATAFORMA: "postgres://usuario:contrasena@127.0.0.1:1/base",
+  PEDERNAL_DB_PLATAFORMA: "postgres://pedernal_plataforma:contrasena@127.0.0.1:1/base",
   PEDERNAL_CLAVE_CONTEXTO: `1:${"ab".repeat(32)}`,
   PEDERNAL_SECRETO_INVITACIONES: "cd".repeat(32),
   PEDERNAL_HOSTS_PROTEGIDOS: "consola.pedernal.test,app.pedernal.test",
@@ -52,6 +52,7 @@ describe("armarPlataforma", () => {
       "desactivarValorDeLista",
       "reactivarValorDeLista",
     ]);
+    expect(Object.keys(plataforma.casosDeUsoDelTope())).toEqual(["cargarTopeDeConsumidorFinal"]);
     expect(Object.keys(plataforma.consultasDeListas())).toEqual(["listarValoresDeLista"]);
     expect(Object.keys(plataforma.casosDeUsoDeSoporte())).toEqual(
       expect.arrayContaining(["explicarPorQue", "registrarReferenciaDeError"]),

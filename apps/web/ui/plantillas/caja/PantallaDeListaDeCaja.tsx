@@ -27,7 +27,7 @@ export type PropsDePantallaDeListaDeCaja = Readonly<{
 
 /**
  * La lista de la configuración de caja (medios de pago, cuentas de cobro y cajas; maqueta `medios.html`, 09/11/2026): una tarjeta por elemento, también los desactivados, con su nombre, su estado, su detalle
- * y los botones de editar y desactivar o reactivar. Sin permiso, el botón sale apagado; el que no se desactiva nunca (el efectivo) también. Al pie, el botón de agregar.
+ * y los botones de editar y desactivar o reactivar. Sin permiso, el botón sale apagado; el que no se desactiva nunca (el efectivo) también. Arriba de la lista, el botón de agregar.
  * Sin textos propios: todos llegan resueltos.
  */
 export function PantallaDeListaDeCaja({
@@ -39,6 +39,13 @@ export function PantallaDeListaDeCaja({
 }: PropsDePantallaDeListaDeCaja) {
   return (
     <div className={estilos["raiz"]}>
+      <div>
+        {acciones.agregar ? (
+          <EnlaceDeAccion href={hrefDeAgregar}>{textos.agregar}</EnlaceDeAccion>
+        ) : (
+          <Boton deshabilitado>{textos.agregar}</Boton>
+        )}
+      </div>
       <ul className={estilos["lista"]}>
         {filas.map((fila) => {
           const ofrecida = fila.activo ? acciones.desactivar : acciones.reactivar;
@@ -74,13 +81,6 @@ export function PantallaDeListaDeCaja({
           );
         })}
       </ul>
-      <div>
-        {acciones.agregar ? (
-          <EnlaceDeAccion href={hrefDeAgregar}>{textos.agregar}</EnlaceDeAccion>
-        ) : (
-          <Boton deshabilitado>{textos.agregar}</Boton>
-        )}
-      </div>
     </div>
   );
 }

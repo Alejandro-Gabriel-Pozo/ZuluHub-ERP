@@ -48,7 +48,7 @@ describe.skipIf(base === null)("catálogo: la persistencia contra el esquema rea
        select indexname from pg_indexes where schemaname = 'public' and tablename = any($1) and indexdef like 'CREATE UNIQUE%'`,
       [TABLAS],
     );
-    // Las restricciones que lanzan los disparadores del catálogo: las de 0025, las de la carta pública (0043) y las de la clasificación comercial (0045 y 0046) y la de la cuenta de la portada (0124).
+    // Las restricciones que lanzan los disparadores del catálogo: las de 0025, las de la carta pública (0043), las de la clasificación comercial (0045 y 0046), la de la cuenta de la portada (0124) y la de la cuenta de la foto del producto (0179).
     const migraciones = await Promise.all(
       [
         "0025_catalogo.sql",
@@ -61,6 +61,8 @@ describe.skipIf(base === null)("catálogo: la persistencia contra el esquema rea
         "0102_cuentas_de_imagen_declaradas.sql",
         "0124_portada_de_la_carta.sql",
         "0126_ficha_de_opcion.sql",
+        "0170_cambio_de_clase_vendible_reventa.sql",
+        "0179_foto_de_producto.sql",
       ].map((archivo) => readFile(join(import.meta.dirname, "../../migraciones", archivo), "utf8")),
     );
     const deDisparadores = migraciones.flatMap((sql) =>

@@ -188,6 +188,31 @@ const LLAMADAS: Record<ConAccion, (casos: CasosDeUsoDeCaja) => Promise<unknown>>
       devolucionId: UUID,
       motivo: "Se devolvió por error",
     }),
+  registrarIngresoDeDinero: (c) =>
+    c.registrarIngresoDeDinero(contexto, {
+      claveDeIdempotencia: "clave-de-prueba-0025",
+      cajaId: UUID,
+      tercero: null,
+      cobros: [
+        { medioDePagoId: UUID, cuentaDeCobroId: null, importe: { moneda: "ARS", monto: "10.00" } },
+      ],
+    }),
+  devolverIngresoDeDinero: (c) =>
+    c.devolverIngresoDeDinero(contexto, {
+      claveDeIdempotencia: "clave-de-prueba-0027",
+      cajaId: UUID,
+      ingresoId: UUID,
+      medioDePagoId: UUID,
+      cuentaDeCobroId: null,
+      importe: { moneda: "ARS", monto: "10.00" },
+      motivo: "Se devuelve la seña",
+    }),
+  anularIngresoDeDinero: (c) =>
+    c.anularIngresoDeDinero(contexto, {
+      claveDeIdempotencia: "clave-de-prueba-0026",
+      movimientoDeDineroId: UUID,
+      motivo: "Se cargó por error",
+    }),
   registrarAjuste: (c) =>
     c.registrarAjuste(contexto, {
       claveDeIdempotencia: "clave-de-prueba-0003",
@@ -196,7 +221,16 @@ const LLAMADAS: Record<ConAccion, (casos: CasosDeUsoDeCaja) => Promise<unknown>>
       cuentaDeCobroId: null,
       importe: { moneda: "ARS", monto: "-10.00" },
       motivo: "Error de carga",
-      corrigeJornada: null,
+    }),
+  registrarDiferenciaDeJornadaCerrada: (c) =>
+    c.registrarDiferenciaDeJornadaCerrada(contexto, {
+      claveDeIdempotencia: "clave-de-prueba-0005",
+      sesionCorregidaId: UUID,
+      jornadaCorregida: "2026-10-01",
+      medioDePagoId: UUID,
+      cuentaDeCobroId: null,
+      importe: { moneda: "ARS", monto: "-10.00" },
+      motivo: "Diferencia de arqueo",
     }),
   anularMovimientoDeCaja: (c) =>
     c.anularMovimientoDeCaja(contexto, {
@@ -307,7 +341,7 @@ const todos: Entrada[] = [...casos, ...consultas];
 describe("P7: el guard va primero en cada caso de uso y consulta de caja", () => {
   it("hay casos de uso y consultas con acción que probar, uno por cada declarado", () => {
     expect(casos).toHaveLength(Object.keys(DECLARACIONES).length);
-    expect(casos).toHaveLength(27);
+    expect(casos).toHaveLength(31);
     expect(consultas.map((c) => c.nombre).sort()).toEqual([
       "cobradoPorOrigenDeLaJornada",
       "cobrosDeLaJornada",
@@ -402,7 +436,7 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
   it("cada caso de uso exige una acción distinta, del módulo caja, y cada consulta cajas.ver", () => {
     const delCatalogo = Object.keys(CATALOGO_DE_MODULOS.caja.acciones);
     for (const { accion } of todos) expect(delCatalogo).toContain(accion);
-    // Cuatro excepciones: anular una devolución comparte `devoluciones.registrar` con devolver (DEC-VEN-004: un solo permiso para devolver y deshacer la devolución), la salida de dinero comparte con el movimiento manual la acción de PISO (`movimientos_caja.registrar_manual`; por un medio que
+    // Seis excepciones: la diferencia de jornada cerrada comparte `movimientos_caja.ajustar` con el ajuste (DEC-CAJ-115: gerente y administrador, SIN permiso nuevo), anular una devolución y devolver un ingreso de dinero comparten `devoluciones.registrar` con devolver (DEC-VEN-004: un solo permiso para devolver y deshacer la devolución; DEC-CAJ-122: devolver un ingreso es la misma acción), la salida de dinero comparte con el movimiento manual la acción de PISO (`movimientos_caja.registrar_manual`; por un medio que
     // no es efectivo pide además `salidas_de_dinero.registrar`, lo prueba `caja-salida-de-dinero.test.ts`), el disparador de la «Caja 1» comparte `sesiones_caja.abrir` con `abrirSesion` (e3 §3.2.1: «los tres roles con
     // alcance»; abrir la caja y asegurar que exista son lo mismo para la persona) y «declarar un total» y «dar el conforme general»
     // comparten `declaraciones_de_total.registrar` (e3b §4.4 y §4.7: una sola acción para los dos). Previene que dos casos distintos
@@ -412,7 +446,10 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
         c.nombre !== "asegurarCajaPorDefecto" &&
         c.nombre !== "darConformeGeneral" &&
         c.nombre !== "registrarSalidaDeDinero" &&
-        c.nombre !== "anularDevolucion",
+        c.nombre !== "registrarDiferenciaDeJornadaCerrada" &&
+        c.nombre !== "anularDevolucion" &&
+        c.nombre !== "devolverIngresoDeDinero" &&
+        c.nombre !== "anularIngresoDeDinero",
     );
     expect(new Set(sinLosCompartidos.map((c) => c.accion)).size).toBe(sinLosCompartidos.length);
     expect(casos.find((c) => c.nombre === "darConformeGeneral")?.accion).toBe(
@@ -447,9 +484,13 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
       registrarMovimientoManual: "movimientos_caja.registrar_manual",
       registrarSalidaDeDinero: "movimientos_caja.registrar_manual",
       registrarSalidaDeDineroPorOtroMedio: "salidas_de_dinero.registrar",
+      registrarIngresoDeDinero: "ingresos_de_dinero.registrar",
+      anularIngresoDeDinero: "movimientos_caja.anular",
       devolverDinero: "devoluciones.registrar",
       anularDevolucion: "devoluciones.registrar",
+      devolverIngresoDeDinero: "devoluciones.registrar",
       registrarAjuste: "movimientos_caja.ajustar",
+      registrarDiferenciaDeJornadaCerrada: "movimientos_caja.ajustar",
       anularMovimientoDeCaja: "movimientos_caja.anular",
       corregirMedioDeCobro: "cobros.corregir_medio",
       declararTotal: "declaraciones_de_total.registrar",
@@ -498,6 +539,7 @@ describe("los demás motivos del guard salen tal cual", () => {
       "movimientos_caja.registrar_manual",
       "salidas_de_dinero.registrar",
       "devoluciones.registrar",
+      "ingresos_de_dinero.registrar",
       "movimientos_caja.ajustar",
       "cajas.crear",
       "cajas.editar",

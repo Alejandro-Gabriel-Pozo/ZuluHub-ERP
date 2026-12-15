@@ -15,6 +15,7 @@
   "test/arquitectura/cobrar-no-expuesto.test.ts": ["apps/**"],
   "test/arquitectura/cuenta-de-documento.test.ts": ["apps/**"],
   "test/arquitectura/declaracion-de-pantallas.test.ts": ["apps/**"],
+  "test/arquitectura/periodo-de-servicio-solo-de-reservas.test.ts": ["apps/**"],
   "test/arquitectura/ficha-obligatoria-apoyo.ts": [
     "apps/web/app/**/page.tsx",
     "apps/plataforma/app/**/page.tsx"
@@ -76,6 +77,10 @@
     "apps/plataforma/pantallas/*",
     "apps/plataforma/logica/*"
   ],
+  "test/web/ficha-de-editor-del-plano.test.ts": [
+    "apps/web/app/s/app/(operacion)/salon/plano/page.tsx",
+    "apps/web/ui/plantillas/salon/*"
+  ],
   "test/web/ficha-de-gastos.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/gastos/**",
     "apps/web/app/s/app/acciones-de-gastos.ts",
@@ -94,11 +99,38 @@
     "apps/web/servidor/libro-iva.ts",
     "apps/web/ui/plantillas/compras/libro-iva/*"
   ],
+  "test/web/ficha-de-reservas.test.ts": [
+    "apps/web/app/s/app/(operacion)/reservas/**",
+    "apps/web/ui/plantillas/reservas/*"
+  ],
   "test/web/ficha-de-rubros-de-gasto.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/rubros-de-gasto/**",
     "apps/web/app/s/app/acciones-de-rubros-de-gasto.ts",
     "apps/web/servidor/rubros-de-gasto.ts",
     "apps/web/ui/plantillas/compras/rubros/*"
+  ],
+  "test/web/ficha-de-ventas-cargadas.test.ts": [
+    "apps/web/app/s/app/(operacion)/ventas-cargadas/**",
+    "apps/web/app/s/app/acciones-de-ventas-cargadas.ts",
+    "apps/web/servidor/ofertas-de-venta_sin_emision.ts",
+    "apps/web/servidor/ventas-cargadas.ts",
+    "apps/web/ui/plantillas/ventas-cargadas/*"
+  ],
+  "test/web/ficha-de-importar-comprobantes.test.ts": [
+    "apps/web/app/s/app/(operacion)/ventas-cargadas/**",
+    "apps/web/ui/plantillas/ventas-cargadas/*"
+  ],
+  "test/web/ficha-de-anular-comprobante.test.ts": [
+    "apps/web/app/s/app/(operacion)/ventas-cargadas/**",
+    "apps/web/ui/plantillas/ventas-cargadas/*"
+  ],
+  "test/web/ficha-de-corregir-comprobante.test.ts": [
+    "apps/web/app/s/app/(operacion)/ventas-cargadas/**",
+    "apps/web/ui/plantillas/ventas-cargadas/*"
+  ],
+  "test/web/ficha-de-carga-de-comprobante.test.ts": [
+    "apps/web/app/s/app/(operacion)/ventas-cargadas/cargar/page.tsx",
+    "apps/web/ui/plantillas/ventas-cargadas/*"
   ],
   "test/web/ficha-de-salida-de-dinero.test.ts": [
     "apps/web/app/s/app/(operacion)/caja/salida-de-dinero/page.tsx",
@@ -167,6 +199,8 @@
     "apps/web/app/s/app/(operacion)/stock/valorizado/**",
     "apps/web/ui/plantillas/stock/valorizado/*",
     "apps/web/servidor/valorizado-de-stock.ts",
+    "apps/web/app/s/app/(operacion)/stock/diferencias/**",
+    "apps/web/ui/plantillas/stock/diferencias/*",
     "apps/web/app/s/app/acciones-de-lotes.ts",
     "apps/web/servidor/lotes-escritura-de-stock.ts",
     "apps/web/app/s/app/(operacion)/stock/carga-inicial/**",
@@ -330,6 +364,7 @@
     "apps/web/ui/patrones/papel/*"
   ],
   "test/web/legibilidad-de-la-app.test.ts": ["apps/web/**"],
+  "test/web/barra-de-compras.test.ts": ["apps/web/app/s/app/(operacion)/compras/**"],
   "test/web/logo-neutro.test.ts": ["apps/web/public/**"],
   "test/web/max-duration.test.ts": ["apps/web/app/s/app/(operacion)/facturacion/comprobantes/**"],
   "test/web/sucursal-elegida.test.ts": ["apps/web/app/s/app/acciones-de-sucursal.ts"],

@@ -1,21 +1,27 @@
 import type { ImporteJson } from "../../../primitivas/dinero/importe";
 import type {
   VidrieraPublicada,
-  FotoPublicada,
+  FotoDeProducto,
   ProductoPublicado,
 } from "../../../puertos/vidriera-publica";
+import { ANCHO_DE_LA_FOTO_DE_TARJETA } from "../../activos/proveedores-de-imagen";
 import { CARA_POR_DEFECTO, type CaraDeVidriera } from "./caras";
 import { COLOR_POR_DEFECTO_DE_LA_CARTA } from "./color-de-la-carta";
 import { direccionesDeVidriera, slugDeNombre } from "./direccion";
 import { modeloEfectivo, type ModeloDeVidriera } from "./modelos";
 import { rutaDelLogoServido } from "./logo-publico";
 import { rutaDeLaPortadaServida } from "./portada-publica";
+import { rutaDeLaFotoDelProducto } from "./foto-publica";
 import { enlaceDeLaRed } from "../../../primitivas/texto/redes-de-carta";
 import { temaDeLaCarta, type TemaDeLaCarta } from "./tema-de-la-carta";
 import { LARGO_MAXIMO_DEL_NOMBRE_DE_ELECCION } from "../../../primitivas/texto/nombre-de-eleccion";
 import { guiaDeLaCarta, type VistaDeGuia } from "./guia";
 
 import { unirConO } from "./unir-con-o";
+import {
+  familiasParaLaVista,
+  type VistaDeFamilia as FamiliaDeLaVista,
+} from "./familias-de-la-vista";
 import { listaDePreciosDelProducto, type GrupoDePrecios, type ListaDePrecios } from "./precios";
 
 export type { VistaDeGrupoDeGuia, VistaDeGuia, VistaDeOpcionDeGuia } from "./guia";
@@ -55,10 +61,15 @@ export type VistaDeProducto = Readonly<{
   descripcion: string | null;
   agotado: boolean;
   /**
-   * «$ 3.300», o «desde $ 3.300» cuando hay más de un precio posible; con medidas lleva el nombre de la medida de ese precio («Grande $ 3.000», «desde Chico $ 2.000»)
-   * (regla del dueño, 12/11/2026). Siempre está en la lista (D3).
+   * «$ 3.300», o «desde $ 3.300» cuando hay más de un precio posible, sin el nombre de la medida (`textoDelPrecioDeLista`; el dueño, 11/12/2026, DEC-CAT-036: antes «desde Chico $ 3.300», regla del 12/11).
+   * Siempre está en la lista (D3).
    */
   precioEnLista: string;
+  /**
+   * El importe exacto que dice `precioEnLista` (texto decimal y moneda, nunca `number`): sale de la MISMA lista de precios en el mismo paso, así los datos estructurados para buscadores
+   * (`datos-estructurados.ts`) dicen exactamente el precio visible. `desde` es el mismo «desde» del texto.
+   */
+  importeDeLista: Readonly<{ importe: ImporteJson; desde: boolean }>;
   /** «Con papas fritas, puré o ensalada», o «Con guarnición a elección» si no entra (§3.1). */
   guarnicion: string | null;
   tamanos: readonly VistaDeTamano[];
@@ -68,11 +79,17 @@ export type VistaDeProducto = Readonly<{
   foto: VistaDeFoto | null;
 }>;
 
+/** Una familia de la sección que la carta dibuja agrupada (FAM-2c/2d): su nombre, sus productos con el nombre dentro del grupo y su `forma` ya decidida (`formaDeLaFamilia`). */
+export type VistaDeFamilia = FamiliaDeLaVista<VistaDeProducto>;
+
 export type VistaDeSeccion = Readonly<{
   /** El ancla: `…/<código>#<slug>` lleva a la sección (§3.3). */
   id: string;
   nombre: string;
+  /** TODOS los productos de la sección con su nombre completo (Lista y Cuadrícula los dibujan así). */
   productos: readonly VistaDeProducto[];
+  /** Las familias de la sección con al menos dos productos que se ven (por nombre de la familia); ausente = ninguna. Solo el Libro las dibuja agrupadas. */
+  familias?: readonly VistaDeFamilia[];
 }>;
 
 /**
@@ -193,13 +210,23 @@ function guarnicionDe(lista: ListaDePrecios, plantillaDeAEleccion: string | null
   return grupo === undefined ? null : lineaDeGuarnicion(grupo, plantillaDeAEleccion);
 }
 
-function fotoParaLaVista(foto: FotoPublicada | null, nombre: string): VistaDeFoto | null {
-  if (foto === null || foto.estado !== "VISIBLE") return null;
+/**
+ * La foto de un producto, servida desde la propia carta (`rutaDeLaFotoDelProducto`, DEC-CAT-044): `armarVidrieraPublicada` ya anuló la foto de una cuenta que la empresa no declaró (o
+ * retiró, misma regla que el logo), así que acá solo falta mirar si la empresa la tilda visible (`foto.visible`, aparte del «Ocultar» del producto) y armar la ruta con el segmento de ESTE
+ * producto (§3.3, para que dos productos que chocan pidan la foto correcta).
+ */
+function fotoParaLaVista(
+  foto: FotoDeProducto | null,
+  nombre: string,
+  rutaPublica: string,
+  segmento: string,
+): VistaDeFoto | null {
+  if (foto === null || !foto.visible) return null;
   return {
-    direccion: foto.direccion,
+    direccion: rutaDeLaFotoDelProducto(rutaPublica, segmento, foto.partes.version),
     alt: foto.alt ?? `Foto de ${nombre}`,
-    ancho: foto.ancho,
-    alto: foto.alto,
+    ancho: ANCHO_DE_LA_FOTO_DE_TARJETA,
+    alto: Math.round(ANCHO_DE_LA_FOTO_DE_TARJETA * (3 / 4)),
   };
 }
 
@@ -215,6 +242,16 @@ function anclasDeSecciones(nombres: readonly string[]): readonly string[] {
   });
 }
 
+/**
+ * LA función que arma el precio que dice la carta de un producto: «$ 3.300», o «desde $ 3.300» cuando hay más de un precio posible (el mínimo exacto, sin `number`). SIN el nombre de la medida: el dueño lo
+ * decidió el 11/12/2026 («pruebo de desde sin “chico”», DEC-CAT-036); volver a «desde Chico $ 3.300» es agregar `lista.medidaDeLista` acá, el único lugar (el dato sigue en `ListaDePrecios`).
+ */
+export function textoDelPrecioDeLista(
+  lista: Pick<ListaDePrecios, "desde" | "precioDeLista">,
+): string {
+  return `${lista.desde ? "desde " : ""}${formatearImporte(lista.precioDeLista)}`;
+}
+
 function productoParaLaVista(
   producto: ProductoPublicado,
   lista: ListaDePrecios,
@@ -223,8 +260,6 @@ function productoParaLaVista(
   seccion: string,
   plantillaDeAEleccion: string | null,
 ): VistaDeProducto {
-  const desde = lista.desde ? "desde " : "";
-  const medida = lista.medidaDeLista === null ? "" : `${lista.medidaDeLista} `;
   return {
     segmento,
     href: `${rutaPublica}/${segmento}`,
@@ -232,12 +267,13 @@ function productoParaLaVista(
     nombre: producto.nombre,
     descripcion: producto.descripcion,
     agotado: producto.agotado,
-    precioEnLista: `${desde}${medida}${formatearImporte(lista.precioDeLista)}`,
+    precioEnLista: textoDelPrecioDeLista(lista),
+    importeDeLista: { importe: lista.precioDeLista, desde: lista.desde },
     guarnicion: guarnicionDe(lista, plantillaDeAEleccion),
     tamanos: lista.tamanos.map((t) => ({ nombre: t.nombre, precio: formatearImporte(t.precio) })),
     obligatorios: lista.obligatorios.map(grupoParaLaVista),
     adicionales: lista.adicionales.map(grupoParaLaVista),
-    foto: fotoParaLaVista(producto.foto, producto.nombre),
+    foto: fotoParaLaVista(producto.foto, producto.nombre, rutaPublica, segmento),
   };
 }
 
@@ -288,28 +324,39 @@ export function armarVistaDeVidriera(
   let indice = 0;
   const secciones = vidriera.secciones.flatMap((seccion, i): VistaDeSeccion[] => {
     const ancla = anclas[i] as string;
+    const porId = new Map<string, VistaDeProducto>();
     const productos = seccion.productos.flatMap((producto): VistaDeProducto[] => {
       const direccion = direcciones[indice++] as { segmento: string };
       const lista = listaDePreciosDelProducto(producto);
       if (!lista.ok) return [];
-      return [
-        productoParaLaVista(
-          producto,
-          lista.valor,
-          direccion.segmento,
-          rutaPublica,
-          ancla,
-          plantillaDeAEleccion,
-        ),
-      ];
+      const deLaVista = productoParaLaVista(
+        producto,
+        lista.valor,
+        direccion.segmento,
+        rutaPublica,
+        ancla,
+        plantillaDeAEleccion,
+      );
+      porId.set(producto.id, deLaVista);
+      return [deLaVista];
     });
-    return productos.length === 0 ? [] : [{ id: ancla, nombre: seccion.nombre, productos }];
+    if (productos.length === 0) return [];
+    const familias = familiasParaLaVista(seccion.familias, porId);
+    // Sin familias la sección sale exactamente como antes (sin la clave).
+    return [
+      {
+        id: ancla,
+        nombre: seccion.nombre,
+        productos,
+        ...(familias.length === 0 ? {} : { familias }),
+      },
+    ];
   });
   return {
     modelo: modeloEfectivo({
       elegido: vidriera.identidad.modelo,
       perillasEncendidas: vidriera.perillasDeModelo,
-      fotosVisibles: todos.filter((p) => p.foto?.estado === "VISIBLE").length,
+      fotosVisibles: todos.filter((p) => p.foto !== null && p.foto.visible).length,
       ahorroDeDatos,
     }),
     nombre: vidriera.nombre,

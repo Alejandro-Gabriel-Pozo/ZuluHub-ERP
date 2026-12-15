@@ -37,6 +37,12 @@ describe("armarLaCartaEnLinea", () => {
       estadoPedido: "EN_LINEA",
       texto: "Poner en línea",
       apagado: false,
+      confirmacion: {
+        titulo: "¿Poner la carta en línea?",
+        aviso: null,
+        cancelar: "Cancelar",
+        cerrar: "Cerrar",
+      },
     });
     expect(m.direccion).toMatchObject({
       titulo: "Dirección pública",
@@ -57,6 +63,12 @@ describe("armarLaCartaEnLinea", () => {
       estadoPedido: "FUERA_DE_LINEA",
       texto: "Sacar de línea",
       apagado: false,
+      confirmacion: {
+        titulo: "¿Sacar la carta de línea?",
+        aviso: "Quien escanee el QR no la va a ver.",
+        cancelar: "Cancelar",
+        cerrar: "Cerrar",
+      },
     });
     expect(m.direccion?.noDisponible).toBeNull();
   });
@@ -253,5 +265,16 @@ describe("armarLaCartaEnLinea", () => {
       armarLaCartaEnLinea(dato(), { guardar: false, poner: false, sacar: false }).formulario
         .identidad.apagada,
     ).toBe(true);
+  });
+
+  it("«Ver» (DEC-CAT-048) abre la dirección pública solo si es completa (https); sin carta o sin host no sale; el primer chip es «Portada»", () => {
+    expect(armarLaCartaEnLinea(dato(), TODO).ver).toEqual({
+      texto: "Ver",
+      href: "https://app.ejemplo.test/CODIGO",
+    });
+    expect(armarLaCartaEnLinea(dato({ direccion: "/CODIGO" }), TODO).ver).toBeNull();
+    expect(armarLaCartaEnLinea(dato({ direccion: null }), TODO).ver).toBeNull();
+    expect(armarLaCartaEnLinea(dato({ carta: null }), TODO).ver).toBeNull();
+    expect(armarLaCartaEnLinea(dato(), TODO).portada).toBe("Portada");
   });
 });

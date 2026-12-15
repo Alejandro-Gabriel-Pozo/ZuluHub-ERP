@@ -33,3 +33,12 @@ export async function accionesDeLaCompra(
       puede("comprobantes_de_proveedor.registrar"),
   };
 }
+
+/**
+ * ¿La persona puede crear rubros de gasto (`rubros_de_gasto.administrar`)? Solo ayuda para ofrecer el enlace «Agregar rubro» en «Salida de dinero»: la pantalla de rubros vuelve a pasar por el guard.
+ * Sin permisos leídos, `false` (denegar por defecto).
+ */
+export async function puedeAdministrarLosRubros(contexto: ContextoOperativo): Promise<boolean> {
+  const permisos = await permisosDeLaPersona(contexto);
+  return permisos !== null && permisos.acciones.includes("rubros_de_gasto.administrar");
+}

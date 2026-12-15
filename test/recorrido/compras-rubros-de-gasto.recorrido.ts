@@ -2,6 +2,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 
 /**
  * «RUBROS DE GASTO» (Compras GS-1) de punta a punta en la app REAL con un navegador real y un Postgres real, con la persona como GERENTE: se llega desde el menú de Compras; crear «Electricidad» y tocar
@@ -58,11 +59,7 @@ describe.skipIf(base === null)("recorrido de «Rubros de gasto»", () => {
 
   it("se llega desde el menú de Compras; la empresa nace sin rubros y «Guardar» está apagado con el campo vacío", async () => {
     await ir("/compras");
-    await pagina
-      .getByRole("navigation", { name: "Navegación principal" })
-      .getByText("Compras", { exact: true })
-      .first()
-      .click();
+    await abrirAreaDelMenu(pagina, "Compras");
     const entrada = pagina
       .getByRole("navigation", { name: "Navegación principal" })
       .getByRole("link", { name: "Rubros de gasto", exact: true });

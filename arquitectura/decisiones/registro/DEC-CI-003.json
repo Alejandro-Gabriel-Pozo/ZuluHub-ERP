@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-003",
+  "fecha": "2026-12-14",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "El respaldo a demanda (solo lectura) y su prueba de restauración (sin cadena del dueño ni Neon) aceptan también produccion (Neon frosty-pond-14815728, Environment produccion).",
+  "que_cambia": "El dueño puede respaldar la base de producción y probar esa copia, aprobando cada corrida. Cada ambiente usa su prefijo en R2 (respaldos/hdn/, respaldos/produccion/). Los otros seis workflows de cliente siguen sin produccion. Revertir: sacar la opción y el caso.",
+  "donde": "CLAUDE.md; respaldar-cliente.yml y probar-restauracion-de-cliente.yml con sus pruebas y workflows-y-neon.test.ts; PRIMER-DESPLIEGUE.md H.14; dueño, chat del orquestador, 14/12/2026: «Si lo apruebo y mergear...»."
+}

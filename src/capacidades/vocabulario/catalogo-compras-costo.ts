@@ -154,6 +154,12 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     ],
     fuente: { decision: "DEC-COM-121" },
   },
+  // Campo del motivo de la diferencia con el total del papel (COM-02b): la etiqueta la aprobó el dueño el 07/12/2026 (DEC-COM-175); es el único texto nuevo de ese cambio.
+  "compras.factura.motivo_de_la_diferencia": {
+    porDefecto: "Motivo de la diferencia",
+    usos: [{ como: "DATO", dato: "motivo-de-la-diferencia" }],
+    fuente: { decision: "DEC-COM-175" },
+  },
   // Datos fiscales y fecha del comprobante (COM-03b): los dos textos los aprobó el dueño el 06/12/2026 (DEC-COM-140 y DEC-COM-141). La fecha la arma el servidor.
   "compras.error.fecha_anterior_a_los_datos_fiscales": {
     porDefecto:

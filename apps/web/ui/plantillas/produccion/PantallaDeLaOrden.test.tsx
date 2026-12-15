@@ -186,7 +186,7 @@ describe("ficha de una orden de producción", () => {
 
   it("sin permiso (el modelo no ofrece la acción) no hay botón", async () => {
     await render(pantalla(abierta, { cancelar: false, anular: false }));
-    expect(document.body.querySelectorAll("button")).toHaveLength(0);
+    expect(document.body.querySelectorAll("main button")).toHaveLength(0);
   });
 });
 
@@ -303,7 +303,7 @@ describe("anulada y sin conexión", () => {
   it("una anulada dice «Orden anulada» y no ofrece botones", async () => {
     await render(pantalla({ ...cerrada, estado: "ANULADA" }));
     await expect.element(page.getByText("Orden anulada")).toBeVisible();
-    expect(document.body.querySelectorAll("button")).toHaveLength(0);
+    expect(document.body.querySelectorAll("main button")).toHaveLength(0);
   });
 
   it("anular explica qué pasa; cancelar no lleva explicación", async () => {

@@ -27,6 +27,8 @@ export type HostResuelto = Readonly<{
     | Readonly<{ tipo: "MARCA"; marcaId: MarcaComercialId }>
     | Readonly<{ tipo: "EMPRESA"; empresaId: EmpresaId }>;
   marcaId: MarcaComercialId;
+  /** La única empresa de la marca dueña de un host de carta, si la marca es de un cliente y tiene una sola (DEC-CAT-051); `null` en cualquier otro caso. */
+  empresaUnicaDeLaMarca: EmpresaId | null;
 }>;
 
 export interface ResolucionDeHost {

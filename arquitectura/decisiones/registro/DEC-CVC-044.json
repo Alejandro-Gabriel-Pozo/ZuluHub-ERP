@@ -1,0 +1,11 @@
+{
+  "id": "DEC-CVC-044",
+  "fecha": "2026-12-09",
+  "quien": "padre",
+  "tipo": "SIN_DECISION",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El trinquete de acciones reservadas sube de 3 a 5 por única vez, hasta el 20/01/2027, para abrir venta_sin_emision antes de construir importar y exportar; vuelve a 3 con 7b y CVC-5.",
+  "que_cambia": "No cambia lo que ve el negocio: importar y exportar no tienen caso de uso ni pantalla, así que no exponen nada. Revertir: quitar las dos reservas de acciones-reservadas.json y volver el tope a 3 (tope-reservadas.json y TOPE_MAXIMO).",
+  "donde": "arquitectura/pantallas/acciones-reservadas.json; arquitectura/pantallas/tope-reservadas.json; test/arquitectura/accion-con-caso-de-uso.test.ts; apertura del módulo: DEC-CVC-043",
+  "motivo": "Es una cuenta interna de acciones sin caso de uso con vencimiento; no cambia ningún importe, permiso ni texto del cliente."
+}

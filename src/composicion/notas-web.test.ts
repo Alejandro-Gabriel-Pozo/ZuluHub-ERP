@@ -136,8 +136,10 @@ describe("notasDeLaFactura", () => {
   });
 
   it("una factura que no existe o es de otra empresa (la lectura da null) es el genérico", async () => {
-    const { d } = montar({ lectura: () => ok(null) });
+    const { d, registrados } = montar({ lectura: () => ok(null) });
     expect(await notasDeLaFactura(d, contexto, FACTURA)).toMatchObject(GENERICO);
+    // El motivo real queda registrado (para quien investiga): no hay factura para la empresa que pide.
+    expect(registrados.join(" ")).toContain("COMPROBANTE_NO_ENCONTRADO");
   });
 
   it("un id que no es un UUID es el genérico y ni siquiera lee", async () => {
@@ -217,9 +219,10 @@ describe("registrarLaNota", () => {
   });
 
   it("una factura que no existe (la lectura da null) es el genérico y no se escribe nada", async () => {
-    const { d, llamadas } = montar({ lectura: () => ok(null) });
+    const { d, llamadas, registrados } = montar({ lectura: () => ok(null) });
     expect(await registrarLaNota(d, contexto, "CREDITO", pedido())).toMatchObject(GENERICO);
     expect(llamadas.map((l) => l.que)).toEqual(["notasDeLaFactura"]);
+    expect(registrados.join(" ")).toContain("COMPROBANTE_NO_ENCONTRADO");
   });
 
   it("si la lectura se rechaza (sin permiso, fuera de alcance) sale su código y no se escribe nada", async () => {

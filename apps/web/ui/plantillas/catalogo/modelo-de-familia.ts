@@ -22,7 +22,17 @@ export type FamiliaParaLaPantalla = Readonly<{
   version: number;
   agruparEnCarta: boolean;
   agruparEnPos: boolean;
-  miembros: readonly Readonly<{ productoId: string; nombre: string; activo: boolean }>[];
+  /** La forma que eligió la persona para la carta; `null` = la regla automática (ninguna opción marcada). */
+  formaElegida: string | null;
+  /** «Mayor precio primero»: sus productos salen de mayor a menor precio en la carta y el POS. */
+  mayorPrecioPrimero: boolean;
+  miembros: readonly Readonly<{
+    productoId: string;
+    nombre: string;
+    /** Cómo se llama dentro de la familia (solo para mostrar en la carta y el POS), o `null`: se ve el nombre completo. */
+    nombreEnLaFamilia: string | null;
+    activo: boolean;
+  }>[];
 }>;
 
 export type CandidatosDeFamiliaParaLaPantalla = Readonly<{
@@ -33,7 +43,17 @@ export type CandidatosDeFamiliaParaLaPantalla = Readonly<{
 
 export type FilaDeMiembroArmada = Readonly<{
   productoId: string;
+  /** Lo que se ve de primero: el nombre dentro de la familia si lo tiene, y si no, el nombre completo. */
   nombre: string;
+  /** «Nombre completo: …», solo si el producto tiene nombre dentro de la familia (si no, el nombre ya es el completo). */
+  nombreCompleto: string | null;
+  /** El campo «Nombre dentro de la familia» (con su ayuda y lo que tiene hoy) y su «Guardar». */
+  nombreEnLaFamilia: Readonly<{
+    etiqueta: string;
+    ayuda: string;
+    valorInicial: string;
+    guardar: string;
+  }>;
   /** La marca «Desactivado»; `null` si el producto está activo. */
   marca: string | null;
   quitar: string;
@@ -53,6 +73,13 @@ export type FichaDeFamiliaArmada = Readonly<{
   interruptores: Readonly<{
     carta: Readonly<{ etiqueta: string; marcada: boolean }>;
     pos: Readonly<{ etiqueta: string; marcada: boolean }>;
+    mayorPrecio: Readonly<{ etiqueta: string; marcada: boolean }>;
+    /** «Cómo se muestra en la carta»: las tres formas y la elegida (`null` mientras nadie eligió: ninguna marcada). */
+    forma: Readonly<{
+      rotulo: string;
+      opciones: readonly Readonly<{ id: string; etiqueta: string }>[];
+      elegida: string | null;
+    }>;
     guardar: string;
     /** Si «Guardar» se puede tocar. */
     puede: boolean;
@@ -84,12 +111,35 @@ export function armarLaFichaDeFamilia(
         etiqueta: texto(d, "catalogo.familia.agrupar_en_pos"),
         marcada: familia.agruparEnPos,
       },
+      mayorPrecio: {
+        etiqueta: texto(d, "catalogo.familia.mayor_precio_primero"),
+        marcada: familia.mayorPrecioPrimero,
+      },
+      forma: {
+        rotulo: texto(d, "catalogo.familia.forma_en_la_carta"),
+        opciones: [
+          { id: "DESCRIPCION", etiqueta: texto(d, "catalogo.familia.forma_descripcion") },
+          { id: "TABLA", etiqueta: texto(d, "catalogo.familia.forma_tabla") },
+          { id: "EN_FILA", etiqueta: texto(d, "catalogo.familia.forma_en_fila") },
+        ],
+        elegida: familia.formaElegida,
+      },
       guardar: texto(d, "caja.accion.guardar"),
       puede: puedeEditar,
     },
     miembros: familia.miembros.map((m) => ({
       productoId: m.productoId,
-      nombre: m.nombre,
+      nombre: m.nombreEnLaFamilia ?? m.nombre,
+      nombreCompleto:
+        m.nombreEnLaFamilia === null
+          ? null
+          : texto(d, "catalogo.familia.nombre_completo", { nombre: m.nombre }),
+      nombreEnLaFamilia: {
+        etiqueta: texto(d, "catalogo.familia.nombre_en_la_familia"),
+        ayuda: texto(d, "catalogo.familia.ayuda_nombre_en_la_familia"),
+        valorInicial: m.nombreEnLaFamilia ?? "",
+        guardar: texto(d, "caja.accion.guardar"),
+      },
       marca: m.activo ? null : texto(d, "catalogo.estado.desactivado"),
       quitar: texto(d, "catalogo.accion.quitar"),
       confirmar: texto(d, "catalogo.familia.pregunta_quitar"),

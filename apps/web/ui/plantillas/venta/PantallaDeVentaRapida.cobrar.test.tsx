@@ -30,6 +30,9 @@ const medialuna: ProductoDeLaVenta = {
   porcionesOfrecidas: [],
   variante: null,
   grupos: [],
+  familia: null,
+  nombreEnLaFamilia: null,
+  posicionEnLaFamilia: null,
   precio: { tipo: "BASE", importe: "800.00" },
 };
 const secciones = [{ id: "comer", nombre: "Para comer" }] as const;
@@ -182,6 +185,15 @@ describe("VentaRapida con cobro", () => {
     await pantalla({ preparado: { estado: "ABRIR_LA_CAJA" }, rutaParaAbrirLaCaja: null });
     await expect.element(page.getByText("Abrí la caja para cobrar")).toBeVisible();
     expect(page.getByRole("link", { name: "Abrir caja" }).elements()).toHaveLength(0);
+  });
+
+  it("sin ninguna caja creada la venta lo dice con el texto aprobado (no el genérico), se puede armar la cuenta y «Cobrar» queda apagado", async () => {
+    await pantalla({ preparado: { estado: "SIN_CAJA_CREADA" } });
+    await agregarUna();
+    await expect.element(page.getByText("Todavía no hay una caja en esta sucursal.")).toBeVisible();
+    expect(document.body.textContent).not.toContain("Esta acción no está permitida");
+    await expect.element(cobrarBoton()).toBeDisabled();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
   it("no permitido: el genérico y «Cobrar» apagado, pero se puede armar la cuenta; con el día en cierre o cerrado las tarjetas quedan apagadas", async () => {

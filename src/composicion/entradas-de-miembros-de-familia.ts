@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FORMAS_DE_LA_FAMILIA_EN_LA_CARTA } from "../capacidades/experiencia/vidriera/formas-de-familia";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { textoDeBusquedaDeProductoDesdeTexto } from "../primitivas/texto/termino-de-busqueda-de-producto";
 import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
@@ -24,11 +25,22 @@ const FORMA_DE_LOS_INTERRUPTORES = z.strictObject({
   versionEsperada: entero,
   agruparEnCarta: z.boolean(),
   agruparEnPos: z.boolean(),
+  /** La forma de mostrarla en la carta (una de las tres); sin ella no cambia. */
+  formaEnLaCarta: z.enum(FORMAS_DE_LA_FAMILIA_EN_LA_CARTA).optional(),
+  /** «Mayor precio primero» (el estado que se quiere, no un alternar); sin él no cambia. */
+  mayorPrecioPrimero: z.boolean().optional(),
 });
 const FORMA_DE_UN_MIEMBRO = z.strictObject({
   familiaId: identificador,
   productoId: identificador,
   versionEsperada: entero,
+});
+const FORMA_DEL_NOMBRE_EN_LA_FAMILIA = z.strictObject({
+  familiaId: identificador,
+  productoId: identificador,
+  versionEsperada: entero,
+  /** El nombre escrito, o `null` para dejar el nombre completo; su validez (largo, caracteres) la decide la primitiva dentro del caso de uso. */
+  nombreEnLaFamilia: texto.nullable(),
 });
 const FORMA_DE_LA_BUSQUEDA = z.strictObject({
   familiaId: identificador,
@@ -42,6 +54,10 @@ export type PedidoDeUnMiembroDeFamilia = z.output<typeof FORMA_DE_UN_MIEMBRO>;
 export const leerElPedidoDeLosInterruptores = (
   crudo: unknown,
 ): Pedido<PedidoDeInterruptoresDeFamilia> => leido(FORMA_DE_LOS_INTERRUPTORES, crudo);
+export type PedidoDelNombreEnLaFamilia = z.output<typeof FORMA_DEL_NOMBRE_EN_LA_FAMILIA>;
+export const leerElPedidoDelNombreEnLaFamilia = (
+  crudo: unknown,
+): Pedido<PedidoDelNombreEnLaFamilia> => leido(FORMA_DEL_NOMBRE_EN_LA_FAMILIA, crudo);
 export const leerElPedidoDeUnMiembro = (crudo: unknown): Pedido<PedidoDeUnMiembroDeFamilia> =>
   leido(FORMA_DE_UN_MIEMBRO, crudo);
 

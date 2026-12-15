@@ -251,6 +251,39 @@ const TABLAS_DE_NEGOCIO = [
   "orden_de_compra",
   "saldo_de_linea_de_orden",
   "diferencia_de_compra",
+  "diferencia_de_jornada_cerrada", // 0152
+  "tope_de_consumidor_final", // 0153
+  "punto_de_venta_externo", // 0154
+  "numero_inicial_de_punto_externo", // 0154
+  "concepto_de_venta_cargada", // 0154
+  "importacion_de_comprobantes", // 0154
+  "comprobante_de_venta_cargado", // 0154
+  "linea_de_venta_cargada", // 0154
+  "importe_por_alicuota_de_venta_cargada", // 0154
+  "vinculo_de_cobro_de_venta_cargada", // 0157
+  "lote_de_importacion", // 0166
+  "categoria_de_recurso", // 0168
+  "capacidad_de_categoria", // 0168
+  "recurso", // 0168
+  "categoria_del_recurso", // 0168
+  "bloqueo", // 0172
+  "ocupacion_de_agenda", // 0172
+  "estadia", // 0173
+  "armado", // 0175
+  "cama", // 0175
+  "armado_cama", // 0175
+  "habitacion_armado", // 0175
+  "reserva", // 0176
+  "contador_de_reserva", // 0176
+  "figura_de_salon", // 0171
+  "figura_celda", // 0171
+  "version_de_conjunto", // 0181
+  "componente_de_conjunto", // 0181
+  "candidato_de_componente", // 0181
+  "opcion_predefinida_de_candidato", // 0181
+  "linea_cuenta_conjunto", // 0181
+  "linea_cuenta_componente", // 0181
+  "componente_de_linea_opcion", // 0181
   "vinculo_de_diferencia",
   "cobertura_de_documento",
   "devolucion_a_proveedor",
@@ -598,6 +631,38 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "orden_de_compra:SELECT",
           "saldo_de_linea_de_orden:SELECT",
           "diferencia_de_compra:SELECT",
+          "diferencia_de_jornada_cerrada:SELECT", // 0152
+          "punto_de_venta_externo:SELECT", // 0154
+          "numero_inicial_de_punto_externo:SELECT", // 0154
+          "concepto_de_venta_cargada:SELECT", // 0154
+          "importacion_de_comprobantes:SELECT", // 0154
+          "comprobante_de_venta_cargado:SELECT", // 0154
+          "linea_de_venta_cargada:SELECT", // 0154
+          "importe_por_alicuota_de_venta_cargada:SELECT", // 0154
+          "lote_de_importacion:SELECT", // 0166
+          "categoria_de_recurso:SELECT", // 0168
+          "capacidad_de_categoria:SELECT", // 0168
+          "recurso:SELECT", // 0168
+          "categoria_del_recurso:SELECT", // 0168
+          "bloqueo:SELECT", // 0172
+          "ocupacion_de_agenda:SELECT", // 0172
+          "estadia:SELECT", // 0173
+          "armado:SELECT", // 0175
+          "cama:SELECT", // 0175
+          "armado_cama:SELECT", // 0175
+          "habitacion_armado:SELECT", // 0175
+          "reserva:SELECT", // 0176
+          "contador_de_reserva:SELECT", // 0176
+          "figura_de_salon:SELECT", // 0171
+          "figura_celda:SELECT", // 0171
+          "version_de_conjunto:SELECT", // 0181
+          "componente_de_conjunto:SELECT", // 0181
+          "candidato_de_componente:SELECT", // 0181
+          "opcion_predefinida_de_candidato:SELECT", // 0181
+          "linea_cuenta_conjunto:SELECT", // 0181
+          "linea_cuenta_componente:SELECT", // 0181
+          "componente_de_linea_opcion:SELECT", // 0181
+          "vinculo_de_cobro_de_venta_cargada:SELECT", // 0157
           "vinculo_de_diferencia:SELECT",
           "cobertura_de_documento:SELECT",
           "devolucion_a_proveedor:SELECT",
@@ -699,6 +764,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "accion_introducida",
           ].map((t) => `${t}:SELECT`), // 0094
           "tenant:SELECT",
+          "tope_de_consumidor_final:SELECT", // 0153
           "trabajo:SELECT",
           "traspaso_gerencia:SELECT",
           "valor_de_lista:SELECT", // 0027: las listas del sistema
@@ -802,10 +868,17 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...[
             "activo",
             "alicuota_iva",
+            "clase_de_uso", // 0170: solo VENDIBLE <-> REVENTA y sin nada atado (lo decide el disparador)
             "codigo",
             "codigo_de_barras",
             "descripcion_en_carta",
             "falta_completar",
+            "foto_cuenta", // 0179 (DEC-CAT-044): la foto de un producto, igual que el logo de la carta
+            "foto_extension",
+            "foto_id_publico",
+            "foto_proveedor",
+            "foto_version",
+            "foto_visible",
             "nombre",
             "nombre_clave",
             "nombre_de_cocina",
@@ -838,6 +911,85 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           // 0094: el rol propio cambia de nombre y se archiva; la plataforma cambia el tipo de un piso (y quién lo fijó)
           ...["activo", "nombre", "nombre_clave"].map((c) => `pedernal_app:rol_de_empresa.${c}`),
           "pedernal_app:rubro_de_gasto.activo", // 0129: un rubro se desactiva, no se borra
+          // 0154: venta sin emisión: el punto externo cambia de estado con su rastro; el número inicial se corrige (solo sin comprobantes); el concepto se desactiva;
+          // la importación confirma o descarta; el comprobante completa su desglose, el medio o se anula (las transiciones las impone el disparador)
+          ...["estado", "desactivado_por", "desactivado_en", "reactivado_por", "reactivado_en"].map(
+            (c) => `pedernal_app:punto_de_venta_externo.${c}`,
+          ),
+          "pedernal_app:numero_inicial_de_punto_externo.numero",
+          "pedernal_app:concepto_de_venta_cargada.activo",
+          // 0168: Reservas (tipos de habitación y habitaciones); capacidad y asignación no se cambian, se agrega una vigencia nueva
+          ...["nombre", "encuadre", "activa"].map((c) => `pedernal_app:categoria_de_recurso.${c}`),
+          ...["nombre", "hora_entrada", "hora_salida", "inactivo_desde"].map(
+            (c) => `pedernal_app:recurso.${c}`,
+          ),
+          // 0172: Reservas (bloqueos); el bloqueo solo se levanta y su ocupación solo se libera (el resto no se cambia)
+          ...["levantado_desde", "levantado_por", "levantado_en"].map(
+            (c) => `pedernal_app:bloqueo.${c}`,
+          ),
+          ...["vigente", "liberada_en", "motivo_de_liberacion"].map(
+            (c) => `pedernal_app:ocupacion_de_agenda.${c}`,
+          ),
+          // 0173: la estadía cambia de estado con su rastro, se corrige y se reprograma; nunca su identidad (empresa, sucursal, quién la cargó, moneda)
+          ...[
+            "recurso_id",
+            "entrada",
+            "salida",
+            "titular",
+            "telefono",
+            "email",
+            "documento_tipo",
+            "documento_numero",
+            "adultos",
+            "menores",
+            "importe_pactado",
+            "nota",
+            "estado",
+            "entrada_registrada_por",
+            "entrada_registrada_en",
+            "salida_registrada_por",
+            "salida_registrada_en",
+            "cancelada_por",
+            "cancelada_en",
+            "motivo_de_cancelacion",
+            "no_show_por",
+            "no_show_en",
+          ].map((c) => `pedernal_app:estadia.${c}`),
+          // 0175: armados y camas; el nombre y el estado se editan, las plazas no; la estadía cambia de armado y de cama
+          ...["nombre", "orden", "activo"].map((c) => `pedernal_app:armado.${c}`),
+          ...["nombre", "descripcion", "orden", "activa"].map((c) => `pedernal_app:cama.${c}`),
+          ...["orden", "activa"].map((c) => `pedernal_app:armado_cama.${c}`),
+          ...["activa"].map((c) => `pedernal_app:habitacion_armado.${c}`),
+          ...["ultimo"].map((c) => `pedernal_app:contador_de_reserva.${c}`),
+          ...["armado_id", "cama_id"].map((c) => `pedernal_app:estadia.${c}`),
+          // 0178: la estadía se vincula una vez con un cliente y se anonimiza una vez
+          ...["parte_id", "anonimizada_en"].map((c) => `pedernal_app:estadia.${c}`),
+          // 0171: figuras del salón; la figura cambia de lugar, de tamaño y de estado (nunca de tipo ni de sucursal); su casilla solo se activa o se desactiva
+          ...["columna", "fila", "ancho", "alto", "activa"].map(
+            (c) => `pedernal_app:figura_de_salon.${c}`,
+          ),
+          ...["activa"].map((c) => `pedernal_app:figura_celda.${c}`),
+          ...["estado", "clave_de_confirmacion"].map(
+            (c) => `pedernal_app:importacion_de_comprobantes.${c}`,
+          ),
+          ...[
+            "estado",
+            "neto_gravado",
+            "no_gravado",
+            "exento",
+            "iva",
+            "medio_de_pago_id",
+            "a_cuenta",
+            "completado_por",
+            "completado_en",
+            "anulado_por",
+            "anulado_en",
+            "motivo_de_anulacion",
+          ].map((c) => `pedernal_app:comprobante_de_venta_cargado.${c}`),
+          // 0157: el vínculo con los cobros de caja solo cambia al desvincularse (quién y por qué; cuándo lo fija la base)
+          ...["vigente", "desvinculado_por", "motivo_de_desvinculacion"].map(
+            (c) => `pedernal_app:vinculo_de_cobro_de_venta_cargada.${c}`,
+          ),
           ...["autor", "tipo"].map((c) => `pedernal_plataforma:piso_de_plataforma.${c}`),
           "pedernal_app:persona.usuario_auth_id", // 0010: solo el vínculo con el usuario, y solo en INVITACION
           // 0026: la jornada del cierre del día cambia de estado y de marcas (la máquina de estados la impone el disparador)
@@ -1070,21 +1222,25 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "portal_zona.x",
             "portal_zona.y",
           ].map((c) => `pedernal_app:${c}`), // 0078
-          ...["actualizado_en", "actualizado_por", "oculto"].map(
+          ...["actualizado_en", "actualizado_por", "fuera_de_carta", "oculto"].map(
             (c) => `pedernal_app:disponibilidad_de_producto.${c}`,
-          ), // 0043
+          ), // 0043 y 0174
           ...[
             "activa",
             "agrupar_en_carta",
             "agrupar_en_pos",
             "destacada",
+            "forma_en_la_carta",
+            "mayor_precio_primero",
             "nombre",
             "nombre_clave",
             "orden",
-          ].map((c) => `pedernal_app:familia_de_producto.${c}`), // 0079 y 0081
+          ].map((c) => `pedernal_app:familia_de_producto.${c}`), // 0079, 0081, 0163 y 0169
           ...["actualizado_en", "actualizado_por", "destacado", "orden"].map(
             (c) => `pedernal_app:lugar_en_carta_de_producto.${c}`,
           ), // 0081
+          "pedernal_app:miembro_de_familia.nombre_en_familia", // 0159
+          "pedernal_app:miembro_de_familia.nombre_en_familia_clave", // 0159
           "pedernal_app:miembro_de_familia.quitado_en", // 0079
           "pedernal_app:miembro_de_familia.quitado_por", // 0079
           "pedernal_app:seccion_de_carta.orden_de_renglones", // 0081
@@ -1421,6 +1577,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       );
       const marcasYPlanes = [
         ...["codigo", "marca_padre_id"].map((c) => `marca.${c}`),
+        // 0161: el alta siembra el Efectivo de la empresa (solo insertar, y solo ese medio: lo fija la política).
+        ...["id", "empresa_id", "tipo", "nombre"].map((c) => `medio_de_pago.${c}`),
         ...[
           "host",
           "superficie",
@@ -1469,6 +1627,17 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         ...["tenant_id", "numero", "sentido", "politica_version", "arrepentimiento_hasta"].map(
           (c) => `condiciones_de_cambio_de_plan.${c}`,
         ),
+        // 0153: el tope de consumidor final (la plataforma inserta por columna; `id` y `cargado_en` los pone la base)
+        ...[
+          "numero",
+          "importe_en_centavos",
+          "moneda",
+          "vigente_desde",
+          "norma",
+          "cargado_por",
+          "motivo",
+          "anula_a",
+        ].map((c) => `tope_de_consumidor_final.${c}`),
         ...["tenant_id", "numero_arrepentido", "numero_nuevo", "motivo", "registrado_por"].map(
           (c) => `arrepentimiento_de_plan.${c}`,
         ),
@@ -1593,6 +1762,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "actualizado_en",
           "actualizado_por",
           "empresa_id",
+          "fuera_de_carta",
           "oculto",
           "producto_id",
           "sucursal_id",
@@ -1614,6 +1784,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "creado_por",
           "destacada",
           "empresa_id",
+          // Sin `forma_en_la_carta` (0163): la familia nace sin forma elegida y esa columna solo se cambia con UPDATE (el INSERT no la otorga).
           "id",
           "nombre",
           "nombre_clave",
@@ -1633,6 +1804,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "empresa_id",
           "familia_id",
           "id",
+          "nombre_en_familia",
+          "nombre_en_familia_clave",
           "posicion",
           "producto_id",
         ].map((c) => `miembro_de_familia.${c}`),
@@ -1689,6 +1862,12 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "dimension",
           "empresa_id",
           "falta_completar",
+          "foto_cuenta", // 0179 (DEC-CAT-044)
+          "foto_extension",
+          "foto_id_publico",
+          "foto_proveedor",
+          "foto_version",
+          "foto_visible",
           "id",
           "nombre",
           "nombre_clave",
@@ -1924,6 +2103,338 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "registrado_por",
             "registrado_en",
           ].map((c) => `movimiento_de_dinero.${c}`),
+          // 0152: la diferencia de jornada cerrada (la aplicación inserta por columna; `id` y `creado_en` los pone la base)
+          ...[
+            "empresa_id",
+            "sucursal_id",
+            "jornada_corregida",
+            "sesion_corregida_id",
+            "medio_de_pago_id",
+            "cuenta_de_cobro_id",
+            "importe",
+            "moneda",
+            "motivo",
+            "fecha_de_registro",
+            "registrado_por",
+            "registrado_en",
+            "clave",
+            "huella",
+          ].map((c) => `diferencia_de_jornada_cerrada.${c}`),
+          // 0154: venta sin emisión (la aplicación inserta por columna; `id`, las horas, la versión y la fecha de negocio los pone la base)
+          ...[
+            "id",
+            "empresa_id",
+            "emisor_id",
+            "sucursal_id",
+            "numero",
+            "clave_idempotencia",
+            "creado_por",
+          ].map((c) => `punto_de_venta_externo.${c}`),
+          ...["empresa_id", "punto_id", "tipo", "numero"].map(
+            (c) => `numero_inicial_de_punto_externo.${c}`,
+          ),
+          ...[
+            "id",
+            "empresa_id",
+            "nombre",
+            "nombre_clave",
+            "alicuota_por_defecto",
+            "clave_idempotencia",
+            "creado_por",
+          ].map((c) => `concepto_de_venta_cargada.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sha256",
+            "cantidad_nuevas",
+            "cantidad_ya_cargadas",
+            "cantidad_con_problemas",
+            "subida_por",
+          ].map((c) => `importacion_de_comprobantes.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "punto_de_venta_externo_id",
+            "sucursal_id",
+            "clase",
+            "tipo",
+            "numero",
+            "fecha_del_comprobante",
+            "fecha_de_servicio_desde",
+            "fecha_de_servicio_hasta",
+            "fecha_de_vencimiento_de_pago",
+            "cliente_id",
+            "receptor_documento",
+            "receptor_nombre",
+            "factura_asociada_id",
+            "reemplaza_a",
+            "neto_gravado",
+            "no_gravado",
+            "exento",
+            "iva",
+            "total",
+            "medio_de_pago_id",
+            "a_cuenta",
+            "referencia",
+            "cae",
+            "cae_vencimiento",
+            "origen",
+            "importacion_id",
+            "fila_de_importacion",
+            "estado",
+            "clave_idempotencia",
+            "huella",
+            "registrado_por",
+            // 0166: lo importado de ARCA (nulo en lo cargado a mano)
+            "otros_tributos",
+            "iva_calculado",
+            "diferencia_de_cierre",
+            "diferencia_de_iva",
+            "diferencia_con_arca",
+            "reintegro",
+            "receptor_tipo_documento",
+          ].map((c) => `comprobante_de_venta_cargado.${c}`),
+          ...[
+            "empresa_id",
+            "comprobante_id",
+            "numero",
+            "concepto_id",
+            "concepto_nombre",
+            "alicuota",
+            "neto",
+            "iva",
+          ].map((c) => `linea_de_venta_cargada.${c}`),
+          ...["empresa_id", "comprobante_id", "alicuota", "neto", "iva", "iva_calculado"].map(
+            (c) => `importe_por_alicuota_de_venta_cargada.${c}`,
+          ),
+          // 0166: el lote de una importación (solo inserción)
+          ...[
+            "empresa_id",
+            "importacion_id",
+            "punto_de_venta_externo_id",
+            "sucursal_id",
+            "cantidad_nuevas",
+            "cantidad_ya_cargadas",
+            "confirmado_por",
+          ].map((c) => `lote_de_importacion.${c}`),
+          // 0168: Reservas (tipos de habitación y habitaciones)
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "nombre",
+            "encuadre",
+            "creada_en",
+            "creada_por",
+          ].map((c) => `categoria_de_recurso.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "categoria_id",
+            "vigente_desde",
+            "maximo_adultos",
+            "maximo_menores",
+            "plazas",
+            "plazas_en_cama_compartida",
+            "maximo_camas_extra",
+            "maximo_cunas",
+            "cargada_en",
+            "cargada_por",
+          ].map((c) => `capacidad_de_categoria.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "nombre",
+            "hora_entrada",
+            "hora_salida",
+            "activo_desde",
+            "creado_por",
+            "dado_de_alta_en",
+          ].map((c) => `recurso.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "recurso_id",
+            "categoria_id",
+            "vigente_desde",
+            "asignada_en",
+            "asignada_por",
+          ].map((c) => `categoria_del_recurso.${c}`),
+          // 0172: Reservas (bloqueos y su ocupación de agenda)
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "recurso_id",
+            "desde",
+            "hasta",
+            "motivo",
+            "creado_por",
+            "dado_de_alta_en",
+          ].map((c) => `bloqueo.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "recurso_id",
+            "noches",
+            "bloqueo_id",
+            "estadia_id",
+            "creada_en",
+          ].map((c) => `ocupacion_de_agenda.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "recurso_id",
+            "entrada",
+            "salida",
+            "titular",
+            "telefono",
+            "email",
+            "documento_tipo",
+            "documento_numero",
+            "adultos",
+            "menores",
+            "importe_pactado",
+            "nota",
+            "creada_por",
+            "dado_de_alta_en",
+          ].map((c) => `estadia.${c}`),
+          ...["id", "empresa_id", "nombre", "plazas", "orden", "creado_por", "dado_de_alta_en"].map(
+            (c) => `armado.${c}`,
+          ),
+          ...[
+            "id",
+            "empresa_id",
+            "nombre",
+            "descripcion",
+            "orden",
+            "creada_por",
+            "dada_de_alta_en",
+          ].map((c) => `cama.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "armado_id",
+            "cama_id",
+            "orden",
+            "creada_por",
+            "dada_de_alta_en",
+          ].map((c) => `armado_cama.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "recurso_id",
+            "armado_id",
+            "creada_por",
+            "dada_de_alta_en",
+          ].map((c) => `habitacion_armado.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "numero",
+            "nota",
+            "creada_por",
+            "dada_de_alta_en",
+          ].map((c) => `reserva.${c}`),
+          ...["empresa_id", "sucursal_id", "ultimo"].map((c) => `contador_de_reserva.${c}`),
+          "estadia.reserva_id",
+          ...["armado_id", "cama_id"].map((c) => `estadia.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "tipo",
+            "columna",
+            "fila",
+            "ancho",
+            "alto",
+            "creada_en",
+            "creada_por",
+          ].map((c) => `figura_de_salon.${c}`),
+          ...["empresa_id", "sucursal_id", "figura_id", "columna", "fila"].map(
+            (c) => `figura_celda.${c}`,
+          ),
+          // 0181: combos (contenido versionado y sellos de la línea), solo inserción y por columna
+          ...[
+            "id",
+            "empresa_id",
+            "producto_id",
+            "numero",
+            "componentes",
+            "creada_por",
+            "creada_en",
+          ].map((c) => `version_de_conjunto.${c}`),
+          ...[
+            "empresa_id",
+            "version_id",
+            "posicion",
+            "tipo",
+            "cantidad",
+            "producto_id",
+            "variante_opcion_id",
+            "seccion_de_carta_id",
+            "candidatos",
+          ].map((c) => `componente_de_conjunto.${c}`),
+          ...[
+            "empresa_id",
+            "version_id",
+            "posicion",
+            "producto_id",
+            "orden",
+            "variante_opcion_id",
+            "opciones_predefinidas",
+          ].map((c) => `candidato_de_componente.${c}`),
+          ...["empresa_id", "version_id", "posicion", "producto_id", "grupo_id", "opcion_id"].map(
+            (c) => `opcion_predefinida_de_candidato.${c}`,
+          ),
+          ...["empresa_id", "linea_id", "producto_id", "version_id"].map(
+            (c) => `linea_cuenta_conjunto.${c}`,
+          ),
+          ...[
+            "empresa_id",
+            "linea_id",
+            "version_id",
+            "posicion",
+            "unidad",
+            "producto_id",
+            "descripcion",
+            "nombre_de_cocina",
+            "variante_opcion_id",
+            "variante_version_de_opcion_id",
+            "variante_nombre",
+            "precio_id",
+            "precio_de_lista",
+            "moneda",
+            "alicuota",
+            "opciones",
+          ].map((c) => `linea_cuenta_componente.${c}`),
+          ...[
+            "empresa_id",
+            "linea_id",
+            "posicion",
+            "unidad",
+            "orden",
+            "opcion_id",
+            "version_de_opcion_id",
+            "grupo_id",
+            "nombre_de_grupo",
+            "nombre",
+            "clase",
+          ].map((c) => `componente_de_linea_opcion.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "comprobante_id",
+            "cobro_id",
+            "importe_cubierto",
+            "vinculado_por",
+          ].map((c) => `vinculo_de_cobro_de_venta_cargada.${c}`),
           // 0092: el libro de saldos (la aplicación inserta por columna; `id`, `registrado_en` y `fecha_negocio` los pone la base)
           ...[
             "empresa_id",
@@ -2147,6 +2658,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           // 0038: salón y comandas nacen sin valores a mano (los contadores y `creado_en` de lo que se mueve los pone la base)
           "linea_cuenta.importe_fijo",
           "linea_cuenta.nombre_de_cocina",
+          // 0165: el período de servicio y el encuadre los escribe solo el caso de uso de reservas, al agregar el renglón.
+          "linea_cuenta.encuadre",
+          "linea_cuenta.periodo_desde",
+          "linea_cuenta.periodo_hasta",
           ...[
             "anulado_en",
             "anulado_por",

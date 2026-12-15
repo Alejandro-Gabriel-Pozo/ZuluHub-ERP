@@ -87,6 +87,8 @@ export async function crearEscenario(
     razonSocial?: string;
     /** Ingresos Brutos de los datos fiscales vigentes (por omisión, un número con la condición anterior LOCAL). */
     iibb?: Readonly<{ numero: string | null; condicion: string | null }>;
+    /** Desde cuándo rigen (y cuándo se confirmaron) los datos fiscales. Por omisión, el reloj de la base (ahora); una prueba que fija su propio reloj pasa un instante fijo. */
+    vigenteDesde?: Date;
   } = {},
 ): Promise<Escenario> {
   const m = opciones.mundo ?? (await crearMundo(c));
@@ -111,9 +113,9 @@ export async function crearEscenario(
     ],
   );
   await c.query(
-    `update datos_fiscales set estado = 'CONFIRMADA', numero = 1, vigente_desde = now(), confirmada_en = now(),
+    `update datos_fiscales set estado = 'CONFIRMADA', numero = 1, vigente_desde = coalesce($3::timestamptz, now()), confirmada_en = coalesce($3::timestamptz, now()),
             confirmada_por = $2, motivo = 'alta' where id = $1`,
-    [datosFiscales, m.persona],
+    [datosFiscales, m.persona, opciones.vigenteDesde ?? null],
   );
   const pvNumero = opciones.pvNumero ?? 1;
   const pv = await crearPuntoDeVenta(c, m, { numero: pvNumero, domicilio, activo: true });

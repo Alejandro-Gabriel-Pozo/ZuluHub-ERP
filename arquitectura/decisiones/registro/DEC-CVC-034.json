@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-034",
+  "fecha": "2026-12-09",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Ficha CVC-3a-2 aceptada: botón «Administrar» con panel lateral hacia «Puntos de venta externos» y «Conceptos»; sin permiso nuevo. Un texto nuevo; los otros doce, de la maqueta v14.",
+  "que_cambia": "Cómo se llega a la configuración de «Comprobantes de venta cargados» y las palabras que ve quien configura; sin dinero ni permisos nuevos. Si el dueño corrige una palabra, se cambia una línea del catálogo (`ventas_cargadas.*`).",
+  "donde": "Delegación fila 174 (pantallas) y fila 173 (textos), aceptación de Padre 09/12/2026 sobre la ficha FICHA-CVC-3a-2 del repositorio de documentos (DEC-CVC-033: opción C del dueño; DEC-CVC-035: el operador ve las pantallas en solo lectura); src/capacidades/vocabulario/catalogo-venta_sin_emision.ts"
+}

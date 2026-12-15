@@ -6,10 +6,18 @@ import {
   vendeLaClase,
   type ClaseDeUso,
 } from "./clases";
-import { validarFicha, type EntradaDeFicha } from "./producto";
+import type { PartesDeDireccion } from "../../../capacidades/activos/direccion-externa";
+import { validarFicha, validarFotoDeProducto, type EntradaDeFicha } from "./producto";
 
 const SECCION = "11111111-1111-4111-8111-111111111111";
 const base: EntradaDeFicha = { nombre: "Milanesa" };
+const FOTO: PartesDeDireccion = {
+  proveedor: "CLOUDINARY",
+  cuenta: "mi-cafe",
+  idPublico: "carta/plato",
+  version: "1712345680",
+  extension: "jpg",
+};
 
 describe("D1: lo que pide y lo que prohíbe cada clase (en el dominio)", () => {
   it.each(CLASES_DE_USO)("%s: la tabla de verdad de §3.3", (clase) => {
@@ -126,5 +134,38 @@ describe("validarFicha: forma de cada dato", () => {
   });
   it("sin valor sigue exigiéndose", () => {
     expect(validarFicha("REVENTA", base, true)).toEqual({ ok: false, error: "ALICUOTA_REQUERIDA" });
+  });
+});
+
+describe("validarFotoDeProducto (DEC-CAT-044): caso de uso APARTE de la ficha (editarFotoDeProducto, no editarProducto)", () => {
+  it("null pasa en cualquier clase (quitar la foto siempre se puede)", () => {
+    expect(validarFotoDeProducto("VENDIBLE", null)).toEqual({ ok: true, valor: null });
+    expect(validarFotoDeProducto("INSUMO", null)).toEqual({ ok: true, valor: null });
+  });
+
+  it("unas partes válidas pasan en una clase que vende", () => {
+    expect(validarFotoDeProducto("VENDIBLE", FOTO)).toEqual({ ok: true, valor: FOTO });
+    expect(validarFotoDeProducto("REVENTA", FOTO)).toEqual({ ok: true, valor: FOTO });
+  });
+
+  it("una clase que no vende no admite foto, nombrándola (igual que la descripción y la sección)", () => {
+    expect(validarFotoDeProducto("INSUMO", FOTO)).toEqual({
+      ok: false,
+      error: { error: "CAMPO_NO_ADMITIDO_POR_LA_CLASE", campo: "foto" },
+    });
+    for (const clase of ["MATERIA_PRIMA", "ELABORADO"] as const) {
+      expect(validarFotoDeProducto(clase, FOTO)).toEqual({
+        ok: false,
+        error: { error: "CAMPO_NO_ADMITIDO_POR_LA_CLASE", campo: "foto" },
+      });
+    }
+  });
+
+  it("unas partes mal formadas son FOTO_DE_PRODUCTO_INVALIDA, solo en lo que vende", () => {
+    const mal = { ...FOTO, proveedor: "" } as unknown as PartesDeDireccion;
+    expect(validarFotoDeProducto("VENDIBLE", mal)).toEqual({
+      ok: false,
+      error: "FOTO_DE_PRODUCTO_INVALIDA",
+    });
   });
 });

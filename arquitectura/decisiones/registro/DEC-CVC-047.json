@@ -1,0 +1,11 @@
+{
+  "id": "DEC-CVC-047",
+  "fecha": "2026-12-10",
+  "quien": "sesión",
+  "tipo": "SIN_DECISION",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: «Cargar comprobante» carga facturas, no avisa el tope de consumidor final (el servidor rechaza con el genérico) y en la letra A pide el documento.",
+  "que_cambia": "Lo que ve quien carga: el tope no avisa antes de guardar y las notas llegan con 3c-3. Revertir cada punto: una lista de cambios chica en la pantalla (el servidor no cambia).",
+  "donde": "CVC-3c-2; ficha FICHA-CVC-3c §9 y §10 (P-1 y P-2); instrucción de Padre del 10/12/2026",
+  "motivo": "No cambia el servidor ni ningún importe: solo decide qué ofrece la pantalla mientras el dueño resuelve P-1."
+}

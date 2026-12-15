@@ -55,6 +55,7 @@ describe("la frontera de «Nuevo gasto»", () => {
           totalSegunFactura: "12100.00",
           cuitDelProveedor: null,
           condicionIva: null,
+          motivoDeLaDiferencia: null,
           imputaciones: [
             { sucursalId: ID, porcentaje: "60" },
             { sucursalId: null, porcentaje: "40" },
@@ -62,6 +63,22 @@ describe("la frontera de «Nuevo gasto»", () => {
         },
       },
     });
+  });
+
+  it("el motivo de la diferencia (COM-02b) llega como texto de 1 a 500 caracteres; ausente o null es «no hay»; vacío, solo espacios, sin letra, de más de 500, de varias líneas o que no es un texto se rechaza", () => {
+    const con = (motivoDeLaDiferencia: unknown) =>
+      entradaDeRegistrarGasto(pedido({ motivoDeLaDiferencia }));
+    const bueno = con("El proveedor redondeó el total a mano");
+    expect(bueno.ok && bueno.valor.gasto.motivoDeLaDiferencia).toBe(
+      "El proveedor redondeó el total a mano",
+    );
+    expect(con("x".repeat(500)).ok).toBe(true);
+    for (const sinMotivo of [undefined, null]) {
+      const r = con(sinMotivo);
+      expect(r.ok && r.valor.gasto.motivoDeLaDiferencia).toBeNull();
+    }
+    for (const malo of ["", "   ", "x".repeat(501), "1234", "primera\nsegunda", 12, true, {}])
+      expect(con(malo).ok, JSON.stringify(malo)).toBe(false);
   });
 
   it("una sucursal ausente es «sin sucursal» y una B no lleva alícuota", () => {
@@ -88,6 +105,7 @@ describe("la frontera de «Nuevo gasto»", () => {
           percepciones: [{ tipo: "PERCEPCION_IVA", importe: "3.50", descripcion: null }],
           cuitDelProveedor: "20123456786",
           condicionIva: "RESPONSABLE_INSCRIPTO",
+          motivoDeLaDiferencia: null,
         },
       },
     });

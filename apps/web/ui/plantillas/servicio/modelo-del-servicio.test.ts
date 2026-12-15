@@ -3,6 +3,7 @@ import {
   armarElPedidoDeAbrir,
   armarElPedidoDeCerrar,
   cursorDeLaDireccion,
+  quePintaLaFranja,
   rutaDeMasServicios,
   rutaDeMasTickets,
   rutaDelServicio,
@@ -31,5 +32,31 @@ describe("modelo del servicio", () => {
   it("los pedidos llevan solo lo necesario", () => {
     expect(armarElPedidoDeAbrir("clave-1")).toEqual({ claveDeIdempotencia: "clave-1" });
     expect(armarElPedidoDeCerrar("s-1")).toEqual({ servicioId: "s-1" });
+  });
+
+  it("con soloParaAbrir (la mesa) la franja sale solo sin servicio abierto; abierto o con la lectura fallida no sale nada", () => {
+    const abierto = {
+      servicioId: "s-1",
+      numero: 3,
+      fechaNegocio: "2026-12-10",
+      abiertoEn: "2026-12-10T12:00:00.000Z",
+      abiertoPor: null,
+    };
+    expect(quePintaLaFranja({ ok: true, dato: null }, true)).toBe("FRANJA");
+    expect(quePintaLaFranja({ ok: true, dato: abierto }, true)).toBe("NADA");
+    expect(quePintaLaFranja({ ok: false }, true)).toBe("NADA");
+  });
+
+  it("sin soloParaAbrir (salón y venta rápida) nada cambia: la franja con o sin servicio y el error si la lectura falla", () => {
+    const abierto = {
+      servicioId: "s-1",
+      numero: 3,
+      fechaNegocio: "2026-12-10",
+      abiertoEn: "2026-12-10T12:00:00.000Z",
+      abiertoPor: null,
+    };
+    expect(quePintaLaFranja({ ok: true, dato: null }, false)).toBe("FRANJA");
+    expect(quePintaLaFranja({ ok: true, dato: abierto }, false)).toBe("FRANJA");
+    expect(quePintaLaFranja({ ok: false }, false)).toBe("ERROR");
   });
 });

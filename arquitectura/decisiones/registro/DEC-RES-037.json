@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-037",
+  "fecha": "2026-12-12",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Estadías de Reservas: ocho permisos (ver, crear, editar, reprogramar, entrada, cancelar, salida y no se presentó); los tres roles los tienen todos y son delegables, sin piso de gerente; cada hotel pue",
+  "que_cambia": "Acciones nuevas estadias.* en el módulo reservas y sus nombres en la pantalla Roles (claves roles.accion.estadias.*); tabla estadia (migración 0173). Revertir: sacar las ocho acciones y la migración (sin datos mientras el módulo esté en desarrollo).",
+  "donde": "Confirmación del dueño, 12/12/2026, «Si», incluida edición y reprogramación para el operador; cada hotel puede quitar permisos a un rol. Importe pactado: F3 del dueño (12/10/2026). Nombres: fila 173."
+}

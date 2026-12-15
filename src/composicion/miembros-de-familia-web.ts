@@ -1,4 +1,5 @@
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
+import type { FormaDeLaFamiliaEnLaCarta } from "../capacidades/experiencia/vidriera/formas-de-familia";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { CasosDeUsoDeCatalogo, ConsultasDeCatalogo } from "../modulos/catalogo/publico";
 import { err } from "../primitivas/resultado/resultado";
@@ -11,6 +12,7 @@ import {
 import { identificador } from "./entradas-de-facturacion";
 import {
   leerElPedidoDeLosInterruptores,
+  leerElPedidoDelNombreEnLaFamilia,
   leerElPedidoDeUnMiembro,
   leerLaBusquedaDeCandidatosDeFamilia,
 } from "./entradas-de-miembros-de-familia";
@@ -38,14 +40,23 @@ import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
 export type DependenciasDeMiembrosDeFamiliaWeb = Readonly<{
   casosDeUso: () => Pick<
     CasosDeUsoDeCatalogo,
-    "editarFamilia" | "agregarProductoAFamilia" | "quitarProductoDeFamilia"
+    | "editarFamilia"
+    | "agregarProductoAFamilia"
+    | "quitarProductoDeFamilia"
+    | "cambiarNombreEnLaFamilia"
   >;
   consultas: () => Pick<ConsultasDeCatalogo, "verFamilia" | "listarProductos">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
 /** Un producto de la familia tal como lo dibuja la ficha. */
-export type MiembroParaLaFicha = Readonly<{ productoId: string; nombre: string; activo: boolean }>;
+export type MiembroParaLaFicha = Readonly<{
+  productoId: string;
+  nombre: string;
+  /** Cómo se llama dentro de la familia (solo para mostrar en la carta y el POS), o `null`: se ve el nombre completo. */
+  nombreEnLaFamilia: string | null;
+  activo: boolean;
+}>;
 
 /** La familia tal como la dibuja la ficha: sus datos, sus interruptores, la versión que se vio y sus productos en el orden de la familia. */
 export type FamiliaParaLaFicha = Readonly<{
@@ -55,6 +66,10 @@ export type FamiliaParaLaFicha = Readonly<{
   version: number;
   agruparEnCarta: boolean;
   agruparEnPos: boolean;
+  /** La forma que eligió la persona para la carta; `null` = la regla automática (nadie la tocó). */
+  formaElegida: FormaDeLaFamiliaEnLaCarta | null;
+  /** «Mayor precio primero»: sus productos salen de mayor a menor precio en la carta y el POS; `false` = el orden de alta. */
+  mayorPrecioPrimero: boolean;
   miembros: readonly MiembroParaLaFicha[];
 }>;
 
@@ -96,9 +111,12 @@ export async function verLaFamilia(
         version: f.version,
         agruparEnCarta: f.agruparEnCarta,
         agruparEnPos: f.agruparEnPos,
+        formaElegida: f.formaElegida,
+        mayorPrecioPrimero: f.mayorPrecioPrimero,
         miembros: ficha.valor.miembros.map((m) => ({
           productoId: m.productoId,
           nombre: m.nombre,
+          nombreEnLaFamilia: m.nombreEnLaFamilia,
           activo: m.activo,
         })),
       },
@@ -111,7 +129,7 @@ export async function verLaFamilia(
 /** Lo que devuelve un cambio: la familia y si ya estaba así (no se escribió nada). */
 export type ResultadoDeCambioDeFamilia = Readonly<{ familiaId: string; yaEstaba: boolean }>;
 
-/** Fija los dos interruptores de la familia (el estado que se quiere, no un alternar). `crudo`: `{ familiaId, versionEsperada, agruparEnCarta, agruparEnPos }`. */
+/** Fija los dos interruptores de la familia y, si vienen, la forma de mostrarla en la carta y «Mayor precio primero» (el estado que se quiere, no un alternar). `crudo`: `{ familiaId, versionEsperada, agruparEnCarta, agruparEnPos, formaEnLaCarta?, mayorPrecioPrimero? }`. */
 export async function guardarLosInterruptores(
   d: DependenciasDeMiembrosDeFamiliaWeb,
   contexto: ContextoOperativo,
@@ -119,11 +137,23 @@ export async function guardarLosInterruptores(
 ): Promise<Respuesta<ResultadoDeCambioDeFamilia>> {
   const pedido = leerElPedidoDeLosInterruptores(crudo);
   if (!pedido.ok) return { ok: false, error: GENERICO };
-  const { familiaId, versionEsperada, agruparEnCarta, agruparEnPos } = pedido.valor;
+  const {
+    familiaId,
+    versionEsperada,
+    agruparEnCarta,
+    agruparEnPos,
+    formaEnLaCarta,
+    mayorPrecioPrimero,
+  } = pedido.valor;
   try {
-    const hecho = await d
-      .casosDeUso()
-      .editarFamilia(contexto, { familiaId, versionEsperada, agruparEnCarta, agruparEnPos });
+    const hecho = await d.casosDeUso().editarFamilia(contexto, {
+      familiaId,
+      versionEsperada,
+      agruparEnCarta,
+      agruparEnPos,
+      ...(formaEnLaCarta === undefined ? {} : { formaEnLaCarta }),
+      ...(mayorPrecioPrimero === undefined ? {} : { mayorPrecioPrimero }),
+    });
     return aRespuesta(
       hecho.ok ? hecho : err(traducirErrorDeCatalogo(hecho.error)),
       d.respuesta,
@@ -158,6 +188,35 @@ async function cambiarUnMiembro(
   }
 }
 
+/**
+ * Pone, cambia o quita (`null`) el nombre de un producto DENTRO de la familia: solo cambia cómo se muestra en la carta y el POS. Es el ESTADO que se quiere, no un alternar: repetirlo es `yaEstaba`;
+ * con la versión vieja y otro estado rechaza; un nombre ya usado por otro producto de la familia sale con su texto propio. `crudo`: `{ familiaId, productoId, versionEsperada, nombreEnLaFamilia }`.
+ */
+export async function cambiarElNombreEnLaFamilia(
+  d: DependenciasDeMiembrosDeFamiliaWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<ResultadoDeCambioDeFamilia>> {
+  const pedido = leerElPedidoDelNombreEnLaFamilia(crudo);
+  if (!pedido.ok) return { ok: false, error: GENERICO };
+  const { familiaId, productoId, versionEsperada, nombreEnLaFamilia } = pedido.valor;
+  try {
+    const hecho = await d.casosDeUso().cambiarNombreEnLaFamilia(contexto, {
+      familiaId,
+      productoId,
+      versionEsperada,
+      nombreEnLaFamilia,
+    });
+    return aRespuesta(
+      hecho.ok ? hecho : err(traducirErrorDeCatalogo(hecho.error)),
+      d.respuesta,
+      (salida) => ({ familiaId, yaEstaba: salida.yaEstaba }),
+    );
+  } catch (excepcion) {
+    return aRespuestaDeExcepcion(excepcion, d.respuesta);
+  }
+}
+
 /** Agrega un producto a la familia (`yaEstaba` si ya era de ella; en otra familia rechaza). `crudo`: `{ familiaId, productoId, versionEsperada }`. */
 export const agregarALaFamilia = (
   d: DependenciasDeMiembrosDeFamiliaWeb,
@@ -173,8 +232,8 @@ export const quitarDeLaFamilia = (
 ): Promise<Respuesta<ResultadoDeCambioDeFamilia>> => cambiarUnMiembro(d, contexto, crudo, false);
 
 /**
- * Una página de los productos que se le pueden agregar a la familia: activos, de las clases que se venden (VENDIBLE y REVENTA), por nombre, filtrados por el texto buscado, sin los que ya están en
- * la familia. Una página puede quedar con menos de 50 (o vacía) y aun así traer `siguiente`: los de la familia se descartan después de la consulta. Es una LECTURA: no escribe ni audita.
+ * Una página de los productos que se le pueden agregar a la familia: activos, de las clases que se venden (VENDIBLE y REVENTA), por nombre, filtrados por el texto buscado (en cualquier parte del nombre), sin los que ya están en
+ * CUALQUIER familia de la empresa (un producto está en una sola: se descartan en la consulta, así la página viene completa). Es una LECTURA: no escribe ni audita.
  */
 export async function verLosCandidatosDeFamilia(
   d: DependenciasDeMiembrosDeFamiliaWeb,
@@ -200,22 +259,20 @@ export async function verLosCandidatosDeFamilia(
     const productos = await d.consultas().listarProductos(contexto, {
       claseDeUso: ["VENDIBLE", "REVENTA"],
       activo: true,
+      sinFamilia: true,
       ...(consulta.texto === undefined ? {} : { texto: consulta.texto }),
       ...(pagina === undefined ? {} : { despuesDe: pagina }),
     });
     if (!productos.ok) return conError(productos.error, d);
-    const yaEstan = new Set(familia.dato.miembros.map((m) => m.productoId));
     return {
       ok: true,
       dato: {
         familia: resumen,
-        candidatos: productos.valor.productos
-          .filter((p) => !yaEstan.has(p.id))
-          .map((p) => ({
-            id: p.id,
-            nombre: p.nombre,
-            faltaCompletar: p.estado === "FALTA_COMPLETAR",
-          })),
+        candidatos: productos.valor.productos.map((p) => ({
+          id: p.id,
+          nombre: p.nombre,
+          faltaCompletar: p.estado === "FALTA_COMPLETAR",
+        })),
         siguiente:
           productos.valor.siguiente === null ? null : codificarLaPagina(productos.valor.siguiente),
       },

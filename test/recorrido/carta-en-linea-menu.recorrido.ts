@@ -1,6 +1,7 @@
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+import { abrirElMenuLateral } from "./apoyo/menu";
 
 /**
  * LA ENTRADA «CARTA EN LÍNEA» DEL MENÚ, de punta a punta en la app REAL construida: el gerente de una empresa con la perilla `vidriera_por_qr`
@@ -43,6 +44,7 @@ describe.skipIf(base === null)("recorrido de la entrada «Carta en línea» del 
     });
     try {
       const pagina = await abrirElMenu(mundo, navegador);
+      await abrirElMenuLateral(pagina);
       const entrada = menu(pagina).locator('a[href="/catalogo/carta-en-linea"]');
       await entrada.waitFor({ state: "attached" });
       expect((await entrada.textContent())?.trim()).toBe("Carta en línea");
@@ -69,6 +71,7 @@ describe.skipIf(base === null)("recorrido de la entrada «Carta en línea» del 
     });
     try {
       const pagina = await abrirElMenu(mundo, navegador);
+      await abrirElMenuLateral(pagina);
       // El área Catálogo sí está (Productos); la entrada de la carta no.
       await menu(pagina).locator('a[href="/catalogo/secciones"]').waitFor({ state: "attached" });
       expect(await menu(pagina).locator('a[href="/catalogo/carta-en-linea"]').count()).toBe(0);

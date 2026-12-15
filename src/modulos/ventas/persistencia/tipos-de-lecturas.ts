@@ -1,5 +1,6 @@
 import type { SucursalId } from "../../../primitivas/identificadores/marca";
 import type { EstadoDeTicket } from "../dominio/estados";
+import type { PeriodoDeServicio } from "../dominio/periodo-de-servicio";
 import type { Ejemplar, Ticket } from "./repositorio-de-tickets";
 
 /** Las filas planas que devuelven las lecturas de ventas (E4 §3.12, §3.13 y §3.15): importes y cantidades como TEXTO decimal exacto. */
@@ -128,6 +129,10 @@ export type RenglonParaFacturar = Readonly<{
   precioUnitario: string;
   alicuota: string;
   importe: string;
+  /** El período de servicio del renglón (0165); `null` en un renglón de siempre. De él sale el período de la factura (`periodoDeLaFactura`). */
+  periodo: PeriodoDeServicio | null;
+  /** Qué se alquila (0165); `null` en un renglón de siempre. Va junto con `periodo`. */
+  encuadre: string | null;
 }>;
 
 export type TicketParaFacturar = Readonly<{

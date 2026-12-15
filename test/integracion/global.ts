@@ -46,6 +46,12 @@ declare module "vitest" {
     baseDePruebas: BaseDePruebas | null;
     /** La carpeta de reservas de valores únicos de la corrida (`unicos.ts`): un puesto por archivo de pruebas. `null` sin corrida de integración. */
     reservaDeUnicos: string | null;
+    /**
+     * La clave del login del rol de SOLO LECTURA de la consola de plataforma (`pedernal_plataforma_lectura`, 0164) en ESTA corrida. El rol es del clúster y nace sin login (lo da el
+     * workflow en la realidad): la preparación se lo da una sola vez, como a los otros siete, para que ningún archivo de pruebas se lo cambie al otro. Con ella y el usuario
+     * `pedernal_plataforma_lectura` cualquier prueba arma su cadena sobre `dueno` (la base propia que use). `null` sin corrida de integración.
+     */
+    claveDeLectura: string | null;
   }
 }
 
@@ -78,6 +84,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
   if (process.env["PEDERNAL_SIN_INTEGRACION"] === "1") {
     project.provide("baseDePruebas", null);
     project.provide("reservaDeUnicos", null);
+    project.provide("claveDeLectura", null);
     return () => Promise.resolve();
   }
   if (urlAdmin === undefined || urlAdmin === "") {
@@ -88,6 +95,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
     }
     project.provide("baseDePruebas", null);
     project.provide("reservaDeUnicos", null);
+    project.provide("claveDeLectura", null);
     return () => Promise.resolve();
   }
 
@@ -115,6 +123,9 @@ export default async function setup(project: TestProject): Promise<() => Promise
   for (const rol of ROLES) {
     await admin.query(`ALTER ROLE pedernal_${rol} LOGIN PASSWORD '${claves[rol]}'`);
   }
+  const claveDeLectura = randomBytes(18).toString("hex");
+  await admin.query(`ALTER ROLE pedernal_plataforma_lectura LOGIN PASSWORD '${claveDeLectura}'`);
+  project.provide("claveDeLectura", claveDeLectura);
   const url = (rol: (typeof ROLES)[number]) =>
     conUsuario(urlDueno, `pedernal_${rol}`, claves[rol] as string);
 
@@ -134,6 +145,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
   return async () => {
     rmSync(reservaDeUnicos, { recursive: true, force: true });
     for (const rol of ROLES) await admin.query(`ALTER ROLE pedernal_${rol} NOLOGIN`);
+    await admin.query("ALTER ROLE pedernal_plataforma_lectura NOLOGIN");
     await admin.query(`DROP DATABASE ${nombre} WITH (FORCE)`);
     await admin.end();
   };

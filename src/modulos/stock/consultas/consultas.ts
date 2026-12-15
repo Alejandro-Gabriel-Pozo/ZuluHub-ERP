@@ -5,6 +5,7 @@ import { armarConsultasDeComposiciones } from "./composiciones";
 import { armarConsultasDeConteos } from "./conteos";
 import { armarConsultasDeCostos } from "./costos";
 import { armarConsultasDeDepositos } from "./depositos";
+import { armarConsultaDeDiferenciaObservada } from "./diferencia-observada";
 import { armarConsultasDeExistencias } from "./existencias";
 import { armarConsultasDeLibro } from "./libro";
 import { armarConsultasDelLibroDelDeposito } from "./libro-del-deposito";
@@ -42,6 +43,8 @@ export function crearConsultasDeStock(d: DependenciasDeConsultasDeStock) {
     ...armarConsultasDeLotes(leer, d.reglas),
     // costos (E5-T10)
     ...armarConsultasDeCostos(leer),
+    // la diferencia observada por ingrediente y período (PR-STK-OBS)
+    ...armarConsultaDeDiferenciaObservada(leer),
   };
 }
 

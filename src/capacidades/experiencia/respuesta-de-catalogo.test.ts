@@ -15,6 +15,7 @@ describe("códigos públicos de la ficha de un producto", () => {
       CATALOGO_NOMBRE_DE_DIRECCION_EN_USO: "catalogo.error.nombre_de_direccion_en_uso",
       CATALOGO_SECCION_REPETIDA: "catalogo.error.seccion_repetida",
       CATALOGO_FAMILIA_REPETIDA: "catalogo.error.familia_repetida",
+      CATALOGO_NOMBRE_EN_FAMILIA_REPETIDO: "catalogo.familia.nombre_en_la_familia_repetido",
       CATALOGO_CODIGO_DE_BARRAS_INVALIDO: "catalogo.error.codigo_de_barras_invalido",
       CATALOGO_ELEGI_LA_ALICUOTA: "catalogo.error.elegi_la_alicuota",
       CATALOGO_FALTA_EL_NOMBRE: "catalogo.error.falta_el_nombre",
@@ -59,6 +60,10 @@ describe("códigos públicos de la ficha de un producto", () => {
     expect(CATALOGO_DE_TEXTOS["catalogo.error.familia_repetida"].porDefecto).toBe(
       "Ya existe una familia con ese nombre",
     );
+    // Nombre dentro de la familia (FAM-1): aceptado por delegación (fila 173, 10/12/2026).
+    expect(CATALOGO_DE_TEXTOS["catalogo.familia.nombre_en_la_familia_repetido"].porDefecto).toBe(
+      "Ya hay un producto con ese nombre en esta familia",
+    );
     expect(CATALOGO_DE_TEXTOS["catalogo.error.codigo_repetido"].porDefecto).toBe(
       "Ya existe un producto con ese código",
     );
@@ -84,10 +89,12 @@ describe("códigos públicos de la ficha de un producto", () => {
     );
   });
 
-  it("toda clave es `catalogo.error.*`, salvo la del precio vigente (`catalogo.precio.vigente_ahora`), que es la única otra", () => {
+  it("toda clave es `catalogo.error.*`, salvo la del precio vigente (`catalogo.precio.vigente_ahora`) y la del nombre repetido dentro de la familia, que son las únicas otras", () => {
     for (const [codigo, clave] of Object.entries(CLAVES_DE_ERRORES_DE_CATALOGO)) {
       if (codigo === "CATALOGO_PRECIO_DESACTUALIZADO") {
         expect(clave).toBe("catalogo.precio.vigente_ahora");
+      } else if (codigo === "CATALOGO_NOMBRE_EN_FAMILIA_REPETIDO") {
+        expect(clave).toBe("catalogo.familia.nombre_en_la_familia_repetido");
       } else {
         expect(clave.startsWith("catalogo.error.")).toBe(true);
       }

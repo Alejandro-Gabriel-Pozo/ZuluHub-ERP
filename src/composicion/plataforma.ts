@@ -46,6 +46,7 @@ import {
   crearRepositorioDeSucursales,
   type EmpresasDb,
 } from "../modulos/empresas/publico";
+import { crearSiembraDeEfectivo, type CajaDb } from "../modulos/caja/publico";
 import {
   crearMembresiasParaPlataforma,
   crearRepositorioDeInvitaciones,
@@ -103,12 +104,13 @@ import type { Tokens } from "../puertos/tokens";
 import { registrandoFallosDeEntorno, entornoDelProceso, type FuenteDeEntorno } from "./entorno";
 import { ErrorDeConfiguracion } from "../adaptadores/postgres/errores";
 import {
-  PEDERNAL_DB_PLATAFORMA,
   PEDERNAL_HOSTS_PROTEGIDOS,
+  conexionDePlataforma,
   valoresDeLaPiezaDePlataforma,
 } from "./entorno-de-plataforma";
 import { contextoDePlataforma } from "./contextos";
 import { perezoso } from "./perezoso";
+import { armarCasosDelTope } from "./plataforma-del-tope";
 
 /**
  * La puerta de PLATAFORMA (web-armazon-y-despliegue §6.2): la usan los scripts del dueño y, más adelante, la
@@ -121,16 +123,14 @@ import { perezoso } from "./perezoso";
  * `plataforma-solo-desde-scripts`). Falla que previene: que `apps/web` (o cualquier parte de `src/`) pueda
  * obtener la credencial de plataforma, y con ella actuar como plataforma desde un error de la web (R10).
  *
- * Esta puerta corre los casos con el contexto que arma quien llama y NO exige el segundo factor reciente (h5-p8 §2.4 bis):
- * es la de los scripts del dueño (P7), que no tienen sesión web (el administrador se identifica por su email y el dueño
- * tiene la credencial), y por eso quedan FUERA de esa exigencia, a propósito. La consola `apps/plataforma` NO entra por
- * acá: entra por `puerta-de-consola.ts`, que arma el contexto desde la sesión y comprueba el segundo factor reciente de
- * cada acción marcada antes de correr el caso (regla `plataforma-solo-desde-scripts`: la consola no puede importar este archivo).
+ * Esta puerta corre los casos con el contexto que arma quien llama y NO exige el segundo factor reciente (h5-p8 §2.4 bis): es la de los scripts del dueño (P7), que no tienen
+ * sesión web (el administrador se identifica por su email y el dueño tiene la credencial), y por eso quedan FUERA de esa exigencia, a propósito. La consola `apps/plataforma`
+ * NO entra por acá: entra por `puerta-de-consola.ts`, que arma el contexto desde la sesión y comprueba el segundo factor reciente de cada acción marcada antes de correr el
+ * caso (regla `plataforma-solo-desde-scripts`: la consola no puede importar este archivo).
  *
- * Tres conexiones (cada una con su pool, de hasta 2 conexiones, que se abre recién al primer uso): los
- * repositorios de las altas, los de marcas y planes, y los de dominios y soporte. No se pueden juntar en una
- * sola transacción porque dos de ellas llaman `marcas` a cosas distintas (la lectura para el alta, y el
- * repositorio de marcas). Mismo armado que usan las pruebas de integración de cada caso.
+ * Tres conexiones (cada una con su pool, de hasta 2 conexiones, que se abre recién al primer uso): los repositorios de las altas, los de marcas y planes, y los de dominios y
+ * soporte. No se pueden juntar en una sola transacción porque dos de ellas llaman `marcas` a cosas distintas (la lectura para el alta, y el repositorio de marcas). Mismo
+ * armado que usan las pruebas de integración de cada caso.
  */
 
 /** Lo que recibe el trabajo de una transacción de las altas: todo lo que piden sus casos de uso. */
@@ -176,7 +176,7 @@ export function armarPlataforma(opciones: OpcionesDePlataforma = {}) {
     registrandoFallosDeEntorno(registrar, () => {
       const valores = valoresDeLaPiezaDePlataforma(fuente(), "transacciones-de-plataforma");
       return {
-        urls: { PLATAFORMA: valores[PEDERNAL_DB_PLATAFORMA] },
+        ...conexionDePlataforma(valores),
         clave: leerClaveDeContexto(valores[PEDERNAL_CLAVE_CONTEXTO]),
         maximoDeConexiones: CONEXIONES_POR_POOL,
       } as const;
@@ -232,6 +232,7 @@ export function armarPlataforma(opciones: OpcionesDePlataforma = {}) {
       tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
       sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),
+      efectivo: crearSiembraDeEfectivo(db.withTables<CajaDb>()),
       invitaciones: crearRepositorioDeInvitaciones(db.withTables<IdentidadDb>()),
       personas: crearRepositorioDePersonas(db.withTables<IdentidadDb>()),
       membresias: crearMembresiasParaPlataforma(db.withTables<MembresiasParaPlataformaDb>()),
@@ -353,6 +354,7 @@ export function armarPlataforma(opciones: OpcionesDePlataforma = {}) {
     casosDeUsoDeListas: perezoso(() =>
       crearCasosDeUsoDeListas({ transacciones: transaccionesDeListas(), reglas }),
     ),
+    casosDeUsoDelTope: perezoso(() => armarCasosDelTope(transaccionesDe, reglas)),
     casosDeUsoDeDominios: perezoso(() =>
       crearCasosDeUsoDeDominios({
         transacciones: transaccionesDeDominiosYSoporte(),

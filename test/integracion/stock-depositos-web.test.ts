@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { deVentaInicialDelAlta } from "../../apps/web/ui/plantillas/stock/depositos/modelo-de-depositos";
 import { productoDeBase } from "./catalogo-apoyo";
 import {
   agregarElDeposito,
@@ -98,6 +99,31 @@ describe.skipIf(base === null)("depósitos de stock de la web", () => {
     ]);
     // La otra sucursal no lo ve.
     expect((await lista()).some((x) => x.nombre === nombre)).toBe(false);
+  });
+
+  it("el primer depósito de una sucursal arranca de venta (la casilla viene tildada) y, ya creado, el alta siguiente la ofrece destildada", async () => {
+    const sucursal = await sucursalNueva();
+    expect(deVentaInicialDelAlta(await lista(e.gerente, sucursal))).toBe(true);
+    const primero = await alta(e.gerente, sucursal, { deVenta: true });
+    expect(primero.ok).toBe(true);
+    expect((await lista(e.gerente, sucursal)).filter((x) => x.deVenta)).toHaveLength(1);
+    expect(deVentaInicialDelAlta(await lista(e.gerente, sucursal))).toBe(false);
+    // Una sucursal con uno de venta sigue como antes: el segundo, sin tildar, entra como un depósito más.
+    expect(codigoDe(await alta(e.gerente, sucursal))).toBe("OK");
+    expect((await lista(e.gerente, sucursal)).filter((x) => x.deVenta)).toHaveLength(1);
+    // Otra sucursal sin depósitos no hereda nada: también viene tildada.
+    expect(deVentaInicialDelAlta(await lista(e.gerente, await sucursalNueva()))).toBe(true);
+  });
+
+  it("repetir el alta del primer depósito (doble clic, reintento) no duplica nada y deja uno solo de venta", async () => {
+    const sucursal = await sucursalNueva();
+    const pedido = { id: nuevoId(), nombre: nombreDeDeposito(), uso: "NORMAL", deVenta: true };
+    const primera = await agregarElDeposito(d, e.gerente, sucursal, pedido);
+    const segunda = await agregarElDeposito(d, e.gerente, sucursal, pedido);
+    expect(segunda).toEqual(primera);
+    expect(await contar(pedido.id)).toBe(1);
+    expect(await auditados(pedido.id)).toBe(1);
+    expect((await lista(e.gerente, sucursal)).filter((x) => x.deVenta)).toHaveLength(1);
   });
 
   it("sin «de venta» en el pedido, el depósito no es el de venta", async () => {

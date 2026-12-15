@@ -13,6 +13,7 @@ import {
   DECLARACIONES_DE_CATALOGO,
   DECLARACIONES_DE_CONSULTAS_DE_CATALOGO,
 } from "../../src/modulos/catalogo/publico";
+import { DECLARACIONES_DE_CARTA } from "../../src/modulos/carta/publico";
 import {
   DECLARACIONES_DE_CONSULTAS_DE_PRODUCCION,
   DECLARACIONES_DE_PRODUCCION,
@@ -37,6 +38,14 @@ import {
   DECLARACIONES_DE_CONSULTAS_DE_CUENTA_CORRIENTE,
   DECLARACIONES_DE_CUENTA_CORRIENTE,
 } from "../../src/modulos/cuenta_corriente/publico";
+import {
+  DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION,
+  DECLARACIONES_DE_VENTA_SIN_EMISION,
+} from "../../src/modulos/venta_sin_emision/publico";
+import {
+  DECLARACIONES_DE_CONSULTAS_DE_RESERVAS,
+  DECLARACIONES_DE_RESERVAS,
+} from "../../src/modulos/reservas/publico";
 import {
   DECLARACIONES_DE_COMPRAS,
   DECLARACIONES_DE_CONSULTAS_DE_COMPRAS,
@@ -107,10 +116,11 @@ const SIN_CONSTRUIR: readonly string[] = [];
 /**
  * Módulos YA construidos (con su carpeta y sus casos de uso) que siguen `en_desarrollo`, es decir CERRADOS para todos, hasta que su pantalla los declare
  * disponibles (todo nace cerrado; un módulo `disponible` entra al editor de planes de la plataforma). A diferencia de `SIN_CONSTRUIR`, a estos NO se les perdona nada: X1 y X4 rigen completos.
- * Hoy ninguno: `cuenta_corriente` (CC-1, 25/11/2026) se abrió el 26/11/2026 con CC-5 y ya cumple X1 y X4 como cualquier módulo disponible. Un módulo construido y cerrado nuevo se agrega acá.
+ * `cuenta_corriente` (CC-1, 25/11/2026) se abrió el 26/11/2026 con CC-5 y ya cumple X1 y X4 como cualquier módulo disponible. `reservas` (PR-RES-1, 11/12/2026: tipos de habitación y
+ * habitaciones, sin pantalla todavía) sigue cerrado. Un módulo construido y cerrado nuevo se agrega acá.
  * Previene: dejar un módulo abierto por error, o perdonarle a un módulo construido lo que solo se le perdona a uno sin construir.
  */
-const CERRADOS_HASTA_LA_PANTALLA: readonly string[] = [];
+const CERRADOS_HASTA_LA_PANTALLA: readonly string[] = ["reservas"];
 
 /**
  * Acciones de un módulo YA disponible que ninguna declaración de caso de uso nombra (X1 inverso), con lista exacta. Nació con DEC-0463
@@ -126,10 +136,10 @@ const CERRADOS_HASTA_LA_PANTALLA: readonly string[] = [];
 const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   "variantes.editar": "src/modulos/catalogo/casos-de-uso/editar-opciones.ts",
   "movimientos_caja.anular_de_otros": "src/modulos/caja/casos-de-uso/anular-movimiento.ts",
-  "vidrieras.ocultar_en_empresa": "src/modulos/catalogo/casos-de-uso/ocultar-producto.ts",
-  "vidrieras.crear": "src/modulos/catalogo/casos-de-uso/guardar-carta-publica.ts",
-  "vidrieras.publicar_en_linea": "src/modulos/catalogo/casos-de-uso/guardar-carta-publica.ts",
-  "vidrieras.retirar_de_linea": "src/modulos/catalogo/casos-de-uso/guardar-carta-publica.ts",
+  "vidrieras.ocultar_en_empresa": "src/modulos/carta/casos-de-uso/ocultar-producto.ts",
+  "vidrieras.crear": "src/modulos/carta/casos-de-uso/guardar-carta-publica.ts",
+  "vidrieras.publicar_en_linea": "src/modulos/carta/casos-de-uso/guardar-carta-publica.ts",
+  "vidrieras.retirar_de_linea": "src/modulos/carta/casos-de-uso/guardar-carta-publica.ts",
   // La declara `modulos/portal`, carpeta que `vidriera` todavía no lista en `implementadoPor` (lo mira el PR del portal).
   "vidrieras.administrar_portal": "src/modulos/portal/casos-de-uso/declaraciones.ts",
 };
@@ -311,6 +321,8 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       DECLARACIONES_DE_CATALOGO,
       DECLARACIONES_DE_CONSULTAS_DE_CATALOGO,
     ),
+    // Separación de la carta (DEC-CAT-046): ocultar-producto, la carta pública y las secciones se mudaron a su propio módulo.
+    "modulos/carta": accionesDe(DECLARACIONES_DE_CARTA),
     "modulos/caja": accionesDe(DECLARACIONES_DE_CAJA, DECLARACIONES_DE_CONSULTAS_DE_CAJA),
     "modulos/cierre": accionesDe(DECLARACIONES_DE_CIERRE, DECLARACIONES_DE_CONSULTAS_DE_CIERRE),
     // Las lecturas del servicio (SAL-SRV) son una pieza aparte de las consultas de ventas (su archivo está en el tope de líneas): su acción también cuenta.
@@ -344,6 +356,14 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       DECLARACIONES_DE_FACTURACION,
       DECLARACIONES_DE_CERTIFICADOS,
       DECLARACIONES_DE_CONFIGURACION_FISCAL,
+    ),
+    "modulos/venta_sin_emision": accionesDe(
+      DECLARACIONES_DE_VENTA_SIN_EMISION,
+      DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION,
+    ),
+    "modulos/reservas": accionesDe(
+      DECLARACIONES_DE_RESERVAS,
+      DECLARACIONES_DE_CONSULTAS_DE_RESERVAS,
     ),
   };
 
@@ -446,6 +466,7 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
   });
 
   it("ningún módulo queda sin construir: producción salió el 25/11/2026 (DEC-1050, PRO-A), vidriera el 20/11/2026 (DEC-0826), stock con E5, clientes con E9-T4, compras con E9-T12, catálogo, caja y ventas el 15/11/2026 (DEC-0463) y comandas y salón con S-0r (17/11/2026, Q-S0-3), y son disponibles", () => {
+    // `venta_sin_emision` salió de la lista al abrirse el módulo (09/12/2026, DEC-CVC-043): ya tiene sus casos de uso.
     expect([...SIN_CONSTRUIR]).toEqual([]);
     for (const clave of [
       "catalogo",

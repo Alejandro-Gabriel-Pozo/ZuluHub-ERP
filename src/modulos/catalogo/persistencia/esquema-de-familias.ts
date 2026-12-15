@@ -29,6 +29,10 @@ export type TablasDeFamilias = {
     agrupar_en_carta: Generated<boolean>;
     agrupar_en_pos: Generated<boolean>;
     activa: Generated<boolean>;
+    /** 0163: cómo se muestra en la carta pública (`DESCRIPCION`, `TABLA` o `EN_FILA`); `null` = la regla automática. */
+    forma_en_la_carta: string | null;
+    /** 0169: «Mayor precio primero»: los productos de la familia salen de mayor a menor precio en la carta y el POS; apagado = el orden de alta. */
+    mayor_precio_primero: Generated<boolean>;
     /** 0081: el lugar y la estrella del renglón en la carta (por empresa). */
     orden: Generated<number>;
     destacada: Generated<boolean>;
@@ -47,6 +51,9 @@ export type TablasDeFamilias = {
     agregado_en: Date;
     quitado_por: string | null;
     quitado_en: Date | null;
+    /** 0159: cómo se llama dentro de la familia (solo para mostrar) y su clave de comparación; las dos van juntas o ninguna. */
+    nombre_en_familia: string | null;
+    nombre_en_familia_clave: string | null;
   };
   aplicacion_de_precio_de_familia: {
     id: string;
@@ -99,6 +106,9 @@ export const COLUMNAS_DE_FAMILIAS = {
     // 0081 las agrega con ALTER TABLE: quedan al final.
     "orden",
     "destacada",
+    // 0163 y 0169 las agregan con ALTER TABLE: quedan al final.
+    "forma_en_la_carta",
+    "mayor_precio_primero",
   ],
   miembro_de_familia: [
     "id",
@@ -110,6 +120,9 @@ export const COLUMNAS_DE_FAMILIAS = {
     "agregado_en",
     "quitado_por",
     "quitado_en",
+    // 0159 las agrega con ALTER TABLE: quedan al final.
+    "nombre_en_familia",
+    "nombre_en_familia_clave",
   ],
   aplicacion_de_precio_de_familia: [
     "id",
@@ -142,6 +155,7 @@ export const ERRORES_DE_FAMILIAS_POR_RESTRICCION: Readonly<Record<string, string
   familia_nombre_uk: "FAMILIA_DUPLICADA",
   familia_nombre_ck: "NOMBRE_DE_FAMILIA_INVALIDO",
   familia_nombre_clave_ck: "NOMBRE_DE_FAMILIA_INVALIDO",
+  familia_forma_en_la_carta_ck: "FORMA_DE_FAMILIA_INVALIDA",
   familia_orden_ck: "ORDEN_INVALIDO",
   familia_identidad_inmutable: "NO_TRADUCIDA",
   // miembro_de_familia
@@ -156,6 +170,9 @@ export const ERRORES_DE_FAMILIAS_POR_RESTRICCION: Readonly<Record<string, string
   miembro_producto_fkey: "PRODUCTO_NO_ENCONTRADO",
   miembro_vigente_producto_uk: "PRODUCTO_EN_OTRA_FAMILIA",
   miembro_vigente_posicion_uk: "VERSION_DESACTUALIZADA",
+  miembro_nombre_en_familia_ck: "NOMBRE_EN_FAMILIA_INVALIDO",
+  miembro_nombre_en_familia_clave_ck: "NOMBRE_EN_FAMILIA_INVALIDO",
+  miembro_nombre_en_familia_uk: "NOMBRE_EN_FAMILIA_REPETIDO",
   miembro_identidad_inmutable: "NO_TRADUCIDA",
   miembro_quitado_inmutable: "NO_TRADUCIDA",
   // aplicacion_de_precio_de_familia

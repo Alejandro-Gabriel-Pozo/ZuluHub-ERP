@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
-import { violacionesDeAccesibilidad, verificarFoco } from "../../pruebas/ayudas";
+import { abrirElMenu, violacionesDeAccesibilidad, verificarFoco } from "../../pruebas/ayudas";
 import { ArmazonDeOperacion } from "../sesion/ArmazonDeOperacion";
 import { FILTROS_POR_DEFECTO, armarLosFiltros } from "./filtros-del-listado";
 import { EleccionDeSucursal } from "./EleccionDeSucursal.cliente";
@@ -432,10 +432,10 @@ describe("listado de comprobantes en escritorio (6C, tabla)", () => {
     expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
   });
 
-  it("el destino «Comprobantes» de la barra queda marcado como actual", async () => {
+  it("el destino «Comprobantes» del menú queda marcado como actual", async () => {
     await render(enArmazon(props()));
     await expect
-      .element(page.getByRole("link", { name: "Comprobantes" }))
+      .element((await abrirElMenu()).getByRole("link", { name: "Comprobantes" }))
       .toHaveAttribute("aria-current", "page");
   });
 });

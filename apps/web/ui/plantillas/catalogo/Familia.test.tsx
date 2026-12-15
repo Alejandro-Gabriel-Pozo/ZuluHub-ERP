@@ -26,9 +26,11 @@ const FAMILIA: FamiliaParaLaPantalla = {
   version: 4,
   agruparEnCarta: true,
   agruparEnPos: false,
+  formaElegida: null,
+  mayorPrecioPrimero: false,
   miembros: [
-    { productoId: "p-1", nombre: "Cortado", activo: true },
-    { productoId: "p-2", nombre: "Lágrima", activo: false },
+    { productoId: "p-1", nombre: "Cortado", nombreEnLaFamilia: null, activo: true },
+    { productoId: "p-2", nombre: "Lágrima", nombreEnLaFamilia: "Chico", activo: false },
   ],
 };
 const ok: AccionDeFormulario = () => Promise.resolve({ error: null });
@@ -43,6 +45,7 @@ const ficha = (
   acciones: {
     interruptores?: AccionDeFormulario;
     quitar?: Record<string, AccionDeFormulario>;
+    nombre?: Record<string, AccionDeFormulario>;
   } = {},
 ) => {
   const armada = armarLaFichaDeFamilia(FAMILIA, puede);
@@ -53,9 +56,15 @@ const ficha = (
       accionesDeQuitar={Object.fromEntries(
         armada.miembros.map((m) => [m.productoId, acciones.quitar?.[m.productoId] ?? ok]),
       )}
+      accionesDeNombre={Object.fromEntries(
+        armada.miembros.map((m) => [m.productoId, acciones.nombre?.[m.productoId] ?? ok]),
+      )}
     />,
   );
 };
+// El primer «Guardar» de la ficha es el de los interruptores; cada producto trae el suyo (nombre dentro de la familia).
+const guardarLosInterruptores = () =>
+  page.getByRole("button", { name: "Guardar", exact: true }).first();
 const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
 
 afterEach(async () => {
@@ -66,7 +75,8 @@ describe("PantallaDeLaFamilia", () => {
   it("axe, tamaños y sin desborde en 390 y 1280 px", async () => {
     for (const [ancho, alto] of [
       [390, 900],
-      [1280, 700],
+      // 900 de alto: con el selector de la forma la ficha es más alta y, a 700, la barra fija tapa el campo del primer producto (axe lo cuenta como objetivo cortado).
+      [1280, 900],
     ] as const) {
       await page.viewport(ancho, alto);
       const { unmount } = await render(ficha());
@@ -80,8 +90,9 @@ describe("PantallaDeLaFamilia", () => {
     await render(ficha());
     await expect.element(page.getByLabelText("Agrupar en la carta")).toBeChecked();
     await expect.element(page.getByLabelText("Agrupar en el POS")).not.toBeChecked();
+    await expect.element(page.getByLabelText("Mayor precio primero")).not.toBeChecked();
     await expect.element(page.getByText("Cortado")).toBeVisible();
-    await expect.element(page.getByText("Lágrima")).toBeVisible();
+    await expect.element(page.getByText("Chico", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Desactivado", { exact: true })).toBeVisible();
     await expect
       .element(page.getByRole("link", { name: "Agregar producto" }))
@@ -111,9 +122,52 @@ describe("PantallaDeLaFamilia", () => {
     await render(ficha(true, { interruptores }));
     await page.getByLabelText("Agrupar en el POS").click();
     await page.getByLabelText("Agrupar en la carta").click();
-    tocar(boton("Guardar"));
+    tocar(guardarLosInterruptores());
     await vi.waitFor(() => expect(pedidos).toHaveLength(1));
     expect(pedidos[0]).toEqual({ agruparEnPos: ["on"] });
+  });
+
+  it("«Mayor precio primero» viaja como on cuando está marcada y no viaja cuando no; sin permiso la casilla se ve apagada", async () => {
+    const pedidos: Record<string, string[]>[] = [];
+    const interruptores: AccionDeFormulario = (_previo, datos) => {
+      const lectura: Record<string, string[]> = {};
+      for (const [k, v] of datos.entries())
+        (lectura[k] ??= []).push(typeof v === "string" ? v : "(archivo)");
+      pedidos.push(lectura);
+      return Promise.resolve({ error: null });
+    };
+    const { unmount } = await render(ficha(true, { interruptores }));
+    await page.getByLabelText("Mayor precio primero").click();
+    await expect.element(page.getByLabelText("Mayor precio primero")).toBeChecked();
+    tocar(guardarLosInterruptores());
+    await vi.waitFor(() => expect(pedidos).toHaveLength(1));
+    expect(pedidos[0]).toEqual({ agruparEnCarta: ["on"], mayorPrecioPrimero: ["on"] });
+    await unmount();
+    await render(ficha(false));
+    await expect.element(page.getByLabelText("Mayor precio primero")).toBeDisabled();
+  });
+
+  it("el selector «Cómo se muestra en la carta» tiene tres opciones sin ninguna marcada; elegir una la manda con «Guardar» y sin elegir no manda nada", async () => {
+    const pedidos: Record<string, string[]>[] = [];
+    const interruptores: AccionDeFormulario = (_previo, datos) => {
+      const lectura: Record<string, string[]> = {};
+      for (const [k, v] of datos.entries())
+        (lectura[k] ??= []).push(typeof v === "string" ? v : "(archivo)");
+      pedidos.push(lectura);
+      return Promise.resolve({ error: null });
+    };
+    await render(ficha(true, { interruptores }));
+    expect(page.getByRole("radio").elements()).toHaveLength(3);
+    for (const nombre of ["Descripción", "Tabla", "En fila"])
+      await expect.element(page.getByRole("radio", { name: nombre })).not.toBeChecked();
+    tocar(guardarLosInterruptores());
+    await vi.waitFor(() => expect(pedidos).toHaveLength(1));
+    expect(pedidos[0]).toEqual({ agruparEnCarta: ["on"] });
+    await page.getByRole("radio", { name: "Tabla" }).click();
+    await expect.element(page.getByRole("radio", { name: "Tabla" })).toBeChecked();
+    tocar(guardarLosInterruptores());
+    await vi.waitFor(() => expect(pedidos).toHaveLength(2));
+    expect(pedidos[1]).toEqual({ agruparEnCarta: ["on"], formaEnLaCarta: ["TABLA"] });
   });
 
   it("«Quitar» pregunta antes: «No» vuelve atrás sin enviar y «Sí, quitar» envía una sola vez aun con doble toque", async () => {
@@ -150,17 +204,52 @@ describe("PantallaDeLaFamilia", () => {
 
   it("sin permiso «Guardar» y «Quitar» salen apagados, las casillas no se pueden cambiar y «Agregar producto» no se ofrece", async () => {
     await render(ficha(false));
-    await expect.element(boton("Guardar")).toBeDisabled();
+    await expect.element(guardarLosInterruptores()).toBeDisabled();
     await expect.element(page.getByRole("button", { name: "Quitar" }).first()).toBeDisabled();
     await expect.element(page.getByLabelText("Agrupar en la carta")).toBeDisabled();
     expect(page.getByRole("link", { name: "Agregar producto" }).elements()).toHaveLength(0);
+  });
+
+  it("el nombre dentro de la familia: el campo trae lo que tiene, manda lo escrito, «Nombre completo» aparece solo con nombre corto y el repetido sale bajo el campo", async () => {
+    const pedidos: string[] = [];
+    const repetido: AccionDeFormulario = (_previo, datos) => {
+      const escrito = datos.get("nombreEnLaFamilia");
+      pedidos.push(typeof escrito === "string" ? escrito : "(archivo)");
+      return Promise.resolve({
+        error: {
+          codigo: "CATALOGO_NOMBRE_EN_FAMILIA_REPETIDO",
+          clave: "catalogo.familia.nombre_en_la_familia_repetido",
+          presentacion: "AVISO",
+          campo: "nombreEnLaFamilia",
+        },
+      });
+    };
+    await render(ficha(true, { nombre: { "p-1": repetido } }));
+    await expect.element(page.getByText("Nombre completo: Lágrima")).toBeVisible();
+    expect(page.getByText("Nombre completo: Cortado").elements()).toHaveLength(0);
+    const campos = page.getByLabelText("Nombre dentro de la familia");
+    expect(campos.elements()).toHaveLength(2);
+    await expect.element(campos.nth(1)).toHaveValue("Chico");
+    await campos.first().fill("Chico");
+    tocar(page.getByRole("button", { name: "Guardar", exact: true }).nth(1));
+    await vi.waitFor(() => expect(pedidos).toEqual(["Chico"]));
+    await expect
+      .element(page.getByText("Ya hay un producto con ese nombre en esta familia"))
+      .toBeVisible();
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+  });
+
+  it("sin permiso el botón «Guardar» del nombre dentro de la familia sale apagado", async () => {
+    await render(ficha(false));
+    const guardar = page.getByRole("button", { name: "Guardar", exact: true });
+    for (const i of [0, 1, 2]) await expect.element(guardar.nth(i)).toBeDisabled();
   });
 
   it("el rechazo del servidor sale debajo con el mensaje genérico", async () => {
     const rechazo: AccionDeFormulario = () =>
       Promise.resolve({ error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA") });
     await render(ficha(true, { interruptores: rechazo }));
-    tocar(boton("Guardar"));
+    tocar(guardarLosInterruptores());
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
   });

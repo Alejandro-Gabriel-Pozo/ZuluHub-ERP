@@ -1,0 +1,7 @@
+{
+  "grupo": "comprobante fiscal: tipos, alícuotas y límites",
+  "archivos": "src/primitivas/comprobante-fiscal/tipos-de-comprobante.ts",
+  "minutos": 1,
+  "pruebas": "src/primitivas/comprobante-fiscal/tipos-de-comprobante.test.ts",
+  "nivel": "CRITICO"
+}

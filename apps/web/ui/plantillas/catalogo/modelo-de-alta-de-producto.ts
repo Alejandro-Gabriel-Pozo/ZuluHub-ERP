@@ -13,7 +13,7 @@ import { CLAVE_DE_ALICUOTA, nombrar } from "./modelo-de-ficha-de-producto";
  *
  * Lo que se ve según la clase (maqueta): el nombre de cocina, la alícuota y la sección solo si la clase se vende. Los valores de partida son los del borrador de la maqueta (`prod({})`):
  * clase «Producto vendible» y unidad «Unidad»; la alícuota y la sección arrancan en «Sin elegir» (la alícuota no tiene valor por defecto: dueño, 12/11/2026, pregunta 4). Lo que la maqueta
- * dibuja y esta pantalla NO tiene: «Se controla el stock» (el catálogo no lo guarda: es del artículo de stock; la materia prima NUEVA nace controlando stock al crearse, E1-01 / DEC-STK-010, que reemplaza el «nace sin tildar» del dueño 13/11/2026) y la clasificación comercial (otro tramo).
+ * dibuja y esta pantalla solo ofrece a la reventa y sin tildar (H9 de Usuario 0), a quien puede controlar stock: «Se controla el stock» (el catálogo no lo guarda: es del artículo de stock; la materia prima NUEVA nace controlando stock al crearse, E1-01 / DEC-STK-010, que reemplaza el «nace sin tildar» del dueño 13/11/2026) y la clasificación comercial (otro tramo).
  * Las unidades salen con su nombre (`CLAVE_DE_TEXTO_DE_UNIDAD`, los de la maqueta; el valor que viaja sigue siendo el código) y la clase elegida lleva debajo su descripción corta (la maqueta
  * muestra la de la clase elegida, `<p class="ayuda">`). Un valor que la pantalla no sabe nombrar se dice con el propio valor; una clase sin descripción no muestra ninguna.
  */
@@ -49,13 +49,19 @@ export type AltaArmada = Readonly<{
   unidad: DesplegableArmado & Readonly<{ valorInicial: string }>;
   alicuota: DesplegableArmado;
   seccion: DesplegableArmado;
+  /** «Se controla el stock»: solo para la reventa (la materia prima nace controlando sola) y solo a quien puede controlar stock; `null`, no se ofrece. Nace sin tildar. */
+  controlDeStock: Readonly<{ etiqueta: string; clase: string }> | null;
   textoDeElegir: string;
   guardar: string;
 }>;
 
+/** La clase que ofrece la casilla al crear: la reventa. Una sola fuente: la usan este modelo y el formulario. */
+const CLASE_QUE_OFRECE_EL_CONTROL = "REVENTA";
+
 export function armarElAlta(
   o: OpcionesDelAltaDeLaPantalla,
   d: DiccionarioResuelto = {},
+  puedeControlarElStock = false,
 ): AltaArmada {
   return {
     clase: {
@@ -92,6 +98,12 @@ export function armarElAlta(
       etiqueta: texto(d, "catalogo.dato.seccion_de_la_carta"),
       opciones: o.secciones.map((s) => ({ valor: s.id, etiqueta: s.nombre })),
     },
+    controlDeStock: puedeControlarElStock
+      ? {
+          etiqueta: texto(d, "catalogo.dato.se_controla_el_stock"),
+          clase: CLASE_QUE_OFRECE_EL_CONTROL,
+        }
+      : null,
     textoDeElegir: texto(d, "catalogo.dato.sin_elegir"),
     guardar: texto(d, "catalogo.accion.guardar"),
   };

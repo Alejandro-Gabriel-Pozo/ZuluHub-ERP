@@ -350,10 +350,12 @@ describe.skipIf(base === null)("identidad: la migración 0002 contra una base re
     });
 
     it("las políticas de las tablas nuevas son exactamente estas: ninguna de más (una política abierta sumaría acceso)", async () => {
+      // Sin las `lectura_*` de 0164: su copia exacta la prueba rol-de-plataforma-de-lectura-migracion.test.ts.
       const politicas = await filas<{ p: string }>(
         `select format('%s.%s:%s:%s', tablename, policyname, cmd, array_to_string(roles, '+')) as p
          from pg_policies
          where schemaname = 'public'
+           and 'pedernal_plataforma_lectura' <> all (roles)
            and (tablename = any($1)
                 or policyname ~ '(_invitado_|persona_miembros_app)')
          order by 1`,

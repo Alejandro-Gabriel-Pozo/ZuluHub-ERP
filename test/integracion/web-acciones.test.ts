@@ -725,7 +725,7 @@ describe.skipIf(base === null)("web: acciones, rutas y páginas de sesión y emp
       expect(directo).not.toContain(NOMBRE_B);
       // Cuatro destinos: inicio, Ventas, Compras («Proveedores», del módulo obligatorio `clientes`) y cuenta; el actual marcado.
       expect(directo).toContain('aria-current="page"');
-      expect([...directo.matchAll(/<li class="[^"]*destino/g)]).toHaveLength(4);
+      expect([...directo.matchAll(/<span class="[^"]*icono/g)]).toHaveLength(4);
 
       // Con una segunda empresa y sin cookie: a elegir.
       await empresaDeLaMarca(mundo, mundo.marcaA, persona, "OPERADOR");

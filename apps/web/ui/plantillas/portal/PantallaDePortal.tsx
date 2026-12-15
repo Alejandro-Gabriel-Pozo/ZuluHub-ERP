@@ -16,7 +16,7 @@ export function PantallaDePortal({ portal, accionDeGuardar }: PropsDePantallaDeP
     <div className={estilos["raiz"]}>
       <FormularioDePortal formulario={portal.formulario} accion={accionDeGuardar} />
       {portal.direccion === null ? null : (
-        <DireccionDeLaCarta direccion={portal.direccion} archivo="qr-del-portal.svg" />
+        <DireccionDeLaCarta direccion={portal.direccion} archivo="qr-del-portal.png" />
       )}
     </div>
   );

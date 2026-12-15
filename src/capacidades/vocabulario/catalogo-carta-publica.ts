@@ -1,3 +1,4 @@
+import { TEXTOS_DE_NO_OFRECER } from "./textos-de-no-ofrecer";
 import { TEXTOS_DEL_PORTAL } from "./textos-del-portal";
 import type { UsoDeTexto } from "./uso-y-fuente-de-texto";
 
@@ -13,6 +14,8 @@ const USO_EN_EL_LIBRO: UsoDeTexto = {
 export const TEXTOS_DE_CARTA_PUBLICA = {
   // La pantalla «Portal» de la empresa (DEC-CAT-008): sus textos nuevos viven en `textos-del-portal.ts`.
   ...TEXTOS_DEL_PORTAL,
+  // «No ofrecer hoy» de la pantalla de una sección (0174, DEC-CAT-043): sus textos viven en `textos-de-no-ofrecer.ts`.
+  ...TEXTOS_DE_NO_OFRECER,
   // Carta pública (C-2): lo que lee el comensal. La interfaz recibe estos textos ya resueltos.
   "vidriera.buscar.etiqueta": { porDefecto: "Buscar en la carta" },
   "vidriera.buscar.un_resultado": { porDefecto: "1 resultado" },
@@ -60,6 +63,12 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
     porDefecto: "Pegá el nombre de tu cuenta",
     usos: [{ como: "DATO", dato: "cuenta-de-foto" }],
     fuente: { decision: "DEC-CAT-001" },
+  },
+  // Foto por plato (DEC-CAT-044): checkbox junto al campo de la foto, aparte del «Ocultar» del producto entero.
+  "catalogo.producto.foto_visible_en_la_carta": {
+    porDefecto: "Mostrar en la carta",
+    usos: [{ como: "DATO", dato: "foto-visible-de-producto" }],
+    fuente: { decision: "DEC-CAT-044" },
   },
   // Capa Libro (L1+L2a): inventario aceptado por el orquestador, ver DEC-CAT-003.
   "vidriera.libro.desliza": {

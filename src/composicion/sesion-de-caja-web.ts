@@ -187,8 +187,8 @@ export function registrarElAjuste(
     d.respuesta,
     crudo,
     entradaDeAjusteDeCaja,
-    // El ajuste de la pantalla es el de la sesión abierta: ninguna jornada cerrada que corregir (`corrigeJornada: null`).
-    (entrada) => d.casosDeUso().registrarAjuste(contexto, { ...entrada, corrigeJornada: null }),
+    // El ajuste de la pantalla es el de la sesión abierta: corregir una jornada cerrada es otro caso de uso (`registrarDiferenciaDeJornadaCerrada`).
+    (entrada) => d.casosDeUso().registrarAjuste(contexto, entrada),
     (salida) => ({ movimientoId: salida.movimientoId, yaExistia: salida.yaExistia }),
   );
 }

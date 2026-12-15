@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-116",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Si la jornada de hoy ya está cerrada, la diferencia de jornada cerrada entra en la jornada siguiente: no se rechaza ni se pierde, y aparece en el cierre de la primera jornada que exista desde ahí.",
+  "que_cambia": "La fecha de registro es la de la jornada en la que entra (hoy, o la siguiente si hoy está cerrada); la base la recalcula y toma la jornada de hoy FOR SHARE. Es regla de lectura, sin estado que se actualice. Revertir: reversión 0152.",
+  "donde": "migraciones/0152_diferencia_de_jornada_cerrada.sql; src/modulos/caja/dominio/diferencia-de-jornada.ts; brief PR-CAJ-8 §3.2b (Diseño, 05/12/2026); respuesta del dueño del 05/12/2026 (noche), vía el orquestador"
+}

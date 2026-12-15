@@ -15,7 +15,7 @@ export default async function PaginaDelDetalleDeOrden({
 }) {
   const { id } = await params;
   return pantallaDeOperacion(
-    { titulo: "compras.orden.ordenes_de_compra" },
+    { titulo: "compras.orden.ordenes_de_compra", actual: "ordenes-de-compra" },
     async ({ contexto }) => {
       const ficha = await cargarLaFichaDeOrden(contexto, id);
       if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;

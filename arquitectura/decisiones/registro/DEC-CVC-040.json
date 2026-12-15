@@ -1,0 +1,11 @@
+{
+  "id": "DEC-CVC-040",
+  "fecha": "2026-12-09",
+  "quien": "sesión",
+  "tipo": "SIN_DECISION",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: un archivo de ARCA admite hasta 10 MB, 50.000 filas, 40 columnas y 200 caracteres por celda; un .xlsx, 25 entradas y 64 MB descomprimidos. Pasado un tope se rechaza entero, sin truncar.",
+  "que_cambia": "No cambia lo que ve el negocio salvo en un archivo gigante, que se rechaza con un error claro. Revertir: una constante por tope (`limites.ts` y `lector-de-xlsx.ts`).",
+  "donde": "Plan de CVC-7a aprobado por Padre el 09/12/2026; src/modulos/venta_sin_emision/dominio/importacion/limites.ts; src/adaptadores/xlsx/lector-de-xlsx.ts",
+  "motivo": "Son topes de seguridad del servidor (memoria y tiempo): no cambian ningún importe, permiso ni texto del cliente."
+}

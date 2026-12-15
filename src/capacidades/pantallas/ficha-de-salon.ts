@@ -16,12 +16,24 @@ const MAQUETA_APROBADA = {
     "Pedernal-docs 10-ux-ui, maqueta salon.html (tabla «Estados de la mesa y filtros») y 11-especificaciones/salon-dia-uno-inventario-de-textos.md, sección A.1",
 } as const;
 const USO_DEL_MODELO = "modelo-del-mapa.ts (mapa)";
+/** El plano con orientación por mozo (etapa 1 del plano vivo): pedido del dueño del 11/12/2026, aprobado «por etapas», sobre la maqueta «Armar el salón» (vista del mozo, cuatro orientaciones). */
+const PLANO_APROBADO = {
+  decidio:
+    "el dueño, 11/12/2026 (pidió que cada mozo elija «desde qué lado mira el salón» y aprobó «por etapas» la maqueta «Armar el salón», vista del mozo con cuatro orientaciones)",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md, fila 173 (delegación de textos; DEC-SAL-013) y la maqueta «Armar el salón» (artifact claude.ai 4ytdz3j8…, sección «Así lo ve el mozo»): «Desde…» en lugar de «Puerta…» porque la puerta todavía no se dibuja",
+} as const;
+const USO_DEL_PLANO = "PlanoDelSalon.cliente.tsx (control «Orientación» del plano)";
 
 export const FICHA_DE_SALON = {
   archivos: [
     "apps/web/app/s/app/(operacion)/salon/page.tsx",
     "apps/web/ui/plantillas/salon/PantallaDelSalon.tsx",
     "apps/web/ui/plantillas/salon/modelo-del-mapa.ts",
+    "apps/web/ui/plantillas/salon/PlanoDelSalon.cliente.tsx",
+    "apps/web/ui/plantillas/salon/PlanoDeMesas.cliente.tsx",
+    "apps/web/ui/plantillas/salon/modelo-de-orientacion.ts",
+    "apps/web/ui/plantillas/salon/orientacion-guardada.ts",
   ],
   rutas: ["/salon"],
   titulo: "salon.texto.grupo_salon",
@@ -67,6 +79,21 @@ export const FICHA_DE_SALON = {
     "salon.texto.estado_ocupada": { usos: [USO_DEL_MODELO], fuente: MAQUETA_APROBADA },
     "salon.texto.estado_libres": { usos: ["filtro «Libres»"], fuente: MAQUETA_APROBADA },
     "salon.texto.estado_ocupadas": { usos: ["filtro «Ocupadas»"], fuente: MAQUETA_APROBADA },
+    "salon.texto.admin_plano": {
+      usos: ["rótulo del plano del salón (PlanoDeMesas.cliente.tsx)"],
+      fuente: {
+        decidio: "el dueño, 09/11/2026 (aprobó la maqueta `mesas.html`, bloque `plano-mini`; D115)",
+        donde: "Pedernal-docs 10-ux-ui, maqueta mesas.html (tabla «Textos nuevos»)",
+      },
+    },
+    "salon.texto.plano_orientacion": { usos: [USO_DEL_PLANO], fuente: PLANO_APROBADO },
+    "salon.texto.plano_orientacion_abajo": { usos: [USO_DEL_PLANO], fuente: PLANO_APROBADO },
+    "salon.texto.plano_orientacion_izquierda": { usos: [USO_DEL_PLANO], fuente: PLANO_APROBADO },
+    "salon.texto.plano_orientacion_arriba": {
+      usos: [USO_DEL_PLANO],
+      fuente: PLANO_APROBADO,
+    },
+    "salon.texto.plano_orientacion_derecha": { usos: [USO_DEL_PLANO], fuente: PLANO_APROBADO },
     "salon.texto.admin_mesa_numero": {
       usos: ["título de cada mesa («Mesa 7»)"],
       fuente: {

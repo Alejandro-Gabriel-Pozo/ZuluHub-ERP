@@ -22,24 +22,29 @@ type PropsDePagina = Readonly<{
 export default async function PaginaDeCargarUnaNota({ params, searchParams }: PropsDePagina) {
   const { id } = await params;
   const clase = claseDeLaDireccion((await searchParams)["clase"]);
-  return pantallaDeOperacion({ titulo: "compras.notas.cargar_titulo" }, async ({ contexto }) => {
-    if (clase === null)
-      return <ErrorDelDetalle error={errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA")} />;
-    const previo = await cargarLoDeCargarUnaNota(
-      contexto,
-      clase === "credito" ? "CREDITO" : "DEBITO",
-      id,
-    );
-    if (!previo.ok) return <ErrorDelDetalle error={previo.error} />;
-    return (
-      <FormularioDeCargarNota
-        hoy={hoyEnArgentina(new Date())}
-        clase={clase}
-        facturaId={id}
-        textos={textosDeNotas()}
-        todaviaSePuedeAcreditar={clase === "credito" ? previo.dato.netoAPagar : null}
-        registrar={clase === "credito" ? registrarNotaDeCreditoAccion : registrarNotaDeDebitoAccion}
-      />
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.notas.cargar_titulo", actual: "facturas" },
+    async ({ contexto }) => {
+      if (clase === null)
+        return <ErrorDelDetalle error={errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA")} />;
+      const previo = await cargarLoDeCargarUnaNota(
+        contexto,
+        clase === "credito" ? "CREDITO" : "DEBITO",
+        id,
+      );
+      if (!previo.ok) return <ErrorDelDetalle error={previo.error} />;
+      return (
+        <FormularioDeCargarNota
+          hoy={hoyEnArgentina(new Date())}
+          clase={clase}
+          facturaId={id}
+          textos={textosDeNotas()}
+          todaviaSePuedeAcreditar={clase === "credito" ? previo.dato.netoAPagar : null}
+          registrar={
+            clase === "credito" ? registrarNotaDeCreditoAccion : registrarNotaDeDebitoAccion
+          }
+        />
+      );
+    },
+  );
 }

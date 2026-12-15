@@ -79,3 +79,31 @@ export {
 } from "../persistencia/repositorio-de-accesos";
 export { crearLecturasDeCertificados } from "../persistencia/lecturas-de-certificados";
 export { errorFiscalDeRestriccion, traducirErroresDeFiscal } from "../persistencia/traducir";
+
+// PR-VFCP-TOPE-CF (0153): el tope de consumidor final, un dato global de la plataforma que la aplicación solo lee.
+export {
+  crearLecturaDelTope,
+  crearRepositorioDelTope,
+  type LecturaDelTope,
+  type RepositorioDelTope,
+  type TopesDb,
+} from "../persistencia/repositorio-de-topes";
+export {
+  ERRORES_DEL_TOPE_POR_RESTRICCION,
+  RESTRICCIONES_DE_DISPARADORES_DEL_TOPE,
+  errorDelTopeDeRestriccion,
+  traducirErroresDelTope,
+  type ErrorDelTopePorRestriccion,
+} from "../persistencia/errores-del-tope";
+
+// CVC-2b: solo lectura de los puntos de venta del sistema ACTIVOS, para que «Comprobantes de venta cargados» no use un número que ya emite el facturador.
+export {
+  crearLecturaDePuntosActivos,
+  type LecturaDePuntosActivos,
+} from "../persistencia/lectura-de-puntos-activos";
+
+// CVC-2c: solo lectura de las letras que el emisor puede emitir en una fecha, para validar la letra de un comprobante cargado a mano.
+export {
+  crearLecturaDeLetrasDelEmisor,
+  type LecturaDeLetrasDelEmisor,
+} from "../persistencia/lectura-de-letras-del-emisor";

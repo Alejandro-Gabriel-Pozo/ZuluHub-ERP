@@ -74,7 +74,7 @@ describe.skipIf(base === null)(
       );
     });
 
-    it("con una caja sin sesión: hay que abrirla; sin ninguna caja o con otra sucursal: no se permite", async () => {
+    it("con una caja sin sesión: hay que abrirla; sin ninguna caja creada lo dice (no es el genérico)", async () => {
       const e = await m.escenario();
       await m.dueno.query(
         "insert into caja (empresa_id, sucursal_id, nombre) values ($1, $2, 'Caja cerrada')",
@@ -84,7 +84,7 @@ describe.skipIf(base === null)(
       // Una sucursal sin ninguna caja: la lectura no encuentra con qué cobrar y no se asume nada.
       const sinCajas = await m.escenario();
       await m.dueno.query("delete from caja where empresa_id = $1", [sinCajas.empresa]);
-      expect((await preparar(sinCajas)).estado).not.toBe("LISTO");
+      expect(await preparar(sinCajas)).toEqual({ estado: "SIN_CAJA_CREADA" });
     });
 
     it("con dos cajas abiertas no elige una por la persona (DEC-0502)", async () => {

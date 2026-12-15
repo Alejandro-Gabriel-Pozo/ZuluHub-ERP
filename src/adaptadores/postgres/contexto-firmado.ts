@@ -5,6 +5,7 @@ import type { ActorDePlataforma, Contexto, TipoDeContexto } from "../../contexto
 // carga directamente con Node, que borra los tipos pero no resuelve imports sin extensión.
 import { esUuidCanonico, type UsuarioAuthId } from "../../primitivas/identificadores/marca.ts";
 import { ErrorDeConfiguracion } from "./errores.ts";
+import { rolDeSesionPermitido } from "./roles-de-sesion.ts";
 
 /**
  * Contexto firmado (ADR-011, endurecido en H2).
@@ -63,12 +64,8 @@ export function usuarioFirmado(usuario: UsuarioAuthId): string {
 
 export type ClaveDeContexto = Readonly<{ kid: number; secreto: Buffer }>;
 
-/**
- * El único rol de sesión distinto de los cuatro de siempre que se puede firmar: el login EFÍMERO de la carga de la carta de un cliente (`cargar-carta-de-cliente.yml`), miembro de `pedernal_app`,
- * creado y borrado dentro de la corrida. La base exige `u` = `session_user` (`contexto_firmado()`), así que ese login firma con SU nombre; el prefijo fijo y los 16 dígitos hexadecimales al azar
- * son la lista de lo permitido (nada más pasa). Una sola definición: el adaptador que lo crea y el que firma salen de acá.
- */
-export const FORMA_DEL_ROL_DE_CARGA = /^carga_tmp_[0-9a-f]{16}$/;
+/** El login efímero de la carga de la carta y los de la consola de plataforma: su definición vive en `roles-de-sesion.ts` (puro, mutado entero). */
+export { FORMA_DEL_ROL_DE_CARGA } from "./roles-de-sesion.ts";
 
 export type RolDeContexto =
   "pedernal_app" | "pedernal_grupo" | "pedernal_trabajos" | "pedernal_plataforma";
@@ -217,13 +214,17 @@ export function firmarContexto(
   clave: ClaveDeContexto,
   contexto: Contexto,
   ahoraEnSegundos: number,
-  /** Solo para la carga de la carta: el login efímero con el que entra la sesión (ver `FORMA_DEL_ROL_DE_CARGA`). Solo con la puerta operativa. */
+  /**
+   * El login con el que entra la sesión cuando NO es el de la puerta: el efímero de la carga de la carta (`FORMA_DEL_ROL_DE_CARGA`, solo puerta operativa) o uno de
+   * `ROLES_DE_SESION_DE_PLATAFORMA` (solo puerta de plataforma).
+   */
   rolDeSesion?: string,
 ): string {
   if (rolDeSesion !== undefined) {
-    if (!FORMA_DEL_ROL_DE_CARGA.test(rolDeSesion) || contexto.tipo !== "OPERATIVO") {
+    const permitido = rolDeSesionPermitido(contexto.tipo, rolDeSesion);
+    if (!permitido) {
       throw new RangeError(
-        "rol de sesión no permitido: solo el login efímero de la carga, en la puerta operativa",
+        "rol de sesión no permitido: solo el login efímero de la carga en la puerta operativa, o un login de plataforma en la de plataforma",
       );
     }
   }
@@ -311,7 +312,7 @@ export async function leerClaveDeContextoVigente(urlDueno: string): Promise<stri
   }
 }
 
-/** Firma con el reloj real del servidor (lo que hace cada transacción); `rolDeSesion` solo para la carga de la carta (ver `firmarContexto`). */
+/** Firma con el reloj real del servidor (lo que hace cada transacción); `rolDeSesion` solo para la carga de la carta y la consola de plataforma (ver `firmarContexto`). */
 export function firmarAhora(
   clave: ClaveDeContexto,
   contexto: Contexto,

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-118",
+  "fecha": "2026-12-08",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "El ingreso de dinero a la caja sin ticket lo registran gerente, administrador y operador (acción nueva ingresos_de_dinero.registrar) y se anula el mismo día con movimientos_caja.anular.",
+  "que_cambia": "Acción nueva con los roles de cobrar un ticket; texto del rol aprobado. Condición: CCB-1 bloquea anular un ingreso aplicado. Revertir: sacar la acción, su texto y filas congeladas. Sin migración.",
+  "donde": "Brief PR-E1 (Diseño, 08/12/2026); respuesta del dueño del 08/12/2026, vía Padre; src/capacidades/permisos/permisos-de-caja.ts, src/capacidades/modulos/catalogo-caja.ts, src/capacidades/vocabulario/textos-de-acciones-de-roles.ts"
+}

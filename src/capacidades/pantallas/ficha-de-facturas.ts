@@ -62,8 +62,17 @@ const DE_LA_MAQUETA: FuenteDeTexto = {
 };
 const USO = "apps/web/ui/plantillas/compras/facturas/";
 
+const DE_LA_DIFERENCIA: FuenteDeTexto = {
+  decidio:
+    "el dueño, 07/12/2026 (DEC-COM-175): la etiqueta «Motivo de la diferencia», obligatoria solo si la diferencia supera $ 1 por alícuota; maqueta `compras-motivo-de-la-diferencia.html` aprobada el 07/12/2026",
+  donde:
+    "Pedernal-docs, brief `PR-COM-02b-motivo-de-la-diferencia-en-pantalla.md` de Compras y maqueta `compras-motivo-de-la-diferencia.html` (10-ux-ui) (commit c430ba2); DEC-COM-175",
+};
+
 export const FICHA_DE_FACTURAS = {
   archivos: [
+    "apps/web/ui/plantillas/compras/CampoDelMotivoDeLaDiferencia.cliente.tsx",
+    "apps/web/ui/plantillas/compras/modelo-del-motivo-de-la-diferencia.ts",
     "apps/web/app/s/app/(operacion)/compras/facturas/page.tsx",
     "apps/web/app/s/app/(operacion)/compras/facturas/nueva/page.tsx",
     "apps/web/app/s/app/(operacion)/compras/facturas/[id]/page.tsx",
@@ -177,6 +186,12 @@ export const FICHA_DE_FACTURAS = {
     ERROR: "compras.error.sin_permiso",
   },
   textos: {
+    "compras.factura.motivo_de_la_diferencia": {
+      usos: [
+        "el campo del motivo, debajo del total que dice el papel de «Cargar factura», solo cuando el servidor dice que la diferencia pasa de $ 1 por alícuota o rechazó al guardar",
+      ],
+      fuente: DE_LA_DIFERENCIA,
+    },
     "compras.factura.titulo_lista": {
       usos: [
         `${USO}textos-de-facturas.ts`,

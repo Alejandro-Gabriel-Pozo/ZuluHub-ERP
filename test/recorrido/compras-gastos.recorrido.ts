@@ -7,6 +7,7 @@ import { hoyEnArgentina } from "../../src/primitivas/tiempo/fecha-civil-hasta-ho
 import { numeroUnico } from "../integracion/unicos";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 
 /**
  * «GASTOS» (Compras GS-2) de punta a punta en la app REAL con un navegador real y un Postgres real, con la persona como GERENTE: se llega desde el menú de Compras («Gastos»); la lista nace vacía con «Nuevo gasto»;
@@ -136,11 +137,7 @@ describe.skipIf(base === null)("recorrido de «Gastos»", () => {
 
   it("se llega desde el menú de Compras; la lista nace vacía con «Nuevo gasto» y lleva a la pantalla de alta", async () => {
     await ir("/compras");
-    await pagina
-      .getByRole("navigation", { name: "Navegación principal" })
-      .getByText("Compras", { exact: true })
-      .first()
-      .click();
+    await abrirAreaDelMenu(pagina, "Compras");
     const entrada = pagina
       .getByRole("navigation", { name: "Navegación principal" })
       .getByRole("link", { name: "Gastos", exact: true });
@@ -297,11 +294,7 @@ describe.skipIf(base === null)("recorrido de «Gastos»", () => {
     await conRol("OPERADOR");
     try {
       await ir("/compras");
-      await pagina
-        .getByRole("navigation", { name: "Navegación principal" })
-        .getByText("Compras", { exact: true })
-        .first()
-        .click();
+      await abrirAreaDelMenu(pagina, "Compras");
       expect(
         await pagina
           .getByRole("navigation", { name: "Navegación principal" })

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Insignia } from "../../componentes/Insignia";
 import estilos from "./PantallaDelSalon.module.css";
+import { PlanoDelSalon } from "./PlanoDelSalon.cliente";
 import type { MapaArmado } from "./modelo-del-mapa";
 
 export type PropsDePantallaDelSalon = Readonly<{
@@ -13,7 +14,7 @@ export type PropsDePantallaDelSalon = Readonly<{
 /**
  * El mapa de mesas del salón (SAL-A; maqueta `salon.html`, aprobada el 09/11/2026): los filtros y, debajo, una tarjeta por mesa de la sucursal con su estado (ícono y texto), su total y, si es el caso,
  * a qué mesa está unida o las cuentas en que está dividida. Sin estado ni hooks: es una página de servidor; los filtros son enlaces (recargan con `?filtro=`). Cada mesa lleva a su ficha (SAL-B).
- * Sin textos propios: todos llegan resueltos. El `h1` lo pone el armazón.
+ * Arriba de las tarjetas va el plano del salón con las mesas en su lugar y su estado (etapa 1 del plano vivo; `PlanoDelSalon.cliente.tsx`), si llegó armado. Sin textos propios: todos llegan resueltos. El `h1` lo pone el armazón.
  */
 export function PantallaDelSalon({ mapa, error }: PropsDePantallaDelSalon) {
   return (
@@ -35,6 +36,7 @@ export function PantallaDelSalon({ mapa, error }: PropsDePantallaDelSalon) {
               </li>
             ))}
           </ul>
+          {mapa.plano === null ? null : <PlanoDelSalon vivo={mapa.plano} />}
           <ul className={estilos["lista"]} aria-label={mapa.etiqueta}>
             {mapa.filas.map((fila) => (
               <li key={fila.id} className={estilos["mesa"]}>

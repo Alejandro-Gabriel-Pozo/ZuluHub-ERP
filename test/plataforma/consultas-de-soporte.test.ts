@@ -713,8 +713,10 @@ describe("verConfiguracion", () => {
       "cuenta_corriente",
       "facturacion",
       "produccion",
+      "reservas",
       "salon",
       "stock",
+      "venta_sin_emision",
       "ventas",
       "vidriera",
     ]);

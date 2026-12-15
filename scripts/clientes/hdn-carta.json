@@ -1247,6 +1247,270 @@
       "descripcion": "Bodega Aicardi"
     },
     {
+      "clave": "fin-del-mundo-reserva-malbec",
+      "nombre": "Fin del Mundo Reserva Malbec",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "23300.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "fin-del-mundo-gran-reserva",
+      "nombre": "Fin del Mundo Gran Reserva",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "30700.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "fin-del-mundo-special-blend",
+      "nombre": "Fin del Mundo Special Blend",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "106800.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "ventus-blanco-750-cc",
+      "nombre": "Ventus Blanco 750 CC",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "11000.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "organic-vineyard-merlot",
+      "nombre": "Organic Vineyard Merlot",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "27300.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "organic-vineyard-cabernet",
+      "nombre": "Organic Vineyard Cabernet",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "27300.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "sauvignon-blanc-la-poderosa-700-cc",
+      "nombre": "Sauvignon Blanc La Poderosa 700 CC",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "14300.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "mabellini-chardonnay",
+      "nombre": "Mabellini Chardonnay",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "43200.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "mabellini-rose-de-merlot",
+      "nombre": "Mabellini Rosé de Merlot",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "43200.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "mabellini-blend-de-blancas",
+      "nombre": "Mabellini Blend de Blancas",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "43200.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "mabellini-gran-merlot",
+      "nombre": "Mabellini Gran Merlot",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "57600.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "mabellini-gran-chardonnay",
+      "nombre": "Mabellini Gran Chardonnay",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "57600.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "mabellini-gran-pinot-noir",
+      "nombre": "Mabellini Gran Pinot Noir",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "57600.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "mabellini-pinot-magnum",
+      "nombre": "Mabellini Pinot Magnum",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "115200.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "mabellini-gran-merlot-magnum",
+      "nombre": "Mabellini Gran Merlot Magnum",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "115200.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "deseado-extra-brut",
+      "nombre": "Deseado Extra Brut",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "28300.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "espumante-rosa-de-los-vientos",
+      "nombre": "Espumante Rosa de los Vientos",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "31700.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "espumante-brut-nature-schroeder",
+      "nombre": "Espumante Brut Nature Schroeder",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "38150.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "saurus-pinot-tardio",
+      "nombre": "Saurus Pinot Tardío",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "38300.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "barrel-fermented",
+      "nombre": "Barrel Fermented",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "46000.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "familia-schroeder",
+      "nombre": "Familia Schroeder",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "75000.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "contraflor-chardonnay-malbec",
+      "nombre": "Contraflor Chardonnay/Malbec",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "22800.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "aicardi-cabernet-franc-cabernet-sauvignon",
+      "nombre": "Aicardi Cabernet Franc/Cabernet Sauvignon",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "26200.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "cutral-co-chardonnay-estate-2023",
+      "nombre": "Cutral Có Chardonnay Estate 2023",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "10000.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "cutral-co-sauvignon-blanc-estate-2023",
+      "nombre": "Cutral Có Sauvignon Blanc Estate 2023",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "10000.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "zorro-y-arena-pinot-noir",
+      "nombre": "Zorro y Arena Pinot Noir",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "27300.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "malma-malbec-375",
+      "nombre": "Malma Malbec 375",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "23000.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "malma-sauvignon-blanc",
+      "nombre": "Malma Sauvignon Blanc",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "27800.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "malma-pinot-noir-375",
+      "nombre": "Malma Pinot Noir 375",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "28100.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "malma-malbec",
+      "nombre": "Malma Malbec",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "34400.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "malma-rosado-pinot-noir",
+      "nombre": "Malma Rosado Pinot Noir",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "34400.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "malma-pinot-noir",
+      "nombre": "Malma Pinot Noir",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "41400.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
+      "clave": "espumante-brut-nature-malma",
+      "nombre": "Espumante Brut Nature Malma",
+      "claseDeUso": "REVENTA",
+      "alicuota": "21",
+      "precio": "84300.00",
+      "seccion": "vinos-neuquinos"
+    },
+    {
       "clave": "copa-de-vino",
       "nombre": "Copa de vino",
       "claseDeUso": "VENDIBLE",
@@ -1617,54 +1881,98 @@
       "clave": "fin-del-mundo",
       "nombre": "Fin del Mundo",
       "productos": [
-        "malbec-la-poderosa-700-cc",
+        "ventus-malbec-750-cc",
         "chardonnay-postales-roble",
         "postales-malbec",
-        "ventus-malbec-750-cc",
         "newen-reservado-malbec-750-cc",
-        "fin",
+        "malbec-la-poderosa-700-cc",
         "organic-vineyard-malbec",
-        "organic-vineyard-pinot-noir"
+        "organic-vineyard-pinot-noir",
+        "fin",
+        "fin-del-mundo-reserva-malbec",
+        "fin-del-mundo-gran-reserva",
+        "fin-del-mundo-special-blend",
+        "ventus-blanco-750-cc",
+        "organic-vineyard-merlot",
+        "organic-vineyard-cabernet",
+        "sauvignon-blanc-la-poderosa-700-cc"
       ],
       "agruparEnCarta": false,
-      "propuesta": true
-    },
-    {
-      "clave": "schroeder",
-      "nombre": "Schroeder",
-      "productos": [
-        "saurus-estate-malbec-750-cc",
-        "saurus-estate-chardonnay-750-cc",
-        "saurus-select-pinot-noir-750-cc",
-        "saurus-sauvignon-blanc-750-cc",
-        "espumante-deseado"
-      ],
-      "agruparEnCarta": false,
-      "propuesta": true
-    },
-    {
-      "clave": "huellas-del-limay",
-      "nombre": "Huellas del Limay",
-      "productos": [
-        "zorro-y-arena-malbec",
-        "zorro-y-arena-merlot",
-        "huellas-del-limay-malbec",
-        "huellas-del-limay-pinot-noir"
-      ],
-      "agruparEnCarta": false,
-      "propuesta": true
+      "propuesta": false
     },
     {
       "clave": "mabellini",
       "nombre": "Mabellini",
       "productos": [
         "mabellini-malbec",
-        "mabellini-cabernet-franc",
         "mabellini-merlot",
-        "mabellini-pinot-pinot"
+        "mabellini-pinot-pinot",
+        "mabellini-cabernet-franc",
+        "mabellini-chardonnay",
+        "mabellini-rose-de-merlot",
+        "mabellini-blend-de-blancas",
+        "mabellini-gran-merlot",
+        "mabellini-gran-chardonnay",
+        "mabellini-gran-pinot-noir",
+        "mabellini-pinot-magnum",
+        "mabellini-gran-merlot-magnum"
       ],
       "agruparEnCarta": false,
-      "propuesta": true
+      "propuesta": false
+    },
+    {
+      "clave": "schroeder",
+      "nombre": "Familia Schroeder",
+      "productos": [
+        "saurus-estate-malbec-750-cc",
+        "saurus-estate-chardonnay-750-cc",
+        "espumante-deseado",
+        "saurus-select-pinot-noir-750-cc",
+        "deseado-extra-brut",
+        "espumante-rosa-de-los-vientos",
+        "espumante-brut-nature-schroeder",
+        "saurus-pinot-tardio",
+        "barrel-fermented",
+        "familia-schroeder"
+      ],
+      "agruparEnCarta": false,
+      "propuesta": false
+    },
+    {
+      "clave": "fincas-del-limay",
+      "nombre": "Fincas del Limay",
+      "productos": ["zorro-y-arena-malbec", "zorro-y-arena-merlot", "zorro-y-arena-pinot-noir"],
+      "agruparEnCarta": false,
+      "propuesta": false
+    },
+    {
+      "clave": "aicardi",
+      "nombre": "Aicardi",
+      "productos": ["contraflor-chardonnay-malbec", "aicardi-cabernet-franc-cabernet-sauvignon"],
+      "agruparEnCarta": false,
+      "propuesta": false
+    },
+    {
+      "clave": "bodega-cutral-co",
+      "nombre": "Bodega Cutral Có",
+      "productos": ["cutral-co-chardonnay-estate-2023", "cutral-co-sauvignon-blanc-estate-2023"],
+      "agruparEnCarta": false,
+      "propuesta": false
+    },
+    {
+      "clave": "malma",
+      "nombre": "Malma",
+      "productos": [
+        "malma-malbec-375",
+        "malma-sauvignon-blanc",
+        "malma-pinot-noir-375",
+        "malma-malbec",
+        "malma-rosado-pinot-noir",
+        "malma-pinot-noir",
+        "espumante-brut-nature-malma"
+      ],
+      "agruparEnCarta": false,
+      "propuesta": false
     }
   ]
 }

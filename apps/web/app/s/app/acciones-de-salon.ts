@@ -18,6 +18,7 @@ import {
   cambiarDeMesaLaCuentaDelSalon,
   corregirLosComensalesDeLaCuentaDelSalon,
   dividirLaCuentaDelSalon,
+  guardarElPlanoDelSalon,
   unirLasMesasDelSalon,
   liberarLaMesaDelSalon,
   tomarElPedidoDeLaMesa,
@@ -28,6 +29,11 @@ import {
 // la cuenta sea de esa sucursal); el precio de un plato sale del catálogo y nunca del navegador. Repetir no duplica: «Tomar pedido» lleva el id de la cuenta que fija la página, «Agregar» el id de la línea de
 // cada intento, enviar a cocina el id y la clave del envío, anular un ítem enviado el id del aviso, imprimir el id del trabajo, y quitar, liberar, cambiar de mesa, el orden de salida y declarar el resultado de una
 // impresión devuelven lo ya hecho. Imprimir nunca bloquea el envío: sin impresora el envío queda registrado igual.
+
+/** «Guardar» de «Armar el salón»: `{ cambios }`. Todo o nada; los ids de lo nuevo y la versión de lo guardado viajan en cada cambio, la sucursal y la persona los fija el servidor. */
+export async function guardarElPlanoAccion(pedido: unknown): Promise<Respuesta<unknown>> {
+  return guardarElPlanoDelSalon(pedido);
+}
 
 export async function tomarPedidoAccion(pedido: unknown): Promise<Respuesta<unknown>> {
   return tomarElPedidoDeLaMesa(pedido);

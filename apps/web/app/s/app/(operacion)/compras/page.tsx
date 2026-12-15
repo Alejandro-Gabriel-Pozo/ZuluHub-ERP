@@ -14,19 +14,22 @@ export default async function PaginaDeCompras({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const parametros = await searchParams;
-  return pantallaDeOperacion({ titulo: "compras.compra.compras" }, async ({ contexto }) => {
-    const lista = await cargarLasCompras(contexto, parametros);
-    if (!lista.ok) return <ErrorDelDetalle error={lista.error} />;
-    return (
-      <PantallaDeListaDeCompras
-        lista={lista.dato}
-        textos={textosDeCompras()}
-        puedeCargarUnaCompra={await puedeLaAccion(contexto, "recepciones.registrar")}
-        puedeExportar={
-          (await puedeLaAccion(contexto, "compras.exportar")) &&
-          (await puedeLaAccion(contexto, "costos.ver"))
-        }
-      />
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.compra.compras", actual: "compras" },
+    async ({ contexto }) => {
+      const lista = await cargarLasCompras(contexto, parametros);
+      if (!lista.ok) return <ErrorDelDetalle error={lista.error} />;
+      return (
+        <PantallaDeListaDeCompras
+          lista={lista.dato}
+          textos={textosDeCompras()}
+          puedeCargarUnaCompra={await puedeLaAccion(contexto, "recepciones.registrar")}
+          puedeExportar={
+            (await puedeLaAccion(contexto, "compras.exportar")) &&
+            (await puedeLaAccion(contexto, "costos.ver"))
+          }
+        />
+      );
+    },
+  );
 }

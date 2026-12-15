@@ -11,6 +11,7 @@ import {
   crearRepositorioDeCuentasDeCobro,
   crearRepositorioDeDeclaraciones,
   crearRepositorioDeDevolucionesDeLaJornada,
+  crearRepositorioDeDiferenciasDeJornada,
   crearRepositorioDeFotos,
   crearRepositorioDeLaJornada,
   crearRepositorioDeMediosDePago,
@@ -26,6 +27,7 @@ import {
   type RepositorioDeCuentasDeCobro,
   type RepositorioDeDeclaraciones,
   type RepositorioDeDevolucionesDeLaJornada,
+  type RepositorioDeDiferenciasDeJornada,
   type RepositorioDeFotos,
   type RepositorioDeLaJornada,
   type RepositorioDeMediosDePago,
@@ -36,6 +38,10 @@ import {
 } from "../modulos/caja/publico";
 import { crearRepositoriosDeCompras } from "../modulos/compras/publico";
 import { crearRepositorioDeMembresias, type IdentidadDb } from "../modulos/identidad/publico";
+import {
+  cobrosConVinculoVigente,
+  crearRepositoriosDeVentaSinEmision,
+} from "../modulos/venta_sin_emision/publico";
 import { crearLecturaDePlanes, type PlanesDb } from "../modulos/planes/publico";
 import type { EmpresaId, PersonaId } from "../primitivas/identificadores/marca";
 import type { LecturaDeDerechosDeUso } from "../puertos/derechos-de-uso";
@@ -55,6 +61,8 @@ export type PiezasDeCajaEnTx = Readonly<{
   movimientos: RepositorioDeMovimientos;
   /** El acto «movimiento de dinero» de la salida de dinero (solo inserción) y la lectura de si una persona es miembro activo de la empresa. */
   movimientosDeDinero: RepositorioDeMovimientosDeDinero;
+  /** La «diferencia de jornada cerrada» (solo inserción): corrige una jornada ya cerrada sin tocar ninguna sesión. */
+  diferenciasDeJornada: RepositorioDeDiferenciasDeJornada;
   empleados: Readonly<{
     esMiembroActivo(empresa: EmpresaId, persona: PersonaId): Promise<boolean>;
   }>;
@@ -62,6 +70,11 @@ export type PiezasDeCajaEnTx = Readonly<{
   rubros: RubrosParaCaja;
   /** El cobro (puerto de cobrar para ventas) y las marcas de tarjeta. */
   cobros: RepositorioDeCobros;
+  /** CCB-1 (DEC-CVC-022): qué cobros tienen un vínculo vigente con un comprobante de venta cargado (solo lectura, misma conexión): Caja no anula un cobro vinculado. Caja no importa esas tablas. */
+  cobrosConVinculoVigente: (
+    empresa: EmpresaId,
+    cobroIds: readonly string[],
+  ) => Promise<ReadonlySet<string>>;
   arqueos: RepositorioDeArqueos;
   /**
    * El cierre del día (E3, tramo 8): la corrección de medio, las declaraciones y el «conforme general» (solo con la jornada en auditoría), lo
@@ -113,9 +126,12 @@ export function armarPiezasDeCajaEnTx(
     sesiones: crearRepositorioDeSesiones(db.withTables<CajaDb>()),
     movimientos: crearRepositorioDeMovimientos(db.withTables<CajaDb>()),
     movimientosDeDinero: crearRepositorioDeMovimientosDeDinero(db.withTables<CajaDb>()),
+    diferenciasDeJornada: crearRepositorioDeDiferenciasDeJornada(db.withTables<CajaDb>()),
     empleados: empleadosDeLaEmpresa(crearRepositorioDeMembresias(db.withTables<IdentidadDb>())),
     rubros: rubrosParaCaja(crearRepositoriosDeCompras(db).rubrosDeGasto),
     cobros: crearRepositorioDeCobros(db.withTables<CajaDb>()),
+    cobrosConVinculoVigente: (empresa, cobroIds) =>
+      cobrosConVinculoVigente(crearRepositoriosDeVentaSinEmision(db), empresa, cobroIds),
     arqueos: crearRepositorioDeArqueos(db.withTables<CajaDb>()),
     correcciones: crearRepositorioDeCorrecciones(db.withTables<CajaDb>()),
     declaraciones: crearRepositorioDeDeclaraciones(db.withTables<CajaDb>()),

@@ -21,15 +21,17 @@ import type { ProductoParaPrecios } from "../capacidades/experiencia/vidriera/pr
  * `direccionDeProducto`, §3.3).
  */
 
-/** Una foto que se puede mostrar. La dirección es SIEMPRE una ruta del host de la carta (§5.7.3). */
-export type FotoPublicada = Readonly<{
-  direccion: string;
+/**
+ * La foto cargada de un producto (DEC-CAT-044), SIN resolver: como el logo y la portada de la carta, viaja en PARTES (nunca como dirección de afuera); la vista arma la dirección final
+ * (ruta del host de la carta, §5.7.3) y decide si se muestra. `null` si el producto no tiene foto, o si la cuenta de su foto ya no está declarada por la empresa (`armarVidrieraPublicada`
+ * la anula con la misma regla que el logo).
+ */
+export type FotoDeProducto = Readonly<{
+  partes: PartesDeDireccion;
   /** Texto alternativo del comerciante; `null` si no cargó (la pantalla arma «Foto de {nombre}»). */
   alt: string | null;
-  ancho: number;
-  alto: number;
-  /** Solo `VISIBLE` se emite (C-10): una oculta o rota no deja ni la dirección en el HTML. */
-  estado: "VISIBLE" | "OCULTA" | "ROTA";
+  /** El estado visible/oculta PROPIO de la foto (aparte del «Ocultar» del producto, que ya decide si el producto entero sale). */
+  visible: boolean;
 }>;
 
 export type ProductoPublicado = Readonly<{
@@ -38,15 +40,38 @@ export type ProductoPublicado = Readonly<{
   /** Descripción propia, 0 a 300 caracteres de texto plano; `null` si no tiene. */
   descripcion: string | null;
   agotado: boolean;
-  foto: FotoPublicada | null;
+  foto: FotoDeProducto | null;
 }> &
   ProductoParaPrecios;
+
+/**
+ * Una familia de productos que la carta DIBUJA agrupada (FAM-2; maqueta `familias.html`): activa, con «Agrupar en la carta» encendido, con dos o más miembros y todos en ESTA sección (la misma regla del
+ * orden, `seccionDeLaFamilia`), y con al menos dos de ellos publicados (activos, no ocultos en la sucursal y con precio). El título es el NOMBRE de la familia (un dato). Sus productos siguen estando en
+ * `SeccionPublicada.productos` con su nombre completo: quien no dibuja grupos los ve sueltos, como siempre.
+ */
+export type FamiliaPublicada = Readonly<{
+  id: string;
+  nombre: string;
+  /** Sus productos publicados, en el orden de la familia (al menos dos). `nombreEnLaFamilia` es solo para mostrar dentro del grupo; `null` = se ve el nombre completo. */
+  productos: readonly Readonly<{ productoId: string; nombreEnLaFamilia: string | null }>[];
+  /**
+   * CÓMO se dibuja, ya decidido por el servidor (`formaDeFamilia`, la única regla; con la forma que eligió la persona en la familia, o la automática): `LINEA` (el precio una vez; `aparte` son los productos que
+   * llevan otro precio, cada uno con el suyo), `TABLA` (columnas = `medidas`), `LISTA` (más de 3 medidas) o `EN_FILA` (cada producto con su precio). Una familia que sale suelta no figura en la lista.
+   */
+  forma:
+    | Readonly<{ tipo: "LINEA"; aparte: readonly string[] }>
+    | Readonly<{ tipo: "TABLA"; medidas: readonly string[] }>
+    | Readonly<{ tipo: "LISTA" }>
+    | Readonly<{ tipo: "EN_FILA" }>;
+}>;
 
 export type SeccionPublicada = Readonly<{
   id: string;
   nombre: string;
   /** En el orden de la carta. */
   productos: readonly ProductoPublicado[];
+  /** Las familias que se dibujan agrupadas en esta sección (por nombre de la familia). Ausente = ninguna: todo sale suelto. */
+  familias?: readonly FamiliaPublicada[];
 }>;
 
 /**
@@ -85,6 +110,8 @@ export type VidrieraPublicada = Readonly<{
    * modelo Libro), no una regla del servidor.
    */
   mensajeDePortada: string | null;
+  /** El nombre de dirección vigente de la carta (DEC-CAT-017), o `null`: de él sale su dirección pública (`rutaPublicaDeLaCarta`, DEC-CAT-052). */
+  nombreDeDireccion: string | null;
   identidad: IdentidadPublicada;
   redes: RedesPublicadas;
   /**
@@ -102,9 +129,10 @@ export type VidrieraPublicada = Readonly<{
   secciones: readonly SeccionPublicada[];
 }>;
 
-/** Una carta en la lista de la raíz de un host dedicado: lo mismo que ya muestra su cabecera, y la dirección sale de su código. */
+/** Una carta en la lista de la raíz de un host dedicado: lo mismo que ya muestra su cabecera, y la dirección sale de su código y su nombre de dirección (`rutaPublicaDeLaCarta`). */
 export type CartaDeLaLista = Readonly<{
   codigo: string;
+  nombreDeDireccion: string | null;
   nombre: string;
   rubro: string | null;
   lugar: string | null;

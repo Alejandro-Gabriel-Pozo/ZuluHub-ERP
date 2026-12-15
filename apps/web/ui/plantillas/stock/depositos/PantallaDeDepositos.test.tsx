@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
-import { violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
+import { estaAntesDeLaLista, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
 import type { AccionDeFormulario } from "../../../patrones/FormularioDeAccion.cliente";
 import { PantallaDeDepositos } from "./PantallaDeDepositos";
 import type { FilaDeDeposito } from "./modelo-de-depositos";
@@ -56,6 +56,13 @@ describe("PantallaDeDepositos", () => {
     await render(pantalla({ editar: true, desactivar: true, reactivar: false }));
     expect(page.getByRole("button", { name: "Reactivar" }).elements()).toHaveLength(0);
     expect(page.getByRole("link", { name: "Editar" }).elements()).toHaveLength(2);
+  });
+
+  it("«Agregar depósito» está arriba de la lista, antes de «Salón»", async () => {
+    await render(pantalla());
+    const accion = page.getByRole("link", { name: "Agregar depósito" }).element();
+    const primera = page.getByText("Salón", { exact: true }).first().element();
+    expect(estaAntesDeLaLista(accion, primera)).toBe(true);
   });
 
   it("sin ningún permiso (quien opera) la lista se ve y no se dibuja ningún botón por fila", async () => {

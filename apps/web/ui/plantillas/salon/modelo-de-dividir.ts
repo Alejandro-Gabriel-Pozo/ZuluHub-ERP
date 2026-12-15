@@ -56,6 +56,8 @@ export type CuentaHijaArmada = Readonly<{
   cobrada: boolean;
   /** Se le ofrece «Cobrar»: sin cobrar, con platos y todos enviados. */
   cobrable: boolean;
+  /** Lo que lleva la cuenta (H11 de Usuario 0: la mesa dividida ocultaba qué había en cada una): «2 × Milanesa», su nota («Compartido») y su importe. */
+  platos: readonly Readonly<{ id: string; nombre: string; nota: string; importe: string | null }>[];
 }>;
 
 /** Dos cuentas de entrada: el mínimo para dividir (el máximo es el de la primitiva de límites). */

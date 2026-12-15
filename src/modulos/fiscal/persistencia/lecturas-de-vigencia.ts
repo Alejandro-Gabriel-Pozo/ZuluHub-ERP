@@ -3,7 +3,6 @@ import { importeDesdeTexto, type Importe } from "../../../primitivas/dinero/impo
 import { moneda } from "../../../primitivas/dinero/moneda";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import {
-  TIPOS_DE_COMPROBANTE,
   TIPOS_DE_ORIGEN_DE_FACTURA_DE_ORIGEN,
   type TipoDeComprobante,
 } from "../dominio/comprobante-emitido";
@@ -13,7 +12,7 @@ import {
 } from "../dominio/estados-de-comprobante";
 import { AMBIENTES, type Ambiente } from "../dominio/comprobante-nuevo";
 import { comprobanteId, esUuid, type ComprobanteId } from "../dominio/identificadores";
-import { deLaLista } from "./ayudas-de-repositorio";
+import { deLaLista, tipoDeComprobanteDeLaBase } from "./ayudas-de-repositorio";
 import type { FiscalDb } from "./tablas";
 
 /**
@@ -62,7 +61,7 @@ export function crearLecturaParaVigencia(db: Kysely<FiscalDb>): LecturaParaVigen
       .execute();
     return filas.map((f) => ({
       id: comprobanteId(f.id),
-      tipo: deLaLista(TIPOS_DE_COMPROBANTE, f.tipo_comprobante, "tipo de comprobante"),
+      tipo: tipoDeComprobanteDeLaBase(f.tipo_comprobante),
       estado: deLaLista(ESTADOS_DE_COMPROBANTE_ARCA, f.estado, "estado de comprobante"),
       total: importeDesdeTexto(moneda(f.moneda), f.total),
       ambiente: deLaLista(AMBIENTES, f.ambiente, "ambiente del comprobante"),
@@ -119,7 +118,7 @@ export function crearLecturaDelOrigen(db: Kysely<FiscalDb>): LecturaDelOrigen {
       .execute();
     return filas.map((f) => ({
       id: comprobanteId(f.id),
-      tipo: deLaLista(TIPOS_DE_COMPROBANTE, f.tipo_comprobante, "tipo de comprobante"),
+      tipo: tipoDeComprobanteDeLaBase(f.tipo_comprobante),
       estado: deLaLista(ESTADOS_DE_COMPROBANTE_ARCA, f.estado, "estado de comprobante"),
       total: importeDesdeTexto(moneda(f.moneda), f.total),
       ambiente: deLaLista(AMBIENTES, f.ambiente, "ambiente del comprobante"),

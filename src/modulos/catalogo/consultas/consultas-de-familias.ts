@@ -12,6 +12,7 @@ import {
   type MiembroParaForma,
 } from "../casos-de-uso/forma-de-la-familia";
 import { FORMA_DE_UUID } from "../persistencia/filas";
+import type { FormaDeLaFamiliaEnLaCarta } from "../../../capacidades/experiencia/vidriera/formas-de-familia";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 
 type R<S> = Resultado<S, ErrorDeCatalogo>;
@@ -23,6 +24,10 @@ export type FamiliaParaGestionar = Readonly<{
   agruparEnCarta: boolean;
   agruparEnPos: boolean;
   activa: boolean;
+  /** La forma que eligió la persona para la carta; `null` = la regla automática (nadie la tocó). */
+  formaElegida: FormaDeLaFamiliaEnLaCarta | null;
+  /** «Mayor precio primero»: sus productos salen de mayor a menor precio en la carta y el POS; apagado = el orden de alta. */
+  mayorPrecioPrimero: boolean;
   version: number;
   miembros: number;
 }>;
@@ -31,6 +36,8 @@ export type MiembroDeLaFicha = Readonly<{
   productoId: string;
   nombre: string;
   posicion: number;
+  /** Cómo se llama dentro de la familia (solo para mostrar en la carta y el POS), o `null`: se ve el nombre completo. */
+  nombreEnLaFamilia: string | null;
   activo: boolean;
   /** Sin medidas: el precio de la empresa (o `null` si no tiene). */
   precio: string | null;
@@ -80,6 +87,8 @@ export function crearConsultasDeFamilias(d: DependenciasDeConsultasDeCatalogo) {
             agruparEnCarta: familia.agruparEnCarta,
             agruparEnPos: familia.agruparEnPos,
             activa: familia.activa,
+            formaElegida: familia.formaEnLaCarta,
+            mayorPrecioPrimero: familia.mayorPrecioPrimero,
             version: familia.version,
             miembros,
           })),
@@ -128,6 +137,7 @@ export function crearConsultasDeFamilias(d: DependenciasDeConsultasDeCatalogo) {
             productoId: producto.id,
             nombre: producto.nombre,
             posicion: vinculo.posicion,
+            nombreEnLaFamilia: vinculo.nombreEnLaFamilia,
             activo: producto.activo,
             precio,
             medidas,
@@ -148,6 +158,8 @@ export function crearConsultasDeFamilias(d: DependenciasDeConsultasDeCatalogo) {
             agruparEnCarta: familia.agruparEnCarta,
             agruparEnPos: familia.agruparEnPos,
             activa: familia.activa,
+            formaElegida: familia.formaEnLaCarta,
+            mayorPrecioPrimero: familia.mayorPrecioPrimero,
             version: familia.version,
             miembros: vigentes.length,
           },
@@ -155,6 +167,7 @@ export function crearConsultasDeFamilias(d: DependenciasDeConsultasDeCatalogo) {
           formaEnLaCarta: formaDeFamilia({
             familiaActiva: familia.activa,
             agruparEnCarta: familia.agruparEnCarta,
+            formaElegida: familia.formaEnLaCarta,
             miembros: paraForma,
           }),
         });

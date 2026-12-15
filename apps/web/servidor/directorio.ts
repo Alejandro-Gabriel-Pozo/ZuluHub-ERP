@@ -55,6 +55,8 @@ export type ResultadoDeGuardarLaParte = Readonly<{
   error: ErrorPublico | null;
   /** Quedó guardada: la pantalla vuelve a la lista (la acción NO redirige: un `redirect` dentro de una acción pierde el host, defecto hallado el 16/11/2026). */
   guardada: boolean;
+  /** La parte guardada (alta o edición) cuando `guardada`; `null` si no. Lo usa la pantalla que mandó a crear el cliente para volver con él (`volver`). */
+  parteId: string | null;
   duplicados: readonly PosibleDuplicadoParaLaPantalla[];
 }>;
 
@@ -118,11 +120,11 @@ export async function guardarLaParteDelFormulario(
       roles: rolesDe(datos),
     }),
   );
-  if (!r.ok) return { error: r.error, guardada: false, duplicados: [] };
+  if (!r.ok) return { error: r.error, guardada: false, parteId: null, duplicados: [] };
   if (r.dato.estado === "DUPLICADOS") {
-    return { error: null, guardada: false, duplicados: r.dato.duplicados };
+    return { error: null, guardada: false, parteId: null, duplicados: r.dato.duplicados };
   }
-  return { error: null, guardada: true, duplicados: [] };
+  return { error: null, guardada: true, parteId: r.dato.parteId, duplicados: [] };
 }
 
 /**

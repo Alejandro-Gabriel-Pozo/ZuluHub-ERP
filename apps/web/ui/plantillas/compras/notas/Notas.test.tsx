@@ -306,6 +306,133 @@ describe("«Cargar una nota del proveedor»", () => {
     });
   });
 
+  describe("el motivo de la diferencia (COM-02b): la nota no cotiza, el campo aparece cuando el servidor rechaza", () => {
+    const REQUERIDO = {
+      codigo: "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO",
+      clave: "compras.error.motivo_de_diferencia_requerido",
+      presentacion: "AVISO",
+    } as const;
+    const TEXTO_DEL_REQUERIDO =
+      "La diferencia con el total de la factura es mayor que la permitida. Escribí el motivo.";
+    const MOTIVO = "El proveedor redondeó el total a mano";
+    const campo = () => page.getByLabelText("Motivo de la diferencia");
+    /** El servidor rechaza sin el motivo (sin escribir nada) y carga con él. */
+    const servidorQueExigeElMotivo = () => {
+      const servidor = servidorFalso();
+      return {
+        ...servidor,
+        registrar: (pedido: unknown) => {
+          servidor.pedidos.push(pedido as Record<string, unknown>);
+          return Promise.resolve<Salida>(
+            "motivoDeLaDiferencia" in (pedido as { nota: object }).nota
+              ? HECHA
+              : { ok: false, error: REQUERIDO },
+          );
+        },
+      };
+    };
+
+    it("sin diferencia (el servidor la acepta) el campo nunca aparece y la nota sale sin motivo", async () => {
+      const servidor = servidorFalso();
+      await render(formulario(servidor));
+      await completar();
+      await expect.element(campo()).not.toBeInTheDocument();
+      tocar(boton("Guardar"));
+      await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+      expect((servidor.pedidos[0] as { nota: object }).nota).not.toHaveProperty(
+        "motivoDeLaDiferencia",
+      );
+    });
+
+    it("el servidor rechaza sin motivo: aparece el campo con el texto aprobado debajo (una sola vez) y lo escrito se conserva; con el motivo se reenvía con la MISMA clave y entra", async () => {
+      const servidor = servidorQueExigeElMotivo();
+      const irA = vi.fn();
+      await render(formulario(servidor, { irA }));
+      await completar();
+      tocar(boton("Guardar"));
+      await expect.element(campo()).toBeVisible();
+      await expect.element(page.getByText(TEXTO_DEL_REQUERIDO)).toBeVisible();
+      expect(document.body.textContent?.split(TEXTO_DEL_REQUERIDO).length).toBe(2);
+      expect(document.body.textContent).not.toContain("MOTIVO_DE_DIFERENCIA_REQUERIDO");
+      expect((page.getByLabelText("Número").element() as HTMLInputElement).value).toBe("77");
+      await expect.element(page.getByLabelText("Motivo de la diferencia")).toHaveFocus();
+      await userEvent.fill(campo(), MOTIVO);
+      tocar(boton("Guardar"));
+      await vi.waitFor(() => expect(irA).toHaveBeenCalledTimes(1));
+      expect(servidor.pedidos).toHaveLength(2);
+      const [primero, segundo] = servidor.pedidos as [
+        { clave: string; nota: object },
+        { clave: string; nota: { motivoDeLaDiferencia?: string } },
+      ];
+      expect(primero.nota).not.toHaveProperty("motivoDeLaDiferencia");
+      expect(segundo.nota.motivoDeLaDiferencia).toBe(MOTIVO);
+      expect(segundo.clave).toBe(primero.clave);
+      expect(segundo.clave).toMatch(UUID);
+    });
+
+    it("un reenvío sin motivo vuelve a rechazarse con la misma clave y el campo sigue ahí", async () => {
+      const servidor = servidorQueExigeElMotivo();
+      await render(formulario(servidor));
+      await completar();
+      tocar(boton("Guardar"));
+      await expect.element(campo()).toBeVisible();
+      tocar(boton("Guardar"));
+      await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));
+      await expect.element(page.getByText(TEXTO_DEL_REQUERIDO)).toBeVisible();
+      expect((servidor.pedidos[1] as { clave: string }).clave).toBe(
+        (servidor.pedidos[0] as { clave: string }).clave,
+      );
+    });
+
+    it("si cambian los importes después del rechazo el campo desaparece, el motivo se descarta y el intento siguiente usa otra clave y no lleva motivo", async () => {
+      const servidor = servidorQueExigeElMotivo();
+      await render(formulario(servidor));
+      await completar();
+      tocar(boton("Guardar"));
+      await expect.element(campo()).toBeVisible();
+      await userEvent.fill(campo(), MOTIVO);
+      await userEvent.fill(page.getByLabelText("Neto"), "99000,00");
+      await expect.element(campo()).not.toBeInTheDocument();
+      tocar(boton("Guardar"));
+      await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));
+      const [primero, segundo] = servidor.pedidos as [
+        { clave: string },
+        { clave: string; nota: object },
+      ];
+      expect(segundo.clave).not.toBe(primero.clave);
+      expect(segundo.nota).not.toHaveProperty("motivoDeLaDiferencia");
+    });
+
+    it("un doble toque con el motivo es UN pedido", async () => {
+      const servidor = servidorQueExigeElMotivo();
+      const lenta = (pedido: unknown) =>
+        new Promise<Salida>((resolver) =>
+          setTimeout(() => {
+            void servidor.registrar(pedido).then(resolver);
+          }, 60),
+        );
+      await render(formulario(servidor, { registrar: lenta }));
+      await completar();
+      tocar(boton("Guardar"));
+      await expect.element(campo()).toBeVisible();
+      await userEvent.fill(campo(), MOTIVO);
+      tocar(boton("Guardar"));
+      tocar(boton("Guardar"));
+      await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));
+      await new Promise((r) => setTimeout(r, 200));
+      expect(servidor.pedidos).toHaveLength(2);
+    });
+
+    it("cumple accesibilidad (axe) con el campo y el rechazo a la vista", async () => {
+      const servidor = servidorQueExigeElMotivo();
+      await render(formulario(servidor));
+      await completar();
+      tocar(boton("Guardar"));
+      await expect.element(page.getByText(TEXTO_DEL_REQUERIDO)).toBeVisible();
+      expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    });
+  });
+
   it("período (PERIODO-1): una fecha de un mes anterior precarga el mes actual con el aviso; del mes actual lo deja vacío y sin aviso; lo tocado a mano no se pisa; sale solo el mes", async () => {
     const servidor = servidorFalso();
     await render(formulario(servidor));

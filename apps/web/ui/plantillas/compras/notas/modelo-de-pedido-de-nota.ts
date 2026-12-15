@@ -1,4 +1,10 @@
 import { periodoParaElServidor } from "../modelo-de-periodo";
+import {
+  MOTIVO_VACIO,
+  huellaDelContenido,
+  motivoQueSale,
+  type MotivoEscrito,
+} from "../modelo-del-motivo-de-la-diferencia";
 import { ALICUOTAS_PARA_ELEGIR } from "../nueva/modelo-de-factura";
 
 /**
@@ -23,6 +29,8 @@ export type NotaEscrita = Readonly<{
   periodoTocado: boolean;
   importes: readonly ImporteEscrito[];
   totalSegunNota: string;
+  /** El motivo de la diferencia con el total del papel (COM-02b): la nota no cotiza, así que el campo aparece cuando el servidor lo pide al guardar. */
+  motivo: MotivoEscrito;
 }>;
 
 export const IMPORTE_INICIAL: ImporteEscrito = { id: 1, alicuota: "21", neto: "" };
@@ -36,7 +44,16 @@ export const NOTA_VACIA: NotaEscrita = {
   periodoTocado: false,
   importes: [IMPORTE_INICIAL],
   totalSegunNota: "",
+  motivo: MOTIVO_VACIO,
 };
+
+/** La huella de lo que entra en la cuenta de la nota (tipo, importes y total): con otro contenido el motivo de la diferencia ya no vale. */
+export const huellaDeLaNota = (nota: NotaEscrita): string =>
+  huellaDelContenido({
+    tipo: nota.tipo,
+    importes: nota.importes.map((i) => ({ alicuota: i.alicuota, neto: i.neto })),
+    totalSegunNota: nota.totalSegunNota,
+  });
 
 /** Lo que sale a «Guardar»: la factura que corrige (viene de la ruta) y la nota tal cual se escribió, con los importes como TEXTO. `null` mientras falta algo (el botón queda apagado); las cuentas, el tope y el tipo de la clase los valida el servidor. */
 export type PedidoDeNota = Readonly<{
@@ -50,6 +67,8 @@ export type PedidoDeNota = Readonly<{
     periodo: string | null;
     importes: readonly Readonly<{ alicuota: string | null; neto: string }>[];
     totalSegunNota: string;
+    /** Solo cuando el servidor ya lo pidió para este contenido y la persona lo escribió. */
+    motivoDeLaDiferencia?: string;
   }>;
 }>;
 
@@ -67,6 +86,8 @@ export function armarElPedidoDeNota(facturaId: string, nota: NotaEscrita): Pedid
   ) {
     return null;
   }
+  // La nota no cotiza: el motivo sale solo si el servidor ya lo pidió para este contenido (`pedidoPorElServidor`).
+  const motivo = motivoQueSale(nota.motivo, huellaDeLaNota(nota), null);
   return {
     facturaId,
     nota: {
@@ -80,6 +101,7 @@ export function armarElPedidoDeNota(facturaId: string, nota: NotaEscrita): Pedid
         neto: i.neto,
       })),
       totalSegunNota: nota.totalSegunNota,
+      ...(motivo === null ? {} : { motivoDeLaDiferencia: motivo }),
     },
   };
 }

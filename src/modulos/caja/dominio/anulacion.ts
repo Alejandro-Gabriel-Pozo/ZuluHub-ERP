@@ -3,6 +3,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { ClaseDeMovimiento, EstadoDeSesion } from "../estados";
 import type { ReferenciaOpaca } from "./identidad-del-cobro";
 import { negarImporte } from "./importes";
+import { ORIGEN_DEL_MOVIMIENTO_DE_DINERO } from "./movimiento-de-dinero";
 import { CLASES_ANULABLES } from "./movimiento";
 import { motivoObligatorio } from "./texto";
 
@@ -48,6 +49,11 @@ export type EntradaDeAnulacion = Readonly<{
     /** `movimientos_caja.anular_de_otros` (gerente y administrador). */
     puedeAnularDeOtros: boolean;
   }>;
+  /**
+   * `true` SOLO cuando quien anula es el caso de uso que anula un INGRESO de dinero (PR-E1): el cobro de ese acto (origen `caja.movimiento_de_dinero`) se puede anular desde Caja, y es la ÚNICA
+   * excepción a «nunca un cobro»: la base ya la abre para ese origen (`movimiento_caja_validar_alta`, 0091 AVISO 3). Un cobro de ticket sigue sin poder anularse desde Caja. Ausente = la regla de siempre.
+   */
+  anulaUnIngresoDeDinero?: boolean | undefined;
 }>;
 
 export type ErrorDeAnulacion =
@@ -64,14 +70,22 @@ type Impedimento = Exclude<ErrorDeAnulacion, "MOTIVO_INVALIDO">;
 /** Lo primero que impide anular, en este orden: lo estructural, lo ya hecho, el estado de la sesión y de quién es. */
 function impedimentoDeAnulacion(entrada: EntradaDeAnulacion): Impedimento | null {
   const { movimiento, actor } = entrada;
-  if (movimiento.clase === "COBRO") {
+  if (
+    movimiento.clase === "COBRO" &&
+    !(
+      entrada.anulaUnIngresoDeDinero === true &&
+      movimiento.origen.tipo === ORIGEN_DEL_MOVIMIENTO_DE_DINERO
+    )
+  ) {
     return {
       codigo: "MOVIMIENTO_CON_ORIGEN",
       origenTipo: movimiento.origen.tipo,
       origenId: movimiento.origen.id,
     };
   }
-  if (!CLASES_ANULABLES.includes(movimiento.clase)) return "MOVIMIENTO_NO_ANULABLE";
+  if (movimiento.clase !== "COBRO" && !CLASES_ANULABLES.includes(movimiento.clase)) {
+    return "MOVIMIENTO_NO_ANULABLE";
+  }
   if (entrada.yaAnulado) return "MOVIMIENTO_YA_ANULADO";
   if (entrada.sesion === "EN_CIERRE") return "SESION_EN_CIERRE";
   if (entrada.sesion === "CERRADA") return "SESION_CERRADA";

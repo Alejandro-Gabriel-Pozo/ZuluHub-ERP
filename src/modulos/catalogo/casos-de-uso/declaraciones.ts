@@ -1,12 +1,12 @@
 import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
+import { DECLARACIONES_DE_FAMILIAS } from "./declaraciones-de-familias";
 
 const ARCHIVO = "test/integracion/catalogo-casos-de-uso.test.ts";
 const ARCHIVO_DE_PRESENTACIONES = "test/integracion/catalogo-presentaciones.test.ts";
-const ARCHIVO_DE_CARTA = "test/integracion/carta-publica-casos-de-uso.test.ts";
+const ARCHIVO_DE_NO_OFRECER = "test/integracion/no-ofrecer-hoy-casos-de-uso.test.ts";
 const ARCHIVO_DE_CLASIFICACION = "test/integracion/clasificacion-casos-de-uso.test.ts";
+const ARCHIVO_DE_CLASE = "test/integracion/catalogo-cambio-de-clase.test.ts";
 const ARCHIVO_DE_FORMA = "test/integracion/catalogo-forma-de-venta.test.ts";
-const ARCHIVO_DE_FAMILIAS = "test/integracion/familias-casos-de-uso.test.ts";
-const ARCHIVO_DE_ORDEN = "test/integracion/familias-orden.test.ts";
 const ARCHIVO_DE_FICHAS = "test/integracion/fichas-de-opcion-casos-de-uso.test.ts";
 const ARCHIVO_DE_GUIA = "test/integracion/grupo-en-la-guia-casos-de-uso.test.ts";
 const ARCHIVO_DE_CUENTAS_DE_IMAGEN = "test/integracion/cuentas-de-imagen-casos-de-uso.test.ts";
@@ -67,6 +67,16 @@ export const DECLARACIONES = {
       },
     },
   },
+  cambiarClaseDeProducto: {
+    accion: "productos.editar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: ARCHIVO_DE_CLASE,
+        it: "I1: repetir cambiarClaseDeProducto con la clase ya aplicada es yaEstaba y no escribe ni audita",
+      },
+    },
+  },
   cambiarFormaDeVenta: {
     accion: "productos.cambiar_precio",
     repeticion: {
@@ -114,56 +124,6 @@ export const DECLARACIONES = {
       prueba: {
         archivo: ARCHIVO,
         it: "I4: doble clic en Copiar (mismo copiaId) copia una vez y devuelve yaExistia",
-      },
-    },
-  },
-  crearSeccionDeCarta: {
-    accion: "productos.editar",
-    repeticion: {
-      regla: "CLAVE_DE_IDEMPOTENCIA",
-      prueba: {
-        archivo: ARCHIVO,
-        it: "secciones: repetir crearSeccionDeCarta con el mismo id deja una sección",
-      },
-    },
-  },
-  editarSeccionDeCarta: {
-    accion: "productos.editar",
-    repeticion: {
-      regla: "SIN_CAMBIOS",
-      prueba: {
-        archivo: ARCHIVO,
-        it: "secciones: repetir editarSeccionDeCarta ya aplicada devuelve lo vigente sin escribir",
-      },
-    },
-  },
-  desactivarSeccionDeCarta: {
-    accion: "productos.editar",
-    repeticion: {
-      regla: "YA_ESTABA",
-      prueba: {
-        archivo: ARCHIVO,
-        it: "secciones: desactivar dos veces es ok y no audita la segunda; el producto elige una sección activa y desactivarla no lo toca",
-      },
-    },
-  },
-  reactivarSeccionDeCarta: {
-    accion: "productos.editar",
-    repeticion: {
-      regla: "YA_ESTABA",
-      prueba: {
-        archivo: ARCHIVO_DE_CARTA,
-        it: "L-7: desactivar y reactivar una sección devuelve sus productos a la carta sin editar ninguno; repetir cada una es yaEstaba",
-      },
-    },
-  },
-  reordenarSeccionesDeCarta: {
-    accion: "productos.editar",
-    repeticion: {
-      regla: "SIN_CAMBIOS",
-      prueba: {
-        archivo: ARCHIVO_DE_CARTA,
-        it: "C-4: repetir el reordenamiento ya aplicado es SIN_CAMBIOS: no sube ninguna versión ni audita, aunque las versiones sean viejas",
       },
     },
   },
@@ -227,16 +187,6 @@ export const DECLARACIONES = {
       },
     },
   },
-  guardarCartaPublica: {
-    accion: "vidrieras.editar",
-    repeticion: {
-      regla: "CLAVE_DE_IDEMPOTENCIA",
-      prueba: {
-        archivo: ARCHIVO_DE_CARTA,
-        it: "C-1: guardarCartaPublica con el mismo id dos veces deja UNA carta, un solo código y una entrada de auditoría; la segunda es yaExistia",
-      },
-    },
-  },
   declararCuentaDeImagen: {
     accion: "vidrieras.administrar_cuentas_de_imagen",
     repeticion: {
@@ -257,13 +207,13 @@ export const DECLARACIONES = {
       },
     },
   },
-  ocultarProducto: {
+  noOfrecerHoy: {
     accion: "vidrieras.marcar_disponibilidad",
     repeticion: {
       regla: "YA_ESTABA",
       prueba: {
-        archivo: ARCHIVO_DE_CARTA,
-        it: "D-4: ocultar dos veces deja una fila y la segunda es yaEstaba sin auditar; true, false, false deja el producto visible",
+        archivo: ARCHIVO_DE_NO_OFRECER,
+        it: "idempotencia: no ofrecer dos veces deja una fila y una auditoría; la segunda es yaEstaba sin escribir ni auditar; volver a ofrecer también",
       },
     },
   },
@@ -337,64 +287,5 @@ export const DECLARACIONES = {
       },
     },
   },
-  crearFamilia: {
-    accion: "productos.editar",
-    repeticion: {
-      regla: "CLAVE_DE_IDEMPOTENCIA",
-      prueba: {
-        archivo: ARCHIVO_DE_FAMILIAS,
-        it: "crear: repetir con el mismo id deja una familia y una auditoría; con otro nombre, ID_REUTILIZADO",
-      },
-    },
-  },
-  editarFamilia: {
-    accion: "productos.editar",
-    repeticion: {
-      regla: "YA_ESTABA",
-      prueba: {
-        archivo: ARCHIVO_DE_FAMILIAS,
-        it: "editar: repetir el estado ya aplicado es yaEstaba aunque la versión esperada sea vieja, sin escribir ni auditar",
-      },
-    },
-  },
-  agregarProductoAFamilia: {
-    accion: "productos.editar",
-    repeticion: {
-      regla: "YA_ESTABA",
-      prueba: {
-        archivo: ARCHIVO_DE_FAMILIAS,
-        it: "agregar: el mismo producto dos veces es yaEstaba, sin escribir ni auditar la segunda",
-      },
-    },
-  },
-  quitarProductoDeFamilia: {
-    accion: "productos.editar",
-    repeticion: {
-      regla: "YA_ESTABA",
-      prueba: {
-        archivo: ARCHIVO_DE_FAMILIAS,
-        it: "quitar: quitar dos veces es yaEstaba, sin escribir ni auditar la segunda",
-      },
-    },
-  },
-  ordenarRenglonesDeSeccion: {
-    accion: "productos.editar",
-    repeticion: {
-      regla: "SIN_CAMBIOS",
-      prueba: {
-        archivo: ARCHIVO_DE_ORDEN,
-        it: "ordenar: repetir el orden ya aplicado es yaEstaba aunque la versión del orden sea vieja, sin escribir ni auditar",
-      },
-    },
-  },
-  destacarRenglon: {
-    accion: "productos.editar",
-    repeticion: {
-      regla: "YA_ESTABA",
-      prueba: {
-        archivo: ARCHIVO_DE_ORDEN,
-        it: "destacar: encender dos veces la misma estrella es yaEstaba, sin escribir ni auditar la segunda",
-      },
-    },
-  },
+  ...DECLARACIONES_DE_FAMILIAS,
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;

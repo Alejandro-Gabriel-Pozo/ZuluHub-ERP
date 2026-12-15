@@ -379,7 +379,7 @@ describe.skipIf(base === null)("recorrido: la caja lista sin ayuda", () => {
     await pagina.getByText("Salida registrada").waitFor({ timeout: 30_000 });
 
     await ir("/caja");
-    await pagina.getByText("Salida de dinero").first().waitFor();
+    await principal().getByText("Salida de dinero").first().waitFor();
     const texto = await principal().innerText();
     expect(texto).not.toMatch(/EGRESO_MANUAL|INGRESO_MANUAL|FONDO_INICIAL|PAGO_A_PROVEEDOR/);
     pantallaLimpia();

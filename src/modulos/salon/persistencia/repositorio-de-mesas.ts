@@ -48,7 +48,8 @@ export type CambioDeMesa = Readonly<{
   tamano: TamanoDeMesa;
   columna: number;
   fila: number;
-  sillas: number;
+  /** `null` = la mesa sigue sin sillas cargadas (mover una mesa en el plano no las inventa). */
+  sillas: number | null;
 }>;
 
 /**

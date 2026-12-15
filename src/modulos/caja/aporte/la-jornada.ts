@@ -14,6 +14,7 @@ import {
   type LineaDeConciliacion,
 } from "../dominio/conciliacion";
 import type { DatosParaLosControles } from "../dominio/controles-del-dia";
+import type { DiferenciaDeJornadaGuardada } from "../persistencia/repositorio-de-diferencias-de-jornada";
 import type { ArqueoDeLaJornada, AjusteConEnlace } from "../persistencia/repositorio-de-la-jornada";
 import type { CorreccionDeLaJornada } from "../persistencia/repositorio-de-correcciones";
 import type { SesionGuardada } from "../persistencia/repositorio-de-sesiones";
@@ -33,6 +34,8 @@ export type LaJornadaDeCaja = Readonly<{
   diferenciasDeTicket: readonly DiferenciaDeTicket[];
   correcciones: readonly CorreccionDeLaJornada[];
   ajustes: readonly AjusteConEnlace[];
+  /** Las diferencias de jornada cerrada que ENTRAN en esta jornada (DEC-CAJ-116). */
+  diferencias: readonly DiferenciaDeJornadaGuardada[];
 }>;
 
 export type ErrorAlLeerLaJornada = "APORTE_NO_DISPONIBLE";
@@ -149,6 +152,7 @@ export async function leerLaJornada(
     diferenciasDeTicket,
     correcciones,
     ajustes: await tx.laJornada.ajustesQueCorrigen(empresa, sucursal, fecha),
+    diferencias: await tx.diferenciasDeJornada.queEntranEn(empresa, sucursal, fecha),
   });
 }
 
@@ -169,6 +173,13 @@ export function datosParaLosControles(jornada: LaJornadaDeCaja): DatosParaLosCon
       importe: a.importe,
       medioDePagoId: a.medioDePagoId,
       cuentaDeCobroId: a.cuentaDeCobroId,
+    })),
+    diferencias: jornada.diferencias.map((d) => ({
+      id: d.id,
+      jornadaCorregida: d.jornadaCorregida,
+      importe: d.importe,
+      medioDePagoId: d.medioDePagoId,
+      cuentaDeCobroId: d.cuentaDeCobroId,
     })),
   };
 }

@@ -31,7 +31,7 @@ export function caraDeCarta(texto: string | null) {
   throw new RangeError(`cara de carta inválida en la base: ${texto}`);
 }
 
-type ColumnasDeImagen = Readonly<{
+export type ColumnasDeImagen = Readonly<{
   proveedor: string | null;
   cuenta: string | null;
   idPublico: string | null;
@@ -39,8 +39,8 @@ type ColumnasDeImagen = Readonly<{
   extension: string | null;
 }>;
 
-/** Las cinco partes juntas o ninguna (la base lo exige con la restricción de cada imagen); si llegan mal, falla en vez de servir una imagen dudosa. */
-function imagenDeCarta(c: ColumnasDeImagen, cual: string): PartesDeDireccion | null {
+/** Las cinco partes juntas o ninguna (la base lo exige con la restricción de cada imagen); si llegan mal, falla en vez de servir una imagen dudosa. Reusada por la foto de producto (0179, DEC-CAT-044): una regla, un lugar. */
+export function imagenDeCarta(c: ColumnasDeImagen, cual: string): PartesDeDireccion | null {
   const { proveedor: p, cuenta, idPublico, version, extension } = c;
   if (p === null && cuenta === null && idPublico === null && version === null && extension === null)
     return null;
@@ -135,6 +135,7 @@ export function aDisponibilidad(
     productoId: productoId(fila.producto_id),
     sucursalId: fila.sucursal_id === null ? null : sucursalId(fila.sucursal_id),
     oculto: fila.oculto,
+    fueraDeCarta: fila.fuera_de_carta,
     actualizadoPor: fila.actualizado_por === null ? null : personaId(fila.actualizado_por),
     actualizadoEn: fila.actualizado_en,
     version: fila.version,

@@ -26,39 +26,42 @@ export default async function PaginaDeCambiarElComprobante({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return pantallaDeOperacion({ titulo: "compras.reemplazo.titulo" }, async ({ contexto }) => {
-    const previo = await cargarLoQueHayQueDeshacerAntesDeCambiar(contexto, id);
-    if (!previo.ok) return <ErrorDelDetalle error={previo.error} />;
-    const ficha = await cargarLaFichaDeCompra(contexto, id);
-    if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
-    // La factura de la ficha y la de la lectura tienen que ser la misma: si cambió entre las dos lecturas no se ofrece nada (se vuelve a abrir).
-    if (previo.dato.anulada || ficha.dato.factura?.comprobanteId !== previo.dato.comprobanteId) {
-      return <ErrorDelDetalle error={errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA")} />;
-    }
-    const textos = textosDeReemplazo();
-    const pasos = pasosPrevios(
-      previo.dato.frenos,
-      { facturaId: previo.dato.comprobanteId, recepcionId: ficha.dato.recepcionId },
-      await accionesDelReemplazo(contexto),
-    );
-    return (
-      <PantallaDeReemplazo pasos={pasos} textos={textos}>
-        <FormularioDeReemplazar
-          hoy={hoyEnArgentina(new Date())}
-          textos={textos}
-          que={{
-            tipo: "COMPRA",
-            recepcionId: ficha.dato.recepcionId,
-            facturaVigenteVistaId: previo.dato.comprobanteId,
-            renglones: renglonesDeLaCompra(ficha.dato.lineas),
-          }}
-          importeOriginal={ficha.dato.factura.totalSegunLaFactura.monto}
-          conPasosPendientes={pasos.length > 0}
-          buscarProductos={buscarProductosAccion}
-          cotizarFactura={cotizarFacturaAccion}
-          enviar={cambiarElComprobanteAccion}
-        />
-      </PantallaDeReemplazo>
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.reemplazo.titulo", actual: "compras" },
+    async ({ contexto }) => {
+      const previo = await cargarLoQueHayQueDeshacerAntesDeCambiar(contexto, id);
+      if (!previo.ok) return <ErrorDelDetalle error={previo.error} />;
+      const ficha = await cargarLaFichaDeCompra(contexto, id);
+      if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
+      // La factura de la ficha y la de la lectura tienen que ser la misma: si cambió entre las dos lecturas no se ofrece nada (se vuelve a abrir).
+      if (previo.dato.anulada || ficha.dato.factura?.comprobanteId !== previo.dato.comprobanteId) {
+        return <ErrorDelDetalle error={errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA")} />;
+      }
+      const textos = textosDeReemplazo();
+      const pasos = pasosPrevios(
+        previo.dato.frenos,
+        { facturaId: previo.dato.comprobanteId, recepcionId: ficha.dato.recepcionId },
+        await accionesDelReemplazo(contexto),
+      );
+      return (
+        <PantallaDeReemplazo pasos={pasos} textos={textos}>
+          <FormularioDeReemplazar
+            hoy={hoyEnArgentina(new Date())}
+            textos={textos}
+            que={{
+              tipo: "COMPRA",
+              recepcionId: ficha.dato.recepcionId,
+              facturaVigenteVistaId: previo.dato.comprobanteId,
+              renglones: renglonesDeLaCompra(ficha.dato.lineas),
+            }}
+            importeOriginal={ficha.dato.factura.totalSegunLaFactura.monto}
+            conPasosPendientes={pasos.length > 0}
+            buscarProductos={buscarProductosAccion}
+            cotizarFactura={cotizarFacturaAccion}
+            enviar={cambiarElComprobanteAccion}
+          />
+        </PantallaDeReemplazo>
+      );
+    },
+  );
 }

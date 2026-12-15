@@ -1,0 +1,156 @@
+name: Cargar entorno de la consola de un cliente
+
+# Deja la consola de plataforma DEDICADA de un cliente con base propia (hoy, Hoteles del Neuquén: proyecto de Vercel `pedernal-plataforma-hdn`, host `consola-hdn.pedernal.com.ar`)
+# con sus variables SIN que nadie vea ni pegue ningún secreto. Decisión del dueño, 14/12/2026, «Si» (DEC-CI-004; FICHA-HDN-1b §5): consola de SOLO LECTURA en la etapa 1.
+# Actions → «Cargar entorno de la consola de un cliente» → Run workflow. Solo a mano, solo desde main, solo para un cliente de la lista cerrada, con la aprobación del dueño
+# (Environment del cliente) y, para «aplicar», con su frase.
+#
+#  - Dos modos: `ver` (informa por NOMBRE qué variables están y el estado y la vigencia de los logins; NO escribe) y `aplicar`. Conviene correr `ver` antes de `aplicar`.
+#  - Da (o renueva) login con vigencia de 90 días SOLO a `pedernal_plataforma_lectura` (0164, solo lectura) y a `pedernal_autenticacion_plataforma` (0088), e instala una clave de
+#    contexto PROPIA de la consola en la base del cliente. NUNCA a `pedernal_plataforma` (el que escribe): queda sin login; si lo tuviera, no se carga nada.
+#  - Escribe en el proyecto de Vercel de la consola (destino production): PEDERNAL_DB_PLATAFORMA (con el rol de LECTURA), PEDERNAL_DB_AUTENTICACION y PEDERNAL_CLAVE_CONTEXTO.
+#    No carga el secreto de invitaciones (en solo lectura no se usa) ni lo que carga el dueño (host, secreto de ingreso, cliente de Google, hosts protegidos): de esos solo informa.
+#  - `rotar` en false (lo normal): idempotente, lo que ya está no se toca y se renueva la vigencia. La primera corrida, o para reemplazar todo, `rotar` en true.
+#  - Atomicidad: el cambio de la base va en una transacción abierta mientras se escribe en Vercel; si Vercel falla se deshace. No migra (eso es de `migrar.yml`), sin NEON_API_KEY ni snapshot
+#    (solo cambia el login y la vigencia de dos roles y escribe variables; se revierte dejando esos roles sin login y borrando las variables).
+#  - Después de correrlo en «aplicar», desplegar la consola: «Desplegar un cliente (producción)», superficie consola.
+#  - Cerraduras de los otros flujos de cliente: grupo de concurrencia `migrar-<ambiente>`, candado de host de la base y base al día.
+#  - Secretos del Environment del cliente (nunca en el repositorio): PEDERNAL_DB_DUENO_DIRECTA y PEDERNAL_VERCEL_TOKEN_CONSOLA (token de Vercel con alcance SOLO al proyecto de la consola del
+#    cliente y vencimiento corto; DISTINTO de PEDERNAL_VERCEL_TOKEN). Variable (no secreta): PEDERNAL_HOST_DE_LA_BASE. Ningún paso imprime un secreto.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: "Qué cliente"
+        type: choice
+        required: true
+        options:
+          # Clientes con consola dedicada (lista cerrada, `CLIENTES_CON_CONSOLA` del código): `- cliente-<codigo>`.
+          - cliente-hdn
+      modo:
+        description: "ver = solo mirar (no cambia nada) · aplicar = cargar lo que falta"
+        type: choice
+        required: true
+        default: ver
+        options:
+          - ver
+          - aplicar
+      confirmacion:
+        description: "Solo para «aplicar»: escribir CARGAR CONSOLA CLIENTE-HDN"
+        type: string
+        required: false
+        default: ""
+      rotar:
+        description: "Solo para «aplicar»: reemplazar clave de contexto y cadenas (true en la primera corrida)"
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # El MISMO grupo que `migrar.yml` y los demás flujos de ese cliente. Lo que ya corre nunca se cancela: el nuevo espera.
+  group: migrar-${{ inputs.ambiente }}
+  cancel-in-progress: false
+
+jobs:
+  validar:
+    # Todo lo que se puede rechazar sin los secretos se rechaza ACÁ, antes del Environment.
+    name: Validar la corrida
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      ambiente: ${{ steps.validar.outputs.ambiente }}
+      modo: ${{ steps.validar.outputs.modo }}
+    steps:
+      - id: validar
+        run: |
+          set -eu
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Solo se carga la consola de un cliente desde la rama main (esta corrida es de $REF). Volvé a correrlo eligiendo main en «Use workflow from»."
+            exit 1
+          fi
+          case "$AMBIENTE" in
+            # Un cliente con consola (lista cerrada), con su frase: `cliente-<codigo>) esperado="CARGAR CONSOLA CLIENTE-<CODIGO>" ;;`
+            cliente-hdn) esperado="CARGAR CONSOLA CLIENTE-HDN" ;;
+            *) echo "::error::Ambiente no permitido."; exit 1 ;;
+          esac
+          case "$MODO" in
+            ver) ;;
+            aplicar)
+              if [ "$CONFIRMACION" != "$esperado" ]; then
+                echo "::error::Para aplicar en $AMBIENTE hay que escribir exactamente «$esperado» en el campo de confirmación."
+                exit 1
+              fi
+              ;;
+            *) echo "::error::Modo no permitido (ver o aplicar)."; exit 1 ;;
+          esac
+          echo "ambiente=$AMBIENTE" >> "$GITHUB_OUTPUT"
+          echo "modo=$MODO" >> "$GITHUB_OUTPUT"
+        env:
+          REF: ${{ github.ref }}
+          AMBIENTE: ${{ inputs.ambiente }}
+          MODO: ${{ inputs.modo }}
+          CONFIRMACION: ${{ inputs.confirmacion }}
+
+  cargar:
+    name: Consola de ${{ needs.validar.outputs.ambiente }} (${{ needs.validar.outputs.modo }})
+    needs: validar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Los revisores obligatorios (el dueño) aprueban ANTES de que arranque cualquier paso de este job.
+    environment: ${{ needs.validar.outputs.ambiente }}
+    permissions:
+      contents: read
+    steps:
+      - name: Comprobar que el Environment tiene todo lo necesario (solo se nombran las que faltan)
+        run: |
+          set -eu
+          faltan=""
+          [ -n "${PEDERNAL_DB_MIGRACIONES:-}" ] || faltan="$faltan PEDERNAL_DB_DUENO_DIRECTA"
+          [ -n "${PEDERNAL_HOST_DE_LA_BASE:-}" ] || faltan="$faltan PEDERNAL_HOST_DE_LA_BASE"
+          [ -n "${PEDERNAL_VERCEL_TOKEN_CONSOLA:-}" ] || faltan="$faltan PEDERNAL_VERCEL_TOKEN_CONSOLA"
+          if [ -n "$faltan" ]; then
+            echo "::error::Faltan estos secretos o variables en el Environment del cliente (Settings → Environments → Secrets y Variables):$faltan"
+            exit 1
+          fi
+        env:
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+          PEDERNAL_VERCEL_TOKEN_CONSOLA: ${{ secrets.PEDERNAL_VERCEL_TOKEN_CONSOLA }}
+          PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          # Sin caché de npm: este job tiene los secretos y no restaura nada que no sea el lockfile.
+      - name: Dependencias (solo las de producción, sin scripts de instalación)
+        run: npm ci --omit=dev --ignore-scripts
+
+      - name: La base tiene que estar al día
+        # Este flujo no migra: eso es de `migrar.yml`. Fail closed (igual que `migrar.yml`): solo pasa con el texto «la base está al día». `shell: bash` activa `pipefail`.
+        shell: bash
+        run: |
+          set -eu
+          npm run migrar -- --ver | tee "$RUNNER_TEMP/estado.txt"
+          if ! grep -q "la base está al día" "$RUNNER_TEMP/estado.txt"; then
+            echo "::error::No se pudo confirmar que la base esté al día (hay migraciones pendientes o la salida de «ver» no tiene un resultado conocido). Corré antes «Migrar» para este cliente y volvé a correr este flujo."
+            exit 1
+          fi
+        env:
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+
+      - name: Cargar la consola del cliente (sin mostrar ningún valor)
+        run: npm run consola:cargar-entorno-de-cliente
+        env:
+          AMBIENTE: ${{ needs.validar.outputs.ambiente }}
+          MODO: ${{ needs.validar.outputs.modo }}
+          ROTAR: ${{ inputs.rotar }}
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+          PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}
+          PEDERNAL_VERCEL_TOKEN_CONSOLA: ${{ secrets.PEDERNAL_VERCEL_TOKEN_CONSOLA }}

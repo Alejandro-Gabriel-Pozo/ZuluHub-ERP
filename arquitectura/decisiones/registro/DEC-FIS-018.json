@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-018",
+  "fecha": "2026-12-10",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Un comprobante con período imprime el período y el vencimiento del pago, con los rótulos «Período Facturado Desde», «Hasta» y «Fecha de Vto. para el pago».",
+  "que_cambia": "Texto fiscal nuevo en el papel de factura y notas con período (A4 y ticket). Los de productos y los ya emitidos no cambian; reemplaza D-109 en ese punto. Revertir: quitar el bloque de la versión 5.",
+  "donde": "Dueño, 10/12/2026, mensaje directo: «Sí, que imprima las fechas» (Q-FIS-6) y «Sí, aprobados los rótulos» (Q-FIS-10), vía Padre; PR-FIS-servicios-con-periodo-DISENO.md §3.9 y PR-FIS-INVENTARIO-de-textos-del-papel.md (bloque 1); src/capacidades/vocabulario/catalogo-fiscal-imprimir.ts"
+}

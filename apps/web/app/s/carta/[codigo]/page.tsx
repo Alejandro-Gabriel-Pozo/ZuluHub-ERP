@@ -6,7 +6,17 @@ import {
   METADATOS_DE_CARTA_NO_DISPONIBLE,
   metadatosDeLaCarta,
 } from "../../../../servidor/metadatos-de-carta";
-import { ahorroDeDatosDelPedido, exigirPuerta, nonceDelPedido } from "../../../../servidor/pedido";
+import {
+  ahorroDeDatosDelPedido,
+  exigirPuerta,
+  nonceDelPedido,
+  puertaEsIndexable,
+} from "../../../../servidor/pedido";
+import {
+  datosEstructuradosDeLaCarta,
+  jsonParaEtiqueta,
+} from "../../../../../../src/capacidades/experiencia/vidriera/datos-estructurados";
+import { DatosEstructurados } from "../../../../ui/componentes/DatosEstructurados";
 import { cssDelTemaDeLaCarta } from "../../../../../../src/capacidades/experiencia/vidriera/tema-de-la-carta";
 import { EnlaceAlPortal } from "../../../../ui/plantillas/portal-publico/EnlaceAlPortal";
 import { enlaceAlPortalDeLaCarta } from "../../../../servidor/portal-publico";
@@ -22,8 +32,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const codigo = await codigoDeLaCartaDeLaRuta(puerta, (await params).codigo);
   const vidriera = codigo === null ? null : await vidrieraParaLaPantalla(puerta, codigo);
   if (vidriera === null) return METADATOS_DE_CARTA_NO_DISPONIBLE;
-  const { nombre, rubro, lugar, hrefDeLaVidriera } = vidriera.vista;
-  return metadatosDeLaCarta(puerta, { tipo: "CARTA", nombre, rubro, lugar }, hrefDeLaVidriera);
+  const { nombre, rubro, lugar } = vidriera.vista;
+  // La canónica es la dirección pública de la carta (DEC-CAT-052): `/<nombre>` si lo tiene, aunque se haya entrado por el código.
+  return metadatosDeLaCarta(puerta, { tipo: "CARTA", nombre, rubro, lugar }, vidriera.rutaPublica);
 }
 
 export default async function PaginaDeLaVidriera({ params }: Props) {
@@ -35,14 +46,19 @@ export default async function PaginaDeLaVidriera({ params }: Props) {
   const { tema } = vidriera.vista.identidad;
   // «← PORTAL»: solo si la empresa de esta carta tiene un portal que se sirve (la misma regla que la visita al portal).
   const alPortal = await enlaceAlPortalDeLaCarta(puerta, codigo);
+  const nonce = await nonceDelPedido();
   return (
     <>
+      {/* Los datos estructurados (DEC-CAT-050) solo en una carta que se indexa: la misma regla que `robots` y `X-Robots-Tag`. */}
+      {puertaEsIndexable(puerta) ? (
+        <DatosEstructurados
+          json={jsonParaEtiqueta(datosEstructuradosDeLaCarta(vidriera.vista))}
+          nonce={nonce}
+        />
+      ) : null}
       {/* El Libro, cuando se monta, cubre la pantalla y dibuja su propia barra «← PORTAL» (`alPortal`); este enlace es el de la Lista y el de antes de hidratar. */}
       {alPortal === null ? null : <EnlaceAlPortal href={alPortal.href} texto={alPortal.texto} />}
-      <EstiloDeMarca
-        css={tema === null ? "" : cssDelTemaDeLaCarta(tema)}
-        nonce={await nonceDelPedido()}
-      />
+      <EstiloDeMarca css={tema === null ? "" : cssDelTemaDeLaCarta(tema)} nonce={nonce} />
       <PlantillaDeVidriera vista={vidriera.vista} textos={vidriera.textos} alPortal={alPortal} />
     </>
   );

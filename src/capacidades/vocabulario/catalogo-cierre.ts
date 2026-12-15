@@ -43,6 +43,55 @@ export const TEXTOS_DE_CIERRE = {
   "cierre.control.pendientes_de_facturar": { porDefecto: "Pendientes de facturar" },
   "cierre.control.cobros_corregidos": { porDefecto: "Cobros corregidos" },
   "cierre.control.ajustes_a_jornadas_cerradas": { porDefecto: "Ajustes de días cerrados" },
+  // DIFERENCIA DE JORNADA CERRADA (PR-CAJ-8, DEC-CAJ-115; textos aprobados por el dueño el 05/12/2026): el control que solo informa lleva la fila nueva de `TEXTO_DE_CONTROL`. El título del registro y
+  // «Corrección posterior» (la sección del informe de la jornada original) los consume `modelo-del-cierre.ts` desde PR-CAJ-8b. Revertirlo es sacar estas tres claves y la fila del control.
+  "cierre.control.diferencias_de_jornadas_cerradas": {
+    porDefecto: "Diferencias de jornadas cerradas",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cierre/modelo-del-cierre.ts",
+        nombre: "armarElModeloDelCierre",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-115" },
+  },
+  "cierre.diferencia_de_jornada.titulo": {
+    porDefecto: "Diferencia de jornada cerrada",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cierre/modelo-del-cierre.ts",
+        nombre: "armarElModeloDelCierre",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-115" },
+  },
+  // «Registrado por {persona} · {cuando}» (PR-CAJ-8b, DEC-CAJ-117; dueño, 07/12/2026): quién y cuándo de cada «Corrección posterior». Revertirlo es sacar esta clave y su uso en `modelo-del-cierre.ts`.
+  "cierre.registrado_por": {
+    porDefecto: "Registrado por {persona} · {cuando}",
+    largoMaximo: 120,
+    marcadores: ["persona", "cuando"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cierre/modelo-del-cierre.ts",
+        nombre: "armarElModeloDelCierre",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-117" },
+  },
+  "cierre.diferencia_de_jornada.posterior": {
+    porDefecto: "Corrección posterior",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cierre/modelo-del-cierre.ts",
+        nombre: "armarElModeloDelCierre",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-115" },
+  },
   "cierre.reconocer": { porDefecto: "Reconocer" },
   "cierre.reconocido_por": {
     porDefecto: "Reconocido por {persona} · {cuando}",

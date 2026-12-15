@@ -13,6 +13,8 @@ export type PropsDePantallaDeLaFamilia = Readonly<{
   accionDeInterruptores: AccionDeFormulario;
   /** Una acción de «Quitar» por producto (`quitarProductoDeFamiliaAccion` ya ligada), por el id del producto. */
   accionesDeQuitar: Readonly<Record<string, AccionDeFormulario>>;
+  /** Una acción de «Nombre dentro de la familia» por producto (`cambiarNombreEnLaFamiliaAccion` ya ligada), por el id del producto. */
+  accionesDeNombre: Readonly<Record<string, AccionDeFormulario>>;
 }>;
 
 /**
@@ -24,6 +26,7 @@ export function PantallaDeLaFamilia({
   ficha,
   accionDeInterruptores,
   accionesDeQuitar,
+  accionesDeNombre,
 }: PropsDePantallaDeLaFamilia) {
   return (
     <div className={estilos["raiz"]}>
@@ -36,7 +39,11 @@ export function PantallaDeLaFamilia({
         interruptores={ficha.interruptores}
         accion={accionDeInterruptores}
       />
-      <ListaDeMiembrosDeFamilia filas={ficha.miembros} acciones={accionesDeQuitar} />
+      <ListaDeMiembrosDeFamilia
+        filas={ficha.miembros}
+        acciones={accionesDeQuitar}
+        accionesDeNombre={accionesDeNombre}
+      />
       <div className={estilos["acciones"]}>
         {ficha.agregar === null ? null : (
           <EnlaceDeAccion href={ficha.agregar.href}>{ficha.agregar.texto}</EnlaceDeAccion>

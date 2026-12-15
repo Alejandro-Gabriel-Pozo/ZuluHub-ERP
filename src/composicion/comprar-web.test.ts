@@ -421,6 +421,7 @@ describe("cotizarLaFactura", () => {
     totalCalculado: "3630.00",
     totalSegunFactura: "3630.00",
     totalCoincide: true,
+    diferenciaDelTotal: { estado: "IGUAL", diferencia: "0.00", tope: "1.00", sobrante: "x" },
     sobrante: "x",
   };
   const montarCotizarFactura = (resultado: () => unknown) => {
@@ -454,6 +455,7 @@ describe("cotizarLaFactura", () => {
         totalCalculado: "3630.00",
         totalSegunFactura: "3630.00",
         totalCoincide: true,
+        diferenciaDelTotal: { estado: "IGUAL", diferencia: "0.00", tope: "1.00" },
       },
     });
     expect(llamadas).toStrictEqual([

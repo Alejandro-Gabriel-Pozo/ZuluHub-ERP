@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nonceDe, politicaDeContenido } from "./cabeceras";
+import { nonceDe, politicaDeContenido, RUTA_DEL_REPORTE_DE_CSP } from "./cabeceras";
 import {
   ENCABEZADO_DE_NONCE,
   HOST_DESCONOCIDO,
@@ -10,6 +10,7 @@ import {
   RUTAS_DE_SISTEMA,
   SUPERFICIES_SERVIBLES,
   decidirPuerta,
+  duenioParaIndexar,
   esRutaDeSistema,
   esRutaDelLogoDeLaCarta,
   hostDelPedido,
@@ -382,10 +383,10 @@ describe("decidirPuerta: /api solo en un host APP", () => {
   );
 });
 
-describe("rutas de sistema: el cron y la salud responden en cualquier host", () => {
-  const DE_SISTEMA = ["/api/trabajos/cron", "/api/salud"];
+describe("rutas de sistema: el cron, la salud y el reporte de CSP responden en cualquier host", () => {
+  const DE_SISTEMA = ["/api/trabajos/cron", "/api/salud", RUTA_DEL_REPORTE_DE_CSP];
 
-  it("la lista es cerrada y exacta: exactamente estas dos, congelada", () => {
+  it("la lista es cerrada y exacta: exactamente estas tres, congelada", () => {
     expect([...RUTAS_DE_SISTEMA]).toEqual(DE_SISTEMA);
     expect(Object.isFrozen(RUTAS_DE_SISTEMA)).toBe(true);
   });
@@ -407,6 +408,11 @@ describe("rutas de sistema: el cron y la salud responden en cualquier host", () 
     "/api/salud%2f",
     "/api/salud ",
     " /api/salud",
+    "/api/seguridad",
+    "/api/seguridad/reporte-csp/",
+    "/api/seguridad/reporte-csp/x",
+    "/api/seguridad/reporte-cspx",
+    "/API/seguridad/reporte-csp",
     "/",
     "",
   ])("esRutaDeSistema(%j)", (ruta) => {
@@ -537,22 +543,71 @@ describe("decidirPuerta: cabeceras de respuesta por superficie", () => {
     expect(d.encabezadosDeRespuesta["X-Robots-Tag"] === "noindex").toBe(noindex);
   });
 
+  const cartaDe = (tipo: "MARCA" | "EMPRESA"): EstadoDeLaResolucion => ({
+    tipo: "RESUELTA",
+    puerta: {
+      host: "carta.x.test",
+      superficie: "CARTA",
+      marcaId: "m1",
+      duenio: tipo === "MARCA" ? { tipo } : { tipo, empresaId: "e1" },
+      marca: { nombre: "Marca", tema: {}, hostDeApp: null },
+    },
+  });
+  const robots = (ruta: string, tipo: "MARCA" | "EMPRESA", produccion: boolean) =>
+    decidir(ruta, cartaDe(tipo), {}, produccion).encabezadosDeRespuesta["X-Robots-Tag"];
+
   it.each(["MARCA", "EMPRESA"] as const)(
-    "la carta de un host con dueño %s lleva noindex en producción (host compartido: nunca indexable)",
+    "la raíz de un host de carta con dueño %s lleva noindex en producción (redirige; nunca se indexa)",
     (tipo) => {
-      const estado: EstadoDeLaResolucion = {
-        tipo: "RESUELTA",
-        puerta: {
-          host: "carta.x.test",
-          superficie: "CARTA",
-          marcaId: "m1",
-          duenio: tipo === "MARCA" ? { tipo } : { tipo, empresaId: "e1" },
-          marca: { nombre: "Marca", tema: {}, hostDeApp: null },
-        },
-      };
-      expect(decidir("/", estado, {}, true).encabezadosDeRespuesta["X-Robots-Tag"]).toBe("noindex");
+      expect(robots("/", tipo, true)).toBe("noindex");
     },
   );
+
+  it("DEC-CAT-050: en el dominio propio (dueño EMPRESA) y en producción, la carta y el portal van sin noindex", () => {
+    expect(robots("/CODIGOdeVEINTIDOSletras", "EMPRESA", true)).toBeUndefined();
+    expect(robots("/los-miches", "EMPRESA", true)).toBeUndefined();
+    expect(robots("/portal/CODIGOdelPORTAL", "EMPRESA", true)).toBeUndefined();
+  });
+
+  const deMarcaDeUnaEmpresa: EstadoDeLaResolucion = {
+    tipo: "RESUELTA",
+    puerta: {
+      host: "carta.cliente.test",
+      superficie: "CARTA",
+      marcaId: "m1",
+      duenio: { tipo: "MARCA", empresaUnica: "e1" },
+      marca: { nombre: "Marca", tema: {}, hostDeApp: null },
+    },
+  };
+
+  it("DEC-CAT-051: el dominio de una marca de cliente con una sola empresa, en producción, deja la carta y el portal sin noindex", () => {
+    const robotsDe = (ruta: string, produccion: boolean) =>
+      decidir(ruta, deMarcaDeUnaEmpresa, {}, produccion).encabezadosDeRespuesta["X-Robots-Tag"];
+    expect(robotsDe("/CODIGOdeVEINTIDOSletras", true)).toBeUndefined();
+    expect(robotsDe("/portal/CODIGOdelPORTAL", true)).toBeUndefined();
+    // Violaciones inyectadas: fuera de producción, el producto y la raíz siguen cerrados.
+    expect(robotsDe("/CODIGOdeVEINTIDOSletras", false)).toBe("noindex");
+    expect(robotsDe("/CODIGOdeVEINTIDOSletras/milanesa-1a2b3c4d", true)).toBe("noindex");
+    expect(robotsDe("/", true)).toBe("noindex");
+  });
+
+  it("duenioParaIndexar: la empresa, la marca de una empresa y la marca (sin dato, cerrada)", () => {
+    expect(duenioParaIndexar({ tipo: "EMPRESA", empresaId: "e1" })).toBe("EMPRESA");
+    expect(duenioParaIndexar({ tipo: "MARCA", empresaUnica: "e1" })).toBe("MARCA_DE_UNA_EMPRESA");
+    expect(duenioParaIndexar({ tipo: "MARCA" })).toBe("MARCA");
+  });
+
+  it("violación inyectada: el host compartido, fuera de producción y el producto siguen con noindex", () => {
+    for (const ruta of ["/CODIGOdeVEINTIDOSletras", "/portal/CODIGOdelPORTAL"]) {
+      expect(robots(ruta, "MARCA", true), `compartido ${ruta}`).toBe("noindex");
+      expect(robots(ruta, "EMPRESA", false), `fuera de producción ${ruta}`).toBe("noindex");
+      expect(robots(ruta, "MARCA", false), `compartido fuera de producción ${ruta}`).toBe(
+        "noindex",
+      );
+    }
+    expect(robots("/CODIGOdeVEINTIDOSletras/milanesa-1a2b3c4d", "EMPRESA", true)).toBe("noindex");
+    expect(robots("/los-miches/milanesa-1a2b3c4d", "EMPRESA", true)).toBe("noindex");
+  });
 
   it("la neutra es noindex aun en producción, y toda respuesta trae las cabeceras de seguridad", () => {
     for (const d of [

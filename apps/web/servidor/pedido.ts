@@ -7,6 +7,7 @@ import { esIndexable, esNonceValido } from "../../../src/capacidades/experiencia
 import { pideAhorroDeDatos } from "../../../src/capacidades/experiencia/vidriera/modelos";
 import {
   ENCABEZADO_DE_NONCE,
+  duenioParaIndexar,
   hostDelPedido,
   type PuertaResuelta,
   type SuperficieServible,
@@ -47,7 +48,7 @@ export async function ahorroDeDatosDelPedido(): Promise<boolean> {
 
 /** ¿Se deja indexar lo que sirve esta puerta? La misma función que decide el encabezado `X-Robots-Tag` (`cabeceras.ts`): una sola regla. */
 export const puertaEsIndexable = (puerta: PuertaResuelta): boolean =>
-  esIndexable(puerta.superficie, despliegueEsProduccion(), puerta.duenio.tipo);
+  esIndexable(puerta.superficie, despliegueEsProduccion(), duenioParaIndexar(puerta.duenio));
 
 /** El `robots` de la etiqueta `<meta>` (respaldo del encabezado `X-Robots-Tag` de la puerta). */
 export function robotsDe(puerta: PuertaResuelta): NonNullable<Metadata["robots"]> {

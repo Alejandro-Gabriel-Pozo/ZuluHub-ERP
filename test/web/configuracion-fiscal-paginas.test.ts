@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SucursalElegida from "../../apps/web/servidor/sucursal-elegida";
 import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia/respuesta";
 import { err, ok } from "../../src/primitivas/resultado/resultado";
+import { delContenido } from "./contenido-de-la-pagina";
 
 /// <reference path="../../apps/web/ui/css-modules.d.ts" />
 
@@ -188,7 +189,7 @@ describe("la página «Configuración fiscal» (la lista de lo que falta)", () =
     expect(marcado).toContain('href="/configuracion-fiscal/puntos-de-venta"');
     expect(marcado).toContain('href="/configuracion-fiscal/certificado-de-arca"');
     expect(marcado).toMatch(/<a[^>]*>[^<]*<span[^>]*>Certificado de ARCA/);
-    expect(marcado.match(/<li>/g)).toHaveLength(3);
+    expect(delContenido(marcado).match(/<li>/g)).toHaveLength(3);
   });
 
   it("todo completo: ninguna fila lleva cartel", async () => {

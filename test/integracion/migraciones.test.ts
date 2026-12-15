@@ -152,6 +152,35 @@ describe.skipIf(base === null)("migraciones", () => {
         "0149_cerraduras_de_la_base.sql",
         "0150_invitacion_con_sucursal_activa.sql",
         "0151_parte_anonimizada_rechaza_altas.sql",
+        "0152_diferencia_de_jornada_cerrada.sql",
+        "0153_tope_de_consumidor_final.sql",
+        "0154_venta_sin_emision_base.sql",
+        "0155_tope_de_consumidor_final_v2.sql",
+        "0156_anulacion_de_pendiente_de_venta_cargada.sql",
+        "0157_vinculo_de_cobros_de_venta_cargada.sql",
+        "0158_tiques_y_factura_t_de_venta_cargada.sql",
+        "0159_nombre_en_la_familia.sql",
+        "0160_nombre_en_la_familia_para_la_carta.sql",
+        "0161_efectivo_desde_el_alta.sql",
+        "0163_forma_de_la_familia_en_la_carta.sql",
+        "0164_rol_de_plataforma_de_lectura.sql",
+        "0165_periodo_y_encuadre_en_el_renglon.sql",
+        "0166_importacion_de_comprobantes_de_arca.sql",
+        "0167_factura_t_tipos_de_comprobante.sql",
+        "0168_tipos_de_habitacion_y_habitaciones.sql",
+        "0169_familia_con_mayor_precio_primero.sql",
+        "0170_cambio_de_clase_vendible_reventa.sql",
+        "0171_figuras_del_salon.sql",
+        "0172_bloqueos_de_habitacion.sql",
+        "0173_estadias.sql",
+        "0174_producto_fuera_de_la_carta.sql",
+        "0175_armados_y_camas.sql",
+        "0176_reserva_cabecera.sql",
+        "0177_estadia_para_huesped_recurrente.sql",
+        "0178_estadia_cliente_y_anonimizacion.sql",
+        "0179_foto_de_producto.sql",
+        "0180_indices_brin_de_auditorias.sql",
+        "0181_combos.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -285,6 +314,35 @@ describe.skipIf(base === null)("migraciones", () => {
           "0149_cerraduras_de_la_base.sql",
           "0150_invitacion_con_sucursal_activa.sql",
           "0151_parte_anonimizada_rechaza_altas.sql",
+          "0152_diferencia_de_jornada_cerrada.sql",
+          "0153_tope_de_consumidor_final.sql",
+          "0154_venta_sin_emision_base.sql",
+          "0155_tope_de_consumidor_final_v2.sql",
+          "0156_anulacion_de_pendiente_de_venta_cargada.sql",
+          "0157_vinculo_de_cobros_de_venta_cargada.sql",
+          "0158_tiques_y_factura_t_de_venta_cargada.sql",
+          "0159_nombre_en_la_familia.sql",
+          "0160_nombre_en_la_familia_para_la_carta.sql",
+          "0161_efectivo_desde_el_alta.sql",
+          "0163_forma_de_la_familia_en_la_carta.sql",
+          "0164_rol_de_plataforma_de_lectura.sql",
+          "0165_periodo_y_encuadre_en_el_renglon.sql",
+          "0166_importacion_de_comprobantes_de_arca.sql",
+          "0167_factura_t_tipos_de_comprobante.sql",
+          "0168_tipos_de_habitacion_y_habitaciones.sql",
+          "0169_familia_con_mayor_precio_primero.sql",
+          "0170_cambio_de_clase_vendible_reventa.sql",
+          "0171_figuras_del_salon.sql",
+          "0172_bloqueos_de_habitacion.sql",
+          "0173_estadias.sql",
+          "0174_producto_fuera_de_la_carta.sql",
+          "0175_armados_y_camas.sql",
+          "0176_reserva_cabecera.sql",
+          "0177_estadia_para_huesped_recurrente.sql",
+          "0178_estadia_cliente_y_anonimizacion.sql",
+          "0179_foto_de_producto.sql",
+          "0180_indices_brin_de_auditorias.sql",
+          "0181_combos.sql",
         ],
       });
     } finally {
@@ -312,6 +370,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "pedernal_captacion",
         "pedernal_grupo",
         "pedernal_plataforma",
+        "pedernal_plataforma_lectura",
         "pedernal_publico",
         "pedernal_respaldo",
         "pedernal_trabajos",
@@ -524,6 +583,35 @@ describe.skipIf(base === null)("migraciones", () => {
         "0149_cerraduras_de_la_base.sql",
         "0150_invitacion_con_sucursal_activa.sql",
         "0151_parte_anonimizada_rechaza_altas.sql",
+        "0152_diferencia_de_jornada_cerrada.sql",
+        "0153_tope_de_consumidor_final.sql",
+        "0154_venta_sin_emision_base.sql",
+        "0155_tope_de_consumidor_final_v2.sql",
+        "0156_anulacion_de_pendiente_de_venta_cargada.sql",
+        "0157_vinculo_de_cobros_de_venta_cargada.sql",
+        "0158_tiques_y_factura_t_de_venta_cargada.sql",
+        "0159_nombre_en_la_familia.sql",
+        "0160_nombre_en_la_familia_para_la_carta.sql",
+        "0161_efectivo_desde_el_alta.sql",
+        "0163_forma_de_la_familia_en_la_carta.sql",
+        "0164_rol_de_plataforma_de_lectura.sql",
+        "0165_periodo_y_encuadre_en_el_renglon.sql",
+        "0166_importacion_de_comprobantes_de_arca.sql",
+        "0167_factura_t_tipos_de_comprobante.sql",
+        "0168_tipos_de_habitacion_y_habitaciones.sql",
+        "0169_familia_con_mayor_precio_primero.sql",
+        "0170_cambio_de_clase_vendible_reventa.sql",
+        "0171_figuras_del_salon.sql",
+        "0172_bloqueos_de_habitacion.sql",
+        "0173_estadias.sql",
+        "0174_producto_fuera_de_la_carta.sql",
+        "0175_armados_y_camas.sql",
+        "0176_reserva_cabecera.sql",
+        "0177_estadia_para_huesped_recurrente.sql",
+        "0178_estadia_cliente_y_anonimizacion.sql",
+        "0179_foto_de_producto.sql",
+        "0180_indices_brin_de_auditorias.sql",
+        "0181_combos.sql",
       ]);
     } finally {
       await aparte.destruir();
@@ -711,11 +799,11 @@ describe.skipIf(base === null)("migraciones", () => {
       await otraSesion.connect();
       await otraSesion.query("BEGIN");
       await otraSesion.query("LOCK TABLE bloqueada IN ACCESS EXCLUSIVE MODE");
-      const inicio = Date.now();
+      const inicio = performance.now();
       await expect(
         aplicarMigraciones(aparte.base.dueno, carpeta, { esperaDeBloqueoEnMs: 300 }),
       ).rejects.toMatchObject({ code: "55P03" });
-      expect(Date.now() - inicio).toBeLessThan(5000);
+      expect(performance.now() - inicio).toBeLessThan(5000);
       await otraSesion.query("ROLLBACK");
       // Sin el bloqueo ajeno, la misma migración se aplica (no quedó registrada a medias).
       expect((await aplicarMigraciones(aparte.base.dueno, carpeta)).aplicadas).toEqual([
@@ -733,11 +821,11 @@ describe.skipIf(base === null)("migraciones", () => {
     const aparte = await crearBaseAparte(base, { migrar: false });
     const carpeta = await carpetaTemporal({ "0001_lenta.sql": "select pg_sleep(10);" });
     try {
-      const inicio = Date.now();
+      const inicio = performance.now();
       await expect(
         aplicarMigraciones(aparte.base.dueno, carpeta, { duracionMaximaEnMs: 200 }),
       ).rejects.toMatchObject({ code: "57014" });
-      expect(Date.now() - inicio).toBeLessThan(5000);
+      expect(performance.now() - inicio).toBeLessThan(5000);
     } finally {
       await rm(carpeta, { recursive: true, force: true });
       await aparte.destruir();

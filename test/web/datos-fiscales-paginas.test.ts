@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SucursalElegida from "../../apps/web/servidor/sucursal-elegida";
 import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia/respuesta";
+import { delContenido } from "./contenido-de-la-pagina";
 
 /// <reference path="../../apps/web/ui/css-modules.d.ts" />
 
@@ -221,7 +222,7 @@ describe("la página «Datos fiscales» abre directo el formulario (D-88)", () =
     const t = texto(marcado);
     expect(t).toContain("No tenés permiso para hacer esto.");
     expect(t).not.toMatch(/SIN_PERMISO|CUIT|Distribuidora/);
-    expect(marcado).not.toMatch(/<form|<button|<input|<select/);
+    expect(delContenido(marcado)).not.toMatch(/<form|<button|<input|<select/);
     expect(redirigido.hacia).toEqual([]);
   });
 
@@ -233,6 +234,6 @@ describe("la página «Datos fiscales» abre directo el formulario (D-88)", () =
     const marcado = await html();
     expect(texto(marcado)).toContain("PD-ABC123");
     expect(texto(marcado)).not.toContain("ERROR_INTERNO");
-    expect(marcado).not.toMatch(/<button|<input/);
+    expect(delContenido(marcado)).not.toMatch(/<button|<input/);
   });
 });

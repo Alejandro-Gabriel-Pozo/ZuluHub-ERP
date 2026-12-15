@@ -17,38 +17,41 @@ type PropsDePagina = Readonly<{ params: Promise<{ id: string; linea: string }> }
 // servidor rechaza sin escribir. La clave de este intento la fija la página al abrirse.
 export default async function PaginaDeCorregirLaLinea({ params }: PropsDePagina) {
   const { id, linea } = await params;
-  return pantallaDeOperacion({ titulo: "compras.correccion.corregir" }, async ({ contexto }) => {
-    const textos = textosDeCompras();
-    const ficha = await cargarLaFichaDeCompra(contexto, id);
-    if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
-    const numero = /^\d{1,6}$/.test(linea) ? Number(linea) : null;
-    const delaLinea = ficha.dato.lineas.find((l) => l.numero === numero);
-    const acciones = await accionesDeLaCompra(contexto);
-    if (
-      delaLinea === undefined ||
-      numero === null ||
-      !acciones.corregir ||
-      ficha.dato.estado === "ANULADA" ||
-      delaLinea.importe === null
-    ) {
-      return <ErrorDelDetalle error={errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA")} />;
-    }
-    return conTitulo(
-      `${textos.corregir} · ${delaLinea.producto ?? "—"}`,
-      <FormularioDeCorregirLinea
-        accion={corregirLaLineaAccion.bind(
-          null,
-          ficha.dato.recepcionId,
-          numero,
-          delaLinea.correccionesVistas,
-          nuevaClaveDeCorreccion(),
-        )}
-        textos={{
-          precio: rotuloDelPrecio(delaLinea, textos),
-          motivo: textos.motivo,
-          corregir: textos.corregir,
-        }}
-      />,
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.correccion.corregir", actual: "compras" },
+    async ({ contexto }) => {
+      const textos = textosDeCompras();
+      const ficha = await cargarLaFichaDeCompra(contexto, id);
+      if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
+      const numero = /^\d{1,6}$/.test(linea) ? Number(linea) : null;
+      const delaLinea = ficha.dato.lineas.find((l) => l.numero === numero);
+      const acciones = await accionesDeLaCompra(contexto);
+      if (
+        delaLinea === undefined ||
+        numero === null ||
+        !acciones.corregir ||
+        ficha.dato.estado === "ANULADA" ||
+        delaLinea.importe === null
+      ) {
+        return <ErrorDelDetalle error={errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA")} />;
+      }
+      return conTitulo(
+        `${textos.corregir} · ${delaLinea.producto ?? "—"}`,
+        <FormularioDeCorregirLinea
+          accion={corregirLaLineaAccion.bind(
+            null,
+            ficha.dato.recepcionId,
+            numero,
+            delaLinea.correccionesVistas,
+            nuevaClaveDeCorreccion(),
+          )}
+          textos={{
+            precio: rotuloDelPrecio(delaLinea, textos),
+            motivo: textos.motivo,
+            corregir: textos.corregir,
+          }}
+        />,
+      );
+    },
+  );
 }

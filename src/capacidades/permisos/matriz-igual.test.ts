@@ -147,6 +147,7 @@ const MATRIZ_CONGELADA: readonly (readonly [string, readonly RolDeEmpresa[]])[] 
   ["mesas.desactivar", ["GERENTE", "ADMINISTRADOR"]],
   ["salidas_de_dinero.registrar", ["GERENTE", "ADMINISTRADOR"]],
   ["devoluciones.registrar", ["GERENTE", "ADMINISTRADOR"]],
+  ["ingresos_de_dinero.registrar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["salon.cambiar_mesa", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["salon.unir", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["salon.dividir", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
@@ -219,11 +220,54 @@ const MATRIZ_CONGELADA: readonly (readonly [string, readonly RolDeEmpresa[]])[] 
   ["cuenta_corriente.cargar_a_cuenta", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["cuenta_corriente.aprobar_exceso", ["GERENTE", "ADMINISTRADOR"]],
   ["cuenta_corriente.consultar_al_vender", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  // CVC-2a: comprobantes de venta cargados (módulo `venta_sin_emision`, DEC-CVC-018: supuesto conservador de la tabla del brief §6).
+  ["ventas_cargadas.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["ventas_cargadas.cargar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["ventas_cargadas.completar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["ventas_cargadas.vincular_cobros", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["ventas_cargadas.corregir", ["GERENTE", "ADMINISTRADOR"]],
+  ["ventas_cargadas.anular", ["GERENTE", "ADMINISTRADOR"]],
+  ["ventas_cargadas.importar", ["GERENTE", "ADMINISTRADOR"]],
+  ["ventas_cargadas.exportar", ["GERENTE", "ADMINISTRADOR"]],
+  ["ventas_cargadas.administrar_conceptos", ["GERENTE", "ADMINISTRADOR"]],
+  ["ventas_cargadas.administrar_puntos_de_venta", ["GERENTE", "ADMINISTRADOR"]],
+  // PR-1 de Reservas (SUPUESTO DEC-RES-014): el operador solo mira.
+  ["tipos_de_habitacion.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["tipos_de_habitacion.crear", ["GERENTE", "ADMINISTRADOR"]],
+  ["tipos_de_habitacion.editar", ["GERENTE", "ADMINISTRADOR"]],
+  ["tipos_de_habitacion.desactivar", ["GERENTE", "ADMINISTRADOR"]],
+  ["tipos_de_habitacion.reactivar", ["GERENTE", "ADMINISTRADOR"]],
+  ["habitaciones.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["habitaciones.crear", ["GERENTE", "ADMINISTRADOR"]],
+  ["habitaciones.editar", ["GERENTE", "ADMINISTRADOR"]],
+  ["habitaciones.dar_de_baja", ["GERENTE", "ADMINISTRADOR"]],
+  ["habitaciones.reactivar", ["GERENTE", "ADMINISTRADOR"]],
+  ["bloqueos.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["bloqueos.crear", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["bloqueos.levantar", ["GERENTE", "ADMINISTRADOR"]],
+  ["estadias.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["estadias.crear", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["estadias.editar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["estadias.reprogramar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["estadias.registrar_entrada", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["estadias.cancelar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["estadias.registrar_salida", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["estadias.marcar_no_show", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["armados.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["camas.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["armados.crear", ["GERENTE", "ADMINISTRADOR"]],
+  ["armados.editar", ["GERENTE", "ADMINISTRADOR"]],
+  ["armados.desactivar", ["GERENTE", "ADMINISTRADOR"]],
+  ["armados.reactivar", ["GERENTE", "ADMINISTRADOR"]],
+  ["camas.crear", ["GERENTE", "ADMINISTRADOR"]],
+  ["camas.editar", ["GERENTE", "ADMINISTRADOR"]],
+  ["camas.desactivar", ["GERENTE", "ADMINISTRADOR"]],
+  ["camas.reactivar", ["GERENTE", "ADMINISTRADOR"]],
 ];
 
 /** Cifras del congelado: filas, y cuántas acciones puede cada rol. */
-const FILAS = 201;
-const PUEDEN = { GERENTE: 201, ADMINISTRADOR: 176, OPERADOR: 72 } as const satisfies Record<
+const FILAS = 243;
+const PUEDEN = { GERENTE: 243, ADMINISTRADOR: 218, OPERADOR: 91 } as const satisfies Record<
   RolDeEmpresa,
   number
 >;
@@ -273,7 +317,7 @@ describe("la matriz de permisos de la empresa es idéntica a la congelada", () =
       }
     }
     expect(comparadas).toBe(FILAS * ROLES_DE_EMPRESA.length);
-    expect(comparadas).toBe(603);
+    expect(comparadas).toBe(729);
   });
 
   it("la tabla leída por rol es la misma", () => {
@@ -290,6 +334,8 @@ describe("el guard con las reglas reales decide como con la matriz congelada", (
     vidriera: { ...CATALOGO_DE_MODULOS.vidriera, estado: "disponible" },
     produccion: { ...CATALOGO_DE_MODULOS.produccion, estado: "disponible" },
     cuenta_corriente: { ...CATALOGO_DE_MODULOS.cuenta_corriente, estado: "disponible" },
+    venta_sin_emision: { ...CATALOGO_DE_MODULOS.venta_sin_emision, estado: "disponible" },
+    reservas: { ...CATALOGO_DE_MODULOS.reservas, estado: "disponible" },
   };
   const roles: readonly (RolDeEmpresa | null)[] = [...ROLES_DE_EMPRESA, null];
 

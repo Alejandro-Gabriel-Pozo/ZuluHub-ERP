@@ -247,9 +247,9 @@ const reglas = [
     from: { path: "^src/modulos/[^/]+/consultas/" },
     to: {
       path: "^src/modulos/[^/]+/dominio/",
-      // Únicas excepciones (funciones puras): en fiscal, el modelo de impresión (§B.7), la acreditación (D-16) y la vigencia (D-43); en caja, la anulación (e3 §3.10); en salón, el estado de la mesa (E7 §3.6) y la capacidad (suma de sillas y porcentaje de ocupación: la pantalla y el caso de uso leen la misma cuenta, no dos); en comandas, el papel y el estado del trabajo (E7 §3.5): una sola regla. Previene un botón o un papel distinto del caso. Chequeo: reglas.test.ts.
+      // Únicas excepciones (funciones puras): en fiscal, el modelo de impresión (§B.7), la acreditación (D-16) y la vigencia (D-43); en caja, la anulación (e3 §3.10); en salón, el estado de la mesa (E7 §3.6) y la capacidad (suma de sillas y porcentaje de ocupación: la pantalla y el caso de uso leen la misma cuenta, no dos); en comandas, el papel y el estado del trabajo (E7 §3.5); en reservas, la vigencia de hoy y la programada (PR-RES-1: el caso de uso decide con ella y la lista la muestra) y la cuenta de la disponibilidad por noche y por tipo (R4-lite: la consulta la muestra y el caso de uso de reservar, R2, va a decidir con la misma): una sola regla. Previene un botón o un papel distinto del caso. Chequeo: reglas.test.ts.
       pathNot:
-        "^src/modulos/(fiscal/dominio/(modelo-de-impresion|acreditacion|vigencia)|caja/dominio/anulacion|salon/dominio/(estado-de-mesa|capacidad)|comandas/dominio/(documento|impresion))\\.ts$",
+        "^src/modulos/(fiscal/dominio/(modelo-de-impresion|acreditacion|vigencia)|caja/dominio/anulacion|salon/dominio/(estado-de-mesa|capacidad)|comandas/dominio/(documento|impresion)|reservas/dominio/(vigencia|disponibilidad))\\.ts$",
     },
   },
   {
@@ -409,8 +409,8 @@ const reglas = [
     name: "arca-solo-en-su-adaptador",
     severity: "error",
     comment:
-      "pkijs, asn1js y fast-xml-parser (la firma CMS del pedido de acceso, el pedido y la lectura de certificados, y la lectura de las respuestas de ARCA) solo se importan en los adaptadores de ARCA y de certificados, src/adaptadores/arca y src/adaptadores/certificados (decisión 13 y D5; facturación §B.5.7). Ni el dominio, ni los casos de uso, ni las apps, ni otro adaptador.",
-    from: { path: "^(src|apps|scripts)/", pathNot: "^src/adaptadores/(arca|certificados)/" },
+      "pkijs, asn1js y fast-xml-parser (la firma CMS del pedido de acceso, el pedido y la lectura de certificados, y la lectura de las respuestas de ARCA) solo se importan en los adaptadores de ARCA y de certificados, src/adaptadores/arca y src/adaptadores/certificados (decisión 13 y D5; facturación §B.5.7), y fast-xml-parser además en el de planillas, src/adaptadores/xlsx (CVC-7a: el lector del .xlsx que baja el dueño de «Mis Comprobantes»: lee el XML interno con las mismas defensas, sin entidades). Ni el dominio, ni los casos de uso, ni las apps, ni otro adaptador.",
+    from: { path: "^(src|apps|scripts)/", pathNot: "^src/adaptadores/(arca|certificados|xlsx)/" },
     to: { path: "^(node_modules/)?(pkijs|asn1js|fast-xml-parser)(/|$)" },
   },
   {

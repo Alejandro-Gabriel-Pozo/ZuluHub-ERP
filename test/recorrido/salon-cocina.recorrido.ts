@@ -90,9 +90,9 @@ describe.skipIf(base === null)("recorrido de la cocina: de la mesa a «Comandas�
   it("sin impresora: el envío queda pendiente, la cocina lo ve en «Comandas» (con el menú) y «Imprimir» avisa que no hay impresora", async () => {
     await ir("/salon/mesas/nueva");
     await pagina.getByLabel("Número", { exact: true }).fill("7");
-    await pagina.getByLabel("Columna", { exact: true }).fill("3");
-    await pagina.getByLabel("Fila", { exact: true }).fill("2");
-    await pagina.getByLabel("Sillas", { exact: true }).fill("4");
+    await pagina.getByLabel(/^Columna/).fill("3");
+    await pagina.getByLabel(/^Fila/).fill("2");
+    await pagina.getByLabel(/^Sillas/).fill("4");
     await pagina.getByRole("button", { name: "Guardar" }).click();
     await pagina.waitForURL("**/salon/mesas");
     await espiar(false);

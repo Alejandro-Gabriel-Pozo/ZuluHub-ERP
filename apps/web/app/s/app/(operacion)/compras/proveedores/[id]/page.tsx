@@ -51,128 +51,136 @@ export default async function PaginaDeLaFichaDelProveedor({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return pantallaDeOperacion({ titulo: "compras.compra.compras" }, async ({ contexto }) => {
-    const respuesta = await cargarLaFichaDelProveedor(contexto, id);
-    if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
-    const ficha = respuesta.dato;
-    const cuenta = await cargarLoDeLaCuenta(contexto, ficha.parteId);
-    // Los saldos (Compras CP-5b): solo gerente y administrador, con alcance sobre todas las sucursales; sin eso `null` y la ficha sigue como estaba.
-    const saldos = await cargarLaCuentaParaLaFicha(contexto, ficha.parteId);
-    const textosDelSaldo = textosDeSaldos();
-    const ruta = rutaDeLaFichaDelProveedor(ficha.parteId);
-    return conTitulo(
-      ficha.nombre ?? "—",
-      <PantallaDeFichaDeProveedor
-        ficha={ficha}
-        permisos={await accionesDeLaFichaDelProveedor(contexto)}
-        textos={textosDeProveedor()}
-        cuenta={
-          cuenta === null && saldos === null ? undefined : (
-            <>
-              {saldos === null ? null : (
-                <SeccionDeSaldoDelProveedor
-                  cuenta={saldos.cuenta}
-                  textos={textosDelSaldo}
-                  ajustar={
-                    saldos.acciones.ajustar
-                      ? {
-                          accion: ajustarElSaldoAccion.bind(
+  return pantallaDeOperacion(
+    { titulo: "compras.compra.compras", actual: "proveedores" },
+    async ({ contexto }) => {
+      const respuesta = await cargarLaFichaDelProveedor(contexto, id);
+      if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
+      const ficha = respuesta.dato;
+      const cuenta = await cargarLoDeLaCuenta(contexto, ficha.parteId);
+      // Los saldos (Compras CP-5b): solo gerente y administrador, con alcance sobre todas las sucursales; sin eso `null` y la ficha sigue como estaba.
+      const saldos = await cargarLaCuentaParaLaFicha(contexto, ficha.parteId);
+      const textosDelSaldo = textosDeSaldos();
+      const ruta = rutaDeLaFichaDelProveedor(ficha.parteId);
+      return conTitulo(
+        ficha.nombre ?? "—",
+        <PantallaDeFichaDeProveedor
+          ficha={ficha}
+          permisos={await accionesDeLaFichaDelProveedor(contexto)}
+          textos={textosDeProveedor()}
+          cuenta={
+            cuenta === null && saldos === null ? undefined : (
+              <>
+                {saldos === null ? null : (
+                  <SeccionDeSaldoDelProveedor
+                    cuenta={saldos.cuenta}
+                    textos={textosDelSaldo}
+                    ajustar={
+                      saldos.acciones.ajustar
+                        ? {
+                            accion: ajustarElSaldoAccion.bind(
+                              null,
+                              ficha.parteId,
+                              nuevaClaveDeCuenta(),
+                              ruta,
+                            ),
+                            sucursales: saldos.sucursales,
+                          }
+                        : null
+                    }
+                  />
+                )}
+                {cuenta === null ? null : (
+                  <SeccionDeCuenta
+                    permisos={cuenta.permisos}
+                    pagos={cuenta.pagos}
+                    anticipos={cuenta.anticipos}
+                    facturas={facturasParaElegir(cuenta.facturas)}
+                    sucursales={cuenta.sucursales}
+                    cajas={cuenta.cajas}
+                    hoy={cuenta.hoy}
+                    acciones={{
+                      pagar: pagarACuentaAccion.bind(
+                        null,
+                        ficha.parteId,
+                        nuevaClaveDeCuenta(),
+                        ruta,
+                      ),
+                      anticipar: registrarElAnticipoAccion.bind(
+                        null,
+                        ficha.parteId,
+                        nuevaClaveDeCuenta(),
+                        ruta,
+                      ),
+                      anularPago: (pagoId) =>
+                        anularElPagoACuentaAccion.bind(null, pagoId, nuevaClaveDeCuenta(), ruta),
+                      aplicarDesdeElAnticipo: (pagoId) =>
+                        aplicarDesdeElAnticipoAccion.bind(null, pagoId, nuevaClaveDeCuenta(), ruta),
+                      anularRetencion: (retencionId) =>
+                        anularLaRetencionAccion.bind(null, retencionId, nuevaClaveDeCuenta(), ruta),
+                    }}
+                    textos={textosDeCuenta()}
+                    recuperar={
+                      saldos !== null &&
+                      saldos.acciones.recuperar &&
+                      saldos.cuenta.creditosReintegrables.length > 0 ? (
+                        <HojaDeRecuperarSaldo
+                          accion={recuperarSaldoAccion.bind(
                             null,
                             ficha.parteId,
                             nuevaClaveDeCuenta(),
                             ruta,
-                          ),
-                          sucursales: saldos.sucursales,
-                        }
-                      : null
-                  }
-                />
-              )}
-              {cuenta === null ? null : (
-                <SeccionDeCuenta
-                  permisos={cuenta.permisos}
-                  pagos={cuenta.pagos}
-                  anticipos={cuenta.anticipos}
-                  facturas={facturasParaElegir(cuenta.facturas)}
-                  sucursales={cuenta.sucursales}
-                  cajas={cuenta.cajas}
-                  hoy={cuenta.hoy}
-                  acciones={{
-                    pagar: pagarACuentaAccion.bind(null, ficha.parteId, nuevaClaveDeCuenta(), ruta),
-                    anticipar: registrarElAnticipoAccion.bind(
-                      null,
-                      ficha.parteId,
-                      nuevaClaveDeCuenta(),
-                      ruta,
-                    ),
-                    anularPago: (pagoId) =>
-                      anularElPagoACuentaAccion.bind(null, pagoId, nuevaClaveDeCuenta(), ruta),
-                    aplicarDesdeElAnticipo: (pagoId) =>
-                      aplicarDesdeElAnticipoAccion.bind(null, pagoId, nuevaClaveDeCuenta(), ruta),
-                    anularRetencion: (retencionId) =>
-                      anularLaRetencionAccion.bind(null, retencionId, nuevaClaveDeCuenta(), ruta),
-                  }}
-                  textos={textosDeCuenta()}
-                  recuperar={
-                    saldos !== null &&
-                    saldos.acciones.recuperar &&
-                    saldos.cuenta.creditosReintegrables.length > 0 ? (
-                      <HojaDeRecuperarSaldo
-                        accion={recuperarSaldoAccion.bind(
-                          null,
-                          ficha.parteId,
-                          nuevaClaveDeCuenta(),
-                          ruta,
-                        )}
-                        creditos={saldos.cuenta.creditosReintegrables}
-                        cajas={cuenta.cajas}
-                        hoy={saldos.cuenta.alDia}
-                        textos={textosDelSaldo}
-                      />
-                    ) : null
-                  }
-                />
-              )}
-              {saldos === null ? null : (
-                <SeccionDeEstadoDeCuenta
-                  cuenta={saldos.cuenta}
-                  textos={textosDelSaldo}
-                  nombresDeSucursales={saldos.nombresDeSucursales}
-                  anularAjuste={
-                    saldos.acciones.ajustar
-                      ? (ajusteId) =>
-                          anularElAjusteAccion.bind(null, ajusteId, nuevaClaveDeCuenta(), ruta)
-                      : null
-                  }
-                  anularReintegro={
-                    saldos.acciones.anularReintegro
-                      ? (reintegroId) =>
-                          anularElReintegroAccion.bind(
-                            null,
-                            reintegroId,
-                            nuevaClaveDeCuenta(),
-                            ruta,
-                          )
-                      : null
-                  }
-                />
-              )}
-            </>
-          )
-        }
-        acciones={{
-          agregarPuntoDeVenta: agregarPuntoDeVentaAccion.bind(null, ficha.parteId),
-          pedirPuntoDeVenta: pedirPuntoDeVentaAccion.bind(null, ficha.parteId),
-          agregarComprobante: agregarComprobanteAccion.bind(null, ficha.parteId),
-          pedirComprobante: pedirComprobanteAccion.bind(null, ficha.parteId),
-          dejarDeUsarPuntoDeVenta: (numero) =>
-            dejarDeUsarPuntoDeVentaAccion.bind(null, ficha.parteId, numero),
-          dejarDeUsarComprobante: (tipo) =>
-            dejarDeUsarComprobanteAccion.bind(null, ficha.parteId, tipo),
-          resolverPedido: (pedidoId, decision) =>
-            resolverPedidoAccion.bind(null, pedidoId, decision),
-        }}
-      />,
-    );
-  });
+                          )}
+                          creditos={saldos.cuenta.creditosReintegrables}
+                          cajas={cuenta.cajas}
+                          hoy={saldos.cuenta.alDia}
+                          textos={textosDelSaldo}
+                        />
+                      ) : null
+                    }
+                  />
+                )}
+                {saldos === null ? null : (
+                  <SeccionDeEstadoDeCuenta
+                    cuenta={saldos.cuenta}
+                    textos={textosDelSaldo}
+                    nombresDeSucursales={saldos.nombresDeSucursales}
+                    anularAjuste={
+                      saldos.acciones.ajustar
+                        ? (ajusteId) =>
+                            anularElAjusteAccion.bind(null, ajusteId, nuevaClaveDeCuenta(), ruta)
+                        : null
+                    }
+                    anularReintegro={
+                      saldos.acciones.anularReintegro
+                        ? (reintegroId) =>
+                            anularElReintegroAccion.bind(
+                              null,
+                              reintegroId,
+                              nuevaClaveDeCuenta(),
+                              ruta,
+                            )
+                        : null
+                    }
+                  />
+                )}
+              </>
+            )
+          }
+          acciones={{
+            agregarPuntoDeVenta: agregarPuntoDeVentaAccion.bind(null, ficha.parteId),
+            pedirPuntoDeVenta: pedirPuntoDeVentaAccion.bind(null, ficha.parteId),
+            agregarComprobante: agregarComprobanteAccion.bind(null, ficha.parteId),
+            pedirComprobante: pedirComprobanteAccion.bind(null, ficha.parteId),
+            dejarDeUsarPuntoDeVenta: (numero) =>
+              dejarDeUsarPuntoDeVentaAccion.bind(null, ficha.parteId, numero),
+            dejarDeUsarComprobante: (tipo) =>
+              dejarDeUsarComprobanteAccion.bind(null, ficha.parteId, tipo),
+            resolverPedido: (pedidoId, decision) =>
+              resolverPedidoAccion.bind(null, pedidoId, decision),
+          }}
+        />,
+      );
+    },
+  );
 }

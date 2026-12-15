@@ -27,6 +27,7 @@ export type PropsDeBloqueDeSalidaDeDinero = Readonly<{
   categorias: readonly string[];
   categoriasConRubro: readonly string[];
   rubros: readonly OpcionDeImputacion[] | null;
+  puedeAdministrarRubros: boolean;
   sucursales: readonly OpcionDeImputacion[];
   sucursalDeLaCajaId: string;
   acciones: AccionesDeSalidaDeDinero;
@@ -49,6 +50,7 @@ export function BloqueDeSalidaDeDinero({
   categorias,
   categoriasConRubro,
   rubros,
+  puedeAdministrarRubros,
   sucursales,
   sucursalDeLaCajaId,
   acciones,
@@ -66,6 +68,7 @@ export function BloqueDeSalidaDeDinero({
           categorias={categorias}
           categoriasConRubro={categoriasConRubro}
           rubros={rubros}
+          puedeAdministrarRubros={puedeAdministrarRubros}
           sucursales={sucursales}
           sucursalDeLaCajaId={sucursalDeLaCajaId}
           registrar={acciones.registrar}

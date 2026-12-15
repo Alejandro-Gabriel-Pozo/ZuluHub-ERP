@@ -11,7 +11,6 @@ import {
   fraccionesOfrecidas,
   nombreDeLaUnidad,
   precioDeLaTarjeta,
-  productosVisibles,
   rotuloDeFraccion,
   sePuedeAgregar,
   sumarCantidades,
@@ -20,6 +19,7 @@ import {
   tieneOpciones,
   type ProductoDeLaVenta,
 } from "../../apps/web/ui/plantillas/venta/modelo-de-venta-rapida";
+import { productosVisibles } from "../../apps/web/ui/plantillas/venta/modelo-de-familias-en-el-pos";
 import {
   agregarALaCuenta,
   cambiarCantidad,
@@ -43,6 +43,9 @@ const producto = (parcial: Partial<ProductoDeLaVenta> = {}): ProductoDeLaVenta =
   precio: { tipo: "BASE", importe: "800.00" },
   variante: null,
   grupos: [],
+  familia: null,
+  nombreEnLaFamilia: null,
+  posicionEnLaFamilia: null,
   ...parcial,
 });
 

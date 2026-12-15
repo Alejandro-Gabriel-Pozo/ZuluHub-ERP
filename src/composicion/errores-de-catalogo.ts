@@ -35,6 +35,11 @@ const CON_TEXTO_PROPIO: Readonly<Record<string, ErrorConTexto>> = {
   SECCION_DUPLICADA: { codigo: "CATALOGO_SECCION_REPETIDA", campo: "nombre" },
   // Familias de productos: el texto «Ya existe una familia con ese nombre» se suma por delegación (DEC-CAT-010), igual que el de las secciones.
   FAMILIA_DUPLICADA: { codigo: "CATALOGO_FAMILIA_REPETIDA", campo: "nombre" },
+  // Nombre dentro de la familia (FAM-1; texto aceptado por delegación, fila 173, 10/12/2026): el que ya usa otro producto de la familia; el nombre inválido y lo demás: el genérico.
+  NOMBRE_EN_FAMILIA_REPETIDO: {
+    codigo: "CATALOGO_NOMBRE_EN_FAMILIA_REPETIDO",
+    campo: "nombreEnLaFamilia",
+  },
   CODIGO_DE_BARRAS_INVALIDO: {
     codigo: "CATALOGO_CODIGO_DE_BARRAS_INVALIDO",
     campo: "codigoDeBarras",

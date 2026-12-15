@@ -38,6 +38,8 @@ const ficha = (cambios: Partial<FichaDeLaPantalla> = {}): FichaDeLaPantalla => (
     { id: SECCION, nombre: "Minutas" },
     { id: "otra", nombre: "Bebidas" },
   ],
+  foto: null,
+  fotoVisible: true,
   ...cambios,
 });
 
@@ -299,5 +301,16 @@ describe("el tilde «Se controla el stock»", () => {
     expect(
       armarLaFicha(ficha({ admiteControlDeStock: false })).confirmacionDelControlDeStock,
     ).toBeNull();
+  });
+
+  it("una reventa no menciona la receta: su aviso al activar es solo la primera frase (H9)", () => {
+    const reventa = armarLaFicha(ficha({ admiteControlDeStock: true, claseDeUso: "REVENTA" }));
+    expect(reventa.confirmacionDelControlDeStock?.activar).toBe(
+      "Cada venta descuenta stock y avisa si va a quedar en negativo.",
+    );
+    const materia = armarLaFicha(
+      ficha({ admiteControlDeStock: true, claseDeUso: "MATERIA_PRIMA" }),
+    );
+    expect(materia.confirmacionDelControlDeStock?.activar).toContain("falta receta");
   });
 });

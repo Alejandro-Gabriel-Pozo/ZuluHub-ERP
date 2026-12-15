@@ -4,11 +4,12 @@ import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
 import { crearDominio } from "../integracion/marcas-apoyo";
 import { levantarFachadaHttps, type FachadaHttps } from "./apoyo/fachada-https";
 import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+import { abrirElMenuLateral } from "./apoyo/menu";
 
 /**
  * EL MODELO Y EL MENSAJE DE PORTADA DE «CARTA EN LÍNEA» (DEC-CAT-004), de punta a punta en la app REAL construida y como lo haría el gerente: entra por el menú a
- * «Carta en línea», escribe el nombre y el mensaje de portada, elige «Libro», guarda, la pone en línea y MIRA la carta pública (el celular ve el libro con su mensaje);
- * vuelve a «Lista», guarda y la carta pública es la lista de siempre. Sin la función del plan «vidriera_modelo_libro», elegir «Libro» no guarda nada (error genérico).
+ * «Carta en línea», escribe el nombre y el mensaje de portada, elige «Libro», guarda, la pone en línea (con su confirmación, DEC-CAT-047) y MIRA la carta pública (el celular ve el libro con su mensaje);
+ * vuelve a «Lista», guarda y la carta pública es la lista de siempre; al final la saca de línea (cancelar primero no la saca). Sin la función del plan «vidriera_modelo_libro», elegir «Libro» no guarda nada (error genérico).
  */
 const base = inject("baseDePruebas");
 const interruptor = { tipo: "INTERRUPTOR", encendida: true };
@@ -36,9 +37,9 @@ describe.skipIf(base === null)("recorrido del modelo y el mensaje de portada de 
     await contexto.addCookies([...mundo.cookies]);
     const pagina = await contexto.newPage();
     await pagina.goto(`${mundo.url}/`);
-    const entrada = pagina
-      .getByRole("navigation", { name: "Navegación principal" })
-      .locator('a[href="/catalogo/carta-en-linea"]');
+    const entrada = (await abrirElMenuLateral(pagina)).locator(
+      'a[href="/catalogo/carta-en-linea"]',
+    );
     await entrada.waitFor({ state: "attached" });
     await entrada.dispatchEvent("click");
     await pagina.waitForURL(/\/catalogo\/carta-en-linea$/);
@@ -51,9 +52,11 @@ describe.skipIf(base === null)("recorrido del modelo y el mensaje de portada de 
         modelo: string;
         mensaje_de_portada: string | null;
         codigo: string;
-      }>("select modelo, mensaje_de_portada, codigo from carta_publica where empresa_id = $1", [
-        mundo.empresa,
-      ])
+        estado: string;
+      }>(
+        "select modelo, mensaje_de_portada, codigo, estado from carta_publica where empresa_id = $1",
+        [mundo.empresa],
+      )
     ).rows;
 
   it("entrando por el menú: elegir «Libro» con mensaje, ponerla en línea y ver el libro en la carta pública; volver a «Lista» y ver la lista", async () => {
@@ -99,8 +102,17 @@ describe.skipIf(base === null)("recorrido del modelo y el mensaje de portada de 
       await pagina.getByRole("radio", { name: "Libro" }).check();
       await pagina.getByRole("button", { name: "Guardar" }).click();
       await pagina.getByText("Fuera de línea", { exact: true }).waitFor();
+      // DEC-CAT-047: poner en línea pide confirmación; «Cancelar» no manda nada.
+      const hoja = pagina.getByRole("dialog");
       await pagina.getByRole("button", { name: "Poner en línea" }).click();
+      await hoja.getByRole("heading", { name: "¿Poner la carta en línea?" }).waitFor();
+      await hoja.getByRole("button", { name: "Cancelar" }).click();
+      await hoja.waitFor({ state: "hidden" });
+      expect((await filas(mundo))[0]?.estado).toBe("FUERA_DE_LINEA");
+      await pagina.getByRole("button", { name: "Poner en línea" }).click();
+      await hoja.getByRole("button", { name: "Poner en línea" }).click();
       await pagina.getByText("En línea", { exact: true }).first().waitFor();
+      await hoja.waitFor({ state: "hidden" });
       const [guardada] = await filas(mundo);
       expect(guardada).toMatchObject({
         modelo: "LIBRO",
@@ -135,6 +147,17 @@ describe.skipIf(base === null)("recorrido del modelo y el mensaje de portada de 
       await publica.getByText("Milanesa a la napolitana").first().waitFor();
       expect(await publica.getByRole("button", { name: "Siguiente" }).count()).toBe(0);
       expect((await filas(mundo))[0]?.modelo).toBe("LISTA");
+
+      // Sacarla de línea también pide confirmación (con el aviso del QR): «Cancelar» la deja en línea y confirmar la saca.
+      await pagina.getByRole("button", { name: "Sacar de línea" }).click();
+      await hoja.getByText("Quien escanee el QR no la va a ver.").waitFor();
+      await hoja.getByRole("button", { name: "Cancelar" }).click();
+      await hoja.waitFor({ state: "hidden" });
+      expect((await filas(mundo))[0]?.estado).toBe("EN_LINEA");
+      await pagina.getByRole("button", { name: "Sacar de línea" }).click();
+      await hoja.getByRole("button", { name: "Sacar de línea" }).click();
+      await pagina.getByText("Fuera de línea", { exact: true }).waitFor();
+      expect((await filas(mundo))[0]?.estado).toBe("FUERA_DE_LINEA");
     } finally {
       await mundo.cerrar();
     }

@@ -13,9 +13,11 @@ const FAMILIA: FamiliaParaLaPantalla = {
   version: 4,
   agruparEnCarta: true,
   agruparEnPos: false,
+  formaElegida: null,
+  mayorPrecioPrimero: false,
   miembros: [
-    { productoId: "p-1", nombre: "Cortado", activo: true },
-    { productoId: "p-2", nombre: "Lágrima", activo: false },
+    { productoId: "p-1", nombre: "Cortado", nombreEnLaFamilia: null, activo: true },
+    { productoId: "p-2", nombre: "Lágrima", nombreEnLaFamilia: "Chico", activo: false },
   ],
 };
 
@@ -23,6 +25,22 @@ describe("las direcciones de la familia", () => {
   it("la ficha y agregar cuelgan de la lista", () => {
     expect(rutaDeLaFamilia("f-1")).toBe("/catalogo/familias/f-1");
     expect(rutaDeAgregarAFamilia("f-1")).toBe("/catalogo/familias/f-1/agregar");
+  });
+});
+
+describe("el nombre dentro de la familia en la ficha", () => {
+  it("sin nombre corto se ve el completo y el campo sale vacío; con nombre corto se ve ese y debajo «Nombre completo: …»", () => {
+    const [sin, con] = armarLaFichaDeFamilia(FAMILIA, true).miembros;
+    expect(sin).toMatchObject({ nombre: "Cortado", nombreCompleto: null });
+    expect(sin?.nombreEnLaFamilia).toEqual({
+      etiqueta: "Nombre dentro de la familia",
+      ayuda:
+        "Es lo que se ve dentro de la familia, en la carta y en el POS. Si lo dejás vacío, se ve el nombre completo.",
+      valorInicial: "",
+      guardar: "Guardar",
+    });
+    expect(con).toMatchObject({ nombre: "Chico", nombreCompleto: "Nombre completo: Lágrima" });
+    expect(con?.nombreEnLaFamilia.valorInicial).toBe("Chico");
   });
 });
 
@@ -37,6 +55,7 @@ describe("armarLaFichaDeFamilia", () => {
       interruptores: {
         carta: { etiqueta: "Agrupar en la carta", marcada: true },
         pos: { etiqueta: "Agrupar en el POS", marcada: false },
+        mayorPrecio: { etiqueta: "Mayor precio primero", marcada: false },
         guardar: "Guardar",
         puede: true,
       },
@@ -44,7 +63,7 @@ describe("armarLaFichaDeFamilia", () => {
     });
     expect(ficha.miembros.map((m) => [m.nombre, m.marca, m.puede])).toEqual([
       ["Cortado", null, true],
-      ["Lágrima", "Desactivado", true],
+      ["Chico", "Desactivado", true],
     ]);
     expect(ficha.miembros[0]).toMatchObject({
       quitar: "Quitar",
@@ -52,6 +71,31 @@ describe("armarLaFichaDeFamilia", () => {
       siQuitar: "Sí, quitar",
       noQuitar: "No",
     });
+  });
+
+  it("el selector de forma trae las tres opciones con los nombres del dueño y ninguna marcada mientras nadie eligió", () => {
+    const { forma } = armarLaFichaDeFamilia(FAMILIA, true).interruptores;
+    expect(forma).toEqual({
+      rotulo: "Cómo se muestra en la carta",
+      opciones: [
+        { id: "DESCRIPCION", etiqueta: "Descripción" },
+        { id: "TABLA", etiqueta: "Tabla" },
+        { id: "EN_FILA", etiqueta: "En fila" },
+      ],
+      elegida: null,
+    });
+    expect(
+      armarLaFichaDeFamilia({ ...FAMILIA, formaElegida: "TABLA" }, true).interruptores.forma
+        .elegida,
+    ).toBe("TABLA");
+  });
+
+  it("«Mayor precio primero» refleja el estado de la familia: apagado por defecto, marcado cuando está encendido", () => {
+    expect(armarLaFichaDeFamilia(FAMILIA, true).interruptores.mayorPrecio.marcada).toBe(false);
+    expect(
+      armarLaFichaDeFamilia({ ...FAMILIA, mayorPrecioPrimero: true }, true).interruptores
+        .mayorPrecio,
+    ).toEqual({ etiqueta: "Mayor precio primero", marcada: true });
   });
 
   it("una familia desactivada lleva su marca", () => {

@@ -23,7 +23,7 @@ export type PropsDePantallaDeListaDeProductos = Readonly<{
 
 /**
  * La lista de productos (A1, T1; maqueta `productos.html`, 12/11/2026), solo lectura: los filtros y una tarjeta por producto, también los desactivados. Cada tarjeta dice el
- * nombre, su marca de estado, «clase · sección» («clase · —» si se vende y no tiene sección; solo la clase si no se vende) y el precio. «Nuevo producto» (al final, como el pie de la maqueta) solo si llega armado, es decir, si la persona puede crear. El nombre enlaza a la ficha del producto (`/catalogo/productos/[id]`; sin él solo se llegaba por la redirección al crear); sin «Ocultar» acá: es de otro tramo. Una lista vacía dice «Sin resultados» (aviso informativo, el mismo patrón del listado de comprobantes). Una sola lista de tarjetas en celular y escritorio. Sin textos propios: todos llegan resueltos. El `h1` lo pone el armazón.
+ * nombre, su marca de estado, «clase · sección» («clase · —» si se vende y no tiene sección; solo la clase si no se vende) y el precio. «Nuevo producto» (arriba de los filtros, a la vista sin bajar por la lista) solo si llega armado, es decir, si la persona puede crear. El nombre enlaza a la ficha del producto (`/catalogo/productos/[id]`; sin él solo se llegaba por la redirección al crear); sin «Ocultar» acá: es de otro tramo. Una lista vacía dice «Sin resultados» (aviso informativo, el mismo patrón del listado de comprobantes). Una sola lista de tarjetas en celular y escritorio. Sin textos propios: todos llegan resueltos. El `h1` lo pone el armazón.
  */
 export function PantallaDeListaDeProductos({
   filtros,
@@ -35,6 +35,16 @@ export function PantallaDeListaDeProductos({
 }: PropsDePantallaDeListaDeProductos) {
   return (
     <div className={estilos["raiz"]}>
+      {nuevo === null ? null : (
+        <div>
+          <EnlaceDeAccion href={nuevo.href}>{nuevo.texto}</EnlaceDeAccion>
+        </div>
+      )}
+      {cargaRapida === null ? null : (
+        <div>
+          <EnlaceDeAccion href={cargaRapida.href}>{cargaRapida.texto}</EnlaceDeAccion>
+        </div>
+      )}
       {/* La `key` reinicia los campos cuando cambian los filtros de la dirección. */}
       <FormularioDeFiltrosDeProductos
         key={direccionDeLaLista(filtros.valores, null)}
@@ -86,16 +96,6 @@ export function PantallaDeListaDeProductos({
             </a>
           )}
         </>
-      )}
-      {nuevo === null ? null : (
-        <div>
-          <EnlaceDeAccion href={nuevo.href}>{nuevo.texto}</EnlaceDeAccion>
-        </div>
-      )}
-      {cargaRapida === null ? null : (
-        <div>
-          <EnlaceDeAccion href={cargaRapida.href}>{cargaRapida.texto}</EnlaceDeAccion>
-        </div>
       )}
     </div>
   );

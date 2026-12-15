@@ -62,12 +62,20 @@ vi.mock("../../apps/web/servidor/sesion", () => ({
 const ID = "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b";
 const RUTA = "../../apps/web/app/s/app/(operacion)/catalogo/productos/[id]/precios/page";
 const cargar = (): Promise<{
-  default: (p: { params: Promise<{ id: string }> }) => Promise<unknown>;
+  default: (p: {
+    params: Promise<{ id: string }>;
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+  }) => Promise<unknown>;
 }> => import(/* @vite-ignore */ RUTA);
 
-const html = async (id = ID) => {
+const html = async (id = ID, direccion: Record<string, string | string[] | undefined> = {}) => {
   const { default: Pagina } = await cargar();
-  return renderToStaticMarkup((await Pagina({ params: Promise.resolve({ id }) })) as ReactNode);
+  return renderToStaticMarkup(
+    (await Pagina({
+      params: Promise.resolve({ id }),
+      searchParams: Promise.resolve(direccion),
+    })) as ReactNode,
+  );
 };
 const texto = async (id?: string) => (await html(id)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
@@ -94,6 +102,19 @@ describe("la página de los precios de un producto", () => {
     mundo.llamadas = [];
     responde({ ok: true, dato: PRECIOS });
     puede(["productos.ver", "productos.cambiar_precio"]);
+  });
+
+  it("los precios: con ?guardado=1 se ve «Guardado» UNA vez, como aviso de estado; sin la marca o con cualquier otro valor no se ve nada", async () => {
+    const con = await html(ID, { guardado: "1" });
+    expect(con.match(/Guardado/g)).toHaveLength(1);
+    expect(con).toMatch(/role="status"[^>]*>(?:(?!<\/div>).)*Guardado/s);
+    for (const valor of [undefined, "", "0", "2", "true", "uno", ["1", "1"], ["1"]]) {
+      const sin = await html(ID, { guardado: valor });
+      expect(sin).not.toContain("Guardado");
+    }
+    expect(await html(ID, {})).not.toContain("Guardado");
+    // El resto de la pantalla no cambia por la marca (el botón «Guardar» sigue, una vez).
+    expect((con.match(/>Guardar</g) ?? []).length).toBe(1);
   });
 
   it("un solo h1, el nombre del producto; el precio, la vigencia, el historial y «Guardar», en el orden de la maqueta", async () => {

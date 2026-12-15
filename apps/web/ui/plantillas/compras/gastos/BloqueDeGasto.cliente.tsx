@@ -10,6 +10,7 @@ import { Selector } from "../../../componentes/Selector";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { Texto } from "../../../primitivas/Texto";
 import { CamposDePercepciones } from "../CamposDePercepciones.cliente";
+import { CampoDelMotivoDeLaDiferencia } from "../CampoDelMotivoDeLaDiferencia.cliente";
 import {
   conElPeriodoElegido,
   conLaFechaDelComprobante,
@@ -25,6 +26,7 @@ import type { TextosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
 import {
   SIN_SUCURSAL,
   conRenglon,
+  huellaDelGasto,
   idSiguienteDeRenglon,
   renglonDeGastoNuevo,
   type GastoEscrito,
@@ -42,6 +44,8 @@ export type PropsDeBloqueDeGasto = Readonly<{
   sucursales: readonly SucursalParaElegir[];
   /** Las cuentas que hizo el servidor con lo escrito (`cotizarGasto`); `null` mientras falta algo. La pantalla no suma ni redondea. */
   cuentas: FacturaCotizada | null;
+  /** El servidor rechazó el último intento por falta del motivo de la diferencia con el total del papel (COM-02b): el campo aparece aunque la cotización todavía no lo avise. */
+  pideElMotivo?: boolean;
   /** El proveedor elegido todavía no tiene CUIT: el primer gasto lo pide acá y queda guardado en su ficha. */
   pideCuit: boolean;
   textos: TextosDeNuevaCompra;
@@ -62,6 +66,7 @@ export function BloqueDeGasto({
   rubros,
   sucursales,
   cuentas,
+  pideElMotivo = false,
   pideCuit,
   textos,
   deGastos,
@@ -256,6 +261,17 @@ export function BloqueDeGasto({
         {cuentas === null ? null : (
           <Texto>{cuentas.totalCoincide ? textos.totalCoincide : textos.totalNoCoincide}</Texto>
         )}
+        <CampoDelMotivoDeLaDiferencia
+          motivo={gasto.motivo}
+          huella={huellaDelGasto(gasto)}
+          estado={cuentas?.diferenciaDelTotal.estado ?? null}
+          pideElServidor={pideElMotivo}
+          alCambiar={(motivo) => {
+            cambiar({ motivo });
+          }}
+          etiqueta={textos.motivoDeLaDiferencia}
+          textoDelRechazo={textos.motivoDeLaDiferenciaRequerido}
+        />
       </fieldset>
       <fieldset className={estilos["remito"]} disabled={deshabilitado}>
         <legend>{deGastos.porcentaje}</legend>

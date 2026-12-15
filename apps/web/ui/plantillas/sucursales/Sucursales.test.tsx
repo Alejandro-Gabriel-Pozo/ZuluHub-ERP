@@ -86,7 +86,7 @@ describe("PantallaDeListaDeSucursales", () => {
     await expect.element(page.getByText("Casa Central")).toBeVisible();
     await expect.element(page.getByText("Desactivado")).toBeVisible();
     expect(page.getByRole("link", { name: "Nueva sucursal" }).elements()).toHaveLength(0);
-    expect(page.getByRole("button").elements()).toHaveLength(0);
+    expect(page.getByRole("main").getByRole("button").elements()).toHaveLength(0);
   });
 
   it("solo con permiso de desactivar sale «Desactivar» y no «Reactivar», y al revés", () => {

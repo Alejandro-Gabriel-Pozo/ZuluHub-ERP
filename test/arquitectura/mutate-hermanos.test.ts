@@ -288,7 +288,7 @@ describe("el repositorio real", () => {
     ).toEqual([]);
   });
 
-  it("la lista no crece en silencio: 6 hermanos y 1 carga no estática (subirlo es editar esta prueba)", () => {
+  it("la lista no crece en silencio: 7 hermanos y 1 carga no estática (subirlo es editar esta prueba)", () => {
     expect(lista.hermanosSinMutar.map((p) => p.archivo)).toEqual([
       "arquitectura/contratos/contratos.cjs",
       "src/adaptadores/arca/tipos.ts",
@@ -298,6 +298,8 @@ describe("el repositorio real", () => {
       "src/composicion/entradas-de-facturacion.ts",
       // a18 (2026-11-16): la raíz de composición solo se importa como TIPO (`import type { Web }`) en directorio-web.ts; no tiene lógica que mutar.
       "src/composicion/web.ts",
+      // H-5a (2026-12-10): `roles-de-sesion.ts` (mutado, CRITICO) lo importa por `ErrorDeConfiguracion`; el archivo entero mide 60,7 % de mutación (clasificación de fallos de `pg` que solo ejerce la integración).
+      "src/adaptadores/postgres/errores.ts",
     ]);
     expect(lista.cargasNoEstaticas.map((p) => p.archivo)).toEqual([
       "arquitectura/contratos/no-debilitar.cjs",

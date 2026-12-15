@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-002",
+  "fecha": "2026-12-13",
+  "quien": "padre",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "Desde la migración 0180, un CREATE TABLE nuevo usa DEFAULT uuidv7() en su columna id en vez de gen_random_uuid(); las migraciones anteriores no se tocan (nunca retroactivo).",
+  "que_cambia": "Nada que vea el cliente ni ningún dato existente: cambia cómo se genera el id de una fila NUEVA en una tabla NUEVA desde la migración 0180 (orden por tiempo en vez de al azar), con su chequeo de arquitectura. Ningún id ya emitido se reescribe ni se toca su valor.",
+  "donde": "CLAUDE.md (Reglas que no se negocian), test/arquitectura/uuid-v7-tablas-nuevas.test.ts y -apoyo.ts; dueño, chat del orquestador, 13/12/2026: «Si vamos con esas dos cosas, uuidv7 y lo del object.keys»."
+}

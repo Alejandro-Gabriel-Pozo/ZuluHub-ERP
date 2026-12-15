@@ -63,8 +63,17 @@ const DE_LA_LISTA: FuenteDeTexto = {
 };
 const USO = "apps/web/ui/plantillas/compras/notas/";
 
+const DE_LA_DIFERENCIA: FuenteDeTexto = {
+  decidio:
+    "el dueño, 07/12/2026 (DEC-COM-175): la etiqueta «Motivo de la diferencia», obligatoria solo si la diferencia supera $ 1 por alícuota; maqueta `compras-motivo-de-la-diferencia.html` aprobada el 07/12/2026",
+  donde:
+    "Pedernal-docs, brief `PR-COM-02b-motivo-de-la-diferencia-en-pantalla.md` de Compras y maqueta `compras-motivo-de-la-diferencia.html` (10-ux-ui) (commit c430ba2); DEC-COM-175",
+};
+
 export const FICHA_DE_NOTAS_DE_COMPRAS = {
   archivos: [
+    "apps/web/ui/plantillas/compras/CampoDelMotivoDeLaDiferencia.cliente.tsx",
+    "apps/web/ui/plantillas/compras/modelo-del-motivo-de-la-diferencia.ts",
     "apps/web/app/s/app/(operacion)/compras/facturas/[id]/notas/page.tsx",
     "apps/web/app/s/app/(operacion)/compras/facturas/[id]/notas/nueva/page.tsx",
     "apps/web/app/s/app/(operacion)/compras/notas/page.tsx",
@@ -146,6 +155,12 @@ export const FICHA_DE_NOTAS_DE_COMPRAS = {
     ERROR: "compras.error.sin_permiso",
   },
   textos: {
+    "compras.factura.motivo_de_la_diferencia": {
+      usos: [
+        "el campo del motivo de «Cargar nota», que aparece cuando el servidor rechaza al guardar por la diferencia con el total de la nota",
+      ],
+      fuente: DE_LA_DIFERENCIA,
+    },
     "compras.factura.factura_que_corrige": {
       usos: ["rótulo de la factura que corrige cada nota en la lista de notas de crédito"],
       fuente: DE_LA_LISTA,

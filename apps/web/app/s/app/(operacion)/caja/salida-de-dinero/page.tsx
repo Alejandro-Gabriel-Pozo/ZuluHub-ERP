@@ -3,6 +3,7 @@ import {
   reglaDeLaCategoria,
 } from "../../../../../../../../src/modulos/caja/publico";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
+import { puedeAdministrarLosRubros } from "../../../../../../servidor/ofertas-de-compras";
 import {
   cargarLaCajaDeLaSucursal,
   cargarLaImputacionDeLaSalida,
@@ -44,6 +45,7 @@ export default async function PaginaDeSalidaDeDinero() {
           (categoria) => reglaDeLaCategoria(categoria).llevaRubro,
         )}
         rubros={imputacion.dato.rubros}
+        puedeAdministrarRubros={await puedeAdministrarLosRubros(contexto)}
         sucursales={imputacion.dato.sucursales}
         sucursalDeLaCajaId={imputacion.dato.sucursalDeLaCajaId}
         acciones={{

@@ -34,6 +34,8 @@ export type EnvioDeLaCompra = Readonly<{
   comprar: (pedido: PedidoQueSale) => void;
   /** El último error inesperado devuelto como valor, mientras el intento sigue incierto (para mostrar su referencia `PD-…`). */
   inesperado: ErrorPublico | null;
+  /** Descarta la clave que se conservó tras un rechazo (`conservarLaClaveSi`): el próximo envío es otro intento. La pantalla lo llama cuando cambia el contenido del pedido (no cuando solo se agrega el motivo). */
+  soltarLaClave: () => void;
 }>;
 
 /**
@@ -41,20 +43,26 @@ export type EnvioDeLaCompra = Readonly<{
  *  - la clave la genera `useEnvioConClave` UNA vez por intento y se reusa en cada reintento (el servidor la usa como clave de la compra: la misma clave y el mismo contenido devuelven la misma compra);
  *  - el pedido se fija con el primer envío y se descarta recién con una respuesta DEFINITIVA (hecha o rechazada): un reintento manda la MISMA clave con el MISMO contenido, aunque la pantalla haya cambiado;
  *  - un resultado INESPERADO devuelto como valor (`ERROR_INTERNO`, `NO_DISPONIBLE`) no es definitivo (la compra pudo quedar registrada): se lanza y el intento queda «incierto» y se reintenta con la misma clave.
+ *  - un rechazo que el servidor dio ANTES de escribir nada y que se arregla agregando algo al mismo pedido (falta el motivo de la diferencia, COM-02b) puede conservar la clave (`conservarLaClaveSi`): el reenvío con el
+ *    motivo usa la MISMA clave, así que un reenvío doble o simultáneo sigue siendo una sola nota.
  * Previene: dos compras y dos entradas de stock por un doble toque o un reintento. Chequeo: `PantallaDeNuevaCompra.envio.test.tsx` (doble toque, corte de red, inesperado).
  */
 export function useEnvioDeLaCompra({
   accion,
   diccionario,
   esperaEntreVerificacionesMs,
+  conservarLaClaveSi,
 }: Readonly<{
   accion: RegistrarLaCompra;
   diccionario: DiccionarioResuelto;
   esperaEntreVerificacionesMs?: number | undefined;
+  /** Si el rechazo definitivo cumple esto, la clave del intento se conserva para el próximo envío. */
+  conservarLaClaveSi?: ((rechazo: ErrorPublico) => boolean) | undefined;
 }>): EnvioDeLaCompra {
   const delToque = useRef<PedidoQueSale | null>(null);
   const fijado = useRef<PedidoQueSale | null>(null);
   const [inesperado, setInesperado] = useState<ErrorPublico | null>(null);
+  const conservada = useRef<string | null>(null);
 
   const envio = useEnvioConClave<CompraHecha, ErrorPublico>({
     textos: {
@@ -62,6 +70,7 @@ export function useEnvioDeLaCompra({
       verificando: texto(diccionario, "conexion.verificando"),
     },
     ...(esperaEntreVerificacionesMs === undefined ? {} : { esperaEntreVerificacionesMs }),
+    nuevaClave: () => conservada.current ?? crypto.randomUUID(),
     enviar: async (clave) => {
       fijado.current ??= delToque.current;
       const pedido = fijado.current;
@@ -72,6 +81,7 @@ export function useEnvioDeLaCompra({
         throw new Error("Resultado inesperado: se reintenta con la misma clave");
       }
       fijado.current = null;
+      conservada.current = !respuesta.ok && conservarLaClaveSi?.(respuesta.error) ? clave : null;
       setInesperado(null);
       return respuesta.ok
         ? { ok: true, valor: { recepcionId: respuesta.dato.recepcionId } }
@@ -82,6 +92,9 @@ export function useEnvioDeLaCompra({
   return {
     envio,
     inesperado,
+    soltarLaClave: () => {
+      conservada.current = null;
+    },
     comprar: (pedido) => {
       delToque.current = pedido;
       envio.enviar();

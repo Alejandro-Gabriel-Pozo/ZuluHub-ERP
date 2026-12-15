@@ -1,0 +1,862 @@
+{
+  "reservas.menu.area": {
+    "porDefecto": "Reservas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.habitaciones.titulo": {
+    "porDefecto": "Habitaciones",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.tipos.titulo": {
+    "porDefecto": "Tipos de habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.tipos.agregar": {
+    "porDefecto": "Agregar tipo de habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.tipos.editar": {
+    "porDefecto": "Editar tipo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.tipos.cambiar_capacidad": {
+    "porDefecto": "Cambiar la capacidad",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.tipos.encuadre": {
+    "porDefecto": "Cómo se vende",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.tipos.encuadre.hospedaje": {
+    "porDefecto": "Hospedaje",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.tipos.encuadre.locacion": {
+    "porDefecto": "Locación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.capacidad.titulo": {
+    "porDefecto": "Capacidad",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.capacidad.adultos": {
+    "porDefecto": "Adultos como máximo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.capacidad.menores": {
+    "porDefecto": "Menores como máximo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.capacidad.plazas": {
+    "porDefecto": "Plazas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.capacidad.compartida": {
+    "porDefecto": "Plazas en cama compartida",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.capacidad.extra": {
+    "porDefecto": "Camas extra como máximo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.capacidad.cunas": {
+    "porDefecto": "Cunas como máximo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.capacidad.resumen.adultos": {
+    "porDefecto": "{n} adultos",
+    "marcadores": ["n"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.capacidad.resumen.adulto": {
+    "porDefecto": "1 adulto",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-031"
+    }
+  },
+  "reservas.capacidad.resumen.menores": {
+    "porDefecto": "{n} menores",
+    "marcadores": ["n"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.capacidad.resumen.menor": {
+    "porDefecto": "1 menor",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.capacidad.resumen.plazas": {
+    "porDefecto": "{n} plazas",
+    "marcadores": ["n"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.capacidad.resumen.plaza": {
+    "porDefecto": "1 plaza",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-031"
+    }
+  },
+  "reservas.capacidad.proxima": {
+    "porDefecto": "Desde el {fecha}: {resumen}",
+    "marcadores": ["fecha", "resumen"],
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.tipos.habitaciones": {
+    "porDefecto": "{n} habitaciones",
+    "marcadores": ["n"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.tipos.habitacion": {
+    "porDefecto": "1 habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.habitaciones.agregar": {
+    "porDefecto": "Agregar habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.habitaciones.editar": {
+    "porDefecto": "Editar habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.habitaciones.cambiar_tipo": {
+    "porDefecto": "Cambiar de tipo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.habitaciones.dar_de_baja": {
+    "porDefecto": "Dar de baja",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.habitaciones.desde_el_dia": {
+    "porDefecto": "Desde el día",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.habitaciones.dada_de_baja": {
+    "porDefecto": "Dada de baja",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.habitaciones.horas": {
+    "porDefecto": "entrada {entrada} · salida {salida}",
+    "marcadores": ["entrada", "salida"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.habitaciones.hora_entrada": {
+    "porDefecto": "Hora de entrada",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.habitaciones.hora_salida": {
+    "porDefecto": "Hora de salida",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.habitaciones.proximo_tipo": {
+    "porDefecto": "Pasa a {tipo} el {fecha}",
+    "marcadores": ["tipo", "fecha"],
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.habitaciones.baja_programada": {
+    "porDefecto": "Se da de baja el {fecha}",
+    "marcadores": ["fecha"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.error.tipo_ya_existe": {
+    "porDefecto": "Ya existe un tipo con ese nombre",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.error.habitacion_ya_existe": {
+    "porDefecto": "Ya existe una habitación con ese nombre",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.error.capacidad": {
+    "porDefecto": "Revisá la capacidad. Los adultos y los menores no pueden superar las plazas más las camas extra.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.error.ya_cargado": {
+    "porDefecto": "Ya hay un cambio cargado para ese día",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-030"
+    }
+  },
+  "reservas.bloqueos.titulo": {
+    "porDefecto": "Bloqueos",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.habitacion": {
+    "porDefecto": "Habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.bloquear": {
+    "porDefecto": "Bloquear habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.levantar": {
+    "porDefecto": "Levantar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.ver_levantados": {
+    "porDefecto": "Ver también los levantados",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.fechas": {
+    "porDefecto": "Del {desde} al {hasta} · {n} noches",
+    "marcadores": ["desde", "hasta", "n"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.fechas_una": {
+    "porDefecto": "Del {desde} al {hasta} · 1 noche",
+    "marcadores": ["desde", "hasta"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.levantado_desde": {
+    "porDefecto": "Levantado desde el {fecha}",
+    "marcadores": ["fecha"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.vacio": {
+    "porDefecto": "No hay bloqueos vigentes.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.noches": {
+    "porDefecto": "{n} noches. La habitación vuelve a estar libre el {fecha}.",
+    "marcadores": ["n", "fecha"],
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.noche": {
+    "porDefecto": "1 noche. La habitación vuelve a estar libre el {fecha}.",
+    "marcadores": ["fecha"],
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.en_curso": {
+    "porDefecto": "El bloqueo está en curso: se levanta desde hoy.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.error.habitacion_ocupada": {
+    "porDefecto": "La habitación ya está ocupada o bloqueada en esas noches",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.armados.titulo": {
+    "porDefecto": "Armados",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.agregar": {
+    "porDefecto": "Agregar armado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.editar": {
+    "porDefecto": "Editar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.activo": {
+    "porDefecto": "Activo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.resumen": {
+    "porDefecto": "{plazas} · {camas} · {habitaciones} lo admiten",
+    "marcadores": ["plazas", "camas", "habitaciones"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.resumen_una": {
+    "porDefecto": "{plazas} · {camas} · 1 habitación lo admite",
+    "marcadores": ["plazas", "camas"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.ventana.titulo": {
+    "porDefecto": "Armado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.nombre": {
+    "porDefecto": "Nombre",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.plazas": {
+    "porDefecto": "Plazas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.camas_que_ofrece": {
+    "porDefecto": "Camas que ofrece",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.camas.titulo": {
+    "porDefecto": "Camas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.camas.agregar": {
+    "porDefecto": "Agregar cama",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.camas.editar": {
+    "porDefecto": "Editar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.camas.activa": {
+    "porDefecto": "Activa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.camas.ventana.titulo": {
+    "porDefecto": "Cama",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.camas.nombre": {
+    "porDefecto": "Nombre",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.camas.descripcion": {
+    "porDefecto": "Descripción",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.habitaciones.armados": {
+    "porDefecto": "Armados",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.habitaciones.sin_armados": {
+    "porDefecto": "Sin armados",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.habitaciones.armados.titulo": {
+    "porDefecto": "Armados de la habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.habitaciones.armados.admite": {
+    "porDefecto": "Armados que admite",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.calendario.titulo": {
+    "porDefecto": "Calendario",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.habitacion": {
+    "porDefecto": "Habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.buscar": {
+    "porDefecto": "Buscar huésped o habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.semana_anterior": {
+    "porDefecto": "Semana anterior",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.semana_siguiente": {
+    "porDefecto": "Semana siguiente",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.mes_anterior": {
+    "porDefecto": "Mes anterior",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.mes_siguiente": {
+    "porDefecto": "Mes siguiente",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.semana": {
+    "porDefecto": "Semana",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.mes": {
+    "porDefecto": "Mes",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.bloquear": {
+    "porDefecto": "Bloquear una habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.nueva_reserva": {
+    "porDefecto": "Nueva reserva",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.ocupacion_de_hoy": {
+    "porDefecto": "Ocupación de hoy",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.llegadas_hoy": {
+    "porDefecto": "Llegadas hoy",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.salidas_hoy": {
+    "porDefecto": "Salidas hoy",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.en_la_casa": {
+    "porDefecto": "En la casa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.noche": {
+    "porDefecto": "1 noche",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.noches": {
+    "porDefecto": "{n} noches",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    },
+    "marcadores": ["n"]
+  },
+  "reservas.calendario.estado_a_llegar": {
+    "porDefecto": "Confirmada",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.finalizada": {
+    "porDefecto": "Finalizada",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.bloqueo": {
+    "porDefecto": "Bloqueo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.grupo": {
+    "porDefecto": "Grupo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.referencias": {
+    "porDefecto": "Referencias",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.resumen_del_dia": {
+    "porDefecto": "Resumen del día",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.todo_el_hotel": {
+    "porDefecto": "Todo el hotel",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.no_habilitadas": {
+    "porDefecto": "No habilitadas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.reservadas": {
+    "porDefecto": "Reservadas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.vacio": {
+    "porDefecto": "No hay habitaciones cargadas.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.cargar_reserva.titulo": {
+    "porDefecto": "Cargar reserva",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-043"
+    }
+  },
+  "reservas.cargar_reserva.huesped": {
+    "porDefecto": "Huésped",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-043"
+    }
+  },
+  "reservas.cargar_reserva.habitacion_n": {
+    "porDefecto": "Habitación {n}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-043"
+    },
+    "marcadores": ["n"]
+  },
+  "reservas.cargar_reserva.adultos": {
+    "porDefecto": "Adultos",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-043"
+    }
+  },
+  "reservas.cargar_reserva.menores": {
+    "porDefecto": "Menores",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-043"
+    }
+  },
+  "reservas.cargar_reserva.ocupantes": {
+    "porDefecto": "Ocupantes: {n}. Plazas: {m}.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-043"
+    },
+    "marcadores": ["n", "m"]
+  },
+  "reservas.cargar_reserva.huesped_ya_se_alojo": {
+    "porDefecto": "Este huésped ya se alojó antes",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-045"
+    }
+  },
+  "reservas.reserva.titulo": {
+    "porDefecto": "Reserva N.º {numero}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-046"
+    },
+    "marcadores": ["numero"]
+  },
+  "reservas.reserva.ver_reserva": {
+    "porDefecto": "Ver reserva",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-046"
+    }
+  },
+  "reservas.reserva.registrar_entrada": {
+    "porDefecto": "Registrar entrada",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-046"
+    }
+  },
+  "reservas.reserva.registrar_salida": {
+    "porDefecto": "Registrar salida",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-046"
+    }
+  },
+  "reservas.reserva.no_se_presento": {
+    "porDefecto": "No se presentó",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-046"
+    }
+  },
+  "reservas.reserva.cancelada": {
+    "porDefecto": "Cancelada",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-046"
+    }
+  },
+  "reservas.reserva.crear_cliente": {
+    "porDefecto": "Crear cliente a partir de este huésped",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-048"
+    }
+  },
+  "reservas.reserva.reprogramar": {
+    "porDefecto": "Reprogramar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-049"
+    }
+  },
+  "reservas.reserva.cambiar_producto": {
+    "porDefecto": "Cambiar producto",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-049"
+    }
+  },
+  "reservas.reserva.vincular_cliente": {
+    "porDefecto": "Vincular cliente",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-049"
+    }
+  },
+  "reservas.reserva.vincular_pregunta": {
+    "porDefecto": "¿Vincular a {nombre}? No se puede deshacer.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-049"
+    },
+    "marcadores": ["nombre"]
+  }
+}

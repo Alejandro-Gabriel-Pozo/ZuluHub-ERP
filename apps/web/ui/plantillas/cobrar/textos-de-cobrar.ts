@@ -19,6 +19,8 @@ export type TextosDeCobrar = Readonly<{
   sobran: string;
   importeNoValido: string;
   abrirLaCaja: string;
+  /** «Todavía no hay una caja en esta sucursal.» (DEC-CAJ-105): la sucursal no tiene ninguna caja creada. */
+  sinCaja: string;
   agregarOtroMedio: string;
   quitar: string;
   titulo: string;
@@ -74,6 +76,7 @@ export function textosDeCobrar(): TextosDeCobrar {
     sobran: texto({}, "ventas.cobro.sobran"),
     importeNoValido: texto({}, "ventas.cobro.importe_no_valido"),
     abrirLaCaja: texto({}, "ventas.cobro.abri_la_caja"),
+    sinCaja: texto({}, "caja.configuracion.falta_caja"),
     agregarOtroMedio: texto({}, "ventas.cobro.agregar_otro_medio"),
     quitar: texto({}, "ventas.venta.quitar"),
     titulo: texto({}, "ventas.cobro.titulo"),

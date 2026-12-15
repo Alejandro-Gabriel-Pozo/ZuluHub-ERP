@@ -33,11 +33,20 @@ export type LecturaDeEstados = Readonly<{
 export type LecturasDeCatalogo = Readonly<{
   productos: Pick<
     RepositorioDeProductos,
-    "obtener" | "listar" | "conOpciones" | "insumosElegibles" | "listarSecciones" | "obtenerSeccion"
+    | "obtener"
+    | "listar"
+    | "hayVendiblesSinPrecio"
+    | "conOpciones"
+    | "insumosElegibles"
+    | "listarSecciones"
+    | "obtenerSeccion"
   >;
   presentacionesDeProducto: Pick<RepositorioDePresentaciones, "delProducto">;
   seccionesDeCarta: Pick<RepositorioDeSecciones, "todas" | "todasConProductos">;
-  familias: Pick<RepositorioDeFamilias, "todas" | "obtener" | "miembrosVigentes">;
+  familias: Pick<
+    RepositorioDeFamilias,
+    "todas" | "obtener" | "miembrosVigentes" | "familiasConMiembros"
+  >;
   fichasDeOpcion: Pick<RepositorioDeFichasDeOpcion, "todas" | "vinculosDelProducto">;
   clasificacion: Pick<RepositorioDeClasificacion, "todos" | "vigenteDelProducto">;
   unidades: Pick<RepositorioDeUnidades, "todas">;
@@ -45,7 +54,7 @@ export type LecturasDeCatalogo = Readonly<{
   cuentasDeImagen: Pick<RepositorioDeCuentasDeImagen, "activas">;
   disponibilidadDeProductos: Pick<
     RepositorioDeDisponibilidad,
-    "ocultas" | "delLocal" | "queAlcanzanAlLocal"
+    "ocultas" | "delLocal" | "queAlcanzanAlLocal" | "fueraDeLaCartaDelLocal"
   >;
   lectorDeCarta: LectorDeCarta;
   opciones: Pick<RepositorioDeOpciones, "gruposDelProducto" | "consumoDeVersiones">;

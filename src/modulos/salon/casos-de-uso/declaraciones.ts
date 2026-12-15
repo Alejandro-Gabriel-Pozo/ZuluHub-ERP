@@ -4,6 +4,7 @@ const MESAS = "test/integracion/salon-mesas.test.ts";
 const DIVISION = "test/integracion/salon-division.test.ts";
 const UNION = "test/integracion/salon-union.test.ts";
 const PEDIDO = "test/integracion/salon-pedido-y-cobro.test.ts";
+const FIGURAS = "test/integracion/salon-figuras.test.ts";
 const CAPACIDAD = "test/integracion/salon-capacidad.test.ts";
 
 /**
@@ -29,6 +30,16 @@ export const DECLARACIONES = {
       prueba: {
         archivo: MESAS,
         it: "I2: editar una mesa con los mismos datos no escribe ni audita y devuelve yaExistia",
+      },
+    },
+  },
+  guardarElPlano: {
+    accion: "mesas.editar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: FIGURAS,
+        it: "I1: guardar dos veces el mismo plano deja una sola figura por id y devuelve yaExistia; con otro contenido, FIGURA_ID_EN_USO",
       },
     },
   },

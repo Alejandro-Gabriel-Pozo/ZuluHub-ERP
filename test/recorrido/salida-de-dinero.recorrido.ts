@@ -8,6 +8,7 @@ import { ahoraDeLaCorrida } from "../integracion/reloj-de-la-corrida";
 import { REGLAS_DE_PRUEBA, valorDe } from "../integracion/ventas-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirElMenuLateral } from "./apoyo/menu";
 
 /**
  * «Salida de dinero» de punta a punta en la app REAL construida, con un navegador real y DESDE EL MENÚ: la persona abre la pantalla por la fila «Salida de dinero» del menú «Caja», carga categoría,
@@ -122,6 +123,7 @@ describe.skipIf(base === null)(
       await pagina.goto(`${mundo.url}/`);
       await pagina.waitForLoadState("networkidle");
       // Las entradas del área cuelgan de un desplegable: el clic va directo al enlace, que es lo que haría el toque.
+      await abrirElMenuLateral(pagina);
       const entrada = menu().locator('a[href="/caja/salida-de-dinero"]');
       await entrada.waitFor({ state: "attached" });
       expect((await entrada.textContent())?.trim()).toBe("Salida de dinero");

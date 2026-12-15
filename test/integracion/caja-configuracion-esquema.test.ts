@@ -55,6 +55,11 @@ const RESTRICCIONES_DE_DISPARADORES = [
   "movimiento_caja_corrige_jornada_no_cerrada",
   "movimiento_caja_corrige_jornada_no_anterior",
   "movimiento_caja_sin_documento",
+  // 0152: la diferencia de jornada cerrada (`diferencia_de_jornada_cerrada_validar_alta`).
+  "diferencia_de_jornada_cerrada_sesion_invalida",
+  "diferencia_de_jornada_cerrada_jornada_inexistente",
+  "diferencia_de_jornada_cerrada_jornada_no_cerrada",
+  "diferencia_de_jornada_cerrada_fecha_invalida",
   "arqueo_caja_actor_invalido",
   "arqueo_caja_efectivo_conforme",
   "arqueo_caja_efectivo_sin_contar",
@@ -104,6 +109,7 @@ const TABLAS_QUE_USAN_EL_PAR_DE_COBRO = [
   "movimiento_caja",
   "correccion_de_medio",
   "declaracion_de_total",
+  "diferencia_de_jornada_cerrada",
 ] as const;
 
 /** Las tablas cuyas columnas declara el esquema (`valor_de_lista` solo se lee: sus restricciones las traduce la plataforma). */
@@ -140,6 +146,7 @@ const TABLAS_CON_TRADUCCION = [
   "cierre_de_caja_de_jornada",
   "conciliacion_de_jornada",
   "conciliacion_de_cobro_por_origen",
+  "diferencia_de_jornada_cerrada",
 ] as const;
 
 describe.skipIf(base === null)(
@@ -218,7 +225,8 @@ describe.skipIf(base === null)(
                             'movimiento_caja_validar_alta', 'movimiento_caja_verificar_documento', 'cobro_validar_alta',
                             'arqueo_caja_validar_alta', 'arqueo_billete_validar_alta', 'arqueo_verificar_sesion_cerrada',
                             'correccion_de_medio_validar_alta', 'declaracion_de_total_validar_alta', 'conforme_de_jornada_validar_alta',
-                            'cierre_de_caja_validar_alta', 'conciliacion_de_jornada_validar_alta', 'cierre_de_caja_verificar')`,
+                            'cierre_de_caja_validar_alta', 'conciliacion_de_jornada_validar_alta', 'cierre_de_caja_verificar',
+                            'diferencia_de_jornada_cerrada_validar_alta')`,
       );
       const { rows: par } = await dueno.query<{ cuerpo: string }>(
         "select pg_get_functiondef(p.oid) as cuerpo from pg_proc p where p.proname = 'par_de_cobro_validar'",

@@ -8,6 +8,7 @@ import { proveedorDeBase } from "../integracion/compras-apoyo";
 import { depositoDeBase, existenciaDe } from "../integracion/stock-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 
 /**
  * «ÓRDENES DE COMPRA» de punta a punta en la app REAL con un navegador real (N4): desde el menú, el gerente arma una orden (un DOBLE CLIC real en «Guardar» es UN borrador), la pide (un doble clic real es UN número),
@@ -152,7 +153,7 @@ describe.skipIf(base === null)(
     it("el gerente llega desde el menú a «Órdenes de compra»; la lista vacía dice «Sin resultados» y ofrece «Nueva orden»", async () => {
       await ir(pagina, "/compras");
       const menu = pagina.getByRole("navigation", { name: "Navegación principal" });
-      await menu.getByText("Compras", { exact: true }).first().click();
+      await abrirAreaDelMenu(pagina, "Compras");
       const entrada = menu.getByRole("link", { name: "Órdenes de compra", exact: true });
       await entrada.waitFor();
       expect(await entrada.getAttribute("href")).toBe("/compras/ordenes");

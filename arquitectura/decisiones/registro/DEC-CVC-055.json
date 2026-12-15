@@ -1,0 +1,11 @@
+{
+  "id": "DEC-CVC-055",
+  "fecha": "2026-12-11",
+  "quien": "sesión",
+  "tipo": "SIN_DECISION",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: el reporte de ARCA se sube en una acción de servidor con tope de cuerpo de 4 MB y las filas con problema se ven de a cuatro por grupo.",
+  "que_cambia": "Un archivo de más de 4 MB se rechaza antes de llegar. Revertir: cambiar la constante bodySizeLimit o el número de filas visibles.",
+  "donde": "CVC-7c; apps/web/next.config.ts y modelo-de-importar-comprobantes.ts; Vercel limita el cuerpo de una función a 4,5 MB",
+  "motivo": "No cambia dinero ni permisos: acota el tamaño del archivo que entra y cuántas filas se muestran, según la maqueta v14."
+}

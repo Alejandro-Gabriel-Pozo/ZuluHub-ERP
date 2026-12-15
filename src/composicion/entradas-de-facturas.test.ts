@@ -52,6 +52,7 @@ describe("entradaDeRegistrarFactura: lista de permitidos, sin sucursal", () => {
           totalSegunFactura: "3630.00",
           cuitDelProveedor: null,
           condicionIva: null,
+          motivoDeLaDiferencia: null,
         },
       },
     });
@@ -65,6 +66,22 @@ describe("entradaDeRegistrarFactura: lista de permitidos, sin sucursal", () => {
       expect(v.ok && v.valor.factura.periodo).toBeNull();
     }
     expect(entradaDeRegistrarFactura(registrar({}, { periodo: 202612 })).ok).toBe(false);
+  });
+
+  it("el motivo de la diferencia (COM-02b) llega como texto de 1 a 500 caracteres; ausente o null es «no hay»; vacío, solo espacios, sin letra, de más de 500, de varias líneas o que no es un texto se rechaza", () => {
+    const con = (motivoDeLaDiferencia: unknown) =>
+      entradaDeRegistrarFactura(registrar({}, { motivoDeLaDiferencia }));
+    const bueno = con("El proveedor redondeó el total a mano");
+    expect(bueno.ok && bueno.valor.factura.motivoDeLaDiferencia).toBe(
+      "El proveedor redondeó el total a mano",
+    );
+    expect(con("x".repeat(500)).ok).toBe(true);
+    for (const sinMotivo of [undefined, null]) {
+      const r = con(sinMotivo);
+      expect(r.ok && r.valor.factura.motivoDeLaDiferencia).toBeNull();
+    }
+    for (const malo of ["", "   ", "x".repeat(501), "1234", "primera\nsegunda", 12, true, {}])
+      expect(con(malo).ok, JSON.stringify(malo)).toBe(false);
   });
 
   it("la empresa, la persona, la sucursal, el depósito, el remito o una clave de más no entran", () => {

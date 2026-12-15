@@ -1,0 +1,11 @@
+{
+  "id": "DEC-CVC-050",
+  "fecha": "2026-12-10",
+  "quien": "sesión",
+  "tipo": "SIN_DECISION",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: anular es una pantalla propia (no un modal), sin confirmación aparte ni «Volver»; el motivo escrito y «Anular» apagado hasta escribirlo son la confirmación.",
+  "que_cambia": "Quien anula entra a una pantalla con el motivo; sin permiso o con el comprobante ya anulado no ve el botón. Revertir: una hoja sobre el detalle (solo presentación).",
+  "donde": "CVC-3d-2a; ficha FICHA-CVC-3d §8 (S-1, S-2 y S-5)",
+  "motivo": "No cambia el servidor ni ningún importe: decide solo cómo se presenta una acción que el servidor ya valida; los textos ya están aprobados (maqueta v14) o delegados (DEC-CVC-049)."
+}

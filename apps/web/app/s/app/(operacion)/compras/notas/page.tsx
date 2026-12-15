@@ -13,7 +13,7 @@ export default async function PaginaDeLasNotasDeCredito({
 }) {
   const parametros = await searchParams;
   return pantallaDeOperacion(
-    { titulo: "compras.factura.notas_de_credito" },
+    { titulo: "compras.factura.notas_de_credito", actual: "notas-de-credito" },
     async ({ contexto }) => {
       const lista = await cargarLasNotasDeCredito(contexto, parametros);
       if (!lista.ok) return <ErrorDelDetalle error={lista.error} />;

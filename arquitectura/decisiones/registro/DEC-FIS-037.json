@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-037",
+  "fecha": "2026-12-12",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "La factura de una estadía sin promoción sale con cantidad igual a las noches y precio por noche, una línea por cada precio distinto (las noches de igual precio van juntas aunque no sean contiguas).",
+  "que_cambia": "Lo que ve quien recibe la factura de una estadía: «3 noches a $ 100» y no tres renglones iguales. El total no cambia. La promoción sigue como un solo renglón y un ticket sin período sale como siempre. Revertir: dejar de agrupar.",
+  "donde": "Dueño, 12/12/2026, respuesta a Q-PF-4 vía Padre (la empresa a la que factura le exige el precio unitario por noche); Padre, 12/12/2026, Q-PF-15 (noches no contiguas juntas); PR-FIS-precio-en-factura-y-formato-configurable-DISENO.md §3.4; src/modulos/ventas/dominio/renglones-de-la-factura.ts"
+}

@@ -140,7 +140,38 @@ export const TEXTOS_DE_FISCAL_PANTALLAS = {
   // Aprobado por el dueño el 2026-10-29 (respuesta en la sesión web del carril web): los rótulos de las dos fechas del período «Personalizado».
   // Fuente de la redacción: GUIA §4.6, `FECHAS_INVERTIDAS` («La fecha «desde» es posterior a «hasta».»).
   "fiscal.pantalla.listado_rotulo_desde": { porDefecto: "Desde" },
-  "fiscal.pantalla.listado_rotulo_hasta": { porDefecto: "Hasta" },
+  // Se le suma el uso del bloque de servicio del comprobante impreso (versión 5 del modelo): el dueño, 10/12/2026, «Sí, aprobados los rótulos» (DEC-FIS-018).
+  "fiscal.pantalla.listado_rotulo_hasta": {
+    porDefecto: "Hasta",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/filtros-del-listado.ts",
+        nombre: "armarLosFiltros",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/impresion/filas-de-servicio.ts",
+        nombre: "filasDeServicio",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
+        nombre: "textosDeComprobantesCargados",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        nombre: "textosDeCuenta",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        nombre: "textosDeCompras",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-018" },
+  },
 
   // «Sin filtrar» de las listas. CONTRATO-LISTADO: Estado «Todos», Punto de venta «Todos», Letra «Todas». El filtro de Estado
   // ofrece «Todos» y los siete estados de D-25 (D-52, confirmada por el dueño el 2026-10-29).

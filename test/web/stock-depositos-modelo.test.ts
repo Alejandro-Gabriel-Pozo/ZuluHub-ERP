@@ -4,6 +4,7 @@ import { USOS_DE_DEPOSITO } from "../../src/modulos/stock/publico";
 import {
   armarLaListaDeDepositos,
   CLAVE_DE_TEXTO_DEL_USO,
+  deVentaInicialDelAlta,
   opcionesDeUso,
   textoDelUsoDeUnDeposito,
   USO_DE_VENTA,
@@ -97,6 +98,19 @@ describe("las opciones del uso", () => {
   });
 });
 
+describe("«De venta» al abrir el alta de un depósito", () => {
+  it("viene tildada solo si la sucursal todavía no tiene un depósito de venta", () => {
+    expect(deVentaInicialDelAlta([])).toBe(true);
+    expect(deVentaInicialDelAlta([deposito()])).toBe(true);
+    expect(deVentaInicialDelAlta([deposito({ deVenta: true })])).toBe(false);
+    expect(deVentaInicialDelAlta([deposito(), deposito({ id: "d2", deVenta: true })])).toBe(false);
+  });
+
+  it("un depósito de venta desactivado también cuenta: ante la duda no se ofrece otro", () => {
+    expect(deVentaInicialDelAlta([deposito({ deVenta: true, activo: false })])).toBe(false);
+  });
+});
+
 describe("las rutas y las pestañas de Stock", () => {
   it("solo se ofrecen las pestañas de pantallas construidas, y la actual lleva la marca", () => {
     expect(pestanasDeStock("depositos").map((p) => [p.texto, p.href, p.actual])).toEqual([
@@ -113,6 +127,7 @@ describe("las rutas y las pestañas de Stock", () => {
       "depositos",
       "lotes",
       "valorizado",
+      "diferencias",
     ]);
   });
 

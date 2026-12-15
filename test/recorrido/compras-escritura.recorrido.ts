@@ -6,6 +6,7 @@ import { productoDeBase } from "../integracion/catalogo-apoyo";
 import { claveDeCompra, huellaAlAzar, proveedorDeBase } from "../integracion/compras-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 
 /**
  * «COMPRAS» que ESCRIBE, de punta a punta en la app REAL con un navegador real y un Postgres real (Compras PR 4, PR 10 y PR 11), con la persona como GERENTE:
@@ -121,11 +122,7 @@ describe.skipIf(base === null)(
 
     it("«Nivel de compras»: el gerente elige «Con factura» y toca «Guardar» dos veces seguidas: un solo cambio, una sola auditoría; recargar muestra lo guardado", async () => {
       await ir("/compras");
-      await pagina
-        .getByRole("navigation", { name: "Navegación principal" })
-        .getByText("Compras", { exact: true })
-        .first()
-        .click();
+      await abrirAreaDelMenu(pagina, "Compras");
       const entrada = pagina
         .getByRole("navigation", { name: "Navegación principal" })
         .getByRole("link", { name: "Nivel de compras", exact: true });

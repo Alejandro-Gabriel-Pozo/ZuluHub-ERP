@@ -3,6 +3,7 @@ import {
   ALICUOTAS_DE_COMPRA,
   TIPOS_DE_COMPROBANTE_DE_PROVEEDOR,
   TIPOS_DE_TRIBUTO_QUE_SE_CARGAN,
+  leerMotivoDeLaDiferencia,
   type TipoDeTributoQueSeCarga,
 } from "../modulos/compras/publico";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
@@ -154,6 +155,16 @@ const formaDeLineaDeFactura = z.strictObject({
   alicuota: z.enum(ALICUOTAS_DE_COMPRA).nullish(),
 });
 
+/**
+ * El motivo de la diferencia con el total del papel (COM-02b): una línea de 1 a 500 caracteres con una letra, leída por la MISMA función del dominio que lo valida al guardar (una regla, un lugar). Vacío, solo espacios o más largo no entra:
+ * la pantalla no manda un motivo que no escribió. Que corresponda (fuera del tope) lo decide el servidor al guardar. La usan la factura, el gasto y la nota.
+ */
+export const motivoDeLaDiferencia = z
+  .string()
+  .refine((valor) => typeof leerMotivoDeLaDiferencia(valor) === "string", {
+    message: "motivo de la diferencia inválido",
+  });
+
 export const formaDeFactura = z.strictObject({
   tipo: z.enum(TIPOS_DE_COMPROBANTE_DE_PROVEEDOR),
   puntoDeVenta: entero,
@@ -167,6 +178,7 @@ export const formaDeFactura = z.strictObject({
   totalSegunFactura: decimal,
   cuitDelProveedor: texto.nullish(),
   condicionIva: texto.nullish(),
+  motivoDeLaDiferencia: motivoDeLaDiferencia.nullish(),
 });
 
 export type FacturaWebDeRegistrarCompra = Readonly<{
@@ -186,6 +198,7 @@ export type FacturaWebDeRegistrarCompra = Readonly<{
   totalSegunFactura: string;
   cuitDelProveedor: string | null;
   condicionIva: string | null;
+  motivoDeLaDiferencia: string | null;
 }>;
 
 /** La factura leída con su forma, a la que acepta el caso de uso: los opcionales en blanco son `null`. Un solo lugar para «Comprar y recibir» y para «Cambiar el comprobante de la compra». */
@@ -206,6 +219,7 @@ export const aFacturaWeb = (f: z.infer<typeof formaDeFactura>): FacturaWebDeRegi
   totalSegunFactura: f.totalSegunFactura,
   cuitDelProveedor: enBlancoEsNada(f.cuitDelProveedor),
   condicionIva: enBlancoEsNada(f.condicionIva),
+  motivoDeLaDiferencia: f.motivoDeLaDiferencia ?? null,
 });
 
 /**

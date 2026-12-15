@@ -194,6 +194,8 @@ export type FormularioDeMesaArmado = Readonly<{
   fila: Readonly<{ etiqueta: string; valorInicial: string }>;
   /** Las sillas de la mesa (1 a 40): vacío al crear y, en una mesa anterior a la capacidad operativa, vacío hasta que se carguen. */
   sillas: Readonly<{ etiqueta: string; valorInicial: string }>;
+  /** La marca de los campos sin valor propuesto que el servidor exige (sillas, columna y fila): el texto ya aprobado «(obligatorio)» (H10 de Usuario 0). */
+  obligatorio: string;
   guardar: string;
   cancelar: Readonly<{ href: string; texto: string }>;
   volver: Readonly<{ href: string; etiqueta: string }>;
@@ -262,6 +264,8 @@ export function armarElFormularioDeMesa(
       etiqueta: texto(d, "salon.texto.capacidad_sillas"),
       valorInicial: mesa === null || mesa.sillas === null ? "" : String(mesa.sillas),
     },
+    // El campo ya encierra la marca entre paréntesis: se usa el texto aprobado sin los suyos.
+    obligatorio: texto(d, "catalogo.campo.obligatorio").replace(/^\((.*)\)$/, "$1"),
     guardar: texto(d, "salon.texto.admin_guardar"),
     cancelar: { href: RUTA_DE_MESAS, texto: texto(d, "catalogo.accion.cancelar") },
     volver: { href: RUTA_DE_MESAS, etiqueta: texto(d, "catalogo.seccion.volver_a_la_lista") },

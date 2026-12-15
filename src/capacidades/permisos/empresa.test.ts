@@ -127,6 +127,7 @@ const DEL_OPERADOR_DE_CAJA_CIERRE_Y_VENTAS = [
   "cuentas.anular_linea",
   "cuentas.cerrar",
   "declaraciones_de_total.registrar",
+  "ingresos_de_dinero.registrar",
   "jornadas.cancelar_auditoria",
   "jornadas.cerrar",
   "jornadas.iniciar_auditoria",
@@ -149,6 +150,63 @@ const DEL_OPERADOR_DE_CAJA_CIERRE_Y_VENTAS = [
  * Clientes y compras (E9-T1; F1 del directorio y P-3 de compras, decidida por el padre el 10/11/2026): el operador busca, da de
  * alta y edita partes, pide puntos de venta o comprobantes y carga la compra y la factura. Los dos módulos están `en_desarrollo`.
  */
+/** CVC-2a (DEC-CVC-018, supuesto conservador de la tabla del brief §6): lo que el operador puede de «Comprobantes de venta cargados»: mirar, cargar, completar y vincular cobros. */
+const DEL_OPERADOR_DE_VENTAS_CARGADAS = [
+  "ventas_cargadas.cargar",
+  "ventas_cargadas.completar",
+  "ventas_cargadas.ver",
+  "ventas_cargadas.vincular_cobros",
+] as const;
+
+/** Lo que de «Comprobantes de venta cargados» pueden el gerente y el administrador y no el operador: corregir, anular, importar, exportar y administrar conceptos y puntos de venta. */
+const DEL_ADMINISTRADOR_DE_VENTAS_CARGADAS = [
+  "ventas_cargadas.administrar_conceptos",
+  "ventas_cargadas.administrar_puntos_de_venta",
+  "ventas_cargadas.anular",
+  "ventas_cargadas.corregir",
+  "ventas_cargadas.exportar",
+  "ventas_cargadas.importar",
+] as const;
+
+/** PR-1 de Reservas (SUPUESTO DEC-RES-014): el operador solo mira los tipos de habitación y las habitaciones. */
+const DEL_OPERADOR_DE_RESERVAS = [
+  "armados.ver",
+  "bloqueos.crear",
+  "bloqueos.ver",
+  "camas.ver",
+  "estadias.cancelar",
+  "estadias.crear",
+  "estadias.editar",
+  "estadias.marcar_no_show",
+  "estadias.registrar_entrada",
+  "estadias.registrar_salida",
+  "estadias.reprogramar",
+  "estadias.ver",
+  "habitaciones.ver",
+  "tipos_de_habitacion.ver",
+] as const;
+
+/** Lo que de Reservas pueden el gerente y el administrador y no el operador: dar de alta, editar, desactivar y reactivar tipos y habitaciones. */
+const DEL_ADMINISTRADOR_DE_RESERVAS = [
+  "armados.crear",
+  "armados.editar",
+  "armados.desactivar",
+  "armados.reactivar",
+  "camas.crear",
+  "camas.editar",
+  "camas.desactivar",
+  "camas.reactivar",
+  "bloqueos.levantar",
+  "habitaciones.crear",
+  "habitaciones.dar_de_baja",
+  "habitaciones.editar",
+  "habitaciones.reactivar",
+  "tipos_de_habitacion.crear",
+  "tipos_de_habitacion.desactivar",
+  "tipos_de_habitacion.editar",
+  "tipos_de_habitacion.reactivar",
+] as const;
+
 const DEL_OPERADOR_DE_CLIENTES_Y_COMPRAS = [
   "comprobantes_de_proveedor.registrar",
   "comprobantes_de_proveedor.ver",
@@ -269,6 +327,8 @@ const DEL_ADMINISTRADOR_DE_SALON_Y_COMANDAS = [
 const DEL_OPERADOR = [
   ...DEL_OPERADOR_DE_EMPRESA,
   ...DEL_OPERADOR_DE_CLIENTES_Y_COMPRAS,
+  ...DEL_OPERADOR_DE_VENTAS_CARGADAS,
+  ...DEL_OPERADOR_DE_RESERVAS,
   ...DEL_OPERADOR_DE_CATALOGO_Y_STOCK,
   ...DEL_OPERADOR_DE_LOTES,
   ...DEL_OPERADOR_DE_PRODUCCION,
@@ -335,6 +395,8 @@ const DEL_ADMINISTRADOR = [
   ...DE_LA_ESCALERA_DE_ELECCIONES,
   ...DEL_ADMINISTRADOR_DE_CAJA,
   ...DEL_ADMINISTRADOR_DE_CLIENTES_Y_COMPRAS,
+  ...DEL_ADMINISTRADOR_DE_VENTAS_CARGADAS,
+  ...DEL_ADMINISTRADOR_DE_RESERVAS,
   ...DEL_ADMINISTRADOR_DE_CUENTA_CORRIENTE,
   ...DEL_ADMINISTRADOR_DE_SALON_Y_COMANDAS,
 ].sort();
@@ -357,9 +419,9 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
     });
   });
 
-  it("hay 201 acciones: 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 45 de catálogo, carta y stock (34 de T0, 1 de CE0 y 6 de lotes de E6), 39 de caja, cierre y ventas (una de PR-S2 y tres del servicio), 49 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5) y 16 de salón y comandas y 5 de cuenta corriente (2 de CC-1, 2 de CC-2 y 1 de CC-5)", () => {
+  it("hay 243 acciones (31 de reservas: 10 del PR-1 de Reservas, 3 de bloqueos, 8 de estadías y 10 de armados y camas): 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 45 de catálogo, carta y stock (34 de T0, 1 de CE0 y 6 de lotes de E6), 40 de caja, cierre y ventas (una de PR-S2, una de PR-E1 y tres del servicio), 49 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5) y 16 de salón y comandas y 5 de cuenta corriente (2 de CC-1, 2 de CC-2 y 1 de CC-5)", () => {
     const todas = Object.keys(PERMISOS_DE_EMPRESA);
-    expect(todas).toHaveLength(201);
+    expect(todas).toHaveLength(243);
     const porPrefijo = (prefijo: string) => todas.filter((a) => a.startsWith(`${prefijo}.`)).length;
     expect([
       porPrefijo("usuarios"),
@@ -532,11 +594,11 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
     for (const accion of tabla.ADMINISTRADOR) expect(tabla.GERENTE).toContain(accion);
   });
 
-  it("E0-T1: caja, cierre y ventas dan lo que dice la especificación, rol por rol (40 acciones)", () => {
+  it("E0-T1: caja, cierre y ventas dan lo que dice la especificación, rol por rol (41 acciones)", () => {
     const de = (modulo: "caja" | "cierre" | "ventas") =>
       Object.keys(CATALOGO_DE_MODULOS[modulo].acciones) as (keyof typeof PERMISOS_DE_EMPRESA)[];
     const nuevas = [...de("caja"), ...de("cierre"), ...de("ventas")];
-    expect(nuevas).toHaveLength(40);
+    expect(nuevas).toHaveLength(41);
     expect([...nuevas].sort()).toEqual(
       [
         ...SOLO_DEL_GERENTE_DE_CAJA,
@@ -765,8 +827,10 @@ describe("el guard con las reglas reales", () => {
     (m) => (CATALOGO_DE_MODULOS[m].estado as string) === "en_desarrollo",
   );
 
-  it("ningún módulo del catálogo real está en desarrollo: cuenta_corriente se abrió el 26/11/2026 (CC-5; producción el 25/11/2026, DEC-1050; comandas y salon desde S-0r; cierre desde E3b, stock desde E5, clientes desde E9-T4, compras desde E9-T12, catalogo, caja y ventas desde el 15/11/2026, DEC-0463, y vidriera desde el 20/11/2026, DEC-0826)", () => {
-    expect([...ENDESARROLLO]).toEqual([]);
+  it("el único módulo del catálogo real en desarrollo es reservas (PR-1 de Reservas): venta_sin_emision se abrió el 09/12/2026 (DEC-CVC-043); cuenta_corriente se abrió el 26/11/2026 (CC-5; producción el 25/11/2026, DEC-1050; comandas y salon desde S-0r; cierre desde E3b, stock desde E5, clientes desde E9-T4, compras desde E9-T12, catalogo, caja y ventas desde el 15/11/2026, DEC-0463, y vidriera desde el 20/11/2026, DEC-0826)", () => {
+    // `venta_sin_emision` se abrió el 09/12/2026 (DEC-CVC-043).
+    // PR-1 de Reservas: solo `reservas` (nace cerrado: sus pantallas llegan al final de Reservas).
+    expect([...ENDESARROLLO]).toEqual(["reservas"]);
   });
 
   // La regla de «nadie usa lo que no está construido» se sigue probando, ahora con una COPIA del catálogo donde cuenta_corriente vuelve a estar en desarrollo (violación inyectada: el catálogo real ya no tiene ninguno).

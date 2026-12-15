@@ -136,5 +136,31 @@
       }
     ],
     "fuente": "HEREDADO"
+  },
+  "fiscal.pantalla.imprimir_periodo_desde": {
+    "porDefecto": "Período Facturado Desde",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/impresion/filas-de-servicio.ts",
+        "nombre": "filasDeServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-018"
+    }
+  },
+  "fiscal.pantalla.imprimir_vencimiento_del_pago": {
+    "porDefecto": "Fecha de Vto. para el pago",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/impresion/filas-de-servicio.ts",
+        "nombre": "filasDeServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-018"
+    }
   }
 }

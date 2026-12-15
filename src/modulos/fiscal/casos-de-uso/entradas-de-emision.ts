@@ -72,6 +72,10 @@ export type ErrorPropioAlEmitir =
   | "SIN_DATOS_FISCALES_VIGENTES"
   | "INGRESOS_BRUTOS_SIN_DECLARAR"
   | "SIN_CERTIFICADO_VIGENTE"
+  /** Una factura a consumidor final sin identificar cuyo total llega al tope: hay que cargar documento y nombre (RG 5700/2025, control 10015). Sin escribir nada. */
+  | "CONSUMIDOR_FINAL_SOBRE_EL_TOPE"
+  /** No hay una versión del tope vigente a la fecha: se cierra (no se asume «sin tope») y se rechaza solo la emisión sin identificar. */
+  | "TOPE_DE_CONSUMIDOR_FINAL_NO_DISPONIBLE"
   | "COMPROBANTE_ASOCIADO_NO_ENCONTRADO"
   | "COMPROBANTE_ALTA_INVALIDA"
   | "COMPROBANTE_ASOCIADO_INVALIDO"

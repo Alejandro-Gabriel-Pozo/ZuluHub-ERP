@@ -44,9 +44,10 @@ export const GRUPOS_DEL_MENU = [
   { clave: "caja", etiqueta: null },
   { clave: "productos", etiqueta: null },
   { clave: "salon", etiqueta: "salon.texto.grupo_salon" },
+  // Reservas (PR-RES-1, maqueta aprobada: DEC-RES-030): grupo propio en Ventas, debajo de Salón.
+  { clave: "reservas", etiqueta: "reservas.menu.area" },
   { clave: "clientes", etiqueta: null },
   { clave: "compras", etiqueta: null },
-  { clave: "proveedores", etiqueta: null },
   { clave: "carta", etiqueta: "navegacion.grupo.carta" },
   { clave: "stock", etiqueta: null },
   { clave: "produccion", etiqueta: null },
@@ -167,4 +168,23 @@ export function armarElMenu<F extends FilaDelMenu>(
     if (grupos.length > 0) areas.push({ ...area, grupos });
   }
   return areas;
+}
+
+/**
+ * De las pantallas pedidas, las que se le ofrecen hoy a la persona (la MISMA regla del menú: módulo y permiso) con su texto y su dirección. Sirve a «Lo que falta» de Inicio: no se ofrece un enlace a una pantalla que el menú esconde.
+ * Sin permisos leídos, ninguna.
+ */
+export function pantallasOfrecidas(
+  permisos: PermisosParaElMenu | null,
+  claves: readonly ClaveDeFila[],
+): ReadonlyMap<ClaveDeFila, Readonly<{ etiqueta: ClaveDeTexto; href: string }>> {
+  const pedidas = FILAS_DEL_MENU.filter((f) => claves.includes(f.clave));
+  const items = armarElMenu(pedidas, permisos, null).flatMap((a) =>
+    a.grupos.flatMap((g) => g.items),
+  );
+  return new Map(
+    items.flatMap((i) =>
+      i.href === null ? [] : [[i.clave, { etiqueta: i.etiqueta, href: i.href }] as const],
+    ),
+  );
 }

@@ -579,8 +579,8 @@ describe.skipIf(base === null)("alta de empresa: casos de uso contra Postgres", 
         ...DELTA_DE_UN_ALTA_CON_TENANT_NUEVO,
         tenants: 0,
         asignaciones: 0,
-        // Solo EMPRESA_ALTA (no hubo plan que asignar).
-        auditoriaDeEmpresa: 1,
+        // EMPRESA_ALTA + MEDIO_DE_PAGO_CREADO (no hubo plan que asignar).
+        auditoriaDeEmpresa: 2,
         // Solo EMPRESA_ALTA (el tenant ya existía).
         auditoriaDePlataforma: 1,
       });
@@ -992,11 +992,22 @@ describe.skipIf(base === null)("alta de empresa: casos de uso contra Postgres", 
         "select accion, entidad, entidad_id, actor_persona_id from auditoria_empresa where empresa_id = $1 order by id",
         [alta.empresaId],
       );
+      const efectivo = await todas<{ id: string }>(
+        "select id from medio_de_pago where empresa_id = $1 and tipo = 'EFECTIVO'",
+        [alta.empresaId],
+      );
+      expect(efectivo).toHaveLength(1);
       expect(historia).toEqual([
         {
           accion: "EMPRESA_ALTA",
           entidad: "empresa",
           entidad_id: alta.empresaId,
+          actor_persona_id: null,
+        },
+        {
+          accion: "MEDIO_DE_PAGO_CREADO",
+          entidad: "medio_de_pago",
+          entidad_id: efectivo[0]?.id,
           actor_persona_id: null,
         },
         {

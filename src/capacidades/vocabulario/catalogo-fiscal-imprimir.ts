@@ -166,4 +166,29 @@ export const TEXTOS_DE_FISCAL_IMPRIMIR = {
     ],
     fuente: "HEREDADO",
   },
+  // Dueño, 2026-12-10, mensaje directo: «Sí, aprobados los rótulos» (DEC-FIS-018; `PR-FIS-INVENTARIO-de-textos-del-papel.md`, bloque 1): el primer rótulo
+  // del bloque de servicio de la factura, la nota de crédito y la de débito con período (versión 5 del modelo de impresión). Sin período no se imprime.
+  "fiscal.pantalla.imprimir_periodo_desde": {
+    porDefecto: "Período Facturado Desde",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/impresion/filas-de-servicio.ts",
+        nombre: "filasDeServicio",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-018" },
+  },
+  // Dueño, 2026-12-10, «Sí, aprobados los rótulos» (DEC-FIS-018): «para el pago» lo distingue del vencimiento del CAE, que la hoja ya imprime en «{cae} · vence {vencimiento}».
+  "fiscal.pantalla.imprimir_vencimiento_del_pago": {
+    porDefecto: "Fecha de Vto. para el pago",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/impresion/filas-de-servicio.ts",
+        nombre: "filasDeServicio",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-018" },
+  },
 } as const;

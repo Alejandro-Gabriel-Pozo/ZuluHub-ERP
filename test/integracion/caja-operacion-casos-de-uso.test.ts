@@ -4,8 +4,10 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
+import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
+import { ARS } from "../../src/primitivas/dinero/moneda";
 import { ok } from "../../src/primitivas/resultado/resultado";
-import { ERRORES_DE_CAJA_POR_RESTRICCION } from "../../src/modulos/caja/publico";
+import { ERRORES_DE_CAJA_POR_RESTRICCION, huellaDeAjuste } from "../../src/modulos/caja/publico";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import {
   armarCaja,
@@ -31,7 +33,7 @@ import { asignarPlan, crearPlanPublicado } from "./marcas-apoyo";
 
 /**
  * La operación de caja (E3, tramo 5) con los roles limitados y una base real: abrir la sesión con su sello de jornada, iniciar y cancelar
- * el cierre, cerrar con el arqueo (billetes, monedas, otros medios, «conforme general»), ingresos, egresos, ajustes (con `corrigeJornada`)
+ * el cierre, cerrar con el arqueo (billetes, monedas, otros medios, «conforme general»), ingresos, egresos, ajustes
  * y anulaciones, y las consultas. Cada caso: el guard por módulo y por rol, la empresa opera, el alcance de sucursal, la validación, la
  * idempotencia (la clave ANTES del estado), las reglas, la auditoría en la misma transacción, la atomicidad y el aislamiento entre
  * empresas. La concurrencia está en `caja-operacion-concurrencia.test.ts` y el arqueo exacto y el corte de día, en
@@ -213,7 +215,6 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
       cuentaDeCobroId,
       importe: pesos(importe),
       motivo: "Dinero sin otro registro",
-      corrigeJornada: null,
     });
     if (!r.ok) throw new Error(`no se pudo ajustar: ${JSON.stringify(r.error)}`);
     return r.valor.movimientoId;
@@ -278,7 +279,6 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
           cuentaDeCobroId: null,
           importe: pesos("-5.00"),
           motivo: "Faltante",
-          corrigeJornada: null,
         });
       const antes = await foto(m);
       expect(await ajuste(operador()), "operador").toEqual({ ok: false, error: "SIN_PERMISO" });
@@ -431,7 +431,6 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
           cuentaDeCobroId: null,
           importe: pesos("1.00"),
           motivo: "Ajuste",
-          corrigeJornada: null,
         }),
       ];
       for (const r of bloqueados) expect(r).toEqual({ ok: false, error: "MODULO_EN_SOLO_LECTURA" });
@@ -1787,7 +1786,6 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         cuentaDeCobroId: string | null;
         importe: { moneda: string; monto: string };
         motivo: string;
-        corrigeJornada: string | null;
       }> = {},
       ctx = ctxEn(m, 1, 5),
     ) =>
@@ -1798,9 +1796,25 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         cuentaDeCobroId: null,
         importe: pesos("-20.00"),
         motivo: "Error de carga",
-        corrigeJornada: null,
         ...resto,
       });
+    /** Un pedido de la vía vieja: manda `corrigeJornada`, que el tipo ya no tiene (llega, por ejemplo, en el cuerpo de un pedido). */
+    const ajusteDeLaViaVieja = (
+      m: MundoDeOperacion,
+      sesionId: string,
+      medioDePagoId: string,
+      corrigeJornada: unknown,
+      ctx = ctxEn(m, 1, 5),
+    ) =>
+      casos().registrarAjuste(ctx, {
+        claveDeIdempotencia: claveNueva(),
+        sesionId,
+        medioDePagoId,
+        cuentaDeCobroId: null,
+        importe: pesos("-20.00"),
+        motivo: "Error de carga",
+        corrigeJornada,
+      } as Parameters<ReturnType<typeof casos>["registrarAjuste"]>[1]);
     const efectivoDe = async (m: MundoDeOperacion) =>
       (
         await filas<{ id: string }>(
@@ -1884,9 +1898,9 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         ok: false,
         error: "CLAVE_REUTILIZADA",
       });
-      expect(await ajuste(m, sesion, { ...entrada, corrigeJornada: "2020-01-01" })).toEqual({
+      expect(await ajusteDeLaViaVieja(m, sesion, efectivo, "2020-01-01")).toEqual({
         ok: false,
-        error: "JORNADA_A_CORREGIR_NO_ENCONTRADA",
+        error: "CORRIGE_JORNADA_NO_ADMITIDO",
       });
     });
 
@@ -1977,8 +1991,8 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
       });
     });
 
-    describe("corrige una jornada ya cerrada (e3 §3.11.3; §5.5)", () => {
-      /** Una sesión del día 1 cerrada con su jornada cerrada, y la sesión abierta del día 2 donde se hace el ajuste. */
+    describe("corregir una jornada cerrada ya NO es un ajuste (PR-CAJ-8, DEC-CAJ-115)", () => {
+      /** Una sesión del día 1 cerrada con su jornada cerrada, y la sesión abierta del día 2 donde se haría el ajuste. */
       const escenarioDeCorreccion = async () => {
         const m = await mundo();
         const efectivo = await efectivoDe(m);
@@ -1996,138 +2010,19 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         return { m, efectivo, ayer, hoy, jornada };
       };
 
-      it("el ajuste queda enlazado a la jornada cerrada y cae en la fecha de negocio de la sesión de HOY; la jornada cerrada no cambia", async () => {
+      it("un ajuste con `corrigeJornada` (de una jornada cerrada, inexistente o cualquier texto) se rechaza con CORRIGE_JORNADA_NO_ADMITIDO y no escribe, no audita ni cambia el esperado de hoy", async () => {
         const { m, efectivo, hoy, jornada } = await escenarioDeCorreccion();
-        const antes = await filas(
-          "select * from jornada_de_sucursal where empresa_id = $1 and fecha_negocio = $2",
-          [m.empresa, jornada.fechaDeNegocio],
-        );
-        const arqueoAntes = await filas(
-          "select * from arqueo_caja where empresa_id = $1 order by sesion_id",
-          [m.empresa],
-        );
-        const r = await ajuste(
-          m,
-          hoy,
-          {
-            medioDePagoId: efectivo,
-            importe: pesos("-35.00"),
-            corrigeJornada: jornada.fechaDeNegocio,
-          },
-          ctxEn(m, 2, 5),
-        );
-        expect(r.ok).toBe(true);
-        const [fila] = await filas<Fila>(
-          "select corrige_jornada::text as c, sesion_id, clase from movimiento_caja where id = $1",
-          [r.ok ? r.valor.movimientoId : ""],
-        );
-        expect(fila).toEqual({ c: jornada.fechaDeNegocio, sesion_id: hoy, clase: "AJUSTE" });
-        // La fecha de negocio es la de la sesión de hoy (la del día en curso), nunca la de la jornada cerrada.
-        const ficha = await consultas().fichaDeSesion(ctxEn(m, 2, 6), { sesionId: hoy });
-        expect(ficha.ok && ficha.valor.sesion.fechaDeNegocio).toBe(fechaLocal(en(2)));
-        expect(fechaLocal(en(2))).not.toBe(jornada.fechaDeNegocio);
-        // La jornada cerrada y los arqueos de sus sesiones no cambian.
-        expect(
-          await filas(
-            "select * from jornada_de_sucursal where empresa_id = $1 and fecha_negocio = $2",
-            [m.empresa, jornada.fechaDeNegocio],
-          ),
-        ).toEqual(antes);
-        expect(
-          await filas("select * from arqueo_caja where empresa_id = $1 order by sesion_id", [
-            m.empresa,
-          ]),
-        ).toEqual(arqueoAntes);
-        // La auditoría lleva corrigeJornada, y la consulta de movimientos lo muestra.
-        expect((await constancias(m, "AJUSTE_REGISTRADO"))[0]?.despues).toMatchObject({
-          corrigeJornada: jornada.fechaDeNegocio,
-          importe: "-35.00",
-        });
-        const movimientos = await consultas().movimientosDeSesion(ctxEn(m, 2, 6), {
-          sesionId: hoy,
-        });
-        expect(
-          movimientos.ok &&
-            movimientos.valor.movimientos.find((x) => x.clase === "AJUSTE")?.corrigeJornada,
-        ).toBe(jornada.fechaDeNegocio);
-        // Es un movimiento de hoy: suma al esperado de la sesión de hoy y es anulable ahí mismo.
-        expect(await esperadoDe(hoy)).toBe("965.00");
-        expect(
-          (
-            await casos().anularMovimientoDeCaja(ctxEn(m, 2, 7), {
-              claveDeIdempotencia: claveNueva(),
-              movimientoId: r.ok ? r.valor.movimientoId : "",
-              motivo: "Me equivoqué",
-            })
-          ).ok,
-        ).toBe(true);
-      });
-
-      it("registrar el mismo ajuste con corrigeJornada dos veces con la misma clave: devuelve yaExistia", async () => {
-        const { m, efectivo, hoy, jornada } = await escenarioDeCorreccion();
-        const entrada = {
-          claveDeIdempotencia: claveNueva(),
-          medioDePagoId: efectivo,
-          corrigeJornada: jornada.fechaDeNegocio,
-        };
-        const primero = await ajuste(m, hoy, entrada, ctxEn(m, 2, 5));
         const antes = await foto(m);
-        expect(await ajuste(m, hoy, entrada, ctxEn(m, 2, 9))).toEqual(
-          ok({ movimientoId: primero.ok ? primero.valor.movimientoId : "", yaExistia: true }),
-        );
+        const esperadoAntes = await esperadoDe(hoy);
+        for (const corrige of [jornada.fechaDeNegocio, "2020-01-01", "no es una fecha", 5, {}]) {
+          expect(await ajusteDeLaViaVieja(m, hoy, efectivo, corrige, ctxEn(m, 2, 5))).toEqual({
+            ok: false,
+            error: "CORRIGE_JORNADA_NO_ADMITIDO",
+          });
+        }
         expect(await foto(m)).toBe(antes);
-      });
-
-      it("la jornada a corregir tiene que existir, estar CERRADA y ser anterior a la de la sesión", async () => {
-        const { m, efectivo, hoy } = await escenarioDeCorreccion();
-        const corrige = (corrigeJornada: string | null) =>
-          ajuste(m, hoy, { medioDePagoId: efectivo, corrigeJornada }, ctxEn(m, 2, 5));
-        // Una fecha sin jornada, o que no es una fecha del calendario.
-        expect(await corrige("2020-01-01")).toEqual({
-          ok: false,
-          error: "JORNADA_A_CORREGIR_NO_ENCONTRADA",
-        });
-        expect(await corrige("2026-02-30")).toEqual({
-          ok: false,
-          error: "JORNADA_A_CORREGIR_NO_ENCONTRADA",
-        });
-        expect(await corrige("no es una fecha")).toEqual({
-          ok: false,
-          error: "JORNADA_A_CORREGIR_NO_ENCONTRADA",
-        });
-        // La jornada de la propia sesión sigue ABIERTA: nada que enlazar, se corrige con la corrección de medio o se espera al cierre.
-        expect(await corrige(fechaLocal(en(2)))).toEqual({
-          ok: false,
-          error: "JORNADA_A_CORREGIR_NO_CERRADA",
-        });
-        // Una jornada cerrada que no es anterior.
-        const futura = fechaLocal(en(5));
-        await dueno.query(
-          "insert into jornada_de_sucursal (empresa_id, sucursal_id, fecha_negocio) values ($1, $2, $3)",
-          [m.empresa, m.sucursal, futura],
-        );
-        await cerrarLaJornada(cierreDelDia, ctxEn(m, 5, 10), {
-          sucursalId: m.sucursal,
-          fechaDeNegocio: futura,
-        });
-        expect(await corrige(futura)).toEqual({
-          ok: false,
-          error: "JORNADA_A_CORREGIR_NO_ANTERIOR",
-        });
-        // Una jornada EN_AUDITORIA tampoco se enlaza.
-        const enAuditoria = fechaLocal(en(4));
-        await dueno.query(
-          "insert into jornada_de_sucursal (empresa_id, sucursal_id, fecha_negocio) values ($1, $2, $3)",
-          [m.empresa, m.sucursal, enAuditoria],
-        );
-        await cierreDelDia.iniciarAuditoria(ctxEn(m, 4, 10), {
-          sucursalId: m.sucursal,
-          fechaDeNegocio: enAuditoria,
-        });
-        expect(await corrige(enAuditoria)).toEqual({
-          ok: false,
-          error: "JORNADA_A_CORREGIR_NO_CERRADA",
-        });
+        expect(await esperadoDe(hoy)).toBe(esperadoAntes);
+        expect(await auditorias(m, "AJUSTE_REGISTRADO")).toBe(0);
         expect(
           await contar(
             "select count(*) as n from movimiento_caja where corrige_jornada is not null and empresa_id = $1",
@@ -2136,21 +2031,42 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         ).toBe(0);
       });
 
-      it("la jornada cerrada de OTRA empresa no se enlaza: la jornada se busca en la sucursal de la caja de la sesión", async () => {
-        const ajena = await escenarioDeCorreccion();
-        const propia = await mundo();
-        const sesion = await abrir(propia, { dias: 2 });
+      it("`corrigeJornada: null` o ausente es el ajuste común de siempre, con la misma huella (la repetición de una clave vieja sigue dando yaExistia)", async () => {
+        const { m, efectivo, hoy } = await escenarioDeCorreccion();
+        const clave = claveNueva();
+        const primero = await ajusteDeLaViaVieja(m, hoy, efectivo, null, ctxEn(m, 2, 5));
+        expect(primero.ok).toBe(true);
+        const sinCampo = await ajuste(
+          m,
+          hoy,
+          { medioDePagoId: efectivo, claveDeIdempotencia: clave },
+          ctxEn(m, 2, 6),
+        );
+        expect(sinCampo.ok).toBe(true);
+        const [fila] = await filas<{ huella: string }>(
+          "select huella from movimiento_caja where id = $1",
+          [sinCampo.ok ? sinCampo.valor.movimientoId : ""],
+        );
+        expect(fila?.huella).toBe(
+          huellaDeAjuste({
+            sesionId: hoy,
+            medioDePagoId: efectivo,
+            cuentaDeCobroId: null,
+            importe: importeDesdeTexto(ARS, "-20.00"),
+            motivo: "Error de carga",
+            corrigeJornada: null,
+          }),
+        );
         expect(
           await ajuste(
-            propia,
-            sesion,
-            {
-              medioDePagoId: await efectivoDe(propia),
-              corrigeJornada: ajena.jornada.fechaDeNegocio,
-            },
-            ctxEn(propia, 2, 5),
+            m,
+            hoy,
+            { medioDePagoId: efectivo, claveDeIdempotencia: clave },
+            ctxEn(m, 2, 9),
           ),
-        ).toEqual({ ok: false, error: "JORNADA_A_CORREGIR_NO_ENCONTRADA" });
+        ).toEqual(
+          ok({ movimientoId: sinCampo.ok ? sinCampo.valor.movimientoId : "", yaExistia: true }),
+        );
       });
     });
   });

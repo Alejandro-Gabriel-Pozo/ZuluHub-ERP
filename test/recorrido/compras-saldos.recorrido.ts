@@ -11,6 +11,7 @@ import { REGLAS_DE_PRUEBA, valorDe } from "../integracion/ventas-apoyo";
 import { numeroUnico } from "../integracion/unicos";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirElMenuLateral } from "./apoyo/menu";
 
 /**
  * Los saldos de proveedores (Compras CP-5b) de punta a punta en la app REAL con un navegador real y un Postgres real, con la persona como GERENTE:
@@ -182,9 +183,9 @@ describe.skipIf(base === null)("recorrido de compras: los saldos de proveedores"
   it("«Proveedores con saldo» desde el menú: la fila lleva el nombre completo, lo que se debe y «vencida»; tocarla abre la cuenta con facturas a pagar, estado de cuenta y desglose", async () => {
     // Se entra por el menú del área Compras (la entrada cuelga de un desplegable: el toque va directo al enlace).
     await ir("/");
-    const entradaDelMenu = pagina
-      .getByRole("navigation", { name: "Navegación principal" })
-      .locator('a[href="/compras/proveedores-con-saldo"]');
+    const entradaDelMenu = (await abrirElMenuLateral(pagina)).locator(
+      'a[href="/compras/proveedores-con-saldo"]',
+    );
     await entradaDelMenu.waitFor({ state: "attached" });
     await entradaDelMenu.dispatchEvent("click");
     await pagina.waitForURL(/\/compras\/proveedores-con-saldo$/);

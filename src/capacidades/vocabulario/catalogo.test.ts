@@ -312,7 +312,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     ]);
   });
 
-  it("los textos de la vista imprimible son exactamente los que el dueño aprobó el 2026-11-04 (D-111)", () => {
+  it("los textos de la vista imprimible son exactamente los que el dueño aprobó: el 2026-11-04 (D-111) y, del bloque de servicio, el 2026-12-10 (DEC-FIS-018)", () => {
     expect(
       Object.fromEntries(
         claves
@@ -331,7 +331,11 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "fiscal.pantalla.imprimir_hoja": "Hoja {k} de {n}",
       "fiscal.pantalla.imprimir_ingresos_brutos": "Ingresos Brutos",
       "fiscal.pantalla.imprimir_descargar_pdf": "Descargar PDF",
+      "fiscal.pantalla.imprimir_periodo_desde": "Período Facturado Desde",
+      "fiscal.pantalla.imprimir_vencimiento_del_pago": "Fecha de Vto. para el pago",
     });
+    // «Hasta» es el rótulo ya aprobado del listado: el bloque de servicio lo reutiliza, sin clave nueva (una regla, un lugar).
+    expect(CATALOGO_DE_TEXTOS["fiscal.pantalla.listado_rotulo_hasta"].porDefecto).toBe("Hasta");
     expect(CATALOGO_DE_TEXTOS["fiscal.pantalla.imprimir_hoja"].marcadores).toEqual(["k", "n"]);
   });
 
@@ -389,7 +393,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       );
     // 32 de directorio.html (09/11/2026) y 15 de «Anonimizar» (DEC-CLI-001, 06/12/2026).
     expect(Object.keys(de("clientes"))).toHaveLength(47);
-    expect(Object.keys(de("compras"))).toHaveLength(361);
+    expect(Object.keys(de("compras"))).toHaveLength(362);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",
@@ -478,7 +482,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     });
   });
 
-  it("los textos de stock son exactamente los que el dueño aprobó (el 09/11/2026 en stock.html «Textos nuevos», D125, los seis del conteo con hora el 14/11/2026 y los tres errores de gestión de depósitos el 25/11/2026, los cuatro textos del libro de Movimientos de DEC-1022 los tres de los formularios de movimientos de DEC-STK-001 los siete de la pestaña Lotes de DEC-STK-002, el de la pestaña Valorizado de DEC-STK-009 y los siete de la carga inicial de DEC-STK-003), y ninguno más", () => {
+  it("los textos de stock son exactamente los que el dueño aprobó (el 09/11/2026 en stock.html «Textos nuevos», D125, los seis del conteo con hora el 14/11/2026 y los tres errores de gestión de depósitos el 25/11/2026, los cuatro textos del libro de Movimientos de DEC-1022 los tres de los formularios de movimientos de DEC-STK-001 los siete de la pestaña Lotes de DEC-STK-002, el de la pestaña Valorizado de DEC-STK-009 los siete de la carga inicial de DEC-STK-003 el del cobro sin depósito de venta de DEC-STK-016 y los diecinueve de Diferencias observadas de DEC-STK-023), y ninguno más", () => {
     expect(
       Object.fromEntries(
         claves
@@ -515,6 +519,30 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.motivo.merma": "Merma",
       "stock.motivo.rotura": "Rotura",
       "stock.motivo.vencimiento": "Vencimiento",
+      // Los diecinueve de la pestaña Diferencias observadas (PR-STK-OBS; DEC-STK-023).
+      "stock.observada.ajustes":
+        "Ajustes manuales del período: {cantidad} (declarados por quien los hizo)",
+      "stock.observada.aviso":
+        "Esto no dice por qué falta. Puede ser merma, porción de más, error de conteo u otra causa.",
+      "stock.observada.dias": "{dias} días",
+      "stock.observada.estable": "Estable",
+      "stock.observada.faltan_conteos": "Faltan conteos para mostrar esto",
+      "stock.observada.falto": "Faltó",
+      "stock.observada.intervalo_distinto": "Intervalo distinto ({dias} días)",
+      "stock.observada.libro_cambio":
+        "Hubo movimientos cargados con hora anterior a un conteo: el detalle puede no cerrar",
+      "stock.observada.limite":
+        "Las pruebas demuestran que el cálculo es correcto con datos conocidos. Que detecte robo, porción grande o merma en la vida real solo se sabe con datos reales.",
+      "stock.observada.pantalla": "Diferencias observadas",
+      "stock.observada.por_dia": "{cantidad} por día",
+      "stock.observada.porcentaje": "% del consumo",
+      "stock.observada.receta_cambio": "La receta cambió en el período",
+      "stock.observada.receta_real": "Receta real: {real} (receta: {declarada})",
+      "stock.observada.sin_consumo": "Sin consumo para comparar",
+      "stock.observada.sobro": "Sobró",
+      "stock.observada.traspasos": "Traspasos: {cantidad}",
+      "stock.observada.unico": "Un solo período con diferencia: puede ser un error de conteo",
+      "stock.observada.varias_recetas": "Afecta a varias recetas",
       "stock.motivo.otra_salida": "Otra salida",
       "stock.motivo.correccion": "Corrección",
       "stock.conteo.abrir": "Abrir conteo",
@@ -546,6 +574,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.error.es_el_de_venta": "No se puede desactivar el depósito de venta",
       "stock.error.deposito_desactualizado":
         "Otra persona modificó este depósito. Actualizá la pantalla",
+      "stock.error.sin_deposito_de_venta": "Falta un depósito de venta.",
       "stock.error.sin_permiso": "Esta acción no está permitida",
       "stock.clase.transferencia": "Transferencia",
       "stock.clase.ajuste": "Ajuste",

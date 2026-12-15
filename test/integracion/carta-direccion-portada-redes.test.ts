@@ -568,6 +568,42 @@ describe.skipIf(base === null)(
         }
       });
 
+      it("DEC-CAT-052: la lectura por código trae el nombre de dirección VIGENTE (reemplazado o quitado, el de ahora) y solo por la puerta que sirve la carta", async () => {
+        const en = await montarEnsayo(c);
+        const { vidriera, publicas } = adaptadorReal(c);
+        try {
+          const leer = async (host = deLaMarca(MARCA_DEL_HOST)) =>
+            await vidriera.porCodigo(host, en.carta1.codigo);
+          expect((await leer())?.nombreDeDireccion).toBeNull();
+          const primero = nombreAlAzar();
+          await sql("update carta_publica set nombre_de_direccion = $2 where id = $1", [
+            en.carta1.id,
+            primero,
+          ]);
+          expect((await leer())?.nombreDeDireccion).toBe(primero);
+          // Reemplazado: el de ahora.
+          const segundo = nombreAlAzar();
+          await sql("update carta_publica set nombre_de_direccion = $2 where id = $1", [
+            en.carta1.id,
+            segundo,
+          ]);
+          expect((await leer())?.nombreDeDireccion).toBe(segundo);
+          // Violación inyectada: por el host dedicado de OTRA empresa o de otra marca no se lee la carta, así que su nombre tampoco sale.
+          const otra = await crearMundoDeMarca(c.dueno, { marca: MARCA_DEL_HOST });
+          expect(await leer(deLaEmpresa(MARCA_DEL_HOST, otra.empresa))).toBeNull();
+          expect(await leer(deLaMarca(await crearMarca(c.dueno)))).toBeNull();
+          // Quitado: vuelve a null (y la carta sigue andando por código).
+          await sql("update carta_publica set nombre_de_direccion = null where id = $1", [
+            en.carta1.id,
+          ]);
+          const sinNombre = await leer();
+          expect(sinNombre?.codigo).toBe(en.carta1.codigo);
+          expect(sinNombre?.nombreDeDireccion).toBeNull();
+        } finally {
+          await publicas.cerrar();
+        }
+      });
+
       it("el rol público sin las variables no ve ninguna carta por nombre (cierra), y sus variables no quedan puestas para la siguiente transacción", async () => {
         const en = await montarEnsayo(c);
         await sql("update carta_publica set nombre_de_direccion = $2 where id = $1", [

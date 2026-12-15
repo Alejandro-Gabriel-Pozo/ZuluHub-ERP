@@ -96,6 +96,8 @@ describe.skipIf(base === null)("catálogo: concurrencia de los casos de uso", ()
         "v"
       ],
     );
+  const version = async (id: string) =>
+    Number((await c.filas("select version as v from producto where id = $1", [id]))[0]?.["v"]);
   const grupoAdicional = (nombre = nombreAlAzarDeProducto("Extras")) => ({
     id: nuevoId(),
     clase: "ADICIONAL",
@@ -463,6 +465,52 @@ describe.skipIf(base === null)("catálogo: concurrencia de los casos de uso", ()
         ]),
       ).toBe(1);
       expect(await versionDeOpciones(destino)).toBe(1);
+    }
+  });
+
+  it("C9: dos personas editan la foto del mismo producto a la vez (editarFotoDeProducto, DEC-CAT-044) con la misma versión: una gana, la otra VERSION_DESACTUALIZADA", async () => {
+    await c.casos.declararCuentaDeImagen(e.gerente, {
+      claveDeIdempotencia: nuevoId(),
+      proveedor: "CLOUDINARY",
+      cuenta: "mi-cafe",
+    });
+    for (let ronda = 0; ronda < RONDAS; ronda += 1) {
+      const id = await crear();
+      const fotoDe = (idPublico: string) =>
+        ({
+          proveedor: "CLOUDINARY",
+          cuenta: "mi-cafe",
+          idPublico,
+          version: "1712345680",
+          extension: "jpg",
+        }) as const;
+      const [a, b] = await aLaVez(
+        [
+          () =>
+            firme(() =>
+              c.casos.editarFotoDeProducto(e.gerente, {
+                productoId: id,
+                versionEsperada: 1,
+                foto: fotoDe("carta/plato-a"),
+              }),
+            ),
+          () =>
+            firme(() =>
+              c.casos.editarFotoDeProducto(e.gerente, {
+                productoId: id,
+                versionEsperada: 1,
+                foto: fotoDe("carta/plato-b"),
+              }),
+            ),
+        ],
+        ronda,
+      );
+      expect(
+        [a, b].filter((r) => r.ok),
+        `ronda ${ronda}`,
+      ).toHaveLength(1);
+      expect([a, b].find((r) => !r.ok)).toEqual({ ok: false, error: "VERSION_DESACTUALIZADA" });
+      expect(await version(id)).toBe(2);
     }
   });
 

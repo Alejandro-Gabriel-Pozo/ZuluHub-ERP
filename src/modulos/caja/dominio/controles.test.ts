@@ -8,7 +8,7 @@ import {
 import { CONTROLES_DE_CAJA } from "./controles";
 
 describe("los controles de caja y su severidad (e3b §4.2, decisión 167)", () => {
-  it("son seis, con la severidad del documento", () => {
+  it("son siete, con la severidad del documento", () => {
     expect(Object.values(CONTROLES_DE_CAJA).map((c) => [c.clave, c.severidad])).toEqual([
       ["caja.sesiones_sin_cerrar", "BLOQUEA"],
       ["caja.diferencia_de_arqueo", "RECONOCIBLE"],
@@ -16,6 +16,7 @@ describe("los controles de caja y su severidad (e3b §4.2, decisión 167)", () =
       ["caja.cobrado_contra_ticket", "RECONOCIBLE"],
       ["caja.cobros_corregidos", "INFORMA"],
       ["caja.ajustes_a_jornadas_cerradas", "INFORMA"],
+      ["caja.diferencias_de_jornadas_cerradas", "INFORMA"],
     ]);
   });
 

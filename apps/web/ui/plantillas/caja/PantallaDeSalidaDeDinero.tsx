@@ -23,6 +23,8 @@ export type PropsDePantallaDeSalidaDeDinero = Readonly<{
   categoriasConRubro: readonly string[];
   /** Los rubros activos; `null` si quien mira no puede verlos (el campo no se ofrece). */
   rubros: readonly OpcionDeImputacion[] | null;
+  /** Quien mira puede crear rubros: con la lista vacía se le ofrece «Agregar rubro» (lleva a Compras). */
+  puedeAdministrarRubros: boolean;
   /** Las sucursales de su alcance entre las que se imputa el gasto. */
   sucursales: readonly OpcionDeImputacion[];
   /** La sucursal de las cajas de esta pantalla (la elegida en el dispositivo). */
@@ -39,6 +41,7 @@ export function PantallaDeSalidaDeDinero({
   categorias,
   categoriasConRubro,
   rubros,
+  puedeAdministrarRubros,
   sucursales,
   sucursalDeLaCajaId,
   acciones,
@@ -68,6 +71,7 @@ export function PantallaDeSalidaDeDinero({
           categorias={categorias}
           categoriasConRubro={categoriasConRubro}
           rubros={rubros}
+          puedeAdministrarRubros={puedeAdministrarRubros}
           sucursales={sucursales}
           sucursalDeLaCajaId={sucursalDeLaCajaId}
           acciones={acciones}

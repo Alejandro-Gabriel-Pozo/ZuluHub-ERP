@@ -138,6 +138,17 @@
   overflow-wrap: anywhere;
 }
 
+/* El período y el vencimiento del pago, en una línea que se parte si no entra (DEC-FIS-018). */
+.servicio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8mm 6mm;
+  padding: 2mm;
+  border: var(--borde-grosor) solid var(--color-texto);
+  border-top: 0;
+  overflow-wrap: anywhere;
+}
+
 .tabla {
   width: 100%;
   table-layout: fixed;

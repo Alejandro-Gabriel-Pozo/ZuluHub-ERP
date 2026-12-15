@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-039",
+  "fecha": "2026-12-12",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "El renglón en $ 0 de una estadía (noche sin cargo, cortesía puntual) no sale en la factura; el ticket y la auditoría lo conservan y nada se borra.",
+  "que_cambia": "Lo que ve quien recibe la factura de una estadía con una noche sin cargo: el renglón en cero no figura. El total, el IVA y el ticket no cambian. Revertir: dejar de omitir y mandarlo a Fiscal.",
+  "donde": "Dueño, 12/12/2026, respuesta a Q-PF-6 vía Padre (se omite, invierte la recomendación de imprimirlo); Padre, 12/12/2026, Q-PF-21 (no mandarlo a Fiscal); PR-FIS-precio-en-factura-y-formato-configurable-DISENO.md §3.5; src/modulos/ventas/dominio/renglones-de-la-factura.ts"
+}

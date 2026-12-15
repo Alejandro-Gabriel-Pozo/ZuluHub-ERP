@@ -8,17 +8,23 @@ import {
 
 /**
  * Panadería «El Trigal»: carta con fotos, elegida en Cuadrícula (§4.1). Mezcla productos con foto visible,
- * sin foto, con foto oculta y con foto rota, para probar que la carta no tiene huecos ni íconos rotos y
- * que `modeloEfectivo` cuenta solo las visibles. Venta por unidad, por docena y por kilo.
+ * sin foto y con foto oculta, para probar que la carta no tiene huecos ni íconos rotos y que `modeloEfectivo`
+ * cuenta solo las visibles. Venta por unidad, por docena y por kilo.
  */
 
 let n = 0;
-function foto(
-  slug: string,
-  alt: string | null,
-  estado: FotoDeEjemplo["estado"] = "VISIBLE",
-): FotoDeEjemplo {
-  return { direccion: `/fotos/${slug}/480.webp`, alt, ancho: 480, alto: 360, estado };
+function foto(slug: string, alt: string | null, visible = true): FotoDeEjemplo {
+  return {
+    partes: {
+      proveedor: "CLOUDINARY",
+      cuenta: "ejemplo",
+      idPublico: slug,
+      version: "1700000000",
+      extension: "webp",
+    },
+    alt,
+    visible,
+  };
 }
 
 function producto(
@@ -66,7 +72,7 @@ export const PANADERIA: VidrieraDeEjemplo = {
         producto("Pan de campo", "3100", { foto: foto("pan-de-campo", null) }),
         producto("Pan de masa madre", "4800", { foto: foto("masa-madre", "Hogaza de masa madre") }),
         producto("Pan lactal", "3500"),
-        producto("Pan de salvado", "3300", { foto: foto("salvado", null, "OCULTA") }),
+        producto("Pan de salvado", "3300", { foto: foto("salvado", null, false) }),
       ],
     },
     {
@@ -78,10 +84,7 @@ export const PANADERIA: VidrieraDeEjemplo = {
           tamanos: UNIDAD_O_DOCENA,
         }),
         producto("Medialunas de grasa", "900", { tamanos: UNIDAD_O_DOCENA }),
-        producto("Vigilantes", "850", {
-          foto: foto("vigilante", null, "ROTA"),
-          tamanos: UNIDAD_O_DOCENA,
-        }),
+        producto("Vigilantes", "850", { tamanos: UNIDAD_O_DOCENA }),
         producto("Palmeras", "1100", {
           foto: foto("palmera", "Palmeras glaseadas"),
           tamanos: UNIDAD_O_DOCENA,

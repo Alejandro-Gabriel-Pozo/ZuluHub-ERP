@@ -1,0 +1,170 @@
+/* El menú lateral: un botón en la cabecera, un velo y el cajón con las áreas. Sin animaciones: lo que se ve es siempre el estado real. */
+/* El lugar del botón en la cabecera: no se mueve nada cuando el botón se pasa al cajón. */
+.lugarDelBoton {
+  flex: none;
+  display: inline-flex;
+  min-width: var(--objetivo-minimo);
+  min-height: var(--objetivo-minimo);
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--objetivo-minimo);
+  min-height: var(--objetivo-minimo);
+  padding: 0;
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-base);
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Abierto, el mismo botón se queda a la vista en la esquina del cajón (por encima del velo) para poder cerrarlo; el cajón le deja su lugar arriba. */
+.boton[aria-expanded="true"] {
+  position: fixed;
+  top: var(--espacio-2);
+  left: var(--espacio-4);
+  z-index: var(--capa-salto-de-teclado);
+  background: var(--color-superficie);
+}
+
+.velo {
+  position: fixed;
+  inset: 0;
+  z-index: var(--capa-franja-de-aviso);
+  border: 0;
+  padding: 0;
+  background: var(--color-velo);
+  cursor: default;
+}
+
+.cajon {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--capa-franja-de-aviso);
+  width: min(85%, 22rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--objetivo-minimo) + var(--espacio-4)) 0 var(--espacio-4);
+  background: var(--color-superficie-elevada);
+  border-right: var(--borde-grosor) solid var(--color-borde);
+  box-shadow: var(--espacio-2) 0 var(--espacio-5) var(--color-velo);
+}
+
+.cajon[hidden],
+.panel[hidden] {
+  display: none;
+}
+
+.entradas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cuenta, al pie: separada de las áreas por una línea. */
+.fija {
+  margin-top: var(--espacio-2);
+  border-top: var(--borde-grosor) solid var(--color-borde);
+}
+
+/* Un área (botón) o una entrada suelta (Inicio, Cuenta): la misma fila. */
+.entrada {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  width: 100%;
+  min-height: var(--objetivo-minimo);
+  padding: var(--espacio-2) var(--espacio-4);
+  border: 0;
+  background: transparent;
+  color: var(--color-texto);
+  font: inherit;
+  font-weight: var(--tipo-peso-fuerte);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.entrada[aria-expanded="true"] {
+  background: var(--color-superficie);
+  box-shadow: inset calc(var(--borde-grosor-fuerte) * 2) 0 0 var(--accion-primaria-fondo);
+}
+
+/* La pantalla actual marca también su área cuando está cerrada. */
+.entrada[data-actual="true"][aria-expanded="false"] {
+  box-shadow: inset calc(var(--borde-grosor-fuerte) * 2) 0 0 var(--accion-primaria-fondo);
+}
+
+a.entrada[aria-current="page"] {
+  background: var(--accion-primaria-fondo);
+  color: var(--accion-primaria-texto);
+}
+
+.icono {
+  display: inline-flex;
+  flex: none;
+}
+
+.flecha {
+  display: inline-flex;
+  margin-left: auto;
+}
+
+.entrada[aria-expanded="true"] .flecha {
+  transform: rotate(180deg);
+}
+
+.panel {
+  padding: var(--espacio-1) 0 var(--espacio-2);
+  background: var(--color-fondo);
+  border-top: var(--borde-grosor) solid var(--color-borde);
+  border-bottom: var(--borde-grosor) solid var(--color-borde);
+}
+
+/* Cada grupo con su título; entre un grupo y el siguiente, una línea. */
+.grupo {
+  padding: var(--espacio-2) 0 var(--espacio-1);
+}
+
+.grupo + .grupo {
+  margin-top: var(--espacio-1);
+  border-top: var(--borde-grosor) solid var(--color-borde);
+}
+
+.titulo {
+  margin: 0;
+  padding: var(--espacio-1) var(--espacio-4) var(--espacio-1) var(--espacio-6);
+  color: var(--color-texto-suave);
+  font-size: var(--tipo-tamano-chico);
+  font-weight: var(--tipo-peso-fuerte);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pantallas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pantalla {
+  display: flex;
+  align-items: center;
+  min-height: var(--objetivo-minimo);
+  padding: var(--espacio-2) var(--espacio-4) var(--espacio-2) var(--espacio-6);
+  color: var(--color-texto);
+  text-decoration: none;
+}
+
+.pantalla[aria-current="page"] {
+  background: var(--accion-primaria-fondo);
+  color: var(--accion-primaria-texto);
+  font-weight: var(--tipo-peso-fuerte);
+}

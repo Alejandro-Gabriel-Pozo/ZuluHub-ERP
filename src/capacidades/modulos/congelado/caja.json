@@ -105,6 +105,10 @@
     "devoluciones.registrar": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
+    },
+    "ingresos_de_dinero.registrar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     }
   }
 }

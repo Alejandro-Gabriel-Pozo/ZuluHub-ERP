@@ -2,6 +2,10 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { CLASES_COMPRABLES } from "../../catalogo/publico";
 import { calcularComprobante, type ComprobanteCalculado } from "../dominio/comprobante";
+import {
+  evaluarDiferenciaDelTotal,
+  type DiferenciaDelTotal,
+} from "../dominio/diferencia-del-total";
 import { leerPercepciones, tributosDeLaPantalla } from "../dominio/factura";
 import { totalDeCompra } from "../dominio/importe-vigente";
 import { leerRenglonesDeCompra } from "../dominio/registrar-compra";
@@ -18,7 +22,7 @@ import { calcularRenglon } from "./registrar-compra-apoyo";
  * Reglas (cada una con su prueba en `test/integracion/compras-productos-para-comprar.test.ts`):
  *  - **Qué se compra**: productos ACTIVOS de la empresa del contexto y de las clases que `registrarCompra` acepta (`CLASES_COMPRABLES`: materia prima, insumo y reventa; el
  *    elaborado y el vendible no se compran). Es la lista del catálogo, no una copia: si el catálogo cambia qué se compra, esta lectura cambia con él.
- *  - **Cómo se busca**: por el prefijo del nombre, con la regla del catálogo (`tx.productos.listar`); no se repite acá. El texto llega ya validado por la composición.
+ *  - **Cómo se busca**: en cualquier parte del nombre, con la regla del catálogo (`tx.productos.listar`); no se repite acá. El texto llega ya validado por la composición.
  *  - **Tope y orden fijos**: hasta `TOPE_DE_PRODUCTOS_PARA_COMPRAR`, por nombre y luego por id. El tope lo pone el servidor, nunca el pedido.
  *  - **Presentaciones**: solo las ACTIVAS de cada producto, en UNA lectura para toda la página, con su cantidad en la unidad base. Un producto sin presentaciones se compra en su unidad base.
  *  - **Peso variable**: es dato de la presentación (el producto no lo tiene): cada una dice si se pesa al recibir. Se informa; el caso de uso exige el peso real al registrar.
@@ -193,7 +197,11 @@ export type FacturaCotizada = Pick<
   | "totalCalculado"
   | "totalSegunFactura"
   | "totalCoincide"
->;
+> &
+  Readonly<{
+    /** El estado de la diferencia con el total del papel (COM-02b), de la MISMA `evaluarDiferenciaDelTotal` que decide el tope al guardar: la pantalla lee lo que dice el servidor, no lo calcula. */
+    diferenciaDelTotal: DiferenciaDelTotal;
+  }>;
 
 export function cotizarFacturaDentro(
   entrada: EntradaDeCotizarFactura,
@@ -220,5 +228,6 @@ export function cotizarFacturaDentro(
     totalCalculado: c.totalCalculado,
     totalSegunFactura: c.totalSegunFactura,
     totalCoincide: c.totalCoincide,
+    diferenciaDelTotal: evaluarDiferenciaDelTotal(c),
   });
 }

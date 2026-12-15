@@ -176,6 +176,13 @@ export const CATALOGO_DE_PLATAFORMA = {
       "listas.editar": { capacidad: null, efecto: "CREA_AMPLIA", segundoFactorReciente: true },
       // Ver la lista de dominios (consola «Dominios»): lectura sin segundo factor; SOPORTE ve y no cambia nada (DEC-0914, dueño; plan de dominio propio, P1).
       "dominios.ver": { capacidad: null, efecto: "LECTURA", segundoFactorReciente: false },
+      // El tope de consumidor final sin identificar (PR-VFCP-TOPE-CF, DEC-FIS-001): cargar o anular una versión cambia lo fiscal de TODAS las empresas (una carga puede subir o bajar el monto: ante la
+      // duda manda la más amplia), así que exige el segundo factor reciente y solo ADMIN. No hay lectura nueva: el servidor lee el parámetro por dentro y la consola de este tope todavía no existe.
+      "tope_de_consumidor_final.cargar": {
+        capacidad: null,
+        efecto: "CREA_AMPLIA",
+        segundoFactorReciente: true,
+      },
     },
   },
 } as const satisfies CatalogoDePlataforma;
@@ -245,6 +252,8 @@ export const PERMISOS_DE_PLATAFORMA = {
   "listas.editar": ["ADMIN"],
   // Dominios: SOPORTE ve la lista y no cambia nada (DEC-0914, dueño; plan de dominio propio, P1).
   "dominios.ver": ["ADMIN", "SOPORTE"],
+  // El tope de consumidor final: cambia lo fiscal de todas las empresas, solo ADMIN (SOPORTE no).
+  "tope_de_consumidor_final.cargar": ["ADMIN"],
 } as const satisfies Record<ClaveAccionDePlataforma, readonly RolDePlataforma[]>;
 
 export type ReglasDePlataforma = ReglasDelGuard<

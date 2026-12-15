@@ -6,10 +6,10 @@ type ClaveDePestana = Exclude<
   "entrada" | "cargaInicial" | "revisarConteo" | "corregirLote" | "reasignarLote"
 >;
 
-/** Las pestañas de Stock con sus textos (los títulos de cada pantalla, aprobados el 09/11/2026) y la actual marcada, solo las de pantallas construidas (`PESTANAS_CONSTRUIDAS`). El orden es el de la maqueta `stock.html`; «Lotes» va al final (`stock-lotes.html`) y «Valorizado» después, solo con `conValorizado`. */
+/** Las pestañas de Stock con sus textos (los títulos de cada pantalla, aprobados el 09/11/2026) y la actual marcada, solo las de pantallas construidas (`PESTANAS_CONSTRUIDAS`). El orden es el de la maqueta `stock.html`; «Lotes» va al final (`stock-lotes.html`) y «Valorizado» y «Diferencias observadas» después, solo con `conValorizado`. */
 export function pestanasDeStock(
   actual: ClaveDePestana,
-  /** «Valorizado» solo se ofrece a quien puede ver costos (`costos.ver`, DEC-STK-009): es una ayuda, el servidor igual decide. */
+  /** «Valorizado» y «Diferencias observadas» solo se ofrecen a quien puede ver costos (`costos.ver`, DEC-STK-009 y DEC-STK-022): es una ayuda, el servidor igual decide. */
   conValorizado = false,
 ): readonly PestanaDeStock[] {
   return (
@@ -20,10 +20,11 @@ export function pestanasDeStock(
       { clave: "depositos", texto: texto({}, "stock.pantalla.depositos") },
       { clave: "lotes", texto: texto({}, "stock.lotes.pantalla") },
       { clave: "valorizado", texto: texto({}, "stock.valorizado.pantalla") },
+      { clave: "diferencias", texto: texto({}, "stock.observada.pantalla") },
     ] as const
   )
     .filter((p) => (PESTANAS_CONSTRUIDAS as readonly string[]).includes(p.clave))
-    .filter((p) => p.clave !== "valorizado" || conValorizado)
+    .filter((p) => (p.clave !== "valorizado" && p.clave !== "diferencias") || conValorizado)
     .map((p) => ({
       href: RUTAS_DE_STOCK[p.clave],
       texto: p.texto,

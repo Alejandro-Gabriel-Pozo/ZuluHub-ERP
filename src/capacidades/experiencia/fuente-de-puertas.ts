@@ -33,13 +33,16 @@ export function armarFuenteDePuertas(puertos: PuertosDeLaPuerta): FuenteDePuerta
       const respuesta = await puertos.resolucion().porHost(host, superficie);
       if (!respuesta.ok) return respuesta;
       if (respuesta.valor === null) return ok(null);
-      const { marcaId, duenio } = respuesta.valor;
+      const { marcaId, duenio, empresaUnicaDeLaMarca } = respuesta.valor;
       return ok({
         marcaId,
         duenio:
           duenio.tipo === "EMPRESA"
             ? { tipo: "EMPRESA", empresaId: duenio.empresaId }
-            : { tipo: "MARCA" },
+            : // Solo un id de verdad abre algo (DEC-CAT-051); cualquier otra cosa es el host compartido de siempre.
+              typeof empresaUnicaDeLaMarca === "string"
+              ? { tipo: "MARCA", empresaUnica: empresaUnicaDeLaMarca }
+              : { tipo: "MARCA" },
       });
     },
     leerMarca: async (_marcaId, host, superficie) => {

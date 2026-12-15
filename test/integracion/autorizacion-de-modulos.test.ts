@@ -403,16 +403,16 @@ describe.skipIf(base === null)("autorización: los módulos reales de la empresa
   describe("falla cerrada ante datos que el código no sabe leer", () => {
     it("un módulo bien formado que el catálogo no conoce, activado en la empresa, es una falla (no se ignora)", async () => {
       const m = await mundo({ plan: ["facturacion"] });
-      await activar(m.empresa, "reservas");
+      await activar(m.empresa, "modulo_ajeno_al_catalogo");
       await expect(delActor(m.ctx())).rejects.toThrow(
-        "módulo desconocido en la base (activados): reservas",
+        "módulo desconocido en la base (activados): modulo_ajeno_al_catalogo",
       );
     });
 
     it("un módulo desconocido en el plan vigente es una falla", async () => {
-      const m = await mundo({ plan: ["facturacion", "reservas"] });
+      const m = await mundo({ plan: ["facturacion", "modulo_ajeno_al_catalogo"] });
       await expect(delActor(m.ctx())).rejects.toThrow(
-        "módulo desconocido en la base (plan): reservas",
+        "módulo desconocido en la base (plan): modulo_ajeno_al_catalogo",
       );
     });
 
@@ -426,20 +426,20 @@ describe.skipIf(base === null)("autorización: los módulos reales de la empresa
 
     it("el módulo desconocido de un plan que NO rige (programado o viejo) no estorba", async () => {
       const m = await mundo({ plan: ["facturacion"] });
-      await asignar(m.tenant, ["reservas"], 3_600);
+      await asignar(m.tenant, ["modulo_ajeno_al_catalogo"], 3_600);
       expect((await modulosDe(m.ctx())).habilitados).toEqual(["facturacion"]);
     });
 
     it("un módulo desconocido ya apagado no cuenta (no se lee como activado)", async () => {
       const m = await mundo({ plan: [] });
-      await activar(m.empresa, "reservas");
-      await poner(m.empresa, "reservas", false);
+      await activar(m.empresa, "modulo_ajeno_al_catalogo");
+      await poner(m.empresa, "modulo_ajeno_al_catalogo", false);
       expect(await modulosDe(m.ctx())).toEqual({ activados: [], habilitados: [] });
     });
 
     it("una falla de módulos no se traga ni siquiera cuando el rol existe: el error llega al llamador", async () => {
       const m = await mundo({ plan: [] });
-      await activar(m.empresa, "reservas");
+      await activar(m.empresa, "modulo_ajeno_al_catalogo");
       await expect(guard(m.ctx(), "comprobantes.ver")).rejects.toThrow("módulo desconocido");
     });
 

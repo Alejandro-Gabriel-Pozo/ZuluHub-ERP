@@ -1,0 +1,150 @@
+import { exigirSucursal } from "../../../capacidades/permisos/alcance";
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
+import type { ContextoOperativo } from "../../../contexto/contexto";
+import { comprobarQueOpera } from "../../../contexto/estados";
+import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
+import { ES_UUID } from "../casos-de-uso/comun";
+import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
+import type { ErrorDeReservas } from "../casos-de-uso/errores";
+import {
+  cuposPorTipo,
+  habitacionesPorNoche,
+  nochesDeLaDisponibilidad,
+  type CupoDeLaNoche,
+  type EstadoDeLaNoche,
+} from "../dominio/disponibilidad";
+import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
+
+type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
+
+/**
+ * Una sola foto: las tres lecturas (tipos, habitaciones y ocupaciones) corren en UNA transacción de solo lectura `serializable`, que ve el mismo instante de la base. Con `read committed`
+ * cada lectura vería el suyo y una habitación podría figurar libre y bloqueada a la vez, o un bloqueo cargado entre dos lecturas aparecer a medias.
+ */
+const LECTURA = { aislamiento: "serializable", soloLectura: true } as const;
+
+export type EntradaDeLaDisponibilidad = Readonly<{
+  /** La sucursal de trabajo: obligatoria (nunca «todas»), con forma de id y en el alcance de quien mira. */
+  sucursalId: string;
+  /** La primera noche (`aaaa-mm-dd`). */
+  desde: string;
+  /** El día de salida (`aaaa-mm-dd`): su noche NO se cuenta. Hasta 62 noches desde `desde`. */
+  hasta: string;
+  /** Un tipo de la sucursal: además de su cupo, la lista de sus habitaciones noche por noche. Sin él, el cupo de todos los tipos y nada más. */
+  tipoId?: string | undefined;
+}>;
+
+export type TipoConCupo = Readonly<{
+  tipo: Readonly<{ id: string; nombre: string; activo: boolean }>;
+  /** Una entrada por noche, en el orden de `noches`. */
+  porNoche: readonly CupoDeLaNoche[];
+}>;
+
+export type HabitacionDelTipo = Readonly<{
+  id: string;
+  nombre: string;
+  /** Una entrada por noche, en el orden de `noches`; `null` si esa noche no es de este tipo (otro tipo, todavía no empezó o ya se dio de baja). */
+  porNoche: readonly (EstadoDeLaNoche | null)[];
+}>;
+
+export type DisponibilidadParaLaPantalla = Readonly<{
+  sucursalId: string;
+  /** Cada noche del rango (`aaaa-mm-dd`). */
+  noches: readonly string[];
+  tipos: readonly TipoConCupo[];
+  /** Solo si se pidió un tipo: sus habitaciones, por nombre. */
+  habitaciones: readonly HabitacionDelTipo[] | null;
+}>;
+
+/**
+ * La disponibilidad (guard `habitaciones.ver`: es lo que ven los tres roles de Reservas; solo la sucursal pedida, si está en el alcance de quien mira): por tipo y por noche, cuántas
+ * habitaciones hay libres, ocupadas y bloqueadas y, para un tipo, cada habitación. Solo cuentan las habitaciones que se ofrecen esa noche (ya empezaron y no se dieron de baja) y el tipo que les
+ * rige esa noche. Lee la agenda (`ocupacion_de_agenda`), así que las estadías futuras se suman solas. Solo lee.
+ */
+export function crearConsultasDeDisponibilidad(dependencias: DependenciasDeReservas) {
+  return {
+    disponibilidad: async (
+      contexto: ContextoOperativo,
+      entrada: EntradaDeLaDisponibilidad,
+    ): Promise<R<DisponibilidadParaLaPantalla>> => {
+      if (typeof entrada.sucursalId !== "string" || !ES_UUID.test(entrada.sucursalId)) {
+        return err("IDENTIFICADOR_INVALIDO");
+      }
+      if (
+        entrada.tipoId !== undefined &&
+        (typeof entrada.tipoId !== "string" || !ES_UUID.test(entrada.tipoId))
+      ) {
+        return err("IDENTIFICADOR_INVALIDO");
+      }
+      const rango = nochesDeLaDisponibilidad(entrada.desde, entrada.hasta);
+      if (!rango.ok) return rango;
+      const sucursal = entrada.sucursalId;
+      const tipoPedido = entrada.tipoId;
+      return dependencias.transacciones.ejecutar(
+        { contexto, ...LECTURA },
+        async (tx): Promise<R<DisponibilidadParaLaPantalla>> => {
+          const permiso = await exigirAccion(dependencias.reglas, D.disponibilidad.accion, () =>
+            tx.autorizacion.delActor(contexto),
+          );
+          if (!permiso.ok) return permiso;
+          const opera = comprobarQueOpera(
+            contexto.empresaId,
+            await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
+          );
+          if (!opera.ok) return opera;
+          const enAlcance = exigirSucursal(
+            await tx.autorizacion.sucursalesDelActor(contexto),
+            aSucursalId(sucursal),
+          );
+          if (!enAlcance.ok) return enAlcance;
+          const { empresaId } = contexto;
+          const tipos = await tx.disponibilidad.tipos(empresaId, sucursal);
+          if (tipoPedido !== undefined && !tipos.some((t) => t.id === tipoPedido)) {
+            return err("TIPO_NO_ENCONTRADO");
+          }
+          const habitaciones = await tx.disponibilidad.habitaciones(
+            empresaId,
+            sucursal,
+            rango.valor.desde,
+            rango.valor.hasta,
+          );
+          const ocupaciones = await tx.disponibilidad.ocupaciones(
+            empresaId,
+            sucursal,
+            rango.valor.desde,
+            rango.valor.hasta,
+          );
+          const filas = habitacionesPorNoche(rango.valor.noches, habitaciones, ocupaciones);
+          const cupos = cuposPorTipo(rango.valor.noches.length, filas);
+          return ok({
+            sucursalId: sucursal,
+            noches: rango.valor.noches,
+            tipos: tipos.flatMap((tipo) => {
+              const porNoche = cupos.get(tipo.id);
+              if (porNoche === undefined || (tipoPedido !== undefined && tipo.id !== tipoPedido)) {
+                return [];
+              }
+              return [
+                { tipo: { id: tipo.id, nombre: tipo.nombre, activo: tipo.activa }, porNoche },
+              ];
+            }),
+            habitaciones:
+              tipoPedido === undefined
+                ? null
+                : filas.flatMap((fila) => {
+                    const porNoche = fila.porNoche.map((n) =>
+                      n !== null && n.tipoId === tipoPedido ? n.estado : null,
+                    );
+                    return porNoche.some((n) => n !== null)
+                      ? [{ id: fila.habitacionId, nombre: fila.nombre, porNoche }]
+                      : [];
+                  }),
+          });
+        },
+      );
+    },
+  };
+}

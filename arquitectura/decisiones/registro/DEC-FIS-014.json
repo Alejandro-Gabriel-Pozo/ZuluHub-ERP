@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-014",
+  "fecha": "2026-12-10",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Ventas guarda el encuadre como texto opaco con solo su forma (mayúsculas y guion bajo, de 1 a 20): la lista cerrada de valores vive en el dominio de quien lo decide (reservas), no en Ventas.",
+  "que_cambia": "Agregar un valor nuevo de encuadre no toca Ventas ni su base. La forma es la misma en el dominio y en linea_periodo_ck, con una prueba que falla si difieren. Revertir: bajo, es una columna.",
+  "donde": "Brief PR-FIS-servicios-con-periodo-DISENO v1.1, §3.10.1 (E1); src/modulos/ventas/dominio/periodo-de-servicio.ts (FORMA_DEL_ENCUADRE); test/integracion/ventas-periodo-y-encuadre.test.ts"
+}

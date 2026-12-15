@@ -246,3 +246,77 @@ describe("emitir desde un ticket: el pedido y el envío", () => {
     expect(irA).not.toHaveBeenCalled();
   });
 });
+
+describe("emitir desde un ticket: el tope de consumidor final sin identificar (PR-VFCP-TOPE-CF)", () => {
+  const AVISO =
+    "Con este monto hay que identificar a quien compra. Cargá su documento y su nombre.";
+  const sobreElTope = {
+    ok: false as const,
+    error: {
+      codigo: "FISCAL_CONSUMIDOR_FINAL_SOBRE_EL_TOPE" as const,
+      clave: "error.fiscal_consumidor_final_sobre_el_tope" as const,
+      presentacion: "AVISO" as const,
+      campo: "receptor.documento",
+    },
+  };
+
+  it("el servidor frena: vuelve al paso del cliente con «DNI» elegido, los campos a la vista, la condición sin elegir y el aviso aprobado debajo, sin mostrar el código", async () => {
+    const servidor = servidorFalso((n) => Promise.resolve(n === 1 ? sobreElTope : listo));
+    await render(enArmazon({ emitir: servidor.emitir }));
+    await userEvent.click(boton("Siguiente"));
+    tocar(boton("Emitir factura"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    await expect.element(campo("Documento")).toHaveValue("DNI");
+    await expect.element(campo("DNI")).toBeVisible();
+    await expect.element(campo("Nombre o razón social")).toBeVisible();
+    await expect.element(campo("Condición frente al IVA")).toHaveValue("");
+    await expect.element(page.getByText(AVISO)).toBeVisible();
+    expect(document.body.textContent).not.toContain("CONSUMIDOR_FINAL_SOBRE_EL_TOPE");
+    // El aviso va DEBAJO de los campos (después del último campo en el documento).
+    const aviso = [...document.querySelectorAll("*")].find((n) => n.textContent === AVISO);
+    const ultimo = campo("Condición frente al IVA").element();
+    expect(
+      ultimo.compareDocumentPosition(aviso as Element) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+  });
+
+  it("con el documento y el nombre cargados se emite: el reenvío lleva a esa persona como receptor y no hay un tercer pedido", async () => {
+    const servidor = servidorFalso((n) => Promise.resolve(n === 1 ? sobreElTope : listo));
+    const irA = vi.fn();
+    await render(enArmazon({ emitir: servidor.emitir, irA }));
+    await userEvent.click(boton("Siguiente"));
+    tocar(boton("Emitir factura"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    await userEvent.type(campo("DNI"), "27345678");
+    await userEvent.type(campo("Nombre o razón social"), "Juan Pérez");
+    await userEvent.selectOptions(campo("Condición frente al IVA"), "CONSUMIDOR_FINAL");
+    await userEvent.click(boton("Siguiente"));
+    tocar(boton("Emitir factura"));
+    tocar(boton("Emitir factura"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));
+    expect(servidor.pedidos[1]).toMatchObject({
+      ticketId: TICKET_ID,
+      receptor: {
+        nombre: "Juan Pérez",
+        documento: { tipo: "DNI", numero: "27345678" },
+        condicionIva: "CONSUMIDOR_FINAL",
+      },
+    });
+    await vi.waitFor(() => expect(irA).toHaveBeenCalledTimes(1));
+    expect(servidor.pedidos).toHaveLength(2);
+  });
+
+  it("por debajo del tope no aparece ningún campo ni aviso: el consumidor final se emite como siempre", async () => {
+    const servidor = servidorFalso();
+    await render(enArmazon({ emitir: servidor.emitir }));
+    await expect.element(campo("Documento")).toHaveValue("SIN_IDENTIFICAR");
+    expect(document.body.textContent).not.toContain("hay que identificar a quien compra");
+    await userEvent.click(boton("Siguiente"));
+    tocar(boton("Emitir factura"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    expect(servidor.pedidos[0]).toMatchObject({
+      receptor: { nombre: null, documento: { tipo: "SIN_IDENTIFICAR" } },
+    });
+  });
+});

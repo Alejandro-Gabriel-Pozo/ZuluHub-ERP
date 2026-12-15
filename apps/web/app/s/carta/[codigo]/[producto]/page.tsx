@@ -48,7 +48,7 @@ export default async function PaginaDelProducto({ params }: Props) {
         <PaginaDeProducto
           producto={datos.producto}
           vidriera={vista.nombre}
-          hrefDeLaVidriera={`${vista.hrefDeLaVidriera}#${datos.producto.seccion}`}
+          hrefDeLaVidriera={`${datos.rutaPublica}#${datos.producto.seccion}`}
           textos={textos}
         />
       </LetraDeLaCarta>

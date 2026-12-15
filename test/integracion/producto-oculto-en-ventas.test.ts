@@ -107,6 +107,28 @@ describe.skipIf(base === null)("ventas: un producto oculto no se carga (carta re
     valorDe(await agregar(f, await abrir(f), f.producto));
   });
 
+  it("«No ofrecer hoy» (0174, `fuera_de_carta`) NO toca la venta: el mostrador y el salón cargan el producto igual, en el local y en toda la empresa", async () => {
+    const e = await m.escenario();
+    const fuera = (sucursal: string | null) =>
+      m.dueno.query(
+        "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_carta, actualizado_por, actualizado_en) values ($1, $2, $3, false, true, null, now())",
+        [e.empresa, e.producto, sucursal],
+      );
+    await fuera(e.sucursal);
+    await fuera(null);
+    for (const sucursal of [e.sucursal, e.otraSucursal]) {
+      const cuenta = await abrir(e, sucursal);
+      valorDe(await agregar(e, cuenta, e.producto));
+      expect(await lineas(cuenta)).toBe(1);
+    }
+    // «Ocultar» sigue funcionando igual sobre la misma fila.
+    await fijar(e, e.producto, e.sucursal, true);
+    expect(await agregar(e, await abrir(e), e.producto)).toEqual({
+      ok: false,
+      error: "PRODUCTO_OCULTO",
+    });
+  });
+
   it("ocultar en una empresa no toca a otra", async () => {
     const a = await m.escenario();
     const b = await m.escenario();

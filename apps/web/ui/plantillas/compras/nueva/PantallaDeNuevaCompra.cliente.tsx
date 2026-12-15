@@ -22,11 +22,9 @@ import {
   renglonNuevo,
   renglonesParaCotizar,
   resumenDeRenglon,
-  REMITO_VACIO,
   totalDelPie,
   type ProductosParaElegir,
   type ProveedorParaElegir,
-  type RemitoEscrito,
   type RenglonEscrito,
 } from "./modelo-de-nueva-compra";
 import {
@@ -39,8 +37,10 @@ import {
 import { irAPorDefecto, sinCotizarFactura } from "./apoyo-de-nueva-compra";
 import { TarjetaDeRenglon } from "./TarjetaDeRenglon.cliente";
 import { anuncioDeResultados, type TextosDeNuevaCompra } from "./textos-de-nueva-compra";
+import { esPedidoDelMotivo } from "../modelo-del-motivo-de-la-diferencia";
 import { useEnvioDeLaCompra, type RegistrarLaCompra } from "./useEnvioDeLaCompra.cliente";
 import { useLecturaDemorada } from "./useLecturaDemorada";
+import { useRemitoEscrito } from "./useRemitoEscrito";
 import estilos from "./NuevaCompra.module.css";
 
 export type PropsDePantallaDeNuevaCompra = Readonly<{
@@ -110,7 +110,7 @@ export function PantallaDeNuevaCompra({
   const [renglones, setRenglones] = useState<readonly RenglonEscrito[]>(
     contraOrden?.renglones ?? [],
   );
-  const [remito, setRemito] = useState<RemitoEscrito>(REMITO_VACIO);
+  const { remito, escribir, escribirLaFecha, aMedias } = useRemitoEscrito(hoy);
   const [depositoId, setDepositoId] = useState("");
   const [factura, setFactura] = useState<FacturaEscrita>(FACTURA_VACIA);
   const { envio, comprar, inesperado } = useEnvioDeLaCompra({
@@ -147,12 +147,13 @@ export function PantallaDeNuevaCompra({
   );
   const pideCuit = conFactura && proveedor !== null && !proveedor.tieneCuit;
   const facturaParaGuardar = conFactura
-    ? facturaParaElServidor(factura, renglones, cotizados, pideCuit)
+    ? facturaParaElServidor(factura, renglones, cotizados, pideCuit, cuentasDeLaFactura.dato)
     : null;
 
   const { estado } = envio;
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
+  const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const elError = estado.tipo === "rechazado" ? estado.rechazo : cotizacion.error;
   // Mientras se envía, hay un resultado incierto o ya se hizo, nada se edita: lo que se ve es lo que salió.
   const editable = !envio.enCurso && !incierto && !hecho;
@@ -184,7 +185,8 @@ export function PantallaDeNuevaCompra({
     renglones.length > 0 &&
     renglones.every((r) => r.cantidad !== "") &&
     (!hayDepositoAElegir || depositoId !== "") &&
-    (!conFactura || facturaParaGuardar !== null);
+    (!conFactura || facturaParaGuardar !== null) &&
+    !aMedias;
 
   const tocarComprar = () => {
     if (!editable || !listo) return;
@@ -290,7 +292,7 @@ export function PantallaDeNuevaCompra({
             autoComplete="off"
             valor={remito.puntoDeVenta}
             alCambiar={(puntoDeVenta) => {
-              setRemito({ ...remito, puntoDeVenta });
+              escribir({ ...remito, puntoDeVenta });
               editado();
             }}
           />
@@ -301,7 +303,7 @@ export function PantallaDeNuevaCompra({
             autoComplete="off"
             valor={remito.numero}
             alCambiar={(numero) => {
-              setRemito({ ...remito, numero });
+              escribir({ ...remito, numero });
               editado();
             }}
           />
@@ -312,7 +314,7 @@ export function PantallaDeNuevaCompra({
           tipo="date"
           valor={remito.fecha}
           alCambiar={(fecha) => {
-            setRemito({ ...remito, fecha });
+            escribirLaFecha(fecha);
             editado();
           }}
         />
@@ -323,11 +325,12 @@ export function PantallaDeNuevaCompra({
           factura={factura}
           alCambiar={(nueva) => {
             setFactura(nueva);
-            editado();
+            if (nueva.motivo === factura.motivo) editado();
           }}
           renglones={renglones}
           cotizados={cotizados}
           cuentas={cuentasDeLaFactura.dato}
+          pideElMotivo={pideElMotivo}
           pideCuit={pideCuit}
           textos={textos}
           hoy={hoy}
@@ -356,7 +359,7 @@ export function PantallaDeNuevaCompra({
         </p>
       )}
 
-      <DondeSeCorrige error={elError} textos={textos} />
+      <DondeSeCorrige error={pideElMotivo ? null : elError} textos={textos} />
       {incierto ? (
         <AvisoDeEnvioIncierto
           motivo={envio.motivoQueNoPuede}

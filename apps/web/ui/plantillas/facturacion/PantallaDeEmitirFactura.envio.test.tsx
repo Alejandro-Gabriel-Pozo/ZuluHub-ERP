@@ -390,3 +390,63 @@ describe("emitir: lo que rechaza el servidor se ve por la vía común", () => {
     },
   );
 });
+
+describe("emitir: el tope de consumidor final sin identificar (PR-VFCP-TOPE-CF)", () => {
+  const AVISO =
+    "Con este monto hay que identificar a quien compra. Cargá su documento y su nombre.";
+  const sobreElTope = {
+    ok: false as const,
+    error: {
+      ...errorDeCodigo("FISCAL_CONSUMIDOR_FINAL_SOBRE_EL_TOPE"),
+      campo: "receptor.documento",
+    },
+  };
+
+  it("el servidor frena: vuelve al paso del cliente con «DNI» elegido, los campos a la vista y el aviso aprobado debajo, sin el código; con el documento cargado se emite", async () => {
+    const servidor = servidorFalso((n) => Promise.resolve(n === 1 ? sobreElTope : listo));
+    await render(enArmazon({ emitir: servidor.emitir }));
+    await llegarARevisar("consumidor");
+    tocar(boton("Emitir factura"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    await expect.element(campo("Documento")).toHaveValue("DNI");
+    await expect.element(campo("DNI")).toBeVisible();
+    await expect.element(campo("Nombre o razón social")).toBeVisible();
+    await expect.element(campo("Condición frente al IVA")).toHaveValue("");
+    await expect.element(page.getByText(AVISO)).toBeVisible();
+    expect(document.body.textContent).not.toContain("CONSUMIDOR_FINAL_SOBRE_EL_TOPE");
+    expect(document.body.textContent).not.toContain("Revisá y emití");
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+    await userEvent.type(campo("DNI"), "27345678");
+    await userEvent.type(campo("Nombre o razón social"), "Juan Pérez");
+    await userEvent.selectOptions(campo("Condición frente al IVA"), "CONSUMIDOR_FINAL");
+    await userEvent.click(boton("Siguiente"));
+    await userEvent.click(boton("Siguiente"));
+    tocar(boton("Emitir factura"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));
+    expect(servidor.pedidos[1]).toMatchObject({
+      receptor: { nombre: "Juan Pérez", documento: { tipo: "DNI", numero: "27345678" } },
+    });
+  });
+
+  it("si cambia un renglón después de identificar por el tope, los datos de identificación se limpian y los campos vuelven a ocultarse hasta que el servidor los pida otra vez", async () => {
+    const servidor = servidorFalso((n) => Promise.resolve(n === 1 ? sobreElTope : listo));
+    await render(enArmazon({ emitir: servidor.emitir }));
+    await llegarARevisar("consumidor");
+    tocar(boton("Emitir factura"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    await userEvent.type(campo("DNI"), "27345678");
+    await userEvent.type(campo("Nombre o razón social"), "Juan Pérez");
+    await userEvent.selectOptions(campo("Condición frente al IVA"), "CONSUMIDOR_FINAL");
+    await alPaso2();
+    await userEvent.type(
+      page.getByRole("group", { name: "Renglón 1" }).getByLabelText("Descripción"),
+      " grande",
+    );
+    await userEvent.click(boton("Volver"));
+    await expect.element(campo("Documento")).toHaveValue("SIN_IDENTIFICAR");
+    expect(document.body.textContent).not.toContain("hay que identificar a quien compra");
+    expect(page.getByLabelText("Nombre o razón social", { exact: true }).elements()).toHaveLength(
+      0,
+    );
+  });
+});

@@ -4,6 +4,10 @@ import type { MotivoDeRechazo } from "../permisos/guard";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
 import { CLAVES_DE_ERRORES_DE_CAJA, type CodigoDeCaja } from "./respuesta-de-caja";
 import { CLAVES_DE_ERRORES_DE_RECETAS, type CodigoDeReceta } from "./respuesta-de-recetas";
+import {
+  CLAVES_DE_ERRORES_DE_VENTA_SIN_EMISION,
+  type CodigoDeVentaSinEmision,
+} from "./respuesta-de-venta-sin-emision";
 import { CLAVES_DE_ERRORES_DE_STOCK, type CodigoDeStock } from "./respuesta-de-stock";
 import {
   CLAVES_DE_ERRORES_DE_CATALOGO,
@@ -21,6 +25,7 @@ import {
   PARAMETROS_DE_COMPRAS,
   type CodigoDeCompras,
 } from "./respuesta-de-compras";
+import { CLAVES_DE_ERRORES_DE_RESERVAS, type CodigoDeReservas } from "./respuesta-de-reservas";
 import {
   CLAVES_DE_ERRORES_DE_SALON,
   PARAMETROS_DE_SALON,
@@ -73,9 +78,11 @@ export type CodigoDeNegocio =
   | CodigoDeClientes
   | CodigoDeUsuarios
   | CodigoDeSalon
+  | CodigoDeReservas
   | CodigoDeVentas
   | CodigoDeStock
-  | CodigoDeReceta;
+  | CodigoDeReceta
+  | CodigoDeVentaSinEmision;
 
 export type CodigoPublico =
   CodigoDeNegocio | MotivoDeRechazo | "SESION_VENCIDA" | "ERROR_INTERNO" | "NO_DISPONIBLE";
@@ -92,6 +99,11 @@ const aviso = (clave: ClaveDeTexto): DefinicionDeCodigo => ({
   presentacion: "AVISO",
   estadoHttp: 422,
 });
+/** Los avisos de un módulo: cada código con su texto (`<módulo>.error.*`). */
+const avisosDe = <C extends string>(claves: Readonly<Record<C, ClaveDeTexto>>) =>
+  Object.fromEntries(
+    Object.entries(claves).map(([c, clave]) => [c, aviso(clave as ClaveDeTexto)]),
+  ) as Readonly<Record<C, DefinicionDeCodigo>>;
 const motivo = (clave: ClaveDeTexto, estadoHttp: 403 | 422 = 403): DefinicionDeCodigo => ({
   clave,
   presentacion: "POR_QUE_NO_PUEDO",
@@ -138,16 +150,6 @@ const AVISOS_DE_CIERRE = Object.fromEntries(
   Object.entries(CLAVES_DE_ERRORES_DE_CIERRE).map(([codigo, clave]) => [codigo, aviso(clave)]),
 ) as Readonly<Record<CodigoDeCierre, DefinicionDeCodigo>>;
 
-/** Los códigos de la pantalla «Mesas» (`respuesta-de-salon.ts`): cada uno es un aviso con su texto del salón. */
-const AVISOS_DE_SALON = Object.fromEntries(
-  Object.entries(CLAVES_DE_ERRORES_DE_SALON).map(([codigo, clave]) => [codigo, aviso(clave)]),
-) as Readonly<Record<CodigoDeSalon, DefinicionDeCodigo>>;
-
-/** Los códigos de ventas (`respuesta-de-ventas.ts`): cada uno es un aviso con su texto `ventas.error.*`. */
-const AVISOS_DE_VENTAS = Object.fromEntries(
-  Object.entries(CLAVES_DE_ERRORES_DE_VENTAS).map(([codigo, clave]) => [codigo, aviso(clave)]),
-) as Readonly<Record<CodigoDeVentas, DefinicionDeCodigo>>;
-
 /** Los códigos de las pantallas de stock (`respuesta-de-stock.ts`): cada uno es un aviso con su texto `stock.error.*`. */
 const AVISOS_DE_STOCK = Object.fromEntries(
   Object.entries(CLAVES_DE_ERRORES_DE_STOCK).map(([codigo, clave]) => [codigo, aviso(clave)]),
@@ -156,6 +158,14 @@ const AVISOS_DE_STOCK = Object.fromEntries(
 const AVISOS_DE_RECETAS = Object.fromEntries(
   Object.entries(CLAVES_DE_ERRORES_DE_RECETAS).map(([codigo, clave]) => [codigo, aviso(clave)]),
 ) as Readonly<Record<CodigoDeReceta, DefinicionDeCodigo>>;
+
+/** Los códigos de «Comprobantes de venta cargados» (`respuesta-de-venta-sin-emision.ts`): cada uno es un aviso con su texto `ventas_cargadas.error.*`. */
+const AVISOS_DE_VENTA_SIN_EMISION = Object.fromEntries(
+  Object.entries(CLAVES_DE_ERRORES_DE_VENTA_SIN_EMISION).map(([codigo, clave]) => [
+    codigo,
+    aviso(clave),
+  ]),
+) as Readonly<Record<CodigoDeVentaSinEmision, DefinicionDeCodigo>>;
 
 /** La tabla de los códigos públicos: código estable → clave del texto, presentación y estado HTTP. */
 export const CODIGOS_PUBLICOS: Readonly<Record<CodigoPublico, DefinicionDeCodigo>> = Object.freeze({
@@ -180,10 +190,12 @@ export const CODIGOS_PUBLICOS: Readonly<Record<CodigoPublico, DefinicionDeCodigo
   ...AVISOS_DE_COMPRAS,
   ...AVISOS_DE_CLIENTES,
   ...AVISOS_DE_USUARIOS,
-  ...AVISOS_DE_SALON,
-  ...AVISOS_DE_VENTAS,
+  ...avisosDe(CLAVES_DE_ERRORES_DE_SALON), // la pantalla «Mesas» (`respuesta-de-salon.ts`)
+  ...avisosDe(CLAVES_DE_ERRORES_DE_RESERVAS), // las pantallas de Reservas (`respuesta-de-reservas.ts`)
+  ...avisosDe(CLAVES_DE_ERRORES_DE_VENTAS), // ventas (`respuesta-de-ventas.ts`)
   ...AVISOS_DE_STOCK,
   ...AVISOS_DE_RECETAS,
+  ...AVISOS_DE_VENTA_SIN_EMISION,
   MODULO_EN_DESARROLLO: motivo("motivo.modulo_en_desarrollo"),
   MODULO_NO_ACTIVO: motivo("motivo.modulo_no_activo"),
   MODULO_EN_SOLO_LECTURA: motivo("motivo.modulo_en_solo_lectura"),

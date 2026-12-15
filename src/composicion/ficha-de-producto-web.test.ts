@@ -35,19 +35,31 @@ const PRODUCTO = {
   activo: true,
   versionDeOpciones: 1,
   version: 4,
+  foto: null,
+  fotoVisible: true,
 };
+
+/** El `tx` de mentira que recibe el trabajo de la transacción falsa: las tres escrituras tienen que recibir el MISMO objeto. */
+const TX_DE_MENTIRA = Object.freeze({ txDeMentira: true });
 
 type Montaje = {
   llamadas: { que: string; entrada: unknown }[];
   registrados: string[];
+  /** Los `tx` que vio cada escritura (`editarProductoEnTx`/`editarSeccionDeCartaDeProductoEnTx`/`editarFotoDeProductoEnTx`): tienen que ser el mismo objeto. */
+  txsDeEscritura: unknown[];
+  transacciones: number;
   ver: () => unknown;
   secciones: () => unknown;
   editar: () => unknown;
+  editarSeccion: () => unknown;
+  editarFoto: () => unknown;
 };
 const montar = (cambios: Partial<Montaje> = {}) => {
   const m: Montaje = {
     llamadas: [],
     registrados: [],
+    txsDeEscritura: [],
+    transacciones: 0,
     ver: () =>
       ok({
         producto: PRODUCTO,
@@ -58,15 +70,36 @@ const montar = (cambios: Partial<Montaje> = {}) => {
       }),
     secciones: () => ok([{ id: SECCION, nombre: "Minutas", orden: 1, activa: true, version: 1 }]),
     editar: () => ok({ version: 5 }),
+    // Separación de la carta: segunda y tercera escritura, con la MISMA transacción que la primera, y cada una con la versión que dejó la anterior.
+    editarSeccion: () => ok({ yaEstaba: false, version: 6 }),
+    editarFoto: () => ok({ version: 7 }),
     ...cambios,
   };
   const d = {
-    casosDeUso: () => ({
-      editarProducto: (_c: unknown, entrada: unknown) => {
-        m.llamadas.push({ que: "editar", entrada });
-        return Promise.resolve(m.editar());
+    // Transacción falsa: una sola, que corre el trabajo con el MISMO `tx` (la prueba de que «Guardar» es una sola transacción). Perezosa
+    // (función), igual que la real: armar las dependencias no abre ninguna conexión.
+    transacciones: () => ({
+      ejecutar: (_opciones: unknown, trabajo: (tx: unknown) => unknown) => {
+        m.transacciones += 1;
+        return Promise.resolve(trabajo(TX_DE_MENTIRA));
       },
     }),
+    reglas: () => ({}),
+    editarProductoEnTx: (tx: unknown, _c: unknown, entrada: unknown) => {
+      m.llamadas.push({ que: "editar", entrada });
+      m.txsDeEscritura.push(tx);
+      return Promise.resolve(m.editar());
+    },
+    editarSeccionDeCartaDeProductoEnTx: (tx: unknown, _c: unknown, entrada: unknown) => {
+      m.llamadas.push({ que: "editarSeccion", entrada });
+      m.txsDeEscritura.push(tx);
+      return Promise.resolve(m.editarSeccion());
+    },
+    editarFotoDeProductoEnTx: (tx: unknown, _c: unknown, entrada: unknown) => {
+      m.llamadas.push({ que: "editarFoto", entrada });
+      m.txsDeEscritura.push(tx);
+      return Promise.resolve(m.editarFoto());
+    },
     consultas: () => ({
       verProducto: (_c: unknown, entrada: unknown) => {
         m.llamadas.push({ que: "ver", entrada });
@@ -101,6 +134,7 @@ describe("verLaFichaDeProducto", () => {
         seCompra: false,
         admiteControlDeStock: false,
         admiteStockPropio: true,
+        claseAlCambiar: "REVENTA",
         nombreDeCocina: "MILA",
         codigo: "MIL-1",
         codigoDeBarras: null,
@@ -108,6 +142,8 @@ describe("verLaFichaDeProducto", () => {
         seccion: { id: SECCION, nombre: "Minutas", activa: true },
         alicuotas: ["21", "10.5", "27", "5", "2.5", "0"],
         secciones: [{ id: SECCION, nombre: "Minutas" }],
+        foto: null,
+        fotoVisible: true,
       },
     });
   });
@@ -206,6 +242,29 @@ describe("verLaFichaDeProducto", () => {
     }
   });
 
+  it("claseAlCambiar: vendible y reventa activos se ofrecen la otra; las demás clases y el desactivado, ninguna (una sola regla: claseAlQueSeCambia)", async () => {
+    const caso = async (cambios: Record<string, unknown>) => {
+      const { d } = montar({
+        ver: () =>
+          ok({
+            producto: { ...PRODUCTO, alicuota: null, ...cambios },
+            seccion: null,
+            grupos: [],
+            preciosVigentes: [],
+            historial: [],
+          }),
+      });
+      const r = await verLaFichaDeProducto(d, contexto, ID);
+      return r.ok ? r.dato.claseAlCambiar : "ERROR";
+    };
+    expect(await caso({ claseDeUso: "VENDIBLE" })).toBe("REVENTA");
+    expect(await caso({ claseDeUso: "REVENTA" })).toBe("VENDIBLE");
+    expect(await caso({ claseDeUso: "VENDIBLE", activo: false })).toBeNull();
+    for (const claseDeUso of ["MATERIA_PRIMA", "INSUMO", "ELABORADO"]) {
+      expect(await caso({ claseDeUso })).toBeNull();
+    }
+  });
+
   it("la ficha dice que se compra solo para materia prima, insumo y reventa, también si el producto está desactivado (una sola regla: esClaseComprable)", async () => {
     const caso = async (cambios: Record<string, unknown>) => {
       const { d } = montar({
@@ -278,10 +337,10 @@ describe("verLaFichaDeProducto", () => {
 });
 
 describe("guardarLaFichaDeProducto", () => {
-  it("lee el producto, pide a editarProducto el pedido completo y devuelve el id y la versión nueva", async () => {
+  it("lee el producto, pide a editarProducto el pedido completo y, con esa versión, la sección a editarSeccionDeCartaDeProducto y, con la versión que esa deja, la foto a editarFotoDeProducto (carta); las tres, en LA MISMA transacción", async () => {
     const { m, d } = montar();
     const r = await guardarLaFichaDeProducto(d, contexto, { ...PEDIDO, alicuota: "10.5" });
-    expect(r).toEqual({ ok: true, dato: { productoId: ID, version: 5 } });
+    expect(r).toEqual({ ok: true, dato: { productoId: ID, version: 7 } });
     expect(m.llamadas).toEqual([
       { que: "ver", entrada: { productoId: ID } },
       {
@@ -295,11 +354,49 @@ describe("guardarLaFichaDeProducto", () => {
           codigo: "MIL-1",
           codigoDeBarras: null,
           alicuota: "10.5",
-          seccionDeCartaId: SECCION,
         },
       },
+      {
+        que: "editarSeccion",
+        // Con la versión que dejó `editar` (5), no la que vio la pantalla (4): es la SEGUNDA escritura de la misma acción «Guardar».
+        entrada: { productoId: ID, versionEsperada: 5, seccionDeCartaId: SECCION },
+      },
+      {
+        que: "editarFoto",
+        // Con la versión que dejó `editarSeccion` (6): es la TERCERA escritura de la misma acción «Guardar».
+        entrada: { productoId: ID, versionEsperada: 6, fotoVisible: undefined },
+      },
     ]);
+    // Una sola transacción abierta, y las tres escrituras corren con el MISMO `tx` (corregido tras la revisión de #924).
+    expect(m.transacciones).toBe(1);
+    expect(m.txsDeEscritura).toEqual([TX_DE_MENTIRA, TX_DE_MENTIRA, TX_DE_MENTIRA]);
   });
+
+  it("si editar sale bien pero editarSeccionDeCartaDeProducto falla, el error que sale es el genérico, con la MISMA transacción que la primera (no llega a pedir la foto)", async () => {
+    const { m, d } = montar({ editarSeccion: () => err("SECCION_NO_ENCONTRADA") });
+    const r = await guardarLaFichaDeProducto(d, contexto, PEDIDO);
+    expect(!r.ok && r.error.codigo).toBe("CATALOGO_ACCION_NO_PERMITIDA");
+    expect(m.llamadas.map((l) => l.que)).toEqual(["ver", "editar", "editarSeccion"]);
+    expect(m.transacciones).toBe(1);
+    expect(m.txsDeEscritura).toEqual([TX_DE_MENTIRA, TX_DE_MENTIRA]);
+  });
+
+  it.each(["VERSION_DESACTUALIZADA", "CUENTA_DE_IMAGEN_RETIRADA", "FOTO_DE_PRODUCTO_INVALIDA"])(
+    "si editar y editarSeccion salen bien pero editarFotoDeProducto falla con %s, el error que sale es el genérico, con la MISMA transacción (atomicidad: #924/corrección, nada queda guardado; ver `test/integracion/ficha-de-producto-web.test.ts`)",
+    async (errorDeLaFoto) => {
+      const { m, d } = montar({ editarFoto: () => err(errorDeLaFoto) });
+      const r = await guardarLaFichaDeProducto(d, contexto, PEDIDO);
+      expect(!r.ok && r.error.codigo).toBe("CATALOGO_ACCION_NO_PERMITIDA");
+      expect(m.llamadas.map((l) => l.que)).toEqual([
+        "ver",
+        "editar",
+        "editarSeccion",
+        "editarFoto",
+      ]);
+      expect(m.transacciones).toBe(1);
+      expect(m.txsDeEscritura).toEqual([TX_DE_MENTIRA, TX_DE_MENTIRA, TX_DE_MENTIRA]);
+    },
+  );
 
   it("un pedido sin la forma pedida es el genérico y no toca el módulo", async () => {
     const { m, d } = montar();
@@ -420,10 +517,11 @@ describe("guardarLaFichaDeProducto", () => {
     });
     await guardarLaFichaDeProducto(d, contexto, { ...PEDIDO, alicuota: "21", nombreDeCocina: "X" });
     const editar = m.llamadas.find((l) => l.que === "editar")?.entrada as Record<string, unknown>;
-    expect([editar["nombreDeCocina"], editar["alicuota"], editar["seccionDeCartaId"]]).toEqual([
-      null,
-      null,
-      null,
-    ]);
+    expect([editar["nombreDeCocina"], editar["alicuota"]]).toEqual([null, null]);
+    const editarSeccion = m.llamadas.find((l) => l.que === "editarSeccion")?.entrada as Record<
+      string,
+      unknown
+    >;
+    expect(editarSeccion["seccionDeCartaId"]).toBeNull();
   });
 });

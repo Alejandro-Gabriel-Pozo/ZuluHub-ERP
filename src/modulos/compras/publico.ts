@@ -38,9 +38,11 @@ export {
   claveDeLaAnulacionDeRetencion,
   claveDelEspejoDelPagoACuenta,
   ordenDeLaRetencion,
+} from "./dominio/pago-a-cuenta";
+export {
   repartirElPagoACuenta,
   type CargoParaElReparto,
-} from "./dominio/pago-a-cuenta";
+} from "./dominio/reparto-del-pago-a-cuenta";
 export {
   CLASE_DEL_AJUSTE_DE_SALDO,
   DIRECCIONES_DEL_AJUSTE,
@@ -70,6 +72,7 @@ export type {
   LibroDeReintegros,
 } from "./casos-de-uso/libro-de-reintegros";
 export { TIPOS_DE_RETENCION, type TipoDeRetencion } from "./dominio/retencion";
+export { leerMotivoDeLaDiferencia } from "./dominio/diferencia-del-total";
 export {
   claveDeLaAplicacion,
   claveDeLaDesaplicacion,

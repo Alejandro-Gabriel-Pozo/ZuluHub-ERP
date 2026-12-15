@@ -16,6 +16,7 @@ import {
   LARGO_MAXIMO_DE_LA_GUARNICION,
   armarVistaDeVidriera,
   formatearImporte,
+  textoDelPrecioDeLista,
   type VistaDeVidriera,
 } from "./vista";
 
@@ -28,6 +29,7 @@ function publicada(c: VidrieraDeEjemplo, lugar: string | null = null): VidrieraP
     rubro: c.rubro,
     lugar,
     mensajeDePortada: null,
+    nombreDeDireccion: null,
     perillasDeModelo: [],
     identidad: {
       modelo: "LISTA",
@@ -140,13 +142,13 @@ describe("armarVistaDeVidriera: la cafetería", () => {
       ).secciones[0]?.productos[0];
     const una = con([{ nombre: "Grande", recargo: "3000" }]);
     expect(una?.tamanos).toEqual([{ nombre: "Grande", precio: "$ 3.000" }]);
-    expect(una?.precioEnLista).toBe("Grande $ 3.000");
+    expect(una?.precioEnLista).toBe("$ 3.000");
     const varias = con([
       { nombre: "Chico", recargo: "2000" },
       { nombre: "Grande", recargo: "3000" },
     ]);
     expect(varias?.tamanos.map((t) => t.nombre)).toEqual(["Chico", "Grande"]);
-    expect(varias?.precioEnLista).toBe("desde Chico $ 2.000");
+    expect(varias?.precioEnLista).toBe("desde $ 2.000");
   });
 
   it("la vista ya no lleva la letra base de la carta (decisión del dueño, 01/12/2026: sin control de letra)", () => {
@@ -224,7 +226,7 @@ describe("armarVistaDeVidriera: la cafetería", () => {
 
   it("con tamaños el precio de la lista es «desde» el menor", () => {
     const p = producto(v, "Capuchino");
-    expect(p.precioEnLista).toBe("desde Chico $ 3.300");
+    expect(p.precioEnLista).toBe("desde $ 3.300");
     expect(p.tamanos).toEqual([
       { nombre: "Chico", precio: "$ 3.300" },
       { nombre: "Mediano", precio: "$ 3.700" },
@@ -304,16 +306,16 @@ describe("armarVistaDeVidriera: la cafetería", () => {
 describe("armarVistaDeVidriera: fotos", () => {
   const v = vista(PANADERIA);
 
-  it("solo las fotos VISIBLES salen, con el texto alternativo o «Foto de {nombre}»", () => {
+  it("solo las fotos visibles salen, con el texto alternativo o «Foto de {nombre}», en la ruta propia de la carta", () => {
     const origen = PANADERIA.secciones.flatMap((s) => s.productos);
     for (const o of origen) {
       const p = producto(v, o.nombre);
-      if (o.foto?.estado === "VISIBLE") {
+      if (o.foto !== null && o.foto.visible) {
         expect(p.foto).toEqual({
-          direccion: o.foto.direccion,
+          direccion: `/${PANADERIA.codigo}/foto/${p.segmento}/${o.foto.partes.version}.webp`,
           alt: o.foto.alt ?? `Foto de ${o.nombre}`,
-          ancho: o.foto.ancho,
-          alto: o.foto.alto,
+          ancho: 480,
+          alto: 360,
         });
       } else {
         expect(p.foto, o.nombre).toBeNull();
@@ -321,11 +323,12 @@ describe("armarVistaDeVidriera: fotos", () => {
     }
   });
 
-  it("una foto oculta o rota no deja ni su dirección en la vista", () => {
+  it("una foto oculta no deja ni su dirección en la vista", () => {
     const json = JSON.stringify(v);
     for (const o of PANADERIA.secciones.flatMap((s) => s.productos)) {
-      if (o.foto !== null && o.foto.estado !== "VISIBLE") {
-        expect(json).not.toContain(o.foto.direccion);
+      if (o.foto !== null && !o.foto.visible) {
+        const segmento = producto(v, o.nombre).segmento;
+        expect(json).not.toContain(`/foto/${segmento}/`);
       }
     }
   });
@@ -573,7 +576,7 @@ describe("las otras cartas de ejemplo", () => {
     const v = vista(HOSTERIA);
     const malbec = producto(v, "Malbec reserva");
     expect(malbec.tamanos.map((t) => t.precio)).toEqual(["$ 6.800", "$ 24.133,34"]);
-    expect(malbec.precioEnLista).toBe("desde Copa $ 6.800");
+    expect(malbec.precioEnLista).toBe("desde $ 6.800");
   });
 
   it("la barbería arma todos sus servicios", () => {
@@ -721,6 +724,37 @@ describe("armarVistaDeVidriera: el modelo efectivo (L1 del Libro)", () => {
   it("Cuadrícula sin ninguna foto visible cae a Lista aunque su perilla esté encendida", () => {
     expect(con("CUADRICULA", ["vidriera_modelo_cuadricula"])).toBe("LISTA");
   });
+
+  it("Cuadrícula con una foto VISIBLE se dibuja Cuadrícula; con la foto oculta, Lista", () => {
+    const base = publicada(CAFETERIA);
+    const conFoto = (visible: boolean) => {
+      const [primera, ...resto] = base.secciones;
+      const [uno, ...otros] = primera!.productos;
+      const foto = {
+        partes: {
+          proveedor: "CLOUDINARY",
+          cuenta: "demo",
+          idPublico: "fotos/cafe",
+          version: "1700000000",
+          extension: "jpg",
+        },
+        alt: null,
+        visible,
+      } as const;
+      return armarVistaDeVidriera(
+        {
+          ...base,
+          identidad: { ...base.identidad, modelo: "CUADRICULA" },
+          perillasDeModelo: ["vidriera_modelo_cuadricula"],
+          cuentasDeImagen: ["demo"],
+          secciones: [{ ...primera!, productos: [{ ...uno!, foto }, ...otros] }, ...resto],
+        },
+        "/c",
+      ).modelo;
+    };
+    expect(conFoto(true)).toBe("CUADRICULA");
+    expect(conFoto(false)).toBe("LISTA");
+  });
 });
 
 describe("la descripción de la opción y la guía llegan de la lectura", () => {
@@ -768,5 +802,214 @@ describe("la descripción de la opción y la guía llegan de la lectura", () => 
     });
     expect(armar([rosa]).guia).toEqual({ grupos: [] });
     expect(armar([{ nombre: "Rosa", recargo: "0" }], true).guia).toEqual({ grupos: [] });
+  });
+});
+
+describe("las familias de una sección llegan a la vista (la forma ya viene decidida por el servidor)", () => {
+  const base = publicada(CAFETERIA);
+  const molde = base.secciones[0]!.productos[0]!;
+  const producto = (
+    id: string,
+    nombre: string,
+    precioBase: string,
+    medidas: { nombre: string; recargo: string }[] = [],
+  ) => ({ ...molde, id, nombre, precioBase, tamanos: medidas, obligatorios: [], adicionales: [] });
+  type Familia = NonNullable<VidrieraPublicada["secciones"][number]["familias"]>[number];
+  const armar = (productos: ReturnType<typeof producto>[], familias?: Familia[]) =>
+    armarVistaDeVidriera(
+      {
+        ...base,
+        secciones: [
+          {
+            id: "s",
+            nombre: "Bebidas",
+            productos,
+            ...(familias === undefined ? {} : { familias }),
+          },
+        ],
+      },
+      "/x",
+    ).secciones[0]!;
+  const familia = (
+    nombre: string,
+    miembros: { id: string; corto: string | null }[],
+    forma: Familia["forma"],
+  ): Familia => ({
+    id: `f-${nombre}`,
+    nombre,
+    productos: miembros.map((m) => ({ productoId: m.id, nombreEnLaFamilia: m.corto })),
+    forma,
+  });
+  const MEDIDAS = [
+    { nombre: "Chico", recargo: "0" },
+    { nombre: "Mediano", recargo: "300" },
+    { nombre: "Grande", recargo: "600" },
+  ];
+  const gaseosas = [
+    producto("g1", "Coca-Cola Zero 500 cc", "2200.00"),
+    producto("g2", "Aquarius Pomelo 500 cc", "2200"),
+    producto("g3", "Sprite 500 cc", "2400"),
+  ];
+  const miembrosG = [
+    { id: "g1", corto: "Zero" },
+    { id: "g2", corto: "Pomelo" },
+    { id: "g3", corto: null },
+  ];
+
+  it("sin familias la sección sale sin la clave (carta idéntica a la de antes)", () => {
+    expect(Object.keys(armar(gaseosas)).sort()).toEqual(["id", "nombre", "productos"]);
+  });
+
+  it("LINEA: el precio sale de un producto que va en la línea y los «aparte» llevan su producto y su precio", () => {
+    const seccion = armar(gaseosas, [
+      familia("Gaseosas", miembrosG, { tipo: "LINEA", aparte: ["g3"] }),
+    ]);
+    expect(seccion.productos).toHaveLength(3);
+    const f = seccion.familias![0]!;
+    expect(f.nombre).toBe("Gaseosas");
+    expect(Object.keys(f)).toEqual(["nombre", "productos", "forma"]);
+    expect(f.productos.map((m) => [m.producto.nombre, m.nombreEnLaFamilia])).toEqual([
+      ["Coca-Cola Zero 500 cc", "Zero"],
+      ["Aquarius Pomelo 500 cc", "Pomelo"],
+      ["Sprite 500 cc", null],
+    ]);
+    expect(f.productos[0]?.producto).toBe(seccion.productos[0]);
+    expect(f.forma).toEqual({
+      tipo: "LINEA",
+      precio: "$ 2.200",
+      aparte: [{ producto: seccion.productos[2], nombreEnLaFamilia: null }],
+    });
+  });
+
+  it("LINEA: si el primero va aparte, el precio es el del primero que va en la línea", () => {
+    const seccion = armar(gaseosas, [
+      familia("Gaseosas", miembrosG, { tipo: "LINEA", aparte: ["g1"] }),
+    ]);
+    expect(seccion.familias![0]!.forma).toMatchObject({ tipo: "LINEA", precio: "$ 2.200" });
+    const otra = armar(
+      [gaseosas[2]!, gaseosas[0]!],
+      [
+        familia(
+          "G",
+          [
+            { id: "g3", corto: null },
+            { id: "g1", corto: null },
+          ],
+          { tipo: "LINEA", aparte: ["g3"] },
+        ),
+      ],
+    );
+    expect(otra.familias![0]!.forma).toMatchObject({ precio: "$ 2.200" });
+  });
+
+  it("TABLA: una columna por medida con el precio de cada una; la medida que un producto no ofrece queda en null; se busca sin distinguir mayúsculas", () => {
+    const cafes = [
+      producto("c1", "Espresso", "2000", MEDIDAS),
+      producto("c2", "Latte", "2000", [MEDIDAS[0]!, { nombre: "GRANDE", recargo: "600" }]),
+      producto("c3", "Lágrima", "2200", MEDIDAS),
+    ];
+    const seccion = armar(cafes, [
+      familia(
+        "Café",
+        [
+          { id: "c1", corto: "Espresso" },
+          { id: "c2", corto: null },
+          { id: "c3", corto: "Lágrima" },
+        ],
+        { tipo: "TABLA", medidas: ["Chico", "Mediano", "Grande"] },
+      ),
+    ]);
+    expect(seccion.familias![0]!.forma).toEqual({
+      tipo: "TABLA",
+      medidas: ["Chico", "Mediano", "Grande"],
+      celdas: [
+        ["$ 2.000", "$ 2.300", "$ 2.600"],
+        ["$ 2.000", null, "$ 2.600"],
+        ["$ 2.200", "$ 2.500", "$ 2.800"],
+      ],
+    });
+  });
+
+  it("LISTA y EN_FILA pasan tal cual, con todos los productos", () => {
+    for (const forma of [{ tipo: "LISTA" }, { tipo: "EN_FILA" }] as const) {
+      const f = armar(gaseosas, [familia("Gaseosas", miembrosG, forma)]).familias![0]!;
+      expect(f.forma).toEqual(forma);
+      expect(f.productos).toHaveLength(3);
+    }
+  });
+
+  it("un miembro sin precio calculable queda fuera; con menos de dos no se agrupa", () => {
+    const roto = producto("g3", "Sprite 500 cc", "esto no es un precio");
+    const dos = armar(
+      [gaseosas[0]!, gaseosas[1]!, roto],
+      [familia("Gaseosas", miembrosG, { tipo: "EN_FILA" })],
+    );
+    expect(dos.familias?.[0]?.productos).toHaveLength(2);
+    const uno = armar([gaseosas[0]!, roto], [familia("Gaseosas", miembrosG, { tipo: "EN_FILA" })]);
+    expect(uno.familias).toBeUndefined();
+  });
+
+  it("un miembro que no está en la sección no cuenta: queda uno y la familia no se agrupa", () => {
+    const seccion = armar(
+      [gaseosas[0]!],
+      [
+        familia(
+          "G",
+          [
+            { id: "g1", corto: "Zero" },
+            { id: "otro", corto: "X" },
+          ],
+          { tipo: "EN_FILA" },
+        ),
+      ],
+    );
+    expect(seccion.familias).toBeUndefined();
+  });
+
+  it("un producto en dos familias entra en la primera y no se repite", () => {
+    const seccion = armar(gaseosas, [
+      familia(
+        "Primera",
+        [
+          { id: "g1", corto: "Zero" },
+          { id: "g2", corto: "Pomelo" },
+        ],
+        { tipo: "EN_FILA" },
+      ),
+      familia(
+        "Segunda",
+        [
+          { id: "g2", corto: "Pomelo" },
+          { id: "g3", corto: "Sprite" },
+        ],
+        { tipo: "EN_FILA" },
+      ),
+    ]);
+    expect(seccion.familias?.map((f) => f.nombre)).toEqual(["Primera"]);
+  });
+});
+
+describe("textoDelPrecioDeLista: el precio que dice la carta, sin el nombre de la medida (DEC-CAT-036)", () => {
+  const precio = (monto: string, moneda = "ARS") => ({ moneda, monto });
+
+  it("un solo precio posible: sin «desde»", () => {
+    expect(textoDelPrecioDeLista({ desde: false, precioDeLista: precio("3300.00") })).toBe(
+      "$ 3.300",
+    );
+  });
+
+  it("más de un precio posible: «desde» y el mínimo exacto, con centavos solo si no son cero", () => {
+    expect(textoDelPrecioDeLista({ desde: true, precioDeLista: precio("2000.00") })).toBe(
+      "desde $ 2.000",
+    );
+    expect(textoDelPrecioDeLista({ desde: true, precioDeLista: precio("2500.50") })).toBe(
+      "desde $ 2.500,50",
+    );
+  });
+
+  it("nunca lleva el nombre de una medida y la moneda sale explícita si no es pesos", () => {
+    const texto = textoDelPrecioDeLista({ desde: true, precioDeLista: precio("10.00", "USD") });
+    expect(texto).toBe("desde USD 10");
+    expect(texto).not.toMatch(/Chico|Mediano|Grande/);
   });
 });

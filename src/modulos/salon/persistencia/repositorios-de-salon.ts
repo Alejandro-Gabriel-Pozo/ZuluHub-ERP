@@ -1,5 +1,6 @@
 import type { Kysely } from "kysely";
 import type { SalonDb } from "./esquema";
+import { crearRepositorioDeFiguras, type RepositorioDeFiguras } from "./repositorio-de-figuras";
 import { crearRepositorioDeMesas, type RepositorioDeMesas } from "./repositorio-de-mesas";
 import {
   crearRepositorioDeOcupaciones,
@@ -13,6 +14,7 @@ import {
 /** Los repositorios del salón, armados sobre la MISMA conexión de la transacción (la composición los suma a la `Tx` compuesta). */
 export type RepositoriosDeSalon = Readonly<{
   mesas: RepositorioDeMesas;
+  figuras: RepositorioDeFiguras;
   ocupaciones: RepositorioDeOcupaciones;
   unionesYDivisiones: RepositorioDeUnionesYDivisiones;
 }>;
@@ -23,6 +25,7 @@ export function crearRepositoriosDeSalon(db: {
   const conexion = db.withTables<SalonDb>();
   return {
     mesas: crearRepositorioDeMesas(conexion),
+    figuras: crearRepositorioDeFiguras(conexion),
     ocupaciones: crearRepositorioDeOcupaciones(conexion),
     unionesYDivisiones: crearRepositorioDeUnionesYDivisiones(conexion),
   };

@@ -37,16 +37,27 @@ const SIN_TOKEN =
  */
 export function leerTokenDeVercel(
   entorno: Readonly<Record<string, string | undefined>>,
+  variable: string = VARIABLE_DEL_TOKEN,
 ): Readonly<{ token: string }> | Readonly<{ problema: string }> {
-  const token = entorno[VARIABLE_DEL_TOKEN]?.trim();
-  if (token === undefined || token === "") return { problema: SIN_TOKEN };
+  const token = entorno[variable]?.trim();
+  if (token === undefined || token === "") {
+    return {
+      problema: variable === VARIABLE_DEL_TOKEN ? SIN_TOKEN : `falta la variable ${variable}.`,
+    };
+  }
   if (!/^[\x21-\x7e]+$/.test(token)) {
     return {
-      problema: `${VARIABLE_DEL_TOKEN} tiene espacios, saltos de línea o letras raras: copialo de nuevo.`,
+      problema: `${variable} tiene espacios, saltos de línea o letras raras: copialo de nuevo.`,
     };
   }
   return { token };
 }
+
+/**
+ * El token de Vercel de la consola de un CLIENTE (`cargar-entorno-consola-de-cliente.yml` y `desplegar-cliente.yml` con superficie `consola`): vive en el Environment del cliente,
+ * con alcance SOLO al proyecto de esa consola y vencimiento corto. Es otro secreto que el de la web del cliente (`PEDERNAL_VERCEL_TOKEN`): revocar uno no toca el otro.
+ */
+export const VARIABLE_DEL_TOKEN_DE_LA_CONSOLA = "PEDERNAL_VERCEL_TOKEN_CONSOLA";
 
 /**
  * El nombre de la variable con la cadena DIRECTA (de dueño) de la base. Vive en la terminal del dueño
@@ -121,6 +132,11 @@ export function leerPedidoDeVercel(
     return null;
   }
   return { texto: codigo, destino: "production", proyecto, etiqueta: codigo };
+}
+
+/** El id de un proyecto de Vercel (`prj_…`): la forma que se acepta de la API antes de usarlo. */
+export function esIdDeProyectoDeVercel(texto: unknown): texto is string {
+  return typeof texto === "string" && ID_DE_PROYECTO_DE_VERCEL.test(texto);
 }
 
 /**

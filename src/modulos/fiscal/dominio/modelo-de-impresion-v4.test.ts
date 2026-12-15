@@ -43,8 +43,8 @@ const comprobante = (unidad: string | null, version: number): ComprobanteParaImp
   });
 
 describe("modelo de impresión v4: la unidad del renglón", () => {
-  it("es la versión actual y la primera con unidad", () => {
-    expect(VERSION_DE_REPRESENTACION_ACTUAL).toBe(PRIMERA_VERSION_CON_UNIDAD);
+  it("la versión actual la incluye y es la primera con unidad", () => {
+    expect(VERSION_DE_REPRESENTACION_ACTUAL).toBeGreaterThanOrEqual(PRIMERA_VERSION_CON_UNIDAD);
     expect(PRIMERA_VERSION_CON_UNIDAD).toBe(4);
   });
 

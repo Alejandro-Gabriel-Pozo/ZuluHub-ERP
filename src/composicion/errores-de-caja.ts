@@ -9,6 +9,9 @@ import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type {
   ErrorAlAbrirSesion,
   ErrorAlAnularDevolucion,
+  ErrorAlAnularIngresoDeDinero,
+  ErrorAlDevolverIngresoDeDinero,
+  ErrorAlRegistrarIngresoDeDinero,
   ErrorAlAnularMovimientoDeCaja,
   ErrorAlCancelarCierre,
   ErrorAlCerrarSesion,
@@ -82,6 +85,9 @@ type ErrorDeCaja =
   | ErrorAlAnularMovimientoDeCaja
   | ErrorAlDevolverDinero
   | ErrorAlAnularDevolucion
+  | ErrorAlRegistrarIngresoDeDinero
+  | ErrorAlAnularIngresoDeDinero
+  | ErrorAlDevolverIngresoDeDinero
   | ErrorAlConsultarCobrosDevolubles
   | ErrorAlConsultarElEstadoDeLaCaja
   | ErrorAlVerLaUltimaSesion
@@ -143,6 +149,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   MOVIMIENTO_YA_ANULADO: "CAJA_ACCION_NO_PERMITIDA",
   MOVIMIENTO_CON_DEVOLUCION: "CAJA_ACCION_NO_PERMITIDA",
   MOVIMIENTO_DE_OTRA_PERSONA: "CAJA_ACCION_NO_PERMITIDA",
+  CORRIGE_JORNADA_NO_ADMITIDO: "CAJA_ACCION_NO_PERMITIDA",
   JORNADA_A_CORREGIR_NO_ENCONTRADA: "CAJA_ACCION_NO_PERMITIDA",
   JORNADA_A_CORREGIR_NO_CERRADA: "CAJA_ACCION_NO_PERMITIDA",
   JORNADA_A_CORREGIR_NO_ANTERIOR: "CAJA_ACCION_NO_PERMITIDA",
@@ -166,6 +173,18 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   DEVOLUCION_DE_TICKET_ANULADO: "CAJA_ACCION_NO_PERMITIDA",
   DEVOLUCION_NO_DISPONIBLE: "CAJA_ACCION_NO_PERMITIDA",
   MEDIO_NO_ADMITIDO: "CAJA_ACCION_NO_PERMITIDA",
+  // El ingreso de dinero sin ticket y su anulación (PR-E1): sin texto aprobado propio, todos el genérico.
+  TERCERO_INVALIDO: "CAJA_ACCION_NO_PERMITIDA",
+  CONCEPTO_INVALIDO: "CAJA_ACCION_NO_PERMITIDA",
+  COBROS_INVALIDOS: "CAJA_ACCION_NO_PERMITIDA",
+  ORIGEN_INVALIDO: "CAJA_ACCION_NO_PERMITIDA",
+  INGRESO_NO_ENCONTRADO: "CAJA_ACCION_NO_PERMITIDA",
+  INGRESO_YA_ANULADO: "CAJA_ACCION_NO_PERMITIDA",
+  INGRESO_CON_DEVOLUCION: "CAJA_ACCION_NO_PERMITIDA",
+  // Devolver un ingreso de dinero (T1a): sin pantalla ni texto aprobado propio, el genérico.
+  INGRESO_DE_OTRA_SUCURSAL: "CAJA_ACCION_NO_PERMITIDA",
+  // CCB-1 (DEC-CVC-022): un cobro vinculado a un comprobante cargado no se anula; sin texto propio aprobado, el genérico.
+  COBRO_CON_FACTURA_VINCULADA: "CAJA_ACCION_NO_PERMITIDA",
   // El piso de cero del efectivo (DEC-CAJ-100/103): texto aprobado propio, con el motivo corregible (pagar por otro medio o abrir con más fondo).
   CAJA_SIN_EFECTIVO_SUFICIENTE: "CAJA_SIN_EFECTIVO_SUFICIENTE",
   // La imputación de una salida de gasto (GS-CAJA): sin texto propio aprobado, el genérico.

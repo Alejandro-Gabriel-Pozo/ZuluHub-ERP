@@ -41,7 +41,8 @@
         "apps/web/ui/plantillas/sesion/*",
         "apps/web/servidor/permisos-de-la-persona",
         "apps/web/servidor/ofertas-de-*",
-        "apps/web/servidor/configuracion-fiscal"
+        "apps/web/servidor/configuracion-fiscal",
+        "apps/web/servidor/pendientes-de-puesta-en-marcha"
       ],
       "parteDedicada": "apps/web/servidor/ofertas-de-<módulo>.ts",
       "soloJunta": false,
@@ -63,7 +64,7 @@
       ],
       "parteDedicada": "src/composicion/web-de-<módulo>.ts",
       "soloJunta": false,
-      "lineas": 93,
+      "lineas": 97,
       "excepciones": ["empresas", "fiscal", "identidad"]
     },
     {
@@ -103,7 +104,7 @@
       ],
       "parteDedicada": "src/capacidades/vocabulario/catalogo-<módulo>.ts",
       "soloJunta": true,
-      "lineas": 93,
+      "lineas": 97,
       "excepciones": [
         "nucleo",
         "carta-publica",
@@ -113,6 +114,7 @@
         "fiscal-emitir",
         "fiscal-imprimir",
         "fiscal-pantallas",
+        "venta_sin_emision-importar",
         "compras-costo",
         "lotes",
         "usuarios",
@@ -138,7 +140,7 @@
       "importaDe": ["src/capacidades/modulos/catalogo-*"],
       "parteDedicada": "src/capacidades/modulos/catalogo-<módulo>.ts",
       "soloJunta": true,
-      "lineas": 100,
+      "lineas": 104,
       "excepciones": ["lotes-y-produccion", "salon-y-comandas"]
     },
     {
@@ -153,7 +155,7 @@
       ],
       "parteDedicada": "src/capacidades/permisos/permisos-de-<módulo>.ts",
       "soloJunta": false,
-      "lineas": 82
+      "lineas": 86
     }
   ]
 }

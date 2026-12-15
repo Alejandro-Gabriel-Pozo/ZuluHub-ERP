@@ -6,6 +6,8 @@ import type { DeclaracionDeCaso } from "../../../capacidades/permisos/declaracio
  */
 export const DECLARACIONES_DE_CONSULTAS = {
   listarProductos: { accion: "productos.ver" },
+  hayProductos: { accion: "productos.ver" },
+  hayProductosSinPrecio: { accion: "productos.ver" },
   productosParaVender: { accion: "productos.ver" },
   verProducto: { accion: "productos.ver" },
   verPresentacionesDelProducto: { accion: "productos.ver" },
@@ -26,5 +28,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   verClasificacionDelProducto: { accion: "productos.ver" },
   verCartaPublica: { accion: "vidrieras.ver" },
   productosOcultos: { accion: "vidrieras.ver" },
+  productosFueraDeLaCarta: { accion: "vidrieras.ver" },
+  verPlatosDeLaCarta: { accion: "productos.ver" },
   listarCuentasDeImagen: { accion: "vidrieras.administrar_cuentas_de_imagen" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

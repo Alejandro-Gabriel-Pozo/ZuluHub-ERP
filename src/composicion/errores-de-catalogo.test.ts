@@ -9,6 +9,7 @@ describe("traducirErrorDeCatalogo", () => {
     ["NOMBRE_DE_DIRECCION_EN_USO", "CATALOGO_NOMBRE_DE_DIRECCION_EN_USO", "nombreDeDireccion"],
     ["SECCION_DUPLICADA", "CATALOGO_SECCION_REPETIDA", "nombre"],
     ["FAMILIA_DUPLICADA", "CATALOGO_FAMILIA_REPETIDA", "nombre"],
+    ["NOMBRE_EN_FAMILIA_REPETIDO", "CATALOGO_NOMBRE_EN_FAMILIA_REPETIDO", "nombreEnLaFamilia"],
     ["CODIGO_DE_BARRAS_INVALIDO", "CATALOGO_CODIGO_DE_BARRAS_INVALIDO", "codigoDeBarras"],
     ["ALICUOTA_REQUERIDA", "CATALOGO_ELEGI_LA_ALICUOTA", "alicuota"],
     ["RECARGO_INVALIDO", "CATALOGO_PRECIO_INVALIDO", "recargo"],
@@ -32,6 +33,8 @@ describe("traducirErrorDeCatalogo", () => {
     "SECCION_NO_ENCONTRADA",
     "CODIGO_DE_BARRAS_DUPLICADO",
     "SUCURSAL_FUERA_DE_ALCANCE",
+    // «No ofrecer hoy» (0174): el alcance de toda la empresa lo soporta la base, no el caso de uso: sale como el genérico.
+    "ALCANCE_NO_SOPORTADO",
     "cualquier otro texto del módulo",
   ])("%s, y todo otro error de negocio del módulo, sale como el genérico", (error) => {
     expect(traducirErrorDeCatalogo(error)).toEqual({ codigo: "CATALOGO_ACCION_NO_PERMITIDA" });

@@ -1,0 +1,11 @@
+{
+  "id": "DEC-CVC-056",
+  "fecha": "2026-12-12",
+  "quien": "sesión",
+  "tipo": "SIN_DECISION",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: «Exportar» baja el Excel (o el CSV) de UNA sucursal y un período, con las columnas de la lista, y solo se ofrece con período aplicado.",
+  "que_cambia": "Sin período aplicado en la lista no hay enlace; «todas las sucursales» y las 28 columnas de ARCA quedan para cuando el dueño responda. Revertir: quitar el enlace; la ruta de descarga sigue.",
+  "donde": "CVC-5-1 y CVC-5-2; ficha FICHA-CVC-5 §7; aceptado por Padre el 12/12/2026 (supuestos del PR de CVC-5-1)",
+  "motivo": "No cambia dinero ni permisos: acota qué se descarga (una sucursal, el período elegido) y reutiliza textos ya aprobados."
+}

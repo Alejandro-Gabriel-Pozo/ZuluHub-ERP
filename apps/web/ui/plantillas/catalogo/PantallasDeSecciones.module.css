@@ -116,6 +116,7 @@
 
 .producto {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--espacio-3);
@@ -127,6 +128,47 @@
 
 .nombre {
   min-width: 0;
+}
+
+/* El nombre de un producto de la sección con «No ofrecer hoy»: toma el ancho que sobra y los botones bajan a otro renglón si no entran (celular de 390 px). */
+.nombreDeFila {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+/* «No ofrecer hoy» (0174): el producto que hoy no se ofrece sigue en su lugar, con el nombre en gris suave y su aviso al lado. */
+.nombreFuera {
+  color: var(--color-texto-suave);
+}
+
+/* El botón secundario de la fila («No ofrecer hoy» / «Volver a ofrecer»): mismo aspecto que los demás secundarios, 48 px de alto, y el texto parte en renglones si no entra. */
+.ofrecer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--objetivo-minimo);
+  min-height: var(--objetivo-minimo);
+  max-width: 100%;
+  padding: var(--espacio-2) var(--espacio-4);
+  border: var(--borde-grosor-fuerte) solid var(--color-borde);
+  border-radius: var(--radio-base);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font: inherit;
+  font-weight: var(--tipo-peso-fuerte);
+  cursor: pointer;
+}
+
+.ofrecer:disabled {
+  border-color: transparent;
+  background: var(--color-deshabilitado);
+  color: var(--color-sobre-deshabilitado);
+  cursor: not-allowed;
+}
+
+.ofrecer[aria-disabled="true"]:not(:disabled) {
+  cursor: progress;
+  opacity: 0.85;
 }
 
 /* «Quitar»: un botón de envío con aspecto de texto, a la derecha de la fila. */

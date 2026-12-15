@@ -8,6 +8,7 @@ import { crearAsignacionDeBase } from "../integracion/fixtures-identidad";
 import { numeroUnico } from "../integracion/unicos";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 
 /**
  * «LIBRO IVA COMPRAS» (PR-LIVA-1) de punta a punta en la app REAL con un navegador real y un Postgres real, con la persona como GERENTE: llega desde el menú de Compras, elige el período y ve una fila por comprobante con
@@ -115,11 +116,7 @@ describe.skipIf(base === null)("recorrido de compras: Libro IVA Compras", () => 
 
   it("el gerente llega desde el menú, elige octubre y ve una fila por comprobante con sus totales; baja el Excel con el importe exacto y sin fórmulas", async () => {
     await ir("/compras");
-    await pagina
-      .getByRole("navigation", { name: "Navegación principal" })
-      .getByText("Compras", { exact: true })
-      .first()
-      .click();
+    await abrirAreaDelMenu(pagina, "Compras");
     const entrada = pagina
       .getByRole("navigation", { name: "Navegación principal" })
       .getByRole("link", { name: "Libro IVA Compras", exact: true });
@@ -210,11 +207,7 @@ describe.skipIf(base === null)("recorrido de compras: Libro IVA Compras", () => 
     }
     await crearAsignacionDeBase(c, mundo.empresa, persona, sucursal);
     await ir("/compras");
-    await pagina
-      .getByRole("navigation", { name: "Navegación principal" })
-      .getByText("Compras", { exact: true })
-      .first()
-      .click();
+    await abrirAreaDelMenu(pagina, "Compras");
     expect(
       await pagina
         .getByRole("navigation", { name: "Navegación principal" })

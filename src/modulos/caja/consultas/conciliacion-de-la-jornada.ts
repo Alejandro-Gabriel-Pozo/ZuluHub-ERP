@@ -67,6 +67,20 @@ export type AjusteVisto = MedioYCuentaConNombre &
     registradoPor: string;
   }>;
 
+/** Una corrección registrada DESPUÉS de cerrar la jornada (la «diferencia de jornada cerrada», DEC-CAJ-115): se muestra aparte, no suma a nada de lo cerrado. */
+export type CorreccionPosteriorVista = MedioYCuentaConNombre &
+  Readonly<{
+    id: string;
+    sesionCorregidaId: string;
+    cajaNombre: string;
+    importe: ImporteJson;
+    motivo: string;
+    /** `YYYY-MM-DD`: la jornada en la que ENTRÓ la corrección (hoy o la siguiente). */
+    fechaDeRegistro: string;
+    registradoEn: string;
+    registradoPor: string;
+  }>;
+
 export type ConciliacionDeLaJornada = Readonly<{
   estadoDeLaJornada: EstadoConsultado;
   /** `true`: calculada ahora con lo que hay (la jornada no está cerrada); `false`: las líneas que caja guardó al cerrarla. */
@@ -77,6 +91,8 @@ export type ConciliacionDeLaJornada = Readonly<{
   ajustesQueCorrigenJornadasCerradas: readonly AjusteVisto[];
   /** Solo de una jornada cerrada: los ajustes posteriores que la citan; no alteran sus líneas guardadas. */
   ajustesPosteriores: readonly AjusteVisto[];
+  /** Solo de una jornada cerrada: las diferencias de jornada cerrada que la corrigen, por orden de registro; vacío si no está cerrada. No alteran sus líneas guardadas. */
+  correccionesPosteriores: readonly CorreccionPosteriorVista[];
 }>;
 
 export type ErrorAlVerLaConciliacion =
@@ -172,6 +188,13 @@ export function armarConciliacionDeLaJornada({
           const lineas = await tx.fotos.lineas(empresa, sucursal, fecha);
           const origenes = await tx.fotos.origenes(empresa, sucursal, fecha);
           const informativo = await cobradoYDevueltoPorPar(tx, empresa, sucursal, fecha);
+          const correcciones = await tx.diferenciasDeJornada.diferenciasDeUnaJornada(
+            empresa,
+            sucursal,
+            fecha,
+          );
+          const nombresDeLaCorreccion =
+            correcciones.length === 0 ? null : await nombresDeLosPares(tx, contexto, sucursal);
           return ok({
             estadoDeLaJornada: estado,
             enVivo: false,
@@ -205,6 +228,20 @@ export function armarConciliacionDeLaJornada({
             ajustesPosteriores: (
               await tx.laJornada.ajustesPosteriores(empresa, sucursal, fecha)
             ).map(ajusteVisto),
+            correccionesPosteriores:
+              nombresDeLaCorreccion === null
+                ? []
+                : correcciones.map((c) => ({
+                    ...nombresDeLaCorreccion(c.medioDePagoId, c.cuentaDeCobroId),
+                    id: c.id,
+                    sesionCorregidaId: c.sesionCorregidaId,
+                    cajaNombre: c.cajaNombre,
+                    importe: importeAJson(c.importe),
+                    motivo: c.motivo,
+                    fechaDeRegistro: c.fechaDeRegistro,
+                    registradoEn: c.registradoEn.toISOString(),
+                    registradoPor: c.registradoPor,
+                  })),
           });
         }
 
@@ -237,6 +274,7 @@ export function armarConciliacionDeLaJornada({
           })),
           ajustesQueCorrigenJornadasCerradas: jornada.valor.ajustes.map(ajusteVisto),
           ajustesPosteriores: [],
+          correccionesPosteriores: [],
         });
       },
     );

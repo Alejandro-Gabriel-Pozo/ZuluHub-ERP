@@ -14,7 +14,7 @@ import {
 } from "./carta-publica-lectura-apoyo";
 
 /**
- * CAT-PUB-1 (AUD-AISL-2): lo «oculto» de la carta lo decide UNA regla (`ocultoPor`, dominio del catálogo) y la política del rol público de `producto` (0149) la
+ * CAT-PUB-1 (AUD-AISL-2): lo «oculto» de la carta lo decide UNA regla (`fueraDeLaCartaPor`, dominio del catálogo; incluye `ocultoPor` y la marca «fuera de la carta» de 0174) y la política del rol público de `producto` (0149) la
  * copia en SQL. Esta prueba pone las dos frente a la misma tabla de casos: lo que devuelve la POLÍTICA (consulta directa con el rol público real y el código de
  * la carta) tiene que ser igual a lo que muestra el LECTOR. Si alguien cambia una sin la otra, falla.
  */
@@ -24,7 +24,7 @@ vi.setConfig({ testTimeout: 180_000, hookTimeout: 180_000 });
 type Caso = Readonly<{
   nombre: string;
   /** Filas de `disponibilidad_de_producto` del flan: sucursal (`null` = toda la empresa) u «otra»; y si ocultan. */
-  filas: ReadonlyArray<Readonly<{ en: "EMPRESA" | "S1" | "S2"; oculto: boolean }>>;
+  filas: ReadonlyArray<Readonly<{ en: "EMPRESA" | "S1" | "S2"; oculto: boolean; fuera?: boolean }>>;
   /** Lo que tiene que pasar en la carta de la sucursal 1 y en la de la sucursal 2 (la regla `ocultoPor`). */
   veEnS1: boolean;
   veEnS2: boolean;
@@ -43,6 +43,44 @@ const CASOS: readonly Caso[] = [
     filas: [{ en: "S1", oculto: true }],
     veEnS1: false,
     veEnS2: true,
+  },
+  // 0174: «hoy no ofrecemos esto» (`fuera_de_carta`) saca el producto de la carta con la MISMA regla de alcance que «Ocultar» (`fueraDeLaCartaPor` y la política).
+  {
+    nombre: "fuera de la carta en la empresa: fuera en las dos",
+    filas: [{ en: "EMPRESA", oculto: false, fuera: true }],
+    veEnS1: false,
+    veEnS2: false,
+  },
+  {
+    nombre: "fuera de la carta solo en la sucursal 1: se ve en la 2",
+    filas: [{ en: "S1", oculto: false, fuera: true }],
+    veEnS1: false,
+    veEnS2: true,
+  },
+  {
+    nombre: "fuera de la carta en la sucursal 1 y vuelto a ofrecer: se ve",
+    filas: [{ en: "S1", oculto: false, fuera: false }],
+    veEnS1: true,
+    veEnS2: true,
+  },
+  {
+    nombre:
+      "fuera de la carta en la empresa y «vuelto a ofrecer» en la sucursal 1: sigue fuera (un local no ofrece lo que la empresa saca)",
+    filas: [
+      { en: "EMPRESA", oculto: false, fuera: true },
+      { en: "S1", oculto: false, fuera: false },
+    ],
+    veEnS1: false,
+    veEnS2: false,
+  },
+  {
+    nombre: "oculto en la sucursal 2 y fuera de la carta en la 1: cada una saca de SU carta",
+    filas: [
+      { en: "S2", oculto: true },
+      { en: "S1", oculto: false, fuera: true },
+    ],
+    veEnS1: false,
+    veEnS2: false,
   },
   {
     nombre: "oculto en la sucursal 1 y vuelto a mostrar: visible",
@@ -123,8 +161,8 @@ describe.skipIf(base === null)("CAT-PUB-1: la política pública de `producto` =
     const producto = await productoNuevo(nombre);
     for (const f of caso.filas) {
       await c.dueno.query(
-        "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, actualizado_en) values ($1, $2, $3, $4, now())",
-        [en.e.empresa, producto, sucursalDe(f.en), f.oculto],
+        "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_carta, actualizado_en) values ($1, $2, $3, $4, $5, now())",
+        [en.e.empresa, producto, sucursalDe(f.en), f.oculto, f.fuera ?? false],
       );
     }
     for (const [donde, codigo, esperado] of [

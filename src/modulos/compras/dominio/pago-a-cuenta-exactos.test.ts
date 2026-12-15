@@ -17,7 +17,6 @@ import {
   huellaDelPagoACuenta,
   leerAnticipo,
   leerPagoACuenta,
-  repartirElPagoACuenta,
 } from "./pago-a-cuenta";
 import { DIAS_MAXIMOS_DEL_PERIODO, periodoDeRetenciones } from "./periodo-de-retenciones";
 import { repartoDelGasto } from "./reparto-del-gasto";
@@ -247,30 +246,6 @@ describe("leerAnticipo: bordes", () => {
     expect(leerAnticipo({ ...base, reparto: [] }, AHORA)).toEqual({
       ok: false,
       error: "IMPUTACION_DE_PAGO_INVALIDA",
-    });
-  });
-});
-
-describe("repartirElPagoACuenta: lo pedido se topa con lo pendiente", () => {
-  it("una factura con menos pedido que pendiente imputa lo pedido; con más pedido que pendiente, lo pendiente", () => {
-    const r = repartirElPagoACuenta({
-      transferido: 1000n,
-      retenciones: [],
-      cargos: [
-        { comprobanteId: P, pendiente: 500n, pedido: 200n },
-        { comprobanteId: Q, pendiente: 100n, pedido: 300n },
-      ],
-    });
-    expect(r).toMatchObject({
-      ok: true,
-      valor: {
-        imputado: [
-          { comprobanteId: P, importe: 200n },
-          { comprobanteId: Q, importe: 100n },
-        ],
-        delPago: 300n,
-        excedente: 700n,
-      },
     });
   });
 });

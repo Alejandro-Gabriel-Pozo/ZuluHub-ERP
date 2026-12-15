@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-005",
+  "fecha": "2026-12-10",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El período de servicio va por RENGLÓN (linea_cuenta.periodo_desde y periodo_hasta, ambos o ninguno) y no por ticket ni en una tabla aparte.",
+  "que_cambia": "Sigue a la línea por todos los ejemplares (corrección, reemisión) y permite detectar el ticket mixto. Columnas nuevas, nulas y sin valor por defecto: las líneas existentes quedan sin período. Revertir: reversión 0165.",
+  "donde": "Brief PR-FIS-servicios-con-periodo-DISENO v1.1, §3.1 (alternativa A) y §3.6; migraciones/0165_periodo_y_encuadre_en_el_renglon.sql"
+}

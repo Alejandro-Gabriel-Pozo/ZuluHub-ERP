@@ -1,0 +1,286 @@
+import { randomUUID } from "node:crypto";
+import pg from "pg";
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { cajaParaVentas } from "../../src/modulos/caja/publico";
+import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
+import { armarCaja, crearEntornoDeCaja } from "./caja-configuracion-apoyo";
+import { cobrarComoVentas, entradaDeCobro, importe } from "./caja-cobrar-apoyo";
+import { claveNueva, pesos } from "./caja-operacion-apoyo";
+import { armarApoyoDeFactura, valorDe, type MundoConFactura } from "./caja-con-factura-apoyo";
+import {
+  armarCasosDeVentaSinEmision,
+  crearEntornoDeVentaSinEmision,
+} from "./venta-sin-emision-casos-apoyo";
+
+/**
+ * CCB-2 (DEC-CVC-029; dueño, 09/12/2026): no se devuelve plata de una cobranza de ticket mientras algún cobro suyo tenga un vínculo vigente con un comprobante de venta cargado; primero se desvincula.
+ * Con una base real, por los dos caminos que devuelven plata de un cobro: «Devolver» (`devolverDinero`) y anular un ticket cobrado (`devolverElRestoEnTx`, en la transacción de ventas). Cubre: el
+ * rechazo sin escribir nada (todo o nada, con un solo cobro vinculado de varios), desvincular y devolver, la idempotencia (repetir una devolución ya hecha no mira vínculos), el vínculo que gana la carrera (devolver
+ * espera la sesión, reintenta y ve el vínculo), la carrera libre en los dos órdenes (sin deadlock ni errores raros), otra empresa y el puerto sin cablear (falla cerrada).
+ */
+const base = inject("baseDePruebas");
+vi.setConfig({ testTimeout: 120_000 });
+
+const BLOQUEADA = { ok: false, error: "COBRO_CON_FACTURA_VINCULADA" };
+const esperar = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+describe.skipIf(base === null)(
+  "caja: no se devuelve plata de una cobranza con un cobro vinculado a una factura",
+  () => {
+    let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
+    let entornoBase: ReturnType<typeof crearEntornoDePrueba>;
+    let entorno: ReturnType<typeof crearEntornoDeCaja>;
+    let entornoVinculos: ReturnType<typeof crearEntornoDeVentaSinEmision>;
+    let dueno: pg.Client;
+    let caja: ReturnType<typeof armarCaja>;
+    let comprobantes: ReturnType<typeof armarCasosDeVentaSinEmision>;
+    let apoyo: ReturnType<typeof armarApoyoDeFactura>;
+
+    beforeAll(async () => {
+      if (base === null) return;
+      propia = await crearBaseAparte(base);
+      entornoBase = crearEntornoDePrueba(propia.base, 4);
+      entorno = crearEntornoDeCaja(propia.base, 8);
+      caja = armarCaja(entorno);
+      entornoVinculos = crearEntornoDeVentaSinEmision(propia.base, 8);
+      comprobantes = armarCasosDeVentaSinEmision(entornoVinculos);
+      dueno = new pg.Client({ connectionString: propia.base.dueno });
+      await dueno.connect();
+      apoyo = armarApoyoDeFactura({ entornoBase, dueno, caja, comprobantes });
+    });
+    afterAll(async () => {
+      await dueno.end();
+      await entornoVinculos.cerrar();
+      await entorno.cerrar();
+      await entornoBase.cerrar();
+      await propia.destruir();
+    });
+
+    const casos = () => caja.casos;
+    const filas = async <T extends Record<string, unknown> = Record<string, unknown>>(
+      texto: string,
+      parametros: unknown[] = [],
+    ) => (await dueno.query<T>(texto, parametros)).rows;
+    const contar = async (texto: string, parametros: unknown[] = []) =>
+      Number((await filas<{ n: string }>(texto, parametros))[0]?.n);
+    const ctxEn = (w: MundoConFactura, minutos = 5) => apoyo.ctxEn(w.m, minutos);
+
+    /** Una cobranza de ticket con un cobro por medio (efectivo y transferencia), todos del mismo origen. Devuelve el id de la cobranza y los ids de los cobros. */
+    const cobranza = async (w: MundoConFactura) => {
+      const id = randomUUID();
+      const cobros: string[] = [];
+      let orden = 1;
+      for (const [medio, monto, cuenta] of [
+        [w.m.medios.EFECTIVO, "600.00", null],
+        [w.m.medios.TRANSFERENCIA, "400.00", w.m.cuentas.banco],
+      ] as const) {
+        const r = await cobrarComoVentas(
+          entorno,
+          ctxEn(w, 1),
+          entradaDeCobro(w.m, {
+            origen: { tipo: "ventas.cobranza_de_ticket", id },
+            origenOrden: orden++,
+            medioDePagoId: medio,
+            cuentaDeCobroId: cuenta,
+            importe: importe(monto),
+          }),
+        );
+        cobros.push(valorDe(r).cobroId);
+      }
+      return { id, cobros };
+    };
+    const lineas = (w: MundoConFactura) => [
+      { medioDePagoId: w.m.medios.EFECTIVO, cuentaDeCobroId: null, importe: pesos("600.00") },
+      {
+        medioDePagoId: w.m.medios.TRANSFERENCIA,
+        cuentaDeCobroId: w.m.cuentas.banco,
+        importe: pesos("400.00"),
+      },
+    ];
+    const devolver = (w: MundoConFactura, cobranzaId: string, claveDeIdempotencia = claveNueva()) =>
+      casos().devolverDinero(ctxEn(w, 10), {
+        claveDeIdempotencia,
+        cajaId: w.m.cajaId,
+        cobranzaId,
+        lineas: lineas(w),
+        motivo: "Producto en mal estado",
+      });
+    /** Anular un ticket cobrado: la devolución del resto en la transacción de ventas, con el puerto de caja. */
+    const devolverElResto = (
+      w: MundoConFactura,
+      cobranzaId: string,
+      claveDeIdempotencia = claveNueva(),
+    ) =>
+      entorno.ejecutar({ contexto: ctxEn(w, 10) }, (tx) =>
+        cajaParaVentas.devolverElRestoEnTx(tx, ctxEn(w, 10), {
+          claveDeIdempotencia,
+          cajaId: w.m.cajaId,
+          cobranzaId,
+          sucursalDelTicket: w.m.sucursal,
+          motivo: "Se anuló el ticket",
+        }),
+      );
+    const egresosDeDevolucion = (w: MundoConFactura) =>
+      contar(
+        "select count(*) as n from movimiento_de_dinero where empresa_id = $1 and categoria = 'DEVOLUCION_DE_UN_COBRO'",
+        [w.m.empresa],
+      );
+    const foto = async (w: MundoConFactura) =>
+      JSON.stringify({
+        movimientos: await filas(
+          "select * from movimiento_caja where empresa_id = $1 order by id",
+          [w.m.empresa],
+        ),
+        actos: await filas("select * from movimiento_de_dinero where empresa_id = $1 order by id", [
+          w.m.empresa,
+        ]),
+        auditoria: await contar(
+          "select count(*) as n from auditoria_empresa where empresa_id = $1",
+          [w.m.empresa],
+        ),
+      });
+
+    for (const camino of ["devolverDinero", "devolverElResto"] as const) {
+      const pedir = (w: MundoConFactura, cobranzaId: string, clave = claveNueva()) =>
+        camino === "devolverDinero"
+          ? devolver(w, cobranzaId, clave)
+          : devolverElResto(w, cobranzaId, clave);
+
+      it(`${camino}: con un cobro vinculado no se devuelve nada (todo o nada) y, desvinculado, sí`, async () => {
+        const w = await apoyo.mundo();
+        const c = await cobranza(w);
+        const comp = await apoyo.comprobante(w);
+        // Vinculado el SEGUNDO cobro (transferencia): el efectivo se podría devolver solo, y no debe salir.
+        valorDe(await apoyo.vincular(w, comp.id, c.cobros[1] as string, "400.00"));
+        const antes = await foto(w);
+        expect(await pedir(w, c.id)).toEqual(BLOQUEADA);
+        expect(await foto(w)).toBe(antes);
+        expect(await egresosDeDevolucion(w)).toBe(0);
+        valorDe(await apoyo.desvincular(w, comp.id, c.cobros[1] as string));
+        expect((await pedir(w, c.id)).ok).toBe(true);
+        expect(await egresosDeDevolucion(w)).toBe(2);
+      });
+
+      it(`${camino}: repetir una devolución ya hecha con la misma clave devuelve lo hecho aunque el cobro se vincule después`, async () => {
+        const w = await apoyo.mundo();
+        const c = await cobranza(w);
+        const clave = claveNueva();
+        expect((await pedir(w, c.id, clave)).ok).toBe(true);
+        const comp = await apoyo.comprobante(w);
+        valorDe(await apoyo.vincular(w, comp.id, c.cobros[0] as string, "600.00"));
+        const antes = await foto(w);
+        const repetida = await pedir(w, c.id, clave);
+        if (camino === "devolverDinero") {
+          expect(repetida.ok && (repetida.valor as { yaExistia: boolean }).yaExistia).toBe(true);
+        }
+        expect(await foto(w)).toBe(antes);
+      });
+    }
+
+    it("el vínculo gana PRIMERO (todavía sin confirmar): devolver espera la sesión, reintenta, ve el vínculo y se niega", async () => {
+      const w = await apoyo.mundo();
+      const c = await cobranza(w);
+      const comp = await apoyo.comprobante(w);
+      let soltar: () => void = () => undefined;
+      const confirmar = new Promise<void>((r) => {
+        soltar = r;
+      });
+      let vinculado: () => void = () => undefined;
+      const yaVinculo = new Promise<void>((r) => {
+        vinculado = r;
+      });
+      // La transacción del vínculo queda abierta (con la sesión del cobro tomada FOR SHARE) hasta que se la suelte.
+      const retenida = entornoVinculos.ejecutar({ contexto: w.m.ctx() }, async (tx) => {
+        await tx.vinculosDeCobros.insertar(w.m.empresa, {
+          comprobanteId: comp.id,
+          cobroId: c.cobros[0] as string,
+          importeCubierto: "600.00",
+          vinculadoPor: w.m.persona,
+        });
+        vinculado();
+        await confirmar;
+        return { ok: true as const, valor: undefined };
+      });
+      await yaVinculo;
+      let termino = false;
+      const pedido = devolver(w, c.id).then((r) => {
+        termino = true;
+        return r;
+      });
+      await esperar(700);
+      expect(termino, "devolver tendría que esperar al vínculo sin confirmar").toBe(false);
+      soltar();
+      valorDe(await retenida);
+      expect(await pedido).toEqual(BLOQUEADA);
+      expect(await egresosDeDevolucion(w)).toBe(0);
+    });
+
+    it("CARRERA LIBRE: devolver y vincular a la vez, en los dos órdenes: terminan los dos, sin deadlock, y el vínculo queda", async () => {
+      for (const devuelvePrimero of [true, false]) {
+        for (let vuelta = 0; vuelta < 3; vuelta++) {
+          const w = await apoyo.mundo();
+          const c = await cobranza(w);
+          const comp = await apoyo.comprobante(w);
+          const pedirDevolver = () => devolver(w, c.id);
+          const pedirVincular = () => apoyo.vincular(w, comp.id, c.cobros[0] as string, "600.00");
+          // Se lanzan en el orden elegido (el primero arranca antes) y se esperan los dos.
+          let pd: ReturnType<typeof pedirDevolver>;
+          let pv: ReturnType<typeof pedirVincular>;
+          if (devuelvePrimero) {
+            pd = pedirDevolver();
+            pv = pedirVincular();
+          } else {
+            pv = pedirVincular();
+            pd = pedirDevolver();
+          }
+          const [rd, rv] = await Promise.all([pd, pv]);
+          // Vincular nunca se bloquea por una devolución; devolver sale hecho (si corrió antes del vínculo) o bloqueado (si lo vio).
+          expect(rv.ok, JSON.stringify(rv)).toBe(true);
+          expect(await apoyo.vigentes(c.cobros[0] as string)).toBe(1);
+          if (rd.ok) {
+            expect(await egresosDeDevolucion(w)).toBe(2);
+          } else {
+            expect(rd).toEqual(BLOQUEADA);
+            expect(await egresosDeDevolucion(w)).toBe(0);
+          }
+        }
+      }
+    });
+
+    it("OTRA EMPRESA: el vínculo de una empresa no bloquea la devolución de otra", async () => {
+      const a = await apoyo.mundo();
+      const b = await apoyo.mundo();
+      const ca = await cobranza(a);
+      valorDe(
+        await apoyo.vincular(a, (await apoyo.comprobante(a)).id, ca.cobros[0] as string, "600.00"),
+      );
+      const cb = await cobranza(b);
+      expect((await devolver(b, cb.id)).ok).toBe(true);
+      expect(await devolver(a, ca.id)).toEqual(BLOQUEADA);
+    });
+
+    it("FALLA CERRADA: sin el puerto cableado, devolver no se hace (y no escribe nada)", async () => {
+      const sinPuerto = crearEntornoDeCaja(propia.base, 4, (tx) => ({
+        ...tx,
+        cobrosConVinculoVigente: undefined,
+      }));
+      try {
+        const w = await apoyo.mundo();
+        const c = await cobranza(w);
+        const antes = await foto(w);
+        await expect(
+          armarCaja(sinPuerto).casos.devolverDinero(ctxEn(w, 10), {
+            claveDeIdempotencia: claveNueva(),
+            cajaId: w.m.cajaId,
+            cobranzaId: c.id,
+            lineas: lineas(w),
+            motivo: "Producto en mal estado",
+          }),
+        ).rejects.toThrow(/cobrosConVinculoVigente/);
+        expect(await foto(w)).toBe(antes);
+      } finally {
+        await sinPuerto.cerrar();
+      }
+    });
+  },
+);

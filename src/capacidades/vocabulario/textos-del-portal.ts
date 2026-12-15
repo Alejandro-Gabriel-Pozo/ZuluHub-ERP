@@ -44,26 +44,6 @@ export const TEXTOS_DEL_PORTAL = {
     fuente: FUENTE,
   },
   "portal.mostrar": { porDefecto: "Volver a mostrar", usos: ["DE_FICHA"], fuente: FUENTE },
-  "portal.izquierda": {
-    porDefecto: "Izquierda",
-    usos: [{ como: "DATO", dato: "izquierda-de-la-zona-del-portal" }],
-    fuente: FUENTE,
-  },
-  "portal.arriba": {
-    porDefecto: "Arriba",
-    usos: [{ como: "DATO", dato: "arriba-de-la-zona-del-portal" }],
-    fuente: FUENTE,
-  },
-  "portal.ancho": {
-    porDefecto: "Ancho",
-    usos: [{ como: "DATO", dato: "ancho-de-la-zona-del-portal" }],
-    fuente: FUENTE,
-  },
-  "portal.alto": {
-    porDefecto: "Alto",
-    usos: [{ como: "DATO", dato: "alto-de-la-zona-del-portal" }],
-    fuente: FUENTE,
-  },
   "portal.logo_direccion": {
     porDefecto: "Dirección del logo",
     usos: [{ como: "DATO", dato: "logo-del-portal" }],
@@ -114,5 +94,18 @@ export const TEXTOS_DEL_PORTAL = {
       },
     ],
     fuente: FUENTE,
+  },
+  // El título de la PÁGINA del portal (`<title>`, og:title, twitter:title), con el nombre del sitio; lo visible (línea superior y h1) no cambia (DEC-CAT-055).
+  "portal.titulo_de_pagina": {
+    porDefecto: "Cartas de {sitio}",
+    marcadores: ["sitio"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/servidor/portal-publico.ts",
+        nombre: "portalParaLaPantalla",
+      },
+    ],
+    fuente: { decision: "DEC-CAT-055" },
   },
 } as const;

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-032",
+  "fecha": "2026-12-12",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Bloqueos de habitación: un solo tipo, con motivo; bloquear (los tres roles) y levantar (gerente y administrador) son permisos separados y delegables; levantar en curso rige desde hoy.",
+  "que_cambia": "Acciones nuevas bloqueos.ver, bloqueos.crear y bloqueos.levantar en el módulo reservas; tablas bloqueo y ocupacion_de_agenda (migración 0172). Revertir: sacar las tres acciones y la migración (sin datos mientras el módulo esté en desarrollo).",
+  "donde": "Decisión del dueño del 12/12/2026 sobre la maqueta v6 de Reservas («mientras se le pueda delegar todo al operador»), trasladada por el orquestador. bloqueos.ver es SUPUESTO de la sesión (toda consulta pide su acción)."
+}

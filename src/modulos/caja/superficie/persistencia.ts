@@ -13,6 +13,10 @@ export {
   type RepositorioDeMediosDePago,
 } from "../persistencia/repositorio-de-medios";
 export {
+  crearSiembraDeEfectivo,
+  type SiembraDeEfectivo,
+} from "../persistencia/siembra-de-efectivo";
+export {
   crearRepositorioDeCuentasDeCobro,
   type CambiosPersistidosDeCuenta,
   type NuevaCuentaDeCobro,
@@ -103,3 +107,10 @@ export {
   type MovimientoDeDineroNuevo,
   type RepositorioDeMovimientosDeDinero,
 } from "../persistencia/repositorio-de-movimientos-de-dinero";
+export {
+  crearRepositorioDeDiferenciasDeJornada,
+  type DiferenciaDeJornadaGuardada,
+  type DiferenciaDeJornadaNueva,
+  type DiferenciaPosterior,
+  type RepositorioDeDiferenciasDeJornada,
+} from "../persistencia/repositorio-de-diferencias-de-jornada";

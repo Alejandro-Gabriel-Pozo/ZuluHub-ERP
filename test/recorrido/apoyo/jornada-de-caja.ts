@@ -154,3 +154,49 @@ export async function sembrarJornadaParaElCierre(
     await entorno.cerrar();
   }
 }
+
+/**
+ * Registra, por el camino real (el caso de uso de caja, con la base y el rol reales), una «diferencia de jornada cerrada» sobre la jornada sembrada y cerrada (DEC-CAJ-115): lo que la pantalla del cierre
+ * muestra después como «Corrección posterior». Con la jornada de hoy cerrada la diferencia entra en la siguiente (DEC-CAJ-116). Devuelve su id.
+ */
+export async function registrarDiferenciaSobreLaJornada(
+  mundo: MundoDelRecorrido,
+  dia: JornadaSembrada,
+  diferencia: Readonly<{ monto: string; motivo: string }>,
+): Promise<string> {
+  const dueno = mundo.mundo.dueno;
+  const empresa = mundo.empresa;
+  const { id: sesion } = (
+    await dueno.query<{ id: string }>(
+      "select s.id from sesion_caja s where s.empresa_id = $1 and s.fecha_negocio = $2 limit 1",
+      [empresa, dia.fechaDeNegocio],
+    )
+  ).rows[0] as { id: string };
+  const { persona_id: persona } = (
+    await dueno.query<{ persona_id: string }>(
+      "select persona_id from membresia where empresa_id = $1 limit 1",
+      [empresa],
+    )
+  ).rows[0] as { persona_id: string };
+  const entorno = crearEntornoDePrueba(mundo.mundo.propia.base, 4);
+  try {
+    const contexto = {
+      ...comoEmpresa(empresaId(empresa), personaId(persona), mundo.mundo.marcaA),
+      ahora: ahoraDeLaCorrida(),
+    };
+    const caja = crearCasosDeUsoDeCaja({ transacciones: entorno, reglas: REGLAS_DE_PRUEBA });
+    const r = await caja.registrarDiferenciaDeJornadaCerrada(contexto, {
+      claveDeIdempotencia: randomUUID(),
+      sesionCorregidaId: sesion,
+      jornadaCorregida: dia.fechaDeNegocio,
+      medioDePagoId: dia.medios.efectivo,
+      cuentaDeCobroId: null,
+      importe: { moneda: "ARS", monto: diferencia.monto },
+      motivo: diferencia.motivo,
+    });
+    if (!r.ok) throw new Error(`no se pudo registrar la diferencia: ${JSON.stringify(r.error)}`);
+    return r.valor.diferenciaId;
+  } finally {
+    await entorno.cerrar();
+  }
+}

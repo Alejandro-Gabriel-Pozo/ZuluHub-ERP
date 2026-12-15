@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-038",
+  "fecha": "2026-12-11",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Se acepta el texto del aviso de «Se controla el stock» en una reventa: «Cada venta descuenta stock y avisa si va a quedar en negativo.», sin la frase de la receta.",
+  "que_cambia": "Una clave nueva, catalogo.control_de_stock.activar_sin_receta, en la ficha de un producto de reventa. No cambia dinero, permisos ni fiscal; el servidor sigue decidiendo el control.",
+  "donde": "Pedernal-docs, decisiones-del-dueno-2026-11.md fila 173; DEC-STK-011 (primera frase del texto aprobado)."
+}

@@ -4,9 +4,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
 import { importeATexto, type ImporteJson } from "../../../primitivas/dinero/importe";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { fechaCivilDesdeTexto, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { jornadaDeSucursal } from "../../cierre/publico";
 import { decidirPorHuella } from "../dominio/huella";
 import {
   exigirClave,
@@ -43,8 +41,6 @@ export type EntradaDeRegistrarAjuste = Readonly<{
   /** Con signo y distinto de cero: el ajuste suma o resta al esperado del medio. */
   importe: ImporteJson;
   motivo: string;
-  /** `YYYY-MM-DD`: la jornada ya cerrada que este ajuste explica (e3 §3.11.3). `null` es el ajuste común de la sesión abierta. */
-  corrigeJornada: string | null;
 }>;
 
 export type SalidaDeRegistrarAjuste = Readonly<{
@@ -61,6 +57,7 @@ type ErrorPropio =
   | ErrorDeEgresoDeEfectivo
   | "MOTIVO_INVALIDO"
   | "CLAVE_REUTILIZADA"
+  | "CORRIGE_JORNADA_NO_ADMITIDO"
   | "SESION_NO_ENCONTRADA"
   | "SESION_EN_CIERRE"
   | "SESION_CERRADA";
@@ -76,22 +73,21 @@ const RESTRICCIONES_ADMITIDAS = [
   "SESION_NO_ENCONTRADA",
   "MEDIO_NO_ENCONTRADO",
   "CUENTA_DE_COBRO_NO_ENCONTRADA",
-  "JORNADA_A_CORREGIR_NO_ENCONTRADA",
-  "JORNADA_A_CORREGIR_NO_CERRADA",
-  "JORNADA_A_CORREGIR_NO_ANTERIOR",
 ] as const;
 
 /**
- * Registrar un ajuste de caja en una sesión abierta (e3 §3.2 y §3.11.3): dinero real sin otro registro, de cualquier medio, con signo y
+ * Registrar un ajuste de caja en una sesión abierta (e3 §3.2): dinero real sin otro registro, de cualquier medio, con signo y
  * motivo. Solo gerente y administrador (lo decide el catálogo de permisos). Contexto OPERATIVO con persona, en una transacción serializable,
  * con el orden fijo: guard (`movimientos_caja.ajustar`, bloqueado en solo lectura), la empresa opera, la sesión (con alcance), validación
- * (clave, importe, motivo y el enlace `corrigeJornada`, que exige una jornada de la sucursal CERRADA y anterior a la de la sesión),
- * idempotencia (la clave, ANTES de mirar el estado), la sesión `ABIERTA`, y el medio y la cuenta (activos, compatibles, de la sucursal).
- * Con `corrigeJornada` el ajuste cae igual en la sesión de hoy y en SU fecha de negocio: la jornada cerrada no cambia, solo queda enlazada.
+ * (clave, importe y motivo), idempotencia (la clave, ANTES de mirar el estado), la sesión `ABIERTA`, y el medio y la cuenta (activos, compatibles, de la sucursal).
+ * CORREGIR UNA JORNADA CERRADA YA NO SE HACE ACÁ (PR-CAJ-8, DEC-CAJ-115): un ajuste con `corrigeJornada` mezclaba dos fechas de negocio en una fila y movía el efectivo de la
+ * sesión de hoy. Se hace con `registrarDiferenciaDeJornadaCerrada`; si quien llama manda `corrigeJornada`, `CORRIGE_JORNADA_NO_ADMITIDO` y no se escribe nada (la base lo impide
+ * también para filas nuevas: `movimiento_caja_sin_corrige_jornada_ck`). La huella y la auditoría conservan el campo `corrigeJornada` como constante nula: un ajuste guardado
+ * antes tiene su huella calculada con ese campo y repetir su clave tiene que seguir dando `yaExistia`, no `CLAVE_REUTILIZADA` (prueba de paridad).
  * CERRADURA Y PISO DE CERO (PR-CAJ-7; DEC-CAJ-114): un ajuste NEGATIVO en EFECTIVO sin cuenta SACA plata, así que, DESPUÉS de la repetición y antes de leer el efectivo, toma la sesión `FOR UPDATE` (mira el estado
  * de ESA sesión ya bloqueada: una cerrada no se puede bloquear y se rechaza igual por su estado) y, si el efectivo esperado quedaría por debajo de cero, `CAJA_SIN_EFECTIVO_SUFICIENTE` y no escribe nada. Un ajuste
- * positivo, el de otro medio y el que lleva `corrigeJornada` (hasta PR-CAJ-8) no toman la cerradura ni miden el piso.
- * El ajuste y su auditoría `AJUSTE_REGISTRADO` (con `corrigeJornada`) van en la misma transacción; no lleva la clave ni la huella.
+ * positivo o el de otro medio no toman la cerradura ni miden el piso; ninguno se salta el piso por otra vía.
+ * El ajuste y su auditoría `AJUSTE_REGISTRADO` van en la misma transacción; no lleva la clave ni la huella.
  */
 export function armarRegistrarAjuste({ transacciones, reglas }: DependenciasDeCaja) {
   return async function registrarAjuste(
@@ -117,35 +113,19 @@ export function armarRegistrarAjuste({ transacciones, reglas }: DependenciasDeCa
             DECLARACIONES.registrarAjuste.accion,
           );
           if (!previo.ok) return previo;
+          // La vía vieja ya no existe (el tipo no la tiene; esto cubre a quien llega sin pasar por el tipo, p. ej. un cuerpo de pedido): nada se lee ni se escribe.
+          const viejo = (entrada as { corrigeJornada?: unknown }).corrigeJornada;
+          if (viejo !== undefined && viejo !== null) return err("CORRIGE_JORNADA_NO_ADMITIDO");
           const sesion = await cargarSesion(tx, contexto, entrada.sesionId);
           if (!sesion.ok) return sesion;
           const clave = exigirClave(entrada.claveDeIdempotencia);
           if (!clave.ok) return clave;
 
-          // Una fecha que no es una fecha del calendario no puede ser una jornada que existe.
-          let corrige: FechaCivil | null = null;
-          if (entrada.corrigeJornada !== null) {
-            const fecha = fechaCivilDesdeTexto(entrada.corrigeJornada);
-            if (!fecha.ok) return err("JORNADA_A_CORREGIR_NO_ENCONTRADA");
-            corrige = fecha.valor;
-          }
-          const estadoDeLaJornada =
-            corrige === null
-              ? null
-              : await jornadaDeSucursal.estadoDeJornada(
-                  tx,
-                  empresaId,
-                  sesion.valor.sucursalId,
-                  corrige,
-                );
           const ajuste = decidirAjuste({
             importe: entrada.importe,
             motivo: entrada.motivo,
-            corrigeJornada: corrige,
-            jornadaACorregir:
-              estadoDeLaJornada === null || estadoDeLaJornada === "SIN_ACTIVIDAD"
-                ? null
-                : { estado: estadoDeLaJornada },
+            corrigeJornada: null,
+            jornadaACorregir: null,
             fechaDeLaSesion: sesion.valor.fechaDeNegocio,
           });
           if (!ajuste.ok) return ajuste;
@@ -156,7 +136,7 @@ export function armarRegistrarAjuste({ transacciones, reglas }: DependenciasDeCa
             cuentaDeCobroId: entrada.cuentaDeCobroId,
             importe: ajuste.valor.importe,
             motivo: ajuste.valor.motivo,
-            corrigeJornada: ajuste.valor.corrigeJornada,
+            corrigeJornada: null,
           });
           const previa = await tx.movimientos.obtenerPorClave(empresaId, clave.valor);
           const repeticion = decidirPorHuella(previa?.huella ?? null, huella);
@@ -167,7 +147,6 @@ export function armarRegistrarAjuste({ transacciones, reglas }: DependenciasDeCa
           if (efectivo === null) throw new Error("invariante rota: una sesión sin medio efectivo");
           const sacaEfectivo =
             ajuste.valor.importe.unidades < 0n &&
-            ajuste.valor.corrigeJornada === null &&
             entrada.medioDePagoId === efectivo.id &&
             entrada.cuentaDeCobroId === null;
           // La cerradura DESPUÉS de la repetición y ANTES de leer el efectivo; el estado que se mira es el de la sesión ya bloqueada (una cerrada no se bloquea: se rechaza por su estado).
@@ -210,7 +189,7 @@ export function armarRegistrarAjuste({ transacciones, reglas }: DependenciasDeCa
             importe: ajuste.valor.importe,
             motivo: ajuste.valor.motivo,
             anulaA: null,
-            corrigeJornada: ajuste.valor.corrigeJornada,
+            corrigeJornada: null,
             registradoEn: ahora,
             registradoPor: previo.valor.persona,
             claveDeIdempotencia: clave.valor,
@@ -226,7 +205,7 @@ export function armarRegistrarAjuste({ transacciones, reglas }: DependenciasDeCa
               cuentaDeCobroId: entrada.cuentaDeCobroId,
               importe: importeATexto(ajuste.valor.importe),
               motivo: ajuste.valor.motivo,
-              corrigeJornada: ajuste.valor.corrigeJornada,
+              corrigeJornada: null,
             },
           });
           return ok({ movimientoId, yaExistia: false });

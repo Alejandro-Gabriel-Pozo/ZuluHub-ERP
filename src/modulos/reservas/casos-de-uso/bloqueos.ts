@@ -1,0 +1,217 @@
+import type { ContextoOperativo } from "../../../contexto/contexto";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { motivoDeBloqueoDesdeTexto } from "../../../primitivas/texto/motivo-de-bloqueo";
+import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
+import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { levantadoDesdeDe, nochesDelBloqueo, nochesEfectivas } from "../dominio/bloqueos";
+import type { Bloqueo } from "../persistencia/repositorio-de-bloqueos";
+import { habitacionBloqueada } from "./habitaciones";
+import { dejarConstancia, ES_UUID, exigirLaSucursal, hoyDelPedido, prepararCaso } from "./comun";
+import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
+import type { ErrorDeReservas } from "./errores";
+import { traducirErrores } from "./traducir";
+
+type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
+
+export type EntradaDeCrearBloqueo = Readonly<{
+  /** Lo genera la pantalla por intento: es el id del bloqueo y la clave de idempotencia del alta. */
+  id: string;
+  habitacionId: string;
+  /** La primera noche bloqueada (`AAAA-MM-DD`). */
+  desde: string;
+  /** El primer día libre otra vez (`AAAA-MM-DD`): la noche de ese día NO se bloquea. */
+  hasta: string;
+  motivo: string;
+}>;
+export type SalidaDeCrearBloqueo = Readonly<{ bloqueo: Bloqueo; yaExistia: boolean }>;
+
+/** Lo que identifica a un pedido de alta: el mismo id con otro contenido no es una repetición. */
+function mismoPedido(
+  existente: Bloqueo,
+  entrada: Readonly<{
+    habitacionId: string;
+    desde: string;
+    hasta: string;
+    motivo: string;
+  }>,
+): boolean {
+  return (
+    existente.habitacionId === entrada.habitacionId &&
+    existente.desde === entrada.desde &&
+    existente.hasta === entrada.hasta &&
+    existente.motivo === entrada.motivo
+  );
+}
+
+/**
+ * Bloquear una habitación por noches (guard `bloqueos.crear`; la sucursal de la habitación en el alcance): `[desde, hasta)`, con motivo obligatorio. No se bloquea una noche que ya pasó ni una
+ * habitación dada de baja en esas noches. El bloqueo y su ocupación de agenda entran juntos y con la constancia, en la misma transacción. Repetición (`CLAVE_DE_IDEMPOTENCIA`, el id que manda
+ * la pantalla): el mismo pedido devuelve el bloqueo ya cargado (`yaExistia`) sin escribir ni auditar; el mismo id con otro contenido es `CLAVE_REUTILIZADA`. Concurrencia: la base no deja
+ * dos ocupaciones vigentes de la habitación sobre la misma noche; quien llega segundo, aunque pida a la vez, recibe `RECURSO_OCUPADO` y no se guarda nada (nunca se decide leyendo).
+ */
+export function armarCrearBloqueo(dependencias: DependenciasDeReservas) {
+  return async function crearBloqueo(
+    contexto: ContextoOperativo,
+    entrada: EntradaDeCrearBloqueo,
+  ): Promise<R<SalidaDeCrearBloqueo>> {
+    const { empresaId } = contexto;
+    if (!ES_UUID.test(entrada.id) || !ES_UUID.test(entrada.habitacionId)) {
+      return err("IDENTIFICADOR_INVALIDO");
+    }
+    const motivo = motivoDeBloqueoDesdeTexto(entrada.motivo);
+    if (!motivo.ok) return err("MOTIVO_INVALIDO");
+    const hoy = hoyDelPedido(contexto);
+    if (!hoy.ok) return hoy;
+    const noches = nochesDelBloqueo(entrada.desde, entrada.hasta, hoy.valor);
+    if (!noches.ok) return noches;
+    const pedido = {
+      habitacionId: entrada.habitacionId,
+      desde: noches.valor.desde,
+      hasta: noches.valor.hasta,
+      motivo: motivo.valor,
+    };
+    return traducirErrores(
+      await dependencias.transacciones.ejecutar(
+        { contexto },
+        async (tx): Promise<R<SalidaDeCrearBloqueo>> => {
+          const previo = await prepararCaso(tx, contexto, dependencias.reglas, "bloqueos.crear");
+          if (!previo.ok) return previo;
+          // La habitación se toma FOR UPDATE: darla de baja a la vez espera, y después se ve.
+          const habitacion = await habitacionBloqueada(tx, contexto, pedido.habitacionId);
+          if (!habitacion.ok) return habitacion;
+          const yaCargado = async (): Promise<R<SalidaDeCrearBloqueo> | null> => {
+            const existente = await tx.bloqueos.porId(empresaId, entrada.id);
+            if (existente === null) return null;
+            return mismoPedido(existente, pedido)
+              ? ok({ bloqueo: existente, yaExistia: true })
+              : err("CLAVE_REUTILIZADA");
+          };
+          const repetido = await yaCargado();
+          if (repetido !== null) return repetido;
+          const baja = habitacion.valor.inactivoDesde;
+          if (baja !== null && baja <= pedido.desde) return err("HABITACION_DADA_DE_BAJA");
+          const creado = await tx.bloqueos.insertar(empresaId, {
+            id: entrada.id,
+            sucursalId: habitacion.valor.sucursalId,
+            habitacionId: pedido.habitacionId,
+            desde: pedido.desde,
+            hasta: pedido.hasta,
+            motivo: pedido.motivo,
+            creadoPor: previo.valor.persona,
+            dadoDeAltaEn: contexto.ahora,
+          });
+          // No escribió: otra alta con ese id ganó (se lee lo hecho) o el id es de otra empresa (no se ve: lo trata como no escrito).
+          if (creado === undefined) return (await yaCargado()) ?? err("CLAVE_REUTILIZADA");
+          // Si la habitación ya está ocupada esas noches, la base rechaza acá (exclusión) y no queda nada a medias: la transacción se revierte entera.
+          await tx.bloqueos.ocupar(empresaId, {
+            sucursalId: creado.sucursalId,
+            habitacionId: creado.habitacionId,
+            bloqueoId: creado.id,
+            desde: creado.desde,
+            hasta: creado.hasta,
+            creadaEn: contexto.ahora,
+          });
+          await dejarConstancia(tx, contexto, previo.valor.persona, {
+            accion: "BLOQUEO_CREADO",
+            entidad: "bloqueo",
+            entidadId: creado.id,
+            despues: {
+              sucursalId: creado.sucursalId,
+              habitacionId: creado.habitacionId,
+              desde: creado.desde,
+              hasta: creado.hasta,
+              motivo: creado.motivo,
+            },
+          });
+          return ok({ bloqueo: creado, yaExistia: false });
+        },
+      ),
+      [
+        "RECURSO_OCUPADO",
+        "HABITACION_NO_ENCONTRADA",
+        "MOTIVO_INVALIDO",
+        "RANGO_DE_NOCHES_INVALIDO",
+      ],
+    );
+  };
+}
+
+export type EntradaDeLevantarBloqueo = Readonly<{ bloqueoId: string }>;
+export type SalidaDeLevantarBloqueo = Readonly<{ bloqueo: Bloqueo; yaEstaba: boolean }>;
+
+/** El bloqueo tomado `FOR UPDATE` y con su sucursal en el alcance de quien actúa. */
+async function bloqueoBloqueado(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  bloqueoId: string,
+): Promise<R<Bloqueo>> {
+  const bloqueo = await tx.bloqueos.bloquear(contexto.empresaId, bloqueoId);
+  if (bloqueo === null) return err("BLOQUEO_NO_ENCONTRADO");
+  const alcance = await exigirLaSucursal(tx, contexto, bloqueo.sucursalId);
+  if (!alcance.ok) return alcance;
+  return ok(bloqueo);
+}
+
+/**
+ * Levantar un bloqueo desde hoy (guard `bloqueos.levantar`; la sucursal en el alcance): lo que ya pasó queda bloqueado y desde hoy (o desde su primera noche, si todavía no empezó) la
+ * habitación vuelve a estar libre. Libera la ocupación y, si ya habían pasado noches, deja una ocupación solo con esas noches, en la misma transacción y con la constancia. Repetición
+ * (`YA_ESTABA`): levantar uno ya levantado devuelve `yaEstaba` sin escribir ni auditar. Un bloqueo que ya terminó no tiene qué levantar (`BLOQUEO_TERMINADO`). Concurrencia: dos
+ * levantamientos a la vez se serializan en el bloqueo; el segundo ve lo hecho por el primero.
+ */
+export function armarLevantarBloqueo(dependencias: DependenciasDeReservas) {
+  return async function levantarBloqueo(
+    contexto: ContextoOperativo,
+    entrada: EntradaDeLevantarBloqueo,
+  ): Promise<R<SalidaDeLevantarBloqueo>> {
+    if (!ES_UUID.test(entrada.bloqueoId)) return err("IDENTIFICADOR_INVALIDO");
+    const hoy = hoyDelPedido(contexto);
+    if (!hoy.ok) return hoy;
+    return traducirErrores(
+      await dependencias.transacciones.ejecutar(
+        { contexto },
+        async (tx): Promise<R<SalidaDeLevantarBloqueo>> => {
+          const previo = await prepararCaso(tx, contexto, dependencias.reglas, "bloqueos.levantar");
+          if (!previo.ok) return previo;
+          const actual = await bloqueoBloqueado(tx, contexto, entrada.bloqueoId);
+          if (!actual.ok) return actual;
+          const b = actual.valor;
+          if (b.levantadoDesde !== null) return ok({ bloqueo: b, yaEstaba: true });
+          const desdeCuando = levantadoDesdeDe(
+            hoy.valor,
+            b.desde as FechaCivil,
+            b.hasta as FechaCivil,
+          );
+          if (desdeCuando === null) return err("BLOQUEO_TERMINADO");
+          const levantado = await tx.bloqueos.levantar(contexto.empresaId, b.id, {
+            desde: desdeCuando,
+            por: previo.valor.persona,
+            en: contexto.ahora,
+          });
+          // Con el bloqueo tomado FOR UPDATE nadie más lo levantó entre medio: si no escribió, es un estado imposible y no se confirma nada.
+          if (levantado === null) throw new Error("el bloqueo no se pudo levantar estando tomado");
+          await tx.bloqueos.liberarOcupaciones(contexto.empresaId, b.id, contexto.ahora);
+          const quedan = nochesEfectivas(b.desde as FechaCivil, b.hasta as FechaCivil, desdeCuando);
+          if (quedan !== null) {
+            await tx.bloqueos.ocupar(contexto.empresaId, {
+              sucursalId: b.sucursalId,
+              habitacionId: b.habitacionId,
+              bloqueoId: b.id,
+              desde: quedan.desde,
+              hasta: quedan.hasta,
+              creadaEn: contexto.ahora,
+            });
+          }
+          await dejarConstancia(tx, contexto, previo.valor.persona, {
+            accion: "BLOQUEO_LEVANTADO",
+            entidad: "bloqueo",
+            entidadId: b.id,
+            antes: { levantadoDesde: null },
+            despues: { levantadoDesde: desdeCuando },
+          });
+          return ok({ bloqueo: levantado, yaEstaba: false });
+        },
+      ),
+      ["RECURSO_OCUPADO"],
+    );
+  };
+}

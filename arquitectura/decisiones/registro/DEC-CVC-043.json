@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-043",
+  "fecha": "2026-12-09",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "El módulo «Comprobantes de venta cargados» pasa a disponible; sigue activándose por empresa desde la consola de plataforma.",
+  "que_cambia": "Toda empresa con el módulo en su plan y activado lo ve. Un cliente nuevo dado de alta sin `plan.modulos` explícito lo recibe activo. Revertir: una palabra del catálogo, sin migración.",
+  "donde": "Respuesta del dueño del 09/12/2026, mensaje directo a Padre («Prendelo y en hdn»); evaluación de COM-03 del 09/12/2026; src/capacidades/modulos/catalogo-venta_sin_emision.ts"
+}

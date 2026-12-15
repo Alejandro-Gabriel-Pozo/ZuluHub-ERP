@@ -125,4 +125,17 @@ describe("armarElAlta", () => {
     const r = armarElAlta({ ...OPCIONES, alicuotas: ["21", "EXENTO"] });
     expect(r.alicuota.opciones.map((o) => o.etiqueta)).toEqual(["21 %", "EXENTO"]);
   });
+
+  it("H9: «Se controla el stock» solo se ofrece a quien puede controlar stock, para la reventa, con el texto de siempre y sin tildar de partida", () => {
+    const con = armarElAlta(OPCIONES, {}, true);
+    expect(con.controlDeStock).toEqual({
+      etiqueta: texto({}, "catalogo.dato.se_controla_el_stock"),
+      clase: "REVENTA",
+    });
+    expect(con.controlDeStock?.etiqueta).toBe("Se controla el stock");
+    expect(armarElAlta(OPCIONES, {}, false).controlDeStock).toBeNull();
+    expect(armarElAlta(OPCIONES).controlDeStock).toBeNull();
+    // La clase que lo ofrece es una de las que ofrece el servidor.
+    expect(OPCIONES.clases.map((c) => c.valor)).toContain(con.controlDeStock?.clase);
+  });
 });

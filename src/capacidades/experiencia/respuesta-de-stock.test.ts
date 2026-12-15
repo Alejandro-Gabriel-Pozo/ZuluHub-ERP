@@ -24,6 +24,7 @@ describe("códigos públicos de stock", () => {
       LOTE_VENCIMIENTO_REQUERIDO: "lotes.error.vencimiento_requerido",
       STOCK_VENCIMIENTO_PASADO: "stock.error.vencimiento_pasado",
       STOCK_LOTE_CON_OTRA_FECHA: "stock.error.lote_con_otra_fecha",
+      STOCK_SIN_DEPOSITO_DE_VENTA: "stock.error.sin_deposito_de_venta",
       STOCK_ACCION_NO_PERMITIDA: "stock.error.sin_permiso",
     });
     const textos = {
@@ -43,6 +44,7 @@ describe("códigos públicos de stock", () => {
       "stock.error.vencimiento_pasado": "La fecha de vencimiento ya pasó",
       "stock.error.lote_con_otra_fecha":
         "Ese lote ya está cargado con otra fecha de vencimiento. Para cambiarla, usá Corregir.",
+      "stock.error.sin_deposito_de_venta": "Falta un depósito de venta.",
       "stock.error.sin_permiso": "Esta acción no está permitida",
     } as const;
     for (const [clave, texto] of Object.entries(textos)) {

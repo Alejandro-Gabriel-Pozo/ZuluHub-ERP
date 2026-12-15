@@ -1,0 +1,137 @@
+/**
+ * Lo que la pantalla «Reserva» dibuja (maqueta v1 del dueño; DEC-RES-046), ya con todo resuelto: textos, estados y qué botones lleva cada habitación. Lo arma `modelo-de-la-reserva.ts` (puro, sin React)
+ * y lo consumen `PantallaDeLaReserva.tsx` y `AccionesDeLaHabitacion.cliente.tsx`. Este archivo no importa el vocabulario: el navegador lo carga entero. Las pruebas están en
+ * `test/web/modelo-de-la-reserva.test.ts`.
+ */
+
+export type EstadoDeLaTarjeta = "confirmada" | "en_casa" | "finalizada" | "cancelada" | "no_show";
+
+/** Las cuatro acciones de recepción de una habitación. */
+export type AccionDeLaHabitacion = "entrada" | "salida" | "no_show" | "cancelar";
+
+export type BotonDeLaHabitacion = Readonly<{ accion: AccionDeLaHabitacion; texto: string }>;
+
+export type DatoDelHuesped = Readonly<{ rotulo: string; valor: string }>;
+
+type Opcion = Readonly<{ valor: string; etiqueta: string }>;
+
+/** Un producto que ESA habitación admite, con sus camas (las mismas etiquetas que «Cargar reserva»). */
+type ProductoDeLaHabitacion = Readonly<{
+  id: string;
+  etiqueta: string;
+  camas: readonly Readonly<{ id: string; etiqueta: string }>[];
+}>;
+
+/**
+ * Modificar una habitación abierta (DEC-RES-049): cada parte sale solo con el permiso de SU acción (y lo que necesita para ofrecerse); `null`, no se dibuja. Los valores iniciales son los de la estadía
+ * (texto: los números de personas viajan como texto). La versión es la que se vio: la página la liga con cada acción.
+ */
+export type ModificarLaHabitacion = Readonly<{
+  editar: Readonly<{
+    titular: string;
+    telefono: string;
+    email: string;
+    documentoTipo: string;
+    documentoNumero: string;
+    adultos: string;
+    menores: string;
+    /** Los tipos que se ofrecen; el de la estadía, si no es uno de ellos, también (con su valor guardado). */
+    tiposDeDocumento: readonly Opcion[];
+  }> | null;
+  reprogramar: Readonly<{
+    entrada: string;
+    salida: string;
+    /** Con el huésped en la casa la entrada no se mueve: sale apagada y no viaja. */
+    entradaFija: boolean;
+    /** El primer día que se ofrece para la entrada (hoy, o la entrada que ya tiene si es anterior). */
+    minimoDeEntrada: string;
+    /** Con el huésped en la casa, la salida va después de hoy. `null`: el día después de la entrada elegida. */
+    minimoDeSalida: string | null;
+  }> | null;
+  producto: Readonly<{
+    armadoId: string;
+    camaId: string;
+    productos: readonly ProductoDeLaHabitacion[];
+  }> | null;
+  /** Los clientes activos para elegir. */
+  cliente: Readonly<{ opciones: readonly Opcion[] }> | null;
+}>;
+
+export type TarjetaDeLaReserva = Readonly<{
+  /** El id de la estadía. */
+  id: string;
+  /** «Habitación 101». */
+  titulo: string;
+  estado: EstadoDeLaTarjeta;
+  /** «Confirmada», «En la casa», «Finalizada», «Cancelada» o «No se presentó». */
+  textoDelEstado: string;
+  /** «Estándar Doble · Doble matrimonial»; `null` si no se pudo leer ni el tipo, ni el armado, ni la cama. */
+  producto: string | null;
+  /** «Entrada 12/12/2026 · Salida 15/12/2026 · 3 noches · Adultos 2 · Menores 0». */
+  detalle: string;
+  /** «Motivo: …» en una cancelada; `null` en las demás. */
+  motivo: string | null;
+  /** Solo las acciones que la persona puede hacer y que el estado permite. */
+  botones: readonly BotonDeLaHabitacion[];
+  /** «Titular: …» si el de esta habitación no es el de la primera (el del grupo «Huésped»); si no, `null`. */
+  titular: string | null;
+  /** «Cliente: …» si la habitación tiene un cliente vinculado que se pudo nombrar; si no, `null`. */
+  cliente: string | null;
+  /** La versión de la estadía que se ve: la página la liga con cada cambio. */
+  version: number;
+  modificar: ModificarLaHabitacion;
+}>;
+
+/** Los textos de las ventanas de modificar una habitación, ya resueltos una vez. `noche`, `noches` y `vincularConfirmar` traen sus marcadores (`{n}`, `{nombre}`). */
+export type TextosDeModificar = Readonly<{
+  editar: string;
+  reprogramar: string;
+  cambiarProducto: string;
+  vincularCliente: string;
+  vincularConfirmar: string;
+  guardar: string;
+  volver: string;
+  cerrar: string;
+  titular: string;
+  telefono: string;
+  email: string;
+  tipoDeDocumento: string;
+  numeroDeDocumento: string;
+  adultos: string;
+  menores: string;
+  entrada: string;
+  salida: string;
+  noche: string;
+  noches: string;
+  producto: string;
+  cama: string;
+  sinElegir: string;
+  cliente: string;
+}>;
+
+export type TextosDeLaVentanaDeCancelar = Readonly<{
+  /** «Cancelar»: abre la ventana y la confirma. */
+  cancelar: string;
+  volver: string;
+  cerrar: string;
+  motivo: string;
+}>;
+
+/** El aviso «Este huésped ya se alojó antes» de la ficha, con la acción de crear el cliente solo si se ofrece (permisos y vínculos); `href` ya lleva el formulario precargado y la ruta de vuelta. */
+export type AvisoDelHuesped = Readonly<{
+  texto: string;
+  crearCliente: Readonly<{ texto: string; href: string }> | null;
+}>;
+
+export type ReservaArmada = Readonly<{
+  /** «Reserva N.º 17». */
+  titulo: string;
+  /** «Huésped» y sus datos (solo los que existen). */
+  huesped: Readonly<{ titulo: string; datos: readonly DatoDelHuesped[] }>;
+  /** `null` si el huésped no se alojó antes (o no se pudo saber). */
+  aviso: AvisoDelHuesped | null;
+  /** «Habitaciones» y una tarjeta por habitación. */
+  habitaciones: Readonly<{ titulo: string; tarjetas: readonly TarjetaDeLaReserva[] }>;
+  ventana: TextosDeLaVentanaDeCancelar;
+  modificar: TextosDeModificar;
+}>;

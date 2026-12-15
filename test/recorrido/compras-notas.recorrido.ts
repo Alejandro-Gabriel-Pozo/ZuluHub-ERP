@@ -13,6 +13,7 @@ import {
 import { numeroUnico } from "../integracion/unicos";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirElMenuLateral } from "./apoyo/menu";
 
 /**
  * «Notas de la factura» y «Cargar una nota del proveedor» de punta a punta en la app REAL con un navegador real y un Postgres real, con la persona como GERENTE (NOTAS-2c-1):
@@ -249,9 +250,7 @@ describe.skipIf(base === null)("recorrido de compras: notas del proveedor de una
     await pagina.getByText("Anulada", { exact: true }).first().waitFor();
     // Entra por el menú (la entrada cuelga del desplegable del área: el clic va directo al enlace, como el toque).
     await ir("/");
-    const entrada = pagina
-      .getByRole("navigation", { name: "Navegación principal" })
-      .locator('a[href="/compras/notas"]');
+    const entrada = (await abrirElMenuLateral(pagina)).locator('a[href="/compras/notas"]');
     await entrada.waitFor({ state: "attached" });
     await entrada.dispatchEvent("click");
     await pagina.waitForURL(/\/compras\/notas$/);
@@ -261,7 +260,7 @@ describe.skipIf(base === null)("recorrido de compras: notas del proveedor de una
     expect(nombres.some((n) => n?.includes("$ 300,00") === true)).toBe(true);
     expect(nombres.some((n) => n?.includes("Anulada, Se cargó mal") === true)).toBe(true);
     expect(nombres.every((n) => n?.includes("Factura que corrige A 0001-") === true)).toBe(true);
-    expect(await pagina.getByRole("button").count()).toBe(0);
+    expect(await pagina.getByRole("main").getByRole("button").count()).toBe(0);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await pagina.locator(`a[href="/compras/facturas/${comprobanteId}/notas"]`).first().click();
     await pagina.waitForURL(`**/compras/facturas/${comprobanteId}/notas`);

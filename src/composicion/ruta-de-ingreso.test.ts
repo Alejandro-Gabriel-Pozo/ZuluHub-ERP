@@ -23,6 +23,7 @@ const resuelto = (host: string): HostResuelto => ({
   superficie: "APP",
   duenio: { tipo: "MARCA", marcaId: MARCA },
   marcaId: MARCA,
+  empresaUnicaDeLaMarca: null,
 });
 
 type Llamada = { host: string; superficie: SuperficieDeHost };

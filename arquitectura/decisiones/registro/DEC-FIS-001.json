@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-001",
+  "fecha": "2026-12-08",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una factura a consumidor final sin identificar cuyo total llega al tope no se emite: el servidor pide documento y nombre. El tope es un dato de la plataforma, con vigencia y quién lo cargó.",
+  "que_cambia": "Antes ARCA la rechazaba después (control 10015) con el número gastado. Ahora se frena antes de escribir nada, con el aviso aprobado. Con documento nunca bloquea. Lo carga solo un ADMIN de plataforma. Migración 0153.",
+  "donde": "Brief PR-VFCP-TOPE-CF (Diseño, 08/12/2026; ids DEC-FISC-010 a 014 en el repositorio de docs); falta la fila del dueño; src/modulos/fiscal/dominio/tope-de-consumidor-final.ts; migraciones/0153_tope_de_consumidor_final.sql"
+}

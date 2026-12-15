@@ -25,28 +25,31 @@ export default async function PaginaDeRecibir({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { orden } = await searchParams;
-  return pantallaDeOperacion({ titulo: "compras.recepcion.recibir" }, async ({ contexto }) => {
-    const previo = await cargarLoDeRecibir(contexto);
-    if (!previo.ok) return <ErrorDelDetalle error={previo.error} />;
-    const deLaOrden =
-      typeof orden === "string" ? await cargarLaOrdenParaRecibir(contexto, orden) : null;
-    if (deLaOrden !== null && !deLaOrden.ok) return <ErrorDelDetalle error={deLaOrden.error} />;
-    return (
-      <PantallaDeNuevaCompra
-        hoy={hoyEnArgentina(new Date())}
-        modo="RECEPCION"
-        textos={textosDeNuevaCompra()}
-        buscarProductos={buscarProductosAccion}
-        buscarProveedores={buscarProveedoresAccion}
-        cotizar={cotizarCompraAccion}
-        registrar={registrarRecepcionAccion}
-        agregarProveedor={agregarProveedorAccion}
-        puedeAgregarProveedor={previo.dato.puedeAgregarProveedor}
-        depositos={[]}
-        {...(deLaOrden === null
-          ? {}
-          : { contraOrden: cargaDeRecibirContraLaOrden(deLaOrden.dato) })}
-      />
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.recepcion.recibir", actual: "recepciones" },
+    async ({ contexto }) => {
+      const previo = await cargarLoDeRecibir(contexto);
+      if (!previo.ok) return <ErrorDelDetalle error={previo.error} />;
+      const deLaOrden =
+        typeof orden === "string" ? await cargarLaOrdenParaRecibir(contexto, orden) : null;
+      if (deLaOrden !== null && !deLaOrden.ok) return <ErrorDelDetalle error={deLaOrden.error} />;
+      return (
+        <PantallaDeNuevaCompra
+          hoy={hoyEnArgentina(new Date())}
+          modo="RECEPCION"
+          textos={textosDeNuevaCompra()}
+          buscarProductos={buscarProductosAccion}
+          buscarProveedores={buscarProveedoresAccion}
+          cotizar={cotizarCompraAccion}
+          registrar={registrarRecepcionAccion}
+          agregarProveedor={agregarProveedorAccion}
+          puedeAgregarProveedor={previo.dato.puedeAgregarProveedor}
+          depositos={[]}
+          {...(deLaOrden === null
+            ? {}
+            : { contraOrden: cargaDeRecibirContraLaOrden(deLaOrden.dato) })}
+        />
+      );
+    },
+  );
 }

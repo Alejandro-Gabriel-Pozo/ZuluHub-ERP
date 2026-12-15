@@ -267,6 +267,22 @@ describe("entradaDeRegistrarCompra: la factura («Con factura», Compras PR 7)",
     ...extra,
   });
 
+  it("el motivo de la diferencia (COM-02b) llega como texto de 1 a 500 caracteres; ausente, null o ausente es «no hay»; vacío, solo espacios, sin letra, de más de 500, de varias líneas o que no es un texto se rechaza", () => {
+    const con = (motivoDeLaDiferencia: unknown) =>
+      entradaDeRegistrarCompra(pedido({ factura: { ...factura, motivoDeLaDiferencia } }));
+    const bueno = con("El proveedor redondeó el total a mano");
+    expect(bueno.ok && bueno.valor.factura?.motivoDeLaDiferencia).toBe(
+      "El proveedor redondeó el total a mano",
+    );
+    expect(con("x".repeat(500)).ok).toBe(true);
+    for (const sinMotivo of [undefined, null]) {
+      const r = con(sinMotivo);
+      expect(r.ok && r.valor.factura?.motivoDeLaDiferencia).toBeNull();
+    }
+    for (const malo of ["", "   ", "x".repeat(501), "1234", "primera\nsegunda", 12, true, {}])
+      expect(con(malo).ok, JSON.stringify(malo)).toBe(false);
+  });
+
   it("toma la factura campo por campo: punto de venta y número como enteros, importes y cantidades como TEXTO, y los opcionales en blanco son «no hay»", () => {
     const r = entradaDeRegistrarCompra(pedido({ factura }));
     expect(r).toMatchObject({ ok: true });
@@ -283,6 +299,7 @@ describe("entradaDeRegistrarCompra: la factura («Con factura», Compras PR 7)",
       totalSegunFactura: "3630.00",
       cuitDelProveedor: null,
       condicionIva: null,
+      motivoDeLaDiferencia: null,
     });
   });
 

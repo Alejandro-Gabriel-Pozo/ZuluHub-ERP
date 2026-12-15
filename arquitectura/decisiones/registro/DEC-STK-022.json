@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-022",
+  "fecha": "2026-12-08",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Diferencia observada por ingrediente, depósito y período entre conteos: SOLO PARA MIRAR. No cambia costo, receta, descuento de stock ni conteos. Filas por depósito, sin sumar depósitos.",
+  "que_cambia": "Una consulta de solo lectura en stock y su pantalla. Se aprobaron los resultados de los 19 escenarios del brief. Las ventas sin receta quedan sin calcular (no hay rastro guardado). Revertir: sacar la consulta y la pantalla.",
+  "donde": "Pedernal-docs decisiones-del-dueno-2026-12.md (receta real = diferencia observada), dueño 08/12/2026 vía Padre; brief PR-STK-OBS §7 bis (escenarios 1 a 19)"
+}

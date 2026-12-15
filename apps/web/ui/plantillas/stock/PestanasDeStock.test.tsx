@@ -29,19 +29,23 @@ describe("PestanasDeStock", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("«Valorizado» solo aparece para quien puede ver costos, al final y con su ruta", async () => {
+  it("«Valorizado» y «Diferencias observadas» solo aparecen para quien puede ver costos, al final y con su ruta", async () => {
     await render(<PestanasDeStock pestanas={pestanasDeStock("valorizado", true)} />);
     await expect
       .element(page.getByRole("link", { name: "Valorizado" }))
       .toHaveAttribute("aria-current", "page");
-    expect(page.getByRole("link").elements()).toHaveLength(6);
+    expect(page.getByRole("link").elements()).toHaveLength(7);
     expect(
       page
         .getByRole("link")
         .elements()
         .map((e) => e.getAttribute("href")),
     ).toContain("/stock/valorizado");
+    await expect
+      .element(page.getByRole("link", { name: "Diferencias observadas" }))
+      .toHaveAttribute("href", "/stock/diferencias");
     expect(pestanasDeStock("existencias").some((p) => p.href === "/stock/valorizado")).toBe(false);
+    expect(pestanasDeStock("existencias").some((p) => p.href === "/stock/diferencias")).toBe(false);
   });
 
   it("ningún enlace lleva a una pantalla que todavía no existe (evita el 404)", async () => {

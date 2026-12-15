@@ -658,6 +658,9 @@ describe("planificador de mutación: apps/** (las aplicaciones importan de src, 
       /^test\/arquitectura\/planificar-mutacion\.test\.ts$/,
       // El registro de relajaciones: usa nombres `apps/web/ui/...` de juguete y del árbol real solo lista los archivos que expanden los grupos de mutación (no lee su contenido).
       /^test\/arquitectura\/relajaciones-de-pruebas\.test\.ts$/,
+      // El generador de fichas de pantalla: crea un `page.tsx` de juguete bajo un `apps/web/...` DENTRO de un repositorio temporal
+      // (nunca el real) solo para que `existsSync`/`readdirSync` lo encuentren; nunca lee su contenido como texto.
+      /^test\/arquitectura\/generar-ficha-de-pantalla\.test\.ts$/,
     ];
     const LECTURA_DE_ARCHIVOS =
       /\b(readFileSync|readdirSync|readdir|globSync|existsSync|statSync|lstatSync|readFile|opendirSync|cpSync|copyFileSync)\b/;
@@ -1228,10 +1231,16 @@ describe("planificador de mutación: el registro de decisiones (arquitectura/dec
       "cita rutas del registro como ejemplos de lo que es un dato; no abre el registro (la medición de lecturas de datos lo comprueba en cada pull request)",
     "test/arquitectura/catalogo-modulos.test.ts":
       "cita un identificador de decisión en un comentario; solo comprueba que existan carpetas (corrida sola y traza strace: 0 lecturas del registro)",
+    "test/arquitectura/accion-con-caso-de-uso.test.ts":
+      "cita un identificador de decisión en un comentario (el tope de reservadas); lee `acciones-reservadas.json` y `tope-reservadas.json`, no el registro de decisiones",
     "test/arquitectura/compras-fuente-unica.test.ts":
       "cita un identificador de decisión en un comentario; no abre el registro (corrida sola y traza strace: 0 lecturas)",
     "test/arquitectura/estabilidad-ajenos.test.ts":
       "`git ls-files` solo lista nombres (para ver que cada ajeno exista) y recorre test/integracion; no abre el registro (corrida sola y traza strace: 0 lecturas)",
+    "test/arquitectura/tipos-de-venta-cargada-aislados.test.ts":
+      "cita un identificador de decisión en un comentario; recorre `src/modulos/fiscal`, `src/modulos/compras` y `src/adaptadores/arca`, no abre el registro",
+    "test/arquitectura/tipos-de-factura-t-aislados.test.ts":
+      "cita un identificador de decisión en un comentario; recorre `src/modulos/compras` y `src/adaptadores/arca`, no abre el registro",
     "test/arquitectura/lint.test.ts":
       "su `readdirSync(..., { recursive })` recorre las fixtures del lint, no el repo",
     "test/arquitectura/reglas.test.ts":

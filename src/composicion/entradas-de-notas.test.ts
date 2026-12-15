@@ -54,6 +54,22 @@ describe("entradaDeRegistrarNota", () => {
     expect(entradaDeRegistrarNota(registrar({}, { periodo: {} })).ok).toBe(false);
   });
 
+  it("el motivo de la diferencia (COM-02b) llega como texto de 1 a 500 caracteres; ausente o null es «no hay»; vacío, solo espacios, sin letra, de más de 500, de varias líneas o que no es un texto se rechaza", () => {
+    const con = (motivoDeLaDiferencia: unknown) =>
+      entradaDeRegistrarNota(registrar({}, { motivoDeLaDiferencia }));
+    const bueno = con("El proveedor redondeó el total a mano");
+    expect(bueno.ok && bueno.valor.nota.motivoDeLaDiferencia).toBe(
+      "El proveedor redondeó el total a mano",
+    );
+    expect(con("x".repeat(500)).ok).toBe(true);
+    for (const sinMotivo of [undefined, null]) {
+      const r = con(sinMotivo);
+      expect(r.ok && (r.valor.nota.motivoDeLaDiferencia ?? null)).toBeNull();
+    }
+    for (const malo of ["", "   ", "x".repeat(501), "1234", "primera\nsegunda", 12, true, {}])
+      expect(con(malo).ok, JSON.stringify(malo)).toBe(false);
+  });
+
   it("acepta los seis tipos de nota y rechaza una factura, un tipo inventado y un tipo que no es texto", () => {
     for (const tipo of [
       "NOTA_CREDITO_A",

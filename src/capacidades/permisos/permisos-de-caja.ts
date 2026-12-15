@@ -42,6 +42,8 @@ export const PERMISOS_DE_CAJA = {
   "salidas_de_dinero.registrar": ["GERENTE", "ADMINISTRADOR"],
   // Devolver dinero de un cobro de ticket por el medio que corresponde, y anular esa devolución (dueño, 26/11/2026, DEC-VEN-004): gerente y administrador, sin piso, delegable.
   "devoluciones.registrar": ["GERENTE", "ADMINISTRADOR"],
+  // Ingreso de dinero a la caja sin ticket (PR-E1, brief de Diseño 08/12/2026): los mismos roles que cobrar un ticket. Anularlo exige `movimientos_caja.anular` (el operador, solo lo suyo).
+  "ingresos_de_dinero.registrar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["caja"]["acciones"],
   readonly RolDeEmpresa[]

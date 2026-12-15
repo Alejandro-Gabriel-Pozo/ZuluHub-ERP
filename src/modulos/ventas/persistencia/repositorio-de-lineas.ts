@@ -1,9 +1,10 @@
-import { type Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import {
   personaId,
   type EmpresaId,
   type PersonaId,
 } from "../../../primitivas/identificadores/marca";
+import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { insertarIdempotente } from "../../catalogo/publico";
 import { cuentaId, esUuid, lineaId, type CuentaId, type LineaId } from "../dominio/identificadores";
 import type { VentasDb } from "./esquema";
@@ -86,6 +87,9 @@ export function crearRepositorioDeLineas(db: Kysely<VentasDb>): RepositorioDeLin
         "importe_fijo",
         "departamento_id",
         "camino_de_clasificacion",
+        sql<string | null>`periodo_desde::text`.as("periodo_desde"),
+        sql<string | null>`periodo_hasta::text`.as("periodo_hasta"),
+        "encuadre",
         "estado",
         "anulada_por",
         "anulada_en",
@@ -157,6 +161,11 @@ export function crearRepositorioDeLineas(db: Kysely<VentasDb>): RepositorioDeLin
     controlaStock: f.controla_stock,
     importeFijo: f.importe_fijo,
     clasificacion: aClasificacion(f.departamento_id, f.camino_de_clasificacion),
+    periodo:
+      f.periodo_desde === null || f.periodo_hasta === null
+        ? null
+        : { desde: f.periodo_desde as FechaCivil, hasta: f.periodo_hasta as FechaCivil },
+    encuadre: f.encuadre,
     estado: f.estado,
     anuladaPor: f.anulada_por === null ? null : personaId(f.anulada_por),
     anuladaEn: f.anulada_en,
@@ -199,6 +208,11 @@ export function crearRepositorioDeLineas(db: Kysely<VentasDb>): RepositorioDeLin
             alta.clasificacion === undefined || alta.clasificacion === null
               ? null
               : JSON.stringify(alta.clasificacion.camino),
+          periodo_desde:
+            alta.periodo === undefined || alta.periodo === null ? null : alta.periodo.desde,
+          periodo_hasta:
+            alta.periodo === undefined || alta.periodo === null ? null : alta.periodo.hasta,
+          encuadre: alta.encuadre ?? null,
           creada_por: alta.creadaPor,
           creada_en: alta.creadaEn,
         });

@@ -5,7 +5,7 @@ import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { ErrorDeCotizacion } from "../dominio/cotizar";
-import type { ErrorDeFicha } from "../dominio/producto";
+import type { ErrorDeFicha, ErrorDeFotoDeProducto } from "../dominio/producto";
 import type { ErrorDeFichaDeOpcion } from "../dominio/ficha-de-opcion";
 import type { ErrorDeFormaDeVenta } from "../dominio/forma-de-venta";
 import type { ErrorDeOpciones } from "../dominio/opciones";
@@ -17,6 +17,7 @@ import type { MotivoDeRechazoDeClasificacion } from "../../../primitivas/clasifi
  */
 export type ErrorDeCatalogo =
   | ErrorDeFicha
+  | ErrorDeFotoDeProducto
   | ErrorDeFormaDeVenta
   | ErrorDeOpciones
   | ErrorDeFichaDeOpcion
@@ -33,6 +34,7 @@ export type ErrorDeCatalogo =
   | "IDENTIFICADOR_INVALIDO"
   | "ID_REUTILIZADO"
   | "CLASE_INVALIDA"
+  | "CLASE_CON_DEPENDENCIAS"
   | "UNIDAD_INVALIDA"
   | "FORMA_DE_VENTA_INVALIDA"
   | "FORMA_DE_VENTA_NO_SOPORTADA"
@@ -57,6 +59,7 @@ export type ErrorDeCatalogo =
   | "COLOR_DE_CARTA_INVALIDO"
   | "LOGO_DE_CARTA_INVALIDO"
   | "LOGO_DE_CARTA_CUENTA_NO_DECLARADA"
+  | "FOTO_DE_PRODUCTO_CUENTA_NO_DECLARADA"
   | "PORTADA_DE_CARTA_INVALIDA"
   | "PORTADA_DE_CARTA_CUENTA_NO_DECLARADA"
   | "NOMBRE_DE_DIRECCION_INVALIDO"
@@ -104,12 +107,17 @@ export type ErrorDeCatalogo =
   | "NOMBRE_DE_FAMILIA_INVALIDO"
   | "FAMILIA_DUPLICADA"
   | "FAMILIA_NO_ENCONTRADA"
+  | "ALCANCE_NO_SOPORTADO"
   | "FAMILIA_LLENA"
   | "RENGLON_REPETIDO"
   | "RENGLON_NO_ENCONTRADO"
   | "LISTA_DE_RENGLONES_INCOMPLETA"
   | "MODO_DE_ORDEN_INVALIDO"
   | "PRODUCTO_EN_OTRA_FAMILIA"
+  | "PRODUCTO_NO_EN_LA_FAMILIA"
+  | "FORMA_DE_FAMILIA_INVALIDA"
+  | "NOMBRE_EN_FAMILIA_INVALIDO"
+  | "NOMBRE_EN_FAMILIA_REPETIDO"
   | ErrorDePresentacion
   | Readonly<{
       error: "PRECIO_DESACTUALIZADO";

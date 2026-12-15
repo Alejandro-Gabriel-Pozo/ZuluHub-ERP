@@ -10,6 +10,7 @@ import {
   type PreciosParaLaPantalla,
 } from "../../../src/composicion/precios-de-producto-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
+import { conAvisoDeGuardado } from "../ui/patrones/guardado";
 import { rutaDeLosPrecios } from "../ui/plantillas/catalogo/modelo-de-precios-de-producto";
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
@@ -61,5 +62,5 @@ export async function cambiarElPrecio(
     }
     return { error: respuesta.error };
   }
-  redirect(rutaDeLosPrecios(respuesta.dato.productoId));
+  redirect(conAvisoDeGuardado(rutaDeLosPrecios(respuesta.dato.productoId)));
 }

@@ -8,6 +8,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas/tickets-del-dia/[ticketId]"
     },
+    "caja.anularIngresoDeDinero": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "PR-E1 (08/12/2026): el ingreso de dinero y su anulación son solo servidor; la pantalla es otro encargo de Diseño (E1b) con sus textos y maqueta propios sin aprobar.",
+      "tramo": "E1b: pantalla del ingreso de dinero (registrar, listar y anular).",
+      "vence": "2027-03-05"
+    },
     "caja.anularMovimientoDeCaja": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja"
@@ -81,6 +87,12 @@
     "caja.desactivarMedioDePago": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/medios-de-pago"
+    },
+    "caja.devolverIngresoDeDinero": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T1a, Reservas cadena del dinero v3 (14/12/2026): devolver un ingreso de dinero es solo servidor; la pantalla del ingreso (E1b) no existe todavía y Reservas la llama desde «Cancelar con seña» (T7).",
+      "tramo": "E1b: pantalla del ingreso de dinero; T7: cancelar una reserva con seña cobrada.",
+      "vence": "2027-03-05"
     },
     "caja.devolverDinero": {
       "estado": "CON_PANTALLA",
@@ -174,6 +186,18 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja"
     },
+    "caja.registrarDiferenciaDeJornadaCerrada": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La diferencia de jornada cerrada (DEC-CAJ-115) se registra por el servidor; la pantalla del cierre solo la LEE («Corrección posterior», PR-CAJ-8b). La pantalla para registrarla no está construida ni encargada: traería textos y maqueta propios sin aprobar.",
+      "tramo": "Por agendar: decidir si se construye la pantalla de alta (con sus textos, permisos y maqueta) o se declara definitivamente solo de servidor.",
+      "vence": "2027-03-05"
+    },
+    "caja.registrarIngresoDeDinero": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "PR-E1 (08/12/2026): el ingreso de dinero sin ticket es solo servidor; la pantalla es otro encargo de Diseño (E1b) con sus textos y maqueta propios sin aprobar.",
+      "tramo": "E1b: pantalla del ingreso de dinero (registrar, listar y anular).",
+      "vence": "2027-03-05"
+    },
     "caja.registrarMovimientoManual": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja"
@@ -208,9 +232,17 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/familias/[id]/agregar"
     },
+    "catalogo.cambiarClaseDeProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]"
+    },
     "catalogo.cambiarFormaDeVenta": {
       "estado": "CON_PANTALLA",
       "ruta": "plataforma:/planes"
+    },
+    "catalogo.cambiarNombreEnLaFamilia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/familias/[id]"
     },
     "catalogo.cambiarPrecio": {
       "estado": "CON_PANTALLA",
@@ -250,10 +282,6 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/carga-rapida"
     },
-    "catalogo.crearSeccionDeCarta": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/secciones"
-    },
     "catalogo.declararCuentaDeImagen": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/carta-en-linea/cuentas-de-fotos"
@@ -265,17 +293,6 @@
     "catalogo.desactivarProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
-    },
-    "catalogo.desactivarSeccionDeCarta": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/secciones"
-    },
-    "catalogo.destacarRenglon": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
     },
     "catalogo.destinosParaMoverNodo": {
       "estado": "SOLO_SERVIDOR",
@@ -306,19 +323,11 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
     },
-    "catalogo.editarSeccionDeCarta": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/secciones"
-    },
     "catalogo.fichasDeLasOpcionesDelProducto": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla todavía: la maqueta HTML (administrar fichas, vincular a la opción e indicador «lleva receta») espera la aprobación del dueño (02/12/2026); la carga de carta y la carta pública ya usan el dato.",
       "tramo": "Opciones: receta y ficha, pantallas: maqueta aprobada por el dueño y construcción en el tramo siguiente.",
       "vence": "2027-02-28"
-    },
-    "catalogo.guardarCartaPublica": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/carta-en-linea"
     },
     "catalogo.guardarConsumoDeGrupo": {
       "estado": "CON_PANTALLA",
@@ -348,6 +357,14 @@
       "tramo": "Opciones: receta y ficha, pantallas: maqueta aprobada por el dueño y construcción en el tramo siguiente.",
       "vence": "2027-02-28"
     },
+    "catalogo.hayProductos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app"
+    },
+    "catalogo.hayProductosSinPrecio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app"
+    },
     "catalogo.listarProductos": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos"
@@ -374,9 +391,9 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/clasificacion"
     },
-    "catalogo.ocultarProducto": {
+    "catalogo.noOfrecerHoy": {
       "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/productos"
+      "ruta": "web:/s/app/catalogo/secciones/[id]"
     },
     "catalogo.opcionesParaLaPantalla": {
       "estado": "SOLO_SERVIDOR",
@@ -384,19 +401,20 @@
       "tramo": "Opciones: pantallas (servidor primero, pantalla de Libro encima).",
       "vence": "2027-02-28"
     },
-    "catalogo.ordenarRenglonesDeSeccion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
-    },
     "catalogo.preciosDelProducto": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
       "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
       "vence": "2027-02-26",
       "legada": true
+    },
+    "catalogo.productosFueraDeLaCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones/[id]"
+    },
+    "catalogo.verPlatosDeLaCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/carta-en-linea"
     },
     "catalogo.productosOcultos": {
       "estado": "CON_PANTALLA",
@@ -426,17 +444,9 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
     },
-    "catalogo.reactivarSeccionDeCarta": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/secciones"
-    },
     "catalogo.renombrarNodoDeClasificacion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/clasificacion"
-    },
-    "catalogo.reordenarSeccionesDeCarta": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/secciones"
     },
     "catalogo.retirarCuentaDeImagen": {
       "estado": "CON_PANTALLA",
@@ -1603,6 +1613,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "plataforma:/"
     },
+    "plataforma.cargarTopeDeConsumidorFinal": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La consola de plataforma todavía no tiene la pantalla para cargar el tope de consumidor final sin identificar (PR-VFCP-TOPE-CF: el brief la deja fuera de este PR; la migración siembra la versión 1).",
+      "tramo": "Brief aparte: pantalla de la consola para cargar y anular versiones del tope (permiso plataforma.tope_de_consumidor_final.cargar; hoy se invoca por el caso de uso).",
+      "vence": "2027-03-01"
+    },
     "plataforma.catalogoDePerillas": {
       "estado": "CON_PANTALLA",
       "ruta": "plataforma:/planes"
@@ -1894,6 +1910,14 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon"
     },
+    "salon.figurasDelPlano": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/plano"
+    },
+    "salon.guardarElPlano": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/plano"
+    },
     "salon.liberarMesa": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon"
@@ -2013,6 +2037,10 @@
     "stock.desactivarDeposito": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/stock/depositos"
+    },
+    "stock.diferenciaObservadaPorIngrediente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/diferencias"
     },
     "stock.editarDeposito": {
       "estado": "CON_PANTALLA",
@@ -2350,6 +2378,373 @@
     "ventas.venderYCobrar": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
+    "venta_sin_emision.crearConceptoDeVentaCargada": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/conceptos"
+    },
+    "venta_sin_emision.desactivarConceptoDeVentaCargada": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/conceptos"
+    },
+    "venta_sin_emision.altaDePuntoDeVentaExterno": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/puntos-de-venta"
+    },
+    "venta_sin_emision.desactivarPuntoDeVentaExterno": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-3a-2 cablea el alta y la lista de puntos de venta externos, pero la maqueta v14 no trae este botón ni su texto (DEC-CVC-028): no se inventa; el servidor sigue entregado y el módulo en desarrollo.",
+      "tramo": "Pendiente de decisión del dueño: texto y botón de «Desactivar», «Reactivar» y «Corregir número inicial» de un punto de venta externo.",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.reactivarPuntoDeVentaExterno": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-3a-2 cablea el alta y la lista de puntos de venta externos, pero la maqueta v14 no trae este botón ni su texto (DEC-CVC-028): no se inventa; el servidor sigue entregado y el módulo en desarrollo.",
+      "tramo": "Pendiente de decisión del dueño: texto y botón de «Desactivar», «Reactivar» y «Corregir número inicial» de un punto de venta externo.",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.corregirNumeroInicialDelPunto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-3a-2 cablea el alta y la lista de puntos de venta externos, pero la maqueta v14 no trae este botón ni su texto (DEC-CVC-028): no se inventa; el servidor sigue entregado y el módulo en desarrollo.",
+      "tramo": "Pendiente de decisión del dueño: texto y botón de «Desactivar», «Reactivar» y «Corregir número inicial» de un punto de venta externo.",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.cargarComprobante": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
+    },
+    "venta_sin_emision.completarComprobante": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-2c entrega el servidor del comprobante cargado; la pantalla de carga y lista es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantalla de carga y lista de «Comprobantes de venta cargados».",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.anularComprobante": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/[id]/anular"
+    },
+    "venta_sin_emision.corregirComprobante": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/[id]/corregir"
+    },
+    "venta_sin_emision.cuitsParaImportar": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-7b-3 entrega la frontera web de la importación de ARCA; los CUIT se piden desde esa frontera para leer el título del Excel. La pantalla del importador es CVC-7c.",
+      "tramo": "CVC-7c: pantalla del importador desde ARCA.",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.previsualizarImportacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/importar"
+    },
+    "venta_sin_emision.confirmarUnLoteDeImportacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/importar"
+    },
+    "venta_sin_emision.vincularCobrosAlComprobante": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-4a entrega el servidor del vínculo con los cobros de caja; la pantalla (el selector «Elegir cobros») es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantalla de carga y detalle de «Comprobantes de venta cargados».",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.desvincularCobroDelComprobante": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-4a entrega el servidor del vínculo con los cobros de caja; la pantalla (el selector «Elegir cobros») es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantalla de carga y detalle de «Comprobantes de venta cargados».",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.exportarComprobantesCargados": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas"
+    },
+    "venta_sin_emision.huecosDeNumeracion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Control de huecos de numeración de «Comprobantes de venta cargados» (CVC-4a-2): solo informa. La pantalla de controles es de CVC-3. El módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantallas de «Comprobantes de venta cargados» (controles y selector de cobros).",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.facturasSinCobroVinculado": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Control «Facturas sin cobro vinculado» (CVC-4a-2): solo informa. La pantalla de controles es de CVC-3. El módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantallas de «Comprobantes de venta cargados» (controles y selector de cobros).",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.diferenciasContraLaCaja": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Control «Diferencia contra la caja» (CVC-4a-2): solo informa. La pantalla de controles es de CVC-3. El módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantallas de «Comprobantes de venta cargados» (controles y selector de cobros).",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.vinculosConCobroAnulado": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Red de seguridad: vínculos vigentes cuyo cobro se anuló en caja (CVC-4a-2). La pantalla de controles es de CVC-3. El módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantallas de «Comprobantes de venta cargados» (controles y selector de cobros).",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.cobrosParaVincular": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Lista de cobros de caja para elegir qué vincular (CVC-4a-2); el selector «Elegir cobros» es de CVC-3. El módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantallas de «Comprobantes de venta cargados» (controles y selector de cobros).",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.listarPuntosDeVentaExternos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/puntos-de-venta"
+    },
+    "venta_sin_emision.listarConceptosDeVentaCargada": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/conceptos"
+    },
+    "venta_sin_emision.emisoresParaElegir": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/puntos-de-venta"
+    },
+    "venta_sin_emision.listarComprobantesCargados": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas"
+    },
+    "venta_sin_emision.detalleDelComprobanteCargado": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/[id]"
+    },
+    "venta_sin_emision.datosParaCargarUnComprobante": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
+    },
+    "venta_sin_emision.facturasParaUnaNota": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
+    },
+    "venta_sin_emision.topeDelComprobante": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-3c-1 entrega la lectura del tope de consumidor final; la pantalla de carga no avisa antes de guardar (DEC-CVC-047): el servidor rechaza al guardar.",
+      "tramo": "CVC-3c-3: aviso del tope de consumidor final en la pantalla de carga (hoy sin aviso: DEC-CVC-047).",
+      "vence": "2027-03-05"
+    },
+    "reservas.cambiarCapacidadDelTipo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.crearEstadia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
+      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
+      "vence": "2027-03-10"
+    },
+    "reservas.editarEstadia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.reprogramarEstadia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.registrarEntrada": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.registrarSalida": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.cancelarEstadia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.marcarNoShow": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.listarEstadias": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/calendario"
+    },
+    "reservas.verEstadia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.crearBloqueo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/bloqueos"
+    },
+    "reservas.crearHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/habitaciones"
+    },
+    "reservas.crearTipoDeHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.darDeBajaHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/habitaciones"
+    },
+    "reservas.desactivarTipoDeHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.disponibilidad": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/calendario"
+    },
+    "reservas.editarHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/habitaciones"
+    },
+    "reservas.editarTipoDeHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.levantarBloqueo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/bloqueos"
+    },
+    "reservas.listarBloqueos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/bloqueos"
+    },
+    "reservas.listarHabitaciones": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/habitaciones"
+    },
+    "reservas.listarTiposDeHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.moverHabitacionDeTipo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/habitaciones"
+    },
+    "reservas.reactivarHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/habitaciones"
+    },
+    "reservas.reactivarTipoDeHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.crearArmado": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/armados"
+    },
+    "reservas.editarArmado": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/armados"
+    },
+    "reservas.desactivarArmado": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/armados"
+    },
+    "reservas.reactivarArmado": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/armados"
+    },
+    "reservas.crearCama": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/camas"
+    },
+    "reservas.editarCama": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/camas"
+    },
+    "reservas.desactivarCama": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/camas"
+    },
+    "reservas.reactivarCama": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/camas"
+    },
+    "reservas.definirCamasDelArmado": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/armados"
+    },
+    "reservas.definirArmadosDeLaHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/habitaciones"
+    },
+    "reservas.vincularReservaConCliente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/vincular-cliente"
+    },
+    "reservas.vincularEstadiaConCliente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.cambiarArmadoDeLaEstadia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.listarArmados": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/armados"
+    },
+    "reservas.listarCamas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/camas"
+    },
+    "reservas.armadosDeLasHabitaciones": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/habitaciones"
+    },
+    "reservas.crearReserva": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cargar-reserva"
+    },
+    "reservas.huespedYaSeAlojo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cargar-reserva"
+    },
+    "reservas.verReserva": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "carta.ocultarProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos"
+    },
+    "carta.guardarCartaPublica": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/carta-en-linea"
+    },
+    "carta.crearSeccionDeCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones"
+    },
+    "carta.editarSeccionDeCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones"
+    },
+    "carta.desactivarSeccionDeCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones"
+    },
+    "carta.reactivarSeccionDeCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones"
+    },
+    "carta.reordenarSeccionesDeCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones"
+    },
+    "carta.ordenarRenglonesDeSeccion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/carta-en-linea"
+    },
+    "carta.destacarRenglon": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "carta.editarSeccionDeCartaDeProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]"
+    },
+    "carta.editarFotoDeProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]"
     }
   }
 }

@@ -184,7 +184,22 @@ export const DIA: CierreParaLaPantalla = {
       cuentas: [{ cuentaDeCobroId: "t1", nombre: "Posnet 1" }],
     },
   ],
+  correccionesPosteriores: [],
 };
+
+/** Una «Corrección posterior» de ejemplo: una diferencia de −$ 2.000 en efectivo, registrada por Lucía el 04/12 a las 09:15 (hora de Buenos Aires). */
+export const correccionPosterior = (cambios: Record<string, unknown> = {}) => ({
+  id: "dif-1",
+  importe: "-2000.00",
+  cajaNombre: "Caja 1",
+  medioTipo: "EFECTIVO",
+  medioNombre: null,
+  cuentaNombre: null,
+  motivo: "Faltante de la jornada cerrada",
+  registradoPor: "lucia@ejemplo.com",
+  registradoEn: "2026-12-04T12:15:00.000Z",
+  ...cambios,
+});
 
 export const modeloDe = (
   cambios: Partial<CierreParaLaPantalla> = {},

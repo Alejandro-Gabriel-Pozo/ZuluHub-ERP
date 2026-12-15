@@ -13,7 +13,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  2. La casilla no se dibuja para el elaborado ni el vendible (la maqueta la dibuja para toda clase salvo vendible): hasta que exista producción rige E5 S-6 / E6 S-5 (DDD fila 91, resuelto por el
  *     ingeniero el 12/11/2026, a corregir por el dueño). Revertirlo cuesta cambiar `seControlaStockLaClase`.
  *  3. Sin permiso (`articulos.controlar`) la casilla se ve apagada con su estado real, sin texto extra (Interfaz sobria): decide el servidor al guardar.
- *  4. La casilla nace sin tildar y el alta no la ofrece (DDD filas 100 y 104).
+ *  4. La casilla nace sin tildar; el alta la ofrece solo para la reventa y a quien puede controlar stock (H9 de Usuario 0; DDD filas 100 y 104 decían que no).
  *  5. Cambiar la casilla abre un diálogo de confirmación (pedido del dueño, 20/11/2026; DEC-0813): título «Se controla el stock», una frase por sentido, «Confirmar» y «Cancelar». Aplica el valor a la
  *     casilla; no guarda (el guardado es «Guardar»). Cancelar la deja como estaba.
  */
@@ -44,6 +44,12 @@ const DEL_DUENO: FuenteDeTexto = {
     "el dueño, 09/11/2026 y 12/11/2026 (aprobó la maqueta de productos y su tabla «Textos nuevos»), con la regla «manda la maqueta»; decisiones-del-dueno-2026-11.md filas 100 y 104; por delegación (fila 173) el orquestador acepta los textos ya aprobados",
   donde: "Pedernal-docs 10-ux-ui, maqueta productos.html (vDatos, tabla Textos nuevos); DEC-0797",
 };
+const DEL_DUENO_FOTO: FuenteDeTexto = {
+  decidio:
+    "el dueño: maqueta aprobada el 11/12/2026 (artifact 2BAMQKgAeMMJvrpFQg2uZy, foto por plato) y decisión de Cloudinary el 12/12/2026; por delegación (fila 173) el orquestador aceptó el checkbox «Mostrar en la carta» el 13/12/2026",
+  donde:
+    "Pedernal-docs: maqueta «foto por plato» (11/12/2026, artifact 2BAMQKgAeMMJvrpFQg2uZy) y arquitectura/decisiones/registro/DEC-CAT-044.json del repositorio de código",
+};
 const USO = "apps/web/ui/plantillas/catalogo/";
 
 export const FICHA_DE_FICHA_DE_PRODUCTO = {
@@ -51,13 +57,19 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
     "apps/web/app/s/app/(operacion)/catalogo/productos/[id]/page.tsx",
     "apps/web/app/s/app/acciones-de-productos.ts",
     "apps/web/servidor/ficha-de-producto.ts",
+    "apps/web/ui/patrones/AvisoDeGuardado.cliente.tsx",
+    "apps/web/ui/patrones/guardado.ts",
     "apps/web/servidor/control-de-stock.ts",
     "apps/web/servidor/estado-de-producto.ts",
     "apps/web/app/s/app/acciones-de-estado-de-producto.ts",
+    "apps/web/servidor/clase-de-producto.ts",
+    "apps/web/app/s/app/acciones-de-clase-de-producto.ts",
     "apps/web/ui/componentes/Casilla.tsx",
     `${USO}FormularioDeFichaDeProducto.cliente.tsx`,
     `${USO}EstadoDeLaFichaDeProducto.cliente.tsx`,
     `${USO}modelo-de-estado-de-producto.ts`,
+    `${USO}ClaseDeLaFichaDeProducto.cliente.tsx`,
+    `${USO}modelo-de-clase-de-producto.ts`,
     `${USO}modelo-de-ficha-de-producto.ts`,
   ],
   rutas: ["/catalogo/productos/[id]"],
@@ -80,6 +92,12 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
       hace: { envia: "productos.reactivar" },
       sinPermiso: "APAGADO",
     },
+    {
+      id: "cambiar_clase",
+      texto: "catalogo.accion.cambiar_clase",
+      hace: { envia: "productos.editar" },
+      sinPermiso: "APAGADO",
+    },
   ],
   rotulos: {
     nombre: "catalogo.dato.nombre",
@@ -89,11 +107,22 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
     alicuota: "catalogo.dato.alicuota_de_iva",
     seccionDeCartaId: "catalogo.dato.seccion_de_la_carta",
     seControlaElStock: "catalogo.dato.se_controla_el_stock",
+    foto: "catalogo.carta.direccion_de_la_imagen",
+    fotoVisible: "catalogo.producto.foto_visible_en_la_carta",
   },
   // Todo rechazo del tilde sale como el genérico: no se crea un texto por motivo.
   estados: { ERROR: "catalogo.error.accion_no_permitida" },
   textos: {
     "catalogo.accion.guardar": { usos: ["botón único de la ficha"], fuente: DEL_DUENO },
+    "catalogo.ficha.guardada": {
+      usos: ["aviso arriba de la ficha y de los precios del producto, una vez, tras guardar"],
+      fuente: {
+        decidio:
+          "el dueño, por delegación (decisiones-del-dueno-2026-11.md, filas 173 y 174): el orquestador aceptó el texto y el patrón de aviso tras guardar el 11/12/2026; DEC-CAT-037 (hallazgo H17 del informe de Usuario 0)",
+        donde:
+          "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md filas 173 y 174; arquitectura/decisiones/registro/DEC-CAT-037.json",
+      },
+    },
     "catalogo.accion.desactivar": {
       usos: [
         "botón del estado, con el producto activo (con existencia o conteo abierto el servidor lo frena)",
@@ -103,6 +132,17 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
     "catalogo.accion.reactivar": {
       usos: ["botón del estado, con el producto desactivado"],
       fuente: DEL_DUENO,
+    },
+    "catalogo.accion.cambiar_clase": {
+      usos: [
+        "botón junto a la clase, solo en un producto que se vende (vendible o reventa): pasa de una a la otra si nada lo ata; el servidor decide y rechaza con el genérico",
+      ],
+      fuente: {
+        decidio:
+          "el dueño, 11/12/2026 («Sí, aprobadas las tres»): el cambio de clase entre vendible y reventa; el texto, por delegación (decisiones-del-dueno-2026-11.md, fila 173), lo aceptó el orquestador",
+        donde:
+          "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md fila 173; arquitectura/decisiones/registro/DEC-CAT-040.json y DEC-CAT-041.json",
+      },
     },
     "catalogo.estado.desactivado": {
       usos: ["marca del estado, junto al botón, con el producto desactivado"],
@@ -124,6 +164,10 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
       usos: ["cuerpo del diálogo que confirma al tildar «Se controla el stock»"],
       fuente: DEL_DUENO,
     },
+    "catalogo.control_de_stock.activar_sin_receta": {
+      usos: ["cuerpo del diálogo que confirma al tildar «Se controla el stock» en una reventa"],
+      fuente: DEL_DUENO,
+    },
     "catalogo.control_de_stock.apagar": {
       usos: ["cuerpo del diálogo que confirma al destildar «Se controla el stock»"],
       fuente: DEL_DUENO,
@@ -131,6 +175,30 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
     "catalogo.error.accion_no_permitida": {
       usos: ["rechazo al guardar (también el del tilde)"],
       fuente: DEL_DUENO,
+    },
+    "catalogo.carta.direccion_de_la_imagen": {
+      usos: [
+        "rótulo del campo «Foto» (DEC-CAT-044); el mismo texto que el logo y la portada de la carta en línea",
+      ],
+      fuente: DEL_DUENO_FOTO,
+    },
+    "catalogo.carta.direccion_no_sirve": {
+      usos: [
+        "error del campo «Foto» cuando la dirección pegada no es de Cloudinary o no tiene esa forma",
+      ],
+      fuente: DEL_DUENO_FOTO,
+    },
+    "catalogo.carta.quitar": {
+      usos: [
+        "botón junto al campo «Foto», solo con una foto cargada: la quita (no envía nada por sí solo)",
+      ],
+      fuente: DEL_DUENO_FOTO,
+    },
+    "catalogo.producto.foto_visible_en_la_carta": {
+      usos: [
+        "casilla junto al campo «Foto», solo con una foto cargada; tildada por defecto al cargarla",
+      ],
+      fuente: DEL_DUENO_FOTO,
     },
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",

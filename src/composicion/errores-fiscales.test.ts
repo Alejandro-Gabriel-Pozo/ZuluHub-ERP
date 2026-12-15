@@ -61,6 +61,8 @@ describe("las tablas de traducción", () => {
       // Configuración fiscal: la base no repite el número de versión, y una sucursal ajena es un pedido armado a mano (sin oráculo).
       "NUMERO_DE_VERSION_INVALIDO",
       "SUCURSAL_DE_OTRA_EMPRESA",
+      // El tope de consumidor final: sin una versión vigente (la 0153 siembra la 1 y nada se borra) es la base rota; la persona no puede corregirlo.
+      "TOPE_DE_CONSUMIDOR_FINAL_NO_DISPONIBLE",
       // El modelo de impresión: una versión de representación que este código no sabe dibujar (lista cerrada, `modelo-de-impresion.ts`).
       "VERSION_DE_REPRESENTACION_DESCONOCIDA",
     ]);

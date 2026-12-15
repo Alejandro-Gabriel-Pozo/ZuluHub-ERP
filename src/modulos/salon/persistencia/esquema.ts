@@ -32,6 +32,31 @@ export type SalonDb = {
     activa: Generated<boolean>;
     creado_en: Generated<Date>;
   };
+  figura_de_salon: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    tipo: string;
+    columna: number;
+    fila: number;
+    ancho: number;
+    alto: number;
+    activa: Generated<boolean>;
+    creada_por: string;
+    creada_en: Date;
+    creado_en: Generated<Date>;
+    actualizado_en: Generated<Date>;
+    version: Generated<number>;
+  };
+  figura_celda: {
+    empresa_id: string;
+    sucursal_id: string;
+    figura_id: string;
+    columna: number;
+    fila: number;
+    activa: Generated<boolean>;
+    creado_en: Generated<Date>;
+  };
   union_de_mesas: {
     id: string;
     empresa_id: string;
@@ -115,6 +140,31 @@ export const COLUMNAS_DE_SALON = {
     "sillas",
   ],
   mesa_celda: ["empresa_id", "sucursal_id", "mesa_id", "columna", "fila", "activa", "creado_en"],
+  figura_de_salon: [
+    "id",
+    "empresa_id",
+    "sucursal_id",
+    "tipo",
+    "columna",
+    "fila",
+    "ancho",
+    "alto",
+    "activa",
+    "creada_por",
+    "creada_en",
+    "creado_en",
+    "actualizado_en",
+    "version",
+  ],
+  figura_celda: [
+    "empresa_id",
+    "sucursal_id",
+    "figura_id",
+    "columna",
+    "fila",
+    "activa",
+    "creado_en",
+  ],
   union_de_mesas: [
     "id",
     "empresa_id",

@@ -8,6 +8,7 @@ import {
   RUTA_DE_SECCIONES,
   armarElFormularioDeSeccion,
   armarLaListaDeSecciones,
+  armarLaOfertaDeLaFila,
   armarLosCandidatos,
   armarUnaSeccion,
   rutaDeAgregarProducto,
@@ -166,8 +167,8 @@ describe("armarUnaSeccion", () => {
       estado: { reactivar: false, texto: "Desactivar", apagado: false },
       agregar: { texto: "Agregar producto", href: `/catalogo/secciones/${A}/agregar` },
       productos: [
-        { id: "p1", nombre: "Cortado", etiquetaDeQuitar: "Quitar Cortado" },
-        { id: "p2", nombre: "Espresso", etiquetaDeQuitar: "Quitar Espresso" },
+        { id: "p1", nombre: "Cortado", etiquetaDeQuitar: "Quitar Cortado", oferta: null },
+        { id: "p2", nombre: "Espresso", etiquetaDeQuitar: "Quitar Espresso", oferta: null },
       ],
       quitar: { texto: "Quitar", apagado: false },
       vistas: [
@@ -181,7 +182,7 @@ describe("armarUnaSeccion", () => {
   it("la versión de cada producto NO sale en las filas: viaja solo en lo que la página liga a la acción", () => {
     const s = armarUnaSeccion(dato(CAFES), true);
     for (const fila of s.productos)
-      expect(Object.keys(fila)).toEqual(["id", "nombre", "etiquetaDeQuitar"]);
+      expect(Object.keys(fila)).toEqual(["id", "nombre", "etiquetaDeQuitar", "oferta"]);
   });
 
   it("una sección desactivada: la marca «Desactivado» y «Reactivar»", () => {
@@ -372,5 +373,64 @@ describe("sePuedeGuardarElNombre", () => {
   it("un nombre con algo escrito sí (si es válido lo decide el servidor)", () => {
     expect(sePuedeGuardarElNombre("Cafés")).toBe(true);
     expect(sePuedeGuardarElNombre(" a ")).toBe(true);
+  });
+});
+
+describe("«No ofrecer hoy» de una fila (0174)", () => {
+  const PUEDE = { productoIds: new Set<string>(), hayLocal: true, puede: true };
+
+  it("un producto que se ofrece: sin aviso y «No ofrecer hoy»", () => {
+    expect(armarLaOfertaDeLaFila("p1", PUEDE)).toEqual({
+      fuera: false,
+      aviso: null,
+      boton: "No ofrecer hoy",
+      apagado: false,
+    });
+  });
+
+  it("un producto fuera de la carta: «No se ofrece hoy», «Volver a ofrecer»", () => {
+    expect(armarLaOfertaDeLaFila("p1", { ...PUEDE, productoIds: new Set(["p1"]) })).toEqual({
+      fuera: true,
+      aviso: "No se ofrece hoy",
+      boton: "Volver a ofrecer",
+      apagado: false,
+    });
+  });
+
+  it("solo el producto tocado está fuera: los demás se ofrecen", () => {
+    const fuera = { ...PUEDE, productoIds: new Set(["p2"]) };
+    expect(armarLaOfertaDeLaFila("p1", fuera).fuera).toBe(false);
+    expect(armarLaOfertaDeLaFila("p2", fuera).fuera).toBe(true);
+  });
+
+  it("sin permiso o sin un local con el que trabajar el botón sale apagado, no oculto (nunca se asume «todas»); con las dos cosas, activo", () => {
+    expect(armarLaOfertaDeLaFila("p1", { ...PUEDE, puede: false }).apagado).toBe(true);
+    expect(armarLaOfertaDeLaFila("p1", { ...PUEDE, hayLocal: false }).apagado).toBe(true);
+    expect(armarLaOfertaDeLaFila("p1", { ...PUEDE, puede: false, hayLocal: false }).apagado).toBe(
+      true,
+    );
+    expect(armarLaOfertaDeLaFila("p1", PUEDE).apagado).toBe(false);
+  });
+
+  it("un dato dudoso (no exactamente `true`) cierra", () => {
+    const dudoso = { productoIds: new Set<string>(), hayLocal: "si", puede: 1 } as never;
+    expect(armarLaOfertaDeLaFila("p1", dudoso).apagado).toBe(true);
+  });
+
+  it("armarUnaSeccion: sin la lectura de lo que está fuera, ningún producto lleva el botón; con ella, cada uno el suyo", () => {
+    const dato: UnaSeccionDeLaPantalla = {
+      seccion: { id: A, nombre: "Cafés", activa: true, version: 3 },
+      productos: [
+        { id: "p1", nombre: "Cortado", version: 4 },
+        { id: "p2", nombre: "Espresso", version: 9 },
+      ],
+      siguiente: null,
+    };
+    expect(armarUnaSeccion(dato, true).productos.map((p) => p.oferta)).toEqual([null, null]);
+    const armada = armarUnaSeccion(dato, true, {}, { ...PUEDE, productoIds: new Set(["p2"]) });
+    expect(armada.productos.map((p) => p.oferta?.boton)).toEqual([
+      "No ofrecer hoy",
+      "Volver a ofrecer",
+    ]);
   });
 });

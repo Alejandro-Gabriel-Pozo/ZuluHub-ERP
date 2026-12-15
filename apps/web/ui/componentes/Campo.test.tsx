@@ -112,19 +112,23 @@ matrizDeEstados("Campo", {
 });
 
 describe("Campo: fecha", () => {
-  it("con tipo date es un campo de fecha con su etiqueta", async () => {
+  it("con tipo date es un campo de fecha con su etiqueta y ofrece desde el mínimo y hasta el máximo que recibe", async () => {
     await render(
       <Campo
         dato="pendiente"
         etiqueta="Vigente desde"
         tipo="date"
         valor="2026-11-01"
+        minimo="2026-10-01"
+        maximo="2027-12-31"
         alCambiar={() => undefined}
       />,
     );
     const campo = page.getByLabelText("Vigente desde");
     await expect.element(campo).toHaveAttribute("type", "date");
     await expect.element(campo).toHaveValue("2026-11-01");
+    await expect.element(campo).toHaveAttribute("min", "2026-10-01");
+    await expect.element(campo).toHaveAttribute("max", "2027-12-31");
   });
 });
 

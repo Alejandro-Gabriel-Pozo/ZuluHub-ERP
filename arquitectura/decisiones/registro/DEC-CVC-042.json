@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-042",
+  "fecha": "2026-12-09",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "CVC-3b-3: aceptado por delegación el texto «Neto gravado» del detalle de comprobantes cargados; el detalle suma IVA, No gravado, Exento y CAE con rótulos que ya existían en Facturación.",
+  "que_cambia": "Palabras que ve quien mira el detalle de un comprobante cargado; solo rotulan importes ya guardados, sin dinero ni permisos. Si el dueño corrige «Neto gravado», una línea del catálogo (`ventas_cargadas.detalle.neto_gravado`).",
+  "donde": "Delegación fila 173 de decisiones-del-dueno-2026-11.md, aceptación de Padre del 09/12/2026 (fuente del texto: Imp. Neto Gravado Total de ARCA y Neto gravado por alícuota de la impresión de Facturación); src/capacidades/vocabulario/catalogo-venta_sin_emision.ts"
+}

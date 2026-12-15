@@ -33,4 +33,14 @@ describe("PestanasDeSeccion", () => {
     await render(<PestanasDeSeccion pestanas={[]} />);
     expect(page.getByRole("link").elements()).toHaveLength(0);
   });
+
+  it("una pestaña con cantidad la muestra al lado de su texto (los platos de una sección de la carta)", async () => {
+    await render(
+      <PestanasDeSeccion
+        pestanas={[{ href: "/a", texto: "Entradas", actual: true, cantidad: 3 }]}
+      />,
+    );
+    await expect.element(page.getByRole("link", { name: "Entradas 3" })).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
 });

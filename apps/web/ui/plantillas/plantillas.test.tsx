@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { Aviso } from "../componentes/Aviso";
-import { violacionesDeAccesibilidad } from "../pruebas/ayudas";
+import { abrirElMenu, violacionesDeAccesibilidad } from "../pruebas/ayudas";
 import { PlantillaAdministracion } from "./PlantillaAdministracion";
 import { PlantillaNeutra } from "./PlantillaNeutra";
 import { PlantillaOperacion, type DestinoDeOperacion } from "./PlantillaOperacion";
@@ -46,40 +46,28 @@ describe("PlantillaOperacion (mostrador en el celular)", () => {
     expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
   });
 
-  it("aria snapshot: salto, título, contenido y navegación con el destino actual", async () => {
+  it("aria snapshot: salto, título con el botón del menú (cerrado), contenido y barra de acción", async () => {
     const { container } = await render(armar());
     await expect.element(page.getByRole("main")).toBeVisible();
     await expect.element(page.elementLocator(container)).toMatchAriaInlineSnapshot(`
       - link "Saltar al contenido":
-        - /url: #contenido
+        - /url: "#contenido"
       - banner:
+        - button "Navegación principal"
         - heading "Mostrador" [level=1]
       - main:
         - paragraph: Contenido
       - contentinfo:
         - paragraph: Barra de acción
-        - navigation "Navegación principal":
-          - list:
-            - listitem:
-              - link "Uno":
-                - /url: /uno
-            - listitem:
-              - link "Dos":
-                - /url: /dos
-            - listitem:
-              - link "Tres":
-                - /url: /tres
     `);
   });
 
-  it("la barra inferior ofrece 3, 4 o 5 destinos con texto además del ícono", async () => {
+  it("el menú ofrece 3, 4 o 5 destinos con texto además del ícono", async () => {
     const cuatro = [...tres, destino("Cuatro", "cerrar")] as const;
     const cinco = [...cuatro, destino("Cinco", "reloj")] as const;
     for (const destinos of [tres, cuatro, cinco]) {
       const { unmount } = await render(armar(destinos as typeof tres));
-      const enlaces = page
-        .getByRole("navigation", { name: "Navegación principal" })
-        .getByRole("link");
+      const enlaces = (await abrirElMenu()).getByRole("link");
       expect(enlaces.elements()).toHaveLength(destinos.length);
       for (const enlace of enlaces.elements()) expect(enlace.textContent?.trim()).not.toBe("");
       expect(sinDesbordeHorizontal()).toBe(true);
@@ -97,17 +85,21 @@ describe("PlantillaOperacion (mostrador en el celular)", () => {
     expect([pocos, muchos]).toHaveLength(2);
   });
 
-  it("el destino actual se marca; cada destino llega a 48 px de alto", async () => {
+  it("el destino actual se marca; cada destino y el botón llegan a 48 px de alto", async () => {
     await render(armar());
+    const menu = await abrirElMenu();
     await expect
-      .element(page.getByRole("link", { name: "Uno" }))
+      .element(menu.getByRole("link", { name: "Uno" }))
       .toHaveAttribute("aria-current", "page");
     await expect
-      .element(page.getByRole("link", { name: "Dos" }))
+      .element(menu.getByRole("link", { name: "Dos" }))
       .not.toHaveAttribute("aria-current");
-    for (const enlace of page.getByRole("navigation").getByRole("link").elements()) {
+    for (const enlace of menu.getByRole("link").elements()) {
       expect(enlace.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
     }
+    const boton = page.getByRole("button", { name: "Navegación principal" }).element();
+    expect(boton.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
+    expect(boton.getBoundingClientRect().width).toBeGreaterThanOrEqual(48);
   });
 
   it("el primer Tab llega al enlace de salto, y saltar lleva al contenido", async () => {
@@ -120,9 +112,9 @@ describe("PlantillaOperacion (mostrador en el celular)", () => {
     expect(document.activeElement).toBe(page.getByRole("main").element());
   });
 
-  it("la barra inferior queda pegada abajo aunque haya poco contenido", async () => {
+  it("la barra de acción queda pegada abajo aunque haya poco contenido", async () => {
     await render(armar());
-    const barra = page.getByRole("navigation").element().getBoundingClientRect();
+    const barra = page.getByRole("contentinfo").element().getBoundingClientRect();
     expect(Math.round(barra.bottom)).toBe(window.innerHeight);
   });
 

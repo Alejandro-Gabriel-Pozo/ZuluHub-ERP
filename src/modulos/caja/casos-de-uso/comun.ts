@@ -76,6 +76,7 @@ type Constancia = Readonly<{
     | "sesion_caja"
     | "movimiento_caja"
     | "movimiento_de_dinero"
+    | "diferencia_de_jornada_cerrada"
     | "correccion_de_medio"
     | "declaracion_de_total"
     | "conforme_de_jornada";
@@ -144,6 +145,10 @@ export async function repetirSiOtroGano<T, E>(
 export const UNICAS_DE_LA_APERTURA = ["sesion_caja_clave_uk", "sesion_caja_vigente_uk"] as const;
 /** Y las de un movimiento: la clave y, en la anulación, el movimiento que se anula (una sola vez). */
 export const UNICAS_DEL_MOVIMIENTO = ["movimiento_caja_clave_uk"] as const;
+/** Y las de una diferencia de jornada cerrada: solo la clave (no hay otra regla de unicidad: dos distintas pueden coexistir). */
+export const UNICAS_DE_LA_DIFERENCIA_DE_JORNADA = [
+  "diferencia_de_jornada_cerrada_clave_uk",
+] as const;
 export const UNICAS_DE_LA_ANULACION = [
   "movimiento_caja_clave_uk",
   "movimiento_caja_anula_uk",

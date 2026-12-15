@@ -67,6 +67,7 @@ describe("entradaDeReemplazarFactura", () => {
           totalSegunFactura: "2420.00",
           cuitDelProveedor: null,
           condicionIva: null,
+          motivoDeLaDiferencia: null,
         },
       },
     });
@@ -80,6 +81,23 @@ describe("entradaDeReemplazarFactura", () => {
     const blanco = entradaDeReemplazarFactura(reemplazar({}, { periodo: "  " }));
     expect(blanco.ok && blanco.valor.factura.periodo).toBeNull();
     expect(entradaDeCambiarElComprobante(cambiar({}, { periodo: 5 })).ok).toBe(false);
+  });
+
+  it("el motivo de la diferencia (COM-02b) de la factura nueva llega como texto de 1 a 500 caracteres, distinto del motivo del reemplazo; ausente o null es «no hay»; lo inválido se rechaza", () => {
+    const con = (motivoDeLaDiferencia: unknown) =>
+      entradaDeReemplazarFactura(reemplazar({}, { motivoDeLaDiferencia }));
+    const bueno = con("El proveedor redondeó el total a mano");
+    expect(bueno.ok && bueno.valor.factura.motivoDeLaDiferencia).toBe(
+      "El proveedor redondeó el total a mano",
+    );
+    expect(bueno.ok && bueno.valor.motivo).toBe("Reemplazada por la factura 0005-00001234");
+    expect(con("x".repeat(500)).ok).toBe(true);
+    for (const sinMotivo of [undefined, null]) {
+      const r = con(sinMotivo);
+      expect(r.ok && r.valor.factura.motivoDeLaDiferencia).toBeNull();
+    }
+    for (const malo of ["", "   ", "x".repeat(501), "1234", "primera\nsegunda", 12, true, {}])
+      expect(con(malo).ok, JSON.stringify(malo)).toBe(false);
   });
 
   it("un vencimiento en blanco es «no hay»; las percepciones llegan por tipo y como texto", () => {
@@ -152,6 +170,7 @@ describe("entradaDeCambiarElComprobante", () => {
           totalSegunFactura: "2420.00",
           cuitDelProveedor: null,
           condicionIva: null,
+          motivoDeLaDiferencia: null,
         },
       },
     });

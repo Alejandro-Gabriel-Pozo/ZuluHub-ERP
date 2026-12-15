@@ -12,22 +12,25 @@ import { cotizarGastoAccion, registrarGastoAccion } from "../../../../acciones-d
 // servidor: del navegador solo sale lo que se escribe (proveedor, comprobante, rubros, importes, porcentajes) y la clave del envío. Sin permiso para registrar la pantalla no se abre (el genérico): nace cerrada; el guard
 // de la acción vuelve a decidir. Busca y agrega proveedores con las acciones de «Nueva compra» (una regla, un lugar).
 export default async function PaginaDeNuevoGasto() {
-  return pantallaDeOperacion({ titulo: "compras.gasto.nuevo" }, async ({ contexto }) => {
-    const previo = await cargarLoDeNuevoGasto(contexto);
-    if (!previo.ok) return <ErrorDelDetalle error={previo.error} />;
-    return (
-      <PantallaDeNuevoGasto
-        hoy={hoyEnArgentina(new Date())}
-        textos={textosDeNuevaCompra()}
-        deGastos={textosDeGastos()}
-        rubros={previo.dato.rubros}
-        sucursales={previo.dato.sucursales}
-        buscarProveedores={buscarProveedoresAccion}
-        agregarProveedor={agregarProveedorAccion}
-        puedeAgregarProveedor={previo.dato.puedeAgregarProveedor}
-        cotizarGasto={cotizarGastoAccion}
-        registrar={registrarGastoAccion}
-      />
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.gasto.nuevo", actual: "gastos" },
+    async ({ contexto }) => {
+      const previo = await cargarLoDeNuevoGasto(contexto);
+      if (!previo.ok) return <ErrorDelDetalle error={previo.error} />;
+      return (
+        <PantallaDeNuevoGasto
+          hoy={hoyEnArgentina(new Date())}
+          textos={textosDeNuevaCompra()}
+          deGastos={textosDeGastos()}
+          rubros={previo.dato.rubros}
+          sucursales={previo.dato.sucursales}
+          buscarProveedores={buscarProveedoresAccion}
+          agregarProveedor={agregarProveedorAccion}
+          puedeAgregarProveedor={previo.dato.puedeAgregarProveedor}
+          cotizarGasto={cotizarGastoAccion}
+          registrar={registrarGastoAccion}
+        />
+      );
+    },
+  );
 }

@@ -151,6 +151,27 @@ describe.skipIf(base === null || !clientesAbierto)("recorrido de clientes y prov
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("R5: «Nuevo» desde «Clientes» o «Proveedores» (el filtro del menú) abre el alta con la casilla de ese rol tildada; sin filtro, ninguna", async () => {
+    const casillas = async () => ({
+      cliente: await pagina.getByLabel("Cliente", { exact: true }).isChecked(),
+      proveedor: await pagina.getByLabel("Proveedor", { exact: true }).isChecked(),
+    });
+    const nuevoDesde = async (lista: string) => {
+      await pagina.goto(`${mundo.url}${lista}`);
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByRole("link", { name: "Nuevo" }).click();
+      await pagina.waitForURL("**/clientes/nuevo**");
+      await pagina.getByLabel("Cliente", { exact: true }).waitFor();
+    };
+    await nuevoDesde("/clientes?rol=cliente");
+    expect(await casillas()).toEqual({ cliente: true, proveedor: false });
+    await nuevoDesde("/clientes?rol=proveedor");
+    expect(await casillas()).toEqual({ cliente: false, proveedor: true });
+    await nuevoDesde("/clientes");
+    expect(await casillas()).toEqual({ cliente: false, proveedor: false });
+    vigilante.tomar();
+  });
+
   it("el menú ofrece «Clientes» (Ventas) y «Proveedores» (Compras) y la ficha ajena sale como el genérico", async () => {
     await pagina.goto(`${mundo.url}/clientes`);
     await pagina.waitForLoadState("networkidle");

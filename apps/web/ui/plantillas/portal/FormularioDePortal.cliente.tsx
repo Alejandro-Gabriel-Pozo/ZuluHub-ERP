@@ -16,7 +16,7 @@ import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.clien
 import { sinReiniciar } from "../../patrones/sin-reinicio";
 import { Pila } from "../../primitivas/Pila";
 import { OTRO_COLOR } from "../carta/modelo-de-carta-en-linea";
-import { camposDeLaCaja } from "./arrastre-de-zonas";
+import { camposDeLaCaja, conCajasPorDefecto } from "./arrastre-de-zonas";
 import { EditorDeSucursalesDelPortal } from "./EditorDeSucursalesDelPortal.cliente";
 import { VistaPreviaDelPortal } from "./VistaPreviaDelPortal.cliente";
 import estilos from "./PantallaDePortal.module.css";
@@ -125,6 +125,8 @@ export function FormularioDePortal({ formulario, accion }: PropsDeFormularioDePo
   // La clave de una zona NUEVA se fija una vez por sucursal al abrirse: reenviar el mismo formulario manda la misma clave.
   const [clavesDeZonas] = useState(() => new Map<string, string>());
 
+  // Con la B, la sucursal sin zona se ve (y viaja) con su caja por defecto; con la A no se crea ninguna zona. Todo cambio parte de estas filas, así que al primer cambio quedan escritas todas juntas y ninguna salta de lugar.
+  const filasMostradas = variante === "B" ? conCajasPorDefecto(filas) : filas;
   // El formulario manda lo elegido ya resuelto: lo que decide el servidor llega con la forma que espera.
   const conLoElegido: AccionDeFormulario = (previo, datos) => {
     formulario.colores.campos.forEach((campo, i) => {
@@ -132,11 +134,15 @@ export function FormularioDePortal({ formulario, accion }: PropsDeFormularioDePo
     });
     datos.set("logoVisible", logoVisible ? "true" : "false");
     datos.set("logo", logo);
-    const envio = armarElEnvioDeSucursales(filas, formulario.sucursales.conservadas, (id) => {
-      const clave = clavesDeZonas.get(id) ?? crypto.randomUUID();
-      clavesDeZonas.set(id, clave);
-      return clave;
-    });
+    const envio = armarElEnvioDeSucursales(
+      filasMostradas,
+      formulario.sucursales.conservadas,
+      (id) => {
+        const clave = clavesDeZonas.get(id) ?? crypto.randomUUID();
+        clavesDeZonas.set(id, clave);
+        return clave;
+      },
+    );
     datos.set("tarjetas", JSON.stringify(envio.tarjetas));
     datos.set("zonas", JSON.stringify(envio.zonas));
     return accion(previo, datos);
@@ -150,11 +156,14 @@ export function FormularioDePortal({ formulario, accion }: PropsDeFormularioDePo
   const conImagen = variante === "B";
   const imagenMalEscrita = conImagen && imagen.trim() !== "" && !leerDireccionPegada(imagen).ok;
   const apagado = formulario.apagado;
+  const hayFilas = filas.length > 0;
+  // Cuántos bloques van en la columna de la izquierda en pantalla ancha (la vista previa fija de la derecha ocupa todas esas filas).
+  const bloques = 4 + (conImagen ? 1 : 0) + (hayFilas ? 1 : 0);
   return (
     <form action={enviar} onReset={sinReiniciar}>
       <ProveedorDeEnvioDeFormulario value={enviando}>
-        <Pila separacion={4}>
-          <fieldset className={estilos["grupo"]}>
+        <div className={estilos["pantalla"]} data-bloques={bloques}>
+          <fieldset className={`${estilos["grupo"] ?? ""} ${estilos["variante"] ?? ""}`}>
             <legend className={estilos["leyenda"]}>{formulario.variante.etiqueta}</legend>
             <OpcionesExcluyentes
               dato="variante-del-portal"
@@ -165,78 +174,8 @@ export function FormularioDePortal({ formulario, accion }: PropsDeFormularioDePo
               apagado={apagado}
             />
           </fieldset>
-          <fieldset className={estilos["grupo"]}>
-            <legend className={estilos["leyenda"]}>{formulario.aspecto}</legend>
-            <Pila separacion={3}>
-              <Campo
-                dato="linea-superior-del-portal"
-                etiqueta={formulario.linea.etiqueta}
-                nombre="lineaSuperior"
-                valor={linea}
-                alCambiar={setLinea}
-                autoComplete="off"
-                deshabilitado={apagado}
-              />
-              <Campo
-                dato="titulo-del-portal"
-                etiqueta={formulario.titulo.etiqueta}
-                nombre="titulo"
-                valor={titulo}
-                alCambiar={setTitulo}
-                autoComplete="off"
-                deshabilitado={apagado}
-              />
-            </Pila>
-          </fieldset>
-          <fieldset className={estilos["grupo"]}>
-            <legend className={estilos["leyenda"]}>{formulario.colores.etiqueta}</legend>
-            <Pila separacion={3}>
-              {formulario.colores.campos.map((campo, i) => (
-                <CampoDeColor
-                  key={campo.nombre}
-                  campo={campo}
-                  apagado={apagado}
-                  colorInvalido={formulario.colorInvalido}
-                  contrasteAviso={formulario.contrasteAviso}
-                  paleta={paletas[i] ?? ""}
-                  otro={otros[i] ?? ""}
-                  alCambiarPaleta={(valor) => {
-                    setPaletas((previas) => previas.map((p, j) => (j === i ? valor : p)));
-                  }}
-                  alCambiarOtro={(valor) => {
-                    setOtros((previos) => previos.map((o, j) => (j === i ? valor : o)));
-                  }}
-                />
-              ))}
-            </Pila>
-          </fieldset>
-          <fieldset className={estilos["grupo"]}>
-            <legend className={estilos["leyenda"]}>{formulario.logo.etiqueta}</legend>
-            <Pila separacion={2}>
-              <Campo
-                dato="logo-del-portal"
-                etiqueta={formulario.logo.direccion.etiqueta}
-                nombre="logo"
-                valor={logo}
-                alCambiar={setLogo}
-                autoComplete="off"
-                autoCapitalize="off"
-                error={logoMalEscrito ? formulario.logo.direccion.direccionNoSirve : undefined}
-                deshabilitado={apagado}
-              />
-              <Boton
-                variante="secundaria"
-                deshabilitado={apagado}
-                alTocar={() => {
-                  setLogoVisible(!logoVisible);
-                }}
-              >
-                {logoVisible ? formulario.logo.quitar : formulario.logo.volverAMostrar}
-              </Boton>
-            </Pila>
-          </fieldset>
           {conImagen ? (
-            <Pila separacion={2}>
+            <div className={estilos["imagenDelPortal"]}>
               <Campo
                 dato="imagen-del-portal"
                 etiqueta={formulario.imagen.etiqueta}
@@ -259,51 +198,131 @@ export function FormularioDePortal({ formulario, accion }: PropsDeFormularioDePo
                   {formulario.imagen.quitar}
                 </Boton>
               )}
-            </Pila>
+            </div>
           ) : null}
-          {filas.length === 0 ? null : (
-            <fieldset className={estilos["grupo"]}>
+          <div className={estilos["lateral"]}>
+            {hayFilas ? (
+              <div className={estilos["vistaPrevia"]}>
+                <VistaPreviaDelPortal
+                  titulo={formulario.sucursales.vistaPrevia}
+                  variante={variante}
+                  imagen={imagen}
+                  imagenGuardada={
+                    formulario.imagen.rutaDeLaImagen === null
+                      ? null
+                      : {
+                          direccion: formulario.imagen.valorInicial,
+                          ruta: formulario.imagen.rutaDeLaImagen,
+                        }
+                  }
+                  vista={armarLaVistaPrevia(filasMostradas)}
+                  editable={!apagado}
+                  alCambiarZona={(sucursalId, caja) => {
+                    // Parte de las filas mostradas: al primer arrastre quedan escritas todas las cajas por defecto.
+                    setFilas(
+                      filasMostradas.map((f) =>
+                        f.sucursalId === sucursalId ? { ...f, ...camposDeLaCaja(caja) } : f,
+                      ),
+                    );
+                  }}
+                />
+              </div>
+            ) : null}
+            <div className={estilos["guardar"]}>
+              {error === null ? null : <ErrorDeRespuesta error={error} />}
+              {formulario.puedeGuardar &&
+              !colorMalEscrito &&
+              !imagenMalEscrita &&
+              !logoMalEscrito ? (
+                <BotonDeEnvio>{formulario.guardar}</BotonDeEnvio>
+              ) : (
+                <Boton deshabilitado>{formulario.guardar}</Boton>
+              )}
+            </div>
+          </div>
+          {hayFilas ? (
+            <fieldset className={`${estilos["grupo"] ?? ""} ${estilos["sucursales"] ?? ""}`}>
               <legend className={estilos["leyenda"]}>{formulario.sucursales.etiqueta}</legend>
               <EditorDeSucursalesDelPortal
                 textos={formulario.sucursales}
-                filas={filas}
+                filas={filasMostradas}
                 alCambiar={setFilas}
                 variante={variante}
                 apagado={apagado}
               />
             </fieldset>
-          )}
-          {filas.length === 0 ? null : (
-            <VistaPreviaDelPortal
-              titulo={formulario.sucursales.vistaPrevia}
-              variante={variante}
-              imagen={imagen}
-              imagenGuardada={
-                formulario.imagen.rutaDeLaImagen === null
-                  ? null
-                  : {
-                      direccion: formulario.imagen.valorInicial,
-                      ruta: formulario.imagen.rutaDeLaImagen,
-                    }
-              }
-              vista={armarLaVistaPrevia(filas)}
-              editable={!apagado}
-              alCambiarZona={(sucursalId, caja) => {
-                setFilas((actuales) =>
-                  actuales.map((f) =>
-                    f.sucursalId === sucursalId ? { ...f, ...camposDeLaCaja(caja) } : f,
-                  ),
-                );
-              }}
-            />
-          )}
-          {error === null ? null : <ErrorDeRespuesta error={error} />}
-          {formulario.puedeGuardar && !colorMalEscrito && !imagenMalEscrita && !logoMalEscrito ? (
-            <BotonDeEnvio>{formulario.guardar}</BotonDeEnvio>
-          ) : (
-            <Boton deshabilitado>{formulario.guardar}</Boton>
-          )}
-        </Pila>
+          ) : null}
+          <fieldset className={`${estilos["grupo"] ?? ""} ${estilos["aspecto"] ?? ""}`}>
+            <legend className={estilos["leyenda"]}>{formulario.aspecto}</legend>
+            <div className={estilos["dosColumnas"]}>
+              <Campo
+                dato="linea-superior-del-portal"
+                etiqueta={formulario.linea.etiqueta}
+                nombre="lineaSuperior"
+                valor={linea}
+                alCambiar={setLinea}
+                autoComplete="off"
+                deshabilitado={apagado}
+              />
+              <Campo
+                dato="titulo-del-portal"
+                etiqueta={formulario.titulo.etiqueta}
+                nombre="titulo"
+                valor={titulo}
+                alCambiar={setTitulo}
+                autoComplete="off"
+                deshabilitado={apagado}
+              />
+            </div>
+          </fieldset>
+          <fieldset className={`${estilos["grupo"] ?? ""} ${estilos["colores"] ?? ""}`}>
+            <legend className={estilos["leyenda"]}>{formulario.colores.etiqueta}</legend>
+            <Pila separacion={3}>
+              {formulario.colores.campos.map((campo, i) => (
+                <CampoDeColor
+                  key={campo.nombre}
+                  campo={campo}
+                  apagado={apagado}
+                  colorInvalido={formulario.colorInvalido}
+                  contrasteAviso={formulario.contrasteAviso}
+                  paleta={paletas[i] ?? ""}
+                  otro={otros[i] ?? ""}
+                  alCambiarPaleta={(valor) => {
+                    setPaletas((previas) => previas.map((p, j) => (j === i ? valor : p)));
+                  }}
+                  alCambiarOtro={(valor) => {
+                    setOtros((previos) => previos.map((o, j) => (j === i ? valor : o)));
+                  }}
+                />
+              ))}
+            </Pila>
+          </fieldset>
+          <fieldset className={`${estilos["grupo"] ?? ""} ${estilos["logo"] ?? ""}`}>
+            <legend className={estilos["leyenda"]}>{formulario.logo.etiqueta}</legend>
+            <div className={estilos["conBoton"]}>
+              <Campo
+                dato="logo-del-portal"
+                etiqueta={formulario.logo.direccion.etiqueta}
+                nombre="logo"
+                valor={logo}
+                alCambiar={setLogo}
+                autoComplete="off"
+                autoCapitalize="off"
+                error={logoMalEscrito ? formulario.logo.direccion.direccionNoSirve : undefined}
+                deshabilitado={apagado}
+              />
+              <Boton
+                variante="secundaria"
+                deshabilitado={apagado}
+                alTocar={() => {
+                  setLogoVisible(!logoVisible);
+                }}
+              >
+                {logoVisible ? formulario.logo.quitar : formulario.logo.volverAMostrar}
+              </Boton>
+            </div>
+          </fieldset>
+        </div>
       </ProveedorDeEnvioDeFormulario>
     </form>
   );

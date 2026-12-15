@@ -454,7 +454,7 @@ describe.skipIf(base === null)(
         const rota = armarPuertaDeConsola({
           fuente: () => ({
             ...m.entorno,
-            PEDERNAL_DB_PLATAFORMA: `postgres://usuario-juguete:${clave}@127.0.0.1:1/base-juguete`,
+            PEDERNAL_DB_PLATAFORMA: `postgres://pedernal_plataforma:${clave}@127.0.0.1:1/base-juguete`,
           }),
           registrar: (d) => registros.push(d),
           hostDeLaConsola: HOST_DE_LA_CONSOLA,
@@ -467,6 +467,31 @@ describe.skipIf(base === null)(
         }
         expect(registros).toHaveLength(1);
         expect(registros[0]).toMatch(/^\[consola\] no se pudo leer al administrador: \w+$/);
+        for (const prohibido of [clave, "base-juguete", "127.0.0.1", admin.email]) {
+          expect(registros.join("\n")).not.toContain(prohibido);
+        }
+      });
+
+      it("H-5a: una cadena cuyo usuario no es un login de plataforma permitido se rechaza con no_habilitado, sin abrir ninguna conexión y sin repetir la cadena, el usuario ni el email", async () => {
+        const { admin, n: nav } = await adminConSesionCompleta(m);
+        const registros: string[] = [];
+        const clave = "clave-de-juguete-24680";
+        const rota = armarPuertaDeConsola({
+          fuente: () => ({
+            ...m.entorno,
+            PEDERNAL_DB_PLATAFORMA: `postgres://usuario-juguete:${clave}@127.0.0.1:1/base-juguete`,
+          }),
+          registrar: (d) => registros.push(d),
+          hostDeLaConsola: HOST_DE_LA_CONSOLA,
+        });
+        try {
+          const r = await rota.conSesion(await sesionDeLaConsola(m, nav));
+          expect(r).toEqual({ ok: false, error: "no_habilitado" });
+        } finally {
+          await rota.cerrar();
+        }
+        const visible = registros.join("\n");
+        expect(visible).toContain("PEDERNAL_DB_PLATAFORMA");
         for (const prohibido of [
           clave,
           "usuario-juguete",
@@ -474,7 +499,7 @@ describe.skipIf(base === null)(
           "127.0.0.1",
           admin.email,
         ]) {
-          expect(registros.join("\n")).not.toContain(prohibido);
+          expect(visible).not.toContain(prohibido);
         }
       });
 

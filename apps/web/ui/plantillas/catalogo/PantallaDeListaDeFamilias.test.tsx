@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respuesta";
-import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { estaAntesDeLaLista, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { legibleYTocable } from "../../pruebas/ayudas-de-emision";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { ArmazonDeOperacion } from "../sesion/ArmazonDeOperacion";
@@ -58,7 +58,14 @@ afterEach(async () => {
 });
 
 describe("PantallaDeListaDeFamilias", () => {
-  it("«Nueva familia» va al final y lleva al alta; sin permiso no se ofrece", async () => {
+  it("«Nueva familia» está arriba de la lista, antes de «Cafés»", async () => {
+    await render(pantalla([familia(1, "Cafés")]));
+    const accion = page.getByRole("link", { name: "Nueva familia" }).element();
+    const primera = page.getByText("Cafés", { exact: true }).first().element();
+    expect(estaAntesDeLaLista(accion, primera)).toBe(true);
+  });
+
+  it("«Nueva familia» lleva al alta; sin permiso no se ofrece", async () => {
     const { unmount } = await render(pantalla([familia(1, "Cafés")]));
     await expect
       .element(page.getByRole("link", { name: "Nueva familia" }))

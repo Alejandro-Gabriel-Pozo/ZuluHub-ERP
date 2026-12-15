@@ -1,0 +1,7 @@
+{
+  "grupo": "web (no ofrecer hoy)",
+  "archivos": "src/composicion/no-ofrecer-web.ts,src/composicion/entradas-de-no-ofrecer.ts",
+  "minutos": 2,
+  "pruebas": "src/composicion/no-ofrecer-web.test.ts src/composicion/entradas-de-no-ofrecer.test.ts",
+  "nivel": "SERVIDOR"
+}

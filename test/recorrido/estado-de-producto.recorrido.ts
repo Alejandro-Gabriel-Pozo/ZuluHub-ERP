@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { productoDeBase } from "../integracion/catalogo-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 
 /**
  * «DESACTIVAR» y «REACTIVAR» un producto, de punta a punta en la app REAL construida y con un navegador real, entrando POR EL MENÚ como lo hace la persona: Catálogo → Productos → el producto →
@@ -44,7 +45,7 @@ describe.skipIf(base === null)("recorrido de Desactivar y Reactivar un producto"
   const boton = (nombre: string) => pagina.getByRole("button", { name: nombre, exact: true });
   /** Catálogo → Productos desde el menú, como lo hace la persona (la entrada cuelga de un desplegable: el clic va directo al enlace). */
   const iraLaListaPorElMenu = async () => {
-    await menu().getByText("Catálogo", { exact: true }).first().click();
+    await abrirAreaDelMenu(pagina, "Catálogo");
     await menu().locator('a[href="/catalogo/productos"]').dispatchEvent("click");
     await pagina.waitForURL(/\/catalogo\/productos$/);
     await pagina.waitForLoadState("networkidle");
@@ -116,6 +117,24 @@ describe.skipIf(base === null)("recorrido de Desactivar y Reactivar un producto"
     expect(await pagina.getByText("Desactivado", { exact: true }).count()).toBe(0);
     expect(await auditorias("PRODUCTO_REACTIVADO")).toBe(1);
     expect(await auditorias("PRODUCTO_DESACTIVADO")).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+  const claseDelProducto = async () =>
+    (
+      await mundo.mundo.dueno.query<{ clase_de_uso: string }>(
+        "select clase_de_uso from producto where empresa_id = $1 and id = $2",
+        [mundo.empresa, producto],
+      )
+    ).rows[0]?.clase_de_uso;
+
+  it("«Cambiar clase» con DOBLE TOQUE: el producto vendible pasa a reventa, una sola entrada de auditoría y la ficha ya no muestra el estado viejo", async () => {
+    await boton("Cambiar clase").waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await boton("Cambiar clase").dblclick();
+    await pagina.getByText("Reventa", { exact: true }).first().waitFor();
+    expect(await claseDelProducto()).toBe("REVENTA");
+    expect(await auditorias("PRODUCTO_CLASE_CAMBIADA")).toBe(1);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });
 });

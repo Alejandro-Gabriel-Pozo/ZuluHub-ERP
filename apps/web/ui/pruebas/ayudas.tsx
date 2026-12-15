@@ -1,6 +1,6 @@
 import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
-import { userEvent, type Locator } from "vitest/browser";
+import { page, userEvent, type Locator } from "vitest/browser";
 import "../tokens.css";
 
 /**
@@ -76,6 +76,13 @@ export function restaurarConexion(): void {
   Reflect.deleteProperty(navigator, "onLine");
 }
 
+/** Abre el menú lateral (el botón de la cabecera) si está cerrado y devuelve su navegación: el menú ya no está siempre a la vista, hay que abrirlo para tocar un destino. */
+export async function abrirElMenu(nombre = "Navegación principal"): Promise<Locator> {
+  const boton = page.getByRole("button", { name: nombre, expanded: false });
+  if (boton.elements().length > 0) await boton.click();
+  return page.getByRole("navigation", { name: nombre });
+}
+
 /**
  * Un click del DOM, sin las esperas de Playwright (que no actúa sobre un botón `aria-disabled` ni sobre
  * dos toques en el mismo instante). Es el dedo que llega tarde o que toca dos veces.
@@ -83,6 +90,14 @@ export function restaurarConexion(): void {
 export function tocar(locator: Locator): void {
   const elemento = locator.element();
   if (elemento instanceof HTMLElement) elemento.click();
+}
+
+/**
+ * Dice si `accion` (el botón o enlace de crear) está en el documento ANTES del primer elemento de la lista: en una lista que crece sin tope, el botón al final queda a miles de
+ * píxeles de la entrada (hallazgo H16 del informe de Usuario 0: Nuevo producto a 4157 de 4354 px en tablet). Compara el orden del documento, no coordenadas, así no depende del ancho.
+ */
+export function estaAntesDeLaLista(accion: Element, primerItem: Element): boolean {
+  return (accion.compareDocumentPosition(primerItem) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
 /**

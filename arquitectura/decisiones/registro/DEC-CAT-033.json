@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-033",
+  "fecha": "2026-12-10",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El Libro dibuja las familias como la maqueta: con medidas, tabla o lista; sin medidas y al mismo precio, una línea con los nombres abajo; con precios distintos, sueltos. Revierte DEC-CAT-032.",
+  "que_cambia": "Se ve «Gaseosa $ 2.200» con los nombres corridos abajo; el café en tabla Chico, Mediano y Grande; con un precio distinto vuelven sueltos. Apagar: AGRUPAR_FAMILIAS_EN_EL_LIBRO en false. Sin migración ni textos nuevos.",
+  "donde": "Dueño vía Padre, 10/12/2026, FAM-2c (PR único); forma-de-la-familia.ts, precio-unico-de-la-familia.ts, vista.ts y FamiliaDelLibro.tsx."
+}

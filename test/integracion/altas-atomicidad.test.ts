@@ -77,8 +77,8 @@ describe.skipIf(base === null)("alta de empresa: atomicidad con fallas en cada p
         expect(diferencia(antes, await huellaDelAlta(dueno))).toEqual({
           ...DELTA_DE_UN_ALTA_CON_TENANT_NUEVO,
           modulos: 1,
-          // EMPRESA_ALTA + PLAN_ASIGNADO + MODULO_ACTIVADO.
-          auditoriaDeEmpresa: 3,
+          // EMPRESA_ALTA + MEDIO_DE_PAGO_CREADO + PLAN_ASIGNADO + MODULO_ACTIVADO.
+          auditoriaDeEmpresa: 4,
         });
       } finally {
         await sano.cerrar();

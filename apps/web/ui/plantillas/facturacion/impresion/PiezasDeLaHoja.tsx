@@ -72,6 +72,16 @@ export function EncabezadoDeHoja({ a }: Readonly<{ a: HojaArmada }>) {
           <Fila key={fila.rotulo ?? fila.valor} fila={fila} />
         ))}
       </div>
+      {a.servicio.length === 0 ? null : (
+        <div className={estilos["servicio"]} data-servicio="">
+          {a.servicio.map((fila) => (
+            <span key={fila.rotulo ?? fila.valor}>
+              <span className={estilos["negrita"]}>{fila.rotulo} </span>
+              {fila.valor}
+            </span>
+          ))}
+        </div>
+      )}
     </header>
   );
 }

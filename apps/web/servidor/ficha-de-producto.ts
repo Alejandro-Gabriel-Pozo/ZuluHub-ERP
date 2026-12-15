@@ -8,6 +8,7 @@ import {
   type FichaParaLaPantalla,
 } from "../../../src/composicion/ficha-de-producto-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
+import { conAvisoDeGuardado } from "../ui/patrones/guardado";
 import { rutaDeLaFicha } from "../ui/plantillas/catalogo/modelo-de-ficha-de-producto";
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
@@ -32,7 +33,11 @@ import { dependenciasDeSesion } from "./sesion";
  */
 
 const dependencias: DependenciasDeFichaDeProductoWeb = {
-  casosDeUso: web.casosDeUsoDeCatalogo,
+  transacciones: web.transaccionesDeCatalogo,
+  reglas: web.reglasDeCatalogo,
+  editarProductoEnTx: web.editarProductoEnTx,
+  editarSeccionDeCartaDeProductoEnTx: web.editarSeccionDeCartaDeProductoEnTx,
+  editarFotoDeProductoEnTx: web.editarFotoDeProductoEnTx,
   consultas: web.consultasDeCatalogo,
   respuesta: dependenciasDeSesion.respuesta,
 };
@@ -48,6 +53,16 @@ export function cargarLaFicha(
 /** El valor de un campo del formulario si vino como texto; si no vino (o no es texto), `undefined`: el servidor conserva lo guardado. */
 const textoSiVino = (datos: FormData, nombre: string): string | undefined =>
   typeof datos.get(nombre) === "string" ? textoDe(datos, nombre) : undefined;
+
+/**
+ * El tilde «Mostrar en la carta» (DEC-CAT-044): no viaja como casilla nativa (una casilla destildada no manda nada, y acá «ausente» significa «conserva
+ * lo guardado», no «false»); la pantalla lo manda siempre que dibuja el campo de la foto, como `"true"` o `"false"` (mismo patrón que `logoVisible`
+ * del portal). Cualquier otro valor (o ausente) conserva lo guardado.
+ */
+const booleanoSiVino = (datos: FormData, nombre: string): boolean | undefined => {
+  const valor = textoSiVino(datos, nombre);
+  return valor === "true" ? true : valor === "false" ? false : undefined;
+};
 
 /** Guarda los datos del producto; si sale bien, vuelve a su ficha (con la versión nueva); si no, devuelve el error ya traducido. */
 export async function guardarLaFicha(
@@ -78,8 +93,10 @@ export async function guardarLaFicha(
       codigoDeBarras: textoSiVino(datos, "codigoDeBarras"),
       alicuota: textoSiVino(datos, "alicuota"),
       seccionDeCartaId: textoSiVino(datos, "seccionDeCartaId"),
+      foto: textoSiVino(datos, "foto"),
+      fotoVisible: booleanoSiVino(datos, "fotoVisible"),
     });
   });
   if (!respuesta.ok) return { error: respuesta.error };
-  redirect(rutaDeLaFicha(respuesta.dato.productoId));
+  redirect(conAvisoDeGuardado(rutaDeLaFicha(respuesta.dato.productoId)));
 }

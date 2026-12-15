@@ -267,9 +267,14 @@ describe("«Devolver» en la ficha del ticket", () => {
     const hoja = page.getByRole("dialog");
     await userEvent.fill(hoja.getByRole("textbox", { name: "Efectivo" }), "1000");
     await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Cobro de más");
-    const enviar = hoja.getByRole("button", { name: "Devolver", exact: true });
-    await userEvent.click(enviar);
-    await userEvent.click(enviar, { force: true }).catch(() => undefined);
+    // El botón se resuelve UNA vez y se toca dos veces en el mismo instante, sin esperas de Playwright. Antes el segundo toque volvía a buscar el botón por su nombre «Devolver»: al
+    // primer toque pasa a «Enviando…», y con la máquina lenta (CI) el buscador esperaba un botón que ya no existía hasta agotar los 15 s (TestTimeoutError); con la máquina rápida el
+    // segundo toque llegaba antes del cambio y la prueba pasaba. El resultado dependía de la velocidad, no del código.
+    const enviar = hoja
+      .getByRole("button", { name: "Devolver", exact: true })
+      .element() as HTMLElement;
+    enviar.click();
+    enviar.click();
     entregar(HECHA);
     await vi.waitFor(() => {
       expect(router.refresh).toHaveBeenCalledTimes(1);

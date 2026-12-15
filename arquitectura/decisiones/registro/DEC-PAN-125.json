@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-125",
+  "fecha": "2026-12-10",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "«Lo que falta» en Inicio guía la puesta en marcha: Cajas, Depósitos y Productos si faltan, y la configuración fiscal al final.",
+  "que_cambia": "Inicio suma enlaces con los nombres del menú ya aprobados, solo a quien puede entrar a esa pantalla; lo fiscal pasa a ir último. Sin textos nuevos, dinero, permisos ni datos. Revertir: quitar pendientes-de-puesta-en-marcha.ts y volver al único pendiente fiscal.",
+  "donde": "Orquestador Padre, 10/12/2026, hallazgo H3 del informe de Usuario 0 (el dueño pidió «todos en orden»); orden con lo fiscal al final es supuesto del orquestador, revertir = reordenar"
+}

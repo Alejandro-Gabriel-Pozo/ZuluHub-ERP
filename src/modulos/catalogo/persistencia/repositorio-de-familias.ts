@@ -1,6 +1,10 @@
 import { sql, type Kysely, type Selectable } from "kysely";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import type { CatalogoDb } from "./esquema";
+import {
+  esFormaDeLaFamiliaEnLaCarta,
+  type FormaDeLaFamiliaEnLaCarta,
+} from "../../../capacidades/experiencia/vidriera/formas-de-familia";
 import { FORMA_DE_UUID } from "./filas";
 import {
   crearRepositorioDeOrdenDeCarta,
@@ -15,6 +19,10 @@ export type Familia = Readonly<{
   agruparEnCarta: boolean;
   agruparEnPos: boolean;
   activa: boolean;
+  /** Cómo se muestra en la carta pública; `null` = la regla automática (0163). */
+  formaEnLaCarta: FormaDeLaFamiliaEnLaCarta | null;
+  /** «Mayor precio primero» (0169): sus productos salen de mayor a menor precio; `false` = el orden de alta. */
+  mayorPrecioPrimero: boolean;
   version: number;
 }>;
 
@@ -23,6 +31,9 @@ export type MiembroDeFamilia = Readonly<{
   familiaId: string;
   productoId: string;
   posicion: number;
+  /** Cómo se llama dentro de la familia (solo para mostrar en la carta y el POS), o `null`: se ve el nombre completo. */
+  nombreEnLaFamilia: string | null;
+  nombreEnLaFamiliaClave: string | null;
 }>;
 
 export type AltaDeFamilia = Readonly<{
@@ -38,6 +49,8 @@ export type CambiosDeFamilia = Readonly<{
   agruparEnCarta: boolean;
   agruparEnPos: boolean;
   activa: boolean;
+  formaEnLaCarta: FormaDeLaFamiliaEnLaCarta | null;
+  mayorPrecioPrimero: boolean;
 }>;
 
 export type FamiliaConMiembros = Readonly<{ familia: Familia; miembros: number }>;
@@ -79,8 +92,23 @@ export interface RepositorioDeFamilias extends RepositorioDeOrdenDeCarta {
       posicion: number;
       agregadoPor: PersonaId | null;
       agregadoEn: Date;
+      nombreEnLaFamilia?: Readonly<{ nombre: string; clave: string }> | null;
     }>,
   ): Promise<MiembroDeFamilia>;
+  /** Pone, cambia o quita (`null`) el nombre dentro de la familia del vínculo vigente; `false` si el producto no es miembro vigente de esa familia. */
+  cambiarNombreEnLaFamilia(
+    empresa: EmpresaId,
+    cambio: Readonly<{
+      familiaId: string;
+      productoId: string;
+      nombre: Readonly<{ nombre: string; clave: string }> | null;
+    }>,
+  ): Promise<boolean>;
+  /** ¿Otro miembro vigente de la familia ya usa ese nombre (por su clave)? */
+  nombreEnLaFamiliaEnUso(
+    empresa: EmpresaId,
+    consulta: Readonly<{ familiaId: string; clave: string; exceptoProductoId: string }>,
+  ): Promise<boolean>;
   /** Marca el vínculo vigente como terminado; `false` si no había ninguno en esa familia. */
   quitarMiembro(
     empresa: EmpresaId,
@@ -103,6 +131,9 @@ const aFamilia = (f: FilaDeFamilia): Familia => ({
   agruparEnCarta: f.agrupar_en_carta,
   agruparEnPos: f.agrupar_en_pos,
   activa: f.activa,
+  // Un valor que no es de la lista (no debería llegar: lo impide el CHECK) se lee como «sin elegir»: la carta no se rompe.
+  formaEnLaCarta: esFormaDeLaFamiliaEnLaCarta(f.forma_en_la_carta) ? f.forma_en_la_carta : null,
+  mayorPrecioPrimero: f.mayor_precio_primero,
   version: f.version,
 });
 
@@ -112,6 +143,8 @@ const aMiembro = (f: FilaDeMiembro): MiembroDeFamilia => ({
   familiaId: f.familia_id,
   productoId: f.producto_id,
   posicion: f.posicion,
+  nombreEnLaFamilia: f.nombre_en_familia,
+  nombreEnLaFamiliaClave: f.nombre_en_familia_clave,
 });
 
 export function crearRepositorioDeFamilias(db: Kysely<CatalogoDb>): RepositorioDeFamilias {
@@ -167,6 +200,8 @@ export function crearRepositorioDeFamilias(db: Kysely<CatalogoDb>): RepositorioD
           agrupar_en_carta: cambios.agruparEnCarta,
           agrupar_en_pos: cambios.agruparEnPos,
           activa: cambios.activa,
+          forma_en_la_carta: cambios.formaEnLaCarta,
+          mayor_precio_primero: cambios.mayorPrecioPrimero,
         })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)
@@ -238,10 +273,41 @@ export function crearRepositorioDeFamilias(db: Kysely<CatalogoDb>): RepositorioD
           posicion: alta.posicion,
           agregado_por: alta.agregadoPor,
           agregado_en: alta.agregadoEn,
+          nombre_en_familia: alta.nombreEnLaFamilia?.nombre ?? null,
+          nombre_en_familia_clave: alta.nombreEnLaFamilia?.clave ?? null,
         })
         .returningAll()
         .executeTakeFirstOrThrow();
       return aMiembro(f);
+    },
+    async cambiarNombreEnLaFamilia(empresa, cambio) {
+      if (!esUuid(cambio.familiaId) || !esUuid(cambio.productoId)) return false;
+      const f = await db
+        .updateTable("miembro_de_familia")
+        .set({
+          nombre_en_familia: cambio.nombre?.nombre ?? null,
+          nombre_en_familia_clave: cambio.nombre?.clave ?? null,
+        })
+        .where("empresa_id", "=", empresa)
+        .where("familia_id", "=", cambio.familiaId)
+        .where("producto_id", "=", cambio.productoId)
+        .where("quitado_en", "is", null)
+        .returning("id")
+        .executeTakeFirst();
+      return f !== undefined;
+    },
+    async nombreEnLaFamiliaEnUso(empresa, consulta) {
+      if (!esUuid(consulta.familiaId) || !esUuid(consulta.exceptoProductoId)) return false;
+      const f = await db
+        .selectFrom("miembro_de_familia")
+        .select("id")
+        .where("empresa_id", "=", empresa)
+        .where("familia_id", "=", consulta.familiaId)
+        .where("quitado_en", "is", null)
+        .where("nombre_en_familia_clave", "=", consulta.clave)
+        .where("producto_id", "<>", consulta.exceptoProductoId)
+        .executeTakeFirst();
+      return f !== undefined;
     },
     async quitarMiembro(empresa, quitar) {
       const f = await db

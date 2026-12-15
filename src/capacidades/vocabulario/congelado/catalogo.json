@@ -122,6 +122,125 @@
       "decision": "DEC-CAT-010"
     }
   },
+  "catalogo.familia.nombre_en_la_familia": {
+    "porDefecto": "Nombre dentro de la familia",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-030"
+    }
+  },
+  "catalogo.familia.ayuda_nombre_en_la_familia": {
+    "porDefecto": "Es lo que se ve dentro de la familia, en la carta y en el POS. Si lo dejás vacío, se ve el nombre completo.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-030"
+    }
+  },
+  "catalogo.familia.nombre_en_la_familia_repetido": {
+    "porDefecto": "Ya hay un producto con ese nombre en esta familia",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-catalogo.ts",
+        "nombre": "traducirErrorDeCatalogo"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-030"
+    }
+  },
+  "catalogo.familia.nombre_completo": {
+    "porDefecto": "Nombre completo: {nombre}",
+    "marcadores": ["nombre"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-030"
+    }
+  },
+  "catalogo.familia.forma_en_la_carta": {
+    "porDefecto": "Cómo se muestra en la carta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-034"
+    }
+  },
+  "catalogo.familia.forma_descripcion": {
+    "porDefecto": "Descripción",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-034"
+    }
+  },
+  "catalogo.familia.forma_tabla": {
+    "porDefecto": "Tabla",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-034"
+    }
+  },
+  "catalogo.familia.forma_en_fila": {
+    "porDefecto": "En fila",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-034"
+    }
+  },
+  "catalogo.familia.mayor_precio_primero": {
+    "porDefecto": "Mayor precio primero",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-039"
+    }
+  },
   "catalogo.error.familia_repetida": {
     "porDefecto": "Ya existe una familia con ese nombre",
     "usos": [
@@ -253,6 +372,71 @@
       "decision": "DEC-CAT-024"
     }
   },
+  "catalogo.carta.sacar_titulo": {
+    "porDefecto": "¿Sacar la carta de línea?",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/carta/modelo-de-carta-en-linea.ts",
+        "nombre": "armarLaCartaEnLinea"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-047"
+    }
+  },
+  "catalogo.carta.sacar_aviso": {
+    "porDefecto": "Quien escanee el QR no la va a ver.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/carta/modelo-de-carta-en-linea.ts",
+        "nombre": "armarLaCartaEnLinea"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-047"
+    }
+  },
+  "catalogo.carta.poner_titulo": {
+    "porDefecto": "¿Poner la carta en línea?",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/carta/modelo-de-carta-en-linea.ts",
+        "nombre": "armarLaCartaEnLinea"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-047"
+    }
+  },
+  "catalogo.carta.ver": {
+    "porDefecto": "Ver",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/carta/modelo-de-carta-en-linea.ts",
+        "nombre": "armarLaCartaEnLinea"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-048"
+    }
+  },
+  "catalogo.carta.parte_portada": {
+    "porDefecto": "Portada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/carta/modelo-de-carta-en-linea.ts",
+        "nombre": "armarLaCartaEnLinea"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-048"
+    }
+  },
   "catalogo.lista.titulo": {
     "porDefecto": "Productos"
   },
@@ -282,6 +466,9 @@
   },
   "catalogo.accion.reactivar": {
     "porDefecto": "Reactivar"
+  },
+  "catalogo.accion.cambiar_clase": {
+    "porDefecto": "Cambiar clase"
   },
   "catalogo.estado.desactivado": {
     "porDefecto": "Desactivado"
@@ -761,6 +948,10 @@
       {
         "como": "DATO",
         "dato": "portada-de-la-carta"
+      },
+      {
+        "como": "DATO",
+        "dato": "foto-de-producto"
       }
     ],
     "fuente": {
@@ -777,6 +968,10 @@
       {
         "como": "DATO",
         "dato": "portada-de-la-carta"
+      },
+      {
+        "como": "DATO",
+        "dato": "foto-de-producto"
       }
     ],
     "fuente": {
@@ -793,6 +988,10 @@
       {
         "como": "DATO",
         "dato": "portada-de-la-carta"
+      },
+      {
+        "como": "DATO",
+        "dato": "foto-de-producto"
       }
     ],
     "fuente": {

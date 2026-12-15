@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SucursalElegida from "../../apps/web/servidor/sucursal-elegida";
 import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia/respuesta";
+import { delContenido } from "./contenido-de-la-pagina";
 
 /// <reference path="../../apps/web/ui/css-modules.d.ts" />
 
@@ -52,6 +53,9 @@ vi.mock("../../apps/web/servidor/secciones", () => ({
     return clave;
   },
 }));
+vi.mock("../../apps/web/servidor/no-ofrecer", () => ({
+  cargarLosFueraDeLaCarta: lectura("fuera"),
+}));
 const accion = (nombre: string) => ({
   bind: (...ligadas: unknown[]) => {
     mundo.ligadas.push({ accion: nombre, args: ligadas });
@@ -66,6 +70,9 @@ vi.mock("../../apps/web/app/s/app/acciones-de-secciones", () => ({
   reactivarSeccionAccion: accion("reactivar"),
   quitarProductoDeSeccionAccion: accion("quitar"),
   agregarProductoASeccionAccion: accion("agregar"),
+}));
+vi.mock("../../apps/web/app/s/app/acciones-de-no-ofrecer", () => ({
+  noOfrecerHoyAccion: accion("noOfrecer"),
 }));
 vi.mock("../../apps/web/servidor/sesion", () => ({
   dependenciasDeSesion: {},
@@ -142,6 +149,8 @@ beforeEach(() => {
   responde("una", { ok: true, dato: UNA() });
   responde("sola", { ok: true, dato: CAFES });
   responde("candidatos", { ok: true, dato: CANDIDATOS() });
+  // Por defecto no se pudo leer qué está fuera de la carta: la sección sigue sin «No ofrecer hoy» (cierra ante la duda).
+  responde("fuera", { ok: false, error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA") });
   puede(["productos.ver", "productos.editar"]);
 });
 
@@ -150,7 +159,8 @@ describe("la página de la lista de secciones", () => {
     const marcado = await html("/page");
     expect(h1(marcado)).toEqual(["Secciones"]);
     const nombres = [
-      ...marcado.matchAll(/<a [^>]*href="\/catalogo\/secciones\/[^"]+"[^>]*>(.*?)<\/a>/g),
+      // Solo las filas: «Nueva sección» (que ahora va arriba de la lista) también es un enlace a /catalogo/secciones/…, pero no es una sección.
+      ...marcado.matchAll(/<a [^>]*href="\/catalogo\/secciones\/(?!nueva")[^"]+"[^>]*>(.*?)<\/a>/g),
     ].map((m) =>
       (m[1] ?? "")
         .replace(/<[^>]+>/g, " ")
@@ -168,7 +178,9 @@ describe("la página de la lista de secciones", () => {
 
   it("las flechas de las activas llevan el nombre accesible con la sección; la primera no sube y la última no baja; la desactivada no tiene", async () => {
     const marcado = await html("/page");
-    const flechas = [...marcado.matchAll(/<button\b([^>]*)>/g)].map((m) => m[1] ?? "");
+    const flechas = [...delContenido(marcado).matchAll(/<button\b([^>]*)>/g)].map(
+      (m) => m[1] ?? "",
+    );
     const nombre = (a: string) => /aria-label="([^"]*)"/.exec(a)?.[1];
     expect(flechas.map(nombre)).toEqual([
       "Subir Cafés",
@@ -211,7 +223,9 @@ describe("la página de la lista de secciones", () => {
     puede(["productos.ver"]);
     const marcado = await html("/page");
     expect(marcado).not.toContain("Nueva sección");
-    const flechas = [...marcado.matchAll(/<button\b([^>]*)>/g)].map((m) => m[1] ?? "");
+    const flechas = [...delContenido(marcado).matchAll(/<button\b([^>]*)>/g)].map(
+      (m) => m[1] ?? "",
+    );
     expect(flechas).toHaveLength(4);
     expect(flechas.every((a) => /\bdisabled\b/.test(a))).toBe(true);
     expect(await texto("/page")).toContain("Cafés");
@@ -267,6 +281,87 @@ describe("la página de una sección", () => {
           .trim(),
       ),
     ).toEqual(["Cortado Quitar", "Espresso Quitar"]);
+  });
+
+  describe("«No ofrecer hoy» (0174)", () => {
+    const conVidriera = (acciones: string[]) => {
+      mundo.permisos = {
+        ok: true,
+        valor: { acciones, modulos: { activos: ["catalogo", "vidriera"], enSoloLectura: [] } },
+      };
+    };
+    const ofrecer = (marcado: string) =>
+      [...marcado.matchAll(/<button\b([^>]*)>(No ofrecer hoy|Volver a ofrecer)<\/button>/g)].map(
+        (m) => ({
+          atributos: m[1] ?? "",
+          texto: m[2],
+          campo: /name="([^"]*)"/.exec(m[1] ?? "")?.[1],
+          producto: /id="oferta-de-producto-([^"]*)"/.exec(m[1] ?? "")?.[1],
+          apagado: /\bdisabled\b/.test(m[1] ?? ""),
+        }),
+      );
+
+    it("con la lectura de lo que está fuera de la carta: cada producto lleva «No ofrecer hoy» con su id; activo con el permiso y un local", async () => {
+      conVidriera(["productos.ver", "vidrieras.marcar_disponibilidad"]);
+      responde("fuera", { ok: true, dato: { hayLocal: true, productoIds: new Set<string>() } });
+      const botones = ofrecer(await html(RUTA, PROPS_DE_UNA()));
+      expect(botones.map((b) => [b.texto, b.producto, b.apagado])).toEqual([
+        ["No ofrecer hoy", "p1", false],
+        ["No ofrecer hoy", "p2", false],
+      ]);
+    });
+
+    it("un producto fuera de la carta dice «No se ofrece hoy», sigue en su lugar y su botón es «Volver a ofrecer»", async () => {
+      conVidriera(["productos.ver", "vidrieras.marcar_disponibilidad"]);
+      responde("fuera", { ok: true, dato: { hayLocal: true, productoIds: new Set(["p2"]) } });
+      const marcado = await html(RUTA, PROPS_DE_UNA());
+      expect(ofrecer(marcado).map((b) => [b.texto, b.producto])).toEqual([
+        ["No ofrecer hoy", "p1"],
+        ["Volver a ofrecer", "p2"],
+      ]);
+      expect(
+        [...principal(marcado).matchAll(/<li\b[^>]*>(.*?)<\/li>/g)].map((m) =>
+          (m[1] ?? "")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/\s+/g, " ")
+            .trim(),
+        ),
+      ).toEqual([
+        "Cortado No ofrecer hoy Quitar",
+        "Espresso No se ofrece hoy Volver a ofrecer Quitar",
+      ]);
+    });
+
+    it("sin el permiso, o sin un local con el que trabajar, los botones salen apagados (nunca se asume «todas»)", async () => {
+      conVidriera(["productos.ver"]);
+      responde("fuera", { ok: true, dato: { hayLocal: true, productoIds: new Set<string>() } });
+      expect(ofrecer(await html(RUTA, PROPS_DE_UNA())).map((b) => b.apagado)).toEqual([true, true]);
+      conVidriera(["productos.ver", "vidrieras.marcar_disponibilidad"]);
+      responde("fuera", { ok: true, dato: { hayLocal: false, productoIds: new Set<string>() } });
+      expect(ofrecer(await html(RUTA, PROPS_DE_UNA())).map((b) => b.apagado)).toEqual([true, true]);
+    });
+
+    it("si no se pudieron leer los permisos de la persona, salen apagados (cierra, no abre)", async () => {
+      mundo.permisos = { ok: false, error: "SIN_PERMISO" };
+      responde("fuera", { ok: true, dato: { hayLocal: true, productoIds: new Set<string>() } });
+      expect(ofrecer(await html(RUTA, PROPS_DE_UNA())).map((b) => b.apagado)).toEqual([true, true]);
+    });
+
+    it("si no se pudo leer qué está fuera de la carta, la sección no ofrece el botón y todo lo demás sigue igual", async () => {
+      conVidriera(["productos.ver", "productos.editar", "vidrieras.marcar_disponibilidad"]);
+      const marcado = await html(RUTA, PROPS_DE_UNA());
+      expect(ofrecer(marcado)).toEqual([]);
+      expect(marcado).not.toContain("No se ofrece hoy");
+      expect(marcado).toContain("Quitar");
+    });
+
+    it("liga a la acción la sección tocada (no viaja en un campo) y pide lo que está fuera con el contexto del servidor", async () => {
+      conVidriera(["productos.ver", "vidrieras.marcar_disponibilidad"]);
+      responde("fuera", { ok: true, dato: { hayLocal: true, productoIds: new Set<string>() } });
+      await html(RUTA, PROPS_DE_UNA());
+      expect(mundo.ligadas).toContainEqual({ accion: "noOfrecer", args: [null, A] });
+      expect(mundo.llamadas).toContainEqual({ que: "fuera", args: [{ id: "contexto" }] });
+    });
   });
 
   it("«Agregar producto» lleva a elegir; «Quitar» sale en cada producto y viaja con el id del producto en su valor, no con la versión", async () => {
@@ -333,7 +428,9 @@ describe("la página de una sección", () => {
 
   it("pide la sección con el contexto del servidor, el id de la dirección y la página de la dirección", async () => {
     await html(RUTA, PROPS_DE_UNA(A, { despues: `${B}:cortado` }));
-    expect(mundo.llamadas).toEqual([{ que: "una", args: [{ id: "contexto" }, A, `${B}:cortado`] }]);
+    expect(mundo.llamadas.filter((l) => l.que === "una")).toEqual([
+      { que: "una", args: [{ id: "contexto" }, A, `${B}:cortado`] },
+    ]);
     mundo.llamadas = [];
     await html(RUTA, PROPS_DE_UNA(A));
     expect(mundo.llamadas[0]?.args).toEqual([{ id: "contexto" }, A, ""]);

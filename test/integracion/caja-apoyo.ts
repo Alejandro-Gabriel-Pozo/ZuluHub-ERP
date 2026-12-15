@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type pg from "pg";
 import type { Intento, SesionDePrueba } from "./sesiones";
-import { acepta, type Mundo } from "./fiscal-apoyo";
+import { acepta, conAppDe, type Mundo } from "./fiscal-apoyo";
 
 /**
  * Apoyo de las pruebas de la migración 0027 (caja y cobros). El escenario (medios, cuentas, caja) lo arma el DUEÑO de la base; lo que se
@@ -357,6 +357,60 @@ export async function cerrarSesion(
           conforme ? cierraEn : null,
         ],
       ),
+    );
+  }
+}
+
+/**
+ * Escribe UN ajuste «de antes de PR-CAJ-8»: con `corrige_jornada`, que la base ya no admite en filas NUEVAS (`movimiento_caja_sin_corrige_jornada_ck`, 0152). La dueña de la base saca la
+ * restricción un instante, la aplicación inserta (con sus disparadores, como siempre) y la restricción vuelve a ponerse SIN validar, igual que la migración: las pruebas que leen lo viejo
+ * (el control «Ajustes de días cerrados», el informe de la jornada) siguen teniendo un dato viejo de verdad. Solo para bases propias de la prueba, nunca en paralelo con otra escritura.
+ */
+export async function insertarAjusteViejo(
+  dueno: pg.Client,
+  base: Parameters<typeof conAppDe>[0],
+  m: Pick<Mundo, "empresa" | "persona">,
+  d: Readonly<{
+    sesionId: string;
+    medioDePagoId: string;
+    importe: string;
+    motivo: string;
+    corrigeJornada: string;
+    registradoEn: Date | string;
+  }>,
+): Promise<string> {
+  await dueno.query(
+    "alter table movimiento_caja drop constraint movimiento_caja_sin_corrige_jornada_ck",
+  );
+  try {
+    return await conAppDe(base, m, async (s) => {
+      const id = textoDe(
+        await s.intentar(
+          `insert into movimiento_caja (empresa_id, sesion_id, clase, medio_de_pago_id, importe, motivo, corrige_jornada, registrado_en, registrado_por,
+                                        clave_idempotencia, huella)
+           values ($1, $2, 'AJUSTE', $3, $4, $5, $6::date, $7, $8, $9, $10) returning id`,
+          [
+            m.empresa,
+            d.sesionId,
+            d.medioDePagoId,
+            d.importe,
+            d.motivo,
+            d.corrigeJornada,
+            d.registradoEn,
+            m.persona,
+            claveNueva(),
+            HUELLA,
+          ],
+        ),
+        "id",
+      );
+      const confirmado = await s.confirmar();
+      acepta(confirmado);
+      return id;
+    });
+  } finally {
+    await dueno.query(
+      "alter table movimiento_caja add constraint movimiento_caja_sin_corrige_jornada_ck check (corrige_jornada is null) not valid",
     );
   }
 }

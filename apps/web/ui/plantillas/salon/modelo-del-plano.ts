@@ -2,6 +2,7 @@ import {
   texto,
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
+import { enPorcentaje, girarLaCasilla, type Giro } from "./modelo-de-orientacion";
 
 /**
  * El modelo de vista del mapa chico del salón (S-1b; maqueta aprobada `mesas.html`, bloque `plano-mini`, 09/11/2026): de las mesas activas y de las medidas del salón, los rectángulos que se
@@ -48,6 +49,10 @@ export type BorradorDelPlano = Readonly<{
 
 export type MesaDelPlano = Readonly<{
   clave: string;
+  /** La casilla que ocupa (desde 1, en casillas): lo que gira `modelo-de-orientacion.ts`; los porcentajes de abajo salen de ella. */
+  casilla: Readonly<{ columna: number; fila: number; ancho: number; alto: number }>;
+  /** El estado de la mesa en la operación (`LIBRE`, `EN_PEDIDO`, `OCUPADA`, `UNIDA`) tal como lo entrega el servidor; `null` si el plano no lo muestra (el de administración) o no se conoce. */
+  estado: string | null;
   /** Lo que se ve dentro de la mesa («7»); vacío si todavía no hay número. */
   numero: string;
   /** Lo que lee el lector de pantalla («Mesa 7»). */
@@ -65,12 +70,23 @@ export type MesaDelPlano = Readonly<{
   desactivada: boolean;
 }>;
 
+/** Una figura del salón que se dibuja en el plano (la barra, una pared, la puerta…), en su casilla SIN girar: el giro lo aplica el dibujo. */
+export type FiguraDelPlano = Readonly<{
+  clave: string;
+  tipo: string;
+  casilla: Readonly<{ columna: number; fila: number; ancho: number; alto: number }>;
+}>;
+
 export type PlanoArmado = Readonly<{
   /** «Plano». */
   etiqueta: string;
   columnas: number;
   filas: number;
   mesas: readonly MesaDelPlano[];
+  /** Las figuras, en las casillas del plano SIN girar (`columnas` y `filas` de abajo son las del plano girado); sin figuras, el plano de administración de siempre. */
+  figuras?: readonly FiguraDelPlano[];
+  /** Cuánto se giró el plano (0 si no se giró): las figuras se giran al dibujarlas con él. */
+  giro?: Giro;
 }>;
 
 /** Un entero de una o dos cifras, sin ceros a la izquierda; todo lo demás (vacío, signo, decimales, letras) es `null`. */
@@ -79,14 +95,15 @@ const entero = (crudo: string): number | null => {
   return /^[1-9][0-9]?$/.test(limpio) ? Number.parseInt(limpio, 10) : null;
 };
 
-type Rectangulo = Readonly<{
+export type Rectangulo = Readonly<{
+  casilla: Readonly<{ columna: number; fila: number; ancho: number; alto: number }>;
   izquierda: number;
   arriba: number;
   ancho: number;
   alto: number;
 }>;
 
-const rectangulo = (
+export const rectangulo = (
   medidas: MedidasDelSalon,
   forma: string,
   tamano: string,
@@ -95,12 +112,8 @@ const rectangulo = (
 ): Rectangulo | null => {
   const huella = medidas.huellas.find((h) => h.forma === forma && h.tamano === tamano);
   if (huella === undefined || medidas.columnas < 1 || medidas.filas < 1) return null;
-  return {
-    izquierda: ((columna - 1) / medidas.columnas) * 100,
-    arriba: ((fila - 1) / medidas.filas) * 100,
-    ancho: (huella.ancho / medidas.columnas) * 100,
-    alto: (huella.alto / medidas.filas) * 100,
-  };
+  const casilla = { columna, fila, ancho: huella.ancho, alto: huella.alto };
+  return { casilla, ...enPorcentaje(casilla, medidas.columnas, medidas.filas) };
 };
 
 /**
@@ -117,6 +130,7 @@ export function armarElPlano(
     return [
       {
         clave: m.id,
+        estado: null,
         numero: String(m.numero),
         nombre: m.activa
           ? texto(d, "salon.texto.admin_mesa_numero", { numero: String(m.numero) })
@@ -158,6 +172,7 @@ export function conElBorrador(
       ...plano.mesas,
       {
         clave: "borrador",
+        estado: null,
         numero: entero(borrador.numero) === null ? "" : borrador.numero.trim(),
         nombre: nombreDelBorrador,
         forma: borrador.forma,
@@ -168,4 +183,17 @@ export function conElBorrador(
       },
     ],
   };
+}
+
+/** El plano visto desde `giro`. Una mesa sin casilla conocida no se puede girar y se deja donde está (el armado del plano ya no dibuja las que no puede ubicar). */
+export function girarElPlano(plano: PlanoArmado, giro: Giro): PlanoArmado {
+  if (giro === 0) return plano;
+  const alLado = giro === 90 || giro === 270;
+  const columnas = alLado ? plano.filas : plano.columnas;
+  const filas = alLado ? plano.columnas : plano.filas;
+  const mesas = plano.mesas.map((m): MesaDelPlano => {
+    const girada = girarLaCasilla(m.casilla, plano.columnas, plano.filas, giro);
+    return { ...m, ...enPorcentaje(girada, columnas, filas), casilla: girada };
+  });
+  return { ...plano, columnas, filas, mesas, giro };
 }

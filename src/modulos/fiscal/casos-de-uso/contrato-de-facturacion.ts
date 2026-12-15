@@ -8,6 +8,7 @@ import type { Ambiente } from "../dominio/comprobante-nuevo";
 import type { ComprobanteId, EmisorId } from "../dominio/identificadores";
 import { OPCIONES_DE_NUMERACION, type OpcionesDeNumeracion } from "../dominio/numeracion";
 import type { LecturasDeComprobantes } from "../persistencia/lecturas-de-comprobantes";
+import type { LecturaDelTope } from "../persistencia/repositorio-de-topes";
 import type { RepositorioDeCertificados } from "../persistencia/repositorio-de-certificados";
 import type { RepositorioDeComprobantes } from "../persistencia/repositorio-de-comprobantes";
 import type { RepositorioDeIntentos } from "../persistencia/repositorio-de-intentos";
@@ -68,6 +69,8 @@ export type TxDeFacturacion = Omit<TxDeNumeracion, "empresas" | "puntosDeVenta" 
     certificados: Pick<RepositorioDeCertificados, "vigente">;
     datosFiscales: Pick<RepositorioDeDatosFiscales, "confirmadas">;
     domicilios: Pick<RepositorioDeDomicilios, "obtener">;
+    /** El tope de consumidor final sin identificar (dato global de la plataforma, solo lectura): se lee SOLO al emitir una factura sin identificar. */
+    topeDeConsumidorFinal: LecturaDelTope;
     trabajos: TrabajosReencolables;
   }>;
 

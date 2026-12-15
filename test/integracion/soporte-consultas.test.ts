@@ -628,8 +628,10 @@ describe.skipIf(base === null)("soporte de plataforma: consultas de nivel 1", ()
         "cuenta_corriente",
         "facturacion",
         "produccion",
+        "reservas",
         "salon",
         "stock",
+        "venta_sin_emision",
         "ventas",
         "vidriera",
       ]);
@@ -695,6 +697,7 @@ describe.skipIf(base === null)("soporte de plataforma: consultas de nivel 1", ()
             "vidriera",
             "produccion",
             "cuenta_corriente",
+            "venta_sin_emision",
           ].includes(m.clave),
       )) {
         expect(modulo, modulo.clave).toMatchObject({ estado: "en_desarrollo", obligatorio: false });

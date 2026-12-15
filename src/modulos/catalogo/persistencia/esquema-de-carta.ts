@@ -58,6 +58,8 @@ export type TablasDeCarta = TablasDeFamilias & {
     /** Nulo = toda la empresa. */
     sucursal_id: string | null;
     oculto: boolean;
+    /** 0174: «hoy no ofrecemos esto»: solo la carta pública y el QR; independiente de `oculto`. El alta de la fila manda `oculto` (obligatorio) y deja ésta en `false`. */
+    fuera_de_carta: Generated<boolean>;
     actualizado_por: string | null;
     /** Lo pone la aplicación (el reloj de la composición), no `now()` de la base. */
     actualizado_en: Date;
@@ -112,6 +114,8 @@ export const COLUMNAS_DE_CARTA = {
     "actualizado_por",
     "actualizado_en",
     "version",
+    // 0174: la columna nueva va al final (un `ADD COLUMN` agrega al final de la tabla).
+    "fuera_de_carta",
   ],
 } as const;
 

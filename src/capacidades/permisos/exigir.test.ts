@@ -192,6 +192,8 @@ describe("exigirAccion", () => {
       "compras",
       "cuenta_corriente",
       "produccion",
+      "venta_sin_emision",
+      "reservas",
     ];
     expect(claves).toEqual(Object.keys(CATALOGO_DE_MODULOS));
   });

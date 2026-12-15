@@ -1,6 +1,7 @@
 import type { PersonaId, SucursalId } from "../../../primitivas/identificadores/marca";
 import type { Ancla } from "../dominio/ancla";
 import type { EstadoDeCuenta, EstadoDeLinea } from "../dominio/estados";
+import type { PeriodoDeServicio } from "../dominio/periodo-de-servicio";
 import type { CuentaId, LineaId } from "../dominio/identificadores";
 
 /** Una cuenta tal como está guardada. Los importes y la cantidad son TEXTO decimal exacto (ADR-006). */
@@ -61,6 +62,10 @@ export type Linea = Readonly<{
   importeFijo: string | null;
   /** El camino de clasificación del producto AL VENDER (0047); `null` = «Sin elegir» o una línea anterior a 0047. No cambia nunca. */
   clasificacion: ClasificacionDeLinea | null;
+  /** El período de servicio del renglón (0165; fechas civiles de Argentina); `null` en un renglón de siempre. Va junto con `encuadre` y no cambia nunca. */
+  periodo: PeriodoDeServicio | null;
+  /** Qué se alquila (0165; texto opaco con solo su forma); `null` en un renglón de siempre. Va junto con `periodo` y no cambia nunca. */
+  encuadre: string | null;
   estado: EstadoDeLinea;
   anuladaPor: PersonaId | null;
   anuladaEn: Date | null;
@@ -107,6 +112,9 @@ export type AltaDeLinea = Readonly<{
   importeFijo?: string | null | undefined;
   /** El camino de clasificación del producto al vender (0047); sin dato, «Sin elegir». */
   clasificacion?: ClasificacionDeLinea | null | undefined;
+  /** Solo lo escribe `agregarLineaConPeriodoEnTx` (0165), junto con `encuadre`: período y encuadre van juntos o ninguno. */
+  periodo?: PeriodoDeServicio | null | undefined;
+  encuadre?: string | null | undefined;
   creadaPor: PersonaId;
   creadaEn: Date;
   opciones: readonly OpcionDeLinea[];

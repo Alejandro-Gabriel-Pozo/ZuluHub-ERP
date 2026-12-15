@@ -1,0 +1,20 @@
+import type { DeclaracionDeCaso } from "../../../capacidades/permisos/declaracion";
+
+/**
+ * Las consultas de Reservas (PR-1) y la acción que cada una exige al guard (cruce X1): mirar los tipos, las habitaciones, los bloqueos y las estadías es de los tres roles, dentro de las sucursales de su
+ * alcance (SUPUESTO DEC-RES-014). Solo leen.
+ */
+export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
+  listarTiposDeHabitacion: { accion: "tipos_de_habitacion.ver" },
+  listarHabitaciones: { accion: "habitaciones.ver" },
+  listarBloqueos: { accion: "bloqueos.ver" },
+  listarEstadias: { accion: "estadias.ver" },
+  verEstadia: { accion: "estadias.ver" },
+  verReserva: { accion: "estadias.ver" },
+  listarArmados: { accion: "armados.ver" },
+  listarCamas: { accion: "camas.ver" },
+  armadosDeLasHabitaciones: { accion: "habitaciones.ver" },
+  disponibilidad: { accion: "habitaciones.ver" },
+  /** El aviso de «Cargar reserva» (DEC-RES-045): el permiso de la pantalla, el mismo que «Guardar» (DEC-RES-039). */
+  huespedYaSeAlojo: { accion: "estadias.crear" },
+} as const satisfies Record<string, DeclaracionDeCaso>;

@@ -2,10 +2,7 @@ import { estadoEfectivo, puedeOperar } from "../../../contexto/estados";
 import type { EstadoDeEmpresa, EstadoDeTenant } from "../../../contexto/estados";
 import type { EmpresaId, SucursalId, TenantId } from "../../../primitivas/identificadores/marca";
 import type {
-  GrupoConRecargos,
-  OpcionConRecargo,
-} from "../../../capacidades/experiencia/vidriera/precios";
-import type {
+  FamiliaPublicada,
   ProductoPublicado,
   SeccionPublicada,
   VidrieraPublicada,
@@ -19,57 +16,64 @@ import {
 import type { CaraDeVidriera } from "../../../capacidades/experiencia/vidriera/caras";
 import type { ModeloDeVidriera } from "../../../capacidades/experiencia/vidriera/modelos";
 import {
-  ocultoPor,
+  fueraDeLaCartaPor,
   type Disponibilidad,
   type EstadoDeCarta,
   type RedesDeCarta,
 } from "./carta-publica";
-import { filaConPrecio } from "./fila-con-precio";
+import { claveDeNombre } from "../../../primitivas/texto/nombre-de-producto";
+import type { FormaDeLaFamiliaEnLaCarta } from "../../../capacidades/experiencia/vidriera/formas-de-familia";
+import { listaDePreciosDelProducto } from "../../../capacidades/experiencia/vidriera/precios";
+import { ordenarPorMayorPrecio } from "../../../capacidades/experiencia/vidriera/orden-de-miembros-por-precio";
+import { formaDeFamilia } from "./forma-de-familia";
+import { enElOrdenDeLaSeccion } from "./orden-de-la-carta-publica";
+import { productoPublicado, type ProductoParaPublicar } from "./producto-publicado";
+import { seccionDeLaFamilia } from "./renglones-de-seccion";
 
 /**
  * De lo que lee la puerta pública a lo que el comensal ve (carta real §4.3 y §4.4): una función PURA, sin base ni reloj. El lector (persistencia) solo trae filas y
  * `precio_vigente` de la base; TODA la decisión de qué sale y a qué precio vive acá, una sola vez, para que una prueba pura la ejerza con valores exactos.
  */
 
-/** Lo que devolvió `precio_vigente` para un alcance: el precio (texto decimal, `null` si es «precio abierto» o «vuelve al de la empresa») y de quién es. */
-export type PrecioLeido = Readonly<{ precio: string | null; sucursalId: string | null }>;
+export type { GrupoLeido, OpcionLeida, PrecioLeido } from "./producto-publicado";
 
-export type OpcionLeida = Readonly<{
-  nombre: string;
-  /** El recargo de la EMPRESA de la última versión de la opción (texto decimal). */
-  recargoDeLaVersion: string;
-  /** La descripción breve de la opción (de su ficha, 0126), o `null` si no tiene ficha o la ficha está desactivada. Ausente en lecturas viejas: se trata igual que `null`. */
-  descripcion?: string | null;
-  /**
-   * `precio_vigente` de ESTA opción en la sucursal de la carta: en una opción de un grupo de tamaño es el precio final del tamaño; en un adicional, el recargo propio de
-   * la sucursal (si lo hay). `null` si no hay ninguna fila.
-   */
-  precio: PrecioLeido | null;
-}>;
+/** Un producto leído para la carta: lo que hace falta para publicarlo (`ProductoParaPublicar`), su sección y su lugar guardado. */
+export type ProductoLeido = ProductoParaPublicar &
+  Readonly<{
+    seccionId: string;
+    /** Su lugar guardado como renglón suelto (0081, `lugar_en_carta_de_producto.orden`); ausente o `null` = sin lugar. */
+    lugarEnLaCarta?: number | null;
+  }>;
 
-export type GrupoLeido = Readonly<{
-  titulo: string;
-  clase: "VARIANTE" | "INCLUIDA" | "ADICIONAL";
-  esObligatorio: boolean;
-  /** 0127: el comerciante puso el grupo en la guía de la carta (ausente = no). */
-  apareceEnLaGuia?: boolean;
-  /** Las opciones ACTIVAS, en el orden del comerciante. */
-  opciones: readonly OpcionLeida[];
-}>;
-
-export type ProductoLeido = Readonly<{
+/**
+ * Una familia de la carta con TODOS sus miembros vigentes (también los ocultos o sin precio: la regla «misma sección» es la del orden y mira a todos), cada uno con la sección de su producto y, si lo tiene,
+ * su nombre dentro de la familia. En el orden de la familia.
+ */
+export type FamiliaLeida = Readonly<{
   id: string;
   nombre: string;
-  descripcion: string | null;
-  seccionId: string;
-  activo: boolean;
-  /** `precio_vigente` del producto (sin opción) en la sucursal de la carta; `null` si no se leyó o no hay fila. */
-  precioBase: PrecioLeido | null;
-  /** Los grupos ACTIVOS que SE MUESTRAN en la carta, en su orden. */
-  grupos: readonly GrupoLeido[];
+  activa: boolean;
+  agruparEnCarta: boolean;
+  /** La forma que eligió la persona para la carta (0163); `null` o ausente = la regla automática. */
+  formaEnLaCarta?: FormaDeLaFamiliaEnLaCarta | null;
+  /** «Mayor precio primero» (0169): sus productos salen de mayor a menor precio; ausente o `false` = el orden de la familia. */
+  mayorPrecioPrimero?: boolean;
+  /** Su lugar como renglón de la sección (0081, `familia_de_producto.orden`); ausente = sin lugar. */
+  orden?: number;
+  miembros: readonly Readonly<{
+    productoId: string;
+    seccionId: string | null;
+    nombreEnLaFamilia: string | null;
+  }>[];
 }>;
 
-export type SeccionLeida = Readonly<{ id: string; nombre: string; activa: boolean }>;
+export type SeccionLeida = Readonly<{
+  id: string;
+  nombre: string;
+  activa: boolean;
+  /** Cómo se ordenan sus renglones (0081; `ordenarRenglonesDeSeccion`): ausente o «ALFABETICO» = como siempre; «A_MANO» = por el lugar guardado (DEC-CAT-048). */
+  ordenDeRenglones?: "ALFABETICO" | "A_MANO";
+}>;
 
 export type CartaLeida = Readonly<{
   carta: Readonly<{
@@ -79,6 +83,8 @@ export type CartaLeida = Readonly<{
     rubro: string | null;
     lugar: string | null;
     mensajeDePortada: string | null;
+    /** El nombre de dirección vigente (DEC-CAT-017), tal cual está guardado; `null` si la carta no eligió uno. */
+    nombreDeDireccion: string | null;
     estado: EstadoDeCarta;
     sucursalId: SucursalId;
     /** Lo que eligió la carta (0077), tal cual está guardado. Vacío = usa lo de la empresa. */
@@ -107,83 +113,94 @@ export type CartaLeida = Readonly<{
   /** En el orden alfabético de la carta (`nombre_clave`, `id`). */
   productos: readonly ProductoLeido[];
   /** Las filas de «Ocultar» de la empresa y de la sucursal de la carta, de todos los productos. */
-  disponibilidad: readonly Pick<Disponibilidad, "productoId" | "sucursalId" | "oculto">[];
+  disponibilidad: readonly Pick<
+    Disponibilidad,
+    "productoId" | "sucursalId" | "oculto" | "fueraDeCarta"
+  >[];
+  /** Las familias activas que agrupan en la carta (FAM-2), por nombre. Ausente = ninguna. */
+  familias?: readonly FamiliaLeida[];
 }>;
 
-const CERO = "0";
-
-const opcionConRecargo = (
-  nombre: string,
-  recargo: string,
-  descripcion: string | null = null,
-): OpcionConRecargo => ({
-  nombre,
-  recargo,
-  // Solo viaja cuando hay: las lecturas sin ficha salen exactamente como antes.
-  ...(descripcion === null ? {} : { descripcion }),
-});
-
 /**
- * El recargo de una opción que NO es de tamaño: el propio de la sucursal si lo hay (fila de la sucursal con precio), si no el de la empresa de la última versión.
- * Es la MISMA regla que usa la cotización de la caja (`armarInstantanea`).
+ * Las familias que se dibujan agrupadas en una sección: la regla de «es un renglón y de qué sección» es la ÚNICA del orden (`seccionDeLaFamilia`, mirando a todos los miembros vigentes) y la de CÓMO se dibuja es
+ * la ÚNICA de la ficha (`formaDeFamilia`, con la forma que eligió la persona o la automática), sobre los miembros PUBLICADOS en la sección (uno oculto, desactivado o sin precio no entra). Una familia que
+ * queda suelta (menos de dos, precios distintos sin forma elegida…) no figura: sus productos salen sueltos, como siempre. Por nombre de la familia, sin mayúsculas, y por id si empatan.
  */
-function recargoDe(opcion: OpcionLeida): string {
-  const propia = opcion.precio;
-  return filaConPrecio(propia) && propia.sucursalId !== null
-    ? propia.precio
-    : opcion.recargoDeLaVersion;
-}
-
-function gruposConRecargos(
-  grupos: readonly GrupoLeido[],
-  incluir: (g: GrupoLeido) => boolean,
-): readonly GrupoConRecargos[] {
-  return grupos
-    .filter((g) => g.opciones.length > 0 && incluir(g))
-    .map((g) => ({
-      titulo: g.titulo,
-      ...(g.apareceEnLaGuia === true ? { enGuia: true } : {}),
-      opciones: g.opciones.map((o) =>
-        opcionConRecargo(
-          o.nombre,
-          g.clase === "INCLUIDA" ? CERO : recargoDe(o),
-          o.descripcion ?? null,
-        ),
-      ),
-    }));
-}
-
-/**
- * Un producto de la carta, o `null` si no sale: sin precio para la carta en esa sucursal. Con tamaños (un grupo de variante), cada tamaño con precio sale con su
- * precio FINAL como recargo sobre un precio base «0» (T-5: evita restas entre precios y recargos negativos; el importe final es el mismo, exacto); si ninguno tiene
- * precio, el producto no sale. Sin tamaños, sale con su precio base. Los grupos obligatorios (la guarnición incluida y los adicionales obligatorios) y los opcionales
- * van aparte; un grupo sin opciones activas se omite.
- */
-function productoPublicado(p: ProductoLeido): ProductoPublicado | null {
-  const variante = p.grupos.find((g) => g.clase === "VARIANTE");
-  let precioBase: string;
-  let tamanos: readonly OpcionConRecargo[] = [];
-  if (variante === undefined) {
-    if (!filaConPrecio(p.precioBase)) return null;
-    precioBase = p.precioBase.precio;
-  } else {
-    tamanos = variante.opciones.flatMap((o) =>
-      filaConPrecio(o.precio) ? [opcionConRecargo(o.nombre, o.precio.precio)] : [],
-    );
-    if (tamanos.length === 0) return null;
-    precioBase = CERO;
-  }
-  return {
-    id: p.id,
-    nombre: p.nombre,
-    descripcion: p.descripcion,
-    agotado: false,
-    foto: null,
-    precioBase,
-    tamanos,
-    obligatorios: gruposConRecargos(p.grupos, (g) => g.clase !== "VARIANTE" && g.esObligatorio),
-    adicionales: gruposConRecargos(p.grupos, (g) => g.clase !== "VARIANTE" && !g.esObligatorio),
-  };
+function familiasDeLaSeccion(
+  leida: CartaLeida,
+  seccionId: string,
+  publicados: ReadonlyMap<string, ProductoPublicado>,
+): readonly FamiliaPublicada[] {
+  return (leida.familias ?? [])
+    .filter(
+      (f) =>
+        seccionDeLaFamilia({
+          id: f.id,
+          nombre: f.nombre,
+          activa: f.activa,
+          agruparEnCarta: f.agruparEnCarta,
+          miembros: f.miembros.map((m) => ({ productoId: m.productoId, seccionId: m.seccionId })),
+        }) === seccionId,
+    )
+    .flatMap((f): FamiliaPublicada[] => {
+      const enElOrdenDeLaFamilia = f.miembros.flatMap((m) => {
+        const producto = publicados.get(m.productoId);
+        if (producto === undefined) return [];
+        const lista = listaDePreciosDelProducto(producto);
+        return lista.ok ? [{ m, lista: lista.valor }] : [];
+      });
+      // «Mayor precio primero» (0169): la regla única de `ordenarPorMayorPrecio` (la misma del POS); con medidas vale la más cara. Apagado, el orden de alta en la familia.
+      const miembros =
+        f.mayorPrecioPrimero === true
+          ? ordenarPorMayorPrecio(enElOrdenDeLaFamilia, ({ lista }) =>
+              lista.tamanos.length === 0
+                ? [lista.precioDeLista.monto]
+                : lista.tamanos.map((t) => t.precio.monto),
+            )
+          : enElOrdenDeLaFamilia;
+      const forma = formaDeFamilia({
+        familiaActiva: f.activa,
+        agruparEnCarta: f.agruparEnCarta,
+        formaElegida: f.formaEnLaCarta ?? null,
+        miembros: miembros.map(({ m, lista }) => ({
+          productoId: m.productoId,
+          seccionId,
+          activo: true,
+          oculto: false,
+          // El orden de la medida es su lugar en el producto; el precio, el final de esa medida (base + recargo), como texto exacto.
+          medidas: lista.tamanos.map((t, orden) => ({
+            nombre: t.nombre,
+            orden,
+            precio: t.precio.monto,
+          })),
+          precio: lista.tamanos.length === 0 ? lista.precioDeLista.monto : null,
+        })),
+      });
+      if (forma.forma === "SUELTOS") return [];
+      return [
+        {
+          id: f.id,
+          nombre: f.nombre,
+          productos: miembros.map(({ m }) => ({
+            productoId: m.productoId,
+            nombreEnLaFamilia: m.nombreEnLaFamilia,
+          })),
+          forma:
+            forma.forma === "LINEA"
+              ? { tipo: "LINEA", aparte: forma.aparte ?? [] }
+              : forma.forma === "TABLA"
+                ? { tipo: "TABLA", medidas: forma.medidas }
+                : forma.forma === "LISTA"
+                  ? { tipo: "LISTA" }
+                  : { tipo: "EN_FILA" },
+        },
+      ];
+    })
+    .sort((a, b) => {
+      const claveA = `${claveDeNombre(a.nombre)}\u0000${a.id}`;
+      const claveB = `${claveDeNombre(b.nombre)}\u0000${b.id}`;
+      return claveA < claveB ? -1 : 1;
+    });
 }
 
 /**
@@ -198,7 +215,7 @@ function elDuenioDelHostLaSirve(duenio: AlcanceDelHost["duenio"], empresa: Empre
 /**
  * La carta que ve el comensal, o `null` si no se sirve (la misma respuesta para todos los motivos: no hay oráculo). No se sirve si: la carta no está en línea; su
  * sucursal está cerrada; la marca del tenant no es la del host; el host es de una empresa y la carta es de otra; la empresa no opera. Sale cada producto activo, con sección activa, que NO está oculto en esa sucursal
- * (la regla única `ocultoPor`) y con precio para la carta; una sección sin productos no sale. El orden de secciones y productos es el de la entrada.
+ * (la regla única `ocultoPor`) y con precio para la carta; una sección sin productos no sale. El orden de las secciones es el de la entrada; el de los productos, el de la entrada en una sección «Alfabético» y el guardado a mano en una «A mano» (`enElOrdenDeLaSeccion`, DEC-CAT-048).
  */
 export function armarVidrieraPublicada(
   leida: CartaLeida,
@@ -212,14 +229,29 @@ export function armarVidrieraPublicada(
   const secciones = leida.secciones
     .filter((s) => s.activa)
     .flatMap((seccion): SeccionPublicada[] => {
-      const productos = leida.productos.flatMap((p): ProductoPublicado[] => {
+      const sueltos = leida.productos.flatMap((p): ProductoPublicado[] => {
         if (!p.activo || p.seccionId !== seccion.id) return [];
         const filas = leida.disponibilidad.filter((d) => d.productoId === p.id);
-        if (ocultoPor(filas, leida.carta.sucursalId) !== null) return [];
-        const publicado = productoPublicado(p);
+        if (fueraDeLaCartaPor(filas, leida.carta.sucursalId) !== null) return [];
+        const publicado = productoPublicado(p, leida.cuentasDeImagen);
         return publicado === null ? [] : [publicado];
       });
-      return productos.length === 0 ? [] : [{ id: seccion.id, nombre: seccion.nombre, productos }];
+      if (sueltos.length === 0) return [];
+      const productos = enElOrdenDeLaSeccion(leida, seccion, sueltos);
+      const familias = familiasDeLaSeccion(
+        leida,
+        seccion.id,
+        new Map(productos.map((p) => [p.id, p] as const)),
+      );
+      // Sin familias agrupadas la sección sale exactamente como antes (sin la clave): nada cambia para una carta que no las usa.
+      return [
+        {
+          id: seccion.id,
+          nombre: seccion.nombre,
+          productos,
+          ...(familias.length === 0 ? {} : { familias }),
+        },
+      ];
     });
   return {
     id: leida.carta.id,
@@ -228,6 +260,7 @@ export function armarVidrieraPublicada(
     rubro: leida.carta.rubro,
     lugar: leida.carta.lugar,
     mensajeDePortada: leida.carta.mensajeDePortada,
+    nombreDeDireccion: leida.carta.nombreDeDireccion,
     // Lo ELEGIDO, sin ajustar. Punto de enganche de los tokens ya resueltos (color ajustado por contraste 7:1, texto blanco o negro, tema por cara): los calcula la
     // primitiva pura de la sesión C5 al armar la vista; no se duplica acá ni se guarda.
     identidad: {

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-005",
+  "fecha": "2026-12-08",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Los conceptos de un comprobante cargado son una lista propia por empresa que nace vacía (nombre, alícuota por defecto, activo), no el catálogo de productos.",
+  "que_cambia": "Cada empresa crea los conceptos que usa, como alojamiento o lavandería; sin conceptos no se puede repartir un comprobante. Revertir: reusar la clasificación comercial, que no tiene alícuota.",
+  "donde": "Respuesta del dueño del 08/12/2026 (vía Padre); brief PR-CVC-comprobantes-de-venta-cargados-DISENO.md (docs a67f4b2); migraciones/0154_venta_sin_emision_base.sql (Q10, §9d)"
+}

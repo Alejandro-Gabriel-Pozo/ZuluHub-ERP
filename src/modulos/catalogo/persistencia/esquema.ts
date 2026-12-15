@@ -20,6 +20,7 @@ import {
   ERRORES_DE_PRESENTACIONES_POR_RESTRICCION,
   type TablasDePresentaciones,
 } from "./esquema-de-presentaciones";
+import { COLUMNAS_DE_PRODUCTO, type TablasDeProducto } from "./esquema-de-producto";
 
 /**
  * Las tablas del catálogo (0025). Los decimales llegan como TEXTO (`numeric` de Postgres): nunca se pasan por `number` (ADR-006). Un test
@@ -29,6 +30,7 @@ export type CatalogoDb = TablasDeFichasDeOpcion &
   TablasDePresentaciones &
   TablasDeCarta &
   TablasDeCuentasDeImagen &
+  TablasDeProducto &
   clasificacion.TablasDeClasificacion & {
     unidad_de_medida: {
       id: string;
@@ -36,34 +38,6 @@ export type CatalogoDb = TablasDeFichasDeOpcion &
       simbolo: string;
       factor_a_base: string;
       es_base: boolean;
-    };
-    producto: {
-      id: string;
-      empresa_id: string;
-      nombre: string;
-      nombre_clave: string;
-      nombre_de_cocina: string | null;
-      descripcion_en_carta: string | null;
-      codigo: string | null;
-      codigo_de_barras: string | null;
-      tipo: string;
-      clase_de_uso: string;
-      unidad_base_id: string;
-      dimension: string;
-      unidad_de_venta_id: string;
-      paso_minimo: Generated<string>;
-      porciones_ofrecidas: Generated<number[]>;
-      alicuota_iva: string | null;
-      falta_completar: Generated<boolean>;
-      /** Columna generada: no se escribe. */
-      se_vende: Generated<boolean>;
-      seccion_de_carta_id: string | null;
-      activo: Generated<boolean>;
-      version_de_opciones: Generated<number>;
-      creado_por: string | null;
-      creado_en: Generated<Date>;
-      actualizado_en: Generated<Date>;
-      version: Generated<number>;
     };
     grupo_de_elecciones: {
       /** El que manda la aplicación (idempotencia); si no lo manda, lo genera la base. */
@@ -144,35 +118,9 @@ export const COLUMNAS_DE_CATALOGO = {
   ...COLUMNAS_DE_PRESENTACIONES,
   ...COLUMNAS_DE_CARTA,
   ...COLUMNAS_DE_CUENTAS_DE_IMAGEN,
+  ...COLUMNAS_DE_PRODUCTO,
   ...clasificacion.COLUMNAS_DE_CLASIFICACION,
   unidad_de_medida: ["id", "dimension", "simbolo", "factor_a_base", "es_base"],
-  producto: [
-    "id",
-    "empresa_id",
-    "nombre",
-    "nombre_clave",
-    "nombre_de_cocina",
-    "descripcion_en_carta",
-    "codigo",
-    "codigo_de_barras",
-    "tipo",
-    "clase_de_uso",
-    "unidad_base_id",
-    "dimension",
-    "unidad_de_venta_id",
-    "paso_minimo",
-    "alicuota_iva",
-    "falta_completar",
-    "se_vende",
-    "seccion_de_carta_id",
-    "activo",
-    "version_de_opciones",
-    "creado_por",
-    "creado_en",
-    "actualizado_en",
-    "version",
-    "porciones_ofrecidas",
-  ],
   grupo_de_elecciones: [
     "id",
     "empresa_id",
@@ -250,7 +198,6 @@ export const COLUMNAS_DE_CATALOGO = {
     "creado_en",
   ],
 } as const;
-
 /**
  * Restricción de la base → error de negocio (ADR-004). Un test exige que no falte ninguna ni sobre una que no existe. `NO_TRADUCIDA`: una
  * restricción que ningún caso de uso puede provocar por una razón de negocio (clave, apoyo de una clave foránea): sale como error de
@@ -294,6 +241,7 @@ export const ERRORES_DE_CATALOGO_POR_RESTRICCION: Readonly<Record<string, string
   producto_descripcion_ck: "DESCRIPCION_INVALIDA",
   producto_codigo_ck: "CODIGO_INVALIDO",
   producto_codigo_de_barras_ck: "CODIGO_DE_BARRAS_INVALIDO",
+  producto_foto_ck: "FOTO_DE_PRODUCTO_INVALIDA", // 0179: defensa en profundidad; la ficha ya valida las partes antes de escribir
   producto_tipo_ck: "NO_TRADUCIDA",
   producto_clase_de_uso_ck: "CLASE_INVALIDA",
   producto_paso_ck: "FORMA_DE_VENTA_INVALIDA",
@@ -306,10 +254,12 @@ export const ERRORES_DE_CATALOGO_POR_RESTRICCION: Readonly<Record<string, string
   producto_seccion_fkey: "SECCION_NO_ENCONTRADA",
   producto_clase_sin_venta_ck: "CAMPO_NO_ADMITIDO_POR_LA_CLASE",
   producto_forma_de_venta_sin_venta_ck: "FORMA_DE_VENTA_INVALIDA",
+  producto_conjunto_ck: "NO_TRADUCIDA", // 0181: un combo se mide en UNIDAD; solo lo escribe el alta de combos, que ya lo arma así
   producto_nombre_uk: "PRODUCTO_DUPLICADO",
   producto_codigo_uk: "CODIGO_DUPLICADO",
   producto_codigo_de_barras_uk: "CODIGO_DE_BARRAS_DUPLICADO",
   producto_clase_de_uso_inmutable: "NO_TRADUCIDA",
+  producto_clase_con_dependencias: "CLASE_CON_DEPENDENCIAS", // 0170: la clase solo cambia entre vendible y reventa y sin nada atado
   producto_unidad_inmutable: "NO_TRADUCIDA",
   producto_identidad_inmutable: "NO_TRADUCIDA",
   // grupo_de_elecciones

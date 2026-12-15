@@ -16,7 +16,7 @@ export default async function PaginaDeDevoluciones({
 }) {
   const parametros = await searchParams;
   return pantallaDeOperacion(
-    { titulo: "compras.devolucion_proveedor.titulo_lista" },
+    { titulo: "compras.devolucion_proveedor.titulo_lista", actual: "devoluciones-al-proveedor" },
     async ({ contexto }) => {
       const lista = await cargarLasDevoluciones(contexto, parametros);
       if (!lista.ok) return <ErrorDelDetalle error={lista.error} />;

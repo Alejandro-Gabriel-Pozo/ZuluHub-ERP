@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-023",
+  "fecha": "2026-12-10",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Pantalla Diferencias observadas de Stock, toda detrás de costos.ver, con sus textos: Faltó, Sobró, % del consumo, el aviso de que no dice la causa y el límite honesto de las pruebas.",
+  "que_cambia": "Diecinueve claves nuevas stock.observada.* y una pestaña. SUPUESTOS: período por defecto las últimas 6 semanas y, sin depósito elegido, todos los depósitos, cada uno en su fila. Revertir: sacar claves, pestaña, ruta y pantalla.",
+  "donde": "Respuesta del orquestador Padre del 10/12/2026 por delegación del dueño (fila 173) al inventario de textos del brief PR-STK-OBS; DEC-STK-022"
+}

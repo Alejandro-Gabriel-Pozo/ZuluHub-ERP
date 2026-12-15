@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   ejecutarCargaDeLaConsola,
-  VARIABLE_DEL_TOKEN_DE_LA_CONSOLA,
   type EntradaDeCargaDeLaConsola,
 } from "../../scripts/ejecutar-cargar-entorno-consola";
 import type { CambioDeLaConsola } from "../../src/adaptadores/postgres/consola-de-plataforma";
@@ -9,6 +8,7 @@ import type { ClienteDeVariables } from "../../src/adaptadores/vercel/cliente-ve
 import {
   PROYECTO_DE_VERCEL,
   PROYECTO_DE_VERCEL_DE_LA_CONSOLA,
+  VARIABLE_DEL_TOKEN_DE_LA_CONSOLA,
   type VariableRemota,
 } from "../../src/adaptadores/vercel/plan-de-variables";
 import { err, ok } from "../../src/primitivas/resultado/resultado";

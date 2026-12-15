@@ -109,3 +109,150 @@
   padding: var(--espacio-3);
   border: 1px solid var(--color-borde);
 }
+
+/*
+ * La pantalla (maqueta aprobada el 12/12/2026): una columna en celular, con la vista previa antes de las sucursales y «Guardar» al final; en pantalla ancha, los bloques a la izquierda y la vista previa con «Guardar»
+ * fijos a la derecha. `lateral` no es una caja en celular (sus hijos se ordenan con el resto) y lo es en pantalla ancha. `data-bloques` dice cuántas filas ocupan los bloques de la izquierda.
+ */
+.pantalla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-4);
+}
+
+.variante {
+  order: 1;
+}
+
+.imagenDelPortal {
+  order: 2;
+}
+
+.vistaPrevia {
+  order: 3;
+}
+
+.sucursales {
+  order: 4;
+}
+
+.aspecto {
+  order: 5;
+}
+
+.colores {
+  order: 6;
+}
+
+.logo {
+  order: 7;
+}
+
+.guardar {
+  order: 98;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+}
+
+.lateral {
+  display: contents;
+}
+
+/* Un campo y su botón en la misma fila; en celular, uno debajo del otro. */
+.conBoton,
+.imagenDelPortal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-2);
+  align-items: end;
+  justify-items: start;
+}
+
+.dosColumnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--espacio-3);
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+/* La B: una fila corta por sucursal. */
+.filas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-borde);
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2) var(--espacio-3);
+  min-height: 4rem;
+  padding-block: var(--espacio-2);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.nombreDeFila {
+  flex: 1 1 9rem;
+  min-width: 0;
+  font-weight: var(--tipo-peso-fuerte);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 30rem) {
+  .conBoton,
+  .imagenDelPortal {
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: stretch;
+  }
+}
+
+@media (min-width: 72rem) {
+  .pantalla {
+    grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+    column-gap: var(--espacio-6);
+    align-items: start;
+  }
+
+  .variante,
+  .imagenDelPortal,
+  .sucursales,
+  .aspecto,
+  .colores,
+  .logo {
+    grid-column: 1;
+  }
+
+  .lateral {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-4);
+    grid-column: 2;
+    grid-row: 1 / span 6;
+    position: sticky;
+    top: var(--espacio-4);
+    align-self: start;
+  }
+
+  .pantalla[data-bloques="5"] .lateral {
+    grid-row: 1 / span 5;
+  }
+
+  .pantalla[data-bloques="4"] .lateral {
+    grid-row: 1 / span 4;
+  }
+
+  .vistaPrevia,
+  .guardar {
+    order: 0;
+  }
+}

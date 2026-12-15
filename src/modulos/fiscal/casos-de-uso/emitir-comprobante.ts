@@ -6,6 +6,7 @@ import type { EmpresaNoOpera } from "../../../contexto/estados";
 import { importeATexto, importesIguales } from "../../../primitivas/dinero/importe";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
+import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
 import type { OrigenDeComprobante } from "../dominio/comprobante-emitido";
 import {
   armarComprobanteNuevo,
@@ -23,6 +24,7 @@ import {
 import type { CondicionIva } from "../dominio/emisor";
 import { letraParaFactura } from "../dominio/letra-de-comprobante";
 import { ingresosBrutosDeclarados } from "../dominio/datos-fiscales";
+import { evaluarTopeDeConsumidorFinal, topeVigente } from "../dominio/tope-de-consumidor-final";
 import { versionVigente } from "../dominio/vigencia";
 import type { ComprobanteGuardado } from "../persistencia/repositorio-de-comprobantes";
 import { traducirErroresDeFiscal } from "../persistencia/traducir";
@@ -247,6 +249,21 @@ export async function emitirEnTx(
   // ni un centavo; si difieren, no se escribe nada.
   if (deOrigen !== null && !importesIguales(contenido.valor.total, deOrigen.totalEsperado)) {
     return err("TOTAL_NO_COINCIDE");
+  }
+  // El tope de consumidor final sin identificar (RG 5700/2025): ya con el receptor válido y el total FINAL calculado, y ANTES del alta, para que un rechazo no deje comprobante,
+  // auditoría, trabajo ni número, ni consuma la clave. Solo se lee el tope cuando hay algo que decidir (una factura sin identificar): una con documento no lo toca.
+  if (pedido.clase === "FACTURA" && contenido.valor.receptor.documento.tipo === "SIN_IDENTIFICAR") {
+    const hoy = hoyEnArgentina(ahora);
+    if (!hoy.ok) throw new RangeError("no se pudo calcular el día de emisión en Argentina");
+    const tope = topeVigente(await tx.topeDeConsumidorFinal.versiones(), hoy.valor);
+    if (tope === null) return err("TOPE_DE_CONSUMIDOR_FINAL_NO_DISPONIBLE");
+    const medido = evaluarTopeDeConsumidorFinal(
+      contenido.valor.receptor,
+      pedido.clase,
+      contenido.valor.total.unidades,
+      tope,
+    );
+    if (medido === "HAY_QUE_IDENTIFICAR") return err("CONSUMIDOR_FINAL_SOBRE_EL_TOPE");
   }
 
   // 6. Alta.

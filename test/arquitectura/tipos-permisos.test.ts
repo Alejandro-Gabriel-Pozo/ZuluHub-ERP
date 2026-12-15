@@ -56,6 +56,8 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "compras"
       | "cuenta_corriente"
       | "produccion"
+      | "venta_sin_emision"
+      | "reservas"
     >();
     expectTypeOf<ClaveAccion>().toEqualTypeOf<
       | "usuarios.invitar"
@@ -172,6 +174,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "declaraciones_de_total.registrar"
       | "salidas_de_dinero.registrar"
       | "devoluciones.registrar"
+      | "ingresos_de_dinero.registrar"
       | "jornadas.ver"
       | "jornadas.iniciar_auditoria"
       | "jornadas.cancelar_auditoria"
@@ -259,6 +262,47 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "gastos.anular"
       | "gastos.ajustar_imputacion"
       | "cuenta_de_proveedor.ajustar"
+      | "ventas_cargadas.ver"
+      | "ventas_cargadas.cargar"
+      | "ventas_cargadas.completar"
+      | "ventas_cargadas.vincular_cobros"
+      | "ventas_cargadas.corregir"
+      | "ventas_cargadas.anular"
+      | "ventas_cargadas.importar"
+      | "ventas_cargadas.exportar"
+      | "ventas_cargadas.administrar_conceptos"
+      | "ventas_cargadas.administrar_puntos_de_venta"
+      | "tipos_de_habitacion.ver"
+      | "tipos_de_habitacion.crear"
+      | "tipos_de_habitacion.editar"
+      | "tipos_de_habitacion.desactivar"
+      | "tipos_de_habitacion.reactivar"
+      | "habitaciones.ver"
+      | "habitaciones.crear"
+      | "habitaciones.editar"
+      | "habitaciones.dar_de_baja"
+      | "habitaciones.reactivar"
+      | "bloqueos.ver"
+      | "bloqueos.crear"
+      | "bloqueos.levantar"
+      | "estadias.ver"
+      | "estadias.crear"
+      | "estadias.editar"
+      | "estadias.reprogramar"
+      | "estadias.registrar_entrada"
+      | "estadias.cancelar"
+      | "estadias.registrar_salida"
+      | "estadias.marcar_no_show"
+      | "armados.ver"
+      | "camas.ver"
+      | "armados.crear"
+      | "armados.editar"
+      | "armados.desactivar"
+      | "armados.reactivar"
+      | "camas.crear"
+      | "camas.editar"
+      | "camas.desactivar"
+      | "camas.reactivar"
     >();
     // Hoy ninguna acción exige una capacidad de sucursal.
     expectTypeOf<ClaveCapacidad>().toEqualTypeOf<never>();
@@ -327,6 +371,8 @@ describe("tipos cerrados derivados del catálogo", () => {
       "compras",
       "cuenta_corriente",
       "produccion",
+      "venta_sin_emision",
+      "reservas",
     ]);
   });
 });
@@ -440,6 +486,7 @@ describe("H5 P1: los tipos de plataforma salen de su catálogo y no se mezclan c
       | "listas.ver"
       | "listas.editar"
       | "dominios.ver"
+      | "tope_de_consumidor_final.cargar"
     >();
     expectTypeOf<ClaveCapacidadDePlataforma>().toEqualTypeOf<never>();
     expectTypeOf<RolDePlataforma>().toEqualTypeOf<"ADMIN" | "SOPORTE">();

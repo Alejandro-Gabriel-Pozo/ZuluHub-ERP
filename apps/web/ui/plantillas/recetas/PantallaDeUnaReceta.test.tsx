@@ -309,7 +309,7 @@ describe("ficha de cocina", () => {
     expect(cuerpo).toContain("Tomate1 Kilogramo");
     expect(cuerpo).toContain("Amasar y hornear.");
     expect(cuerpo).not.toMatch(/\$|Costo|Precio|Imprimir/);
-    expect(document.body.querySelectorAll("button, input, form")).toHaveLength(0);
+    expect(document.body.querySelectorAll("main button, main input, main form")).toHaveLength(0);
   });
 });
 

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-034",
+  "fecha": "2026-12-10",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Se aceptan los textos del selector de cómo se muestra una familia en la carta: el rótulo «Cómo se muestra en la carta» y las opciones «Descripción», «Tabla» y «En fila».",
+  "que_cambia": "Cuatro claves nuevas bajo catalogo.familia en la ficha de la familia. Sin opción Automático. No cambian dinero, permisos ni fiscal; el servidor decide quién puede cambiarlo.",
+  "donde": "Padre, fila 173 (delegación de textos), 10/12/2026; palabras del dueño «Si selector»; textos-de-familias.ts y ficha-de-familias.ts."
+}

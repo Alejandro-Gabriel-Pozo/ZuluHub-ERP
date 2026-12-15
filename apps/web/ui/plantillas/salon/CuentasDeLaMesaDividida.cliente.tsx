@@ -44,6 +44,19 @@ export function CuentasDeLaMesaDividida({
               {textos.cobrar}
             </Boton>
           ) : null}
+          {c.platos.length === 0 ? null : (
+            <ul className={`${estilos["cuentas"]} ${estilos["detalle"]}`}>
+              {c.platos.map((p) => (
+                <li key={p.id} className={estilos["datos"]}>
+                  <span>
+                    {p.nombre}
+                    {p.importe === null ? "" : ` · ${p.importe}`}
+                  </span>
+                  {p.nota === "" ? null : <span className={estilos["nota"]}>{p.nota}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
         </li>
       ))}
     </ul>

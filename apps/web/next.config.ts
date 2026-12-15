@@ -12,6 +12,9 @@ const configuracion: NextConfig = {
   // del propio paquete en tiempo de ejecución, y así la función de Vercel corre el mismo camino que probó `pdf-de-la-factura.test.ts`
   // (empaquetado, el PDF no tendría cómo probarse sin un despliegue). Chequeo: `test/arquitectura/pdf-en-la-funcion.test.ts`.
   serverExternalPackages: ["pg", "better-auth", "pdfkit"],
+  // El importador de ARCA (CVC-7c) sube el reporte (Excel o CSV) en una acción de servidor: el tope por defecto de Next es 1 MB. 4 MB queda justo por debajo del límite de 4,5 MB que Vercel pone a una función; un archivo más grande se
+  // rechaza antes de llegar (el tope propio del módulo, 10 MiB, no se alcanza en Vercel). SUPUESTO reversible (DEC-CVC-055): una constante.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
 };
 
 export default configuracion;

@@ -169,7 +169,7 @@ describe.skipIf(base === null)(
           (
             await cliente.query<{ n: number }>(
               `select (
-               (select count(*) from pg_policies where policyname like '%plataforma%' and tablename in ('rol_de_empresa', 'version_de_rol'))
+               (select count(*) from pg_policies where policyname like '%plataforma%' and policyname not like 'lectura\\_%' and tablename in ('rol_de_empresa', 'version_de_rol'))
                + (case when has_column_privilege('pedernal_plataforma', 'membresia', 'rol_propio_id', 'SELECT') then 1 else 0 end)
                + (case when has_column_privilege('pedernal_plataforma', 'rol_de_empresa', 'activo', 'SELECT') then 1 else 0 end)
                + (case when has_column_privilege('pedernal_plataforma', 'version_de_rol', 'acciones', 'SELECT') then 1 else 0 end)

@@ -13,7 +13,9 @@ import {
 import type { AlcanceDelHost } from "../../../src/capacidades/experiencia/puerta";
 import { logoPublicoDeLaCarta } from "../../../src/capacidades/experiencia/vidriera/logo-publico";
 import { portadaPublicaDeLaCarta } from "../../../src/capacidades/experiencia/vidriera/portada-publica";
+import { fotoPublicaDelProducto } from "../../../src/capacidades/experiencia/vidriera/foto-publica";
 import type { CartaDeLaLista, VidrieraPublica } from "../../../src/puertos/vidriera-publica";
+import { rutaPublicaDeLaCarta } from "../../../src/capacidades/experiencia/vidriera/ruta-publica";
 import { tieneFormaDeNombreDeDireccion } from "../../../src/primitivas/texto/nombre-de-direccion-de-carta";
 import { web } from "./composicion";
 
@@ -30,13 +32,18 @@ export function textosPorDefectoDeLaVidriera(): TextosDeVidriera {
   return textosDeVidriera({});
 }
 
-export type VidrieraParaLaPantalla = Readonly<{ vista: VistaDeVidriera; textos: TextosDeVidriera }>;
+export type VidrieraParaLaPantalla = Readonly<{
+  vista: VistaDeVidriera;
+  textos: TextosDeVidriera;
+  /** La dirección pública de la carta (`rutaPublicaDeLaCarta`, DEC-CAT-052): su canónica y a dónde vuelve un plato. */
+  rutaPublica: string;
+}>;
 
 /**
- * El camino de la carta en la dirección pública. En el host compartido es `/<código>`; en el host dedicado
- * es vacío. Hasta que W4 resuelva el host, siempre es el compartido (ASUMIDO: se cambia acá, en un lugar).
+ * El camino de los RECURSOS de una carta (`/<código>`): la base de la que cuelgan su logo, su portada, sus fotos y la página de cada plato, que solo se piden por código. La dirección pública de
+ * la carta en sí (canónica, sitemap, enlaces) es otra cosa: `rutaPublicaDeLaCarta` (DEC-CAT-052).
  */
-export function rutaPublicaDe(codigo: string): string {
+function rutaDeRecursosDe(codigo: string): string {
   return `/${encodeURIComponent(codigo)}`;
 }
 
@@ -71,11 +78,12 @@ export async function vidrieraParaLaPantalla(
   return {
     vista: armarVistaDeVidriera(
       vidriera,
-      rutaPublicaDe(codigo),
+      rutaDeRecursosDe(codigo),
       ahorroDeDatos,
       textos.conAEleccion,
     ),
     textos,
+    rutaPublica: rutaPublicaDeLaCarta(vidriera),
   };
 }
 
@@ -96,7 +104,12 @@ export async function productoParaLaPantalla(
   const vidriera = await vidrieras().porCodigo(puerta, codigo);
   if (vidriera === null) return null;
   const textos = textosDeVidriera({});
-  const vista = armarVistaDeVidriera(vidriera, rutaPublicaDe(codigo), false, textos.conAEleccion);
+  const vista = armarVistaDeVidriera(
+    vidriera,
+    rutaDeRecursosDe(codigo),
+    false,
+    textos.conAEleccion,
+  );
   const resuelto = resolverProductoPorSegmento(
     vidriera.id,
     vidriera.secciones
@@ -108,7 +121,9 @@ export async function productoParaLaPantalla(
   const producto = vista.secciones
     .flatMap((s) => s.productos)
     .find((p) => p.segmento === resuelto.valor.direccion.segmento);
-  return producto === undefined ? null : { vista, textos, producto };
+  return producto === undefined
+    ? null
+    : { vista, textos, producto, rutaPublica: rutaPublicaDeLaCarta(vidriera) };
 }
 
 /**
@@ -149,6 +164,29 @@ export async function portadaDeLaVidriera(
     },
     puerta,
     codigo,
+    tramoDeVersion,
+  );
+}
+
+/**
+ * Los bytes de la foto de un producto (DEC-CAT-044), o `null` (la ruta responde un 404 neutro): la misma puerta que la página y el resto es `fotoPublicaDelProducto`.
+ * `puerta` es la resuelta para el host del pedido (S2), nunca un dato del cliente.
+ */
+export async function fotoDeProductoDeLaVidriera(
+  puerta: AlcanceDelHost,
+  codigo: string,
+  segmento: string,
+  tramoDeVersion: string,
+): Promise<Uint8Array | null> {
+  return fotoPublicaDelProducto(
+    {
+      vidriera: vidrieras(),
+      traedor: web.imagenesExternas(),
+      memoria: web.memoriaDeLogos(),
+    },
+    puerta,
+    codigo,
+    segmento,
     tramoDeVersion,
   );
 }

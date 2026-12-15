@@ -1,13 +1,15 @@
 import { sql, type Kysely } from "kysely";
+import type { PartesDeDireccion } from "../../../capacidades/activos/direccion-externa";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import { CLASES_DE_USO, seConsumeLaClase, type ClaseDeUso } from "../dominio/clases";
 import type { ProductoId, SeccionDeCartaId } from "../dominio/identificadores";
 import type { Producto } from "../dominio/modelo";
 import type { FichaValida } from "../dominio/producto";
-import { comoPrefijo } from "./como-prefijo";
+import { nombreContiene } from "./como-prefijo";
 import type { CatalogoDb } from "./esquema";
-import { aProducto, FORMA_DE_UUID } from "./filas";
+import { aProducto, columnasDeFicha, FORMA_DE_UUID } from "./filas";
 import { insertarIdempotente } from "./insertar-idempotente";
+import { actualizarFotoDeProducto } from "./repositorio-de-productos-foto";
 
 export type SeccionDeCarta = Readonly<{
   id: SeccionDeCartaId;
@@ -35,6 +37,8 @@ export type FiltroDeProductos = Readonly<{
   claseDeUso?: ClaseDeUso | readonly ClaseDeUso[] | undefined;
   faltaCompletar?: boolean | undefined;
   activo?: boolean | undefined;
+  /** `true`: solo los que no son miembros vigentes de NINGUNA familia de la empresa. */
+  sinFamilia?: boolean | undefined;
   /** Solo los productos de esa sección de la carta (de la empresa: otra empresa, un id inexistente o que no es un uuid dan una lista vacía). */
   seccionId?: string | undefined;
   /** Paginación por `(nombre_clave, id)`: lo que viene después de este par. */
@@ -62,7 +66,17 @@ export interface RepositorioDeProductos {
     versionEsperada: number,
     ficha: FichaValida,
   ): Promise<Producto | null>;
+  actualizarFoto(
+    empresa: EmpresaId,
+    id: ProductoId,
+    versionEsperada: number,
+    cambios: Readonly<{ foto: PartesDeDireccion | null; fotoVisible: boolean }>,
+  ): Promise<Producto | null>;
   cambiarActivo(empresa: EmpresaId, id: ProductoId, activo: boolean): Promise<Producto | null>;
+  /**
+   * Fija la clase (solo VENDIBLE <-> REVENTA y sin nada atado: lo decide el disparador de 0170, no este método). Si algo lo ata, la base rechaza con `producto_clase_con_dependencias` y no queda nada a medias.
+   */
+  cambiarClase(empresa: EmpresaId, id: ProductoId, clase: ClaseDeUso): Promise<Producto | null>;
   cambiarFormaDeVenta(
     empresa: EmpresaId,
     id: ProductoId,
@@ -74,6 +88,11 @@ export interface RepositorioDeProductos {
   /** Sube la versión del conjunto de opciones (y, por el disparador, la del producto). */
   subirVersionDeOpciones(empresa: EmpresaId, id: ProductoId): Promise<Producto | null>;
   listar(empresa: EmpresaId, filtro: FiltroDeProductos): Promise<ProductoDeLista[]>;
+  /**
+   * ¿Hay un producto ACTIVO que muestra «Sin precio»? La regla es la de `precioDeListaDe` (se vende, sin grupo de variantes activo y sin precio vigente de la empresa en `en`), escrita en SQL para preguntar con una sola sentencia
+   * y parar en el primero. `test/integracion/catalogo-hay-sin-precio.test.ts` comprueba que coincide con la lista.
+   */
+  hayVendiblesSinPrecio(empresa: EmpresaId, en: Date): Promise<boolean>;
   /** Productos activos con opciones para copiar (distintos de `excepto`). */
   conOpciones(empresa: EmpresaId, excepto: ProductoId): Promise<Producto[]>;
   /** Insumos elegibles: materia prima, insumo y reventa, activos. */
@@ -118,16 +137,6 @@ export function aSeccion(f: {
 }
 
 export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): RepositorioDeProductos {
-  const comunes = (f: FichaValida) => ({
-    nombre: f.nombre,
-    nombre_clave: f.nombreClave,
-    nombre_de_cocina: f.nombreDeCocina,
-    descripcion_en_carta: f.descripcionEnCarta,
-    codigo: f.codigo,
-    codigo_de_barras: f.codigoDeBarras,
-    alicuota_iva: f.alicuota,
-    seccion_de_carta_id: f.seccionDeCartaId,
-  });
   return {
     async bloquear(empresa, id) {
       if (!FORMA_DE_UUID.test(id)) return null;
@@ -156,7 +165,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
         db.insertInto("producto").values({
           id: alta.id,
           empresa_id: empresa,
-          ...comunes(f),
+          ...columnasDeFicha(f),
           tipo: "BIEN",
           clase_de_uso: alta.claseDeUso,
           unidad_base_id: alta.unidadBaseId,
@@ -186,7 +195,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
     async actualizarFicha(empresa, id, versionEsperada, ficha) {
       const fila = await db
         .updateTable("producto")
-        .set({ ...comunes(ficha), falta_completar: false })
+        .set({ ...columnasDeFicha(ficha), falta_completar: false })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)
         .where("version", "=", versionEsperada)
@@ -194,10 +203,22 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
         .executeTakeFirst();
       return fila === undefined ? null : aProducto(fila);
     },
+    actualizarFoto: (empresa, id, versionEsperada, cambios) =>
+      actualizarFotoDeProducto(db, empresa, id, versionEsperada, cambios),
     async cambiarActivo(empresa, id, activo) {
       const fila = await db
         .updateTable("producto")
         .set({ activo })
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", id)
+        .returningAll()
+        .executeTakeFirst();
+      return fila === undefined ? null : aProducto(fila);
+    },
+    async cambiarClase(empresa, id, clase) {
+      const fila = await db
+        .updateTable("producto")
+        .set({ clase_de_uso: clase })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)
         .returningAll()
@@ -228,11 +249,27 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
         .executeTakeFirst();
       return fila === undefined ? null : aProducto(fila);
     },
+    async hayVendiblesSinPrecio(empresa, en) {
+      const r = await sql<{ hay: boolean }>`
+        select exists (
+          select 1 from producto p
+           where p.empresa_id = ${empresa}::uuid and p.activo and p.se_vende
+             and not exists (
+               select 1 from grupo_de_elecciones g
+                where g.empresa_id = p.empresa_id and g.producto_id = p.id and g.clase = 'VARIANTE' and g.activo)
+             and (select v.precio from precio_vigente(p.empresa_id, p.id, null::uuid, null::uuid, ${en}::timestamptz) v limit 1) is null
+        ) as hay`.execute(db);
+      return r.rows[0]?.hay === true;
+    },
     async listar(empresa, filtro) {
       let consulta = db.selectFrom("producto").selectAll().where("empresa_id", "=", empresa);
       if (filtro.texto !== undefined && filtro.texto !== "") {
+        consulta = consulta.where(nombreContiene("nombre_clave", filtro.texto));
+      }
+      if (filtro.sinFamilia === true) {
+        // Sin familia vigente (el índice `miembro_vigente_producto_uk` lo cubre): se resuelve en la consulta para que la página venga completa.
         consulta = consulta.where(
-          sql<boolean>`nombre_clave like ${comoPrefijo(filtro.texto.toLowerCase())} escape '\\'`,
+          sql<boolean>`not exists (select 1 from miembro_de_familia m where m.empresa_id = producto.empresa_id and m.producto_id = producto.id and m.quitado_en is null)`,
         );
       }
       if (filtro.claseDeUso !== undefined) {
@@ -289,9 +326,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
         .where("activo", "=", true)
         .where("clase_de_uso", "in", CLASES_DE_USO.filter(seConsumeLaClase));
       if (texto !== undefined && texto !== "") {
-        consulta = consulta.where(
-          sql<boolean>`nombre_clave like ${comoPrefijo(texto.toLowerCase())} escape '\\'`,
-        );
+        consulta = consulta.where(nombreContiene("nombre_clave", texto));
       }
       const filas = await consulta.orderBy("nombre_clave").orderBy("id").limit(limite).execute();
       return filas.map(aProducto);

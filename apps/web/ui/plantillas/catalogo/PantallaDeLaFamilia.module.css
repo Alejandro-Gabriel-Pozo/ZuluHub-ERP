@@ -49,6 +49,12 @@
   overflow-wrap: anywhere;
 }
 
+.completo {
+  color: var(--color-texto-suave);
+  font-size: var(--tipo-tamano-chico);
+  overflow-wrap: anywhere;
+}
+
 .pregunta {
   overflow-wrap: anywhere;
 }

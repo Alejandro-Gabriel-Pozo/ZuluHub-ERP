@@ -10,10 +10,10 @@ import { crearConsultasDeCatalogo } from "../../src/modulos/catalogo/publico";
 import {
   esCantidadValida,
   formaDeCantidad,
-  productosVisibles,
   sePuedeAgregar,
   type ProductoDeLaVenta,
 } from "../../apps/web/ui/plantillas/venta/modelo-de-venta-rapida";
+import { productosVisibles } from "../../apps/web/ui/plantillas/venta/modelo-de-familias-en-el-pos";
 import {
   agregarALaCuenta,
   pedidoDeCotizacion,

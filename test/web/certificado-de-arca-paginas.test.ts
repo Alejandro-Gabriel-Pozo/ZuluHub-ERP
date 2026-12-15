@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SucursalElegida from "../../apps/web/servidor/sucursal-elegida";
 import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia/respuesta";
+import { delContenido } from "./contenido-de-la-pagina";
 
 /// <reference path="../../apps/web/ui/css-modules.d.ts" />
 
@@ -117,7 +118,7 @@ describe("la lista del certificado de ARCA", () => {
     expect(t).toContain("Producción Pendiente");
     expect(marcado).toContain('href="/configuracion-fiscal/certificado-de-arca/pruebas"');
     expect(marcado).toContain('href="/configuracion-fiscal/certificado-de-arca/produccion"');
-    expect(marcado.match(/<li>/g)).toHaveLength(2);
+    expect(delContenido(marcado).match(/<li>/g)).toHaveLength(2);
     // Dueño, 2026-11-03: ni días que faltan ni «por vencer».
     expect(t).not.toMatch(/días|por vencer|verificada/i);
     expect(titulos(marcado, "h1")).toEqual(["Certificado de ARCA"]);

@@ -1,9 +1,11 @@
 import { deLaMarca, deLaEmpresa } from "../../../../test/utilidades/alcance-del-host";
 import { describe, expect, it } from "vitest";
 import { empresaId, sucursalId, tenantId } from "../../../primitivas/identificadores/marca";
+import { formaDeFamilia } from "./forma-de-familia";
 import {
   armarVidrieraPublicada,
   type CartaLeida,
+  type FamiliaLeida,
   type GrupoLeido,
   type PrecioLeido,
   type ProductoLeido,
@@ -32,6 +34,8 @@ const producto = (
   activo: true,
   precioBase: empresa("1000"),
   grupos: [],
+  foto: null,
+  fotoVisible: true,
   ...extra,
 });
 
@@ -72,6 +76,7 @@ function ensayo(cambios: Partial<CartaLeida> = {}): CartaLeida {
       rubro: null,
       lugar: null,
       mensajeDePortada: null,
+      nombreDeDireccion: null,
       estado: "EN_LINEA",
       sucursalId: S1,
       modelo: "LISTA",
@@ -283,6 +288,49 @@ describe("L-1: lo que sale y en qué orden", () => {
   });
 });
 
+describe("foto por plato (DEC-CAT-044): la misma regla de defensa en profundidad que el logo y la portada", () => {
+  const foto = {
+    proveedor: "CLOUDINARY",
+    cuenta: "mi-cafe",
+    idPublico: "carta/plato",
+    version: "1712345680",
+    extension: "jpg",
+  } as const;
+  const conFoto = (fotoVisible: boolean, cuentasDeImagen: readonly string[]) =>
+    armarVidrieraPublicada(
+      ensayo({
+        productos: [producto("p-flan", "Flan", "postres", { foto, fotoVisible })],
+        cuentasDeImagen,
+      }),
+      deLaMarca(MARCA),
+    )?.secciones[0]?.productos[0]?.foto;
+
+  it("con la cuenta declarada y visible, sale con sus partes, sin alt y visible", () => {
+    expect(conFoto(true, ["mi-cafe"])).toEqual({ partes: foto, alt: null, visible: true });
+  });
+
+  it("fotoVisible en falso sale igual pero visible en falso: el comensal no la ve, aparte de «Ocultar» del producto", () => {
+    expect(conFoto(false, ["mi-cafe"])).toEqual({ partes: foto, alt: null, visible: false });
+  });
+
+  it("de una cuenta que la empresa NO declaró (o retiró) no se muestra, aunque fotoVisible sea true", () => {
+    for (const cuentasDeImagen of [[], ["otra-cuenta"], ["otra", "ajena-2"]]) {
+      expect(conFoto(true, cuentasDeImagen), cuentasDeImagen.join(",")).toBeNull();
+    }
+  });
+
+  it("sin foto cargada sale null, visible o no (fila de solo texto, como hoy)", () => {
+    expect(
+      armarVidrieraPublicada(
+        ensayo({
+          productos: [producto("p-flan", "Flan", "postres", { foto: null, fotoVisible: false })],
+        }),
+        deLaMarca(MARCA),
+      )?.secciones[0]?.productos[0]?.foto,
+    ).toBeNull();
+  });
+});
+
 describe("L-2 y L-3: precios, tamaños, guarnición y extras", () => {
   const delProducto = (nombre: string, cambios: Partial<CartaLeida> = {}) =>
     armarVidrieraPublicada(ensayo(cambios), deLaMarca(MARCA))
@@ -481,6 +529,7 @@ describe("D-1 a D-3: lo oculto, activo y desactivado", () => {
     productoId: productoId as never,
     sucursalId: s,
     oculto,
+    fueraDeCarta: false,
   });
 
   it("oculto en el local o en toda la empresa no sale; oculto en OTRO local sí; la empresa vuelta a mostrar tampoco oculta", () => {
@@ -499,6 +548,40 @@ describe("D-1 a D-3: lo oculto, activo y desactivado", () => {
     expect(sale("Flan", { disponibilidad: [fila("p-empanada", S1, true)] })).toBe(true);
   });
 
+  it("«No ofrecer hoy» (0174): fuera de la carta en el local o en la empresa no sale; en OTRO local sí; volver a ofrecer en el local no tapa a la empresa; independiente de «Ocultar»", () => {
+    const fuera = (
+      productoId: string,
+      s: typeof S1 | null,
+      fueraDeCarta: boolean,
+      oculto = false,
+    ) => ({
+      productoId: productoId as never,
+      sucursalId: s,
+      oculto,
+      fueraDeCarta,
+    });
+    expect(sale("Flan", { disponibilidad: [fuera("p-flan", S1, true)] })).toBe(false);
+    expect(sale("Flan", { disponibilidad: [fuera("p-flan", null, true)] })).toBe(false);
+    expect(sale("Flan", { disponibilidad: [fuera("p-flan", S2, true)] })).toBe(true);
+    expect(sale("Flan", { disponibilidad: [fuera("p-flan", S1, false)] })).toBe(true);
+    expect(
+      sale("Flan", { disponibilidad: [fuera("p-flan", null, true), fuera("p-flan", S1, false)] }),
+    ).toBe(false);
+    // Fuera de la carta Y oculto a la vez, o cada marca en su fila: no sale.
+    expect(sale("Flan", { disponibilidad: [fuera("p-flan", S1, true, true)] })).toBe(false);
+    expect(
+      sale("Flan", {
+        disponibilidad: [fuera("p-flan", S1, true), fuera("p-flan", null, false, true)],
+      }),
+    ).toBe(false);
+    // Lo que está fuera de la carta en un producto no afecta a otro.
+    expect(sale("Flan", { disponibilidad: [fuera("p-empanada", S1, true)] })).toBe(true);
+    expect(sale("Empanada de carne", { disponibilidad: [fuera("p-empanada", S1, true)] })).toBe(
+      false,
+    );
+    expect(sale("Empanada de carne", { disponibilidad: [fuera("p-flan", S1, true)] })).toBe(true);
+  });
+
   it("una sección que se queda sin productos no sale; el producto desactivado no sale aunque no esté oculto", () => {
     const v = armarVidrieraPublicada(
       ensayo({ disponibilidad: [fila("p-empanada", S1, true)] }),
@@ -514,6 +597,364 @@ describe("D-1 a D-3: lo oculto, activo y desactivado", () => {
     });
     expect(sale("Flan", apagada)).toBe(false);
     expect(sale("Flan", ensayo())).toBe(true);
+  });
+});
+
+describe("FAM-2a: las familias que la carta dibuja agrupadas", () => {
+  // Una gaseosa por marca en la sección «Bebidas»: tres productos, uno sin precio, uno desactivado.
+  const gaseosas = (): Partial<CartaLeida> => ({
+    secciones: [...ensayo().secciones, { id: "bebidas", nombre: "Bebidas", activa: true }],
+    productos: [
+      ...ensayo().productos,
+      producto("g-zero", "Coca-Cola Zero 500 cc", "bebidas", { precioBase: empresa("2500") }),
+      producto("g-comun", "Coca-Cola 500 cc", "bebidas", { precioBase: empresa("2500") }),
+      producto("g-lima", "Sprite Lima 500 cc", "bebidas", { precioBase: empresa("2400") }),
+      producto("g-sin-precio", "Fanta 500 cc", "bebidas", { precioBase: null }),
+      producto("g-apagado", "Pepsi 500 cc", "bebidas", { activo: false }),
+    ],
+  });
+  const familia = (cambios: Partial<FamiliaLeida> = {}): FamiliaLeida => ({
+    id: "f-gaseosas",
+    nombre: "Gaseosas 500 cc",
+    activa: true,
+    agruparEnCarta: true,
+    // «En fila» (la persona la eligió) agrupa con cualquier precio: estas pruebas son de QUÉ miembros y QUÉ familias salen; la forma automática se prueba aparte.
+    formaEnLaCarta: "EN_FILA",
+    miembros: [
+      { productoId: "g-zero", seccionId: "bebidas", nombreEnLaFamilia: "Zero" },
+      { productoId: "g-comun", seccionId: "bebidas", nombreEnLaFamilia: null },
+      { productoId: "g-lima", seccionId: "bebidas", nombreEnLaFamilia: "Lima" },
+      { productoId: "g-sin-precio", seccionId: "bebidas", nombreEnLaFamilia: "Fanta" },
+      { productoId: "g-apagado", seccionId: "bebidas", nombreEnLaFamilia: "Pepsi" },
+    ],
+    ...cambios,
+  });
+  const bebidas = (cambios: Partial<CartaLeida>) =>
+    armarVidrieraPublicada(ensayo({ ...gaseosas(), ...cambios }), deLaMarca(MARCA))?.secciones.find(
+      (x) => x.id === "bebidas",
+    );
+
+  it("la familia sale con su nombre y SOLO los miembros publicados (sin precio, desactivados u ocultos quedan afuera), en el orden de la familia, con su nombre dentro de la familia", () => {
+    const b = bebidas({
+      familias: [familia()],
+      disponibilidad: [
+        { productoId: "g-lima" as never, sucursalId: S1, oculto: true, fueraDeCarta: false },
+      ],
+    });
+    expect(b?.familias).toEqual([
+      {
+        id: "f-gaseosas",
+        nombre: "Gaseosas 500 cc",
+        productos: [
+          { productoId: "g-zero", nombreEnLaFamilia: "Zero" },
+          { productoId: "g-comun", nombreEnLaFamilia: null },
+        ],
+        forma: { tipo: "EN_FILA" },
+      },
+    ]);
+  });
+
+  it("los productos de la familia siguen en `productos` con su nombre completo (quien no dibuja grupos los ve sueltos como siempre)", () => {
+    const b = bebidas({ familias: [familia()] });
+    expect(b?.productos.map((p) => p.nombre)).toEqual([
+      "Coca-Cola Zero 500 cc",
+      "Coca-Cola 500 cc",
+      "Sprite Lima 500 cc",
+    ]);
+  });
+
+  it("si queda un solo miembro publicado no hay grupo: sale suelto (sin `familias`)", () => {
+    const b = bebidas({
+      familias: [familia()],
+      disponibilidad: [
+        { productoId: "g-comun" as never, sucursalId: S1, oculto: true, fueraDeCarta: false },
+        { productoId: "g-lima" as never, sucursalId: null, oculto: true, fueraDeCarta: false },
+      ],
+    });
+    expect(b?.productos.map((p) => p.id)).toEqual(["g-zero"]);
+    expect(b !== undefined && "familias" in b).toBe(false);
+  });
+
+  it("no agrupa si la familia está desactivada, no agrupa en la carta, tiene un solo miembro o sus miembros están en secciones distintas (la MISMA regla del orden)", () => {
+    const otraSeccion = familia().miembros.map((m, i) =>
+      i === 2 ? { ...m, seccionId: "platos" } : m,
+    );
+    for (const cambios of [
+      { activa: false },
+      { agruparEnCarta: false },
+      { miembros: familia().miembros.slice(0, 1) },
+      { miembros: otraSeccion },
+    ]) {
+      const b = bebidas({ familias: [familia(cambios)] });
+      expect(b !== undefined && "familias" in b, JSON.stringify(cambios).slice(0, 40)).toBe(false);
+    }
+  });
+
+  it("la sección común se mira con TODOS los miembros que llegan, también los que no salen por falta de precio: uno de otra sección impide el grupo", () => {
+    const miembros = [
+      ...familia().miembros,
+      { productoId: "g-afuera", seccionId: "platos", nombreEnLaFamilia: null },
+    ];
+    expect("familias" in (bebidas({ familias: [familia({ miembros })] }) ?? {})).toBe(false);
+  });
+
+  it("las familias de una sección salen por nombre sin distinguir mayúsculas y, si empatan, por id; una carta sin familias sale como antes (sin la clave)", () => {
+    const dos = [
+      familia({ id: "f-2", nombre: "bebidas" }),
+      familia({ id: "f-1", nombre: "Aguas" }),
+      familia({ id: "f-0", nombre: "Bebidas" }),
+    ];
+    expect(bebidas({ familias: dos })?.familias?.map((f) => f.id)).toEqual(["f-1", "f-0", "f-2"]);
+    const v = armarVidrieraPublicada(ensayo(gaseosas()), deLaMarca(MARCA));
+    expect(v?.secciones.every((x) => !("familias" in x))).toBe(true);
+  });
+});
+
+describe("la forma de las familias de la carta: la MISMA regla de la ficha (`formaDeFamilia`), con la forma elegida o la automática", () => {
+  const seccion = [...ensayo().secciones, { id: "bebidas", nombre: "Bebidas", activa: true }];
+  const base = (productos: ProductoLeido[], formaEnLaCarta?: FamiliaLeida["formaEnLaCarta"]) => {
+    const familias: FamiliaLeida[] = [
+      {
+        id: "f",
+        nombre: "Gaseosas",
+        activa: true,
+        agruparEnCarta: true,
+        ...(formaEnLaCarta === undefined ? {} : { formaEnLaCarta }),
+        miembros: productos.map((p) => ({
+          productoId: p.id,
+          seccionId: "bebidas",
+          nombreEnLaFamilia: null,
+        })),
+      },
+    ];
+    return armarVidrieraPublicada(
+      ensayo({ secciones: seccion, productos: [...ensayo().productos, ...productos], familias }),
+      deLaMarca(MARCA),
+    )?.secciones.find((x) => x.id === "bebidas");
+  };
+  const gaseosa = (id: string, precio: string) =>
+    producto(id, `Gaseosa ${id}`, "bebidas", { precioBase: empresa(precio) });
+
+  it("sin forma elegida: mismo precio → línea; precios distintos → sueltos (no hay grupo)", () => {
+    expect(base([gaseosa("a", "2200"), gaseosa("b", "2200")])?.familias?.[0]?.forma).toEqual({
+      tipo: "LINEA",
+      aparte: [],
+    });
+    expect(base([gaseosa("a", "2200"), gaseosa("b", "2400")])?.familias).toBeUndefined();
+  });
+
+  it("En fila agrupa con precios distintos y Tabla sin medidas cae a En fila", () => {
+    const ps = [gaseosa("a", "2200"), gaseosa("b", "2400")];
+    expect(base(ps, "EN_FILA")?.familias?.[0]?.forma).toEqual({ tipo: "EN_FILA" });
+    expect(base(ps, "TABLA")?.familias?.[0]?.forma).toEqual({ tipo: "EN_FILA" });
+  });
+
+  it("Descripción con precios distintos: la línea lleva el más frecuente y los otros van aparte (por id de producto)", () => {
+    const ps = [
+      gaseosa("a", "2400"),
+      gaseosa("b", "2200"),
+      gaseosa("c", "2200"),
+      gaseosa("d", "2200"),
+    ];
+    expect(base(ps, "DESCRIPCION")?.familias?.[0]?.forma).toEqual({ tipo: "LINEA", aparte: ["a"] });
+  });
+
+  it("con medidas: tabla con las columnas de las medidas (el precio de cada una es el final de la opción); Descripción con medidas cae a En fila", () => {
+    const cafe = (id: string) => producto(id, `Café ${id}`, "bebidas", { grupos: [TAMANO] });
+    expect(base([cafe("a"), cafe("b")])?.familias?.[0]?.forma).toEqual({
+      tipo: "TABLA",
+      medidas: ["Chico", "Mediano", "Grande"],
+    });
+    expect(base([cafe("a"), cafe("b")], "DESCRIPCION")?.familias?.[0]?.forma).toEqual({
+      tipo: "EN_FILA",
+    });
+  });
+
+  it("con más de 3 medidas: lista", () => {
+    const jarra = { nombre: "Jarra", recargoDeLaVersion: "0", precio: empresa("9000") };
+    const cuatro = (id: string) =>
+      producto(id, `Cerveza ${id}`, "bebidas", {
+        grupos: [{ ...TAMANO, opciones: [...TAMANO.opciones, jarra] }],
+      });
+    expect(base([cuatro("a"), cuatro("b")])?.familias?.[0]?.forma).toEqual({ tipo: "LISTA" });
+  });
+});
+
+describe("«Mayor precio primero» (0169): la familia pide salir de mayor a menor precio, con la regla única de `ordenarPorMayorPrecio`", () => {
+  const seccion = [...ensayo().secciones, { id: "bebidas", nombre: "Bebidas", activa: true }];
+  const vino = (id: string, precio: string) =>
+    producto(id, `Vino ${id}`, "bebidas", { precioBase: empresa(precio) });
+  const armar = (
+    productos: ProductoLeido[],
+    cambios: Partial<FamiliaLeida> = {},
+    cartaCambios: Partial<CartaLeida> = {},
+  ) => {
+    const familias: FamiliaLeida[] = [
+      {
+        id: "f-bodega",
+        nombre: "Bodega",
+        activa: true,
+        agruparEnCarta: true,
+        formaEnLaCarta: "EN_FILA",
+        miembros: productos.map((p) => ({
+          productoId: p.id,
+          seccionId: "bebidas",
+          nombreEnLaFamilia: null,
+        })),
+        ...cambios,
+      },
+    ];
+    return armarVidrieraPublicada(
+      ensayo({
+        secciones: seccion,
+        productos: [...ensayo().productos, ...productos],
+        familias,
+        ...cartaCambios,
+      }),
+      deLaMarca(MARCA),
+    )?.secciones.find((x) => x.id === "bebidas");
+  };
+  const ids = (b: ReturnType<typeof armar>) => b?.familias?.[0]?.productos.map((p) => p.productoId);
+
+  it("encendido: de mayor a menor precio; apagado o sin la clave: el orden de la familia, como siempre", () => {
+    const ps = [vino("a", "9000"), vino("b", "15000"), vino("c", "12000")];
+    expect(ids(armar(ps, { mayorPrecioPrimero: true }))).toEqual(["b", "c", "a"]);
+    expect(ids(armar(ps, { mayorPrecioPrimero: false }))).toEqual(["a", "b", "c"]);
+    expect(ids(armar(ps))).toEqual(["a", "b", "c"]);
+  });
+
+  it("comparación exacta de decimales y desempate estable por el orden de la familia", () => {
+    const ps = [vino("a", "10.5"), vino("b", "10.50"), vino("c", "10.51"), vino("d", "9999.99")];
+    expect(ids(armar(ps, { mayorPrecioPrimero: true }))).toEqual(["d", "c", "a", "b"]);
+  });
+
+  it("con medidas vale la más cara: un vino por copa y botella se ordena por la botella", () => {
+    const copaYBotella = (id: string, copa: string, botella: string) =>
+      producto(id, `Vino ${id}`, "bebidas", {
+        precioBase: null,
+        grupos: [
+          {
+            ...TAMANO,
+            opciones: [
+              { nombre: "Copa", recargoDeLaVersion: "0", precio: empresa(copa) },
+              { nombre: "Botella", recargoDeLaVersion: "0", precio: empresa(botella) },
+            ],
+          },
+        ],
+      });
+    const ps = [
+      copaYBotella("reserva", "1800", "9000"),
+      copaYBotella("corte", "1500", "12000"),
+      vino("rosado", "7000"),
+    ];
+    expect(ids(armar(ps, { mayorPrecioPrimero: true }))).toEqual(["corte", "reserva", "rosado"]);
+  });
+
+  it("el orden vale también para lo que dibuja la forma (la tabla de medidas sigue el mismo orden) y no cambia qué miembros salen", () => {
+    const ps = [vino("a", "1000"), vino("b", "3000")];
+    const b = armar(ps, { mayorPrecioPrimero: true, formaEnLaCarta: "EN_FILA" });
+    expect(ids(b)).toEqual(["b", "a"]);
+    expect(b?.productos.map((p) => p.id)).toEqual(["a", "b"]);
+  });
+
+  it("un miembro oculto en la sucursal no entra ni mueve a los demás", () => {
+    const ps = [vino("a", "1000"), vino("b", "3000"), vino("c", "2000")];
+    const b = armar(
+      ps,
+      { mayorPrecioPrimero: true },
+      {
+        disponibilidad: [
+          { productoId: "b" as never, sucursalId: S1, oculto: true, fueraDeCarta: false },
+        ],
+      },
+    );
+    expect(ids(b)).toEqual(["c", "a"]);
+  });
+});
+
+describe("coherencia: la ficha y la carta dicen lo mismo para los mismos datos (una sola función, `formaDeFamilia`)", () => {
+  const seccion = [...ensayo().secciones, { id: "bebidas", nombre: "Bebidas", activa: true }];
+  const jarra = { nombre: "Jarra", recargoDeLaVersion: "0", precio: empresa("9000") };
+  const cuatro: GrupoLeido = { ...TAMANO, opciones: [...TAMANO.opciones, jarra] };
+  const sencillo = (id: string, precio: string) =>
+    producto(id, `P ${id}`, "bebidas", { precioBase: empresa(precio) });
+  const conMedidas = (id: string, grupo: GrupoLeido) =>
+    producto(id, `P ${id}`, "bebidas", { grupos: [grupo] });
+
+  const escenarios: [string, ProductoLeido[], "DESCRIPCION" | "TABLA" | "EN_FILA" | null][] = [
+    ["mismo precio", [sencillo("a", "2200"), sencillo("b", "2200")], null],
+    ["precios distintos", [sencillo("a", "2200"), sencillo("b", "2400")], null],
+    ["tabla", [conMedidas("a", TAMANO), conMedidas("b", TAMANO)], null],
+    ["lista", [conMedidas("a", cuatro), conMedidas("b", cuatro)], null],
+    ["mezcla con y sin medidas", [conMedidas("a", TAMANO), sencillo("b", "2200")], null],
+    ["En fila con precios distintos", [sencillo("a", "2200"), sencillo("b", "2400")], "EN_FILA"],
+    ["Tabla sin medidas", [sencillo("a", "2200"), sencillo("b", "2200")], "TABLA"],
+    ["Tabla con 4 medidas", [conMedidas("a", cuatro), conMedidas("b", cuatro)], "TABLA"],
+    [
+      "Descripción con precio aparte",
+      [sencillo("a", "2200"), sencillo("b", "2200"), sencillo("c", "2400")],
+      "DESCRIPCION",
+    ],
+    ["Descripción con medidas", [conMedidas("a", TAMANO), conMedidas("b", TAMANO)], "DESCRIPCION"],
+  ];
+
+  it.each(escenarios)("%s", (_nombre, productos, formaEnLaCarta) => {
+    // Lo que la FICHA arma desde la base: miembros con sus medidas y precios de la empresa.
+    const deLaFicha = formaDeFamilia({
+      familiaActiva: true,
+      agruparEnCarta: true,
+      formaElegida: formaEnLaCarta,
+      miembros: productos.map((p) => {
+        const medidas = p.grupos.flatMap((g) =>
+          g.clase === "VARIANTE"
+            ? g.opciones.map((o, orden) => ({
+                nombre: o.nombre,
+                orden,
+                precio: o.precio?.precio ?? null,
+              }))
+            : [],
+        );
+        return {
+          productoId: p.id,
+          seccionId: "bebidas",
+          activo: true,
+          oculto: false,
+          medidas,
+          precio: medidas.length === 0 ? (p.precioBase?.precio ?? null) : null,
+        };
+      }),
+    });
+    // Lo que la CARTA PÚBLICA publica con los mismos datos.
+    const familia: FamiliaLeida = {
+      id: "f",
+      nombre: "Familia",
+      activa: true,
+      agruparEnCarta: true,
+      formaEnLaCarta,
+      miembros: productos.map((p) => ({
+        productoId: p.id,
+        seccionId: "bebidas",
+        nombreEnLaFamilia: null,
+      })),
+    };
+    const deLaCarta = armarVidrieraPublicada(
+      ensayo({
+        secciones: seccion,
+        productos: [...ensayo().productos, ...productos],
+        familias: [familia],
+      }),
+      deLaMarca(MARCA),
+    )?.secciones.find((x) => x.id === "bebidas")?.familias?.[0]?.forma;
+
+    if (deLaFicha.forma === "SUELTOS") {
+      expect(deLaCarta).toBeUndefined();
+    } else if (deLaFicha.forma === "LINEA") {
+      expect(deLaCarta).toEqual({ tipo: "LINEA", aparte: deLaFicha.aparte ?? [] });
+    } else if (deLaFicha.forma === "TABLA") {
+      expect(deLaCarta).toEqual({ tipo: "TABLA", medidas: deLaFicha.medidas });
+    } else {
+      expect(deLaCarta).toEqual({ tipo: deLaFicha.forma });
+    }
   });
 });
 

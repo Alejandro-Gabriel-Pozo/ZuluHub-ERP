@@ -3,7 +3,12 @@ import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { legibleYTocable } from "../../pruebas/ayudas-de-emision";
-import { tocar, verificarFoco, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import {
+  estaAntesDeLaLista,
+  tocar,
+  verificarFoco,
+  violacionesDeAccesibilidad,
+} from "../../pruebas/ayudas";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { PantallaDeListaDeSecciones } from "./PantallaDeListaDeSecciones";
 import { armarLaListaDeSecciones, type SeccionDeLaLista } from "./modelo-de-secciones";
@@ -159,6 +164,13 @@ describe("PantallaDeListaDeSecciones", () => {
     await expect.element(page.getByText("No tenés permiso para hacer esto.")).toBeVisible();
   });
 
+  it("«Nueva sección» está arriba de la lista, antes de «Cafés»", async () => {
+    await render(pantalla());
+    const accion = page.getByRole("link", { name: "Nueva sección" }).element();
+    const primera = page.getByText("Cafés", { exact: true }).first().element();
+    expect(estaAntesDeLaLista(accion, primera)).toBe(true);
+  });
+
   it("«Nueva sección» sale con permiso y lleva al alta; sin permiso no sale, y todas las flechas salen apagadas", async () => {
     const { unmount } = await render(pantalla());
     await expect
@@ -186,6 +198,8 @@ describe("PantallaDeListaDeSecciones", () => {
 
   it("el teclado llega a cada enlace y a cada flecha habilitada, en el orden de la lista, con el foco a la vista", async () => {
     await render(pantalla());
+    // «Nueva sección» va primero (arriba de la lista); desde ahí el teclado sigue por la lista.
+    (page.getByRole("link", { name: "Nueva sección" }).element() as HTMLElement).focus();
     await verificarFoco(page.getByRole("link", { name: "Cafés" }).element() as HTMLElement);
     const recorrido: string[] = [];
     for (let i = 0; i < 6; i++) {

@@ -514,6 +514,7 @@ describe("Cargar factura", () => {
             totalCalculado: "2420.00",
             totalSegunFactura: "2420.00",
             totalCoincide: true,
+            diferenciaDelTotal: { estado: "IGUAL" as const, diferencia: "0.00", tope: "1.00" },
           },
         });
       },
@@ -657,6 +658,132 @@ describe("Cargar factura", () => {
     tocar(boton("Cargar factura"));
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     expect(irA).not.toHaveBeenCalled();
+  });
+
+  describe("el motivo de la diferencia (COM-02b)", () => {
+    const REQUERIDO = {
+      codigo: "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO",
+      clave: "compras.error.motivo_de_diferencia_requerido",
+      presentacion: "AVISO",
+    } as const;
+    const TEXTO_DEL_REQUERIDO =
+      "La diferencia con el total de la factura es mayor que la permitida. Escribí el motivo.";
+    const MOTIVO = "El proveedor redondeó el total a mano";
+    const campo = () => page.getByLabelText("Motivo de la diferencia");
+    /** El servidor cuenta: con el total del papel igual al calculado (2420) no hay diferencia; con otro, se pasa del tope. */
+    const cotizar = (factura: unknown) =>
+      Promise.resolve({
+        ok: true as const,
+        dato: {
+          lineas: [{ netoDeLinea: "2000.00", ivaDeLinea: "420.00" }],
+          totalCalculado: "2420.00",
+          totalSegunFactura: (factura as { totalSegunFactura: string }).totalSegunFactura,
+          totalCoincide: (factura as { totalSegunFactura: string }).totalSegunFactura === "2420.00",
+          diferenciaDelTotal:
+            (factura as { totalSegunFactura: string }).totalSegunFactura === "2420.00"
+              ? { estado: "IGUAL" as const, diferencia: "0.00", tope: "1.00" }
+              : { estado: "FUERA_DEL_TOPE" as const, diferencia: "80.00", tope: "1.00" },
+        },
+      });
+    /** El servidor rechaza sin el motivo y carga con él. */
+    const exigeElMotivo = (pedido: Record<string, unknown>) =>
+      "motivoDeLaDiferencia" in (pedido["factura"] as object)
+        ? Promise.resolve({
+            ok: true as const,
+            dato: { comprobanteId: ID, yaExistia: false },
+          })
+        : Promise.resolve({ ok: false as const, error: REQUERIDO });
+
+    it("dentro del tope no aparece el campo, el aviso de siempre sale y la factura se carga sin motivo", async () => {
+      const servidor = servidorFalso();
+      await render(pantalla(servidor, { cotizarFactura: cotizar }));
+      await cargarLaFactura();
+      await expect.element(page.getByText("El total coincide con la factura")).toBeVisible();
+      await expect.element(campo()).not.toBeInTheDocument();
+      tocar(boton("Cargar factura"));
+      await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+      expect(Object.keys((servidor.pedidos[0] as { factura: object }).factura)).not.toContain(
+        "motivoDeLaDiferencia",
+      );
+    });
+
+    it("fuera del tope aparece el campo; sin motivo el servidor rechaza y el texto aprobado queda debajo del campo sin perder lo escrito; con el motivo se carga", async () => {
+      const servidor = servidorFalso();
+      const registrar = (pedido: unknown) => {
+        servidor.pedidos.push(pedido as Record<string, unknown>);
+        return exigeElMotivo(pedido as Record<string, unknown>);
+      };
+      await render(pantalla(servidor, { cotizarFactura: cotizar, registrar }));
+      await cargarLaFactura();
+      await userEvent.fill(page.getByLabelText("Total según la factura"), "2500");
+      await expect.element(campo()).toBeVisible();
+      tocar(boton("Cargar factura"));
+      await expect.element(page.getByText(TEXTO_DEL_REQUERIDO)).toBeVisible();
+      expect(document.body.textContent?.split(TEXTO_DEL_REQUERIDO).length).toBe(2);
+      expect((page.getByLabelText("Número").element() as HTMLInputElement).value).toBe("5678");
+      expect(document.body.textContent).not.toContain("MOTIVO_DE_DIFERENCIA_REQUERIDO");
+      await userEvent.fill(campo(), MOTIVO);
+      tocar(boton("Cargar factura"));
+      await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));
+      expect(servidor.pedidos[0]?.["factura"]).not.toHaveProperty("motivoDeLaDiferencia");
+      expect(servidor.pedidos[1]?.["factura"]).toMatchObject({ motivoDeLaDiferencia: MOTIVO });
+    });
+
+    it("si el total vuelve a quedar dentro del tope el campo desaparece y el motivo escrito no viaja", async () => {
+      const servidor = servidorFalso();
+      await render(pantalla(servidor, { cotizarFactura: cotizar }));
+      await cargarLaFactura();
+      await userEvent.fill(page.getByLabelText("Total según la factura"), "2500");
+      await userEvent.fill(campo(), MOTIVO);
+      await userEvent.fill(page.getByLabelText("Total según la factura"), "2420");
+      await expect.element(campo()).not.toBeInTheDocument();
+      // Volver a pasarse del tope no trae el motivo viejo.
+      await userEvent.fill(page.getByLabelText("Total según la factura"), "2500");
+      await expect.element(campo()).toBeVisible();
+      expect((campo().element() as HTMLTextAreaElement).value).toBe("");
+      await userEvent.fill(page.getByLabelText("Total según la factura"), "2420");
+      await expect.element(campo()).not.toBeInTheDocument();
+      tocar(boton("Cargar factura"));
+      await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+      expect(servidor.pedidos[0]?.["factura"]).not.toHaveProperty("motivoDeLaDiferencia");
+    });
+
+    it("un doble toque con el motivo es UNA factura", async () => {
+      const servidor = servidorFalso();
+      const registrar = (pedido: unknown) => {
+        servidor.pedidos.push(pedido as Record<string, unknown>);
+        return new Promise<Respuesta<{ comprobanteId: string; yaExistia: boolean }>>((resolver) =>
+          setTimeout(
+            () => resolver({ ok: true, dato: { comprobanteId: ID, yaExistia: false } }),
+            60,
+          ),
+        );
+      };
+      await render(pantalla(servidor, { cotizarFactura: cotizar, registrar }));
+      await cargarLaFactura();
+      await userEvent.fill(page.getByLabelText("Total según la factura"), "2500");
+      await userEvent.fill(campo(), MOTIVO);
+      tocar(boton("Cargar factura"));
+      tocar(boton("Cargar factura"));
+      await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+      expect(servidor.pedidos[0]?.["factura"]).toMatchObject({ motivoDeLaDiferencia: MOTIVO });
+    });
+
+    it("cumple accesibilidad (axe) con el campo visible y con el rechazo", async () => {
+      const servidor = servidorFalso();
+      const registrar = (pedido: unknown) => {
+        servidor.pedidos.push(pedido as Record<string, unknown>);
+        return exigeElMotivo(pedido as Record<string, unknown>);
+      };
+      await render(pantalla(servidor, { cotizarFactura: cotizar, registrar }));
+      await cargarLaFactura();
+      await userEvent.fill(page.getByLabelText("Total según la factura"), "2500");
+      await expect.element(campo()).toBeVisible();
+      expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+      tocar(boton("Cargar factura"));
+      await expect.element(page.getByText(TEXTO_DEL_REQUERIDO)).toBeVisible();
+      expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    });
   });
 
   it("cumple accesibilidad (axe) con la factura cargada", async () => {

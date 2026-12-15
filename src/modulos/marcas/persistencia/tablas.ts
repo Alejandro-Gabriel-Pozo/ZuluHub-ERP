@@ -73,13 +73,16 @@ export type PublicoDb = {
     duenio_empresa_id: string | null;
     marca_id: string;
   };
-  marca: { id: string; marca_padre_id: string | null };
+  marca: { id: string; marca_padre_id: string | null; es_principal: boolean };
   dominio: {
     host: string;
     superficie: string;
     duenio_marca_id: string | null;
     es_canonico: boolean;
   };
+  /** Con las políticas `*_publico_de_host` (0122): los tenants de la marca del host y sus empresas, para saber si la marca de un host de carta tiene una sola empresa (DEC-CAT-051). */
+  tenant: { id: string; marca_id: string };
+  empresa: { id: string; tenant_id: string };
   version_de_marca: {
     marca_id: string;
     numero: number | null;

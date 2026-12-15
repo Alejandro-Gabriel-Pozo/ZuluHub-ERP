@@ -40,6 +40,7 @@ export const TEXTO_DE_CONTROL = {
   "caja.cobrado_contra_ticket": "cierre.control.cobrado_contra_ticket",
   "caja.cobros_corregidos": "cierre.control.cobros_corregidos",
   "caja.ajustes_a_jornadas_cerradas": "cierre.control.ajustes_a_jornadas_cerradas",
+  "caja.diferencias_de_jornadas_cerradas": "cierre.control.diferencias_de_jornadas_cerradas",
   "ventas.cuentas_abiertas": "cierre.control.cuentas_abiertas",
   "ventas.servicio_sin_cerrar": "cierre.control.servicio_sin_cerrar",
   "ventas.tickets_por_cobrar": "cierre.control.tickets_por_cobrar",
@@ -107,6 +108,18 @@ export type CobroVisto = Readonly<{
   motivo: string | null;
 }>;
 
+/** Una «Corrección posterior» (DEC-CAJ-115): el renglón de una diferencia de jornada cerrada, ya con sus textos; solo lectura. */
+export type CorreccionPosteriorVista = Readonly<{
+  id: string;
+  titulo: string;
+  importe: string;
+  /** «Caja · medio» (más la cuenta, si la hay). */
+  donde: string;
+  motivo: string;
+  /** «Registrado por {correo} · {fecha y hora}» (DEC-CAJ-117); `null` si no se conoce quién (no se inventa un nombre). */
+  constancia: string | null;
+}>;
+
 export type MedioVisto = Readonly<{
   medioDePagoId: string;
   titulo: string;
@@ -130,6 +143,9 @@ export type ModeloDelCierre = Readonly<{
   cobros: readonly CobroVisto[] | null;
   hayMasCobros: boolean;
   medios: readonly MedioVisto[];
+  /** El título de la sección «Corrección posterior»; las tarjetas solo salen con la jornada CERRADA y al menos una corrección. */
+  tituloDeLasCorrecciones: string;
+  correcciones: readonly CorreccionPosteriorVista[];
   acciones: AccionesDelCierre;
 }>;
 
@@ -289,6 +305,23 @@ export function armarElModeloDelCierre(
       titulo: nombreDelMedio(m.tipo, m.nombre),
       cuentas: m.cuentas.map((c) => ({ id: c.cuentaDeCobroId, nombre: c.nombre })),
     })),
+    tituloDeLasCorrecciones: texto({}, "cierre.diferencia_de_jornada.posterior"),
+    // Solo con la jornada cerrada: en cualquier otro estado no se dibuja (el control de hoy ya las cuenta).
+    correcciones:
+      estado === "CERRADA"
+        ? cierre.correccionesPosteriores.map((c) => ({
+            id: c.id,
+            titulo: texto({}, "cierre.diferencia_de_jornada.titulo"),
+            importe: formatearImporte(c.importe),
+            donde: [
+              c.cajaNombre,
+              nombreDelMedio(c.medioTipo, c.medioNombre),
+              ...(c.cuentaNombre === null ? [] : [c.cuentaNombre]),
+            ].join(" · "),
+            motivo: c.motivo,
+            constancia: lineaDeQuien("cierre.registrado_por", c.registradoPor, c.registradoEn),
+          }))
+        : [],
     acciones,
   };
 }

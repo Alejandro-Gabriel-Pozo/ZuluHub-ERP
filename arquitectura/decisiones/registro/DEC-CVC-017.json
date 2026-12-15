@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-017",
+  "fecha": "2026-12-08",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Nombres de los diez permisos de «Comprobantes de venta cargados» en la pantalla Roles, con las palabras de la maqueta v14.",
+  "que_cambia": "Qué dicen las casillas de los permisos ventas_cargadas.* en Roles. Inventario: claves roles.accion.ventas_cargadas.*, se ven en Roles, las consume textoDeLaAccion, fuente fila 173 más maqueta v14, cambia permisos: no (nombra permisos del brief).",
+  "donde": "Aceptados por el orquestador por delegación, fila 173 de 11-especificaciones/decisiones-del-dueno-2026-11.md, con la maqueta v14 (mensaje de Padre del 08/12/2026)"
+}

@@ -10,6 +10,7 @@ import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
 import { Texto } from "../../../primitivas/Texto";
 import { comoRegistro } from "../facturas/apoyo-de-facturas";
 import { BloqueDeFactura } from "../nueva/BloqueDeFactura.cliente";
+import { esPedidoDelMotivo } from "../modelo-del-motivo-de-la-diferencia";
 import { irAPorDefecto } from "../nueva/apoyo-de-nueva-compra";
 import {
   FACTURA_VACIA,
@@ -118,13 +119,14 @@ export function FormularioDeReemplazar({
 
   const numero = numeroParaElMotivo(factura.puntoDeVenta, factura.numero);
   const motivo = motivoDelReemplazo(motivoEscrito, numero, textos.motivoPorDefecto);
-  const pedido = armarElPedidoDeReemplazo(factura, renglones, motivo, !fijos);
+  const pedido = armarElPedidoDeReemplazo(factura, renglones, motivo, !fijos, cuentas.dato);
   const idsDelPedido =
     que.tipo === "COMPRA"
       ? { recepcionId: que.recepcionId, facturaVigenteVistaId: que.facturaVigenteVistaId }
       : { comprobanteId: que.comprobanteId };
 
   const { estado } = envio;
+  const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
   const editable = !envio.enCurso && !incierto && !hecho;
@@ -181,11 +183,12 @@ export function FormularioDeReemplazar({
         factura={factura}
         alCambiar={(nueva) => {
           setFactura(nueva);
-          editado();
+          if (nueva.motivo === factura.motivo) editado();
         }}
         renglones={renglones}
         cotizados={SIN_COTIZADOS}
         cuentas={cuentas.dato}
+        pideElMotivo={pideElMotivo}
         pideCuit={false}
         textos={textos.factura}
         hoy={hoy}
@@ -225,7 +228,9 @@ export function FormularioDeReemplazar({
         </Aviso>
       ) : null}
 
-      {estado.tipo === "rechazado" ? <ErrorDelDetalle error={estado.rechazo} /> : null}
+      {estado.tipo === "rechazado" && !pideElMotivo ? (
+        <ErrorDelDetalle error={estado.rechazo} />
+      ) : null}
       {estado.tipo !== "rechazado" && cuentas.error !== null ? (
         <ErrorDelDetalle error={cuentas.error} />
       ) : null}

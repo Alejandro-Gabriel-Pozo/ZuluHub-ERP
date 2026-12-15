@@ -113,6 +113,10 @@ describe("modelo de «Mesas»", () => {
     expect(armarElFormularioDeMesa(mesa(), true, salon).puedeGuardar).toBe(true);
   });
 
+  it("la marca de obligatorio es el texto ya aprobado, sin los paréntesis que le pone el campo (H10)", () => {
+    expect(armarElFormularioDeMesa(null, true, salon).obligatorio).toBe("obligatorio");
+  });
+
   it("editar abre con los datos de la mesa; una nueva, vacía con Redonda y Chica", () => {
     const e = armarElFormularioDeMesa(mesa(), true, salon);
     expect([

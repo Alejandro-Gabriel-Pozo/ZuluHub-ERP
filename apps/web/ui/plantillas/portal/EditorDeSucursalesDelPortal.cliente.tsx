@@ -11,7 +11,7 @@ export type PropsDelEditorDeSucursales = Readonly<{
   textos: PortalArmado["formulario"]["sucursales"];
   filas: readonly FilaDeSucursal[];
   alCambiar: (filas: readonly FilaDeSucursal[]) => void;
-  /** Con la A se edita la tarjeta de cada sucursal; con la B, su zona sobre la imagen. */
+  /** Con la A se edita la tarjeta de cada sucursal; con la B, cada una es una fila corta (nombre y mostrar u ocultar) y su zona se acomoda en la vista previa. */
   variante: string;
   apagado: boolean;
 }>;
@@ -44,9 +44,9 @@ const movida = (
 };
 
 /**
- * Las sucursales del portal (maqueta `portal-de-la-empresa.html`): con la A, la tarjeta de cada una (nombre, teléfono, foto, orden, mostrar u ocultar); con la B, su zona sobre la imagen
- * (izquierda, arriba, ancho y alto en %, con coma decimal). Una sucursal sin carta en línea solo dice «Fuera de línea»: no tiene tarjeta ni zona. Todo lo que se escribe viaja con el formulario;
- * qué es un porcentaje, un teléfono o una dirección válidos lo decide el servidor. Sin permiso todo sale apagado.
+ * Las sucursales del portal (maqueta `portal-de-la-empresa.html`, propuesta aprobada el 12/12/2026): con la A, la tarjeta de cada una (nombre, teléfono, foto, orden, mostrar u ocultar); con la B, una fila corta por sucursal
+ * (nombre y mostrar u ocultar): su zona se mueve y se redimensiona en la vista previa y no se escribe. Una sucursal sin carta en línea solo dice «Fuera de línea»: no tiene tarjeta ni zona. Todo lo que se escribe viaja
+ * con el formulario; qué es un teléfono o una dirección válidos lo decide el servidor. Sin permiso todo sale apagado.
  */
 export function EditorDeSucursalesDelPortal({
   textos,
@@ -56,145 +56,108 @@ export function EditorDeSucursalesDelPortal({
   apagado,
 }: PropsDelEditorDeSucursales) {
   const conZonas = variante === "B";
+  const alternarDe = (fila: FilaDeSucursal) => () => {
+    alCambiar(
+      conCambio(
+        filas,
+        fila.sucursalId,
+        conZonas ? { zonaVisible: !fila.zonaVisible } : { tarjetaVisible: !fila.tarjetaVisible },
+      ),
+    );
+  };
+  if (conZonas) {
+    return (
+      <ul className={estilos["filas"]}>
+        {filas.map((fila) => (
+          <li key={fila.sucursalId} className={estilos["fila"]}>
+            <span className={estilos["nombreDeFila"]}>{fila.nombre}</span>
+            {!fila.enLinea ? (
+              <span>{textos.fueraDeLinea}</span>
+            ) : (
+              <>
+                {fila.zonaVisible ? null : <span>{textos.oculto}</span>}
+                <Boton variante="secundaria" deshabilitado={apagado} alTocar={alternarDe(fila)}>
+                  {fila.zonaVisible ? textos.ocultar : textos.volverAMostrar}
+                </Boton>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    );
+  }
   return (
     <Pila separacion={3}>
-      {filas.map((fila, i) => {
-        const visible = conZonas ? fila.zonaVisible : fila.tarjetaVisible;
-        const alternar = () => {
-          alCambiar(
-            conCambio(
-              filas,
-              fila.sucursalId,
-              conZonas
-                ? { zonaVisible: !fila.zonaVisible }
-                : { tarjetaVisible: !fila.tarjetaVisible },
-            ),
-          );
-        };
-        return (
-          <fieldset key={fila.sucursalId} className={estilos["grupo"]}>
-            <legend className={estilos["leyenda"]}>{fila.nombre}</legend>
-            {!fila.enLinea ? (
-              <p>{textos.fueraDeLinea}</p>
-            ) : (
-              <Pila separacion={2}>
-                {conZonas ? (
-                  <>
-                    <Campo
-                      dato="izquierda-de-la-zona-del-portal"
-                      etiqueta={textos.izquierda}
-                      valor={fila.zonaX}
-                      alCambiar={(valor) => {
-                        alCambiar(conCambio(filas, fila.sucursalId, { zonaX: valor }));
-                      }}
-                      inputMode="decimal"
-                      autoComplete="off"
-                      deshabilitado={apagado}
-                    />
-                    <Campo
-                      dato="arriba-de-la-zona-del-portal"
-                      etiqueta={textos.arriba}
-                      valor={fila.zonaY}
-                      alCambiar={(valor) => {
-                        alCambiar(conCambio(filas, fila.sucursalId, { zonaY: valor }));
-                      }}
-                      inputMode="decimal"
-                      autoComplete="off"
-                      deshabilitado={apagado}
-                    />
-                    <Campo
-                      dato="ancho-de-la-zona-del-portal"
-                      etiqueta={textos.ancho}
-                      valor={fila.zonaAncho}
-                      alCambiar={(valor) => {
-                        alCambiar(conCambio(filas, fila.sucursalId, { zonaAncho: valor }));
-                      }}
-                      inputMode="decimal"
-                      autoComplete="off"
-                      deshabilitado={apagado}
-                    />
-                    <Campo
-                      dato="alto-de-la-zona-del-portal"
-                      etiqueta={textos.alto}
-                      valor={fila.zonaAlto}
-                      alCambiar={(valor) => {
-                        alCambiar(conCambio(filas, fila.sucursalId, { zonaAlto: valor }));
-                      }}
-                      inputMode="decimal"
-                      autoComplete="off"
-                      deshabilitado={apagado}
-                    />
-                  </>
-                ) : (
-                  <>
-                    <Campo
-                      dato="nombre-de-la-tarjeta-del-portal"
-                      etiqueta={textos.nombre}
-                      valor={fila.tarjetaNombre}
-                      alCambiar={(valor) => {
-                        alCambiar(conCambio(filas, fila.sucursalId, { tarjetaNombre: valor }));
-                      }}
-                      autoComplete="off"
-                      deshabilitado={apagado}
-                    />
-                    <Campo
-                      dato="telefono-de-la-tarjeta-del-portal"
-                      etiqueta={textos.telefono}
-                      valor={fila.tarjetaTelefono}
-                      alCambiar={(valor) => {
-                        alCambiar(conCambio(filas, fila.sucursalId, { tarjetaTelefono: valor }));
-                      }}
-                      tipo="tel"
-                      inputMode="numeric"
-                      autoComplete="off"
-                      deshabilitado={apagado}
-                    />
-                    <Campo
-                      dato="foto-de-la-tarjeta-del-portal"
-                      etiqueta={textos.foto}
-                      valor={fila.tarjetaFoto}
-                      alCambiar={(valor) => {
-                        alCambiar(conCambio(filas, fila.sucursalId, { tarjetaFoto: valor }));
-                      }}
-                      autoComplete="off"
-                      autoCapitalize="off"
-                      deshabilitado={apagado}
-                    />
-                  </>
-                )}
-                {visible ? null : <p>{textos.oculto}</p>}
-                <Pila separacion={2}>
-                  <Boton variante="secundaria" deshabilitado={apagado} alTocar={alternar}>
-                    {visible ? textos.ocultar : textos.volverAMostrar}
-                  </Boton>
-                  {conZonas ? null : (
-                    <>
-                      <Boton
-                        variante="secundaria"
-                        deshabilitado={apagado || vecinaEnLinea(filas, i, -1) === -1}
-                        alTocar={() => {
-                          alCambiar(movida(filas, i, -1));
-                        }}
-                      >
-                        {fila.subir}
-                      </Boton>
-                      <Boton
-                        variante="secundaria"
-                        deshabilitado={apagado || vecinaEnLinea(filas, i, 1) === -1}
-                        alTocar={() => {
-                          alCambiar(movida(filas, i, 1));
-                        }}
-                      >
-                        {fila.bajar}
-                      </Boton>
-                    </>
-                  )}
-                </Pila>
-              </Pila>
-            )}
-          </fieldset>
-        );
-      })}
+      {filas.map((fila, i) => (
+        <fieldset key={fila.sucursalId} className={estilos["grupo"]}>
+          <legend className={estilos["leyenda"]}>{fila.nombre}</legend>
+          {!fila.enLinea ? (
+            <p>{textos.fueraDeLinea}</p>
+          ) : (
+            <Pila separacion={2}>
+              <div className={estilos["dosColumnas"]}>
+                <Campo
+                  dato="nombre-de-la-tarjeta-del-portal"
+                  etiqueta={textos.nombre}
+                  valor={fila.tarjetaNombre}
+                  alCambiar={(valor) => {
+                    alCambiar(conCambio(filas, fila.sucursalId, { tarjetaNombre: valor }));
+                  }}
+                  autoComplete="off"
+                  deshabilitado={apagado}
+                />
+                <Campo
+                  dato="telefono-de-la-tarjeta-del-portal"
+                  etiqueta={textos.telefono}
+                  valor={fila.tarjetaTelefono}
+                  alCambiar={(valor) => {
+                    alCambiar(conCambio(filas, fila.sucursalId, { tarjetaTelefono: valor }));
+                  }}
+                  tipo="tel"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  deshabilitado={apagado}
+                />
+              </div>
+              <Campo
+                dato="foto-de-la-tarjeta-del-portal"
+                etiqueta={textos.foto}
+                valor={fila.tarjetaFoto}
+                alCambiar={(valor) => {
+                  alCambiar(conCambio(filas, fila.sucursalId, { tarjetaFoto: valor }));
+                }}
+                autoComplete="off"
+                autoCapitalize="off"
+                deshabilitado={apagado}
+              />
+              {fila.tarjetaVisible ? null : <p>{textos.oculto}</p>}
+              <div className={estilos["botones"]}>
+                <Boton variante="secundaria" deshabilitado={apagado} alTocar={alternarDe(fila)}>
+                  {fila.tarjetaVisible ? textos.ocultar : textos.volverAMostrar}
+                </Boton>
+                <Boton
+                  variante="secundaria"
+                  deshabilitado={apagado || vecinaEnLinea(filas, i, -1) === -1}
+                  alTocar={() => {
+                    alCambiar(movida(filas, i, -1));
+                  }}
+                >
+                  {fila.subir}
+                </Boton>
+                <Boton
+                  variante="secundaria"
+                  deshabilitado={apagado || vecinaEnLinea(filas, i, 1) === -1}
+                  alTocar={() => {
+                    alCambiar(movida(filas, i, 1));
+                  }}
+                >
+                  {fila.bajar}
+                </Boton>
+              </div>
+            </Pila>
+          )}
+        </fieldset>
+      ))}
     </Pila>
   );
 }

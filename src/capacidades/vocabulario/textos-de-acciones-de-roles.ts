@@ -1,4 +1,7 @@
-import type { FuenteDeTexto, UsosDeTexto } from "./uso-y-fuente-de-texto";
+import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
+import { TEXTOS_DE_ACCIONES_DE_ARMADOS } from "./textos-de-acciones-de-armados";
+import { TEXTOS_DE_ACCIONES_DE_ESTADIAS } from "./textos-de-acciones-de-estadias";
+import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 
 /**
  * Los nombres que ve el gerente para cada acción del catálogo de módulos, en las casillas de la pantalla «Roles» (prefijo `roles.accion.<id de la acción>`). Una acción, un nombre: el id es el de
@@ -10,29 +13,24 @@ import type { FuenteDeTexto, UsosDeTexto } from "./uso-y-fuente-de-texto";
  */
 const FUENTE: FuenteDeTexto = { decision: "DEC-IDE-002" };
 const FUENTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-026" };
+/** Los nombres de los diez permisos de «Comprobantes de venta cargados» (CVC-2a): DEC-CVC-017 (aceptados por el orquestador, delegación fila 173, con las palabras de la maqueta v14). */
+const FUENTE_DE_VENTAS_CARGADAS: FuenteDeTexto = { decision: "DEC-CVC-017" };
 const FUENTE_DE_RUBROS_PARA_CAJA: FuenteDeTexto = { decision: "DEC-COM-054" };
+/** Los nombres de los diez permisos de Reservas (PR-1: tipos de habitación y habitaciones), con el patrón de mesas e impresoras: DEC-RES-016, aceptada por el orquestador (fila 173). */
+const FUENTE_DE_RESERVAS: FuenteDeTexto = { decision: "DEC-RES-016" };
+/** Los nombres de los tres permisos de bloqueos de habitación (Reservas): DEC-RES-033, por aceptar por el orquestador (delegación fila 173); las reglas de quién los tiene, DEC-RES-032. */
+const FUENTE_DE_BLOQUEOS: FuenteDeTexto = { decision: "DEC-RES-033" };
 /** El permiso de ajustar la imputación de un gasto y su etiqueta: los aprobó el dueño el 04/12/2026 (DEC-COM-035). */
 const FUENTE_DE_AJUSTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-035" };
 /** El permiso de ajustar el saldo de un proveedor y su etiqueta (el texto «Ajustar saldo» ya lo aprobó el dueño el 04/12/2026): DEC-COM-075. */
 const FUENTE_DE_AJUSTE_DE_SALDO: FuenteDeTexto = { decision: "DEC-COM-075" };
-const USO: UsosDeTexto = [
-  {
-    como: "FUNCION",
-    archivo: "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
-    nombre: "textoDeLaAccion",
-  },
-];
-
 /** Un nombre de acción con su uso y su fuente (los mismos para las 188; los de gastos traen la suya). */
 const nombre = (porDefecto: string, largoMaximo?: number, fuente: FuenteDeTexto = FUENTE) =>
-  ({
-    porDefecto,
-    usos: USO,
-    fuente,
-    ...(largoMaximo === undefined ? {} : { largoMaximo }),
-  }) as const;
+  nombreDeAccionDeRol(porDefecto, largoMaximo, fuente);
 
 export const TEXTOS_DE_ACCIONES_DE_ROLES = {
+  ...TEXTOS_DE_ACCIONES_DE_ESTADIAS,
+  ...TEXTOS_DE_ACCIONES_DE_ARMADOS,
   "roles.accion.usuarios.invitar": nombre("Invitar usuarios"),
   "roles.accion.usuarios.reenviar_invitacion": nombre("Reenviar una invitación"),
   "roles.accion.usuarios.apagar": nombre("Dar de baja a un usuario"),
@@ -155,6 +153,8 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   ),
   // «Devolver dinero de un cobro»: nombre aprobado con la maqueta de la devolución con medio (DT-26, dueño 26/11/2026; DEC-VEN-004).
   "roles.accion.devoluciones.registrar": nombre("Devolver dinero de un cobro"),
+  // Nombre aprobado por el dueño el 08/12/2026 (DEC-CAJ-118).
+  "roles.accion.ingresos_de_dinero.registrar": nombre("Registrar ingresos de dinero a la caja"),
   "roles.accion.jornadas.ver": nombre("Ver las jornadas"),
   "roles.accion.jornadas.iniciar_auditoria": nombre("Iniciar la auditoría del día"),
   "roles.accion.jornadas.cancelar_auditoria": nombre("Cancelar la auditoría del día"),
@@ -250,6 +250,99 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   ),
   "roles.accion.compras.corregir": nombre("Corregir una compra ya registrada"),
   "roles.accion.compras.exportar": nombre("Exportar las compras a Excel"),
+  // Comprobantes de venta cargados (CVC-2a): nombres con las palabras de la maqueta v14 (DEC-CVC-012) y de DEC-CVC-013, aceptados por el orquestador por delegación (fila 173).
+  "roles.accion.ventas_cargadas.ver": nombre(
+    "Ver los comprobantes de venta cargados",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.cargar": nombre(
+    "Cargar comprobantes de venta",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.completar": nombre(
+    "Completar los comprobantes pendientes",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.vincular_cobros": nombre(
+    "Vincular cobros a los comprobantes",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.corregir": nombre(
+    "Corregir los comprobantes cargados",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.anular": nombre(
+    "Anular los comprobantes cargados",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.importar": nombre(
+    "Importar comprobantes",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.exportar": nombre(
+    "Exportar los comprobantes cargados a Excel",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.administrar_conceptos": nombre(
+    "Administrar los conceptos",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.administrar_puntos_de_venta": nombre(
+    "Administrar los puntos de venta externos",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  // Reservas (PR-1): tipos de habitación y habitaciones, con el patrón de los nombres de mesas e impresoras (DEC-RES-016).
+  "roles.accion.tipos_de_habitacion.ver": nombre(
+    "Ver los tipos de habitación",
+    undefined,
+    FUENTE_DE_RESERVAS,
+  ),
+  "roles.accion.tipos_de_habitacion.crear": nombre(
+    "Crear tipos de habitación",
+    undefined,
+    FUENTE_DE_RESERVAS,
+  ),
+  "roles.accion.tipos_de_habitacion.editar": nombre(
+    "Editar tipos de habitación",
+    undefined,
+    FUENTE_DE_RESERVAS,
+  ),
+  "roles.accion.tipos_de_habitacion.desactivar": nombre(
+    "Desactivar tipos de habitación",
+    undefined,
+    FUENTE_DE_RESERVAS,
+  ),
+  "roles.accion.tipos_de_habitacion.reactivar": nombre(
+    "Reactivar tipos de habitación",
+    undefined,
+    FUENTE_DE_RESERVAS,
+  ),
+  "roles.accion.habitaciones.ver": nombre("Ver las habitaciones", undefined, FUENTE_DE_RESERVAS),
+  "roles.accion.habitaciones.crear": nombre("Crear habitaciones", undefined, FUENTE_DE_RESERVAS),
+  "roles.accion.habitaciones.editar": nombre("Editar habitaciones", undefined, FUENTE_DE_RESERVAS),
+  "roles.accion.habitaciones.dar_de_baja": nombre(
+    "Dar de baja habitaciones",
+    undefined,
+    FUENTE_DE_RESERVAS,
+  ),
+  "roles.accion.habitaciones.reactivar": nombre(
+    "Reactivar habitaciones",
+    undefined,
+    FUENTE_DE_RESERVAS,
+  ),
+  "roles.accion.bloqueos.ver": nombre("Ver los bloqueos", undefined, FUENTE_DE_BLOQUEOS),
+  "roles.accion.bloqueos.crear": nombre("Bloquear habitaciones", undefined, FUENTE_DE_BLOQUEOS),
+  "roles.accion.bloqueos.levantar": nombre("Levantar bloqueos", undefined, FUENTE_DE_BLOQUEOS),
   // Rubros de gasto (GS-1): etiqueta ACEPTADA por el orquestador (delegación del 15/11/2026, fila 173; es el nombre del permiso que el dueño aprobó el 03/12/2026).
   "roles.accion.rubros_de_gasto.administrar": nombre(
     "Administrar los rubros de gasto",

@@ -26,6 +26,8 @@ export const CLAVES_DE_ERRORES_DE_STOCK = {
   STOCK_VENCIMIENTO_PASADO: "stock.error.vencimiento_pasado",
   // Un lote que ya existe con otra fecha de vencimiento se rechaza con texto propio (DEC-STK-008).
   STOCK_LOTE_CON_OTRA_FECHA: "stock.error.lote_con_otra_fecha",
+  // Cobrar un producto que controla stock en una sucursal sin depósito «de venta» (DEC-STK-016): el motivo, para que se pueda corregir.
+  STOCK_SIN_DEPOSITO_DE_VENTA: "stock.error.sin_deposito_de_venta",
   STOCK_ACCION_NO_PERMITIDA: "stock.error.sin_permiso",
 } as const satisfies Record<string, ClaveDeTexto>;
 

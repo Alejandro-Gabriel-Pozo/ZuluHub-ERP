@@ -16,7 +16,7 @@ describe("el catálogo comercial de módulos", () => {
     expect(conCapacidad).toEqual([]);
   });
 
-  it("tiene catorce módulos (el de cuenta_corriente nació en_desarrollo, CC-1, y es disponible desde el 26/11/2026, CC-5; produccion es disponible desde el 25/11/2026, DEC-1050): administracion (obligatorio y disponible), facturacion (disponible, sin activar para nadie), catalogo, caja y ventas (disponibles desde el 15/11/2026, DEC-0463), compras (disponible desde E9-T12), vidriera (disponible desde el 20/11/2026, DEC-0826), comandas y salon (disponibles desde S-0r, 17/11/2026, Q-S0-3), cierre (disponible desde E3b), stock (disponible desde E5) y clientes (disponible y obligatorio desde E9-T4)", () => {
+  it("tiene dieciséis módulos (reservas nació en_desarrollo en el PR-1 de Reservas; el de venta_sin_emision nació en_desarrollo en CVC-2a y es disponible desde el 09/12/2026, DEC-CVC-043; el de cuenta_corriente nació en_desarrollo, CC-1, y es disponible desde el 26/11/2026, CC-5; produccion es disponible desde el 25/11/2026, DEC-1050): administracion (obligatorio y disponible), facturacion (disponible, sin activar para nadie), catalogo, caja y ventas (disponibles desde el 15/11/2026, DEC-0463), compras (disponible desde E9-T12), vidriera (disponible desde el 20/11/2026, DEC-0826), comandas y salon (disponibles desde S-0r, 17/11/2026, Q-S0-3), cierre (disponible desde E3b), stock (disponible desde E5) y clientes (disponible y obligatorio desde E9-T4)", () => {
     expect(CATALOGO_DE_MODULOS).toEqual({
       administracion: {
         estado: "disponible",
@@ -83,7 +83,7 @@ describe("el catálogo comercial de módulos", () => {
         requiere: ["administracion"],
         usaSiExiste: [],
         datosRequeridos: [],
-        implementadoPor: ["modulos/catalogo"],
+        implementadoPor: ["modulos/catalogo", "modulos/carta"],
         acciones: {
           "productos.ver": { capacidad: null, efecto: "LECTURA" },
           "productos.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
@@ -101,7 +101,7 @@ describe("el catálogo comercial de módulos", () => {
         requiere: ["catalogo"],
         usaSiExiste: [],
         datosRequeridos: [],
-        implementadoPor: ["modulos/catalogo"],
+        implementadoPor: ["modulos/catalogo", "modulos/carta"],
         acciones: {
           "vidrieras.ver": { capacidad: null, efecto: "LECTURA" },
           "vidrieras.marcar_disponibilidad": { capacidad: null, efecto: "CREA_AMPLIA" },
@@ -185,6 +185,7 @@ describe("el catálogo comercial de módulos", () => {
           "declaraciones_de_total.registrar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "salidas_de_dinero.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "devoluciones.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "ingresos_de_dinero.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
         },
       },
       cierre: {
@@ -359,29 +360,94 @@ describe("el catálogo comercial de módulos", () => {
           "transformaciones.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
         },
       },
+      venta_sin_emision: {
+        estado: "disponible",
+        obligatorio: false,
+        requiere: ["administracion", "clientes"],
+        usaSiExiste: [],
+        datosRequeridos: [],
+        implementadoPor: ["modulos/venta_sin_emision"],
+        acciones: {
+          "ventas_cargadas.ver": { capacidad: null, efecto: "LECTURA" },
+          "ventas_cargadas.cargar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "ventas_cargadas.completar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "ventas_cargadas.vincular_cobros": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "ventas_cargadas.corregir": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "ventas_cargadas.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "ventas_cargadas.importar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "ventas_cargadas.exportar": { capacidad: null, efecto: "LECTURA" },
+          "ventas_cargadas.administrar_conceptos": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "ventas_cargadas.administrar_puntos_de_venta": { capacidad: null, efecto: "CREA_AMPLIA" },
+        },
+      },
+      reservas: {
+        estado: "en_desarrollo",
+        obligatorio: false,
+        requiere: ["administracion"],
+        usaSiExiste: [],
+        datosRequeridos: [],
+        implementadoPor: ["modulos/reservas"],
+        acciones: {
+          "tipos_de_habitacion.ver": { capacidad: null, efecto: "LECTURA" },
+          "tipos_de_habitacion.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "tipos_de_habitacion.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "tipos_de_habitacion.desactivar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "tipos_de_habitacion.reactivar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "habitaciones.ver": { capacidad: null, efecto: "LECTURA" },
+          "habitaciones.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "habitaciones.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "habitaciones.dar_de_baja": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "habitaciones.reactivar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "bloqueos.ver": { capacidad: null, efecto: "LECTURA" },
+          "bloqueos.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "bloqueos.levantar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "estadias.ver": { capacidad: null, efecto: "LECTURA" },
+          "estadias.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "estadias.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "estadias.reprogramar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "estadias.registrar_entrada": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "estadias.cancelar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "estadias.registrar_salida": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "estadias.marcar_no_show": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "armados.ver": { capacidad: null, efecto: "LECTURA" },
+          "camas.ver": { capacidad: null, efecto: "LECTURA" },
+          "armados.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "armados.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "armados.desactivar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "armados.reactivar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "camas.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "camas.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "camas.desactivar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "camas.reactivar": { capacidad: null, efecto: "CREA_AMPLIA" },
+        },
+      },
     });
   });
 
-  it("catalogo y carta los implementa la misma carpeta y stock otra: dos carpetas para tres módulos", () => {
+  it("catalogo y carta (el módulo comercial «vidriera») comparten LAS MISMAS dos carpetas (separación de la carta, DEC-CAT-046: código propio, sin Tx propia) y stock tiene la suya sola", () => {
     const carpetas = ["catalogo", "vidriera", "stock"].map(
       (m) => CATALOGO_DE_MODULOS[m as "catalogo" | "vidriera" | "stock"].implementadoPor,
     );
-    expect(carpetas).toEqual([["modulos/catalogo"], ["modulos/catalogo"], ["modulos/stock"]]);
+    expect(carpetas).toEqual([
+      ["modulos/catalogo", "modulos/carta"],
+      ["modulos/catalogo", "modulos/carta"],
+      ["modulos/stock"],
+    ]);
   });
 
-  it("el catálogo tiene 45 acciones de catálogo, carta y stock (8 + 12 + 25), 40 de caja, cierre y ventas (25 + 4 + 11) y 51 de clientes y compras (9 + 42), sin repetir ninguna", () => {
+  it("el catálogo tiene 45 acciones de catálogo, carta y stock (8 + 12 + 25), 41 de caja, cierre y ventas (26 + 4 + 11) y 51 de clientes y compras (9 + 42), sin repetir ninguna", () => {
     const cuantas = (
       m: "catalogo" | "vidriera" | "stock" | "caja" | "cierre" | "ventas" | "clientes" | "compras",
     ) => Object.keys(CATALOGO_DE_MODULOS[m].acciones).length;
     expect([cuantas("catalogo"), cuantas("vidriera"), cuantas("stock")]).toEqual([8, 12, 25]);
-    expect([cuantas("caja"), cuantas("cierre"), cuantas("ventas")]).toEqual([25, 4, 11]);
+    expect([cuantas("caja"), cuantas("cierre"), cuantas("ventas")]).toEqual([26, 4, 11]);
     expect([cuantas("clientes"), cuantas("compras")]).toEqual([9, 42]);
     const todas = Object.values(CATALOGO_DE_MODULOS).flatMap((m) => Object.keys(m.acciones));
     // 30 de administración (18 de usuarios, sucursales, gerencia y permisos, 5 de roles propios y su asignación de H4b T4, y 7 de la configuración fiscal de H7 T5),
     // 9 de facturación (2 de H7, 6 de F5 y 1 de F7), 49 de catálogo, carta y stock (54 menos las 6 retiradas por las
     // decisiones 138 y 133 y `depositos.asignar_emisor`, que E5 retiró: el piloto no exige emisor, D156, más `costos.ver`
-    // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 35 de caja, cierre y ventas (E0-T1), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 16 de salón y comandas (E7), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 5 de cuenta corriente (CC-1, CC-2 y CC-5): 188 en total.
-    expect(todas).toHaveLength(30 + 9 + 45 + 40 + 51 + 16 + 5 + 5);
+    // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 35 de caja, cierre y ventas (E0-T1; una más del ingreso de dinero, PR-E1), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 16 de salón y comandas (E7), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 5 de cuenta corriente (CC-1, CC-2 y CC-5) y 13 de reservas (tipos de habitación y habitaciones, PR-1 de Reservas, y 3 de bloqueos).
+    expect(todas).toHaveLength(30 + 9 + 45 + 41 + 51 + 16 + 5 + 5 + 10 + 31);
     expect(new Set(todas).size).toBe(todas.length);
   });
 
@@ -516,7 +582,10 @@ function accionesPorEfecto(
  */
 const EFECTOS_DE_EMPRESA = {
   LECTURA: [
+    "armados.ver",
+    "bloqueos.ver",
     "cajas.ver",
+    "camas.ver",
     "comandas.ver",
     "compras.exportar",
     "comprobantes.ver",
@@ -527,8 +596,10 @@ const EFECTOS_DE_EMPRESA = {
     "cuenta_corriente.ver",
     "devoluciones_a_proveedor.ver",
     "diferencias_de_compra.ver",
+    "estadias.ver",
     "gastos.ver",
     "gerencia.ver_traspaso",
+    "habitaciones.ver",
     "impresoras.ver",
     "jornadas.ver",
     "lotes.ver",
@@ -547,16 +618,27 @@ const EFECTOS_DE_EMPRESA = {
     "stock.ver",
     "stock.verificar_saldos",
     "sucursales.ver",
+    "tipos_de_habitacion.ver",
     "transformaciones.ver",
     "usuarios.ver",
     "ventas.ver",
+    "ventas_cargadas.exportar",
+    "ventas_cargadas.ver",
     "vidrieras.ver",
   ],
   CREA_AMPLIA: [
+    "armados.crear",
+    "armados.editar",
+    "armados.reactivar",
     "articulos.controlar",
+    "bloqueos.crear",
+    "bloqueos.levantar",
     "cajas.crear",
     "cajas.editar",
     "cajas.reactivar",
+    "camas.crear",
+    "camas.editar",
+    "camas.reactivar",
     "certificados.gestionar",
     "comandas.enviar",
     "composiciones.editar",
@@ -583,13 +665,21 @@ const EFECTOS_DE_EMPRESA = {
     "devoluciones.registrar",
     "devoluciones_a_proveedor.registrar",
     "emisores.confirmar_regla",
+    "estadias.crear",
+    "estadias.editar",
+    "estadias.registrar_entrada",
+    "estadias.reprogramar",
     "gastos.ajustar_imputacion",
     "gastos.registrar",
     "gerencia.proponer_traspaso",
+    "habitaciones.crear",
+    "habitaciones.editar",
+    "habitaciones.reactivar",
     "impresiones.imprimir",
     "impresiones.reimprimir",
     "impresoras.crear",
     "impresoras.editar",
+    "ingresos_de_dinero.registrar",
     "lotes.controlar",
     "lotes.corregir",
     "lotes.reasignar",
@@ -636,11 +726,20 @@ const EFECTOS_DE_EMPRESA = {
     "sucursales.crear",
     "sucursales.editar",
     "sucursales.reactivar",
+    "tipos_de_habitacion.crear",
+    "tipos_de_habitacion.editar",
+    "tipos_de_habitacion.reactivar",
     "transformaciones.abrir",
     "usuarios.asignar_rol",
     "usuarios.asignar_sucursales",
     "usuarios.invitar",
     "variantes.editar",
+    "ventas_cargadas.administrar_conceptos",
+    "ventas_cargadas.administrar_puntos_de_venta",
+    "ventas_cargadas.cargar",
+    "ventas_cargadas.corregir",
+    "ventas_cargadas.importar",
+    "ventas_cargadas.vincular_cobros",
     "vidrieras.administrar_cuentas_de_imagen",
     "vidrieras.administrar_portal",
     "vidrieras.crear",
@@ -652,8 +751,10 @@ const EFECTOS_DE_EMPRESA = {
     "vidrieras.renovar_enlace",
   ],
   COMPLETA_CIERRA: [
+    "armados.desactivar",
     "articulos.dejar_de_controlar",
     "cajas.desactivar",
+    "camas.desactivar",
     "cobros.corregir_medio",
     "comprobantes.descartar",
     "comprobantes.emitir",
@@ -675,10 +776,14 @@ const EFECTOS_DE_EMPRESA = {
     "depositos.desactivar",
     "devoluciones_a_proveedor.anular",
     "diferencias_de_compra.resolver",
+    "estadias.cancelar",
+    "estadias.marcar_no_show",
+    "estadias.registrar_salida",
     "gastos.anular",
     "gerencia.aceptar_traspaso",
     "gerencia.cancelar_traspaso",
     "gerencia.rechazar_traspaso",
+    "habitaciones.dar_de_baja",
     "impresoras.desactivar",
     "jornadas.cancelar_auditoria",
     "jornadas.cerrar",
@@ -713,12 +818,15 @@ const EFECTOS_DE_EMPRESA = {
     "sucursales.desactivar",
     "tickets.cobrar",
     "tickets.corregir",
+    "tipos_de_habitacion.desactivar",
     "transformaciones.anular",
     "transformaciones.cancelar",
     "transformaciones.cerrar",
     "usuarios.apagar",
     "usuarios.reenviar_invitacion",
     "usuarios.revocar_invitacion",
+    "ventas_cargadas.anular",
+    "ventas_cargadas.completar",
     "vidrieras.retirar",
     "vidrieras.retirar_de_linea",
   ],

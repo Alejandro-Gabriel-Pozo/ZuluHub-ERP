@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-006",
+  "fecha": "2026-12-10",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una línea no se edita tampoco en su período ni en su encuadre: el disparador linea_validar_cambio suma las tres columnas a lo congelado, y la base impone la forma (linea_periodo_ck).",
+  "que_cambia": "Sin esto el período sería editable y una estadía ya cobrada podría cambiar de fechas. Aunque falle la aplicación, la base lo rechaza (linea_inmutable y linea_periodo_ck). Revertir: reversión 0165, que devuelve el disparador de 0055.",
+  "donde": "Brief PR-FIS-servicios-con-periodo-DISENO v1.1, §3.6; migraciones/0165_periodo_y_encuadre_en_el_renglon.sql; test/integracion/ventas-periodo-y-encuadre.test.ts"
+}

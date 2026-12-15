@@ -111,6 +111,7 @@ function leerOpciones(
     leidas.push({
       nombre: opcion.nombre,
       recargo: recargo.valor,
+      // Stryker disable next-line ConditionalExpression: poner `descripcion: undefined` en la opción leída no se ve: `mostrarGrupo` (que sí está cubierta) vuelve a omitir la clave cuando es indefinida.
       ...(opcion.descripcion === undefined ? {} : { descripcion: opcion.descripcion }),
     });
   }

@@ -17,26 +17,33 @@ import {
 // el servidor los vuelve a verificar al actuar; la factura, la nota y su clase las liga la página con `.bind`.
 export default async function PaginaDeLasNotas({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return pantallaDeOperacion({ titulo: "compras.notas.titulo" }, async ({ contexto }) => {
-    const notas = await cargarLasNotasDeLaFactura(contexto, id);
-    if (!notas.ok) return <ErrorDelDetalle error={notas.error} />;
-    const textos = textosDeNotas();
-    const pantalla = armarLaPantallaDeNotas(notas.dato, textos, await accionesDeLasNotas(contexto));
-    return conTitulo(
-      pantalla.titulo,
-      <PantallaDeNotas
-        pantalla={pantalla}
-        textos={textos}
-        accionesDeAnular={Object.fromEntries(
-          pantalla.filas.map((f) => [
-            f.id,
-            (f.clase === "NOTA_DE_CREDITO"
-              ? anularNotaDeCreditoAccion
-              : anularNotaDeDebitoAccion
-            ).bind(null, notas.dato.facturaId, f.id),
-          ]),
-        )}
-      />,
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.notas.titulo", actual: "facturas" },
+    async ({ contexto }) => {
+      const notas = await cargarLasNotasDeLaFactura(contexto, id);
+      if (!notas.ok) return <ErrorDelDetalle error={notas.error} />;
+      const textos = textosDeNotas();
+      const pantalla = armarLaPantallaDeNotas(
+        notas.dato,
+        textos,
+        await accionesDeLasNotas(contexto),
+      );
+      return conTitulo(
+        pantalla.titulo,
+        <PantallaDeNotas
+          pantalla={pantalla}
+          textos={textos}
+          accionesDeAnular={Object.fromEntries(
+            pantalla.filas.map((f) => [
+              f.id,
+              (f.clase === "NOTA_DE_CREDITO"
+                ? anularNotaDeCreditoAccion
+                : anularNotaDeDebitoAccion
+              ).bind(null, notas.dato.facturaId, f.id),
+            ]),
+          )}
+        />,
+      );
+    },
+  );
 }

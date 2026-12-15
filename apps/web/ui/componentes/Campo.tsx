@@ -16,7 +16,11 @@ export type PropsDeCampo = Readonly<{
   alSalir?: (() => void) | undefined;
   /** Con `tipo="date"`: la última fecha `aaaa-mm-dd` que ofrece el selector. Es ayuda, no validación (la regla es del servidor). */
   maximo?: string | undefined;
+  /** Con `tipo="date"`: la primera fecha `aaaa-mm-dd` que ofrece el selector. Es ayuda, no validación (la regla es del servidor). */
+  minimo?: string | undefined;
   autoComplete?: string | undefined;
+  /** Cuántos caracteres admite el navegador: el tope de la primitiva del dato (la regla vive allá, nunca un número escrito acá). Es ayuda, no validación (la regla es del servidor). */
+  largoMaximo?: number | undefined;
   /** `"off"` para códigos que distinguen mayúsculas: el teclado del celular no debe corregirlos ni capitalizarlos. */
   autoCapitalize?: "off" | undefined;
   inputMode?: "text" | "numeric" | "decimal" | "tel" | "email" | "search" | "url";
@@ -38,7 +42,9 @@ export function Campo({
   tipo = "text",
   alSalir,
   maximo,
+  minimo,
   autoComplete,
+  largoMaximo,
   autoCapitalize,
   inputMode,
   obligatorio,
@@ -61,8 +67,10 @@ export function Campo({
           className={estilos["entrada"]}
           type={tipo}
           max={maximo}
+          min={minimo}
           name={nombre}
           value={valor}
+          maxLength={largoMaximo}
           autoComplete={autoComplete}
           autoCapitalize={autoCapitalize}
           autoCorrect={autoCapitalize === "off" ? "off" : undefined}

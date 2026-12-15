@@ -21,30 +21,33 @@ export default async function PaginaDelDetalleDeFactura({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return pantallaDeOperacion({ titulo: "compras.factura.titulo_lista" }, async ({ contexto }) => {
-    const ficha = await cargarLaFichaDeFactura(contexto, id);
-    if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
-    const acciones = await accionesDeLaFactura(contexto);
-    return conTitulo(
-      nombreDeLaFacturaDeLaEmpresa(ficha.dato),
-      <PantallaDeDetalleDeFactura
-        ficha={ficha.dato}
-        textos={textosDeFacturas()}
-        sucursales={await cargarLasSucursalesConNombre(contexto)}
-        acciones={acciones}
-        tomarElCosto={tomarElCostoAccion}
-        anticipos={await anticiposDelComprobante(
-          contexto,
-          ficha.dato.comprobanteId,
-          `${RUTA_DE_FACTURAS}/${ficha.dato.comprobanteId}`,
-        )}
-        accionesDeAnular={Object.fromEntries(
-          ficha.dato.conciliaciones.map((c) => [
-            c.conciliacionId,
-            anularConciliacionAccion.bind(null, ficha.dato.comprobanteId, c.conciliacionId),
-          ]),
-        )}
-      />,
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.factura.titulo_lista", actual: "facturas" },
+    async ({ contexto }) => {
+      const ficha = await cargarLaFichaDeFactura(contexto, id);
+      if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
+      const acciones = await accionesDeLaFactura(contexto);
+      return conTitulo(
+        nombreDeLaFacturaDeLaEmpresa(ficha.dato),
+        <PantallaDeDetalleDeFactura
+          ficha={ficha.dato}
+          textos={textosDeFacturas()}
+          sucursales={await cargarLasSucursalesConNombre(contexto)}
+          acciones={acciones}
+          tomarElCosto={tomarElCostoAccion}
+          anticipos={await anticiposDelComprobante(
+            contexto,
+            ficha.dato.comprobanteId,
+            `${RUTA_DE_FACTURAS}/${ficha.dato.comprobanteId}`,
+          )}
+          accionesDeAnular={Object.fromEntries(
+            ficha.dato.conciliaciones.map((c) => [
+              c.conciliacionId,
+              anularConciliacionAccion.bind(null, ficha.dato.comprobanteId, c.conciliacionId),
+            ]),
+          )}
+        />,
+      );
+    },
+  );
 }

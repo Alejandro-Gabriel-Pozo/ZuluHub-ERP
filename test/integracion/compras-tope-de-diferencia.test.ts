@@ -329,6 +329,56 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
       ).toBe("CLAVE_REUTILIZADA");
     });
 
+    it("el reenvío tras el rechazo por falta de motivo (COM-02b) usa la MISMA clave: repetido seguido y a la vez deja UNA fila, y la misma clave con OTRO importe es CLAVE_REUTILIZADA", async () => {
+      const x = await montar();
+      const clave = nuevoId();
+      const numero = numeroUnico();
+      const motivo = "El papel está mal sumado";
+      const antes = await conteo(x);
+      // Sin motivo: rechazada antes de escribir, sin rastro y sin consumir la clave.
+      expect(codigo(await cargar(x, "3.00", { numero }, clave))).toBe(
+        "MOTIVO_DE_DIFERENCIA_REQUERIDO",
+      );
+      expect(diferenciaDeConteos(antes, await conteo(x))).toEqual({});
+      // Con motivo y la misma clave: entra, y repetirlo seguido es el mismo comprobante.
+      const primera = camino.id(
+        await cargar(x, "3.00", { numero, motivoDeLaDiferencia: motivo }, clave),
+      );
+      const segunda = camino.id(
+        await cargar(x, "3.00", { numero, motivoDeLaDiferencia: motivo }, clave),
+      );
+      expect(segunda).toBe(primera);
+      // La misma clave con otro importe es otro pedido: no se reutiliza.
+      expect(codigo(await cargar(x, "4.00", { numero, motivoDeLaDiferencia: motivo }, clave))).toBe(
+        "CLAVE_REUTILIZADA",
+      );
+
+      // A la vez: rechazada sin motivo y, con la misma clave, dos reenvíos simultáneos con motivo dejan UN comprobante.
+      const claveB = nuevoId();
+      const numeroB = numeroUnico();
+      const motivoB = "Otro motivo del mismo papel";
+      expect(codigo(await cargar(x, "3.00", { numero: numeroB }, claveB))).toBe(
+        "MOTIVO_DE_DIFERENCIA_REQUERIDO",
+      );
+      c.armarBarrera(2);
+      let resultados;
+      try {
+        resultados = await Promise.all([
+          cargar(x, "3.00", { numero: numeroB, motivoDeLaDiferencia: motivoB }, claveB),
+          cargar(x, "3.00", { numero: numeroB, motivoDeLaDiferencia: motivoB }, claveB),
+        ]);
+      } finally {
+        c.soltarBarrera();
+      }
+      const ids = new Set(resultados.flatMap((r) => (r.ok ? [camino.id(r)] : [])));
+      expect(ids.size).toBe(1);
+      const filas = await c.filas<{ n: string }>(
+        "select count(*)::text as n from comprobante_de_proveedor where empresa_id = $1 and motivo_de_diferencia_de_total = $2",
+        [x.m.e.empresa, motivoB],
+      );
+      expect(filas[0]?.n).toBe("1");
+    });
+
     it("el servidor decide: un pedido con tope, alícuotas o estado propios los ignora", async () => {
       const x = await montar();
       const r = await cargar(x, "3.00", {

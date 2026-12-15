@@ -1,4 +1,238 @@
 {
+  "roles.accion.estadias.ver": {
+    "porDefecto": "Ver las estadías",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-037"
+    }
+  },
+  "roles.accion.estadias.crear": {
+    "porDefecto": "Crear estadías",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-037"
+    }
+  },
+  "roles.accion.estadias.editar": {
+    "porDefecto": "Editar estadías",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-037"
+    }
+  },
+  "roles.accion.estadias.reprogramar": {
+    "porDefecto": "Reprogramar estadías",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-037"
+    }
+  },
+  "roles.accion.estadias.registrar_entrada": {
+    "porDefecto": "Registrar entradas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-037"
+    }
+  },
+  "roles.accion.estadias.cancelar": {
+    "porDefecto": "Cancelar estadías",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-037"
+    }
+  },
+  "roles.accion.estadias.registrar_salida": {
+    "porDefecto": "Registrar salidas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-037"
+    }
+  },
+  "roles.accion.estadias.marcar_no_show": {
+    "porDefecto": "Marcar que no se presentaron",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-037"
+    }
+  },
+  "roles.accion.armados.ver": {
+    "porDefecto": "Ver los armados",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-038"
+    }
+  },
+  "roles.accion.armados.crear": {
+    "porDefecto": "Crear armados",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-038"
+    }
+  },
+  "roles.accion.armados.editar": {
+    "porDefecto": "Editar armados",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-038"
+    }
+  },
+  "roles.accion.armados.desactivar": {
+    "porDefecto": "Desactivar armados",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-038"
+    }
+  },
+  "roles.accion.armados.reactivar": {
+    "porDefecto": "Reactivar armados",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-038"
+    }
+  },
+  "roles.accion.camas.ver": {
+    "porDefecto": "Ver las camas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-038"
+    }
+  },
+  "roles.accion.camas.crear": {
+    "porDefecto": "Crear camas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-038"
+    }
+  },
+  "roles.accion.camas.editar": {
+    "porDefecto": "Editar camas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-038"
+    }
+  },
+  "roles.accion.camas.desactivar": {
+    "porDefecto": "Desactivar camas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-038"
+    }
+  },
+  "roles.accion.camas.reactivar": {
+    "porDefecto": "Reactivar camas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-038"
+    }
+  },
   "roles.accion.usuarios.invitar": {
     "porDefecto": "Invitar usuarios",
     "usos": [
@@ -1417,6 +1651,19 @@
       "decision": "DEC-IDE-002"
     }
   },
+  "roles.accion.ingresos_de_dinero.registrar": {
+    "porDefecto": "Registrar ingresos de dinero a la caja",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
   "roles.accion.jornadas.ver": {
     "porDefecto": "Ver las jornadas",
     "usos": [
@@ -2392,6 +2639,305 @@
       "decision": "DEC-IDE-002"
     }
   },
+  "roles.accion.ventas_cargadas.ver": {
+    "porDefecto": "Ver los comprobantes de venta cargados",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-017"
+    }
+  },
+  "roles.accion.ventas_cargadas.cargar": {
+    "porDefecto": "Cargar comprobantes de venta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-017"
+    }
+  },
+  "roles.accion.ventas_cargadas.completar": {
+    "porDefecto": "Completar los comprobantes pendientes",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-017"
+    }
+  },
+  "roles.accion.ventas_cargadas.vincular_cobros": {
+    "porDefecto": "Vincular cobros a los comprobantes",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-017"
+    }
+  },
+  "roles.accion.ventas_cargadas.corregir": {
+    "porDefecto": "Corregir los comprobantes cargados",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-017"
+    }
+  },
+  "roles.accion.ventas_cargadas.anular": {
+    "porDefecto": "Anular los comprobantes cargados",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-017"
+    }
+  },
+  "roles.accion.ventas_cargadas.importar": {
+    "porDefecto": "Importar comprobantes",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-017"
+    }
+  },
+  "roles.accion.ventas_cargadas.exportar": {
+    "porDefecto": "Exportar los comprobantes cargados a Excel",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-017"
+    }
+  },
+  "roles.accion.ventas_cargadas.administrar_conceptos": {
+    "porDefecto": "Administrar los conceptos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-017"
+    }
+  },
+  "roles.accion.ventas_cargadas.administrar_puntos_de_venta": {
+    "porDefecto": "Administrar los puntos de venta externos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-017"
+    }
+  },
+  "roles.accion.tipos_de_habitacion.ver": {
+    "porDefecto": "Ver los tipos de habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-016"
+    }
+  },
+  "roles.accion.tipos_de_habitacion.crear": {
+    "porDefecto": "Crear tipos de habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-016"
+    }
+  },
+  "roles.accion.tipos_de_habitacion.editar": {
+    "porDefecto": "Editar tipos de habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-016"
+    }
+  },
+  "roles.accion.tipos_de_habitacion.desactivar": {
+    "porDefecto": "Desactivar tipos de habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-016"
+    }
+  },
+  "roles.accion.tipos_de_habitacion.reactivar": {
+    "porDefecto": "Reactivar tipos de habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-016"
+    }
+  },
+  "roles.accion.habitaciones.ver": {
+    "porDefecto": "Ver las habitaciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-016"
+    }
+  },
+  "roles.accion.habitaciones.crear": {
+    "porDefecto": "Crear habitaciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-016"
+    }
+  },
+  "roles.accion.habitaciones.editar": {
+    "porDefecto": "Editar habitaciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-016"
+    }
+  },
+  "roles.accion.habitaciones.dar_de_baja": {
+    "porDefecto": "Dar de baja habitaciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-016"
+    }
+  },
+  "roles.accion.habitaciones.reactivar": {
+    "porDefecto": "Reactivar habitaciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-016"
+    }
+  },
+  "roles.accion.bloqueos.ver": {
+    "porDefecto": "Ver los bloqueos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-033"
+    }
+  },
+  "roles.accion.bloqueos.crear": {
+    "porDefecto": "Bloquear habitaciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-033"
+    }
+  },
+  "roles.accion.bloqueos.levantar": {
+    "porDefecto": "Levantar bloqueos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-033"
+    }
+  },
   "roles.accion.rubros_de_gasto.administrar": {
     "porDefecto": "Administrar los rubros de gasto",
     "usos": [
@@ -2968,6 +3514,32 @@
     ],
     "fuente": {
       "decision": "DEC-IDE-002"
+    }
+  },
+  "roles.modulo.venta_sin_emision": {
+    "porDefecto": "Comprobantes de venta cargados",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "armarElFormularioDeRol"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-009"
+    }
+  },
+  "roles.modulo.reservas": {
+    "porDefecto": "Reservas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "armarElFormularioDeRol"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-010"
     }
   },
   "roles.historial.titulo": {

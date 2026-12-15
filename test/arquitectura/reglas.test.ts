@@ -1073,7 +1073,8 @@ describe("R-W0: el comando de arquitectura alcanza a apps y scripts", () => {
 /**
  * R-W9: sin metadatos estáticos globales en `apps/<app>/app/` ni en `apps/<app>/public/`. Previene que todas
  * las marcas compartan el mismo ícono, `robots.txt` o manifiesto (el plan de marca los resuelve por
- * host con la API de metadatos dinámica: `icon.tsx`, `robots.ts`, `manifest.ts`, que sí se permiten).
+ * host con la API de metadatos dinámica: `icon.tsx`, `robots.ts`, `manifest.ts`, que sí se permiten). Solo cuentan los ARCHIVOS: una
+ * carpeta con ese nombre es una ruta dinámica por host (`s/carta/robots.txt/route.ts`, DEC-CAT-050), que es lo que la regla pide.
  * Chequeo: la función se prueba con archivos de verdad en un árbol temporal y se aplica al repo real.
  */
 const METADATO_ESTATICO =
@@ -1089,7 +1090,9 @@ function metadatosEstaticosGlobales(raiz: string): string[] {
       if (!existsSync(base)) continue;
       for (const f of readdirSync(base, { recursive: true, encoding: "utf8" })) {
         const nombre = f.split(/[\\/]/).pop() ?? "";
-        if (METADATO_ESTATICO.test(nombre)) encontrados.push(`apps/${app.name}/${carpeta}/${f}`);
+        if (METADATO_ESTATICO.test(nombre) && statSync(join(base, f)).isFile()) {
+          encontrados.push(`apps/${app.name}/${carpeta}/${f}`);
+        }
       }
     }
   }
@@ -1140,8 +1143,20 @@ describe("R-W9: sin metadatos estáticos globales en apps", () => {
       "apps/web/app/s/neutra/page.tsx",
       "apps/web/public/logo.png",
       "apps/web/package.json",
+      "apps/web/app/s/carta/robots.txt/route.ts",
+      "apps/web/app/s/carta/sitemap.xml/route.ts",
     ]);
     expect(metadatosEstaticosGlobales(base)).toEqual([]);
+  });
+
+  it("violación inyectada: un archivo estático junto a la ruta dinámica con el mismo nombre sí cuenta", () => {
+    const base = arbol([
+      "apps/web/app/s/carta/robots.txt/route.ts",
+      "apps/web/app/s/carta/robots.txt/robots.txt",
+    ]);
+    expect(metadatosEstaticosGlobales(base)).toEqual([
+      "apps/web/app/s/carta/robots.txt/robots.txt",
+    ]);
   });
 });
 
@@ -1819,6 +1834,21 @@ describe("facturación F6: las consultas del facturador (spec H7 facturación §
     }
   });
 
+  it("una consulta de reservas importa la disponibilidad (R4-lite), pero ningún otro archivo del dominio", async () => {
+    const permitido = await violacionesDe({
+      "src/modulos/reservas/dominio/disponibilidad.ts": exporta,
+      "src/modulos/reservas/consultas/c.ts": importa("../dominio/disponibilidad"),
+    });
+    expect(permitido).not.toContain("consultas-sin-dominio");
+    for (const otro of ["disponibilidad-de-otra-cosa", "bloqueos", "habitaciones"]) {
+      const prohibido = await violacionesDe({
+        [`src/modulos/reservas/dominio/${otro}.ts`]: exporta,
+        "src/modulos/reservas/consultas/c.ts": importa(`../dominio/${otro}`),
+      });
+      expect(prohibido, otro).toContain("consultas-sin-dominio");
+    }
+  });
+
   it("una consulta de caja importa la anulación (e3 §3.10), pero ningún otro archivo del dominio ni la anulación de otro módulo", async () => {
     const permitido = await violacionesDe({
       "src/modulos/caja/dominio/anulacion.ts": exporta,
@@ -1929,6 +1959,20 @@ describe("facturación F8: el adaptador real de ARCA (spec H7 facturación §B.5
       }
     },
   );
+
+  it("el lector de planillas (src/adaptadores/xlsx) puede leer XML, y los módulos y otros adaptadores siguen sin poder (CVC-7a)", async () => {
+    const permitido = await violacionesDe({
+      "src/adaptadores/xlsx/lector-de-xlsx.ts": importa("fast-xml-parser"),
+    });
+    expect(permitido).not.toContain("arca-solo-en-su-adaptador");
+    for (const ruta of [
+      "src/modulos/venta_sin_emision/dominio/d.ts",
+      "src/adaptadores/correo/a.ts",
+    ]) {
+      const v = await violacionesDe({ [ruta]: importa("fast-xml-parser") });
+      expect(v, ruta).toContain("arca-solo-en-su-adaptador");
+    }
+  });
 
   it("también se ve el import de un archivo interno del paquete", async () => {
     const v = await violacionesDe({

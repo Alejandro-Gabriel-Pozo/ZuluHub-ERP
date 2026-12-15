@@ -2,6 +2,7 @@ import { useId, type MouseEvent } from "react";
 import type { TextosDeVidriera } from "../../../../../src/capacidades/experiencia/vidriera/textos";
 import type { VistaDeProducto } from "../../../../../src/capacidades/experiencia/vidriera/vista";
 import { FotoDeProducto } from "./FotoDeProducto.cliente";
+import { tarjetaSePuedeAbrir } from "./ItemDelLibro";
 import estilos from "./ItemDeVidriera.module.css";
 
 export type PropsDeItemDeVidriera = Readonly<{
@@ -34,7 +35,8 @@ export function ItemDeVidriera({ producto, textos, prioridad, alAbrir }: PropsDe
       !evento.ctrlKey &&
       !evento.shiftKey &&
       !evento.altKey;
-    if (alAbrir === undefined || evento.defaultPrevented || !comun) return;
+    if (alAbrir === undefined || evento.defaultPrevented || !comun || !tarjetaSePuedeAbrir())
+      return;
     evento.preventDefault();
     // Safari no enfoca un enlace al tocarlo: se enfoca acá para que el foco vuelva a este ítem al cerrar.
     evento.currentTarget.focus();

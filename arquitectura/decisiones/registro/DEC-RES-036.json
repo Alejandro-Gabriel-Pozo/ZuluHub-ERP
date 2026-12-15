@@ -1,0 +1,11 @@
+{
+  "id": "DEC-RES-036",
+  "fecha": "2026-12-12",
+  "quien": "padre",
+  "tipo": "SIN_DECISION",
+  "estado": "CONFIRMADA",
+  "decision": "Una ocupación de agenda de estadía cuenta como reservada y la de un bloqueo como no habilitada; hasta la 0173, sin bloqueo se toma como estadía.",
+  "que_cambia": "No cambia lo que ve el negocio hoy (todas las ocupaciones son bloqueos). Cuando R2 agregue la estadía a la agenda, el criterio se ajusta en un solo lugar.",
+  "donde": "src/modulos/reservas/dominio/disponibilidad.ts",
+  "motivo": "Es un criterio interno de lectura: no cambia ningún importe, permiso ni texto, y se revierte cambiando una condición."
+}

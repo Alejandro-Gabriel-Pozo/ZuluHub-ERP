@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-002",
+  "fecha": "2026-12-08",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Un ticket vinculado a un comprobante cargado sale de «Pendientes de facturar»; anular el comprobante lo devuelve. Todos los comprobantes cargados son de emisión externa.",
+  "que_cambia": "Un ticket ya facturado afuera no se vuelve a ofrecer para facturar. Revertir: quitar el descarte en la consulta de pendientes (el puerto ticketsConComprobanteCargado).",
+  "donde": "Respuesta del dueño (Q8) del 08/12/2026 (vía Padre); decisiones-del-dueno-2026-12.md del repositorio de docs; src/modulos/ventas/consultas/pendientes-de-facturar.ts"
+}

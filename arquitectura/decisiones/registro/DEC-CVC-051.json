@@ -1,0 +1,11 @@
+{
+  "id": "DEC-CVC-051",
+  "fecha": "2026-12-10",
+  "quien": "sesión",
+  "tipo": "SIN_DECISION",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: «Corregir» se ofrece solo en facturas A, B o C no anuladas; las notas y los tiques se anulan y se cargan de nuevo. El cobro lo conserva el servidor.",
+  "que_cambia": "Una nota no tiene botón «Corregir»: se anula y se carga otra. Revertir: precargar la factura que corrige la nota (hoy el detalle no trae su punto ni su saldo) y ampliar `sePuedeCorregir`.",
+  "donde": "CVC-3d-2b; ficha FICHA-CVC-3d §3 y DEC-CVC-020 (cobro CONSERVAR)",
+  "motivo": "Acota el alcance al caso común sin tocar dinero: el servidor recalcula y valida todo igual; los textos nuevos son los de la maqueta v14 (DEC-CVC-012, f18 y f19)."
+}

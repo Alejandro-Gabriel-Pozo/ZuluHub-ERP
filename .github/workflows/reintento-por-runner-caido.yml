@@ -8,7 +8,8 @@ name: Reintento por runner caído
 # Nunca con el intento 2 o más (un segundo intento caído lo ve una persona), nunca si algún job falló por otra causa (una prueba, el estático) y nunca si no hay un job fallido propio.
 # Sin código de nadie: este workflow no hace checkout ni ejecuta nada del pull request; solo consulta la API de GitHub con un token de permisos mínimos
 # (`actions: write` para reintentar, `checks: read` para leer las anotaciones de los jobs). Sin secretos.
-# Chequeo: `test/arquitectura/reintento-por-runner-caido.test.ts` (disparador, permisos mínimos, tope de un reintento, sin checkout y los dos mensajes).
+# El log de un job se lee con curl y sin escapes de terminal, nunca con `gh api` (que los rechaza y cortaba el script sin reintentar: visto el 10/12/2026 en la corrida 48597617750).
+# Chequeo: `test/arquitectura/reintento-por-runner-caido.test.ts` (disparador, permisos mínimos, tope de un reintento, sin checkout, los dos mensajes y la lectura del log sin escapes).
 
 on:
   # zizmor marca `workflow_run` como peligroso porque corre con permisos de escritura y suele usarse para ejecutar código de un pull request ajeno. Acá NO: no hay checkout ni ningún paso que ejecute algo del pull request, el token
@@ -49,7 +50,7 @@ jobs:
             exit 0
           fi
           for url in ${fallidos}; do
-            anotaciones="$(gh api "${url}/annotations" --jq '.[].message')"
+            anotaciones="$(gh api "${url}/annotations" --jq '.[].message | @json')"
             if grep -qF -e "The hosted runner lost communication" -e "received a shutdown signal" <<<"${anotaciones}"; then
               continue
             fi
@@ -60,7 +61,11 @@ jobs:
               echo "Un job fallido no fue por el runner ni por la preparación (${url}): no se reintenta."
               exit 0
             fi
-            registro="$(gh api "repos/${REPOSITORIO}/actions/jobs/${job}/logs" | tail -n 400)"
+            # El log trae secuencias de escape de color (apt, npm): `gh api` se niega a imprimirlas («the response contains terminal escape sequences») y el script moría sin reintentar nunca.
+            # Se baja con curl (sigue el redirect a la URL firmada sin reenviar el token) y se le sacan los escapes antes de buscar. Si falla la descarga, el script corta (`set -e`): no se reintenta.
+            registro="$(curl --fail --silent --show-error --location --max-time 60 \
+              -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
+              "${GITHUB_API_URL}/repos/${REPOSITORIO}/actions/jobs/${job}/logs" | tr -d '\033' | tail -n 400)"
             if ! grep -qF -e "Connection timed out" -e "Temporary failure in name resolution" -e "TLS handshake timeout" <<<"${registro}"; then
               echo "Un job fallido en la preparación no fue por la red (${url}): no se reintenta."
               exit 0

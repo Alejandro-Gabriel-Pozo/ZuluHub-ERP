@@ -21,12 +21,14 @@ import {
   crearRepositorioDeCertificados,
   crearRepositorioDeComprobantes,
   crearRepositorioDeDatosFiscales,
+  crearLecturaDelTope,
   crearRepositorioDeDomicilios,
   crearRepositorioDeEmisores,
   crearRepositorioDeIntentos,
   crearRepositorioDePuntosDeVenta,
   crearRepositorioDeSeries,
   type FiscalDb,
+  type TopesDb,
 } from "../../src/modulos/fiscal/publico";
 import { crearCasosDeUsoDeCierre, crearConsultasDeCierre } from "../../src/modulos/cierre/publico";
 import {
@@ -160,6 +162,7 @@ export async function montarVentas(
       ...tx,
       emisores: crearRepositorioDeEmisores(fiscal),
       domicilios: crearRepositorioDeDomicilios(fiscal),
+      topeDeConsumidorFinal: crearLecturaDelTope(tx.db.withTables<TopesDb>()),
       datosFiscales: crearRepositorioDeDatosFiscales(fiscal),
       puntosDeVenta: crearRepositorioDePuntosDeVenta(fiscal),
       series: crearRepositorioDeSeries(fiscal),

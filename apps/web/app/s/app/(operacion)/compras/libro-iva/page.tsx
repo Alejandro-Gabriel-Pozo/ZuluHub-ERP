@@ -17,19 +17,22 @@ export default async function PaginaDelLibroIva({
   const parametros = await searchParams;
   const desde = primero(parametros["desde"]);
   const hasta = primero(parametros["hasta"]);
-  return pantallaDeOperacion({ titulo: "compras.libro_iva.titulo" }, async ({ contexto }) => {
-    const libro =
-      desde === null || hasta === null
-        ? null
-        : await cargarElLibroDeLaPantalla(contexto, { desde, hasta });
-    if (libro !== null && !libro.ok) return <ErrorDelDetalle error={libro.error} />;
-    return (
-      <PantallaDelLibroIva
-        libro={libro === null ? null : libro.dato}
-        textos={textosDeCompras()}
-        desde={desde}
-        hasta={hasta}
-      />
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.libro_iva.titulo", actual: "libro-iva-compras" },
+    async ({ contexto }) => {
+      const libro =
+        desde === null || hasta === null
+          ? null
+          : await cargarElLibroDeLaPantalla(contexto, { desde, hasta });
+      if (libro !== null && !libro.ok) return <ErrorDelDetalle error={libro.error} />;
+      return (
+        <PantallaDelLibroIva
+          libro={libro === null ? null : libro.dato}
+          textos={textosDeCompras()}
+          desde={desde}
+          hasta={hasta}
+        />
+      );
+    },
+  );
 }

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-021",
+  "fecha": "2026-12-08",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Un ticket sale de «Pendientes de facturar» solo cuando TODOS sus cobros sin anular están vinculados a un comprobante cargado vigente; si falta alguno, o no tiene cobros, se sigue viendo.",
+  "que_cambia": "Ante la duda el ticket sigue pendiente (cierra por defecto). Supuesto S6 de Padre. Revertir: bastar con un cobro vinculado.",
+  "donde": "Pedido de Padre del 08/12/2026 (revisión de CVC-4a-1, S6); src/modulos/venta_sin_emision/persistencia/repositorio-de-vinculos.ts"
+}

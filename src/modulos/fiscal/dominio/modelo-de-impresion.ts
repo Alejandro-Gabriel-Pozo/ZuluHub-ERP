@@ -1,7 +1,6 @@
 import { cantidadATexto } from "../../../primitivas/cantidad/cantidad";
 import { porcentajeATexto } from "../../../primitivas/cantidad/porcentaje";
 import { importeATexto, type Importe } from "../../../primitivas/dinero/importe";
-import { precioUnitarioATexto } from "../../../primitivas/dinero/precio-unitario";
 import { cuitConGuiones, type Cuit } from "../../../primitivas/identificacion-fiscal/cuit";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
@@ -15,7 +14,7 @@ import {
   type TipoDeComprobante,
 } from "./comprobante-emitido";
 import type { ModoDePrecio } from "./calculo-de-renglones";
-import type { Ambiente, RenglonCalculado } from "./comprobante-nuevo";
+import type { Ambiente, PeriodoDeServicio, RenglonCalculado } from "./comprobante-nuevo";
 import { contactoImpreso, type ContactoCongelado, type ContactoImpreso } from "./contacto-impreso";
 import {
   sucursalImpresa,
@@ -33,6 +32,8 @@ import {
 import { urlDelQr, type ErrorDeQr } from "./qr-de-arca";
 import type { CondicionIva } from "./emisor";
 import type { DocumentoDelReceptor, Receptor } from "./receptor";
+import { conNetoEnLaA, precioUnitarioImpreso } from "./precio-neto-impreso";
+import { servicioSegunLaVersion, type ServicioImpreso } from "./servicio-impreso";
 import { transparenciaFiscal, type TransparenciaFiscalImpresa } from "./transparencia-fiscal";
 import {
   PRIMERA_VERSION_CON_CONTACTO,
@@ -45,21 +46,18 @@ import {
 } from "./versiones-de-representacion";
 
 /**
- * Modelo de impresión de un comprobante autorizado (spec H7 facturación §B.7): un valor puro, sin
- * HTML ni PDF, que la vista imprimible (y más adelante un PDF) solo dibuja. El golden es de este
- * modelo, no del PDF.
+ * Modelo de impresión de un comprobante autorizado (spec H7 facturación §B.7): un valor puro, sin HTML ni PDF, que la
+ * vista imprimible solo dibuja. El golden es de este modelo, no del PDF.
  *
- * - Bloque `marca` (nombre de fantasía, logo, color): lo único que viene de la marca. Los rótulos
- *   del bloque `fiscal` (tipo, letra, código, número, CAE) salen de acá y NO se pueden editar: una
- *   marca blanca no puede cambiar «Factura A» ni el CAE.
- * - Totales según la letra: A discrimina neto e IVA por alícuota; B muestra el total y el IVA
- *   CONTENIDO por alícuota (decisión 9 del dueño); C muestra solo el total.
- * - `versionDeRepresentacion` la sella el comprobante al nacer: reimprimir da lo mismo aunque el
- *   formato cambie después. Existen las versiones 1, 2 y 3 (ver `VERSIONES_SOPORTADAS`).
+ * - Bloque `marca` (nombre de fantasía, logo, color): lo único que viene de la marca. Los rótulos del bloque `fiscal`
+ *   (tipo, letra, código, número, CAE) salen de acá y NO se pueden editar: una marca blanca no cambia «Factura A» ni el CAE.
+ * - Totales según la letra: A discrimina neto e IVA por alícuota; B muestra el total y el IVA CONTENIDO por alícuota
+ *   (decisión 9 del dueño); C muestra solo el total.
+ * - `versionDeRepresentacion` la sella el comprobante al nacer: reimprimir da lo mismo aunque el formato cambie después
+ *   (`VERSIONES_SOPORTADAS`).
  * - Todo importe, cantidad y precio sale como texto decimal.
  *
- * NO VERIFICADO (preguntas C8 y C23 al contador): qué otras leyendas legales deben figurar. `leyendas`
- * trae la de homologación; el modelo admite más sin tocar la base.
+ * NO VERIFICADO (preguntas C8 y C23 al contador): qué otras leyendas legales deben figurar; `leyendas` trae la de homologación.
  */
 
 export { VERSION_DE_REPRESENTACION_ACTUAL } from "./versiones-de-representacion";
@@ -123,12 +121,13 @@ export type ComprobanteParaImprimir = Readonly<{
   contacto: ContactoCongelado;
   /** El nombre de la sucursal congelado al nacer el comprobante, NUNCA el de hoy (D-114); nulo si es anterior a 0022. */
   sucursalNombre: NombreDeSucursalCongelado;
+  /** El período y el vencimiento de pago guardados; `null` en un comprobante de productos. Se imprime desde la versión 5. */
+  servicio: PeriodoDeServicio | null;
 }>;
 
 /**
- * Una referencia de contexto de un renglón: un código del vocabulario del módulo que facturó (`tipo`, por
- * ejemplo `RESERVA_FOLIO`) y su texto copiado (`valor`), spec H7 facturación §B.10. Fiscal solo las lleva, no
- * las interpreta. Las plantillas reservan la línea con ella.
+ * Una referencia de contexto de un renglón: un código del vocabulario del módulo que facturó (`tipo`, por ejemplo `RESERVA_FOLIO`)
+ * y su texto copiado (`valor`), spec H7 facturación §B.10. Fiscal solo las lleva; las plantillas reservan la línea.
  */
 export type ReferenciaImpresa = Readonly<{ tipo: string; valor: string }>;
 
@@ -194,10 +193,12 @@ export type ModeloImpreso = Readonly<{
     leyendaDeCondicion?: string;
   }>;
   /**
-   * Versión 2 en adelante: si los precios unitarios de los renglones llevan el IVA incluido o van sin IVA. Lo guardó el
-   * comprobante; la C siempre es `IVA_INCLUIDO`. Sin rótulos: el texto del encabezado lo elige la vista. Ausente en la versión 1.
+   * Versión 2 en adelante: si los precios unitarios llevan el IVA incluido o van sin IVA. Lo guardó el comprobante; la C siempre es
+   * `IVA_INCLUIDO`. Sin rótulos: el encabezado lo elige la vista. Ausente en la versión 1.
    */
   modoDePrecio?: ModoDePrecio;
+  /** Versión 6 en adelante, solo en la A cargada con IVA incluido: el `precioUnitario` ya es neto; el importe sigue con IVA. */
+  precioUnitarioSinIva?: true;
   renglones: readonly Readonly<{
     descripcion: string;
     cantidad: string;
@@ -206,17 +207,12 @@ export type ModeloImpreso = Readonly<{
     descuento: string | null;
     alicuota: string | null;
     importe: string;
-    /**
-     * SIEMPRE vacío hoy: la fuente real (las referencias que el módulo de origen copia al emitir) llega con el
-     * tramo F12 (§B.10). Existe desde ya para que las plantillas reserven la línea sin que el formato cambie
-     * después; no entra en ningún cálculo ni en el QR.
-     */
+    /** SIEMPRE vacío hoy: la fuente real llega con el tramo F12 (§B.10); sin cálculo ni QR. */
     referencias: readonly ReferenciaImpresa[];
   }>[];
   totales: TotalesImpresos;
   /**
-   * Versión 2 en adelante y solo en la letra B con receptor consumidor final (factura, nota de crédito y de
-   * débito B). Ausente en la versión 1 y en todo lo demás.
+   * Versión 2 en adelante y solo en la letra B con receptor consumidor final. Ausente en la versión 1 y en todo lo demás.
    */
   transparenciaFiscal?: TransparenciaFiscalImpresa;
   /**
@@ -226,6 +222,8 @@ export type ModeloImpreso = Readonly<{
   contacto?: ContactoImpreso;
   /** Versión 2 en adelante y solo si el comprobante congeló el nombre de su sucursal (D-114), no el vigente. Sin rótulo. */
   sucursal?: SucursalImpresa;
+  /** Versión 5 en adelante y solo si el comprobante tiene período (factura o nota): el bloque de servicio, sin rótulos. */
+  servicio?: ServicioImpreso;
   /** Solo en notas: el comprobante que corrigen. */
   asociado: Readonly<{
     rotulo: string;
@@ -240,9 +238,8 @@ export type ModeloImpreso = Readonly<{
    */
   leyendas: readonly string[];
   /**
-   * Versión 2 en adelante: textos legales de la norma, tal cual, para dibujarlos como texto del comprobante y no como aviso.
-   * Hoy 0 o 1: la de crédito fiscal de la A a monotributista (`LEYENDA_DE_CREDITO_FISCAL_A_MONOTRIBUTISTA`). Ausente si no hay
-   * y en la versión 1. Separada de `leyendas` para que un texto legal no se muestre como aviso de pruebas.
+   * Versión 2 en adelante: textos legales de la norma, tal cual (hoy 0 o 1: la de crédito fiscal de la A a monotributista). Ausente
+   * si no hay y en la versión 1. Separada de `leyendas` para que un texto legal no se muestre como aviso de pruebas.
    */
   leyendasLegales?: readonly string[];
 }>;
@@ -326,6 +323,7 @@ export function modeloDeImpresion(
     comprobante.versionDeRepresentacion >= PRIMERA_VERSION_CON_SUCURSAL
       ? sucursalImpresa(comprobante.sucursalNombre)
       : null;
+  const conNeto = conNetoEnLaA(comprobante, letra);
   const conModoDePrecio = comprobante.versionDeRepresentacion >= PRIMERA_VERSION_CON_MODO_DE_PRECIO;
   const leyendaDeCredito = conTextosLegales
     ? leyendaDeCreditoFiscal(letra, comprobante.receptor.condicionIva)
@@ -370,11 +368,12 @@ export function modeloDeImpresion(
       ...(leyendaDeCondicion === null ? {} : { leyendaDeCondicion }),
     },
     ...(conModoDePrecio ? { modoDePrecio: comprobante.modoDePrecio } : {}),
+    ...(conNeto ? { precioUnitarioSinIva: true as const } : {}),
     renglones: comprobante.renglones.map((r) => ({
       descripcion: r.descripcion,
       cantidad: cantidadATexto(r.cantidad),
       ...unidadSegunLaVersion(comprobante.versionDeRepresentacion, r.unidad),
-      precioUnitario: precioUnitarioATexto(r.precioUnitario),
+      precioUnitario: precioUnitarioImpreso(r, conNeto),
       descuento: r.descuento === null ? null : porcentajeATexto(r.descuento),
       alicuota: r.alicuota,
       importe: importeATexto(r.importe),
@@ -384,6 +383,7 @@ export function modeloDeImpresion(
     ...(bloqueDeTransparencia === null ? {} : { transparenciaFiscal: bloqueDeTransparencia }),
     ...(contacto === null ? {} : { contacto }),
     ...(sucursal === null ? {} : { sucursal }),
+    ...servicioSegunLaVersion(comprobante.versionDeRepresentacion, comprobante.servicio),
     asociado:
       asociado === null
         ? null

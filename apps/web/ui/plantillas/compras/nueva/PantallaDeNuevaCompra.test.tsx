@@ -303,6 +303,55 @@ describe("Nueva compra: lo que se ve y lo que calcula el servidor", () => {
   });
 });
 
+describe("Nueva compra: la fecha del remito", () => {
+  it("nace en blanco (sin remito); al escribir el número propone hoy, y al borrarlo vuelve a quedar en blanco", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    const fecha = page.getByLabelText("Fecha del remito");
+    await expect.element(fecha).toHaveValue("");
+    await userEvent.type(page.getByLabelText("Número"), "7842");
+    await expect.element(fecha).toHaveValue("2026-10-11");
+    await userEvent.clear(page.getByLabelText("Número"));
+    await expect.element(fecha).toHaveValue("");
+  });
+
+  it("una fecha escrita por la persona no se pisa ni se borra", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    await userEvent.fill(page.getByLabelText("Fecha del remito"), "2026-11-05");
+    await userEvent.type(page.getByLabelText("Número"), "7842");
+    await expect.element(page.getByLabelText("Fecha del remito")).toHaveValue("2026-11-05");
+    await userEvent.clear(page.getByLabelText("Número"));
+    await expect.element(page.getByLabelText("Fecha del remito")).toHaveValue("2026-11-05");
+  });
+
+  it("H10: con el número escrito y la fecha borrada «Comprar y recibir» queda apagado; con la fecha puesta, se enciende", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    await cargarLaCompra();
+    await expect.element(boton("Comprar y recibir")).toBeEnabled();
+    await userEvent.type(page.getByLabelText("Número"), "7842");
+    await expect.element(boton("Comprar y recibir")).toBeDisabled();
+    await userEvent.type(page.getByLabelText("Punto de venta"), "2");
+    await expect.element(boton("Comprar y recibir")).toBeEnabled();
+    await userEvent.clear(page.getByLabelText("Fecha del remito"));
+    await expect.element(boton("Comprar y recibir")).toBeDisabled();
+    await userEvent.fill(page.getByLabelText("Fecha del remito"), "2026-11-05");
+    await expect.element(boton("Comprar y recibir")).toBeEnabled();
+  });
+
+  it("sin escribir ningún remito, la compra sale sin remito (ni fecha suelta)", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    await cargarLaCompra();
+    tocar(boton("Comprar y recibir"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    expect(servidor.pedidos[0]).toMatchObject({
+      remito: { puntoDeVenta: "", numero: "", fecha: "" },
+    });
+  });
+});
+
 describe("Nueva compra: el envío", () => {
   it("manda UNA clave, el proveedor, los renglones y el remito como texto, y abre la ficha de la compra; sin empresa, persona ni sucursal", async () => {
     const servidor = servidorFalso();
@@ -397,6 +446,7 @@ describe("Nueva compra: el envío", () => {
     await expect.element(page.getByText("Ese remito ya está cargado")).toBeVisible();
     expect(irA).not.toHaveBeenCalled();
     expect(document.body.textContent).not.toContain("COMPRAS_REMITO_REPETIDO");
+    await userEvent.type(page.getByLabelText("Punto de venta"), "2");
     await userEvent.type(page.getByLabelText("Número"), "1");
     tocar(boton("Comprar y recibir"));
     await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));
@@ -445,6 +495,22 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
               totalSegunFactura: (factura as { totalSegunFactura: string }).totalSegunFactura,
               totalCoincide:
                 (factura as { totalSegunFactura: string }).totalSegunFactura === "26620.00",
+              // El servidor cuenta: igual al calculado no hay diferencia; hasta $ 1 es redondeo; más, fuera del tope.
+              diferenciaDelTotal: {
+                estado:
+                  Math.abs(
+                    Number((factura as { totalSegunFactura: string }).totalSegunFactura) - 26620,
+                  ) === 0
+                    ? "IGUAL"
+                    : Math.abs(
+                          Number((factura as { totalSegunFactura: string }).totalSegunFactura) -
+                            26620,
+                        ) <= 1
+                      ? "REDONDEO"
+                      : "FUERA_DEL_TOPE",
+                diferencia: "0.00",
+                tope: "1.00",
+              },
             },
           });
         },
@@ -539,6 +605,83 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
       lineas: [{ renglon: 1, cantidadFacturada: "2", precioNeto: "11000.00", alicuota: "21" }],
     });
     expect(Object.keys(pedido.factura).sort()).not.toContain("pago");
+  });
+
+  describe("el motivo de la diferencia (COM-02b)", () => {
+    const REQUERIDO = {
+      codigo: "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO",
+      clave: "compras.error.motivo_de_diferencia_requerido",
+      presentacion: "AVISO",
+    } as const;
+    const TEXTO_DEL_REQUERIDO =
+      "La diferencia con el total de la factura es mayor que la permitida. Escribí el motivo.";
+    const MOTIVO = "El proveedor redondeó el total a mano";
+    const campo = () => page.getByLabelText("Motivo de la diferencia");
+
+    it("dentro del tope (hasta $ 1) no aparece el campo, sale el aviso de siempre y la factura va sin motivo", async () => {
+      const servidor = servidorFalso();
+      const { pantalla: p } = conFactura(servidor);
+      await render(p);
+      await cargarLaCompra("2", "11000");
+      await llenarElComprobante();
+      await userEvent.type(page.getByLabelText("Total según la factura"), "26620,50");
+      await expect.element(page.getByText("El total no coincide")).toBeVisible();
+      await expect.element(campo()).not.toBeInTheDocument();
+      tocar(boton("Comprar y recibir"));
+      await vi.waitFor(() => expect(servidor.pedidos.length).toBe(1));
+      expect(Object.keys((servidor.pedidos[0] as { factura: object }).factura)).not.toContain(
+        "motivoDeLaDiferencia",
+      );
+    });
+
+    it("fuera del tope aparece el campo; sin motivo el servidor rechaza y el texto aprobado queda debajo del campo sin perder lo escrito; con el motivo se carga", async () => {
+      const servidor = servidorFalso((n) =>
+        Promise.resolve(
+          n === 1
+            ? { ok: false, error: REQUERIDO }
+            : { ok: true, dato: { recepcionId: ID_COMPRA, yaExistia: false } },
+        ),
+      );
+      const { pantalla: p } = conFactura(servidor);
+      await render(p);
+      await cargarLaCompra("2", "11000");
+      await llenarElComprobante();
+      await userEvent.type(page.getByLabelText("Total según la factura"), "26000");
+      await expect.element(campo()).toBeVisible();
+      tocar(boton("Comprar y recibir"));
+      await expect.element(page.getByText(TEXTO_DEL_REQUERIDO)).toBeVisible();
+      expect(document.body.textContent?.split(TEXTO_DEL_REQUERIDO).length).toBe(2);
+      expect(document.body.textContent).not.toContain("MOTIVO_DE_DIFERENCIA_REQUERIDO");
+      expect((page.getByLabelText("Número").nth(1).element() as HTMLInputElement).value).toBe(
+        "1187",
+      );
+      await userEvent.fill(campo(), MOTIVO);
+      tocar(boton("Comprar y recibir"));
+      await vi.waitFor(() => expect(servidor.pedidos.length).toBe(2));
+      expect(servidor.pedidos[0]?.["factura"]).not.toHaveProperty("motivoDeLaDiferencia");
+      expect(servidor.pedidos[1]?.["factura"]).toMatchObject({ motivoDeLaDiferencia: MOTIVO });
+    });
+
+    it("si el total vuelve a quedar dentro del tope el campo desaparece y el motivo no viaja; al volver a pasarse no queda el motivo viejo", async () => {
+      const servidor = servidorFalso();
+      const { pantalla: p } = conFactura(servidor);
+      await render(p);
+      await cargarLaCompra("2", "11000");
+      await llenarElComprobante();
+      await userEvent.type(page.getByLabelText("Total según la factura"), "26000");
+      await userEvent.fill(campo(), MOTIVO);
+      await userEvent.fill(page.getByLabelText("Total según la factura"), "26620");
+      await expect.element(campo()).not.toBeInTheDocument();
+      await userEvent.fill(page.getByLabelText("Total según la factura"), "26000");
+      await expect.element(campo()).toBeVisible();
+      expect((campo().element() as HTMLTextAreaElement).value).toBe("");
+      await userEvent.fill(page.getByLabelText("Total según la factura"), "26620");
+      tocar(boton("Comprar y recibir"));
+      await vi.waitFor(() => expect(servidor.pedidos.length).toBe(1));
+      expect(Object.keys((servidor.pedidos[0] as { factura: object }).factura)).not.toContain(
+        "motivoDeLaDiferencia",
+      );
+    });
   });
 
   it("percepciones (PERCEP-1): un campo por tipo; sale la lista por tipo en el orden fijo; «otro tributo» sin descripción deja «Comprar y recibir» apagado y la descripción marcada", async () => {

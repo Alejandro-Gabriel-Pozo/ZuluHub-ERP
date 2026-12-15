@@ -18,3 +18,6 @@ export const rutaDeCobrarLaMesa = (mesaId: string): string =>
 /** «Cobrar» una cuenta hija de una mesa dividida (SAL-E2): la misma hoja de cobro, con la cuenta en la dirección; los ids viajan codificados. */
 export const rutaDeCobrarLaCuenta = (mesaId: string, cuentaId: string): string =>
   `${rutaDeCobrarLaMesa(mesaId)}?cuenta=${encodeURIComponent(cuentaId)}`;
+
+/** «Armar el salón» (etapa 2 del plano vivo): el editor del plano del gerente; se llega desde la lista de mesas. */
+export const RUTA_DEL_PLANO = `${RUTA_DEL_SALON}/plano`;

@@ -174,10 +174,10 @@ const INVARIANTES = [
         id: "I1-renombrar-una-carpeta",
         tipo: "alteracion",
         objetivo: "repo",
-        descripcion: "El módulo `empresas` se renombra a `reservas` con todo su contenido.",
+        descripcion: "El módulo `empresas` se renombra a `sin_clasificar` con todo su contenido.",
         esperado: {
           codigo: "ruta-sin-clase",
-          archivo: "src/modulos/reservas/dominio/empresa.ts",
+          archivo: "src/modulos/sin_clasificar/dominio/empresa.ts",
           linea: 1,
         },
       },

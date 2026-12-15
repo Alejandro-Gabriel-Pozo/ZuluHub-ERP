@@ -15,6 +15,12 @@ import type { ErrorDePersistencia } from "../puertos/transacciones";
  */
 export const SIN_TEXTO_APROBADO = "SIN_TEXTO_APROBADO";
 
+/** Los errores de una tabla de traducción que todavía salen sin texto propio (lo que hay que preguntarle al dueño). */
+export const sinTexto = (tabla: Readonly<Record<string, unknown>>): readonly string[] =>
+  Object.entries(tabla)
+    .filter(([, codigo]) => codigo === SIN_TEXTO_APROBADO)
+    .map(([error]) => error);
+
 /** Los errores de negocio de generar el pedido de un certificado y de cargar el que devolvió ARCA (sin los del guard ni la base). */
 export type ErrorDeCertificado = Exclude<
   ErrorAlGenerarPedido | ErrorAlCargarCertificadoDeUso,

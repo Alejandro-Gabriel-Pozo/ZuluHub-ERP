@@ -1,0 +1,97 @@
+import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
+import type { EmpresaId, SucursalId } from "../../../primitivas/identificadores/marca";
+import type { Auditoria } from "../../../puertos/auditoria";
+import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
+import type { Transacciones } from "../../../puertos/transacciones";
+import type { LecturaDeEstados } from "../../empresas/publico";
+import type { RepositorioDeComprobantesCargados } from "../persistencia/repositorio-de-comprobantes";
+import type { LecturasDeComprobantes } from "../persistencia/lecturas-de-comprobantes";
+import type { LecturasDeControles } from "../persistencia/lecturas-de-controles";
+import type { LecturasParaCargar } from "../persistencia/lecturas-para-cargar";
+import type { RepositorioDeImportaciones } from "../persistencia/repositorio-de-importaciones";
+import type { RepositorioDeVinculos } from "../persistencia/repositorio-de-vinculos";
+import type { RepositorioDeConceptos } from "../persistencia/repositorio-de-conceptos";
+import type { RepositorioDePuntosExternos } from "../persistencia/repositorio-de-puntos";
+
+/**
+ * Lo que recibe el trabajo de una transacción de «Comprobantes de venta cargados» (ADR-004, G5): los repositorios de los puntos de venta externos y de los conceptos, la lectura de
+ * estados (la empresa opera), la auditoría y la autorización. La composición lo arma a partir de la conexión de la transacción; los casos de uso solo ven estas interfaces.
+ */
+export type TxDeVentaSinEmision = LecturaDeEstados &
+  Readonly<{
+    puntosExternos: RepositorioDePuntosExternos;
+    conceptosDeVentaCargada: RepositorioDeConceptos;
+    comprobantesCargados: RepositorioDeComprobantesCargados;
+    vinculosDeCobros: RepositorioDeVinculos;
+    /** Las importaciones de comprobantes de ARCA y sus lotes (CVC-7b). */
+    importaciones: RepositorioDeImportaciones;
+    /** Solo lectura: los controles de huecos, de facturas sin cobro vinculado, de diferencias contra la caja y de cobros para vincular (CVC-4a-2). */
+    lecturasDeControles: LecturasDeControles;
+    /** Solo lectura: la lista y el detalle de los comprobantes cargados (CVC-3b-1). */
+    lecturasDeComprobantes: LecturasDeComprobantes;
+    /** Solo lectura: lo que alimenta el formulario de carga manual (CVC-3c-1). */
+    lecturasParaCargar: LecturasParaCargar;
+    /** Las sucursales de la empresa, abiertas y cerradas (las del módulo de empresas: la composición pasa su repositorio, que ya cumple esto): de ellas y del alcance sale la UNA sucursal en la que se mira la lista. */
+    sucursales: Readonly<{
+      listar(
+        empresa: EmpresaId,
+      ): Promise<readonly Readonly<{ id: SucursalId; nombre: string; activa: boolean }>[]>;
+    }>;
+    puntosDelSistema: LecturaDePuntosDelSistema;
+    letrasDelEmisor: LecturaDeLetrasDelEmisor;
+    emisoresDeLaEmpresa: LecturaDeEmisores;
+    controlDelTope: ControlDelTopeDeConsumidorFinal;
+    auditoria: Auditoria;
+    /** Quién es el actor y qué módulos tiene la empresa, leído dentro de la transacción (sin caché). */
+    autorizacion: CargaDeAutorizacion;
+  }>;
+
+/**
+ * Lo que este módulo necesita saber de los puntos de venta del SISTEMA (los que emite el facturador) para no dar de alta ni reactivar un punto externo con un número que ya usa uno
+ * (DEC-CVC-014, «emitido o externo, nunca los dos»). Este módulo NO importa fiscal (§1b del brief): lo arma la composición, que ve los dos `publico.ts`, sobre la MISMA conexión de la
+ * transacción. Solo cuenta los puntos ACTIVOS del sistema (un punto del sistema desactivado no bloquea el número).
+ */
+export type LecturaDePuntosDelSistema = Readonly<{
+  existeActivo(empresa: EmpresaId, emisorId: string, numero: number): Promise<boolean>;
+}>;
+
+/**
+ * Qué letras puede emitir el emisor en una fecha (su condición frente al IVA confirmada y vigente ese día): responsable inscripto A y B; monotributo y exento, C. La regla vive en fiscal (una
+ * sola vez) y la arma la composición; `null` si el emisor no tiene datos fiscales confirmados vigentes a esa fecha (quien llama FALLA CERRADO: no supone ninguna letra).
+ */
+export type LecturaDeLetrasDelEmisor = Readonly<{
+  letrasPermitidas(
+    empresa: EmpresaId,
+    emisorId: string,
+    fecha: string,
+  ): Promise<readonly ("A" | "B" | "C")[] | null>;
+}>;
+
+/**
+ * El control del tope de la factura a consumidor final sin identificar (RG 5700/2025; versión vigente a la FECHA DEL COMPROBANTE): la regla de comparación vive en fiscal y la arma la
+ * composición. `SIN_TOPE`: ninguna versión rige esa fecha (quien llama FALLA CERRADO: no asume «sin tope»). Solo se consulta para una factura sin cliente ni documento del receptor.
+ */
+export type ControlDelTopeDeConsumidorFinal = Readonly<{
+  evaluar(
+    fecha: string,
+    totalEnCentavos: bigint,
+  ): Promise<"PERMITIDO" | "HAY_QUE_IDENTIFICAR" | "SIN_TOPE">;
+}>;
+
+/**
+ * Los emisores (CUIT) de la empresa para elegir en el alta de un punto de venta externo: solo lectura de lo que fiscal ya guarda (este módulo NO importa fiscal: lo arma la composición sobre la MISMA transacción).
+ * El primero es el principal. Cada uno trae solo su identificador, su CUIT, si es el principal y si está activo.
+ */
+export type LecturaDeEmisores = Readonly<{
+  listar(
+    empresa: EmpresaId,
+  ): Promise<
+    readonly Readonly<{ id: string; cuit: string; esPrincipal: boolean; activo: boolean }>[]
+  >;
+}>;
+
+export type DependenciasDeVentaSinEmision = Readonly<{
+  transacciones: Transacciones<TxDeVentaSinEmision>;
+  /** El catálogo y la matriz rol → acciones con los que el guard autoriza (los pasa la composición). */
+  reglas: ReglasDeEmpresa;
+}>;

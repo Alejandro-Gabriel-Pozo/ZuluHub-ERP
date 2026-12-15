@@ -12,6 +12,7 @@ import {
   impedimentosDeCaja,
   referenciaDelPar,
   type AjusteParaControles,
+  type DiferenciaParaControles,
   type CorreccionParaControles,
   type DatosParaLosControles,
   type SesionParaControles,
@@ -56,6 +57,7 @@ const vacio: DatosParaLosControles = {
   diferenciasDeTicket: [],
   correcciones: [],
   ajustes: [],
+  diferencias: [],
 };
 
 const porClave = (datos: DatosParaLosControles, clave: string) => {
@@ -89,8 +91,16 @@ const ajuste = (id: string, corrigeJornada = "2026-11-08"): AjusteParaControles 
   cuentaDeCobroId: null,
 });
 
+const diferencia = (id: string, jornadaCorregida = "2026-11-08"): DiferenciaParaControles => ({
+  id,
+  jornadaCorregida,
+  importe: v("-250.00"),
+  medioDePagoId: EF,
+  cuentaDeCobroId: null,
+});
+
 describe("los controles de caja con datos ya leídos (e3b §4.2)", () => {
-  it("sin nada que revisar son los seis, en el orden de CONTROLES_DE_CAJA, con cantidad 0 y el contrato de `cierre`", () => {
+  it("sin nada que revisar son los siete, en el orden de CONTROLES_DE_CAJA, con cantidad 0 y el contrato de `cierre`", () => {
     const controles = controlesDeCaja(vacio);
     expect(controles.map((c) => [c.modulo, c.clave, c.severidad, c.cantidad])).toEqual(
       Object.values(CONTROLES_DE_CAJA).map((d) => ["caja", d.clave, d.severidad, 0]),
@@ -102,7 +112,7 @@ describe("los controles de caja con datos ya leídos (e3b §4.2)", () => {
 
   it("la huella del detalle depende de la clave del control: dos controles vacíos no coinciden", () => {
     const huellas = new Set(controlesDeCaja(vacio).map((c) => c.huellaDelDetalle));
-    expect(huellas.size).toBe(6);
+    expect(huellas.size).toBe(7);
   });
 
   it("sesiones sin cerrar: cuenta las que no están CERRADA (abierta y en cierre) y sus referencias son los ids", () => {
@@ -287,6 +297,26 @@ describe("los controles de caja con datos ya leídos (e3b §4.2)", () => {
     for (const a of cambios) expect(huella(a)).not.toBe(huella(base));
   });
 
+  it("diferencias de jornadas cerradas: una por diferencia que entra; solo informa y la referencia es la diferencia", () => {
+    const datos = { ...vacio, diferencias: [diferencia("d2"), diferencia("d1", "2026-11-07")] };
+    const control = porClave(datos, "caja.diferencias_de_jornadas_cerradas");
+    expect(control.cantidad).toBe(2);
+    expect(control.severidad).toBe("INFORMA");
+    expect(control.referencias).toEqual(["d1", "d2"]);
+    const huella = (d: DiferenciaParaControles) =>
+      porClave({ ...vacio, diferencias: [d] }, "caja.diferencias_de_jornadas_cerradas")
+        .huellaDelDetalle;
+    const base = diferencia("d1");
+    const cambios = [
+      { ...base, id: "d9" },
+      { ...base, jornadaCorregida: "2026-11-01" },
+      { ...base, importe: v("-251.00") },
+      { ...base, medioDePagoId: DEB },
+      { ...base, cuentaDeCobroId: "t1" },
+    ];
+    for (const d of cambios) expect(huella(d)).not.toBe(huella(base));
+  });
+
   it("es determinista: con los mismos datos, en cualquier orden de llegada, el mismo resultado", () => {
     const datos: DatosParaLosControles = {
       sesiones: [
@@ -302,6 +332,7 @@ describe("los controles de caja con datos ya leídos (e3b §4.2)", () => {
       diferenciasDeTicket: [origen("o1", "10.00", "5.00"), origen("o2", "20.00", "0.00")],
       correcciones: [correccion("k1"), correccion("k2"), correccion("k3")],
       ajustes: [ajuste("a1"), ajuste("a2")],
+      diferencias: [diferencia("d1"), diferencia("d2")],
     };
     const alReves: DatosParaLosControles = {
       sesiones: [...datos.sesiones].reverse(),
@@ -309,6 +340,7 @@ describe("los controles de caja con datos ya leídos (e3b §4.2)", () => {
       diferenciasDeTicket: [...datos.diferenciasDeTicket].reverse(),
       correcciones: [...datos.correcciones].reverse(),
       ajustes: [...datos.ajustes].reverse(),
+      diferencias: [...datos.diferencias].reverse(),
     };
     expect(controlesDeCaja(alReves)).toEqual(controlesDeCaja(datos));
     expect(controlesDeCaja(datos)).toEqual(controlesDeCaja(datos));
@@ -344,6 +376,19 @@ describe("el detalle que entra en la huella de cada control (la fórmula, fijada
   /** La huella esperada: la clave y las filas del detalle, cada una como texto y ordenadas por ese texto. */
   const esperada = (clave: string, filas: readonly unknown[][]) =>
     huellaDeCampos([clave, JSON.stringify(filas.map((fila) => JSON.stringify(fila)).sort())]);
+
+  it("diferencias de jornadas cerradas: [id, jornada corregida, importe, medio, cuenta] de las que entran", () => {
+    expect(
+      porClave(
+        { ...vacio, diferencias: [diferencia("d1")] },
+        "caja.diferencias_de_jornadas_cerradas",
+      ).huellaDelDetalle,
+    ).toBe(
+      esperada("caja.diferencias_de_jornadas_cerradas", [
+        ["d1", "2026-11-08", "-250.00", EF, null],
+      ]),
+    );
+  });
 
   it("sesiones sin cerrar: [id, estado] de las que no están cerradas, ordenadas", () => {
     const control = porClave(

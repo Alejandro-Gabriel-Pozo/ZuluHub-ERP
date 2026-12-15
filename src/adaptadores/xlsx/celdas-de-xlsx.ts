@@ -23,7 +23,7 @@ const FORMATO_POR_DECIMALES = { 2: "0.00", 4: "0.0000", 6: "0.000000" } as const
 const DIGITOS_EXACTOS_DE_UN_NUMERO = 15;
 /** Lo que se PERMITE como primer carácter de un texto sin tocarlo: letra, dígito, espacio y los signos de apertura comunes. Cualquier otro primer carácter (`=`, `+`, `-`, `@`, tabulador, retorno de carro…) lleva la comilla. */
 const PRIMER_CARACTER_SEGURO = /^[\p{L}\p{N} ("'.#«¿¡[]/u;
-const FORMA_DE_UN_DECIMAL = /^-?\d+(?:\.\d+)?$/;
+export const FORMA_DE_UN_DECIMAL = /^-?\d+(?:\.\d+)?$/;
 const FORMA_DE_UNA_FECHA = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** El texto que se escribe en una celda de texto: con la comilla simple antepuesta si podría leerse como fórmula. */

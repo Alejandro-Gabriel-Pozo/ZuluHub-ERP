@@ -140,6 +140,11 @@ export const TEXTOS_DE_CAJA = {
         archivo: "apps/web/ui/plantillas/caja/PantallaDeCaja.tsx",
         nombre: "PantallaDeCaja",
       },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        nombre: "textosDeCobrar",
+      },
     ],
     fuente: { decision: "DEC-CAJ-105" },
   },
@@ -311,6 +316,18 @@ export const TEXTOS_DE_CAJA = {
       },
     ],
     fuente: { decision: "DEC-VEN-007" },
+  },
+  // Sin rubros cargados (DEC-CAJ-119): lo acepta el orquestador por la delegación de la fila 173; reutiliza «rubros de gasto».
+  "caja.salida.sin_rubros": {
+    porDefecto: "Todavía no hay rubros de gasto.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        nombre: "FormularioDeSalidaDeDinero",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-119" },
   },
   "caja.salida.sin_identificar": {
     porDefecto: "Sin identificar",

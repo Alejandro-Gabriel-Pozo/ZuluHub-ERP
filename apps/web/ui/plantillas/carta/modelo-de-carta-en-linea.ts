@@ -19,9 +19,11 @@ import {
  *
  * Reglas (cada una con su prueba en `test/web/carta-en-linea-modelo.test.ts`):
  *  - **Lo que cambia algo sale solo si la persona puede** (`ofertaDeLaCartaEnLinea`, solo una ayuda: el guard decide): sin permiso los botones salen apagados. Todo lo que no sea exactamente `true` cierra.
+ *  - **Poner y sacar piden confirmación** (DEC-CAT-047): el título dice qué pasa; sacar agrega que quien escanee el QR no la va a ver.
  *  - **«Poner en línea» sale apagado sin ningún producto que salga** (maqueta, «Supuestos»: el contador explica; la regla la vuelve a decidir el servidor). Sin carta guardada no hay estado ni botón.
  *  - **Los motivos de que un producto no salga se muestran con su cantidad, solo los que tienen alguno** (maqueta: «Sin precio», «Sin sección», «Desactivado», «Oculto»).
  *  - **«No disponible»** se dice bajo la dirección cuando la carta está fuera de línea (lo que ve quien abre la dirección).
+ *  - **«Ver» abre la carta pública solo con una dirección completa** (`https://…`): sin carta o sin host no sale (DEC-CAT-048).
  *  - **Cara, color y logo (V1) se apagan sin permiso de editar** (todo lo que no sea exactamente `true` cierra). La cara sin elegir muestra la de siempre; el color sin elegir es «Usar lo de la empresa»,
  *    uno de las seis paletas es esa paleta y cualquier otro es «Otro color» con su valor; el logo es la dirección guardada o vacío.
  */
@@ -74,6 +76,13 @@ export type CartaEnLineaArmada = Readonly<{
     estadoPedido: "EN_LINEA" | "FUERA_DE_LINEA";
     texto: string;
     apagado: boolean;
+    /** La confirmación antes de enviar (DEC-CAT-047): sacar avisa lo del QR y confirma en rojo; poner no lleva aviso. */
+    confirmacion: Readonly<{
+      titulo: string;
+      aviso: string | null;
+      cancelar: string;
+      cerrar: string;
+    }>;
   }> | null;
   /** «Salen 12 productos» / «Sale 1 producto». */
   contador: string;
@@ -132,6 +141,10 @@ export type CartaEnLineaArmada = Readonly<{
     guardar: string;
     puedeGuardar: boolean;
   }>;
+  /** «Ver» (DEC-CAT-048): abre la carta pública en otra pestaña, desde cualquier chip. `null` sin carta o sin dirección completa (sin host no hay adónde ir). */
+  ver: Readonly<{ texto: string; href: string }> | null;
+  /** El primer chip, «Portada» (DEC-CAT-048). */
+  portada: string;
   /** La dirección y el QR; `null` mientras no hay carta guardada. */
   direccion: Readonly<{
     titulo: string;
@@ -215,6 +228,15 @@ export function armarLaCartaEnLinea(
             estadoPedido: enLinea ? "FUERA_DE_LINEA" : "EN_LINEA",
             texto: texto(d, enLinea ? "catalogo.carta.sacar" : "catalogo.carta.poner"),
             apagado: enLinea ? !puede(oferta.sacar) : !puede(oferta.poner) || dato.salen === 0,
+            confirmacion: {
+              titulo: texto(
+                d,
+                enLinea ? "catalogo.carta.sacar_titulo" : "catalogo.carta.poner_titulo",
+              ),
+              aviso: enLinea ? texto(d, "catalogo.carta.sacar_aviso") : null,
+              cancelar: texto(d, "catalogo.accion.cancelar"),
+              cerrar: texto(d, "vidriera.producto.cerrar"),
+            },
           },
     contador:
       dato.salen === 1
@@ -298,6 +320,11 @@ export function armarLaCartaEnLinea(
       guardar: texto(d, "catalogo.accion.guardar"),
       puedeGuardar: puede(oferta.guardar),
     },
+    ver:
+      carta === null || dato.direccion === null || !dato.direccion.startsWith("https://")
+        ? null
+        : { texto: texto(d, "catalogo.carta.ver"), href: dato.direccion },
+    portada: texto(d, "catalogo.carta.parte_portada"),
     direccion:
       carta === null || dato.direccion === null
         ? null

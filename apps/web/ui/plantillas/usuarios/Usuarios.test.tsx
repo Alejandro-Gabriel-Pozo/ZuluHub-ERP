@@ -109,7 +109,7 @@ describe("PantallaDeFichaDeUsuario", () => {
     await expect.element(page.getByText("Empleado")).toBeVisible();
     await expect.element(page.getByText("Estado")).toBeVisible();
     await expect.element(page.getByText("Activo")).toBeVisible();
-    expect(page.getByRole("button").elements()).toHaveLength(0);
+    expect(page.getByRole("main").getByRole("button").elements()).toHaveLength(0);
   });
 
   it("la persona desactivada figura «Desactivado» con texto", async () => {
@@ -263,7 +263,7 @@ describe("«Reactivar» en la ficha de una persona desactivada (U3, parte B)", (
       .element(enlace)
       .toHaveAttribute("href", `/cuenta/usuarios/invitar?reactivar=${desactivada.personaId}`);
     expect(enlace.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
-    expect(page.getByRole("button").elements()).toHaveLength(0);
+    expect(page.getByRole("main").getByRole("button").elements()).toHaveLength(0);
     await expect.element(page.getByText("Desactivado")).toBeVisible();
   });
 

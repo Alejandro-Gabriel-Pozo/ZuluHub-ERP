@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-120",
+  "fecha": "2026-12-10",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "El medio de pago «Efectivo» existe desde que existe la empresa: se crea con el alta y se agrega a las empresas existentes que no lo tienen.",
+  "que_cambia": "Medios de pago nunca arranca vacío ni deja crear un segundo Efectivo a mano; crear la primera caja reutiliza ese medio. Revertir: sacar la llamada del alta y la función de la base (reversión 0161); los Efectivo ya agregados quedan.",
+  "donde": "Respuesta del dueño del 10/12/2026, vía Padre: «sí, efectivo desde el arranque»; migraciones/0161_efectivo_desde_el_alta.sql; src/plataforma/casos-de-uso/alta-nucleo.ts"
+}

@@ -29,24 +29,51 @@ const PRODUCTO = {
   alicuota: "21",
   seccionDeCartaId: SECCION,
   version: 4,
+  foto: null,
+  fotoVisible: true,
 };
 const mundo = vi.hoisted(
-  (): { contextos: unknown[]; ediciones: unknown[]; resultado: unknown; producto: unknown } => ({
+  (): {
+    contextos: unknown[];
+    ediciones: unknown[];
+    resultado: unknown;
+    seccionesEditadas: unknown[];
+    resultadoSeccion: unknown;
+    fotosEditadas: unknown[];
+    resultadoFoto: unknown;
+    producto: unknown;
+  } => ({
     contextos: [],
     ediciones: [],
     resultado: null,
+    seccionesEditadas: [],
+    resultadoSeccion: null,
+    fotosEditadas: [],
+    resultadoFoto: null,
     producto: null,
   }),
 );
 vi.mock("../../apps/web/servidor/composicion", () => ({
   web: {
-    casosDeUsoDeCatalogo: () => ({
-      editarProducto: (contexto: unknown, entrada: unknown) => {
-        mundo.contextos.push(contexto);
-        mundo.ediciones.push(entrada);
-        return Promise.resolve(mundo.resultado);
-      },
+    // Transacción falsa: corre el trabajo con un `tx` de mentira (las dos escrituras de abajo lo ignoran, igual que `ficha-de-producto-web.test.ts`).
+    transaccionesDeCatalogo: () => ({
+      ejecutar: (_opciones: unknown, trabajo: (tx: unknown) => unknown) =>
+        Promise.resolve(trabajo({})),
     }),
+    reglasDeCatalogo: () => ({}),
+    editarProductoEnTx: (_tx: unknown, contexto: unknown, entrada: unknown) => {
+      mundo.contextos.push(contexto);
+      mundo.ediciones.push(entrada);
+      return Promise.resolve(mundo.resultado);
+    },
+    editarSeccionDeCartaDeProductoEnTx: (_tx: unknown, _contexto: unknown, entrada: unknown) => {
+      mundo.seccionesEditadas.push(entrada);
+      return Promise.resolve(mundo.resultadoSeccion);
+    },
+    editarFotoDeProductoEnTx: (_tx: unknown, _contexto: unknown, entrada: unknown) => {
+      mundo.fotosEditadas.push(entrada);
+      return Promise.resolve(mundo.resultadoFoto);
+    },
     consultasDeCatalogo: () => ({
       verProducto: () =>
         Promise.resolve(
@@ -113,6 +140,10 @@ beforeEach(() => {
     contextos: [],
     ediciones: [],
     resultado: ok({ version: 5 }),
+    seccionesEditadas: [],
+    resultadoSeccion: ok({ yaEstaba: false, version: 5 }),
+    fotosEditadas: [],
+    resultadoFoto: ok({ version: 5 }),
     producto: PRODUCTO,
   });
   Object.assign(control, { puede: true, pedidos: [], resultado: ok({ yaEstaba: false }) });
@@ -126,9 +157,9 @@ describe("la lectura de la ficha", () => {
 });
 
 describe("guardarLaFicha", () => {
-  it("si sale bien, vuelve a la ficha del producto (con la versión nueva) tras escribir una vez con el contexto del servidor", async () => {
+  it("si sale bien, vuelve a la ficha del producto (con la versión nueva) y con la marca de «guardado» tras escribir una vez con el contexto del servidor", async () => {
     await expect(guardarLaFicha(ID, 4, null, formulario(COMPLETO))).rejects.toThrow(
-      `${REDIRIGIO} /catalogo/productos/${ID}`,
+      `${REDIRIGIO} /catalogo/productos/${ID}?guardado=1`,
     );
     expect(mundo.contextos).toEqual([CONTEXTO]);
     expect(mundo.ediciones).toEqual([
@@ -141,8 +172,10 @@ describe("guardarLaFicha", () => {
         codigo: "MIL-2",
         codigoDeBarras: "12345678",
         alicuota: "10.5",
-        seccionDeCartaId: SECCION,
       },
+    ]);
+    expect(mundo.seccionesEditadas).toEqual([
+      { productoId: ID, versionEsperada: 5, seccionDeCartaId: SECCION },
     ]);
   });
 
@@ -176,7 +209,6 @@ describe("guardarLaFicha", () => {
       "nombre",
       "nombreDeCocina",
       "productoId",
-      "seccionDeCartaId",
       "versionEsperada",
     ]);
   });
@@ -195,7 +227,6 @@ describe("guardarLaFicha", () => {
       codigo: "",
       codigoDeBarras: null,
       alicuota: "21",
-      seccionDeCartaId: SECCION,
     });
   });
 

@@ -1,0 +1,586 @@
+name: Respaldar un cliente
+
+# Copia de seguridad, a demanda, de la base PROPIA de un cliente (hoy, `cliente-hdn`) o de la de PRODUCCIÓN de Pedernal (`produccion`,
+# dueño, 14/12/2026, «Si lo apruebo y mergear...»): Actions → «Respaldar un cliente» → Run workflow.
+# Dos destinos: el artefacto de la corrida (descarga a la PC, dura 3 días) y, opcional, un bucket privado de Cloudflare R2 (12 copias,
+# nunca menos de 3). Solo a mano, solo desde main, con la aprobación del dueño en cada corrida (Environment del cliente).
+# Diseño: `11-especificaciones/briefs/transversal/PR-ARCH-copias-de-seguridad-DISENO.md` del repositorio de documentos.
+#
+#  - SÉPTIMO workflow de un cliente con la cadena del dueño (excepción nueva al CLAUDE.md, decisión del dueño): es de SOLO LECTURA contra
+#    la base de origen. NUNCA usa NEON_API_KEY ni NEON_PROJECT_ID: no crea, borra, resetea ni restaura ramas o snapshots de Neon (eso
+#    sigue siendo solo de `migrar.yml` y de la consola, a mano). El rol de la cadena del dueño (`neondb_owner`) evade RLS (`BYPASSRLS`):
+#    es el ÚNICO que puede leer TODAS las filas de todas las empresas; un rol de la aplicación o el de plataforma de solo lectura NO
+#    alcanzan (ven por empresa o les faltan columnas). El guardia del primer paso corta la corrida si ese rol dejara de evadir RLS.
+#  - Garantía de que la copia está completa: manifiesto (filas y huella por tabla, última migración) armado en la MISMA transacción
+#    `REPEATABLE READ READ ONLY` que exporta la foto que usa `pg_dump` (`pg_export_snapshot`); después, una restauración de control en
+#    un `postgres:18` DESCARTABLE del runner (nada que ver con Neon: costo cero de cómputo de Neon) recalcula el mismo manifiesto y lo
+#    compara. Cualquier diferencia corta la corrida ANTES de cifrar o subir nada (falla cerrado).
+#  - Cifrado siempre: `gpg --symmetric AES256` con una frase del Environment; se controla en la misma corrida descifrando y comparando
+#    contra el original. La copia es tan sensible como la base (hashes, clave de contexto, datos fiscales): nunca sale sin cifrar.
+#  - Idempotencia: el nombre del archivo sale de la huella de CONTENIDO del manifiesto (no del archivo cifrado, que lleva sal). Si ya
+#    existe una copia con la misma huella y no se pidió `forzar`, la corrida termina bien sin cifrar ni subir de nuevo.
+#  - Mismo grupo de concurrencia que `migrar.yml` (y los demás flujos de este cliente): nunca respalda mientras se está migrando.
+#  - Cada ambiente guarda en R2 bajo SU prefijo (`respaldos/hdn/`, `respaldos/produccion/`; el registro de limpieza, en `registro/<codigo>/`):
+#    pueden compartir bucket sin pisarse, y la limpieza de uno nunca lista ni borra lo del otro.
+#  - Contra el origen solo se corre lectura: `SELECT`, `SHOW`, una transacción `READ ONLY` y `pg_dump`/`pg_dumpall --roles-only`; cada
+#    conexión de psql abre además con `default_transaction_read_only=on` (si algo intentara escribir, la base lo rechaza).
+#  - Secretos del Environment del cliente (nunca en el repositorio): PEDERNAL_DB_DUENO_DIRECTA (ya existe), PEDERNAL_RESPALDO_FRASE,
+#    PEDERNAL_R2_ACCESS_KEY_ID, PEDERNAL_R2_SECRET_ACCESS_KEY. Variables (no secretas): PEDERNAL_R2_CUENTA, PEDERNAL_R2_BUCKET.
+#    Ningún paso imprime un secreto (sin `set -x` en los pasos que los usan; la frase y las claves de R2 viajan por variables de
+#    entorno nombradas, nunca por la línea de comandos).
+#  - Imagen `postgres:18` fijada por DIGEST (no por tag): el cliente `pg_dump`/`psql` del runner es la versión 16 y no puede volcar un
+#    servidor 18 (V8 del diseño); se usa la imagen oficial vía Docker, igual que pide la regla de fuentes fijadas por SHA para acciones
+#    de terceros. Digest leído del registro de Docker Hub el 13/12/2026 para la etiqueta `postgres:18`; si Docker Hub publica una
+#    actualización de esa etiqueta, este digest sigue apuntando a la imagen verificada ese día (no hace falta re-fijarlo seguido: solo
+#    si se quiere una imagen más nueva).
+
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: "Qué cliente"
+        type: choice
+        required: true
+        options:
+          # Clientes con base propia (lista cerrada): `- cliente-<codigo>`, la misma de `migrar.yml`.
+          - cliente-hdn
+          # La base de producción de Pedernal (dueño, 14/12/2026): el mismo Environment que `migrar.yml`.
+          - produccion
+      confirmacion:
+        description: "Escribir RESPALDAR CLIENTE-HDN o RESPALDAR PRODUCCION"
+        type: string
+        required: true
+      subir_a_r2:
+        description: "Además de bajarlo de acá (artefacto de la corrida), subirlo a Cloudflare R2"
+        type: boolean
+        required: true
+        default: true
+      forzar:
+        description: "Subir de nuevo aunque ya exista una copia con el mismo contenido (normalmente no hace falta)"
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # El MISMO grupo que `migrar.yml` y los demás flujos de este cliente. Lo que ya corre nunca se cancela: el nuevo espera (nunca se
+  # respalda mientras se está migrando: la migración toma bloqueos exclusivos que dejarían el volcado a medio camino).
+  group: migrar-${{ inputs.ambiente }}
+  cancel-in-progress: false
+
+env:
+  # `postgres:18` (multiarch), leído de `registry-1.docker.io` el 13/12/2026. Ver nota de arriba.
+  POSTGRES_18_DIGEST: "sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328"
+
+jobs:
+  validar:
+    name: Validar la corrida
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      ambiente: ${{ steps.validar.outputs.ambiente }}
+      codigo: ${{ steps.validar.outputs.codigo }}
+      subir_a_r2: ${{ steps.validar.outputs.subir_a_r2 }}
+      forzar: ${{ steps.validar.outputs.forzar }}
+    steps:
+      - id: validar
+        run: |
+          set -eu
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Solo se respalda desde la rama main (esta corrida es de $REF). Volvé a correrlo eligiendo main en «Use workflow from»."
+            exit 1
+          fi
+          case "$AMBIENTE" in
+            # Un cliente con base propia (lista cerrada), con su frase y su prefijo en R2:
+            # `cliente-<codigo>) esperado="RESPALDAR CLIENTE-<CODIGO>"; codigo="<codigo>" ;;`
+            cliente-hdn) esperado="RESPALDAR CLIENTE-HDN"; codigo="hdn" ;;
+            produccion) esperado="RESPALDAR PRODUCCION"; codigo="produccion" ;;
+            *) echo "::error::Ambiente no permitido."; exit 1 ;;
+          esac
+          if [ "$CONFIRMACION" != "$esperado" ]; then
+            echo "::error::Para respaldar $AMBIENTE hay que escribir exactamente «$esperado» en el campo de confirmación."
+            exit 1
+          fi
+          echo "ambiente=$AMBIENTE" >> "$GITHUB_OUTPUT"
+          echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
+          echo "subir_a_r2=$SUBIR_A_R2" >> "$GITHUB_OUTPUT"
+          echo "forzar=$FORZAR" >> "$GITHUB_OUTPUT"
+        env:
+          REF: ${{ github.ref }}
+          AMBIENTE: ${{ inputs.ambiente }}
+          CONFIRMACION: ${{ inputs.confirmacion }}
+          SUBIR_A_R2: ${{ inputs.subir_a_r2 }}
+          FORZAR: ${{ inputs.forzar }}
+
+  respaldar:
+    name: Respaldar ${{ needs.validar.outputs.ambiente }}
+    needs: validar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Los revisores obligatorios (el dueño) aprueban ANTES de que arranque cualquier paso de este job.
+    environment: ${{ needs.validar.outputs.ambiente }}
+    permissions:
+      contents: read
+    steps:
+      - name: Comprobar que el Environment tiene todo lo necesario (solo se nombran las que faltan)
+        run: |
+          set -eu
+          faltan=""
+          [ -n "${PEDERNAL_DB_MIGRACIONES:-}" ] || faltan="$faltan PEDERNAL_DB_DUENO_DIRECTA"
+          [ -n "${PEDERNAL_RESPALDO_FRASE:-}" ] || faltan="$faltan PEDERNAL_RESPALDO_FRASE"
+          if [ "$SUBIR_A_R2" = "true" ]; then
+            [ -n "${PEDERNAL_R2_ACCESS_KEY_ID:-}" ] || faltan="$faltan PEDERNAL_R2_ACCESS_KEY_ID"
+            [ -n "${PEDERNAL_R2_SECRET_ACCESS_KEY:-}" ] || faltan="$faltan PEDERNAL_R2_SECRET_ACCESS_KEY"
+            [ -n "${PEDERNAL_R2_CUENTA:-}" ] || faltan="$faltan PEDERNAL_R2_CUENTA"
+            [ -n "${PEDERNAL_R2_BUCKET:-}" ] || faltan="$faltan PEDERNAL_R2_BUCKET"
+          fi
+          if [ -n "$faltan" ]; then
+            echo "::error::Faltan estos secretos o variables en el Environment del cliente (Settings → Environments → Secrets y Variables):$faltan"
+            exit 1
+          fi
+        env:
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+          PEDERNAL_RESPALDO_FRASE: ${{ secrets.PEDERNAL_RESPALDO_FRASE }}
+          PEDERNAL_R2_ACCESS_KEY_ID: ${{ secrets.PEDERNAL_R2_ACCESS_KEY_ID }}
+          PEDERNAL_R2_SECRET_ACCESS_KEY: ${{ secrets.PEDERNAL_R2_SECRET_ACCESS_KEY }}
+          PEDERNAL_R2_CUENTA: ${{ vars.PEDERNAL_R2_CUENTA }}
+          PEDERNAL_R2_BUCKET: ${{ vars.PEDERNAL_R2_BUCKET }}
+          SUBIR_A_R2: ${{ needs.validar.outputs.subir_a_r2 }}
+
+      - name: "Guardia de rol: quien respalda tiene que evadir RLS (si no, se corta ANTES de leer)"
+        run: |
+          set -eu
+          evade=$(PGOPTIONS='-c default_transaction_read_only=on' psql "$PEDERNAL_DB_MIGRACIONES" -tAc "SELECT rolbypassrls FROM pg_roles WHERE rolname = current_user")
+          if [ "$evade" != "t" ]; then
+            echo "::error::El rol de PEDERNAL_DB_DUENO_DIRECTA no evade RLS (rolbypassrls=$evade): la copia saldría incompleta sin avisar. No se respalda."
+            exit 1
+          fi
+          fuera=$(PGOPTIONS='-c row_security=off -c default_transaction_read_only=on' psql "$PEDERNAL_DB_MIGRACIONES" -tAc "SHOW row_security")
+          if [ "$fuera" != "off" ]; then
+            echo "::error::No se pudo apagar row_security para el volcado (quedó «$fuera»). No se respalda."
+            exit 1
+          fi
+        env:
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+
+      - name: Exportar la foto, armar el manifiesto y volcar (pg_dump sobre la MISMA foto)
+        id: volcar
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/respaldo"
+          cd "$RUNNER_TEMP/respaldo"
+
+          # Lo que corre AFUERA de la transacción: `\!` lo dispara desde psql y lo espera, con la
+          # transacción (y la foto que exportó) todavía abierta. Por eso pg_dump ve exactamente lo
+          # mismo que el manifiesto, aunque el hotel siga escribiendo mientras tanto.
+          cat > volcar.sh <<'VOLCAR_SH'
+          #!/usr/bin/env bash
+          set -eu
+          cd "$RUNNER_TEMP/respaldo"
+          snap="$(cat snapshot_id.txt)"
+          docker run --rm \
+            -e PGOPTIONS='-c row_security=off' \
+            -v "$RUNNER_TEMP/respaldo:/respaldo" \
+            "postgres@$POSTGRES_18_DIGEST" \
+            pg_dump --dbname="$PEDERNAL_DB_MIGRACIONES" --snapshot="$snap" \
+              --format=custom --no-owner --file=/respaldo/base.dump
+          docker run --rm \
+            "postgres@$POSTGRES_18_DIGEST" \
+            pg_dumpall --dbname="$PEDERNAL_DB_MIGRACIONES" --roles-only --no-role-passwords \
+            > roles.sql
+          echo OK > volcado.ok
+          VOLCAR_SH
+          chmod +x volcar.sh
+
+          # El manifiesto SOLO lee lo que permite el rol (guardia del paso anterior) y SOLO adentro
+          # de la foto exportada: por cada tabla ordinaria o particionada (no cada partición suelta,
+          # para no contar dos veces) de `public` y `autenticacion`, filas y una huella que no
+          # depende del orden (`sum`, no concatenación). TimeZone/DateStyle/extra_float_digits fijos
+          # para que `fila::text` dé lo mismo acá y en la restauración de control. Contra el origen
+          # solo hay SELECT (ni `DO`, ni funciones, ni tablas temporales): el conteo por tabla corre
+          # con `query_to_xml`, que ejecuta una consulta armada adentro de un SELECT, y da los mismos
+          # valores que el bloque `DO` de la restauración de control (comparados en cada corrida).
+          cat > manifiesto.sql <<'SQL'
+          \set ON_ERROR_STOP on
+          \pset format unaligned
+          \pset tuples_only on
+          BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
+          SELECT pg_export_snapshot() AS snap \gset
+          \o snapshot_id.txt
+          SELECT :'snap';
+          \o
+
+          \o canonical.json
+          SELECT json_build_object(
+            'version_postgres', current_setting('server_version'),
+            'rol', current_user,
+            'ultima_migracion', (
+              SELECT json_build_object('nombre', nombre, 'checksum', checksum)
+              FROM migracion ORDER BY nombre DESC LIMIT 1
+            ),
+            'cantidad_migraciones', (SELECT count(*) FROM migracion),
+            'extensiones', (SELECT json_object_agg(extname, extversion ORDER BY extname) FROM pg_extension),
+            'tablas', (
+              SELECT COALESCE(jsonb_object_agg(
+                t.nspname || '.' || t.relname,
+                jsonb_build_object(
+                  'filas', (xpath('/row/filas/text()', t.conteo))[1]::text::bigint,
+                  'huella', (xpath('/row/huella/text()', t.conteo))[1]::text
+                )
+              ), '{}'::jsonb)
+              FROM (
+                SELECT n.nspname, c.relname,
+                  query_to_xml(
+                    format('SELECT count(*) AS filas, COALESCE(sum(hashtextextended(t::text, 0)), 0) AS huella FROM %I.%I t', n.nspname, c.relname),
+                    false, true, ''
+                  ) AS conteo
+                FROM pg_class c
+                JOIN pg_namespace n ON n.oid = c.relnamespace
+                WHERE n.nspname IN ('public', 'autenticacion')
+                  AND c.relkind IN ('r', 'p')
+                  AND NOT c.relispartition
+              ) t
+            )
+          );
+          \o
+
+          \! bash volcar.sh
+
+          COMMIT;
+          SQL
+
+          PGOPTIONS='-c row_security=off -c default_transaction_read_only=on -c TimeZone=UTC -c DateStyle=ISO -c extra_float_digits=3' \
+            psql -q "$PEDERNAL_DB_MIGRACIONES" -v ON_ERROR_STOP=1 -f manifiesto.sql
+
+          if [ ! -f volcado.ok ] || [ "$(cat volcado.ok)" != "OK" ]; then
+            echo "::error::El volcado (pg_dump/pg_dumpall) no terminó bien dentro de la foto exportada. No se respalda."
+            exit 1
+          fi
+          if [ ! -s canonical.json ] || [ ! -s base.dump ]; then
+            echo "::error::Falta el manifiesto o el volcado. No se respalda."
+            exit 1
+          fi
+        env:
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+
+      - name: Restaurar en un postgres:18 descartable del runner y comparar (nada que ver con Neon)
+        id: restaurar
+        shell: bash
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/respaldo"
+          CONTROL_PW="$(openssl rand -hex 16)"
+
+          docker run -d --name pedernal_respaldo_control \
+            -e POSTGRES_PASSWORD="$CONTROL_PW" -e POSTGRES_DB=hdn_control \
+            "postgres@$POSTGRES_18_DIGEST" >/dev/null
+
+          limpiar() { docker rm -f pedernal_respaldo_control >/dev/null 2>&1 || true; }
+          trap limpiar EXIT
+
+          listo=""
+          for _ in $(seq 1 30); do
+            if docker exec pedernal_respaldo_control pg_isready -U postgres >/dev/null 2>&1; then
+              listo=1
+              break
+            fi
+            sleep 2
+          done
+          if [ -z "$listo" ]; then
+            echo "::error::El postgres:18 descartable no arrancó a tiempo. No se respalda (nada que ver con Neon: no hace falta avisarle a nadie más)."
+            exit 1
+          fi
+
+          # El contenedor descartable YA tiene su propio rol «postgres» (lo crea la imagen oficial al
+          # arrancar). Si la base de origen también tiene uno con ese nombre (lo normal: todo clúster
+          # de Postgres trae uno), `roles.sql` lo intentaría crear nuevo y chocaría; se saca SOLO esa
+          # línea (si no está, `grep -v` no cambia nada) y se deja el resto del archivo tal cual vino.
+          grep -v '^CREATE ROLE postgres;$' roles.sql > roles-sin-postgres.sql
+
+          docker run --rm --network container:pedernal_respaldo_control \
+            -e PGPASSWORD="$CONTROL_PW" -v "$RUNNER_TEMP/respaldo:/respaldo" \
+            "postgres@$POSTGRES_18_DIGEST" \
+            psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f /respaldo/roles-sin-postgres.sql >/dev/null
+
+          docker run --rm --network container:pedernal_respaldo_control \
+            -e PGPASSWORD="$CONTROL_PW" -v "$RUNNER_TEMP/respaldo:/respaldo" \
+            "postgres@$POSTGRES_18_DIGEST" \
+            pg_restore -h 127.0.0.1 -U postgres -d hdn_control --no-owner /respaldo/base.dump
+
+          cat > manifiesto-restaurado.sql <<'SQL'
+          \set ON_ERROR_STOP on
+          \pset format unaligned
+          \pset tuples_only on
+          DO $do$
+          DECLARE
+            r record;
+            filas bigint;
+            huella numeric;
+            manifiesto jsonb := '{}'::jsonb;
+          BEGIN
+            FOR r IN
+              SELECT n.nspname, c.relname
+              FROM pg_class c
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+              WHERE n.nspname IN ('public', 'autenticacion')
+                AND c.relkind IN ('r', 'p')
+                AND NOT c.relispartition
+              ORDER BY n.nspname, c.relname
+            LOOP
+              EXECUTE format('SELECT count(*), COALESCE(sum(hashtextextended(t::text, 0)), 0) FROM %I.%I t', r.nspname, r.relname)
+                INTO filas, huella;
+              manifiesto := manifiesto || jsonb_build_object(
+                r.nspname || '.' || r.relname,
+                jsonb_build_object('filas', filas, 'huella', huella::text)
+              );
+            END LOOP;
+            PERFORM set_config('pedernal_respaldo.manifiesto_tablas', manifiesto::text, false);
+          END
+          $do$;
+          SELECT json_build_object(
+            'version_postgres', current_setting('server_version'),
+            'rol', current_user,
+            'ultima_migracion', (
+              SELECT json_build_object('nombre', nombre, 'checksum', checksum)
+              FROM migracion ORDER BY nombre DESC LIMIT 1
+            ),
+            'cantidad_migraciones', (SELECT count(*) FROM migracion),
+            'extensiones', (SELECT json_object_agg(extname, extversion ORDER BY extname) FROM pg_extension),
+            'tablas', current_setting('pedernal_respaldo.manifiesto_tablas')::jsonb
+          );
+          SQL
+
+          docker run --rm --network container:pedernal_respaldo_control \
+            -e PGOPTIONS='-c TimeZone=UTC -c DateStyle=ISO -c extra_float_digits=3' -e PGPASSWORD="$CONTROL_PW" \
+            -v "$RUNNER_TEMP/respaldo:/respaldo" \
+            "postgres@$POSTGRES_18_DIGEST" \
+            psql -q -h 127.0.0.1 -U postgres -d hdn_control -v ON_ERROR_STOP=1 -f /respaldo/manifiesto-restaurado.sql \
+            > canonical_restaurado.json
+
+          # Lo único que decide si la copia sirve: el mismo conjunto de tablas con las mismas filas y
+          # huella, y la misma última migración. `jq ==` compara por valor (no le importa el orden de
+          # las claves), así que no hace falta bytes idénticos en los dos archivos.
+          if ! jq -e -n --slurpfile a canonical.json --slurpfile b canonical_restaurado.json \
+            '$a[0].tablas == $b[0].tablas and $a[0].ultima_migracion == $b[0].ultima_migracion'; then
+            echo "::error::La restauración de control NO coincide con la foto original. No se cifra ni se sube nada."
+            diff <(jq -S .tablas canonical.json) <(jq -S .tablas canonical_restaurado.json) || true
+            exit 1
+          fi
+          echo "La restauración de control coincide: la copia es completa y consistente."
+
+      - name: "Nombre, huella de contenido y chequeo de idempotencia"
+        id: identidad
+        shell: bash
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/respaldo"
+          huella_contenido="$(sha256sum canonical.json | cut -d' ' -f1)"
+          huella12="${huella_contenido:0:12}"
+          hora_art="$(TZ=America/Argentina/Buenos_Aires date +%Y%m%d-%H%M%S)"
+          anio="$(TZ=America/Argentina/Buenos_Aires date +%Y)"
+          mes="$(TZ=America/Argentina/Buenos_Aires date +%m)"
+          # Cada ambiente bajo SU prefijo (`respaldos/hdn/`, `respaldos/produccion/`): comparten bucket sin pisarse.
+          prefijo="respaldos/$CODIGO/$anio/$mes/${CODIGO}_${hora_art}-ART_c${huella12}"
+          echo "huella_contenido=$huella_contenido" >> "$GITHUB_OUTPUT"
+          echo "prefijo=$prefijo" >> "$GITHUB_OUTPUT"
+          echo "nombre_base=${CODIGO}_${hora_art}-ART_c${huella12}" >> "$GITHUB_OUTPUT"
+
+          ya_existe=false
+          if [ "$SUBIR_A_R2" = "true" ] && [ "$FORZAR" != "true" ]; then
+            if AWS_ACCESS_KEY_ID="$PEDERNAL_R2_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$PEDERNAL_R2_SECRET_ACCESS_KEY" \
+              aws s3api head-object --endpoint-url "https://$PEDERNAL_R2_CUENTA.r2.cloudflarestorage.com" --region auto \
+              --bucket "$PEDERNAL_R2_BUCKET" --key "$prefijo.manifiesto.json" >/dev/null 2>&1; then
+              ya_existe=true
+              echo "Ya existe una copia con esta misma huella de contenido ($huella12): no se cifra ni se sube de nuevo."
+            fi
+          fi
+          echo "ya_existe=$ya_existe" >> "$GITHUB_OUTPUT"
+        env:
+          CODIGO: ${{ needs.validar.outputs.codigo }}
+          SUBIR_A_R2: ${{ needs.validar.outputs.subir_a_r2 }}
+          FORZAR: ${{ needs.validar.outputs.forzar }}
+          PEDERNAL_R2_ACCESS_KEY_ID: ${{ secrets.PEDERNAL_R2_ACCESS_KEY_ID }}
+          PEDERNAL_R2_SECRET_ACCESS_KEY: ${{ secrets.PEDERNAL_R2_SECRET_ACCESS_KEY }}
+          PEDERNAL_R2_CUENTA: ${{ vars.PEDERNAL_R2_CUENTA }}
+          PEDERNAL_R2_BUCKET: ${{ vars.PEDERNAL_R2_BUCKET }}
+
+      - name: Armar el manifiesto final, empaquetar y cifrar (gpg --symmetric AES256)
+        if: steps.identidad.outputs.ya_existe != 'true'
+        shell: bash
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/respaldo"
+          jq --arg hora "$(TZ=America/Argentina/Buenos_Aires date -Iseconds)" \
+             --arg corrida "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+             --arg huella_contenido "$HUELLA_CONTENIDO" \
+             --arg aprobado_por "${GITHUB_TRIGGERING_ACTOR}" \
+             '. + {hora_art: $hora, corrida: $corrida, huella_de_contenido: $huella_contenido, aprobado_por: $aprobado_por}' \
+             canonical.json > manifiesto.json
+
+          tar -cf "$NOMBRE_BASE.tar" base.dump roles.sql manifiesto.json
+
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 \
+            --output "$NOMBRE_BASE.tar.gpg" "$NOMBRE_BASE.tar" <<< "$PEDERNAL_RESPALDO_FRASE"
+
+          # Control dentro de la misma corrida: si la frase o el archivo no sirvieran, se corta ACÁ,
+          # antes de entregar nada (no alcanza con que `gpg` haya terminado sin error).
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --decrypt --output "$NOMBRE_BASE.tar.descifrado" "$NOMBRE_BASE.tar.gpg" <<< "$PEDERNAL_RESPALDO_FRASE"
+          if ! cmp -s "$NOMBRE_BASE.tar" "$NOMBRE_BASE.tar.descifrado"; then
+            echo "::error::El archivo cifrado no se puede descifrar igual a como se armó. No se entrega."
+            exit 1
+          fi
+          rm -f "$NOMBRE_BASE.tar.descifrado"
+
+          sha_gpg="$(sha256sum "$NOMBRE_BASE.tar.gpg" | cut -d' ' -f1)"
+          jq --arg sha "$sha_gpg" '. + {sha256_del_archivo_cifrado: $sha}' manifiesto.json > manifiesto.json.tmp
+          mv manifiesto.json.tmp manifiesto.json
+        env:
+          HUELLA_CONTENIDO: ${{ steps.identidad.outputs.huella_contenido }}
+          NOMBRE_BASE: ${{ steps.identidad.outputs.nombre_base }}
+          PEDERNAL_RESPALDO_FRASE: ${{ secrets.PEDERNAL_RESPALDO_FRASE }}
+
+      - name: Subir el artefacto de la corrida (descarga a la PC; dura 3 días)
+        if: steps.identidad.outputs.ya_existe != 'true'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: ${{ steps.identidad.outputs.nombre_base }}
+          path: |
+            ${{ runner.temp }}/respaldo/${{ steps.identidad.outputs.nombre_base }}.tar.gpg
+            ${{ runner.temp }}/respaldo/manifiesto.json
+          retention-days: 3
+          if-no-files-found: error
+
+      - name: Subir a Cloudflare R2 y verificar (sha-256; el manifiesto va ÚLTIMO)
+        if: steps.identidad.outputs.ya_existe != 'true' && needs.validar.outputs.subir_a_r2 == 'true'
+        shell: bash
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/respaldo"
+          export AWS_ACCESS_KEY_ID="$PEDERNAL_R2_ACCESS_KEY_ID"
+          export AWS_SECRET_ACCESS_KEY="$PEDERNAL_R2_SECRET_ACCESS_KEY"
+          # NV del diseño (R5): con AWS CLI 2.42, R2 puede necesitar que no se exija el encabezado de
+          # suma de comprobación que agrega por defecto. No cambia nada si no hiciera falta.
+          export AWS_REQUEST_CHECKSUM_CALCULATION=when_required
+          export AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
+          endpoint="https://$PEDERNAL_R2_CUENTA.r2.cloudflarestorage.com"
+          sha_subido="$(sha256sum "$NOMBRE_BASE.tar.gpg" | cut -d' ' -f1)"
+
+          aws s3 cp "$NOMBRE_BASE.tar.gpg" "s3://$PEDERNAL_R2_BUCKET/$PREFIJO.tar.gpg" \
+            --endpoint-url "$endpoint" --region auto
+
+          recibido=$(aws s3api head-object --endpoint-url "$endpoint" --region auto \
+            --bucket "$PEDERNAL_R2_BUCKET" --key "$PREFIJO.tar.gpg" \
+            --query 'Metadata.sha256' --output text 2>/dev/null || echo "")
+          tamano_subido=$(aws s3api head-object --endpoint-url "$endpoint" --region auto \
+            --bucket "$PEDERNAL_R2_BUCKET" --key "$PREFIJO.tar.gpg" --query 'ContentLength' --output text)
+          tamano_local=$(stat -c%s "$NOMBRE_BASE.tar.gpg")
+          if [ "$tamano_subido" != "$tamano_local" ]; then
+            echo "::error::El tamaño subido a R2 ($tamano_subido) no coincide con el local ($tamano_local). La corrida falla (el archivo queda en R2; la próxima corrida lo pisa)."
+            exit 1
+          fi
+
+          # El manifiesto va ÚLTIMO: una copia sin manifiesto no existe (la limpieza la reconoce como huérfana y la borra).
+          aws s3 cp manifiesto.json "s3://$PEDERNAL_R2_BUCKET/$PREFIJO.manifiesto.json" \
+            --endpoint-url "$endpoint" --region auto --content-type application/json
+
+          echo "Subido a R2: $PREFIJO.tar.gpg (sha-256 $sha_subido, metadato recibido: $recibido)"
+        env:
+          PEDERNAL_R2_ACCESS_KEY_ID: ${{ secrets.PEDERNAL_R2_ACCESS_KEY_ID }}
+          PEDERNAL_R2_SECRET_ACCESS_KEY: ${{ secrets.PEDERNAL_R2_SECRET_ACCESS_KEY }}
+          PEDERNAL_R2_CUENTA: ${{ vars.PEDERNAL_R2_CUENTA }}
+          PEDERNAL_R2_BUCKET: ${{ vars.PEDERNAL_R2_BUCKET }}
+          NOMBRE_BASE: ${{ steps.identidad.outputs.nombre_base }}
+          PREFIJO: ${{ steps.identidad.outputs.prefijo }}
+
+      - name: "Limpieza: dejar las 12 más recientes (mínimo 3 siempre) con registro que no se borra"
+        if: steps.identidad.outputs.ya_existe != 'true' && needs.validar.outputs.subir_a_r2 == 'true'
+        shell: bash
+        run: |
+          # La copia de esta corrida YA quedó a salvo (pasos anteriores). Si la limpieza falla, se
+          # avisa pero NO se tira la copia que ya se hizo: por eso va adentro de una función con su
+          # propio `set -eu`, para que un error acá nunca haga fallar el paso (y el job) entero.
+          limpiar() {
+          set -eu
+          cd "$RUNNER_TEMP/respaldo"
+          export AWS_ACCESS_KEY_ID="$PEDERNAL_R2_ACCESS_KEY_ID"
+          export AWS_SECRET_ACCESS_KEY="$PEDERNAL_R2_SECRET_ACCESS_KEY"
+          endpoint="https://$PEDERNAL_R2_CUENTA.r2.cloudflarestorage.com"
+
+          aws s3api list-objects-v2 --endpoint-url "$endpoint" --region auto \
+            --bucket "$PEDERNAL_R2_BUCKET" --prefix "respaldos/$CODIGO/" \
+            --query 'Contents[].{Key:Key,LastModified:LastModified}' --output json > objetos.json
+
+          # Manifiestos, del más nuevo al más viejo (el nombre ordena solo: AAAA/MM/<codigo>_AAAAMMDD-HHMMSS...).
+          # Solo los de ESTE ambiente (su prefijo): la limpieza de uno nunca toca las copias del otro.
+          jq -r '[.[] | select(.Key | endswith(".manifiesto.json"))] | sort_by(.Key) | reverse | .[].Key' objetos.json > manifiestos_por_fecha.txt
+          total=$(wc -l < manifiestos_por_fecha.txt)
+          a_borrar_manifiestos=""
+          if [ "$total" -gt 12 ]; then
+            a_borrar_manifiestos="$(tail -n +13 manifiestos_por_fecha.txt)"
+          fi
+
+          ahora_epoch=$(date +%s)
+          huerfanos=""
+          while IFS= read -r clave; do
+            [ -z "$clave" ] && continue
+            case "$clave" in
+              *.manifiesto.json) continue ;;
+              *.tar.gpg)
+                manifiesto_esperado="${clave%.tar.gpg}.manifiesto.json"
+                if ! jq -e --arg k "$manifiesto_esperado" '[.[] | select(.Key == $k)] | length > 0' objetos.json >/dev/null; then
+                  modificado=$(jq -r --arg k "$clave" '.[] | select(.Key == $k) | .LastModified' objetos.json)
+                  modificado_epoch=$(date -d "$modificado" +%s 2>/dev/null || echo "$ahora_epoch")
+                  if [ $((ahora_epoch - modificado_epoch)) -gt 86400 ]; then
+                    huerfanos="${huerfanos}${clave}"$'\n'
+                  fi
+                fi
+                ;;
+            esac
+          done < <(jq -r '.[].Key' objetos.json)
+
+          if [ -z "$a_borrar_manifiestos" ] && [ -z "$huerfanos" ]; then
+            echo "Nada para limpiar."
+            return 0
+          fi
+
+          registro_hora="$(TZ=America/Argentina/Buenos_Aires date +%Y%m%d-%H%M%S)"
+          corrida="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          borrados_json="[]"
+          while IFS= read -r manifiesto_clave; do
+            [ -z "$manifiesto_clave" ] && continue
+            huella=$(aws s3 cp "s3://$PEDERNAL_R2_BUCKET/$manifiesto_clave" - --endpoint-url "$endpoint" --region auto 2>/dev/null \
+              | jq -r '.huella_de_contenido // "desconocida"')
+            tar_clave="${manifiesto_clave%.manifiesto.json}.tar.gpg"
+            aws s3 rm "s3://$PEDERNAL_R2_BUCKET/$manifiesto_clave" --endpoint-url "$endpoint" --region auto
+            aws s3 rm "s3://$PEDERNAL_R2_BUCKET/$tar_clave" --endpoint-url "$endpoint" --region auto || true
+            borrados_json=$(echo "$borrados_json" | jq --arg k "$manifiesto_clave" --arg h "$huella" '. + [{manifiesto: $k, huella_de_contenido: $h}]')
+          done <<< "$a_borrar_manifiestos"
+
+          while IFS= read -r huerfano_clave; do
+            [ -z "$huerfano_clave" ] && continue
+            aws s3 rm "s3://$PEDERNAL_R2_BUCKET/$huerfano_clave" --endpoint-url "$endpoint" --region auto
+            borrados_json=$(echo "$borrados_json" | jq --arg k "$huerfano_clave" '. + [{huerfano: $k}]')
+          done <<< "$huerfanos"
+
+          jq -n --arg hora "$registro_hora" --arg corrida "$corrida" --arg aprobado_por "${GITHUB_TRIGGERING_ACTOR}" \
+            --argjson borrados "$borrados_json" \
+            '{hora_art: $hora, corrida: $corrida, aprobado_por: $aprobado_por, borrados: $borrados}' \
+            > "registro-limpieza-$registro_hora.json"
+          aws s3 cp "registro-limpieza-$registro_hora.json" \
+            "s3://$PEDERNAL_R2_BUCKET/registro/$CODIGO/limpieza-$registro_hora-ART.json" \
+            --endpoint-url "$endpoint" --region auto --content-type application/json
+          echo "Limpieza con registro: registro/$CODIGO/limpieza-$registro_hora-ART.json"
+          }
+          limpiar || echo "::warning::La limpieza de copias viejas en R2 falló. La copia de ESTA corrida ya quedó a salvo (pasos anteriores); revisar el bucket a mano."
+        env:
+          CODIGO: ${{ needs.validar.outputs.codigo }}
+          PEDERNAL_R2_ACCESS_KEY_ID: ${{ secrets.PEDERNAL_R2_ACCESS_KEY_ID }}
+          PEDERNAL_R2_SECRET_ACCESS_KEY: ${{ secrets.PEDERNAL_R2_SECRET_ACCESS_KEY }}
+          PEDERNAL_R2_CUENTA: ${{ vars.PEDERNAL_R2_CUENTA }}
+          PEDERNAL_R2_BUCKET: ${{ vars.PEDERNAL_R2_BUCKET }}

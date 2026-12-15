@@ -33,7 +33,7 @@ export type PropsDePantallaDeDepositos = Readonly<{
 
 /**
  * La lista de depósitos de la sucursal (maquetas `stock.html`, 09/11/2026, y `stock-depositos-gestion.html`, 25/11/2026): una tarjeta por depósito con su nombre, su uso, «De venta» si lo es y
- * «Desactivado» si lo está, con «Editar» y «Desactivar» (o «Reactivar» si está desactivado) para quien tiene el permiso; al pie, «Agregar depósito». Sin textos propios: todos llegan resueltos.
+ * «Desactivado» si lo está, con «Editar» y «Desactivar» (o «Reactivar» si está desactivado) para quien tiene el permiso; arriba de la lista, «Agregar depósito». Sin textos propios: todos llegan resueltos.
  * Sin permiso, «Agregar depósito» sale apagado y los botones de cada fila no se dibujan (el servidor igual rechaza). El alta reutiliza esta misma lista y pasa su formulario como `pie`.
  */
 export function PantallaDeDepositos({
@@ -48,6 +48,15 @@ export function PantallaDeDepositos({
 }: PropsDePantallaDeDepositos) {
   return (
     <div className={estilos["raiz"]}>
+      {pie !== undefined ? null : (
+        <div>
+          {puedeAgregar ? (
+            <EnlaceDeAccion href={hrefDeAgregar}>{textos.agregar}</EnlaceDeAccion>
+          ) : (
+            <Boton deshabilitado>{textos.agregar}</Boton>
+          )}
+        </div>
+      )}
       <ul className={estilos["lista"]}>
         {filas.map((fila) => (
           <li key={fila.id} className={estilos["tarjeta"]}>
@@ -82,15 +91,7 @@ export function PantallaDeDepositos({
           </li>
         ))}
       </ul>
-      <div>
-        {pie !== undefined ? (
-          pie
-        ) : puedeAgregar ? (
-          <EnlaceDeAccion href={hrefDeAgregar}>{textos.agregar}</EnlaceDeAccion>
-        ) : (
-          <Boton deshabilitado>{textos.agregar}</Boton>
-        )}
-      </div>
+      {pie === undefined ? null : <div>{pie}</div>}
     </div>
   );
 }

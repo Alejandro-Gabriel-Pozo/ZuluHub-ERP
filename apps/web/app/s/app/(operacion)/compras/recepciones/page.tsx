@@ -12,15 +12,18 @@ export default async function PaginaDeRecepciones({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const parametros = await searchParams;
-  return pantallaDeOperacion({ titulo: "compras.recepcion.titulo_lista" }, async ({ contexto }) => {
-    const lista = await cargarLasRecepciones(contexto, parametros);
-    if (!lista.ok) return <ErrorDelDetalle error={lista.error} />;
-    return (
-      <PantallaDeListaDeRecepciones
-        lista={lista.dato}
-        textos={textosDeRecepciones()}
-        puedeRecibir={await puedeRecibir(contexto)}
-      />
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.recepcion.titulo_lista", actual: "recepciones" },
+    async ({ contexto }) => {
+      const lista = await cargarLasRecepciones(contexto, parametros);
+      if (!lista.ok) return <ErrorDelDetalle error={lista.error} />;
+      return (
+        <PantallaDeListaDeRecepciones
+          lista={lista.dato}
+          textos={textosDeRecepciones()}
+          puedeRecibir={await puedeRecibir(contexto)}
+        />
+      );
+    },
+  );
 }

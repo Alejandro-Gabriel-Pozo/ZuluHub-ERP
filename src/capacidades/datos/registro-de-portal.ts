@@ -24,19 +24,6 @@ const COLOR = (donde: string): DefinicionDeDato => ({
   requiere: REQUIERE,
 });
 
-const DE_ZONA = (lado: string): DefinicionDeDato => ({
-  ficha: "src/modulos/portal/dominio/portal.ts",
-  propositos: [
-    {
-      para: `${lado} de la zona de una sucursal sobre la imagen del portal (variante B), en porcentaje de la imagen con hasta dos decimales (de 0 a 100); la zona tiene que entrar entera en la imagen.`,
-      fuente: FUENTE,
-    },
-  ],
-  consumidores: [EDITOR],
-  ponerPor: PONER_POR,
-  requiere: REQUIERE,
-});
-
 export const DATOS_DE_PORTAL = {
   "variante-del-portal": {
     ficha: "src/modulos/portal/dominio/portal.ts",
@@ -139,8 +126,4 @@ export const DATOS_DE_PORTAL = {
     ponerPor: PONER_POR,
     requiere: REQUIERE,
   },
-  "izquierda-de-la-zona-del-portal": DE_ZONA("Distancia al borde izquierdo"),
-  "arriba-de-la-zona-del-portal": DE_ZONA("Distancia al borde de arriba"),
-  "ancho-de-la-zona-del-portal": DE_ZONA("Ancho"),
-  "alto-de-la-zona-del-portal": DE_ZONA("Alto"),
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

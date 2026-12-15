@@ -59,6 +59,14 @@
     "porDefecto": "Revisá los datos del cliente.",
     "largoMaximo": 160
   },
+  "error.fiscal_consumidor_final_sobre_el_tope": {
+    "porDefecto": "Con este monto hay que identificar a quien compra. Cargá su documento y su nombre.",
+    "largoMaximo": 160,
+    "usos": "pendiente",
+    "fuente": {
+      "decision": "DEC-FIS-001"
+    }
+  },
   "error.fiscal_receptor_invalido_para_a": {
     "porDefecto": "Una factura A necesita el CUIT del cliente.",
     "largoMaximo": 160

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-020",
+  "fecha": "2026-12-08",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Corregir un comprobante cargado traslada sus cobros vinculados al comprobante nuevo en la misma transacción (los mismos cobros con los mismos importes), salvo que la corrección traiga su propio cobro.",
+  "que_cambia": "El comprobante corregido no queda ni un instante sin sus cobros y un ticket no reaparece en «Pendientes de facturar». Supuesto S2 de Padre. Revertir: no trasladar (vuelve a liberar).",
+  "donde": "Pedido de Padre del 08/12/2026 (revisión de CVC-4a-1, S2); src/modulos/venta_sin_emision/casos-de-uso/corregir-comprobante.ts"
+}

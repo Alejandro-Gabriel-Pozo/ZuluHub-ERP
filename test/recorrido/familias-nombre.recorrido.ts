@@ -2,6 +2,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 
 /**
  * «NUEVA FAMILIA» y «RENOMBRAR» de punta a punta en la app REAL construida y con un navegador real, entrando POR EL MENÚ como lo hace la persona: Catálogo → Familias → «Nueva familia» → el nombre →
@@ -41,7 +42,7 @@ describe.skipIf(base === null)("recorrido de Familias: Nueva familia y Renombrar
     );
   const menu = () => pagina.getByRole("navigation", { name: "Navegación principal" });
   const iraLaListaPorElMenu = async () => {
-    await menu().getByText("Catálogo", { exact: true }).first().click();
+    await abrirAreaDelMenu(pagina, "Catálogo");
     await menu().locator('a[href="/catalogo/familias"]').dispatchEvent("click");
     await pagina.waitForURL(/\/catalogo\/familias$/);
     await pagina.waitForLoadState("networkidle");

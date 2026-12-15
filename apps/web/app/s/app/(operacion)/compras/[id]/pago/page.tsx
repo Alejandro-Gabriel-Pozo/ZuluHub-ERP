@@ -21,56 +21,59 @@ type PropsDePagina = Readonly<{ params: Promise<{ id: string }> }>;
 // página al abrirse; la factura y la compra se ligan con `.bind`: no viajan en un campo del formulario.
 export default async function PaginaDeDeclararElPago({ params }: PropsDePagina) {
   const { id } = await params;
-  return pantallaDeOperacion({ titulo: "compras.compra.compras" }, async ({ contexto }) => {
-    const textos = textosDeCompras();
-    const ficha = await cargarLaFichaDeCompra(contexto, id);
-    if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
-    const acciones = await accionesDeLaCompra(contexto);
-    const factura = ficha.dato.factura;
-    const hoy = hoyParaElPago(new Date());
-    if (
-      !acciones.pagar ||
-      factura === null ||
-      hoy === null ||
-      ficha.dato.estado === "ANULADA" ||
-      ficha.dato.pagos.some((p) => p.estado === "VIGENTE")
-    ) {
-      return <ErrorDelDetalle error={errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA")} />;
-    }
-    const cajas = await cargarLasCajasParaPagar(contexto);
-    if (!cajas.ok) return <ErrorDelDetalle error={cajas.error} />;
-    return conTitulo(
-      `${textos.declararPago} · ${textos.compra} ${String(ficha.dato.numero)}`,
-      <FormularioDeDeclararPago
-        accion={declararElPagoAccion.bind(
-          null,
-          ficha.dato.recepcionId,
-          factura.comprobanteId,
-          nuevaClaveDePago(),
-        )}
-        importe={formatearImporte(factura.netoAPagar.monto)}
-        hoy={hoy}
-        cajas={cajas.dato.cajas}
-        textos={{
-          importe: textos.importe,
-          fecha: textos.fecha,
-          medio: textos.medio,
-          caja: textos.caja,
-          motivo: textos.motivo,
-          sinElegir: textos.sinElegir,
-          declararPago: textos.declararPago,
-          agregarMedio: textos.agregarMedio,
-          quitar: textos.quitar,
-          medios: {
-            EFECTIVO: textos.medioDePago("EFECTIVO"),
-            TARJETA_DEBITO: textos.medioDePago("TARJETA_DEBITO"),
-            TARJETA_CREDITO: textos.medioDePago("TARJETA_CREDITO"),
-            TRANSFERENCIA: textos.medioDePago("TRANSFERENCIA"),
-            QR: textos.medioDePago("QR"),
-            OTRO: textos.medioDePago("OTRO"),
-          },
-        }}
-      />,
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.compra.compras", actual: "compras" },
+    async ({ contexto }) => {
+      const textos = textosDeCompras();
+      const ficha = await cargarLaFichaDeCompra(contexto, id);
+      if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
+      const acciones = await accionesDeLaCompra(contexto);
+      const factura = ficha.dato.factura;
+      const hoy = hoyParaElPago(new Date());
+      if (
+        !acciones.pagar ||
+        factura === null ||
+        hoy === null ||
+        ficha.dato.estado === "ANULADA" ||
+        ficha.dato.pagos.some((p) => p.estado === "VIGENTE")
+      ) {
+        return <ErrorDelDetalle error={errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA")} />;
+      }
+      const cajas = await cargarLasCajasParaPagar(contexto);
+      if (!cajas.ok) return <ErrorDelDetalle error={cajas.error} />;
+      return conTitulo(
+        `${textos.declararPago} · ${textos.compra} ${String(ficha.dato.numero)}`,
+        <FormularioDeDeclararPago
+          accion={declararElPagoAccion.bind(
+            null,
+            ficha.dato.recepcionId,
+            factura.comprobanteId,
+            nuevaClaveDePago(),
+          )}
+          importe={formatearImporte(factura.netoAPagar.monto)}
+          hoy={hoy}
+          cajas={cajas.dato.cajas}
+          textos={{
+            importe: textos.importe,
+            fecha: textos.fecha,
+            medio: textos.medio,
+            caja: textos.caja,
+            motivo: textos.motivo,
+            sinElegir: textos.sinElegir,
+            declararPago: textos.declararPago,
+            agregarMedio: textos.agregarMedio,
+            quitar: textos.quitar,
+            medios: {
+              EFECTIVO: textos.medioDePago("EFECTIVO"),
+              TARJETA_DEBITO: textos.medioDePago("TARJETA_DEBITO"),
+              TARJETA_CREDITO: textos.medioDePago("TARJETA_CREDITO"),
+              TRANSFERENCIA: textos.medioDePago("TRANSFERENCIA"),
+              QR: textos.medioDePago("QR"),
+              OTRO: textos.medioDePago("OTRO"),
+            },
+          }}
+        />,
+      );
+    },
+  );
 }

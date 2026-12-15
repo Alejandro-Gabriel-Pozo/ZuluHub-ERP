@@ -62,6 +62,22 @@ export type CobroDelCierre = Readonly<{
   ultimaCorreccion: Readonly<{ por: string | null; en: string; motivo: string }> | null;
 }>;
 
+/** Una corrección registrada DESPUÉS de cerrar la jornada (DEC-CAJ-115): se muestra aparte, nunca suma a lo cerrado. */
+export type CorreccionPosteriorDelCierre = Readonly<{
+  id: string;
+  /** Importe en ARS como texto decimal con signo (ADR-006). */
+  importe: string;
+  cajaNombre: string;
+  medioTipo: string;
+  medioNombre: string | null;
+  cuentaNombre: string | null;
+  motivo: string;
+  /** El correo de quien la registró; `null` si la consulta de personas no lo devuelve (no se inventa un nombre). */
+  registradoPor: string | null;
+  /** ISO UTC. */
+  registradoEn: string;
+}>;
+
 /** Un medio activo y las cuentas de cobro activas de la sucursal que admite: las opciones del diálogo «Corregir medio». */
 export type MedioParaCorregir = Readonly<{
   medioDePagoId: string;
@@ -89,4 +105,6 @@ export type CierreParaLaPantalla = Readonly<{
   cobros: Readonly<{ cobros: readonly CobroDelCierre[]; hayMas: boolean }> | null;
   /** Solo con la jornada en cierre y algún cobro corregible. */
   medios: readonly MedioParaCorregir[];
+  /** Solo con la jornada CERRADA: las correcciones que se registraron después, por orden de registro. Vacío en cualquier otro estado. */
+  correccionesPosteriores: readonly CorreccionPosteriorDelCierre[];
 }>;

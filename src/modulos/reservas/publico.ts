@@ -1,0 +1,75 @@
+/**
+ * La entrada al módulo `reservas`: los tipos de habitación y las habitaciones de cada sucursal (PR-1) sus bloqueos y sus estadías (reserva por noches y su ciclo: entrada, salida, cancelación, no se presentó y reprogramación); las tarifas y la disponibilidad llegan en tramos siguientes.
+ * Entre módulos se entra SOLO por acá. El módulo nace `en_desarrollo` (sin permisos para nadie hasta que se abra). No escribe lógica de dinero: el cobro y la facturación son de sus
+ * módulos (regla del dueño, «cada proceso llama a su módulo»).
+ */
+export {
+  crearRepositoriosDeReservas,
+  type RepositoriosDeReservas,
+} from "./persistencia/repositorios-de-reservas";
+export { ERRORES_DE_RESERVAS_POR_RESTRICCION } from "./persistencia/errores-por-restriccion";
+export {
+  crearPasoDeAnonimizacionDeReservas,
+  type PasoDeAnonimizacionDeReservas,
+} from "./persistencia/paso-de-anonimizacion";
+export type { ReservasDb } from "./persistencia/esquema";
+export type { DependenciasDeReservas, TxDeReservas } from "./casos-de-uso/contrato";
+export type { ErrorDeReservas } from "./casos-de-uso/errores";
+export { crearCasosDeUsoDeReservas, type CasosDeUsoDeReservas } from "./casos-de-uso/casos-de-uso";
+export { DECLARACIONES as DECLARACIONES_DE_RESERVAS } from "./casos-de-uso/declaraciones";
+export { crearConsultasDeReservas, type ConsultasDeReservas } from "./consultas/listas";
+export { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS } from "./consultas/declaraciones";
+export type {
+  EntradaDelHuespedRecurrente,
+  HuespedRecurrente,
+} from "./consultas/huesped-recurrente";
+export type { BloqueoParaLaLista, EntradaDeLaListaDeBloqueos } from "./consultas/bloqueos";
+export type {
+  EntradaDeLaFichaDeEstadia,
+  EntradaDeLaListaDeEstadias,
+  EstadiaParaLaLista,
+  FichaDeEstadia,
+} from "./consultas/estadias";
+export type {
+  EntradaDeLaListaDeHabitaciones,
+  EntradaDeLaListaDeTipos,
+  HabitacionParaLaLista,
+  TipoParaLaLista,
+} from "./consultas/listas";
+export type {
+  DisponibilidadParaLaPantalla,
+  EntradaDeLaDisponibilidad,
+  HabitacionDelTipo,
+  TipoConCupo,
+} from "./consultas/disponibilidad";
+export {
+  MAXIMO_DE_NOCHES_DE_LA_DISPONIBILIDAD,
+  ocupacionEnPorcentaje,
+  type CupoDeLaNoche,
+  type EstadoDeLaNoche,
+} from "./dominio/disponibilidad";
+export type { Bloqueo, BloqueoDeLaLista } from "./persistencia/repositorio-de-bloqueos";
+export type {
+  Armado,
+  ArmadoDeLaHabitacion,
+  Cama,
+  CamaDelArmado,
+} from "./persistencia/repositorio-de-armados";
+export type { ArmadoParaLaLista, EntradaDeLaListaDeArmados } from "./consultas/armados";
+export type {
+  Estadia,
+  EstadiaDeLaLista,
+  OcupacionDeEstadia,
+} from "./persistencia/repositorio-de-estadias";
+export type { Habitacion, TipoDeLaHabitacion } from "./persistencia/repositorio-de-habitaciones";
+export type { CapacidadVigente, TipoDeHabitacion } from "./persistencia/repositorio-de-tipos";
+export { ESTADOS_DE_ESTADIA, type EstadoDeEstadia } from "./dominio/estadias";
+export { HABITACIONES_DE_UNA_RESERVA } from "./dominio/reservas";
+export {
+  ENCUADRES_DE_TIPO,
+  HORA_DE_ENTRADA_POR_DEFECTO,
+  HORA_DE_SALIDA_POR_DEFECTO,
+  LIMITES_DE_LA_CAPACIDAD,
+  type Capacidad,
+  type EncuadreDeTipo,
+} from "./dominio/habitaciones";

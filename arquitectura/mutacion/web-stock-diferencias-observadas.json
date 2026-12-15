@@ -1,0 +1,7 @@
+{
+  "grupo": "web (stock: diferencias observadas)",
+  "archivos": "src/composicion/diferencias-observadas-web.ts,apps/web/ui/plantillas/stock/diferencias/modelo-de-diferencias.ts",
+  "minutos": 3,
+  "pruebas": "src/composicion/diferencias-observadas-web.test.ts test/web/stock-diferencias-modelo.test.ts",
+  "nivel": "CRITICO"
+}

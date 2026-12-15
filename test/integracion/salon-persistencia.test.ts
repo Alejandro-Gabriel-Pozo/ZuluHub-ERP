@@ -66,10 +66,16 @@ describe.skipIf(base === null)("salón: la persistencia contra el esquema real",
       join(import.meta.dirname, "../../migraciones/0148_ancla_de_la_cuenta_de_mesa.sql"),
       "utf8",
     );
+    // Y los de las figuras del plano (0171), que lanzan sus propios disparadores (también el que cruza `mesa_celda`).
+    const figuras = await readFile(
+      join(import.meta.dirname, "../../migraciones/0171_figuras_del_salon.sql"),
+      "utf8",
+    );
     const deDisparadores = [
       ...deSalon.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...capacidad.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...ancla.matchAll(/CONSTRAINT = '(\w+)'/g),
+      ...figuras.matchAll(/CONSTRAINT = '(\w+)'/g),
     ].map((m) => m[1] as string);
     expect(deDisparadores.length).toBeGreaterThan(3);
     const existentes = new Set([...rows.map((r) => r.nombre), ...deDisparadores]);

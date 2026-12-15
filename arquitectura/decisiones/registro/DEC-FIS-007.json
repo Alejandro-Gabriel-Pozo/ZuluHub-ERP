@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-007",
+  "fecha": "2026-12-10",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La web, el salón y la venta rápida no pueden fijar período ni encuadre: solo el caso de uso público agregarLineaConPeriodoEnTx de Ventas los escribe, y solo reservas lo usa.",
+  "que_cambia": "Los esquemas de la web no tienen esos campos (el estricto rechaza el pedido entero, el de lista de permitidos los descarta) y una regla de arquitectura falla si otro módulo nombra la entrada. Revertir: sacar la entrada y su regla.",
+  "donde": "Brief PR-FIS-servicios-con-periodo-DISENO v1.1, §3.1; src/modulos/ventas/casos-de-uso/agregar-linea.ts; test/arquitectura/periodo-de-servicio-solo-de-reservas.test.ts; src/composicion/entradas-sin-periodo-ni-encuadre.test.ts"
+}

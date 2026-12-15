@@ -5,6 +5,8 @@ import {
   cargarLasMesas,
   medidasDelSalon,
 } from "../../../../../../servidor/salon";
+import { RUTA_DEL_PLANO } from "../../../../../../ui/plantillas/salon/rutas-del-salon";
+import { texto } from "../../../../../../../../src/capacidades/vocabulario/vocabulario";
 import { armarLaListaDeMesas } from "../../../../../../ui/plantillas/salon/modelo-de-mesas";
 import { PantallaDeListaDeMesas } from "../../../../../../ui/plantillas/salon/PantallaDeListaDeMesas";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
@@ -30,6 +32,11 @@ export default async function PaginaDeLaListaDeMesas() {
     return (
       <PantallaDeListaDeMesas
         lista={lista}
+        enlaceAlEditor={
+          lista?.nueva === null || lista === null
+            ? null
+            : { href: RUTA_DEL_PLANO, texto: texto({}, "salon.texto.plano_editor_titulo") }
+        }
         accionDeEstado={(mesaId, reactivar) =>
           (reactivar ? reactivarMesaAccion : desactivarMesaAccion).bind(null, mesaId)
         }

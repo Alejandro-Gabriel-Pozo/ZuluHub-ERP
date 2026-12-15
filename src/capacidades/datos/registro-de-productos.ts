@@ -37,7 +37,6 @@ const FICHA_PROPOSITO = (para: string): Proposito => ({
   fuente:
     "Pedernal-docs/11-especificaciones/fichas-de-modulo/a1-productos-y-precios.md §5 (datos del producto y sus primitivas) y la maqueta aprobada el 12/11/2026 (`productos.html`, solapa «Datos», carpeta de prototipos de Pedernal-docs 10-ux-ui)",
 });
-
 const HOJAS_DE_CLASIFICACION = "apps/web/ui/plantillas/catalogo/HojasDeClasificacion.cliente.tsx";
 const CLASIFICACION_DEL_PRODUCTO =
   "apps/web/ui/plantillas/catalogo/ClasificacionDelProducto.cliente.tsx";
@@ -186,13 +185,13 @@ export const DATOS_DE_PRODUCTOS = {
           "Pedernal-docs/10-ux-ui productos.html (carpeta de prototipos) (tabla «Textos nuevos», aprobada el 09/11/2026: «Se controla el stock») y 11-especificaciones/decisiones-del-dueno-2026-11.md (filas del 13/11/2026: nace sin tildar; el alta no lo ofrece)",
       },
     ],
-    consumidores: [FICHA_DE_PRODUCTO],
+    consumidores: [FICHA_DE_PRODUCTO, ALTA_DE_PRODUCTO],
     ponerPor: ["articulos.controlar", "articulos.dejar_de_controlar"],
     requiere: { modulo: "stock", estadoDeEmpresa: ["ACTIVE"] },
   },
   "seccion-de-carta-de-producto": {
     // Una referencia a una sección activa de la carta de la empresa (no hay primitiva de texto: la fuente de las opciones es la consulta de secciones del catálogo).
-    ficha: "src/modulos/catalogo/casos-de-uso/secciones.ts",
+    ficha: "src/modulos/carta/casos-de-uso/secciones.ts",
     propositos: [
       FICHA_PROPOSITO(
         "Sección de la carta a la que pertenece un producto que se vende, en su ficha de datos: una de las secciones activas de la empresa, o ninguna.",

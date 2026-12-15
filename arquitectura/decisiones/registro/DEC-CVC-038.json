@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-038",
+  "fecha": "2026-12-09",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "CVC-3b-2: aceptados por delegación 10 textos de la lista y el detalle de comprobantes cargados (maqueta v14); la lista sale con el más nuevo primero (sentido descendente, por defecto en pantalla).",
+  "que_cambia": "Palabras que ve quien mira la lista y el detalle, y el orden de la lista. Si el dueño corrige una palabra, una línea del catálogo; si prefiere el más viejo primero, una constante.",
+  "donde": "Delegación fila 173 de decisiones-del-dueno-2026-11.md, aceptación de Padre del 09/12/2026 sobre la ficha CVC-3b y el estado 2 de la maqueta v14; src/capacidades/vocabulario/catalogo-venta_sin_emision.ts (ventas_cargadas.lista.*, .detalle.*, .filtro.*, .estado.*)"
+}

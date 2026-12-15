@@ -6,7 +6,7 @@ import { DATO_PENDIENTE, type DefinicionDeDato } from "../../src/capacidades/dat
  * campo). Es puro: recibe rutas y texto, no toca el disco. Fail-closed por LISTA DE PERMITIDOS (dueño: «lo que el chequeo no puede
  * analizar, falla»; no se intenta entender alias ni fábricas de elementos: se prohíbe el NOMBRE en cualquier forma):
  *  - tags JSX: los intrínsecos se comparan sin distinguir mayúsculas y solo pasan los de `ETIQUETAS_PERMITIDAS` (no interactivos o
- *    estructurales); `input`, `textarea` y `select` son controles crudos; cualquier otro tag minúsculo cuenta como control crudo;
+ *    estructurales) y el `<script type="application/ld+json">` de los datos estructurados (solo con `type` y `nonce`); `input`, `textarea` y `select` son controles crudos; cualquier otro tag minúsculo cuenta como control crudo;
  *  - cualquier aparición como identificador, propiedad, clave entre corchetes, string literal o especificador de import (con o sin
  *    alias) de `NOMBRES_PROHIBIDOS`, `document.write` y `role="textbox"` cuenta como control crudo (deuda que solo baja);
  *  - un tag que viene de una variable o un parámetro cuenta como tag dinámico; el `<input type="hidden">` solo se exime con `type` y
@@ -72,7 +72,7 @@ const ETIQUETAS_PERMITIDAS = new Set(
     "table caption colgroup col thead tbody tfoot tr th td strong em b i u s small mark code pre kbd samp var sub sup abbr " +
     "time q blockquote cite br hr wbr img picture source figure figcaption address data a button form label fieldset legend " +
     "details summary dialog output option optgroup style svg g path rect circle ellipse line polyline polygon defs use title desc " +
-    "text tspan lineargradient radialgradient stop clippath mask"
+    "text tspan lineargradient radialgradient stop clippath mask pattern"
   ).split(" "),
 );
 /** Las extensiones de código que se analizan en las aplicaciones (los tests entran si el tsconfig los compila). */
@@ -304,6 +304,21 @@ export function analizarArchivo(
     if (!oculto) sumarCrudo(etiqueta);
   };
 
+  /**
+   * Excepción exacta: los datos estructurados (JSON-LD de la carta indexable) solo se pueden emitir en un `<script>`. Pasa SOLO `<script>` en minúsculas con `type="application/ld+json"` literal y,
+   * además, a lo sumo `nonce`: ningún otro atributo (`src`, eventos…) ni spread. El navegador no ejecuta ese tipo; el contenido lo escapa `jsonParaEtiqueta`.
+   */
+  const esDatosEstructurados = (nodo: ts.JsxOpeningLikeElement): boolean => {
+    const atributos = nodo.attributes.properties;
+    return (
+      nodo.tagName.getText(fuente) === "script" &&
+      literalDe(atributo(atributos, "type", fuente)) === "application/ld+json" &&
+      atributos.every(
+        (a) => ts.isJsxAttribute(a) && ["type", "nonce"].includes(a.name.getText(fuente)),
+      )
+    );
+  };
+
   const mirar = (nodo: ts.Node): void => {
     if (ts.isJsxOpeningElement(nodo) || ts.isJsxSelfClosingElement(nodo)) {
       const tag = nodo.tagName;
@@ -314,7 +329,8 @@ export function analizarArchivo(
       } else if (/^[a-z]/.test(tag.text)) {
         const minuscula = tag.text.toLowerCase();
         if (CONTROLES_CRUDOS.has(minuscula)) usoDeControlCrudo(nodo, minuscula);
-        else if (!ETIQUETAS_PERMITIDAS.has(minuscula)) sumarCrudo("etiqueta-no-permitida");
+        else if (!ETIQUETAS_PERMITIDAS.has(minuscula) && !esDatosEstructurados(nodo))
+          sumarCrudo("etiqueta-no-permitida");
       } else if (campos.has(tag.text)) {
         usoDeCampo(nodo, tag.text);
       } else if (!declarados.has(tag.text)) {

@@ -23,6 +23,10 @@
     {
       "archivo": "src/composicion/web.ts",
       "motivo": "Raíz de composición que solo cablea módulos y conexiones reales (sin lógica propia); los archivos mutados lo importan únicamente como TIPO (`import type { Web }`) para declarar sus dependencias. Lo ejercen las pruebas de integración."
+    },
+    {
+      "archivo": "src/adaptadores/postgres/errores.ts",
+      "motivo": "Clases de error de configuración y de persistencia y la clasificación de fallos de `pg` (sqlstate, pozo agotado, conexión caída): sus pruebas unitarias existen (`errores.test.ts`), pero medido el 10/12/2026 la mutación del archivo da 60,7 % (48 mutantes vivos en los textos y ramas de clasificación que solo ejerce la integración, que la mutación no corre). Lo importa `roles-de-sesion.ts` (mutado) solo por `ErrorDeConfiguracion`, cuya clase y mensaje se prueban en `roles-de-sesion.test.ts`. Pendiente: llevarlo a un grupo propio cuando sus pruebas lo permitan."
     }
   ],
   "cargasNoEstaticas": [

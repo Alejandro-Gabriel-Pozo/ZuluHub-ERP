@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-037",
+  "fecha": "2026-12-11",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Al guardar la ficha de un producto o su precio se ve el aviso «Guardado» una vez, arriba de la pantalla; no hay otro texto ni pantalla nueva.",
+  "que_cambia": "La acción vuelve a la misma pantalla con ?guardado=1 (solo ese valor exacto se acepta) y se muestra el aviso de éxito, que saca la marca de la dirección. Sin migración; revertir: quitar el parámetro, el aviso y la clave.",
+  "donde": "Informe de Usuario 0, hallazgo H17; aceptado por el orquestador 11/12/2026: texto por delegación fila 173 y patrón de aviso por fila 174 (decisiones-del-dueno-2026-11.md); catalogo-catalogo.ts (catalogo.ficha.guardada)"
+}

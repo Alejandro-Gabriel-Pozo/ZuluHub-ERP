@@ -260,6 +260,11 @@ export function cotizarElGasto(
       totalCalculado: c.totalCalculado,
       totalSegunFactura: c.totalSegunFactura,
       totalCoincide: c.totalCoincide,
+      diferenciaDelTotal: {
+        estado: c.diferenciaDelTotal.estado,
+        diferencia: c.diferenciaDelTotal.diferencia,
+        tope: c.diferenciaDelTotal.tope,
+      },
     }),
   );
 }

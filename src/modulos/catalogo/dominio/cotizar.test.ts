@@ -28,6 +28,8 @@ const producto = (extra: Partial<Producto> = {}): Producto => ({
   descripcionEnCarta: null,
   codigo: null,
   codigoDeBarras: null,
+  foto: null,
+  fotoVisible: true,
   claseDeUso: "VENDIBLE",
   unidadBaseId: "UNIDAD",
   unidadDeVentaId: "UNIDAD",

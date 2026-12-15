@@ -1,0 +1,44 @@
+import type { Kysely } from "kysely";
+import type { ReservasDb } from "./esquema";
+import { crearRepositorioDeBloqueos, type RepositorioDeBloqueos } from "./repositorio-de-bloqueos";
+import { crearRepositorioDeArmados, type RepositorioDeArmados } from "./repositorio-de-armados";
+import { crearRepositorioDeReservas, type RepositorioDeReservas } from "./repositorio-de-reservas";
+import { crearRepositorioDeEstadias, type RepositorioDeEstadias } from "./repositorio-de-estadias";
+import {
+  crearRepositorioDeDisponibilidad,
+  type RepositorioDeDisponibilidad,
+} from "./repositorio-de-disponibilidad";
+import {
+  crearRepositorioDeHabitaciones,
+  type RepositorioDeHabitaciones,
+} from "./repositorio-de-habitaciones";
+import {
+  crearRepositorioDeTiposDeHabitacion,
+  type RepositorioDeTiposDeHabitacion,
+} from "./repositorio-de-tipos";
+
+export type RepositoriosDeReservas = Readonly<{
+  tiposDeHabitacion: RepositorioDeTiposDeHabitacion;
+  habitaciones: RepositorioDeHabitaciones;
+  bloqueos: RepositorioDeBloqueos;
+  estadias: RepositorioDeEstadias;
+  armados: RepositorioDeArmados;
+  reservas: RepositorioDeReservas;
+  disponibilidad: RepositorioDeDisponibilidad;
+}>;
+
+/** Los repositorios del módulo sobre la conexión de UNA transacción (la composición los suma a `TxDeApp`). */
+export function crearRepositoriosDeReservas(db: {
+  withTables<T extends object>(): Kysely<T & ReservasDb>;
+}): RepositoriosDeReservas {
+  const tablas = db.withTables<ReservasDb>();
+  return {
+    tiposDeHabitacion: crearRepositorioDeTiposDeHabitacion(tablas),
+    habitaciones: crearRepositorioDeHabitaciones(tablas),
+    bloqueos: crearRepositorioDeBloqueos(tablas),
+    estadias: crearRepositorioDeEstadias(tablas),
+    armados: crearRepositorioDeArmados(tablas),
+    reservas: crearRepositorioDeReservas(tablas),
+    disponibilidad: crearRepositorioDeDisponibilidad(tablas),
+  };
+}

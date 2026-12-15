@@ -90,7 +90,9 @@ describe.skipIf(base === null)(
       await sinViolacionesDeAxe();
       pantallaLimpia();
       await ir(`/catalogo/productos/${producto}`);
-      expect(await pagina.getByRole("button", { name: "Cambiar" }).isDisabled()).toBe(true);
+      expect(await pagina.getByRole("button", { name: "Cambiar", exact: true }).isDisabled()).toBe(
+        true,
+      );
       await pagina.locator("dd", { hasText: "Sin elegir" }).waitFor();
       pantallaLimpia();
     });
@@ -150,7 +152,7 @@ describe.skipIf(base === null)(
 
     it("la ficha del producto: «Cambiar» con selectores encadenados, rige desde ahora y un doble toque guarda una sola vez", async () => {
       await ir(`/catalogo/productos/${producto}`);
-      await pagina.getByRole("button", { name: "Cambiar" }).click();
+      await pagina.getByRole("button", { name: "Cambiar", exact: true }).click();
       await hoja().waitFor();
       await hoja()
         .getByRole("combobox", { name: "Departamento" })
