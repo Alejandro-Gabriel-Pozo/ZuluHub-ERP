@@ -183,6 +183,8 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   INGRESO_CON_DEVOLUCION: "CAJA_ACCION_NO_PERMITIDA",
   // Devolver un ingreso de dinero (T1a): sin pantalla ni texto aprobado propio, el genérico.
   INGRESO_DE_OTRA_SUCURSAL: "CAJA_ACCION_NO_PERMITIDA",
+  // T1b (DEC-CCL-013): el ingreso de una cobranza a cuenta se anula desde Cuenta corriente; sin texto propio aprobado, el genérico.
+  INGRESO_DE_CUENTA_CORRIENTE: "CAJA_ACCION_NO_PERMITIDA",
   // CCB-1 (DEC-CVC-022): un cobro vinculado a un comprobante cargado no se anula; sin texto propio aprobado, el genérico.
   COBRO_CON_FACTURA_VINCULADA: "CAJA_ACCION_NO_PERMITIDA",
   // El piso de cero del efectivo (DEC-CAJ-100/103): texto aprobado propio, con el motivo corregible (pagar por otro medio o abrir con más fondo).

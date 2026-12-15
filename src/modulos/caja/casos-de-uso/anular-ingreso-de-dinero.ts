@@ -4,7 +4,7 @@ import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
 import { importeAJson, importeATexto, type ImporteJson } from "../../../primitivas/dinero/importe";
-import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
+import { esUuidCanonico, type PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { ErrorDeAnulacion } from "../dominio/anulacion";
@@ -28,7 +28,8 @@ import {
   UNICAS_DE_LA_ANULACION,
   REINTENTOS_EN_LA_SESION_DE_CAJA,
 } from "./comun";
-import type { DependenciasDeCaja } from "./contrato";
+import type { DependenciasDeCaja, TxDeCaja } from "./contrato";
+import { exigirIngresoSinAsiento } from "./ingreso-sin-asiento";
 import { DECLARACIONES } from "./declaraciones";
 import { traducirErrores } from "./traducir";
 
@@ -56,6 +57,8 @@ type ErrorPropio =
   | "INGRESO_YA_ANULADO"
   /** El ingreso ya tiene una devolución: primero se anula la devolución (la base también lo impide). */
   | "INGRESO_CON_DEVOLUCION"
+  /** T1b (DEC-CCL-013): el ingreso respalda una cobranza a cuenta del cliente: se anula desde Cuenta corriente. */
+  | "INGRESO_DE_CUENTA_CORRIENTE"
   /** Un cobro del ingreso sigue vinculado a un comprobante de venta cargado: primero se desvincula (DEC-CVC-022). */
   | "COBRO_CON_FACTURA_VINCULADA"
   | "CLAVE_REUTILIZADA";
@@ -85,7 +88,6 @@ export function armarAnularIngresoDeDinero({ transacciones, reglas }: Dependenci
     contexto: ContextoOperativo,
     entrada: EntradaDeAnularIngresoDeDinero,
   ): Promise<Resultado<SalidaDeAnularIngresoDeDinero, ErrorAlAnularIngresoDeDinero>> {
-    const { empresaId } = contexto;
     const ejecutar = () =>
       transacciones.ejecutar(
         { contexto, reintentos: REINTENTOS_EN_LA_SESION_DE_CAJA },
@@ -104,106 +106,15 @@ export function armarAnularIngresoDeDinero({ transacciones, reglas }: Dependenci
             DECLARACIONES.anularIngresoDeDinero.accion,
           );
           if (!previo.ok) return previo;
-          const clave = exigirClave(entrada.claveDeIdempotencia);
-          if (!clave.ok) return clave;
-          const motivo = motivoObligatorio(entrada.motivo);
-          if (!motivo.ok) return motivo;
-          if (!esUuidCanonico(entrada.movimientoDeDineroId)) return err("INGRESO_NO_ENCONTRADO");
-
-          const acto = await tx.movimientosDeDinero.obtener(
-            empresaId,
-            entrada.movimientoDeDineroId,
-          );
-          if (acto === null || acto.sentido !== "ENTRADA") return err("INGRESO_NO_ENCONTRADO");
-          const alcance = await exigirAlcance(tx, contexto, acto.sucursalId);
-          if (!alcance.ok) return alcance;
-
-          // Los cobros del acto, por orden: el cuadre de la base garantiza que suman su importe y que son de su sesión; si no cierra, la base está rota y falla cerrado.
-          const cobros = await tx.cobros.deOrigen(empresaId, {
-            tipo: ORIGEN_DEL_MOVIMIENTO_DE_DINERO,
-            id: acto.id,
-          });
-          if (cobros.length === 0) throw new Error("invariante rota: un ingreso sin cobros");
-          const originales: MovimientoConSesion[] = [];
-          for (const cobro of cobros) {
-            const original = await tx.movimientos.obtener(empresaId, cobro.cobroId);
-            if (original === null || original.sesionId !== acto.sesionId) {
-              throw new Error("invariante rota: un cobro de un ingreso fuera de su sesión");
-            }
-            originales.push(original);
-          }
-
-          // Idempotencia: la anulación del cobro 1 con esta clave. Misma huella → lo hecho; otra → `CLAVE_REUTILIZADA`.
-          const huellaDelCobro = (original: MovimientoConSesion) =>
-            huellaDeAnulacion({ movimientoId: original.id, motivo: motivo.valor });
-          const claves = originales.map((_, i) =>
-            claveDeAnulacionDeCobroDeIngreso(clave.valor, i + 1),
-          );
-          const previa = await tx.movimientos.obtenerPorClave(empresaId, claves[0] as string);
-          if (previa !== null) {
-            const repeticion = decidirPorHuella(
-              previa.huella,
-              huellaDelCobro(originales[0] as MovimientoConSesion),
-            );
-            if (repeticion === "CLAVE_REUTILIZADA") return err("CLAVE_REUTILIZADA");
-            const hechas: string[] = [];
-            for (const claveDelCobro of claves) {
-              const hecha = await tx.movimientos.obtenerPorClave(empresaId, claveDelCobro);
-              if (hecha === null) {
-                throw new Error("invariante rota: una anulación de ingreso a medias");
-              }
-              hechas.push(hecha.id);
-            }
-            return ok({
-              anulaciones: hechas,
-              importe: importeAJson(acto.importe),
-              yaExistia: true,
-            });
-          }
-          for (const original of originales) {
-            if ((await tx.movimientos.anulacionDe(empresaId, original.id)) !== null) {
-              return err("INGRESO_YA_ANULADO");
-            }
-          }
-          // Un ingreso con una devolución no se anula (la base también lo impide): primero se anula la devolución.
-          if ((await tx.movimientosDeDinero.devueltoDe(empresaId, acto.id)).unidades > 0n) {
-            return err("INGRESO_CON_DEVOLUCION");
-          }
-
           const puedeAnularDeOtros = (
             await exigirAccion(reglas, "movimientos_caja.anular_de_otros", () =>
               tx.autorizacion.delActor(contexto),
             )
           ).ok;
-          const anulaciones: string[] = [];
-          for (const [i, original] of originales.entries()) {
-            const anulada = await anularMovimientoEnTx(tx, contexto, previo.valor.persona, {
-              original,
-              claveDeIdempotencia: claves[i] as string,
-              huella: huellaDelCobro(original),
-              motivo: motivo.valor,
-              puedeAnularDeOtros,
-              anulaUnIngresoDeDinero: true,
-              constanciaExtra: { movimientoDeDineroId: acto.id },
-            });
-            if (!anulada.ok) {
-              const error = anulada.error;
-              return error === "MOVIMIENTO_YA_ANULADO" ? err("INGRESO_YA_ANULADO") : err(error);
-            }
-            anulaciones.push(anulada.valor.anulacionId);
-          }
-          await dejarConstancia(tx, contexto, previo.valor.persona, {
-            accion: "INGRESO_DE_DINERO_ANULADO",
-            entidad: "movimiento_de_dinero",
-            entidadId: acto.id,
-            despues: {
-              sesionId: acto.sesionId,
-              cobros: originales.length,
-              importe: importeATexto(acto.importe),
-              motivo: motivo.valor,
-            },
+          return anularIngresoDeDineroEnTx(tx, contexto, previo.valor.persona, entrada, {
+            puedeAnularDeOtros,
+            desdeElLibro: false,
           });
-          return ok({ anulaciones, importe: importeAJson(acto.importe), yaExistia: false });
         },
       );
     const resultado = await repetirSiOtroGano(ejecutar, UNICAS_DE_LA_ANULACION);
@@ -212,4 +123,115 @@ export function armarAnularIngresoDeDinero({ transacciones, reglas }: Dependenci
     const error = traducida.error;
     return error === "MOVIMIENTO_YA_ANULADO" ? err("INGRESO_YA_ANULADO") : err(error);
   };
+}
+
+/**
+ * El cuerpo de anular un ingreso de dinero, en la transacción de quien llama y SIN autorizar (quien llama ya exigió su acción y dice si puede anular lo de otros). Lo usan la puerta de Caja
+ * (`anularIngresoDeDinero`) y la anulación de una cobranza a cuenta (T1b, desde Cuenta corriente, con `desdeElLibro: true`: el libro lo espeja quien llama, en la misma transacción). Mismas reglas
+ * de siempre: idempotencia por clave y huella, todos los cobros o ninguno, el vínculo con un comprobante cargado y el piso de cero del efectivo.
+ */
+export async function anularIngresoDeDineroEnTx(
+  tx: TxDeCaja,
+  contexto: ContextoOperativo,
+  persona: PersonaId,
+  entrada: EntradaDeAnularIngresoDeDinero,
+  opciones: Readonly<{ puedeAnularDeOtros: boolean; desdeElLibro: boolean }>,
+): Promise<Resultado<SalidaDeAnularIngresoDeDinero, ErrorPropio | ErrorDeAlcance>> {
+  const { empresaId } = contexto;
+  const clave = exigirClave(entrada.claveDeIdempotencia);
+  if (!clave.ok) return clave;
+  const motivo = motivoObligatorio(entrada.motivo);
+  if (!motivo.ok) return motivo;
+  if (!esUuidCanonico(entrada.movimientoDeDineroId)) return err("INGRESO_NO_ENCONTRADO");
+
+  const acto = await tx.movimientosDeDinero.obtener(empresaId, entrada.movimientoDeDineroId);
+  if (acto === null || acto.sentido !== "ENTRADA") return err("INGRESO_NO_ENCONTRADO");
+  const alcance = await exigirAlcance(tx, contexto, acto.sucursalId);
+  if (!alcance.ok) return alcance;
+
+  // Los cobros del acto, por orden: el cuadre de la base garantiza que suman su importe y que son de su sesión; si no cierra, la base está rota y falla cerrado.
+  const cobros = await tx.cobros.deOrigen(empresaId, {
+    tipo: ORIGEN_DEL_MOVIMIENTO_DE_DINERO,
+    id: acto.id,
+  });
+  if (cobros.length === 0) throw new Error("invariante rota: un ingreso sin cobros");
+  const originales: MovimientoConSesion[] = [];
+  for (const cobro of cobros) {
+    const original = await tx.movimientos.obtener(empresaId, cobro.cobroId);
+    if (original === null || original.sesionId !== acto.sesionId) {
+      throw new Error("invariante rota: un cobro de un ingreso fuera de su sesión");
+    }
+    originales.push(original);
+  }
+
+  // Idempotencia: la anulación del cobro 1 con esta clave. Misma huella → lo hecho; otra → `CLAVE_REUTILIZADA`.
+  const huellaDelCobro = (original: MovimientoConSesion) =>
+    huellaDeAnulacion({ movimientoId: original.id, motivo: motivo.valor });
+  const claves = originales.map((_, i) => claveDeAnulacionDeCobroDeIngreso(clave.valor, i + 1));
+  const previa = await tx.movimientos.obtenerPorClave(empresaId, claves[0] as string);
+  if (previa !== null) {
+    const repeticion = decidirPorHuella(
+      previa.huella,
+      huellaDelCobro(originales[0] as MovimientoConSesion),
+    );
+    if (repeticion === "CLAVE_REUTILIZADA") return err("CLAVE_REUTILIZADA");
+    const hechas: string[] = [];
+    for (const claveDelCobro of claves) {
+      const hecha = await tx.movimientos.obtenerPorClave(empresaId, claveDelCobro);
+      if (hecha === null) {
+        throw new Error("invariante rota: una anulación de ingreso a medias");
+      }
+      hechas.push(hecha.id);
+    }
+    return ok({
+      anulaciones: hechas,
+      importe: importeAJson(acto.importe),
+      yaExistia: true,
+    });
+  }
+  for (const original of originales) {
+    if ((await tx.movimientos.anulacionDe(empresaId, original.id)) !== null) {
+      return err("INGRESO_YA_ANULADO");
+    }
+  }
+  // Un ingreso con una devolución no se anula (la base también lo impide): primero se anula la devolución.
+  if ((await tx.movimientosDeDinero.devueltoDe(empresaId, acto.id)).unidades > 0n) {
+    return err("INGRESO_CON_DEVOLUCION");
+  }
+  // T1b (DEC-CCL-013): el ingreso de una cobranza a cuenta solo se anula desde Cuenta corriente (que espeja el libro en la misma transacción).
+  if (!opciones.desdeElLibro) {
+    const sinAsiento = await exigirIngresoSinAsiento(tx, contexto, acto.id);
+    if (!sinAsiento.ok) return sinAsiento;
+  }
+
+  const { puedeAnularDeOtros } = opciones;
+  const anulaciones: string[] = [];
+  for (const [i, original] of originales.entries()) {
+    const anulada = await anularMovimientoEnTx(tx, contexto, persona, {
+      original,
+      claveDeIdempotencia: claves[i] as string,
+      huella: huellaDelCobro(original),
+      motivo: motivo.valor,
+      puedeAnularDeOtros,
+      anulaUnIngresoDeDinero: true,
+      constanciaExtra: { movimientoDeDineroId: acto.id },
+    });
+    if (!anulada.ok) {
+      const error = anulada.error;
+      return error === "MOVIMIENTO_YA_ANULADO" ? err("INGRESO_YA_ANULADO") : err(error);
+    }
+    anulaciones.push(anulada.valor.anulacionId);
+  }
+  await dejarConstancia(tx, contexto, persona, {
+    accion: "INGRESO_DE_DINERO_ANULADO",
+    entidad: "movimiento_de_dinero",
+    entidadId: acto.id,
+    despues: {
+      sesionId: acto.sesionId,
+      cobros: originales.length,
+      importe: importeATexto(acto.importe),
+      motivo: motivo.valor,
+    },
+  });
+  return ok({ anulaciones, importe: importeAJson(acto.importe), yaExistia: false });
 }

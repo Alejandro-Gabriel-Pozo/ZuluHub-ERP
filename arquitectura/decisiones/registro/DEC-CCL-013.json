@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-013",
+  "fecha": "2026-12-14",
+  "quien": "sesión",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Caja no anula ni devuelve por su puerta un ingreso que respalda una cobranza a cuenta: se anula desde la cuenta del cliente, que anula las dos cosas juntas.",
+  "que_cambia": "Evita que la caja y la cuenta del cliente queden descuadradas. Sin el puerto que lo mira, Caja falla cerrado. Revertir: quitar la cerradura.",
+  "donde": "Plan v3 de Reservas, tramo T1b (repositorio de documentos, rama plan-pantallas/reservas-v3-dinero); brief PR-CCB-1; OK de Padre al plan fino del 14/12/2026 (D1 = A); src/modulos/caja/casos-de-uso/ingreso-sin-asiento.ts"
+}

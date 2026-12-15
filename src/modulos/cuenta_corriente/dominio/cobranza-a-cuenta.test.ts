@@ -1,0 +1,167 @@
+import { describe, expect, it } from "vitest";
+import { importeDesdeTexto } from "../../../primitivas/dinero/importe";
+import { ARS } from "../../../primitivas/dinero/moneda";
+import {
+  CLASE_DE_LA_COBRANZA_A_CUENTA,
+  CLASE_DE_LA_SENA,
+  CLASE_DEL_CREDITO_A_FAVOR,
+  DETALLE_DE_LA_ANULACION_DE_LA_COBRANZA_A_CUENTA,
+  ORDEN_DE_LA_COBRANZA,
+  ORDEN_DEL_EXCEDENTE,
+  ORIGEN_DE_LA_COBRANZA_A_CUENTA,
+  claveDeLaAnulacionDeLaCobranzaACuenta,
+  claveDeLaAplicacion,
+  claveDeLaImputacionDeLaCobranzaACuenta,
+  claveDelAsientoDeLaCobranza,
+  claveDelIngresoDeLaCobranza,
+  creditoAplicable,
+  repartirLaCobranza,
+} from "./cobranza-a-cuenta";
+
+const ars = (monto: string) => importeDesdeTexto(ARS, monto);
+const cargo = (id: string, pendiente: string, dia: number, venceEl: string | null = null) => ({
+  id,
+  venceEl: venceEl as never,
+  registradoEn: new Date(Date.UTC(2026, 11, dia)),
+  pendiente: ars(pendiente),
+});
+const texto = (r: ReturnType<typeof repartirLaCobranza>) =>
+  r.ok
+    ? {
+        imputaciones: r.valor.imputaciones.map((i) => [i.cargoId, i.importe.unidades]),
+        imputado: r.valor.imputado.unidades,
+        excedente: r.valor.excedente.unidades,
+      }
+    : r.error;
+
+describe("repartirLaCobranza (T1b, lo más antiguo primero y el excedente a favor)", () => {
+  const viejo = cargo("a", "100.00", 1);
+  const nuevo = cargo("b", "60.00", 2);
+  it("130 salda el más antiguo y deja 30 al otro; sin excedente", () => {
+    expect(texto(repartirLaCobranza(ars("130.00"), [nuevo, viejo]))).toEqual({
+      imputaciones: [
+        ["a", 10000n],
+        ["b", 3000n],
+      ],
+      imputado: 13000n,
+      excedente: 0n,
+    });
+  });
+  it("200 salda los dos y deja 40 a favor; justo 160 no deja excedente", () => {
+    expect(texto(repartirLaCobranza(ars("200.00"), [viejo, nuevo]))).toEqual({
+      imputaciones: [
+        ["a", 10000n],
+        ["b", 6000n],
+      ],
+      imputado: 16000n,
+      excedente: 4000n,
+    });
+    expect(texto(repartirLaCobranza(ars("160.00"), [viejo, nuevo]))).toMatchObject({
+      imputado: 16000n,
+      excedente: 0n,
+    });
+  });
+  it("50 es un cobro parcial del más antiguo", () => {
+    expect(texto(repartirLaCobranza(ars("50.00"), [nuevo, viejo]))).toEqual({
+      imputaciones: [["a", 5000n]],
+      imputado: 5000n,
+      excedente: 0n,
+    });
+  });
+  it("sin deuda (o con cargos en cero) todo queda a favor y no se imputa nada", () => {
+    for (const cargos of [[], [cargo("c", "0.00", 1)]]) {
+      expect(texto(repartirLaCobranza(ars("80.00"), cargos))).toEqual({
+        imputaciones: [],
+        imputado: 0n,
+        excedente: 8000n,
+      });
+    }
+  });
+  it("siempre total = imputado + excedente, en centavos y en ARS", () => {
+    for (const total of ["0.01", "59.99", "100.00", "160.01", "999.99"]) {
+      const r = repartirLaCobranza(ars(total), [viejo, nuevo]);
+      if (!r.ok) throw new Error(r.error);
+      expect(r.valor.imputado.unidades + r.valor.excedente.unidades).toBe(ars(total).unidades);
+      expect(r.valor.imputado.moneda).toBe(ARS);
+      expect(r.valor.excedente.moneda).toBe(ARS);
+      expect(r.valor.imputaciones.reduce((s, i) => s + i.importe.unidades, 0n)).toBe(
+        r.valor.imputado.unidades,
+      );
+    }
+  });
+  it("un total cero o negativo, un cargo en otra moneda o con lo pendiente negativo se rechazan", () => {
+    expect(repartirLaCobranza(ars("0.00"), [viejo])).toEqual({
+      ok: false,
+      error: "IMPORTE_INVALIDO",
+    });
+    expect(repartirLaCobranza(ars("-1.00"), [viejo])).toEqual({
+      ok: false,
+      error: "IMPORTE_INVALIDO",
+    });
+    // Un importe en otra moneda (armado a mano: la primitiva no deja crear monedas no soportadas).
+    const enDolares = { ...viejo, pendiente: { ...viejo.pendiente, moneda: "USD" as typeof ARS } };
+    expect(repartirLaCobranza(ars("10.00"), [enDolares])).toEqual({
+      ok: false,
+      error: "IMPORTE_INVALIDO",
+    });
+    expect(repartirLaCobranza(ars("10.00"), [cargo("n", "-1.00", 1)])).toEqual({
+      ok: false,
+      error: "IMPORTE_INVALIDO",
+    });
+  });
+});
+
+describe("creditoAplicable (CC-012 del dueño; la seña es de su reserva)", () => {
+  it("solo el saldo a favor se aplica a mano: la seña, la cobranza y cualquier otra clase no", () => {
+    expect(creditoAplicable("CREDITO_A_FAVOR")).toBe(true);
+    for (const otra of ["SENA", "COBRANZA", "AJUSTE_DE_SALDO", "", "credito_a_favor"]) {
+      expect(creditoAplicable(otra)).toBe(false);
+    }
+  });
+});
+
+describe("constantes y claves de la cobranza a cuenta", () => {
+  it("las constantes son las del libro y de Caja", () => {
+    expect([
+      ORIGEN_DE_LA_COBRANZA_A_CUENTA,
+      CLASE_DE_LA_COBRANZA_A_CUENTA,
+      CLASE_DEL_CREDITO_A_FAVOR,
+      CLASE_DE_LA_SENA,
+      ORDEN_DE_LA_COBRANZA,
+      ORDEN_DEL_EXCEDENTE,
+      DETALLE_DE_LA_ANULACION_DE_LA_COBRANZA_A_CUENTA,
+    ]).toEqual([
+      "caja.movimiento_de_dinero",
+      "COBRANZA",
+      "CREDITO_A_FAVOR",
+      "SENA",
+      1,
+      2,
+      "ANULACION-DE-COBRANZA-A-CUENTA",
+    ]);
+  });
+  it("las claves son uuid deterministas, distintas por dato y por tipo de operación", () => {
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+    const todas = [
+      claveDelIngresoDeLaCobranza("k"),
+      claveDelAsientoDeLaCobranza("k", 1),
+      claveDelAsientoDeLaCobranza("k", 2),
+      claveDeLaImputacionDeLaCobranzaACuenta("k"),
+      claveDeLaAnulacionDeLaCobranzaACuenta("k", 1),
+      claveDeLaAnulacionDeLaCobranzaACuenta("k", 2),
+      claveDeLaAplicacion("k"),
+    ];
+    for (const c of todas) expect(c).toMatch(uuid);
+    expect(new Set(todas).size).toBe(todas.length);
+    expect(claveDelIngresoDeLaCobranza("k")).toBe(claveDelIngresoDeLaCobranza("k"));
+    expect(claveDelIngresoDeLaCobranza("k")).not.toBe(claveDelIngresoDeLaCobranza("j"));
+    expect(claveDelAsientoDeLaCobranza("k", 1)).not.toBe(claveDelAsientoDeLaCobranza("j", 1));
+    expect(claveDeLaImputacionDeLaCobranzaACuenta("k")).not.toBe(
+      claveDeLaImputacionDeLaCobranzaACuenta("j"),
+    );
+    expect(claveDeLaAnulacionDeLaCobranzaACuenta("k", 1)).not.toBe(
+      claveDeLaAnulacionDeLaCobranzaACuenta("j", 1),
+    );
+    expect(claveDeLaAplicacion("k")).not.toBe(claveDeLaAplicacion("j"));
+  });
+});
