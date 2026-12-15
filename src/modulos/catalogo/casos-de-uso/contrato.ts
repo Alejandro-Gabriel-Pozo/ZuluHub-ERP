@@ -17,6 +17,7 @@ import type { RepositorioDeUnidades } from "../persistencia/repositorio-de-unida
 import type { RepositorioDeClasificacion } from "../persistencia/repositorio-de-clasificacion";
 import type { RepositorioDeSecciones } from "../persistencia/repositorio-de-secciones";
 import type { RepositorioDePresentaciones } from "../persistencia/repositorio-de-presentaciones";
+import type { RepositorioDeConjuntos } from "../persistencia/repositorio-de-conjuntos";
 import type { RepositorioDeOpciones } from "../persistencia/repositorio-de-opciones";
 import type { RepositorioDePrecios } from "../persistencia/repositorio-de-precios";
 import type { RepositorioDeProductos } from "../persistencia/repositorio-de-productos";
@@ -42,6 +43,10 @@ export type LecturasDeCatalogo = Readonly<{
     | "obtenerSeccion"
   >;
   presentacionesDeProducto: Pick<RepositorioDePresentaciones, "delProducto">;
+  conjuntos: Pick<
+    RepositorioDeConjuntos,
+    "obtener" | "listar" | "ultimaVersion" | "productosParaElCombo"
+  >;
   seccionesDeCarta: Pick<RepositorioDeSecciones, "todas" | "todasConProductos">;
   familias: Pick<
     RepositorioDeFamilias,
@@ -66,6 +71,8 @@ export type LecturasDeCatalogo = Readonly<{
 export type TxDeCatalogo = LecturaDeEstados &
   Readonly<{
     productos: RepositorioDeProductos;
+    /** Los combos (0181): el único repositorio que ve un producto de clase CONJUNTO. */
+    conjuntos: RepositorioDeConjuntos;
     opciones: RepositorioDeOpciones;
     precios: RepositorioDePrecios;
     presentacionesDeProducto: RepositorioDePresentaciones;

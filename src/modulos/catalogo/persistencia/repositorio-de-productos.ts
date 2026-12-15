@@ -7,7 +7,7 @@ import type { Producto } from "../dominio/modelo";
 import type { FichaValida } from "../dominio/producto";
 import { nombreContiene } from "./como-prefijo";
 import type { CatalogoDb } from "./esquema";
-import { aProducto, columnasDeFicha, FORMA_DE_UUID } from "./filas";
+import { aProducto, columnasDeFicha, FORMA_DE_UUID, productosComunes } from "./filas";
 import { insertarIdempotente } from "./insertar-idempotente";
 import { actualizarFotoDeProducto } from "./repositorio-de-productos-foto";
 
@@ -140,10 +140,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
   return {
     async bloquear(empresa, id) {
       if (!FORMA_DE_UUID.test(id)) return null;
-      const fila = await db
-        .selectFrom("producto")
-        .selectAll()
-        .where("empresa_id", "=", empresa)
+      const fila = await productosComunes(db, empresa)
         .where("id", "=", id)
         .forUpdate()
         .executeTakeFirst();
@@ -151,12 +148,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
     },
     async obtener(empresa, id) {
       if (!FORMA_DE_UUID.test(id)) return null;
-      const fila = await db
-        .selectFrom("producto")
-        .selectAll()
-        .where("empresa_id", "=", empresa)
-        .where("id", "=", id)
-        .executeTakeFirst();
+      const fila = await productosComunes(db, empresa).where("id", "=", id).executeTakeFirst();
       return fila === undefined ? null : aProducto(fila);
     },
     async insertar(empresa, alta) {
@@ -262,7 +254,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
       return r.rows[0]?.hay === true;
     },
     async listar(empresa, filtro) {
-      let consulta = db.selectFrom("producto").selectAll().where("empresa_id", "=", empresa);
+      let consulta = productosComunes(db, empresa);
       if (filtro.texto !== undefined && filtro.texto !== "") {
         consulta = consulta.where(nombreContiene("nombre_clave", filtro.texto));
       }

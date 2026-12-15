@@ -8,6 +8,13 @@ import { crearBaseAparte } from "./entorno";
 import { acepta, check, clave, conAppDe, crearMundo, referencia, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import {
+  CANTIDAD_MAXIMA_DE_COMPONENTE,
+  CANTIDAD_MINIMA_DE_COMPONENTE,
+  MAXIMO_DE_LUGARES,
+  MAXIMO_DE_OPCIONES_PREDEFINIDAS,
+  MAXIMO_DE_PLATOS_POR_LISTA,
+} from "../../src/modulos/catalogo/dominio/conjuntos";
+import {
   ALICUOTAS_DEL_PRODUCTO,
   CODIGOS_DE_ALICUOTA,
 } from "../../src/modulos/fiscal/dominio/alicuota";
@@ -414,6 +421,38 @@ describe.skipIf(base === null)("migración 0181: combos (SQL directo)", () => {
     ).rejects.toMatchObject({
       constraint: "grupo_de_producto_no_vendible",
     });
+  });
+
+  it("los topes de la base son los del dominio (`conjuntos.ts`, DEC-CAT-054): una prueba falla si difieren", async () => {
+    // Por tabla y nombre: otra tabla de la base puede tener una restricción con el mismo nombre (`componente_cantidad_ck` también es de las recetas).
+    const def = async (tabla: string, nombre: string): Promise<string> =>
+      (
+        await dueno.query<{ d: string }>(
+          "select pg_get_constraintdef(oid) as d from pg_constraint where conrelid = $1::regclass and conname = $2",
+          [`public.${tabla}`, nombre],
+        )
+      ).rows[0]?.d ?? "";
+    expect(await def("version_de_conjunto", "version_de_conjunto_componentes_ck")).toContain(
+      `<= ${MAXIMO_DE_LUGARES})`,
+    );
+    expect(await def("componente_de_conjunto", "componente_posicion_ck")).toContain(
+      `<= ${MAXIMO_DE_LUGARES})`,
+    );
+    const cantidad = await def("componente_de_conjunto", "componente_cantidad_ck");
+    expect(cantidad).toContain(`>= ${CANTIDAD_MINIMA_DE_COMPONENTE})`);
+    expect(cantidad).toContain(`<= ${CANTIDAD_MAXIMA_DE_COMPONENTE})`);
+    expect(await def("linea_cuenta_componente", "linea_componente_unidad_ck")).toContain(
+      `<= ${CANTIDAD_MAXIMA_DE_COMPONENTE})`,
+    );
+    expect(await def("componente_de_conjunto", "componente_candidatos_ck")).toContain(
+      `<= ${MAXIMO_DE_PLATOS_POR_LISTA})`,
+    );
+    expect(await def("candidato_de_componente", "candidato_orden_ck")).toContain(
+      `<= ${MAXIMO_DE_PLATOS_POR_LISTA})`,
+    );
+    expect(await def("candidato_de_componente", "candidato_opciones_ck")).toContain(
+      `<= ${MAXIMO_DE_OPCIONES_PREDEFINIDAS})`,
+    );
   });
 
   // ---- contenido ----------------------------------------------------------------------------------------------------------------

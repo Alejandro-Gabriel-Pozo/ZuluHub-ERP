@@ -174,6 +174,10 @@ export {
   type SeccionDeCarta,
 } from "./persistencia/repositorio-de-productos";
 export {
+  crearRepositorioDeConjuntos,
+  type RepositorioDeConjuntos,
+} from "./persistencia/repositorio-de-conjuntos";
+export {
   crearRepositorioDeOpciones,
   type RepositorioDeOpciones,
 } from "./persistencia/repositorio-de-opciones";

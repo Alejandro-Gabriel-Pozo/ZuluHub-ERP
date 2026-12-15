@@ -1,0 +1,7 @@
+{
+  "grupo": "catálogo (combos: reparto del precio)",
+  "archivos": "src/modulos/catalogo/dominio/reparto-de-conjunto.ts",
+  "minutos": 1,
+  "pruebas": "src/modulos/catalogo/dominio/reparto-de-conjunto.test.ts src/modulos/catalogo/dominio/reparto-de-conjunto.propiedades.test.ts",
+  "nivel": "DINERO_EXACTO"
+}
