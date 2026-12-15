@@ -41,14 +41,14 @@ const CON_RUTA_DE_ALTA: ReadonlySet<Motivo> = new Set([
   "SOLO_CAEA",
 ]);
 
-export type RutaEnArca = Readonly<{
+type RutaEnArca = Readonly<{
   /** Para qué condición es: `null` cuando se sabe la condición y la ruta es la única. */
   rotulo: string | null;
   /** El camino completo, con « › » entre pasos. */
   camino: string;
 }>;
 
-export type PasoArmado = Readonly<{
+type PasoArmado = Readonly<{
   clave: PasoDiagnosticadoClave;
   nombre: string;
   estado: "LISTO" | "FALLA" | "PENDIENTE";
