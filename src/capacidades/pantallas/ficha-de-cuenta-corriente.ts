@@ -5,7 +5,10 @@ import {
   type FuenteDeTexto,
   type TextoDeFicha,
 } from "./textos-de-ficha-de-cobrar-a-cuenta";
-import { TEXTOS_DE_LA_FICHA_DE_COBRANZA_A_CUENTA } from "./textos-de-ficha-de-cobranza-a-cuenta";
+import {
+  BOTONES_DE_LA_COBRANZA_A_CUENTA,
+  TEXTOS_DE_LA_FICHA_DE_COBRANZA_A_CUENTA,
+} from "./textos-de-ficha-de-cobranza-a-cuenta";
 
 /**
  * LA FICHA DE LAS PANTALLAS DE LA CUENTA CORRIENTE DE CLIENTES (CC-5, A1: el listado y la ficha del cliente; A2: habilitar, cambiar plazo o límite, suspender y reactivar; DDD:174: toda pantalla nace con ficha). Declara lo que ofrecen: rutas y archivos, el acceso,
@@ -116,6 +119,7 @@ export const FICHA_DE_CUENTA_CORRIENTE = {
   titulo: "cuenta_corriente.lista.titulo",
   acceso: "cuenta_corriente.ver",
   botones: [
+    ...BOTONES_DE_LA_COBRANZA_A_CUENTA,
     {
       id: "exportar",
       texto: "compras.exportacion.exportar",
@@ -132,42 +136,6 @@ export const FICHA_DE_CUENTA_CORRIENTE = {
       id: "habilitar",
       texto: "cuenta_corriente.habilitar.habilitar",
       hace: { envia: "cuenta_corriente.administrar" },
-      sinPermiso: "APAGADO",
-    },
-    {
-      id: "cobrar-a-cuenta",
-      texto: "cuenta_corriente.cobro_a_cuenta.titulo",
-      hace: { navega: "/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta" },
-      sinPermiso: "APAGADO",
-    },
-    {
-      id: "cobrar-la-cobranza",
-      texto: "cuenta_corriente.cobro.cobrar",
-      hace: { envia: "cuenta_corriente.cobrar_a_cuenta" },
-      sinPermiso: "APAGADO",
-    },
-    {
-      id: "aplicar-saldo-a-favor",
-      texto: "cuenta_corriente.saldo_a_favor.aplicar_titulo",
-      hace: { navega: "/caja/cuenta-corriente/[parteId]/saldo-a-favor" },
-      sinPermiso: "APAGADO",
-    },
-    {
-      id: "aplicar",
-      texto: "cuenta_corriente.saldo_a_favor.aplicar",
-      hace: { envia: "cuenta_corriente.aplicar_saldo_a_favor" },
-      sinPermiso: "APAGADO",
-    },
-    {
-      id: "deshacer-aplicacion",
-      texto: "cuenta_corriente.saldo_a_favor.deshacer",
-      hace: { envia: "cuenta_corriente.aplicar_saldo_a_favor" },
-      sinPermiso: "APAGADO",
-    },
-    {
-      id: "anular-cobranza-a-cuenta",
-      texto: "cuenta_corriente.cobro_a_cuenta.anular",
-      hace: { envia: "cuenta_corriente.anular_cobranza_a_cuenta" },
       sinPermiso: "APAGADO",
     },
     {

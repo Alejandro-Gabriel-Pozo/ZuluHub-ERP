@@ -91,3 +91,43 @@ export const TEXTOS_DE_LA_FICHA_DE_COBRANZA_A_CUENTA = {
     fuente: AL_DUENO,
   },
 } as const satisfies Readonly<Record<string, TextoDeFicha>>;
+
+/** Los botones de «Cobrar a cuenta» (T1b-2a) y de «Aplicar saldo a favor» y «Anular cobranza a cuenta» (T1b-2b) en la ficha de la cuenta corriente (aparte por el tope de tamaño de archivo). */
+export const BOTONES_DE_LA_COBRANZA_A_CUENTA = [
+  {
+    id: "cobrar-a-cuenta",
+    texto: "cuenta_corriente.cobro_a_cuenta.titulo",
+    hace: { navega: "/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta" },
+    sinPermiso: "APAGADO",
+  },
+  {
+    id: "cobrar-la-cobranza",
+    texto: "cuenta_corriente.cobro.cobrar",
+    hace: { envia: "cuenta_corriente.cobrar_a_cuenta" },
+    sinPermiso: "APAGADO",
+  },
+  {
+    id: "aplicar-saldo-a-favor",
+    texto: "cuenta_corriente.saldo_a_favor.aplicar_titulo",
+    hace: { navega: "/caja/cuenta-corriente/[parteId]/saldo-a-favor" },
+    sinPermiso: "APAGADO",
+  },
+  {
+    id: "aplicar",
+    texto: "cuenta_corriente.saldo_a_favor.aplicar",
+    hace: { envia: "cuenta_corriente.aplicar_saldo_a_favor" },
+    sinPermiso: "APAGADO",
+  },
+  {
+    id: "deshacer-aplicacion",
+    texto: "cuenta_corriente.saldo_a_favor.deshacer",
+    hace: { envia: "cuenta_corriente.aplicar_saldo_a_favor" },
+    sinPermiso: "APAGADO",
+  },
+  {
+    id: "anular-cobranza-a-cuenta",
+    texto: "cuenta_corriente.cobro_a_cuenta.anular",
+    hace: { envia: "cuenta_corriente.anular_cobranza_a_cuenta" },
+    sinPermiso: "APAGADO",
+  },
+] as const;
