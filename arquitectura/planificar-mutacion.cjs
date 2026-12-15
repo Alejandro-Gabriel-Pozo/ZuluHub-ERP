@@ -20,12 +20,11 @@
  * El mismo grafo (más una lista de rutas del dueño) decide si la integración (`Estabilidad`, 12 copias) tiene que repetirse: ver `planificarEstabilidad`.
  * Orden de los grupos: duración descendente (`ordenarPorDuracion`); los del guardián solo entran si el PR lo toca (`guardian-en-pr.cjs`). Chequeo: `test/arquitectura/planificar-mutacion.test.ts`.
  */
-const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const { cargarLosGrupos } = require("./grupos-de-mutacion.cjs");
-const { gruposDelPlan } = require("./guardian-en-pr.cjs");
-const { decidirPorFiltro } = require("./grupos-por-filtro.cjs");
+const { gruposDelPlan, esDelGuardian } = require("./guardian-en-pr.cjs");
+const { decidirPorFiltro, pruebasDelFiltro } = require("./grupos-por-filtro.cjs");
 const { decidirElPlan, DOCUMENTACION_Y_AJENOS, ARCHIVO_DE_CI } = require("./perfil-del-ci.cjs");
 
 /** Cambios que ninguna prueba unitaria lee: no alteran ningún resultado de mutación. */
@@ -56,6 +55,9 @@ const LECTURAS_DE_APPS = require("./lecturas-de-apps.json");
 const LECTURAS_DE_DATOS = require("./lecturas-de-datos.json");
 const { esDatoDeclarado } = require("./datos-declarados.cjs");
 const { cambioDeCiAfecta, JOBS_AJENOS_A_LA_MUTACION, partirCi } = require("./cambio-de-ci.cjs");
+const { leerCambios, leerBorrados, leerCi } = require("./cambios-del-pr.cjs");
+const { explicarEnElJob } = require("./explicar-plan.cjs");
+const { leerGrafoCrudo, dependenciasDelGrafo } = require("./grafo-de-importaciones.cjs");
 
 /** Lo que vitest ejecuta antes de TODAS las pruebas (`globalSetup`, `setupFiles`): entra en el alcance de cada una. Solo el archivo mismo: lo que importa un `globalSetup` falla en la carga para todo el filtro (medido a mano) y es del grupo dueño. */
 const RAICES_GLOBALES = ["test/integracion/global.ts", "test/integracion/topes.ts"];
@@ -217,6 +219,7 @@ function pruebasAfectadas({
  *   lecturas?: Readonly<Record<string, readonly string[]>>,
  *   lecturasDeDatos?: Readonly<Record<string, readonly string[]>>,
  *   borrados?: readonly string[],
+ *   observar?: (visto: object) => void,
  * }} entrada
  * @returns {{ completo: boolean, motivo: string, grupos: { grupo: string, archivos: string, pruebas: string }[] }}
  */
@@ -228,6 +231,7 @@ function planificar({
   lecturas = LECTURAS_DE_APPS,
   lecturasDeDatos = LECTURAS_DE_DATOS,
   borrados = [],
+  observar,
 }) {
   const todos = (motivo) => todosLosGrupos(grupos, motivo);
 
@@ -286,6 +290,10 @@ function planificar({
     (prueba) => PRUEBAS_DEL_GUARDIAN.test(prueba) && leeUnDato(prueba),
   );
   const candidatos = guardianPorDatos ? grupos : gruposDelPlan(grupos, cambiosDeCodigo);
+  // Solo MIRA: `observar` recibe lo que ya se calculó para explicar el plan (`explicar-plan.cjs`); no devuelve nada ni cambia lo que sigue.
+  if (observar !== undefined) {
+    observar({ enElGrafo, enApps, enDatos, afectadas, guardianPorDatos, cambiosDeCodigo });
+  }
   for (const { grupo, pruebas, expandidos } of ordenarPorDuracion(candidatos)) {
     const archivos = expandidos.filter((entrada) => afectados.has(archivoDe(entrada)));
     if (archivos.length === 0) continue;
@@ -382,30 +390,9 @@ function expandir(patrones, raiz) {
     .sort();
 }
 
-/**
- * Grafo de importaciones de `src/`, `apps/` y `test/` con la misma herramienta de la regla de arquitectura.
- * `apps/` está para que todo archivo de una aplicación sea un nodo conocido (y se vea qué prueba lo importa).
- */
-function leerDependencias(raiz) {
-  let salida;
-  try {
-    salida = execFileSync(
-      path.join(raiz, "node_modules/.bin/depcruise"),
-      ["src", "apps", "test", "--config", ".dependency-cruiser.cjs", "--output-type", "json"],
-      { cwd: raiz, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
-    );
-  } catch (error) {
-    // depcruise sale con código distinto de cero si hay violaciones; el JSON igual está completo.
-    if (typeof error.stdout !== "string" || error.stdout === "") throw error;
-    salida = error.stdout;
-  }
-  const dependencias = {};
-  for (const modulo of JSON.parse(salida).modules) {
-    dependencias[modulo.source] = modulo.dependencies
-      .filter((d) => !d.couldNotResolve && !d.coreModule)
-      .map((d) => d.resolved);
-  }
-  return conEnlacesDelGuardian(dependencias, leerArchivosDelGuardian(raiz));
+/** El grafo del plan: el de importaciones (ya leído) más los enlaces que el guardián declara (`conEnlacesDelGuardian`). */
+function leerDependencias(raiz, modulos) {
+  return conEnlacesDelGuardian(dependenciasDelGrafo(modulos), leerArchivosDelGuardian(raiz));
 }
 
 function leerGrupos(raiz) {
@@ -419,54 +406,14 @@ function leerGrupos(raiz) {
   }));
 }
 
-/** Archivos que cambió el PR respecto de su base: el commit de merge que deja Actions tiene la base como primer padre. */
-function leerCambios(raiz) {
-  const salida = execFileSync("git", ["diff", "--name-only", "--no-renames", "HEAD^1", "HEAD"], {
-    cwd: raiz,
-    encoding: "utf8",
-  });
-  return salida.split("\n").filter((linea) => linea !== "");
-}
-
-/** Archivos que el PR borró respecto de su base (el mismo diff que `leerCambios`, solo las bajas). */
-function leerBorrados(raiz) {
-  const salida = execFileSync(
-    "git",
-    ["diff", "--name-only", "--no-renames", "--diff-filter=D", "HEAD^1", "HEAD"],
-    { cwd: raiz, encoding: "utf8" },
-  );
-  return salida.split("\n").filter((linea) => linea !== "");
-}
-
-/**
- * Las dos versiones de `ci.yml` que compara el plan: la de la base del PR (primer padre del commit de merge) y la
- * del árbol. `null` si no se puede leer una (por ejemplo, el archivo no existía en la base): quien decide lo
- * trata como un cambio que puede afectar.
- */
-function leerCi(raiz) {
-  const leer = (obtener) => {
-    try {
-      return obtener();
-    } catch {
-      return null;
-    }
-  };
-  return {
-    antes: leer(() =>
-      execFileSync("git", ["show", `HEAD^1:${ARCHIVO_DE_CI}`], {
-        cwd: raiz,
-        encoding: "utf8",
-        maxBuffer: 16 * 1024 * 1024,
-      }),
-    ),
-    despues: leer(() => fs.readFileSync(path.join(raiz, ARCHIVO_DE_CI), "utf8")),
-  };
-}
-
 function principal() {
   const raiz = process.cwd();
   const grupos = leerGrupos(raiz);
   const evento = process.env["GITHUB_EVENT_NAME"] ?? "";
+  // Un solo recorrido del grafo para el plan y para explicarlo.
+  let modulos;
+  let entradaDelPlan;
+  let visto;
   const { plan, estabilidad, web, perfil } = decidirElPlan({
     evento,
     origen: process.env["ORIGEN_DEL_PR"] ?? "",
@@ -475,9 +422,18 @@ function principal() {
     h: {
       todosLosGrupos,
       leerCambios,
-      leerDependencias,
+      leerDependencias: (r) => leerDependencias(r, (modulos ??= leerGrafoCrudo(r))),
       leerCi,
-      planificar: (entrada) => planificar({ ...entrada, borrados: leerBorrados(raiz) }),
+      planificar: (entrada) => {
+        entradaDelPlan = entrada;
+        return planificar({
+          ...entrada,
+          borrados: leerBorrados(raiz),
+          observar: (v) => {
+            visto = v;
+          },
+        });
+      },
       planificarEstabilidad,
       cierre,
     },
@@ -498,6 +454,26 @@ function principal() {
       `hay=${plan.grupos.length > 0}\ngrupos=${JSON.stringify(plan.grupos)}\nestabilidad=${estabilidad.corre}\nliviano=${perfil === "liviano"}\ntoca_web=${web.toca}\n`,
     );
   }
+  if (entradaDelPlan !== undefined && modulos !== undefined) {
+    explicarEnElJob({
+      plan,
+      visto,
+      entrada: entradaDelPlan,
+      modulos,
+      h: {
+        archivoDe,
+        esPruebaDeNode,
+        gruposDelPlan,
+        esDelGuardian,
+        pruebasDelFiltro,
+        dependenciasDelGrafo,
+        raicesGlobales: RAICES_GLOBALES,
+        lecturas: LECTURAS_DE_APPS,
+        lecturasDeDatos: LECTURAS_DE_DATOS,
+        planificar: (e) => planificar({ ...e, borrados: leerBorrados(raiz) }),
+      },
+    });
+  }
 }
 
 module.exports = {
@@ -514,6 +490,8 @@ module.exports = {
   conEnlacesDelGuardian,
   leerArchivosDelGuardian,
   cierre,
+  esPruebaDeNode,
+  RAICES_GLOBALES,
 };
 
 if (require.main === module) principal();

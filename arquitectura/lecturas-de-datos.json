@@ -7,6 +7,12 @@
     "arquitectura/pantallas/acciones-reservadas.json",
     "arquitectura/pantallas/tope-reservadas.json"
   ],
+  "test/arquitectura/alcance-de-archivos-real.test.ts": [
+    "arquitectura/ajenos-a-la-integracion.json",
+    "arquitectura/deuda/alcance-de-archivos.json",
+    "arquitectura/lecturas-de-apps.json",
+    "arquitectura/lecturas-de-datos.json"
+  ],
   "test/arquitectura/alcance-de-sucursal.test.ts": ["arquitectura/alcance-excepciones.json"],
   "test/arquitectura/alcanzabilidad.test.ts": ["arquitectura/pantallas/alcanzabilidad.json"],
   "test/arquitectura/apt-con-reintentos.test.ts": [".github/workflows/gate-rapido.yml"],
@@ -41,6 +47,11 @@
     "arquitectura/decisiones/registro/*.json"
   ],
   "test/arquitectura/estabilidad-ajenos.test.ts": [
+    "arquitectura/ajenos-a-la-integracion.json",
+    "arquitectura/lecturas-de-apps.json",
+    "arquitectura/lecturas-de-datos.json"
+  ],
+  "test/arquitectura/explicar-plan.test.ts": [
     "arquitectura/ajenos-a-la-integracion.json",
     "arquitectura/lecturas-de-apps.json",
     "arquitectura/lecturas-de-datos.json"

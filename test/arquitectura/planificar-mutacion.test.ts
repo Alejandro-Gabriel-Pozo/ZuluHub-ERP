@@ -661,6 +661,8 @@ describe("planificador de mutación: apps/** (las aplicaciones importan de src, 
       // El generador de fichas de pantalla: crea un `page.tsx` de juguete bajo un `apps/web/...` DENTRO de un repositorio temporal
       // (nunca el real) solo para que `existsSync`/`readdirSync` lo encuentren; nunca lee su contenido como texto.
       /^test\/arquitectura\/generar-ficha-de-pantalla\.test\.ts$/,
+      // La explicabilidad del plan: grafos de juguete con nombres `apps/...`; del disco solo lee el resumen que ella misma escribe en un directorio temporal.
+      /^test\/arquitectura\/explicar-plan\.test\.ts$/,
     ];
     const LECTURA_DE_ARCHIVOS =
       /\b(readFileSync|readdirSync|readdir|globSync|existsSync|statSync|lstatSync|readFile|opendirSync|cpSync|copyFileSync)\b/;

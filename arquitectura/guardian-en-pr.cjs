@@ -29,4 +29,4 @@ function gruposDelPlan(grupos, cambios) {
   return grupos.filter((grupo) => !esDelGuardian(grupo));
 }
 
-module.exports = { gruposDelPlan };
+module.exports = { gruposDelPlan, esDelGuardian };
