@@ -25,6 +25,7 @@ import {
   type DiscriminaIvaParaLaPantalla,
   type PuntosDeVentaParaEmitirEnLaPantalla,
 } from "../../../src/composicion/lecturas-para-emitir-web";
+import { traerDesdeArca } from "../../../src/composicion/traer-desde-arca-web";
 import {
   verModeloDeImpresion,
   type ModeloDeImpresionParaLaPantalla,
@@ -126,6 +127,14 @@ export function resincronizarLaSerie(entrada: unknown) {
 
 export function cambiarElAmbiente(entrada: unknown) {
   return conLaEmpresa((contexto) => cambiarAmbienteDePuntoDeVenta(dependencias, contexto, entrada));
+}
+
+/**
+ * «Traer desde ARCA» (DEC-FIS-050): los puntos de venta de ARCA que el emisor no tiene todavía, solo lectura. La corre la página del servidor al abrirse; el
+ * `emisorId` sale del estado de la configuración fiscal y el servidor valida permiso y empresa.
+ */
+export function traerLosPuntosDeVentaDeArca(contexto: ContextoOperativo, entrada: unknown) {
+  return traerDesdeArca(dependencias, contexto, entrada);
 }
 
 /**

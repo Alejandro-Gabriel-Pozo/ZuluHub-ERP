@@ -66,3 +66,9 @@
   color: var(--color-texto);
   overflow-wrap: anywhere;
 }
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+}
