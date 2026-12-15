@@ -142,7 +142,8 @@ describe.skipIf(base === null)(
       await pagina.getByLabel("IVA", { exact: true }).selectOption({ label: "IVA 21 %" });
       await sinViolacionesDeAxe();
       await pagina.getByRole("button", { name: "Siguiente" }).click();
-      expect(await pagina.locator("main").innerText()).toContain("Contado, Tarjeta de Débito");
+      // «Revisar» muestra lo tildado, en el orden de RCEL (se espera a que el paso termine de dibujarse).
+      await pagina.getByText("Contado, Tarjeta de Débito").first().waitFor();
       await pagina.getByRole("button", { name: "Emitir factura" }).click();
       await pagina.waitForURL(/\/facturacion\/comprobantes\/[0-9a-f-]{36}$/);
       // La emisión sale a ARCA después de responder; la pantalla se actualiza al recargar.

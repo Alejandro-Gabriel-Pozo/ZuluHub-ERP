@@ -68,6 +68,7 @@ const facturaCruda = (e: Pick<EscenarioDeCasos, "pv">) => ({
   concepto: "PRODUCTOS",
   servicio: null,
   modoDePrecio: "IVA_INCLUIDO",
+  condicionDeVenta: ["CONTADO"],
   receptor: {
     nombre: null,
     documento: { tipo: "SIN_IDENTIFICAR" },

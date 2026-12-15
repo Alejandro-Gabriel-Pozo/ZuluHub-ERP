@@ -44,6 +44,10 @@ describe("condición de venta en la web", () => {
       "Contado, Cuenta Corriente",
     );
     expect(condicionDeVentaVisible({}, ["RARO"])).toBe("RARO");
+    // En el orden de RCEL, no en el que se tildó: «Revisar» muestra lo que queda en el papel.
+    expect(condicionDeVentaVisible({}, ["TARJETA_DEBITO", "CONTADO"])).toBe(
+      "Contado, Tarjeta de Débito",
+    );
   });
 
   it("la fila de la hoja: ninguna sin condición; una con el rótulo y lo elegido", () => {

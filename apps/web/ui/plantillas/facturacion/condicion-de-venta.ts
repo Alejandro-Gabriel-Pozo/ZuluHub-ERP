@@ -47,11 +47,16 @@ export const vistaDeCondicionDeVenta = (d: DiccionarioResuelto): VistaDeCondicio
 export const condicionDeVentaDelPedido = (elegidas: readonly string[]): CondicionDeVenta[] =>
   CONDICIONES_DE_VENTA.filter((c) => elegidas.includes(c));
 
-/** Lo elegido como texto («Contado, Tarjeta de Débito»), en el orden de la lista; un código que el catálogo no conoce se muestra tal cual. */
+/**
+ * Lo elegido como texto («Contado, Tarjeta de Débito»), SIEMPRE en el orden de la lista de RCEL (el mismo que se guarda y se imprime), no en el orden
+ * en que se tildó: «Revisar» muestra lo que va a quedar en el papel. Un código que el catálogo no conoce se muestra tal cual, al final (no se oculta
+ * ni se inventa).
+ */
 export const condicionDeVentaVisible = (
   d: DiccionarioResuelto,
   codigos: readonly string[],
 ): string =>
-  codigos
-    .map((c) => (esCondicionDeVenta(c) ? texto(d, CLAVE_DE_CONDICION_DE_VENTA[c]) : c))
-    .join(", ");
+  [
+    ...condicionDeVentaDelPedido(codigos).map((c) => texto(d, CLAVE_DE_CONDICION_DE_VENTA[c])),
+    ...codigos.filter((c) => !esCondicionDeVenta(c)),
+  ].join(", ");

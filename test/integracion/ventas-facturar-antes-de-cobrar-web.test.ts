@@ -69,6 +69,7 @@ describe.skipIf(base === null)("web: facturar antes de cobrar", () => {
     puntoDeVentaId: e.pv,
     clave: nuevaClaveDeFactura(),
     receptor: receptorConsumidorFinal(),
+    condicionDeVenta: ["CONTADO"],
   });
   const pendientes = async (p: Preparado) => {
     const r = await listarPendientesDeFacturar(d, p.contexto, {});
