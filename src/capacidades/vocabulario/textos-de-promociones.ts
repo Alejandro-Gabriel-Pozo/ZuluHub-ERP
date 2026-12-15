@@ -1,7 +1,7 @@
 /**
  * Los textos de «Nueva promoción» (prefijo `catalogo.promocion.`; E8-T10). Nombre visible de un combo: «Promoción» (DEC-CAT-056). Maqueta «Armar promoción por secciones», aprobada por el dueño el
- * 15/12/2026 (DEC-CAT-061). Los textos que ya tenían clave («Nombre», «Sin elegir», «Según medida», «Medida», «Restar uno», «Sumar uno») se reusan: un texto, una clave. Existe aparte para no pasar
- * el tope de líneas de `catalogo-catalogo.ts`.
+ * 15/12/2026 (DEC-CAT-061). Los textos que ya tenían clave («Nombre», «Sin elegir», «Según medida», «Medida», «Restar uno», «Sumar uno») se reusan: un texto, una clave. Lo incluye `catalogo-catalogo.ts` (como los de familias y opciones) y existe aparte para no pasar
+ * su tope de líneas.
  */
 export const TEXTOS_DE_PROMOCIONES = {
   // «Nueva promoción» (E8-T10; maqueta «Armar promoción por secciones», aprobada por el dueño el 15/12/2026: DEC-CAT-061). El nombre visible de un combo es «Promoción» (DEC-CAT-056).

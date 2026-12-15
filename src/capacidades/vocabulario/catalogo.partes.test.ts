@@ -19,7 +19,6 @@ import { TEXTOS_DE_FISCAL } from "./catalogo-fiscal";
 import { TEXTOS_DE_LOTES } from "./catalogo-lotes";
 import { TEXTOS_DEL_NUCLEO } from "./catalogo-nucleo";
 import { TEXTOS_DE_PRODUCCION } from "./catalogo-produccion";
-import { TEXTOS_DE_PROMOCIONES } from "./catalogo-promociones";
 import { TEXTOS_DE_RESERVAS } from "./catalogo-reservas";
 import { TEXTOS_DE_SALON } from "./catalogo-salon";
 import { TEXTOS_DE_SESION_Y_EMPRESA } from "./catalogo-sesion-y-empresa";
@@ -50,7 +49,6 @@ const PARTES: ReadonlyArray<readonly [string, object]> = [
   ["fiscal-emitir", TEXTOS_DE_FISCAL_EMITIR],
   ["fiscal-imprimir", TEXTOS_DE_FISCAL_IMPRIMIR],
   ["catalogo", TEXTOS_DE_CATALOGO],
-  ["promociones", TEXTOS_DE_PROMOCIONES],
   ["caja", TEXTOS_DE_CAJA],
   ["cierre", TEXTOS_DE_CIERRE],
   ["ventas", TEXTOS_DE_VENTAS],
