@@ -1,0 +1,217 @@
+import {
+  PLATO_NUEVO,
+  faltaLaMedida,
+  marcadosDe,
+  platosDeLaSeccion,
+  seccionDe,
+  type CartaParaArmar,
+  type EstadoDeLaPromocion,
+  type PlatoMarcado,
+  type ProductoParaArmar,
+} from "./modelo-de-promocion";
+
+/**
+ * El ARMADO de «Nueva promoción» (E8-T10): de lo que la persona marcó (`modelo-de-promocion.ts`) a los lugares que el servidor guarda, al resumen de «Así queda» y al pedido. PURO: sin React
+ * ni servidor. La regla de cómo se arma cada sección está en el encabezado de `modelo-de-promocion.ts` (decisión técnica DEC-CAT-062). Qué es válido lo decide el servidor al guardar.
+ */
+
+const gruposIncluidos = (p: ProductoParaArmar) => p.grupos.filter((g) => g.clase === "INCLUIDA");
+
+/** Las opciones ya decididas de un plato (las de grupos de incluidas que existen, sin las «sin elegir»), en el orden de los grupos. */
+const opcionesDecididas = (p: ProductoParaArmar, marcado: PlatoMarcado): string[] =>
+  gruposIncluidos(p).flatMap((g) => {
+    const o = marcado.opciones[g.id];
+    return o !== undefined && g.opciones.some((x) => x.id === o) ? [o] : [];
+  });
+
+/** El plato tal como lo guarda la promoción. Una sola medida va fija; dos o más las elige quien vende. */
+const platoDelPedido = (p: ProductoParaArmar, m: PlatoMarcado) => ({
+  productoId: p.id,
+  varianteOpcionId: m.medidas.length === 1 ? (m.medidas[0] ?? null) : null,
+  opcionIds: opcionesDecididas(p, m),
+  medidas: m.medidas.length >= 2 ? [...m.medidas] : [],
+});
+
+type PlatoDelPedido = ReturnType<typeof platoDelPedido>;
+
+export type LugarDelPedido =
+  | Readonly<{
+      tipo: "FIJO";
+      cantidad: number;
+      productoId: string;
+      varianteOpcionId: string | null;
+    }>
+  | Readonly<{
+      tipo: "ELECCION_EN_SECCION";
+      cantidad: number;
+      seccionDeCartaId: string;
+      platos: readonly PlatoDelPedido[];
+    }>;
+
+/** Un solo plato con cantidad: fijo si no lleva opciones ni dos o más medidas; si no, una lista de ese plato. */
+function lugarDeUnPlato(
+  seccionId: string,
+  producto: ProductoParaArmar,
+  marcado: PlatoMarcado,
+  cantidad: number,
+): LugarDelPedido {
+  const plato = platoDelPedido(producto, marcado);
+  if (plato.opcionIds.length === 0 && plato.medidas.length === 0) {
+    return {
+      tipo: "FIJO",
+      cantidad,
+      productoId: producto.id,
+      varianteOpcionId: plato.varianteOpcionId,
+    };
+  }
+  return { tipo: "ELECCION_EN_SECCION", cantidad, seccionDeCartaId: seccionId, platos: [plato] };
+}
+
+/** Los lugares de la promoción, en el orden de las secciones de la carta. Con alguna medida sin tocar devuelve igual lo armado: `sePuedeGuardar` es el que lo frena. */
+export function lugaresDeLaPromocion(
+  e: EstadoDeLaPromocion,
+  carta: CartaParaArmar,
+): LugarDelPedido[] {
+  const lugares: LugarDelPedido[] = [];
+  for (const seccion of carta.secciones) {
+    const s = seccionDe(e, seccion.id);
+    const marcados = marcadosDe(e, carta, seccion.id);
+    if (s.entera) {
+      lugares.push({
+        tipo: "ELECCION_EN_SECCION",
+        cantidad: s.cantidad,
+        seccionDeCartaId: seccion.id,
+        platos: [],
+      });
+    } else if (marcados.length === 1 && marcados[0] !== undefined) {
+      const [p] = marcados;
+      lugares.push(lugarDeUnPlato(seccion.id, p, s.platos[p.id] ?? PLATO_NUEVO, s.cantidad));
+    } else if (marcados.length >= 2 && s.modo === "todos") {
+      for (const p of marcados) {
+        const m = s.platos[p.id] ?? PLATO_NUEVO;
+        lugares.push(lugarDeUnPlato(seccion.id, p, m, m.cantidad));
+      }
+    } else if (marcados.length >= 2) {
+      lugares.push({
+        tipo: "ELECCION_EN_SECCION",
+        cantidad: s.cantidad,
+        seccionDeCartaId: seccion.id,
+        platos: marcados.map((p) => platoDelPedido(p, s.platos[p.id] ?? PLATO_NUEVO)),
+      });
+    }
+  }
+  return lugares;
+}
+
+/** Una parte de lo que lleva un renglón de «Así queda»: un plato con sus medidas (nombres) y opciones decididas (nombres). */
+export type ParteDelResumen = Readonly<{
+  nombre: string;
+  medidas: readonly string[];
+  opciones: readonly string[];
+  faltaLaMedida: boolean;
+}>;
+
+export type RenglonDelResumen = Readonly<{
+  cantidad: number;
+  /** El nombre de la sección o del plato. */
+  titulo: string;
+  /** «Toda la sección» o «Elige uno»; sin marca, el renglón es un plato que va siempre. */
+  marca: "TODA_LA_SECCION" | "ELIGE_UNO" | null;
+  partes: readonly ParteDelResumen[];
+}>;
+
+const parteDe = (
+  e: EstadoDeLaPromocion,
+  seccionId: string,
+  p: ProductoParaArmar,
+): ParteDelResumen => {
+  const m = seccionDe(e, seccionId).platos[p.id] ?? PLATO_NUEVO;
+  const nombresDeMedidas = (p.variante?.opciones ?? [])
+    .filter((o) => m.medidas.includes(o.id))
+    .map((o) => o.nombre);
+  const nombresDeOpciones = gruposIncluidos(p).flatMap((g) =>
+    g.opciones.filter((o) => m.opciones[g.id] === o.id).map((o) => o.nombre),
+  );
+  return {
+    nombre: p.nombre,
+    medidas: nombresDeMedidas,
+    opciones: nombresDeOpciones,
+    faltaLaMedida: faltaLaMedida(e, seccionId, p),
+  };
+};
+
+/** «Así queda»: lo que lleva la promoción, un renglón por lugar, en el orden de las secciones. */
+export function resumenDeLaPromocion(
+  e: EstadoDeLaPromocion,
+  carta: CartaParaArmar,
+): RenglonDelResumen[] {
+  const renglones: RenglonDelResumen[] = [];
+  for (const seccion of carta.secciones) {
+    const s = seccionDe(e, seccion.id);
+    const marcados = marcadosDe(e, carta, seccion.id);
+    if (s.entera) {
+      renglones.push({
+        cantidad: s.cantidad,
+        titulo: seccion.nombre,
+        marca: "TODA_LA_SECCION",
+        partes: [],
+      });
+    } else if (marcados.length === 1 && marcados[0] !== undefined) {
+      const parte = parteDe(e, seccion.id, marcados[0]);
+      renglones.push({ cantidad: s.cantidad, titulo: parte.nombre, marca: null, partes: [parte] });
+    } else if (marcados.length >= 2 && s.modo === "todos") {
+      for (const p of marcados) {
+        const parte = parteDe(e, seccion.id, p);
+        renglones.push({
+          cantidad: s.platos[p.id]?.cantidad ?? 1,
+          titulo: parte.nombre,
+          marca: null,
+          partes: [parte],
+        });
+      }
+    } else if (marcados.length >= 2) {
+      renglones.push({
+        cantidad: s.cantidad,
+        titulo: seccion.nombre,
+        marca: "ELIGE_UNO",
+        partes: marcados.map((p) => parteDe(e, seccion.id, p)),
+      });
+    }
+  }
+  return renglones;
+}
+
+/** El precio escrito tiene la forma de un importe (el servidor lo vuelve a leer): dígitos con a lo sumo dos decimales, con coma o punto. */
+const FORMA_DE_PRECIO = /^\d{1,10}([.,]\d{1,2})?$/;
+
+/** El importe como texto decimal con punto para el servidor (ADR-006); en la pantalla se escribe con coma o punto. */
+export const precioParaEnviar = (precio: string): string => precio.trim().replace(",", ".");
+
+export function sePuedeGuardar(e: EstadoDeLaPromocion, carta: CartaParaArmar): boolean {
+  if (e.nombre.trim() === "" || !FORMA_DE_PRECIO.test(e.precio.trim())) return false;
+  if (lugaresDeLaPromocion(e, carta).length === 0) return false;
+  return !carta.secciones.some((s) =>
+    platosDeLaSeccion(carta, s.id).some((p) => faltaLaMedida(e, s.id, p)),
+  );
+}
+
+/** El pedido que va al servidor. Los tres identificadores los genera la pantalla una vez por intento: repetir el envío (clic doble, reintento) no duplica nada. */
+export type PedidoDePromocion = Readonly<{
+  id: string;
+  precioId: string;
+  versionId: string;
+  nombre: string;
+  precio: string;
+  componentes: readonly LugarDelPedido[];
+}>;
+
+export const pedidoDeLaPromocion = (
+  e: EstadoDeLaPromocion,
+  carta: CartaParaArmar,
+  claves: Readonly<{ id: string; precioId: string; versionId: string }>,
+): PedidoDePromocion => ({
+  ...claves,
+  nombre: e.nombre.trim(),
+  precio: precioParaEnviar(e.precio),
+  componentes: lugaresDeLaPromocion(e, carta),
+});

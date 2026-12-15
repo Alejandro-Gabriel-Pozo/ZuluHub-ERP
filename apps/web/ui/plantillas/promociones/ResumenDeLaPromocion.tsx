@@ -1,5 +1,5 @@
 import type { TextosDePromocion } from "./textos-de-promocion";
-import type { ParteDelResumen, RenglonDelResumen } from "./modelo-de-promocion";
+import type { ParteDelResumen, RenglonDelResumen } from "./armado-de-la-promocion";
 import estilos from "./PantallaDePromocion.module.css";
 
 export type PropsDeResumenDeLaPromocion = Readonly<{

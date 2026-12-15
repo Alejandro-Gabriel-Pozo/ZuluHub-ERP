@@ -16,13 +16,15 @@ import {
   estadoInicial,
   fijarModo,
   fijarOpcion,
+  type CartaParaArmar,
+  type EstadoDeLaPromocion,
+} from "./modelo-de-promocion";
+import {
   pedidoDeLaPromocion,
   resumenDeLaPromocion,
   sePuedeGuardar,
-  type CartaParaArmar,
-  type EstadoDeLaPromocion,
   type PedidoDePromocion,
-} from "./modelo-de-promocion";
+} from "./armado-de-la-promocion";
 import estilos from "./PantallaDePromocion.module.css";
 import { ResumenDeLaPromocion } from "./ResumenDeLaPromocion";
 import { SeccionDeLaPromocion, type CambiosDeLaSeccion } from "./SeccionDeLaPromocion.cliente";
@@ -127,7 +129,7 @@ export function PantallaDePromocion({ carta, textos, guardar }: PropsDePantallaD
         <section className={estilos["panel"]} aria-labelledby="promocion-que-lleva">
           <div className={estilos["datos"]}>
             <Campo
-              dato="nombre-de-producto"
+              dato="nombre-de-la-promocion"
               etiqueta={textos.nombre}
               autoComplete="off"
               valor={estado.nombre}
@@ -137,7 +139,7 @@ export function PantallaDePromocion({ carta, textos, guardar }: PropsDePantallaD
               deshabilitado={enviando}
             />
             <CampoImporte
-              dato="precio-de-venta-de-producto"
+              dato="precio-de-la-promocion"
               etiqueta={textos.precio}
               valor={estado.precio}
               alCambiar={(precio) => {

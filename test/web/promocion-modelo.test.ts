@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { ProductoParaArmar } from "../../apps/web/ui/plantillas/promociones/modelo-de-promocion";
+import {
+  lugaresDeLaPromocion,
+  pedidoDeLaPromocion,
+  precioParaEnviar,
+  resumenDeLaPromocion,
+  sePuedeGuardar,
+} from "../../apps/web/ui/plantillas/promociones/armado-de-la-promocion";
 import {
   alternarMedida,
   alternarPlato,
@@ -10,13 +16,9 @@ import {
   estadoInicial,
   fijarModo,
   fijarOpcion,
-  lugaresDeLaPromocion,
-  pedidoDeLaPromocion,
-  precioParaEnviar,
-  resumenDeLaPromocion,
-  sePuedeGuardar,
   type CartaParaArmar,
   type EstadoDeLaPromocion,
+  type ProductoParaArmar,
 } from "../../apps/web/ui/plantillas/promociones/modelo-de-promocion";
 
 const plato = (

@@ -42,6 +42,7 @@ export const FICHA_DE_NUEVA_PROMOCION = {
     "apps/web/ui/plantillas/promociones/SeccionDeLaPromocion.cliente.tsx",
     "apps/web/ui/plantillas/promociones/ResumenDeLaPromocion.tsx",
     "apps/web/ui/plantillas/promociones/modelo-de-promocion.ts",
+    "apps/web/ui/plantillas/promociones/armado-de-la-promocion.ts",
     "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
   ],
   rutas: ["/catalogo/promociones/nueva"],

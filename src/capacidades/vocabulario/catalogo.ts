@@ -36,6 +36,7 @@ import { TEXTOS_DE_FISCAL_PANTALLAS } from "./catalogo-fiscal-pantallas";
 import { TEXTOS_DE_LOTES } from "./catalogo-lotes";
 import { TEXTOS_DE_CUENTA_CORRIENTE } from "./catalogo-cuenta_corriente";
 import { TEXTOS_DE_PRODUCCION } from "./catalogo-produccion";
+import { TEXTOS_DE_PROMOCIONES } from "./catalogo-promociones";
 import { TEXTOS_DE_RESERVAS } from "./catalogo-reservas";
 import { TEXTOS_DE_SALON } from "./catalogo-salon";
 import { TEXTOS_DE_STOCK } from "./catalogo-stock";
@@ -75,6 +76,7 @@ export const CATALOGO_DE_TEXTOS = {
   ...TEXTOS_DE_FISCAL_EMITIR,
   ...TEXTOS_DE_FISCAL_IMPRIMIR,
   ...TEXTOS_DE_CATALOGO,
+  ...TEXTOS_DE_PROMOCIONES,
   ...TEXTOS_DE_CAJA,
   ...TEXTOS_DE_CIERRE,
   ...TEXTOS_DE_VENTAS,
