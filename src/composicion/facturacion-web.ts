@@ -12,6 +12,7 @@ import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { accionDeWeb } from "./accion-de-web";
 import {
   entradaDeCambiarAmbiente,
+  entradaDeDiagnosticarActivacion,
   entradaDeDescartar,
   entradaDeFactura,
   entradaDeListar,
@@ -205,6 +206,24 @@ export function cambiarAmbienteDePuntoDeVenta(
     entradaDeCambiarAmbiente,
     (entrada) => d.casosDeUso().cambiarAmbienteDePuntoDeVenta(contexto, entrada),
     (s) => ({ yaEstaba: s.yaEstaba }),
+  );
+}
+
+/**
+ * «Activar facturación» (DEC-FIS-049): los tres pasos de un punto de venta de pruebas, de solo lectura. El `puntoDeVentaId` es lo único que
+ * viaja del navegador; el servidor valida permiso y empresa. Sin ticket, certificado ni texto de ARCA en la respuesta: solo estados y motivos.
+ */
+export function diagnosticarActivacion(
+  d: DependenciasDeFacturacionWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+) {
+  return accion(
+    d,
+    crudo,
+    entradaDeDiagnosticarActivacion,
+    (entrada) => d.casosDeUso().diagnosticarActivacion(contexto, entrada),
+    (s) => s,
   );
 }
 
