@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-053",
+  "fecha": "2026-12-14",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Un combo es un producto de clase de uso CONJUNTO (no una columna aparte); se_vende no cambia y en un combo es falso: lo venden sus propios casos de uso.",
+  "que_cambia": "Todo lo que filtra por VENDIBLE o REVENTA (carta pública, recetas, stock, grupos de opciones) deja afuera al combo sin tocarlo. Revertir: migración chica mientras no haya combos (0181 y su reversión).",
+  "donde": "E8 §3.1 (repositorio de documentos), aceptada por Padre el 14/12/2026 en el paso 0 de combos; migraciones/0181_combos.sql (C1)"
+}
