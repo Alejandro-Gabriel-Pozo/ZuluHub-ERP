@@ -5,7 +5,7 @@ import {
 
 /**
  * Los textos de «Nueva promoción» (E8-T10; maqueta «Armar promoción por secciones», aprobada por el dueño el 15/12/2026, DEC-CAT-061). Los que ya tenían clave se reusan (un texto, una clave):
- * «Nombre», «Sin elegir», «Según medida», «Medida», «Restar uno» y «Sumar uno».
+ * «Nombre», «Sin elegir», «Según medida», «Medida», «Restar uno» y «Sumar uno». Todo es TEXTO plano: la página (servidor) se lo pasa a la pantalla (cliente) y una función no cruza esa frontera.
  */
 export type TextosDePromocion = ReturnType<typeof textosDePromocion>;
 
@@ -26,11 +26,9 @@ export function textosDePromocion(d: DiccionarioResuelto = {}) {
     todaLaSeccion: texto(d, "catalogo.promocion.toda_la_seccion"),
     eligeUno: texto(d, "catalogo.promocion.elige_uno"),
     vanTodos: texto(d, "catalogo.promocion.van_todos"),
-    /** «{n} de {m}»: los platos marcados de los que tiene la sección. */
-    nDeM: (n: number, m: number) =>
-      texto(d, "catalogo.promocion.n_de_m", { n: String(n), m: String(m) }),
-    /** «Elige el cliente: Chico o Mediano». */
-    eligeElCliente: (medidas: string) =>
-      texto(d, "catalogo.promocion.elige_el_cliente", { medidas }),
+    /** «{n} de {m}»: la plantilla, que la pantalla llena (`llenarMarcadores`) con los platos marcados y los que tiene la sección. */
+    nDeM: texto(d, "catalogo.promocion.n_de_m"),
+    /** «Elige el cliente: {medidas}»: la plantilla, que la pantalla llena con los nombres de las medidas. */
+    eligeElCliente: texto(d, "catalogo.promocion.elige_el_cliente"),
   };
 }

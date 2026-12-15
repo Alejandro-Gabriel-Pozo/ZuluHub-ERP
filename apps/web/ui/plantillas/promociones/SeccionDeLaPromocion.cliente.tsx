@@ -18,6 +18,7 @@ import {
   type ProductoParaArmar,
 } from "./modelo-de-promocion";
 import estilos from "./PantallaDePromocion.module.css";
+import { llenarMarcadores } from "./plantilla-de-texto";
 import type { TextosDePromocion } from "./textos-de-promocion";
 
 /** Todo lo que una sección puede pedirle a la pantalla: cada cambio devuelve el estado nuevo. */
@@ -133,7 +134,9 @@ function ConfiguracionDelPlato({
         </fieldset>
       )}
       {marcado.medidas.length > 1 ? (
-        <span className={estilos["suave"]}>{textos.eligeElCliente(nombresDeMedidas)}</span>
+        <span className={estilos["suave"]}>
+          {llenarMarcadores(textos.eligeElCliente, { medidas: nombresDeMedidas })}
+        </span>
       ) : null}
       {grupos.map((g) => (
         <fieldset key={g.id} className={estilos["fichas"]}>
@@ -205,7 +208,7 @@ export function SeccionDeLaPromocion({
           <span className={estilos["insignia"]} data-total={situacion === "total"}>
             {situacion === "total"
               ? textos.todaLaSeccion
-              : textos.nDeM(marcados.length, platos.length)}
+              : llenarMarcadores(textos.nDeM, { n: marcados.length, m: platos.length })}
           </span>
         )}
         <button
