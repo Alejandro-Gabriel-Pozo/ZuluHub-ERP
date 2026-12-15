@@ -194,7 +194,10 @@ describe.skipIf(base === null)("composición web: cobrar a cuenta (T1b-2a)", () 
     const estado = await d.cuenta().verEstadoDeCuenta(e.gerente, { parteId: c });
     expect(estado.ok).toBe(true);
     if (!estado.ok) return;
-    const delCobro = estado.valor.lineas.filter((l) => l.cobroACuenta);
+    // Los dos asientos son del mismo instante: el orden entre ellos no importa, se ordenan por tipo.
+    const delCobro = estado.valor.lineas
+      .filter((l) => l.cobroACuenta)
+      .sort((a, b) => a.tipo.localeCompare(b.tipo));
     expect(delCobro.map((l) => [l.tipo, l.importe.monto, l.mediosDePago])).toEqual([
       ["COBRANZA", "-2000.00", ["EFECTIVO", "TRANSFERENCIA"]],
       ["SALDO_A_FAVOR", "-500.00", ["EFECTIVO", "TRANSFERENCIA"]],
