@@ -22,6 +22,7 @@ import { useAperturaDelCobro } from "./useAperturaDelCobro.cliente";
 import { DialogoDeVentaACero } from "./DialogoDeVentaACero.cliente";
 import { FranjaDeCaja } from "./FranjaDeCaja.cliente";
 import { RenglonesDeLaSeccion } from "./RenglonesDeLaSeccion.cliente";
+import { SeccionesDeLaVenta } from "./SeccionesDeLaVenta.cliente";
 import { HojaDeProducto, type LineaElegida } from "./HojaDeProducto.cliente";
 import estilos from "./VentaRapida.module.css";
 import { useCotizacionDeLaCuenta } from "./useCotizacionDeLaCuenta.cliente";
@@ -154,10 +155,7 @@ export function PantallaDeVentaRapida({
     sumar(linea);
     cerrarHoja();
   };
-  /**
-   * El toque sobre una tarjeta (DEC-VEN-111): un producto simple se suma con un toque, de a uno (dos toques seguidos suman dos, a propósito: cada toque es un producto); el resto abre la hoja para elegir
-   * medida, opciones o cantidad.
-   */
+  /** El toque sobre una tarjeta (DEC-VEN-111): un producto simple se suma, de a uno (dos toques suman dos, a propósito); el resto abre la hoja. */
   const tocarProducto = (producto: ProductoDeLaVenta) => {
     const forma = formaDeCantidad(producto);
     if (esProductoSimple(producto) && forma !== null) {
@@ -246,33 +244,12 @@ export function PantallaDeVentaRapida({
           valor={busqueda}
           alCambiar={setBusqueda}
         />
-        {secciones.length === 0 ? null : (
-          <div className={estilos["secciones"]} role="group" aria-label={textos.secciones}>
-            <button
-              type="button"
-              className={estilos["seccion"]}
-              aria-pressed={seccionId === null}
-              onClick={() => {
-                setSeccionId(null);
-              }}
-            >
-              {textos.todo}
-            </button>
-            {secciones.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                className={estilos["seccion"]}
-                aria-pressed={seccionId === s.id}
-                onClick={() => {
-                  setSeccionId(s.id);
-                }}
-              >
-                {s.nombre}
-              </button>
-            ))}
-          </div>
-        )}
+        <SeccionesDeLaVenta
+          secciones={secciones}
+          elegida={seccionId}
+          textos={textos}
+          alElegir={setSeccionId}
+        />
         {visibles.length === 0 && busqueda.trim() !== "" ? (
           <div className={estilos["sinResultados"]}>
             <p className={estilos["vacia"]}>{textoSinResultados(busqueda.trim())}</p>
