@@ -119,7 +119,8 @@ export const DATOS_DE_CUENTA_CORRIENTE = {
     propositos: [
       {
         para: "Saldo a favor del cliente que se usa al aplicarlo a una deuda, elegido a mano por quien cobra (la empresa decide: nunca se elige solo), en la pantalla «Aplicar saldo a favor».",
-        fuente: "arquitectura/decisiones/registro/DEC-CCL-017.json",
+        fuente:
+          "Pedernal-docs/11-especificaciones/briefs/reservas/00-cadena-del-dinero-v3.md (T1b); arquitectura/decisiones/registro/DEC-CCL-017.json (dueño, 15/12/2026)",
       },
     ],
     consumidores: [SALDO_A_FAVOR],
