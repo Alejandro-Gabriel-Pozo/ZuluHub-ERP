@@ -142,6 +142,7 @@
     ".github/workflows/cargar-entorno-consola-de-cliente.yml",
     ".github/workflows/cargar-entorno-consola.yml",
     ".github/workflows/cargar-entorno.yml",
+    ".github/workflows/cargar-materias-primas-de-cliente.yml",
     ".github/workflows/codeql.yml",
     ".github/workflows/compat-con-main.yml",
     ".github/workflows/desplegar-cliente.yml",
@@ -232,7 +233,8 @@
     ".github/workflows/reemitir-invitacion-de-cliente.yml"
   ],
   "test/arquitectura/workflow-cargar-carta-de-cliente.test.ts": [
-    ".github/workflows/cargar-carta-de-cliente.yml"
+    ".github/workflows/cargar-carta-de-cliente.yml",
+    ".github/workflows/cargar-materias-primas-de-cliente.yml"
   ],
   "test/arquitectura/workflow-cargar-entorno-consola-de-cliente.test.ts": [
     ".github/workflows/cargar-entorno-consola-de-cliente.yml"
@@ -243,6 +245,9 @@
   "test/arquitectura/workflow-cargar-entorno.test.ts": [
     ".github/workflows/cargar-entorno.yml",
     ".github/workflows/migrar.yml"
+  ],
+  "test/arquitectura/workflow-cargar-materias-primas-de-cliente.test.ts": [
+    ".github/workflows/cargar-materias-primas-de-cliente.yml"
   ],
   "test/arquitectura/workflow-migrar.test.ts": [".github/workflows/migrar.yml"],
   "test/arquitectura/workflow-preparar-empresa-de-pruebas.test.ts": [
@@ -260,6 +265,7 @@
     ".github/workflows/cargar-entorno-consola-de-cliente.yml",
     ".github/workflows/cargar-entorno-consola.yml",
     ".github/workflows/cargar-entorno.yml",
+    ".github/workflows/cargar-materias-primas-de-cliente.yml",
     ".github/workflows/codeql.yml",
     ".github/workflows/compat-con-main.yml",
     ".github/workflows/desplegar-cliente.yml",
@@ -279,6 +285,7 @@
     ".github/workflows/cargar-entorno-consola-de-cliente.yml",
     ".github/workflows/cargar-entorno-consola.yml",
     ".github/workflows/cargar-entorno.yml",
+    ".github/workflows/cargar-materias-primas-de-cliente.yml",
     ".github/workflows/codeql.yml",
     ".github/workflows/compat-con-main.yml",
     ".github/workflows/desplegar-cliente.yml",

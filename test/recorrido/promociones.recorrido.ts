@@ -208,14 +208,14 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
     expect(vigilante.tomar()).toEqual([]);
   });
 
-  it("«Editar» desde la lista: nombre y precio solo se ven, se cambia «Qué lleva» y queda una versión nueva; otra persona que guardó antes lo frena sin escribir", async () => {
+  it("«Editar» desde la lista: se cambian el precio y «Qué lleva» juntos y queda una versión nueva con una fila de precio nueva; otra persona que guardó antes lo frena sin escribir", async () => {
     await pagina.goto(`${mundo.url}/catalogo/promociones`);
     const fila = pagina.getByRole("row", { name: /Menú ejecutivo/ });
     await fila.getByRole("link", { name: "Editar", exact: true }).click();
     await pagina.getByRole("heading", { name: "Menú ejecutivo", exact: true }).waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
-    expect(await pagina.getByLabel("Nombre", { exact: true }).isDisabled()).toBe(true);
-    expect(await pagina.getByLabel("Precio", { exact: true }).isDisabled()).toBe(true);
+    expect(await pagina.getByLabel("Nombre", { exact: true }).isDisabled()).toBe(false);
+    expect(await pagina.getByLabel("Precio", { exact: true }).isDisabled()).toBe(false);
     expect(await pagina.getByLabel("Precio", { exact: true }).inputValue()).toMatch(/11[.,]?000/);
     const versiones = () =>
       contar(
@@ -224,6 +224,13 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
         [mundo.empresa, "Menú ejecutivo"],
       );
     expect(await versiones()).toBe(1);
+    const preciosDelCombo = () =>
+      contar(
+        `select count(*)::text as n from precio_de_venta pr join producto p on p.id = pr.producto_id
+          where pr.empresa_id = $1 and p.nombre = $2`,
+        [mundo.empresa, "Menú ejecutivo"],
+      );
+    expect(await preciosDelCombo()).toBe(1);
 
     // Otra persona abre la misma promoción antes de que esta guarde.
     const otraPagina = await contexto.newPage();
@@ -232,11 +239,14 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
 
     await pagina.getByRole("button", { name: "Platos", exact: true }).click();
     await pagina.getByRole("checkbox", { name: "Pechuga", exact: true }).check();
+    await pagina.getByLabel("Precio", { exact: true }).fill("12000");
     const respuesta = pagina.waitForResponse((x) => x.request().method() === "POST");
     await pagina.getByRole("button", { name: "Guardar versión", exact: true }).dblclick();
     await respuesta;
     await pagina.getByRole("status").getByText("Guardado", { exact: true }).waitFor();
     expect(await versiones()).toBe(2);
+    // El doble clic de arriba no duplica la fila de precio: una sola nueva, y la anterior queda como historial.
+    expect(await preciosDelCombo()).toBe(2);
 
     await otraPagina.getByRole("button", { name: "Bebidas", exact: true }).click();
     await otraPagina.getByRole("checkbox", { name: "Gaseosa", exact: true }).check();
@@ -246,6 +256,7 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
       .getByText("Otra persona guardó esta promoción antes. Volvé a abrirla para ver los cambios.")
       .waitFor();
     expect(await versiones()).toBe(2);
+    expect(await preciosDelCombo()).toBe(2);
     await otraPagina.close();
     expect(vigilante.tomar()).toEqual([]);
   });
