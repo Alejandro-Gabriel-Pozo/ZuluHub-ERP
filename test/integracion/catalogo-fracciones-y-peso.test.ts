@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import type { GrupoPedido } from "../../src/modulos/catalogo/publico";
 import {
   grupoDeBase,
   montarCatalogo,
@@ -165,6 +166,75 @@ describe.skipIf(base === null)("catálogo: fracciones y peso (A7)", () => {
     await c.dueno.query("update grupo_de_elecciones set activo = false where id = $1", [grupo]);
     expect((await cambiar(id, v, { porciones: [2] })).ok).toBe(true);
     expect(await porciones(id)).toEqual([2]);
+  });
+
+  it("con fracciones no se agrega una variante de tamaño (la guarda simétrica, 16/12/2026); sin fracciones sí, y un producto con variantes se guarda igual con la perilla apagada", async () => {
+    const grupo = (): GrupoPedido => ({
+      id: nuevoId(),
+      clase: "VARIANTE",
+      esTamano: true,
+      nombre: nombreAlAzarDeProducto("Tamaño"),
+      esObligatorio: true,
+      admiteVarias: false,
+      seMuestraEnCarta: true,
+      orden: 0,
+      activo: true,
+      opciones: [
+        { id: nuevoId(), nombre: "Chico", recargo: "0", orden: 1, activa: true },
+        {
+          id: nuevoId(),
+          nombre: "Grande",
+          recargo: "0",
+          orden: 2,
+          activa: true,
+          factorDeTamano: "1.5",
+        },
+      ],
+    });
+    const id = await crear();
+    expect((await cambiar(id, await version(id), { porciones: [2] })).ok).toBe(true);
+    const antes = await producto(id);
+    const pedido = (grupos: GrupoPedido[]) => ({
+      productoId: id,
+      versionDeOpcionesEsperada: Number(antes?.["version_de_opciones"]),
+      grupos,
+    });
+    expect(await c.casos.editarOpciones(e.gerente, pedido([grupo()]))).toEqual({
+      ok: false,
+      error: "FORMA_DE_VENTA_INVALIDA",
+    });
+    expect(
+      (
+        await c.filas("select count(*)::int as n from grupo_de_elecciones where producto_id = $1", [
+          id,
+        ])
+      )[0],
+    ).toEqual({ n: 0 });
+    expect(Number((await producto(id))?.["version_de_opciones"])).toBe(
+      Number(antes?.["version_de_opciones"]),
+    );
+    // Sin fracciones (por unidad entera) la variante sí entra.
+    expect((await cambiar(id, await version(id), { pasoMinimo: "1" })).ok).toBe(true);
+    expect((await c.casos.editarOpciones(e.gerente, pedido([grupo()]))).ok).toBe(true);
+    // Con la perilla apagada nadie tiene porciones: un producto con variante se guarda como siempre.
+    const sin = valorDe(
+      await apagada.casos.crearProducto(a.gerente, {
+        id: nuevoId(),
+        claseDeUso: "VENDIBLE",
+        nombre: nombreAlAzarDeProducto(),
+        unidadBaseId: "UNIDAD",
+        alicuota: "21",
+      }),
+    ).productoId;
+    expect(
+      (
+        await apagada.casos.editarOpciones(a.gerente, {
+          productoId: sin,
+          versionDeOpcionesEsperada: 0,
+          grupos: [grupo()],
+        })
+      ).ok,
+    ).toBe(true);
   });
 
   it("repetir lo mismo, aunque las porciones lleguen en otro orden, es SIN_CAMBIOS: no escribe ni sube la versión", async () => {

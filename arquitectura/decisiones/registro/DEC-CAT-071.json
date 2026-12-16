@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "COMERCIAL",
   "estado": "CONFIRMADA",
-  "decision": "Un producto con una variante de tamaño activa no ofrece fracciones: el servidor rechaza poner porciones (una sola forma de venta por producto), con el mensaje genérico.",
-  "que_cambia": "Quien quiera fracciones en un producto con variante «Media» primero retira la variante. Sin texto nuevo. Revertir: quitar la guarda en cambiar-forma-de-venta.ts.",
-  "donde": "Pedernal ERP, respuesta del dueño del 16/12/2026 («1.- rechaza»); src/modulos/catalogo/casos-de-uso/cambiar-forma-de-venta.ts"
+  "decision": "Un producto con variante de tamaño activa no ofrece fracciones y uno con fracciones no admite agregar una variante (una sola forma de venta); el servidor rechaza con el genérico.",
+  "que_cambia": "Sin texto nuevo. SUPUESTO (extensión simétrica, sesión padre 16/12): rechazar también agregar la variante. Revertir: una línea en editar-opciones.ts. El dueño aprobó solo «rechazá porciones si hay variante».",
+  "donde": "Pedernal ERP, respuesta del dueño del 16/12/2026 («1.- rechaza»); casos-de-uso/cambiar-forma-de-venta.ts y casos-de-uso/editar-opciones.ts"
 }
