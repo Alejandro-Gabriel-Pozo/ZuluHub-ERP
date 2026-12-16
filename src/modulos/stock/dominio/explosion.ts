@@ -25,7 +25,8 @@ import { MAXIMO_DE_NIVELES_DE_RECETA } from "./subcomposicion";
  * 4. Si no hay ninguna y el producto es `VENDIBLE`: no descuenta y avisa `FALTA_RECETA` (la venta pasa, D140). Una `REVENTA` sin artículo
  *    no es «falta receta»: no se controla.
  * 5. Por cada opción elegida: sus líneas de consumo de la VERSIÓN sellada × `q`, y × el factor de tamaño de la variante elegida si
- *    `escalaConTamano`. El insumo sin artículo activo no descuenta y se avisa.
+ *    `escalaConTamano`. Con artículo activo descuenta el propio; sin artículo y con receta vigente, los ingredientes de la receta
+ *    (DEC-STK-024); sin ninguna de las dos no descuenta y se avisa.
  * 6. UN solo redondeo por renglón del libro: se suma EXACTO todo lo que cae en el mismo (artículo, composición) y se redondea una vez a 4
  *    decimales con la política vigente. Es el mismo redondeo que `multiplicarCantidades` (`dividirRedondeando`), pero esa función solo
  *    multiplica de a dos y redondea cada vez: acá hay división por `rinde`, un segundo factor y sumas, y redondear en cada paso
@@ -296,8 +297,31 @@ export function explotarConsumo(
       return err(falla("OPCION_CON_CONSUMO_EN_VENTA_POR_PESO", linea.posicion));
     }
     for (const consumo of consumos) {
+      // cantidad × q × factor (el factor vale 1 si la línea no escala o no hay variante). Los tres vienen en unidades mínimas (× 10⁴ cada
+      // uno) y el resultado también: sobran dos escalas, de ahí el denominador.
+      const factor =
+        consumo.escalaConTamano && linea.variante !== null
+          ? linea.variante.factorDeTamano.unidades
+          : UNO;
+      const numerador = consumo.cantidad.unidades * q * factor;
       const articulo = entrada.articulosDeInsumos.get(consumo.insumoId);
       if (articulo === undefined || !articulo.activo) {
+        // DEC-STK-024: un elaborado SIN artículo activo pero con receta vigente descuenta los ingredientes de esa receta (la misma
+        // explosión que un plato, desde el nivel 1). Sin artículo ni receta no hay qué descontar: se avisa y la venta pasa.
+        const insumo = entrada.productos.get(consumo.insumoId);
+        if (insumo !== undefined && situacionDeConsumo(insumo) === "COMPOSICION") {
+          const fallo = explotarComposicion(
+            entrada,
+            sumas,
+            avisos,
+            insumo.composicion as ComposicionVigente,
+            numerador,
+            UNO * UNO,
+            1,
+          );
+          if (fallo !== null) return err(falla(fallo, linea.posicion));
+          continue;
+        }
         avisos.push({
           tipo: "INSUMO_SIN_ARTICULO",
           posicion: linea.posicion,
@@ -305,20 +329,7 @@ export function explotarConsumo(
         });
         continue;
       }
-      // cantidad × q × factor (el factor vale 1 si la línea no escala o no hay variante). Los tres vienen en unidades mínimas (× 10⁴ cada
-      // uno) y el resultado también: sobran dos escalas, de ahí el denominador.
-      const factor =
-        consumo.escalaConTamano && linea.variante !== null
-          ? linea.variante.factorDeTamano.unidades
-          : UNO;
-      sumar(
-        sumas,
-        articulo.articuloId,
-        null,
-        articulo.unidadDeStockId,
-        consumo.cantidad.unidades * q * factor,
-        UNO * UNO,
-      );
+      sumar(sumas, articulo.articuloId, null, articulo.unidadDeStockId, numerador, UNO * UNO);
     }
   }
 
