@@ -3,13 +3,13 @@ import type { ErrorPublico } from "../../src/capacidades/experiencia/respuesta";
 import {
   dondeFalla,
   lugaresDeLaPromocion,
-  pedidoDeEdicion,
   pedidoDeLaPromocion,
   precioParaEnviar,
   rechazoConNombres,
   resumenDeLaPromocion,
   sePuedeGuardar,
 } from "../../apps/web/ui/plantillas/promociones/armado-de-la-promocion";
+import { pedidoDeEdicion } from "../../apps/web/ui/plantillas/promociones/pedido-de-edicion";
 import {
   agregarLista,
   alternarMedida,
@@ -876,36 +876,72 @@ describe("el pedido de «Editar» (PR-C2)", () => {
   const e = (nombre = "", precio = "") =>
     alternarPlato({ ...estadoInicial(), nombre, precio }, CARTA, "s-platos", "milanesa");
 
-  it("lleva solo la promoción, la versión nueva, la versión que se vio y los lugares: ni nombre, ni precio, ni nada más", () => {
+  const VISTO = {
+    promocionId: "promo",
+    versionEsperada: 4,
+    nombreEsperado: "Menú viejo",
+    precioIdEsperado: "precio-visto",
+  };
+  const CLAVES = { versionId: "version-nueva", precioId: "precio-nuevo" };
+
+  it("lleva la promoción, las claves del intento, lo que se vio y los lugares, con nombre y precio listos para el servidor: nada más", () => {
     const pedido = pedidoDeEdicion(
-      e("Menú", "100"),
+      e("  Menú nuevo ", "1500,50"),
       CARTA,
-      { promocionId: "promo", versionEsperada: 4, estado: e() } as {
-        promocionId: string;
-        versionEsperada: number;
-      },
-      "version-nueva",
+      { ...VISTO, estado: e() } as typeof VISTO,
+      CLAVES,
     );
     expect(pedido).toEqual({
       promocionId: "promo",
       versionId: "version-nueva",
       versionEsperada: 4,
       componentes: [{ tipo: "FIJO", cantidad: 1, productoId: "milanesa", varianteOpcionId: null }],
+      datos: {
+        nombre: "Menú nuevo",
+        nombreEsperado: "Menú viejo",
+        precio: "1500.50",
+        precioId: "precio-nuevo",
+        precioIdEsperado: "precio-visto",
+      },
     });
     expect(Object.keys(pedido).sort()).toEqual([
       "componentes",
+      "datos",
       "promocionId",
       "versionEsperada",
       "versionId",
     ]);
+    expect(Object.keys(pedido.datos).sort()).toEqual([
+      "nombre",
+      "nombreEsperado",
+      "precio",
+      "precioId",
+      "precioIdEsperado",
+    ]);
   });
 
-  it("al editar, guardar no exige nombre ni precio válidos, pero sí algo que llevar y sin medidas sin tocar", () => {
-    expect(sePuedeGuardar(e("", ""), CARTA, false)).toBe(true);
-    expect(sePuedeGuardar(e("", ""), CARTA)).toBe(false);
-    expect(sePuedeGuardar(estadoInicial(), CARTA, false)).toBe(false);
-    const sinMedida = alternarPlato(estadoInicial(), CARTA, "s-cafes", "cafe");
-    expect(sePuedeGuardar(sinMedida, CARTA, false)).toBe(false);
+  it("una promoción sin fila de precio manda el precio esperado en nulo", () => {
+    const pedido = pedidoDeEdicion(
+      e("Menú", "100"),
+      CARTA,
+      { ...VISTO, precioIdEsperado: null },
+      CLAVES,
+    );
+    expect(pedido.datos.precioIdEsperado).toBeNull();
+  });
+
+  it("al editar, guardar exige nombre y precio válidos, algo que llevar y ninguna medida sin tocar", () => {
+    expect(sePuedeGuardar(e("Menú", "100"), CARTA)).toBe(true);
+    expect(sePuedeGuardar(e("", "100"), CARTA)).toBe(false);
+    expect(sePuedeGuardar(e("Menú", ""), CARTA)).toBe(false);
+    expect(sePuedeGuardar(estadoInicial(), CARTA)).toBe(false);
+    const sinMedida = alternarPlato(
+      { ...estadoInicial(), nombre: "Menú", precio: "100" },
+      CARTA,
+      "s-cafes",
+      "cafe",
+    );
+    expect(sePuedeGuardar(sinMedida, CARTA)).toBe(false);
   });
 });
 

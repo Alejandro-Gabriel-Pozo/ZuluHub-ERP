@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "DATOS",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Editar una promoción cambia solo «Qué lleva» (versión nueva con la versión vista); nombre y precio se muestran sin cambiarse; una promoción que la pantalla no puede armar sin perder algo no se abre.",
-  "que_cambia": "Sin migración ni caso de uso nuevo. SUPUESTO: no hay forma de cambiar nombre ni precio de un combo hoy; sale el genérico en lo que no se abre, sin texto nuevo. Revertirlo es un tramo aparte con permisos y dinero.",
+  "decision": "Editar una promoción guarda una versión nueva de «Qué lleva» con la versión vista; una promoción que la pantalla no puede armar sin perder algo no se abre.",
+  "que_cambia": "Sin migración. Lo que no se abre sale con el genérico, sin texto nuevo. Nombre y precio se editan por DEC-CAT-067, que reemplaza lo que esta decisión decía de ellos.",
   "donde": "Padre, 16/12/2026, respuestas 1 y 2 de PR-C; apps/web/ui/plantillas/promociones/modelo-de-promocion-guardada.ts y la página de editar una promoción"
 }
