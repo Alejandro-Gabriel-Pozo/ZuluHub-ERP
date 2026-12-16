@@ -29,6 +29,8 @@
         "arquitectura/seleccion-por-simbolo.cjs",
         "arquitectura/analizar-exports.cjs",
         "arquitectura/aristas-de-tipo.cjs",
+        "arquitectura/oraculo-de-seleccion.cjs",
+        "arquitectura/correr-oraculo.cjs",
         "arquitectura/informe-de-seleccion.cjs"
       ],
       "project": ["src/**/*.ts", "test/**/*.ts", "arquitectura/**/*.cjs"],

@@ -26,15 +26,14 @@ import {
 } from "./modelo-de-promocion";
 import {
   dondeFalla,
-  pedidoDeEdicion,
   pedidoDeLaPromocion,
   rechazoConNombres,
   resumenDeLaPromocion,
   sePuedeGuardar,
   type DondeFalla,
-  type PedidoDeEdicion,
   type PedidoDePromocion,
 } from "./armado-de-la-promocion";
+import { pedidoDeEdicion, type LoVistoAlEditar, type PedidoDeEdicion } from "./pedido-de-edicion";
 import { rutaDeLaPromocionGuardada } from "./modelo-de-lista-de-promociones";
 import estilos from "./PantallaDePromocion.module.css";
 import { ResumenDeLaPromocion } from "./ResumenDeLaPromocion";
@@ -54,12 +53,11 @@ export type PropsDePantallaDePromocion = Readonly<{
   guardar: (pedido: PedidoDePromocion | PedidoDeEdicion) => Promise<ResultadoDeGuardarLaPromocion>;
   /** El mensaje genérico ya traducido (datos, no una función): sale cuando un rechazo dice un lugar o plato que la pantalla no puede nombrar. */
   errorGenerico: ErrorPublico;
-  /** Al editar (PR-C2): lo que ya estaba marcado y la promoción con la versión que se vio. Nombre y precio quedan de solo lectura; guardar cambia únicamente «Qué lleva». */
-  edicion?: Readonly<{
-    estado: EstadoDeLaPromocion;
-    promocionId: string;
-    versionEsperada: number;
-  }>;
+  /** Al editar (PR-C2 y PR-D): lo que ya estaba marcado, con nombre y precio, y lo que se vio al abrir (la versión, el nombre y la fila de precio) como control contra el cambio de otra persona. */
+  edicion?: LoVistoAlEditar &
+    Readonly<{
+      estado: EstadoDeLaPromocion;
+    }>;
 }>;
 
 const nuevasClaves = () => ({
@@ -140,7 +138,7 @@ export function PantallaDePromocion({
     });
   };
 
-  const guardable = sePuedeGuardar(estado, carta, edicion === undefined);
+  const guardable = sePuedeGuardar(estado, carta);
   const falla = fallo !== null && fallo.estado === estado ? fallo.donde : null;
 
   const enviar = async () => {
@@ -154,7 +152,7 @@ export function PantallaDePromocion({
       const pedido =
         edicion === undefined
           ? pedidoDeLaPromocion(estado, carta, claves)
-          : pedidoDeEdicion(estado, carta, edicion, claves.versionId);
+          : pedidoDeEdicion(estado, carta, edicion, claves);
       const r = await guardar(pedido);
       if (r.error !== null) {
         setError(rechazoConNombres(r.error, pedido, carta, errorGenerico, textos.lugarAElegir));
@@ -192,7 +190,7 @@ export function PantallaDePromocion({
               alCambiar={(nombre) => {
                 setEstado((e) => ({ ...e, nombre }));
               }}
-              deshabilitado={enviando || edicion !== undefined}
+              deshabilitado={enviando}
             />
             <CampoImporte
               dato="precio-de-la-promocion"
@@ -201,7 +199,7 @@ export function PantallaDePromocion({
               alCambiar={(precio) => {
                 setEstado((e) => ({ ...e, precio }));
               }}
-              deshabilitado={enviando || edicion !== undefined}
+              deshabilitado={enviando}
             />
           </div>
           <h2 id="promocion-que-lleva">{textos.queLleva}</h2>

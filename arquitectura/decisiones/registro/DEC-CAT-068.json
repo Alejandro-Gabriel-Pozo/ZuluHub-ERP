@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-068",
+  "fecha": "2026-12-16",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Materias primas de un cliente: se cargan con la unidad base del archivo (Peso kg, Volumen litro, Unidad/Envase unidad) y controlando stock; sin stock disponible, solo el catálogo.",
+  "que_cambia": "La unidad base de un producto no cambia nunca: si el dueño prefiere otra (gramo, mililitro), se cambia en el archivo antes de aplicar; después ya no. Revertir antes de aplicar: editar la columna unidadBase del archivo; el control de stock se deja de pedir quitando el paso de control de la carga.",
+  "donde": "scripts/cargar-materias-primas-de-cliente.ts y scripts/clientes/hdn-materias-primas.json; pedido del dueño del 16/12/2026 (cargar materias primas de Hoteles del Neuquén)"
+}
