@@ -233,8 +233,15 @@ const FORMA_DE_PRECIO = /^\d{1,10}([.,]\d{1,2})?$/;
 /** El importe como texto decimal con punto para el servidor (ADR-006); en la pantalla se escribe con coma o punto. */
 export const precioParaEnviar = (precio: string): string => precio.trim().replace(",", ".");
 
-export function sePuedeGuardar(e: EstadoDeLaPromocion, carta: CartaParaArmar): boolean {
-  if (e.nombre.trim() === "" || !FORMA_DE_PRECIO.test(e.precio.trim())) return false;
+/** `conNombreYPrecio` es `false` al editar: nombre y precio solo se muestran (guardar cambia únicamente «Qué lleva»). */
+export function sePuedeGuardar(
+  e: EstadoDeLaPromocion,
+  carta: CartaParaArmar,
+  conNombreYPrecio = true,
+): boolean {
+  if (conNombreYPrecio && (e.nombre.trim() === "" || !FORMA_DE_PRECIO.test(e.precio.trim()))) {
+    return false;
+  }
   if (lugaresDeLaPromocion(e, carta).length === 0) return false;
   return !carta.secciones.some((s) =>
     platosDeLaSeccion(carta, s.id).some((p) => faltaLaMedida(e, s.id, p)),
@@ -251,6 +258,27 @@ export type PedidoDePromocion = Readonly<{
   componentes: readonly LugarDelPedido[];
 }>;
 
+/** El pedido de «Editar»: una versión nueva del contenido de una promoción que ya existe. Nombre y precio no viajan. `versionId` lo genera la pantalla por intento. */
+export type PedidoDeEdicion = Readonly<{
+  promocionId: string;
+  versionId: string;
+  versionEsperada: number;
+  componentes: readonly LugarDelPedido[];
+}>;
+
+export const pedidoDeEdicion = (
+  e: EstadoDeLaPromocion,
+  carta: CartaParaArmar,
+  edicion: Readonly<{ promocionId: string; versionEsperada: number }>,
+  versionId: string,
+): PedidoDeEdicion => ({
+  // Campo por campo: lo que viaja al servidor es solo esto (nunca el estado entero de la pantalla).
+  promocionId: edicion.promocionId,
+  versionId,
+  versionEsperada: edicion.versionEsperada,
+  componentes: lugaresDeLaPromocion(e, carta),
+});
+
 export const pedidoDeLaPromocion = (
   e: EstadoDeLaPromocion,
   carta: CartaParaArmar,
@@ -262,31 +290,33 @@ export const pedidoDeLaPromocion = (
   componentes: lugaresDeLaPromocion(e, carta),
 });
 
+/** Lo único que se mira de un pedido para nombrar un rechazo: sus lugares (sirve el del alta y el de editar). */
+type ConLugares = Readonly<{ componentes: readonly LugarDelPedido[] }>;
+
 /** El código público de un rechazo de contenido que dice cuál lugar o plato falla (el servidor manda solo posiciones: DEC-CAT-064). */
 const CODIGOS_CON_POSICION: readonly string[] = [
   "CATALOGO_PROMOCION_PLATO_INVALIDO",
   "CATALOGO_PROMOCION_LUGAR_INVALIDO",
 ];
 
-/** Una posición del rechazo (de 1 a 999, sin ceros a la izquierda): la misma forma que acepta el servidor; cualquier otra cosa es `null`. */
-const posicionDelRechazo = (error: ErrorPublico, nombre: string): number | null => {
-  const valor = error.parametros?.[nombre];
-  return valor !== undefined && /^[1-9][0-9]{0,2}$/.test(valor) ? Number(valor) : null;
+/** Una posición del rechazo (de 1 a 999, sin ceros a la izquierda): la misma forma que acepta el servidor; cualquier otra cosa es 0, que no es una posición (no apunta a nada). */
+const posicionDelRechazo = (error: ErrorPublico, nombre: string): number => {
+  const partes = /^([1-9][0-9]{0,2})$/.exec(String(error.parametros?.[nombre]));
+  return partes === null ? 0 : Number(partes[1]);
 };
 
 /** El lugar del pedido al que apunta un rechazo, con su posición entre los lugares «a elegir» de varias secciones (desde 0) y cuántos hay; `null` si no es de esta clase o no existe. */
-function lugarDelRechazo(error: ErrorPublico, pedido: PedidoDePromocion) {
+function lugarDelRechazo(error: ErrorPublico, pedido: ConLugares) {
   if (!CODIGOS_CON_POSICION.includes(error.codigo)) return null;
   const posicion = posicionDelRechazo(error, "lugar");
-  const lugar = posicion === null ? undefined : pedido.componentes[posicion - 1];
-  if (posicion === null || lugar === undefined) return null;
+  const lugar = pedido.componentes[posicion - 1];
+  if (lugar === undefined) return null;
   const esLista = (c: LugarDelPedido) => c.tipo === "ELECCION_EN_LISTA";
-  const dePlatos = lugar.tipo === "FIJO" ? undefined : lugar.platos;
-  const platoN = posicionDelRechazo(error, "plato");
+  const platos = lugar.tipo === "FIJO" ? [] : lugar.platos;
   return {
     lugar,
     dePlato: error.codigo === "CATALOGO_PROMOCION_PLATO_INVALIDO",
-    plato: platoN === null || dePlatos === undefined ? undefined : dePlatos[platoN - 1],
+    plato: platos[posicionDelRechazo(error, "plato") - 1],
     cualDeLasListas: pedido.componentes.slice(0, posicion).filter(esLista).length - 1,
     cuantasListas: pedido.componentes.filter(esLista).length,
   };
@@ -299,7 +329,7 @@ function lugarDelRechazo(error: ErrorPublico, pedido: PedidoDePromocion) {
  */
 export function rechazoConNombres(
   error: ErrorPublico,
-  pedido: PedidoDePromocion,
+  pedido: ConLugares,
   carta: CartaParaArmar,
   generico: ErrorPublico,
   nombreDelLugarAElegir = "",
@@ -320,10 +350,7 @@ export function rechazoConNombres(
             : nombreDelLugarAElegir;
   if (nombreDelLugar === undefined) return generico;
   if (!donde.dePlato) return { ...error, parametros: { lugar: nombreDelLugar } };
-  const nombreDelPlato =
-    donde.plato === undefined
-      ? undefined
-      : carta.productos.find((p) => p.id === donde.plato?.productoId)?.nombre;
+  const nombreDelPlato = carta.productos.find((p) => p.id === donde.plato?.productoId)?.nombre;
   if (nombreDelPlato === undefined) return generico;
   return { ...error, parametros: { lugar: nombreDelLugar, plato: nombreDelPlato } };
 }
@@ -338,7 +365,7 @@ export type DondeFalla = Readonly<{
 /** Dónde pintar el rechazo: la sección del lugar o el lugar «a elegir», y el plato que falla si el servidor lo dijo. `null` si el rechazo no es de un lugar de este pedido. */
 export function dondeFalla(
   error: ErrorPublico,
-  pedido: PedidoDePromocion,
+  pedido: ConLugares,
   carta: CartaParaArmar,
 ): DondeFalla | null {
   const donde = lugarDelRechazo(error, pedido);

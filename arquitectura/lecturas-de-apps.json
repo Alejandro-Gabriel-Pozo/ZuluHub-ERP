@@ -400,5 +400,10 @@
     "apps/web/app/s/app/acciones-de-promociones.ts",
     "apps/web/servidor/promociones.ts",
     "apps/web/ui/plantillas/promociones/*"
+  ],
+  "test/web/ficha-de-editar-promocion.test.ts": [
+    "apps/web/app/s/app/(operacion)/catalogo/promociones/*/page.tsx",
+    "apps/web/app/s/app/acciones-de-promociones.ts",
+    "apps/web/servidor/promociones.ts"
   ]
 }

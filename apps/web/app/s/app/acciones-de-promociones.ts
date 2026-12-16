@@ -4,6 +4,7 @@ import type { ResultadoDeAccion } from "../../../servidor/acciones";
 import {
   cambiarElEstadoDeUnaPromocion,
   darDeAltaLaPromocion,
+  guardarUnaVersionDeLaPromocion,
   type ResultadoDeLaPromocion,
 } from "../../../servidor/promociones";
 
@@ -28,4 +29,9 @@ export async function cambiarElEstadoDeLaPromocionAccion(
   void previo;
   void datos;
   return cambiarElEstadoDeUnaPromocion(promocionId, activa);
+}
+
+/** «Guardar versión» al editar: una versión nueva del contenido. Repetir el mismo envío (mismo `versionId`) no crea otra; con otra versión esperada, rechaza. */
+export async function guardarLaPromocionAccion(pedido: unknown): Promise<ResultadoDeLaPromocion> {
+  return guardarUnaVersionDeLaPromocion(pedido);
 }

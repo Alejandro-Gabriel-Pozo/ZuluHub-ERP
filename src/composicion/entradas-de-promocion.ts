@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { EntradaDeCrearConjunto } from "../modulos/catalogo/publico";
+import type { EntradaDeCrearConjunto, EntradaDeGuardarConjunto } from "../modulos/catalogo/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer, texto } from "./entradas-de-facturacion";
+import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
 
 /**
  * La entrada de «Nueva promoción» (E8-T10): de lo que manda la pantalla a lo que acepta `crearConjunto`. Pura: sin base ni servidor.
@@ -65,4 +65,27 @@ export function leerElPedidoDePromocion(
 ): Resultado<EntradaDeCrearConjunto, "PEDIDO_INVALIDO"> {
   const forma = leer(FORMA_DEL_PEDIDO, crudo);
   return forma.ok ? ok(forma.valor) : err("PEDIDO_INVALIDO");
+}
+
+/**
+ * El pedido de «Editar» (E8-T10, PR-C2): una versión nueva del contenido de una promoción que ya existe. Mismas reglas de lista de permitidos que el alta: solo estas claves, los mismos lugares, y la
+ * empresa y la persona no viajan. `versionEsperada` es la que la persona vio al abrir (el control de versión: con otra, el caso de uso rechaza) y `versionId` es el identificador de la versión nueva,
+ * que genera la pantalla por intento (repetir el mismo envío no crea otra). Nombre y precio no viajan: guardar no los cambia. Chequeo: `test/web/entradas-de-guardar-promocion.test.ts`.
+ */
+const FORMA_DEL_PEDIDO_DE_GUARDAR = z
+  .object({
+    promocionId: identificador,
+    versionId: identificador,
+    versionEsperada: entero,
+    componentes: z.array(LUGAR).min(1).max(20),
+  })
+  .strict();
+
+export function leerElPedidoDeGuardarPromocion(
+  crudo: unknown,
+): Resultado<EntradaDeGuardarConjunto, "PEDIDO_INVALIDO"> {
+  const forma = leer(FORMA_DEL_PEDIDO_DE_GUARDAR, crudo);
+  if (!forma.ok) return err("PEDIDO_INVALIDO");
+  const { promocionId, versionId, versionEsperada, componentes } = forma.valor;
+  return ok({ productoId: promocionId, versionId, versionEsperada, componentes });
 }

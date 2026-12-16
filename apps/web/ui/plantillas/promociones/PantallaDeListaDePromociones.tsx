@@ -67,13 +67,18 @@ export function PantallaDeListaDePromociones({
                     <td className={estilos["numero"]}>{f.precio}</td>
                     <td className={estilos["numero"]}>{f.lugares}</td>
                     <td>
-                      {accion === undefined ? null : (
-                        <FormularioDeEstadoDeSeccion
-                          texto={f.boton}
-                          accion={accion}
-                          apagado={!f.puede}
-                        />
-                      )}
+                      <div className={estilos["acciones"]}>
+                        {f.hrefDeEditar === null ? null : (
+                          <EnlaceDeAccion href={f.hrefDeEditar}>{textos.editar}</EnlaceDeAccion>
+                        )}
+                        {accion === undefined ? null : (
+                          <FormularioDeEstadoDeSeccion
+                            texto={f.boton}
+                            accion={accion}
+                            apagado={!f.puede}
+                          />
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );

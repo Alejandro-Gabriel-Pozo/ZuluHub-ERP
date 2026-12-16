@@ -5,7 +5,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  * tiene `productos.ver` (los tres roles: quien opera las ve y no las cambia). Misma forma que `ficha-de-mesas.ts` (el tipo se importa de ahí: una regla, un lugar) y la comprueba
  * `test/web/ficha-de-lista-de-promociones.test.ts` contra el catálogo de textos, el de permisos y la tabla del menú, para que no se desfase. No crea acciones ni permisos: declara los que ya
  * existen (`productos.ver`, `productos.desactivar` y `productos.reactivar`, los que exigen las consultas y `pausarConjunto` / `reactivarConjunto`). «Nueva promoción» es un enlace a la pantalla de alta
- * (ver `ficha-de-nueva-promocion.ts`), no un botón con acción. NO incluye (tramo siguiente): «Editar». El aviso «Guardado» y la fila resaltada llegan al volver de «Nueva promoción» (`?guardado=1&nueva=<id>`).
+ * (ver `ficha-de-nueva-promocion.ts`), no un botón con acción. «Editar» es un enlace a la pantalla de la promoción (ver `ficha-de-editar-promocion.ts`), solo para quien puede editar productos. El aviso «Guardado» y la fila resaltada llegan al volver de «Nueva promoción» (`?guardado=1&nueva=<id>`).
  *
  * BOTONES: «Desactivar» o «Reactivar» por fila (sin permiso salen apagados, no desaparecen: el guard decide). MODALES: ninguno. ESTADOS: una fila por promoción, también las desactivadas (con su marca
  * «Desactivado»); sin promociones, «Todavía no hay promociones.»; ante cualquier falla o sin permiso, el mensaje genérico, sin filas. Repetir el toque no duplica ni deshace (fija un estado, no alterna).
@@ -78,6 +78,10 @@ export const FICHA_DE_LISTA_DE_PROMOCIONES = {
     },
     "catalogo.ficha.guardada": {
       usos: ["page.tsx (aviso «Guardado» una vez, al volver de «Nueva promoción»)"],
+      fuente: YA_APROBADO,
+    },
+    "catalogo.accion.editar": {
+      usos: [USO_DE_LA_LISTA + " (enlace «Editar» de cada fila)"],
       fuente: YA_APROBADO,
     },
     "catalogo.accion.desactivar": { usos: [USO_DE_LA_LISTA], fuente: YA_APROBADO },

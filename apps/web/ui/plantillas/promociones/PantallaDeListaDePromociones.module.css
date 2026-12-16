@@ -50,3 +50,11 @@
 .tabla tr[data-resaltada="true"] {
   background: var(--color-info-suave);
 }
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  align-items: center;
+  justify-content: flex-end;
+}

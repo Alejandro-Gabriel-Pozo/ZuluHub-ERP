@@ -5,6 +5,8 @@ import { err, ok } from "../primitivas/resultado/resultado";
 import {
   cambiarElEstadoDeLaPromocion,
   crearLaPromocion,
+  guardarLaPromocion,
+  verLaPromocion,
   verLasPromociones,
   type DependenciasDePromocionesWeb,
 } from "./promociones-web";
@@ -289,5 +291,142 @@ describe("la lista y el estado de las promociones (módulo simulado)", () => {
       expect(await cambiarElEstadoDeLaPromocion(d, contexto, crudo)).toEqual(GENERICO);
     }
     expect(llamadas).toEqual([]);
+  });
+});
+
+describe("«Editar» una promoción (módulo simulado)", () => {
+  const PEDIDO_DE_EDITAR = {
+    promocionId: U1,
+    versionId: U2,
+    versionEsperada: 4,
+    componentes: PEDIDO.componentes,
+  };
+  const montarEditar = (resultado: () => unknown, vista: () => unknown = () => ok(VISTA)) => {
+    const llamadas: unknown[] = [];
+    const registrados: string[] = [];
+    const d = {
+      casosDeUsoDeCatalogo: () => ({
+        guardarConjunto: (_c: unknown, entrada: unknown) => {
+          llamadas.push(entrada);
+          return Promise.resolve(resultado());
+        },
+      }),
+      consultasDeCatalogo: () => ({
+        verPromocion: (_c: unknown, entrada: unknown) => {
+          llamadas.push(entrada);
+          return Promise.resolve(vista());
+        },
+      }),
+      respuesta: { registrar: (detalle: string) => registrados.push(detalle) },
+    } as unknown as DependenciasDePromocionesWeb;
+    return { d, llamadas, registrados };
+  };
+  const VISTA = {
+    id: U1,
+    nombre: "Menú",
+    activa: true,
+    precio: "100.000000",
+    versionId: U3,
+    version: 4,
+    lugares: [{ tipo: "FIJO", cantidad: 1, productoId: U4, varianteOpcionId: null }],
+    interno: "no sale",
+  };
+
+  it("ver trae la promoción con su versión y su número, campo por campo, y le pide al caso solo el id", async () => {
+    const { d, llamadas } = montarEditar(() => ok({}));
+    const r = await verLaPromocion(d, contexto, U1);
+    expect(r).toEqual({
+      ok: true,
+      dato: {
+        id: U1,
+        nombre: "Menú",
+        activa: true,
+        precio: "100.000000",
+        versionId: U3,
+        version: 4,
+        lugares: VISTA.lugares,
+      },
+    });
+    expect(llamadas).toEqual([{ productoId: U1 }]);
+  });
+
+  it("ver una que no existe (o de otra empresa) es el genérico", async () => {
+    const { d, registrados } = montarEditar(
+      () => ok({}),
+      () => err("PRODUCTO_NO_ENCONTRADO"),
+    );
+    expect(await verLaPromocion(d, contexto, U1)).toEqual(GENERICO);
+    expect(registrados).toEqual([]);
+  });
+
+  it("guardar le pasa al caso de uso la promoción, la versión nueva, la versión que se vio y los lugares, y devuelve la versión que quedó", async () => {
+    const { d, llamadas } = montarEditar(() => ok({ version: 5, yaExistia: false }));
+    expect(await guardarLaPromocion(d, contexto, PEDIDO_DE_EDITAR)).toEqual({
+      ok: true,
+      dato: { promocionId: U1, version: 5, yaExistia: false },
+    });
+    expect(llamadas).toEqual([
+      { productoId: U1, versionId: U2, versionEsperada: 4, componentes: PEDIDO.componentes },
+    ]);
+  });
+
+  it("repetir el mismo envío devuelve yaExistia sin error", async () => {
+    const { d } = montarEditar(() => ok({ version: 5, yaExistia: true }));
+    expect(await guardarLaPromocion(d, contexto, PEDIDO_DE_EDITAR)).toEqual({
+      ok: true,
+      dato: { promocionId: U1, version: 5, yaExistia: true },
+    });
+  });
+
+  it("si otra persona guardó antes, sale su aviso propio (sin campo) y no es un defecto", async () => {
+    const { d, registrados } = montarEditar(() => err("CONJUNTO_DESACTUALIZADO"));
+    expect(await guardarLaPromocion(d, contexto, PEDIDO_DE_EDITAR)).toMatchObject({
+      ok: false,
+      error: {
+        codigo: "CATALOGO_PROMOCION_DESACTUALIZADA",
+        clave: "catalogo.promocion.error_desactualizada",
+      },
+    });
+    expect(registrados).toEqual([]);
+  });
+
+  it("un rechazo del contenido dice qué plato o lugar falla, igual que el alta", async () => {
+    const { d } = montarEditar(() =>
+      err({ codigo: "CANDIDATO_INVALIDO", posicion: 2, productoId: U1, causa: "NO_EXISTE" }),
+    );
+    expect(await guardarLaPromocion(d, contexto, PEDIDO_DE_EDITAR)).toMatchObject({
+      ok: false,
+      error: {
+        codigo: "CATALOGO_PROMOCION_PLATO_INVALIDO",
+        parametros: { lugar: "2", plato: "1" },
+      },
+    });
+  });
+
+  it("sin permiso sale el motivo del guard; un pedido con una clave de más o sin forma es el genérico y no toca el caso de uso", async () => {
+    const sinPermiso = montarEditar(() => err("SIN_PERMISO"));
+    expect(
+      JSON.stringify(await guardarLaPromocion(sinPermiso.d, contexto, PEDIDO_DE_EDITAR)),
+    ).toContain("SIN_PERMISO");
+    const { d, llamadas } = montarEditar(() => ok({ version: 1, yaExistia: false }));
+    for (const crudo of [
+      { ...PEDIDO_DE_EDITAR, nombre: "Otro" },
+      { ...PEDIDO_DE_EDITAR, empresaId: "x" },
+      { ...PEDIDO_DE_EDITAR, versionEsperada: "no" },
+      null,
+    ]) {
+      expect(await guardarLaPromocion(d, contexto, crudo)).toEqual(GENERICO);
+    }
+    expect(llamadas).toEqual([]);
+  });
+
+  it("un fallo inesperado sale sin detalle y con referencia", async () => {
+    const { d, registrados } = montarEditar(() => {
+      throw new Error("la base se cayó");
+    });
+    const r = await guardarLaPromocion(d, contexto, PEDIDO_DE_EDITAR);
+    expect(r.ok).toBe(false);
+    expect(JSON.stringify(r)).not.toContain("la base se cayó");
+    expect(registrados).toHaveLength(1);
   });
 });

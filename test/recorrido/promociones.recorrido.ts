@@ -207,4 +207,46 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
     ).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("«Editar» desde la lista: nombre y precio solo se ven, se cambia «Qué lleva» y queda una versión nueva; otra persona que guardó antes lo frena sin escribir", async () => {
+    await pagina.goto(`${mundo.url}/catalogo/promociones`);
+    const fila = pagina.getByRole("row", { name: /Menú ejecutivo/ });
+    await fila.getByRole("link", { name: "Editar", exact: true }).click();
+    await pagina.getByRole("heading", { name: "Menú ejecutivo", exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(await pagina.getByLabel("Nombre", { exact: true }).isDisabled()).toBe(true);
+    expect(await pagina.getByLabel("Precio", { exact: true }).isDisabled()).toBe(true);
+    expect(await pagina.getByLabel("Precio", { exact: true }).inputValue()).toMatch(/11[.,]?000/);
+    const versiones = () =>
+      contar(
+        `select count(*)::text as n from version_de_conjunto v join producto p on p.id = v.producto_id
+          where v.empresa_id = $1 and p.nombre = $2`,
+        [mundo.empresa, "Menú ejecutivo"],
+      );
+    expect(await versiones()).toBe(1);
+
+    // Otra persona abre la misma promoción antes de que esta guarde.
+    const otraPagina = await contexto.newPage();
+    await otraPagina.goto(pagina.url());
+    await otraPagina.getByRole("heading", { name: "Qué lleva", exact: true }).waitFor();
+
+    await pagina.getByRole("button", { name: "Platos", exact: true }).click();
+    await pagina.getByRole("checkbox", { name: "Pechuga", exact: true }).check();
+    const respuesta = pagina.waitForResponse((x) => x.request().method() === "POST");
+    await pagina.getByRole("button", { name: "Guardar versión", exact: true }).dblclick();
+    await respuesta;
+    await pagina.getByRole("status").getByText("Guardado", { exact: true }).waitFor();
+    expect(await versiones()).toBe(2);
+
+    await otraPagina.getByRole("button", { name: "Bebidas", exact: true }).click();
+    await otraPagina.getByRole("checkbox", { name: "Gaseosa", exact: true }).check();
+    await otraPagina.getByRole("button", { name: "Guardar versión", exact: true }).click();
+    await otraPagina
+      .getByRole("alert")
+      .getByText("Otra persona guardó esta promoción antes. Volvé a abrirla para ver los cambios.")
+      .waitFor();
+    expect(await versiones()).toBe(2);
+    await otraPagina.close();
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

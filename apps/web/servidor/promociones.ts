@@ -8,8 +8,11 @@ import {
 import {
   cambiarElEstadoDeLaPromocion,
   crearLaPromocion,
+  guardarLaPromocion,
+  verLaPromocion,
   verLasPromociones,
   type DependenciasDePromocionesWeb,
+  type PromocionParaEditar,
   type PromocionParaLaLista,
 } from "../../../src/composicion/promociones-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
@@ -81,4 +84,28 @@ export async function cambiarElEstadoDeUnaPromocion(
   );
   revalidatePath(RUTA_DE_PROMOCIONES);
   return respuesta.ok ? { error: null } : { error: respuesta.error };
+}
+
+/** La promoción con su contenido vigente y el número de su versión, con el contexto que ya resolvió la página. */
+export function cargarLaPromocion(
+  contexto: ContextoOperativo,
+  promocionId: string,
+): Promise<Respuesta<PromocionParaEditar>> {
+  return verLaPromocion(dependencias, contexto, promocionId);
+}
+
+/** Lo que devuelve «Editar»: el error ya traducido o que quedó guardada (`yaExistia` si era un reintento). */
+export type ResultadoDeEditarLaPromocion = ResultadoDeLaPromocion;
+
+/** Guarda una versión nueva del contenido de la promoción de la empresa elegida con el pedido de la pantalla. La empresa y la persona las decide el servidor. */
+export async function guardarUnaVersionDeLaPromocion(
+  crudo: unknown,
+): Promise<ResultadoDeEditarLaPromocion> {
+  const respuesta = await conLaEmpresa((contexto) =>
+    guardarLaPromocion(dependencias, contexto, crudo),
+  );
+  if (respuesta.ok) revalidatePath(RUTA_DE_PROMOCIONES);
+  return respuesta.ok
+    ? { error: null, yaExistia: respuesta.dato.yaExistia }
+    : { error: respuesta.error };
 }

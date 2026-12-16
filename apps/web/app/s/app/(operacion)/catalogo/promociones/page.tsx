@@ -1,6 +1,7 @@
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import {
   puedeCambiarElEstadoDelProducto,
+  puedeEditarProductos,
   puedeCambiarPrecios,
   puedeCrearProductos,
 } from "../../../../../../servidor/ofertas-de-catalogo";
@@ -30,13 +31,20 @@ export default async function PaginaDePromociones({ searchParams }: PropsDePagin
   return pantallaDeOperacion({ titulo: "catalogo.promocion.menu" }, async ({ contexto }) => {
     const promociones = await cargarLasPromociones(contexto);
     if (!promociones.ok) return <ErrorDelDetalle error={promociones.error} />;
-    const [puedeDesactivar, puedeReactivar, puedeCrear, puedeCambiarPrecio] = await Promise.all([
-      puedeCambiarElEstadoDelProducto(contexto, true),
-      puedeCambiarElEstadoDelProducto(contexto, false),
-      puedeCrearProductos(contexto),
-      puedeCambiarPrecios(contexto),
-    ]);
-    const filas = armarLaListaDePromociones(promociones.dato, puedeDesactivar, puedeReactivar);
+    const [puedeDesactivar, puedeReactivar, puedeCrear, puedeCambiarPrecio, puedeEditar] =
+      await Promise.all([
+        puedeCambiarElEstadoDelProducto(contexto, true),
+        puedeCambiarElEstadoDelProducto(contexto, false),
+        puedeCrearProductos(contexto),
+        puedeCambiarPrecios(contexto),
+        puedeEditarProductos(contexto),
+      ]);
+    const filas = armarLaListaDePromociones(
+      promociones.dato,
+      puedeDesactivar,
+      puedeReactivar,
+      puedeEditar,
+    );
     const nueva = params[PARAMETRO_DE_PROMOCION_NUEVA];
     const resaltada =
       typeof nueva === "string" && promociones.dato.some((p) => p.id === nueva) ? nueva : null;
