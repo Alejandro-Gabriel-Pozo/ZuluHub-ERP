@@ -1097,22 +1097,6 @@
       ]
     },
     {
-      "n": 101,
-      "nombre": "Dulce casero",
-      "rubro": "Dulces y mieles",
-      "clase": "REVENTA",
-      "tipoDeControl": "Unidad / Envase",
-      "unidadBase": "UNIDAD",
-      "variantes": [
-        {
-          "original": "DULCE CASERO \"NISI\"",
-          "compra": "Caja x 12 frascos",
-          "conteo": "Frasco (Unidad)",
-          "factor": "1 Caja = 12 Frascos"
-        }
-      ]
-    },
-    {
       "n": 103,
       "nombre": "Dulce de leche clásico",
       "rubro": "Dulces y mieles",
