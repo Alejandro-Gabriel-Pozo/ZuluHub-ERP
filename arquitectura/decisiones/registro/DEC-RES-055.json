@@ -1,10 +1,10 @@
 {
   "id": "DEC-RES-055",
   "fecha": "2026-12-14",
-  "quien": "sesión",
+  "quien": "dueño",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Permisos: «Ver las tarifas» (los tres roles) y «Crear», «Editar», «Pausar» y «Reactivar tarifas» (gerente y administrador, D-34), delegables.",
   "que_cambia": "Cinco acciones nuevas del módulo Reservas y sus nombres en Roles; editar cubre nombre, redondeo, temporadas, precios, reglas y feriados. El módulo sigue en desarrollo: hoy no dan nada a nadie.",
-  "donde": "Paso 0 de T2 (tarifas, PR-R8) aceptado por Padre el 14/12/2026; plan v3 00-cadena-del-dinero-v3.md (rama plan-pantallas/reservas-v3-dinero del repo de documentos). P3 llevada al dueño."
+  "donde": "Dueño 14/12/2026, en el chat de Padre (canal: Padre): «Sí a las tres recomendaciones de tarifas» (P3); Paso 0 de T2 (tarifas, PR-R8); plan v3 00-cadena-del-dinero-v3.md del repo de documentos."
 }
