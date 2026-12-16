@@ -109,22 +109,6 @@
       ]
     },
     {
-      "n": 8,
-      "nombre": "BIDONES DE ACEITE",
-      "rubro": "Aceites y grasas",
-      "clase": "MATERIA_PRIMA",
-      "tipoDeControl": "Volumen",
-      "unidadBase": "LITRO",
-      "variantes": [
-        {
-          "original": "BIDONES DE ACEITE",
-          "compra": "Bidón (10 L / 20 L)",
-          "conteo": "Bidón (Unidad)",
-          "factor": "1 Bidón = 10 L / 20 L"
-        }
-      ]
-    },
-    {
       "n": 9,
       "nombre": "GRASA",
       "rubro": "Aceites y grasas",
@@ -237,54 +221,6 @@
       ]
     },
     {
-      "n": 17,
-      "nombre": "CEREAL ANILLITOS",
-      "rubro": "Almacén seco y repostería",
-      "clase": "MATERIA_PRIMA",
-      "tipoDeControl": "Peso",
-      "unidadBase": "KILOGRAMO",
-      "variantes": [
-        {
-          "original": "CEREAL ANILLITOS",
-          "compra": "Bolsa (1 kg)",
-          "conteo": "Kg / Bolsa",
-          "factor": "1 a 1 (Kg)"
-        }
-      ]
-    },
-    {
-      "n": 18,
-      "nombre": "CEREAL CON AZUCAR",
-      "rubro": "Almacén seco y repostería",
-      "clase": "MATERIA_PRIMA",
-      "tipoDeControl": "Peso",
-      "unidadBase": "KILOGRAMO",
-      "variantes": [
-        {
-          "original": "CEREAL CON AZUCAR",
-          "compra": "Bolsa (1 kg)",
-          "conteo": "Kg / Bolsa",
-          "factor": "1 a 1 (Kg)"
-        }
-      ]
-    },
-    {
-      "n": 19,
-      "nombre": "CEREAL SIN AZUCAR",
-      "rubro": "Almacén seco y repostería",
-      "clase": "MATERIA_PRIMA",
-      "tipoDeControl": "Peso",
-      "unidadBase": "KILOGRAMO",
-      "variantes": [
-        {
-          "original": "CEREAL SIN AZUCAR",
-          "compra": "Bolsa (1 kg)",
-          "conteo": "Kg / Bolsa",
-          "factor": "1 a 1 (Kg)"
-        }
-      ]
-    },
-    {
       "n": 20,
       "nombre": "CHIPS DE COCOLATE",
       "rubro": "Almacén seco y repostería",
@@ -349,22 +285,6 @@
       ]
     },
     {
-      "n": 24,
-      "nombre": "CHOCOLINAS",
-      "rubro": "Almacén seco y repostería",
-      "clase": "MATERIA_PRIMA",
-      "tipoDeControl": "Unidad / Envase",
-      "unidadBase": "UNIDAD",
-      "variantes": [
-        {
-          "original": "CHOCOLINAS",
-          "compra": "Paquete (170g / 250g)",
-          "conteo": "Paquete (Unidad)",
-          "factor": "1 a 1 (Paquete)"
-        }
-      ]
-    },
-    {
       "n": 25,
       "nombre": "COCO RALLADO",
       "rubro": "Almacén seco y repostería",
@@ -425,22 +345,6 @@
           "compra": "Caja x 5 sobres (10g c/u)",
           "conteo": "Sobre / Caja",
           "factor": "1 Caja = 5 Sobres"
-        }
-      ]
-    },
-    {
-      "n": 30,
-      "nombre": "GRANOLA",
-      "rubro": "Almacén seco y repostería",
-      "clase": "MATERIA_PRIMA",
-      "tipoDeControl": "Peso",
-      "unidadBase": "KILOGRAMO",
-      "variantes": [
-        {
-          "original": "GRANOLA",
-          "compra": "Bolsa (1 kg / 5 kg)",
-          "conteo": "Kg",
-          "factor": "1 a 1 (Kg)"
         }
       ]
     },
@@ -591,22 +495,6 @@
           "compra": "Bolsa (5 kg / 10 kg)",
           "conteo": "Kg",
           "factor": "1 a 1 (Kg)"
-        }
-      ]
-    },
-    {
-      "n": 40,
-      "nombre": "PAQUETE DE LENTEJAS",
-      "rubro": "Almacén seco y repostería",
-      "clase": "MATERIA_PRIMA",
-      "tipoDeControl": "Unidad / Envase",
-      "unidadBase": "UNIDAD",
-      "variantes": [
-        {
-          "original": "PAQUETE DE LENTEJAS",
-          "compra": "Paquete (400g / 500g)",
-          "conteo": "Paquete (Unidad)",
-          "factor": "1 a 1 (Paquete)"
         }
       ]
     },
@@ -981,22 +869,6 @@
           "compra": "Caja x 24 latas (170g)",
           "conteo": "Lata (Unidad)",
           "factor": "1 Caja = 24 Latas"
-        }
-      ]
-    },
-    {
-      "n": 67,
-      "nombre": "BALDE ACEITUNAS",
-      "rubro": "Condimentos, conservas y salsas base",
-      "clase": "MATERIA_PRIMA",
-      "tipoDeControl": "Peso",
-      "unidadBase": "KILOGRAMO",
-      "variantes": [
-        {
-          "original": "BALDE ACEITUNAS",
-          "compra": "Balde (5 kg / 10 kg)",
-          "conteo": "Balde (Unidad)",
-          "factor": "1 Balde = 5 kg / 10 kg"
         }
       ]
     },
