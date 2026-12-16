@@ -14,6 +14,7 @@ import { armarConsultasDeReemplazo } from "./reemplazo";
 import { armarConsultasDeGastos } from "./gastos";
 import { armarConsultasDeSalidasDeUnGasto } from "./salidas-de-un-gasto";
 import { armarConsultasDeRubrosDeGasto } from "./rubros-de-gasto";
+import { armarConsultasDeAdjuntos } from "./adjuntos";
 import { armarConsultasDePagosACuenta } from "./pagos-a-cuenta";
 import { armarConsultasDelLibroIva } from "./libro-iva";
 import { armarConsultasDelGastoPorRubro } from "./gasto-por-rubro";
@@ -45,6 +46,7 @@ export function crearConsultasDeCompras(
     ...armarConsultasDeGastos(leer),
     ...armarConsultasDeSalidasDeUnGasto(leer, d.salidasDeCaja),
     ...armarConsultasDePagosACuenta(leer, d.libroDeProveedores),
+    ...armarConsultasDeAdjuntos(leer, d),
     ...armarConsultasDelLibroIva(leer),
     ...armarConsultasDelGastoPorRubro(crearLectorConSnapshot(d), salidasDelInforme),
   };

@@ -1,3 +1,8 @@
+import {
+  armarAnularAdjunto,
+  armarConfirmarSubidaDeAdjunto,
+  armarPedirSubidaDeAdjunto,
+} from "./adjuntos";
 import { armarAnularCompra } from "./anular-compra";
 import { armarCorregirCompra } from "./correcciones";
 import { armarCorregirLoRecibido } from "./corregir-lo-recibido";
@@ -118,6 +123,9 @@ export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeReintegros)
     marcarSalidaConGasto: armarMarcarSalidaConGasto(dependencias),
     anularMarcaDeSalida: armarAnularMarcaDeSalida(dependencias),
     ajustarImputacionDeGasto: armarAjustarImputacionDeGasto(dependencias),
+    pedirSubidaDeAdjunto: armarPedirSubidaDeAdjunto(dependencias),
+    confirmarSubidaDeAdjunto: armarConfirmarSubidaDeAdjunto(dependencias),
+    anularAdjunto: armarAnularAdjunto(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 
