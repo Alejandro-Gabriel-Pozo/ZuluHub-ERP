@@ -101,6 +101,14 @@ export const duenioParaIndexar = (duenio: DuenioDeLaPuerta): TipoDeDuenioDeHost 
       ? "MARCA"
       : "MARCA_DE_UNA_EMPRESA";
 
+/**
+ * ¿Es un host DEDICADO a una sola empresa (una instalación: su dominio propio, DEC-CAT-050/051)? El dueño es la empresa, o la marca de un cliente con exactamente UNA empresa; todo lo demás (la marca
+ * con varias empresas o sin dato) es compartido. Sale de `duenioParaIndexar`: una sola lectura del dueño, y ante la duda (`empresaUnica` ausente) es compartido. En un host dedicado el portal vive en la
+ * raíz `/` y su código no se muestra nunca (DEC-CAT-069).
+ */
+export const esHostDedicado = (duenio: DuenioDeLaPuerta): boolean =>
+  duenioParaIndexar(duenio) !== "MARCA";
+
 /** Lo que de un host sirve para acotar datos de una empresa: la marca por cuya puerta se entra y el dueño del host. */
 export type AlcanceDelHost = Readonly<{ marcaId: string; duenio: DuenioDeLaPuerta }>;
 
