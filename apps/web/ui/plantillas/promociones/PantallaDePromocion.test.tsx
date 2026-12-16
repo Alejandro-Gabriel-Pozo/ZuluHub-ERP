@@ -14,9 +14,12 @@ import {
 } from "./PantallaDePromocion.cliente";
 import { textosDePromocion } from "./textos-de-promocion";
 
+const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
 /**
  * «Nueva promoción» en Chromium (E8-T10): marcar una sección entera o platos sueltos, «Así queda», la medida sin tocar que frena guardar, «Guardar versión» manda el pedido armado con los
- * tres identificadores, el doble toque manda un solo envío, el error del servidor queda a la vista con lo escrito, al guardar bien la pantalla queda en blanco con otros identificadores,
+ * tres identificadores, el doble toque manda un solo envío, el error del servidor queda a la vista con lo escrito, al guardar bien vuelve a la lista con el aviso «Guardado» y la promoción nueva, un rechazo dice qué lugar o plato falla (con nombres, nunca posiciones),
  * y el teclado y axe en 390 y 1280 px.
  */
 const plato = (
@@ -55,14 +58,23 @@ const CARTA: CartaParaArmar = {
 const BIEN: ResultadoDeGuardarLaPromocion = { error: null, yaExistia: false };
 const ERROR: ErrorPublico = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
 
-const pantalla = (guardar: (pedido: never) => Promise<ResultadoDeGuardarLaPromocion>) => (
-  <PantallaDePromocion carta={CARTA} textos={textosDePromocion()} guardar={guardar as never} />
+const pantalla = (
+  guardar: (pedido: never) => Promise<ResultadoDeGuardarLaPromocion>,
+  carta: CartaParaArmar = CARTA,
+) => (
+  <PantallaDePromocion
+    carta={carta}
+    textos={textosDePromocion()}
+    guardar={guardar as never}
+    errorGenerico={ERROR}
+  />
 );
 const guardar = () => page.getByRole("button", { name: "Guardar versión", exact: true });
 const casilla = (nombre: string) => page.getByRole("checkbox", { name: nombre, exact: true });
 const abrir = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
 
 afterEach(async () => {
+  router.push.mockReset();
   await page.viewport(390, 844);
 });
 
@@ -120,7 +132,7 @@ describe("PantallaDePromocion", () => {
       .toBeVisible();
   });
 
-  it("«Guardar versión» manda el pedido con los tres identificadores y los lugares; al guardar bien queda en blanco con otros identificadores", async () => {
+  it("«Guardar versión» manda el pedido con los tres identificadores y los lugares; al guardar bien vuelve a la lista con «Guardado» y la fila nueva", async () => {
     const enviar = vi.fn((pedido: unknown) => Promise.resolve({ ...BIEN, pedido }));
     await render(pantalla(enviar));
     await llenar("Menú ejecutivo", "11000");
@@ -145,15 +157,56 @@ describe("PantallaDePromocion", () => {
       "precioId",
       "versionId",
     ]);
-    await expect.element(page.getByLabelText("Nombre", { exact: true })).toHaveValue("");
-    await llenar("Otra", "5000");
-    await userEvent.click(casilla("Bebidas"));
+    await vi.waitFor(() => {
+      expect(router.push).toHaveBeenCalledTimes(1);
+    });
+    expect(router.push).toHaveBeenCalledWith(
+      `/catalogo/promociones?guardado=1&nueva=${(primero as Record<string, string>)["id"]}`,
+    );
+  });
+
+  it("un rechazo que dice el plato y el lugar sale con los NOMBRES; si la posición no existe en el pedido, sale el genérico y nunca un marcador ni un nombre inventado", async () => {
+    const rechazo = (parametros: Record<string, string>, codigo: ErrorPublico["codigo"]) =>
+      ({
+        ...errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA"),
+        codigo,
+        clave:
+          codigo === "CATALOGO_PROMOCION_PLATO_INVALIDO"
+            ? "catalogo.promocion.error_plato"
+            : "catalogo.promocion.error_lugar",
+        parametros,
+      }) as ErrorPublico;
+    const respuestas: ResultadoDeGuardarLaPromocion[] = [
+      {
+        error: rechazo({ lugar: "1", plato: "2" }, "CATALOGO_PROMOCION_PLATO_INVALIDO"),
+      },
+      { error: rechazo({ lugar: "1" }, "CATALOGO_PROMOCION_LUGAR_INVALIDO") },
+      { error: rechazo({ lugar: "9" }, "CATALOGO_PROMOCION_LUGAR_INVALIDO") },
+      { error: rechazo({ lugar: "1", plato: "3" }, "CATALOGO_PROMOCION_PLATO_INVALIDO") },
+    ];
+    const enviar = vi.fn(() => Promise.resolve(respuestas.shift() ?? BIEN));
+    const conSoda = {
+      ...CARTA,
+      productos: [...CARTA.productos, plato("soda", "Soda", "s-bebidas")],
+    };
+    await render(pantalla(enviar, conSoda));
+    await llenar();
+    await userEvent.click(abrir("Bebidas"));
+    await userEvent.click(casilla("Gaseosa"));
+    await userEvent.click(casilla("Agua"));
+    await userEvent.click(guardar());
+    await expect.element(page.getByText("«Agua» no se puede usar en «Bebidas».")).toBeVisible();
+    await userEvent.click(guardar());
+    await expect.element(page.getByText("«Bebidas» no está completo.")).toBeVisible();
+    await userEvent.click(guardar());
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     await userEvent.click(guardar());
     await vi.waitFor(() => {
-      expect(enviar).toHaveBeenCalledTimes(2);
+      expect(enviar).toHaveBeenCalledTimes(4);
     });
-    const segundo = enviar.mock.calls[1]?.[0] as Record<string, string>;
-    expect(segundo["id"]).not.toBe((primero as Record<string, string>)["id"]);
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+    expect(page.getByText("{plato}").elements()).toHaveLength(0);
+    expect(router.push).not.toHaveBeenCalled();
   });
 
   it("el doble toque manda un solo envío; un error del servidor queda a la vista y reintentar manda las MISMAS claves", async () => {

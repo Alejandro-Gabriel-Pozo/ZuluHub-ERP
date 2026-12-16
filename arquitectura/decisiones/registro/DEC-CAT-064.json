@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-064",
+  "fecha": "2026-12-16",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Al guardar una promoción nueva se vuelve a la lista con «Guardado» y la fila resaltada; un rechazo del contenido dice qué plato o lugar falla; si otra persona guardó antes, hay un aviso propio.",
+  "que_cambia": "Textos nuevos: dos errores que dicen qué plato o lugar falla (plato y lugar) y «Otra persona guardó esta promoción antes. Volvé a abrirla para ver los cambios.». SUPUESTO: el servidor manda solo posiciones (lugar y plato) y la pantalla pone los nombres; sin esa posición, el genérico.",
+  "donde": "Dueño, 15/12/2026: «Aprobada la maqueta con tus recomendaciones», respuestas (a) y (c); maqueta «Promociones: lista, guardado, errores y lugar a elegir»; textos-de-promociones.ts y respuesta-de-catalogo.ts"
+}

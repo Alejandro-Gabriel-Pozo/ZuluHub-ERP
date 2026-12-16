@@ -61,6 +61,8 @@ const CON_TEXTO_PROPIO: Readonly<Record<string, ErrorConTexto>> = {
   CONSUMO_REPETIDO: { codigo: "CATALOGO_CONSUMO_REPETIDO", campo: "insumo" },
   CANTIDAD_INVALIDA: { codigo: "CATALOGO_CANTIDAD_INVALIDA", campo: "cantidad" },
   SEGUNDA_VARIANTE: { codigo: "CATALOGO_SEGUNDA_VARIANTE", campo: "nombre" },
+  // Promociones (DEC-CAT-064; texto aprobado por el dueño el 15/12/2026): otra persona guardó una versión nueva antes que quien edita.
+  CONJUNTO_DESACTUALIZADO: { codigo: "CATALOGO_PROMOCION_DESACTUALIZADA" },
 };
 
 /** Un defecto: la base devolvió una restricción que el módulo no sabe traducir. No es de negocio. */

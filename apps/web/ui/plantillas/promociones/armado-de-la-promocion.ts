@@ -1,3 +1,4 @@
+import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import {
   faltaLaMedida,
   marcadosDe,
@@ -224,3 +225,46 @@ export const pedidoDeLaPromocion = (
   precio: precioParaEnviar(e.precio),
   componentes: lugaresDeLaPromocion(e, carta),
 });
+
+/** El código público de un rechazo de contenido que dice cuál lugar o plato falla (el servidor manda solo posiciones: DEC-CAT-064). */
+const CODIGOS_CON_POSICION: readonly string[] = [
+  "CATALOGO_PROMOCION_PLATO_INVALIDO",
+  "CATALOGO_PROMOCION_LUGAR_INVALIDO",
+];
+
+/**
+ * El rechazo con los NOMBRES de lo que falla en vez de las posiciones: el ÚNICO lugar donde una posición del pedido (lugar desde 1, plato dentro del lugar desde 1) pasa a nombre, con el mismo
+ * pedido que se mandó. Un lugar es el de la sección (su nombre) o el plato fijo (el suyo). Si la posición no existe en el pedido o el nombre no está en la carta, devuelve `generico`: nunca un
+ * nombre inventado ni un marcador sin llenar. Un error que no es de esta clase pasa tal cual. Chequeo: `test/web/promocion-modelo.test.ts`.
+ */
+export function rechazoConNombres(
+  error: ErrorPublico,
+  pedido: PedidoDePromocion,
+  carta: CartaParaArmar,
+  generico: ErrorPublico,
+): ErrorPublico {
+  if (!CODIGOS_CON_POSICION.includes(error.codigo)) return error;
+  const posicion = (nombre: string): number | null => {
+    const valor = error.parametros?.[nombre];
+    return valor !== undefined && /^[1-9][0-9]{0,2}$/.test(valor) ? Number(valor) : null;
+  };
+  const lugarN = posicion("lugar");
+  const lugar = lugarN === null ? undefined : pedido.componentes[lugarN - 1];
+  if (lugar === undefined) return generico;
+  const nombreDelLugar =
+    lugar.tipo === "FIJO"
+      ? carta.productos.find((p) => p.id === lugar.productoId)?.nombre
+      : carta.secciones.find((s) => s.id === lugar.seccionDeCartaId)?.nombre;
+  if (nombreDelLugar === undefined) return generico;
+  if (error.codigo === "CATALOGO_PROMOCION_LUGAR_INVALIDO") {
+    return { ...error, parametros: { lugar: nombreDelLugar } };
+  }
+  const platoN = posicion("plato");
+  const plato = platoN === null || lugar.tipo === "FIJO" ? undefined : lugar.platos[platoN - 1];
+  const nombreDelPlato =
+    plato === undefined
+      ? undefined
+      : carta.productos.find((p) => p.id === plato.productoId)?.nombre;
+  if (nombreDelPlato === undefined) return generico;
+  return { ...error, parametros: { lugar: nombreDelLugar, plato: nombreDelPlato } };
+}

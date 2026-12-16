@@ -6,8 +6,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  * contra el catálogo de textos y el de permisos, para que no se desfase. No crea acciones ni permisos: declara los que ya existen (`productos.crear` y `productos.cambiar_precio`, sin acciones
  * nuevas: DEC-CAT-057; los exige `crearConjunto` y los decide el servidor). Se llega por la fila «Promociones» del menú de Catálogo (con la perilla `conjuntos` del plan); la lista de promociones
  * (ver lo creado, editar, pausar) es un tramo siguiente. La flecha de cada sección, las casillas, las medidas, las opciones, «Elige uno» / «Van todos» y los pasos de cantidad solo cambian lo que la
- * persona está armando (no envían nada), por eso no figuran entre los botones con acción y sí sus textos. Al guardar bien, la pantalla queda en blanco para cargar otra (sin texto nuevo: «Guardado»
- * de la maqueta NO se muestra, Padre 15/12/2026). Un error del servidor (nombre repetido aparte) sale con el mensaje genérico.
+ * persona está armando (no envían nada), por eso no figuran entre los botones con acción y sí sus textos. Al guardar bien vuelve a la lista de promociones, que dice «Guardado» (DEC-CAT-063 y 064) y resalta la fila nueva. Un error del servidor sale con el mensaje genérico, salvo el nombre repetido (texto aprobado) y el rechazo de un lugar o plato, que dice cuál (DEC-CAT-064).
  * Previene: un botón o un texto que nadie aprobó, y una ruta que se mueve sin que la ficha lo note.
  */
 
@@ -28,6 +27,12 @@ const YA_APROBADO = {
     "el dueño, 15/12/2026, vía Padre: la maqueta aprobada reutiliza estos textos ya aprobados («Nombre», «Sin elegir», «Según medida», «Medida», «Restar uno», «Sumar uno»; DEC-CAT-061)",
   donde:
     "Pedernal-docs 10-ux-ui, maqueta «Armar promoción por secciones» (nota «Textos»: «Ya aprobados») y arquitectura/decisiones/registro/DEC-CAT-061.json",
+} as const;
+const DE_LOS_ERRORES = {
+  decidio:
+    "el dueño, 15/12/2026, vía Padre («Aprobada la maqueta con tus recomendaciones», respuesta (c): dos mensajes de error que dicen qué plato o lugar falla, y el aviso de que otra persona guardó antes); DEC-CAT-064",
+  donde:
+    "Pedernal-docs 10-ux-ui, maqueta «Promociones: lista, guardado, errores y lugar a elegir» (artefacto de Claude aprobado el 15/12/2026, tabla «Textos nuevos») y arquitectura/decisiones/registro/DEC-CAT-064.json",
 } as const;
 const USO_DE_LA_PANTALLA = "PantallaDePromocion.cliente.tsx";
 const USO_DE_LA_SECCION = "SeccionDeLaPromocion.cliente.tsx";
@@ -84,6 +89,20 @@ export const FICHA_DE_NUEVA_PROMOCION = {
     "catalogo.promocion.elige_el_cliente": {
       usos: [USO_DE_LA_SECCION + " (ayuda bajo las medidas)"],
       fuente: DEL_DUENO,
+    },
+    "catalogo.promocion.error_plato": {
+      usos: [USO_DE_LA_PANTALLA + " (aviso bajo «Así queda»; la pantalla pone los nombres)"],
+      fuente: DE_LOS_ERRORES,
+    },
+    "catalogo.promocion.error_lugar": {
+      usos: [USO_DE_LA_PANTALLA + " (aviso bajo «Así queda»; la pantalla pone el nombre)"],
+      fuente: DE_LOS_ERRORES,
+    },
+    "catalogo.promocion.error_desactualizada": {
+      usos: [
+        "promociones-web.ts (código CATALOGO_PROMOCION_DESACTUALIZADA; lo muestra «Editar», PR-C)",
+      ],
+      fuente: DE_LOS_ERRORES,
     },
     "catalogo.dato.nombre": { usos: [USO_DE_LA_PANTALLA], fuente: YA_APROBADO },
     "catalogo.dato.sin_elegir": {

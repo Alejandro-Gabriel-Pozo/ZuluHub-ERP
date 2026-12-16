@@ -35,6 +35,10 @@ export const CLAVES_DE_ERRORES_DE_CATALOGO = {
   // Opciones, ficha de la opción (DEC-CAT-024; maqueta «Opciones del administrador» v3, aprobada por el dueño el 02/12/2026): la descripción inválida (bajo su campo) y que otra persona cambió las opciones o la ficha compartida.
   CATALOGO_DESCRIPCION_LARGA: "catalogo.error.descripcion_larga",
   CATALOGO_OPCIONES_DESACTUALIZADAS: "catalogo.error.otra_persona_cambio_las_opciones",
+  // Promociones (E8-T10, PR-B; DEC-CAT-064): qué plato o lugar falla (el servidor manda solo posiciones; la pantalla pone los nombres) y que otra persona guardó antes.
+  CATALOGO_PROMOCION_PLATO_INVALIDO: "catalogo.promocion.error_plato",
+  CATALOGO_PROMOCION_LUGAR_INVALIDO: "catalogo.promocion.error_lugar",
+  CATALOGO_PROMOCION_DESACTUALIZADA: "catalogo.promocion.error_desactualizada",
   CATALOGO_ACCION_NO_PERMITIDA: "catalogo.error.accion_no_permitida",
   // Ocultar (A15): los dos bloqueos con texto propio, aprobados por el dueño el 12/11/2026 (`productos.html:318`). Valen igual para desactivar.
   CATALOGO_PRODUCTO_CON_EXISTENCIA: "catalogo.error.primero_existencia_en_cero",
@@ -51,4 +55,8 @@ export type CodigoDeCatalogo = keyof typeof CLAVES_DE_ERRORES_DE_CATALOGO;
  */
 export const PARAMETROS_DE_CATALOGO: Readonly<
   Partial<Record<CodigoDeCatalogo, readonly string[]>>
-> = { CATALOGO_PRECIO_DESACTUALIZADO: ["importe"] };
+> = {
+  CATALOGO_PRECIO_DESACTUALIZADO: ["importe"],
+  CATALOGO_PROMOCION_PLATO_INVALIDO: ["lugar", "plato"],
+  CATALOGO_PROMOCION_LUGAR_INVALIDO: ["lugar"],
+};

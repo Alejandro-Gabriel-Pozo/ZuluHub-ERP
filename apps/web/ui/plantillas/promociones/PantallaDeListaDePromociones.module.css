@@ -46,3 +46,7 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+.tabla tr[data-resaltada="true"] {
+  background: var(--color-info-suave);
+}
