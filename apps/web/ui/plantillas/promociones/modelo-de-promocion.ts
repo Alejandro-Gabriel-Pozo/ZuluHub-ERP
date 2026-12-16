@@ -60,11 +60,22 @@ export type SeccionArmada = Readonly<{
   platos: Readonly<Record<string, PlatoMarcado>>;
 }>;
 
+/**
+ * Un lugar «a elegir» con platos de VARIAS secciones (T10b, DEC-CAT-060): la cantidad y los platos que entran (ids, en el orden en que se marcaron). De 2 a 50 platos; con menos de 2 se manda igual
+ * y el servidor dice que el lugar no está completo. Los platos con medidas no entran (el servidor pide saber la medida y esta lista no la pregunta: DEC-CAT-065).
+ */
+export type ListaArmada = Readonly<{ cantidad: number; platos: readonly string[] }>;
+
+/** Tope de platos de una lista (`componente_candidatos_ck`; el servidor lo vuelve a validar). */
+export const MAXIMO_DE_PLATOS_DE_LA_LISTA = 50;
+
 export type EstadoDeLaPromocion = Readonly<{
   nombre: string;
   /** Lo escrito, tal cual: el servidor lo lee como importe. */
   precio: string;
   secciones: Readonly<Record<string, SeccionArmada>>;
+  /** Los lugares «a elegir» con platos de varias secciones, en el orden en que se agregaron. */
+  listas: readonly ListaArmada[];
 }>;
 
 /** Lo que la pantalla sabe de la carta: las secciones y los platos que se ofrecen (los de la venta rápida: el mismo origen, una regla). */
@@ -73,7 +84,12 @@ export type CartaParaArmar = Readonly<{
   productos: readonly ProductoParaArmar[];
 }>;
 
-export const estadoInicial = (): EstadoDeLaPromocion => ({ nombre: "", precio: "", secciones: {} });
+export const estadoInicial = (): EstadoDeLaPromocion => ({
+  nombre: "",
+  precio: "",
+  secciones: {},
+  listas: [],
+});
 
 const SECCION_VACIA: SeccionArmada = { entera: false, modo: "uno", cantidad: 1, platos: {} };
 const PLATO_NUEVO: PlatoMarcado = { medidas: [], opciones: {}, cantidad: 1 };
@@ -247,3 +263,52 @@ export const faltaLaMedida = (
     !s.entera && marcado !== undefined && producto.variante !== null && marcado.medidas.length === 0
   );
 };
+
+/** Un plato entra en un lugar «a elegir» de varias secciones si no tiene medidas: el lugar no las pregunta. */
+export const entraEnLaLista = (producto: ProductoParaArmar): boolean => producto.variante === null;
+
+const conLista = (
+  e: EstadoDeLaPromocion,
+  indice: number,
+  cambio: (l: ListaArmada) => ListaArmada,
+): EstadoDeLaPromocion => {
+  const lista = e.listas[indice];
+  if (lista === undefined) return e;
+  return { ...e, listas: e.listas.map((l, i) => (i === indice ? cambio(l) : l)) };
+};
+
+/** Suma un lugar «a elegir» vacío al final. */
+export const agregarLista = (e: EstadoDeLaPromocion): EstadoDeLaPromocion => ({
+  ...e,
+  listas: [...e.listas, { cantidad: CANTIDAD_MINIMA, platos: [] }],
+});
+
+/** Saca el lugar «a elegir» de esa posición; una posición que no existe no cambia nada. */
+export const quitarLista = (e: EstadoDeLaPromocion, indice: number): EstadoDeLaPromocion =>
+  e.listas[indice] === undefined ? e : { ...e, listas: e.listas.filter((_, i) => i !== indice) };
+
+/** Marca o desmarca un plato en ese lugar. Un plato que no está en la carta, o que tiene medidas, no entra; con el tope de platos, no se suma otro. */
+export const alternarPlatoDeLista = (
+  e: EstadoDeLaPromocion,
+  carta: CartaParaArmar,
+  indice: number,
+  productoId: string,
+): EstadoDeLaPromocion => {
+  const producto = carta.productos.find((p) => p.id === productoId);
+  if (producto === undefined || !entraEnLaLista(producto)) return e;
+  return conLista(e, indice, (l) => {
+    if (l.platos.includes(productoId)) {
+      return { ...l, platos: l.platos.filter((id) => id !== productoId) };
+    }
+    return l.platos.length >= MAXIMO_DE_PLATOS_DE_LA_LISTA
+      ? l
+      : { ...l, platos: [...l.platos, productoId] };
+  });
+};
+
+export const cambiarCantidadDeLista = (
+  e: EstadoDeLaPromocion,
+  indice: number,
+  delta: number,
+): EstadoDeLaPromocion =>
+  conLista(e, indice, (l) => ({ ...l, cantidad: acotar(l.cantidad + delta) }));

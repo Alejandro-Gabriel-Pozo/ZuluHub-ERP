@@ -61,6 +61,10 @@
   overflow: hidden;
 }
 
+.seccion[data-falla="true"] {
+  border-color: var(--color-peligro);
+}
+
 .seccion[data-activa="true"] {
   border-color: var(--accion-primaria-fondo);
 }
@@ -229,4 +233,19 @@
   background: var(--color-deshabilitado);
   color: var(--color-sobre-deshabilitado);
   cursor: not-allowed;
+}
+
+.grupoDeLaLista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.grupoDeLaLista legend {
+  padding: 0;
+  color: var(--color-texto-suave);
 }

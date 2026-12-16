@@ -34,6 +34,13 @@ const DE_LOS_ERRORES = {
   donde:
     "Pedernal-docs 10-ux-ui, maqueta «Promociones: lista, guardado, errores y lugar a elegir» (artefacto de Claude aprobado el 15/12/2026, tabla «Textos nuevos») y arquitectura/decisiones/registro/DEC-CAT-064.json",
 } as const;
+const DEL_LUGAR_A_ELEGIR = {
+  decidio:
+    "el dueño, 15/12/2026, vía Padre («Aprobada la maqueta con tus recomendaciones», respuesta (d): los nombres «Lugar a elegir» y «Agregar lugar a elegir»); DEC-CAT-063",
+  donde:
+    "Pedernal-docs 10-ux-ui, maqueta «Promociones: lista, guardado, errores y lugar a elegir» (artefacto de Claude aprobado el 15/12/2026, pieza 4) y arquitectura/decisiones/registro/DEC-CAT-063.json",
+} as const;
+const USO_DE_LA_LISTA_A_ELEGIR = "ListaDeLaPromocion.cliente.tsx";
 const USO_DE_LA_PANTALLA = "PantallaDePromocion.cliente.tsx";
 const USO_DE_LA_SECCION = "SeccionDeLaPromocion.cliente.tsx";
 const USO_DEL_RESUMEN = "ResumenDeLaPromocion.tsx";
@@ -45,6 +52,7 @@ export const FICHA_DE_NUEVA_PROMOCION = {
     "apps/web/servidor/promociones.ts",
     "apps/web/ui/plantillas/promociones/PantallaDePromocion.cliente.tsx",
     "apps/web/ui/plantillas/promociones/SeccionDeLaPromocion.cliente.tsx",
+    "apps/web/ui/plantillas/promociones/ListaDeLaPromocion.cliente.tsx",
     "apps/web/ui/plantillas/promociones/ResumenDeLaPromocion.tsx",
     "apps/web/ui/plantillas/promociones/modelo-de-promocion.ts",
     "apps/web/ui/plantillas/promociones/armado-de-la-promocion.ts",
@@ -103,6 +111,18 @@ export const FICHA_DE_NUEVA_PROMOCION = {
         "promociones-web.ts (código CATALOGO_PROMOCION_DESACTUALIZADA; lo muestra «Editar», PR-C)",
       ],
       fuente: DE_LOS_ERRORES,
+    },
+    "catalogo.promocion.lugar_a_elegir": {
+      usos: [USO_DE_LA_LISTA_A_ELEGIR + " (título del lugar)", USO_DEL_RESUMEN],
+      fuente: DEL_LUGAR_A_ELEGIR,
+    },
+    "catalogo.promocion.agregar_lugar_a_elegir": {
+      usos: [USO_DE_LA_PANTALLA + " (botón bajo «Qué lleva»)"],
+      fuente: DEL_LUGAR_A_ELEGIR,
+    },
+    "catalogo.accion.quitar": {
+      usos: [USO_DE_LA_LISTA_A_ELEGIR + " (saca el lugar)"],
+      fuente: YA_APROBADO,
     },
     "catalogo.dato.nombre": { usos: [USO_DE_LA_PANTALLA], fuente: YA_APROBADO },
     "catalogo.dato.sin_elegir": {

@@ -28,6 +28,10 @@ export function textosDePromocion(d: DiccionarioResuelto = {}) {
     vanTodos: texto(d, "catalogo.promocion.van_todos"),
     /** «{n} de {m}»: la plantilla, que la pantalla llena (`llenarMarcadores`) con los platos marcados y los que tiene la sección. */
     nDeM: texto(d, "catalogo.promocion.n_de_m"),
+    /** T10b (DEC-CAT-063): el lugar «a elegir» con platos de varias secciones y su botón; «Quitar» es el ya aprobado del catálogo. */
+    lugarAElegir: texto(d, "catalogo.promocion.lugar_a_elegir"),
+    agregarLugarAElegir: texto(d, "catalogo.promocion.agregar_lugar_a_elegir"),
+    quitar: texto(d, "catalogo.accion.quitar"),
     /** «Elige el cliente: {medidas}»: la plantilla, que la pantalla llena con los nombres de las medidas. */
     eligeElCliente: texto(d, "catalogo.promocion.elige_el_cliente"),
   };

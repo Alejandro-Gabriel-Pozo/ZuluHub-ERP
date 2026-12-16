@@ -1,6 +1,7 @@
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import {
   faltaLaMedida,
+  type ListaArmada,
   marcadosDe,
   platosDeLaSeccion,
   seccionDe,
@@ -47,6 +48,12 @@ export type LugarDelPedido =
       cantidad: number;
       seccionDeCartaId: string;
       platos: readonly PlatoDelPedido[];
+    }>
+  | Readonly<{
+      /** T10b (DEC-CAT-060): un lugar «a elegir» con platos de varias secciones, sin sección. */
+      tipo: "ELECCION_EN_LISTA";
+      cantidad: number;
+      platos: readonly PlatoDelPedido[];
     }>;
 
 /** Un solo plato con cantidad: fijo si no lleva opciones ni dos o más medidas; si no, una lista de ese plato. */
@@ -68,7 +75,14 @@ function lugarDeUnPlato(
   return { tipo: "ELECCION_EN_SECCION", cantidad, seccionDeCartaId: seccionId, platos: [plato] };
 }
 
-/** Los lugares de la promoción, en el orden de las secciones de la carta. Con alguna medida sin tocar devuelve igual lo armado: `sePuedeGuardar` es el que lo frena. */
+/** Los platos de la lista en el orden de la carta (no en el que se marcaron: el pedido no depende de qué se tocó primero); un id que ya no está en la carta no entra. */
+const platosDeLaLista = (lista: ListaArmada, carta: CartaParaArmar): ProductoParaArmar[] =>
+  carta.productos.filter((p) => lista.platos.includes(p.id));
+
+/** Un plato de un lugar «a elegir» de varias secciones: sin medidas ni opciones decididas (la pantalla no las pregunta ahí). */
+const PLATO_DE_LISTA: PlatoMarcado = { medidas: [], opciones: {}, cantidad: 1 };
+
+/** Los lugares de la promoción, en el orden de las secciones de la carta, y al final los «a elegir» con platos de varias secciones. Con alguna medida sin tocar devuelve igual lo armado: `sePuedeGuardar` es el que lo frena. */
 export function lugaresDeLaPromocion(
   e: EstadoDeLaPromocion,
   carta: CartaParaArmar,
@@ -103,6 +117,15 @@ export function lugaresDeLaPromocion(
       }
     }
   }
+  for (const lista of e.listas) {
+    lugares.push({
+      tipo: "ELECCION_EN_LISTA",
+      cantidad: lista.cantidad,
+      platos: platosDeLaLista(lista, carta).map((producto) =>
+        platoDelPedido(producto, PLATO_DE_LISTA),
+      ),
+    });
+  }
   return lugares;
 }
 
@@ -116,10 +139,10 @@ export type ParteDelResumen = Readonly<{
 
 export type RenglonDelResumen = Readonly<{
   cantidad: number;
-  /** El nombre de la sección o del plato. */
+  /** El nombre de la sección o del plato (vacío en el lugar «a elegir»: su nombre es un texto, lo pone la pantalla). */
   titulo: string;
   /** «Toda la sección» o «Elige uno»; sin marca, el renglón es un plato que va siempre. */
-  marca: "TODA_LA_SECCION" | "ELIGE_UNO" | null;
+  marca: "TODA_LA_SECCION" | "ELIGE_UNO" | "LUGAR_A_ELEGIR" | null;
   partes: readonly ParteDelResumen[];
 }>;
 
@@ -188,6 +211,19 @@ export function resumenDeLaPromocion(
       }
     }
   }
+  for (const lista of e.listas) {
+    renglones.push({
+      cantidad: lista.cantidad,
+      titulo: "",
+      marca: "LUGAR_A_ELEGIR",
+      partes: platosDeLaLista(lista, carta).map((producto) => ({
+        nombre: producto.nombre,
+        medidas: [],
+        opciones: [],
+        faltaLaMedida: false,
+      })),
+    });
+  }
   return renglones;
 }
 
@@ -232,39 +268,93 @@ const CODIGOS_CON_POSICION: readonly string[] = [
   "CATALOGO_PROMOCION_LUGAR_INVALIDO",
 ];
 
+/** Una posición del rechazo (de 1 a 999, sin ceros a la izquierda): la misma forma que acepta el servidor; cualquier otra cosa es `null`. */
+const posicionDelRechazo = (error: ErrorPublico, nombre: string): number | null => {
+  const valor = error.parametros?.[nombre];
+  return valor !== undefined && /^[1-9][0-9]{0,2}$/.test(valor) ? Number(valor) : null;
+};
+
+/** El lugar del pedido al que apunta un rechazo, con su posición entre los lugares «a elegir» de varias secciones (desde 0) y cuántos hay; `null` si no es de esta clase o no existe. */
+function lugarDelRechazo(error: ErrorPublico, pedido: PedidoDePromocion) {
+  if (!CODIGOS_CON_POSICION.includes(error.codigo)) return null;
+  const posicion = posicionDelRechazo(error, "lugar");
+  const lugar = posicion === null ? undefined : pedido.componentes[posicion - 1];
+  if (posicion === null || lugar === undefined) return null;
+  const esLista = (c: LugarDelPedido) => c.tipo === "ELECCION_EN_LISTA";
+  const dePlatos = lugar.tipo === "FIJO" ? undefined : lugar.platos;
+  const platoN = posicionDelRechazo(error, "plato");
+  return {
+    lugar,
+    dePlato: error.codigo === "CATALOGO_PROMOCION_PLATO_INVALIDO",
+    plato: platoN === null || dePlatos === undefined ? undefined : dePlatos[platoN - 1],
+    cualDeLasListas: pedido.componentes.slice(0, posicion).filter(esLista).length - 1,
+    cuantasListas: pedido.componentes.filter(esLista).length,
+  };
+}
+
 /**
  * El rechazo con los NOMBRES de lo que falla en vez de las posiciones: el ÚNICO lugar donde una posición del pedido (lugar desde 1, plato dentro del lugar desde 1) pasa a nombre, con el mismo
- * pedido que se mandó. Un lugar es el de la sección (su nombre) o el plato fijo (el suyo). Si la posición no existe en el pedido o el nombre no está en la carta, devuelve `generico`: nunca un
- * nombre inventado ni un marcador sin llenar. Un error que no es de esta clase pasa tal cual. Chequeo: `test/web/promocion-modelo.test.ts`.
+ * pedido que se mandó. Un lugar es el de la sección (su nombre), el plato fijo (el suyo) o el «Lugar a elegir» (con su número si hay más de uno). Si la posición no existe en el pedido o el
+ * nombre no está en la carta, devuelve `generico`: nunca un nombre inventado ni un marcador sin llenar. Un error que no es de esta clase pasa tal cual. Chequeo: `test/web/promocion-modelo.test.ts`.
  */
 export function rechazoConNombres(
   error: ErrorPublico,
   pedido: PedidoDePromocion,
   carta: CartaParaArmar,
   generico: ErrorPublico,
+  nombreDelLugarAElegir = "",
 ): ErrorPublico {
   if (!CODIGOS_CON_POSICION.includes(error.codigo)) return error;
-  const posicion = (nombre: string): number | null => {
-    const valor = error.parametros?.[nombre];
-    return valor !== undefined && /^[1-9][0-9]{0,2}$/.test(valor) ? Number(valor) : null;
-  };
-  const lugarN = posicion("lugar");
-  const lugar = lugarN === null ? undefined : pedido.componentes[lugarN - 1];
-  if (lugar === undefined) return generico;
+  const donde = lugarDelRechazo(error, pedido);
+  if (donde === null) return generico;
+  const { lugar } = donde;
   const nombreDelLugar =
     lugar.tipo === "FIJO"
       ? carta.productos.find((p) => p.id === lugar.productoId)?.nombre
-      : carta.secciones.find((s) => s.id === lugar.seccionDeCartaId)?.nombre;
+      : lugar.tipo === "ELECCION_EN_SECCION"
+        ? carta.secciones.find((s) => s.id === lugar.seccionDeCartaId)?.nombre
+        : nombreDelLugarAElegir === ""
+          ? undefined
+          : donde.cuantasListas > 1
+            ? `${nombreDelLugarAElegir} ${String(donde.cualDeLasListas + 1)}`
+            : nombreDelLugarAElegir;
   if (nombreDelLugar === undefined) return generico;
-  if (error.codigo === "CATALOGO_PROMOCION_LUGAR_INVALIDO") {
-    return { ...error, parametros: { lugar: nombreDelLugar } };
-  }
-  const platoN = posicion("plato");
-  const plato = platoN === null || lugar.tipo === "FIJO" ? undefined : lugar.platos[platoN - 1];
+  if (!donde.dePlato) return { ...error, parametros: { lugar: nombreDelLugar } };
   const nombreDelPlato =
-    plato === undefined
+    donde.plato === undefined
       ? undefined
-      : carta.productos.find((p) => p.id === plato.productoId)?.nombre;
+      : carta.productos.find((p) => p.id === donde.plato?.productoId)?.nombre;
   if (nombreDelPlato === undefined) return generico;
   return { ...error, parametros: { lugar: nombreDelLugar, plato: nombreDelPlato } };
+}
+
+/** Dónde se marca en rojo lo que falla: la sección (o el «Lugar a elegir» número tal, desde 0) y el plato, si lo hay. */
+export type DondeFalla = Readonly<{
+  seccionId: string | null;
+  lista: number | null;
+  productoId: string | null;
+}>;
+
+/** Dónde pintar el rechazo: la sección del lugar o el lugar «a elegir», y el plato que falla si el servidor lo dijo. `null` si el rechazo no es de un lugar de este pedido. */
+export function dondeFalla(
+  error: ErrorPublico,
+  pedido: PedidoDePromocion,
+  carta: CartaParaArmar,
+): DondeFalla | null {
+  const donde = lugarDelRechazo(error, pedido);
+  if (donde === null) return null;
+  const { lugar } = donde;
+  const productoId = donde.dePlato ? (donde.plato?.productoId ?? null) : null;
+  if (lugar.tipo === "ELECCION_EN_LISTA") {
+    return { seccionId: null, lista: donde.cualDeLasListas, productoId };
+  }
+  const seccionId =
+    lugar.tipo === "FIJO"
+      ? (carta.productos.find((p) => p.id === lugar.productoId)?.seccionId ?? null)
+      : lugar.seccionDeCartaId;
+  return {
+    seccionId,
+    lista: null,
+    productoId: lugar.tipo === "FIJO" ? lugar.productoId : productoId,
+  };
 }

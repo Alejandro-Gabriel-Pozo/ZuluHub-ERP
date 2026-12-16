@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-065",
+  "fecha": "2026-12-16",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El «Lugar a elegir» no ofrece platos con medidas ni pregunta opciones; con menos de dos platos se manda igual y el servidor dice que no está completo.",
+  "que_cambia": "Sin migración ni cambio del servidor. SUPUESTO: un plato con medidas sale apagado en ese lugar (como en «Toda la sección»); si el dueño quiere medidas ahí, se suma la fila de medidas del lugar en un tramo aparte.",
+  "donde": "Padre, 16/12/2026, PR-C; apps/web/ui/plantillas/promociones/modelo-de-promocion.ts (entraEnLaLista) y armado-de-la-promocion.ts"
+}

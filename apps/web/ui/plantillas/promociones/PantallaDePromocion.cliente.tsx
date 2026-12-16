@@ -10,26 +10,33 @@ import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { Pila } from "../../primitivas/Pila";
 import {
   alternarMedida,
+  agregarLista,
   alternarPlato,
+  alternarPlatoDeLista,
   alternarSeccionEntera,
   cambiarCantidadDeLaSeccion,
+  cambiarCantidadDeLista,
   cambiarCantidadDelPlato,
   estadoInicial,
   fijarModo,
   fijarOpcion,
+  quitarLista,
   type CartaParaArmar,
   type EstadoDeLaPromocion,
 } from "./modelo-de-promocion";
 import {
+  dondeFalla,
   pedidoDeLaPromocion,
   rechazoConNombres,
   resumenDeLaPromocion,
   sePuedeGuardar,
+  type DondeFalla,
   type PedidoDePromocion,
 } from "./armado-de-la-promocion";
 import { rutaDeLaPromocionGuardada } from "./modelo-de-lista-de-promociones";
 import estilos from "./PantallaDePromocion.module.css";
 import { ResumenDeLaPromocion } from "./ResumenDeLaPromocion";
+import { ListaDeLaPromocion, type CambiosDeLaLista } from "./ListaDeLaPromocion.cliente";
 import { SeccionDeLaPromocion, type CambiosDeLaSeccion } from "./SeccionDeLaPromocion.cliente";
 import type { TextosDePromocion } from "./textos-de-promocion";
 
@@ -71,6 +78,11 @@ export function PantallaDePromocion({
   const [claves] = useState(nuevasClaves);
   const [error, setError] = useState<ErrorPublico | null>(null);
   const [enviando, setEnviando] = useState(false);
+  /** Dónde falló el último guardado, mientras no se toque nada (el estado es el mismo objeto): ahí se marca en rojo. */
+  const [fallo, setFallo] = useState<Readonly<{
+    donde: DondeFalla;
+    estado: EstadoDeLaPromocion;
+  }> | null>(null);
   const router = useRouter();
   /** El segundo toque no manda un segundo envío: el estado se actualiza después del toque, la marca no. */
   const enCurso = useRef(false);
@@ -99,6 +111,18 @@ export function PantallaDePromocion({
     },
   };
 
+  const cambiosDeLasListas: CambiosDeLaLista = {
+    alternarPlato: (i, p) => {
+      setEstado((e) => alternarPlatoDeLista(e, carta, i, p));
+    },
+    cantidad: (i, d) => {
+      setEstado((e) => cambiarCantidadDeLista(e, i, d));
+    },
+    quitar: (i) => {
+      setEstado((e) => quitarLista(e, i));
+    },
+  };
+
   const alAbrir = (seccionId: string) => {
     setAbiertas((actuales) => {
       const nuevas = new Set(actuales);
@@ -108,18 +132,22 @@ export function PantallaDePromocion({
   };
 
   const guardable = sePuedeGuardar(estado, carta);
+  const falla = fallo !== null && fallo.estado === estado ? fallo.donde : null;
 
   const enviar = async () => {
     if (enCurso.current || !guardable) return;
     enCurso.current = true;
     setEnviando(true);
     setError(null);
+    setFallo(null);
     let navega = false;
     try {
       const pedido = pedidoDeLaPromocion(estado, carta, claves);
       const r = await guardar(pedido);
       if (r.error !== null) {
-        setError(rechazoConNombres(r.error, pedido, carta, errorGenerico));
+        setError(rechazoConNombres(r.error, pedido, carta, errorGenerico, textos.lugarAElegir));
+        const donde = dondeFalla(r.error, pedido, carta);
+        setFallo(donde === null ? null : { donde, estado });
         return;
       }
       // Guardada (o ya existía: un reintento): vuelve a la lista; el aviso y la fila a resaltar viajan por la dirección como texto plano.
@@ -177,9 +205,34 @@ export function PantallaDePromocion({
                 alAbrir={alAbrir}
                 cambios={cambios}
                 deshabilitado={enviando}
+                falla={falla}
+              />
+            ))}
+            {estado.listas.map((l, i) => (
+              <ListaDeLaPromocion
+                // El lugar no tiene otra identidad que su posición: se agrega al final y se quita por posición.
+                key={i}
+                indice={i}
+                lista={l}
+                carta={carta}
+                textos={textos}
+                cambios={cambiosDeLasListas}
+                deshabilitado={enviando}
+                falla={falla}
               />
             ))}
           </ul>
+          <div>
+            <Boton
+              variante="secundaria"
+              deshabilitado={enviando}
+              alTocar={() => {
+                setEstado(agregarLista);
+              }}
+            >
+              {textos.agregarLugarAElegir}
+            </Boton>
+          </div>
         </section>
         <aside
           className={`${estilos["panel"]} ${estilos["resumen"]}`}

@@ -240,6 +240,97 @@ describe("PantallaDePromocion", () => {
     ]);
   });
 
+  it("«Agregar lugar a elegir»: marca platos de VARIAS secciones, «Así queda» lo nombra y el pedido lleva un lugar sin sección", async () => {
+    const enviar = vi.fn((pedido: unknown) => Promise.resolve({ ...BIEN, pedido }));
+    await render(pantalla(enviar));
+    await llenar();
+    await userEvent.click(
+      page.getByRole("button", { name: "Agregar lugar a elegir", exact: true }),
+    );
+    await expect.element(page.getByText("Lugar a elegir 1")).toBeVisible();
+    await userEvent.click(casilla("Gaseosa"));
+    await expect.element(page.getByText("1 de 2")).toBeVisible();
+    await userEvent.click(casilla("Agua"));
+    const resumen = page.getByRole("complementary");
+    await expect.element(resumen.getByText("Lugar a elegir · Elige uno")).toBeVisible();
+    await userEvent.click(guardar());
+    await vi.waitFor(() => {
+      expect(enviar).toHaveBeenCalledTimes(1);
+    });
+    const pedido = enviar.mock.calls[0]?.[0] as { componentes: unknown[] };
+    expect(pedido.componentes).toEqual([
+      {
+        tipo: "ELECCION_EN_LISTA",
+        cantidad: 1,
+        platos: [
+          { productoId: "gaseosa", varianteOpcionId: null, opcionIds: [], medidas: [] },
+          { productoId: "agua", varianteOpcionId: null, opcionIds: [], medidas: [] },
+        ],
+      },
+    ]);
+  });
+
+  it("en el «Lugar a elegir» el plato con medidas sale apagado, la cantidad va de 1 a 9 y «Quitar» saca el lugar", async () => {
+    await render(pantalla(() => Promise.resolve(BIEN)));
+    await userEvent.click(
+      page.getByRole("button", { name: "Agregar lugar a elegir", exact: true }),
+    );
+    await expect.element(casilla("Latte")).toBeDisabled();
+    await expect.element(page.getByRole("button", { name: "Restar uno" }).first()).toBeDisabled();
+    await userEvent.click(page.getByRole("button", { name: "Quitar", exact: true }));
+    expect(page.getByText("Lugar a elegir 1").elements()).toHaveLength(0);
+  });
+
+  it("un rechazo en un plato del «Lugar a elegir» lo nombra y lo marca en rojo; al tocar algo, la marca se va", async () => {
+    const rechazo = (parametros: Record<string, string>) =>
+      ({
+        ...errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA"),
+        codigo: "CATALOGO_PROMOCION_PLATO_INVALIDO",
+        clave: "catalogo.promocion.error_plato",
+        parametros,
+      }) as ErrorPublico;
+    const enviar = vi.fn(() => Promise.resolve({ error: rechazo({ lugar: "1", plato: "2" }) }));
+    await render(pantalla(enviar));
+    await llenar();
+    await userEvent.click(
+      page.getByRole("button", { name: "Agregar lugar a elegir", exact: true }),
+    );
+    await userEvent.click(casilla("Gaseosa"));
+    await userEvent.click(casilla("Agua"));
+    await userEvent.click(guardar());
+    await expect
+      .element(page.getByText("«Agua» no se puede usar en «Lugar a elegir»."))
+      .toBeVisible();
+    const fila = casilla("Agua").element().closest("li");
+    expect(fila?.getAttribute("data-falta")).toBe("true");
+    await userEvent.click(casilla("Agua"));
+    expect(casilla("Agua").element().closest("li")?.getAttribute("data-falta")).toBe("false");
+  });
+
+  it("un rechazo en un plato de una sección abre la sección y marca ese plato en rojo", async () => {
+    const rechazo = {
+      ...errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA"),
+      codigo: "CATALOGO_PROMOCION_PLATO_INVALIDO",
+      clave: "catalogo.promocion.error_plato",
+      parametros: { lugar: "1", plato: "2" },
+    } as ErrorPublico;
+    const enviar = vi.fn(() => Promise.resolve({ error: rechazo }));
+    const conSoda = {
+      ...CARTA,
+      productos: [...CARTA.productos, plato("soda", "Soda", "s-bebidas")],
+    };
+    await render(pantalla(enviar, conSoda));
+    await llenar();
+    await userEvent.click(abrir("Bebidas"));
+    await userEvent.click(casilla("Gaseosa"));
+    await userEvent.click(casilla("Agua"));
+    await userEvent.click(abrir("Bebidas"));
+    await userEvent.click(guardar());
+    await expect.element(page.getByText("«Agua» no se puede usar en «Bebidas».")).toBeVisible();
+    expect(casilla("Agua").element().closest("li")?.getAttribute("data-falta")).toBe("true");
+    expect(casilla("Gaseosa").element().closest("li")?.getAttribute("data-falta")).toBe("false");
+  });
+
   it.each([
     [390, 844],
     [1280, 800],

@@ -183,4 +183,27 @@ export const TEXTOS_DE_PROMOCIONES = {
     usos: ["DE_FICHA"],
     fuente: { decision: "DEC-CAT-064" },
   },
+  // T10b, «Lugar a elegir» (PR-C; textos aprobados por el dueño el 15/12/2026, respuesta (d): DEC-CAT-063).
+  "catalogo.promocion.lugar_a_elegir": {
+    porDefecto: "Lugar a elegir",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        nombre: "textosDePromocion",
+      },
+    ],
+    fuente: { decision: "DEC-CAT-063" },
+  },
+  "catalogo.promocion.agregar_lugar_a_elegir": {
+    porDefecto: "Agregar lugar a elegir",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        nombre: "textosDePromocion",
+      },
+    ],
+    fuente: { decision: "DEC-CAT-063" },
+  },
 } as const;
