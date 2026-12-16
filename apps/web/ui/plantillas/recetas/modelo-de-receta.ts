@@ -16,6 +16,13 @@ import {
   rutaDeLasVersiones,
 } from "./filtros-de-recetas";
 import type { AccionesDeLasRecetas } from "./modelo-de-recetas";
+import {
+  armarLasElecciones,
+  porcentajeEscrito,
+  type EleccionesArmadas,
+  type GrupoDeLaFicha,
+  type VentaDeLaFicha,
+} from "./modelo-de-elecciones-de-la-receta";
 
 /**
  * El modelo de vista de la ficha de una receta y de su ficha de cocina (maqueta aprobada `receta.html`, 15/11/2026, funciones `vFicha` y `vCocina`): de lo que entrega la composición, lo
@@ -37,14 +44,6 @@ type LineaDeLaFicha = Readonly<{
   costo?: string | null | undefined;
 }>;
 
-/** El precio sin IVA, el food cost y el margen como los entrega la composición (texto decimal ya redondeado por el servidor; `null` si no se pudo calcular). */
-type VentaDeLaFicha = Readonly<{
-  precioSinIva: string | null;
-  foodCost: string | null;
-  margen: string | null;
-  margenPorcentaje: string | null;
-}>;
-
 /** La receta como la entrega la composición (la misma forma, sin importar de dónde venga; la UI no importa la composición). */
 export type RecetaDeLaFicha = Readonly<{
   producto: Readonly<{ id: string; nombre: string }>;
@@ -60,6 +59,8 @@ export type RecetaDeLaFicha = Readonly<{
           incompleto: boolean;
           /** Precio sin IVA, food cost y margen; cada dato `null` si no se pudo calcular. */
           venta?: VentaDeLaFicha | undefined;
+          /** Los grupos de elecciones que consumen algo, cada opción con el plato completo. */
+          elecciones?: readonly GrupoDeLaFicha[] | undefined;
         }>
       | undefined;
   }> | null;
@@ -84,6 +85,8 @@ export type RecetaArmada = Readonly<{
   version: string | null;
   datos: readonly DatoArmado[];
   ingredientes: Readonly<{ titulo: string; filas: readonly LineaArmada[] }> | null;
+  /** Las elecciones del plato con su costo (solo con `costos.ver` y si algún grupo consume algo); `null` si no corresponde. */
+  elecciones: EleccionesArmadas | null;
   pasos: Readonly<{ titulo: string; texto: string }> | null;
   cocina: Readonly<{ href: string; texto: string }> | null;
   /** «Editar» (o «Nueva receta» si el producto no tiene), solo si el servidor deja guardar hoy; `null` si no. */
@@ -148,9 +151,6 @@ function lineaArmada(l: LineaDeLaFicha, d: DiccionarioResuelto): LineaArmada {
   };
 }
 
-/** Un porcentaje con signo y un decimal («38.5», «-3.5») a «38,5 %»; sin signo de más ni ceros de más (como la merma). */
-const porcentajeEscrito = (porcentaje: string): string => `${formatearCantidad(porcentaje)} %`;
-
 /**
  * «Precio sin IVA», «Food cost» y «Margen» debajo del costo de la comida. Lo que no se pudo calcular dice «Sin dato» (nunca un número inventado); el margen lleva pesos y porcentaje («$ 6.150,00 · 61,5 %»)
  * y, si falta cualquiera de los dos, «Sin dato». El costo mayor que el precio se muestra tal cual: food cost sobre 100 % y margen con su signo.
@@ -191,6 +191,7 @@ export function armarLaReceta(
       version: null,
       datos: [],
       ingredientes: null,
+      elecciones: null,
       pasos: null,
       cocina: null,
       editar:
@@ -234,6 +235,7 @@ export function armarLaReceta(
       titulo: texto(d, "receta.ficha.ingredientes"),
       filas: ficha.componentes.map((l) => lineaArmada(l, d)),
     },
+    elecciones: armarLasElecciones(ficha.costos?.elecciones ?? [], d),
     pasos:
       ficha.pasos === null ? null : { titulo: texto(d, "receta.ficha.pasos"), texto: ficha.pasos },
     cocina: {

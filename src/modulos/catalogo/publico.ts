@@ -330,6 +330,7 @@ export {
 } from "./persistencia/repositorios-de-catalogo";
 export type {
   ConsumoDeVersion,
+  GrupoParaCostear,
   PrecioDeVentaParaStock,
   ProductoParaStock,
   ProductosParaStock,

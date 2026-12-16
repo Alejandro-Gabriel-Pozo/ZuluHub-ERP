@@ -90,6 +90,9 @@ describe("los textos de producción, receta y lotes", () => {
       // Food cost y margen en la ficha, aprobados por el dueño el 02/12/2026 (DEC-PRO-009).
       "Precio sin IVA",
       "Sin dato",
+      // Food cost con las opciones elegibles, aprobado por el dueño el 16/12/2026 (DEC-PRO-114).
+      "Plato con la opción",
+      "Se cobra {importe} de más",
       "Ingredientes",
       "Merma",
       "Bruto",

@@ -416,6 +416,33 @@
       "decision": "DEC-PRO-009"
     }
   },
+  "receta.ficha.plato_con_la_opcion": {
+    "porDefecto": "Plato con la opción",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/recetas/modelo-de-elecciones-de-la-receta.ts",
+        "nombre": "armarLasElecciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-114"
+    }
+  },
+  "receta.ficha.se_cobra_de_mas": {
+    "porDefecto": "Se cobra {importe} de más",
+    "marcadores": ["importe"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/recetas/modelo-de-elecciones-de-la-receta.ts",
+        "nombre": "armarLasElecciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-114"
+    }
+  },
   "receta.ficha.ingredientes": {
     "porDefecto": "Ingredientes"
   },

@@ -450,6 +450,7 @@ describe("la ficha de una receta", () => {
       version: null,
       datos: [],
       ingredientes: null,
+      elecciones: null,
       pasos: null,
       cocina: null,
       editar: null,
@@ -469,6 +470,151 @@ describe("la ficha de una receta", () => {
       },
     });
     expect(armada.ingredientes?.filas[0]?.detalle).toBe("RARA · Bruto 2,5 PARSEC");
+  });
+});
+
+describe("la ficha de una receta con elecciones (food cost con opciones, DEC-PRO-114)", () => {
+  const SIN_DATO = { precioSinIva: null, foodCost: null, margen: null, margenPorcentaje: null };
+  const opcion = (cambios: Record<string, unknown> = {}) => ({
+    opcionId: "o1",
+    nombre: "Puré",
+    recargo: null,
+    costo: "420.000000",
+    costoDelPlato: "3870.000000",
+    venta: {
+      precioSinIva: "10000.00",
+      foodCost: "38.7",
+      margen: "6130.00",
+      margenPorcentaje: "61.3",
+    },
+    ...cambios,
+  });
+  const conElecciones = (grupos: unknown) =>
+    armarLaReceta(
+      receta({
+        costos: {
+          porUnidad: "3450.000000",
+          incompleto: false,
+          elecciones: grupos as never,
+        },
+      }),
+    ).elecciones;
+
+  it("«Según lo que elija el cliente»: un bloque por grupo con costo, plato con la opción, food cost y margen", () => {
+    const e = conElecciones([
+      {
+        grupoId: "g1",
+        nombre: "Guarnición",
+        esObligatorio: true,
+        admiteVarias: false,
+        opciones: [
+          opcion(),
+          opcion({
+            opcionId: "o2",
+            nombre: "Papas fritas",
+            recargo: "1210.000000",
+            costo: "610.000000",
+            costoDelPlato: "4060.000000",
+            venta: {
+              precioSinIva: "11000.00",
+              foodCost: "36.9",
+              margen: "6940.00",
+              margenPorcentaje: "63.1",
+            },
+          }),
+        ],
+      },
+    ]);
+    expect(e?.titulo).toBe("Según lo que elija el cliente");
+    expect(e?.columnas).toEqual({
+      costo: "Costo",
+      plato: "Plato con la opción",
+      foodCost: "Food cost",
+      margen: "Margen",
+    });
+    expect(e?.grupos).toEqual([
+      {
+        clave: "g1",
+        nombre: "Guarnición",
+        reglas: "Obligatorio",
+        filas: [
+          {
+            clave: "o1",
+            nombre: "Puré",
+            recargo: null,
+            costo: "$ 420,00",
+            plato: "$ 3.870,00",
+            foodCost: "38,7 %",
+            margen: "$ 6.130,00 · 61,3 %",
+          },
+          {
+            clave: "o2",
+            nombre: "Papas fritas",
+            recargo: "Se cobra $ 1.210,00 de más",
+            costo: "$ 610,00",
+            plato: "$ 4.060,00",
+            foodCost: "36,9 %",
+            margen: "$ 6.940,00 · 63,1 %",
+          },
+        ],
+      },
+    ]);
+  });
+
+  it("lo que no se sabe se dice: «Sin costo» en la opción, «Sin dato» en el plato, el food cost y el margen (nunca cero)", () => {
+    const e = conElecciones([
+      {
+        grupoId: "g1",
+        nombre: "Guarnición",
+        esObligatorio: false,
+        admiteVarias: false,
+        opciones: [opcion({ costo: null, costoDelPlato: null, venta: SIN_DATO })],
+      },
+    ]);
+    expect(e?.grupos[0]?.filas[0]).toMatchObject({
+      costo: "Sin costo",
+      plato: "Sin dato",
+      foodCost: "Sin dato",
+      margen: "Sin dato",
+    });
+  });
+
+  it("un margen negativo conserva su signo; «Obligatorio» y «Se puede elegir más de una» solo cuando corresponden", () => {
+    const e = conElecciones([
+      {
+        grupoId: "g1",
+        nombre: "Extras",
+        esObligatorio: true,
+        admiteVarias: true,
+        opciones: [
+          opcion({
+            venta: {
+              precioSinIva: "3719.01",
+              foodCost: "103.5",
+              margen: "-130.99",
+              margenPorcentaje: "-3.5",
+            },
+          }),
+        ],
+      },
+      {
+        grupoId: "g2",
+        nombre: "Salsa",
+        esObligatorio: false,
+        admiteVarias: false,
+        opciones: [opcion()],
+      },
+    ]);
+    expect(e?.grupos[0]?.reglas).toBe("Obligatorio · Se puede elegir más de una");
+    expect(e?.grupos[0]?.filas[0]?.foodCost).toBe("103,5 %");
+    expect(e?.grupos[0]?.filas[0]?.margen).toBe("-$ 130,99 · -3,5 %");
+    expect(e?.grupos[1]?.reglas).toBeNull();
+  });
+
+  it("sin grupos (o sin costos.ver) no hay sección", () => {
+    expect(conElecciones([])).toBeNull();
+    expect(armarLaReceta(receta()).elecciones).toBeNull();
+    expect(armarLaReceta({ ...receta(), ficha: null }).elecciones).toBeNull();
   });
 });
 

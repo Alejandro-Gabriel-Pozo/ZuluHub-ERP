@@ -1,3 +1,5 @@
+import { TEXTOS_DE_ELECCIONES_DE_LA_RECETA } from "./textos-de-elecciones-de-la-receta";
+
 /**
  * Los textos de la producción y de la receta (prefijos `produccion.` y `receta.`, E6 §10). Ninguno es nuevo: todos salen de los prototipos que el
  * dueño aprobó el 09/11/2026 (repositorio de documentos, `10-ux-ui/prototipos-gastronomia/`): `produccion.html`, sección «Textos aprobados»
@@ -330,6 +332,7 @@ export const TEXTOS_DE_PRODUCCION = {
     ],
     fuente: { decision: "DEC-PRO-009" },
   },
+  ...TEXTOS_DE_ELECCIONES_DE_LA_RECETA,
   // receta.html, fila «Ficha»: ingredientes, merma, bruto, costo, food cost y margen (decisión 74).
   "receta.ficha.ingredientes": { porDefecto: "Ingredientes" },
   "receta.ficha.merma": { porDefecto: "Merma" },

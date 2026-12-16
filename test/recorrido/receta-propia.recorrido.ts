@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
-import { productoDeBase } from "../integracion/catalogo-apoyo";
+import { grupoDeBase, opcionDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 import { abrirAreaDelMenu } from "./apoyo/menu";
@@ -25,6 +25,7 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
   let vigilante: Vigilante;
   let plato = "";
   let queso = "";
+  let harinaProducto = "";
   let sucursal = "";
   let persona = "";
 
@@ -103,6 +104,7 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
       ])
     ).rows[0]?.id as string;
     const harina = await articulo("Harina");
+    harinaProducto = harina.producto;
     const queseria = await articulo("Queso");
     queso = queseria.articulo;
     plato = await productoDeBase(mundo.mundo.dueno, mundo.empresa, { nombre: "Pizza" });
@@ -139,6 +141,31 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
     // La receta no tiene costo (nadie compró harina): el costo está incompleto, así que los tres dicen «Sin dato» y el costo de la comida, «Sin costo».
     expect(await pagina.getByText("Sin dato", { exact: true }).count()).toBe(3);
     expect(await pagina.getByText("Sin costo").count()).toBeGreaterThan(0);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("con opciones elegibles dice «Según lo que elija el cliente»: cada opción con su costo y su plato completo («Sin costo» y «Sin dato» si nadie compró el insumo) y lo que se cobra de más", async () => {
+    const grupo = await grupoDeBase(mundo.mundo.dueno, mundo.empresa, plato, {
+      clase: "INCLUIDA",
+      nombre: "Guarnición",
+      esObligatorio: true,
+    });
+    const opcion = await opcionDeBase(mundo.mundo.dueno, mundo.empresa, plato, grupo, {
+      nombre: "Papas fritas",
+      recargo: "1210",
+    });
+    await sql(
+      "insert into consumo_de_opcion (empresa_id, version_de_opcion_id, numero, insumo_id, cantidad, escala_con_tamano) values ($1, $2, 1, $3, 0.6, false)",
+      [mundo.empresa, opcion.version, harinaProducto],
+    );
+    await abrirLaRecetaPorElMenu();
+    await pagina.getByText("Según lo que elija el cliente", { exact: true }).waitFor();
+    await pagina.getByText("Guarnición", { exact: true }).waitFor();
+    await pagina.getByText("Obligatorio", { exact: true }).waitFor();
+    await pagina.getByText("Papas fritas", { exact: true }).waitFor();
+    await pagina.getByText("Se cobra $ 1.210,00 de más", { exact: true }).waitFor();
+    await pagina.getByText("Plato con la opción", { exact: true }).waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });
