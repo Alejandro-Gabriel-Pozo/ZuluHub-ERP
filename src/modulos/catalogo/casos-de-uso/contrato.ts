@@ -45,7 +45,12 @@ export type LecturasDeCatalogo = Readonly<{
   presentacionesDeProducto: Pick<RepositorioDePresentaciones, "delProducto">;
   conjuntos: Pick<
     RepositorioDeConjuntos,
-    "obtener" | "listar" | "ultimaVersion" | "version" | "productosParaElCombo"
+    | "obtener"
+    | "listar"
+    | "ultimaVersion"
+    | "version"
+    | "productosParaElCombo"
+    | "cantidadDeLugares"
   >;
   seccionesDeCarta: Pick<RepositorioDeSecciones, "todas" | "todasConProductos">;
   familias: Pick<

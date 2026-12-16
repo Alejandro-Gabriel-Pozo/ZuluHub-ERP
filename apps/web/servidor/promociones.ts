@@ -1,15 +1,21 @@
 import "server-only";
+import { revalidatePath } from "next/cache";
 import {
   errorDeCodigo,
   type ErrorPublico,
   type Respuesta,
 } from "../../../src/capacidades/experiencia/respuesta";
 import {
+  cambiarElEstadoDeLaPromocion,
   crearLaPromocion,
+  verLasPromociones,
   type DependenciasDePromocionesWeb,
+  type PromocionParaLaLista,
 } from "../../../src/composicion/promociones-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
+import { RUTA_DE_PROMOCIONES } from "../ui/plantillas/promociones/modelo-de-lista-de-promociones";
 import type { CartaParaArmar } from "../ui/plantillas/promociones/modelo-de-promocion";
+import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { dependenciasDeSesion } from "./sesion";
@@ -24,6 +30,7 @@ import { cargarLaVentaRapida } from "./venta-rapida";
 
 const dependencias: DependenciasDePromocionesWeb = {
   casosDeUsoDeCatalogo: web.casosDeUsoDeCatalogo,
+  consultasDeCatalogo: web.consultasDeCatalogo,
   respuesta: dependenciasDeSesion.respuesta,
 };
 
@@ -52,4 +59,26 @@ export async function darDeAltaLaPromocion(crudo: unknown): Promise<ResultadoDeL
   return respuesta.ok
     ? { error: null, yaExistia: respuesta.dato.yaExistia }
     : { error: respuesta.error };
+}
+
+/** Las promociones de la empresa para la lista, con el contexto que ya resolvió la página. */
+export function cargarLasPromociones(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<readonly PromocionParaLaLista[]>> {
+  return verLasPromociones(dependencias, contexto);
+}
+
+/**
+ * Pone la promoción en el estado pedido (desactivada o activa); se queda en la lista y la vuelve a pedir con éxito o sin él; si no sale, devuelve el error ya traducido. Repetirla no escribe de nuevo
+ * (fija un estado, no alterna). El permiso (`productos.desactivar` / `productos.reactivar`) lo decide el caso de uso.
+ */
+export async function cambiarElEstadoDeUnaPromocion(
+  promocionId: string,
+  activa: boolean,
+): Promise<ResultadoDeAccion> {
+  const respuesta = await conLaEmpresa((contexto) =>
+    cambiarElEstadoDeLaPromocion(dependencias, contexto, { promocionId, activa }),
+  );
+  revalidatePath(RUTA_DE_PROMOCIONES);
+  return respuesta.ok ? { error: null } : { error: respuesta.error };
 }

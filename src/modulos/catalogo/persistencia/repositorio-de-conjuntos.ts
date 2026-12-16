@@ -74,6 +74,11 @@ export type RepositorioDeConjuntos = Readonly<{
     ids: readonly string[],
   ): Promise<ReadonlyMap<string, ProductoParaElCombo>>;
   listar(empresa: EmpresaId, filtro: FiltroDeCombos): Promise<ComboGuardado[]>;
+  /** Cuántos lugares tiene la versión vigente (la de mayor número) de cada combo pedido, en una sola lectura. Un combo sin versión no figura. */
+  cantidadDeLugares(
+    empresa: EmpresaId,
+    ids: readonly string[],
+  ): Promise<ReadonlyMap<string, number>>;
 }>;
 
 const aCombo = (f: {
@@ -375,6 +380,20 @@ export function crearRepositorioDeConjuntos(db: Kysely<CatalogoDb>): Repositorio
         .limit(filtro.limite)
         .execute();
       return filas.map(aCombo);
+    },
+    async cantidadDeLugares(empresa, ids) {
+      const validos = ids.filter((id) => FORMA_DE_UUID.test(id));
+      if (validos.length === 0) return new Map();
+      const filas = await db
+        .selectFrom("version_de_conjunto")
+        .select(["producto_id", "componentes"])
+        .distinctOn("producto_id")
+        .where("empresa_id", "=", empresa)
+        .where("producto_id", "in", validos)
+        .orderBy("producto_id")
+        .orderBy("numero", "desc")
+        .execute();
+      return new Map(filas.map((f) => [f.producto_id, Number(f.componentes)]));
     },
   };
 }

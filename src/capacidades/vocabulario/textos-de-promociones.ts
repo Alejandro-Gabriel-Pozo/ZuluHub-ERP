@@ -139,4 +139,27 @@ export const TEXTOS_DE_PROMOCIONES = {
     ],
     fuente: { decision: "DEC-CAT-061" },
   },
+  // Lista de promociones (PR-A; DEC-CAT-063, aprobada por el dueño el 15/12/2026 con la maqueta «Promociones: lista, guardado, errores y lugar a elegir»).
+  "catalogo.promocion.lugares": {
+    porDefecto: "Lugares",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/promociones/modelo-de-lista-de-promociones.ts",
+        nombre: "textosDeLaListaDePromociones",
+      },
+    ],
+    fuente: { decision: "DEC-CAT-063" },
+  },
+  "catalogo.promocion.vacia": {
+    porDefecto: "Todavía no hay promociones.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/promociones/modelo-de-lista-de-promociones.ts",
+        nombre: "textosDeLaListaDePromociones",
+      },
+    ],
+    fuente: { decision: "DEC-CAT-063" },
+  },
 } as const;

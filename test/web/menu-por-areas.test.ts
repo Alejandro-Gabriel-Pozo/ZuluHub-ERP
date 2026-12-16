@@ -415,8 +415,8 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "catalogo",
         "productos",
         "catalogo",
-        "productos.crear",
-        "/catalogo/promociones/nueva",
+        "productos.ver",
+        "/catalogo/promociones",
         "catalogo.promocion.menu",
       ],
       [

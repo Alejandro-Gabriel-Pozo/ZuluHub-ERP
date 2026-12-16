@@ -6,8 +6,10 @@ import {
 } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } from "./a-respuesta";
+import { leerElPedidoDeEstadoDePromocion } from "./entradas-de-estado-de-promocion";
 import { leerElPedidoDePromocion } from "./entradas-de-promocion";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
+import type { PromocionDeLaLista } from "../modulos/catalogo/publico";
 import type { Web } from "./web";
 
 /**
@@ -25,7 +27,11 @@ import type { Web } from "./web";
  */
 
 export type DependenciasDePromocionesWeb = Readonly<{
-  casosDeUsoDeCatalogo: () => Pick<ReturnType<Web["casosDeUsoDeCatalogo"]>, "crearConjunto">;
+  casosDeUsoDeCatalogo: () => Pick<
+    ReturnType<Web["casosDeUsoDeCatalogo"]>,
+    "crearConjunto" | "pausarConjunto" | "reactivarConjunto"
+  >;
+  consultasDeCatalogo: () => Pick<ReturnType<Web["consultasDeCatalogo"]>, "listarPromociones">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -65,6 +71,75 @@ export async function crearLaPromocion(
       ok: true,
       dato: { productoId: creada.valor.productoId, yaExistia: creada.valor.yaExistia },
     };
+  } catch (excepcion) {
+    return aRespuestaDeExcepcion(excepcion, d.respuesta);
+  }
+}
+
+/** Una promoción tal como la dibuja la lista: su id, nombre, estado, precio (texto decimal) y cuántos lugares lleva. Nada más. */
+export type PromocionParaLaLista = PromocionDeLaLista;
+
+/** Cuántas páginas de 100 se juntan para la lista: más que eso no se arma una lista que parezca completa (el genérico). */
+const PAGINAS_DE_LA_LISTA = 5;
+
+/** Todas las promociones de la empresa (activas o no, por nombre), juntando páginas de la consulta (`productos.ver`). Es una LECTURA: no escribe ni audita. */
+export async function verLasPromociones(
+  d: DependenciasDePromocionesWeb,
+  contexto: ContextoOperativo,
+): Promise<Respuesta<readonly PromocionDeLaLista[]>> {
+  try {
+    const todas: PromocionDeLaLista[] = [];
+    let despuesDe: Readonly<{ nombreClave: string; id: string }> | undefined;
+    for (let pagina = 0; pagina < PAGINAS_DE_LA_LISTA; pagina += 1) {
+      const leida = await d.consultasDeCatalogo().listarPromociones(contexto, {
+        limite: 100,
+        despuesDe,
+      });
+      if (!leida.ok) {
+        return {
+          ok: false,
+          error: errorAPublico(traducirErrorDeCatalogo(leida.error), d.respuesta),
+        };
+      }
+      for (const p of leida.valor.promociones) {
+        todas.push({
+          id: p.id,
+          nombre: p.nombre,
+          activa: p.activa,
+          precio: p.precio,
+          lugares: p.lugares,
+        });
+      }
+      if (leida.valor.siguiente === null) return { ok: true, dato: todas };
+      despuesDe = leida.valor.siguiente;
+    }
+    return { ok: false, error: GENERICO };
+  } catch (excepcion) {
+    return aRespuestaDeExcepcion(excepcion, d.respuesta);
+  }
+}
+
+/** Lo que devuelve el cambio: la promoción y si ya estaba así (no se escribió nada). */
+export type ResultadoDeEstadoDePromocion = Readonly<{ promocionId: string; yaEstaba: boolean }>;
+
+/** Pone la promoción en el estado pedido (`activa: false` la desactiva, `true` la reactiva). `crudo`: `{ promocionId, activa }`. Repetirlo no escribe ni audita de nuevo (`yaEstaba`). */
+export async function cambiarElEstadoDeLaPromocion(
+  d: DependenciasDePromocionesWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<ResultadoDeEstadoDePromocion>> {
+  const pedido = leerElPedidoDeEstadoDePromocion(crudo);
+  if (!pedido.ok) return { ok: false, error: GENERICO };
+  const { promocionId, activa } = pedido.valor;
+  try {
+    const casos = d.casosDeUsoDeCatalogo();
+    const hecho = await (activa ? casos.reactivarConjunto : casos.pausarConjunto)(contexto, {
+      productoId: promocionId,
+    });
+    if (!hecho.ok) {
+      return { ok: false, error: errorDeLaPromocion(hecho.error, d) };
+    }
+    return { ok: true, dato: { promocionId, yaEstaba: hecho.valor.yaEstaba } };
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);
   }
