@@ -45,7 +45,7 @@ export type SalidaDeCorregirLoRecibido = Readonly<{
  * verdad llegó, su causa (lista cerrada) y una nota opcional, y el stock se acomoda con UN movimiento por la diferencia (una entrada si llegó más, una salida si llegó menos), todo en UNA
  * transacción serializable por la fila del saldo de la línea. Guard `compras.corregir` (gerente y administrador) más `stock.registrar_entrada` o `stock.registrar_salida` según el sentido; la
  * sucursal de la recepción en el alcance de quien corrige. La cantidad es la de la unidad de stock (la misma con la que se concilia). Una corrección que dejaría lo recibido por debajo de lo
- * ya conciliado se rechaza (primero se anula la conciliación): la base lo impide aunque este caso de uso lo olvidara. La entrada declara el costo vigente de la línea si lo tiene (el guardado o el tomado de la factura); la salida sale al
+ * ya conciliado se rechaza (primero se anula la conciliación) y lo mismo si lo dejaría por debajo de lo ya devuelto al proveedor y vigente (`CORRECCION_BAJO_LO_DEVUELTO`; primero se anula la devolución): la base lo impide aunque este caso de uso lo olvidara. La entrada declara el costo vigente de la línea si lo tiene (el guardado o el tomado de la factura); la salida sale al
  * promedio vigente y lo ya vendido conserva su costo. Solo líneas que entraron enteras a UN depósito de uso normal. Repetición: misma clave y mismo contenido devuelve lo hecho sin escribir ni
  * auditar; misma clave con otro contenido, `CLAVE_REUTILIZADA`; dos pedidos a la vez sobre la línea: gana uno y el otro ve `CORRECCION_DESACTUALIZADA`.
  */
@@ -129,6 +129,16 @@ export function armarCorregirLoRecibido(dependencias: DependenciasDeCompras) {
           }
           if (nueva === anterior) return err("SIN_CAMBIOS");
           if (nueva < asignada) return err("CORRECCION_BAJO_LO_CONCILIADO");
+          // Lo devuelto al proveedor y vigente tampoco puede quedar por encima de lo recibido (primero se anula la devolución); la base lo impide aunque esto se olvidara.
+          const devuelto = leerCantidad(
+            await tx.devolucionesAProveedor.devueltoVigenteDeLaLinea(
+              empresaId,
+              recepcion.id,
+              linea.numero,
+            ),
+          );
+          if (devuelto === null) throw new Error("lo devuelto de la línea no es una cantidad");
+          if (nueva < devuelto) return err("CORRECCION_BAJO_LO_DEVUELTO");
 
           // La línea tiene que haber entrado entera a UN depósito de uso normal y activo: lo demás (varios destinos, cuarentena, rechazo) no se corrige acá.
           const entradas = (

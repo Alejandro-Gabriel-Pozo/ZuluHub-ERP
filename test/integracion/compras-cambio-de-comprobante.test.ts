@@ -188,6 +188,30 @@ describe.skipIf(base === null)("compras: cambiar el comprobante de la compra", (
       },
     });
 
+  it("anular la compra con una nota de crédito vigente sobre su factura se rechaza (COMPROBANTE_CON_NOTA_DE_CREDITO) y no deja nada a medias: stock, recepción y factura quedan como estaban; con la nota anulada, sí", async () => {
+    const m = await armar();
+    const nota = valorDe(await notaDeCredito(m));
+    const antes = await huellaDeStock(m);
+    const rechazada = await c.casos.anularCompra(m.e.gerente, {
+      recepcionId: m.recepcionId,
+      motivo: "Se canceló",
+    });
+    expect(codigo(rechazada)).toBe("COMPROBANTE_CON_NOTA_DE_CREDITO");
+    expect(await huellaDeStock(m)).toEqual(antes);
+    expect(await fila(m.factura)).toMatchObject({ estado: "REGISTRADO" });
+    expect(await c.auditoria(m.e.empresa, "COMPRA_ANULADA")).toHaveLength(0);
+    valorDe(
+      await c.casos.anularNotaDeCredito(m.e.gerente, {
+        comprobanteId: nota.comprobanteId,
+        motivo: "Mal cargada",
+      }),
+    );
+    valorDe(
+      await c.casos.anularCompra(m.e.gerente, { recepcionId: m.recepcionId, motivo: "Se canceló" }),
+    );
+    expect(Number(await c.existencia(m.deposito, m.producto))).toBe(0);
+  });
+
   it("cambiar: la anterior queda anulada con su motivo, la nueva vinculada, con su atajo y su cargo; el saldo pasa al total de la nueva y stock, recepción y costo congelado quedan idénticos; la auditoría lleva las fechas", async () => {
     const m = await armar();
     expect(await saldo(m)).toBe("2420.00");
