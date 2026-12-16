@@ -36,6 +36,17 @@ export type Insumo = Readonly<{ producto: string; articulo: string; unidad: stri
 /** Un renglón de una receta: insumo, cantidad (texto decimal) y la unidad de esa cantidad. */
 export type IngredienteDeReceta = readonly [insumo: Insumo, cantidad: string];
 
+/**
+ * La clave de idempotencia de un movimiento de stock tiene que ser un UUID (lo genera la pantalla; `movimientos-comun.ts`); la de ventas, en cambio, es un texto libre (`nuevaClave`).
+ * Mezclarlas dio `IDENTIFICADOR_INVALIDO` en todos los escenarios (16/12/2026): esta guarda lo dice con su nombre antes de llamar al caso de uso.
+ */
+const claveDeStock = (): string => {
+  const clave = nuevoId();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clave))
+    throw new Error(`la clave de stock no es un UUID: ${clave}`);
+  return clave;
+};
+
 const DIMENSION_DE = { UNIDAD: "CONTEO", GRAMO: "MASA", MILILITRO: "VOLUMEN" } as const;
 
 export async function armarElDado(base: BaseDePruebas) {
@@ -89,7 +100,7 @@ export async function armarElDado(base: BaseDePruebas) {
     if (datos.nombre !== undefined) await ponerNombre(a.producto, datos.nombre);
     valorDe(
       await stock.registrarEntrada(e.gerente, {
-        clave: nuevaClave(),
+        clave: claveDeStock(),
         depositoId: dep,
         motivo: "COMPRA",
         renglones: [{ productoId: a.producto, cantidad: datos.existencia, unidadId: unidad }],
@@ -305,7 +316,7 @@ export async function armarElDado(base: BaseDePruebas) {
       await consultas.existencias(otra.e.gerente, { depositoId: de.dep }),
     ).existencias;
     const intento = await stock.registrarEntrada(otra.e.gerente, {
-      clave: nuevaClave(),
+      clave: claveDeStock(),
       depositoId: de.dep,
       motivo: "COMPRA",
       renglones: [{ productoId: articulo.producto, cantidad: "1", unidadId: articulo.unidad }],
