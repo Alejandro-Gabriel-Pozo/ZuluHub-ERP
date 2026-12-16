@@ -65,12 +65,16 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
     await mundo?.cerrar();
   });
 
-  it("desde el menú de Catálogo, «Promociones» abre «Nueva promoción»; ningún componente rompe", async () => {
+  it("desde el menú de Catálogo, «Promociones» abre la lista (vacía) y «Nueva promoción» abre el armado; ningún componente rompe", async () => {
     const r = await pagina.goto(`${mundo.url}/catalogo/productos`);
     await pagina.waitForLoadState("networkidle");
     expect(r?.status()).toBe(200);
     const menu = await abrirAreaDelMenu(pagina, "Catálogo");
     await menu.getByRole("link", { name: "Promociones", exact: true }).click();
+    await pagina.getByText("Todavía no hay promociones.", { exact: true }).waitFor();
+    expect(pagina.url()).toMatch(/\/catalogo\/promociones$/);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("link", { name: "Nueva promoción", exact: true }).click();
     await pagina.getByRole("heading", { name: "Qué lleva", exact: true }).waitFor();
     expect(pagina.url()).toContain("/catalogo/promociones/nueva");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
@@ -128,6 +132,40 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
         [mundo.empresa, "Menú ejecutivo"],
       ),
     ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("la lista muestra la promoción con su precio y sus lugares; «Desactivar» con DOBLE toque la desactiva una sola vez y «Reactivar» la vuelve a activar", async () => {
+    await pagina.goto(`${mundo.url}/catalogo/promociones`);
+    const fila = pagina.getByRole("row", { name: /Menú ejecutivo/ });
+    await fila.waitFor();
+    expect(await fila.innerText()).toContain("$ 11.000,00");
+    expect(await fila.getByRole("cell").nth(1).innerText()).toBe("2");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const estado = () =>
+      contar(
+        "select count(*)::text as n from producto where empresa_id = $1 and nombre = $2 and clase_de_uso = 'CONJUNTO' and activo",
+        [mundo.empresa, "Menú ejecutivo"],
+      );
+    expect(await estado()).toBe(1);
+
+    const respuesta = pagina.waitForResponse((x) => x.request().method() === "POST");
+    await fila.getByRole("button", { name: "Desactivar", exact: true }).dblclick();
+    await respuesta;
+    await pagina.getByText("Desactivado", { exact: true }).waitFor();
+    expect(await estado()).toBe(0);
+    expect(
+      await contar(
+        "select count(*)::text as n from auditoria_empresa where empresa_id = $1 and accion = 'CONJUNTO_PAUSADO'",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+
+    const otra = pagina.waitForResponse((x) => x.request().method() === "POST");
+    await fila.getByRole("button", { name: "Reactivar", exact: true }).click();
+    await otra;
+    await pagina.getByRole("button", { name: "Desactivar", exact: true }).waitFor();
+    expect(await estado()).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });
 });

@@ -379,6 +379,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos"
     },
+    "catalogo.listarPromociones": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/promociones"
+    },
     "catalogo.listarSeccionesDeCarta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
@@ -412,10 +416,8 @@
       "vence": "2027-02-28"
     },
     "catalogo.pausarConjunto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "E8 combos, PR 2 (14/12/2026): el servidor se construye antes que la pantalla; la pantalla de combos va con maqueta, ficha e inventario de textos aprobados primero (Padre).",
-      "tramo": "E8-T10: pantallas de combos (lista, combo con lugares, lista de platos y medida).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/promociones"
     },
     "catalogo.preciosDelProducto": {
       "estado": "SOLO_SERVIDOR",
@@ -429,10 +431,8 @@
       "ruta": "web:/s/app/catalogo/secciones/[id]"
     },
     "catalogo.reactivarConjunto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "E8 combos, PR 2 (14/12/2026): el servidor se construye antes que la pantalla; la pantalla de combos va con maqueta, ficha e inventario de textos aprobados primero (Padre).",
-      "tramo": "E8-T10: pantallas de combos (lista, combo con lugares, lista de platos y medida).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/promociones"
     },
     "catalogo.verPlatosDeLaCarta": {
       "estado": "CON_PANTALLA",
@@ -493,6 +493,12 @@
     "catalogo.verProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
+    },
+    "catalogo.verPromocion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E8-T10, PR-A (15/12/2026): la consulta se construye con la lista; la pantalla «Editar» que la usa (precarga y versión esperada) es el PR-C.",
+      "tramo": "E8-T10, PR-C: Editar promoción y lugar a elegir (T10b).",
+      "vence": "2027-03-10"
     },
     "catalogo.vincularFichaDeOpcion": {
       "estado": "SOLO_SERVIDOR",

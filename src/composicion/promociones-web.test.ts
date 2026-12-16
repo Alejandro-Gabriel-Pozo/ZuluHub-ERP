@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { errorDeCodigo } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { err, ok } from "../primitivas/resultado/resultado";
-import { crearLaPromocion, type DependenciasDePromocionesWeb } from "./promociones-web";
+import {
+  cambiarElEstadoDeLaPromocion,
+  crearLaPromocion,
+  verLasPromociones,
+  type DependenciasDePromocionesWeb,
+} from "./promociones-web";
 
 /**
  * «Nueva promoción» con el módulo simulado: qué pide la composición, qué le pasa al caso de uso y qué sale hacia la pantalla en cada resultado. Contra la base real,
@@ -136,5 +141,91 @@ describe("crearLaPromocion", () => {
     const r2 = await crearLaPromocion(defecto.d, contexto, PEDIDO);
     expect(r2.ok).toBe(false);
     expect(defecto.registrados).toHaveLength(1);
+  });
+});
+
+describe("la lista y el estado de las promociones (módulo simulado)", () => {
+  const pagina = (nombres: string[], siguiente: { nombreClave: string; id: string } | null) => ({
+    ok: true,
+    valor: {
+      promociones: nombres.map((n) => ({
+        id: U1,
+        nombre: n,
+        activa: true,
+        precio: "100.000000",
+        lugares: 2,
+        interno: "no sale",
+      })),
+      siguiente,
+    },
+  });
+  const montarLista = (leer: (entrada: unknown) => unknown) => {
+    const registrados: string[] = [];
+    const llamadas: string[] = [];
+    const d = {
+      casosDeUsoDeCatalogo: () => ({
+        pausarConjunto: (_c: unknown, e: unknown) => {
+          llamadas.push(`pausar ${JSON.stringify(e)}`);
+          return Promise.resolve(ok({ yaEstaba: false }));
+        },
+        reactivarConjunto: (_c: unknown, e: unknown) => {
+          llamadas.push(`reactivar ${JSON.stringify(e)}`);
+          return Promise.resolve(ok({ yaEstaba: true }));
+        },
+      }),
+      consultasDeCatalogo: () => ({
+        listarPromociones: (_c: unknown, e: unknown) => Promise.resolve(leer(e)),
+      }),
+      respuesta: { registrar: (detalle: string) => registrados.push(detalle) },
+    } as unknown as DependenciasDePromocionesWeb;
+    return { d, llamadas, registrados };
+  };
+
+  it("la lista junta las páginas hasta que no hay siguiente y deja pasar solo los campos declarados", async () => {
+    const pedidos: unknown[] = [];
+    const { d } = montarLista((entrada) => {
+      pedidos.push(entrada);
+      return pedidos.length === 1
+        ? pagina(["A"], { nombreClave: "a", id: U2 })
+        : pagina(["B"], null);
+    });
+    const r = await verLasPromociones(d, contexto);
+    expect(r.ok && r.dato.map((p) => p.nombre)).toEqual(["A", "B"]);
+    expect(r.ok && Object.keys(r.dato[0] ?? {}).sort()).toEqual(
+      ["activa", "id", "lugares", "nombre", "precio"].sort(),
+    );
+    expect(pedidos[1]).toMatchObject({ despuesDe: { nombreClave: "a", id: U2 } });
+  });
+
+  it("si siempre hay más páginas que el tope, no arma una lista que parezca completa (el genérico)", async () => {
+    const { d } = montarLista(() => pagina(["A"], { nombreClave: "a", id: U2 }));
+    expect(await verLasPromociones(d, contexto)).toEqual(GENERICO);
+  });
+
+  it("un rechazo de la consulta sale por el camino común", async () => {
+    const { d } = montarLista(() => err("SIN_PERMISO"));
+    const r = await verLasPromociones(d, contexto);
+    expect(r.ok).toBe(false);
+  });
+
+  it("desactivar llama a pausarConjunto y reactivar a reactivarConjunto, solo con el id; lo demás no llega", async () => {
+    const { d, llamadas } = montarLista(() => pagina([], null));
+    const a = await cambiarElEstadoDeLaPromocion(d, contexto, { promocionId: U1, activa: false });
+    const b = await cambiarElEstadoDeLaPromocion(d, contexto, { promocionId: U1, activa: true });
+    expect(a).toEqual({ ok: true, dato: { promocionId: U1, yaEstaba: false } });
+    expect(b).toEqual({ ok: true, dato: { promocionId: U1, yaEstaba: true } });
+    expect(llamadas).toEqual([`pausar {"productoId":"${U1}"}`, `reactivar {"productoId":"${U1}"}`]);
+  });
+
+  it("un pedido con una clave de más o sin forma es el genérico y no toca el caso de uso", async () => {
+    const { d, llamadas } = montarLista(() => pagina([], null));
+    for (const crudo of [
+      { promocionId: U1, activa: false, empresaId: "x" },
+      { promocionId: U1 },
+      null,
+    ]) {
+      expect(await cambiarElEstadoDeLaPromocion(d, contexto, crudo)).toEqual(GENERICO);
+    }
+    expect(llamadas).toEqual([]);
   });
 });

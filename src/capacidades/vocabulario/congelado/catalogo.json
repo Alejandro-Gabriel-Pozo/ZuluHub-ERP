@@ -595,6 +595,32 @@
       "decision": "DEC-CAT-061"
     }
   },
+  "catalogo.promocion.lugares": {
+    "porDefecto": "Lugares",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/modelo-de-lista-de-promociones.ts",
+        "nombre": "textosDeLaListaDePromociones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-063"
+    }
+  },
+  "catalogo.promocion.vacia": {
+    "porDefecto": "Todavía no hay promociones.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/modelo-de-lista-de-promociones.ts",
+        "nombre": "textosDeLaListaDePromociones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-063"
+    }
+  },
   "catalogo.lista.titulo": {
     "porDefecto": "Productos"
   },
