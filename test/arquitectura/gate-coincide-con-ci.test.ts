@@ -3,6 +3,10 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+/** La imagen de Postgres del CI: la copia pública de Amazon fijada por digest (el digest de `postgres:18` que ya fijan los workflows de respaldo; ver la nota en `ci.yml`). */
+const IMAGEN_DE_POSTGRES =
+  "public.ecr.aws/docker/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328";
+
 /**
  * El job `Gate` es el chequeo requerido de `main` y decide su veredicto a partir de dos listas de
  * `arquitectura/evaluar-gate.cjs`. Esta prueba cierra el hueco entre esas listas y `ci.yml`:
@@ -482,7 +486,7 @@ function problemasDeLosFragmentos(
     `el tope por fragmento tiene que ser ${fijado.topePorFragmento} min (el decidido para este job)`,
   );
   esperado(
-    lineas.some((l) => l.trim() === "image: postgres:18"),
+    lineas.some((l) => l.trim() === `image: ${IMAGEN_DE_POSTGRES}`),
     "cada fragmento tiene su propio Postgres 18 (service container del job)",
   );
   return problemas;
@@ -501,7 +505,7 @@ const PIEZAS_DE_LOS_LOCKS: readonly (readonly [string, string])[] = [
     "el ajuste de los locks de predicado a 512 (transacciones SERIALIZABLE)",
   ],
   [
-    'docker restart $(docker ps --filter "ancestor=postgres:18" --format "{{.ID}}")',
+    `docker restart $(docker ps --filter "ancestor=${IMAGEN_DE_POSTGRES}" --format "{{.ID}}")`,
     "el reinicio del contenedor",
   ],
   ['pg_isready -d "$PRUEBAS_DATABASE_URL"', "la espera a que vuelva a aceptar conexiones"],
@@ -985,7 +989,9 @@ const CASOS: Caso[] = [
   {
     nombre: "«pruebas» cambia de Postgres (la versión de Neon es la 18)",
     alterar: (t) =>
-      enJob(t, "pruebas", (b) => reemplazarUnico(b, "image: postgres:18", "image: postgres:17")),
+      enJob(t, "pruebas", (b) =>
+        reemplazarUnico(b, `image: ${IMAGEN_DE_POSTGRES}`, "image: postgres:17"),
+      ),
     esperado: ["pruebas", "Postgres 18"],
   },
   {

@@ -197,7 +197,7 @@ describe("sitemap.xml por host", () => {
     const xml = await (await pedir(HOST_DE_A, "carta/sitemap.xml")).text();
     const direcciones = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
     expect(direcciones).toEqual([
-      `https://${HOST_DE_A}/portal/${PORTAL_A}`,
+      `https://${HOST_DE_A}/`,
       `https://${HOST_DE_A}/los-miches`,
       `https://${HOST_DE_A}/${CODIGO_A2}`,
     ]);
@@ -211,12 +211,13 @@ describe("sitemap.xml por host", () => {
     const xml = await r.text();
     const direcciones = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
     expect(direcciones).toEqual([
-      `https://${HOST_DE_A}/portal/${PORTAL_A}`,
+      `https://${HOST_DE_A}/`,
       `https://${HOST_DE_A}/${CODIGO_A1}`,
       `https://${HOST_DE_A}/${CODIGO_A2}`,
     ]);
-    // Violación inyectada: la carta de otra empresa (la lectura la tiene) nunca aparece en el mapa de A.
+    // Violación inyectada: la carta de otra empresa (la lectura la tiene) nunca aparece en el mapa de A, y el código del portal tampoco (DEC-CAT-069: en un host dedicado el portal es `/`).
     expect(xml).not.toContain(CODIGO_B);
+    expect(xml).not.toContain(PORTAL_A);
     // El alcance pedido es el de la puerta del host, entero: la marca y la empresa dueña.
     expect(estado.pedidos).toHaveLength(2);
     for (const alcance of estado.pedidos) {

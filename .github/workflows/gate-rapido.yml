@@ -86,7 +86,10 @@ jobs:
     services:
       postgres:
         # Misma versión mayor que Neon. Sin contraseña: es una base descartable del CI.
-        image: postgres:18
+        # Imagen de Postgres: copia pública de Amazon (public.ecr.aws/docker/library/postgres) fijada por DIGEST, no Docker Hub (HTTP 429 «Too Many Requests» en auth.docker.io el 16/12/2026).
+        # El digest es el de `postgres:18` (multiarch) que ya fijan `respaldar-cliente.yml` y `probar-restauracion-de-cliente.yml` (leído de Docker Hub el 13/12/2026) y se verificó en public.ecr.aws el 16/12/2026 (el manifiesto con ese digest existe y su SHA-256 coincide).
+        # Es el mismo contenido que Docker Hub: si se quiere una imagen más nueva, se relee el digest de la etiqueta 18 y se cambia en los tres workflows (lo comprueba `postgres-por-digest.test.ts`).
+        image: public.ecr.aws/docker/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
@@ -114,7 +117,7 @@ jobs:
             -c "ALTER SYSTEM SET log_min_error_statement = 'panic'" \
             -c "ALTER SYSTEM SET max_locks_per_transaction = 256" \
             -c "ALTER SYSTEM SET max_pred_locks_per_transaction = 512"
-          docker restart $(docker ps --filter "ancestor=postgres:18" --format "{{.ID}}")
+          docker restart $(docker ps --filter "ancestor=public.ecr.aws/docker/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328" --format "{{.ID}}")
           for i in $(seq 1 60); do pg_isready -d "$PRUEBAS_DATABASE_URL" && break; sleep 1; done
           test "$(psql "$PRUEBAS_DATABASE_URL" -Atc "SHOW max_locks_per_transaction")" = "256"
           test "$(psql "$PRUEBAS_DATABASE_URL" -Atc "SHOW max_pred_locks_per_transaction")" = "512"

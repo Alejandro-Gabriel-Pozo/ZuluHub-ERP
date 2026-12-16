@@ -68,3 +68,12 @@ export async function produccionEncendida(contexto: ContextoOperativo): Promise<
   const permisos = await permisosDeLaPersona(contexto);
   return permisos !== null && permisos.funcionesEncendidas.includes("produccion");
 }
+
+/**
+ * ¿El plan tiene la perilla `venta_por_fracciones_y_peso`? Solo decide si la ficha ofrece «Cómo se vende»; poner fracciones vuelve a exigirla en el servidor (`cambiarFormaDeVenta`). Es solo la ayuda
+ * que no muestra lo que el plan no incluye (todo nace cerrado). Sin permisos legibles, `false` (cierra, no abre).
+ */
+export async function fraccionesEncendidas(contexto: ContextoOperativo): Promise<boolean> {
+  const permisos = await permisosDeLaPersona(contexto);
+  return permisos !== null && permisos.funcionesEncendidas.includes("venta_por_fracciones_y_peso");
+}

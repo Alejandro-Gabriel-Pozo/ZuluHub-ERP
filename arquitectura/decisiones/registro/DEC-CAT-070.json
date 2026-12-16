@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-070",
+  "fecha": "2026-12-16",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "«Cómo se vende» en la ficha, simple, solo fracciones: casillas ½ ¼ ⅛ bajo «Porciones», «Paso mínimo» y «Guardar»; sin cuadro «Confirmar» ni selector Fracciones/Peso por ahora (dueño, 16/12/2026).",
+  "que_cambia": "Claves nuevas catalogo.forma.* (textos aprobados el 14/11, fila 117). El dueño confirmó el 16/12 la versión simple; volver a la maqueta suma selector y «Confirmar». Sin dinero ni permisos nuevos. Depende de DEC-0370.",
+  "donde": "apps/web/ui/plantillas/catalogo/FormaDeVentaDeLaFichaDeProducto.cliente.tsx; src/capacidades/vocabulario/textos-de-forma-de-venta.ts; Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md filas 52, 81, 117 y 122."
+}
