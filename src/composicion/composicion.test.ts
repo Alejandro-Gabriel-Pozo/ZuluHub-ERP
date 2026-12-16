@@ -458,6 +458,7 @@ describe("con el entorno completo", () => {
       "emitirNotaDeDebito",
       "reintentarComprobante",
       "resincronizarSerie",
+      "traerDesdeArca",
     ]);
     // La configuración fiscal del gerente (D-43): solo los dos temas con acciones y sin la regla del emisor.
     expect(Object.keys(web.casosDeUsoDeConfiguracionFiscal()).sort()).toEqual([

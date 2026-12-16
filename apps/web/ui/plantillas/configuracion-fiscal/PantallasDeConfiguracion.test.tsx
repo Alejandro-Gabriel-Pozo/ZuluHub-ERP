@@ -77,6 +77,11 @@ const puntos = (items = PUNTOS, oferta: OfertaDeAccion = PERMITIDO) => (
       href: "/configuracion-fiscal/puntos-de-venta/nuevo",
       oferta,
     }}
+    traer={{
+      texto: "Traer desde ARCA",
+      href: "/configuracion-fiscal/puntos-de-venta/traer-desde-arca",
+      oferta,
+    }}
   />
 );
 
@@ -130,6 +135,7 @@ describe("las filas y el teclado", () => {
       "/configuracion-fiscal/puntos-de-venta/b",
       "/configuracion-fiscal/puntos-de-venta/c",
       "/configuracion-fiscal/puntos-de-venta/nuevo",
+      "/configuracion-fiscal/puntos-de-venta/traer-desde-arca",
     ]);
     const migas = document.querySelector<HTMLElement>("a[href]") as HTMLElement;
     await verificarFoco(migas);

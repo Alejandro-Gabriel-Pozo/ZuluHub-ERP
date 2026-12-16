@@ -1,0 +1,121 @@
+{
+  "vence": "2027-03-10",
+  "archivos": {
+    "src/primitivas/resultado/resultado.ts": {
+      "maximo": 82,
+      "motivo": "Tipo Resultado que usa todo el código para devolver éxito o falla sin excepciones; se declara a propósito."
+    },
+    "src/primitivas/cantidad/errores.ts": {
+      "maximo": 63,
+      "motivo": "Primitiva de dinero o cantidad (ADR-006): todo cálculo de negocio la usa; es la base del dominio y se declara a propósito."
+    },
+    "src/primitivas/cantidad/decimal-fijo.ts": {
+      "maximo": 62,
+      "motivo": "Primitiva de dinero o cantidad (ADR-006): todo cálculo de negocio la usa; es la base del dominio y se declara a propósito."
+    },
+    "src/primitivas/dinero/interno.ts": {
+      "maximo": 61,
+      "motivo": "Primitiva de dinero o cantidad (ADR-006): todo cálculo de negocio la usa; es la base del dominio y se declara a propósito."
+    },
+    "src/primitivas/contacto/una-linea.ts": {
+      "maximo": 60,
+      "motivo": "Primitiva de texto, contacto, domicilio o identificadores que valida el dato en un solo lugar (una regla, un lugar); se declara a propósito."
+    },
+    "src/primitivas/texto/texto-de-una-linea.ts": {
+      "maximo": 58,
+      "motivo": "Primitiva de texto, contacto, domicilio o identificadores que valida el dato en un solo lugar (una regla, un lugar); se declara a propósito."
+    },
+    "src/primitivas/identificadores/marca.ts": {
+      "maximo": 58,
+      "motivo": "Primitiva de texto, contacto, domicilio o identificadores que valida el dato en un solo lugar (una regla, un lugar); se declara a propósito."
+    },
+    "src/primitivas/dinero/moneda.ts": {
+      "maximo": 58,
+      "motivo": "Primitiva de dinero o cantidad (ADR-006): todo cálculo de negocio la usa; es la base del dominio y se declara a propósito."
+    },
+    "src/primitivas/dinero/precio-unitario.ts": {
+      "maximo": 58,
+      "motivo": "Primitiva de dinero o cantidad (ADR-006): todo cálculo de negocio la usa; es la base del dominio y se declara a propósito."
+    },
+    "src/primitivas/identificacion-fiscal/cuit.ts": {
+      "maximo": 57,
+      "motivo": "Primitiva de identificación fiscal (CUIT, documento, condición de IVA): compartida por clientes, ventas y fiscal; se declara a propósito."
+    },
+    "src/primitivas/dinero/importe.ts": {
+      "maximo": 57,
+      "motivo": "Primitiva de dinero o cantidad (ADR-006): todo cálculo de negocio la usa; es la base del dominio y se declara a propósito."
+    },
+    "src/primitivas/cantidad/interno.ts": {
+      "maximo": 57,
+      "motivo": "Primitiva de dinero o cantidad (ADR-006): todo cálculo de negocio la usa; es la base del dominio y se declara a propósito."
+    },
+    "src/primitivas/tiempo/fecha-civil.ts": {
+      "maximo": 56,
+      "motivo": "Primitiva de fechas y horas (zona de Argentina, corte de día): la usa casi todo el dominio; se declara a propósito."
+    },
+    "src/primitivas/tiempo/hora-del-dia.ts": {
+      "maximo": 56,
+      "motivo": "Primitiva de fechas y horas (zona de Argentina, corte de día): la usa casi todo el dominio; se declara a propósito."
+    },
+    "src/primitivas/identificacion-fiscal/numero-de-documento-para-arca.ts": {
+      "maximo": 56,
+      "motivo": "Primitiva de identificación fiscal (CUIT, documento, condición de IVA): compartida por clientes, ventas y fiscal; se declara a propósito."
+    },
+    "src/primitivas/identificacion-fiscal/pasaporte.ts": {
+      "maximo": 56,
+      "motivo": "Primitiva de identificación fiscal (CUIT, documento, condición de IVA): compartida por clientes, ventas y fiscal; se declara a propósito."
+    },
+    "src/primitivas/identificacion-fiscal/documento.ts": {
+      "maximo": 56,
+      "motivo": "Primitiva de identificación fiscal (CUIT, documento, condición de IVA): compartida por clientes, ventas y fiscal; se declara a propósito."
+    },
+    "src/primitivas/cantidad/cantidad.ts": {
+      "maximo": 56,
+      "motivo": "Primitiva de dinero o cantidad (ADR-006): todo cálculo de negocio la usa; es la base del dominio y se declara a propósito."
+    },
+    "src/capacidades/modulos/activos.ts": {
+      "maximo": 55,
+      "motivo": "Catálogo agregado de módulos activos: lo importan los permisos y por ellos casi todo; acoplamiento a desacoplar (PR de desacople del 15/12/2026), el máximo solo baja."
+    },
+    "src/primitivas/cantidad/redondeo-entero.ts": {
+      "maximo": 55,
+      "motivo": "Primitiva de dinero o cantidad (ADR-006): todo cálculo de negocio la usa; es la base del dominio y se declara a propósito."
+    },
+    "src/primitivas/tiempo/fecha-de-negocio.ts": {
+      "maximo": 54,
+      "motivo": "Primitiva de fechas y horas (zona de Argentina, corte de día): la usa casi todo el dominio; se declara a propósito."
+    },
+    "src/primitivas/contacto/web.ts": {
+      "maximo": 54,
+      "motivo": "Primitiva de texto, contacto, domicilio o identificadores que valida el dato en un solo lugar (una regla, un lugar); se declara a propósito."
+    },
+    "src/primitivas/dinero/redondeo.ts": {
+      "maximo": 54,
+      "motivo": "Primitiva de dinero o cantidad (ADR-006): todo cálculo de negocio la usa; es la base del dominio y se declara a propósito."
+    },
+    "src/contexto/estados.ts": {
+      "maximo": 54,
+      "motivo": "Contexto de la operación (empresa, sucursal, persona): lo lleva toda operación; se declara a propósito."
+    },
+    "src/capacidades/permisos/guard.ts": {
+      "maximo": 54,
+      "motivo": "Autorización por permisos: toda operación de servidor la exige; se declara a propósito."
+    },
+    "src/capacidades/permisos/exigir.ts": {
+      "maximo": 53,
+      "motivo": "Autorización por permisos: toda operación de servidor la exige; se declara a propósito."
+    },
+    "src/capacidades/permisos/alcance.ts": {
+      "maximo": 53,
+      "motivo": "Autorización por permisos: toda operación de servidor la exige; se declara a propósito."
+    },
+    "src/primitivas/dinero/monto-exacto.ts": {
+      "maximo": 53,
+      "motivo": "Primitiva de dinero o cantidad (ADR-006): todo cálculo de negocio la usa; es la base del dominio y se declara a propósito."
+    },
+    "src/primitivas/cantidad/porcentaje.ts": {
+      "maximo": 53,
+      "motivo": "Primitiva de dinero o cantidad (ADR-006): todo cálculo de negocio la usa; es la base del dominio y se declara a propósito."
+    }
+  }
+}

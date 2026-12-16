@@ -1,0 +1,11 @@
+"use server";
+
+import { darDeAltaLaPromocion, type ResultadoDeLaPromocion } from "../../../servidor/promociones";
+
+// La acción de servidor de «Nueva promoción» (E8-T10), expuesta a Next. Fina a propósito (ADR-015, punto 2): la directiva `"use server"` tiene que ser lo primero de este archivo, así que lo que
+// hace vive en `servidor/promociones.ts`. La empresa y la persona no viajan: las decide el servidor; del navegador solo se lee el pedido, que el servidor valida entero antes de escribir.
+
+/** Da de alta la promoción: repetir con los mismos identificadores devuelve la ya creada, sin duplicar. */
+export async function crearLaPromocionAccion(pedido: unknown): Promise<ResultadoDeLaPromocion> {
+  return darDeAltaLaPromocion(pedido);
+}

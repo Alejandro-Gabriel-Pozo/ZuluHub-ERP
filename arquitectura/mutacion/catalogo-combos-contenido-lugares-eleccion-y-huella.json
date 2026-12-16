@@ -2,6 +2,6 @@
   "grupo": "catálogo (combos: contenido, lugares, elección y huella)",
   "archivos": "src/modulos/catalogo/dominio/conjuntos.ts,src/modulos/catalogo/dominio/huella-de-conjunto.ts,src/modulos/catalogo/dominio/eleccion-de-conjunto.ts",
   "minutos": 2,
-  "pruebas": "src/modulos/catalogo/dominio/conjuntos.test.ts src/modulos/catalogo/dominio/huella-de-conjunto.test.ts src/modulos/catalogo/dominio/eleccion-de-conjunto.test.ts",
+  "pruebas": "src/modulos/catalogo/dominio/conjuntos.test.ts src/modulos/catalogo/dominio/conjuntos-medidas.test.ts src/modulos/catalogo/dominio/conjuntos-lista-mixta.test.ts src/modulos/catalogo/dominio/huella-de-conjunto.test.ts src/modulos/catalogo/dominio/eleccion-de-conjunto.test.ts",
   "nivel": "SERVIDOR"
 }

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-060",
+  "fecha": "2026-12-15",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Un lugar «a elegir» de una promoción puede listar de 2 a 50 platos de distintas secciones de la carta; no hay lugar con un solo plato listado ni «toda la sección» en ese tipo.",
+  "que_cambia": "Migración 0190: tipo de lugar nuevo ELECCION_EN_LISTA sin sección; el de una sección no cambia. SUPUESTO (Padre lo aceptó): un plato sin sección de carta puede entrar a la lista.",
+  "donde": "Dueño, 15/12/2026, canal: sesión de combos, vía Padre: «Sí, avanzá con mezclar secciones».; src/modulos/catalogo/dominio/conjuntos.ts; migraciones/0190_lugares_con_platos_de_varias_secciones.sql"
+}

@@ -19,6 +19,7 @@ import { DATOS_DE_COMPRAS_GASTOS } from "./registro-de-compras-gastos";
 import { DATOS_DE_COMPRAS_RUBROS } from "./registro-de-compras-rubros";
 import { DATOS_DE_CONSUMO_DE_OPCION } from "./registro-de-consumo";
 import { DATOS_DE_FAMILIAS } from "./registro-de-familias";
+import { DATOS_DE_PROMOCIONES } from "./registro-de-promociones";
 import { DATOS_DE_FACTURACION } from "./registro-de-facturacion";
 import { DATOS_DE_FISCAL } from "./registro-de-fiscal";
 import { DATOS_DE_OPCIONES } from "./registro-de-opciones";
@@ -96,6 +97,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   plataforma: DATOS_DE_PLATAFORMA,
   presentaciones: DATOS_DE_PRESENTACIONES,
   productos: DATOS_DE_PRODUCTOS,
+  promociones: DATOS_DE_PROMOCIONES,
   "productos-foto": DATOS_DE_PRODUCTOS_FOTO,
   recetas: DATOS_DE_RECETAS,
   reservas: DATOS_DE_RESERVAS,
@@ -139,6 +141,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_PLATAFORMA,
   ...DATOS_DE_PRESENTACIONES,
   ...DATOS_DE_PRODUCTOS,
+  ...DATOS_DE_PROMOCIONES,
   ...DATOS_DE_PRODUCTOS_FOTO,
   ...DATOS_DE_RECETAS,
   ...DATOS_DE_RESERVAS,

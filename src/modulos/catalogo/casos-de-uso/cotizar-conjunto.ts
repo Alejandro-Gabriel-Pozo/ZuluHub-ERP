@@ -130,10 +130,10 @@ async function cotizarUnidad(
   const { posicion, unidad } = u;
   const noDisponible = (causa: ErrorDeCotizacion | "NO_SE_VENDE_POR_UNIDAD") =>
     err({ error: "COMPONENTE_NO_DISPONIBLE" as const, posicion, unidad, causa });
-  if (u.lugar.tipo === "ELECCION_EN_SECCION") {
+  if (u.lugar.tipo !== "FIJO") {
     const c = await candidato(tx, entrada, u.productoId);
     const elegible = elegiblesDeLugar(
-      u.lugar.seccionDeCartaId,
+      u.lugar.tipo === "ELECCION_EN_SECCION" ? u.lugar.seccionDeCartaId : null,
       u.lugar.platos,
       c === null ? [] : [c],
     ).some((e) => e.productoId === u.productoId && e.varianteOpcionId === u.varianteOpcionId);
@@ -153,7 +153,7 @@ async function cotizarUnidad(
   });
   if (!cotizada.ok) return noDisponible(cotizada.error);
   const i = cotizada.valor;
-  // La medida es la que fija la promoción (o ninguna): el cliente no la elige.
+  // La medida es la que fija la promoción, la que eligió el cliente entre las que ofrece (0189) o ninguna: una medida mandada como opción no cuenta.
   if ((i.variante?.opcionId ?? null) !== u.varianteOpcionId) {
     return err({ error: "ELECCION_INVALIDA", posicion, unidad });
   }

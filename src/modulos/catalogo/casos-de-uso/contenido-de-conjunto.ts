@@ -8,6 +8,7 @@ import {
   type ComponenteDeConjunto,
   type ErrorDeContenido,
   type ErrorDeLugar,
+  type PlatoDeLista,
 } from "../dominio/conjuntos";
 import { esUuid, opcionId, productoId, seccionDeCartaId } from "../dominio/identificadores";
 import type { TxDeCatalogo } from "./contrato";
@@ -17,6 +18,14 @@ import type { TxDeCatalogo } from "./contrato";
  * (`conjuntos.ts`), y lo que comparan la repetición y la auditoría. Vive aparte para que los casos de uso no pasen el tope de líneas.
  */
 /** Un lugar como lo manda quien carga el combo (todo texto). La posición es el lugar en la lista (desde 1). */
+type EntradaDePlato = Readonly<{
+  productoId: string;
+  varianteOpcionId?: string | null | undefined;
+  opcionIds?: readonly string[] | undefined;
+  /** Las medidas entre las que elige el cliente (0189); sin medidas, la fija `varianteOpcionId` o el plato no tiene. */
+  medidas?: readonly string[] | undefined;
+}>;
+
 export type EntradaDeLugar =
   | Readonly<{
       tipo: "FIJO";
@@ -28,13 +37,13 @@ export type EntradaDeLugar =
       tipo: "ELECCION_EN_SECCION";
       cantidad: number;
       seccionDeCartaId: string;
-      platos?:
-        | readonly Readonly<{
-            productoId: string;
-            varianteOpcionId?: string | null | undefined;
-            opcionIds?: readonly string[] | undefined;
-          }>[]
-        | undefined;
+      platos?: readonly EntradaDePlato[] | undefined;
+    }>
+  | Readonly<{
+      /** 0190: platos de cualquier sección de la carta, de 2 a 50; sin sección. */
+      tipo: "ELECCION_EN_LISTA";
+      cantidad: number;
+      platos?: readonly EntradaDePlato[] | undefined;
     }>;
 
 /** Los `id` del pedido, leídos: un texto que no es un uuid no puede ser el id de nada. */
@@ -53,16 +62,20 @@ function leerLugares(
         varianteOpcionId: variante === null ? null : opcionId(variante),
       };
     }
-    const platos = (l.platos ?? []).map((p) => {
+    const platos = (l.platos ?? []).map((p): PlatoDeLista => {
       const variante = p.varianteOpcionId ?? null;
       const opciones = p.opcionIds ?? [];
-      ids.push(p.productoId, ...(variante === null ? [] : [variante]), ...opciones);
+      const medidas = p.medidas ?? [];
+      ids.push(p.productoId, ...(variante === null ? [] : [variante]), ...opciones, ...medidas);
       return {
         productoId: productoId(p.productoId),
         varianteOpcionId: variante === null ? null : opcionId(variante),
         opcionIds: opciones.map(opcionId),
+        medidas: medidas.map(opcionId),
       };
     });
+    if (l.tipo === "ELECCION_EN_LISTA")
+      return { tipo: "ELECCION_EN_LISTA", cantidad: l.cantidad, platos };
     ids.push(l.seccionDeCartaId);
     return {
       tipo: "ELECCION_EN_SECCION",
@@ -108,14 +121,16 @@ export async function validarElContenido(
       if (!fijo.ok) return fijo;
       continue;
     }
-    const seccion = await tx.productos.obtenerSeccion(contexto.empresaId, c.seccionDeCartaId);
-    if (seccion === null || !seccion.activa) {
-      return err({ codigo: "COMPONENTE_INVALIDO", posicion, causa: "SECCION_NO_EXISTE" });
+    if (c.tipo === "ELECCION_EN_SECCION") {
+      const seccion = await tx.productos.obtenerSeccion(contexto.empresaId, c.seccionDeCartaId);
+      if (seccion === null || !seccion.activa) {
+        return err({ codigo: "COMPONENTE_INVALIDO", posicion, causa: "SECCION_NO_EXISTE" });
+      }
     }
     for (const plato of c.platos) {
       const valido = validarPlatoDeLista(
         posicion,
-        c.seccionDeCartaId,
+        c.tipo === "ELECCION_EN_SECCION" ? c.seccionDeCartaId : null,
         plato,
         productos.get(plato.productoId) ?? null,
       );
@@ -125,7 +140,10 @@ export async function validarElContenido(
   return ok(componentes);
 }
 
-/** Dos contenidos son el mismo combo (para la repetición): mismo orden de lugares y platos; las opciones de un plato, en cualquier orden. */
+/**
+ * Dos contenidos son el mismo combo (para la repetición): mismo orden de lugares y platos; las opciones de un plato, en cualquier orden; las medidas que ofrece,
+ * en su orden (es el orden en que las ve quien toma el pedido).
+ */
 export function mismoContenido(
   a: readonly ComponenteDeConjunto[],
   b: readonly ComponenteDeConjunto[],
@@ -138,8 +156,13 @@ export function mismoContenido(
           : [
               c.tipo,
               c.cantidad,
-              c.seccionDeCartaId,
-              c.platos.map((p) => [p.productoId, p.varianteOpcionId, [...p.opcionIds].sort()]),
+              c.tipo === "ELECCION_EN_SECCION" ? c.seccionDeCartaId : null,
+              c.platos.map((p) => [
+                p.productoId,
+                p.varianteOpcionId,
+                [...p.opcionIds].sort(),
+                p.medidas,
+              ]),
             ],
       ),
     );
@@ -165,11 +188,12 @@ export const contenidoParaAuditar = (componentes: readonly ComponenteDeConjunto[
       : {
           tipo: c.tipo,
           cantidad: c.cantidad,
-          seccionDeCartaId: c.seccionDeCartaId,
+          ...(c.tipo === "ELECCION_EN_SECCION" ? { seccionDeCartaId: c.seccionDeCartaId } : {}),
           platos: c.platos.map((p) => ({
             productoId: p.productoId,
             varianteOpcionId: p.varianteOpcionId,
             opcionIds: [...p.opcionIds],
+            medidas: [...p.medidas],
           })),
         },
   );

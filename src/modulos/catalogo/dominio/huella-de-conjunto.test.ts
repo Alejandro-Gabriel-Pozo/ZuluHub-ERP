@@ -124,3 +124,27 @@ describe("huellaDeLineaDeConjunto", () => {
     }
   });
 });
+
+describe("huellaDeLineaDeConjunto con medida elegida (0189)", () => {
+  const conMedida = (varianteOpcionId?: string | null) =>
+    huellaDeLineaDeConjunto(
+      pedido({
+        componentes: [
+          {
+            posicion: 1,
+            unidad: 1,
+            productoId: "cafe",
+            opcionIds: [],
+            cambios: [],
+            varianteOpcionId,
+          },
+        ],
+      }),
+    );
+
+  it("otra medida es otro pedido; sin medida (ausente o null) es el mismo pedido", () => {
+    expect(conMedida("o-chico")).not.toBe(conMedida("o-mediano"));
+    expect(conMedida("o-chico")).not.toBe(conMedida(null));
+    expect(conMedida(undefined)).toBe(conMedida(null));
+  });
+});

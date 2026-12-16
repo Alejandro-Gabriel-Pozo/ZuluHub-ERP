@@ -26,7 +26,7 @@ const CONTENIDO: readonly ComponenteDeConjunto[] = [
     tipo: "ELECCION_EN_SECCION",
     cantidad: 1,
     seccionDeCartaId: PRINCIPALES,
-    platos: [{ productoId: PECHUGA, varianteOpcionId: null, opcionIds: [FRITAS] }],
+    platos: [{ productoId: PECHUGA, varianteOpcionId: null, opcionIds: [FRITAS], medidas: [] }],
   },
 ];
 
@@ -34,10 +34,23 @@ const fijo = (unidad: number, opcionIds: readonly string[] = []): EleccionPedida
   posicion: 1,
   unidad,
   productoId: null,
+  varianteOpcionId: null,
   opcionIds,
 });
-const bebida: EleccionPedida = { posicion: 2, unidad: 1, productoId: COLA, opcionIds: [] };
-const plato: EleccionPedida = { posicion: 3, unidad: 1, productoId: PECHUGA, opcionIds: [SIN_SAL] };
+const bebida: EleccionPedida = {
+  posicion: 2,
+  unidad: 1,
+  productoId: COLA,
+  varianteOpcionId: null,
+  opcionIds: [],
+};
+const plato: EleccionPedida = {
+  posicion: 3,
+  unidad: 1,
+  productoId: PECHUGA,
+  varianteOpcionId: null,
+  opcionIds: [SIN_SAL],
+};
 
 describe("resolverElecciones", () => {
   it("resuelve cada (posición, unidad) en orden, con el producto, la medida fija y las predefinidas de la promoción, sin importar el orden pedido", () => {
@@ -122,7 +135,7 @@ describe("resolverElecciones", () => {
       fijo(2),
       bebida,
       plato,
-      { ...donde, productoId: null, opcionIds: [] },
+      { ...donde, productoId: null, varianteOpcionId: null, opcionIds: [] },
     ]);
     expect(r).toEqual({ ok: false, error: { error: "ELECCION_INVALIDA", ...donde } });
   });
@@ -201,10 +214,22 @@ describe("eleccionesDeUnaLineaSellada", () => {
   it("reconstruye lo que pidió el cliente: sin producto en el fijo y sin las opciones que predefine la promoción", () => {
     expect(
       eleccionesDeUnaLineaSellada(CONTENIDO, [
-        { posicion: 1, unidad: 1, productoId: FUNGHI, opcionIds: [SIN_SAL] },
-        { posicion: 1, unidad: 2, productoId: FUNGHI, opcionIds: [] },
-        { posicion: 2, unidad: 1, productoId: COLA, opcionIds: [SIN_SAL] },
-        { posicion: 3, unidad: 1, productoId: PECHUGA, opcionIds: [FRITAS, SIN_SAL] },
+        {
+          posicion: 1,
+          unidad: 1,
+          productoId: FUNGHI,
+          varianteOpcionId: null,
+          opcionIds: [SIN_SAL],
+        },
+        { posicion: 1, unidad: 2, productoId: FUNGHI, varianteOpcionId: null, opcionIds: [] },
+        { posicion: 2, unidad: 1, productoId: COLA, varianteOpcionId: null, opcionIds: [SIN_SAL] },
+        {
+          posicion: 3,
+          unidad: 1,
+          productoId: PECHUGA,
+          varianteOpcionId: null,
+          opcionIds: [FRITAS, SIN_SAL],
+        },
       ]),
     ).toEqual([fijo(1, [SIN_SAL]), fijo(2), { ...bebida, opcionIds: [SIN_SAL] }, plato]);
   });
@@ -212,16 +237,111 @@ describe("eleccionesDeUnaLineaSellada", () => {
   it("un plato que la lista no nombra conserva todas sus opciones (nada que restar)", () => {
     expect(
       eleccionesDeUnaLineaSellada(CONTENIDO, [
-        { posicion: 3, unidad: 1, productoId: BIFE, opcionIds: [FRITAS] },
+        { posicion: 3, unidad: 1, productoId: BIFE, varianteOpcionId: null, opcionIds: [FRITAS] },
       ]),
-    ).toEqual([{ posicion: 3, unidad: 1, productoId: BIFE, opcionIds: [FRITAS] }]);
+    ).toEqual([
+      { posicion: 3, unidad: 1, productoId: BIFE, varianteOpcionId: null, opcionIds: [FRITAS] },
+    ]);
   });
 
   it("una unidad de un lugar que la versión no tiene: no es de esa versión", () => {
     expect(
       eleccionesDeUnaLineaSellada(CONTENIDO, [
-        { posicion: 4, unidad: 1, productoId: COLA, opcionIds: [] },
+        { posicion: 4, unidad: 1, productoId: COLA, varianteOpcionId: null, opcionIds: [] },
       ]),
     ).toBeNull();
+  });
+});
+
+describe("medidas para elegir (0189)", () => {
+  const CHICO = opcionId("o-chico");
+  const CAFE = productoId("p-cafe");
+  const CON_MEDIDAS: readonly ComponenteDeConjunto[] = [
+    {
+      tipo: "ELECCION_EN_SECCION",
+      cantidad: 1,
+      seccionDeCartaId: BEBIDAS,
+      platos: [
+        { productoId: CAFE, varianteOpcionId: null, opcionIds: [], medidas: [CHICO, MEDIANA] },
+      ],
+    },
+    { tipo: "FIJO", cantidad: 1, productoId: FUNGHI, varianteOpcionId: null },
+  ];
+  const cafe = (varianteOpcionId: string | null): EleccionPedida => ({
+    posicion: 1,
+    unidad: 1,
+    productoId: CAFE,
+    varianteOpcionId,
+    opcionIds: [],
+  });
+  const pizza = (varianteOpcionId: string | null = null): EleccionPedida => ({
+    posicion: 2,
+    unidad: 1,
+    productoId: null,
+    varianteOpcionId,
+    opcionIds: [],
+  });
+
+  it("la medida elegida entre las que ofrece el plato queda como la medida de la unidad", () => {
+    const r = resolverElecciones(CON_MEDIDAS, [cafe(MEDIANA), pizza()]);
+    expect(r.ok && r.valor.map((u) => u.varianteOpcionId)).toEqual([MEDIANA, null]);
+  });
+
+  it("sin medida: ELECCION_INCOMPLETA; con una que no ofrece: ELECCION_INVALIDA", () => {
+    expect(resolverElecciones(CON_MEDIDAS, [cafe(null), pizza()])).toEqual({
+      ok: false,
+      error: { error: "ELECCION_INCOMPLETA", posicion: 1, unidad: 1 },
+    });
+    expect(resolverElecciones(CON_MEDIDAS, [cafe("o-grande"), pizza()])).toEqual({
+      ok: false,
+      error: { error: "ELECCION_INVALIDA", posicion: 1, unidad: 1 },
+    });
+  });
+
+  it("mandar una medida donde la fija la promoción, en un plato sin medidas o en un lugar fijo: ELECCION_INVALIDA", () => {
+    expect(resolverElecciones(CON_MEDIDAS, [cafe(CHICO), pizza(MEDIANA)])).toEqual({
+      ok: false,
+      error: { error: "ELECCION_INVALIDA", posicion: 2, unidad: 1 },
+    });
+    expect(
+      resolverElecciones(CONTENIDO, [
+        fijo(1),
+        fijo(2),
+        { ...bebida, varianteOpcionId: MEDIANA },
+        plato,
+      ]),
+    ).toEqual({
+      ok: false,
+      error: { error: "ELECCION_INVALIDA", posicion: 2, unidad: 1 },
+    });
+    expect(
+      resolverElecciones(CONTENIDO, [
+        fijo(1),
+        fijo(2),
+        bebida,
+        { ...plato, varianteOpcionId: MEDIANA },
+      ]),
+    ).toEqual({
+      ok: false,
+      error: { error: "ELECCION_INVALIDA", posicion: 3, unidad: 1 },
+    });
+  });
+
+  it("de una línea sellada, la medida es del cliente solo si el plato ofrecía varias", () => {
+    expect(
+      eleccionesDeUnaLineaSellada(CON_MEDIDAS, [
+        { posicion: 1, unidad: 1, productoId: CAFE, varianteOpcionId: CHICO, opcionIds: [] },
+        { posicion: 2, unidad: 1, productoId: FUNGHI, varianteOpcionId: MEDIANA, opcionIds: [] },
+      ]),
+    ).toEqual([cafe(CHICO), pizza()]);
+    expect(
+      eleccionesDeUnaLineaSellada(CONTENIDO, [
+        { posicion: 3, unidad: 1, productoId: PECHUGA, varianteOpcionId: MEDIANA, opcionIds: [] },
+        { posicion: 3, unidad: 1, productoId: BIFE, varianteOpcionId: MEDIANA, opcionIds: [] },
+      ]),
+    ).toEqual([
+      { ...plato, opcionIds: [], varianteOpcionId: null },
+      { ...plato, productoId: BIFE, opcionIds: [], varianteOpcionId: null },
+    ]);
   });
 });

@@ -286,6 +286,7 @@ const TABLAS_DE_NEGOCIO = [
   "componente_de_conjunto", // 0181
   "candidato_de_componente", // 0181
   "opcion_predefinida_de_candidato", // 0181
+  "medida_de_candidato", // 0189
   "linea_cuenta_conjunto", // 0181
   "linea_cuenta_componente", // 0181
   "componente_de_linea_opcion", // 0181
@@ -669,6 +670,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "componente_de_conjunto:SELECT", // 0181
           "candidato_de_componente:SELECT", // 0181
           "opcion_predefinida_de_candidato:SELECT", // 0181
+          "medida_de_candidato:SELECT", // 0189
           "linea_cuenta_conjunto:SELECT", // 0181
           "linea_cuenta_componente:SELECT", // 0181
           "componente_de_linea_opcion:SELECT", // 0181
@@ -2466,10 +2468,19 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "orden",
             "variante_opcion_id",
             "opciones_predefinidas",
+            "medidas", // 0189
           ].map((c) => `candidato_de_componente.${c}`),
           ...["empresa_id", "version_id", "posicion", "producto_id", "grupo_id", "opcion_id"].map(
             (c) => `opcion_predefinida_de_candidato.${c}`,
           ),
+          ...[
+            "empresa_id",
+            "version_id",
+            "posicion",
+            "producto_id",
+            "variante_opcion_id",
+            "orden",
+          ].map((c) => `medida_de_candidato.${c}`), // 0189
           ...["empresa_id", "linea_id", "producto_id", "version_id"].map(
             (c) => `linea_cuenta_conjunto.${c}`,
           ),
