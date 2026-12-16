@@ -239,6 +239,10 @@ export {
 } from "./persistencia/lector-publico-de-carta";
 export { crearLectorDeCarta, type LectorDeCarta } from "./persistencia/lector-de-carta";
 export {
+  logoParaImprimirDeLaSucursal,
+  type PiezasDelLogoParaImprimir,
+} from "./consultas/logo-para-imprimir";
+export {
   crearRepositorioDeFamilias,
   type Familia,
   type MiembroDeFamilia,
@@ -288,6 +292,7 @@ export type {
   SalidaDeNoOfrecerHoy,
 } from "./casos-de-uso/no-ofrecer-hoy";
 export type { EntradaDeProductosParaVender } from "./consultas/consultas-para-vender";
+export type { EntradaDeCrearConjunto, SalidaDeCrearConjunto } from "./casos-de-uso/conjuntos";
 export { soltarLasFamiliasSinGrupo } from "./casos-de-uso/familias-del-pos";
 export type {
   GrupoParaVender,

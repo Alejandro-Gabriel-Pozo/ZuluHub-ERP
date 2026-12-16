@@ -33,6 +33,8 @@ export type OpcionesDelComprobante = Readonly<{
   leyendaDeCondicion?: string;
   /** El nombre de la sucursal del modelo, tal cual; sin esto, el comprobante no trae la clave. */
   sucursal?: string;
+  /** El logo como `data:` URI (lo trae el servidor); sin esto, la marca no trae la clave. */
+  logo?: string;
   /** El bloque de servicio del modelo (versión 5): 10/12/2026 a 13/12/2026 con vencimiento del pago el 13/12/2026; sin esto, no trae la clave. */
   servicio?: boolean;
 }>;
@@ -58,7 +60,10 @@ export function comprobanteDePrueba(o: OpcionesDelComprobante = {}): Comprobante
   const total = aTexto(totalEnCentavos);
   const esFinal = o.consumidorFinal ?? letra !== "A";
   return {
-    marca: { nombreDeFantasia: "La Panadería de Zulu" },
+    marca: {
+      nombreDeFantasia: "La Panadería de Zulu",
+      ...(o.logo === undefined ? {} : { logo: o.logo }),
+    },
     fiscal: {
       rotulo: o.notaDeCredito === true ? "NOTA DE CRÉDITO" : "FACTURA",
       letra,

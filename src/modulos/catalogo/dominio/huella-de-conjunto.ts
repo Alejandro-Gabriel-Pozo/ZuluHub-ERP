@@ -20,6 +20,8 @@ export type EleccionDeComponente = Readonly<{
   productoId: string | null;
   opcionIds: readonly string[];
   cambios: readonly CambioDeEleccion[];
+  /** La medida que eligió el cliente si el plato ofrecía varias (0189); `null` (o ausente) si la fija la promoción. */
+  varianteOpcionId?: string | null | undefined;
 }>;
 
 export type PedidoDeConjunto = Readonly<{
@@ -34,6 +36,7 @@ export function huellaDeLineaDeConjunto(pedido: PedidoDeConjunto): string {
       c.posicion,
       c.unidad,
       c.productoId,
+      c.varianteOpcionId ?? null,
       [...c.opcionIds].sort(),
       // Cada cambio como texto JSON y en el orden por defecto de `sort()` (por unidades de código): determinista, sin comparador propio.
       c.cambios.map((x) => JSON.stringify([x.ingredienteId, x.accion, x.reemplazoId])).sort(),

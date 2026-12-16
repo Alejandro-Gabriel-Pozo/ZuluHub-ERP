@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "«Activar facturación»: revisión de solo lectura de tres pasos (certificado, servicio, punto de venta) antes de pasar a producción, con la ruta de ARCA según la condición frente al IVA.",
-  "que_cambia": "Solo servidor: caso de uso sin escribir, mismo permiso que pasar. «Usar» solo en pruebas y sin números usados. ARCA se consulta una vez cada 15 s por emisor. «Lo más probable es Factura en línea» es inferencia. Revertir: quitarlo.",
-  "donde": "Dueño, 15/12/2026, «Bien, está bien» sobre la maqueta v5 (claude.ai/artifact/F8x6fZM4myRuycZKhYiM6X), vía Padre; src/modulos/fiscal/casos-de-uso/diagnosticar-activacion.ts"
+  "que_cambia": "Servidor: caso de uso sin escribir, mismo permiso que pasar. Pantalla /activar con 12 textos nuevos (maqueta v5) y «Usar» solo en pruebas y sin números usados. ARCA se consulta cada 15 s por emisor. «Lo más probable» es inferencia. Revertir: quitarla.",
+  "donde": "Dueño, 15/12/2026, «Bien, está bien» sobre la maqueta v5 (claude.ai/artifact/F8x6fZM4myRuycZKhYiM6X), vía Padre; diagnosticar-activacion.ts; pantalla la pantalla Activar facturación (activar/page.tsx); textos en catalogo-fiscal-configuracion.ts; ficha-de-activar-facturacion.ts"
 }

@@ -14,7 +14,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *     el servidor, y si no, el motivo es «Los porcentajes tienen que sumar 100» (aceptado por el orquestador, DEC-COM-029, igual que «Agregar rubro»). Todo otro error sale con el genérico.
  *  3. El estado es «A pagar» o «Anulado» (el de Caja, ya aprobado). «Anular» (con el motivo de siempre) y «Ajustar imputación» son de GS-3 y se ofrecen solo con su permiso y con el gasto sin anular; pagar y «Pagar ahora» no están acá.
  *  4. El aviso de un gasto parecido (mismo proveedor, mismo total, 7 días o menos) no bloquea: aparece en la ficha del gasto recién guardado, con un enlace al primero.
- *  5. Sin `costos.ver` ningún importe llega a la pantalla; sin permiso o con un gasto fuera del alcance de la persona (todas las sucursales de su reparto vigente; «sin sucursal» exige TODAS; DEC-COM-037) todo sale con el genérico.
+ *  5. Sin `costos.ver` ningún importe llega a la pantalla; sin permiso o con un gasto fuera del alcance de la persona (para VER: TODAS o al menos una sucursal de su reparto vigente, DEC-COM-177; «sin sucursal» exige TODAS; para operar, todas las del reparto) todo sale con el genérico.
  *  6. El historial de imputación muestra la original y cada ajuste (quién, cuándo y por qué) y solo aparece si hubo algún ajuste.
  */
 

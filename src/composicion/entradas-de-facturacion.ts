@@ -11,6 +11,7 @@ import {
   TIPOS_DE_DOCUMENTO,
   TIPOS_DE_ORIGEN,
   comprobanteId,
+  emisorId,
   puntoDeVentaId,
   type EntradaDeCambiarAmbiente,
   type EntradaDeComprobanteManual,
@@ -135,6 +136,8 @@ const formaDeCambiarAmbiente = z.object({
 });
 
 const formaDeDiagnosticarActivacion = z.object({ puntoDeVentaId: identificador });
+
+const formaDeTraerDesdeArca = z.object({ emisorId: identificador });
 
 const formaDeVerComprobante = z.object({ comprobanteId: identificador });
 
@@ -328,6 +331,13 @@ export function entradaDeDiagnosticarActivacion(
 ): Resultado<Readonly<{ puntoDeVentaId: ReturnType<typeof puntoDeVentaId> }>, ErrorDeEntrada> {
   const forma = leer(formaDeDiagnosticarActivacion, crudo);
   return forma.ok ? ok({ puntoDeVentaId: puntoDeVentaId(forma.valor.puntoDeVentaId) }) : forma;
+}
+
+export function entradaDeTraerDesdeArca(
+  crudo: unknown,
+): Resultado<Readonly<{ emisorId: ReturnType<typeof emisorId> }>, ErrorDeEntrada> {
+  const forma = leer(formaDeTraerDesdeArca, crudo);
+  return forma.ok ? ok({ emisorId: emisorId(forma.valor.emisorId) }) : forma;
 }
 
 export function entradaDeVerComprobante(

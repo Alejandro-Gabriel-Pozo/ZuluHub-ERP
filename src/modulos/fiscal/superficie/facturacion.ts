@@ -49,6 +49,7 @@ export type {
   SalidaDeCambiarAmbiente,
   SalidaDeResincronizarSerie,
 } from "../casos-de-uso/resincronizar-y-ambiente";
+export type { ErrorAlDiagnosticarActivacion } from "../casos-de-uso/diagnosticar-activacion";
 export {
   crearManejadorDeValidarComprobante,
   type EntradaDeValidarComprobante,

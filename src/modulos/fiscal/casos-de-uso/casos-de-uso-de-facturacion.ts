@@ -8,6 +8,8 @@ import {
   armarEmitirNotaDeDebito,
 } from "./emitir-comprobante";
 import { armarEmitirFacturaDeOrigen } from "./emitir-factura-de-origen";
+import { armarTraerDesdeArca } from "./traer-desde-arca";
+import { armarPuntosDeVentaDeArcaConTope } from "./puntos-de-venta-de-arca-con-tope";
 import { armarReconciliarComprobantes } from "./reconciliar-comprobantes";
 import {
   armarCambiarAmbienteDePuntoDeVenta,
@@ -22,6 +24,8 @@ import { armarValidarComprobante } from "./validar-comprobante";
  * manejadores de la cola (`crearManejadorDeValidarComprobante`, `crearManejadorDeReconciliar`).
  */
 export function crearCasosDeUsoDeFacturacion(dependencias: DependenciasDeFacturacion) {
+  // Una sola pregunta a ARCA con tope para todo lo que lista sus puntos de venta (una regla, un lugar).
+  const preguntarAArca = armarPuntosDeVentaDeArcaConTope(dependencias);
   return {
     emitirComprobanteManual: armarEmitirComprobanteManual(dependencias),
     emitirFacturaDeOrigen: armarEmitirFacturaDeOrigen(dependencias),
@@ -31,7 +35,8 @@ export function crearCasosDeUsoDeFacturacion(dependencias: DependenciasDeFactura
     reintentarComprobante: armarReintentarComprobante(dependencias),
     resincronizarSerie: armarResincronizarSerie(dependencias),
     cambiarAmbienteDePuntoDeVenta: armarCambiarAmbienteDePuntoDeVenta(dependencias),
-    diagnosticarActivacion: armarDiagnosticarActivacion(dependencias),
+    diagnosticarActivacion: armarDiagnosticarActivacion(dependencias, preguntarAArca),
+    traerDesdeArca: armarTraerDesdeArca(dependencias, preguntarAArca),
     validarComprobante: armarValidarComprobante(dependencias),
     reconciliarComprobantes: armarReconciliarComprobantes(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES_DE_FACTURACION, unknown>;
