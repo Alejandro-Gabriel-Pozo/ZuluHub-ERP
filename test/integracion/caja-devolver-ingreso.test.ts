@@ -483,6 +483,41 @@ describe.skipIf(base === null)("caja: devolver un ingreso de dinero", () => {
     }
   });
 
+  it("CERRADURA Caja↔libro (T1b, DEC-CCL-013) · violación inyectada: sin el puerto `ingresosConAsientoVigente`, devolver y anular un ingreso fallan cerrado y no escriben nada", async () => {
+    const sinPuerto = crearEntornoDeCaja(propia.base, 4, (tx) => ({
+      ...tx,
+      ingresosConAsientoVigente: undefined,
+    }));
+    try {
+      const m = await mundo();
+      await abrir(m);
+      const ingreso = await ingresar(m, "1000.00");
+      const antes = await foto(m);
+      const casosSinPuerto = armarCaja(sinPuerto).casos;
+      await expect(
+        casosSinPuerto.devolverIngresoDeDinero(ctxEn(m, 8), {
+          claveDeIdempotencia: claveNueva(),
+          cajaId: m.cajaId,
+          ingresoId: ingreso,
+          medioDePagoId: m.medios.TRANSFERENCIA,
+          cuentaDeCobroId: m.cuentas.banco,
+          importe: pesos("100.00"),
+          motivo: "Se cancela la reserva",
+        }),
+      ).rejects.toThrow(/ingresosConAsientoVigente/);
+      await expect(
+        casosSinPuerto.anularIngresoDeDinero(ctxEn(m, 8), {
+          claveDeIdempotencia: claveNueva(),
+          movimientoDeDineroId: ingreso,
+          motivo: "Se cargó por error",
+        }),
+      ).rejects.toThrow(/ingresosConAsientoVigente/);
+      expect(await foto(m)).toBe(antes);
+    } finally {
+      await sinPuerto.cerrar();
+    }
+  });
+
   it("las entradas inválidas se rechazan sin escribir nada", async () => {
     const m = await mundo();
     await abrir(m);

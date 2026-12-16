@@ -1,0 +1,57 @@
+import type {
+  DeclaracionDeCaso,
+  DeclaracionDeCasoDeUso,
+} from "../../../capacidades/permisos/declaracion";
+
+/**
+ * La cobranza a cuenta del cliente y su saldo a favor (T1b; CC-013 del dueño, DEC-CCL-014): qué acción exige cada caso y cómo se repite. Cobrar exige además `ingresos_de_dinero.registrar` de Caja
+ * (lo mira el caso de uso). Aplicar y deshacer comparten acción: el mismo permiso hace y deshace.
+ */
+export const DECLARACIONES_DE_COBRANZA_A_CUENTA = {
+  cobrarACuenta: {
+    accion: "cuenta_corriente.cobrar_a_cuenta",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/cuenta-corriente-cobranza-a-cuenta.test.ts",
+        it: "IDEMPOTENCIA: la misma cobranza dos veces deja un solo ingreso, un asiento por clase y una imputación",
+      },
+    },
+  },
+  anularCobranzaACuenta: {
+    accion: "cuenta_corriente.anular_cobranza_a_cuenta",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/cuenta-corriente-cobranza-a-cuenta.test.ts",
+        it: "ANULAR: espejo en el libro y en la caja, los cargos vuelven a quedar abiertos; repetir con la misma clave no escribe",
+      },
+    },
+  },
+  aplicarSaldoAFavor: {
+    accion: "cuenta_corriente.aplicar_saldo_a_favor",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/cuenta-corriente-cobranza-a-cuenta.test.ts",
+        it: "APLICAR Y DESHACER: el saldo a favor baja la deuda y vuelve; repetir con la misma clave no aplica dos veces",
+      },
+    },
+  },
+  deshacerAplicacionDeSaldoAFavor: {
+    accion: "cuenta_corriente.aplicar_saldo_a_favor",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/cuenta-corriente-cobranza-a-cuenta.test.ts",
+        it: "APLICAR Y DESHACER: el saldo a favor baja la deuda y vuelve; repetir con la misma clave no aplica dos veces",
+      },
+    },
+  },
+} as const satisfies Record<string, DeclaracionDeCasoDeUso>;
+
+/** T1b-2a: la vista previa del reparto (solo lectura) la ve quien puede cobrar a cuenta; el saldo a favor, quien ve la cuenta. */
+export const DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA = {
+  previsualizarCobranzaACuenta: { accion: "cuenta_corriente.cobrar_a_cuenta" },
+  saldoAFavorDelCliente: { accion: "cuenta_corriente.ver" },
+} as const satisfies Record<string, DeclaracionDeCaso>;

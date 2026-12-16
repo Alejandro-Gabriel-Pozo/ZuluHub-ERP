@@ -1,0 +1,7 @@
+{
+  "grupo": "cuenta corriente (reparto de la cobranza a cuenta)",
+  "archivos": "src/modulos/cuenta_corriente/dominio/cobranza-a-cuenta.ts",
+  "minutos": 1,
+  "pruebas": "src/modulos/cuenta_corriente/dominio/cobranza-a-cuenta.test.ts",
+  "nivel": "DINERO_EXACTO"
+}

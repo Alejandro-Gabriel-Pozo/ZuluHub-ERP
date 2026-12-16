@@ -557,10 +557,16 @@ describe("el repositorio real", () => {
         .map((g) => g.id)
         .sort(),
     ).toEqual([
+      // El reparto del precio de un combo entre sus platos (E8 §3.2, 14/12/2026): cálculo puro de dinero sobre `prorratear`.
+      "catalogo-combos-reparto-del-precio",
+      // T1b (14/12/2026): el reparto de la cobranza a cuenta del cliente entre sus deudas y el saldo a favor; cálculo puro de dinero, 100 %.
+      "cuenta-corriente-reparto-de-la-cobranza-a-cuenta",
       "dinero-calculo-exacto-y-redondeo",
       "dinero-importe-prorrateo-y-moneda",
       // Food cost y margen (02/12/2026): cálculo puro de dinero con el redondeo del sistema; 100 % como el resto.
       "stock-precio-sin-iva-food-cost-y-margen",
+      // Cotizar una tarifa (14/12/2026, T2 de Reservas): el precio de cada noche, cálculo puro de dinero; 100 %.
+      "tarifas-cotizar-el-precio-de-cada-noche",
     ]);
     expect(new Set(grupos.map((g) => g.umbral))).toEqual(new Set([100, 95, 80, 60]));
   });

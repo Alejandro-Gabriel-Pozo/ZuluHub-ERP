@@ -19,7 +19,7 @@ import { precioUnitarioDesdeTexto } from "../../../primitivas/dinero/precio-unit
 import { empresaId, personaId, sucursalId } from "../../../primitivas/identificadores/marca";
 import type { CargaDeAutorizacion, DatosDelActor } from "../../../puertos/autorizacion";
 import type { Transacciones } from "../../../puertos/transacciones";
-import { comprobanteId, puntoDeVentaId } from "../dominio/identificadores";
+import { comprobanteId, emisorId, puntoDeVentaId } from "../dominio/identificadores";
 import * as publico from "../publico";
 import {
   crearCasosDeUsoDeFacturacion,
@@ -117,6 +117,7 @@ const nota = {
   servicio: null,
   modoDePrecio: "IVA_INCLUIDO",
   renglones: [renglon("121.00", "1", "21")],
+  condicionDeVenta: ["CONTADO"],
   motivo: "Devolución",
 } as const;
 
@@ -136,6 +137,7 @@ const deOrigen = {
       alicuota: "21",
     },
   ],
+  condicionDeVenta: ["CONTADO"],
   totalEsperado: importeDesdeTexto(ARS, "121.00"),
 } as const;
 
@@ -150,6 +152,7 @@ const LLAMADAS: Record<ConAccion, (casos: CasosDeUsoDeFacturacion) => Promise<un
       modoDePrecio: "IVA_INCLUIDO",
       receptor: consumidorFinal,
       renglones: [renglon("121.00", "1", "21")],
+      condicionDeVenta: ["CONTADO"],
     }),
   emitirFacturaDeOrigen: (c) => c.emitirFacturaDeOrigen(contexto, deOrigen),
   emitirNotaDeCredito: (c) => c.emitirNotaDeCredito(contexto, nota),
@@ -171,6 +174,8 @@ const LLAMADAS: Record<ConAccion, (casos: CasosDeUsoDeFacturacion) => Promise<un
       ambiente: "PRODUCCION",
       versionEsperada: 1,
     }),
+  diagnosticarActivacion: (c) => c.diagnosticarActivacion(contexto, { puntoDeVentaId: PV }),
+  traerDesdeArca: (c) => c.traerDesdeArca(contexto, { emisorId: emisorId("em-1") }),
 };
 
 const NOMBRES = clavesDe(LLAMADAS);
@@ -185,6 +190,8 @@ const ROLES_ESPERADOS: Record<ConAccion, readonly RolDeEmpresa[]> = {
   reintentarComprobante: ROLES_DE_EMPRESA,
   resincronizarSerie: ["GERENTE"],
   cambiarAmbienteDePuntoDeVenta: ["GERENTE"],
+  diagnosticarActivacion: ["GERENTE"],
+  traerDesdeArca: ["GERENTE"],
 };
 
 /** En solo lectura (baja de plan): no se crea nada nuevo; lo que cierra lo existente, sí (§C). */
@@ -198,6 +205,10 @@ const EN_SOLO_LECTURA: Record<ConAccion, boolean> = {
   reintentarComprobante: true,
   resincronizarSerie: true,
   cambiarAmbienteDePuntoDeVenta: false,
+  // Orienta el pasaje a producción (que crea y amplía): en solo lectura tampoco se ofrece.
+  diagnosticarActivacion: false,
+  // Es de `administracion` (no de facturación): su solo lectura no se prueba acá (ver `traerDesdeArca es de administración`).
+  traerDesdeArca: false,
 };
 
 const pasoElGuard = async (llamada: Promise<unknown>): Promise<boolean> => {
@@ -211,13 +222,13 @@ const pasoElGuard = async (llamada: Promise<unknown>): Promise<boolean> => {
 };
 
 describe("P7: el guard va primero en cada caso de uso de facturación", () => {
-  it("hay ocho casos con acción y dos trabajos de sistema", () => {
+  it("hay diez casos con acción y dos trabajos de sistema", () => {
     expect([...NOMBRES].sort()).toEqual(
       Object.keys(DECLARACIONES_DE_FACTURACION)
         .filter((n) => "accion" in DECLARACIONES_DE_FACTURACION[n as ConAccion])
         .sort(),
     );
-    expect(NOMBRES).toHaveLength(8);
+    expect(NOMBRES).toHaveLength(10);
     expect(DECLARACIONES_DE_FACTURACION.validarComprobante).toHaveProperty("sinGuard");
     expect(DECLARACIONES_DE_FACTURACION.reconciliarComprobantes).toHaveProperty("sinGuard");
   });
@@ -234,6 +245,8 @@ describe("P7: el guard va primero en cada caso de uso de facturación", () => {
       reintentarComprobante: "comprobantes.reintentar",
       resincronizarSerie: "series.resincronizar",
       cambiarAmbienteDePuntoDeVenta: "puntos_de_venta.cambiar_ambiente",
+      diagnosticarActivacion: "puntos_de_venta.cambiar_ambiente",
+      traerDesdeArca: "puntos_de_venta.crear",
     });
   });
 
@@ -261,7 +274,20 @@ describe("P7: el guard va primero en cada caso de uso de facturación", () => {
     },
   );
 
-  it.each(NOMBRES)(
+  // `traerDesdeArca` es de `administracion` (el permiso de «Nuevo punto de venta», DEC-FIS-050): ese módulo no se activa ni baja de plan como facturación.
+  const DE_FACTURACION = NOMBRES.filter((n) => n !== "traerDesdeArca");
+
+  it("traerDesdeArca es de administración: pasa el guard con el catálogo real aunque facturación no esté activa, solo para quien la matriz dice", async () => {
+    for (const rol of ROLES_DE_EMPRESA) {
+      const vigilada = vigilar({ rol, modulosActivados: [], modulosHabilitados: [] });
+      const resultado = LLAMADAS.traerDesdeArca(casosCon(vigilada, REGLAS_DE_EMPRESA));
+      if (ROLES_ESPERADOS.traerDesdeArca.includes(rol))
+        expect(await pasoElGuard(resultado), rol).toBe(true);
+      else expect(await resultado, rol).toEqual({ ok: false, error: "SIN_PERMISO" });
+    }
+  });
+
+  it.each(DE_FACTURACION)(
     "%s con el catálogo REAL (facturación disponible): sin activar en la empresa sigue cerrado, y activa pasa quien la matriz dice",
     async (nombre) => {
       for (const rol of ROLES_DE_EMPRESA) {
@@ -280,7 +306,7 @@ describe("P7: el guard va primero en cada caso de uso de facturación", () => {
     },
   );
 
-  it.each(NOMBRES)(
+  it.each(DE_FACTURACION)(
     "%s en solo lectura: solo pasa lo que cierra lo existente (§C)",
     async (nombre) => {
       const vigilada = vigilar(actor("GERENTE", true));
@@ -319,6 +345,7 @@ describe("emitir a mano exige una persona y una clave con forma de uuid", () => 
         modoDePrecio: "IVA_INCLUIDO",
         receptor: consumidorFinal,
         renglones: [renglon("121.00", "1", "21")],
+        condicionDeVenta: ["CONTADO"],
       }),
     ).rejects.toThrow(RangeError);
     expect(vigilada.accesos).toEqual([]);

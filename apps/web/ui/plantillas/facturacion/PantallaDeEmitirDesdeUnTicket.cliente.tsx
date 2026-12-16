@@ -36,6 +36,8 @@ import {
   type PedidoDeEmisionDeUnTicket,
 } from "./pedido-de-emision-de-un-ticket";
 import { PasoDeRevisar, PasoDelCliente, type CamposConError } from "./PasosDeEmision";
+import { CampoDeCondicionDeVenta } from "./CampoDeCondicionDeVenta";
+import { condicionDeVentaVisible, vistaDeCondicionDeVenta } from "./condicion-de-venta";
 import { useEnvioDeLaEmision, type EmitirLaFactura } from "./useEnvioDeLaEmision.cliente";
 
 export type PropsDePantallaDeEmitirDesdeUnTicket = Readonly<{
@@ -79,6 +81,8 @@ export function PantallaDeEmitirDesdeUnTicket({
   const [bloqueos, setBloqueos] = useState(0);
   const [cliente, setCliente] = useState<ClienteEscrito>(clienteInicial);
   const [puntoElegido, setPuntoElegido] = useState("");
+  // DEC-FIS-045: se tilda al facturar, sin ninguna marcada de entrada; no se deduce de cómo se cobró la venta.
+  const [condicionDeVenta, setCondicionDeVenta] = useState<readonly string[]>([]);
   const {
     envio,
     emitir: emitirFactura,
@@ -102,11 +106,14 @@ export function PantallaDeEmitirDesdeUnTicket({
     domicilio: campoRechazado === "receptor.domicilio" || invalidos?.domicilio === true,
     condicion: campoRechazado === "receptor.condicionIva",
   };
+  const condicionConError =
+    campoRechazado === "condicionDeVenta" || (intentoElCliente && condicionDeVenta.length === 0);
   const rechazoDelCliente = [
     campoRechazado === "receptor.documento",
     campoRechazado === "receptor.nombre",
     campoRechazado === "receptor.domicilio",
     campoRechazado === "receptor.condicionIva",
+    campoRechazado === "condicionDeVenta",
   ].some(Boolean);
   const pasoVisible: 1 | 2 = rechazoDelCliente ? 1 : paso;
   const hecho = estado.tipo === "hecho";
@@ -116,6 +123,7 @@ export function PantallaDeEmitirDesdeUnTicket({
   const pasos = vistaDeLosPasos(diccionario);
   // Los dos pasos que quedan: «Cliente» y «Revisar» (el del medio, «Renglones», no existe acá).
   const nombres = [pasos.pasos[0]?.nombre, pasos.pasos[2]?.nombre] as const;
+  const vistaDeLaCondicion = vistaDeCondicionDeVenta(diccionario);
 
   const comprobanteId = estado.tipo === "hecho" ? estado.valor.comprobanteId : null;
   useEffect(() => {
@@ -143,7 +151,10 @@ export function PantallaDeEmitirDesdeUnTicket({
   }
 
   function seguirDelCliente(): void {
-    if (Object.values(camposDelClienteInvalidos(clienteElegido)).some(Boolean)) {
+    if (
+      Object.values(camposDelClienteInvalidos(clienteElegido)).some(Boolean) ||
+      condicionDeVenta.length === 0
+    ) {
       setIntentoElCliente(true);
       setBloqueos((n) => n + 1);
       return;
@@ -154,7 +165,9 @@ export function PantallaDeEmitirDesdeUnTicket({
 
   function tocarEmitir(): void {
     if (!editable || elegido === null) return;
-    emitirFactura(armarElPedidoDelTicket(clienteElegido, ticket.ticketId, elegido.id));
+    emitirFactura(
+      armarElPedidoDelTicket(clienteElegido, ticket.ticketId, elegido.id, condicionDeVenta),
+    );
   }
 
   return (
@@ -195,6 +208,22 @@ export function PantallaDeEmitirDesdeUnTicket({
               )
             }
           />
+        ) : null}
+        {pasoVisible === 1 ? (
+          <CampoDeCondicionDeVenta
+            vista={vistaDeLaCondicion}
+            elegidas={condicionDeVenta}
+            error={
+              condicionConError
+                ? vistaDelCliente(diccionario, clienteElegido).campoInvalido
+                : undefined
+            }
+            alCambiar={(elegidas) => {
+              if (rechazoDelCliente) setPaso(1);
+              setCondicionDeVenta(elegidas);
+              editado();
+            }}
+          />
         ) : (
           <>
             <PasoDeRevisar
@@ -211,6 +240,10 @@ export function PantallaDeEmitirDesdeUnTicket({
                 editado();
               }}
               deshabilitado={!editable}
+              condicionDeVenta={{
+                rotulo: vistaDeLaCondicion.nombre,
+                valor: condicionDeVentaVisible(diccionario, condicionDeVenta),
+              }}
             />
             {estado.tipo === "rechazado" ? (
               <ErrorDelDetalle error={estado.rechazo} diccionario={diccionario} />

@@ -4,6 +4,17 @@ import type { ComprobanteParaLaHoja } from "../ui/plantillas/facturacion/impresi
 type Modelo = ModeloDeImpresionParaLaPantalla["modelo"];
 
 /**
+ * El logo que la hoja acepta: un `data:` URI de WebP, PNG o JPEG en base64, de a lo sumo `LARGO_MAXIMO_DEL_LOGO_COMO_TEXTO` caracteres (el logo de la carta pesa
+ * hasta 100 kB: 133.336 en base64). Lista de permitidos: lo que no es exactamente eso se OMITE y la hoja sale sin logo (nunca una dirección de red, que la CSP no deja).
+ */
+const LARGO_MAXIMO_DEL_LOGO_COMO_TEXTO = 140_000;
+const LOGO_PERMITIDO = /^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
+const esLogoImprimible = (logo: string | null | undefined): logo is string =>
+  typeof logo === "string" &&
+  logo.length <= LARGO_MAXIMO_DEL_LOGO_COMO_TEXTO &&
+  LOGO_PERMITIDO.test(logo);
+
+/**
  * Del modelo de impresión de fiscal (lo que devuelve el servidor) a lo que dibuja la hoja. Lista blanca a propósito: copia solo lo que
  * la hoja dibuja, así `referencias`, `descuento`, el logo y el color, la versión de representación y el QR (que viaja aparte, ya
  * dibujado) no llegan al navegador. La UI no importa `src/modulos`: el mapeo vive acá, donde sí se puede. La lista blanca es PROFUNDA:
@@ -13,11 +24,11 @@ type Modelo = ModeloDeImpresionParaLaPantalla["modelo"];
  * SUPUESTO (DEC-0051): la primera entrega NO imprime nombre de fantasía (`marca.nombreDeFantasia` siempre `null`, aunque el modelo traiga uno).
  * Previene: imprimir un dato de marca que el dueño no aprobó. Chequeo: `test/web/impresion-mapeo.test.ts`.
  */
-export function comprobanteParaLaHoja(m: Modelo): ComprobanteParaLaHoja {
+export function comprobanteParaLaHoja(m: Modelo, logo?: string | null): ComprobanteParaLaHoja {
   const t = m.totales;
   const tf = m.transparenciaFiscal;
   return {
-    marca: { nombreDeFantasia: null },
+    marca: { nombreDeFantasia: null, ...(esLogoImprimible(logo) ? { logo } : {}) },
     fiscal: {
       rotulo: m.fiscal.rotulo,
       letra: m.fiscal.letra,
@@ -48,6 +59,9 @@ export function comprobanteParaLaHoja(m: Modelo): ComprobanteParaLaHoja {
       ...(m.receptor.leyendaDeCondicion === undefined
         ? {}
         : { leyendaDeCondicion: m.receptor.leyendaDeCondicion }),
+      ...(m.receptor.condicionDeVenta === undefined
+        ? {}
+        : { condicionDeVenta: m.receptor.condicionDeVenta }),
     },
     ...(m.modoDePrecio === undefined ? {} : { modoDePrecio: m.modoDePrecio }),
     ...(m.precioUnitarioSinIva === true ? { precioUnitarioSinIva: true as const } : {}),

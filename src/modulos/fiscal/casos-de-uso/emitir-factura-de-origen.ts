@@ -70,6 +70,8 @@ export type EntradaDeFacturaDeOrigen = Readonly<{
   sucursalEsperadaId: SucursalId;
   receptor: Receptor;
   renglones: readonly RenglonDeOrigen[];
+  /** La que eligió quien factura el documento, al emitir (DEC-FIS-045): no se deduce del cobro. */
+  condicionDeVenta: readonly string[];
   /** El total que se cobró (ARS); el cálculo de fiscal tiene que igualarlo al centavo. */
   totalEsperado: Importe;
 }>;
@@ -109,6 +111,7 @@ export async function emitirFacturaDeOrigenEnTx(
     modoDePrecio: "IVA_INCLUIDO",
     receptor: entrada.receptor,
     renglones: entrada.renglones.map((r) => ({ ...r, descuento: null })),
+    condicionDeVenta: entrada.condicionDeVenta,
   };
   return emitirEnTx(
     tx,
@@ -118,6 +121,7 @@ export async function emitirFacturaDeOrigenEnTx(
       origen,
       comprobanteId: comprobanteId(entrada.comprobanteId),
       huella: huellaDeLaFacturaDeOrigen(origen, comoManual),
+      huellaSinCondicion: huellaDeLaFacturaDeOrigen(origen, comoManual, false),
       sucursalEsperadaId: entrada.sucursalEsperadaId,
       totalEsperado: entrada.totalEsperado,
     },

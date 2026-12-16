@@ -60,6 +60,7 @@ describe.skipIf(base === null)("web: facturar un ticket", () => {
     puntoDeVentaId: p.e.pv,
     clave: nuevaClaveDeFactura(),
     receptor: receptorConsumidorFinal(),
+    condicionDeVenta: ["CONTADO"],
     ...cambios,
   });
   const comprobantes = (empresa: string) =>

@@ -113,4 +113,18 @@ export const DATOS_DE_FACTURACION = {
     ponerPor: ["comprobantes.emitir"],
     requiere: REQUIERE_FACTURACION,
   },
+  "condicion-de-venta": {
+    ficha: "src/primitivas/comprobante-fiscal/condicion-de-venta.ts",
+    propositos: [
+      {
+        para: "Condición de venta de la factura, la nota de crédito o la de débito, elegida al emitir de la lista de RCEL (casillas de selección múltiple); se imprime (RG 1415 Anexo II B.e).",
+        fuente:
+          "Registro de decisiones DEC-FIS-045 (dueño, 15/12/2026, «B como en Arca») y Pedernal-docs/12-referencias-externas/arca-normas-de-comprobantes/rcel-condiciones-de-venta.md",
+      },
+    ],
+    // Las casillas viven en un solo campo, que usan Emitir (PasosDeEmision), Emitir desde una venta y Anular.
+    consumidores: ["apps/web/ui/plantillas/facturacion/CampoDeCondicionDeVenta.tsx"],
+    ponerPor: ["comprobantes.emitir", "notas_de_credito.emitir"],
+    requiere: REQUIERE_FACTURACION,
+  },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

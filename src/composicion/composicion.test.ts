@@ -7,6 +7,10 @@ import {
   DECLARACIONES_DE_RESERVAS,
 } from "../modulos/reservas/publico";
 import {
+  DECLARACIONES_DE_CONSULTAS_DE_TARIFAS,
+  DECLARACIONES_DE_TARIFAS,
+} from "../modulos/tarifas/publico";
+import {
   DECLARACIONES_DE_CATALOGO,
   DECLARACIONES_DE_CONSULTAS_DE_CATALOGO,
 } from "../modulos/catalogo/publico";
@@ -49,6 +53,10 @@ import {
   DECLARACIONES_DE_CONSULTAS_DE_COMPRAS,
 } from "../modulos/compras/publico";
 import { DECLARACIONES_DE_COBRO_A_CUENTA } from "./cobro-a-cuenta";
+import {
+  DECLARACIONES_DE_COBRANZA_A_CUENTA,
+  DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA,
+} from "../modulos/cuenta_corriente/publico";
 import { DECLARACIONES_DE_CUENTA_DEL_PROVEEDOR } from "./cuenta-del-proveedor";
 import {
   DECLARACIONES_DE_VENTAS,
@@ -448,11 +456,13 @@ describe("con el entorno completo", () => {
     expect(Object.keys(web.casosDeUsoDeFacturacion()).sort()).toEqual([
       "cambiarAmbienteDePuntoDeVenta",
       "descartarComprobante",
+      "diagnosticarActivacion",
       "emitirComprobanteManual",
       "emitirNotaDeCredito",
       "emitirNotaDeDebito",
       "reintentarComprobante",
       "resincronizarSerie",
+      "traerDesdeArca",
     ]);
     // La configuración fiscal del gerente (D-43): solo los dos temas con acciones y sin la regla del emisor.
     expect(Object.keys(web.casosDeUsoDeConfiguracionFiscal()).sort()).toEqual([
@@ -700,7 +710,12 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   // PR-RES-1: tipos de habitación y habitaciones; cada caso y consulta exige su acción de `reservas` dentro de su transacción.
   casosDeUsoDeReservas: { conGuard: DECLARACIONES_DE_RESERVAS },
   consultasDeReservas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_RESERVAS },
+  // T2 de Reservas: las tarifas; cada caso y consulta exige su acción de `reservas` (módulo interno, D-32) dentro de su transacción.
+  casosDeUsoDeTarifas: { conGuard: DECLARACIONES_DE_TARIFAS },
+  consultasDeTarifas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_TARIFAS },
   cobroACuenta: { conGuard: DECLARACIONES_DE_COBRO_A_CUENTA },
+  cobranzaACuenta: { conGuard: DECLARACIONES_DE_COBRANZA_A_CUENTA },
+  consultasDeLaCobranzaACuenta: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA },
   cuentaDelProveedor: { conGuard: DECLARACIONES_DE_CUENTA_DEL_PROVEEDOR },
   casosDeUsoDeIdentidad: {
     conGuard: DECLARACIONES_DE_IDENTIDAD,

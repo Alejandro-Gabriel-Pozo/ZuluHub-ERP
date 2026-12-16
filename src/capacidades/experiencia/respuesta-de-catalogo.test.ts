@@ -28,6 +28,9 @@ describe("códigos públicos de la ficha de un producto", () => {
       CATALOGO_SEGUNDA_VARIANTE: "catalogo.error.una_sola_variante",
       CATALOGO_DESCRIPCION_LARGA: "catalogo.error.descripcion_larga",
       CATALOGO_OPCIONES_DESACTUALIZADAS: "catalogo.error.otra_persona_cambio_las_opciones",
+      CATALOGO_PROMOCION_PLATO_INVALIDO: "catalogo.promocion.error_plato",
+      CATALOGO_PROMOCION_LUGAR_INVALIDO: "catalogo.promocion.error_lugar",
+      CATALOGO_PROMOCION_DESACTUALIZADA: "catalogo.promocion.error_desactualizada",
       CATALOGO_ACCION_NO_PERMITIDA: "catalogo.error.accion_no_permitida",
       CATALOGO_PRODUCTO_CON_EXISTENCIA: "catalogo.error.primero_existencia_en_cero",
       CATALOGO_PRODUCTO_CON_CONTEO_ABIERTO: "catalogo.error.conteo_abierto_con_el_producto",
@@ -44,6 +47,16 @@ describe("códigos públicos de la ficha de un producto", () => {
     );
     expect(CATALOGO_DE_TEXTOS["catalogo.error.otra_persona_cambio_las_opciones"].porDefecto).toBe(
       "Otra persona cambió las opciones. Volvé a abrir el grupo.",
+    );
+    // Promociones (DEC-CAT-064): textos aprobados por el dueño el 15/12/2026 (respuesta (c): dicen qué plato o lugar falla).
+    expect(CATALOGO_DE_TEXTOS["catalogo.promocion.error_plato"].porDefecto).toBe(
+      "«{plato}» no se puede usar en «{lugar}».",
+    );
+    expect(CATALOGO_DE_TEXTOS["catalogo.promocion.error_lugar"].porDefecto).toBe(
+      "«{lugar}» no está completo.",
+    );
+    expect(CATALOGO_DE_TEXTOS["catalogo.promocion.error_desactualizada"].porDefecto).toBe(
+      "Otra persona guardó esta promoción antes. Volvé a abrirla para ver los cambios.",
     );
     // Dirección elegida de la carta (DEC-CAT-017): texto aprobado por el dueño el 02/12/2026.
     expect(CATALOGO_DE_TEXTOS["catalogo.error.nombre_de_direccion_en_uso"].porDefecto).toBe(
@@ -89,12 +102,14 @@ describe("códigos públicos de la ficha de un producto", () => {
     );
   });
 
-  it("toda clave es `catalogo.error.*`, salvo la del precio vigente (`catalogo.precio.vigente_ahora`) y la del nombre repetido dentro de la familia, que son las únicas otras", () => {
+  it("toda clave es `catalogo.error.*`, salvo la del precio vigente (`catalogo.precio.vigente_ahora`) la del nombre repetido dentro de la familia y las tres de promociones (`catalogo.promocion.error_*`), que son las únicas otras", () => {
     for (const [codigo, clave] of Object.entries(CLAVES_DE_ERRORES_DE_CATALOGO)) {
       if (codigo === "CATALOGO_PRECIO_DESACTUALIZADO") {
         expect(clave).toBe("catalogo.precio.vigente_ahora");
       } else if (codigo === "CATALOGO_NOMBRE_EN_FAMILIA_REPETIDO") {
         expect(clave).toBe("catalogo.familia.nombre_en_la_familia_repetido");
+      } else if (codigo.startsWith("CATALOGO_PROMOCION_")) {
+        expect(clave.startsWith("catalogo.promocion.error_")).toBe(true);
       } else {
         expect(clave.startsWith("catalogo.error.")).toBe(true);
       }
@@ -103,7 +118,7 @@ describe("códigos públicos de la ficha de un producto", () => {
 
   it.each(
     Object.entries(CLAVES_DE_ERRORES_DE_CATALOGO).filter(
-      ([codigo]) => codigo !== "CATALOGO_PRECIO_DESACTUALIZADO",
+      ([codigo]) => !Object.hasOwn(PARAMETROS_DE_CATALOGO, codigo),
     ),
   )("%s está en la tabla pública, como aviso de estado 422 y con su clave", (codigo, clave) => {
     expect(CODIGOS_PUBLICOS[codigo as keyof typeof CLAVES_DE_ERRORES_DE_CATALOGO]).toEqual({
@@ -117,6 +132,19 @@ describe("códigos públicos de la ficha de un producto", () => {
       presentacion: "AVISO",
     });
   });
+
+  it.each(Object.keys(PARAMETROS_DE_CATALOGO))(
+    "%s exige parámetros: está en la tabla pública como aviso 422, pero sin ellos `errorDeCodigo` cierra con el genérico",
+    (codigo) => {
+      const definido = codigo as keyof typeof CLAVES_DE_ERRORES_DE_CATALOGO;
+      expect(CODIGOS_PUBLICOS[definido]).toEqual({
+        clave: CLAVES_DE_ERRORES_DE_CATALOGO[definido],
+        presentacion: "AVISO",
+        estadoHttp: 422,
+      });
+      expect(errorDeCodigo(definido)).toEqual(errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA"));
+    },
+  );
 
   it("el código que exige parámetros está en la tabla pública, pero sin ellos `errorDeCodigo` cierra con el genérico", () => {
     expect(CODIGOS_PUBLICOS.CATALOGO_PRECIO_DESACTUALIZADO).toEqual({

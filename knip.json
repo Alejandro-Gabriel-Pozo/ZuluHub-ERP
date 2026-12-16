@@ -10,6 +10,7 @@
       // y `arquitectura/grupos-por-filtro.cjs` (su paridad con `vitest list` la prueba una prueba de arquitectura por `createRequire`).
       // Igual `arquitectura/verificar-lecturas-de-datos.cjs` (lo prueba `lecturas-de-datos.test.ts` por `createRequire` y lo lanza el cierre de la corrida) y `arquitectura/trazar-lecturas.cjs`
       // (se carga con `NODE_OPTIONS=--require` en el job `pruebas`, no con un `import`).
+      // Igual `arquitectura/explicar-plan.cjs` y `arquitectura/alcance-de-archivos.cjs` (las pruebas de arquitectura los cargan por `createRequire`; el primero lo usa el planificador).
       "entry": [
         "src/**/*.ts",
         "test/**/*.test.ts",
@@ -20,7 +21,15 @@
         "arquitectura/fragmento-de-pruebas.cjs",
         "arquitectura/grupos-por-filtro.cjs",
         "arquitectura/verificar-lecturas-de-datos.cjs",
-        "arquitectura/trazar-lecturas.cjs"
+        "arquitectura/trazar-lecturas.cjs",
+        "arquitectura/explicar-plan.cjs",
+        "arquitectura/alcance-de-archivos.cjs",
+        "arquitectura/grafo-de-importaciones.cjs",
+        "arquitectura/cambios-del-pr.cjs",
+        "arquitectura/seleccion-por-simbolo.cjs",
+        "arquitectura/analizar-exports.cjs",
+        "arquitectura/aristas-de-tipo.cjs",
+        "arquitectura/informe-de-seleccion.cjs"
       ],
       "project": ["src/**/*.ts", "test/**/*.ts", "arquitectura/**/*.cjs"],
       "ignoreDependencies": ["@stryker-mutator/command-runner"],

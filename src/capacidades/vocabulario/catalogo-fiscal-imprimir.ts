@@ -119,6 +119,33 @@ export const TEXTOS_DE_FISCAL_IMPRIMIR = {
     ],
     fuente: "HEREDADO",
   },
+  // Dueño, 15/12/2026, «Consumidor Final como cliente sin nombre, leyenda aparte» (DEC-FIS-048): el consumidor final sin nombre se imprime
+  // como cliente «Consumidor Final» (F mayúscula, distinto de `fiscal.pantalla.consumidor_final`, que usan otras pantallas); la leyenda
+  // legal «A CONSUMIDOR FINAL» sale aparte, sin rótulo.
+  "fiscal.pantalla.imprimir_cliente_consumidor_final": {
+    porDefecto: "Consumidor Final",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/impresion/modelo-de-la-hoja.ts",
+        nombre: "armarLaHoja",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-048" },
+  },
+  // Dueño, 15/12/2026, maqueta de factura aprobada (DEC-FIS-052): el rótulo del domicilio del emisor. Solo el emisor: el domicilio del receptor sigue con `fiscal.pantalla.config_df_domicilio_fiscal`
+  // («Domicilio»). Es el domicilio fiscal congelado al emitir; a confirmar con el contador si la RG 1415 A.I.a lo distingue del comercial.
+  "fiscal.pantalla.imprimir_domicilio_comercial": {
+    porDefecto: "Domicilio comercial",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/impresion/filas-del-emisor.ts",
+        nombre: "filasDelEmisor",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-052" },
+  },
   // Dueño, 2026-11-04, D-105: la numeración de las hojas, «Hoja 2 de 3». RG 1415, Anexo IV, punto 6 b) 2: «Hoja 1 de n; 2 de n; … n de n»
   // (Pedernal-docs/12-referencias-externas/arca-normas-de-comprobantes/rg1415_dcp.html).
   "fiscal.pantalla.imprimir_hoja": {
@@ -190,5 +217,112 @@ export const TEXTOS_DE_FISCAL_IMPRIMIR = {
       },
     ],
     fuente: { decision: "DEC-FIS-018" },
+  },
+  // Padre, 15/12/2026, por delegación del dueño (fila 173; DEC-FIS-046), sobre el concepto del dueño «B como en Arca» (DEC-FIS-045): el rótulo, en plural como la RG 1415 Anexo II B.e y RCEL, en las casillas de Emitir, Emitir desde una
+  // venta y Anular, en «Revisar» y en el bloque del receptor de la hoja impresa (versión 7 del modelo de impresión).
+  "fiscal.pantalla.condicion_de_venta": {
+    porDefecto: "Condiciones de venta",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "vistaDeCondicionDeVenta",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/impresion/fila-de-condicion-de-venta.ts",
+        nombre: "filaDeCondicionDeVenta",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-046" },
+  },
+  // DEC-FIS-046 (sobre DEC-FIS-045): las opciones de RCEL, tal cual (captura del paso 2, `12-referencias-externas/arca-normas-de-comprobantes/rcel-condiciones-de-venta.md` de Pedernal-docs).
+  "fiscal.pantalla.condicion_de_venta_contado": {
+    porDefecto: "Contado",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "CLAVE_DE_CONDICION_DE_VENTA",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-046" },
+  },
+  "fiscal.pantalla.condicion_de_venta_tarjeta_debito": {
+    porDefecto: "Tarjeta de Débito",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "CLAVE_DE_CONDICION_DE_VENTA",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-046" },
+  },
+  "fiscal.pantalla.condicion_de_venta_tarjeta_credito": {
+    porDefecto: "Tarjeta de Crédito",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "CLAVE_DE_CONDICION_DE_VENTA",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-046" },
+  },
+  "fiscal.pantalla.condicion_de_venta_cuenta_corriente": {
+    porDefecto: "Cuenta Corriente",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "CLAVE_DE_CONDICION_DE_VENTA",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-046" },
+  },
+  "fiscal.pantalla.condicion_de_venta_cheque": {
+    porDefecto: "Cheque",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "CLAVE_DE_CONDICION_DE_VENTA",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-046" },
+  },
+  "fiscal.pantalla.condicion_de_venta_transferencia_bancaria": {
+    porDefecto: "Transferencia Bancaria",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "CLAVE_DE_CONDICION_DE_VENTA",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-046" },
+  },
+  "fiscal.pantalla.condicion_de_venta_otra": {
+    porDefecto: "Otra",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "CLAVE_DE_CONDICION_DE_VENTA",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-046" },
+  },
+  "fiscal.pantalla.condicion_de_venta_otros_medios_electronicos": {
+    porDefecto: "Otros medios de pago electrónico",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/facturacion/condicion-de-venta.ts",
+        nombre: "CLAVE_DE_CONDICION_DE_VENTA",
+      },
+    ],
+    fuente: { decision: "DEC-FIS-046" },
   },
 } as const;

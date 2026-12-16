@@ -75,7 +75,17 @@ export function PantallaDeLaFichaDeCuenta({
                     </>
                   )}
                 </td>
-                <td>{m.origen}</td>
+                <td>
+                  {m.origen}
+                  {m.anular === null ? null : (
+                    <>
+                      {" "}
+                      <a className={estilos["enlace"]} href={m.anular.href}>
+                        {m.anular.texto}
+                      </a>
+                    </>
+                  )}
+                </td>
                 <td>{m.vence}</td>
                 <td className={estilos["numerica"]}>{m.importe}</td>
               </tr>

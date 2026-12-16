@@ -21,6 +21,12 @@ describe("traducirErrorDeCatalogo", () => {
     expect(traducirErrorDeCatalogo(error)).toEqual({ codigo, campo });
   });
 
+  it("CONJUNTO_DESACTUALIZADO (otra persona guardó la promoción antes) tiene su texto propio y no apunta a un campo", () => {
+    expect(traducirErrorDeCatalogo("CONJUNTO_DESACTUALIZADO")).toEqual({
+      codigo: "CATALOGO_PROMOCION_DESACTUALIZADA",
+    });
+  });
+
   it.each([
     "VERSION_DESACTUALIZADA",
     "PRODUCTO_NO_ENCONTRADO",

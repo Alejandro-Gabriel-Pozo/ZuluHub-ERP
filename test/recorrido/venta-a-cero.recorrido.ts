@@ -36,11 +36,9 @@ describe.skipIf(base === null)("recorrido de la venta a $ 0", () => {
     );
   const cobrarBoton = () => pagina.getByRole("button", { name: "Cobrar", exact: true });
   const dialogo = () => pagina.getByRole("dialog");
+  // Los productos de este recorrido son simples: un toque los suma a la cuenta, sin hoja (DEC-VEN-111).
   const agregar = async (nombre: RegExp) => {
-    // Tras cerrar la hoja de un producto un toque sobre otro se ignora 500 ms.
-    await pagina.waitForTimeout(700);
     await pagina.getByRole("button", { name: nombre }).click();
-    await pagina.getByRole("button", { name: "Agregar" }).click();
   };
 
   beforeAll(async () => {

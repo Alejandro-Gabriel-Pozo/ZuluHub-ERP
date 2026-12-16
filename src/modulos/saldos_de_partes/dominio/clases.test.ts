@@ -17,7 +17,7 @@ describe("las clases de asiento", () => {
       expect(c.exigeDetalle).toBe(true);
   });
 
-  it("las clases de A_COBRAR de v1 son tres, con su signo (+ cargo, − cobranza, ± ajuste con detalle); las demás nacen cerradas", () => {
+  it("las clases de A_COBRAR son las tres de v1 (+ cargo, − cobranza, ± ajuste con detalle) y las dos de 0182 (crédito a favor que admite vencimiento y seña que no); la nota de crédito nace cerrada", () => {
     expect(CLASES_DE_ASIENTO.filter((c) => c.sentido === "A_COBRAR")).toEqual([
       {
         sentido: "A_COBRAR",
@@ -40,8 +40,21 @@ describe("las clases de asiento", () => {
         exigeDetalle: true,
         admiteVencimiento: false,
       },
+      {
+        sentido: "A_COBRAR",
+        clase: "CREDITO_A_FAVOR",
+        signo: "-",
+        exigeDetalle: false,
+        admiteVencimiento: true,
+      },
+      {
+        sentido: "A_COBRAR",
+        clase: "SENA",
+        signo: "-",
+        exigeDetalle: false,
+        admiteVencimiento: false,
+      },
     ]);
-    expect(claseDe("A_COBRAR", "CREDITO_A_FAVOR")).toBeNull();
     expect(claseDe("A_COBRAR", "NOTA_DE_CREDITO_DE_VENTA")).toBeNull();
   });
 

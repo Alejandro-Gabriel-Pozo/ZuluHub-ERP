@@ -25,6 +25,15 @@ export interface ApoyoDeLaExportacion<Tx> {
     cobranzaIds: readonly string[],
   ): Promise<ReadonlyMap<string, readonly MedioDeCobranza[]>>;
   /**
+   * Los medios de los cobros a cuenta (T1b) pedidos, por id del ingreso de dinero de Caja (el origen de sus asientos), con el medio VIGENTE y su importe, en el orden en que se cobraron. Una sola
+   * lectura para todos; un ingreso sin cobros no figura.
+   */
+  mediosDeLosCobrosACuenta(
+    tx: Tx,
+    empresa: EmpresaId,
+    ingresoIds: readonly string[],
+  ): Promise<ReadonlyMap<string, readonly MedioDeCobranza[]>>;
+  /**
    * El ticket que originó cada movimiento (CC-5): por id de ticket (un cargo) y por id de cobranza (un cobro), con su número, su sucursal y si nació en el salón. Una sola lectura para todos;
    * lo que no existe en la empresa no figura.
    */

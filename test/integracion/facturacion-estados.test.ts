@@ -395,7 +395,8 @@ describe.skipIf(base === null)(
         const contenido = columnas.rows.filter((c) => !DE_ESTADO.includes(c.column_name));
         // Una columna nueva tiene que decidir a propósito de qué lado está: este número cambia con ella.
         // 43 hasta 0018; 0019 suma el contacto congelado de la sucursal (teléfono, correo y web): contenido, inmutable.
-        expect(contenido).toHaveLength(47);
+        // 0188 suma la condición de venta (DEC-FIS-045): contenido, inmutable.
+        expect(contenido).toHaveLength(48);
         const otroValor = (c: { column_name: string; data_type: string }): string => {
           const n = c.column_name;
           switch (c.data_type) {
@@ -412,6 +413,8 @@ describe.skipIf(base === null)(
               return `coalesce(${n}, now()) + interval '1 day'`;
             case "character":
               return "'XXX'";
+            case "ARRAY":
+              return `array_append(coalesce(${n}, '{}'::text[]), 'CHEQUE')`;
             default:
               return `coalesce(${n}, '') || 'x'`;
           }

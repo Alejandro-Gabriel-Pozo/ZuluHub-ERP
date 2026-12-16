@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-057",
+  "fecha": "2026-12-14",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Combos sin acciones nuevas: crear (productos.crear y cambiar_precio), contenido (productos.editar), pausar y reactivar (productos.desactivar y reactivar), más la perilla conjuntos.",
+  "que_cambia": "Gerente y administrador cargan combos con los permisos de productos que ya tienen; los roles propios con esas acciones también. conjuntos.editar_contenido, que nombraba PP-5, se había retirado el 23/11/2026.",
+  "donde": "Respuesta de Padre al paso 0 de combos (14/12/2026, opción A); src/modulos/catalogo/casos-de-uso/conjuntos.ts y declaraciones-de-conjuntos.ts"
+}

@@ -125,6 +125,7 @@ export const entradaDeFactura = (
   concepto: "PRODUCTOS",
   servicio: null,
   renglones,
+  condicionDeVenta: ["CONTADO"],
   ...cambios,
 });
 
@@ -220,5 +221,6 @@ export const imprimibleDe = (
   contacto: SIN_CONTACTO,
   sucursalNombre: null,
   servicio: contenido.servicio,
+  condicionDeVenta: contenido.condicionDeVenta,
   ...cambios,
 });

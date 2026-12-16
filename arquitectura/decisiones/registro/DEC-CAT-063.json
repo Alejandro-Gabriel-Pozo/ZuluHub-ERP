@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-063",
+  "fecha": "2026-12-15",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Lista de promociones: nombre, precio y lugares, con Desactivar/Reactivar (no «Pausar»), sin paginación visible; al guardar vuelve a la lista con «Guardado»; el error nombra el plato o lugar que falla.",
+  "que_cambia": "Textos nuevos: «Lugares» y «Todavía no hay promociones.» (PR-A); aprobados para B y C: dos errores (plato y lugar), «Otra persona guardó esta promoción antes», «Lugar a elegir», «Agregar lugar a elegir». SUPUESTO: la lista junta hasta 500; con más, el genérico.",
+  "donde": "Dueño, 15/12/2026: «Aprobada la maqueta con tus recomendaciones» y «Autorizo los tres PR de Promociones»; maqueta «Promociones: lista, guardado, errores y lugar a elegir»; textos-de-promociones.ts"
+}

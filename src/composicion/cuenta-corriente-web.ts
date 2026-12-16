@@ -100,7 +100,13 @@ export type FichaDeCuentaParaLaPantalla = Readonly<{
   disponible: Importe;
   movimientos: readonly Readonly<{
     fecha: string;
-    tipo: "VENTA_A_CUENTA" | "VENTA_ANULADA" | "COBRANZA" | "COBRANZA_ANULADA" | "OTRO";
+    tipo:
+      | "VENTA_A_CUENTA"
+      | "VENTA_ANULADA"
+      | "COBRANZA"
+      | "COBRANZA_ANULADA"
+      | "SALDO_A_FAVOR"
+      | "OTRO";
     vence: string | null;
     vencida: boolean;
     importe: Importe;
@@ -114,6 +120,12 @@ export type FichaDeCuentaParaLaPantalla = Readonly<{
     }> | null;
     /** El tipo de medio con el que se cobró (una cobranza con un solo medio); `null` en el resto. */
     medioDePago: string | null;
+    /** Todos los medios de la cobranza, en orden (T1b: con varios, «Cobranza · A + B»); vacío si no es una cobranza. */
+    mediosDePago: readonly string[];
+    /** El movimiento nació de un cobro a cuenta, sin ticket (T1b). */
+    cobroACuenta: boolean;
+    /** El ingreso de Caja de un cobro a cuenta (para anularlo, T1b-2b); `null` en el resto. */
+    ingresoId: string | null;
   }>[];
 }>;
 
@@ -148,6 +160,9 @@ export function fichaDeLaCuenta(
         ticketId: l.ticketId,
         ticket: l.ticket,
         medioDePago: l.medioDePago,
+        mediosDePago: l.mediosDePago,
+        cobroACuenta: l.cobroACuenta,
+        ingresoId: l.ingresoId,
       })),
     }),
   );

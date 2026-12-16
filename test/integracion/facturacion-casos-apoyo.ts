@@ -232,6 +232,7 @@ export function facturaManual(
     modoDePrecio: "IVA_INCLUIDO",
     receptor: consumidorFinal,
     renglones: [renglon("121.00", "1", "21")],
+    condicionDeVenta: ["CONTADO"],
     ...cambios,
   };
 }
@@ -250,6 +251,7 @@ export function notaManual(
     modoDePrecio: "IVA_INCLUIDO",
     renglones: [renglon("121.00", "1", "21")],
     motivo: "Devolución",
+    condicionDeVenta: ["CONTADO"],
     ...cambios,
   };
 }

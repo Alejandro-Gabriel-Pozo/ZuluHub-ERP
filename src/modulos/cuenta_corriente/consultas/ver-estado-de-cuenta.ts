@@ -22,6 +22,7 @@ import type {
   TicketDeUnMovimiento,
 } from "../casos-de-uso/puertos-de-exportacion";
 import {
+  esOrigenDeUnCobroACuenta,
   esOrigenDeUnaCobranza,
   esOrigenDeUnTicket,
   tipoDeMovimiento,
@@ -78,6 +79,12 @@ export type LineaDelEstadoDeCuenta = Readonly<{
   }> | null;
   /** El tipo de medio de pago de una cobranza con UN solo medio; `null` en el resto (o si pagó con varios). */
   medioDePago: string | null;
+  /** Todos los medios de la cobranza (de un ticket o a cuenta), en el orden del cobro; vacío si no es una cobranza o no se pudieron leer. T1b: «Cobranza · Efectivo + Transferencia». */
+  mediosDePago: readonly string[];
+  /** T1b: el movimiento nació de un cobro a cuenta (sin ticket): su origen es «Cobro a cuenta del {fecha}». */
+  cobroACuenta: boolean;
+  /** T1b-2b: el ingreso de dinero de Caja de un cobro a cuenta (lo que pide anularlo); `null` en el resto. */
+  ingresoId: string | null;
 }>;
 
 export type CargoPendienteDelEstadoDeCuenta = Readonly<{
@@ -206,6 +213,17 @@ export function armarVerEstadoDeCuenta(dependencias: DependenciasDeEstadoDeCuent
           apoyo === undefined
             ? new Map()
             : await apoyo.mediosDeCobranza(tx, empresa, idsDeCobranzas);
+        const idsDeCobrosACuenta = [
+          ...new Set(
+            lineas.filter((l) => esOrigenDeUnCobroACuenta(l.origenTipo)).map((l) => l.origenId),
+          ),
+        ];
+        const mediosACuenta: Awaited<
+          ReturnType<ApoyoDeLaExportacion<TxDeEstadoDeCuenta>["mediosDeLosCobrosACuenta"]>
+        > =
+          apoyo === undefined || idsDeCobrosACuenta.length === 0
+            ? new Map()
+            : await apoyo.mediosDeLosCobrosACuenta(tx, empresa, idsDeCobrosACuenta);
         const sucursales =
           apoyo === undefined
             ? new Map<string, string>()
@@ -250,6 +268,15 @@ export function armarVerEstadoDeCuenta(dependencias: DependenciasDeEstadoDeCuent
               const m = esOrigenDeUnaCobranza(l.origenTipo) ? medios.get(l.origenId) : undefined;
               return m?.length === 1 ? (m[0]?.tipoDeMedio ?? null) : null;
             })(),
+            mediosDePago: (
+              (esOrigenDeUnaCobranza(l.origenTipo)
+                ? medios.get(l.origenId)
+                : esOrigenDeUnCobroACuenta(l.origenTipo)
+                  ? mediosACuenta.get(l.origenId)
+                  : undefined) ?? []
+            ).map((x) => x.tipoDeMedio),
+            cobroACuenta: esOrigenDeUnCobroACuenta(l.origenTipo),
+            ingresoId: esOrigenDeUnCobroACuenta(l.origenTipo) ? l.origenId : null,
           })),
           cargosPendientes: pendientes.map((c) => ({
             asientoId: c.asientoId,

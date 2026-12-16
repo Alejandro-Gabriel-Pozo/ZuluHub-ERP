@@ -1,0 +1,33 @@
+import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
+import {
+  crearCasosDeCobranzaACuenta,
+  crearConsultasDeCobranzaACuenta,
+} from "../modulos/cuenta_corriente/publico";
+import type { Transacciones } from "../puertos/transacciones";
+import { crearCajaParaCuentaCorriente } from "./caja-para-cuenta-corriente";
+import type { TxDeApp } from "./conexiones";
+
+/**
+ * La cobranza a cuenta del cliente y su saldo a favor (T1b), armados sobre la transacción de la app: la cuenta corriente, el libro y Caja sobre la MISMA conexión, así el ingreso de dinero
+ * y los asientos van juntos o no va nada. La pantalla «Cobrar a cuenta» los usa por `cobranza-a-cuenta-web.ts`.
+ */
+export function crearCobranzaACuenta(
+  d: Readonly<{ transacciones: Transacciones<TxDeApp>; reglas: ReglasDeEmpresa }>,
+) {
+  return crearCasosDeCobranzaACuenta<TxDeApp>({
+    transacciones: d.transacciones,
+    reglas: d.reglas,
+    caja: crearCajaParaCuentaCorriente<TxDeApp>(),
+  });
+}
+
+/** Las lecturas de la hoja de «Cobrar a cuenta» (T1b-2a): la vista previa del reparto y el saldo a favor del cliente, cada una con SU acción. */
+export function crearConsultasDeLaCobranzaACuenta(
+  d: Readonly<{ transacciones: Transacciones<TxDeApp>; reglas: ReglasDeEmpresa }>,
+) {
+  return crearConsultasDeCobranzaACuenta<TxDeApp>({
+    transacciones: d.transacciones,
+    reglas: d.reglas,
+    caja: crearCajaParaCuentaCorriente<TxDeApp>(),
+  });
+}

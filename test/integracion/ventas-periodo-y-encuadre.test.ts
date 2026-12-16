@@ -642,6 +642,7 @@ describe.skipIf(base === null)(
           {
             ticketId,
             receptor: receptorConsumidorFinal(),
+            condicionDeVenta: ["CONTADO"],
             puntoDeVentaId: fe.pv,
             clave: randomUUID(),
           },

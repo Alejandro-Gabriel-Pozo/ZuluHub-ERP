@@ -65,6 +65,18 @@ describe.skipIf(base === null)("catálogo: la persistencia contra el esquema rea
         "0179_foto_de_producto.sql",
       ].map((archivo) => readFile(join(import.meta.dirname, "../../migraciones", archivo), "utf8")),
     );
+    // De 0181 (combos), solo el contenido: los disparadores de los sellos de la línea de la cuenta son de ventas (los traduce su prueba).
+    const combos = await readFile(
+      join(import.meta.dirname, "../../migraciones", "0181_combos.sql"),
+      "utf8",
+    );
+    migraciones.push(combos.split("-- Disparadores de los sellos de la línea")[0] ?? "");
+    // Y de 0189 (medidas de un plato del combo), lo mismo: el sello de la línea (M4) es de ventas.
+    const medidas = await readFile(
+      join(import.meta.dirname, "../../migraciones", "0189_medidas_de_un_plato_del_combo.sql"),
+      "utf8",
+    );
+    migraciones.push(medidas.split("-- C5 de 0181 + M4")[0] ?? "");
     const deDisparadores = migraciones.flatMap((sql) =>
       [...sql.matchAll(/CONSTRAINT = '(\w+)'/g)].map((m) => m[1] as string),
     );

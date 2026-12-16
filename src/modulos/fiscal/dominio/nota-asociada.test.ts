@@ -43,6 +43,7 @@ const sinAutorizar = (
 });
 
 const entrada = (cambios: Partial<EntradaDeNota> = {}): EntradaDeNota => ({
+  condicionDeVenta: ["CONTADO"],
   clase: "NOTA_CREDITO",
   motivo: "Devolución de mercadería",
   modoDePrecio: "IVA_INCLUIDO",

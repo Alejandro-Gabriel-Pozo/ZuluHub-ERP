@@ -30,7 +30,9 @@ const unaParte = (...escritos: [string, string][]) =>
 
 describe("el pedido", () => {
   it("anular el total: un renglón por alícuota con lo facturado en ella; «Anulación total de la factura …, IVA 21 %»", () => {
-    expect(armarElPedido({}, factura, anulacionTotal, "  Se facturó de más  ")).toEqual({
+    expect(
+      armarElPedido({}, factura, anulacionTotal, "  Se facturó de más  ", ["CONTADO"]),
+    ).toEqual({
       comprobanteAsociadoId: ID_FACTURA,
       puntoDeVentaId: null,
       concepto: "PRODUCTOS",
@@ -53,11 +55,12 @@ describe("el pedido", () => {
         },
       ],
       motivo: "Se facturó de más",
+      condicionDeVenta: ["CONTADO"],
     });
   });
 
   it("una parte con una sola alícuota: un solo renglón «Anulación parcial de la factura …»; el importe escrito es el precio", () => {
-    const pedido = armarElPedido({}, factura, unaParte(["10.5", "1500.5"]), "x");
+    const pedido = armarElPedido({}, factura, unaParte(["10.5", "1500.5"]), "x", ["CONTADO"]);
     expect(pedido.renglones).toEqual([
       {
         descripcion: "Anulación parcial de la factura 00001-00000123, IVA 10,5 %",
@@ -75,6 +78,7 @@ describe("el pedido", () => {
       factura,
       unaParte(["10.5", "40000.00"], ["21", "20000.00"], ["27", "5.00"]),
       "x",
+      ["CONTADO"],
     );
     expect(pedido.renglones.map((r) => [r.alicuota, r.precioUnitario])).toEqual([
       ["21", "20000.00"],
@@ -83,7 +87,7 @@ describe("el pedido", () => {
   });
 
   it("letra C: un solo renglón SIN alícuota (el servidor rechaza ALICUOTA_EN_LETRA_C) y sin «IVA» en la descripción", () => {
-    const total = armarElPedido({}, facturaC, anulacionTotal, "x");
+    const total = armarElPedido({}, facturaC, anulacionTotal, "x", ["CONTADO"]);
     expect(total.renglones).toEqual([
       {
         descripcion: "Anulación total de la factura 00002-00000045",
@@ -93,7 +97,7 @@ describe("el pedido", () => {
         alicuota: null,
       },
     ]);
-    const parcial = armarElPedido({}, facturaC, unaParte(["C", "1000"]), "x");
+    const parcial = armarElPedido({}, facturaC, unaParte(["C", "1000"]), "x", ["CONTADO"]);
     expect(parcial.renglones[0]).toMatchObject({
       descripcion: "Anulación parcial de la factura 00002-00000045",
       precioUnitario: "1000.00",
@@ -103,20 +107,20 @@ describe("el pedido", () => {
 
   it("una nota de débito se nombra «nota de débito» (D-70, D-74)", () => {
     const nd = conFactura({ tipo: "NOTA_DEBITO_B", numero: "00001-00000200" });
-    expect(armarElPedido({}, nd, anulacionTotal, "x").renglones[0]?.descripcion).toBe(
+    expect(armarElPedido({}, nd, anulacionTotal, "x", ["CONTADO"]).renglones[0]?.descripcion).toBe(
       "Anulación total de la nota de débito 00001-00000200, IVA 21 %",
     );
   });
 
   it("exento y no gravado: sin «IVA» en la descripción y con su código para el servidor", () => {
     const f = conFactura({ alicuotas: [{ alicuota: "EXENTO", total: "100.00" }] });
-    expect(armarElPedido({}, f, anulacionTotal, "x").renglones).toMatchObject([
+    expect(armarElPedido({}, f, anulacionTotal, "x", ["CONTADO"]).renglones).toMatchObject([
       { descripcion: "Anulación total de la factura 00001-00000123", alicuota: "EXENTO" },
     ]);
   });
 
   it("toda descripción tiene entre 1 y 200 caracteres", () => {
-    for (const r of armarElPedido({}, factura, anulacionTotal, "x").renglones) {
+    for (const r of armarElPedido({}, factura, anulacionTotal, "x", ["CONTADO"]).renglones) {
       expect(r.descripcion.length).toBeGreaterThan(0);
       expect(r.descripcion.length).toBeLessThanOrEqual(200);
     }
@@ -129,12 +133,14 @@ describe("el pedido", () => {
       conFactura({ concepto: "SERVICIOS", servicio }),
       anulacionTotal,
       "x",
+      ["CONTADO"],
     );
     expect(pedido).toMatchObject({ concepto: "SERVICIOS", servicio });
     expect(Object.keys(pedido).sort()).toEqual(
       [
         "comprobanteAsociadoId",
         "concepto",
+        "condicionDeVenta",
         "modoDePrecio",
         "motivo",
         "puntoDeVentaId",
@@ -145,7 +151,7 @@ describe("el pedido", () => {
   });
 
   it("nunca lleva un número: los importes son texto decimal", () => {
-    const pedido = armarElPedido({}, factura, unaParte(["21", "20000.5"]), "x");
+    const pedido = armarElPedido({}, factura, unaParte(["21", "20000.5"]), "x", ["CONTADO"]);
     for (const r of pedido.renglones) {
       expect(typeof r.precioUnitario).toBe("string");
       expect(typeof r.cantidad).toBe("string");
@@ -167,7 +173,10 @@ describe("el pedido contra el servidor real", () => {
     ["el total de una factura C", facturaC, anulacionTotal],
     ["una parte de una factura C", facturaC, unaParte(["C", "1234.56"])],
   ])("%s pasa la lectura de la acción", (_nombre, f, e) => {
-    const lectura = entradaDeNotaDeCredito({ ...armarElPedido({}, f, e, "Motivo"), clave: CLAVE });
+    const lectura = entradaDeNotaDeCredito({
+      ...armarElPedido({}, f, e, "Motivo", ["CONTADO"]),
+      clave: CLAVE,
+    });
     expect(lectura.ok).toBe(true);
   });
 
@@ -196,7 +205,7 @@ describe("el pedido contra el servidor real", () => {
           const texto = (centavos: number) =>
             `${Math.floor(centavos / 100)}.${String(centavos % 100).padStart(2, "0")}`;
           const e = unaParte(["21", texto(a)], ["10.5", texto(b)]);
-          const pedido = armarElPedido({}, factura, e, "x");
+          const pedido = armarElPedido({}, factura, e, "x", ["CONTADO"]);
           const calculo = calcular(pedido);
           const pantalla = calcularLaAnulacion(factura, e);
           expect(importeATexto(calculo.total)).toBe(pantalla.aAnular);
@@ -210,7 +219,9 @@ describe("el pedido contra el servidor real", () => {
   });
 
   it("letra C: el dominio acepta el renglón sin alícuota y no informa IVA", () => {
-    const calculo = calcular(armarElPedido({}, facturaC, unaParte(["C", "1234.56"]), "x"));
+    const calculo = calcular(
+      armarElPedido({}, facturaC, unaParte(["C", "1234.56"]), "x", ["CONTADO"]),
+    );
     expect(importeATexto(calculo.total)).toBe("1234.56");
     expect(calculo.desglose).toEqual([]);
   });

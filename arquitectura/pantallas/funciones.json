@@ -256,6 +256,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/opciones"
     },
+    "catalogo.crearConjunto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/promociones/nueva"
+    },
     "catalogo.crearFamilia": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/familias/nueva"
@@ -329,6 +333,10 @@
       "tramo": "Opciones: receta y ficha, pantallas: maqueta aprobada por el dueño y construcción en el tramo siguiente.",
       "vence": "2027-02-28"
     },
+    "catalogo.guardarConjunto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/promociones/[id]"
+    },
     "catalogo.guardarConsumoDeGrupo": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo"
@@ -369,6 +377,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos"
     },
+    "catalogo.listarPromociones": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/promociones"
+    },
     "catalogo.listarSeccionesDeCarta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
@@ -401,6 +413,10 @@
       "tramo": "Opciones: pantallas (servidor primero, pantalla de Libro encima).",
       "vence": "2027-02-28"
     },
+    "catalogo.pausarConjunto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/promociones"
+    },
     "catalogo.preciosDelProducto": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
@@ -411,6 +427,10 @@
     "catalogo.productosFueraDeLaCarta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/secciones/[id]"
+    },
+    "catalogo.reactivarConjunto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/promociones"
     },
     "catalogo.verPlatosDeLaCarta": {
       "estado": "CON_PANTALLA",
@@ -471,6 +491,10 @@
     "catalogo.verProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
+    },
+    "catalogo.verPromocion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/promociones/[id]"
     },
     "catalogo.vincularFichaDeOpcion": {
       "estado": "SOLO_SERVIDOR",
@@ -1175,6 +1199,14 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "cuenta_corriente.anularCobranzaACuenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/anular-cobranza/[ingresoId]"
+    },
+    "cuenta_corriente.aplicarSaldoAFavor": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/saldo-a-favor"
+    },
     "cuenta_corriente.cambiarCondicionesDeLaCuenta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente"
@@ -1192,6 +1224,14 @@
       "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
       "vence": "2027-02-26",
       "legada": true
+    },
+    "cuenta_corriente.cobrarACuenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta"
+    },
+    "cuenta_corriente.deshacerAplicacionDeSaldoAFavor": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/saldo-a-favor"
     },
     "cuenta_corriente.exportarCuentaCorriente": {
       "estado": "SOLO_SERVIDOR",
@@ -1216,9 +1256,17 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente"
     },
+    "cuenta_corriente.previsualizarCobranzaACuenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta"
+    },
     "cuenta_corriente.reactivarCuentaDelCliente": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente"
+    },
+    "cuenta_corriente.saldoAFavorDelCliente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta"
     },
     "cuenta_corriente.suspenderCuentaDelCliente": {
       "estado": "CON_PANTALLA",
@@ -1337,6 +1385,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/facturacion/comprobantes"
     },
+    "fiscal.diagnosticarActivacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion-fiscal/puntos-de-venta/[id]/activar"
+    },
     "fiscal.discriminaIvaAlEmitir": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/facturacion/comprobantes"
@@ -1439,6 +1491,10 @@
     "fiscal.resincronizarSerie": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/facturacion/comprobantes"
+    },
+    "fiscal.traerDesdeArca": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion-fiscal/puntos-de-venta/traer-desde-arca"
     },
     "fiscal.validarComprobante": {
       "estado": "CON_PANTALLA",
@@ -1858,6 +1914,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon"
     },
+    "salon.agregarPromocionAlPedido": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E8 combos, PR 4 (15/12/2026): vender una promoción en la mesa se construye en el servidor antes que la hoja de elecciones del salón (Padre: T10 cubre solo la venta rápida).",
+      "tramo": "E8: hoja de elecciones de la promoción en el salón, tramo aparte después de T10.",
+      "vence": "2027-03-10"
+    },
     "salon.anularItemEnviado": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/comandas"
@@ -2212,6 +2274,90 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/recetas"
     },
+    "tarifas.agregarPeriodo": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
+      "vence": "2027-03-10"
+    },
+    "tarifas.cargarFeriado": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
+      "vence": "2027-03-10"
+    },
+    "tarifas.cargarRegla": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
+      "vence": "2027-03-10"
+    },
+    "tarifas.cargarValores": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
+      "vence": "2027-03-10"
+    },
+    "tarifas.cotizar": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
+      "vence": "2027-03-10"
+    },
+    "tarifas.crearTarifa": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
+      "vence": "2027-03-10"
+    },
+    "tarifas.darDeBajaFeriado": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
+      "vence": "2027-03-10"
+    },
+    "tarifas.darDeBajaPeriodo": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
+      "vence": "2027-03-10"
+    },
+    "tarifas.editarTarifa": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
+      "vence": "2027-03-10"
+    },
+    "tarifas.listarFeriados": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
+      "vence": "2027-03-10"
+    },
+    "tarifas.listarTarifas": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
+      "vence": "2027-03-10"
+    },
+    "tarifas.pausarTarifa": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
+      "vence": "2027-03-10"
+    },
+    "tarifas.reactivarTarifa": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
+      "vence": "2027-03-10"
+    },
+    "tarifas.verTarifa": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
+      "vence": "2027-03-10"
+    },
     "ventas.abrirCuenta": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
@@ -2229,6 +2375,12 @@
       "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
       "vence": "2027-02-26",
       "legada": true
+    },
+    "ventas.agregarLineaDeConjunto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E8 combos, PR 3 (15/12/2026): vender una promoción se construye en el servidor antes que la hoja de elecciones; la pantalla va con maqueta, ficha e inventario de textos aprobados primero (Padre).",
+      "tramo": "E8-T10: hoja de elecciones al vender una promoción (venta rápida y salón).",
+      "vence": "2027-03-10"
     },
     "ventas.anulacionesDeLaJornada": {
       "estado": "SOLO_SERVIDOR",

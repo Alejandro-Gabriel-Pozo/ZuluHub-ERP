@@ -1,0 +1,7 @@
+{
+  "grupo": "composición (nueva promoción)",
+  "archivos": "src/composicion/promociones-web.ts,src/composicion/entradas-de-promocion.ts,src/composicion/entradas-de-estado-de-promocion.ts,src/composicion/errores-de-promocion.ts",
+  "minutos": 1,
+  "pruebas": "src/composicion/promociones-web.test.ts test/web/entradas-de-estado-de-promocion.test.ts src/composicion/errores-de-promocion.test.ts",
+  "nivel": "SERVIDOR"
+}

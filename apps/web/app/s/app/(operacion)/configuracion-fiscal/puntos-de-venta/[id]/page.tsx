@@ -8,6 +8,7 @@ import { DetalleDelPuntoDeVenta } from "../../../../../../../ui/plantillas/confi
 import { FormularioDePuntoDeVenta } from "../../../../../../../ui/plantillas/configuracion-fiscal/FormularioDePuntoDeVenta.cliente";
 import {
   RUTAS_DE_CONFIGURACION,
+  rutaDeActivarFacturacion,
   rutaDeUnPuntoDeVenta,
 } from "../../../../../../../ui/plantillas/configuracion-fiscal/lista-de-lo-que-falta";
 import { ConMigas } from "../../../../../../../ui/plantillas/configuracion-fiscal/MigasDeConfiguracion";
@@ -17,7 +18,6 @@ import {
   tituloDelPuntoDeVenta,
 } from "../../../../../../../ui/plantillas/configuracion-fiscal/modelo-de-puntos-de-venta";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
-import { cambiarAmbienteAccion } from "../../../../acciones-de-facturacion";
 import {
   activarPuntoDeVentaAccion,
   desactivarPuntoDeVentaAccion,
@@ -63,8 +63,8 @@ export default async function PaginaDeUnPuntoDeVenta({ params, searchParams }: P
               punto={{ id: punto.id, activo: punto.activo, version: punto.version }}
               activar={activarPuntoDeVentaAccion}
               desactivar={desactivarPuntoDeVentaAccion}
-              cambiarAmbiente={cambiarAmbienteAccion}
               rutaDeEdicion={`${rutaDeUnPuntoDeVenta(punto.id)}?editar=1`}
+              rutaDeActivacion={rutaDeActivarFacturacion(punto.id)}
               acciones={accionesDelPuntoDeVenta(acciones, punto)}
             />
           </ConMigas>,

@@ -4,7 +4,7 @@ import type { EmpresaNoOpera } from "../../../contexto/estados";
 import type { ImporteJson } from "../../../primitivas/dinero/importe";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { cajaParaVentas, ErrorAlCobrar } from "../../caja/publico";
-import type { ErrorDeCotizacion } from "../../catalogo/publico";
+import type { ErrorDeCotizacion, ErrorDeCotizarConjunto } from "../../catalogo/publico";
 import type { ErrorDeCuadre, ErrorAlDecidirCobrar, ErrorDeCobros } from "../dominio/cobranza";
 import type { ErrorDeJornadaNoAbierta } from "../../cierre/publico";
 import type {
@@ -35,6 +35,8 @@ export type ErrorDeVentas =
   | ErrorDeAlcance
   | ErrorDePersistencia
   | ErrorDeCotizacion
+  /** E8: los de la línea de un combo (elección incompleta o inválida, unidad no disponible, alícuotas distintas…). */
+  | ErrorDeCotizarConjunto
   | ErrorDeJornadaNoAbierta
   | ErrorDeCierre
   | ErrorDeAnularTicket

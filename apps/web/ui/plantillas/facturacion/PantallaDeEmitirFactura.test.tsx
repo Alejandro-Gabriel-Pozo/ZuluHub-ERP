@@ -12,6 +12,7 @@ import {
   llegarARevisar,
   PUNTO_1,
   PUNTO_2_PRUEBAS,
+  tildarLaCondicionSiHaceFalta,
 } from "../../pruebas/ayudas-de-emision";
 
 /**
@@ -64,8 +65,22 @@ describe("paso 1: cliente", () => {
       "3 Revisar",
     ]);
     expect(pasos[0]?.getAttribute("aria-current")).toBe("step");
-    // Sin documento no se pide número, nombre ni condición.
-    expect(document.body.querySelectorAll("input")).toHaveLength(0);
+    // Sin documento no se pide número, nombre ni condición; sí la condición de venta (DEC-FIS-045): las ocho casillas de RCEL, ninguna tildada.
+    expect(document.body.querySelectorAll('input:not([type="checkbox"])')).toHaveLength(0);
+    const casillas = Array.from(
+      document.body.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
+    );
+    expect(casillas.map((c) => c.closest("label")?.textContent?.trim())).toEqual([
+      "Contado",
+      "Tarjeta de Débito",
+      "Tarjeta de Crédito",
+      "Cuenta Corriente",
+      "Cheque",
+      "Transferencia Bancaria",
+      "Otra",
+      "Otros medios de pago electrónico",
+    ]);
+    expect(casillas.some((c) => c.checked)).toBe(false);
     await expect.element(boton("Siguiente")).toBeEnabled();
     await expect.element(boton("Volver")).not.toBeInTheDocument();
     await enLosDosAnchos();
@@ -141,12 +156,24 @@ describe("paso 1: cliente", () => {
     await expect.element(cuit).toHaveValue("29-012");
   });
 
+  it("sin tildar la condición de venta no se sigue: el grupo muestra el aviso aprobado y, al tildar, se va (DEC-FIS-045)", async () => {
+    await render(enArmazon());
+    await userEvent.click(boton("Siguiente"));
+    await expect.element(page.getByText("Revisá los datos marcados.")).toBeVisible();
+    await expect.element(page.getByRole("region", { name: "Renglones" })).not.toBeInTheDocument();
+    await userEvent.click(page.getByRole("checkbox", { name: "Cheque" }));
+    await expect.element(page.getByText("Revisá los datos marcados.")).not.toBeInTheDocument();
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+    await userEvent.click(boton("Siguiente"));
+    await expect.element(page.getByRole("region", { name: "Renglones" })).toBeVisible();
+  });
+
   it("volver a «Consumidor final» esconde los campos", async () => {
     await render(enArmazon());
     await userEvent.selectOptions(campo("Documento"), "DNI");
     await expect.element(campo("DNI")).toBeVisible();
     await userEvent.selectOptions(campo("Documento"), "SIN_IDENTIFICAR");
-    expect(document.body.querySelectorAll("input")).toHaveLength(0);
+    expect(document.body.querySelectorAll('input:not([type="checkbox"])')).toHaveLength(0);
   });
 });
 
@@ -298,6 +325,7 @@ describe("navegar entre pasos", () => {
     await alPaso2();
     expect(document.activeElement?.getAttribute("aria-label")).toBe("Renglones");
     await escribirRenglon(1, { descripcion: "Café", precio: "1000", iva: "21" });
+    await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     await expect.element(page.getByText("Revisá y emití")).toBeVisible();
     expect(document.activeElement?.getAttribute("aria-label")).toBe("Revisar");
@@ -315,8 +343,12 @@ describe("navegar entre pasos", () => {
   it("todo se hace con el teclado: Tab llega a cada control, Enter avanza y retrocede", async () => {
     await render(enArmazon());
     const siguiente = boton("Siguiente").element() as HTMLElement;
-    // En el paso 1 sin documento hay un solo campo y después, «Siguiente».
+    // En el paso 1 sin documento hay un solo campo, las ocho casillas de la condición de venta (se tilda «Contado» con la barra) y después, «Siguiente».
     (campo("Documento").element() as HTMLElement).focus();
+    await userEvent.tab();
+    expect(document.activeElement?.closest("label")?.textContent?.trim()).toBe("Contado");
+    await userEvent.keyboard(" ");
+    for (let i = 0; i < 7; i += 1) await userEvent.tab();
     await userEvent.tab();
     expect(document.activeElement).toBe(siguiente);
     await userEvent.keyboard("{Enter}");

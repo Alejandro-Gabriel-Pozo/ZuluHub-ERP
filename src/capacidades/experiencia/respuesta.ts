@@ -1,4 +1,5 @@
 import type { EmpresaNoOpera } from "../../contexto/estados";
+import { PARAMETROS_QUE_SON_POSICION, esPosicionPublica } from "./parametros-enteros";
 import { precioDeVentaDesdeTexto } from "../../primitivas/dinero/precio-de-venta";
 import type { MotivoDeRechazo } from "../permisos/guard";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
@@ -286,8 +287,11 @@ function esFechaPublica(valor: unknown): valor is string {
   return real.getUTCFullYear() === anio && real.getUTCDate() === dia;
 }
 
-const esParametroValido = (nombre: string, valor: unknown): valor is string =>
-  PARAMETROS_QUE_SON_FECHA.includes(nombre) ? esFechaPublica(valor) : esImporteValido(valor);
+function esParametroValido(nombre: string, valor: unknown): valor is string {
+  if (PARAMETROS_QUE_SON_FECHA.includes(nombre)) return esFechaPublica(valor);
+  if (PARAMETROS_QUE_SON_POSICION.includes(nombre)) return esPosicionPublica(valor);
+  return esImporteValido(valor);
+}
 
 /** De lo que trae el error, solo los parámetros que el código declara y que tienen forma de decimal. */
 function parametrosDe(codigo: CodigoPublico, crudo: unknown): Record<string, string> | undefined {

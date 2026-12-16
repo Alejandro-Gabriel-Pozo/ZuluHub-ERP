@@ -437,6 +437,242 @@
       "decision": "DEC-CAT-048"
     }
   },
+  "catalogo.promocion.menu": {
+    "porDefecto": "Promociones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        "nombre": "textosDePromocion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-056"
+    }
+  },
+  "catalogo.promocion.titulo": {
+    "porDefecto": "Nueva promoción",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        "nombre": "textosDePromocion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-061"
+    }
+  },
+  "catalogo.promocion.que_lleva": {
+    "porDefecto": "Qué lleva",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        "nombre": "textosDePromocion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-061"
+    }
+  },
+  "catalogo.promocion.precio": {
+    "porDefecto": "Precio",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        "nombre": "textosDePromocion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-061"
+    }
+  },
+  "catalogo.promocion.cantidad": {
+    "porDefecto": "Cantidad",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        "nombre": "textosDePromocion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-061"
+    }
+  },
+  "catalogo.promocion.guardar_version": {
+    "porDefecto": "Guardar versión",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        "nombre": "textosDePromocion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-061"
+    }
+  },
+  "catalogo.promocion.asi_queda": {
+    "porDefecto": "Así queda",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        "nombre": "textosDePromocion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-061"
+    }
+  },
+  "catalogo.promocion.toda_la_seccion": {
+    "porDefecto": "Toda la sección",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        "nombre": "textosDePromocion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-061"
+    }
+  },
+  "catalogo.promocion.elige_uno": {
+    "porDefecto": "Elige uno",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        "nombre": "textosDePromocion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-061"
+    }
+  },
+  "catalogo.promocion.van_todos": {
+    "porDefecto": "Van todos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        "nombre": "textosDePromocion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-061"
+    }
+  },
+  "catalogo.promocion.n_de_m": {
+    "porDefecto": "{n} de {m}",
+    "marcadores": ["n", "m"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        "nombre": "textosDePromocion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-061"
+    }
+  },
+  "catalogo.promocion.elige_el_cliente": {
+    "porDefecto": "Elige el cliente: {medidas}",
+    "marcadores": ["medidas"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        "nombre": "textosDePromocion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-061"
+    }
+  },
+  "catalogo.promocion.lugares": {
+    "porDefecto": "Lugares",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/modelo-de-lista-de-promociones.ts",
+        "nombre": "textosDeLaListaDePromociones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-063"
+    }
+  },
+  "catalogo.promocion.vacia": {
+    "porDefecto": "Todavía no hay promociones.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/modelo-de-lista-de-promociones.ts",
+        "nombre": "textosDeLaListaDePromociones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-063"
+    }
+  },
+  "catalogo.promocion.error_plato": {
+    "porDefecto": "«{plato}» no se puede usar en «{lugar}».",
+    "marcadores": ["lugar", "plato"],
+    "largoMaximo": 160,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-064"
+    }
+  },
+  "catalogo.promocion.error_lugar": {
+    "porDefecto": "«{lugar}» no está completo.",
+    "marcadores": ["lugar"],
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-064"
+    }
+  },
+  "catalogo.promocion.error_desactualizada": {
+    "porDefecto": "Otra persona guardó esta promoción antes. Volvé a abrirla para ver los cambios.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-064"
+    }
+  },
+  "catalogo.promocion.lugar_a_elegir": {
+    "porDefecto": "Lugar a elegir",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        "nombre": "textosDePromocion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-063"
+    }
+  },
+  "catalogo.promocion.agregar_lugar_a_elegir": {
+    "porDefecto": "Agregar lugar a elegir",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        "nombre": "textosDePromocion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-063"
+    }
+  },
   "catalogo.lista.titulo": {
     "porDefecto": "Productos"
   },

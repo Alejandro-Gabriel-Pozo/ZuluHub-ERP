@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import { aRespuestaDeExcepcion } from "../../../src/composicion/a-respuesta";
+import { logoDeImpresion } from "../../../src/composicion/logo-de-impresion";
 import {
   cambiarAmbienteDePuntoDeVenta,
   clavesDeLaValidacionInicial,
@@ -18,12 +19,14 @@ import {
   type DependenciasDeFacturacionWeb,
   type DetalleParaLaPantalla,
 } from "../../../src/composicion/facturacion-web";
+import { diagnosticarActivacion } from "../../../src/composicion/activar-facturacion-web";
 import {
   discriminaIvaAlEmitir,
   listarPuntosDeVentaParaEmitir,
   type DiscriminaIvaParaLaPantalla,
   type PuntosDeVentaParaEmitirEnLaPantalla,
 } from "../../../src/composicion/lecturas-para-emitir-web";
+import { traerDesdeArca } from "../../../src/composicion/traer-desde-arca-web";
 import {
   verModeloDeImpresion,
   type ModeloDeImpresionParaLaPantalla,
@@ -77,6 +80,15 @@ const dependencias: DependenciasDeFacturacionWeb = {
   casosDeUso: web.casosDeUsoDeFacturacion,
   consultas: web.consultasDeFacturacion,
   respuesta: dependenciasDeSesion.respuesta,
+  // El logo de la hoja impresa: el traedor seguro y la memoria de logos de la carta (una sola de cada una por instancia).
+  logoDeImpresion: (empresa, logoUrl) =>
+    logoUrl === null
+      ? Promise.resolve(null)
+      : logoDeImpresion(
+          { traedor: web.imagenesExternas(), memoria: web.memoriaDeLogos() },
+          empresa,
+          logoUrl,
+        ),
 };
 
 /** Pide el intento inmediato de un comprobante recién emitido, sin esperar ni cambiar lo que ve la persona. Exportada: facturar un ticket emite igual. */
@@ -125,6 +137,22 @@ export function resincronizarLaSerie(entrada: unknown) {
 
 export function cambiarElAmbiente(entrada: unknown) {
   return conLaEmpresa((contexto) => cambiarAmbienteDePuntoDeVenta(dependencias, contexto, entrada));
+}
+
+/**
+ * «Traer desde ARCA» (DEC-FIS-050): los puntos de venta de ARCA que el emisor no tiene todavía, solo lectura. La corre la página del servidor al abrirse; el
+ * `emisorId` sale del estado de la configuración fiscal y el servidor valida permiso y empresa.
+ */
+export function traerLosPuntosDeVentaDeArca(contexto: ContextoOperativo, entrada: unknown) {
+  return traerDesdeArca(dependencias, contexto, entrada);
+}
+
+/**
+ * «Activar facturación» (DEC-FIS-049): los tres pasos de un punto de venta de pruebas, solo lectura. La corre la página del servidor al
+ * abrirse (no una acción del navegador): el id del punto de venta sale de la dirección y el servidor valida permiso y empresa.
+ */
+export function diagnosticarLaActivacion(contexto: ContextoOperativo, entrada: unknown) {
+  return diagnosticarActivacion(dependencias, contexto, entrada);
 }
 
 /**

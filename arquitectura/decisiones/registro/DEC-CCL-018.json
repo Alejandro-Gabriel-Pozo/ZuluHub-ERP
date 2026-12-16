@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-018",
+  "fecha": "2026-12-15",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "T1b-2b: «Deshacer» vive en la pantalla de aplicar saldo a favor; la aplicación no entra al estado de cuenta; «Anular cobranza» va en toda fila de cobro a cuenta y decide el servidor.",
+  "que_cambia": "Cambia la ubicación de dos controles respecto de la maqueta T1b-2 (B y D) y que el enlace de anular se ve aunque falte el permiso (el formulario lo apaga). Revertir: mover «Deshacer» a la ficha y sumar la fila de la aplicación.",
+  "donde": "Orquestador, 15/12/2026, por la delegación de la fila 174 de decisiones-del-dueno-2026-11.md (puntos 2 y 3 de #951); ficha-de-cuenta-corriente.ts; PantallaDeSaldoAFavor.cliente.tsx; modelo-de-cuenta-corriente.ts"
+}

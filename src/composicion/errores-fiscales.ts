@@ -7,6 +7,7 @@ import type { EmpresaNoOpera } from "../contexto/estados";
 import type {
   ErrorAlActivarPuntoDeVenta,
   ErrorAlCambiarAmbiente,
+  ErrorAlDiagnosticarActivacion,
   ErrorAlConfirmarDatosFiscales,
   ErrorAlCrearPuntoDeVenta,
   ErrorAlDescartarComprobante,
@@ -24,7 +25,7 @@ import type { ErrorDePersistencia } from "../puertos/transacciones";
 import { aRespuesta, type DependenciasDeRespuesta } from "./a-respuesta";
 import { CAMPOS_DE_IIBB, ERRORES_DE_IIBB } from "./errores-fiscales-de-ingresos-brutos";
 import { ERRORES_AL_PASAR_A_PRODUCCION, codigoDeErrorConCodigo } from "./errores-fiscales-de-arca";
-import { campoDelReceptor } from "./errores-fiscales-del-receptor";
+import { campoDeError } from "./errores-fiscales-campos";
 import { ERRORES_DE_IMPRESION, type ErrorAlLeerComprobantes } from "./errores-fiscales-de-lectura";
 import {
   ERRORES_DE_CERTIFICADO,
@@ -67,6 +68,7 @@ type ErrorDeNegocioFiscal = Exclude<
   | ErrorAlReintentarComprobante
   | ErrorAlResincronizarSerie
   | ErrorAlCambiarAmbiente
+  | ErrorAlDiagnosticarActivacion
   | ErrorAlLeerComprobantes
   // La configuración fiscal (D-43): datos fiscales, puntos de venta y las consultas de esas pantallas (`EMISOR_NO_ENCONTRADO`).
   | ErrorAlGuardarElBorrador
@@ -95,6 +97,9 @@ export const FISCAL_POR_ERROR_DE_TEXTO: Readonly<
   CLAVE_INVALIDA: "FISCAL_PEDIDO_SIN_IDENTIFICAR",
   CLAVE_REUTILIZADA: "FISCAL_PEDIDO_REPETIDO",
   PUNTO_DE_VENTA_NO_ENCONTRADO: "FISCAL_PUNTO_DE_VENTA_NO_ENCONTRADO",
+  // «Activar facturación» (DEC-FIS-049) de un punto de venta que ya está en producción: no hay nada que activar; se reutiliza el texto aprobado de
+  // «no vuelve a pruebas» (interfaz sobria: sin texto nuevo). La página ni llega acá: manda al detalle.
+  PUNTO_DE_VENTA_YA_EN_PRODUCCION: "FISCAL_AMBIENTE_NO_VUELVE",
   PUNTO_DE_VENTA_INACTIVO: "FISCAL_PUNTO_DE_VENTA_INACTIVO",
   EMISOR_INACTIVO: "FISCAL_EMISOR_INACTIVO",
   SIN_DATOS_FISCALES_VIGENTES: "FISCAL_SIN_DATOS_FISCALES",
@@ -235,6 +240,7 @@ export const FISCAL_POR_ERROR_CON_CODIGO: Readonly<Record<ErrorConCodigo["codigo
     FALTA_ALICUOTA: "FISCAL_FALTA_ALICUOTA",
     MODO_DE_PRECIO_INVALIDO_PARA_C: "FISCAL_MODO_DE_PRECIO_INVALIDO_PARA_C",
     FECHAS_DE_SERVICIO_INVALIDAS: "FISCAL_FECHAS_DE_SERVICIO_INVALIDAS",
+    CONDICION_DE_VENTA_INVALIDA: "FISCAL_DATOS_INVALIDOS", // DEC-FIS-045: sin texto propio (interfaz sobria)
     TOTAL_FUERA_DE_RANGO: "FISCAL_TOTAL_FUERA_DE_RANGO",
     ASOCIADO_NO_AUTORIZADO: "FISCAL_ASOCIADO_NO_AUTORIZADO",
     ASOCIADO_DE_OTRA_EMPRESA: "FISCAL_COMPROBANTE_NO_ENCONTRADO",
@@ -251,45 +257,8 @@ export const FISCAL_POR_ERROR_CON_CODIGO: Readonly<Record<ErrorConCodigo["codigo
     DATOS_FISCALES_INCOMPLETOS: "FISCAL_CONFIGURACION_DATOS_INVALIDOS",
   };
 
-/** El campo del formulario de cada dato obligatorio de los datos fiscales (el domicilio es un bloque entero). */
-const CAMPO_DE_OBLIGATORIO: Readonly<Record<string, string>> = {
-  razonSocial: "razonSocial",
-  condicionIva: "condicionIva",
-  domicilioFiscalId: "domicilio",
-  inicioActividades: "inicioActividades",
-  ingresosBrutos: "ingresosBrutos",
-};
-
 const esObjeto = (x: unknown): x is Readonly<Record<string, unknown>> =>
   typeof x === "object" && x !== null;
-
-/** Una posición base cero se muestra base uno (`renglon1`): el campo es un nombre de formulario, nunca texto libre. */
-const campoDeRenglon = (posicion: unknown, campo: string): string | undefined =>
-  typeof posicion === "number" && Number.isInteger(posicion) && posicion >= 0
-    ? `renglon${posicion + 1}.${campo}`
-    : undefined;
-
-function campoDeError(error: Readonly<Record<string, unknown>>): string | undefined {
-  switch (error["codigo"]) {
-    case "RENGLON_INVALIDO":
-      return typeof error["campo"] === "string"
-        ? campoDeRenglon(error["posicion"], error["campo"])
-        : undefined;
-    case "ALICUOTA_EN_LETRA_C":
-    case "FALTA_ALICUOTA":
-      return campoDeRenglon(error["posicion"], "alicuota");
-    case "MOTIVO_INVALIDO":
-      return "motivo";
-    case "DATOS_FISCALES_INCOMPLETOS": {
-      const primero: unknown = Array.isArray(error["faltantes"])
-        ? error["faltantes"][0]
-        : undefined;
-      return typeof primero === "string" ? (CAMPO_DE_OBLIGATORIO[primero] ?? undefined) : undefined;
-    }
-    default:
-      return campoDelReceptor(error);
-  }
-}
 
 /**
  * El error tal como lo entiende `aRespuesta`: un error de negocio de fiscal pasa a `{ codigo: FISCAL_*, campo? }`, y

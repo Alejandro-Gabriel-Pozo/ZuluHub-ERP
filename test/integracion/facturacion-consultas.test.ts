@@ -1474,6 +1474,7 @@ describe.skipIf(base === null)("facturación F6: las consultas del facturador", 
           // 0022: la base congeló el nombre con que se creó la sucursal del escenario.
           sucursalNombre: "Casa central",
           servicio: c.servicio,
+          condicionDeVenta: c.condicionDeVenta,
         },
         MARCA_UNO,
       );

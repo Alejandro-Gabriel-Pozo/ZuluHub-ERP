@@ -35,6 +35,7 @@ import {
   DECLARACIONES_DE_CONSULTAS_DE_CLIENTES,
 } from "../../src/modulos/clientes/publico";
 import {
+  DECLARACIONES_DE_COBRANZA_A_CUENTA,
   DECLARACIONES_DE_CONSULTAS_DE_CUENTA_CORRIENTE,
   DECLARACIONES_DE_CUENTA_CORRIENTE,
 } from "../../src/modulos/cuenta_corriente/publico";
@@ -46,6 +47,10 @@ import {
   DECLARACIONES_DE_CONSULTAS_DE_RESERVAS,
   DECLARACIONES_DE_RESERVAS,
 } from "../../src/modulos/reservas/publico";
+import {
+  DECLARACIONES_DE_CONSULTAS_DE_TARIFAS,
+  DECLARACIONES_DE_TARIFAS,
+} from "../../src/modulos/tarifas/publico";
 import {
   DECLARACIONES_DE_COMPRAS,
   DECLARACIONES_DE_CONSULTAS_DE_COMPRAS,
@@ -349,6 +354,7 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
     "modulos/cuenta_corriente": accionesDe(
       DECLARACIONES_DE_CUENTA_CORRIENTE,
       DECLARACIONES_DE_CONSULTAS_DE_CUENTA_CORRIENTE,
+      DECLARACIONES_DE_COBRANZA_A_CUENTA,
     ),
     "modulos/fiscal": accionesDe(
       DECLARACIONES_DE_FISCAL,
@@ -365,6 +371,7 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       DECLARACIONES_DE_RESERVAS,
       DECLARACIONES_DE_CONSULTAS_DE_RESERVAS,
     ),
+    "modulos/tarifas": accionesDe(DECLARACIONES_DE_TARIFAS, DECLARACIONES_DE_CONSULTAS_DE_TARIFAS),
   };
 
   it("identidad exige las acciones de usuarios, de gerencia y de roles propios (casos de uso y consultas)", () => {
@@ -421,8 +428,8 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       "comprobantes.reintentar",
       "series.resincronizar",
       "puntos_de_venta.cambiar_ambiente",
-      "datos_fiscales.confirmar",
       "puntos_de_venta.crear",
+      "datos_fiscales.confirmar",
       "puntos_de_venta.activar",
       "puntos_de_venta.desactivar",
       "emisores.confirmar_regla",

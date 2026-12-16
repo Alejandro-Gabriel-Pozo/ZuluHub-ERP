@@ -13,7 +13,7 @@ const lista = (ids: readonly string[]): RawBuilder<unknown> =>
   ids.length === 0 ? sql`'{}'::uuid[]` : sql`${[...ids]}::uuid[]`;
 
 /** Verdadero cuando la imputación vigente de un gasto `c` NO cae toda en `ids` (hay una fila sin sucursal o de una sucursal ajena). */
-export function imputacionVigenteFueraDelAlcance(ids: readonly string[]): RawBuilder<boolean> {
+function imputacionVigenteFueraDelAlcance(ids: readonly string[]): RawBuilder<boolean> {
   return sql<boolean>`exists (
     select 1 from (
       select ia.sucursal_id from imputacion_de_ajuste ia
@@ -25,6 +25,22 @@ export function imputacionVigenteFueraDelAlcance(ids: readonly string[]): RawBui
          and not exists (select 1 from ajuste_de_imputacion a where a.empresa_id = c.empresa_id and a.comprobante_id = c.id)
     ) v
     where v.sucursal_id is null or v.sucursal_id <> all(${lista(ids)})
+  )`;
+}
+
+/** Verdadero cuando la imputación vigente de un gasto `c` toca AL MENOS UNA sucursal de `ids` (la regla de VER, DEC-COM-177; misma que `alcanzaParaVerElGasto`). Las filas «sin sucursal» no cuentan. */
+export function imputacionVigenteTocaElAlcance(ids: readonly string[]): RawBuilder<boolean> {
+  return sql<boolean>`exists (
+    select 1 from (
+      select ia.sucursal_id from imputacion_de_ajuste ia
+       where ia.empresa_id = c.empresa_id and ia.comprobante_id = c.id
+         and ia.ajuste_numero = (select max(a.numero) from ajuste_de_imputacion a where a.empresa_id = c.empresa_id and a.comprobante_id = c.id)
+      union all
+      select i.sucursal_id from imputacion_de_comprobante i
+       where i.empresa_id = c.empresa_id and i.comprobante_id = c.id
+         and not exists (select 1 from ajuste_de_imputacion a where a.empresa_id = c.empresa_id and a.comprobante_id = c.id)
+    ) v
+    where v.sucursal_id = any(${lista(ids)})
   )`;
 }
 

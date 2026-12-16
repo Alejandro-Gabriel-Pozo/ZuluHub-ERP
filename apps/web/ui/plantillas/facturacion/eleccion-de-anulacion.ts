@@ -26,6 +26,8 @@ export type FacturaParaAnular = Readonly<{
   /** Lo hereda la nota (período de un servicio incluido): el servidor lo valida. */
   concepto: string;
   servicio: Readonly<{ desde: string; hasta: string; vencimientoDePago: string }> | null;
+  /** La de la factura (DEC-FIS-045): la pantalla la precarga en la nota y la persona la ve antes de confirmar; `null` si es anterior a 0188. */
+  condicionDeVenta: readonly string[] | null;
   importes: Readonly<{ total: string }>;
   /** Lo facturado en cada alícuota (vacío en la letra C, que no informa alícuotas a ARCA). */
   alicuotas: readonly Readonly<{ alicuota: string; total: string }>[];
@@ -52,6 +54,7 @@ export function aFacturaParaAnular(f: FacturaParaAnular): FacturaParaAnular {
             hasta: f.servicio.hasta,
             vencimientoDePago: f.servicio.vencimientoDePago,
           },
+    condicionDeVenta: f.condicionDeVenta === null ? null : [...f.condicionDeVenta],
     importes: { total: f.importes.total },
     alicuotas: f.alicuotas.map((a) => ({ alicuota: a.alicuota, total: a.total })),
     receptor: {

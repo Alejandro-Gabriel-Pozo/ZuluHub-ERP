@@ -205,6 +205,7 @@ describe("la factura que viaja al navegador", () => {
         "acreditado",
         "alicuotas",
         "concepto",
+        "condicionDeVenta",
         "estado",
         "id",
         "importes",

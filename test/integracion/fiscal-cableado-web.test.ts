@@ -67,6 +67,7 @@ const facturaCruda = (e: Pick<EscenarioDeCasos, "pv">, cambios: Record<string, u
   concepto: "PRODUCTOS",
   servicio: null,
   modoDePrecio: "IVA_INCLUIDO",
+  condicionDeVenta: ["CONTADO"],
   receptor: {
     nombre: null,
     documento: { tipo: "SIN_IDENTIFICAR" },
@@ -265,6 +266,7 @@ describe.skipIf(base === null)("cableado fiscal: la web y la cola con la composi
         concepto: "PRODUCTOS",
         servicio: null,
         modoDePrecio: "IVA_INCLUIDO",
+        condicionDeVenta: ["CONTADO"],
         renglones: [
           {
             descripcion: "Devolución",
@@ -313,6 +315,7 @@ describe.skipIf(base === null)("cableado fiscal: la web y la cola con la composi
         concepto: "PRODUCTOS",
         servicio: null,
         modoDePrecio: "IVA_INCLUIDO",
+        condicionDeVenta: ["CONTADO"],
         renglones: [
           {
             descripcion: "Devolución",

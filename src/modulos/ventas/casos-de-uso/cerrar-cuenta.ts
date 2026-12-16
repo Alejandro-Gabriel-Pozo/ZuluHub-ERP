@@ -15,7 +15,12 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { confirmacionesDesdeTexto, decidirCierre } from "../dominio/decisiones";
 import { cuentaId, ejemplarId, type EjemplarId, type TicketId } from "../dominio/identificadores";
 import { numeroDeCorreccion } from "../dominio/rotulo";
-import { renglonesParaStock } from "../dominio/stock-de-la-venta";
+import {
+  conPosicionesUnicas,
+  lineasParaStockDe,
+  renglonesParaStock,
+  unidadesParaStock,
+} from "../dominio/stock-de-la-venta";
 import type { EstadoDeTicket } from "../dominio/estados";
 import type { Linea } from "../persistencia/modelo-de-cuentas";
 import type { Ticket } from "../persistencia/repositorio-de-tickets";
@@ -117,27 +122,25 @@ async function descontarStock(
 ): Promise<R<null>> {
   const marcadas = datos.vigentes.filter((l) => l.controlaStock);
   if (stock === undefined || marcadas.length === 0) return ok(null);
+  // E8 §3.5: la línea de un combo va a stock como sus unidades selladas (nunca el combo).
+  const combos = await tx.lineasDeConjunto.deLasLineas(
+    contexto.empresaId,
+    marcadas.map((l) => l.id),
+  );
+  const paraStock = conPosicionesUnicas(
+    marcadas.flatMap((l) => lineasParaStockDe(l, unidadesParaStock(combos.get(l.id)))),
+  );
   const hoy = await stock.controla(
     tx,
     contexto,
-    [...new Set(marcadas.map((l) => l.productoId))],
+    [...new Set(paraStock.map((l) => l.productoId))],
     datos.sucursalId,
   );
-  const aDescontar = marcadas.filter((l) => hoy.get(l.productoId)?.controla === true);
+  const aDescontar = paraStock.filter((l) => hoy.get(l.productoId)?.controla === true);
   if (aDescontar.length === 0) return ok(null);
   const deposito = await stock.depositoDeVenta(tx, contexto, datos.sucursalId);
   if (deposito === null) return err("STOCK_SIN_DEPOSITO_DE_VENTA");
-  const renglones = renglonesParaStock(
-    aDescontar.map((l) => ({
-      posicion: l.posicion,
-      productoId: l.productoId,
-      cantidad: l.cantidad,
-      unidadDeVenta: l.unidadDeVenta,
-      varianteOpcionId: l.varianteOpcionId,
-      varianteVersionDeOpcionId: l.varianteVersionDeOpcionId,
-      opciones: l.opciones,
-    })),
-  );
+  const renglones = renglonesParaStock(aDescontar);
   if (!renglones.ok) return err("INVARIANTE_DE_VENTAS");
   const salida = await stock.registrarSalidaEnTx(tx, contexto, {
     origen: { tipo: "EJEMPLAR_DE_TICKET", id: datos.ejemplarId },

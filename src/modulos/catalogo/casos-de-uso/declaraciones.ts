@@ -1,4 +1,5 @@
 import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
+import { DECLARACIONES_DE_CONJUNTOS } from "./declaraciones-de-conjuntos";
 import { DECLARACIONES_DE_FAMILIAS } from "./declaraciones-de-familias";
 
 const ARCHIVO = "test/integracion/catalogo-casos-de-uso.test.ts";
@@ -288,4 +289,5 @@ export const DECLARACIONES = {
     },
   },
   ...DECLARACIONES_DE_FAMILIAS,
+  ...DECLARACIONES_DE_CONJUNTOS,
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;

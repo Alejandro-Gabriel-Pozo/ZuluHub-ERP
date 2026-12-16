@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-054",
+  "fecha": "2026-12-14",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La versión de un combo declara cuántos lugares, platos de lista y opciones predefinidas trae y no se completa después; la medida fijada es una columna del plato de lista.",
+  "que_cambia": "Lo vendido conserva su versión exacta. SUPUESTO: hasta 20 lugares por combo, 50 platos por lista y 20 opciones predefinidas por plato (la cantidad por lugar, 1 a 9, es de E8). Subir un tope es una migración chica.",
+  "donde": "E8 §3.1 y §11.3 (repositorio de documentos), aceptada por Padre el 14/12/2026 en el paso 0 de combos; migraciones/0181_combos.sql (C2 a C4)"
+}

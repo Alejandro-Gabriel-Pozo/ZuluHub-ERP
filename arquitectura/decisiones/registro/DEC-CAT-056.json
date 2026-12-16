@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-056",
+  "fecha": "2026-12-14",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Lo que el cliente y el personal ven de un combo se llama «Promoción» / «Promociones» (menú, títulos, botones, mensajes, fichas y PDF); en el código y la base sigue CONJUNTO o combo.",
+  "que_cambia": "Los textos de combos.html («Combos», «Nuevo combo») pasan a «Promociones», «Nueva promoción» en el inventario de textos de las pantallas (T10). No se renombra nada interno ni la migración 0181.",
+  "donde": "Dueño, 14/12/2026, vía Padre: «Combos o promociones, ponele como vos quieras al nombre. Para mí son promociones... si pongo uno de esos combos... en la carta, van a ir con la sección promociones. Promos.»"
+}

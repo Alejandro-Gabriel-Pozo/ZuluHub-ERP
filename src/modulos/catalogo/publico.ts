@@ -6,6 +6,14 @@ export { DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_CATALOGO } 
 export { crearCasosDeUsoDeCatalogo, type CasosDeUsoDeCatalogo } from "./casos-de-uso/casos-de-uso";
 export { crearConsultasDeCatalogo, type ConsultasDeCatalogo } from "./consultas/consultas";
 export type { GrupoDeVistaPrevia } from "./consultas/consultas-de-copia-de-opciones";
+export type {
+  EntradaDeListarPromociones,
+  LugarDeLaPromocion,
+  PaginaDePromociones,
+  PlatoDeLaPromocion,
+  PromocionDeLaLista,
+  PromocionParaVer,
+} from "./consultas/consultas-de-promociones";
 export type { PresentacionesDelProducto } from "./consultas/consultas-de-presentaciones";
 export type {
   EstadoDeProducto,
@@ -31,6 +39,16 @@ export {
   type CotizacionParaVender,
   type EntradaDeCotizarParaVender,
 } from "./casos-de-uso/cotizar-para-vender";
+// E8 §3.4: la línea de un combo (promoción) se fija con este puerto, no con `cotizarParaVender`.
+export {
+  cotizarConjunto,
+  type CotizacionDeConjunto,
+  type EntradaDeCotizarConjunto,
+  type ErrorDeCotizarConjunto,
+  type UnidadCotizada,
+} from "./casos-de-uso/cotizar-conjunto";
+export { eleccionesDeUnaLineaSellada } from "./dominio/eleccion-de-conjunto";
+export { huellaDeLineaDeConjunto } from "./dominio/huella-de-conjunto";
 // Cuántos productos saldrían en la carta de una sucursal: es del catálogo (lee sus repositorios) y lo usan tanto su propia consulta como `guardarCartaPublica`, del módulo carta.
 export {
   visibilidadDeLaCarta,
@@ -174,6 +192,10 @@ export {
   type SeccionDeCarta,
 } from "./persistencia/repositorio-de-productos";
 export {
+  crearRepositorioDeConjuntos,
+  type RepositorioDeConjuntos,
+} from "./persistencia/repositorio-de-conjuntos";
+export {
   crearRepositorioDeOpciones,
   type RepositorioDeOpciones,
 } from "./persistencia/repositorio-de-opciones";
@@ -225,6 +247,10 @@ export {
 } from "./persistencia/lector-publico-de-carta";
 export { crearLectorDeCarta, type LectorDeCarta } from "./persistencia/lector-de-carta";
 export {
+  logoParaImprimirDeLaSucursal,
+  type PiezasDelLogoParaImprimir,
+} from "./consultas/logo-para-imprimir";
+export {
   crearRepositorioDeFamilias,
   type Familia,
   type MiembroDeFamilia,
@@ -274,6 +300,12 @@ export type {
   SalidaDeNoOfrecerHoy,
 } from "./casos-de-uso/no-ofrecer-hoy";
 export type { EntradaDeProductosParaVender } from "./consultas/consultas-para-vender";
+export type {
+  EntradaDeCrearConjunto,
+  EntradaDeGuardarConjunto,
+  SalidaDeCrearConjunto,
+  SalidaDeGuardarConjunto,
+} from "./casos-de-uso/conjuntos";
 export { soltarLasFamiliasSinGrupo } from "./casos-de-uso/familias-del-pos";
 export type {
   GrupoParaVender,

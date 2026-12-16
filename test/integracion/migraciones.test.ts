@@ -180,6 +180,13 @@ describe.skipIf(base === null)("migraciones", () => {
         "0178_estadia_cliente_y_anonimizacion.sql",
         "0179_foto_de_producto.sql",
         "0180_indices_brin_de_auditorias.sql",
+        "0181_combos.sql",
+        "0182_clases_a_cobrar_credito_a_favor_y_sena.sql",
+        "0187_corte_del_dia_del_libro.sql",
+        "0188_condicion_de_venta.sql",
+        "0189_medidas_de_un_plato_del_combo.sql",
+        "0190_lugares_con_platos_de_varias_secciones.sql",
+        "0191_tarifas.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -341,6 +348,13 @@ describe.skipIf(base === null)("migraciones", () => {
           "0178_estadia_cliente_y_anonimizacion.sql",
           "0179_foto_de_producto.sql",
           "0180_indices_brin_de_auditorias.sql",
+          "0181_combos.sql",
+          "0182_clases_a_cobrar_credito_a_favor_y_sena.sql",
+          "0187_corte_del_dia_del_libro.sql",
+          "0188_condicion_de_venta.sql",
+          "0189_medidas_de_un_plato_del_combo.sql",
+          "0190_lugares_con_platos_de_varias_secciones.sql",
+          "0191_tarifas.sql",
         ],
       });
     } finally {
@@ -609,6 +623,13 @@ describe.skipIf(base === null)("migraciones", () => {
         "0178_estadia_cliente_y_anonimizacion.sql",
         "0179_foto_de_producto.sql",
         "0180_indices_brin_de_auditorias.sql",
+        "0181_combos.sql",
+        "0182_clases_a_cobrar_credito_a_favor_y_sena.sql",
+        "0187_corte_del_dia_del_libro.sql",
+        "0188_condicion_de_venta.sql",
+        "0189_medidas_de_un_plato_del_combo.sql",
+        "0190_lugares_con_platos_de_varias_secciones.sql",
+        "0191_tarifas.sql",
       ]);
     } finally {
       await aparte.destruir();

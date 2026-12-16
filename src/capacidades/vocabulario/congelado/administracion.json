@@ -2938,6 +2938,71 @@
       "decision": "DEC-RES-033"
     }
   },
+  "roles.accion.tarifas.ver": {
+    "porDefecto": "Ver las tarifas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-055"
+    }
+  },
+  "roles.accion.tarifas.crear": {
+    "porDefecto": "Crear tarifas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-055"
+    }
+  },
+  "roles.accion.tarifas.editar": {
+    "porDefecto": "Editar tarifas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-055"
+    }
+  },
+  "roles.accion.tarifas.pausar": {
+    "porDefecto": "Pausar tarifas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-055"
+    }
+  },
+  "roles.accion.tarifas.reactivar": {
+    "porDefecto": "Reactivar tarifas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-055"
+    }
+  },
   "roles.accion.rubros_de_gasto.administrar": {
     "porDefecto": "Administrar los rubros de gasto",
     "usos": [
@@ -3083,6 +3148,45 @@
   },
   "roles.accion.cuenta_corriente.consultar_al_vender": {
     "porDefecto": "Consultar la cuenta corriente al vender",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
+  "roles.accion.cuenta_corriente.cobrar_a_cuenta": {
+    "porDefecto": "Cobrar a cuenta a un cliente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
+  "roles.accion.cuenta_corriente.aplicar_saldo_a_favor": {
+    "porDefecto": "Aplicar el saldo a favor de un cliente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
+  "roles.accion.cuenta_corriente.anular_cobranza_a_cuenta": {
+    "porDefecto": "Anular una cobranza a cuenta",
     "usos": [
       {
         "como": "FUNCION",

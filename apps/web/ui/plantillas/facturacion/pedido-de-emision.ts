@@ -1,3 +1,4 @@
+import { condicionDeVentaDelPedido } from "./condicion-de-venta";
 import {
   cantidadCanonica,
   esConsumidorFinal,
@@ -38,6 +39,8 @@ export type PedidoDeEmision = Readonly<{
     domicilio: string | null;
   }>;
   renglones: readonly RenglonDelPedido[];
+  /** Los códigos tildados, en el orden de RCEL (DEC-FIS-045). */
+  condicionDeVenta: readonly string[];
 }>;
 
 /** El consumidor final no lleva documento ni nombre; su condición frente al IVA es siempre la misma (D-24). */
@@ -66,6 +69,7 @@ export function armarElPedido(
   renglones: readonly RenglonEscrito[],
   puntoDeVentaId: string,
   discriminaIva: boolean,
+  condicionDeVenta: readonly string[],
 ): PedidoDeEmision {
   return {
     puntoDeVentaId,
@@ -80,5 +84,6 @@ export function armarElPedido(
       descuento: null,
       alicuota: discriminaIva && r.alicuota !== "" ? r.alicuota : null,
     })),
+    condicionDeVenta: condicionDeVentaDelPedido(condicionDeVenta),
   };
 }

@@ -211,6 +211,9 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "cuenta_corriente.cargar_a_cuenta"
       | "cuenta_corriente.aprobar_exceso"
       | "cuenta_corriente.consultar_al_vender"
+      | "cuenta_corriente.cobrar_a_cuenta"
+      | "cuenta_corriente.aplicar_saldo_a_favor"
+      | "cuenta_corriente.anular_cobranza_a_cuenta"
       | "partes.ver"
       | "partes.crear"
       | "partes.editar"
@@ -303,6 +306,11 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "camas.editar"
       | "camas.desactivar"
       | "camas.reactivar"
+      | "tarifas.ver"
+      | "tarifas.crear"
+      | "tarifas.editar"
+      | "tarifas.pausar"
+      | "tarifas.reactivar"
     >();
     // Hoy ninguna acción exige una capacidad de sucursal.
     expectTypeOf<ClaveCapacidad>().toEqualTypeOf<never>();

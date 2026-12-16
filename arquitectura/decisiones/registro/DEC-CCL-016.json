@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-016",
+  "fecha": "2026-12-15",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Las pantallas de cobrar a cuenta, aplicar saldo a favor y anular la cobranza suman los textos aceptados del inventario T1b-2; se retira la nota del cobro parcial.",
+  "que_cambia": "Son rótulos de la hoja de cobro a cuenta y de su recibo; no cambian dinero (el reparto lo calcula el servidor), permisos ni fiscal. «Se imputa» y «Queda a favor del cliente» siguen sin fuente: los lleva el orquestador al dueño.",
+  "donde": "src/capacidades/vocabulario/textos-de-cobranza-a-cuenta.ts; fila 173 (orquestador, 14/12/2026, inventario T1b-2: acepta titulo, reparto, pendiente, registrado, saldo_a_favor.*, anular_titulo, motivo, anular y los dos de movimiento; rechaza regla y sin_sena)"
+}

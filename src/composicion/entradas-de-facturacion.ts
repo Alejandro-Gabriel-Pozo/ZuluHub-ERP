@@ -3,6 +3,7 @@ import {
   AMBIENTES,
   CODIGOS_DE_ALICUOTA,
   CONCEPTOS,
+  CONDICIONES_DE_VENTA,
   ESTADOS_DE_COMPROBANTE_ARCA,
   LIMITES_DE_COMPROBANTE,
   MODOS_DE_PRECIO,
@@ -10,6 +11,7 @@ import {
   TIPOS_DE_DOCUMENTO,
   TIPOS_DE_ORIGEN,
   comprobanteId,
+  emisorId,
   puntoDeVentaId,
   type EntradaDeCambiarAmbiente,
   type EntradaDeComprobanteManual,
@@ -20,12 +22,13 @@ import {
   type PedidoDeListado,
 } from "../modulos/fiscal/publico";
 import { cantidadDesdeTexto } from "../primitivas/cantidad/cantidad";
-import { ErrorDeValor } from "../primitivas/cantidad/errores";
 import { porcentajeDesdeTexto } from "../primitivas/cantidad/porcentaje";
 import { precioUnitarioDesdeTexto } from "../primitivas/dinero/precio-unitario";
 import { CONDICIONES_DE_IVA } from "../primitivas/identificacion-fiscal/condicion-iva";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import { fechaCivilDesdeTexto, type FechaCivil } from "../primitivas/tiempo/fecha-civil";
+import { aFecha, convertir, leer, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
+
+export { leer, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de las acciones de facturación: de lo que manda el navegador (JSON sin tipo) a la entrada de cada caso
@@ -41,15 +44,6 @@ import { fechaCivilDesdeTexto, type FechaCivil } from "../primitivas/tiempo/fech
  * Un dato que no tiene la forma sale como `FISCAL_DATOS_INVALIDOS` con el campo (`renglon2.cantidad`,
  * `receptor.documento.numero`...), nunca con el texto del esquema ni el valor recibido.
  */
-
-export type ErrorDeEntrada = Readonly<{
-  codigo:
-    | "FISCAL_DATOS_INVALIDOS"
-    | "FISCAL_MOTIVO_INVALIDO"
-    // Lo arma `entradas-de-configuracion-fiscal.ts` para sus pantallas (D-67).
-    | "FISCAL_CONFIGURACION_DATOS_INVALIDOS";
-  campo?: string;
-}>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export const identificador = z.string().regex(UUID);
@@ -89,12 +83,18 @@ const receptor = z.object({
   domicilio: texto.nullable(),
 });
 
+/** La condición de venta (DEC-FIS-045): solo códigos de la lista; que no esté vacía ni repetida y su orden los decide el dominio (`condicionesDeVentaValidas`). */
+export const condicionDeVenta = z
+  .array(z.enum(CONDICIONES_DE_VENTA))
+  .max(CONDICIONES_DE_VENTA.length);
+
 const comunDeEmision = {
   clave: identificador,
   concepto: z.enum(CONCEPTOS),
   servicio,
   modoDePrecio: z.enum(MODOS_DE_PRECIO),
   renglones: z.array(renglon).max(500),
+  condicionDeVenta,
 };
 
 const formaDeFactura = z.object({
@@ -135,6 +135,10 @@ const formaDeCambiarAmbiente = z.object({
   versionEsperada: entero,
 });
 
+const formaDeDiagnosticarActivacion = z.object({ puntoDeVentaId: identificador });
+
+const formaDeTraerDesdeArca = z.object({ emisorId: identificador });
+
 const formaDeVerComprobante = z.object({ comprobanteId: identificador });
 
 const formaDeListar = z.object({
@@ -154,48 +158,6 @@ const formaDeListar = z.object({
 });
 
 // ---------------------------------------------------------------------------------------------------------------
-
-/** El nombre de campo de la ruta del primer problema del esquema: `renglones.1.cantidad` → `renglon2.cantidad`. */
-function campoDe(ruta: readonly PropertyKey[]): string | undefined {
-  const partes: string[] = [];
-  for (const [indice, parte] of ruta.entries()) {
-    if (typeof parte === "number") {
-      if (ruta[indice - 1] === "renglones") partes[partes.length - 1] = `renglon${parte + 1}`;
-      continue;
-    }
-    if (typeof parte === "string") partes.push(parte);
-  }
-  return partes.length === 0 ? undefined : partes.join(".");
-}
-
-const invalida = (campo?: string): ErrorDeEntrada =>
-  campo === undefined
-    ? { codigo: "FISCAL_DATOS_INVALIDOS" }
-    : { codigo: "FISCAL_DATOS_INVALIDOS", campo };
-
-export function leer<S extends z.ZodType>(
-  forma: S,
-  crudo: unknown,
-): Resultado<z.output<S>, ErrorDeEntrada> {
-  const analizado = forma.safeParse(crudo);
-  if (analizado.success) return ok(analizado.data);
-  return err(invalida(campoDe(analizado.error.issues[0]?.path ?? [])));
-}
-
-/** Convierte un texto con una primitiva; un valor que ella rechaza es un dato inválido de ESE campo. */
-function convertir<T>(campo: string, conversion: () => T): Resultado<T, ErrorDeEntrada> {
-  try {
-    return ok(conversion());
-  } catch (error) {
-    if (error instanceof ErrorDeValor) return err(invalida(campo));
-    throw error;
-  }
-}
-
-function aFecha(campo: string, texto: string): Resultado<FechaCivil, ErrorDeEntrada> {
-  const f = fechaCivilDesdeTexto(texto);
-  return f.ok ? ok(f.valor) : err(invalida(campo));
-}
 
 type FormaDeRenglon = z.output<typeof renglon>;
 type FormaDeServicio = z.output<typeof servicio>;
@@ -263,6 +225,7 @@ export function entradaDeFactura(
     modoDePrecio: f.modoDePrecio,
     receptor: f.receptor,
     renglones: renglones.valor,
+    condicionDeVenta: f.condicionDeVenta,
   });
 }
 
@@ -305,6 +268,7 @@ function leerNota(
     modoDePrecio: n.modoDePrecio,
     renglones: renglones.valor,
     motivo: motivo.valor,
+    condicionDeVenta: n.condicionDeVenta,
   });
 }
 
@@ -360,6 +324,20 @@ export function entradaDeCambiarAmbiente(
     ambiente: c.ambiente,
     versionEsperada: c.versionEsperada,
   });
+}
+
+export function entradaDeDiagnosticarActivacion(
+  crudo: unknown,
+): Resultado<Readonly<{ puntoDeVentaId: ReturnType<typeof puntoDeVentaId> }>, ErrorDeEntrada> {
+  const forma = leer(formaDeDiagnosticarActivacion, crudo);
+  return forma.ok ? ok({ puntoDeVentaId: puntoDeVentaId(forma.valor.puntoDeVentaId) }) : forma;
+}
+
+export function entradaDeTraerDesdeArca(
+  crudo: unknown,
+): Resultado<Readonly<{ emisorId: ReturnType<typeof emisorId> }>, ErrorDeEntrada> {
+  const forma = leer(formaDeTraerDesdeArca, crudo);
+  return forma.ok ? ok({ emisorId: emisorId(forma.valor.emisorId) }) : forma;
 }
 
 export function entradaDeVerComprobante(

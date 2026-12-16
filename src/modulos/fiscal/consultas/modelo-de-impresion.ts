@@ -48,6 +48,7 @@ export function paraImprimir(c: ComprobanteGuardado): ComprobanteParaImprimir {
     contacto: c.contacto,
     sucursalNombre: c.sucursalNombre,
     servicio: c.servicio,
+    condicionDeVenta: c.condicionDeVenta,
   };
 }
 
@@ -93,7 +94,7 @@ export function armarModeloDeImpresion({
         const comprobante = await tx.comprobantes.obtener(empresaId, entrada.comprobanteId);
         if (comprobante === null) return err("COMPROBANTE_NO_ENCONTRADO");
         if (comprobante.estado !== "AUTORIZADO") return err("COMPROBANTE_NO_AUTORIZADO");
-        const marca = await tx.marca.deLaEmpresa(empresaId);
+        const marca = await tx.marca.deLaEmpresa(empresaId, enAlcance.valor);
         return modeloDeImpresion(paraImprimir(comprobante), marca);
       },
     );

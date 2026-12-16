@@ -65,6 +65,9 @@ const FICHA: FichaDeCuentaParaLaPantalla = {
       importe: ARS("10000.00"),
       ticket: { numero: 42, canal: "SALON", sucursal: "Centro" },
       medioDePago: null,
+      mediosDePago: [],
+      cobroACuenta: false,
+      ingresoId: null,
     },
     {
       fecha: "2026-10-05",
@@ -75,6 +78,9 @@ const FICHA: FichaDeCuentaParaLaPantalla = {
       importe: ARS("-4000.00"),
       ticket: { numero: 43, canal: "MOSTRADOR", sucursal: null },
       medioDePago: "EFECTIVO",
+      mediosDePago: ["EFECTIVO"],
+      cobroACuenta: false,
+      ingresoId: null,
     },
     {
       fecha: "2026-10-06",
@@ -85,6 +91,35 @@ const FICHA: FichaDeCuentaParaLaPantalla = {
       importe: ARS("-100.00"),
       ticket: null,
       medioDePago: null,
+      mediosDePago: [],
+      cobroACuenta: false,
+      ingresoId: null,
+    },
+    {
+      fecha: "2026-12-14",
+      tipo: "COBRANZA",
+      vence: null,
+      vencida: false,
+      ticketId: null,
+      importe: ARS("-2000.00"),
+      ticket: null,
+      medioDePago: null,
+      mediosDePago: ["EFECTIVO", "TRANSFERENCIA"],
+      cobroACuenta: true,
+      ingresoId: "ingreso-1",
+    },
+    {
+      fecha: "2026-12-14",
+      tipo: "SALDO_A_FAVOR",
+      vence: null,
+      vencida: false,
+      ticketId: null,
+      importe: ARS("-500.00"),
+      ticket: null,
+      medioDePago: null,
+      mediosDePago: ["EFECTIVO", "TRANSFERENCIA"],
+      cobroACuenta: true,
+      ingresoId: "ingreso-1",
     },
   ],
 };
@@ -135,8 +170,19 @@ describe("el modelo de la ficha", () => {
       ["Venta a cuenta", "Ticket 42 · Salón · Centro", "31/10/2026", "Vencida"],
       ["Cobranza · Efectivo", "Cobro del ticket 43", "—", null],
       ["Cobranza · —", "—", "—", null],
+      ["Cobranza · Efectivo + Transferencia", "Cobro a cuenta del 14/12/2026", "—", null],
+      ["Saldo a favor", "Cobro a cuenta del 14/12/2026", "—", null],
     ]);
     expect(m.movimientos[1]?.importe).toBe("-$ 4.000,00");
+    // Solo la cobranza de un cobro a cuenta lleva «Anular cobranza» (el saldo a favor se anula con ella).
+    expect(m.movimientos.map((x) => x.anular?.texto ?? null)).toEqual([
+      null,
+      null,
+      null,
+      "Anular cobranza",
+      null,
+    ]);
+    expect(m.movimientos[3]?.anular?.href).toMatch(/\/anular-cobranza\/ingreso-1$/);
     expect(m.condiciones.plazo.valor).toBe("30 días");
     expect(m.condiciones.saldo.valor).toBe("-$ 2.500,50");
   });

@@ -1,0 +1,7 @@
+{
+  "grupo": "guardián (explicabilidad y alcance del plan)",
+  "archivos": "arquitectura/explicar-plan.cjs,arquitectura/alcance-de-archivos.cjs",
+  "minutos": 6,
+  "pruebas": "test/arquitectura/explicar-plan.test.ts test/arquitectura/alcance-de-archivos.test.ts",
+  "nivel": "CRITICO"
+}

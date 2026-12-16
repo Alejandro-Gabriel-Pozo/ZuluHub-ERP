@@ -220,6 +220,12 @@
     "apps/web/ui/plantillas/compras/facturas/*",
     "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
   ],
+  "test/web/ficha-de-emitir-y-anular-comprobantes.test.ts": [
+    "apps/web/app/s/app/(operacion)/facturacion/comprobantes/**",
+    "apps/web/app/s/app/acciones-de-facturacion.ts",
+    "apps/web/app/s/app/acciones-de-facturar-tickets.ts",
+    "apps/web/ui/plantillas/facturacion/*"
+  ],
   "test/web/ficha-de-reemplazo-de-compras.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/**",
     "apps/web/app/s/app/acciones-de-reemplazo.ts",
@@ -382,5 +388,22 @@
     "apps/web/ui/plantillas/catalogo/CamposDeAltaRapida.cliente.tsx",
     "apps/web/ui/plantillas/catalogo/modelo-de-carga-rapida.ts",
     "apps/web/ui/plantillas/catalogo/modelo-de-alta-rapida.ts"
+  ],
+  "test/web/ficha-de-nueva-promocion.test.ts": [
+    "apps/web/app/s/app/(operacion)/catalogo/promociones/nueva/**",
+    "apps/web/app/s/app/acciones-de-promociones.ts",
+    "apps/web/servidor/promociones.ts",
+    "apps/web/ui/plantillas/promociones/*"
+  ],
+  "test/web/ficha-de-lista-de-promociones.test.ts": [
+    "apps/web/app/s/app/(operacion)/catalogo/promociones/page.tsx",
+    "apps/web/app/s/app/acciones-de-promociones.ts",
+    "apps/web/servidor/promociones.ts",
+    "apps/web/ui/plantillas/promociones/*"
+  ],
+  "test/web/ficha-de-editar-promocion.test.ts": [
+    "apps/web/app/s/app/(operacion)/catalogo/promociones/*/page.tsx",
+    "apps/web/app/s/app/acciones-de-promociones.ts",
+    "apps/web/servidor/promociones.ts"
   ]
 }

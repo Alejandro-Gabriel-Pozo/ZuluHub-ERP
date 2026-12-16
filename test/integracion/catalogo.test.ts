@@ -266,6 +266,11 @@ const TABLAS_DE_NEGOCIO = [
   "capacidad_de_categoria", // 0168
   "recurso", // 0168
   "categoria_del_recurso", // 0168
+  "tarifa", // 0191
+  "periodo_de_tarifa", // 0191
+  "valor_de_tarifa", // 0191
+  "regla_de_tarifa", // 0191
+  "feriado", // 0191
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
@@ -277,6 +282,14 @@ const TABLAS_DE_NEGOCIO = [
   "contador_de_reserva", // 0176
   "figura_de_salon", // 0171
   "figura_celda", // 0171
+  "version_de_conjunto", // 0181
+  "componente_de_conjunto", // 0181
+  "candidato_de_componente", // 0181
+  "opcion_predefinida_de_candidato", // 0181
+  "medida_de_candidato", // 0189
+  "linea_cuenta_conjunto", // 0181
+  "linea_cuenta_componente", // 0181
+  "componente_de_linea_opcion", // 0181
   "vinculo_de_diferencia",
   "cobertura_de_documento",
   "devolucion_a_proveedor",
@@ -637,6 +650,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "capacidad_de_categoria:SELECT", // 0168
           "recurso:SELECT", // 0168
           "categoria_del_recurso:SELECT", // 0168
+          "tarifa:SELECT", // 0191
+          "periodo_de_tarifa:SELECT", // 0191
+          "valor_de_tarifa:SELECT", // 0191
+          "regla_de_tarifa:SELECT", // 0191
+          "feriado:SELECT", // 0191
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
@@ -648,6 +666,14 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "contador_de_reserva:SELECT", // 0176
           "figura_de_salon:SELECT", // 0171
           "figura_celda:SELECT", // 0171
+          "version_de_conjunto:SELECT", // 0181
+          "componente_de_conjunto:SELECT", // 0181
+          "candidato_de_componente:SELECT", // 0181
+          "opcion_predefinida_de_candidato:SELECT", // 0181
+          "medida_de_candidato:SELECT", // 0189
+          "linea_cuenta_conjunto:SELECT", // 0181
+          "linea_cuenta_componente:SELECT", // 0181
+          "componente_de_linea_opcion:SELECT", // 0181
           "vinculo_de_cobro_de_venta_cargada:SELECT", // 0157
           "vinculo_de_diferencia:SELECT",
           "cobertura_de_documento:SELECT",
@@ -908,6 +934,14 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["nombre", "encuadre", "activa"].map((c) => `pedernal_app:categoria_de_recurso.${c}`),
           ...["nombre", "hora_entrada", "hora_salida", "inactivo_desde"].map(
             (c) => `pedernal_app:recurso.${c}`,
+          ),
+          // 0191: tarifas; la tarifa cambia de nombre, redondeo y estado (nunca de unidad); el período y el feriado solo se dan de baja; valores y reglas, solo inserción
+          ...["nombre", "redondeo", "estado"].map((c) => `pedernal_app:tarifa.${c}`),
+          ...["vigente", "dado_de_baja_en", "dado_de_baja_por"].map(
+            (c) => `pedernal_app:periodo_de_tarifa.${c}`,
+          ),
+          ...["vigente", "dado_de_baja_en", "dado_de_baja_por"].map(
+            (c) => `pedernal_app:feriado.${c}`,
           ),
           // 0172: Reservas (bloqueos); el bloqueo solo se levanta y su ocupación solo se libera (el resto no se cambia)
           ...["levantado_desde", "levantado_por", "levantado_en"].map(
@@ -1511,6 +1545,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "huella",
           "version_de_representacion",
           "creado_por",
+          "condicion_de_venta", // 0188 (DEC-FIS-045): la elige quien emite
         ].map((c) => `comprobante.${c}`),
         ...[
           "empresa_id",
@@ -2248,6 +2283,64 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "asignada_en",
             "asignada_por",
           ].map((c) => `categoria_del_recurso.${c}`),
+          // 0191: tarifas (vigente_desde de valores y reglas lo pone la base: no está)
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "nombre",
+            "unidad_de_cobro",
+            "redondeo",
+            "creada_en",
+            "creada_por",
+          ].map((c) => `tarifa.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "tarifa_id",
+            "noches",
+            "cargado_en",
+            "cargado_por",
+          ].map((c) => `periodo_de_tarifa.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "tarifa_id",
+            "periodo_id",
+            "categoria_id",
+            "producto_id",
+            "clave_de_ocupacion",
+            "adultos",
+            "importe",
+            "cargado_por",
+          ].map((c) => `valor_de_tarifa.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "tarifa_id",
+            "periodo_id",
+            "cuando",
+            "dia_de_semana",
+            "producto_id",
+            "categoria_id",
+            "clave_de_ocupacion",
+            "adultos",
+            "tipo_de_regla",
+            "valor",
+            "cargada_por",
+          ].map((c) => `regla_de_tarifa.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "fecha",
+            "nombre",
+            "cargado_en",
+            "cargado_por",
+          ].map((c) => `feriado.${c}`),
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
             "id",
@@ -2346,6 +2439,82 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["empresa_id", "sucursal_id", "figura_id", "columna", "fila"].map(
             (c) => `figura_celda.${c}`,
           ),
+          // 0181: combos (contenido versionado y sellos de la línea), solo inserción y por columna
+          ...[
+            "id",
+            "empresa_id",
+            "producto_id",
+            "numero",
+            "componentes",
+            "creada_por",
+            "creada_en",
+          ].map((c) => `version_de_conjunto.${c}`),
+          ...[
+            "empresa_id",
+            "version_id",
+            "posicion",
+            "tipo",
+            "cantidad",
+            "producto_id",
+            "variante_opcion_id",
+            "seccion_de_carta_id",
+            "candidatos",
+          ].map((c) => `componente_de_conjunto.${c}`),
+          ...[
+            "empresa_id",
+            "version_id",
+            "posicion",
+            "producto_id",
+            "orden",
+            "variante_opcion_id",
+            "opciones_predefinidas",
+            "medidas", // 0189
+          ].map((c) => `candidato_de_componente.${c}`),
+          ...["empresa_id", "version_id", "posicion", "producto_id", "grupo_id", "opcion_id"].map(
+            (c) => `opcion_predefinida_de_candidato.${c}`,
+          ),
+          ...[
+            "empresa_id",
+            "version_id",
+            "posicion",
+            "producto_id",
+            "variante_opcion_id",
+            "orden",
+          ].map((c) => `medida_de_candidato.${c}`), // 0189
+          ...["empresa_id", "linea_id", "producto_id", "version_id"].map(
+            (c) => `linea_cuenta_conjunto.${c}`,
+          ),
+          ...[
+            "empresa_id",
+            "linea_id",
+            "version_id",
+            "posicion",
+            "unidad",
+            "producto_id",
+            "descripcion",
+            "nombre_de_cocina",
+            "variante_opcion_id",
+            "variante_version_de_opcion_id",
+            "variante_nombre",
+            "precio_id",
+            "precio_de_lista",
+            "moneda",
+            "alicuota",
+            "opciones",
+          ].map((c) => `linea_cuenta_componente.${c}`),
+          ...[
+            "empresa_id",
+            "linea_id",
+            "posicion",
+            "unidad",
+            "orden",
+            "opcion_id",
+            "version_de_opcion_id",
+            "grupo_id",
+            "nombre_de_grupo",
+            "nombre",
+            "clase",
+          ].map((c) => `componente_de_linea_opcion.${c}`),
           ...[
             "id",
             "empresa_id",

@@ -89,6 +89,13 @@ export type TxDeCaja = LecturaDeEstados &
     cobrosConVinculoVigente?:
       | ((empresa: EmpresaId, cobroIds: readonly string[]) => Promise<ReadonlySet<string>>)
       | undefined;
+    /**
+     * T1b (DEC-CCL-013): de esos ingresos de dinero, los que respaldan un asiento VIGENTE del libro de saldos (una cobranza a cuenta del cliente). Solo lectura: lo arma la composición con la
+     * lectura pública del libro; Caja no importa esas tablas. Caja no anula ni devuelve por su puerta un ingreso así (solo Cuenta corriente, espejando las dos cosas). Sin él, falla cerrado.
+     */
+    ingresosConAsientoVigente?:
+      | ((empresa: EmpresaId, ingresoIds: readonly string[]) => Promise<ReadonlySet<string>>)
+      | undefined;
   }>;
 
 export type DependenciasDeCaja = Readonly<{

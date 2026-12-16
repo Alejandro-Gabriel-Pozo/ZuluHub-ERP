@@ -11,7 +11,7 @@ export const MODULO_DE_RESERVAS = {
   requiere: ["administracion"],
   usaSiExiste: [],
   datosRequeridos: [],
-  implementadoPor: ["modulos/reservas"],
+  implementadoPor: ["modulos/reservas", "modulos/tarifas"],
   acciones: {
     "tipos_de_habitacion.ver": { capacidad: null, efecto: "LECTURA" },
     "tipos_de_habitacion.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
@@ -44,5 +44,11 @@ export const MODULO_DE_RESERVAS = {
     "camas.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
     "camas.desactivar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "camas.reactivar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    // Tarifas (T2, módulo de código `tarifas`, D-32): mirar y cotizar es lectura; crear, editar (períodos, valores, reglas y feriados) y reactivar amplían; pausar cierra.
+    "tarifas.ver": { capacidad: null, efecto: "LECTURA" },
+    "tarifas.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "tarifas.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "tarifas.pausar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+    "tarifas.reactivar": { capacidad: null, efecto: "CREA_AMPLIA" },
   },
 } as const;

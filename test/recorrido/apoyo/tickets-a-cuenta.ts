@@ -28,7 +28,12 @@ export type TicketsACuentaSembrados = Readonly<{
 
 export async function sembrarTicketsACuenta(
   mundo: MundoDelRecorrido,
-  opciones: Readonly<{ precio: string; cantidad: number }>,
+  opciones: Readonly<{
+    precio: string;
+    cantidad: number;
+    /** T1b-2b: cargar los tickets a un cliente ya sembrado (con su ficha y su caja abierta), en vez de crear uno nuevo. */
+    mismoCliente?: Readonly<{ clienteId: string; clienteNombre: string }>;
+  }>,
 ): Promise<TicketsACuentaSembrados> {
   const dueno = mundo.mundo.dueno;
   const empresa = mundo.empresa;
@@ -44,21 +49,26 @@ export async function sembrarTicketsACuenta(
     [empresa],
   );
 
-  const clienteNombre = "Agencia del recorrido";
-  const { id: clienteId } = await consulta<{ id: string }>(
-    `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, documento_tipo, documento_numero, creado_por)
-     values (gen_random_uuid(), $1, gen_random_uuid(), 'JURIDICA', $2, 'CUIT', $3, $4) returning id`,
-    [empresa, clienteNombre, cuitUnico(), persona],
-  );
-  await dueno.query(
-    "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'CUSTOMER', true)",
-    [empresa, clienteId],
-  );
-  await dueno.query(
-    `insert into cuenta_del_cliente (empresa_id, parte_id, plazo_dias, limite, clave_idempotencia, huella, habilitada_por)
-     values ($1, $2, 30, '100000.00', $3, $4, $5)`,
-    [empresa, clienteId, claveNueva(), HUELLA, persona],
-  );
+  const existente = opciones.mismoCliente;
+  const clienteNombre = existente?.clienteNombre ?? "Agencia del recorrido";
+  const clienteId = existente?.clienteId ?? (await sembrarCliente());
+  async function sembrarCliente(): Promise<string> {
+    const { id: clienteId } = await consulta<{ id: string }>(
+      `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, documento_tipo, documento_numero, creado_por)
+       values (gen_random_uuid(), $1, gen_random_uuid(), 'JURIDICA', $2, 'CUIT', $3, $4) returning id`,
+      [empresa, clienteNombre, cuitUnico(), persona],
+    );
+    await dueno.query(
+      "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'CUSTOMER', true)",
+      [empresa, clienteId],
+    );
+    await dueno.query(
+      `insert into cuenta_del_cliente (empresa_id, parte_id, plazo_dias, limite, clave_idempotencia, huella, habilitada_por)
+       values ($1, $2, 30, '100000.00', $3, $4, $5)`,
+      [empresa, clienteId, claveNueva(), HUELLA, persona],
+    );
+    return clienteId;
+  }
 
   const entorno = crearEntornoDePrueba(mundo.mundo.propia.base, 4, (tx: TxDePrueba) => {
     const { asientos, imputaciones, saldos } = armarTxDeSaldos(tx.db);
@@ -83,29 +93,42 @@ export async function sembrarTicketsACuenta(
       cuentaCorriente: crearCuentaCorrienteDeVentas(reglas),
     });
 
-    const producto = await productoDeBase(dueno, empresa, { nombre: "Servicio a cuenta" });
-    await precioDeBase(dueno, {
-      empresa,
-      producto,
-      precio: opciones.precio,
-      desde: "2026-01-01T00:00:00Z",
-    });
-    const { id: cajaId } = await consulta<{ id: string }>(
-      "insert into caja (empresa_id, sucursal_id, nombre) values ($1, $2, 'Caja del recorrido') returning id",
-      [empresa, sucursal],
-    );
-    await dueno.query(
-      "insert into medio_de_pago (empresa_id, tipo) values ($1, 'EFECTIVO') on conflict do nothing",
-      [empresa],
-    );
-    valorDe(
-      await caja.abrirSesion(contexto, {
-        claveDeIdempotencia: `clave-${randomUUID()}`,
-        sucursalId: sucursalId(sucursal),
-        cajaId,
-        fondoInicial: { moneda: "ARS", monto: "0.00" },
-      }),
-    );
+    // Con un cliente ya sembrado, el producto y la caja abierta ya están: se reusan.
+    const producto =
+      existente === undefined
+        ? await prepararLaVenta()
+        : (
+            await consulta<{ id: string }>(
+              "select id from producto where empresa_id = $1 and nombre = 'Servicio a cuenta' limit 1",
+              [empresa],
+            )
+          ).id;
+    async function prepararLaVenta(): Promise<string> {
+      const producto = await productoDeBase(dueno, empresa, { nombre: "Servicio a cuenta" });
+      await precioDeBase(dueno, {
+        empresa,
+        producto,
+        precio: opciones.precio,
+        desde: "2026-01-01T00:00:00Z",
+      });
+      const { id: cajaId } = await consulta<{ id: string }>(
+        "insert into caja (empresa_id, sucursal_id, nombre) values ($1, $2, 'Caja del recorrido') returning id",
+        [empresa, sucursal],
+      );
+      await dueno.query(
+        "insert into medio_de_pago (empresa_id, tipo) values ($1, 'EFECTIVO') on conflict do nothing",
+        [empresa],
+      );
+      valorDe(
+        await caja.abrirSesion(contexto, {
+          claveDeIdempotencia: `clave-${randomUUID()}`,
+          sucursalId: sucursalId(sucursal),
+          cajaId,
+          fondoInicial: { moneda: "ARS", monto: "0.00" },
+        }),
+      );
+      return producto;
+    }
 
     const tickets: { ticketId: string; numero: string }[] = [];
     for (let i = 0; i < opciones.cantidad; i += 1) {

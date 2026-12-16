@@ -15,6 +15,11 @@ export {
   type DesgloseDeAlicuota,
   type LineaDeComprobante,
 } from "../dominio/comprobante";
+export {
+  CONDICIONES_DE_VENTA,
+  esCondicionDeVenta,
+  type CondicionDeVenta,
+} from "../dominio/condicion-de-venta";
 
 // H7 (fiscal base): emisores, puntos de venta, datos fiscales versionados, resolución del emisor y
 // numeración de comprobantes. Dominio puro (T2); la persistencia y los casos de uso vienen después.
