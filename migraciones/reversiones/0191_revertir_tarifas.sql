@@ -1,13 +1,13 @@
--- 0183_revertir_tarifas: quita las tarifas (tarifa, períodos, valores, reglas) y los feriados; la base vuelve a como estaba con 0182. FRENA (55000) si alguna de las cinco tablas tiene filas:
+-- 0191_revertir_tarifas: quita las tarifas (tarifa, períodos, valores, reglas) y los feriados; la base vuelve a como estaba con 0182. FRENA (55000) si alguna de las cinco tablas tiene filas:
 -- son la lista de precios del hotel y su historia, y no se descartan sin decisión del dueño (avisarle antes de correrla).
 -- Se corre en UNA sola transacción, con el dueño de la base (evade RLS: sin eso el conteo no vería las filas de las empresas y la reversión pasaría con datos). Repetirla con la migración ya
 -- revertida avisa (55000) y no cambia nada.
 --
 --     BEGIN;
---     \i migraciones/reversiones/0183_revertir_tarifas.sql
+--     \i migraciones/reversiones/0191_revertir_tarifas.sql
 --     COMMIT;
 --
--- No usa CASCADE. No quita la extensión `btree_gist` (la usa 0172). Borra solo la fila de 0183 del registro `migracion` para poder volver a aplicarla.
+-- No usa CASCADE. No quita la extensión `btree_gist` (la usa 0172). Borra solo la fila de 0191 del registro `migracion` para poder volver a aplicarla.
 DO $$
 DECLARE
   v_tarifas bigint := 0;
@@ -20,7 +20,7 @@ BEGIN
     RAISE EXCEPTION 'la reversión necesita que el rol que la corre evada RLS (superusuario o BYPASSRLS)' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.tarifa') IS NULL THEN
-    RAISE EXCEPTION '0183 no está aplicada (tarifa no existe)' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0191 no está aplicada (tarifa no existe)' USING ERRCODE = '55000';
   END IF;
   SELECT count(*) INTO v_tarifas FROM public.tarifa;
   SELECT count(*) INTO v_periodos FROM public.periodo_de_tarifa;
@@ -63,7 +63,7 @@ DROP FUNCTION IF EXISTS public.feriado_validar_cambio();
 DO $$
 BEGIN
   IF to_regclass('public.migracion') IS NOT NULL THEN
-    DELETE FROM public.migracion WHERE nombre = '0183_tarifas.sql';
+    DELETE FROM public.migracion WHERE nombre = '0191_tarifas.sql';
   END IF;
 END
 $$;

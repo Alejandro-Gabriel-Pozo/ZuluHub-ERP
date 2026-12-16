@@ -5,6 +5,6 @@
   "tipo": "DATOS",
   "estado": "PENDIENTE_DE_OK",
   "decision": "Una tarifa es de una sucursal, con nombre único por sucursal; su unidad de cobro no cambia nunca y hoy es solo por habitación y noche.",
-  "que_cambia": "Migración 0183 (tarifa con sucursal_id y claves foráneas compuestas); las unidades por persona, por salida o por mes se agregan ampliando la lista y el CHECK, sin tocar lo cargado.",
+  "que_cambia": "Migración 0191 (tarifa con sucursal_id y claves foráneas compuestas); las unidades por persona, por salida o por mes se agregan ampliando la lista y el CHECK, sin tocar lo cargado.",
   "donde": "Paso 0 de T2 (tarifas, PR-R8) aceptado por Padre el 14/12/2026; plan v3 00-cadena-del-dinero-v3.md (rama plan-pantallas/reservas-v3-dinero del repo de documentos)."
 }

@@ -59,7 +59,7 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   ReturnType<typeof crearRepositoriosDeVentaSinEmision> &
   /** Reservas (PR-RES-1): los tipos de habitación y las habitaciones. */
   ReturnType<typeof crearRepositoriosDeReservas> &
-  /** Las tarifas (T2 de Reservas, 0183): la lista de precios y sus partes. */
+  /** Las tarifas (T2 de Reservas, 0191): la lista de precios y sus partes. */
   ReturnType<typeof crearRepositoriosDeTarifas> &
   /** Lo que impide anonimizar una parte (saldo distinto de cero) y las copias que se vacían (`clientes`): sobre la misma conexión. */
   Readonly<{ anonimizacionDePartes: AnonimizacionDePartesEnTx }> &

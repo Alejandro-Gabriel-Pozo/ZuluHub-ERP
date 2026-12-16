@@ -7,7 +7,7 @@ import { MAXIMO_DE_NOCHES, type ClaveDeOcupacion, type Cuando, type TipoDeRegla 
 
 /**
  * Lo que se valida ANTES de escribir una tarifa (T2 de Reservas): las listas cerradas, los importes y los valores de regla en su forma canónica (la misma con la que la base los
- * devuelve: dos decimales, sin ceros a la izquierda; así un pedido repetido se reconoce) y las noches de un período. Las listas las copia la base en sus CHECK (0183) y la prueba de la
+ * devuelve: dos decimales, sin ceros a la izquierda; así un pedido repetido se reconoce) y las noches de un período. Las listas las copia la base en sus CHECK (0191) y la prueba de la
  * migración compara las dos.
  */
 
@@ -24,7 +24,7 @@ export const TIPOS_DE_REGLA = [
 /** Hoy una sola unidad de cobro (DEC-RES-050); las demás se agregan ampliando la lista y el CHECK. */
 export const UNIDADES_DE_COBRO = ["UNIDAD_NOCHE"] as const;
 export type UnidadDeCobro = (typeof UNIDADES_DE_COBRO)[number];
-/** Las fechas que admite la base (0183, T11). */
+/** Las fechas que admite la base (0191, T11). */
 const PRIMERA_FECHA = "2000-01-01";
 const ULTIMA_FECHA = "2200-12-31";
 

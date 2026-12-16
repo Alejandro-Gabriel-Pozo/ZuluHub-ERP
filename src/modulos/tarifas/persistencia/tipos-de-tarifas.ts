@@ -3,7 +3,7 @@ import type { PasoDeRedondeo } from "../../../primitivas/dinero/variacion-de-tar
 import type { ClaveDeOcupacion, TipoDeRegla, Cuando } from "../dominio/cotizar";
 import type { UnidadDeCobro } from "../dominio/tarifas";
 
-/** Lo que lee y escribe el repositorio de las tarifas (0183): las filas en la forma del módulo, sin la herramienta de acceso a datos. */
+/** Lo que lee y escribe el repositorio de las tarifas (0191): las filas en la forma del módulo, sin la herramienta de acceso a datos. */
 export type EstadoDeTarifa = "ACTIVA" | "PAUSADA";
 
 export type Tarifa = Readonly<{
@@ -98,7 +98,7 @@ export type Baja = Readonly<{ por: string; en: Date }>;
 export const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Las tarifas y sus partes (0183). Las altas son `INSERT ... ON CONFLICT DO NOTHING` sobre el id que manda la pantalla (la idempotencia). La base impide dos períodos vigentes que se pisan
+ * Las tarifas y sus partes (0191). Las altas son `INSERT ... ON CONFLICT DO NOTHING` sobre el id que manda la pantalla (la idempotencia). La base impide dos períodos vigentes que se pisan
  * (exclusión) y fija `vigente_desde` de valores y reglas; nada se borra: un período o un feriado se dan de baja UNA vez; un valor o una regla se retiran con una fila nueva. Lo vigente de un
  * valor o una regla es la fila más reciente de su combinación (el patrón de `precio_de_venta`).
  */

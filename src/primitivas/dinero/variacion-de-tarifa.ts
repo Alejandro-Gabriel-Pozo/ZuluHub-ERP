@@ -9,7 +9,7 @@ import { POLITICA_VIGENTE } from "./redondeo";
 /**
  * La aritmética exacta de una regla de tarifa (T2 de Reservas, DEC-RES-052 y DEC-RES-053): subir o bajar un precio un porcentaje con signo y redondear el resultado al paso
  * que eligió el hotel (a $ 100, a $ 1.000…), y multiplicar un precio por una cantidad entera (el suplemento por menor × menores). Todo con `bigint`; nunca `number` (ADR-006).
- * Un lugar para estas listas y estos límites: la base las copia en `tarifa_redondeo_ck` y `regla_tipo_ck` (0183) y la prueba de la migración compara las dos.
+ * Un lugar para estas listas y estos límites: la base las copia en `tarifa_redondeo_ck` y `regla_tipo_ck` (0191) y la prueba de la migración compara las dos.
  */
 
 /** Los pasos de redondeo admitidos (DEC-RES-053), en pesos y en texto decimal canónico. */

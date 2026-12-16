@@ -31,7 +31,7 @@ import { nochesDe, nochesEntre } from "../../../primitivas/tiempo/noches";
  *  - Las fechas son civiles (texto `AAAA-MM-DD`): el resultado no depende de la zona horaria de la máquina.
  */
 
-/** Noches de un período y de una cotización: las mismas que admite una estadía (0173) y que la base copia en `periodo_noches_ck` (0183). */
+/** Noches de un período y de una cotización: las mismas que admite una estadía (0173) y que la base copia en `periodo_noches_ck` (0191). */
 export const MAXIMO_DE_NOCHES = 366;
 
 export type ClaveDeOcupacion = "ADULTOS" | "MENOR";

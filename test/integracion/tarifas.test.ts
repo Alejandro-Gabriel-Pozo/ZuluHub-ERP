@@ -42,7 +42,7 @@ import {
 import { nombreUnico } from "./unicos";
 
 /**
- * Tarifas (T2 de Reservas, migración 0183) con una base real y los roles reales: el guard primero (el operador mira y cotiza, no carga), la validación, la idempotencia de cada caso, la
+ * Tarifas (T2 de Reservas, migración 0191) con una base real y los roles reales: el guard primero (el operador mira y cotiza, no carga), la validación, la idempotencia de cada caso, la
  * concurrencia con DOS actores a la vez sobre la MISMA tarifa (una pasa y la otra recibe `VERSION_DESACTUALIZADA` sin dejar nada), la atomicidad (si la auditoría falla no queda nada), el
  * aislamiento entre empresas y entre sucursales, y la cotización de punta a punta sobre lo vigente (feriado, día de la semana y un valor que cambia).
  * Previene: un doble clic que carga dos veces, dos personas que editan la misma tarifa y una pisa a la otra sin saberlo, un precio a medias si algo falla, y la tarifa de una empresa o de

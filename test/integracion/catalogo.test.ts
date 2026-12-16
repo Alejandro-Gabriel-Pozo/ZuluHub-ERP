@@ -266,11 +266,11 @@ const TABLAS_DE_NEGOCIO = [
   "capacidad_de_categoria", // 0168
   "recurso", // 0168
   "categoria_del_recurso", // 0168
-  "tarifa", // 0183
-  "periodo_de_tarifa", // 0183
-  "valor_de_tarifa", // 0183
-  "regla_de_tarifa", // 0183
-  "feriado", // 0183
+  "tarifa", // 0191
+  "periodo_de_tarifa", // 0191
+  "valor_de_tarifa", // 0191
+  "regla_de_tarifa", // 0191
+  "feriado", // 0191
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
@@ -650,11 +650,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "capacidad_de_categoria:SELECT", // 0168
           "recurso:SELECT", // 0168
           "categoria_del_recurso:SELECT", // 0168
-          "tarifa:SELECT", // 0183
-          "periodo_de_tarifa:SELECT", // 0183
-          "valor_de_tarifa:SELECT", // 0183
-          "regla_de_tarifa:SELECT", // 0183
-          "feriado:SELECT", // 0183
+          "tarifa:SELECT", // 0191
+          "periodo_de_tarifa:SELECT", // 0191
+          "valor_de_tarifa:SELECT", // 0191
+          "regla_de_tarifa:SELECT", // 0191
+          "feriado:SELECT", // 0191
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
@@ -935,7 +935,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["nombre", "hora_entrada", "hora_salida", "inactivo_desde"].map(
             (c) => `pedernal_app:recurso.${c}`,
           ),
-          // 0183: tarifas; la tarifa cambia de nombre, redondeo y estado (nunca de unidad); el período y el feriado solo se dan de baja; valores y reglas, solo inserción
+          // 0191: tarifas; la tarifa cambia de nombre, redondeo y estado (nunca de unidad); el período y el feriado solo se dan de baja; valores y reglas, solo inserción
           ...["nombre", "redondeo", "estado"].map((c) => `pedernal_app:tarifa.${c}`),
           ...["vigente", "dado_de_baja_en", "dado_de_baja_por"].map(
             (c) => `pedernal_app:periodo_de_tarifa.${c}`,
@@ -2283,7 +2283,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "asignada_en",
             "asignada_por",
           ].map((c) => `categoria_del_recurso.${c}`),
-          // 0183: tarifas (vigente_desde de valores y reglas lo pone la base: no está)
+          // 0191: tarifas (vigente_desde de valores y reglas lo pone la base: no está)
           ...[
             "id",
             "empresa_id",

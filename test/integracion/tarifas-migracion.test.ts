@@ -11,7 +11,7 @@ import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
 
 /**
- * Migración 0183 (tarifas, tramo T2 de Reservas): tarifa, períodos, valores, reglas y feriados. SQL directo con el rol de la aplicación sobre una base propia; cada caso corre en una transacción
+ * Migración 0191 (tarifas, tramo T2 de Reservas): tarifa, períodos, valores, reglas y feriados. SQL directo con el rol de la aplicación sobre una base propia; cada caso corre en una transacción
  * que se deshace (`conAppDe`). Previene: dos períodos de una tarifa que se pisan (también pedidos a la vez), un precio con fecha elegida por la app (reescribir qué regía un día), editar o borrar un
  * valor ya cargado, una tarifa que cambia de unidad de cobro, un concepto que no es un producto vendible, un tipo de habitación de otra sucursal o un producto de otra empresa, cargar en un
  * período dado de baja (también a la vez que se da de baja) y una reversión que descarta datos.
@@ -22,7 +22,7 @@ vi.setConfig({ testTimeout: 180_000 });
 const AHORA = "2026-12-14T12:00:00Z";
 const ALTA = "2026-12-01";
 
-describe.skipIf(base === null)("migración 0183: tarifas (SQL directo)", () => {
+describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
   let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
   let dueno: pg.Client;
   let m: Mundo;
@@ -492,8 +492,8 @@ describe.skipIf(base === null)("migración 0183: tarifas (SQL directo)", () => {
   });
 
   describe("reversión", () => {
-    const REVERSION = "reversiones/0183_revertir_tarifas.sql";
-    const MIGRACION = "0183_tarifas.sql";
+    const REVERSION = "reversiones/0191_revertir_tarifas.sql";
+    const MIGRACION = "0191_tarifas.sql";
     const TABLAS = ["tarifa", "periodo_de_tarifa", "valor_de_tarifa", "regla_de_tarifa", "feriado"];
     const FUNCIONES = [
       "tarifa_validar_alta",

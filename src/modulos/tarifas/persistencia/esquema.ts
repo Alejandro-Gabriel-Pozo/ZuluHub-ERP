@@ -1,7 +1,7 @@
 import type { Generated } from "kysely";
 
 /**
- * Las tablas de las tarifas (migración 0183). Las fechas (`date`) y los rangos de noches se leen como texto (`::text`, `lower(noches)::text`): la conexión no tiene intérprete para esos
+ * Las tablas de las tarifas (migración 0191). Las fechas (`date`) y los rangos de noches se leen como texto (`::text`, `lower(noches)::text`): la conexión no tiene intérprete para esos
  * tipos y una fecha civil nunca pasa por `Date`. Los importes y valores (`numeric`) se leen como texto decimal (ADR-006). `vigente_desde` de valores y reglas lo pone la base (`now()`) y
  * la aplicación no lo escribe (T12); la versión, la hora de cambio y la identidad las cuidan los disparadores.
  */

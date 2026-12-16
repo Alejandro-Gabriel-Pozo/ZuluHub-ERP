@@ -1,9 +1,9 @@
--- 0183_tarifas: las TARIFAS de una sucursal (tramo T2 de la cadena del dinero de Reservas, PR-R8; plan v3 `00-cadena-del-dinero-v3.md` y PR-RES-3 §3 del repositorio de documentos).
+-- 0191_tarifas: las TARIFAS de una sucursal (tramo T2 de la cadena del dinero de Reservas, PR-R8; plan v3 `00-cadena-del-dinero-v3.md` y PR-RES-3 §3 del repositorio de documentos).
 -- Es ADITIVA: cinco tablas nuevas, ninguna columna en tablas existentes y ninguna función existente se reemplaza. No mueve plata: guarda la lista de precios; la reserva copia el precio
 -- de cada noche (la «foto») en el tramo T3, no acá.
 --
 -- Reglas de esta migración (las mismas de 0001 a 0182):
---  * Su reversión es un script aparte, revisado y DESTRUCTIVO si hay datos: `migraciones/reversiones/0183_revertir_tarifas.sql`. FRENA (55000) si alguna tabla tiene filas.
+--  * Su reversión es un script aparte, revisado y DESTRUCTIVO si hay datos: `migraciones/reversiones/0191_revertir_tarifas.sql`. FRENA (55000) si alguna tabla tiene filas.
 --  * Ninguna función SECURITY DEFINER. Toda función fija `search_path = pg_catalog, public, pg_temp` y califica sus tablas con `public.`.
 --  * Nadie recibe DELETE ni TRUNCATE; los disparadores los frenan aun al dueño de la base. Nada se borra: un período o un feriado se dan de baja (una sola vez); un valor o una regla se
 --    retiran con una fila nueva. INSERT y UPDATE por columna. RLS activa y FORZADA, una política por comando, ninguna `FOR ALL`. Solo la aplicación recibe privilegios.
@@ -52,7 +52,7 @@ BEGIN
   END IF;
   IF to_regclass('public.tarifa') IS NOT NULL OR to_regclass('public.periodo_de_tarifa') IS NOT NULL OR to_regclass('public.valor_de_tarifa') IS NOT NULL
      OR to_regclass('public.regla_de_tarifa') IS NOT NULL OR to_regclass('public.feriado') IS NOT NULL THEN
-    RAISE EXCEPTION 'las tarifas nacen en 0183: alguna de sus tablas ya existe (alguien la creó a mano); hay que revisarla antes de migrar'
+    RAISE EXCEPTION 'las tarifas nacen en 0191: alguna de sus tablas ya existe (alguien la creó a mano); hay que revisarla antes de migrar'
       USING ERRCODE = '55000';
   END IF;
 END

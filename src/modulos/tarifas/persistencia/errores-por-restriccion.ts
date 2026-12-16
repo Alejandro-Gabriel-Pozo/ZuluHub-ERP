@@ -1,5 +1,5 @@
 /**
- * Restricción de la base → error de negocio (ADR-004) de las tarifas (0183). Una prueba compara este mapa con las restricciones reales de las cinco tablas y con las que lanzan sus
+ * Restricción de la base → error de negocio (ADR-004) de las tarifas (0191). Una prueba compara este mapa con las restricciones reales de las cinco tablas y con las que lanzan sus
  * disparadores: no puede faltar ni sobrar ninguna. `NO_TRADUCIDA`: red de seguridad sin error de negocio (la decide antes el dominio o el caso de uso); sale como el
  * `ErrorDePersistencia` tipado que ya es, nunca disfrazada.
  */
