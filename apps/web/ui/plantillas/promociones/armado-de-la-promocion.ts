@@ -299,25 +299,24 @@ const CODIGOS_CON_POSICION: readonly string[] = [
   "CATALOGO_PROMOCION_LUGAR_INVALIDO",
 ];
 
-/** Una posición del rechazo (de 1 a 999, sin ceros a la izquierda): la misma forma que acepta el servidor; cualquier otra cosa es `null`. */
-const posicionDelRechazo = (error: ErrorPublico, nombre: string): number | null => {
-  const valor = error.parametros?.[nombre];
-  return valor !== undefined && /^[1-9][0-9]{0,2}$/.test(valor) ? Number(valor) : null;
+/** Una posición del rechazo (de 1 a 999, sin ceros a la izquierda): la misma forma que acepta el servidor; cualquier otra cosa es 0, que no es una posición (no apunta a nada). */
+const posicionDelRechazo = (error: ErrorPublico, nombre: string): number => {
+  const partes = /^([1-9][0-9]{0,2})$/.exec(String(error.parametros?.[nombre]));
+  return partes === null ? 0 : Number(partes[1]);
 };
 
 /** El lugar del pedido al que apunta un rechazo, con su posición entre los lugares «a elegir» de varias secciones (desde 0) y cuántos hay; `null` si no es de esta clase o no existe. */
 function lugarDelRechazo(error: ErrorPublico, pedido: ConLugares) {
   if (!CODIGOS_CON_POSICION.includes(error.codigo)) return null;
   const posicion = posicionDelRechazo(error, "lugar");
-  const lugar = posicion === null ? undefined : pedido.componentes[posicion - 1];
-  if (posicion === null || lugar === undefined) return null;
+  const lugar = pedido.componentes[posicion - 1];
+  if (lugar === undefined) return null;
   const esLista = (c: LugarDelPedido) => c.tipo === "ELECCION_EN_LISTA";
-  const dePlatos = lugar.tipo === "FIJO" ? undefined : lugar.platos;
-  const platoN = posicionDelRechazo(error, "plato");
+  const platos = lugar.tipo === "FIJO" ? [] : lugar.platos;
   return {
     lugar,
     dePlato: error.codigo === "CATALOGO_PROMOCION_PLATO_INVALIDO",
-    plato: platoN === null || dePlatos === undefined ? undefined : dePlatos[platoN - 1],
+    plato: platos[posicionDelRechazo(error, "plato") - 1],
     cualDeLasListas: pedido.componentes.slice(0, posicion).filter(esLista).length - 1,
     cuantasListas: pedido.componentes.filter(esLista).length,
   };
@@ -351,10 +350,7 @@ export function rechazoConNombres(
             : nombreDelLugarAElegir;
   if (nombreDelLugar === undefined) return generico;
   if (!donde.dePlato) return { ...error, parametros: { lugar: nombreDelLugar } };
-  const nombreDelPlato =
-    donde.plato === undefined
-      ? undefined
-      : carta.productos.find((p) => p.id === donde.plato?.productoId)?.nombre;
+  const nombreDelPlato = carta.productos.find((p) => p.id === donde.plato?.productoId)?.nombre;
   if (nombreDelPlato === undefined) return generico;
   return { ...error, parametros: { lugar: nombreDelLugar, plato: nombreDelPlato } };
 }

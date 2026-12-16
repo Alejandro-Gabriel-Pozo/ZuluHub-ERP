@@ -58,18 +58,18 @@ export type PromocionGuardada = Readonly<{
 
 /** El precio guardado («5000.000000») como se escribe en la pantalla («5000.00»); lo que no tiene esa forma queda tal cual (el campo es de solo lectura). */
 export function precioParaMostrar(precio: string | null): string {
-  if (precio === null) return "";
-  const partes = /^(\d+)(?:\.(\d*))?$/.exec(precio);
-  if (partes === null) return precio;
-  const decimales = (partes[2] ?? "").replace(/0+$/, "").padEnd(2, "0");
-  return `${partes[1] ?? ""}.${decimales}`;
+  return (precio ?? "").replace(
+    /^(\d+)(?:\.(\d*))?$/,
+    (_todo, entero: string, decimales: string | undefined) =>
+      `${entero}.${(decimales ?? "").replace(/0+$/, "").padEnd(2, "0")}`,
+  );
 }
 
 const platoMarcado = (
   producto: ProductoParaArmar,
   guardado: PlatoGuardado,
   cantidad: number,
-): PlatoMarcado | null => {
+): PlatoMarcado => {
   const medidas =
     guardado.medidas.length > 0
       ? [...guardado.medidas]
@@ -81,15 +81,15 @@ const platoMarcado = (
     const grupo = producto.grupos.find(
       (g) => g.clase === "INCLUIDA" && g.opciones.some((o) => o.id === opcionId),
     );
-    if (grupo === undefined || Object.hasOwn(opciones, grupo.id)) return null;
-    opciones[grupo.id] = opcionId;
+    // Una opción que no es de un grupo de incluidas queda afuera y la comprobación final lo nota (lo que se guardaría ya no es lo guardado).
+    if (grupo !== undefined) opciones[grupo.id] = opcionId;
   }
   return { medidas, opciones, cantidad };
 };
 
 const SECCION_NUEVA: SeccionArmada = { entera: false, modo: "uno", cantidad: 1, platos: {} };
 
-/** Los platos de un lugar guardado como se marcan: `null` si alguno no está en la carta o no se puede representar. */
+/** Los platos de un lugar guardado como se marcan: `null` si alguno no está en la carta. Un plato repetido o una opción que no entra se descubren en la comprobación final. */
 function platosMarcados(
   carta: CartaParaArmar,
   platos: readonly PlatoGuardado[],
@@ -98,28 +98,24 @@ function platosMarcados(
   const salida: Record<string, PlatoMarcado> = {};
   for (const guardado of platos) {
     const producto = carta.productos.find((p) => p.id === guardado.productoId);
-    if (producto === undefined || Object.hasOwn(salida, producto.id)) return null;
-    const marcado = platoMarcado(producto, guardado, cantidad);
-    if (marcado === null) return null;
-    salida[producto.id] = marcado;
+    if (producto === undefined) return null;
+    salida[producto.id] = platoMarcado(producto, guardado, cantidad);
   }
   return salida;
 }
 
-/** El lugar guardado como un solo plato (fijo, o la lista de ese único plato): su plato y su cantidad. */
-const comoUnPlato = (lugar: LugarGuardado): PlatoGuardado | null => {
-  if (lugar.tipo === "FIJO") {
-    return {
-      productoId: lugar.productoId,
-      varianteOpcionId: lugar.varianteOpcionId,
-      medidas: [],
-      opcionIds: [],
-    };
-  }
-  return lugar.tipo === "ELECCION_EN_SECCION" && lugar.platos.length === 1
-    ? (lugar.platos[0] ?? null)
-    : null;
-};
+type LugarDeSeccion = Exclude<LugarGuardado, Readonly<{ tipo: "ELECCION_EN_LISTA" }>>;
+
+/** El lugar de una sección como un solo plato (fijo, o el primero de su lista): quien lo usa comprueba al final que no había más. */
+const comoUnPlato = (lugar: LugarDeSeccion): PlatoGuardado | undefined =>
+  lugar.tipo === "FIJO"
+    ? {
+        productoId: lugar.productoId,
+        varianteOpcionId: lugar.varianteOpcionId,
+        medidas: [],
+        opcionIds: [],
+      }
+    : lugar.platos[0];
 
 /** La forma que se compara: sin importar el orden de los lugares, de los platos ni de las medidas y opciones. */
 function canonico(lugar: LugarDelPedido | LugarGuardado): string {
@@ -157,7 +153,7 @@ export function estadoDeLaPromocionGuardada(
   promocion: PromocionGuardada,
   carta: CartaParaArmar,
 ): EstadoDeLaPromocion | null {
-  const porSeccion = new Map<string, LugarGuardado[]>();
+  const porSeccion = new Map<string, LugarDeSeccion[]>();
   const listas: ListaArmada[] = [];
   for (const lugar of promocion.lugares) {
     if (lugar.tipo === "ELECCION_EN_LISTA") {
@@ -170,39 +166,36 @@ export function estadoDeLaPromocionGuardada(
       lugar.tipo === "FIJO"
         ? carta.productos.find((p) => p.id === lugar.productoId)?.seccionId
         : lugar.seccionDeCartaId;
-    if (seccionId === undefined || seccionId === null) return null;
-    if (!carta.secciones.some((s) => s.id === seccionId)) return null;
+    // Sin sección (o de una sección que ya no está en la carta) no hay dónde marcarlo: la comprobación final lo rechaza.
+    if (typeof seccionId !== "string") return null;
     porSeccion.set(seccionId, [...(porSeccion.get(seccionId) ?? []), lugar]);
   }
   const secciones: Record<string, SeccionArmada> = {};
   for (const [seccionId, lugares] of porSeccion) {
     const unico = lugares.length === 1 ? lugares[0] : undefined;
-    if (unico !== undefined) {
-      if (unico.tipo === "ELECCION_EN_SECCION" && unico.platos.length === 0) {
-        secciones[seccionId] = { ...SECCION_NUEVA, entera: true, cantidad: unico.cantidad };
-        continue;
-      }
+    if (unico !== undefined && unico.tipo === "ELECCION_EN_SECCION" && unico.platos.length === 0) {
+      secciones[seccionId] = { ...SECCION_NUEVA, entera: true, cantidad: unico.cantidad };
+    } else if (unico !== undefined) {
       const guardados = unico.tipo === "FIJO" ? [comoUnPlato(unico)] : unico.platos;
       const platos = platosMarcados(
         carta,
-        guardados.filter((p): p is PlatoGuardado => p !== null),
+        guardados.filter((p) => p !== undefined),
         1,
       );
       if (platos === null) return null;
       secciones[seccionId] = { ...SECCION_NUEVA, cantidad: unico.cantidad, platos };
-      continue;
+    } else {
+      // Varios lugares de la misma sección: solo «Van todos» (un lugar por plato, cada uno con su cantidad).
+      const platos: Record<string, PlatoMarcado> = {};
+      for (const lugar of lugares) {
+        const uno = comoUnPlato(lugar);
+        if (uno === undefined) return null;
+        const marcado = platosMarcados(carta, [uno], lugar.cantidad);
+        if (marcado === null) return null;
+        Object.assign(platos, marcado);
+      }
+      secciones[seccionId] = { ...SECCION_NUEVA, modo: "todos", platos };
     }
-    // Varios lugares de la misma sección: solo «Van todos» (un lugar por plato, cada uno con su cantidad).
-    const platos: Record<string, PlatoMarcado> = {};
-    for (const lugar of lugares) {
-      const uno = comoUnPlato(lugar);
-      if (uno === null) return null;
-      const marcado = platosMarcados(carta, [uno], lugar.cantidad);
-      if (marcado === null) return null;
-      Object.assign(platos, marcado);
-    }
-    if (Object.keys(platos).length !== lugares.length) return null;
-    secciones[seccionId] = { ...SECCION_NUEVA, modo: "todos", platos };
   }
   const estado: EstadoDeLaPromocion = {
     ...estadoInicial(),

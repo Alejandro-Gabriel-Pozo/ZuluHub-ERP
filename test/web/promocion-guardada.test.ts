@@ -54,7 +54,12 @@ const salsa = {
   nombre: "Salsa",
   opciones: [{ id: "ajo", nombre: "Ajo" }],
 };
-const adicional = { ...guarnicion, id: "g-ad", clase: "ADICIONAL" as const };
+const adicional = {
+  id: "g-ad",
+  clase: "ADICIONAL" as const,
+  nombre: "Extras",
+  opciones: [{ id: "huevo", nombre: "Huevo" }],
+};
 const medidas = (...ids: string[]) => ({
   opciones: ids.map((id) => ({ id, nombre: id.toUpperCase(), precio: "100" })),
 });
@@ -388,7 +393,7 @@ describe("el precio guardado como se muestra", () => {
     ["1234.567000", "1234.567"],
     ["", ""],
   ])("%s → %s", (guardado, mostrado) => {
-    expect(precioParaMostrar(guardado)).toBe(mostrado === "" && guardado === "" ? "" : mostrado);
+    expect(precioParaMostrar(guardado)).toBe(mostrado);
   });
 
   it("sin precio vigente, queda vacío; algo que no es un importe queda tal cual (nunca se inventa uno)", () => {
@@ -397,3 +402,119 @@ describe("el precio guardado como se muestra", () => {
     expect(precioParaMostrar("-5.00")).toBe("-5.00");
   });
 });
+
+describe("los casos que solo falla UNA condición (cada rama de «no se puede reconstruir» tiene su caso)", () => {
+  const unaLista = (
+    platos: readonly Record<string, unknown>[],
+    seccion = "s-platos",
+  ): LugarGuardado =>
+    ({
+      tipo: "ELECCION_EN_SECCION",
+      cantidad: 1,
+      seccionDeCartaId: seccion,
+      platos,
+    }) as LugarGuardado;
+  const platoG = (productoId: string, extra: Record<string, unknown> = {}) => ({
+    productoId,
+    varianteOpcionId: null,
+    medidas: [],
+    opcionIds: [],
+    ...extra,
+  });
+
+  it("una opción que solo existe en un grupo ADICIONAL no es una opción ya decidida: null", () => {
+    expect(
+      estadoDeLaPromocionGuardada(
+        guardada([unaLista([platoG("pechuga", { opcionIds: ["huevo"] })])]),
+        CARTA,
+      ),
+    ).toBeNull();
+  });
+
+  it("una opción decidida de un grupo de incluidas sí vuelve, en su grupo", () => {
+    const e = estadoDeLaPromocionGuardada(
+      guardada([unaLista([platoG("pechuga", { opcionIds: ["pure"] })])]),
+      CARTA,
+    );
+    expect(e?.secciones["s-platos"]?.platos["pechuga"]?.opciones).toEqual({ "g-gu": "pure" });
+  });
+
+  it("un plato fijo sin medida vuelve con la lista de medidas vacía; con una medida, con esa sola", () => {
+    const sinMedida = estadoDeLaPromocionGuardada(guardada([fijoDe("milanesa")]), CARTA);
+    expect(sinMedida?.secciones["s-platos"]?.platos["milanesa"]?.medidas).toEqual([]);
+    const conMedida = estadoDeLaPromocionGuardada(
+      guardada([{ ...fijoDe("cafe"), varianteOpcionId: "mediano" } as LugarGuardado]),
+      CARTA,
+    );
+    expect(conMedida?.secciones["s-cafes"]?.platos["cafe"]?.medidas).toEqual(["mediano"]);
+  });
+
+  it("«Elige uno» vuelve en modo «uno» y varios lugares de una sección vuelven en modo «todos» con la cantidad de cada uno", () => {
+    const uno = estadoDeLaPromocionGuardada(
+      guardada([unaLista([platoG("milanesa"), platoG("pechuga")])]),
+      CARTA,
+    );
+    expect(uno?.secciones["s-platos"]).toMatchObject({ modo: "uno", entera: false, cantidad: 1 });
+    const todos = estadoDeLaPromocionGuardada(
+      guardada([fijoDe("milanesa", 3), fijoDe("pechuga", 2)]),
+      CARTA,
+    );
+    expect(todos?.secciones["s-platos"]?.modo).toBe("todos");
+    expect(todos?.secciones["s-platos"]?.platos["milanesa"]?.cantidad).toBe(3);
+    expect(todos?.secciones["s-platos"]?.platos["pechuga"]?.cantidad).toBe(2);
+    const entera = estadoDeLaPromocionGuardada(guardada([unaLista([], "s-bebidas")]), CARTA);
+    expect(entera?.secciones["s-bebidas"]).toMatchObject({ entera: true, modo: "uno" });
+  });
+
+  it("el orden de las medidas y de las opciones guardadas no importa (la pantalla las pone en el de la ficha)", () => {
+    const e = base(
+      marcar("s-cafes", "cafe"),
+      (x) => alternarMedida(x, CARTA, "s-cafes", "cafe", "chico"),
+      (x) => alternarMedida(x, CARTA, "s-cafes", "cafe", "mediano"),
+      marcar("s-cafes", "medialuna"),
+    );
+    const g = guardadaDe(e);
+    const invertida = guardada(
+      g.lugares.map((l) =>
+        l.tipo === "ELECCION_EN_SECCION"
+          ? { ...l, platos: l.platos.map((p) => ({ ...p, medidas: [...p.medidas].reverse() })) }
+          : l,
+      ),
+    );
+    expect(estadoDeLaPromocionGuardada(invertida, CARTA)).not.toBeNull();
+    const conOpciones = guardada([unaLista([platoG("pechuga", { opcionIds: ["ajo", "fritas"] })])]);
+    expect(estadoDeLaPromocionGuardada(conOpciones, CARTA)).not.toBeNull();
+  });
+
+  it("si UNO de los lugares guardados no es lo que la pantalla guardaría, no se abre aunque otro sí coincida", () => {
+    expect(
+      estadoDeLaPromocionGuardada(
+        guardada([fijoDe("milanesa"), unaLista([platoG("gaseosa")], "s-bebidas")]),
+        CARTA,
+      ),
+    ).toBeNull();
+  });
+
+  it("dos lugares distintos no se confunden aunque sean del mismo tipo: se compara su contenido", () => {
+    const e = base(marcar("s-platos", "milanesa"), marcar("s-bebidas", "gaseosa"));
+    const g = guardadaDe(e);
+    const cambiado = guardada([
+      g.lugares[0] as LugarGuardado,
+      { ...(g.lugares[1] as LugarGuardado), cantidad: 4 },
+    ]);
+    expect(estadoDeLaPromocionGuardada(cambiado, CARTA)?.secciones["s-bebidas"]?.cantidad).toBe(4);
+    expect(estadoDeLaPromocionGuardada(g, CARTA)?.secciones["s-bebidas"]?.cantidad).toBe(1);
+  });
+
+  it("el precio que no tiene forma de importe queda tal cual, también con algo detrás o delante", () => {
+    for (const raro of ["1.5x", "12abc", "x1.50", "1.5.0", "1,50", " 1.50"]) {
+      expect(precioParaMostrar(raro)).toBe(raro);
+    }
+    expect(precioParaMostrar("7")).toBe("7.00");
+    expect(precioParaMostrar("7.")).toBe("7.00");
+  });
+});
+
+function fijoDe(productoId: string, cantidad = 1): LugarGuardado {
+  return { tipo: "FIJO", cantidad, productoId, varianteOpcionId: null };
+}
