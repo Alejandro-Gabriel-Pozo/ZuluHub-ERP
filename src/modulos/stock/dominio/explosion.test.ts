@@ -516,6 +516,157 @@ describe("explotarConsumo: una opción que consume un elaborado (decisión 179, 
   });
 });
 
+describe("explotarConsumo: una opción que consume un elaborado SIN artículo propio (DEC-STK-024)", () => {
+  // La salsa rinde 10 y lleva 4 de tomate y 1 de aceite; no tiene artículo.
+  const salsa = producto("ELABORADO", {
+    composicion: receta("10", [comp("tomate", "4"), comp("aceite", "1")], "compSalsa"),
+  });
+  const plato = producto("VENDIBLE", { composicion: receta("1", [comp("masa", "1")]) });
+  const base = { p: plato, salsa };
+  const conSalsa = (cantidad: string, over: Partial<LineaVendida> = {}, escala = false) =>
+    linea(1, "p", cantidad, {
+      opciones: [{ versionDeOpcionId: "v1", consumos: [consumo("salsa", "5", escala)] }],
+      ...over,
+    });
+
+  it("descuenta los ingredientes de su receta: cantidad de la opción × cantidad vendida ÷ rinde, con la versión de la receta del elaborado", () => {
+    const r = explotar([conSalsa("3")], base);
+    // 5 × 3 = 15 de salsa → tomate 4 × 15 ÷ 10 = 6, aceite 1,5; la masa del plato sigue igual.
+    expect(renglones(r)).toEqual([
+      ["aceite", "compSalsa", "-1.5000"],
+      ["masa", "comp1", "-3.0000"],
+      ["tomate", "compSalsa", "-6.0000"],
+    ]);
+    if (r.ok) expect(r.valor.avisos).toEqual([]);
+  });
+
+  it("escala con el factor de tamaño de la variante si el consumo lo pide, y no si no", () => {
+    const variante = { versionDeOpcionId: "g", factorDeTamano: q("1.5") };
+    const escala = explotar([conSalsa("2", { variante }, true)], base);
+    // 5 × 2 × 1,5 = 15 de salsa.
+    expect(renglones(escala).filter((x) => x[0] === "tomate")).toEqual([
+      ["tomate", "compSalsa", "-6.0000"],
+    ]);
+    const sinEscala = explotar([conSalsa("2", { variante }, false)], base);
+    // 5 × 2 = 10 de salsa.
+    expect(renglones(sinEscala).filter((x) => x[0] === "tomate")).toEqual([
+      ["tomate", "compSalsa", "-4.0000"],
+    ]);
+  });
+
+  it("dos líneas suman antes de redondear: un solo redondeo por renglón", () => {
+    const poco = producto("ELABORADO", {
+      composicion: receta("10", [comp("tomate", "0.0925")], "compPoco"),
+    });
+    const una = (posicion: number) =>
+      linea(posicion, "p", "0.5", {
+        opciones: [{ versionDeOpcionId: "v1", consumos: [consumo("poco", "1")] }],
+      });
+    const r = explotar([una(1), una(2)], { p: producto("REVENTA"), poco });
+    // 0,0925 ÷ 10 × 0,5 × 2 = 0,00925 → 0,0093 una vez (y no 0,0046 + 0,0046).
+    expect(renglones(r)).toEqual([["tomate", "compPoco", "-0.0093"]]);
+  });
+
+  it("con artículo propio activo manda el artículo: no se despliega la receta (DEC-0450)", () => {
+    const r = explotar([conSalsa("1")], base, { salsa: art("A-salsa") });
+    expect(renglones(r)).toEqual([
+      ["A-salsa", null, "-5.0000"],
+      ["masa", "comp1", "-1.0000"],
+    ]);
+  });
+
+  it("con el artículo propio inactivo y receta, se despliega la receta", () => {
+    const r = explotar([conSalsa("1")], base, { salsa: art("A-salsa", "UNIDAD", false) });
+    expect(renglones(r).map((x) => x[0])).toEqual(["aceite", "masa", "tomate"]);
+  });
+
+  it("sin artículo ni receta (o con la receta retirada) no descuenta, avisa y la venta pasa", () => {
+    for (const vacio of [
+      producto("ELABORADO"),
+      producto("ELABORADO", { composicion: null }),
+      undefined,
+    ]) {
+      const r = explotar(
+        [conSalsa("1")],
+        vacio === undefined ? { p: plato } : { p: plato, salsa: vacio },
+      );
+      expect(renglones(r)).toEqual([["masa", "comp1", "-1.0000"]]);
+      if (r.ok) {
+        expect(r.valor.avisos).toEqual([
+          { tipo: "INSUMO_SIN_ARTICULO", posicion: 1, insumoId: "salsa" },
+        ]);
+      }
+    }
+  });
+
+  it("un ingrediente que es otro elaborado sin artículo se despliega también; con artículo, descuenta el suyo", () => {
+    const caldo = producto("ELABORADO", {
+      composicion: receta("1", [comp("hueso", "2")], "compCaldo"),
+    });
+    const conCaldo = producto("ELABORADO", {
+      composicion: {
+        composicionId: "compSalsa",
+        rinde: q("1"),
+        componentes: [comp("tomate", "1")],
+        compuestos: [{ compuestoId: "caldo", cantidad: q("3"), unidadId: "UNIDAD" }],
+      },
+    });
+    const r = explotar([conSalsa("1")], { p: plato, salsa: conCaldo, caldo });
+    // salsa 5: tomate 5; caldo 3 × 5 = 15 → hueso 2 × 15 = 30.
+    expect(renglones(r)).toEqual([
+      ["hueso", "compCaldo", "-30.0000"],
+      ["masa", "comp1", "-1.0000"],
+      ["tomate", "compSalsa", "-5.0000"],
+    ]);
+    const conArticulo = explotar([conSalsa("1")], {
+      p: plato,
+      salsa: conCaldo,
+      caldo: { ...caldo, articulo: art("A-caldo") },
+    });
+    expect(renglones(conArticulo)).toEqual([
+      ["A-caldo", "compSalsa", "-15.0000"],
+      ["masa", "comp1", "-1.0000"],
+      ["tomate", "compSalsa", "-5.0000"],
+    ]);
+  });
+
+  it("repetir la misma venta da lo mismo (pura) y el límite de venta por peso sigue cerrado", () => {
+    expect(renglones(explotar([conSalsa("2")], base))).toEqual(
+      renglones(explotar([conSalsa("2")], base)),
+    );
+    const porPeso = { p: { ...plato, unidadBaseId: "KILOGRAMO" as const }, salsa };
+    expect(falla(explotar([conSalsa("2", { unidadDeVentaId: "KILOGRAMO" })], porPeso))).toEqual({
+      codigo: "OPCION_CON_CONSUMO_EN_VENTA_POR_PESO",
+      posicion: 1,
+    });
+  });
+
+  it("una receta demasiado anidada es un error con la posición de la línea", () => {
+    const hojas = Object.fromEntries(
+      Array.from({ length: 12 }, (_, i) => [
+        `n${i}`,
+        producto("ELABORADO", {
+          composicion: {
+            composicionId: `c${i}`,
+            rinde: q("1"),
+            componentes: [],
+            compuestos: [{ compuestoId: `n${i + 1}`, cantidad: q("1"), unidadId: "UNIDAD" }],
+          },
+        }),
+      ]),
+    );
+    const r = explotar(
+      [
+        linea(1, "p", "1", {
+          opciones: [{ versionDeOpcionId: "v1", consumos: [consumo("n0", "1")] }],
+        }),
+      ],
+      { p: plato, ...hojas },
+    );
+    expect(falla(r)).toEqual({ codigo: "RECETA_DEMASIADO_ANIDADA", posicion: 1 });
+  });
+});
+
 describe("explotarConsumo: redondeo", () => {
   const unidad = producto("REVENTA");
   const opcion = (c: string) => [{ versionDeOpcionId: "v", consumos: [consumo("i", c)] }];

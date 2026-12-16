@@ -15,7 +15,7 @@ import {
  * La regla que no se rompe: **nunca se pierde contenido en silencio**. Se arma el estado más probable y se comprueba dándolo vuelta: los lugares que saldrían de ese estado tienen que ser EXACTAMENTE
  * los guardados (sin mirar el orden de los lugares, de los platos ni de las medidas, que la pantalla vuelve a poner en el de la carta). Si no coinciden, o si algo no se puede nombrar (un plato que ya no
  * está en la carta de la sucursal, una opción que no es de un grupo de incluidas, un plato fijo sin sección, dos lugares «Elige uno» de la misma sección), devuelve `null`: esa promoción no se
- * abre en «Editar» (sale el mensaje genérico) y su contenido queda como está. Nombre y precio solo se muestran: guardar cambia únicamente «Qué lleva» (acordado con Padre, 16/12/2026).
+ * abre en «Editar» (sale el mensaje genérico) y su contenido queda como está. Nombre y precio se cargan en el estado y se editan igual que al crear (DEC-CAT-067).
  * Chequeo: `test/web/promocion-guardada.test.ts`.
  */
 
@@ -51,12 +51,14 @@ export type PromocionGuardada = Readonly<{
   nombre: string;
   /** Texto decimal exacto (nunca `number`); `null` si no tiene precio vigente. */
   precio: string | null;
+  /** La fila de precio que se vio (control de versión del precio al guardar); `null` si no tiene. */
+  precioId: string | null;
   versionId: string;
   version: number;
   lugares: readonly LugarGuardado[];
 }>;
 
-/** El precio guardado («5000.000000») como se escribe en la pantalla («5000.00»); lo que no tiene esa forma queda tal cual (el campo es de solo lectura). */
+/** El precio guardado («5000.000000») como se escribe en la pantalla («5000.00»); lo que no tiene esa forma queda tal cual. */
 export function precioParaMostrar(precio: string | null): string {
   return (precio ?? "").replace(
     /^(\d+)(?:\.(\d*))?$/,

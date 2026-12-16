@@ -124,6 +124,8 @@ async function opcionesParaExplotar(
     Readonly<{
       opciones: ReadonlyMap<string, OpcionElegida>;
       variantes: ReadonlyMap<string, VarianteElegida>;
+      /** Los insumos de las opciones que no tienen artículo activo: se les busca la receta (DEC-STK-024). */
+      insumosSinArticulo: readonly string[];
       articulosDeInsumos: ReadonlyMap<
         string,
         Readonly<{
@@ -166,9 +168,11 @@ async function opcionesParaExplotar(
       factorDeTamano: cantidadDesdeTexto(existentes.get(version) as string),
     });
   }
+  const conArticuloActivo = new Set(articulos.filter((a) => a.activo).map((a) => a.productoId));
   return ok({
     opciones,
     variantes,
+    insumosSinArticulo: insumos.filter((id) => !conArticuloActivo.has(id)),
     articulosDeInsumos: new Map(
       articulos.map((a) => [
         a.productoId,
@@ -245,6 +249,18 @@ export async function registrarSalidaPorVenta(
   if (lineas.valor.some((l) => !productos.has(l.productoId))) return err("PRODUCTO_NO_ENCONTRADO");
   const elegidas = await opcionesParaExplotar(tx, contexto, lineas.valor);
   if (!elegidas.ok) return elegidas;
+  // DEC-STK-024: el elaborado de una opción sin artículo activo se explota por su receta vigente (la de la sucursal del depósito, como la del
+  // plato). Lo ya leído para las líneas no se pisa.
+  const deInsumos =
+    elegidas.valor.insumosSinArticulo.length === 0
+      ? new Map()
+      : await productosParaExplotar(
+          tx,
+          contexto,
+          elegidas.valor.insumosSinArticulo,
+          deposito.valor.sucursalId,
+        );
+  const paraExplotar = new Map([...deInsumos, ...productos]);
   const aVender: LineaVendida[] = lineas.valor.map((l) => ({
     posicion: l.posicion,
     productoId: l.productoId,
@@ -255,7 +271,7 @@ export async function registrarSalidaPorVenta(
   }));
   const explosion = explotarConsumo({
     lineas: aVender,
-    productos,
+    productos: paraExplotar,
     articulosDeInsumos: elegidas.valor.articulosDeInsumos,
   });
   if (!explosion.ok) {
