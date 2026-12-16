@@ -404,7 +404,7 @@ describe("cargarMateriasPrimas", () => {
     expect(JSON.stringify(informe.renglones)).not.toContain("secreto");
   });
 
-  it("aislamiento: otra empresa recibe otros ids para los mismos nombres", async () => {
+  it("aislamiento: otra empresa recibe otros ids para los mismos nombres", () => {
     const a = idDeMateriaPrima(EMPRESA, "harina");
     const b = idDeMateriaPrima("22222222-2222-4222-8222-222222222222", "harina");
     expect(a).not.toBe(b);
