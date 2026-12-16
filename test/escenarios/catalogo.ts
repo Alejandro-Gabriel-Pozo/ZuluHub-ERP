@@ -94,4 +94,23 @@ export const ESCENARIOS = {
       "Escenario 11: anular un ticket cobrado devuelve la caja y el stock una sola vez, con quién y cuándo",
     archivo: "11-anular-el-cobro.test.ts",
   },
+  CIERRE_DEL_DIA_CORTE_DE_MEDIANOCHE: {
+    id: 12,
+    titulo:
+      "Escenario 12: las ventas de las 23:50 y de las 00:10 hora Argentina caen cada una en su día",
+    archivo: "12-cierre-del-dia-corte-de-medianoche.test.ts",
+  },
+  VENTA_PASADA_LA_MEDIANOCHE_CON_LA_CAJA_ABIERTA: {
+    id: 13,
+    titulo:
+      "Escenario 13 (conducta actual, a revisar): una venta cobrada pasada la medianoche con la caja del día anterior abierta queda en el día anterior",
+    archivo: "13-venta-pasada-la-medianoche-con-la-caja-abierta.test.ts",
+    conductaActualARevisar: true,
+  },
+  MESA_CON_VARIAS_RONDAS: {
+    id: 14,
+    titulo:
+      "Escenario 14: una mesa con varias rondas y una línea anulada cobra y descuenta solo lo vigente",
+    archivo: "14-mesa-con-varias-rondas.test.ts",
+  },
 } as const satisfies Record<string, EscenarioDeNegocio>;
