@@ -70,7 +70,8 @@ export function leerElPedidoDePromocion(
 /**
  * El pedido de «Editar» (E8-T10, PR-C2): una versión nueva del contenido de una promoción que ya existe. Mismas reglas de lista de permitidos que el alta: solo estas claves, los mismos lugares, y la
  * empresa y la persona no viajan. `versionEsperada` es la que la persona vio al abrir (el control de versión: con otra, el caso de uso rechaza) y `versionId` es el identificador de la versión nueva,
- * que genera la pantalla por intento (repetir el mismo envío no crea otra). Nombre y precio no viajan: guardar no los cambia. Chequeo: `test/web/entradas-de-guardar-promocion.test.ts`.
+ * que genera la pantalla por intento (repetir el mismo envío no crea otra). `datos` (DEC-CAT-067) es el nombre y el precio como se ven en la pantalla, con lo que se vio al abrir (`nombreEsperado`, `precioIdEsperado`) como
+ * control de versión de cada uno y un `precioId` por intento (la clave de la fila de precio nueva); sin `datos` solo se guarda el contenido. Chequeo: `test/web/entradas-de-guardar-promocion.test.ts`.
  */
 const FORMA_DEL_PEDIDO_DE_GUARDAR = z
   .object({
@@ -78,6 +79,16 @@ const FORMA_DEL_PEDIDO_DE_GUARDAR = z
     versionId: identificador,
     versionEsperada: entero,
     componentes: z.array(LUGAR).min(1).max(20),
+    datos: z
+      .object({
+        nombre: texto,
+        nombreEsperado: texto,
+        precio: texto,
+        precioId: identificador,
+        precioIdEsperado: identificador.nullable(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -86,6 +97,6 @@ export function leerElPedidoDeGuardarPromocion(
 ): Resultado<EntradaDeGuardarConjunto, "PEDIDO_INVALIDO"> {
   const forma = leer(FORMA_DEL_PEDIDO_DE_GUARDAR, crudo);
   if (!forma.ok) return err("PEDIDO_INVALIDO");
-  const { promocionId, versionId, versionEsperada, componentes } = forma.valor;
-  return ok({ productoId: promocionId, versionId, versionEsperada, componentes });
+  const { promocionId, versionId, versionEsperada, componentes, datos } = forma.valor;
+  return ok({ productoId: promocionId, versionId, versionEsperada, componentes, datos });
 }

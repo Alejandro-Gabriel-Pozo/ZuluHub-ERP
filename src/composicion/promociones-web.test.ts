@@ -326,6 +326,7 @@ describe("«Editar» una promoción (módulo simulado)", () => {
     nombre: "Menú",
     activa: true,
     precio: "100.000000",
+    precioId: U2,
     versionId: U3,
     version: 4,
     lugares: [{ tipo: "FIJO", cantidad: 1, productoId: U4, varianteOpcionId: null }],
@@ -342,6 +343,7 @@ describe("«Editar» una promoción (módulo simulado)", () => {
         nombre: "Menú",
         activa: true,
         precio: "100.000000",
+        precioId: U2,
         versionId: U3,
         version: 4,
         lugares: VISTA.lugares,
@@ -357,6 +359,30 @@ describe("«Editar» una promoción (módulo simulado)", () => {
     );
     expect(await verLaPromocion(d, contexto, U1)).toEqual(GENERICO);
     expect(registrados).toEqual([]);
+  });
+
+  it("guardar con nombre y precio los pasa al caso de uso con lo que se vio, campo por campo", async () => {
+    const datos = {
+      nombre: "Menú nuevo",
+      nombreEsperado: "Menú",
+      precio: "120.50",
+      precioId: U3,
+      precioIdEsperado: U2,
+    };
+    const { d, llamadas } = montarEditar(() => ok({ version: 4, yaExistia: false }));
+    expect(await guardarLaPromocion(d, contexto, { ...PEDIDO_DE_EDITAR, datos })).toEqual({
+      ok: true,
+      dato: { promocionId: U1, version: 4, yaExistia: false },
+    });
+    expect(llamadas).toEqual([
+      {
+        productoId: U1,
+        versionId: U2,
+        versionEsperada: 4,
+        componentes: PEDIDO.componentes,
+        datos,
+      },
+    ]);
   });
 
   it("guardar le pasa al caso de uso la promoción, la versión nueva, la versión que se vio y los lugares, y devuelve la versión que quedó", async () => {
