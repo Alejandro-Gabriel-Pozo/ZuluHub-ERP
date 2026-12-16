@@ -22,11 +22,14 @@ const TOCAN_EL_GUARDIAN = [
 const esDelGuardian = ({ expandidos }) =>
   expandidos.length > 0 && expandidos.every((entrada) => entrada.startsWith("arquitectura/"));
 
+/** ¿Algún cambio toca el guardián (según `TOCAN_EL_GUARDIAN`)? */
+const tocaElGuardian = (cambios) =>
+  cambios.some((cambio) => TOCAN_EL_GUARDIAN.some((patron) => patron.test(cambio)));
+
 /** Los grupos que entran al plan de un PR: sin los del guardián si el PR no lo toca. */
 function gruposDelPlan(grupos, cambios) {
-  if (cambios.some((cambio) => TOCAN_EL_GUARDIAN.some((patron) => patron.test(cambio))))
-    return grupos;
+  if (tocaElGuardian(cambios)) return grupos;
   return grupos.filter((grupo) => !esDelGuardian(grupo));
 }
 
-module.exports = { gruposDelPlan, esDelGuardian };
+module.exports = { gruposDelPlan, esDelGuardian, tocaElGuardian };

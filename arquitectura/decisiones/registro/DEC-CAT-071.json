@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-071",
+  "fecha": "2026-12-16",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Un producto con variante de tamaño activa no ofrece fracciones y uno con fracciones no admite agregar una variante (una sola forma de venta); el servidor rechaza con el genérico.",
+  "que_cambia": "Sin texto nuevo. SUPUESTO (extensión simétrica, sesión padre 16/12): rechazar también agregar la variante. Revertir: una línea en editar-opciones.ts. El dueño aprobó solo «rechazá porciones si hay variante».",
+  "donde": "Pedernal ERP, respuesta del dueño del 16/12/2026 («1.- rechaza»); casos-de-uso/cambiar-forma-de-venta.ts y casos-de-uso/editar-opciones.ts"
+}

@@ -68,7 +68,10 @@ export type LecturasDeCatalogo = Readonly<{
   >;
   lectorDeCarta: LectorDeCarta;
   opciones: Pick<RepositorioDeOpciones, "gruposDelProducto" | "consumoDeVersiones">;
-  precios: Pick<RepositorioDePrecios, "vigente" | "historial" | "ultimasPorAlcance">;
+  precios: Pick<
+    RepositorioDePrecios,
+    "vigente" | "historial" | "ultimasPorAlcance" | "ultimaDelAlcance"
+  >;
   sucursales: Pick<RepositorioDeSucursales, "obtener">;
 }>;
 

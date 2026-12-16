@@ -223,7 +223,7 @@ describe("rol-efimero-de-carga.ts: la lista exacta de DDL", () => {
     expect(conDdl).toEqual([RUTA].sort());
   });
 
-  it("solo el comando de la carga y la composición de la consola de plataforma pueden pasar `rolDeSesion`: ni la web, ni un caso de uso, ni una puerta pública (lista exacta de archivos)", () => {
+  it("solo los comandos de carga (carta y materias primas) y la composición de la consola de plataforma pueden pasar `rolDeSesion`: ni la web, ni un caso de uso, ni una puerta pública (lista exacta de archivos)", () => {
     const archivos = [
       ...globSync("src/**/*.{ts,tsx}", { cwd: RAIZ }),
       ...globSync("scripts/**/*.ts", { cwd: RAIZ }),
@@ -238,6 +238,7 @@ describe("rol-efimero-de-carga.ts: la lista exacta de DDL", () => {
     expect(quienes).toEqual(
       [
         "scripts/puertos-de-la-carga-de-carta.ts",
+        "scripts/puertos-de-la-carga-de-materias-primas.ts",
         "src/adaptadores/postgres/contexto-firmado.ts",
         // H-5a: la consola de plataforma firma con el login de su cadena (lista cerrada de logins: `roles-de-sesion.ts`; la cadena, `conexionDePlataforma`).
         "src/adaptadores/postgres/roles-de-sesion.ts",

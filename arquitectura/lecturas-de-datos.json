@@ -142,6 +142,7 @@
     ".github/workflows/cargar-entorno-consola-de-cliente.yml",
     ".github/workflows/cargar-entorno-consola.yml",
     ".github/workflows/cargar-entorno.yml",
+    ".github/workflows/cargar-materias-primas-de-cliente.yml",
     ".github/workflows/codeql.yml",
     ".github/workflows/compat-con-main.yml",
     ".github/workflows/desplegar-cliente.yml",
@@ -180,11 +181,21 @@
     "arquitectura/lecturas-de-apps.json",
     "arquitectura/lecturas-de-datos.json"
   ],
+  "test/arquitectura/postgres-por-digest.test.ts": [
+    ".github/workflows/compat-con-main.yml",
+    ".github/workflows/gate-rapido.yml",
+    ".github/workflows/respaldar-cliente.yml"
+  ],
   "test/arquitectura/pruebas-en-shards.test.ts": [".github/workflows/gate-rapido.yml"],
   "test/arquitectura/pruebas-sin-azar.test.ts": ["arquitectura/deuda/pruebas-sin-azar.json"],
   "test/arquitectura/recorrido-por-pantalla.test.ts": [
     "arquitectura/pantallas/funciones.json",
     "arquitectura/pantallas/paginas-sin-recorrido.json"
+  ],
+  "test/arquitectura/recorte-por-grupo-propio.test.ts": [
+    "arquitectura/ajenos-a-la-integracion.json",
+    "arquitectura/lecturas-de-apps.json",
+    "arquitectura/lecturas-de-datos.json"
   ],
   "test/arquitectura/reglas.test.ts": [
     "src/capacidades/modulos/congelado/*.json",
@@ -196,6 +207,12 @@
     ".github/workflows/gate-rapido.yml",
     ".github/workflows/migrar.yml",
     ".github/workflows/reintento-por-runner-caido.yml"
+  ],
+  "test/arquitectura/relajacion-sin-aristas-de-tipo.test.ts": [
+    "arquitectura/deuda/relajaciones-de-pruebas.json"
+  ],
+  "test/arquitectura/relajacion-solo-grupos-con-cambios.test.ts": [
+    "arquitectura/deuda/relajaciones-de-pruebas.json"
   ],
   "test/arquitectura/relajaciones-de-pruebas.test.ts": [
     ".github/workflows/codeql.yml",
@@ -232,7 +249,8 @@
     ".github/workflows/reemitir-invitacion-de-cliente.yml"
   ],
   "test/arquitectura/workflow-cargar-carta-de-cliente.test.ts": [
-    ".github/workflows/cargar-carta-de-cliente.yml"
+    ".github/workflows/cargar-carta-de-cliente.yml",
+    ".github/workflows/cargar-materias-primas-de-cliente.yml"
   ],
   "test/arquitectura/workflow-cargar-entorno-consola-de-cliente.test.ts": [
     ".github/workflows/cargar-entorno-consola-de-cliente.yml"
@@ -243,6 +261,9 @@
   "test/arquitectura/workflow-cargar-entorno.test.ts": [
     ".github/workflows/cargar-entorno.yml",
     ".github/workflows/migrar.yml"
+  ],
+  "test/arquitectura/workflow-cargar-materias-primas-de-cliente.test.ts": [
+    ".github/workflows/cargar-materias-primas-de-cliente.yml"
   ],
   "test/arquitectura/workflow-migrar.test.ts": [".github/workflows/migrar.yml"],
   "test/arquitectura/workflow-preparar-empresa-de-pruebas.test.ts": [
@@ -260,6 +281,7 @@
     ".github/workflows/cargar-entorno-consola-de-cliente.yml",
     ".github/workflows/cargar-entorno-consola.yml",
     ".github/workflows/cargar-entorno.yml",
+    ".github/workflows/cargar-materias-primas-de-cliente.yml",
     ".github/workflows/codeql.yml",
     ".github/workflows/compat-con-main.yml",
     ".github/workflows/desplegar-cliente.yml",
@@ -279,6 +301,7 @@
     ".github/workflows/cargar-entorno-consola-de-cliente.yml",
     ".github/workflows/cargar-entorno-consola.yml",
     ".github/workflows/cargar-entorno.yml",
+    ".github/workflows/cargar-materias-primas-de-cliente.yml",
     ".github/workflows/codeql.yml",
     ".github/workflows/compat-con-main.yml",
     ".github/workflows/desplegar-cliente.yml",

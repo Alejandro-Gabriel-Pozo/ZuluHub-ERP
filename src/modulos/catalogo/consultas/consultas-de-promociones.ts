@@ -69,6 +69,8 @@ export type PromocionParaVer = Readonly<{
   nombre: string;
   activa: boolean;
   precio: string | null;
+  /** La fila de precio de la empresa que se vio: se manda como `precioIdEsperado` al guardar (`null` si no tiene). */
+  precioId: string | null;
   versionId: string;
   version: number;
   lugares: readonly LugarDeLaPromocion[];
@@ -168,12 +170,13 @@ export function crearConsultasDePromociones(d: DependenciasDeConsultasDeCatalogo
         if (combo === null) return err("PRODUCTO_NO_ENCONTRADO");
         const version = await tx.conjuntos.ultimaVersion(empresaId, combo.id);
         if (version === null) return err("PRODUCTO_NO_ENCONTRADO");
-        const vigente = await tx.precios.vigente(empresaId, combo.id, null, null, contexto.ahora);
+        const ultima = await tx.precios.ultimaDelAlcance(empresaId, combo.id, null, null);
         return ok({
           id: combo.id,
           nombre: combo.nombre,
           activa: combo.activo,
-          precio: vigente === null ? null : vigente.precio,
+          precio: ultima === null ? null : ultima.precio,
+          precioId: ultima === null ? null : ultima.id,
           versionId: version.id,
           version: version.numero,
           lugares: version.componentes.map((c): LugarDeLaPromocion => {

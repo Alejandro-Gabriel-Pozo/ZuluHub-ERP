@@ -1,5 +1,6 @@
 import { USOS_DE_LA_IMAGEN_DE_CARTA } from "./usos-de-la-imagen-de-carta";
 import { TEXTOS_DE_FAMILIAS } from "./textos-de-familias";
+import { TEXTOS_DE_FORMA_DE_VENTA } from "./textos-de-forma-de-venta";
 import { TEXTOS_DE_OPCIONES } from "./textos-de-opciones";
 import { TEXTOS_DE_LA_CARTA_EN_LINEA } from "./textos-de-partes-de-la-carta";
 import { TEXTOS_DE_PROMOCIONES } from "./textos-de-promociones";
@@ -13,6 +14,7 @@ import { TEXTOS_DE_PROMOCIONES } from "./textos-de-promociones";
  */
 export const TEXTOS_DE_CATALOGO = {
   ...TEXTOS_DE_FAMILIAS,
+  ...TEXTOS_DE_FORMA_DE_VENTA,
   ...TEXTOS_DE_OPCIONES,
   ...TEXTOS_DE_LA_CARTA_EN_LINEA,
   ...TEXTOS_DE_PROMOCIONES,
@@ -30,7 +32,6 @@ export const TEXTOS_DE_CATALOGO = {
   "catalogo.accion.cambiar_clase": { porDefecto: "Cambiar clase" }, // DEC-CAT-041
   "catalogo.estado.desactivado": { porDefecto: "Desactivado" },
   "catalogo.estado.falta_completar": { porDefecto: "Falta completar" },
-
   // productos.html, «Textos nuevos»: fila «Clase, compra y alta rápida» («¿Qué es?», «Todos») y la fila «Materia prima · Insumo · Reventa · Elaborado · Producto vendible», cuyas descripciones
   // «son las de la decisión 69, ya aprobadas».
   "catalogo.lista.que_es": { porDefecto: "¿Qué es?" },
@@ -55,7 +56,6 @@ export const TEXTOS_DE_CATALOGO = {
   "catalogo.clase.descripcion.vendible": {
     porDefecto: "Se arma o se produce y se vende; tiene composición.",
   },
-
   // productos.html, «Textos nuevos», fila «Datos» (sin «Categoría»: ver arriba).
   "catalogo.dato.nombre": { porDefecto: "Nombre" },
   "catalogo.dato.nombre_de_cocina": { porDefecto: "Nombre de cocina" },

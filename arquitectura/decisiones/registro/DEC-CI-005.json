@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-005",
+  "fecha": "2026-12-16",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El plan de mutación de un PR no cuenta las aristas de solo tipos (import type y export type). La nocturna de main corre todo y respalda lo omitido.",
+  "que_cambia": "planificar-mutacion.cjs usa el grafo al ejecutar; las importaciones con type en línea y la duda siguen contando. Revertir: volver a dependenciasDelGrafo en leerDependencias y marcar RESTAURADA la relajación mutacion-sin-aristas-de-tipo.",
+  "donde": "deuda/relajaciones-de-pruebas.json; informe del job; dueño vía orquestador, 16/12/2026: no ampliar el oráculo ni medir los 90 grupos, la nocturna respalda. Falta su «mergeá»."
+}

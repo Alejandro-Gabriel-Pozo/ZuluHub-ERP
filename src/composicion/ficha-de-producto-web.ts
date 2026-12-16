@@ -6,6 +6,8 @@ import {
   claseAlQueSeCambia,
   esClaseComprable,
   esClaseDeUso,
+  fraccionesAdmitidasEn,
+  PORCIONES_PERMITIDAS,
   seControlaStockLaClase,
   seProduceLaClase,
   traducirErroresDeCatalogo,
@@ -129,6 +131,12 @@ export type FichaParaLaPantalla = Readonly<{
   admiteControlDeStock: boolean;
   /** La clase a la que pasa el botón «Cambiar clase» (vendible <-> reventa); `null` si la clase del producto no se cambia: ahí la ficha no ofrece el botón (una sola regla: `claseAlQueSeCambia`). */
   claseAlCambiar: "VENDIBLE" | "REVENTA" | null;
+  /** Las porciones en que se vende hoy (2, 4, 8; vacía = por unidad). */
+  porcionesOfrecidas: readonly number[];
+  /** Las porciones que el catálogo permite (2, 4 y 8): la pantalla dibuja una casilla por cada una; no copia la lista. */
+  porcionesPermitidas: readonly number[];
+  /** Si la ficha puede ofrecer «Cómo se vende» (fracciones): el producto está activo, se vende y es «por unidad» (una sola regla: `fraccionesAdmitidasEn`). */
+  admiteFracciones: boolean;
   /** Si la clase puede tener STOCK PROPIO (elaborado o vendible, y activo): la pantalla lo ofrece solo con la perilla `produccion` encendida (una sola regla: `seProduceLaClase`). */
   admiteStockPropio: boolean;
   nombreDeCocina: string | null;
@@ -180,6 +188,12 @@ export async function verLaFichaDeProducto(
         seVende: vendeLaClase(p.claseDeUso),
         seCompra: esClaseComprable(p.claseDeUso),
         admiteControlDeStock: p.activo && seControlaStockLaClase(p.claseDeUso),
+        porcionesOfrecidas: p.porcionesOfrecidas,
+        porcionesPermitidas: PORCIONES_PERMITIDAS,
+        admiteFracciones:
+          p.activo &&
+          vendeLaClase(p.claseDeUso) &&
+          fraccionesAdmitidasEn(p.unidadBaseId, p.unidadDeVentaId),
         admiteStockPropio: p.activo && seProduceLaClase(p.claseDeUso),
         claseAlCambiar: p.activo ? claseParaElBoton(p.claseDeUso) : null,
         nombreDeCocina: p.nombreDeCocina,

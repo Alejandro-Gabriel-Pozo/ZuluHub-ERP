@@ -254,6 +254,15 @@
       "decision": "DEC-CAT-010"
     }
   },
+  "catalogo.forma.titulo": {
+    "porDefecto": "Cómo se vende"
+  },
+  "catalogo.forma.porciones": {
+    "porDefecto": "Porciones"
+  },
+  "catalogo.forma.paso": {
+    "porDefecto": "Paso mínimo"
+  },
   "catalogo.opciones.descripcion": {
     "porDefecto": "Descripción",
     "usos": [
