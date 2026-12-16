@@ -319,6 +319,84 @@ describe.skipIf(base === null)("la lista de promociones desde la web", () => {
       expect(await versiones(id)).toBe(2);
     });
 
+    it("DEC-CAT-067: «ver» trae la fila de precio vigente; guardar con nombre y precio los cambia, la segunda vez es yaExistia y «ver» trae lo nuevo", async () => {
+      const e = await c.escenario();
+      const id = await promocion(e, "Nombre viejo", "5000", 1);
+      const vista = await verLaPromocion(d, e.gerente, id);
+      expect(vista.ok && vista.dato.precioId).toMatch(/^[0-9a-f-]{36}$/);
+      const datos = {
+        nombre: "Nombre nuevo",
+        nombreEsperado: vista.ok ? vista.dato.nombre : "",
+        precio: "6500",
+        precioId: nuevoId(),
+        precioIdEsperado: vista.ok ? vista.dato.precioId : null,
+      };
+      const contenido = vista.ok ? vista.dato.lugares : [];
+      const pedido = (versionId: string) => ({
+        promocionId: id,
+        versionId,
+        versionEsperada: 1,
+        componentes: contenido,
+        datos,
+      });
+      const a = await guardarLaPromocion(d, e.gerente, pedido(nuevoId()));
+      const b = await guardarLaPromocion(d, e.gerente, pedido(nuevoId()));
+      expect(a).toEqual({ ok: true, dato: { promocionId: id, version: 1, yaExistia: false } });
+      expect(b).toEqual({ ok: true, dato: { promocionId: id, version: 1, yaExistia: true } });
+      const despues = await verLaPromocion(d, e.gerente, id);
+      expect(despues.ok && [despues.dato.nombre, despues.dato.precio]).toEqual([
+        "Nombre nuevo",
+        "6500.000000",
+      ]);
+      expect(despues.ok && despues.dato.precioId).toBe(datos.precioId);
+      expect(await versiones(id)).toBe(1);
+    });
+
+    it("DEC-CAT-067: un precio que otra persona ya cambió sale con el aviso propio y no escribe; un nombre repetido sale con su error", async () => {
+      const e = await c.escenario();
+      const id = await promocion(e, "Precio en disputa", "5000", 1);
+      await promocion(e, "Nombre ocupado", "5000", 1);
+      const vista = await verLaPromocion(d, e.gerente, id);
+      const contenido = vista.ok ? vista.dato.lugares : [];
+      const pedido = (cambios: Record<string, unknown>) => ({
+        promocionId: id,
+        versionId: nuevoId(),
+        versionEsperada: 1,
+        componentes: contenido,
+        datos: {
+          nombre: "Precio en disputa",
+          nombreEsperado: "Precio en disputa",
+          precio: "5000",
+          precioId: nuevoId(),
+          precioIdEsperado: vista.ok ? vista.dato.precioId : null,
+          ...cambios,
+        },
+      });
+      expect((await guardarLaPromocion(d, e.gerente, pedido({ precio: "5100" }))).ok).toBe(true);
+      const tarde = await guardarLaPromocion(d, e.administrador, pedido({ precio: "5200" }));
+      expect(tarde).toMatchObject({
+        ok: false,
+        error: { codigo: "CATALOGO_PROMOCION_DESACTUALIZADA" },
+      });
+      const actual = await verLaPromocion(d, e.gerente, id);
+      const repetido = await guardarLaPromocion(
+        d,
+        e.gerente,
+        pedido({
+          nombre: "Nombre ocupado",
+          nombreEsperado: "Precio en disputa",
+          precio: "5300",
+          precioIdEsperado: actual.ok ? actual.dato.precioId : null,
+        }),
+      );
+      expect(repetido).toMatchObject({ ok: false, error: { codigo: "CATALOGO_NOMBRE_REPETIDO" } });
+      const final = await verLaPromocion(d, e.gerente, id);
+      expect(final.ok && [final.dato.nombre, final.dato.precio]).toEqual([
+        "Precio en disputa",
+        "5100.000000",
+      ]);
+    });
+
     it("concurrencia: dos guardados a la vez con la misma versión esperada: uno gana y el otro recibe el aviso o el genérico; una sola versión nueva", async () => {
       const e = await c.escenario();
       const id = await promocion(e, "Carrera al editar");

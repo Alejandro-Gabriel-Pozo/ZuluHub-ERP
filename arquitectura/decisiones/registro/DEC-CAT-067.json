@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-067",
+  "fecha": "2026-12-16",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Editar una promoción también cambia su nombre y su precio, todo o nada con «Qué lleva»; cambiar el precio exige productos.editar y productos.cambiar_precio; las cuentas abiertas conservan su precio.",
+  "que_cambia": "Reemplaza DEC-CAT-066 en lo de nombre y precio. Sin migración ni texto nuevo. Precio nuevo: fila nueva con la anterior como historial; nombre anterior en la auditoría. Dueño: permisos y cuentas abiertas confirmados. Padre: todo o nada en una transacción (técnica).",
+  "donde": "Dueño, 16/12/2026: «Hacerlo es necesario, va ese pr» y «Si» a las dos reglas, vía Padre; casos de uso guardarConjunto y datos-de-conjunto.ts; la página de editar una promoción"
+}
