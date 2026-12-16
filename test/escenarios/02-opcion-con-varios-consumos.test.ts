@@ -4,9 +4,11 @@ import { ESCENARIOS } from "./catalogo";
 import { armarElDado, type ElDado } from "./dado";
 
 /**
- * Escenario 2: una milanesa con receta (200 g de carne) y una opción «Guarnición: papas rústicas» cuyo «Qué consume» tiene VARIAS líneas de productos directos (200 g de papa y 15 ml
- * de aceite). Al vender 2 con la guarnición bajan, además de la receta, la papa y el aceite en la cantidad exacta y en su unidad base.
- * Repetir el cierre con la misma clave no descuenta dos veces y otra empresa no ve ni cambia ese stock.
+ * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): una mesa pide 2 milanesas de nalga y elige la guarnición «papas rústicas». La milanesa lleva su receta (200 g de nalga) y la
+ * guarnición, en «Qué consume», VARIAS líneas de productos directos (200 g de papa y 15 ml de aceite de girasol). Al vender 2 bajan, además de la receta, la papa y el aceite en la
+ * cantidad exacta y en su unidad base. Repetir el cierre con la misma clave no descuenta dos veces y otra empresa no ve ni cambia ese stock.
+ *
+ * FUENTE: opciones que consumen (paso 5 de `src/modulos/stock/dominio/explosion.ts`, E5 §3.3) con la versión sellada de la opción (`stock-ventas.test.ts`); cierre de la cuenta con stock (E5-T12).
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 300_000, hookTimeout: 300_000 });
@@ -21,13 +23,25 @@ describe.skipIf(base === null)(ESCENARIOS.OPCION_CON_VARIOS_CONSUMOS.titulo, () 
     if (base !== null) await d.cerrar();
   });
 
-  /** DADO una empresa con carne, papa y aceite, y la milanesa a $2000 con receta (200 g de carne) y la guarnición que consume 200 g de papa y 15 ml de aceite. */
+  /** DADO una empresa con nalga, papa y aceite de girasol, la «Milanesa de nalga» a $2000 con receta (200 g de nalga) y la guarnición que consume 200 g de papa y 15 ml de aceite. */
   const mundo = async () => {
     const empresa = await d.empresa();
-    const carne = await d.insumo(empresa, { existencia: "10000", unidad: "GRAMO" });
-    const papa = await d.insumo(empresa, { existencia: "5000", unidad: "GRAMO" });
-    const aceite = await d.insumo(empresa, { existencia: "2000", unidad: "MILILITRO" });
-    const milanesa = await d.plato(empresa, { precio: "2000", receta: [[carne, "200"]] });
+    const carne = await d.insumo(empresa, {
+      existencia: "10000",
+      unidad: "GRAMO",
+      nombre: "Nalga",
+    });
+    const papa = await d.insumo(empresa, { existencia: "5000", unidad: "GRAMO", nombre: "Papa" });
+    const aceite = await d.insumo(empresa, {
+      existencia: "2000",
+      unidad: "MILILITRO",
+      nombre: "Aceite de girasol",
+    });
+    const milanesa = await d.plato(empresa, {
+      nombre: "Milanesa de nalga",
+      precio: "2000",
+      receta: [[carne, "200"]],
+    });
     const guarnicion = await d.opcionQueConsume(empresa, milanesa, {
       nombre: "Guarnición: papas rústicas",
       consumos: [
@@ -47,7 +61,7 @@ describe.skipIf(base === null)(ESCENARIOS.OPCION_CON_VARIOS_CONSUMOS.titulo, () 
     return { empresa, carne, papa, aceite, vender };
   };
 
-  it("CUANDO vendo 2 milanesas con la guarnición ENTONCES bajan 400 g de carne, 400 g de papa y 30 ml de aceite", async () => {
+  it("CUANDO vendo 2 milanesas con la guarnición ENTONCES bajan 400 g de nalga, 400 g de papa y 30 ml de aceite", async () => {
     const { empresa, carne, papa, aceite, vender } = await mundo();
 
     const venta = await vender();

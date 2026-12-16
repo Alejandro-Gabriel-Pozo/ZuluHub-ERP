@@ -5,7 +5,7 @@ import {
   type TxDeStock,
 } from "../../src/modulos/stock/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
-import { productoDeBase } from "../integracion/catalogo-apoyo";
+import { nombreAlAzarDeProducto, productoDeBase } from "../integracion/catalogo-apoyo";
 import type { BaseDePruebas } from "../integracion/global";
 import { articuloDeBase, depositoDeBase, existenciaDe } from "../integracion/stock-apoyo";
 import {
@@ -58,6 +58,16 @@ export async function armarElDado(base: BaseDePruebas) {
     return { e, dep };
   };
 
+  /** El producto con el nombre de la carta (más un sufijo único de letras): lo que se ve en pantallas y en el depósito. */
+  const ponerNombre = async (producto: string, nombre: string): Promise<void> => {
+    const completo = nombreAlAzarDeProducto(nombre);
+    await m.dueno.query("update producto set nombre = $2, nombre_clave = $3 where id = $1", [
+      producto,
+      completo,
+      completo.normalize("NFC").toLowerCase(),
+    ]);
+  };
+
   /** DADO un insumo (por defecto, por unidad) con esa existencia en el depósito de venta, cargada por una compra real. */
   const insumo = async (
     { e, dep }: Empresa,
@@ -66,6 +76,8 @@ export async function armarElDado(base: BaseDePruebas) {
       unidad?: "UNIDAD" | "GRAMO" | "MILILITRO";
       /** Por defecto materia prima; un elaborado con artículo propio es `ELABORADO`. */
       clase?: "MATERIA_PRIMA" | "ELABORADO";
+      /** El nombre como figura en la carta o en el depósito (se le suma un sufijo de letras para que no choque entre corridas). */
+      nombre?: string;
     }>,
   ): Promise<Insumo> => {
     const unidad = datos.unidad ?? "UNIDAD";
@@ -74,6 +86,7 @@ export async function armarElDado(base: BaseDePruebas) {
       unidadBase: unidad,
       dimension: DIMENSION_DE[unidad],
     });
+    if (datos.nombre !== undefined) await ponerNombre(a.producto, datos.nombre);
     valorDe(
       await stock.registrarEntrada(e.gerente, {
         clave: nuevaClave(),
@@ -91,12 +104,18 @@ export async function armarElDado(base: BaseDePruebas) {
    */
   const plato = async (
     { e }: Empresa,
-    datos: Readonly<{ precio: string | null; receta: readonly IngredienteDeReceta[] }>,
+    datos: Readonly<{
+      precio: string | null;
+      receta: readonly IngredienteDeReceta[];
+      /** El nombre como figura en la carta. */
+      nombre?: string;
+    }>,
   ): Promise<string> => {
     const producto =
       datos.precio === null
         ? await productoDeBase(m.dueno, e.empresa, { clase: "VENDIBLE" })
         : await m.productoVendible(e.empresa, datos.precio);
+    if (datos.nombre !== undefined) await ponerNombre(producto, datos.nombre);
     valorDe(
       await stock.guardarComposicion(e.gerente, {
         productoId: producto,
@@ -303,6 +322,7 @@ export async function armarElDado(base: BaseDePruebas) {
     stock,
     empresa,
     insumo,
+    ponerNombre,
     plato,
     opcionQueConsume,
     anulacion,

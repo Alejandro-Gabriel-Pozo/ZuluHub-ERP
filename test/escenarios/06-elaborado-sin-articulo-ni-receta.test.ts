@@ -5,10 +5,13 @@ import { armarElDado, type ElDado } from "./dado";
 import { productoDeBase } from "../integracion/catalogo-apoyo";
 
 /**
- * CONDUCTA ACTUAL, A REVISAR (documenta lo que hace hoy el sistema; no es una decisión del dueño). Escenario 6: una milanesa con receta (200 g de carne) y una opción «Salsa casera» que
- * consume un ELABORADO sin artículo de stock y sin receta. La venta pasa y baja solo la receta del plato: el elaborado no baja nada. Stock avisa `INSUMO_SIN_ARTICULO`, pero el cierre de la
+ * CONDUCTA ACTUAL, A REVISAR (documenta lo que hace hoy el sistema; no es una decisión del dueño).
+ * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): la carta tiene la opción «Salsa casera» cargada sobre la salsa de tomate, que es un elaborado que nadie dio de alta en stock
+ * (sin artículo y sin receta). Una mesa pide 2 milanesas de nalga (receta: 200 g de nalga) con esa salsa. La venta pasa y baja solo la receta del plato: el elaborado no baja nada. Stock avisa `INSUMO_SIN_ARTICULO`, pero el cierre de la
  * cuenta descarta los avisos de stock (`cerrar-cuenta.ts`), así que la persona no se entera. Si el dueño decide hacerlo visible o frenarlo, este escenario cambia.
  * Repetir el cierre con la misma clave no descuenta dos veces.
+ *
+ * FUENTE: aviso `INSUMO_SIN_ARTICULO` del paso 5 de `src/modulos/stock/dominio/explosion.ts` (E5 §3.3, la venta pasa) y `cerrar-cuenta.ts` (descarta los avisos). El caso «elaborado sin artículo CON receta» lo cubre #979.
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 300_000, hookTimeout: 300_000 });
@@ -23,12 +26,21 @@ describe.skipIf(base === null)(ESCENARIOS.ELABORADO_SIN_ARTICULO_NI_RECETA.titul
     if (base !== null) await d.cerrar();
   });
 
-  /** DADO una empresa con carne, la milanesa a $2000 con receta y una opción que consume 1 porción de un elaborado sin artículo ni receta. */
+  /** DADO una empresa con nalga, la «Milanesa de nalga» a $2000 con receta y una opción que consume 1 porción de un elaborado sin artículo ni receta. */
   const mundo = async () => {
     const empresa = await d.empresa();
-    const carne = await d.insumo(empresa, { existencia: "10000", unidad: "GRAMO" });
+    const carne = await d.insumo(empresa, {
+      existencia: "10000",
+      unidad: "GRAMO",
+      nombre: "Nalga",
+    });
     const salsa = await productoDeBase(d.m.dueno, empresa.e.empresa, { clase: "ELABORADO" });
-    const milanesa = await d.plato(empresa, { precio: "2000", receta: [[carne, "200"]] });
+    await d.ponerNombre(salsa, "Salsa de tomate casera");
+    const milanesa = await d.plato(empresa, {
+      nombre: "Milanesa de nalga",
+      precio: "2000",
+      receta: [[carne, "200"]],
+    });
     const conSalsa = await d.opcionQueConsume(empresa, milanesa, {
       nombre: "Salsa casera",
       consumos: [[salsa, "1"]],
@@ -39,7 +51,7 @@ describe.skipIf(base === null)(ESCENARIOS.ELABORADO_SIN_ARTICULO_NI_RECETA.titul
     return { empresa, carne, venta, cerrada: valorDe(await venta.cerrar()) };
   };
 
-  it("CUANDO vendo 2 milanesas con una salsa sin artículo ni receta ENTONCES la venta pasa y solo baja la receta del plato (400 g de carne)", async () => {
+  it("CUANDO vendo 2 milanesas con una salsa sin artículo ni receta ENTONCES la venta pasa y solo baja la receta del plato (400 g de nalga)", async () => {
     const { empresa, carne, venta, cerrada } = await mundo();
 
     expect(cerrada.yaEstabaCerrada).toBe(false);

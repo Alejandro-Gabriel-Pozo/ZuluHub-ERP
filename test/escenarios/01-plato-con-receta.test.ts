@@ -4,8 +4,12 @@ import { ESCENARIOS } from "./catalogo";
 import { armarElDado, type ElDado } from "./dado";
 
 /**
- * Escenario 1: una milanesa con receta (200 g de carne y un pan) se vende de a 2 en el mostrador. Baja de stock el doble de cada ingrediente, en su unidad base y con cantidades exactas,
- * el ticket queda cobrado en la caja, repetir el mismo pedido no descuenta otra vez y otra empresa no ve ni cambia ese stock.
+ * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): en el almuerzo una mesa pide 2 milanesas napolitanas y paga en el mostrador. Cada milanesa lleva 200 g de nalga y 1 huevo.
+ * Baja de stock el doble de cada ingrediente, en su unidad base y con cantidades exactas, el ticket queda cobrado en la caja, repetir el mismo pedido (clic doble o corte de red) no descuenta
+ * otra vez y otra empresa no ve ni cambia ese stock.
+ *
+ * FUENTE: explosión de lo vendido, receta × cantidad ÷ rinde (`src/modulos/stock/dominio/explosion.ts`, pasos 1 a 7, E5 §3.3); salida única por ejemplar del ticket (P9, `stock-ventas.test.ts`);
+ * vender y cobrar en el mostrador (`venderYCobrar`, E4). No pude consultar el repositorio de documentos desde esta sesión: las citas son las que el código del repo ya trae.
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 300_000, hookTimeout: 300_000 });
@@ -20,12 +24,17 @@ describe.skipIf(base === null)(ESCENARIOS.PLATO_CON_RECETA.titulo, () => {
     if (base !== null) await d.cerrar();
   });
 
-  /** DADO una empresa con 10 kg de carne y 20 panes, una milanesa a $2000 que lleva 200 g de carne y 1 pan, y una caja abierta. */
+  /** DADO una empresa con 10 kg de nalga y 20 huevos, la «Milanesa napolitana» a $2000 que lleva 200 g de nalga y 1 huevo, y una caja abierta. */
   const mundo = async () => {
     const empresa = await d.empresa();
-    const carne = await d.insumo(empresa, { existencia: "10000", unidad: "GRAMO" });
-    const pan = await d.insumo(empresa, { existencia: "20" });
+    const carne = await d.insumo(empresa, {
+      existencia: "10000",
+      unidad: "GRAMO",
+      nombre: "Nalga",
+    });
+    const pan = await d.insumo(empresa, { existencia: "20", nombre: "Huevo" });
     const milanesa = await d.plato(empresa, {
+      nombre: "Milanesa napolitana",
       precio: "2000",
       receta: [
         [carne, "200"],
@@ -36,7 +45,7 @@ describe.skipIf(base === null)(ESCENARIOS.PLATO_CON_RECETA.titulo, () => {
     return { empresa, carne, pan, milanesa, caja };
   };
 
-  it("CUANDO vendo 2 milanesas ENTONCES bajan 400 g de carne y 2 panes, y el ticket queda cobrado en la caja", async () => {
+  it("CUANDO vendo 2 milanesas ENTONCES bajan 400 g de nalga y 2 huevos, y el ticket queda cobrado en la caja", async () => {
     const { empresa, carne, pan, milanesa, caja } = await mundo();
     const pedido = d.pedidoDeMostrador(empresa, caja, {
       producto: milanesa,

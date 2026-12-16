@@ -4,8 +4,11 @@ import { ESCENARIOS } from "./catalogo";
 import { armarElDado, type ElDado } from "./dado";
 
 /**
- * Escenario 3: una milanesa con receta (200 g de carne) y una opción «Salsa casera» que consume 1 porción de un ELABORADO que tiene artículo de stock propio y activo (DEC-0450). Al vender 2
- * baja el artículo del elaborado (2 porciones), no sus ingredientes. Repetir el cierre con la misma clave no descuenta dos veces y otra empresa no ve ni cambia ese stock.
+ * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): la cocina prepara la salsa de tomate casera por tanda y la guarda en porciones (un elaborado con artículo de stock propio y
+ * activo); una mesa pide 2 milanesas de nalga con «Salsa casera». Al vender 2 baja el artículo del elaborado (2 porciones), no sus ingredientes, además de la receta del plato.
+ * Repetir el cierre con la misma clave no descuenta dos veces y otra empresa no ve ni cambia ese stock.
+ *
+ * FUENTE: DEC-0450 (opción que consume un elaborado con artículo propio activo; `src/modulos/stock/dominio/explosion.test.ts`) y el paso 5 de `explosion.ts` (E5 §3.3).
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 300_000, hookTimeout: 300_000 });
@@ -20,12 +23,24 @@ describe.skipIf(base === null)(ESCENARIOS.OPCION_CON_ELABORADO_PROPIO.titulo, ()
     if (base !== null) await d.cerrar();
   });
 
-  /** DADO una empresa con carne, 10 porciones de salsa casera (elaborado con artículo propio) y la milanesa a $2000 con receta y la opción que consume 1 porción de salsa. */
+  /** DADO una empresa con nalga, 10 porciones de salsa de tomate casera (elaborado con artículo propio) y la «Milanesa de nalga» a $2000 con receta y la opción que consume 1 porción de salsa. */
   const mundo = async () => {
     const empresa = await d.empresa();
-    const carne = await d.insumo(empresa, { existencia: "10000", unidad: "GRAMO" });
-    const salsa = await d.insumo(empresa, { existencia: "10", clase: "ELABORADO" });
-    const milanesa = await d.plato(empresa, { precio: "2000", receta: [[carne, "200"]] });
+    const carne = await d.insumo(empresa, {
+      existencia: "10000",
+      unidad: "GRAMO",
+      nombre: "Nalga",
+    });
+    const salsa = await d.insumo(empresa, {
+      existencia: "10",
+      clase: "ELABORADO",
+      nombre: "Salsa de tomate casera",
+    });
+    const milanesa = await d.plato(empresa, {
+      nombre: "Milanesa de nalga",
+      precio: "2000",
+      receta: [[carne, "200"]],
+    });
     const conSalsa = await d.opcionQueConsume(empresa, milanesa, {
       nombre: "Salsa casera",
       consumos: [[salsa.producto, "1"]],
@@ -42,7 +57,7 @@ describe.skipIf(base === null)(ESCENARIOS.OPCION_CON_ELABORADO_PROPIO.titulo, ()
     return { empresa, carne, salsa, vender };
   };
 
-  it("CUANDO vendo 2 milanesas con salsa casera ENTONCES bajan 2 porciones de salsa (su artículo) y 400 g de carne", async () => {
+  it("CUANDO vendo 2 milanesas con salsa casera ENTONCES bajan 2 porciones de salsa (su artículo) y 400 g de nalga", async () => {
     const { empresa, carne, salsa, vender } = await mundo();
 
     const venta = await vender();

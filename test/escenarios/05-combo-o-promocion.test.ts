@@ -8,9 +8,11 @@ import { ESCENARIOS } from "./catalogo";
 import { armarElDado, type ElDado } from "./dado";
 
 /**
- * Escenario 5: la promoción «hamburguesa + 2 bebidas a elegir» a $5000 (por separado serían $4000 + 2 × $1000 = $6000). Al cerrar la cuenta el ticket sale por el precio de la promoción
- * y baja el stock de cada componente (lo que lleva la receta de la hamburguesa y las 2 gaseosas ELEGIDAS), nunca el combo, que no tiene artículo ni receta. Repetir el cierre con la misma
- * clave no descuenta dos veces y otra empresa no ve ni cambia ese stock.
+ * SITUACIÓN REAL (Hoteles del Neuquén, bar / parador): el «Combo hamburguesa + 2 bebidas» a $5000 (por separado serían $4000 + 2 × $1000 = $6000). Al cerrar la cuenta el ticket sale por
+ * el precio de la promoción y baja el stock de cada componente (lo que lleva la receta de la hamburguesa y las 2 gaseosas ELEGIDAS), nunca el combo, que no tiene artículo ni receta.
+ * Anular el ticket devuelve todo el stock una sola vez (aunque se anule dos veces). Repetir el cierre con la misma clave no descuenta dos veces y otra empresa no ve ni cambia ese stock.
+ *
+ * FUENTE: combos, vender una promoción con stock (E8 §3.5; `combos-ventas-stock.test.ts`), explosión de lo vendido (E5 §3.3) y anulación del ticket con devolución al stock (`ventas-stock.test.ts`).
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 300_000, hookTimeout: 300_000 });
@@ -33,9 +35,14 @@ describe.skipIf(base === null)(ESCENARIOS.COMBO_O_PROMOCION.titulo, () => {
     const empresa = await d.empresa();
     const { m } = d;
     const e = empresa.e;
-    const carne = await d.insumo(empresa, { existencia: "10000", unidad: "GRAMO" });
-    const pan = await d.insumo(empresa, { existencia: "20" });
+    const carne = await d.insumo(empresa, {
+      existencia: "10000",
+      unidad: "GRAMO",
+      nombre: "Carne molida",
+    });
+    const pan = await d.insumo(empresa, { existencia: "20", nombre: "Pan de hamburguesa" });
     const hamburguesa = await d.plato(empresa, {
+      nombre: "Hamburguesa completa",
       precio: "4000",
       receta: [
         [carne, "200"],
@@ -48,6 +55,7 @@ describe.skipIf(base === null)(ESCENARIOS.COMBO_O_PROMOCION.titulo, () => {
       gaseosa.producto,
       bebidas,
     ]);
+    await d.ponerNombre(gaseosa.producto, "Gaseosa cola");
     await m.precio({
       empresa: e.empresa,
       producto: gaseosa.producto,
