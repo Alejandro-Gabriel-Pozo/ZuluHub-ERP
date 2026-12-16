@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-061",
+  "fecha": "2026-12-15",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "La pantalla «Nueva promoción» se arma por secciones como la maqueta aprobada: sección entera o platos sueltos, medidas con botones, opciones ya decididas, cantidades y el panel «Así queda».",
+  "que_cambia": "Textos nuevos: Toda la sección, «n de m», Elige uno, Van todos, Así queda, Elige el cliente: «medidas». Ya aprobados: Nueva promoción, Nombre, Precio, Qué lleva, Medida, Según medida, Sin elegir, Cantidad, Guardar versión, Restar uno, Sumar uno. Menú: Promociones.",
+  "donde": "Dueño, 15/12/2026, vía Padre: «Aprobada la maqueta de promociones» (maqueta «Armar promoción por secciones»); apps/web/ui/plantillas/promociones/; src/capacidades/vocabulario/catalogo-catalogo.ts"
+}

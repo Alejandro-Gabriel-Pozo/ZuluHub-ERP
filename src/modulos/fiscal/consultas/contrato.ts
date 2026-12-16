@@ -43,11 +43,12 @@ export type TxDeConsultasDeFacturacion = Readonly<{
   intentos: Pick<RepositorioDeIntentos, "delComprobante">;
   series: Pick<RepositorioDeSeries, "obtener" | "hayNumerosUsadosDelPuntoDeVenta">;
   /**
-   * La marca con la que se imprime el comprobante de una empresa: la de su tenant, con la herencia ya
-   * resuelta. La arma la composición desde `marcas` (fiscal no importa ese módulo: la marca es presentación);
-   * si la marca no tiene logo o color, los campos vienen en `null`.
+   * La marca con la que se imprime el comprobante de una empresa y de SU sucursal: hoy solo el logo de la carta de esa sucursal (DEC-FIS-052). La arma la
+   * composición (fiscal no importa carta ni marcas: la marca es presentación); lo que no tiene viene en `null`.
    */
-  marca: Readonly<{ deLaEmpresa(empresa: EmpresaId): Promise<MarcaParaImprimir> }>;
+  marca: Readonly<{
+    deLaEmpresa(empresa: EmpresaId, sucursal: SucursalId): Promise<MarcaParaImprimir>;
+  }>;
   /**
    * Las sucursales de la empresa, abiertas y cerradas (las del módulo de empresas: la composición pasa su repositorio, que ya
    * cumple esto). De ellas y del alcance del actor sale la sucursal en la que trabaja el listado (`sucursal-del-pedido.ts`),

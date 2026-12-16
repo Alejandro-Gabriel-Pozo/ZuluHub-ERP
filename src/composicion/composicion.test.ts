@@ -452,11 +452,13 @@ describe("con el entorno completo", () => {
     expect(Object.keys(web.casosDeUsoDeFacturacion()).sort()).toEqual([
       "cambiarAmbienteDePuntoDeVenta",
       "descartarComprobante",
+      "diagnosticarActivacion",
       "emitirComprobanteManual",
       "emitirNotaDeCredito",
       "emitirNotaDeDebito",
       "reintentarComprobante",
       "resincronizarSerie",
+      "traerDesdeArca",
     ]);
     // La configuración fiscal del gerente (D-43): solo los dos temas con acciones y sin la regla del emisor.
     expect(Object.keys(web.casosDeUsoDeConfiguracionFiscal()).sort()).toEqual([

@@ -92,8 +92,11 @@ describe("verModeloDeImpresion: lo que sale", () => {
     const m = modelo();
     const { d, pedidos } = con(() => Promise.resolve(ok(m)));
     const r = await verModeloDeImpresion(d, contexto, { comprobanteId: ID });
-    expect(r).toEqual({ ok: true, dato: { modelo: m, qrSvg: qrDeFacturaComoSvg(m.qr.url) } });
-    expect(Object.keys(r.ok ? r.dato : {}).sort()).toEqual(["modelo", "qrSvg"]);
+    expect(r).toEqual({
+      ok: true,
+      dato: { modelo: m, qrSvg: qrDeFacturaComoSvg(m.qr.url), logo: null },
+    });
+    expect(Object.keys(r.ok ? r.dato : {}).sort()).toEqual(["logo", "modelo", "qrSvg"]);
     expect(pedidos).toEqual([{ comprobanteId: ID }]);
   });
 
@@ -207,5 +210,67 @@ describe("verModeloDeImpresion: falla cerrado si el QR no se puede dibujar", () 
     expect(r).toMatchObject({ ok: false, error: { codigo: "ERROR_INTERNO" } });
     expect(JSON.stringify(r)).not.toContain("qr.test");
     expect(registrados).toHaveLength(1);
+  });
+});
+
+describe("verModeloDeImpresion: el logo de la hoja (DEC-FIS-052)", () => {
+  const LOGO_URL = "https://res.cloudinary.com/mi-cuenta/image/upload/v1700000000/logo.webp";
+  const conLogo = (): ModeloImpreso => ({
+    ...modelo(),
+    marca: { nombreDeFantasia: null, logoUrl: LOGO_URL, colorPrincipal: null },
+  });
+
+  it("sin traedor cableado, la hoja sale sin logo y la consulta no se altera", async () => {
+    const r = await verModeloDeImpresion(con(() => Promise.resolve(ok(conLogo()))).d, contexto, {
+      comprobanteId: ID,
+    });
+    expect(r.ok ? r.dato.logo : "falló").toBeNull();
+  });
+
+  it("trae el logo de la dirección del modelo con la empresa del CONTEXTO (no la del pedido) y lo suma a la respuesta", async () => {
+    const pedidos: unknown[] = [];
+    const { d } = con(() => Promise.resolve(ok(conLogo())));
+    const r = await verModeloDeImpresion(
+      {
+        ...d,
+        logoDeImpresion: (empresa, logoUrl) => {
+          pedidos.push([empresa, logoUrl]);
+          return Promise.resolve("data:image/webp;base64,UklGRg==");
+        },
+      },
+      contexto,
+      { comprobanteId: ID, empresaId: "otra-empresa" },
+    );
+    expect(r.ok ? r.dato.logo : "falló").toBe("data:image/webp;base64,UklGRg==");
+    expect(pedidos).toEqual([[contexto.empresaId, LOGO_URL]]);
+  });
+
+  it("si traer el logo lanza, la hoja sale sin logo (nunca se rompe la impresión)", async () => {
+    const { d } = con(() => Promise.resolve(ok(conLogo())));
+    const r = await verModeloDeImpresion(
+      { ...d, logoDeImpresion: () => Promise.reject(new Error("sin red")) },
+      contexto,
+      { comprobanteId: ID },
+    );
+    expect(r.ok).toBe(true);
+    expect(r.ok ? r.dato.logo : "falló").toBeNull();
+  });
+
+  it("si la consulta falla (sin permiso, otra empresa, otra sucursal) no se sale a buscar ningún logo", async () => {
+    let llamadas = 0;
+    const { d } = con(() => Promise.resolve(err("COMPROBANTE_NO_ENCONTRADO")));
+    const r = await verModeloDeImpresion(
+      {
+        ...d,
+        logoDeImpresion: () => {
+          llamadas += 1;
+          return Promise.resolve("data:image/webp;base64,UklGRg==");
+        },
+      },
+      contexto,
+      { comprobanteId: ID },
+    );
+    expect(r.ok).toBe(false);
+    expect(llamadas).toBe(0);
   });
 });

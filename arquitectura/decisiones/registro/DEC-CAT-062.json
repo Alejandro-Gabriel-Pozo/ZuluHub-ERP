@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-062",
+  "fecha": "2026-12-15",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Un plato fijo con opciones ya decididas se guarda como un lugar «a elegir» con una lista de ese único plato: el lugar fijo no guarda opciones predefinidas.",
+  "que_cambia": "Sin migración ni cambio del servidor: la pantalla arma el lugar con el modelo de 0181. Un plato fijo sin opciones y con a lo sumo una medida sigue siendo un lugar fijo.",
+  "donde": "Mapeo A aprobado por Padre, 15/12/2026; apps/web/ui/plantillas/promociones/modelo-de-promocion.ts (lugarDeUnPlato)"
+}

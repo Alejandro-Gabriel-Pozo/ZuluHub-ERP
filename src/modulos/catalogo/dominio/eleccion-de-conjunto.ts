@@ -15,11 +15,16 @@ export type EleccionPedida = Readonly<{
   posicion: number;
   unidad: number;
   productoId: string | null;
-  /** Las opciones que elige el cliente (nunca la medida: la fija la promoción). */
+  /** Las opciones que elige el cliente (nunca la medida: va aparte). */
   opcionIds: readonly string[];
+  /**
+   * La medida que elige el cliente, solo si el plato de la lista ofrece varias (0189); `null` en todo otro caso (la medida la fija la promoción o el plato no
+   * tiene medidas).
+   */
+  varianteOpcionId: string | null;
 }>;
 
-/** Una unidad del combo ya resuelta contra el contenido: el producto, la medida fija y las opciones predefinidas por la promoción. */
+/** Una unidad del combo ya resuelta contra el contenido: el producto, la medida (fija o la elegida) y las opciones predefinidas por la promoción. */
 export type UnidadPedida = Readonly<{
   posicion: number;
   unidad: number;
@@ -40,6 +45,8 @@ const clave = (posicion: number, unidad: number) => `${posicion}:${unidad}`;
 /**
  * Cada `(posición, unidad)` del contenido (posición = lugar en la lista desde 1; unidad de 1 a la cantidad del lugar) con su elección, en ese orden. Falta una:
  * `ELECCION_INCOMPLETA`; una que no corresponde a ninguna unidad, repetida, con producto en un lugar fijo o con un plato fuera de la lista: `ELECCION_INVALIDA`.
+ * Un plato que ofrece varias medidas (0189) pide que se elija una de ellas: sin medida, `ELECCION_INCOMPLETA`; con otra, `ELECCION_INVALIDA`. Donde la medida la
+ * fija la promoción (o no hay), mandar una es `ELECCION_INVALIDA`.
  */
 export function resolverElecciones(
   componentes: readonly ComponenteDeConjunto[],
@@ -69,7 +76,7 @@ export function resolverElecciones(
       const invalida = err({ error: "ELECCION_INVALIDA" as const, posicion, unidad });
       if (e === undefined) return err({ error: "ELECCION_INCOMPLETA", posicion, unidad });
       if (lugar.tipo === "FIJO") {
-        if (e.productoId !== null) return invalida;
+        if (e.productoId !== null || e.varianteOpcionId !== null) return invalida;
         unidades.push({
           posicion,
           unidad,
@@ -83,16 +90,25 @@ export function resolverElecciones(
       }
       if (e.productoId === null) return err({ error: "ELECCION_INCOMPLETA", posicion, unidad });
       const plato =
-        lugar.platos.length === 0
-          ? { varianteOpcionId: null, opcionIds: [] }
+        lugar.platos.length === 0 && lugar.tipo === "ELECCION_EN_SECCION"
+          ? { varianteOpcionId: null, opcionIds: [], medidas: [] }
           : lugar.platos.find((p) => p.productoId === e.productoId);
       if (plato === undefined) return invalida;
+      let medida: OpcionId | null = plato.varianteOpcionId;
+      if (plato.medidas.length > 0) {
+        if (e.varianteOpcionId === null)
+          return err({ error: "ELECCION_INCOMPLETA", posicion, unidad });
+        medida = plato.medidas.find((m) => m === e.varianteOpcionId) ?? null;
+        if (medida === null) return invalida;
+      } else if (e.varianteOpcionId !== null) {
+        return invalida;
+      }
       unidades.push({
         posicion,
         unidad,
         lugar,
         productoId: e.productoId,
-        varianteOpcionId: plato.varianteOpcionId,
+        varianteOpcionId: medida,
         predefinidas: plato.opcionIds,
         opcionIds: e.opcionIds,
       });
@@ -128,17 +144,19 @@ export function alicuotaDeLaLinea(
   return ok(primera.alicuota);
 }
 
-/** Una unidad ya sellada en la línea: el producto y TODAS sus opciones (las predefinidas por la promoción y las del cliente). */
+/** Una unidad ya sellada en la línea: el producto, su medida y TODAS sus opciones (las predefinidas por la promoción y las del cliente). */
 export type UnidadSelladaParaHuella = Readonly<{
   posicion: number;
   unidad: number;
   productoId: string;
+  varianteOpcionId: string | null;
   opcionIds: readonly string[];
 }>;
 
 /**
  * Lo que pidió quien tomó el pedido, reconstruido de una línea ya sellada y del contenido de SU versión (de solo inserción): en un lugar fijo no hay producto
- * pedido, y las opciones del cliente son las selladas menos las que predefine la promoción para ese plato. Con esto y `huellaDeLineaDeConjunto` se decide si un
+ * pedido, las opciones del cliente son las selladas menos las que predefine la promoción para ese plato, y la medida es del cliente solo si el plato ofrecía
+ * varias (0189). Con esto y `huellaDeLineaDeConjunto` se decide si un
  * reintento es la misma línea. Un lugar que la versión no tiene no se inventa: devuelve `null` (la línea no es de esa versión).
  */
 export function eleccionesDeUnaLineaSellada(
@@ -150,15 +168,15 @@ export function eleccionesDeUnaLineaSellada(
     const lugar = componentes[u.posicion - 1];
     if (lugar === undefined) return null;
     // Un lugar fijo no tiene platos ni opciones predefinidas; un plato que la lista no nombra, tampoco.
-    const predefinidas: readonly string[] | undefined =
-      lugar.tipo === "FIJO"
-        ? undefined
-        : lugar.platos.find((p) => p.productoId === u.productoId)?.opcionIds;
+    const plato =
+      lugar.tipo === "FIJO" ? undefined : lugar.platos.find((p) => p.productoId === u.productoId);
+    const predefinidas: readonly string[] | undefined = plato?.opcionIds;
     salida.push({
       posicion: u.posicion,
       unidad: u.unidad,
       productoId: lugar.tipo === "FIJO" ? null : u.productoId,
       opcionIds: u.opcionIds.filter((o) => predefinidas?.includes(o) !== true),
+      varianteOpcionId: plato !== undefined && plato.medidas.length > 0 ? u.varianteOpcionId : null,
     });
   }
   return salida;

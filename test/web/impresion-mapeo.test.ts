@@ -168,9 +168,12 @@ describe("comprobanteParaLaHoja: cada comprobante", () => {
     expect(filas[i - 1]?.valor).toBe("IVA Responsable Inscripto");
   });
 
-  it("consumidor final sin nombre: «A CONSUMIDOR FINAL» sale una sola vez; con nombre, sale como fila propia", () => {
+  it("consumidor final sin nombre (DEC-FIS-048): el cliente es «Consumidor Final» y «A CONSUMIDOR FINAL» sale una sola vez, aparte y sin rótulo; con nombre, el cliente es el nombre", () => {
     const sinNombre = hoja(modelo(imprimibleDe(facturaB, { contacto: SIN_CONTACTO }))).receptor;
-    expect(sinNombre.filter((f) => f.valor === "A CONSUMIDOR FINAL")).toHaveLength(1);
+    expect(sinNombre[0]).toEqual({ rotulo: "Cliente", valor: "Consumidor Final" });
+    expect(sinNombre.filter((f) => f.valor === "A CONSUMIDOR FINAL")).toEqual([
+      { rotulo: null, valor: "A CONSUMIDOR FINAL" },
+    ]);
     const conNombre = hoja(
       modelo(
         imprimibleDe(facturaB, {
@@ -180,7 +183,18 @@ describe("comprobanteParaLaHoja: cada comprobante", () => {
       ),
     ).receptor;
     expect(conNombre.filter((f) => f.valor === "A CONSUMIDOR FINAL")).toHaveLength(1);
-    expect(conNombre[0]?.valor).toBe("Juan Gómez");
+    expect(conNombre[0]).toEqual({ rotulo: "Cliente", valor: "Juan Gómez" });
+  });
+
+  it("consumidor final sin nombre en un comprobante ya emitido: la versión 2 dibuja su leyenda aparte y la 1, sin leyenda, no cambia (DEC-FIS-048)", () => {
+    const v2 = hoja(modelo(imprimibleDe(facturaB, { versionDeRepresentacion: 2 }))).receptor;
+    expect(v2[0]).toEqual({ rotulo: "Cliente", valor: "Consumidor Final" });
+    expect(v2.filter((f) => f.valor === "A CONSUMIDOR FINAL")).toEqual([
+      { rotulo: null, valor: "A CONSUMIDOR FINAL" },
+    ]);
+    const v1 = hoja(modelo(imprimibleDe(facturaB, { versionDeRepresentacion: 1 }))).receptor;
+    expect(v1[0]).toEqual({ rotulo: "Cliente", valor: "Consumidor final" });
+    expect(v1.some((f) => f.valor === "A CONSUMIDOR FINAL")).toBe(false);
   });
 
   it("v2: no trae leyenda de condición y la hoja no la dibuja (lo sellado con la 2 reimprime igual)", () => {
@@ -204,7 +218,9 @@ describe("comprobanteParaLaHoja: cada comprobante", () => {
     for (const formato of ["A4", "TICKET"] as const) {
       const filas = armarLaHoja({}, comprobanteParaLaHoja(m), formato).receptor;
       const i = filas.findIndex((f) => f.rotulo === "Condición frente al IVA");
-      expect(filas[i + 1]).toEqual({
+      // Después de la condición frente al IVA y de la leyenda aparte del consumidor final (DEC-FIS-048).
+      expect(filas[i + 1]).toEqual({ rotulo: null, valor: "A CONSUMIDOR FINAL" });
+      expect(filas[i + 2]).toEqual({
         rotulo: "Condiciones de venta",
         valor: "Contado, Tarjeta de Crédito",
       });
@@ -369,5 +385,100 @@ describe("comprobanteParaLaHoja: cada comprobante", () => {
       "13/12/2026",
     ]);
     expect(hoja(modelo(imprimibleDe(facturaB))).servicio).toEqual([]);
+  });
+});
+
+describe("encabezado de la hoja (DEC-FIS-052): domicilio una sola vez y logo", () => {
+  const m = modelo(imprimibleDe(facturaB, { contacto: SIN_CONTACTO }));
+  const conDomicilios = (fiscal: string, puntoDeVenta: string, formato: "A4" | "TICKET" = "A4") => {
+    const c = comprobanteParaLaHoja(m);
+    return armarLaHoja(
+      {},
+      {
+        ...c,
+        fiscal: {
+          ...c.fiscal,
+          emisor: {
+            ...c.fiscal.emisor,
+            domicilioFiscal: fiscal,
+            domicilioDelPuntoDeVenta: puntoDeVenta,
+          },
+        },
+      },
+      formato,
+    ).emisor;
+  };
+  const rotulos = (filas: readonly { rotulo: string | null }[]) => filas.map((f) => f.rotulo);
+
+  it("el punto de venta en el mismo domicilio: una sola fila «Domicilio comercial»", () => {
+    const filas = conDomicilios("Río Negro 849, Neuquén (8300)", "Río Negro 849, Neuquén (8300)");
+    expect(rotulos(filas)).toEqual([
+      "Razón social",
+      "Domicilio comercial",
+      "Condición frente al IVA",
+    ]);
+    expect(filas[1]?.valor).toBe("Río Negro 849, Neuquén (8300)");
+  });
+
+  it("espacios de más o sangrías no los hacen distintos; cualquier otra diferencia deja los dos", () => {
+    expect(rotulos(conDomicilios("  Río  Negro 849 ", "Río Negro 849"))).not.toContain(
+      "Domicilio del punto de venta",
+    );
+    const filas = conDomicilios("Río Negro 849", "Ruta 13 km 5");
+    expect(rotulos(filas)).toEqual([
+      "Razón social",
+      "Domicilio comercial",
+      "Domicilio del punto de venta",
+      "Condición frente al IVA",
+    ]);
+    expect(filas[2]?.valor).toBe("Ruta 13 km 5");
+    expect(rotulos(conDomicilios("Río Negro 849", "río negro 849"))).toContain(
+      "Domicilio del punto de venta",
+    );
+  });
+
+  it("el ticket también imprime el domicilio una sola vez; el domicilio del receptor sigue siendo «Domicilio»", () => {
+    expect(rotulos(conDomicilios("Calle 1", "Calle 1", "TICKET"))).not.toContain(
+      "Domicilio del punto de venta",
+    );
+    const conReceptor = armarLaHoja(
+      {},
+      comprobanteParaLaHoja(
+        modelo(imprimibleDe(facturaA("IVA_DISCRIMINADO"), { contacto: SIN_CONTACTO })),
+      ),
+      "A4",
+    );
+    expect(rotulos(conReceptor.receptor)).toContain("Domicilio");
+    expect(rotulos(conReceptor.receptor)).not.toContain("Domicilio comercial");
+  });
+
+  const LOGO = "data:image/webp;base64,UklGRg==";
+
+  it("el logo llega a la hoja A4 y no al ticket; sin logo, no hay", () => {
+    const con = comprobanteParaLaHoja(m, LOGO);
+    expect(con.marca.logo).toBe(LOGO);
+    expect(armarLaHoja({}, con, "A4").logo).toBe(LOGO);
+    expect(armarLaHoja({}, con, "TICKET").logo).toBeNull();
+    expect(armarLaHoja({}, comprobanteParaLaHoja(m), "A4").logo).toBeNull();
+    expect(armarLaHoja({}, comprobanteParaLaHoja(m, null), "A4").logo).toBeNull();
+    expect(Object.keys(comprobanteParaLaHoja(m).marca)).toEqual(["nombreDeFantasia"]);
+  });
+
+  it("lo que no es un data: URI de imagen permitida se omite: la hoja sale sin logo y sin hueco", () => {
+    const malos = [
+      "https://res.cloudinary.com/x/logo.webp",
+      "data:image/svg+xml;base64,PHN2Zz4=",
+      "data:text/html;base64,PGI+",
+      "data:image/webp;base64,",
+      'data:image/webp;base64,AA=="><script>',
+      `data:image/webp;base64,${"A".repeat(140_001)}`,
+      "",
+    ];
+    for (const logo of malos) {
+      expect(
+        armarLaHoja({}, comprobanteParaLaHoja(m, logo), "A4").logo,
+        logo.slice(0, 40),
+      ).toBeNull();
+    }
   });
 });

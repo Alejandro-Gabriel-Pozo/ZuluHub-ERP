@@ -3,6 +3,7 @@ import { RUTA_DE_PRODUCTOS } from "../plantillas/catalogo/filtros-de-productos";
 import { RUTA_DE_FAMILIAS } from "../plantillas/catalogo/modelo-de-familias";
 import { RUTA_DE_CLASIFICACION } from "../plantillas/catalogo/modelo-de-clasificacion";
 import { RUTA_DE_SECCIONES } from "../plantillas/catalogo/modelo-de-secciones";
+import { RUTA_DE_NUEVA_PROMOCION } from "../plantillas/promociones/modelo-de-promocion";
 import { RUTA_DE_PRODUCCION } from "../plantillas/produccion/filtros-de-ordenes";
 import { RUTA_DEL_PORTAL } from "../plantillas/portal/modelo-de-portal";
 import { RUTA_DE_RECETAS } from "../plantillas/recetas/filtros-de-recetas";
@@ -39,6 +40,20 @@ export const FILAS_DE_CATALOGO = [
     departamento: null,
   },
 
+  // «Promociones» (E8-T10; dueño, 15/12/2026, vía Padre: la fila abre directo «Nueva promoción»; la lista de promociones es un tramo siguiente): en Catálogo, grupo «Productos», para quien puede crear
+  // productos (`productos.crear`, lo que `crearConjunto` exige primero) y solo si el plan trae la perilla `conjuntos`: sin ella no se ofrece. Rótulo: «Promociones» (DEC-CAT-056).
+  {
+    tipo: "pantalla",
+    clave: "promociones",
+    area: "catalogo",
+    grupo: "productos",
+    modulo: "catalogo",
+    accion: "productos.crear",
+    perilla: "conjuntos",
+    href: RUTA_DE_NUEVA_PROMOCION,
+    etiqueta: "catalogo.promocion.menu",
+    departamento: null,
+  },
   // «Secciones» (A8; dueño, 13/11/2026, `decisiones-del-dueno-2026-11.md` línea 110): en Catálogo, grupo «Carta». Módulo `catalogo` y acción `productos.ver`, las de su consulta (S7 de la ficha: la celda de la maqueta del menú dice `vidriera` y `vidrieras.ver`, pero el servidor resuelve estas).
   {
     tipo: "pantalla",

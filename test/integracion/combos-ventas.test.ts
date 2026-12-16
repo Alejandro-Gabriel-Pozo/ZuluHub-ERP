@@ -64,11 +64,12 @@ describe.skipIf(base === null)("combos: vender una promoción", () => {
       cantidad: 2,
       seccionDeCartaId: seccionDeCartaId(s.bebidas),
       platos: [
-        { productoId: productoId(p.gaseosa), varianteOpcionId: null, opcionIds: [] },
+        { productoId: productoId(p.gaseosa), varianteOpcionId: null, opcionIds: [], medidas: [] },
         {
           productoId: productoId(p.jugo),
           varianteOpcionId: null,
           opcionIds: [opcionId(o.naranja)],
+          medidas: [],
         },
       ],
     },
@@ -90,7 +91,12 @@ describe.skipIf(base === null)("combos: vender una promoción", () => {
       cantidad: 1,
       seccionDeCartaId: seccionDeCartaId(s.cafes),
       platos: [
-        { productoId: productoId(p.cafe), varianteOpcionId: opcionId(o.mediano), opcionIds: [] },
+        {
+          productoId: productoId(p.cafe),
+          varianteOpcionId: opcionId(o.mediano),
+          opcionIds: [],
+          medidas: [],
+        },
       ],
     },
   ];

@@ -2,10 +2,9 @@ import { USOS_DE_LA_IMAGEN_DE_CARTA } from "./usos-de-la-imagen-de-carta";
 import { TEXTOS_DE_FAMILIAS } from "./textos-de-familias";
 import { TEXTOS_DE_OPCIONES } from "./textos-de-opciones";
 import { TEXTOS_DE_LA_CARTA_EN_LINEA } from "./textos-de-partes-de-la-carta";
-
+import { TEXTOS_DE_PROMOCIONES } from "./textos-de-promociones";
 /**
  * Los textos del módulo `catalogo` (prefijo `catalogo.`). Nace vacío (E0-T4): cada etapa que construye el módulo suma acá los suyos, cada uno con su fuente verificable, sin tocar `catalogo.ts` (que ya lo incluye). Existe aparte para que E2, E3 y E4 no editen el mismo archivo.
- *
  * A1 (Productos y precios), primera carga: lista (T1), ficha de datos (T2a), alta (T6) y precio (T3). Fuente de TODO lo que sigue: la maqueta APROBADA `Pedernal-docs/10-ux-ui/prototipos-gastronomia/productos.html` (aprobada por el dueño el 12/11/2026: «Productos también. Solo 2, 4 y 8»; su tabla «Textos nuevos» está aprobada
  * desde el 09/11/2026) y `11-especificaciones/decisiones-del-dueno-2026-11.md` (12/11/2026). Cada grupo cita su fila de «Textos nuevos». En lo que se ve, «medida» y nunca «tamaño»
  * (dueño, 12/11/2026). Lo que NO se carga y por qué: «Categoría» (la maqueta la nombra junto a «Sección de la carta» y el servidor solo tiene la sección: pregunta pendiente al dueño),
@@ -16,6 +15,7 @@ export const TEXTOS_DE_CATALOGO = {
   ...TEXTOS_DE_FAMILIAS,
   ...TEXTOS_DE_OPCIONES,
   ...TEXTOS_DE_LA_CARTA_EN_LINEA,
+  ...TEXTOS_DE_PROMOCIONES,
   // productos.html, «Textos nuevos», fila «Lista y ficha».
   "catalogo.lista.titulo": { porDefecto: "Productos" },
   "catalogo.lista.nuevo": { porDefecto: "Nuevo producto" },

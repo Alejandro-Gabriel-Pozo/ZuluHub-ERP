@@ -110,6 +110,8 @@ const LISTA_BLANCA_DE_FISCAL = {
     "reintentarComprobante",
     "resincronizarSerie",
     "cambiarAmbienteDePuntoDeVenta",
+    "diagnosticarActivacion",
+    "traerDesdeArca",
   ],
   casosDeUsoDeConfiguracionFiscal: [
     "guardarBorradorDeDatosFiscales",

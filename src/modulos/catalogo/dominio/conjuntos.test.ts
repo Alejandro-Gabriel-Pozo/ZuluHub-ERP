@@ -28,6 +28,7 @@ const plato = (id: string, cambios: Partial<PlatoDeLista> = {}): PlatoDeLista =>
   productoId: productoId(id),
   varianteOpcionId: null,
   opcionIds: [],
+  medidas: [],
   ...cambios,
 });
 const eleccion = (

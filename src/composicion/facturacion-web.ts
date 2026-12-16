@@ -6,12 +6,13 @@ import {
   type DetalleDeComprobante,
   type PaginaDeComprobantes,
 } from "../modulos/fiscal/publico";
-import type { SucursalId } from "../primitivas/identificadores/marca";
+import type { EmpresaId, SucursalId } from "../primitivas/identificadores/marca";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { accionDeWeb } from "./accion-de-web";
 import {
   entradaDeCambiarAmbiente,
+  entradaDeDiagnosticarActivacion,
   entradaDeDescartar,
   entradaDeFactura,
   entradaDeListar,
@@ -48,6 +49,7 @@ export type DependenciasDeFacturacionWeb = Readonly<{
   casosDeUso: () => ReturnType<Web["casosDeUsoDeFacturacion"]>;
   consultas: () => ReturnType<Web["consultasDeFacturacion"]>;
   respuesta: DependenciasDeRespuesta;
+  logoDeImpresion?: (empresa: EmpresaId, logoUrl: string | null) => Promise<string | null>;
 }>;
 
 /** Lee el pedido, corre el caso de uso con el contexto del servidor y traduce el resultado (ver `accion-de-web.ts`). */
@@ -200,6 +202,24 @@ export function cambiarAmbienteDePuntoDeVenta(
     entradaDeCambiarAmbiente,
     (entrada) => d.casosDeUso().cambiarAmbienteDePuntoDeVenta(contexto, entrada),
     (s) => ({ yaEstaba: s.yaEstaba }),
+  );
+}
+
+/**
+ * «Activar facturación» (DEC-FIS-049): los tres pasos de un punto de venta de pruebas, de solo lectura. El `puntoDeVentaId` es lo único que
+ * viaja del navegador; el servidor valida permiso y empresa. Sin ticket, certificado ni texto de ARCA en la respuesta: solo estados y motivos.
+ */
+export function diagnosticarActivacion(
+  d: DependenciasDeFacturacionWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+) {
+  return accion(
+    d,
+    crudo,
+    entradaDeDiagnosticarActivacion,
+    (entrada) => d.casosDeUso().diagnosticarActivacion(contexto, entrada),
+    (s) => s,
   );
 }
 

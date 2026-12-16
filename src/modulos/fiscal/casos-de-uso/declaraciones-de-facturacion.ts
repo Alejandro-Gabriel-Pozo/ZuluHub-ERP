@@ -94,6 +94,28 @@ export const DECLARACIONES_DE_FACTURACION = {
       },
     },
   },
+  // «Activar facturación» (DEC-FIS-049): solo lectura de los tres pasos antes de pasar a producción; el mismo permiso que pasar, porque orienta ese pasaje.
+  diagnosticarActivacion: {
+    accion: "puntos_de_venta.cambiar_ambiente",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: "src/modulos/fiscal/casos-de-uso/diagnosticar-activacion.test.ts",
+        it: "repetirlo da el mismo diagnóstico sin escribir ni auditar, y sin volver a preguntarle a ARCA dentro del tope",
+      },
+    },
+  },
+  // «Traer desde ARCA» (DEC-FIS-050): solo lectura de los puntos de venta de ARCA que Pedernal no tiene; el permiso es el de «Nuevo punto de venta».
+  traerDesdeArca: {
+    accion: "puntos_de_venta.crear",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: "src/modulos/fiscal/casos-de-uso/traer-desde-arca.test.ts",
+        it: "repetirlo da la misma lista sin escribir ni auditar, y sin volver a preguntarle a ARCA dentro del tope",
+      },
+    },
+  },
   validarComprobante: {
     sinGuard:
       "Trabajo de sistema (ADR-007): el permiso se exigió al emitir (comprobantes.emitir_manual o notas_de_credito.emitir) y el comprobante ya es una intención confirmada; el trabajo solo la lleva a ARCA",
