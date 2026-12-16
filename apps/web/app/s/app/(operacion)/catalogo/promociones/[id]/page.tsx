@@ -14,8 +14,8 @@ import { guardarLaPromocionAccion } from "../../../../acciones-de-promociones";
 type PropsDePagina = Readonly<{ params: Promise<{ id: string }> }>;
 
 // `/catalogo/promociones/[id]`: «Editar» una promoción (maqueta «Promociones: lista, guardado, errores y lugar a elegir», aprobada por el dueño el 15/12/2026; PR-C2). Abrirla solo lee. El id de la dirección es
-// lo único que viene del navegador: una promoción que no es de la empresa (ajena, inexistente, mal escrita) sale como el genérico, sin decir cuál. Nombre y precio se muestran y no se cambian: guardar
-// crea una versión nueva de «Qué lleva», con la versión que se vio como control (si otra persona guardó antes, el servidor lo dice y no escribe). Una promoción que esta pantalla no puede armar sin perder
+// lo único que viene del navegador: una promoción que no es de la empresa (ajena, inexistente, mal escrita) sale como el genérico, sin decir cuál. Nombre, precio y «Qué lleva» se editan y se guardan juntos, todo o nada
+// (DEC-CAT-067), con lo que se vio como control de cada uno (si otra persona guardó antes, el servidor lo dice y no escribe). Una promoción que esta pantalla no puede armar sin perder
 // algo (por ejemplo, dos lugares «Elige uno» de la misma sección) NO se abre: sale el genérico y su contenido queda como está. El permiso (`productos.editar`) lo vuelve a exigir el caso de uso al guardar.
 export default async function PaginaDeEditarUnaPromocion({ params }: PropsDePagina) {
   const { id } = await params;
@@ -39,6 +39,8 @@ export default async function PaginaDeEditarUnaPromocion({ params }: PropsDePagi
           estado,
           promocionId: promocion.dato.id,
           versionEsperada: promocion.dato.version,
+          nombreEsperado: promocion.dato.nombre,
+          precioIdEsperado: promocion.dato.precioId,
         }}
       />,
     );

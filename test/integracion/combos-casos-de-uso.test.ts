@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { claveDeNombre } from "../../src/primitivas/texto/nombre-de-producto";
 import type { EntradaDeLugar } from "../../src/modulos/catalogo/casos-de-uso/conjuntos";
 import {
   grupoDeBase,
@@ -273,6 +274,266 @@ describe.skipIf(base === null)("combos: casos de uso del catálogo", () => {
     const fila = guardado.find((a) => a["entidad_id"] === combo);
     expect(fila?.["antes"]).toMatchObject({ version: 1 });
     expect(fila?.["despues"]).toMatchObject({ version: 2 });
+  });
+
+  /** DEC-CAT-067: el nombre y el precio viajan con el contenido; todo o nada. `precioId` es el de la fila nueva por intento. */
+  const precioDe = async (combo: string) =>
+    await c.filas<{ id: string; precio: string }>(
+      "select id, precio::text as precio from precio_de_venta where producto_id = $1 order by vigente_desde",
+      [combo],
+    );
+  const datosDe = async (combo: string, cambios: Record<string, unknown> = {}) => {
+    const [fila] = await c.filas<{ nombre: string }>("select nombre from producto where id = $1", [
+      combo,
+    ]);
+    const precios = await precioDe(combo);
+    return {
+      nombre: fila?.nombre ?? "",
+      nombreEsperado: fila?.nombre ?? "",
+      precio: "5000",
+      precioId: nuevoId(),
+      precioIdEsperado: precios[precios.length - 1]?.id ?? null,
+      ...cambios,
+    };
+  };
+  const contenidoNuevo = (): EntradaDeLugar[] => [
+    { tipo: "FIJO", cantidad: 1, productoId: p.hamburguesa },
+  ];
+
+  it("DEC-CAT-067: guardar contenido, nombre y precio a la vez los deja juntos, con el precio anterior como historial y una auditoría por cosa", async () => {
+    const combo = await crearCombo();
+    const nombre = nombreAlAzarDeProducto("Combo renombrado");
+    const datos = await datosDe(combo, { nombre, precio: "6500.50" });
+    expect(
+      await c.casos.guardarConjunto(e.gerente, {
+        productoId: combo,
+        versionId: nuevoId(),
+        versionEsperada: 1,
+        componentes: contenidoNuevo(),
+        datos,
+      }),
+    ).toEqual({ ok: true, valor: { version: 2, yaExistia: false } });
+    expect(await versiones(combo)).toBe(2);
+    expect(
+      (await c.filas("select nombre, nombre_clave from producto where id = $1", [combo]))[0],
+    ).toEqual({ nombre, nombre_clave: claveDeNombre(nombre) });
+    expect((await precioDe(combo)).map((f) => f.precio)).toEqual(["5000.000000", "6500.500000"]);
+    for (const accion of ["CONJUNTO_GUARDADO", "CONJUNTO_RENOMBRADO", "CONJUNTO_PRECIO_CAMBIADO"]) {
+      expect(
+        (await c.auditoria(e.empresa, accion)).filter((a) => a["entidad_id"] === combo),
+        accion,
+      ).toHaveLength(1);
+    }
+    const precio = (await c.auditoria(e.empresa, "CONJUNTO_PRECIO_CAMBIADO")).find(
+      (a) => a["entidad_id"] === combo,
+    );
+    expect(precio?.["antes"]).toMatchObject({ precio: "5000.000000" });
+    expect(precio?.["despues"]).toMatchObject({ precio: "6500.500000", precioId: datos.precioId });
+  });
+
+  it("DEC-CAT-067: cambiar solo el precio no crea versión de contenido ni toca el nombre; cambiar solo el nombre no toca el precio", async () => {
+    const combo = await crearCombo();
+    expect(
+      await c.casos.guardarConjunto(e.gerente, {
+        productoId: combo,
+        versionId: nuevoId(),
+        versionEsperada: 1,
+        componentes: contenido(),
+        datos: await datosDe(combo, { precio: "7000" }),
+      }),
+    ).toEqual({ ok: true, valor: { version: 1, yaExistia: false } });
+    expect(await versiones(combo)).toBe(1);
+    expect((await precioDe(combo)).map((f) => f.precio)).toEqual(["5000.000000", "7000.000000"]);
+    const nombre = nombreAlAzarDeProducto("Solo nombre");
+    expect(
+      await c.casos.guardarConjunto(e.gerente, {
+        productoId: combo,
+        versionId: nuevoId(),
+        versionEsperada: 1,
+        componentes: contenido(),
+        datos: await datosDe(combo, { nombre, precio: "7000" }),
+      }),
+    ).toEqual({ ok: true, valor: { version: 1, yaExistia: false } });
+    expect((await precioDe(combo)).length).toBe(2);
+    expect(
+      (await c.auditoria(e.empresa, "CONJUNTO_RENOMBRADO")).filter(
+        (a) => a["entidad_id"] === combo,
+      ),
+    ).toHaveLength(1);
+  });
+
+  it("DEC-CAT-067: repetir el mismo envío no duplica la fila de precio ni audita de nuevo, aunque lo esperado sea viejo (clic doble)", async () => {
+    const combo = await crearCombo();
+    const pedido = {
+      productoId: combo,
+      versionId: nuevoId(),
+      versionEsperada: 1,
+      componentes: contenidoNuevo(),
+      datos: await datosDe(combo, { nombre: nombreAlAzarDeProducto("Doble"), precio: "8000" }),
+    };
+    expect(await c.casos.guardarConjunto(e.gerente, pedido)).toEqual({
+      ok: true,
+      valor: { version: 2, yaExistia: false },
+    });
+    expect(await c.casos.guardarConjunto(e.gerente, pedido)).toEqual({
+      ok: true,
+      valor: { version: 2, yaExistia: true },
+    });
+    expect(await versiones(combo)).toBe(2);
+    expect((await precioDe(combo)).length).toBe(2);
+    for (const accion of ["CONJUNTO_RENOMBRADO", "CONJUNTO_PRECIO_CAMBIADO"]) {
+      expect(
+        (await c.auditoria(e.empresa, accion)).filter((a) => a["entidad_id"] === combo),
+        accion,
+      ).toHaveLength(1);
+    }
+  });
+
+  it("DEC-CAT-067: un precio igual al vigente (con otro precioId) no escribe nada: ni fila de precio ni auditoría", async () => {
+    const combo = await crearCombo();
+    expect(
+      await c.casos.guardarConjunto(e.gerente, {
+        productoId: combo,
+        versionId: nuevoId(),
+        versionEsperada: 1,
+        componentes: contenido(),
+        datos: await datosDe(combo, { precio: "5000.00" }),
+      }),
+    ).toEqual({ ok: true, valor: { version: 1, yaExistia: true } });
+    expect((await precioDe(combo)).length).toBe(1);
+    expect(
+      (await c.auditoria(e.empresa, "CONJUNTO_PRECIO_CAMBIADO")).filter(
+        (a) => a["entidad_id"] === combo,
+      ),
+    ).toHaveLength(0);
+  });
+
+  it("DEC-CAT-067: un nombre o un precio que otra persona ya cambió es CONJUNTO_DESACTUALIZADO y no se escribe NADA (ni el contenido)", async () => {
+    const combo = await crearCombo();
+    const visto = await datosDe(combo);
+    valorDe(
+      await c.casos.guardarConjunto(e.administrador, {
+        productoId: combo,
+        versionId: nuevoId(),
+        versionEsperada: 1,
+        componentes: contenido(),
+        datos: { ...visto, precio: "5500", precioId: nuevoId() },
+      }),
+    );
+    // Otra pestaña, con lo que vio antes: pide cambiar contenido, nombre y precio.
+    expect(
+      await c.casos.guardarConjunto(e.gerente, {
+        productoId: combo,
+        versionId: nuevoId(),
+        versionEsperada: 1,
+        componentes: contenidoNuevo(),
+        datos: {
+          ...visto,
+          nombre: nombreAlAzarDeProducto("Tarde"),
+          precio: "9999",
+          precioId: nuevoId(),
+        },
+      }),
+    ).toEqual({ ok: false, error: "CONJUNTO_DESACTUALIZADO" });
+    expect(await versiones(combo)).toBe(1);
+    expect((await precioDe(combo)).map((f) => f.precio)).toEqual(["5000.000000", "5500.000000"]);
+    expect(
+      (await c.filas("select nombre from producto where id = $1", [combo]))[0]?.["nombre"],
+    ).toBe(visto.nombre);
+  });
+
+  it("DEC-CAT-067: un error de la base (nombre ya usado) o un precioId ajeno deshace todo: ni versión, ni precio, ni auditoría", async () => {
+    const combo = await crearCombo();
+    const otro = await crearCombo();
+    const [ocupado] = await c.filas<{ nombre: string }>(
+      "select nombre from producto where id = $1",
+      [otro],
+    );
+    const antes = await c.auditoria(e.empresa);
+    expect(
+      await c.casos.guardarConjunto(e.gerente, {
+        productoId: combo,
+        versionId: nuevoId(),
+        versionEsperada: 1,
+        componentes: contenidoNuevo(),
+        datos: await datosDe(combo, { nombre: ocupado?.nombre, precio: "9100" }),
+      }),
+    ).toEqual({ ok: false, error: "PRODUCTO_DUPLICADO" });
+    const ajeno = (await precioDe(otro))[0]?.id;
+    expect(
+      await c.casos.guardarConjunto(e.gerente, {
+        productoId: combo,
+        versionId: nuevoId(),
+        versionEsperada: 1,
+        componentes: contenidoNuevo(),
+        datos: await datosDe(combo, { precio: "9100", precioId: ajeno }),
+      }),
+    ).toEqual({ ok: false, error: "ID_REUTILIZADO" });
+    expect(await versiones(combo)).toBe(1);
+    expect((await precioDe(combo)).length).toBe(1);
+    expect(await c.auditoria(e.empresa)).toHaveLength(antes.length);
+  });
+
+  it("DEC-CAT-067: quien no puede editar no cambia ni el nombre ni el precio, y otra empresa no ve el combo", async () => {
+    const combo = await crearCombo();
+    expect(
+      await c.casos.guardarConjunto(e.operador, {
+        productoId: combo,
+        versionId: nuevoId(),
+        versionEsperada: 1,
+        componentes: contenido(),
+        datos: await datosDe(combo, { nombre: nombreAlAzarDeProducto("Intruso"), precio: "1" }),
+      }),
+    ).toEqual({ ok: false, error: "SIN_PERMISO" });
+    const otra = await c.escenario();
+    expect(
+      await c.casos.guardarConjunto(otra.gerente, {
+        productoId: combo,
+        versionId: nuevoId(),
+        versionEsperada: 1,
+        componentes: contenido(),
+        datos: await datosDe(combo, { nombre: nombreAlAzarDeProducto("Ajeno"), precio: "1" }),
+      }),
+    ).toMatchObject({ ok: false });
+    expect((await precioDe(combo)).length).toBe(1);
+  });
+
+  it("DEC-CAT-067: dos personas cambian el precio a la vez desde lo mismo que vieron: una gana y la otra recibe CONJUNTO_DESACTUALIZADO; queda una sola fila nueva", async () => {
+    for (let ronda = 0; ronda < 3; ronda++) {
+      const combo = await crearCombo();
+      const visto = await datosDe(combo);
+      c.armarBarrera(2);
+      let resultados;
+      try {
+        resultados = await Promise.all([
+          c.casos.guardarConjunto(e.gerente, {
+            productoId: combo,
+            versionId: nuevoId(),
+            versionEsperada: 1,
+            componentes: contenido(),
+            datos: { ...visto, precio: "6100", precioId: nuevoId() },
+          }),
+          c.casos.guardarConjunto(e.administrador, {
+            productoId: combo,
+            versionId: nuevoId(),
+            versionEsperada: 1,
+            componentes: contenido(),
+            datos: { ...visto, precio: "6200", precioId: nuevoId() },
+          }),
+        ]);
+      } finally {
+        c.soltarBarrera();
+      }
+      const ok = resultados.filter((r) => r.ok);
+      // Una gana; la otra pierde por el control de versión (o, si la base la aborta por serialización, ve el cambio de la primera al reintentar): nunca dos precios nuevos.
+      expect(ok, JSON.stringify(resultados)).toHaveLength(1);
+      expect((await precioDe(combo)).length).toBe(2);
+      expect(
+        (await c.auditoria(e.empresa, "CONJUNTO_PRECIO_CAMBIADO")).filter(
+          (a) => a["entidad_id"] === combo,
+        ),
+      ).toHaveLength(1);
+    }
   });
 
   it("0189: un plato que ofrece Chico o Mediano se guarda con sus medidas en orden, se audita y repetirlo es yaExistia; una medida ajena o una sola no se guardan", async () => {

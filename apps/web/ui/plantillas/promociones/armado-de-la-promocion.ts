@@ -233,15 +233,8 @@ const FORMA_DE_PRECIO = /^\d{1,10}([.,]\d{1,2})?$/;
 /** El importe como texto decimal con punto para el servidor (ADR-006); en la pantalla se escribe con coma o punto. */
 export const precioParaEnviar = (precio: string): string => precio.trim().replace(",", ".");
 
-/** `conNombreYPrecio` es `false` al editar: nombre y precio solo se muestran (guardar cambia únicamente «Qué lleva»). */
-export function sePuedeGuardar(
-  e: EstadoDeLaPromocion,
-  carta: CartaParaArmar,
-  conNombreYPrecio = true,
-): boolean {
-  if (conNombreYPrecio && (e.nombre.trim() === "" || !FORMA_DE_PRECIO.test(e.precio.trim()))) {
-    return false;
-  }
+export function sePuedeGuardar(e: EstadoDeLaPromocion, carta: CartaParaArmar): boolean {
+  if (e.nombre.trim() === "" || !FORMA_DE_PRECIO.test(e.precio.trim())) return false;
   if (lugaresDeLaPromocion(e, carta).length === 0) return false;
   return !carta.secciones.some((s) =>
     platosDeLaSeccion(carta, s.id).some((p) => faltaLaMedida(e, s.id, p)),
@@ -257,27 +250,6 @@ export type PedidoDePromocion = Readonly<{
   precio: string;
   componentes: readonly LugarDelPedido[];
 }>;
-
-/** El pedido de «Editar»: una versión nueva del contenido de una promoción que ya existe. Nombre y precio no viajan. `versionId` lo genera la pantalla por intento. */
-export type PedidoDeEdicion = Readonly<{
-  promocionId: string;
-  versionId: string;
-  versionEsperada: number;
-  componentes: readonly LugarDelPedido[];
-}>;
-
-export const pedidoDeEdicion = (
-  e: EstadoDeLaPromocion,
-  carta: CartaParaArmar,
-  edicion: Readonly<{ promocionId: string; versionEsperada: number }>,
-  versionId: string,
-): PedidoDeEdicion => ({
-  // Campo por campo: lo que viaja al servidor es solo esto (nunca el estado entero de la pantalla).
-  promocionId: edicion.promocionId,
-  versionId,
-  versionEsperada: edicion.versionEsperada,
-  componentes: lugaresDeLaPromocion(e, carta),
-});
 
 export const pedidoDeLaPromocion = (
   e: EstadoDeLaPromocion,

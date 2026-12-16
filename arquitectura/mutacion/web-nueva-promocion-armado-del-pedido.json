@@ -1,6 +1,6 @@
 {
   "grupo": "web (nueva promoción: armado del pedido)",
-  "archivos": "apps/web/ui/plantillas/promociones/modelo-de-promocion.ts,apps/web/ui/plantillas/promociones/armado-de-la-promocion.ts,apps/web/ui/plantillas/promociones/modelo-de-promocion-guardada.ts",
+  "archivos": "apps/web/ui/plantillas/promociones/modelo-de-promocion.ts,apps/web/ui/plantillas/promociones/armado-de-la-promocion.ts,apps/web/ui/plantillas/promociones/modelo-de-promocion-guardada.ts,apps/web/ui/plantillas/promociones/pedido-de-edicion.ts",
   "minutos": 2,
   "pruebas": "test/web/promocion-modelo.test.ts test/web/promocion-guardada.test.ts",
   "nivel": "CRITICO"

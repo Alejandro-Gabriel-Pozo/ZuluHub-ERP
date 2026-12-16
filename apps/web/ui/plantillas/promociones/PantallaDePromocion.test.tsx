@@ -341,6 +341,8 @@ describe("PantallaDePromocion", () => {
       },
       promocionId: "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b",
       versionEsperada: 4,
+      nombreEsperado: "Menú ejecutivo",
+      precioIdEsperado: "1c0a7b2f-3d4e-4f60-9b8c-0d1e2f3a4b5c" as string | null,
     });
     const pantallaDeEdicion = (
       guardar: (pedido: never) => Promise<ResultadoDeGuardarLaPromocion>,
@@ -354,18 +356,18 @@ describe("PantallaDePromocion", () => {
       />
     );
 
-    it("nombre y precio se ven y no se cambian; lo guardado ya viene marcado y se puede guardar sin tocar nada", async () => {
+    it("nombre y precio se ven y se pueden cambiar; lo guardado ya viene marcado y se puede guardar sin tocar nada", async () => {
       await render(pantallaDeEdicion(() => Promise.resolve(BIEN)));
       await expect
         .element(page.getByLabelText("Nombre", { exact: true }))
         .toHaveValue("Menú ejecutivo");
-      await expect.element(page.getByLabelText("Nombre", { exact: true })).toBeDisabled();
-      await expect.element(page.getByLabelText("Precio", { exact: true })).toBeDisabled();
+      await expect.element(page.getByLabelText("Nombre", { exact: true })).toBeEnabled();
+      await expect.element(page.getByLabelText("Precio", { exact: true })).toBeEnabled();
       await expect.element(casilla("Bebidas")).toBeChecked();
       await expect.element(guardar()).toBeEnabled();
     });
 
-    it("«Guardar versión» manda la promoción, la versión nueva, la versión que se vio y los lugares (sin nombre ni precio) y vuelve a la lista con la fila resaltada", async () => {
+    it("«Guardar versión» manda la promoción, la versión nueva, lo que se vio, el nombre, el precio y los lugares, y vuelve a la lista con la fila resaltada", async () => {
       const enviar = vi.fn((pedido: unknown) => Promise.resolve({ ...BIEN, pedido }));
       await render(pantallaDeEdicion(enviar));
       await userEvent.click(guardar());
@@ -375,6 +377,7 @@ describe("PantallaDePromocion", () => {
       const pedido = enviar.mock.calls[0]?.[0] as Record<string, unknown>;
       expect(Object.keys(pedido).sort()).toEqual([
         "componentes",
+        "datos",
         "promocionId",
         "versionEsperada",
         "versionId",
@@ -382,6 +385,12 @@ describe("PantallaDePromocion", () => {
       expect(pedido).toMatchObject({
         promocionId: "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b",
         versionEsperada: 4,
+        datos: {
+          nombre: "Menú ejecutivo",
+          nombreEsperado: "Menú ejecutivo",
+          precio: "11000.00",
+          precioIdEsperado: "1c0a7b2f-3d4e-4f60-9b8c-0d1e2f3a4b5c",
+        },
         componentes: [{ tipo: "ELECCION_EN_SECCION", seccionDeCartaId: "s-bebidas", platos: [] }],
       });
       await vi.waitFor(() => {
@@ -391,7 +400,33 @@ describe("PantallaDePromocion", () => {
       });
     });
 
-    it("el doble toque manda un solo envío y el reintento tras un error manda la MISMA versión nueva", async () => {
+    it("cambiar el nombre y el precio los manda tal cual se escribieron, con una fila de precio nueva; sin nombre o sin precio válido no se puede guardar", async () => {
+      const enviar = vi.fn((pedido: unknown) => Promise.resolve({ ...BIEN, pedido }));
+      await render(pantallaDeEdicion(enviar));
+      const nombre = page.getByLabelText("Nombre", { exact: true });
+      const precio = page.getByLabelText("Precio", { exact: true });
+      await userEvent.clear(nombre);
+      await expect.element(guardar()).toBeDisabled();
+      await userEvent.fill(nombre, "Menú de verano");
+      await userEvent.clear(precio);
+      await expect.element(guardar()).toBeDisabled();
+      await userEvent.fill(precio, "12500,50");
+      await userEvent.click(guardar());
+      await vi.waitFor(() => {
+        expect(enviar).toHaveBeenCalledTimes(1);
+      });
+      const pedido = enviar.mock.calls[0]?.[0] as { datos: Record<string, unknown> };
+      expect(pedido.datos).toMatchObject({
+        nombre: "Menú de verano",
+        nombreEsperado: "Menú ejecutivo",
+        precio: "12500.50",
+        precioIdEsperado: "1c0a7b2f-3d4e-4f60-9b8c-0d1e2f3a4b5c",
+      });
+      expect(pedido.datos["precioId"]).toMatch(/^[0-9a-f-]{36}$/);
+      expect(pedido.datos["precioId"]).not.toBe("1c0a7b2f-3d4e-4f60-9b8c-0d1e2f3a4b5c");
+    });
+
+    it("el doble toque manda un solo envío y el reintento tras un error manda la MISMA versión nueva y la MISMA fila de precio", async () => {
       let resolver: (r: ResultadoDeGuardarLaPromocion) => void = () => undefined;
       const enviar = vi
         .fn((pedido: unknown): Promise<ResultadoDeGuardarLaPromocion> =>
@@ -410,9 +445,10 @@ describe("PantallaDePromocion", () => {
       await vi.waitFor(() => {
         expect(enviar).toHaveBeenCalledTimes(2);
       });
-      const a = enviar.mock.calls[0]?.[0] as Record<string, string>;
-      const b = enviar.mock.calls[1]?.[0] as Record<string, string>;
-      expect(b["versionId"]).toBe(a["versionId"]);
+      const a = enviar.mock.calls[0]?.[0] as { versionId: string; datos: { precioId: string } };
+      const b = enviar.mock.calls[1]?.[0] as { versionId: string; datos: { precioId: string } };
+      expect(b.versionId).toBe(a.versionId);
+      expect(b.datos.precioId).toBe(a.datos.precioId);
     });
 
     it("si otra persona guardó antes, el aviso lo dice y no vuelve a la lista", async () => {
