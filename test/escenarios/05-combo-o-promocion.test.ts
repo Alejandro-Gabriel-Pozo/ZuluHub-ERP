@@ -132,6 +132,25 @@ describe.skipIf(base === null)(ESCENARIOS.COMBO_O_PROMOCION.titulo, () => {
     expect(await d.existencia(empresa, gaseosa.articulo)).toBe("8.0000");
   });
 
+  it("CUANDO anulo el ticket de la promoción ENTONCES el stock vuelve entero y anular otra vez no devuelve dos veces", async () => {
+    const { empresa, carne, pan, gaseosa, vender } = await mundo();
+    const venta = await vender();
+    const anular = d.anulacion(empresa, {
+      ticketId: venta.cerrada.ticketId,
+      ejemplarId: venta.ejemplarId,
+    });
+
+    const primera = valorDe(await anular());
+    const repetida = valorDe(await anular());
+
+    expect(primera.yaExistia).toBe(false);
+    expect(repetida.yaExistia).toBe(true);
+    expect(await d.movimientosDeAnulacion(venta.ejemplarId)).toBe(1);
+    expect(await d.existencia(empresa, carne.articulo)).toBe("10000.0000");
+    expect(await d.existencia(empresa, pan.articulo)).toBe("20.0000");
+    expect(await d.existencia(empresa, gaseosa.articulo)).toBe("10.0000");
+  });
+
   it("CUANDO otra empresa mira o intenta mover ese stock ENTONCES no ve nada y su intento se rechaza", async () => {
     const { empresa, carne, vender } = await mundo();
     const otra = await d.empresa();

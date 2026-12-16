@@ -20,7 +20,16 @@ describe("catálogo de escenarios", () => {
     expect(new Set(escenarios.map((x) => x.archivo)).size).toBe(escenarios.length);
     for (const x of escenarios) {
       expect(x.archivo.startsWith(String(x.id).padStart(2, "0") + "-")).toBe(true);
-      expect(x.titulo.startsWith(`Escenario ${x.id}: `)).toBe(true);
+      expect(
+        new RegExp(`^Escenario ${x.id}( \\(conducta actual, a revisar\\))?: `).test(x.titulo),
+      ).toBe(true);
+    }
+  });
+
+  it("los escenarios de conducta actual lo dicen en el título, y solo ellos", () => {
+    for (const x of escenarios) {
+      const dice = x.titulo.includes("conducta actual, a revisar");
+      expect(dice).toBe("conductaActualARevisar" in x);
     }
   });
 

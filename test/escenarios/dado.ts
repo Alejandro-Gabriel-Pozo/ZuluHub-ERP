@@ -36,6 +36,8 @@ export type Insumo = Readonly<{ producto: string; articulo: string; unidad: stri
 /** Un renglón de una receta: insumo, cantidad (texto decimal) y la unidad de esa cantidad. */
 export type IngredienteDeReceta = readonly [insumo: Insumo, cantidad: string];
 
+const DIMENSION_DE = { UNIDAD: "CONTEO", GRAMO: "MASA", MILILITRO: "VOLUMEN" } as const;
+
 export async function armarElDado(base: BaseDePruebas) {
   const m = await montarVentas(base, { stock: true, conexiones: 8 });
   const stock: CasosDeUsoDeStock = crearCasosDeUsoDeStock({
@@ -61,14 +63,16 @@ export async function armarElDado(base: BaseDePruebas) {
     { e, dep }: Empresa,
     datos: Readonly<{
       existencia: string;
-      unidad?: "UNIDAD" | "GRAMO";
+      unidad?: "UNIDAD" | "GRAMO" | "MILILITRO";
+      /** Por defecto materia prima; un elaborado con artículo propio es `ELABORADO`. */
+      clase?: "MATERIA_PRIMA" | "ELABORADO";
     }>,
   ): Promise<Insumo> => {
     const unidad = datos.unidad ?? "UNIDAD";
     const a = await articuloDeBase(m.dueno, e, {
-      clase: "MATERIA_PRIMA",
+      clase: datos.clase ?? "MATERIA_PRIMA",
       unidadBase: unidad,
-      dimension: unidad === "GRAMO" ? "MASA" : "CONTEO",
+      dimension: DIMENSION_DE[unidad],
     });
     valorDe(
       await stock.registrarEntrada(e.gerente, {
@@ -107,6 +111,60 @@ export async function armarElDado(base: BaseDePruebas) {
     );
     return producto;
   };
+
+  /**
+   * DADO una opción («Guarnición: papas rústicas», «Extra queso») del plato, con lo que consume al venderse: cada renglón es un producto, su cantidad por unidad vendida y si
+   * escala con el tamaño. Devuelve el id de la opción para agregarla a la línea (`opcionIds`). La base exige cargar la versión y su consumo en la misma transacción.
+   */
+  const opcionQueConsume = async (
+    { e }: Empresa,
+    plato: string,
+    datos: Readonly<{
+      nombre: string;
+      consumos: ReadonlyArray<readonly [producto: string, cantidad: string]>;
+    }>,
+  ): Promise<string> => {
+    await m.dueno.query("begin");
+    try {
+      const grupo = await m.grupoDeBase(e.empresa, plato, { clase: "ADICIONAL", nombre: "Extras" });
+      const creada = await m.opcionDeBase(e.empresa, plato, grupo, { nombre: datos.nombre });
+      let numero = 0;
+      for (const [producto, cantidad] of datos.consumos) {
+        numero += 1;
+        await m.dueno.query(
+          "insert into consumo_de_opcion (empresa_id, version_de_opcion_id, numero, insumo_id, cantidad, escala_con_tamano) values ($1, $2, $3, $4, $5, false)",
+          [e.empresa, creada.version, numero, producto, cantidad],
+        );
+      }
+      await m.dueno.query("commit");
+      return creada.opcion;
+    } catch (error) {
+      await m.dueno.query("rollback");
+      throw error;
+    }
+  };
+
+  /**
+   * CUANDO se anula el ticket de una venta cerrada: devuelve la función que lo anula con SIEMPRE la misma clave y los mismos ids (llamarla dos veces es el clic doble o el reintento).
+   */
+  const anulacion = ({ e }: Empresa, venta: Readonly<{ ticketId: string; ejemplarId: string }>) => {
+    const entrada = {
+      claveIdempotencia: nuevaClave(),
+      ticketId: venta.ticketId,
+      ejemplarBaseId: venta.ejemplarId,
+      ejemplarNuevoId: nuevoId(),
+      motivo: "Error del cajero",
+      sucursalDeTrabajo: e.sucursal,
+    };
+    return () => m.casos.anularTicket(e.gerente, entrada);
+  };
+
+  /** ENTONCES: cuántos movimientos de anulación (la devolución al stock) dejó esa venta. */
+  const movimientosDeAnulacion = (ejemplarId: string): Promise<number> =>
+    m.contar(
+      `select count(*) as n from movimiento_de_stock where origen_tipo = 'EJEMPLAR_DE_TICKET' and origen_id = $1 and clase = 'ANULACION'`,
+      [ejemplarId],
+    );
 
   /** DADO una caja abierta en la sucursal de la empresa. */
   const cajaAbierta = ({ e }: Empresa): Promise<CajaAbierta> => m.cajaAbierta(e);
@@ -246,6 +304,9 @@ export async function armarElDado(base: BaseDePruebas) {
     empresa,
     insumo,
     plato,
+    opcionQueConsume,
+    anulacion,
+    movimientosDeAnulacion,
     cajaAbierta,
     pedidoDeMostrador,
     venderYCobrar,

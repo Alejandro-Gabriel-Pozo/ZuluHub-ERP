@@ -11,7 +11,7 @@
  *  3. Todo escenario verifica además la repetición con la misma clave (no descuenta dos veces) y que otra empresa no ve ni cambia ese stock.
  * `catalogo.test.ts` falla si un archivo de esta carpeta no está acá, o una entrada no tiene su archivo.
  *
- * Los escenarios 2 y 3 (opción elaborada con y sin artículo propio) los construye otra sesión y se suman acá cuando lleguen.
+ * «Conducta actual, a revisar»: escenarios que fijan lo que el sistema hace hoy aunque quizás no sea lo que el negocio quiere (6 y 7). No fallan ni se saltean: si el dueño decide otra cosa, se cambian.
  */
 export type EscenarioDeNegocio = Readonly<{
   /** Número del escenario en la propuesta; no se reutiliza. */
@@ -20,6 +20,11 @@ export type EscenarioDeNegocio = Readonly<{
   titulo: string;
   /** El archivo de esta carpeta que lo prueba. */
   archivo: string;
+  /**
+   * Documenta lo que el sistema hace HOY y que quizás no es lo que el negocio quiere: no es una decisión del dueño. Si se decide otra cosa, el escenario cambia. El título lo dice
+   * con «conducta actual, a revisar».
+   */
+  conductaActualARevisar?: true;
 }>;
 
 export const ESCENARIOS = {
@@ -28,14 +33,41 @@ export const ESCENARIOS = {
     titulo: "Escenario 1: vender un plato con receta descuenta sus ingredientes",
     archivo: "01-plato-con-receta.test.ts",
   },
+  OPCION_CON_VARIOS_CONSUMOS: {
+    id: 2,
+    titulo: "Escenario 2: una opción que consume varios productos directos los descuenta a todos",
+    archivo: "02-opcion-con-varios-consumos.test.ts",
+  },
+  OPCION_CON_ELABORADO_PROPIO: {
+    id: 3,
+    titulo:
+      "Escenario 3: una opción que consume un elaborado con artículo propio descuenta ese artículo",
+    archivo: "03-opcion-con-elaborado-propio.test.ts",
+  },
   PLATO_EN_MEDIO_TAMANO: {
     id: 4,
-    titulo: "Escenario 4: vender un plato en medio tamaño descuenta la proporción del tamaño",
+    // Es una VARIANTE DE TAMAÑO con factor (0,5), la que existe en el código; no una fracción de la cantidad vendida ni la perilla `composiciones_por_tamano` (sin consumidor en `src/modulos`).
+    titulo:
+      "Escenario 4: vender un plato con variante de tamaño «Media» (factor 0,5) descuenta la proporción del tamaño en lo que escala",
     archivo: "04-plato-en-medio-tamano.test.ts",
   },
   COMBO_O_PROMOCION: {
     id: 5,
     titulo: "Escenario 5: vender una promoción cobra su precio y descuenta cada componente",
     archivo: "05-combo-o-promocion.test.ts",
+  },
+  ELABORADO_SIN_ARTICULO_NI_RECETA: {
+    id: 6,
+    titulo:
+      "Escenario 6 (conducta actual, a revisar): una opción que consume un elaborado sin artículo ni receta no descuenta nada y la venta pasa sin aviso",
+    archivo: "06-elaborado-sin-articulo-ni-receta.test.ts",
+    conductaActualARevisar: true,
+  },
+  PLATO_SIN_RECETA_CON_OPCION_QUE_CONSUME: {
+    id: 7,
+    titulo:
+      "Escenario 7 (conducta actual, a revisar): un plato sin receta ni artículo con una opción que consume no descuenta lo de la opción",
+    archivo: "07-plato-sin-receta-con-opcion-que-consume.test.ts",
+    conductaActualARevisar: true,
   },
 } as const satisfies Record<string, EscenarioDeNegocio>;
