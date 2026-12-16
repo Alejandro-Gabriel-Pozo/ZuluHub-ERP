@@ -13,6 +13,8 @@ export type PropsDePantallaDeListaDePromociones = Readonly<{
   /** «Nueva promoción» (arriba de la lista): `null` si quien mira no puede crear (no se ofrece). */
   nueva: Readonly<{ href: string; texto: string }> | null;
   textos: ReturnType<typeof textosDeLaListaDePromociones>;
+  /** El id de la promoción recién guardada, ya comprobado contra la lista: su fila sale resaltada. */
+  resaltada?: string | null;
 }>;
 
 /**
@@ -25,6 +27,7 @@ export function PantallaDeListaDePromociones({
   acciones,
   nueva,
   textos,
+  resaltada = null,
 }: PropsDePantallaDeListaDePromociones) {
   return (
     <div className={estilos["raiz"]}>
@@ -54,7 +57,7 @@ export function PantallaDeListaDePromociones({
               {filas.map((f) => {
                 const accion = acciones[f.id];
                 return (
-                  <tr key={f.id}>
+                  <tr key={f.id} data-resaltada={f.id === resaltada}>
                     <th scope="row">
                       <div className={estilos["nombre"]}>
                         <span>{f.nombre}</span>

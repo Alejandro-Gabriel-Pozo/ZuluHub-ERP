@@ -6,10 +6,11 @@ import {
 } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } from "./a-respuesta";
+import { errorDeContenidoDePromocion } from "./errores-de-promocion";
 import { leerElPedidoDeEstadoDePromocion } from "./entradas-de-estado-de-promocion";
 import { leerElPedidoDePromocion } from "./entradas-de-promocion";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
-import type { PromocionDeLaLista } from "../modulos/catalogo/publico";
+import type { EntradaDeCrearConjunto, PromocionDeLaLista } from "../modulos/catalogo/publico";
 import type { Web } from "./web";
 
 /**
@@ -22,7 +23,7 @@ import type { Web } from "./web";
  *  - **Repetir no duplica.** Los tres identificadores (producto, precio y versión) los genera la pantalla por intento y son la clave de idempotencia: el mismo pedido otra vez devuelve la
  *    promoción ya creada (`yaExistia`); con otro contenido, el rechazo. Dos altas a la vez con el mismo nombre dejan una sola promoción.
  *  - **Lista de permitidos.** Del pedido solo se leen las claves declaradas (`entradas-de-promocion.ts`); lo que sobra o falta es el genérico, sin escribir nada.
- *  - **Un error de negocio es el genérico** («Esta acción no está permitida», dueño, 30/10/2026: interfaz sobria), salvo el nombre repetido, que ya tiene su texto aprobado; un fallo
+ *  - **Un error de negocio es el genérico** («Esta acción no está permitida», dueño, 30/10/2026: interfaz sobria), salvo el nombre repetido, que ya tiene su texto aprobado, y el contenido de un lugar o plato (DEC-CAT-064: dice cuál, con posiciones); un fallo
  *    inesperado sale sin detalle y con referencia (`aRespuesta`, ADR-016).
  */
 
@@ -41,10 +42,17 @@ export type PromocionCreada = Readonly<{ productoId: string; yaExistia: boolean 
 const GENERICO = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
 
 /**
- * Un rechazo del contenido (un plato que no existe, una medida que no es suya, un lugar de más…) llega como objeto con un `codigo` del dominio que NO es un código público: es un error
- * de negocio y sale como el genérico, no como un fallo inesperado. Lo demás sigue el camino común (nombre repetido con su texto, sin permiso, defecto con referencia).
+ * Un rechazo del contenido (un plato que no existe, una medida que no es suya, un lugar de más…) llega como objeto con un `codigo` del dominio que NO es un código público: el de un lugar o plato del
+ * pedido sale con su posición (`errores-de-promocion.ts`); el resto es un error de negocio y sale como el genérico, no como un fallo inesperado. Lo demás sigue el camino común (nombre repetido con su texto, sin permiso, defecto con referencia).
  */
-function errorDeLaPromocion(error: unknown, d: DependenciasDePromocionesWeb): ErrorPublico {
+function errorDeLaPromocion(
+  error: unknown,
+  d: DependenciasDePromocionesWeb,
+  componentes: EntradaDeCrearConjunto["componentes"] = [],
+): ErrorPublico {
+  // Un rechazo de un lugar o de un plato del pedido dice cuál (solo posiciones); lo demás sigue el camino común.
+  const delLugar = errorDeContenidoDePromocion(error, componentes);
+  if (delLugar !== null) return errorAPublico(delLugar, d.respuesta);
   const traducido = traducirErrorDeCatalogo(error);
   const codigo =
     typeof traducido === "object" && traducido !== null
@@ -65,7 +73,7 @@ export async function crearLaPromocion(
   try {
     const creada = await d.casosDeUsoDeCatalogo().crearConjunto(contexto, pedido.valor);
     if (!creada.ok) {
-      return { ok: false, error: errorDeLaPromocion(creada.error, d) };
+      return { ok: false, error: errorDeLaPromocion(creada.error, d, pedido.valor.componentes) };
     }
     return {
       ok: true,

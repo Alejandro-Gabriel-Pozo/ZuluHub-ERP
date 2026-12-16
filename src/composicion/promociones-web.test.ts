@@ -94,9 +94,10 @@ describe("crearLaPromocion", () => {
 
   it("un rechazo de negocio es el genérico: del contenido (objeto del dominio), del permiso o de la perilla", async () => {
     for (const rechazo of [
-      { codigo: "CANDIDATO_INVALIDO", posicion: 1, productoId: U1, causa: "NO_EXISTE" },
-      { codigo: "COMPONENTE_INVALIDO", posicion: 1, causa: "NO_SE_VENDE" },
+      // Un lugar que no existe en el pedido no se nombra: el genérico.
+      { codigo: "CANDIDATO_INVALIDO", posicion: 9, productoId: U1, causa: "NO_EXISTE" },
       { codigo: "DEMASIADOS_LUGARES" },
+      { codigo: "CONJUNTO_SIN_COMPONENTES" },
       "ID_REUTILIZADO",
       "FUNCION_NO_INCLUIDA",
     ]) {
@@ -106,6 +107,31 @@ describe("crearLaPromocion", () => {
       );
       expect(registrados).toEqual([]);
     }
+  });
+
+  it("el rechazo de un plato o un lugar del pedido dice cuál, solo con posiciones (sin nombres ni identificadores)", async () => {
+    const plato = montar(() =>
+      err({ codigo: "CANDIDATO_INVALIDO", posicion: 2, productoId: U1, causa: "NO_EXISTE" }),
+    );
+    const r1 = await crearLaPromocion(plato.d, contexto, PEDIDO);
+    expect(r1).toMatchObject({
+      ok: false,
+      error: {
+        codigo: "CATALOGO_PROMOCION_PLATO_INVALIDO",
+        clave: "catalogo.promocion.error_plato",
+        parametros: { lugar: "2", plato: "1" },
+      },
+    });
+    expect(JSON.stringify(r1)).not.toContain(U1);
+    const lugar = montar(() =>
+      err({ codigo: "COMPONENTE_INVALIDO", posicion: 1, causa: "NO_SE_VENDE" }),
+    );
+    expect(await crearLaPromocion(lugar.d, contexto, PEDIDO)).toMatchObject({
+      ok: false,
+      error: { codigo: "CATALOGO_PROMOCION_LUGAR_INVALIDO", parametros: { lugar: "1" } },
+    });
+    expect(plato.registrados).toEqual([]);
+    expect(lugar.registrados).toEqual([]);
   });
 
   it("sin permiso sale con el motivo del guard (su texto ya está aprobado) y un precio inválido con el suyo, sobre el campo precio", async () => {

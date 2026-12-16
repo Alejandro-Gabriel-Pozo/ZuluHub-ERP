@@ -96,7 +96,13 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
     const respuesta = pagina.waitForResponse((x) => x.request().method() === "POST");
     await guardar.dblclick();
     await respuesta;
-    await pagina.getByLabel("Nombre", { exact: true }).waitFor();
+    // Vuelve a la lista: «Guardado» una vez y la fila nueva resaltada.
+    await pagina.getByRole("status").getByText("Guardado", { exact: true }).waitFor();
+    expect(pagina.url()).toContain("/catalogo/promociones");
+    expect(pagina.url()).not.toContain("/nueva");
+    expect(
+      await pagina.getByRole("row", { name: /Menú ejecutivo/ }).getAttribute("data-resaltada"),
+    ).toBe("true");
     expect(
       await contar(
         "select count(*)::text as n from producto where empresa_id = $1 and nombre = $2 and clase_de_uso = 'CONJUNTO'",
@@ -121,6 +127,8 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
   });
 
   it("con el mismo nombre otra vez, el servidor lo rechaza y no crea otra promoción", async () => {
+    await pagina.getByRole("link", { name: "Nueva promoción", exact: true }).click();
+    await pagina.getByRole("heading", { name: "Qué lleva", exact: true }).waitFor();
     await pagina.getByRole("checkbox", { name: "Bebidas", exact: true }).check();
     await pagina.getByLabel("Nombre", { exact: true }).fill("Menú ejecutivo");
     await pagina.getByLabel("Precio", { exact: true }).fill("9000");

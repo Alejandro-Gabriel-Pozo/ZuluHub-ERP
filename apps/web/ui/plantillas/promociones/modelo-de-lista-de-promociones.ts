@@ -2,6 +2,7 @@ import {
   texto,
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
+import { conAvisoDeGuardado } from "../../patrones/guardado";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { RUTA_DE_NUEVA_PROMOCION } from "./modelo-de-promocion";
 
@@ -14,6 +15,13 @@ import { RUTA_DE_NUEVA_PROMOCION } from "./modelo-de-promocion";
 
 /** La dirección de la lista de promociones. */
 export const RUTA_DE_PROMOCIONES = "/catalogo/promociones";
+
+/** El parámetro con la promoción recién guardada: su fila sale resaltada (solo si figura en la lista; cualquier otro valor se ignora). */
+export const PARAMETRO_DE_PROMOCION_NUEVA = "nueva";
+
+/** La lista con el aviso «Guardado» y la promoción que se acaba de guardar (el id es el que generó la pantalla: un identificador, nunca texto libre). */
+export const rutaDeLaPromocionGuardada = (id: string): string =>
+  `${conAvisoDeGuardado(RUTA_DE_PROMOCIONES)}&${PARAMETRO_DE_PROMOCION_NUEVA}=${encodeURIComponent(id)}`;
 
 /** Una promoción como la entrega el servidor (`src/composicion/promociones-web.ts`, que la interfaz no importa). Misma forma, declarada acá por lo que la pantalla usa. */
 export type PromocionParaLaPantalla = Readonly<{

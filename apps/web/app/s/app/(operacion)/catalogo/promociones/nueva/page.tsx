@@ -22,6 +22,7 @@ export default async function PaginaDeNuevaPromocion() {
         carta={carta.dato}
         textos={textosDePromocion()}
         guardar={crearLaPromocionAccion}
+        errorGenerico={errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA")}
       />
     );
   });

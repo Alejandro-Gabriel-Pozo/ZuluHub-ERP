@@ -621,6 +621,32 @@
       "decision": "DEC-CAT-063"
     }
   },
+  "catalogo.promocion.error_plato": {
+    "porDefecto": "«{plato}» no se puede usar en «{lugar}».",
+    "marcadores": ["lugar", "plato"],
+    "largoMaximo": 160,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-064"
+    }
+  },
+  "catalogo.promocion.error_lugar": {
+    "porDefecto": "«{lugar}» no está completo.",
+    "marcadores": ["lugar"],
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-064"
+    }
+  },
+  "catalogo.promocion.error_desactualizada": {
+    "porDefecto": "Otra persona guardó esta promoción antes. Volvé a abrirla para ver los cambios.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-064"
+    }
+  },
   "catalogo.lista.titulo": {
     "porDefecto": "Productos"
   },

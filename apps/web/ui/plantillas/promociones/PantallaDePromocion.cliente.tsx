@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
@@ -21,10 +22,12 @@ import {
 } from "./modelo-de-promocion";
 import {
   pedidoDeLaPromocion,
+  rechazoConNombres,
   resumenDeLaPromocion,
   sePuedeGuardar,
   type PedidoDePromocion,
 } from "./armado-de-la-promocion";
+import { rutaDeLaPromocionGuardada } from "./modelo-de-lista-de-promociones";
 import estilos from "./PantallaDePromocion.module.css";
 import { ResumenDeLaPromocion } from "./ResumenDeLaPromocion";
 import { SeccionDeLaPromocion, type CambiosDeLaSeccion } from "./SeccionDeLaPromocion.cliente";
@@ -40,6 +43,8 @@ export type PropsDePantallaDePromocion = Readonly<{
   textos: TextosDePromocion;
   /** La acción de servidor (`crearLaPromocionAccion`): la empresa y la persona no viajan, las decide el servidor. */
   guardar: (pedido: PedidoDePromocion) => Promise<ResultadoDeGuardarLaPromocion>;
+  /** El mensaje genérico ya traducido (datos, no una función): sale cuando un rechazo dice un lugar o plato que la pantalla no puede nombrar. */
+  errorGenerico: ErrorPublico;
 }>;
 
 const nuevasClaves = () => ({
@@ -53,14 +58,20 @@ const nuevasClaves = () => ({
  * la persona toca cambia un estado puro (`modelo-de-promocion.ts`) y «Guardar versión» manda el pedido armado con ese modelo. Qué es válido (que el plato exista y se venda, la medida sea suya,
  * los topes) y quién puede lo decide el servidor al guardar: acá solo se frena lo que no tiene sentido mandar (sin nombre, sin precio, sin nada marcado o con una medida sin tocar). Repetir
  * «Guardar versión» (clic doble, reintento) no duplica: los tres identificadores del pedido se generan una vez por promoción y el servidor devuelve la ya creada; el segundo toque mientras se
- * envía se ignora. Al guardar bien la pantalla queda en blanco para cargar otra.
+ * envía se ignora. Al guardar bien vuelve a la lista de promociones con el aviso «Guardado» y la fila nueva resaltada (DEC-CAT-063); si el servidor rechaza un lugar o un plato, el aviso dice cuál (DEC-CAT-064).
  */
-export function PantallaDePromocion({ carta, textos, guardar }: PropsDePantallaDePromocion) {
+export function PantallaDePromocion({
+  carta,
+  textos,
+  guardar,
+  errorGenerico,
+}: PropsDePantallaDePromocion) {
   const [estado, setEstado] = useState<EstadoDeLaPromocion>(estadoInicial);
   const [abiertas, setAbiertas] = useState<ReadonlySet<string>>(new Set());
-  const [claves, setClaves] = useState(nuevasClaves);
+  const [claves] = useState(nuevasClaves);
   const [error, setError] = useState<ErrorPublico | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const router = useRouter();
   /** El segundo toque no manda un segundo envío: el estado se actualiza después del toque, la marca no. */
   const enCurso = useRef(false);
 
@@ -103,18 +114,23 @@ export function PantallaDePromocion({ carta, textos, guardar }: PropsDePantallaD
     enCurso.current = true;
     setEnviando(true);
     setError(null);
+    let navega = false;
     try {
-      const r = await guardar(pedidoDeLaPromocion(estado, carta, claves));
+      const pedido = pedidoDeLaPromocion(estado, carta, claves);
+      const r = await guardar(pedido);
       if (r.error !== null) {
-        setError(r.error);
+        setError(rechazoConNombres(r.error, pedido, carta, errorGenerico));
         return;
       }
-      setEstado(estadoInicial());
-      setAbiertas(new Set());
-      setClaves(nuevasClaves());
+      // Guardada (o ya existía: un reintento): vuelve a la lista; el aviso y la fila a resaltar viajan por la dirección como texto plano.
+      router.push(rutaDeLaPromocionGuardada(pedido.id));
+      navega = true;
     } finally {
-      enCurso.current = false;
-      setEnviando(false);
+      // Si navega, el botón sigue ocupado hasta que se va la pantalla: un toque más no manda otro envío.
+      if (!navega) {
+        enCurso.current = false;
+        setEnviando(false);
+      }
     }
   };
 

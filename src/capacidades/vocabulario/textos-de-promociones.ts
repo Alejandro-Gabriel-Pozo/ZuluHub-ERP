@@ -162,4 +162,25 @@ export const TEXTOS_DE_PROMOCIONES = {
     ],
     fuente: { decision: "DEC-CAT-063" },
   },
+  // Errores de contenido y de versión (PR-B; DEC-CAT-064, aprobados por el dueño el 15/12/2026, respuesta (c): dos mensajes que dicen qué plato o lugar falla). El servidor manda solo posiciones: la pantalla pone los nombres.
+  "catalogo.promocion.error_plato": {
+    porDefecto: "«{plato}» no se puede usar en «{lugar}».",
+    marcadores: ["lugar", "plato"],
+    largoMaximo: 160,
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-CAT-064" },
+  },
+  "catalogo.promocion.error_lugar": {
+    porDefecto: "«{lugar}» no está completo.",
+    marcadores: ["lugar"],
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-CAT-064" },
+  },
+  "catalogo.promocion.error_desactualizada": {
+    porDefecto: "Otra persona guardó esta promoción antes. Volvé a abrirla para ver los cambios.",
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-CAT-064" },
+  },
 } as const;
