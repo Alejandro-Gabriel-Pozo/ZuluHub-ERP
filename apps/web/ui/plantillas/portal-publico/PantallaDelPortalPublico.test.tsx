@@ -129,6 +129,28 @@ describe("PantallaDelPortalPublico", () => {
     );
   });
 
+  it("la B: apuntar o tocar una zona o una tarjeta no dibuja contorno ni resaltado (el «cuadrado negro» del celular, dueño 14/12/2026); el teclado sí", async () => {
+    await render(
+      <>
+        <style>{EN_B.css}</style>
+        <PantallaDelPortalPublico vista={EN_B} />
+      </>,
+    );
+    const zona = page.getByRole("link", { name: "Ver la carta de Casa central" });
+    const tarjeta = page.getByRole("link", { name: "Ver la carta de Norte" });
+    await zona.hover();
+    expect(zona.element().matches(":hover")).toBe(true);
+    expect(getComputedStyle(zona.element()).outlineStyle).toBe("none");
+    for (const enlace of [zona.element(), tarjeta.element()]) {
+      const estilo = getComputedStyle(enlace) as CSSStyleDeclaration & {
+        webkitTapHighlightColor: string;
+      };
+      expect(estilo.webkitTapHighlightColor).toBe("rgba(0, 0, 0, 0)");
+    }
+    (zona.element() as HTMLElement).focus();
+    expect(getComputedStyle(zona.element()).outlineStyle).toBe("solid");
+  });
+
   it("el enlace «← PORTAL» es un enlace con su texto", async () => {
     await render(<EnlaceAlPortal href="/portal/CODIGO" texto="← PORTAL" />);
     await expect
