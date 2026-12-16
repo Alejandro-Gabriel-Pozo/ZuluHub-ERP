@@ -3,7 +3,6 @@ import "server-only";
 import type { Metadata } from "next";
 import type { PuertaResuelta } from "../../../src/capacidades/experiencia/puerta";
 import {
-  direccionCanonica,
   metadatosDePagina,
   type MetadatosDePagina,
   type PaginaDeCarta,
@@ -23,12 +22,12 @@ export const METADATOS_DE_CARTA_NO_DISPONIBLE: Metadata = Object.freeze({
 });
 
 /**
- * El ícono de la pestaña: SOLO la ruta propia del logo que ya sirve la carta (`/<código>/logo/<versión>.webp`, la que arma la vista) en el host del pedido. La CSP deja `img-src 'self'`, así que nunca la
+ * El ícono de la pestaña: SOLO la ruta propia del logo que ya sirve la carta (`/<código>/logo/<versión>.webp`, la que arma la vista) RELATIVA al origen de la página (absoluta y sin puerto, sería otro origen en un host con puerto). La CSP deja `img-src 'self'`, así que nunca la
  * dirección del proveedor de imágenes; una ruta que no sea del propio sitio (no empieza con una sola `/`) no se usa. Sin logo, sin ícono.
  */
-function iconosDe(host: string, icono: string | null): Pick<Metadata, "icons"> {
+function iconosDe(icono: string | null): Pick<Metadata, "icons"> {
   if (icono === null || !icono.startsWith("/") || icono.startsWith("//")) return {};
-  return { icons: { icon: [{ url: direccionCanonica(host, icono), type: "image/webp" }] } };
+  return { icons: { icon: [{ url: icono, type: "image/webp" }] } };
 }
 
 export function metadatosDeLaCarta(
@@ -52,7 +51,7 @@ export function metadatosDeLaCarta(
   return {
     title: m.titulo,
     ...descripcion,
-    ...iconosDe(puerta.host, icono),
+    ...iconosDe(icono),
     alternates: { canonical: m.canonica },
     robots: { index: m.indexable, follow: m.indexable },
     openGraph: {
