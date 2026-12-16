@@ -1,8 +1,9 @@
 /**
- * El INFORME de la selección por símbolo (`seleccion-por-simbolo.cjs`): compara el plan actual con el plan por símbolo en cada modo y lo escribe para el log y el resumen del paso. Solo informa: NO cambia qué corre
+ * El INFORME de la selección por símbolo (`seleccion-por-simbolo.cjs`): compara el plan actual con el plan por símbolo en cada modo y con el plan sin aristas de tipo puro (C), y lo escribe para el log y el resumen del paso. Solo informa: NO cambia qué corre
  * (modo observación, PR2 del arnés de selección, dueño, 15/12/2026). Vive aparte para que ningún archivo pase del tope de 400 líneas. Chequeo: `test/arquitectura/seleccion-por-simbolo.test.ts`.
  */
-const { MODOS, analizarElCambio, gruposDeMas } = require("./seleccion-por-simbolo.cjs");
+const { MODOS, analizarElCambio, gruposDeMas, podar } = require("./seleccion-por-simbolo.cjs");
+const { aristasDeTipoPuro } = require("./aristas-de-tipo.cjs");
 
 const MAXIMO_DE_GRUPOS_LISTADOS = 20;
 const redondear = (minutos) => Math.round(minutos * 10) / 10;
@@ -48,17 +49,32 @@ function informar({ plan, entrada, modulos, leerTexto, leerBase, h }) {
   lineas.push(`- plan actual: ${plan.grupos.length} grupo(s), ${actual} min declarados`);
   const sobran = {};
   const seleccionados = {};
-  for (const modo of MODOS) {
-    const seleccionado = h.planificar({ ...entrada, dependencias: resultados[modo].dependencias });
-    seleccionados[modo] = seleccionado;
+  const sinTipos = aristasDeTipoPuro(modulos, leerTexto);
+  const alternativas = [
+    ...MODOS.map((modo) => ({
+      clave: modo,
+      titulo: `por símbolo (${modo})`,
+      dependencias: resultados[modo].dependencias,
+      nota: `${resultados[modo].muertas.size} importador(es) con aristas podadas`,
+    })),
+    {
+      clave: "tipo",
+      titulo: "sin aristas de tipo puro",
+      dependencias: podar(entrada.dependencias, sinTipos),
+      nota: `${sinTipos.size} archivo(s) con aristas de tipo quitadas`,
+    },
+  ];
+  for (const { clave, titulo, dependencias, nota } of alternativas) {
+    const seleccionado = h.planificar({ ...entrada, dependencias });
+    seleccionados[clave] = seleccionado;
     const total = suma(seleccionado.grupos);
     lineas.push(
-      `- por símbolo (${modo}): ${seleccionado.grupos.length} grupo(s), ${total} min declarados (ahorra ${redondear(actual - total)} min; ${resultados[modo].muertas.size} importador(es) con aristas podadas)`,
+      `- ${titulo}: ${seleccionado.grupos.length} grupo(s), ${total} min declarados (ahorra ${redondear(actual - total)} min; ${nota})`,
     );
-    sobran[modo] = gruposDeMas(plan.grupos, seleccionado.grupos);
-    if (sobran[modo].length > 0)
+    sobran[clave] = gruposDeMas(plan.grupos, seleccionado.grupos);
+    if (sobran[clave].length > 0)
       lineas.push(
-        `- ROJO (${modo}): grupos que el plan actual no tiene: ${sobran[modo].join(", ")}`,
+        `- ROJO (${clave}): grupos que el plan actual no tiene: ${sobran[clave].join(", ")}`,
       );
   }
   const nombresFino = new Set(seleccionados["fino"].grupos.map((g) => g.grupo));

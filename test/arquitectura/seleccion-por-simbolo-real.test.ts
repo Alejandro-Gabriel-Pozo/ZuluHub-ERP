@@ -31,8 +31,15 @@ const { cargarLosGrupos } = require("../../arquitectura/grupos-de-mutacion.cjs")
     grupos: { grupo: string; archivos: string; pruebas?: string; minutos?: number }[];
   };
 };
+const { aristasDeTipoPuro } = require("../../arquitectura/aristas-de-tipo.cjs") as {
+  aristasDeTipoPuro: (
+    modulos: Modulo[],
+    leerTexto: (archivo: string) => string | null,
+  ) => Map<string, Set<string>>;
+};
 const seleccion = require("../../arquitectura/seleccion-por-simbolo.cjs") as {
   MODOS: string[];
+  podar: (d: Dependencias, muertas: Map<string, Set<string>>) => Dependencias;
   analizarElCambio: (e: {
     cambios: string[];
     dependencias: Dependencias;
@@ -50,6 +57,12 @@ const RAIZ = join(import.meta.dirname, "../..");
 const MUESTRA = [
   "src/modulos/fiscal/superficie/facturacion.ts",
   "src/primitivas/dinero/importe.ts",
+];
+
+/** Archivos cuyo cambio hoy llega a muchos grupos por aristas de solo tipo (medido el 15/12/2026: 85 grupos contra 23 sin ellas). */
+const TIPO_PURO = [
+  "src/capacidades/modulos/catalogo-facturacion.ts",
+  "src/capacidades/vocabulario/catalogo-caja.ts",
 ];
 
 describe("selección por símbolo: el repositorio real", () => {
@@ -89,5 +102,17 @@ describe("selección por símbolo: el repositorio real", () => {
         }
       }
     }
-  }, 180_000);
+    // El plan sin aristas de tipo puro (C) tampoco suma grupos: es el actual con menos aristas.
+    const sinTipos = seleccion.podar(
+      dependencias,
+      aristasDeTipoPuro(modulos, (a) => base(a)),
+    );
+    for (const archivo of [...MUESTRA, ...TIPO_PURO]) {
+      const entrada = { cambios: [archivo], grupos, dependencias };
+      const actual = planificador.planificar(entrada).grupos;
+      const sin = planificador.planificar({ ...entrada, dependencias: sinTipos }).grupos;
+      expect(seleccion.gruposDeMas(actual, sin), `${archivo} (sin aristas de tipo)`).toEqual([]);
+      expect(sin.length).toBeLessThanOrEqual(actual.length);
+    }
+  }, 240_000);
 });
