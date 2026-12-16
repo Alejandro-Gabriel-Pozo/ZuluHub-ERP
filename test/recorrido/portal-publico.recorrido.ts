@@ -81,8 +81,10 @@ describe.skipIf(base === null)("recorrido del portal público", () => {
     pagina.on("console", (m) => {
       if (/content security policy|refused to/i.test(m.text())) avisos.push(m.text());
     });
+    // DEC-CAT-069: el host de este recorrido es el de una marca con UNA empresa (host dedicado): el portal vive en la raíz y la dirección vieja con el código pasa (308) a ella.
     const respuesta = await pagina.goto(direccion(`/portal/${codigoDelPortal}`));
     expect(respuesta?.status()).toBe(200);
+    expect(new URL(pagina.url()).pathname).toBe("/");
     // El título de la página es «Cartas de {sitio}» (DEC-CAT-055); el h1 sigue siendo el del portal.
     expect(await pagina.title()).toBe("Cartas de Zulú Pan");
     expect(await pagina.locator('meta[property="og:title"]').getAttribute("content")).toBe(
@@ -101,11 +103,11 @@ describe.skipIf(base === null)("recorrido del portal público", () => {
     );
     await enlace.click();
     await pagina.waitForURL(new RegExp(`/${codigoDeLaCarta}$`));
-    // Desde la carta, la flecha vuelve al portal (solo hay flecha si la empresa tiene un portal que se sirve).
+    // Desde la carta, la flecha vuelve al portal, que en un host dedicado es la raíz (solo hay flecha si la empresa tiene un portal que se sirve).
     const volver = pagina.getByRole("link", { name: "← PORTAL" });
-    expect(await volver.getAttribute("href")).toBe(`/portal/${codigoDelPortal}`);
+    expect(await volver.getAttribute("href")).toBe("/");
     await volver.click();
-    await pagina.waitForURL(new RegExp(`/portal/${codigoDelPortal}$`));
+    await pagina.waitForURL((u) => u.pathname === "/");
     expect(await pagina.getByRole("heading", { level: 1 }).textContent()).toBe("Elegí dónde ir");
     expect(avisos).toEqual([]);
     await contexto.close();

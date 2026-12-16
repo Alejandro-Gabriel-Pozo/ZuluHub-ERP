@@ -105,7 +105,7 @@ const comoPrecio = (texto: string): PrecioUnitario => {
  * Cambiar la forma de venta (unidad y paso) de un producto (§3.5 y §3.8; decisiones 162, 166 y 169). Guard: `productos.editar` y
  * `productos.cambiar_precio`, con alcance TODAS (reescribe precios de toda la empresa). Bloquea el producto, compara `versionEsperada`,
  * valida (producto activo y que se vende; unidad de la misma dimensión; paso decimal exacto > 0 que cabe exacto en la unidad base; forma
- * habilitada: por defecto la del piloto, `FORMA_DE_VENTA_NO_SOPORTADA`). TODO en la misma transacción, o nada:
+ * habilitada: por defecto la del piloto, `FORMA_DE_VENTA_NO_SOPORTADA`; y fracciones solo sin variante de tamaño activa, `FORMA_DE_VENTA_INVALIDA`). TODO en la misma transacción, o nada:
  *  - solo cambia el paso → los precios siguen y se cargan de nuevo con el paso nuevo;
  *  - cambia la unidad y todo convierte exacto en 6 decimales (kilo → gramo) → filas nuevas `precio × factor` (y una versión nueva por cada
  *    recargo de la empresa, con lo que consumía);
@@ -191,6 +191,13 @@ export function armarCambiarFormaDeVenta(dependencias: DependenciasDeCatalogo) {
         if (!esUnidad(unidadVieja))
           throw new RangeError(`unidad inválida en la base: ${unidadVieja}`);
         const grupos = await tx.opciones.gruposDelProducto(empresaId, producto.id);
+        // Una sola forma de venta por producto (dueño, 16/12/2026, «1.- rechaza»; E2 §3.8 punto 5): con una variante de tamaño activa no se ofrecen fracciones («media de la media»).
+        if (
+          conPorciones &&
+          grupos.some(({ grupo }) => grupo.clase === "VARIANTE" && grupo.activo)
+        ) {
+          return err("FORMA_DE_VENTA_INVALIDA");
+        }
         const vivas = filasVivas(
           await tx.precios.ultimasPorAlcance(empresaId, producto.id),
           grupos,

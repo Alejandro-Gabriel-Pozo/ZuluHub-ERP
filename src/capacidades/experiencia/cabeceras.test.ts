@@ -217,7 +217,7 @@ describe("esIndexable: la regla con la tabla como dato", () => {
   });
 });
 
-describe("cabecerasDe: en un host de carta indexable, solo la carta y el portal quedan sin `noindex` (DEC-CAT-050)", () => {
+describe("cabecerasDe: en un host de carta indexable, solo la carta, el portal y la raíz quedan sin `noindex` (DEC-CAT-050, DEC-CAT-069)", () => {
   const indexable = (ruta?: string) =>
     cabecerasDe("CARTA", NONCE, {
       produccion: true,
@@ -231,9 +231,18 @@ describe("cabecerasDe: en un host de carta indexable, solo la carta y el portal 
     }
   });
 
-  it("violación inyectada: el producto, la raíz, las imágenes, el mapa y cualquier ruta rara siguen con `noindex`", () => {
+  it("DEC-CAT-069: la raíz de un host indexable va sin cabecera (decide la meta de la página); compartido y fuera de producción la mantienen cerrada", () => {
+    expect(indexable("/")).toBeUndefined();
+    expect(esRutaIndexableDeLaCarta("/")).toBe(true);
+    const cerrada = (produccion: boolean, duenio: "MARCA" | "MARCA_DE_UNA_EMPRESA") =>
+      cabecerasDe("CARTA", NONCE, { produccion, duenio, ruta: "/" })["X-Robots-Tag"];
+    expect(cerrada(true, "MARCA"), "host compartido").toBe("noindex");
+    expect(cerrada(false, "MARCA_DE_UNA_EMPRESA"), "fuera de producción").toBe("noindex");
+    expect(cerrada(true, "MARCA_DE_UNA_EMPRESA"), "marca de una empresa").toBeUndefined();
+  });
+
+  it("violación inyectada: el producto, las imágenes, el mapa y cualquier ruta rara siguen con `noindex`", () => {
     for (const ruta of [
-      "/",
       "/CODIGOdeVEINTIDOSletras/milanesa-1a2b3c4d",
       "/CODIGOdeVEINTIDOSletras/logo/3.webp",
       "/portal/CODIGO/imagen/3.webp",
