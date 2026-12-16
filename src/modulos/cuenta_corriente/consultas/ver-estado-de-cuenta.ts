@@ -83,6 +83,8 @@ export type LineaDelEstadoDeCuenta = Readonly<{
   mediosDePago: readonly string[];
   /** T1b: el movimiento nació de un cobro a cuenta (sin ticket): su origen es «Cobro a cuenta del {fecha}». */
   cobroACuenta: boolean;
+  /** T1b-2b: el ingreso de dinero de Caja de un cobro a cuenta (lo que pide anularlo); `null` en el resto. */
+  ingresoId: string | null;
 }>;
 
 export type CargoPendienteDelEstadoDeCuenta = Readonly<{
@@ -274,6 +276,7 @@ export function armarVerEstadoDeCuenta(dependencias: DependenciasDeEstadoDeCuent
                   : undefined) ?? []
             ).map((x) => x.tipoDeMedio),
             cobroACuenta: esOrigenDeUnCobroACuenta(l.origenTipo),
+            ingresoId: esOrigenDeUnCobroACuenta(l.origenTipo) ? l.origenId : null,
           })),
           cargosPendientes: pendientes.map((c) => ({
             asientoId: c.asientoId,

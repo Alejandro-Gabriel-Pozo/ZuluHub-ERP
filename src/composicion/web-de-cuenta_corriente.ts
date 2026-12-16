@@ -50,15 +50,19 @@ export function armarWebDeCuentaCorriente({ conexiones, reglas }: BaseDeWeb) {
       crearCobroACuenta({ transacciones: conexiones.transaccionesDeApp(), reglas }),
     ),
     /**
-     * «Cobrar a cuenta» (T1b-2a): la cobranza de un cliente sin ticket y las lecturas de su hoja (vista previa del reparto y saldo a favor). Solo `cobrarACuenta` sale a la web; anular y aplicar
-     * llegan con su pantalla (T1b-2b).
+     * «Cobrar a cuenta» (T1b-2a) y el saldo a favor (T1b-2b): la cobranza de un cliente sin ticket, aplicar y deshacer su saldo a favor, anular la cobranza, y las lecturas de sus hojas.
      */
     cobranzaACuenta: perezoso(() => {
       const casos = crearCobranzaACuenta({
         transacciones: conexiones.transaccionesDeApp(),
         reglas,
       });
-      return { cobrarACuenta: casos.cobrarACuenta };
+      return {
+        cobrarACuenta: casos.cobrarACuenta,
+        aplicarSaldoAFavor: casos.aplicarSaldoAFavor,
+        deshacerAplicacionDeSaldoAFavor: casos.deshacerAplicacionDeSaldoAFavor,
+        anularCobranzaACuenta: casos.anularCobranzaACuenta,
+      };
     }),
     consultasDeLaCobranzaACuenta: perezoso(() =>
       crearConsultasDeLaCobranzaACuenta({ transacciones: conexiones.transaccionesDeApp(), reglas }),

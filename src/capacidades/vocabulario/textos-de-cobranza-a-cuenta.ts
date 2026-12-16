@@ -16,6 +16,15 @@ const aceptado = (porDefecto: string) =>
 const delDueno = (porDefecto: string) =>
   ({ porDefecto, usos: [DE] as const, fuente: { decision: "DEC-CCL-019" } }) as const;
 
+/** T1b-2b: los textos de «Aplicar saldo a favor» y «Anular cobranza a cuenta» los resuelve su propio archivo. */
+const DE_SALDO: UsoDeTexto = {
+  como: "FUNCION",
+  archivo: "apps/web/ui/plantillas/cuenta-corriente/textos-de-saldo-a-favor.ts",
+  nombre: "textosDeSaldoAFavor",
+};
+const deSaldo = (porDefecto: string) =>
+  ({ porDefecto, usos: [DE_SALDO] as const, fuente: FUENTE }) as const;
+
 export const TEXTOS_DE_COBRANZA_A_CUENTA = {
   "cuenta_corriente.cobro_a_cuenta.titulo": {
     porDefecto: "Cobrar a cuenta",
@@ -41,6 +50,37 @@ export const TEXTOS_DE_COBRANZA_A_CUENTA = {
         como: "FUNCION",
         archivo: "apps/web/ui/plantillas/cuenta-corriente/modelo-de-cuenta-corriente.ts",
         nombre: "armarLaFichaDeLaCuenta",
+      },
+    ] as const,
+    fuente: FUENTE,
+  },
+  "cuenta_corriente.saldo_a_favor.aplicar_titulo": {
+    porDefecto: "Aplicar saldo a favor",
+    usos: [
+      DE_SALDO,
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        nombre: "textosDeCuentaCorriente",
+      },
+    ] as const,
+    fuente: FUENTE,
+  },
+  "cuenta_corriente.saldo_a_favor.deuda": deSaldo("Deuda a la que se aplica"),
+  "cuenta_corriente.saldo_a_favor.importe": deSaldo("Importe a aplicar"),
+  "cuenta_corriente.saldo_a_favor.aplicar": deSaldo("Aplicar"),
+  "cuenta_corriente.saldo_a_favor.deshacer": deSaldo("Deshacer"),
+  "cuenta_corriente.movimiento.saldo_a_favor_aplicado": deSaldo("Saldo a favor aplicado"),
+  "cuenta_corriente.cobro_a_cuenta.anular_titulo": deSaldo("Anular cobranza a cuenta"),
+  "cuenta_corriente.cobro_a_cuenta.motivo": deSaldo("Motivo de la anulación (obligatorio)"),
+  "cuenta_corriente.cobro_a_cuenta.anular": {
+    porDefecto: "Anular cobranza",
+    usos: [
+      DE_SALDO,
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        nombre: "textosDeCuentaCorriente",
       },
     ] as const,
     fuente: FUENTE,

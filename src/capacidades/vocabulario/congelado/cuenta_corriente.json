@@ -1050,6 +1050,133 @@
       "decision": "DEC-CCL-016"
     }
   },
+  "cuenta_corriente.saldo_a_favor.aplicar_titulo": {
+    "porDefecto": "Aplicar saldo a favor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-saldo-a-favor.ts",
+        "nombre": "textosDeSaldoAFavor"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-016"
+    }
+  },
+  "cuenta_corriente.saldo_a_favor.deuda": {
+    "porDefecto": "Deuda a la que se aplica",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-saldo-a-favor.ts",
+        "nombre": "textosDeSaldoAFavor"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-016"
+    }
+  },
+  "cuenta_corriente.saldo_a_favor.importe": {
+    "porDefecto": "Importe a aplicar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-saldo-a-favor.ts",
+        "nombre": "textosDeSaldoAFavor"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-016"
+    }
+  },
+  "cuenta_corriente.saldo_a_favor.aplicar": {
+    "porDefecto": "Aplicar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-saldo-a-favor.ts",
+        "nombre": "textosDeSaldoAFavor"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-016"
+    }
+  },
+  "cuenta_corriente.saldo_a_favor.deshacer": {
+    "porDefecto": "Deshacer",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-saldo-a-favor.ts",
+        "nombre": "textosDeSaldoAFavor"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-016"
+    }
+  },
+  "cuenta_corriente.movimiento.saldo_a_favor_aplicado": {
+    "porDefecto": "Saldo a favor aplicado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-saldo-a-favor.ts",
+        "nombre": "textosDeSaldoAFavor"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-016"
+    }
+  },
+  "cuenta_corriente.cobro_a_cuenta.anular_titulo": {
+    "porDefecto": "Anular cobranza a cuenta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-saldo-a-favor.ts",
+        "nombre": "textosDeSaldoAFavor"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-016"
+    }
+  },
+  "cuenta_corriente.cobro_a_cuenta.motivo": {
+    "porDefecto": "Motivo de la anulación (obligatorio)",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-saldo-a-favor.ts",
+        "nombre": "textosDeSaldoAFavor"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-016"
+    }
+  },
+  "cuenta_corriente.cobro_a_cuenta.anular": {
+    "porDefecto": "Anular cobranza",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-saldo-a-favor.ts",
+        "nombre": "textosDeSaldoAFavor"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-016"
+    }
+  },
   "cuenta_corriente.cobro_a_cuenta.se_imputa": {
     "porDefecto": "Se imputa",
     "usos": [

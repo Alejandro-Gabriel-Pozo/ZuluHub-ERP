@@ -1,0 +1,206 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
+import { page, userEvent } from "vitest/browser";
+import {
+  errorDeCodigo,
+  type Respuesta,
+} from "../../../../../src/capacidades/experiencia/respuesta";
+import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { FormularioDeAnularCobranzaACuenta } from "./FormularioDeAnularCobranzaACuenta.cliente";
+import { PantallaDeSaldoAFavor } from "./PantallaDeSaldoAFavor.cliente";
+import type { HojaDeSaldoAFavor } from "./modelo-de-saldo-a-favor";
+import { textosDeSaldoAFavor } from "./textos-de-saldo-a-favor";
+
+/**
+ * «Aplicar saldo a favor» y «Anular cobranza a cuenta» (T1b-2b) en Chromium: lo que se ve, qué pedido sale (con el saldo a favor elegido a mano y sin moneda al aplicar; sin importe al deshacer), el doble toque (un solo envío),
+ * lo que apaga los botones y el genérico. Lo que valida de verdad (permiso, topes, cliente) lo decide el servidor.
+ */
+const refrescar = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: refrescar }) }));
+
+type Hecho = Readonly<{ yaExistia: boolean }>;
+type Accion = (pedido: unknown) => Promise<Respuesta<Hecho>>;
+const HECHO: Respuesta<Hecho> = { ok: true, dato: { yaExistia: false } };
+const CONEXION = { sinConexion: "Sin conexión", verificando: "Verificando", enviando: "Enviando" };
+
+const HOJA: HojaDeSaldoAFavor = {
+  cliente: { id: "cliente-1", nombre: "Hotel Patagonia S.A." },
+  saldoAFavor: { moneda: "ARS", monto: "500.00" },
+  creditos: [
+    { creditoId: "credito-1", fecha: "2026-12-10", pendiente: { moneda: "ARS", monto: "300.00" } },
+    { creditoId: "credito-2", fecha: "2026-12-11", pendiente: { moneda: "ARS", monto: "200.00" } },
+  ],
+  deudas: [
+    {
+      cargoId: "cargo-1",
+      fecha: "2026-12-12",
+      venceEl: "2027-01-11",
+      vencida: false,
+      pendiente: { moneda: "ARS", monto: "800.00" },
+      ticket: { numero: 1102, canal: "SALON", sucursal: "Centro" },
+    },
+  ],
+  aplicaciones: [
+    {
+      creditoId: "credito-1",
+      cargoId: "cargo-9",
+      importe: { moneda: "ARS", monto: "200.00" },
+      deuda: { fecha: "2026-12-01", ticket: { numero: 1001, canal: "MOSTRADOR", sucursal: null } },
+    },
+  ],
+};
+
+async function saldo(o: Partial<{ puede: boolean; aplicar: Accion; deshacer: Accion }> = {}) {
+  const aplicar = vi.fn<Accion>(o.aplicar ?? (() => Promise.resolve(HECHO)));
+  const deshacer = vi.fn<Accion>(o.deshacer ?? (() => Promise.resolve(HECHO)));
+  await render(
+    <PantallaDeSaldoAFavor
+      hoja={HOJA}
+      textos={textosDeSaldoAFavor()}
+      conexion={CONEXION}
+      puedeAplicar={o.puede ?? true}
+      aplicar={aplicar}
+      deshacer={deshacer}
+      hrefDeLaFicha="/caja/cuenta-corriente/cliente-1"
+      esperaEntreVerificacionesMs={10}
+    />,
+  );
+  return { aplicar, deshacer };
+}
+
+const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
+
+afterEach(() => {
+  restaurarConexion();
+  refrescar.mockClear();
+});
+
+describe("PantallaDeSaldoAFavor", () => {
+  it("muestra el saldo a favor, la única deuda elegida y lo ya aplicado; sin violaciones de accesibilidad", async () => {
+    await saldo();
+    await expect.element(page.getByText("$ 500,00", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByRole("combobox", { name: "Deuda a la que se aplica" }))
+      .toHaveValue("cargo-1");
+    await expect
+      .element(page.getByRole("option", { name: "1102 · Salón · 12/12/2026 · $ 800,00" }))
+      .toBeInTheDocument();
+    await expect.element(page.getByText("1001 · Mostrador · 01/12/2026")).toBeVisible();
+    // El saldo a favor nunca se elige solo: ni con uno ni con varios.
+    await expect.element(page.getByRole("combobox", { name: "Saldo a favor" })).toHaveValue("");
+    await expect
+      .element(page.getByRole("option", { name: "10/12/2026 · $ 300,00" }))
+      .toBeInTheDocument();
+    await expect.element(boton("Aplicar")).toBeDisabled();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("sin elegir el saldo a favor, «Aplicar» no sale", async () => {
+    const { aplicar } = await saldo();
+    await userEvent.fill(page.getByRole("textbox", { name: "Importe a aplicar" }), "100");
+    await expect.element(boton("Aplicar")).toBeDisabled();
+    expect(aplicar).not.toHaveBeenCalled();
+  });
+
+  it("aplicar manda el saldo a favor elegido, la deuda y el monto (sin moneda); un doble toque manda UN pedido y relee la página", async () => {
+    const { aplicar } = await saldo();
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: "Saldo a favor" }),
+      "credito-2",
+    );
+    await userEvent.fill(page.getByRole("textbox", { name: "Importe a aplicar" }), "300");
+    await userEvent.dblClick(boton("Aplicar"));
+    await vi.waitFor(() => {
+      expect(refrescar).toHaveBeenCalled();
+    });
+    expect(aplicar).toHaveBeenCalledTimes(1);
+    const { claveIdempotencia, ...resto } = aplicar.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(typeof claveIdempotencia).toBe("string");
+    expect(resto).toEqual({
+      clienteId: "cliente-1",
+      creditoId: "credito-2",
+      cargoId: "cargo-1",
+      monto: "300.00",
+    });
+  });
+
+  it("deshacer manda el par sin importe", async () => {
+    const { deshacer } = await saldo();
+    tocar(boton("Deshacer"));
+    await vi.waitFor(() => {
+      expect(deshacer).toHaveBeenCalledTimes(1);
+    });
+    const { claveIdempotencia, ...resto } = deshacer.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(typeof claveIdempotencia).toBe("string");
+    expect(resto).toEqual({ clienteId: "cliente-1", creditoId: "credito-1", cargoId: "cargo-9" });
+  });
+
+  it("sin permiso, «Aplicar» y «Deshacer» salen apagados; un rechazo muestra el genérico", async () => {
+    await saldo({ puede: false });
+    await userEvent.fill(page.getByRole("textbox", { name: "Importe a aplicar" }), "300");
+    await expect.element(boton("Aplicar")).toBeDisabled();
+    await expect.element(boton("Deshacer")).toBeDisabled();
+  });
+
+  it("un rechazo del servidor muestra el genérico", async () => {
+    await saldo({
+      aplicar: () =>
+        Promise.resolve({ ok: false, error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA") }),
+    });
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: "Saldo a favor" }),
+      "credito-1",
+    );
+    await userEvent.fill(page.getByRole("textbox", { name: "Importe a aplicar" }), "300");
+    tocar(boton("Aplicar"));
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+  });
+});
+
+describe("FormularioDeAnularCobranzaACuenta", () => {
+  async function anular(o: Partial<{ puede: boolean }> = {}) {
+    const accion = vi.fn<Accion>(() => Promise.resolve(HECHO));
+    await render(
+      <FormularioDeAnularCobranzaACuenta
+        ingresoId="ingreso-1"
+        textos={textosDeSaldoAFavor()}
+        conexion={CONEXION}
+        puedeAnular={o.puede ?? true}
+        anular={accion}
+        hrefDeLaFicha="/caja/cuenta-corriente/cliente-1"
+        esperaEntreVerificacionesMs={10}
+      />,
+    );
+    return accion;
+  }
+
+  it("sin motivo o sin permiso, «Anular cobranza» sale apagado; sin violaciones de accesibilidad", async () => {
+    await anular();
+    await expect.element(boton("Anular cobranza")).toBeDisabled();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("con motivo, un doble toque anula UNA vez y muestra «Anulado»", async () => {
+    const accion = await anular();
+    await userEvent.fill(
+      page.getByRole("textbox", { name: "Motivo de la anulación (obligatorio)" }),
+      "  Se cargó por error ",
+    );
+    await userEvent.dblClick(boton("Anular cobranza"));
+    await expect.element(page.getByText("Anulado", { exact: true })).toBeVisible();
+    expect(accion).toHaveBeenCalledTimes(1);
+    const { claveIdempotencia, ...resto } = accion.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(typeof claveIdempotencia).toBe("string");
+    expect(resto).toEqual({ ingresoId: "ingreso-1", motivo: "Se cargó por error" });
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("sin permiso queda apagado aunque haya motivo", async () => {
+    await anular({ puede: false });
+    await userEvent.fill(
+      page.getByRole("textbox", { name: "Motivo de la anulación (obligatorio)" }),
+      "x",
+    );
+    await expect.element(boton("Anular cobranza")).toBeDisabled();
+  });
+});

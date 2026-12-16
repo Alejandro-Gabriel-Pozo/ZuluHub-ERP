@@ -5,7 +5,10 @@ import {
   type FuenteDeTexto,
   type TextoDeFicha,
 } from "./textos-de-ficha-de-cobrar-a-cuenta";
-import { TEXTOS_DE_LA_FICHA_DE_COBRANZA_A_CUENTA } from "./textos-de-ficha-de-cobranza-a-cuenta";
+import {
+  BOTONES_DE_LA_COBRANZA_A_CUENTA,
+  TEXTOS_DE_LA_FICHA_DE_COBRANZA_A_CUENTA,
+} from "./textos-de-ficha-de-cobranza-a-cuenta";
 
 /**
  * LA FICHA DE LAS PANTALLAS DE LA CUENTA CORRIENTE DE CLIENTES (CC-5, A1: el listado y la ficha del cliente; A2: habilitar, cambiar plazo o límite, suspender y reactivar; DDD:174: toda pantalla nace con ficha). Declara lo que ofrecen: rutas y archivos, el acceso,
@@ -70,12 +73,16 @@ export const FICHA_DE_CUENTA_CORRIENTE = {
     "apps/web/app/s/app/(operacion)/caja/cuenta-corriente/[parteId]/condiciones/page.tsx",
     "apps/web/app/s/app/(operacion)/caja/cuenta-corriente/[parteId]/cobrar/page.tsx",
     "apps/web/app/s/app/(operacion)/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta/page.tsx",
+    "apps/web/app/s/app/(operacion)/caja/cuenta-corriente/[parteId]/saldo-a-favor/page.tsx",
+    "apps/web/app/s/app/(operacion)/caja/cuenta-corriente/[parteId]/anular-cobranza/[ingresoId]/page.tsx",
     "apps/web/app/s/app/acciones-de-cuenta-corriente.ts",
     "apps/web/app/s/app/acciones-de-cobrar-a-cuenta.ts",
     "apps/web/app/s/app/acciones-de-cobranza-a-cuenta.ts",
+    "apps/web/app/s/app/acciones-de-saldo-a-favor.ts",
     "apps/web/servidor/cuenta-corriente.ts",
     "apps/web/servidor/cobrar-a-cuenta.ts",
     "apps/web/servidor/cobranza-a-cuenta.ts",
+    "apps/web/servidor/saldo-a-favor.ts",
     "apps/web/servidor/cuenta-corriente-escritura.ts",
     "apps/web/ui/plantillas/cuenta-corriente/PantallaDeLaListaDeCuentas.tsx",
     "apps/web/ui/plantillas/cuenta-corriente/PantallaDeLaFichaDeCuenta.tsx",
@@ -85,12 +92,16 @@ export const FICHA_DE_CUENTA_CORRIENTE = {
     "apps/web/ui/plantillas/cuenta-corriente/FormularioDeReactivarCuenta.cliente.tsx",
     "apps/web/ui/plantillas/cuenta-corriente/PantallaDeCobrarACuenta.cliente.tsx",
     "apps/web/ui/plantillas/cuenta-corriente/PantallaDeCobranzaACuenta.cliente.tsx",
+    "apps/web/ui/plantillas/cuenta-corriente/PantallaDeSaldoAFavor.cliente.tsx",
+    "apps/web/ui/plantillas/cuenta-corriente/FormularioDeAnularCobranzaACuenta.cliente.tsx",
     "apps/web/ui/plantillas/cuenta-corriente/modelo-de-cuenta-corriente.ts",
     "apps/web/ui/plantillas/cuenta-corriente/modelo-de-cobrar-a-cuenta.ts",
     "apps/web/ui/plantillas/cuenta-corriente/modelo-de-cobranza-a-cuenta.ts",
+    "apps/web/ui/plantillas/cuenta-corriente/modelo-de-saldo-a-favor.ts",
     "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
     "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta.ts",
     "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobranza-a-cuenta.ts",
+    "apps/web/ui/plantillas/cuenta-corriente/textos-de-saldo-a-favor.ts",
     "apps/web/ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente.ts",
     "apps/web/ui/plantillas/cobrar/HojaDeVenderACuenta.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/textos-de-vender-a-cuenta.ts",
@@ -102,10 +113,13 @@ export const FICHA_DE_CUENTA_CORRIENTE = {
     "/caja/cuenta-corriente/[parteId]/condiciones",
     "/caja/cuenta-corriente/[parteId]/cobrar",
     "/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta",
+    "/caja/cuenta-corriente/[parteId]/saldo-a-favor",
+    "/caja/cuenta-corriente/[parteId]/anular-cobranza/[ingresoId]",
   ],
   titulo: "cuenta_corriente.lista.titulo",
   acceso: "cuenta_corriente.ver",
   botones: [
+    ...BOTONES_DE_LA_COBRANZA_A_CUENTA,
     {
       id: "exportar",
       texto: "compras.exportacion.exportar",
@@ -122,18 +136,6 @@ export const FICHA_DE_CUENTA_CORRIENTE = {
       id: "habilitar",
       texto: "cuenta_corriente.habilitar.habilitar",
       hace: { envia: "cuenta_corriente.administrar" },
-      sinPermiso: "APAGADO",
-    },
-    {
-      id: "cobrar-a-cuenta",
-      texto: "cuenta_corriente.cobro_a_cuenta.titulo",
-      hace: { navega: "/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta" },
-      sinPermiso: "APAGADO",
-    },
-    {
-      id: "cobrar-la-cobranza",
-      texto: "cuenta_corriente.cobro.cobrar",
-      hace: { envia: "cuenta_corriente.cobrar_a_cuenta" },
       sinPermiso: "APAGADO",
     },
     {
@@ -390,6 +392,8 @@ export const FICHA_DE_CUENTA_CORRIENTE = {
     "ventas.cobro.medio",
     "ventas.cobro.cuenta_de_cobro",
     "ventas.venta.quitar",
+    "ventas.ticket.anulado",
+    "catalogo.dato.sin_elegir",
   ],
   estadoDeLaFicha: "EN_CONSTRUCCION",
 } as const satisfies FichaDeLaCuentaCorriente;

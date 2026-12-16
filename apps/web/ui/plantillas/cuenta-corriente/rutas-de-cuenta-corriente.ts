@@ -36,3 +36,11 @@ export const rutaDeCobrarACuenta = (parteId: string, ticketId?: string): string 
 /** «Cobrar a cuenta» (T1b-2a): una cobranza de cualquier importe, sin ticket, desde la ficha del cliente. El cliente sale de la dirección y lo valida el servidor. */
 export const rutaDeCobranzaACuenta = (parteId: string): string =>
   `${rutaDeLaFichaDeCuenta(parteId)}/cobrar-a-cuenta`;
+
+/** «Aplicar saldo a favor» (T1b-2b): el saldo a favor del cliente, aplicarlo a una deuda y deshacer lo aplicado. */
+export const rutaDelSaldoAFavor = (parteId: string): string =>
+  `${rutaDeLaFichaDeCuenta(parteId)}/saldo-a-favor`;
+
+/** «Anular cobranza a cuenta» (T1b-2b): la de un cobro a cuenta del estado de cuenta, por el ingreso de Caja que la identifica. */
+export const rutaDeAnularLaCobranza = (parteId: string, ingresoId: string): string =>
+  `${rutaDeLaFichaDeCuenta(parteId)}/anular-cobranza/${ingresoId}`;

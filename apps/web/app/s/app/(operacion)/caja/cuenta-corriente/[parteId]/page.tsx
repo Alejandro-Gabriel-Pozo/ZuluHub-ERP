@@ -12,6 +12,7 @@ import {
   direccionDeExportarCuentaCorriente,
   rutaDeCobranzaACuenta,
   rutaDeCobrarACuenta,
+  rutaDelSaldoAFavor,
   rutaDeLasCondicionesDeCuenta,
 } from "../../../../../../../ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import { textosDeCuentaCorriente } from "../../../../../../../ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente";
@@ -48,6 +49,9 @@ export default async function PaginaDeLaFichaDeCuenta({ params }: PropsDePagina)
             </EnlaceDeAccion>
             <EnlaceDeAccion href={rutaDeCobrarACuenta(ficha.parteId)} variante="secundaria">
               {textos.cobrarUnTicket}
+            </EnlaceDeAccion>
+            <EnlaceDeAccion href={rutaDelSaldoAFavor(ficha.parteId)} variante="secundaria">
+              {textos.aplicarSaldoAFavor}
             </EnlaceDeAccion>
             {puede ? (
               <EnlaceDeAccion

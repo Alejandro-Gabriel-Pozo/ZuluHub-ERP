@@ -6,6 +6,7 @@ import {
 } from "../../patrones/formato-fiscal";
 import {
   direccionDelListadoDeCuentas,
+  rutaDeAnularLaCobranza,
   rutaDeLaFichaDeCuenta,
   type OrdenDelListado,
 } from "./rutas-de-cuenta-corriente";
@@ -71,6 +72,8 @@ export type FichaDeCuentaParaLaPantalla = Readonly<{
     mediosDePago: readonly string[];
     /** El movimiento nació de un cobro a cuenta, sin ticket (T1b). */
     cobroACuenta: boolean;
+    /** El ingreso de Caja de un cobro a cuenta (para anularlo, T1b-2b); `null` en el resto. */
+    ingresoId: string | null;
   }>[];
 }>;
 
@@ -221,6 +224,8 @@ export type FichaArmada = Readonly<{
     vence: string;
     vencida: string | null;
     importe: string;
+    /** T1b-2b: el enlace «Anular cobranza» de la fila de un cobro a cuenta; `null` en el resto (el servidor decide el permiso al anular). */
+    anular: Readonly<{ href: string; texto: string }> | null;
   }>[];
 }>;
 
@@ -301,6 +306,10 @@ export function armarLaFichaDeLaCuenta(
       vence: m.vence === null ? SIN_DATO : formatearFecha(m.vence),
       vencida: m.vencida ? t.vencida : null,
       importe: importe(m.importe),
+      anular:
+        m.tipo === "COBRANZA" && m.ingresoId !== null
+          ? { href: rutaDeAnularLaCobranza(ficha.parteId, m.ingresoId), texto: t.anularCobranza }
+          : null,
     })),
   };
 }
