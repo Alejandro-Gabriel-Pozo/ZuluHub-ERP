@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-072",
+  "fecha": "2026-12-16",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "La carta en línea y el portal muestran solo el precio de la unidad entera: las fracciones no se muestran ni se ofrecen ahí.",
+  "que_cambia": "Nada cambia en la carta pública ni en el portal: no se construye nada. Una prueba fija que un producto con porciones se ve igual. Mostrar la fracción sería una decisión nueva con texto aprobado.",
+  "donde": "Pedernal ERP, respuesta del dueño del 16/12/2026 (pregunta sobre carta y portal); src/modulos/catalogo/dominio/carta-publica.ts"
+}
