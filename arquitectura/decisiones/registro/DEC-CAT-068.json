@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "La ficha del producto ofrece «Cómo se vende» solo para fracciones: tres casillas «½ ¼ ⅛» bajo «Porciones», la línea «Paso mínimo» con la fracción más fina elegida y el «Guardar» de siempre; ninguna casilla marcada es «por unidad». Sin selector «Fracciones»/«Peso» ni cuadro «Confirmar»: el peso queda fuera y cambiar el paso no pierde ni cambia ningún precio.",
-  "que_cambia": "Tres claves nuevas, catalogo.forma.titulo («Cómo se vende»), catalogo.forma.porciones («Porciones») y catalogo.forma.paso («Paso mínimo»), cuyos textos ya aprobó el dueño el 14/11/2026 (decisiones-del-dueno-2026-11.md, filas 117 y 81 punto c); los rótulos ½ ¼ ⅛ son los de la venta. Lo que queda por confirmar es el diseño más chico que la maqueta (sin selector «Fracciones» ni cuadro «Confirmar»): volver a la maqueta cuesta una pantalla más y las claves «Fracciones» y «Confirmar». Sin dinero ni permisos nuevos: lo decide el servidor (productos.editar y productos.cambiar_precio, perilla venta_por_fracciones_y_peso). Depende de DEC-0370 y DEC-0372.",
+  "decision": "«Cómo se vende» en la ficha, solo fracciones: casillas ½ ¼ ⅛ bajo «Porciones», línea «Paso mínimo» y el «Guardar» de siempre; ninguna marcada es por unidad. Sin selector Fracciones/Peso ni cuadro «Confirmar».",
+  "que_cambia": "Claves nuevas catalogo.forma.* (textos ya aprobados el 14/11, fila 117). Pendiente: el diseño más chico que la maqueta; volver a ella suma el selector y «Confirmar». Sin dinero ni permisos nuevos. Depende de DEC-0370.",
   "donde": "apps/web/ui/plantillas/catalogo/FormaDeVentaDeLaFichaDeProducto.cliente.tsx; src/capacidades/vocabulario/textos-de-forma-de-venta.ts; Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md filas 52, 81, 117 y 122."
 }
