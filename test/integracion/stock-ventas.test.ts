@@ -318,6 +318,51 @@ describe.skipIf(base === null)("stock: puertos de venta", () => {
       ).toBe("-100.0000");
     });
 
+    it("con la perilla composiciones_por_tamano encendida la receta baja según el tamaño (Media 0,5); apagada, igual que antes; repetir no descuenta de nuevo y anular espeja lo escrito", async () => {
+      const masa = await insumo({ unidadBase: "GRAMO", dimension: "MASA" });
+      const queso = await insumo({ unidadBase: "GRAMO", dimension: "MASA" });
+      await meter(masa.articulo, "10000");
+      await meter(queso.articulo, "10000");
+      const pizza = await conReceta("1", [
+        [masa.producto, "200", "GRAMO"],
+        [queso.producto, "100", "GRAMO"],
+      ]);
+      const [media] = await tamanos(pizza.producto, ["0.5"]);
+      const ventaDeMedia = (ejemplar = nuevoId()) =>
+        vender([linea(pizza.producto, "1", { varianteVersionDeOpcionId: media })], {
+          origen: { tipo: "EJEMPLAR_DE_TICKET", id: ejemplar },
+        });
+      const cantidades = async (movimientoId: string) =>
+        Object.fromEntries(
+          (await renglonesDe(movimientoId)).map((f) => [f.articulo_id, f.cantidad]),
+        );
+      // Apagada (nace cerrado): la Media baja lo mismo que la entera.
+      const apagada = valorDe(await ventaDeMedia());
+      expect(await cantidades(apagada.movimientoId as string)).toEqual({
+        [masa.articulo]: "-200.0000",
+        [queso.articulo]: "-100.0000",
+      });
+      c.encenderPerilla("composiciones_por_tamano");
+      try {
+        const ejemplar = nuevoId();
+        const primera = valorDe(await ventaDeMedia(ejemplar));
+        expect(await cantidades(primera.movimientoId as string)).toEqual({
+          [masa.articulo]: "-100.0000",
+          [queso.articulo]: "-50.0000",
+        });
+        // Idempotente: el mismo ejemplar no descuenta otra vez.
+        const repetida = valorDe(await ventaDeMedia(ejemplar));
+        expect(repetida).toMatchObject({ yaExistia: true, movimientoId: primera.movimientoId });
+        expect(await c.existencia(dep, masa.articulo)).toBe("9700.0000");
+        // Anular espeja los renglones escritos (no vuelve a explotar): devuelve 100 y 50, no 200 y 100.
+        valorDe(await revertir(ejemplar));
+        expect(await c.existencia(dep, masa.articulo)).toBe("9800.0000");
+        expect(await c.existencia(dep, queso.articulo)).toBe("9900.0000");
+      } finally {
+        c.apagarPerillas();
+      }
+    });
+
     it("con fracciones (media pizza, paso 0,5) dos líneas de 0,5 suman ANTES de redondear: un solo redondeo por renglón del libro", async () => {
       const levadura = await insumo();
       await meter(levadura.articulo, "5");

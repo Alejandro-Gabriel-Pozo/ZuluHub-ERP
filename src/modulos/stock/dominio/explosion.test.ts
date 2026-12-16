@@ -71,11 +71,13 @@ const explotar = (
   lineas: LineaVendida[],
   productos: Record<string, ProductoParaExplotar>,
   insumos: Record<string, ArticuloDeStock> = {},
+  escalarRecetaPorTamano?: boolean,
 ) => {
   const entrada: EntradaDeExplosion = {
     lineas,
     productos: new Map(Object.entries(productos)),
     articulosDeInsumos: new Map(Object.entries(insumos)),
+    ...(escalarRecetaPorTamano === undefined ? {} : { escalarRecetaPorTamano }),
   };
   return explotarConsumo(entrada);
 };
@@ -660,5 +662,109 @@ describe("explotarConsumo: errores y bordes", () => {
     const copia = structuredClone(lineas);
     explotar(lineas, { p: producto("REVENTA", { articulo: art("A") }) });
     expect(lineas).toEqual(copia);
+  });
+});
+
+describe("explotarConsumo: la receta escala por tamaño (perilla composiciones_por_tamano)", () => {
+  const pizza = producto("VENDIBLE", {
+    composicion: receta("1", [comp("masa", "200", "GRAMO"), comp("queso", "100", "GRAMO")]),
+  });
+  const con = (factor: string, over: Partial<LineaVendida> = {}) =>
+    linea(1, "pizza", "1", {
+      variante: { versionDeOpcionId: "v", factorDeTamano: q(factor) },
+      ...over,
+    });
+
+  it("apagada (o sin dato): la receta no escala, igual que antes", () => {
+    const esperado = [
+      ["masa", "comp1", "-200.0000"],
+      ["queso", "comp1", "-100.0000"],
+    ];
+    expect(renglones(explotar([con("0.5")], { pizza }, {}, false))).toEqual(esperado);
+    expect(renglones(explotar([con("0.5")], { pizza }))).toEqual(esperado);
+  });
+
+  it("encendida: Media (0,5) baja la mitad y Grande (1,5) una vez y media", () => {
+    expect(renglones(explotar([con("0.5")], { pizza }, {}, true))).toEqual([
+      ["masa", "comp1", "-100.0000"],
+      ["queso", "comp1", "-50.0000"],
+    ]);
+    expect(renglones(explotar([con("1.5")], { pizza }, {}, true))).toEqual([
+      ["masa", "comp1", "-300.0000"],
+      ["queso", "comp1", "-150.0000"],
+    ]);
+  });
+
+  it("encendida y sin variante: factor 1", () => {
+    expect(renglones(explotar([linea(1, "pizza", "2")], { pizza }, {}, true))).toEqual([
+      ["masa", "comp1", "-400.0000"],
+      ["queso", "comp1", "-200.0000"],
+    ]);
+  });
+
+  it("multiplica además por la cantidad vendida: 3 Medias = 1,5 enteras", () => {
+    expect(renglones(explotar([con("0.5", { cantidad: q("3") })], { pizza }, {}, true))).toEqual([
+      ["masa", "comp1", "-300.0000"],
+      ["queso", "comp1", "-150.0000"],
+    ]);
+  });
+
+  it("una opción que ya escala no escala dos veces; la receta sí (una vez cada una)", () => {
+    const r = explotar(
+      [
+        con("0.5", {
+          opciones: [{ versionDeOpcionId: "o", consumos: [consumo("extra", "30", true)] }],
+        }),
+      ],
+      { pizza },
+      { extra: art("A-extra", "GRAMO") },
+      true,
+    );
+    expect(renglones(r)).toEqual([
+      ["A-extra", null, "-15.0000"],
+      ["masa", "comp1", "-100.0000"],
+      ["queso", "comp1", "-50.0000"],
+    ]);
+  });
+
+  it("redondeo exacto, un solo redondeo al final: 1 g × 0,5 y 3 × 0,5", () => {
+    const p = producto("VENDIBLE", {
+      composicion: receta("1", [comp("sal", "0.0001", "GRAMO"), comp("huevo", "3")]),
+    });
+    // 0,0001 × 0,5 = 0,00005 → media hacia arriba al 4.º decimal según la política vigente; 3 × 0,5 = 1,5 exacto.
+    const r = explotar([con("0.5", { productoId: "p" })], { p }, {}, true);
+    const x = renglones(r);
+    expect(x.find((f) => f[0] === "huevo")?.[2]).toBe("-1.5000");
+    // 1 g con rinde 3 y factor 0,5: 1 ÷ 3 × 0,5 = 0,1666… → 0,1667 (no 0,3333 ÷ 2 redondeado dos veces)
+    const p3 = producto("VENDIBLE", { composicion: receta("3", [comp("sal", "1", "GRAMO")]) });
+    expect(renglones(explotar([con("0.5", { productoId: "p3" })], { p3 }, {}, true))).toEqual([
+      ["sal", "comp1", "-0.1667"],
+    ]);
+  });
+
+  it("la receta del sub-elaborado también baja con el factor", () => {
+    const masa = producto("ELABORADO", {
+      composicion: receta("1", [comp("harina", "100", "GRAMO")], "compMasa"),
+    });
+    const plato = producto("VENDIBLE", {
+      composicion: {
+        composicionId: "compPlato",
+        rinde: q("1"),
+        componentes: [comp("queso", "100", "GRAMO")],
+        compuestos: [{ compuestoId: "masa", cantidad: q("2"), unidadId: "UNIDAD" }],
+      },
+    });
+    const r = explotar([con("0.5", { productoId: "plato" })], { plato, masa }, {}, true);
+    expect(renglones(r)).toEqual([
+      ["harina", "compMasa", "-100.0000"],
+      ["queso", "compPlato", "-50.0000"],
+    ]);
+  });
+
+  it("un artículo de reventa no es receta: no escala", () => {
+    const gaseosa = producto("REVENTA", { articulo: art("A-gas") });
+    expect(
+      renglones(explotar([con("0.5", { productoId: "gaseosa" })], { gaseosa }, {}, true)),
+    ).toEqual([["A-gas", null, "-1.0000"]]);
   });
 });

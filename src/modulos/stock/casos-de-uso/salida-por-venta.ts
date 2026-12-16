@@ -1,6 +1,7 @@
 import type { Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDeStock } from "./errores";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
+import { exigirPerilla } from "../../../capacidades/planes/derechos";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { cantidadDesdeTexto } from "../../../primitivas/cantidad/cantidad";
 import { err, ok } from "../../../primitivas/resultado/resultado";
@@ -253,10 +254,15 @@ export async function registrarSalidaPorVenta(
     variante: l.varianteId === null ? null : (elegidas.valor.variantes.get(l.varianteId) ?? null),
     opciones: l.opcionIds.map((id) => elegidas.valor.opciones.get(id) as OpcionElegida),
   }));
+  // Perilla `composiciones_por_tamano`, leída del plan en esta misma transacción: apagada o sin dato, la receta no escala (nace cerrado).
+  const derechos = await tx.derechos.deLaEmpresa(contexto);
   const explosion = explotarConsumo({
     lineas: aVender,
     productos,
     articulosDeInsumos: elegidas.valor.articulosDeInsumos,
+    escalarRecetaPorTamano: exigirPerilla(derechos, "composiciones_por_tamano", {
+      empresaId: contexto.empresaId,
+    }).ok,
   });
   if (!explosion.ok) {
     switch (explosion.error.codigo) {

@@ -22,6 +22,7 @@ import { MAXIMO_DE_NIVELES_DE_RECETA } from "./subcomposicion";
  * 1. `q` = la cantidad vendida llevada a la unidad base del producto (`convertirCantidad`: exacta o se rechaza, D21).
  * 2. Con artículo activo (reventa): un renglón del artículo × `q`.
  * 3. Si no y hay composición vigente: por componente, `cantidad × q ÷ rinde`, con la cantidad del componente llevada a la unidad de stock.
+ *    Con `escalarRecetaPorTamano` y una variante elegida, `q` se multiplica además por su factor de tamaño (media pizza = 0,5): exacto, sin redondear acá.
  * 4. Si no hay ninguna y el producto es `VENDIBLE`: no descuenta y avisa `FALTA_RECETA` (la venta pasa, D140). Una `REVENTA` sin artículo
  *    no es «falta receta»: no se controla.
  * 5. Por cada opción elegida: sus líneas de consumo de la VERSIÓN sellada × `q`, y × el factor de tamaño de la variante elegida si
@@ -102,6 +103,12 @@ export type EntradaDeExplosion = Readonly<{
   productos: ReadonlyMap<string, ProductoParaExplotar>;
   /** El artículo de cada insumo que consumen las opciones, por id de producto; el que falta no tiene artículo. */
   articulosDeInsumos: ReadonlyMap<string, ArticuloDeStock>;
+  /**
+   * Perilla `composiciones_por_tamano` (N4) de la empresa: encendida, la RECETA del plato (paso 3, con sus elaborados) se multiplica por el factor de
+   * tamaño de la variante elegida. Sin dato o `false` (nace cerrado): la receta no escala. Punto de extensión: la «excepción por variante» (una línea
+   * de la receta que no escala o cambia de cantidad en una variante) no está construida; iría en el paso 3, junto a este factor.
+   */
+  escalarRecetaPorTamano?: boolean;
 }>;
 
 export type RenglonDeConsumo = Readonly<{
@@ -276,13 +283,18 @@ export function explotarConsumo(
       const articulo = producto.articulo as ArticuloDeStock;
       sumar(sumas, articulo.articuloId, null, articulo.unidadDeStockId, q, 1n);
     } else if (situacion === "COMPOSICION") {
+      // q × factor: el factor viene en unidades mínimas (× 10⁴), de ahí el denominador. Sin perilla o sin variante, `q ÷ 1` como siempre.
+      const escala =
+        entrada.escalarRecetaPorTamano === true && linea.variante !== null
+          ? { num: q * linea.variante.factorDeTamano.unidades, den: UNO }
+          : { num: q, den: 1n };
       const fallo = explotarComposicion(
         entrada,
         sumas,
         avisos,
         producto.composicion as ComposicionVigente,
-        q,
-        1n,
+        escala.num,
+        escala.den,
         1,
       );
       if (fallo !== null) return err(falla(fallo, linea.posicion));

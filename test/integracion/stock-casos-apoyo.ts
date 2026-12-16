@@ -380,7 +380,8 @@ export async function montarStock(
         | "subcomposiciones"
         | "lotes"
         | "calidad_de_lote"
-        | "produccion",
+        | "produccion"
+        | "composiciones_por_tamano",
     ) => {
       perillasEncendidas.add(perilla);
     },
