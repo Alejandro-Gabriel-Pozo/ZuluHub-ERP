@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ErrorPublico } from "../../src/capacidades/experiencia/respuesta";
 import {
+  dondeFalla,
   lugaresDeLaPromocion,
   pedidoDeLaPromocion,
   precioParaEnviar,
@@ -9,8 +10,14 @@ import {
   sePuedeGuardar,
 } from "../../apps/web/ui/plantillas/promociones/armado-de-la-promocion";
 import {
+  agregarLista,
   alternarMedida,
   alternarPlato,
+  alternarPlatoDeLista,
+  cambiarCantidadDeLista,
+  entraEnLaLista,
+  MAXIMO_DE_PLATOS_DE_LA_LISTA,
+  quitarLista,
   alternarSeccionEntera,
   cambiarCantidadDeLaSeccion,
   cambiarCantidadDelPlato,
@@ -377,7 +384,7 @@ function armadaConDatos() {
 describe("lo que no se ve en los otros casos", () => {
   it("la ruta de «Nueva promoción», el estado inicial y la sección sin tocar son los de la maqueta", () => {
     expect(RUTA_DE_NUEVA_PROMOCION).toBe("/catalogo/promociones/nueva");
-    expect(estadoInicial()).toEqual({ nombre: "", precio: "", secciones: {} });
+    expect(estadoInicial()).toEqual({ nombre: "", precio: "", secciones: {}, listas: [] });
     expect(seccionDe(estadoInicial(), "s-bebidas")).toEqual({
       entera: false,
       modo: "uno",
@@ -640,3 +647,226 @@ function errorDeSiempre(): ErrorPublico {
     presentacion: "AVISO",
   };
 }
+
+describe("«Lugar a elegir» con platos de varias secciones (T10b, DEC-CAT-060 y 063)", () => {
+  const vacio = () => ({ ...estadoInicial(), nombre: "Menú", precio: "100" });
+  const conLista = (...ids: string[]) =>
+    ids.reduce((x, id) => alternarPlatoDeLista(x, CARTA, 0, id), agregarLista(vacio()));
+
+  it("agregar suma un lugar vacío con cantidad 1 al final; quitar saca el de esa posición y una que no existe no cambia nada", () => {
+    const dos = agregarLista(agregarLista(vacio()));
+    expect(dos.listas).toEqual([
+      { cantidad: 1, platos: [] },
+      { cantidad: 1, platos: [] },
+    ]);
+    const marcada = alternarPlatoDeLista(dos, CARTA, 1, "agua");
+    expect(quitarLista(marcada, 0).listas).toEqual([{ cantidad: 1, platos: ["agua"] }]);
+    expect(quitarLista(marcada, 5)).toBe(marcada);
+    expect(quitarLista(marcada, -1)).toBe(marcada);
+  });
+
+  it("marcar y desmarcar platos de cualquier sección; un plato con medidas, o que no está en la carta, no entra", () => {
+    const e = conLista("pechuga", "gaseosa");
+    expect(e.listas[0]?.platos).toEqual(["pechuga", "gaseosa"]);
+    expect(alternarPlatoDeLista(e, CARTA, 0, "pechuga").listas[0]?.platos).toEqual(["gaseosa"]);
+    expect(alternarPlatoDeLista(e, CARTA, 0, "cafe")).toBe(e);
+    expect(alternarPlatoDeLista(e, CARTA, 0, "no-existe")).toBe(e);
+    expect(alternarPlatoDeLista(e, CARTA, 3, "agua")).toBe(e);
+    expect(entraEnLaLista(CARTA.productos.find((p) => p.id === "cafe") as never)).toBe(false);
+    expect(entraEnLaLista(CARTA.productos.find((p) => p.id === "agua") as never)).toBe(true);
+  });
+
+  it("no pasa del tope de platos: el que sobra no se suma, pero uno marcado sí se puede sacar", () => {
+    const platos = Array.from({ length: MAXIMO_DE_PLATOS_DE_LA_LISTA }, (_, i) => `p${String(i)}`);
+    const carta: CartaParaArmar = {
+      secciones: [{ id: "s", nombre: "S" }],
+      productos: [...platos, "extra"].map((id) => plato(id, "s")),
+    };
+    const lleno = platos.reduce(
+      (x, id) => alternarPlatoDeLista(x, carta, 0, id),
+      agregarLista(vacio()),
+    );
+    expect(lleno.listas[0]?.platos).toHaveLength(50);
+    expect(alternarPlatoDeLista(lleno, carta, 0, "extra")).toEqual(lleno);
+    expect(alternarPlatoDeLista(lleno, carta, 0, "p0").listas[0]?.platos).toHaveLength(49);
+  });
+
+  it("la cantidad va de 1 a 9", () => {
+    let e = agregarLista(vacio());
+    e = cambiarCantidadDeLista(e, 0, -1);
+    expect(e.listas[0]?.cantidad).toBe(1);
+    for (let i = 0; i < 12; i += 1) e = cambiarCantidadDeLista(e, 0, 1);
+    expect(e.listas[0]?.cantidad).toBe(9);
+    expect(cambiarCantidadDeLista(e, 4, 1)).toBe(e);
+  });
+
+  it("el pedido lleva el lugar al final, sin sección, con los platos en el orden de la carta y sin medidas ni opciones", () => {
+    const e = {
+      ...conLista("gaseosa", "pechuga"),
+      secciones: alternarSeccionEntera(estadoInicial(), CARTA, "s-cafes").secciones,
+    };
+    const lugares = lugaresDeLaPromocion(e, CARTA);
+    expect(lugares.map((l) => l.tipo)).toEqual(["ELECCION_EN_SECCION", "ELECCION_EN_LISTA"]);
+    expect(lugares[1]).toEqual({
+      tipo: "ELECCION_EN_LISTA",
+      cantidad: 1,
+      platos: [
+        { productoId: "pechuga", varianteOpcionId: null, opcionIds: [], medidas: [] },
+        { productoId: "gaseosa", varianteOpcionId: null, opcionIds: [], medidas: [] },
+      ],
+    });
+  });
+
+  it("una lista con menos de dos platos igual se manda (el servidor dice que no está completa) y sola alcanza para poder guardar", () => {
+    expect(lugaresDeLaPromocion(agregarLista(vacio()), CARTA)).toEqual([
+      { tipo: "ELECCION_EN_LISTA", cantidad: 1, platos: [] },
+    ]);
+    expect(sePuedeGuardar(conLista("agua"), CARTA)).toBe(true);
+    expect(sePuedeGuardar(vacio(), CARTA)).toBe(false);
+  });
+
+  it("«Así queda» la nombra aparte, con sus platos, y un id que ya no está en la carta no entra", () => {
+    const e = conLista("agua", "milanesa");
+    const [r] = resumenDeLaPromocion(e, CARTA);
+    expect(r).toMatchObject({ marca: "LUGAR_A_ELEGIR", titulo: "", cantidad: 1 });
+    expect(r?.partes.map((p) => p.nombre)).toEqual(["milanesa", "agua"]);
+    expect(r?.partes.every((p) => p.medidas.length === 0 && p.opciones.length === 0)).toBe(true);
+    const huerfano = { ...e, listas: [{ cantidad: 1, platos: ["agua", "ya-no-esta"] }] };
+    expect(resumenDeLaPromocion(huerfano, CARTA)[0]?.partes.map((p) => p.nombre)).toEqual(["agua"]);
+    expect(lugaresDeLaPromocion(huerfano, CARTA)[0]).toMatchObject({
+      platos: [{ productoId: "agua" }],
+    });
+  });
+
+  describe("el rechazo en un «Lugar a elegir»", () => {
+    const CLAVES = { id: "i", precioId: "p", versionId: "v" };
+    const GENERICO = {
+      codigo: "CATALOGO_ACCION_NO_PERMITIDA",
+      clave: "catalogo.error.accion_no_permitida",
+      presentacion: "AVISO",
+    } as ErrorPublico;
+    const rechazo = (
+      codigo: "CATALOGO_PROMOCION_PLATO_INVALIDO" | "CATALOGO_PROMOCION_LUGAR_INVALIDO",
+      parametros: Record<string, string>,
+    ) => ({ codigo, clave: "x", presentacion: "AVISO", parametros }) as unknown as ErrorPublico;
+    // Lugar 1: la sección «Cafés» entera; lugar 2: primer «Lugar a elegir»; lugar 3: el segundo.
+    const pedido = () => {
+      let e = alternarSeccionEntera(vacio(), CARTA, "s-cafes");
+      e = agregarLista(agregarLista(e));
+      e = alternarPlatoDeLista(e, CARTA, 0, "pechuga");
+      e = alternarPlatoDeLista(e, CARTA, 0, "gaseosa");
+      e = alternarPlatoDeLista(e, CARTA, 1, "agua");
+      return pedidoDeLaPromocion(e, CARTA, CLAVES);
+    };
+
+    it("con más de un lugar «a elegir» cada uno lleva su número; con uno solo, el nombre solo", () => {
+      const dos = rechazoConNombres(
+        rechazo("CATALOGO_PROMOCION_PLATO_INVALIDO", { lugar: "3", plato: "1" }),
+        pedido(),
+        CARTA,
+        GENERICO,
+        "Lugar a elegir",
+      );
+      expect(dos.parametros).toEqual({ lugar: "Lugar a elegir 2", plato: "agua" });
+      const primero = rechazoConNombres(
+        rechazo("CATALOGO_PROMOCION_LUGAR_INVALIDO", { lugar: "2" }),
+        pedido(),
+        CARTA,
+        GENERICO,
+        "Lugar a elegir",
+      );
+      expect(primero.parametros).toEqual({ lugar: "Lugar a elegir 1" });
+      const solo = pedidoDeLaPromocion(
+        alternarPlatoDeLista(agregarLista(vacio()), CARTA, 0, "agua"),
+        CARTA,
+        CLAVES,
+      );
+      expect(
+        rechazoConNombres(
+          rechazo("CATALOGO_PROMOCION_LUGAR_INVALIDO", { lugar: "1" }),
+          solo,
+          CARTA,
+          GENERICO,
+          "Lugar a elegir",
+        ).parametros,
+      ).toEqual({ lugar: "Lugar a elegir" });
+    });
+
+    it("sin el nombre del lugar «a elegir», o con un plato que no existe en él, sale el genérico", () => {
+      expect(
+        rechazoConNombres(
+          rechazo("CATALOGO_PROMOCION_LUGAR_INVALIDO", { lugar: "2" }),
+          pedido(),
+          CARTA,
+          GENERICO,
+        ),
+      ).toBe(GENERICO);
+      expect(
+        rechazoConNombres(
+          rechazo("CATALOGO_PROMOCION_PLATO_INVALIDO", { lugar: "2", plato: "3" }),
+          pedido(),
+          CARTA,
+          GENERICO,
+          "Lugar a elegir",
+        ),
+      ).toBe(GENERICO);
+    });
+
+    it("dónde marcar en rojo: el lugar «a elegir» (desde 0) y su plato; la sección y su plato; el plato fijo en su sección", () => {
+      const p = pedido();
+      expect(
+        dondeFalla(
+          rechazo("CATALOGO_PROMOCION_PLATO_INVALIDO", { lugar: "3", plato: "1" }),
+          p,
+          CARTA,
+        ),
+      ).toEqual({ seccionId: null, lista: 1, productoId: "agua" });
+      expect(
+        dondeFalla(
+          rechazo("CATALOGO_PROMOCION_LUGAR_INVALIDO", { lugar: "2", plato: "1" }),
+          p,
+          CARTA,
+        ),
+      ).toEqual({ seccionId: null, lista: 0, productoId: null });
+      expect(
+        dondeFalla(rechazo("CATALOGO_PROMOCION_LUGAR_INVALIDO", { lugar: "1" }), p, CARTA),
+      ).toEqual({ seccionId: "s-cafes", lista: null, productoId: null });
+      const fijo = pedidoDeLaPromocion(
+        alternarPlato(vacio(), CARTA, "s-platos", "milanesa"),
+        CARTA,
+        CLAVES,
+      );
+      expect(
+        dondeFalla(rechazo("CATALOGO_PROMOCION_LUGAR_INVALIDO", { lugar: "1" }), fijo, CARTA),
+      ).toEqual({ seccionId: "s-platos", lista: null, productoId: "milanesa" });
+      const enSeccion = pedidoDeLaPromocion(
+        alternarPlato(
+          alternarPlato(vacio(), CARTA, "s-bebidas", "gaseosa"),
+          CARTA,
+          "s-bebidas",
+          "agua",
+        ),
+        CARTA,
+        CLAVES,
+      );
+      expect(
+        dondeFalla(
+          rechazo("CATALOGO_PROMOCION_PLATO_INVALIDO", { lugar: "1", plato: "2" }),
+          enSeccion,
+          CARTA,
+        ),
+      ).toEqual({ seccionId: "s-bebidas", lista: null, productoId: "agua" });
+    });
+
+    it("una posición que no existe, un error de otra clase o parámetros rotos no marcan nada", () => {
+      const p = pedido();
+      expect(
+        dondeFalla(rechazo("CATALOGO_PROMOCION_LUGAR_INVALIDO", { lugar: "9" }), p, CARTA),
+      ).toBeNull();
+      expect(dondeFalla(GENERICO, p, CARTA)).toBeNull();
+      expect(
+        dondeFalla(rechazo("CATALOGO_PROMOCION_LUGAR_INVALIDO", { lugar: "0" }), p, CARTA),
+      ).toBeNull();
+    });
+  });
+});

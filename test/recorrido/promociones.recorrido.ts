@@ -176,4 +176,35 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
     expect(await estado()).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("«Agregar lugar a elegir»: platos de dos secciones distintas; con uno solo el servidor dice que no está completo, con dos guarda un lugar sin sección", async () => {
+    await pagina.goto(`${mundo.url}/catalogo/promociones/nueva`);
+    await pagina.getByRole("heading", { name: "Qué lleva", exact: true }).waitFor();
+    await pagina.getByLabel("Nombre", { exact: true }).fill("Combo a elegir");
+    await pagina.getByLabel("Precio", { exact: true }).fill("9000");
+    await pagina.getByRole("button", { name: "Agregar lugar a elegir", exact: true }).click();
+    await pagina.getByRole("checkbox", { name: "Gaseosa", exact: true }).check();
+    await pagina.getByRole("button", { name: "Guardar versión", exact: true }).click();
+    await pagina.getByRole("alert").getByText("no está completo").waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from producto where empresa_id = $1 and nombre = $2",
+        [mundo.empresa, "Combo a elegir"],
+      ),
+    ).toBe(0);
+    await pagina.getByRole("checkbox", { name: "Milanesa", exact: true }).check();
+    const respuesta = pagina.waitForResponse((x) => x.request().method() === "POST");
+    await pagina.getByRole("button", { name: "Guardar versión", exact: true }).click();
+    await respuesta;
+    await pagina.getByRole("status").getByText("Guardado", { exact: true }).waitFor();
+    expect(
+      await contar(
+        `select count(*)::text as n from componente_de_conjunto c join version_de_conjunto v on v.id = c.version_id
+           join producto p on p.id = v.producto_id
+          where c.empresa_id = $1 and p.nombre = $2 and c.tipo = 'ELECCION_EN_LISTA' and c.seccion_de_carta_id is null and c.candidatos = 2`,
+        [mundo.empresa, "Combo a elegir"],
+      ),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

@@ -7,6 +7,7 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 const REQUIERE_CATALOGO = { modulo: "catalogo", estadoDeEmpresa: ["ACTIVE"] } as const;
 const PANTALLA_DE_PROMOCION = "apps/web/ui/plantillas/promociones/PantallaDePromocion.cliente.tsx";
+const LISTA_DE_PROMOCION = "apps/web/ui/plantillas/promociones/ListaDeLaPromocion.cliente.tsx";
 const SECCION_DE_PROMOCION = "apps/web/ui/plantillas/promociones/SeccionDeLaPromocion.cliente.tsx";
 const PROMOCION_PROPOSITO = (para: string): Proposito => ({
   para,
@@ -60,6 +61,18 @@ export const DATOS_DE_PROMOCIONES = {
       ),
     ],
     consumidores: [SECCION_DE_PROMOCION],
+    ponerPor: ["productos.crear"],
+    requiere: REQUIERE_CATALOGO,
+  },
+  "plato-del-lugar-a-elegir": {
+    // Un sí o un no: «este plato entra en el lugar a elegir». Los platos con medidas no entran (DEC-CAT-065); las reglas (de 2 a 50 platos, de cualquier sección) son las de `conjuntos.ts`.
+    ficha: "src/modulos/catalogo/dominio/conjuntos.ts",
+    propositos: [
+      PROMOCION_PROPOSITO(
+        "Marcar un plato de cualquier sección como una de las opciones de un «Lugar a elegir» de una promoción nueva: el cliente elige uno entre los marcados (de 2 a 50).",
+      ),
+    ],
+    consumidores: [LISTA_DE_PROMOCION],
     ponerPor: ["productos.crear"],
     requiere: REQUIERE_CATALOGO,
   },

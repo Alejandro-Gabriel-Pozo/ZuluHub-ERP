@@ -647,6 +647,32 @@
       "decision": "DEC-CAT-064"
     }
   },
+  "catalogo.promocion.lugar_a_elegir": {
+    "porDefecto": "Lugar a elegir",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        "nombre": "textosDePromocion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-063"
+    }
+  },
+  "catalogo.promocion.agregar_lugar_a_elegir": {
+    "porDefecto": "Agregar lugar a elegir",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
+        "nombre": "textosDePromocion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-063"
+    }
+  },
   "catalogo.lista.titulo": {
     "porDefecto": "Productos"
   },

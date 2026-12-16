@@ -29,11 +29,15 @@ export function ResumenDeLaPromocion({ textos, renglones }: PropsDeResumenDeLaPr
         <li key={`${String(i)}-${r.titulo}`}>
           <span className={estilos["cantidad"]}>{`${String(r.cantidad)} ×`}</span>
           <span className={estilos["titulo"]}>
-            {r.marca === "ELIGE_UNO" ? `${r.titulo} · ${textos.eligeUno}` : r.titulo}
+            {r.marca === "ELIGE_UNO"
+              ? `${r.titulo} · ${textos.eligeUno}`
+              : r.marca === "LUGAR_A_ELEGIR"
+                ? `${textos.lugarAElegir} · ${textos.eligeUno}`
+                : r.titulo}
           </span>
           <span className={estilos["suave"]}>
             {r.marca === "TODA_LA_SECCION" ? textos.todaLaSeccion : null}
-            {r.marca === "ELIGE_UNO"
+            {r.marca === "ELIGE_UNO" || r.marca === "LUGAR_A_ELEGIR"
               ? r.partes.map((p, k) => (
                   <span key={p.nombre}>
                     {k === 0 ? "" : " / "}

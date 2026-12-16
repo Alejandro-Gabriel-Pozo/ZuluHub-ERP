@@ -69,6 +69,23 @@ describe("crearLaPromocion", () => {
     });
   });
 
+  it("un lugar «a elegir» con platos de varias secciones (T10b) llega al caso de uso tal cual, sin sección", async () => {
+    const lista = {
+      tipo: "ELECCION_EN_LISTA",
+      cantidad: 2,
+      platos: [U1, U2].map((productoId) => ({
+        productoId,
+        varianteOpcionId: null,
+        opcionIds: [],
+        medidas: [],
+      })),
+    };
+    const { d, llamadas } = montar();
+    const r = await crearLaPromocion(d, contexto, { ...PEDIDO, componentes: [lista] });
+    expect(r.ok).toBe(true);
+    expect(llamadas).toEqual([expect.objectContaining({ componentes: [lista] })]);
+  });
+
   it("lista de permitidos: una clave de más, un tipo de lugar que no es de esta pantalla, un id que no es uuid o una forma rota salen como el genérico sin llamar al caso de uso", async () => {
     const malos: unknown[] = [
       null,
@@ -78,7 +95,26 @@ describe("crearLaPromocion", () => {
       { ...PEDIDO, id: "no-es-uuid" },
       { ...PEDIDO, componentes: [] },
       { ...PEDIDO, componentes: Array.from({ length: 21 }, () => PEDIDO.componentes[0]) },
-      { ...PEDIDO, componentes: [{ tipo: "ELECCION_EN_LISTA", cantidad: 1, platos: [] }] },
+      { ...PEDIDO, componentes: [{ tipo: "OTRO_TIPO", cantidad: 1, platos: [] }] },
+      {
+        ...PEDIDO,
+        componentes: [{ tipo: "ELECCION_EN_LISTA", cantidad: 1, platos: [], seccionDeCartaId: U4 }],
+      },
+      {
+        ...PEDIDO,
+        componentes: [
+          {
+            tipo: "ELECCION_EN_LISTA",
+            cantidad: 1,
+            platos: Array.from({ length: 51 }, () => ({
+              productoId: U1,
+              varianteOpcionId: null,
+              opcionIds: [],
+              medidas: [],
+            })),
+          },
+        ],
+      },
       { ...PEDIDO, componentes: [{ ...PEDIDO.componentes[0], sobra: 1 }] },
       { ...PEDIDO, componentes: [{ ...PEDIDO.componentes[0], cantidad: "1" }] },
       { ...PEDIDO, precio: 11000 },

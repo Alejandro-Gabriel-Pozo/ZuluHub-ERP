@@ -7,7 +7,7 @@ import { identificador, leer, texto } from "./entradas-de-facturacion";
  * La entrada de «Nueva promoción» (E8-T10): de lo que manda la pantalla a lo que acepta `crearConjunto`. Pura: sin base ni servidor.
  *
  * Lista de permitidos (CLAUDE.md, «todo nace cerrado»): del pedido solo se leen las claves de este esquema; la empresa, la persona y el precio de la sucursal no viajan (los pone el
- * servidor), y un lugar de otro tipo (`ELECCION_EN_LISTA`, que es de otra pantalla) o con una clave de más se rechaza entero. Los topes son de seguridad (el servidor vuelve a validar
+ * servidor), y un lugar de otro tipo o con una clave de más se rechaza entero. Los topes son de seguridad (el servidor vuelve a validar
  * todo contra la base y el dominio: 20 lugares, 50 platos por lista, 10 medidas, 20 opciones por plato). Los tres identificadores son la clave de idempotencia del alta: repetir el mismo
  * pedido devuelve la promoción ya creada. Chequeo: `test/web/entradas-de-promocion.test.ts`.
  */
@@ -35,6 +35,14 @@ const LUGAR = z.discriminatedUnion("tipo", [
       tipo: z.literal("ELECCION_EN_SECCION"),
       cantidad: z.number(),
       seccionDeCartaId: identificador,
+      platos: z.array(PLATO).max(50),
+    })
+    .strict(),
+  // T10b (DEC-CAT-060): platos de varias secciones, sin sección. El servidor exige de 2 a 50 y dice cuál lugar no está completo.
+  z
+    .object({
+      tipo: z.literal("ELECCION_EN_LISTA"),
+      cantidad: z.number(),
       platos: z.array(PLATO).max(50),
     })
     .strict(),

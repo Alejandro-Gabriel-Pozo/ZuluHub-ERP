@@ -17,6 +17,7 @@ import {
   type ModoDeLaSeccion,
   type ProductoParaArmar,
 } from "./modelo-de-promocion";
+import type { DondeFalla } from "./armado-de-la-promocion";
 import estilos from "./PantallaDePromocion.module.css";
 import { llenarMarcadores } from "./plantilla-de-texto";
 import type { TextosDePromocion } from "./textos-de-promocion";
@@ -41,9 +42,11 @@ export type PropsDeSeccionDeLaPromocion = Readonly<{
   alAbrir: (seccionId: string) => void;
   cambios: CambiosDeLaSeccion;
   deshabilitado: boolean;
+  /** Dónde falló el último guardado (DEC-CAT-064): la sección se abre sola y marca en rojo el plato, o ella entera si es el lugar. */
+  falla?: DondeFalla | null;
 }>;
 
-function PasoDeCantidad({
+export function PasoDeCantidad({
   nombre,
   valor,
   textos,
@@ -185,7 +188,9 @@ export function SeccionDeLaPromocion({
   alAbrir,
   cambios,
   deshabilitado,
+  falla = null,
 }: PropsDeSeccionDeLaPromocion) {
+  const fallaAca = falla !== null && falla.seccionId === seccion.id;
   const platos = platosDeLaSeccion(carta, seccion.id);
   const s = seccionDe(estado, seccion.id);
   const marcados = marcadosDe(estado, carta, seccion.id);
@@ -193,7 +198,11 @@ export function SeccionDeLaPromocion({
   const varios = !s.entera && marcados.length >= 2;
   const cantidadDeLaSeccion = situacion !== "nada" && !(varios && s.modo === "todos");
   return (
-    <li className={estilos["seccion"]} data-activa={situacion !== "nada"}>
+    <li
+      className={estilos["seccion"]}
+      data-activa={situacion !== "nada"}
+      data-falla={fallaAca && falla.productoId === null}
+    >
       <div className={estilos["cabecera"]}>
         <Casilla
           dato="seccion-de-la-promocion"
@@ -223,7 +232,7 @@ export function SeccionDeLaPromocion({
           <Icono clave="desplegar" tamano="medio" decorativo />
         </button>
       </div>
-      {abierta ? (
+      {abierta || fallaAca ? (
         <div className={estilos["cuerpo"]}>
           {varios ? (
             <div role="group" aria-label={seccion.nombre} className={estilos["fichas"]}>
@@ -268,7 +277,9 @@ export function SeccionDeLaPromocion({
                 <li
                   key={p.id}
                   className={estilos["plato"]}
-                  data-falta={faltaLaMedida(estado, seccion.id, p)}
+                  data-falta={
+                    faltaLaMedida(estado, seccion.id, p) || (fallaAca && falla.productoId === p.id)
+                  }
                   data-apagado={apagado}
                 >
                   <div className={estilos["filaDelPlato"]}>
