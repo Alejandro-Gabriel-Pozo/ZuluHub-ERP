@@ -70,9 +70,9 @@ export type EntradaDeLaCorrida = Readonly<{
 const rutaDeLaCarta = (codigo: string): string => `scripts/clientes/${codigo}-carta.json`;
 export const BANDERA_INCLUIR_PROPUESTAS = "--incluir-propuestas";
 /** `--empresa=<8 hex>`: el prefijo del id de la empresa que el dueño escribió en la frase. Obligatorio en `aplicar`: la carga solo escribe si coincide con la empresa de la base. */
-const FORMA_DE_LA_BANDERA_DE_EMPRESA = /^--empresa=([0-9a-f]{8})$/;
+export const FORMA_DE_LA_BANDERA_DE_EMPRESA = /^--empresa=([0-9a-f]{8})$/;
 
-const MENSAJE_DE_IDENTIDAD: Readonly<Record<ProblemaDeIdentidad, string>> = {
+export const MENSAJE_DE_IDENTIDAD: Readonly<Record<ProblemaDeIdentidad, string>> = {
   SIN_EMPRESA: "la base no tiene ninguna empresa",
   MAS_DE_UNA_EMPRESA: "la base tiene más de una empresa (la carga es de un solo cliente)",
   EMPRESA_NO_OPERA: "la empresa o su tenant no están activos",
