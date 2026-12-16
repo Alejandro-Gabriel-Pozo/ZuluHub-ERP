@@ -50,6 +50,12 @@ const DEL_DUENO_FOTO: FuenteDeTexto = {
   donde:
     "Pedernal-docs: maqueta «foto por plato» (11/12/2026, artifact 2BAMQKgAeMMJvrpFQg2uZy) y arquitectura/decisiones/registro/DEC-CAT-044.json del repositorio de código",
 };
+const DEL_DUENO_COMO_SE_VENDE: FuenteDeTexto = {
+  decidio:
+    "el dueño, 14/11/2026 («Cómo se vende», «Porciones» y «Paso mínimo» aprobados; los rótulos ½ ¼ ⅛ también) y 12/11/2026 («Porciones» confirmado tal cual; «solo 2, 4 y 8»)",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md filas 52, 81 (punto c), 117 y 122; arquitectura/decisiones/registro/DEC-0370.json",
+};
 const USO = "apps/web/ui/plantillas/catalogo/";
 
 export const FICHA_DE_FICHA_DE_PRODUCTO = {
@@ -68,6 +74,10 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
     `${USO}FormularioDeFichaDeProducto.cliente.tsx`,
     `${USO}EstadoDeLaFichaDeProducto.cliente.tsx`,
     `${USO}modelo-de-estado-de-producto.ts`,
+    "apps/web/servidor/forma-de-venta.ts",
+    "apps/web/app/s/app/acciones-de-forma-de-venta.ts",
+    `${USO}FormaDeVentaDeLaFichaDeProducto.cliente.tsx`,
+    `${USO}modelo-de-forma-de-venta.ts`,
     `${USO}ClaseDeLaFichaDeProducto.cliente.tsx`,
     `${USO}modelo-de-clase-de-producto.ts`,
     `${USO}modelo-de-ficha-de-producto.ts`,
@@ -90,6 +100,12 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
       id: "reactivar",
       texto: "catalogo.accion.reactivar",
       hace: { envia: "productos.reactivar" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "guardar_forma_de_venta",
+      texto: "catalogo.accion.guardar",
+      hace: { envia: "productos.editar" },
       sinPermiso: "APAGADO",
     },
     {
@@ -143,6 +159,34 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
         donde:
           "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md fila 173; arquitectura/decisiones/registro/DEC-CAT-040.json y DEC-CAT-041.json",
       },
+    },
+    "catalogo.forma.titulo": {
+      usos: [
+        "título de la sección «Cómo se vende», debajo de los datos; solo en un producto que se vende por unidad, con la función de fracciones encendida",
+      ],
+      fuente: DEL_DUENO_COMO_SE_VENDE,
+    },
+    "catalogo.forma.porciones": {
+      usos: [
+        "rótulo del grupo de casillas de las porciones del entero (ninguna marcada es «por unidad»)",
+      ],
+      fuente: DEL_DUENO_COMO_SE_VENDE,
+    },
+    "catalogo.forma.paso": {
+      usos: ["línea de solo lectura con la fracción más fina que se ofrece, junto a las porciones"],
+      fuente: DEL_DUENO_COMO_SE_VENDE,
+    },
+    "ventas.cantidad.fraccion_1_2": {
+      usos: ["rótulo de la casilla de la porción 2 en «Cómo se vende»; el mismo de la venta"],
+      fuente: DEL_DUENO_COMO_SE_VENDE,
+    },
+    "ventas.cantidad.fraccion_1_4": {
+      usos: ["rótulo de la casilla de la porción 4 en «Cómo se vende»; el mismo de la venta"],
+      fuente: DEL_DUENO_COMO_SE_VENDE,
+    },
+    "ventas.cantidad.fraccion_1_8": {
+      usos: ["rótulo de la casilla de la porción 8 en «Cómo se vende»; el mismo de la venta"],
+      fuente: DEL_DUENO_COMO_SE_VENDE,
     },
     "catalogo.estado.desactivado": {
       usos: ["marca del estado, junto al botón, con el producto desactivado"],
