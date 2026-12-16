@@ -47,7 +47,7 @@ describe.skipIf(base === null)(ESCENARIOS.VENTA_CON_STOCK_INSUFICIENTE.titulo, (
     expect(await d.existencia(empresa, huevo.articulo)).toBe("1.0000");
   });
 
-  it("CON LA POLÍTICA AVISAR, CUANDO confirmo ENTONCES pasa, el stock queda en negativo y la excepción deja quién y cuándo; repetir no descuenta dos veces", async () => {
+  it("CON LA POLÍTICA AVISAR, CUANDO confirmo ENTONCES pasa, el stock queda en negativo y cada artículo en negativo deja su excepción con quién y cuándo; repetir no descuenta ni audita dos veces", async () => {
     const { empresa, nalga, huevo, venta } = await mundo("AVISAR");
 
     const cerrada = valorDe(await venta.cerrar({ confirmaciones: ["EXISTENCIA_NEGATIVA"] }));
@@ -58,10 +58,13 @@ describe.skipIf(base === null)(ESCENARIOS.VENTA_CON_STOCK_INSUFICIENTE.titulo, (
     expect(await d.existencia(empresa, nalga.articulo)).toBe("-100.0000");
     expect(await d.existencia(empresa, huevo.articulo)).toBe("-1.0000");
     expect(await d.movimientosDeSalida(venta.ejemplarId)).toBe(1);
+    // Una excepción auditada POR CADA artículo que queda en negativo (nalga y huevo: `movimiento-en-tx.ts`, un registro por renglón): 2, y repetir la confirmación no suma otras.
     const excepciones = await d.quienYCuando(empresa, "CONTROL_EXCEPCION");
-    expect(excepciones).toHaveLength(1);
-    expect(excepciones[0]?.actor_persona_id).toBe(empresa.e.gerente.personaId);
-    expect(excepciones[0]?.creado_en).toBeInstanceOf(Date);
+    expect(excepciones).toHaveLength(2);
+    for (const excepcion of excepciones) {
+      expect(excepcion.actor_persona_id).toBe(empresa.e.gerente.personaId);
+      expect(excepcion.creado_en).toBeInstanceOf(Date);
+    }
   });
 
   it("CON LA POLÍTICA PERMITIR, CUANDO cierro sin confirmar ENTONCES la venta pasa y el stock queda en negativo", async () => {
