@@ -1,9 +1,9 @@
--- 0194_revertir_devoluciones_frenan_anulacion_y_correccion: deshace 0194. Quita el disparador `recepcion_con_devoluciones` y su función, y devuelve `compras_linea_de_devolucion_valida` (0084) y
+-- 0194_revertir_compras_devoluciones_frenan_anulacion_y_correccion: deshace 0194. Quita el disparador `recepcion_con_devoluciones` y su función, y devuelve `compras_linea_de_devolucion_valida` (0084) y
 -- `correccion_de_lo_recibido_aplicar` (0098) a su cuerpo anterior. NO pierde datos: no hay tablas ni columnas que borrar. Al quitar el freno vuelve el riesgo de anular una compra con devoluciones vigentes.
 -- Se corre a mano, revisada, en una sola transacción y con el dueño de la base. Repetible: sin el disparador, DROP IF EXISTS no cambia nada y las funciones se vuelven a reemplazar con el mismo cuerpo.
 --
 --     BEGIN;
---     \i migraciones/reversiones/0194_revertir_devoluciones_frenan_anulacion_y_correccion.sql
+--     \i migraciones/reversiones/0194_revertir_compras_devoluciones_frenan_anulacion_y_correccion.sql
 --     COMMIT;
 
 DROP TRIGGER IF EXISTS recepcion_con_devoluciones ON recepcion;

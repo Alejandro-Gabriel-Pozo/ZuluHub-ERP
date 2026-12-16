@@ -7,7 +7,7 @@
 --    serializan: o gana la anulación y la devolución ve la compra ANULADA, o gana la devolución y la anulación espera y la ve.
 --  * `correccion_de_lo_recibido_aplicar` (0098): idéntica, más un chequeo: la cantidad nueva no baja de lo devuelto vigente de la línea (`correccion_excede_lo_devuelto`), con el mismo
 --    molde que el tope de lo conciliado.
--- Su reversión es `migraciones/reversiones/0194_revertir_devoluciones_frenan_anulacion_y_correccion.sql`: no pierde datos (solo quita el disparador y vuelve las dos funciones a su cuerpo anterior).
+-- Su reversión es `migraciones/reversiones/0194_revertir_compras_devoluciones_frenan_anulacion_y_correccion.sql`: no pierde datos (solo quita el disparador y vuelve las dos funciones a su cuerpo anterior).
 -- Datos existentes: una compra que ya está ANULADA con una devolución vigente (el estado que esta regla evita) NO se toca: el disparador mira solo la transición a ANULADA.
 
 -- La compra no pasa a ANULADA con devoluciones vigentes: la base lo cumple aunque el caso de uso lo olvide.
