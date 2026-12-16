@@ -32,3 +32,7 @@ export const rutaDeCobrarACuenta = (parteId: string, ticketId?: string): string 
     ? base
     : `${base}?${new URLSearchParams([["ticket", ticketId]]).toString()}`;
 };
+
+/** «Cobrar a cuenta» (T1b-2a): una cobranza de cualquier importe, sin ticket, desde la ficha del cliente. El cliente sale de la dirección y lo valida el servidor. */
+export const rutaDeCobranzaACuenta = (parteId: string): string =>
+  `${rutaDeLaFichaDeCuenta(parteId)}/cobrar-a-cuenta`;

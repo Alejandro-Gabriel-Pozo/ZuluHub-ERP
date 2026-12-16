@@ -92,6 +92,7 @@ export {
   ORIGEN_DE_LA_COBRANZA_DE_VENTA,
   ORIGEN_DEL_CARGO_DE_VENTA,
 } from "./dominio/cargo-de-venta";
+export { ORIGEN_DE_LA_COBRANZA_A_CUENTA } from "./dominio/cobranza-a-cuenta";
 export {
   armarHojaDeLaExportacion,
   type RotulosDeLaExportacion,
@@ -103,8 +104,23 @@ export type {
   ErrorAlVerClienteParaVender,
 } from "./casos-de-uso/ver-cliente-para-vender";
 // T1b: la cobranza a cuenta del cliente y su saldo a favor (DEC-CCL-011 a 014).
-export { crearCasosDeCobranzaACuenta } from "./casos-de-uso/casos-de-cobranza-a-cuenta";
-export { DECLARACIONES_DE_COBRANZA_A_CUENTA } from "./casos-de-uso/declaraciones-de-cobranza-a-cuenta";
+export {
+  crearCasosDeCobranzaACuenta,
+  crearConsultasDeCobranzaACuenta,
+} from "./casos-de-uso/casos-de-cobranza-a-cuenta";
+export {
+  DECLARACIONES_DE_COBRANZA_A_CUENTA,
+  DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA,
+} from "./casos-de-uso/declaraciones-de-cobranza-a-cuenta";
+export type {
+  EntradaDePrevisualizarCobranzaACuenta,
+  ErrorAlPrevisualizarCobranzaACuenta,
+  VistaPreviaDeLaCobranza,
+} from "./casos-de-uso/previsualizar-cobranza-a-cuenta";
+export type {
+  ErrorAlVerSaldoAFavor,
+  SaldoAFavorDelCliente,
+} from "./casos-de-uso/saldo-a-favor-del-cliente";
 export type {
   EntradaDeCobrarACuenta,
   SalidaDeCobrarACuenta,

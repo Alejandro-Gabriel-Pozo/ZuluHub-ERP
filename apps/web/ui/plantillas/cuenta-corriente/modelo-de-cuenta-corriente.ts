@@ -49,7 +49,13 @@ export type FichaDeCuentaParaLaPantalla = Readonly<{
   disponible: Importe;
   movimientos: readonly Readonly<{
     fecha: string;
-    tipo: "VENTA_A_CUENTA" | "VENTA_ANULADA" | "COBRANZA" | "COBRANZA_ANULADA" | "OTRO";
+    tipo:
+      | "VENTA_A_CUENTA"
+      | "VENTA_ANULADA"
+      | "COBRANZA"
+      | "COBRANZA_ANULADA"
+      | "SALDO_A_FAVOR"
+      | "OTRO";
     vence: string | null;
     vencida: boolean;
     importe: Importe;
@@ -61,6 +67,10 @@ export type FichaDeCuentaParaLaPantalla = Readonly<{
       sucursal: string | null;
     }> | null;
     medioDePago: string | null;
+    /** Todos los medios de la cobranza, en orden (vacío si no es una cobranza). */
+    mediosDePago: readonly string[];
+    /** El movimiento nació de un cobro a cuenta, sin ticket (T1b). */
+    cobroACuenta: boolean;
   }>[];
 }>;
 
@@ -179,6 +189,10 @@ const medio = (tipo: string | null): string =>
     ? texto({}, CLAVE_DEL_MEDIO[tipo] as Parameters<typeof texto>[1])
     : SIN_DATO;
 
+/** Los medios de una cobranza: uno, su nombre; varios (T1b), «Efectivo + Transferencia» en el orden del cobro (forma aceptada por el orquestador, 14/12/2026); ninguno, «—». */
+const medios = (unico: string | null, todos: readonly string[]): string =>
+  todos.length > 1 ? todos.map((t) => medio(t)).join(" + ") : medio(unico ?? todos[0] ?? null);
+
 export type FichaArmada = Readonly<{
   /** El título de la pantalla: el nombre del cliente. */
   titulo: string;
@@ -214,19 +228,29 @@ export function armarLaFichaDeLaCuenta(
   ficha: FichaDeCuentaParaLaPantalla,
   t: TextosDeCuentaCorriente,
 ): FichaArmada {
-  const nombreDelMovimiento = (tipo: TipoDeMovimiento, tipoDeMedio: string | null): string => {
+  const nombreDelMovimiento = (
+    tipo: TipoDeMovimiento,
+    tipoDeMedio: string | null,
+    todos: readonly string[],
+  ): string => {
     if (tipo === "VENTA_A_CUENTA") return t.ventaACuenta;
     if (tipo === "VENTA_ANULADA") return t.ventaAnulada;
     if (tipo === "COBRANZA") {
-      return texto({}, "cuenta_corriente.movimiento.cobranza", { medio: medio(tipoDeMedio) });
+      return texto({}, "cuenta_corriente.movimiento.cobranza", {
+        medio: medios(tipoDeMedio, todos),
+      });
     }
+    if (tipo === "SALDO_A_FAVOR") return t.saldoAFavor;
     if (tipo === "COBRANZA_ANULADA") return t.anulacion;
     return SIN_DATO;
   };
-  const origenDelMovimiento = (
-    tipo: TipoDeMovimiento,
-    ticket: FichaDeCuentaParaLaPantalla["movimientos"][number]["ticket"],
-  ): string => {
+  const origenDelMovimiento = (m: FichaDeCuentaParaLaPantalla["movimientos"][number]): string => {
+    const { tipo, ticket } = m;
+    if (m.cobroACuenta) {
+      return texto({}, "cuenta_corriente.movimiento.origen_cobro_a_cuenta", {
+        fecha: formatearFecha(m.fecha),
+      });
+    }
     if (ticket === null) return SIN_DATO;
     const n = String(ticket.numero);
     if (tipo === "VENTA_A_CUENTA") {
@@ -272,8 +296,8 @@ export function armarLaFichaDeLaCuenta(
     movimientos: ficha.movimientos.map((m, i) => ({
       clave: `${i}-${m.fecha}`,
       fecha: formatearFecha(m.fecha),
-      movimiento: nombreDelMovimiento(m.tipo, m.medioDePago),
-      origen: origenDelMovimiento(m.tipo, m.ticket),
+      movimiento: nombreDelMovimiento(m.tipo, m.medioDePago, m.mediosDePago),
+      origen: origenDelMovimiento(m),
       vence: m.vence === null ? SIN_DATO : formatearFecha(m.vence),
       vencida: m.vencida ? t.vencida : null,
       importe: importe(m.importe),

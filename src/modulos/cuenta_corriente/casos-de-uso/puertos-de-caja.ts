@@ -12,6 +12,16 @@ export type CobroDeLaCobranza = Readonly<{
   medioDePagoId: string;
   cuentaDeCobroId: string | null;
   importe: ImporteJson;
+  /** Los datos que pide el medio (cupón, últimos 4, marca, cuotas, DNI): los valida Caja con las reglas de siempre. */
+  datos?:
+    | Readonly<{
+        cupon?: string | undefined;
+        ultimos4?: string | undefined;
+        marcaDeTarjetaId?: string | undefined;
+        cuotas?: number | undefined;
+        dni?: string | undefined;
+      }>
+    | undefined;
 }>;
 
 /** Los motivos de Caja que la cobranza distingue; el resto es `INGRESO_RECHAZADO` (el genérico). */

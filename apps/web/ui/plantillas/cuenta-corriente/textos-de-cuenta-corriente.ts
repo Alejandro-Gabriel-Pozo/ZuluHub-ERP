@@ -52,6 +52,8 @@ export type TextosDeCuentaCorriente = Readonly<{
   cancelar: string;
   exportar: string;
   cobrarUnTicket: string;
+  cobrarACuenta: string;
+  saldoAFavor: string;
 }>;
 
 export function textosDeCuentaCorriente(): TextosDeCuentaCorriente {
@@ -103,5 +105,7 @@ export function textosDeCuentaCorriente(): TextosDeCuentaCorriente {
     cancelar: texto({}, "catalogo.accion.cancelar"),
     exportar: texto({}, "compras.exportacion.exportar"),
     cobrarUnTicket: texto({}, "cuenta_corriente.cobro.boton_de_la_ficha"),
+    cobrarACuenta: texto({}, "cuenta_corriente.cobro_a_cuenta.titulo"),
+    saldoAFavor: texto({}, "compras.cuenta.saldo_a_favor"),
   };
 }

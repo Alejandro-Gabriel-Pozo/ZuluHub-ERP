@@ -1,5 +1,8 @@
 import type { ApoyoDeLaExportacion, MedioDeCobranza } from "../modulos/cuenta_corriente/publico";
-import { ORIGEN_DE_LA_COBRANZA_DE_VENTA } from "../modulos/cuenta_corriente/publico";
+import {
+  ORIGEN_DE_LA_COBRANZA_A_CUENTA,
+  ORIGEN_DE_LA_COBRANZA_DE_VENTA,
+} from "../modulos/cuenta_corriente/publico";
 import type { TxDeApp } from "./conexiones";
 
 /**
@@ -18,23 +21,34 @@ function comoPiezas(tx: object): PiezasDelApoyo {
   return tx as PiezasDelApoyo;
 }
 
+/** Los cobros de caja de esos orígenes, cada uno con su medio VIGENTE (el destino de su última corrección, si la hubo) y su importe, en el orden del cobro. */
+async function mediosVigentes(
+  tx: object,
+  empresa: Parameters<PiezasDelApoyo["cobros"]["deVariosOrigenes"]>[0],
+  tipo: string,
+  ids: readonly string[],
+): Promise<ReadonlyMap<string, readonly MedioDeCobranza[]>> {
+  const { cobros } = comoPiezas(tx);
+  const filas = await cobros.deVariosOrigenes(empresa, tipo, ids);
+  const porOrigen = new Map<string, MedioDeCobranza[]>();
+  for (const c of filas) {
+    const vigente = c.correcciones.at(-1)?.medioDespuesTipo ?? c.medioTipo;
+    const lista = porOrigen.get(c.origenId) ?? [];
+    lista.push({ orden: c.origenOrden, tipoDeMedio: vigente, importe: c.importe });
+    porOrigen.set(c.origenId, lista);
+  }
+  for (const lista of porOrigen.values()) lista.sort((a, b) => a.orden - b.orden);
+  return porOrigen;
+}
+
 export function crearApoyoDeLaExportacionDeCuentaCorriente(): ApoyoDeLaExportacion<object> {
   return {
-    async mediosDeCobranza(tx, empresa, cobranzaIds) {
-      const { cobros } = comoPiezas(tx);
-      const filas = await cobros.deVariosOrigenes(
-        empresa,
-        ORIGEN_DE_LA_COBRANZA_DE_VENTA,
-        cobranzaIds,
-      );
-      const porCobranza = new Map<string, MedioDeCobranza[]>();
-      for (const c of filas) {
-        const vigente = c.correcciones.at(-1)?.medioDespuesTipo ?? c.medioTipo;
-        const lista = porCobranza.get(c.origenId) ?? [];
-        lista.push({ orden: c.origenOrden, tipoDeMedio: vigente, importe: c.importe });
-        porCobranza.set(c.origenId, lista);
-      }
-      return porCobranza;
+    mediosDeCobranza(tx, empresa, cobranzaIds) {
+      return mediosVigentes(tx, empresa, ORIGEN_DE_LA_COBRANZA_DE_VENTA, cobranzaIds);
+    },
+    // T1b: el cobro a cuenta es un ingreso de dinero de Caja; sus asientos y sus cobros tienen el MISMO origen (`caja.movimiento_de_dinero`).
+    mediosDeLosCobrosACuenta(tx, empresa, ingresoIds) {
+      return mediosVigentes(tx, empresa, ORIGEN_DE_LA_COBRANZA_A_CUENTA, ingresoIds);
     },
     async ticketsDeLosMovimientos(tx, empresa, ticketIds, cobranzaIds) {
       const { ticketsParaCuentas } = comoPiezas(tx);

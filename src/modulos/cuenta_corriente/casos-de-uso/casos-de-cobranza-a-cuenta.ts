@@ -4,8 +4,13 @@ import {
   type DependenciasDeCobranzaACuenta,
   type TxDeCobranzaACuenta,
 } from "./cobranza-a-cuenta";
-import type { DECLARACIONES_DE_COBRANZA_A_CUENTA } from "./declaraciones-de-cobranza-a-cuenta";
+import type {
+  DECLARACIONES_DE_COBRANZA_A_CUENTA,
+  DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA,
+} from "./declaraciones-de-cobranza-a-cuenta";
+import { armarPrevisualizarCobranzaACuenta } from "./previsualizar-cobranza-a-cuenta";
 import { armarAplicarSaldoAFavor } from "./saldo-a-favor";
+import { armarSaldoAFavorDelCliente } from "./saldo-a-favor-del-cliente";
 
 /**
  * Los casos de uso de la cobranza a cuenta y del saldo a favor (T1b), listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que declara
@@ -20,4 +25,14 @@ export function crearCasosDeCobranzaACuenta<Tx extends TxDeCobranzaACuenta>(
     aplicarSaldoAFavor: armarAplicarSaldoAFavor(dependencias, "APLICAR"),
     deshacerAplicacionDeSaldoAFavor: armarAplicarSaldoAFavor(dependencias, "DESHACER"),
   } satisfies Record<keyof typeof DECLARACIONES_DE_COBRANZA_A_CUENTA, unknown>;
+}
+
+/** Las consultas de la hoja de cobro (T1b-2a): la vista previa del reparto y el saldo a favor, con las mismas dependencias. */
+export function crearConsultasDeCobranzaACuenta<Tx extends TxDeCobranzaACuenta>(
+  dependencias: DependenciasDeCobranzaACuenta<Tx>,
+) {
+  return {
+    previsualizarCobranzaACuenta: armarPrevisualizarCobranzaACuenta(dependencias),
+    saldoAFavorDelCliente: armarSaldoAFavorDelCliente(dependencias),
+  } satisfies Record<keyof typeof DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA, unknown>;
 }

@@ -12,6 +12,8 @@ const SUSPENDER = "apps/web/ui/plantillas/cuenta-corriente/FormularioDeSuspender
 const REACTIVAR = "apps/web/ui/plantillas/cuenta-corriente/FormularioDeReactivarCuenta.cliente.tsx";
 const COBRAR_A_CUENTA =
   "apps/web/ui/plantillas/cuenta-corriente/PantallaDeCobrarACuenta.cliente.tsx";
+const COBRANZA_A_CUENTA =
+  "apps/web/ui/plantillas/cuenta-corriente/PantallaDeCobranzaACuenta.cliente.tsx";
 const VENDER = "apps/web/ui/plantillas/cobrar/HojaDeVenderACuenta.cliente.tsx";
 const REQUIERE_CUENTA_CORRIENTE = {
   modulo: "cuenta_corriente",
@@ -92,9 +94,14 @@ export const DATOS_DE_CUENTA_CORRIENTE = {
       PROPOSITO_DE_COBRAR(
         "Caja abierta de la sucursal del ticket donde entra el cobro de un ticket a cuenta (pantalla «Cobrar un ticket a cuenta»), de entre las que tienen la sesión abierta hoy.",
       ),
+      {
+        para: "Caja abierta de la sucursal elegida donde entra una cobranza a cuenta sin ticket (pantalla «Cobrar a cuenta»), de entre las que tienen la sesión abierta hoy.",
+        fuente:
+          "Pedernal-docs/11-especificaciones/briefs/reservas/00-cadena-del-dinero-v3.md (revisión 3: todo cobro entra en el turno abierto de quien lo carga) y la maqueta T1b-2 «Cobrar a cuenta»; arquitectura/decisiones/registro/DEC-CCL-011.json",
+      },
     ],
-    consumidores: [COBRAR_A_CUENTA],
-    ponerPor: ["tickets.cobrar"],
+    consumidores: [COBRAR_A_CUENTA, COBRANZA_A_CUENTA],
+    ponerPor: ["tickets.cobrar", "cuenta_corriente.cobrar_a_cuenta"],
     requiere: { modulo: "caja", estadoDeEmpresa: ["ACTIVE"] },
   },
   "cliente-a-cuenta-de-la-venta": {
