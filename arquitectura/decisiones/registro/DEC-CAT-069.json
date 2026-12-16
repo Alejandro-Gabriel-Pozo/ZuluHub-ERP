@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-069",
+  "fecha": "2026-12-16",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "«Cómo se vende» en la ficha, solo fracciones: casillas ½ ¼ ⅛ bajo «Porciones», línea «Paso mínimo» y «Guardar»; ninguna marcada es por unidad. Sin selector Fracciones/Peso ni cuadro «Confirmar».",
+  "que_cambia": "Claves nuevas catalogo.forma.* (textos ya aprobados el 14/11, fila 117). Pendiente: el diseño más chico que la maqueta; volver a ella suma el selector y «Confirmar». Sin dinero ni permisos nuevos. Depende de DEC-0370.",
+  "donde": "apps/web/ui/plantillas/catalogo/FormaDeVentaDeLaFichaDeProducto.cliente.tsx; src/capacidades/vocabulario/textos-de-forma-de-venta.ts; Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md filas 52, 81, 117 y 122."
+}

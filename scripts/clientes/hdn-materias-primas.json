@@ -1,0 +1,2027 @@
+{
+  "productos": [
+    {
+      "n": 1,
+      "nombre": "Aceite de oliva arbequina",
+      "rubro": "Aceites y grasas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Volumen",
+      "unidadBase": "LITRO",
+      "variantes": [
+        {
+          "original": "ACEITE DE OLIVA ARBEQUINA",
+          "compra": "Botella (500 ml)",
+          "conteo": "Botella (Unidad)",
+          "factor": "1 Botella = 0.5 L"
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "nombre": "Aceite de oliva arbosana",
+      "rubro": "Aceites y grasas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Volumen",
+      "unidadBase": "LITRO",
+      "variantes": [
+        {
+          "original": "ACEITE DE OLIVA ARBOSANA",
+          "compra": "Botella (500 ml)",
+          "conteo": "Botella (Unidad)",
+          "factor": "1 Botella = 0.5 L"
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "nombre": "Aceite de oliva picual",
+      "rubro": "Aceites y grasas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Volumen",
+      "unidadBase": "LITRO",
+      "variantes": [
+        {
+          "original": "ACEITE DE OLIVA PICUAL",
+          "compra": "Botella (500 ml)",
+          "conteo": "Botella (Unidad)",
+          "factor": "1 Botella = 0.5 L"
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "nombre": "Aceite",
+      "rubro": "Aceites y grasas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Volumen",
+      "unidadBase": "LITRO",
+      "variantes": [
+        {
+          "original": "ACEITE NATURA X 3 L",
+          "compra": "Bidón (3 L)",
+          "conteo": "Bidón (Unidad)",
+          "factor": "1 Bidón = 3 L"
+        },
+        {
+          "original": "ACEITE NATURA X 5LT",
+          "compra": "Bidón (5 L)",
+          "conteo": "Bidón (Unidad)",
+          "factor": "1 Bidón = 5 L"
+        },
+        {
+          "original": "ACEITE NATURA X 900",
+          "compra": "Botella (900 ml)",
+          "conteo": "Botella (Unidad)",
+          "factor": "1 Botella = 0.9 L"
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "nombre": "Grasa",
+      "rubro": "Aceites y grasas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "GRASA",
+          "compra": "Caja / Bloque (10 kg)",
+          "conteo": "Kg",
+          "factor": "1 Caja = 10 kg"
+        }
+      ]
+    },
+    {
+      "n": 11,
+      "nombre": "Margarina",
+      "rubro": "Aceites y grasas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "MARGARINA DANICA",
+          "compra": "Pan (500g)",
+          "conteo": "Pan / Unidad (500g)",
+          "factor": "1 Pan = 0.5 kg"
+        }
+      ]
+    },
+    {
+      "n": 12,
+      "nombre": "Almidón de maíz",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "ALMIDON DE MAIZ",
+          "compra": "Bolsa / Paquete (220g / 1 kg)",
+          "conteo": "Paquete / Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 13,
+      "nombre": "Amapola",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "AMAPOLA",
+          "compra": "Bolsa (1 kg)",
+          "conteo": "Gramo / Kg",
+          "factor": "1 Bolsa = 1000 g"
+        }
+      ]
+    },
+    {
+      "n": 14,
+      "nombre": "Arroz",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "ARROZ",
+          "compra": "Fardo (10x1 kg)",
+          "conteo": "Bolsa (1 kg)",
+          "factor": "1 Fardo = 10 Bolsas"
+        }
+      ]
+    },
+    {
+      "n": 15,
+      "nombre": "Azúcar",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "AZUCAR",
+          "compra": "Fardo (10x1 kg)",
+          "conteo": "Bolsa (1 kg)",
+          "factor": "1 Fardo = 10 Bolsas"
+        }
+      ]
+    },
+    {
+      "n": 16,
+      "nombre": "Azúcar impalpable",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "AZUCAR IMPALPABLE",
+          "compra": "Paquete (1 kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 20,
+      "nombre": "Chips de chocolate",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "CHIPS DE COCOLATE",
+          "compra": "Bolsa (1 kg)",
+          "conteo": "Gramo / Kg",
+          "factor": "1 Bolsa = 1000 g"
+        }
+      ]
+    },
+    {
+      "n": 21,
+      "nombre": "Chocolate blanco repostero",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "CHOCOLATE BLANCO REPOSTERO",
+          "compra": "Tableta (150g)",
+          "conteo": "Tableta (Unidad)",
+          "factor": "1 Tableta = 150 g"
+        }
+      ]
+    },
+    {
+      "n": 22,
+      "nombre": "Chocolate negro repostero",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "CHOCOLATE NEGRO REPOSTERO",
+          "compra": "Tableta (150g)",
+          "conteo": "Tableta (Unidad)",
+          "factor": "1 Tableta = 150 g"
+        }
+      ]
+    },
+    {
+      "n": 23,
+      "nombre": "Chocolate para taza",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "CHOCOLATE PARA TAZA",
+          "compra": "Tableta (100g)",
+          "conteo": "Tableta (Unidad)",
+          "factor": "1 Tableta = 100 g"
+        }
+      ]
+    },
+    {
+      "n": 25,
+      "nombre": "Coco rallado",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "COCO RALLADO",
+          "compra": "Bolsa (1 kg)",
+          "conteo": "Gramo / Kg",
+          "factor": "1 Bolsa = 1000 g"
+        }
+      ]
+    },
+    {
+      "n": 26,
+      "nombre": "Esencia de vainilla",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Volumen",
+      "unidadBase": "LITRO",
+      "variantes": [
+        {
+          "original": "ESENCIA DE VAINILLA",
+          "compra": "Botella (1 L)",
+          "conteo": "Botella (Unidad)",
+          "factor": "1 Botella = 1 L"
+        }
+      ]
+    },
+    {
+      "n": 27,
+      "nombre": "Fideos",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "FIDEOS DON VICENTE",
+          "compra": "Caja x 12 u (500g)",
+          "conteo": "Paquete (500g)",
+          "factor": "1 Paquete = 0.5 kg"
+        }
+      ]
+    },
+    {
+      "n": 29,
+      "nombre": "Gelatina sin sabor",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "GELATINA SIN SABOR",
+          "compra": "Caja x 5 sobres (10g c/u)",
+          "conteo": "Sobre / Caja",
+          "factor": "1 Caja = 5 Sobres"
+        }
+      ]
+    },
+    {
+      "n": 33,
+      "nombre": "Harina integral",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "HARINA INTEGRAL",
+          "compra": "Bolsa (5 kg / 25 kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 34,
+      "nombre": "Harina leudante",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "HARINA LEUDANTE",
+          "compra": "Fardo (10x1 kg)",
+          "conteo": "Paquete (1 kg)",
+          "factor": "1 Fardo = 10 Paquetes"
+        }
+      ]
+    },
+    {
+      "n": 35,
+      "nombre": "Harina premezcla sin TACC",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "HARINA PREMEZCLA SIN TACC",
+          "compra": "Paquete (1 kg)",
+          "conteo": "Paquete (1 kg)",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 36,
+      "nombre": "Levadura",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "LEVADURA",
+          "compra": "Bloque (500g)",
+          "conteo": "Bloque / Gramo",
+          "factor": "1 Bloque = 500 g"
+        }
+      ]
+    },
+    {
+      "n": 37,
+      "nombre": "Membrillo",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "MEMBRILLO",
+          "compra": "Lata / Cajón (5 kg)",
+          "conteo": "Kg / Lata",
+          "factor": "1 Lata = 5 kg"
+        }
+      ]
+    },
+    {
+      "n": 38,
+      "nombre": "Ñaco",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "ÑACO",
+          "compra": "Bolsa (1 kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 39,
+      "nombre": "Pan rallado",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "PAN RALLADO",
+          "compra": "Bolsa (5 kg / 10 kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 41,
+      "nombre": "Polvo de hornear",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "POLVO DE HORNEAR",
+          "compra": "Pote (1 kg)",
+          "conteo": "Gramo / Kg",
+          "factor": "1 Pote = 1000 g"
+        }
+      ]
+    },
+    {
+      "n": 42,
+      "nombre": "Rebozador sin TACC",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "REBOZADOR SIN TACC",
+          "compra": "Paquete (500g)",
+          "conteo": "Paquete (Unidad)",
+          "factor": "1 a 1 (Paquete)"
+        }
+      ]
+    },
+    {
+      "n": 43,
+      "nombre": "Bife",
+      "rubro": "Carnes, aves y pescados",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "BIFE",
+          "compra": "Pieza al vacío (Kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 44,
+      "nombre": "Bife de chorizo",
+      "rubro": "Carnes, aves y pescados",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "BIFE DE CHORIZO",
+          "compra": "Pieza entera (Kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 45,
+      "nombre": "Bondiola",
+      "rubro": "Carnes, aves y pescados",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "BONDIOLA",
+          "compra": "Pieza (Kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 48,
+      "nombre": "Carne picada",
+      "rubro": "Carnes, aves y pescados",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "CARNE PICADA (KG)",
+          "compra": "Bolsa al vacío (Kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        },
+        {
+          "original": "CARNE PICADA (KG)",
+          "compra": "Bolsa al vacío (Kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 51,
+      "nombre": "Chorizo carne vacuna",
+      "rubro": "Carnes, aves y pescados",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "CHORIZO CARNE VACUNA",
+          "compra": "Kg / Ristra",
+          "conteo": "Kg / Unidad",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 52,
+      "nombre": "Chorizo colorado",
+      "rubro": "Carnes, aves y pescados",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "CHORIZO COLORADO",
+          "compra": "Kg / Ristra",
+          "conteo": "Kg / Unidad",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 54,
+      "nombre": "Filet de pechuga",
+      "rubro": "Carnes, aves y pescados",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "FILET DE PECHUGA",
+          "compra": "Caja (20 kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 55,
+      "nombre": "Longaniza",
+      "rubro": "Carnes, aves y pescados",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "LONGANIZA",
+          "compra": "Tira / Pieza (Kg)",
+          "conteo": "Kg / Unidad",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 56,
+      "nombre": "Nalga",
+      "rubro": "Carnes, aves y pescados",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "NALGA",
+          "compra": "Pieza entera (Kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 57,
+      "nombre": "Pata de cerdo",
+      "rubro": "Carnes, aves y pescados",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "PATA DE CERDO",
+          "compra": "Pieza entera (Kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 58,
+      "nombre": "Pata muslo",
+      "rubro": "Carnes, aves y pescados",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "PATA MUSLO",
+          "compra": "Caja (15-20 kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 59,
+      "nombre": "Pechuga de pollo",
+      "rubro": "Carnes, aves y pescados",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "PECHUGA POLLO",
+          "compra": "Caja (20 kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 60,
+      "nombre": "Pollo entero",
+      "rubro": "Carnes, aves y pescados",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "POLLO ENTERO",
+          "compra": "Cajón (aprox. 20 kg / 8 u)",
+          "conteo": "Unidad / Kg",
+          "factor": "1 Pollo = 2.2-2.5 kg"
+        }
+      ]
+    },
+    {
+      "n": 62,
+      "nombre": "Trucha",
+      "rubro": "Carnes, aves y pescados",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "TRUCHA CEDISUR",
+          "compra": "Caja / Piezas al vacío (Kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        },
+        {
+          "original": "TRUCHA NAHUEVE",
+          "compra": "Pieza fresca (Kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 65,
+      "nombre": "Arvejas en lata",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "ARVEJAS",
+          "compra": "Caja x 24 latas (300g)",
+          "conteo": "Lata (Unidad)",
+          "factor": "1 Caja = 24 Latas"
+        }
+      ]
+    },
+    {
+      "n": 66,
+      "nombre": "Atún en lata",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "ATUN EN LATA",
+          "compra": "Caja x 24 latas (170g)",
+          "conteo": "Lata (Unidad)",
+          "factor": "1 Caja = 24 Latas"
+        }
+      ]
+    },
+    {
+      "n": 72,
+      "nombre": "Chimichurri",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Volumen",
+      "unidadBase": "LITRO",
+      "variantes": [
+        {
+          "original": "CHIMICHURRI",
+          "compra": "Botella / Pote (1 L)",
+          "conteo": "Botella / Litro",
+          "factor": "1 a 1 (Litro)"
+        }
+      ]
+    },
+    {
+      "n": 75,
+      "nombre": "Cóctel en lata",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "COCTEL EN LATA",
+          "compra": "Caja x 12 latas (820g)",
+          "conteo": "Lata (Unidad)",
+          "factor": "1 Caja = 12 Latas"
+        }
+      ]
+    },
+    {
+      "n": 76,
+      "nombre": "Comino",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "COMINO",
+          "compra": "Bolsa (1 kg)",
+          "conteo": "Gramo / Kg",
+          "factor": "1 Bolsa = 1000 g"
+        }
+      ]
+    },
+    {
+      "n": 77,
+      "nombre": "Durazno en lata",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "DURAZNO EN LATA",
+          "compra": "Caja x 12 latas (820g)",
+          "conteo": "Lata (Unidad)",
+          "factor": "1 Caja = 12 Latas"
+        }
+      ]
+    },
+    {
+      "n": 78,
+      "nombre": "Garbanzo en lata",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "GARBANZO EN LATA",
+          "compra": "Caja x 24 latas (300g)",
+          "conteo": "Lata (Unidad)",
+          "factor": "1 Caja = 24 Latas"
+        }
+      ]
+    },
+    {
+      "n": 79,
+      "nombre": "Jugo de limón",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Volumen",
+      "unidadBase": "LITRO",
+      "variantes": [
+        {
+          "original": "JUGO DE LIMON",
+          "compra": "Botella (1 L)",
+          "conteo": "Botella (Unidad)",
+          "factor": "1 Botella = 1 L"
+        }
+      ]
+    },
+    {
+      "n": 80,
+      "nombre": "Ketchup ahumado",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "KETCHUP AHUMADO",
+          "compra": "Botella (500 ml / 1 L)",
+          "conteo": "Botella (Unidad)",
+          "factor": "1 a 1 (Botella)"
+        }
+      ]
+    },
+    {
+      "n": 81,
+      "nombre": "Laurel",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "LAUREL",
+          "compra": "Bolsa (250g / 500g)",
+          "conteo": "Gramo / Bolsa",
+          "factor": "1 a 1 (Bolsa)"
+        }
+      ]
+    },
+    {
+      "n": 82,
+      "nombre": "Lentejas en lata",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "LENTEJAS EN LATA",
+          "compra": "Caja x 24 latas (300g)",
+          "conteo": "Lata (Unidad)",
+          "factor": "1 Caja = 24 Latas"
+        }
+      ]
+    },
+    {
+      "n": 83,
+      "nombre": "Mayonesa",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "MAYONESA",
+          "compra": "Balde (3 kg) / Sachet (1 kg)",
+          "conteo": "Kg / Unidad",
+          "factor": "1 Balde = 3 kg"
+        }
+      ]
+    },
+    {
+      "n": 84,
+      "nombre": "Morrones en lata",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "MORRONES EN LATA",
+          "compra": "Caja x 12 latas (800g)",
+          "conteo": "Lata (Unidad)",
+          "factor": "1 Caja = 12 Latas"
+        }
+      ]
+    },
+    {
+      "n": 85,
+      "nombre": "Mostaza",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "MOSTAZA",
+          "compra": "Pote / Pomo (1 kg / 3 kg)",
+          "conteo": "Kg / Unidad",
+          "factor": "1 a 1 (Envase)"
+        }
+      ]
+    },
+    {
+      "n": 86,
+      "nombre": "Orégano",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "OREGANO",
+          "compra": "Bolsa (1 kg)",
+          "conteo": "Gramo / Kg",
+          "factor": "1 Bolsa = 1000 g"
+        }
+      ]
+    },
+    {
+      "n": 87,
+      "nombre": "Pimentón",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "PIMENTON",
+          "compra": "Bolsa (1 kg)",
+          "conteo": "Gramo / Kg",
+          "factor": "1 Bolsa = 1000 g"
+        }
+      ]
+    },
+    {
+      "n": 88,
+      "nombre": "Pimienta blanca",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "PIMIENTA BLANCA",
+          "compra": "Bolsa (1 kg)",
+          "conteo": "Gramo / Kg",
+          "factor": "1 Bolsa = 1000 g"
+        }
+      ]
+    },
+    {
+      "n": 89,
+      "nombre": "Provenzal",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "PROVENZAL",
+          "compra": "Bolsa (1 kg)",
+          "conteo": "Gramo / Kg",
+          "factor": "1 Bolsa = 1000 g"
+        }
+      ]
+    },
+    {
+      "n": 90,
+      "nombre": "Puré de tomate",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "PURE DE TOMATE",
+          "compra": "Caja x 12 tetra/latas (520g)",
+          "conteo": "Brick / Lata (Unidad)",
+          "factor": "1 Caja = 12 Bricks"
+        }
+      ]
+    },
+    {
+      "n": 91,
+      "nombre": "Sal fina",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "SAL FINA",
+          "compra": "Fardo (10x1 kg) / Paquete",
+          "conteo": "Paquete (1 kg)",
+          "factor": "1 Fardo = 10 Paquetes"
+        }
+      ]
+    },
+    {
+      "n": 92,
+      "nombre": "Sal gruesa",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "SAL GRUESA",
+          "compra": "Fardo (10x1 kg) / Bolsa 5 kg",
+          "conteo": "Paquete (1 kg)",
+          "factor": "1 Fardo = 10 Paquetes"
+        }
+      ]
+    },
+    {
+      "n": 93,
+      "nombre": "Sal parrillera",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "SAL PARRILLERA",
+          "compra": "Bolsa / Paquete (1 kg / 5 kg)",
+          "conteo": "Kg / Paquete",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 94,
+      "nombre": "Salsa de soja",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Volumen",
+      "unidadBase": "LITRO",
+      "variantes": [
+        {
+          "original": "SALSA DE SOJA",
+          "compra": "Botella (500 ml / 1 L)",
+          "conteo": "Botella (Unidad)",
+          "factor": "1 Botella = 1 L"
+        }
+      ]
+    },
+    {
+      "n": 96,
+      "nombre": "Tomate triturado",
+      "rubro": "Condimentos, conservas y salsas base",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "TOMATE TRITURADO",
+          "compra": "Botella / Lata (8 L / 1 kg)",
+          "conteo": "Botella / Lata (Unidad)",
+          "factor": "1 a 1 (Envase)"
+        }
+      ]
+    },
+    {
+      "n": 99,
+      "nombre": "Papas fritas",
+      "rubro": "Congelados",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "BOLSA PAPAS FRITAS",
+          "compra": "Bolsa (2.5 kg) / Caja 10 kg",
+          "conteo": "Bolsa (2.5 kg)",
+          "factor": "1 Caja = 4 Bolsas"
+        }
+      ]
+    },
+    {
+      "n": 103,
+      "nombre": "Dulce de leche clásico",
+      "rubro": "Dulces y mieles",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "DULCES DE LECHE CLASICO",
+          "compra": "Caja x 12 potes (400g)",
+          "conteo": "Pote (400g)",
+          "factor": "1 Pote = 0.4 kg"
+        }
+      ]
+    },
+    {
+      "n": 104,
+      "nombre": "Dulce de leche repostero",
+      "rubro": "Dulces y mieles",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "DULCE DE LECHE REPOSTERO",
+          "compra": "Pote 400g / Balde 10 kg",
+          "conteo": "Pote / Balde",
+          "factor": "1 Pote = 0.4 kg"
+        }
+      ]
+    },
+    {
+      "n": 109,
+      "nombre": "Jamón cocido",
+      "rubro": "Fiambres y embutidos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "JAMON COCIDO",
+          "compra": "Pieza entera (Kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 110,
+      "nombre": "Panceta ahumada",
+      "rubro": "Fiambres y embutidos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "PANCETA AHUMADA",
+          "compra": "Trozo / Pieza (Kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 111,
+      "nombre": "Panceta salada",
+      "rubro": "Fiambres y embutidos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "PANCETA SALADA",
+          "compra": "Pieza (Kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 112,
+      "nombre": "Picadillo",
+      "rubro": "Fiambres y embutidos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "PICADILLO",
+          "compra": "Caja x 24 latas (90g)",
+          "conteo": "Lata (Unidad)",
+          "factor": "1 Caja = 24 Latas"
+        }
+      ]
+    },
+    {
+      "n": 113,
+      "nombre": "Salame Milán",
+      "rubro": "Fiambres y embutidos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "SALAME MILAN",
+          "compra": "Pieza (Kg)",
+          "conteo": "Kg / Pieza",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 114,
+      "nombre": "Arándanos",
+      "rubro": "Frutas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "ARANDANOS",
+          "compra": "Caja x 12 bandejas (125g)",
+          "conteo": "Bandeja / Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 118,
+      "nombre": "Frutillas",
+      "rubro": "Frutas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "FRUTILLAS",
+          "compra": "Cajón / Bandeja (Kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 120,
+      "nombre": "Kiwi",
+      "rubro": "Frutas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "KIWI",
+          "compra": "Cajón / Kg",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 121,
+      "nombre": "Limón",
+      "rubro": "Frutas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "LIMON",
+          "compra": "Cajón (18 kg) / Bolsa",
+          "conteo": "Kg",
+          "factor": "1 Cajón = 18 kg"
+        }
+      ]
+    },
+    {
+      "n": 122,
+      "nombre": "Manzana",
+      "rubro": "Frutas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "MANZANA",
+          "compra": "Cajón (18-20 kg)",
+          "conteo": "Kg",
+          "factor": "1 Cajón = 20 kg"
+        }
+      ]
+    },
+    {
+      "n": 125,
+      "nombre": "Palta",
+      "rubro": "Frutas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "PALTA",
+          "compra": "Cajón / Kg",
+          "conteo": "Kg / Unidad",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 126,
+      "nombre": "Pera",
+      "rubro": "Frutas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "PERA",
+          "compra": "Cajón (18 kg)",
+          "conteo": "Kg",
+          "factor": "1 Cajón = 18 kg"
+        }
+      ]
+    },
+    {
+      "n": 129,
+      "nombre": "Nuez",
+      "rubro": "Frutos secos y semillas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "NUEZ",
+          "compra": "Bolsa (1 kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 131,
+      "nombre": "Semillas de sésamo",
+      "rubro": "Frutos secos y semillas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "SEMILLAS DE SESAMO",
+          "compra": "Bolsa (1 kg)",
+          "conteo": "Gramo / Kg",
+          "factor": "1 Bolsa = 1000 g"
+        }
+      ]
+    },
+    {
+      "n": 139,
+      "nombre": "Mate cocido",
+      "rubro": "Infusiones y café",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "MATE COCIDO",
+          "compra": "Caja x 50 saquitos",
+          "conteo": "Saquito / Caja",
+          "factor": "1 Caja = 50 Saquitos"
+        }
+      ]
+    },
+    {
+      "n": 140,
+      "nombre": "Té",
+      "rubro": "Infusiones y café",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "TÉ",
+          "compra": "Caja x 50 saquitos",
+          "conteo": "Saquito / Caja",
+          "factor": "1 Caja = 50 Saquitos"
+        }
+      ]
+    },
+    {
+      "n": 141,
+      "nombre": "Té de manzanilla",
+      "rubro": "Infusiones y café",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "TÉ DE MANZANILLA",
+          "compra": "Caja x 25 saquitos",
+          "conteo": "Saquito / Caja",
+          "factor": "1 Caja = 25 Saquitos"
+        }
+      ]
+    },
+    {
+      "n": 142,
+      "nombre": "Té digestivo",
+      "rubro": "Infusiones y café",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "TÉ DIGESTIVO",
+          "compra": "Caja x 25 saquitos",
+          "conteo": "Saquito / Caja",
+          "factor": "1 Caja = 25 Saquitos"
+        }
+      ]
+    },
+    {
+      "n": 143,
+      "nombre": "Té mezcla de hierba",
+      "rubro": "Infusiones y café",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "TÉ MEZCLA DE HIERBA",
+          "compra": "Caja x 25 saquitos",
+          "conteo": "Saquito / Caja",
+          "factor": "1 Caja = 25 Saquitos"
+        }
+      ]
+    },
+    {
+      "n": 145,
+      "nombre": "Yerba",
+      "rubro": "Infusiones y café",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "YERBA",
+          "compra": "Paquete (1 kg / 500g)",
+          "conteo": "Paquete (1 kg)",
+          "factor": "1 a 1 (Paquete)"
+        }
+      ]
+    },
+    {
+      "n": 146,
+      "nombre": "Crema chantilly",
+      "rubro": "Lácteos y huevos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "CREMA CHANTILLY",
+          "compra": "Pote / Spray (500g)",
+          "conteo": "Unidad",
+          "factor": "1 a 1 (Unidad)"
+        }
+      ]
+    },
+    {
+      "n": 147,
+      "nombre": "Crema de leche",
+      "rubro": "Lácteos y huevos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Volumen",
+      "unidadBase": "LITRO",
+      "variantes": [
+        {
+          "original": "CREMA DE LECHE 5LTS",
+          "compra": "Bidón (5 L)",
+          "conteo": "Bidón / Litro",
+          "factor": "1 Bidón = 5 L"
+        },
+        {
+          "original": "CREMA DE LECHE X 200ML",
+          "compra": "Pote (200 ml)",
+          "conteo": "Pote (Unidad)",
+          "factor": "1 Pote = 0.2 L"
+        }
+      ]
+    },
+    {
+      "n": 148,
+      "nombre": "Huevos",
+      "rubro": "Lácteos y huevos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "HUEVOS",
+          "compra": "Cajón (360 u) / Maple (30 u)",
+          "conteo": "Maple / Unidad",
+          "factor": "1 Maple = 30 Huevos"
+        }
+      ]
+    },
+    {
+      "n": 149,
+      "nombre": "Leche en polvo",
+      "rubro": "Lácteos y huevos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "LECHE EN POLVO",
+          "compra": "Paquete (800g / 1 kg)",
+          "conteo": "Paquete / Kg",
+          "factor": "1 Paquete = 0.8 kg"
+        }
+      ]
+    },
+    {
+      "n": 150,
+      "nombre": "Leche líquida",
+      "rubro": "Lácteos y huevos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Volumen",
+      "unidadBase": "LITRO",
+      "variantes": [
+        {
+          "original": "LECHE LIQUIDA",
+          "compra": "Caja / Sachet (1 L)",
+          "conteo": "Litro / Envase",
+          "factor": "1 a 1 (Litro)"
+        }
+      ]
+    },
+    {
+      "n": 151,
+      "nombre": "Leche sin lactosa",
+      "rubro": "Lácteos y huevos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Volumen",
+      "unidadBase": "LITRO",
+      "variantes": [
+        {
+          "original": "LECHE SIN LACTOSA",
+          "compra": "Caja / Tetra (1 L)",
+          "conteo": "Litro (Unidad)",
+          "factor": "1 a 1 (Litro)"
+        }
+      ]
+    },
+    {
+      "n": 153,
+      "nombre": "Queso azul",
+      "rubro": "Lácteos y huevos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "QUESO AZUL",
+          "compra": "Horma (aprox. 2.5 kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 154,
+      "nombre": "Queso barra",
+      "rubro": "Lácteos y huevos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "QUESO BARRA",
+          "compra": "Barra (aprox. 3.5 kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 155,
+      "nombre": "Queso crema",
+      "rubro": "Lácteos y huevos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "QUESO CREMA",
+          "compra": "Balde (3-5 kg) / Pote",
+          "conteo": "Kg / Pote",
+          "factor": "1 Balde = 3 kg"
+        }
+      ]
+    },
+    {
+      "n": 157,
+      "nombre": "Queso Pategras",
+      "rubro": "Lácteos y huevos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "QUESO PATEGRAS",
+          "compra": "Horma (aprox. 4 kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 158,
+      "nombre": "Queso untable",
+      "rubro": "Lácteos y huevos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "QUESO UNTABLE",
+          "compra": "Pote (300g / 1 kg)",
+          "conteo": "Pote (Unidad)",
+          "factor": "1 a 1 (Pote)"
+        }
+      ]
+    },
+    {
+      "n": 159,
+      "nombre": "Ricota",
+      "rubro": "Lácteos y huevos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "RICOTA",
+          "compra": "Pote / Horma (Kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 160,
+      "nombre": "Sardo",
+      "rubro": "Lácteos y huevos",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "SARDO",
+          "compra": "Horma (aprox. 3.5 kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 162,
+      "nombre": "Base de tarta",
+      "rubro": "Panificados y masas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "BASE DE TARTA",
+          "compra": "Paquete x 2 discos",
+          "conteo": "Paquete / Disco",
+          "factor": "1 Paquete = 2 Discos"
+        }
+      ]
+    },
+    {
+      "n": 169,
+      "nombre": "Pan de cena",
+      "rubro": "Panificados y masas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "PAN DE CENA",
+          "compra": "Bolsa x 50 u / Docena",
+          "conteo": "Unidad",
+          "factor": "1 Bolsa = 50 Unidades"
+        }
+      ]
+    },
+    {
+      "n": 173,
+      "nombre": "Pan hamburguesa XXL",
+      "rubro": "Panificados y masas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "PAN HAMBURGUESA XXL",
+          "compra": "Paquete x 4 u",
+          "conteo": "Unidad / Paquete",
+          "factor": "1 Paquete = 4 Unidades"
+        }
+      ]
+    },
+    {
+      "n": 208,
+      "nombre": "Pan de molde",
+      "rubro": "Panificados y masas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "PAN DE MOLDE",
+          "compra": "Paquete grande",
+          "conteo": "Paquete (Unidad)",
+          "factor": "1 a 1 (Paquete)"
+        }
+      ]
+    },
+    {
+      "n": 174,
+      "nombre": "Pan de molde integral",
+      "rubro": "Panificados y masas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "PAN DE MOLDE INTEGRAL",
+          "compra": "Paquete grande",
+          "conteo": "Paquete (Unidad)",
+          "factor": "1 a 1 (Paquete)"
+        }
+      ]
+    },
+    {
+      "n": 175,
+      "nombre": "Pan miga",
+      "rubro": "Panificados y masas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Unidad / Envase",
+      "unidadBase": "UNIDAD",
+      "variantes": [
+        {
+          "original": "PAN MIGA",
+          "compra": "Paquete x planchas (1 kg)",
+          "conteo": "Plancha / Paquete",
+          "factor": "1 a 1 (Paquete)"
+        }
+      ]
+    },
+    {
+      "n": 190,
+      "nombre": "Acelga",
+      "rubro": "Verduras y hortalizas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "ACELGA",
+          "compra": "Atado / Cajón",
+          "conteo": "Atado / Kg",
+          "factor": "1 Atado = 0.8-1 kg"
+        }
+      ]
+    },
+    {
+      "n": 191,
+      "nombre": "Ajo fraccionado",
+      "rubro": "Verduras y hortalizas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "AJO FRACCIONADO",
+          "compra": "Ristra / Cabeza / Pote",
+          "conteo": "Kg / Cabeza",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 192,
+      "nombre": "Batata",
+      "rubro": "Verduras y hortalizas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "BATATA",
+          "compra": "Bolsa (18-20 kg)",
+          "conteo": "Kg",
+          "factor": "1 Bolsa = 20 kg"
+        }
+      ]
+    },
+    {
+      "n": 193,
+      "nombre": "Berenjena",
+      "rubro": "Verduras y hortalizas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "BERENJENA",
+          "compra": "Cajón (12-15 kg)",
+          "conteo": "Kg",
+          "factor": "1 Cajón = 15 kg"
+        }
+      ]
+    },
+    {
+      "n": 194,
+      "nombre": "Cebolla",
+      "rubro": "Verduras y hortalizas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "CEBOLLA",
+          "compra": "Bolsa (20-22 kg)",
+          "conteo": "Kg",
+          "factor": "1 Bolsa = 20 kg"
+        }
+      ]
+    },
+    {
+      "n": 195,
+      "nombre": "Cebolla de verdeo",
+      "rubro": "Verduras y hortalizas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "CEBOLLA DE VERDEO",
+          "compra": "Atado (Kg)",
+          "conteo": "Atado / Kg",
+          "factor": "1 Atado = 0.5-0.7 kg"
+        }
+      ]
+    },
+    {
+      "n": 196,
+      "nombre": "Cebolla seca",
+      "rubro": "Verduras y hortalizas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "CEBOLLA SECA",
+          "compra": "Bolsa (1 kg)",
+          "conteo": "Gramo / Kg",
+          "factor": "1 Bolsa = 1000 g"
+        }
+      ]
+    },
+    {
+      "n": 197,
+      "nombre": "Cilantro",
+      "rubro": "Verduras y hortalizas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "CILANTRO",
+          "compra": "Atado fresco",
+          "conteo": "Atado / Gramo",
+          "factor": "1 Atado = 100-150 g"
+        }
+      ]
+    },
+    {
+      "n": 198,
+      "nombre": "Lechuga",
+      "rubro": "Verduras y hortalizas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "LECHUGA",
+          "compra": "Jaula / Cajón (10-12 kg)",
+          "conteo": "Kg / Planta",
+          "factor": "1 Cajón = 10 kg"
+        }
+      ]
+    },
+    {
+      "n": 199,
+      "nombre": "Morrón rojo",
+      "rubro": "Verduras y hortalizas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "MORRÓN ROJO",
+          "compra": "Cajón (10-12 kg)",
+          "conteo": "Kg",
+          "factor": "1 Cajón = 12 kg"
+        }
+      ]
+    },
+    {
+      "n": 200,
+      "nombre": "Morrón verde",
+      "rubro": "Verduras y hortalizas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "MORRÓN VERDE",
+          "compra": "Cajón (10-12 kg)",
+          "conteo": "Kg",
+          "factor": "1 Cajón = 12 kg"
+        }
+      ]
+    },
+    {
+      "n": 202,
+      "nombre": "Perejil",
+      "rubro": "Verduras y hortalizas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "PEREJIL",
+          "compra": "Atado fresco",
+          "conteo": "Atado / Gramo",
+          "factor": "1 Atado = 150-200 g"
+        }
+      ]
+    },
+    {
+      "n": 203,
+      "nombre": "Tomate redondo",
+      "rubro": "Verduras y hortalizas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "TOMATE REDONDO",
+          "compra": "Cajón (18-20 kg)",
+          "conteo": "Kg",
+          "factor": "1 Cajón = 20 kg"
+        }
+      ]
+    },
+    {
+      "n": 204,
+      "nombre": "Zanahoria",
+      "rubro": "Verduras y hortalizas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "ZANAHORIA",
+          "compra": "Bolsa (18-20 kg)",
+          "conteo": "Kg",
+          "factor": "1 Bolsa = 20 kg"
+        }
+      ]
+    },
+    {
+      "n": 206,
+      "nombre": "Zapallo inglés",
+      "rubro": "Verduras y hortalizas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "ZAPALLO INGLÉS",
+          "compra": "Cajón / Unidad (Kg)",
+          "conteo": "Kg",
+          "factor": "1 a 1 (Kg)"
+        }
+      ]
+    },
+    {
+      "n": 207,
+      "nombre": "Zapallo italiano",
+      "rubro": "Verduras y hortalizas",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": [
+        {
+          "original": "ZAPALLO ITALIANO",
+          "compra": "Cajón (15 kg)",
+          "conteo": "Kg",
+          "factor": "1 Cajón = 15 kg"
+        }
+      ]
+    },
+    {
+      "n": 205,
+      "nombre": "Lentejas",
+      "rubro": "Almacén seco y repostería",
+      "clase": "MATERIA_PRIMA",
+      "tipoDeControl": "Peso",
+      "unidadBase": "KILOGRAMO",
+      "variantes": []
+    }
+  ]
+}
