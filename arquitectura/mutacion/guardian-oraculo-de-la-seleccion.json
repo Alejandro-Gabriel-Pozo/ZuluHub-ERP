@@ -1,0 +1,7 @@
+{
+  "grupo": "guardián (oráculo de la selección)",
+  "archivos": "arquitectura/oraculo-de-seleccion.cjs",
+  "minutos": 3,
+  "pruebas": "test/arquitectura/oraculo-de-seleccion.test.ts",
+  "nivel": "CRITICO"
+}
