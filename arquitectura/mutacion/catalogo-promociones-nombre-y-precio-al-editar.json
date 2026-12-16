@@ -1,0 +1,7 @@
+{
+  "grupo": "catálogo (promociones: nombre y precio al editar)",
+  "archivos": "src/modulos/catalogo/casos-de-uso/datos-de-conjunto.ts",
+  "minutos": 2,
+  "pruebas": "src/modulos/catalogo/casos-de-uso/datos-de-conjunto.test.ts",
+  "nivel": "CRITICO"
+}

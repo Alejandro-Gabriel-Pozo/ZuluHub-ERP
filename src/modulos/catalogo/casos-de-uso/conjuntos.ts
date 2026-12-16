@@ -16,6 +16,7 @@ import {
   type EntradaDeLugar,
 } from "./contenido-de-conjunto";
 import type { DependenciasDeCatalogo, TxDeCatalogo } from "./contrato";
+import { aplicarLosDatos, planearLosDatos, type DatosDeConjunto } from "./datos-de-conjunto";
 import type { ErrorDeCatalogo } from "./errores";
 
 type R<S> = Resultado<S, ErrorDeCatalogo>;
@@ -30,6 +31,7 @@ type R<S> = Resultado<S, ErrorDeCatalogo>;
  */
 
 export type { EntradaDeLugar } from "./contenido-de-conjunto";
+export type { DatosDeConjunto } from "./datos-de-conjunto";
 
 export type EntradaDeCrearConjunto = Readonly<{
   /** Los tres `id` los manda la aplicación: son la clave de idempotencia del alta (el combo, su precio de la empresa y su versión 1). */
@@ -55,6 +57,8 @@ export type EntradaDeGuardarConjunto = Readonly<{
   /** El número de la versión vigente que vio quien edita (control de versión): otro número → `CONJUNTO_DESACTUALIZADO`. */
   versionEsperada: number;
   componentes: readonly EntradaDeLugar[];
+  /** El nombre y el precio que vio quien edita (DEC-CAT-067): si vienen, se guardan en la misma transacción que el contenido; sin ellos solo se guarda el contenido. */
+  datos?: DatosDeConjunto | undefined;
 }>;
 
 export type SalidaDeGuardarConjunto = Readonly<{ version: number; yaExistia: boolean }>;
@@ -160,10 +164,11 @@ async function crear(
 }
 
 /**
- * `guardarConjunto`: el contenido completo como versión NUEVA (lo ya vendido conserva la suya). Orden: guard (`productos.editar`), alcance TODAS, la perilla, bloquear
- * el combo (`FOR UPDATE`: dos guardados a la vez se ordenan acá y en la base), validar el contenido; si es IGUAL al vigente → `yaExistia` sin versión nueva (se mira
- * antes que la versión esperada, para que el segundo clic no dé un falso conflicto); si la vigente no es la esperada → `CONJUNTO_DESACTUALIZADO`. Audita
- * `CONJUNTO_GUARDADO` con antes y después.
+ * `guardarConjunto`: el contenido completo como versión NUEVA (lo ya vendido conserva la suya) y, si vienen `datos`, el nombre y el precio (DEC-CAT-067), todo o nada en la
+ * misma transacción. Orden: guard (`productos.editar`), alcance TODAS, la perilla, bloquear el combo (`FOR UPDATE`: dos guardados a la vez se ordenan acá y en la
+ * base), validar el contenido y decidir qué datos cambian (`planearLosDatos`: el precio exige además `productos.cambiar_precio`); si nada cambia → `yaExistia` sin escribir
+ * (se mira antes que las versiones esperadas, para que el segundo clic no dé un falso conflicto); si cambia el contenido y la vigente no es la esperada →
+ * `CONJUNTO_DESACTUALIZADO`. Recién entonces escribe. Audita `CONJUNTO_GUARDADO` (con antes y después), `CONJUNTO_RENOMBRADO` y `CONJUNTO_PRECIO_CAMBIADO`, uno por cada cosa que cambió.
  */
 async function guardar(
   tx: TxDeCatalogo,
@@ -185,12 +190,25 @@ async function guardar(
   if (combo === null) return err("PRODUCTO_NO_ENCONTRADO");
   const contenido = await validarElContenido(tx, contexto, entrada.componentes);
   if (!contenido.ok) return contenido;
+  const cambio =
+    entrada.datos === undefined
+      ? ok({ nombre: null, precio: null })
+      : await planearLosDatos(tx, contexto, combo, entrada.datos, (acciones) =>
+          autorizar(tx, contexto, dependencias.reglas, acciones),
+        );
+  if (!cambio.ok) return cambio;
   const vigente = await tx.conjuntos.ultimaVersion(empresaId, combo.id);
-  if (vigente !== null && mismoContenido(vigente.componentes, contenido.valor)) {
-    return ok({ version: vigente.numero, yaExistia: true });
-  }
   const numero = vigente === null ? 0 : vigente.numero;
-  if (numero !== entrada.versionEsperada) return err("CONJUNTO_DESACTUALIZADO");
+  const cambiaElContenido =
+    vigente === null || !mismoContenido(vigente.componentes, contenido.valor);
+  const cambiaLoDemas = cambio.valor.nombre !== null || cambio.valor.precio !== null;
+  if (!cambiaElContenido && !cambiaLoDemas) return ok({ version: numero, yaExistia: true });
+  if (cambiaElContenido && numero !== entrada.versionEsperada) {
+    return err("CONJUNTO_DESACTUALIZADO");
+  }
+  const aplicado = await aplicarLosDatos(tx, contexto, combo, cambio.valor);
+  if (!aplicado.ok) return aplicado;
+  if (!cambiaElContenido) return ok({ version: numero, yaExistia: false });
   await tx.conjuntos.insertarVersion(empresaId, {
     id: entrada.versionId,
     productoId: combo.id,

@@ -12,7 +12,7 @@ const SECCION_DE_PROMOCION = "apps/web/ui/plantillas/promociones/SeccionDeLaProm
 const PROMOCION_PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
-    "la maqueta «Armar promoción por secciones» (aprobada por el dueño el 15/12/2026, vía Padre: «Aprobada la maqueta de promociones»; DEC-CAT-061) y 11-especificaciones/e8-combos-especificacion.md (`crearConjunto`, permisos `productos.crear` y `productos.cambiar_precio`)",
+    "la maqueta «Armar promoción por secciones» (aprobada por el dueño el 15/12/2026, vía Padre: «Aprobada la maqueta de promociones»; DEC-CAT-061) y 11-especificaciones/e8-combos-especificacion.md (`crearConjunto`, permisos `productos.crear` y `productos.cambiar_precio`; `guardarConjunto` con nombre y precio, DEC-CAT-067)",
 });
 
 export const DATOS_DE_PROMOCIONES = {
@@ -21,11 +21,11 @@ export const DATOS_DE_PROMOCIONES = {
     ficha: "src/primitivas/texto/nombre-de-producto.ts",
     propositos: [
       PROMOCION_PROPOSITO(
-        "Nombre de una promoción nueva (obligatorio, único entre los productos de la empresa).",
+        "Nombre de una promoción, al crearla o al editarla (obligatorio, único entre los productos de la empresa).",
       ),
     ],
     consumidores: [PANTALLA_DE_PROMOCION],
-    ponerPor: ["productos.crear"],
+    ponerPor: ["productos.crear", "productos.editar"],
     requiere: REQUIERE_CATALOGO,
   },
   "precio-de-la-promocion": {
@@ -33,11 +33,11 @@ export const DATOS_DE_PROMOCIONES = {
     ficha: "src/primitivas/dinero/precio-de-venta.ts",
     propositos: [
       PROMOCION_PROPOSITO(
-        "Precio de venta de una promoción nueva, IVA incluido, para toda la empresa: un solo precio, no depende de lo que lleva ni de la medida que elige el cliente.",
+        "Precio de venta de una promoción, al crearla o al editarla (DEC-CAT-067), IVA incluido, para toda la empresa: un solo precio, no depende de lo que lleva ni de la medida que elige el cliente.",
       ),
     ],
     consumidores: [PANTALLA_DE_PROMOCION],
-    ponerPor: ["productos.crear", "productos.cambiar_precio"],
+    ponerPor: ["productos.crear", "productos.editar", "productos.cambiar_precio"],
     requiere: REQUIERE_CATALOGO,
   },
   "seccion-de-la-promocion": {

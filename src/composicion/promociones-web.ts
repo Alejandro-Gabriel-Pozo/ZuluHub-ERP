@@ -182,6 +182,7 @@ export async function verLaPromocion(
         nombre: p.nombre,
         activa: p.activa,
         precio: p.precio,
+        precioId: p.precioId,
         versionId: p.versionId,
         version: p.version,
         lugares: p.lugares,
