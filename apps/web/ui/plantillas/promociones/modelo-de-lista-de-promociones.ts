@@ -16,6 +16,10 @@ import { RUTA_DE_NUEVA_PROMOCION } from "./modelo-de-promocion";
 /** La dirección de la lista de promociones. */
 export const RUTA_DE_PROMOCIONES = "/catalogo/promociones";
 
+/** La pantalla de «Editar» de una promoción: el id es el de la dirección y lo vuelve a validar el servidor. */
+export const rutaDeLaPromocion = (id: string): string =>
+  `${RUTA_DE_PROMOCIONES}/${encodeURIComponent(id)}`;
+
 /** El parámetro con la promoción recién guardada: su fila sale resaltada (solo si figura en la lista; cualquier otro valor se ignora). */
 export const PARAMETRO_DE_PROMOCION_NUEVA = "nueva";
 
@@ -42,6 +46,8 @@ export type FilaDePromocionArmada = Readonly<{
   /** La marca «Desactivado»; `null` si la promoción está activa. */
   marca: string | null;
   boton: string;
+  /** «Editar» (lleva a la pantalla de la promoción); `null` si la persona no puede editar productos (la ayuda; el guard decide). */
+  hrefDeEditar: string | null;
   /** El estado que pide el botón (el contrario al de hoy): lo liga la página a la acción. */
   activaPedida: boolean;
   /** Si el botón se puede tocar. */
@@ -53,6 +59,7 @@ export function armarLaListaDePromociones(
   promociones: readonly PromocionParaLaPantalla[],
   puedeDesactivar: boolean,
   puedeReactivar: boolean,
+  puedeEditar: boolean,
   d: DiccionarioResuelto = {},
 ): readonly FilaDePromocionArmada[] {
   return promociones.map((p) => ({
@@ -60,6 +67,7 @@ export function armarLaListaDePromociones(
     nombre: p.nombre,
     precio: p.precio === null ? "" : formatearImporte(p.precio),
     lugares: String(p.lugares),
+    hrefDeEditar: puedeEditar ? rutaDeLaPromocion(p.id) : null,
     marca: p.activa ? null : texto(d, "catalogo.estado.desactivado"),
     boton: texto(d, p.activa ? "catalogo.accion.desactivar" : "catalogo.accion.reactivar"),
     activaPedida: !p.activa,
@@ -80,6 +88,7 @@ export function armarElEnlaceDeNuevaPromocion(
 /** Los textos fijos de la lista (todo texto plano: la página se los pasa a la pantalla). «Nombre» y «Precio» son los de «Nueva promoción»: un texto, una clave. */
 export function textosDeLaListaDePromociones(d: DiccionarioResuelto = {}) {
   return {
+    editar: texto(d, "catalogo.accion.editar"),
     nombre: texto(d, "catalogo.dato.nombre"),
     precio: texto(d, "catalogo.promocion.precio"),
     lugares: texto(d, "catalogo.promocion.lugares"),

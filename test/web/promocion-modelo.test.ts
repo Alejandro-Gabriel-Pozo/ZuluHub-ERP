@@ -3,6 +3,7 @@ import type { ErrorPublico } from "../../src/capacidades/experiencia/respuesta";
 import {
   dondeFalla,
   lugaresDeLaPromocion,
+  pedidoDeEdicion,
   pedidoDeLaPromocion,
   precioParaEnviar,
   rechazoConNombres,
@@ -868,5 +869,42 @@ describe("«Lugar a elegir» con platos de varias secciones (T10b, DEC-CAT-060 y
         dondeFalla(rechazo("CATALOGO_PROMOCION_LUGAR_INVALIDO", { lugar: "0" }), p, CARTA),
       ).toBeNull();
     });
+  });
+});
+
+describe("el pedido de «Editar» (PR-C2)", () => {
+  const e = (nombre = "", precio = "") =>
+    alternarPlato({ ...estadoInicial(), nombre, precio }, CARTA, "s-platos", "milanesa");
+
+  it("lleva solo la promoción, la versión nueva, la versión que se vio y los lugares: ni nombre, ni precio, ni nada más", () => {
+    const pedido = pedidoDeEdicion(
+      e("Menú", "100"),
+      CARTA,
+      { promocionId: "promo", versionEsperada: 4, estado: e() } as {
+        promocionId: string;
+        versionEsperada: number;
+      },
+      "version-nueva",
+    );
+    expect(pedido).toEqual({
+      promocionId: "promo",
+      versionId: "version-nueva",
+      versionEsperada: 4,
+      componentes: [{ tipo: "FIJO", cantidad: 1, productoId: "milanesa", varianteOpcionId: null }],
+    });
+    expect(Object.keys(pedido).sort()).toEqual([
+      "componentes",
+      "promocionId",
+      "versionEsperada",
+      "versionId",
+    ]);
+  });
+
+  it("al editar, guardar no exige nombre ni precio válidos, pero sí algo que llevar y sin medidas sin tocar", () => {
+    expect(sePuedeGuardar(e("", ""), CARTA, false)).toBe(true);
+    expect(sePuedeGuardar(e("", ""), CARTA)).toBe(false);
+    expect(sePuedeGuardar(estadoInicial(), CARTA, false)).toBe(false);
+    const sinMedida = alternarPlato(estadoInicial(), CARTA, "s-cafes", "cafe");
+    expect(sePuedeGuardar(sinMedida, CARTA, false)).toBe(false);
   });
 });

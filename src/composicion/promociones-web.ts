@@ -8,9 +8,13 @@ import type { ContextoOperativo } from "../contexto/contexto";
 import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } from "./a-respuesta";
 import { errorDeContenidoDePromocion } from "./errores-de-promocion";
 import { leerElPedidoDeEstadoDePromocion } from "./entradas-de-estado-de-promocion";
-import { leerElPedidoDePromocion } from "./entradas-de-promocion";
+import { leerElPedidoDeGuardarPromocion, leerElPedidoDePromocion } from "./entradas-de-promocion";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
-import type { EntradaDeCrearConjunto, PromocionDeLaLista } from "../modulos/catalogo/publico";
+import type {
+  EntradaDeCrearConjunto,
+  PromocionDeLaLista,
+  PromocionParaVer,
+} from "../modulos/catalogo/publico";
 import type { Web } from "./web";
 
 /**
@@ -30,9 +34,12 @@ import type { Web } from "./web";
 export type DependenciasDePromocionesWeb = Readonly<{
   casosDeUsoDeCatalogo: () => Pick<
     ReturnType<Web["casosDeUsoDeCatalogo"]>,
-    "crearConjunto" | "pausarConjunto" | "reactivarConjunto"
+    "crearConjunto" | "guardarConjunto" | "pausarConjunto" | "reactivarConjunto"
   >;
-  consultasDeCatalogo: () => Pick<ReturnType<Web["consultasDeCatalogo"]>, "listarPromociones">;
+  consultasDeCatalogo: () => Pick<
+    ReturnType<Web["consultasDeCatalogo"]>,
+    "listarPromociones" | "verPromocion"
+  >;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -148,6 +155,75 @@ export async function cambiarElEstadoDeLaPromocion(
       return { ok: false, error: errorDeLaPromocion(hecho.error, d) };
     }
     return { ok: true, dato: { promocionId, yaEstaba: hecho.valor.yaEstaba } };
+  } catch (excepcion) {
+    return aRespuestaDeExcepcion(excepcion, d.respuesta);
+  }
+}
+
+/** Una promoción con su versión vigente, como la pide «Editar»: la misma forma que entrega la consulta (campo por campo, nada de más). */
+export type PromocionParaEditar = PromocionParaVer;
+
+/** La promoción con su contenido vigente y el número de esa versión (`productos.ver`). Es una LECTURA. Una que no existe, o de otra empresa, es indistinguible: el genérico. */
+export async function verLaPromocion(
+  d: DependenciasDePromocionesWeb,
+  contexto: ContextoOperativo,
+  promocionId: string,
+): Promise<Respuesta<PromocionParaEditar>> {
+  try {
+    const vista = await d.consultasDeCatalogo().verPromocion(contexto, { productoId: promocionId });
+    if (!vista.ok) {
+      return { ok: false, error: errorAPublico(traducirErrorDeCatalogo(vista.error), d.respuesta) };
+    }
+    const p = vista.valor;
+    return {
+      ok: true,
+      dato: {
+        id: p.id,
+        nombre: p.nombre,
+        activa: p.activa,
+        precio: p.precio,
+        versionId: p.versionId,
+        version: p.version,
+        lugares: p.lugares,
+      },
+    };
+  } catch (excepcion) {
+    return aRespuestaDeExcepcion(excepcion, d.respuesta);
+  }
+}
+
+/** Lo que devuelve «Editar»: la promoción, el número de la versión que quedó y si ya estaba así (un reintento: no se escribió nada). */
+export type PromocionGuardada = Readonly<{
+  promocionId: string;
+  version: number;
+  yaExistia: boolean;
+}>;
+
+/**
+ * Guarda una versión nueva del contenido de una promoción (`productos.editar` y la perilla `conjuntos`, del caso de uso). `crudo`: `{ promocionId, versionId, versionEsperada, componentes }`. El
+ * control de versión es del caso de uso: si otra persona guardó antes, sale «Otra persona guardó esta promoción antes» y no se escribe nada. Repetir el mismo contenido no crea otra versión
+ * (`yaExistia`). Un rechazo del contenido dice qué lugar o plato falla, igual que el alta.
+ */
+export async function guardarLaPromocion(
+  d: DependenciasDePromocionesWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<PromocionGuardada>> {
+  const pedido = leerElPedidoDeGuardarPromocion(crudo);
+  if (!pedido.ok) return { ok: false, error: GENERICO };
+  try {
+    const hecho = await d.casosDeUsoDeCatalogo().guardarConjunto(contexto, pedido.valor);
+    if (!hecho.ok) {
+      return { ok: false, error: errorDeLaPromocion(hecho.error, d, pedido.valor.componentes) };
+    }
+    return {
+      ok: true,
+      dato: {
+        promocionId: pedido.valor.productoId,
+        version: hecho.valor.version,
+        yaExistia: hecho.valor.yaExistia,
+      },
+    };
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);
   }

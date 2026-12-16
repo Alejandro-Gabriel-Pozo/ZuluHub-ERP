@@ -38,7 +38,7 @@ const pantalla = (
   puede = true,
   acciones: Record<string, AccionDeFormulario> = {},
 ) => {
-  const filas = armarLaListaDePromociones(promociones, puede, puede);
+  const filas = armarLaListaDePromociones(promociones, puede, puede, puede);
   return (
     <ArmazonDeOperacion titulo="Promociones" marca="Zulú Pan" empresa="Lácteos del Sur">
       <PantallaDeListaDePromociones
@@ -66,6 +66,36 @@ describe("PantallaDeListaDePromociones", () => {
     await expect.element(page.getByText("Desactivado", { exact: true })).toBeVisible();
     await expect.element(boton("Desactivar")).toBeVisible();
     await expect.element(boton("Reactivar")).toBeVisible();
+  });
+
+  it("«Editar» lleva a la pantalla de cada promoción; sin permiso de editar no se ofrece", async () => {
+    const filas = armarLaListaDePromociones([promocion(1, "Menú ejecutivo")], true, true, true);
+    const { unmount } = await render(
+      <ArmazonDeOperacion titulo="Promociones" marca="Zulú Pan" empresa="Lácteos del Sur">
+        <PantallaDeListaDePromociones
+          filas={filas}
+          acciones={{}}
+          nueva={null}
+          textos={textosDeLaListaDePromociones()}
+        />
+      </ArmazonDeOperacion>,
+    );
+    await expect
+      .element(page.getByRole("link", { name: "Editar", exact: true }))
+      .toHaveAttribute("href", `/catalogo/promociones/${P(1)}`);
+    await unmount();
+    const sin = armarLaListaDePromociones([promocion(1, "Menú ejecutivo")], true, true, false);
+    await render(
+      <ArmazonDeOperacion titulo="Promociones" marca="Zulú Pan" empresa="Lácteos del Sur">
+        <PantallaDeListaDePromociones
+          filas={sin}
+          acciones={{}}
+          nueva={null}
+          textos={textosDeLaListaDePromociones()}
+        />
+      </ArmazonDeOperacion>,
+    );
+    expect(page.getByRole("link", { name: "Editar", exact: true }).elements()).toHaveLength(0);
   });
 
   it("sin promociones sale «Todavía no hay promociones.» y «Nueva promoción»; sin permiso, solo el aviso", async () => {

@@ -26,11 +26,13 @@ import {
 } from "./modelo-de-promocion";
 import {
   dondeFalla,
+  pedidoDeEdicion,
   pedidoDeLaPromocion,
   rechazoConNombres,
   resumenDeLaPromocion,
   sePuedeGuardar,
   type DondeFalla,
+  type PedidoDeEdicion,
   type PedidoDePromocion,
 } from "./armado-de-la-promocion";
 import { rutaDeLaPromocionGuardada } from "./modelo-de-lista-de-promociones";
@@ -49,9 +51,15 @@ export type PropsDePantallaDePromocion = Readonly<{
   carta: CartaParaArmar;
   textos: TextosDePromocion;
   /** La acción de servidor (`crearLaPromocionAccion`): la empresa y la persona no viajan, las decide el servidor. */
-  guardar: (pedido: PedidoDePromocion) => Promise<ResultadoDeGuardarLaPromocion>;
+  guardar: (pedido: PedidoDePromocion | PedidoDeEdicion) => Promise<ResultadoDeGuardarLaPromocion>;
   /** El mensaje genérico ya traducido (datos, no una función): sale cuando un rechazo dice un lugar o plato que la pantalla no puede nombrar. */
   errorGenerico: ErrorPublico;
+  /** Al editar (PR-C2): lo que ya estaba marcado y la promoción con la versión que se vio. Nombre y precio quedan de solo lectura; guardar cambia únicamente «Qué lleva». */
+  edicion?: Readonly<{
+    estado: EstadoDeLaPromocion;
+    promocionId: string;
+    versionEsperada: number;
+  }>;
 }>;
 
 const nuevasClaves = () => ({
@@ -72,8 +80,9 @@ export function PantallaDePromocion({
   textos,
   guardar,
   errorGenerico,
+  edicion,
 }: PropsDePantallaDePromocion) {
-  const [estado, setEstado] = useState<EstadoDeLaPromocion>(estadoInicial);
+  const [estado, setEstado] = useState<EstadoDeLaPromocion>(edicion?.estado ?? estadoInicial());
   const [abiertas, setAbiertas] = useState<ReadonlySet<string>>(new Set());
   const [claves] = useState(nuevasClaves);
   const [error, setError] = useState<ErrorPublico | null>(null);
@@ -131,7 +140,7 @@ export function PantallaDePromocion({
     });
   };
 
-  const guardable = sePuedeGuardar(estado, carta);
+  const guardable = sePuedeGuardar(estado, carta, edicion === undefined);
   const falla = fallo !== null && fallo.estado === estado ? fallo.donde : null;
 
   const enviar = async () => {
@@ -142,7 +151,10 @@ export function PantallaDePromocion({
     setFallo(null);
     let navega = false;
     try {
-      const pedido = pedidoDeLaPromocion(estado, carta, claves);
+      const pedido =
+        edicion === undefined
+          ? pedidoDeLaPromocion(estado, carta, claves)
+          : pedidoDeEdicion(estado, carta, edicion, claves.versionId);
       const r = await guardar(pedido);
       if (r.error !== null) {
         setError(rechazoConNombres(r.error, pedido, carta, errorGenerico, textos.lugarAElegir));
@@ -151,7 +163,7 @@ export function PantallaDePromocion({
         return;
       }
       // Guardada (o ya existía: un reintento): vuelve a la lista; el aviso y la fila a resaltar viajan por la dirección como texto plano.
-      router.push(rutaDeLaPromocionGuardada(pedido.id));
+      router.push(rutaDeLaPromocionGuardada(edicion?.promocionId ?? claves.id));
       navega = true;
     } finally {
       // Si navega, el botón sigue ocupado hasta que se va la pantalla: un toque más no manda otro envío.
@@ -180,7 +192,7 @@ export function PantallaDePromocion({
               alCambiar={(nombre) => {
                 setEstado((e) => ({ ...e, nombre }));
               }}
-              deshabilitado={enviando}
+              deshabilitado={enviando || edicion !== undefined}
             />
             <CampoImporte
               dato="precio-de-la-promocion"
@@ -189,7 +201,7 @@ export function PantallaDePromocion({
               alCambiar={(precio) => {
                 setEstado((e) => ({ ...e, precio }));
               }}
-              deshabilitado={enviando}
+              deshabilitado={enviando || edicion !== undefined}
             />
           </div>
           <h2 id="promocion-que-lleva">{textos.queLleva}</h2>

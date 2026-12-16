@@ -8,6 +8,7 @@ import {
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { legibleYTocable } from "../../pruebas/ayudas-de-emision";
 import type { CartaParaArmar, ProductoParaArmar } from "./modelo-de-promocion";
+import { alternarSeccionEntera, estadoInicial } from "./modelo-de-promocion";
 import {
   PantallaDePromocion,
   type ResultadoDeGuardarLaPromocion,
@@ -329,6 +330,108 @@ describe("PantallaDePromocion", () => {
     await expect.element(page.getByText("«Agua» no se puede usar en «Bebidas».")).toBeVisible();
     expect(casilla("Agua").element().closest("li")?.getAttribute("data-falta")).toBe("true");
     expect(casilla("Gaseosa").element().closest("li")?.getAttribute("data-falta")).toBe("false");
+  });
+
+  describe("al editar (PR-C2)", () => {
+    const edicion = () => ({
+      estado: {
+        ...alternarSeccionEntera(estadoInicial(), CARTA, "s-bebidas"),
+        nombre: "Menú ejecutivo",
+        precio: "11000.00",
+      },
+      promocionId: "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b",
+      versionEsperada: 4,
+    });
+    const pantallaDeEdicion = (
+      guardar: (pedido: never) => Promise<ResultadoDeGuardarLaPromocion>,
+    ) => (
+      <PantallaDePromocion
+        carta={CARTA}
+        textos={textosDePromocion()}
+        guardar={guardar as never}
+        errorGenerico={ERROR}
+        edicion={edicion()}
+      />
+    );
+
+    it("nombre y precio se ven y no se cambian; lo guardado ya viene marcado y se puede guardar sin tocar nada", async () => {
+      await render(pantallaDeEdicion(() => Promise.resolve(BIEN)));
+      await expect
+        .element(page.getByLabelText("Nombre", { exact: true }))
+        .toHaveValue("Menú ejecutivo");
+      await expect.element(page.getByLabelText("Nombre", { exact: true })).toBeDisabled();
+      await expect.element(page.getByLabelText("Precio", { exact: true })).toBeDisabled();
+      await expect.element(casilla("Bebidas")).toBeChecked();
+      await expect.element(guardar()).toBeEnabled();
+    });
+
+    it("«Guardar versión» manda la promoción, la versión nueva, la versión que se vio y los lugares (sin nombre ni precio) y vuelve a la lista con la fila resaltada", async () => {
+      const enviar = vi.fn((pedido: unknown) => Promise.resolve({ ...BIEN, pedido }));
+      await render(pantallaDeEdicion(enviar));
+      await userEvent.click(guardar());
+      await vi.waitFor(() => {
+        expect(enviar).toHaveBeenCalledTimes(1);
+      });
+      const pedido = enviar.mock.calls[0]?.[0] as Record<string, unknown>;
+      expect(Object.keys(pedido).sort()).toEqual([
+        "componentes",
+        "promocionId",
+        "versionEsperada",
+        "versionId",
+      ]);
+      expect(pedido).toMatchObject({
+        promocionId: "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b",
+        versionEsperada: 4,
+        componentes: [{ tipo: "ELECCION_EN_SECCION", seccionDeCartaId: "s-bebidas", platos: [] }],
+      });
+      await vi.waitFor(() => {
+        expect(router.push).toHaveBeenCalledWith(
+          "/catalogo/promociones?guardado=1&nueva=0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b",
+        );
+      });
+    });
+
+    it("el doble toque manda un solo envío y el reintento tras un error manda la MISMA versión nueva", async () => {
+      let resolver: (r: ResultadoDeGuardarLaPromocion) => void = () => undefined;
+      const enviar = vi
+        .fn((pedido: unknown): Promise<ResultadoDeGuardarLaPromocion> =>
+          Promise.resolve({ ...BIEN, pedido }),
+        )
+        .mockImplementationOnce(
+          () => new Promise<ResultadoDeGuardarLaPromocion>((r) => (resolver = r)),
+        )
+        .mockImplementation(() => Promise.resolve(BIEN));
+      await render(pantallaDeEdicion(enviar));
+      await userEvent.dblClick(guardar());
+      resolver({ error: ERROR });
+      await expect.element(page.getByRole("alert")).toBeVisible();
+      expect(enviar).toHaveBeenCalledTimes(1);
+      await userEvent.click(guardar());
+      await vi.waitFor(() => {
+        expect(enviar).toHaveBeenCalledTimes(2);
+      });
+      const a = enviar.mock.calls[0]?.[0] as Record<string, string>;
+      const b = enviar.mock.calls[1]?.[0] as Record<string, string>;
+      expect(b["versionId"]).toBe(a["versionId"]);
+    });
+
+    it("si otra persona guardó antes, el aviso lo dice y no vuelve a la lista", async () => {
+      const desactualizada = {
+        ...errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA"),
+        codigo: "CATALOGO_PROMOCION_DESACTUALIZADA",
+        clave: "catalogo.promocion.error_desactualizada",
+      } as ErrorPublico;
+      await render(pantallaDeEdicion(() => Promise.resolve({ error: desactualizada })));
+      await userEvent.click(guardar());
+      await expect
+        .element(
+          page.getByText(
+            "Otra persona guardó esta promoción antes. Volvé a abrirla para ver los cambios.",
+          ),
+        )
+        .toBeVisible();
+      expect(router.push).not.toHaveBeenCalled();
+    });
   });
 
   it.each([

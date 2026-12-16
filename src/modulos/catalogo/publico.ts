@@ -300,7 +300,12 @@ export type {
   SalidaDeNoOfrecerHoy,
 } from "./casos-de-uso/no-ofrecer-hoy";
 export type { EntradaDeProductosParaVender } from "./consultas/consultas-para-vender";
-export type { EntradaDeCrearConjunto, SalidaDeCrearConjunto } from "./casos-de-uso/conjuntos";
+export type {
+  EntradaDeCrearConjunto,
+  EntradaDeGuardarConjunto,
+  SalidaDeCrearConjunto,
+  SalidaDeGuardarConjunto,
+} from "./casos-de-uso/conjuntos";
 export { soltarLasFamiliasSinGrupo } from "./casos-de-uso/familias-del-pos";
 export type {
   GrupoParaVender,

@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import {
   cambiarElEstadoDeLaPromocion,
+  guardarLaPromocion,
+  verLaPromocion,
   verLasPromociones,
   type DependenciasDePromocionesWeb,
 } from "../../src/composicion/promociones-web";
@@ -239,5 +241,141 @@ describe.skipIf(base === null)("la lista de promociones desde la web", () => {
     );
     expect(segunda.promociones.map((p) => p.nombre)).toEqual(["Pag 3"]);
     expect(segunda.siguiente).toBeNull();
+  });
+
+  describe("«Editar»: ver y guardar una versión nueva (PR-C2)", () => {
+    const fijo = (productoId: string) => ({
+      tipo: "FIJO" as const,
+      cantidad: 1,
+      productoId,
+      varianteOpcionId: null,
+    });
+    const guardar = (
+      contexto: EscenarioDeCatalogo["gerente"],
+      promocionId: string,
+      versionEsperada: number,
+      componentes: unknown[],
+      versionId = nuevoId(),
+    ) => guardarLaPromocion(d, contexto, { promocionId, versionId, versionEsperada, componentes });
+    const versiones = (promocionId: string) =>
+      c.contar("select count(*) as n from version_de_conjunto where producto_id = $1", [
+        promocionId,
+      ]);
+
+    it("ver trae la versión vigente con su número y el contenido; los tres roles pueden verla", async () => {
+      const e = await c.escenario();
+      const id = await promocion(e, "Para editar", "5000", 2);
+      for (const contexto of [e.gerente, e.administrador, e.operador]) {
+        const r = await verLaPromocion(d, contexto, id);
+        expect(r.ok && r.dato).toMatchObject({
+          id,
+          nombre: "Para editar",
+          activa: true,
+          version: 1,
+        });
+        expect(r.ok && r.dato.lugares).toHaveLength(2);
+      }
+    });
+
+    it("guardar crea la versión 2 con el contenido nuevo, la audita, y «ver» ya trae la versión 2", async () => {
+      const e = await c.escenario();
+      const id = await promocion(e, "Se edita", "5000", 1);
+      const nuevo = await plato(e);
+      const r = await guardar(e.gerente, id, 1, [fijo(nuevo)]);
+      expect(r).toEqual({ ok: true, dato: { promocionId: id, version: 2, yaExistia: false } });
+      expect(await versiones(id)).toBe(2);
+      const vista = await verLaPromocion(d, e.gerente, id);
+      expect(vista.ok && vista.dato.version).toBe(2);
+      expect(vista.ok && vista.dato.lugares).toEqual([
+        { tipo: "FIJO", cantidad: 1, productoId: nuevo, varianteOpcionId: null },
+      ]);
+      expect(await auditorias(e, "CONJUNTO_GUARDADO")).toBe(1);
+    });
+
+    it("idempotencia: el mismo envío dos veces (mismo `versionId`) deja una sola versión nueva; la segunda es yaExistia", async () => {
+      const e = await c.escenario();
+      const id = await promocion(e, "Doble toque al editar");
+      const nuevo = await plato(e);
+      const versionId = nuevoId();
+      const a = await guardar(e.gerente, id, 1, [fijo(nuevo)], versionId);
+      const b = await guardar(e.gerente, id, 1, [fijo(nuevo)], versionId);
+      expect(a.ok && a.dato.yaExistia).toBe(false);
+      expect(b.ok && b.dato.yaExistia).toBe(true);
+      expect(await versiones(id)).toBe(2);
+      expect(await auditorias(e, "CONJUNTO_GUARDADO")).toBe(1);
+    });
+
+    it("control de versión: si otra persona guardó antes, sale su aviso propio y no se escribe nada", async () => {
+      const e = await c.escenario();
+      const id = await promocion(e, "Dos personas");
+      const una = await plato(e);
+      const otra = await plato(e);
+      expect((await guardar(e.gerente, id, 1, [fijo(una)])).ok).toBe(true);
+      const tarde = await guardar(e.administrador, id, 1, [fijo(otra)]);
+      expect(tarde).toMatchObject({
+        ok: false,
+        error: { codigo: "CATALOGO_PROMOCION_DESACTUALIZADA" },
+      });
+      expect(await versiones(id)).toBe(2);
+    });
+
+    it("concurrencia: dos guardados a la vez con la misma versión esperada: uno gana y el otro recibe el aviso o el genérico; una sola versión nueva", async () => {
+      const e = await c.escenario();
+      const id = await promocion(e, "Carrera al editar");
+      const una = await plato(e);
+      const otra = await plato(e);
+      const resultados = await Promise.all([
+        guardar(e.gerente, id, 1, [fijo(una)]),
+        guardar(e.administrador, id, 1, [fijo(otra)]),
+      ]);
+      expect(resultados.filter((r) => r.ok)).toHaveLength(1);
+      const perdio = resultados.find((r) => !r.ok);
+      expect(
+        perdio !== undefined &&
+          !perdio.ok &&
+          ["CATALOGO_PROMOCION_DESACTUALIZADA", GENERICO].includes(perdio.error.codigo),
+      ).toBe(true);
+      expect(await versiones(id)).toBe(2);
+    });
+
+    it("permisos y aislamiento: el operador no guarda (SIN_PERMISO); otra empresa no ve ni guarda (el genérico, igual que una inexistente)", async () => {
+      const e = await c.escenario();
+      const otra = await c.escenario();
+      const id = await promocion(e, "Solo de A al editar");
+      const nuevo = await plato(e);
+      expect(codigoDe(await guardar(e.operador, id, 1, [fijo(nuevo)]))).toBe("SIN_PERMISO");
+      const ajena = await guardar(otra.gerente, id, 1, [fijo(nuevo)]);
+      const inexistente = await guardar(otra.gerente, nuevoId(), 1, [fijo(nuevo)]);
+      expect(codigoDe(ajena)).toBe(codigoDe(inexistente));
+      expect(codigoDe(await verLaPromocion(d, otra.gerente, id))).toBe(GENERICO);
+      expect(await versiones(id)).toBe(1);
+    });
+
+    it("un plato inválido en el contenido dice cuál lugar y cuál plato (solo posiciones) y no escribe", async () => {
+      const e = await c.escenario();
+      const id = await promocion(e, "Contenido malo");
+      const bueno = await plato(e);
+      const otraEmpresa = await plato(await c.escenario());
+      const lista = {
+        tipo: "ELECCION_EN_LISTA",
+        cantidad: 1,
+        platos: [bueno, otraEmpresa].map((productoId) => ({
+          productoId,
+          varianteOpcionId: null,
+          opcionIds: [],
+          medidas: [],
+        })),
+      };
+      const r = await guardar(e.gerente, id, 1, [fijo(bueno), lista]);
+      expect(r).toMatchObject({
+        ok: false,
+        error: {
+          codigo: "CATALOGO_PROMOCION_PLATO_INVALIDO",
+          parametros: { lugar: "2", plato: "2" },
+        },
+      });
+      expect(JSON.stringify(r)).not.toContain(otraEmpresa);
+      expect(await versiones(id)).toBe(1);
+    });
   });
 });
