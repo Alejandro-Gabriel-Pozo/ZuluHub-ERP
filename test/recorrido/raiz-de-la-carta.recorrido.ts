@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { chromium, type Browser, type BrowserContext } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { cartaDeBase } from "../integracion/carta-publica-apoyo";
@@ -7,7 +8,7 @@ import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 
 /**
  * LA RAÍZ DE LA CARTA (P3 del dominio propio), de punta a punta en la app REAL construida: `/` en el host de carta DEDICADO a una empresa redirige (307) a la única carta en línea, lista
- * las que hay si son varias y da la 404 neutra si no hay ninguna; en el host de carta COMPARTIDO de la marca (dueño: la marca) da siempre la 404 neutra. El alcance lo pone la puerta del host.
+ * las que hay si son varias y da la 404 neutra si no hay ninguna; con un portal que se sirve (DEC-CAT-069) lo dibuja en la raíz, sin redirigir y sin el código en la dirección, y `/portal/<código>` pasa (308) a `/` (el host compartido sigue en 307 a `/portal/<código>`); en el host de carta COMPARTIDO de la marca (dueño: la marca) y sin portal da siempre la 404 neutra. El alcance lo pone la puerta del host.
  */
 const base = inject("baseDePruebas");
 const HOST_DE_LA_EMPRESA = "carta.cliente.localhost";
@@ -131,6 +132,42 @@ describe.skipIf(base === null)("recorrido de la raíz de la carta", () => {
       await pagina.close();
     } finally {
       await estadoDeLaCarta(dos.id, "EN_LINEA");
+    }
+  });
+
+  it("DEC-CAT-069: con un portal que se sirve, la raíz del host dedicado ES el portal (200, sin redirección) y /portal/<código> pasa (308) a la raíz; el host compartido sigue en 307", async () => {
+    const dueno = mundo.mundo.dueno;
+    const codigo = randomBytes(16).toString("base64url");
+    await dueno.query(
+      "insert into portal_de_empresa (empresa_id, codigo, variante, titulo, color_encabezado) values ($1, $2, 'A', 'Elegí dónde ir', '#1f4e79')",
+      [mundo.empresa, codigo],
+    );
+    try {
+      const raiz = await raizDeLaEmpresa();
+      expect(raiz.status()).toBe(200);
+      expect(await raiz.text()).toContain("Elegí dónde ir");
+      const vieja = await contexto.request.get(
+        `https://127.0.0.1:${fachadaDeLaEmpresa.puerto}/portal/${codigo}`,
+        {
+          headers: { host: `${HOST_DE_LA_EMPRESA}:${fachadaDeLaEmpresa.puerto}` },
+          maxRedirects: 0,
+        },
+      );
+      expect(vieja.status()).toBe(308);
+      expect(vieja.headers()["location"]).toBe("/");
+      const pagina = await contexto.newPage();
+      await pagina.goto(
+        `https://${HOST_DE_LA_EMPRESA}:${fachadaDeLaEmpresa.puerto}/portal/${codigo}`,
+      );
+      expect(new URL(pagina.url()).pathname).toBe("/");
+      expect(await pagina.getByRole("heading", { level: 1 }).textContent()).toBe("Elegí dónde ir");
+      await pagina.close();
+      // El host compartido de la marca sigue como siempre: 307 temporal a /portal/<código> (ahí el código es necesario).
+      const compartida = await pedirRaiz(HOST_COMPARTIDO, fachadaCompartida.puerto);
+      expect(compartida.status()).toBe(307);
+      expect(compartida.headers()["location"]).toBe(`/portal/${codigo}`);
+    } finally {
+      await dueno.query("delete from portal_de_empresa where empresa_id = $1", [mundo.empresa]);
     }
   });
 });

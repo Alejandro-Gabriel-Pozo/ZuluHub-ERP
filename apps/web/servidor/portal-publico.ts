@@ -1,6 +1,10 @@
 import "server-only";
 
-import type { AlcanceDelHost, PuertaResuelta } from "../../../src/capacidades/experiencia/puerta";
+import {
+  esHostDedicado,
+  type AlcanceDelHost,
+  type PuertaResuelta,
+} from "../../../src/capacidades/experiencia/puerta";
 import {
   armarVistaDelPortal,
   tarjetasEnOrden,
@@ -17,6 +21,8 @@ import {
 import { texto } from "../../../src/capacidades/vocabulario/vocabulario";
 import type { PortalPublicado } from "../../../src/puertos/portal-publico";
 import { web } from "./composicion";
+import { metadatosDeLaCarta } from "./metadatos-de-carta";
+import type { Metadata } from "next";
 
 /**
  * Lo que la página pública del portal pide al servidor (la que ve el comensal al escanear el QR de la empresa). Es el único lugar que elige la implementación del puerto `PortalPublico`: el
@@ -75,9 +81,32 @@ export async function portalParaLaPantalla(
   };
 }
 
-/** El camino público de un portal en el host de carta (`/portal/<código>`): UN solo lugar, lo usan el enlace «← PORTAL» y la raíz del host. */
-export const rutaPublicaDelPortal = (codigo: string): string =>
-  `/portal/${encodeURIComponent(codigo)}`;
+/**
+ * El camino público de un portal en el host de carta: UN solo lugar, lo usan el enlace «← PORTAL», la canónica, el mapa del sitio y la raíz del host compartido. En un host DEDICADO a una empresa
+ * (su instalación, DEC-CAT-069) el portal vive en la raíz y su código no se muestra nunca: `/`. En un host compartido, `/portal/<código>` (el código es necesario). `host` es el de la puerta resuelta, nunca un dato del cliente.
+ */
+export const rutaPublicaDelPortal = (host: AlcanceDelHost, codigo: string): string =>
+  esHostDedicado(host.duenio) ? "/" : `/portal/${encodeURIComponent(codigo)}`;
+
+/** Los metadatos del portal servido en `ruta` (la que devuelve `rutaPublicaDelPortal`): UN solo lugar para la raíz del host dedicado y para `/portal/<código>`. */
+export function metadatosDelPortal(
+  puerta: PuertaResuelta,
+  portal: PortalParaElComensal,
+  ruta: string,
+): Metadata {
+  return metadatosDeLaCarta(
+    puerta,
+    {
+      tipo: "PORTAL",
+      tituloDePagina: portal.tituloDePagina,
+      linea: portal.vista.lineaSuperior,
+      lugares: (portal.vista.tarjetas.length > 0 ? portal.vista.tarjetas : portal.vista.zonas).map(
+        (l) => l.nombre,
+      ),
+    },
+    ruta,
+  );
+}
 
 /**
  * El código del portal que muestra la RAÍZ del host, o `null` si no hay ninguno que se sirva o hay más de uno (la raíz queda como siempre). `puerta` es la resuelta para el host del pedido
@@ -90,8 +119,8 @@ export function codigoDelPortalDeLaRaiz(puerta: AlcanceDelHost): Promise<string 
 export type EnlaceAlPortal = Readonly<{ href: string; texto: string }>;
 
 /**
- * El enlace «← PORTAL» de UNA carta, o `null` si la carta no tiene portal que se sirva (sin portal servible no hay flecha). El camino del portal en la dirección pública es `/portal/<código>` (la
- * puerta lo reescribe dentro de la carta). `puerta` es la resuelta para el host del pedido, nunca un dato del cliente.
+ * El enlace «← PORTAL» de UNA carta, o `null` si la carta no tiene portal que se sirva (sin portal servible no hay flecha). El camino del portal sale de `rutaPublicaDelPortal` (`/` en un host dedicado; `/portal/<código>` en uno compartido, que la
+ * puerta reescribe dentro de la carta). `puerta` es la resuelta para el host del pedido, nunca un dato del cliente.
  */
 export async function enlaceAlPortalDeLaCarta(
   puerta: AlcanceDelHost,
@@ -99,7 +128,7 @@ export async function enlaceAlPortalDeLaCarta(
 ): Promise<EnlaceAlPortal | null> {
   const codigo = await web.portalPublico().codigoDelPortalDeLaCarta(puerta, codigoDeCarta);
   if (codigo === null) return null;
-  return { href: rutaPublicaDelPortal(codigo), texto: texto({}, "portal.volver") };
+  return { href: rutaPublicaDelPortal(puerta, codigo), texto: texto({}, "portal.volver") };
 }
 
 /**
