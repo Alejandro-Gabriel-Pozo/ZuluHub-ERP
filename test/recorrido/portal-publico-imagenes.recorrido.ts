@@ -261,7 +261,8 @@ describe.skipIf(base === null)("recorrido de las imágenes del portal público",
     const r = await pedir(`/portal/${codigoDelPortal}/imagen/1700000000.webp`);
     expect(r.status()).toBe(404);
     // La memoria no la entrega: la cuenta se mira ANTES, con la página como esté en ese momento.
-    const html = await (await pedir(`/portal/${codigoDelPortal}`)).text();
+    // DEC-CAT-069: el host de este recorrido es de una marca con UNA empresa (dedicado), así que el portal se sirve en la raíz; `/portal/<código>` solo redirige.
+    const html = await (await pedir("/")).text();
     expect(html).not.toContain("/imagen/1700000000.webp");
     expect(html).not.toContain("/foto/0/");
     expect(html).toContain("Ver la carta de Casa central");

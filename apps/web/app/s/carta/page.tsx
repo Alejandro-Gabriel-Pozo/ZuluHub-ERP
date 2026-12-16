@@ -1,28 +1,50 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { EstiloDeMarca } from "../../../ui/componentes/EstiloDeMarca";
+import { PantallaDelPortalPublico } from "../../../ui/plantillas/portal-publico/PantallaDelPortalPublico";
 import { ListaDeCartasDeLaRaiz } from "../../../ui/plantillas/vidriera/ListaDeCartasDeLaRaiz";
 import { PlantillaNeutra } from "../../../ui/plantillas/PlantillaNeutra";
 import { METADATOS_DE_CARTA_NO_DISPONIBLE } from "../../../servidor/metadatos-de-carta";
-import { exigirPuerta } from "../../../servidor/pedido";
-import { codigoDelPortalDeLaRaiz, rutaPublicaDelPortal } from "../../../servidor/portal-publico";
+import { exigirPuerta, nonceDelPedido } from "../../../servidor/pedido";
+import {
+  codigoDelPortalDeLaRaiz,
+  metadatosDelPortal,
+  portalParaLaPantalla,
+  rutaPublicaDelPortal,
+} from "../../../servidor/portal-publico";
+import { esHostDedicado } from "../../../../../src/capacidades/experiencia/puerta";
 import { rutaPublicaDeLaCarta } from "../../../../../src/capacidades/experiencia/vidriera/ruta-publica";
 import { cartasDeLaRaiz } from "../../../servidor/vidriera";
 
-// La raíz no se indexa en ningún caso (redirige al portal o a la carta, que son las que se indexan en un dominio propio, DEC-CAT-050): los mismos metadatos que la carta que no está.
-export const metadata: Metadata = METADATOS_DE_CARTA_NO_DISPONIBLE;
-
 /**
- * `/` en un host de carta (P3 del dominio propio). Con el alcance de la puerta (S2, H-DOM-1; nunca un dato del navegador):
- *  - UN portal que se sirve en el host (las empresas de la marca del host o, si es dedicado, la de la empresa): redirección 307 a `/portal/<código>`; MANDA sobre lo que sigue;
- *  - UNA carta en línea de la empresa dueña del host: redirección 307 a `/<código>` (temporal: mañana puede haber otra);
- *  - VARIAS: la lista, con el nombre, el rubro y el lugar de cada una;
- *  - NINGUNA, o un host compartido (dueño: la marca): la 404 neutra de siempre. El host compartido no lista cartas ajenas.
+ * La raíz NUNCA se indexa por defecto (DEC-CAT-069): `noindex` para la lista de cartas, la 404 neutra, el host compartido, el que no es producción y cualquier error. Solo la rama que dibuja el portal de un
+ * host DEDICADO lo cambia a `index` (si el host es indexable), con la canónica `/`. La cabecera `X-Robots-Tag` no decide en `/` (no sabe qué hay): decide esta etiqueta.
  */
+export async function generateMetadata(): Promise<Metadata> {
+  const puerta = await exigirPuerta("CARTA");
+  if (!esHostDedicado(puerta.duenio)) return METADATOS_DE_CARTA_NO_DISPONIBLE;
+  const codigo = await codigoDelPortalDeLaRaiz(puerta);
+  if (codigo === null) return METADATOS_DE_CARTA_NO_DISPONIBLE;
+  const portal = await portalParaLaPantalla(puerta, codigo);
+  if (portal === null) return METADATOS_DE_CARTA_NO_DISPONIBLE;
+  return metadatosDelPortal(puerta, portal, rutaPublicaDelPortal(puerta, codigo));
+}
+
 export default async function RaizDeLaCarta() {
   const puerta = await exigirPuerta("CARTA");
   // El portal manda sobre la lista de cartas (dueño, 01/12/2026): si el host tiene UN portal que se sirve, la raíz va a él (307, temporal: mañana puede haber otro).
   const portal = await codigoDelPortalDeLaRaiz(puerta);
-  if (portal !== null) redirect(rutaPublicaDelPortal(portal));
+  if (portal !== null) {
+    if (!esHostDedicado(puerta.duenio)) redirect(rutaPublicaDelPortal(puerta, portal));
+    const delPortal = await portalParaLaPantalla(puerta, portal);
+    if (delPortal === null) notFound();
+    return (
+      <>
+        <EstiloDeMarca css={delPortal.vista.css} nonce={await nonceDelPedido()} />
+        <PantallaDelPortalPublico vista={delPortal.vista} />
+      </>
+    );
+  }
   const cartas = await cartasDeLaRaiz(puerta);
   const [unica] = cartas;
   if (unica === undefined) notFound();

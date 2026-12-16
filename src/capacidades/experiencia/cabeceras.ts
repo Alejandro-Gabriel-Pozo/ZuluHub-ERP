@@ -107,14 +107,16 @@ export const esIndexable = (
 };
 
 /**
- * Las páginas de un host de carta que PUEDEN indexarse cuando el host lo es: la carta (`/<código>` o su nombre de dirección, un solo tramo) y el portal (`/portal/<código>`). Lista de permitidos:
- * la raíz (`/`, que redirige), el producto (`/<código>/<producto>`, decenas de páginas casi iguales a la carta, §2.3), las imágenes y todo lo demás llevan `X-Robots-Tag: noindex` aunque el host
- * sea indexable. Se mira la ruta tal como llegó, sin decodificar: un tramo con `%2F` sigue siendo un tramo, y una ruta rara cae del lado cerrado.
+ * Las páginas de un host de carta que PUEDEN indexarse cuando el host lo es: la carta (`/<código>` o su nombre de dirección, un solo tramo), el portal (`/portal/<código>`) y la raíz `/`. Lista de
+ * permitidos: el producto (`/<código>/<producto>`, decenas de páginas casi iguales a la carta, §2.3), las imágenes y todo lo demás llevan `X-Robots-Tag: noindex` aunque el host sea indexable.
+ * La raíz entra desde DEC-CAT-069: en un host dedicado ES el portal. La cabecera no puede saber qué hay en `/` (se decide antes de leer la base), así que en la raíz decide la `<meta robots>` de la página,
+ * que por defecto es `noindex` y solo la rama que dibuja el portal pasa a `index`; en un host compartido o fuera de producción `esIndexable` ya cierra la cabecera. Es un debilitamiento controlado de un solo
+ * recurso. Se mira la ruta tal como llegó, sin decodificar: un tramo con `%2F` sigue siendo un tramo, y una ruta rara cae del lado cerrado.
  */
 const RUTA_INDEXABLE_DE_LA_CARTA = /^\/(?:portal\/)?[A-Za-z0-9_-]{1,64}$/;
 
 export const esRutaIndexableDeLaCarta = (ruta: string): boolean =>
-  RUTA_INDEXABLE_DE_LA_CARTA.test(ruta);
+  ruta === "/" || RUTA_INDEXABLE_DE_LA_CARTA.test(ruta);
 
 /**
  * HSTS: solo el host que responde, SIN `includeSubDomains`. Los hosts son dominios de CLIENTES (APP, CARTA,
