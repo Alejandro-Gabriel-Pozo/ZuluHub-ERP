@@ -19,7 +19,7 @@ import {
  *  - La carga SOLO AGREGA. Lo que ya existe y es igual, se saltea; lo que existe con el mismo id pero distinto (otra unidad, otro nombre, desactivado) se INFORMA como «difiere» y no se toca (la unidad
  *    base no cambia nunca); lo que chocaría (mismo nombre con otro id, otra clase con el mismo id) es un RECHAZO y no se escribe NADA.
  *  - Por producto, dos pasos con casos de uso: el alta rápida del catálogo (`crearProductoRapido`: queda «Falta completar» y no se vende) y el control de stock (`controlarArticulo`, para poder contarlo).
- *    SUPUESTO (DEC-CAT-067): se controlan todos. Son dos transacciones (catálogo y stock son módulos distintos): si se corta entre las dos queda el producto sin controlar, que es coherente; repetir lo termina.
+ *    SUPUESTO (DEC-CAT-068): se controlan todos. Son dos transacciones (catálogo y stock son módulos distintos): si se corta entre las dos queda el producto sin controlar, que es coherente; repetir lo termina.
  *  - Si el stock no está disponible para la empresa (módulo o perilla apagados, o la persona sin permiso), `ver` lo informa y `aplicar` carga SOLO el catálogo y lo dice; no es una falla.
  *  - Cada paso lleva el id estable del producto: repetir da «ya existía»; dos corridas a la vez se serializan en la base y la segunda ve lo hecho por la primera.
  */

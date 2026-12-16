@@ -22,7 +22,14 @@ vi.setConfig({ testTimeout: 240_000 });
 
 const RUTA = "scripts/clientes/hdn-materias-primas.json";
 const ARCHIVO_REAL = readFileSync(join(import.meta.dirname, "../..", RUTA), "utf8");
-const TOTAL = 163;
+const REALES = (JSON.parse(ARCHIVO_REAL) as { productos: { clase: string; unidadBase: string }[] })
+  .productos;
+const TOTAL = REALES.length;
+/** Cuántos productos del archivo tienen cada valor de un campo, como lo cuenta Postgres (texto, orden por valor). */
+const cuentas = (campo: "clase" | "unidadBase") =>
+  [...new Set(REALES.map((p) => p[campo]))]
+    .sort()
+    .map((v) => [v, String(REALES.filter((p) => p[campo] === v).length)] as const);
 
 describe.skipIf(base === null)("corrida de la carga de materias primas, de punta a punta", () => {
   const abiertas: Array<() => Promise<void>> = [];
@@ -152,7 +159,7 @@ describe.skipIf(base === null)("corrida de la carga de materias primas, de punta
     expect(texto).toContain("Login efímero borrado y verificado");
   });
 
-  it("`aplicar` carga las 163 materias primas REALES, controladas, con su unidad; repetirla no cambia nada; la auditoría queda a nombre del gerente", async () => {
+  it("`aplicar` carga las materias primas REALES del archivo (la cuenta sale de él), controladas, con su unidad; repetirla no cambia nada; la auditoría queda a nombre del gerente", async () => {
     const m = await montar();
     expect(await m.correr("aplicar")).toBe(0);
     expect(await m.productos()).toBe(TOTAL);
@@ -164,19 +171,16 @@ describe.skipIf(base === null)("corrida de la carga de materias primas, de punta
       "select clase_de_uso, falta_completar as falta, count(*) as n from producto where empresa_id = $1 group by 1, 2 order by 1",
       [m.empresa],
     );
-    expect(porClase.rows).toEqual([
-      { clase_de_uso: "MATERIA_PRIMA", falta: true, n: "162" },
-      { clase_de_uso: "REVENTA", falta: true, n: "1" },
-    ]);
+    expect(porClase.rows).toEqual(
+      cuentas("clase").map(([clase, n]) => ({ clase_de_uso: clase, falta: true, n })),
+    );
     const unidades = await m.dueno.query<{ unidad_base_id: string; n: string }>(
       "select unidad_base_id, count(*) as n from producto where empresa_id = $1 group by 1 order by 1",
       [m.empresa],
     );
-    expect(unidades.rows).toEqual([
-      { unidad_base_id: "KILOGRAMO", n: "104" },
-      { unidad_base_id: "LITRO", n: "16" },
-      { unidad_base_id: "UNIDAD", n: "43" },
-    ]);
+    expect(unidades.rows).toEqual(
+      cuentas("unidadBase").map(([unidad, n]) => ({ unidad_base_id: unidad, n })),
+    );
 
     const despues = await m.huellas();
     expect(await m.correr("aplicar")).toBe(0);

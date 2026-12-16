@@ -45,23 +45,29 @@ describe("el archivo real de HDN", () => {
     ),
   ) as unknown;
 
-  it("es válido: 163 productos, 162 materias primas y 1 reventa, sin nombres repetidos", () => {
+  it("es válido: todos sus productos se leen, con clase y nombre únicos (las cuentas salen del archivo)", () => {
     const r = leerMateriasPrimas(real);
     expect(r.ok ? [] : r.problemas).toEqual([]);
     if (!r.ok) return;
     const p = r.materiasPrimas.productos;
-    expect(p).toHaveLength(163);
-    expect(p.filter((x) => x.claseDeUso === "MATERIA_PRIMA")).toHaveLength(162);
-    expect(p.filter((x) => x.claseDeUso === "REVENTA")).toHaveLength(1);
-    expect(new Set(p.map((x) => x.clave)).size).toBe(163);
+    const crudos = (real as { productos: { clase: string }[] }).productos;
+    expect(p.length).toBeGreaterThan(0);
+    expect(p).toHaveLength(crudos.length);
+    for (const clase of ["MATERIA_PRIMA", "REVENTA"]) {
+      expect(p.filter((x) => x.claseDeUso === clase)).toHaveLength(
+        crudos.filter((x) => x.clase === clase).length,
+      );
+    }
+    expect(new Set(p.map((x) => x.clave)).size).toBe(p.length);
   });
 
   it("los ids salen de la empresa y del nombre, no del orden del archivo", () => {
     const r = leerMateriasPrimas(real);
     if (!r.ok) throw new Error("el archivo real no es válido");
     const mapa = mapaDeIdsDeMateriasPrimas(EMPRESA_A, r.materiasPrimas);
-    expect(Object.keys(mapa)).toHaveLength(163);
-    expect(new Set(Object.values(mapa)).size).toBe(163);
+    const total = r.materiasPrimas.productos.length;
+    expect(Object.keys(mapa)).toHaveLength(total);
+    expect(new Set(Object.values(mapa)).size).toBe(total);
     // Otro orden del mismo archivo = los mismos ids.
     const invertido = { productos: [...(real as { productos: unknown[] }).productos].reverse() };
     const r2 = leerMateriasPrimas(invertido);

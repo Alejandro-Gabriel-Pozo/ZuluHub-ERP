@@ -173,7 +173,9 @@ describe("la corrida", () => {
     expect(r.abiertos).toHaveLength(1);
     expect(r.cerrados).toEqual(r.abiertos);
     expect(r.cerrarCatalogo).toBe(1);
-    expect(texto).toContain("163 productos");
+    expect(texto).toContain(
+      `${String((JSON.parse(ARCHIVO) as { productos: unknown[] }).productos.length)} productos`,
+    );
     expect(texto).toContain("LISTO: no se cambió nada.");
   });
 
