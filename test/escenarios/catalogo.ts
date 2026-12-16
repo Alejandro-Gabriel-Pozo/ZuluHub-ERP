@@ -70,4 +70,10 @@ export const ESCENARIOS = {
     archivo: "07-plato-sin-receta-con-opcion-que-consume.test.ts",
     conductaActualARevisar: true,
   },
+  MEDIA_PIZZA_POR_FRACCIONES: {
+    id: 8,
+    titulo:
+      "Escenario 8: vender media pizza por fracciones cobra la mitad, descuenta la mitad del stock y se puede repetir y anular",
+    archivo: "08-media-pizza-por-fracciones.test.ts",
+  },
 } as const satisfies Record<string, EscenarioDeNegocio>;
