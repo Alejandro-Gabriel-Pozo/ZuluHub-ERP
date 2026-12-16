@@ -77,8 +77,15 @@ const modInforme = require("../../arquitectura/informe-de-seleccion.cjs") as {
     modulos: Modulo[];
     leerTexto: (a: string) => string | null;
     leerBase: (a: string) => string | null;
-    h: { ahora: () => number; planificar: (e: object) => Plan };
+    h: {
+      ahora: () => number;
+      planificar: (e: object) => Plan;
+      dependenciasDelGrafo: (modulos: Modulo[]) => Dependencias;
+    };
   }) => { texto: string; markdown: string; gruposDeMas: Record<string, string[]> };
+};
+const { dependenciasDelGrafo } = require("../../arquitectura/grafo-de-importaciones.cjs") as {
+  dependenciasDelGrafo: (modulos: Modulo[]) => Dependencias;
 };
 const planificador = require("../../arquitectura/planificar-mutacion.cjs") as {
   planificar: (e: {
@@ -1109,7 +1116,11 @@ describe("informar: el informe de la comparación", () => {
       modulos: MODULOS_JUGUETE,
       leerTexto,
       leerBase,
-      h: { ahora: ahoraDeA(1000, 1250), planificar: (e) => planificador.planificar(e as never) },
+      h: {
+        dependenciasDelGrafo,
+        ahora: ahoraDeA(1000, 1250),
+        planificar: (e) => planificador.planificar(e as never),
+      },
       ...extra,
     });
   }
@@ -1123,7 +1134,7 @@ describe("informar: el informe de la comparación", () => {
         "- plan actual: 5 grupo(s), 19 min declarados",
         "- por símbolo (estricto): 4 grupo(s), 17 min declarados (ahorra 2 min; 1 importador(es) con aristas podadas)",
         "- por símbolo (fino): 3 grupo(s), 13 min declarados (ahorra 6 min; 2 importador(es) con aristas podadas)",
-        "- sin aristas de tipo puro: 5 grupo(s), 19 min declarados (ahorra 0 min; 0 archivo(s) con aristas de tipo quitadas)",
+        "- plan con todas las aristas (lo que corre la nocturna): 5 grupo(s), 19 min declarados; este PR omite 0 grupo(s), 0 min",
         "- el modo fino no correría: soloLibre, noUsa",
         "- cálculo: 250 ms",
       ].join("\n"),
@@ -1137,6 +1148,7 @@ describe("informar: el informe de la comparación", () => {
   it("un grupo que el plan por símbolo suma de más sale marcado en rojo y en el resultado", () => {
     const r = informe({
       h: {
+        dependenciasDelGrafo,
         ahora: ahoraDeA(0, 0),
         planificar: (e) => {
           const plan = planificador.planificar(e as never);
@@ -1146,17 +1158,17 @@ describe("informar: el informe de la comparación", () => {
     });
     expect(r.texto).toContain("- ROJO (estricto): grupos que el plan actual no tiene: fantasma");
     expect(r.texto).toContain("- ROJO (fino): grupos que el plan actual no tiene: fantasma");
-    expect(r.texto).toContain("- ROJO (tipo): grupos que el plan actual no tiene: fantasma");
     expect(r.gruposDeMas).toEqual({
       estricto: ["fantasma"],
       fino: ["fantasma"],
-      tipo: ["fantasma"],
+      tipo: [],
     });
   });
 
   it("con varios grupos de más, el rojo los lista separados por coma", () => {
     const r = informe({
       h: {
+        dependenciasDelGrafo,
         ahora: ahoraDeA(0, 0),
         planificar: () => ({ grupos: [{ grupo: "f1" }, { grupo: "f2" }] }),
       },
@@ -1164,7 +1176,7 @@ describe("informar: el informe de la comparación", () => {
     expect(r.texto).toContain("- ROJO (fino): grupos que el plan actual no tiene: f1, f2");
   });
 
-  it("el plan sin aristas de tipo puro deja de correr lo que solo llega por un `import type`; las `{ type X }` siguen", () => {
+  it("el plan del PR no corre lo que solo llega por un `import type` y el informe lo cuenta como omitido; las `{ type X }` siguen", () => {
     const textos: Record<string, string> = {
       ...BASE,
       "src/soloTipo.ts": 'import type { usado } from "./c";\nexport const s = 1;\n',
@@ -1186,7 +1198,7 @@ describe("informar: el informe de la comparación", () => {
     ];
     const dependencias: Dependencias = {
       ...DEPS_JUGUETE,
-      "src/soloTipo.ts": ["src/c.ts"],
+      "src/soloTipo.ts": [],
       "src/enLinea.ts": ["src/c.ts"],
       "src/soloTipo.test.ts": ["src/soloTipo.ts"],
       "src/enLinea.test.ts": ["src/enLinea.ts"],
@@ -1216,11 +1228,15 @@ describe("informar: el informe de la comparación", () => {
       modulos,
       leerTexto: (a) => (a === "src/c.ts" ? nuevo : (textos[a] ?? null)),
       leerBase: (a) => textos[a] ?? null,
-      h: { ahora: ahoraDeA(0, 0), planificar: (e) => planificador.planificar(e as never) },
+      h: {
+        dependenciasDelGrafo,
+        ahora: ahoraDeA(0, 0),
+        planificar: (e) => planificador.planificar(e as never),
+      },
     });
-    expect(r.texto).toContain("- plan actual: 7 grupo(s), 49 min declarados");
+    expect(r.texto).toContain("- plan actual: 6 grupo(s), 39 min declarados");
     expect(r.texto).toContain(
-      "- sin aristas de tipo puro: 6 grupo(s), 39 min declarados (ahorra 10 min; 1 archivo(s) con aristas de tipo quitadas)",
+      "- plan con todas las aristas (lo que corre la nocturna): 7 grupo(s), 49 min declarados; este PR omite 1 grupo(s), 10 min",
     );
     expect(r.gruposDeMas["tipo"]).toEqual([]);
   });
@@ -1250,7 +1266,7 @@ describe("informar: el informe de la comparación", () => {
       modulos: MODULOS_JUGUETE,
       leerTexto,
       leerBase,
-      h: { ahora: ahoraDeA(0, 0), planificar: () => ({ grupos: [] }) },
+      h: { dependenciasDelGrafo, ahora: ahoraDeA(0, 0), planificar: () => ({ grupos: [] }) },
     });
     const linea = r.texto.split("\n").find((l) => l.startsWith("- el modo fino no correría")) ?? "";
     expect(linea.split(", ")).toHaveLength(20);
@@ -1270,7 +1286,11 @@ describe("informar: el informe de la comparación", () => {
       modulos: MODULOS_JUGUETE,
       leerTexto,
       leerBase,
-      h: { ahora: ahoraDeA(0, 0), planificar: () => ({ grupos: [{ grupo: "x" }] }) },
+      h: {
+        dependenciasDelGrafo,
+        ahora: ahoraDeA(0, 0),
+        planificar: () => ({ grupos: [{ grupo: "x" }] }),
+      },
     });
     expect(r.texto).not.toContain("no correría");
     expect(r.texto).toContain("- plan actual: 1 grupo(s), 0 min declarados");
@@ -1292,7 +1312,7 @@ describe("informar: el informe de la comparación", () => {
       modulos: MODULOS_JUGUETE,
       leerTexto,
       leerBase,
-      h: { ahora: ahoraDeA(0, 0), planificar: () => ({ grupos: [] }) },
+      h: { dependenciasDelGrafo, ahora: ahoraDeA(0, 0), planificar: () => ({ grupos: [] }) },
     });
     expect(r.texto).toContain("- plan actual: 2 grupo(s), 0.3 min declarados");
     expect(r.texto).toContain("(ahorra 0.3 min;");
