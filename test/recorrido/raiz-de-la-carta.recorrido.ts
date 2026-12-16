@@ -17,11 +17,13 @@ import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 const base = inject("baseDePruebas");
 const HOST_DE_LA_EMPRESA = "carta.cliente.localhost";
 const HOST_COMPARTIDO = "carta.zulupan.localhost";
+const HOST_NUEVO_COMPARTIDO = "carta.compartida.localhost";
 
 describe.skipIf(base === null)("recorrido de la raíz de la carta", () => {
   let mundo: MundoDelRecorrido;
   let fachadaDeLaEmpresa: FachadaHttps;
   let fachadaCompartida: FachadaHttps;
+  let fachadaNuevaCompartida: FachadaHttps | undefined;
   let navegador: Browser;
   let contexto: BrowserContext;
   let uno: { id: string; codigo: string };
@@ -91,6 +93,7 @@ describe.skipIf(base === null)("recorrido de la raíz de la carta", () => {
   });
   afterAll(async () => {
     await navegador?.close();
+    await fachadaNuevaCompartida?.cerrar();
     await fachadaCompartida?.cerrar();
     await fachadaDeLaEmpresa?.cerrar();
     await mundo?.cerrar();
@@ -175,18 +178,24 @@ describe.skipIf(base === null)("recorrido de la raíz de la carta", () => {
     await pagina.close();
   });
 
-  // Este caso va ÚLTIMO: suma una segunda empresa a la marca (no se borra: las empresas no se borran) y desde ahí su host deja de ser dedicado.
+  // Este caso va ÚLTIMO: suma una segunda empresa a la marca (no se borra: las empresas no se borran) y desde ahí sus hosts dejan de ser dedicados. La puerta guarda cada host resuelto hasta 60 s
+  // (`armarResolverDePuerta`): `HOST_COMPARTIDO` ya se pidió en los casos de arriba y seguiría «de una empresa» en esa caché, así que el caso usa un host NUEVO (nunca pedido) de la misma marca.
   it("DEC-CAT-069: el host COMPARTIDO (marca con varias empresas) sigue como siempre: 307 temporal a /portal/<código>, y /portal/<código> se sirve", async () => {
     const dueno = mundo.mundo.dueno;
     const codigo = await portalDeLaEmpresa();
     await crearMundoDeMarca(dueno, { marca: mundo.mundo.marcaA });
-    const compartida = await pedirRaiz(HOST_COMPARTIDO, fachadaCompartida.puerto);
+    await crearDominio(dueno, mundo.mundo.marcaA, {
+      host: HOST_NUEVO_COMPARTIDO,
+      superficie: "CARTA",
+    });
+    fachadaNuevaCompartida = await levantarFachadaHttps(HOST_NUEVO_COMPARTIDO, mundo.app.puerto);
+    const compartida = await pedirRaiz(HOST_NUEVO_COMPARTIDO, fachadaNuevaCompartida.puerto);
     expect(compartida.status()).toBe(307);
     expect(compartida.headers()["location"]).toBe(`/portal/${codigo}`);
     const servido = await contexto.request.get(
-      `https://127.0.0.1:${fachadaCompartida.puerto}/portal/${codigo}`,
+      `https://127.0.0.1:${fachadaNuevaCompartida.puerto}/portal/${codigo}`,
       {
-        headers: { host: `${HOST_COMPARTIDO}:${fachadaCompartida.puerto}` },
+        headers: { host: `${HOST_NUEVO_COMPARTIDO}:${fachadaNuevaCompartida.puerto}` },
         maxRedirects: 0,
       },
     );
