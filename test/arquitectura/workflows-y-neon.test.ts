@@ -34,7 +34,7 @@ const CON_CADENA_DEL_DUENO: readonly string[] = [
   // Quinto flujo de un cliente con base propia (dueño, 02/12/2026): carga la carta del hotel con los casos de uso del catálogo; la cadena solo LEE la identidad y crea y borra el login efímero (`carga_tmp_<hex>`, miembro
   // de `pedernal_app`: su DDL exacta la fija `rol-efimero-de-carga.test.ts` y sus cerraduras `workflow-cargar-carta-de-cliente.test.ts`). Sin NEON_API_KEY ni snapshot: solo agrega datos, con auditoría a nombre de la persona del contexto.
   "cargar-carta-de-cliente.yml",
-  // Noveno flujo de un cliente con base propia (dueño, 16/12/2026, «si tiene mi mergea»; DEC-CAT-068): carga las materias primas del hotel con los casos de uso del catálogo y del stock, con el mismo login efímero que la carta (la cadena solo LEE la identidad y crea y borra `carga_tmp_<hex>`).
+  // Noveno flujo de un cliente con base propia (dueño, 16/12/2026, «si tiene mi mergea»; decisión CAT-068 del registro): carga las materias primas del hotel con los casos de uso del catálogo y del stock, con el mismo login efímero que la carta (la cadena solo LEE la identidad y crea y borra `carga_tmp_<hex>`).
   // Sin NEON_API_KEY ni snapshot: solo agrega datos. Sus cerraduras las fija `workflow-cargar-materias-primas-de-cliente.test.ts`.
   "cargar-materias-primas-de-cliente.yml",
   // Cuarto flujo de un cliente con base propia (dueño, 01/12/2026, «Si»; sin NEON_API_KEY ni snapshot: los ajustes son solo inserción y reversibles): enciende las perillas del plan con el login temporal del rol de plataforma.
