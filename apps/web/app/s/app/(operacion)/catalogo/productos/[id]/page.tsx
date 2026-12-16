@@ -8,6 +8,7 @@ import {
 import { cargarLaFicha } from "../../../../../../../servidor/ficha-de-producto";
 import { cargarLaVisibilidad } from "../../../../../../../servidor/ocultar";
 import {
+  fraccionesEncendidas,
   produccionEncendida,
   puedeCambiarElEstadoDelProducto,
   puedeControlarElStock,
@@ -19,6 +20,11 @@ import {
 } from "../../../../../../../servidor/modulos";
 import { EnlaceDeAccion } from "../../../../../../../ui/componentes/EnlaceDeAccion";
 import { EstadoDeLaFichaDeProducto } from "../../../../../../../ui/plantillas/catalogo/EstadoDeLaFichaDeProducto.cliente";
+import { FormaDeVentaDeLaFichaDeProducto } from "../../../../../../../ui/plantillas/catalogo/FormaDeVentaDeLaFichaDeProducto.cliente";
+import {
+  armarLaFormaDeVenta,
+  rotuloDelPaso,
+} from "../../../../../../../ui/plantillas/catalogo/modelo-de-forma-de-venta";
 import { ClaseDeLaFichaDeProducto } from "../../../../../../../ui/plantillas/catalogo/ClaseDeLaFichaDeProducto.cliente";
 import { ClasificacionDelProducto } from "../../../../../../../ui/plantillas/catalogo/ClasificacionDelProducto.cliente";
 import { FormularioDeFichaDeProducto } from "../../../../../../../ui/plantillas/catalogo/FormularioDeFichaDeProducto.cliente";
@@ -40,6 +46,7 @@ import { AvisoDeGuardado } from "../../../../../../../ui/patrones/AvisoDeGuardad
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { seGuardo } from "../../../../../../../ui/patrones/guardado";
 import { clasificarProductoAccion } from "../../../../acciones-de-clasificacion";
+import { cambiarLaFormaDeVentaAccion } from "../../../../acciones-de-forma-de-venta";
 import { cambiarLaClaseDelProductoAccion } from "../../../../acciones-de-clase-de-producto";
 import { cambiarElEstadoDelProductoAccion } from "../../../../acciones-de-estado-de-producto";
 import { ocultarOMostrarAccion } from "../../../../acciones-de-ocultar";
@@ -137,6 +144,18 @@ export default async function PaginaDeLaFichaDeUnProducto({ params, searchParams
               ),
               EMPRESA: ocultarOMostrarAccion.bind(null, ficha.id, "EMPRESA", !oculto.dato.empresa),
             }}
+          />
+        ) : null}
+        {/* «Cómo se vende» (solo fracciones): solo en un producto activo que se vende por unidad y con la función de fracciones encendida en el plan; poner fracciones vuelve a exigirla en el servidor. */}
+        {respuesta.dato.admiteFracciones && (await fraccionesEncendidas(contexto)) ? (
+          <FormaDeVentaDeLaFichaDeProducto
+            forma={armarLaFormaDeVenta(
+              respuesta.dato.porcionesPermitidas,
+              respuesta.dato.porcionesOfrecidas,
+              puedeEditar,
+            )}
+            paso={rotuloDelPaso(respuesta.dato.porcionesOfrecidas)}
+            accion={cambiarLaFormaDeVentaAccion.bind(null, ficha.id, ficha.version)}
           />
         ) : null}
         {claseDelProducto === null ? null : (

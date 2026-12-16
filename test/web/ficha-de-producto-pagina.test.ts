@@ -703,3 +703,68 @@ describe("«Se produce en tanda» y la franja de stock propio en la página de l
     expect(t).not.toContain("stock propio");
   });
 });
+
+describe("«Cómo se vende» (solo fracciones) en la página de la ficha", () => {
+  const conFunciones = (funciones: string[]) => {
+    mundo.permisos = {
+      ok: true,
+      valor: {
+        acciones: ["productos.ver", "productos.editar"],
+        modulos: { activos: ["catalogo"], enSoloLectura: [] },
+        funcionesEncendidas: funciones,
+      },
+    };
+  };
+  const CON_FRACCIONES = {
+    ...FICHA,
+    admiteFracciones: true,
+    porcionesOfrecidas: [2, 8],
+    porcionesPermitidas: [2, 4, 8],
+  };
+  const casillas = (marcado: string) =>
+    [...marcado.matchAll(/<input[^>]*name="porciones"[^>]*>/g)].map((m) => m[0]);
+
+  beforeEach(() => {
+    mundo.visibilidad = { ok: false, error: errorDeCodigo("MODULO_EN_DESARROLLO") };
+    responde({ ok: true, dato: CON_FRACCIONES });
+  });
+
+  it("con la función del plan encendida y un producto que admite fracciones: título «Cómo se vende», tres casillas (½ ¼ ⅛) con las ofrecidas marcadas y «Paso mínimo»", async () => {
+    conFunciones(["venta_por_fracciones_y_peso"]);
+    const marcado = await html();
+    const t = await texto();
+    expect(t).toContain("Cómo se vende");
+    expect(t).toContain("Porciones");
+    expect(t).toContain("Paso mínimo: ⅛");
+    const dibujadas = casillas(marcado);
+    expect(dibujadas).toHaveLength(3);
+    expect(dibujadas.map((c) => /checked/.test(c))).toEqual([true, false, true]);
+    expect(dibujadas.map((c) => /value="(\d)"/.exec(c)?.[1])).toEqual(["2", "4", "8"]);
+  });
+
+  it("sin la función del plan (o sin poder leer el plan) la sección no se dibuja: todo nace cerrado", async () => {
+    conFunciones([]);
+    expect(casillas(await html())).toEqual([]);
+    expect(await texto()).not.toContain("Cómo se vende");
+    mundo.permisos = { ok: false, error: errorDeCodigo("SIN_PERMISO") };
+    expect(casillas(await html())).toEqual([]);
+  });
+
+  it("un producto que no admite fracciones (por peso, desactivado o que no se vende) no dibuja la sección aunque el plan la tenga", async () => {
+    conFunciones(["venta_por_fracciones_y_peso"]);
+    responde({ ok: true, dato: { ...CON_FRACCIONES, admiteFracciones: false } });
+    expect(casillas(await html())).toEqual([]);
+  });
+
+  it("sin permiso de editar el botón «Guardar» de la sección sale apagado (el servidor igual decide)", async () => {
+    mundo.permisos = {
+      ok: true,
+      valor: {
+        acciones: ["productos.ver"],
+        modulos: { activos: ["catalogo"], enSoloLectura: [] },
+        funcionesEncendidas: ["venta_por_fracciones_y_peso"],
+      },
+    };
+    expect(casillas(await html())).toHaveLength(3);
+  });
+});
