@@ -23,6 +23,17 @@
       "revisar_antes_de": "2027-03-16"
     },
     {
+      "id": "mutacion-solo-grupos-con-cambios",
+      "estado": "VIGENTE",
+      "que": "En un pull request que no toca el guardián, corre la mutación solo de los grupos que tienen un archivo suyo cambiado o una prueba de su filtro cambiada; los grupos que solo alcanza una prueba de su filtro (por importación, un dato o una lectura de texto) quedan para la nocturna. Cada grupo que corre lo hace completo y con el umbral de su nivel",
+      "donde": "arquitectura/planificar-mutacion.cjs (principal pide el recorte), arquitectura/grupos-por-filtro.cjs (soloPropios) y arquitectura/guardian-en-pr.cjs (tocaElGuardian)",
+      "motivo": "La mutación es ~79 % de los minutos de un PR grande y la nocturna de main corre todos los grupos completos y respalda lo omitido. Medido sobre 39 PR del oráculo con plan por grafo: 7.962 a 1.837 min declarados (-77 %). Un grupo sin filtro o con una entrada que no resuelve sigue corriendo (fail-closed). El informe del job lista lo que queda para la nocturna",
+      "decidio": "dueño, 2026-12-16",
+      "fecha": "2026-12-16",
+      "restaurar_si": "La nocturna de main falla en un grupo que el pull request no corrió (una falla real que la nocturna encuentra y el PR no): con más de una en una semana se restaura la mutación por alcance",
+      "revisar_antes_de": "2027-03-16"
+    },
+    {
       "id": "estabilidad-reducida-en-pr",
       "estado": "VIGENTE",
       "que": "En un pull request, Estabilidad repite la integración 3 veces en vez de las 12 de la corrida nocturna y a pedido",
