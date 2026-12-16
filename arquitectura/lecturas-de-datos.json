@@ -198,6 +198,9 @@
     ".github/workflows/migrar.yml",
     ".github/workflows/reintento-por-runner-caido.yml"
   ],
+  "test/arquitectura/relajacion-sin-aristas-de-tipo.test.ts": [
+    "arquitectura/deuda/relajaciones-de-pruebas.json"
+  ],
   "test/arquitectura/relajaciones-de-pruebas.test.ts": [
     ".github/workflows/codeql.yml",
     "arquitectura/ajenos-a-la-integracion.json",
