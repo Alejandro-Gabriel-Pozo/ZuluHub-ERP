@@ -101,7 +101,8 @@ describe("recorte de la mutación: solo el grupo con algo propio cambiado", () =
   it("nunca agrega un grupo que el plan sin recorte no tendría", () => {
     for (const cambios of [[COMUN], [A], [B], [PRUEBA_A], [A, B]]) {
       const sin = new Set(nombres(plan(cambios, false)));
-      for (const g of nombres(plan(cambios))) expect(sin.has(g), `${cambios}: ${g}`).toBe(true);
+      for (const g of nombres(plan(cambios)))
+        expect(sin.has(g), `${cambios.join(",")}: ${g}`).toBe(true);
     }
   });
 
