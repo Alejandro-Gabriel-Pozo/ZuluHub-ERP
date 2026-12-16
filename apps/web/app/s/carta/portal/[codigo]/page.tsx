@@ -29,6 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ),
     },
     `/portal/${encodeURIComponent(codigo)}`,
+    portal.vista.logo,
   );
 }
 
