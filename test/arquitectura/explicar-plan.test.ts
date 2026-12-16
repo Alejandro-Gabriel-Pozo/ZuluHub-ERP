@@ -1251,7 +1251,7 @@ describe("explicar el plan: en el job (log y resumen del paso)", () => {
         throw new Error("boom");
       }),
     ).toMatch(
-      /^Explicación no disponible \(no afecta al plan\): boom\nSelección por símbolo \(observación/,
+      /^Explicación no disponible \(no afecta al plan\): boom\nSelección por símbolo no disponible \(no afecta al plan\): boom\n/,
     );
     expect(
       rota(() => {

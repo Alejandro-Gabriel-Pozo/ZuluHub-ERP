@@ -187,6 +187,15 @@ export async function editarOpcionesEnTx(
     ]);
     if (!permisoDeVariante.ok) return permisoDeVariante;
   }
+  // Una sola forma de venta por producto (simétrica de la guarda de `cambiarFormaDeVenta`; dueño, 16/12/2026, «1.- rechaza»; DEC-CAT-071): con porciones no se agrega ni se vuelve a activar una variante de tamaño.
+  if (
+    producto.porcionesOfrecidas.length > 0 &&
+    cambios.some(
+      (c) => c.valido.clase === "VARIANTE" && c.valido.activo && !(c.actual?.grupo.activo ?? false),
+    )
+  ) {
+    return err("FORMA_DE_VENTA_INVALIDA");
+  }
   // Un adicional que pasa a no mostrarse no puede dejar recargos propios de sucursal vigentes (K8).
   const ocultan = cambios.filter(
     (c) =>
