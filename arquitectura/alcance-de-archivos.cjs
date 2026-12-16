@@ -5,12 +5,13 @@
  * alcanzaba 53 de 162 grupos, ~301 min declarados, porque `fiscal/publico.ts` y los catálogos agregados los importa casi todo). El planificador (`planificar-mutacion.cjs`) elige por ese grafo:
  * cuanto más lejos llega un archivo, más cuesta tocarlo. Un archivo que supera el umbral sin declararse, o uno declarado que crece, falla; lo declarado lleva su motivo, vence y solo baja.
  *
- * Qué cuenta: las aristas que quedan al ejecutar. Las de solo tipos (`import type`) se borran al compilar (`verbatimModuleSyntax`): la herramienta de importaciones las marca `type-only`
- * y NO cuentan. Denominador: las pruebas del proyecto `node` de vitest (`src/**` y `test/**`, las únicas que la mutación corre), las mismas del planificador.
- * Límite que NO ve: `import { type A } from "x"` con `verbatimModuleSyntax` deja un `import "x"` real; si la herramienta lo marcara `type-only` no se contaría (no se encontró ningún caso).
+ * Qué cuenta: las aristas que quedan al ejecutar. Las de solo tipos (`import type` y `export type` puros) se borran al compilar y NO cuentan; las `import { type A }` en línea SÍ (con
+ * `verbatimModuleSyntax` quedan como un `import` real, 186 aristas al 15/12/2026: ver `aristas-de-tipo.cjs`, el único clasificador). Denominador: las pruebas del proyecto `node` de vitest (`src/**` y `test/**`, las únicas que la mutación corre), las mismas del planificador.
+ * Contarlas no cambia el resultado de hoy: los mismos 29 archivos pasan el umbral (medido el 15/12/2026 con y sin ellas).
  *
- * Puro y sin disco: recibe el grafo crudo (`leerGrafoCrudo` del planificador) y el presupuesto leído. Chequeo: `test/arquitectura/alcance-de-archivos.test.ts` (una violación inyectada por caso).
+ * Sin disco propio: recibe el grafo crudo (`leerGrafoCrudo`), el presupuesto leído y cómo leer el texto de un archivo. Chequeo: `test/arquitectura/alcance-de-archivos.test.ts` (una violación inyectada por caso).
  */
+const { aristasDeTipoPuro } = require("./aristas-de-tipo.cjs");
 
 /** Porcentaje de pruebas desde el cual un archivo tiene que estar declarado. */
 const UMBRAL_DE_ALCANCE = 50;
@@ -35,20 +36,21 @@ function sumarDias(fecha, dias) {
 }
 
 /**
- * El mapa archivo → archivos que importa AL EJECUTAR: las aristas de solo tipos no están. Una arista cuenta si alguna de sus importaciones al mismo destino no es `type-only`.
+ * El mapa archivo → archivos que importa AL EJECUTAR: sin las aristas de tipo puro (`aristas-de-tipo.cjs`).
  *
- * @param {readonly { source: string, dependencies: readonly { resolved: string, dependencyTypes: readonly string[], couldNotResolve?: boolean, coreModule?: boolean }[] }[]} modulos
+ * @param {readonly { source: string, dependencies: readonly { resolved: string, module: string, dependencyTypes: readonly string[], dynamic?: boolean, couldNotResolve?: boolean, coreModule?: boolean }[] }[]} modulos
+ * @param {(archivo: string) => string | null} leerTexto el texto de cada archivo (para distinguir `import type` de `import { type A }`)
  * @returns {Record<string, string[]>}
  */
-function dependenciasEnEjecucion(modulos) {
+function dependenciasEnEjecucion(modulos, leerTexto) {
+  const borradas = aristasDeTipoPuro(modulos, leerTexto);
   const salida = {};
   for (const modulo of modulos) {
-    const destinos = new Set();
-    for (const d of modulo.dependencies) {
-      if (d.couldNotResolve || d.coreModule) continue;
-      if (!d.dependencyTypes.includes("type-only")) destinos.add(d.resolved);
-    }
-    salida[modulo.source] = [...destinos];
+    const destinos = modulo.dependencies
+      .filter((d) => !d.couldNotResolve && !d.coreModule)
+      .map((d) => d.resolved)
+      .filter((destino) => borradas.get(modulo.source)?.has(destino) !== true);
+    salida[modulo.source] = [...new Set(destinos)];
   }
   return salida;
 }
