@@ -32,6 +32,7 @@ const CON_ID = new Set([
   "COMPROBANTE_YA_PAGADO",
   "FACTURA_YA_REEMPLAZADA",
   "SALIDA_YA_MARCADA",
+  "COMPRA_CON_DEVOLUCIONES",
 ]);
 const TABLAS = [
   "configuracion_de_compras",
@@ -138,7 +139,17 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
       ),
       "utf8",
     );
+    // 0194: una compra con devoluciones vigentes no se anula y lo recibido no baja de lo devuelto.
+    const frenosDeDevoluciones = await readFile(
+      join(
+        import.meta.dirname,
+        "../../migraciones",
+        "0194_compras_devoluciones_frenan_anulacion_y_correccion.sql",
+      ),
+      "utf8",
+    );
     const fijas = [
+      ...frenosDeDevoluciones.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...vinculos.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...marcas.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...gastos.matchAll(/CONSTRAINT = '(\w+)'/g),

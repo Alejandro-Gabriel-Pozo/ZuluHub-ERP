@@ -109,3 +109,12 @@ BEGIN
   RETURN NEW;
 END
 $$;
+
+-- La reversión quita también el registro de la migración (si la tabla de registro existe), para que se pueda volver a aplicar.
+DO $$
+BEGIN
+  IF to_regclass('public.migracion') IS NOT NULL THEN
+    DELETE FROM public.migracion WHERE nombre = '0194_compras_devoluciones_frenan_anulacion_y_correccion.sql';
+  END IF;
+END
+$$;
