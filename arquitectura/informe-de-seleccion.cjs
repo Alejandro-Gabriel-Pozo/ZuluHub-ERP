@@ -1,9 +1,8 @@
 /**
- * El INFORME de la selección por símbolo (`seleccion-por-simbolo.cjs`): compara el plan actual con el plan por símbolo en cada modo y con el plan sin aristas de tipo puro (C), y lo escribe para el log y el resumen del paso. Solo informa: NO cambia qué corre
+ * El INFORME de la selección por símbolo (`seleccion-por-simbolo.cjs`): compara el plan de este PR con el plan por símbolo en cada modo y con el plan que tendría con TODAS las aristas (el de antes del 16/12/2026, DEC-CI-005: el recorte de las aristas de tipo puro), y lo escribe para el log y el resumen del paso. Solo informa: NO cambia qué corre
  * (modo observación, PR2 del arnés de selección, dueño, 15/12/2026). Vive aparte para que ningún archivo pase del tope de 400 líneas. Chequeo: `test/arquitectura/seleccion-por-simbolo.test.ts`.
  */
-const { MODOS, analizarElCambio, gruposDeMas, podar } = require("./seleccion-por-simbolo.cjs");
-const { aristasDeTipoPuro } = require("./aristas-de-tipo.cjs");
+const { MODOS, analizarElCambio, gruposDeMas } = require("./seleccion-por-simbolo.cjs");
 
 const MAXIMO_DE_GRUPOS_LISTADOS = 20;
 const redondear = (minutos) => Math.round(minutos * 10) / 10;
@@ -49,21 +48,12 @@ function informar({ plan, entrada, modulos, leerTexto, leerBase, h }) {
   lineas.push(`- plan actual: ${plan.grupos.length} grupo(s), ${actual} min declarados`);
   const sobran = {};
   const seleccionados = {};
-  const sinTipos = aristasDeTipoPuro(modulos, leerTexto);
-  const alternativas = [
-    ...MODOS.map((modo) => ({
-      clave: modo,
-      titulo: `por símbolo (${modo})`,
-      dependencias: resultados[modo].dependencias,
-      nota: `${resultados[modo].muertas.size} importador(es) con aristas podadas`,
-    })),
-    {
-      clave: "tipo",
-      titulo: "sin aristas de tipo puro",
-      dependencias: podar(entrada.dependencias, sinTipos),
-      nota: `${sinTipos.size} archivo(s) con aristas de tipo quitadas`,
-    },
-  ];
+  const alternativas = MODOS.map((modo) => ({
+    clave: modo,
+    titulo: `por símbolo (${modo})`,
+    dependencias: resultados[modo].dependencias,
+    nota: `${resultados[modo].muertas.size} importador(es) con aristas podadas`,
+  }));
   for (const { clave, titulo, dependencias, nota } of alternativas) {
     const seleccionado = h.planificar({ ...entrada, dependencias });
     seleccionados[clave] = seleccionado;
@@ -77,6 +67,25 @@ function informar({ plan, entrada, modulos, leerTexto, leerBase, h }) {
         `- ROJO (${clave}): grupos que el plan actual no tiene: ${sobran[clave].join(", ")}`,
       );
   }
+  // El plan con todas las aristas (lo que corre la nocturna y lo que corría antes del recorte): el de este PR tiene que ser un subconjunto.
+  const todasLasAristas = h.dependenciasDelGrafo(modulos);
+  const conTipos = Object.fromEntries(
+    Object.entries(entrada.dependencias).map(([archivo, destinos]) => [
+      archivo,
+      [...new Set([...destinos, ...(todasLasAristas[archivo] ?? [])])],
+    ]),
+  );
+  const completo = h.planificar({ ...entrada, dependencias: conTipos });
+  const elegidos = new Set(plan.grupos.map((g) => g.grupo));
+  const omitidos = completo.grupos.filter((g) => !elegidos.has(g.grupo));
+  lineas.push(
+    `- plan con todas las aristas (lo que corre la nocturna): ${completo.grupos.length} grupo(s), ${suma(completo.grupos)} min declarados; este PR omite ${omitidos.length} grupo(s), ${suma(omitidos)} min`,
+  );
+  sobran["tipo"] = gruposDeMas(completo.grupos, plan.grupos);
+  if (sobran["tipo"].length > 0)
+    lineas.push(
+      `- ROJO (tipo): grupos que el plan con todas las aristas no tiene: ${sobran["tipo"].join(", ")}`,
+    );
   const nombresFino = new Set(seleccionados["fino"].grupos.map((g) => g.grupo));
   const saltados = plan.grupos.filter((g) => !nombresFino.has(g.grupo)).map((g) => g.grupo);
   if (saltados.length > 0) {

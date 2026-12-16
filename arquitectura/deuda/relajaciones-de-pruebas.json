@@ -12,6 +12,17 @@
       "revisar_antes_de": "2027-02-23"
     },
     {
+      "id": "mutacion-sin-aristas-de-tipo",
+      "estado": "VIGENTE",
+      "que": "El plan de mutación de un pull request no cuenta como dependencia lo que solo se importa con `import type` o `export type` enteros: un cambio en un archivo no enciende los grupos que solo lo alcanzan por tipos (medido: un catálogo de módulos pasa de 85 a 23 grupos). Una `import { type X }` en línea sigue contando",
+      "donde": "arquitectura/planificar-mutacion.cjs (leerDependencias) y arquitectura/aristas-de-tipo.cjs",
+      "motivo": "La nocturna de main corre todos los grupos con todas las aristas y respalda lo que el pull request omite; medido sobre 60 pull requests mergeados: -22 % de minutos declarados y ninguna corrida roja real que algún plan hubiera perdido. El informe del job calcula también el plan con todas las aristas y marca en rojo lo que el del pull request sume de más",
+      "decidio": "dueño, 2026-12-16",
+      "fecha": "2026-12-16",
+      "restaurar_si": "La nocturna de main falla en un grupo que el pull request omitió por una arista de tipo (una falla real que la nocturna encuentra y el pull request no); o se decide parar la línea por esa causa",
+      "revisar_antes_de": "2027-03-16"
+    },
+    {
       "id": "estabilidad-reducida-en-pr",
       "estado": "VIGENTE",
       "que": "En un pull request, Estabilidad repite la integración 3 veces en vez de las 12 de la corrida nocturna y a pedido",

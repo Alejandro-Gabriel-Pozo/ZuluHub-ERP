@@ -21,12 +21,14 @@ type Modulo = {
 type Presupuesto = { vence?: unknown; archivos?: unknown };
 
 const require = createRequire(import.meta.url);
-const { dependenciasEnEjecucion, contarAlcance, evaluarElAlcance } =
+const { dependenciasEnEjecucion } = require("../../arquitectura/aristas-de-tipo.cjs") as {
+  dependenciasEnEjecucion: (
+    modulos: Modulo[],
+    leerTexto: (archivo: string) => string | null,
+  ) => Record<string, string[]>;
+};
+const { contarAlcance, evaluarElAlcance } =
   require("../../arquitectura/alcance-de-archivos.cjs") as {
-    dependenciasEnEjecucion: (
-      modulos: Modulo[],
-      leerTexto: (archivo: string) => string | null,
-    ) => Record<string, string[]>;
     contarAlcance: (
       dependencias: Record<string, string[]>,
       esPrueba: (archivo: string) => boolean,

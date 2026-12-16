@@ -12,7 +12,7 @@
  * correr TODOS los grupos completos: ante la duda, no se saltea. Las excepciones son EXPLÍCITAS y cada una dice por qué es segura:
  *  - el guardián de contratos: sus pruebas copian, lanzan y leen archivos que el grafo no ve, y un mapa fijo lo declara (`PRUEBAS_DEL_GUARDIAN`);
  *  - `apps/**`: las aplicaciones importan de `src/`, nunca al revés; un archivo de `apps/` solo cambia un resultado si una prueba lo importa
- *    (el grafo lo ve) o lo lee como texto (`LECTURAS_DE_APPS`);
+ *    (el grafo lo ve) o lo lee como texto (`LECTURAS_DE_APPS`, que también declara las pruebas que leen `src/` como texto);
  *  - `.github/workflows/ci.yml`: ver `cambioDeCiAfecta`; solo un cambio en jobs que no son de mutación deja de correr todo, y aun así alcanza al guardián.
  *
  * Perfiles del CI: ver `perfil-del-ci.cjs` (el perfil liviano se retiró el 27/11/2026 con la rama de integración).
@@ -58,6 +58,7 @@ const { cambioDeCiAfecta, JOBS_AJENOS_A_LA_MUTACION, partirCi } = require("./cam
 const { leerCambios, leerBorrados, leerCi, leerBase, leerTexto } = require("./cambios-del-pr.cjs");
 const { explicarEnElJob } = require("./explicar-plan.cjs");
 const { leerGrafoCrudo, dependenciasDelGrafo } = require("./grafo-de-importaciones.cjs");
+const { dependenciasEnEjecucion } = require("./aristas-de-tipo.cjs");
 
 /** Lo que vitest ejecuta antes de TODAS las pruebas (`globalSetup`, `setupFiles`): entra en el alcance de cada una. Solo el archivo mismo: lo que importa un `globalSetup` falla en la carga para todo el filtro (medido a mano) y es del grupo dueño. */
 const RAICES_GLOBALES = ["test/integracion/global.ts", "test/integracion/topes.ts"];
@@ -201,7 +202,7 @@ function pruebasAfectadas({
     for (const raiz of RAICES_GLOBALES) alcance.add(raiz);
     if (
       [...alcance].some((importado) => enElGrafo.has(importado)) ||
-      leeAlgunoDe(archivo, enApps, lecturas) ||
+      leeAlgunoDe(archivo, new Set([...enApps, ...enElGrafo]), lecturas) ||
       leeAlgunoDe(archivo, enDatos, lecturasDeDatos)
     ) {
       afectadas.set(archivo, alcance);
@@ -390,9 +391,10 @@ function expandir(patrones, raiz) {
     .sort();
 }
 
-/** El grafo del plan: el de importaciones (ya leído) más los enlaces que el guardián declara (`conEnlacesDelGuardian`). */
+/** El grafo del plan: el de importaciones al ejecutar (sin `import type`/`export type` puros, DEC-CI-005) más los enlaces que el guardián declara. */
 function leerDependencias(raiz, modulos) {
-  return conEnlacesDelGuardian(dependenciasDelGrafo(modulos), leerArchivosDelGuardian(raiz));
+  const sinAristasDeTipo = dependenciasEnEjecucion(modulos, (a) => leerTexto(raiz, a));
+  return conEnlacesDelGuardian(sinAristasDeTipo, leerArchivosDelGuardian(raiz));
 }
 
 function leerGrupos(raiz) {
@@ -426,9 +428,7 @@ function principal() {
         return planificar({
           ...entrada,
           borrados: leerBorrados(raiz),
-          observar: (v) => {
-            visto = v;
-          },
+          observar: (v) => void (visto = v),
         });
       },
       planificarEstabilidad,
