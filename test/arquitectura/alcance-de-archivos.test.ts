@@ -7,14 +7,6 @@ import { describe, expect, it } from "vitest";
  * de mutación (medido: `fiscal/superficie/facturacion.ts`, una línea, arrastraba 53 de 162 grupos). Cada caso de abajo es una violación inyectada: si se debilita la regla, se pone rojo.
  */
 
-type Arista = {
-  resolved: string;
-  module: string;
-  dependencyTypes: string[];
-  couldNotResolve?: boolean;
-  coreModule?: boolean;
-};
-type Modulo = { source: string; dependencies: Arista[] };
 type Presupuesto = { vence?: unknown; archivos?: unknown };
 type Entrada = {
   alcance: Map<string, number>;
@@ -33,10 +25,6 @@ const alcanceDeArchivos = require("../../arquitectura/alcance-de-archivos.cjs") 
   HOLGURA_TOLERADA: number;
   DIAS_MAXIMOS_DE_VIGENCIA: number;
   sumarDias: (fecha: string, dias: number) => string;
-  dependenciasEnEjecucion: (
-    modulos: Modulo[],
-    leerTexto: (archivo: string) => string | null,
-  ) => Record<string, string[]>;
   contarAlcance: (
     dependencias: Record<string, string[]>,
     esPrueba: (archivo: string) => boolean,
@@ -50,7 +38,6 @@ const {
   HOLGURA_TOLERADA,
   DIAS_MAXIMOS_DE_VIGENCIA,
   sumarDias,
-  dependenciasEnEjecucion,
   contarAlcance,
   evaluarElAlcance,
 } = alcanceDeArchivos;
@@ -288,77 +275,6 @@ describe("alcance de archivos: la regla (cada caso es una violación inyectada o
 });
 
 describe("alcance de archivos: el cálculo", () => {
-  const arista = (resolved: string, ...tipos: string[]): Arista => ({
-    resolved,
-    module: resolved,
-    dependencyTypes: tipos,
-  });
-  const TEXTO = [
-    'import type { A } from "src/solo-tipo.ts";',
-    'import { B } from "src/real.ts";',
-    'import type { C } from "src/mixto.ts";',
-    'import { D } from "src/mixto.ts";',
-    'import { type E } from "src/en-linea.ts";',
-  ].join("\n");
-
-  it("las aristas de solo tipos no cuentan; una importación real al mismo destino sí", () => {
-    const dep = dependenciasEnEjecucion(
-      [
-        {
-          source: "src/a.ts",
-          dependencies: [
-            arista("src/solo-tipo.ts", "local", "type-only", "import"),
-            arista("src/real.ts", "local", "import"),
-            arista("src/mixto.ts", "local", "type-only", "import"),
-            arista("src/mixto.ts", "local", "import"),
-            arista("src/dinamico.ts", "local", "dynamic-import"),
-            arista("src/en-linea.ts", "local", "type-only", "import"),
-          ],
-        },
-      ],
-      () => TEXTO,
-    );
-    expect(dep).toEqual({
-      "src/a.ts": ["src/real.ts", "src/mixto.ts", "src/dinamico.ts", "src/en-linea.ts"],
-    });
-  });
-
-  it("lo que no se pudo resolver y los módulos del núcleo no cuentan", () => {
-    const dep = dependenciasEnEjecucion(
-      [
-        {
-          source: "src/a.ts",
-          dependencies: [
-            { resolved: "x", module: "x", dependencyTypes: ["import"], couldNotResolve: true },
-            { resolved: "node:fs", module: "node:fs", dependencyTypes: ["core"], coreModule: true },
-            {
-              resolved: "src/b.ts",
-              module: "src/b.ts",
-              dependencyTypes: ["import"],
-              couldNotResolve: false,
-              coreModule: false,
-            },
-          ],
-        },
-      ],
-      () => null,
-    );
-    expect(dep).toEqual({ "src/a.ts": ["src/b.ts"] });
-  });
-
-  it("una importación repetida cuenta una vez", () => {
-    const dep = dependenciasEnEjecucion(
-      [
-        {
-          source: "src/a.ts",
-          dependencies: [arista("src/b.ts", "import"), arista("src/b.ts", "export")],
-        },
-      ],
-      () => null,
-    );
-    expect(dep).toEqual({ "src/a.ts": ["src/b.ts"] });
-  });
-
   it("cada archivo cuenta las pruebas cuyo cierre de importaciones lo incluye (la prueba, a sí misma)", () => {
     const dep = {
       "src/a.test.ts": ["src/a.ts"],
