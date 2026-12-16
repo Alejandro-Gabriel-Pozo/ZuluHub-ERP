@@ -1,3 +1,4 @@
+import type * as ReactReal from "react";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AlcanceDelHost } from "../../src/capacidades/experiencia/puerta";
@@ -21,7 +22,7 @@ const memoria = vi.hoisted(() => ({
   actual: null as Map<unknown, Map<string, unknown>> | null,
 }));
 vi.mock("react", async (original) => {
-  const real = await original<typeof import("react")>();
+  const real = await original<typeof ReactReal>();
   return {
     ...real,
     cache:
