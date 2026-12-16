@@ -96,6 +96,7 @@ const guardada = (lugares: readonly LugarGuardado[]): PromocionGuardada => ({
   id: "promo",
   nombre: "Menú",
   precio: "11000.000000",
+  precioId: "p1",
   versionId: "v",
   version: 3,
   lugares,
