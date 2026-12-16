@@ -1123,11 +1123,12 @@ describe("informar: el informe de la comparación", () => {
         "- plan actual: 5 grupo(s), 19 min declarados",
         "- por símbolo (estricto): 4 grupo(s), 17 min declarados (ahorra 2 min; 1 importador(es) con aristas podadas)",
         "- por símbolo (fino): 3 grupo(s), 13 min declarados (ahorra 6 min; 2 importador(es) con aristas podadas)",
+        "- sin aristas de tipo puro: 5 grupo(s), 19 min declarados (ahorra 0 min; 0 archivo(s) con aristas de tipo quitadas)",
         "- el modo fino no correría: soloLibre, noUsa",
         "- cálculo: 250 ms",
       ].join("\n"),
     );
-    expect(r.gruposDeMas).toEqual({ estricto: [], fino: [] });
+    expect(r.gruposDeMas).toEqual({ estricto: [], fino: [], tipo: [] });
     expect(r.markdown).toBe(
       `### Mutación: selección por símbolo\n\n\`\`\`text\n${r.texto}\n\`\`\``,
     );
@@ -1145,7 +1146,12 @@ describe("informar: el informe de la comparación", () => {
     });
     expect(r.texto).toContain("- ROJO (estricto): grupos que el plan actual no tiene: fantasma");
     expect(r.texto).toContain("- ROJO (fino): grupos que el plan actual no tiene: fantasma");
-    expect(r.gruposDeMas).toEqual({ estricto: ["fantasma"], fino: ["fantasma"] });
+    expect(r.texto).toContain("- ROJO (tipo): grupos que el plan actual no tiene: fantasma");
+    expect(r.gruposDeMas).toEqual({
+      estricto: ["fantasma"],
+      fino: ["fantasma"],
+      tipo: ["fantasma"],
+    });
   });
 
   it("con varios grupos de más, el rojo los lista separados por coma", () => {
@@ -1156,6 +1162,67 @@ describe("informar: el informe de la comparación", () => {
       },
     });
     expect(r.texto).toContain("- ROJO (fino): grupos que el plan actual no tiene: f1, f2");
+  });
+
+  it("el plan sin aristas de tipo puro deja de correr lo que solo llega por un `import type`; las `{ type X }` siguen", () => {
+    const textos: Record<string, string> = {
+      ...BASE,
+      "src/soloTipo.ts": 'import type { usado } from "./c";\nexport const s = 1;\n',
+      "src/enLinea.ts": 'import { type usado } from "./c";\nexport const e = 1;\n',
+      "src/soloTipo.test.ts": 'import { s } from "./soloTipo";\nexport const t5 = s;\n',
+      "src/enLinea.test.ts": 'import { e } from "./enLinea";\nexport const t6 = e;\n',
+    };
+    const tipo = (resolved: string, modulo: string, ...extra: string[]): Dep => ({
+      resolved,
+      module: modulo,
+      dependencyTypes: ["local", "type-only", "import", ...extra],
+    });
+    const modulos = [
+      ...MODULOS_JUGUETE,
+      mod("src/soloTipo.ts", tipo("src/c.ts", "./c")),
+      mod("src/enLinea.ts", tipo("src/c.ts", "./c")),
+      mod("src/soloTipo.test.ts", dep("src/soloTipo.ts", "./soloTipo")),
+      mod("src/enLinea.test.ts", dep("src/enLinea.ts", "./enLinea")),
+    ];
+    const dependencias: Dependencias = {
+      ...DEPS_JUGUETE,
+      "src/soloTipo.ts": ["src/c.ts"],
+      "src/enLinea.ts": ["src/c.ts"],
+      "src/soloTipo.test.ts": ["src/soloTipo.ts"],
+      "src/enLinea.test.ts": ["src/enLinea.ts"],
+    };
+    const grupos: Grupo[] = [
+      ...gruposDeJuguete,
+      {
+        grupo: "soloTipo",
+        archivos: "src/soloTipo.ts",
+        pruebas: "src/soloTipo.test.ts",
+        minutos: 10,
+        expandidos: ["src/soloTipo.ts"],
+      },
+      {
+        grupo: "enLinea",
+        archivos: "src/enLinea.ts",
+        pruebas: "src/enLinea.test.ts",
+        minutos: 20,
+        expandidos: ["src/enLinea.ts"],
+      },
+    ];
+    const entrada = { cambios: ["src/c.ts"], grupos, dependencias };
+    const nuevo = (BASE["src/c.ts"] ?? "").replace("return 1", "return 11");
+    const r = modInforme.informar({
+      plan: planificador.planificar(entrada),
+      entrada,
+      modulos,
+      leerTexto: (a) => (a === "src/c.ts" ? nuevo : (textos[a] ?? null)),
+      leerBase: (a) => textos[a] ?? null,
+      h: { ahora: ahoraDeA(0, 0), planificar: (e) => planificador.planificar(e as never) },
+    });
+    expect(r.texto).toContain("- plan actual: 7 grupo(s), 49 min declarados");
+    expect(r.texto).toContain(
+      "- sin aristas de tipo puro: 6 grupo(s), 39 min declarados (ahorra 10 min; 1 archivo(s) con aristas de tipo quitadas)",
+    );
+    expect(r.gruposDeMas["tipo"]).toEqual([]);
   });
 
   it("un plan completo no se compara", () => {

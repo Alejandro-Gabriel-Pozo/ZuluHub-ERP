@@ -12,6 +12,7 @@ type Modulo = {
   source: string;
   dependencies: {
     resolved: string;
+    module: string;
     dependencyTypes: string[];
     couldNotResolve?: boolean;
     coreModule?: boolean;
@@ -22,7 +23,10 @@ type Presupuesto = { vence?: unknown; archivos?: unknown };
 const require = createRequire(import.meta.url);
 const { dependenciasEnEjecucion, contarAlcance, evaluarElAlcance } =
   require("../../arquitectura/alcance-de-archivos.cjs") as {
-    dependenciasEnEjecucion: (modulos: Modulo[]) => Record<string, string[]>;
+    dependenciasEnEjecucion: (
+      modulos: Modulo[],
+      leerTexto: (archivo: string) => string | null,
+    ) => Record<string, string[]>;
     contarAlcance: (
       dependencias: Record<string, string[]>,
       esPrueba: (archivo: string) => boolean,
@@ -54,7 +58,17 @@ const hoyEnArgentina = (): string =>
 describe("alcance de archivos: el repositorio real", () => {
   it("ningún archivo de src/ pasa el umbral sin estar declarado, y lo declarado ni crece ni vence", () => {
     const modulos = leerGrafoCrudo(RAIZ);
-    const { total, cuantas } = contarAlcance(dependenciasEnEjecucion(modulos), esPruebaDeNode);
+    const leerTexto = (archivo: string): string | null => {
+      try {
+        return readFileSync(join(RAIZ, archivo), "utf8");
+      } catch {
+        return null;
+      }
+    };
+    const { total, cuantas } = contarAlcance(
+      dependenciasEnEjecucion(modulos, leerTexto),
+      esPruebaDeNode,
+    );
     const esCodigoDeSrc = (archivo: string) =>
       archivo.startsWith("src/") && !archivo.endsWith(".test.ts");
     const alcance = new Map([...cuantas].filter(([archivo]) => esCodigoDeSrc(archivo)));

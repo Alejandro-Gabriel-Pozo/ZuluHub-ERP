@@ -1,7 +1,7 @@
 {
   "grupo": "guardián (selección por símbolo)",
-  "archivos": "arquitectura/seleccion-por-simbolo.cjs,arquitectura/analizar-exports.cjs,arquitectura/informe-de-seleccion.cjs",
+  "archivos": "arquitectura/seleccion-por-simbolo.cjs,arquitectura/analizar-exports.cjs,arquitectura/informe-de-seleccion.cjs,arquitectura/aristas-de-tipo.cjs",
   "minutos": 10,
-  "pruebas": "test/arquitectura/seleccion-por-simbolo.test.ts",
+  "pruebas": "test/arquitectura/seleccion-por-simbolo.test.ts test/arquitectura/aristas-de-tipo.test.ts",
   "nivel": "CRITICO"
 }
