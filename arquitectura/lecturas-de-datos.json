@@ -181,6 +181,11 @@
     "arquitectura/lecturas-de-apps.json",
     "arquitectura/lecturas-de-datos.json"
   ],
+  "test/arquitectura/postgres-por-digest.test.ts": [
+    ".github/workflows/compat-con-main.yml",
+    ".github/workflows/gate-rapido.yml",
+    ".github/workflows/respaldar-cliente.yml"
+  ],
   "test/arquitectura/pruebas-en-shards.test.ts": [".github/workflows/gate-rapido.yml"],
   "test/arquitectura/pruebas-sin-azar.test.ts": ["arquitectura/deuda/pruebas-sin-azar.json"],
   "test/arquitectura/recorrido-por-pantalla.test.ts": [

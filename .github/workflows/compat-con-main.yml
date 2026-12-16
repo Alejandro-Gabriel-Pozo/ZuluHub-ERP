@@ -81,7 +81,10 @@ jobs:
     # Las pruebas de `test/arquitectura` arrancan con el `globalSetup` de la suite (`test/integracion/global.ts`), que necesita un Postgres: el mismo servicio descartable del job `pruebas` de `ci.yml` (sin contraseña).
     services:
       postgres:
-        image: postgres:18
+        # Imagen de Postgres: copia pública de Amazon (public.ecr.aws/docker/library/postgres) fijada por DIGEST, no Docker Hub (HTTP 429 «Too Many Requests» en auth.docker.io el 16/12/2026).
+        # El digest es el de `postgres:18` (multiarch) que ya fijan `respaldar-cliente.yml` y `probar-restauracion-de-cliente.yml` (leído de Docker Hub el 13/12/2026) y se verificó en public.ecr.aws el 16/12/2026 (el manifiesto con ese digest existe y su SHA-256 coincide).
+        # Es el mismo contenido que Docker Hub: si se quiere una imagen más nueva, se relee el digest de la etiqueta 18 y se cambia en los tres workflows (lo comprueba `postgres-por-digest.test.ts`).
+        image: public.ecr.aws/docker/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
