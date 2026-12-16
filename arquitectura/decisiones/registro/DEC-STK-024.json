@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-024",
+  "fecha": "2026-12-16",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Una opción que consume un elaborado sin artículo activo y con receta descuenta los ingredientes de esa receta; con artículo propio sigue el propio (DEC-0450); sin ninguno, avisa.",
+  "que_cambia": "Explosión de la salida por venta, sin migración ni textos. SUPUESTOS: rige la receta vigente de la sucursal del depósito; cantidad de la opción en la unidad base. Revertir: quitar la rama de receta.",
+  "donde": "Pedido del dueño del 16/12/2026 relayado por el orquestador Padre; acota «o avisa» de DEC-0450; src/modulos/stock/dominio/explosion.ts paso 5"
+}

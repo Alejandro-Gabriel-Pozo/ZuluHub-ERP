@@ -433,6 +433,59 @@ describe.skipIf(base === null)("stock: puertos de venta", () => {
       expect(await renglonesDe(r.movimientoId as string)).toHaveLength(1);
     });
 
+    it("DEC-STK-024: un elaborado de una opción SIN artículo y CON receta descuenta los ingredientes de su receta (× cantidad × factor de tamaño); repetir el ejemplar no descuenta de nuevo y anular devuelve lo mismo", async () => {
+      const papa = await insumo({ unidadBase: "GRAMO", dimension: "MASA" });
+      const aceite = await insumo({ unidadBase: "GRAMO", dimension: "MASA" });
+      await meter(papa.articulo, "10000");
+      await meter(aceite.articulo, "10000");
+      const milanesa = await conReceta("1", [[papa.producto, "1", "GRAMO"]]);
+      const [grande] = await tamanos(milanesa.producto, ["1.5"]);
+      // El elaborado no tiene artículo propio; su receta rinde 10 y lleva 400 g de papa y 50 g de aceite.
+      const rusticas = await clase("ELABORADO");
+      valorDe(
+        await c.casos.guardarComposicion(e.gerente, {
+          productoId: rusticas,
+          versionEsperada: 0,
+          rinde: "10",
+          componentes: [
+            { productoId: papa.producto, cantidad: "400", unidadId: "GRAMO" },
+            { productoId: aceite.producto, cantidad: "50", unidadId: "GRAMO" },
+          ],
+        }),
+      );
+      const conRusticas = await opcion(milanesa.producto, {
+        consumos: [[rusticas, "10", true]],
+      });
+      const ejemplar = nuevoId();
+      const venta = () =>
+        vender(
+          [
+            linea(milanesa.producto, "2", {
+              varianteVersionDeOpcionId: grande,
+              opciones: [{ versionDeOpcionId: conRusticas }],
+            }),
+          ],
+          { origen: { tipo: "EJEMPLAR_DE_TICKET", id: ejemplar } },
+        );
+      const r = valorDe(await venta());
+      expect(r.avisos).toEqual([]);
+      // Elaborado producido: 10 × 2 × 1,5 = 30; papa 400 × 30 ÷ 10 = 1200 (+ 2 g de la receta del plato), aceite 50 × 30 ÷ 10 = 150.
+      const filas = await renglonesDe(r.movimientoId as string);
+      const cantidadDe = (articulo: string) =>
+        filas.filter((f) => f.articulo_id === articulo).map((f) => f.cantidad);
+      expect(cantidadDe(aceite.articulo)).toEqual(["-150.0000"]);
+      expect(cantidadDe(papa.articulo).sort()).toEqual(["-1200.0000", "-2.0000"]);
+      // Idempotencia: la misma venta otra vez devuelve la salida ya hecha y no descuenta de nuevo.
+      const otra_ = valorDe(await venta());
+      expect(otra_).toMatchObject({ yaExistia: true, movimientoId: r.movimientoId });
+      expect(await c.existencia(dep, aceite.articulo)).toBe("9850.0000");
+      expect(await c.existencia(dep, papa.articulo)).toBe("8798.0000");
+      // Anulación: el espejo devuelve exactamente lo que se descontó.
+      valorDe(await revertir(ejemplar));
+      expect(await c.existencia(dep, aceite.articulo)).toBe("10000.0000");
+      expect(await c.existencia(dep, papa.articulo)).toBe("10000.0000");
+    });
+
     it("lo que lee de la opción es la versión SELLADA: editar el consumo después no cambia lo que ya se vendió ni lo que se vende con esa versión", async () => {
       const queso = await insumo();
       await meter(queso.articulo, "100");
