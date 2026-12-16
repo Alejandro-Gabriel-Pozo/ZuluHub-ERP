@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import {
+  grupoDeBase,
   montarCatalogo,
   nombreAlAzarDeProducto,
   nuevoId,
@@ -148,6 +149,22 @@ describe.skipIf(base === null)("catálogo: fracciones y peso (A7)", () => {
       antes: { porciones: [], pasoMinimo: "1.0000" },
       despues: { porciones: [2, 8], pasoMinimo: "0.1250" },
     });
+  });
+
+  it("con una variante de tamaño activa no se ofrecen fracciones (una sola forma de venta por producto, 16/12/2026); sin variante activa sí, y la guarda no escribe nada", async () => {
+    const id = await crear();
+    const grupo = await grupoDeBase(c.dueno, e.empresa, id, { clase: "VARIANTE", esTamano: true });
+    const v = await version(id);
+    expect(await cambiar(id, v, { porciones: [2] })).toEqual({
+      ok: false,
+      error: "FORMA_DE_VENTA_INVALIDA",
+    });
+    expect(await porciones(id)).toEqual([]);
+    expect(await version(id)).toBe(v);
+    // Con el grupo desactivado deja de ser una variante activa: se puede.
+    await c.dueno.query("update grupo_de_elecciones set activo = false where id = $1", [grupo]);
+    expect((await cambiar(id, v, { porciones: [2] })).ok).toBe(true);
+    expect(await porciones(id)).toEqual([2]);
   });
 
   it("repetir lo mismo, aunque las porciones lleguen en otro orden, es SIN_CAMBIOS: no escribe ni sube la versión", async () => {

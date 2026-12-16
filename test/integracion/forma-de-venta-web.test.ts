@@ -4,6 +4,7 @@ import {
   type DependenciasDeFormaDeVentaWeb,
 } from "../../src/composicion/forma-de-venta-web";
 import {
+  grupoDeBase,
   montarCatalogo,
   precioDeBase,
   productoDeBase,
@@ -148,6 +149,15 @@ describe.skipIf(base === null)("cambiar cómo se vende un producto desde la web"
     ).toBe(GENERICO);
     expect(codigoDe(await cambiar(e.gerente, porPeso, [2]))).toBe(GENERICO);
     expect(await forma(porPeso)).toMatchObject({ unidad_de_venta_id: "GRAMO", version: 1 });
+    expect(await auditorias(e)).toBe(0);
+  });
+
+  it("con una variante de tamaño activa las fracciones se rechazan con el genérico y no se escribe nada (16/12/2026)", async () => {
+    const e = await c.escenario();
+    const id = await producto(e);
+    await grupoDeBase(c.dueno, e.empresa, id, { clase: "VARIANTE", esTamano: true });
+    expect(codigoDe(await cambiar(e.gerente, id, [2]))).toBe(GENERICO);
+    expect(await forma(id)).toMatchObject({ porciones_ofrecidas: [], version: 1 });
     expect(await auditorias(e)).toBe(0);
   });
 

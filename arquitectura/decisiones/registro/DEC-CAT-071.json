@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-071",
+  "fecha": "2026-12-16",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Un producto con una variante de tamaño activa no ofrece fracciones: el servidor rechaza poner porciones (una sola forma de venta por producto), con el mensaje genérico.",
+  "que_cambia": "Quien quiera fracciones en un producto con variante «Media» primero retira la variante. Sin texto nuevo. Revertir: quitar la guarda en cambiar-forma-de-venta.ts.",
+  "donde": "Pedernal ERP, respuesta del dueño del 16/12/2026 («1.- rechaza»); src/modulos/catalogo/casos-de-uso/cambiar-forma-de-venta.ts"
+}
