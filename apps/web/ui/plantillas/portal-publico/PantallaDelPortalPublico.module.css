@@ -48,7 +48,8 @@
   height: auto;
 }
 
-/* La zona es transparente (el prototipo aprobado, `portal-de-la-empresa.html`): el nombre y el recuadro ya están dibujados en la imagen. Solo se ve el contorno al apuntarla y el foco del teclado. */
+/* La zona es transparente (el prototipo aprobado, `portal-de-la-empresa.html`): el nombre y el recuadro ya están dibujados en la imagen. Solo se ve el foco del teclado: un contorno al apuntar
+   (casi negro, `--color-foco`) quedaba pegado como un cuadrado negro al tocar en el celular (dueño, 14/12/2026), y el resaltado gris de WebKit al tocar tampoco va. */
 .zona {
   position: absolute;
   display: block;
@@ -56,10 +57,7 @@
   border: 0;
   background: transparent;
   text-decoration: none;
-}
-
-.zona:hover {
-  outline: 3px solid var(--color-foco);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .zona:focus-visible {
@@ -110,6 +108,7 @@
   font-size: var(--tipo-tamano-grande);
   font-weight: var(--tipo-peso-fuerte);
   overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .telefono {
