@@ -6,5 +6,5 @@
   "estado": "CONFIRMADA",
   "decision": "Cada tarifa elige su redondeo sin valor por defecto (0,01, 1, 10, 100 o 1.000 pesos, mitad hacia arriba), solo para el resultado de una regla de porcentaje.",
   "que_cambia": "tarifa.redondeo obligatorio (CHECK de la lista) y variarPorcentaje en primitivas/dinero; el valor base, la suma fija y el reemplazo quedan como se cargaron.",
-  "donde": "Paso 0 de T2 (tarifas, PR-R8) aceptado por Padre el 14/12/2026; plan v3 00-cadena-del-dinero-v3.md (rama plan-pantallas/reservas-v3-dinero del repo de documentos). P2 llevada al dueño. Confirmada por el dueño el 14/12/2026 en el chat de Padre (canal: Padre): «Sí a las tres recomendaciones de tarifas» (P1 a P3)."
+  "donde": "Dueño 14/12/2026, en el chat de Padre (canal: Padre): «Sí a las tres recomendaciones de tarifas» (P2); Paso 0 de T2 (tarifas, PR-R8); plan v3 00-cadena-del-dinero-v3.md del repo de documentos."
 }
