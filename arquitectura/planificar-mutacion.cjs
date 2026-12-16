@@ -55,7 +55,7 @@ const LECTURAS_DE_APPS = require("./lecturas-de-apps.json");
 const LECTURAS_DE_DATOS = require("./lecturas-de-datos.json");
 const { esDatoDeclarado } = require("./datos-declarados.cjs");
 const { cambioDeCiAfecta, JOBS_AJENOS_A_LA_MUTACION, partirCi } = require("./cambio-de-ci.cjs");
-const { leerCambios, leerBorrados, leerCi } = require("./cambios-del-pr.cjs");
+const { leerCambios, leerBorrados, leerCi, leerBase, leerTexto } = require("./cambios-del-pr.cjs");
 const { explicarEnElJob } = require("./explicar-plan.cjs");
 const { leerGrafoCrudo, dependenciasDelGrafo } = require("./grafo-de-importaciones.cjs");
 
@@ -410,10 +410,7 @@ function principal() {
   const raiz = process.cwd();
   const grupos = leerGrupos(raiz);
   const evento = process.env["GITHUB_EVENT_NAME"] ?? "";
-  // Un solo recorrido del grafo para el plan y para explicarlo.
-  let modulos;
-  let entradaDelPlan;
-  let visto;
+  let modulos, entradaDelPlan, visto; // el grafo se lee una vez para el plan y para explicarlo
   const { plan, estabilidad, web, perfil } = decidirElPlan({
     evento,
     origen: process.env["ORIGEN_DEL_PR"] ?? "",
@@ -467,6 +464,9 @@ function principal() {
         esDelGuardian,
         pruebasDelFiltro,
         dependenciasDelGrafo,
+        ahora: Date.now,
+        leerBase: (a) => leerBase(raiz, a),
+        leerTexto: (a) => leerTexto(raiz, a),
         raicesGlobales: RAICES_GLOBALES,
         lecturas: LECTURAS_DE_APPS,
         lecturasDeDatos: LECTURAS_DE_DATOS,

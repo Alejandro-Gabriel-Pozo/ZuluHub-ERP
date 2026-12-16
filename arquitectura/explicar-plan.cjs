@@ -13,6 +13,7 @@
  * Hoy NO cambia qué corre (modo observación: PR1 del arnés de selección). Chequeo: `test/arquitectura/explicar-plan.test.ts` (una violación inyectada por razón, y que el plan queda igual con y sin observar).
  */
 const fs = require("node:fs");
+const { informar } = require("./informe-de-seleccion.cjs");
 const path = require("node:path");
 
 /** Cuántas líneas de cada lista se muestran (el resto se cuenta). */
@@ -315,32 +316,46 @@ function redactar(explicacion, reales) {
  * (en el log, sin tragarlo) pero no hace fallar el job. `h` son las herramientas del planificador (se pasan, no se importan: un archivo no importa al otro).
  */
 function explicarEnElJob({ plan, visto, entrada, modulos, h }) {
+  const generar = (titulo, producir) => {
+    try {
+      return producir();
+    } catch (error) {
+      const linea = `${titulo} no disponible (no afecta al plan): ${error instanceof Error ? error.message : String(error)}`;
+      return { texto: linea, markdown: linea };
+    }
+  };
+  const explicacion = generar("Explicación", () =>
+    redactar(
+      explicarElPlan({
+        plan,
+        visto,
+        grupos: entrada.grupos,
+        dependencias: entrada.dependencias,
+        herramientas: {
+          archivoDe: h.archivoDe,
+          esPruebaDeNode: h.esPruebaDeNode,
+          gruposDelPlan: h.gruposDelPlan,
+          esDelGuardian: h.esDelGuardian,
+          pruebasDelFiltro: h.pruebasDelFiltro,
+          raicesGlobales: h.raicesGlobales,
+          lecturas: entrada.lecturas ?? h.lecturas,
+          lecturasDeDatos: entrada.lecturasDeDatos ?? h.lecturasDeDatos,
+          planificarSolo: (cambio) => h.planificar({ ...entrada, cambios: [cambio] }),
+        },
+      }),
+      h.dependenciasDelGrafo(modulos),
+    ),
+  );
+  const porSimbolo = generar("Selección por símbolo", () =>
+    informar({ plan, entrada, modulos, leerTexto: h.leerTexto, leerBase: h.leerBase, h }),
+  );
+  process.stdout.write(`${explicacion.texto}\n${porSimbolo.texto}\n`);
+  const resumen = process.env["GITHUB_STEP_SUMMARY"];
+  if (resumen === undefined || resumen === "") return;
   try {
-    const explicacion = explicarElPlan({
-      plan,
-      visto,
-      grupos: entrada.grupos,
-      dependencias: entrada.dependencias,
-      herramientas: {
-        archivoDe: h.archivoDe,
-        esPruebaDeNode: h.esPruebaDeNode,
-        gruposDelPlan: h.gruposDelPlan,
-        esDelGuardian: h.esDelGuardian,
-        pruebasDelFiltro: h.pruebasDelFiltro,
-        raicesGlobales: h.raicesGlobales,
-        lecturas: entrada.lecturas ?? h.lecturas,
-        lecturasDeDatos: entrada.lecturasDeDatos ?? h.lecturasDeDatos,
-        planificarSolo: (cambio) => h.planificar({ ...entrada, cambios: [cambio] }),
-      },
-    });
-    const { texto, markdown } = redactar(explicacion, h.dependenciasDelGrafo(modulos));
-    process.stdout.write(`${texto}\n`);
-    const resumen = process.env["GITHUB_STEP_SUMMARY"];
-    if (resumen !== undefined && resumen !== "") fs.appendFileSync(resumen, `${markdown}\n`);
+    fs.appendFileSync(resumen, `${explicacion.markdown}\n\n${porSimbolo.markdown}\n`);
   } catch (error) {
-    process.stdout.write(
-      `Explicación no disponible (no afecta al plan): ${error instanceof Error ? error.message : String(error)}\n`,
-    );
+    process.stdout.write(`Resumen del paso no disponible (no afecta al plan): ${String(error)}\n`);
   }
 }
 
