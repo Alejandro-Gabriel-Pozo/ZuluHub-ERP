@@ -238,7 +238,7 @@
     },
     "catalogo.cambiarFormaDeVenta": {
       "estado": "CON_PANTALLA",
-      "ruta": "plataforma:/planes"
+      "ruta": "web:/s/app/catalogo/productos/[id]"
     },
     "catalogo.cambiarNombreEnLaFamilia": {
       "estado": "CON_PANTALLA",

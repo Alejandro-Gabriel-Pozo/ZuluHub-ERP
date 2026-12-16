@@ -155,6 +155,7 @@ export {
 } from "./dominio/clases";
 export type { AlcanceDePrecio, ErrorDeAlcanceDePrecio } from "./dominio/alcance-de-precio";
 export { ALCANCES_DE_PRECIO, sucursalDelAlcanceDePrecio } from "./dominio/alcance-de-precio";
+export { fraccionesAdmitidasEn, PORCIONES_PERMITIDAS } from "./dominio/porciones";
 export type { FormaDeVenta } from "./dominio/forma-de-venta";
 export { formaDeVentaDelPiloto } from "./dominio/forma-de-venta";
 export type { FilaDePrecio, Producto } from "./dominio/modelo";

@@ -28,6 +28,7 @@ const PRODUCTO = {
   unidadBaseId: "UNIDAD",
   unidadDeVentaId: "UNIDAD",
   pasoMinimo: "1",
+  porcionesOfrecidas: [] as readonly number[],
   alicuota: "21",
   faltaCompletar: false,
   seVende: true,
@@ -133,6 +134,9 @@ describe("verLaFichaDeProducto", () => {
         seVende: true,
         seCompra: false,
         admiteControlDeStock: false,
+        admiteFracciones: true,
+        porcionesOfrecidas: [],
+        porcionesPermitidas: [2, 4, 8],
         admiteStockPropio: true,
         claseAlCambiar: "REVENTA",
         nombreDeCocina: "MILA",
@@ -192,6 +196,39 @@ describe("verLaFichaDeProducto", () => {
     });
     const r = await verLaFichaDeProducto(d, contexto, ID);
     expect(r.ok && r.dato.seVende).toBe(false);
+  });
+
+  it("admiteFracciones: solo un producto activo que se vende y es «por unidad»; porcionesOfrecidas sale como está guardada", async () => {
+    const caso = async (cambios: Record<string, unknown>) => {
+      const { d } = montar({
+        ver: () =>
+          ok({
+            producto: { ...PRODUCTO, ...cambios },
+            seccion: null,
+            grupos: [],
+            preciosVigentes: [],
+            historial: [],
+          }),
+      });
+      const r = await verLaFichaDeProducto(d, contexto, ID);
+      if (!r.ok) throw new Error("la ficha tenía que salir");
+      return r.dato;
+    };
+    expect((await caso({})).admiteFracciones).toBe(true);
+    expect((await caso({ claseDeUso: "REVENTA" })).admiteFracciones).toBe(true);
+    expect((await caso({ activo: false })).admiteFracciones).toBe(false);
+    expect((await caso({ claseDeUso: "INSUMO", alicuota: null })).admiteFracciones).toBe(false);
+    // Por peso (unidad de venta distinta de la base, o base de masa): no se ofrecen fracciones.
+    expect(
+      (await caso({ unidadBaseId: "GRAMO", unidadDeVentaId: "KILOGRAMO", pasoMinimo: "0.001" }))
+        .admiteFracciones,
+    ).toBe(false);
+    expect((await caso({ unidadBaseId: "GRAMO", unidadDeVentaId: "GRAMO" })).admiteFracciones).toBe(
+      false,
+    );
+    expect(
+      (await caso({ porcionesOfrecidas: [2, 8], pasoMinimo: "0.1250" })).porcionesOfrecidas,
+    ).toEqual([2, 8]);
   });
 
   it("admiteControlDeStock: solo la clase que se controla y el producto activo (materia prima, insumo y reventa); el elaborado, el vendible y el desactivado, no", async () => {
