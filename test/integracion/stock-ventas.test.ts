@@ -486,6 +486,69 @@ describe.skipIf(base === null)("stock: puertos de venta", () => {
       expect(await c.existencia(dep, papa.articulo)).toBe("10000.0000");
     });
 
+    it("DEC-STK-024: el mismo elaborado CON artículo propio activo descuenta su artículo y no los ingredientes de su receta", async () => {
+      const papa = await insumo({ unidadBase: "GRAMO", dimension: "MASA" });
+      await meter(papa.articulo, "10000");
+      const milanesa = await conReceta("1", [[papa.producto, "1", "GRAMO"]]);
+      const rusticas = await insumo({ clase: "ELABORADO" });
+      await meter(rusticas.articulo, "50");
+      valorDe(
+        await c.casos.guardarComposicion(e.gerente, {
+          productoId: rusticas.producto,
+          versionEsperada: 0,
+          rinde: "10",
+          componentes: [{ productoId: papa.producto, cantidad: "400", unidadId: "GRAMO" }],
+        }),
+      );
+      const conRusticas = await opcion(milanesa.producto, {
+        consumos: [[rusticas.producto, "3", false]],
+      });
+      const r = valorDe(
+        await vender([
+          linea(milanesa.producto, "2", { opciones: [{ versionDeOpcionId: conRusticas }] }),
+        ]),
+      );
+      expect(r.avisos).toEqual([]);
+      expect(await c.existencia(dep, rusticas.articulo)).toBe("44.0000");
+      // Solo la papa de la receta del plato (1 g × 2): la receta del elaborado no se despliega.
+      expect(await c.existencia(dep, papa.articulo)).toBe("9998.0000");
+    });
+
+    it("DEC-STK-024, aislamiento: otra empresa no puede usar la opción ni la receta del elaborado de A, y el stock de A no cambia", async () => {
+      const papa = await insumo({ unidadBase: "GRAMO", dimension: "MASA" });
+      await meter(papa.articulo, "10000");
+      const milanesa = await conReceta("1", [[papa.producto, "1", "GRAMO"]]);
+      const rusticas = await clase("ELABORADO");
+      valorDe(
+        await c.casos.guardarComposicion(e.gerente, {
+          productoId: rusticas,
+          versionEsperada: 0,
+          rinde: "10",
+          componentes: [{ productoId: papa.producto, cantidad: "400", unidadId: "GRAMO" }],
+        }),
+      );
+      const deA = await opcion(milanesa.producto, { consumos: [[rusticas, "10", false]] });
+      const deB = await c.articulo(otra, { clase: "REVENTA" });
+      await c.entrar(otra.gerente, {
+        depositoId: depDeOtra,
+        articuloId: deB.articulo,
+        cantidad: "10",
+      });
+      const antesA = await movimientos();
+      const antesB = await movimientos(otra);
+      expect(
+        await vender(
+          [linea(deB.producto, "1", { opciones: [{ versionDeOpcionId: deA }] })],
+          { depositoId: depDeOtra },
+          otra.gerente,
+        ),
+      ).toEqual({ ok: false, error: "VERSION_DE_OPCION_NO_ENCONTRADA" });
+      expect(await movimientos()).toBe(antesA);
+      expect(await movimientos(otra)).toBe(antesB);
+      expect(await c.existencia(dep, papa.articulo)).toBe("10000.0000");
+      expect(await c.existencia(depDeOtra, deB.articulo)).toBe("10.0000");
+    });
+
     it("lo que lee de la opción es la versión SELLADA: editar el consumo después no cambia lo que ya se vendió ni lo que se vende con esa versión", async () => {
       const queso = await insumo();
       await meter(queso.articulo, "100");
