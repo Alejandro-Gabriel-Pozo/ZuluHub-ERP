@@ -4,7 +4,6 @@ import { FILAS_DEL_MENU } from "../../apps/web/ui/navegacion/menu";
 import { RUTA_DE_LA_CUENTA_CORRIENTE } from "../../apps/web/ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { FICHA_DE_CUENTA_CORRIENTE } from "../../src/capacidades/pantallas/ficha-de-cuenta-corriente";
-import { PENDIENTES_DEL_DUENO } from "../../src/capacidades/pantallas/textos-de-ficha-de-cobranza-a-cuenta";
 import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
 
 /**
@@ -26,25 +25,14 @@ describe("ficha de las pantallas de la cuenta corriente", () => {
 
   it("cada texto propio está en el catálogo con usos y fuente, y los reutilizados existen", () => {
     expect(Object.keys(ficha.textos)).toContain(ficha.titulo);
-    const pendientes: readonly string[] = PENDIENTES_DEL_DUENO;
     for (const [clave, t] of Object.entries(ficha.textos)) {
       expect(Object.keys(CATALOGO_DE_TEXTOS), clave).toContain(clave);
       expect(t.usos.length).toBeGreaterThan(0);
       expect(t.fuente.decidio).toMatch(/dueño/);
-      // Un texto que espera al dueño (T1b-2) no cita una decisión que no lo incluye y no tiene fuente en el catálogo.
-      if (pendientes.includes(clave)) {
-        expect(t.fuente.donde).toMatch(/pendiente/);
-        expect(CATALOGO_DE_TEXTOS[clave as keyof typeof CATALOGO_DE_TEXTOS]).not.toHaveProperty(
-          "fuente",
-        );
-      } else expect(t.fuente.donde).toMatch(/DEC-CCL-0(0[45689]|16)/);
+      expect(t.fuente.donde).toMatch(/DEC-CCL-0(0[45689]|1[69])/);
     }
     for (const clave of ficha.reutilizados)
       expect(Object.keys(CATALOGO_DE_TEXTOS)).toContain(clave);
-  });
-
-  it("con textos que esperan al dueño, la ficha sigue en construcción", () => {
-    if (PENDIENTES_DEL_DUENO.length > 0) expect(ficha.estadoDeLaFicha).toBe("EN_CONSTRUCCION");
   });
 
   it("todo texto del catálogo `cuenta_corriente.*` está declarado en la ficha y viceversa", () => {

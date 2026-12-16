@@ -1058,7 +1058,10 @@
         "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobranza-a-cuenta.ts",
         "nombre": "textosDeCobranzaACuenta"
       }
-    ]
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-019"
+    }
   },
   "cuenta_corriente.cobro_a_cuenta.queda_a_favor": {
     "porDefecto": "Queda a favor del cliente",
@@ -1068,6 +1071,9 @@
         "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobranza-a-cuenta.ts",
         "nombre": "textosDeCobranzaACuenta"
       }
-    ]
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-019"
+    }
   }
 }

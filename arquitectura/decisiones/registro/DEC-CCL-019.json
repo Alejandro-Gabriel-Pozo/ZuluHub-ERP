@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-019",
+  "fecha": "2026-12-16",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Los textos «Se imputa» y «Queda a favor del cliente» de la pantalla «Cobrar a cuenta» quedan como los propuso la sesión.",
+  "que_cambia": "Son rótulos del reparto del cobro a cuenta (columna de lo que se imputa a cada deuda y lo que sobra a favor del cliente); no cambian dinero (lo calcula el servidor), permisos ni fiscal.",
+  "donde": "Dueño 16/12/2026, canal: Padre, «Los textos los dejamos como los propuso la sesión»; src/capacidades/vocabulario/textos-de-cobranza-a-cuenta.ts (cuenta_corriente.cobro_a_cuenta.se_imputa y queda_a_favor); completa DEC-CCL-016"
+}
