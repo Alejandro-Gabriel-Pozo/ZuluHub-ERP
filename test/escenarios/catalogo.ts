@@ -70,28 +70,34 @@ export const ESCENARIOS = {
     archivo: "07-plato-sin-receta-con-opcion-que-consume.test.ts",
     conductaActualARevisar: true,
   },
-  VENTA_CON_STOCK_INSUFICIENTE: {
+  MEDIA_PIZZA_POR_FRACCIONES: {
     id: 8,
     titulo:
-      "Escenario 8: una venta con stock insuficiente pasa o se frena según la política y deja rastro",
-    archivo: "08-venta-con-stock-insuficiente.test.ts",
+      "Escenario 8: vender media pizza por fracciones cobra la mitad, descuenta la mitad del stock y se puede repetir y anular",
+    archivo: "08-media-pizza-por-fracciones.test.ts",
   },
-  COBRO_DE_MESA_CON_DOS_MEDIOS: {
+  VENTA_CON_STOCK_INSUFICIENTE: {
     id: 9,
     titulo:
-      "Escenario 9: cobrar una mesa con efectivo y tarjeta suma la caja por medio y descuenta el stock una vez",
-    archivo: "09-cobro-de-mesa-con-dos-medios.test.ts",
+      "Escenario 9: una venta con stock insuficiente pasa o se frena según la política y deja rastro",
+    archivo: "09-venta-con-stock-insuficiente.test.ts",
   },
-  COBRO_REPETIDO: {
+  COBRO_DE_MESA_CON_DOS_MEDIOS: {
     id: 10,
     titulo:
-      "Escenario 10: un cobro repetido (doble clic o corte de red) cobra y descuenta una sola vez",
-    archivo: "10-cobro-repetido.test.ts",
+      "Escenario 10: cobrar una mesa con efectivo y tarjeta suma la caja por medio y descuenta el stock una vez",
+    archivo: "10-cobro-de-mesa-con-dos-medios.test.ts",
   },
-  ANULAR_EL_COBRO: {
+  COBRO_REPETIDO: {
     id: 11,
     titulo:
-      "Escenario 11: anular un ticket cobrado devuelve la caja y el stock una sola vez, con quién y cuándo",
-    archivo: "11-anular-el-cobro.test.ts",
+      "Escenario 11: un cobro repetido (doble clic o corte de red) cobra y descuenta una sola vez",
+    archivo: "11-cobro-repetido.test.ts",
+  },
+  ANULAR_EL_COBRO: {
+    id: 12,
+    titulo:
+      "Escenario 12: anular un ticket cobrado devuelve la caja y el stock una sola vez, con quién y cuándo",
+    archivo: "12-anular-el-cobro.test.ts",
   },
 } as const satisfies Record<string, EscenarioDeNegocio>;
