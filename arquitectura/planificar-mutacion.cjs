@@ -5,7 +5,7 @@
  * Previene: que un PR deje sin re-mutar un archivo de dominio cuyo resultado cambió por algo que NO es él mismo (una primitiva que importa, un
  * auxiliar de pruebas compartido, el cuerpo de una prueba). El modo `--incremental` de Stryker no lo ve. Regla: un archivo mutado D queda
  * afectado si alguna prueba t que lo importa (directa o indirectamente) tiene en su cierre de importaciones algún archivo cambiado.
- * Después, `grupos-por-filtro.cjs` descarta los grupos cuyo filtro de pruebas no alcanza lo cambiado, y `guardian-en-pr.cjs` los del guardián
+ * Después, `grupos-por-filtro.cjs` descarta los grupos cuyo filtro no alcanza lo cambiado (y, en un PR de código, los que solo llegan por dependencia: DEC-CI-006), y `guardian-en-pr.cjs` los del guardián
  * si el PR no lo toca. Solo restan: nunca agregan un grupo.
  *
  * Cualquier cosa que el grafo no explica (un archivo que no es TypeScript de `src/`, `apps/` o `test/`, uno borrado, la configuración) hace
@@ -15,15 +15,13 @@
  *    (el grafo lo ve) o lo lee como texto (`LECTURAS_DE_APPS`, que también declara las pruebas que leen `src/` como texto);
  *  - `.github/workflows/ci.yml`: ver `cambioDeCiAfecta`; solo un cambio en jobs que no son de mutación deja de correr todo, y aun así alcanza al guardián.
  *
- * Perfiles del CI: ver `perfil-del-ci.cjs` (el perfil liviano se retiró el 27/11/2026 con la rama de integración).
- *
- * El mismo grafo (más una lista de rutas del dueño) decide si la integración (`Estabilidad`, 12 copias) tiene que repetirse: ver `planificarEstabilidad`.
+ * Perfiles del CI: ver `perfil-del-ci.cjs` (el liviano se retiró el 27/11/2026). El mismo grafo (más una lista de rutas del dueño) decide si la integración (`Estabilidad`, 12 copias) tiene que repetirse: ver `planificarEstabilidad`.
  * Orden de los grupos: duración descendente (`ordenarPorDuracion`); los del guardián solo entran si el PR lo toca (`guardian-en-pr.cjs`). Chequeo: `test/arquitectura/planificar-mutacion.test.ts`.
  */
 const fs = require("node:fs");
 const path = require("node:path");
 const { cargarLosGrupos } = require("./grupos-de-mutacion.cjs");
-const { gruposDelPlan, esDelGuardian } = require("./guardian-en-pr.cjs");
+const { gruposDelPlan, esDelGuardian, tocaElGuardian } = require("./guardian-en-pr.cjs");
 const { decidirPorFiltro, pruebasDelFiltro } = require("./grupos-por-filtro.cjs");
 const { decidirElPlan, DOCUMENTACION_Y_AJENOS, ARCHIVO_DE_CI } = require("./perfil-del-ci.cjs");
 
@@ -232,6 +230,7 @@ function planificar({
   lecturas = LECTURAS_DE_APPS,
   lecturasDeDatos = LECTURAS_DE_DATOS,
   borrados = [],
+  recortar = false,
   observar,
 }) {
   const todos = (motivo) => todosLosGrupos(grupos, motivo);
@@ -282,7 +281,8 @@ function planificar({
 
   const elegidos = [];
   const saltados = [];
-  const contexto = { dependencias, afectadas, enElGrafo, esPruebaDeNode, archivoDe };
+  const soloPropios = recortar && !tocaElGuardian(cambios);
+  const contexto = { dependencias, afectadas, enElGrafo, esPruebaDeNode, archivoDe, soloPropios };
   const porFiltro = decidirPorFiltro(contexto);
   // Un dato declarado no «toca el guardián» por sí mismo (ver `guardian-en-pr.cjs`): lo toca si una de las pruebas del guardián lo lee (medido), y entonces el filtro decide qué grupos.
   const cambiosDeCodigo = cambios.filter((cambio) => !enDatos.has(cambio));
@@ -424,9 +424,9 @@ function principal() {
       leerDependencias: (r) => leerDependencias(r, (modulos ??= leerGrafoCrudo(r))),
       leerCi,
       planificar: (entrada) => {
-        entradaDelPlan = entrada;
+        entradaDelPlan = { ...entrada, recortar: true };
         return planificar({
-          ...entrada,
+          ...entradaDelPlan,
           borrados: leerBorrados(raiz),
           observar: (v) => void (visto = v),
         });
