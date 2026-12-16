@@ -34,6 +34,9 @@ const CON_CADENA_DEL_DUENO: readonly string[] = [
   // Quinto flujo de un cliente con base propia (dueño, 02/12/2026): carga la carta del hotel con los casos de uso del catálogo; la cadena solo LEE la identidad y crea y borra el login efímero (`carga_tmp_<hex>`, miembro
   // de `pedernal_app`: su DDL exacta la fija `rol-efimero-de-carga.test.ts` y sus cerraduras `workflow-cargar-carta-de-cliente.test.ts`). Sin NEON_API_KEY ni snapshot: solo agrega datos, con auditoría a nombre de la persona del contexto.
   "cargar-carta-de-cliente.yml",
+  // Noveno flujo de un cliente con base propia (dueño, 16/12/2026, «si tiene mi mergea»; DEC-CAT-068): carga las materias primas del hotel con los casos de uso del catálogo y del stock, con el mismo login efímero que la carta (la cadena solo LEE la identidad y crea y borra `carga_tmp_<hex>`).
+  // Sin NEON_API_KEY ni snapshot: solo agrega datos. Sus cerraduras las fija `workflow-cargar-materias-primas-de-cliente.test.ts`.
+  "cargar-materias-primas-de-cliente.yml",
   // Cuarto flujo de un cliente con base propia (dueño, 01/12/2026, «Si»; sin NEON_API_KEY ni snapshot: los ajustes son solo inserción y reversibles): enciende las perillas del plan con el login temporal del rol de plataforma.
   "alta-de-cliente.yml",
   // Séptimo flujo de un cliente con base propia (copia de seguridad a demanda: ver CLAUDE.md); desde el 14/12/2026 (dueño, «Si lo apruebo y
@@ -55,7 +58,7 @@ const CON_CADENA_DEL_DUENO: readonly string[] = [
 
 /**
  * El único workflow de cliente con la cadena del dueño que acepta el ambiente `produccion` (dueño, 14/12/2026, «Si lo apruebo y mergear...»):
- * el respaldo, de solo lectura. Los otros siete (alta, desplegar, reemitir, ajustar perillas, activar módulos, cargar carta, cargar el entorno de la consola) escriben o despliegan
+ * el respaldo, de solo lectura. Los otros ocho (alta, desplegar, reemitir, ajustar perillas, activar módulos, cargar carta, cargar materias primas, cargar el entorno de la consola) escriben o despliegan
  * y nunca reciben la cadena de `frosty-pond-14815728` ni la de `flat-flower-36030007`. Previene: que se sume `produccion` a uno que escribe.
  */
 const CLIENTE_QUE_ACEPTA_PRODUCCION = "respaldar-cliente.yml";
@@ -148,18 +151,19 @@ describe("workflows y Neon: el conjunto", () => {
     for (const nombre of CON_CLAVE_DE_NEON) expect(CON_CADENA_DEL_DUENO).toContain(nombre);
   });
 
-  it("los workflows de un cliente con base propia con la cadena del dueño son exactamente estos ocho (excepción de CLAUDE.md): un noveno es decisión del dueño", () => {
+  it("los workflows de un cliente con base propia con la cadena del dueño son exactamente estos nueve (excepción de CLAUDE.md): un décimo es decisión del dueño", () => {
     expect([...deCliente(CON_CADENA_DEL_DUENO)].sort()).toEqual([
       "activar-modulos-de-cliente.yml",
       "ajustar-perillas-de-cliente.yml",
       "alta-de-cliente.yml",
       "cargar-carta-de-cliente.yml",
       "cargar-entorno-consola-de-cliente.yml",
+      "cargar-materias-primas-de-cliente.yml",
       "desplegar-cliente.yml",
       "reemitir-invitacion-de-cliente.yml",
       "respaldar-cliente.yml",
     ]);
-    expect(CON_CADENA_DEL_DUENO).toHaveLength(12);
+    expect(CON_CADENA_DEL_DUENO).toHaveLength(13);
   });
 
   it("violación inyectada: un workflow de cliente nuevo con la cadena del dueño fuera de la lista falla, aunque su nombre empiece con cargar-entorno", () => {
