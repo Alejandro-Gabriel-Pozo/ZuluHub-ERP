@@ -853,6 +853,7 @@ describe.skipIf(base === null)("tarifas: casos de uso y consultas", () => {
         await dueno.query<{ nombre: string }>(
           `select conname as nombre from pg_constraint
              where conrelid in ('tarifa'::regclass, 'periodo_de_tarifa'::regclass, 'valor_de_tarifa'::regclass, 'regla_de_tarifa'::regclass, 'feriado'::regclass)
+               and contype in ('p', 'u', 'c', 'f', 'x')
            union select indexname from pg_indexes where tablename in ('tarifa', 'feriado') and indexdef like 'CREATE UNIQUE INDEX%' and indexname like '%_uk'
            union select (regexp_matches(pg_get_functiondef(p.oid), 'CONSTRAINT = ''([a-z_]+)''', 'g'))[1]
              from pg_proc p where p.proname in ('tarifa_validar_alta', 'tarifa_validar_cambio', 'periodo_validar_alta', 'periodo_validar_cambio',
