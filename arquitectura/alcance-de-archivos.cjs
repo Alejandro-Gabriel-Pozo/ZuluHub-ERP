@@ -11,8 +11,6 @@
  *
  * Sin disco propio: recibe el grafo crudo (`leerGrafoCrudo`), el presupuesto leído y cómo leer el texto de un archivo. Chequeo: `test/arquitectura/alcance-de-archivos.test.ts` (una violación inyectada por caso).
  */
-const { aristasDeTipoPuro } = require("./aristas-de-tipo.cjs");
-
 /** Porcentaje de pruebas desde el cual un archivo tiene que estar declarado. */
 const UMBRAL_DE_ALCANCE = 50;
 /** Un archivo declarado deja de estar «sobre el umbral» recién cuando cae esta cantidad de puntos por debajo (así agregar pruebas no lo hace oscilar y fallar un PR ajeno). */
@@ -33,26 +31,6 @@ function sumarDias(fecha, dias) {
   const d = new Date(`${fecha}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + dias);
   return d.toISOString().slice(0, 10);
-}
-
-/**
- * El mapa archivo → archivos que importa AL EJECUTAR: sin las aristas de tipo puro (`aristas-de-tipo.cjs`).
- *
- * @param {readonly { source: string, dependencies: readonly { resolved: string, module: string, dependencyTypes: readonly string[], dynamic?: boolean, couldNotResolve?: boolean, coreModule?: boolean }[] }[]} modulos
- * @param {(archivo: string) => string | null} leerTexto el texto de cada archivo (para distinguir `import type` de `import { type A }`)
- * @returns {Record<string, string[]>}
- */
-function dependenciasEnEjecucion(modulos, leerTexto) {
-  const borradas = aristasDeTipoPuro(modulos, leerTexto);
-  const salida = {};
-  for (const modulo of modulos) {
-    const destinos = modulo.dependencies
-      .filter((d) => !d.couldNotResolve && !d.coreModule)
-      .map((d) => d.resolved)
-      .filter((destino) => borradas.get(modulo.source)?.has(destino) !== true);
-    salida[modulo.source] = [...new Set(destinos)];
-  }
-  return salida;
 }
 
 /**
@@ -176,7 +154,6 @@ module.exports = {
   HOLGURA_TOLERADA,
   DIAS_MAXIMOS_DE_VIGENCIA,
   sumarDias,
-  dependenciasEnEjecucion,
   contarAlcance,
   evaluarElAlcance,
 };

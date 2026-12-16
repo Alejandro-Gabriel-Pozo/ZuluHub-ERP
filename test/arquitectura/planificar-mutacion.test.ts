@@ -624,12 +624,32 @@ describe("planificador de mutación: apps/** (las aplicaciones importan de src, 
     expect(nombresDe(enApps(["apps/web/app/suelta.tsx", "src/c/dominio/c.ts"]))).toEqual(["c"]);
   });
 
+  it("una prueba que lee archivos de src/ como texto (sin importarlos) se alcanza por su lectura declarada", () => {
+    const lee = "src/a/dominio/lee-como-texto.test.ts";
+    const afectadasPor = (declaradas: Record<string, string[]>) => {
+      let visto: Set<string> | undefined;
+      planificar({
+        cambios: ["src/c/dominio/c.ts"],
+        grupos: GRUPOS_APPS,
+        dependencias: { ...dependencias, [lee]: [] },
+        lecturas: declaradas,
+        observar: (v: { afectadas: Map<string, Set<string>> }) =>
+          void (visto = new Set(v.afectadas.keys())),
+      } as never);
+      return visto;
+    };
+    expect(afectadasPor({ [lee]: ["src/**"] })?.has(lee)).toBe(true);
+    expect(afectadasPor({ [lee]: ["src/c/**"] })?.has(lee)).toBe(true);
+    expect(afectadasPor({ [lee]: ["src/otro/**"] })?.has(lee)).toBe(false);
+    expect(afectadasPor({})?.has(lee)).toBe(false);
+  });
+
   it("las lecturas declaradas apuntan a pruebas y a archivos que existen", () => {
     for (const [prueba, patrones] of Object.entries(LECTURAS_DE_APPS)) {
       expect(existsSync(join(RAIZ, prueba)), prueba).toBe(true);
       expect(patrones.length, prueba).toBeGreaterThan(0);
       for (const patron of patrones) {
-        expect(patron, prueba).toMatch(/^apps\//);
+        expect(patron, prueba).toMatch(/^(apps|src)\//);
         expect(globSync(patron, { cwd: RAIZ }).length, `${prueba}: ${patron}`).toBeGreaterThan(0);
       }
     }

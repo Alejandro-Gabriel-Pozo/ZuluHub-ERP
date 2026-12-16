@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-069",
+  "fecha": "2026-12-16",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "En un host dedicado a una empresa el portal vive en la raíz y su código no se muestra; /portal/código pasa (308) a la raíz y enlace, canónica y sitemap dicen la raíz. El host compartido sigue igual.",
+  "que_cambia": "Debilitamiento controlado de UN recurso: la raíz de un host dedicado indexable pierde el noindex de cabecera y decide la meta de la página, noindex por defecto; solo la rama del portal pasa a index. Sin migración ni texto nuevo.",
+  "donde": "Dueño, 16/12/2026: «es una instalación, empresa única, con su propia BD y dominios» (vía Padre, que aprobó el plan); page.tsx de la raíz y la del portal, portal-publico.ts, buscadores.ts, cabeceras.ts, puerta.ts. Sobre DEC-CAT-050, 051, 055."
+}

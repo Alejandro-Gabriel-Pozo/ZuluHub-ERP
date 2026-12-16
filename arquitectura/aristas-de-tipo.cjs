@@ -3,7 +3,7 @@
  * tipos es otro trabajo: `npm run typecheck`). Una `import { type X }` en línea NO cuenta como borrada: con `verbatimModuleSyntax` queda como un `import "x"` real y carga el módulo, aunque la herramienta de importaciones la
  * marque `type-only` (186 aristas en el repositorio al 15/12/2026).
  *
- * Previene: dos reglas con dos clasificadores. El presupuesto de alcance (`alcance-de-archivos.cjs`) y el plan sin aristas de tipo (`informe-de-seleccion.cjs`) usan ESTE: una regla, un lugar. Ante la duda (el archivo no se lee o no se
+ * Previene: dos reglas con dos clasificadores. El presupuesto de alcance (`alcance-de-archivos.cjs`), el plan de mutación (`planificar-mutacion.cjs`, activo desde el 16/12/2026: DEC-CI-005) y el informe (`informe-de-seleccion.cjs`) usan ESTE: una regla, un lugar. Ante la duda (el archivo no se lee o no se
  * puede analizar, o la sentencia no se encuentra) la arista cuenta como real: solo se quita lo que se sabe borrado. Chequeo: `test/arquitectura/aristas-de-tipo.test.ts` (una violación inyectada por caso).
  */
 const ts = require("typescript");
@@ -51,4 +51,24 @@ function aristasDeTipoPuro(modulos, leerTexto) {
   return borradas;
 }
 
-module.exports = { aristasDeTipoPuro };
+/**
+ * El mapa archivo → archivos que importa AL EJECUTAR: sin las aristas de tipo puro (`aristas-de-tipo.cjs`).
+ *
+ * @param {readonly { source: string, dependencies: readonly { resolved: string, module: string, dependencyTypes: readonly string[], dynamic?: boolean, couldNotResolve?: boolean, coreModule?: boolean }[] }[]} modulos
+ * @param {(archivo: string) => string | null} leerTexto el texto de cada archivo (para distinguir `import type` de `import { type A }`)
+ * @returns {Record<string, string[]>}
+ */
+function dependenciasEnEjecucion(modulos, leerTexto) {
+  const borradas = aristasDeTipoPuro(modulos, leerTexto);
+  const salida = {};
+  for (const modulo of modulos) {
+    const destinos = modulo.dependencies
+      .filter((d) => !d.couldNotResolve && !d.coreModule)
+      .map((d) => d.resolved)
+      .filter((destino) => borradas.get(modulo.source)?.has(destino) !== true);
+    salida[modulo.source] = [...new Set(destinos)];
+  }
+  return salida;
+}
+
+module.exports = { aristasDeTipoPuro, dependenciasEnEjecucion };
