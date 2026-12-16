@@ -33,22 +33,6 @@
       ]
     },
     {
-      "n": 3,
-      "nombre": "Aceite de oliva Gran Juicio",
-      "rubro": "Aceites y grasas",
-      "clase": "MATERIA_PRIMA",
-      "tipoDeControl": "Unidad / Envase",
-      "unidadBase": "UNIDAD",
-      "variantes": [
-        {
-          "original": "ACEITE DE OLIVA GRAN JUICIO",
-          "compra": "Botella (500 ml / 1 L)",
-          "conteo": "Botella (Unidad)",
-          "factor": "1 a 1 (Botella)"
-        }
-      ]
-    },
-    {
       "n": 4,
       "nombre": "Aceite de oliva picual",
       "rubro": "Aceites y grasas",
@@ -65,24 +49,8 @@
       ]
     },
     {
-      "n": 6,
-      "nombre": "Aceite de oliva Premium Blend",
-      "rubro": "Aceites y grasas",
-      "clase": "MATERIA_PRIMA",
-      "tipoDeControl": "Volumen",
-      "unidadBase": "LITRO",
-      "variantes": [
-        {
-          "original": "ACEITE DE OLIVA PREMIUM BLEND",
-          "compra": "Botella (500 ml)",
-          "conteo": "Botella (Unidad)",
-          "factor": "1 Botella = 0.5 L"
-        }
-      ]
-    },
-    {
       "n": 7,
-      "nombre": "Aceite Natura",
+      "nombre": "Aceite",
       "rubro": "Aceites y grasas",
       "clase": "MATERIA_PRIMA",
       "tipoDeControl": "Volumen",
@@ -126,7 +94,7 @@
     },
     {
       "n": 11,
-      "nombre": "Margarina Danica",
+      "nombre": "Margarina",
       "rubro": "Aceites y grasas",
       "clase": "MATERIA_PRIMA",
       "tipoDeControl": "Unidad / Envase",
@@ -318,7 +286,7 @@
     },
     {
       "n": 27,
-      "nombre": "Fideos Don Vicente",
+      "nombre": "Fideos",
       "rubro": "Almacén seco y repostería",
       "clase": "MATERIA_PRIMA",
       "tipoDeControl": "Unidad / Envase",
@@ -708,7 +676,7 @@
     },
     {
       "n": 62,
-      "nombre": "Trucha Cedisur",
+      "nombre": "Trucha",
       "rubro": "Carnes, aves y pescados",
       "clase": "MATERIA_PRIMA",
       "tipoDeControl": "Peso",
@@ -719,17 +687,7 @@
           "compra": "Caja / Piezas al vacío (Kg)",
           "conteo": "Kg",
           "factor": "1 a 1 (Kg)"
-        }
-      ]
-    },
-    {
-      "n": 63,
-      "nombre": "Trucha Nahueve",
-      "rubro": "Carnes, aves y pescados",
-      "clase": "MATERIA_PRIMA",
-      "tipoDeControl": "Peso",
-      "unidadBase": "KILOGRAMO",
-      "variantes": [
+        },
         {
           "original": "TRUCHA NAHUEVE",
           "compra": "Pieza fresca (Kg)",
@@ -1140,7 +1098,7 @@
     },
     {
       "n": 101,
-      "nombre": "Dulce casero \"Nisi\"",
+      "nombre": "Dulce casero",
       "rubro": "Dulces y mieles",
       "clase": "REVENTA",
       "tipoDeControl": "Unidad / Envase",
@@ -1151,22 +1109,6 @@
           "compra": "Caja x 12 frascos",
           "conteo": "Frasco (Unidad)",
           "factor": "1 Caja = 12 Frascos"
-        }
-      ]
-    },
-    {
-      "n": 102,
-      "nombre": "Dulce de leche Butt",
-      "rubro": "Dulces y mieles",
-      "clase": "MATERIA_PRIMA",
-      "tipoDeControl": "Peso",
-      "unidadBase": "KILOGRAMO",
-      "variantes": [
-        {
-          "original": "DULCE DE LECHE BUTT",
-          "compra": "Balde (10 kg)",
-          "conteo": "Balde / Kg",
-          "factor": "1 Balde = 10 kg"
         }
       ]
     },
@@ -1423,38 +1365,6 @@
           "compra": "Bolsa (1 kg)",
           "conteo": "Gramo / Kg",
           "factor": "1 Bolsa = 1000 g"
-        }
-      ]
-    },
-    {
-      "n": 136,
-      "nombre": "Café Morenita molido clásico",
-      "rubro": "Infusiones y café",
-      "clase": "MATERIA_PRIMA",
-      "tipoDeControl": "Unidad / Envase",
-      "unidadBase": "UNIDAD",
-      "variantes": [
-        {
-          "original": "CAFE MORENITA MOLIDO CLASICO",
-          "compra": "Paquete (1 kg / 500g)",
-          "conteo": "Paquete / Kg",
-          "factor": "1 a 1 (Paquete)"
-        }
-      ]
-    },
-    {
-      "n": 137,
-      "nombre": "Café Morenita torrado",
-      "rubro": "Infusiones y café",
-      "clase": "MATERIA_PRIMA",
-      "tipoDeControl": "Unidad / Envase",
-      "unidadBase": "UNIDAD",
-      "variantes": [
-        {
-          "original": "CAFE MORENITA TORRADO",
-          "compra": "Paquete (1 kg / 500g)",
-          "conteo": "Paquete / Kg",
-          "factor": "1 a 1 (Paquete)"
         }
       ]
     },
