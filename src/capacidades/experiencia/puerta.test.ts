@@ -11,6 +11,7 @@ import {
   SUPERFICIES_SERVIBLES,
   decidirPuerta,
   duenioParaIndexar,
+  esHostDedicado,
   esRutaDeSistema,
   esRutaDelLogoDeLaCarta,
   hostDelPedido,
@@ -557,11 +558,16 @@ describe("decidirPuerta: cabeceras de respuesta por superficie", () => {
     decidir(ruta, cartaDe(tipo), {}, produccion).encabezadosDeRespuesta["X-Robots-Tag"];
 
   it.each(["MARCA", "EMPRESA"] as const)(
-    "la raíz de un host de carta con dueño %s lleva noindex en producción (redirige; nunca se indexa)",
+    "la raíz de un host de carta con dueño %s, fuera de producción, lleva noindex",
     (tipo) => {
-      expect(robots("/", tipo, true)).toBe("noindex");
+      expect(robots("/", tipo, false)).toBe("noindex");
     },
   );
+
+  it("DEC-CAT-069: la raíz del host compartido lleva noindex en producción; la del dominio propio queda sin cabecera (decide la meta de la página)", () => {
+    expect(robots("/", "MARCA", true)).toBe("noindex");
+    expect(robots("/", "EMPRESA", true)).toBeUndefined();
+  });
 
   it("DEC-CAT-050: en el dominio propio (dueño EMPRESA) y en producción, la carta y el portal van sin noindex", () => {
     expect(robots("/CODIGOdeVEINTIDOSletras", "EMPRESA", true)).toBeUndefined();
@@ -588,13 +594,19 @@ describe("decidirPuerta: cabeceras de respuesta por superficie", () => {
     // Violaciones inyectadas: fuera de producción, el producto y la raíz siguen cerrados.
     expect(robotsDe("/CODIGOdeVEINTIDOSletras", false)).toBe("noindex");
     expect(robotsDe("/CODIGOdeVEINTIDOSletras/milanesa-1a2b3c4d", true)).toBe("noindex");
-    expect(robotsDe("/", true)).toBe("noindex");
+    expect(robotsDe("/", false)).toBe("noindex");
   });
 
   it("duenioParaIndexar: la empresa, la marca de una empresa y la marca (sin dato, cerrada)", () => {
     expect(duenioParaIndexar({ tipo: "EMPRESA", empresaId: "e1" })).toBe("EMPRESA");
     expect(duenioParaIndexar({ tipo: "MARCA", empresaUnica: "e1" })).toBe("MARCA_DE_UNA_EMPRESA");
     expect(duenioParaIndexar({ tipo: "MARCA" })).toBe("MARCA");
+  });
+
+  it("esHostDedicado (DEC-CAT-069): la empresa y la marca de una empresa; la marca sin dato o con varias, compartida", () => {
+    expect(esHostDedicado({ tipo: "EMPRESA", empresaId: "e1" })).toBe(true);
+    expect(esHostDedicado({ tipo: "MARCA", empresaUnica: "e1" })).toBe(true);
+    expect(esHostDedicado({ tipo: "MARCA" })).toBe(false);
   });
 
   it("violación inyectada: el host compartido, fuera de producción y el producto siguen con noindex", () => {
