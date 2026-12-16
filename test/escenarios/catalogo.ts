@@ -101,22 +101,22 @@ export const ESCENARIOS = {
     archivo: "12-anular-el-cobro.test.ts",
   },
   CIERRE_DEL_DIA_CORTE_DE_MEDIANOCHE: {
-    id: 12,
-    titulo:
-      "Escenario 12: las ventas de las 23:50 y de las 00:10 hora Argentina caen cada una en su día",
-    archivo: "12-cierre-del-dia-corte-de-medianoche.test.ts",
-  },
-  VENTA_PASADA_LA_MEDIANOCHE_CON_LA_CAJA_ABIERTA: {
     id: 13,
     titulo:
-      "Escenario 13 (conducta actual, a revisar): una venta cobrada pasada la medianoche con la caja del día anterior abierta queda en el día anterior",
-    archivo: "13-venta-pasada-la-medianoche-con-la-caja-abierta.test.ts",
+      "Escenario 13: las ventas de las 23:50 y de las 00:10 hora Argentina caen cada una en su día",
+    archivo: "13-cierre-del-dia-corte-de-medianoche.test.ts",
+  },
+  VENTA_PASADA_LA_MEDIANOCHE_CON_LA_CAJA_ABIERTA: {
+    id: 14,
+    titulo:
+      "Escenario 14 (conducta actual, a revisar): una venta cobrada pasada la medianoche con la caja del día anterior abierta queda en el día anterior",
+    archivo: "14-venta-pasada-la-medianoche-con-la-caja-abierta.test.ts",
     conductaActualARevisar: true,
   },
   MESA_CON_VARIAS_RONDAS: {
-    id: 14,
+    id: 15,
     titulo:
-      "Escenario 14: una mesa con varias rondas y una línea anulada cobra y descuenta solo lo vigente",
-    archivo: "14-mesa-con-varias-rondas.test.ts",
+      "Escenario 15: una mesa con varias rondas y una línea anulada cobra y descuenta solo lo vigente",
+    archivo: "15-mesa-con-varias-rondas.test.ts",
   },
 } as const satisfies Record<string, EscenarioDeNegocio>;
