@@ -1,4 +1,5 @@
 import { crearCasosDeUsoDeReservas, crearConsultasDeReservas } from "../modulos/reservas/publico";
+import { crearCasosDeUsoDeTarifas, crearConsultasDeTarifas } from "../modulos/tarifas/publico";
 import { perezoso } from "./perezoso";
 import type { BaseDeWeb } from "./web-base";
 
@@ -13,6 +14,16 @@ export function armarWebDeReservas({ conexiones, reglas }: BaseDeWeb) {
     ),
     consultasDeReservas: perezoso(() =>
       crearConsultasDeReservas({ transacciones: conexiones.transaccionesDeApp(), reglas }),
+    ),
+    /**
+     * Las tarifas (T2 de Reservas): módulo de código propio (D-32) con las acciones del módulo «Reservas», que nace «en desarrollo»: mientras no se abra, el guard rechaza todo. Sus
+     * repositorios llegan en la transacción por `tx-de-modulos.ts`.
+     */
+    casosDeUsoDeTarifas: perezoso(() =>
+      crearCasosDeUsoDeTarifas({ transacciones: conexiones.transaccionesDeApp(), reglas }),
+    ),
+    consultasDeTarifas: perezoso(() =>
+      crearConsultasDeTarifas({ transacciones: conexiones.transaccionesDeApp(), reglas }),
     ),
   };
 }

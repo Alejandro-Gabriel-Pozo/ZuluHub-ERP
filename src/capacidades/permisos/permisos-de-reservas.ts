@@ -38,6 +38,12 @@ export const PERMISOS_DE_RESERVAS = {
   "camas.editar": ["GERENTE", "ADMINISTRADOR"],
   "camas.desactivar": ["GERENTE", "ADMINISTRADOR"],
   "camas.reactivar": ["GERENTE", "ADMINISTRADOR"],
+  // Tarifas (T2; DEC-RES-055, SUPUESTO pendiente del dueño): mirar y cotizar, los tres roles (recepción cotiza al reservar); cargar y cambiar, gerente y administrador (D-34), delegables.
+  "tarifas.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "tarifas.crear": ["GERENTE", "ADMINISTRADOR"],
+  "tarifas.editar": ["GERENTE", "ADMINISTRADOR"],
+  "tarifas.pausar": ["GERENTE", "ADMINISTRADOR"],
+  "tarifas.reactivar": ["GERENTE", "ADMINISTRADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["reservas"]["acciones"],
   readonly RolDeEmpresa[]

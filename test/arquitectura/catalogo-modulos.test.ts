@@ -48,6 +48,10 @@ import {
   DECLARACIONES_DE_RESERVAS,
 } from "../../src/modulos/reservas/publico";
 import {
+  DECLARACIONES_DE_CONSULTAS_DE_TARIFAS,
+  DECLARACIONES_DE_TARIFAS,
+} from "../../src/modulos/tarifas/publico";
+import {
   DECLARACIONES_DE_COMPRAS,
   DECLARACIONES_DE_CONSULTAS_DE_COMPRAS,
 } from "../../src/modulos/compras/publico";
@@ -367,6 +371,7 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       DECLARACIONES_DE_RESERVAS,
       DECLARACIONES_DE_CONSULTAS_DE_RESERVAS,
     ),
+    "modulos/tarifas": accionesDe(DECLARACIONES_DE_TARIFAS, DECLARACIONES_DE_CONSULTAS_DE_TARIFAS),
   };
 
   it("identidad exige las acciones de usuarios, de gerencia y de roles propios (casos de uso y consultas)", () => {

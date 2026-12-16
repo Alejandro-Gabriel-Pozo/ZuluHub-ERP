@@ -599,6 +599,13 @@ describe.skipIf(base === null)(
             join(CARPETA_DE_MIGRACIONES, "0176_reserva_cabecera.sql"),
             "utf8",
           );
+          // Las tarifas (0191) apuntan a los tipos de habitación: se revierten antes de todo y se vuelven a aplicar al final.
+          const reversionDeTarifas = await readFile(
+            join(CARPETA_DE_MIGRACIONES, "reversiones/0191_revertir_tarifas.sql"),
+            "utf8",
+          );
+          const tarifas = await readFile(join(CARPETA_DE_MIGRACIONES, "0191_tarifas.sql"), "utf8");
+          await c.query(reversionDeTarifas);
           await c.query(reversionDeCabecera);
           await c.query(reversionDeArmados);
           await c.query(reversionDeEstadias);
@@ -619,6 +626,7 @@ describe.skipIf(base === null)(
           await c.query(estadias);
           await c.query(armados);
           await c.query(cabecera);
+          await c.query(tarifas);
         } finally {
           await c.end();
           await aparte.destruir();

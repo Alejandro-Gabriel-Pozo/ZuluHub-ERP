@@ -3,8 +3,7 @@
  *
  * Toda ruta versionada cae en EXACTAMENTE una clase. Las reglas se agrupan en NIVELES de prioridad:
  * el primer nivel (de arriba hacia abajo) que tiene alguna regla que calza decide; dentro de ese
- * nivel, si las reglas que calzan dan clases distintas la ruta es ambigua y FALLA. Una ruta que no
- * calza con ningún nivel FALLA: nunca se ignora.
+ * nivel, si las reglas que calzan dan clases distintas la ruta es ambigua y FALLA. Una ruta que no calza con ningún nivel FALLA: nunca se ignora.
  *
  * Los módulos de `src/modulos/` y las carpetas de `src/` y `apps/` se listan UNO POR UNO a propósito:
  * un directorio nuevo no se clasifica solo, obliga a decidir su clase (y a declarar sus contratos).
@@ -102,6 +101,7 @@ const MODULOS_DE_NEGOCIO = [
   "saldos_de_partes",
   "salon",
   "stock",
+  "tarifas",
   "tenants",
   "venta_sin_emision",
   "ventas",

@@ -186,6 +186,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0188_condicion_de_venta.sql",
         "0189_medidas_de_un_plato_del_combo.sql",
         "0190_lugares_con_platos_de_varias_secciones.sql",
+        "0191_tarifas.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -353,6 +354,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0188_condicion_de_venta.sql",
           "0189_medidas_de_un_plato_del_combo.sql",
           "0190_lugares_con_platos_de_varias_secciones.sql",
+          "0191_tarifas.sql",
         ],
       });
     } finally {
@@ -627,6 +629,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0188_condicion_de_venta.sql",
         "0189_medidas_de_un_plato_del_combo.sql",
         "0190_lugares_con_platos_de_varias_secciones.sql",
+        "0191_tarifas.sql",
       ]);
     } finally {
       await aparte.destruir();

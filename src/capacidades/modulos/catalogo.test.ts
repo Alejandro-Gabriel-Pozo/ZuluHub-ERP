@@ -389,7 +389,7 @@ describe("el catálogo comercial de módulos", () => {
         requiere: ["administracion"],
         usaSiExiste: [],
         datosRequeridos: [],
-        implementadoPor: ["modulos/reservas"],
+        implementadoPor: ["modulos/reservas", "modulos/tarifas"],
         acciones: {
           "tipos_de_habitacion.ver": { capacidad: null, efecto: "LECTURA" },
           "tipos_de_habitacion.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
@@ -422,6 +422,11 @@ describe("el catálogo comercial de módulos", () => {
           "camas.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "camas.desactivar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "camas.reactivar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "tarifas.ver": { capacidad: null, efecto: "LECTURA" },
+          "tarifas.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "tarifas.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "tarifas.pausar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "tarifas.reactivar": { capacidad: null, efecto: "CREA_AMPLIA" },
         },
       },
     });
@@ -449,8 +454,8 @@ describe("el catálogo comercial de módulos", () => {
     // 30 de administración (18 de usuarios, sucursales, gerencia y permisos, 5 de roles propios y su asignación de H4b T4, y 7 de la configuración fiscal de H7 T5),
     // 9 de facturación (2 de H7, 6 de F5 y 1 de F7), 49 de catálogo, carta y stock (54 menos las 6 retiradas por las
     // decisiones 138 y 133 y `depositos.asignar_emisor`, que E5 retiró: el piloto no exige emisor, D156, más `costos.ver`
-    // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 35 de caja, cierre y ventas (E0-T1; una más del ingreso de dinero, PR-E1), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 16 de salón y comandas (E7), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 8 de cuenta corriente (CC-1, CC-2, CC-5 y las 3 de T1b) y 13 de reservas (tipos de habitación y habitaciones, PR-1 de Reservas, y 3 de bloqueos).
-    expect(todas).toHaveLength(30 + 9 + 45 + 41 + 51 + 16 + 5 + 8 + 10 + 31);
+    // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 35 de caja, cierre y ventas (E0-T1; una más del ingreso de dinero, PR-E1), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 16 de salón y comandas (E7), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 8 de cuenta corriente (CC-1, CC-2, CC-5 y las 3 de T1b) y 13 de reservas (tipos de habitación y habitaciones, PR-1 de Reservas, y 3 de bloqueos) más 5 de tarifas.
+    expect(todas).toHaveLength(30 + 9 + 45 + 41 + 51 + 16 + 5 + 8 + 10 + 36);
     expect(new Set(todas).size).toBe(todas.length);
   });
 
@@ -621,6 +626,7 @@ const EFECTOS_DE_EMPRESA = {
     "stock.ver",
     "stock.verificar_saldos",
     "sucursales.ver",
+    "tarifas.ver",
     "tipos_de_habitacion.ver",
     "transformaciones.ver",
     "usuarios.ver",
@@ -732,6 +738,9 @@ const EFECTOS_DE_EMPRESA = {
     "sucursales.crear",
     "sucursales.editar",
     "sucursales.reactivar",
+    "tarifas.crear",
+    "tarifas.editar",
+    "tarifas.reactivar",
     "tipos_de_habitacion.crear",
     "tipos_de_habitacion.editar",
     "tipos_de_habitacion.reactivar",
@@ -822,6 +831,7 @@ const EFECTOS_DE_EMPRESA = {
     "sesiones_caja.iniciar_cierre",
     "stock.anular",
     "sucursales.desactivar",
+    "tarifas.pausar",
     "tickets.cobrar",
     "tickets.corregir",
     "tipos_de_habitacion.desactivar",

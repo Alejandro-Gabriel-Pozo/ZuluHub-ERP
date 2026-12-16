@@ -306,6 +306,11 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "camas.editar"
       | "camas.desactivar"
       | "camas.reactivar"
+      | "tarifas.ver"
+      | "tarifas.crear"
+      | "tarifas.editar"
+      | "tarifas.pausar"
+      | "tarifas.reactivar"
     >();
     // Hoy ninguna acción exige una capacidad de sucursal.
     expectTypeOf<ClaveCapacidad>().toEqualTypeOf<never>();

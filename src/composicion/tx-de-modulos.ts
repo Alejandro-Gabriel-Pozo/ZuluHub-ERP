@@ -21,6 +21,7 @@ import { crearRepositoriosDeCompras } from "../modulos/compras/publico";
 import { crearLecturaDelTope, type LecturaDelTope, type TopesDb } from "../modulos/fiscal/publico";
 import { crearRepositoriosDeVentaSinEmision } from "../modulos/venta_sin_emision/publico";
 import { crearRepositoriosDeReservas } from "../modulos/reservas/publico";
+import { crearRepositoriosDeTarifas } from "../modulos/tarifas/publico";
 import {
   armarPiezasDeFiscalParaVentaSinEmision,
   type PiezasDeFiscalParaVentaSinEmision,
@@ -58,6 +59,8 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   ReturnType<typeof crearRepositoriosDeVentaSinEmision> &
   /** Reservas (PR-RES-1): los tipos de habitación y las habitaciones. */
   ReturnType<typeof crearRepositoriosDeReservas> &
+  /** Las tarifas (T2 de Reservas, 0191): la lista de precios y sus partes. */
+  ReturnType<typeof crearRepositoriosDeTarifas> &
   /** Lo que impide anonimizar una parte (saldo distinto de cero) y las copias que se vacían (`clientes`): sobre la misma conexión. */
   Readonly<{ anonimizacionDePartes: AnonimizacionDePartesEnTx }> &
   /** Los roles propios de la empresa (H4b T4): identidad los usa en sus casos de uso y consultas. */
@@ -91,6 +94,7 @@ export function armarPiezasDeModulosEnTx(
     ...crearRepositoriosDeProduccion(db),
     ...crearRepositoriosDeVentaSinEmision(db),
     ...crearRepositoriosDeReservas(db),
+    ...crearRepositoriosDeTarifas(db),
     ...armarAnonimizacionDePartesEnTx(db),
     ...piezasDelLibro(db),
     hostsPropios: crearLecturaDeHostsPropios(db.withTables<HostsPropiosDb>()),

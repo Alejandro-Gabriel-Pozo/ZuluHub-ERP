@@ -4,7 +4,7 @@
   "requiere": ["administracion"],
   "usaSiExiste": [],
   "datosRequeridos": [],
-  "implementadoPor": ["modulos/reservas"],
+  "implementadoPor": ["modulos/reservas", "modulos/tarifas"],
   "acciones": {
     "tipos_de_habitacion.ver": {
       "capacidad": null,
@@ -127,6 +127,26 @@
       "efecto": "COMPLETA_CIERRA"
     },
     "camas.reactivar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "tarifas.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "tarifas.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "tarifas.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "tarifas.pausar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "tarifas.reactivar": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
     }
