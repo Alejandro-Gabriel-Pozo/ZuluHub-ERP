@@ -67,7 +67,7 @@ describe.skipIf(base === null)("compras: rastro de una factura", () => {
     const pedidoId = pedido?.pedidoId ?? "";
     const correo = crearCorreoFalso();
     const manejador = crearManejadorDeEnviarPedidoDePago({
-      transacciones: c.entorno as never,
+      transacciones: c.entorno,
       correo,
       almacen: c.almacen,
     });
@@ -174,7 +174,7 @@ describe.skipIf(base === null)("compras: rastro de una factura", () => {
         }),
       ).pedidos[0]?.pedidoId ?? "";
     const manejador = crearManejadorDeEnviarPedidoDePago({
-      transacciones: c.entorno as never,
+      transacciones: c.entorno,
       correo: crearCorreoFalso(),
       almacen: c.almacen,
     });
