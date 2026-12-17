@@ -232,6 +232,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/familias/[id]/agregar"
     },
+    "catalogo.asignarCodigosDeProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/codigos"
+    },
     "catalogo.cambiarClaseDeProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"

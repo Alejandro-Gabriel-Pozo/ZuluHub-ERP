@@ -130,6 +130,7 @@ import {
   type RepositorioDeFichasDeOpcion,
   crearRepositorioDeSecciones,
   crearRepositorioDeClasificacion,
+  crearRepositorioDeCodigos,
   crearRepositorioDeUnidades,
   crearLectorDeCarta,
   type RepositorioDeCartas,
@@ -137,6 +138,7 @@ import {
   type RepositorioDeDisponibilidad,
   type RepositorioDeSecciones,
   type RepositorioDeClasificacion,
+  type RepositorioDeCodigos,
   type RepositorioDeUnidades,
   type LectorDeCarta,
   crearRepositorioDeProductos,
@@ -226,6 +228,8 @@ export type TxDePrueba = Readonly<{
   seccionesDeCarta: RepositorioDeSecciones;
   /** La clasificación comercial (0045, A2b). */
   clasificacion: RepositorioDeClasificacion;
+  /** Los códigos de producto (asignación masiva). */
+  codigos: RepositorioDeCodigos;
   /** Las unidades de medida (lista global, solo lectura). */
   unidades: RepositorioDeUnidades;
   lectorDeCarta: LectorDeCarta;
@@ -319,6 +323,7 @@ export function crearEntornoDePrueba(
       fichasDeOpcion: crearRepositorioDeFichasDeOpcion(db.withTables<CatalogoDb>()),
       seccionesDeCarta: crearRepositorioDeSecciones(db.withTables<CatalogoDb>()),
       clasificacion: crearRepositorioDeClasificacion(db.withTables<CatalogoDb>()),
+      codigos: crearRepositorioDeCodigos(db.withTables<CatalogoDb>()),
       unidades: crearRepositorioDeUnidades(db.withTables<CatalogoDb>()),
       lectorDeCarta: crearLectorDeCarta(db.withTables<CatalogoDb>()),
     });

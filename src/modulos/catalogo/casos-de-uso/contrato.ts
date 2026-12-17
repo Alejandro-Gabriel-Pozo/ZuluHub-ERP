@@ -15,6 +15,7 @@ import type { RepositorioDeFamilias } from "../persistencia/repositorio-de-famil
 import type { RepositorioDeFichasDeOpcion } from "../persistencia/repositorio-de-fichas-de-opcion";
 import type { RepositorioDeUnidades } from "../persistencia/repositorio-de-unidades";
 import type { RepositorioDeClasificacion } from "../persistencia/repositorio-de-clasificacion";
+import type { RepositorioDeCodigos } from "../persistencia/repositorio-de-codigos";
 import type { RepositorioDeSecciones } from "../persistencia/repositorio-de-secciones";
 import type { RepositorioDePresentaciones } from "../persistencia/repositorio-de-presentaciones";
 import type { RepositorioDeConjuntos } from "../persistencia/repositorio-de-conjuntos";
@@ -96,6 +97,7 @@ export type TxDeCatalogo = LecturaDeEstados &
     seccionesDeCarta: RepositorioDeSecciones;
     /** La clasificación comercial (0045, A2b). */
     clasificacion: RepositorioDeClasificacion;
+    codigos: RepositorioDeCodigos;
     unidades: RepositorioDeUnidades;
     lectorDeCarta: LectorDeCarta;
     sucursales: Pick<RepositorioDeSucursales, "obtener">;

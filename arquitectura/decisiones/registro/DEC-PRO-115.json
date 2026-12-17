@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PRO-115",
+  "fecha": "2026-12-17",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "La asignación masiva de códigos solo completa códigos vacíos: nunca pisa uno cargado y no distingue mayúsculas al decidir si un código ya está en uso. Sin correlativo automático.",
+  "que_cambia": "Pantalla Códigos de producto en Productos: una fila por producto sin código y un Guardar. Los lotes de una empresa se turnan; la edición a mano de un solo producto no toma ese turno (riesgo menor, lo frena el índice único de la base).",
+  "donde": "Según E2 de las decisiones del dueño del 17/12/2026, respondida sí; textos y plan aceptados por Padre por delegación (filas 173 y 174)"
+}

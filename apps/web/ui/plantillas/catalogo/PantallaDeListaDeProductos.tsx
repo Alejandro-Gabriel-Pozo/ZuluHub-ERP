@@ -17,6 +17,8 @@ export type PropsDePantallaDeListaDeProductos = Readonly<{
   nuevo?: Readonly<{ href: string; texto: string }> | null;
   /** «Carga rápida» (DEC-PRO-013): el enlace a la pantalla de filas; ausente si la persona no puede crear. */
   cargaRapida?: Readonly<{ href: string; texto: string }> | null;
+  /** «Códigos de producto» (17/12/2026): el enlace a la pantalla que completa los códigos; ausente si la persona no puede editar productos. */
+  codigos?: Readonly<{ href: string; texto: string }> | null;
   /** El filtro «Oculto» (C2), ya armado solo si se pudo leer dónde está oculto cada producto; sin él (o `null`) no se muestra. */
   filtroDeOcultos?: Readonly<{ href: string; texto: string }> | null;
 }>;
@@ -31,6 +33,7 @@ export function PantallaDeListaDeProductos({
   error,
   nuevo = null,
   cargaRapida = null,
+  codigos = null,
   filtroDeOcultos = null,
 }: PropsDePantallaDeListaDeProductos) {
   return (
@@ -43,6 +46,11 @@ export function PantallaDeListaDeProductos({
       {cargaRapida === null ? null : (
         <div>
           <EnlaceDeAccion href={cargaRapida.href}>{cargaRapida.texto}</EnlaceDeAccion>
+        </div>
+      )}
+      {codigos === null ? null : (
+        <div>
+          <EnlaceDeAccion href={codigos.href}>{codigos.texto}</EnlaceDeAccion>
         </div>
       )}
       {/* La `key` reinicia los campos cuando cambian los filtros de la dirección. */}

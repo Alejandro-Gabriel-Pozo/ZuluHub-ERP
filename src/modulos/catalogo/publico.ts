@@ -289,6 +289,10 @@ export {
   type VinculoGuardado,
 } from "./persistencia/repositorio-de-clasificacion";
 export {
+  crearRepositorioDeCodigos,
+  type RepositorioDeCodigos,
+} from "./persistencia/repositorio-de-codigos";
+export {
   crearRepositorioDeDisponibilidad,
   type FijarDisponibilidad,
   type RepositorioDeDisponibilidad,

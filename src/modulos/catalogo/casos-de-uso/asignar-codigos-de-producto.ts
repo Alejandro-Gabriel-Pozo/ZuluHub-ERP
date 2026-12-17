@@ -24,7 +24,7 @@ export type SalidaDeAsignarCodigosDeProducto = Readonly<{ resultados: readonly R
  * código» y no reemplaza a la edición a mano.
  *
  *  - **Permiso**: `productos.editar` con alcance sobre toda la empresa, dentro de la transacción (nada viene del navegador; la empresa y la persona las pone el servidor).
- *  - **Concurrencia**: lo primero que hace es tomar el turno de la empresa (`tomarElTurnoDeLosCodigos`, `pg_advisory_xact_lock`) y recién después lee los códigos en uso: dos lotes de la misma empresa se turnan, así «A1»
+ *  - **Concurrencia**: lo primero que hace es tomar el turno de la empresa (`tomarElTurno`, `pg_advisory_xact_lock`) y recién después lee los códigos en uso: dos lotes de la misma empresa se turnan, así «A1»
  *    en uno y «a1» en el otro no pasan juntos el chequeo (el índice único de la base distingue mayúsculas y no los frena). Cada producto del lote se bloquea (`FOR UPDATE`, en orden de id, sin ciclos). La
  *    edición a mano de UN producto no toma ese turno: su único riesgo es chocar con el índice único de la base, que lo rechaza (declarado, riesgo menor).
  *  - **Nunca pisa**: el `UPDATE` lleva `codigo IS NULL`. Un producto con otro código sale `YA_TENIA`; con exactamente el pedido, `GUARDADO` sin escribir.
@@ -49,8 +49,8 @@ export function armarAsignarCodigosDeProducto(dependencias: DependenciasDeCatalo
         if (!loteAdmitido(entrada.filas)) return err("LOTE_DE_CODIGOS_INVALIDO");
 
         // El turno de la empresa ANTES de leer los códigos en uso.
-        await tx.productos.tomarElTurnoDeLosCodigos(empresaId);
-        const enUso = await tx.productos.codigosEnUso(empresaId);
+        await tx.codigos.tomarElTurno(empresaId);
+        const enUso = await tx.codigos.enUso(empresaId);
         const productos = new Map<string, ProductoDelLote>();
         const ids = entrada.filas
           .map((f) => f.productoId)
@@ -63,7 +63,7 @@ export function armarAsignarCodigosDeProducto(dependencias: DependenciasDeCatalo
         const plan = planearCodigos(entrada.filas, productos, enUso);
         for (const fila of plan.porEscribir) {
           // Con el producto bloqueado y sin código, tiene que escribir: que no lo haga es un defecto, no un resultado (la transacción vuelve atrás).
-          if (!(await tx.productos.asignarCodigo(empresaId, fila.productoId, fila.codigo))) {
+          if (!(await tx.codigos.asignar(empresaId, fila.productoId, fila.codigo))) {
             throw new Error(`no se pudo asignar el código al producto ${fila.productoId}`);
           }
           await tx.auditoria.registrar({
