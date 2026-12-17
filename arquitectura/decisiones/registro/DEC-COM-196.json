@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-196",
+  "fecha": "2026-12-17",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Un pedido de pago es de un solo proveedor, lleva número propio por empresa sin saltos, moneda ARS y una nota de hasta 500 caracteres",
+  "que_cambia": "Si se eligen facturas de varios proveedores salen varios pedidos y varios correos, uno por proveedor; la numeración PP-000123 es por empresa y la moneda es siempre pesos como en los pagos a proveedor",
+  "donde": "migraciones/0196_pedidos_de_pago.sql; maqueta del pedido de pago (Correo y PedirPago)"
+}
