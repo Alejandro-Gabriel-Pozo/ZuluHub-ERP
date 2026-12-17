@@ -1139,7 +1139,7 @@ describe("DEC-CAT-072: la carta pública solo muestra el precio de la unidad ent
             producto("p-pizza", "Pizza muzzarella", "platos", {
               precioBase: empresa("9000"),
               ...extra,
-            } as Partial<ProductoLeido>),
+            }),
           ],
         }),
         deLaMarca(MARCA),
