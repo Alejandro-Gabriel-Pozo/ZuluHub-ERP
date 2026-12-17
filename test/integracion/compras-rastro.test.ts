@@ -208,10 +208,13 @@ describe.skipIf(base === null)("compras: rastro de una factura", () => {
       "PEDIDO_ANULADO",
       "PEDIDO_DE_PAGO",
     ]);
+    const clavesDe = (tipo: string) =>
+      Object.keys(r.hechos.find((h) => h["tipo"] === tipo) ?? {}).sort();
+    expect(clavesDe("PEDIDO_DE_PAGO")).toEqual(["cuando", "numeroDelPedido", "persona", "tipo"]);
+    expect(clavesDe("PEDIDO_ANULADO")).toEqual(["cuando", "numeroDelPedido", "tipo"]);
+    expect(clavesDe("PAGO_DECLARADO")).toEqual(["cuando", "fechaDePago", "tipo"]);
     const claves = new Set(r.hechos.flatMap((h) => Object.keys(h)));
-    expect([...claves].sort()).toEqual(["cuando", "fechaDePago", "numeroDelPedido", "tipo"]);
     for (const prohibida of [
-      "persona",
       "destinatario",
       "nota",
       "token",
