@@ -1,15 +1,16 @@
 import type { AlcanceDeSucursales } from "../../../capacidades/permisos/alcance";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { cantidadDesdeTexto } from "../../../primitivas/cantidad/cantidad";
-import {
-  formatearDecimalFijo,
-  parsearDecimalFijo,
-} from "../../../primitivas/cantidad/decimal-fijo";
+import { parsearDecimalFijo } from "../../../primitivas/cantidad/decimal-fijo";
 import { porcentajeDesdeTexto } from "../../../primitivas/cantidad/porcentaje";
 import { convertirCantidad } from "../../../primitivas/unidades/convertir-cantidad";
 import type { ClaseDeUso } from "../../catalogo/publico";
 import type { TxDeConsultasDeStock } from "./contrato";
 import { ventaDeLaFicha, type VentaDeFicha } from "./ficha-de-venta";
+import { costearElecciones, type GrupoCosteado } from "./elecciones-de-la-receta";
+import { costoATexto, ESCALA_DEL_COSTO, type Resuelto } from "./costo-de-componentes";
+
+export { costoATexto, type Resuelto };
 
 export type { VentaDeFicha };
 import { unidadConocida } from "./lectura-de-venta";
@@ -21,11 +22,6 @@ import {
 import { netoComoTexto } from "../dominio/merma";
 import { MAXIMO_DE_NIVELES_DE_RECETA } from "../dominio/subcomposicion";
 import type { ComposicionGuardada } from "../persistencia/modelo";
-
-/** Escala del costo (`numeric(18,6)`): los costos de la receta salen con 6 decimales, en pesos (`ARS`). */
-const ESCALA_DEL_COSTO = 6;
-export const costoATexto = (unidades: bigint): string =>
-  formatearDecimalFijo(unidades, ESCALA_DEL_COSTO);
 
 export type LineaDeFicha = Readonly<{
   numero: number;
@@ -58,6 +54,8 @@ export type CostosDeFicha = Readonly<{
   sinCosto: readonly string[];
   /** El precio sin IVA, el food cost y el margen (cada uno `null` si no se puede calcular). SOLO con `costos.ver`, como el resto de los costos. */
   venta: VentaDeFicha;
+  /** Los grupos de elecciones del plato que consumen algo (guarniciones, salsas), cada opción con su plato completo. Vacío si el plato no tiene. SOLO con `costos.ver`. */
+  elecciones: readonly GrupoCosteado[];
 }>;
 
 export type FichaDeReceta = Readonly<{
@@ -134,22 +132,6 @@ export type FichaDeCocina = Readonly<{
 
 type Tx = TxDeConsultasDeStock;
 
-/** Lo que se sabe de cada componente de una versión, por su clave (id del artículo o del elaborado). */
-export type Resuelto = Readonly<{
-  clave: string;
-  numero: number;
-  productoId: string;
-  nombre: string;
-  tipo: "ARTICULO" | "ELABORADO";
-  clase: ClaseDeUso;
-  cantidad: string;
-  unidadId: string;
-  perdida: string;
-  /** La unidad de stock del artículo o la base del elaborado, en la que va el costo. */
-  unidadDeCosto: string;
-  articuloId: string | null;
-}>;
-
 export async function resolverComponentes(
   tx: Tx,
   contexto: ContextoOperativo,
@@ -201,8 +183,31 @@ export async function costearVersion(
   sucursalId: string | null = null,
 ): Promise<CostoDeReceta | null> {
   if (nivel > MAXIMO_DE_NIVELES_DE_RECETA || version.componentes.length === 0) return null;
-  const empresa = contexto.empresaId;
   const resueltos = await resolverComponentes(tx, contexto, version);
+  return costearComponentes(
+    tx,
+    contexto,
+    alcance,
+    resueltos,
+    cantidadDesdeTexto(version.rinde),
+    nivel,
+    memo,
+    sucursalId,
+  );
+}
+
+/** El costo de unos componentes ya resueltos que rinden `rinde`: la cuenta de la receta y la de lo que consume una opción son la MISMA (una regla, un lugar). */
+async function costearComponentes(
+  tx: Tx,
+  contexto: ContextoOperativo,
+  alcance: AlcanceDeSucursales,
+  resueltos: readonly Resuelto[],
+  rinde: ReturnType<typeof cantidadDesdeTexto>,
+  nivel: number,
+  memo: Map<string, bigint | null>,
+  sucursalId: string | null,
+): Promise<CostoDeReceta> {
+  const empresa = contexto.empresaId;
   // Los artículos con costo propio: los de compra (último costo de compra, D91) y, si no hay, el promedio vigente del depósito de venta.
   const idsDeArticulos = resueltos.flatMap((r) => (r.articuloId === null ? [] : [r.articuloId]));
   const elaboradosConStock = await tx.articulosDeStock.porProductos(
@@ -218,7 +223,9 @@ export async function costearVersion(
   ]);
   /** El costo por unidad de un componente (texto, 6 decimales) o `null` si no se sabe. */
   const costoDelComponente = async (r: Resuelto): Promise<string | null> => {
-    if (r.tipo === "ARTICULO" && r.articuloId !== null) {
+    if (r.tipo === "ARTICULO") {
+      // Un insumo sin artículo de stock activo no tiene de dónde sacar un costo: «sin costo», nunca cero.
+      if (r.articuloId === null) return null;
       const compra = await tx.costosDeStock.ultimaCompraConCosto(empresa, alcance, r.articuloId);
       return compra?.costoUnitario ?? promedios.get(r.articuloId) ?? null;
     }
@@ -253,7 +260,7 @@ export async function costearVersion(
       costoUnitario: costo === null ? null : parsearDecimalFijo(costo, ESCALA_DEL_COSTO, "costo"),
     });
   }
-  return costearReceta(cantidadDesdeTexto(version.rinde), componentes);
+  return costearReceta(rinde, componentes);
 }
 
 /** El costo por unidad de un elaborado sin stock propio: el de su receta vigente, recursivo; `null` si no tiene receta o está incompleto. */
@@ -353,6 +360,25 @@ export async function fichaDeLaVersion(
             version.productoId,
             sucursalId,
             costo.incompleto ? null : costoATexto(costo.costoPorUnidad),
+          ),
+          elecciones: await costearElecciones(
+            tx,
+            contexto,
+            alcance,
+            version.productoId,
+            costo.incompleto ? null : costoATexto(costo.costoPorUnidad),
+            sucursalId,
+            (resueltos, memo) =>
+              costearComponentes(
+                tx,
+                contexto,
+                alcance,
+                resueltos,
+                cantidadDesdeTexto("1"),
+                1,
+                memo,
+                sucursalId,
+              ),
           ),
         };
   return {

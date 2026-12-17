@@ -77,3 +77,51 @@ describe("metadatos de la carta: texto hostil", () => {
     );
   });
 });
+
+describe("metadatos de la carta: ícono de la pestaña", () => {
+  const CARTA = { tipo: "CARTA", nombre: "Sede", rubro: "Bar", lugar: "Neuquén" } as const;
+  const LOGO = "/q7H2xk9Pq7H2xk9Pq7H2xk/logo/1700000000.webp";
+
+  it("con logo propio: el ícono es la ruta propia del logo, relativa al origen de la página", () => {
+    const m = metadatosDeLaCarta(PUERTA, CARTA, "/q7H2xk9Pq7H2xk9Pq7H2xk", LOGO);
+    expect(m.icons).toEqual({
+      icon: [{ url: LOGO, type: "image/webp" }],
+    });
+  });
+
+  it("sin logo: no hay `icons` (como antes)", () => {
+    expect("icons" in metadatosDeLaCarta(PUERTA, CARTA, "/q7H2xk9Pq7H2xk9Pq7H2xk", null)).toBe(
+      false,
+    );
+    expect("icons" in metadatosDeLaCarta(PUERTA, CARTA, "/q7H2xk9Pq7H2xk9Pq7H2xk")).toBe(false);
+  });
+
+  it("el ícono nunca lleva host: ni el de esta puerta ni el de otra empresa", () => {
+    const otra: PuertaResuelta = { ...PUERTA, host: "otra.empresa.test" };
+    const url = (metadatosDeLaCarta(otra, CARTA, "/zzz", LOGO).icons as { icon: { url: string }[] })
+      .icon[0]?.url;
+    expect(url).toBe(LOGO);
+  });
+
+  it.each([
+    "https://res.cloudinary.com/cuenta/image/upload/v1/logo.png",
+    "//res.cloudinary.com/logo.png",
+    "logo/1.webp",
+    "",
+  ])("lo que no es una ruta propia (%j) no se usa de ícono", (ajena) => {
+    expect("icons" in metadatosDeLaCarta(PUERTA, CARTA, "/zzz", ajena)).toBe(false);
+  });
+
+  it("el portal usa el logo de la empresa que le pasa la página", () => {
+    const logoDelPortal = "/portal/abc/logo/1700000001.webp";
+    const m = metadatosDeLaCarta(
+      PUERTA,
+      { tipo: "PORTAL", tituloDePagina: "Cartas de X", linea: "x", lugares: [] },
+      "/portal/abc",
+      logoDelPortal,
+    );
+    expect(m.icons).toEqual({
+      icon: [{ url: logoDelPortal, type: "image/webp" }],
+    });
+  });
+});
