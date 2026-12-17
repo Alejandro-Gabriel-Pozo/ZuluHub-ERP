@@ -60,6 +60,7 @@ const CENTESIMAS_DEL_TOTAL = 10_000n;
 
 const centesimasDe = (porcentaje: string): bigint | null => {
   if (!FORMA_DEL_PORCENTAJE.test(porcentaje)) return null;
+  // Stryker disable next-line StringLiteral: equivalente; `split` siempre devuelve al menos un elemento, así que el valor por defecto de la parte entera nunca se usa (el tipo lo pide por `noUncheckedIndexedAccess`).
   const [entero = "0", decimales = ""] = porcentaje.split(".");
   const valor = BigInt(entero) * 100n + BigInt(decimales.padEnd(2, "0"));
   return valor > 0n ? valor : null;
@@ -70,9 +71,12 @@ const textoDeCentesimas = (centesimas: bigint): string =>
 
 /** El orden fijo: por sucursal ascendente; «sin sucursal» al final. */
 const comparar = (a: string | null, b: string | null): number => {
+  // Stryker disable next-line ConditionalExpression: equivalente; las sucursales de las imputaciones no se repiten (se rechazan antes), así que `comparar` nunca recibe dos iguales.
   if (a === b) return 0;
+  // Stryker disable next-line ConditionalExpression: equivalente; sin esta guarda, `null < texto` también da «falso» y el resultado es el mismo 1.
   if (a === null) return 1;
   if (b === null) return -1;
+  // Stryker disable next-line EqualityOperator: equivalente; nunca hay empate (las sucursales no se repiten), así que `<` y `<=` ordenan igual.
   return a < b ? -1 : 1;
 };
 
@@ -86,6 +90,7 @@ export function repartoDelGasto(
   if (conceptos.some((c) => c.importe.unidades < 0n)) {
     return err("CONCEPTOS_INVALIDOS");
   }
+  // Stryker disable next-line ConditionalExpression: equivalente; con la lista vacía la suma de porcentajes (cero) no da 100 y el mismo error sale más abajo.
   if (imputaciones.length === 0) return err("IMPUTACION_INVALIDA");
   if (new Set(imputaciones.map((i) => i.sucursalId)).size !== imputaciones.length) {
     return err("IMPUTACION_INVALIDA");
@@ -112,7 +117,9 @@ export function repartoDelGasto(
     const repartido = prorratearConSobranteAlPrimero(importe, pesos);
     repartido.forEach((parte, indice) => {
       const destino = partes[indice];
+      // Stryker disable next-line ConditionalExpression: equivalente; `partes` y el reparto tienen siempre el mismo largo, así que el destino nunca falta (guarda para `noUncheckedIndexedAccess`).
       if (destino === undefined)
+        // Stryker disable next-line StringLiteral: equivalente; ese camino es inalcanzable y el texto solo es diagnóstico.
         throw new RangeError("el reparto no tiene la forma de la imputación");
       destino.conceptos[concepto] = parte;
       destino.total = sumar(destino.total, parte);
