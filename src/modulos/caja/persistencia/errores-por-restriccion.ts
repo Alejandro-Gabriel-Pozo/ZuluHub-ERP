@@ -43,7 +43,8 @@ export const ERRORES_DE_CAJA_POR_RESTRICCION: Readonly<Record<string, string>> =
   medio_de_pago_datos_ck: "NO_TRADUCIDA",
   // Lo repite el dominio (`DATO_PEDIDO_SIN_APARECER { dato }`) antes de escribir: la base es la defensa final.
   medio_de_pago_avisa_ck: "NO_TRADUCIDA",
-  medio_de_pago_efectivo_uk: "EFECTIVO_YA_EXISTE",
+  medio_de_pago_efectivo_uk: "TIPO_DE_MEDIO_YA_EXISTE",
+  medio_de_pago_tipo_unico_uk: "TIPO_DE_MEDIO_YA_EXISTE",
   medio_de_pago_nombre_uk: "MEDIO_DUPLICADO",
   medio_de_pago_sin_nombre_uk: "MEDIO_DUPLICADO",
   medio_de_pago_tipo_inmutable: "NO_TRADUCIDA",
