@@ -11,7 +11,6 @@ import {
   crearRepositorioDeCuentasDeCobro,
   crearRepositorioDeDeclaraciones,
   crearRepositorioDeDevolucionesDeLaJornada,
-  crearRepositorioDeDevolucionesSinNota,
   crearRepositorioDeDiferenciasDeJornada,
   crearRepositorioDeFotos,
   crearRepositorioDeLaJornada,
@@ -27,9 +26,7 @@ import {
   type RepositorioDeCorrecciones,
   type RepositorioDeCuentasDeCobro,
   type RepositorioDeDeclaraciones,
-  type FacturacionDeLaCobranza,
   type RepositorioDeDevolucionesDeLaJornada,
-  type RepositorioDeDevolucionesSinNota,
   type RepositorioDeDiferenciasDeJornada,
   type RepositorioDeFotos,
   type RepositorioDeLaJornada,
@@ -40,18 +37,6 @@ import {
   type RubrosParaCaja,
   ORIGEN_DEL_MOVIMIENTO_DE_DINERO,
 } from "../modulos/caja/publico";
-import {
-  facturacionDeComprobantes,
-  crearLecturasDeComprobantes,
-  type FiscalDb,
-} from "../modulos/fiscal/publico";
-import { crearRepositorioDeTickets, type VentasDb } from "../modulos/ventas/publico";
-import { importeCero, restar } from "../primitivas/dinero/importe";
-import { ARS } from "../primitivas/dinero/moneda";
-import {
-  crearRepositorioDeNotasAplicadas,
-  type CuentaDelClienteDb,
-} from "../modulos/cuenta_corriente/publico";
 import { crearRepositoriosDeCompras } from "../modulos/compras/publico";
 import { crearRepositorioDeMembresias, type IdentidadDb } from "../modulos/identidad/publico";
 import {
@@ -97,13 +82,6 @@ export type PiezasDeCajaEnTx = Readonly<{
     empresa: EmpresaId,
     ingresoIds: readonly string[],
   ) => Promise<ReadonlySet<string>>;
-  /** C2 (dueño, 17/12/2026): las devoluciones hechas sin la nota de crédito de un ticket facturado (solo inserción). */
-  devolucionesSinNota: RepositorioDeDevolucionesSinNota;
-  /** C2: si el ticket de una cobranza está facturado y cuánto tiene acreditado en firme (solo lectura, misma conexión): ventas dice qué comprobantes, fiscal su estado y sus notas. Caja no importa ninguno. */
-  facturacionDeLaCobranza: (
-    empresa: EmpresaId,
-    cobranzaId: string,
-  ) => Promise<FacturacionDeLaCobranza | null>;
   arqueos: RepositorioDeArqueos;
   /**
    * El cierre del día (E3, tramo 8): la corrección de medio, las declaraciones y el «conforme general» (solo con la jornada en auditoría), lo
@@ -145,43 +123,6 @@ export function rubrosParaCaja(
   };
 }
 
-/**
- * C2: el puerto `facturacionDeLaCobranza` de Caja, con ventas (qué comprobantes facturaron el ticket de la cobranza) y fiscal (su estado y sus notas de crédito AUTORIZADAS): Caja no importa ninguno, la
- * composición los une, sobre la misma conexión de la transacción. Los armados de prueba de caja lo usan igual (una sola regla, un lugar).
- */
-export function armarFacturacionDeLaCobranza(
-  db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
-): PiezasDeCajaEnTx["facturacionDeLaCobranza"] {
-  return async (empresa, cobranzaId) => {
-    const ids = await crearRepositorioDeTickets(db.withTables<VentasDb>()).comprobantesDeLaCobranza(
-      empresa,
-      cobranzaId,
-    );
-    const f = await facturacionDeComprobantes(
-      crearLecturasDeComprobantes(db.withTables<FiscalDb>()),
-      empresa,
-      ids,
-      ARS,
-    );
-    // C1: lo que una nota de crédito ya asignó a la cuenta del cliente NO respalda otra devolución (una nota no vale dos veces).
-    const ticket = await crearRepositorioDeTickets(db.withTables<VentasDb>()).ticketDeLaCobranza(
-      empresa,
-      cobranzaId,
-    );
-    const asignado =
-      ticket === null
-        ? importeCero(ARS)
-        : await crearRepositorioDeNotasAplicadas(
-            db.withTables<CuentaDelClienteDb>(),
-          ).asignadoDelTicket(empresa, ticket);
-    const libre = restar(f.acreditadoFirme, asignado);
-    return {
-      facturado: f.facturado,
-      acreditadoFirme: libre.unidades < 0n ? importeCero(ARS) : libre,
-    };
-  };
-}
-
 export function armarPiezasDeCajaEnTx(
   db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
 ): PiezasDeCajaEnTx {
@@ -204,8 +145,6 @@ export function armarPiezasDeCajaEnTx(
         ORIGEN_DEL_MOVIMIENTO_DE_DINERO,
         ingresoIds,
       ),
-    devolucionesSinNota: crearRepositorioDeDevolucionesSinNota(db.withTables<CajaDb>()),
-    facturacionDeLaCobranza: armarFacturacionDeLaCobranza(db),
     arqueos: crearRepositorioDeArqueos(db.withTables<CajaDb>()),
     correcciones: crearRepositorioDeCorrecciones(db.withTables<CajaDb>()),
     declaraciones: crearRepositorioDeDeclaraciones(db.withTables<CajaDb>()),

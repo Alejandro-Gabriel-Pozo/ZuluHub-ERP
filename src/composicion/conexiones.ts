@@ -130,6 +130,14 @@ import {
 } from "./entorno";
 import { leerClaveDeCertificados } from "./clave-de-certificados";
 import { perezoso } from "./perezoso";
+import {
+  crearRepositorioDeDevolucionesSinNota,
+  type CajaDb,
+  type FacturacionDeLaCobranza,
+  type RepositorioDeDevolucionesSinNota,
+} from "../modulos/caja/publico";
+import type { EmpresaId } from "../primitivas/identificadores/marca";
+import { armarFacturacionDeLaCobranza } from "./facturacion-de-la-cobranza";
 import { armarPiezasDeCajaEnTx, type PiezasDeCajaEnTx } from "./tx-de-caja";
 import { crearMarcaDeImpresion, type MarcaDeImpresion } from "./marca-de-impresion";
 import { armarPiezasDeModulosEnTx, type PiezasDeModulosEnTx } from "./tx-de-modulos";
@@ -178,6 +186,13 @@ export type TxDeApp = PiezasDeModulosEnTx &
     intentos: RepositorioDeIntentos;
     /** Las lecturas del listado y del detalle de comprobantes (solo `select`). */
     lecturas: LecturasDeComprobantes;
+    /** C2 (dueño, 17/12/2026): las devoluciones hechas sin la nota de crédito de un ticket facturado (solo inserción). */
+    devolucionesSinNota: RepositorioDeDevolucionesSinNota;
+    /** C2/C1: si el ticket de una cobranza está facturado y cuánto tiene acreditado en firme sin lo ya asignado a la cuenta del cliente (ventas + fiscal + cuenta corriente). Vive acá y no en `tx-de-caja.ts` para que las pruebas de caja no carguen fiscal entero. */
+    facturacionDeLaCobranza: (
+      empresa: EmpresaId,
+      cobranzaId: string,
+    ) => Promise<FacturacionDeLaCobranza | null>;
     /** C1: las notas de crédito para aplicarlas a la cuenta del cliente (solo `select`). */
     lecturasDeNotasDeCredito: LecturasDeNotasDeCredito;
     /** Qué certificado cuenta hoy de un emisor en cada ambiente (D-42): solo `select`, sin columnas cifradas. */
@@ -281,6 +296,8 @@ function armarTx(db: ConexionDeTx, autorizacion: CargaDeAutorizacion): TxDeApp {
     intentos: crearRepositorioDeIntentos(db.withTables<FiscalDb>()),
     lecturas: crearLecturasDeComprobantes(db.withTables<FiscalDb>()),
     lecturasDeNotasDeCredito: crearLecturasDeNotasDeCredito(db.withTables<FiscalDb>()),
+    devolucionesSinNota: crearRepositorioDeDevolucionesSinNota(db.withTables<CajaDb>()),
+    facturacionDeLaCobranza: armarFacturacionDeLaCobranza(db),
     lecturasDeCertificados: crearLecturasDeCertificados(db.withTables<FiscalDb>()),
     certificados: crearRepositorioDeCertificados(db.withTables<FiscalDb>()),
     accesos: crearRepositorioDeAccesos(db.withTables<FiscalDb>()),
