@@ -63,4 +63,20 @@ describe("almacén falso", () => {
       a.firmarDescarga({ clave: "a b", tipoDeContenido: "image/png", nombreParaMostrar: "n" }),
     ).toContain("a%20b");
   });
+
+  it("lee el contenido, y distingue lo ausente, lo grande y la red caída", async () => {
+    const a = crearAlmacenFalso();
+    a.subir("x", bytes("hola"), "application/pdf");
+    expect(await a.leer({ clave: "x", maximoEnBytes: 100 })).toEqual({
+      tipo: "LEIDO",
+      bytes: bytes("hola"),
+    });
+    expect(await a.leer({ clave: "x", maximoEnBytes: 3 })).toEqual({
+      tipo: "DEMASIADO_GRANDE",
+      tamanoEnBytes: 4,
+    });
+    expect(await a.leer({ clave: "nada", maximoEnBytes: 3 })).toEqual({ tipo: "NO_EXISTE" });
+    a.fallarLasProximas(1);
+    expect((await a.leer({ clave: "x", maximoEnBytes: 100 })).tipo).toBe("FALLO");
+  });
 });
