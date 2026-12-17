@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-028",
+  "fecha": "2026-12-17",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El aviso al cargar Qué consume mira la receta central del insumo, no una receta propia de la sucursal.",
+  "que_cambia": "Sin cambios en el código: es el supuesto con el que se construyó el aviso de DEC-STK-026. Si el dueño pide otra cosa, cambia la consulta coberturaDeInsumos.",
+  "donde": "SUPUESTO declarado en el plan de B2 y relevado por Padre el 17/12/2026; DEC-STK-026"
+}
