@@ -2,6 +2,7 @@ import { CAMINOS_DE_CAJA } from "./caminos-de-caja";
 import { CAMINOS_DE_PRODUCCION } from "./caminos-de-produccion";
 import { CAMINOS_DE_CIERRE } from "./caminos-de-cierre";
 import { CAMINOS_DE_FAMILIAS } from "./caminos-de-familias";
+import { CAMINOS_DE_FORMA_DE_VENTA } from "./caminos-de-forma-de-venta";
 import { CAMINOS_DE_PRESENTACIONES } from "./caminos-de-presentaciones";
 import { CAMINOS_DE_PRODUCTOS } from "./caminos-de-productos";
 import { CAMINOS_DE_RECETAS } from "./caminos-de-recetas";
@@ -38,6 +39,7 @@ export const FRAGMENTOS_DE_CAMINOS = {
   recetas: CAMINOS_DE_RECETAS,
   cierre: CAMINOS_DE_CIERRE,
   familias: CAMINOS_DE_FAMILIAS,
+  "forma-de-venta": CAMINOS_DE_FORMA_DE_VENTA,
   presentaciones: CAMINOS_DE_PRESENTACIONES,
   productos: CAMINOS_DE_PRODUCTOS,
   "stock-conteo": CAMINOS_DE_STOCK_CONTEO,
@@ -52,6 +54,7 @@ export const CAMINOS = {
   ...CAMINOS_DE_RECETAS,
   ...CAMINOS_DE_CIERRE,
   ...CAMINOS_DE_FAMILIAS,
+  ...CAMINOS_DE_FORMA_DE_VENTA,
   ...CAMINOS_DE_PRESENTACIONES,
   ...CAMINOS_DE_PRODUCTOS,
   ...CAMINOS_DE_STOCK_CONTEO,

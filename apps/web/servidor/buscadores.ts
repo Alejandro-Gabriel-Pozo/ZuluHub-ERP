@@ -51,7 +51,7 @@ export function alcanceDeLasCartasDelMapa(puerta: AlcanceDelHost): AlcanceDelHos
 }
 
 /**
- * El `sitemap.xml` de un host de carta que se indexa: el portal que muestra su raíz y las cartas en línea de la empresa DUEÑA de ese host, cada una con su dirección canónica (`/portal/<código>` y
+ * El `sitemap.xml` de un host de carta que se indexa: el portal que muestra su raíz y las cartas en línea de la empresa DUEÑA de ese host, cada una con su dirección canónica (`/` en un host dedicado, `/portal/<código>` en uno compartido, y
  * `/<código>`), sin productos. Las dos lecturas son las de la raíz del host, acotadas por la puerta entera (marca y dueño, H-DOM-1): el host compartido no lista cartas y un host dedicado solo las de
  * su empresa. Un host que no se indexa no tiene mapa: el mismo 404 neutro que cualquier ruta que no existe.
  */
@@ -65,7 +65,9 @@ export async function respuestaDelMapa(): Promise<Response> {
     cartasDeLaRaiz(alcanceDeLasCartasDelMapa(puerta)),
   ]);
   const direcciones = [
-    ...(portal === null ? [] : [direccionCanonica(puerta.host, rutaPublicaDelPortal(portal))]),
+    ...(portal === null
+      ? []
+      : [direccionCanonica(puerta.host, rutaPublicaDelPortal(puerta, portal))]),
     ...cartas.map((c) => direccionCanonica(puerta.host, rutaPublicaDeLaCarta(c))),
   ];
   return new Response(xmlDelMapa(direcciones), {

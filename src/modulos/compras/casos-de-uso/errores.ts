@@ -143,6 +143,7 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "RECEPCION_EXCEDE_LA_ORDEN_SIN_CONFIRMAR",
   "RECEPCION_NO_CONFIRMADA",
   "CORRECCION_BAJO_LO_CONCILIADO",
+  "CORRECCION_BAJO_LO_DEVUELTO",
   "CORRECCION_NO_SOPORTADA_PARA_LA_LINEA",
   "COSTO_YA_TOMADO",
   "LIBRO_DE_SALDOS_RECHAZADO",
@@ -222,6 +223,8 @@ export type ErrorDeCompras =
   | Readonly<{ error: "COMPROBANTE_CON_PAGO_A_CUENTA"; pagoId: string }>
   /** El comprobante tiene imputado un pago a cuenta (`pagoId` es el primero, por id): no se anula hasta anular el pago. */
   | Readonly<{ error: "COMPROBANTE_CON_PAGOS"; pagoId: string }>
+  /** La compra tiene devoluciones vigentes: `devoluciones` son sus números, de menor a mayor (`null` solo si lo dijo la base, que no sabe cuáles). Se anulan antes las devoluciones. */
+  | Readonly<{ error: "COMPRA_CON_DEVOLUCIONES"; devoluciones: readonly number[] | null }>
   /** La factura ya fue reemplazada: `reemplazoId` es la nueva vigente (`null` solo si lo dijo la base, que no sabe con quién choca). */
   | Readonly<{ error: "FACTURA_YA_REEMPLAZADA"; reemplazoId: string | null }>
   | Readonly<{ error: "FUNCION_NO_INCLUIDA"; perilla: string }>

@@ -31,7 +31,7 @@ export type SalidaDeAnularCompra = Readonly<{ anulada: true }>;
 
 /**
  * Anular una compra (E9 §3.5): una anulación ESPEJO de su entrada de stock (mismo depósito y renglones con la cantidad opuesta, y el mismo costo congelado), del espejo de la conciliación atajo, de su factura (queda `ANULADO`: libera el número), y la
- * recepción queda `ANULADA` con quién, cuándo y por qué; nada se borra. Una compra con pago vigente no se anula (`COMPROBANTE_YA_PAGADO`, con el id del pago): primero se anula el pago, que devuelve el efectivo a la caja (DEC-0410, SUPUESTO). Guard `recepciones.anular` (gerente y administrador) y, si hubo entrada, también
+ * recepción queda `ANULADA` con quién, cuándo y por qué; nada se borra. Una compra con pago vigente no se anula (`COMPROBANTE_YA_PAGADO`, con el id del pago): primero se anula el pago, que devuelve el efectivo a la caja (DEC-0410, SUPUESTO). Una compra con devoluciones vigentes tampoco (`COMPRA_CON_DEVOLUCIONES`, con sus números; DEC-COM-190): primero se anulan las devoluciones, que no se anulan solas. Guard `recepciones.anular` (gerente y administrador) y, si hubo entrada, también
  * `stock.anular`. Si lo que entró ya se consumió (la existencia actual del depósito es menor que lo que entró) no se anula: `COMPRA_CONSUMIDA`, se corrige
  * (D143). Todo o nada: si el espejo falla, la compra sigue como estaba. Repetición (`RECHAZA_LA_REPETICION`): anular una compra ya anulada es
  * `RECEPCION_YA_ANULADA` y no escribe nada; el estado de la recepción bajo bloqueo es lo que decide, así que dos anulaciones a la vez dejan un solo espejo.
@@ -64,6 +64,15 @@ export function armarAnularCompra(dependencias: DependenciasDeCompras) {
           );
           if (!alcance.ok) return alcance;
           if (recepcion.estado === "ANULADA") return err("RECEPCION_YA_ANULADA");
+
+          // Una compra con devoluciones vigentes no se anula: la mercadería ya salió por la devolución y la anulación la descontaría otra vez. Primero se anula cada devolución (`anularDevolucion`,
+          // que espeja su salida). La recepción ya está bloqueada: una devolución que se carga a la vez la toma `FOR SHARE` y espera, así que acá se ve o la ve la base (0194).
+          const devoluciones = await tx.devolucionesAProveedor.vigentesDeLaCompra(
+            empresaId,
+            recepcion.id,
+          );
+          if (devoluciones.length > 0)
+            return err({ error: "COMPRA_CON_DEVOLUCIONES", devoluciones });
 
           // Una compra con pago vigente no se anula: primero se anula el pago (`anularPago`, que devuelve el efectivo a la caja). El comprobante se bloquea
           // antes de mirar el pago: `declararPago` bloquea el mismo comprobante, así que no puede quedar una compra anulada con un pago vigente.

@@ -30,6 +30,7 @@ export function PantallaDeUnaReceta({ receta, accionVolver }: PropsDePantallaDeU
     );
   }
   const aviso = receta.ambito?.aviso ?? null;
+  const elecciones = receta.elecciones;
   return (
     <div className={estilos["raiz"]}>
       {receta.ambito === null ? null : (
@@ -86,6 +87,44 @@ export function PantallaDeUnaReceta({ receta, accionVolver }: PropsDePantallaDeU
               </li>
             ))}
           </ul>
+        </>
+      )}
+      {elecciones === null ? null : (
+        <>
+          <Texto como="h2" variante="subtitulo">
+            {elecciones.titulo}
+          </Texto>
+          {elecciones.grupos.map((grupo) => (
+            <div key={grupo.clave} className={estilos["grupo"]}>
+              <span className={estilos["renglon"]}>
+                <span className={estilos["nombre"]}>{grupo.nombre}</span>
+                {grupo.reglas === null ? null : (
+                  <span className={estilos["rotulo"]}>{grupo.reglas}</span>
+                )}
+              </span>
+              <ul className={estilos["lista"]}>
+                {grupo.filas.map((fila) => (
+                  <li key={fila.clave} className={estilos["linea"]}>
+                    <span className={estilos["nombre"]}>{fila.nombre}</span>
+                    {fila.recargo === null ? null : (
+                      <span className={estilos["detalle"]}>{fila.recargo}</span>
+                    )}
+                    {[
+                      [elecciones.columnas.costo, fila.costo],
+                      [elecciones.columnas.plato, fila.plato],
+                      [elecciones.columnas.foodCost, fila.foodCost],
+                      [elecciones.columnas.margen, fila.margen],
+                    ].map(([rotulo, valor]) => (
+                      <span key={rotulo} className={estilos["renglon"]}>
+                        <span className={estilos["rotulo"]}>{rotulo}</span>
+                        <span className={estilos["valor"]}>{valor}</span>
+                      </span>
+                    ))}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </>
       )}
       {receta.pasos === null ? null : (

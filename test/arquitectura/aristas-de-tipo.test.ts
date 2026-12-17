@@ -15,12 +15,17 @@ type Dep = {
   coreModule?: boolean;
 };
 const require = createRequire(import.meta.url);
-const { aristasDeTipoPuro } = require("../../arquitectura/aristas-de-tipo.cjs") as {
-  aristasDeTipoPuro: (
-    modulos: { source: string; dependencies: Dep[] }[],
-    leerTexto: (archivo: string) => string | null,
-  ) => Map<string, Set<string>>;
-};
+const { aristasDeTipoPuro, dependenciasEnEjecucion } =
+  require("../../arquitectura/aristas-de-tipo.cjs") as {
+    dependenciasEnEjecucion: (
+      modulos: { source: string; dependencies: Dep[] }[],
+      leerTexto: (archivo: string) => string | null,
+    ) => Record<string, string[]>;
+    aristasDeTipoPuro: (
+      modulos: { source: string; dependencies: Dep[] }[],
+      leerTexto: (archivo: string) => string | null,
+    ) => Map<string, Set<string>>;
+  };
 
 const SOLO_TIPO = ["local", "type-only", "import"];
 const dep = (modulo: string, extra: Partial<Dep> = {}): Dep => ({
@@ -133,5 +138,78 @@ describe("aristasDeTipoPuro: qué aristas se borran al compilar", () => {
     expect([...r.keys()]).toEqual(["src/a.ts", "src/b.ts"]);
     expect([...(r.get("src/a.ts") ?? [])]).toEqual(["src/x.ts", "src/y.ts"]);
     expect([...(r.get("src/b.ts") ?? [])]).toEqual(["src/x.ts"]);
+  });
+});
+
+describe("dependenciasEnEjecucion: el grafo que usa el plan de mutación", () => {
+  const arista = (resolved: string, ...tipos: string[]): Dep => ({
+    resolved,
+    module: resolved,
+    dependencyTypes: tipos,
+  });
+  const TEXTO = [
+    'import type { A } from "src/solo-tipo.ts";',
+    'import { B } from "src/real.ts";',
+    'import type { C } from "src/mixto.ts";',
+    'import { D } from "src/mixto.ts";',
+    'import { type E } from "src/en-linea.ts";',
+  ].join("\n");
+
+  it("las aristas de solo tipos no cuentan; una importación real al mismo destino sí", () => {
+    const dep = dependenciasEnEjecucion(
+      [
+        {
+          source: "src/a.ts",
+          dependencies: [
+            arista("src/solo-tipo.ts", "local", "type-only", "import"),
+            arista("src/real.ts", "local", "import"),
+            arista("src/mixto.ts", "local", "type-only", "import"),
+            arista("src/mixto.ts", "local", "import"),
+            arista("src/dinamico.ts", "local", "dynamic-import"),
+            arista("src/en-linea.ts", "local", "type-only", "import"),
+          ],
+        },
+      ],
+      () => TEXTO,
+    );
+    expect(dep).toEqual({
+      "src/a.ts": ["src/real.ts", "src/mixto.ts", "src/dinamico.ts", "src/en-linea.ts"],
+    });
+  });
+
+  it("lo que no se pudo resolver y los módulos del núcleo no cuentan", () => {
+    const dep = dependenciasEnEjecucion(
+      [
+        {
+          source: "src/a.ts",
+          dependencies: [
+            { resolved: "x", module: "x", dependencyTypes: ["import"], couldNotResolve: true },
+            { resolved: "node:fs", module: "node:fs", dependencyTypes: ["core"], coreModule: true },
+            {
+              resolved: "src/b.ts",
+              module: "src/b.ts",
+              dependencyTypes: ["import"],
+              couldNotResolve: false,
+              coreModule: false,
+            },
+          ],
+        },
+      ],
+      () => null,
+    );
+    expect(dep).toEqual({ "src/a.ts": ["src/b.ts"] });
+  });
+
+  it("una importación repetida cuenta una vez", () => {
+    const dep = dependenciasEnEjecucion(
+      [
+        {
+          source: "src/a.ts",
+          dependencies: [arista("src/b.ts", "import"), arista("src/b.ts", "export")],
+        },
+      ],
+      () => null,
+    );
+    expect(dep).toEqual({ "src/a.ts": ["src/b.ts"] });
   });
 });

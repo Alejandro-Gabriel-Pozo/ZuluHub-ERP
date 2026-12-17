@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-006",
+  "fecha": "2026-12-16",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "En un PR la mutación corre solo en los grupos con un archivo suyo o una prueba de su filtro cambiados; el resto queda para la nocturna de main, que corre todo.",
+  "que_cambia": "Cada grupo que corre va completo y con el umbral de su nivel; un PR que toca el guardián o un plan completo no se recorta. Revertir: quitar recortar de principal y marcar RESTAURADA la relajación mutacion-solo-grupos-con-cambios.",
+  "donde": "deuda/relajaciones-de-pruebas.json; informe del job; dueño vía orquestador, 16/12/2026: opción 1 del recorte adicional. Falta su «mergeá»."
+}
