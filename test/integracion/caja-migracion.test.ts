@@ -2411,6 +2411,11 @@ describe.skipIf(base === null)(
             join(CARPETA_DE_MIGRACIONES, "reversiones", "0091_revertir_movimiento_de_dinero.sql"),
             "utf8",
           );
+          // Los adjuntos de compras (0195) apuntan a los pagos y a las facturas: se bajan antes que el pago a cuenta.
+          const deAdjuntos = await readFile(
+            join(CARPETA_DE_MIGRACIONES, "reversiones", "0195_revertir_adjuntos_de_compras.sql"),
+            "utf8",
+          );
           // El pago a cuenta (0133) apunta a la caja de la que salió el efectivo: se baja primero.
           const dePagosACuenta = await readFile(
             join(
@@ -2475,6 +2480,7 @@ describe.skipIf(base === null)(
           await c.query(deVentaSinEmision);
           await c.query(deDiferencias);
           await c.query(deLaMarca);
+          await c.query(deAdjuntos);
           await c.query(dePagosACuenta);
           await c.query(deLaDiferenciaDeJornada);
           await c.query(deMovimientosDeDinero);

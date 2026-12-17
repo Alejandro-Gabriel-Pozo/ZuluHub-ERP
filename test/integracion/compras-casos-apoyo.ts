@@ -7,6 +7,7 @@ import type { ContextoOperativo } from "../../src/contexto/contexto";
 import type { TransaccionesDePostgres } from "../../src/adaptadores/postgres/transacciones";
 import { armarAnonimizacionDePartesEnTx } from "../../src/composicion/anonimizacion-de-partes";
 import { crearControlDeStockParaComprar } from "../../src/composicion/control-de-stock-para-comprar";
+import { crearAlmacenFalso } from "../../src/adaptadores/r2/almacen-falso";
 import { crearEgresoDeCaja } from "../../src/composicion/egreso-de-caja";
 import { crearIngresoDeCaja } from "../../src/composicion/ingreso-de-caja";
 import { crearSalidasParaCompras } from "../../src/composicion/salidas-para-compras";
@@ -301,6 +302,8 @@ export async function montarCompras(
   const dueno = new pg.Client({ connectionString: propia.base.dueno });
   await dueno.connect();
   const reglas = opciones.reglas ?? REGLAS_DE_PRUEBA;
+  /** El almacén de archivos en memoria (los adjuntos): nada sale de la máquina. */
+  const almacen = crearAlmacenFalso();
   const dependencias = {
     transacciones: entorno,
     reglas,
@@ -309,6 +312,7 @@ export async function montarCompras(
     ingresoDeCaja: crearIngresoDeCaja(),
     salidasDeCaja: crearSalidasParaCompras(),
     libroDeProveedores: libroConFalla(),
+    almacen,
     libroDeReintegros: crearLibroDeReintegros(),
     // La condición de la empresa frente al IVA: de entrada, responsable inscripto (el IVA de una Factura A es crédito fiscal); cada prueba la cambia con `fijarCondicionDeIva`.
     ivaDeLaEmpresa: {
@@ -347,6 +351,7 @@ export async function montarCompras(
       transacciones: entorno,
       reglas,
       libroDeProveedores: dependencias.libroDeProveedores,
+      almacen,
       salidasDeCaja: dependencias.salidasDeCaja,
       controlDeStock: crearControlDeStockParaComprar(reglas),
     },
@@ -488,6 +493,7 @@ export async function montarCompras(
     entorno,
     reglas,
     dueno,
+    almacen,
     casos,
     consultas,
     clientes,
