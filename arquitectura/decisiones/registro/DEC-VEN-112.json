@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-112",
+  "fecha": "2026-12-17",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Devolver dinero de un ticket facturado exige nota de crédito autorizada que lo respalde; sin ella, solo con el permiso de gerente `devoluciones.registrar_sin_nota_de_credito` y motivo.",
+  "que_cambia": "Caja pregunta a Facturación si el ticket está facturado y cuánto tiene acreditado en firme (la nota pendiente no cuenta). La excepción deja quién, cuándo y cuánto (0197) y su auditoría. Sin factura: igual que antes. Falla cerrado sin la lectura.",
+  "donde": "Dueño, 17/12/2026, «Decisiones para confirmar: respondidas», C2 («No se devuelve sin la nota de crédito correspondiente, salvo con permiso explícito»; motivo obligatorio y registro de quién, cuándo e importe); plan aprobado por Padre."
+}

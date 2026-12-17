@@ -108,6 +108,11 @@ export {
   type RepositorioDeMovimientosDeDinero,
 } from "../persistencia/repositorio-de-movimientos-de-dinero";
 export {
+  crearRepositorioDeDevolucionesSinNota,
+  type DevolucionSinNotaNueva,
+  type RepositorioDeDevolucionesSinNota,
+} from "../persistencia/repositorio-de-devoluciones-sin-nota";
+export {
   crearRepositorioDeDiferenciasDeJornada,
   type DiferenciaDeJornadaGuardada,
   type DiferenciaDeJornadaNueva,

@@ -203,7 +203,11 @@ export * from "./superficie/devoluciones-e-ingresos";
 export { DECLARACIONES as DECLARACIONES_DE_CAJA } from "./casos-de-uso/declaraciones";
 export { DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_CAJA } from "./consultas/declaraciones";
 export { crearCasosDeUsoDeCaja, type CasosDeUsoDeCaja } from "./casos-de-uso/casos-de-uso";
-export type { DependenciasDeCaja, TxDeCaja } from "./casos-de-uso/contrato";
+export type {
+  DependenciasDeCaja,
+  FacturacionDeLaCobranza,
+  TxDeCaja,
+} from "./casos-de-uso/contrato";
 export type { RubrosParaCaja } from "./casos-de-uso/rubros-para-caja";
 export {
   asegurarCajaPorDefectoEnTx,

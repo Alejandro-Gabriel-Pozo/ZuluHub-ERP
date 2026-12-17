@@ -126,6 +126,19 @@
       "decision": "DEC-PAN-122"
     }
   },
+  "caja.error.devolucion_requiere_nota_de_credito": {
+    "porDefecto": "Primero hay que emitir la nota de crédito.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-caja.ts",
+        "nombre": "traducirErrorDeCaja"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-112"
+    }
+  },
   "caja.error.sin_efectivo_suficiente": {
     "porDefecto": "No hay efectivo suficiente en la caja para esta salida.",
     "usos": [
