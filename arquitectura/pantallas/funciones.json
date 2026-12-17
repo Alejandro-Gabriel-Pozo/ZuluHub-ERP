@@ -1140,10 +1140,8 @@
       "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
     },
     "compras.rastroDeLaFactura": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Rastro de la factura (17/12/2026): la consulta está hecha; el bloque «arriba» de la pantalla de la factura es el tramo siguiente, con sus textos y su ficha aceptados.",
-      "tramo": "Bloque del rastro arriba de la pantalla de la factura (quién y cuándo), con ficha y recorrido; el empleado en solo lectura.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.reemplazarFactura": {
       "estado": "CON_PANTALLA",

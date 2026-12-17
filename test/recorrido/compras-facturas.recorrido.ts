@@ -321,6 +321,21 @@ describe.skipIf(base === null)(
           [mundo.empresa],
         ),
       ).toBeLessThan(100);
+      // El historial de arriba (tramo 3b): la conciliación y su anulación, con el correo de quien las hizo y sin ningún identificador.
+      await ir(pagina, `/compras/facturas/${facturaId}`);
+      await pagina.getByText("Conciliaciones · Anulado", { exact: true }).waitFor();
+      await pagina
+        .getByText(/@.+ · \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)
+        .first()
+        .waitFor();
+      expect(await pagina.getByText(m.persona).count()).toBe(0);
+      await sinViolacionesDeAxe();
+      // El empleado (solo lectura) ve las mismas filas, pero sin persona: solo fecha y hora.
+      await conRol("OPERADOR");
+      await ir(pagina, `/compras/facturas/${facturaId}`);
+      await pagina.getByText("Conciliaciones · Anulado", { exact: true }).waitFor();
+      expect(await pagina.getByText(/@/).count()).toBe(0);
+      await conRol("GERENTE");
       await ir(pagina, "/compras/facturas/no-es-un-id");
       await pagina.getByText("Esta acción no está permitida").waitFor();
       await ir(pagina, `/compras/facturas/${randomUUID()}`);

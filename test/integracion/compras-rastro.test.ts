@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { rastroDeLaFacturaParaLaPantalla } from "../../src/composicion/rastro-de-factura-web";
+import { ok } from "../../src/primitivas/resultado/resultado";
 import { crearCorreoFalso } from "../../src/adaptadores/correo/correo-falso";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
@@ -34,6 +36,17 @@ function leido<T>(r: unknown): T {
   const x = r as { ok: boolean; valor?: T; error?: unknown };
   if (!x.ok) throw new Error(`se esperaba ok y vino ${JSON.stringify(x.error)}`);
   return x.valor as T;
+}
+/** Lo que sale a la pantalla es una `Respuesta` (`dato`), no un `Resultado` (`valor`). */
+function datoDe(r: unknown): { hechos: readonly Record<string, unknown>[] } {
+  const x = r as {
+    ok: boolean;
+    dato?: { hechos: readonly Record<string, unknown>[] };
+    error?: unknown;
+  };
+  if (!x.ok || x.dato === undefined)
+    throw new Error(`se esperaba ok y vino ${JSON.stringify(x.error)}`);
+  return x.dato;
 }
 type Rastro = { vista: string; hechos: readonly Record<string, unknown>[] };
 
@@ -246,5 +259,56 @@ describe.skipIf(base === null)("compras: rastro de una factura", () => {
     const factura = await gastoDe(c, m, "1000.00", "1210.00");
     const r = leido<Rastro>(await rastro(m, m.e.gerente, factura));
     expect(r.hechos).toEqual([]);
+  });
+
+  it("para la pantalla: la persona sale como correo (nunca el identificador); sin permiso de ver personas sale sin «quién»; otra empresa, el genérico", async () => {
+    const { m, factura } = await conHistoria();
+    const conIdentidad = (ver: boolean) => ({
+      consultas: () => c.consultas,
+      consultasDeIdentidad: () =>
+        ({
+          personasParaMostrar: (_contexto: unknown, entrada: { ids: readonly string[] }) =>
+            Promise.resolve(
+              ver
+                ? ok(
+                    new Map(entrada.ids.map((id) => [id, `${id.slice(0, 8)}@hotel.test`] as const)),
+                  )
+                : { ok: false as const, error: "SIN_PERMISO" as const },
+            ),
+        }) as never,
+      respuesta: { registrar: () => undefined },
+    });
+    const vista = datoDe(
+      await rastroDeLaFacturaParaLaPantalla(conIdentidad(true), m.e.gerente, factura),
+    );
+    expect(vista.hechos.map((h) => h["tipo"])).toEqual([
+      "PAGO_DECLARADO",
+      "PEDIDO_ANULADO",
+      "CORREO_DEL_PEDIDO",
+      "PEDIDO_DE_PAGO",
+    ]);
+    for (const h of vista.hechos.filter((x) => x["tipo"] !== "CORREO_DEL_PEDIDO")) {
+      expect(String(h["persona"]), String(h["tipo"])).toMatch(/^[0-9a-f]{8}@hotel\.test$/);
+    }
+    expect(vista.hechos.find((h) => h["tipo"] === "CORREO_DEL_PEDIDO")?.["persona"]).toBeNull();
+    expect(Object.keys(vista.hechos[0] ?? {}).sort()).toEqual([
+      "cuando",
+      "fechaDePago",
+      "numeroDelPedido",
+      "persona",
+      "tipo",
+    ]);
+    const sinPermiso = datoDe(
+      await rastroDeLaFacturaParaLaPantalla(conIdentidad(false), m.e.gerente, factura),
+    );
+    expect(sinPermiso.hechos.length).toBe(vista.hechos.length);
+    expect(sinPermiso.hechos.every((h) => h["persona"] === null)).toBe(true);
+    const otra = await armarMundo(c);
+    const ajena = await rastroDeLaFacturaParaLaPantalla(
+      conIdentidad(true),
+      otra.e.gerente,
+      factura,
+    );
+    expect(ajena).toMatchObject({ ok: false, error: { codigo: "COMPRAS_ACCION_NO_PERMITIDA" } });
   });
 });
