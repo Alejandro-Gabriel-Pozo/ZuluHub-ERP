@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-026",
+  "fecha": "2026-12-17",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Una opción que consume un insumo sin artículo ni receta avisa al cargar su consumo y al vender; el guardado y la venta no se frenan y no descuentan nada de ese insumo.",
+  "que_cambia": "Dos avisos de lectura (al guardar Qué consume y al cobrar), dos claves stock.cobertura, una auditoría CONSUMO_SIN_COBERTURA en el cierre e índice 0201. Revertir: sacar avisos, claves y auditoría; correr la reversión de 0201.",
+  "donde": "Respuesta escrita del dueño del 17/12/2026 a la decisión B2 (Decisiones para confirmar: respondidas: Sí a las dos), relevada por Padre; textos aceptados por Padre el 17/12/2026 (fila 173)"
+}

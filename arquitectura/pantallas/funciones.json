@@ -2050,6 +2050,14 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "stock.coberturaDeInsumos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo"
+    },
+    "stock.coberturaDeUnaVenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
     "stock.compararVersiones": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/recetas/[productoId]/versiones/comparar"

@@ -52,6 +52,12 @@ export type FichaDeOpciones = Readonly<{
   estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
 }>;
 
+const DE_LA_COBERTURA: FuenteDeTexto = {
+  decidio:
+    "el dueño, 17/12/2026 (respuesta a la decisión B2: «Sí a las dos», avisos de un insumo sin artículo ni receta); la redacción la aceptó Padre el 17/12/2026 (delegación, fila 173); DEC-STK-026",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-12.md (respuesta del dueño del 17/12/2026, relevada por Padre); DEC-STK-026",
+};
 const MAQUETA_V3: FuenteDeTexto = {
   decidio:
     "el dueño, 02/12/2026 («Aprobado»: la maqueta «Opciones del administrador» versión 3, sus cuatro supuestos y los nueve textos nuevos); por delegación (filas 173 y 174) el orquestador acepta el inventario y la ficha",
@@ -162,6 +168,12 @@ export const FICHA_DE_OPCIONES = {
     OTRA_PERSONA_CAMBIO: "catalogo.error.otra_persona_cambio_las_opciones",
   },
   textos: {
+    "stock.cobertura.al_cargar": {
+      usos: [
+        "aviso de la pantalla «Qué consume» (ficha pendiente) tras guardar: insumos sin artículo ni receta, que no descuentan al vender; solo para quien tiene stock.ver (DEC-STK-027); el guardado no se frena",
+      ],
+      fuente: DE_LA_COBERTURA,
+    },
     "catalogo.opciones.descripcion": {
       usos: ["rótulo de la descripción de cada opción de un grupo (no de la variante)"],
       fuente: MAQUETA_V3,

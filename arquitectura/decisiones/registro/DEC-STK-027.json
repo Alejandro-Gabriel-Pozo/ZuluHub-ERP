@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-027",
+  "fecha": "2026-12-17",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: los dos avisos de sin artículo ni receta los ve quien tiene stock.ver, como el de negativo; sin receta vigente se mira la receta central, no las propias por sucursal.",
+  "que_cambia": "Quién ve cada aviso está en dos líneas de declaraciones.ts de stock. Que lo vea quien cobra o quien edita opciones pide una acción propia de stock (un módulo solo exige las suyas). Mirar las recetas propias es otra consulta.",
+  "donde": "Plan de la sesión de stock aprobado por Padre el 17/12/2026 como supuesto declarado a la espera de la respuesta del dueño; DEC-STK-026"
+}
