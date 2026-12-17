@@ -369,7 +369,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0200_indice_de_excepciones_de_control_de_stock.sql",
           "0203_codigo_en_el_renglon_de_la_factura.sql",
           "0204_medio_de_pago_unico_por_tipo.sql",
-        "0204_medio_de_pago_unico_por_tipo.sql",
+          "0204_medio_de_pago_unico_por_tipo.sql",
         ],
       });
     } finally {
