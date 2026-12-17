@@ -27,6 +27,8 @@ export interface RepositorioDeMediosDePago {
   obtenerSinNombre(empresa: EmpresaId, tipo: TipoDeMedio): Promise<MedioDePago | null>;
   /** El efectivo de la empresa, si ya existe. */
   obtenerEfectivo(empresa: EmpresaId): Promise<MedioDePago | null>;
+  /** El medio de la empresa de ese tipo (activo o no), si ya existe; con «Otro» puede haber varios y devuelve uno cualquiera: no se lo usa para ese tipo. */
+  obtenerDelTipo(empresa: EmpresaId, tipo: TipoDeMedio): Promise<MedioDePago | null>;
   /** Alta de un medio activo que no pide ningún dato. Un duplicado sale como error de unicidad. */
   crear(empresa: EmpresaId, tipo: TipoDeMedio, nombre: string | null): Promise<MedioDePago>;
   /**
@@ -109,6 +111,11 @@ export function crearRepositorioDeMediosDePago(db: Kysely<CajaDb>): RepositorioD
 
     async obtenerEfectivo(empresa) {
       const fila = await deLaEmpresa(empresa).where("tipo", "=", "EFECTIVO").executeTakeFirst();
+      return fila === undefined ? null : aMedio(fila);
+    },
+
+    async obtenerDelTipo(empresa, tipo) {
+      const fila = await deLaEmpresa(empresa).where("tipo", "=", tipo).executeTakeFirst();
       return fila === undefined ? null : aMedio(fila);
     },
 

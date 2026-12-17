@@ -378,7 +378,7 @@ describe.skipIf(base === null)(
 
     it("el nombre de un medio de pago es el mismo en TypeScript y en la base", async () => {
       const insertar = (nombre: string | null) =>
-        acepta("insert into medio_de_pago (empresa_id, tipo, nombre) values ($1, 'QR', $2)", [
+        acepta("insert into medio_de_pago (empresa_id, tipo, nombre) values ($1, 'OTRO', $2)", [
           empresa,
           nombre,
         ]);
