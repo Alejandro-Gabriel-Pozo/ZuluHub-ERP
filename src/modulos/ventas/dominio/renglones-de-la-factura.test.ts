@@ -32,6 +32,7 @@ const noche = (
   cantidad: "1.0000",
   precioUnitario: "100.000000",
   alicuota: "21",
+  codigo: null,
   periodo: periodo(dia, dia),
   ...cambios,
 });
@@ -46,6 +47,7 @@ const producto = (cambios: Partial<RenglonLeidoParaFacturar> = {}): RenglonLeido
   cantidad: "1.0000",
   precioUnitario: "400.000000",
   alicuota: "21",
+  codigo: null,
   periodo: null,
   ...cambios,
 });
@@ -60,8 +62,28 @@ describe("renglonesDeLaFactura: una estadía sale con una línea por cada precio
         unidad: "noche",
         precioUnitario: "100.000000",
         alicuota: "21",
+        codigo: null,
       },
     ]);
+  });
+
+  it("el código del producto viaja al renglón (0203), sin tocar la descripción ni lo que se imprime", () => {
+    const r = renglonesDeLaFactura([producto({ codigo: "PAN-01" }), producto()], MAXIMO);
+    expect(r.map((x) => x.codigo)).toEqual(["PAN-01", null]);
+    expect(r.map((x) => x.descripcion)).toEqual(["Pan de campo", "Pan de campo"]);
+  });
+
+  it("dos noches iguales con códigos distintos no se juntan: cada renglón conserva el código de su producto", () => {
+    const r = renglonesDeLaFactura([noche({ codigo: "A-1" }), noche({ codigo: "B-2" })], MAXIMO);
+    expect(r.map((x) => [x.codigo, x.cantidad])).toEqual([
+      ["A-1", "1.0000"],
+      ["B-2", "1.0000"],
+    ]);
+    const juntas = renglonesDeLaFactura(
+      [noche({ codigo: "A-1" }), noche({ codigo: "A-1" })],
+      MAXIMO,
+    );
+    expect(juntas.map((x) => [x.codigo, x.cantidad])).toEqual([["A-1", "2.0000"]]);
   });
 
   it("un cambio de tarifa a mitad de la estadía da un renglón por precio, cada uno con su cantidad y su unitario", () => {
@@ -274,6 +296,7 @@ describe("renglonesDeLaFactura: un ticket sin período sale renglón por rengló
         unidad: null,
         precioUnitario: "400.000000",
         alicuota: "21",
+        codigo: null,
       },
       {
         descripcion: "Pan de campo",
@@ -281,6 +304,7 @@ describe("renglonesDeLaFactura: un ticket sin período sale renglón por rengló
         unidad: null,
         precioUnitario: "400.000000",
         alicuota: "21",
+        codigo: null,
       },
     ]);
   });

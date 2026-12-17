@@ -184,6 +184,7 @@ function aRenglones(renglones: readonly FormaDeRenglon[]) {
       descuento: descuento.valor,
       alicuota: r.alicuota,
       unidad: null, // lo manual no lleva unidad: la trae quien factura un documento ya armado
+      codigo: null, // ni código de producto (0203): lo manual no viene de un producto
     });
   }
   return ok(salida);
