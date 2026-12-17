@@ -51,7 +51,7 @@ describe("el rastro de una factura", () => {
     expect(Object.keys(correo ?? {})).not.toContain("persona");
   });
 
-  it("el empleado ve solo el resultado (pedido, pago y conciliación con su fecha): SIN persona, correo, intentos ni correcciones", () => {
+  it("el empleado ve solo el resultado (pedido, pago y conciliación con su fecha): la persona SOLO en el pedido; SIN correo, intentos ni correcciones", () => {
     const r = armarElRastro(HECHOS, "DEL_EMPLEADO");
     expect(r.map((h) => h.tipo)).toEqual([
       "PEDIDO_ANULADO",
@@ -66,12 +66,26 @@ describe("el rastro de una factura", () => {
       { tipo: "CONCILIACION_ANULADA", cuando: DIA(14).toISOString() },
       { tipo: "PAGO_ANULADO", cuando: DIA(13).toISOString() },
       { tipo: "PAGO_DECLARADO", cuando: DIA(12).toISOString(), fechaDePago: "2026-12-12" },
-      { tipo: "PEDIDO_DE_PAGO", cuando: DIA(10).toISOString(), numeroDelPedido: 7 },
+      {
+        tipo: "PEDIDO_DE_PAGO",
+        cuando: DIA(10).toISOString(),
+        persona: "p-1",
+        numeroDelPedido: 7,
+      },
       { tipo: "CONCILIACION", cuando: DIA(8).toISOString() },
     ]);
+    const clavesPorTipo = new Map(r.map((h) => [h.tipo, Object.keys(h).sort()]));
+    expect(clavesPorTipo.get("PEDIDO_DE_PAGO")).toEqual([
+      "cuando",
+      "numeroDelPedido",
+      "persona",
+      "tipo",
+    ]);
+    for (const tipo of ["PEDIDO_ANULADO", "PAGO_ANULADO", "CONCILIACION_ANULADA", "CONCILIACION"]) {
+      expect(clavesPorTipo.get(tipo as never) ?? [], tipo).not.toContain("persona");
+    }
     const clavesVistas = new Set(r.flatMap((h) => Object.keys(h)));
-    expect([...clavesVistas].sort()).toEqual(["cuando", "fechaDePago", "numeroDelPedido", "tipo"]);
-    for (const prohibida of ["persona", "resultadoDelCorreo", "intentoDelCorreo"]) {
+    for (const prohibida of ["resultadoDelCorreo", "intentoDelCorreo"]) {
       expect(clavesVistas.has(prohibida), prohibida).toBe(false);
     }
   });
@@ -101,7 +115,7 @@ describe("el rastro de una factura", () => {
       },
     ];
     expect(armarElRastro(raro, "DEL_EMPLEADO")).toStrictEqual([
-      { tipo: "PEDIDO_DE_PAGO", cuando: DIA(3).toISOString(), numeroDelPedido: 4 },
+      { tipo: "PEDIDO_DE_PAGO", cuando: DIA(3).toISOString(), persona: "p-9", numeroDelPedido: 4 },
     ]);
     expect(armarElRastro(raro, "COMPLETA")).toStrictEqual([
       {
