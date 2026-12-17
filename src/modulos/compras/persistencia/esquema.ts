@@ -3,6 +3,7 @@ import type { EsquemaDeDiferencias } from "./esquema-de-diferencias";
 import type { EsquemaDeGastos } from "./esquema-de-gastos";
 import type { EsquemaDeMarcasDeSalida } from "./esquema-de-marcas-de-salida";
 import type { EsquemaDePagosYDevoluciones } from "./esquema-de-pagos";
+import type { EsquemaDeAdjuntos } from "./esquema-de-adjuntos";
 import type { EsquemaDePagosACuenta } from "./esquema-de-pagos-a-cuenta";
 import type { EsquemaDeReintegros } from "./esquema-de-reintegros";
 
@@ -376,4 +377,5 @@ export type ComprasDb = {
   EsquemaDeGastos &
   EsquemaDeMarcasDeSalida &
   EsquemaDePagosACuenta &
+  EsquemaDeAdjuntos &
   EsquemaDeReintegros;

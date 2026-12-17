@@ -5,6 +5,9 @@ import {
 } from "../adaptadores/autenticacion/configuracion";
 import { PEDERNAL_CLAVE_CERTIFICADOS, crearCifradorAesGcm } from "../adaptadores/cifrado/aes-gcm";
 import { crearCorreoResend } from "../adaptadores/correo/correo-resend";
+import { crearAlmacenR2 } from "../adaptadores/r2/almacen-r2";
+import { leerConfiguracionDeAlmacen } from "../adaptadores/r2/configuracion";
+import type { AlmacenDeArchivos } from "../puertos/almacen-de-archivos";
 import {
   leerConfiguracionDeCorreo,
   type ConfiguracionDeCorreo,
@@ -238,6 +241,8 @@ export type Conexiones = Readonly<{
   /** Origen y marca del mail (el respaldo hasta que exista M7) y la clave del proveedor. */
   configuracionDeCorreo: () => ConfiguracionDeCorreo;
   correo: () => Correo;
+  /** El almacén de archivos (R2) de los adjuntos de Compras: se arma la primera vez que se usa y falla cerrado si faltan sus variables. */
+  almacenDeArchivos: () => AlmacenDeArchivos;
   /** `SELECT 1` y la última migración aplicada, con el rol de la aplicación (`PEDERNAL_DB_APP`), sin contexto firmado (W6). */
   lecturasDeSistema: () => LecturasDeSistema;
   /** El valor de `CRON_SECRET` (W6): lanza `ErrorDeEntorno` si falta o es demasiado corto. */
@@ -325,6 +330,9 @@ export function armarConexiones(opciones: OpcionesDeConexiones = {}): Conexiones
   const configuracionDeCorreo = armarPieza("correo", (valores) =>
     leerConfiguracionDeCorreo(valores),
   );
+  const configuracionDeAlmacen = armarPieza("almacen-de-archivos", (valores) =>
+    leerConfiguracionDeAlmacen(valores),
+  );
   const transaccionesPublicas = armarPieza("transacciones-publicas", (valores) =>
     crearTransaccionesPublicas<TxPublicaCompleta>({
       url: valores.PEDERNAL_DB_PUBLICO,
@@ -392,6 +400,12 @@ export function armarConexiones(opciones: OpcionesDeConexiones = {}): Conexiones
     ),
     configuracionDeCorreo,
     correo: perezoso(() => crearCorreoResend({ configuracion: configuracionDeCorreo() })),
+    almacenDeArchivos: perezoso(() =>
+      crearAlmacenR2({
+        configuracion: configuracionDeAlmacen(),
+        reloj: () => new Date(),
+      }),
+    ),
     lecturasDeSistema: armarPieza("esquema", (valores) =>
       crearLecturasDeSistema({
         url: valores.PEDERNAL_DB_APP,
