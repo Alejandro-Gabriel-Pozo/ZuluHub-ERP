@@ -3,7 +3,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { PREFIJO_DE_NAVEGADOR } from "../../src/capacidades/autenticacion/host-de-autenticacion";
 import { productoDeBase } from "../integracion/catalogo-apoyo";
-import { proveedorDeBase } from "../integracion/compras-apoyo";
+import { claveDeCompra, huellaAlAzar, proveedorDeBase } from "../integracion/compras-apoyo";
 import { intentoDelDueno } from "../integracion/fiscal-apoyo";
 import { crearAsignacionDeBase } from "../integracion/fixtures-identidad";
 import {
@@ -36,6 +36,7 @@ describe.skipIf(base === null)(
     let m: { empresa: string; persona: string; sucursal: string };
     let rechazo = "";
     let articulo = "";
+    let compra = "";
 
     const dueno = () => mundo.mundo.dueno;
     const ir = async (p: Page, ruta: string) => {
@@ -109,7 +110,7 @@ describe.skipIf(base === null)(
         "insert into configuracion_de_compras (empresa_id, nivel) values ($1, 'TRES_VIAS') on conflict (empresa_id) do update set nivel = 'TRES_VIAS'",
         [mundo.empresa],
       );
-      await proveedorDeBase(c, m, "Distribuidora Central");
+      const proveedor = await proveedorDeBase(c, m, "Distribuidora Central");
       rechazo = await depositoDeBase(c, m, { nombre: "Rechazo", uso: "RECHAZO" });
       const producto = await productoDeBase(c, mundo.empresa, {
         nombre: "Harina 000",
@@ -117,6 +118,25 @@ describe.skipIf(base === null)(
         unidadBase: "KILOGRAMO",
         dimension: "MASA",
       });
+      // Una compra confirmada de 24 kg de harina de ese proveedor en la sucursal: de la que se elige que viene lo devuelto (DEC-COM-191).
+      compra = randomUUID();
+      await c.query("begin");
+      try {
+        await c.query(
+          `insert into recepcion (id, empresa_id, sucursal_id, proveedor_id, nivel, hecho_en, clave_idempotencia, huella, registrado_por)
+           values ($1, $2, $3, $4, 'COMPRA_SIMPLE', now(), $5, $6, $7)`,
+          [compra, mundo.empresa, sucursal, proveedor, claveDeCompra(), huellaAlAzar(), persona],
+        );
+        await c.query(
+          `insert into linea_de_recepcion (empresa_id, recepcion_id, numero, producto_id, unidad_de_compra_id, cantidad_de_compra, cantidad_en_stock)
+           values ($1, $2, 1, $3, 'KILOGRAMO', 24, 24)`,
+          [mundo.empresa, compra, producto],
+        );
+        await c.query("commit");
+      } catch (error) {
+        await c.query("rollback");
+        throw error;
+      }
       articulo = randomUUID();
       await c.query(
         `insert into articulo_de_stock (id, empresa_id, producto_id, unidad_de_stock_id, dimension) values ($1, $2, $3, 'KILOGRAMO', 'MASA')`,
@@ -298,6 +318,37 @@ describe.skipIf(base === null)(
       await ir(pagina, `/compras/devoluciones/${randomUUID()}`);
       await pagina.getByText("Esta acción no está permitida").waitFor();
       expect(await devoluciones()).toBe(2);
+      expect(vigilante.tomar()).toEqual([]);
+    });
+
+    it("elegir de qué compra viene: el selector ofrece la compra del proveedor con lo recibido, «Sin elegir» sale como siempre y la elegida deja la devolución vinculada (el tope lo pone lo recibido)", async () => {
+      await conRol("GERENTE");
+      await ir(pagina, "/compras/devoluciones/nueva");
+      await pagina.getByRole("heading", { name: "Harina 000" }).waitFor();
+      await pagina.getByRole("combobox", { name: "Proveedor" }).pressSequentially("Distribuidora");
+      await pagina.getByRole("option", { name: /Distribuidora Central/ }).click();
+      await pagina.getByLabel("Motivo de la devolución").selectOption({ label: "Temperatura" });
+      // Sin cantidad escrita no se ofrece la compra; con cantidad, sí, con «Sin elegir» de entrada.
+      expect(await pagina.getByLabel("Compra", { exact: true }).count()).toBe(0);
+      await pagina.getByLabel("Cantidad a devolver").pressSequentially("5");
+      const selector = pagina.getByLabel("Compra", { exact: true });
+      await selector.waitFor();
+      expect(await selector.inputValue()).toBe("");
+      const opcion = selector.locator("option").nth(1);
+      expect(await opcion.textContent()).toMatch(
+        /^Compra \d+ · \d{2}\/\d{2}\/\d{4} · Recibido 24 Kilogramo$/,
+      );
+      await selector.selectOption({ index: 1 });
+      await sinViolacionesDeAxe();
+      await pagina.getByRole("button", { name: "Devolver al proveedor", exact: true }).click();
+      await pagina.waitForURL(/\/compras\/devoluciones\/[0-9a-f-]{36}$/);
+      expect(
+        await contar(
+          "select count(*) as n from linea_de_devolucion where empresa_id = $1 and recepcion_id = $2 and linea_de_recepcion = 1",
+          [mundo.empresa, compra],
+        ),
+      ).toBe(1);
+      expect(await existenciaDe(dueno(), rechazo, articulo)).toBe("19.0000");
       expect(vigilante.tomar()).toEqual([]);
     });
   },
