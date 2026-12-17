@@ -6,7 +6,7 @@
 --  * El importe de cada línea es lo PEDIDO (una foto), no el saldo: el saldo vive en el libro (0092) y lo lee el caso de uso bajo el bloqueo por factura. La base garantiza que el total del pedido es la suma
 --    de sus líneas y que un original tiene al menos una (disparador diferido).
 --  * Un solo envío exitoso por pedido (único parcial) y los archivos que viajan no pasan de 28 MB (el límite de Resend es 40 MB del mail DESPUÉS de Base64: 28 × 1,34 ≈ 37,5).
---  * La dirección del destinatario repite la regla de la primitiva de correo de contacto (`emailDeContactoDesdeTexto`, como `sucursal_correo_ck` de 0019); una prueba compara la base con la primitiva.
+--  * La dirección del destinatario declara lo PERMITIDO (solo ASCII imprimible a cada lado de la `@`, sin blancos ni controles): es igual o más estricta que la primitiva de correo de contacto (`emailDeContactoDesdeTexto`), que valida primero; una prueba las compara.
 --  * SUPUESTO (DEC-COM-196): moneda ARS (como 0133). `token_de_respuesta` es un secreto portador (la dirección de respuesta del pedido): único en TODA la base porque la recepción lo busca sin contexto de empresa.
 --  * UUID v7 en las tablas con `id` (regla desde 0180). Persona = la del contexto firmado. La auditoría la escribe el caso de uso en la misma transacción.
 -- DEPENDE de 0001, 0007, 0025, 0037 (`comprobante_de_proveedor`), 0129, 0133 y 0195; se comprueba al empezar.
@@ -29,7 +29,7 @@ $$;
 CREATE TABLE destinatario_de_pedidos (
   empresa_id  uuid NOT NULL REFERENCES empresa (id),
   version     integer NOT NULL CONSTRAINT destinatario_version_ck CHECK (version >= 1),
-  direccion   text NOT NULL CONSTRAINT destinatario_direccion_ck CHECK (direccion = lower(btrim(direccion)) AND char_length(direccion) <= 254 AND direccion ~ '^\S+@\S+$' AND direccion !~ '[\x01-\x1F\x7F-\x9F]'),
+  direccion   text NOT NULL CONSTRAINT destinatario_direccion_ck CHECK (direccion = lower(btrim(direccion)) AND char_length(direccion) <= 254 AND direccion ~ '^[!-~]+@[!-~]+$'),
   cargado_en  timestamptz NOT NULL DEFAULT now(),
   cargado_por uuid NOT NULL REFERENCES persona (id),
   CONSTRAINT destinatario_de_pedidos_pkey PRIMARY KEY (empresa_id, version)
@@ -43,7 +43,7 @@ CREATE TABLE pedido_de_pago (
   -- El número que ve la gente («PP-000123»): lo asigna la base al insertar el original (bloqueo por empresa: dos pedidos a la vez no repiten ni saltean; si la transacción cae, no se consume). El espejo no lleva.
   numero              integer CONSTRAINT pedido_numero_ck CHECK (numero IS NULL OR numero BETWEEN 1 AND 999999),
   nota                text CONSTRAINT pedido_nota_ck CHECK (nota IS NULL OR texto_de_catalogo_valido(nota, 500)),
-  destinatario        text NOT NULL CONSTRAINT pedido_destinatario_ck CHECK (destinatario = lower(btrim(destinatario)) AND char_length(destinatario) <= 254 AND destinatario ~ '^\S+@\S+$' AND destinatario !~ '[\x01-\x1F\x7F-\x9F]'),
+  destinatario        text NOT NULL CONSTRAINT pedido_destinatario_ck CHECK (destinatario = lower(btrim(destinatario)) AND char_length(destinatario) <= 254 AND destinatario ~ '^[!-~]+@[!-~]+$'),
   token_de_respuesta  text CONSTRAINT pedido_token_ck CHECK (token_de_respuesta IS NULL OR token_de_respuesta ~ '^[0-9a-f]{32}$'),
   total               numeric(18,2) NOT NULL CONSTRAINT pedido_total_ck CHECK (total > 0 AND total <= 999999999.99),
   moneda              char(3) NOT NULL DEFAULT 'ARS' CONSTRAINT pedido_moneda_ck CHECK (moneda = 'ARS'),

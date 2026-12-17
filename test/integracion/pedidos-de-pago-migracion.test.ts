@@ -544,6 +544,18 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
         : enBase;
       expect(enBaseNormalizado.ok, `«${texto}»`).toBe(primitiva.ok);
     }
+    // Más estricta que la primitiva a propósito (lista de permitidos): fuera del ASCII imprimible la base rechaza aunque la primitiva acepte.
+    expect(emailDeContactoDesdeTexto("ñandú@hotel.com").ok).toBe(true);
+    expect(
+      (
+        await conAppDe(b(), otra, async (s) =>
+          s.intentar(
+            "insert into destinatario_de_pedidos (empresa_id, version, direccion, cargado_por) select $1, coalesce(max(version), 0) + 1, $2, $3 from destinatario_de_pedidos where empresa_id = $1",
+            [otra.empresa, "ñandú@hotel.com", otra.persona],
+          ),
+        )
+      ).ok,
+    ).toBe(false);
   });
 
   it("aislamiento y solo inserción: la otra empresa no ve nada, y nadie edita ni borra", async () => {
