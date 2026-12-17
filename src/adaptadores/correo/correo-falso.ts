@@ -15,6 +15,7 @@ const huellaDelMensaje = (m: MensajeDeCorreo): string =>
         m.asunto,
         m.texto,
         m.respondeA ?? null,
+        m.copiaA ?? null,
         (m.adjuntos ?? []).map((a) => [
           a.nombre,
           a.tipoDeContenido,

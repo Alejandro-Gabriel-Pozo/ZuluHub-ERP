@@ -224,6 +224,15 @@ describe("correo de Resend", () => {
       ]);
     });
 
+    it("manda cc solo cuando el mensaje trae copiaA", async () => {
+      const { fetch, llamadas } = fetchFalso(() => json(200, { id: "a" }));
+      const correo = crearCorreoResend({ configuracion: CONFIGURACION, fetch });
+      await correo.enviar({ ...MENSAJE, copiaA: "quien-pidio@hotel.test" }, "k-cc");
+      expect(cuerpoDe(llamadas[0] as Llamada)["cc"]).toEqual(["quien-pidio@hotel.test"]);
+      await correo.enviar(MENSAJE, "k-sin-cc");
+      expect(Object.keys(cuerpoDe(llamadas[1] as Llamada))).not.toContain("cc");
+    });
+
     it("manda reply_to y los adjuntos en Base64 con su nombre y su tipo", async () => {
       const { fetch, llamadas } = fetchFalso(() => json(200, { id: "a" }));
       const r = await crearCorreoResend({ configuracion: CONFIGURACION, fetch }).enviar(

@@ -13,6 +13,8 @@ export type MensajeDeCorreo = Readonly<{
   texto: string;
   /** A quién va la respuesta (`Reply-To`): una sola dirección. Sin esto, responde al remitente. */
   respondeA?: string | undefined;
+  /** Con copia a (`Cc`): una sola dirección, la de quien pidió el envío. Sin esto no va copia. La dirección es un dato personal: nunca va a registros ni a la auditoría. */
+  copiaA?: string | undefined;
   /** Archivos que viajan en el mail. Ver `TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES`. */
   adjuntos?: readonly AdjuntoDeCorreo[] | undefined;
 }>;

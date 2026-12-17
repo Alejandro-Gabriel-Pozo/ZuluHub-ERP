@@ -70,6 +70,7 @@ export function crearCorreoResend(opciones: OpcionesDeCorreoResend): Correo {
             to: [mensaje.para],
             subject: mensaje.asunto,
             text: mensaje.texto,
+            ...(mensaje.copiaA === undefined ? {} : { cc: [mensaje.copiaA] }),
             ...(mensaje.respondeA === undefined ? {} : { reply_to: [mensaje.respondeA] }),
             ...(adjuntos.length === 0
               ? {}
