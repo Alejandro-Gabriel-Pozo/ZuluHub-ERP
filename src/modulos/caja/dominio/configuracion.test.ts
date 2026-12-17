@@ -226,7 +226,7 @@ describe("decidirAltaDeCaja", () => {
 });
 
 describe("decidirAltaDeMedio", () => {
-  const sin = { conEseNombre: null, efectivo: null };
+  const sin = { conEseNombre: null, delTipo: null };
 
   it("sin otro con ese nombre se crea, de cualquier tipo", () => {
     for (const tipo of TIPOS_DE_MEDIO) {
@@ -264,36 +264,76 @@ describe("decidirAltaDeMedio", () => {
     ).toEqual({ ok: false, error: "MEDIO_DUPLICADO" });
   });
 
-  it("hay un solo efectivo: el mismo pedido ya estaba y cualquier otro da EFECTIVO_YA_EXISTE", () => {
+  it("hay un solo efectivo: el mismo pedido ya estaba y cualquier otro da TIPO_DE_MEDIO_YA_EXISTE", () => {
     const efectivo = medio({ id: "e", tipo: "EFECTIVO", nombre: null });
     expect(
-      decidirAltaDeMedio({ tipo: "EFECTIVO", nombre: null }, { conEseNombre: efectivo, efectivo }),
+      decidirAltaDeMedio(
+        { tipo: "EFECTIVO", nombre: null },
+        { conEseNombre: efectivo, delTipo: efectivo },
+      ),
     ).toEqual({ ok: true, valor: "YA_EXISTIA" });
     expect(
       decidirAltaDeMedio(
         { tipo: "EFECTIVO", nombre: "Caja chica" },
-        { conEseNombre: null, efectivo },
+        { conEseNombre: null, delTipo: efectivo },
       ),
-    ).toEqual({ ok: false, error: "EFECTIVO_YA_EXISTE" });
+    ).toEqual({ ok: false, error: "TIPO_DE_MEDIO_YA_EXISTE" });
     const conNombre = medio({ id: "e", tipo: "EFECTIVO", nombre: "Efectivo" });
     expect(
       decidirAltaDeMedio(
         { tipo: "EFECTIVO", nombre: "Efectivo" },
-        { conEseNombre: conNombre, efectivo: conNombre },
+        { conEseNombre: conNombre, delTipo: conNombre },
       ),
     ).toEqual({ ok: true, valor: "YA_EXISTIA" });
     expect(
       decidirAltaDeMedio(
         { tipo: "EFECTIVO", nombre: null },
-        { conEseNombre: null, efectivo: conNombre },
+        { conEseNombre: null, delTipo: conNombre },
       ),
-    ).toEqual({ ok: false, error: "EFECTIVO_YA_EXISTE" });
+    ).toEqual({ ok: false, error: "TIPO_DE_MEDIO_YA_EXISTE" });
+  });
+
+  it("DEC-CAJ-125: un solo medio por tipo (todos menos «Otro»): el mismo pedido ya estaba, el mismo desactivado se reactiva y cualquier otro nombre es TIPO_DE_MEDIO_YA_EXISTE", () => {
+    for (const tipo of ["TARJETA_DEBITO", "TARJETA_CREDITO", "QR", "TRANSFERENCIA"] as const) {
+      const delTipo = medio({ id: "t", tipo, nombre: "Visa" });
+      expect(
+        decidirAltaDeMedio({ tipo, nombre: "Visa" }, { conEseNombre: delTipo, delTipo }),
+      ).toEqual({ ok: true, valor: "YA_EXISTIA" });
+      // Sin distinguir mayúsculas, como el nombre en la base.
+      expect(
+        decidirAltaDeMedio({ tipo, nombre: "VISA" }, { conEseNombre: delTipo, delTipo }),
+      ).toEqual({ ok: true, valor: "YA_EXISTIA" });
+      expect(
+        decidirAltaDeMedio({ tipo, nombre: "Master" }, { conEseNombre: null, delTipo }),
+      ).toEqual({ ok: false, error: "TIPO_DE_MEDIO_YA_EXISTE" });
+      expect(decidirAltaDeMedio({ tipo, nombre: null }, { conEseNombre: null, delTipo })).toEqual({
+        ok: false,
+        error: "TIPO_DE_MEDIO_YA_EXISTE",
+      });
+      const inactivo = medio({ id: "t", tipo, nombre: "Visa", activo: false });
+      expect(
+        decidirAltaDeMedio({ tipo, nombre: "Visa" }, { conEseNombre: inactivo, delTipo: inactivo }),
+      ).toEqual({ ok: false, error: "MEDIO_INACTIVO_CON_ESE_NOMBRE" });
+      // Uno desactivado con otro nombre: no se crea otro, se lo reactiva.
+      expect(
+        decidirAltaDeMedio({ tipo, nombre: "Master" }, { conEseNombre: null, delTipo: inactivo }),
+      ).toEqual({ ok: false, error: "TIPO_DE_MEDIO_YA_EXISTE" });
+    }
+  });
+
+  it("«Otro» queda libre: varios, cada uno con su nombre; el nombre repetido sigue siendo el mismo medio", () => {
+    const otro = medio({ id: "o", tipo: "OTRO", nombre: "Cheque" });
+    expect(
+      decidirAltaDeMedio({ tipo: "OTRO", nombre: "Vale" }, { conEseNombre: null, delTipo: otro }),
+    ).toEqual({ ok: true, valor: "CREAR" });
+    expect(
+      decidirAltaDeMedio({ tipo: "OTRO", nombre: "Cheque" }, { conEseNombre: otro, delTipo: otro }),
+    ).toEqual({ ok: true, valor: "YA_EXISTIA" });
   });
 
   it("un efectivo que ya existe no frena el alta de otro tipo", () => {
-    const efectivo = medio({ id: "e", tipo: "EFECTIVO", nombre: null });
     expect(
-      decidirAltaDeMedio({ tipo: "QR", nombre: "QR 1" }, { conEseNombre: null, efectivo }),
+      decidirAltaDeMedio({ tipo: "QR", nombre: "QR 1" }, { conEseNombre: null, delTipo: null }),
     ).toEqual({ ok: true, valor: "CREAR" });
   });
 
