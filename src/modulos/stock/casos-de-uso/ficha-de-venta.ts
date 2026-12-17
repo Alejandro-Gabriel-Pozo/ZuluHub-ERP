@@ -1,5 +1,6 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { cantidadDesdeTexto } from "../../../primitivas/cantidad/cantidad";
+import { PORCIONES_PERMITIDAS } from "../../catalogo/publico";
 import { valoresDeVenta } from "../dominio/valores-de-venta";
 import type { TxDeConsultasDeStock } from "./contrato";
 
@@ -26,12 +27,19 @@ const SIN_DATO: VentaDeFicha = {
 };
 
 const UNO = cantidadDesdeTexto("1").unidades;
+/**
+ * Los pasos de una venta por fracciones (2, 4 y 8 porciones: ½, ¼, ⅛), en unidades mínimas de cantidad. El precio de un producto vendido por fracciones es el de la unidad ENTERA (CYN 181; dueño,
+ * 17/12/2026: el food cost de la pizza por fracciones se calcula sobre la entera): con uno de estos pasos el food cost sigue siendo el de una unidad. La lista de porciones es la del catálogo (una sola vez).
+ */
+const PASOS_DE_FRACCIONES: ReadonlySet<bigint> = new Set(
+  PORCIONES_PERMITIDAS.map((p) => UNO / BigInt(p)),
+);
 
 /** El precio de UNA unidad del producto, con IVA, y su alícuota en puntos: lo único que sirve para calcular un food cost. */
 export type PrecioDeUnaUnidad = Readonly<{ precioConIva: string; ivaEnPuntos: string }>;
 
 /**
- * El precio de venta vigente que sirve para el food cost: el de la sucursal (o, sin sucursal, el de la empresa), con alícuota conocida, en la unidad base del producto y con paso de 1. Un producto sin precio, con
+ * El precio de venta vigente que sirve para el food cost: el de la sucursal (o, sin sucursal, el de la empresa), con alícuota conocida, en la unidad base del producto y con paso de 1 o de una fracción (½, ¼, ⅛: el precio es el de la unidad entera). Un producto sin precio, con
  * precio abierto, con precio por tamaño (no tiene uno solo, así que no hay fila de producto), sin alícuota o vendido por otra unidad o paso devuelve `null`. Lee dentro de la transacción de la consulta.
  */
 export async function precioDeUnaUnidad(
@@ -51,7 +59,10 @@ export async function precioDeUnaUnidad(
     precio.precio === null ||
     precio.ivaEnPuntos === null ||
     precio.unidadDelPrecioId !== precio.unidadBaseId ||
-    cantidadDesdeTexto(precio.pasoMinimo).unidades !== UNO
+    !(
+      cantidadDesdeTexto(precio.pasoMinimo).unidades === UNO ||
+      PASOS_DE_FRACCIONES.has(cantidadDesdeTexto(precio.pasoMinimo).unidades)
+    )
   ) {
     return null;
   }

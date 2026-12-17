@@ -1122,3 +1122,34 @@ describe("la marca «aparece en la guía» del grupo (0127)", () => {
     });
   });
 });
+
+describe("DEC-CAT-072: la carta pública solo muestra el precio de la unidad entera, sin fracciones", () => {
+  // La carta lee el precio y las opciones de un producto, nunca su forma de venta: aunque la lectura trajera las porciones, el producto publicado no las lleva.
+  const conFracciones = {
+    porcionesOfrecidas: [2, 8],
+    pasoMinimo: "0.1250",
+    unidadDeVentaId: "UNIDAD",
+  };
+
+  it("un producto con porciones sale con su precio de la unidad entera y las mismas claves que uno sin porciones", () => {
+    const publicado = (extra: Record<string, unknown>) =>
+      armarVidrieraPublicada(
+        ensayo({
+          productos: [
+            producto("p-pizza", "Pizza muzzarella", "platos", {
+              precioBase: empresa("9000"),
+              ...extra,
+            }),
+          ],
+        }),
+        deLaMarca(MARCA),
+      )?.secciones.flatMap((s) => s.productos);
+    const sin = publicado({});
+    const con = publicado(conFracciones);
+    expect(con?.[0]).toMatchObject({ nombre: "Pizza muzzarella", precioBase: "9000" });
+    expect(con).toEqual(sin);
+    expect(
+      Object.keys(con?.[0] ?? {}).filter((k) => /porcion|paso|fraccion|unidad/i.test(k)),
+    ).toEqual([]);
+  });
+});
