@@ -32,6 +32,8 @@ export type PropsDePantallaDeDetalleDeFactura = Readonly<{
   tomarElCosto?: PropsDeTomarElCosto["tomar"];
   /** Lo de los anticipos (Compras CP-2c-2: «Aplicar anticipo» y lo aplicado): lo arma la página solo si la persona puede ver o hacer algo; sin ello, el detalle queda como estaba. */
   anticipos?: ReactNode;
+  /** El historial de la factura (tramo 3b), ya armado por la página; arriba de todo. Sin él, el detalle queda como estaba. */
+  historial?: ReactNode;
 }>;
 
 /**
@@ -47,6 +49,7 @@ export function PantallaDeDetalleDeFactura({
   accionesDeAnular = {},
   tomarElCosto,
   anticipos,
+  historial,
 }: PropsDePantallaDeDetalleDeFactura) {
   const f = armarLaFichaDeFactura(ficha, textos, sucursales, acciones);
   return (
@@ -54,6 +57,7 @@ export function PantallaDeDetalleDeFactura({
       <EnlaceDeAccion href={RUTA_DE_FACTURAS} variante="secundaria">
         {textos.titulo}
       </EnlaceDeAccion>
+      {historial}
       <Insignia tono={f.anulada ? "peligro" : "neutro"}>{f.estado}</Insignia>
       <p className={estilos["suave"]}>{f.proveedorYFecha}</p>
       <p className={estilos["renglon"]}>
