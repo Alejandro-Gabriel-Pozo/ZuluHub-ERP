@@ -5,6 +5,6 @@
   "tipo": "COMERCIAL",
   "estado": "PENDIENTE_DE_OK",
   "decision": "El correo del pedido de pago usa solo palabras de la maqueta o ya aprobadas, sin textos nuevos",
-  "que_cambia": "Sin número o sin fecha la línea omite ese pedazo, una factura sin sucursal dice Administración y los archivos van sin rótulo. Sin Reply-To ni copia hasta el tramo de respuestas. El identificador del envío que se guarda es propio porque el proveedor no devuelve el Message-ID",
+  "que_cambia": "Lo que lee Administración. CONDICIÓN DE ENCENDIDO: la pantalla que habilita enviar no se construye ni se enciende sin el tramo de respuestas con token, o sin un ajuste del cierre con OK del dueño. El identificador del envío es propio: el proveedor no devuelve el Message-ID",
   "donde": "Padre 17/12/2026 (aceptación del orquestador, fila 173 de decisiones del dueño del 15/11); src/modulos/compras/dominio/mensaje-del-pedido.ts"
 }
