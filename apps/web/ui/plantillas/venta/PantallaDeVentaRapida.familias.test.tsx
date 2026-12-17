@@ -85,7 +85,7 @@ async function pantalla(lista: readonly ProductoDeLaVenta[] = productos) {
   );
   return cotizar;
 }
-const renglonDeLaFamilia = () => page.getByRole("button", { name: "Gaseosas", exact: true });
+const renglonDeLaFamilia = () => page.getByRole("button", { name: /^Gaseosas/ });
 const buscador = () => page.getByRole("searchbox", { name: "Buscar por nombre o código" });
 const ultimoPedido = (cotizar: ReturnType<typeof vi.fn>) =>
   cotizar.mock.calls.at(-1)?.[0] as { lineas: readonly Record<string, unknown>[] } | undefined;
@@ -158,12 +158,12 @@ describe("VentaRapida: las familias del POS (FAM-3)", () => {
     await expect.element(renglonDeLaFamilia()).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("cerrada es una tarjeta más de la sección (mismo tamaño que un producto suelto) y no dice precio si los de sus productos difieren", async () => {
+  it("cerrada es una tarjeta más de la sección (mismo tamaño que un producto suelto) y con precios distintos dice «desde» el más bajo", async () => {
     await pantalla();
     const suelta = page.getByRole("button", { name: /Agua de la casa/ }).element();
     const familia = renglonDeLaFamilia().element();
     expect(familia.getBoundingClientRect().width).toBe(suelta.getBoundingClientRect().width);
-    expect(familia.textContent).toBe("Gaseosas\u25BE");
+    expect(familia.textContent).toBe("Gaseosasdesde $ 1.800,00\u25BE");
   });
 
   it("con el mismo precio en todos sus productos, la tarjeta cerrada lo dice; abierta ocupa el ancho de la sección", async () => {

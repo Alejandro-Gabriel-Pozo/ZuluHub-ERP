@@ -318,18 +318,68 @@ describe("precioDeLaFamilia (la tarjeta de la familia cerrada)", () => {
     expect(precioDeLaFamilia([con("500")], textos)).toBe("$ 500,00");
   });
 
-  it("con un precio distinto, no dice ninguno (ni el primero ni el último)", () => {
-    expect(precioDeLaFamilia([con("1800.00"), con("2000.00")], textos)).toBeNull();
-    expect(precioDeLaFamilia([con("2000.00"), con("1800.00"), con("1800.00")], textos)).toBeNull();
-    expect(precioDeLaFamilia([con("1800.00"), con("1800.00"), con("2000.00")], textos)).toBeNull();
+  const conMedidas = (...precios: string[]) =>
+    p("m", "M", "b", G, null, 1, {
+      precio: { tipo: "SEGUN_MEDIDA" },
+      variante: {
+        grupoId: "v",
+        nombre: "Tamaño",
+        esTamano: true,
+        opciones: precios.map((precio, i) => ({ id: String(i), nombre: `M${i}`, precio })),
+      },
+    });
+
+  it("con precios distintos dice «desde» y el más bajo, venga primero, en el medio o último (ni el primero ni el último por defecto)", () => {
+    expect(precioDeLaFamilia([con("1800.00"), con("2000.00")], textos)).toBe("desde $ 1.800,00");
+    expect(precioDeLaFamilia([con("2000.00"), con("1800.00"), con("1800.00")], textos)).toBe(
+      "desde $ 1.800,00",
+    );
+    expect(precioDeLaFamilia([con("1800.00"), con("2000.00"), con("1800.00")], textos)).toBe(
+      "desde $ 1.800,00",
+    );
+    expect(precioDeLaFamilia([con("2000.00"), con("1500.50"), con("1800.00")], textos)).toBe(
+      "desde $ 1.500,50",
+    );
   });
 
-  it("si alguno es según medida o no tiene precio, no dice ninguno; sin productos, tampoco", () => {
+  it("compara como decimal exacto, no por el texto: 900 es menor que 1200 y 0,3 menor que 0,30000001", () => {
+    expect(precioDeLaFamilia([con("1200.00"), con("900.00")], textos)).toBe("desde $ 900,00");
+    expect(
+      precioDeLaFamilia([con("99999999999999999.50"), con("99999999999999999.25")], textos),
+    ).toBe("desde $ 99.999.999.999.999.999,25");
+  });
+
+  it("el orden de los productos no cambia el resultado", () => {
+    const lista = [con("1200.00"), con("900.00"), con("1000.00"), con("900.000000")];
+    const esperado = precioDeLaFamilia(lista, textos);
+    expect(esperado).toBe("desde $ 900,00");
+    expect(precioDeLaFamilia([...lista].reverse(), textos)).toBe(esperado);
+    expect(precioDeLaFamilia([lista[2]!, lista[0]!, lista[3]!, lista[1]!], textos)).toBe(esperado);
+  });
+
+  it("el cero es un precio real (SUPUESTO (DEC-VEN-112): se revierte filtrando ceros)", () => {
+    expect(precioDeLaFamilia([con("0.00"), con("500.00")], textos)).toBe("desde $ 0,00");
+  });
+
+  it("un producto con medidas aporta su medida más barata", () => {
+    expect(precioDeLaFamilia([conMedidas("1200.00", "900.00"), con("1000.00")], textos)).toBe(
+      "desde $ 900,00",
+    );
+    expect(precioDeLaFamilia([conMedidas("1200.00", "1500.00"), con("1000.00")], textos)).toBe(
+      "desde $ 1.000,00",
+    );
+    expect(precioDeLaFamilia([conMedidas("700.00", "900.00"), conMedidas("800.00")], textos)).toBe(
+      "desde $ 700,00",
+    );
+  });
+
+  it("los productos sin precio (o según medida sin medidas) no aportan; si ninguno tiene precio, no dice nada; sin productos, tampoco", () => {
+    expect(precioDeLaFamilia([con("1800.00"), medida], textos)).toBe("desde $ 1.800,00");
+    expect(precioDeLaFamilia([medida, con("1800.00")], textos)).toBe("desde $ 1.800,00");
+    expect(precioDeLaFamilia([con("1800.00"), sin], textos)).toBe("desde $ 1.800,00");
     expect(precioDeLaFamilia([medida, medida], textos)).toBeNull();
-    expect(precioDeLaFamilia([con("1800.00"), medida], textos)).toBeNull();
-    expect(precioDeLaFamilia([medida, con("1800.00")], textos)).toBeNull();
-    expect(precioDeLaFamilia([con("1800.00"), sin], textos)).toBeNull();
     expect(precioDeLaFamilia([sin, sin], textos)).toBeNull();
+    expect(precioDeLaFamilia([medida, sin], textos)).toBeNull();
     expect(precioDeLaFamilia([], textos)).toBeNull();
   });
 });

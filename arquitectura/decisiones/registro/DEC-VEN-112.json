@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-112",
+  "fecha": "2026-12-17",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "La tarjeta cerrada de una familia del POS con precios distintos dice «desde» y el precio más bajo de la familia. Con todos los precios iguales sigue diciendo el precio.",
+  "que_cambia": "Solo la tarjeta de la familia en la venta rápida y en la mesa. Con medidas aporta la más barata. Un producto de $ 0 cuenta como precio (SUPUESTO, se revierte filtrando ceros). Sin precio no aporta.",
+  "donde": "Dueño, 17/12/2026, «Decisiones para confirmar: respondidas», sí a decir «desde»; texto aceptado por Padre por delegación (fila 173)"
+}

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { ordenarPorMayorPrecio, precioMasAltoDe } from "./orden-de-miembros-por-precio";
+import {
+  ordenarPorMayorPrecio,
+  precioMasAltoDe,
+  precioMasBajoDe,
+} from "./orden-de-miembros-por-precio";
 
 type V = Readonly<{ id: string; precios: readonly string[] }>;
 const ordenar = (vinos: readonly V[]) =>
@@ -34,6 +38,39 @@ describe("precioMasAltoDe", () => {
   });
   it("ignora lo inválido y se queda con lo válido", () => {
     expect(precioMasAltoDe(["abc", "10"])).toBe(10000000n);
+  });
+});
+
+describe("precioMasBajoDe", () => {
+  it("devuelve el texto del más bajo, con comparación decimal exacta (no por texto)", () => {
+    expect(precioMasBajoDe(["900.00", "12000.50", "1200.00"])).toBe("900.00");
+    expect(precioMasBajoDe(["1200", "900"])).toBe("900");
+    expect(precioMasBajoDe(["0.300001", "0.3"])).toBe("0.3");
+    expect(precioMasBajoDe(["99999999999999999.50", "99999999999999999.25"])).toBe(
+      "99999999999999999.25",
+    );
+  });
+  it("el orden de la lista no cambia el valor elegido", () => {
+    expect(precioMasBajoDe(["9", "1", "3"])).toBe("1");
+    expect(precioMasBajoDe(["1", "3", "9"])).toBe("1");
+    expect(precioMasBajoDe(["3", "1", "9"])).toBe("1");
+  });
+  it("con empates de valor, gana el primero que llegó (determinista)", () => {
+    expect(precioMasBajoDe(["5.0", "5", "5.000000"])).toBe("5.0");
+    expect(precioMasBajoDe(["7", "5.000000", "5"])).toBe("5.000000");
+  });
+  it("sin precios, o con textos que no son un importe, o negativos, no hay precio", () => {
+    expect(precioMasBajoDe([])).toBeNull();
+    expect(precioMasBajoDe(["", "abc", "-5", "1,50", "1.2345678"])).toBeNull();
+    expect(precioMasBajoDe(["-1"])).toBeNull();
+  });
+  it("lo inválido y lo negativo se ignoran; el cero es un precio y gana", () => {
+    expect(precioMasBajoDe(["abc", "10", "-3"])).toBe("10");
+    expect(precioMasBajoDe(["10", "0", "abc"])).toBe("0");
+    expect(precioMasBajoDe(["0.00", "5"])).toBe("0.00");
+  });
+  it("un error que no es de valor no se traga (es un defecto, no un dato malo)", () => {
+    expect(() => precioMasBajoDe([null as unknown as string])).toThrow(TypeError);
   });
 });
 

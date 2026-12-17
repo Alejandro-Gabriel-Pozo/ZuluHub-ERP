@@ -1,5 +1,9 @@
+import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { normalizarParaBuscar } from "../../../../../src/capacidades/experiencia/vidriera/busqueda";
-import { ordenarPorMayorPrecio } from "../../../../../src/capacidades/experiencia/vidriera/orden-de-miembros-por-precio";
+import {
+  ordenarPorMayorPrecio,
+  precioMasBajoDe,
+} from "../../../../../src/capacidades/experiencia/vidriera/orden-de-miembros-por-precio";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import {
   precioDeLaTarjeta,
@@ -15,8 +19,9 @@ import {
  */
 
 /**
- * El precio de la tarjeta de una familia cerrada (FAM-3): el de sus productos cuando TODOS valen lo mismo (lo que se ve igual: «$ 1.800,00»); si alguno es según medida, no tiene precio o los
- * precios difieren, `null` (la tarjeta no dice nada: el precio de cada uno se ve al desplegar). Ningún texto nuevo: es el mismo formato de importe de las tarjetas.
+ * El precio de la tarjeta de una familia cerrada (FAM-3): si TODOS sus productos valen lo mismo, ese precio, como siempre («$ 1.800,00»). Si difieren (o alguno tiene medidas), «desde $ …» con el más
+ * bajo (dueño, 17/12/2026, DEC-VEN-112): cada producto aporta su precio de lista o, con medidas, la más barata; los que no tienen precio no aportan; el cero es un precio. Si ninguno tiene precio, `null`.
+ * La comparación es decimal exacta (`precioMasBajoDe`), nunca por el texto ya formateado ni con coma flotante.
  */
 export function precioDeLaFamilia(
   miembros: readonly ProductoDeLaVenta[],
@@ -25,8 +30,12 @@ export function precioDeLaFamilia(
   const [primero, ...resto] = miembros.map((p) =>
     p.precio.tipo === "BASE" ? precioDeLaTarjeta(p, textos) : null,
   );
-  if (primero === undefined || primero === null) return null;
-  return resto.every((precio) => precio === primero) ? primero : null;
+  if (primero === undefined) return null;
+  if (primero !== null && resto.every((precio) => precio === primero)) return primero;
+  const masBajo = precioMasBajoDe(miembros.flatMap(preciosParaOrdenar));
+  return masBajo === null
+    ? null
+    : texto({}, "ventas.venta.familia_desde", { precio: formatearImporte(masBajo) });
 }
 
 /**
@@ -72,7 +81,7 @@ const porPosicionEnLaFamilia = (a: ProductoDeLaVenta, b: ProductoDeLaVenta): num
   normalizarParaBuscar(a.nombre).localeCompare(normalizarParaBuscar(b.nombre));
 
 /**
- * Los precios de un producto para ordenar «Mayor precio primero» (0169): el de lista; con medidas, el de cada medida (vale la más cara: la regla única es `ordenarPorMayorPrecio`). Sin precio
+ * Los precios de un producto para ordenar «Mayor precio primero» (0169) y para el «desde» de la tarjeta de la familia: el de lista; con medidas, el de cada medida (vale la más cara: la regla única es `ordenarPorMayorPrecio`). Sin precio
  * (precio abierto o sin cargar) no aporta ninguno y queda al final. Solo ordena: no calcula ni muestra dinero.
  */
 const preciosParaOrdenar = (p: ProductoDeLaVenta): readonly string[] =>

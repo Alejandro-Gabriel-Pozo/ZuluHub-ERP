@@ -1,4 +1,11 @@
 {
+  "ventas.venta.familia_desde": {
+    "porDefecto": "desde {precio}",
+    "marcadores": ["precio"],
+    "fuente": {
+      "decision": "DEC-VEN-112"
+    }
+  },
   "ventas.error.accion_no_permitida": {
     "porDefecto": "Esta acción no está permitida"
   },
