@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   LARGO_MAXIMO_DE_DIRECCION,
   armarDestino,
+  armarDestinoDeIcono,
   armarDestinoDeLogo,
   leerDireccionPegada,
   type DestinoValidado,
@@ -1131,6 +1132,36 @@ describe("armarDestino", () => {
       variante: 480,
     };
     expect(falso.host).toBe("evil.com");
+  });
+});
+
+describe("armarDestinoDeIcono", () => {
+  const declaradas = ["otra", "mi-cafe"];
+
+  it("arma el destino cuadrado de 64 (golden), variante ICONO", () => {
+    expect(armarDestinoDeIcono(PARTES, declaradas)).toEqual({
+      ok: true,
+      valor: {
+        proveedor: "CLOUDINARY",
+        host: "res.cloudinary.com",
+        ruta: "/mi-cafe/image/upload/c_pad,w_64,h_64,b_white,f_webp,q_80/v1712345678/carta/flan.jpg",
+        url: "https://res.cloudinary.com/mi-cafe/image/upload/c_pad,w_64,h_64,b_white,f_webp,q_80/v1712345678/carta/flan.jpg",
+        variante: "ICONO",
+      },
+    });
+  });
+
+  it("una cuenta no declarada o unas partes inválidas no arman destino", () => {
+    for (const lista of [["otra"], [], ["mi-caf"]]) {
+      expect(armarDestinoDeIcono(PARTES, lista)).toEqual({
+        ok: false,
+        error: "CUENTA_NO_DECLARADA",
+      });
+    }
+    expect(armarDestinoDeIcono({ ...PARTES, idPublico: "../x" }, declaradas)).toEqual({
+      ok: false,
+      error: "PARTES_INVALIDAS",
+    });
   });
 });
 

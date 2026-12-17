@@ -273,16 +273,16 @@ describe.skipIf(base === null)("stock: puertos de venta", () => {
       const movimientoId = resultado.movimientoId as string;
       const filas = await renglonesDe(movimientoId);
       const de = (articulo: string) => filas.find((f) => f.articulo_id === articulo);
-      // harina: 500 g × 2 ÷ 10 = 100 g (de la versión de la receta). queso: 100 g × 2 × 1,5 = 300 g, aceitunas: 2 × 2 = 4 (sin factor).
+      // harina: 500 g × 2 ÷ 10 × 1,5 = 150 g (de la versión de la receta: la receta baja según la medida, 17/12/2026). queso: 100 g × 2 × 1,5 = 300 g, aceitunas: 2 × 2 = 4 (sin factor).
       expect(de(harina.articulo)).toMatchObject({
-        cantidad: "-100.0000",
+        cantidad: "-150.0000",
         composicion_id: pizza.receta,
         deposito_id: dep,
       });
       expect(de(queso.articulo)).toMatchObject({ cantidad: "-300.0000", composicion_id: null });
       expect(de(aceitunas.articulo)).toMatchObject({ cantidad: "-4.0000", composicion_id: null });
       expect(filas).toHaveLength(3);
-      expect(await c.existencia(dep, harina.articulo)).toBe("9900.0000");
+      expect(await c.existencia(dep, harina.articulo)).toBe("9850.0000");
       expect(await c.existencia(dep, queso.articulo)).toBe("9700.0000");
       expect(await c.existencia(dep, aceitunas.articulo)).toBe("46.0000");
       // El movimiento: venta con el origen del ejemplar, la acción de quien llama, la jornada DEL TICKET (no la de `hecho_en`) y una clave que no es un uuid.
@@ -469,17 +469,17 @@ describe.skipIf(base === null)("stock: puertos de venta", () => {
         );
       const r = valorDe(await venta());
       expect(r.avisos).toEqual([]);
-      // Elaborado producido: 10 × 2 × 1,5 = 30; papa 400 × 30 ÷ 10 = 1200 (+ 2 g de la receta del plato), aceite 50 × 30 ÷ 10 = 150.
+      // Elaborado producido: 10 × 2 × 1,5 = 30; papa 400 × 30 ÷ 10 = 1200 (+ 3 g de la receta del plato: 1 × 2 × 1,5, la receta baja según la medida), aceite 50 × 30 ÷ 10 = 150.
       const filas = await renglonesDe(r.movimientoId as string);
       const cantidadDe = (articulo: string) =>
         filas.filter((f) => f.articulo_id === articulo).map((f) => f.cantidad);
       expect(cantidadDe(aceite.articulo)).toEqual(["-150.0000"]);
-      expect(cantidadDe(papa.articulo).sort()).toEqual(["-1200.0000", "-2.0000"]);
+      expect(cantidadDe(papa.articulo).sort()).toEqual(["-1200.0000", "-3.0000"]);
       // Idempotencia: la misma venta otra vez devuelve la salida ya hecha y no descuenta de nuevo.
       const otra_ = valorDe(await venta());
       expect(otra_).toMatchObject({ yaExistia: true, movimientoId: r.movimientoId });
       expect(await c.existencia(dep, aceite.articulo)).toBe("9850.0000");
-      expect(await c.existencia(dep, papa.articulo)).toBe("8798.0000");
+      expect(await c.existencia(dep, papa.articulo)).toBe("8797.0000");
       // Anulación: el espejo devuelve exactamente lo que se descontó.
       valorDe(await revertir(ejemplar));
       expect(await c.existencia(dep, aceite.articulo)).toBe("10000.0000");
