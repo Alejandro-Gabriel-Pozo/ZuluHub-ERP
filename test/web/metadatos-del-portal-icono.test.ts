@@ -27,11 +27,12 @@ const portalCon = (logo: string | null) =>
 
 describe("metadatos del portal: ícono", () => {
   const LOGO = "/portal/abc/logo/1700000001.webp";
+  const ICONO = "/portal/abc/icono/1700000001.webp";
 
   it.each(["/", "/portal/abc"])("con logo: ícono propio, relativo al origen (ruta %s)", (ruta) => {
     const m = metadatosDelPortal(puertaDe("carta.cliente.test"), portalCon(LOGO), ruta);
     expect(m.icons).toEqual({
-      icon: [{ url: LOGO, type: "image/webp" }],
+      icon: [{ url: ICONO, type: "image/webp" }],
     });
   });
 
@@ -43,6 +44,6 @@ describe("metadatos del portal: ícono", () => {
 
   it("el ícono no lleva host: el de otra empresa no aparece", () => {
     const m = metadatosDelPortal(puertaDe("carta.otra.test"), portalCon(LOGO), "/");
-    expect(m.icons).toEqual({ icon: [{ url: LOGO, type: "image/webp" }] });
+    expect(m.icons).toEqual({ icon: [{ url: ICONO, type: "image/webp" }] });
   });
 });
