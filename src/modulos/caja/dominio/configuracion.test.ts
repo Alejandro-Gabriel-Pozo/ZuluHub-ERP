@@ -332,7 +332,6 @@ describe("decidirAltaDeMedio", () => {
   });
 
   it("un efectivo que ya existe no frena el alta de otro tipo", () => {
-    const efectivo = medio({ id: "e", tipo: "EFECTIVO", nombre: null });
     expect(
       decidirAltaDeMedio({ tipo: "QR", nombre: "QR 1" }, { conEseNombre: null, delTipo: null }),
     ).toEqual({ ok: true, valor: "CREAR" });
