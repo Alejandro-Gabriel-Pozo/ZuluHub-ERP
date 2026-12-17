@@ -60,7 +60,7 @@ describe.skipIf(base === null)("compras: adjuntos de facturas y pagos", () => {
       huellaSha256: sha(bytes),
       ...extra,
     };
-    const r = await c.casos.pedirSubidaDeAdjunto(quien, entrada as never);
+    const r = await c.casos.pedirSubidaDeAdjunto(quien, entrada);
     return { r, subidaId, bytes, entrada };
   };
   const subir = (m: MundoDePagos, subidaId: string, bytes: Uint8Array) =>
@@ -83,7 +83,7 @@ describe.skipIf(base === null)("compras: adjuntos de facturas y pagos", () => {
     ]);
   const vigentes = async (m: MundoDePagos, o: Objetivo, quien = m.e.gerente) =>
     leido<readonly { adjuntoId: string; nombre: string }[]>(
-      await c.consultas.listarAdjuntos(quien, { objetivo: o } as never),
+      await c.consultas.listarAdjuntos(quien, { objetivo: o }),
     );
 
   it("flujo completo: pedir, subir, confirmar; el archivo queda en su lugar definitivo, auditado, y se lista y se baja sin exponer claves", async () => {
@@ -136,7 +136,7 @@ describe.skipIf(base === null)("compras: adjuntos de facturas y pagos", () => {
     const distinta = await c.casos.pedirSubidaDeAdjunto(m.e.gerente, {
       ...entrada,
       tamanoEnBytes: entrada.tamanoEnBytes + 1,
-    } as never);
+    });
     expect(codigoDe(distinta)).toBe("CLAVE_REUTILIZADA");
     expect(await cuantos("subida_de_archivo", m)).toBe(1);
   });
@@ -294,7 +294,7 @@ describe.skipIf(base === null)("compras: adjuntos de facturas y pagos", () => {
       "SUCURSAL_FUERA_DE_ALCANCE",
     );
     const id = await adjuntar(m, o);
-    expect(codigoDe(await c.consultas.listarAdjuntos(m.e.operador, { objetivo: o } as never))).toBe(
+    expect(codigoDe(await c.consultas.listarAdjuntos(m.e.operador, { objetivo: o }))).toBe(
       "SUCURSAL_FUERA_DE_ALCANCE",
     );
     expect(codigoDe(await c.consultas.descargarAdjunto(m.e.operador, { adjuntoId: id }))).toBe(
@@ -333,7 +333,7 @@ describe.skipIf(base === null)("compras: adjuntos de facturas y pagos", () => {
       ).toBe("SUCURSAL_FUERA_DE_ALCANCE");
       // Sin ninguna de las dos sucursales, ni ve.
       c.alcances.set(encargado.personaId as string, []);
-      expect(codigoDe(await c.consultas.listarAdjuntos(encargado, { objetivo: o } as never))).toBe(
+      expect(codigoDe(await c.consultas.listarAdjuntos(encargado, { objetivo: o }))).toBe(
         "SUCURSAL_FUERA_DE_ALCANCE",
       );
     } finally {
@@ -341,7 +341,7 @@ describe.skipIf(base === null)("compras: adjuntos de facturas y pagos", () => {
     }
     // El operador (recepcionista) no tiene `gastos.ver` ni `gastos.registrar`.
     expect(codigoDe((await pedir(m, o, "x", {}, m.e.operador)).r)).toBe("SIN_PERMISO");
-    expect(codigoDe(await c.consultas.listarAdjuntos(m.e.operador, { objetivo: o } as never))).toBe(
+    expect(codigoDe(await c.consultas.listarAdjuntos(m.e.operador, { objetivo: o }))).toBe(
       "SIN_PERMISO",
     );
   });
@@ -363,7 +363,7 @@ describe.skipIf(base === null)("compras: adjuntos de facturas y pagos", () => {
     const id = await adjuntar(m, o, "comprobante de transferencia");
     await adjuntar(m, o, "otro comprobante", m.e.administrador);
     expect(await vigentes(m, o)).toHaveLength(2);
-    expect(codigoDe(await c.consultas.listarAdjuntos(m.e.operador, { objetivo: o } as never))).toBe(
+    expect(codigoDe(await c.consultas.listarAdjuntos(m.e.operador, { objetivo: o }))).toBe(
       "SIN_PERMISO",
     );
     expect(codigoDe(await c.consultas.descargarAdjunto(m.e.operador, { adjuntoId: id }))).toBe(
@@ -402,9 +402,9 @@ describe.skipIf(base === null)("compras: adjuntos de facturas y pagos", () => {
     const id = await adjuntar(m, o);
     const ajena = await armarMundo(c);
     expect(codigoDe((await pedir(ajena, o)).r)).toBe("COMPROBANTE_NO_ENCONTRADO");
-    expect(
-      codigoDe(await c.consultas.listarAdjuntos(ajena.e.gerente, { objetivo: o } as never)),
-    ).toBe("COMPROBANTE_NO_ENCONTRADO");
+    expect(codigoDe(await c.consultas.listarAdjuntos(ajena.e.gerente, { objetivo: o }))).toBe(
+      "COMPROBANTE_NO_ENCONTRADO",
+    );
     expect(codigoDe(await c.consultas.descargarAdjunto(ajena.e.gerente, { adjuntoId: id }))).toBe(
       "ADJUNTO_NO_ENCONTRADO",
     );
