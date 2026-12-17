@@ -1,0 +1,79 @@
+/**
+ * EL RASTRO DE UNA FACTURA (dueño, 17/12/2026: arriba de la pantalla de la factura, con quién y cuándo, para que nadie toque un pago sin que se vea). Función pura: junta lo que ya guardan las tablas de Compras (la carga
+ * y la anulación de la factura, sus correcciones, sus pedidos de pago y los correos de cada pedido, su pago y su conciliación) en una lista de hechos, del más nuevo al más viejo, y decide en UN solo lugar qué ve cada vista:
+ *  · `COMPLETA` (quien tiene `pedidos_de_pago.ver`: gerente y administrador): todos los hechos, cada uno con la persona que lo hizo (su identificador: los nombres los resuelve la pantalla).
+ *  · `DEL_EMPLEADO` (solo lectura, DEC-COM-198): únicamente el resultado: si hay pedido, el pago y la conciliación, con su fecha. SIN persona, SIN correo ni intentos de envío, SIN destinatario, SIN nota, SIN token y sin las
+ *    correcciones. Arranca CERRADA: sumar la persona o algo más es una decisión del dueño (Padre, 17/12/2026).
+ * El filtro vive acá, nunca en la pantalla. Sin reloj ni azar: las fechas entran ya leídas.
+ */
+export type TipoDeHecho =
+  | "FACTURA_ANULADA"
+  | "CORRECCION"
+  | "PEDIDO_DE_PAGO"
+  | "PEDIDO_ANULADO"
+  | "CORREO_DEL_PEDIDO"
+  | "PAGO_DECLARADO"
+  | "PAGO_ANULADO"
+  | "CONCILIACION"
+  | "CONCILIACION_ANULADA";
+
+export type VistaDelRastro = "COMPLETA" | "DEL_EMPLEADO";
+
+/** Un hecho tal como lo leen las tablas: con su persona (`null` si lo hizo el sistema, como un intento de correo) y sus datos. El filtro por vista lo hace `armarElRastro`. */
+export type HechoLeido = Readonly<{
+  tipo: TipoDeHecho;
+  cuando: Date;
+  persona: string | null;
+  /** El número visible del pedido (`PEDIDO_*`, `CORREO_DEL_PEDIDO`). */
+  numeroDelPedido?: number;
+  /** Cómo terminó un intento de correo y cuál fue (`CORREO_DEL_PEDIDO`). */
+  resultadoDelCorreo?: "ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE";
+  intentoDelCorreo?: number;
+  /** El día del pago (`PAGO_DECLARADO`, `AAAA-MM-DD`). */
+  fechaDePago?: string;
+}>;
+
+export type HechoDelRastro = Readonly<{
+  tipo: TipoDeHecho;
+  /** ISO 8601. */
+  cuando: string;
+  /** Solo en la vista completa. */
+  persona?: string;
+  numeroDelPedido?: number;
+  resultadoDelCorreo?: "ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE";
+  intentoDelCorreo?: number;
+  fechaDePago?: string;
+}>;
+
+/** Lo que ve el empleado: lo que cuenta como «resultado». Lista de lo PERMITIDO. */
+const PERMITIDOS_AL_EMPLEADO: ReadonlySet<TipoDeHecho> = new Set<TipoDeHecho>([
+  "PEDIDO_DE_PAGO",
+  "PEDIDO_ANULADO",
+  "PAGO_DECLARADO",
+  "PAGO_ANULADO",
+  "CONCILIACION",
+  "CONCILIACION_ANULADA",
+]);
+
+export function armarElRastro(
+  hechos: readonly HechoLeido[],
+  vista: VistaDelRastro,
+): readonly HechoDelRastro[] {
+  const visibles =
+    vista === "COMPLETA" ? hechos : hechos.filter((h) => PERMITIDOS_AL_EMPLEADO.has(h.tipo));
+  return [...visibles]
+    .sort((a, b) => b.cuando.getTime() - a.cuando.getTime())
+    .map((h): HechoDelRastro => {
+      const salida: {
+        -readonly [K in keyof HechoDelRastro]: HechoDelRastro[K];
+      } = { tipo: h.tipo, cuando: h.cuando.toISOString() };
+      if (vista === "COMPLETA" && h.persona !== null) salida.persona = h.persona;
+      if (h.numeroDelPedido !== undefined) salida.numeroDelPedido = h.numeroDelPedido;
+      if (vista === "COMPLETA") {
+        if (h.resultadoDelCorreo !== undefined) salida.resultadoDelCorreo = h.resultadoDelCorreo;
+        if (h.intentoDelCorreo !== undefined) salida.intentoDelCorreo = h.intentoDelCorreo;
+      }
+      if (h.fechaDePago !== undefined) salida.fechaDePago = h.fechaDePago;
+      return salida;
+    });
+}
