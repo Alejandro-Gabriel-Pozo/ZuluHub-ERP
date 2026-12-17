@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  LADO_DEL_ICONO,
   LADO_MAXIMO_DE_LOGO_EXTERNO,
   PESO_MAXIMO_DE_LOGO_EXTERNO,
   PROVEEDORES_DE_IMAGEN,
@@ -36,6 +37,14 @@ describe("PROVEEDORES_DE_IMAGEN", () => {
     );
     expect(PROVEEDORES_DE_IMAGEN.CLOUDINARY.transformacion(1200)).toBe(
       "c_fill,ar_4:3,w_1200,f_webp,q_80",
+    );
+  });
+
+  it("el ícono de la pestaña: cuadrado de 64, el logo entero (c_pad, sin recorte) sobre fondo liso, y cabe en el tope del logo", () => {
+    expect(LADO_DEL_ICONO).toBe(64);
+    expect(LADO_DEL_ICONO).toBeLessThanOrEqual(LADO_MAXIMO_DE_LOGO_EXTERNO);
+    expect(PROVEEDORES_DE_IMAGEN.CLOUDINARY.transformacionDeIcono).toBe(
+      "c_pad,w_64,h_64,b_white,f_webp,q_80",
     );
   });
 
