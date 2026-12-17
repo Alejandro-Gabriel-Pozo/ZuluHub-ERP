@@ -116,6 +116,10 @@
     "src/primitivas/cantidad/porcentaje.ts": {
       "maximo": 53,
       "motivo": "Primitiva de dinero o cantidad (ADR-006): todo cálculo de negocio la usa; es la base del dominio y se declara a propósito."
+    },
+    "src/primitivas/tiempo/fecha-civil-hasta-hoy.ts": {
+      "maximo": 53,
+      "motivo": "Primitiva de fechas (la zona horaria de Argentina y el «hoy» de negocio, ADR de fechas): fiscal, compras, reservas y ventas la usan; la composición de caja (tx-de-caja) llega a fiscal para saber si un ticket está facturado (C2) y la alcanza casi toda prueba de integración. Se declara a propósito."
     }
   }
 }
