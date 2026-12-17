@@ -1,4 +1,8 @@
-import type { Correo, ResultadoDeEnvio } from "../../puertos/correo";
+import {
+  TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES,
+  type Correo,
+  type ResultadoDeEnvio,
+} from "../../puertos/correo";
 import { ErrorDeConfiguracion } from "../postgres/errores";
 import type { ConfiguracionDeCorreo } from "./configuracion";
 
@@ -9,6 +13,8 @@ import type { ConfiguracionDeCorreo } from "./configuracion";
  * Contrato usado (de la documentación pública de Resend; NO verificado contra la cuenta real):
  *  - `POST https://api.resend.com/emails`, `Authorization: Bearer <clave>`, cuerpo JSON
  *    `{ from, to: [dirección], subject, text }`; la respuesta correcta trae `{ id }`.
+ *  - `reply_to: [dirección]` y `attachments: [{ filename, content (Base64), content_type }]` cuando el mensaje los trae (de la documentación de «Send Email» y «Attachments»; el mail entero no puede pasar de 40 MB
+ *    DESPUÉS de Base64: el tope de adjuntos del puerto lo respeta y, si se pasa, no se llama al proveedor). Sin ellos el cuerpo es el de siempre.
  *  - `Idempotency-Key: <clave>`: según su documentación, Resend recuerda la clave 24 horas y una
  *    repetición con el mismo cuerpo devuelve la misma respuesta sin enviar otro mail; con otro cuerpo
  *    se rechaza. Por eso el mensaje de un mismo envío tiene que ser idéntico en cada repetición.
@@ -44,6 +50,11 @@ export function crearCorreoResend(opciones: OpcionesDeCorreoResend): Correo {
       if (claveDeIdempotencia.trim() === "") {
         throw new RangeError("enviar: la clave de idempotencia no puede estar vacía");
       }
+      const adjuntos = mensaje.adjuntos ?? [];
+      const pesoDeLosAdjuntos = adjuntos.reduce((suma, a) => suma + a.contenido.byteLength, 0);
+      if (pesoDeLosAdjuntos > TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES) {
+        return { tipo: "FALLO", definitivo: true, motivo: "los adjuntos pasan el tope del mail" };
+      }
       let respuesta: Response;
       try {
         respuesta = await llamar(urlDeLaApi, {
@@ -59,6 +70,16 @@ export function crearCorreoResend(opciones: OpcionesDeCorreoResend): Correo {
             to: [mensaje.para],
             subject: mensaje.asunto,
             text: mensaje.texto,
+            ...(mensaje.respondeA === undefined ? {} : { reply_to: [mensaje.respondeA] }),
+            ...(adjuntos.length === 0
+              ? {}
+              : {
+                  attachments: adjuntos.map((a) => ({
+                    filename: a.nombre,
+                    content: Buffer.from(a.contenido).toString("base64"),
+                    content_type: a.tipoDeContenido,
+                  })),
+                }),
           }),
           signal: AbortSignal.timeout(tiempoMaximo),
         });

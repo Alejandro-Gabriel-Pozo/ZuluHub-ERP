@@ -11,7 +11,24 @@ export type MensajeDeCorreo = Readonly<{
   asunto: string;
   /** Texto plano. */
   texto: string;
+  /** A quién va la respuesta (`Reply-To`): una sola dirección. Sin esto, responde al remitente. */
+  respondeA?: string | undefined;
+  /** Archivos que viajan en el mail. Ver `TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES`. */
+  adjuntos?: readonly AdjuntoDeCorreo[] | undefined;
 }>;
+
+/** Un archivo adjunto de un mail: el contenido ya leído (el trabajo lo baja del almacén; el puerto no sabe de dónde viene). */
+export type AdjuntoDeCorreo = Readonly<{
+  nombre: string;
+  tipoDeContenido: string;
+  contenido: Uint8Array;
+}>;
+
+/**
+ * Lo máximo que pesan los adjuntos de UN mail, sin codificar: el proveedor limita el mail a 40 MB DESPUÉS de pasar los archivos a Base64 (que pesa un tercio más), así que 28 MB crudos son ≈ 37,5 MB con margen.
+ * Un mail que lo pasa se rechaza ANTES de enviar y no se manda incompleto.
+ */
+export const TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES = 28 * 1024 * 1024;
 
 export type ResultadoDeEnvio =
   | Readonly<{
