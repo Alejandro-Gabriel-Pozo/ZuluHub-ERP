@@ -554,7 +554,8 @@ describe.skipIf(base === null)("0037 compras: la migración contra una base real
     }
     // Las migraciones posteriores que dependen de compras (N3: 0063) se revierten antes: sus tablas apuntan a las de 0037.
     const POSTERIORES = [
-      // Los adjuntos (0195) apuntan a las facturas y a los pagos: se bajan antes que ellos.
+      // Los pedidos de pago (0196) apuntan a los adjuntos (0195) y a las facturas: se bajan primero; los adjuntos, antes que facturas y pagos.
+      join(CARPETA_DE_MIGRACIONES, "reversiones", "0196_revertir_pedidos_de_pago.sql"),
       join(CARPETA_DE_MIGRACIONES, "reversiones", "0195_revertir_adjuntos_de_compras.sql"),
       join(
         CARPETA_DE_MIGRACIONES,
@@ -598,7 +599,9 @@ describe.skipIf(base === null)("0037 compras: la migración contra una base real
         for (const posterior of POSTERIORES) {
           // La reversión de los adjuntos (0195) avisa si ya no están: al repetir la reversión de compras no hay nada que bajar.
           if (
-            posterior.endsWith("0195_revertir_adjuntos_de_compras.sql") &&
+            /(0195_revertir_adjuntos_de_compras|0196_revertir_pedidos_de_pago)\.sql$/.test(
+              posterior,
+            ) &&
             ((
               await c.query<{ t: string | null }>(
                 "select to_regclass('public.archivo_adjunto') as t",
