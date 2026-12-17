@@ -84,7 +84,8 @@ describe.skipIf(base === null)("catálogo: asignación masiva de códigos de pro
     );
   });
 
-  it("idempotente: repetir el mismo lote devuelve lo mismo sin escribir ni auditar (GUARDADO es «ya tiene exactamente ese código»)", async () => {
+  // GUARDADO es también «ya tiene exactamente ese código»: repetir el lote da lo mismo, sin escribir ni auditar de nuevo.
+  it("idempotente: repetir el mismo lote devuelve lo mismo sin escribir ni auditar", async () => {
     const [a, b] = [await nuevoProducto(), await nuevoProducto()];
     const lote = [
       { productoId: a, codigo: azar("I") },

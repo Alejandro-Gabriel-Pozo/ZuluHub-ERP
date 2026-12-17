@@ -7,7 +7,7 @@ import type { Proposito } from "./tipos-de-datos";
 const PROPOSITO: Proposito = {
   para: "Código interno de un producto que todavía no lo tiene, completado en la pantalla «Códigos de producto»: una fila por producto y un solo «Guardar»; nunca pisa uno ya cargado.",
   fuente:
-    "Decisiones del dueño del 17/12/2026 («Decisiones para confirmar: respondidas», E2; según E2, respondida sí) y arquitectura/decisiones/registro/DEC-PRO-115.json del repositorio de código",
+    "Pedernal-docs/11-especificaciones/fichas-de-modulo/a1-productos-y-precios.md §5 (datos del producto y sus primitivas: el código interno) y, para esta pantalla, las decisiones del dueño del 17/12/2026 (E2, respondida sí) y arquitectura/decisiones/registro/DEC-PRO-115.json del repositorio de código",
 };
 
 /** El consumidor (la pantalla) y el propósito del dato `codigo-interno-de-producto` en ella. */

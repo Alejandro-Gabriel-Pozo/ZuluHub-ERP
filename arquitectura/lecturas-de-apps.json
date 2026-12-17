@@ -381,6 +381,13 @@
     "apps/web/ui/patrones/papel/*"
   ],
   "test/arquitectura/rol-efimero-de-carga.test.ts": ["apps/**"],
+  "test/web/ficha-de-codigos-de-producto.test.ts": [
+    "apps/web/app/s/app/(operacion)/catalogo/productos/codigos/**",
+    "apps/web/app/s/app/acciones-de-codigos-de-producto.ts",
+    "apps/web/servidor/codigos-de-producto.ts",
+    "apps/web/ui/plantillas/catalogo/CodigosDeProductos.cliente.tsx",
+    "apps/web/ui/plantillas/catalogo/modelo-de-codigos-de-producto.ts"
+  ],
   "test/web/ficha-de-carga-rapida-de-productos.test.ts": [
     "apps/web/app/s/app/(operacion)/catalogo/productos/carga-rapida/**",
     "apps/web/app/s/app/acciones-de-alta-rapida.ts",
