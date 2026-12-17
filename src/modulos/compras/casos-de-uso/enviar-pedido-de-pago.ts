@@ -9,7 +9,7 @@ import { huellaDeComando } from "../dominio/huella";
 import { leerImporte, textoDeImporte } from "../dominio/decimal";
 import { esUuid } from "../dominio/identificadores";
 import { esClasePagable } from "../dominio/pago";
-import type { ArchivoDePedido, LineaDePedido } from "../persistencia/repositorio-de-pedidos";
+import type { ArchivoDePedido, LineaDePedido } from "../persistencia/pedidos-guardados";
 import { autorizar, exigirAlcanceDeTodas, traducir } from "./comun";
 import type { DependenciasDeCompras as DependenciasBase, TxDeCompras } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";

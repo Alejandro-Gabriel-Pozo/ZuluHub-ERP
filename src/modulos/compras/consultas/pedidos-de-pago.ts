@@ -4,7 +4,7 @@ import type {
   LineaDePedido,
   PedidoGuardado,
   EnvioRegistrado,
-} from "../persistencia/repositorio-de-pedidos";
+} from "../persistencia/pedidos-guardados";
 import { esUuid } from "../persistencia/filas";
 import { type Lector } from "./comun";
 
