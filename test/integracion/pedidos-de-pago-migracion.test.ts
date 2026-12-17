@@ -567,7 +567,7 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
       denegado(await s.intentar("delete from pedido_de_pago where id = $1", [id]));
       denegado(await s.intentar("delete from pedido_de_pago_factura where pedido_id = $1", [id]));
       denegado(await s.intentar("truncate pedido_de_pago"));
-      denegado((await pedido(s, { persona: otra.persona })) as Intento);
+      denegado(await pedido(s, { persona: otra.persona }));
     });
     expect(
       await dueno.query("delete from pedido_de_pago").then(
