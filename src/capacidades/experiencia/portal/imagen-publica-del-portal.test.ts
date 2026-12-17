@@ -182,6 +182,35 @@ describe("imagenPublicaDelPortal", () => {
     expect(ocupado.traerImagenDelPortal).toHaveBeenCalledTimes(2);
   });
 
+  it("el ícono del portal: el logo de la empresa pedido CUADRADO (64, contain) por el traedor del logo, con su propia memoria; versión distinta, cuenta no declarada o sin logo: `null` sin pedir nada", async () => {
+    const { dependencias, traerLogo, traerImagenDelPortal } = armar(PORTAL);
+    const pedir = (d: DependenciasDeLaImagenDelPortal, tramo = "1700000005.webp") =>
+      imagenPublicaDelPortal(d, HOST, PORTAL.codigo, { tipo: "ICONO" }, tramo);
+    expect(await pedir(dependencias)).toBe(BYTES);
+    const destino = traerLogo.mock.calls[0]?.[0] as { ruta: string; variante: string };
+    expect(destino.ruta).toContain("c_pad,w_64,h_64,b_white,f_webp,q_80");
+    expect(destino.variante).toBe("ICONO");
+    expect(traerImagenDelPortal).not.toHaveBeenCalled();
+    // El logo y el ícono del mismo portal no comparten memoria.
+    await imagenPublicaDelPortal(
+      dependencias,
+      HOST,
+      PORTAL.codigo,
+      { tipo: "LOGO" },
+      "1700000005.webp",
+    );
+    expect(traerLogo).toHaveBeenCalledTimes(2);
+    const otras = [
+      [armar(PORTAL), "1799999999.webp"],
+      [armar({ ...PORTAL, cuentasDeImagen: [] }), "1700000005.webp"],
+      [armar({ ...PORTAL, logo: null }), "1700000005.webp"],
+    ] as const;
+    for (const [{ dependencias: d, traerLogo: t }, tramo] of otras) {
+      expect(await pedir(d, tramo)).toBeNull();
+      expect(t).not.toHaveBeenCalled();
+    }
+  });
+
   it("el logo de la empresa: sale por el traedor del LOGO (240 de lado) con la transformación de logo; versión distinta, cuenta no declarada o sin logo: `null` sin pedir nada", async () => {
     expect(rutaDelLogoDelPortal("ABC", "17")).toBe("/portal/ABC/logo/17.webp");
     const { dependencias, traerLogo, traerImagenDelPortal } = armar(PORTAL);

@@ -5,7 +5,12 @@ import {
   respuestaDeFalloDelLogo,
   respuestaDelLogo,
 } from "../../../src/composicion/respuesta-de-logo";
-import { fotoDeProductoDeLaVidriera, logoDeLaVidriera, portadaDeLaVidriera } from "./vidriera";
+import {
+  fotoDeProductoDeLaVidriera,
+  iconoDeLaVidriera,
+  logoDeLaVidriera,
+  portadaDeLaVidriera,
+} from "./vidriera";
 
 /**
  * La ruta del logo de la carta vista desde la aplicación (`app/s/carta/[codigo]/logo/[version]/route.ts`): con la PUERTA ENTERA que resolvió la ruta para el host del pedido (marca y dueño, como
@@ -23,6 +28,22 @@ export async function atenderElLogo(
   } catch {
     // Sin detalle: puede traer datos de conexión. La referencia y el motivo de una caída ya quedan en el registro de la conexión.
     console.error("[carta] no se pudo atender el logo");
+    return respuestaDeFalloDelLogo();
+  }
+}
+
+/** Lo mismo para el ícono cuadrado de la pestaña (`app/s/carta/[codigo]/icono/[version]/route.ts`): misma puerta, misma respuesta única para todo lo que no se sirve. */
+export async function atenderElIcono(
+  puerta: AlcanceDelHost | null,
+  codigo: string,
+  tramoDeVersion: string,
+): Promise<Response> {
+  try {
+    return respuestaDelLogo(
+      puerta === null ? null : await iconoDeLaVidriera(puerta, codigo, tramoDeVersion),
+    );
+  } catch {
+    console.error("[carta] no se pudo atender el ícono");
     return respuestaDeFalloDelLogo();
   }
 }
