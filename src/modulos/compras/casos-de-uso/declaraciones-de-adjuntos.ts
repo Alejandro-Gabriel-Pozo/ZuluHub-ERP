@@ -33,7 +33,7 @@ export const DECLARACIONES_DE_ADJUNTOS = {
       regla: "YA_ESTABA",
       prueba: {
         archivo: ARCHIVO_DE_ADJUNTOS,
-        it: "I3: anular dos veces el mismo adjunto (misma persona y motivo) deja un solo espejo y devuelve yaExistia; con otro motivo, ADJUNTO_YA_ANULADO",
+        it: "I3: anular dos veces el mismo adjunto (misma persona y motivo) deja un solo espejo y devuelve yaExistia; con otro motivo, ADJUNTO_YA_ANULADO; ya no se lista ni se baja",
       },
     },
   },
