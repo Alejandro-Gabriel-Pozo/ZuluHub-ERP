@@ -5,6 +5,7 @@ import { err, ok } from "../primitivas/resultado/resultado";
 import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } from "./a-respuesta";
 import {
   entradaDeAnularDevolucion,
+  entradaDeComprasParaDevolver,
   entradaDeDevolverAlProveedor,
   entradaDeFichaDeDevolucion,
   entradaDeListarDevoluciones,
@@ -27,7 +28,7 @@ import type { Web } from "./web";
 export type DependenciasDeDevolucionesAlProveedorWeb = Readonly<{
   consultas: () => Pick<
     ReturnType<Web["consultasDeCompras"]>,
-    "listarDevoluciones" | "obtenerDevolucion" | "motivosDeDevolucion"
+    "listarDevoluciones" | "obtenerDevolucion" | "motivosDeDevolucion" | "comprasParaDevolver"
   >;
   consultasDeStock: () => Pick<
     ReturnType<Web["consultasDeStock"]>,
@@ -238,6 +239,49 @@ export async function hojaDeDevolver(
   }
 }
 
+export type ComprasParaDevolverParaLaPantalla = Readonly<{
+  /** Una fila por línea de compra con algo por devolver, de la compra más nueva a la más vieja. */
+  lineas: readonly Readonly<{
+    recepcionId: string;
+    /** El número de la compra. */
+    compraNumero: number;
+    /** Jornada de la compra (`AAAA-MM-DD`). */
+    fechaNegocio: string;
+    linea: number;
+    productoId: string;
+    /** Texto decimal exacto de lo recibido de la línea, en la unidad base del producto. */
+    recibido: string;
+  }>[];
+}>;
+
+/**
+ * Las compras del proveedor de las que se puede elegir que viene una devolución: confirmadas, de la sucursal con la que trabaja la persona (la pone el servidor, nunca el navegador), con algo por devolver y
+ * dentro del alcance de la persona. Es una LECTURA: pide `devoluciones_a_proveedor.registrar`. Solo informa: el tope y la pertenencia a la empresa y al proveedor los vuelve a decidir el servidor al guardar.
+ */
+export function comprasParaDevolver(
+  d: DependenciasDeDevolucionesAlProveedorWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<Respuesta<ComprasParaDevolverParaLaPantalla>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    entradaDeComprasParaDevolver,
+    (entrada) => d.consultas().comprasParaDevolver(contexto, { ...entrada, sucursalId }),
+    (lineas) => ({
+      lineas: lineas.map((l) => ({
+        recepcionId: l.recepcionId,
+        compraNumero: l.compraNumero,
+        fechaNegocio: l.fechaNegocio,
+        linea: l.linea,
+        productoId: l.productoId,
+        recibido: l.recibido,
+      })),
+    }),
+  );
+}
+
 export type DevolucionRegistradaParaLaPantalla = Readonly<{
   devolucionId: string;
   numero: number;
@@ -269,7 +313,13 @@ export function devolverAlProveedor(
         motivoId: entrada.motivoId,
         confirmoExistenciaNegativa: entrada.confirmoExistenciaNegativa,
         remito: entrada.remito,
-        lineas: entrada.lineas,
+        lineas: entrada.lineas.map((l) => ({
+          productoId: l.productoId,
+          cantidad: l.cantidad,
+          ...(l.origen === null
+            ? {}
+            : { recepcionId: l.origen.recepcionId, lineaDeRecepcion: l.origen.lineaDeRecepcion }),
+        })),
       }),
     (salida) => ({
       devolucionId: salida.devolucionId,

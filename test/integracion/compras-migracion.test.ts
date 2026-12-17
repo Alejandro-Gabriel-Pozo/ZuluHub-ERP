@@ -599,7 +599,11 @@ describe.skipIf(base === null)("0037 compras: la migración contra una base real
           // La reversión de los adjuntos (0195) avisa si ya no están: al repetir la reversión de compras no hay nada que bajar.
           if (
             posterior.endsWith("0195_revertir_adjuntos_de_compras.sql") &&
-            (await c.query("select to_regclass('public.archivo_adjunto') as t")).rows[0]?.t === null
+            ((
+              await c.query<{ t: string | null }>(
+                "select to_regclass('public.archivo_adjunto') as t",
+              )
+            ).rows[0]?.t ?? null) === null
           ) {
             continue;
           }

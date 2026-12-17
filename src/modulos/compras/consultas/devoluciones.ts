@@ -1,4 +1,6 @@
 import {
+  comprasParaDevolverDentro,
+  type EntradaDeComprasParaDevolver,
   listarDevolucionesDentro,
   motivosDeDevolucionDentro,
   type MotivoDeDevolucion,
@@ -8,11 +10,14 @@ import {
   type EntradaDeListarDevoluciones,
   type PaginaDeDevoluciones,
 } from "../casos-de-uso/lectura-devoluciones";
+import type { LineaParaDevolverDeUnaCompra } from "../persistencia/lectura-de-compras-para-devolver";
 import { esUuid } from "../persistencia/filas";
 import { err } from "../../../primitivas/resultado/resultado";
 import { type Lector, type RDeConsulta } from "./comun";
 
 export type {
+  EntradaDeComprasParaDevolver,
+  LineaParaDevolverDeUnaCompra,
   MotivoDeDevolucion,
   DevolucionDeDetalle,
   DevolucionDeLista,
@@ -38,6 +43,15 @@ export function armarConsultasDeDevoluciones(leer: Lector) {
       return leer(contexto, ["devoluciones_a_proveedor.registrar"], (tx) =>
         motivosDeDevolucionDentro(tx),
       );
+    },
+    /** Las compras confirmadas del proveedor con algo por devolver (guard `devoluciones_a_proveedor.registrar`: quien no puede devolver no necesita la lista), en la sucursal de trabajo y dentro del alcance de quien pide. */
+    comprasParaDevolver(
+      contexto: Parameters<Lector>[0],
+      entrada: EntradaDeComprasParaDevolver,
+    ): Promise<RDeConsulta<readonly LineaParaDevolverDeUnaCompra[]>> {
+      return leer(contexto, ["devoluciones_a_proveedor.registrar"], (tx) =>
+        comprasParaDevolverDentro(tx, contexto, entrada),
+      ).then((r) => (r.ok ? r.valor : r));
     },
     /** El detalle de una devolución con sus líneas (guard `devoluciones_a_proveedor.ver`); `null` si no existe o no es del alcance de quien pide. */
     obtenerDevolucion(
