@@ -1416,7 +1416,9 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             // 0182 (T1b) siembra clases A_COBRAR: necesita 0092 y 0106.
             f !== "0182_clases_a_cobrar_credito_a_favor_y_sena.sql" &&
             // 0187 (corte del día del libro) reescribe la validación de alta de 0092.
-            f !== "0187_corte_del_dia_del_libro.sql"
+            f !== "0187_corte_del_dia_del_libro.sql" &&
+            // 0195 (adjuntos de compras) cuelga de los pagos a proveedor (0133), que tampoco entran acá.
+            f !== "0195_adjuntos_de_compras.sql"
           )
             await cp(join(CARPETA_DE_MIGRACIONES, f), join(carpeta, f));
         }

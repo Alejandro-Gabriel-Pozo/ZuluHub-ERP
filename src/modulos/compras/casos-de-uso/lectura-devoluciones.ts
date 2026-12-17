@@ -6,6 +6,7 @@ import type {
   EstadoDeDevolucion,
   FiltroDeListaDeDevoluciones,
 } from "../persistencia/repositorio-de-devoluciones";
+import type { LineaParaDevolverDeUnaCompra } from "../persistencia/lectura-de-compras-para-devolver";
 import type { TxDeConsultasDeCompras } from "./contrato";
 import { TAMANO_DE_PAGINA } from "./lectura";
 
@@ -191,4 +192,36 @@ export async function motivosDeDevolucionDentro(
   tx: TxDeConsultasDeCompras,
 ): Promise<readonly MotivoDeDevolucion[]> {
   return tx.devolucionesAProveedor.motivosActivos();
+}
+
+/** Cuántas compras se ofrecen al elegir de cuál viene una devolución (las más recientes con algo por devolver). */
+export const COMPRAS_PARA_DEVOLVER = 30;
+
+export type EntradaDeComprasParaDevolver = Readonly<{
+  proveedorId: string;
+  /** La sucursal de trabajo de quien pide: se cruza con su alcance, nunca lo amplía. */
+  sucursalId: string;
+}>;
+
+/**
+ * Las compras confirmadas de un proveedor, en una sucursal, de las que todavía se puede devolver algo, con lo recibido de cada línea. Todo filtra por la empresa del contexto y por el alcance de
+ * sucursales de quien pide: una sucursal fuera de su alcance da una lista vacía (indistinguible de que no haya). Solo informa; el tope lo vuelve a imponer el servidor y la base al devolver.
+ */
+export async function comprasParaDevolverDentro(
+  tx: TxDeConsultasDeCompras,
+  contexto: ContextoOperativo,
+  entrada: EntradaDeComprasParaDevolver,
+): Promise<RLectura<readonly LineaParaDevolverDeUnaCompra[]>> {
+  if (!esUuid(entrada.proveedorId) || !esUuid(entrada.sucursalId)) {
+    return err("IDENTIFICADOR_INVALIDO");
+  }
+  const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+  if (alcance !== "TODAS" && !alcance.some((s) => s === entrada.sucursalId)) return ok([]);
+  return ok(
+    await tx.devolucionesAProveedor.lineasParaDevolver(contexto.empresaId, {
+      proveedorId: entrada.proveedorId,
+      sucursalId: entrada.sucursalId,
+      limiteDeCompras: COMPRAS_PARA_DEVOLVER,
+    }),
+  );
 }

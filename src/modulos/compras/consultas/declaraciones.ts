@@ -27,6 +27,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   listarDevoluciones: { accion: "devoluciones_a_proveedor.ver" },
   obtenerDevolucion: { accion: "devoluciones_a_proveedor.ver" },
   motivosDeDevolucion: { accion: "devoluciones_a_proveedor.registrar" },
+  comprasParaDevolver: { accion: "devoluciones_a_proveedor.registrar" },
   listarNotasDeCredito: { accion: "notas_de_credito_de_proveedor.ver" },
   obtenerNotaDeCredito: { accion: "notas_de_credito_de_proveedor.ver" },
   queHayQueDeshacerAntes: { accion: "comprobantes_de_proveedor.reemplazar" },
@@ -40,6 +41,9 @@ export const DECLARACIONES_DE_CONSULTAS = {
   nivelDeCompras: { accion: "compras.configurar" },
   listarRubrosDeGasto: { accion: "rubros_de_gasto.administrar" },
   listarRubrosActivos: { accion: "rubros_de_gasto.ver" },
+  // Los adjuntos (0195): la acción es la mínima (ver una factura); `guarda-de-adjuntos.ts` suma las del objetivo (un gasto pide `gastos.ver`, un pago `comprobantes_de_proveedor.pagar`).
+  listarAdjuntos: { accion: "comprobantes_de_proveedor.ver" },
+  descargarAdjunto: { accion: "comprobantes_de_proveedor.ver" },
   listarGastos: { accion: "gastos.ver" },
   fichaDeGasto: { accion: "gastos.ver" },
   facturasAbiertasDelProveedor: { accion: "comprobantes_de_proveedor.pagar" },

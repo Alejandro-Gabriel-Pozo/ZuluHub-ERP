@@ -3,6 +3,8 @@ import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experien
 import type { ClaveAccion } from "../../../src/capacidades/modulos/catalogo";
 import {
   anularLaDevolucion,
+  comprasParaDevolver,
+  type ComprasParaDevolverParaLaPantalla,
   devolverAlProveedor,
   fichaDeLaDevolucion,
   hojaDeDevolver,
@@ -30,6 +32,7 @@ import { sucursalDelPedido } from "./sucursal-elegida";
  */
 
 export type {
+  ComprasParaDevolverParaLaPantalla,
   DevolucionRegistradaParaLaPantalla,
   FichaDeDevolucionParaLaPantalla,
   HojaDeDevolverParaLaPantalla,
@@ -75,6 +78,18 @@ export async function cargarLaHojaDeDevolver(
   if (!sucursal.ok) return sucursal;
   if (sucursal.dato.efectiva === "") return SIN_SUCURSAL;
   return hojaDeDevolver(dependencias, contexto, sucursal.dato.efectiva);
+}
+
+/** Las compras del proveedor elegido con algo por devolver, en la sucursal con la que trabaja la persona: para elegir de cuál viene cada producto devuelto. Solo informa (el tope lo impone el servidor al guardar). */
+export function cargarLasComprasParaDevolver(
+  pedido: unknown,
+): Promise<Respuesta<ComprasParaDevolverParaLaPantalla>> {
+  return conLaEmpresa(async (contexto) => {
+    const sucursal = await sucursalDelPedido(contexto);
+    if (!sucursal.ok) return sucursal;
+    if (sucursal.dato.efectiva === "") return SIN_SUCURSAL;
+    return comprasParaDevolver(dependencias, contexto, sucursal.dato.efectiva, pedido);
+  });
 }
 
 export type AccionesDeLaDevolucion = Readonly<{ devolver: boolean; anular: boolean }>;
