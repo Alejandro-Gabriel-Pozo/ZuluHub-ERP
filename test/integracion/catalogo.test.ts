@@ -1558,6 +1558,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "alicuota",
           "importe",
           "unidad", // 0029
+          "codigo", // 0203
         ].map((c) => `comprobante_linea.${c}`),
         ...["empresa_id", "comprobante_id", "alicuota", "total", "neto", "iva"].map(
           (c) => `comprobante_alicuota.${c}`,

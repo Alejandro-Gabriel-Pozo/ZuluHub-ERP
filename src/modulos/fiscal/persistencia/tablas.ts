@@ -222,6 +222,8 @@ export type FiscalDb = {
     importe: string;
     /** 0029: el símbolo de la unidad que se imprime junto a la cantidad; nulo = sin unidad (todo lo anterior a 0029). */
     unidad: string | null;
+    /** 0203: el código del producto congelado al emitir; nulo = sin código (todo lo anterior a 0203). */
+    codigo: string | null;
   };
   /** 0009: el desglose por alícuota que se informa a ARCA, de solo inserción. */
   comprobante_alicuota: {

@@ -130,6 +130,7 @@ type FilaDeRenglon = Readonly<{
   alicuota: string | null;
   importe: string;
   unidad: string | null;
+  codigo: string | null;
 }>;
 
 type FilaDeDesglose = Readonly<{ alicuota: string; total: string; neto: string; iva: string }>;
@@ -248,6 +249,7 @@ export function aComprobante(
       alicuota: r.alicuota === null ? null : codigo(r.alicuota),
       importe: importe(r.importe),
       unidad: r.unidad,
+      codigo: r.codigo,
     })),
     desglose: [...desglose]
       .map((d) => ({
