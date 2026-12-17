@@ -10,6 +10,7 @@ import { armarTxDeSaldos } from "../../src/composicion/libro-de-saldos";
 import {
   aplicarNotaDeCreditoEnTx,
   crearRepositoriosDeCuentaCorriente,
+  repetirSiLaNotaYaSeAplico,
   type TxDeNotaDeCredito,
 } from "../../src/modulos/cuenta_corriente/publico";
 import {
@@ -243,14 +244,17 @@ describe.skipIf(base === null)(
       acreditadoFirme = importe,
       devueltoConRespaldo = "0.00",
     ) =>
-      transacciones.ejecutar({ contexto: ctx(m) }, (tx) =>
-        aplicarNotaDeCreditoEnTx(tx, ctx(m), {
-          comprobanteId,
-          ticketId,
-          nota: ars(importe),
-          acreditadoFirme: ars(acreditadoFirme),
-          devueltoConRespaldo: ars(devueltoConRespaldo),
-        }),
+      // Como el trabajo real: toda la transacción envuelta en el reintento de «otro ya aplicó esta nota».
+      repetirSiLaNotaYaSeAplico(() =>
+        transacciones.ejecutar({ contexto: ctx(m) }, (tx) =>
+          aplicarNotaDeCreditoEnTx(tx, ctx(m), {
+            comprobanteId,
+            ticketId,
+            nota: ars(importe),
+            acreditadoFirme: ars(acreditadoFirme),
+            devueltoConRespaldo: ars(devueltoConRespaldo),
+          }),
+        ),
       );
     const saldo = async (m: Mundo, parte: string): Promise<string> =>
       (

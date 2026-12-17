@@ -1,4 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
   importeATexto,
   importeCero,
@@ -33,6 +34,7 @@ import type {
   RepositorioDeNotasAplicadas,
 } from "../persistencia/repositorio-de-notas-aplicadas";
 import type { RepositorioDeCuentasDeClientes } from "../persistencia/repositorio-de-cuentas";
+import { repetirSiOtroGano } from "./comun";
 
 /** Lo que la aplicación de una nota necesita de la transacción de quien la llama (la composición, que ya tomó el ticket `FOR UPDATE`): el libro entero, la ficha del cliente y la marca. */
 export type TxDeNotaDeCredito = TxDeSaldos &
@@ -236,4 +238,23 @@ export async function aplicarNotaDeCreditoEnTx(
     },
   });
   return ok({ resultado: "APLICADA", asignado: asignable, yaExistia: false });
+}
+
+/**
+ * Dos aplicaciones de la MISMA nota a la vez (el barrido y el trabajo, o dos trabajos) chocan en una restricción única (la marca de la nota, la clave o el origen de un asiento, la clave de la imputación) en vez de verse
+ * como conflicto de serialización: la segunda tomó su foto antes de que la primera confirmara y no puede ver su marca. Lo que corresponde es lo mismo que en la cobranza a cuenta: el otro ya ganó, así que se vuelve a
+ * correr UNA vez la transacción completa, que ahora ve la marca y devuelve `yaExistia`. Quien llama a `aplicarNotaDeCreditoEnTx` envuelve con esto TODA su transacción (no solo esta función). Una segunda unicidad no
+ * se repite: sale como el error que es. Previene que repetir la aplicación de una nota falle en vez de decir «ya estaba». Chequeo: `test/integracion/cuenta-corriente-nota-de-credito.test.ts` (CONCURRENCIA).
+ */
+const UNICAS_DE_LA_NOTA_DE_CREDITO = [
+  "nota_aplicada_comprobante_uk",
+  "asiento_de_saldo_clave_uk",
+  "asiento_de_saldo_origen_uk",
+  "imputacion_de_saldo_clave_uk",
+] as const;
+
+export function repetirSiLaNotaYaSeAplico<T, E>(
+  correr: () => Promise<Resultado<T, E | ErrorDePersistencia>>,
+): Promise<Resultado<T, E | ErrorDePersistencia>> {
+  return repetirSiOtroGano(correr, UNICAS_DE_LA_NOTA_DE_CREDITO);
 }

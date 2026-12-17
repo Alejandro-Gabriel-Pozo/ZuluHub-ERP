@@ -26,6 +26,7 @@ export { ERRORES_DE_CUENTA_CORRIENTE_POR_RESTRICCION } from "./persistencia/erro
 export type { CuentaDelClienteDb } from "./persistencia/esquema";
 export {
   aplicarNotaDeCreditoEnTx,
+  repetirSiLaNotaYaSeAplico,
   type EntradaDeAplicarNotaDeCredito,
   type ErrorAlAplicarNotaDeCredito,
   type NotaAplicada,

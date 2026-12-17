@@ -1,4 +1,7 @@
-import { aplicarNotaDeCreditoEnTx } from "../modulos/cuenta_corriente/publico";
+import {
+  aplicarNotaDeCreditoEnTx,
+  repetirSiLaNotaYaSeAplico,
+} from "../modulos/cuenta_corriente/publico";
 import { devueltoConRespaldoDeLaCobranza } from "../modulos/caja/publico";
 import { contextoDeSistema, facturacionDeComprobantes } from "../modulos/fiscal/publico";
 import { importeCero } from "../primitivas/dinero/importe";
@@ -148,49 +151,51 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
       personaId: nota.emitidaPor,
       ahora,
     });
-    const aplicada = await conexiones.transaccionesDeApp().ejecutar({ contexto }, async (tx) => {
-      // Falla cerrado: quien emitió la nota tiene que seguir siendo miembro ACTIVO de la empresa; no se inventa un actor.
-      const miembro = await tx.membresias.obtener(empresaDelTrabajo, nota.emitidaPor);
-      if (miembro?.activo !== true) return err("ACTOR_SIN_ACCESO" as const);
-      const actual = await tx.lecturasDeNotasDeCredito.deLaNota(empresaDelTrabajo, comprobante);
-      if (actual === null || actual.estado !== "AUTORIZADO") return err("NOTA_CAMBIO" as const);
+    const aplicada = await repetirSiLaNotaYaSeAplico(() =>
+      conexiones.transaccionesDeApp().ejecutar({ contexto }, async (tx) => {
+        // Falla cerrado: quien emitió la nota tiene que seguir siendo miembro ACTIVO de la empresa; no se inventa un actor.
+        const miembro = await tx.membresias.obtener(empresaDelTrabajo, nota.emitidaPor);
+        if (miembro?.activo !== true) return err("ACTOR_SIN_ACCESO" as const);
+        const actual = await tx.lecturasDeNotasDeCredito.deLaNota(empresaDelTrabajo, comprobante);
+        if (actual === null || actual.estado !== "AUTORIZADO") return err("NOTA_CAMBIO" as const);
 
-      const documento =
-        actual.asociadoId === null
-          ? null
-          : await tx.documentos.delComprobante(empresaDelTrabajo, actual.asociadoId);
-      let acreditadoFirme = importeCero(ARS);
-      let devueltoConRespaldo = importeCero(ARS);
-      if (documento !== null) {
-        // 1) El ticket primero (el orden de bloqueo de devolver); recién después se lee lo acreditado y lo devuelto.
-        await tx.documentos.bloquearTicket(empresaDelTrabajo, documento.ticketId);
-        const documentos = await tx.documentos.delTicket(empresaDelTrabajo, documento.ticketId);
-        acreditadoFirme = (
-          await facturacionDeComprobantes(
-            tx.lecturas,
-            empresaDelTrabajo,
-            documentos.map((d) => d.comprobanteId),
-            ARS,
-          )
-        ).acreditadoFirme;
-        const cobranza = await tx.tickets.cobranzaDeTicket(empresaDelTrabajo, documento.ticketId);
-        if (cobranza !== null) {
-          devueltoConRespaldo = await devueltoConRespaldoDeLaCobranza(
-            tx,
-            empresaDelTrabajo,
-            cobranza.id,
-          );
+        const documento =
+          actual.asociadoId === null
+            ? null
+            : await tx.documentos.delComprobante(empresaDelTrabajo, actual.asociadoId);
+        let acreditadoFirme = importeCero(ARS);
+        let devueltoConRespaldo = importeCero(ARS);
+        if (documento !== null) {
+          // 1) El ticket primero (el orden de bloqueo de devolver); recién después se lee lo acreditado y lo devuelto.
+          await tx.documentos.bloquearTicket(empresaDelTrabajo, documento.ticketId);
+          const documentos = await tx.documentos.delTicket(empresaDelTrabajo, documento.ticketId);
+          acreditadoFirme = (
+            await facturacionDeComprobantes(
+              tx.lecturas,
+              empresaDelTrabajo,
+              documentos.map((d) => d.comprobanteId),
+              ARS,
+            )
+          ).acreditadoFirme;
+          const cobranza = await tx.tickets.cobranzaDeTicket(empresaDelTrabajo, documento.ticketId);
+          if (cobranza !== null) {
+            devueltoConRespaldo = await devueltoConRespaldoDeLaCobranza(
+              tx,
+              empresaDelTrabajo,
+              cobranza.id,
+            );
+          }
         }
-      }
-      const r = await aplicarNotaDeCreditoEnTx(tx, contexto, {
-        comprobanteId: comprobante,
-        ticketId: documento === null ? null : documento.ticketId,
-        nota: actual.total,
-        acreditadoFirme,
-        devueltoConRespaldo,
-      });
-      return r.ok ? ok(r.valor) : err(r.error);
-    });
+        const r = await aplicarNotaDeCreditoEnTx(tx, contexto, {
+          comprobanteId: comprobante,
+          ticketId: documento === null ? null : documento.ticketId,
+          nota: actual.total,
+          acreditadoFirme,
+          devueltoConRespaldo,
+        });
+        return r.ok ? ok(r.valor) : err(r.error);
+      }),
+    );
     if (aplicada.ok) {
       return {
         tipo: "HECHO",
