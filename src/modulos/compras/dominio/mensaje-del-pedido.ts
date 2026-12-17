@@ -1,0 +1,104 @@
+import { importeParaMostrar } from "../../../primitivas/dinero/importe-para-mostrar";
+
+/**
+ * EL CORREO DEL PEDIDO DE PAGO A ADMINISTRACIÓN (0196, DEC-COM-196). Función pura: arma el asunto y el texto con las palabras de la maqueta aprobada («Pedido de pago · <proveedor> · <sucursales>», «Hola. Se pide pagar por
+ * transferencia estas facturas de <proveedor> (CUIT …):», una línea por factura, «Total», «Le toca a cada sucursal», «Nota», «Pedido PP-000123. Al pagar, respondé este correo con el comprobante de la transferencia y, si hubo,
+ * los certificados de retención.»). Los importes salen con `importeParaMostrar` (texto a texto, nunca `number`). No lleva CBU ni alias (pregunta abierta al dueño). Sin reloj ni azar.
+ */
+export type FacturaDelMensaje = Readonly<{
+  /** «Factura A», «Nota de débito B»…: el nombre que ya usa el sistema para el tipo. */
+  nombreDelTipo: string;
+  puntoDeVenta: number | null;
+  numero: number | null;
+  /** `AAAA-MM-DD` o `null`. */
+  fecha: string | null;
+  /** Solo si la factura se reparte entre varias sucursales: cada una con su porcentaje (`"50.00"`). */
+  reparto: readonly Readonly<{ sucursal: string; porcentaje: string }>[] | null;
+  /** Lo que se pide pagar de esta factura (texto decimal). */
+  importe: string;
+}>;
+
+export type DatosDelMensaje = Readonly<{
+  numeroDelPedido: number;
+  proveedor: Readonly<{ razonSocial: string; cuit: string | null }>;
+  facturas: readonly FacturaDelMensaje[];
+  total: string;
+  /** Lo que le toca a cada sucursal, en el orden fijo del reparto. */
+  porSucursal: readonly Readonly<{ sucursal: string; total: string }>[];
+  nota: string | null;
+  archivos: readonly string[];
+}>;
+
+export type MensajeDelPedido = Readonly<{ asunto: string; texto: string }>;
+
+/** `PP-000123`: el número que ve la gente. */
+export const etiquetaDelPedido = (numero: number): string =>
+  `PP-${String(numero).padStart(6, "0")}`;
+
+const BLANCOS = /\s+/g;
+const limpio = (texto: string): string => texto.replace(BLANCOS, " ").trim();
+
+const dinero = (texto: string): string => {
+  const mostrado = importeParaMostrar(texto);
+  // Un importe que no se puede mostrar es un defecto de quien arma los datos: el texto no sale a medias.
+  if (!mostrado.ok) throw new RangeError("el importe del pedido no se puede mostrar");
+  return `$ ${mostrado.valor}`;
+};
+
+/** «A», «A y B», «A, B y C». */
+const enumeracion = (partes: readonly string[]): string => {
+  if (partes.length <= 1) return partes.join("");
+  return `${partes.slice(0, -1).join(", ")} y ${partes[partes.length - 1] ?? ""}`;
+};
+
+const fechaCorta = (aaaaMmDd: string | null): string => {
+  if (aaaaMmDd === null) return "sin fecha";
+  const [a = "", m = "", d = ""] = aaaaMmDd.split("-");
+  return `${d}/${m}/${a}`;
+};
+
+const numeroDeFactura = (f: FacturaDelMensaje): string =>
+  f.puntoDeVenta === null || f.numero === null
+    ? "sin número"
+    : `${String(f.puntoDeVenta).padStart(4, "0")}-${String(f.numero).padStart(8, "0")}`;
+
+const lineaDeFactura = (f: FacturaDelMensaje): string => {
+  const reparto =
+    f.reparto === null
+      ? ""
+      : ` · repartida ${f.reparto
+          .map(
+            (r) => `${limpio(r.sucursal)} ${r.porcentaje.replace(/\.00$/, "").replace(".", ",")} %`,
+          )
+          .join(", ")}`;
+  return `${limpio(f.nombreDelTipo)} ${numeroDeFactura(f)} · ${fechaCorta(f.fecha)}${reparto} · ${dinero(f.importe)}`;
+};
+
+export function armarMensajeDelPedido(d: DatosDelMensaje): MensajeDelPedido {
+  const proveedor = limpio(d.proveedor.razonSocial);
+  const sucursales = enumeracion(d.porSucursal.map((p) => limpio(p.sucursal)));
+  const cuit = d.proveedor.cuit === null ? "" : ` (CUIT ${d.proveedor.cuit})`;
+  const lineas = [
+    "Hola.",
+    "",
+    `Se pide pagar por transferencia estas facturas de ${proveedor}${cuit}:`,
+    "",
+    ...d.facturas.map(lineaDeFactura),
+    "",
+    `Total: ${dinero(d.total)}`,
+    "",
+    `Le toca a cada sucursal: ${d.porSucursal.map((p) => `${limpio(p.sucursal)} ${dinero(p.total)}`).join(" · ")}`,
+  ];
+  if (d.nota !== null) lineas.push("", `Nota: ${limpio(d.nota)}`);
+  if (d.archivos.length > 0)
+    lineas.push("", `Archivos adjuntos: ${d.archivos.map(limpio).join(", ")}`);
+  lineas.push(
+    "",
+    `Pedido ${etiquetaDelPedido(d.numeroDelPedido)}. Al pagar, respondé este correo con el comprobante de la transferencia y, si hubo, los certificados de retención.`,
+    "",
+  );
+  return {
+    asunto: `Pedido de pago · ${proveedor}${sucursales === "" ? "" : ` · ${sucursales}`}`,
+    texto: lineas.join("\n"),
+  };
+}
