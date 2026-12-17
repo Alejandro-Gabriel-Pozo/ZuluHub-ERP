@@ -10,7 +10,7 @@ import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 
 /**
- * Migración 0192 (adjuntos de Compras): subida_de_archivo y archivo_adjunto. SQL directo con el rol de la aplicación sobre una base propia; cada caso corre en una transacción que se deshace.
+ * Migración 0195 (adjuntos de Compras): subida_de_archivo y archivo_adjunto. SQL directo con el rol de la aplicación sobre una base propia; cada caso corre en una transacción que se deshace.
  * Previene: la clave de un objeto de OTRA empresa (aislamiento por la base), pasar el tope de 10 adjuntos vigentes (también dos confirmaciones a la vez), confirmar dos veces la misma subida
  * (idempotencia), un adjunto distinto de lo que se pidió subir (tamaño, huella, nombre, tipo, objetivo), editar o borrar un adjunto, anular dos veces o anular algo de otro objetivo, firmar como otra
  * persona y una reversión que descarta datos.
@@ -20,7 +20,7 @@ vi.setConfig({ testTimeout: 180_000 });
 
 const huella = (t: string): string => createHash("sha256").update(t).digest("hex");
 
-describe.skipIf(base === null)("migración 0192: adjuntos de Compras (SQL directo)", () => {
+describe.skipIf(base === null)("migración 0195: adjuntos de Compras (SQL directo)", () => {
   let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
   let dueno: pg.Client;
   let m: Mundo;
@@ -412,8 +412,8 @@ describe.skipIf(base === null)("migración 0192: adjuntos de Compras (SQL direct
   });
 
   describe("reversión", () => {
-    const REVERSION = "reversiones/0192_revertir_adjuntos_de_compras.sql";
-    const MIGRACION = "0192_adjuntos_de_compras.sql";
+    const REVERSION = "reversiones/0195_revertir_adjuntos_de_compras.sql";
+    const MIGRACION = "0195_adjuntos_de_compras.sql";
     const TABLAS = ["subida_de_archivo", "archivo_adjunto"];
     const foto = async (c: pg.Client): Promise<string> => {
       const tablas = await c.query(

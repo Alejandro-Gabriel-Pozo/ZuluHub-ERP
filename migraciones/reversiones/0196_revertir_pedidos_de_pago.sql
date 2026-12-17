@@ -1,12 +1,12 @@
--- 0193_revertir_pedidos_de_pago: quita los pedidos de pago (destinatario, pedido, sus líneas, sus archivos y los envíos); la base vuelve a como estaba con 0192. FRENA (55000) si alguna de las cinco tablas
+-- 0196_revertir_pedidos_de_pago: quita los pedidos de pago (destinatario, pedido, sus líneas, sus archivos y los envíos); la base vuelve a como estaba con 0195. FRENA (55000) si alguna de las cinco tablas
 -- tiene filas: son pedidos de plata enviados a Administración y no se descartan sin decisión del dueño (avisarle antes de correrla).
 -- Se corre en UNA sola transacción, con el dueño de la base (evade RLS: sin eso el conteo no vería las filas de las empresas). Repetirla con la migración ya revertida avisa (55000) y no cambia nada.
 --
 --     BEGIN;
---     \i migraciones/reversiones/0193_revertir_pedidos_de_pago.sql
+--     \i migraciones/reversiones/0196_revertir_pedidos_de_pago.sql
 --     COMMIT;
 --
--- No usa CASCADE. Borra solo la fila de 0193 del registro `migracion` para poder volver a aplicarla.
+-- No usa CASCADE. Borra solo la fila de 0196 del registro `migracion` para poder volver a aplicarla.
 DO $$
 DECLARE
   v_filas bigint := 0;
@@ -16,7 +16,7 @@ BEGIN
   END IF;
   IF to_regclass('public.pedido_de_pago') IS NULL OR to_regclass('public.pedido_de_pago_factura') IS NULL OR to_regclass('public.pedido_de_pago_archivo') IS NULL
      OR to_regclass('public.envio_de_pedido') IS NULL OR to_regclass('public.destinatario_de_pedidos') IS NULL THEN
-    RAISE EXCEPTION '0193 no está aplicada (faltan sus tablas)' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0196 no está aplicada (faltan sus tablas)' USING ERRCODE = '55000';
   END IF;
   SELECT (SELECT count(*) FROM public.pedido_de_pago) + (SELECT count(*) FROM public.pedido_de_pago_factura) + (SELECT count(*) FROM public.pedido_de_pago_archivo)
        + (SELECT count(*) FROM public.envio_de_pedido) + (SELECT count(*) FROM public.destinatario_de_pedidos) INTO v_filas;
@@ -40,7 +40,7 @@ DROP FUNCTION public.destinatario_validar_alta();
 DO $$
 BEGIN
   IF to_regclass('public.migracion') IS NOT NULL THEN
-    DELETE FROM public.migracion WHERE nombre = '0193_pedidos_de_pago.sql';
+    DELETE FROM public.migracion WHERE nombre = '0196_pedidos_de_pago.sql';
   END IF;
 END
 $$;

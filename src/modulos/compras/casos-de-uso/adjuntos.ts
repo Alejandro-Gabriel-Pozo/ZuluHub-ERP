@@ -80,7 +80,7 @@ async function conElAlmacen<T>(
 }
 
 /**
- * PEDIR LA SUBIDA de un archivo a una factura o a un pago (adjuntos de Compras, 0192; dueño 16/12/2026): valida lo que declara el navegador (tipo PDF/JPG/PNG, de 1 byte a 10 MB, SHA-256), guarda el pedido y devuelve
+ * PEDIR LA SUBIDA de un archivo a una factura o a un pago (adjuntos de Compras, 0195; dueño 16/12/2026): valida lo que declara el navegador (tipo PDF/JPG/PNG, de 1 byte a 10 MB, SHA-256), guarda el pedido y devuelve
  * una URL firmada para que el navegador suba el archivo al almacén (pendientes, que el almacén limpia al día). Repetir el pedido (mismo `subidaId`) devuelve la misma subida, sin duplicar; el mismo `subidaId` con otro
  * contenido es `CLAVE_REUTILIZADA`. Permisos y alcance: `guarda-de-adjuntos.ts` (el único lugar). No toca stock, caja ni el libro. No se audita: no mueve nada hasta que se confirma.
  */

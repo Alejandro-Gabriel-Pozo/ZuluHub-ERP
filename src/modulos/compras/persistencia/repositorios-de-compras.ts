@@ -123,7 +123,7 @@ export type RepositoriosDeCompras = Readonly<{
   conciliacionesDeCompra: RepositorioDeConciliaciones;
   pagosDeProveedor: RepositorioDePagos;
   pagosACuentaDeProveedor: RepositorioDePagosACuenta;
-  /** Los archivos de una factura o de un pago (0192): la subida pedida y el adjunto confirmado, de solo inserción. */
+  /** Los archivos de una factura o de un pago (0195): la subida pedida y el adjunto confirmado, de solo inserción. */
   adjuntosDeCompras: RepositorioDeAdjuntos;
   reintegrosDeProveedor: RepositorioDeReintegros;
   retencionesDePago: RepositorioDeRetenciones;

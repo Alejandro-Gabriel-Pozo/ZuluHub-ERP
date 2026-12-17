@@ -8,7 +8,7 @@ type SoloAlInsertar<T> = ColumnType<T, T, never>;
 type ConDefecto<T> = ColumnType<T, T | undefined, never>;
 
 /**
- * Los adjuntos de Compras (0192): la subida pedida y el adjunto confirmado, ambos de solo inserción (anular un adjunto es una fila espejo; nada se borra). `tamano_*` es `bigint`: el driver lo entrega como
+ * Los adjuntos de Compras (0195): la subida pedida y el adjunto confirmado, ambos de solo inserción (anular un adjunto es una fila espejo; nada se borra). `tamano_*` es `bigint`: el driver lo entrega como
  * texto, y los repositorios lo pasan a número (el tope es 10 MB, entra de sobra).
  */
 export type EsquemaDeAdjuntos = {

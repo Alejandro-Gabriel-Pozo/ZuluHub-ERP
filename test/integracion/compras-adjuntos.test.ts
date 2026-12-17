@@ -9,7 +9,7 @@ import { codigoDe } from "./concurrencia-apoyo";
 import { crearEmpresaActiva } from "./entorno";
 
 /**
- * Compras, adjuntos de una factura o de un pago (0192): pedir la subida, confirmarla y anularla, listar y bajar. Todo pasa por los casos de uso reales, la base real y el almacén falso en memoria (la compatibilidad real
+ * Compras, adjuntos de una factura o de un pago (0195): pedir la subida, confirmarla y anularla, listar y bajar. Todo pasa por los casos de uso reales, la base real y el almacén falso en memoria (la compatibilidad real
  * con R2 la verifica el dueño en preview). Cubre: el flujo completo (el archivo queda en su lugar definitivo, con auditoría), I1 a I3 (repetir sin duplicar, también a la vez), el tope de 10 vigentes (también dos a la vez),
  * que el archivo sea EXACTAMENTE lo pedido (huella y tamaño), el permiso y el alcance de cada objetivo (factura, gasto repartido DEC-COM-177, pago), el aislamiento entre empresas, el almacén caído y que ni la URL
  * firmada ni la clave del objeto queden en la auditoría ni en las listas.

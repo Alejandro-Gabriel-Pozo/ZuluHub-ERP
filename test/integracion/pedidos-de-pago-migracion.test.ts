@@ -11,7 +11,7 @@ import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 
 /**
- * Migración 0193 (pedido de pago a Administración Central): destinatario, pedido, líneas, archivos y envíos. SQL directo con el rol de la aplicación sobre una base propia.
+ * Migración 0196 (pedido de pago a Administración Central): destinatario, pedido, líneas, archivos y envíos. SQL directo con el rol de la aplicación sobre una base propia.
  * Previene: un pedido sin líneas o con un total que no es la suma de lo pedido (también una línea agregada después), pedir una factura anulada o una nota de crédito, dos envíos exitosos del mismo
  * pedido, pasar los 28 MB de archivos, un archivo de una factura que no está en el pedido o de un pago, un token repetido entre empresas, dos pedidos con las mismas facturas que se traban, la dirección del
  * destinatario distinta de la regla de la primitiva, editar o borrar, ver lo de otra empresa y una reversión que descarta datos.
@@ -22,7 +22,7 @@ vi.setConfig({ testTimeout: 180_000 });
 const sha = (t: string): string => createHash("sha256").update(t).digest("hex");
 const token = (): string => randomBytes(16).toString("hex");
 
-describe.skipIf(base === null)("migración 0193: pedidos de pago (SQL directo)", () => {
+describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)", () => {
   let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
   let dueno: pg.Client;
   let m: Mundo;
@@ -495,8 +495,8 @@ describe.skipIf(base === null)("migración 0193: pedidos de pago (SQL directo)",
   });
 
   describe("reversión", () => {
-    const REVERSION = "reversiones/0193_revertir_pedidos_de_pago.sql";
-    const MIGRACION = "0193_pedidos_de_pago.sql";
+    const REVERSION = "reversiones/0196_revertir_pedidos_de_pago.sql";
+    const MIGRACION = "0196_pedidos_de_pago.sql";
     const TABLAS = [
       "destinatario_de_pedidos",
       "pedido_de_pago",

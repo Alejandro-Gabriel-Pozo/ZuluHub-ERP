@@ -56,7 +56,7 @@ export type AdjuntoNuevo = Readonly<{
   registradoPor: PersonaId;
 }>;
 
-/** Cuántos adjuntos vigentes admite un objetivo (los mismos 10 del disparador de 0192; una prueba de integración los compara). */
+/** Cuántos adjuntos vigentes admite un objetivo (los mismos 10 del disparador de 0195; una prueba de integración los compara). */
 export const TOPE_DE_ADJUNTOS_VIGENTES = 10;
 
 export type ResultadoDeConfirmar =
@@ -64,7 +64,7 @@ export type ResultadoDeConfirmar =
   | Readonly<{ estado: "TOPE" }>;
 
 /**
- * Los adjuntos (0192), de solo inserción. Confirmar es idempotente por la única `(empresa, subida)`: `confirmar` toma el MISMO bloqueo por objetivo que el disparador de la base, vuelve a mirar si la subida ya tiene su adjunto
+ * Los adjuntos (0195), de solo inserción. Confirmar es idempotente por la única `(empresa, subida)`: `confirmar` toma el MISMO bloqueo por objetivo que el disparador de la base, vuelve a mirar si la subida ya tiene su adjunto
  * y recién ahí inserta (con `ON CONFLICT DO NOTHING` como red: devuelve `null` si otro ya lo hizo). Así dos confirmaciones a la vez de la misma subida dejan UN adjunto y la perdedora ve el existente, sin savepoints ni un error
  * de tope aunque el objetivo ya esté lleno. Anular es una fila espejo con la clave y los datos del original.
  */
@@ -91,7 +91,7 @@ export interface RepositorioDeAdjuntos {
   vigentesDe(empresa: EmpresaId, objetivo: ObjetivoDeAdjunto): Promise<readonly AdjuntoGuardado[]>;
 }
 
-/** El mismo texto que arma el disparador de la base para serializar las altas de un objetivo (`archivo_adjunto_validar_alta`, 0192). */
+/** El mismo texto que arma el disparador de la base para serializar las altas de un objetivo (`archivo_adjunto_validar_alta`, 0195). */
 const textoDelBloqueo = (empresa: string, objetivo: ObjetivoDeAdjunto): string =>
   `${empresa}:${objetivo.id}`;
 

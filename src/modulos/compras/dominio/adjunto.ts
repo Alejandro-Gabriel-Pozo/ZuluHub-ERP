@@ -7,12 +7,12 @@ import {
 } from "../../../puertos/almacen-de-archivos";
 
 /**
- * Los adjuntos de Compras (0192): archivos de una factura o comprobantes de un pago, guardados en el almacén (R2); la base solo guarda sus metadatos. Reglas puras, sin reloj ni azar:
+ * Los adjuntos de Compras (0195): archivos de una factura o comprobantes de un pago, guardados en el almacén (R2); la base solo guarda sus metadatos. Reglas puras, sin reloj ni azar:
  *  · TIPO: PDF, JPG o PNG (lista de permitidos; decisión del dueño 16/12/2026, supuesto de Padre: el iPhone entrega JPG si el campo lo pide).
  *  · TAMAÑO: de 1 byte a 10 MB por archivo (decisión del dueño P4 = B); el tope de 10 adjuntos vigentes por factura o pago lo impone la base bajo bloqueo.
  *  · HUELLA: SHA-256 en hexadecimal, que el navegador declara al pedir la subida y el servidor VERIFICA leyendo lo guardado (no se confía en el almacén).
  *  · NOMBRE: es un dato para mostrar, no un motivo para rechazar la subida. Los nombres reales de un teléfono o de una Mac traen guiones bajos, paréntesis, tildes y espacios Unicode raros
- *    («Captura de pantalla … a las 10.30.45.png» lleva un espacio fino): se normaliza en UN solo lugar, acá (SUPUESTO declarado, 16/12/2026, sin texto nuevo).
+ *    («Captura de pantalla … a las 10.30.45.png» lleva un espacio fino): se normaliza en UN solo lugar, acá (SUPUESTO (DEC-COM-193), sin texto nuevo).
  */
 export type TipoDeArchivo = (typeof TIPOS_DE_CONTENIDO_PERMITIDOS)[number];
 

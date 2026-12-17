@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-193",
+  "fecha": "2026-12-16",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Se admiten PDF, JPG y PNG y hasta 10 adjuntos vigentes por factura o pago; el nombre del archivo se normaliza para mostrar y nunca rechaza la subida.",
+  "que_cambia": "Un archivo de otro tipo no se sube; el undécimo se rechaza hasta anular uno. Un nombre con guion bajo se muestra con espacio. SUPUESTO de Padre, revertible.",
+  "donde": "Padre 16/12/2026 respondió mis preguntas 2 y 3; src/modulos/compras/dominio/adjunto.ts y migración 0195"
+}

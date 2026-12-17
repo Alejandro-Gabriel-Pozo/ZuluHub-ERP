@@ -1,7 +1,7 @@
--- 0192_adjuntos_de_compras (adjuntos de facturas y de comprobantes de pago de Compras; revisión de Padre pendiente). ADITIVA: dos tablas nuevas, ninguna columna ni función existente se toca.
+-- 0195_adjuntos_de_compras (adjuntos de facturas y de comprobantes de pago de Compras; revisión de Padre pendiente). ADITIVA: dos tablas nuevas, ninguna columna ni función existente se toca.
 -- Archivos (factura o comprobante de pago) guardados en R2: acá solo los METADATOS. El archivo vive en el bucket; la base dice cuál es y de quién.
 --  * Solo inserción: nada se borra ni se edita. Un adjunto se ANULA con una fila espejo (anula_a + motivo), como pago_a_proveedor (0133).
---  * Tope por archivo: 10 MB (CHECK, decisión del dueño P4=B). Nombre del archivo: 140 caracteres, lista de permitidos de `texto_de_catalogo_valido`. Tope por objetivo: 10 adjuntos VIVOS (SUPUESTO, ver pregunta 2), impuesto por trigger bajo bloqueo asesor.
+--  * Tope por archivo: 10 MB (CHECK, decisión del dueño P4=B). Nombre del archivo: 140 caracteres, lista de permitidos de `texto_de_catalogo_valido`. Tope por objetivo: 10 adjuntos VIVOS (SUPUESTO (DEC-COM-193)), impuesto por trigger bajo bloqueo asesor.
 --  * Idempotencia: subida_de_archivo (empresa, clave) única; archivo_adjunto.subida_id única => confirmar dos veces la misma subida no duplica.
 --  * Aislamiento: empresa_id en todo; FK compuestas; RLS activa y forzada; solo SELECT/INSERT por columna a pedernal_app; sin DELETE/TRUNCATE (triggers).
 --  * UUID v7 (regla 13/12/2026). Persona = la del contexto firmado. Auditoría: la escribe el caso de uso en la misma transacción.
@@ -15,7 +15,7 @@ BEGIN
     RAISE EXCEPTION 'los adjuntos requieren 0001, 0007, 0025, 0129 y 0133 aplicadas antes' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.subida_de_archivo') IS NOT NULL OR to_regclass('public.archivo_adjunto') IS NOT NULL THEN
-    RAISE EXCEPTION 'los adjuntos nacen en 0192: alguna de sus tablas ya existe' USING ERRCODE = '55000';
+    RAISE EXCEPTION 'los adjuntos nacen en 0195: alguna de sus tablas ya existe' USING ERRCODE = '55000';
   END IF;
 END
 $$;
@@ -146,5 +146,5 @@ CREATE POLICY adjunto_app_leer ON archivo_adjunto FOR SELECT TO pedernal_app USI
 CREATE POLICY adjunto_app_alta ON archivo_adjunto FOR INSERT TO pedernal_app
   WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id) AND registrado_por IS NOT DISTINCT FROM (SELECT app_persona_id()));
 
--- REVERSIÓN (script aparte, migraciones/reversiones/0192_revertir_adjuntos_de_compras.sql, mismo molde que 0191): FRENA (55000) si alguna tabla tiene filas
--- (son comprobantes de plata y no se descartan sin decisión del dueño); sin CASCADE; borra solo la fila 0192 de `migracion`. NOTA: los objetos en R2 NO los toca ninguna migración.
+-- REVERSIÓN (script aparte, migraciones/reversiones/0195_revertir_adjuntos_de_compras.sql, mismo molde que 0191): FRENA (55000) si alguna tabla tiene filas
+-- (son comprobantes de plata y no se descartan sin decisión del dueño); sin CASCADE; borra solo la fila 0195 de `migracion`. NOTA: los objetos en R2 NO los toca ninguna migración.

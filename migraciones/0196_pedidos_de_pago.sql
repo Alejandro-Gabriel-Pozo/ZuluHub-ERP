@@ -1,6 +1,6 @@
--- 0193_pedidos_de_pago: el PEDIDO DE PAGO a Administración Central por correo (Compras; tramo 2 del circuito de pagos a proveedores). Decisiones del dueño del 12 al 16/12/2026: Administración Central paga
+-- 0196_pedidos_de_pago: el PEDIDO DE PAGO a Administración Central por correo (Compras; tramo 2 del circuito de pagos a proveedores). Decisiones del dueño del 12 al 16/12/2026: Administración Central paga
 -- TODO lo que va por transferencia; ENVIAR el pedido es aprobarlo (no hay paso de aprobación); el correo con los archivos de las facturas se mantiene.
--- ADITIVA: cinco tablas nuevas, ninguna columna ni función existente se toca. Reversión aparte (`migraciones/reversiones/0193_revertir_pedidos_de_pago.sql`; FRENA con filas).
+-- ADITIVA: cinco tablas nuevas, ninguna columna ni función existente se toca. Reversión aparte (`migraciones/reversiones/0196_revertir_pedidos_de_pago.sql`; FRENA con filas).
 --  * Solo inserción en las cinco; anular un pedido es una fila ESPEJO (no «des-envía» el mail). INSERT por columna, RLS activa y forzada, nadie recibe UPDATE, DELETE ni TRUNCATE.
 --  * El importe de cada línea es lo PEDIDO (una foto), no el saldo: el saldo vive en el libro (0092) y lo lee el caso de uso bajo el bloqueo por factura. La base garantiza que el total del pedido es la suma
 --    de sus líneas y que un original tiene al menos una (disparador diferido).
@@ -8,18 +8,18 @@
 --  * La dirección del destinatario repite la regla de la primitiva de correo de contacto (`emailDeContactoDesdeTexto`, como `sucursal_correo_ck` de 0019); una prueba compara la base con la primitiva.
 --  * SUPUESTO: moneda ARS (como 0133). `token_de_respuesta` es un secreto portador (la dirección de respuesta del pedido): único en TODA la base porque la recepción lo busca sin contexto de empresa.
 --  * UUID v7 en las tablas con `id` (regla desde 0180). Persona = la del contexto firmado. La auditoría la escribe el caso de uso en la misma transacción.
--- DEPENDE de 0001, 0007, 0025, 0037 (`comprobante_de_proveedor`), 0129, 0133 y 0192; se comprueba al empezar.
+-- DEPENDE de 0001, 0007, 0025, 0037 (`comprobante_de_proveedor`), 0129, 0133 y 0195; se comprueba al empezar.
 DO $$
 BEGIN
   IF to_regclass('public.archivo_adjunto') IS NULL OR to_regclass('public.pago_a_proveedor') IS NULL OR to_regclass('public.comprobante_de_proveedor') IS NULL
      OR to_regprocedure('public.app_persona_id()') IS NULL OR to_regprocedure('public.app_empresa_id()') IS NULL
      OR to_regprocedure('public.solo_insercion()') IS NULL OR to_regprocedure('public.empresa_operable(uuid)') IS NULL
      OR to_regprocedure('public.texto_de_catalogo_valido(text, integer)') IS NULL THEN
-    RAISE EXCEPTION 'los pedidos de pago requieren 0001, 0007, 0025, 0037, 0129, 0133 y 0192 aplicadas antes' USING ERRCODE = '55000';
+    RAISE EXCEPTION 'los pedidos de pago requieren 0001, 0007, 0025, 0037, 0129, 0133 y 0195 aplicadas antes' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.pedido_de_pago') IS NOT NULL OR to_regclass('public.destinatario_de_pedidos') IS NOT NULL
      OR to_regclass('public.pedido_de_pago_factura') IS NOT NULL OR to_regclass('public.pedido_de_pago_archivo') IS NOT NULL OR to_regclass('public.envio_de_pedido') IS NOT NULL THEN
-    RAISE EXCEPTION 'los pedidos de pago nacen en 0193: alguna de sus tablas ya existe' USING ERRCODE = '55000';
+    RAISE EXCEPTION 'los pedidos de pago nacen en 0196: alguna de sus tablas ya existe' USING ERRCODE = '55000';
   END IF;
 END
 $$;
