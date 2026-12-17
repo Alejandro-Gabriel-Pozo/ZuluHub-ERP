@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   armarMensajeDelPedido,
   etiquetaDelPedido,
+  nombreDelTipoDeComprobante,
   type DatosDelMensaje,
 } from "./mensaje-del-pedido";
 
@@ -143,5 +144,14 @@ describe("el correo del pedido de pago", () => {
         facturas: [{ ...(BASE.facturas[0] as (typeof BASE.facturas)[number]), importe: "1e3" }],
       }),
     ).toThrow(RangeError);
+  });
+
+  it("el nombre del tipo: factura y nota de débito con su letra; lo desconocido, «Comprobante»", () => {
+    expect(nombreDelTipoDeComprobante("FACTURA_A")).toBe("Factura A");
+    expect(nombreDelTipoDeComprobante("FACTURA_C")).toBe("Factura C");
+    expect(nombreDelTipoDeComprobante("NOTA_DEBITO_B")).toBe("Nota de débito B");
+    expect(nombreDelTipoDeComprobante("NOTA_CREDITO_A")).toBe("Comprobante");
+    expect(nombreDelTipoDeComprobante("FACTURA_D")).toBe("Comprobante");
+    expect(nombreDelTipoDeComprobante(null)).toBe("Comprobante");
   });
 });

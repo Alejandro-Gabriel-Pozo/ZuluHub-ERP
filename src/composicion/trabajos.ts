@@ -12,6 +12,10 @@ import {
   crearManejadorDeValidarComprobante,
   type ProveedorDeEmision,
 } from "../modulos/fiscal/publico";
+import {
+  TRABAJO_ENVIAR_PEDIDO_DE_PAGO,
+  crearManejadorDeEnviarPedidoDePago,
+} from "../modulos/compras/publico";
 import { empresaId, type EmpresaId } from "../primitivas/identificadores/marca";
 import { ok } from "../primitivas/resultado/resultado";
 import {
@@ -182,6 +186,17 @@ export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabaj
         transacciones: conexiones.transaccionesDeTrabajos(),
         manejadores: new Map([
           [TRABAJO_ENVIAR_INVITACION, manejadorDeInvitaciones],
+          [
+            TRABAJO_ENVIAR_PEDIDO_DE_PAGO,
+            diferido(() =>
+              crearManejadorDeEnviarPedidoDePago({
+                transacciones: conexiones.transaccionesDeApp(),
+                correo: conexiones.correo(),
+                // El almacén se arma la primera vez que un pedido lleva archivos (las variables `PEDERNAL_R2_*` se piden entonces).
+                almacen: { leer: (pedido) => conexiones.almacenDeArchivos().leer(pedido) },
+              }),
+            ),
+          ],
           [
             TRABAJO_VALIDAR_COMPROBANTE,
             diferido(() => crearManejadorDeValidarComprobante(dependenciasDeFacturacion())),

@@ -31,6 +31,16 @@ export type DatosDelMensaje = Readonly<{
 
 export type MensajeDelPedido = Readonly<{ asunto: string; texto: string }>;
 
+/**
+ * El nombre del tipo de comprobante como se lee en el correo: «Factura A», «Nota de débito B». Un tipo que no figura (o `null`: comprobantes viejos sin tipo) se dice «Comprobante»; los pedidos solo llevan facturas y
+ * notas de débito (una nota de crédito no se pide: lo rechaza el caso de uso).
+ */
+export function nombreDelTipoDeComprobante(tipo: string | null): string {
+  const m = /^(FACTURA|NOTA_DEBITO)_([ABC])$/.exec(tipo ?? "");
+  if (m === null) return "Comprobante";
+  return `${m[1] === "FACTURA" ? "Factura" : "Nota de débito"} ${m[2] ?? ""}`;
+}
+
 /** `PP-000123`: el número que ve la gente. */
 export const etiquetaDelPedido = (numero: number): string =>
   `PP-${String(numero).padStart(6, "0")}`;
