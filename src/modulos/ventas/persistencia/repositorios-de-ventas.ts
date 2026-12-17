@@ -41,6 +41,8 @@ export type RepositoriosDeVentas = Readonly<{
   ticketAnuladoDeLaCobranza: (empresa: EmpresaId, cobranza: string) => Promise<boolean | null>;
   /** C2: los comprobantes con que se facturó el ticket de una cobranza (`TxDeCaja.facturacionDeLaCobranza` los pregunta a fiscal por la composición). Solo lectura. */
   comprobantesDeLaCobranza: (empresa: EmpresaId, cobranza: string) => Promise<readonly string[]>;
+  /** C1: el ticket de una cobranza (para sumar lo aplicado a la cuenta del cliente por sus notas de crédito). Solo lectura. */
+  ticketDeLaCobranza: (empresa: EmpresaId, cobranza: string) => Promise<string | null>;
   documentos: RepositorioDeDocumentos;
   lecturasDeVentas: LecturasDeVentas;
   /** CC-5: el número, la sucursal y el canal de un ticket para mostrarlo como origen de un movimiento de la cuenta corriente. */
@@ -68,6 +70,7 @@ export function crearRepositoriosDeVentas(db: {
       tickets.ticketAnuladoDeLaCobranza(empresa, cobranza),
     comprobantesDeLaCobranza: (empresa, cobranza) =>
       tickets.comprobantesDeLaCobranza(empresa, cobranza),
+    ticketDeLaCobranza: (empresa, cobranza) => tickets.ticketDeLaCobranza(empresa, cobranza),
     documentos: crearRepositorioDeDocumentos(conexion),
     lecturasDeVentas: crearRepositorioDeLecturas(conexion),
     ticketsParaCuentas: crearLecturaDeTicketsParaCuentas(conexion),
