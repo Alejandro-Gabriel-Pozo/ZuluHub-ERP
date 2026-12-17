@@ -67,10 +67,13 @@ describe.skipIf(base === null)("un solo medio de pago por tipo: caso de uso y ba
   it("cada tipo único admite un solo medio: otro nombre da TIPO_DE_MEDIO_YA_EXISTE y no escribe ni audita", async () => {
     const m = await mundo();
     for (const tipo of TIPOS_UNICOS) {
-      const primero = await casos().crearMedioDePago(m.ctx(), { tipo, nombre: "Principal" });
+      const primero = await casos().crearMedioDePago(m.ctx(), {
+        tipo,
+        nombre: `Principal ${tipo}`,
+      });
       expect(primero.ok, tipo).toBe(true);
       const auditoriasAntes = await creados(m.empresa);
-      for (const nombre of ["Otro nombre", null]) {
+      for (const nombre of [`Otro ${tipo}`, null]) {
         expect(
           await casos().crearMedioDePago(m.ctx(), { tipo, nombre }),
           `${tipo} ${nombre}`,
@@ -200,7 +203,7 @@ describe.skipIf(base === null)("un solo medio de pago por tipo: caso de uso y ba
     const m = await mundo();
     for (const tipo of TIPOS_UNICOS) {
       await dueno.query(
-        "insert into medio_de_pago (empresa_id, tipo, nombre) values ($1, $2, 'Uno')",
+        "insert into medio_de_pago (empresa_id, tipo, nombre) values ($1, $2, 'Uno ' || $2)",
         [m.empresa, tipo],
       );
     }
@@ -210,10 +213,10 @@ describe.skipIf(base === null)("un solo medio de pago por tipo: caso de uso y ba
     );
     for (const tipo of TIPOS_UNICOS) {
       await expect(
-        dueno.query("insert into medio_de_pago (empresa_id, tipo, nombre) values ($1, $2, 'Dos')", [
-          m.empresa,
-          tipo,
-        ]),
+        dueno.query(
+          "insert into medio_de_pago (empresa_id, tipo, nombre) values ($1, $2, 'Dos ' || $2)",
+          [m.empresa, tipo],
+        ),
         tipo,
       ).rejects.toMatchObject({ code: "23505", constraint: "medio_de_pago_tipo_unico_uk" });
     }
