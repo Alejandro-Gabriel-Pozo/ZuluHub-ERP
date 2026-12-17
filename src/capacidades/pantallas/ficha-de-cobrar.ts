@@ -80,6 +80,12 @@ const DE_LA_EXISTENCIA_NEGATIVA: FuenteDeTexto = {
   donde:
     "Pedernal-docs, informe-2 de Usuario 0 (hallazgo C-03); DEC-STK-011; el texto «Va a quedar en negativo. ¿Confirmás?» ya estaba aprobado en E5 (D125, stock.error.control_avisa)",
 };
+const DE_LA_COBERTURA: FuenteDeTexto = {
+  decidio:
+    "el dueño, 17/12/2026 (respuesta a la decisión B2: «Sí a las dos», avisos de un insumo sin artículo ni receta); la redacción la aceptó Padre el 17/12/2026 (delegación, fila 173); DEC-STK-026",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-12.md (respuesta del dueño del 17/12/2026, relevada por Padre); DEC-STK-026",
+};
 const USO = "apps/web/ui/plantillas/cobrar/";
 
 export const FICHA_DE_COBRAR = {
@@ -212,6 +218,12 @@ export const FICHA_DE_COBRAR = {
     "ventas.cobro.volver_al_cobro": {
       usos: ["botón del resultado de un rechazo"],
       fuente: DE_LA_MAQUETA,
+    },
+    "stock.cobertura.al_vender": {
+      usos: [
+        "aviso del resultado del cobro (mostrador y mesa) con los insumos de opciones que la venta llevó sin artículo ni receta: no descontaron nada; solo para gerente y administrador (stock.ver_cobertura_de_consumo; DEC-STK-027)",
+      ],
+      fuente: DE_LA_COBERTURA,
     },
     "stock.error.control_avisa": {
       usos: [

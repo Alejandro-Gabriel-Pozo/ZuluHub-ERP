@@ -8,6 +8,11 @@ import {
   type ConsumoParaLaPantalla,
   type DependenciasDeConsumoWeb,
 } from "../../../src/composicion/consumo-web";
+import { texto } from "../../../src/capacidades/vocabulario/vocabulario";
+import {
+  insumosSinCoberturaAlCargar,
+  type DependenciasDelAvisoAlCargar,
+} from "../../../src/composicion/cobertura-de-consumo-web";
 import { leerLasLineasDeConsumo } from "../../../src/composicion/entradas-de-consumo";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { rutaDeLasOpciones, rutaDelConsumo } from "../ui/plantillas/catalogo/modelo-de-opciones";
@@ -22,10 +27,14 @@ import { dependenciasDeSesion } from "./sesion";
  * de las opciones que se vieron los liga la página (`bind`, cifrados): el navegador no puede nombrar otra opción. Si algo sale mal se vuelve a pedir la pantalla (`revalidatePath`).
  */
 
+// El aviso «no descuenta stock al vender» (DEC-STK-026): lo decide la consulta de stock con el permiso `stock.ver_cobertura_de_consumo` de quien guarda, o sea gerente y administrador (DEC-STK-027); no cambia el guardado.
+const avisoDeCobertura: DependenciasDelAvisoAlCargar = { consultas: web.consultasDeStock };
+
 const dependencias: DependenciasDeConsumoWeb = {
   casosDeUso: web.casosDeUsoDeCatalogo,
   consultas: web.consultasDeCatalogo,
   respuesta: dependenciasDeSesion.respuesta,
+  avisoDeCobertura,
 };
 
 /** Lo que consume cada opción de un grupo, con el contexto que ya resolvió la página. */
@@ -63,5 +72,30 @@ export async function guardarElConsumo(
   revalidatePath(rutaDelConsumo(ligado.productoId, ligado.grupoId));
   if (!respuesta.ok) return { error: respuesta.error };
   revalidatePath(rutaDeLasOpciones(respuesta.dato.productoId));
+  // Con insumos sin artículo ni receta se vuelve a la MISMA pantalla con el aviso (DEC-STK-026): el guardado ya está hecho y, si se fuera a las opciones, nadie lo vería. El aviso lo arma la página
+  // recalculando con lo guardado: la dirección solo lleva la marca, nunca el texto.
+  if (respuesta.dato.sinCobertura.length > 0) {
+    redirect(`${rutaDelConsumo(ligado.productoId, ligado.grupoId)}${MARCA_DE_COBERTURA}`);
+  }
   redirect(rutaDeLasOpciones(respuesta.dato.productoId));
+}
+
+/** La marca de la dirección que pide mostrar el aviso de cobertura tras guardar. */
+export const MARCA_DE_COBERTURA = "?sinCobertura=1";
+export const PARAMETRO_DE_COBERTURA = "sinCobertura";
+
+/**
+ * El aviso «no descuenta stock al vender» de lo que ya está guardado en el grupo: los insumos de sus opciones que no tienen artículo ni receta, con el nombre que la pantalla ya muestra. `null` si
+ * no hay nada que avisar o no se puede leer (quien guarda sin permiso para leerlo): es solo una ayuda.
+ */
+export async function cargarElAvisoDeCobertura(
+  contexto: ContextoOperativo,
+  consumo: ConsumoParaLaPantalla,
+): Promise<string | null> {
+  const ids = consumo.opciones.flatMap((o) => o.lineas.map((l) => l.insumoId));
+  const nombres = new Map(consumo.insumos.map((i) => [i.id, i.nombre] as const));
+  const sin = await insumosSinCoberturaAlCargar(avisoDeCobertura, contexto, ids, nombres);
+  return sin.length === 0
+    ? null
+    : texto({}, "stock.cobertura.al_cargar", { insumos: sin.join(", ") });
 }
