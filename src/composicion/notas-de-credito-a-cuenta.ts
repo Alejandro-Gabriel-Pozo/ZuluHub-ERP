@@ -1,13 +1,13 @@
 import { aplicarNotaDeCreditoEnTx } from "../modulos/cuenta_corriente/publico";
 import { devueltoConRespaldoDeLaCobranza } from "../modulos/caja/publico";
-import { facturacionDeComprobantes } from "../modulos/fiscal/publico";
-import type { ContextoOperativo } from "../contexto/contexto";
+import { contextoDeSistema, facturacionDeComprobantes } from "../modulos/fiscal/publico";
 import { importeCero } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import { empresaId as aEmpresaId, type EmpresaId } from "../primitivas/identificadores/marca";
 import { err, ok } from "../primitivas/resultado/resultado";
 import type { ManejadorDeTrabajo } from "../puertos/cola-de-trabajos";
 import type { Conexiones } from "./conexiones";
+import { contextoDeTrabajoDeUnaPersona } from "./contextos";
 import { tipoDeFalla } from "./tipo-de-falla";
 
 /**
@@ -42,7 +42,7 @@ export async function encolarNotasDeCredito(
     try {
       const r = await conexiones
         .transaccionesDeApp()
-        .ejecutar({ contexto: contextoDeSistemaDe(empresa, ahora) }, async (tx) => {
+        .ejecutar({ contexto: contextoDeSistema(empresa, ahora) }, async (tx) => {
           const ids = await tx.lecturasDeNotasDeCredito.autorizadasDesde(
             empresa,
             CORTE_DE_NOTAS_DE_CREDITO,
@@ -77,14 +77,6 @@ export async function encolarNotasDeCredito(
   return { encoladas };
 }
 
-const contextoDeSistemaDe = (empresaId: EmpresaId, ahora: Date): ContextoOperativo => ({
-  tipo: "OPERATIVO",
-  empresaId,
-  personaId: null,
-  marcaDeEntrada: null,
-  ahora,
-});
-
 const PENDIENTES = new Set(["PENDIENTE", "EN_VALIDACION", "INCIERTO", "CONFLICTO"]);
 
 /**
@@ -102,7 +94,7 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
     const empresaDelTrabajo = aEmpresaId(empresa);
     const lectura = await conexiones
       .transaccionesDeApp()
-      .ejecutar({ contexto: contextoDeSistemaDe(empresaDelTrabajo, ahora) }, async (tx) =>
+      .ejecutar({ contexto: contextoDeSistema(empresaDelTrabajo, ahora) }, async (tx) =>
         ok(await tx.lecturasDeNotasDeCredito.deLaNota(empresaDelTrabajo, comprobante)),
       );
     if (!lectura.ok) return { tipo: "ERROR", error: lectura.error.tipo, definitivo: false };
@@ -115,13 +107,11 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
       return { tipo: "ERROR", error: "NOTA_TODAVIA_NO_AUTORIZADA", definitivo: false };
     }
 
-    const contexto: ContextoOperativo = {
-      tipo: "OPERATIVO",
+    const contexto = contextoDeTrabajoDeUnaPersona({
       empresaId: empresaDelTrabajo,
       personaId: nota.emitidaPor,
-      marcaDeEntrada: null,
       ahora,
-    };
+    });
     const aplicada = await conexiones.transaccionesDeApp().ejecutar({ contexto }, async (tx) => {
       // Falla cerrado: quien emitió la nota tiene que seguir siendo miembro ACTIVO de la empresa; no se inventa un actor.
       const miembro = await tx.membresias.obtener(empresaDelTrabajo, nota.emitidaPor);
