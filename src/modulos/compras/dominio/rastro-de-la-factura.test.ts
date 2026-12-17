@@ -41,7 +41,7 @@ describe("el rastro de una factura", () => {
       persona: "p-8",
     });
     const correo = r.find((h) => h.tipo === "CORREO_DEL_PEDIDO");
-    expect(correo).toEqual({
+    expect(correo).toStrictEqual({
       tipo: "CORREO_DEL_PEDIDO",
       cuando: DIA(11).toISOString(),
       numeroDelPedido: 7,
@@ -61,6 +61,14 @@ describe("el rastro de una factura", () => {
       "PEDIDO_DE_PAGO",
       "CONCILIACION",
     ]);
+    expect(r).toStrictEqual([
+      { tipo: "PEDIDO_ANULADO", cuando: DIA(15).toISOString(), numeroDelPedido: 7 },
+      { tipo: "CONCILIACION_ANULADA", cuando: DIA(14).toISOString() },
+      { tipo: "PAGO_ANULADO", cuando: DIA(13).toISOString() },
+      { tipo: "PAGO_DECLARADO", cuando: DIA(12).toISOString(), fechaDePago: "2026-12-12" },
+      { tipo: "PEDIDO_DE_PAGO", cuando: DIA(10).toISOString(), numeroDelPedido: 7 },
+      { tipo: "CONCILIACION", cuando: DIA(8).toISOString() },
+    ]);
     const clavesVistas = new Set(r.flatMap((h) => Object.keys(h)));
     expect([...clavesVistas].sort()).toEqual(["cuando", "fechaDePago", "numeroDelPedido", "tipo"]);
     for (const prohibida of ["persona", "resultadoDelCorreo", "intentoDelCorreo"]) {
@@ -78,6 +86,41 @@ describe("el rastro de una factura", () => {
     expect(armarElRastro(iguales, "COMPLETA").map((h) => h.tipo)).toEqual([
       "PAGO_DECLARADO",
       "CONCILIACION",
+    ]);
+  });
+
+  it("aunque un hecho permitido al empleado traiga datos de correo, la vista del empleado los saca (el filtro no depende de qué tipos traen qué)", () => {
+    const raro: readonly HechoLeido[] = [
+      {
+        tipo: "PEDIDO_DE_PAGO",
+        cuando: DIA(3),
+        persona: "p-9",
+        numeroDelPedido: 4,
+        resultadoDelCorreo: "FALLO_DEFINITIVO",
+        intentoDelCorreo: 2,
+      },
+    ];
+    expect(armarElRastro(raro, "DEL_EMPLEADO")).toStrictEqual([
+      { tipo: "PEDIDO_DE_PAGO", cuando: DIA(3).toISOString(), numeroDelPedido: 4 },
+    ]);
+    expect(armarElRastro(raro, "COMPLETA")).toStrictEqual([
+      {
+        tipo: "PEDIDO_DE_PAGO",
+        cuando: DIA(3).toISOString(),
+        persona: "p-9",
+        numeroDelPedido: 4,
+        resultadoDelCorreo: "FALLO_DEFINITIVO",
+        intentoDelCorreo: 2,
+      },
+    ]);
+    // Solo el resultado o solo el intento: cada dato se copia por separado.
+    const soloIntento: readonly HechoLeido[] = [
+      { tipo: "CORREO_DEL_PEDIDO", cuando: DIA(2), persona: null, intentoDelCorreo: 3 },
+      { tipo: "CORREO_DEL_PEDIDO", cuando: DIA(1), persona: null, resultadoDelCorreo: "ENVIADO" },
+    ];
+    expect(armarElRastro(soloIntento, "COMPLETA")).toStrictEqual([
+      { tipo: "CORREO_DEL_PEDIDO", cuando: DIA(2).toISOString(), intentoDelCorreo: 3 },
+      { tipo: "CORREO_DEL_PEDIDO", cuando: DIA(1).toISOString(), resultadoDelCorreo: "ENVIADO" },
     ]);
   });
 });
