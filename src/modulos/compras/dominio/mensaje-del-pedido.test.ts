@@ -68,7 +68,7 @@ describe("el correo del pedido de pago", () => {
         "",
         "Nota: Pagar esta semana",
         "",
-        "Archivos adjuntos: Factura 4512.pdf",
+        "Factura 4512.pdf",
         "",
         "Pedido PP-000123. Al pagar, respondé este correo con el comprobante de la transferencia y, si hubo, los certificados de retención.",
         "",
@@ -88,7 +88,6 @@ describe("el correo del pedido de pago", () => {
     });
     expect(m.asunto).toBe("Pedido de pago · Panadería · Hostería A");
     expect(m.texto).not.toContain("Nota:");
-    expect(m.texto).not.toContain("Archivos adjuntos");
     expect(m.texto).not.toContain("CUIT");
     expect(m.texto).toContain("Se pide pagar por transferencia estas facturas de Panadería:");
   });
@@ -112,7 +111,10 @@ describe("el correo del pedido de pago", () => {
       ],
     });
     expect(m.asunto).toBe("Pedido de pago · Frigorífico del Sur · Norte y Sur");
-    expect(m.texto).toContain("Factura C sin número · sin fecha · $ 10,00");
+    // Sin número ni fecha: la línea omite esos pedazos (cero palabras nuevas).
+    expect(m.texto).toContain("\nFactura C · $ 10,00\n");
+    expect(m.texto).not.toContain("sin número");
+    expect(m.texto).not.toContain("sin fecha");
   });
 
   it("un porcentaje con decimales conserva la coma; los saltos de línea del nombre no rompen el texto", () => {

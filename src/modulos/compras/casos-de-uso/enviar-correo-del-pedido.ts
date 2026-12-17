@@ -59,7 +59,8 @@ const MOTIVO_ANULADO = "El pedido se anuló antes de enviarse";
 const MOTIVO_DEFINITIVO = "El proveedor de correo no pudo enviarlo";
 const MOTIVO_REINTENTABLE = "El envío falló y se reintenta";
 const MOTIVO_DE_ARCHIVOS = "No se pudieron leer los archivos del pedido";
-const SIN_SUCURSAL = "Sin sucursal";
+/** Lo que se lee cuando una factura no tiene sucursal (va a la administración central): la palabra ya aprobada, sin textos nuevos. */
+const SIN_SUCURSAL = "Administración";
 
 const falloDefinitivo = (error: string): ResultadoDeManejador => ({
   tipo: "ERROR",

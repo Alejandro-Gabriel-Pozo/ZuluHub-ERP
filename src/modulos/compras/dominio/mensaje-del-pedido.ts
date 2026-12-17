@@ -61,27 +61,33 @@ const enumeracion = (partes: readonly string[]): string => {
   return `${partes.slice(0, -1).join(", ")} y ${partes[partes.length - 1] ?? ""}`;
 };
 
-const fechaCorta = (aaaaMmDd: string | null): string => {
-  if (aaaaMmDd === null) return "sin fecha";
+const fechaCorta = (aaaaMmDd: string | null): string | null => {
+  if (aaaaMmDd === null) return null;
   const [a = "", m = "", d = ""] = aaaaMmDd.split("-");
   return `${d}/${m}/${a}`;
 };
 
-const numeroDeFactura = (f: FacturaDelMensaje): string =>
+/** El número de la factura, o nada si no lo trae (la línea omite ese pedazo: cero palabras nuevas). */
+const numeroDeFactura = (f: FacturaDelMensaje): string | null =>
   f.puntoDeVenta === null || f.numero === null
-    ? "sin número"
+    ? null
     : `${String(f.puntoDeVenta).padStart(4, "0")}-${String(f.numero).padStart(8, "0")}`;
 
 const lineaDeFactura = (f: FacturaDelMensaje): string => {
   const reparto =
     f.reparto === null
-      ? ""
-      : ` · repartida ${f.reparto
+      ? null
+      : `repartida ${f.reparto
           .map(
             (r) => `${limpio(r.sucursal)} ${r.porcentaje.replace(/\.00$/, "").replace(".", ",")} %`,
           )
           .join(", ")}`;
-  return `${limpio(f.nombreDelTipo)} ${numeroDeFactura(f)} · ${fechaCorta(f.fecha)}${reparto} · ${dinero(f.importe)}`;
+  const tipoYNumero = [limpio(f.nombreDelTipo), numeroDeFactura(f)]
+    .filter((x): x is string => x !== null)
+    .join(" ");
+  return [tipoYNumero, fechaCorta(f.fecha), reparto, dinero(f.importe)]
+    .filter((x): x is string => x !== null)
+    .join(" · ");
 };
 
 export function armarMensajeDelPedido(d: DatosDelMensaje): MensajeDelPedido {
@@ -100,8 +106,7 @@ export function armarMensajeDelPedido(d: DatosDelMensaje): MensajeDelPedido {
     `Le toca a cada sucursal: ${d.porSucursal.map((p) => `${limpio(p.sucursal)} ${dinero(p.total)}`).join(" · ")}`,
   ];
   if (d.nota !== null) lineas.push("", `Nota: ${limpio(d.nota)}`);
-  if (d.archivos.length > 0)
-    lineas.push("", `Archivos adjuntos: ${d.archivos.map(limpio).join(", ")}`);
+  if (d.archivos.length > 0) lineas.push("", d.archivos.map(limpio).join(", "));
   lineas.push(
     "",
     `Pedido ${etiquetaDelPedido(d.numeroDelPedido)}. Al pagar, respondé este correo con el comprobante de la transferencia y, si hubo, los certificados de retención.`,

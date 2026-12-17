@@ -548,7 +548,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
         ["Factura 4512.pdf", "application/pdf"],
       ]);
       expect(adjuntos[0]?.contenido).toEqual(bytes);
-      expect(correo.enviados()[0]?.mensaje.texto).toContain("Archivos adjuntos: Factura 4512.pdf");
+      expect(correo.enviados()[0]?.mensaje.texto).toContain("\nFactura 4512.pdf\n");
     });
 
     it("un pedido de otra empresa no se manda: el trabajo falla sin enviar", async () => {
