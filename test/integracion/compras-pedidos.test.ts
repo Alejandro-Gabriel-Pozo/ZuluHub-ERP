@@ -399,7 +399,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
     });
     const manejadorCon = (correo: ReturnType<typeof crearCorreoFalso>, extra = {}) =>
       crearManejadorDeEnviarPedidoDePago({
-        transacciones: c.entorno as never,
+        transacciones: c.entorno,
         correo,
         almacen: c.almacen,
         ...extra,
@@ -503,7 +503,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
         },
       };
       const manejador = crearManejadorDeEnviarPedidoDePago({
-        transacciones: c.entorno as never,
+        transacciones: c.entorno,
         correo,
         almacen: c.almacen,
       });
