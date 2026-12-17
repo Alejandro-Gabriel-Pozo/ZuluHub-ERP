@@ -28,6 +28,7 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
   let m: Mundo;
   let otra: Mundo;
   let proveedor: string;
+  let proveedorDeOtra: string;
   let pagoId: string;
   const b = () => propia.base;
   const restriccion = (r: Intento) => (r.ok ? "aceptado" : r.restriccion);
@@ -41,6 +42,7 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
     m = await crearMundo(dueno);
     otra = await crearMundo(dueno);
     proveedor = await proveedorDeBase(dueno, m);
+    proveedorDeOtra = await proveedorDeBase(dueno, otra);
     pagoId = randomUUID();
     await dueno.query("begin");
     await dueno.query(
@@ -67,6 +69,8 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
 
   type PedidoDe = Partial<{
     mundo: Mundo;
+    proveedor: string;
+    nota: string | null;
     destinatario: string;
     total: string;
     token: string | null;
@@ -75,19 +79,22 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
   }>;
   const pedido = (s: SesionDePrueba, d: PedidoDe = {}): Promise<Intento & { id?: string }> => {
     const id = randomUUID();
+    const mundo = d.mundo ?? m;
     return s
       .intentar(
-        `insert into pedido_de_pago (id, empresa_id, destinatario, token_de_respuesta, total, clave_idempotencia, huella, registrado_por)
-         values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
+        `insert into pedido_de_pago (id, empresa_id, proveedor_id, nota, destinatario, token_de_respuesta, total, clave_idempotencia, huella, registrado_por)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) returning id, numero`,
         [
           id,
-          (d.mundo ?? m).empresa,
+          mundo.empresa,
+          d.proveedor ?? (mundo === m ? proveedor : proveedorDeOtra),
+          d.nota === undefined ? null : d.nota,
           d.destinatario ?? "administracion@hotel.test",
           d.token === undefined ? token() : d.token,
           d.total ?? "1000.00",
           d.clave ?? `pedido-${randomUUID()}`,
           sha(id),
-          d.persona ?? (d.mundo ?? m).persona,
+          d.persona ?? mundo.persona,
         ],
       )
       .then((r) => ({ ...r, id }));
@@ -109,13 +116,15 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
     original: string,
     total = "1000.00",
     destinatario = "administracion@hotel.test",
+    proveedorDelEspejo: string = proveedor,
   ): Promise<Intento> =>
     s.intentar(
-      `insert into pedido_de_pago (id, empresa_id, destinatario, total, clave_idempotencia, huella, anula_a, motivo_de_anulacion, registrado_por)
-       values ($1, $2, $3, $4, $5, $6, $7, 'Se pidió por error', $8)`,
+      `insert into pedido_de_pago (id, empresa_id, proveedor_id, destinatario, total, clave_idempotencia, huella, anula_a, motivo_de_anulacion, registrado_por)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, 'Se pidió por error', $9)`,
       [
         randomUUID(),
         m.empresa,
+        proveedorDelEspejo,
         destinatario,
         total,
         `espejo-${randomUUID()}`,
@@ -386,24 +395,29 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
     });
   });
 
-  it("dos pedidos con las mismas facturas en el MISMO orden no se traban: el segundo espera y los dos terminan", async () => {
-    const f1 = await factura();
-    const f2 = await factura();
-    const [primera, segunda] = [f1, f2].sort();
-    await conAppDe(b(), m, async (s1) => {
-      await conAppDe(b(), m, async (s2) => {
-        const p1 = await pedido(s1, { total: "2000.00" });
-        const p2 = await pedido(s2, { total: "2000.00" });
-        acepta(await linea(s1, p1.id as string, 1, primera as string));
-        const espera = linea(s2, p2.id as string, 1, primera as string);
-        expect(await esperarBloqueo(dueno, s2.pid)).toBe(true);
-        acepta(await linea(s1, p1.id as string, 2, segunda as string));
-        expect((await s1.confirmar()).ok).toBe(true);
-        acepta(await espera);
-        acepta(await linea(s2, p2.id as string, 2, segunda as string));
-        expect((await s2.confirmar()).ok).toBe(true);
+  it("dos pedidos con las mismas facturas, en el mismo orden o en el inverso, no se traban: el segundo espera su número y los dos terminan", async () => {
+    for (const inverso of [false, true]) {
+      const f1 = await factura();
+      const f2 = await factura();
+      const [primera, segunda] = [f1, f2].sort() as [string, string];
+      await conAppDe(b(), m, async (s1) => {
+        await conAppDe(b(), m, async (s2) => {
+          const p1 = await pedido(s1, { total: "2000.00" });
+          acepta(p1);
+          acepta(await linea(s1, p1.id as string, 1, primera));
+          // El número de pedido se toma bajo un bloqueo de la empresa que dura hasta el commit: el segundo pedido espera ahí, antes de tocar ninguna factura.
+          const segundo = pedido(s2, { total: "2000.00" });
+          expect(await esperarBloqueo(dueno, s2.pid)).toBe(true);
+          acepta(await linea(s1, p1.id as string, 2, segunda));
+          expect((await s1.confirmar()).ok).toBe(true);
+          const p2 = await segundo;
+          acepta(p2);
+          acepta(await linea(s2, p2.id as string, 1, inverso ? segunda : primera));
+          acepta(await linea(s2, p2.id as string, 2, inverso ? primera : segunda));
+          expect((await s2.confirmar()).ok).toBe(true);
+        });
       });
-    });
+    }
   });
 
   it("destinatario: versiones 1, 2, 3 sin saltos (dos a la vez no pasan), dirección con la regla de la primitiva", async () => {
@@ -492,6 +506,106 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
         () => "frenado",
       ),
     ).toBe("frenado");
+  });
+
+  it("un pedido es de UN proveedor: una factura de otro proveedor no entra, y el espejo repite el proveedor", async () => {
+    const otroProveedor = await proveedorDeBase(dueno, m, "Otro proveedor");
+    const deOtro = await factura(m, otroProveedor);
+    const propia = await factura();
+    await conAppDe(b(), m, async (s) => {
+      const p = await pedido(s);
+      acepta(p);
+      expect(mensaje(await linea(s, p.id as string, 1, deOtro))).toContain(
+        "del proveedor del pedido",
+      );
+      acepta(await linea(s, p.id as string, 1, propia));
+      expect((await s.confirmar()).ok).toBe(true);
+    });
+    await conAppDe(b(), m, async (s) => {
+      const original = await s.intentar(
+        "select id from pedido_de_pago where anula_a is null order by registrado_en desc limit 1",
+      );
+      const id = original.ok ? String(original.rows[0]?.["id"]) : "";
+      expect((await espejo(s, id, "1000.00", "administracion@hotel.test", otroProveedor)).ok).toBe(
+        false,
+      );
+    });
+    // Un proveedor de otra empresa no se puede usar.
+    await conAppDe(b(), m, async (s) => {
+      expect(restriccion(await pedido(s, { proveedor: proveedorDeOtra }))).toBe(
+        "pedido_de_pago_proveedor_fkey",
+      );
+    });
+  });
+
+  it("el número de pedido (PP-000123) lo da la base: 1, 2, 3 por empresa, sin huecos aunque una transacción caiga, y a la vez no se repite", async () => {
+    const numeros = async (mundo: Mundo): Promise<number[]> => {
+      const r = await dueno.query<{ numero: number }>(
+        "select numero from pedido_de_pago where empresa_id = $1 and anula_a is null order by numero",
+        [mundo.empresa],
+      );
+      return r.rows.map((x) => x.numero);
+    };
+    const creado = async (mundo: Mundo, prov: string, confirmar: boolean): Promise<number> => {
+      const comprobante = await factura(mundo, prov);
+      let numero = 0;
+      await conAppDe(b(), mundo, async (s) => {
+        const p = await pedido(s, { mundo, proveedor: prov });
+        acepta(p);
+        numero = p.ok
+          ? Number((p as unknown as { rows: { numero: number }[] }).rows[0]?.numero)
+          : 0;
+        acepta(await linea(s, p.id as string, 1, comprobante, "1000.00", mundo));
+        if (confirmar) acepta(await s.confirmar());
+      });
+      return numero;
+    };
+    const aparte = await crearMundo(dueno);
+    const provAparte = await proveedorDeBase(dueno, aparte);
+    expect(await creado(aparte, provAparte, true)).toBe(1);
+    // Una transacción que cae (no se confirma) no consume número.
+    expect(await creado(aparte, provAparte, false)).toBe(2);
+    expect(await creado(aparte, provAparte, true)).toBe(2);
+    expect(await numeros(aparte)).toEqual([1, 2]);
+    // El número es de la empresa: otra empresa arranca en 1.
+    expect(await creado(otra, proveedorDeOtra, true)).toBeGreaterThanOrEqual(1);
+    // Dos pedidos a la vez: el segundo espera el bloqueo de la empresa y recibe el número siguiente.
+    const f1 = await factura(aparte, provAparte);
+    const f2 = await factura(aparte, provAparte);
+    await conAppDe(b(), aparte, async (s1) => {
+      await conAppDe(b(), aparte, async (s2) => {
+        const p1 = await pedido(s1, { mundo: aparte, proveedor: provAparte });
+        acepta(p1);
+        acepta(await linea(s1, p1.id as string, 1, f1, "1000.00", aparte));
+        const segundo = pedido(s2, { mundo: aparte, proveedor: provAparte });
+        expect(await esperarBloqueo(dueno, s2.pid)).toBe(true);
+        expect((await s1.confirmar()).ok).toBe(true);
+        const p2 = await segundo;
+        acepta(p2);
+        acepta(await linea(s2, p2.id as string, 1, f2, "1000.00", aparte));
+        expect((await s2.confirmar()).ok).toBe(true);
+      });
+    });
+    expect(await numeros(aparte)).toEqual([1, 2, 3, 4]);
+    // Los números no se escriben desde la aplicación.
+    await conAppDe(b(), aparte, async (s) => {
+      denegado(
+        await s.intentar(
+          "insert into pedido_de_pago (id, empresa_id, proveedor_id, numero, destinatario, total, clave_idempotencia, huella, registrado_por) values (gen_random_uuid(), $1, $2, 99, 'a@b.test', 1, 'clave-de-prueba-0123456789', $3, $4)",
+          [aparte.empresa, provAparte, sha("x"), aparte.persona],
+        ),
+      );
+    });
+  });
+
+  it("la nota del pedido es opcional, de la lista de permitidos del catálogo y de hasta 500 caracteres", async () => {
+    await conAppDe(b(), m, async (s) => {
+      expect(restriccion(await pedido(s, { nota: "Vencen el viernes." }))).toBe("aceptado");
+      expect(restriccion(await pedido(s, { nota: null }))).toBe("aceptado");
+      expect(restriccion(await pedido(s, { nota: "a".repeat(500) }))).toBe("aceptado");
+      expect(restriccion(await pedido(s, { nota: "a".repeat(501) }))).toBe("pedido_nota_ck");
+      expect(restriccion(await pedido(s, { nota: "<script>" }))).toBe("pedido_nota_ck");
+    });
   });
 
   describe("reversión", () => {
