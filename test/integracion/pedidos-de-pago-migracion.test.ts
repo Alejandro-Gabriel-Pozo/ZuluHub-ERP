@@ -31,6 +31,10 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
   let proveedorDeOtra: string;
   let pagoId: string;
   const b = () => propia.base;
+  const filasDe = (r: Intento): Record<string, unknown>[] => {
+    if (!r.ok) throw new Error(r.mensaje);
+    return r.rows;
+  };
   const restriccion = (r: Intento) => (r.ok ? "aceptado" : r.restriccion);
   const mensaje = (r: Intento) => (r.ok ? "" : r.mensaje);
 
@@ -334,7 +338,7 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
     });
     await conAppDe(b(), m, async (s) => {
       const filas = await s.directo("select id from pedido_de_pago where anula_a = $1", [original]);
-      const delEspejo = String((filas.rows[0] as { id: string }).id);
+      const delEspejo = String((filasDe(filas)[0] as { id: string }).id);
       const r = await s.intentar(
         "insert into envio_de_pedido (empresa_id, pedido_id, intento, resultado, message_id) values ($1, $2, 1, 'ENVIADO', '<x@send.test>')",
         [m.empresa, delEspejo],
@@ -361,7 +365,7 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
           "select count(*)::int as n from pedido_de_pago where anula_a = $1",
           [o1],
         );
-        expect((visto.rows[0] as { n: number }).n).toBe(1);
+        expect((filasDe(visto)[0] as { n: number }).n).toBe(1);
       });
     });
     // Orden 2: el envío entra primero; la anulación espera y el envío ya está registrado cuando ella termina.
@@ -386,7 +390,7 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
           "select count(*)::int as n from envio_de_pedido where pedido_id = $1 and resultado = 'ENVIADO'",
           [o2],
         );
-        expect((visto.rows[0] as { n: number }).n).toBe(1);
+        expect((filasDe(visto)[0] as { n: number }).n).toBe(1);
       });
     });
   });
