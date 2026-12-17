@@ -54,7 +54,7 @@ const DE_LA_CAPTURA: FuenteDeTexto = {
 };
 const DE_LA_ELECCION_DE_COMPRA: FuenteDeTexto = {
   decidio:
-    "el dueño, 17/12/2026 («Sí, opción A. En la pantalla de devolución de compra se elige de qué compra viene, con lo recibido como tope.»); textos ya aprobados reutilizados, sin texto nuevo (DEC-COM-191)",
+    "el dueño, respuesta escrita del 17/12/2026, «Decisiones para confirmar», punto D1: «sí, opción A» (elegir de qué compra viene, con lo recibido como tope); textos ya aprobados reutilizados, sin texto nuevo (DEC-COM-191)",
   donde:
     "DEC-COM-191 (registro de decisiones); textos «Compra» y «Recibido» ya aprobados (catalogo-compras.ts); Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174 (delegación de textos y pantallas)",
 };

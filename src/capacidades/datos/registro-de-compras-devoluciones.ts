@@ -100,7 +100,7 @@ export const DATOS_DE_COMPRAS_DEVOLUCIONES = {
       {
         para: "De qué compra (y línea) viene el producto que se devuelve, entre las compras confirmadas del proveedor con algo por devolver; opcional. Con compra elegida, lo recibido de ella es el tope de lo que se puede devolver.",
         fuente:
-          "Pedernal-docs, `11-especificaciones/conceptos/devolucion-al-proveedor.md` (la devolución sale de lo recibido) y dueño, 17/12/2026: «Sí, opción A. En la pantalla de devolución de compra se elige de qué compra viene, con lo recibido como tope.» (DEC-COM-191); quién: gerente y administrador (`devoluciones_a_proveedor.registrar`)",
+          "Pedernal-docs, `11-especificaciones/conceptos/devolucion-al-proveedor.md` (la devolución sale de lo recibido) y respuesta escrita del dueño el 17/12/2026, «Decisiones para confirmar», punto D1: «sí, opción A» (elegir de qué compra viene, con lo recibido como tope; DEC-COM-191); quién: gerente y administrador (`devoluciones_a_proveedor.registrar`)",
       },
     ],
     consumidores: [HOJA_DE_DEVOLVER],
