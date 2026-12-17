@@ -28,22 +28,24 @@ const fila = (cambios: Record<string, unknown> = {}) => ({
 
 const montar = (
   lista: () => unknown = () => ok({ estado: "LISTA", fecha: "2026-12-10", filas: [fila()] }),
+  depositos: () => unknown = () => ok([{ id: D1, nombre: "Cocina", activo: true }]),
 ) => {
   const llamadas: { que: string; entrada: unknown }[] = [];
+  const registros: string[] = [];
   const d = {
     consultas: () => ({
       listarDepositos: (_c: unknown, entrada: unknown) => {
         llamadas.push({ que: "depositos", entrada });
-        return Promise.resolve(ok([{ id: D1, nombre: "Cocina", activo: true }]));
+        return Promise.resolve(depositos());
       },
       excepcionesDeNegativoDelDia: (_c: unknown, entrada: unknown) => {
         llamadas.push({ que: "excepciones", entrada });
         return Promise.resolve(lista());
       },
     }),
-    respuesta: { registrar: () => undefined },
+    respuesta: { registrar: (detalle: string) => registros.push(detalle) },
   } as unknown as DependenciasDeExcepcionesWeb;
-  return { d, llamadas };
+  return { d, llamadas, registros };
 };
 
 describe("excepcionesDelDia", () => {
@@ -51,7 +53,12 @@ describe("excepcionesDelDia", () => {
     const { d, llamadas } = montar();
     const r = await excepcionesDelDia(d, contexto, SUC, {});
     if (!r.ok) throw new Error("debía salir");
-    expect(llamadas.find((x) => x.que === "excepciones")?.entrada).toEqual({ sucursalId: SUC });
+    // Sin día: la entrada lleva SOLO la sucursal (ni una `fecha: undefined`), así la consulta pone la jornada de hoy.
+    expect(llamadas.find((x) => x.que === "excepciones")?.entrada).toStrictEqual({
+      sucursalId: SUC,
+    });
+    // Los nombres de los depósitos salen de la lista de ESTA sucursal.
+    expect(llamadas.find((x) => x.que === "depositos")?.entrada).toStrictEqual({ sucursalId: SUC });
     expect(r.dato).toEqual({
       fecha: "2026-12-10",
       filas: [
@@ -78,21 +85,55 @@ describe("excepcionesDelDia", () => {
   it.each([
     ["una fecha que no existe", { fecha: "2026-02-30" }],
     ["un texto que no es fecha", { fecha: "ayer" }],
-    ["una clave de más", { fecha: "2026-12-01", sucursalId: "otra" }],
+    ["una fecha corta", { fecha: "2026-1-1" }],
   ])(
-    "dado %s, cuando se arma, entonces sale el genérico y no consulta nada",
+    "dado %s, cuando se arma, entonces sale el genérico, deja el motivo en el registro y no consulta nada",
     async (_motivo, crudo) => {
-      const { d, llamadas } = montar();
+      const { d, llamadas, registros } = montar();
       const r = await excepcionesDelDia(d, contexto, SUC, crudo);
       expect(r.ok).toBe(false);
       expect(llamadas).toEqual([]);
+      expect(registros).toEqual(["[rechazo] modulo=stock interno=IDENTIFICADOR_INVALIDO"]);
     },
   );
 
-  it("dado un rechazo de la consulta (sin permiso de stock), cuando se arma, entonces sale el genérico y no filtra nada", async () => {
-    const { d } = montar(() => err("SIN_PERMISO"));
+  it.each([
+    ["una clave de más", { fecha: "2026-12-01", sucursalId: "otra" }],
+    ["una fecha de más de 10 caracteres", { fecha: "2026-12-01T00:00" }],
+  ])(
+    "dado %s, cuando se arma, entonces el pedido se rechaza por su forma: genérico, sin consultar y sin ruido en el registro",
+    async (_motivo, crudo) => {
+      const { d, llamadas, registros } = montar();
+      const r = await excepcionesDelDia(d, contexto, SUC, crudo);
+      expect(r.ok).toBe(false);
+      expect(llamadas).toEqual([]);
+      expect(registros).toEqual([]);
+    },
+  );
+
+  it("dado un rechazo de la consulta (sin permiso de stock), cuando se arma, entonces sale el genérico, deja su motivo y no sigue con los depósitos", async () => {
+    const { d, llamadas, registros } = montar(() => err("SIN_PERMISO"));
     const r = await excepcionesDelDia(d, contexto, SUC, {});
     expect(r.ok).toBe(false);
+    expect(registros).toEqual(["[rechazo] modulo=stock interno=SIN_PERMISO"]);
+    expect(llamadas.map((x) => x.que)).toEqual(["excepciones"]);
+  });
+
+  it("dado que la consulta rechaza la entrada (RECHAZADA), cuando se arma, entonces sale el genérico con su motivo y no pide los depósitos", async () => {
+    const { d, llamadas, registros } = montar(() =>
+      ok({ estado: "RECHAZADA", motivo: "ENTRADA_INVALIDA" }),
+    );
+    const r = await excepcionesDelDia(d, contexto, SUC, {});
+    expect(r.ok).toBe(false);
+    expect(registros).toEqual(["[rechazo] modulo=stock interno=IDENTIFICADOR_INVALIDO"]);
+    expect(llamadas.map((x) => x.que)).toEqual(["excepciones"]);
+  });
+
+  it("dado que la lista de depósitos falla, cuando se arma, entonces sale el genérico con el motivo de esa falla", async () => {
+    const { d, registros } = montar(undefined, () => err("SIN_PERMISO"));
+    const r = await excepcionesDelDia(d, contexto, SUC, {});
+    expect(r.ok).toBe(false);
+    expect(registros).toEqual(["[rechazo] modulo=stock interno=SIN_PERMISO"]);
   });
 
   it("dado un depósito que ya no figura, cuando se arma, entonces la fila sigue y el nombre del depósito es null", async () => {
@@ -173,15 +214,13 @@ describe("conAvisoDeNegativo", () => {
     expect(await conAvisoDeNegativo(d, contexto, original)).toBe(original);
   });
 
-  it("dado una venta rechazada o sin el aviso cableado, cuando se cierra, entonces pasa tal cual", async () => {
+  it("dado una venta rechazada, cuando se cierra, entonces pasa tal cual", async () => {
     const { d, pedidos } = avisoCon(() => ok([{ nombre: "Papas" }]));
     const rechazada: Respuesta<Venta> = {
       ok: false,
       error: { codigo: "X", mensaje: "x" } as never,
     };
     expect(await conAvisoDeNegativo(d, contexto, rechazada)).toBe(rechazada);
-    const original = venta();
-    expect(await conAvisoDeNegativo(undefined, contexto, original)).toBe(original);
     expect(pedidos).toEqual([]);
   });
 });

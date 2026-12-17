@@ -127,25 +127,23 @@ export type AvisoDeNegativoParaLaPantalla = Readonly<{ existenciaNegativa?: read
 export async function conAvisoDeNegativo<
   V extends Readonly<{ ejemplarId: string; yaExistia: boolean }>,
 >(
-  d: DependenciasDelAvisoDeNegativo | undefined,
+  d: DependenciasDelAvisoDeNegativo,
   contexto: ContextoOperativo,
   respuesta: Respuesta<V>,
 ): Promise<Respuesta<V & AvisoDeNegativoParaLaPantalla>> {
-  if (d === undefined || !respuesta.ok || respuesta.dato.yaExistia) return respuesta;
-  try {
-    const leidas = await d
-      .consultas()
-      .excepcionesDeNegativoDeUnaVenta(contexto, { ejemplarId: respuesta.dato.ejemplarId });
-    if (!leidas.ok) return respuesta;
-    const nombres = [
-      ...new Set(
-        leidas.valor.flatMap((f) => (f.nombre === null || f.nombre === "" ? [] : [f.nombre])),
-      ),
-    ];
-    return nombres.length === 0
-      ? respuesta
-      : { ok: true, dato: { ...respuesta.dato, existenciaNegativa: nombres } };
-  } catch {
-    return respuesta;
-  }
+  if (!respuesta.ok || respuesta.dato.yaExistia) return respuesta;
+  const ejemplarId = respuesta.dato.ejemplarId;
+  // Un fallo al leer (de la base o de la red) nunca toca la venta: se queda sin aviso.
+  const leidas = await Promise.resolve()
+    .then(() => d.consultas().excepcionesDeNegativoDeUnaVenta(contexto, { ejemplarId }))
+    .catch(() => null);
+  if (leidas === null || !leidas.ok) return respuesta;
+  const nombres = [
+    ...new Set(
+      leidas.valor.flatMap((f) => (f.nombre === null || f.nombre === "" ? [] : [f.nombre])),
+    ),
+  ];
+  return nombres.length === 0
+    ? respuesta
+    : { ok: true, dato: { ...respuesta.dato, existenciaNegativa: nombres } };
 }
