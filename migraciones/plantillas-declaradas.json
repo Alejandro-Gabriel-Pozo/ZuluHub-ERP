@@ -75,6 +75,7 @@
     "depositos.editar": ["ADMINISTRADOR", "GERENTE"],
     "depositos.reactivar": ["ADMINISTRADOR", "GERENTE"],
     "devoluciones.registrar": ["ADMINISTRADOR", "GERENTE"],
+    "devoluciones.registrar_sin_nota_de_credito": ["GERENTE"],
     "devoluciones_a_proveedor.anular": ["ADMINISTRADOR", "GERENTE"],
     "devoluciones_a_proveedor.registrar": ["ADMINISTRADOR", "GERENTE"],
     "devoluciones_a_proveedor.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],

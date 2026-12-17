@@ -1651,6 +1651,19 @@
       "decision": "DEC-IDE-002"
     }
   },
+  "roles.accion.devoluciones.registrar_sin_nota_de_credito": {
+    "porDefecto": "Devolver sin nota de crédito",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
   "roles.accion.ingresos_de_dinero.registrar": {
     "porDefecto": "Registrar ingresos de dinero a la caja",
     "usos": [

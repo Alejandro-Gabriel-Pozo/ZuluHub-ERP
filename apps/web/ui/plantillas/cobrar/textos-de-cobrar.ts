@@ -120,5 +120,9 @@ export function textosDeCobrar(): TextosDeCobrar {
 export const rotuloDelTicket = (numero: number): string =>
   texto({}, "ventas.ticket.numero", { numero: String(numero) });
 
+/** «Quedó stock en negativo en: Papas, Queso» (DEC-STK-025): los nombres tal como los dio el servidor, separados por comas. */
+export const avisoDeExistenciaNegativa = (articulos: readonly string[]): string =>
+  texto({}, "stock.excepciones.aviso", { articulos: articulos.join(", ") });
+
 /** El rótulo de un dato: «Cupón (opcional)», como en la maqueta de los datos del cobro (el texto «(opcional)» ya lleva sus paréntesis). */
 export const rotuloDeUnDato = (dato: string, opcional: string): string => `${dato} ${opcional}`;

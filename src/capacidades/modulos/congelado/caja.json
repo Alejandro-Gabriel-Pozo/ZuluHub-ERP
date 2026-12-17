@@ -106,6 +106,10 @@
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
     },
+    "devoluciones.registrar_sin_nota_de_credito": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
     "ingresos_de_dinero.registrar": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"

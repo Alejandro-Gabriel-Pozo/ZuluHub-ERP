@@ -19,7 +19,7 @@ import { armarCrearMedioDePago } from "./crear-medio-de-pago";
 import { armarCorregirMedioDeCobro } from "./corregir-medio-de-cobro";
 import { armarDarConformeGeneral } from "./dar-conforme-general";
 import { armarDeclararTotal } from "./declarar-total";
-import { armarDevolverDinero } from "./devolver-dinero";
+import { armarDevolverDinero, armarDevolverDineroSinNotaDeCredito } from "./devolver-dinero";
 import type { DECLARACIONES } from "./declaraciones";
 import { armarAsegurarCajaPorDefecto } from "./caja-por-defecto";
 import { armarEditarCaja } from "./editar-caja";
@@ -66,6 +66,7 @@ export function crearCasosDeUsoDeCaja(dependencias: DependenciasDeCaja) {
     registrarSalidaDeDinero: armarRegistrarSalidaDeDinero(dependencias),
     registrarSalidaDeDineroPorOtroMedio: armarRegistrarSalidaDeDineroPorOtroMedio(dependencias),
     devolverDinero: armarDevolverDinero(dependencias),
+    devolverDineroSinNotaDeCredito: armarDevolverDineroSinNotaDeCredito(dependencias),
     anularDevolucion: armarAnularDevolucion(dependencias),
     registrarIngresoDeDinero: armarRegistrarIngresoDeDinero(dependencias),
     anularIngresoDeDinero: armarAnularIngresoDeDinero(dependencias),
