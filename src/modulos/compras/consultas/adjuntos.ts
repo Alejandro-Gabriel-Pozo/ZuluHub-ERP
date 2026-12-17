@@ -3,13 +3,14 @@ import { exigirAcciones } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ObjetivoDeAdjunto } from "../persistencia/repositorio-de-adjuntos";
+import type { ConAlmacen } from "../casos-de-uso/adjuntos";
 import type {
   DependenciasDeConsultasDeCompras,
   TxDeConsultasDeCompras,
 } from "../casos-de-uso/contrato";
 import type { ErrorDeCompras } from "../casos-de-uso/errores";
 import { exigirAccesoParaVer } from "../casos-de-uso/guarda-de-adjuntos";
-import { esUuid } from "../dominio/identificadores";
+import { esUuid } from "../persistencia/filas";
 import { type Lector } from "./comun";
 
 /** Lo que se ve de un adjunto en una lista: nunca la clave del objeto ni una URL (la URL sale solo al pedir la descarga, con el permiso ya chequeado). */
@@ -38,7 +39,10 @@ const ACCION = ["comprobantes_de_proveedor.ver"] as const;
  * Las consultas de los adjuntos de Compras (0195): la lista de los vigentes de una factura o un pago y la descarga de uno. Ver es como ver la factura (DEC-COM-177 para un gasto repartido); la guarda es
  * `guarda-de-adjuntos.ts`. La descarga firma un GET de 60 s SOLO después de chequear permiso y alcance dentro de la transacción de lectura, con el tipo y el nombre fijados por nosotros.
  */
-export function armarConsultasDeAdjuntos(leer: Lector, d: DependenciasDeConsultasDeCompras) {
+export function armarConsultasDeAdjuntos(
+  leer: Lector,
+  d: DependenciasDeConsultasDeCompras & ConAlmacen,
+) {
   const lectura = (tx: TxDeConsultasDeCompras, contexto: ContextoOperativo) => ({
     tx,
     contexto,

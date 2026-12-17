@@ -19,13 +19,17 @@ import {
   type SubidaGuardada,
 } from "../persistencia/repositorio-de-adjuntos";
 import { autorizar, traducir } from "./comun";
-import type { DependenciasDeCompras } from "./contrato";
+import type { DependenciasDeCompras as DependenciasBase } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
 import type { ErrorDeCompras } from "./errores";
 import { accionesDeCaso } from "../../../capacidades/permisos/declaracion";
 import { exigirAccesoParaEscribir } from "./guarda-de-adjuntos";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
+
+/** Lo que suman los adjuntos a las dependencias de compras: el almacén de archivos (R2). Sin él no se sube ni se baja nada (cierra: `ALMACEN_NO_DISPONIBLE`); la composición lo arma perezoso y falla cerrado si faltan sus variables. */
+export type ConAlmacen = Readonly<{ almacen?: AlmacenDeArchivos | undefined }>;
+type DependenciasDeCompras = DependenciasBase & ConAlmacen;
 
 /** El objetivo que pide la pantalla: una factura (o gasto) o un pago. El servidor lo vuelve a buscar en la empresa del contexto: nada de esto se cree. */
 export type ObjetivoPedido = Readonly<{ tipo: "COMPROBANTE" | "PAGO"; id: string }>;
