@@ -16,6 +16,10 @@ import {
   type DependenciasDeCobrarMesaWeb,
 } from "../../../src/composicion/cobrar-mesa-web";
 import {
+  conAvisoDeCobertura,
+  type AvisoDeCoberturaParaLaPantalla,
+} from "../../../src/composicion/cobertura-de-consumo-web";
+import {
   conAvisoDeNegativo,
   type AvisoDeNegativoParaLaPantalla,
 } from "../../../src/composicion/excepciones-de-negativo-web";
@@ -53,10 +57,13 @@ const dependenciasDeLaMesa: DependenciasDeCobrarMesaWeb = {
 
 // El aviso «quedó stock en negativo en…» (DEC-STK-025): lo decide la consulta de stock con el permiso `stock.ver` de quien cobra; no cambia el cobro.
 const avisoDeNegativo = { consultas: web.consultasDeStock };
+// El aviso «no descontó stock de …» (DEC-STK-026): lo decide la consulta de stock con el permiso `stock.ver_cobertura_de_consumo` de quien cobra, o sea gerente y administrador (DEC-STK-027); no cambia el cobro.
+const avisoDeCobertura = { consultas: web.consultasDeStock };
 
 /** Lo que sale de cobrar: la venta y, solo para quien mira stock y si la venta es nueva, qué quedó en negativo. */
 export type VentaCobradaConAvisoParaLaPantalla = VentaCobradaParaLaPantalla &
-  AvisoDeNegativoParaLaPantalla;
+  AvisoDeNegativoParaLaPantalla &
+  AvisoDeCoberturaParaLaPantalla;
 
 const SIN_SUCURSAL = { ok: false, error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA") } as const;
 
@@ -86,10 +93,14 @@ export function cobrarLaVentaDelMostrador(
   return conLaEmpresa(async (contexto) => {
     const sucursal = await laSucursal(contexto);
     if (!sucursal.ok) return sucursal;
-    return conAvisoDeNegativo(
-      avisoDeNegativo,
+    return conAvisoDeCobertura(
+      avisoDeCobertura,
       contexto,
-      await cobrarLaVenta(dependencias, contexto, sucursal.dato, pedido),
+      await conAvisoDeNegativo(
+        avisoDeNegativo,
+        contexto,
+        await cobrarLaVenta(dependencias, contexto, sucursal.dato, pedido),
+      ),
     );
   });
 }
@@ -104,10 +115,14 @@ export function cobrarLaMesaDelSalon(
   return conLaEmpresa(async (contexto) => {
     const sucursal = await sucursalDeTrabajo(contexto);
     if (!sucursal.ok) return sucursal;
-    return conAvisoDeNegativo(
-      avisoDeNegativo,
+    return conAvisoDeCobertura(
+      avisoDeCobertura,
       contexto,
-      await cobrarLaMesa(dependenciasDeLaMesa, contexto, sucursal.dato, pedido),
+      await conAvisoDeNegativo(
+        avisoDeNegativo,
+        contexto,
+        await cobrarLaMesa(dependenciasDeLaMesa, contexto, sucursal.dato, pedido),
+      ),
     );
   });
 }

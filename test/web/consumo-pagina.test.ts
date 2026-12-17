@@ -17,11 +17,14 @@ vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({
   sucursalDelPedido: () =>
     Promise.resolve({ ok: true, dato: { elegibles: [], elegida: null, efectiva: "" } }),
 }));
-const mundo = vi.hoisted((): { permisos: unknown; llamadas: unknown[]; respuesta: unknown } => ({
-  permisos: null,
-  llamadas: [],
-  respuesta: null,
-}));
+const mundo = vi.hoisted(
+  (): { permisos: unknown; llamadas: unknown[]; respuesta: unknown; aviso: string | null } => ({
+    permisos: null,
+    llamadas: [],
+    respuesta: null,
+    aviso: null,
+  }),
+);
 vi.mock("../../apps/web/servidor/composicion", () => ({
   web: { consultasDeEmpresas: () => ({ permisosDelActor: () => Promise.resolve(mundo.permisos) }) },
 }));
@@ -31,6 +34,11 @@ vi.mock("../../apps/web/servidor/consumo", () => ({
     return Promise.resolve(mundo.respuesta);
   },
   guardarElConsumo: () => Promise.resolve({ error: null }),
+  PARAMETRO_DE_COBERTURA: "sinCobertura",
+  cargarElAvisoDeCobertura: () => {
+    mundo.llamadas.push("aviso");
+    return Promise.resolve(mundo.aviso);
+  },
 }));
 vi.mock("../../apps/web/servidor/opciones", () => ({
   guardarElGrupo: () => Promise.resolve({ error: null }),
@@ -56,11 +64,17 @@ const ID = "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b";
 const GRUPO = "3e4f5a6b-7c8d-4e9f-8a1b-2c3d4e5f6a7b";
 const RUTA =
   "../../apps/web/app/s/app/(operacion)/catalogo/productos/[id]/opciones/[grupoId]/consumo/page";
-type Pagina = (p: { params: Promise<{ id: string; grupoId: string }> }) => Promise<unknown>;
-const html = async () => {
+type Pagina = (p: {
+  params: Promise<{ id: string; grupoId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) => Promise<unknown>;
+const html = async (consulta: Record<string, string | string[] | undefined> = {}) => {
   const { default: P } = (await import(/* @vite-ignore */ RUTA)) as { default: Pagina };
   return renderToStaticMarkup(
-    (await P({ params: Promise.resolve({ id: ID, grupoId: GRUPO }) })) as ReactNode,
+    (await P({
+      params: Promise.resolve({ id: ID, grupoId: GRUPO }),
+      searchParams: Promise.resolve(consulta),
+    })) as ReactNode,
   );
 };
 const texto = async () => (await html()).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
@@ -92,6 +106,7 @@ const puede = (acciones: string[]) => {
 
 beforeEach(() => {
   mundo.llamadas = [];
+  mundo.aviso = null;
   responde({ ok: true, dato: DATO });
   puede(["productos.ver", "opciones.editar"]);
 });
@@ -118,6 +133,28 @@ describe("la página de «Qué consume»", () => {
     expect(marcado).toMatch(/<input[^>]*name="consumo_0_l0_cantidad"[^>]*value="150"/);
     expect(marcado).toMatch(/<input[^>]*name="consumo_0_l0_escala"[^>]*checked/);
     expect(marcado).not.toContain("consumo_1_l");
+  });
+
+  it("tras guardar con insumos sin artículo ni receta (marca sinCobertura=1) la página muestra el aviso que arma el servidor, antes del formulario; sin la marca no lo pide ni lo muestra (DEC-STK-026)", async () => {
+    mundo.aviso = "No descuenta stock al vender: Pollo crudo no tiene artículo ni receta";
+    const sin = await html();
+    expect(sin).not.toContain("No descuenta stock");
+    expect(mundo.llamadas).not.toContain("aviso");
+    for (const rara of ["0", "", ["1", "1"]]) {
+      expect(await html({ sinCobertura: rara })).not.toContain("No descuenta stock");
+    }
+    expect(mundo.llamadas).not.toContain("aviso");
+    const con = await html({ sinCobertura: "1" });
+    expect(mundo.llamadas).toContain("aviso");
+    expect(con).toContain("No descuenta stock al vender: Pollo crudo no tiene artículo ni receta");
+    expect(con.indexOf("No descuenta stock")).toBeLessThan(con.indexOf("Qué consume · Carne"));
+  });
+
+  it("con la marca pero sin nada que avisar (todo tiene artículo o receta, o no se pudo leer) la página sale sin aviso", async () => {
+    mundo.aviso = null;
+    const marcado = await html({ sinCobertura: "1" });
+    expect(marcado).not.toContain("No descuenta stock");
+    expect(marcado).toContain("Qué consume · Carne");
   });
 
   it("sin medida no se ofrece la escala; sin insumos que ofrecer «Agregar insumo» sale apagado", async () => {

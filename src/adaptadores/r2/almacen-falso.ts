@@ -44,6 +44,15 @@ export function crearAlmacenFalso(): AlmacenFalso {
     firmarDescarga({ clave }) {
       return `https://almacen-falso.invalid/${codificarComponente(clave, true)}?descarga=falsa`;
     },
+    async leer({ clave, maximoEnBytes }) {
+      await Promise.resolve();
+      if (cae()) return { tipo: "FALLO", definitivo: false, motivo: "fallo programado" };
+      const o = objetos.get(clave);
+      if (o === undefined) return { tipo: "NO_EXISTE" };
+      if (o.bytes.length > maximoEnBytes)
+        return { tipo: "DEMASIADO_GRANDE", tamanoEnBytes: o.bytes.length };
+      return { tipo: "LEIDO", bytes: o.bytes };
+    },
     async verificar({ clave, maximoEnBytes }) {
       await Promise.resolve();
       if (cae()) return { tipo: "FALLO", definitivo: false, motivo: "fallo programado" };

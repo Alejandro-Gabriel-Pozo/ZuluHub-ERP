@@ -185,4 +185,27 @@ describe("almacén R2", () => {
     });
     expect(await c(new Error("red"))).toMatchObject({ tipo: "FALLO", definitivo: false });
   });
+
+  it("lee el objeto firmando un GET, y distingue lo ausente, lo grande (sin bajarlo) y los fallos", async () => {
+    const ok = armar([new Response("contenido", { status: 200 })]);
+    const r = await ok.almacen.leer({ clave: "archivos/e/a", maximoEnBytes: 100 });
+    expect(r.tipo === "LEIDO" && new TextDecoder().decode(r.bytes)).toBe("contenido");
+    expect(ok.llamadas[0]).toMatchObject({ metodo: "GET" });
+    expect(ok.llamadas[0]?.cabeceras.authorization).toMatch(/^AWS4-HMAC-SHA256 /);
+    const l = (r: Response | Error, max = 100) =>
+      armar([r]).almacen.leer({ clave: "k", maximoEnBytes: max });
+    expect(await l(new Response(null, { status: 404 }))).toEqual({ tipo: "NO_EXISTE" });
+    expect(
+      await l(new Response("0123456789", { status: 200, headers: { "content-length": "10" } }), 5),
+    ).toEqual({ tipo: "DEMASIADO_GRANDE", tamanoEnBytes: 10 });
+    expect(await l(new Response("0123456789", { status: 200 }), 5)).toEqual({
+      tipo: "DEMASIADO_GRANDE",
+      tamanoEnBytes: 10,
+    });
+    expect(await l(new Response(null, { status: 503 }))).toMatchObject({
+      tipo: "FALLO",
+      definitivo: false,
+    });
+    expect(await l(new Error("red"))).toMatchObject({ tipo: "FALLO", definitivo: false });
+  });
 });
