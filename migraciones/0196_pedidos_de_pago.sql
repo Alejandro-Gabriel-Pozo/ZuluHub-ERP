@@ -122,6 +122,8 @@ BEGIN
     RAISE EXCEPTION 'el pedido lo registra la persona del contexto' USING ERRCODE = '42501';
   END IF;
   IF NEW.anula_a IS NOT NULL THEN
+    -- Mismo bloqueo por pedido que toma el registro de un envío: anular y enviar a la vez se serializan y el que llega segundo ve el estado del primero.
+    PERFORM pg_advisory_xact_lock(hashtextextended('pedido-envio:' || NEW.empresa_id::text || ':' || NEW.anula_a::text, 0));
     SELECT * INTO v_o FROM public.pedido_de_pago WHERE id = NEW.anula_a AND empresa_id = NEW.empresa_id;
     IF NOT FOUND OR v_o.anula_a IS NOT NULL OR v_o.destinatario IS DISTINCT FROM NEW.destinatario OR v_o.total IS DISTINCT FROM NEW.total
        OR v_o.proveedor_id IS DISTINCT FROM NEW.proveedor_id THEN
@@ -235,6 +237,20 @@ BEGIN
 END
 $$;
 CREATE TRIGGER destinatario_alta BEFORE INSERT ON destinatario_de_pedidos FOR EACH ROW EXECUTE FUNCTION destinatario_validar_alta();
+
+-- Envío: solo de un pedido ORIGINAL (un espejo es una anulación, no se envía) y bajo el bloqueo por pedido que también toma la anulación. Que un pedido ya anulado no se envíe lo decide el caso de uso bajo ese bloqueo.
+CREATE FUNCTION envio_de_pedido_validar_alta() RETURNS trigger LANGUAGE plpgsql
+  SET search_path = pg_catalog, public, pg_temp AS
+$$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('pedido-envio:' || NEW.empresa_id::text || ':' || NEW.pedido_id::text, 0));
+  IF NOT EXISTS (SELECT 1 FROM public.pedido_de_pago p WHERE p.id = NEW.pedido_id AND p.empresa_id = NEW.empresa_id AND p.anula_a IS NULL) THEN
+    RAISE EXCEPTION 'un envío es de un pedido original, no de una anulación' USING ERRCODE = '23514';
+  END IF;
+  RETURN NEW;
+END
+$$;
+CREATE TRIGGER envio_alta BEFORE INSERT ON envio_de_pedido FOR EACH ROW EXECUTE FUNCTION envio_de_pedido_validar_alta();
 
 CREATE TRIGGER pedido_solo_insercion BEFORE UPDATE OR DELETE ON pedido_de_pago FOR EACH ROW EXECUTE FUNCTION solo_insercion();
 CREATE TRIGGER pedido_sin_truncate BEFORE TRUNCATE ON pedido_de_pago FOR EACH STATEMENT EXECUTE FUNCTION solo_insercion();
