@@ -146,8 +146,10 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
   });
 
   it("con opciones elegibles dice «Según lo que elija el cliente»: cada opción con su costo y su plato completo («Sin costo» y «Sin dato» si nadie compró el insumo) y lo que se cobra de más", async () => {
+    // Una opción con recargo es de un grupo ADICIONAL, y su consumo se carga en la misma transacción que crea su versión (reglas de la base).
+    await mundo.mundo.dueno.query("begin");
     const grupo = await grupoDeBase(mundo.mundo.dueno, mundo.empresa, plato, {
-      clase: "INCLUIDA",
+      clase: "ADICIONAL",
       nombre: "Guarnición",
       esObligatorio: true,
     });
@@ -159,6 +161,7 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
       "insert into consumo_de_opcion (empresa_id, version_de_opcion_id, numero, insumo_id, cantidad, escala_con_tamano) values ($1, $2, 1, $3, 0.6, false)",
       [mundo.empresa, opcion.version, harinaProducto],
     );
+    await mundo.mundo.dueno.query("commit");
     await abrirLaRecetaPorElMenu();
     await pagina.getByText("Según lo que elija el cliente", { exact: true }).waitFor();
     await pagina.getByText("Guarnición", { exact: true }).waitFor();

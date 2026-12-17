@@ -88,6 +88,7 @@ describe.skipIf(base === null)("food cost con opciones en la ficha de la receta"
     const id = await plato();
     const pure = await insumo();
     const papas = await insumo();
+    await c.dueno.query("begin");
     const guarnicion = await grupoDeBase(c.dueno, e.empresa, id, {
       clase: "INCLUIDA",
       nombre: "Guarnición",
@@ -108,6 +109,7 @@ describe.skipIf(base === null)("food cost con opciones en la ficha de la receta"
       recargo: "1210",
     });
     await consume(opPapas.version, [[papas, "0.61"]]);
+    await c.dueno.query("commit");
 
     const r = await elecciones(id);
     expect(r?.map((g) => g.nombre)).toEqual(["Guarnición", "Extras"]);
@@ -141,12 +143,14 @@ describe.skipIf(base === null)("food cost con opciones en la ficha de la receta"
   it("el recargo propio de la sucursal manda sobre el de la última versión; en la central rige el de la versión", async () => {
     const id = await plato();
     const papas = await insumo();
+    await c.dueno.query("begin");
     const extras = await grupoDeBase(c.dueno, e.empresa, id, { clase: "ADICIONAL" });
     const op = await opcionDeBase(c.dueno, e.empresa, id, extras, {
       nombre: "Papas",
       recargo: "1210",
     });
     await consume(op.version, [[papas, "0.61"]]);
+    await c.dueno.query("commit");
     await precioDeBase(c.dueno, {
       empresa: e.empresa,
       producto: id,
@@ -173,9 +177,12 @@ describe.skipIf(base === null)("food cost con opciones en la ficha de la receta"
   it("rige la ÚLTIMA versión de la opción (lo que consumía una versión vieja no cuenta)", async () => {
     const id = await plato();
     const pure = await insumo();
+    await c.dueno.query("begin");
     const grupo = await grupoDeBase(c.dueno, e.empresa, id, { clase: "INCLUIDA" });
     const op = await opcionDeBase(c.dueno, e.empresa, id, grupo, { nombre: "Puré" });
     await consume(op.version, [[pure, "0.42"]]);
+    await c.dueno.query("commit");
+    await c.dueno.query("begin");
     const nueva = nuevoId();
     await c.dueno.query(
       `insert into version_de_opcion (id, empresa_id, opcion_id, numero, nombre, recargo, factor_de_tamano, creado_en)
@@ -183,12 +190,14 @@ describe.skipIf(base === null)("food cost con opciones en la ficha de la receta"
       [nueva, e.empresa, op.opcion],
     );
     await consume(nueva, [[pure, "1"]]);
+    await c.dueno.query("commit");
     expect((await elecciones(id))?.[0]?.opciones[0]?.costo).toBe("1000.000000");
   });
 
   it("una opción sin consumo cargado dice «sin costo»; un grupo sin ningún consumo, un grupo inactivo, un tamaño y una opción inactiva no se muestran", async () => {
     const id = await plato();
     const pure = await insumo();
+    await c.dueno.query("begin");
     const grupo = await grupoDeBase(c.dueno, e.empresa, id, { clase: "INCLUIDA", nombre: "Guarn" });
     const a = await opcionDeBase(c.dueno, e.empresa, id, grupo, { nombre: "Puré", orden: 1 });
     await consume(a.version, [[pure, "0.42"]]);
@@ -211,6 +220,7 @@ describe.skipIf(base === null)("food cost con opciones en la ficha de la receta"
       nombre: "Tamaño",
     });
     await opcionDeBase(c.dueno, e.empresa, id, tamano, { nombre: "Grande", factor: "1.5" });
+    await c.dueno.query("commit");
 
     const r = await elecciones(id);
     expect(r?.map((g) => g.nombre)).toEqual(["Guarn"]);
@@ -231,9 +241,11 @@ describe.skipIf(base === null)("food cost con opciones en la ficha de la receta"
   it("sin costos.ver no se manda nada de las opciones", async () => {
     const id = await plato();
     const pure = await insumo();
+    await c.dueno.query("begin");
     const grupo = await grupoDeBase(c.dueno, e.empresa, id, { clase: "INCLUIDA" });
     const op = await opcionDeBase(c.dueno, e.empresa, id, grupo);
     await consume(op.version, [[pure, "0.42"]]);
+    await c.dueno.query("commit");
     const ficha = valorDe(await c.consultas.fichaDeReceta(e.operador, { productoId: id }));
     expect(ficha).not.toBeNull();
     expect(Object.keys(ficha ?? {})).not.toContain("costos");
@@ -242,18 +254,22 @@ describe.skipIf(base === null)("food cost con opciones en la ficha de la receta"
   it("aislamiento: otra empresa no ve las opciones de este plato", async () => {
     const id = await plato();
     const pure = await insumo();
+    await c.dueno.query("begin");
     const grupo = await grupoDeBase(c.dueno, e.empresa, id, { clase: "INCLUIDA" });
     const op = await opcionDeBase(c.dueno, e.empresa, id, grupo);
     await consume(op.version, [[pure, "0.42"]]);
+    await c.dueno.query("commit");
     expect(valorDe(await c.consultas.fichaDeReceta(otra.gerente, { productoId: id }))).toBeNull();
   });
 
   it("leer no escribe y varias lecturas a la vez dan lo mismo", async () => {
     const id = await plato();
     const pure = await insumo();
+    await c.dueno.query("begin");
     const grupo = await grupoDeBase(c.dueno, e.empresa, id, { clase: "INCLUIDA" });
     const op = await opcionDeBase(c.dueno, e.empresa, id, grupo);
     await consume(op.version, [[pure, "0.42"]]);
+    await c.dueno.query("commit");
     const contar = async () =>
       Number(
         (
