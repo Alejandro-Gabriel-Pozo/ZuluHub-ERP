@@ -42,6 +42,8 @@ export interface RepositorioDeDocumentos {
   porClave(empresa: EmpresaId, clave: string): Promise<DocumentoDeTicket | null>;
   /** Todos los documentos del ticket, del primer intento al último. */
   delTicket(empresa: EmpresaId, ticket: TicketId): Promise<readonly DocumentoDeTicket[]>;
+  /** C1: el documento con que se facturó ese comprobante (la factura que una nota de crédito corrige); `null` si ese comprobante no facturó ningún ticket de la empresa. Solo lectura. */
+  delComprobante(empresa: EmpresaId, comprobante: string): Promise<DocumentoDeTicket | null>;
   /** Los documentos VIGENTES de esos tickets (como mucho uno por ticket): una sola lectura para una página de pendientes. */
   vigentesDe(empresa: EmpresaId, tickets: readonly string[]): Promise<readonly DocumentoDeTicket[]>;
   insertar(empresa: EmpresaId, alta: AltaDeDocumento): Promise<void>;
@@ -120,6 +122,17 @@ export function crearRepositorioDeDocumentos(db: Kysely<VentasDb>): RepositorioD
         .orderBy("intento")
         .execute();
       return filas.map(aDocumento);
+    },
+
+    async delComprobante(empresa, comprobante) {
+      if (!esUuid(comprobante)) return null;
+      const fila = await db
+        .selectFrom("documento_de_ticket")
+        .select(COLUMNAS)
+        .where("empresa_id", "=", empresa)
+        .where("comprobante_id", "=", comprobante)
+        .executeTakeFirst();
+      return fila === undefined ? null : aDocumento(fila);
     },
 
     async vigentesDe(empresa, tickets) {

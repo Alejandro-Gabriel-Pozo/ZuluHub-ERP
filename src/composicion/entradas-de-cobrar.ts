@@ -27,6 +27,8 @@ export const datosDelCobro = z.strictObject({
   marcaDeTarjetaId: texto.optional(),
   cuotas: z.number().int().optional(),
   dni: texto.optional(),
+  /** DEC-CAJ-124: solo con un medio QR («con qué se pagó»); el contenido y el medio los juzga caja. NO es un dato que se pida. */
+  conQueSePago: texto.optional(),
 });
 
 const cobro = z.strictObject({
@@ -92,6 +94,7 @@ export type EntradaWebDeCobrarLaVenta = Readonly<{
           marcaDeTarjetaId?: string | undefined;
           cuotas?: number | undefined;
           dni?: string | undefined;
+          conQueSePago?: string | undefined;
         }>
       | undefined;
   }>[];

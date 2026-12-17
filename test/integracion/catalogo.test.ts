@@ -106,6 +106,7 @@ const TABLAS_DE_NEGOCIO = [
   "pedido_de_pago_archivo", // 0196
   "envio_de_pedido", // 0196
   "devolucion_sin_nota_de_credito", // 0197
+  "nota_de_credito_aplicada_a_cuenta", // 0199
   "huella_de_email_de_admin", // 0138
   "retencion_de_pago", // 0133
   "dato_de_retencion", // 0133
@@ -733,6 +734,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedido_de_pago_archivo:SELECT", // 0196
           "envio_de_pedido:SELECT", // 0196
           "devolucion_sin_nota_de_credito:SELECT", // 0197
+          "nota_de_credito_aplicada_a_cuenta:SELECT", // 0199
           "retencion_de_pago:SELECT", // 0133
           "dato_de_retencion:SELECT", // 0133
           "reintegro_de_proveedor:SELECT", // 0136
@@ -2046,6 +2048,22 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "moneda",
           "motivo",
         ].map((c) => `devolucion_sin_nota_de_credito.${c}`),
+        // 0199: la marca de que una nota de crédito de venta ya se aplicó a la cuenta del cliente (solo inserción; sin UPDATE ni DELETE)
+        ...[
+          "aplicada_en",
+          "aplicada_por",
+          "asiento_id",
+          "asignado",
+          "comprobante_id",
+          "empresa_id",
+          "excedente",
+          "excedente_asiento_id",
+          "imputado",
+          "moneda",
+          "motivo_sin_efecto",
+          "resultado",
+          "ticket_id",
+        ].map((c) => `nota_de_credito_aplicada_a_cuenta.${c}`),
         ...[
           "alicuota",
           "anula_a",
@@ -2697,6 +2715,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "marca_de_tarjeta_id",
             "cuotas",
             "dni",
+            "con_que_se_pago", // 0205
           ].map((c) => `cobro.${c}`),
           ...[
             "empresa_id",

@@ -34,7 +34,7 @@ export const PERMISOS_DE_STOCK = {
   "conteos.aplicar": ["GERENTE", "ADMINISTRADOR"],
   "conteos.cancelar": ["GERENTE", "ADMINISTRADOR"],
   "stock.verificar_saldos": ["GERENTE"],
-  // DEC-STK-027 (dueño, 17/12/2026: «Gerente, administrador encargado»; encargado leído como gerente, pendiente de confirmar): quién ve los avisos de insumos sin artículo ni receta.
+  // DEC-STK-027 (dueño, 17/12/2026: «Encargado lo crea el gerente»): por defecto gerente y administrador; el gerente puede dar la acción a un rol propio. Quién ve los avisos de insumos sin artículo ni receta.
   "stock.ver_cobertura_de_consumo": ["GERENTE", "ADMINISTRADOR"],
   // E5-T10 (P-1, DECIDIDO: e5-stock-especificacion §8): ver costos, de gerente y administrador; el operador no los ve nunca.
   "costos.ver": ["GERENTE", "ADMINISTRADOR"],
