@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PRO-114",
+  "fecha": "2026-12-16",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "La ficha de la receta suma al food cost fijo el de cada opción elegible (guarnición, salsa): plato con la opción contra el precio con su recargo; sin costo o precio dice «Sin costo» o «Sin dato».",
+  "que_cambia": "Con costos.ver, «Según lo que elija el cliente» lista cada opción con su costo y el plato completo, un bloque por grupo. Textos nuevos: «Plato con la opción» y «Se cobra importe de más». Revertir: quitar la sección.",
+  "donde": "Chat del dueño con el orquestador Padre, 16/12/2026: «Sí a tus 4 recomendaciones, que construya. aprobada la maqueta»; pedido directo «construí food cost con opciones y abrí el PR en borrador»."
+}

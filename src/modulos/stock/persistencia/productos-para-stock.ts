@@ -1,6 +1,7 @@
 import { sql, type Kysely, type Selectable } from "kysely";
 import type {
   ClaseDeUso,
+  GrupoParaCostear,
   PrecioDeVentaParaStock,
   ProductosParaStock,
   ProductoParaStock,
@@ -143,6 +144,58 @@ export function crearProductosParaStock(db: Kysely<StockDb>): ProductosParaStock
         unidadBaseId: fila.unidad_base_id,
         ivaEnPuntos: fila.alicuota_iva === null ? null : ivaEnPuntosDelProducto(fila.alicuota_iva),
       };
+    },
+    async eleccionesDelProducto(empresa, productoId, sucursalId, en) {
+      if (!esUuid(productoId)) return [];
+      // Una sucursal mal escrita es una falla, nunca «la de la empresa» en silencio.
+      if (sucursalId !== null && !esUuid(sucursalId)) {
+        throw new RangeError("sucursal inválida para leer las opciones");
+      }
+      // La versión vigente de cada opción es la de mayor número; el recargo de la sucursal (si tiene el suyo y no es nulo) manda sobre el de la versión, igual que al cotizar.
+      const { rows } = await sql<{
+        grupo_id: string;
+        grupo_nombre: string;
+        clase: string;
+        es_obligatorio: boolean;
+        admite_varias: boolean;
+        opcion_id: string;
+        version_id: string;
+        nombre: string;
+        recargo: string;
+      }>`select g.id as grupo_id, g.nombre as grupo_nombre, g.clase, g.es_obligatorio, g.admite_varias, o.id as opcion_id, v.id as version_id, v.nombre,
+                case when pv.sucursal_id is not null and pv.precio is not null then pv.precio::text else v.recargo::text end as recargo
+           from public.grupo_de_elecciones g
+           join public.opcion o on o.empresa_id = g.empresa_id and o.grupo_id = g.id
+           join lateral (select vv.id, vv.nombre, vv.recargo from public.version_de_opcion vv
+                          where vv.empresa_id = o.empresa_id and vv.opcion_id = o.id order by vv.numero desc limit 1) v on true
+           left join lateral public.precio_vigente(g.empresa_id, g.producto_id, o.id, ${sucursalId}::uuid, ${en.toISOString()}::timestamptz) pv on true
+          where g.empresa_id = ${empresa}::uuid and g.producto_id = ${productoId}::uuid and g.activo and not g.es_tamano and g.clase <> 'VARIANTE' and o.activa
+          order by g.orden, g.id, o.orden, o.id`.execute(db);
+      const grupos = new Map<
+        string,
+        GrupoParaCostear & { opciones: GrupoParaCostear["opciones"][number][] }
+      >();
+      for (const f of rows) {
+        if (f.clase !== "INCLUIDA" && f.clase !== "ADICIONAL") {
+          throw new RangeError(`clase de grupo inválida en la base: ${f.clase}`);
+        }
+        const grupo = grupos.get(f.grupo_id) ?? {
+          grupoId: f.grupo_id,
+          nombre: f.grupo_nombre,
+          clase: f.clase,
+          esObligatorio: f.es_obligatorio,
+          admiteVarias: f.admite_varias,
+          opciones: [],
+        };
+        grupo.opciones.push({
+          opcionId: f.opcion_id,
+          versionId: f.version_id,
+          nombre: f.nombre,
+          recargoConIva: f.recargo,
+        });
+        grupos.set(f.grupo_id, grupo);
+      }
+      return [...grupos.values()];
     },
     async factoresDeTamano(empresa, versiones) {
       const factores = new Map<string, string>();

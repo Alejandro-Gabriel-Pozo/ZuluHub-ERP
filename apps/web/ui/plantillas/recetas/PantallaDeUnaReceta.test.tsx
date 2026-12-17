@@ -161,6 +161,85 @@ describe("ficha de una receta", () => {
     },
   );
 
+  it.each([390, 1280])(
+    "con elecciones (a %i px): cada opción con su costo y su plato completo, accesibles, legibles y sin desborde",
+    async (ancho) => {
+      await ventana(ancho);
+      const base = receta();
+      const venta = (
+        precioSinIva: string | null,
+        foodCost: string | null,
+        margen: string | null,
+        margenPorcentaje: string | null,
+      ) => ({ precioSinIva, foodCost, margen, margenPorcentaje });
+      const conElecciones: RecetaDeLaFicha = {
+        ...base,
+        ficha:
+          base.ficha === null
+            ? null
+            : {
+                ...base.ficha,
+                costos: {
+                  porUnidad: "3450.000000",
+                  incompleto: false,
+                  elecciones: [
+                    {
+                      grupoId: "g1",
+                      nombre: "Guarnición",
+                      esObligatorio: true,
+                      admiteVarias: false,
+                      opciones: [
+                        {
+                          opcionId: "o1",
+                          nombre: "Puré",
+                          recargo: null,
+                          costo: "420.000000",
+                          costoDelPlato: "3870.000000",
+                          venta: venta("10000.00", "38.7", "6130.00", "61.3"),
+                        },
+                        {
+                          opcionId: "o2",
+                          nombre: "Papas fritas con un nombre bastante largo para probar el corte",
+                          recargo: "1210.000000",
+                          costo: "610.000000",
+                          costoDelPlato: "4060.000000",
+                          venta: venta("11000.00", "36.9", "6940.00", "63.1"),
+                        },
+                        {
+                          opcionId: "o3",
+                          nombre: "Ensalada",
+                          recargo: null,
+                          costo: null,
+                          costoDelPlato: null,
+                          venta: venta(null, null, null, null),
+                        },
+                      ],
+                    },
+                  ],
+                },
+              },
+      };
+      await render(pantallaDeLaReceta(conElecciones));
+      const cuerpo = document.body.textContent ?? "";
+      for (const esperado of [
+        "Según lo que elija el cliente",
+        "Guarnición",
+        "Obligatorio",
+        "Plato con la opción",
+        "$ 3.870,00",
+        "38,7 %",
+        "Se cobra $ 1.210,00 de más",
+        "$ 6.940,00 · 63,1 %",
+        "Sin costo",
+        "Sin dato",
+      ]) {
+        expect(cuerpo).toContain(esperado);
+      }
+      expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+      legibleYTocable();
+    },
+  );
+
   it("en escritorio: accesible como página, legible y tocable", async () => {
     await ventana(1280);
     await render(pantallaDeLaReceta(receta()));
