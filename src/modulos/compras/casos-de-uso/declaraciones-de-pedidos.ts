@@ -3,7 +3,7 @@ import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/decla
 const ARCHIVO_DE_PEDIDOS = "test/integracion/compras-pedidos.test.ts";
 
 /**
- * Los casos de uso del pedido de pago a Administración por correo (0196, DEC-COM-196) con su acción y cómo se repiten (parte de `DECLARACIONES`). Las cuatro acciones nacen cerradas (sin rol por defecto) y las
+ * Los casos de uso del pedido de pago a Administración por correo (0196, DEC-COM-196) con su acción y cómo se repiten (parte de `DECLARACIONES`). Las cuatro acciones las traen el gerente y el administrador (PROVISIONAL, a confirmar por el dueño) y las
  * dos escrituras exigen además alcance sobre TODAS las sucursales (SUPUESTO (DEC-COM-196): la deuda es de la empresa; falla cerrado).
  */
 export const DECLARACIONES_DE_PEDIDOS = {

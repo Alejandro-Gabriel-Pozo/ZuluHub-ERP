@@ -8,7 +8,7 @@ import { codigoDe } from "./concurrencia-apoyo";
 
 /**
  * Compras, el pedido de pago a Administración por correo (0196, DEC-COM-196): el destinatario, el pedido, su anulación y su envío, por los casos de uso reales sobre la base real. Las acciones `pedidos_de_pago.*`
- * nacen CERRADAS en la matriz real (nadie las trae por defecto); esta prueba inyecta reglas que se las dan al gerente y al administrador para ejercitar los casos de uso. Cubre: I1 (configurar dos veces, también a la vez),
+ * las traen el gerente y el administrador en la matriz real (PROVISIONAL, a confirmar por el dueño); esta prueba inyecta reglas que lo fijan para no depender de ese cambio. Cubre: I1 (configurar dos veces, también a la vez),
  * la dirección con acento como error controlado (nunca un 23514), el permiso, el alcance y el aislamiento entre empresas.
  */
 const base = inject("baseDePruebas");
