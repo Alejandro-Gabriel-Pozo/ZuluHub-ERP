@@ -196,6 +196,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0200_indice_de_excepciones_de_control_de_stock.sql",
         "0201_indice_de_consumo_sin_cobertura.sql",
         "0203_codigo_en_el_renglon_de_la_factura.sql",
+        "0205_cobro_con_que_se_pago.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -373,6 +374,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0200_indice_de_excepciones_de_control_de_stock.sql",
           "0201_indice_de_consumo_sin_cobertura.sql",
           "0203_codigo_en_el_renglon_de_la_factura.sql",
+          "0205_cobro_con_que_se_pago.sql",
         ],
       });
     } finally {
@@ -657,6 +659,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0200_indice_de_excepciones_de_control_de_stock.sql",
         "0201_indice_de_consumo_sin_cobertura.sql",
         "0203_codigo_en_el_renglon_de_la_factura.sql",
+        "0205_cobro_con_que_se_pago.sql",
       ]);
     } finally {
       await aparte.destruir();

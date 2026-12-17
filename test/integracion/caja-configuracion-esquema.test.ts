@@ -69,6 +69,8 @@ const RESTRICCIONES_DE_DISPARADORES = [
   "cobro_clase_invalida",
   "cobro_dato_no_habilitado",
   "cobro_marca_invalida",
+  // 0205 (DEC-CAJ-124): «con qué se pagó» solo en un cobro por QR.
+  "cobro_con_que_se_pago_solo_qr",
   // El cierre del día (tramo 8): corrección de medio, declaración, conforme general y la foto que caja congela.
   "correccion_de_medio_actor_invalido",
   "correccion_de_medio_cobro_invalido",
