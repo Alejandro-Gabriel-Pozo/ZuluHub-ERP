@@ -77,7 +77,7 @@ export const CLASES_DE_ASIENTO: readonly ClaseDeAsiento[] = [
     exigeDetalle: true,
     admiteVencimiento: false,
   },
-  // A_COBRAR (clientes): las tres de v1, que siembra la migración 0106 (CC-1), y el crédito a favor y la seña, que siembra 0182 (T1b). La nota de crédito de venta sigue cerrada.
+  // A_COBRAR (clientes): las tres de v1, que siembra la migración 0106 (CC-1), y el crédito a favor y la seña, que siembra 0182 (T1b). La nota de crédito de venta la abre 0198 (C1, dueño 17/12/2026).
   {
     sentido: "A_COBRAR",
     clase: "CARGO_DE_VENTA_A_CUENTA",
@@ -111,6 +111,14 @@ export const CLASES_DE_ASIENTO: readonly ClaseDeAsiento[] = [
   {
     sentido: "A_COBRAR",
     clase: "SENA",
+    signo: "-",
+    exigeDetalle: false,
+    admiteVencimiento: false,
+  },
+  // C1 (0198; dueño 17/12/2026): una nota de crédito de venta AUTORIZADA baja lo que debe el cliente; no vence.
+  {
+    sentido: "A_COBRAR",
+    clase: "NOTA_DE_CREDITO_DE_VENTA",
     signo: "-",
     exigeDetalle: false,
     admiteVencimiento: false,

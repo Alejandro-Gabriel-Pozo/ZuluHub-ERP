@@ -25,6 +25,11 @@ import type { Conexiones } from "./conexiones";
 import { armarEmisionFiscal } from "./emision-fiscal";
 import { perezoso } from "./perezoso";
 import { LIMITE_DE_TRABAJOS_POR_PASADA } from "./rutas-de-sistema";
+import {
+  TRABAJO_APLICAR_NOTA_DE_CREDITO,
+  crearManejadorDeAplicarNotaDeCredito,
+  encolarNotasDeCredito,
+} from "./notas-de-credito-a-cuenta";
 import { tipoDeFalla } from "./tipo-de-falla";
 
 /**
@@ -137,6 +142,12 @@ export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabaj
           fallas.push(tipoDeFalla(error));
         }
       }
+      // C1: el mismo pasaje del cron barre las notas de crédito autorizadas sin aplicar a la cuenta del cliente; si falla, no impide lo de arriba y avisa al final.
+      try {
+        await encolarNotasDeCredito(conexiones, leidas.valor, ahora);
+      } catch (error) {
+        fallas.push(`notas_de_credito:${tipoDeFalla(error)}`);
+      }
       if (fallas.length > 0) {
         throw new Error(
           `no se pudo encolar la reconciliación de ${fallas.length} de ${leidas.valor.length} empresas (${[...new Set(fallas)].sort().join(", ")})`,
@@ -178,6 +189,10 @@ export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabaj
           [
             TRABAJO_RECONCILIAR,
             diferido(() => crearManejadorDeReconciliar(dependenciasDeFacturacion())),
+          ],
+          [
+            TRABAJO_APLICAR_NOTA_DE_CREDITO,
+            diferido(() => crearManejadorDeAplicarNotaDeCredito(conexiones)),
           ],
           [
             TRABAJO_REVOCAR_SESIONES,

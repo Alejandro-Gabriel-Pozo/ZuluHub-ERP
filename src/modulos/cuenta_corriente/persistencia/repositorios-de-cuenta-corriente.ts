@@ -6,6 +6,10 @@ import {
 } from "../../saldos_de_partes/publico";
 import type { CuentaDelClienteDb } from "./esquema";
 import {
+  crearRepositorioDeNotasAplicadas,
+  type RepositorioDeNotasAplicadas,
+} from "./repositorio-de-notas-aplicadas";
+import {
   crearRepositorioDeCuentasDeClientes,
   type RepositorioDeCuentasDeClientes,
 } from "./repositorio-de-cuentas";
@@ -14,6 +18,8 @@ export type RepositoriosDeCuentaCorriente = Readonly<{
   cuentasDeClientes: RepositorioDeCuentasDeClientes;
   /** La lectura del libro de saldos (los saldos derivados): este módulo no escribe asientos. */
   saldos: RepositorioDeSaldos;
+  /** C1 (0199): la marca de las notas de crédito ya aplicadas a la cuenta del cliente. */
+  notasAplicadas: RepositorioDeNotasAplicadas;
 }>;
 
 /** Los repositorios del módulo sobre la conexión de UNA transacción (la composición los suma a `TxDeApp`). */
@@ -24,5 +30,6 @@ export function crearRepositoriosDeCuentaCorriente(db: {
   return {
     cuentasDeClientes: crearRepositorioDeCuentasDeClientes(tablas),
     saldos: crearRepositorioDeSaldos(tablas),
+    notasAplicadas: crearRepositorioDeNotasAplicadas(tablas),
   };
 }
