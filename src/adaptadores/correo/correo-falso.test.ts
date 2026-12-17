@@ -106,6 +106,22 @@ describe("correo falso", () => {
     expect(correo.enviados()).toHaveLength(1);
   });
 
+  it("la misma clave con otra copia (cc) se rechaza: la copia es parte del mensaje", async () => {
+    const correo = crearCorreoFalso();
+    const base = { ...MENSAJE, copiaA: "a@r.test" };
+    const a = await correo.enviar(base, "clave-cc");
+    expect(await correo.enviar(base, "clave-cc")).toEqual(a);
+    expect(await correo.enviar({ ...base, copiaA: "b@r.test" }, "clave-cc")).toMatchObject({
+      tipo: "FALLO",
+      definitivo: true,
+    });
+    expect(await correo.enviar(MENSAJE, "clave-cc")).toMatchObject({
+      tipo: "FALLO",
+      definitivo: true,
+    });
+    expect(correo.enviados()).toHaveLength(1);
+  });
+
   it("rechaza, como el real, los adjuntos que pasan el tope", async () => {
     const correo = crearCorreoFalso();
     const r = await correo.enviar(
