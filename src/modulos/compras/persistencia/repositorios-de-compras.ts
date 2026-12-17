@@ -27,6 +27,7 @@ import {
   crearRepositorioDePagosACuenta,
   type RepositorioDePagosACuenta,
 } from "./repositorio-de-pagos-a-cuenta";
+import { crearRepositorioDeAdjuntos, type RepositorioDeAdjuntos } from "./repositorio-de-adjuntos";
 import {
   crearRepositorioDeReintegros,
   type RepositorioDeReintegros,
@@ -122,6 +123,8 @@ export type RepositoriosDeCompras = Readonly<{
   conciliacionesDeCompra: RepositorioDeConciliaciones;
   pagosDeProveedor: RepositorioDePagos;
   pagosACuentaDeProveedor: RepositorioDePagosACuenta;
+  /** Los archivos de una factura o de un pago (0195): la subida pedida y el adjunto confirmado, de solo inserción. */
+  adjuntosDeCompras: RepositorioDeAdjuntos;
   reintegrosDeProveedor: RepositorioDeReintegros;
   retencionesDePago: RepositorioDeRetenciones;
   correccionesDeCompra: RepositorioDeCorrecciones;
@@ -162,6 +165,7 @@ export function crearRepositoriosDeCompras(db: {
     conciliacionesDeCompra: crearRepositorioDeConciliaciones(conexion),
     pagosDeProveedor: crearRepositorioDePagos(conexion),
     pagosACuentaDeProveedor: crearRepositorioDePagosACuenta(conexion),
+    adjuntosDeCompras: crearRepositorioDeAdjuntos(conexion),
     reintegrosDeProveedor: crearRepositorioDeReintegros(conexion),
     retencionesDePago: crearRepositorioDeRetenciones(conexion),
     correccionesDeCompra: crearRepositorioDeCorrecciones(conexion),

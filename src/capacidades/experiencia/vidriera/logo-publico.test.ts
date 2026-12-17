@@ -6,7 +6,10 @@ import type { VidrieraPublicada } from "../../../puertos/vidriera-publica";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import type { AlcanceDelHost } from "../puerta";
 import {
+  iconoPublicoDeLaCarta,
   logoPublicoDeLaCarta,
+  rutaDelIconoDeLaRutaDelLogo,
+  rutaDelIconoServido,
   rutaDelLogoServido,
   versionDeLaRuta,
   type DependenciasDelLogoPublico,
@@ -194,5 +197,73 @@ describe("logoPublicoDeLaCarta: cuando el tercero falla", () => {
     await logoPublicoDeLaCarta(de("cafe-1"), HOST, "cafe-1", "1700000000.webp");
     await logoPublicoDeLaCarta(de("cafe-2"), HOST, "cafe-2", "1700000000.webp");
     expect(traerLogo).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("el ícono cuadrado de la pestaña", () => {
+  it("rutaDelIconoServido y rutaDelIconoDeLaRutaDelLogo: la de la carta y la del portal; lo que no es un logo servido no tiene ícono", () => {
+    expect(rutaDelIconoServido("/cafe-1", "17")).toBe("/cafe-1/icono/17.webp");
+    expect(rutaDelIconoDeLaRutaDelLogo("/cafe-1/logo/1700000000.webp")).toBe(
+      "/cafe-1/icono/1700000000.webp",
+    );
+    expect(rutaDelIconoDeLaRutaDelLogo("/portal/ABC/logo/17.webp")).toBe(
+      "/portal/ABC/icono/17.webp",
+    );
+    expect(rutaDelIconoDeLaRutaDelLogo("/logo/7.webp")).toBe("/icono/7.webp");
+    for (const mala of [
+      null,
+      "",
+      "https://res.cloudinary.com/x/logo/1.webp.png",
+      "/cafe/logo/1.png",
+      "/cafe/logo/x.webp",
+      "/cafe/portada/1.webp",
+    ]) {
+      expect(rutaDelIconoDeLaRutaDelLogo(mala)).toBeNull();
+    }
+  });
+
+  it("pide el destino CUADRADO (64, contain) con la cuenta de la carta y entrega los bytes", async () => {
+    const { dependencias, traerLogo } = armar(vidrieraConLogo(PARTES));
+    expect(await iconoPublicoDeLaCarta(dependencias, HOST, "cafe-1", "1700000000.webp")).toBe(
+      BYTES,
+    );
+    expect(traerLogo.mock.calls[0]?.[0]).toMatchObject({
+      variante: "ICONO",
+      url: "https://res.cloudinary.com/demo/image/upload/c_pad,w_64,h_64,b_white,f_webp,q_80/v1700000000/logos/cafe.png",
+    });
+  });
+
+  it("el ícono y el logo no comparten memoria: pedir uno no entrega los bytes del otro", async () => {
+    const { dependencias, traerLogo } = armar(vidrieraConLogo(PARTES), (destino) =>
+      Promise.resolve(ok(new Uint8Array([destino.variante === "ICONO" ? 9 : 1]))),
+    );
+    expect(await logoPublicoDeLaCarta(dependencias, HOST, "cafe-1", "1700000000.webp")).toEqual(
+      new Uint8Array([1]),
+    );
+    expect(await iconoPublicoDeLaCarta(dependencias, HOST, "cafe-1", "1700000000.webp")).toEqual(
+      new Uint8Array([9]),
+    );
+    expect(traerLogo).toHaveBeenCalledTimes(2);
+  });
+
+  it("mismas puertas que el logo: versión distinta, sin logo, cuenta no declarada o carta que no se sirve: `null` sin ir a internet", async () => {
+    const casos = [
+      [armar(vidrieraConLogo(PARTES)), "1799999999.webp"],
+      [armar(vidrieraConLogo(null)), "1700000000.webp"],
+      [armar(vidrieraConLogo(PARTES, "cafe-1", ["otra"])), "1700000000.webp"],
+      [armar(null), "1700000000.webp"],
+      [armar(vidrieraConLogo(PARTES)), "1700000000"],
+    ] as const;
+    for (const [{ dependencias, traerLogo }, tramo] of casos) {
+      expect(await iconoPublicoDeLaCarta(dependencias, HOST, "cafe-1", tramo)).toBeNull();
+      expect(traerLogo).not.toHaveBeenCalled();
+    }
+  });
+
+  it("un fallo del tercero no entrega nada y un logo cambiado no hereda el ícono viejo", async () => {
+    const { dependencias } = armar(vidrieraConLogo(PARTES), () =>
+      Promise.resolve(err("TIEMPO_AGOTADO" as const)),
+    );
+    expect(await iconoPublicoDeLaCarta(dependencias, HOST, "cafe-1", "1700000000.webp")).toBeNull();
   });
 });

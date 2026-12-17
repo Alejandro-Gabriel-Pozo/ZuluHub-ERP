@@ -309,7 +309,8 @@ describe("explotarConsumo: opciones (la versión sellada)", () => {
     expect(renglones(r)).toEqual([
       ["A-queso", null, "-45.0000"],
       ["A-sal", null, "-2.0000"],
-      ["masa", "comp1", "-1.0000"],
+      // La receta base también baja según la medida (17/12/2026): 1 de masa × 1,5.
+      ["masa", "comp1", "-1.5000"],
     ]);
   });
 
@@ -335,10 +336,10 @@ describe("explotarConsumo: opciones (la versión sellada)", () => {
       { p },
       { queso: art("A-queso") },
     );
-    // 0,0185 × 0,5 × 1,5 = 0,0138750 → 0,0139; 500 ÷ 10 × 0,5 = 25
+    // 0,0185 × 0,5 × 1,5 = 0,0138750 → 0,0139; 500 ÷ 10 × 0,5 × 1,5 = 37,5 (la receta baja según la medida)
     expect(renglones(r)).toEqual([
       ["A-queso", null, "-0.0139"],
-      ["harina", "comp1", "-25.0000"],
+      ["harina", "comp1", "-37.5000"],
     ]);
   });
 
@@ -811,5 +812,80 @@ describe("explotarConsumo: errores y bordes", () => {
     const copia = structuredClone(lineas);
     explotar(lineas, { p: producto("REVENTA", { articulo: art("A") }) });
     expect(lineas).toEqual(copia);
+  });
+});
+
+describe("la receta baja según la medida elegida (dueño, 17/12/2026)", () => {
+  const pizza = producto("VENDIBLE", {
+    composicion: receta("1", [comp("harina", "250", "GRAMO"), comp("queso", "200", "GRAMO")]),
+  });
+  const medida = (factor: string) => ({ versionDeOpcionId: "vm", factorDeTamano: q(factor) });
+
+  it("una «Media» (factor 0,5) baja la mitad de cada ingrediente; la «Entera» (factor 1), todo", () => {
+    const media = explotar([linea(1, "p", "1", { variante: medida("0.5") })], { p: pizza });
+    expect(renglones(media)).toEqual([
+      ["harina", "comp1", "-125.0000"],
+      ["queso", "comp1", "-100.0000"],
+    ]);
+    const entera = explotar([linea(1, "p", "1", { variante: medida("1") })], { p: pizza });
+    expect(renglones(entera)).toEqual([
+      ["harina", "comp1", "-250.0000"],
+      ["queso", "comp1", "-200.0000"],
+    ]);
+  });
+
+  it("EQUIVALENCIA: sin variante o con factor 1 el resultado es idéntico al de siempre, con cualquier cantidad", () => {
+    for (const cantidad of ["1", "2", "0.5", "0.125", "3.75"]) {
+      const sin = explotar([linea(1, "p", cantidad)], { p: pizza });
+      const conUno = explotar([linea(1, "p", cantidad, { variante: medida("1") })], { p: pizza });
+      expect(renglones(conUno), cantidad).toEqual(renglones(sin));
+    }
+  });
+
+  it("½ de una «Grande» (factor 1,5): cantidad × factor exactos, 250 × 0,5 × 1,5 = 187,5", () => {
+    const r = explotar([linea(1, "p", "0.5", { variante: medida("1.5") })], { p: pizza });
+    expect(renglones(r)).toEqual([
+      ["harina", "comp1", "-187.5000"],
+      ["queso", "comp1", "-150.0000"],
+    ]);
+  });
+
+  it("redondea UNA sola vez, al final, con cantidad × factor × receta exactos: 0,3333 × 0,3 de 0,1 no se redondea por paso", () => {
+    // 0,1 × 0,3 (factor) × 0,3333 (cantidad) = 0,00999900 → 0,0100; redondeando el factor o la cantidad antes daría otro valor.
+    const p = producto("VENDIBLE", { composicion: receta("1", [comp("sal", "0.1")]) });
+    const r = explotar([linea(1, "p", "0.3333", { variante: medida("0.3") })], { p });
+    expect(renglones(r)).toEqual([["sal", "comp1", "-0.0100"]]);
+  });
+
+  it("dos líneas de la misma medida suman exacto ANTES de redondear (como las demás)", () => {
+    const p = producto("VENDIBLE", { composicion: receta("1", [comp("sal", "0.0185")]) });
+    const una = explotar([linea(1, "p", "0.5", { variante: medida("0.5") })], { p });
+    expect(renglones(una)).toEqual([["sal", "comp1", "-0.0046"]]);
+    const dos = explotar(
+      [
+        linea(1, "p", "0.5", { variante: medida("0.5") }),
+        linea(2, "p", "0.5", { variante: medida("0.5") }),
+      ],
+      { p },
+    );
+    // 2 × (0,0185 × 0,5 × 0,5) = 0,00925 → 0,0093 (y no 0,0046 + 0,0046).
+    expect(renglones(dos)).toEqual([["sal", "comp1", "-0.0093"]]);
+  });
+
+  it("la medida también baja la receta de un elaborado dentro de la receta (se explota hacia abajo con el mismo factor)", () => {
+    const salsa = producto("ELABORADO", {
+      composicion: receta("1", [comp("tomate", "100", "GRAMO")], "compS"),
+    });
+    const p = producto("VENDIBLE", {
+      composicion: {
+        composicionId: "comp1",
+        rinde: q("1"),
+        componentes: [],
+        compuestos: [{ compuestoId: "salsa", cantidad: q("2"), unidadId: "UNIDAD" }],
+      },
+    });
+    const r = explotar([linea(1, "p", "1", { variante: medida("0.5") })], { p, salsa });
+    // 2 de salsa × 0,5 = 1 salsa × 100 g de tomate.
+    expect(renglones(r)).toEqual([["tomate", "compS", "-100.0000"]]);
   });
 });

@@ -162,6 +162,24 @@ describe.skipIf(base === null)("food cost y margen en la ficha de la receta", ()
     expect(await ventaDeLaCentral(incompleto)).toEqual(SIN_DATO);
   });
 
+  it("vendido por fracciones (paso 0,125 y porciones 2 y 8): el food cost se calcula sobre el precio de la unidad ENTERA, igual que con paso 1", async () => {
+    const entera = await platoConCosto();
+    await precio(entera.plato, "12100");
+    const porFracciones = await platoConCosto({ paso: "0.125" });
+    await c.dueno.query("update producto set porciones_ofrecidas = array[2, 8] where id = $1", [
+      porFracciones.plato,
+    ]);
+    await precio(porFracciones.plato, "12100");
+    const esperado = {
+      precioSinIva: "10000.00",
+      foodCost: "38.5",
+      margen: "6150.00",
+      margenPorcentaje: "61.5",
+    };
+    expect(await ventaDeLaCentral(entera.plato)).toEqual(esperado);
+    expect(await ventaDeLaCentral(porFracciones.plato)).toEqual(esperado);
+  });
+
   it("un producto con precio por tamaño (variante) no tiene un precio único: «sin dato»", async () => {
     const { plato } = await platoConCosto();
     // El precio vive en la opción de la variante, no en el producto: no hay fila de producto.
