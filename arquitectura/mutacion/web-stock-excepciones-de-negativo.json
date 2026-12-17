@@ -1,7 +1,7 @@
 {
   "grupo": "web (stock: excepciones de negativo)",
-  "archivos": "src/composicion/excepciones-de-negativo-web.ts,apps/web/ui/plantillas/stock/excepciones/modelo-de-excepciones.ts",
-  "minutos": 3,
-  "pruebas": "src/composicion/excepciones-de-negativo-web.test.ts test/web/stock-excepciones-modelo.test.ts",
+  "archivos": "src/composicion/excepciones-de-negativo-web.ts,apps/web/ui/plantillas/stock/excepciones/modelo-de-excepciones.ts,src/composicion/entradas-de-facturacion-lectura.ts",
+  "minutos": 4,
+  "pruebas": "src/composicion/excepciones-de-negativo-web.test.ts test/web/stock-excepciones-modelo.test.ts src/composicion/entradas-de-facturacion-lectura.test.ts",
   "nivel": "CRITICO"
 }
