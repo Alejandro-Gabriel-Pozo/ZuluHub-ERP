@@ -1,5 +1,6 @@
 import {
   armarDestino,
+  armarDestinoDeIcono,
   armarDestinoDeImagenDelPortal,
   armarDestinoDeLogo,
   direccionCanonica,
@@ -30,7 +31,8 @@ import { tarjetasEnOrden } from "./vista-del-portal";
 export type ImagenDelPortalPedida =
   | Readonly<{ tipo: "IMAGEN" }>
   | Readonly<{ tipo: "FOTO"; indice: number }>
-  | Readonly<{ tipo: "LOGO" }>;
+  | Readonly<{ tipo: "LOGO" }>
+  | Readonly<{ tipo: "ICONO" }>;
 
 export type DependenciasDeLaImagenDelPortal = Readonly<{
   portal: Pick<PortalPublico, "porCodigo">;
@@ -55,7 +57,7 @@ function partesDe(
   portal: PortalPublicado,
   pedida: ImagenDelPortalPedida,
 ): PartesDeDireccion | null {
-  if (pedida.tipo === "LOGO") return portal.logo;
+  if (pedida.tipo === "LOGO" || pedida.tipo === "ICONO") return portal.logo;
   if (pedida.tipo === "IMAGEN") return portal.variante === "B" ? portal.imagen : null;
   return tarjetasEnOrden(portal)[pedida.indice]?.foto ?? null;
 }
@@ -68,9 +70,11 @@ function destinoDe(
   const destino =
     pedida.tipo === "LOGO"
       ? armarDestinoDeLogo(partes, cuentas)
-      : pedida.tipo === "IMAGEN"
-        ? armarDestinoDeImagenDelPortal(partes, cuentas)
-        : armarDestino(partes, ANCHO_DE_LA_FOTO_DE_TARJETA, cuentas);
+      : pedida.tipo === "ICONO"
+        ? armarDestinoDeIcono(partes, cuentas)
+        : pedida.tipo === "IMAGEN"
+          ? armarDestinoDeImagenDelPortal(partes, cuentas)
+          : armarDestino(partes, ANCHO_DE_LA_FOTO_DE_TARJETA, cuentas);
   return destino.ok ? destino.valor : null;
 }
 
@@ -90,11 +94,11 @@ export async function imagenPublicaDelPortal(
   const destino = destinoDe(partes, pedida, portal.cuentasDeImagen);
   if (destino === null) return null;
   // El portal, qué imagen y su dirección exacta: una imagen cambiada (otra versión, otra dirección) nunca hereda los bytes ni el fallo de la anterior.
-  const clave = `portal|${portal.codigo}|${pedida.tipo === "LOGO" ? "logo" : pedida.tipo === "IMAGEN" ? "imagen" : `foto-${String(pedida.indice)}`}|${direccionCanonica(partes)}`;
+  const clave = `portal|${portal.codigo}|${pedida.tipo === "LOGO" ? "logo" : pedida.tipo === "ICONO" ? "icono" : pedida.tipo === "IMAGEN" ? "imagen" : `foto-${String(pedida.indice)}`}|${direccionCanonica(partes)}`;
   return dependencias.memoria.obtener(clave, async () => {
     // El logo se pide con el traedor del logo (240 de lado, 100 kB): es el mismo recorrido, con su propio perfil.
     const traido =
-      pedida.tipo === "LOGO"
+      pedida.tipo === "LOGO" || pedida.tipo === "ICONO"
         ? await dependencias.traedor.traerLogo(destino)
         : await dependencias.traedor.traerImagenDelPortal(destino);
     if (traido.ok) return ok(traido.valor);

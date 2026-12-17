@@ -20,9 +20,12 @@ import { rutaDeLaDevolucion } from "../rutas-de-compras";
 import {
   armarElPedidoDeDevolucion,
   existenciaParaMostrar,
+  opcionesDeCompraDelProducto,
   REMITO_VACIO,
   type CantidadesEscritas,
+  type ComprasParaDevolverParaLaPantalla,
   type HojaDeDevolverParaLaPantalla,
+  type OrigenesElegidos,
   type RemitoEscrito,
 } from "./modelo-de-devoluciones";
 import type { TextosDeDevoluciones } from "./textos-de-devoluciones";
@@ -33,6 +36,8 @@ export type PropsDePantallaDeDevolver = Readonly<{
   textos: TextosDeDevoluciones;
   /** `buscarProveedoresAccion`: la búsqueda de proveedores del directorio, la misma de «Nueva compra». */
   buscarProveedores: (texto: string) => Promise<Respuesta<readonly ProveedorParaElegir[]>>;
+  /** `comprasParaDevolverAccion`: las compras del proveedor elegido con algo por devolver (solo informa; el tope lo impone el servidor al guardar). */
+  comprasParaDevolver: (entrada: unknown) => Promise<Respuesta<ComprasParaDevolverParaLaPantalla>>;
   /** `registrarDevolucionAccion`: recibe el pedido con la clave del intento. */
   registrar: (
     entrada: unknown,
@@ -54,6 +59,7 @@ export function PantallaDeDevolver({
   hoja,
   textos,
   buscarProveedores,
+  comprasParaDevolver,
   registrar,
   irA = irAPorDefecto,
   esperaEntreVerificacionesMs,
@@ -65,6 +71,7 @@ export function PantallaDeDevolver({
   const [motivoId, setMotivoId] = useState("");
   const [cantidades, setCantidades] = useState<CantidadesEscritas>({});
   const [remito, setRemito] = useState<RemitoEscrito>(REMITO_VACIO);
+  const [origenes, setOrigenes] = useState<OrigenesElegidos>({});
   // `registrar` devuelve `devolucionId`; el envío compartido de compras lee `recepcionId` (su contrato genérico): se adapta acá.
   const registrarComoCompra: RegistrarLaCompra = async (pedido) => {
     const respuesta = await registrar(pedido);
@@ -87,6 +94,13 @@ export function PantallaDeDevolver({
     esperaDeLaLecturaMs,
   );
 
+  // Las compras del proveedor elegido con algo por devolver: de cuál viene cada producto es opcional («Sin elegir» = sin origen).
+  const compras = useLecturaDemorada(
+    proveedor === null ? null : { proveedorId: proveedor.id },
+    comprasParaDevolver,
+    esperaDeLaLecturaMs,
+  );
+
   // Con un solo depósito de cuarentena o rechazo no se pregunta: sale de ahí.
   const depositoId = hoja.depositos.length === 1 ? (hoja.depositos[0]?.id ?? "") : depositoElegido;
   const deposito = hoja.depositos.find((d) => d.id === depositoId) ?? null;
@@ -95,6 +109,8 @@ export function PantallaDeDevolver({
     { proveedorId: proveedor?.id ?? "", depositoId, motivoId },
     cantidades,
     remito,
+    compras.dato,
+    origenes,
   );
 
   const { estado } = envio;
@@ -137,6 +153,7 @@ export function PantallaDeDevolver({
         alElegir={(id) => {
           const elegido = (proveedores.dato ?? []).find((p) => p.id === id) ?? null;
           setProveedor(elegido);
+          setOrigenes({});
           if (elegido !== null) setConsultaDeProveedor(elegido.nombre);
           editado();
         }}
@@ -194,6 +211,21 @@ export function PantallaDeDevolver({
               regla={REGLA_DE_CANTIDAD}
               deshabilitado={!editable}
             />
+            {(cantidades[p.productoId] ?? "").trim() !== "" &&
+            opcionesDeCompraDelProducto(compras.dato, p, textos).length > 0 ? (
+              <Selector
+                dato="compra-de-origen-de-la-devolucion"
+                etiqueta={textos.compra}
+                valor={origenes[p.productoId] ?? ""}
+                alCambiar={(valor) => {
+                  setOrigenes({ ...origenes, [p.productoId]: valor });
+                  editado();
+                }}
+                opciones={opcionesDeCompraDelProducto(compras.dato, p, textos)}
+                textoDeElegir={textos.sinElegir}
+                deshabilitado={!editable}
+              />
+            ) : null}
           </section>
         ))
       )}

@@ -2905,6 +2905,10 @@
     "carta.editarFotoDeProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
+    },
+    "compras.comprasParaDevolver": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/devoluciones/nueva"
     }
   }
 }

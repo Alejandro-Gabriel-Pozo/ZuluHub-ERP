@@ -98,6 +98,9 @@ describe("la excepción de caché del logo de la carta (V1c)", () => {
     expect(esRutaDelLogoDeLaCarta(`/${"a".repeat(64)}/logo/${"9".repeat(12)}.webp`)).toBe(true);
     expect(esRutaDelLogoDeLaCarta("/a_-Z9/logo/1.webp")).toBe(true);
     expect(esRutaDelLogoDeLaCarta("/a/logo/1.webp\n")).toBe(false);
+    expect(esRutaDelLogoDeLaCarta("/a_-Z9/icono/1.webp")).toBe(true);
+    expect(esRutaDelLogoDeLaCarta("/a/icono/1.png")).toBe(false);
+    expect(esRutaDelLogoDeLaCarta("/a/ICONO/1.webp")).toBe(false);
   });
 
   it("un host que no se resuelve o una ruta interna no reciben la excepción", () => {

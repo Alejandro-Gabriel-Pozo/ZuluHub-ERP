@@ -81,11 +81,12 @@ describe("metadatos de la carta: texto hostil", () => {
 describe("metadatos de la carta: ícono de la pestaña", () => {
   const CARTA = { tipo: "CARTA", nombre: "Sede", rubro: "Bar", lugar: "Neuquén" } as const;
   const LOGO = "/q7H2xk9Pq7H2xk9Pq7H2xk/logo/1700000000.webp";
+  const ICONO = "/q7H2xk9Pq7H2xk9Pq7H2xk/icono/1700000000.webp";
 
-  it("con logo propio: el ícono es la ruta propia del logo, relativa al origen de la página", () => {
+  it("con logo propio: el ícono es la ruta propia del ícono cuadrado (sale de la del logo), relativa al origen de la página", () => {
     const m = metadatosDeLaCarta(PUERTA, CARTA, "/q7H2xk9Pq7H2xk9Pq7H2xk", LOGO);
     expect(m.icons).toEqual({
-      icon: [{ url: LOGO, type: "image/webp" }],
+      icon: [{ url: ICONO, type: "image/webp" }],
     });
   });
 
@@ -100,7 +101,7 @@ describe("metadatos de la carta: ícono de la pestaña", () => {
     const otra: PuertaResuelta = { ...PUERTA, host: "otra.empresa.test" };
     const url = (metadatosDeLaCarta(otra, CARTA, "/zzz", LOGO).icons as { icon: { url: string }[] })
       .icon[0]?.url;
-    expect(url).toBe(LOGO);
+    expect(url).toBe(ICONO);
   });
 
   it.each([
@@ -121,7 +122,7 @@ describe("metadatos de la carta: ícono de la pestaña", () => {
       logoDelPortal,
     );
     expect(m.icons).toEqual({
-      icon: [{ url: logoDelPortal, type: "image/webp" }],
+      icon: [{ url: "/portal/abc/icono/1700000001.webp", type: "image/webp" }],
     });
   });
 });
