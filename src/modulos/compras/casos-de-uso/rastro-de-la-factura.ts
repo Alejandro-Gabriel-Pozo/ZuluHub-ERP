@@ -1,5 +1,5 @@
 /**
- * EL RASTRO DE UNA FACTURA (dueño, 17/12/2026: arriba de la pantalla de la factura, con quién y cuándo, para que nadie toque un pago sin que se vea). Función pura: junta lo que ya guardan las tablas de Compras (la carga
+ * EL RASTRO DE UNA FACTURA (vive con los casos de uso, no en el dominio: las consultas no importan dominio) (dueño, 17/12/2026: arriba de la pantalla de la factura, con quién y cuándo, para que nadie toque un pago sin que se vea). Función pura: junta lo que ya guardan las tablas de Compras (la carga
  * y la anulación de la factura, sus correcciones, sus pedidos de pago y los correos de cada pedido, su pago y su conciliación) en una lista de hechos, del más nuevo al más viejo, y decide en UN solo lugar qué ve cada vista:
  *  · `COMPLETA` (quien tiene `pedidos_de_pago.ver`: gerente y administrador): todos los hechos, cada uno con la persona que lo hizo (su identificador: los nombres los resuelve la pantalla).
  *  · `DEL_EMPLEADO` (solo lectura, DEC-COM-198): únicamente el resultado: si hay pedido, el pago y la conciliación, con su fecha. SIN persona, SIN correo ni intentos de envío, SIN destinatario, SIN nota, SIN token y sin las

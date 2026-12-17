@@ -13,7 +13,7 @@ import {
   type HechoDelRastro,
   type HechoLeido,
   type VistaDelRastro,
-} from "../dominio/rastro-de-la-factura";
+} from "../casos-de-uso/rastro-de-la-factura";
 import { esUuid } from "../persistencia/filas";
 import { type Lector } from "./comun";
 
