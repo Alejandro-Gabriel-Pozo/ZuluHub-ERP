@@ -1,4 +1,3 @@
-import type { AlmacenDeArchivos } from "../../../puertos/almacen-de-archivos";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { IvaDeLaEmpresa } from "./iva-de-la-empresa";
 import type { SalidaParaMarcar } from "../dominio/marca-de-salida";
@@ -402,8 +401,6 @@ export type DependenciasDeCompras = Readonly<{
   /** Salidas de caja que se marcan contra un gasto (GS-MARCA). Sin él no se marca nada (cierra: `SALIDA_NO_ENCONTRADA`). */
   salidasDeCaja?: SalidasParaCompras | undefined;
   libroDeProveedores: LibroDeProveedores;
-  /** El almacén de archivos (R2) de los adjuntos: sin él no se sube ni se baja nada (cierra: `ALMACEN_NO_DISPONIBLE`). La composición lo arma perezoso y falla cerrado si faltan sus variables. */
-  almacen?: AlmacenDeArchivos | undefined;
   /** La condición de la empresa frente al IVA (la composición la lee de los datos fiscales). */
   ivaDeLaEmpresa: IvaDeLaEmpresa<TxDeCompras>;
 }>;
@@ -421,8 +418,6 @@ export type TxDeConsultasDeCompras = Pick<TxDeStock, "autorizacion"> &
 export type DependenciasDeConsultasDeCompras = Readonly<{
   transacciones: Transacciones<TxDeConsultasDeCompras>;
   reglas: ReglasDeEmpresa;
-  /** El almacén de archivos (R2): para firmar la descarga de un adjunto. Sin él no se baja nada. */
-  almacen?: AlmacenDeArchivos | undefined;
   /** La lectura de los saldos a favor del libro (CP-2a-2): la composición la arma con `saldos_de_partes`. */
   libroDeProveedores: Pick<
     LibroDeProveedores,
