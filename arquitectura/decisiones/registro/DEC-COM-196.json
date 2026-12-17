@@ -5,6 +5,6 @@
   "tipo": "COMERCIAL",
   "estado": "PENDIENTE_DE_OK",
   "decision": "Un pedido de pago es de un solo proveedor, lleva número propio por empresa sin saltos, moneda ARS y una nota de hasta 500 caracteres",
-  "que_cambia": "Si se eligen facturas de varios proveedores salen varios pedidos y correos, uno por proveedor; numeración PP-000123 por empresa; moneda pesos. Permisos pedidos_de_pago.*: gerente y administrador por defecto (PROVISIONAL: sin rol no son representables; lo confirma el dueño)",
+  "que_cambia": "Si se eligen facturas de varios proveedores salen varios pedidos y correos, uno por proveedor; numeración PP-000123 por empresa; moneda pesos. Los permisos de pedir, enviar y anular están en DEC-COM-198",
   "donde": "migraciones/0196_pedidos_de_pago.sql; maqueta del pedido de pago (Correo y PedirPago)"
 }
