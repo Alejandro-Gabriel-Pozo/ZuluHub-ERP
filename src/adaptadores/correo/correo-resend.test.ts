@@ -211,7 +211,7 @@ describe("correo de Resend", () => {
   });
 
   describe("respuesta y adjuntos", () => {
-    const cuerpoDe = (l: Llamada) => JSON.parse(String(l.init.body)) as Record<string, unknown>;
+    const cuerpoDe = (l: Llamada) => JSON.parse(l.init.body as string) as Record<string, unknown>;
 
     it("sin respondeA ni adjuntos el cuerpo es el de siempre (ni reply_to ni attachments)", async () => {
       const { fetch, llamadas } = fetchFalso(() => json(200, { id: "a" }));
