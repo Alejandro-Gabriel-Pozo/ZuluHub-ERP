@@ -19,7 +19,18 @@ import {
 
 const MAXIMO_DE_LINEAS = 100;
 
-const formaDeLinea = z.strictObject({ productoId: identificador, cantidad: decimal });
+/**
+ * La línea de la devolución: producto y cantidad y, si la persona eligió de qué compra viene, la compra y su línea (van juntas o ninguna; «Sin elegir» = sin origen, como antes). Qué compras hay,
+ * que sean de esa empresa y proveedor y el tope de lo recibido los vuelve a decidir el servidor al guardar.
+ */
+const formaDeLinea = z
+  .strictObject({
+    productoId: identificador,
+    cantidad: decimal,
+    recepcionId: identificador.nullish(),
+    lineaDeRecepcion: z.number().int().min(1).max(1_000_000).nullish(),
+  })
+  .refine((l) => (l.recepcionId == null) === (l.lineaDeRecepcion == null));
 
 /** El remito de devolución es opcional; si se manda va completo (número y fecha): qué es válido de cada uno lo decide el dominio (`leerDevolucion`). */
 const formaDelRemito = z.strictObject({ numero: texto, fecha: z.string().max(10) });
@@ -42,7 +53,12 @@ export type EntradaWebDeDevolver = Readonly<{
   motivoId: string;
   confirmoExistenciaNegativa: boolean;
   remito: Readonly<{ numero: string; fecha: string }> | null;
-  lineas: readonly Readonly<{ productoId: string; cantidad: string }>[];
+  lineas: readonly Readonly<{
+    productoId: string;
+    cantidad: string;
+    /** De qué línea de qué compra viene, si se eligió; los dos juntos. */
+    origen: Readonly<{ recepcionId: string; lineaDeRecepcion: number }> | null;
+  }>[];
 }>;
 
 export function entradaDeDevolverAlProveedor(
@@ -61,7 +77,14 @@ export function entradaDeDevolverAlProveedor(
       f.remito === undefined || f.remito === null
         ? null
         : { numero: f.remito.numero, fecha: f.remito.fecha },
-    lineas: f.lineas.map((l) => ({ productoId: l.productoId, cantidad: l.cantidad })),
+    lineas: f.lineas.map((l) => ({
+      productoId: l.productoId,
+      cantidad: l.cantidad,
+      origen:
+        l.recepcionId == null || l.lineaDeRecepcion == null
+          ? null
+          : { recepcionId: l.recepcionId, lineaDeRecepcion: l.lineaDeRecepcion },
+    })),
   });
 }
 
@@ -73,6 +96,15 @@ export function entradaDeAnularDevolucion(
   crudo: unknown,
 ): Resultado<EntradaWebDeAnularDevolucion, ErrorDeEntrada> {
   return leer(formaDeAnular, crudo);
+}
+
+const formaDeComprasParaDevolver = z.strictObject({ proveedorId: identificador });
+
+/** Las compras con algo por devolver: solo el proveedor (un UUID). La sucursal la pone el servidor. */
+export function entradaDeComprasParaDevolver(
+  crudo: unknown,
+): Resultado<Readonly<{ proveedorId: string }>, ErrorDeEntrada> {
+  return leer(formaDeComprasParaDevolver, crudo);
 }
 
 const formaDeLaFicha = z.strictObject({ devolucionId: identificador });

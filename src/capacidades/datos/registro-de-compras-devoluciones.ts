@@ -92,6 +92,21 @@ export const DATOS_DE_COMPRAS_DEVOLUCIONES = {
     ponerPor: REGISTRAR_DEVOLUCION,
     requiere: REQUIERE_COMPRAS,
   },
+  "compra-de-origen-de-la-devolucion": {
+    // Sin primitiva: es la elección de UNA línea de compra entre las que el servidor ofrece (confirmadas, del proveedor y la sucursal, con algo por devolver); opcional («Sin elegir» = sin origen). El servidor vuelve a
+    // validar que la compra sea de la empresa y del proveedor, esté confirmada y que lo devuelto no pase de lo recibido (el disparador de 0084, `devolucion_excede_lo_recibido`).
+    ficha: "src/modulos/compras/dominio/devolucion.ts",
+    propositos: [
+      {
+        para: "De qué compra (y línea) viene el producto que se devuelve, entre las compras confirmadas del proveedor con algo por devolver; opcional. Con compra elegida, lo recibido de ella es el tope de lo que se puede devolver.",
+        fuente:
+          "Pedernal-docs, `11-especificaciones/conceptos/devolucion-al-proveedor.md` (la devolución sale de lo recibido) y respuesta escrita del dueño el 17/12/2026, «Decisiones para confirmar», punto D1: «sí, opción A» (elegir de qué compra viene, con lo recibido como tope; DEC-COM-191); quién: gerente y administrador (`devoluciones_a_proveedor.registrar`)",
+      },
+    ],
+    consumidores: [HOJA_DE_DEVOLVER],
+    ponerPor: REGISTRAR_DEVOLUCION,
+    requiere: REQUIERE_COMPRAS,
+  },
   "motivo-de-anulacion-de-devolucion": {
     // La regla del motivo (1 a 500 caracteres, de una línea, con una letra) vive UNA vez en el dominio: toda anulación de compras usa la misma `motivoDeAnulacionDesdeTexto`.
     ficha: "src/modulos/compras/dominio/registrar-compra.ts",
