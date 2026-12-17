@@ -173,6 +173,22 @@
     "cuenta_de_proveedor.ajustar": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
+    },
+    "pedidos_de_pago.enviar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "pedidos_de_pago.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "pedidos_de_pago.anular": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "pedidos_de_pago.configurar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     }
   }
 }

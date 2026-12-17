@@ -24,6 +24,8 @@ const FUENTE_DE_TARIFAS: FuenteDeTexto = { decision: "DEC-RES-055" }; // Los cin
 const FUENTE_DE_AJUSTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-035" };
 /** El permiso de ajustar el saldo de un proveedor y su etiqueta (el texto «Ajustar saldo» ya lo aprobó el dueño el 04/12/2026): DEC-COM-075. */
 const FUENTE_DE_AJUSTE_DE_SALDO: FuenteDeTexto = { decision: "DEC-COM-075" };
+/** Los nombres de las cuatro acciones del pedido de pago a Administración: provisionales, aceptados por el orquestador (fila 173) sobre el inventario de la sesión; DEC-COM-196 pendiente de OK del dueño. */
+const FUENTE_DEL_PEDIDO_DE_PAGO: FuenteDeTexto = { decision: "DEC-COM-196" };
 /** Un nombre de acción con su uso y su fuente (los mismos para las 188; los de gastos traen la suya). */
 const nombre = (porDefecto: string, largoMaximo?: number, fuente: FuenteDeTexto = FUENTE) =>
   nombreDeAccionDeRol(porDefecto, largoMaximo, fuente);
@@ -374,6 +376,26 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
     "Ajustar saldo",
     undefined,
     FUENTE_DE_AJUSTE_DE_SALDO,
+  ),
+  "roles.accion.pedidos_de_pago.enviar": nombre(
+    "Pedir el pago de facturas a Administración",
+    undefined,
+    FUENTE_DEL_PEDIDO_DE_PAGO,
+  ),
+  "roles.accion.pedidos_de_pago.ver": nombre(
+    "Ver los pedidos de pago",
+    undefined,
+    FUENTE_DEL_PEDIDO_DE_PAGO,
+  ),
+  "roles.accion.pedidos_de_pago.anular": nombre(
+    "Anular un pedido de pago",
+    undefined,
+    FUENTE_DEL_PEDIDO_DE_PAGO,
+  ),
+  "roles.accion.pedidos_de_pago.configurar": nombre(
+    "Elegir a quién se piden los pagos",
+    undefined,
+    FUENTE_DEL_PEDIDO_DE_PAGO,
   ),
   "roles.accion.cuenta_corriente.ver": nombre("Ver las cuentas corrientes"),
   "roles.accion.cuenta_corriente.administrar": nombre("Administrar las cuentas corrientes"),

@@ -211,6 +211,10 @@ const MATRIZ_CONGELADA: readonly (readonly [string, readonly RolDeEmpresa[]])[] 
   ["gastos.anular", ["GERENTE", "ADMINISTRADOR"]],
   ["gastos.ajustar_imputacion", ["GERENTE", "ADMINISTRADOR"]],
   ["cuenta_de_proveedor.ajustar", ["GERENTE", "ADMINISTRADOR"]],
+  ["pedidos_de_pago.enviar", []],
+  ["pedidos_de_pago.ver", []],
+  ["pedidos_de_pago.anular", []],
+  ["pedidos_de_pago.configurar", []],
   ["roles.ver", ["GERENTE"]],
   ["roles.crear", ["GERENTE"]],
   ["roles.editar", ["GERENTE"]],
@@ -275,7 +279,7 @@ const MATRIZ_CONGELADA: readonly (readonly [string, readonly RolDeEmpresa[]])[] 
 ];
 
 /** Cifras del congelado: filas, y cuántas acciones puede cada rol. */
-const FILAS = 252;
+const FILAS = 256;
 const PUEDEN = { GERENTE: 252, ADMINISTRADOR: 226, OPERADOR: 93 } as const satisfies Record<
   RolDeEmpresa,
   number
@@ -326,7 +330,7 @@ describe("la matriz de permisos de la empresa es idéntica a la congelada", () =
       }
     }
     expect(comparadas).toBe(FILAS * ROLES_DE_EMPRESA.length);
-    expect(comparadas).toBe(756);
+    expect(comparadas).toBe(768);
   });
 
   it("la tabla leída por rol es la misma", () => {
