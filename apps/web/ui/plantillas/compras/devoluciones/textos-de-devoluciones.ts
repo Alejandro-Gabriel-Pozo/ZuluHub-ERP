@@ -14,6 +14,8 @@ export type TextosDeDevoluciones = Readonly<{
   numero: string;
   fechaDelRemito: string;
   cantidadADevolver: string;
+  compra: string;
+  recibido: string;
   motivoDeLaDevolucion: string;
   anulada: string;
   anularDevolucion: string;
@@ -39,6 +41,8 @@ export function textosDeDevoluciones(): TextosDeDevoluciones {
     numero: texto({}, "compras.recepcion.numero"),
     fechaDelRemito: texto({}, "compras.recepcion.fecha_del_remito"),
     cantidadADevolver: texto({}, "compras.control.cantidad_a_devolver"),
+    compra: texto({}, "compras.compra.compra"),
+    recibido: texto({}, "compras.conciliacion.recibido"),
     motivoDeLaDevolucion: texto({}, "compras.control.motivo_de_la_devolucion"),
     anulada: texto({}, "compras.orden.anulada"),
     anularDevolucion: texto({}, "compras.devolucion_proveedor.anular_devolucion"),

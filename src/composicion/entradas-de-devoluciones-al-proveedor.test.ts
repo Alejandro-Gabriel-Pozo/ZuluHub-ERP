@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   entradaDeAnularDevolucion,
+  entradaDeComprasParaDevolver,
   entradaDeDevolverAlProveedor,
   entradaDeFichaDeDevolucion,
   entradaDeListarDevoluciones,
@@ -30,9 +31,40 @@ describe("entradaDeDevolverAlProveedor: lista de permitidos", () => {
         motivoId: CUATRO,
         confirmoExistenciaNegativa: false,
         remito: null,
-        lineas: [{ productoId: ID, cantidad: "2.5" }],
+        lineas: [{ productoId: ID, cantidad: "2.5", origen: null }],
       },
     });
+  });
+
+  it("la línea puede decir de qué compra viene (compra y línea juntas); a medias, con una línea inválida o con un campo de más, se rechaza", () => {
+    const linea = { productoId: ID, cantidad: "2.5" };
+    expect(
+      entradaDeDevolverAlProveedor(
+        devolver({ lineas: [{ ...linea, recepcionId: TRES, lineaDeRecepcion: 2 }] }),
+      ),
+    ).toMatchObject({
+      ok: true,
+      valor: { lineas: [{ ...linea, origen: { recepcionId: TRES, lineaDeRecepcion: 2 } }] },
+    });
+    // «Sin elegir» puede viajar como null: es lo mismo que no decirlo.
+    expect(
+      entradaDeDevolverAlProveedor(
+        devolver({ lineas: [{ ...linea, recepcionId: null, lineaDeRecepcion: null }] }),
+      ),
+    ).toMatchObject({ ok: true, valor: { lineas: [{ ...linea, origen: null }] } });
+    for (const mala of [
+      { recepcionId: TRES },
+      { lineaDeRecepcion: 1 },
+      { recepcionId: TRES, lineaDeRecepcion: 0 },
+      { recepcionId: TRES, lineaDeRecepcion: 1.5 },
+      { recepcionId: "no-es-un-id", lineaDeRecepcion: 1 },
+      { recepcionId: TRES, lineaDeRecepcion: "1" },
+      { recepcionId: TRES, lineaDeRecepcion: 1, empresaId: ID },
+    ]) {
+      expect(entradaDeDevolverAlProveedor(devolver({ lineas: [{ ...linea, ...mala }] })).ok).toBe(
+        false,
+      );
+    }
   });
 
   it("el remito de devolución es opcional; si viene, completo y sin campos de más", () => {
@@ -156,5 +188,23 @@ describe("entradaDeListarDevoluciones: solo el cursor", () => {
       valor: { despuesDe: null },
     });
     expect(entradaDeListarDevoluciones(null)).toEqual({ ok: true, valor: { despuesDe: null } });
+  });
+});
+
+describe("entradaDeComprasParaDevolver", () => {
+  it("toma solo el proveedor, un UUID: otro campo, vacío o un texto cualquiera se rechaza", () => {
+    expect(entradaDeComprasParaDevolver({ proveedorId: ID })).toEqual({
+      ok: true,
+      valor: { proveedorId: ID },
+    });
+    for (const mala of [
+      {},
+      { proveedorId: "x" },
+      { proveedorId: ID, sucursalId: TRES },
+      null,
+      "texto",
+    ]) {
+      expect(entradaDeComprasParaDevolver(mala).ok).toBe(false);
+    }
   });
 });

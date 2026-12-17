@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-191",
+  "fecha": "2026-12-17",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Al devolver al proveedor se puede elegir de qué compra viene cada producto (opcional: «Sin elegir» sale como antes); con compra elegida, lo recibido de ella menos lo ya devuelto es el tope.",
+  "que_cambia": "Sin compra de origen, la devolución no frena la anulación de ninguna compra (DEC-COM-190). Con origen, queda vinculada y la compra no se anula hasta anular la devolución. Una compra por producto; sin textos nuevos.",
+  "donde": "Respuesta escrita del dueño, 17/12/2026, «Decisiones para confirmar», D1: «sí, opción A» (elegir de qué compra viene, con lo recibido como tope); PantallaDeDevolver.cliente.tsx"
+}

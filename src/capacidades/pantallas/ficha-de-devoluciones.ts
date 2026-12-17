@@ -52,6 +52,12 @@ const DE_LA_CAPTURA: FuenteDeTexto = {
   donde:
     "Pedernal-docs 10-ux-ui, captura compras-devolver-al-proveedor.png y control.html («Textos nuevos»); 11-especificaciones/conceptos/devolucion-al-proveedor.md; decisiones-del-dueno-2026-11.md filas 173 y 174",
 };
+const DE_LA_ELECCION_DE_COMPRA: FuenteDeTexto = {
+  decidio:
+    "el dueño, respuesta escrita del 17/12/2026, «Decisiones para confirmar», punto D1: «sí, opción A» (elegir de qué compra viene, con lo recibido como tope); textos ya aprobados reutilizados, sin texto nuevo (DEC-COM-191)",
+  donde:
+    "DEC-COM-191 (registro de decisiones); textos «Compra» y «Recibido» ya aprobados (catalogo-compras.ts); Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174 (delegación de textos y pantallas)",
+};
 const USO = "apps/web/ui/plantillas/compras/devoluciones/";
 
 export const FICHA_DE_DEVOLUCIONES = {
@@ -169,6 +175,16 @@ export const FICHA_DE_DEVOLUCIONES = {
       fuente: DE_LA_CAPTURA,
     },
     "compras.compra.proveedor": { usos: ["buscador del proveedor"], fuente: DE_LA_CAPTURA },
+    "compras.compra.compra": {
+      usos: [
+        "rótulo del selector de la compra de la que viene un producto (opcional) y primera palabra de cada opción",
+      ],
+      fuente: DE_LA_ELECCION_DE_COMPRA,
+    },
+    "compras.conciliacion.recibido": {
+      usos: ["en cada opción del selector de compra: lo recibido de esa línea, que es el tope"],
+      fuente: DE_LA_ELECCION_DE_COMPRA,
+    },
     "compras.compra.deposito": {
       usos: ["selector del depósito de donde sale la mercadería, solo si hay más de uno"],
       fuente: DE_LA_CAPTURA,

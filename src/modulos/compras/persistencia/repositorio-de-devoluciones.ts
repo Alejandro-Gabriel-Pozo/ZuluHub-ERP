@@ -1,6 +1,8 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import type { ComprasDb } from "./esquema";
+import { lineasParaDevolverDe } from "./lectura-de-compras-para-devolver";
+import type { LecturaDeComprasParaDevolver } from "./lectura-de-compras-para-devolver";
 import { esUuid } from "./filas";
 
 export type EstadoDeDevolucion = "CONFIRMADA" | "ANULADA";
@@ -110,6 +112,8 @@ export interface RepositorioDeDevoluciones {
    * anulación. Se toman ANTES de la salida de stock para respetar el orden de bloqueos de anular (compra, después stock) y no dar abrazo mortal.
    */
   compartirCompras(empresa: EmpresaId, recepcionIds: readonly string[]): Promise<void>;
+  /** Las líneas de las compras confirmadas de un proveedor y sucursal con algo por devolver (`lectura-de-compras-para-devolver.ts`). */
+  lineasParaDevolver: LecturaDeComprasParaDevolver;
   /** Los motivos activos de la lista del sistema (`MOTIVOS_DE_RECHAZO`), por nombre: lo que se ofrece al devolver. */
   motivosActivos(): Promise<readonly Readonly<{ id: string; nombre: string }>[]>;
   /** De la más nueva a la más vieja (`registrado_en`, `id`), con el filtro y el alcance de sucursales. */
@@ -346,6 +350,7 @@ export function crearRepositorioDeDevoluciones(db: Kysely<ComprasDb>): Repositor
           .executeTakeFirst();
       }
     },
+    lineasParaDevolver: (empresa, filtro) => lineasParaDevolverDe(db, empresa, filtro),
     async motivosActivos() {
       return await db
         .selectFrom("valor_de_lista")

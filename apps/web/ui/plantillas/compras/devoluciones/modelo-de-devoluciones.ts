@@ -157,6 +157,45 @@ export function armarLaFichaDeDevolucion(
   };
 }
 
+/** Las líneas de compra con algo por devolver del proveedor elegido, tal como las entrega el servidor (`comprasParaDevolver`). */
+export type ComprasParaDevolverParaLaPantalla = Readonly<{
+  lineas: readonly Readonly<{
+    recepcionId: string;
+    compraNumero: number;
+    fechaNegocio: string;
+    linea: number;
+    productoId: string;
+    recibido: string;
+  }>[];
+}>;
+
+/** De qué compra viene cada producto, por lo que se eligió en su selector (`valorDeLaCompra`); sin elegir = sin origen. */
+export type OrigenesElegidos = Readonly<Record<string, string>>;
+
+const SEPARADOR_DE_COMPRA = "|";
+
+/** El valor de una opción del selector de compra: la compra y su línea juntas. */
+const valorDeLaCompra = (recepcionId: string, linea: number): string =>
+  `${recepcionId}${SEPARADOR_DE_COMPRA}${String(linea)}`;
+
+/**
+ * Las compras de las que se puede elegir que viene un producto: las líneas de ese producto, de la más nueva a la más vieja, cada una como «Compra 14 · 24/11/2026 · Recibido 10 kg». Solo informa lo que
+ * recibió el servidor; el tope y la pertenencia los decide el servidor al guardar.
+ */
+export function opcionesDeCompraDelProducto(
+  compras: ComprasParaDevolverParaLaPantalla | null,
+  producto: Readonly<{ productoId: string; unidadId: string }>,
+  textos: TextosDeDevoluciones,
+): readonly Readonly<{ valor: string; etiqueta: string }>[] {
+  if (compras === null) return [];
+  return compras.lineas
+    .filter((l) => l.productoId === producto.productoId)
+    .map((l) => ({
+      valor: valorDeLaCompra(l.recepcionId, l.linea),
+      etiqueta: `${textos.compra} ${String(l.compraNumero)} · ${formatearFecha(l.fechaNegocio)} · ${textos.recibido} ${formatearCantidadConUnidad(l.recibido, nombreDeUnidad(producto.unidadId))}`,
+    }));
+}
+
 /** Lo que se escribió en la hoja: una cantidad por producto (en blanco = no se devuelve). */
 export type CantidadesEscritas = Readonly<Record<string, string>>;
 
@@ -170,7 +209,13 @@ export type PedidoDeDevolucion = Readonly<{
   motivoId: string;
   /** Solo si se escribió algo del remito: el servidor exige que vaya completo y valida cada parte. */
   remito?: RemitoEscrito;
-  lineas: readonly Readonly<{ productoId: string; cantidad: string }>[];
+  lineas: readonly Readonly<{
+    productoId: string;
+    cantidad: string;
+    /** De qué línea de qué compra viene, solo si se eligió (los dos juntos). */
+    recepcionId?: string;
+    lineaDeRecepcion?: number;
+  }>[];
 }>;
 
 /**
@@ -182,6 +227,8 @@ export function armarElPedidoDeDevolucion(
   elegido: Readonly<{ proveedorId: string; depositoId: string; motivoId: string }>,
   cantidades: CantidadesEscritas,
   remito: RemitoEscrito = REMITO_VACIO,
+  compras: ComprasParaDevolverParaLaPantalla | null = null,
+  origenes: OrigenesElegidos = {},
 ): PedidoDeDevolucion | null {
   const deposito = hoja.depositos.find((d) => d.id === elegido.depositoId);
   if (
@@ -193,7 +240,22 @@ export function armarElPedidoDeDevolucion(
   }
   const lineas = deposito.productos.flatMap((p) => {
     const cantidad = (cantidades[p.productoId] ?? "").trim();
-    return cantidad === "" ? [] : [{ productoId: p.productoId, cantidad }];
+    if (cantidad === "") return [];
+    // Solo viaja un origen que sigue siendo una de las compras ofrecidas para ese producto: lo demás sale sin origen («Sin elegir»).
+    const origen = (compras?.lineas ?? []).find(
+      (l) =>
+        l.productoId === p.productoId &&
+        valorDeLaCompra(l.recepcionId, l.linea) === origenes[p.productoId],
+    );
+    return [
+      {
+        productoId: p.productoId,
+        cantidad,
+        ...(origen === undefined
+          ? {}
+          : { recepcionId: origen.recepcionId, lineaDeRecepcion: origen.linea }),
+      },
+    ];
   });
   if (lineas.length === 0) return null;
   const numero = remito.numero.trim();
