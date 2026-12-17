@@ -44,6 +44,10 @@ export const DECLARACIONES_DE_CONSULTAS = {
   // Los adjuntos (0195): la acción es la mínima (ver una factura); `guarda-de-adjuntos.ts` suma las del objetivo (un gasto pide `gastos.ver`, un pago `comprobantes_de_proveedor.pagar`).
   listarAdjuntos: { accion: "comprobantes_de_proveedor.ver" },
   descargarAdjunto: { accion: "comprobantes_de_proveedor.ver" },
+  // El pedido de pago a Administración (0196): las tres piden `pedidos_de_pago.ver` y alcance sobre TODAS.
+  listarPedidosDePago: { accion: "pedidos_de_pago.ver" },
+  obtenerPedidoDePago: { accion: "pedidos_de_pago.ver" },
+  destinatarioDePedidos: { accion: "pedidos_de_pago.ver" },
   listarGastos: { accion: "gastos.ver" },
   fichaDeGasto: { accion: "gastos.ver" },
   facturasAbiertasDelProveedor: { accion: "comprobantes_de_proveedor.pagar" },

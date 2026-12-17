@@ -32,7 +32,6 @@ export type PedidoGuardado = Readonly<{
 }>;
 
 export type PedidoNuevo = Readonly<{
-  id: string;
   proveedorId: string;
   nota: string | null;
   destinatario: string;
@@ -80,8 +79,13 @@ export interface RepositorioDePedidos {
     direccion: string,
     por: PersonaId,
   ): Promise<DestinatarioVigente & Readonly<{ creado: boolean }>>;
-  /** Crea el pedido con sus líneas y sus archivos. Devuelve el número visible que le dio la base. */
-  insertar(empresa: EmpresaId, pedido: PedidoNuevo): Promise<number>;
+  /** Crea el pedido con sus líneas y sus archivos. Devuelve el id y el número visible que le dio la base (el id lo genera la base: UUID v7). */
+  insertar(
+    empresa: EmpresaId,
+    pedido: PedidoNuevo,
+  ): Promise<Readonly<{ id: string; numero: number }>>;
+  /** El id del pedido VIGENTE (original sin espejo) que ya pide esa factura, o `null`. */
+  pedidoVigenteDeLaFactura(empresa: EmpresaId, comprobanteId: string): Promise<string | null>;
   porClave(empresa: EmpresaId, clave: string): Promise<PedidoGuardado | null>;
   porId(empresa: EmpresaId, id: string): Promise<PedidoGuardado | null>;
   lineasDe(empresa: EmpresaId, pedidoId: string): Promise<readonly LineaDePedido[]>;
@@ -206,7 +210,6 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
       const creado = await db
         .insertInto("pedido_de_pago")
         .values({
-          id: pedido.id,
           empresa_id: empresa,
           proveedor_id: pedido.proveedorId,
           nota: pedido.nota,
@@ -219,8 +222,12 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
           motivo_de_anulacion: null,
           registrado_por: pedido.registradoPor,
         })
-        .returning("numero")
-        .executeTakeFirstOrThrow();
+        // `ON CONFLICT DO NOTHING` y no un choque seco: con la clave ya usada por otra transacción a la vez, la base (SERIALIZABLE) aborta esta con 40001 y el reintento ve el pedido hecho (`yaExistia`) en vez de un error de unicidad.
+        .onConflict((c) => c.columns(["empresa_id", "clave_idempotencia"]).doNothing())
+        .returning(["id", "numero"])
+        .executeTakeFirst();
+      if (creado === undefined)
+        throw new Error("el pedido no se pudo guardar: la clave ya estaba usada");
       let orden = 0;
       for (const linea of pedido.lineas) {
         orden += 1;
@@ -228,7 +235,7 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
           .insertInto("pedido_de_pago_factura")
           .values({
             empresa_id: empresa,
-            pedido_id: pedido.id,
+            pedido_id: creado.id,
             numero: orden,
             comprobante_id: linea.comprobanteId,
             importe_pedido: linea.importe,
@@ -240,14 +247,40 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
           .insertInto("pedido_de_pago_archivo")
           .values({
             empresa_id: empresa,
-            pedido_id: pedido.id,
+            pedido_id: creado.id,
             adjunto_id: archivo.adjuntoId,
             tamano_en_bytes: archivo.tamanoEnBytes,
           })
           .execute();
       }
       if (creado.numero === null) throw new Error("la base no asignó número al pedido");
-      return Number(creado.numero);
+      return { id: creado.id, numero: Number(creado.numero) };
+    },
+    async pedidoVigenteDeLaFactura(empresa, comprobanteId) {
+      if (!esUuid(comprobanteId)) return null;
+      const fila = await db
+        .selectFrom("pedido_de_pago_factura as l")
+        .innerJoin("pedido_de_pago as p", (unir) =>
+          unir.onRef("p.id", "=", "l.pedido_id").onRef("p.empresa_id", "=", "l.empresa_id"),
+        )
+        .select("p.id as id")
+        .where("l.empresa_id", "=", empresa)
+        .where("l.comprobante_id", "=", comprobanteId)
+        .where("p.anula_a", "is", null)
+        .where((eb) =>
+          eb.not(
+            eb.exists(
+              eb
+                .selectFrom("pedido_de_pago as e")
+                .select("e.id")
+                .whereRef("e.empresa_id", "=", "p.empresa_id")
+                .whereRef("e.anula_a", "=", "p.id"),
+            ),
+          ),
+        )
+        .limit(1)
+        .executeTakeFirst();
+      return fila?.id ?? null;
     },
     async porClave(empresa, clave) {
       const fila = await pedidos()
@@ -316,8 +349,11 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
           motivo_de_anulacion: datos.motivo,
           registrado_por: datos.por,
         })
+        // Igual que al crear: dos anulaciones a la vez no chocan en seco; la perdedora se reintenta y ve el espejo.
+        .onConflict((c) => c.columns(["empresa_id", "anula_a"]).doNothing())
         .returning("id")
-        .executeTakeFirstOrThrow();
+        .executeTakeFirst();
+      if (fila === undefined) throw new Error("el pedido ya estaba anulado");
       return fila.id;
     },
     async bloquearElPedido(empresa, pedidoId) {

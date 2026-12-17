@@ -1,5 +1,5 @@
 import { codigoAlAzar, crearStockFalso } from "./carta-publica-apoyo";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import pg from "pg";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
@@ -313,6 +313,8 @@ export async function montarCompras(
     salidasDeCaja: crearSalidasParaCompras(),
     libroDeProveedores: libroConFalla(),
     almacen,
+    /** El secreto de la dirección de respuesta de un pedido de pago: 128 bits al azar en hexadecimal (la composición real hace lo mismo). */
+    tokenDeRespuesta: () => randomBytes(16).toString("hex"),
     libroDeReintegros: crearLibroDeReintegros(),
     // La condición de la empresa frente al IVA: de entrada, responsable inscripto (el IVA de una Factura A es crédito fiscal); cada prueba la cambia con `fijarCondicionDeIva`.
     ivaDeLaEmpresa: {

@@ -17,6 +17,16 @@ export const DECLARACIONES_DE_PEDIDOS = {
       },
     },
   },
+  enviarPedidoDePago: {
+    accion: "pedidos_de_pago.enviar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: ARCHIVO_DE_PEDIDOS,
+        it: "I2: enviar el mismo pedido dos veces (misma clave, también a la vez) deja un pedido, un trabajo y una auditoría y devuelve yaExistia; con otro contenido, PEDIDO_DE_PAGO_CLAVE_REUTILIZADA",
+      },
+    },
+  },
   anularPedidoDePago: {
     accion: "pedidos_de_pago.anular",
     repeticion: {

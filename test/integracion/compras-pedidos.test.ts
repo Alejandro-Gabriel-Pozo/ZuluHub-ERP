@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
-import { valorDe } from "./clientes-apoyo";
+import { nuevoId, valorDe } from "./clientes-apoyo";
 import { montarCompras, type MontajeDeCompras } from "./compras-casos-apoyo";
-import { armarMundo } from "./compras-pago-a-cuenta-apoyo";
+import { armarMundo, gastoDe, type MundoDePagos } from "./compras-pago-a-cuenta-apoyo";
 import { codigoDe } from "./concurrencia-apoyo";
 
 /**
@@ -12,6 +12,12 @@ import { codigoDe } from "./concurrencia-apoyo";
  * la dirección con acento como error controlado (nunca un 23514), el permiso, el alcance y el aislamiento entre empresas.
  */
 const base = inject("baseDePruebas");
+/** El valor de una consulta (sus errores tienen más formas que los de los comandos). */
+function leido<T>(r: unknown): T {
+  const x = r as { ok: boolean; valor?: T; error?: unknown };
+  if (!x.ok) throw new Error(`se esperaba ok y vino ${JSON.stringify(x.error)}`);
+  return x.valor as T;
+}
 vi.setConfig({ testTimeout: 300_000 });
 
 const REGLAS: ReglasDeEmpresa = {
@@ -122,5 +128,259 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
     );
     expect(propia.version).toBe(1);
     expect(await versiones(m.e.empresa)).toBe(1);
+  });
+
+  /** Un mundo con el destinatario configurado y una factura con saldo (un gasto de $ 12.100). */
+  const listo = async (neto = "10000.00", total = "12100.00") => {
+    const m = await armarMundo(c);
+    valorDe(
+      await c.casos.configurarDestinatarioDePedidos(m.e.gerente, {
+        direccion: "administracion@hotel.com",
+      }),
+    );
+    return { m, factura: await gastoDe(c, m, neto, total) };
+  };
+  const enviar = (
+    m: MundoDePagos,
+    facturas: readonly { comprobanteId: string; importe: string }[],
+    clave = nuevoId().replaceAll("-", ""),
+    extra: Record<string, unknown> = {},
+    quien = m.e.gerente,
+  ) => c.casos.enviarPedidoDePago(quien, { clave, facturas, ...extra });
+  const pedidos = (m: MundoDePagos, donde = "true") =>
+    c.contar(`select count(*) as n from pedido_de_pago where empresa_id = $1 and ${donde}`, [
+      m.e.empresa,
+    ]);
+  const trabajos = (m: MundoDePagos) =>
+    c.contar("select count(*) as n from trabajo where empresa_id = $1 and tipo = $2", [
+      m.e.empresa,
+      "enviar_pedido_de_pago",
+    ]);
+
+  it("I2: enviar el mismo pedido dos veces (misma clave, también a la vez) deja un pedido, un trabajo y una auditoría y devuelve yaExistia; con otro contenido, PEDIDO_DE_PAGO_CLAVE_REUTILIZADA", async () => {
+    const { m, factura } = await listo();
+    const clave = nuevoId().replaceAll("-", "");
+    const pedido = [{ comprobanteId: factura, importe: "5000.00" }];
+    const primero = valorDe(await enviar(m, pedido, clave)).pedidos;
+    expect(primero).toHaveLength(1);
+    expect(primero[0]).toMatchObject({ numero: 1, total: "5000.00", yaExistia: false });
+    const otra = valorDe(await enviar(m, pedido, clave)).pedidos;
+    expect(otra[0]).toMatchObject({ pedidoId: primero[0]?.pedidoId, yaExistia: true });
+    expect(await pedidos(m)).toBe(1);
+    expect(await trabajos(m)).toBe(1);
+    expect(await c.auditoria(m.e.empresa, "PEDIDO_DE_PAGO_CREADO")).toHaveLength(1);
+    const distinta = await enviar(m, [{ comprobanteId: factura, importe: "4000.00" }], clave);
+    expect(codigoDe(distinta)).toBe("PEDIDO_DE_PAGO_CLAVE_REUTILIZADA");
+
+    // A la vez (doble clic): una sola.
+    const { m: m2, factura: f2 } = await listo();
+    const clave2 = nuevoId().replaceAll("-", "");
+    const dos = await Promise.all([
+      enviar(m2, [{ comprobanteId: f2, importe: "100.00" }], clave2),
+      enviar(m2, [{ comprobanteId: f2, importe: "100.00" }], clave2),
+    ]);
+    expect(dos.map((r) => codigoDe(r))).toEqual(["ok", "ok"]);
+    expect(dos.filter((r) => valorDe(r).pedidos[0]?.yaExistia)).toHaveLength(1);
+    expect(await pedidos(m2)).toBe(1);
+    expect(await trabajos(m2)).toBe(1);
+  });
+
+  it("dos pedidos a la vez de la misma empresa (facturas distintas) llevan números distintos y consecutivos", async () => {
+    const { m, factura } = await listo();
+    const otraFactura = await gastoDe(c, m, "1000.00", "1210.00");
+    const dos = await Promise.all([
+      enviar(m, [{ comprobanteId: factura, importe: "100.00" }]),
+      enviar(m, [{ comprobanteId: otraFactura, importe: "100.00" }]),
+    ]);
+    expect(dos.map((r) => codigoDe(r))).toEqual(["ok", "ok"]);
+    expect(dos.map((r) => valorDe(r).pedidos[0]?.numero).sort()).toEqual([1, 2]);
+  });
+
+  it("dos pedidos a la vez con la MISMA factura: uno se crea y el otro ve el pedido vigente y se rechaza", async () => {
+    const { m, factura } = await listo();
+    const dos = await Promise.all([
+      enviar(m, [{ comprobanteId: factura, importe: "100.00" }]),
+      enviar(m, [{ comprobanteId: factura, importe: "200.00" }]),
+    ]);
+    expect(dos.map((r) => codigoDe(r)).sort()).toEqual(["PEDIDO_DE_PAGO_FACTURA_NO_PEDIBLE", "ok"]);
+    expect(await pedidos(m)).toBe(1);
+    expect(await trabajos(m)).toBe(1);
+  });
+
+  it("pedir más de lo que se debe, una factura de otra empresa, un importe inválido o sin destinatario se rechaza sin escribir", async () => {
+    const { m, factura } = await listo();
+    const otro = await listo();
+    expect(codigoDe(await enviar(m, [{ comprobanteId: factura, importe: "12100.01" }]))).toBe(
+      "PEDIDO_DE_PAGO_EXCEDE_EL_SALDO",
+    );
+    expect(codigoDe(await enviar(m, [{ comprobanteId: factura, importe: "0.00" }]))).toBe(
+      "PEDIDO_DE_PAGO_INVALIDO",
+    );
+    expect(codigoDe(await enviar(m, [{ comprobanteId: factura, importe: "1e3" }]))).toBe(
+      "PEDIDO_DE_PAGO_INVALIDO",
+    );
+    expect(codigoDe(await enviar(m, []))).toBe("PEDIDO_DE_PAGO_INVALIDO");
+    expect(codigoDe(await enviar(m, [{ comprobanteId: otro.factura, importe: "10.00" }]))).toBe(
+      "COMPROBANTE_NO_ENCONTRADO",
+    );
+    // Sin destinatario configurado.
+    const sin = await armarMundo(c);
+    const f = await gastoDe(c, sin, "1000.00", "1210.00");
+    expect(codigoDe(await enviar(sin, [{ comprobanteId: f, importe: "10.00" }]))).toBe(
+      "DESTINATARIO_NO_CONFIGURADO",
+    );
+    expect(await pedidos(m)).toBe(0);
+    expect(await pedidos(sin)).toBe(0);
+    expect(await trabajos(m)).toBe(0);
+  });
+
+  it("sin permiso (operador) no se envía nada, y el token de respuesta no sale en la auditoría ni en el trabajo", async () => {
+    const { m, factura } = await listo();
+    expect(
+      codigoDe(
+        await enviar(
+          m,
+          [{ comprobanteId: factura, importe: "10.00" }],
+          undefined,
+          {},
+          m.e.operador,
+        ),
+      ),
+    ).toBe("SIN_PERMISO");
+    expect(await pedidos(m)).toBe(0);
+    valorDe(await enviar(m, [{ comprobanteId: factura, importe: "10.00" }]));
+    const token = await c.contar(
+      "select 1 as n from pedido_de_pago where empresa_id = $1 and token_de_respuesta ~ '^[0-9a-f]{32}$'",
+      [m.e.empresa],
+    );
+    expect(token).toBe(1);
+    const guardado = await c.dueno.query(
+      "select token_de_respuesta as t from pedido_de_pago where empresa_id = $1",
+      [m.e.empresa],
+    );
+    const t = String((guardado.rows[0] as { t: string }).t);
+    const auditorias = await c.auditoria(m.e.empresa);
+    expect(JSON.stringify(auditorias)).not.toContain(t);
+    const cola = await c.dueno.query("select datos from trabajo where empresa_id = $1", [
+      m.e.empresa,
+    ]);
+    expect(JSON.stringify(cola.rows)).not.toContain(t);
+  });
+
+  it("I3: anular dos veces el mismo pedido (misma persona y motivo, también a la vez) deja un solo espejo y devuelve yaExistia; con otro motivo, PEDIDO_DE_PAGO_YA_ANULADO", async () => {
+    const { m, factura } = await listo();
+    const pedido = valorDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }]))
+      .pedidos[0];
+    const pedidoId = pedido?.pedidoId ?? "";
+    const motivo = "Se pidió por error";
+    expect(valorDe(await c.casos.anularPedidoDePago(m.e.gerente, { pedidoId, motivo }))).toEqual({
+      anulado: true,
+      yaExistia: false,
+    });
+    expect(valorDe(await c.casos.anularPedidoDePago(m.e.gerente, { pedidoId, motivo }))).toEqual({
+      anulado: true,
+      yaExistia: true,
+    });
+    expect(await pedidos(m, "anula_a is not null")).toBe(1);
+    expect(
+      codigoDe(await c.casos.anularPedidoDePago(m.e.gerente, { pedidoId, motivo: "Otro motivo" })),
+    ).toBe("PEDIDO_DE_PAGO_YA_ANULADO");
+    expect(await c.auditoria(m.e.empresa, "PEDIDO_DE_PAGO_ANULADO")).toHaveLength(1);
+    // Anulado, la factura se puede volver a pedir.
+    expect(codigoDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }]))).toBe("ok");
+
+    // A la vez: un solo espejo.
+    const { m: m2, factura: f2 } = await listo();
+    const p2 = valorDe(await enviar(m2, [{ comprobanteId: f2, importe: "100.00" }])).pedidos[0];
+    const dos = await Promise.all([
+      c.casos.anularPedidoDePago(m2.e.gerente, { pedidoId: p2?.pedidoId ?? "", motivo }),
+      c.casos.anularPedidoDePago(m2.e.gerente, { pedidoId: p2?.pedidoId ?? "", motivo }),
+    ]);
+    expect(dos.map((r) => codigoDe(r))).toEqual(["ok", "ok"]);
+    expect(dos.filter((r) => valorDe(r).yaExistia)).toHaveLength(1);
+    expect(await pedidos(m2, "anula_a is not null")).toBe(1);
+  });
+
+  it("anular lo de otra empresa, sin permiso o un id que no existe da error y no escribe", async () => {
+    const { m, factura } = await listo();
+    const otra = await armarMundo(c);
+    const pedido = valorDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }]))
+      .pedidos[0];
+    const pedidoId = pedido?.pedidoId ?? "";
+    const motivo = "Se pidió por error";
+    expect(codigoDe(await c.casos.anularPedidoDePago(otra.e.gerente, { pedidoId, motivo }))).toBe(
+      "PEDIDO_DE_PAGO_NO_ENCONTRADO",
+    );
+    expect(codigoDe(await c.casos.anularPedidoDePago(m.e.operador, { pedidoId, motivo }))).toBe(
+      "SIN_PERMISO",
+    );
+    expect(
+      codigoDe(await c.casos.anularPedidoDePago(m.e.gerente, { pedidoId: nuevoId(), motivo })),
+    ).toBe("PEDIDO_DE_PAGO_NO_ENCONTRADO");
+    expect(
+      codigoDe(await c.casos.anularPedidoDePago(m.e.gerente, { pedidoId: "no-es-un-id", motivo })),
+    ).toBe("PEDIDO_DE_PAGO_NO_ENCONTRADO");
+    expect(await pedidos(m, "anula_a is not null")).toBe(0);
+  });
+
+  it("las consultas: la lista y el detalle muestran el pedido sin token, solo a quien tiene permiso, y no mezclan empresas", async () => {
+    const { m, factura } = await listo();
+    const otra = await listo();
+    const creado = valorDe(
+      await enviar(m, [{ comprobanteId: factura, importe: "100.00" }], undefined, {
+        nota: "Pagar esta semana",
+      }),
+    ).pedidos[0];
+    const pedidoId = creado?.pedidoId ?? "";
+    const lista = leido<readonly Record<string, unknown>[]>(
+      await c.consultas.listarPedidosDePago(m.e.gerente),
+    );
+    const filas = lista;
+    expect(filas).toHaveLength(1);
+    expect(Object.keys(filas[0] ?? {}).sort()).toEqual([
+      "anulado",
+      "correo",
+      "destinatario",
+      "nota",
+      "numero",
+      "pedidoId",
+      "proveedorId",
+      "registradoEn",
+      "registradoPor",
+      "total",
+    ]);
+    expect(filas[0]).toMatchObject({
+      numero: 1,
+      total: "100.00",
+      anulado: false,
+      correo: "EN_COLA",
+      nota: "Pagar esta semana",
+    });
+    const detalle = leido<Record<string, unknown>>(
+      await c.consultas.obtenerPedidoDePago(m.e.gerente, { pedidoId }),
+    );
+    expect(detalle["facturas"]).toEqual([{ comprobanteId: factura, importe: "100.00" }]);
+    expect(Object.keys(detalle)).not.toContain("tokenDeRespuesta");
+    // Otra empresa: no lo ve, ni en la lista ni por id.
+    expect(
+      leido<readonly unknown[]>(await c.consultas.listarPedidosDePago(otra.m.e.gerente)),
+    ).toEqual([]);
+    expect(codigoDe(await c.consultas.obtenerPedidoDePago(otra.m.e.gerente, { pedidoId }))).toBe(
+      "PEDIDO_DE_PAGO_NO_ENCONTRADO",
+    );
+    // Sin permiso (operador): no ve nada.
+    expect(codigoDe(await c.consultas.listarPedidosDePago(m.e.operador))).not.toBe("ok");
+    // Anulado: sigue en la lista, marcado.
+    valorDe(
+      await c.casos.anularPedidoDePago(m.e.gerente, { pedidoId, motivo: "Se pidió por error" }),
+    );
+    const despues = leido<readonly Record<string, unknown>[]>(
+      await c.consultas.listarPedidosDePago(m.e.gerente),
+    );
+    expect(despues[0]).toMatchObject({ anulado: true });
+    expect(leido<unknown>(await c.consultas.destinatarioDePedidos(m.e.gerente))).toEqual({
+      version: 1,
+      direccion: "administracion@hotel.com",
+    });
   });
 });
