@@ -27,7 +27,15 @@ export type ResultadoDeCopia =
   | Readonly<{ tipo: "ORIGEN_AUSENTE" }>
   | Readonly<{ tipo: "FALLO"; definitivo: boolean; motivo: string }>;
 
+export type ResultadoDeLectura =
+  | Readonly<{ tipo: "LEIDO"; bytes: Uint8Array }>
+  | Readonly<{ tipo: "NO_EXISTE" }>
+  | Readonly<{ tipo: "DEMASIADO_GRANDE"; tamanoEnBytes: number }>
+  | Readonly<{ tipo: "FALLO"; definitivo: boolean; motivo: string }>;
+
 export interface AlmacenDeArchivos {
+  /** Lee el objeto entero (hasta `maximoEnBytes`): lo usa el trabajo que arma un mail con adjuntos. Solo después de chequear permisos en el servidor. */
+  leer(pedido: Readonly<{ clave: string; maximoEnBytes: number }>): Promise<ResultadoDeLectura>;
   /** `PUT` firmado a la clave pendiente: fija el tipo de contenido y, si el proveedor lo respeta, el tamaño. Pura. */
   firmarSubida(
     pedido: Readonly<{ clave: string; tipoDeContenido: string; tamanoEnBytes: number }>,

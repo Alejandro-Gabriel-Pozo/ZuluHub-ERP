@@ -151,7 +151,7 @@ describe.skipIf(base === null)("consumo de las opciones de la web", () => {
     const v0 = await ver(p, grupo);
     expect(await guardar(p, grupo, v0, [[{ insumoId: pollo, cantidad: "150.5" }], []])).toEqual({
       ok: true,
-      dato: { productoId: p },
+      dato: { productoId: p, sinCobertura: [] },
     });
     expect(await versiones(p)).toEqual(
       [

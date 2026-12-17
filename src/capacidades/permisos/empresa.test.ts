@@ -76,6 +76,8 @@ const SOLO_DEL_ADMINISTRADOR_DE_CATALOGO_Y_STOCK = [
   "productos.reactivar",
   "stock.ajustar",
   "stock.anular",
+  // DEC-STK-027 (dueño, 17/12/2026: «Gerente, administrador encargado»): quién ve los avisos de insumos sin artículo ni receta.
+  "stock.ver_cobertura_de_consumo",
   "vidrieras.administrar_cuentas_de_imagen",
   "vidrieras.administrar_portal",
   "vidrieras.crear",
@@ -435,9 +437,9 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
     });
   });
 
-  it("hay 256 acciones (36 de reservas: 10 del PR-1 de Reservas, 3 de bloqueos, 8 de estadías, 10 de armados y camas y 5 de tarifas): 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 45 de catálogo, carta y stock (34 de T0, 1 de CE0 y 6 de lotes de E6), 41 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio y una de C2), 49 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5) y 16 de salón y comandas y 8 de cuenta corriente (2 de CC-1, 2 de CC-2, 1 de CC-5 y 3 de T1b)", () => {
+  it("hay 257 acciones (36 de reservas: 10 del PR-1 de Reservas, 3 de bloqueos, 8 de estadías, 10 de armados y camas y 5 de tarifas): 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 46 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 41 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio y una de C2), 49 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5) y 16 de salón y comandas y 8 de cuenta corriente (2 de CC-1, 2 de CC-2, 1 de CC-5 y 3 de T1b)", () => {
     const todas = Object.keys(PERMISOS_DE_EMPRESA);
-    expect(todas).toHaveLength(256);
+    expect(todas).toHaveLength(257);
     const porPrefijo = (prefijo: string) => todas.filter((a) => a.startsWith(`${prefijo}.`)).length;
     expect([
       porPrefijo("usuarios"),
@@ -467,7 +469,7 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
       porPrefijo("composiciones"),
       porPrefijo("conteos"),
       porPrefijo("costos"),
-    ]).toEqual([6, 0, 1, 1, 0, 0, 12, 7, 4, 2, 1, 4, 1]);
+    ]).toEqual([6, 0, 1, 1, 0, 0, 12, 8, 4, 2, 1, 4, 1]);
     expect([
       porPrefijo("cajas"),
       porPrefijo("medios_de_pago"),

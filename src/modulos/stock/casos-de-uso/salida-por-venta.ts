@@ -17,6 +17,7 @@ import { huellaDeComando } from "../dominio/huella";
 import { MOTIVO_DE_VENTA } from "../dominio/motivos";
 import { ORIGEN_EJEMPLAR_DE_TICKET, type RenglonDeLibro } from "../dominio/movimiento";
 import type { TxDeStock } from "./contrato";
+import { registrarConsumoSinCobertura } from "./cobertura-de-venta";
 import { buscarRepeticion, registrarMovimientoEnTx } from "./movimiento-en-tx";
 import { MAXIMO_DE_RENGLONES, leerConfirmaciones, leerId, leerCantidad } from "./movimientos-comun";
 import type {
@@ -284,6 +285,13 @@ export async function registrarSalidaPorVenta(
         return err(explosion.error.codigo);
     }
   }
+
+  // DEC-STK-026: lo que se vendió sin de dónde descontar queda registrado (para el aviso al cobrar); la venta pasa igual.
+  await registrarConsumoSinCobertura(tx, contexto, {
+    ejemplarId,
+    sucursalId: deposito.valor.sucursalId,
+    avisos: explosion.valor.avisos,
+  });
 
   const renglones: RenglonDeLibro[] = explosion.valor.renglones.map((r) => ({
     depositoId: deposito.valor.id,

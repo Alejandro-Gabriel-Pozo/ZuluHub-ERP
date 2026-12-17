@@ -1,6 +1,7 @@
 import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
 import { TEXTOS_DE_ACCIONES_DE_ARMADOS } from "./textos-de-acciones-de-armados";
 import { TEXTOS_DE_ACCIONES_DE_ESTADIAS } from "./textos-de-acciones-de-estadias";
+import { TEXTOS_DE_ACCIONES_DE_STOCK } from "./textos-de-acciones-de-stock";
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 /**
  * Los nombres que ve el gerente para cada acción del catálogo de módulos, en las casillas de la pantalla «Roles» (prefijo `roles.accion.<id de la acción>`). Una acción, un nombre: el id es el de
@@ -96,8 +97,7 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.vidrieras.administrar_cuentas_de_imagen": nombre(
     "Administrar las cuentas de imagen",
   ),
-  "roles.accion.stock.ver": nombre("Ver el stock"),
-  "roles.accion.stock.verificar_saldos": nombre("Verificar los saldos de stock"),
+  ...TEXTOS_DE_ACCIONES_DE_STOCK,
   "roles.accion.costos.ver": nombre("Ver los costos"),
   "roles.accion.stock.registrar_entrada": nombre("Registrar una entrada de stock"),
   "roles.accion.stock.registrar_salida": nombre("Registrar una salida de stock"),

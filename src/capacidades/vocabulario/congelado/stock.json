@@ -573,5 +573,21 @@
     "fuente": {
       "decision": "DEC-STK-023"
     }
+  },
+  "stock.cobertura.al_cargar": {
+    "porDefecto": "No descuenta stock al vender: {insumos} no tiene artículo ni receta",
+    "marcadores": ["insumos"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-026"
+    }
+  },
+  "stock.cobertura.al_vender": {
+    "porDefecto": "No descontó stock de: {insumos} (sin artículo ni receta)",
+    "marcadores": ["insumos"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-026"
+    }
   }
 }
