@@ -7,6 +7,7 @@ import { POLITICA_VIGENTE } from "../../../primitivas/dinero/redondeo";
 import type { Cuit } from "../../../primitivas/identificacion-fiscal/cuit";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { FORMA_DEL_CODIGO_DE_PRODUCTO } from "../../../primitivas/texto/codigo-de-producto";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { CodigoDeAlicuota } from "./alicuota";
 import type { DesgloseDeAlicuota } from "./comprobante";
@@ -61,6 +62,9 @@ export const LIMITES_DE_COMPROBANTE = { renglones: 200, descripcion: 200, motivo
  */
 export const FORMA_DEL_SIMBOLO_DE_UNIDAD = /^[A-Za-z0-9]{1,8}$/;
 
+/** La forma permitida del código de producto congelado en el renglón: la misma lista de permitidos que `producto.codigo` (0025) y `comprobante_linea_codigo_ck` (0203); una prueba de integración las compara. */
+export const FORMA_DEL_CODIGO_DE_RENGLON = FORMA_DEL_CODIGO_DE_PRODUCTO;
+
 export type RenglonAFacturar = Readonly<{
   descripcion: string;
   cantidad: Cantidad;
@@ -73,6 +77,11 @@ export type RenglonAFacturar = Readonly<{
    * imprime unidad (quien factura decide qué unidad es la implícita; fiscal imprime todo lo que no sea `null`).
    */
   unidad: string | null;
+  /**
+   * El código del producto, congelado al emitir (0203; según E2 de las decisiones del dueño del 17/12/2026, respondida sí): se guarda en el renglón y no se imprime. `null`: el renglón no
+   * viene de un producto con código (una factura manual, un renglón sin producto, un producto sin código). La forma es la de `producto.codigo`; fiscal no depende del catálogo.
+   */
+  codigo: string | null;
 }>;
 
 /** Un renglón con su importe final (con IVA), ya prorrateado: los renglones suman el total. */
@@ -134,7 +143,7 @@ export type EntradaDeComprobante = Readonly<{
   condicionDeVenta: readonly string[];
 }>;
 
-export type CampoDeRenglon = "descripcion" | "cantidad" | "unidad";
+export type CampoDeRenglon = "descripcion" | "cantidad" | "unidad" | "codigo";
 
 export type ErrorDeComprobanteNuevo =
   | ErrorDeReceptor
@@ -180,6 +189,9 @@ function validarRenglones(
     // Stryker disable next-line ConditionalExpression: mutante equivalente: sin la guarda `!== null`, `null` se convierte en el texto «null», que cumple la forma
     if (renglon.unidad !== null && !FORMA_DEL_SIMBOLO_DE_UNIDAD.test(renglon.unidad)) {
       return err({ codigo: "RENGLON_INVALIDO", posicion, campo: "unidad" });
+    }
+    if (renglon.codigo !== null && !FORMA_DEL_CODIGO_DE_RENGLON.test(renglon.codigo)) {
+      return err({ codigo: "RENGLON_INVALIDO", posicion, campo: "codigo" });
     }
     if (letra === "C" && renglon.alicuota !== null) {
       return err({ codigo: "ALICUOTA_EN_LETRA_C", posicion });

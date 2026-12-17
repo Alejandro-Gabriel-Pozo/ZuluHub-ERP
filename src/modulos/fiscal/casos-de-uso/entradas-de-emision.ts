@@ -98,6 +98,8 @@ export type Pedido =
 /**
  * El renglón como entra a la huella. La unidad se suma SOLO si no es `null`: si se sumara siempre, cambiaría la huella de todos los
  * pedidos manuales ya guardados (no llevan unidad) y repetir uno después del despliegue daría `CLAVE_REUTILIZADA` en vez de `yaExistia`.
+ * El código del producto (0203) NO entra a la huella: es lo que dice el catálogo en el momento de emitir y no cambia lo que se factura; si entrara, repetir un pedido después de
+ * editar el código del producto daría `CLAVE_REUTILIZADA` en vez de `yaExistia`. El primero que se guardó es el que queda congelado.
  * Chequeo: `test/integracion/facturacion-huella-de-origen.test.ts` (la huella de un pedido manual no cambió) y los debilitamientos.
  */
 const renglonCanonico = (r: RenglonAFacturar) => ({

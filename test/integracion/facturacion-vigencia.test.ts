@@ -257,6 +257,7 @@ describe.skipIf(base === null)("facturación E1-T2: la vigencia de los comproban
           descripcion: "Pan",
           cantidad: cantidadDesdeTexto("1"),
           unidad: null,
+          codigo: null,
           precioUnitario: precioUnitarioDesdeTexto("121.00"),
           alicuota: "21",
         },
