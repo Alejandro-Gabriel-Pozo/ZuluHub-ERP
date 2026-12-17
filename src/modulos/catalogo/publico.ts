@@ -71,6 +71,15 @@ export type {
 } from "./casos-de-uso/crear-producto";
 export { editarProductoEnTx } from "./casos-de-uso/editar-producto";
 export type {
+  EntradaDeAsignarCodigosDeProducto,
+  SalidaDeAsignarCodigosDeProducto,
+} from "./casos-de-uso/asignar-codigos-de-producto";
+export {
+  MAXIMO_DE_FILAS_POR_LOTE as MAXIMO_DE_CODIGOS_POR_LOTE,
+  type FilaDeCodigo,
+  type ResultadoDeFila as ResultadoDeCodigoDeProducto,
+} from "./dominio/codigos-masivos";
+export type {
   EntradaDeEditarProducto,
   SalidaDeEditarProducto,
   SalidaDeCambiarActivo,

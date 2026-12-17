@@ -39,6 +39,8 @@ export type FiltroDeProductos = Readonly<{
   activo?: boolean | undefined;
   /** `true`: solo los que no son miembros vigentes de NINGUNA familia de la empresa. */
   sinFamilia?: boolean | undefined;
+  /** `true`: solo los que no tienen código interno (la asignación masiva de códigos). */
+  sinCodigo?: boolean | undefined;
   /** Solo los productos de esa sección de la carta (de la empresa: otra empresa, un id inexistente o que no es un uuid dan una lista vacía). */
   seccionId?: string | undefined;
   /** Paginación por `(nombre_clave, id)`: lo que viene después de este par. */
@@ -88,6 +90,20 @@ export interface RepositorioDeProductos {
   /** Sube la versión del conjunto de opciones (y, por el disparador, la del producto). */
   subirVersionDeOpciones(empresa: EmpresaId, id: ProductoId): Promise<Producto | null>;
   listar(empresa: EmpresaId, filtro: FiltroDeProductos): Promise<ProductoDeLista[]>;
+  /**
+   * Toma el turno de la empresa para asignar códigos (`pg_advisory_xact_lock`, se suelta sola al terminar la transacción): los lotes de una misma empresa se turnan, así dos lotes que piden «A1» y «a1» no
+   * pasan los dos el chequeo de repetidos (el índice único de la base distingue mayúsculas). Se llama ANTES de leer los códigos en uso. La edición a mano de un solo producto NO toma este turno (riesgo menor declarado).
+   */
+  tomarElTurnoDeLosCodigos(empresa: EmpresaId): Promise<void>;
+  /** Todos los códigos internos que ya usa la empresa (cualquier producto, activo o no), para decidir repetidos. */
+  codigosEnUso(
+    empresa: EmpresaId,
+  ): Promise<ReadonlyArray<Readonly<{ productoId: string; codigo: string }>>>;
+  /**
+   * Fija el código SOLO si el producto todavía no tiene (`UPDATE … WHERE codigo IS NULL`): nunca pisa uno ya cargado. `true` si lo escribió. El disparador del producto sube su versión; la
+   * restricción única de la base es la última defensa contra un repetido exacto.
+   */
+  asignarCodigo(empresa: EmpresaId, id: string, codigo: string): Promise<boolean>;
   /**
    * ¿Hay un producto ACTIVO que muestra «Sin precio»? La regla es la de `precioDeListaDe` (se vende, sin grupo de variantes activo y sin precio vigente de la empresa en `en`), escrita en SQL para preguntar con una sola sentencia
    * y parar en el primero. `test/integracion/catalogo-hay-sin-precio.test.ts` comprueba que coincide con la lista.
@@ -264,6 +280,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
           sql<boolean>`not exists (select 1 from miembro_de_familia m where m.empresa_id = producto.empresa_id and m.producto_id = producto.id and m.quitado_en is null)`,
         );
       }
+      if (filtro.sinCodigo === true) consulta = consulta.where("codigo", "is", null);
       if (filtro.claseDeUso !== undefined) {
         const clases =
           typeof filtro.claseDeUso === "string" ? [filtro.claseDeUso] : filtro.claseDeUso;
@@ -288,6 +305,32 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
         .limit(filtro.limite)
         .execute();
       return filas.map((f) => ({ producto: aProducto(f), nombreClave: f.nombre_clave }));
+    },
+    async tomarElTurnoDeLosCodigos(empresa) {
+      await sql`select pg_advisory_xact_lock(hashtextextended(${`codigos-de-producto:${empresa}`}, 0))`.execute(
+        db,
+      );
+    },
+    async codigosEnUso(empresa) {
+      const filas = await db
+        .selectFrom("producto")
+        .select(["id", "codigo"])
+        .where("empresa_id", "=", empresa)
+        .where("codigo", "is not", null)
+        .execute();
+      return filas.map((f) => ({ productoId: f.id, codigo: f.codigo as string }));
+    },
+    async asignarCodigo(empresa, id, codigo) {
+      if (!FORMA_DE_UUID.test(id)) return false;
+      const fila = await db
+        .updateTable("producto")
+        .set({ codigo })
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", id)
+        .where("codigo", "is", null)
+        .returning("id")
+        .executeTakeFirst();
+      return fila !== undefined;
     },
     async conOpciones(empresa, excepto) {
       const filas = await db
