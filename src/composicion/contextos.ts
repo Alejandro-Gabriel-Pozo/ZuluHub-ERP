@@ -47,6 +47,31 @@ export function contextoOperativo(datos: DatosDeContextoOperativo): ContextoOper
   };
 }
 
+export type DatosDeContextoDeTrabajoDeUnaPersona = Readonly<{
+  empresaId: EmpresaId;
+  /** La persona a cuyo nombre queda registrado lo que hace el trabajo (la que originó el hecho). */
+  personaId: PersonaId;
+  ahora: Date;
+}>;
+
+/**
+ * Un trabajo en segundo plano que registra algo a nombre de la persona que lo originó (por ejemplo, la nota de crédito que bajó la deuda de un cliente queda a nombre de quien la emitió, C1). No entra por la puerta de
+ * ninguna marca (`marcaDeEntrada: null`, como el sistema): lo único que cambia respecto de uno de sistema es el actor, que el libro y la auditoría exigen. Quien lo usa tiene que haber comprobado antes que la persona
+ * sigue teniendo acceso a la empresa; esta función no lo hace.
+ */
+export function contextoDeTrabajoDeUnaPersona(
+  datos: DatosDeContextoDeTrabajoDeUnaPersona,
+): ContextoOperativo {
+  exigirFechaValida(datos.ahora);
+  return {
+    tipo: "OPERATIVO",
+    empresaId: datos.empresaId,
+    personaId: datos.personaId,
+    marcaDeEntrada: null,
+    ahora: datos.ahora,
+  };
+}
+
 export type DatosDeContextoDeInvitacion = Readonly<{
   /** sha256 en hexadecimal del token del enlace (`Tokens.hash`); el token en sí no viaja. */
   tokenHash: string;

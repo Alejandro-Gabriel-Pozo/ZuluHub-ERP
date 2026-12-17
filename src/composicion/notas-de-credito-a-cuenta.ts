@@ -1,0 +1,213 @@
+import {
+  aplicarNotaDeCreditoEnTx,
+  repetirSiLaNotaYaSeAplico,
+} from "../modulos/cuenta_corriente/publico";
+import { devueltoConRespaldoDeLaCobranza } from "../modulos/caja/publico";
+import { contextoDeSistema, facturacionDeComprobantes } from "../modulos/fiscal/publico";
+import { importeCero } from "../primitivas/dinero/importe";
+import { ARS } from "../primitivas/dinero/moneda";
+import { empresaId as aEmpresaId, type EmpresaId } from "../primitivas/identificadores/marca";
+import { err, ok } from "../primitivas/resultado/resultado";
+import type { ManejadorDeTrabajo } from "../puertos/cola-de-trabajos";
+import type { Conexiones, TxDeApp } from "./conexiones";
+import { contextoDeTrabajoDeUnaPersona } from "./contextos";
+import { tipoDeFalla } from "./tipo-de-falla";
+
+/**
+ * C1 (dueño, 17/12/2026; DEC-CCL-020): una nota de crédito de venta AUTORIZADA baja la deuda del cliente. La composición es el ÚNICO lugar donde se tocan fiscal (la nota y la factura), ventas (el ticket), caja (lo ya
+ * devuelto) y cuenta corriente (el libro). Dos piezas, ninguna dentro de la transacción de autorización fiscal (si el libro fallara, no puede deshacer una autorización que ARCA ya dio):
+ *  · el BARRIDO (`encolarNotasDeCredito`), que corre en cada pasada del cron: por empresa, las notas AUTORIZADAS desde `CORTE_DE_NOTAS_DE_CREDITO` sin marca se encolan, una por comprobante (clave determinista);
+ *  · el MANEJADOR del trabajo, una transacción por nota con el contexto OPERATIVO de la persona que la emitió (el libro exige un actor; no se inventa uno de sistema).
+ * Demora: lo que tarde el siguiente pasaje del cron (cada 15 minutos de 10 a 16 UTC; hasta la mañana si la nota sale de noche): es una decisión de implementación, no cambia la regla.
+ */
+export const TRABAJO_APLICAR_NOTA_DE_CREDITO = "cuenta_corriente.aplicar_nota_de_credito";
+
+/**
+ * Desde cuándo se aplican notas: las ya autorizadas antes NO bajan deuda solas (regularizarlas cambia saldos reales y es otro paso, con «ver» sin escribir y el OK del dueño). 17/12/2026 00:00 en Argentina.
+ * SUPUESTO (DEC-CCL-020) declarado en el PR: las notas autorizadas entre esa hora y la puesta en marcha sí se aplican; si hay alguna ya compensada a mano, se ajusta esta fecha antes de mergear.
+ */
+export const CORTE_DE_NOTAS_DE_CREDITO = new Date("2026-12-17T03:00:00.000Z");
+/** Cuántas notas encola una empresa por pasada: el resto va en la siguiente. */
+export const NOTAS_POR_EMPRESA_Y_PASADA = 25;
+
+export const claveDelTrabajoDeNota = (comprobante: string): string =>
+  `cuenta_corriente.aplicar_nota:${comprobante}`;
+
+/** Cuántas notas se piden por página y cuántas páginas como máximo por empresa y pasada (2000 notas): un tope para que una empresa no acapare la pasada. */
+export const NOTAS_POR_PAGINA = 100;
+export const PAGINAS_MAXIMAS_POR_PASADA = 20;
+
+/** Lo que el barrido necesita de la transacción de una empresa. */
+export type TxDelBarridoDeNotas = Pick<
+  TxDeApp,
+  "lecturasDeNotasDeCredito" | "notasAplicadas" | "trabajos"
+>;
+
+/**
+ * El barrido de UNA empresa: recorre las notas AUTORIZADAS desde el corte, de a páginas con cursor `(creado_en, id)`, y encola una por cada nota SIN marca (hasta `NOTAS_POR_EMPRESA_Y_PASADA` nuevas). Pagina en vez de
+ * mirar una sola ventana: si las notas más viejas ya están marcadas, o quedaron FALLIDAS sin marca (actor sin acceso, datos inválidos: nunca se marcan y se reintentan cada pasada sin encolarse de nuevo, la clave ya existe), no
+ * tapan a las nuevas. Solo cuentan para el tope las que se encolan de verdad. Devuelve cuántas encoló.
+ */
+export async function barrerLasNotasDeUnaEmpresa(
+  tx: TxDelBarridoDeNotas,
+  empresa: EmpresaId,
+): Promise<number> {
+  let nuevas = 0;
+  let cursor: string | null = null;
+  for (
+    let pagina = 0;
+    pagina < PAGINAS_MAXIMAS_POR_PASADA && nuevas < NOTAS_POR_EMPRESA_Y_PASADA;
+    pagina += 1
+  ) {
+    const notas = await tx.lecturasDeNotasDeCredito.autorizadasDesde(
+      empresa,
+      CORTE_DE_NOTAS_DE_CREDITO,
+      NOTAS_POR_PAGINA,
+      cursor,
+    );
+    if (notas.length === 0) break;
+    const marcadas = await tx.notasAplicadas.yaMarcadas(
+      empresa,
+      notas.map((n) => n.id),
+    );
+    for (const nota of notas) {
+      if (nuevas >= NOTAS_POR_EMPRESA_Y_PASADA) break;
+      if (marcadas.has(nota.id.toLowerCase())) continue;
+      const encolado = await tx.trabajos.encolar({
+        empresaId: empresa,
+        tipo: TRABAJO_APLICAR_NOTA_DE_CREDITO,
+        datos: { comprobanteId: nota.id },
+        claveDeIdempotencia: claveDelTrabajoDeNota(nota.id),
+      });
+      if (encolado === "ENCOLADO") nuevas += 1;
+    }
+    cursor = notas[notas.length - 1]?.cursor ?? null;
+    if (notas.length < NOTAS_POR_PAGINA) break;
+  }
+  return nuevas;
+}
+
+/** Encola la aplicación de las notas AUTORIZADAS sin marca de esas empresas. Falla (al final) si alguna empresa falló, sin datos de ninguna. */
+export async function encolarNotasDeCredito(
+  conexiones: Conexiones,
+  empresas: readonly EmpresaId[],
+  ahora: Date,
+): Promise<Readonly<{ encoladas: number }>> {
+  let encoladas = 0;
+  const fallas: string[] = [];
+  for (const empresa of empresas) {
+    try {
+      const r = await conexiones
+        .transaccionesDeApp()
+        .ejecutar({ contexto: contextoDeSistema(empresa, ahora) }, async (tx) =>
+          ok(await barrerLasNotasDeUnaEmpresa(tx, empresa)),
+        );
+      if (r.ok) encoladas += r.valor;
+      else fallas.push(r.error.tipo);
+    } catch (error) {
+      fallas.push(tipoDeFalla(error));
+    }
+  }
+  if (fallas.length > 0) {
+    throw new Error(
+      `no se pudo encolar la aplicación de notas de crédito de ${fallas.length} de ${empresas.length} empresas (${[...new Set(fallas)].sort().join(", ")})`,
+    );
+  }
+  return { encoladas };
+}
+
+const PENDIENTES = new Set(["PENDIENTE", "EN_VALIDACION", "INCIERTO", "CONFLICTO"]);
+
+/**
+ * El efecto del trabajo `cuenta_corriente.aplicar_nota_de_credito` (idempotente: repetirlo, o que el barrido lo encole dos veces, no duplica nada). Lee la nota con el contexto de sistema; la aplica en OTRA transacción
+ * con el contexto de quien la emitió y, ANTES de leer lo acreditado y lo devuelto, toma el ticket `FOR UPDATE` (mismo orden que `devolverDinero`: ticket, ficha del cliente, libro). Una nota todavía no autorizada se
+ * reintenta (el procesador espera cada vez más y tiene tope); rechazada o descartada, termina sin efecto; una persona que ya no tiene acceso deja el trabajo FALLIDO para revisión.
+ */
+export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): ManejadorDeTrabajo {
+  return async (trabajo, ahora) => {
+    const empresa = trabajo.empresaId;
+    const comprobante = trabajo.datos["comprobanteId"];
+    if (empresa === null || typeof comprobante !== "string") {
+      return { tipo: "ERROR", error: "TRABAJO_MAL_FORMADO", definitivo: true };
+    }
+    const empresaDelTrabajo = aEmpresaId(empresa);
+    const lectura = await conexiones
+      .transaccionesDeApp()
+      .ejecutar({ contexto: contextoDeSistema(empresaDelTrabajo, ahora) }, async (tx) =>
+        ok(await tx.lecturasDeNotasDeCredito.deLaNota(empresaDelTrabajo, comprobante)),
+      );
+    if (!lectura.ok) return { tipo: "ERROR", error: lectura.error.tipo, definitivo: false };
+    const nota = lectura.valor;
+    if (nota === null) return { tipo: "HECHO", nota: "NOTA_INEXISTENTE" };
+    if (nota.estado === "RECHAZADO" || nota.estado === "DESCARTADO") {
+      return { tipo: "HECHO", nota: "NOTA_SIN_EFECTO" };
+    }
+    if (PENDIENTES.has(nota.estado)) {
+      return { tipo: "ERROR", error: "NOTA_TODAVIA_NO_AUTORIZADA", definitivo: false };
+    }
+
+    const contexto = contextoDeTrabajoDeUnaPersona({
+      empresaId: empresaDelTrabajo,
+      personaId: nota.emitidaPor,
+      ahora,
+    });
+    const aplicada = await repetirSiLaNotaYaSeAplico(() =>
+      conexiones.transaccionesDeApp().ejecutar({ contexto }, async (tx) => {
+        // Falla cerrado: quien emitió la nota tiene que seguir siendo miembro ACTIVO de la empresa; no se inventa un actor.
+        const miembro = await tx.membresias.obtener(empresaDelTrabajo, nota.emitidaPor);
+        if (miembro?.activo !== true) return err("ACTOR_SIN_ACCESO" as const);
+        const actual = await tx.lecturasDeNotasDeCredito.deLaNota(empresaDelTrabajo, comprobante);
+        if (actual === null || actual.estado !== "AUTORIZADO") return err("NOTA_CAMBIO" as const);
+
+        const documento =
+          actual.asociadoId === null
+            ? null
+            : await tx.documentos.delComprobante(empresaDelTrabajo, actual.asociadoId);
+        let acreditadoFirme = importeCero(ARS);
+        let devueltoConRespaldo = importeCero(ARS);
+        if (documento !== null) {
+          // 1) El ticket primero (el orden de bloqueo de devolver); recién después se lee lo acreditado y lo devuelto.
+          await tx.documentos.bloquearTicket(empresaDelTrabajo, documento.ticketId);
+          const documentos = await tx.documentos.delTicket(empresaDelTrabajo, documento.ticketId);
+          acreditadoFirme = (
+            await facturacionDeComprobantes(
+              tx.lecturas,
+              empresaDelTrabajo,
+              documentos.map((d) => d.comprobanteId),
+              ARS,
+            )
+          ).acreditadoFirme;
+          const cobranza = await tx.tickets.cobranzaDeTicket(empresaDelTrabajo, documento.ticketId);
+          if (cobranza !== null) {
+            devueltoConRespaldo = await devueltoConRespaldoDeLaCobranza(
+              tx,
+              empresaDelTrabajo,
+              cobranza.id,
+            );
+          }
+        }
+        const r = await aplicarNotaDeCreditoEnTx(tx, contexto, {
+          comprobanteId: comprobante,
+          ticketId: documento === null ? null : documento.ticketId,
+          nota: actual.total,
+          acreditadoFirme,
+          devueltoConRespaldo,
+        });
+        return r.ok ? ok(r.valor) : err(r.error);
+      }),
+    );
+    if (aplicada.ok) {
+      return {
+        tipo: "HECHO",
+        nota: aplicada.valor.yaExistia ? "YA_APLICADA" : aplicada.valor.resultado,
+      };
+    }
+    const motivo = typeof aplicada.error === "string" ? aplicada.error : aplicada.error.tipo;
+    // Sin acceso o con datos rotos no se arregla reintentando: queda FALLIDO para que alguien lo revise.
+    return {
+      tipo: "ERROR",
+      error: motivo,
+      definitivo: motivo === "ACTOR_SIN_ACCESO" || motivo === "DATOS_INVALIDOS",
+    };
+  };
+}
