@@ -57,11 +57,11 @@ export const PERMISOS_DE_COMPRAS = {
   "gastos.ajustar_imputacion": ["GERENTE", "ADMINISTRADOR"],
   // La cuenta del proveedor (CP-5, DEC-COM-075): ajustar a mano su saldo y anular el ajuste; solo gerente y administrador (decisión del dueño del 20/11/2026).
   "cuenta_de_proveedor.ajustar": ["GERENTE", "ADMINISTRADOR"],
-  // El pedido de pago a Administración por correo (tramo 2 del circuito de pagos; SUPUESTO (DEC-COM-196)): las cuatro acciones NACEN CERRADAS, sin ningún rol por defecto; se habilitan a mano (delegación) hasta que el dueño elija qué roles las traen.
-  "pedidos_de_pago.enviar": [],
-  "pedidos_de_pago.ver": [],
-  "pedidos_de_pago.anular": [],
-  "pedidos_de_pago.configurar": [],
+  // El pedido de pago a Administración por correo (tramo 2 del circuito de pagos; SUPUESTO (DEC-COM-196)): gerente y administrador las traen por defecto (PROVISIONAL, a confirmar por el dueño: una acción sin ningún rol no es representable en las plantillas de roles, y el alcance sobre TODAS solo lo tienen esos dos roles).
+  "pedidos_de_pago.enviar": ["GERENTE", "ADMINISTRADOR"],
+  "pedidos_de_pago.ver": ["GERENTE", "ADMINISTRADOR"],
+  "pedidos_de_pago.anular": ["GERENTE", "ADMINISTRADOR"],
+  "pedidos_de_pago.configurar": ["GERENTE", "ADMINISTRADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["compras"]["acciones"],
   readonly RolDeEmpresa[]
