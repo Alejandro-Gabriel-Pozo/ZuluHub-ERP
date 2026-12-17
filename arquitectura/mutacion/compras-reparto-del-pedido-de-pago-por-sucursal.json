@@ -1,0 +1,7 @@
+{
+  "grupo": "compras (reparto del pedido de pago por sucursal)",
+  "archivos": "src/modulos/compras/dominio/reparto-del-pedido.ts",
+  "minutos": 1,
+  "pruebas": "src/modulos/compras/dominio/reparto-del-pedido.test.ts",
+  "nivel": "DINERO_EXACTO"
+}
