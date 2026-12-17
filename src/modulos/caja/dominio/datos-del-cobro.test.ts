@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DatoDelCobro } from "../estados";
+import type { DatoDelCobro, TipoDeMedio } from "../estados";
 import {
   datosCompletados,
   datosEnFormaCompleta,
@@ -24,10 +24,20 @@ const NINGUNO: DatosQuePideElMedio = {
   dni: false,
 };
 const MARCA = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
-const VACIOS = { cupon: null, ultimos4: null, marcaDeTarjetaId: null, cuotas: null, dni: null };
+const VACIOS = {
+  cupon: null,
+  ultimos4: null,
+  marcaDeTarjetaId: null,
+  cuotas: null,
+  dni: null,
+  conQueSePago: null,
+};
 
-const validar = (datos: DatosDelCobro, habilitados = TODOS) =>
-  validarDatosDelCobro(datos, habilitados);
+const validar = (
+  datos: DatosDelCobro,
+  habilitados = TODOS,
+  tipo: TipoDeMedio = "TARJETA_CREDITO",
+) => validarDatosDelCobro(datos, habilitados, tipo);
 const invalido = (dato: DatoDelCobro, motivo: "FORMA" | "NUMERO_DE_TARJETA" = "FORMA") => ({
   ok: false,
   error: { codigo: "DATO_DE_COBRO_INVALIDO", dato, motivo },
@@ -55,6 +65,7 @@ describe("datos opcionales del cobro (e3 §3.6)", () => {
         marcaDeTarjetaId: MARCA,
         cuotas: 12,
         dni: "12345678",
+        conQueSePago: null,
       },
     });
   });
@@ -247,6 +258,7 @@ describe("datosEnFormaCompleta: la forma completa sin juzgar", () => {
       marcaDeTarjetaId: "x",
       cuotas: 99,
       dni: "a.b",
+      conQueSePago: null,
     });
     expect(datosEnFormaCompleta({ cuotas: 0 }).cuotas).toBe(0);
     expect(datosEnFormaCompleta({ cupon: "" }).cupon).toBe("");
@@ -270,5 +282,47 @@ describe("datosPendientesDe (el sello de la base: lo pedido que quedó vacío, e
         { marcaDeTarjetaId: "5f0c1b1e-0000-4000-8000-000000000001" },
       ),
     ).toEqual([]);
+  });
+});
+
+describe("«con qué se pagó» de un cobro por QR (DEC-CAJ-124)", () => {
+  it("un cobro por QR puede elegir crédito, débito o transferencia, sin habilitar ningún dato", () => {
+    for (const opcion of ["TARJETA_CREDITO", "TARJETA_DEBITO", "TRANSFERENCIA"]) {
+      expect(validar({ conQueSePago: opcion }, NINGUNO, "QR")).toEqual({
+        ok: true,
+        valor: { ...VACIOS, conQueSePago: opcion },
+      });
+    }
+  });
+  it("sin elegir es válido y queda null (la selección es opcional)", () => {
+    expect(validar({}, NINGUNO, "QR")).toEqual({ ok: true, valor: VACIOS });
+  });
+  it("una opción que no es de la lista cerrada se rechaza, también vacía o null", () => {
+    for (const opcion of ["EFECTIVO", "QR", "tarjeta_credito", "", null, 3]) {
+      expect(validar({ conQueSePago: opcion as never }, NINGUNO, "QR")).toEqual({
+        ok: false,
+        error: { codigo: "CON_QUE_SE_PAGO_INVALIDO" },
+      });
+    }
+  });
+  it("solo un medio QR la admite: con cualquier otro tipo se rechaza", () => {
+    for (const tipo of [
+      "EFECTIVO",
+      "TARJETA_DEBITO",
+      "TARJETA_CREDITO",
+      "TRANSFERENCIA",
+      "OTRO",
+    ] as const) {
+      expect(validar({ conQueSePago: "TRANSFERENCIA" }, TODOS, tipo)).toEqual({
+        ok: false,
+        error: { codigo: "CON_QUE_SE_PAGO_NO_ADMITIDO" },
+      });
+    }
+  });
+  it("no es un dato que se pida: no cuenta como dato completado ni como pendiente", () => {
+    expect(datosCompletados({ conQueSePago: "TRANSFERENCIA" })).toEqual([]);
+    expect(datosPendientesDe(TODOS, { conQueSePago: "TRANSFERENCIA" })).toEqual(
+      datosPendientesDe(TODOS, {}),
+    );
   });
 });

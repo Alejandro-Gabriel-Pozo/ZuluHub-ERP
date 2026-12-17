@@ -3,7 +3,8 @@ import { FORMATO_DE_DNI } from "../../../primitivas/identificacion-fiscal/docume
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { motivoDelCupon } from "../../../primitivas/texto/cupon-de-pago";
 import { ultimosCuatroDigitosDesdeTexto } from "../../../primitivas/texto/ultimos-cuatro-digitos";
-import type { DatoDelCobro } from "../estados";
+import type { DatoDelCobro, TipoDeMedio } from "../estados";
+import { esConQueSePago, validarConQueSePago, type ConQueSePago } from "./con-que-se-pago";
 import { esUuid } from "./identificadores";
 import type { DatosQuePideElMedio } from "./medios";
 
@@ -19,6 +20,8 @@ export type DatosDelCobro = Readonly<{
   marcaDeTarjetaId?: string;
   cuotas?: number;
   dni?: string;
+  /** Solo en un cobro por QR (DEC-CAJ-124): con qué se pagó. NO es un dato que se pida: opcional, sin pendientes ni avisos. */
+  conQueSePago?: string;
 }>;
 
 /** Los datos ya validados y completos: lo que no vino es `null`. Es lo que se guarda y lo que entra a la huella. */
@@ -28,6 +31,8 @@ export type DatosDelCobroValidos = Readonly<{
   marcaDeTarjetaId: string | null;
   cuotas: number | null;
   dni: string | null;
+  /** Con qué se pagó un cobro por QR; `null` si no se eligió (siempre en los demás medios). Entra a la huella solo cuando no es `null`. */
+  conQueSePago: ConQueSePago | null;
 }>;
 
 /**
@@ -38,6 +43,8 @@ export type MotivoDeDatoInvalido = "FORMA" | "NUMERO_DE_TARJETA" | "NO_DISPONIBL
 
 export type ErrorDeDatoDelCobro =
   | Readonly<{ codigo: "DATO_DE_COBRO_NO_HABILITADO"; dato: DatoDelCobro }>
+  /** DEC-CAJ-124: «con qué se pagó» no es una de las tres opciones, o el medio del cobro no es QR. */
+  | Readonly<{ codigo: "CON_QUE_SE_PAGO_INVALIDO" | "CON_QUE_SE_PAGO_NO_ADMITIDO" }>
   | Readonly<{
       codigo: "DATO_DE_COBRO_INVALIDO";
       dato: DatoDelCobro;
@@ -92,6 +99,7 @@ export function datosPendientesDe(
 export function validarDatosDelCobro(
   datos: DatosDelCobro,
   habilitados: DatosQuePideElMedio,
+  tipoDeMedio: TipoDeMedio,
 ): Resultado<DatosDelCobroValidos, ErrorDeDatoDelCobro> {
   for (const [dato, campo] of CAMPOS) {
     const valor = datos[campo];
@@ -100,7 +108,10 @@ export function validarDatosDelCobro(
     const motivo = VALIDADORES[dato](valor);
     if (motivo !== null) return err({ codigo: "DATO_DE_COBRO_INVALIDO", dato, motivo });
   }
-  return ok(datosEnFormaCompleta(datos));
+  const conQue = validarConQueSePago(datos.conQueSePago, tipoDeMedio);
+  if (conQue === "INVALIDO") return err({ codigo: "CON_QUE_SE_PAGO_INVALIDO" });
+  if (conQue === "NO_ADMITIDO") return err({ codigo: "CON_QUE_SE_PAGO_NO_ADMITIDO" });
+  return ok({ ...datosEnFormaCompleta(datos), conQueSePago: conQue });
 }
 
 /**
@@ -114,5 +125,7 @@ export function datosEnFormaCompleta(datos: DatosDelCobro): DatosDelCobroValidos
     marcaDeTarjetaId: datos.marcaDeTarjetaId ?? null,
     cuotas: datos.cuotas ?? null,
     dni: datos.dni ?? null,
+    // Sin juzgar: la huella se arma antes de leer el medio; un valor que no es una de las opciones nunca llega a guardarse (lo rechaza `validarDatosDelCobro`).
+    conQueSePago: esConQueSePago(datos.conQueSePago) ? datos.conQueSePago : null,
   };
 }

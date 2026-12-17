@@ -2651,6 +2651,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "marca_de_tarjeta_id",
             "cuotas",
             "dni",
+            "con_que_se_pago", // 0205
           ].map((c) => `cobro.${c}`),
           ...[
             "empresa_id",

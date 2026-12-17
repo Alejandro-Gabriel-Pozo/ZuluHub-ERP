@@ -3,11 +3,12 @@ import type {
   CategoriaDeSalida,
   SentidoDeMovimientoDeDinero,
 } from "../dominio/movimiento-de-dinero";
+import type { ConQueSePago } from "../dominio/con-que-se-pago";
 import type { OrigenDevoluble } from "../dominio/devolucion";
 import type { ClaseDeMovimiento, EstadoDeSesion, TipoDeCuenta, TipoDeMedio } from "../estados";
 import { COLUMNAS_DEL_CIERRE_DE_CAJA, type TablasDelCierreDeCaja } from "./esquema-del-cierre";
 
-export type { OrigenDevoluble };
+export type { ConQueSePago, OrigenDevoluble };
 
 /**
  * Tablas de caja (0027): la configuración (`caja`, `medio_de_pago`, `cuenta_de_cobro`) y la operación (`sesion_caja`, `movimiento_caja`,
@@ -170,6 +171,8 @@ export type CajaDb = TablasDelCierreDeCaja & {
     marca_de_tarjeta_id: string | null;
     cuotas: number | null;
     dni: string | null;
+    /** 0205 (DEC-CAJ-124): con qué se pagó un cobro por QR (`TARJETA_CREDITO`, `TARJETA_DEBITO` o `TRANSFERENCIA`); `null` si no se eligió. Solo la admite un medio QR (lo impone la base). */
+    con_que_se_pago: ConQueSePago | null;
     /** El sello que calcula la base al insertar (PR-7-caja): los datos que el medio pide y quedaron vacíos. Nunca se escribe desde acá. */
     datos_pendientes: Generated<string[]>;
     creado_en: Generated<Date>;
@@ -323,6 +326,7 @@ export const COLUMNAS_DE_CAJA = {
     "dni",
     "creado_en",
     "datos_pendientes",
+    "con_que_se_pago",
   ],
   arqueo_caja: [
     "empresa_id",
