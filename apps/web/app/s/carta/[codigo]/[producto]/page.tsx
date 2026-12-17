@@ -28,6 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       nombreDeLaCarta: datos.vista.nombre,
     },
     `${datos.vista.hrefDeLaVidriera.replace(/\/$/, "")}/${encodeURIComponent(datos.producto.segmento)}`,
+    datos.vista.identidad.logo,
   );
 }
 
