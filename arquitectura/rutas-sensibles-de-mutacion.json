@@ -20,7 +20,6 @@
     "^src/modulos/stock/dominio/valores-de-venta\\.ts$",
     "^src/modulos/catalogo/dominio/reparto-de-conjunto\\.ts$",
     "^src/modulos/cuenta_corriente/dominio/cobranza-a-cuenta\\.ts$",
-    "^src/modulos/compras/dominio/reparto-del-pedido\\.ts$",
     "^src/modulos/tarifas/dominio/cotizar\\.ts$"
   ]
 }

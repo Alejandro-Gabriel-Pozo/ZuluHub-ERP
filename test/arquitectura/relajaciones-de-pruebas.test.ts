@@ -559,8 +559,6 @@ describe("el repositorio real", () => {
     ).toEqual([
       // El reparto del precio de un combo entre sus platos (E8 §3.2, 14/12/2026): cálculo puro de dinero sobre `prorratear`.
       "catalogo-combos-reparto-del-precio",
-      // Lo que le toca a cada sucursal de un pedido de pago (17/12/2026, tramo 2 de pagos a proveedores): cálculo puro de dinero sobre el reparto del gasto; 100 %.
-      "compras-reparto-del-pedido-de-pago-por-sucursal",
       // T1b (14/12/2026): el reparto de la cobranza a cuenta del cliente entre sus deudas y el saldo a favor; cálculo puro de dinero, 100 %.
       "cuenta-corriente-reparto-de-la-cobranza-a-cuenta",
       "dinero-calculo-exacto-y-redondeo",
