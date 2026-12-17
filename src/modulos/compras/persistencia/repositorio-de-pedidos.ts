@@ -1,4 +1,5 @@
 import { sql, type Kysely } from "kysely";
+import { ARS } from "../../../primitivas/dinero/moneda";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import type { ComprasDb } from "./esquema";
 import { esUuid } from "./filas";
@@ -165,6 +166,7 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
           destinatario: pedido.destinatario,
           token_de_respuesta: pedido.tokenDeRespuesta,
           total: pedido.total,
+          moneda: ARS,
           clave_idempotencia: pedido.claveDeIdempotencia,
           huella: pedido.huella,
           anula_a: null,
@@ -292,6 +294,7 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
           destinatario: original.destinatario,
           token_de_respuesta: null,
           total: original.total,
+          moneda: ARS,
           clave_idempotencia: datos.clave,
           huella: datos.huella,
           anula_a: original.id,

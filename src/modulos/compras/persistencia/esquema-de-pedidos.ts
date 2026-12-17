@@ -28,7 +28,8 @@ export type EsquemaDePedidos = {
     destinatario: SoloAlInsertar<string>;
     token_de_respuesta: SoloAlInsertar<string | null>;
     total: SoloAlInsertar<string>;
-    moneda: DeLaBase<string>;
+    /** La moneda del pedido (pesos): el repositorio la escribe explícita; la base la exige igual (`pedido_moneda_ck`). */
+    moneda: SoloAlInsertar<string>;
     clave_idempotencia: SoloAlInsertar<string>;
     huella: SoloAlInsertar<string>;
     anula_a: SoloAlInsertar<string | null>;

@@ -1039,6 +1039,58 @@
       "decision": "DEC-STK-027"
     }
   },
+  "roles.accion.pedidos_de_pago.enviar": {
+    "porDefecto": "Pedir el pago de facturas a Administración",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-196"
+    }
+  },
+  "roles.accion.pedidos_de_pago.ver": {
+    "porDefecto": "Ver los pedidos de pago",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-196"
+    }
+  },
+  "roles.accion.pedidos_de_pago.anular": {
+    "porDefecto": "Anular un pedido de pago",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-196"
+    }
+  },
+  "roles.accion.pedidos_de_pago.configurar": {
+    "porDefecto": "Elegir a quién se piden los pagos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-196"
+    }
+  },
   "roles.accion.costos.ver": {
     "porDefecto": "Ver los costos",
     "usos": [
@@ -3118,58 +3170,6 @@
     ],
     "fuente": {
       "decision": "DEC-COM-075"
-    }
-  },
-  "roles.accion.pedidos_de_pago.enviar": {
-    "porDefecto": "Pedir el pago de facturas a Administración",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
-        "nombre": "textoDeLaAccion"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-COM-196"
-    }
-  },
-  "roles.accion.pedidos_de_pago.ver": {
-    "porDefecto": "Ver los pedidos de pago",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
-        "nombre": "textoDeLaAccion"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-COM-196"
-    }
-  },
-  "roles.accion.pedidos_de_pago.anular": {
-    "porDefecto": "Anular un pedido de pago",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
-        "nombre": "textoDeLaAccion"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-COM-196"
-    }
-  },
-  "roles.accion.pedidos_de_pago.configurar": {
-    "porDefecto": "Elegir a quién se piden los pagos",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
-        "nombre": "textoDeLaAccion"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-COM-196"
     }
   },
   "roles.accion.cuenta_corriente.ver": {
