@@ -17,7 +17,11 @@ describe("códigos públicos de la configuración de caja", () => {
       CAJA_ACCION_NO_PERMITIDA: "caja.error.accion_no_permitida",
       CAJA_SERVICIO_ABIERTO: "caja.error.servicio_abierto",
       CAJA_SIN_EFECTIVO_SUFICIENTE: "caja.error.sin_efectivo_suficiente",
+      CAJA_DEVOLUCION_REQUIERE_NOTA_DE_CREDITO: "caja.error.devolucion_requiere_nota_de_credito",
     });
+    expect(CATALOGO_DE_TEXTOS["caja.error.devolucion_requiere_nota_de_credito"].porDefecto).toBe(
+      "Primero hay que emitir la nota de crédito.",
+    );
     // Motivo corregible (DEC-PAN-122): el texto aprobado por el dueño el 05/12/2026.
     expect(CATALOGO_DE_TEXTOS["caja.error.servicio_abierto"].porDefecto).toBe(
       "Hay servicios abiertos. Cobralos o cerralos antes de cerrar la caja.",

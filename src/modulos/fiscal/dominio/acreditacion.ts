@@ -152,3 +152,37 @@ export function motivoDeNoVigencia(
   );
   return acreditacion?.etiqueta === "TOTAL" ? "ACREDITADO_TOTAL" : null;
 }
+
+/**
+ * C2 (dueño, 17/12/2026): lo que Caja necesita saber de las facturas de un documento de origen para decidir si se puede devolver dinero: si el documento está FACTURADO y cuánto tienen acreditado
+ * en firme (notas de crédito AUTORIZADAS, `CUENTA_COMO_ACREDITADA_FIRME`). Una factura cuenta como facturada salvo que haya dejado de existir para ARCA (`DESCARTADO`, `RECHAZADO`) o sea de
+ * otro ambiente (`motivoDeNoVigencia`: una sola regla en un solo lugar); una factura ya acreditada por completo SIGUE siendo facturada (su plata se devuelve con sus notas). Una nota
+ * pendiente (`PENDIENTE`, `EN_VALIDACION`, `INCIERTO`, `CONFLICTO`) NO alcanza: si ARCA la rechazara, la plata ya habría salido sin respaldo. Solo la moneda del total de cada factura.
+ */
+export type FacturacionDeUnDocumento = Readonly<{ facturado: boolean; acreditadoFirme: Importe }>;
+
+export function facturacionDeFacturas(
+  facturas: readonly Readonly<{
+    tipo: TipoDeComprobante;
+    estado: EstadoDeComprobanteArca;
+    total: Importe;
+    ambiente: Ambiente;
+    ambienteDelPuntoDeVenta: Ambiente;
+    notas: readonly NotaParaAcreditar[];
+  }>[],
+  moneda: Importe["moneda"],
+): FacturacionDeUnDocumento {
+  let facturado = false;
+  let acreditadoFirme = importeCero(moneda);
+  for (const f of facturas) {
+    const motivo = motivoDeNoVigencia(f, f.notas);
+    if (motivo === "DESCARTADO" || motivo === "RECHAZADO" || motivo === "DE_OTRO_AMBIENTE")
+      continue;
+    facturado = true;
+    acreditadoFirme = sumar(
+      acreditadoFirme,
+      acreditadoPor(f.notas, f.total, CUENTA_COMO_ACREDITADA_FIRME),
+    );
+  }
+  return { facturado, acreditadoFirme };
+}

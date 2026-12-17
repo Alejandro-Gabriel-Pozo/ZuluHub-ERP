@@ -146,6 +146,19 @@ export type CajaDb = TablasDelCierreDeCaja & {
     huella: string;
     creado_en: Generated<Date>;
   };
+  /** Una devolución hecha SIN la nota de crédito de un ticket facturado (0197, C2): solo inserción; quién la autorizó, cuándo, cuánto y por qué. */
+  devolucion_sin_nota_de_credito: {
+    id: Generated<string>;
+    empresa_id: string;
+    devolucion_id: string;
+    cobranza_id: string;
+    importe: string;
+    moneda: Generated<string>;
+    motivo: string;
+    autorizada_por: string;
+    autorizada_en: Date;
+    creado_en: Generated<Date>;
+  };
   cobro: {
     movimiento_id: string;
     empresa_id: string;
