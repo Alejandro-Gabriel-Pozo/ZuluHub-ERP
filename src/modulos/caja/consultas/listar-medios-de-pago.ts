@@ -2,7 +2,7 @@ import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { hayEfectivoDoble } from "../dominio/efectivo-doble";
+import { hayEfectivoDoble } from "./efectivo-doble";
 import { exigirPermisoDeConsulta } from "./comun";
 import type { DependenciasDeConsultasDeCaja } from "./contrato";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
