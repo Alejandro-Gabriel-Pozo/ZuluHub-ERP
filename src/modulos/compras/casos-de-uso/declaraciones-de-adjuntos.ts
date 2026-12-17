@@ -4,7 +4,7 @@ const ARCHIVO_DE_ADJUNTOS = "test/integracion/compras-adjuntos.test.ts";
 
 /**
  * Los casos de uso de los adjuntos de Compras (0195) con su acción y cómo se repiten (parte de `DECLARACIONES`). La acción declarada es la MÍNIMA (cargar una factura); `guarda-de-adjuntos.ts` suma las del objetivo
- * (gasto, pago): un pago exige además `comprobantes_de_proveedor.pagar` y un gasto `gastos.registrar`. Dueño, 16/12/2026: adjunta quien tiene el permiso de cargar esa factura o de declarar ese pago (DEC-COM-191).
+ * (gasto, pago): un pago exige además `comprobantes_de_proveedor.pagar` y un gasto `gastos.registrar`. Dueño, 16/12/2026: adjunta quien tiene el permiso de cargar esa factura o de declarar ese pago (DEC-COM-192).
  */
 export const DECLARACIONES_DE_ADJUNTOS = {
   pedirSubidaDeAdjunto: {

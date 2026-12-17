@@ -1,10 +1,10 @@
 {
   "id": "DEC-COM-194",
   "fecha": "2026-12-16",
-  "quien": "sesión",
-  "tipo": "PERMISOS",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Ver los archivos de un pago exige permiso de pagar y alcance sobre todas las sucursales (fail closed).",
-  "que_cambia": "Un gerente con alcance de una sola hostería puede adjuntar a su pago pero no verlo después. Se corrige leyendo el alcance por centros de costo también al ver.",
-  "donde": "SUPUESTO de la sesión, como las demás lecturas de pagos; src/modulos/compras/casos-de-uso/guarda-de-adjuntos.ts"
+  "decision": "Se admiten PDF, JPG y PNG y hasta 10 adjuntos vigentes por factura o pago; el nombre del archivo se normaliza para mostrar y nunca rechaza la subida.",
+  "que_cambia": "Un archivo de otro tipo no se sube; el undécimo se rechaza hasta anular uno. Un nombre con guion bajo se muestra con espacio. SUPUESTO de Padre, revertible.",
+  "donde": "Padre 16/12/2026 respondió mis preguntas 2 y 3; src/modulos/compras/dominio/adjunto.ts y migración 0195"
 }

@@ -1,7 +1,7 @@
 -- 0195_adjuntos_de_compras (adjuntos de facturas y de comprobantes de pago de Compras; revisión de Padre pendiente). ADITIVA: dos tablas nuevas, ninguna columna ni función existente se toca.
 -- Archivos (factura o comprobante de pago) guardados en R2: acá solo los METADATOS. El archivo vive en el bucket; la base dice cuál es y de quién.
 --  * Solo inserción: nada se borra ni se edita. Un adjunto se ANULA con una fila espejo (anula_a + motivo), como pago_a_proveedor (0133).
---  * Tope por archivo: 10 MB (CHECK, decisión del dueño P4=B). Nombre del archivo: 140 caracteres, lista de permitidos de `texto_de_catalogo_valido`. Tope por objetivo: 10 adjuntos VIVOS (SUPUESTO (DEC-COM-193)), impuesto por trigger bajo bloqueo asesor.
+--  * Tope por archivo: 10 MB (CHECK, decisión del dueño P4=B). Nombre del archivo: 140 caracteres, lista de permitidos de `texto_de_catalogo_valido`. Tope por objetivo: 10 adjuntos VIVOS (SUPUESTO (DEC-COM-194)), impuesto por trigger bajo bloqueo asesor.
 --  * Idempotencia: subida_de_archivo (empresa, clave) única; archivo_adjunto.subida_id única => confirmar dos veces la misma subida no duplica.
 --  * Aislamiento: empresa_id en todo; FK compuestas; RLS activa y forzada; solo SELECT/INSERT por columna a pedernal_app; sin DELETE/TRUNCATE (triggers).
 --  * UUID v7 (regla 13/12/2026). Persona = la del contexto firmado. Auditoría: la escribe el caso de uso en la misma transacción.
