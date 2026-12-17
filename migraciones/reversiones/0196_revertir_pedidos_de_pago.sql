@@ -36,6 +36,7 @@ DROP FUNCTION public.pedido_factura_validar_alta();
 DROP FUNCTION public.pedido_de_pago_comprobar_total();
 DROP FUNCTION public.pedido_archivo_validar_alta();
 DROP FUNCTION public.destinatario_validar_alta();
+DROP FUNCTION public.envio_de_pedido_validar_alta();
 
 DO $$
 BEGIN

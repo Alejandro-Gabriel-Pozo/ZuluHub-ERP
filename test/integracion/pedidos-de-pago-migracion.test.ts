@@ -326,6 +326,71 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
     });
   });
 
+  it("un envío es de un pedido original: sobre un espejo (anulación) se rechaza", async () => {
+    const original = await completo(await factura());
+    await conAppDe(b(), m, async (s) => {
+      acepta(await espejo(s, original));
+      expect((await s.confirmar()).ok).toBe(true);
+    });
+    await conAppDe(b(), m, async (s) => {
+      const filas = await s.directo("select id from pedido_de_pago where anula_a = $1", [original]);
+      const delEspejo = String((filas.rows[0] as { id: string }).id);
+      const r = await s.intentar(
+        "insert into envio_de_pedido (empresa_id, pedido_id, intento, resultado, message_id) values ($1, $2, 1, 'ENVIADO', '<x@send.test>')",
+        [m.empresa, delEspejo],
+      );
+      expect(r.ok).toBe(false);
+      expect(r.ok ? "" : r.codigo).toBe("23514");
+    });
+  });
+
+  it("concurrencia: anular y enviar el mismo pedido a la vez se serializan (en los dos órdenes) y el segundo ve el estado del primero", async () => {
+    // Orden 1: la anulación entra primero; el envío espera su commit y después ve el espejo.
+    const o1 = await completo(await factura());
+    await conAppDe(b(), m, async (s1) => {
+      await conAppDe(b(), m, async (s2) => {
+        acepta(await espejo(s1, o1));
+        const envio = s2.directo(
+          "insert into envio_de_pedido (empresa_id, pedido_id, intento, resultado, message_id) values ($1, $2, 1, 'ENVIADO', '<c@send.test>')",
+          [m.empresa, o1],
+        );
+        expect(await esperarBloqueo(dueno, s2.pid)).toBe(true);
+        expect((await s1.confirmar()).ok).toBe(true);
+        await envio;
+        const visto = await s2.directo(
+          "select count(*)::int as n from pedido_de_pago where anula_a = $1",
+          [o1],
+        );
+        expect((visto.rows[0] as { n: number }).n).toBe(1);
+      });
+    });
+    // Orden 2: el envío entra primero; la anulación espera y el envío ya está registrado cuando ella termina.
+    const o2 = await completo(await factura());
+    await conAppDe(b(), m, async (s1) => {
+      await conAppDe(b(), m, async (s2) => {
+        acepta(
+          await s1.intentar(
+            "insert into envio_de_pedido (empresa_id, pedido_id, intento, resultado, message_id) values ($1, $2, 1, 'ENVIADO', '<d@send.test>')",
+            [m.empresa, o2],
+          ),
+        );
+        const anulacion = s2.directo(
+          `insert into pedido_de_pago (id, empresa_id, proveedor_id, destinatario, total, clave_idempotencia, huella, anula_a, motivo_de_anulacion, registrado_por)
+           values ($1, $2, $3, 'administracion@hotel.test', '1000.00', $4, $5, $6, 'Se pidió por error', $7)`,
+          [randomUUID(), m.empresa, proveedor, `espejo-${randomUUID()}`, sha(o2), o2, m.persona],
+        );
+        expect(await esperarBloqueo(dueno, s2.pid)).toBe(true);
+        expect((await s1.confirmar()).ok).toBe(true);
+        await anulacion;
+        const visto = await s2.directo(
+          "select count(*)::int as n from envio_de_pedido where pedido_id = $1 and resultado = 'ENVIADO'",
+          [o2],
+        );
+        expect((visto.rows[0] as { n: number }).n).toBe(1);
+      });
+    });
+  });
+
   it("concurrencia: dos reintentos del trabajo registran ENVIADO a la vez, queda UNO", async () => {
     const id = await completo(await factura());
     await conAppDe(b(), m, async (s1) => {
