@@ -76,7 +76,7 @@ const SOLO_DEL_ADMINISTRADOR_DE_CATALOGO_Y_STOCK = [
   "productos.reactivar",
   "stock.ajustar",
   "stock.anular",
-  // DEC-STK-027 (dueño, 17/12/2026: «Gerente, administrador encargado»): quién ve los avisos de insumos sin artículo ni receta.
+  // DEC-STK-027 (dueño, 17/12/2026: «Encargado lo crea el gerente»; el gerente puede dar la acción a un rol propio): quién ve los avisos de insumos sin artículo ni receta.
   "stock.ver_cobertura_de_consumo",
   "vidrieras.administrar_cuentas_de_imagen",
   "vidrieras.administrar_portal",

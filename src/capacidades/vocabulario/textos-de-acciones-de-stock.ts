@@ -2,8 +2,8 @@ import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
 
 /**
  * Los nombres de los permisos de stock que ve el gerente en las casillas de «Roles» (`roles.accion.stock.*`), aparte de `textos-de-acciones-de-roles.ts` para que ese archivo no pase el tope de líneas. Los dos
- * primeros ya estaban allí con su fuente (DEC-IDE-002, el dueño aprobó la tabla completa el 26/11/2026) y no cambian; el tercero es de DEC-STK-027 (dueño, 17/12/2026: «Gerente, administrador encargado»;
- * pendiente de confirmar que «encargado» es el gerente).
+ * primeros ya estaban allí con su fuente (DEC-IDE-002, el dueño aprobó la tabla completa el 26/11/2026) y no cambian; el tercero es de DEC-STK-027 (dueño, 17/12/2026: «Encargado lo crea el gerente»;
+ * el gerente puede dar la acción a un rol propio).
  */
 const FUENTE = { decision: "DEC-IDE-002" } as const;
 const FUENTE_DE_LA_COBERTURA = { decision: "DEC-STK-027" } as const;
