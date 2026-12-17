@@ -344,6 +344,64 @@ export async function armarElDado(base: BaseDePruebas) {
       )
     ).map((f) => f.registrado_por);
 
+  /**
+   * CUANDO pasa el tiempo: la misma empresa vista a esa hora (instante en UTC; Argentina es UTC−3, así que 23:50 del 09/11 allá es `2026-11-10T02:50:00Z` y 00:10 del 10/11 es
+   * `2026-11-10T03:10:00Z`). Todo lo que se haga con la empresa devuelta (abrir caja, vender, cerrar, cobrar, anular) corre a esa hora.
+   */
+  const aLas = (empresa: Empresa, instanteUtc: string): Empresa => ({
+    ...empresa,
+    e: { ...empresa.e, gerente: { ...empresa.e.gerente, ahora: new Date(instanteUtc) } },
+  });
+
+  /**
+   * CUANDO el mozo atiende una mesa en varias rondas: abre la cuenta y devuelve cómo pedir (cada pedido es una línea nueva) y cómo anular una línea (el mozo se equivocó). La cuenta
+   * queda abierta: se cobra con `pedidoDeCobroDeMesa`.
+   */
+  const abrirMesa = async ({ e }: Empresa) => {
+    const cuentaId = nuevoId();
+    valorDe(await m.casos.abrirCuenta(e.gerente, { cuentaId, sucursalId: e.sucursal }));
+    return {
+      cuentaId,
+      pedir: async (producto: string, cantidad: string): Promise<string> => {
+        const lineaId = nuevoId();
+        valorDe(
+          await m.casos.agregarLinea(e.gerente, {
+            cuentaId,
+            lineaId,
+            productoId: producto,
+            opcionIds: [],
+            cantidad,
+          }),
+        );
+        return lineaId;
+      },
+      anularLinea: async (lineaId: string): Promise<void> => {
+        valorDe(
+          await m.casos.anularLinea(e.gerente, {
+            cuentaId,
+            lineaId,
+            motivo: "Se equivocó el mozo",
+          }),
+        );
+      },
+    };
+  };
+
+  /** ENTONCES: el día de negocio en que quedó la salida de stock de esa venta (texto `AAAA-MM-DD`). */
+  const diaDeLaSalida = async (ejemplarId: string): Promise<string[]> =>
+    (
+      await m.filas<{ dia: string }>(
+        `select fecha_negocio::text as dia from movimiento_de_stock where origen_tipo = 'EJEMPLAR_DE_TICKET' and origen_id = $1 and clase = 'SALIDA'`,
+        [ejemplarId],
+      )
+    ).map((f) => f.dia);
+
+  /** ENTONCES: los tickets (ids) de la jornada de la sucursal en ese día de negocio, como los lista la pantalla de tickets del día. */
+  const ticketsDelDia = async ({ e }: Empresa, fechaNegocio: string): Promise<string[]> =>
+    valorDe(
+      await m.consultas.listarTickets(e.gerente, { sucursalId: e.sucursal, fechaNegocio }),
+    ).map((t) => t.ticketId);
+
   /** ENTONCES: cuántos movimientos de anulación (la devolución al stock) dejó esa venta. */
   const movimientosDeAnulacion = (ejemplarId: string): Promise<number> =>
     m.contar(
@@ -499,6 +557,10 @@ export async function armarElDado(base: BaseDePruebas) {
     ponerNombre,
     plato,
     opcionQueConsume,
+    aLas,
+    abrirMesa,
+    diaDeLaSalida,
+    ticketsDelDia,
     fijarPoliticaDeStockNegativo,
     milanesaConStock,
     pedidoDeCobroDeMesa,
