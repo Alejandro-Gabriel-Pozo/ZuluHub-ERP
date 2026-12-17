@@ -70,7 +70,8 @@ describe.skipIf(base === null)(
     beforeAll(async () => {
       if (base === null) return;
       mundo = await armarMundoDelRecorrido(base, {
-        modulosAdicionales: ["catalogo"],
+        // «stock» activo: el aviso de «sin artículo ni receta» (DEC-STK-026) es del módulo de stock y sin él no hay nada que avisar.
+        modulosAdicionales: ["catalogo", "stock"],
         activarModulosEnDesarrollo: true,
       });
       const c = mundo.mundo.dueno;
@@ -317,7 +318,11 @@ describe.skipIf(base === null)(
       await pagina.getByLabel("Cantidad (u)", { exact: true }).first().fill("2,5");
       await sinViolacionesDeAxe();
       await pagina.getByRole("button", { name: "Guardar" }).dblclick();
-      await pagina.waitForURL(`**/catalogo/productos/${hamburguesa}/opciones`);
+      // El insumo de esta prueba no tiene artículo ni receta (DEC-STK-026): el guardado se hace y la pantalla se queda con el aviso en vez de volver a las opciones.
+      await pagina
+        .getByText(/No descuenta stock al vender: .+ no tiene artículo ni receta/)
+        .waitFor();
+      expect(new URL(pagina.url()).pathname).toMatch(/\/consumo$/);
       const lineas = async () =>
         (
           await consultar<{ n: string }>(

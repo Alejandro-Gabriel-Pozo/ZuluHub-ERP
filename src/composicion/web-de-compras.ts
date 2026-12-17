@@ -19,6 +19,7 @@ export function armarWebDeCompras({ conexiones, reglas }: BaseDeWeb) {
    * cerrado (el caso de uso lo traduce a `ALMACEN_NO_DISPONIBLE`).
    */
   const almacen: AlmacenDeArchivos = {
+    leer: (pedido) => conexiones.almacenDeArchivos().leer(pedido),
     firmarSubida: (pedido) => conexiones.almacenDeArchivos().firmarSubida(pedido),
     firmarDescarga: (pedido) => conexiones.almacenDeArchivos().firmarDescarga(pedido),
     verificar: (pedido) => conexiones.almacenDeArchivos().verificar(pedido),
