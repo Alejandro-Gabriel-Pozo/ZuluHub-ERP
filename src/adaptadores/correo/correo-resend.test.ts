@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { MensajeDeCorreo } from "../../puertos/correo";
+import { TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES, type MensajeDeCorreo } from "../../puertos/correo";
 import { ErrorDeConfiguracion } from "../postgres/errores";
 import { crearCorreoResend } from "./correo-resend";
 
@@ -207,6 +207,111 @@ describe("correo de Resend", () => {
       tipo: "FALLO",
       definitivo: false,
       motivo: "no se pudo llamar al proveedor (TimeoutError)",
+    });
+  });
+
+  describe("respuesta y adjuntos", () => {
+    const cuerpoDe = (l: Llamada) => JSON.parse(l.init.body as string) as Record<string, unknown>;
+
+    it("sin respondeA ni adjuntos el cuerpo es el de siempre (ni reply_to ni attachments)", async () => {
+      const { fetch, llamadas } = fetchFalso(() => json(200, { id: "a" }));
+      await crearCorreoResend({ configuracion: CONFIGURACION, fetch }).enviar(MENSAJE, "k1");
+      expect(Object.keys(cuerpoDe(llamadas[0] as Llamada)).sort()).toEqual([
+        "from",
+        "subject",
+        "text",
+        "to",
+      ]);
+    });
+
+    it("manda cc solo cuando el mensaje trae copiaA", async () => {
+      const { fetch, llamadas } = fetchFalso(() => json(200, { id: "a" }));
+      const correo = crearCorreoResend({ configuracion: CONFIGURACION, fetch });
+      await correo.enviar({ ...MENSAJE, copiaA: "quien-pidio@hotel.test" }, "k-cc");
+      expect(cuerpoDe(llamadas[0] as Llamada)["cc"]).toEqual(["quien-pidio@hotel.test"]);
+      await correo.enviar(MENSAJE, "k-sin-cc");
+      expect(Object.keys(cuerpoDe(llamadas[1] as Llamada))).not.toContain("cc");
+    });
+
+    it("manda reply_to y los adjuntos en Base64 con su nombre y su tipo", async () => {
+      const { fetch, llamadas } = fetchFalso(() => json(200, { id: "a" }));
+      const r = await crearCorreoResend({ configuracion: CONFIGURACION, fetch }).enviar(
+        {
+          ...MENSAJE,
+          respondeA: "p-0123@respuestas.ejemplo.test",
+          adjuntos: [
+            {
+              nombre: "Factura 1.pdf",
+              tipoDeContenido: "application/pdf",
+              contenido: new TextEncoder().encode("hola"),
+            },
+            {
+              nombre: "Foto.jpg",
+              tipoDeContenido: "image/jpeg",
+              contenido: new Uint8Array([0xff, 0xd8, 0xff]),
+            },
+          ],
+        },
+        "k2",
+      );
+      expect(r.tipo).toBe("ENVIADO");
+      const cuerpo = cuerpoDe(llamadas[0] as Llamada);
+      expect(cuerpo["reply_to"]).toEqual(["p-0123@respuestas.ejemplo.test"]);
+      expect(cuerpo["attachments"]).toEqual([
+        { filename: "Factura 1.pdf", content: "aG9sYQ==", content_type: "application/pdf" },
+        { filename: "Foto.jpg", content: "/9j/", content_type: "image/jpeg" },
+      ]);
+    });
+
+    it("los adjuntos que pasan el tope se rechazan ANTES de llamar al proveedor (definitivo); justo en el tope pasan", async () => {
+      const { fetch, llamadas } = fetchFalso(() => json(200, { id: "a" }));
+      const correo = crearCorreoResend({ configuracion: CONFIGURACION, fetch });
+      const grande = (bytes: number) => [
+        { nombre: "x.pdf", tipoDeContenido: "application/pdf", contenido: new Uint8Array(bytes) },
+      ];
+      const r = await correo.enviar(
+        { ...MENSAJE, adjuntos: grande(TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES + 1) },
+        "k3",
+      );
+      expect(r).toEqual({
+        tipo: "FALLO",
+        definitivo: true,
+        motivo: "los adjuntos pasan el tope del mail",
+      });
+      expect(llamadas).toHaveLength(0);
+      const justo = await correo.enviar(
+        { ...MENSAJE, adjuntos: grande(TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES) },
+        "k4",
+      );
+      expect(justo.tipo).toBe("ENVIADO");
+      // La suma de varios cuenta: dos archivos que juntos pasan el tope también se rechazan.
+      const dos = [
+        ...grande(TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES / 2),
+        ...grande(TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES / 2 + 1),
+      ];
+      expect((await correo.enviar({ ...MENSAJE, adjuntos: dos }, "k5")).tipo).toBe("FALLO");
+    });
+
+    it("el contenido de un adjunto nunca queda en el motivo de un fallo", async () => {
+      const { fetch } = fetchFalso(() => json(422, { name: "validation_error" }));
+      const r = await crearCorreoResend({ configuracion: CONFIGURACION, fetch }).enviar(
+        {
+          ...MENSAJE,
+          adjuntos: [
+            {
+              nombre: "x.pdf",
+              tipoDeContenido: "application/pdf",
+              contenido: new TextEncoder().encode("SECRETO-DEL-ARCHIVO"),
+            },
+          ],
+        },
+        "k6",
+      );
+      expect(r.tipo).toBe("FALLO");
+      expect(JSON.stringify(r)).not.toContain("SECRETO-DEL-ARCHIVO");
+      expect(JSON.stringify(r)).not.toContain(
+        Buffer.from("SECRETO-DEL-ARCHIVO").toString("base64"),
+      );
     });
   });
 });

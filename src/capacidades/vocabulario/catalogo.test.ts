@@ -586,6 +586,9 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.estado.anulado": "Anulado",
       "stock.excepciones.aviso": "Quedó stock en negativo en: {articulos}",
       "stock.excepciones.pantalla": "Excepciones",
+      "stock.cobertura.al_cargar":
+        "No descuenta stock al vender: {insumos} no tiene artículo ni receta",
+      "stock.cobertura.al_vender": "No descontó stock de: {insumos} (sin artículo ni receta)",
       "stock.excepciones.vacio": "Sin excepciones en el día",
       "stock.carga.valor": "Valor",
       "stock.carga.agregar_articulo": "Agregar artículo",

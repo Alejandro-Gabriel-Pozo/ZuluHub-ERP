@@ -1,0 +1,7 @@
+{
+  "grupo": "web (stock: cobertura de lo que consume una opción)",
+  "archivos": "src/composicion/cobertura-de-consumo-web.ts",
+  "minutos": 2,
+  "pruebas": "src/composicion/cobertura-de-consumo-web.test.ts",
+  "nivel": "SERVIDOR"
+}

@@ -8,6 +8,10 @@ import {
   errorAPublico,
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
+import {
+  insumosSinCoberturaAlCargar,
+  type DependenciasDelAvisoAlCargar,
+} from "./cobertura-de-consumo-web";
 import { identificador } from "./entradas-de-facturacion";
 import { leerElPedidoDeConsumo } from "./entradas-de-consumo";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
@@ -34,6 +38,8 @@ export type DependenciasDeConsumoWeb = Readonly<{
     "verProducto" | "productosParaConsumo" | "listarUnidades"
   >;
   respuesta: DependenciasDeRespuesta;
+  /** El aviso «no descuenta stock al vender» al guardar (DEC-STK-026). Sin él, el guardado sale sin aviso. */
+  avisoDeCobertura?: DependenciasDelAvisoAlCargar | undefined;
 }>;
 
 export type LineaParaLaPantalla = Readonly<{
@@ -123,12 +129,15 @@ export async function verElConsumoDeUnGrupo(
   }
 }
 
-/** Guarda lo que consume cada opción del grupo; devuelve el id del producto. Ver las reglas arriba. */
+/**
+ * Guarda lo que consume cada opción del grupo; devuelve el id del producto y, si hay, los nombres de los insumos que no tienen artículo ni receta (DEC-STK-026: solo un aviso, el guardado ya está
+ * hecho y se sigue). Ver las reglas arriba.
+ */
 export async function guardarElConsumoDeUnGrupo(
   d: DependenciasDeConsumoWeb,
   contexto: ContextoOperativo,
   crudo: unknown,
-): Promise<Respuesta<Readonly<{ productoId: string }>>> {
+): Promise<Respuesta<Readonly<{ productoId: string; sinCobertura: readonly string[] }>>> {
   const leido = leerElPedidoDeConsumo(crudo);
   if (!leido.ok) return { ok: false, error: GENERICO };
   const pedido = leido.valor;
@@ -139,12 +148,38 @@ export async function guardarElConsumoDeUnGrupo(
       grupoId: pedido.grupoId,
       opciones: pedido.opciones,
     });
-    return aRespuesta(
+    const respuesta = aRespuesta(
       guardado.ok ? guardado : err(traducirErrorDeCatalogo(guardado.error)),
       d.respuesta,
       () => ({ productoId: pedido.productoId }),
     );
+    if (!respuesta.ok) return respuesta;
+    return {
+      ok: true,
+      dato: {
+        productoId: respuesta.dato.productoId,
+        sinCobertura: await avisoAlCargar(d, contexto, pedido.opciones),
+      },
+    };
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);
   }
+}
+
+/** Los nombres de los insumos recién guardados sin artículo ni receta; vacío si no hay aviso cableado o no se pudo leer. */
+async function avisoAlCargar(
+  d: DependenciasDeConsumoWeb,
+  contexto: ContextoOperativo,
+  opciones: ReadonlyArray<Readonly<{ lineas: ReadonlyArray<Readonly<{ insumoId: string }>> }>>,
+): Promise<readonly string[]> {
+  if (d.avisoDeCobertura === undefined) return [];
+  const ids = [...new Set(opciones.flatMap((o) => o.lineas.map((l) => l.insumoId)))];
+  if (ids.length === 0) return [];
+  // Los nombres son los que la pantalla ya ofrece como insumos (el mismo listado de la lectura).
+  const elegibles = await Promise.resolve()
+    .then(() => d.consultas().productosParaConsumo(contexto))
+    .catch(() => null);
+  if (elegibles === null || !elegibles.ok) return [];
+  const nombres = new Map(elegibles.valor.map((p) => [p.id, p.nombre] as const));
+  return insumosSinCoberturaAlCargar(d.avisoDeCobertura, contexto, ids, nombres);
 }

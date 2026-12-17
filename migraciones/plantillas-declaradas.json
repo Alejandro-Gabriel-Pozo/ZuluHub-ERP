@@ -199,6 +199,7 @@
     "stock.registrar_salida": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "stock.transferir": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "stock.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "stock.ver_cobertura_de_consumo": ["ADMINISTRADOR", "GERENTE"],
     "stock.verificar_saldos": ["GERENTE"],
     "sucursales.crear": ["ADMINISTRADOR", "GERENTE"],
     "sucursales.desactivar": ["GERENTE"],

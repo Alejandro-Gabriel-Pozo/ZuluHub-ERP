@@ -1026,6 +1026,19 @@
       "decision": "DEC-IDE-002"
     }
   },
+  "roles.accion.stock.ver_cobertura_de_consumo": {
+    "porDefecto": "Ver los avisos de insumos sin artículo ni receta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-STK-027"
+    }
+  },
   "roles.accion.costos.ver": {
     "porDefecto": "Ver los costos",
     "usos": [
