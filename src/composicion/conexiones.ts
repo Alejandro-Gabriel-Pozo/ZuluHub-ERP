@@ -76,6 +76,8 @@ import {
 import {
   crearLecturasDeCertificados,
   crearLecturasDeComprobantes,
+  crearLecturasDeNotasDeCredito,
+  type LecturasDeNotasDeCredito,
   crearRepositorioDeAccesos,
   crearRepositorioDeCertificados,
   crearRepositorioDeComprobantes,
@@ -176,6 +178,8 @@ export type TxDeApp = PiezasDeModulosEnTx &
     intentos: RepositorioDeIntentos;
     /** Las lecturas del listado y del detalle de comprobantes (solo `select`). */
     lecturas: LecturasDeComprobantes;
+    /** C1: las notas de crédito para aplicarlas a la cuenta del cliente (solo `select`). */
+    lecturasDeNotasDeCredito: LecturasDeNotasDeCredito;
     /** Qué certificado cuenta hoy de un emisor en cada ambiente (D-42): solo `select`, sin columnas cifradas. */
     lecturasDeCertificados: ReturnType<typeof crearLecturasDeCertificados>;
     /** Certificados de ARCA y su ticket de acceso (columnas cifradas: solo las ve quien descifra, F7/F8). */
@@ -276,6 +280,7 @@ function armarTx(db: ConexionDeTx, autorizacion: CargaDeAutorizacion): TxDeApp {
     comprobantes: crearRepositorioDeComprobantes(db.withTables<FiscalDb>()),
     intentos: crearRepositorioDeIntentos(db.withTables<FiscalDb>()),
     lecturas: crearLecturasDeComprobantes(db.withTables<FiscalDb>()),
+    lecturasDeNotasDeCredito: crearLecturasDeNotasDeCredito(db.withTables<FiscalDb>()),
     lecturasDeCertificados: crearLecturasDeCertificados(db.withTables<FiscalDb>()),
     certificados: crearRepositorioDeCertificados(db.withTables<FiscalDb>()),
     accesos: crearRepositorioDeAccesos(db.withTables<FiscalDb>()),

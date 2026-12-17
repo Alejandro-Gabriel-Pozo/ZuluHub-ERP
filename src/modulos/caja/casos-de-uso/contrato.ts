@@ -27,7 +27,7 @@ import type { RepositorioDeSesiones } from "../persistencia/repositorio-de-sesio
 import type { RubrosParaCaja } from "./rubros-para-caja";
 
 /**
- * C2 (dueño, 17/12/2026): lo único que Caja mira de la facturación de un ticket para devolver dinero: si está FACTURADO y cuánto tiene acreditado en firme (notas de crédito AUTORIZADAS). Lo
+ * C2 (dueño, 17/12/2026): lo único que Caja mira de la facturación de un ticket para devolver dinero: si está FACTURADO y cuánto tiene acreditado en firme (notas de crédito AUTORIZADAS) SIN contar lo que esas notas ya asignaron a la cuenta del cliente (C1: una nota no respalda dos cosas). Lo
  * arma la composición con ventas (qué comprobantes facturaron el ticket de la cobranza) y fiscal (su estado y sus notas); Caja no importa ninguno de los dos.
  */
 export type FacturacionDeLaCobranza = Readonly<{ facturado: boolean; acreditadoFirme: Importe }>;

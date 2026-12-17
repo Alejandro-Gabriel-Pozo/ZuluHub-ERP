@@ -6,6 +6,7 @@ import {
   claveDeLaImputacionDeLaNota,
   claveDeLaNotaImputada,
   claveDelExcedenteDeLaNota,
+  asignableALaCuenta,
   repartirLaNotaDeCredito,
 } from "./nota-de-credito-de-venta";
 
@@ -67,5 +68,49 @@ describe("claves de la nota de crédito", () => {
     expect(claveDeLaNotaImputada(id)).not.toBe(
       claveDeLaNotaImputada("22222222-2222-4222-8222-222222222222"),
     );
+  });
+});
+
+describe("asignableALaCuenta", () => {
+  const asignable = (
+    nota: string,
+    cargo: string,
+    yaAsignado: string,
+    acreditado: string,
+    devuelto: string,
+  ) =>
+    importeATexto(
+      asignableALaCuenta({
+        nota: ars(nota),
+        importeDelCargo: ars(cargo),
+        yaAsignadoDelTicket: ars(yaAsignado),
+        acreditadoFirme: ars(acreditado),
+        devueltoConRespaldo: ars(devuelto),
+      }),
+    );
+
+  it("sin tope que lo achique, es toda la nota", () => {
+    expect(asignable("300.00", "1000.00", "0.00", "300.00", "0.00")).toBe("300.00");
+  });
+  it("ticket mixto (1000 = 500 a cuenta + 500 en efectivo): una nota por 1000 asigna solo los 500 del cargo", () => {
+    expect(asignable("1000.00", "500.00", "0.00", "1000.00", "0.00")).toBe("500.00");
+  });
+  it("ticket mixto con nota parcial de 100: los 100 van a la cuenta (el tope es por total del cargo, no proporcional)", () => {
+    expect(asignable("100.00", "500.00", "0.00", "100.00", "0.00")).toBe("100.00");
+  });
+  it("lo que otras notas ya asignaron ocupa el cargo", () => {
+    expect(asignable("300.00", "500.00", "400.00", "700.00", "0.00")).toBe("100.00");
+    expect(asignable("300.00", "500.00", "500.00", "800.00", "0.00")).toBe("0.00");
+  });
+  it("doble uso: lo ya devuelto con respaldo no se usa otra vez (ticket 1000 = 500 cc + 500 efectivo, nota de 100 ya usada para devolver 100)", () => {
+    expect(asignable("100.00", "500.00", "0.00", "100.00", "100.00")).toBe("0.00");
+    expect(asignable("100.00", "500.00", "0.00", "150.00", "100.00")).toBe("50.00");
+  });
+  it("devuelto + asignado nunca pasa lo acreditado, aunque el cargo y la nota den más", () => {
+    expect(asignable("500.00", "500.00", "200.00", "600.00", "300.00")).toBe("100.00");
+  });
+  it("nunca devuelve un importe negativo (datos que ya se pasaron)", () => {
+    expect(asignable("100.00", "500.00", "0.00", "50.00", "80.00")).toBe("0.00");
+    expect(asignable("100.00", "500.00", "600.00", "900.00", "0.00")).toBe("0.00");
   });
 });

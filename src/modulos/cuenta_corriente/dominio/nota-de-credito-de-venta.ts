@@ -1,9 +1,9 @@
-import { importeCero, restar, type Importe } from "../../../primitivas/dinero/importe";
+import { importeCero, restar, sumar, type Importe } from "../../../primitivas/dinero/importe";
 import { uuidV5DeLista } from "../../../primitivas/identificadores/uuid-determinista";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 
 /**
- * La nota de crédito de una venta a cuenta corriente (C1; dueño, 17/12/2026, DEC-CCL-NNN): cuando ARCA AUTORIZA una nota de crédito que corrige la factura de un ticket cargado a la cuenta del cliente, baja lo que el
+ * La nota de crédito de una venta a cuenta corriente (C1; dueño, 17/12/2026, DEC-CCL-020): cuando ARCA AUTORIZA una nota de crédito que corrige la factura de un ticket cargado a la cuenta del cliente, baja lo que el
  * cliente debe de ESE ticket por el importe de la nota, con registro; si la nota supera lo que falta cobrar del ticket, la diferencia queda como SALDO A FAVOR registrado (nunca una deuda negativa implícita).
  * En el libro son hasta dos asientos con el ORIGEN de la nota (el comprobante):
  *   · orden 1, NOTA_DE_CREDITO_DE_VENTA (−) por lo que se imputa al cargo del ticket (solo si hay algo pendiente);
@@ -51,4 +51,31 @@ export function repartirLaNotaDeCredito(
     imputado: imputado.unidades === 0n ? importeCero(nota.moneda) : imputado,
     excedente: restar(nota, imputado),
   });
+}
+
+/**
+ * Cuánto de la nota se asigna a la CUENTA del cliente (C1; dueño y Padre, 17/12/2026): lo menor entre (a) el importe de la nota, (b) lo que el ticket cargó a cuenta corriente menos lo que otras notas
+ * ya le asignaron (la parte pagada por otros medios NO se toca acá: esa plata sale por «devolver») y (c) lo que la factura tiene acreditado en firme menos lo ya devuelto con respaldo y lo ya asignado
+ * (la misma nota no puede respaldar una devolución Y bajar la deuda). Nunca negativo. Importes exactos, misma moneda. Regla única con Caja: `devuelto con respaldo + asignado a cuenta ≤ acreditado en firme`.
+ * Chequeo: `nota-de-credito-de-venta.test.ts`.
+ */
+export function asignableALaCuenta(
+  d: Readonly<{
+    nota: Importe;
+    importeDelCargo: Importe;
+    yaAsignadoDelTicket: Importe;
+    acreditadoFirme: Importe;
+    devueltoConRespaldo: Importe;
+  }>,
+): Importe {
+  const cero = importeCero(d.nota.moneda);
+  const hastaElCargo = restar(d.importeDelCargo, d.yaAsignadoDelTicket);
+  const hastaLoAcreditado = restar(
+    d.acreditadoFirme,
+    sumar(d.devueltoConRespaldo, d.yaAsignadoDelTicket),
+  );
+  let asignable = d.nota;
+  if (hastaElCargo.unidades < asignable.unidades) asignable = hastaElCargo;
+  if (hastaLoAcreditado.unidades < asignable.unidades) asignable = hastaLoAcreditado;
+  return asignable.unidades < 0n ? cero : asignable;
 }
