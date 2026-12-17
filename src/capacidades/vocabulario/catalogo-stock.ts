@@ -269,6 +269,23 @@ export const TEXTOS_DE_STOCK = {
   "stock.conteo.ya_habia_ocurrido": { porDefecto: "Ya había ocurrido cuando contaste" },
   // Es un motivo de DIFERENCIA del conteo (faltante), no de un movimiento: por eso no es `stock.motivo.*`.
   "stock.conteo.motivo_venta_no_registrada": { porDefecto: "Venta no registrada" },
+  // Excepciones de existencia negativa (DEC-STK-025): el aviso al cerrar la venta y la pestaña con su reporte diario; textos aprobados el 17/12/2026 (respuesta del dueño, relevada por Padre).
+  "stock.excepciones.aviso": {
+    porDefecto: "Quedó stock en negativo en: {articulos}",
+    marcadores: ["articulos"],
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-025" },
+  },
+  "stock.excepciones.pantalla": {
+    porDefecto: "Excepciones",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-025" },
+  },
+  "stock.excepciones.vacio": {
+    porDefecto: "Sin excepciones en el día",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-025" },
+  },
   // Diferencias observadas (PR-STK-OBS, DEC-STK-022): los textos de la pantalla los aceptó el orquestador por delegación del dueño (fila 173) el 10/12/2026; DEC-STK-023.
   "stock.observada.pantalla": {
     porDefecto: "Diferencias observadas",
