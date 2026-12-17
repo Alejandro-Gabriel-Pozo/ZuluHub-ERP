@@ -57,7 +57,7 @@ const dependenciasDeLaMesa: DependenciasDeCobrarMesaWeb = {
 
 // El aviso «quedó stock en negativo en…» (DEC-STK-025): lo decide la consulta de stock con el permiso `stock.ver` de quien cobra; no cambia el cobro.
 const avisoDeNegativo = { consultas: web.consultasDeStock };
-// El aviso «no descontó stock de …» (DEC-STK-026): lo decide la consulta de stock con el permiso `stock.ajustar` de quien cobra, o sea gerente y administrador (DEC-STK-027); no cambia el cobro.
+// El aviso «no descontó stock de …» (DEC-STK-026): lo decide la consulta de stock con el permiso `stock.ver_cobertura_de_consumo` de quien cobra, o sea gerente y administrador (DEC-STK-027); no cambia el cobro.
 const avisoDeCobertura = { consultas: web.consultasDeStock };
 
 /** Lo que sale de cobrar: la venta y, solo para quien mira stock y si la venta es nueva, qué quedó en negativo. */

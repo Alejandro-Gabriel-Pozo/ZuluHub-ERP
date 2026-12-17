@@ -6,7 +6,7 @@ import { nuevoId, valorDe } from "./ventas-apoyo";
 
 /**
  * Los avisos de «sin artículo ni receta» (DEC-STK-026) contra una base real: al VENDER, cada insumo de una opción que no tenía de dónde descontar deja UNA constancia en la misma transacción del cierre
- * (repetir o cerrar a la vez no la duplica, la venta pasa y no descuenta nada de ese insumo) y la consulta del aviso la ve solo gerente y administrador (`stock.ajustar`) y solo en su empresa y sus sucursales; al CARGAR, la consulta
+ * (repetir o cerrar a la vez no la duplica, la venta pasa y no descuenta nada de ese insumo) y la consulta del aviso la ve solo gerente y administrador (`stock.ver_cobertura_de_consumo`) y solo en su empresa y sus sucursales; al CARGAR, la consulta
  * dice cuáles de los insumos que se acaban de guardar no tienen hoy artículo ni receta (con artículo o con receta no avisa) y no escribe nada.
  */
 const base = inject("baseDePruebas");

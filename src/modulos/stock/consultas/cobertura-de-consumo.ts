@@ -10,7 +10,7 @@ import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
  * LOS AVISOS DE «SIN ARTÍCULO NI RECETA» (DEC-STK-026), declarados UNA vez. Dos lecturas, las dos solo avisan: no cambian qué descuenta una venta ni frenan nada.
  *  - `coberturaDeInsumos`: al CARGAR el consumo de una opción, cuáles de esos insumos no tienen hoy artículo activo ni receta vigente (la CENTRAL: supuesto, no mira las propias por sucursal).
  *  - `coberturaDeUnaVenta`: al VENDER, los insumos de esa venta (por el ejemplar del ticket) que no descontaron nada, tal como los registró el cierre.
- * Quién las ve lo decide `declaraciones.ts` (una sola línea cada una; hoy `stock.ajustar`: gerente y administrador, DEC-STK-027).
+ * Quién las ve lo decide `declaraciones.ts` (una sola línea cada una; `stock.ver_cobertura_de_consumo`: gerente y administrador, DEC-STK-027).
  */
 export type EntradaDeCoberturaDeInsumos = Readonly<{ productoIds: readonly string[] }>;
 export type EntradaDeCoberturaDeUnaVenta = Readonly<{ ejemplarId: string }>;

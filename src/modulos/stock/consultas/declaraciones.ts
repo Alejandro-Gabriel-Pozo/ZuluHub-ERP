@@ -54,8 +54,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   excepcionesDeNegativoDelDia: { accion: "stock.ver" },
   excepcionesDeNegativoDeUnaVenta: { accion: "stock.ver" },
   // Los avisos de «sin artículo ni receta» (DEC-STK-026). QUIÉN los ve está SOLO acá: gerente y administrador («encargado», respuesta del dueño del 17/12/2026; DEC-STK-027 pendiente de confirmar que
-  // «encargado» es el gerente). Se usa `stock.ajustar` (quien corrige el stock) porque es de GERENTE y ADMINISTRADOR y no hace falta un permiso nuevo; un módulo solo exige las acciones del suyo (X1).
-  // No llevan cantidades ni existencias: solo el nombre del insumo.
-  coberturaDeInsumos: { accion: "stock.ajustar" },
-  coberturaDeUnaVenta: { accion: "stock.ajustar" },
+  // «encargado» es el gerente), con una acción propia de stock (`stock.ver_cobertura_de_consumo`; un módulo solo exige las acciones del suyo, X1). No llevan cantidades ni existencias: solo el nombre del insumo.
+  coberturaDeInsumos: { accion: "stock.ver_cobertura_de_consumo" },
+  coberturaDeUnaVenta: { accion: "stock.ver_cobertura_de_consumo" },
 } as const satisfies Record<string, DeclaracionDeCaso>;
