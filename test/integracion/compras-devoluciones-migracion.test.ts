@@ -420,6 +420,11 @@ describe.skipIf(base === null)("0084 compras N4: devoluciones contra una base re
       const l2 = linea({ ...e, articulo: otro.articulo }, c2.id, m4, "1");
       check(await s.intentar(l2.texto, l2.parametros), "devolucion_de_otro_producto");
     });
+    // la compra con una devolución vigente no se anula (0194): se anulan antes las devoluciones, y recién entonces la compra
+    await dueno.query(
+      "update devolucion_a_proveedor set estado = 'ANULADA', anulada_por = $2, motivo_de_anulacion = 'x' where empresa_id = $1 and estado = 'CONFIRMADA'",
+      [e.m.empresa, e.m.persona],
+    );
     await dueno.query(
       "update recepcion set estado = 'ANULADA', anulada_por = $2, anulada_en = now(), motivo_de_anulacion = 'x' where id = $1",
       [e.recepcion, e.m.persona],
@@ -523,4 +528,140 @@ describe.skipIf(base === null)("0084 compras N4: devoluciones contra una base re
       expect(u.ok && u.filas).toBe(0);
     });
   });
+
+  // ---- 0194: una compra con devoluciones vigentes no se anula ---------------------------------------------------------------------------------------------
+
+  const ANULAR_COMPRA =
+    "update recepcion set estado = 'ANULADA', anulada_por = $2, anulada_en = now(), motivo_de_anulacion = 'x' where id = $1";
+  const estadoDeLaCompra = async (e: E): Promise<string | undefined> =>
+    (
+      await dueno.query<{ estado: string }>("select estado from recepcion where id = $1", [
+        e.recepcion,
+      ])
+    ).rows[0]?.estado;
+
+  it("0194: la compra con una devolución vigente no pasa a ANULADA (la base lo impide); con la devolución anulada, sí; una compra sin devoluciones se anula como siempre", async () => {
+    const e = await escenario();
+    const devolucion = await devolver(e, "5");
+    await conAppDe(b(), e.m, async (s) => {
+      check(
+        await s.intentar(ANULAR_COMPRA, [e.recepcion, e.m.persona]),
+        "recepcion_con_devoluciones",
+      );
+    });
+    expect(await estadoDeLaCompra(e)).toBe("CONFIRMADA");
+    await dueno.query(
+      "update devolucion_a_proveedor set estado = 'ANULADA', anulada_por = $2, motivo_de_anulacion = 'x' where id = $1",
+      [devolucion, e.m.persona],
+    );
+    await conAppDe(b(), e.m, async (s) => {
+      acepta(await s.intentar(ANULAR_COMPRA, [e.recepcion, e.m.persona]));
+      expect((await s.confirmar()).ok).toBe(true);
+    });
+    expect(await estadoDeLaCompra(e)).toBe("ANULADA");
+    const otra = await escenario();
+    await conAppDe(b(), otra.m, async (s) => {
+      acepta(await s.intentar(ANULAR_COMPRA, [otra.recepcion, otra.m.persona]));
+    });
+  });
+
+  it("0194: la devolución de una compra no frena la anulación de otra compra (aislamiento)", async () => {
+    const e = await escenario();
+    await devolver(e, "5");
+    const otraCompra = await escenario();
+    await conAppDe(b(), otraCompra.m, async (s) => {
+      acepta(await s.intentar(ANULAR_COMPRA, [otraCompra.recepcion, otraCompra.m.persona]));
+    });
+  });
+
+  for (const aislamiento of ["read committed", "serializable"] as const) {
+    it(`0194 (${aislamiento}): anular la compra y devolver a la vez, gana la anulación: la devolución ve la compra ANULADA y nunca queda una compra anulada con devolución vigente`, async () => {
+      const e = await escenario();
+      const movimiento = await renglon(e);
+      await conAppDe(
+        b(),
+        e.m,
+        async (anulacion) => {
+          await conAppDe(
+            b(),
+            e.m,
+            async (devolucion) => {
+              acepta(await anulacion.intentar(ANULAR_COMPRA, [e.recepcion, e.m.persona]));
+              const c = cabecera(e);
+              acepta(await devolucion.intentar(c.texto, c.parametros));
+              const l = linea(e, c.id, movimiento, "5");
+              // la línea toma la compra FOR SHARE: espera a la anulación
+              const pendiente = devolucion.directo(l.texto, l.parametros);
+              expect(await esperarBloqueo(dueno, devolucion.pid)).toBe(true);
+              expect((await anulacion.confirmar()).ok).toBe(true);
+              const r = await pendiente;
+              expect(r.ok).toBe(false);
+              if (!r.ok) {
+                expect(
+                  aislamiento === "serializable"
+                    ? ["23514", "40001"].includes(r.codigo ?? "")
+                    : r.codigo === "23514" &&
+                        r.restriccion === "devolucion_recepcion_no_confirmada",
+                  `${r.codigo} ${r.restriccion ?? ""}`,
+                ).toBe(true);
+              }
+            },
+            e.m.persona,
+            aislamiento,
+          );
+        },
+        e.m.persona,
+        aislamiento,
+      );
+      expect(await estadoDeLaCompra(e)).toBe("ANULADA");
+      expect(
+        (
+          await dueno.query<{ n: string }>(
+            "select count(*)::text as n from linea_de_devolucion l join devolucion_a_proveedor d on d.id = l.devolucion_id where l.recepcion_id = $1 and d.estado = 'CONFIRMADA'",
+            [e.recepcion],
+          )
+        ).rows[0]?.n,
+      ).toBe("0");
+    });
+
+    it(`0194 (${aislamiento}): anular la compra y devolver a la vez, gana la devolución: la anulación espera y la base la rechaza`, async () => {
+      const e = await escenario();
+      const movimiento = await renglon(e);
+      await conAppDe(
+        b(),
+        e.m,
+        async (devolucion) => {
+          await conAppDe(
+            b(),
+            e.m,
+            async (anulacion) => {
+              const c = cabecera(e);
+              acepta(await devolucion.intentar(c.texto, c.parametros));
+              const l = linea(e, c.id, movimiento, "5");
+              acepta(await devolucion.intentar(l.texto, l.parametros));
+              // la devolución tiene la compra FOR SHARE: la anulación espera
+              const pendiente = anulacion.directo(ANULAR_COMPRA, [e.recepcion, e.m.persona]);
+              expect(await esperarBloqueo(dueno, anulacion.pid)).toBe(true);
+              expect((await devolucion.confirmar()).ok).toBe(true);
+              const r = await pendiente;
+              expect(r.ok).toBe(false);
+              if (!r.ok) {
+                expect(
+                  aislamiento === "serializable"
+                    ? ["23514", "40001"].includes(r.codigo ?? "")
+                    : r.codigo === "23514" && r.restriccion === "recepcion_con_devoluciones",
+                  `${r.codigo} ${r.restriccion ?? ""}`,
+                ).toBe(true);
+              }
+            },
+            e.m.persona,
+            aislamiento,
+          );
+        },
+        e.m.persona,
+        aislamiento,
+      );
+      expect(await estadoDeLaCompra(e)).toBe("CONFIRMADA");
+    });
+  }
 });

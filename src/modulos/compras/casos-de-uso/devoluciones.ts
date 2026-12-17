@@ -115,6 +115,13 @@ export function armarDevolverAlProveedor(dependencias: DependenciasDeCompras) {
             });
           }
 
+          // Las compras de origen se toman `FOR SHARE` ANTES de la salida de stock: anular una compra toma la compra y después el stock, y al revés se trabarían (abrazo mortal) y una anulación a la vez
+          // no vería esta devolución. Con la compra tomada, o gana la anulación (esta ve la compra ANULADA y la base la rechaza) o gana esta (la anulación espera y ve la devolución).
+          await tx.devolucionesAProveedor.compartirCompras(
+            empresaId,
+            devolucion.lineas.flatMap((l) => (l.origen === null ? [] : [l.origen.recepcionId])),
+          );
+
           const devolucionId = await tx.devolucionesAProveedor.insertar(empresaId, {
             sucursalId: devolucion.sucursalId,
             proveedorId: proveedor.valor.id,

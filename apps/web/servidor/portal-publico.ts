@@ -109,6 +109,7 @@ export function metadatosDelPortal(
       ),
     },
     ruta,
+    portal.vista.logo,
   );
 }
 
