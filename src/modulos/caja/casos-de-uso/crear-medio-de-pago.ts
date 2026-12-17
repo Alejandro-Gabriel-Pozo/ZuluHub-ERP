@@ -37,7 +37,7 @@ const RESTRICCIONES_ADMITIDAS = [
   "TIPO_DE_MEDIO_INVALIDO",
   "NOMBRE_DE_MEDIO_INVALIDO",
   "MEDIO_DUPLICADO",
-  "EFECTIVO_YA_EXISTE",
+  "TIPO_DE_MEDIO_YA_EXISTE",
 ] as const;
 
 /**
@@ -45,7 +45,7 @@ const RESTRICCIONES_ADMITIDAS = [
  * (`medios_de_pago.crear`), la empresa opera, validación del tipo y del nombre, y el dominio decide (`decidirAltaDeMedio`):
  *  - el mismo medio ya activo (mismo nombre y tipo; sin nombre, mismo tipo) → `yaExistia: true` sin escribir ni auditar;
  *  - el nombre lo usa un medio de otro tipo → `MEDIO_DUPLICADO`; uno desactivado → `MEDIO_INACTIVO_CON_ESE_NOMBRE`;
- *  - ya hay efectivo y se pide otro → `EFECTIVO_YA_EXISTE`;
+ *  - ya hay un medio de ese tipo (todos menos «Otro») y se pide otro nombre → `TIPO_DE_MEDIO_YA_EXISTE`; el mismo desactivado → `MEDIO_INACTIVO_CON_ESE_NOMBRE`;
  *  - si no, se inserta (nace activo y sin pedir ningún dato: decisión 129) y se audita `MEDIO_DE_PAGO_CREADO`.
  * El id lo genera la base. Dos altas iguales a la vez dejan uno: la segunda, tras el reintento serializable, ve el primero.
  */
@@ -78,15 +78,17 @@ export function armarCrearMedioDePago({ transacciones, reglas }: DependenciasDeC
           nombre.valor === null
             ? await tx.mediosDePago.obtenerSinNombre(empresaId, tipo.valor)
             : await tx.mediosDePago.obtenerPorNombre(empresaId, nombre.valor);
-        const efectivo =
-          tipo.valor === "EFECTIVO" ? await tx.mediosDePago.obtenerEfectivo(empresaId) : null;
+        const delTipo =
+          tipo.valor === "OTRO"
+            ? null
+            : await tx.mediosDePago.obtenerDelTipo(empresaId, tipo.valor);
         const decision = decidirAltaDeMedio(
           { tipo: tipo.valor, nombre: nombre.valor },
-          { conEseNombre, efectivo },
+          { conEseNombre, delTipo },
         );
         if (!decision.ok) return decision;
         if (decision.valor === "YA_EXISTIA") {
-          const existente = tipo.valor === "EFECTIVO" ? efectivo : conEseNombre;
+          const existente = delTipo ?? conEseNombre;
           if (existente === null) throw new Error("invariante rota: ya existía un medio nulo");
           return ok({ medioDePagoId: existente.id, yaExistia: true });
         }

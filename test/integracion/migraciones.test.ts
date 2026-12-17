@@ -196,6 +196,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0200_indice_de_excepciones_de_control_de_stock.sql",
         "0201_indice_de_consumo_sin_cobertura.sql",
         "0203_codigo_en_el_renglon_de_la_factura.sql",
+        "0204_medio_de_pago_unico_por_tipo.sql",
         "0205_cobro_con_que_se_pago.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
@@ -374,6 +375,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0200_indice_de_excepciones_de_control_de_stock.sql",
           "0201_indice_de_consumo_sin_cobertura.sql",
           "0203_codigo_en_el_renglon_de_la_factura.sql",
+          "0204_medio_de_pago_unico_por_tipo.sql",
           "0205_cobro_con_que_se_pago.sql",
         ],
       });
@@ -659,6 +661,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0200_indice_de_excepciones_de_control_de_stock.sql",
         "0201_indice_de_consumo_sin_cobertura.sql",
         "0203_codigo_en_el_renglon_de_la_factura.sql",
+        "0204_medio_de_pago_unico_por_tipo.sql",
         "0205_cobro_con_que_se_pago.sql",
       ]);
     } finally {
