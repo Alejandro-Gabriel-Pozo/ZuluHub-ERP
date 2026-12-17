@@ -2,6 +2,7 @@ import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { hayEfectivoDoble } from "../dominio/efectivo-doble";
 import { exigirPermisoDeConsulta } from "./comun";
 import type { DependenciasDeConsultasDeCaja } from "./contrato";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
@@ -28,7 +29,14 @@ export type MedioDeLista = Readonly<{
   version: number;
 }>;
 
-export type MediosDePagoDeLaEmpresa = Readonly<{ medios: readonly MedioDeLista[] }>;
+export type MediosDePagoDeLaEmpresa = Readonly<{
+  medios: readonly MedioDeLista[];
+  /**
+   * C4 (dueño, 17/12/2026): hay un medio manual «OTRO» llamado «efectivo» activo además del EFECTIVO real (`hayEfectivoDoble`). Se calcula SIEMPRE sobre los medios activos, aunque la lista no los pida todos; la pantalla
+   * decide si lo muestra y con qué texto.
+   */
+  efectivoDoble: boolean;
+}>;
 
 export type ErrorAlListarMediosDePago = MotivoDeRechazo | ErrorDePersistencia;
 
@@ -54,7 +62,10 @@ export function armarListarMediosDePago({ transacciones, reglas }: DependenciasD
         const medios = await tx.mediosDePago.listar(contexto.empresaId, {
           incluirInactivos: entrada.incluirInactivos === true,
         });
+        const activos =
+          entrada.incluirInactivos === true ? medios.filter((medio) => medio.activo) : medios;
         return ok({
+          efectivoDoble: hayEfectivoDoble(activos),
           medios: medios.map((medio) => ({
             id: medio.id,
             tipo: medio.tipo,
