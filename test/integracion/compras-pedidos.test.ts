@@ -1,5 +1,9 @@
+import { createHash } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
+import { crearCorreoFalso } from "../../src/adaptadores/correo/correo-falso";
+import { crearManejadorDeEnviarPedidoDePago } from "../../src/modulos/compras/publico";
+import { empresaId as comoEmpresaId } from "../../src/primitivas/identificadores/marca";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
 import { nuevoId, valorDe } from "./clientes-apoyo";
 import { montarCompras, type MontajeDeCompras } from "./compras-casos-apoyo";
@@ -381,6 +385,179 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
     expect(leido<unknown>(await c.consultas.destinatarioDePedidos(m.e.gerente))).toEqual({
       version: 1,
       direccion: "administracion@hotel.com",
+    });
+  });
+
+  describe("el trabajo que manda el correo", () => {
+    const ahora = new Date("2026-12-17T15:00:00.000Z");
+    const trabajoDe = (m: MundoDePagos, pedidoId: string) => ({
+      id: nuevoId(),
+      empresaId: comoEmpresaId(m.e.empresa),
+      tipo: "enviar_pedido_de_pago",
+      datos: { pedidoId },
+      intentos: 1,
+    });
+    const manejadorCon = (correo: ReturnType<typeof crearCorreoFalso>, extra = {}) =>
+      crearManejadorDeEnviarPedidoDePago({
+        transacciones: c.entorno,
+        correo,
+        almacen: c.almacen,
+        ...extra,
+      });
+    const nuevoPedido = async () => {
+      const { m, factura } = await listo();
+      const p = valorDe(
+        await enviar(m, [{ comprobanteId: factura, importe: "100.00" }], undefined, {
+          nota: "Pagar esta semana",
+        }),
+      ).pedidos[0];
+      return { m, factura, pedidoId: p?.pedidoId ?? "" };
+    };
+    const envios = (m: MundoDePagos) =>
+      c.dueno.query(
+        "select resultado, message_id, motivo from envio_de_pedido where empresa_id = $1 order by intento",
+        [m.e.empresa],
+      );
+
+    it("manda UN correo con el texto del pedido; repetir el trabajo (también a la vez) no manda otro ni registra otro ENVIADO", async () => {
+      const { m, pedidoId } = await nuevoPedido();
+      const correo = crearCorreoFalso();
+      const manejador = manejadorCon(correo);
+      expect(await manejador(trabajoDe(m, pedidoId), ahora)).toEqual({ tipo: "HECHO" });
+      expect(correo.enviados()).toHaveLength(1);
+      const mensaje = correo.enviados()[0]?.mensaje;
+      expect(mensaje?.para).toBe("administracion@hotel.com");
+      expect(mensaje?.asunto).toContain("Pedido de pago ·");
+      expect(mensaje?.texto).toContain("Pedido PP-000001. Al pagar, respondé este correo");
+      expect(mensaje?.texto).toContain("Nota: Pagar esta semana");
+      expect(mensaje?.respondeA).toBeUndefined();
+      // Repetir y a la vez: nada nuevo.
+      const otras = await Promise.all([
+        manejador(trabajoDe(m, pedidoId), ahora),
+        manejador(trabajoDe(m, pedidoId), ahora),
+      ]);
+      expect(otras.map((r) => r.tipo)).toEqual(["HECHO", "HECHO"]);
+      expect(correo.enviados()).toHaveLength(1);
+      const filas = (await envios(m)).rows as { resultado: string }[];
+      expect(filas.filter((f) => f.resultado === "ENVIADO")).toHaveLength(1);
+      expect(await c.auditoria(m.e.empresa, "PEDIDO_DE_PAGO_ENVIADO")).toHaveLength(1);
+    });
+
+    it("el token de respuesta solo viaja en la dirección de respuesta (si hay dominio) y nunca queda en la auditoría ni en los registros del envío", async () => {
+      const { m, pedidoId } = await nuevoPedido();
+      const correo = crearCorreoFalso();
+      const manejador = manejadorCon(correo, { dominioDeRespuestas: "respuestas.ejemplo.test" });
+      expect(await manejador(trabajoDe(m, pedidoId), ahora)).toEqual({ tipo: "HECHO" });
+      const guardado = await c.dueno.query(
+        "select token_de_respuesta as t from pedido_de_pago where empresa_id = $1",
+        [m.e.empresa],
+      );
+      const t = String((guardado.rows[0] as { t: string }).t);
+      expect(correo.enviados()[0]?.mensaje.respondeA).toBe(`p-${t}@respuestas.ejemplo.test`);
+      expect(correo.enviados()[0]?.mensaje.texto).not.toContain(t);
+      expect(JSON.stringify(await c.auditoria(m.e.empresa))).not.toContain(t);
+      expect(JSON.stringify((await envios(m)).rows)).not.toContain(t);
+    });
+
+    it("un pedido anulado antes del envío no se manda: queda la constancia y el trabajo termina sin enviar", async () => {
+      const { m, pedidoId } = await nuevoPedido();
+      valorDe(
+        await c.casos.anularPedidoDePago(m.e.gerente, { pedidoId, motivo: "Se pidió por error" }),
+      );
+      const correo = crearCorreoFalso();
+      const manejador = manejadorCon(correo);
+      expect(await manejador(trabajoDe(m, pedidoId), ahora)).toEqual({
+        tipo: "HECHO",
+        nota: "OMITIDO: ANULADO",
+      });
+      expect(await manejador(trabajoDe(m, pedidoId), ahora)).toEqual({
+        tipo: "HECHO",
+        nota: "OMITIDO: ANULADO",
+      });
+      expect(correo.enviados()).toHaveLength(0);
+      const filas = (await envios(m)).rows as { resultado: string; motivo: string }[];
+      expect(filas).toEqual([
+        {
+          resultado: "FALLO_DEFINITIVO",
+          message_id: null,
+          motivo: "El pedido se anuló antes de enviarse",
+        },
+      ]);
+    });
+
+    it("un fallo del proveedor se registra con un texto fijo (sin lo que dijo el proveedor) y, si es reintentable, el trabajo se reintenta y después sale", async () => {
+      const { m, pedidoId } = await nuevoPedido();
+      const base = crearCorreoFalso();
+      let intentos = 0;
+      const correo = {
+        ...base,
+        enviar: async (mensaje: Parameters<typeof base.enviar>[0], clave: string) => {
+          intentos += 1;
+          return intentos === 1
+            ? ({
+                tipo: "FALLO",
+                definitivo: false,
+                motivo: "tiempo agotado con clave re_SECRETA123",
+              } as const)
+            : base.enviar(mensaje, clave);
+        },
+      };
+      const manejador = crearManejadorDeEnviarPedidoDePago({
+        transacciones: c.entorno,
+        correo,
+        almacen: c.almacen,
+      });
+      const primero = await manejador(trabajoDe(m, pedidoId), ahora);
+      expect(primero).toMatchObject({ tipo: "ERROR", definitivo: false });
+      expect(await manejador(trabajoDe(m, pedidoId), ahora)).toEqual({ tipo: "HECHO" });
+      const filas = (await envios(m)).rows as { resultado: string; motivo: string | null }[];
+      expect(filas.map((f) => f.resultado)).toEqual(["FALLO_REINTENTABLE", "ENVIADO"]);
+      expect(JSON.stringify(filas)).not.toContain("SECRETA");
+      expect(base.enviados()).toHaveLength(1);
+    });
+
+    it("los archivos de la factura viajan en el correo (leídos del almacén, con su nombre y su tipo) y quedan anotados en el pedido", async () => {
+      const { m, factura } = await listo();
+      const bytes = new TextEncoder().encode("contenido de la factura");
+      const subidaId = nuevoId();
+      valorDe(
+        await c.casos.pedirSubidaDeAdjunto(m.e.gerente, {
+          subidaId,
+          objetivo: { tipo: "COMPROBANTE", id: factura },
+          nombre: "Factura 4512.pdf",
+          tipo: "application/pdf",
+          tamanoEnBytes: bytes.length,
+          huellaSha256: createHash("sha256").update(bytes).digest("hex"),
+        }),
+      );
+      c.almacen.subir(`pendientes/${m.e.empresa}/${subidaId}`, bytes, "application/pdf");
+      valorDe(await c.casos.confirmarSubidaDeAdjunto(m.e.gerente, { subidaId }));
+      const pedido = valorDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }]))
+        .pedidos[0];
+      expect(
+        await c.contar("select count(*) as n from pedido_de_pago_archivo where empresa_id = $1", [
+          m.e.empresa,
+        ]),
+      ).toBe(1);
+      const correo = crearCorreoFalso();
+      expect(await manejadorCon(correo)(trabajoDe(m, pedido?.pedidoId ?? ""), ahora)).toEqual({
+        tipo: "HECHO",
+      });
+      const adjuntos = correo.enviados()[0]?.mensaje.adjuntos ?? [];
+      expect(adjuntos.map((a) => [a.nombre, a.tipoDeContenido])).toEqual([
+        ["Factura 4512.pdf", "application/pdf"],
+      ]);
+      expect(adjuntos[0]?.contenido).toEqual(bytes);
+      expect(correo.enviados()[0]?.mensaje.texto).toContain("\nFactura 4512.pdf\n");
+    });
+
+    it("un pedido de otra empresa no se manda: el trabajo falla sin enviar", async () => {
+      const { pedidoId } = await nuevoPedido();
+      const otra = await armarMundo(c);
+      const correo = crearCorreoFalso();
+      const r = await manejadorCon(correo)(trabajoDe(otra, pedidoId), ahora);
+      expect(r).toMatchObject({ tipo: "ERROR", definitivo: true });
+      expect(correo.enviados()).toHaveLength(0);
     });
   });
 });
