@@ -2108,6 +2108,14 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/stock/depositos"
     },
+    "stock.excepcionesDeNegativoDeUnaVenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
+    "stock.excepcionesDeNegativoDelDia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/excepciones"
+    },
     "stock.existenciaValorizada": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",

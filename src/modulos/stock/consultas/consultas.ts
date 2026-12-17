@@ -6,6 +6,7 @@ import { armarConsultasDeConteos } from "./conteos";
 import { armarConsultasDeCostos } from "./costos";
 import { armarConsultasDeDepositos } from "./depositos";
 import { armarConsultaDeDiferenciaObservada } from "./diferencia-observada";
+import { armarConsultasDeExcepcionesDeNegativo } from "./excepciones-de-negativo";
 import { armarConsultasDeExistencias } from "./existencias";
 import { armarConsultasDeLibro } from "./libro";
 import { armarConsultasDelLibroDelDeposito } from "./libro-del-deposito";
@@ -45,6 +46,8 @@ export function crearConsultasDeStock(d: DependenciasDeConsultasDeStock) {
     ...armarConsultasDeCostos(leer),
     // la diferencia observada por ingrediente y período (PR-STK-OBS)
     ...armarConsultaDeDiferenciaObservada(leer),
+    // las excepciones de existencia negativa: el reporte del día y el aviso del cierre (DEC-STK-025)
+    ...armarConsultasDeExcepcionesDeNegativo(leer),
   };
 }
 
