@@ -1,0 +1,137 @@
+import { ok, err, type Resultado } from "../../../primitivas/resultado/resultado";
+import type { ErrorDeCompras } from "../casos-de-uso/errores";
+import type {
+  LineaDePedido,
+  PedidoGuardado,
+  EnvioRegistrado,
+} from "../persistencia/pedidos-guardados";
+import { esUuid } from "../persistencia/filas";
+import { type Lector } from "./comun";
+
+/** Lo que se ve de un pedido en la lista. Nunca el token de respuesta (es un secreto: solo lo lee el trabajo que arma el correo). */
+export type PedidoDeLista = Readonly<{
+  pedidoId: string;
+  numero: number;
+  proveedorId: string;
+  total: string;
+  nota: string | null;
+  destinatario: string;
+  registradoEn: string;
+  registradoPor: string;
+  anulado: boolean;
+  /** `ENVIADO` si el correo salió; `EN_COLA` si todavía no; `FALLO` si el último intento falló definitivamente. */
+  correo: "ENVIADO" | "EN_COLA" | "FALLO";
+}>;
+
+export type EnvioDeDetalle = Readonly<{
+  intento: number;
+  resultado: EnvioRegistrado["resultado"];
+  motivo: string | null;
+  registradoEn: string;
+}>;
+
+export type DetalleDePedido = PedidoDeLista &
+  Readonly<{
+    facturas: readonly LineaDePedido[];
+    archivos: number;
+    motivoDeAnulacion: string | null;
+    envios: readonly EnvioDeDetalle[];
+  }>;
+
+const ACCION = ["pedidos_de_pago.ver"] as const;
+/** Cuántos pedidos trae la lista como máximo. */
+export const MAXIMO_DE_PEDIDOS_EN_LA_LISTA = 100;
+
+const estadoDelCorreo = (envios: readonly EnvioRegistrado[]): PedidoDeLista["correo"] => {
+  if (envios.some((e) => e.resultado === "ENVIADO")) return "ENVIADO";
+  return envios.some((e) => e.resultado === "FALLO_DEFINITIVO") ? "FALLO" : "EN_COLA";
+};
+
+/**
+ * Las consultas del pedido de pago a Administración (0196): la lista, el detalle y el destinatario vigente. Piden `pedidos_de_pago.ver` y alcance sobre TODAS las sucursales (SUPUESTO (DEC-COM-196): la lista muestra
+ * facturas de toda la empresa; falla cerrado). Nada sale de otra empresa y el token de respuesta nunca se devuelve.
+ */
+export function armarConsultasDePedidosDePago(leer: Lector) {
+  const aLista = (p: PedidoGuardado, anulado: boolean, envios: readonly EnvioRegistrado[]) => ({
+    pedidoId: p.id,
+    numero: p.numero ?? 0,
+    proveedorId: p.proveedorId,
+    total: p.total,
+    nota: p.nota,
+    destinatario: p.destinatario,
+    registradoEn: p.registradoEn.toISOString(),
+    registradoPor: p.registradoPor,
+    anulado,
+    correo: estadoDelCorreo(envios),
+  });
+  return {
+    /** Los pedidos de la empresa (los originales), del más nuevo al más viejo, hasta 100; con `proveedorId`, solo los de ese proveedor. */
+    listarPedidosDePago(
+      contexto: Parameters<Lector>[0],
+      entrada: Readonly<{ proveedorId?: string | undefined }> = {},
+    ) {
+      return leer(
+        contexto,
+        ACCION,
+        async (tx): Promise<Resultado<readonly PedidoDeLista[], ErrorDeCompras>> => {
+          if ((await tx.autorizacion.sucursalesDelActor(contexto)) !== "TODAS") {
+            return err("SUCURSAL_FUERA_DE_ALCANCE");
+          }
+          const pedidos = await tx.pedidosDePago.listar(contexto.empresaId, {
+            proveedorId: entrada.proveedorId,
+            limite: MAXIMO_DE_PEDIDOS_EN_LA_LISTA,
+          });
+          const filas: PedidoDeLista[] = [];
+          for (const p of pedidos) {
+            const anulado = (await tx.pedidosDePago.espejoDe(contexto.empresaId, p.id)) !== null;
+            const envios = await tx.pedidosDePago.enviosDe(contexto.empresaId, p.id);
+            filas.push(aLista(p, anulado, envios));
+          }
+          return ok(filas);
+        },
+      ).then((r) => (r.ok ? r.valor : r));
+    },
+    /** El detalle de un pedido: sus facturas, cuántos archivos viajaron y cada intento de envío. */
+    obtenerPedidoDePago(contexto: Parameters<Lector>[0], entrada: Readonly<{ pedidoId: string }>) {
+      return leer(
+        contexto,
+        ACCION,
+        async (tx): Promise<Resultado<DetalleDePedido, ErrorDeCompras>> => {
+          if ((await tx.autorizacion.sucursalesDelActor(contexto)) !== "TODAS") {
+            return err("SUCURSAL_FUERA_DE_ALCANCE");
+          }
+          if (!esUuid(entrada.pedidoId)) return err("PEDIDO_DE_PAGO_NO_ENCONTRADO");
+          const p = await tx.pedidosDePago.porId(contexto.empresaId, entrada.pedidoId);
+          if (p === null || p.anulaA !== null) return err("PEDIDO_DE_PAGO_NO_ENCONTRADO");
+          const espejoId = await tx.pedidosDePago.espejoDe(contexto.empresaId, p.id);
+          const espejo =
+            espejoId === null ? null : await tx.pedidosDePago.porId(contexto.empresaId, espejoId);
+          const envios = await tx.pedidosDePago.enviosDe(contexto.empresaId, p.id);
+          return ok({
+            ...aLista(p, espejoId !== null, envios),
+            facturas: await tx.pedidosDePago.lineasDe(contexto.empresaId, p.id),
+            archivos: (await tx.pedidosDePago.archivosDe(contexto.empresaId, p.id)).length,
+            motivoDeAnulacion: espejo?.motivoDeAnulacion ?? null,
+            envios: envios.map((e) => ({
+              intento: e.intento,
+              resultado: e.resultado,
+              motivo: e.motivo,
+              registradoEn: e.registradoEn.toISOString(),
+            })),
+          });
+        },
+      ).then((r) => (r.ok ? r.valor : r));
+    },
+    /** A quién se piden los pagos hoy (la versión vigente), o `null` si todavía no se configuró. */
+    destinatarioDePedidos(contexto: Parameters<Lector>[0]) {
+      return leer(
+        contexto,
+        ACCION,
+        async (
+          tx,
+        ): Promise<Resultado<{ version: number; direccion: string } | null, ErrorDeCompras>> =>
+          ok(await tx.pedidosDePago.destinatarioVigente(contexto.empresaId)),
+      ).then((r) => (r.ok ? r.valor : r));
+    },
+  };
+}

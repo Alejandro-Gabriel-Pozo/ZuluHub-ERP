@@ -1,0 +1,64 @@
+import type { ColumnType } from "kysely";
+
+/** Una columna que fija la base: se lee, no se escribe. */
+type DeLaBase<T> = ColumnType<T, never, never>;
+/** Una columna que la aplicación escribe al insertar y no cambia nunca más. */
+type SoloAlInsertar<T> = ColumnType<T, T, never>;
+/** Una columna que la base genera si la aplicación no la manda. */
+type ConDefecto<T> = ColumnType<T, T | undefined, never>;
+
+/**
+ * Los pedidos de pago a Administración (0196): todo de solo inserción (anular un pedido es una fila espejo; cada intento de envío es una fila). Los importes son `numeric`: el driver los entrega como texto,
+ * nunca como `number` (ADR-006). `numero` lo asigna el disparador de la base al insertar el original y no se escribe.
+ */
+export type EsquemaDePedidos = {
+  destinatario_de_pedidos: {
+    empresa_id: string;
+    version: SoloAlInsertar<number>;
+    direccion: SoloAlInsertar<string>;
+    cargado_en: DeLaBase<Date>;
+    cargado_por: SoloAlInsertar<string>;
+  };
+  pedido_de_pago: {
+    id: ConDefecto<string>;
+    empresa_id: string;
+    proveedor_id: SoloAlInsertar<string>;
+    numero: DeLaBase<number | null>;
+    nota: SoloAlInsertar<string | null>;
+    destinatario: SoloAlInsertar<string>;
+    token_de_respuesta: SoloAlInsertar<string | null>;
+    total: SoloAlInsertar<string>;
+    /** La moneda del pedido (pesos): el repositorio la escribe explícita; la base la exige igual (`pedido_moneda_ck`). */
+    moneda: SoloAlInsertar<string>;
+    clave_idempotencia: SoloAlInsertar<string>;
+    huella: SoloAlInsertar<string>;
+    anula_a: SoloAlInsertar<string | null>;
+    motivo_de_anulacion: SoloAlInsertar<string | null>;
+    registrado_en: DeLaBase<Date>;
+    registrado_por: SoloAlInsertar<string>;
+  };
+  pedido_de_pago_factura: {
+    empresa_id: string;
+    pedido_id: SoloAlInsertar<string>;
+    numero: SoloAlInsertar<number>;
+    comprobante_id: SoloAlInsertar<string>;
+    importe_pedido: SoloAlInsertar<string>;
+  };
+  pedido_de_pago_archivo: {
+    empresa_id: string;
+    pedido_id: SoloAlInsertar<string>;
+    adjunto_id: SoloAlInsertar<string>;
+    tamano_en_bytes: SoloAlInsertar<string | number>;
+  };
+  envio_de_pedido: {
+    id: ConDefecto<string>;
+    empresa_id: string;
+    pedido_id: SoloAlInsertar<string>;
+    intento: SoloAlInsertar<number>;
+    resultado: SoloAlInsertar<"ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE">;
+    id_del_proveedor: SoloAlInsertar<string | null>;
+    message_id: SoloAlInsertar<string | null>;
+    motivo: SoloAlInsertar<string | null>;
+    registrado_en: DeLaBase<Date>;
+  };
+};

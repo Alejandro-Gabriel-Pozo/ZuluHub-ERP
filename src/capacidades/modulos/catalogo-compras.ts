@@ -63,5 +63,10 @@ export const MODULO_DE_COMPRAS = {
     "gastos.ajustar_imputacion": { capacidad: null, efecto: "CREA_AMPLIA" },
     // La cuenta del proveedor (CP-5, DEC-COM-075): ajustar a mano el saldo (asiento `AJUSTE_DE_SALDO` ±) y anular el ajuste con el espejo; el pedido de ver saldos usa `comprobantes_de_proveedor.pagar`.
     "cuenta_de_proveedor.ajustar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    // El pedido de pago a Administración por correo (tramo 2 del circuito de pagos; DEC-COM-196): enviar crea el pedido (y el correo), anular lo cierra con un espejo, configurar fija el destinatario.
+    "pedidos_de_pago.enviar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "pedidos_de_pago.ver": { capacidad: null, efecto: "LECTURA" },
+    "pedidos_de_pago.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+    "pedidos_de_pago.configurar": { capacidad: null, efecto: "CREA_AMPLIA" },
   },
 } as const;

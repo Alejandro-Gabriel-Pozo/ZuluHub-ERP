@@ -254,6 +254,10 @@ const DEL_ADMINISTRADOR_DE_CLIENTES_Y_COMPRAS = [
   "gastos.anular",
   "gastos.ajustar_imputacion",
   "cuenta_de_proveedor.ajustar",
+  "pedidos_de_pago.enviar",
+  "pedidos_de_pago.ver",
+  "pedidos_de_pago.anular",
+  "pedidos_de_pago.configurar",
   "partes.desactivar",
   "partes.reactivar",
   "proveedores.editar_ficha",
@@ -437,9 +441,9 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
     });
   });
 
-  it("hay 253 acciones (36 de reservas: 10 del PR-1 de Reservas, 3 de bloqueos, 8 de estadías, 10 de armados y camas y 5 de tarifas): 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 46 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 41 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio y una de C2), 49 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5) y 16 de salón y comandas y 8 de cuenta corriente (2 de CC-1, 2 de CC-2, 1 de CC-5 y 3 de T1b)", () => {
+  it("hay 257 acciones (36 de reservas: 10 del PR-1 de Reservas, 3 de bloqueos, 8 de estadías, 10 de armados y camas y 5 de tarifas): 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 46 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 41 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio y una de C2), 49 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5) y 16 de salón y comandas y 8 de cuenta corriente (2 de CC-1, 2 de CC-2, 1 de CC-5 y 3 de T1b)", () => {
     const todas = Object.keys(PERMISOS_DE_EMPRESA);
-    expect(todas).toHaveLength(253);
+    expect(todas).toHaveLength(257);
     const porPrefijo = (prefijo: string) => todas.filter((a) => a.startsWith(`${prefijo}.`)).length;
     expect([
       porPrefijo("usuarios"),
