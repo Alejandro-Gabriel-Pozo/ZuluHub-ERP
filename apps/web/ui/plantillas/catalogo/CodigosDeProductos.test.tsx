@@ -42,7 +42,7 @@ describe("CodigosDeProductos", () => {
   });
 
   it("«Guardar» manda solo las filas escritas, con el código sin espacios de los costados y en el orden de la pantalla", async () => {
-    const guardar = vi.fn((_filas: readonly unknown[]) =>
+    const guardar = vi.fn<(filas: readonly unknown[]) => Promise<ResultadoDeLaAsignacion>>(() =>
       Promise.resolve(resultados("GUARDADO", "GUARDADO")),
     );
     await render(pantalla(guardar));

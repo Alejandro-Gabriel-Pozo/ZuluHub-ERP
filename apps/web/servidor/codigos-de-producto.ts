@@ -1,6 +1,6 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
-import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
+import type { ErrorPublico, Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   asignarCodigosDeProductoWeb,
   listarProductosSinCodigo,
@@ -36,8 +36,7 @@ export function cargarLosProductosSinCodigo(
 
 /** Lo que devuelve la acción: el error del pedido entero (ya traducido) o el resultado de cada fila, en el orden en que llegaron. */
 export type ResultadoDeLaAsignacionDeCodigos = Readonly<
-  | { error: import("../../../src/capacidades/experiencia/respuesta").ErrorPublico }
-  | { error: null; resultados: readonly ResultadoDeCodigoDeProducto[] }
+  { error: ErrorPublico } | { error: null; resultados: readonly ResultadoDeCodigoDeProducto[] }
 >;
 
 /** Asigna los códigos del lote y vuelve a leer la lista (las filas guardadas salen) y la de productos. */
