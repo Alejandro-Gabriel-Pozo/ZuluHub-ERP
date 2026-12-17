@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
-import { emailDeContactoDesdeTexto } from "../../src/primitivas/contacto/email";
+import { direccionDeDestinatarioDesdeTexto } from "../../src/modulos/compras/dominio/destinatario-de-pedidos";
 import { comprobanteDeBase, proveedorDeBase } from "./compras-apoyo";
 import { crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo, denegado, type Mundo } from "./fiscal-apoyo";
@@ -513,7 +513,7 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
       expect(mensaje(await alta(3, "a@b.test"))).toContain("sin saltos");
       acepta(await alta(2, "a@b.test"));
     });
-    // La base y la primitiva aceptan y rechazan lo mismo.
+    // La base y el dominio (`direccionDeDestinatarioDesdeTexto`) aceptan y rechazan lo mismo, incluidos los acentos.
     for (const texto of [
       "a@b",
       "centro@hotel.com",
@@ -524,8 +524,10 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
       "Centro@Hotel.com",
       `${"a".repeat(250)}@b.c`,
       "a@b\u0007c",
+      "ñandú@hotel.com",
+      "a@hötel.com",
     ]) {
-      const primitiva = emailDeContactoDesdeTexto(texto);
+      const primitiva = direccionDeDestinatarioDesdeTexto(texto);
       const enBase = await conAppDe(b(), otra, async (s) =>
         s.intentar(
           "insert into destinatario_de_pedidos (empresa_id, version, direccion, cargado_por) select $1, coalesce(max(version), 0) + 1, $2, $3 from destinatario_de_pedidos where empresa_id = $1",
@@ -544,18 +546,6 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
         : enBase;
       expect(enBaseNormalizado.ok, `«${texto}»`).toBe(primitiva.ok);
     }
-    // Más estricta que la primitiva a propósito (lista de permitidos): fuera del ASCII imprimible la base rechaza aunque la primitiva acepte.
-    expect(emailDeContactoDesdeTexto("ñandú@hotel.com").ok).toBe(true);
-    expect(
-      (
-        await conAppDe(b(), otra, async (s) =>
-          s.intentar(
-            "insert into destinatario_de_pedidos (empresa_id, version, direccion, cargado_por) select $1, coalesce(max(version), 0) + 1, $2, $3 from destinatario_de_pedidos where empresa_id = $1",
-            [otra.empresa, "ñandú@hotel.com", otra.persona],
-          ),
-        )
-      ).ok,
-    ).toBe(false);
   });
 
   it("aislamiento y solo inserción: la otra empresa no ve nada, y nadie edita ni borra", async () => {
