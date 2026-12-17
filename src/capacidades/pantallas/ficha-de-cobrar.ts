@@ -221,7 +221,7 @@ export const FICHA_DE_COBRAR = {
     },
     "stock.cobertura.al_vender": {
       usos: [
-        "aviso del resultado del cobro (mostrador y mesa) con los insumos de opciones que la venta llevó sin artículo ni receta: no descontaron nada; solo para quien tiene stock.ver (DEC-STK-027)",
+        "aviso del resultado del cobro (mostrador y mesa) con los insumos de opciones que la venta llevó sin artículo ni receta: no descontaron nada; solo para gerente y administrador (stock.ajustar; DEC-STK-027)",
       ],
       fuente: DE_LA_COBERTURA,
     },

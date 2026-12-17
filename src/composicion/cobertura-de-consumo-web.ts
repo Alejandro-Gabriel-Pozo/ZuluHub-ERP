@@ -6,7 +6,7 @@ import type { Web } from "./web";
  * Los avisos de «sin artículo ni receta» (DEC-STK-026; respuesta del dueño del 17/12/2026: se avisa al cargar la opción y al vender, y la venta no se frena). Los dos son LECTURAS: no escriben, no frenan el
  * guardado ni la venta y no cambian qué se descuenta.
  *  - **Al vender**: suma al resultado del cobro los nombres de los insumos que la venta llevó sin artículo ni receta. Solo para una venta nueva (`yaExistia: false`): repetir el cobro no vuelve a
- *    avisar. Quién lo ve lo decide la consulta de stock (una sola línea en `declaraciones.ts`; hoy `stock.ver`, DEC-STK-027); sin permiso, o si leerlo falla, la venta sale tal cual.
+ *    avisar. Quién lo ve lo decide la consulta de stock (una sola línea en `declaraciones.ts`; hoy `stock.ajustar`: gerente y administrador, DEC-STK-027); sin permiso, o si leerlo falla, la venta sale tal cual.
  *  - **Al cargar**: de los insumos que se acaban de guardar, cuáles no tienen hoy artículo ni receta vigente (la central: supuesto), con el nombre que ya tenía la pantalla.
  */
 

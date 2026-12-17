@@ -6,7 +6,7 @@ import { nuevoId, valorDe } from "./ventas-apoyo";
 
 /**
  * Los avisos de «sin artículo ni receta» (DEC-STK-026) contra una base real: al VENDER, cada insumo de una opción que no tenía de dónde descontar deja UNA constancia en la misma transacción del cierre
- * (repetir o cerrar a la vez no la duplica, la venta pasa y no descuenta nada de ese insumo) y la consulta del aviso la ve solo quien tiene `stock.ver` y solo en su empresa y sus sucursales; al CARGAR, la consulta
+ * (repetir o cerrar a la vez no la duplica, la venta pasa y no descuenta nada de ese insumo) y la consulta del aviso la ve solo gerente y administrador (`stock.ajustar`) y solo en su empresa y sus sucursales; al CARGAR, la consulta
  * dice cuáles de los insumos que se acaban de guardar no tienen hoy artículo ni receta (con artículo o con receta no avisa) y no escribe nada.
  */
 const base = inject("baseDePruebas");
@@ -174,6 +174,27 @@ describe.skipIf(base === null)("stock: cobertura de lo que consume una opción",
         await consultas.coberturaDeUnaVenta(w.empresa.e.gerente, { ejemplarId: "no-es-un-id" }),
       ),
     ).toEqual([]);
+  });
+
+  it("PERMISO POR ROL (respuesta del dueño del 17/12/2026): gerente y administrador ven los avisos; el operador no, ni al vender ni al cargar", async () => {
+    const w = await mundo();
+    const venta = await vender(w);
+    valorDe(await venta.cerrar());
+    const { gerente, administrador, operador } = w.empresa.e;
+    for (const quien of [gerente, administrador]) {
+      expect(
+        valorDe(await consultas.coberturaDeUnaVenta(quien, { ejemplarId: venta.ejemplarId })),
+      ).toHaveLength(1);
+      expect(
+        valorDe(await consultas.coberturaDeInsumos(quien, { productoIds: [w.salsa] })),
+      ).toEqual([w.salsa]);
+    }
+    const alVender = await consultas.coberturaDeUnaVenta(operador, {
+      ejemplarId: venta.ejemplarId,
+    });
+    const alCargar = await consultas.coberturaDeInsumos(operador, { productoIds: [w.salsa] });
+    expect(alVender.ok).toBe(false);
+    expect(alCargar.ok).toBe(false);
   });
 
   it("la consulta SOLO LEE: pedirla muchas veces no cambia el libro ni la auditoría", async () => {

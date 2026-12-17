@@ -170,7 +170,7 @@ export const FICHA_DE_OPCIONES = {
   textos: {
     "stock.cobertura.al_cargar": {
       usos: [
-        "aviso de la pantalla «Qué consume» (ficha pendiente) tras guardar: insumos sin artículo ni receta, que no descuentan al vender; solo para quien tiene stock.ver (DEC-STK-027); el guardado no se frena",
+        "aviso de la pantalla «Qué consume» (ficha pendiente) tras guardar: insumos sin artículo ni receta, que no descuentan al vender; solo para gerente y administrador (stock.ajustar; DEC-STK-027); el guardado no se frena",
       ],
       fuente: DE_LA_COBERTURA,
     },

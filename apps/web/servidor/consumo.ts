@@ -27,7 +27,7 @@ import { dependenciasDeSesion } from "./sesion";
  * de las opciones que se vieron los liga la página (`bind`, cifrados): el navegador no puede nombrar otra opción. Si algo sale mal se vuelve a pedir la pantalla (`revalidatePath`).
  */
 
-// El aviso «no descuenta stock al vender» (DEC-STK-026): lo decide la consulta de stock con el permiso `stock.ver` de quien guarda (DEC-STK-027); no cambia el guardado.
+// El aviso «no descuenta stock al vender» (DEC-STK-026): lo decide la consulta de stock con el permiso `stock.ajustar` de quien guarda, o sea gerente y administrador (DEC-STK-027); no cambia el guardado.
 const avisoDeCobertura: DependenciasDelAvisoAlCargar = { consultas: web.consultasDeStock };
 
 const dependencias: DependenciasDeConsumoWeb = {

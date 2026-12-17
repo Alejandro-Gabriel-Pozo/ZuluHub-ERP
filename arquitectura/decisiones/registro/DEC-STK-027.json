@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "PERMISOS",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "SUPUESTO: los dos avisos de sin artículo ni receta los ve quien tiene stock.ver, como el de negativo; sin receta vigente se mira la receta central, no las propias por sucursal.",
-  "que_cambia": "Quién ve cada aviso está en dos líneas de declaraciones.ts de stock. Que lo vea quien cobra o quien edita opciones pide una acción propia de stock (un módulo solo exige las suyas). Mirar las recetas propias es otra consulta.",
-  "donde": "Plan de la sesión de stock aprobado por Padre el 17/12/2026 como supuesto declarado a la espera de la respuesta del dueño; DEC-STK-026"
+  "decision": "SUPUESTO: encargado, del dueño, es el gerente: los avisos de sin artículo ni receta los ven gerente y administrador, con el permiso stock.ajustar que ya tienen esos dos roles.",
+  "que_cambia": "Quién ve los avisos está en dos líneas de declaraciones.ts de stock. Si encargado fuera otro rol, o hiciera falta un permiso propio, se cambia ahí. Sin cambio de permisos para nadie más.",
+  "donde": "Respuesta escrita del dueño del 17/12/2026 a la decisión B2 (Gerente, administrador encargado), relevada por Padre; lectura de encargado como gerente pendiente de confirmar; DEC-STK-026"
 }
