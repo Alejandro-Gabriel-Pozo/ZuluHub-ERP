@@ -135,6 +135,42 @@ describe.skipIf(base === null)("ventas: facturar un ticket cobrado", () => {
     expect((await escrituras(e.empresa)).trabajos).toBe(1);
   });
 
+  it("el código del producto se congela en el renglón de la factura (0203): lo que se edite después en el producto no lo cambia, y un producto sin código deja el renglón en NULL", async () => {
+    const conCodigo = await preparar();
+    await m.filas("update producto set codigo = 'PAN-01' where id = $1", [conCodigo.e.producto]);
+    const r = valorDe(await facturar(conCodigo.e, conCodigo.t.ticketId));
+    const codigos = () =>
+      m.filas<Fila>(
+        "select codigo from comprobante_linea where comprobante_id = $1 order by posicion",
+        [r.comprobanteId],
+      );
+    expect(await codigos()).toEqual([{ codigo: "PAN-01" }]);
+    await m.filas("update producto set codigo = 'PAN-02' where id = $1", [conCodigo.e.producto]);
+    expect(await codigos()).toEqual([{ codigo: "PAN-01" }]);
+    // Repetir el pedido (doble clic) después de editar el código: la misma factura, sin tocar el renglón.
+    const clave = nuevaClave();
+    const otra = await preparar();
+    await m.filas("update producto set codigo = 'PAN-03' where id = $1", [otra.e.producto]);
+    const primera = valorDe(await facturar(otra.e, otra.t.ticketId, { clave }));
+    await m.filas("update producto set codigo = 'PAN-04' where id = $1", [otra.e.producto]);
+    const repetida = valorDe(await facturar(otra.e, otra.t.ticketId, { clave }));
+    expect(repetida).toMatchObject({ comprobanteId: primera.comprobanteId, yaExistia: true });
+    expect(
+      await m.filas<Fila>("select codigo from comprobante_linea where comprobante_id = $1", [
+        primera.comprobanteId,
+      ]),
+    ).toEqual([{ codigo: "PAN-03" }]);
+
+    const sinCodigo = await preparar();
+    await m.filas("update producto set codigo = null where id = $1", [sinCodigo.e.producto]);
+    const s = valorDe(await facturar(sinCodigo.e, sinCodigo.t.ticketId));
+    expect(
+      await m.filas<Fila>("select codigo from comprobante_linea where comprobante_id = $1", [
+        s.comprobanteId,
+      ]),
+    ).toEqual([{ codigo: null }]);
+  });
+
   // ---- P1: doble clic ---------------------------------------------------------------------------------------------------------
 
   it("P1: repetir emitirComprobanteDeTicket con la misma clave deja una factura, un puntero y un trabajo, y devuelve yaExistia", async () => {
