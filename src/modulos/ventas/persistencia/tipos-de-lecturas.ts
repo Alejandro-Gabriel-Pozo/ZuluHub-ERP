@@ -129,6 +129,8 @@ export type RenglonParaFacturar = Readonly<{
   precioUnitario: string;
   alicuota: string;
   importe: string;
+  /** El código del producto en el catálogo (`producto.codigo`, 0203); `null` si no tiene. Se congela en el renglón del comprobante. */
+  codigo: string | null;
   /** El período de servicio del renglón (0165); `null` en un renglón de siempre. De él sale el período de la factura (`periodoDeLaFactura`). */
   periodo: PeriodoDeServicio | null;
   /** Qué se alquila (0165); `null` en un renglón de siempre. Va junto con `periodo`. */

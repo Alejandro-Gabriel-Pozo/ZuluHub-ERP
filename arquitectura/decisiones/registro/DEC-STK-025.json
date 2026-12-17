@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-025",
+  "fecha": "2026-12-17",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Una cuenta con stock insuficiente se deja cerrar; quien tiene stock.ver ve el aviso Quedó stock en negativo en y los artículos, y hay un reporte diario de excepciones de stock (día de Argentina).",
+  "que_cambia": "Lee el CONTROL_EXCEPCION ya auditado y no cambia el control. Pestaña Excepciones, 3 claves stock.excepciones, índice 0200. SUPUESTOS: lista todo el control, por jornada de la sucursal; aviso solo al cobrar. Revertir: sacarlos.",
+  "donde": "Respuesta escrita del dueño del 17/12/2026 (Decisiones para confirmar: respondidas), relevada por Padre; textos aprobados por Padre el 17/12/2026"
+}

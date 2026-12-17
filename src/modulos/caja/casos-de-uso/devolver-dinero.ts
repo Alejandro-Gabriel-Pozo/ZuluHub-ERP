@@ -1,14 +1,23 @@
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
-import { importeAJson, type ImporteJson } from "../../../primitivas/dinero/importe";
+import {
+  importeAJson,
+  importeATexto,
+  importeCero,
+  sumar,
+  type ImporteJson,
+} from "../../../primitivas/dinero/importe";
+import { ARS } from "../../../primitivas/dinero/moneda";
 import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
   claveDeLinea,
   decidirDevolucion,
+  devolucionRespaldadaPorNota,
   devolucionIdDe,
   huellaDeLaDevolucion,
   validarLineasDeDevolucion,
@@ -20,6 +29,7 @@ import { exigirClave, type ErrorDeClave } from "../dominio/idempotencia-de-opera
 import { motivoObligatorio } from "../dominio/texto";
 import type { ErrorAlEgresar } from "../egreso/contrato";
 import {
+  dejarConstancia,
   exigirAlcance,
   prepararCaso,
   repetirSiOtroGano,
@@ -60,6 +70,8 @@ type ErrorPropio =
   | "COBRANZA_DE_OTRA_SUCURSAL"
   | "SIN_COBRO_PARA_DEVOLVER"
   | "DEVOLUCION_NO_DISPONIBLE"
+  /** C2: el ticket está facturado y las notas de crédito AUTORIZADAS no cubren lo ya devuelto más esta devolución. */
+  | "DEVOLUCION_REQUIERE_NOTA_DE_CREDITO"
   /** CCB-2 (DEC-CVC-029): un cobro de la cobranza sigue vinculado a un comprobante de venta cargado: primero se desvincula. */
   | "COBRO_CON_FACTURA_VINCULADA"
   | "CLAVE_REUTILIZADA";
@@ -95,9 +107,9 @@ const UNICAS_DE_LA_DEVOLUCION = [
  * mismo; otra huella con la misma clave → `CLAVE_REUTILIZADA`), la cobranza (existe en la empresa, es de la sucursal de la caja, algo para devolver y la suma no lo supera:
  * ayuda temprana, la cerradura es la base de DM-1) y, por cada línea EN ORDEN, el egreso (`registrarEgresoEnTx`: sesión y jornada abiertas, medio y cuenta válidos) y su acto.
  * Todas las líneas, su auditoría `DEVOLUCION_REGISTRADA` (sin nombres ni datos de tarjeta) o nada. Una línea en efectivo que dejaría el efectivo esperado de la sesión por debajo de cero BLOQUEA toda la devolución (`CAJA_SIN_EFECTIVO_SUFICIENTE`, DEC-CAJ-103; el cliente
- * recupera su plata por otro medio, que no se mide) y no se escribe ninguna línea. NO consulta ni exige nada de Facturación: devolver antes o después de la nota de crédito es indistinto.
+ * recupera su plata por otro medio, que no se mide) y no se escribe ninguna línea. C2 (dueño, 17/12/2026; supera a «NO consulta Facturación»): con el ticket FACTURADO, lo ya devuelto con respaldo más esta devolución no puede superar lo acreditado por notas de crédito AUTORIZADAS (`DEVOLUCION_REQUIERE_NOTA_DE_CREDITO`); la excepción exige `sinNotaDeCredito`, el permiso `devoluciones.registrar_sin_nota_de_credito` y el motivo, y deja la constancia `devolucion_sin_nota_de_credito` y su auditoría en la misma transacción. Ticket sin factura: sin cambios.
  */
-export function armarDevolverDinero({ transacciones, reglas }: DependenciasDeCaja) {
+function armarLaDevolucion({ transacciones, reglas }: DependenciasDeCaja, sinNota: boolean) {
   return async function devolverDinero(
     contexto: ContextoOperativo,
     entrada: EntradaDeDevolverDinero,
@@ -118,9 +130,18 @@ export function armarDevolverDinero({ transacciones, reglas }: DependenciasDeCaj
             tx,
             contexto,
             reglas,
-            DECLARACIONES.devolverDinero.accion,
+            sinNota
+              ? DECLARACIONES.devolverDineroSinNotaDeCredito.accion
+              : DECLARACIONES.devolverDinero.accion,
           );
           if (!previo.ok) return previo;
+          // C2: la variante «sin nota de crédito» pide además el permiso de devolver de siempre (el mínimo privilegio no se salta lo común).
+          if (sinNota) {
+            const comun = await exigirAccion(reglas, DECLARACIONES.devolverDinero.accion, () =>
+              tx.autorizacion.delActor(contexto),
+            );
+            if (!comun.ok) return comun;
+          }
           if (!esUuidCanonico(entrada.cajaId)) return err("CAJA_NO_ENCONTRADA");
           const caja = await tx.cajas.obtener(empresaId, entrada.cajaId);
           if (caja === null) return err("CAJA_NO_ENCONTRADA");
@@ -141,6 +162,7 @@ export function armarDevolverDinero({ transacciones, reglas }: DependenciasDeCaj
             sesionId: entrada.cajaId,
             lineas: forma.valor.lineas,
             motivo: motivo.valor,
+            sinNotaDeCredito: sinNota,
           });
           const previa = await tx.movimientosDeDinero.porClave(
             empresaId,
@@ -193,6 +215,51 @@ export function armarDevolverDinero({ transacciones, reglas }: DependenciasDeCaj
           const decidida = decidirDevolucion({ devolvible, lineas: entrada.lineas });
           if (!decidida.ok) return decidida;
 
+          // C2: un ticket facturado solo devuelve lo que sus notas de crédito AUTORIZADAS respaldan; lo demás, con el permiso explícito. Sin las lecturas que trae la composición, falla cerrado.
+          if (tx.facturacionDeLaCobranza === undefined || tx.devolucionesSinNota === undefined) {
+            return err("DEVOLUCION_NO_DISPONIBLE");
+          }
+          const facturacion = await tx.facturacionDeLaCobranza(empresaId, entrada.cobranzaId);
+          if (facturacion === null) return err("COBRANZA_NO_ENCONTRADA");
+          let sinNotaUsada = false;
+          if (facturacion.facturado) {
+            const hechas = (
+              await tx.movimientosDeDinero.deDevolucionesDeOrigen(
+                empresaId,
+                ORIGEN_DE_LA_COBRANZA,
+                entrada.cobranzaId,
+              )
+            ).filter((a) => !a.anulada);
+            const conExcepcion = await tx.devolucionesSinNota.deLasDevoluciones(empresaId, [
+              ...new Set(
+                hechas.flatMap((a) =>
+                  a.devuelveOrigen === null ? [] : [a.devuelveOrigen.devolucionId],
+                ),
+              ),
+            ]);
+            // Lo ya devuelto CON respaldo: las devoluciones hechas por la excepción no gastan el respaldo de las notas.
+            let yaDevueltoConRespaldo = importeCero(ARS);
+            for (const acto of hechas) {
+              if (
+                acto.devuelveOrigen !== null &&
+                conExcepcion.has(acto.devuelveOrigen.devolucionId)
+              ) {
+                continue;
+              }
+              yaDevueltoConRespaldo = sumar(yaDevueltoConRespaldo, acto.importe);
+            }
+            const respaldada = devolucionRespaldadaPorNota({
+              facturado: true,
+              acreditadoFirme: facturacion.acreditadoFirme,
+              yaDevueltoConRespaldo,
+              estaDevolucion: decidida.valor.total,
+            });
+            if (!respaldada) {
+              if (!sinNota) return err("DEVOLUCION_REQUIERE_NOTA_DE_CREDITO");
+              sinNotaUsada = true;
+            }
+          }
+
           const escrita = await escribirDevolucionEnTx(tx, contexto, previo.valor.persona, {
             cajaId: entrada.cajaId,
             sucursalDeLaCaja: caja.sucursalId,
@@ -206,6 +273,28 @@ export function armarDevolverDinero({ transacciones, reglas }: DependenciasDeCaj
           });
           if (!escrita.ok) return escrita;
           const { actos } = escrita.valor;
+          if (sinNotaUsada && tx.devolucionesSinNota !== undefined) {
+            await tx.devolucionesSinNota.insertar({
+              empresa: empresaId,
+              devolucionId,
+              cobranzaId: entrada.cobranzaId,
+              importe: decidida.valor.total,
+              motivo: motivo.valor,
+              autorizadaPor: previo.valor.persona,
+              autorizadaEn: contexto.ahora,
+            });
+            await dejarConstancia(tx, contexto, previo.valor.persona, {
+              accion: "DEVOLUCION_SIN_NOTA_DE_CREDITO",
+              entidad: "movimiento_de_dinero",
+              entidadId: (actos[0] as (typeof actos)[number]).movimientoDeDineroId,
+              despues: {
+                devolucionId,
+                cobranzaId: entrada.cobranzaId,
+                importeTotal: importeATexto(decidida.valor.total),
+                motivo: motivo.valor,
+              },
+            });
+          }
           return ok({
             devolucionId,
             actos,
@@ -232,4 +321,17 @@ export function armarDevolverDinero({ transacciones, reglas }: DependenciasDeCaj
     }
     return traducirErrores(resultado, RESTRICCIONES_ADMITIDAS);
   };
+}
+
+export function armarDevolverDinero(dependencias: DependenciasDeCaja) {
+  return armarLaDevolucion(dependencias, false);
+}
+
+/**
+ * C2 (dueño, 17/12/2026; DEC-VEN-112): la MISMA devolución, pero que sigue aunque el ticket facturado no tenga la nota de crédito que respalde la plata. Exige `devoluciones.registrar_sin_nota_de_credito`
+ * (solo gerente por defecto) Y `devoluciones.registrar`; el motivo es obligatorio como siempre y, si la excepción hizo falta, deja la constancia `devolucion_sin_nota_de_credito` (quién, cuándo, cuánto) y
+ * la auditoría `DEVOLUCION_SIN_NOTA_DE_CREDITO` en la misma transacción. Si no hizo falta (ticket sin factura o ya respaldado), es una devolución común y no deja constancia.
+ */
+export function armarDevolverDineroSinNotaDeCredito(dependencias: DependenciasDeCaja) {
+  return armarLaDevolucion(dependencias, true);
 }
