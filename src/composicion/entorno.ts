@@ -12,6 +12,12 @@ import {
   PEDERNAL_AUTH_SECRETO_EMPRESA,
   caracteresDistintos,
 } from "../adaptadores/autenticacion/configuracion";
+import {
+  PEDERNAL_R2_ACCESS_KEY_ID,
+  PEDERNAL_R2_BUCKET,
+  PEDERNAL_R2_CUENTA_ID,
+  PEDERNAL_R2_SECRET_ACCESS_KEY,
+} from "../adaptadores/r2/configuracion";
 import { PEDERNAL_CLAVE_CERTIFICADOS } from "../adaptadores/cifrado/aes-gcm";
 import { PEDERNAL_CLAVE_CONTEXTO } from "../adaptadores/postgres/contexto-firmado";
 import { ErrorDeConfiguracion } from "../adaptadores/postgres/errores";
@@ -105,6 +111,12 @@ export const NOMBRES_DE_ENTORNO = [
   { nombre: PEDERNAL_CORREO_REMITENTE, forma: texto, piezas: ["correo"] },
   { nombre: PEDERNAL_URL_BASE, forma: texto, piezas: ["correo"] },
   { nombre: PEDERNAL_NOMBRE_DE_MARCA, forma: texto, piezas: ["correo"] },
+  // El almacén de archivos (R2) de los adjuntos de Compras: solo lo pide quien sube o baja un archivo; sin estas cuatro la web arranca y el
+  // resto funciona. El formato fino lo valida `leerConfiguracionDeAlmacen`.
+  { nombre: PEDERNAL_R2_CUENTA_ID, forma: texto, piezas: ["almacen-de-archivos"] },
+  { nombre: PEDERNAL_R2_BUCKET, forma: texto, piezas: ["almacen-de-archivos"] },
+  { nombre: PEDERNAL_R2_ACCESS_KEY_ID, forma: texto, piezas: ["almacen-de-archivos"] },
+  { nombre: PEDERNAL_R2_SECRET_ACCESS_KEY, forma: texto, piezas: ["almacen-de-archivos"] },
   // El cron de trabajos (W6): Vercel manda `Authorization: Bearer <valor>` si la variable existe en el proyecto
   // (NO VERIFICADO: se mira en el primer despliegue). Nombre fijo de Vercel, por eso sin el prefijo del producto.
   { nombre: "CRON_SECRET", forma: secretoDelCron, piezas: ["cron"] },

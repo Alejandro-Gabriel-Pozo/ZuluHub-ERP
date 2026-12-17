@@ -98,6 +98,8 @@ const TABLAS_DE_NEGOCIO = [
   "imputacion_de_ajuste", // 0132
   "pago_a_proveedor", // 0133
   "medio_de_pago_a_proveedor", // 0133
+  "subida_de_archivo", // 0195
+  "archivo_adjunto", // 0195
   "huella_de_email_de_admin", // 0138
   "retencion_de_pago", // 0133
   "dato_de_retencion", // 0133
@@ -717,6 +719,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "imputacion_de_ajuste:SELECT", // 0132
           "pago_a_proveedor:SELECT", // 0133
           "medio_de_pago_a_proveedor:SELECT", // 0133
+          "subida_de_archivo:SELECT", // 0195
+          "archivo_adjunto:SELECT", // 0195
           "retencion_de_pago:SELECT", // 0133
           "dato_de_retencion:SELECT", // 0133
           "reintegro_de_proveedor:SELECT", // 0136
@@ -1954,6 +1958,35 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         ...["empresa_id", "importe", "medio", "numero", "pago_id"].map(
           (c) => `medio_de_pago_a_proveedor.${c}`,
         ),
+        // 0195: los adjuntos de Compras (la subida pedida y el adjunto confirmado; solo inserción: anular es una fila espejo)
+        ...[
+          "clave_idempotencia",
+          "clave_pendiente",
+          "comprobante_id",
+          "creada_por",
+          "empresa_id",
+          "huella_sha256",
+          "id",
+          "nombre_original",
+          "pago_id",
+          "tamano_declarado",
+          "tipo_de_contenido",
+        ].map((c) => `subida_de_archivo.${c}`),
+        ...[
+          "anula_a",
+          "clave_del_objeto",
+          "comprobante_id",
+          "empresa_id",
+          "huella_sha256",
+          "id",
+          "motivo_de_anulacion",
+          "nombre_original",
+          "pago_id",
+          "registrado_por",
+          "subida_id",
+          "tamano_en_bytes",
+          "tipo_de_contenido",
+        ].map((c) => `archivo_adjunto.${c}`),
         ...[
           "alicuota",
           "anula_a",
