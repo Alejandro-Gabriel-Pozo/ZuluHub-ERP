@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "PERMISOS",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "SUPUESTO: encargado, del dueño, es el gerente: los avisos de sin artículo ni receta los ven gerente y administrador, con la acción nueva stock.ver_cobertura_de_consumo.",
-  "que_cambia": "Una acción nueva de stock con roles por defecto gerente y administrador, usada en dos líneas de declaraciones.ts. SUPUESTOS pendientes: encargado es el gerente, y el aviso al cargar mira la receta central, no las propias.",
-  "donde": "Respuesta escrita del dueño del 17/12/2026 a la decisión B2 (Gerente, administrador encargado), relevada por Padre; lectura de encargado como gerente pendiente de confirmar; DEC-STK-026"
+  "decision": "Los avisos de sin artículo ni receta los ven hoy gerente y administrador (stock.ver_cobertura_de_consumo); encargado queda pendiente del dueño. El gerente puede dar la acción a un rol propio.",
+  "que_cambia": "Sin cambios en el código. El dueño no aceptó que encargado sea gerente (está debajo del administrador). Pendiente: encargado como nivel fijo nuevo o como rol propio. SUPUESTO aparte: el aviso al cargar mira la receta central.",
+  "donde": "Respuesta escrita del dueño del 17/12/2026 a la decisión B2 (Gerente, administrador, encargado; No entendí encargado igual gerente), relevada por Padre; DEC-STK-026"
 }
