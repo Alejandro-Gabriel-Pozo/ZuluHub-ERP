@@ -1,5 +1,4 @@
--- 0203_codigo_en_el_renglon_de_la_factura: el código del producto, congelado en el renglón del comprobante (dueño, 17/12/2026: «código manual opcional, sin correlativo
--- automático»; HDN tiene productos con y sin código y el renglón de la factura hoy no lo guarda). Parte FISCAL: `comprobante_linea.codigo`.
+-- 0203_codigo_en_el_renglon_de_la_factura: el código del producto, congelado en el renglón del comprobante (según E2 de las decisiones del dueño del 17/12/2026, respondida sí; HDN tiene productos con y sin código y el renglón de la factura hoy no lo guarda). Parte FISCAL: `comprobante_linea.codigo`.
 --
 -- Reglas de esta migración (las mismas de 0029):
 --  * ADITIVA y compatible hacia atrás: la columna admite NULL y toda fila que ya existe queda en NULL (válido). No se rellena nada, no se borra nada: los comprobantes

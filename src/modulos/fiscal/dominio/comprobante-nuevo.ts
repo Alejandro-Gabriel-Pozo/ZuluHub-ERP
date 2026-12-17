@@ -78,7 +78,7 @@ export type RenglonAFacturar = Readonly<{
    */
   unidad: string | null;
   /**
-   * El código del producto, congelado al emitir (0203; «código manual opcional» del dueño, 17/12/2026): se guarda en el renglón y no se imprime. `null`: el renglón no
+   * El código del producto, congelado al emitir (0203; según E2 de las decisiones del dueño del 17/12/2026, respondida sí): se guarda en el renglón y no se imprime. `null`: el renglón no
    * viene de un producto con código (una factura manual, un renglón sin producto, un producto sin código). La forma es la de `producto.codigo`; fiscal no depende del catálogo.
    */
   codigo: string | null;
