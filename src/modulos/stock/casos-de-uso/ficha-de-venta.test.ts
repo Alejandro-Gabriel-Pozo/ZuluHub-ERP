@@ -59,10 +59,32 @@ describe("ventaDeLaFicha", () => {
     ["no lleva alícuota", { ...BUENO, ivaEnPuntos: null }],
     ["se vende por otra unidad que la base", { ...BUENO, unidadDelPrecioId: "KILOGRAMO" }],
     ["el paso de venta no es 1", { ...BUENO, pasoMinimo: "2.0000" }],
-    ["el paso de venta es fraccionario", { ...BUENO, pasoMinimo: "0.5000" }],
+    [
+      "el paso de venta es un tercio (no es una fracción permitida)",
+      { ...BUENO, pasoMinimo: "0.3333" },
+    ],
+    ["el paso de venta es 0,1 (tampoco)", { ...BUENO, pasoMinimo: "0.1000" }],
     ["el precio es cero (no hay con qué dividir)", { ...BUENO, precio: "0.000000" }],
   ])("%s: todo «sin dato»", async (_caso, precio) => {
     const { tx } = conPrecio(precio);
+    expect(await ventaDeLaFicha(tx, contexto, PRODUCTO, SUCURSAL, "3850.000000")).toEqual(SIN_DATO);
+  });
+
+  it.each(["0.5000", "0.5", "0.2500", "0.1250"])(
+    "vendido por fracciones (paso %s: ½, ¼ o ⅛) el food cost se calcula sobre el precio de la unidad entera, igual que con paso 1",
+    async (paso) => {
+      const { tx } = conPrecio({ ...BUENO, pasoMinimo: paso });
+      expect(await ventaDeLaFicha(tx, contexto, PRODUCTO, SUCURSAL, "3850.000000")).toEqual({
+        precioSinIva: "10000.00",
+        foodCost: "38.5",
+        margen: "6150.00",
+        margenPorcentaje: "61.5",
+      });
+    },
+  );
+
+  it("el paso fraccionario solo vale con la unidad base: si el precio es por otra unidad (kilo), sigue sin dato aunque el paso sea ½", async () => {
+    const { tx } = conPrecio({ ...BUENO, unidadDelPrecioId: "KILOGRAMO", pasoMinimo: "0.5000" });
     expect(await ventaDeLaFicha(tx, contexto, PRODUCTO, SUCURSAL, "3850.000000")).toEqual(SIN_DATO);
   });
 

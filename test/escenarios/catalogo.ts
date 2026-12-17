@@ -46,9 +46,9 @@ export const ESCENARIOS = {
   },
   PLATO_EN_MEDIO_TAMANO: {
     id: 4,
-    // Es una VARIANTE DE TAMAÑO con factor (0,5), la que existe en el código; no una fracción de la cantidad vendida ni la perilla `composiciones_por_tamano` (sin consumidor en `src/modulos`).
+    // Es una VARIANTE DE TAMAÑO con factor (0,5), no una fracción de la cantidad vendida (escenario 8). La receta baja según la medida desde el 17/12/2026, sin la perilla `composiciones_por_tamano` (sin consumidor).
     titulo:
-      "Escenario 4: vender un plato con variante de tamaño «Media» (factor 0,5) descuenta la proporción del tamaño en lo que escala",
+      "Escenario 4: vender un plato con variante de tamaño «Media» (factor 0,5) descuenta la proporción del tamaño: la receta base y lo que escala",
     archivo: "04-plato-en-medio-tamano.test.ts",
   },
   COMBO_O_PROMOCION: {

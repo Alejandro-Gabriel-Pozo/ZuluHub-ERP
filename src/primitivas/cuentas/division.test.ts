@@ -336,3 +336,44 @@ describe("«Por unidades» solo con precio × paso exacto en centavos (SAL-E4, D
     ]);
   });
 });
+
+describe("dividir una línea vendida por fracciones (pizza con porciones 2 y 8, paso 0,125)", () => {
+  const pizza = (precio: string) => linea("pizza", "2", precio, "0.125");
+
+  it("a $ 9.000 el octavo vale $ 1.125 exactos: «Por unidades» se reparte (1,5 y 0,5) y las cuentas suman exacto la línea", () => {
+    expect(cierraExactoPorPaso("9000", "0.125")).toBe(true);
+    const plan = planDeDivision({
+      partes: 2,
+      lineas: [pizza("9000")],
+      asignaciones: [{ lineaId: "pizza", forma: "POR_UNIDADES", cantidades: ["1.5", "0.5"] }],
+    });
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+    expect(plan.valor.map((c) => [c.parte, c.cantidad])).toEqual([
+      [1, "1.5000"],
+      [2, "0.5000"],
+    ]);
+    expect(totalesDeLaDivision(2, [pizza("9000")], plan.valor)).toEqual(["13500.00", "4500.00"]);
+  });
+
+  it("a $ 9.995 el octavo vale $ 1.249,375 (no es un centavo exacto): «Por unidades» entre varias cuentas se rechaza; Entero y Compartido siguen y la suma es exacta", () => {
+    expect(cierraExactoPorPaso("9995", "0.125")).toBe(false);
+    expect(
+      planDeDivision({
+        partes: 2,
+        lineas: [pizza("9995")],
+        asignaciones: [{ lineaId: "pizza", forma: "POR_UNIDADES", cantidades: ["1.5", "0.5"] }],
+      }),
+    ).toEqual({ ok: false, error: "UNIDADES_NO_SUMAN" });
+    const compartida = planDeDivision({
+      partes: 2,
+      lineas: [pizza("9995")],
+      asignaciones: [{ lineaId: "pizza", forma: "COMPARTIDO", partes: [1, 2] }],
+    });
+    expect(compartida.ok).toBe(true);
+    if (!compartida.ok) return;
+    const totales = totalesDeLaDivision(2, [pizza("9995")], compartida.valor);
+    // 2 pizzas a $ 9.995 = $ 19.990,00, repartido en dos sin perder ni inventar un centavo.
+    expect(totales).toEqual(["9995.00", "9995.00"]);
+  });
+});
