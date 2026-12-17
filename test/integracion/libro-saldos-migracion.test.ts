@@ -26,6 +26,8 @@ vi.setConfig({ testTimeout: 180_000 });
 
 const MIGRACION = "0092_libro_de_saldos.sql";
 const REVERSION = "reversiones/0092_revertir_libro_de_saldos.sql";
+const REVERSION_0199_QUE_CUELGA_DEL_LIBRO =
+  "reversiones/0199_revertir_nota_de_credito_aplicada_a_cuenta.sql";
 const AHORA = "2026-11-09T22:00:00Z";
 const AISLAMIENTOS = ["read committed", "serializable"] as const;
 type Aislamiento = (typeof AISLAMIENTOS)[number];
@@ -1418,7 +1420,10 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             // 0187 (corte del día del libro) reescribe la validación de alta de 0092.
             f !== "0187_corte_del_dia_del_libro.sql" &&
             // 0195 (adjuntos de compras) cuelga de los pagos a proveedor (0133), que tampoco entran acá.
-            f !== "0195_adjuntos_de_compras.sql"
+            f !== "0195_adjuntos_de_compras.sql" &&
+            // 0198 (clase de la nota de crédito de venta) necesita 0092 y 0106, y 0199 cuelga del libro (asiento_de_saldo) y de la nota.
+            f !== "0198_clase_nota_de_credito_de_venta.sql" &&
+            f !== "0199_nota_de_credito_aplicada_a_cuenta.sql"
           )
             await cp(join(CARPETA_DE_MIGRACIONES, f), join(carpeta, f));
         }
@@ -1529,6 +1534,12 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
         };
         const original = await esquema();
         expect(await hay()).toBe(true);
+        // 0199 (nota de crédito aplicada a la cuenta) tiene FK al libro: se revierte primero (sin filas, no frena); 0092 no se toca.
+        const reversionDe0199 = await readFile(
+          join(CARPETA_DE_MIGRACIONES, REVERSION_0199_QUE_CUELGA_DEL_LIBRO),
+          "utf8",
+        );
+        expect(await correr(reversionDe0199)).toBeNull();
         expect(await correr(reversion)).toBeNull();
         expect(await hay()).toBe(false);
         expect(await correr(reversion)).toBeNull(); // repetida: no cambia nada

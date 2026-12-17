@@ -31,7 +31,27 @@ import { ARS } from "../../src/primitivas/dinero/moneda";
 import { empresaId, personaId } from "../../src/primitivas/identificadores/marca";
 import { ok } from "../../src/primitivas/resultado/resultado";
 import { crearBaseAparte, comoEmpresa } from "./entorno";
-import { crearEscenario, crearComprobante } from "./facturacion-apoyo";
+import {
+  asegurarSerie,
+  cerrarSerie,
+  crearComprobante,
+  crearEscenario,
+  datosDeComprobante,
+  entrarEnValidacion,
+  insertarComprobante,
+  marcarAutorizado,
+  reservarSerie,
+  serieDe,
+  viaDueno,
+} from "./facturacion-apoyo";
+import { acepta, conAppDe } from "./fiscal-apoyo";
+import {
+  abrirSesion,
+  cobrar as cobrarEnCaja,
+  crearEscenario as crearEscenarioDeCaja,
+  type Escenario as EscenarioDeCaja,
+  type SesionAbierta,
+} from "./caja-apoyo";
 import { crearMembresiaDeBase } from "./fixtures-identidad";
 import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 import { cuitUnico, sufijoUnico } from "./unicos";
@@ -93,6 +113,34 @@ describe.skipIf(base === null)(
       await propia.destruir();
     });
 
+    /** La caja real de cada empresa de la prueba: el libro exige que el asiento de una cobranza de venta cite un cobro que exista en Caja (0187). */
+    const cajas = new Map<string, { esc: EscenarioDeCaja; sesion: SesionAbierta }>();
+    const cajaDe = async (m: Mundo) => {
+      const hecha = cajas.get(m.empresa);
+      if (hecha !== undefined) return hecha;
+      const esc = await crearEscenarioDeCaja(dueno, m.e);
+      const sesion = await conAppDe(propia.base, m.e, async (s) => {
+        const abierta = await abrirSesion(s, esc);
+        acepta(await s.confirmar());
+        return abierta;
+      });
+      const nueva = { esc, sesion };
+      cajas.set(m.empresa, nueva);
+      return nueva;
+    };
+    /** El cobro real (movimiento de caja y fila de cobro) que respalda la cobranza `cobranzaId`, en efectivo. */
+    const cobroDeCaja = async (m: Mundo, cobranzaId: string, importe: string): Promise<void> => {
+      const { esc, sesion } = await cajaDe(m);
+      await conAppDe(propia.base, m.e, async (s) => {
+        await cobrarEnCaja(s, esc, sesion.sesion, {
+          medio: "EFECTIVO",
+          importe,
+          origen: { id: cobranzaId, orden: 1 },
+        });
+        acepta(await s.confirmar());
+      });
+    };
+
     const mundo = async (): Promise<Mundo> => {
       const e = await crearEscenario(dueno);
       await crearMembresiaDeBase(dueno, e.empresa, e.persona, "GERENTE");
@@ -118,6 +166,8 @@ describe.skipIf(base === null)(
     /** Un cargo de `total` a la cuenta del cliente por un ticket nuevo; con `cobrado`, ya cobrado en parte (la cobranza imputada al cargo). */
     const cargo = async (m: Mundo, parte: string, total: string, cobrado?: string) => {
       const ticketId = randomUUID();
+      const cobranzaId = randomUUID();
+      if (cobrado !== undefined) await cobroDeCaja(m, cobranzaId, cobrado);
       const r = await transacciones.ejecutar({ contexto: ctx(m) }, async (tx) => {
         const asiento = await registrarAsientoEnTx(tx, ctx(m), {
           parteId: parte,
@@ -133,7 +183,6 @@ describe.skipIf(base === null)(
         if (!asiento.ok) return asiento;
         if (cobrado !== undefined) {
           // Un cobro (parcial o total) del ticket: el asiento COBRANZA imputado al cargo, como lo hace `cobrarVentaEnTx` pero por el importe que se pida.
-          const cobranzaId = randomUUID();
           const importeCobrado = ars(cobrado);
           const cobranza = await registrarAsientoEnTx(tx, ctx(m), {
             parteId: parte,
@@ -159,8 +208,33 @@ describe.skipIf(base === null)(
       if (!r.ok) throw new Error(`no se pudo cargar: ${JSON.stringify(r.error)}`);
       return ticketId;
     };
+    /** Cuántas facturas autorizó ya cada empresa: la serie entrega el número siguiente. */
+    const facturasDe = new Map<string, number>();
+    /** Una factura B AUTORIZADA (la serie, el número y el CAE reales): la nota de crédito la tiene que citar. */
+    const facturaAutorizada = async (m: Mundo): Promise<string> => {
+      const ej = viaDueno(dueno);
+      const datos = datosDeComprobante(m.e);
+      const id = datos["id"] as string;
+      const numero = (facturasDe.get(m.empresa) ?? 0) + 1;
+      facturasDe.set(m.empresa, numero);
+      const serie = serieDe(m.e, datos["tipo_comprobante"] as string);
+      await dueno.query("begin");
+      acepta(await insertarComprobante(ej, datos));
+      acepta(await asegurarSerie(ej, serie));
+      acepta(await reservarSerie(ej, serie, id));
+      acepta(await entrarEnValidacion(ej, id, String(numero)));
+      acepta(await marcarAutorizado(ej, id));
+      acepta(await cerrarSerie(ej, serie, true));
+      await dueno.query("commit");
+      return id;
+    };
     const nota = async (m: Mundo): Promise<string> =>
-      crearComprobante(dueno, m.e, { tipo_comprobante: "NOTA_CREDITO_B" });
+      crearComprobante(dueno, m.e, {
+        clase: "NOTA_CREDITO",
+        tipo_comprobante: "NOTA_CREDITO_B",
+        comprobante_asociado_id: await facturaAutorizada(m),
+        motivo: "devolución",
+      });
     const aplicar = (
       m: Mundo,
       comprobanteId: string,
