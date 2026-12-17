@@ -4,6 +4,8 @@ import {
   armarLaFichaDeDevolucion,
   armarLaListaDeDevoluciones,
   existenciaParaMostrar,
+  opcionesDeCompraDelProducto,
+  type ComprasParaDevolverParaLaPantalla,
   type FichaDeDevolucionParaLaPantalla,
   type HojaDeDevolverParaLaPantalla,
   type ListaDeDevolucionesParaLaPantalla,
@@ -214,5 +216,86 @@ describe("existenciaParaMostrar", () => {
   it("la cantidad con su unidad", () => {
     expect(existenciaParaMostrar("24.0000", "UNIDAD")).toBe("24 Unidad");
     expect(existenciaParaMostrar("3000.0000", "GRAMO")).toBe("3.000 Gramo");
+  });
+});
+
+const C1 = "50000000-0000-4000-8000-000000000001";
+const C2 = "50000000-0000-4000-8000-000000000002";
+const compras: ComprasParaDevolverParaLaPantalla = {
+  lineas: [
+    {
+      recepcionId: C1,
+      compraNumero: 14,
+      fechaNegocio: "2026-11-24",
+      linea: 1,
+      productoId: P1,
+      recibido: "10.0000",
+    },
+    {
+      recepcionId: C2,
+      compraNumero: 9,
+      fechaNegocio: "2026-11-02",
+      linea: 3,
+      productoId: P1,
+      recibido: "6.0000",
+    },
+    {
+      recepcionId: C1,
+      compraNumero: 14,
+      fechaNegocio: "2026-11-24",
+      linea: 2,
+      productoId: P2,
+      recibido: "500.0000",
+    },
+  ],
+};
+
+describe("opcionesDeCompraDelProducto", () => {
+  it("ofrece solo las líneas del producto, en el orden recibido, con compra, fecha y lo recibido", () => {
+    expect(
+      opcionesDeCompraDelProducto(compras, { productoId: P1, unidadId: "UNIDAD" }, textos),
+    ).toEqual([
+      { valor: `${C1}|1`, etiqueta: "Compra 14 · 24/11/2026 · Recibido 10 Unidad" },
+      { valor: `${C2}|3`, etiqueta: "Compra 9 · 02/11/2026 · Recibido 6 Unidad" },
+    ]);
+  });
+
+  it("sin compras leídas o sin líneas del producto no hay opciones", () => {
+    expect(
+      opcionesDeCompraDelProducto(null, { productoId: P1, unidadId: "UNIDAD" }, textos),
+    ).toEqual([]);
+    expect(
+      opcionesDeCompraDelProducto({ lineas: [] }, { productoId: P1, unidadId: "UNIDAD" }, textos),
+    ).toEqual([]);
+  });
+});
+
+describe("armarElPedidoDeDevolucion con compra de origen", () => {
+  it("la línea lleva compra y línea solo si lo elegido sigue siendo una de las compras ofrecidas para ese producto", () => {
+    const pedido = armarElPedidoDeDevolucion(
+      hoja,
+      elegido,
+      { [P1]: "4", [P2]: "100" },
+      undefined,
+      compras,
+      { [P1]: `${C2}|3`, [P2]: `${C2}|3` },
+    );
+    expect(pedido?.lineas).toEqual([
+      { productoId: P1, cantidad: "4", recepcionId: C2, lineaDeRecepcion: 3 },
+      { productoId: P2, cantidad: "100" },
+    ]);
+  });
+
+  it("sin elegir, con un valor inventado o sin compras leídas la línea sale sin origen", () => {
+    for (const [leidas, elegidas] of [
+      [compras, {}],
+      [compras, { [P1]: "cualquier-cosa" }],
+      [null, { [P1]: `${C1}|1` }],
+    ] as const) {
+      expect(
+        armarElPedidoDeDevolucion(hoja, elegido, { [P1]: "4" }, undefined, leidas, elegidas)
+          ?.lineas,
+      ).toEqual([{ productoId: P1, cantidad: "4" }]);
+    }
   });
 });

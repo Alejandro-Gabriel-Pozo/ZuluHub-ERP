@@ -65,6 +65,9 @@ const hoja: HojaDeDevolverParaLaPantalla = {
   ],
 };
 
+const ID_COMPRA = "3c3c3c3c-1111-4222-8333-444444444444";
+const OTRA_COMPRA = "3d3d3d3d-1111-4222-8333-444444444444";
+
 type Hecha = Respuesta<{ devolucionId: string; numero: number; yaExistia: boolean }>;
 function servidorFalso(
   respuesta: () => Promise<Hecha> = () =>
@@ -74,7 +77,37 @@ function servidorFalso(
     }),
 ) {
   const pedidos: Record<string, unknown>[] = [];
-  const props: Pick<PropsDePantallaDeDevolver, "buscarProveedores" | "registrar"> = {
+  const pedidosDeCompras: unknown[] = [];
+  const props: Pick<
+    PropsDePantallaDeDevolver,
+    "buscarProveedores" | "comprasParaDevolver" | "registrar"
+  > = {
+    comprasParaDevolver: (pedido) => {
+      pedidosDeCompras.push(pedido);
+      return Promise.resolve({
+        ok: true,
+        dato: {
+          lineas: [
+            {
+              recepcionId: ID_COMPRA,
+              compraNumero: 14,
+              fechaNegocio: "2026-11-24",
+              linea: 1,
+              productoId: ID_LECHE,
+              recibido: "10.0000",
+            },
+            {
+              recepcionId: OTRA_COMPRA,
+              compraNumero: 9,
+              fechaNegocio: "2026-11-02",
+              linea: 2,
+              productoId: ID_LECHE,
+              recibido: "6.0000",
+            },
+          ],
+        },
+      });
+    },
     buscarProveedores: (texto) =>
       Promise.resolve({
         ok: true,
@@ -87,7 +120,7 @@ function servidorFalso(
       return respuesta();
     },
   };
-  return { props, pedidos };
+  return { props, pedidos, pedidosDeCompras };
 }
 
 const pantalla = (
@@ -167,6 +200,54 @@ describe("Devolver al proveedor: la hoja", () => {
     expect(pedido["depositoId"]).toBe(ID_DEPOSITO);
     expect(pedido["motivoId"]).toBe(ID_MOTIVO);
     expect(pedido["lineas"]).toEqual([{ productoId: ID_LECHE, cantidad: "4" }]);
+  });
+
+  it("al elegir el proveedor pide sus compras con algo por devolver; con la cantidad escrita ofrece de cuál viene el producto (opcional) y la elegida viaja con su línea", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    await cargarLaDevolucion("4");
+    await vi.waitFor(() =>
+      expect(servidor.pedidosDeCompras).toEqual([{ proveedorId: ID_PROVEEDOR }]),
+    );
+    const selector = page.getByLabelText("Compra");
+    // El producto sin compras ofrecidas (la harina) no lleva selector: solo el de la leche.
+    await expect.element(selector).toBeVisible();
+    await expect.element(selector.getByRole("option", { name: "Sin elegir" })).toBeInTheDocument();
+    await userEvent.selectOptions(selector, "Compra 14 · 24/11/2026 · Recibido 10 Unidad");
+    tocar(boton("Devolver al proveedor"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    expect((servidor.pedidos[0] as { lineas: unknown[] }).lineas).toEqual([
+      { productoId: ID_LECHE, cantidad: "4", recepcionId: ID_COMPRA, lineaDeRecepcion: 1 },
+    ]);
+  });
+
+  it("sin elegir compra («Sin elegir») la línea sale como siempre, sin origen", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    await cargarLaDevolucion("4");
+    await expect.element(page.getByLabelText("Compra")).toBeVisible();
+    tocar(boton("Devolver al proveedor"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    expect((servidor.pedidos[0] as { lineas: unknown[] }).lineas).toEqual([
+      { productoId: ID_LECHE, cantidad: "4" },
+    ]);
+  });
+
+  it("sin cantidad escrita no se ofrece la compra", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    await expect.element(page.getByLabelText("Compra")).not.toBeInTheDocument();
+  });
+
+  it("con un proveedor sin compras por devolver no hay selector de compra", async () => {
+    const sinCompras = servidorFalso();
+    await render(
+      pantalla(sinCompras, {
+        comprasParaDevolver: () => Promise.resolve({ ok: true, dato: { lineas: [] } }),
+      }),
+    );
+    await cargarLaDevolucion("4");
+    await expect.element(page.getByLabelText("Compra")).not.toBeInTheDocument();
   });
 
   it("el remito de devolución es opcional: sin escribirlo no viaja; escrito, viaja completo (número y fecha)", async () => {
