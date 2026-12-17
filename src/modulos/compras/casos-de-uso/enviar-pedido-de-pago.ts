@@ -4,6 +4,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import { TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES } from "../../../puertos/correo";
 import type { Trabajos } from "../../../puertos/trabajos";
 import { textoDeUnaLineaDesdeTexto } from "../../../primitivas/texto/texto-de-una-linea";
+import { LARGO_MAXIMO_DE_LA_NOTA_DEL_PEDIDO } from "../dominio/destinatario-de-pedidos";
 import { huellaDeComando } from "../dominio/huella";
 import { leerImporte, textoDeImporte } from "../dominio/decimal";
 import { esUuid } from "../dominio/identificadores";
@@ -31,7 +32,7 @@ type DependenciasDeCompras = DependenciasBase & ConEnvioDePedidos;
 type TxConTrabajos = TxDeCompras & Readonly<{ trabajos?: Trabajos | undefined }>;
 
 export type EntradaDeEnviarPedido = Readonly<{
-  /** La clave de la pantalla (una por clic): letras, números, `_` y `-`, de 16 a 80. Con varios proveedores, cada pedido deriva la suya. */
+  /** La clave de la pantalla (una por clic): letras, números, `_` y `-`, de 16 a 90. Con varios proveedores, cada pedido deriva la suya. */
   clave: string;
   nota?: string | undefined;
   facturas: readonly Readonly<{ comprobanteId: string; importe: string }>[];
@@ -45,10 +46,9 @@ export type PedidoCreado = Readonly<{
 }>;
 export type SalidaDeEnviarPedido = Readonly<{ pedidos: readonly PedidoCreado[] }>;
 
-const FORMA_DE_LA_CLAVE = /^[A-Za-z0-9_-]{16,80}$/;
+const FORMA_DE_LA_CLAVE = /^[A-Za-z0-9_-]{16,90}$/;
 /** Las facturas que admite un pedido (lo mismo que el CHECK `pedido_factura_numero_ck` de 0196). */
 const MAXIMO_DE_FACTURAS = 200;
-const MAXIMO_DE_LA_NOTA = 500;
 
 /** La clave de un pedido de UN proveedor: la de la pantalla más el proveedor (sin guiones), siempre dentro de los 128 de la base. */
 const claveDelPedido = (clave: string, proveedorId: string): string =>
@@ -85,7 +85,7 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
     let nota: string | null = null;
     if (entrada.nota !== undefined && entrada.nota.trim() !== "") {
       const leida = textoDeUnaLineaDesdeTexto(entrada.nota, {
-        maximo: MAXIMO_DE_LA_NOTA,
+        maximo: LARGO_MAXIMO_DE_LA_NOTA_DEL_PEDIDO,
         exigirUnaLetra: false,
       });
       if (!leida.ok) return err("PEDIDO_DE_PAGO_INVALIDO");

@@ -18,3 +18,6 @@ export function direccionDeDestinatarioDesdeTexto(
   if (!correo.ok || !FORMA_PERMITIDA.test(correo.valor)) return err("DIRECCION_INVALIDA");
   return ok(correo.valor);
 }
+
+/** El largo máximo de la nota del pedido de pago (la repite el CHECK `pedido_nota_ck` de 0196; una sola definición para el dominio, las pantallas y los casos de uso). */
+export const LARGO_MAXIMO_DE_LA_NOTA_DEL_PEDIDO = 500;
