@@ -21,7 +21,9 @@ import { MAXIMO_DE_NIVELES_DE_RECETA } from "./subcomposicion";
  *
  * 1. `q` = la cantidad vendida llevada a la unidad base del producto (`convertirCantidad`: exacta o se rechaza, D21).
  * 2. Con artículo activo (reventa): un renglón del artículo × `q`.
- * 3. Si no y hay composición vigente: por componente, `cantidad × q ÷ rinde`, con la cantidad del componente llevada a la unidad de stock.
+ * 3. Si no y hay composición vigente: por componente, `cantidad × q × factor ÷ rinde`, con la cantidad del componente llevada a la unidad de stock. `factor` es el de la medida
+ *    elegida en la variante «es la medida» (dueño, 17/12/2026: «que la receta baje según el tamaño»); vale 1 sin variante o con una variante que no es la medida (la base no deja
+ *    otro factor, `0025`), así que ahí el resultado es el de siempre. Se multiplica exacto, sin redondear: lo hace el paso 6.
  * 4. Si no hay ninguna y el producto es `VENDIBLE`: no descuenta y avisa `FALTA_RECETA` (la venta pasa, D140). Una `REVENTA` sin artículo
  *    no es «falta receta»: no se controla.
  * 5. Por cada opción elegida: sus líneas de consumo de la VERSIÓN sellada × `q`, y × el factor de tamaño de la variante elegida si
@@ -277,13 +279,14 @@ export function explotarConsumo(
       const articulo = producto.articulo as ArticuloDeStock;
       sumar(sumas, articulo.articuloId, null, articulo.unidadDeStockId, q, 1n);
     } else if (situacion === "COMPOSICION") {
+      // La receta baja según la medida (factor en unidades mínimas ÷ UNO): la cantidad y el factor son exactos y se redondea una sola vez, al final.
       const fallo = explotarComposicion(
         entrada,
         sumas,
         avisos,
         producto.composicion as ComposicionVigente,
-        q,
-        1n,
+        linea.variante === null ? q : q * linea.variante.factorDeTamano.unidades,
+        linea.variante === null ? 1n : UNO,
         1,
       );
       if (fallo !== null) return err(falla(fallo, linea.posicion));
