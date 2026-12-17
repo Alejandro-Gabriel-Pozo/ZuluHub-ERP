@@ -6,7 +6,7 @@ import { ok, type Resultado } from "../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto } from "../primitivas/tiempo/fecha-civil";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { err } from "../primitivas/resultado/resultado";
-import { leer, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { leer, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 import { accionDeStock } from "./errores-de-stock";
 import type { Web } from "./web";
 
