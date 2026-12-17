@@ -41,6 +41,10 @@ const COMPLETO: FuenteDeEntorno = {
   GOOGLE_CLIENT_ID: "cliente-de-prueba",
   GOOGLE_CLIENT_SECRET: "secreto-de-cliente-de-prueba",
   CRON_SECRET: "el-secreto-largo-del-cron-de-prueba",
+  PEDERNAL_R2_CUENTA_ID: "0123456789abcdef0123456789abcdef",
+  PEDERNAL_R2_BUCKET: "bucket-de-prueba",
+  PEDERNAL_R2_ACCESS_KEY_ID: "clavedepruebaalmacen",
+  PEDERNAL_R2_SECRET_ACCESS_KEY: "secreto-de-prueba-del-almacen",
 };
 
 const PIEZAS: Record<Pieza, string[]> = {
@@ -58,6 +62,12 @@ const PIEZAS: Record<Pieza, string[]> = {
   // W6: la guarda de migración y la salud miran la base con el rol de la aplicación, sin firmar contexto.
   esquema: ["PEDERNAL_DB_APP"],
   cron: ["CRON_SECRET"],
+  "almacen-de-archivos": [
+    "PEDERNAL_R2_CUENTA_ID",
+    "PEDERNAL_R2_BUCKET",
+    "PEDERNAL_R2_ACCESS_KEY_ID",
+    "PEDERNAL_R2_SECRET_ACCESS_KEY",
+  ],
   correo: [
     "PEDERNAL_RESEND_API_KEY",
     "PEDERNAL_CORREO_REMITENTE",
@@ -90,6 +100,10 @@ describe("NOMBRES_DE_ENTORNO (P-13: la lista de nombres)", () => {
         "PEDERNAL_DB_PUBLICO",
         "PEDERNAL_DB_TRABAJOS",
         "PEDERNAL_NOMBRE_DE_MARCA",
+        "PEDERNAL_R2_ACCESS_KEY_ID",
+        "PEDERNAL_R2_BUCKET",
+        "PEDERNAL_R2_CUENTA_ID",
+        "PEDERNAL_R2_SECRET_ACCESS_KEY",
         "PEDERNAL_RESEND_API_KEY",
         "PEDERNAL_SECRETO_INVITACIONES",
         "PEDERNAL_URL_BASE",

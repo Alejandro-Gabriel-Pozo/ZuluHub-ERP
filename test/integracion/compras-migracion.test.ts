@@ -554,6 +554,8 @@ describe.skipIf(base === null)("0037 compras: la migración contra una base real
     }
     // Las migraciones posteriores que dependen de compras (N3: 0063) se revierten antes: sus tablas apuntan a las de 0037.
     const POSTERIORES = [
+      // Los adjuntos (0195) apuntan a las facturas y a los pagos: se bajan antes que ellos.
+      join(CARPETA_DE_MIGRACIONES, "reversiones", "0195_revertir_adjuntos_de_compras.sql"),
       join(
         CARPETA_DE_MIGRACIONES,
         "reversiones",
@@ -593,7 +595,20 @@ describe.skipIf(base === null)("0037 compras: la migración contra una base real
       await c.query("begin");
       try {
         if (confirmar) await c.query("set local pedernal.confirmar_reversion = 'SI'");
-        for (const posterior of POSTERIORES) await c.query(await readFile(posterior, "utf8"));
+        for (const posterior of POSTERIORES) {
+          // La reversión de los adjuntos (0195) avisa si ya no están: al repetir la reversión de compras no hay nada que bajar.
+          if (
+            posterior.endsWith("0195_revertir_adjuntos_de_compras.sql") &&
+            ((
+              await c.query<{ t: string | null }>(
+                "select to_regclass('public.archivo_adjunto') as t",
+              )
+            ).rows[0]?.t ?? null) === null
+          ) {
+            continue;
+          }
+          await c.query(await readFile(posterior, "utf8"));
+        }
         await c.query(sql);
         await c.query("commit");
       } catch (error) {
