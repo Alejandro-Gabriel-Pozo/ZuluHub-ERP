@@ -11,6 +11,8 @@ export const MODULO_DE_STOCK = {
   acciones: {
     "stock.ver": { capacidad: null, efecto: "LECTURA" },
     "stock.verificar_saldos": { capacidad: null, efecto: "LECTURA" },
+    // DEC-STK-027: quién ve los avisos de «sin artículo ni receta» (dueño, 17/12/2026: «Gerente, administrador encargado»).
+    "stock.ver_cobertura_de_consumo": { capacidad: null, efecto: "LECTURA" },
     // E5-T10 (P-1, DECIDIDO): quien puede ver costos es el gerente y el administrador; sin esta acción cualquiera con `stock.ver` los vería.
     "costos.ver": { capacidad: null, efecto: "LECTURA" },
     "stock.registrar_entrada": { capacidad: null, efecto: "CREA_AMPLIA" },

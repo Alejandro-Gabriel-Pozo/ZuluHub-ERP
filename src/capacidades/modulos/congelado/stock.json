@@ -14,6 +14,10 @@
       "capacidad": null,
       "efecto": "LECTURA"
     },
+    "stock.ver_cobertura_de_consumo": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
     "costos.ver": {
       "capacidad": null,
       "efecto": "LECTURA"

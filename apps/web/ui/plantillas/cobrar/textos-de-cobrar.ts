@@ -124,5 +124,9 @@ export const rotuloDelTicket = (numero: number): string =>
 export const avisoDeExistenciaNegativa = (articulos: readonly string[]): string =>
   texto({}, "stock.excepciones.aviso", { articulos: articulos.join(", ") });
 
+/** «No descontó stock de: Salsa casera (sin artículo ni receta)» (DEC-STK-026): los nombres tal como los dio el servidor, separados por comas. */
+export const avisoDeConsumoSinCobertura = (insumos: readonly string[]): string =>
+  texto({}, "stock.cobertura.al_vender", { insumos: insumos.join(", ") });
+
 /** El rótulo de un dato: «Cupón (opcional)», como en la maqueta de los datos del cobro (el texto «(opcional)» ya lleva sus paréntesis). */
 export const rotuloDeUnDato = (dato: string, opcional: string): string => `${dato} ${opcional}`;

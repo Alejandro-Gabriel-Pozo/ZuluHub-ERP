@@ -1,3 +1,4 @@
+import { TEXTOS_DE_STOCK_COBERTURA } from "./textos-de-cobertura-de-stock";
 /**
  * Los textos del módulo `stock` (prefijo `stock.`, E5 §10). Ninguno es nuevo: todos salen de la lista que el dueño aprobó el 09/11/2026 en el
  * prototipo `stock.html`, sección «Textos nuevos» (decisión D125), que es la fuente de cada grupo de abajo (`10-ux-ui/prototipos-gastronomia/
@@ -394,4 +395,5 @@ export const TEXTOS_DE_STOCK = {
     usos: ["DE_FICHA"],
     fuente: { decision: "DEC-STK-023" },
   },
+  ...TEXTOS_DE_STOCK_COBERTURA,
 } as const;

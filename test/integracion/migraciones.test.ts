@@ -192,6 +192,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0196_pedidos_de_pago.sql",
         "0197_devolucion_sin_nota_de_credito.sql",
         "0200_indice_de_excepciones_de_control_de_stock.sql",
+        "0201_indice_de_consumo_sin_cobertura.sql",
         "0203_codigo_en_el_renglon_de_la_factura.sql",
         "0204_medio_de_pago_unico_por_tipo.sql",
       ]);
@@ -367,6 +368,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0196_pedidos_de_pago.sql",
           "0197_devolucion_sin_nota_de_credito.sql",
           "0200_indice_de_excepciones_de_control_de_stock.sql",
+          "0201_indice_de_consumo_sin_cobertura.sql",
           "0203_codigo_en_el_renglon_de_la_factura.sql",
           "0204_medio_de_pago_unico_por_tipo.sql",
           "0204_medio_de_pago_unico_por_tipo.sql",
@@ -650,6 +652,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0196_pedidos_de_pago.sql",
         "0197_devolucion_sin_nota_de_credito.sql",
         "0200_indice_de_excepciones_de_control_de_stock.sql",
+        "0201_indice_de_consumo_sin_cobertura.sql",
         "0203_codigo_en_el_renglon_de_la_factura.sql",
         "0204_medio_de_pago_unico_por_tipo.sql",
       ]);

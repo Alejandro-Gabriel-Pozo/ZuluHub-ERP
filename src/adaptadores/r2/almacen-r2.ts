@@ -5,6 +5,7 @@ import {
   LARGO_MAXIMO_DEL_NOMBRE_DE_ARCHIVO,
   type AlmacenDeArchivos,
   type ResultadoDeCopia,
+  type ResultadoDeLectura,
   type ResultadoDeVerificacion,
 } from "../../puertos/almacen-de-archivos";
 import type { ConfiguracionDeAlmacen } from "./configuracion";
@@ -120,6 +121,22 @@ export function crearAlmacenR2(opciones: OpcionesDeAlmacenR2): AlmacenDeArchivos
         vigenciaEnSegundos: VIGENCIA_DE_DESCARGA_EN_SEGUNDOS,
         ahora: opciones.reloj(),
       });
+    },
+
+    async leer({ clave, maximoEnBytes }): Promise<ResultadoDeLectura> {
+      const respuesta = await pedir("GET", clave, {});
+      if ("motivo" in respuesta)
+        return { tipo: "FALLO", definitivo: false, motivo: respuesta.motivo };
+      if (respuesta.status === 404) return { tipo: "NO_EXISTE" };
+      if (respuesta.status !== 200) return fallo(respuesta.status);
+      const informado = Number(respuesta.headers.get("content-length"));
+      if (Number.isSafeInteger(informado) && informado > maximoEnBytes) {
+        return { tipo: "DEMASIADO_GRANDE", tamanoEnBytes: informado };
+      }
+      const bytes = new Uint8Array(await respuesta.arrayBuffer());
+      if (bytes.length > maximoEnBytes)
+        return { tipo: "DEMASIADO_GRANDE", tamanoEnBytes: bytes.length };
+      return { tipo: "LEIDO", bytes };
     },
 
     async verificar({ clave, maximoEnBytes }): Promise<ResultadoDeVerificacion> {
