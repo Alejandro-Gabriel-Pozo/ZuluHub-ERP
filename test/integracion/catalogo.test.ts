@@ -100,6 +100,7 @@ const TABLAS_DE_NEGOCIO = [
   "medio_de_pago_a_proveedor", // 0133
   "subida_de_archivo", // 0195
   "archivo_adjunto", // 0195
+  "devolucion_sin_nota_de_credito", // 0197
   "huella_de_email_de_admin", // 0138
   "retencion_de_pago", // 0133
   "dato_de_retencion", // 0133
@@ -721,6 +722,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "medio_de_pago_a_proveedor:SELECT", // 0133
           "subida_de_archivo:SELECT", // 0195
           "archivo_adjunto:SELECT", // 0195
+          "devolucion_sin_nota_de_credito:SELECT", // 0197
           "retencion_de_pago:SELECT", // 0133
           "dato_de_retencion:SELECT", // 0133
           "reintegro_de_proveedor:SELECT", // 0136
@@ -1562,6 +1564,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "alicuota",
           "importe",
           "unidad", // 0029
+          "codigo", // 0203
         ].map((c) => `comprobante_linea.${c}`),
         ...["empresa_id", "comprobante_id", "alicuota", "total", "neto", "iva"].map(
           (c) => `comprobante_alicuota.${c}`,
@@ -1987,6 +1990,17 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "tamano_en_bytes",
           "tipo_de_contenido",
         ].map((c) => `archivo_adjunto.${c}`),
+        // 0197: la devolución hecha sin la nota de crédito de un ticket facturado (solo inserción; sin UPDATE ni DELETE)
+        ...[
+          "autorizada_en",
+          "autorizada_por",
+          "cobranza_id",
+          "devolucion_id",
+          "empresa_id",
+          "importe",
+          "moneda",
+          "motivo",
+        ].map((c) => `devolucion_sin_nota_de_credito.${c}`),
         ...[
           "alicuota",
           "anula_a",

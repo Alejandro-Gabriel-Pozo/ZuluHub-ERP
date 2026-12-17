@@ -25,7 +25,7 @@ describe("PestanasDeStock", () => {
     await expect
       .element(page.getByRole("link", { name: "Lotes" }))
       .toHaveAttribute("href", "/stock/lotes");
-    expect(page.getByRole("link").elements()).toHaveLength(5);
+    expect(page.getByRole("link").elements()).toHaveLength(6);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
@@ -34,7 +34,7 @@ describe("PestanasDeStock", () => {
     await expect
       .element(page.getByRole("link", { name: "Valorizado" }))
       .toHaveAttribute("aria-current", "page");
-    expect(page.getByRole("link").elements()).toHaveLength(7);
+    expect(page.getByRole("link").elements()).toHaveLength(8);
     expect(
       page
         .getByRole("link")
@@ -46,6 +46,8 @@ describe("PestanasDeStock", () => {
       .toHaveAttribute("href", "/stock/diferencias");
     expect(pestanasDeStock("existencias").some((p) => p.href === "/stock/valorizado")).toBe(false);
     expect(pestanasDeStock("existencias").some((p) => p.href === "/stock/diferencias")).toBe(false);
+    // «Excepciones» (DEC-STK-025) es para quien puede mirar stock: está sin pedir costos.
+    expect(pestanasDeStock("existencias").some((p) => p.href === "/stock/excepciones")).toBe(true);
   });
 
   it("ningún enlace lleva a una pantalla que todavía no existe (evita el 404)", async () => {

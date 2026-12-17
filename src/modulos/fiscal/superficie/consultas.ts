@@ -43,6 +43,8 @@ export {
   type ErrorDeCriterios,
   type PedidoDeListado,
 } from "../consultas/criterios-de-listado";
+export { facturacionDeComprobantes } from "../persistencia/facturacion-de-comprobantes";
+export type { FacturacionDeUnDocumento } from "../dominio/acreditacion";
 export {
   crearLecturasDeComprobantes,
   type LecturasDeComprobantes,

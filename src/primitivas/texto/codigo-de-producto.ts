@@ -6,11 +6,14 @@ import { err, ok, type Resultado } from "../resultado/resultado";
  * barras: de 8 a 14 dígitos. Ambos únicos por empresa si existen; vacío = no tiene (se guarda `null`, lo resuelve quien llama).
  */
 export const LARGO_MAXIMO_DEL_CODIGO_DE_PRODUCTO = 40;
-const CODIGO = new RegExp(`^[A-Za-z0-9._-]{1,${LARGO_MAXIMO_DEL_CODIGO_DE_PRODUCTO}}$`);
+/** La forma del código interno: la única fuente; fiscal la reusa para el código congelado en el renglón del comprobante (0203). */
+export const FORMA_DEL_CODIGO_DE_PRODUCTO = new RegExp(
+  `^[A-Za-z0-9._-]{1,${LARGO_MAXIMO_DEL_CODIGO_DE_PRODUCTO}}$`,
+);
 const CODIGO_DE_BARRAS = /^[0-9]{8,14}$/;
 
 export function codigoDeProductoDesdeTexto(texto: string): Resultado<string, "CODIGO_INVALIDO"> {
-  return CODIGO.test(texto) ? ok(texto) : err("CODIGO_INVALIDO");
+  return FORMA_DEL_CODIGO_DE_PRODUCTO.test(texto) ? ok(texto) : err("CODIGO_INVALIDO");
 }
 
 export function codigoDeBarrasDesdeTexto(

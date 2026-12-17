@@ -18,6 +18,8 @@ export type RenglonDeFactura = Readonly<{
   cantidad: string;
   /** El símbolo que se imprime junto a la cantidad; `null` si no se imprime ninguno. */
   unidad: string | null;
+  /** El código del producto al facturar (0203), para congelarlo en el renglón; `null` si el renglón no viene de un producto con código. */
+  codigo: string | null;
   precioUnitario: string;
   alicuota: string;
 }>;
