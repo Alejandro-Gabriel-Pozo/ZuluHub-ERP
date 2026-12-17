@@ -56,6 +56,8 @@ export type RenglonDeOrigen = Readonly<{
   cantidad: Cantidad;
   /** El símbolo que se imprime junto a la cantidad, o `null` si no se imprime ninguno. */
   unidad: string | null;
+  /** El código del producto, congelado en el renglón (0203); `null` si no hay. No entra a la huella: es dato informativo y no cambia lo que se factura (`entradas-de-emision.ts`). */
+  codigo: string | null;
   precioUnitario: PrecioUnitario;
   /** La alícuota del documento; en letra C fiscal la descarta. */
   alicuota: CodigoDeAlicuota | null;

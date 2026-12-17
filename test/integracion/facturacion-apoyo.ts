@@ -135,6 +135,8 @@ export type Renglon = Readonly<{
   importe: string;
   /** 0029: el símbolo de la unidad que se imprime junto a la cantidad (opcional). */
   unidad?: string | null;
+  /** 0203: el código del producto congelado en el renglón (opcional). */
+  codigo?: string | null;
 }>;
 export type Desglose = Readonly<{ alicuota: string; total: string; neto: string; iva: string }>;
 

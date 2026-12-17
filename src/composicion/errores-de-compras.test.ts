@@ -249,6 +249,16 @@ describe("traducirErrorDeCompras", () => {
 
 describe("traducirErrorDeCompras: todos los errores propios de compras", () => {
   it.each([
+    // Los adjuntos (0195): ninguno tiene texto propio; salen como el genérico (interfaz sobria).
+    "ADJUNTO_NO_ENCONTRADO",
+    "ADJUNTO_TOPE",
+    "ADJUNTO_YA_ANULADO",
+    "ALMACEN_NO_DISPONIBLE",
+    "ARCHIVO_DISTINTO_DE_LO_PEDIDO",
+    "ARCHIVO_HUELLA_INVALIDA",
+    "ARCHIVO_NO_SUBIDO",
+    "ARCHIVO_TAMANO_INVALIDO",
+    "ARCHIVO_TIPO_NO_ADMITIDO",
     "AJUSTE_INVALIDO",
     "AJUSTE_NO_ENCONTRADO",
     "AJUSTE_YA_ANULADO",

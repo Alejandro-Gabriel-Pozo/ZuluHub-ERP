@@ -36,7 +36,7 @@ import type { Web } from "./web";
 export type DependenciasDeDevolverWeb = Readonly<{
   casosDeUso: () => Pick<
     ReturnType<Web["casosDeUsoDeCaja"]>,
-    "devolverDinero" | "anularDevolucion"
+    "devolverDinero" | "devolverDineroSinNotaDeCredito" | "anularDevolucion"
   >;
   consultas: () => Pick<
     ReturnType<Web["consultasDeCaja"]>,
@@ -255,7 +255,12 @@ export function devolverLoCobrado(
       if (!estado.ok) return estado;
       const decision = decidirLaCaja(estado.valor);
       if (decision.tipo !== "LISTA") return err("CAJA_REQUERIDA" as const);
-      return d.casosDeUso().devolverDinero(contexto, { ...entrada, cajaId: decision.cajaId });
+      // C2 (DEC-VEN-112): el pedido de la excepción va por el caso de uso que exige su permiso; el servidor decide, no esta capa.
+      const { sinNotaDeCredito, ...pedido } = entrada;
+      const casos = d.casosDeUso();
+      return sinNotaDeCredito === true
+        ? casos.devolverDineroSinNotaDeCredito(contexto, { ...pedido, cajaId: decision.cajaId })
+        : casos.devolverDinero(contexto, { ...pedido, cajaId: decision.cajaId });
     },
     (salida) => ({
       devolucionId: salida.devolucionId,

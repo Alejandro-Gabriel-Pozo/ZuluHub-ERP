@@ -50,4 +50,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   ultimoCostoDeCompra: { accion: "costos.ver" },
   // La pantalla «Diferencias observadas» (PR-STK-OBS, DEC-STK-022): cantidades y valores, todo detrás de `costos.ver` (el faltante ya es dato sensible).
   diferenciaObservadaPorIngrediente: { accion: "costos.ver" },
+  // Las excepciones de existencia negativa (DEC-STK-025): el reporte del día y el aviso del cierre de una venta. Sin valorizar: las ve quien puede mirar stock (`stock.ver`).
+  excepcionesDeNegativoDelDia: { accion: "stock.ver" },
+  excepcionesDeNegativoDeUnaVenta: { accion: "stock.ver" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

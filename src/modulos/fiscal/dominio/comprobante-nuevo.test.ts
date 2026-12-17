@@ -15,6 +15,7 @@ import { origenId } from "./identificadores";
 import {
   AMBIENTES,
   CONCEPTOS,
+  FORMA_DEL_CODIGO_DE_RENGLON,
   FORMA_DEL_SIMBOLO_DE_UNIDAD,
   LIMITES_DE_COMPROBANTE,
   armarComprobanteNuevo,
@@ -223,6 +224,29 @@ describe("armarComprobanteNuevo: errores", () => {
         error(entradaDeFactura(consumidorFinal, [...uno, { ...renglon("1", "1", "21"), unidad }])),
         JSON.stringify(unidad),
       ).toEqual({ codigo: "RENGLON_INVALIDO", posicion: 1, campo: "unidad" });
+    }
+  });
+
+  it("el código del producto se guarda tal cual en el renglón: null, o de 1 a 40 letras, dígitos, punto, guion o guion bajo", () => {
+    for (const codigo of [null, "P-001", "a.b_c", "7", "A".repeat(40)]) {
+      const r = armar(entradaDeFactura(consumidorFinal, [{ ...renglon("1", "1", "21"), codigo }]));
+      expect(r.ok && r.valor.renglones[0]?.codigo).toBe(codigo);
+    }
+  });
+
+  it("un código con otra forma (vacío, de 41, con espacio, barra, salto de línea o fuera de lugar) se rechaza con la posición y el campo", () => {
+    for (const codigo of ["", "A".repeat(41), "p 1", "p/1", "p1\n", "!p1", "p1!", "ñ", " p1"]) {
+      expect(
+        error(entradaDeFactura(consumidorFinal, [...uno, { ...renglon("1", "1", "21"), codigo }])),
+        JSON.stringify(codigo),
+      ).toEqual({ codigo: "RENGLON_INVALIDO", posicion: 1, campo: "codigo" });
+    }
+  });
+
+  it("la forma permitida del código es de 1 a 40 letras, dígitos, punto, guion o guion bajo, anclada", () => {
+    expect(FORMA_DEL_CODIGO_DE_RENGLON.test("A-1.b_2")).toBe(true);
+    for (const mala of ["", "A".repeat(41), "x!", "!x", "x\ny", "x y"]) {
+      expect(FORMA_DEL_CODIGO_DE_RENGLON.test(mala), mala).toBe(false);
     }
   });
 

@@ -37,6 +37,8 @@ const formaDeDevolver = z.strictObject({
     )
     .max(MAXIMO_DE_LINEAS_DECLARADAS),
   motivo: texto,
+  /** C2: pedir la excepción «sin nota de crédito». Si falta es `false`; el permiso lo exige el caso de uso, no esta capa. */
+  sinNotaDeCredito: z.boolean().optional(),
 });
 const formaDeAnular = z.strictObject({
   claveIdempotencia: identificador,
@@ -54,6 +56,7 @@ export type EntradaWebDeDevolver = Readonly<{
     importe: ImporteJson;
   }>[];
   motivo: string;
+  sinNotaDeCredito?: boolean;
 }>;
 export type EntradaWebDeAnularDevolucion = Readonly<{
   claveDeIdempotencia: string;
@@ -71,7 +74,7 @@ export function entradaDeLaHojaDeDevolver(
 export function entradaDeDevolver(crudo: unknown): Resultado<EntradaWebDeDevolver, ErrorDeEntrada> {
   const forma = leer(formaDeDevolver, crudo);
   if (!forma.ok) return forma;
-  const { claveIdempotencia, cobranzaId, lineas, motivo } = forma.valor;
+  const { claveIdempotencia, cobranzaId, lineas, motivo, sinNotaDeCredito } = forma.valor;
   return ok({
     claveDeIdempotencia: claveIdempotencia,
     cobranzaId,
@@ -81,6 +84,7 @@ export function entradaDeDevolver(crudo: unknown): Resultado<EntradaWebDeDevolve
       importe: { moneda: ARS, monto: l.importe },
     })),
     motivo,
+    ...(sinNotaDeCredito === true ? { sinNotaDeCredito: true } : {}),
   });
 }
 

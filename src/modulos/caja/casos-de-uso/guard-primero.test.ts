@@ -182,6 +182,14 @@ const LLAMADAS: Record<ConAccion, (casos: CasosDeUsoDeCaja) => Promise<unknown>>
       lineas: [{ medioDePagoId: UUID, cuentaDeCobroId: null, importe: PESOS_CERO }],
       motivo: "Producto en mal estado",
     }),
+  devolverDineroSinNotaDeCredito: (c) =>
+    c.devolverDineroSinNotaDeCredito(contexto, {
+      claveDeIdempotencia: "clave-de-prueba-0099",
+      cajaId: UUID,
+      cobranzaId: UUID,
+      lineas: [{ medioDePagoId: UUID, cuentaDeCobroId: null, importe: PESOS_CERO }],
+      motivo: "Producto en mal estado",
+    }),
   anularDevolucion: (c) =>
     c.anularDevolucion(contexto, {
       claveDeIdempotencia: "clave-de-prueba-0024",
@@ -341,7 +349,7 @@ const todos: Entrada[] = [...casos, ...consultas];
 describe("P7: el guard va primero en cada caso de uso y consulta de caja", () => {
   it("hay casos de uso y consultas con acción que probar, uno por cada declarado", () => {
     expect(casos).toHaveLength(Object.keys(DECLARACIONES).length);
-    expect(casos).toHaveLength(31);
+    expect(casos).toHaveLength(32);
     expect(consultas.map((c) => c.nombre).sort()).toEqual([
       "cobradoPorOrigenDeLaJornada",
       "cobrosDeLaJornada",
@@ -487,6 +495,7 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
       registrarIngresoDeDinero: "ingresos_de_dinero.registrar",
       anularIngresoDeDinero: "movimientos_caja.anular",
       devolverDinero: "devoluciones.registrar",
+      devolverDineroSinNotaDeCredito: "devoluciones.registrar_sin_nota_de_credito",
       anularDevolucion: "devoluciones.registrar",
       devolverIngresoDeDinero: "devoluciones.registrar",
       registrarAjuste: "movimientos_caja.ajustar",
@@ -539,6 +548,7 @@ describe("los demás motivos del guard salen tal cual", () => {
       "movimientos_caja.registrar_manual",
       "salidas_de_dinero.registrar",
       "devoluciones.registrar",
+      "devoluciones.registrar_sin_nota_de_credito",
       "ingresos_de_dinero.registrar",
       "movimientos_caja.ajustar",
       "cajas.crear",

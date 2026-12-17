@@ -1,3 +1,4 @@
+import type { ConAlmacen } from "./adjuntos";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
 import type { TipoDeCredito } from "../dominio/reintegro-de-proveedor";
@@ -60,4 +61,5 @@ export type LibroDeReintegros = Readonly<{
 
 /** Lo que reciben los casos de uso del reintegro: las dependencias de compras más el puerto del libro del reintegro y el del ingreso de efectivo a la caja (CP-4b). Sin ese puerto el efectivo no entra a ninguna caja y un reintegro en efectivo se rechaza (nace cerrado). */
 export type DependenciasDeReintegros = DependenciasDeCompras &
+  ConAlmacen &
   Readonly<{ libroDeReintegros: LibroDeReintegros; ingresoDeCaja?: IngresoDeCaja | undefined }>;

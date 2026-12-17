@@ -8,6 +8,7 @@ import {
   claveDeAnulacionDeLinea,
   claveDeLinea,
   decidirDevolucion,
+  devolucionRespaldadaPorNota,
   devolucionIdDe,
   huellaDeLaDevolucion,
   huellaDeLaDevolucionDeUnIngreso,
@@ -289,5 +290,56 @@ describe("valores exactos que la base y los reintentos dependen de que no cambie
   });
   it("el límite de líneas es 10", () => {
     expect(MAXIMO_DE_LINEAS_DE_UNA_DEVOLUCION).toBe(10);
+  });
+});
+
+describe("devolucionRespaldadaPorNota (C2: ¿las notas de crédito autorizadas respaldan esta devolución?)", () => {
+  const r = (facturado: boolean, acreditado: string, yaDevuelto: string, esta: string) =>
+    devolucionRespaldadaPorNota({
+      facturado,
+      acreditadoFirme: imp(acreditado),
+      yaDevueltoConRespaldo: imp(yaDevuelto),
+      estaDevolucion: imp(esta),
+    });
+
+  it("un ticket que no está facturado no necesita nota, sea cual sea el importe", () => {
+    expect(r(false, "0.00", "0.00", "999999.99")).toBe(true);
+  });
+
+  it("facturado sin nota: no hay respaldo ni para un centavo", () => {
+    expect(r(true, "0.00", "0.00", "0.01")).toBe(false);
+  });
+
+  it("el borde exacto: lo acreditado alcanza, un centavo más no (contando lo ya devuelto)", () => {
+    expect(r(true, "3000.00", "0.00", "3000.00")).toBe(true);
+    expect(r(true, "3000.00", "0.00", "3000.01")).toBe(false);
+    expect(r(true, "3000.00", "2999.99", "0.01")).toBe(true);
+    expect(r(true, "3000.00", "2999.99", "0.02")).toBe(false);
+  });
+
+  it("lo ya devuelto con respaldo ocupa el respaldo, y con la nota de más sobra margen", () => {
+    expect(r(true, "5000.00", "4000.00", "1000.00")).toBe(true);
+    expect(r(true, "5000.00", "4000.01", "1000.00")).toBe(false);
+  });
+});
+
+describe("huellaDeLaDevolucion con la excepción sin nota de crédito (C2)", () => {
+  const base = {
+    cobranzaId: "c1",
+    sesionId: "s1",
+    lineas: [{ medioDePagoId: "m1", cuentaDeCobroId: null, importe: imp("10.00") }],
+    motivo: "Motivo",
+  };
+
+  it("sin la excepción (ausente o false) la huella es la de siempre: lo ya guardado se sigue reconociendo", () => {
+    expect(huellaDeLaDevolucion({ ...base, sinNotaDeCredito: false })).toBe(
+      huellaDeLaDevolucion(base),
+    );
+  });
+
+  it("con la excepción la huella es otra: la misma clave con y sin la excepción no es una repetición", () => {
+    expect(huellaDeLaDevolucion({ ...base, sinNotaDeCredito: true })).not.toBe(
+      huellaDeLaDevolucion(base),
+    );
   });
 });

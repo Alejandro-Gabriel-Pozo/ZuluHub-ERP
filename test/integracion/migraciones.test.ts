@@ -188,6 +188,10 @@ describe.skipIf(base === null)("migraciones", () => {
         "0190_lugares_con_platos_de_varias_secciones.sql",
         "0191_tarifas.sql",
         "0194_compras_devoluciones_frenan_anulacion_y_correccion.sql",
+        "0195_adjuntos_de_compras.sql",
+        "0197_devolucion_sin_nota_de_credito.sql",
+        "0200_indice_de_excepciones_de_control_de_stock.sql",
+        "0203_codigo_en_el_renglon_de_la_factura.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -357,6 +361,10 @@ describe.skipIf(base === null)("migraciones", () => {
           "0190_lugares_con_platos_de_varias_secciones.sql",
           "0191_tarifas.sql",
           "0194_compras_devoluciones_frenan_anulacion_y_correccion.sql",
+          "0195_adjuntos_de_compras.sql",
+          "0197_devolucion_sin_nota_de_credito.sql",
+          "0200_indice_de_excepciones_de_control_de_stock.sql",
+          "0203_codigo_en_el_renglon_de_la_factura.sql",
         ],
       });
     } finally {
@@ -633,6 +641,10 @@ describe.skipIf(base === null)("migraciones", () => {
         "0190_lugares_con_platos_de_varias_secciones.sql",
         "0191_tarifas.sql",
         "0194_compras_devoluciones_frenan_anulacion_y_correccion.sql",
+        "0195_adjuntos_de_compras.sql",
+        "0197_devolucion_sin_nota_de_credito.sql",
+        "0200_indice_de_excepciones_de_control_de_stock.sql",
+        "0203_codigo_en_el_renglon_de_la_factura.sql",
       ]);
     } finally {
       await aparte.destruir();

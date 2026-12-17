@@ -98,6 +98,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas/tickets-del-dia/[ticketId]"
     },
+    "caja.devolverDineroSinNotaDeCredito": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "C2 (17/12/2026): la excepción «devolver sin nota de crédito» ya llega desde la frontera web (devolver-web.ts, campo sinNotaDeCredito); el control de la hoja «Devolver» es otro encargo con su inventario de textos propio.",
+      "tramo": "C2b: control «Devolver sin nota de crédito» en la hoja de devolver de la ficha del ticket.",
+      "vence": "2027-02-26"
+    },
     "caja.editarCaja": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cajas"
@@ -2108,6 +2114,14 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/stock/depositos"
     },
+    "stock.excepcionesDeNegativoDeUnaVenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
+    "stock.excepcionesDeNegativoDelDia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/excepciones"
+    },
     "stock.existenciaValorizada": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
@@ -2897,6 +2911,36 @@
     "carta.editarFotoDeProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
+    },
+    "compras.anularAdjunto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
+      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
+      "vence": "2027-03-05"
+    },
+    "compras.confirmarSubidaDeAdjunto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
+      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
+      "vence": "2027-03-05"
+    },
+    "compras.descargarAdjunto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
+      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
+      "vence": "2027-03-05"
+    },
+    "compras.listarAdjuntos": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
+      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
+      "vence": "2027-03-05"
+    },
+    "compras.pedirSubidaDeAdjunto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
+      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
+      "vence": "2027-03-05"
     },
     "compras.comprasParaDevolver": {
       "estado": "CON_PANTALLA",
