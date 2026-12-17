@@ -371,7 +371,6 @@ describe.skipIf(base === null)("migraciones", () => {
           "0201_indice_de_consumo_sin_cobertura.sql",
           "0203_codigo_en_el_renglon_de_la_factura.sql",
           "0204_medio_de_pago_unico_por_tipo.sql",
-          "0204_medio_de_pago_unico_por_tipo.sql",
         ],
       });
     } finally {
