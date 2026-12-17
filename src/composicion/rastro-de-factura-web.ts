@@ -11,7 +11,7 @@ import type { Web } from "./web";
  * El historial de una factura para la pantalla (dueño, 17/12/2026: arriba de la factura, con quién y cuándo). Es una LECTURA: no escribe ni audita, y repetirla da lo mismo. Qué hechos ve cada rol los decide la consulta (`rastroDeLaFactura`:
  * el servidor, nunca la pantalla); acá solo se arma el pedido y se cambia el id de la persona por su correo (`personasParaMostrar`, una sola vez por factura, el mismo camino que la ficha de una compra: el dueño decidió el correo, sin nombre).
  * El id de persona NO sale nunca: si identidad no deja ver a las personas (permiso) o la persona no figura, el hecho sale sin «quién». Todo campo por campo (lista de permitidos); los instantes en ISO UTC. Los errores de negocio salen como el genérico.
- * Previene: mostrar un identificador donde va una persona, o un hecho de otra empresa. Chequeo: `test/integracion/compras-rastro-web.test.ts`.
+ * Previene: mostrar un identificador donde va una persona, o un hecho de otra empresa. Chequeo: `src/composicion/rastro-de-factura-web.test.ts` (y `test/integracion/compras-rastro.test.ts`, de punta a punta).
  */
 
 export type DependenciasDeRastroWeb = Readonly<{
