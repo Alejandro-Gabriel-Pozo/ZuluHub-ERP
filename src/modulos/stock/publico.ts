@@ -209,6 +209,12 @@ export type {
   UltimoCostoDeCompra,
 } from "./consultas/costos";
 export type {
+  EntradaDeExcepcionesDeUnaVenta,
+  EntradaDeExcepcionesDelDia,
+  ExcepcionDeNegativo,
+  ExcepcionesDelDia,
+} from "./consultas/excepciones-de-negativo";
+export type {
   ComparacionConElAnterior,
   DiferenciaObservada,
   EntradaDeDiferenciaObservada,

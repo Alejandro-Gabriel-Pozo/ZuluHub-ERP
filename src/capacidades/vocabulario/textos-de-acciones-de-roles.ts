@@ -2,7 +2,6 @@ import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
 import { TEXTOS_DE_ACCIONES_DE_ARMADOS } from "./textos-de-acciones-de-armados";
 import { TEXTOS_DE_ACCIONES_DE_ESTADIAS } from "./textos-de-acciones-de-estadias";
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
-
 /**
  * Los nombres que ve el gerente para cada acción del catálogo de módulos, en las casillas de la pantalla «Roles» (prefijo `roles.accion.<id de la acción>`). Una acción, un nombre: el id es el de
  * `src/capacidades/modulos/catalogo.ts` y `textos-de-acciones-de-roles.test.ts` falla si el catálogo y este archivo no coinciden (acción sin nombre o nombre sin acción).
@@ -152,8 +151,9 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
     "Registrar salidas de dinero por otros medios (transferencia, tarjeta, QR u otro)",
     120,
   ),
-  // «Devolver dinero de un cobro»: nombre aprobado con la maqueta de la devolución con medio (DT-26, dueño 26/11/2026; DEC-VEN-004).
+  // «Devolver dinero de un cobro»: nombre aprobado con la maqueta de la devolución con medio (DT-26, dueño 26/11/2026; DEC-VEN-004); «Devolver sin nota de crédito»: C2, DEC-VEN-112 (17/12/2026).
   "roles.accion.devoluciones.registrar": nombre("Devolver dinero de un cobro"),
+  "roles.accion.devoluciones.registrar_sin_nota_de_credito": nombre("Devolver sin nota de crédito"),
   // Nombre aprobado por el dueño el 08/12/2026 (DEC-CAJ-118).
   "roles.accion.ingresos_de_dinero.registrar": nombre("Registrar ingresos de dinero a la caja"),
   "roles.accion.jornadas.ver": nombre("Ver las jornadas"),

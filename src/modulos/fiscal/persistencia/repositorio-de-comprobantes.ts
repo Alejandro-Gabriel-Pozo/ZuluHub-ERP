@@ -78,6 +78,7 @@ export function crearRepositorioDeComprobantes(db: Kysely<FiscalDb>): Repositori
         "alicuota",
         "importe",
         "unidad",
+        "codigo",
       ])
       .where("empresa_id", "=", fila.empresa_id)
       .where("comprobante_id", "=", fila.id)
@@ -216,6 +217,7 @@ export function crearRepositorioDeComprobantes(db: Kysely<FiscalDb>): Repositori
             alicuota: r.alicuota,
             importe: importeATexto(r.importe),
             unidad: r.unidad,
+            codigo: r.codigo,
           })),
         )
         .execute();
