@@ -11,7 +11,10 @@ import {
   type VistaDeProducto,
 } from "../../../src/capacidades/experiencia/vidriera/vista";
 import type { AlcanceDelHost } from "../../../src/capacidades/experiencia/puerta";
-import { logoPublicoDeLaCarta } from "../../../src/capacidades/experiencia/vidriera/logo-publico";
+import {
+  iconoPublicoDeLaCarta,
+  logoPublicoDeLaCarta,
+} from "../../../src/capacidades/experiencia/vidriera/logo-publico";
 import { portadaPublicaDeLaCarta } from "../../../src/capacidades/experiencia/vidriera/portada-publica";
 import { fotoPublicaDelProducto } from "../../../src/capacidades/experiencia/vidriera/foto-publica";
 import type { CartaDeLaLista, VidrieraPublica } from "../../../src/puertos/vidriera-publica";
@@ -145,6 +148,24 @@ export async function logoDeLaVidriera(
   tramoDeVersion: string,
 ): Promise<Uint8Array | null> {
   return logoPublicoDeLaCarta(
+    {
+      vidriera: vidrieras(),
+      traedor: web.imagenesExternas(),
+      memoria: web.memoriaDeLogos(),
+    },
+    puerta,
+    codigo,
+    tramoDeVersion,
+  );
+}
+
+/** Los bytes del ÍCONO cuadrado de la pestaña de la carta, o `null` (404 neutro): la misma puerta que el logo y el resto es `iconoPublicoDeLaCarta`. */
+export async function iconoDeLaVidriera(
+  puerta: AlcanceDelHost,
+  codigo: string,
+  tramoDeVersion: string,
+): Promise<Uint8Array | null> {
+  return iconoPublicoDeLaCarta(
     {
       vidriera: vidrieras(),
       traedor: web.imagenesExternas(),

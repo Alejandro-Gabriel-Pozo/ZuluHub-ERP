@@ -1,8 +1,15 @@
-import { armarDestinoDeLogo, direccionCanonica } from "../../activos/direccion-externa";
+import {
+  armarDestinoDeIcono,
+  armarDestinoDeLogo,
+  direccionCanonica,
+  type DestinoValidado,
+  type ErrorDeDestino,
+  type PartesDeDireccion,
+} from "../../activos/direccion-externa";
 import type { FalloDeTraida, MemoriaDeLogos } from "../../activos/memoria-de-logos";
 import type { ImagenesExternas } from "../../../puertos/imagenes-externas";
 import type { VidrieraPublica } from "../../../puertos/vidriera-publica";
-import { err, ok } from "../../../primitivas/resultado/resultado";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { AlcanceDelHost } from "../puerta";
 
 /**
@@ -37,11 +44,32 @@ export function versionDeLaRuta(tramo: string): string | null {
 export const rutaDelLogoServido = (rutaDeLaCarta: string, version: string): string =>
   `${rutaDeLaCarta}/logo/${version}${EXTENSION_DE_LOGO_SERVIDO}`;
 
-export async function logoPublicoDeLaCarta(
+/** La dirección del ÍCONO servido (favicon cuadrado del mismo logo): `/<código>/icono/<versión>.webp`. */
+export const rutaDelIconoServido = (rutaDeLaCarta: string, version: string): string =>
+  `${rutaDeLaCarta}/icono/${version}${EXTENSION_DE_LOGO_SERVIDO}`;
+
+/**
+ * La dirección del ícono que corresponde a una dirección de logo servido (`…/logo/<versión>.webp` → `…/icono/<versión>.webp`), la de la carta y la del portal; `null` si no tiene esa forma.
+ * Una sola regla de cómo se nombran: la usan los metadatos de las páginas.
+ */
+export function rutaDelIconoDeLaRutaDelLogo(rutaDelLogo: string | null): string | null {
+  if (rutaDelLogo === null) return null;
+  const partes = /^(.*)\/logo\/([0-9]{1,12})\.webp$/.exec(rutaDelLogo);
+  return partes === null ? null : rutaDelIconoServido(partes[1] ?? "", partes[2] ?? "");
+}
+
+type ArmarDestino = (
+  partes: PartesDeDireccion,
+  cuentas: readonly string[],
+) => Resultado<DestinoValidado, ErrorDeDestino>;
+
+async function imagenDeLaIdentidad(
   dependencias: DependenciasDelLogoPublico,
   host: AlcanceDelHost,
   codigo: string,
   tramoDeVersion: string,
+  armar: ArmarDestino,
+  clase: string,
 ): Promise<Uint8Array | null> {
   const version = versionDeLaRuta(tramoDeVersion);
   if (version === null) return null;
@@ -49,13 +77,30 @@ export async function logoPublicoDeLaCarta(
   if (vidriera === null) return null;
   const logo = vidriera.identidad.logo;
   if (logo === null || logo.version !== version) return null;
-  const destino = armarDestinoDeLogo(logo, vidriera.cuentasDeImagen);
+  const destino = armar(logo, vidriera.cuentasDeImagen);
   if (!destino.ok) return null;
-  // La carta y la dirección exacta del logo: un logo cambiado (otra versión, otra imagen) nunca hereda los bytes ni el fallo del anterior.
-  const clave = `${vidriera.codigo}|${direccionCanonica(logo)}`;
+  // La carta, qué imagen y la dirección exacta del logo: un logo cambiado (otra versión, otra imagen) nunca hereda los bytes ni el fallo del anterior, y el ícono nunca confunde su memoria con la del logo.
+  const clave = `${clase}${vidriera.codigo}|${direccionCanonica(logo)}`;
   return dependencias.memoria.obtener(clave, async () => {
     const traido = await dependencias.traedor.traerLogo(destino.valor);
     if (traido.ok) return ok(traido.valor);
     return err<FalloDeTraida>({ transitorio: traido.error === "OCUPADO" });
   });
 }
+
+export const logoPublicoDeLaCarta = (
+  dependencias: DependenciasDelLogoPublico,
+  host: AlcanceDelHost,
+  codigo: string,
+  tramoDeVersion: string,
+): Promise<Uint8Array | null> =>
+  imagenDeLaIdentidad(dependencias, host, codigo, tramoDeVersion, armarDestinoDeLogo, "");
+
+/** El ícono cuadrado de la pestaña: el mismo recorrido y las mismas puertas que el logo, con su destino cuadrado. */
+export const iconoPublicoDeLaCarta = (
+  dependencias: DependenciasDelLogoPublico,
+  host: AlcanceDelHost,
+  codigo: string,
+  tramoDeVersion: string,
+): Promise<Uint8Array | null> =>
+  imagenDeLaIdentidad(dependencias, host, codigo, tramoDeVersion, armarDestinoDeIcono, "icono|");

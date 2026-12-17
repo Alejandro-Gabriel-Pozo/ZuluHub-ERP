@@ -75,7 +75,7 @@ export interface DestinoValidado {
   readonly ruta: string;
   /** Siempre `https://` + host + ruta. */
   readonly url: string;
-  readonly variante: VarianteDeFoto | "LOGO" | "PORTAL";
+  readonly variante: VarianteDeFoto | "LOGO" | "ICONO" | "PORTAL";
 }
 
 const CLOUDINARY = PROVEEDORES_DE_IMAGEN.CLOUDINARY;
@@ -293,6 +293,16 @@ export function armarDestinoDeLogo(
   if (!sonPartesValidas(partes)) return err("PARTES_INVALIDAS");
   if (!cuentasDeclaradas.includes(partes.cuenta)) return err("CUENTA_NO_DECLARADA");
   return ok(destinoDe(partes, CLOUDINARY.transformacionDeLogo, "LOGO"));
+}
+
+/** Lo mismo para el ÍCONO de la pestaña (favicon): el mismo logo, pedido cuadrado (`transformacionDeIcono`). Mismas puertas que el logo: partes válidas y cuenta declarada por la empresa. */
+export function armarDestinoDeIcono(
+  partes: PartesDeDireccion,
+  cuentasDeclaradas: readonly string[],
+): Resultado<DestinoValidado, ErrorDeDestino> {
+  if (!sonPartesValidas(partes)) return err("PARTES_INVALIDAS");
+  if (!cuentasDeclaradas.includes(partes.cuenta)) return err("CUENTA_NO_DECLARADA");
+  return ok(destinoDe(partes, CLOUDINARY.transformacionDeIcono, "ICONO"));
 }
 
 /**
