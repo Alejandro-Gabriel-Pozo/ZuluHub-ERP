@@ -4,6 +4,7 @@ import {
   armarPedirSubidaDeAdjunto,
 } from "./adjuntos";
 import { armarAnularCompra } from "./anular-compra";
+import { armarAnularPedidoDePago, armarConfigurarDestinatarioDePedidos } from "./pedidos-de-pago";
 import { armarCorregirCompra } from "./correcciones";
 import { armarCorregirLoRecibido } from "./corregir-lo-recibido";
 import { armarTomarElCosto } from "./tomar-el-costo";
@@ -126,6 +127,8 @@ export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeReintegros)
     pedirSubidaDeAdjunto: armarPedirSubidaDeAdjunto(dependencias),
     confirmarSubidaDeAdjunto: armarConfirmarSubidaDeAdjunto(dependencias),
     anularAdjunto: armarAnularAdjunto(dependencias),
+    configurarDestinatarioDePedidos: armarConfigurarDestinatarioDePedidos(dependencias),
+    anularPedidoDePago: armarAnularPedidoDePago(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 

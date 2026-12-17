@@ -71,12 +71,15 @@ export type FiltroDePedidos = Readonly<{ proveedorId?: string | undefined; limit
  */
 export interface RepositorioDePedidos {
   destinatarioVigente(empresa: EmpresaId): Promise<DestinatarioVigente | null>;
-  /** Agrega la versión siguiente del destinatario (dos a la vez: las serializa la base). */
+  /**
+   * Agrega la versión siguiente del destinatario, salvo que la vigente ya sea esa misma dirección (`creado: false`). Toma el MISMO bloqueo que el disparador de la base (`destinatario:<empresa>`) ANTES de mirar la
+   * vigente: dos pedidos iguales a la vez dejan UNA versión y dos distintos dejan dos, sin chocar por la versión.
+   */
   agregarDestinatario(
     empresa: EmpresaId,
     direccion: string,
     por: PersonaId,
-  ): Promise<DestinatarioVigente>;
+  ): Promise<DestinatarioVigente & Readonly<{ creado: boolean }>>;
   /** Crea el pedido con sus líneas y sus archivos. Devuelve el número visible que le dio la base. */
   insertar(empresa: EmpresaId, pedido: PedidoNuevo): Promise<number>;
   porClave(empresa: EmpresaId, clave: string): Promise<PedidoGuardado | null>;
@@ -187,15 +190,17 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
       return fila === undefined ? null : { version: fila.version, direccion: fila.direccion };
     },
     async agregarDestinatario(empresa, direccion, por) {
-      // La base serializa las versiones de una empresa (disparador de 0196): la siguiente es `max + 1` calculada en la misma sentencia.
-      const resultado = await sql<{ version: number }>`
-        insert into destinatario_de_pedidos (empresa_id, version, direccion, cargado_por)
-        select ${empresa}, coalesce(max(version), 0) + 1, ${direccion}, ${por}
-        from destinatario_de_pedidos where empresa_id = ${empresa}
-        returning version`.execute(db);
-      const fila = resultado.rows[0];
-      if (fila === undefined) throw new Error("el destinatario no quedó guardado");
-      return { version: Number(fila.version), direccion };
+      await sql`select pg_advisory_xact_lock(hashtextextended(${`destinatario:${empresa}`}, 0))`.execute(
+        db,
+      );
+      const vigente = await this.destinatarioVigente(empresa);
+      if (vigente !== null && vigente.direccion === direccion) return { ...vigente, creado: false };
+      const version = (vigente?.version ?? 0) + 1;
+      await db
+        .insertInto("destinatario_de_pedidos")
+        .values({ empresa_id: empresa, version, direccion, cargado_por: por })
+        .execute();
+      return { version, direccion, creado: true };
     },
     async insertar(empresa, pedido) {
       const creado = await db
