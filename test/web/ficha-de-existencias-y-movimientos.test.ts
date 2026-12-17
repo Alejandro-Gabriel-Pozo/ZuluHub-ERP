@@ -20,6 +20,7 @@ import {
 import { FICHA_DE_LOTES_DE_STOCK } from "../../src/capacidades/pantallas/ficha-de-lotes-de-stock";
 import { FICHA_DE_VALORIZADO_DE_STOCK } from "../../src/capacidades/pantallas/ficha-de-valorizado-de-stock";
 import { FICHA_DE_DIFERENCIAS_OBSERVADAS } from "../../src/capacidades/pantallas/ficha-de-diferencias-observadas";
+import { FICHA_DE_EXCEPCIONES_DE_NEGATIVO } from "../../src/capacidades/pantallas/ficha-de-excepciones-de-negativo";
 import { FICHA_DE_MOVIMIENTOS } from "../../src/capacidades/pantallas/ficha-de-movimientos";
 import {
   FICHA_DE_AJUSTAR,
@@ -72,6 +73,12 @@ const FICHAS: readonly {
     pagina: "diferencias",
     citas: true,
     accesoDelMenu: false,
+  },
+  {
+    nombre: "Excepciones",
+    ficha: FICHA_DE_EXCEPCIONES_DE_NEGATIVO,
+    pagina: "excepciones",
+    citas: true,
   },
   {
     nombre: "Conteo",

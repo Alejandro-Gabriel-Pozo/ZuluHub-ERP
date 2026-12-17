@@ -5,6 +5,8 @@ import { personaId } from "../../src/primitivas/identificadores/marca";
 import { cerrarYCobrarEnTx } from "../../src/modulos/ventas/publico";
 import {
   crearCasosDeUsoDeStock,
+  crearConsultasDeStock,
+  type TxDeConsultasDeStock,
   type TxDeStock,
   type CasosDeUsoDeStock,
 } from "../../src/modulos/stock/publico";
@@ -622,6 +624,57 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
     );
     expect(desfase).toHaveLength(1);
     expect(desfase[0]?.segundos).toBeLessThan(60);
+  });
+
+  it("el aviso del cierre (DEC-STK-025): el ejemplar del ticket da los artículos que quedaron en negativo con esa venta; repetir el cierre no suma otra excepción y una venta sin negativo no tiene nada que avisar", async () => {
+    const mundo = await mundoNuevo();
+    const { e } = mundo;
+    const consultas = crearConsultasDeStock({
+      transacciones: m.entorno as unknown as Transacciones<TxDeConsultasDeStock>,
+      reglas: m.reglas,
+    });
+    await fijarNivel(e.empresa, "PERMITIR");
+    const falta = await reventa(mundo, "1");
+    const alcanza = await reventa(mundo, "10");
+    const { cuenta } = await cuentaCon(e, [{ producto: falta.producto, cantidad: "3" }]);
+    const ejemplarId = nuevoId();
+    const cerrar2 = () => m.casos.cerrarCuenta(e.gerente, { cuentaId: cuenta, ejemplarId });
+    valorDe(await cerrar2());
+    const repetido = valorDe(await cerrar2());
+    expect(repetido.yaEstabaCerrada).toBe(true);
+    const avisadas = valorDe(
+      await consultas.excepcionesDeNegativoDeUnaVenta(e.gerente, { ejemplarId }),
+    );
+    expect(avisadas.map((x) => [x.productoId, x.existenciaResultante, x.origenTipo])).toEqual([
+      [falta.producto, "-2.0000", "EJEMPLAR_DE_TICKET"],
+    ]);
+    expect(avisadas[0]?.nombre).toEqual(expect.any(String));
+    expect(
+      await m.filas(
+        `select 1 from auditoria_empresa where empresa_id = $1 and accion = 'CONTROL_EXCEPCION'`,
+        [e.empresa],
+      ),
+    ).toHaveLength(1);
+    // Una venta que alcanza no deja nada que avisar.
+    const sinFalta = await cuentaCon(e, [{ producto: alcanza.producto, cantidad: "2" }]);
+    const otroEjemplar = nuevoId();
+    valorDe(
+      await m.casos.cerrarCuenta(e.gerente, {
+        cuentaId: sinFalta.cuenta,
+        ejemplarId: otroEjemplar,
+      }),
+    );
+    expect(
+      valorDe(
+        await consultas.excepcionesDeNegativoDeUnaVenta(e.gerente, { ejemplarId: otroEjemplar }),
+      ),
+    ).toEqual([]);
+    // Un ejemplar mal formado no revienta ni devuelve lo de otro.
+    expect(
+      valorDe(
+        await consultas.excepcionesDeNegativoDeUnaVenta(e.gerente, { ejemplarId: "no-es-un-id" }),
+      ),
+    ).toEqual([]);
   });
 
   it("una falla en el MEDIO del cierre, después de que stock escribió, deja todo como estaba: ni número, ni ticket, ni salida; el reintento cierra", async () => {

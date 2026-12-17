@@ -21,6 +21,7 @@ import {
   type VentaCobrada,
 } from "../../apps/web/ui/plantillas/cobrar/modelo-de-cobro";
 import {
+  avisoDeExistenciaNegativa,
   rotuloDelTicket,
   rotuloDeUnDato,
   textosDeCobrar,
@@ -72,6 +73,15 @@ const TOTAL = { moneda: "ARS", monto: "1500.00" };
 
 const pago = (medio: MedioParaCobrar, importe: string, clave = medio.id): PagoEnEdicion =>
   pagoNuevo(clave, medio.id, importe);
+
+describe("avisoDeExistenciaNegativa (DEC-STK-025)", () => {
+  it("arma «Quedó stock en negativo en: …» con los nombres tal cual, separados por coma y espacio, en el orden que vienen", () => {
+    expect(avisoDeExistenciaNegativa(["Papas"])).toBe("Quedó stock en negativo en: Papas");
+    expect(avisoDeExistenciaNegativa(["Queso", "Papas fritas", "Sal"])).toBe(
+      "Quedó stock en negativo en: Queso, Papas fritas, Sal",
+    );
+  });
+});
 
 describe("errorDeUnDato", () => {
   it("vacío es válido en todos los datos (ninguno bloquea)", () => {
