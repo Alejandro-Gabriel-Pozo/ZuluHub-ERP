@@ -1,3 +1,4 @@
+import { TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES } from "../../puertos/correo";
 import { describe, expect, it } from "vitest";
 import type { MensajeDeCorreo } from "../../puertos/correo";
 import { crearCorreoFalso } from "./correo-falso";
@@ -79,5 +80,48 @@ describe("correo falso", () => {
       definitivo: true,
       motivo: "dirección inválida",
     });
+  });
+
+  it("la misma clave con el mismo mensaje y los mismos adjuntos no envía otro; con otro adjunto o con otra respuesta se rechaza", async () => {
+    const correo = crearCorreoFalso();
+    const adj = (t: string) => [
+      {
+        nombre: "a.pdf",
+        tipoDeContenido: "application/pdf",
+        contenido: new TextEncoder().encode(t),
+      },
+    ];
+    const base = { ...MENSAJE, respondeA: "p-1@r.test", adjuntos: adj("uno") };
+    const a = await correo.enviar(base, "clave-adj");
+    expect(await correo.enviar({ ...base, adjuntos: adj("uno") }, "clave-adj")).toEqual(a);
+    expect(correo.enviados()).toHaveLength(1);
+    expect(await correo.enviar({ ...base, adjuntos: adj("dos") }, "clave-adj")).toMatchObject({
+      tipo: "FALLO",
+      definitivo: true,
+    });
+    expect(await correo.enviar({ ...base, respondeA: "p-2@r.test" }, "clave-adj")).toMatchObject({
+      tipo: "FALLO",
+      definitivo: true,
+    });
+    expect(correo.enviados()).toHaveLength(1);
+  });
+
+  it("rechaza, como el real, los adjuntos que pasan el tope", async () => {
+    const correo = crearCorreoFalso();
+    const r = await correo.enviar(
+      {
+        ...MENSAJE,
+        adjuntos: [
+          {
+            nombre: "x.pdf",
+            tipoDeContenido: "application/pdf",
+            contenido: new Uint8Array(TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES + 1),
+          },
+        ],
+      },
+      "clave-grande",
+    );
+    expect(r).toMatchObject({ tipo: "FALLO", definitivo: true });
+    expect(correo.enviados()).toHaveLength(0);
   });
 });

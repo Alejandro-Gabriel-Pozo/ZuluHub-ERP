@@ -1,4 +1,28 @@
-import type { Correo, MensajeDeCorreo, ResultadoDeEnvio } from "../../puertos/correo";
+import { createHash } from "node:crypto";
+import {
+  TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES,
+  type Correo,
+  type MensajeDeCorreo,
+  type ResultadoDeEnvio,
+} from "../../puertos/correo";
+
+/** Lo que identifica un mensaje para decidir si dos envíos con la misma clave son el mismo (como compara el proveedor: el cuerpo entero, adjuntos incluidos). */
+const huellaDelMensaje = (m: MensajeDeCorreo): string =>
+  createHash("sha256")
+    .update(
+      JSON.stringify([
+        m.para,
+        m.asunto,
+        m.texto,
+        m.respondeA ?? null,
+        (m.adjuntos ?? []).map((a) => [
+          a.nombre,
+          a.tipoDeContenido,
+          createHash("sha256").update(a.contenido).digest("hex"),
+        ]),
+      ]),
+    )
+    .digest("hex");
 
 /**
  * Correo falso para pruebas y desarrollo: no sale nada de la máquina. Se comporta como un proveedor
@@ -43,12 +67,16 @@ export function crearCorreoFalso(): CorreoFalso {
         fallosPendientes -= 1;
         return { tipo: "FALLO", ...fallo };
       }
+      const pesoDeLosAdjuntos = (mensaje.adjuntos ?? []).reduce(
+        (suma, a) => suma + a.contenido.byteLength,
+        0,
+      );
+      if (pesoDeLosAdjuntos > TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES) {
+        return { tipo: "FALLO", definitivo: true, motivo: "los adjuntos pasan el tope del mail" };
+      }
       const previo = enviados.get(claveDeIdempotencia);
       if (previo !== undefined) {
-        const igual =
-          previo.mensaje.para === mensaje.para &&
-          previo.mensaje.asunto === mensaje.asunto &&
-          previo.mensaje.texto === mensaje.texto;
+        const igual = huellaDelMensaje(previo.mensaje) === huellaDelMensaje(mensaje);
         return igual
           ? { tipo: "ENVIADO", idDelProveedor: previo.id }
           : { tipo: "FALLO", definitivo: true, motivo: "clave reutilizada con otro mensaje" };
