@@ -21,10 +21,21 @@ export const METADATOS_DE_CARTA_NO_DISPONIBLE: Metadata = Object.freeze({
   robots: { index: false, follow: false },
 });
 
+/**
+ * El ícono de la pestaña: SOLO la ruta propia del logo que ya sirve la carta (`/<código>/logo/<versión>.webp`, la que arma la vista) RELATIVA al origen de la página (absoluta y sin puerto, sería otro origen en un host con puerto). La CSP deja `img-src 'self'`, así que nunca la
+ * dirección del proveedor de imágenes; una ruta que no sea del propio sitio (no empieza con una sola `/`) no se usa. Sin logo, sin ícono.
+ */
+function iconosDe(icono: string | null): Pick<Metadata, "icons"> {
+  if (icono === null || !icono.startsWith("/") || icono.startsWith("//")) return {};
+  return { icons: { icon: [{ url: icono, type: "image/webp" }] } };
+}
+
 export function metadatosDeLaCarta(
   puerta: PuertaResuelta,
   pagina: PaginaDeCarta,
   ruta: string,
+  /** La ruta propia del logo de esta carta o portal (`vista.identidad.logo` / `vista.logo`), o `null` si no tiene. */
+  icono: string | null = null,
 ): Metadata {
   // Hoy no hay de dónde sacar el logo de la marca con su ancho (la puerta pública no lo trae): sin imagen, que es lo aprobado para «no llega al tamaño».
   const m: MetadatosDePagina = metadatosDePagina({
@@ -40,6 +51,7 @@ export function metadatosDeLaCarta(
   return {
     title: m.titulo,
     ...descripcion,
+    ...iconosDe(icono),
     alternates: { canonical: m.canonica },
     robots: { index: m.indexable, follow: m.indexable },
     openGraph: {
