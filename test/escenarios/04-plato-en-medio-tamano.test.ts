@@ -5,12 +5,12 @@ import { armarElDado, type ElDado } from "./dado";
 
 /**
  * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): la «Pizza muzzarella» se vende entera o como «media pizza». Es una VARIANTE DE TAMAÑO con factor (Entera 1, Media 0,5), la
- * que existe en el código; no una fracción de la cantidad vendida ni la perilla `composiciones_por_tamano` (sin consumidor en `src/modulos`). El adicional «Extra muzzarella» consume
- * 100 g y ESCALA con el tamaño. Vender 2 medias baja lo mismo que 1 entera en lo que escala con el tamaño (la muzzarella extra); la receta base (250 g de harina por pizza vendida)
- * NO escala con el tamaño: hoy el factor solo toca las opciones marcadas «escala con el tamaño». Eso es conducta actual a revisar si el negocio espera que la media pizza lleve la mitad
- * de la masa: no se marcó como correcto, solo como lo que hace el sistema. Repetir el cierre con la misma clave no descuenta dos veces y otra empresa no ve ni cambia ese stock.
+ * que existe en el código; no una fracción de la cantidad vendida (esa es la forma de venta por fracciones, escenario 8: un producto tiene una sola de las dos). El adicional «Extra muzzarella»
+ * consume 100 g y ESCALA con el tamaño. Desde el 17/12/2026 (dueño: «que la receta baje según el tamaño») la receta base también baja según la medida: vender 1 media baja la mitad de la masa (125 g de
+ * 250) y 2 medias lo mismo que 1 entera (250 g), tanto en la receta como en lo que escala. Repetir el cierre con la misma clave no descuenta dos veces, anular devuelve exactamente lo que salió y otra
+ * empresa no ve ni cambia ese stock.
  *
- * FUENTE: factor de tamaño de la variante sellada en la línea (paso 5 de `src/modulos/stock/dominio/explosion.ts`, E5 §3.3; P18 y «el sellado de la variante» en `stock-ventas.test.ts` y `ventas-stock.test.ts`).
+ * FUENTE: factor de tamaño de la variante sellada en la línea (paso 3 y 5 de `src/modulos/stock/dominio/explosion.ts`, E5 §3.3; P18 y «el sellado de la variante» en `stock-ventas.test.ts` y `ventas-stock.test.ts`).
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 300_000, hookTimeout: 300_000 });
@@ -111,13 +111,13 @@ describe.skipIf(base === null)(ESCENARIOS.PLATO_EN_MEDIO_TAMANO.titulo, () => {
         ],
         ejemplarId,
       );
-      valorDe(await venta.cerrar());
-      return venta;
+      const cerrada = valorDe(await venta.cerrar());
+      return { ...venta, cerrada };
     };
     return { empresa, harina, queso, entera, media, vender };
   };
 
-  it("CUANDO vendo 2 medias con queso ENTONCES baja el queso de UNA entera (100 g) y la receta base de las 2 porciones (500 g de harina)", async () => {
+  it("CUANDO vendo 2 medias con queso ENTONCES baja lo de UNA entera: el queso (100 g) y la receta base según la medida (2 × 250 g × 0,5 = 250 g de harina)", async () => {
     const { empresa, harina, queso, media, vender } = await mundo();
 
     const venta = await vender(media, "2");
@@ -127,20 +127,37 @@ describe.skipIf(base === null)(ESCENARIOS.PLATO_EN_MEDIO_TAMANO.titulo, () => {
     expect(salidas).toEqual(
       expect.arrayContaining([
         { articulo: queso.articulo, cantidad: "-100.0000" },
-        { articulo: harina.articulo, cantidad: "-500.0000" },
+        { articulo: harina.articulo, cantidad: "-250.0000" },
       ]),
     );
     expect(await d.existencia(empresa, queso.articulo)).toBe("4900.0000");
-    expect(await d.existencia(empresa, harina.articulo)).toBe("9500.0000");
+    expect(await d.existencia(empresa, harina.articulo)).toBe("9750.0000");
+  });
+
+  it("CUANDO vendo 1 media ENTONCES baja la mitad de la receta (125 g de harina) y la mitad del queso extra (50 g)", async () => {
+    const { empresa, harina, queso, media, vender } = await mundo();
+
+    const venta = await vender(media, "1");
+
+    expect(await d.salidasDeLaVenta(venta.ejemplarId)).toEqual(
+      expect.arrayContaining([
+        { articulo: harina.articulo, cantidad: "-125.0000" },
+        { articulo: queso.articulo, cantidad: "-50.0000" },
+      ]),
+    );
+    expect(await d.existencia(empresa, harina.articulo)).toBe("9875.0000");
   });
 
   it("CUANDO vendo 1 entera con queso ENTONCES baja el queso completo (100 g): el doble por porción que la media", async () => {
-    const { empresa, queso, entera, vender } = await mundo();
+    const { empresa, harina, queso, entera, vender } = await mundo();
 
     const venta = await vender(entera, "1");
 
     expect(await d.salidasDeLaVenta(venta.ejemplarId)).toEqual(
-      expect.arrayContaining([{ articulo: queso.articulo, cantidad: "-100.0000" }]),
+      expect.arrayContaining([
+        { articulo: queso.articulo, cantidad: "-100.0000" },
+        { articulo: harina.articulo, cantidad: "-250.0000" },
+      ]),
     );
     expect(await d.existencia(empresa, queso.articulo)).toBe("4900.0000");
   });
@@ -154,7 +171,26 @@ describe.skipIf(base === null)(ESCENARIOS.PLATO_EN_MEDIO_TAMANO.titulo, () => {
     expect(repetida).toMatchObject({ yaEstabaCerrada: true });
     expect(await d.movimientosDeSalida(venta.ejemplarId)).toBe(1);
     expect(await d.existencia(empresa, queso.articulo)).toBe("4900.0000");
-    expect(await d.existencia(empresa, harina.articulo)).toBe("9500.0000");
+    expect(await d.existencia(empresa, harina.articulo)).toBe("9750.0000");
+  });
+
+  it("CUANDO anulo la venta de 1 media ENTONCES el stock vuelve EXACTAMENTE a lo que había (harina y queso) y anular otra vez no devuelve dos veces", async () => {
+    const { empresa, harina, queso, media, vender } = await mundo();
+    const venta = await vender(media, "1");
+    expect(await d.existencia(empresa, harina.articulo)).toBe("9875.0000");
+    const anular = d.anulacion(empresa, {
+      ticketId: venta.cerrada.ticketId,
+      ejemplarId: venta.ejemplarId,
+    });
+
+    const primera = valorDe(await anular());
+    const repetida = valorDe(await anular());
+
+    expect(primera.yaExistia).toBe(false);
+    expect(repetida.yaExistia).toBe(true);
+    expect(await d.movimientosDeAnulacion(venta.ejemplarId)).toBe(1);
+    expect(await d.existencia(empresa, harina.articulo)).toBe("10000.0000");
+    expect(await d.existencia(empresa, queso.articulo)).toBe("5000.0000");
   });
 
   it("CUANDO otra empresa mira o intenta mover ese stock ENTONCES no ve nada y su intento se rechaza", async () => {
