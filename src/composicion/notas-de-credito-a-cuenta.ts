@@ -6,7 +6,7 @@ import { ARS } from "../primitivas/dinero/moneda";
 import { empresaId as aEmpresaId, type EmpresaId } from "../primitivas/identificadores/marca";
 import { err, ok } from "../primitivas/resultado/resultado";
 import type { ManejadorDeTrabajo } from "../puertos/cola-de-trabajos";
-import type { Conexiones } from "./conexiones";
+import type { Conexiones, TxDeApp } from "./conexiones";
 import { contextoDeTrabajoDeUnaPersona } from "./contextos";
 import { tipoDeFalla } from "./tipo-de-falla";
 
@@ -30,6 +30,60 @@ export const NOTAS_POR_EMPRESA_Y_PASADA = 25;
 export const claveDelTrabajoDeNota = (comprobante: string): string =>
   `cuenta_corriente.aplicar_nota:${comprobante}`;
 
+/** Cuántas notas se piden por página y cuántas páginas como máximo por empresa y pasada (2000 notas): un tope para que una empresa no acapare la pasada. */
+export const NOTAS_POR_PAGINA = 100;
+export const PAGINAS_MAXIMAS_POR_PASADA = 20;
+
+/** Lo que el barrido necesita de la transacción de una empresa. */
+export type TxDelBarridoDeNotas = Pick<
+  TxDeApp,
+  "lecturasDeNotasDeCredito" | "notasAplicadas" | "trabajos"
+>;
+
+/**
+ * El barrido de UNA empresa: recorre las notas AUTORIZADAS desde el corte, de a páginas con cursor `(creado_en, id)`, y encola una por cada nota SIN marca (hasta `NOTAS_POR_EMPRESA_Y_PASADA` nuevas). Pagina en vez de
+ * mirar una sola ventana: si las notas más viejas ya están marcadas, o quedaron FALLIDAS sin marca (actor sin acceso, datos inválidos: nunca se marcan y se reintentan cada pasada sin encolarse de nuevo, la clave ya existe), no
+ * tapan a las nuevas. Solo cuentan para el tope las que se encolan de verdad. Devuelve cuántas encoló.
+ */
+export async function barrerLasNotasDeUnaEmpresa(
+  tx: TxDelBarridoDeNotas,
+  empresa: EmpresaId,
+): Promise<number> {
+  let nuevas = 0;
+  let cursor: string | null = null;
+  for (
+    let pagina = 0;
+    pagina < PAGINAS_MAXIMAS_POR_PASADA && nuevas < NOTAS_POR_EMPRESA_Y_PASADA;
+    pagina += 1
+  ) {
+    const notas = await tx.lecturasDeNotasDeCredito.autorizadasDesde(
+      empresa,
+      CORTE_DE_NOTAS_DE_CREDITO,
+      NOTAS_POR_PAGINA,
+      cursor,
+    );
+    if (notas.length === 0) break;
+    const marcadas = await tx.notasAplicadas.yaMarcadas(
+      empresa,
+      notas.map((n) => n.id),
+    );
+    for (const nota of notas) {
+      if (nuevas >= NOTAS_POR_EMPRESA_Y_PASADA) break;
+      if (marcadas.has(nota.id.toLowerCase())) continue;
+      const encolado = await tx.trabajos.encolar({
+        empresaId: empresa,
+        tipo: TRABAJO_APLICAR_NOTA_DE_CREDITO,
+        datos: { comprobanteId: nota.id },
+        claveDeIdempotencia: claveDelTrabajoDeNota(nota.id),
+      });
+      if (encolado === "ENCOLADO") nuevas += 1;
+    }
+    cursor = notas[notas.length - 1]?.cursor ?? null;
+    if (notas.length < NOTAS_POR_PAGINA) break;
+  }
+  return nuevas;
+}
+
 /** Encola la aplicación de las notas AUTORIZADAS sin marca de esas empresas. Falla (al final) si alguna empresa falló, sin datos de ninguna. */
 export async function encolarNotasDeCredito(
   conexiones: Conexiones,
@@ -42,27 +96,9 @@ export async function encolarNotasDeCredito(
     try {
       const r = await conexiones
         .transaccionesDeApp()
-        .ejecutar({ contexto: contextoDeSistema(empresa, ahora) }, async (tx) => {
-          const ids = await tx.lecturasDeNotasDeCredito.autorizadasDesde(
-            empresa,
-            CORTE_DE_NOTAS_DE_CREDITO,
-            NOTAS_POR_EMPRESA_Y_PASADA * 4,
-          );
-          const marcadas = await tx.notasAplicadas.yaMarcadas(empresa, ids);
-          let nuevas = 0;
-          for (const id of ids
-            .filter((i) => !marcadas.has(i.toLowerCase()))
-            .slice(0, NOTAS_POR_EMPRESA_Y_PASADA)) {
-            const encolado = await tx.trabajos.encolar({
-              empresaId: empresa,
-              tipo: TRABAJO_APLICAR_NOTA_DE_CREDITO,
-              datos: { comprobanteId: id },
-              claveDeIdempotencia: claveDelTrabajoDeNota(id),
-            });
-            if (encolado === "ENCOLADO") nuevas += 1;
-          }
-          return ok(nuevas);
-        });
+        .ejecutar({ contexto: contextoDeSistema(empresa, ahora) }, async (tx) =>
+          ok(await barrerLasNotasDeUnaEmpresa(tx, empresa)),
+        );
       if (r.ok) encoladas += r.valor;
       else fallas.push(r.error.tipo);
     } catch (error) {

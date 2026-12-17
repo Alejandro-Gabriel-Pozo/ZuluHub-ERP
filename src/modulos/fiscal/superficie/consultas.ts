@@ -46,6 +46,7 @@ export {
 export {
   crearLecturasDeNotasDeCredito,
   type LecturasDeNotasDeCredito,
+  type NotaAutorizada,
   type NotaDeCreditoParaAplicar,
 } from "../persistencia/lecturas-de-notas-de-credito";
 export { facturacionDeComprobantes } from "../persistencia/facturacion-de-comprobantes";
