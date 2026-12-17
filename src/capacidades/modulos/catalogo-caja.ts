@@ -42,6 +42,7 @@ export const MODULO_DE_CAJA = {
     "declaraciones_de_total.registrar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "salidas_de_dinero.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
     "devoluciones.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "devoluciones.registrar_sin_nota_de_credito": { capacidad: null, efecto: "CREA_AMPLIA" },
     "ingresos_de_dinero.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
   },
 } as const;

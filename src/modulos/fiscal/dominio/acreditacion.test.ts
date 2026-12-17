@@ -10,6 +10,7 @@ import {
   acreditacionDe,
   acreditadoPor,
   etiquetaDeAcreditacion,
+  facturacionDeFacturas,
   motivoDeNoVigencia,
   type NotaParaAcreditar,
 } from "./acreditacion";
@@ -273,5 +274,89 @@ describe("si un comprobante sigue valiendo (D-F-1)", () => {
       "ACREDITADO_TOTAL",
       "DE_OTRO_AMBIENTE",
     ]);
+  });
+});
+
+describe("facturacionDeFacturas (C2: ¿el ticket está facturado y cuánto tiene acreditado en firme?)", () => {
+  const factura = (
+    total: string,
+    notas: NotaParaAcreditar[] = [],
+    estado: EstadoDeComprobanteArca = "AUTORIZADO",
+    ambiente: Ambiente = "PRODUCCION",
+  ) => ({
+    tipo: "FACTURA_B" as const,
+    estado,
+    total: importe(total),
+    ambiente,
+    ambienteDelPuntoDeVenta: "PRODUCCION" as Ambiente,
+    notas,
+  });
+  const f = (...facturas: ReturnType<typeof factura>[]) => {
+    const r = facturacionDeFacturas(facturas, ARS);
+    return { facturado: r.facturado, acreditado: importeATexto(r.acreditadoFirme) };
+  };
+
+  it("sin facturas: no está facturado y no hay acreditado", () => {
+    expect(f()).toEqual({ facturado: false, acreditado: "0.00" });
+  });
+
+  it("una factura autorizada sin notas: facturado, acreditado cero", () => {
+    expect(f(factura("1000.00"))).toEqual({ facturado: true, acreditado: "0.00" });
+  });
+
+  it("solo cuentan las notas AUTORIZADAS: una pendiente, en validación, incierta, en conflicto o rechazada no alcanza", () => {
+    const notas = [
+      nota("100.00", "AUTORIZADO"),
+      nota("200.00", "PENDIENTE"),
+      nota("300.00", "EN_VALIDACION"),
+      nota("400.00", "INCIERTO"),
+      nota("500.00", "CONFLICTO"),
+      nota("600.00", "RECHAZADO"),
+      nota("700.00", "DESCARTADO"),
+    ];
+    expect(f(factura("5000.00", notas))).toEqual({ facturado: true, acreditado: "100.00" });
+  });
+
+  it("una nota de débito que cita la factura no acredita nada", () => {
+    expect(f(factura("1000.00", [nota("300.00", "AUTORIZADO", "NOTA_DEBITO_B")]))).toEqual({
+      facturado: true,
+      acreditado: "0.00",
+    });
+  });
+
+  it("una factura acreditada por completo SIGUE siendo facturada (su plata se devuelve con sus notas)", () => {
+    expect(f(factura("1000.00", [nota("1000.00")]))).toEqual({
+      facturado: true,
+      acreditado: "1000.00",
+    });
+  });
+
+  it("una factura descartada, rechazada o de otro ambiente NO cuenta como facturada ni suma sus notas", () => {
+    expect(f(factura("1000.00", [nota("1000.00")], "DESCARTADO"))).toEqual({
+      facturado: false,
+      acreditado: "0.00",
+    });
+    expect(f(factura("1000.00", [nota("1000.00")], "RECHAZADO"))).toEqual({
+      facturado: false,
+      acreditado: "0.00",
+    });
+    expect(f(factura("1000.00", [nota("1000.00")], "AUTORIZADO", "HOMOLOGACION"))).toEqual({
+      facturado: false,
+      acreditado: "0.00",
+    });
+  });
+
+  it("una factura pendiente de ARCA ya cuenta como facturada (falla cerrado: pide la nota)", () => {
+    expect(f(factura("1000.00", [], "PENDIENTE"))).toEqual({ facturado: true, acreditado: "0.00" });
+  });
+
+  it("una factura reemitida: suma lo acreditado de las dos y solo las vigentes para el «facturado»", () => {
+    expect(
+      f(
+        factura("1000.00", [nota("1000.00")]),
+        factura("1000.00", [nota("250.50")]),
+        factura("900.00", [nota("900.00")], "DESCARTADO"),
+      ),
+    ).toEqual({ facturado: true, acreditado: "1250.50" });
   });
 });
