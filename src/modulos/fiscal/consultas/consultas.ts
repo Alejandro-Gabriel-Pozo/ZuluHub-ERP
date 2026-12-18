@@ -5,6 +5,7 @@ import { armarDiscriminaIvaAlEmitir } from "./discrimina-iva-al-emitir";
 import { armarEstadoDeCertificados } from "./estado-de-certificados";
 import { armarEstadoDeLaConfiguracionFiscal } from "./estado-de-la-configuracion-fiscal";
 import { armarListarComprobantes } from "./listar-comprobantes";
+import { armarListarComprobantesDeUnCliente } from "./listar-comprobantes-de-un-cliente";
 import { armarModeloDeImpresion } from "./modelo-de-impresion";
 import { armarListarPuntosDeVentaDeLaSucursal } from "./puntos-de-venta-de-la-sucursal";
 import { armarPuntosDeVentaDelEmisor } from "./puntos-de-venta-del-emisor";
@@ -21,6 +22,7 @@ import { armarVigenciaDeComprobantes } from "./vigencia-de-comprobantes";
 export function crearConsultasDeFacturacion(dependencias: DependenciasDeConsultasDeFacturacion) {
   return {
     listarComprobantes: armarListarComprobantes(dependencias),
+    listarComprobantesDeUnCliente: armarListarComprobantesDeUnCliente(dependencias),
     listarPuntosDeVentaDeLaSucursal: armarListarPuntosDeVentaDeLaSucursal(dependencias),
     discriminaIvaAlEmitir: armarDiscriminaIvaAlEmitir(dependencias),
     listarPuntosDeVentaParaEmitir: armarListarPuntosDeVentaParaEmitir(dependencias),

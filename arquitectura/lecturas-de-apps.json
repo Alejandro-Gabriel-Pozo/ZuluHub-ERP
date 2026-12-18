@@ -78,6 +78,11 @@
     "apps/plataforma/pantallas/*",
     "apps/plataforma/logica/*"
   ],
+  "test/web/ficha-de-comprobantes-de-un-cliente.test.ts": [
+    "apps/web/app/s/app/(operacion)/clientes/*/page.tsx",
+    "apps/web/app/s/app/(operacion)/facturacion/comprobantes/por-cliente/page.tsx",
+    "apps/web/ui/plantillas/facturacion/modelo-de-comprobantes-de-un-cliente.ts"
+  ],
   "test/web/ficha-de-editor-del-plano.test.ts": [
     "apps/web/app/s/app/(operacion)/salon/plano/page.tsx",
     "apps/web/ui/plantillas/salon/*"

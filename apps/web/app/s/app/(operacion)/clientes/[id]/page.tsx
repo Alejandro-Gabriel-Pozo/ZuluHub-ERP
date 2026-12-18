@@ -5,9 +5,11 @@ import {
   nuevaClaveDeParte,
 } from "../../../../../../servidor/directorio";
 import { accionesDelDirectorio } from "../../../../../../servidor/ofertas-de-clientes";
+import { puedeVerComprobantes } from "../../../../../../servidor/ofertas-de-facturacion";
 import { texto } from "../../../../../../../../src/capacidades/vocabulario/vocabulario";
 import { MOTIVOS_DE_ANONIMIZACION } from "../../../../../../../../src/modulos/clientes/publico";
 import { EnlaceDeAccion } from "../../../../../../ui/componentes/EnlaceDeAccion";
+import { direccionDeLosComprobantesDeUnCliente } from "../../../../../../ui/plantillas/facturacion/modelo-de-comprobantes-de-un-cliente";
 import { rutaDeLaFichaDelProveedor } from "../../../../../../ui/plantillas/compras/proveedor/modelo-de-ficha-de-proveedor";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { FormularioDeParte } from "../../../../../../ui/plantillas/clientes/FormularioDeParte.cliente";
@@ -45,9 +47,20 @@ export default async function PaginaDeLaParte({ params }: PropsDePagina) {
         return conTitulo(textos.hechaTitulo, <VistaDePersonaAnonimizada textos={textos} />);
       }
       const acciones = await accionesDelDirectorio(contexto);
+      // Los comprobantes de un cliente: solo para quien puede mirar comprobantes (la consulta lo vuelve a exigir) y solo si la parte es cliente.
+      const verComprobantes =
+        ficha.roles.includes("CUSTOMER") && (await puedeVerComprobantes(contexto));
       return conTitulo(
         nombreDeLaFicha(ficha),
         <>
+          {verComprobantes ? (
+            <EnlaceDeAccion
+              href={direccionDeLosComprobantesDeUnCliente(ficha.id, null)}
+              variante="secundaria"
+            >
+              {texto({}, "fiscal.pantalla.listado_titulo")}
+            </EnlaceDeAccion>
+          ) : null}
           {ficha.roles.includes("PROVEEDOR") ? (
             <EnlaceDeAccion href={rutaDeLaFichaDelProveedor(ficha.id)} variante="secundaria">
               {texto({}, "compras.ficha.facturas_y_notas")}

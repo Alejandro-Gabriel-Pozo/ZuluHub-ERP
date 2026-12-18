@@ -5,6 +5,7 @@ import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { abrirElMenu, violacionesDeAccesibilidad, verificarFoco } from "../../pruebas/ayudas";
 import { ArmazonDeOperacion } from "../sesion/ArmazonDeOperacion";
 import { FILTROS_POR_DEFECTO, armarLosFiltros } from "./filtros-del-listado";
+import { armarElListadoDeUnCliente } from "./modelo-de-comprobantes-de-un-cliente";
 import { EleccionDeSucursal } from "./EleccionDeSucursal.cliente";
 import {
   armarElListado,
@@ -437,5 +438,68 @@ describe("listado de comprobantes en escritorio (6C, tabla)", () => {
     await expect
       .element((await abrirElMenu()).getByRole("link", { name: "Comprobantes" }))
       .toHaveAttribute("aria-current", "page");
+  });
+});
+
+describe("el listado de un cliente: sin elegir sucursal y con la sucursal de cada comprobante", () => {
+  const delCliente = () =>
+    props({
+      eleccionDeSucursal: null,
+      filtros: null,
+      listado: armarElListadoDeUnCliente(
+        {
+          items: pagina.items.map((item, i) => ({
+            ...item,
+            sucursal: { nombre: i === 1 ? "Hostería Sur" : "Hostería Norte" },
+          })),
+          siguiente: null,
+        },
+        "0192f3a4-5b6c-7d8e-9f01-aaaaaaaaaaaa",
+      ),
+    });
+
+  it("en escritorio la tabla suma la columna «Sucursal» con la de cada fila, sin filtros ni elección, y accesible", async () => {
+    await ventana(1280);
+    await render(enArmazon(delCliente()));
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+    legibleYTocable();
+    const columnas = [...(tabla() as HTMLElement).querySelectorAll("th")].map(
+      (th) => th.textContent,
+    );
+    expect(columnas).toEqual([
+      "Fecha",
+      "Comprobante",
+      "Sucursal",
+      "Cliente",
+      "Documento",
+      "Punto de venta",
+      "Total",
+      "Estado",
+    ]);
+    const sucursalesDeLasFilas = [...(tabla() as HTMLElement).querySelectorAll("tbody tr")].map(
+      (fila) => fila.querySelectorAll("td")[2]?.textContent,
+    );
+    expect(sucursalesDeLasFilas).toEqual(["Hostería Norte", "Hostería Sur", "Hostería Norte"]);
+    expect(document.querySelector("summary")).toBeNull();
+    expect(document.querySelector("[role=group]")).toBeNull();
+  });
+
+  it("en el celular cada tarjeta lleva la sucursal y nada se corre hacia el costado", async () => {
+    await ventana(390);
+    await render(enArmazon(delCliente()));
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+    legibleYTocable();
+    const texto = (tarjetas() as HTMLElement).textContent ?? "";
+    expect(texto).toContain("Hostería Norte");
+    expect(texto).toContain("Hostería Sur");
+  });
+
+  it("el listado de una sucursal NO lleva la columna «Sucursal»", async () => {
+    await ventana(1280);
+    await render(enArmazon(props()));
+    const columnas = [...(tabla() as HTMLElement).querySelectorAll("th")].map(
+      (th) => th.textContent,
+    );
+    expect(columnas).not.toContain("Sucursal");
   });
 });
