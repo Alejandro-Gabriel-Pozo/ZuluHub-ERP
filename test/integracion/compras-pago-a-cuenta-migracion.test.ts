@@ -13,7 +13,11 @@ import { claveDeCompra, huellaAlAzar, proveedorDeBase } from "./compras-apoyo";
 import { crearBaseAparte } from "./entorno";
 import { acepta, crearMundo, intentoDelDueno, sinConfirmar, type Mundo } from "./fiscal-apoyo";
 import type { BaseDePruebas } from "./global";
-import { CARPETA_DE_MIGRACIONES, baseConMigraciones } from "./marcas-apoyo";
+import {
+  CARPETA_DE_MIGRACIONES,
+  baseConMigraciones,
+  reversionDePedidosYRespuestas,
+} from "./marcas-apoyo";
 
 /**
  * Migración 0133 (Compras CP-2a): el pago a cuenta, sus medios, sus retenciones y los datos de sus certificados. Contra una base real, con SQL directo del dueño (los disparadores y las restricciones valen aun para él): la suma
@@ -569,15 +573,7 @@ describe.skipIf(base === null)("0133: pago a cuenta y retenciones", () => {
       await c.query("begin");
       try {
         // Los pedidos de pago (0196) apuntan a los adjuntos (0195) y estos a los pagos: se bajan antes.
-        acepta(
-          await intentoDelDueno(
-            c,
-            await readFile(
-              join(CARPETA_DE_MIGRACIONES, "reversiones", "0196_revertir_pedidos_de_pago.sql"),
-              "utf8",
-            ),
-          ),
-        );
+        acepta(await intentoDelDueno(c, await reversionDePedidosYRespuestas()));
         acepta(
           await intentoDelDueno(
             c,

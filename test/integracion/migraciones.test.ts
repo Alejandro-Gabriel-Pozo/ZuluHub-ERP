@@ -198,6 +198,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0203_codigo_en_el_renglon_de_la_factura.sql",
         "0204_medio_de_pago_unico_por_tipo.sql",
         "0205_cobro_con_que_se_pago.sql",
+        "0206_respuestas_de_pedidos.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -377,6 +378,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0203_codigo_en_el_renglon_de_la_factura.sql",
           "0204_medio_de_pago_unico_por_tipo.sql",
           "0205_cobro_con_que_se_pago.sql",
+          "0206_respuestas_de_pedidos.sql",
         ],
       });
     } finally {
@@ -663,6 +665,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0203_codigo_en_el_renglon_de_la_factura.sql",
         "0204_medio_de_pago_unico_por_tipo.sql",
         "0205_cobro_con_que_se_pago.sql",
+        "0206_respuestas_de_pedidos.sql",
       ]);
     } finally {
       await aparte.destruir();

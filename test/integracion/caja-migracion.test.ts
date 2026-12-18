@@ -4,7 +4,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { TRANSICIONES_DE_SESION } from "../../src/modulos/caja/publico";
 import { comoPlataforma, crearBaseAparte } from "./entorno";
-import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { CARPETA_DE_MIGRACIONES, reversionDePedidosYRespuestas } from "./marcas-apoyo";
 import {
   acepta,
   check,
@@ -2423,10 +2423,7 @@ describe.skipIf(base === null)(
             "utf8",
           );
           // Los pedidos de pago (0196) apuntan a los adjuntos (0195): se bajan antes que ellos.
-          const dePedidos = await readFile(
-            join(CARPETA_DE_MIGRACIONES, "reversiones", "0196_revertir_pedidos_de_pago.sql"),
-            "utf8",
-          );
+          const dePedidos = await reversionDePedidosYRespuestas();
           // Los adjuntos de compras (0195) apuntan a los pagos y a las facturas: se bajan antes que el pago a cuenta.
           const deAdjuntos = await readFile(
             join(CARPETA_DE_MIGRACIONES, "reversiones", "0195_revertir_adjuntos_de_compras.sql"),

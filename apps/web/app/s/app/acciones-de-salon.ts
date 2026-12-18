@@ -15,6 +15,7 @@ import {
 } from "../../../servidor/comandas";
 import {
   agregarAlPedidoDeLaMesaDelSalon,
+  agregarPromocionAlPedidoDeLaMesaDelSalon,
   cambiarDeMesaLaCuentaDelSalon,
   corregirLosComensalesDeLaCuentaDelSalon,
   dividirLaCuentaDelSalon,
@@ -45,6 +46,10 @@ export async function corregirComensalesAccion(pedido: unknown): Promise<Respues
 
 export async function agregarAlPedidoAccion(pedido: unknown): Promise<Respuesta<unknown>> {
   return agregarAlPedidoDeLaMesaDelSalon(pedido);
+}
+
+export async function agregarPromocionAlPedidoAccion(pedido: unknown): Promise<Respuesta<unknown>> {
+  return agregarPromocionAlPedidoDeLaMesaDelSalon(pedido);
 }
 
 export async function cambiarNotaAccion(pedido: unknown): Promise<Respuesta<unknown>> {

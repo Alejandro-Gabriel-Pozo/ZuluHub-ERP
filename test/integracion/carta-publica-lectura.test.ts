@@ -396,6 +396,8 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
         // El plan de la empresa de la carta (0050, T6; decisión del dueño del 13/11/2026): módulos, asignaciones, versiones (solo módulos y perillas, sin nombre
         // comercial) y ajustes (sin motivo ni autor). Si esto cambia, que sea a propósito.
         modulo_de_empresa: ordenadas("activo", "empresa_id", "modulo"),
+        // La puerta de las respuestas por correo a un pedido de pago (0206): busca el pedido por el token de su dirección de respuesta, sin contexto de empresa; lee solo por ese valor exacto y solo estas cuatro columnas.
+        pedido_de_pago: ordenadas("anula_a", "empresa_id", "id", "token_de_respuesta"),
         plan_de_tenant: ordenadas("numero", "tenant_id", "version_de_plan_id", "vigente_desde"),
         version_de_plan: ordenadas("id", "modulos", "numero", "perillas", "plan_id"),
         ajuste_de_perilla: ordenadas(
