@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { claseDe } from "../../saldos_de_partes/dominio/clases";
+import { claseDe } from "../../saldos_de_partes/publico";
 import {
   CLASE_DEL_CARGO_DE_FACTURA,
   ORIGEN_DEL_CARGO_DE_FACTURA,
