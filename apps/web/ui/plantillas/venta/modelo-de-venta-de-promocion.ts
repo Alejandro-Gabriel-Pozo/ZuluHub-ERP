@@ -6,9 +6,9 @@
 
 import { normalizarParaBuscar } from "../../../../../src/capacidades/experiencia/vidriera/busqueda";
 
-export type OpcionDeLaPromocion = Readonly<{ id: string; nombre: string }>;
+type OpcionDeLaPromocion = Readonly<{ id: string; nombre: string }>;
 
-export type GrupoDeLaPromocion = Readonly<{
+type GrupoDeLaPromocion = Readonly<{
   id: string;
   nombre: string;
   obligatorio: boolean;
