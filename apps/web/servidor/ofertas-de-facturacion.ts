@@ -29,3 +29,12 @@ export async function puedeEmitirFacturas(contexto: ContextoOperativo): Promise<
   const permisos = await permisosDeLaPersona(contexto);
   return permisos !== null && permisos.acciones.includes("comprobantes.emitir_manual");
 }
+
+/**
+ * ¿La persona puede mirar comprobantes hoy? Depende SOLO de que `permisosDelActor().acciones` incluya `comprobantes.ver`, la acción que exigen el listado y el listado de un cliente. Es lo que
+ * decide si la ficha del cliente ofrece el enlace a sus comprobantes. Si `permisosDelActor` falla, no se ofrece (cierra, no abre). Ocultar no es autorizar: la consulta vuelve a pasar por el guard.
+ */
+export async function puedeVerComprobantes(contexto: ContextoOperativo): Promise<boolean> {
+  const permisos = await permisosDeLaPersona(contexto);
+  return permisos !== null && permisos.acciones.includes("comprobantes.ver");
+}

@@ -127,6 +127,7 @@ const LISTA_BLANCA_DE_FISCAL = {
   casosDeUsoDeCertificados: ["generarPedidoDeCertificado", "cargarCertificado"],
   consultasDeFacturacion: [
     "listarComprobantes",
+    "listarComprobantesDeUnCliente",
     "listarPuntosDeVentaDeLaSucursal",
     "discriminaIvaAlEmitir",
     "listarPuntosDeVentaParaEmitir",

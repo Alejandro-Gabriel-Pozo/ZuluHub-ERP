@@ -12,7 +12,8 @@ import type { EleccionDeSucursalArmada, FilaArmada, ListadoArmado } from "./mode
 export type PropsDePantallaDeListadoDeComprobantes = Readonly<{
   /** Elegir la sucursal; `null` si no hay nada que elegir (D-36). */
   eleccionDeSucursal: EleccionDeSucursalArmada | null;
-  accionDeSucursal: AccionDeFormulario;
+  /** La acción de elegir sucursal; sin ella (el listado de un cliente no elige) no se dibuja la elección. */
+  accionDeSucursal?: AccionDeFormulario;
   /** Los filtros; `null` mientras no hay una sucursal con la que listar. */
   filtros: FiltrosArmados | null;
   /** Lo que se lista; `null` si no se pudo (entonces va `error`). */
@@ -47,6 +48,9 @@ function Tarjetas({ filas }: Readonly<{ filas: readonly FilaArmada[] }>) {
               <span className={estilos["secundario"]}>
                 {fila.comprobante} · {fila.fecha}
               </span>
+              {fila.sucursal === undefined ? null : (
+                <span className={estilos["secundario"]}>{fila.sucursal}</span>
+              )}
             </span>
             <span className={estilos["cifras"]}>
               <span className={estilos["importe"]}>{fila.total}</span>
@@ -69,6 +73,7 @@ function Tabla({ listado }: Readonly<{ listado: ListadoArmado }>) {
           <tr>
             <th scope="col">{c.fecha}</th>
             <th scope="col">{c.comprobante}</th>
+            {c.sucursal === undefined ? null : <th scope="col">{c.sucursal}</th>}
             <th scope="col">{c.cliente}</th>
             <th scope="col">{c.documento}</th>
             <th scope="col">{c.puntoDeVenta}</th>
@@ -87,6 +92,7 @@ function Tabla({ listado }: Readonly<{ listado: ListadoArmado }>) {
                   {fila.comprobante}
                 </a>
               </td>
+              {fila.sucursal === undefined ? null : <td>{fila.sucursal}</td>}
               <td className={estilos["cliente"]}>{fila.cliente}</td>
               <td>{fila.documento}</td>
               <td>{fila.puntoDeVenta}</td>
@@ -130,7 +136,7 @@ export function PantallaDeListadoDeComprobantes({
           <EnlaceDeAccion href={pendientes.href}>{pendientes.texto}</EnlaceDeAccion>
         </div>
       )}
-      {eleccionDeSucursal === null ? null : (
+      {eleccionDeSucursal === null || accionDeSucursal === undefined ? null : (
         // Con nombre («Sucursal»): el grupo de la elección de sucursal se anuncia aparte del formulario de filtros.
         <div className={estilos["sucursal"]} role="group" aria-label={eleccionDeSucursal.rotulo}>
           <EleccionDeSucursal eleccion={eleccionDeSucursal} accion={accionDeSucursal} />

@@ -101,6 +101,7 @@ export function armarWebDeFiscal({
       });
       return {
         listarComprobantes: consultas.listarComprobantes,
+        listarComprobantesDeUnCliente: consultas.listarComprobantesDeUnCliente,
         listarPuntosDeVentaDeLaSucursal: consultas.listarPuntosDeVentaDeLaSucursal,
         discriminaIvaAlEmitir: consultas.discriminaIvaAlEmitir,
         listarPuntosDeVentaParaEmitir: consultas.listarPuntosDeVentaParaEmitir,
