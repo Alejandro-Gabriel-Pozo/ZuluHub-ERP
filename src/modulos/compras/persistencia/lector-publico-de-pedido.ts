@@ -19,7 +19,7 @@ export interface LecturaPublicaDePedidos {
   porToken(token: string): Promise<Readonly<{ empresaId: string; pedidoId: string }> | null>;
 }
 
-const FORMA_DEL_TOKEN = /^[0-9a-f]{32}$/;
+const FORMA_DEL_TOKEN = /^[0-9a-f]{32}$/; // fuente-unica: ajeno — 128 bits en hexadecimal: la forma del token de respuesta de 0196
 
 export function crearLecturaPublicaDePedidos(db: {
   withTables<T extends object>(): Kysely<T & PublicoDePedidoDb>;

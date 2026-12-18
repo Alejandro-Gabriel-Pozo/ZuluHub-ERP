@@ -30,6 +30,7 @@ describe("el token de la dirección de respuesta", () => {
       `${TOKEN}@${DOMINIO}`,
       `p-${TOKEN}@@${DOMINIO}`,
       `p-${TOKEN}@x@${DOMINIO}`,
+      `p-${TOKEN}@${DOMINIO}@${DOMINIO}`,
       `@${DOMINIO}`,
       `p-${TOKEN}`,
       "",
@@ -72,6 +73,7 @@ describe("el remitente", () => {
     for (const cabecera of [
       "",
       "sin-arroba",
+      "Nombre <admin@hotel.test> extra",
       "<>",
       "Nombre <sin-arroba>",
       "ñandú@hotel.test",
@@ -110,6 +112,9 @@ describe("el cuerpo", () => {
     expect(cuerpoRecibido("Hola\r\nse paga\ry\tcon ñ 日本語 🙂")).toBe(
       "Hola\nse paga\ny\tcon ñ 日本語 🙂",
     );
+    // Los bordes de lo permitido: el espacio y la tilde (ASCII imprimible), el primer carácter no ASCII permitido y el último control.
+    expect(cuerpoRecibido("a b~c\u00a0d")).toBe("a b~c\u00a0d");
+    expect(cuerpoRecibido("x\u001fy\u007fz\u009fw")).toBe("xyzw");
     expect(cuerpoRecibido("campana\u0007 nulo\u0000 esc\u001b[0m c1\u0085 fin")).toBe(
       "campana nulo esc[0m c1 fin",
     );
