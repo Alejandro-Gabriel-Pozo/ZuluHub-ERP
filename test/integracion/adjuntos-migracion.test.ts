@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { comprobanteDeBase, proveedorDeBase } from "./compras-apoyo";
 import { crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo, denegado, type Mundo } from "./fiscal-apoyo";
-import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { CARPETA_DE_MIGRACIONES, reversionDePedidosYRespuestas } from "./marcas-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 
 /**
@@ -435,12 +435,7 @@ describe.skipIf(base === null)("migración 0195: adjuntos de Compras (SQL direct
         const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
         // Los pedidos de pago (0196) apuntan a los adjuntos: se bajan antes.
-        await c.query(
-          await readFile(
-            join(CARPETA_DE_MIGRACIONES, "reversiones/0196_revertir_pedidos_de_pago.sql"),
-            "utf8",
-          ),
-        );
+        await c.query(await reversionDePedidosYRespuestas());
         await c.query(reversion);
         expect(await foto(c)).toBe("[[],[]]");
         expect(

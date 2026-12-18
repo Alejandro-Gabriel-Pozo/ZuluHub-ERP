@@ -459,6 +459,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
         "nombre": "textosDePromocion"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/venta/textos-de-venta-de-promocion.ts",
+        "nombre": "textosDeVentaDePromocion"
       }
     ],
     "fuente": {
@@ -563,6 +568,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
         "nombre": "textosDePromocion"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/venta/textos-de-venta-de-promocion.ts",
+        "nombre": "textosDeVentaDePromocion"
       }
     ],
     "fuente": {

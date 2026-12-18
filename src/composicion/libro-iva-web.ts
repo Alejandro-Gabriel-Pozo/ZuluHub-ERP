@@ -24,6 +24,7 @@ import {
   textoDeLaClase,
   tituloDelLibroIva,
 } from "./libro-iva-textos";
+import { diaCivilEnArgentina } from "../primitivas/tiempo/instante-en-argentina";
 import type { Web } from "./web";
 
 /**
@@ -147,7 +148,7 @@ export function exportarElLibroIva(
       nombre: nombreDelArchivoDelLibroIva(
         libro.desde,
         libro.hasta,
-        new Date(contexto.ahora.getTime() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10),
+        diaCivilEnArgentina(contexto.ahora),
       ),
       contenido,
     }),

@@ -46,6 +46,12 @@ const NOTA_APROBADA = {
   donde:
     "Pedernal-docs 11-especificaciones/briefs/salon/SAL-G-notas-libres.md §6 (textos) y la maqueta de notas libres (artifact VSXpunZMWoh9obTmpPxKmE)",
 } as const;
+const PROMOCION_APROBADA = {
+  decidio:
+    "el dueño (textos ya aprobados y en uso: «Promociones», DEC-CAT-056, y «Elige uno», DEC-CAT-061), reutilizados sin cambios en la venta de una promoción (E8-T10, PR-E1b)",
+  donde:
+    "Pedernal-docs 10-ux-ui, maqueta «Promociones: lista, guardado, errores y lugar a elegir» y arquitectura/decisiones/registro/DEC-CAT-056.json y DEC-CAT-061.json",
+} as const;
 const USO_DE_IMPRIMIR = "BotonDeImprimir.cliente.tsx";
 const USO_DEL_MODELO = "modelo-de-la-mesa.ts (ficha de la mesa)";
 const USO_DE_LA_PANTALLA = "PantallaDeLaMesa.cliente.tsx";
@@ -56,6 +62,9 @@ export const FICHA_DE_LA_MESA = {
     "apps/web/app/s/app/acciones-de-salon.ts",
     "apps/web/ui/plantillas/salon/PantallaDeLaMesa.cliente.tsx",
     "apps/web/ui/plantillas/salon/CatalogoDeLaMesa.cliente.tsx",
+    "apps/web/ui/plantillas/salon/useAgregarPromocion.cliente.tsx",
+    "apps/web/ui/plantillas/venta/HojaDePromocion.cliente.tsx",
+    "apps/web/ui/plantillas/venta/SeccionDePromociones.cliente.tsx",
     "apps/web/ui/plantillas/salon/modelo-de-la-mesa.ts",
     "apps/web/ui/plantillas/salon/PlatoDeLaMesa.cliente.tsx",
     "apps/web/ui/plantillas/salon/useCocinaDeLaMesa.cliente.tsx",
@@ -235,6 +244,18 @@ export const FICHA_DE_LA_MESA = {
         donde:
           "Pedernal-docs 10-ux-ui, maqueta salon.html (`salon.html:361`) y 11-especificaciones/briefs/salon/SAL-D-cobro-de-mesa.md §3 (S8)",
       },
+    },
+    "catalogo.promocion.menu": {
+      usos: [
+        "SeccionDePromociones.cliente.tsx (el título de la sección, por `textosDeVentaDePromocion`)",
+      ],
+      fuente: PROMOCION_APROBADA,
+    },
+    "catalogo.promocion.elige_uno": {
+      usos: [
+        "HojaDePromocion.cliente.tsx (el nombre de un lugar a elegir, por `textosDeVentaDePromocion`)",
+      ],
+      fuente: PROMOCION_APROBADA,
     },
     "ventas.venta.agregar": {
       usos: [

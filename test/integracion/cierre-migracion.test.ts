@@ -10,7 +10,7 @@ import {
 } from "../../src/modulos/cierre/publico";
 import { crearBaseAparte } from "./entorno";
 import { check, conAppDe, crearMundo, denegado, filas, acepta, type Mundo } from "./fiscal-apoyo";
-import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { CARPETA_DE_MIGRACIONES, reversionDePedidosYRespuestas } from "./marcas-apoyo";
 import type { SesionDePrueba } from "./sesiones";
 
 /**
@@ -688,10 +688,7 @@ describe.skipIf(base === null)("migración 0026: el cierre del día", () => {
           "utf8",
         );
         // Los pedidos de pago (0196) apuntan a los adjuntos (0195): se bajan antes que ellos.
-        const dePedidos = await readFile(
-          join(CARPETA_DE_MIGRACIONES, "reversiones", "0196_revertir_pedidos_de_pago.sql"),
-          "utf8",
-        );
+        const dePedidos = await reversionDePedidosYRespuestas();
         // Los adjuntos de compras (0195) apuntan a los pagos y a las facturas: se bajan antes que el pago a cuenta.
         const deAdjuntos = await readFile(
           join(CARPETA_DE_MIGRACIONES, "reversiones", "0195_revertir_adjuntos_de_compras.sql"),

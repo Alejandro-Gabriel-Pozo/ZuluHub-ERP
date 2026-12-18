@@ -1425,7 +1425,9 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             f !== "0198_clase_nota_de_credito_de_venta.sql" &&
             f !== "0199_nota_de_credito_aplicada_a_cuenta.sql" &&
             // 0196 (pedidos de pago) cuelga de 0195 y de los pagos a proveedor.
-            f !== "0196_pedidos_de_pago.sql"
+            f !== "0196_pedidos_de_pago.sql" &&
+            // 0206 (respuestas a pedidos de pago) cuelga de 0196.
+            f !== "0206_respuestas_de_pedidos.sql"
           )
             await cp(join(CARPETA_DE_MIGRACIONES, f), join(carpeta, f));
         }

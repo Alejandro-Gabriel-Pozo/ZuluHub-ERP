@@ -3,9 +3,15 @@
  * proyecto, como `ZONA_DE_ARGENTINA`), así que alcanza con restar tres horas y rotular el desfase. Es para los archivos que salen del sistema (Excel), donde el instante
  * tiene que leerse igual en cualquier computadora. Sin reloj: el instante lo da quien llama. Un instante inválido lanza `RangeError` (lo hace `toISOString`).
  */
-const TRES_HORAS_EN_MS = 3 * 60 * 60 * 1000;
+/** El desfase de Argentina respecto de UTC en milisegundos (UTC-3 todo el año). Una sola definición: nadie más escribe `3 * 60 * 60 * 1000`. */
+export const DESFASE_DE_ARGENTINA_EN_MS = 3 * 60 * 60 * 1000;
 
 export function instanteIsoEnArgentina(instante: Date): string {
   const t = instante.getTime();
-  return `${new Date(t - TRES_HORAS_EN_MS).toISOString().slice(0, 19)}-03:00`;
+  return `${new Date(t - DESFASE_DE_ARGENTINA_EN_MS).toISOString().slice(0, 19)}-03:00`;
+}
+
+/** El día civil de Argentina de un instante, `AAAA-MM-DD` (el de las 23:30 de Argentina es el suyo, no el siguiente en UTC). Un instante inválido lanza `RangeError`. */
+export function diaCivilEnArgentina(instante: Date): string {
+  return new Date(instante.getTime() - DESFASE_DE_ARGENTINA_EN_MS).toISOString().slice(0, 10);
 }

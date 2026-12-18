@@ -1,0 +1,7 @@
+{
+  "grupo": "web (venta de una promoción: modelo de la hoja)",
+  "archivos": "apps/web/ui/plantillas/venta/modelo-de-venta-de-promocion.ts",
+  "minutos": 1,
+  "pruebas": "test/web/modelo-de-venta-de-promocion.test.ts",
+  "nivel": "CRITICO"
+}

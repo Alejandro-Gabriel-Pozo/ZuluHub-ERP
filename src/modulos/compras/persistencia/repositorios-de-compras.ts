@@ -31,6 +31,10 @@ import { crearRepositorioDeAdjuntos, type RepositorioDeAdjuntos } from "./reposi
 import { crearRepositorioDePedidos, type RepositorioDePedidos } from "./repositorio-de-pedidos";
 import { crearRepositorioDeRastro, type RepositorioDeRastro } from "./repositorio-de-rastro";
 import {
+  crearRepositorioDeRespuestas,
+  type RepositorioDeRespuestas,
+} from "./repositorio-de-respuestas";
+import {
   crearRepositorioDeReintegros,
   type RepositorioDeReintegros,
 } from "./repositorio-de-reintegros";
@@ -131,6 +135,8 @@ export type RepositoriosDeCompras = Readonly<{
   pedidosDePago: RepositorioDePedidos;
   /** Lecturas del rastro de una factura (pedidos con sus correos y actos de conciliación con su persona): solo lectura. */
   rastroDeCompras: RepositorioDeRastro;
+  /** Las respuestas por correo a un pedido de pago (0206): de solo inserción, idempotentes por el id del correo. */
+  respuestasDePedido: RepositorioDeRespuestas;
   reintegrosDeProveedor: RepositorioDeReintegros;
   retencionesDePago: RepositorioDeRetenciones;
   correccionesDeCompra: RepositorioDeCorrecciones;
@@ -174,6 +180,7 @@ export function crearRepositoriosDeCompras(db: {
     adjuntosDeCompras: crearRepositorioDeAdjuntos(conexion),
     pedidosDePago: crearRepositorioDePedidos(conexion),
     rastroDeCompras: crearRepositorioDeRastro(conexion),
+    respuestasDePedido: crearRepositorioDeRespuestas(conexion),
     reintegrosDeProveedor: crearRepositorioDeReintegros(conexion),
     retencionesDePago: crearRepositorioDeRetenciones(conexion),
     correccionesDeCompra: crearRepositorioDeCorrecciones(conexion),

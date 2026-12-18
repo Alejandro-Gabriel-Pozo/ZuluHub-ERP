@@ -19,7 +19,10 @@ import {
   numeroDeCorreccion,
   unidadDelRenglon,
 } from "../casos-de-uso/calculo";
-import { cotizarVentaRapida } from "../casos-de-uso/cotizar-venta-rapida";
+import {
+  cotizarVentaRapida,
+  type EntradaDeCotizarVentaRapida,
+} from "../casos-de-uso/cotizar-venta-rapida";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import type { CursorDePendientes } from "../persistencia/repositorio-de-lecturas";
 import type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./contrato";
@@ -54,6 +57,7 @@ export type ErrorDeConsultaDeVentas =
   | ErrorDeFichaDelTicketDelDia
   | ErrorDeDocumentoDelTicket
   | "IDENTIFICADOR_INVALIDO"
+  | "ENTRADA_INVALIDA"
   | "FECHA_INVALIDA"
   | "CANTIDAD_INVALIDA"
   | "PRODUCTO_SIN_PRECIO"
@@ -80,17 +84,7 @@ export type EntradaDePendientes = Readonly<{
   despuesDe?: CursorDePendientes | undefined;
   limite?: number | undefined;
 }>;
-export type EntradaDeCotizarVentaRapida = Readonly<{
-  sucursalId: string;
-  lineas: readonly Readonly<{
-    productoId: string;
-    varianteId?: string | undefined;
-    opcionIds: readonly string[];
-    cantidad: string;
-    /** Solo para un producto en precio abierto (decisión 179). */
-    precioAbierto?: string | undefined;
-  }>[];
-}>;
+export type { EntradaDeCotizarVentaRapida };
 
 type Previo = Readonly<{ alcance: "TODAS" | readonly SucursalId[] }>;
 
