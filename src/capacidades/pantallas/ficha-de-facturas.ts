@@ -196,6 +196,10 @@ export const FICHA_DE_FACTURAS = {
     ERROR: "compras.error.sin_permiso",
   },
   textos: {
+    "compras.factura.cargada_por": {
+      usos: [`${USO}textos-del-historial.ts`, "fila de quién cargó la factura, en el historial"],
+      fuente: DEL_HISTORIAL,
+    },
     "compras.orden.pedido": {
       usos: [
         `${USO}textos-del-historial.ts`,

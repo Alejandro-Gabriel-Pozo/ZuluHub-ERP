@@ -9,6 +9,7 @@ const TEXTOS: TextosDelHistorial = {
   conciliaciones: "Conciliaciones",
   facturaAnulada: "Anulada",
   anulado: "Anulado",
+  cargadaPor: "Cargada por",
   quienYCuando: (persona, cuando) => `${persona} · ${cuando}`,
 };
 const hecho = (
@@ -35,6 +36,7 @@ describe("el historial de la factura", () => {
           hecho("CONCILIACION", null),
           hecho("CONCILIACION_ANULADA", null),
           hecho("CORRECCION", "c@h.test"),
+          hecho("FACTURA_CARGADA", "d@h.test"),
         ],
       },
       TEXTOS,
@@ -48,6 +50,7 @@ describe("el historial de la factura", () => {
       "Conciliaciones",
       "Conciliaciones · Anulado",
       "Corrección",
+      "Cargada por",
     ]);
     expect(filas.map((f) => f.detalle)).toEqual([
       "a@h.test · 17/12/2026 12:30",
@@ -58,6 +61,7 @@ describe("el historial de la factura", () => {
       "17/12/2026 12:30",
       "17/12/2026 12:30",
       "c@h.test · 17/12/2026 12:30",
+      "d@h.test · 17/12/2026 12:30",
     ]);
     expect(new Set(filas.map((f) => f.clave)).size).toBe(filas.length);
   });

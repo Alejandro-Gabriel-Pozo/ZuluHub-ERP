@@ -9,6 +9,7 @@ import type { TextosDelHistorial } from "./textos-del-historial";
 export type RastroParaLaPantalla = Readonly<{
   hechos: readonly Readonly<{
     tipo:
+      | "FACTURA_CARGADA"
       | "FACTURA_ANULADA"
       | "CORRECCION"
       | "PEDIDO_DE_PAGO"
@@ -32,7 +33,12 @@ export type FilaDelHistorial = Readonly<{ clave: string; hecho: string; detalle:
 type Rotulo = Readonly<{ palabra: "pedido" | "pago" | "conciliaciones"; anulado: boolean }>;
 
 const ROTULOS: Readonly<
-  Partial<Record<RastroParaLaPantalla["hechos"][number]["tipo"], Rotulo | "correccion" | "factura">>
+  Partial<
+    Record<
+      RastroParaLaPantalla["hechos"][number]["tipo"],
+      Rotulo | "correccion" | "factura" | "cargada"
+    >
+  >
 > = {
   PEDIDO_DE_PAGO: { palabra: "pedido", anulado: false },
   PEDIDO_ANULADO: { palabra: "pedido", anulado: true },
@@ -42,6 +48,7 @@ const ROTULOS: Readonly<
   CONCILIACION_ANULADA: { palabra: "conciliaciones", anulado: true },
   CORRECCION: "correccion",
   FACTURA_ANULADA: "factura",
+  FACTURA_CARGADA: "cargada",
 };
 
 export function armarElHistorial(
@@ -52,13 +59,15 @@ export function armarElHistorial(
     const rotulo = ROTULOS[h.tipo];
     if (rotulo === undefined) return [];
     const hecho =
-      rotulo === "correccion"
-        ? textos.correccion
-        : rotulo === "factura"
-          ? textos.facturaAnulada
-          : rotulo.anulado
-            ? `${textos[rotulo.palabra]} · ${textos.anulado}`
-            : textos[rotulo.palabra];
+      rotulo === "cargada"
+        ? textos.cargadaPor
+        : rotulo === "correccion"
+          ? textos.correccion
+          : rotulo === "factura"
+            ? textos.facturaAnulada
+            : rotulo.anulado
+              ? `${textos[rotulo.palabra]} · ${textos.anulado}`
+              : textos[rotulo.palabra];
     const cuando = fechaYHoraParaMostrar(h.cuando);
     return [
       {
