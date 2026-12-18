@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-074",
+  "fecha": "2026-12-18",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Vender una promoción en la mesa reutiliza los textos aprobados «Promociones» (DEC-CAT-056) y «Elige uno» (DEC-CAT-061) sin cambiarlos; solo suma su uso.",
+  "que_cambia": "Sin texto nuevo, sin migración, sin dinero ni permisos nuevos. Los dos textos pasan a usarse también en la sección y en la hoja de venta de una promoción (salón; el mostrador, después).",
+  "donde": "Padre, 18/12/2026, inventario de textos aceptado por delegación (fila 173): sin textos nuevos, solo reuso; apps/web/ui/plantillas/venta/textos-de-venta-de-promocion.ts"
+}
