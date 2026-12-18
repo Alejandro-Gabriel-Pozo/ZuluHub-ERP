@@ -8,6 +8,7 @@ export { crearCasosDeUsoDeCompras, type CasosDeUsoDeCompras } from "./casos-de-u
 export { crearManejadorDeEnviarPedidoDePago } from "./casos-de-uso/enviar-correo-del-pedido";
 export {
   crearIngestaDeRespuestaDePedido,
+  type DependenciasDeLaIngesta,
   type EntradaDeLaIngesta,
   type ErrorDeLaIngesta,
   type SalidaDeLaIngesta,
@@ -240,3 +241,8 @@ export type {
 export { FORMA_DEL_CURSOR_DE_ORDENES } from "./casos-de-uso/lectura-ordenes";
 export type { CoberturaDeOrden, EstadoDeOrden } from "./dominio/orden-de-compra";
 export type { CodigoDeIngresoDeCaja, IngresoDeCaja } from "./casos-de-uso/ingreso-de-caja";
+export {
+  crearLecturaPublicaDePedidos,
+  type LecturaPublicaDePedidos,
+  type PublicoDePedidoDb,
+} from "./persistencia/lector-publico-de-pedido";

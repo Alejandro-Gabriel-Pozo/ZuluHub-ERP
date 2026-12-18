@@ -15,6 +15,10 @@ import {
   crearLecturaPublicaDeCartas,
   type LecturaPublicaDeCartas,
 } from "../../modulos/catalogo/publico";
+import {
+  crearLecturaPublicaDePedidos,
+  type LecturaPublicaDePedidos,
+} from "../../modulos/compras/publico";
 import { crearLecturaPublicaDeMarcas, type PublicoDb } from "../../modulos/marcas/publico";
 import {
   crearLecturaDeModulosActivados,
@@ -47,7 +51,7 @@ export type TxPublicaDeCarta = Readonly<{
 /** Todo lo que lee la puerta pública: marcas (resolución de host) y cartas. */
 export type TxPublicaCompleta = TxPublica &
   TxPublicaDeCarta &
-  Readonly<{ portales: LecturaPublicaDePortales }>;
+  Readonly<{ portales: LecturaPublicaDePortales; pedidosDePago: LecturaPublicaDePedidos }>;
 
 export const armarTxPublica = (db: Kysely<SinTablas>): TxPublicaCompleta => ({
   marcas: crearLecturaPublicaDeMarcas(db.withTables<PublicoDb>()),
@@ -55,6 +59,7 @@ export const armarTxPublica = (db: Kysely<SinTablas>): TxPublicaCompleta => ({
   planes: crearLecturaDePlanes(db.withTables<PlanesDb>()),
   modulos: crearLecturaDeModulosActivados(db.withTables<PlanesDb>()),
   portales: crearLecturaPublicaDePortales(db),
+  pedidosDePago: crearLecturaPublicaDePedidos(db),
 });
 
 /** Los catálogos con que se decide si el plan deja servir la carta: los reales en producción, los de la prueba en las pruebas. */
