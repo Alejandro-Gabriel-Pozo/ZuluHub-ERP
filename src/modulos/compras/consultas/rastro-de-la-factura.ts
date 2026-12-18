@@ -14,7 +14,6 @@ import {
   type HechoLeido,
   type VistaDelRastro,
 } from "../casos-de-uso/rastro-de-la-factura";
-import { fichaDeFacturaSeparadaDentro } from "../casos-de-uso/lectura-de-factura";
 import { esUuid } from "../persistencia/filas";
 import { type Lector } from "./comun";
 
@@ -50,14 +49,7 @@ export function armarConsultasDelRastro(leer: Lector, d: DependenciasDeConsultas
             { tx, contexto, exigir },
             { tipo: "COMPROBANTE", id: entrada.comprobanteId },
           );
-          if (!acceso.ok) {
-            // La factura de la empresa (recepción separada) no tiene sucursal: la ve quien ya la ve en su pantalla (la misma regla que el detalle: la cargó o recibió lo de ella en su alcance). Cualquier otro caso queda cerrado.
-            const sinSucursal = acceso.error === "SUCURSAL_FUERA_DE_ALCANCE";
-            const ficha = sinSucursal
-              ? await fichaDeFacturaSeparadaDentro(tx, contexto, entrada)
-              : null;
-            if (ficha === null || !ficha.ok || ficha.valor === null) return acceso;
-          }
+          if (!acceso.ok) return acceso;
           const vista: VistaDelRastro = (await exigir(["pedidos_de_pago.ver"])).ok
             ? "COMPLETA"
             : "DEL_EMPLEADO";
