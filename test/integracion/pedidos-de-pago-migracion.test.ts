@@ -716,13 +716,13 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
         const con = await foto(c);
         const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
-        // Las respuestas (0206) apuntan a los pedidos: se bajan antes.
-        await c.query(
-          await readFile(
-            join(CARPETA_DE_MIGRACIONES, "reversiones/0206_revertir_respuestas_de_pedidos.sql"),
-            "utf8",
-          ),
-        );
+        // Las respuestas (0206) y el cierre (0207) apuntan a los pedidos: se bajan antes.
+        for (const posterior of [
+          "reversiones/0207_revertir_cierre_de_pedido.sql",
+          "reversiones/0206_revertir_respuestas_de_pedidos.sql",
+        ]) {
+          await c.query(await readFile(join(CARPETA_DE_MIGRACIONES, posterior), "utf8"));
+        }
         await c.query(reversion);
         expect(await foto(c)).toBe("[[],[]]");
         expect(
