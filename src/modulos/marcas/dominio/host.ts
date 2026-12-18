@@ -1,3 +1,4 @@
+import { LARGO_MAXIMO_DEL_HOST } from "../../../primitivas/contacto/largo-del-host";
 import type { Marca } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 
@@ -6,7 +7,6 @@ export type Host = Marca<string, "Host">;
 
 export type ErrorDeHost = "HOST_INVALIDO";
 
-const LARGO_MAXIMO_DEL_HOST = 253;
 const LARGO_MAXIMO_DE_ETIQUETA = 63;
 const PUERTO_MAXIMO = 65_535;
 

@@ -25,10 +25,46 @@ describe("fuente única: la misma constante en dos archivos", () => {
     expect(cuenta({ "apps/a.ts": DUENA, "apps/b.ts": DUENA })).toEqual({ "apps/b.ts": 1 });
   });
 
-  it("no cuenta el mismo nombre con otro valor (otro dato) ni nombres distintos", () => {
+  it("cuenta el mismo nombre con otro valor (18/12/2026: el motivo 2000 de la pantalla contra el 500 del dominio) salvo que se marque como dato ajeno", () => {
     expect(
-      cuenta({ "src/a.ts": DUENA, "src/b.ts": "export const LARGO_MAXIMO_DEL_NOMBRE = 90;\n" }),
+      cuenta({ "src/a.ts": DUENA, "apps/b.ts": "const LARGO_MAXIMO_DEL_NOMBRE = 90;\n" }),
+    ).toEqual({ "apps/b.ts": 1 });
+    expect(
+      cuenta({
+        "src/a.ts": DUENA,
+        "apps/b.ts":
+          "const LARGO_MAXIMO_DEL_NOMBRE = 90; // fuente-unica: ajeno — es otro dato que el nombre\n",
+      }),
     ).toEqual({});
+  });
+
+  it("cuenta la copia PRIVADA con el mismo valor (el token 512 y el host 253 escritos en cada archivo)", () => {
+    expect(
+      cuenta({
+        "src/a.ts": "const LARGO_MAXIMO_DEL_HOST = 253;\n",
+        "src/b.ts": "const LARGO_MAXIMO_DEL_HOST = 253;\n",
+      }),
+    ).toEqual({ "src/b.ts": 1 });
+    expect(
+      cuenta({
+        "src/a.ts": "const LARGO_MAXIMO_DEL_TOKEN = 512;\n",
+        "apps/b.ts": "const LARGO_MAXIMO_DEL_TOKEN = 512;\n",
+        "apps/c.ts": "const LARGO_MAXIMO_DEL_TOKEN = 512;\n",
+      }),
+    ).toEqual({ "apps/b.ts": 1, "apps/c.ts": 1 });
+  });
+
+  it("la dueña es la exportada de una primitiva y las privadas de otro lado cuentan; una constante de un solo archivo no cuenta", () => {
+    expect(
+      cuenta({
+        "src/primitivas/x/host.ts": "export const LARGO_MAXIMO_DEL_HOST = 253;\n",
+        "src/modulos/m/h.ts": "const LARGO_MAXIMO_DEL_HOST = 253;\n",
+      }),
+    ).toEqual({ "src/modulos/m/h.ts": 1 });
+    expect(cuenta({ "src/a.ts": "const LARGO_MAXIMO_SOLA = 253;\n" })).toEqual({});
+  });
+
+  it("no cuenta nombres distintos", () => {
     expect(
       cuenta({ "src/a.ts": DUENA, "src/b.ts": "export const LARGO_MAXIMO_DEL_TEXTO = 80;\n" }),
     ).toEqual({});

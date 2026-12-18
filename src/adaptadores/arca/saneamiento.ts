@@ -53,7 +53,7 @@ export function sanearTexto(texto: string): string {
 }
 
 /** Lo máximo que se deja pasar de un texto de ARCA (`Msg` es de hasta 255 caracteres, WSFE v4.8). */
-export const LARGO_MAXIMO_DE_TEXTO = 500;
+export const LARGO_MAXIMO_DE_TEXTO = 500; // fuente-unica: ajeno — es el tope de un texto que devuelve ARCA, no el de un dato nuestro
 
 /** El texto de ARCA listo para guardarse o mostrarse: saneado y acotado. */
 export function textoSeguro(texto: string): string {

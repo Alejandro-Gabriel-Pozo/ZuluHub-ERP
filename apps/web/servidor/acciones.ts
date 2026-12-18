@@ -17,6 +17,7 @@ import {
   iniciarIngresoConGoogle,
 } from "../../../src/composicion/sesion-y-empresa";
 import { marcaComercialId } from "../../../src/primitivas/identificadores/marca";
+import { LARGO_MAXIMO_DEL_TOKEN } from "../../../src/puertos/tokens";
 import {
   COOKIE_DE_EMPRESA,
   COOKIE_DE_INVITACION,
@@ -63,8 +64,6 @@ export async function pedidoDeLaAccion(): Promise<Respuesta<PedidoDeAccion>> {
   }
   return { ok: true, dato: { puerta, encabezados } };
 }
-
-const LARGO_MAXIMO_DEL_TOKEN = 512;
 
 async function empezarIngreso(datos: FormData): Promise<Respuesta<Readonly<{ destino: string }>>> {
   // Fuera del `try`: en un host que no es de la aplicación la puerta responde «no existe» (404), no un fallo.

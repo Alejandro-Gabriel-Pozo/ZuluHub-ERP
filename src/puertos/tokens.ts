@@ -7,6 +7,9 @@ import type { InvitacionId } from "../primitivas/identificadores/marca";
  * El token se DERIVA del id de la invitación con un secreto del servidor: la base guarda solo su
  * hash (sha256 en hexadecimal minúscula) y el mail se arma recalculando el token con `derivar`.
  */
+/** Lo más largo que se acepta de un token de invitación que llega del navegador (enlace, formulario o cookie): una alarma contra basura, no el largo real del token. */
+export const LARGO_MAXIMO_DEL_TOKEN = 512;
+
 export type TokenEmitido = Readonly<{
   invitacionId: InvitacionId;
   token: string;

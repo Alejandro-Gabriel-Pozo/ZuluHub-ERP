@@ -6,6 +6,9 @@ import ts from "typescript";
  * `LARGO_MAXIMO_…`, y el resto la importa. Cuenta, por archivo, los topes de largo escritos dos veces:
  *  1. una constante `LARGO_MAXIMO_…` con el MISMO nombre y el MISMO valor que otra de otro archivo (la copia es la que no está en `src/`
  *     o, entre dos de `src/`, la de ruta posterior);
+ *  1b. (18/12/2026, auditoría de invariantes) el MISMO nombre `LARGO_MAXIMO_…` en dos archivos aunque sea PRIVADA en alguno o aunque tenga OTRO valor:
+ *     la que no es dueña cuenta, salvo que lleve la marca de «valor ajeno» (un dato distinto con un nombre genérico). Caso real: `LARGO_MAXIMO_DEL_TOKEN = 512`
+ *     privada en tres archivos, `LARGO_MAXIMO_DEL_HOST = 253` en dos y `LARGO_MAXIMO_DEL_MOTIVO` 2000 en la pantalla contra 500 en el dominio.
  *  2. un número escrito a mano en un lugar de límite (`.max(N)`, `.min(N)`, `.length(N)`, `.slice(0, N)`, `.substring(0, N)`, `maxLength={N}`
  *     o `maxLength: N`, `.length` comparado con N, una cantidad máxima `{m,N}` de una expresión regular) cuyo valor es el de una constante
  *     `LARGO_MAXIMO_…` de una PRIMITIVA (`src/primitivas/**`, la dueña del largo de un dato) en cualquier archivo, o el de una constante
@@ -43,6 +46,29 @@ export function constantesDeLargo(ruta: string, texto: string): Constante[] {
         ts.isNumericLiteral(d.initializer)
       )
         salida.push({ nombre: d.name.text, valor: Number(d.initializer.text), ruta });
+    }
+  }
+  return salida;
+}
+
+/** Todas las constantes `LARGO_MAXIMO_…` con valor numérico literal del nivel superior de un archivo, exportadas o no, con su línea (0-based). */
+function constantesDeLargoConPrivadas(
+  ruta: string,
+  texto: string,
+): (Constante & { linea: number })[] {
+  const salida: (Constante & { linea: number })[] = [];
+  const f = fuente(ruta, texto);
+  for (const s of f.statements) {
+    if (!ts.isVariableStatement(s)) continue;
+    for (const d of s.declarationList.declarations) {
+      const valor = numero(d.initializer);
+      if (ts.isIdentifier(d.name) && /^LARGO_MAXIMO_/.test(d.name.text) && valor !== undefined)
+        salida.push({
+          nombre: d.name.text,
+          valor,
+          ruta,
+          linea: f.getLineAndCharacterOfPosition(d.getStart(f)).line,
+        });
     }
   }
   return salida;
@@ -201,6 +227,27 @@ export function duplicadosPorArchivo(archivos: ReadonlyMap<string, string>): Map
       grupo[0];
     for (const c of grupo)
       if (c !== duena) {
+        sumar(c.ruta);
+        yaContadas.add(`${c.ruta}:${c.nombre}`);
+      }
+  }
+
+  // 1b. el mismo NOMBRE en dos archivos aunque sea privado o de otro valor (lo marcado «ajeno» es otro dato y no entra al grupo)
+  const porNombre = new Map<string, Constante[]>();
+  for (const ruta of rutas) {
+    const texto = archivos.get(ruta) ?? "";
+    const ajenas = lineasMarcadas(texto);
+    for (const c of constantesDeLargoConPrivadas(ruta, texto))
+      if (!ajenas.has(c.linea)) porNombre.set(c.nombre, [...(porNombre.get(c.nombre) ?? []), c]);
+  }
+  for (const grupo of porNombre.values()) {
+    if (new Set(grupo.map((c) => c.ruta)).size < 2) continue;
+    const duena =
+      grupo.find((c) => esPrimitiva(c.ruta)) ??
+      grupo.find((c) => c.ruta.startsWith("src/")) ??
+      grupo[0];
+    for (const c of grupo)
+      if (c.ruta !== duena?.ruta && !yaContadas.has(`${c.ruta}:${c.nombre}`)) {
         sumar(c.ruta);
         yaContadas.add(`${c.ruta}:${c.nombre}`);
       }

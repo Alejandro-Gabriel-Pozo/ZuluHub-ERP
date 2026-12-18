@@ -18,7 +18,7 @@ import { esObjeto, leerJson } from "./json-seguro";
 
 const CAMPOS_PERMITIDOS: readonly string[] = ["provider", "callbackURL"];
 const PROVEEDOR = "google";
-const LARGO_MAXIMO_DEL_CUERPO = 2048;
+const LARGO_MAXIMO_DEL_CUERPO = 2048; // fuente-unica: ajeno — el cuerpo del pedido de ingreso social no es el del segundo factor
 const LARGO_MAXIMO_DE_LA_RUTA = 512;
 
 export function cuerpoDeIngresoSocialValido(cuerpo: string): boolean {

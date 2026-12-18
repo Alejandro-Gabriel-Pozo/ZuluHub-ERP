@@ -15,11 +15,7 @@ import { ORIGEN_DE_LA_COBRANZA_DE_VENTA, ORIGEN_DEL_CARGO_DE_VENTA } from "./car
  * Previene: un total intercalado que duplica en la tabla dinámica, una cobranza con dos medios que se cuenta dos veces y una columna que cambia de nombre entre exportaciones.
  * Invariante: la suma de `importeConSigno` de TODAS las filas de un cliente es EXACTAMENTE su saldo del libro (las anuladas, con su espejo, suman cero).
  */
-/**
- * Tope de filas de UNA exportación: por encima NO se corta en silencio ni se arma a medias, se rechaza el pedido entero. Previene: una petición web que arma un archivo sin tope (memoria y
- * tiempo de la función) y un archivo parcial que parece completo.
- */
-export const FILAS_MAXIMAS_DE_LA_EXPORTACION = 20_000;
+export { FILAS_MAXIMAS_DE_LA_EXPORTACION } from "../../../primitivas/planilla/filas-maximas";
 
 export const COLUMNAS_DE_LA_EXPORTACION = [
   "cliente",

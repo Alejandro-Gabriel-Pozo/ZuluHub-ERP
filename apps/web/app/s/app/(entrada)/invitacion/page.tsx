@@ -1,12 +1,11 @@
 import { cookies } from "next/headers";
+import { LARGO_MAXIMO_DEL_TOKEN } from "../../../../../../../src/puertos/tokens";
 import { PantallaDeInvitacion } from "../../../../../ui/plantillas/sesion/PantallaDeInvitacion";
 import { COOKIE_DE_INVITACION } from "../../../../../servidor/cookies";
 import { sesionDelPedido } from "../../../../../servidor/sesion";
 import { aceptarInvitacionAccion, ingresarConGoogleAccion } from "../../acciones";
 
 type Consulta = Promise<Record<string, string | string[] | undefined>>;
-
-const LARGO_MAXIMO_DEL_TOKEN = 512;
 
 // `/invitacion?t=…`: la única puerta del primer gerente. Sin sesión, primero Google (el enlace queda en una
 // cookie del servidor mientras tanto: el token no viaja en la dirección de retorno). Con sesión, aceptar.

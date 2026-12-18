@@ -183,7 +183,7 @@ plataforma tuvo en el menú «Dominios» y «Soporte» sin pantalla aprobada.
   vez, en su primitiva; dominio, esquemas, pantallas y PDF los importan, y la base solo los copia con una prueba que falla si difieren (caso real: la
   auditoría de columnas halló 37 con la regla en dos lugares y 6 que ya no coincidían). Chequeo: `test/arquitectura/fuente-unica.test.ts` (una
   constante `LARGO_MAXIMO_…` repetida, o su número escrito a mano donde ya la tiene a mano; lo existente, con el mismo presupuesto y la misma
-  deuda que arriba; la copia en la base la comprobará el espejo de la base, trabajo aparte). Cuenta el número de una constante `LARGO_…` de una
+  deuda que arriba; la copia en la base la comprobará el espejo de la base, trabajo aparte). Desde el 18/12/2026 cuenta también el mismo nombre `LARGO_MAXIMO_…` repetido en dos archivos aunque sea privado o de otro valor (token 512 ×3, host 253 ×2 y motivo 2000 contra 500 eran casos reales; lo que es otro dato lleva `// fuente-unica: ajeno — <motivo>`). Cuenta el número de una constante `LARGO_…` de una
   primitiva escrito en cualquier archivo (`.max(254)`, `maxLength={254}`, `.slice(0, 254)`, `{1,254}`) y el mismo límite con otro nombre o privado.
   Límites que NO ve (con ejemplo): el número de una constante que no es de una primitiva en un archivo que no la nombra (`motivo.length > 200`
   en `resincronizar-y-ambiente.ts`), una lista de caracteres permitidos repetida en dos archivos y un número calculado (`2 * 150`).

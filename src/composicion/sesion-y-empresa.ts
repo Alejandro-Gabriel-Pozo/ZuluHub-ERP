@@ -6,6 +6,7 @@ import type { EmpresaDeLaLista } from "../modulos/identidad/publico";
 import type { EmpresaId, MarcaComercialId, PersonaId } from "../primitivas/identificadores/marca";
 import { rolBaseParaMostrar, type RolDeEmpresa } from "../capacidades/permisos/roles";
 import type { SesionAutenticada } from "../puertos/autenticacion";
+import { LARGO_MAXIMO_DEL_TOKEN } from "../puertos/tokens";
 import { aRespuesta, aRespuestaDeExcepcion, errorAPublico, respuestaDeFalla } from "./a-respuesta";
 import { contextoOperativo, contextoDeSesion } from "./contextos";
 import type { DependenciasDeSesion } from "./dependencias-de-sesion";
@@ -235,8 +236,6 @@ export type InvitacionAceptada = Readonly<{
   yaEstabaAceptada: boolean;
   empresas: readonly Readonly<{ empresaId: EmpresaId; rol: RolDeEmpresa }>[];
 }>;
-
-const LARGO_MAXIMO_DEL_TOKEN = 512;
 
 /**
  * Aceptar la invitación con la cuenta que ingresó (armazón web §4.6). El email que se compara con el de la
