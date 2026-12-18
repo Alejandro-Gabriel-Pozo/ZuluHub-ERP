@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { crearCasosDeUsoDeCompras, crearConsultasDeCompras } from "../modulos/compras/publico";
 import { crearPuertosDeStock } from "../modulos/stock/publico";
 import type { AlmacenDeArchivos } from "../puertos/almacen-de-archivos";
@@ -19,6 +20,7 @@ export function armarWebDeCompras({ conexiones, reglas }: BaseDeWeb) {
    * cerrado (el caso de uso lo traduce a `ALMACEN_NO_DISPONIBLE`).
    */
   const almacen: AlmacenDeArchivos = {
+    leer: (pedido) => conexiones.almacenDeArchivos().leer(pedido),
     firmarSubida: (pedido) => conexiones.almacenDeArchivos().firmarSubida(pedido),
     firmarDescarga: (pedido) => conexiones.almacenDeArchivos().firmarDescarga(pedido),
     verificar: (pedido) => conexiones.almacenDeArchivos().verificar(pedido),
@@ -40,6 +42,8 @@ export function armarWebDeCompras({ conexiones, reglas }: BaseDeWeb) {
         salidasDeCaja: crearSalidasParaCompras(),
         libroDeProveedores: crearLibroDeProveedores(),
         almacen,
+        // El secreto de la dirección de respuesta de un pedido de pago: 128 bits al azar en hexadecimal (el módulo no usa azar).
+        tokenDeRespuesta: () => randomBytes(16).toString("hex"),
         libroDeReintegros: crearLibroDeReintegros(),
         ivaDeLaEmpresa: crearIvaDeLaEmpresa(),
       }),

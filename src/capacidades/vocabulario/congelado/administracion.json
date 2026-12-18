@@ -1026,6 +1026,71 @@
       "decision": "DEC-IDE-002"
     }
   },
+  "roles.accion.stock.ver_cobertura_de_consumo": {
+    "porDefecto": "Ver los avisos de insumos sin artículo ni receta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-STK-027"
+    }
+  },
+  "roles.accion.pedidos_de_pago.enviar": {
+    "porDefecto": "Pedir el pago de facturas a Administración",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-196"
+    }
+  },
+  "roles.accion.pedidos_de_pago.ver": {
+    "porDefecto": "Ver los pedidos de pago",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-196"
+    }
+  },
+  "roles.accion.pedidos_de_pago.anular": {
+    "porDefecto": "Anular un pedido de pago",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-196"
+    }
+  },
+  "roles.accion.pedidos_de_pago.configurar": {
+    "porDefecto": "Elegir a quién se piden los pagos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-196"
+    }
+  },
   "roles.accion.costos.ver": {
     "porDefecto": "Ver los costos",
     "usos": [

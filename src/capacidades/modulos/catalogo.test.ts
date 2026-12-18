@@ -127,6 +127,7 @@ describe("el catálogo comercial de módulos", () => {
         acciones: {
           "stock.ver": { capacidad: null, efecto: "LECTURA" },
           "stock.verificar_saldos": { capacidad: null, efecto: "LECTURA" },
+          "stock.ver_cobertura_de_consumo": { capacidad: null, efecto: "LECTURA" },
           "costos.ver": { capacidad: null, efecto: "LECTURA" },
           "stock.registrar_entrada": { capacidad: null, efecto: "CREA_AMPLIA" },
           "stock.registrar_salida": { capacidad: null, efecto: "CREA_AMPLIA" },
@@ -329,6 +330,10 @@ describe("el catálogo comercial de módulos", () => {
           "gastos.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "gastos.ajustar_imputacion": { capacidad: null, efecto: "CREA_AMPLIA" },
           "cuenta_de_proveedor.ajustar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "pedidos_de_pago.enviar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "pedidos_de_pago.ver": { capacidad: null, efecto: "LECTURA" },
+          "pedidos_de_pago.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "pedidos_de_pago.configurar": { capacidad: null, efecto: "CREA_AMPLIA" },
         },
       },
       cuenta_corriente: {
@@ -444,19 +449,19 @@ describe("el catálogo comercial de módulos", () => {
     ]);
   });
 
-  it("el catálogo tiene 45 acciones de catálogo, carta y stock (8 + 12 + 25), 42 de caja, cierre y ventas (27 + 4 + 11) y 51 de clientes y compras (9 + 42), sin repetir ninguna", () => {
+  it("el catálogo tiene 46 acciones de catálogo, carta y stock (8 + 12 + 26), 42 de caja, cierre y ventas (27 + 4 + 11) y 55 de clientes y compras (9 + 46), sin repetir ninguna", () => {
     const cuantas = (
       m: "catalogo" | "vidriera" | "stock" | "caja" | "cierre" | "ventas" | "clientes" | "compras",
     ) => Object.keys(CATALOGO_DE_MODULOS[m].acciones).length;
-    expect([cuantas("catalogo"), cuantas("vidriera"), cuantas("stock")]).toEqual([8, 12, 25]);
+    expect([cuantas("catalogo"), cuantas("vidriera"), cuantas("stock")]).toEqual([8, 12, 26]);
     expect([cuantas("caja"), cuantas("cierre"), cuantas("ventas")]).toEqual([27, 4, 11]);
-    expect([cuantas("clientes"), cuantas("compras")]).toEqual([9, 42]);
+    expect([cuantas("clientes"), cuantas("compras")]).toEqual([9, 46]);
     const todas = Object.values(CATALOGO_DE_MODULOS).flatMap((m) => Object.keys(m.acciones));
     // 30 de administración (18 de usuarios, sucursales, gerencia y permisos, 5 de roles propios y su asignación de H4b T4, y 7 de la configuración fiscal de H7 T5),
     // 9 de facturación (2 de H7, 6 de F5 y 1 de F7), 49 de catálogo, carta y stock (54 menos las 6 retiradas por las
     // decisiones 138 y 133 y `depositos.asignar_emisor`, que E5 retiró: el piloto no exige emisor, D156, más `costos.ver`
     // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 35 de caja, cierre y ventas (E0-T1; una más del ingreso de dinero, PR-E1), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 16 de salón y comandas (E7), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 8 de cuenta corriente (CC-1, CC-2, CC-5 y las 3 de T1b) y 13 de reservas (tipos de habitación y habitaciones, PR-1 de Reservas, y 3 de bloqueos) más 5 de tarifas.
-    expect(todas).toHaveLength(30 + 9 + 45 + 42 + 51 + 16 + 5 + 8 + 10 + 36);
+    expect(todas).toHaveLength(30 + 9 + 46 + 42 + 55 + 16 + 5 + 8 + 10 + 36);
     expect(new Set(todas).size).toBe(todas.length);
   });
 
@@ -618,6 +623,7 @@ const EFECTOS_DE_EMPRESA = {
     "notas_de_debito_de_proveedor.ver",
     "ordenes_de_compra.ver",
     "partes.ver",
+    "pedidos_de_pago.ver",
     "permisos.ver_propios",
     "productos.ver",
     "recepciones.ver",
@@ -625,6 +631,7 @@ const EFECTOS_DE_EMPRESA = {
     "rubros_de_gasto.ver",
     "servicio.ver",
     "stock.ver",
+    "stock.ver_cobertura_de_consumo",
     "stock.verificar_saldos",
     "sucursales.ver",
     "tarifas.ver",
@@ -716,6 +723,8 @@ const EFECTOS_DE_EMPRESA = {
     "partes.editar",
     "partes.reactivar",
     "partes.vincular_contacto",
+    "pedidos_de_pago.configurar",
+    "pedidos_de_pago.enviar",
     "productos.cambiar_precio",
     "productos.crear",
     "productos.editar",
@@ -818,6 +827,7 @@ const EFECTOS_DE_EMPRESA = {
     "ordenes_de_compra.cerrar",
     "partes.anonimizar",
     "partes.desactivar",
+    "pedidos_de_pago.anular",
     "productos.desactivar",
     "puntos_de_venta.desactivar",
     "recepciones.anular",

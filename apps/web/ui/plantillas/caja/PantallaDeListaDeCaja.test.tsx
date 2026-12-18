@@ -78,6 +78,26 @@ describe("PantallaDeListaDeCaja", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("con el aviso de los dos medios «Efectivo», lo muestra arriba de la lista; sin aviso, no hay nada", async () => {
+    const aviso =
+      'Hay dos medios "Efectivo" activos. En el arqueo usá "Efectivo" y no "Efectivo (manual)".';
+    const { unmount } = await render(
+      <PantallaDeListaDeCaja
+        filas={armarLaListaDeMedios(MEDIOS)}
+        acciones={TODO}
+        textos={TEXTOS}
+        aviso={aviso}
+        hrefDeAgregar="/caja/medios-de-pago/nuevo"
+        accionDe={() => ({ desactivar: ok, reactivar: ok })}
+      />,
+    );
+    await expect.element(page.getByRole("status")).toHaveTextContent(aviso);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await unmount();
+    await render(pantalla(TODO));
+    expect(page.getByRole("status").elements()).toHaveLength(0);
+  });
+
   it("«Agregar medio» está arriba de la lista, antes de «Mercado Pago»", async () => {
     await render(pantalla(TODO));
     const accion = page.getByRole("link", { name: "Agregar medio" }).element();

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-028",
+  "fecha": "2026-12-17",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "El aviso al cargar Qué consume mira la receta central del insumo, no una receta propia de la sucursal. Una sola receta central alcanza hoy.",
+  "que_cambia": "Sin cambios en el código. Si un cliente con varias sucursales pide variantes de receta por local, eso es un cambio de modelo y no un ajuste.",
+  "donde": "Respuesta escrita del dueño del 18/12/2026: «DEC-STK-028: aprobada. Una sola receta central alcanza hoy. Que quede anotado que, si un cliente con varias sucursales pide variantes por local, eso es un cambio de modelo y no un ajuste.», relevada por Padre; DEC-STK-026"
+}

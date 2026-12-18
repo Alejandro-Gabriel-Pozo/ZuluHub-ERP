@@ -107,7 +107,11 @@ export async function registrarCobroEnTx(
     sucursalDeLaCaja: sesion.sucursalId,
   });
   if (!par.ok) return par;
-  const validos = validarDatosDelCobro(entrada.datos, (medio as MedioDePago).pide);
+  const validos = validarDatosDelCobro(
+    entrada.datos,
+    (medio as MedioDePago).pide,
+    (medio as MedioDePago).tipo,
+  );
   if (!validos.ok) return validos;
   if (datos.marcaDeTarjetaId !== null && !(await tx.cobros.esMarcaActiva(datos.marcaDeTarjetaId))) {
     return err({ codigo: "DATO_DE_COBRO_INVALIDO", dato: "marca", motivo: "NO_DISPONIBLE" });

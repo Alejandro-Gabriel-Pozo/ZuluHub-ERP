@@ -43,6 +43,12 @@ export {
   type ErrorDeCriterios,
   type PedidoDeListado,
 } from "../consultas/criterios-de-listado";
+export {
+  crearLecturasDeNotasDeCredito,
+  type LecturasDeNotasDeCredito,
+  type NotaAutorizada,
+  type NotaDeCreditoParaAplicar,
+} from "../persistencia/lecturas-de-notas-de-credito";
 export { facturacionDeComprobantes } from "../persistencia/facturacion-de-comprobantes";
 export type { FacturacionDeUnDocumento } from "../dominio/acreditacion";
 export {

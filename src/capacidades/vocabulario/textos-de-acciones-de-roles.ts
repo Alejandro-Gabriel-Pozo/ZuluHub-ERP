@@ -1,6 +1,8 @@
 import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
 import { TEXTOS_DE_ACCIONES_DE_ARMADOS } from "./textos-de-acciones-de-armados";
 import { TEXTOS_DE_ACCIONES_DE_ESTADIAS } from "./textos-de-acciones-de-estadias";
+import { TEXTOS_DE_ACCIONES_DE_PEDIDOS_DE_PAGO } from "./textos-de-acciones-de-pedidos-de-pago";
+import { TEXTOS_DE_ACCIONES_DE_STOCK } from "./textos-de-acciones-de-stock";
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 /**
  * Los nombres que ve el gerente para cada acción del catálogo de módulos, en las casillas de la pantalla «Roles» (prefijo `roles.accion.<id de la acción>`). Una acción, un nombre: el id es el de
@@ -20,10 +22,8 @@ const FUENTE_DE_RESERVAS: FuenteDeTexto = { decision: "DEC-RES-016" };
 /** Los nombres de los tres permisos de bloqueos de habitación (Reservas): DEC-RES-033, por aceptar por el orquestador (delegación fila 173); las reglas de quién los tiene, DEC-RES-032. */
 const FUENTE_DE_BLOQUEOS: FuenteDeTexto = { decision: "DEC-RES-033" };
 const FUENTE_DE_TARIFAS: FuenteDeTexto = { decision: "DEC-RES-055" }; // Los cinco permisos de las tarifas (Reservas, T2): DEC-RES-055, PENDIENTE del dueño; las reglas de quién los tiene, en la misma decisión.
-/** El permiso de ajustar la imputación de un gasto y su etiqueta: los aprobó el dueño el 04/12/2026 (DEC-COM-035). */
-const FUENTE_DE_AJUSTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-035" };
-/** El permiso de ajustar el saldo de un proveedor y su etiqueta (el texto «Ajustar saldo» ya lo aprobó el dueño el 04/12/2026): DEC-COM-075. */
-const FUENTE_DE_AJUSTE_DE_SALDO: FuenteDeTexto = { decision: "DEC-COM-075" };
+const FUENTE_DE_AJUSTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-035" }; // El permiso de ajustar la imputación de un gasto y su etiqueta: los aprobó el dueño el 04/12/2026 (DEC-COM-035).
+const FUENTE_DE_AJUSTE_DE_SALDO: FuenteDeTexto = { decision: "DEC-COM-075" }; // El permiso de ajustar el saldo de un proveedor y su etiqueta (el texto «Ajustar saldo» ya lo aprobó el dueño el 04/12/2026): DEC-COM-075.
 /** Un nombre de acción con su uso y su fuente (los mismos para las 188; los de gastos traen la suya). */
 const nombre = (porDefecto: string, largoMaximo?: number, fuente: FuenteDeTexto = FUENTE) =>
   nombreDeAccionDeRol(porDefecto, largoMaximo, fuente);
@@ -94,8 +94,8 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.vidrieras.administrar_cuentas_de_imagen": nombre(
     "Administrar las cuentas de imagen",
   ),
-  "roles.accion.stock.ver": nombre("Ver el stock"),
-  "roles.accion.stock.verificar_saldos": nombre("Verificar los saldos de stock"),
+  ...TEXTOS_DE_ACCIONES_DE_STOCK,
+  ...TEXTOS_DE_ACCIONES_DE_PEDIDOS_DE_PAGO,
   "roles.accion.costos.ver": nombre("Ver los costos"),
   "roles.accion.stock.registrar_entrada": nombre("Registrar una entrada de stock"),
   "roles.accion.stock.registrar_salida": nombre("Registrar una salida de stock"),

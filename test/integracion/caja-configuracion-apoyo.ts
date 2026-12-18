@@ -28,7 +28,8 @@ import {
   type TxDeCierre,
 } from "../../src/modulos/cierre/publico";
 import { armarTxDeSaldos } from "../../src/composicion/libro-de-saldos";
-import { armarFacturacionDeLaCobranza, rubrosParaCaja } from "../../src/composicion/tx-de-caja";
+import { armarFacturacionDeLaCobranza } from "../../src/composicion/facturacion-de-la-cobranza";
+import { rubrosParaCaja } from "../../src/composicion/tx-de-caja";
 import { crearRepositoriosDeCompras } from "../../src/modulos/compras/publico";
 import { crearRepositorioDeTickets, type VentasDb } from "../../src/modulos/ventas/publico";
 import type { ContextoOperativo } from "../../src/contexto/contexto";

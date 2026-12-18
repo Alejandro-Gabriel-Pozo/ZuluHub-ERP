@@ -62,6 +62,12 @@ const DE_LA_MAQUETA: FuenteDeTexto = {
 };
 const USO = "apps/web/ui/plantillas/compras/facturas/";
 
+const DEL_HISTORIAL: FuenteDeTexto = {
+  decidio:
+    "el dueño pidió el historial arriba de la factura (17/12/2026); el orquestador aceptó el inventario, solo con palabras ya aprobadas (DEC-COM-201, filas 173 y 174 del 15/11/2026)",
+  donde: "Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174; DEC-COM-200 y DEC-COM-201",
+};
+
 const DE_LA_DIFERENCIA: FuenteDeTexto = {
   decidio:
     "el dueño, 07/12/2026 (DEC-COM-175): la etiqueta «Motivo de la diferencia», obligatoria solo si la diferencia supera $ 1 por alícuota; maqueta `compras-motivo-de-la-diferencia.html` aprobada el 07/12/2026",
@@ -94,6 +100,10 @@ export const FICHA_DE_FACTURAS = {
     "apps/web/ui/plantillas/compras/facturas/textos-de-facturas.ts",
     "src/composicion/entradas-de-facturas.ts",
     "src/composicion/facturas-web.ts",
+    "src/composicion/rastro-de-factura-web.ts",
+    "apps/web/ui/plantillas/compras/facturas/HistorialDeLaFactura.tsx",
+    "apps/web/ui/plantillas/compras/facturas/modelo-del-historial.ts",
+    "apps/web/ui/plantillas/compras/facturas/textos-del-historial.ts",
   ],
   rutas: [
     "/compras/facturas",
@@ -186,6 +196,42 @@ export const FICHA_DE_FACTURAS = {
     ERROR: "compras.error.sin_permiso",
   },
   textos: {
+    "compras.factura.cargada_por": {
+      usos: [`${USO}textos-del-historial.ts`, "fila de quién cargó la factura, en el historial"],
+      fuente: DEL_HISTORIAL,
+    },
+    "compras.orden.pedido": {
+      usos: [
+        `${USO}textos-del-historial.ts`,
+        "fila del pedido de pago, en el historial de la factura",
+      ],
+      fuente: DEL_HISTORIAL,
+    },
+    "compras.reemplazo.pago": {
+      usos: [`${USO}textos-del-historial.ts`, "fila del pago, en el historial de la factura"],
+      fuente: DEL_HISTORIAL,
+    },
+    "stock.motivo.correccion": {
+      usos: [
+        `${USO}textos-del-historial.ts`,
+        "fila de una corrección, en el historial de la factura",
+      ],
+      fuente: DEL_HISTORIAL,
+    },
+    "caja.estado.anulado": {
+      usos: [
+        `${USO}textos-del-historial.ts`,
+        "«Anulado» junto al pedido, el pago o la conciliación anulados, en el historial",
+      ],
+      fuente: DEL_HISTORIAL,
+    },
+    "cierre.cerrada_por": {
+      usos: [
+        `${USO}textos-del-historial.ts`,
+        "línea «persona · fecha y hora» de cada hecho del historial",
+      ],
+      fuente: DEL_HISTORIAL,
+    },
     "compras.factura.motivo_de_la_diferencia": {
       usos: [
         "el campo del motivo, debajo del total que dice el papel de «Cargar factura», solo cuando el servidor dice que la diferencia pasa de $ 1 por alícuota o rechazó al guardar",

@@ -1054,7 +1054,7 @@ describe.skipIf(base === null)("configuración de caja: casos de uso y consultas
       ).toBe(true);
     });
 
-    it("hay un solo efectivo por empresa: lo asegura crearCaja; pedirlo igual ya existía y con otro nombre es EFECTIVO_YA_EXISTE", async () => {
+    it("hay un solo efectivo por empresa: lo asegura crearCaja; pedirlo igual ya existía y con otro nombre es TIPO_DE_MEDIO_YA_EXISTE", async () => {
       const m = await mundo();
       // Sin efectivo, se puede crear explícitamente (y crearCaja ya no lo vuelve a crear).
       const efectivo = await casos().crearMedioDePago(m.ctx(), { tipo: "EFECTIVO", nombre: null });
@@ -1076,7 +1076,7 @@ describe.skipIf(base === null)("configuración de caja: casos de uso y consultas
         await casos().crearMedioDePago(m.ctx(), { tipo: "EFECTIVO", nombre: "Caja chica" }),
       ).toEqual({
         ok: false,
-        error: "EFECTIVO_YA_EXISTE",
+        error: "TIPO_DE_MEDIO_YA_EXISTE",
       });
       expect(await foto(m)).toBe(antes);
     });
@@ -1784,6 +1784,8 @@ describe.skipIf(base === null)("configuración de caja: casos de uso y consultas
       expect(activos).toEqual({
         ok: true,
         valor: {
+          // Sin un efectivo manual además del real no hay aviso (C4).
+          efectivoDoble: null,
           medios: [
             {
               id: visa,

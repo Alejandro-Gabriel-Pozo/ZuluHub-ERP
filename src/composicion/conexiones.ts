@@ -132,6 +132,7 @@ import {
 import { leerClaveDeCertificados } from "./clave-de-certificados";
 import { perezoso } from "./perezoso";
 import { armarPiezasDeCajaEnTx, type PiezasDeCajaEnTx } from "./tx-de-caja";
+import { armarPiezasDeNotasEnTx, type PiezasDeNotasEnTx } from "./piezas-de-notas";
 import { crearMarcaDeImpresion, type MarcaDeImpresion } from "./marca-de-impresion";
 import { armarPiezasDeModulosEnTx, type PiezasDeModulosEnTx } from "./tx-de-modulos";
 
@@ -152,6 +153,7 @@ import { armarPiezasDeModulosEnTx, type PiezasDeModulosEnTx } from "./tx-de-modu
  * cruza módulos (cobrar) es atómica con un solo `ejecutar`; un puerto `*EnTx` de otro módulo recibe esta misma `Tx`, nunca abre una propia. Cada módulo suma sus repositorios acá (los de caja, en `tx-de-caja.ts`, y los de catálogo, ventas y stock, en `tx-de-modulos.ts`, por el tope de líneas); `tipos-tx.test.ts` lo comprueba.
  */
 export type TxDeApp = PiezasDeModulosEnTx &
+  PiezasDeNotasEnTx &
   Readonly<{
     tenants: RepositorioDeTenants;
     empresas: RepositorioDeEmpresas;
@@ -263,6 +265,7 @@ function armarTx(db: ConexionDeTx, autorizacion: CargaDeAutorizacion): TxDeApp {
     jornadas: crearRepositorioDeJornadas(db.withTables<CierreDb>()),
     sucursalBloqueada: crearLecturaDeSucursalBloqueada(db.withTables<EmpresasDb>()),
     ...armarPiezasDeCajaEnTx(db),
+    ...armarPiezasDeNotasEnTx(db),
     personas: crearRepositorioDePersonas(db.withTables<IdentidadDb>()),
     membresias: crearRepositorioDeMembresias(db.withTables<IdentidadDb>()),
     asignaciones: crearRepositorioDeAsignaciones(db.withTables<IdentidadDb>()),

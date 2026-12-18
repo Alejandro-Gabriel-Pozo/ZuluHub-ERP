@@ -57,6 +57,11 @@ export const PERMISOS_DE_COMPRAS = {
   "gastos.ajustar_imputacion": ["GERENTE", "ADMINISTRADOR"],
   // La cuenta del proveedor (CP-5, DEC-COM-075): ajustar a mano su saldo y anular el ajuste; solo gerente y administrador (decisión del dueño del 20/11/2026).
   "cuenta_de_proveedor.ajustar": ["GERENTE", "ADMINISTRADOR"],
+  // El pedido de pago a Administración por correo (tramo 2 del circuito de pagos; SUPUESTO (DEC-COM-196)): gerente y administrador las traen por defecto (DEC-COM-198, dueño 17/12/2026, vía Padre: el empleado carga la factura y no pide pagos).
+  "pedidos_de_pago.enviar": ["GERENTE", "ADMINISTRADOR"],
+  "pedidos_de_pago.ver": ["GERENTE", "ADMINISTRADOR"],
+  "pedidos_de_pago.anular": ["GERENTE", "ADMINISTRADOR"],
+  "pedidos_de_pago.configurar": ["GERENTE", "ADMINISTRADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["compras"]["acciones"],
   readonly RolDeEmpresa[]

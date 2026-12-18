@@ -73,7 +73,11 @@ function datosAdmitidos(
   }));
 }
 
-export type MediosParaLaPantalla = Readonly<{ medios: readonly MedioParaLaPantalla[] }>;
+export type MediosParaLaPantalla = Readonly<{
+  medios: readonly MedioParaLaPantalla[];
+  /** C4: los nombres de los dos medios cuando hay un efectivo manual activo además del real (`null`: no hay aviso que dar). */
+  efectivoDoble: Readonly<{ real: string | null; manual: string }> | null;
+}>;
 
 /** Todos los medios de la empresa, también los desactivados (para poder reactivarlos). Es una LECTURA: no escribe ni audita. */
 export async function listarLosMediosDePago(
@@ -86,6 +90,7 @@ export async function listarLosMediosDePago(
     () => ok({}),
     () => d.consultas().listarMediosDePago(contexto, { incluirInactivos: true }),
     (lista) => ({
+      efectivoDoble: lista.efectivoDoble,
       medios: lista.medios.map((m) => ({
         id: m.id,
         tipo: m.tipo,

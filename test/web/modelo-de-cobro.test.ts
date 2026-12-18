@@ -21,6 +21,7 @@ import {
   type VentaCobrada,
 } from "../../apps/web/ui/plantillas/cobrar/modelo-de-cobro";
 import {
+  avisoDeConsumoSinCobertura,
   avisoDeExistenciaNegativa,
   rotuloDelTicket,
   rotuloDeUnDato,
@@ -79,6 +80,17 @@ describe("avisoDeExistenciaNegativa (DEC-STK-025)", () => {
     expect(avisoDeExistenciaNegativa(["Papas"])).toBe("Quedó stock en negativo en: Papas");
     expect(avisoDeExistenciaNegativa(["Queso", "Papas fritas", "Sal"])).toBe(
       "Quedó stock en negativo en: Queso, Papas fritas, Sal",
+    );
+  });
+});
+
+describe("avisoDeConsumoSinCobertura (DEC-STK-026)", () => {
+  it("arma «No descontó stock de: … (sin artículo ni receta)» con los nombres tal cual, separados por coma y espacio, en el orden que vienen", () => {
+    expect(avisoDeConsumoSinCobertura(["Salsa casera"])).toBe(
+      "No descontó stock de: Salsa casera (sin artículo ni receta)",
+    );
+    expect(avisoDeConsumoSinCobertura(["Salsa", "Guarnición"])).toBe(
+      "No descontó stock de: Salsa, Guarnición (sin artículo ni receta)",
     );
   });
 });

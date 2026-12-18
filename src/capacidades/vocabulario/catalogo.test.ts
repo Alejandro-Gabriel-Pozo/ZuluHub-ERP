@@ -397,7 +397,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       );
     // 32 de directorio.html (09/11/2026) y 15 de «Anonimizar» (DEC-CLI-001, 06/12/2026).
     expect(Object.keys(de("clientes"))).toHaveLength(47);
-    expect(Object.keys(de("compras"))).toHaveLength(362);
+    expect(Object.keys(de("compras"))).toHaveLength(363);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",
@@ -586,6 +586,9 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.estado.anulado": "Anulado",
       "stock.excepciones.aviso": "Quedó stock en negativo en: {articulos}",
       "stock.excepciones.pantalla": "Excepciones",
+      "stock.cobertura.al_cargar":
+        "No descuenta stock al vender: {insumos} no tiene artículo ni receta",
+      "stock.cobertura.al_vender": "No descontó stock de: {insumos} (sin artículo ni receta)",
       "stock.excepciones.vacio": "Sin excepciones en el día",
       "stock.carga.valor": "Valor",
       "stock.carga.agregar_articulo": "Agregar artículo",

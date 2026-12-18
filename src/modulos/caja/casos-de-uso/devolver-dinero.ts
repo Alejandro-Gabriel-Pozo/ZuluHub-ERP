@@ -3,14 +3,7 @@ import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
-import {
-  importeAJson,
-  importeATexto,
-  importeCero,
-  sumar,
-  type ImporteJson,
-} from "../../../primitivas/dinero/importe";
-import { ARS } from "../../../primitivas/dinero/moneda";
+import { importeAJson, importeATexto, type ImporteJson } from "../../../primitivas/dinero/importe";
 import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
@@ -37,6 +30,7 @@ import {
 } from "./comun";
 import type { DependenciasDeCaja } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
+import { devueltoConRespaldoDeLaCobranza } from "./devuelto-con-respaldo";
 import { escribirDevolucionEnTx, ORIGEN_DE_LA_COBRANZA } from "./devolucion-en-tx";
 import { traducirErrores } from "./traducir";
 
@@ -219,35 +213,16 @@ function armarLaDevolucion({ transacciones, reglas }: DependenciasDeCaja, sinNot
           if (tx.facturacionDeLaCobranza === undefined || tx.devolucionesSinNota === undefined) {
             return err("DEVOLUCION_NO_DISPONIBLE");
           }
+          const { devolucionesSinNota } = tx;
           const facturacion = await tx.facturacionDeLaCobranza(empresaId, entrada.cobranzaId);
           if (facturacion === null) return err("COBRANZA_NO_ENCONTRADA");
           let sinNotaUsada = false;
           if (facturacion.facturado) {
-            const hechas = (
-              await tx.movimientosDeDinero.deDevolucionesDeOrigen(
-                empresaId,
-                ORIGEN_DE_LA_COBRANZA,
-                entrada.cobranzaId,
-              )
-            ).filter((a) => !a.anulada);
-            const conExcepcion = await tx.devolucionesSinNota.deLasDevoluciones(empresaId, [
-              ...new Set(
-                hechas.flatMap((a) =>
-                  a.devuelveOrigen === null ? [] : [a.devuelveOrigen.devolucionId],
-                ),
-              ),
-            ]);
-            // Lo ya devuelto CON respaldo: las devoluciones hechas por la excepción no gastan el respaldo de las notas.
-            let yaDevueltoConRespaldo = importeCero(ARS);
-            for (const acto of hechas) {
-              if (
-                acto.devuelveOrigen !== null &&
-                conExcepcion.has(acto.devuelveOrigen.devolucionId)
-              ) {
-                continue;
-              }
-              yaDevueltoConRespaldo = sumar(yaDevueltoConRespaldo, acto.importe);
-            }
+            const yaDevueltoConRespaldo = await devueltoConRespaldoDeLaCobranza(
+              { movimientosDeDinero: tx.movimientosDeDinero, devolucionesSinNota },
+              empresaId,
+              entrada.cobranzaId,
+            );
             const respaldada = devolucionRespaldadaPorNota({
               facturado: true,
               acreditadoFirme: facturacion.acreditadoFirme,
