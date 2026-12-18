@@ -1,16 +1,17 @@
+import { DESFASE_DE_ARGENTINA_EN_MS } from "../../../src/primitivas/tiempo/instante-en-argentina";
+
 /**
  * Fechas de vigencia de la consola, en hora argentina (UTC-3 fijo, sin horario de verano). Puro: el reloj
  * llega por parámetro.
  */
 
-const DESFASE_EN_HORAS = 3;
 const UN_DIA_EN_MS = 24 * 60 * 60 * 1000;
 
 const dosDigitos = (n: number): string => String(n).padStart(2, "0");
 
 /** 'AAAA-MM-DD' de MAÑANA en hora argentina: la vigencia retroactiva la rechaza el backend. */
 export function fechaMinimaDeVigencia(ahora: Date): string {
-  const manana = new Date(ahora.getTime() - DESFASE_EN_HORAS * 3_600_000 + UN_DIA_EN_MS);
+  const manana = new Date(ahora.getTime() - DESFASE_DE_ARGENTINA_EN_MS + UN_DIA_EN_MS);
   return `${String(manana.getUTCFullYear())}-${dosDigitos(manana.getUTCMonth() + 1)}-${dosDigitos(manana.getUTCDate())}`;
 }
 
@@ -37,7 +38,7 @@ export function instanteDeVigencia(fecha: string): Date | null {
   const partes = partesDeFecha(fecha);
   return partes === null
     ? null
-    : new Date(Date.UTC(partes.a, partes.m - 1, partes.d, DESFASE_EN_HORAS));
+    : new Date(Date.UTC(partes.a, partes.m - 1, partes.d) + DESFASE_DE_ARGENTINA_EN_MS);
 }
 
 /** 'DD/MM/AAAA', o el texto tal cual si no es una fecha válida. */
@@ -56,6 +57,6 @@ export function fechaLegible(fecha: string): string {
 export function fechaArgentinaDeInstante(iso: string): string {
   const instante = new Date(iso);
   if (Number.isNaN(instante.getTime())) return iso;
-  const local = new Date(instante.getTime() - DESFASE_EN_HORAS * 3_600_000);
+  const local = new Date(instante.getTime() - DESFASE_DE_ARGENTINA_EN_MS);
   return `${String(local.getUTCFullYear())}-${dosDigitos(local.getUTCMonth() + 1)}-${dosDigitos(local.getUTCDate())}`;
 }

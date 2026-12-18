@@ -1,4 +1,5 @@
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { DESFASE_DE_ARGENTINA_EN_MS } from "../../../primitivas/tiempo/instante-en-argentina";
 import type { CondicionDeIvaDeLaEmpresa } from "./comprobante";
 import { periodoDeLaFecha } from "./periodo";
 import { motivoDeAnulacionDesdeTexto } from "./registrar-compra";
@@ -11,11 +12,9 @@ import { motivoDeAnulacionDesdeTexto } from "./registrar-compra";
  * todo ese mes).
  */
 const MS_DE_UN_DIA = 24 * 60 * 60 * 1000;
-/** Las 00:00 de Argentina son las 03:00 UTC del mismo día. */
-const HORAS_DE_DESFASE = 3;
 
 const instanteDeInicio = (anio: number, mes: number, dia: number): number =>
-  Date.UTC(anio, mes - 1, dia, HORAS_DE_DESFASE, 0, 0, 0);
+  Date.UTC(anio, mes - 1, dia) + DESFASE_DE_ARGENTINA_EN_MS; // las 00:00 de Argentina son las 03:00 UTC del mismo día
 
 /** El último milisegundo (23:59:59.999, hora de Argentina) del día civil `AAAA-MM-DD`. */
 export function finDelDiaEnArgentina(fecha: string): Date {
@@ -35,7 +34,7 @@ export const periodoDeImputacion = (fecha: string, periodo: string | null): stri
 
 /** Un instante como fecha civil de Argentina para mostrar (`dd/mm/aaaa`, UTC-3: 02:59 UTC es todavía el día anterior). La arma el servidor; la pantalla no calcula fechas. */
 export function fechaParaMostrarEnArgentina(instante: Date): string {
-  const local = new Date(instante.getTime() - HORAS_DE_DESFASE * 60 * 60 * 1000);
+  const local = new Date(instante.getTime() - DESFASE_DE_ARGENTINA_EN_MS);
   const dos = (n: number): string => String(n).padStart(2, "0");
   return `${dos(local.getUTCDate())}/${dos(local.getUTCMonth() + 1)}/${String(local.getUTCFullYear()).padStart(4, "0")}`;
 }
