@@ -24,12 +24,14 @@ import type { Transacciones } from "../../../puertos/transacciones";
 import { modeloDeImpresion, type MarcaParaImprimir } from "../dominio/modelo-de-impresion";
 import type { NotaParaAcreditar } from "../dominio/acreditacion";
 import type {
-  FiltroDeClientes,
   FiltroDeListado,
   NotaQueCita,
   PaginaDeFilas,
-  PaginaDeFilasDeCliente,
 } from "../persistencia/lecturas-de-comprobantes";
+import type {
+  FiltroDeClientes,
+  PaginaDeFilasDeCliente,
+} from "../persistencia/lecturas-de-un-cliente";
 import type { ComprobanteGuardado } from "../persistencia/repositorio-de-comprobantes";
 import type { IntentoDeArca } from "../persistencia/repositorio-de-intentos";
 import type { SerieGuardada } from "../persistencia/repositorios";

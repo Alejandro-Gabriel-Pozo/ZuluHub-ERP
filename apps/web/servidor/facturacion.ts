@@ -19,6 +19,7 @@ import {
   type DependenciasDeFacturacionWeb,
   type DetalleParaLaPantalla,
 } from "../../../src/composicion/facturacion-web";
+import { listarComprobantesDeUnCliente } from "../../../src/composicion/comprobantes-de-un-cliente-web";
 import { diagnosticarActivacion } from "../../../src/composicion/activar-facturacion-web";
 import {
   discriminaIvaAlEmitir,
@@ -31,7 +32,11 @@ import {
   verModeloDeImpresion,
   type ModeloDeImpresionParaLaPantalla,
 } from "../../../src/composicion/modelo-de-impresion-web";
-import { comprobanteId, type PaginaDeComprobantes } from "../../../src/modulos/fiscal/publico";
+import {
+  comprobanteId,
+  type PaginaDeComprobantes,
+  type PaginaDeComprobantesDeUnCliente,
+} from "../../../src/modulos/fiscal/publico";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { sucursalId } from "../../../src/primitivas/identificadores/marca";
 import {
@@ -166,6 +171,21 @@ export function listarLosComprobantes(entrada?: unknown) {
     if (!sucursal.ok) return sucursal;
     return listarComprobantes(dependencias, contexto, sucursal.dato.elegida, entrada);
   });
+}
+
+/**
+ * Los comprobantes de UN cliente en todas las sucursales que la persona ve (`comprobantes.ver`). La corre la página del servidor al abrirse, con el contexto que ya resolvió:
+ * el cliente sale de la dirección y la consulta valida el permiso, la empresa y las sucursales del alcance; el navegador no manda ninguna sucursal. Una excepción sale como respuesta de error con referencia.
+ */
+export async function cargarLosComprobantesDeUnCliente(
+  contexto: ContextoOperativo,
+  entrada: unknown,
+): Promise<Respuesta<PaginaDeComprobantesDeUnCliente>> {
+  try {
+    return await listarComprobantesDeUnCliente(dependencias, contexto, entrada);
+  } catch (excepcion) {
+    return aRespuestaDeExcepcion(excepcion, dependenciasDeSesion.respuesta);
+  }
 }
 
 /** Lo que la pantalla del listado necesita de una sola vez: las sucursales, cuál se usa, los puntos de venta y la página. */

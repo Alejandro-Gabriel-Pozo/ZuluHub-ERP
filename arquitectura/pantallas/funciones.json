@@ -1496,6 +1496,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/facturacion/comprobantes"
     },
+    "fiscal.listarComprobantesDeUnCliente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/facturacion/comprobantes/por-cliente"
+    },
     "fiscal.listarPuntosDeVentaDeLaSucursal": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/facturacion/comprobantes"

@@ -19,7 +19,6 @@ import {
   type EntradaDeNotaManual,
   type EntradaDeReintentarComprobante,
   type EntradaDeResincronizarSerie,
-  type EntradaDeListarComprobantesDeUnCliente,
   type PedidoDeListado,
 } from "../modulos/fiscal/publico";
 import { cantidadDesdeTexto } from "../primitivas/cantidad/cantidad";
@@ -141,12 +140,6 @@ const formaDeDiagnosticarActivacion = z.object({ puntoDeVentaId: identificador }
 const formaDeTraerDesdeArca = z.object({ emisorId: identificador });
 
 const formaDeVerComprobante = z.object({ comprobanteId: identificador });
-
-const formaDeListarDeUnCliente = z.object({
-  clienteId: identificador,
-  limite: entero.optional(),
-  despuesDe: texto.optional(),
-});
 
 const formaDeListar = z.object({
   estado: z.enum(ESTADOS_DE_COMPROBANTE_ARCA).optional(),
@@ -353,20 +346,6 @@ export function entradaDeVerComprobante(
 ): Resultado<Readonly<{ comprobanteId: ReturnType<typeof comprobanteId> }>, ErrorDeEntrada> {
   const forma = leer(formaDeVerComprobante, crudo);
   return forma.ok ? ok({ comprobanteId: comprobanteId(forma.valor.comprobanteId) }) : forma;
-}
-
-/** El pedido del listado de los comprobantes de un cliente: el cliente (id), el límite y la clave de la página. Ninguna sucursal: la resuelve el servidor. */
-export function entradaDeListarDeUnCliente(
-  crudo: unknown,
-): Resultado<EntradaDeListarComprobantesDeUnCliente, ErrorDeEntrada> {
-  const forma = leer(formaDeListarDeUnCliente, crudo);
-  if (!forma.ok) return forma;
-  const l = forma.valor;
-  return ok({
-    clienteId: l.clienteId,
-    ...(l.limite === undefined ? {} : { limite: l.limite }),
-    ...(l.despuesDe === undefined ? {} : { despuesDe: l.despuesDe }),
-  });
 }
 
 export function entradaDeListar(crudo: unknown): Resultado<PedidoDeListado, ErrorDeEntrada> {

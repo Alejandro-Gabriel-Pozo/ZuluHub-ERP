@@ -6,7 +6,7 @@ import {
   type EmpresaId,
   type SucursalId,
 } from "../../../primitivas/identificadores/marca";
-import { fechaCivilDesdeTexto, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
+import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { ZONA_DE_ARGENTINA } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
 import {
   TIPOS_DE_COMPROBANTE,
@@ -16,7 +16,7 @@ import {
   type TipoDeComprobante,
   type TipoDeOrigen,
 } from "../dominio/comprobante-emitido";
-import { AMBIENTES, type Ambiente } from "../dominio/comprobante-nuevo";
+import { type Ambiente } from "../dominio/comprobante-nuevo";
 import type { NotaParaAcreditar } from "../dominio/acreditacion";
 import {
   ESTADOS_DE_COMPROBANTE_ARCA,
@@ -25,9 +25,20 @@ import {
 import { comprobanteId, type ComprobanteId } from "../dominio/identificadores";
 import { RANGO_DE_NUMERO_DE_PUNTO_DE_VENTA } from "../dominio/punto-de-venta";
 import type { DocumentoDelReceptor } from "../dominio/receptor";
-import { documentoDelReceptorDeLaBase } from "./documento-del-receptor";
-import { deLaLista, tipoDeComprobanteDeLaBase } from "./ayudas-de-repositorio";
 import { crearLecturaDelOrigen, crearLecturaParaVigencia } from "./lecturas-de-vigencia";
+import {
+  aFila,
+  FECHA_COMO_TEXTO,
+  FECHA_DEL_LISTADO,
+  fechaDeLaBase,
+  resumenDelListado,
+} from "./filas-de-listado";
+import { deLaLista, tipoDeComprobanteDeLaBase } from "./ayudas-de-repositorio";
+import {
+  crearLecturaDeUnCliente,
+  type FiltroDeClientes,
+  type PaginaDeFilasDeCliente,
+} from "./lecturas-de-un-cliente";
 import type { FiscalDb } from "./tablas";
 
 /**
@@ -117,27 +128,6 @@ export type FilaDeListado = Readonly<{
 
 export type PaginaDeFilas = Readonly<{ filas: readonly FilaDeListado[]; hayMas: boolean }>;
 
-/**
- * Lo que pide el listado «de un cliente»: los comprobantes cuyo receptor es esa parte (`receptor_parte_id`) en CUALQUIERA de las
- * sucursales dadas. Las sucursales las resuelve el servidor desde el alcance de la persona; esta lectura no las amplía ni las
- * adivina: sin ninguna, no devuelve nada. Oculta los `DESCARTADO` (nunca existieron para ARCA), como el listado por sucursal.
- */
-export type FiltroDeClientes = Readonly<{
-  /** La parte receptora. Solo coincide la de la MISMA empresa (se filtra por empresa aunque la RLS ya lo imponga). */
-  parteId: string;
-  sucursalIds: readonly SucursalId[];
-  despuesDe: ClaveDeListado | null;
-  limite: number;
-}>;
-
-/** Una fila del listado de un cliente: la del listado por sucursal más la sucursal en la que se emitió. */
-export type FilaDeCliente = FilaDeListado & Readonly<{ sucursalId: SucursalId }>;
-
-export type PaginaDeFilasDeCliente = Readonly<{
-  filas: readonly FilaDeCliente[];
-  hayMas: boolean;
-}>;
-
 /** Un punto de venta de una sucursal para el filtro del listado: su número y si está activo (`false`: dado de baja). */
 export type PuntoDeVentaDeLaSucursal = Readonly<{ numero: number; activo: boolean }>;
 
@@ -159,10 +149,7 @@ export interface LecturasDeComprobantes {
    * Una página de los comprobantes de UN cliente (`receptor_parte_id`) en las sucursales dadas, los más nuevos primero, con la sucursal de
    * cada uno. Mismo orden y misma clave de página que `listar`. Sin sucursales no lee nada.
    */
-  listarDeUnCliente(
-    empresa: EmpresaId,
-    filtro: FiltroDeClientes,
-  ): Promise<PaginaDeFilasDeCliente>;
+  listarDeUnCliente(empresa: EmpresaId, filtro: FiltroDeClientes): Promise<PaginaDeFilasDeCliente>;
   /**
    * La sucursal a la que pertenece un comprobante de la empresa (`comprobante.sucursal_id`, la de cuando se emitió), o `null` si
    * no existe, es de otra empresa o no tiene sucursal guardada (indistinguibles). Es lo que el detalle compara con el alcance de la persona (D-39).
@@ -197,74 +184,8 @@ export interface LecturasDeComprobantes {
   paraVigenciaDelOrigen: ReturnType<typeof crearLecturaDelOrigen>;
 }
 
-const FECHA_DEL_LISTADO = sql<string>`coalesce(fecha_emision, (creado_en at time zone ${ZONA_DE_ARGENTINA})::date)`;
-// `to_char(...)` y no un `date` crudo: `pg` lo devolvería como un `Date` a la medianoche local.
-const FECHA_COMO_TEXTO = sql<string>`to_char(${FECHA_DEL_LISTADO}, 'YYYY-MM-DD')`.as("fecha");
-const CREADO_EN_COMO_TEXTO =
-  sql<string>`to_char(creado_en at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`.as(
-    "creado_en_texto",
-  );
-
-type FilaCruda = Readonly<{
-  id: string;
-  tipo_comprobante: string;
-  punto_de_venta_numero: number;
-  numero: string | null;
-  fecha: string;
-  receptor_nombre: string | null;
-  receptor_documento_tipo: string;
-  receptor_documento_numero: string | null;
-  moneda: string;
-  total: string;
-  estado: string;
-  ambiente: string;
-  creado_en_texto: string;
-}>;
-
-function fechaDeLaBase(texto: string): FechaCivil {
-  const r = fechaCivilDesdeTexto(texto);
-  if (!r.ok) throw new RangeError(`fecha inválida en la base: ${texto}`);
-  return r.valor;
-}
-
-function aFila(f: FilaCruda): FilaDeListado {
-  return {
-    id: comprobanteId(f.id),
-    tipo: tipoDeComprobanteDeLaBase(f.tipo_comprobante),
-    puntoDeVentaNumero: f.punto_de_venta_numero,
-    numero: f.numero === null ? null : BigInt(f.numero),
-    fecha: fechaDeLaBase(f.fecha),
-    receptorNombre: f.receptor_nombre,
-    receptorDocumento: documentoDelReceptorDeLaBase(
-      f.receptor_documento_tipo,
-      f.receptor_documento_numero,
-    ),
-    total: importeDesdeTexto(moneda(f.moneda), f.total),
-    estado: deLaLista(ESTADOS_DE_COMPROBANTE_ARCA, f.estado, "estado de comprobante"),
-    ambiente: deLaLista(AMBIENTES, f.ambiente, "ambiente"),
-    creadoEn: f.creado_en_texto,
-  };
-}
-
 export function crearLecturasDeComprobantes(db: Kysely<FiscalDb>): LecturasDeComprobantes {
-  const resumen = () =>
-    db
-      .selectFrom("comprobante")
-      .select([
-        "id",
-        "tipo_comprobante",
-        "punto_de_venta_numero",
-        "numero",
-        FECHA_COMO_TEXTO,
-        "receptor_nombre",
-        "receptor_documento_tipo",
-        "receptor_documento_numero",
-        "moneda",
-        "total",
-        "estado",
-        "ambiente",
-        CREADO_EN_COMO_TEXTO,
-      ]);
+  const resumen = () => resumenDelListado(db);
 
   return {
     async listar(empresa, filtro) {
@@ -330,39 +251,6 @@ export function crearLecturasDeComprobantes(db: Kysely<FiscalDb>): LecturasDeCom
         .execute();
       return {
         filas: filas.slice(0, filtro.limite).map(aFila),
-        hayMas: filas.length > filtro.limite,
-      };
-    },
-
-    async listarDeUnCliente(empresa, filtro) {
-      // Fallar cerrado: una lista de sucursales vacía no se convierte en «todas» (un `IN ()` ni siquiera es SQL válido).
-      if (filtro.sucursalIds.length === 0) return { filas: [], hayMas: false };
-      let consulta = resumen()
-        .select("sucursal_id")
-        .where("empresa_id", "=", empresa)
-        .where("receptor_parte_id", "=", filtro.parteId)
-        .where("sucursal_id", "in", [...filtro.sucursalIds])
-        .where("estado", "<>", "DESCARTADO");
-      if (filtro.despuesDe !== null) {
-        const { creadoEn, id } = filtro.despuesDe;
-        consulta = consulta.where((eb) =>
-          eb.or([
-            sql<boolean>`creado_en < ${creadoEn}::timestamptz`,
-            eb.and([sql<boolean>`creado_en = ${creadoEn}::timestamptz`, eb("id", ">", id)]),
-          ]),
-        );
-      }
-      const filas = await consulta
-        .orderBy("creado_en", "desc")
-        .orderBy("id")
-        .limit(filtro.limite + 1)
-        .execute();
-      return {
-        filas: filas.slice(0, filtro.limite).map((f) => {
-          // `sucursal_id` es nulo solo en una carga que apagó los disparadores; el filtro `IN` ya lo excluye.
-          if (f.sucursal_id === null) throw new RangeError("comprobante sin sucursal en la base");
-          return { ...aFila(f), sucursalId: sucursalId(f.sucursal_id) };
-        }),
         hayMas: filas.length > filtro.limite,
       };
     },
@@ -453,6 +341,7 @@ export function crearLecturasDeComprobantes(db: Kysely<FiscalDb>): LecturasDeCom
       }
       return porId;
     },
+    ...crearLecturaDeUnCliente(db),
     paraVigencia: crearLecturaParaVigencia(db),
     paraVigenciaDelOrigen: crearLecturaDelOrigen(db),
   };

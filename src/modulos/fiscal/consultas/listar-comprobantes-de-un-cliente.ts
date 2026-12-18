@@ -22,11 +22,7 @@ export type EntradaDeListarComprobantesDeUnCliente = Readonly<{
 }>;
 
 export type ErrorAlListarComprobantesDeUnCliente =
-  | MotivoDeRechazo
-  | ErrorDeAlcance
-  | "CLIENTE_INVALIDO"
-  | ErrorDeLaPagina
-  | ErrorDePersistencia;
+  MotivoDeRechazo | ErrorDeAlcance | "CLIENTE_INVALIDO" | ErrorDeLaPagina | ErrorDePersistencia;
 
 /** Los dos únicos criterios que este pedido lleva: el tope de la página y su clave. */
 type ErrorDeLaPagina = Extract<ErrorDeCriterios, "LIMITE_INVALIDO" | "CLAVE_DE_PAGINA_INVALIDA">;

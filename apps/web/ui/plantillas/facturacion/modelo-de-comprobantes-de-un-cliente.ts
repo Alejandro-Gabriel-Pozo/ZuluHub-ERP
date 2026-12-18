@@ -50,7 +50,10 @@ export function armarElListadoDeUnCliente(
   );
   return {
     ...base,
-    filas: base.filas.map((fila, i) => ({ ...fila, sucursal: pagina.items[i]?.sucursal.nombre ?? "" })),
+    filas: base.filas.map((fila, i) => ({
+      ...fila,
+      sucursal: pagina.items[i]?.sucursal.nombre ?? "",
+    })),
     siguiente:
       pagina.siguiente === null
         ? null

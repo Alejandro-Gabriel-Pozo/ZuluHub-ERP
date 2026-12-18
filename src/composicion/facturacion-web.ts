@@ -5,7 +5,6 @@ import {
   type ComprobanteId,
   type DetalleDeComprobante,
   type PaginaDeComprobantes,
-  type PaginaDeComprobantesDeUnCliente,
 } from "../modulos/fiscal/publico";
 import type { EmpresaId, SucursalId } from "../primitivas/identificadores/marca";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
@@ -17,7 +16,6 @@ import {
   entradaDeDescartar,
   entradaDeFactura,
   entradaDeListar,
-  entradaDeListarDeUnCliente,
   entradaDeNotaDeCredito,
   entradaDeNotaDeDebito,
   entradaDeReintentar,
@@ -256,25 +254,6 @@ export function listarComprobantes(
         activa: pagina.sucursal.activa,
       },
     }),
-  );
-}
-
-/**
- * Los comprobantes de UN cliente en todas las sucursales que la persona ve (`comprobantes.ver`). El pedido trae solo el cliente, el límite y la clave de
- * página: la sucursal NO viaja, la resuelve el servidor desde el alcance de la persona dentro de la consulta (sin ninguna, `SUCURSAL_FUERA_DE_ALCANCE`;
- * nunca «todas»). Lista blanca: cada fila sale con su sucursal (id y nombre) y nada más.
- */
-export function listarComprobantesDeUnCliente(
-  d: DependenciasDeFacturacionWeb,
-  contexto: ContextoOperativo,
-  crudo: unknown,
-): Promise<Respuesta<PaginaDeComprobantesDeUnCliente>> {
-  return accion(
-    d,
-    crudo,
-    entradaDeListarDeUnCliente,
-    (pedido) => d.consultas().listarComprobantesDeUnCliente(contexto, pedido),
-    (pagina) => ({ items: pagina.items, siguiente: pagina.siguiente }),
   );
 }
 
