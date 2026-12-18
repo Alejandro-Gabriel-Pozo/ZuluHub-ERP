@@ -5,6 +5,7 @@ import {
   elegirOpciones,
   elegirPlato,
   platoElegido,
+  SIN_ELEGIR,
   promocionesVisibles,
   promocionElegida,
   sePuedeAgregarLaPromocion,
@@ -57,6 +58,33 @@ const PROMO: PromocionParaLaVenta = {
   lugares: [FIJO, BEBIDA],
 };
 const k = claveDeLaUnidad;
+
+describe("lo que se ve antes de elegir", () => {
+  it("una unidad sin elegir no tiene plato, ni medida, ni opciones: exactamente esas tres claves", () => {
+    expect(SIN_ELEGIR).toEqual({ productoId: null, medidaId: null, opciones: {} });
+    expect(Object.keys(SIN_ELEGIR).sort()).toEqual(["medidaId", "opciones", "productoId"]);
+  });
+
+  it("elegir la medida de una unidad que no se tocó parte de ese valor inicial", () => {
+    expect(elegirMedida({}, k(2, 1), "m-chico")[k(2, 1)]).toEqual({
+      productoId: null,
+      medidaId: "m-chico",
+      opciones: {},
+    });
+    expect(elegirOpciones({}, k(2, 1), "g-sabor", ["o-naranja"])[k(2, 1)]).toEqual({
+      productoId: null,
+      medidaId: null,
+      opciones: { "g-sabor": ["o-naranja"] },
+    });
+  });
+
+  it("un grupo optativo que no se tocó no manda ninguna opción (ni inventa una)", () => {
+    const opcional = plato("jugo", { grupos: [{ ...SABOR, obligatorio: false }] });
+    const promo = { ...PROMO, lugares: [{ ...BEBIDA, cantidad: 1, elegibles: [opcional] }] };
+    const r = promocionElegida(promo, elegirPlato({}, k(1, 1), "jugo"));
+    expect(r?.elecciones[0]?.opcionIds).toEqual([]);
+  });
+});
 
 describe("la clave de la unidad", () => {
   it("junta la posición y la unidad, desde 1", () => {
@@ -207,5 +235,12 @@ describe("promocionesVisibles", () => {
     expect(promocionesVisibles(todas, "menu").map((p) => p.id)).toEqual(["promo"]);
     expect(promocionesVisibles(todas, "EJECUTIVO desayuno").map((p) => p.id)).toEqual(["otra"]);
     expect(promocionesVisibles(todas, "menu desayuno")).toEqual([]);
+  });
+
+  it("busca por palabras y no por letras sueltas", () => {
+    const larga: PromocionParaLaVenta = { ...PROMO, id: "larga", nombre: "Menu Ejecutivo" };
+    // «em» no está en «menu ejecutivo», aunque la «e» y la «m» sí.
+    expect(promocionesVisibles([larga], "em")).toEqual([]);
+    expect(promocionesVisibles([larga], "me ej").map((p) => p.id)).toEqual(["larga"]);
   });
 });

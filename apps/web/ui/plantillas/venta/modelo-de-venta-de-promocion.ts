@@ -153,7 +153,6 @@ export function promocionesVisibles(
   promociones: readonly PromocionParaLaVenta[],
   busqueda: string,
 ): readonly PromocionParaLaVenta[] {
-  if (busqueda.trim() === "") return promociones;
   const palabras = normalizarParaBuscar(busqueda).split(" ");
   return promociones.filter((p) => {
     const nombre = normalizarParaBuscar(p.nombre);
