@@ -142,21 +142,27 @@ export function decidirAltaDeCaja(
 }
 
 export type ErrorDeAltaDeMedio =
-  "MEDIO_DUPLICADO" | "MEDIO_INACTIVO_CON_ESE_NOMBRE" | "EFECTIVO_YA_EXISTE";
+  "MEDIO_DUPLICADO" | "MEDIO_INACTIVO_CON_ESE_NOMBRE" | "TIPO_DE_MEDIO_YA_EXISTE";
 
 /**
  * Crear un medio. `conEseNombre` es el que ya usa ese nombre (sin distinguir mayúsculas) o, si el pedido no trae nombre, el que no tiene
- * nombre de ese tipo; `efectivo` es el efectivo de la empresa si ya existe. Hay un solo efectivo por empresa (`EFECTIVO_YA_EXISTE`),
- * salvo que el pedido sea el mismo que ya está hecho (mismo nombre: doble clic o reintento). Un nombre que usa un medio de OTRO tipo es
- * `MEDIO_DUPLICADO`; el de uno desactivado, `MEDIO_INACTIVO_CON_ESE_NOMBRE` (se lo reactiva).
+ * nombre de ese tipo; `delTipo` es el medio que la empresa ya tiene de ese tipo (solo se consulta para los tipos únicos). Hay UN solo medio por
+ * tipo, salvo «Otro» (DEC-CAJ-125, dueño, 17/12/2026): con el tipo ya hecho, el mismo pedido (mismo nombre, activo) ya estaba (doble clic o reintento),
+ * el mismo desactivado se reactiva (`MEDIO_INACTIVO_CON_ESE_NOMBRE`) y cualquier otro es `TIPO_DE_MEDIO_YA_EXISTE`. Un nombre que usa un medio de
+ * OTRO tipo es `MEDIO_DUPLICADO`; el de uno desactivado, `MEDIO_INACTIVO_CON_ESE_NOMBRE`.
  */
 export function decidirAltaDeMedio(
   pedido: Readonly<{ tipo: TipoDeMedio; nombre: string | null }>,
-  existentes: Readonly<{ conEseNombre: MedioDePago | null; efectivo: MedioDePago | null }>,
+  existentes: Readonly<{ conEseNombre: MedioDePago | null; delTipo: MedioDePago | null }>,
 ): Resultado<DecisionDeAlta, ErrorDeAltaDeMedio> {
-  const { conEseNombre, efectivo } = existentes;
-  if (pedido.tipo === "EFECTIVO" && efectivo !== null) {
-    return efectivo.nombre === pedido.nombre ? ok("YA_EXISTIA") : err("EFECTIVO_YA_EXISTE");
+  const { conEseNombre, delTipo } = existentes;
+  if (pedido.tipo !== "OTRO" && delTipo !== null) {
+    const mismoNombre =
+      delTipo.nombre === null || pedido.nombre === null
+        ? delTipo.nombre === pedido.nombre
+        : delTipo.nombre.toLowerCase() === pedido.nombre.toLowerCase();
+    if (!mismoNombre) return err("TIPO_DE_MEDIO_YA_EXISTE");
+    return delTipo.activo ? ok("YA_EXISTIA") : err("MEDIO_INACTIVO_CON_ESE_NOMBRE");
   }
   if (conEseNombre === null) return ok("CREAR");
   if (conEseNombre.tipo !== pedido.tipo) return err("MEDIO_DUPLICADO");

@@ -249,6 +249,25 @@ describe("traducirErrorDeCompras", () => {
 
 describe("traducirErrorDeCompras: todos los errores propios de compras", () => {
   it.each([
+    // Los adjuntos (0195): ninguno tiene texto propio; salen como el genérico (interfaz sobria).
+    "ADJUNTO_NO_ENCONTRADO",
+    "ADJUNTO_TOPE",
+    "PEDIDO_DE_PAGO_NO_ENCONTRADO",
+    "PEDIDO_DE_PAGO_YA_ANULADO",
+    "PEDIDO_DE_PAGO_INVALIDO",
+    "PEDIDO_DE_PAGO_CLAVE_REUTILIZADA",
+    "PEDIDO_DE_PAGO_FACTURA_NO_PEDIBLE",
+    "PEDIDO_DE_PAGO_EXCEDE_EL_SALDO",
+    "PEDIDO_DE_PAGO_ARCHIVOS_EXCEDEN",
+    "DESTINATARIO_INVALIDO",
+    "DESTINATARIO_NO_CONFIGURADO",
+    "ADJUNTO_YA_ANULADO",
+    "ALMACEN_NO_DISPONIBLE",
+    "ARCHIVO_DISTINTO_DE_LO_PEDIDO",
+    "ARCHIVO_HUELLA_INVALIDA",
+    "ARCHIVO_NO_SUBIDO",
+    "ARCHIVO_TAMANO_INVALIDO",
+    "ARCHIVO_TIPO_NO_ADMITIDO",
     "AJUSTE_INVALIDO",
     "AJUSTE_NO_ENCONTRADO",
     "AJUSTE_YA_ANULADO",

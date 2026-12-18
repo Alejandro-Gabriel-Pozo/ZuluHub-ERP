@@ -1,5 +1,6 @@
 import type { NivelesDeControl } from "../../../capacidades/controles/niveles";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
+import type { Importe } from "../../../primitivas/dinero/importe";
 import type { EmpresaId, PersonaId, SucursalId } from "../../../primitivas/identificadores/marca";
 import type { Auditoria } from "../../../puertos/auditoria";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
@@ -17,12 +18,19 @@ import type { RepositorioDeCobros } from "../persistencia/repositorio-de-cobros"
 import type { RepositorioDeCorrecciones } from "../persistencia/repositorio-de-correcciones";
 import type { RepositorioDeDeclaraciones } from "../persistencia/repositorio-de-declaraciones";
 import type { RepositorioDeCuentasDeCobro } from "../persistencia/repositorio-de-cuentas";
+import type { RepositorioDeDevolucionesSinNota } from "../persistencia/repositorio-de-devoluciones-sin-nota";
 import type { RepositorioDeDiferenciasDeJornada } from "../persistencia/repositorio-de-diferencias-de-jornada";
 import type { RepositorioDeMediosDePago } from "../persistencia/repositorio-de-medios";
 import type { RepositorioDeMovimientos } from "../persistencia/repositorio-de-movimientos";
 import type { RepositorioDeMovimientosDeDinero } from "../persistencia/repositorio-de-movimientos-de-dinero";
 import type { RepositorioDeSesiones } from "../persistencia/repositorio-de-sesiones";
 import type { RubrosParaCaja } from "./rubros-para-caja";
+
+/**
+ * C2 (dueño, 17/12/2026): lo único que Caja mira de la facturación de un ticket para devolver dinero: si está FACTURADO y cuánto tiene acreditado en firme (notas de crédito AUTORIZADAS) SIN contar lo que esas notas ya asignaron a la cuenta del cliente (C1: una nota no respalda dos cosas). Lo
+ * arma la composición con ventas (qué comprobantes facturaron el ticket de la cobranza) y fiscal (su estado y sus notas); Caja no importa ninguno de los dos.
+ */
+export type FacturacionDeLaCobranza = Readonly<{ facturado: boolean; acreditadoFirme: Importe }>;
 
 /**
  * Lo que recibe el trabajo de una transacción de la configuración de caja (ADR-004, G5): los repositorios del módulo, la lectura de
@@ -40,6 +48,15 @@ export type TxDeCaja = LecturaDeEstados &
     movimientos: RepositorioDeMovimientos;
     /** El acto «movimiento de dinero» (solo inserción): la salida de dinero lo escribe junto con su egreso. */
     movimientosDeDinero: RepositorioDeMovimientosDeDinero;
+    /** C2: las devoluciones hechas SIN nota de crédito de un ticket facturado (solo inserción). Sin él (una transacción que no lo trae), devolver un ticket facturado falla cerrado. */
+    devolucionesSinNota?: RepositorioDeDevolucionesSinNota | undefined;
+    /**
+     * C2: ¿el ticket de esa cobranza está facturado y cuánto tiene acreditado en firme? Solo lectura, en esta transacción; lo arma la composición (ventas + fiscal). `null`: no hay cobranza con ese id
+     * en la empresa. Sin él (una transacción que no lo trae), devolver dinero falla cerrado: no se sabe si hay factura.
+     */
+    facturacionDeLaCobranza?:
+      | ((empresa: EmpresaId, cobranzaId: string) => Promise<FacturacionDeLaCobranza | null>)
+      | undefined;
     /** La «diferencia de jornada cerrada» (solo inserción): corrige una jornada ya cerrada sin tocar ninguna sesión. */
     diferenciasDeJornada: RepositorioDeDiferenciasDeJornada;
     /** El nivel vigente de cada control (permitir, avisar), leído en esta transacción: `caja.salida_sin_identificar`. */

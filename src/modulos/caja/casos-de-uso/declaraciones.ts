@@ -222,6 +222,16 @@ export const DECLARACIONES = {
       },
     },
   },
+  devolverDineroSinNotaDeCredito: {
+    accion: "devoluciones.registrar_sin_nota_de_credito",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/caja-devolucion-sin-nota.test.ts",
+        it: "IDEMPOTENCIA: la misma devolución sin nota dos veces con la misma clave: la segunda devuelve yaExistia y no escribe otra constancia ni otra auditoría",
+      },
+    },
+  },
   anularDevolucion: {
     accion: "devoluciones.registrar",
     repeticion: {

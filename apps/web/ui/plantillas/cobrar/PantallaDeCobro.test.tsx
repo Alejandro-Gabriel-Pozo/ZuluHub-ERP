@@ -13,6 +13,7 @@ import {
 } from "../../pruebas/ayudas";
 import type { LineaDeLaVenta } from "../venta/modelo-de-la-cuenta";
 import { PantallaDeCobro } from "./PantallaDeCobro.cliente";
+import type { VentaCobradaConAviso } from "./ResultadoDelCobro.cliente";
 import {
   type CobroPreparado,
   type MedioParaCobrar,
@@ -389,6 +390,57 @@ describe("PantallaDeCobro: cobrar", () => {
     await expect.element(page.getByText("Cobrado", { exact: true }).first()).toBeVisible();
     expect(cobrar).toHaveBeenCalledTimes(1);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("STOCK EN NEGATIVO (DEC-STK-025): si el servidor trae los productos que quedaron en negativo, el resultado los avisa tras el ticket sin tocar el cobro; sin ese dato no hay aviso", async () => {
+    const conAviso: VentaCobradaConAviso = { ...VENTA, existenciaNegativa: ["Papas", "Queso"] };
+    await hoja({ cobrar: () => Promise.resolve({ ok: true, dato: conAviso }) });
+    tocar(boton("Cobrar"));
+    await expect.element(page.getByText("Ticket N.º 12")).toBeVisible();
+    await expect
+      .element(page.getByText("Quedó stock en negativo en: Papas, Queso", { exact: true }))
+      .toBeVisible();
+    await expect.element(page.getByText("Cobrado", { exact: true }).first()).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("SIN ARTÍCULO NI RECETA (DEC-STK-026): si el servidor trae los insumos que la venta llevó sin cobertura, el resultado lo avisa tras el ticket, aparte del aviso de negativo y sin tocar el cobro", async () => {
+    const conAviso: VentaCobradaConAviso = {
+      ...VENTA,
+      existenciaNegativa: ["Papas"],
+      consumoSinCobertura: ["Salsa casera", "Guarnición"],
+    };
+    await hoja({ cobrar: () => Promise.resolve({ ok: true, dato: conAviso }) });
+    tocar(boton("Cobrar"));
+    await expect.element(page.getByText("Ticket N.º 12")).toBeVisible();
+    await expect
+      .element(
+        page.getByText("No descontó stock de: Salsa casera, Guarnición (sin artículo ni receta)", {
+          exact: true,
+        }),
+      )
+      .toBeVisible();
+    await expect
+      .element(page.getByText("Quedó stock en negativo en: Papas", { exact: true }))
+      .toBeVisible();
+    await expect.element(page.getByText("Cobrado", { exact: true }).first()).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("SIN ARTÍCULO NI RECETA: sin el dato o con la lista vacía, el resultado no avisa nada", async () => {
+    const vacia: VentaCobradaConAviso = { ...VENTA, consumoSinCobertura: [] };
+    await hoja({ cobrar: () => Promise.resolve({ ok: true, dato: vacia }) });
+    tocar(boton("Cobrar"));
+    await expect.element(page.getByText("Ticket N.º 12")).toBeVisible();
+    expect(page.getByText(/No descontó stock/).elements()).toHaveLength(0);
+  });
+
+  it("STOCK EN NEGATIVO: sin el dato (quien cobra no mira stock, o no quedó nada), o con la lista vacía, el resultado no avisa nada", async () => {
+    const vacia: VentaCobradaConAviso = { ...VENTA, existenciaNegativa: [] };
+    await hoja({ cobrar: () => Promise.resolve({ ok: true, dato: vacia }) });
+    tocar(boton("Cobrar"));
+    await expect.element(page.getByText("Ticket N.º 12")).toBeVisible();
+    expect(page.getByText(/Quedó stock en negativo/).elements()).toHaveLength(0);
   });
 
   it("CORTE DE RED: reintenta con la MISMA clave y el MISMO pedido, y cobra una sola vez", async () => {

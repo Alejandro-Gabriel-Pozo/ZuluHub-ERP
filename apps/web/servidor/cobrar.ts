@@ -15,6 +15,14 @@ import {
   cobrarLaMesa,
   type DependenciasDeCobrarMesaWeb,
 } from "../../../src/composicion/cobrar-mesa-web";
+import {
+  conAvisoDeCobertura,
+  type AvisoDeCoberturaParaLaPantalla,
+} from "../../../src/composicion/cobertura-de-consumo-web";
+import {
+  conAvisoDeNegativo,
+  type AvisoDeNegativoParaLaPantalla,
+} from "../../../src/composicion/excepciones-de-negativo-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
@@ -47,6 +55,16 @@ const dependenciasDeLaMesa: DependenciasDeCobrarMesaWeb = {
   respuesta: dependenciasDeSesion.respuesta,
 };
 
+// El aviso «quedó stock en negativo en…» (DEC-STK-025): lo decide la consulta de stock con el permiso `stock.ver` de quien cobra; no cambia el cobro.
+const avisoDeNegativo = { consultas: web.consultasDeStock };
+// El aviso «no descontó stock de …» (DEC-STK-026): lo decide la consulta de stock con el permiso `stock.ver_cobertura_de_consumo` de quien cobra, o sea gerente y administrador (DEC-STK-027); no cambia el cobro.
+const avisoDeCobertura = { consultas: web.consultasDeStock };
+
+/** Lo que sale de cobrar: la venta y, solo para quien mira stock y si la venta es nueva, qué quedó en negativo. */
+export type VentaCobradaConAvisoParaLaPantalla = VentaCobradaParaLaPantalla &
+  AvisoDeNegativoParaLaPantalla &
+  AvisoDeCoberturaParaLaPantalla;
+
 const SIN_SUCURSAL = { ok: false, error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA") } as const;
 
 /** La sucursal con la que trabaja la persona, o el genérico si no hay ninguna. */
@@ -71,11 +89,19 @@ export async function cobroDeLaPagina(
 /** Cobra la venta del mostrador en un acto (idempotente por la clave de la pantalla). */
 export function cobrarLaVentaDelMostrador(
   pedido: unknown,
-): Promise<Respuesta<VentaCobradaParaLaPantalla>> {
+): Promise<Respuesta<VentaCobradaConAvisoParaLaPantalla>> {
   return conLaEmpresa(async (contexto) => {
     const sucursal = await laSucursal(contexto);
     if (!sucursal.ok) return sucursal;
-    return cobrarLaVenta(dependencias, contexto, sucursal.dato, pedido);
+    return conAvisoDeCobertura(
+      avisoDeCobertura,
+      contexto,
+      await conAvisoDeNegativo(
+        avisoDeNegativo,
+        contexto,
+        await cobrarLaVenta(dependencias, contexto, sucursal.dato, pedido),
+      ),
+    );
   });
 }
 
@@ -85,11 +111,19 @@ export function cobrarLaVentaDelMostrador(
  */
 export function cobrarLaMesaDelSalon(
   pedido: unknown,
-): Promise<Respuesta<VentaCobradaParaLaPantalla>> {
+): Promise<Respuesta<VentaCobradaConAvisoParaLaPantalla>> {
   return conLaEmpresa(async (contexto) => {
     const sucursal = await sucursalDeTrabajo(contexto);
     if (!sucursal.ok) return sucursal;
-    return cobrarLaMesa(dependenciasDeLaMesa, contexto, sucursal.dato, pedido);
+    return conAvisoDeCobertura(
+      avisoDeCobertura,
+      contexto,
+      await conAvisoDeNegativo(
+        avisoDeNegativo,
+        contexto,
+        await cobrarLaMesa(dependenciasDeLaMesa, contexto, sucursal.dato, pedido),
+      ),
+    );
   });
 }
 

@@ -22,4 +22,22 @@ export type CuentaDelClienteDb = {
     actualizado_en: Generated<Date>;
     version: Generated<number>;
   };
+  /** 0199 (C1): la marca de que una nota de crédito de venta ya se aplicó (o no tuvo efecto) a la cuenta del cliente. Solo inserción. */
+  nota_de_credito_aplicada_a_cuenta: {
+    id: Generated<string>;
+    empresa_id: string;
+    comprobante_id: string;
+    resultado: "APLICADA" | "SIN_EFECTO";
+    motivo_sin_efecto: string | null;
+    ticket_id: string | null;
+    asignado: string;
+    imputado: string;
+    excedente: string;
+    moneda: Generated<string>;
+    asiento_id: string | null;
+    excedente_asiento_id: string | null;
+    aplicada_por: string;
+    aplicada_en: Date;
+    creado_en: Generated<Date>;
+  };
 };

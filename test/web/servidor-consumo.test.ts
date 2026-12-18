@@ -20,10 +20,13 @@ const GRUPO = "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f";
 const O1 = "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f6a";
 const O2 = "3e4f5a6b-7c8d-4e9f-8a1b-2c3d4e5f6a7b";
 const INSUMO = "4f5a6b7c-8d9e-4f0a-9b2c-3d4e5f6a7b8c";
-const mundo = vi.hoisted((): { guardados: unknown[]; resultado: unknown } => ({
-  guardados: [],
-  resultado: null,
-}));
+const mundo = vi.hoisted(
+  (): { guardados: unknown[]; resultado: unknown; sinCobertura: unknown } => ({
+    guardados: [],
+    resultado: null,
+    sinCobertura: null,
+  }),
+);
 vi.mock("../../apps/web/servidor/composicion", () => ({
   web: {
     casosDeUsoDeCatalogo: () => ({
@@ -31,6 +34,9 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
         mundo.guardados.push(entrada);
         return Promise.resolve(mundo.resultado);
       },
+    }),
+    consultasDeStock: () => ({
+      coberturaDeInsumos: () => Promise.resolve(mundo.sinCobertura),
     }),
     consultasDeCatalogo: () => ({
       verProducto: () =>
@@ -75,7 +81,11 @@ vi.mock("../../apps/web/servidor/con-la-empresa", () => ({
   conLaEmpresa: (hacer: (c: unknown) => unknown) => hacer(CONTEXTO),
 }));
 
-import { cargarElConsumo, guardarElConsumo } from "../../apps/web/servidor/consumo";
+import {
+  cargarElAvisoDeCobertura,
+  cargarElConsumo,
+  guardarElConsumo,
+} from "../../apps/web/servidor/consumo";
 
 const LIGADO = { productoId: ID, versionDeOpciones: 4, grupoId: GRUPO, idsDeOpciones: [O1, O2] };
 const formulario = (campos: Record<string, string | File>): FormData => {
@@ -87,6 +97,7 @@ const formulario = (campos: Record<string, string | File>): FormData => {
 beforeEach(() => {
   mundo.guardados = [];
   mundo.resultado = ok({ versionDeOpciones: 5, yaEstaba: false });
+  mundo.sinCobertura = ok([]);
   revalidadas.length = 0;
 });
 
@@ -102,6 +113,23 @@ describe("la lectura", () => {
       ],
       insumos: [{ id: INSUMO, nombre: "Pollo crudo", unidad: "g" }],
     });
+  });
+});
+
+describe("cargarElAvisoDeCobertura", () => {
+  it("arma el aviso con los nombres de los insumos guardados que no tienen artículo ni receta, y nada si todos tienen o no se puede leer", async () => {
+    const consumo = (await cargarElConsumo(CONTEXTO as never, ID, GRUPO)) as {
+      ok: true;
+      dato: Parameters<typeof cargarElAvisoDeCobertura>[1];
+    };
+    mundo.sinCobertura = ok([INSUMO]);
+    expect(await cargarElAvisoDeCobertura(CONTEXTO as never, consumo.dato)).toBe(
+      "No descuenta stock al vender: Pollo crudo no tiene artículo ni receta",
+    );
+    mundo.sinCobertura = ok([]);
+    expect(await cargarElAvisoDeCobertura(CONTEXTO as never, consumo.dato)).toBeNull();
+    mundo.sinCobertura = err("SIN_PERMISO");
+    expect(await cargarElAvisoDeCobertura(CONTEXTO as never, consumo.dato)).toBeNull();
   });
 });
 
@@ -134,6 +162,33 @@ describe("guardarElConsumo", () => {
       `/catalogo/productos/${ID}/opciones/${GRUPO}/consumo`,
       `/catalogo/productos/${ID}/opciones`,
     ]);
+  });
+
+  it("si algún insumo guardado no tiene artículo ni receta vuelve a la MISMA pantalla con la marca (el aviso lo arma la página, no la dirección) y pide las dos pantallas de nuevo (DEC-STK-026)", async () => {
+    mundo.sinCobertura = ok([INSUMO]);
+    await expect(
+      guardarElConsumo(
+        LIGADO,
+        formulario({ consumo_0_l0_insumo: INSUMO, consumo_0_l0_cantidad: "200" }),
+      ),
+    ).rejects.toThrow(
+      `NEXT_REDIRECT /catalogo/productos/${ID}/opciones/${GRUPO}/consumo?sinCobertura=1`,
+    );
+    expect(mundo.guardados).toHaveLength(1);
+    expect(revalidadas).toEqual([
+      `/catalogo/productos/${ID}/opciones/${GRUPO}/consumo`,
+      `/catalogo/productos/${ID}/opciones`,
+    ]);
+  });
+
+  it("si stock no deja leer la cobertura (sin permiso), el guardado sigue y vuelve a las opciones como siempre", async () => {
+    mundo.sinCobertura = err("SIN_PERMISO");
+    await expect(
+      guardarElConsumo(
+        LIGADO,
+        formulario({ consumo_0_l0_insumo: INSUMO, consumo_0_l0_cantidad: "1" }),
+      ),
+    ).rejects.toThrow(`NEXT_REDIRECT /catalogo/productos/${ID}/opciones`);
   });
 
   it("una opción sin líneas en el formulario se manda sin consumo (se quita lo que tenía)", async () => {

@@ -133,6 +133,7 @@ const deOrigen = {
       descripcion: "Pan",
       cantidad: cantidadDesdeTexto("1"),
       unidad: null,
+      codigo: null,
       precioUnitario: precioUnitarioDesdeTexto("121.00"),
       alicuota: "21",
     },

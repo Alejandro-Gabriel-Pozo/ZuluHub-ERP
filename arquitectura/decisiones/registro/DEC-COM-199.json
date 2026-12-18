@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-199",
+  "fecha": "2026-12-17",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El correo del pedido de pago usa solo palabras de la maqueta o ya aprobadas, sin textos nuevos",
+  "que_cambia": "Lo que lee Administración. CONDICIÓN DE ENCENDIDO: la pantalla que habilita enviar no se construye ni se enciende sin el tramo de respuestas con token, o sin un ajuste del cierre con OK del dueño. El identificador del envío es propio: el proveedor no devuelve el Message-ID",
+  "donde": "Padre 17/12/2026 (aceptación del orquestador, fila 173 de decisiones del dueño del 15/11); src/modulos/compras/dominio/mensaje-del-pedido.ts"
+}

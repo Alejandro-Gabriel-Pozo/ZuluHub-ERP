@@ -19,10 +19,23 @@ import {
   type VentaCobrada,
 } from "./modelo-de-cobro";
 import { esImporteEnCero } from "../venta/modelo-de-la-cuenta";
-import { rotuloDelTicket, type TextosDeCobrar } from "./textos-de-cobrar";
+import {
+  avisoDeConsumoSinCobertura,
+  avisoDeExistenciaNegativa,
+  rotuloDelTicket,
+  type TextosDeCobrar,
+} from "./textos-de-cobrar";
+
+/** La venta cobrada con lo que el servidor suma para quien mira stock (DEC-STK-025): los productos que quedaron en negativo con esta venta; ausente si no corresponde. */
+export type VentaCobradaConAviso = VentaCobrada &
+  Readonly<{
+    existenciaNegativa?: readonly string[] | undefined;
+    /** Los insumos de opciones que esta venta llevó sin artículo ni receta (no descontaron nada; DEC-STK-026). */
+    consumoSinCobertura?: readonly string[] | undefined;
+  }>;
 
 export type PropsDeResultadoDelCobro = Readonly<{
-  venta: VentaCobrada;
+  venta: VentaCobradaConAviso;
   medios: readonly MedioParaCobrar[];
   /** La caja con que se cobró (VFCP-9): anular el ticket cobrado devuelve el dinero desde ahí. `null`/ausente: se muestra que hay que abrir la caja. */
   cajaId?: string | null | undefined;
@@ -154,6 +167,12 @@ export function ResultadoDelCobro({
       >
         <span data-ticket>{rotuloDelTicket(venta.numero)}</span>
       </Aviso>
+      {venta.existenciaNegativa === undefined || venta.existenciaNegativa.length === 0 ? null : (
+        <Aviso tono="aviso">{avisoDeExistenciaNegativa(venta.existenciaNegativa)}</Aviso>
+      )}
+      {venta.consumoSinCobertura === undefined || venta.consumoSinCobertura.length === 0 ? null : (
+        <Aviso tono="aviso">{avisoDeConsumoSinCobertura(venta.consumoSinCobertura)}</Aviso>
+      )}
       {deLaDivision?.mesaCobrada == null ? null : (
         <Aviso tono="info">{deLaDivision.mesaCobrada}</Aviso>
       )}

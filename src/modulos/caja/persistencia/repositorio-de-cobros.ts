@@ -3,6 +3,7 @@ import { importeDesdeTexto, type Importe } from "../../../primitivas/dinero/impo
 import { ARS } from "../../../primitivas/dinero/moneda";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
+import type { ConQueSePago } from "../dominio/con-que-se-pago";
 import type { DatosDelCobroValidos } from "../dominio/datos-del-cobro";
 import { esUuid } from "../dominio/identificadores";
 import type { ReferenciaOpaca } from "../dominio/identidad-del-cobro";
@@ -40,6 +41,8 @@ export type CobroDeOrigenGuardado = Readonly<{
   fechaDeNegocio: FechaCivil;
   /** El sello de la base al cobrar (PR-7-caja): los datos que el medio pedía y quedaron vacíos. */
   datosPendientes: readonly DatoDelCobro[];
+  /** DEC-CAJ-124: con qué se pagó (solo un cobro por QR; `null` si no se eligió). Es el valor GUARDADO: si el medio se corrigió después, quien lo muestra mira el medio vigente. */
+  conQueSePago: ConQueSePago | null;
   correcciones: readonly CorreccionDeCobro[];
 }>;
 
@@ -93,6 +96,7 @@ export function crearRepositorioDeCobros(db: Kysely<CajaDb>): RepositorioDeCobro
           marca_de_tarjeta_id: nuevo.datos.marcaDeTarjetaId,
           cuotas: nuevo.datos.cuotas,
           dni: nuevo.datos.dni,
+          con_que_se_pago: nuevo.datos.conQueSePago,
         })
         .onConflict((oc) => oc.doNothing())
         .returning("datos_pendientes")
@@ -187,6 +191,7 @@ async function leerCobrosDeOrigenes(
       "m.cuenta_de_cobro_id as cuenta_de_cobro_id",
       sql<string>`s.fecha_negocio::text`.as("fecha_negocio"),
       "co.datos_pendientes as datos_pendientes",
+      "co.con_que_se_pago as con_que_se_pago",
     ])
     .where("co.empresa_id", "=", empresa)
     .where("co.origen_tipo", "=", tipo)
@@ -227,6 +232,7 @@ async function leerCobrosDeOrigenes(
       cuentaDeCobroId: c.cuenta_de_cobro_id,
       fechaDeNegocio: c.fecha_negocio as FechaCivil,
       datosPendientes: c.datos_pendientes as DatoDelCobro[],
+      conQueSePago: c.con_que_se_pago,
       correcciones: correcciones
         .filter((k) => k.cobro_id === c.cobro_id)
         .map((k) => ({

@@ -89,6 +89,7 @@ describe.skipIf(base === null)("facturación E1-T2: facturar un documento de ori
         descripcion: "Pan de campo · grande",
         cantidad: cantidadDesdeTexto("1.2500"),
         unidad: "kg",
+        codigo: null,
         precioUnitario: precioUnitarioDesdeTexto("400.00"),
         alicuota: "21",
       },
@@ -96,6 +97,7 @@ describe.skipIf(base === null)("facturación E1-T2: facturar un documento de ori
         descripcion: "Medialuna",
         cantidad: cantidadDesdeTexto("1"),
         unidad: null,
+        codigo: null,
         precioUnitario: precioUnitarioDesdeTexto("121.00"),
         alicuota: "21",
       },
@@ -153,6 +155,7 @@ describe.skipIf(base === null)("facturación E1-T2: facturar un documento de ori
             descripcion: "Evento",
             cantidad: cantidadDesdeTexto("1"),
             unidad: null,
+            codigo: null,
             precioUnitario: precioUnitarioDesdeTexto("10000000.00"),
             alicuota: "21",
           },
@@ -268,6 +271,33 @@ describe.skipIf(base === null)("facturación E1-T2: facturar un documento de ori
       expect(await escrituras(p.e)).toEqual(antes);
     });
 
+    it("el código del producto queda congelado en el renglón (0203) y repetir el pedido con otro código no lo cambia ni da error", async () => {
+      const p = await preparar();
+      const base = entradaDe(p.e);
+      const conCodigo = (codigo: string | null): EntradaDeFacturaDeOrigen => ({
+        ...base,
+        renglones: [
+          { ...(base.renglones[0] as (typeof base.renglones)[number]), codigo },
+          ...base.renglones.slice(1),
+        ],
+      });
+      const primera = exito(await p.casos.emitirFacturaDeOrigen(p.como(), conCodigo("PAN-01")));
+      const codigos = async () =>
+        (
+          await filas<{ codigo: string | null }>(
+            "select codigo from comprobante_linea where comprobante_id = $1 order by posicion",
+            [base.comprobanteId],
+          )
+        ).map((f) => f.codigo);
+      expect(await codigos()).toEqual(["PAN-01", null]);
+      const antes = await escrituras(p.e);
+      // El mismo pedido repetido (doble clic) con el código del producto ya editado: la misma factura, sin tocar nada.
+      const repetida = exito(await p.casos.emitirFacturaDeOrigen(p.como(), conCodigo("PAN-02")));
+      expect(repetida).toEqual({ ...primera, yaExistia: true });
+      expect(await codigos()).toEqual(["PAN-01", null]);
+      expect(await escrituras(p.e)).toEqual(antes);
+    });
+
     it("el mismo origen con otro pedido da CLAVE_REUTILIZADA y no escribe nada", async () => {
       const p = await preparar();
       const entrada = entradaDe(p.e);
@@ -355,12 +385,29 @@ describe.skipIf(base === null)("facturación E1-T2: facturar un documento de ori
               descripcion: "Pan",
               cantidad: cantidadDesdeTexto("1"),
               unidad: "kilo gramo",
+              codigo: null,
               precioUnitario: precioUnitarioDesdeTexto("621.00"),
               alicuota: "21" as const,
             },
           ],
         }),
         { codigo: "RENGLON_INVALIDO", posicion: 0, campo: "unidad" },
+      ],
+      [
+        "un código de producto con una forma que no se admite",
+        () => ({
+          renglones: [
+            {
+              descripcion: "Pan",
+              cantidad: cantidadDesdeTexto("1"),
+              unidad: null,
+              codigo: "pan 01",
+              precioUnitario: precioUnitarioDesdeTexto("621.00"),
+              alicuota: "21" as const,
+            },
+          ],
+        }),
+        { codigo: "RENGLON_INVALIDO", posicion: 0, campo: "codigo" },
       ],
     ] as const)(
       "%s da su error y no deja ni comprobante, ni trabajo, ni auditoría",

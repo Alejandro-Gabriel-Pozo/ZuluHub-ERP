@@ -60,6 +60,7 @@ export {
 export {
   AMBIENTES,
   CONCEPTOS,
+  FORMA_DEL_CODIGO_DE_RENGLON,
   FORMA_DEL_SIMBOLO_DE_UNIDAD,
   LIMITES_DE_COMPROBANTE,
 } from "../dominio/comprobante-nuevo";

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-125",
+  "fecha": "2026-12-17",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Sí, un solo medio por tipo con otro como texto libre nada más.",
+  "que_cambia": "Un solo medio por empresa para tarjeta de débito, de crédito, QR y transferencia (0204); «Otro» queda libre. SUPUESTO PENDIENTE_DE_OK: por empresa, cuentan los inactivos (se reactiva), nombre opcional, sin tocar medios existentes.",
+  "donde": "Pedido del dueño del 17/12/2026 vía Padre; migraciones/0204_medio_de_pago_unico_por_tipo.sql y src/modulos/caja/dominio/configuracion.ts"
+}

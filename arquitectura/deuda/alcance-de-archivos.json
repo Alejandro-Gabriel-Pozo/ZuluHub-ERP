@@ -116,6 +116,10 @@
     "src/primitivas/cantidad/porcentaje.ts": {
       "maximo": 53,
       "motivo": "Primitiva de dinero o cantidad (ADR-006): todo cálculo de negocio la usa; es la base del dominio y se declara a propósito."
+    },
+    "src/primitivas/tiempo/fecha-civil-hasta-hoy.ts": {
+      "maximo": 53,
+      "motivo": "Primitiva de fecha civil y «hoy» en la zona de Argentina: la usan casi todos los módulos (fiscal, compras, reservas, ventas); es la base de las fechas de negocio y se declara a propósito."
     }
   }
 }

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-020",
+  "fecha": "2026-12-17",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Una nota de crédito de venta AUTORIZADA baja la deuda del cliente de ese ticket por su importe; si supera la deuda, la diferencia queda como saldo a favor registrado. Nunca deuda negativa implícita.",
+  "que_cambia": "Tope: lo que el ticket cargó a cuenta; una nota no baja deuda y respalda una devolución a la vez. Solo notas desde el 17/12/2026. Demora: la del cron (≤15 min de 10 a 16 UTC; hasta la mañana si sale de noche). Sin efecto si no hay cargo. Sin reversa.",
+  "donde": "Respuesta del dueño (sí) a la propuesta C1, 17/12/2026, con la observación del saldo a favor registrado; diseño y topes aprobados por Padre."
+}

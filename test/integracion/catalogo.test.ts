@@ -98,6 +98,15 @@ const TABLAS_DE_NEGOCIO = [
   "imputacion_de_ajuste", // 0132
   "pago_a_proveedor", // 0133
   "medio_de_pago_a_proveedor", // 0133
+  "subida_de_archivo", // 0195
+  "archivo_adjunto", // 0195
+  "destinatario_de_pedidos", // 0196
+  "pedido_de_pago", // 0196
+  "pedido_de_pago_factura", // 0196
+  "pedido_de_pago_archivo", // 0196
+  "envio_de_pedido", // 0196
+  "devolucion_sin_nota_de_credito", // 0197
+  "nota_de_credito_aplicada_a_cuenta", // 0199
   "huella_de_email_de_admin", // 0138
   "retencion_de_pago", // 0133
   "dato_de_retencion", // 0133
@@ -717,6 +726,15 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "imputacion_de_ajuste:SELECT", // 0132
           "pago_a_proveedor:SELECT", // 0133
           "medio_de_pago_a_proveedor:SELECT", // 0133
+          "subida_de_archivo:SELECT", // 0195
+          "archivo_adjunto:SELECT", // 0195
+          "destinatario_de_pedidos:SELECT", // 0196
+          "pedido_de_pago:SELECT", // 0196
+          "pedido_de_pago_factura:SELECT", // 0196
+          "pedido_de_pago_archivo:SELECT", // 0196
+          "envio_de_pedido:SELECT", // 0196
+          "devolucion_sin_nota_de_credito:SELECT", // 0197
+          "nota_de_credito_aplicada_a_cuenta:SELECT", // 0199
           "retencion_de_pago:SELECT", // 0133
           "dato_de_retencion:SELECT", // 0133
           "reintegro_de_proveedor:SELECT", // 0136
@@ -1558,6 +1576,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "alicuota",
           "importe",
           "unidad", // 0029
+          "codigo", // 0203
         ].map((c) => `comprobante_linea.${c}`),
         ...["empresa_id", "comprobante_id", "alicuota", "total", "neto", "iva"].map(
           (c) => `comprobante_alicuota.${c}`,
@@ -1954,6 +1973,97 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         ...["empresa_id", "importe", "medio", "numero", "pago_id"].map(
           (c) => `medio_de_pago_a_proveedor.${c}`,
         ),
+        // 0195: los adjuntos de Compras (la subida pedida y el adjunto confirmado; solo inserción: anular es una fila espejo)
+        ...[
+          "clave_idempotencia",
+          "clave_pendiente",
+          "comprobante_id",
+          "creada_por",
+          "empresa_id",
+          "huella_sha256",
+          "id",
+          "nombre_original",
+          "pago_id",
+          "tamano_declarado",
+          "tipo_de_contenido",
+        ].map((c) => `subida_de_archivo.${c}`),
+        ...[
+          "anula_a",
+          "clave_del_objeto",
+          "comprobante_id",
+          "empresa_id",
+          "huella_sha256",
+          "id",
+          "motivo_de_anulacion",
+          "nombre_original",
+          "pago_id",
+          "registrado_por",
+          "subida_id",
+          "tamano_en_bytes",
+          "tipo_de_contenido",
+        ].map((c) => `archivo_adjunto.${c}`),
+        // 0196: el pedido de pago a Administración (solo inserción; `numero` lo pone la base)
+        ...["cargado_por", "direccion", "empresa_id", "version"].map(
+          (c) => `destinatario_de_pedidos.${c}`,
+        ),
+        ...[
+          "anula_a",
+          "clave_idempotencia",
+          "destinatario",
+          "empresa_id",
+          "huella",
+          "id",
+          "moneda",
+          "motivo_de_anulacion",
+          "nota",
+          "proveedor_id",
+          "registrado_por",
+          "token_de_respuesta",
+          "total",
+        ].map((c) => `pedido_de_pago.${c}`),
+        ...["comprobante_id", "empresa_id", "importe_pedido", "numero", "pedido_id"].map(
+          (c) => `pedido_de_pago_factura.${c}`,
+        ),
+        ...["adjunto_id", "empresa_id", "pedido_id", "tamano_en_bytes"].map(
+          (c) => `pedido_de_pago_archivo.${c}`,
+        ),
+        ...[
+          "empresa_id",
+          "id",
+          "id_del_proveedor",
+          "intento",
+          "message_id",
+          "motivo",
+          "pedido_id",
+          "resultado",
+        ].map((c) => `envio_de_pedido.${c}`),
+        // 0197: la devolución hecha sin la nota de crédito de un ticket facturado (solo inserción; sin UPDATE ni DELETE)
+        ...[
+          "autorizada_en",
+          "autorizada_por",
+          "cobranza_id",
+          "devolucion_id",
+          "empresa_id",
+          "importe",
+          "moneda",
+          "motivo",
+        ].map((c) => `devolucion_sin_nota_de_credito.${c}`),
+        // 0199: la marca de que una nota de crédito de venta ya se aplicó a la cuenta del cliente (solo inserción; sin UPDATE ni DELETE)
+        ...[
+          "aplicada_en",
+          "aplicada_por",
+          "asiento_id",
+          "asignado",
+          "comprobante_id",
+          "empresa_id",
+          "excedente",
+          "excedente_asiento_id",
+          "imputado",
+          "moneda",
+          "motivo_sin_efecto",
+          "resultado",
+          "ticket_id",
+        ].map((c) => `nota_de_credito_aplicada_a_cuenta.${c}`),
         ...[
           "alicuota",
           "anula_a",
@@ -2605,6 +2715,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "marca_de_tarjeta_id",
             "cuotas",
             "dni",
+            "con_que_se_pago", // 0205
           ].map((c) => `cobro.${c}`),
           ...[
             "empresa_id",
@@ -4101,7 +4212,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         )
       ).rows;
 
-    it("toda restricción única de una tabla con empresa_id la incluye (nada de detectar datos de otro cliente), salvo las excepciones explícitas carta_publica_codigo_uk, carta_publica_nombre_de_direccion_uk, emisor_cuit_uk, portal_de_empresa_codigo_uk y referencia_de_error_referencia_uk", async () => {
+    it("toda restricción única de una tabla con empresa_id la incluye (nada de detectar datos de otro cliente), salvo las excepciones explícitas carta_publica_codigo_uk, carta_publica_nombre_de_direccion_uk, emisor_cuit_uk, pedido_de_pago_token_uk, portal_de_empresa_codigo_uk y referencia_de_error_referencia_uk", async () => {
       expect(await unicasSinEmpresa(dueno)).toEqual([
         // El código de una carta es la llave pública del QR: único en TODA la plataforma, o dos empresas tendrían el mismo QR (0043, carta real §3.2).
         { tabla: "carta_publica", indice: "carta_publica_codigo_uk" },
@@ -4109,6 +4220,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         // (0123). Lo que revela un choque es que ese nombre ya está tomado, y un nombre tomado es una dirección pública: ver «la premisa de carta_publica_nombre_de_direccion_uk».
         { tabla: "carta_publica", indice: "carta_publica_nombre_de_direccion_uk" },
         { tabla: "emisor", indice: "emisor_cuit_uk" }, // el CUIT del secundario es único en toda la instalación
+        // El token de respuesta del pedido de pago es la llave con la que se reconoce el mail de respuesta: único en toda la plataforma, de 128 bits al azar (0196).
+        { tabla: "pedido_de_pago", indice: "pedido_de_pago_token_uk" },
         // El código del portal es la llave pública del QR de la empresa, única en toda la plataforma, como carta_publica_codigo_uk (0078).
         { tabla: "portal_de_empresa", indice: "portal_de_empresa_codigo_uk" },
         // La referencia de error la sortea el servidor y quien la escribe no puede leer la tabla (0007, P5).
@@ -4243,6 +4356,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           { tabla: "carta_publica", indice: "carta_publica_codigo_uk" }, // la excepción explícita de 0043
           { tabla: "carta_publica", indice: "carta_publica_nombre_de_direccion_uk" }, // la excepción explícita de 0123
           { tabla: "emisor", indice: "emisor_cuit_uk" }, // la excepción explícita de 0006
+          { tabla: "pedido_de_pago", indice: "pedido_de_pago_token_uk" }, // la excepción explícita de 0196
           { tabla: "portal_de_empresa", indice: "portal_de_empresa_codigo_uk" }, // la excepción explícita de 0078
           { tabla: "producto_clave_propia", indice: "producto_clave_propia_pkey" },
           { tabla: "producto_mala", indice: "producto_mala_sku_key" },

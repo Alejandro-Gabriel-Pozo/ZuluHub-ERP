@@ -568,6 +568,25 @@ describe.skipIf(base === null)("0133: pago a cuenta y retenciones", () => {
     try {
       await c.query("begin");
       try {
+        // Los pedidos de pago (0196) apuntan a los adjuntos (0195) y estos a los pagos: se bajan antes.
+        acepta(
+          await intentoDelDueno(
+            c,
+            await readFile(
+              join(CARPETA_DE_MIGRACIONES, "reversiones", "0196_revertir_pedidos_de_pago.sql"),
+              "utf8",
+            ),
+          ),
+        );
+        acepta(
+          await intentoDelDueno(
+            c,
+            await readFile(
+              join(CARPETA_DE_MIGRACIONES, "reversiones", "0195_revertir_adjuntos_de_compras.sql"),
+              "utf8",
+            ),
+          ),
+        );
         acepta(await intentoDelDueno(c, reversion));
         acepta(await intentoDelDueno(c, reversion));
         await c.query("commit");

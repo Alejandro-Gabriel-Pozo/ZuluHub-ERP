@@ -9,6 +9,12 @@ export {
   type EstadoDeCuenta,
 } from "./dominio/condiciones";
 export {
+  crearRepositorioDeNotasAplicadas,
+  type MotivoSinEfecto,
+  type NotaAplicadaGuardada,
+  type RepositorioDeNotasAplicadas,
+} from "./persistencia/repositorio-de-notas-aplicadas";
+export {
   crearRepositorioDeCuentasDeClientes,
   type RepositorioDeCuentasDeClientes,
 } from "./persistencia/repositorio-de-cuentas";
@@ -18,6 +24,14 @@ export {
 } from "./persistencia/repositorios-de-cuenta-corriente";
 export { ERRORES_DE_CUENTA_CORRIENTE_POR_RESTRICCION } from "./persistencia/errores-por-restriccion";
 export type { CuentaDelClienteDb } from "./persistencia/esquema";
+export {
+  aplicarNotaDeCreditoEnTx,
+  repetirSiLaNotaYaSeAplico,
+  type EntradaDeAplicarNotaDeCredito,
+  type ErrorAlAplicarNotaDeCredito,
+  type NotaAplicada,
+  type TxDeNotaDeCredito,
+} from "./casos-de-uso/aplicar-nota-de-credito";
 export type { TxDeCuentaCorriente } from "./casos-de-uso/contrato";
 export type { CuentaPublica } from "./casos-de-uso/cuenta-publica";
 export {

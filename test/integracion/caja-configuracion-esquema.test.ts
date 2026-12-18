@@ -69,6 +69,8 @@ const RESTRICCIONES_DE_DISPARADORES = [
   "cobro_clase_invalida",
   "cobro_dato_no_habilitado",
   "cobro_marca_invalida",
+  // 0205 (DEC-CAJ-124): «con qué se pagó» solo en un cobro por QR.
+  "cobro_con_que_se_pago_solo_qr",
   // El cierre del día (tramo 8): corrección de medio, declaración, conforme general y la foto que caja congela.
   "correccion_de_medio_actor_invalido",
   "correccion_de_medio_cobro_invalido",
@@ -378,7 +380,7 @@ describe.skipIf(base === null)(
 
     it("el nombre de un medio de pago es el mismo en TypeScript y en la base", async () => {
       const insertar = (nombre: string | null) =>
-        acepta("insert into medio_de_pago (empresa_id, tipo, nombre) values ($1, 'QR', $2)", [
+        acepta("insert into medio_de_pago (empresa_id, tipo, nombre) values ($1, 'OTRO', $2)", [
           empresa,
           nombre,
         ]);

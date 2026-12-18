@@ -46,6 +46,8 @@ export type RenglonLeidoParaFacturar = RenglonParaFacturar &
     cantidad: string;
     precioUnitario: string;
     alicuota: string;
+    /** El código del producto en el catálogo al leer el ticket (0203); `null` si el producto no tiene o la línea no viene de uno. */
+    codigo: string | null;
     /** El período de servicio del renglón (0165); `null` en un renglón de siempre. */
     periodo: PeriodoDeServicio | null;
   }>;
@@ -57,6 +59,8 @@ export type RenglonDeLaFactura = Readonly<{
   unidad: string | null;
   precioUnitario: string;
   alicuota: string;
+  /** El código del producto, para congelarlo en el comprobante (0203). */
+  codigo: string | null;
 }>;
 
 /**
@@ -97,6 +101,7 @@ export function renglonesDeLaFactura(
       unidad: unidadDelRenglon(r),
       precioUnitario: r.precioUnitario,
       alicuota: r.alicuota,
+      codigo: r.codigo,
     };
     if (r.periodo === null) {
       salida.push(renglon);
@@ -109,6 +114,7 @@ export function renglonesDeLaFactura(
       renglon.unidad,
       precio?.canonico ?? r.precioUnitario,
       renglon.alicuota,
+      renglon.codigo,
     ]);
     const posicion = dondeQuedo.get(clave);
     if (posicion !== undefined) {

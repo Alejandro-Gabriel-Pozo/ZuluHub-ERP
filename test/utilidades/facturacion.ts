@@ -112,6 +112,7 @@ export function renglon(
     descuento: descuento === null ? null : porcentajeDesdeTexto(descuento),
     alicuota,
     unidad: null,
+    codigo: null,
   };
 }
 
@@ -165,6 +166,7 @@ export const renglonArbitrario = (
     ),
     alicuota: alicuotas,
     unidad: fc.option(fc.constantFrom("kg", "g", "l", "ml", "m", "u", "cm2"), { nil: null }),
+    codigo: fc.option(fc.constantFrom("P-001", "a.b_c", "7"), { nil: null }),
   });
 
 /**

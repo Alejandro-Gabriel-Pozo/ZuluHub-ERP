@@ -5,6 +5,9 @@ import {
 } from "../adaptadores/autenticacion/configuracion";
 import { PEDERNAL_CLAVE_CERTIFICADOS, crearCifradorAesGcm } from "../adaptadores/cifrado/aes-gcm";
 import { crearCorreoResend } from "../adaptadores/correo/correo-resend";
+import { crearAlmacenR2 } from "../adaptadores/r2/almacen-r2";
+import { leerConfiguracionDeAlmacen } from "../adaptadores/r2/configuracion";
+import type { AlmacenDeArchivos } from "../puertos/almacen-de-archivos";
 import {
   leerConfiguracionDeCorreo,
   type ConfiguracionDeCorreo,
@@ -129,6 +132,7 @@ import {
 import { leerClaveDeCertificados } from "./clave-de-certificados";
 import { perezoso } from "./perezoso";
 import { armarPiezasDeCajaEnTx, type PiezasDeCajaEnTx } from "./tx-de-caja";
+import { armarPiezasDeNotasEnTx, type PiezasDeNotasEnTx } from "./piezas-de-notas";
 import { crearMarcaDeImpresion, type MarcaDeImpresion } from "./marca-de-impresion";
 import { armarPiezasDeModulosEnTx, type PiezasDeModulosEnTx } from "./tx-de-modulos";
 
@@ -149,6 +153,7 @@ import { armarPiezasDeModulosEnTx, type PiezasDeModulosEnTx } from "./tx-de-modu
  * cruza módulos (cobrar) es atómica con un solo `ejecutar`; un puerto `*EnTx` de otro módulo recibe esta misma `Tx`, nunca abre una propia. Cada módulo suma sus repositorios acá (los de caja, en `tx-de-caja.ts`, y los de catálogo, ventas y stock, en `tx-de-modulos.ts`, por el tope de líneas); `tipos-tx.test.ts` lo comprueba.
  */
 export type TxDeApp = PiezasDeModulosEnTx &
+  PiezasDeNotasEnTx &
   Readonly<{
     tenants: RepositorioDeTenants;
     empresas: RepositorioDeEmpresas;
@@ -219,6 +224,8 @@ export type Conexiones = Readonly<{
   /** Origen y marca del mail (el respaldo hasta que exista M7) y la clave del proveedor. */
   configuracionDeCorreo: () => ConfiguracionDeCorreo;
   correo: () => Correo;
+  /** El almacén de archivos (R2) de los adjuntos de Compras: se arma la primera vez que se usa y falla cerrado si faltan sus variables. */
+  almacenDeArchivos: () => AlmacenDeArchivos;
   /** `SELECT 1` y la última migración aplicada, con el rol de la aplicación (`PEDERNAL_DB_APP`), sin contexto firmado (W6). */
   lecturasDeSistema: () => LecturasDeSistema;
   /** El valor de `CRON_SECRET` (W6): lanza `ErrorDeEntorno` si falta o es demasiado corto. */
@@ -258,6 +265,7 @@ function armarTx(db: ConexionDeTx, autorizacion: CargaDeAutorizacion): TxDeApp {
     jornadas: crearRepositorioDeJornadas(db.withTables<CierreDb>()),
     sucursalBloqueada: crearLecturaDeSucursalBloqueada(db.withTables<EmpresasDb>()),
     ...armarPiezasDeCajaEnTx(db),
+    ...armarPiezasDeNotasEnTx(db),
     personas: crearRepositorioDePersonas(db.withTables<IdentidadDb>()),
     membresias: crearRepositorioDeMembresias(db.withTables<IdentidadDb>()),
     asignaciones: crearRepositorioDeAsignaciones(db.withTables<IdentidadDb>()),
@@ -302,6 +310,9 @@ export function armarConexiones(opciones: OpcionesDeConexiones = {}): Conexiones
 
   const configuracionDeCorreo = armarPieza("correo", (valores) =>
     leerConfiguracionDeCorreo(valores),
+  );
+  const configuracionDeAlmacen = armarPieza("almacen-de-archivos", (valores) =>
+    leerConfiguracionDeAlmacen(valores),
   );
   const transaccionesPublicas = armarPieza("transacciones-publicas", (valores) =>
     crearTransaccionesPublicas<TxPublicaCompleta>({
@@ -370,6 +381,12 @@ export function armarConexiones(opciones: OpcionesDeConexiones = {}): Conexiones
     ),
     configuracionDeCorreo,
     correo: perezoso(() => crearCorreoResend({ configuracion: configuracionDeCorreo() })),
+    almacenDeArchivos: perezoso(() =>
+      crearAlmacenR2({
+        configuracion: configuracionDeAlmacen(),
+        reloj: () => new Date(),
+      }),
+    ),
     lecturasDeSistema: armarPieza("esquema", (valores) =>
       crearLecturasDeSistema({
         url: valores.PEDERNAL_DB_APP,

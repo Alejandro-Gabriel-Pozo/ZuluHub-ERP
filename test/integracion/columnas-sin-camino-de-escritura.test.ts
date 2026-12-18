@@ -32,6 +32,11 @@ const SIN_CAMINO_DE_ESCRITURA: Readonly<Record<string, Entrada>> = {
     tipo: "LLENADA_POR_LA_BASE",
     motivo: "el número consecutivo de la recepción lo asigna el disparador de alta",
   },
+  "pedido_de_pago.numero": {
+    tipo: "LLENADA_POR_LA_BASE",
+    motivo:
+      "el número consecutivo del pedido de pago (PP-000123) lo asigna el disparador de alta bajo bloqueo por empresa (0196, DEC-COM-196)",
+  },
   "recepcion.fecha_negocio": {
     tipo: "LLENADA_POR_LA_BASE",
     motivo:

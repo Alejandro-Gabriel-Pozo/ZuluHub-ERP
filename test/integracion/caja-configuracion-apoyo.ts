@@ -28,6 +28,7 @@ import {
   type TxDeCierre,
 } from "../../src/modulos/cierre/publico";
 import { armarTxDeSaldos } from "../../src/composicion/libro-de-saldos";
+import { armarFacturacionDeLaCobranza } from "../../src/composicion/facturacion-de-la-cobranza";
 import { rubrosParaCaja } from "../../src/composicion/tx-de-caja";
 import { crearRepositoriosDeCompras } from "../../src/modulos/compras/publico";
 import { crearRepositorioDeTickets, type VentasDb } from "../../src/modulos/ventas/publico";
@@ -42,6 +43,7 @@ import {
   crearRepositorioDeDeclaraciones,
   crearRepositorioDeFotos,
   crearRepositorioDeDevolucionesDeLaJornada,
+  crearRepositorioDeDevolucionesSinNota,
   crearRepositorioDeDiferenciasDeJornada,
   crearRepositorioDeLaJornada,
   crearRepositorioDeMediosDePago,
@@ -170,6 +172,9 @@ export function crearEntornoDeCaja(
           cobranza,
         ),
       cobros: crearRepositorioDeCobros(db.withTables<CajaDb>()),
+      // C2: como la composición (ventas + fiscal) y la constancia de la devolución sin nota de crédito.
+      devolucionesSinNota: crearRepositorioDeDevolucionesSinNota(db.withTables<CajaDb>()),
+      facturacionDeLaCobranza: armarFacturacionDeLaCobranza(db),
       // CCB-1: como la composición, con la lectura pública de comprobantes cargados.
       cobrosConVinculoVigente: (empresa, cobroIds) =>
         cobrosConVinculoVigente(crearRepositoriosDeVentaSinEmision(db), empresa, cobroIds),

@@ -2,10 +2,13 @@ import { anticiposDelComprobante } from "../../../../../../../pantallas/anticipo
 import { pantallaDeOperacion, conTitulo } from "../../../../../../../pantallas/operacion";
 import {
   accionesDeLaFactura,
+  cargarElHistorialDeLaFactura,
   cargarLaFichaDeFactura,
   cargarLasSucursalesConNombre,
 } from "../../../../../../../servidor/facturas";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
+import { HistorialDeLaFactura } from "../../../../../../../ui/plantillas/compras/facturas/HistorialDeLaFactura";
+import { textosDelHistorial } from "../../../../../../../ui/plantillas/compras/facturas/textos-del-historial";
 import { PantallaDeDetalleDeFactura } from "../../../../../../../ui/plantillas/compras/facturas/PantallaDeDetalleDeFactura";
 import { nombreDeLaFacturaDeLaEmpresa } from "../../../../../../../ui/plantillas/compras/facturas/modelo-de-facturas";
 import { textosDeFacturas } from "../../../../../../../ui/plantillas/compras/facturas/textos-de-facturas";
@@ -27,10 +30,17 @@ export default async function PaginaDelDetalleDeFactura({
       const ficha = await cargarLaFichaDeFactura(contexto, id);
       if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
       const acciones = await accionesDeLaFactura(contexto);
+      // Si el historial no se puede leer, el detalle sale igual sin él (es solo lectura y no cambia nada de la factura).
+      const rastro = await cargarElHistorialDeLaFactura(contexto, id);
       return conTitulo(
         nombreDeLaFacturaDeLaEmpresa(ficha.dato),
         <PantallaDeDetalleDeFactura
           ficha={ficha.dato}
+          historial={
+            rastro.ok ? (
+              <HistorialDeLaFactura rastro={rastro.dato} textos={textosDelHistorial()} />
+            ) : null
+          }
           textos={textosDeFacturas()}
           sucursales={await cargarLasSucursalesConNombre(contexto)}
           acciones={acciones}

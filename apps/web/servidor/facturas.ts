@@ -17,6 +17,10 @@ import {
   type FacturaRegistradaParaLaPantalla,
   type ListaDeFacturasParaLaPantalla,
 } from "../../../src/composicion/facturas-web";
+import {
+  rastroDeLaFacturaParaLaPantalla,
+  type DependenciasDeRastroWeb,
+} from "../../../src/composicion/rastro-de-factura-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import {
   SIN_ACCIONES_DE_LA_FACTURA,
@@ -24,6 +28,7 @@ import {
   type FichaDeFacturaParaLaPantalla,
   type SucursalConNombre,
 } from "../ui/plantillas/compras/facturas/modelo-de-facturas";
+import type { RastroParaLaPantalla } from "../ui/plantillas/compras/facturas/modelo-del-historial";
 import type { ResultadoDeLaFactura } from "../ui/plantillas/compras/facturas/resultado-de-factura";
 import { rutaDeLaFactura } from "../ui/plantillas/compras/rutas-de-compras";
 import { web } from "./composicion";
@@ -62,6 +67,20 @@ export function cargarLasFacturas(
   parametros: unknown,
 ): Promise<Respuesta<ListaDeFacturasParaLaPantalla>> {
   return listarLasFacturas(dependencias, contexto, parametros);
+}
+
+const dependenciasDelRastro: DependenciasDeRastroWeb = {
+  consultas: web.consultasDeCompras,
+  consultasDeIdentidad: web.consultasDeIdentidad,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
+/** El historial de la factura (tramo 3b): qué hechos y qué personas ve la persona lo decide la consulta; una factura que no existe o es de otra empresa sale igual (el genérico). */
+export function cargarElHistorialDeLaFactura(
+  contexto: ContextoOperativo,
+  comprobanteId: string,
+): Promise<Respuesta<RastroParaLaPantalla>> {
+  return rastroDeLaFacturaParaLaPantalla(dependenciasDelRastro, contexto, comprobanteId);
 }
 
 /**
