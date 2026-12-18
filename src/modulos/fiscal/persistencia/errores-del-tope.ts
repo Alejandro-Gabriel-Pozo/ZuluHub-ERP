@@ -1,5 +1,5 @@
 import { err, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { esErrorDePersistencia, type ErrorDePersistencia } from "../../../puertos/transacciones";
 
 /**
  * Las restricciones de `tope_de_consumidor_final` (migración 0153) y el motivo tipado al que se traduce cada una (ADR-004). El dominio y el caso de uso ya validan antes de escribir: esto
@@ -37,9 +37,6 @@ type Mapa = typeof ERRORES_DEL_TOPE_POR_RESTRICCION;
 
 /** Todo motivo al que puede traducirse una restricción del tope. */
 export type ErrorDelTopePorRestriccion = Exclude<Mapa[keyof Mapa], "NO_TRADUCIDA">;
-
-const esErrorDePersistencia = (error: unknown): error is ErrorDePersistencia =>
-  typeof error === "object" && error !== null && "tipo" in error;
 
 /** El motivo de la restricción que saltó, o `null` si no tiene (o el error no es de una restricción del tope). */
 export function errorDelTopeDeRestriccion(
