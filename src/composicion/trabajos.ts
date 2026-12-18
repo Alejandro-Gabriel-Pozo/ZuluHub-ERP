@@ -29,11 +29,8 @@ import type { Conexiones } from "./conexiones";
 import { armarEmisionFiscal } from "./emision-fiscal";
 import { perezoso } from "./perezoso";
 import { LIMITE_DE_TRABAJOS_POR_PASADA } from "./rutas-de-sistema";
-import {
-  TRABAJO_CARGAR_FACTURA_A_CUENTA,
-  crearManejadorDeCargarFacturaACuenta,
-  encolarFacturasACuenta,
-} from "./facturas-a-cuenta";
+import { TRABAJO_CARGAR_FACTURA_A_CUENTA } from "./barrido-de-facturas-a-cuenta";
+import { crearManejadorDeCargarFacturaACuenta, encolarFacturasACuenta } from "./facturas-a-cuenta";
 import {
   TRABAJO_APLICAR_NOTA_DE_CREDITO,
   crearManejadorDeAplicarNotaDeCredito,

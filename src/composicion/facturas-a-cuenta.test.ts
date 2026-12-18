@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ValorEfectivo } from "../capacidades/planes/valores";
-import { contextoDeSistema } from "../modulos/fiscal/publico";
 import { empresaId } from "../primitivas/identificadores/marca";
 import {
   FACTURAS_POR_EMPRESA_Y_PASADA,
@@ -9,7 +8,7 @@ import {
   claveDelTrabajoDeFactura,
   corteDeFacturas,
   type TxDelBarridoDeFacturas,
-} from "./facturas-a-cuenta";
+} from "./barrido-de-facturas-a-cuenta";
 
 const EMPRESA = empresaId("3f0c4a52-6d58-4f7e-8d57-0f7a2f5f0a11");
 const AHORA = new Date("2026-12-18T15:00:00.000Z");
@@ -69,7 +68,13 @@ describe("corteDeFacturas", () => {
 });
 
 describe("barrerLasFacturasDeUnaEmpresa", () => {
-  const contexto = contextoDeSistema(EMPRESA, AHORA);
+  const contexto = {
+    tipo: "OPERATIVO" as const,
+    empresaId: EMPRESA,
+    personaId: null,
+    marcaDeEntrada: null,
+    ahora: AHORA,
+  };
 
   it("con la perilla apagada no mira ni encola nada", async () => {
     const { tx, encolar, pedir } = armar({ encendida: false, facturas: ids(3) });
