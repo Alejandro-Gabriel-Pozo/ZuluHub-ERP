@@ -145,7 +145,10 @@ describe.skipIf(base === null)("cuenta corriente: la factura cargada a la cuenta
     if (!r.ok) throw new Error(`no se pudo cargar: ${JSON.stringify(r.error)}`);
     return r.valor.asientoId;
   };
-  /** Inserta la marca con el rol real de la aplicación y devuelve el intento (con el código y la restricción si la base la rechaza). */
+  /**
+   * Inserta la marca con el rol real de la aplicación y devuelve el intento (con el código y la restricción si la base la rechaza). `persona` es la del contexto firmado de la sesión (por omisión,
+   * la del mundo) y `cargadaPor` lo que se escribe en la columna (por omisión, esa misma persona).
+   */
   const marcar = (
     m: Mundo,
     datos: {
@@ -154,26 +157,43 @@ describe.skipIf(base === null)("cuenta corriente: la factura cargada a la cuenta
       resultado?: "CARGADA" | "SIN_EFECTO";
       motivo?: string | null;
       importe?: string;
+      persona?: string;
+      cargadaPor?: string;
     },
   ) =>
-    conAppDe(propia.base, m, async (s) => {
-      const resultado = datos.resultado ?? "CARGADA";
-      const r = await viaSesion(s)(
-        `insert into factura_cargada_a_cuenta (empresa_id, comprobante_id, resultado, motivo_sin_efecto, importe, asiento_id, cargada_por, cargada_en)
+    conAppDe(
+      propia.base,
+      m,
+      async (s) => {
+        const resultado = datos.resultado ?? "CARGADA";
+        const r = await viaSesion(s)(
+          `insert into factura_cargada_a_cuenta (empresa_id, comprobante_id, resultado, motivo_sin_efecto, importe, asiento_id, cargada_por, cargada_en)
          values ($1, $2, $3, $4, $5, $6, $7, now())`,
-        [
-          m.empresa,
-          datos.factura,
-          resultado,
-          datos.motivo ?? null,
-          datos.importe ?? (resultado === "CARGADA" ? "121.00" : "0.00"),
-          datos.asiento ?? null,
-          m.persona,
-        ],
-      );
-      if (r.ok) acepta(await s.confirmar());
-      return r;
-    });
+          [
+            m.empresa,
+            datos.factura,
+            resultado,
+            datos.motivo ?? null,
+            datos.importe ?? (resultado === "CARGADA" ? "121.00" : "0.00"),
+            datos.asiento ?? null,
+            datos.cargadaPor ?? datos.persona ?? m.persona,
+          ],
+        );
+        if (r.ok) acepta(await s.confirmar());
+        return r;
+      },
+      datos.persona ?? m.persona,
+    );
+  /** Una persona más de la empresa (administradora: la gerencia es una sola), con membresía (puede actuar en su contexto). */
+  const otraPersona = async (m: Mundo): Promise<string> => {
+    const { rows } = await dueno.query<{ id: string }>(
+      "insert into persona (email) values ($1) returning id",
+      [`${sufijoUnico()}@prueba.test`],
+    );
+    const id = rows[0]?.id as string;
+    await crearMembresiaDeBase(dueno, m.empresa, id, "ADMINISTRADOR");
+    return id;
+  };
   const contar = async (tabla: string, m: Mundo, donde = "true"): Promise<number> =>
     Number(
       (
@@ -284,7 +304,7 @@ describe.skipIf(base === null)("cuenta corriente: la factura cargada a la cuenta
         await marcar(m, {
           factura: deTicket,
           resultado: "SIN_EFECTO",
-          motivo: "ORIGEN_CON_TICKET",
+          motivo: "ORIGEN_NO_MANUAL",
         }),
       ),
     ).toBe("aceptada");
@@ -346,7 +366,7 @@ describe.skipIf(base === null)("cuenta corriente: la factura cargada a la cuenta
     expect(await contar("factura_cargada_a_cuenta", m)).toBe(0);
   });
 
-  it("la forma por resultado: CARGADA exige asiento e importe por el total; SIN_EFECTO no admite ni asiento ni importe y pide el motivo (el disparador mira primero lo de la factura y el asiento, y después las restricciones de la tabla)", async () => {
+  it("la forma por resultado: CARGADA exige asiento e importe por el total; SIN_EFECTO no admite ni asiento ni importe y pide un motivo de la lista (el disparador mira primero quién, la factura y el asiento, y después las restricciones de la tabla)", async () => {
     const m = await mundo();
     const parte = await cliente(m);
     const factura = await facturaAutorizada(m, { receptor_parte_id: parte });
@@ -357,23 +377,90 @@ describe.skipIf(base === null)("cuenta corriente: la factura cargada a la cuenta
     expect(rechazadaPor(await marcar(m, { factura, asiento, importe: "0.00" }))).toBe(
       "factura_cargada_factura_valida",
     );
+    // SIN_EFECTO sobre una factura sin cliente (condición permanente): con asiento, con importe o sin motivo, la tabla lo rechaza.
+    const sinCliente = await facturaAutorizada(m, {});
+    const otroAsiento = await cargo(m, parte, sinCliente);
+    const conMotivo = {
+      factura: sinCliente,
+      resultado: "SIN_EFECTO" as const,
+      motivo: "SIN_CLIENTE",
+    };
+    expect(rechazadaPor(await marcar(m, { ...conMotivo, asiento: otroAsiento }))).toBe(
+      "factura_cargada_forma_ck",
+    );
+    expect(rechazadaPor(await marcar(m, { ...conMotivo, importe: "10.00" }))).toBe(
+      "factura_cargada_forma_ck",
+    );
+    expect(
+      rechazadaPor(await marcar(m, { factura: sinCliente, resultado: "SIN_EFECTO", motivo: null })),
+    ).toBe("factura_cargada_forma_ck");
+    // Un motivo que no es de la lista (en minúscula o inventado) no entra: la lista solo se amplía con otra migración.
+    for (const motivo of ["sin_cuenta", "SIN_CUENTA_HABILITADA", "OTRO"]) {
+      expect(rechazadaPor(await marcar(m, { ...conMotivo, motivo }))).toBe(
+        "factura_cargada_motivo_ck",
+      );
+    }
+    expect(rechazadaPor(await marcar(m, conMotivo))).toBe("aceptada");
+  });
+
+  it("SIN_EFECTO es PERMANENTE, así que solo vale por condiciones que no cambian: una factura sin autorizar, aunque tenga cliente, NO se puede marcar", async () => {
+    const m = await mundo();
+    const parte = await cliente(m);
+    // Pendiente de ARCA y manual con cliente: si después se autoriza tiene que poder cargarse; una marca sin efecto lo impediría para siempre.
+    const pendiente = await crearComprobante(dueno, m.e, { receptor_parte_id: parte });
+    for (const motivo of ["SIN_CLIENTE", "ORIGEN_NO_MANUAL"]) {
+      expect(
+        rechazadaPor(await marcar(m, { factura: pendiente, resultado: "SIN_EFECTO", motivo })),
+      ).toBe("factura_cargada_motivo_permanente");
+    }
+    // Una autorizada manual con cliente tampoco (la cuenta del cliente puede habilitarse después).
+    const autorizada = await facturaAutorizada(m, { receptor_parte_id: parte });
+    expect(
+      rechazadaPor(
+        await marcar(m, { factura: autorizada, resultado: "SIN_EFECTO", motivo: "SIN_CLIENTE" }),
+      ),
+    ).toBe("factura_cargada_motivo_permanente");
+    // Sin cliente (el receptor no se modifica) sí, aunque siga pendiente; y la factura sin cliente no tiene otro destino.
+    const pendienteSinCliente = await crearComprobante(dueno, m.e, {});
+    expect(
+      rechazadaPor(
+        await marcar(m, {
+          factura: pendienteSinCliente,
+          resultado: "SIN_EFECTO",
+          motivo: "SIN_CLIENTE",
+        }),
+      ),
+    ).toBe("aceptada");
+    expect(await contar("factura_cargada_a_cuenta", m)).toBe(1);
+  });
+
+  it("quién carga: la persona del contexto firmado, que además emitió la factura y registró el asiento; nunca un dato libre", async () => {
+    const m = await mundo();
+    const parte = await cliente(m);
+    const factura = await facturaAutorizada(m, { receptor_parte_id: parte });
+    const asiento = await cargo(m, parte, factura);
+    const otra = await otraPersona(m);
+    // El navegador (o quien arme el insert) escribe a otra persona: no es la del contexto.
+    expect(rechazadaPor(await marcar(m, { factura, asiento, cargadaPor: otra }))).toBe(
+      "factura_cargada_persona_del_contexto",
+    );
+    // Actúa otra persona de la empresa con su propio contexto, pero la factura la emitió otra: no es quien la emitió.
+    expect(rechazadaPor(await marcar(m, { factura, asiento, persona: otra }))).toBe(
+      "factura_cargada_emisor",
+    );
+    // Y una marca sin efecto tampoco puede decir cualquier persona.
     expect(
       rechazadaPor(
         await marcar(m, {
           factura,
-          asiento,
           resultado: "SIN_EFECTO",
-          motivo: "X",
-          importe: "0.00",
+          motivo: "SIN_CLIENTE",
+          cargadaPor: otra,
         }),
       ),
-    ).toBe("factura_cargada_forma_ck");
-    expect(rechazadaPor(await marcar(m, { factura, resultado: "SIN_EFECTO", motivo: null }))).toBe(
-      "factura_cargada_forma_ck",
-    );
-    expect(
-      rechazadaPor(await marcar(m, { factura, resultado: "SIN_EFECTO", motivo: "sin_cuenta" })),
-    ).toBe("factura_cargada_motivo_ck");
+    ).toBe("factura_cargada_persona_del_contexto");
+    expect(await contar("factura_cargada_a_cuenta", m)).toBe(0);
+    expect(rechazadaPor(await marcar(m, { factura, asiento }))).toBe("aceptada");
   });
 
   it("es de SOLO INSERCIÓN: ni la aplicación ni el dueño de la base pueden cambiar o borrar una marca, ni vaciar la tabla", async () => {

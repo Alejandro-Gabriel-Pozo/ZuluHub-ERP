@@ -10,14 +10,21 @@
 -- Cerraduras de la base (las prueba `test/integracion/cuenta-corriente-factura-cargada.test.ts`): una fila CARGADA cita una FACTURA AUTORIZADA de origen MANUAL de su misma empresa, con un asiento A_COBRAR de la clase nueva, ORIGINAL, de la
 --   parte receptora de esa factura, por el total de la factura, con origen `fiscal.comprobante` y el id de la factura; una fila SIN_EFECTO no asigna nada ni cita asiento y dice por qué. Una nota de crédito o de débito, o una factura que
 --   nace de un ticket (su cargo ya sale del ticket), no se puede marcar como cargada.
--- Reversión: `migraciones/reversiones/0207_revertir_cargo_de_factura_a_cuenta.sql` — FRENA si hay filas o asientos de la clase (son registros de lo asentado: no se descartan sin decisión del dueño).
--- DEPENDE de 0009 (comprobante), 0092 (libro de saldos) y 0180 en adelante (`uuidv7()`). Solo corre contra el Postgres local de las pruebas; nunca contra Neon (la aplica `migrar.yml`).
+--   La marca SIN_EFECTO es PERMANENTE (solo inserción + una por factura): por eso la base solo la deja sobre condiciones que NO CAMBIAN: que la factura no nazca a mano (`ORIGEN_NO_MANUAL`: el origen de un comprobante no se modifica) o que no tenga cliente
+--   del directorio (`SIN_CLIENTE`: tampoco se modifica el receptor). Lo que todavía puede cambiar (una factura sin autorizar, un cliente sin cuenta habilitada o con la cuenta suspendida) NO se marca: el barrido lo saltea sin escribir y lo vuelve a mirar.
+--   Por qué el disparador no bloquea las filas que lee (`FOR SHARE`): lo que mira de la factura (su clase, su origen, su receptor, su total y quién la creó) no se modifica nunca, y AUTORIZADO es un estado terminal (sin salidas, `estados-de-comprobante.ts`); el asiento
+--   original tampoco se modifica (el libro solo inserta; anular agrega un espejo). No hay lectura que pueda quedar vieja entre el disparador y el insert.
+--   Quién carga: `cargada_por` es la persona del CONTEXTO FIRMADO (`app_persona_id()`), nunca un dato libre, y tiene que ser quien EMITIÓ la factura (`comprobante.creado_por`) y quien registró el asiento: el trabajo del barrido corre con el contexto
+--   operativo de esa persona (como el de las notas de crédito, 0199) y la auditoría de la empresa lo deja a su nombre. No hay una persona «sistema».
+-- Reversión: `migraciones/reversiones/0207_revertir_cargo_de_factura_a_cuenta.sql` — FRENA si hay filas o asientos de la clase (son registros de lo asentado: no se descartan sin decisión del dueño). COSTO DE REVERTIR: con filas, la migración no se revierte sin esa decisión
+--   (como 0199); sin filas, es inmediata y sin pérdida.
+-- DEPENDE de 0009 (comprobante), 0092 (libro de saldos), 0176 (`app_persona_id()`) y 0180 en adelante (`uuidv7()`). Solo corre contra el Postgres local de las pruebas; nunca contra Neon (la aplica `migrar.yml`).
 
 DO $$
 BEGIN
   IF to_regclass('public.comprobante') IS NULL OR to_regclass('public.asiento_de_saldo') IS NULL OR to_regclass('public.clase_de_asiento') IS NULL
      OR to_regprocedure('pg_catalog.uuidv7()') IS NULL OR to_regprocedure('public.solo_insercion()') IS NULL
-     OR to_regprocedure('public.app_empresa_id()') IS NULL OR to_regprocedure('public.empresa_operable(uuid)') IS NULL THEN
+     OR to_regprocedure('public.app_empresa_id()') IS NULL OR to_regprocedure('public.empresa_operable(uuid)') IS NULL OR to_regprocedure('public.app_persona_id()') IS NULL THEN
     RAISE EXCEPTION '0207 necesita 0009, 0092 y las funciones de contexto aplicadas antes y Postgres 18 (uuidv7)' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.factura_cargada_a_cuenta') IS NOT NULL THEN
@@ -44,11 +51,11 @@ CREATE TABLE factura_cargada_a_cuenta (
   empresa_id        uuid NOT NULL,
   comprobante_id    uuid NOT NULL,                 -- la factura
   resultado         text NOT NULL,                 -- CARGADA | SIN_EFECTO
-  motivo_sin_efecto text,                          -- solo SIN_EFECTO: un código, no un texto que vea el cliente
+  motivo_sin_efecto text,                          -- solo SIN_EFECTO: ORIGEN_NO_MANUAL | SIN_CLIENTE (un código, no un texto que vea el cliente)
   importe           numeric(18,2) NOT NULL,        -- lo que se cargó (el total de la factura); 0 en SIN_EFECTO
   moneda            char(3) NOT NULL DEFAULT 'ARS',
   asiento_id        uuid,                          -- el asiento CARGO_DE_FACTURA_A_CUENTA (solo CARGADA)
-  cargada_por       uuid NOT NULL,                 -- la persona que emitió la factura (el libro exige un actor)
+  cargada_por       uuid NOT NULL,                 -- la persona del contexto firmado = quien emitió la factura (el libro exige un actor)
   cargada_en        timestamptz NOT NULL,          -- el `ahora` de la aplicación, no now()
   creado_en         timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT factura_cargada_pkey PRIMARY KEY (empresa_id, id),
@@ -61,7 +68,8 @@ CREATE TABLE factura_cargada_a_cuenta (
   CONSTRAINT factura_cargada_moneda_ck CHECK (moneda = 'ARS'),
   CONSTRAINT factura_cargada_resultado_ck CHECK (resultado IN ('CARGADA', 'SIN_EFECTO')),
   CONSTRAINT factura_cargada_importe_ck CHECK (importe >= 0 AND importe <= 999999999.99),
-  CONSTRAINT factura_cargada_motivo_ck CHECK (motivo_sin_efecto IS NULL OR motivo_sin_efecto ~ '^[A-Z_]{1,60}$'),
+  -- Los únicos motivos son condiciones que no cambian (ver el encabezado); un motivo nuevo exige otra migración.
+  CONSTRAINT factura_cargada_motivo_ck CHECK (motivo_sin_efecto IS NULL OR motivo_sin_efecto IN ('ORIGEN_NO_MANUAL', 'SIN_CLIENTE')),
   -- Forma por resultado: CARGADA carga algo y cita su asiento; SIN_EFECTO no carga nada ni cita asiento y dice por qué.
   CONSTRAINT factura_cargada_forma_ck CHECK (
     (resultado = 'CARGADA' AND importe > 0 AND asiento_id IS NOT NULL AND motivo_sin_efecto IS NULL)
@@ -70,8 +78,8 @@ CREATE TABLE factura_cargada_a_cuenta (
   )
 );
 
--- Lo que la base verifica al insertar una marca CARGADA (no confía en que el caso de uso lo haya mirado): la factura es una FACTURA AUTORIZADA de origen MANUAL de la misma empresa, y el asiento es
--- el cargo de ESA factura, a la parte receptora, por su total. Una SIN_EFECTO solo exige que sea una factura de la empresa. Corre con los derechos de quien inserta (la RLS de cada tabla sigue rigiendo).
+-- Lo que la base verifica al insertar una marca (no confía en que el caso de uso lo haya mirado): quién la carga, que la factura sea una FACTURA de la empresa y, según el resultado, (CARGADA) que esté AUTORIZADA, sea de origen MANUAL y
+-- tenga cliente, con su asiento por su total, o (SIN_EFECTO) que se dé la condición permanente que dice el motivo. Corre con los derechos de quien inserta (la RLS de cada tabla sigue rigiendo).
 CREATE FUNCTION factura_cargada_validar() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
 $$
@@ -79,23 +87,37 @@ DECLARE
   v_factura record;
   v_asiento record;
 BEGIN
-  SELECT c.clase, c.estado, c.origen_tipo, c.total, c.receptor_parte_id INTO v_factura
+  IF NEW.cargada_por IS DISTINCT FROM public.app_persona_id() THEN
+    RAISE EXCEPTION 'la factura la carga a la cuenta la persona del contexto'
+      USING ERRCODE = '23514', CONSTRAINT = 'factura_cargada_persona_del_contexto';
+  END IF;
+  SELECT c.clase, c.estado, c.origen_tipo, c.total, c.receptor_parte_id, c.creado_por INTO v_factura
     FROM public.comprobante c WHERE c.id = NEW.comprobante_id AND c.empresa_id = NEW.empresa_id;
   IF NOT FOUND OR v_factura.clase <> 'FACTURA' THEN
     RAISE EXCEPTION 'solo una factura se carga a la cuenta del cliente'
       USING ERRCODE = '23514', CONSTRAINT = 'factura_cargada_solo_facturas';
   END IF;
+  IF NEW.cargada_por <> v_factura.creado_por THEN
+    RAISE EXCEPTION 'la factura la carga a la cuenta quien la emitió'
+      USING ERRCODE = '23514', CONSTRAINT = 'factura_cargada_emisor';
+  END IF;
   IF NEW.resultado = 'SIN_EFECTO' THEN
+    -- Solo condiciones que no cambian: el origen y el receptor de un comprobante no se modifican. Otro motivo lo rechaza el CHECK de la tabla.
+    IF (NEW.motivo_sin_efecto = 'ORIGEN_NO_MANUAL' AND v_factura.origen_tipo = 'MANUAL')
+       OR (NEW.motivo_sin_efecto = 'SIN_CLIENTE' AND v_factura.receptor_parte_id IS NOT NULL) THEN
+      RAISE EXCEPTION 'la marca sin efecto solo vale si la condición que dice el motivo no puede cambiar'
+        USING ERRCODE = '23514', CONSTRAINT = 'factura_cargada_motivo_permanente';
+    END IF;
     RETURN NEW;
   END IF;
   IF v_factura.estado <> 'AUTORIZADO' OR v_factura.origen_tipo <> 'MANUAL' OR v_factura.receptor_parte_id IS NULL OR v_factura.total <> NEW.importe THEN
     RAISE EXCEPTION 'la factura cargada tiene que estar autorizada, ser emitida a mano, tener cliente y cargarse por su total'
       USING ERRCODE = '23514', CONSTRAINT = 'factura_cargada_factura_valida';
   END IF;
-  SELECT a.sentido, a.clase, a.naturaleza, a.importe, a.parte_id, a.origen_tipo, a.origen_id, a.origen_orden INTO v_asiento
+  SELECT a.sentido, a.clase, a.naturaleza, a.importe, a.parte_id, a.origen_tipo, a.origen_id, a.origen_orden, a.registrado_por INTO v_asiento
     FROM public.asiento_de_saldo a WHERE a.empresa_id = NEW.empresa_id AND a.id = NEW.asiento_id;
   IF NOT FOUND OR v_asiento.sentido <> 'A_COBRAR' OR v_asiento.clase <> 'CARGO_DE_FACTURA_A_CUENTA' OR v_asiento.naturaleza <> 'ORIGINAL'
-     OR v_asiento.importe <> NEW.importe OR v_asiento.parte_id <> v_factura.receptor_parte_id
+     OR v_asiento.importe <> NEW.importe OR v_asiento.parte_id <> v_factura.receptor_parte_id OR v_asiento.registrado_por <> NEW.cargada_por
      OR v_asiento.origen_tipo <> 'fiscal.comprobante' OR v_asiento.origen_id <> NEW.comprobante_id OR v_asiento.origen_orden <> 1 THEN
     RAISE EXCEPTION 'el asiento de la marca tiene que ser el cargo de ESA factura, a su cliente y por su total'
       USING ERRCODE = '23514', CONSTRAINT = 'factura_cargada_asiento_valido';
