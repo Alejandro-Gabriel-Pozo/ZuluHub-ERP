@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   agregarAlPedidoDeLaMesa,
+  agregarPromocionAlPedidoDeLaMesa,
   cambiarDeMesaLaCuenta,
   corregirLosComensales,
   liberarLaMesa,
@@ -243,6 +244,12 @@ export const corregirLosComensalesDeLaCuentaDelSalon = (crudo: unknown) =>
 export const agregarAlPedidoDeLaMesaDelSalon = (crudo: unknown) =>
   enLaSucursal((contexto, sucursal) =>
     agregarAlPedidoDeLaMesa(dependenciasDeLaCuenta, contexto, sucursal, crudo),
+  );
+
+/** «Agregar» una promoción al pedido (`{ cuentaId, lineaId, productoId, elecciones, confirmaciones?, salida?, nota? }`; el `lineaId` lo fija la hoja una vez por intento; el precio sale del catálogo). */
+export const agregarPromocionAlPedidoDeLaMesaDelSalon = (crudo: unknown) =>
+  enLaSucursal((contexto, sucursal) =>
+    agregarPromocionAlPedidoDeLaMesa(dependenciasDeLaCuenta, contexto, sucursal, crudo),
   );
 
 /** «Liberar mesa» (`{ cuentaId }`). */

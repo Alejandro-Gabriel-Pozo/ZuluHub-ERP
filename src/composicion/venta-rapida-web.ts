@@ -5,6 +5,7 @@ import {
   type ConsultasDeCatalogo,
   type PaginaParaVender,
   type ProductoParaVender,
+  type PromocionParaVender,
 } from "../modulos/catalogo/publico";
 import type { ImporteJson } from "../primitivas/dinero/importe";
 import { aRespuestaDeExcepcion, errorAPublico } from "./a-respuesta";
@@ -31,7 +32,10 @@ import type { Web } from "./web";
 export const MAXIMO_DE_PAGINAS_DE_LA_VENTA_RAPIDA = 10;
 
 export type DependenciasDeVentaRapidaWeb = Readonly<{
-  consultasDeCatalogo: () => Pick<ConsultasDeCatalogo, "productosParaVender">;
+  consultasDeCatalogo: () => Pick<
+    ConsultasDeCatalogo,
+    "productosParaVender" | "promocionesParaVender"
+  >;
   consultasDeVentas: () => Pick<ReturnType<Web["consultasDeVentas"]>, "cotizarVentaRapida">;
   respuesta: DependenciasDeRespuesta;
 }>;
@@ -156,4 +160,27 @@ export function cotizarElCarrito(
       })),
     }),
   );
+}
+
+/** Las promociones que hoy se pueden vender en la sucursal (la misma lectura para el salón y el mostrador). Si hay más de las que una carga trae no se arma una lista que parezca completa: el genérico. */
+export async function cargarPromocionesParaVender(
+  d: DependenciasDeVentaRapidaWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+): Promise<Respuesta<readonly PromocionParaVender[]>> {
+  try {
+    const r = await d.consultasDeCatalogo().promocionesParaVender(contexto, { sucursalId });
+    if (!r.ok) {
+      return { ok: false, error: errorAPublico(traducirErrorDeVentas(r.error), d.respuesta) };
+    }
+    if (r.valor.incompleta) {
+      return {
+        ok: false,
+        error: errorAPublico(traducirErrorDeVentas("IDENTIFICADOR_INVALIDO"), d.respuesta),
+      };
+    }
+    return { ok: true, dato: r.valor.promociones };
+  } catch (excepcion) {
+    return aRespuestaDeExcepcion(excepcion, d.respuesta);
+  }
 }
