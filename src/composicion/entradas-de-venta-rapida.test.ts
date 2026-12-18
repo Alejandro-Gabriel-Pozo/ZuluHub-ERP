@@ -84,6 +84,10 @@ describe("entradaDeCotizarElCarrito: una promoción en el carrito (E8-T10, PR-E2
       { ...PROMOCION, elecciones: [{ posicion: 0, unidad: 1, opcionIds: [] }] },
     ],
     [
+      "con la posición decimal",
+      { ...PROMOCION, elecciones: [{ posicion: 1.5, unidad: 1, opcionIds: [] }] },
+    ],
+    [
       "con la unidad decimal",
       { ...PROMOCION, elecciones: [{ posicion: 1, unidad: 1.5, opcionIds: [] }] },
     ],
@@ -97,6 +101,21 @@ describe("entradaDeCotizarElCarrito: una promoción en el carrito (E8-T10, PR-E2
     ],
   ])("rechaza una promoción %s", (_caso, promocion) => {
     expect(entradaDeCotizarElCarrito({ lineas: [{ promocion }] }).ok).toBe(false);
+  });
+
+  it("la posición y la unidad tienen piso 1 y tope (20 lugares, 99 unidades): en el borde pasan, un paso más no", () => {
+    const con = (posicion: number, unidad: number) =>
+      promocionDeLaVenta.safeParse({
+        productoId: ID,
+        elecciones: [{ posicion, unidad, opcionIds: [] }],
+      }).success;
+    expect(con(1, 1)).toBe(true);
+    expect(con(20, 99)).toBe(true);
+    expect(con(1, 2)).toBe(true);
+    expect(con(0, 1)).toBe(false);
+    expect(con(1, 0)).toBe(false);
+    expect(con(21, 1)).toBe(false);
+    expect(con(1, 100)).toBe(false);
   });
 
   it("la forma de la promoción es la misma que usan el cobro y la mesa (una sola definición)", () => {
