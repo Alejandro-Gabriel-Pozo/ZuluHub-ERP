@@ -307,6 +307,14 @@ export type {
   SalidaDeCrearConjunto,
   SalidaDeGuardarConjunto,
 } from "./casos-de-uso/conjuntos";
+export type {
+  ElegibleParaVender,
+  GrupoParaElegir,
+  LecturaDePromocionesParaVender,
+  LugarParaVender,
+  OpcionParaElegir,
+  PromocionParaVender,
+} from "./casos-de-uso/promociones-para-vender";
 export { soltarLasFamiliasSinGrupo } from "./casos-de-uso/familias-del-pos";
 export type {
   GrupoParaVender,

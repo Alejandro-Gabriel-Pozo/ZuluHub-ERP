@@ -3,6 +3,7 @@ import type { ContextoOperativo } from "../contexto/contexto";
 import { err, ok } from "../primitivas/resultado/resultado";
 import {
   MAXIMO_DE_PAGINAS_DE_LA_VENTA_RAPIDA,
+  cargarPromocionesParaVender,
   cargarVentaRapida,
   cotizarElCarrito,
   type DependenciasDeVentaRapidaWeb,
@@ -230,5 +231,55 @@ describe("cotizarElCarrito", () => {
       ok: false,
       error: { codigo: "VENTAS_ACCION_NO_PERMITIDA" },
     });
+  });
+});
+
+describe("las promociones para vender (módulo simulado)", () => {
+  const PROMO = { id: ID, nombre: "Menú", precio: "5000.000000", lugares: [] };
+  const montarPromos = (leer: (entrada: unknown) => unknown) => {
+    const pedidos: unknown[] = [];
+    const registrados: string[] = [];
+    const d = {
+      consultasDeCatalogo: () => ({
+        promocionesParaVender: (_c: unknown, entrada: unknown) => {
+          pedidos.push(entrada);
+          return Promise.resolve(leer(entrada));
+        },
+      }),
+      respuesta: { registrar: (detalle: string) => registrados.push(detalle) },
+    } as unknown as DependenciasDeVentaRapidaWeb;
+    return { d, pedidos, registrados };
+  };
+
+  it("pide las promociones de la sucursal que fija el servidor y entrega la lista tal cual", async () => {
+    const { d, pedidos } = montarPromos(() => ok({ promociones: [PROMO], incompleta: false }));
+    expect(await cargarPromocionesParaVender(d, contexto, SUCURSAL)).toEqual({
+      ok: true,
+      dato: [PROMO],
+    });
+    expect(pedidos).toEqual([{ sucursalId: SUCURSAL }]);
+  });
+
+  it("una lectura incompleta no se muestra como si fuera toda: el genérico", async () => {
+    const { d } = montarPromos(() => ok({ promociones: [PROMO], incompleta: true }));
+    const r = await cargarPromocionesParaVender(d, contexto, SUCURSAL);
+    expect(r.ok).toBe(false);
+  });
+
+  it("si la consulta falla, falla todo con el genérico y sin detalle", async () => {
+    const { d } = montarPromos(() => err("SUCURSAL_NO_ENCONTRADA"));
+    const r = await cargarPromocionesParaVender(d, contexto, SUCURSAL);
+    expect(r.ok).toBe(false);
+    expect(JSON.stringify(r)).not.toContain(SUCURSAL);
+  });
+
+  it("si la consulta se rompe, no filtra el error y registra el defecto", async () => {
+    const { d, registrados } = montarPromos(() => {
+      throw new Error("se cayó la base");
+    });
+    const r = await cargarPromocionesParaVender(d, contexto, SUCURSAL);
+    expect(r.ok).toBe(false);
+    expect(JSON.stringify(r)).not.toContain("se cayó");
+    expect(registrados.length).toBeGreaterThan(0);
   });
 });

@@ -26,6 +26,11 @@ import {
  * Chequeo: `entradas-de-cuenta-de-mesa.test.ts`.
  */
 
+/** Topes de seguridad de la forma (el servidor valida todo contra el contenido de la versión vigente): 20 lugares, 99 unidades por lugar, 200 elecciones. */
+const MAXIMO_DE_LUGARES_DE_UNA_PROMOCION = 20;
+const MAXIMO_DE_UNIDADES_POR_LUGAR = 99;
+const MAXIMO_DE_ELECCIONES_DE_UNA_PROMOCION = 200;
+
 const FILTROS = [
   "TODAS",
   "LIBRES",
@@ -111,6 +116,25 @@ export type PedidoDeCambiarDeMesa = z.output<typeof FORMA_DE_CAMBIAR_DE_MESA>;
 export type PedidoDeUnir = z.output<typeof FORMA_DE_UNIR>;
 export type PedidoDeDividir = z.output<typeof FORMA_DE_DIVIDIR>;
 export type PedidoDeAgregarAlPedido = z.output<typeof FORMA_DE_AGREGAR_AL_PEDIDO>;
+export type PedidoDeAgregarPromocion = z.output<typeof FORMA_DE_AGREGAR_PROMOCION>;
+
+/** E8: una promoción al pedido. Una elección por cada `(posición, unidad)`; la cantidad NO se manda (es 1) ni el precio (sale del catálogo). */
+const FORMA_DE_ELECCION = z.object({
+  posicion: z.number().int().min(1).max(MAXIMO_DE_LUGARES_DE_UNA_PROMOCION),
+  unidad: z.number().int().min(1).max(MAXIMO_DE_UNIDADES_POR_LUGAR),
+  productoId: identificador.optional(),
+  varianteOpcionId: identificador.optional(),
+  opcionIds: z.array(identificador).max(MAXIMO_DE_OPCIONES_POR_LINEA),
+});
+const FORMA_DE_AGREGAR_PROMOCION = z.object({
+  cuentaId: identificador,
+  lineaId: identificador,
+  productoId: identificador,
+  elecciones: z.array(FORMA_DE_ELECCION).min(1).max(MAXIMO_DE_ELECCIONES_DE_UNA_PROMOCION),
+  confirmaciones: z.array(texto).max(10).optional(),
+  salida: z.enum(SALIDAS_DE_LINEA).optional(),
+  nota: texto.optional(),
+});
 
 /** El mapa sin filtro (o sin pedido) es «Todas». */
 export function leerElPedidoDelMapa(crudo: unknown): Pedido<PedidoDelMapa> {
@@ -133,6 +157,9 @@ export const leerElPedidoDeCambiarDeMesa = (crudo: unknown): Pedido<PedidoDeCamb
 
 export const leerElPedidoDeAgregarAlPedido = (crudo: unknown): Pedido<PedidoDeAgregarAlPedido> =>
   leer(FORMA_DE_AGREGAR_AL_PEDIDO, crudo);
+
+export const leerElPedidoDeAgregarPromocion = (crudo: unknown): Pedido<PedidoDeAgregarPromocion> =>
+  leer(FORMA_DE_AGREGAR_PROMOCION, crudo);
 
 /** «Unir con otra mesa»: el id de la unión y la clave los fija la pantalla una vez por intento; las dos cuentas, el destino y el origen. */
 export const leerElPedidoDeUnir = (crudo: unknown): Pedido<PedidoDeUnir> =>

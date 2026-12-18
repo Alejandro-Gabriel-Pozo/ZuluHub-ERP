@@ -120,6 +120,7 @@ describe.skipIf(base === null)("compras: rastro de una factura", () => {
       "PEDIDO_ANULADO",
       "CORREO_DEL_PEDIDO",
       "PEDIDO_DE_PAGO",
+      "FACTURA_CARGADA",
     ]);
     const fechas = r.hechos.map((h) => String(h["cuando"]));
     expect([...fechas].sort().reverse()).toEqual(fechas);
@@ -258,7 +259,7 @@ describe.skipIf(base === null)("compras: rastro de una factura", () => {
     const m = await armarMundo(c);
     const factura = await gastoDe(c, m, "1000.00", "1210.00");
     const r = leido<Rastro>(await rastro(m, m.e.gerente, factura));
-    expect(r.hechos).toEqual([]);
+    expect(r.hechos.map((h) => h["tipo"])).toEqual(["FACTURA_CARGADA"]);
   });
 
   it("para la pantalla: la persona sale como correo (nunca el identificador); sin permiso de ver personas sale sin «quién»; otra empresa, el genérico", async () => {
@@ -286,6 +287,7 @@ describe.skipIf(base === null)("compras: rastro de una factura", () => {
       "PEDIDO_ANULADO",
       "CORREO_DEL_PEDIDO",
       "PEDIDO_DE_PAGO",
+      "FACTURA_CARGADA",
     ]);
     for (const h of vista.hechos.filter((x) => x["tipo"] !== "CORREO_DEL_PEDIDO")) {
       expect(String(h["persona"]), String(h["tipo"])).toMatch(/^[0-9a-f]{8}@hotel\.test$/);
