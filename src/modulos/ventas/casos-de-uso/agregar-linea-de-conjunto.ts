@@ -23,21 +23,12 @@ import {
   type OpcionesDeLaVenta,
 } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
+import { eleccionesParaElCatalogo, type EleccionDeLineaDeConjunto } from "./linea-de-promocion";
 import type { ErrorDeVentas } from "./errores";
 
 type R<S> = Resultado<S, ErrorDeVentas>;
 
-/**
- * Una elección de la hoja de venta: una por cada `(posición, unidad)` del combo. En un lugar fijo no se manda producto. La medida se manda solo si el plato
- * ofrece varias (0189).
- */
-export type EleccionDeLineaDeConjunto = Readonly<{
-  posicion: number;
-  unidad: number;
-  productoId?: string | undefined;
-  varianteOpcionId?: string | undefined;
-  opcionIds: readonly string[];
-}>;
+export type { EleccionDeLineaDeConjunto } from "./linea-de-promocion";
 
 export type EntradaDeAgregarLineaDeConjunto = Readonly<{
   cuentaId: string;
@@ -52,19 +43,13 @@ export type EntradaDeAgregarLineaDeConjunto = Readonly<{
 const ARS = "ARS";
 
 const comoPedido = (entrada: EntradaDeAgregarLineaDeConjunto) =>
-  entrada.elecciones.map((e) => ({
-    posicion: e.posicion,
-    unidad: e.unidad,
-    productoId: e.productoId ?? null,
-    varianteOpcionId: e.varianteOpcionId ?? null,
-    opcionIds: e.opcionIds,
-  }));
+  eleccionesParaElCatalogo(entrada.elecciones);
 
 /**
  * ¿La línea ya guardada con este `lineaId` es este mismo pedido? Misma cuenta, mismo combo y la misma huella (E8 §3.4) que lo que se selló, leído contra el
  * contenido de la versión que se vendió (de solo inserción): un reintento devuelve lo hecho aunque el combo se haya pausado o cambiado después.
  */
-async function esElMismoPedido(
+export async function esElMismoPedido(
   tx: TxDeVentas,
   contexto: ContextoOperativo,
   existente: Linea,

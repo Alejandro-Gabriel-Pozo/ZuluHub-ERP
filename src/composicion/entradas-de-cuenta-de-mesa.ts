@@ -3,7 +3,11 @@ import { SALIDAS_DE_LINEA } from "../modulos/comandas/publico";
 import type { FiltroDelMapa } from "../modulos/salon/publico";
 import type { Resultado } from "../primitivas/resultado/resultado";
 import { MAXIMO_DE_CUENTAS_POR_ITEMS } from "../primitivas/cuentas/limites-de-division";
-import { MAXIMO_DE_OPCIONES_POR_LINEA } from "./entradas-de-venta-rapida";
+import {
+  MAXIMO_DE_ELECCIONES_DE_UNA_PROMOCION,
+  MAXIMO_DE_OPCIONES_POR_LINEA,
+  eleccionDeUnaPromocion,
+} from "./entradas-de-venta-rapida";
 import {
   decimal,
   identificador,
@@ -25,11 +29,6 @@ import {
  *  - **El id de la cuenta lo manda la pantalla** y es la clave de idempotencia de «Tomar pedido»: la misma otra vez devuelve la misma cuenta, no abre otra.
  * Chequeo: `entradas-de-cuenta-de-mesa.test.ts`.
  */
-
-/** Topes de seguridad de la forma (el servidor valida todo contra el contenido de la versión vigente): 20 lugares, 99 unidades por lugar, 200 elecciones. */
-const MAXIMO_DE_LUGARES_DE_UNA_PROMOCION = 20;
-const MAXIMO_DE_UNIDADES_POR_LUGAR = 99;
-const MAXIMO_DE_ELECCIONES_DE_UNA_PROMOCION = 200;
 
 const FILTROS = [
   "TODAS",
@@ -119,18 +118,11 @@ export type PedidoDeAgregarAlPedido = z.output<typeof FORMA_DE_AGREGAR_AL_PEDIDO
 export type PedidoDeAgregarPromocion = z.output<typeof FORMA_DE_AGREGAR_PROMOCION>;
 
 /** E8: una promoción al pedido. Una elección por cada `(posición, unidad)`; la cantidad NO se manda (es 1) ni el precio (sale del catálogo). */
-const FORMA_DE_ELECCION = z.object({
-  posicion: z.number().int().min(1).max(MAXIMO_DE_LUGARES_DE_UNA_PROMOCION),
-  unidad: z.number().int().min(1).max(MAXIMO_DE_UNIDADES_POR_LUGAR),
-  productoId: identificador.optional(),
-  varianteOpcionId: identificador.optional(),
-  opcionIds: z.array(identificador).max(MAXIMO_DE_OPCIONES_POR_LINEA),
-});
 const FORMA_DE_AGREGAR_PROMOCION = z.object({
   cuentaId: identificador,
   lineaId: identificador,
   productoId: identificador,
-  elecciones: z.array(FORMA_DE_ELECCION).min(1).max(MAXIMO_DE_ELECCIONES_DE_UNA_PROMOCION),
+  elecciones: z.array(eleccionDeUnaPromocion).min(1).max(MAXIMO_DE_ELECCIONES_DE_UNA_PROMOCION),
   confirmaciones: z.array(texto).max(10).optional(),
   salida: z.enum(SALIDAS_DE_LINEA).optional(),
   nota: texto.optional(),

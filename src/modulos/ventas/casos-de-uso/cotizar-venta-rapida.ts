@@ -7,6 +7,7 @@ import { precioUnitarioATexto } from "../../../primitivas/dinero/precio-unitario
 import { sucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import {
+  cotizarConjunto,
   cotizarParaVender,
   type ErrorDeCotizacion,
   type LecturasDeCatalogo,
@@ -15,17 +16,28 @@ import { calcularTicket, type LineaACalcular } from "../dominio/calcular-ticket"
 import { comprobarCantidadDeLinea } from "../dominio/cantidad-de-linea";
 import { esUuid } from "../dominio/identificadores";
 import { decidirPrecioDeLaLinea, type ErrorDePrecioAbierto } from "../dominio/precio-abierto";
+import {
+  MAXIMO_DE_PROMOCIONES_POR_VENTA,
+  eleccionesParaElCatalogo,
+  esLineaDePromocion,
+  type PromocionDeLaVenta,
+} from "./linea-de-promocion";
+
+/** Una línea del carrito: un producto suelto o, desde E8-T10 (PR-E2a), una promoción (cantidad 1, con sus elecciones; su precio es el del combo en el catálogo). */
+export type LineaACotizar =
+  | Readonly<{
+      productoId: string;
+      varianteId?: string | undefined;
+      opcionIds: readonly string[];
+      cantidad: string;
+      /** Solo para un producto en precio abierto (decisión 179). */
+      precioAbierto?: string | undefined;
+    }>
+  | Readonly<{ promocion: PromocionDeLaVenta }>;
 
 export type EntradaDeCotizarVentaRapida = Readonly<{
   sucursalId: string;
-  lineas: readonly Readonly<{
-    productoId: string;
-    varianteId?: string | undefined;
-    opcionIds: readonly string[];
-    cantidad: string;
-    /** Solo para un producto en precio abierto (decisión 179). */
-    precioAbierto?: string | undefined;
-  }>[];
+  lineas: readonly LineaACotizar[];
 }>;
 
 export type SalidaDeCotizarVentaRapida = Readonly<{
@@ -34,7 +46,11 @@ export type SalidaDeCotizarVentaRapida = Readonly<{
 }>;
 
 type Error_ =
-  ErrorDeCotizacion | ErrorDePrecioAbierto | "IDENTIFICADOR_INVALIDO" | "CANTIDAD_INVALIDA";
+  | ErrorDeCotizacion
+  | ErrorDePrecioAbierto
+  | "IDENTIFICADOR_INVALIDO"
+  | "CANTIDAD_INVALIDA"
+  | "ENTRADA_INVALIDA";
 
 /**
  * `cotizarVentaRapida` (E4 §3.13): el total de un carrito del mostrador con LA MISMA cuenta pura que el cierre (`calcularTicket`), sin
@@ -47,7 +63,40 @@ export async function cotizarVentaRapida(
   entrada: EntradaDeCotizarVentaRapida,
 ): Promise<Resultado<SalidaDeCotizarVentaRapida, Error_>> {
   const lineas: LineaACalcular[] = [];
+  if (entrada.lineas.filter(esLineaDePromocion).length > MAXIMO_DE_PROMOCIONES_POR_VENTA) {
+    return err("ENTRADA_INVALIDA");
+  }
   for (const [i, l] of entrada.lineas.entries()) {
+    if (esLineaDePromocion(l)) {
+      const ids = [
+        l.promocion.productoId,
+        ...l.promocion.elecciones.flatMap((e) => [
+          ...(e.productoId === undefined ? [] : [e.productoId]),
+          ...(e.varianteOpcionId === undefined ? [] : [e.varianteOpcionId]),
+          ...e.opcionIds,
+        ]),
+      ];
+      if (!ids.every(esUuid)) return err("IDENTIFICADOR_INVALIDO");
+      const combo = await cotizarConjunto(tx, {
+        empresaId: contexto.empresaId,
+        sucursalId: sucursalId(entrada.sucursalId),
+        productoId: l.promocion.productoId,
+        elecciones: eleccionesParaElCatalogo(l.promocion.elecciones),
+        ahora: contexto.ahora,
+      });
+      // Cualquier rechazo del catálogo (plato agotado u oculto, elección incompleta o inválida, combo pausado o sin precio) es una entrada que no se puede vender: el detalle lo registra `agregarLineaDeConjunto`.
+      if (!combo.ok) return err("ENTRADA_INVALIDA");
+      const precio = precioDeVentaDesdeTexto(combo.valor.precioUnitario);
+      if (!precio.ok) {
+        throw new Error("el catálogo devolvió un precio de combo que no es un importe exacto");
+      }
+      lineas.push({
+        id: String(i),
+        precioUnitario: precio.valor,
+        cantidad: cantidadDesdeTexto("1"),
+      });
+      continue;
+    }
     const elegidas = [...(l.varianteId === undefined ? [] : [l.varianteId]), ...l.opcionIds];
     if (![l.productoId, ...elegidas].every(esUuid)) return err("IDENTIFICADOR_INVALIDO");
     let cantidad;

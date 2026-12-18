@@ -8,6 +8,7 @@ import { cuadrarCobros, decidirPrecioDeLaVenta, normalizarCobros } from "../domi
 import { FORMA_DEL_IMPORTE } from "../../../primitivas/dinero/forma-del-importe";
 import { cuentaId } from "../dominio/identificadores";
 import { abrirCuentaEnTx } from "./abrir-cuenta";
+import { agregarLineaDeConjuntoEnTx } from "./agregar-linea-de-conjunto";
 import { agregarLineaEnTx } from "./agregar-linea";
 import {
   cajaParaCobrar,
@@ -17,6 +18,11 @@ import {
 } from "./cerrar-y-cobrar";
 import { REINTENTOS_AL_COBRAR, type EntradaDeCobrar } from "./cobrar";
 import { cotizarVentaRapida } from "./cotizar-venta-rapida";
+import {
+  MAXIMO_DE_PROMOCIONES_POR_VENTA,
+  esLineaDePromocion,
+  type LineaDePromocion,
+} from "./linea-de-promocion";
 import {
   exigirAlcance,
   exigirClave,
@@ -42,6 +48,9 @@ export type LineaDeLaVenta = Readonly<{
   precioAbierto?: string | undefined;
 }>;
 
+/** Una línea de la venta del mostrador: un producto suelto o una promoción (E8-T10, PR-E2a). */
+export type LineaDelPedido = LineaDeLaVenta | LineaDePromocion;
+
 export type { SalidaDeVenderYCobrar };
 
 export type EntradaDeVenderYCobrar = Readonly<{
@@ -54,7 +63,7 @@ export type EntradaDeVenderYCobrar = Readonly<{
   sucursalId: string;
   /** A2c: el departamento del selector (se fija al abrir la cuenta). Ver `EntradaDeAbrirCuenta.departamentoId`. */
   departamentoId?: string | undefined;
-  lineas: readonly LineaDeLaVenta[];
+  lineas: readonly LineaDelPedido[];
   /** Lo que el cajero vio en pantalla: si el total de ahora es otro, no se cobra nada (`PRECIO_CAMBIO`). */
   totalEsperado: Readonly<{ moneda: string; monto: string }>;
   confirmaciones?: readonly string[] | undefined;
@@ -102,7 +111,8 @@ async function vender(
   if (
     entrada.lineas.length === 0 ||
     entrada.lineas.length > MAXIMO_DE_LINEAS ||
-    new Set(entrada.lineas.map((l) => l.lineaId)).size !== entrada.lineas.length
+    new Set(entrada.lineas.map((l) => l.lineaId)).size !== entrada.lineas.length ||
+    entrada.lineas.filter(esLineaDePromocion).length > MAXIMO_DE_PROMOCIONES_POR_VENTA
   ) {
     return err("ENTRADA_INVALIDA");
   }
@@ -178,22 +188,36 @@ async function vender(
   );
   if (!abierta.ok) return abierta;
   for (const l of entrada.lineas) {
-    const agregada = await agregarLineaEnTx(
-      tx,
-      contexto,
-      persona.valor,
-      {
-        cuentaId: entrada.cuentaId,
-        lineaId: l.lineaId,
-        productoId: l.productoId,
-        varianteId: l.varianteId,
-        opcionIds: l.opcionIds,
-        cantidad: l.cantidad,
-        precioAbierto: l.precioAbierto,
-        confirmaciones: entrada.confirmaciones,
-      },
-      opciones,
-    );
+    const agregada = esLineaDePromocion(l)
+      ? await agregarLineaDeConjuntoEnTx(
+          tx,
+          contexto,
+          persona.valor,
+          {
+            cuentaId: entrada.cuentaId,
+            lineaId: l.lineaId,
+            productoId: l.promocion.productoId,
+            elecciones: l.promocion.elecciones,
+            confirmaciones: entrada.confirmaciones,
+          },
+          opciones,
+        )
+      : await agregarLineaEnTx(
+          tx,
+          contexto,
+          persona.valor,
+          {
+            cuentaId: entrada.cuentaId,
+            lineaId: l.lineaId,
+            productoId: l.productoId,
+            varianteId: l.varianteId,
+            opcionIds: l.opcionIds,
+            cantidad: l.cantidad,
+            precioAbierto: l.precioAbierto,
+            confirmaciones: entrada.confirmaciones,
+          },
+          opciones,
+        );
     if (!agregada.ok) return agregada;
   }
   return cerrarYCobrarCuenta(tx, contexto, persona.valor, { ...entrada, esCortesia }, opciones);
