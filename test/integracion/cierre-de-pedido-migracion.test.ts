@@ -206,7 +206,7 @@ describe.skipIf(base === null)("migración 0210: cierre de un pedido de pago (SQ
         expect(new Set(visto.rows.map((r) => r["empresa_id"]))).toEqual(new Set([otra.empresa]));
       await s.confirmar();
     });
-    const columnas = await dueno.query(
+    const columnas = await dueno.query<{ column_name: string }>(
       "select privilege_type, column_name from information_schema.column_privileges where grantee = 'pedernal_app' and table_name = 'cierre_de_pedido' and privilege_type = 'INSERT' order by 2",
     );
     expect(columnas.rows.map((r) => r.column_name)).toEqual([
