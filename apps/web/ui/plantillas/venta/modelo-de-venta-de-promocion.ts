@@ -4,6 +4,8 @@
  * sentido mandar (un lugar sin elegir, una medida sin elegir, un grupo obligatorio sin decidir). El precio nunca se calcula acá: es el del combo, tal cual lo trae el servidor.
  */
 
+import { normalizarParaBuscar } from "../../../../../src/capacidades/experiencia/vidriera/busqueda";
+
 export type OpcionDeLaPromocion = Readonly<{ id: string; nombre: string }>;
 
 export type GrupoDeLaPromocion = Readonly<{
@@ -144,4 +146,17 @@ export function promocionElegida(
     });
   }
   return { promocionId: promocion.id, elecciones };
+}
+
+/** Las promociones que se ven con ese texto de búsqueda: con la búsqueda vacía, todas; si no, las que tienen todas las palabras en el nombre (la misma búsqueda que los productos). Cada una sale una sola vez. */
+export function promocionesVisibles(
+  promociones: readonly PromocionParaLaVenta[],
+  busqueda: string,
+): readonly PromocionParaLaVenta[] {
+  if (busqueda.trim() === "") return promociones;
+  const palabras = normalizarParaBuscar(busqueda).split(" ");
+  return promociones.filter((p) => {
+    const nombre = normalizarParaBuscar(p.nombre);
+    return palabras.every((palabra) => nombre.includes(palabra));
+  });
 }

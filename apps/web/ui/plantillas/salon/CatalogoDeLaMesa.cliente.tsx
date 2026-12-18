@@ -20,6 +20,14 @@ import {
 } from "../venta/modelo-de-venta-rapida";
 import { precioDelMiembro, productosVisibles } from "../venta/modelo-de-familias-en-el-pos";
 import type { CotizacionDeLaVenta } from "../venta/modelo-de-la-cuenta";
+import { HojaDePromocion } from "../venta/HojaDePromocion.cliente";
+import { SeccionDePromociones } from "../venta/SeccionDePromociones.cliente";
+import {
+  promocionesVisibles,
+  type PromocionElegida,
+  type PromocionParaLaVenta,
+} from "../venta/modelo-de-venta-de-promocion";
+import type { TextosDeVentaDePromocion } from "../venta/textos-de-venta-de-promocion";
 
 export type PropsDeCatalogoDeLaMesa = Readonly<{
   secciones: readonly SeccionDeLaVenta[];
@@ -32,6 +40,14 @@ export type PropsDeCatalogoDeLaMesa = Readonly<{
   alAgregar: (linea: LineaElegida) => void;
   /** El rótulo del campo «Nota para la cocina» de la hoja de producto (la mesa manda a cocina). */
   rotuloDeNota?: string | undefined;
+  /** Las promociones que se pueden vender hoy (E8-T10, PR-E1b): la sección «Promociones» y su hoja; sin ellas no se ofrece nada. */
+  promociones?:
+    | Readonly<{
+        lista: readonly PromocionParaLaVenta[];
+        textos: TextosDeVentaDePromocion;
+        alAgregar: (elegida: PromocionElegida) => void;
+      }>
+    | undefined;
 }>;
 
 /**
@@ -52,10 +68,12 @@ export function CatalogoDeLaMesa({
   ocupado,
   alAgregar,
   rotuloDeNota,
+  promociones,
 }: PropsDeCatalogoDeLaMesa) {
   const [busqueda, setBusqueda] = useState("");
   const [seccionId, setSeccionId] = useState<string | null>(null);
   const [abierto, setAbierto] = useState<ProductoDeLaVenta | null>(null);
+  const [promocionAbierta, setPromocionAbierta] = useState<PromocionParaLaVenta | null>(null);
   /** El producto cuya hoja se cerró hace menos de `ESPERA_TRAS_CERRAR_LA_HOJA_MS`. */
   const productoBloqueado = useRef<string | null>(null);
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -155,6 +173,40 @@ export function CatalogoDeLaMesa({
           <RenglonesDeLaSeccion grupo={grupo} textos={textos} tarjeta={tarjeta} />
         </section>
       ))}
+      {promociones === undefined || seccionId !== null ? null : (
+        <SeccionDePromociones
+          promociones={promocionesVisibles(promociones.lista, busqueda)}
+          titulo={promociones.textos.promociones}
+          ocupado={ocupado}
+          alAbrir={setPromocionAbierta}
+        />
+      )}
+      <Superposicion
+        abierta={promocionAbierta !== null}
+        titulo={promocionAbierta?.nombre ?? ""}
+        proposito="elegir"
+        alCerrar={() => {
+          setPromocionAbierta(null);
+        }}
+        cerrable
+        etiquetaDeCerrar={textos.cerrar}
+      >
+        {promocionAbierta === null || promociones === undefined ? null : (
+          <HojaDePromocion
+            key={promocionAbierta.id}
+            promocion={promocionAbierta}
+            textos={textos}
+            textosDePromocion={promociones.textos}
+            alAgregar={(elegida) => {
+              promociones.alAgregar(elegida);
+              setPromocionAbierta(null);
+            }}
+            alCancelar={() => {
+              setPromocionAbierta(null);
+            }}
+          />
+        )}
+      </Superposicion>
       <Superposicion
         abierta={abierto !== null && formaAbierta !== null}
         titulo={abierto?.nombre ?? ""}

@@ -5,6 +5,7 @@ import {
   elegirOpciones,
   elegirPlato,
   platoElegido,
+  promocionesVisibles,
   promocionElegida,
   sePuedeAgregarLaPromocion,
   type EstadoDeLaHoja,
@@ -190,5 +191,21 @@ describe("promocionElegida: lo que se manda al servidor", () => {
     e = elegirOpciones(e, k(1, 1), "g-hielo", ["o-pomelo"]);
     e = elegirOpciones(e, k(1, 1), "g-sabor", ["o-naranja"]);
     expect(promocionElegida(promo, e)?.elecciones[0]?.opcionIds).toEqual(["o-naranja", "o-pomelo"]);
+  });
+});
+
+describe("promocionesVisibles", () => {
+  const otra: PromocionParaLaVenta = { ...PROMO, id: "otra", nombre: "Desayuno Ejecutivo" };
+  const todas = [PROMO, otra];
+
+  it("sin búsqueda salen todas, cada una una vez y en el mismo orden", () => {
+    expect(promocionesVisibles(todas, "")).toEqual(todas);
+    expect(promocionesVisibles(todas, "   ")).toEqual(todas);
+  });
+
+  it("con búsqueda sale solo la que tiene todas las palabras, sin importar mayúsculas ni tildes", () => {
+    expect(promocionesVisibles(todas, "menu").map((p) => p.id)).toEqual(["promo"]);
+    expect(promocionesVisibles(todas, "EJECUTIVO desayuno").map((p) => p.id)).toEqual(["otra"]);
+    expect(promocionesVisibles(todas, "menu desayuno")).toEqual([]);
   });
 });
