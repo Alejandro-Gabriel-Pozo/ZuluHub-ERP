@@ -73,6 +73,8 @@ export type FilaArmada = Readonly<{
   estado: EstadoArmado;
   /** «Anulación parcial» o «Anulación total»; `null` si no hay. */
   anulacion: string | null;
+  /** El nombre de la sucursal en la que se emitió: solo el listado de un cliente, que junta varias, la lleva (el de una sucursal ya la tiene en su encabezado). */
+  sucursal?: string;
 }>;
 
 export type ListadoArmado = Readonly<{
@@ -88,6 +90,8 @@ export type ListadoArmado = Readonly<{
     puntoDeVenta: string;
     total: string;
     estado: string;
+    /** Solo con filas que llevan `sucursal`. */
+    sucursal?: string;
   }>;
 }>;
 

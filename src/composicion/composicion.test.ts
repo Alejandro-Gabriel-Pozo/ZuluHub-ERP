@@ -485,6 +485,7 @@ describe("con el entorno completo", () => {
       "estadoDeCertificados",
       "estadoDeLaConfiguracionFiscal",
       "listarComprobantes",
+      "listarComprobantesDeUnCliente",
       "listarPuntosDeVentaDeLaSucursal",
       "listarPuntosDeVentaParaEmitir",
       "modeloDeImpresion",

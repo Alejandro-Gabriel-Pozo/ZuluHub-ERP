@@ -1,6 +1,7 @@
 import "server-only";
 
 import { PERMISOS_DE_PLATAFORMA } from "../../../src/capacidades/permisos/plataforma";
+import { ZONA_DE_ARGENTINA } from "../../../src/primitivas/tiempo/fecha-civil-hasta-hoy";
 import { LIMITE_MAXIMO_DE_PAGINA } from "../../../src/plataforma/dominio/soporte/consulta";
 import {
   SUPERFICIES_DE_ALTA,
@@ -25,9 +26,8 @@ export type ResultadoDeDominios =
     }>
   | Falla;
 
-const ZONA_DE_LA_FECHA = "America/Argentina/Buenos_Aires";
 const formatoDeFecha = new Intl.DateTimeFormat("es-AR", {
-  timeZone: ZONA_DE_LA_FECHA,
+  timeZone: ZONA_DE_ARGENTINA,
   day: "2-digit",
   month: "2-digit",
   year: "numeric",

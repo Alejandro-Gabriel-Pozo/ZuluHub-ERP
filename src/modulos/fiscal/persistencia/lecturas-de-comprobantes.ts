@@ -6,7 +6,7 @@ import {
   type EmpresaId,
   type SucursalId,
 } from "../../../primitivas/identificadores/marca";
-import { fechaCivilDesdeTexto, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
+import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { ZONA_DE_ARGENTINA } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
 import {
   TIPOS_DE_COMPROBANTE,
@@ -16,7 +16,7 @@ import {
   type TipoDeComprobante,
   type TipoDeOrigen,
 } from "../dominio/comprobante-emitido";
-import { AMBIENTES, type Ambiente } from "../dominio/comprobante-nuevo";
+import { type Ambiente } from "../dominio/comprobante-nuevo";
 import type { NotaParaAcreditar } from "../dominio/acreditacion";
 import {
   ESTADOS_DE_COMPROBANTE_ARCA,
@@ -24,10 +24,21 @@ import {
 } from "../dominio/estados-de-comprobante";
 import { comprobanteId, type ComprobanteId } from "../dominio/identificadores";
 import { RANGO_DE_NUMERO_DE_PUNTO_DE_VENTA } from "../dominio/punto-de-venta";
-import type { DocumentoDelReceptor } from "../dominio/receptor";
-import { documentoDelReceptorDeLaBase } from "./documento-del-receptor";
-import { deLaLista, tipoDeComprobanteDeLaBase } from "./ayudas-de-repositorio";
 import { crearLecturaDelOrigen, crearLecturaParaVigencia } from "./lecturas-de-vigencia";
+import type { ClaveDeListado, FilaDeListado } from "./filas-de-listado";
+import {
+  aFila,
+  FECHA_COMO_TEXTO,
+  FECHA_DEL_LISTADO,
+  fechaDeLaBase,
+  resumenDelListado,
+} from "./filas-de-listado";
+import { deLaLista, tipoDeComprobanteDeLaBase } from "./ayudas-de-repositorio";
+import {
+  crearLecturaDeUnCliente,
+  type FiltroDeClientes,
+  type PaginaDeFilasDeCliente,
+} from "./lecturas-de-un-cliente";
 import type { FiscalDb } from "./tablas";
 
 /**
@@ -59,8 +70,7 @@ export const VALORES_DEL_FILTRO = {
   numeroDePuntoDeVenta: RANGO_DE_NUMERO_DE_PUNTO_DE_VENTA,
 } as const;
 
-/** La clave de paginación: el `creado_en` de la última fila vista (con microsegundos) y su `id`. */
-export type ClaveDeListado = Readonly<{ creadoEn: string; id: ComprobanteId }>;
+export type { ClaveDeListado, FilaDeListado };
 
 export type FiltroDeListado = Readonly<{
   /**
@@ -97,24 +107,6 @@ export type FiltroDeListado = Readonly<{
   limite: number;
 }>;
 
-/** Un comprobante como lo muestra una fila del listado. */
-export type FilaDeListado = Readonly<{
-  id: ComprobanteId;
-  tipo: TipoDeComprobante;
-  puntoDeVentaNumero: number;
-  /** Solo un `AUTORIZADO` tiene número. */
-  numero: bigint | null;
-  fecha: FechaCivil;
-  receptorNombre: string | null;
-  /** Tipo y número del documento del receptor, como los congeló el comprobante (el mismo dato que trae el detalle). */
-  receptorDocumento: DocumentoDelReceptor;
-  total: Importe;
-  estado: EstadoDeComprobanteArca;
-  ambiente: Ambiente;
-  /** Ver `ClaveDeListado`. */
-  creadoEn: string;
-}>;
-
 export type PaginaDeFilas = Readonly<{ filas: readonly FilaDeListado[]; hayMas: boolean }>;
 
 /** Un punto de venta de una sucursal para el filtro del listado: su número y si está activo (`false`: dado de baja). */
@@ -134,6 +126,11 @@ export type NotaQueCita = Readonly<{
 export interface LecturasDeComprobantes {
   /** Una página del listado de la empresa, los más nuevos primero; `hayMas` si queda algo después de ella. */
   listar(empresa: EmpresaId, filtro: FiltroDeListado): Promise<PaginaDeFilas>;
+  /**
+   * Una página de los comprobantes de UN cliente (`receptor_parte_id`) en las sucursales dadas, los más nuevos primero, con la sucursal de
+   * cada uno. Mismo orden y misma clave de página que `listar`. Sin sucursales no lee nada.
+   */
+  listarDeUnCliente(empresa: EmpresaId, filtro: FiltroDeClientes): Promise<PaginaDeFilasDeCliente>;
   /**
    * La sucursal a la que pertenece un comprobante de la empresa (`comprobante.sucursal_id`, la de cuando se emitió), o `null` si
    * no existe, es de otra empresa o no tiene sucursal guardada (indistinguibles). Es lo que el detalle compara con el alcance de la persona (D-39).
@@ -168,74 +165,8 @@ export interface LecturasDeComprobantes {
   paraVigenciaDelOrigen: ReturnType<typeof crearLecturaDelOrigen>;
 }
 
-const FECHA_DEL_LISTADO = sql<string>`coalesce(fecha_emision, (creado_en at time zone ${ZONA_DE_ARGENTINA})::date)`;
-// `to_char(...)` y no un `date` crudo: `pg` lo devolvería como un `Date` a la medianoche local.
-const FECHA_COMO_TEXTO = sql<string>`to_char(${FECHA_DEL_LISTADO}, 'YYYY-MM-DD')`.as("fecha");
-const CREADO_EN_COMO_TEXTO =
-  sql<string>`to_char(creado_en at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`.as(
-    "creado_en_texto",
-  );
-
-type FilaCruda = Readonly<{
-  id: string;
-  tipo_comprobante: string;
-  punto_de_venta_numero: number;
-  numero: string | null;
-  fecha: string;
-  receptor_nombre: string | null;
-  receptor_documento_tipo: string;
-  receptor_documento_numero: string | null;
-  moneda: string;
-  total: string;
-  estado: string;
-  ambiente: string;
-  creado_en_texto: string;
-}>;
-
-function fechaDeLaBase(texto: string): FechaCivil {
-  const r = fechaCivilDesdeTexto(texto);
-  if (!r.ok) throw new RangeError(`fecha inválida en la base: ${texto}`);
-  return r.valor;
-}
-
-function aFila(f: FilaCruda): FilaDeListado {
-  return {
-    id: comprobanteId(f.id),
-    tipo: tipoDeComprobanteDeLaBase(f.tipo_comprobante),
-    puntoDeVentaNumero: f.punto_de_venta_numero,
-    numero: f.numero === null ? null : BigInt(f.numero),
-    fecha: fechaDeLaBase(f.fecha),
-    receptorNombre: f.receptor_nombre,
-    receptorDocumento: documentoDelReceptorDeLaBase(
-      f.receptor_documento_tipo,
-      f.receptor_documento_numero,
-    ),
-    total: importeDesdeTexto(moneda(f.moneda), f.total),
-    estado: deLaLista(ESTADOS_DE_COMPROBANTE_ARCA, f.estado, "estado de comprobante"),
-    ambiente: deLaLista(AMBIENTES, f.ambiente, "ambiente"),
-    creadoEn: f.creado_en_texto,
-  };
-}
-
 export function crearLecturasDeComprobantes(db: Kysely<FiscalDb>): LecturasDeComprobantes {
-  const resumen = () =>
-    db
-      .selectFrom("comprobante")
-      .select([
-        "id",
-        "tipo_comprobante",
-        "punto_de_venta_numero",
-        "numero",
-        FECHA_COMO_TEXTO,
-        "receptor_nombre",
-        "receptor_documento_tipo",
-        "receptor_documento_numero",
-        "moneda",
-        "total",
-        "estado",
-        "ambiente",
-        CREADO_EN_COMO_TEXTO,
-      ]);
+  const resumen = () => resumenDelListado(db);
 
   return {
     async listar(empresa, filtro) {
@@ -391,6 +322,7 @@ export function crearLecturasDeComprobantes(db: Kysely<FiscalDb>): LecturasDeCom
       }
       return porId;
     },
+    ...crearLecturaDeUnCliente(db),
     paraVigencia: crearLecturaParaVigencia(db),
     paraVigenciaDelOrigen: crearLecturaDelOrigen(db),
   };
