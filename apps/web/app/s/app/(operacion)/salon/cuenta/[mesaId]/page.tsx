@@ -19,7 +19,10 @@ import {
   puedeDividirCuentas,
   puedeUnirMesas,
 } from "../../../../../../../servidor/ofertas-de-salon";
-import { cargarLaVentaRapida } from "../../../../../../../servidor/venta-rapida";
+import {
+  cargarLaVentaRapida,
+  cargarLasPromocionesParaVender,
+} from "../../../../../../../servidor/venta-rapida";
 import { armarLosTextosDeImprimir } from "../../../../../../../ui/patrones/papel/textos-de-imprimir";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import {
@@ -32,9 +35,11 @@ import { armarLaCapacidadDeLaMesa } from "../../../../../../../ui/plantillas/sal
 import { RUTA_DE_IMPRESORAS } from "../../../../../../../ui/plantillas/salon/modelo-de-impresoras";
 import { textosDeDividir } from "../../../../../../../ui/plantillas/salon/textos-de-dividir";
 import { PantallaDeLaMesa } from "../../../../../../../ui/plantillas/salon/PantallaDeLaMesa.cliente";
+import { textosDeVentaDePromocion } from "../../../../../../../ui/plantillas/venta/textos-de-venta-de-promocion";
 import { textosDeLaVenta } from "../../../../../../../ui/plantillas/venta/modelo-de-venta-rapida";
 import {
   agregarAlPedidoAccion,
+  agregarPromocionAlPedidoAccion,
   anularItemEnviadoAccion,
   corregirComensalesAccion,
   dividirCuentaAccion,
@@ -68,6 +73,7 @@ export default async function PaginaDeLaMesa({ params }: PropsDePagina) {
     const mesa = armarLaMesa({}, ficha.dato);
     const conCuenta = mesa.modo === "CON_CUENTA";
     const venta = conCuenta ? await cargarLaVentaRapida(contexto) : null;
+    const promociones = conCuenta ? await cargarLasPromocionesParaVender(contexto) : null;
     const catalogo =
       venta?.ok === true && !venta.dato.incompleta
         ? {
@@ -75,6 +81,16 @@ export default async function PaginaDeLaMesa({ params }: PropsDePagina) {
             productos: venta.dato.productos,
             textos: textosDeLaVenta(),
             cotizar: cotizarElCarritoAccion,
+            // Si la lectura de promociones falla, la mesa se arma igual sin ellas (no se apaga la venta por una lectura caída).
+            ...(promociones?.ok === true
+              ? {
+                  promociones: {
+                    lista: promociones.dato,
+                    textos: textosDeVentaDePromocion(),
+                    accion: agregarPromocionAlPedidoAccion,
+                  },
+                }
+              : {}),
           }
         : null;
     const libres =

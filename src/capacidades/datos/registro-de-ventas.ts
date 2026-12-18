@@ -8,6 +8,7 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 const REQUIERE_VENTAS = { modulo: "ventas", estadoDeEmpresa: ["ACTIVE"] } as const;
 const HOJA = "apps/web/ui/plantillas/venta/HojaDeProducto.cliente.tsx";
+const HOJA_DE_PROMOCION = "apps/web/ui/plantillas/venta/HojaDePromocion.cliente.tsx";
 // La prueba del componente de elección arma el campo suelto: es el único lugar fuera de la hoja que lo pide.
 const PRUEBA_DEL_GRUPO = "apps/web/ui/componentes/GrupoDeOpciones.test.tsx";
 const CONTROL_DE_CANTIDAD = "apps/web/ui/plantillas/venta/ControlDeCantidad.cliente.tsx";
@@ -56,10 +57,10 @@ export const DATOS_DE_VENTAS = {
     ficha: "src/modulos/catalogo/casos-de-uso/productos-para-vender.ts",
     propositos: [
       PROPOSITO(
-        "Medida y opciones de un producto en la hoja de la venta rápida: una medida (si el producto la tiene) y, por grupo, una opción o varias, de las que el servidor ofrece para la sucursal.",
+        "Medida y opciones de un producto en la hoja de la venta rápida: una medida (si el producto la tiene) y, por grupo, una opción o varias, de las que el servidor ofrece para la sucursal; en la hoja de una promoción, además el plato de cada lugar a elegir.",
       ),
     ],
-    consumidores: [HOJA, PRUEBA_DEL_GRUPO],
+    consumidores: [HOJA, HOJA_DE_PROMOCION, PRUEBA_DEL_GRUPO],
     ponerPor: ["cuentas.agregar_linea"],
     requiere: REQUIERE_VENTAS,
   },

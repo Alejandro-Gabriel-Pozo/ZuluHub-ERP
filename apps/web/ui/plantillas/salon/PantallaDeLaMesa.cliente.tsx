@@ -41,6 +41,7 @@ import {
 import { rutaDeCobrarLaCuenta, rutaDeCobrarLaMesa, rutaDeLaCuentaDeMesa } from "./rutas-del-salon";
 import type { AccionesDelServidorDeLaMesa } from "./acciones-de-la-mesa";
 import { useAgregarAlPedido } from "./useAgregarAlPedido.cliente";
+import { useAgregarPromocion, type PromocionesDeLaMesa } from "./useAgregarPromocion.cliente";
 import { useCocinaDeLaMesa } from "./useCocinaDeLaMesa.cliente";
 import type { CapacidadDeLaMesa } from "./modelo-de-la-capacidad";
 
@@ -77,6 +78,7 @@ export type PropsDePantallaDeLaMesa = Readonly<{
     productos: readonly ProductoDeLaVenta[];
     textos: TextosDeLaVenta;
     cotizar: (pedido: unknown) => Promise<Respuesta<CotizacionDeLaVenta>>;
+    promociones?: PromocionesDeLaMesa;
   }> | null;
 }>;
 
@@ -141,6 +143,7 @@ export function PantallaDeLaMesa({
   const cocina = useCocinaDeLaMesa(mesa.cuentaId, acciones, ejecutar, recargar);
 
   const agregar = useAgregarAlPedido(mesa.cuentaId, acciones.agregar, ejecutar, recargar);
+  const promociones = useAgregarPromocion(mesa.cuentaId, catalogo?.promociones, ejecutar, recargar);
 
   return (
     <div className={estilos["raiz"]}>
@@ -346,6 +349,7 @@ export function PantallaDeLaMesa({
                 cotizar={catalogo.cotizar}
                 ocupado={ocupado}
                 alAgregar={agregar}
+                promociones={promociones}
                 rotuloDeNota={textos.notaParaLaCocina}
               />
             </>
