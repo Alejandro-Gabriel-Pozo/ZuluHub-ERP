@@ -16,6 +16,7 @@ export const TEXTOS_DE_CAJA = {
   // C4 (DEC-CAJ-123; dueño, 18/12/2026, «sí, pero que diga cuál usar y no solo cuál evitar»): el aviso de la lista de medios cuando hay un efectivo manual activo además del real. Los nombres salen de la pantalla.
   "caja.medios.aviso_efectivo_doble": {
     porDefecto: 'Hay dos medios "Efectivo" activos. En el arqueo usá "{real}" y no "{manual}".',
+    marcadores: ["real", "manual"],
     usos: [
       {
         como: "FUNCION",
