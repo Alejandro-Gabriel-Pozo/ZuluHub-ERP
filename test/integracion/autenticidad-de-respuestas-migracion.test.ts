@@ -5,18 +5,9 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { comprobanteDeBase, proveedorDeBase } from "./compras-apoyo";
 import { crearBaseAparte } from "./entorno";
-import {
-  acepta,
-  check,
-  clave,
-  conAppDe,
-  crearMundo,
-  denegado,
-  filas,
-  type Mundo,
-} from "./fiscal-apoyo";
+import { acepta, check, conAppDe, crearMundo, denegado, filas, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
-import { SesionDePrueba } from "./sesiones";
+import type { SesionDePrueba } from "./sesiones";
 
 /**
  * Migración 0208 (autenticidad de las respuestas a un pedido de pago). SQL directo con los roles reales sobre una base propia. Previene: un valor de autenticidad fuera de CONFIABLE, DUDOSA y DESCONOCIDA, que lo que se inserta sin el dato nazca CONFIABLE en vez de DESCONOCIDA,
