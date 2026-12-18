@@ -5,6 +5,7 @@ import {
   crearRepositorioDeClasificacion,
   type RepositorioDeClasificacion,
 } from "./repositorio-de-clasificacion";
+import { crearRepositorioDeCodigos, type RepositorioDeCodigos } from "./repositorio-de-codigos";
 import { crearLectorDeCarta, type LectorDeCarta } from "./lector-de-carta";
 import { crearRepositorioDeCartas, type RepositorioDeCartas } from "./repositorio-de-cartas";
 import {
@@ -54,6 +55,7 @@ export type RepositoriosDeCatalogo = Readonly<{
   fichasDeOpcion: RepositorioDeFichasDeOpcion;
   seccionesDeCarta: RepositorioDeSecciones;
   clasificacion: RepositorioDeClasificacion;
+  codigos: RepositorioDeCodigos;
   unidades: RepositorioDeUnidades;
   lectorDeCarta: LectorDeCarta;
 }>;
@@ -75,6 +77,7 @@ export function crearRepositoriosDeCatalogo(db: {
     fichasDeOpcion: crearRepositorioDeFichasDeOpcion(conexion),
     seccionesDeCarta: crearRepositorioDeSecciones(conexion),
     clasificacion: crearRepositorioDeClasificacion(conexion),
+    codigos: crearRepositorioDeCodigos(conexion),
     unidades: crearRepositorioDeUnidades(conexion),
     lectorDeCarta: crearLectorDeCarta(conexion),
   };

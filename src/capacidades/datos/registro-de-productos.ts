@@ -1,10 +1,10 @@
+import { CODIGOS_MASIVOS } from "./propositos-de-codigos-de-producto";
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
  * Los datos del catálogo de productos del registro de datos (ver `registro.ts`), en su propio archivo para que el registro no pase el tope de líneas por archivo: solo cambia
  * la ubicación, ningún dato ni consumidor. `registro.ts` los junta con el resto.
  */
-
 const LISTA_DE_PRODUCTOS =
   "apps/web/ui/plantillas/catalogo/FormularioDeFiltrosDeProductos.cliente.tsx";
 const BUSCADOR_DE_CANDIDATOS =
@@ -141,8 +141,9 @@ export const DATOS_DE_PRODUCTOS = {
       ALTA_PROPOSITO(
         "Código interno, opcional y único por empresa, de un producto nuevo en el alta.",
       ),
+      CODIGOS_MASIVOS.proposito,
     ],
-    consumidores: [FICHA_DE_PRODUCTO, ALTA_DE_PRODUCTO],
+    consumidores: [FICHA_DE_PRODUCTO, ALTA_DE_PRODUCTO, CODIGOS_MASIVOS.consumidor],
     ponerPor: ["productos.editar", "productos.crear"],
     requiere: REQUIERE_CATALOGO,
   },

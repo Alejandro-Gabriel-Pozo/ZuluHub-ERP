@@ -14,6 +14,7 @@ import {
   type FiltrosDeProductos,
 } from "./filtros-de-productos";
 import { armarElEnlaceDeAlta, armarLaLista, type PaginaDeLaLista } from "./modelo-de-productos";
+import { armarElEnlaceDeLosCodigos } from "./modelo-de-codigos-de-producto";
 import { PantallaDeListaDeProductos } from "./PantallaDeListaDeProductos";
 
 /**
@@ -63,6 +64,7 @@ const pantalla = (
   filtros: FiltrosDeProductos = FILTROS_POR_DEFECTO,
   conPagina = pagina,
   puedeCrear = true,
+  puedeEditar = false,
 ) => (
   <ArmazonDeOperacion
     titulo={texto({}, "catalogo.lista.titulo")}
@@ -74,6 +76,7 @@ const pantalla = (
       filtros={armarLosFiltros(filtros)}
       lista={armarLaLista(conPagina, filtros)}
       nuevo={armarElEnlaceDeAlta(puedeCrear)}
+      codigos={armarElEnlaceDeLosCodigos(puedeEditar)}
     />
   </ArmazonDeOperacion>
 );
@@ -290,6 +293,20 @@ describe("lista de productos", () => {
     const el = enlace.element() as HTMLAnchorElement;
     expect(new URL(el.href).pathname).toBe("/catalogo/productos/nuevo");
     expect(el.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
+  });
+
+  it("«Códigos de producto» es un enlace de 48 px o más a la pantalla de códigos y solo está con permiso de editar (nace cerrado)", async () => {
+    await ventana(390);
+    await render(pantalla(FILTROS_POR_DEFECTO, pagina, true, true));
+    const enlace = page.getByRole("link", { name: "Códigos de producto" });
+    const el = enlace.element() as HTMLAnchorElement;
+    expect(new URL(el.href).pathname).toBe("/catalogo/productos/codigos");
+    expect(el.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
+  });
+
+  it("sin permiso de editar no hay «Códigos de producto», aunque pueda crear", async () => {
+    await render(pantalla(FILTROS_POR_DEFECTO, pagina, true, false));
+    expect(page.getByRole("link", { name: "Códigos de producto" }).elements()).toHaveLength(0);
   });
 
   it("«Nuevo producto» está arriba de la lista, antes de «Milanesa napolitana»", async () => {
