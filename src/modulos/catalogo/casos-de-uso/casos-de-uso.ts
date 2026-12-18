@@ -16,6 +16,7 @@ import {
   armarReactivarNodoDeClasificacion,
   armarRenombrarNodoDeClasificacion,
 } from "./clasificacion";
+import { armarAsignarCodigosDeProducto } from "./asignar-codigos-de-producto";
 import { armarClasificarProducto } from "./clasificar-producto";
 import { armarCopiarOpciones } from "./copiar-opciones";
 import { armarCrearProducto, armarCrearProductoRapido } from "./crear-producto";
@@ -54,6 +55,7 @@ export function crearCasosDeUsoDeCatalogo(dependencias: DependenciasDeCatalogo) 
     crearProducto: armarCrearProducto(dependencias),
     crearProductoRapido: armarCrearProductoRapido(dependencias),
     editarProducto: armarEditarProducto(dependencias),
+    asignarCodigosDeProducto: armarAsignarCodigosDeProducto(dependencias),
     desactivarProducto: armarDesactivarProducto(dependencias),
     reactivarProducto: armarReactivarProducto(dependencias),
     cambiarClaseDeProducto: armarCambiarClaseDeProducto(dependencias),

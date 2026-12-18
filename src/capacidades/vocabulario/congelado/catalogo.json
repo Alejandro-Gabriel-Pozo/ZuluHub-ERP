@@ -1,4 +1,10 @@
 {
+  "catalogo.codigos.titulo": {
+    "porDefecto": "Códigos de producto"
+  },
+  "catalogo.codigos.ya_tenia": {
+    "porDefecto": "Ya tenía código"
+  },
   "catalogo.familia.titulo": {
     "porDefecto": "Familias",
     "usos": [

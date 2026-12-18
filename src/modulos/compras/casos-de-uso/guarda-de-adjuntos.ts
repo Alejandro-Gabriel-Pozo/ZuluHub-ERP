@@ -1,6 +1,7 @@
 import type { ClaveAccion } from "../../../capacidades/modulos/catalogo";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { fichaDeFacturaSeparadaDentro } from "./lectura-de-factura";
 import { alcanzaParaVerElGasto } from "../dominio/alcance-del-gasto";
 import type { ObjetivoDeAdjunto } from "../persistencia/repositorio-de-adjuntos";
 import { esUuid } from "../dominio/identificadores";
@@ -14,7 +15,7 @@ import { alcanceDelPagoExistente } from "./pago-a-cuenta-comun";
  *  · ADJUNTAR o ANULAR un adjunto de una FACTURA: quien tiene el permiso de cargar esa factura y el mismo alcance (una factura común: `comprobantes_de_proveedor.registrar` y las sucursales de su recepción; un GASTO:
  *    además `gastos.registrar` y todas las sucursales de su imputación, como operarlo). Sin permiso nuevo de escritura.
  *  · ADJUNTAR o ANULAR un adjunto de un PAGO: quien declara el pago (`comprobantes_de_proveedor.pagar`) y el alcance de los centros de costo del pago (el mismo con que se anula).
- *  · VER (la lista y bajar el archivo): como ver la factura. Una factura común: `comprobantes_de_proveedor.ver` y sus sucursales. Un GASTO repartido: `gastos.ver` y la regla de DEC-COM-177 (la administración y el
+ *  · VER (la lista y bajar el archivo): como ver la factura. Una factura común: `comprobantes_de_proveedor.ver` y sus sucursales; una factura de la empresa (sin recepción), quien ya ve su detalle (DEC-COM-203). Un GASTO repartido: `gastos.ver` y la regla de DEC-COM-177 (la administración y el
  *    encargado de cada sucursal incluida; el recepcionista no, porque el permiso no es suyo). Un PAGO: `comprobantes_de_proveedor.pagar` y alcance sobre TODAS las sucursales (SUPUESTO (DEC-COM-195), como el resto de las lecturas de
  *    pagos de Compras: falla cerrado; si hace falta el alcance por centros de costo también al leer, es agregar la lectura del libro a las consultas).
  * Falla cerrado: un objetivo que no existe en la empresa es «no encontrado», nunca un permiso concedido. Nada viene del navegador: ni el permiso, ni la sucursal, ni de qué empresa es el objetivo.
@@ -115,7 +116,13 @@ export async function exigirAccesoParaVer(
   }
   const recepcionId = await tx.comprobantesDeProveedor.recepcionIdDe(empresaId, comprobante.id);
   if (alcance === "TODAS") return ok(null);
-  if (recepcionId === null) return err("SUCURSAL_FUERA_DE_ALCANCE");
+  if (recepcionId === null) {
+    // Una factura «de la empresa» (recepción separada) no tiene sucursal: la ve quien ya la ve en su pantalla (la misma regla del detalle: la cargó, o recibió lo de ella en su alcance) (DEC-COM-203). Cualquier otra sin recepción queda cerrada.
+    const ficha = await fichaDeFacturaSeparadaDentro(tx, contexto, {
+      comprobanteId: comprobante.id,
+    });
+    return ficha.ok && ficha.valor !== null ? ok(null) : err("SUCURSAL_FUERA_DE_ALCANCE");
+  }
   const recepcion = await tx.recepciones.obtener(empresaId, recepcionId);
   return recepcion !== null && alcance.some((id) => id === recepcion.sucursalId)
     ? ok(null)
