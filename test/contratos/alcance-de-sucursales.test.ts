@@ -116,7 +116,7 @@ describe("lo de TODA la empresa exige alcance TODAS (6 copias de exigirAlcanceTo
       "crear un rubro con %s cierra con SUCURSAL_FUERA_DE_ALCANCE y no escribe",
       async (_caso, alcance) => {
         const { deps, escrituras } = dependencias(alcance);
-        const r = await armarCrearRubroDeGasto(deps)(CONTEXTO, CREAR as never);
+        const r = await armarCrearRubroDeGasto(deps)(CONTEXTO, CREAR);
         expect(r).toEqual({ ok: false, error: "SUCURSAL_FUERA_DE_ALCANCE" });
         expect(escrituras).toEqual([]);
       },
@@ -134,7 +134,7 @@ describe("lo de TODA la empresa exige alcance TODAS (6 copias de exigirAlcanceTo
 
     it("con TODAS el alcance no frena: el caso llega a escribir", async () => {
       const { deps, escrituras } = dependencias("TODAS");
-      const r = await armarCrearRubroDeGasto(deps)(CONTEXTO, CREAR as never);
+      const r = await armarCrearRubroDeGasto(deps)(CONTEXTO, CREAR);
       expect(r).not.toEqual({ ok: false, error: "SUCURSAL_FUERA_DE_ALCANCE" });
       expect(escrituras).toContain("insertar");
     });
@@ -151,13 +151,13 @@ describe("lo de UNA sucursal exige tenerla en el alcance (4 copias de exigirAlca
 
   describe.each(copias)("%s", (_modulo, exigir) => {
     it("con la sucursal propia en la lista pasa", async () => {
-      expect(await exigir(txCon([PROPIA]) as never, CONTEXTO, PROPIA)).toEqual({
+      expect(await exigir(txCon([PROPIA]), CONTEXTO, PROPIA)).toEqual({
         ok: true,
         valor: null,
       });
     });
     it("con TODAS pasa cualquiera", async () => {
-      expect(await exigir(txCon("TODAS") as never, CONTEXTO, AJENA)).toEqual({
+      expect(await exigir(txCon("TODAS"), CONTEXTO, AJENA)).toEqual({
         ok: true,
         valor: null,
       });
@@ -166,7 +166,7 @@ describe("lo de UNA sucursal exige tenerla en el alcance (4 copias de exigirAlca
       ["una lista que no la tiene", [AJENA]],
       ["una lista vacía", []],
     ] as const)("con %s cierra con SUCURSAL_FUERA_DE_ALCANCE", async (_caso, alcance) => {
-      expect(await exigir(txCon(alcance) as never, CONTEXTO, PROPIA)).toEqual({
+      expect(await exigir(txCon(alcance), CONTEXTO, PROPIA)).toEqual({
         ok: false,
         error: "SUCURSAL_FUERA_DE_ALCANCE",
       });
