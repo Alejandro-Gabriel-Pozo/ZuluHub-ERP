@@ -20,13 +20,13 @@ import { sufijoUnico } from "./unicos";
 export const CARPETA_DE_MIGRACIONES = join(import.meta.dirname, "../../migraciones");
 
 /**
- * Las reversiones de los pedidos de pago (0196), de sus respuestas (0206) y de su cierre (0207), en el orden en que se bajan (primero lo que apunta a los pedidos). Las pruebas de reversión de migraciones MÁS VIEJAS que tienen que bajar esto antes
+ * Las reversiones de los pedidos de pago (0196), de sus respuestas (0206) de su cierre (0207) y de la autenticidad de sus respuestas (0208), en el orden en que se bajan (primero lo que apunta a los pedidos). Las pruebas de reversión de migraciones MÁS VIEJAS que tienen que bajar esto antes
  * (porque los pedidos apuntan a facturas, pagos y adjuntos) lo piden acá, así una migración nueva sobre los pedidos se suma en UN solo lugar.
  */
 export async function reversionDePedidosYRespuestas(): Promise<string> {
   const de = (nombre: string) =>
     readFile(join(CARPETA_DE_MIGRACIONES, "reversiones", nombre), "utf8");
-  return `${await de("0207_revertir_cierre_de_pedido.sql")}\n${await de("0206_revertir_respuestas_de_pedidos.sql")}\n${await de("0196_revertir_pedidos_de_pago.sql")}`;
+  return `${await de("0208_revertir_autenticidad_de_respuestas.sql")}\n${await de("0207_revertir_cierre_de_pedido.sql")}\n${await de("0206_revertir_respuestas_de_pedidos.sql")}\n${await de("0196_revertir_pedidos_de_pago.sql")}`;
 }
 
 /** Las migraciones anteriores a 0007, en orden. */
