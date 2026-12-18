@@ -1,0 +1,85 @@
+import { contextoDeSistema } from "../modulos/fiscal/publico";
+import {
+  crearIngestaDeRespuestaDePedido,
+  tokenDeLaDireccionDeRespuesta,
+  type DependenciasDeLaIngesta,
+  type ErrorDeLaIngesta,
+  type LecturaPublicaDePedidos,
+} from "../modulos/compras/publico";
+import { empresaId } from "../primitivas/identificadores/marca";
+import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
+import type { TransaccionesPublicas } from "../puertos/transacciones-publicas";
+
+/**
+ * LA RECEPCIÓN DE UN CORREO DE RESPUESTA (tramo 4, C3): lo que la ruta del webhook llama DESPUÉS de verificar la firma (C1). No hay sesión: la empresa sale del TOKEN de la dirección de respuesta (`p-<token>@<dominio>`), que se busca con la puerta pública
+ * (`pedernal_publico`, solo lectura, 0206) y recién entonces se escribe con el contexto de SISTEMA de esa empresa (la ingesta normaliza, decide el estado y es idempotente por el `email_id` de Resend).
+ *  · Un correo SIN dirección de respuesta válida entre sus destinatarios, o con un token que ningún pedido original tiene, no tiene empresa a la que asignarlo: se DESCARTA y se cuenta (`alDescartar`, solo el motivo: NUNCA el destinatario crudo, el remitente ni el contenido).
+ *    El webhook igual contesta bien (Resend no reintenta un correo que no es nuestro).
+ *  · Un correo ilegible (id o remitente que no sirven) también se descarta y se cuenta: reintentarlo no lo arregla y Resend lo repetiría para siempre. Un fallo de la base NO se descarta ni se vuelve «sin pedido»: sale como error (la ruta contesta 5xx y Resend reintenta; repetir es seguro por la idempotencia).
+ *  · Si el correo trae más de una dirección de respuesta, vale la primera con la forma correcta.
+ * Previene: asignar un correo a la empresa equivocada, guardar el contenido de un correo que no es nuestro, y perder una respuesta por una caída de la base. Chequeo: `test/integracion/compras-recepcion-de-respuestas.test.ts`.
+ */
+export type CorreoRecibido = Readonly<{
+  emailId: string;
+  /** Las direcciones a las que iba el correo (tal como las informa Resend). */
+  para: readonly string[];
+  de: string;
+  asunto: string | null;
+  cuerpo: string | null;
+  recibidaEn: Date;
+}>;
+
+export type MotivoDeDescarte =
+  "SIN_DIRECCION_DE_RESPUESTA" | "TOKEN_DESCONOCIDO" | "CORREO_ILEGIBLE";
+
+export type ResultadoDeLaRecepcion =
+  | Readonly<{ tipo: "RECIBIDA"; estado: "ASIGNADA" | "SIN_ASIGNAR"; yaExistia: boolean }>
+  | Readonly<{ tipo: "DESCARTADA"; motivo: MotivoDeDescarte }>;
+
+/** Lo único que NO se descarta: una caída de la base (la ruta contesta 5xx y Resend reintenta; repetir es seguro por la idempotencia). */
+export type ErrorDeLaRecepcion = Extract<ErrorDeLaIngesta, "BASE_NO_DISPONIBLE">;
+
+export type DependenciasDeLaRecepcion = Readonly<{
+  publica: () => TransaccionesPublicas<Readonly<{ pedidosDePago: LecturaPublicaDePedidos }>>;
+  ingesta: DependenciasDeLaIngesta;
+  /** El dominio donde se reciben las respuestas (el mismo con que se armó el `Reply-To`). */
+  dominioDeRespuestas: string;
+  ahora: () => Date;
+  /** Cuenta un descarte: SOLO el motivo. */
+  alDescartar: (motivo: MotivoDeDescarte) => void;
+}>;
+
+export function crearRecepcionDeCorreoDeRespuesta(d: DependenciasDeLaRecepcion) {
+  const ingerir = crearIngestaDeRespuestaDePedido(d.ingesta);
+  const descartar = (motivo: MotivoDeDescarte): Resultado<ResultadoDeLaRecepcion, never> => {
+    d.alDescartar(motivo);
+    return ok({ tipo: "DESCARTADA", motivo });
+  };
+  return async function recibirCorreoDeRespuesta(
+    correo: CorreoRecibido,
+  ): Promise<Resultado<ResultadoDeLaRecepcion, ErrorDeLaRecepcion>> {
+    const token = correo.para
+      .map((direccion) => tokenDeLaDireccionDeRespuesta(direccion, d.dominioDeRespuestas))
+      .find((t): t is string => t !== null);
+    if (token === undefined) return descartar("SIN_DIRECCION_DE_RESPUESTA");
+    const buscado = await d.publica().leer((tx) => tx.pedidosDePago.porToken(token));
+    if (!buscado.ok) return err("BASE_NO_DISPONIBLE");
+    if (buscado.valor === null) return descartar("TOKEN_DESCONOCIDO");
+    const hecho = await ingerir(contextoDeSistema(empresaId(buscado.valor.empresaId), d.ahora()), {
+      pedidoId: buscado.valor.pedidoId,
+      emailId: correo.emailId,
+      de: correo.de,
+      asunto: correo.asunto,
+      cuerpo: correo.cuerpo,
+      recibidaEn: correo.recibidaEn,
+    });
+    if (!hecho.ok) {
+      // Lo permanente se descarta (reintentarlo no lo arregla): un id o remitente que no sirven, o un pedido que ya no es un original.
+      if (hecho.error === "BASE_NO_DISPONIBLE") return err("BASE_NO_DISPONIBLE");
+      return descartar(
+        hecho.error === "PEDIDO_NO_ENCONTRADO" ? "TOKEN_DESCONOCIDO" : "CORREO_ILEGIBLE",
+      );
+    }
+    return ok({ tipo: "RECIBIDA", estado: hecho.valor.estado, yaExistia: hecho.valor.yaExistia });
+  };
+}
