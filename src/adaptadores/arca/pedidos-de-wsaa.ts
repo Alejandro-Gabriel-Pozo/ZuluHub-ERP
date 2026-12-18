@@ -1,18 +1,10 @@
+import { instanteIsoEnArgentina } from "../../primitivas/tiempo/instante-en-argentina";
 import { escaparXml } from "./xml";
 
 /**
  * Los pedidos a WSAA (spec H7 facturación §B.5.3): el TRA que se firma y el sobre SOAP de `loginCms`. Valor
  * puro: la hora entra como dato.
  */
-
-/** El huso de Argentina: −03:00 todo el año (no hay horario de verano desde 2009). */
-const HUSO_EN_MS = 3 * 3_600_000;
-
-/** Fecha con el huso de Argentina, como la piden los ejemplos de WSAA: `2026-10-14T10:18:05-03:00`. */
-function conHuso(instante: Date): string {
-  const local = new Date(instante.getTime() - HUSO_EN_MS);
-  return `${local.toISOString().slice(0, 19)}-03:00`;
-}
 
 /**
  * El TRA (ticket de requerimiento de acceso). `uniqueId` es un entero sin signo de 32 bits: los segundos
@@ -26,8 +18,8 @@ export function armarTra(ahora: Date, servicio: string): string {
     `<?xml version="1.0" encoding="UTF-8"?>` +
     `<loginTicketRequest version="1.0"><header>` +
     `<uniqueId>${unico}</uniqueId>` +
-    `<generationTime>${conHuso(new Date(ahora.getTime() - 2 * 60_000))}</generationTime>` +
-    `<expirationTime>${conHuso(new Date(ahora.getTime() + 10 * 60_000))}</expirationTime>` +
+    `<generationTime>${instanteIsoEnArgentina(new Date(ahora.getTime() - 2 * 60_000))}</generationTime>` +
+    `<expirationTime>${instanteIsoEnArgentina(new Date(ahora.getTime() + 10 * 60_000))}</expirationTime>` +
     `</header><service>${escaparXml(servicio)}</service></loginTicketRequest>`
   );
 }

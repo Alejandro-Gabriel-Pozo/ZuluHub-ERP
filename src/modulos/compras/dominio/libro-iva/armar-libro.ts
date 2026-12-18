@@ -1,4 +1,5 @@
 import { err, ok, type Resultado } from "../../../../primitivas/resultado/resultado";
+import { diaCivilEnArgentina } from "../../../../primitivas/tiempo/instante-en-argentina";
 import { FICHA_DE_TIPO_DE_COMPROBANTE, TIPOS_DE_TRIBUTO, type TipoDeTributo } from "../comprobante";
 import { leerImporte, textoDeImporte } from "../decimal";
 import {
@@ -32,7 +33,6 @@ export { FILAS_MAXIMAS_DE_LA_EXPORTACION as FILAS_MAXIMAS_DEL_LIBRO } from "../e
 export const TAMANO_DE_TANDA_DEL_LIBRO = TAMANO_DE_TANDA_DE_LA_EXPORTACION;
 
 const MES = /^(\d{4})-(\d{2})$/;
-const TRES_HORAS_EN_MS = 3 * 60 * 60 * 1000;
 
 export type ErrorDelPeriodoDelLibro = "PERIODO_INVALIDO";
 
@@ -57,11 +57,6 @@ export function mesDelComprobante(
   c: Pick<ComprobanteParaElLibro, "periodo" | "fechaDelComprobante" | "fechaDeNegocio">,
 ): string {
   return (c.periodo ?? c.fechaDelComprobante ?? c.fechaDeNegocio).slice(0, 7);
-}
-
-/** El día civil de Argentina (UTC-3, sin horario de verano) de un instante, `AAAA-MM-DD`. */
-export function diaEnArgentina(instante: Date): string {
-  return new Date(instante.getTime() - TRES_HORAS_EN_MS).toISOString().slice(0, 10);
 }
 
 const centavos = (texto: string): bigint => {
@@ -116,7 +111,7 @@ function filaDe(
     tributosTotal: con(c.tributosTotal),
     total: con(c.totalCalculado),
     creditoFiscalComputable: con(c.creditoFiscalComputable),
-    anuladoEl: anulacion && c.anuladoEn !== null ? diaEnArgentina(c.anuladoEn) : null,
+    anuladoEl: anulacion && c.anuladoEn !== null ? diaCivilEnArgentina(c.anuladoEn) : null,
     motivoDeAnulacion: anulacion ? c.motivoDeAnulacion : null,
   };
 }
@@ -138,7 +133,7 @@ export function filasDeUnComprobante(
     if (c.anuladoEn === null) {
       throw new Error(`El comprobante ${c.id} está anulado y no tiene el instante de la anulación`);
     }
-    const mesDeLaAnulacion = diaEnArgentina(c.anuladoEn).slice(0, 7);
+    const mesDeLaAnulacion = diaCivilEnArgentina(c.anuladoEn).slice(0, 7);
     if (mesDeLaAnulacion >= mesDesde && mesDeLaAnulacion <= mesHasta) {
       filas.push(filaDe(c, "ANULACION", mesDeLaAnulacion, signo === 1n ? -1n : 1n));
     }
