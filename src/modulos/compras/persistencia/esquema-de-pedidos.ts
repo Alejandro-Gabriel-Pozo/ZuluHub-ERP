@@ -71,6 +71,8 @@ export type EsquemaDePedidos = {
     asunto: SoloAlInsertar<string | null>;
     cuerpo: SoloAlInsertar<string | null>;
     estado: SoloAlInsertar<"ASIGNADA" | "SIN_ASIGNAR">;
+    /** 0208: la verificación DMARC del correo (solo etiqueta); por omisión DESCONOCIDA. */
+    autenticidad: ConDefecto<"CONFIABLE" | "DUDOSA" | "DESCONOCIDA">;
     recibida_en: SoloAlInsertar<Date>;
     registrado_en: DeLaBase<Date>;
   };

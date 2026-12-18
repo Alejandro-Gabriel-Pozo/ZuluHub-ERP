@@ -1,6 +1,7 @@
 import type { Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { ComprasDb } from "./esquema";
+import type { AutenticidadDeRespuesta } from "../dominio/autenticidad-de-respuesta";
 import { esUuid } from "./filas";
 
 export type EstadoDeRespuesta = "ASIGNADA" | "SIN_ASIGNAR";
@@ -12,6 +13,7 @@ export type RespuestaGuardada = Readonly<{
   asunto: string | null;
   cuerpo: string | null;
   estado: EstadoDeRespuesta;
+  autenticidad: AutenticidadDeRespuesta;
   recibidaEn: Date;
 }>;
 
@@ -23,6 +25,8 @@ export type RespuestaNueva = Readonly<{
   asunto: string | null;
   cuerpo: string | null;
   estado: EstadoDeRespuesta;
+  /** La verificación DMARC del correo (solo etiqueta; 0208). Sin dato: DESCONOCIDA. */
+  autenticidad?: AutenticidadDeRespuesta;
   recibidaEn: Date;
 }>;
 
@@ -49,6 +53,7 @@ const COLUMNAS = [
   "asunto",
   "cuerpo",
   "estado",
+  "autenticidad",
   "recibida_en",
 ] as const;
 
@@ -59,6 +64,7 @@ type Fila = {
   asunto: string | null;
   cuerpo: string | null;
   estado: EstadoDeRespuesta;
+  autenticidad: AutenticidadDeRespuesta;
   recibida_en: Date;
 };
 
@@ -69,6 +75,7 @@ const aRespuesta = (f: Fila): RespuestaGuardada => ({
   asunto: f.asunto,
   cuerpo: f.cuerpo,
   estado: f.estado,
+  autenticidad: f.autenticidad,
   recibidaEn: f.recibida_en,
 });
 
@@ -85,6 +92,7 @@ export function crearRepositorioDeRespuestas(db: Kysely<ComprasDb>): Repositorio
           asunto: alta.asunto,
           cuerpo: alta.cuerpo,
           estado: alta.estado,
+          autenticidad: alta.autenticidad ?? "DESCONOCIDA",
           recibida_en: alta.recibidaEn,
         })
         .onConflict((c) => c.columns(["empresa_id", "mensaje_externo"]).doNothing())
