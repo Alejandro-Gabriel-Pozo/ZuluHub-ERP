@@ -24,11 +24,15 @@ function armar(
     marcadas?: readonly string[];
   }>,
 ) {
-  const encolar = vi.fn(async (_nuevo: unknown) => "ENCOLADO" as "ENCOLADO" | "YA_ENCOLADO");
-  const pedir = vi.fn(async (_e: unknown, _d: Date, limite: number, despues: string | null) =>
-    despues === null
-      ? (opciones.facturas ?? []).slice(0, limite).map((id) => ({ id, cursor: id }))
-      : [],
+  const encolar = vi.fn<(nuevo: unknown) => Promise<"ENCOLADO" | "YA_ENCOLADO">>(() =>
+    Promise.resolve("ENCOLADO"),
+  );
+  const pedir = vi.fn((_e: unknown, _d: Date, limite: number, despues: string | null) =>
+    Promise.resolve(
+      despues === null
+        ? (opciones.facturas ?? []).slice(0, limite).map((id) => ({ id, cursor: id }))
+        : [],
+    ),
   );
   const perillas = new Map<string, ValorEfectivo>([
     [
@@ -41,10 +45,11 @@ function armar(
     ],
   ]);
   const tx = {
-    derechos: { deLaEmpresa: async () => ({ empresaId: EMPRESA, perillas }) },
+    derechos: { deLaEmpresa: () => Promise.resolve({ empresaId: EMPRESA, perillas }) },
     lecturasDeFacturasParaCargar: { autorizadasManualesDesde: pedir },
     facturasCargadas: {
-      yaMarcadas: async () => new Set((opciones.marcadas ?? []).map((m) => m.toLowerCase())),
+      yaMarcadas: () =>
+        Promise.resolve(new Set((opciones.marcadas ?? []).map((m) => m.toLowerCase()))),
     },
     trabajos: { encolar },
   } as unknown as TxDelBarridoDeFacturas;
