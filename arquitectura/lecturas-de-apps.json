@@ -53,6 +53,7 @@
     "apps/web/app/**/page.tsx",
     "apps/plataforma/app/**/page.tsx"
   ],
+  "test/arquitectura/error-de-persistencia-unico.test.ts": ["src/**", "apps/**"],
   "test/arquitectura/fuente-unica-limites-de-division.test.ts": ["apps/**"],
   "test/arquitectura/fuente-unica.test.ts": ["apps/**"],
   "test/arquitectura/grafo-lectores.ts": ["apps/**"],

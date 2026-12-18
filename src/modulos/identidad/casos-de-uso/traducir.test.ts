@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { type ErrorDePersistencia, esErrorDePersistencia } from "../../../puertos/transacciones";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import { ERRORES_DE_IDENTIDAD_POR_RESTRICCION } from "../persistencia/esquema";
-import { errorDeNegocioDeRestriccion, esErrorDePersistencia, traducirErrores } from "./traducir";
+import { errorDeNegocioDeRestriccion, traducirErrores } from "./traducir";
 
 const unicidad = (restriccion: string | null): ErrorDePersistencia => ({
   tipo: "Unicidad",

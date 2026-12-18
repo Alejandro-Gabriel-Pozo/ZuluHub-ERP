@@ -120,6 +120,10 @@
     "src/primitivas/tiempo/fecha-civil-hasta-hoy.ts": {
       "maximo": 53,
       "motivo": "Primitiva de fecha civil y «hoy» en la zona de Argentina: la usan casi todos los módulos (fiscal, compras, reservas, ventas); es la base de las fechas de negocio y se declara a propósito."
+    },
+    "src/puertos/transacciones.ts": {
+      "maximo": 52,
+      "motivo": "Dueña única del guard esErrorDePersistencia (una regla, un lugar): lo importan los casos de uso de casi todos los módulos para reconocer un error de la base; reemplaza 24 copias locales y se declara a propósito (18/12/2026, SUPUESTO a confirmar por el dueño)."
     }
   }
 }
