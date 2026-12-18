@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-204",
+  "fecha": "2026-12-18",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Las respuestas por correo a un pedido se listan 30 días y un pedido anulado sigue recibiendo respuestas",
+  "que_cambia": "Supuestos del tramo 4 que el dueño no decidió: pasados 30 días desde que se recibió una respuesta deja de listarse, sin borrarse; y un pedido anulado todavía recibe respuestas porque el original sigue siendo el original. Costo de revertir: bajo, es una constante y una condición",
+  "donde": "Padre 18/12/2026 (supuestos declarados); respuestas-de-pedidos.ts y ingerir-respuesta-de-pedido.ts"
+}

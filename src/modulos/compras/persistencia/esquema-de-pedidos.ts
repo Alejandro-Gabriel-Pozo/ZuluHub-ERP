@@ -61,4 +61,17 @@ export type EsquemaDePedidos = {
     motivo: SoloAlInsertar<string | null>;
     registrado_en: DeLaBase<Date>;
   };
+  /** 0206: lo que llegó por correo en respuesta a un pedido; solo inserción. `estado` lo decide un disparador de la base. */
+  respuesta_de_pedido: {
+    id: ConDefecto<string>;
+    empresa_id: string;
+    pedido_id: SoloAlInsertar<string>;
+    mensaje_externo: SoloAlInsertar<string>;
+    remitente: SoloAlInsertar<string>;
+    asunto: SoloAlInsertar<string | null>;
+    cuerpo: SoloAlInsertar<string | null>;
+    estado: SoloAlInsertar<"ASIGNADA" | "SIN_ASIGNAR">;
+    recibida_en: SoloAlInsertar<Date>;
+    registrado_en: DeLaBase<Date>;
+  };
 };
