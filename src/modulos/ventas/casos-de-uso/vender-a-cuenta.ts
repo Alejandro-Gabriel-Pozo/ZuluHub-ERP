@@ -12,10 +12,12 @@ import type { Linea } from "../persistencia/modelo-de-cuentas";
 import type { Ticket } from "../persistencia/repositorio-de-tickets";
 import { abrirCuentaEnTx } from "./abrir-cuenta";
 import { agregarLineaEnTx, lineaTieneElContenido } from "./agregar-linea";
+import { agregarLineaDeConjuntoEnTx, esElMismoPedido } from "./agregar-linea-de-conjunto";
 import { cerrarCuentaEnTx, salidaDelTicketExistente } from "./cerrar-cuenta";
 import type { SalidaDeCerrarCuenta } from "./cerrar-cuenta";
 import { REINTENTOS_AL_COBRAR } from "./cobrar";
 import { cotizarVentaRapida } from "./cotizar-venta-rapida";
+import { MAXIMO_DE_PROMOCIONES_POR_VENTA, esLineaDePromocion } from "./linea-de-promocion";
 import {
   exigirAlcance,
   exigirJornadaAbierta,
@@ -26,7 +28,7 @@ import {
 } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
 import type { ErrorDeVentas } from "./errores";
-import type { LineaDeLaVenta } from "./vender-y-cobrar";
+import type { LineaDelPedido } from "./vender-y-cobrar";
 
 type R<S> = Resultado<S, ErrorDeVentas>;
 
@@ -38,7 +40,7 @@ export type EntradaDeVenderACuenta = Readonly<{
   sucursalId: string;
   /** A2c: el departamento del selector (se fija al abrir la cuenta). Ver `EntradaDeAbrirCuenta.departamentoId`. */
   departamentoId?: string | undefined;
-  lineas: readonly LineaDeLaVenta[];
+  lineas: readonly LineaDelPedido[];
   /** Lo que vio quien vende: si el total de ahora es otro, no se vende ni se carga nada (`PRECIO_CAMBIO`). */
   totalEsperado: Readonly<{ moneda: string; monto: string }>;
   confirmaciones?: readonly string[] | undefined;
@@ -52,15 +54,28 @@ export type EntradaDeVenderACuenta = Readonly<{
 const MAXIMO_DE_LINEAS = 200;
 
 /** ¿Las líneas vigentes de la cuenta ya vendida son exactamente las del pedido (mismo id, producto, cantidad, elecciones y precio abierto)? */
-function lasLineasSonLasDelPedido(
+async function lasLineasSonLasDelPedido(
+  tx: TxDeVentas,
+  contexto: ContextoOperativo,
+  cuenta: string,
   guardadas: readonly Linea[],
-  pedido: readonly LineaDeLaVenta[],
-): R<boolean> {
+  pedido: readonly LineaDelPedido[],
+): Promise<R<boolean>> {
   const vigentes = guardadas.filter((l) => l.estado === "VIGENTE");
   if (vigentes.length !== pedido.length) return ok(false);
   for (const p of pedido) {
     const guardada = vigentes.find((l) => l.id === p.lineaId);
     if (guardada === undefined) return ok(false);
+    if (esLineaDePromocion(p)) {
+      const igual = await esElMismoPedido(tx, contexto, guardada, {
+        cuentaId: cuenta,
+        lineaId: p.lineaId,
+        productoId: p.promocion.productoId,
+        elecciones: p.promocion.elecciones,
+      });
+      if (!igual) return ok(false);
+      continue;
+    }
     let cantidad;
     try {
       cantidad = cantidadDesdeTexto(p.cantidad);
@@ -100,7 +115,13 @@ async function ventaYaHecha(
     return err("CLAVE_REUTILIZADA");
   }
   const guardadas = await tx.cuentas.lineasDeCuenta(empresaId, ticket.cuentaId);
-  const mismas = lasLineasSonLasDelPedido(guardadas, entrada.lineas);
+  const mismas = await lasLineasSonLasDelPedido(
+    tx,
+    contexto,
+    ticket.cuentaId,
+    guardadas,
+    entrada.lineas,
+  );
   if (!mismas.ok) return mismas;
   if (!mismas.valor) return err("CLAVE_REUTILIZADA");
   return ok(await salidaDelTicketExistente(tx, empresaId, ticket));
@@ -141,7 +162,8 @@ async function vender(
   if (
     entrada.lineas.length === 0 ||
     entrada.lineas.length > MAXIMO_DE_LINEAS ||
-    new Set(entrada.lineas.map((l) => l.lineaId)).size !== entrada.lineas.length
+    new Set(entrada.lineas.map((l) => l.lineaId)).size !== entrada.lineas.length ||
+    entrada.lineas.filter(esLineaDePromocion).length > MAXIMO_DE_PROMOCIONES_POR_VENTA
   ) {
     return err("ENTRADA_INVALIDA");
   }
@@ -199,22 +221,36 @@ async function vender(
   );
   if (!abierta.ok) return abierta;
   for (const l of entrada.lineas) {
-    const agregada = await agregarLineaEnTx(
-      tx,
-      contexto,
-      persona.valor,
-      {
-        cuentaId: entrada.cuentaId,
-        lineaId: l.lineaId,
-        productoId: l.productoId,
-        varianteId: l.varianteId,
-        opcionIds: l.opcionIds,
-        cantidad: l.cantidad,
-        precioAbierto: l.precioAbierto,
-        confirmaciones: entrada.confirmaciones,
-      },
-      opciones,
-    );
+    const agregada = esLineaDePromocion(l)
+      ? await agregarLineaDeConjuntoEnTx(
+          tx,
+          contexto,
+          persona.valor,
+          {
+            cuentaId: entrada.cuentaId,
+            lineaId: l.lineaId,
+            productoId: l.promocion.productoId,
+            elecciones: l.promocion.elecciones,
+            confirmaciones: entrada.confirmaciones,
+          },
+          opciones,
+        )
+      : await agregarLineaEnTx(
+          tx,
+          contexto,
+          persona.valor,
+          {
+            cuentaId: entrada.cuentaId,
+            lineaId: l.lineaId,
+            productoId: l.productoId,
+            varianteId: l.varianteId,
+            opcionIds: l.opcionIds,
+            cantidad: l.cantidad,
+            precioAbierto: l.precioAbierto,
+            confirmaciones: entrada.confirmaciones,
+          },
+          opciones,
+        );
     if (!agregada.ok) return agregada;
   }
   return cerrarCuentaEnTx(

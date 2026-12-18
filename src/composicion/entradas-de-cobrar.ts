@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { promocionDeLaVenta } from "./entradas-de-venta-rapida";
 import type { Resultado } from "../primitivas/resultado/resultado";
 import {
   decimal,
@@ -38,7 +39,7 @@ const cobro = z.strictObject({
   datos: datosDelCobro.optional(),
 });
 
-const linea = z.strictObject({
+const lineaDeProducto = z.strictObject({
   lineaId: identificador,
   productoId: identificador,
   varianteId: identificador.optional(),
@@ -46,6 +47,14 @@ const linea = z.strictObject({
   cantidad: decimal,
   precioAbierto: decimal.optional(),
 });
+
+/** Una promoción de la venta del mostrador (E8-T10, PR-E2a): su `lineaId`, el combo y las elecciones; sin cantidad ni precio. */
+const lineaDePromocion = z.strictObject({
+  lineaId: identificador,
+  promocion: promocionDeLaVenta.strict(),
+});
+
+const linea = z.union([lineaDeProducto, lineaDePromocion]);
 
 const formaDeCobrarLaVenta = z.strictObject({
   claveIdempotencia: texto,
@@ -72,14 +81,29 @@ export type EntradaWebDeCobrarLaVenta = Readonly<{
   claveIdempotencia: string;
   cuentaId: string;
   ejemplarId: string;
-  lineas: readonly Readonly<{
-    lineaId: string;
-    productoId: string;
-    varianteId?: string | undefined;
-    opcionIds: readonly string[];
-    cantidad: string;
-    precioAbierto?: string | undefined;
-  }>[];
+  lineas: readonly (
+    | Readonly<{
+        lineaId: string;
+        productoId: string;
+        varianteId?: string | undefined;
+        opcionIds: readonly string[];
+        cantidad: string;
+        precioAbierto?: string | undefined;
+      }>
+    | Readonly<{
+        lineaId: string;
+        promocion: Readonly<{
+          productoId: string;
+          elecciones: readonly Readonly<{
+            posicion: number;
+            unidad: number;
+            productoId?: string | undefined;
+            varianteOpcionId?: string | undefined;
+            opcionIds: readonly string[];
+          }>[];
+        }>;
+      }>
+  )[];
   totalEsperado: Readonly<{ moneda: string; monto: string }>;
   confirmaciones?: readonly string[] | undefined;
   cajaId: string;

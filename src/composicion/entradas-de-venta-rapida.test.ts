@@ -3,6 +3,7 @@ import {
   MAXIMO_DE_LINEAS_DEL_CARRITO,
   MAXIMO_DE_OPCIONES_POR_LINEA,
   entradaDeCotizarElCarrito,
+  promocionDeLaVenta,
 } from "./entradas-de-venta-rapida";
 
 const ID = "0b0b0b0b-1111-4222-8333-444444444444";
@@ -53,5 +54,71 @@ describe("entradaDeCotizarElCarrito: la frontera del carrito", () => {
     expect(entradaDeCotizarElCarrito({ lineas: [{ ...linea, opcionIds: opciones }] }).ok).toBe(
       false,
     );
+  });
+});
+
+describe("entradaDeCotizarElCarrito: una promoción en el carrito (E8-T10, PR-E2a)", () => {
+  const PROMOCION = {
+    productoId: ID,
+    elecciones: [
+      { posicion: 1, unidad: 1, opcionIds: [] },
+      { posicion: 2, unidad: 1, productoId: OTRO, varianteOpcionId: ID, opcionIds: [OTRO] },
+    ],
+  };
+
+  it("acepta una promoción junto a un producto suelto y la entrega tal cual; el precio, la cantidad y la sucursal que mande el navegador se descartan", () => {
+    const r = entradaDeCotizarElCarrito({
+      lineas: [{ promocion: { ...PROMOCION, precio: "1", cantidad: "9" }, precio: "1" }, linea],
+    });
+    expect(r).toEqual({
+      ok: true,
+      valor: { lineas: [{ promocion: PROMOCION }, linea] },
+    });
+  });
+
+  it.each([
+    ["sin elecciones", { ...PROMOCION, elecciones: [] }],
+    ["con una elección sin opcionIds", { ...PROMOCION, elecciones: [{ posicion: 1, unidad: 1 }] }],
+    [
+      "con la posición en cero",
+      { ...PROMOCION, elecciones: [{ posicion: 0, unidad: 1, opcionIds: [] }] },
+    ],
+    [
+      "con la posición decimal",
+      { ...PROMOCION, elecciones: [{ posicion: 1.5, unidad: 1, opcionIds: [] }] },
+    ],
+    [
+      "con la unidad decimal",
+      { ...PROMOCION, elecciones: [{ posicion: 1, unidad: 1.5, opcionIds: [] }] },
+    ],
+    ["con un id que no es uuid", { ...PROMOCION, productoId: "x" }],
+    [
+      "con más de 200 elecciones",
+      {
+        ...PROMOCION,
+        elecciones: Array.from({ length: 201 }, () => ({ posicion: 1, unidad: 1, opcionIds: [] })),
+      },
+    ],
+  ])("rechaza una promoción %s", (_caso, promocion) => {
+    expect(entradaDeCotizarElCarrito({ lineas: [{ promocion }] }).ok).toBe(false);
+  });
+
+  it("la posición y la unidad tienen piso 1 y tope (20 lugares, 99 unidades): en el borde pasan, un paso más no", () => {
+    const con = (posicion: number, unidad: number) =>
+      promocionDeLaVenta.safeParse({
+        productoId: ID,
+        elecciones: [{ posicion, unidad, opcionIds: [] }],
+      }).success;
+    expect(con(1, 1)).toBe(true);
+    expect(con(20, 99)).toBe(true);
+    expect(con(1, 2)).toBe(true);
+    expect(con(0, 1)).toBe(false);
+    expect(con(1, 0)).toBe(false);
+    expect(con(21, 1)).toBe(false);
+    expect(con(1, 100)).toBe(false);
+  });
+
+  it("la forma de la promoción es la misma que usan el cobro y la mesa (una sola definición)", () => {
+    expect(promocionDeLaVenta.safeParse(PROMOCION).success).toBe(true);
   });
 });

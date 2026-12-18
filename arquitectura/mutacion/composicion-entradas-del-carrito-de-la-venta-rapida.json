@@ -1,0 +1,7 @@
+{
+  "grupo": "composición (entradas del carrito de la venta rápida)",
+  "archivos": "src/composicion/entradas-de-venta-rapida.ts",
+  "minutos": 1,
+  "pruebas": "src/composicion/entradas-de-venta-rapida.test.ts",
+  "nivel": "CRITICO"
+}
