@@ -4,6 +4,7 @@ import { cargarLosMedios } from "../../../../../../servidor/medios-de-pago";
 import { accionesDeLaListaDeCaja } from "../../../../../../servidor/modulos";
 import {
   armarLaListaDeMedios,
+  avisoDeEfectivoDoble,
   RUTAS_DE_MEDIOS,
 } from "../../../../../../ui/plantillas/caja/modelo-de-medios-de-pago";
 import { PantallaDeListaDeCaja } from "../../../../../../ui/plantillas/caja/PantallaDeListaDeCaja";
@@ -23,6 +24,7 @@ export default async function PaginaDeMediosDePago() {
         <PestanasDeCaja pestanas={pestanasDeCaja("medios")} />
         <PantallaDeListaDeCaja
           filas={armarLaListaDeMedios(medios.dato.medios)}
+          aviso={avisoDeEfectivoDoble(medios.dato.efectivoDoble)}
           acciones={await accionesDeLaListaDeCaja(contexto, "medios_de_pago")}
           textos={{
             agregar: texto({}, "caja.medios.agregar"),

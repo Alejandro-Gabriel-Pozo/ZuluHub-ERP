@@ -1,3 +1,4 @@
+import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Insignia } from "../../componentes/Insignia";
@@ -17,6 +18,8 @@ export type PropsDePantallaDeListaDeCaja = Readonly<{
   filas: readonly FilaDeLista[];
   acciones: AccionesDeLista;
   textos: TextosDeLista;
+  /** Un aviso arriba de la lista (el de los dos medios «Efectivo»), ya resuelto; sin él, no se muestra nada. */
+  aviso?: string | null;
   /** Adónde lleva «Agregar medio». */
   hrefDeAgregar: string;
   /** Las acciones de servidor de cada medio, ya ligadas a su id (`bind`): desactivar y reactivar. */
@@ -34,11 +37,13 @@ export function PantallaDeListaDeCaja({
   filas,
   acciones,
   textos,
+  aviso = null,
   hrefDeAgregar,
   accionDe,
 }: PropsDePantallaDeListaDeCaja) {
   return (
     <div className={estilos["raiz"]}>
+      {aviso === null ? null : <Aviso tono="aviso">{aviso}</Aviso>}
       <div>
         {acciones.agregar ? (
           <EnlaceDeAccion href={hrefDeAgregar}>{textos.agregar}</EnlaceDeAccion>

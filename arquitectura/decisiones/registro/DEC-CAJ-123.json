@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-123",
+  "fecha": "2026-12-17",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "El efectivo creado a mano como tipo «OTRO» no se toca: el sistema crea su EFECTIVO real aparte y el manual se desactiva a mano. Mientras ambos estén activos se avisa cuál usar en el arqueo.",
+  "que_cambia": "Aviso en Medios de pago con los dos medios efectivo activos: dice cuál usar en el arqueo (el real) y cuál no (el manual), con los nombres de la lista. Texto en caja.medios.aviso_efectivo_doble. SUPUESTO: manual = medio OTRO activo con la palabra efectivo. Sin migración, dinero ni permisos.",
+  "donde": "Respuesta del dueño del 18/12/2026 al texto del aviso (vía Padre); src/modulos/caja/consultas/efectivo-doble.ts y src/capacidades/vocabulario/catalogo-caja.ts"
+}
