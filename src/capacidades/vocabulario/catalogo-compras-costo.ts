@@ -236,6 +236,8 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
   // título «Orden 12» de la lista y del detalle (aceptada por delegación de textos, DDD:173).
   "compras.orden.orden": { porDefecto: "Orden" },
   "compras.orden.pedido": { porDefecto: "Pedido" },
+  // «Cargada por» (dueño, 18/12/2026: «Cargada por: sí»; DEC-COM-202): la etiqueta de quién cargó la factura, en el historial.
+  "compras.factura.cargada_por": { porDefecto: "Cargada por", fuente: { decision: "DEC-COM-202" } },
   "compras.orden.recibido": { porDefecto: "Recibido" },
   // «Devoluciones al proveedor» (Compras N4): los tres textos nuevos de la pantalla; los demás («Devolver al proveedor», «Cantidad a devolver», «Motivo de la devolución», «Anulada», «Sin resultados»…) ya existen y se reutilizan.
   "compras.devolucion_proveedor.titulo_lista": {

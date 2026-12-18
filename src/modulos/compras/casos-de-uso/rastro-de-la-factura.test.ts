@@ -3,6 +3,7 @@ import { armarElRastro, type HechoLeido } from "./rastro-de-la-factura";
 
 const DIA = (d: number): Date => new Date(Date.UTC(2026, 11, d, 12, 0, 0));
 const HECHOS: readonly HechoLeido[] = [
+  { tipo: "FACTURA_CARGADA", cuando: DIA(1), persona: "p-0" },
   { tipo: "PEDIDO_DE_PAGO", cuando: DIA(10), persona: "p-1", numeroDelPedido: 7 },
   {
     tipo: "CORREO_DEL_PEDIDO",
@@ -34,6 +35,7 @@ describe("el rastro de una factura", () => {
       "PEDIDO_DE_PAGO",
       "CORRECCION",
       "CONCILIACION",
+      "FACTURA_CARGADA",
     ]);
     expect(r[0]).toEqual({
       tipo: "FACTURA_ANULADA",
@@ -51,7 +53,7 @@ describe("el rastro de una factura", () => {
     expect(Object.keys(correo ?? {})).not.toContain("persona");
   });
 
-  it("el empleado ve solo el resultado (pedido, pago y conciliación con su fecha): la persona SOLO en el pedido; SIN correo, intentos ni correcciones", () => {
+  it("el empleado ve solo el resultado (pedido, pago y conciliación con su fecha): la persona SOLO en el pedido y en «cargada por»; SIN correo, intentos ni correcciones", () => {
     const r = armarElRastro(HECHOS, "DEL_EMPLEADO");
     expect(r.map((h) => h.tipo)).toEqual([
       "PEDIDO_ANULADO",
@@ -60,6 +62,7 @@ describe("el rastro de una factura", () => {
       "PAGO_DECLARADO",
       "PEDIDO_DE_PAGO",
       "CONCILIACION",
+      "FACTURA_CARGADA",
     ]);
     expect(r).toStrictEqual([
       { tipo: "PEDIDO_ANULADO", cuando: DIA(15).toISOString(), numeroDelPedido: 7 },
@@ -73,6 +76,7 @@ describe("el rastro de una factura", () => {
         numeroDelPedido: 7,
       },
       { tipo: "CONCILIACION", cuando: DIA(8).toISOString() },
+      { tipo: "FACTURA_CARGADA", cuando: DIA(1).toISOString(), persona: "p-0" },
     ]);
     const clavesPorTipo = new Map(r.map((h) => [h.tipo, Object.keys(h).sort()]));
     expect(clavesPorTipo.get("PEDIDO_DE_PAGO")).toEqual([

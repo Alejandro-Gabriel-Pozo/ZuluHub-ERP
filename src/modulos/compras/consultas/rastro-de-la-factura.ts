@@ -80,6 +80,14 @@ async function leerLosHechos(
   const { empresaId } = contexto;
   const hechos: HechoLeido[] = [];
   const comprobante = await tx.comprobantesDeProveedor.obtener(empresaId, comprobanteId);
+  // La que nace sola con la compra (atajo) no la cargó una persona aparte: no es parte del historial.
+  if (comprobante !== null && !comprobante.esAtajo) {
+    hechos.push({
+      tipo: "FACTURA_CARGADA",
+      cuando: comprobante.registradoEn,
+      persona: comprobante.registradoPor,
+    });
+  }
   if (comprobante !== null && comprobante.anuladoEn !== null && comprobante.anuladoPor !== null) {
     hechos.push({
       tipo: "FACTURA_ANULADA",
