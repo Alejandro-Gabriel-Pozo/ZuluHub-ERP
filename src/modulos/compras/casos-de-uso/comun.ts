@@ -8,7 +8,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { comprobarQueOpera, type EmpresaNoOpera } from "../../../contexto/estados";
 import { sucursalId, type SucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { esErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ERRORES_DE_COMPRAS_POR_RESTRICCION } from "../persistencia/errores-por-restriccion";
 import { alcanzaAlGasto } from "../dominio/alcance-del-gasto";
@@ -76,9 +76,6 @@ export async function exigirAlcanceDelComprobante(
   return alcance.ok ? ok(recepcion.sucursalId) : alcance;
 }
 
-const ES_ERROR_DE_PERSISTENCIA = (error: unknown): error is ErrorDePersistencia =>
-  typeof error === "object" && error !== null && "tipo" in error;
-
 /**
  * Traducción de las restricciones de la base a errores de negocio (ADR-004). Una restricción sin error de negocio (`NO_TRADUCIDA`) o que no figura sale como
  * el `ErrorDePersistencia` tipado que ya es: nunca se traga ni se disfraza. Los tres choques que en el caso de uso llevan el id de la ganadora
@@ -86,7 +83,7 @@ const ES_ERROR_DE_PERSISTENCIA = (error: unknown): error is ErrorDePersistencia 
  * que la transacción no ve), la base no sabe con quién choca y el id sale `null`.
  */
 export function traducir<T>(resultado: Resultado<T, ErrorDeCompras>): Resultado<T, ErrorDeCompras> {
-  if (resultado.ok || !ES_ERROR_DE_PERSISTENCIA(resultado.error)) return resultado;
+  if (resultado.ok || !esErrorDePersistencia(resultado.error)) return resultado;
   const error = resultado.error;
   if (
     (error.tipo !== "Unicidad" && error.tipo !== "Referencia" && error.tipo !== "Check") ||

@@ -1,4 +1,4 @@
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { esErrorDePersistencia, type ErrorDePersistencia } from "../../../puertos/transacciones";
 import { err, type Resultado } from "../../../primitivas/resultado/resultado";
 import { ERRORES_DE_IDENTIDAD_POR_RESTRICCION } from "../persistencia/esquema";
 
@@ -9,10 +9,6 @@ import { ERRORES_DE_IDENTIDAD_POR_RESTRICCION } from "../persistencia/esquema";
  * no declara (o que no tiene error de negocio, `NO_TRADUCIDA`) sale como el `ErrorDePersistencia`
  * tipado que ya es: nunca se traga ni se disfraza.
  */
-
-export function esErrorDePersistencia(error: unknown): error is ErrorDePersistencia {
-  return typeof error === "object" && error !== null && "tipo" in error;
-}
 
 /** El error de negocio de la restricción que saltó, o `null` si no tiene (o no es una restricción). */
 export function errorDeNegocioDeRestriccion(error: ErrorDePersistencia): string | null {

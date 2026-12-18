@@ -1,5 +1,5 @@
 import { err, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { esErrorDePersistencia, type ErrorDePersistencia } from "../../../puertos/transacciones";
 import { ERRORES_DE_FISCAL_POR_RESTRICCION, type ErrorDeFiscalPorRestriccion } from "./esquema";
 
 /**
@@ -11,10 +11,6 @@ import { ERRORES_DE_FISCAL_POR_RESTRICCION, type ErrorDeFiscalPorRestriccion } f
  * Vive en `persistencia/` (y no en `casos-de-uso/` como en identidad) porque T4 entrega la
  * traducción completa y probada contra la base, y los casos de uso de T5, T6 y T7 la importan.
  */
-
-function esErrorDePersistencia(error: unknown): error is ErrorDePersistencia {
-  return typeof error === "object" && error !== null && "tipo" in error;
-}
 
 /**
  * El error de negocio de la restricción que saltó, o `null` si no tiene (o no es una restricción).
