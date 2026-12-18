@@ -6,10 +6,16 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { DependenciasDeConsultasDeCatalogo } from "../casos-de-uso/contrato";
 import type { ErrorDeCatalogo } from "../casos-de-uso/errores";
 import { paginaParaVender, type PaginaParaVender } from "../casos-de-uso/productos-para-vender";
+import {
+  promocionesParaVender,
+  type LecturaDePromocionesParaVender,
+} from "../casos-de-uso/promociones-para-vender";
 import { FORMA_DE_UUID } from "../persistencia/filas";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 
 type R<S> = Resultado<S, ErrorDeCatalogo>;
+
+export type EntradaDePromocionesParaVenderEnLaSucursal = Readonly<{ sucursalId: string }>;
 
 export type EntradaDeProductosParaVender = Readonly<{
   sucursalId: string;
@@ -54,6 +60,42 @@ export function crearConsultasParaVender(d: DependenciasDeConsultasDeCatalogo) {
           if (!local.activa) return err("SUCURSAL_INACTIVA");
 
           return ok(await paginaParaVender(tx, contexto, sucursal, entrada.despuesDe));
+        },
+      ),
+    /**
+     * Las promociones que hoy se pueden vender en UNA sucursal, con lo que quien vende tiene que elegir (DEC-CAT-073): las mismas reglas que el cobro de una promoción (`promocionesParaVender`). LECTURA PURA, con
+     * `productos.ver` y la sucursal dentro del alcance de quien pide; una ajena, inexistente o cerrada falla cerrada (nunca «todas»).
+     */
+    promocionesParaVender: (
+      contexto: ContextoOperativo,
+      entrada: EntradaDePromocionesParaVenderEnLaSucursal,
+    ): Promise<R<LecturaDePromocionesParaVender>> =>
+      d.transacciones.ejecutar(
+        { contexto, aislamiento: "read committed", soloLectura: true },
+        async (tx): Promise<R<LecturaDePromocionesParaVender>> => {
+          const permiso = await exigirAccion(
+            d.reglas,
+            DECLARACIONES_DE_CONSULTAS.promocionesParaVender.accion,
+            () => tx.autorizacion.delActor(contexto),
+          );
+          if (!permiso.ok) return permiso;
+          if (!FORMA_DE_UUID.test(entrada.sucursalId)) return err("SUCURSAL_NO_ENCONTRADA");
+          const sucursal = sucursalId(entrada.sucursalId);
+          const dentro = exigirSucursal(
+            await tx.autorizacion.sucursalesDelActor(contexto),
+            sucursal,
+          );
+          if (!dentro.ok) return dentro;
+          const local = await tx.sucursales.obtener(contexto.empresaId, sucursal);
+          if (local === null) return err("SUCURSAL_NO_ENCONTRADA");
+          if (!local.activa) return err("SUCURSAL_INACTIVA");
+          return ok(
+            await promocionesParaVender(tx, {
+              empresaId: contexto.empresaId,
+              sucursalId: sucursal,
+              ahora: contexto.ahora,
+            }),
+          );
         },
       ),
   };

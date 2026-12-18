@@ -9,6 +9,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   hayProductos: { accion: "productos.ver" },
   hayProductosSinPrecio: { accion: "productos.ver" },
   productosParaVender: { accion: "productos.ver" },
+  promocionesParaVender: { accion: "productos.ver" },
   verProducto: { accion: "productos.ver" },
   verPresentacionesDelProducto: { accion: "productos.ver" },
   preciosDelProducto: { accion: "productos.ver" },

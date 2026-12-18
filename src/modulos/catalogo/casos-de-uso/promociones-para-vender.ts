@@ -11,7 +11,7 @@ import type { LecturasDeCatalogo } from "./contrato";
 import { candidato } from "./cotizar-conjunto";
 
 /**
- * Las promociones que se pueden VENDER hoy en una sucursal, con lo que quien vende tiene que elegir (E8-T10, PR-E1; DEC-CAT-068): lo que el cobro de una promoción va a pedir (`resolverElecciones`),
+ * Las promociones que se pueden VENDER hoy en una sucursal, con lo que quien vende tiene que elegir (E8-T10, PR-E1; DEC-CAT-073): lo que el cobro de una promoción va a pedir (`resolverElecciones`),
  * dicho antes para que la hoja de venta ofrezca solo lo que el servidor va a aceptar. UNA sola regla: los elegibles salen de `elegiblesDeLugar` y del mismo `candidato` que usa `cotizarConjunto`
  * (activo, se vende, no oculto en la sucursal, con precio); la pantalla no la repite. Una promoción con un lugar sin nada que ofrecer no se puede vender hoy y no sale. Lectura pura: no escribe.
  */
@@ -59,7 +59,10 @@ export type EntradaDePromocionesParaVender = Readonly<{
 /** Hasta cuántos combos se miran por carga: más que eso no se arma una lista que parezca completa. */
 export const MAXIMO_DE_PROMOCIONES_PARA_VENDER = 200;
 
-type Lectura = Readonly<{ promociones: readonly PromocionParaVender[]; incompleta: boolean }>;
+export type LecturaDePromocionesParaVender = Readonly<{
+  promociones: readonly PromocionParaVender[];
+  incompleta: boolean;
+}>;
 
 /** El nombre y las opciones por decidir de un producto: sus grupos INCLUIDOS activos que ninguna opción predefinida cubre. */
 async function opcionesPorDecidir(
@@ -210,7 +213,7 @@ async function armarLugar(
 export async function promocionesParaVender(
   tx: LecturasDeCatalogo,
   entrada: EntradaDePromocionesParaVender,
-): Promise<Lectura> {
+): Promise<LecturaDePromocionesParaVender> {
   const { empresaId, sucursalId, ahora } = entrada;
   const combos = await tx.conjuntos.listar(empresaId, {
     limite: MAXIMO_DE_PROMOCIONES_PARA_VENDER + 1,

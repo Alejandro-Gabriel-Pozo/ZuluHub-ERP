@@ -2,6 +2,7 @@ import "server-only";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import { respuestaGenericaDeVentas } from "../../../src/composicion/errores-de-ventas";
 import {
+  cargarPromocionesParaVender,
   cargarVentaRapida,
   cotizarElCarrito,
   type CarritoCotizado,
@@ -12,6 +13,7 @@ import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { dependenciasDeSesion } from "./sesion";
+import type { PromocionParaVender } from "../../../src/modulos/catalogo/publico";
 import { sucursalDelPedido } from "./sucursal-elegida";
 
 export type { CarritoCotizado };
@@ -45,6 +47,15 @@ export async function cargarLaVentaRapida(
   const sucursal = await laSucursal(contexto);
   if (!sucursal.ok) return sucursal;
   return cargarVentaRapida(dependencias, contexto, sucursal.dato);
+}
+
+/** Las promociones que hoy se pueden vender en la sucursal elegida: la MISMA lectura para el salón y el mostrador (una sola puerta). */
+export async function cargarLasPromocionesParaVender(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<readonly PromocionParaVender[]>> {
+  const sucursal = await laSucursal(contexto);
+  if (!sucursal.ok) return sucursal;
+  return cargarPromocionesParaVender(dependencias, contexto, sucursal.dato);
 }
 
 /** El total del carrito (y el de cada línea) de la sucursal elegida, calculado por el servidor en cada cambio. */
