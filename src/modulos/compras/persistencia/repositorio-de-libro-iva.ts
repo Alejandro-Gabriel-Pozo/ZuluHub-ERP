@@ -1,5 +1,6 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
+import { ZONA_DE_ARGENTINA } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
 import {
   esTipoDeComprobanteDeProveedor,
   TIPOS_DE_TRIBUTO,
@@ -41,7 +42,6 @@ const CLASES_DEL_LIBRO: readonly ClaseDeComprobanteDelLibro[] = [
   "NOTA_DE_DEBITO",
   "NOTA_DE_CREDITO",
 ];
-const ZONA_DE_ARGENTINA = "America/Argentina/Buenos_Aires";
 const MES = /^\d{4}-\d{2}$/;
 
 const esClaseDelLibro = (texto: string): texto is ClaseDeComprobanteDelLibro =>
