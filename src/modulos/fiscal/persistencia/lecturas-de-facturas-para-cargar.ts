@@ -1,0 +1,135 @@
+import { sql, type Kysely } from "kysely";
+import { importeDesdeTexto, type Importe } from "../../../primitivas/dinero/importe";
+import { moneda } from "../../../primitivas/dinero/moneda";
+import {
+  personaId,
+  sucursalId,
+  type EmpresaId,
+  type PersonaId,
+  type SucursalId,
+} from "../../../primitivas/identificadores/marca";
+import { fechaCivilDesdeTexto, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
+import { claseDeComprobante } from "../dominio/comprobante-emitido";
+import {
+  ESTADOS_DE_COMPROBANTE_ARCA,
+  type EstadoDeComprobanteArca,
+} from "../dominio/estados-de-comprobante";
+import { comprobanteId, esUuid, type ComprobanteId } from "../dominio/identificadores";
+import { deLaLista, tipoDeComprobanteDeLaBase } from "./ayudas-de-repositorio";
+import type { FiscalDb } from "./tablas";
+
+/** Una factura como la necesita quien la carga a la cuenta corriente de su cliente (A; dueño, 18/12/2026). */
+export type FacturaParaCargar = Readonly<{
+  id: ComprobanteId;
+  estado: EstadoDeComprobanteArca;
+  /** De dónde nace (`MANUAL`, `EJEMPLAR_DE_TICKET`…): solo la emitida a mano se carga; la de un ticket ya tiene su cargo por el ticket. */
+  origenTipo: string;
+  total: Importe;
+  /** El cliente del directorio que figura como receptor; `null` si se emitió sin elegirlo. */
+  clienteId: string | null;
+  /** La persona que la emitió (el comprobante la guarda): el actor de lo que se asienta por ella. */
+  emitidaPor: PersonaId;
+  /** La sucursal en la que se emitió (la de su punto de venta al emitirse); `null` solo en una carga que apagó los disparadores. */
+  sucursalId: SucursalId | null;
+  /** El día de emisión (el de Argentina); el del alta si todavía no tiene. */
+  fecha: FechaCivil;
+  /** El vencimiento de pago impreso, si lo tiene (servicios). */
+  vencimientoDePago: FechaCivil | null;
+}>;
+
+/** Una factura AUTORIZADA de la página del barrido, con el cursor para pedir la siguiente. */
+export type FacturaAutorizada = Readonly<{ id: string; cursor: string }>;
+
+/**
+ * Lecturas de solo lectura de las FACTURAS para cargarlas a la cuenta corriente de clientes (A; 0207). Todo filtra por la empresa: una factura de otra empresa no existe. No deciden nada: qué se
+ * carga y cuándo lo decide quien las usa. Solo leen: no hay ninguna escritura acá.
+ */
+export interface LecturasDeFacturasParaCargar {
+  /** La factura con ese id (`null`: no existe en la empresa, o el comprobante no es una factura). */
+  deLaFactura(empresa: EmpresaId, id: string): Promise<FacturaParaCargar | null>;
+  /**
+   * Las facturas AUTORIZADAS, emitidas a mano y con cliente del directorio, creadas desde `desde`, de la más vieja a la más nueva, hasta `limite`, y SIGUIENDO a `despuesDe` (paginación por cursor:
+   * el `cursor` de la última de la página anterior; `null` para el principio). El cursor es el `(creado_en, id)` exacto de la base, como texto: no pierde microsegundos.
+   */
+  autorizadasManualesDesde(
+    empresa: EmpresaId,
+    desde: Date,
+    limite: number,
+    despuesDe: string | null,
+  ): Promise<readonly FacturaAutorizada[]>;
+}
+
+const TIPOS_DE_FACTURA = ["FACTURA_A", "FACTURA_B", "FACTURA_C"] as const;
+
+function fechaDeLaBase(texto: string): FechaCivil {
+  const r = fechaCivilDesdeTexto(texto);
+  if (!r.ok) throw new RangeError(`fecha inválida en la base: ${texto}`);
+  return r.valor;
+}
+
+export function crearLecturasDeFacturasParaCargar(
+  db: Kysely<FiscalDb>,
+): LecturasDeFacturasParaCargar {
+  return {
+    async deLaFactura(empresa, id) {
+      if (!esUuid(id)) return null;
+      const f = await db
+        .selectFrom("comprobante")
+        .select([
+          "id",
+          "tipo_comprobante",
+          "estado",
+          "origen_tipo",
+          "moneda",
+          "total",
+          "receptor_parte_id",
+          "creado_por",
+          "sucursal_id",
+          // `to_char`: `pg` devolvería un `date` como un `Date` a la medianoche local.
+          sql<string>`to_char(coalesce(fecha_emision, (creado_en at time zone 'America/Argentina/Buenos_Aires')::date), 'YYYY-MM-DD')`.as(
+            "fecha",
+          ),
+          sql<string | null>`to_char(vencimiento_pago, 'YYYY-MM-DD')`.as("vencimiento"),
+        ])
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", id)
+        .executeTakeFirst();
+      if (f === undefined) return null;
+      if (claseDeComprobante(tipoDeComprobanteDeLaBase(f.tipo_comprobante)) !== "FACTURA") {
+        return null;
+      }
+      return {
+        id: comprobanteId(f.id),
+        estado: deLaLista(ESTADOS_DE_COMPROBANTE_ARCA, f.estado, "estado de comprobante"),
+        origenTipo: f.origen_tipo,
+        total: importeDesdeTexto(moneda(f.moneda), f.total),
+        clienteId: f.receptor_parte_id,
+        emitidaPor: personaId(f.creado_por),
+        sucursalId: f.sucursal_id === null ? null : sucursalId(f.sucursal_id),
+        fecha: fechaDeLaBase(f.fecha),
+        vencimientoDePago: f.vencimiento === null ? null : fechaDeLaBase(f.vencimiento),
+      };
+    },
+
+    async autorizadasManualesDesde(empresa, desde, limite, despuesDe) {
+      let consulta = db
+        .selectFrom("comprobante")
+        .select(["id", sql<string>`(creado_en::text || '|' || id::text)`.as("cursor")])
+        .where("empresa_id", "=", empresa)
+        .where("estado", "=", "AUTORIZADO")
+        .where("origen_tipo", "=", "MANUAL")
+        .where("receptor_parte_id", "is not", null)
+        .where("tipo_comprobante", "in", [...TIPOS_DE_FACTURA])
+        .where("creado_en", ">=", desde);
+      if (despuesDe !== null) {
+        const [creadoEn, id] = despuesDe.split("|");
+        if (creadoEn === undefined || id === undefined || !esUuid(id)) return [];
+        consulta = consulta.where(
+          sql<boolean>`(creado_en, id) > (${creadoEn}::timestamptz, ${id}::uuid)`,
+        );
+      }
+      const filas = await consulta.orderBy("creado_en").orderBy("id").limit(limite).execute();
+      return filas.map((f) => ({ id: f.id, cursor: f.cursor }));
+    },
+  };
+}

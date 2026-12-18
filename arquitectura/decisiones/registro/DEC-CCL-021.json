@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-021",
+  "fecha": "2026-12-18",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Una factura emitida a mano a un cliente del directorio deja un cargo en la cuenta corriente de ese cliente, y el cobro lo cancela como cualquier venta a cuenta.",
+  "que_cambia": "Sin esto no hay «paga / no paga» de la factura. Se carga cuando ARCA la autoriza (demora: la del cron), solo si la empresa enciende la perilla y fija el corte (fecha desde la cual se carga; sin corte no se carga nada). Las anteriores al corte se regularizan aparte, con el OK del dueño. El límite de crédito no frena una factura ya autorizada: queda constancia en la auditoría. Las facturas de un ticket no se cargan (su cargo sale del ticket).",
+  "donde": "Respuesta del dueño a Padre, 18/12/2026: «Un cargo en cuenta corriente.»; diseño, perilla y corte aprobados por Padre."
+}

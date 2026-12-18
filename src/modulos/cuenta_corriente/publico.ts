@@ -9,6 +9,24 @@ export {
   type EstadoDeCuenta,
 } from "./dominio/condiciones";
 export {
+  crearRepositorioDeFacturasCargadas,
+  type FacturaCargadaGuardada,
+  type RepositorioDeFacturasCargadas,
+} from "./persistencia/repositorio-de-facturas-cargadas";
+export {
+  cargarFacturaEnTx,
+  repetirSiLaFacturaYaSeCargo,
+  type EntradaDeCargarFactura,
+  type ErrorAlCargarFactura,
+  type FacturaCargada,
+  type TxDeFacturaACuenta,
+} from "./casos-de-uso/cargar-factura";
+export {
+  CLASE_DEL_CARGO_DE_FACTURA,
+  ORIGEN_DEL_CARGO_DE_FACTURA,
+  claveDelCargoDeFactura,
+} from "./dominio/cargo-de-factura";
+export {
   crearRepositorioDeNotasAplicadas,
   type MotivoSinEfecto,
   type NotaAplicadaGuardada,
