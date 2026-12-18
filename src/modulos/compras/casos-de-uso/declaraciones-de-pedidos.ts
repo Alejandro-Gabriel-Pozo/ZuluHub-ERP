@@ -37,4 +37,15 @@ export const DECLARACIONES_DE_PEDIDOS = {
       },
     },
   },
+  // DEC-COM-205: cerrar un pedido usa el permiso de anular (gerente y administrador).
+  cerrarPedidoDePago: {
+    accion: "pedidos_de_pago.anular",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_PEDIDOS,
+        it: "I4: cerrar dos veces el mismo pedido (también a la vez, también otra persona) deja una sola fila y una sola auditoría y devuelve yaExistia",
+      },
+    },
+  },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;
