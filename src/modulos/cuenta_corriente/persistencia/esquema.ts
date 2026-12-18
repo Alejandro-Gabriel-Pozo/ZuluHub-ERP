@@ -40,7 +40,7 @@ export type CuentaDelClienteDb = {
     aplicada_en: Date;
     creado_en: Generated<Date>;
   };
-  /** 0207 (A): la marca de que una factura emitida a mano ya se cargó (o no tuvo efecto) en la cuenta del cliente. Solo inserción. */
+  /** 0208 (A): la marca de que una factura emitida a mano ya se cargó (o no tuvo efecto) en la cuenta del cliente. Solo inserción. */
   factura_cargada_a_cuenta: {
     id: Generated<string>;
     empresa_id: string;

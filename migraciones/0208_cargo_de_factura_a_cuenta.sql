@@ -1,4 +1,4 @@
--- 0207_cargo_de_factura_a_cuenta: A (dueño, 18/12/2026: «Un cargo en cuenta corriente»): una factura emitida a mano a un cliente deja un CARGO en su cuenta corriente, y el cobro lo cancela como cualquier venta a cuenta.
+-- 0208_cargo_de_factura_a_cuenta: A (dueño, 18/12/2026: «Un cargo en cuenta corriente»): una factura emitida a mano a un cliente deja un CARGO en su cuenta corriente, y el cobro lo cancela como cualquier venta a cuenta.
 -- Dos cosas, las dos ADITIVAS (no cambian filas ni restricciones existentes y no rellenan nada):
 --  1. Siembra la clase `CARGO_DE_FACTURA_A_CUENTA` (A_COBRAR, signo +, sin detalle, ADMITE vencimiento) en `clase_de_asiento` (0092). Clase propia, y no la del cargo de un ticket, para que el estado de cuenta distinga una factura de una
 --     venta de mostrador sin tocar ningún texto aprobado. Es `clase_de_asiento` global, de solo inserción y con RLS FORZADA: igual que 0182, se suelta la fuerza solo mientras se siembra y se restituye en la misma transacción.
@@ -16,7 +16,7 @@
 --   original tampoco se modifica (el libro solo inserta; anular agrega un espejo). No hay lectura que pueda quedar vieja entre el disparador y el insert.
 --   Quién carga: `cargada_por` es la persona del CONTEXTO FIRMADO (`app_persona_id()`), nunca un dato libre, y tiene que ser quien EMITIÓ la factura (`comprobante.creado_por`) y quien registró el asiento: el trabajo del barrido corre con el contexto
 --   operativo de esa persona (como el de las notas de crédito, 0199) y la auditoría de la empresa lo deja a su nombre. No hay una persona «sistema».
--- Reversión: `migraciones/reversiones/0207_revertir_cargo_de_factura_a_cuenta.sql` — FRENA si hay filas o asientos de la clase (son registros de lo asentado: no se descartan sin decisión del dueño). COSTO DE REVERTIR: con filas, la migración no se revierte sin esa decisión
+-- Reversión: `migraciones/reversiones/0208_revertir_cargo_de_factura_a_cuenta.sql` — FRENA si hay filas o asientos de la clase (son registros de lo asentado: no se descartan sin decisión del dueño). COSTO DE REVERTIR: con filas, la migración no se revierte sin esa decisión
 --   (como 0199); sin filas, es inmediata y sin pérdida.
 -- DEPENDE de 0009 (comprobante), 0092 (libro de saldos), 0176 (`app_persona_id()`) y 0180 en adelante (`uuidv7()`). Solo corre contra el Postgres local de las pruebas; nunca contra Neon (la aplica `migrar.yml`).
 
@@ -25,10 +25,10 @@ BEGIN
   IF to_regclass('public.comprobante') IS NULL OR to_regclass('public.asiento_de_saldo') IS NULL OR to_regclass('public.clase_de_asiento') IS NULL
      OR to_regprocedure('pg_catalog.uuidv7()') IS NULL OR to_regprocedure('public.solo_insercion()') IS NULL
      OR to_regprocedure('public.app_empresa_id()') IS NULL OR to_regprocedure('public.empresa_operable(uuid)') IS NULL OR to_regprocedure('public.app_persona_id()') IS NULL THEN
-    RAISE EXCEPTION '0207 necesita 0009, 0092 y las funciones de contexto aplicadas antes y Postgres 18 (uuidv7)' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0208 necesita 0009, 0092 y las funciones de contexto aplicadas antes y Postgres 18 (uuidv7)' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.factura_cargada_a_cuenta') IS NOT NULL THEN
-    RAISE EXCEPTION 'la factura cargada a cuenta nace en 0207: la tabla ya existe (alguien la creó a mano); hay que revisarla antes de migrar'
+    RAISE EXCEPTION 'la factura cargada a cuenta nace en 0208: la tabla ya existe (alguien la creó a mano); hay que revisarla antes de migrar'
       USING ERRCODE = '55000';
   END IF;
 END

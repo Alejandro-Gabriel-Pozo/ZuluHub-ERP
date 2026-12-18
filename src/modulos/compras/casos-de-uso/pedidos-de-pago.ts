@@ -139,3 +139,53 @@ export function armarAnularPedidoDePago(dependencias: DependenciasDeCompras) {
     );
   };
 }
+
+export type EntradaDeCerrarPedido = Readonly<{ pedidoId: string }>;
+export type SalidaDeCerrarPedido = Readonly<{ cerrado: true; yaExistia: boolean }>;
+
+/**
+ * Cierra un pedido de pago para que deje de recibir respuestas por correo (decisión del dueño, 18/12/2026, DEC-COM-205): lo que llegue después se descarta y se cuenta, sin guardarse. Pide el mismo permiso que anular (gerente y administrador) y alcance sobre TODAS. Solo un pedido
+ * ORIGINAL (un espejo, uno ajeno o uno inexistente es `PEDIDO_DE_PAGO_NO_ENCONTRADO`); el pedido anulado también se puede cerrar. Cerrar dos veces (también a la vez, también otra persona) deja UNA fila y UNA auditoría y devuelve `yaExistia`. Sin reapertura. La auditoría dice quién cerró.
+ */
+export function armarCerrarPedidoDePago(dependencias: DependenciasDeCompras) {
+  return async function cerrarPedidoDePago(
+    contexto: ContextoOperativo,
+    entrada: EntradaDeCerrarPedido,
+  ): Promise<R<SalidaDeCerrarPedido>> {
+    const { empresaId } = contexto;
+    if (contexto.personaId === null) return err("SIN_PERMISO");
+    const persona = contexto.personaId;
+    if (!esUuid(entrada.pedidoId)) return err("PEDIDO_DE_PAGO_NO_ENCONTRADO");
+    return traducir(
+      await dependencias.transacciones.ejecutar(
+        { contexto },
+        async (tx): Promise<R<SalidaDeCerrarPedido>> => {
+          const permiso = await autorizar(
+            tx,
+            contexto,
+            dependencias.reglas,
+            accionesDeCaso(DECLARACIONES.cerrarPedidoDePago),
+          );
+          if (!permiso.ok) return permiso;
+          const alcance = await exigirAlcanceDeTodas(tx, contexto);
+          if (!alcance.ok) return alcance;
+          const pedido = await tx.pedidosDePago.porId(empresaId, entrada.pedidoId);
+          if (pedido === null || pedido.anulaA !== null) return err("PEDIDO_DE_PAGO_NO_ENCONTRADO");
+          const hecho = await tx.cierresDePedido.cerrar(empresaId, pedido.id, persona);
+          if (hecho.creado) {
+            await tx.auditoria.registrar({
+              empresaId,
+              actorPersonaId: persona,
+              accion: "PEDIDO_DE_PAGO_CERRADO",
+              entidad: "pedido_de_pago",
+              entidadId: pedido.id,
+              antes: { cerrado: false, numero: pedido.numero },
+              despues: { cerrado: true },
+            });
+          }
+          return ok({ cerrado: true, yaExistia: !hecho.creado });
+        },
+      ),
+    );
+  };
+}

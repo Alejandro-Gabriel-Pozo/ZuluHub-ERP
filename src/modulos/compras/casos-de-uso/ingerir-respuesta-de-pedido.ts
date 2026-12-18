@@ -33,9 +33,16 @@ export type EntradaDeLaIngesta = Readonly<{
 
 export type SalidaDeLaIngesta = Readonly<{ estado: EstadoDeRespuesta; yaExistia: boolean }>;
 export type ErrorDeLaIngesta =
-  "ID_DEL_CORREO_INVALIDO" | "REMITENTE_INVALIDO" | "PEDIDO_NO_ENCONTRADO" | "BASE_NO_DISPONIBLE";
+  | "ID_DEL_CORREO_INVALIDO"
+  | "REMITENTE_INVALIDO"
+  | "PEDIDO_NO_ENCONTRADO"
+  | "PEDIDO_CERRADO"
+  | "BASE_NO_DISPONIBLE";
 
-export type TxDeLaIngesta = Pick<TxDeCompras, "pedidosDePago" | "respuestasDePedido" | "auditoria">;
+export type TxDeLaIngesta = Pick<
+  TxDeCompras,
+  "pedidosDePago" | "respuestasDePedido" | "cierresDePedido" | "auditoria"
+>;
 export type DependenciasDeLaIngesta = Readonly<{ transacciones: Transacciones<TxDeLaIngesta> }>;
 
 export function crearIngestaDeRespuestaDePedido(d: DependenciasDeLaIngesta) {
@@ -53,10 +60,15 @@ export function crearIngestaDeRespuestaDePedido(d: DependenciasDeLaIngesta) {
     const cuerpo = cuerpoRecibido(entrada.cuerpo);
     const r = await d.transacciones.ejecutar(
       { contexto },
-      async (tx): Promise<Resultado<SalidaDeLaIngesta, "PEDIDO_NO_ENCONTRADO">> => {
+      async (
+        tx,
+      ): Promise<Resultado<SalidaDeLaIngesta, "PEDIDO_NO_ENCONTRADO" | "PEDIDO_CERRADO">> => {
         const pedido = await tx.pedidosDePago.porId(empresaId, entrada.pedidoId);
         // SUPUESTO (DEC-COM-204): un pedido ANULADO (su original) todavía recibe respuestas; solo el espejo de la anulación no es un pedido al que responder. Costo de revertir: bajo.
         if (pedido === null || pedido.anulaA !== null) return err("PEDIDO_NO_ENCONTRADO");
+        // Un pedido CERRADO (DEC-COM-205) ya no recibe respuestas: se descartan y se cuentan, sin guardar nada. Se mira dentro de la misma transacción que el alta: cerrar y recibir a la vez se serializan.
+        if ((await tx.cierresDePedido.de(empresaId, pedido.id)) !== null)
+          return err("PEDIDO_CERRADO");
         const estado: EstadoDeRespuesta =
           remitente.valor === pedido.destinatario ? "ASIGNADA" : "SIN_ASIGNAR";
         const hecho = await tx.respuestasDePedido.insertar(empresaId, {
@@ -85,6 +97,8 @@ export function crearIngestaDeRespuestaDePedido(d: DependenciasDeLaIngesta) {
   };
 }
 
-function esDeNegocio(e: ErrorDePersistencia | "PEDIDO_NO_ENCONTRADO"): e is "PEDIDO_NO_ENCONTRADO" {
-  return e === "PEDIDO_NO_ENCONTRADO";
+function esDeNegocio(
+  e: ErrorDePersistencia | "PEDIDO_NO_ENCONTRADO" | "PEDIDO_CERRADO",
+): e is "PEDIDO_NO_ENCONTRADO" | "PEDIDO_CERRADO" {
+  return e === "PEDIDO_NO_ENCONTRADO" || e === "PEDIDO_CERRADO";
 }

@@ -8,17 +8,27 @@ import { describe, expect, it } from "vitest";
  * (`diaCivilEnArgentina`, `instanteIsoEnArgentina`) o de `hoyEnArgentina`. Falla si otro archivo de `src` o `apps` (pruebas aparte) escribe el desfase a
  * mano en milisegundos: `3 * 60 * 60 * 1000`, `3 * 3_600_000` o `10_800_000`.
  * Previene: el cálculo del día de Argentina escrito a mano en 7 lugares (medido el 18/12/2026), cada uno libre de desfasarse de los demás (el corte de la caja diaria).
- * Qué NO ve: el desfase en otras unidades u horas sueltas (`DESFASE_EN_HORAS = 3`), y el literal `T00:00:00-03:00` (que interpreta una fecha con su huso).
+ * También: el nombre de la zona (`"America/Argentina/Buenos_Aires"` entre comillas dobles, como deja el formateador) se escribe solo en `ZONA_DE_ARGENTINA` (`fecha-civil-hasta-hoy.ts`).
+ * Qué NO ve: el desfase en otras unidades u horas sueltas (`DESFASE_EN_HORAS = 3`), el literal `T00:00:00-03:00` (que interpreta una fecha con su huso) y la zona escrita dentro de un SQL (`lectura-de-letras-del-emisor.ts`, `repositorio-de-conciliaciones.ts`).
  */
 
 const RAIZ = join(import.meta.dirname, "../..");
 const FUENTE = "src/primitivas/tiempo/instante-en-argentina.ts";
+const FUENTE_DE_LA_ZONA = "src/primitivas/tiempo/fecha-civil-hasta-hoy.ts";
+const ZONA_A_MANO = /"America\/Argentina\/Buenos_Aires"/;
 const DESFASE_A_MANO =
   /\b3\s*\*\s*60\s*\*\s*60\s*\*\s*1_?000\b|\b3\s*\*\s*3_?600_?000\b|\b10_?800_?000\b/;
 
 export function desfasesEscritosAMano(archivos: ReadonlyMap<string, string>): string[] {
   return [...archivos]
     .filter(([ruta, texto]) => ruta !== FUENTE && DESFASE_A_MANO.test(texto))
+    .map(([ruta]) => ruta)
+    .sort();
+}
+
+export function zonasEscritasAMano(archivos: ReadonlyMap<string, string>): string[] {
+  return [...archivos]
+    .filter(([ruta, texto]) => ruta !== FUENTE_DE_LA_ZONA && ZONA_A_MANO.test(texto))
     .map(([ruta]) => ruta)
     .sort();
 }
@@ -44,6 +54,28 @@ describe("desfase de Argentina: una sola definición", () => {
 
   it("ningún otro archivo escribe el desfase a mano", () => {
     expect(desfasesEscritosAMano(codigo())).toEqual([]);
+  });
+
+  it("ningún otro archivo escribe el nombre de la zona entre comillas dobles (`ZONA_DE_ARGENTINA`)", () => {
+    expect(zonasEscritasAMano(codigo())).toEqual([]);
+  });
+
+  it.each([
+    ["comillas dobles", 'const Z = "America/Argentina/Buenos_Aires";'],
+    [
+      "en un objeto",
+      'new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });',
+    ],
+  ])("violación inyectada de la zona: %s", (_forma, texto) => {
+    expect(zonasEscritasAMano(new Map([["src/x.ts", texto]]))).toEqual(["src/x.ts"]);
+  });
+
+  it("la zona escrita dentro de un SQL (sin comillas de TS alrededor) no es de esta regla", () => {
+    expect(
+      zonasEscritasAMano(
+        new Map([["src/x.ts", "sql`at time zone 'America/Argentina/Buenos_Aires' `"]]),
+      ),
+    ).toEqual([]);
   });
 
   it.each([

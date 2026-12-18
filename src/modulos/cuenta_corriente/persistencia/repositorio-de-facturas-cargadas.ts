@@ -26,7 +26,7 @@ export type FacturaCargadaGuardada = Readonly<{
 }>;
 
 /**
- * Persistencia de la marca «esta factura ya se cargó a la cuenta del cliente» (0207, A): solo inserción (disparadores de la base, también para el dueño). Todo filtra por la empresa. La única por
+ * Persistencia de la marca «esta factura ya se cargó a la cuenta del cliente» (0208, A): solo inserción (disparadores de la base, también para el dueño). Todo filtra por la empresa. La única por
  * (empresa, comprobante) es el árbitro de dos cargas a la vez: una inserta y la otra choca. Solo escribe la marca CARGADA: la SIN_EFECTO existe en la base para condiciones que no cambian y todavía
  * nadie la escribe (el barrido ni siquiera encola lo que no se puede cargar).
  */

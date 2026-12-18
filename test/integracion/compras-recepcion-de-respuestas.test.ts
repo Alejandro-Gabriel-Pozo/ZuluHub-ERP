@@ -199,5 +199,17 @@ describe.skipIf(base === null)(
       expect(descartes).toEqual([]);
       expect(await filas(m)).toEqual([]);
     });
+
+    it("lo que llega a un pedido CERRADO se descarta y se cuenta con su motivo, sin guardar nada", async () => {
+      const m = await armarMundo(c);
+      const p = await pedido(m);
+      valorDe(await c.casos.cerrarPedidoDePago(m.e.gerente, { pedidoId: p.id }));
+      descartes.length = 0;
+      const r = await recibir()(correo(p.token, { cuerpo: "contenido privado" }));
+      expect(r).toEqual({ ok: true, valor: { tipo: "DESCARTADA", motivo: "PEDIDO_CERRADO" } });
+      expect(descartes).toEqual(["PEDIDO_CERRADO"]);
+      expect(JSON.stringify(descartes)).not.toContain("contenido privado");
+      expect(await filas(m)).toEqual([]);
+    });
   },
 );

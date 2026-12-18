@@ -831,6 +831,12 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "compras.cerrarPedidoDePago": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Cierre de un pedido de pago para que no reciba más respuestas por correo (18/12/2026, DEC-COM-205): sin pantalla hasta la de pedidos de pago, con sus textos y ficha aceptados.",
+      "tramo": "Pantalla «Pedir pago a Administración» (ver, anular y cerrar pedidos), con ficha y recorrido.",
+      "vence": "2027-03-10"
+    },
     "compras.completarDatosDeRetencion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/retenciones-incompletas"
