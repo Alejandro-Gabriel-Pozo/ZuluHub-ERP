@@ -5,14 +5,19 @@
  * Previene: una redirección abierta («//sitio-ajeno», «https://…», «/\sitio») o un «no encontrado» tras cambiar. Chequeo: `ruta-de-retorno.test.ts`.
  */
 const SOLO_RUTA = /^\/[A-Za-z0-9\-_.~/]*$/;
-const LARGO_MAXIMO = 256;
+/** Borde: la ruta que manda el navegador al cambiar de sucursal. Solo sale una ruta conocida del menú, así que no necesita más de 256 (a propósito distinto del 512 de `capacidades/experiencia/ruta-de-retorno.ts`: otro borde, no se unifican). */
+const LARGO_MAXIMO_DE_LA_RUTA_AL_CAMBIAR_DE_SUCURSAL = 256;
 const INICIO = "/";
 // La puerta de «Elegir sucursal» no es un destino al que volver: elegida la sucursal, se sigue por el Inicio.
 const PUERTA = "/sucursal";
 
 /** La ruta sin consulta ni ancla ni barra final; `null` si lo que llegó no es una ruta interna simple. */
 function normalizada(pedida: unknown): readonly string[] | null {
-  if (typeof pedida !== "string" || pedida.length === 0 || pedida.length > LARGO_MAXIMO)
+  if (
+    typeof pedida !== "string" ||
+    pedida.length === 0 ||
+    pedida.length > LARGO_MAXIMO_DE_LA_RUTA_AL_CAMBIAR_DE_SUCURSAL
+  )
     return null;
   if (!SOLO_RUTA.test(pedida) || pedida.includes("//")) return null;
   const segmentos = pedida.split("/").filter((s) => s !== "");

@@ -19,7 +19,7 @@ import { ORIGEN_DE_LA_COBRANZA_DE_VENTA, ORIGEN_DEL_CARGO_DE_VENTA } from "./car
  * Tope de filas de UNA exportación: por encima NO se corta en silencio ni se arma a medias, se rechaza el pedido entero. Previene: una petición web que arma un archivo sin tope (memoria y
  * tiempo de la función) y un archivo parcial que parece completo.
  */
-export const FILAS_MAXIMAS_DE_LA_EXPORTACION = 20_000;
+export { FILAS_MAXIMAS_DE_LA_EXPORTACION } from "../../../primitivas/planilla/filas-maximas";
 
 export const COLUMNAS_DE_LA_EXPORTACION = [
   "cliente",

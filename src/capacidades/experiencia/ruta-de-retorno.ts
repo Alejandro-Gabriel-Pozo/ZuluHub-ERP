@@ -11,7 +11,7 @@ import { caminoDeRutaPropia } from "./ruta-propia";
  * - Fuente: la arma `ProveedorDeSesion` con `window.location.pathname + search` (el camino ya viene escrito con `%XX` y la consulta
  *   con `URLSearchParams`, ver `direccionDelListado`) y la lee la pantalla de ingreso desde `?volver=`; la manda el navegador, así
  *   que se trata como dato hostil.
- * - Qué permite: hasta `LARGO_MAXIMO` (512) caracteres; el CAMINO (lo anterior a `?` o `#`) es el de una ruta propia
+ * - Qué permite: hasta `LARGO_MAXIMO_DE_LA_RUTA_AL_INGRESAR` (512) caracteres; el CAMINO (lo anterior a `?` o `#`) es el de una ruta propia
  *   (`ruta-propia.ts`, su ficha); lo que sigue (consulta y fragmento) tiene solo `? # / & = % + * . _ ~ -`, letras y dígitos
  *   ASCII, que es lo que escribe `URLSearchParams` (el `+` es un espacio y el `*` queda sin codificar; sin ellos se perdería el
  *   retorno de un listado con texto buscado, p. ej. `?texto=Hotel+Sol`).
@@ -21,7 +21,8 @@ import { caminoDeRutaPropia } from "./ruta-propia";
  *   `/\evil.com`, `/%2f%2fevil.com`, `https://evil.com`, `/ingreso`, `/ventas?x=a:b`.
  */
 const RUTA_DE_INICIO = "/";
-const LARGO_MAXIMO = 512;
+/** Borde: la ruta a la que se vuelve después de ingresar (viene del enlace, con consulta). A propósito distinto del 256 de `apps/web/ui/navegacion/ruta-de-retorno.ts` y `ruta-de-vuelta.ts`: otro borde, no se unifican (dueño, 18/12/2026). */
+const LARGO_MAXIMO_DE_LA_RUTA_AL_INGRESAR = 512; // fuente-unica: ajeno — el largo de la ruta a la que se vuelve tras ingresar es otro dato que el del token de una invitación; coincide el número, no el dato
 /** Consulta y fragmento: lo que escribe `URLSearchParams` más `? # /` de los separadores y del fragmento. */
 const CONSULTA_Y_FRAGMENTO = /^[?#][A-Za-z0-9/?#%&=+*._~-]*$/;
 
@@ -29,7 +30,7 @@ const CONSULTA_Y_FRAGMENTO = /^[?#][A-Za-z0-9/?#%&=+*._~-]*$/;
 const NO_ES_DESTINO = /^\/(s|api|ingreso)(\/|\?|#|$)/i;
 
 export function rutaDeRetorno(candidata: string | null | undefined): string {
-  if (typeof candidata !== "string" || candidata.length > LARGO_MAXIMO) {
+  if (typeof candidata !== "string" || candidata.length > LARGO_MAXIMO_DE_LA_RUTA_AL_INGRESAR) {
     return RUTA_DE_INICIO;
   }
   const corte = candidata.search(/[?#]/);
