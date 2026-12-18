@@ -7,7 +7,7 @@ import { comprobarQueOpera, type EmpresaNoOpera } from "../../../contexto/estado
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { Dato } from "../../../puertos/sin-secretos";
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { esErrorDePersistencia, type ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import type { TxDeCuentaCorriente } from "./contrato";
 
@@ -71,8 +71,7 @@ export async function repetirSiOtroGano<T, E>(
   if (primera.ok) return primera;
   const error = primera.error as ErrorDePersistencia;
   const chocoConOtro =
-    typeof error === "object" &&
-    "tipo" in error &&
+    esErrorDePersistencia(error) &&
     error.tipo === "Unicidad" &&
     error.restriccion !== null &&
     restricciones.includes(error.restriccion);

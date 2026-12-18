@@ -1,10 +1,6 @@
 import { err, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { esErrorDePersistencia, type ErrorDePersistencia } from "../../../puertos/transacciones";
 import { ERRORES_DEL_LIBRO_POR_RESTRICCION } from "../persistencia/errores-por-restriccion";
-
-function esErrorDePersistencia(error: unknown): error is ErrorDePersistencia {
-  return typeof error === "object" && error !== null && "tipo" in error;
-}
 
 function errorDeNegocioDeRestriccion(error: ErrorDePersistencia): string | null {
   if (

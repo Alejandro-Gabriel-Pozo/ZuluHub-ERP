@@ -6,7 +6,7 @@ import { importeAJson, importeATexto, type ImporteJson } from "../../../primitiv
 import { esUuidCanonico, sucursalId } from "../../../primitivas/identificadores/marca";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { esErrorDePersistencia, type ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
   claveDeLinea,
   decidirDevolucion,
@@ -315,8 +315,7 @@ export function armarDevolverIngresoDeDinero({ transacciones, reglas }: Dependen
     const resultado = await repetirSiOtroGano(ejecutar, UNICAS_DE_LA_DEVOLUCION);
     if (
       !resultado.ok &&
-      typeof resultado.error === "object" &&
-      "tipo" in resultado.error &&
+      esErrorDePersistencia(resultado.error) &&
       resultado.error.tipo === "Check" &&
       resultado.error.restriccion === TOPE_DE_LA_BASE
     ) {

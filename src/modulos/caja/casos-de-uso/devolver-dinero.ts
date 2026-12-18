@@ -6,7 +6,7 @@ import type { EmpresaNoOpera } from "../../../contexto/estados";
 import { importeAJson, importeATexto, type ImporteJson } from "../../../primitivas/dinero/importe";
 import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { esErrorDePersistencia, type ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
   claveDeLinea,
   decidirDevolucion,
@@ -287,8 +287,7 @@ function armarLaDevolucion({ transacciones, reglas }: DependenciasDeCaja, sinNot
     const resultado = await repetirSiOtroGano(ejecutar, UNICAS_DE_LA_DEVOLUCION);
     if (
       !resultado.ok &&
-      typeof resultado.error === "object" &&
-      "tipo" in resultado.error &&
+      esErrorDePersistencia(resultado.error) &&
       resultado.error.tipo === "Check" &&
       resultado.error.restriccion === TOPE_DE_LA_BASE
     ) {

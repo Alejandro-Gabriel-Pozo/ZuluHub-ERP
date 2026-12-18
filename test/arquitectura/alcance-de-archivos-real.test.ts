@@ -50,8 +50,8 @@ const { esPruebaDeNode } = require("../../arquitectura/planificar-mutacion.cjs")
 };
 
 const RAIZ = join(import.meta.dirname, "../..");
-/** La cantidad más alta de archivos declarados que se aceptó jamás (estado inicial del 15/12/2026). Subirla exige cambiar esta línea a propósito, a la vista del PR: la deuda solo baja. */
-const CANTIDAD_MAXIMA_DECLARADA = 30;
+/** La cantidad más alta de archivos declarados que se aceptó jamás (estado inicial del 15/12/2026; subida de 30 a 31 el 18/12/2026 por decisión del dueño, «acepto tus recomendaciones», para declarar `src/puertos/transacciones.ts`). Subirla exige cambiar esta línea a propósito, a la vista del PR: la deuda solo baja. */
+const CANTIDAD_MAXIMA_DECLARADA = 31;
 
 /** La fecha de hoy en Argentina (UTC-3), formato AAAA-MM-DD. */
 const hoyEnArgentina = (): string =>

@@ -1,5 +1,5 @@
 import { err, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { esErrorDePersistencia, type ErrorDePersistencia } from "../../../puertos/transacciones";
 import { ERRORES_DE_EMPRESAS_POR_RESTRICCION } from "../persistencia/repositorios";
 
 /**
@@ -8,10 +8,6 @@ import { ERRORES_DE_EMPRESAS_POR_RESTRICCION } from "../persistencia/repositorio
  * restricción que no declara (o que no tiene error de negocio, `NO_TRADUCIDA`) sale como el
  * `ErrorDePersistencia` tipado que ya es: nunca se traga ni se disfraza.
  */
-function esErrorDePersistencia(error: unknown): error is ErrorDePersistencia {
-  return typeof error === "object" && error !== null && "tipo" in error;
-}
-
 function errorDeNegocioDeRestriccion(error: ErrorDePersistencia): string | null {
   if (
     error.tipo !== "Unicidad" &&
