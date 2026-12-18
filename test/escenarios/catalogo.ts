@@ -46,9 +46,9 @@ export const ESCENARIOS = {
   },
   PLATO_EN_MEDIO_TAMANO: {
     id: 4,
-    // Es una VARIANTE DE TAMAÑO con factor (0,5), la que existe en el código; no una fracción de la cantidad vendida ni la perilla `composiciones_por_tamano` (sin consumidor en `src/modulos`).
+    // Es una VARIANTE DE TAMAÑO con factor (0,5), no una fracción de la cantidad vendida (escenario 8). La receta baja según la medida desde el 17/12/2026, sin la perilla `composiciones_por_tamano` (sin consumidor).
     titulo:
-      "Escenario 4: vender un plato con variante de tamaño «Media» (factor 0,5) descuenta la proporción del tamaño en lo que escala",
+      "Escenario 4: vender un plato con variante de tamaño «Media» (factor 0,5) descuenta la proporción del tamaño: la receta base y lo que escala",
     archivo: "04-plato-en-medio-tamano.test.ts",
   },
   COMBO_O_PROMOCION: {
@@ -69,5 +69,54 @@ export const ESCENARIOS = {
       "Escenario 7 (conducta actual, a revisar): un plato sin receta ni artículo con una opción que consume no descuenta lo de la opción",
     archivo: "07-plato-sin-receta-con-opcion-que-consume.test.ts",
     conductaActualARevisar: true,
+  },
+  MEDIA_PIZZA_POR_FRACCIONES: {
+    id: 8,
+    titulo:
+      "Escenario 8: vender media pizza por fracciones cobra la mitad, descuenta la mitad del stock y se puede repetir y anular",
+    archivo: "08-media-pizza-por-fracciones.test.ts",
+  },
+  VENTA_CON_STOCK_INSUFICIENTE: {
+    id: 9,
+    titulo:
+      "Escenario 9: una venta con stock insuficiente pasa o se frena según la política y deja rastro",
+    archivo: "09-venta-con-stock-insuficiente.test.ts",
+  },
+  COBRO_DE_MESA_CON_DOS_MEDIOS: {
+    id: 10,
+    titulo:
+      "Escenario 10: cobrar una mesa con efectivo y tarjeta suma la caja por medio y descuenta el stock una vez",
+    archivo: "10-cobro-de-mesa-con-dos-medios.test.ts",
+  },
+  COBRO_REPETIDO: {
+    id: 11,
+    titulo:
+      "Escenario 11: un cobro repetido (doble clic o corte de red) cobra y descuenta una sola vez",
+    archivo: "11-cobro-repetido.test.ts",
+  },
+  ANULAR_EL_COBRO: {
+    id: 12,
+    titulo:
+      "Escenario 12: anular un ticket cobrado devuelve la caja y el stock una sola vez, con quién y cuándo",
+    archivo: "12-anular-el-cobro.test.ts",
+  },
+  CIERRE_DEL_DIA_CORTE_DE_MEDIANOCHE: {
+    id: 13,
+    titulo:
+      "Escenario 13: las ventas de las 23:50 y de las 00:10 hora Argentina caen cada una en su día",
+    archivo: "13-cierre-del-dia-corte-de-medianoche.test.ts",
+  },
+  VENTA_PASADA_LA_MEDIANOCHE_CON_LA_CAJA_ABIERTA: {
+    id: 14,
+    titulo:
+      "Escenario 14 (conducta actual, a revisar): una venta cobrada pasada la medianoche con la caja del día anterior abierta queda en el día anterior",
+    archivo: "14-venta-pasada-la-medianoche-con-la-caja-abierta.test.ts",
+    conductaActualARevisar: true,
+  },
+  MESA_CON_VARIAS_RONDAS: {
+    id: 15,
+    titulo:
+      "Escenario 15: una mesa con varias rondas y una línea anulada cobra y descuenta solo lo vigente",
+    archivo: "15-mesa-con-varias-rondas.test.ts",
   },
 } as const satisfies Record<string, EscenarioDeNegocio>;

@@ -39,6 +39,27 @@ export type PrecioDeVentaParaStock = Readonly<{
   ivaEnPuntos: string | null;
 }>;
 
+/**
+ * Una opción elegible de un producto con su VERSIÓN vigente (la de mayor número): lo que stock necesita para costear «el plato con la opción». `recargoConIva` es lo que se cobra de más por elegirla (texto decimal
+ * exacto, 6 decimales, IVA incluido): el de la sucursal si tiene el suyo y, si no, el de la última versión (la misma regla que al cotizar).
+ */
+export type OpcionParaCostear = Readonly<{
+  opcionId: string;
+  versionId: string;
+  nombre: string;
+  recargoConIva: string;
+}>;
+
+/** Un grupo de elecciones activo del producto (INCLUIDA o ADICIONAL: la variante no consume), con sus opciones activas en el orden de la carta. */
+export type GrupoParaCostear = Readonly<{
+  grupoId: string;
+  nombre: string;
+  clase: "INCLUIDA" | "ADICIONAL";
+  esObligatorio: boolean;
+  admiteVarias: boolean;
+  opciones: readonly OpcionParaCostear[];
+}>;
+
 export interface ProductosParaStock {
   obtener(empresa: EmpresaId, id: string): Promise<ProductoParaStock | null>;
   /**
@@ -53,6 +74,16 @@ export interface ProductosParaStock {
     empresa: EmpresaId,
     versiones: readonly string[],
   ): Promise<Map<string, ConsumoDeVersion[]>>;
+  /**
+   * Los grupos de elecciones activos del producto con sus opciones activas y su versión vigente, en el orden de la carta; solo lectura. El recargo de cada opción es el de la sucursal si se da y tiene el suyo
+   * (`precio_vigente`, el único lector de precios) y, si no, el de su última versión.
+   */
+  eleccionesDelProducto(
+    empresa: EmpresaId,
+    productoId: string,
+    sucursalId: string | null,
+    en: Date,
+  ): Promise<GrupoParaCostear[]>;
   /** El factor de tamaño de cada versión de opción (texto decimal), por id de versión; 1 por defecto en la base. */
   factoresDeTamano(empresa: EmpresaId, versiones: readonly string[]): Promise<Map<string, string>>;
   /** El precio de venta vigente en `en` (de la sucursal, si se da y tiene el suyo; si no, el de la empresa). `null` si el producto no existe o nunca tuvo precio. Solo lectura. */

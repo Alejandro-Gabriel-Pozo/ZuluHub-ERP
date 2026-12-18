@@ -11,13 +11,17 @@ import {
   type VistaDeProducto,
 } from "../../../src/capacidades/experiencia/vidriera/vista";
 import type { AlcanceDelHost } from "../../../src/capacidades/experiencia/puerta";
-import { logoPublicoDeLaCarta } from "../../../src/capacidades/experiencia/vidriera/logo-publico";
+import {
+  iconoPublicoDeLaCarta,
+  logoPublicoDeLaCarta,
+} from "../../../src/capacidades/experiencia/vidriera/logo-publico";
 import { portadaPublicaDeLaCarta } from "../../../src/capacidades/experiencia/vidriera/portada-publica";
 import { fotoPublicaDelProducto } from "../../../src/capacidades/experiencia/vidriera/foto-publica";
 import type { CartaDeLaLista, VidrieraPublica } from "../../../src/puertos/vidriera-publica";
 import { rutaPublicaDeLaCarta } from "../../../src/capacidades/experiencia/vidriera/ruta-publica";
 import { tieneFormaDeNombreDeDireccion } from "../../../src/primitivas/texto/nombre-de-direccion-de-carta";
 import { web } from "./composicion";
+import { unaVezPorPedido } from "./lectura-por-pedido";
 
 /**
  * Lo que las páginas de la carta piden al servidor (C-2). Es el único lugar que elige la implementación del
@@ -26,6 +30,12 @@ import { web } from "./composicion";
  * los del catálogo.
  */
 const vidrieras = (): VidrieraPublica => web.vidrieraPublica();
+
+/** La lectura de una carta por código, UNA vez por pedido: la piden `generateMetadata` y la página (el `Save-Data` solo cambia cómo se arma la vista, no lo que se lee). */
+const vidrieraDelPedido = (puerta: AlcanceDelHost, codigo: string) =>
+  unaVezPorPedido(puerta, "vidriera.porCodigo", [codigo], () =>
+    vidrieras().porCodigo(puerta, codigo),
+  );
 
 /** Los textos de la carta cuando no hay una carta a mano (las pantallas de «no está»). */
 export function textosPorDefectoDeLaVidriera(): TextosDeVidriera {
@@ -57,7 +67,9 @@ export async function codigoDeLaCartaDeLaRuta(
   tramo: string,
 ): Promise<string | null> {
   return tieneFormaDeNombreDeDireccion(tramo)
-    ? vidrieras().codigoDeLaDireccion(puerta, tramo)
+    ? unaVezPorPedido(puerta, "vidriera.codigoDeLaDireccion", [tramo], () =>
+        vidrieras().codigoDeLaDireccion(puerta, tramo),
+      )
     : tramo;
 }
 
@@ -72,7 +84,7 @@ export async function vidrieraParaLaPantalla(
   /** El pedido trae `Save-Data: on` (`ahorroDeDatosDelPedido`): el modelo efectivo es Lista. */
   ahorroDeDatos = false,
 ): Promise<VidrieraParaLaPantalla | null> {
-  const vidriera = await vidrieras().porCodigo(puerta, codigo);
+  const vidriera = await vidrieraDelPedido(puerta, codigo);
   if (vidriera === null) return null;
   const textos = textosDeVidriera({});
   return {
@@ -101,7 +113,7 @@ export async function productoParaLaPantalla(
   codigo: string,
   segmento: string,
 ): Promise<(VidrieraParaLaPantalla & Readonly<{ producto: VistaDeProducto }>) | null> {
-  const vidriera = await vidrieras().porCodigo(puerta, codigo);
+  const vidriera = await vidrieraDelPedido(puerta, codigo);
   if (vidriera === null) return null;
   const textos = textosDeVidriera({});
   const vista = armarVistaDeVidriera(
@@ -136,6 +148,24 @@ export async function logoDeLaVidriera(
   tramoDeVersion: string,
 ): Promise<Uint8Array | null> {
   return logoPublicoDeLaCarta(
+    {
+      vidriera: vidrieras(),
+      traedor: web.imagenesExternas(),
+      memoria: web.memoriaDeLogos(),
+    },
+    puerta,
+    codigo,
+    tramoDeVersion,
+  );
+}
+
+/** Los bytes del ÍCONO cuadrado de la pestaña de la carta, o `null` (404 neutro): la misma puerta que el logo y el resto es `iconoPublicoDeLaCarta`. */
+export async function iconoDeLaVidriera(
+  puerta: AlcanceDelHost,
+  codigo: string,
+  tramoDeVersion: string,
+): Promise<Uint8Array | null> {
+  return iconoPublicoDeLaCarta(
     {
       vidriera: vidrieras(),
       traedor: web.imagenesExternas(),

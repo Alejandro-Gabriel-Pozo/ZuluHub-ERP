@@ -50,4 +50,10 @@ export const DECLARACIONES_DE_CONSULTAS = {
   ultimoCostoDeCompra: { accion: "costos.ver" },
   // La pantalla «Diferencias observadas» (PR-STK-OBS, DEC-STK-022): cantidades y valores, todo detrás de `costos.ver` (el faltante ya es dato sensible).
   diferenciaObservadaPorIngrediente: { accion: "costos.ver" },
+  // Las excepciones de existencia negativa (DEC-STK-025): el reporte del día y el aviso del cierre de una venta. Sin valorizar: las ve quien puede mirar stock (`stock.ver`).
+  excepcionesDeNegativoDelDia: { accion: "stock.ver" },
+  excepcionesDeNegativoDeUnaVenta: { accion: "stock.ver" },
+  // Los avisos de «sin artículo ni receta» (DEC-STK-026). QUIÉN los ve está SOLO acá: gerente y administrador por defecto (DEC-STK-027, dueño 17/12/2026: «Encargado lo crea el gerente»; el gerente puede dar la acción a un rol propio), con una acción propia de stock (`stock.ver_cobertura_de_consumo`; un módulo solo exige las acciones del suyo, X1). No llevan cantidades ni existencias: solo el nombre del insumo.
+  coberturaDeInsumos: { accion: "stock.ver_cobertura_de_consumo" },
+  coberturaDeUnaVenta: { accion: "stock.ver_cobertura_de_consumo" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

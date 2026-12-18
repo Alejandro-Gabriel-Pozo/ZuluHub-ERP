@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-027",
+  "fecha": "2026-12-17",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Los avisos de sin artículo ni receta (stock.ver_cobertura_de_consumo) los ven por defecto gerente y administrador. El encargado lo crea el gerente como rol propio y le da las acciones que quiera.",
+  "que_cambia": "Sin cambios en el código: no hay nivel fijo nuevo de encargado. El gerente puede dar esta acción a un rol propio desde Roles.",
+  "donde": "Respuesta escrita del dueño del 17/12/2026: «Encargado lo crea el gerente», relevada por Padre; DEC-STK-026"
+}

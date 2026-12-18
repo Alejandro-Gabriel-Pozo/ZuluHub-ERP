@@ -1379,7 +1379,7 @@ describe.skipIf(base === null)(
         await conAppDe(b(), m, async (s) => {
           const nuevo = filasDe(
             await s.intentar(
-              `insert into medio_de_pago (empresa_id, tipo, nombre) values ($1, 'TARJETA_CREDITO', 'Crédito visa') returning pide_cupon, pide_ultimos4, pide_marca, pide_cuotas, pide_dni`,
+              `insert into medio_de_pago (empresa_id, tipo, nombre) values ($1, 'OTRO', 'Crédito visa') returning pide_cupon, pide_ultimos4, pide_marca, pide_cuotas, pide_dni`,
               [m.empresa],
             ),
           );
@@ -1984,25 +1984,36 @@ describe.skipIf(base === null)(
               esc.cuentas.terminal,
             ]),
           );
+          // «Otro» es el único tipo con varios medios (DEC-CAJ-125): ahí se prueban el nombre único y el único sin nombre.
           acepta(
             await s.intentar(
-              "insert into medio_de_pago (empresa_id, tipo, nombre) values ($1, 'QR', 'Mercado Pago')",
+              "insert into medio_de_pago (empresa_id, tipo, nombre) values ($1, 'OTRO', 'Mercado Pago')",
               [m.empresa],
             ),
           );
           clave(
             await s.intentar(
-              "insert into medio_de_pago (empresa_id, tipo, nombre) values ($1, 'QR', 'mercado pago')",
+              "insert into medio_de_pago (empresa_id, tipo, nombre) values ($1, 'OTRO', 'mercado pago')",
               [m.empresa],
             ),
             "medio_de_pago_nombre_uk",
           );
           clave(
-            await s.intentar("insert into medio_de_pago (empresa_id, tipo) values ($1, 'QR')", [
+            await s.intentar("insert into medio_de_pago (empresa_id, tipo) values ($1, 'OTRO')", [
               m.empresa,
             ]),
             "medio_de_pago_sin_nombre_uk",
           );
+          // Un segundo medio de un tipo único, con otro nombre, lo frena el índice por tipo (0204).
+          for (const tipo of ["TARJETA_DEBITO", "TARJETA_CREDITO", "QR", "TRANSFERENCIA"]) {
+            clave(
+              await s.intentar(
+                `insert into medio_de_pago (empresa_id, tipo, nombre) values ($1, '${tipo}', 'Segundo medio')`,
+                [m.empresa],
+              ),
+              "medio_de_pago_tipo_unico_uk",
+            );
+          }
           clave(
             await s.intentar(
               "insert into cuenta_de_cobro (empresa_id, tipo, nombre, sucursal_id) values ($1, 'TERMINAL', 'terminal 1', $2)",
@@ -2411,6 +2422,16 @@ describe.skipIf(base === null)(
             join(CARPETA_DE_MIGRACIONES, "reversiones", "0091_revertir_movimiento_de_dinero.sql"),
             "utf8",
           );
+          // Los pedidos de pago (0196) apuntan a los adjuntos (0195): se bajan antes que ellos.
+          const dePedidos = await readFile(
+            join(CARPETA_DE_MIGRACIONES, "reversiones", "0196_revertir_pedidos_de_pago.sql"),
+            "utf8",
+          );
+          // Los adjuntos de compras (0195) apuntan a los pagos y a las facturas: se bajan antes que el pago a cuenta.
+          const deAdjuntos = await readFile(
+            join(CARPETA_DE_MIGRACIONES, "reversiones", "0195_revertir_adjuntos_de_compras.sql"),
+            "utf8",
+          );
           // El pago a cuenta (0133) apunta a la caja de la que salió el efectivo: se baja primero.
           const dePagosACuenta = await readFile(
             join(
@@ -2475,6 +2496,8 @@ describe.skipIf(base === null)(
           await c.query(deVentaSinEmision);
           await c.query(deDiferencias);
           await c.query(deLaMarca);
+          await c.query(dePedidos);
+          await c.query(deAdjuntos);
           await c.query(dePagosACuenta);
           await c.query(deLaDiferenciaDeJornada);
           await c.query(deMovimientosDeDinero);

@@ -5,6 +5,20 @@
   "caja.medios.agregar": {
     "porDefecto": "Agregar medio"
   },
+  "caja.medios.aviso_efectivo_doble": {
+    "porDefecto": "Hay dos medios \"Efectivo\" activos. En el arqueo usá \"{real}\" y no \"{manual}\".",
+    "marcadores": ["real", "manual"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/modelo-de-medios-de-pago.ts",
+        "nombre": "avisoDeEfectivoDoble"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-123"
+    }
+  },
   "caja.accion.editar": {
     "porDefecto": "Editar"
   },
@@ -124,6 +138,19 @@
     ],
     "fuente": {
       "decision": "DEC-PAN-122"
+    }
+  },
+  "caja.error.devolucion_requiere_nota_de_credito": {
+    "porDefecto": "Primero hay que emitir la nota de crédito.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-caja.ts",
+        "nombre": "traducirErrorDeCaja"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-112"
     }
   },
   "caja.error.sin_efectivo_suficiente": {

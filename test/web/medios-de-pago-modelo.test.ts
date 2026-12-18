@@ -5,6 +5,7 @@ import {
   DATOS_DEL_COBRO_CON_TEXTO,
   TIPOS_DE_MEDIO_CON_TEXTO,
   armarLaListaDeMedios,
+  avisoDeEfectivoDoble,
   casillasDeDatos,
   opcionesDeTipo,
   rutaDeUnMedio,
@@ -148,5 +149,23 @@ describe("casillasDeDatos", () => {
     expect(casillasDeDatos([])).toEqual([]);
     expect(casillasDeDatos([{ dato: "cliente", pide: true }])).toEqual([]);
     expect(casillasDeDatos([{ dato: "toString", pide: true }])).toEqual([]);
+  });
+});
+
+describe("avisoDeEfectivoDoble (C4, DEC-CAJ-123; dueño, 18/12/2026)", () => {
+  it("dice cuál usar y cuál no, con los nombres tal como figuran en la lista (el real sin nombre se llama «Efectivo»)", () => {
+    expect(avisoDeEfectivoDoble({ real: null, manual: "Efectivo (manual)" })).toBe(
+      'Hay dos medios "Efectivo" activos. En el arqueo usá "Efectivo" y no "Efectivo (manual)".',
+    );
+    expect(avisoDeEfectivoDoble({ real: "Efectivo caja", manual: "EFECTIVO" })).toBe(
+      'Hay dos medios "Efectivo" activos. En el arqueo usá "Efectivo caja" y no "EFECTIVO".',
+    );
+  });
+
+  it("un nombre con llaves es dato y se muestra tal cual; sin efectivo doble no hay aviso", () => {
+    expect(avisoDeEfectivoDoble({ real: null, manual: "Efectivo {real}" })).toBe(
+      'Hay dos medios "Efectivo" activos. En el arqueo usá "Efectivo" y no "Efectivo {real}".',
+    );
+    expect(avisoDeEfectivoDoble(null)).toBeNull();
   });
 });

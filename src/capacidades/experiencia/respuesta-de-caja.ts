@@ -17,6 +17,8 @@ export const CLAVES_DE_ERRORES_DE_CAJA = {
   // Motivo que la persona puede corregir (DEC-PAN-122).
   CAJA_SERVICIO_ABIERTO: "caja.error.servicio_abierto",
   CAJA_SIN_EFECTIVO_SUFICIENTE: "caja.error.sin_efectivo_suficiente",
+  // C2 (DEC-VEN-112): devolver dinero de un ticket facturado exige la nota de crédito.
+  CAJA_DEVOLUCION_REQUIERE_NOTA_DE_CREDITO: "caja.error.devolucion_requiere_nota_de_credito",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeCaja = keyof typeof CLAVES_DE_ERRORES_DE_CAJA;

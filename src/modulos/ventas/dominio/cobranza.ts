@@ -44,7 +44,14 @@ export type CobroNormalizado = Readonly<{
   datos: DatosDelCobro;
 }>;
 
-const CAMPOS_DE_DATOS = ["cupon", "ultimos4", "marcaDeTarjetaId", "cuotas", "dni"] as const;
+const CAMPOS_DE_DATOS = [
+  "cupon",
+  "ultimos4",
+  "marcaDeTarjetaId",
+  "cuotas",
+  "dni",
+  "conQueSePago",
+] as const;
 
 /** Copia SOLO los campos conocidos y presentes (`undefined` = no vino; `null` y vacío se conservan para que caja los rechace como mal escritos). */
 function recogerDatos(datos: unknown): DatosDelCobro | null {

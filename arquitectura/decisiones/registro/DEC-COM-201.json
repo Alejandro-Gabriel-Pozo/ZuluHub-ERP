@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-201",
+  "fecha": "2026-12-17",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "El historial arriba de la factura usa solo palabras ya aprobadas, sin título ni estados de correo; quién y cuándo con la línea de dos partes ya existente",
+  "que_cambia": "Lo que ve quien abre una factura: Pedido, Pago, Conciliaciones, Corrección, Anulada y Anulado, más persona y fecha y hora con el correo de la persona. El empleado ve la persona solo en el pedido (DEC-COM-200). Los estados del correo quedan para cuando se encienda enviar",
+  "donde": "Padre 17/12/2026 (aceptación del orquestador, filas 173 y 174 de decisiones del dueño del 15/11); ficha-de-facturas.ts y apps/web/ui/plantillas/compras/facturas/modelo-del-historial.ts"
+}

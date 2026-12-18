@@ -188,6 +188,8 @@ describe.skipIf(base === null)("facturación: la migración 0009 contra una base
         "importe",
         // 0029: el símbolo de la unidad que se imprime junto a la cantidad (opcional)
         "unidad",
+        // 0203: el código del producto congelado en el renglón (opcional)
+        "codigo",
       ]);
       expect(await columnasDe("comprobante_alicuota")).toEqual([
         "empresa_id",
@@ -349,6 +351,7 @@ describe.skipIf(base === null)("facturación: la migración 0009 contra una base
       expect(de("comprobante_linea")).toEqual([
         "comprobante_linea_alicuota_ck:c",
         "comprobante_linea_cantidad_ck:c",
+        "comprobante_linea_codigo_ck:c", // 0203
         "comprobante_linea_comprobante_fkey:f",
         "comprobante_linea_descripcion_ck:c",
         "comprobante_linea_descuento_ck:c",

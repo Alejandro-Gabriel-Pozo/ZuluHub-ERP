@@ -40,6 +40,8 @@ export type ComprobanteGuardado = Readonly<{
   claveIdempotencia: string;
   huella: string;
   registradoPor: string;
+  /** Cuándo se cargó (0037: `registrado_en`, la pone la base). */
+  registradoEn: Date;
   anuladoPor: string | null;
   anuladoEn: Date | null;
   motivoDeAnulacion: string | null;
@@ -73,6 +75,7 @@ export const COLUMNAS = [
   "clave_idempotencia",
   "huella",
   "registrado_por",
+  "registrado_en",
   "anulado_por",
   "anulado_en",
   "motivo_de_anulacion",
@@ -112,6 +115,7 @@ export type Fila = {
   clave_idempotencia: string;
   huella: string;
   registrado_por: string;
+  registrado_en: Date;
   anulado_por: string | null;
   anulado_en: Date | null;
   motivo_de_anulacion: string | null;
@@ -158,6 +162,7 @@ export function aComprobante(f: Fila): ComprobanteGuardado {
     claveIdempotencia: f.clave_idempotencia,
     huella: f.huella,
     registradoPor: f.registrado_por,
+    registradoEn: f.registrado_en,
     anuladoPor: f.anulado_por,
     anuladoEn: f.anulado_en,
     motivoDeAnulacion: f.motivo_de_anulacion,

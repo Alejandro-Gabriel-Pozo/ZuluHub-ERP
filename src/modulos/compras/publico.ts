@@ -5,6 +5,8 @@
 export { DECLARACIONES as DECLARACIONES_DE_COMPRAS } from "./casos-de-uso/declaraciones";
 export { DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_COMPRAS } from "./consultas/declaraciones";
 export { crearCasosDeUsoDeCompras, type CasosDeUsoDeCompras } from "./casos-de-uso/casos-de-uso";
+export { crearManejadorDeEnviarPedidoDePago } from "./casos-de-uso/enviar-correo-del-pedido";
+export { TRABAJO_ENVIAR_PEDIDO_DE_PAGO } from "./casos-de-uso/enviar-pedido-de-pago";
 export {
   CLASE_DE_LA_NOTA_DE_CREDITO,
   CLASE_DE_LA_NOTA_DE_DEBITO,

@@ -9,6 +9,7 @@ import {
 import {
   contextoDeInvitacion,
   contextoDePlataforma,
+  contextoDeTrabajoDeUnaPersona,
   contextoDeSesion,
   contextoOperativo,
 } from "./contextos";
@@ -19,6 +20,38 @@ const PERSONA = personaId("22222222-2222-4222-8222-222222222222");
 const MARCA = marcaComercialId("33333333-3333-4333-8333-333333333333");
 const HASH = "a".repeat(64);
 const USUARIO = usuarioAuthId("44444444-4444-4444-8444-444444444444");
+
+describe("contextoDeTrabajoDeUnaPersona", () => {
+  it("arma un contexto operativo con la persona que originó el hecho y SIN marca de entrada", () => {
+    expect(
+      contextoDeTrabajoDeUnaPersona({ empresaId: EMPRESA, personaId: PERSONA, ahora: AHORA }),
+    ).toEqual({
+      tipo: "OPERATIVO",
+      empresaId: EMPRESA,
+      personaId: PERSONA,
+      marcaDeEntrada: null,
+      ahora: AHORA,
+    });
+  });
+
+  it("solo copia los campos del contexto y rechaza una hora inválida", () => {
+    const datos = { empresaId: EMPRESA, personaId: PERSONA, ahora: AHORA, rol: "ADMIN" };
+    expect(Object.keys(contextoDeTrabajoDeUnaPersona(datos)).sort()).toEqual([
+      "ahora",
+      "empresaId",
+      "marcaDeEntrada",
+      "personaId",
+      "tipo",
+    ]);
+    expect(() =>
+      contextoDeTrabajoDeUnaPersona({
+        empresaId: EMPRESA,
+        personaId: PERSONA,
+        ahora: new Date("x"),
+      }),
+    ).toThrow(RangeError);
+  });
+});
 
 describe("contextoOperativo", () => {
   it("arma el contexto con la empresa, la persona, la marca de entrada y la hora que recibe", () => {

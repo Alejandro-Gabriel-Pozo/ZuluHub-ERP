@@ -1,3 +1,4 @@
+import type { ConAlmacen } from "../casos-de-uso/adjuntos";
 import type { DependenciasDeConsultasDeCompras } from "../casos-de-uso/contrato";
 import type { ControlDeStockParaComprar } from "../casos-de-uso/control-de-stock-para-comprar";
 import { crearLector, crearLectorConSnapshot } from "./comun";
@@ -14,6 +15,9 @@ import { armarConsultasDeReemplazo } from "./reemplazo";
 import { armarConsultasDeGastos } from "./gastos";
 import { armarConsultasDeSalidasDeUnGasto } from "./salidas-de-un-gasto";
 import { armarConsultasDeRubrosDeGasto } from "./rubros-de-gasto";
+import { armarConsultasDeAdjuntos } from "./adjuntos";
+import { armarConsultasDePedidosDePago } from "./pedidos-de-pago";
+import { armarConsultasDelRastro } from "./rastro-de-la-factura";
 import { armarConsultasDePagosACuenta } from "./pagos-a-cuenta";
 import { armarConsultasDelLibroIva } from "./libro-iva";
 import { armarConsultasDelGastoPorRubro } from "./gasto-por-rubro";
@@ -25,7 +29,8 @@ import type { SalidasDelInformeDeGasto } from "../casos-de-uso/salidas-del-infor
  */
 export function crearConsultasDeCompras(
   d: DependenciasDeConsultasDeCompras &
-    Readonly<{ controlDeStock?: ControlDeStockParaComprar | undefined }>,
+    Readonly<{ controlDeStock?: ControlDeStockParaComprar | undefined }> &
+    ConAlmacen,
   /** La lectura de las salidas de Caja del informe de gasto (GS-4): la composición lo implementa con caja. */
   salidasDelInforme?: SalidasDelInformeDeGasto,
 ) {
@@ -45,6 +50,9 @@ export function crearConsultasDeCompras(
     ...armarConsultasDeGastos(leer),
     ...armarConsultasDeSalidasDeUnGasto(leer, d.salidasDeCaja),
     ...armarConsultasDePagosACuenta(leer, d.libroDeProveedores),
+    ...armarConsultasDeAdjuntos(leer, d),
+    ...armarConsultasDePedidosDePago(leer),
+    ...armarConsultasDelRastro(leer, d),
     ...armarConsultasDelLibroIva(leer),
     ...armarConsultasDelGastoPorRubro(crearLectorConSnapshot(d), salidasDelInforme),
   };

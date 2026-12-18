@@ -21,6 +21,7 @@ import {
 import { texto } from "../../../src/capacidades/vocabulario/vocabulario";
 import type { PortalPublicado } from "../../../src/puertos/portal-publico";
 import { web } from "./composicion";
+import { unaVezPorPedido } from "./lectura-por-pedido";
 import { metadatosDeLaCarta } from "./metadatos-de-carta";
 import type { Metadata } from "next";
 
@@ -63,7 +64,10 @@ export async function portalParaLaPantalla(
   puerta: PuertaResuelta,
   codigo: string,
 ): Promise<PortalParaElComensal | null> {
-  const portal = await web.portalPublico().porCodigo(puerta, codigo);
+  // La lectura se hace una vez por pedido (la piden `generateMetadata` y la página); el armado de la vista sigue siendo de cada llamada.
+  const portal = await unaVezPorPedido(puerta, "portal.porCodigo", [codigo], () =>
+    web.portalPublico().porCodigo(puerta, codigo),
+  );
   if (portal === null) return null;
   return {
     vista: armarVistaDelPortal(
@@ -105,6 +109,7 @@ export function metadatosDelPortal(
       ),
     },
     ruta,
+    portal.vista.logo,
   );
 }
 
@@ -113,7 +118,9 @@ export function metadatosDelPortal(
  * (`exigirPuerta("CARTA")`), nunca un dato del cliente.
  */
 export function codigoDelPortalDeLaRaiz(puerta: AlcanceDelHost): Promise<string | null> {
-  return web.portalPublico().codigoDeLaRaiz(puerta);
+  return unaVezPorPedido(puerta, "portal.codigoDeLaRaiz", [], () =>
+    web.portalPublico().codigoDeLaRaiz(puerta),
+  );
 }
 
 export type EnlaceAlPortal = Readonly<{ href: string; texto: string }>;
@@ -126,7 +133,12 @@ export async function enlaceAlPortalDeLaCarta(
   puerta: AlcanceDelHost,
   codigoDeCarta: string,
 ): Promise<EnlaceAlPortal | null> {
-  const codigo = await web.portalPublico().codigoDelPortalDeLaCarta(puerta, codigoDeCarta);
+  const codigo = await unaVezPorPedido(
+    puerta,
+    "portal.codigoDelPortalDeLaCarta",
+    [codigoDeCarta],
+    () => web.portalPublico().codigoDelPortalDeLaCarta(puerta, codigoDeCarta),
+  );
   if (codigo === null) return null;
   return { href: rutaPublicaDelPortal(puerta, codigo), texto: texto({}, "portal.volver") };
 }

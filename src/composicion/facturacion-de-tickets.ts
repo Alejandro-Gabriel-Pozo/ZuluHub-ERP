@@ -61,6 +61,7 @@ function aRenglon(r: RenglonDeFactura): Resultado<RenglonDeOrigen, "DATO_DE_FACT
       descripcion: r.descripcion,
       cantidad: cantidadDesdeTexto(r.cantidad),
       unidad: r.unidad,
+      codigo: r.codigo,
       precioUnitario: precioUnitarioDesdeTexto(r.precioUnitario),
       alicuota: r.alicuota as RenglonDeOrigen["alicuota"],
     });

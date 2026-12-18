@@ -42,6 +42,7 @@ describe("armarCobro: la entrada del puerto", () => {
       marcaDeTarjetaId: null,
       cuotas: 3,
       dni: null,
+      conQueSePago: null,
     });
     expect(r.valor.huella).toBe(huellaDelCobro({ ...entrada, datos: r.valor.datos }));
     expect(r.valor.huella).toMatch(/^[0-9a-f]{64}$/);

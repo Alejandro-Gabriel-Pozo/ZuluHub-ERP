@@ -98,6 +98,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas/tickets-del-dia/[ticketId]"
     },
+    "caja.devolverDineroSinNotaDeCredito": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "C2 (17/12/2026): la excepción «devolver sin nota de crédito» ya llega desde la frontera web (devolver-web.ts, campo sinNotaDeCredito); el control de la hoja «Devolver» es otro encargo con su inventario de textos propio.",
+      "tramo": "C2b: control «Devolver sin nota de crédito» en la hoja de devolver de la ficha del ticket.",
+      "vence": "2027-02-26"
+    },
     "caja.editarCaja": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cajas"
@@ -232,13 +238,17 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/familias/[id]/agregar"
     },
+    "catalogo.asignarCodigosDeProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/codigos"
+    },
     "catalogo.cambiarClaseDeProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
     },
     "catalogo.cambiarFormaDeVenta": {
       "estado": "CON_PANTALLA",
-      "ruta": "plataforma:/planes"
+      "ruta": "web:/s/app/catalogo/productos/[id]"
     },
     "catalogo.cambiarNombreEnLaFamilia": {
       "estado": "CON_PANTALLA",
@@ -427,6 +437,12 @@
     "catalogo.productosFueraDeLaCarta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/secciones/[id]"
+    },
+    "catalogo.promocionesParaVender": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E8-T10, PR-E1a (18/12/2026): la lectura de las promociones que se pueden vender en una sucursal se construye en el servidor antes que la hoja de elecciones (E1b), que la usa en el salón y en el mostrador.",
+      "tramo": "E8-T10, PR-E1b: sección «Promociones» y hoja de elecciones en la mesa del salón; el mostrador, PR-E2.",
+      "vence": "2027-03-10"
     },
     "catalogo.reactivarConjunto": {
       "estado": "CON_PANTALLA",
@@ -780,6 +796,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/proveedores/[id]"
     },
+    "compras.anularPedidoDePago": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Pedido de pago a Administración (17/12/2026): el servidor y su guarda están hechos; la pantalla de pedir el pago, ver los pedidos y anular es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
+      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
+      "vence": "2027-03-10"
+    },
     "compras.anularRecepcionPendiente": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/recepciones"
@@ -837,6 +859,12 @@
     "compras.configurarCompras": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/nivel"
+    },
+    "compras.configurarDestinatarioDePedidos": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Pedido de pago a Administración (17/12/2026): el servidor y su guarda están hechos; la pantalla de pedir el pago, ver los pedidos y anular es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
+      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
+      "vence": "2027-03-10"
     },
     "compras.configurarTolerancias": {
       "estado": "SOLO_SERVIDOR",
@@ -901,6 +929,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/facturas/[id]"
     },
+    "compras.destinatarioDePedidos": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Pedido de pago a Administración (17/12/2026): la consulta está hecha; la pantalla de pedidos de pago es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
+      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
+      "vence": "2027-03-10"
+    },
     "compras.devolverAlProveedor": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/devoluciones/nueva"
@@ -911,6 +945,12 @@
       "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
       "vence": "2027-02-26",
       "legada": true
+    },
+    "compras.enviarPedidoDePago": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Pedido de pago a Administración (17/12/2026): el servidor y su guarda están hechos; la pantalla de pedir el pago, ver los pedidos y anular es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
+      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
+      "vence": "2027-03-10"
     },
     "compras.exportarCompras": {
       "estado": "SOLO_SERVIDOR",
@@ -993,6 +1033,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/ordenes"
     },
+    "compras.listarPedidosDePago": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Pedido de pago a Administración (17/12/2026): la consulta está hecha; la pantalla de pedidos de pago es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
+      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
+      "vence": "2027-03-10"
+    },
     "compras.listarRecepcionesSeparadas": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/recepciones"
@@ -1051,6 +1097,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/ordenes/[id]"
     },
+    "compras.obtenerPedidoDePago": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Pedido de pago a Administración (17/12/2026): la consulta está hecha; la pantalla de pedidos de pago es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
+      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
+      "vence": "2027-03-10"
+    },
     "compras.obtenerTolerancias": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
@@ -1096,6 +1148,10 @@
     "compras.queHayQueDeshacerAntesDeCambiarElComprobante": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
+    },
+    "compras.rastroDeLaFactura": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.reemplazarFactura": {
       "estado": "CON_PANTALLA",
@@ -2050,6 +2106,14 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "stock.coberturaDeInsumos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo"
+    },
+    "stock.coberturaDeUnaVenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
     "stock.compararVersiones": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/recetas/[productoId]/versiones/comparar"
@@ -2107,6 +2171,14 @@
     "stock.editarDeposito": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/stock/depositos"
+    },
+    "stock.excepcionesDeNegativoDeUnaVenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
+    "stock.excepcionesDeNegativoDelDia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/excepciones"
     },
     "stock.existenciaValorizada": {
       "estado": "SOLO_SERVIDOR",
@@ -2897,6 +2969,40 @@
     "carta.editarFotoDeProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
+    },
+    "compras.anularAdjunto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
+      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
+      "vence": "2027-03-05"
+    },
+    "compras.confirmarSubidaDeAdjunto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
+      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
+      "vence": "2027-03-05"
+    },
+    "compras.descargarAdjunto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
+      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
+      "vence": "2027-03-05"
+    },
+    "compras.listarAdjuntos": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
+      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
+      "vence": "2027-03-05"
+    },
+    "compras.pedirSubidaDeAdjunto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
+      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
+      "vence": "2027-03-05"
+    },
+    "compras.comprasParaDevolver": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/devoluciones/nueva"
     }
   }
 }

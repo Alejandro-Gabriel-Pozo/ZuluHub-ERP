@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-197",
+  "fecha": "2026-12-17",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una factura tiene a lo sumo un pedido de pago vigente: para volver a pedirla hay que anular el anterior",
+  "que_cambia": "Quien pide dos veces el pago de la misma factura recibe un rechazo hasta anular el primer pedido; así Administración no recibe dos pedidos por lo mismo. Revertir: sacar la comprobación en enviar-pedido-de-pago.ts, sin migración",
+  "donde": "SUPUESTO de la sesión; src/modulos/compras/casos-de-uso/enviar-pedido-de-pago.ts"
+}

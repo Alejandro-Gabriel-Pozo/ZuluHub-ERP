@@ -43,6 +43,13 @@ export interface RepositorioDeCobranzas {
    * DESPUÉS de ver lo que dejó la primera. `false` si no hay ticket con esa cobranza en la empresa.
    */
   bloquearTicketDeLaCobranza(empresa: EmpresaId, cobranza: string): Promise<boolean>;
+  /** C1: el ticket de esa cobranza; `null` si no hay cobranza con ese id en la empresa. Solo lectura. */
+  ticketDeLaCobranza(empresa: EmpresaId, cobranza: string): Promise<string | null>;
+  /**
+   * C2: los comprobantes con que se facturó el ticket de esa cobranza (todos los intentos, vigentes o no: una factura reemitida deja la anterior con sus notas). Vacío si no hay cobranza con ese
+   * id en la empresa o el ticket no se facturó. Solo lectura, con la empresa en el filtro.
+   */
+  comprobantesDeLaCobranza(empresa: EmpresaId, cobranza: string): Promise<readonly string[]>;
   /** VFCP-9: ¿el ticket de esa cobranza está ANULADO? `null`: no hay cobranza con ese id en la empresa. Solo lectura. */
   ticketAnuladoDeLaCobranza(empresa: EmpresaId, cobranza: string): Promise<boolean | null>;
   /**
@@ -111,6 +118,27 @@ export function crearRepositorioDeCobranzas(db: Kysely<VentasDb>): RepositorioDe
           join cobranza_de_ticket c on c.empresa_id = t.empresa_id and c.ticket_id = t.id
          where c.empresa_id = ${empresa} and c.id = ${cobranza} for update of t`.execute(db);
       return filas.rows.length === 1;
+    },
+
+    async ticketDeLaCobranza(empresa, cobranza) {
+      if (!esUuid(cobranza)) return null;
+      const f = await db
+        .selectFrom("cobranza_de_ticket")
+        .select("ticket_id")
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", cobranza)
+        .executeTakeFirst();
+      return f === undefined ? null : f.ticket_id;
+    },
+
+    async comprobantesDeLaCobranza(empresa, cobranza) {
+      if (!esUuid(cobranza)) return [];
+      const filas = await sql<{ comprobante_id: string }>`
+        select d.comprobante_id from documento_de_ticket d
+          join cobranza_de_ticket c on c.empresa_id = d.empresa_id and c.ticket_id = d.ticket_id
+         where c.empresa_id = ${empresa} and c.id = ${cobranza}
+         order by d.intento`.execute(db);
+      return filas.rows.map((f) => f.comprobante_id);
     },
 
     async ticketAnuladoDeLaCobranza(empresa, cobranza) {

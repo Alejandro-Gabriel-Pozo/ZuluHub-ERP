@@ -1,6 +1,7 @@
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import {
   puedeCrearProductos,
+  puedeEditarProductos,
   puedeOcultarEnElLocal,
   puedeOcultarEnLaEmpresa,
 } from "../../../../../../servidor/modulos";
@@ -19,6 +20,7 @@ import {
   armarLaLista,
 } from "../../../../../../ui/plantillas/catalogo/modelo-de-productos";
 import { armarElEnlaceDeCargaRapida } from "../../../../../../ui/plantillas/catalogo/modelo-de-carga-rapida";
+import { armarElEnlaceDeLosCodigos } from "../../../../../../ui/plantillas/catalogo/modelo-de-codigos-de-producto";
 import { armarLosOcultos } from "../../../../../../ui/plantillas/catalogo/modelo-de-ocultos";
 import { ListaDeProductosOcultos } from "../../../../../../ui/plantillas/catalogo/ListaDeProductosOcultos.cliente";
 import { EnlaceDeAccion } from "../../../../../../ui/componentes/EnlaceDeAccion";
@@ -69,6 +71,7 @@ export default async function PaginaDeListaDeProductos({ searchParams }: PropsDe
     const puedeCrear = await puedeCrearProductos(contexto);
     const nuevo = armarElEnlaceDeAlta(puedeCrear);
     const cargaRapida = armarElEnlaceDeCargaRapida(puedeCrear);
+    const codigos = armarElEnlaceDeLosCodigos(await puedeEditarProductos(contexto));
     return (
       <PantallaDeListaDeProductos
         filtros={armarLosFiltros(filtros)}
@@ -85,6 +88,7 @@ export default async function PaginaDeListaDeProductos({ searchParams }: PropsDe
         error={pagina.ok ? null : <ErrorDelDetalle error={pagina.error} />}
         nuevo={nuevo}
         cargaRapida={cargaRapida}
+        codigos={codigos}
         filtroDeOcultos={armarElFiltroDeOcultos(ocultos.ok)}
       />
     );

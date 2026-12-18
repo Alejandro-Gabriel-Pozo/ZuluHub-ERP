@@ -511,6 +511,7 @@ describe.skipIf(base === null)("stock: recetas (E6-T6)", () => {
         sinCosto: [],
         // Sin precio de venta no hay food cost ni margen: todo «sin dato».
         venta: { precioSinIva: null, foodCost: null, margen: null, margenPorcentaje: null },
+        elecciones: [],
       });
       expect(ficha.componentes[0]).toMatchObject({
         bruto: "1.0000",

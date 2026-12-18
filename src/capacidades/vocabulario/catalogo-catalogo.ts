@@ -1,18 +1,20 @@
 import { USOS_DE_LA_IMAGEN_DE_CARTA } from "./usos-de-la-imagen-de-carta";
+import { TEXTOS_DE_CODIGOS_DE_PRODUCTO } from "./textos-de-codigos-de-producto";
 import { TEXTOS_DE_FAMILIAS } from "./textos-de-familias";
+import { TEXTOS_DE_FORMA_DE_VENTA } from "./textos-de-forma-de-venta";
 import { TEXTOS_DE_OPCIONES } from "./textos-de-opciones";
 import { TEXTOS_DE_LA_CARTA_EN_LINEA } from "./textos-de-partes-de-la-carta";
 import { TEXTOS_DE_PROMOCIONES } from "./textos-de-promociones";
 /**
  * Los textos del módulo `catalogo` (prefijo `catalogo.`). Nace vacío (E0-T4): cada etapa que construye el módulo suma acá los suyos, cada uno con su fuente verificable, sin tocar `catalogo.ts` (que ya lo incluye). Existe aparte para que E2, E3 y E4 no editen el mismo archivo.
  * A1 (Productos y precios), primera carga: lista (T1), ficha de datos (T2a), alta (T6) y precio (T3). Fuente de TODO lo que sigue: la maqueta APROBADA `Pedernal-docs/10-ux-ui/prototipos-gastronomia/productos.html` (aprobada por el dueño el 12/11/2026: «Productos también. Solo 2, 4 y 8»; su tabla «Textos nuevos» está aprobada
- * desde el 09/11/2026) y `11-especificaciones/decisiones-del-dueno-2026-11.md` (12/11/2026). Cada grupo cita su fila de «Textos nuevos». En lo que se ve, «medida» y nunca «tamaño»
- * (dueño, 12/11/2026). Lo que NO se carga y por qué: «Categoría» (la maqueta la nombra junto a «Sección de la carta» y el servidor solo tiene la sección: pregunta pendiente al dueño),
- * lo de «Cómo se compra», la alta rápida, las variantes, los grupos de opciones y el consumo (son de T4, de compra y de receta), y los textos «por aprobar» de la maqueta
- * («Precios de», «La empresa», «Ejemplo», «Cómo se vende», «Ocultar»…).
+ * desde el 09/11/2026) y `11-especificaciones/decisiones-del-dueno-2026-11.md` (12/11/2026). Cada grupo cita su fila de «Textos nuevos». En lo que se ve, «medida» y nunca «tamaño» (dueño, 12/11/2026). Lo que NO se carga y por qué: «Categoría» (la maqueta la nombra junto a «Sección de la carta» y el servidor solo tiene la sección: pregunta pendiente al dueño),
+ * lo de «Cómo se compra», la alta rápida, las variantes, los grupos de opciones y el consumo (son de T4, de compra y de receta), y los textos «por aprobar» de la maqueta («Precios de», «La empresa», «Ejemplo», «Cómo se vende», «Ocultar»…).
  */
 export const TEXTOS_DE_CATALOGO = {
+  ...TEXTOS_DE_CODIGOS_DE_PRODUCTO,
   ...TEXTOS_DE_FAMILIAS,
+  ...TEXTOS_DE_FORMA_DE_VENTA,
   ...TEXTOS_DE_OPCIONES,
   ...TEXTOS_DE_LA_CARTA_EN_LINEA,
   ...TEXTOS_DE_PROMOCIONES,
@@ -30,7 +32,6 @@ export const TEXTOS_DE_CATALOGO = {
   "catalogo.accion.cambiar_clase": { porDefecto: "Cambiar clase" }, // DEC-CAT-041
   "catalogo.estado.desactivado": { porDefecto: "Desactivado" },
   "catalogo.estado.falta_completar": { porDefecto: "Falta completar" },
-
   // productos.html, «Textos nuevos»: fila «Clase, compra y alta rápida» («¿Qué es?», «Todos») y la fila «Materia prima · Insumo · Reventa · Elaborado · Producto vendible», cuyas descripciones
   // «son las de la decisión 69, ya aprobadas».
   "catalogo.lista.que_es": { porDefecto: "¿Qué es?" },
@@ -55,7 +56,6 @@ export const TEXTOS_DE_CATALOGO = {
   "catalogo.clase.descripcion.vendible": {
     porDefecto: "Se arma o se produce y se vende; tiene composición.",
   },
-
   // productos.html, «Textos nuevos», fila «Datos» (sin «Categoría»: ver arriba).
   "catalogo.dato.nombre": { porDefecto: "Nombre" },
   "catalogo.dato.nombre_de_cocina": { porDefecto: "Nombre de cocina" },

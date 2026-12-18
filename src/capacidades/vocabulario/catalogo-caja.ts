@@ -13,6 +13,19 @@ export const TEXTOS_DE_CAJA = {
   // MEDIOS, tabla «(reutilizados)»: título de la pantalla y del botón de alta.
   "caja.medios.titulo": { porDefecto: "Medios de pago" },
   "caja.medios.agregar": { porDefecto: "Agregar medio" },
+  // C4 (DEC-CAJ-123; dueño, 18/12/2026, «sí, pero que diga cuál usar y no solo cuál evitar»): el aviso de la lista de medios cuando hay un efectivo manual activo además del real. Los nombres salen de la pantalla.
+  "caja.medios.aviso_efectivo_doble": {
+    porDefecto: 'Hay dos medios "Efectivo" activos. En el arqueo usá "{real}" y no "{manual}".',
+    marcadores: ["real", "manual"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/modelo-de-medios-de-pago.ts",
+        nombre: "avisoDeEfectivoDoble",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-123" },
+  },
   // MEDIOS, tabla «(reutilizados)»: botones de cada tarjeta y del formulario.
   "caja.accion.editar": { porDefecto: "Editar" },
   "caja.accion.desactivar": { porDefecto: "Desactivar" },
@@ -72,6 +85,18 @@ export const TEXTOS_DE_CAJA = {
       },
     ],
     fuente: { decision: "DEC-PAN-122" },
+  },
+  // C2 (DEC-VEN-112; dueño, 17/12/2026, «No se devuelve sin la nota de crédito correspondiente»; texto aprobado por Padre en el plan): devolver dinero de un ticket facturado sin la nota de crédito autorizada que lo respalde.
+  "caja.error.devolucion_requiere_nota_de_credito": {
+    porDefecto: "Primero hay que emitir la nota de crédito.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-caja.ts",
+        nombre: "traducirErrorDeCaja",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-112" },
   },
   // DEC-CAJ-100 / DEC-CAJ-103 (aprobado por el dueño el 05/12/2026, «mensaje por motivo corregible»): una salida en efectivo, o una devolución en efectivo, que dejaría la caja por debajo de cero.
   "caja.error.sin_efectivo_suficiente": {

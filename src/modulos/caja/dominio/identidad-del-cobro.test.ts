@@ -82,6 +82,7 @@ describe("la huella del cobro", () => {
     marcaDeTarjetaId: ID,
     cuotas: 3,
     dni: "12345678",
+    conQueSePago: null,
   };
   const entrada: EntradaDeCobro = {
     origen,
@@ -120,7 +121,14 @@ describe("la huella del cobro", () => {
     const sinDatos = {
       ...entrada,
       cuentaDeCobroId: null,
-      datos: { cupon: null, ultimos4: null, marcaDeTarjetaId: null, cuotas: null, dni: null },
+      datos: {
+        cupon: null,
+        ultimos4: null,
+        marcaDeTarjetaId: null,
+        cuotas: null,
+        dni: null,
+        conQueSePago: null,
+      },
     };
     expect(huellaDelCobro(sinDatos)).toBe(
       createHash("sha256")
@@ -167,5 +175,56 @@ describe("la huella del cobro", () => {
     ];
     const huellas = new Set([huellaDelCobro(entrada), ...variantes.map(huellaDelCobro)]);
     expect(huellas.size).toBe(variantes.length + 1);
+  });
+});
+
+describe("la huella del cobro con «con qué se pagó» (DEC-CAJ-124)", () => {
+  const base: EntradaDeCobro = {
+    origen: { tipo: "ventas.cobranza_de_ticket", id: "11111111-1111-4111-8111-111111111111" },
+    origenOrden: 1,
+    cajaId: "caja-1",
+    sucursalId: "suc-1",
+    medioDePagoId: "medio-qr",
+    cuentaDeCobroId: null,
+    importe: importeDesdeTexto(ARS, "100.00"),
+    datos: {
+      cupon: null,
+      ultimos4: null,
+      marcaDeTarjetaId: null,
+      cuotas: null,
+      dni: null,
+      conQueSePago: null,
+    },
+  };
+  it("sin selección la huella es EXACTAMENTE la de siempre (los cobros ya guardados se siguen reconociendo)", () => {
+    const antes = JSON.stringify([
+      "caja.cobro",
+      base.origen.tipo,
+      base.origen.id,
+      1,
+      "caja-1",
+      "suc-1",
+      "medio-qr",
+      null,
+      "ARS",
+      "100.00",
+      null,
+      null,
+      null,
+      null,
+      null,
+    ]);
+    expect(huellaDelCobro(base)).toBe(createHash("sha256").update(antes).digest("hex"));
+  });
+  it("con selección es otra, y cada opción da la suya: la misma clave con otra selección no es una repetición", () => {
+    const con = (opcion: "TARJETA_CREDITO" | "TARJETA_DEBITO" | "TRANSFERENCIA") =>
+      huellaDelCobro({ ...base, datos: { ...base.datos, conQueSePago: opcion } });
+    const huellas = new Set([
+      huellaDelCobro(base),
+      con("TARJETA_CREDITO"),
+      con("TARJETA_DEBITO"),
+      con("TRANSFERENCIA"),
+    ]);
+    expect(huellas.size).toBe(4);
   });
 });

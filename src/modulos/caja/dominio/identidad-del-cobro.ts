@@ -72,5 +72,7 @@ export function huellaDelCobro(entrada: EntradaDeCobro): string {
     datos.marcaDeTarjetaId,
     datos.cuotas,
     datos.dni,
+    // DEC-CAJ-124: solo cuando se eligió; los cobros sin selección (todos los anteriores) conservan su huella.
+    ...(datos.conQueSePago === null ? [] : ["con_que_se_pago", datos.conQueSePago]),
   ]);
 }

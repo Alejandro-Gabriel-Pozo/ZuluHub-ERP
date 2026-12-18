@@ -722,6 +722,10 @@ describe("cargarEntorno: el chequeo de lo que no debe existir y las de mano", ()
       { nombre: "PEDERNAL_CORREO_REMITENTE", cargada: false },
       { nombre: "PEDERNAL_NOMBRE_DE_MARCA", cargada: false },
       { nombre: "PEDERNAL_URL_BASE", cargada: true },
+      { nombre: "PEDERNAL_R2_CUENTA_ID", cargada: false },
+      { nombre: "PEDERNAL_R2_BUCKET", cargada: false },
+      { nombre: "PEDERNAL_R2_ACCESS_KEY_ID", cargada: false },
+      { nombre: "PEDERNAL_R2_SECRET_ACCESS_KEY", cargada: false },
       { nombre: "GOOGLE_CLIENT_ID", cargada: false },
       { nombre: "GOOGLE_CLIENT_SECRET", cargada: false },
     ]);
@@ -829,7 +833,7 @@ describe("cargarEntorno: el detalle exacto del informe", () => {
     });
     expect(r.generables.filter((f) => f.estado === "no se intentó")).toHaveLength(4);
     expect(r.noDebenExistir).toEqual(["DATABASE_URL"]);
-    expect(r.aMano).toHaveLength(6);
+    expect(r.aMano).toHaveLength(VARIABLES_A_MANO.length);
   });
 
   it("los avisos de una existente salen si ALGUNA de sus entradas es rara (no hace falta que lo sean todas) y se unen con coma", async () => {

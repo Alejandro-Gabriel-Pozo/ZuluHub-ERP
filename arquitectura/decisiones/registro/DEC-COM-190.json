@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-190",
+  "fecha": "2026-12-16",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Una compra con devoluciones vigentes no se anula (se nombran las devoluciones; se anulan antes, a mano). Y lo recibido de una línea no baja de lo ya devuelto.",
+  "que_cambia": "Antes la anulación espejaba la entrada entera aunque parte ya hubiera salido por devolución (10 comprados, 5 devueltos: el stock bajaba 15). La base lo impide (0194). Sin texto nuevo: sale el genérico.",
+  "donde": "Dueño 17/12/2026, respuesta escrita «Decisiones para confirmar: respondidas», sección F: «Sí a todas»; src/modulos/compras/casos-de-uso/anular-compra.ts y corregir-lo-recibido.ts; migración 0194."
+}

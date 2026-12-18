@@ -71,6 +71,15 @@ export type {
 } from "./casos-de-uso/crear-producto";
 export { editarProductoEnTx } from "./casos-de-uso/editar-producto";
 export type {
+  EntradaDeAsignarCodigosDeProducto,
+  SalidaDeAsignarCodigosDeProducto,
+} from "./casos-de-uso/asignar-codigos-de-producto";
+export {
+  MAXIMO_DE_FILAS_POR_LOTE as MAXIMO_DE_CODIGOS_POR_LOTE,
+  type FilaDeCodigo,
+  type ResultadoDeFila as ResultadoDeCodigoDeProducto,
+} from "./dominio/codigos-masivos";
+export type {
   EntradaDeEditarProducto,
   SalidaDeEditarProducto,
   SalidaDeCambiarActivo,
@@ -155,6 +164,7 @@ export {
 } from "./dominio/clases";
 export type { AlcanceDePrecio, ErrorDeAlcanceDePrecio } from "./dominio/alcance-de-precio";
 export { ALCANCES_DE_PRECIO, sucursalDelAlcanceDePrecio } from "./dominio/alcance-de-precio";
+export { fraccionesAdmitidasEn, PORCIONES_PERMITIDAS } from "./dominio/porciones";
 export type { FormaDeVenta } from "./dominio/forma-de-venta";
 export { formaDeVentaDelPiloto } from "./dominio/forma-de-venta";
 export type { FilaDePrecio, Producto } from "./dominio/modelo";
@@ -279,6 +289,10 @@ export {
   type VinculoGuardado,
 } from "./persistencia/repositorio-de-clasificacion";
 export {
+  crearRepositorioDeCodigos,
+  type RepositorioDeCodigos,
+} from "./persistencia/repositorio-de-codigos";
+export {
   crearRepositorioDeDisponibilidad,
   type FijarDisponibilidad,
   type RepositorioDeDisponibilidad,
@@ -306,6 +320,14 @@ export type {
   SalidaDeCrearConjunto,
   SalidaDeGuardarConjunto,
 } from "./casos-de-uso/conjuntos";
+export type {
+  ElegibleParaVender,
+  GrupoParaElegir,
+  LecturaDePromocionesParaVender,
+  LugarParaVender,
+  OpcionParaElegir,
+  PromocionParaVender,
+} from "./casos-de-uso/promociones-para-vender";
 export { soltarLasFamiliasSinGrupo } from "./casos-de-uso/familias-del-pos";
 export type {
   GrupoParaVender,
@@ -330,6 +352,7 @@ export {
 } from "./persistencia/repositorios-de-catalogo";
 export type {
   ConsumoDeVersion,
+  GrupoParaCostear,
   PrecioDeVentaParaStock,
   ProductoParaStock,
   ProductosParaStock,

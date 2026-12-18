@@ -8,7 +8,7 @@ import {
   type ImporteJson,
 } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
-import type { OrigenDevoluble } from "../persistencia/esquema";
+import type { ConQueSePago, OrigenDevoluble } from "../persistencia/esquema";
 import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
@@ -49,6 +49,17 @@ export type RestoPorMedio = Readonly<{
   importe: ImporteJson;
 }>;
 
+/**
+ * DEC-CAJ-124: con qué se pagó un cobro por QR. Solo aparecen los cobros que ELIGIERON una opción Y cuyo medio VIGENTE (tras las correcciones de medio) sigue siendo QR: si el medio se corrigió a otro, la selección
+ * guardada no se muestra (no hay un efectivo «pagado con débito»). Lista cerrada: la de `con-que-se-pago.ts` (una consulta no importa el dominio, ADR-005; el tipo `ConQueSePago` obliga a seguirla).
+ */
+export type ConQueSePagoDeUnCobro = Readonly<{
+  cobroId: string;
+  medioDePagoId: string;
+  importe: ImporteJson;
+  conQueSePago: ConQueSePago;
+}>;
+
 export type CobrosDevolublesDeUnOrigen = Readonly<{
   /** Las devoluciones ya hechas, de la más reciente a la más antigua (las anuladas también: se ven como anuladas, no se borran). */
   devoluciones: readonly DevolucionDeUnOrigen[];
@@ -60,6 +71,8 @@ export type CobrosDevolublesDeUnOrigen = Readonly<{
    * devolución previa por un medio con que no se cobró, un resto negativo o una suma que no cierra: anular falla cerrado y la pantalla no muestra una lista).
    */
   restoPorMedio: readonly RestoPorMedio[] | null;
+  /** DEC-CAJ-124: con qué se pagó cada cobro por QR que lo eligió (en el orden de los cobros). */
+  conQueSePago: readonly ConQueSePagoDeUnCobro[];
   /** TODOS los medios con que se cobró el cobranza (no solo el principal): la pantalla y la marca de «medio distinto» comparan contra esta lista. */
   mediosCobrados: readonly string[];
 }>;
@@ -173,6 +186,19 @@ export function armarCobrosDevolublesDeUnOrigen({
               entrada.cobranzaId,
             ),
           ),
+          conQueSePago: cobros.flatMap((c) => {
+            const vigente = c.correcciones[c.correcciones.length - 1];
+            const tipoVigente = vigente === undefined ? c.medioTipo : vigente.medioDespuesTipo;
+            if (c.conQueSePago === null || tipoVigente !== "QR") return [];
+            return [
+              {
+                cobroId: c.cobroId,
+                medioDePagoId: vigente === undefined ? c.medioDePagoId : vigente.medioDespuesId,
+                importe: importeAJson(c.importe),
+                conQueSePago: c.conQueSePago,
+              },
+            ];
+          }),
           mediosCobrados: [...new Set(cobradoPorMedio.map((p) => p.medioDePagoId))],
         });
       },

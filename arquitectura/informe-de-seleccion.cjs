@@ -75,7 +75,7 @@ function informar({ plan, entrada, modulos, leerTexto, leerBase, h }) {
       [...new Set([...destinos, ...(todasLasAristas[archivo] ?? [])])],
     ]),
   );
-  const completo = h.planificar({ ...entrada, dependencias: conTipos });
+  const completo = h.planificar({ ...entrada, dependencias: conTipos, recortar: false });
   const elegidos = new Set(plan.grupos.map((g) => g.grupo));
   const omitidos = completo.grupos.filter((g) => !elegidos.has(g.grupo));
   lineas.push(

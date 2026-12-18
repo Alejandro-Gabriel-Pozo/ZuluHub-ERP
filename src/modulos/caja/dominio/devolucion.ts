@@ -1,5 +1,11 @@
 import { createHash } from "node:crypto";
-import { importeATexto, type Importe, type ImporteJson } from "../../../primitivas/dinero/importe";
+import {
+  importeATexto,
+  restar,
+  sumar,
+  type Importe,
+  type ImporteJson,
+} from "../../../primitivas/dinero/importe";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { huellaDeCampos } from "./huella";
 import { importeDeEntrada, sumarImportes, type ErrorDeImporte } from "./importes";
@@ -91,6 +97,8 @@ export function huellaDeLaDevolucion(
     sesionId: string;
     lineas: readonly LineaDeDevolucion[];
     motivo: string;
+    /** C2: el pedido pide la excepción «sin nota de crédito». Solo entra en la huella cuando es `true`: los pedidos de siempre conservan la suya. */
+    sinNotaDeCredito?: boolean;
   }>,
 ): string {
   const ordenadas = d.lineas
@@ -102,6 +110,7 @@ export function huellaDeLaDevolucion(
     d.sesionId,
     JSON.stringify(ordenadas),
     d.motivo,
+    ...(d.sinNotaDeCredito === true ? ["sin_nota_de_credito"] : []),
   ]);
 }
 
@@ -151,4 +160,23 @@ export function devolucionIdDe(claveDelPedido: string): string {
   b.writeUInt8((b.readUInt8(8) & 0x3f) | 0x80, 8);
   const x = b.toString("hex");
   return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
+}
+
+/**
+ * C2 (dueño, 17/12/2026): ¿la devolución de un ticket FACTURADO está respaldada por notas de crédito AUTORIZADAS? Respaldada si lo ya devuelto CON respaldo (sin contar lo devuelto por la
+ * excepción «sin nota de crédito» ni lo anulado) más esta devolución no supera lo acreditado en firme. Igual al acreditado cabe (sin tope de más: es `<=`); un centavo más, no. Un ticket que no está
+ * facturado no necesita nota. Importes exactos, misma moneda. Previene: devolver plata de una venta facturada sin que la factura se corrija (la nota la acredita ante ARCA).
+ * Chequeo: `devolucion.test.ts`.
+ */
+export function devolucionRespaldadaPorNota(
+  d: Readonly<{
+    facturado: boolean;
+    acreditadoFirme: Importe;
+    yaDevueltoConRespaldo: Importe;
+    estaDevolucion: Importe;
+  }>,
+): boolean {
+  if (!d.facturado) return true;
+  const total = sumar(d.yaDevueltoConRespaldo, d.estaDevolucion);
+  return restar(total, d.acreditadoFirme).unidades <= 0n;
 }

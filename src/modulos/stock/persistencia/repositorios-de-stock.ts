@@ -20,6 +20,14 @@ import {
   crearLecturasDeDiferenciaObservada,
   type LecturasDeDiferenciaObservada,
 } from "./lecturas-de-diferencia-observada";
+import {
+  crearLecturasDeExcepcionesDeNegativo,
+  type LecturasDeExcepcionesDeNegativo,
+} from "./lecturas-de-excepciones-de-negativo";
+import {
+  crearLecturasDeCoberturaDeConsumo,
+  type LecturasDeCoberturaDeConsumo,
+} from "./lecturas-de-cobertura-de-consumo";
 import { crearLecturasDeLotes, type LecturasDeLotes } from "./lecturas-de-lotes";
 import { crearLecturasDeRecetas, type LecturasDeRecetas } from "./lecturas-de-recetas";
 import {
@@ -51,6 +59,10 @@ export type RepositoriosDeStock = Readonly<{
   listasDeRecetas: LecturasDeRecetas;
   /** La diferencia observada por ingrediente y período (PR-STK-OBS): solo lectura. */
   diferenciasObservadasDeStock: LecturasDeDiferenciaObservada;
+  /** Las excepciones del control de existencia negativa (DEC-STK-025): solo lectura de la auditoría del libro. */
+  excepcionesDeNegativoDeStock: LecturasDeExcepcionesDeNegativo;
+  /** Los insumos que se vendieron sin artículo ni receta (DEC-STK-026): solo lectura de la auditoría del cierre. */
+  coberturaDeConsumoDeStock: LecturasDeCoberturaDeConsumo;
 }>;
 
 export function crearRepositoriosDeStock(db: {
@@ -72,5 +84,7 @@ export function crearRepositoriosDeStock(db: {
     productosParaStock: crearProductosParaStock(conexion),
     listasDeRecetas: crearLecturasDeRecetas(conexion),
     diferenciasObservadasDeStock: crearLecturasDeDiferenciaObservada(conexion),
+    excepcionesDeNegativoDeStock: crearLecturasDeExcepcionesDeNegativo(conexion),
+    coberturaDeConsumoDeStock: crearLecturasDeCoberturaDeConsumo(conexion),
   };
 }

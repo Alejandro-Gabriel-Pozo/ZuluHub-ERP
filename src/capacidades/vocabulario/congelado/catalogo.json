@@ -1,4 +1,10 @@
 {
+  "catalogo.codigos.titulo": {
+    "porDefecto": "Códigos de producto"
+  },
+  "catalogo.codigos.ya_tenia": {
+    "porDefecto": "Ya tenía código"
+  },
   "catalogo.familia.titulo": {
     "porDefecto": "Familias",
     "usos": [
@@ -253,6 +259,15 @@
     "fuente": {
       "decision": "DEC-CAT-010"
     }
+  },
+  "catalogo.forma.titulo": {
+    "porDefecto": "Cómo se vende"
+  },
+  "catalogo.forma.porciones": {
+    "porDefecto": "Porciones"
+  },
+  "catalogo.forma.paso": {
+    "porDefecto": "Paso mínimo"
   },
   "catalogo.opciones.descripcion": {
     "porDefecto": "Descripción",

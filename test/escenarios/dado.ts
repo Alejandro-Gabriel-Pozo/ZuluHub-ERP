@@ -5,6 +5,9 @@ import {
   type TxDeStock,
 } from "../../src/modulos/stock/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
+import { crearStockDeVentas } from "../../src/composicion/stock-de-ventas";
+import { personaId } from "../../src/primitivas/identificadores/marca";
+import { cerrarYCobrarEnTx } from "../../src/modulos/ventas/publico";
 import { nombreAlAzarDeProducto, productoDeBase } from "../integracion/catalogo-apoyo";
 import type { BaseDePruebas } from "../integracion/global";
 import { articuloDeBase, depositoDeBase, existenciaDe } from "../integracion/stock-apoyo";
@@ -26,6 +29,8 @@ import {
 
 /** Una empresa lista para vender: su sucursal, su gerente y su depósito de venta. */
 export type Empresa = Readonly<{ e: EscenarioDeVentas; dep: string }>;
+
+type CierreDeCuenta = Parameters<MundoDeVentas["casos"]["cerrarCuenta"]>[1];
 
 /** Una caja con su sesión abierta (el dinero del mostrador entra ahí). */
 export type CajaAbierta = Awaited<ReturnType<MundoDeVentas["cajaAbierta"]>>;
@@ -177,8 +182,13 @@ export async function armarElDado(base: BaseDePruebas) {
   /**
    * CUANDO se anula el ticket de una venta cerrada: devuelve la función que lo anula con SIEMPRE la misma clave y los mismos ids (llamarla dos veces es el clic doble o el reintento).
    */
-  const anulacion = ({ e }: Empresa, venta: Readonly<{ ticketId: string; ejemplarId: string }>) => {
+  const anulacion = (
+    { e }: Empresa,
+    venta: Readonly<{ ticketId: string; ejemplarId: string }>,
+    caja?: CajaAbierta,
+  ) => {
     const entrada = {
+      ...(caja === undefined ? {} : { cajaId: caja.cajaId }),
       claveIdempotencia: nuevaClave(),
       ticketId: venta.ticketId,
       ejemplarBaseId: venta.ejemplarId,
@@ -188,6 +198,209 @@ export async function armarElDado(base: BaseDePruebas) {
     };
     return () => m.casos.anularTicket(e.gerente, entrada);
   };
+
+  /** DADO el control de existencia negativa de la empresa en esa política: AVISAR frena la venta que deja el stock en negativo hasta que alguien confirme; PERMITIR la deja pasar. */
+  const fijarPoliticaDeStockNegativo = ({ e }: Empresa, nivel: "PERMITIR" | "AVISAR") =>
+    m.dueno.query(
+      `insert into nivel_de_control (empresa_id, sucursal_id, control, nivel) values ($1, null, 'stock.existencia_negativa', $2)
+       on conflict on constraint nivel_de_control_uk do update set nivel = excluded.nivel`,
+      [e.empresa, nivel],
+    );
+
+  /**
+   * DADO la milanesa napolitana del restaurante con stock: 200 g de nalga y 1 huevo por milanesa, a $2000, con esa existencia en el depósito de venta. Es el plato de los escenarios de
+   * caja (cobro, repetición, anulación, cierre).
+   */
+  const milanesaConStock = async (
+    empresa: Empresa,
+    existencia: Readonly<{ nalga: string; huevos: string }>,
+  ) => {
+    const nalga = await insumo(empresa, {
+      existencia: existencia.nalga,
+      unidad: "GRAMO",
+      nombre: "Nalga",
+    });
+    const huevo = await insumo(empresa, { existencia: existencia.huevos, nombre: "Huevo" });
+    const milanesa = await plato(empresa, {
+      nombre: "Milanesa napolitana",
+      precio: "2000",
+      receta: [
+        [nalga, "200"],
+        [huevo, "1"],
+      ],
+    });
+    return { nalga, huevo, milanesa };
+  };
+
+  /**
+   * CUANDO se cobra una mesa ya cargada con dos medios (o los que sean): cierra la cuenta y cobra en el mismo acto, con stock (el camino de `cerrarYCobrarEnTx`, como lo usa la mesa).
+   * Repetir el mismo pedido es el doble clic o el reintento por un corte de red. `partes`: tipo de medio e importe (texto decimal); suman `total`.
+   */
+  const pedidoDeCobroDeMesa = (
+    { e }: Empresa,
+    caja: CajaAbierta,
+    cuentaId: string,
+    total: string,
+    partes: ReadonlyArray<readonly [tipo: "EFECTIVO" | "TARJETA_DEBITO" | "QR", importe: string]>,
+  ) => {
+    const entrada = {
+      claveIdempotencia: nuevaClave(),
+      cuentaId,
+      ejemplarId: nuevoId(),
+      totalEsperado: { moneda: "ARS", monto: total },
+      cobro: {
+        cajaId: caja.cajaId,
+        cobros: partes.map(([tipo, importe]) => ({
+          medioDePagoId: caja.medios[tipo] as string,
+          cuentaDeCobroId: null,
+          importe: { moneda: "ARS", monto: importe },
+        })),
+      },
+    };
+    const cobrar = () =>
+      m.entorno.ejecutar({ contexto: e.gerente, reintentos: 20 }, (tx) =>
+        cerrarYCobrarEnTx(tx, e.gerente, personaId(e.gerente.personaId as string), entrada, {
+          stock: crearStockDeVentas(REGLAS_DE_PRUEBA_CON_STOCK),
+        }),
+      );
+    return { ejemplarId: entrada.ejemplarId, cobrar };
+  };
+
+  /** ENTONCES: lo cobrado en la sesión de caja, por tipo de medio (texto decimal). */
+  const cobradoPorMedio = async (caja: CajaAbierta): Promise<Record<string, string>> => {
+    const filas = await m.filas<{ tipo: string; total: string }>(
+      `select mp.tipo, sum(mc.importe)::text as total
+         from movimiento_caja mc join medio_de_pago mp on mp.id = mc.medio_de_pago_id
+        where mc.sesion_id = $1 and mc.clase = 'COBRO' group by mp.tipo order by mp.tipo`,
+      [caja.sesionId],
+    );
+    return Object.fromEntries(filas.map((f) => [f.tipo, f.total]));
+  };
+
+  /** ENTONCES: lo que debería haber en la caja de la sesión (fondo + cobros − devoluciones), en pesos. */
+  const esperadoDeLaCaja = async (caja: CajaAbierta): Promise<string> =>
+    (
+      await m.filas<{ n: string }>(
+        "select coalesce(sum(importe), 0)::text as n from movimiento_caja where sesion_id = $1",
+        [caja.sesionId],
+      )
+    )[0]?.n ?? "0";
+
+  /** ENTONCES: cuántos cobros tiene la sesión de caja (un cobro repetido no suma otro). */
+  const cobrosDeLaCaja = (caja: CajaAbierta): Promise<number> =>
+    m.contar("select count(*) as n from movimiento_caja where sesion_id = $1 and clase = 'COBRO'", [
+      caja.sesionId,
+    ]);
+
+  /** ENTONCES: lo devuelto a los clientes por una cobranza, por tipo de medio (sin las devoluciones anuladas). */
+  const devueltoPorMedio = async (ticketId: string): Promise<Record<string, string>> => {
+    const filas = await m.filas<{ tipo: string; total: string }>(
+      `select mp.tipo, sum(d.importe)::text as total
+         from movimiento_de_dinero d
+         join movimiento_caja mc on mc.id = d.movimiento_id
+         join medio_de_pago mp on mp.id = mc.medio_de_pago_id
+         join cobranza_de_ticket cb on cb.id = d.devuelve_origen_id
+        where cb.ticket_id = $1
+          and not exists (select 1 from movimiento_caja a where a.anula_a = d.movimiento_id and a.clase = 'ANULACION')
+        group by mp.tipo order by mp.tipo`,
+      [ticketId],
+    );
+    return Object.fromEntries(filas.map((f) => [f.tipo, f.total]));
+  };
+
+  /** ENTONCES, trazabilidad: quién y cuándo dejó cada registro de auditoría de esa acción en la empresa. */
+  const quienYCuando = ({ e }: Empresa, accion: string) =>
+    m.filas<{ actor_persona_id: string; creado_en: Date }>(
+      "select actor_persona_id, creado_en from auditoria_empresa where empresa_id = $1 and accion = $2 order by id",
+      [e.empresa, accion],
+    );
+
+  /** ENTONCES: todo lo que una venta escribe en ventas, caja, stock y auditoría, contado (si algo la frena, no cambia ni una fila). */
+  const lasEscrituras = async ({ e }: Empresa) => ({
+    cuentasCerradas: await m.contar(
+      "select count(*) as n from cuenta_consumo where empresa_id = $1 and estado = 'CERRADA'",
+      [e.empresa],
+    ),
+    tickets: await m.contar("select count(*) as n from ticket where empresa_id = $1", [e.empresa]),
+    movimientosDeCaja: await m.contar(
+      "select count(*) as n from movimiento_caja where empresa_id = $1",
+      [e.empresa],
+    ),
+    movimientosDeStock: await m.contar(
+      "select count(*) as n from movimiento_de_stock where empresa_id = $1",
+      [e.empresa],
+    ),
+    auditoria: await m.contar("select count(*) as n from auditoria_empresa where empresa_id = $1", [
+      e.empresa,
+    ]),
+  });
+
+  /** ENTONCES: quién registró la salida o la devolución de stock de esa venta. */
+  const quienMovioElStock = async (ejemplarId: string, clase: "SALIDA" | "ANULACION") =>
+    (
+      await m.filas<{ registrado_por: string }>(
+        `select registrado_por from movimiento_de_stock where origen_tipo = 'EJEMPLAR_DE_TICKET' and origen_id = $1 and clase = $2`,
+        [ejemplarId, clase],
+      )
+    ).map((f) => f.registrado_por);
+
+  /**
+   * CUANDO pasa el tiempo: la misma empresa vista a esa hora (instante en UTC; Argentina es UTC−3, así que 23:50 del 09/11 allá es `2026-11-10T02:50:00Z` y 00:10 del 10/11 es
+   * `2026-11-10T03:10:00Z`). Todo lo que se haga con la empresa devuelta (abrir caja, vender, cerrar, cobrar, anular) corre a esa hora.
+   */
+  const aLas = (empresa: Empresa, instanteUtc: string): Empresa => ({
+    ...empresa,
+    e: { ...empresa.e, gerente: { ...empresa.e.gerente, ahora: new Date(instanteUtc) } },
+  });
+
+  /**
+   * CUANDO el mozo atiende una mesa en varias rondas: abre la cuenta y devuelve cómo pedir (cada pedido es una línea nueva) y cómo anular una línea (el mozo se equivocó). La cuenta
+   * queda abierta: se cobra con `pedidoDeCobroDeMesa`.
+   */
+  const abrirMesa = async ({ e }: Empresa) => {
+    const cuentaId = nuevoId();
+    valorDe(await m.casos.abrirCuenta(e.gerente, { cuentaId, sucursalId: e.sucursal }));
+    return {
+      cuentaId,
+      pedir: async (producto: string, cantidad: string): Promise<string> => {
+        const lineaId = nuevoId();
+        valorDe(
+          await m.casos.agregarLinea(e.gerente, {
+            cuentaId,
+            lineaId,
+            productoId: producto,
+            opcionIds: [],
+            cantidad,
+          }),
+        );
+        return lineaId;
+      },
+      anularLinea: async (lineaId: string): Promise<void> => {
+        valorDe(
+          await m.casos.anularLinea(e.gerente, {
+            cuentaId,
+            lineaId,
+            motivo: "Se equivocó el mozo",
+          }),
+        );
+      },
+    };
+  };
+
+  /** ENTONCES: el día de negocio en que quedó la salida de stock de esa venta (texto `AAAA-MM-DD`). */
+  const diaDeLaSalida = async (ejemplarId: string): Promise<string[]> =>
+    (
+      await m.filas<{ dia: string }>(
+        `select fecha_negocio::text as dia from movimiento_de_stock where origen_tipo = 'EJEMPLAR_DE_TICKET' and origen_id = $1 and clase = 'SALIDA'`,
+        [ejemplarId],
+      )
+    ).map((f) => f.dia);
+
+  /** ENTONCES: los tickets (ids) de la jornada de la sucursal en ese día de negocio, como los lista la pantalla de tickets del día. */
+  const ticketsDelDia = async ({ e }: Empresa, fechaNegocio: string): Promise<string[]> =>
+    valorDe(
+      await m.consultas.listarTickets(e.gerente, { sucursalId: e.sucursal, fechaNegocio }),
+    ).map((t) => t.ticketId);
 
   /** ENTONCES: cuántos movimientos de anulación (la devolución al stock) dejó esa venta. */
   const movimientosDeAnulacion = (ejemplarId: string): Promise<number> =>
@@ -206,7 +419,16 @@ export async function armarElDado(base: BaseDePruebas) {
   const pedidoDeMostrador = (
     { e }: Empresa,
     caja: CajaAbierta,
-    datos: Readonly<{ producto: string; cantidad: string; total: string; varianteId?: string }>,
+    datos: Readonly<{
+      producto: string;
+      cantidad: string;
+      total: string;
+      varianteId?: string;
+      /** Cómo se paga (tipo de medio e importe; suman `total`). Sin esto, todo en efectivo. */
+      medios?: ReadonlyArray<
+        readonly [tipo: "EFECTIVO" | "TARJETA_DEBITO" | "QR", importe: string]
+      >;
+    }>,
   ) => ({
     claveIdempotencia: nuevaClave(),
     cuentaId: nuevoId(),
@@ -224,13 +446,11 @@ export async function armarElDado(base: BaseDePruebas) {
     totalEsperado: { moneda: "ARS", monto: datos.total },
     cobro: {
       cajaId: caja.cajaId,
-      cobros: [
-        {
-          medioDePagoId: caja.medios["EFECTIVO"] as string,
-          cuentaDeCobroId: null,
-          importe: { moneda: "ARS", monto: datos.total },
-        },
-      ],
+      cobros: (datos.medios ?? [["EFECTIVO", datos.total]]).map(([tipo, importe]) => ({
+        medioDePagoId: caja.medios[tipo] as string,
+        cuentaDeCobroId: null,
+        importe: { moneda: "ARS", monto: importe },
+      })),
     },
   });
   const venderYCobrar = ({ e }: Empresa, pedido: ReturnType<typeof pedidoDeMostrador>) =>
@@ -270,7 +490,8 @@ export async function armarElDado(base: BaseDePruebas) {
     return {
       cuentaId,
       ejemplarId,
-      cerrar: () => m.casos.cerrarCuenta(e.gerente, { cuentaId, ejemplarId }),
+      cerrar: (extra: Pick<CierreDeCuenta, "confirmaciones"> = {}) =>
+        m.casos.cerrarCuenta(e.gerente, { cuentaId, ejemplarId, ...extra }),
     };
   };
 
@@ -336,6 +557,20 @@ export async function armarElDado(base: BaseDePruebas) {
     ponerNombre,
     plato,
     opcionQueConsume,
+    aLas,
+    abrirMesa,
+    diaDeLaSalida,
+    ticketsDelDia,
+    fijarPoliticaDeStockNegativo,
+    milanesaConStock,
+    pedidoDeCobroDeMesa,
+    cobradoPorMedio,
+    esperadoDeLaCaja,
+    cobrosDeLaCaja,
+    devueltoPorMedio,
+    quienYCuando,
+    lasEscrituras,
+    quienMovioElStock,
     anulacion,
     movimientosDeAnulacion,
     cajaAbierta,

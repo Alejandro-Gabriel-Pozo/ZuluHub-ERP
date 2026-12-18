@@ -187,11 +187,11 @@ function esRutaInterna(ruta: string, decodificada: string): boolean {
 }
 
 /**
- * ¿Es la ruta del logo de la carta (`/<código>/logo/<versión>.webp`)? Lista de permitidos y exacta: código de letras, dígitos, `_` y `-`; versión solo de dígitos; nada más
+ * ¿Es la ruta del logo de la carta o de su ícono (`/<código>/logo/<versión>.webp`, `/<código>/icono/<versión>.webp`)? Lista de permitidos y exacta: código de letras, dígitos, `_` y `-`; versión solo de dígitos; nada más
  * (ni barra final, ni mayúsculas en `logo`, ni otra extensión, ni escapes). Es lo único que la puerta deja decidir su caché a la propia ruta.
  */
 export const esRutaDelLogoDeLaCarta = (ruta: string): boolean =>
-  /^\/[A-Za-z0-9_-]{1,64}\/logo\/[0-9]{1,12}\.webp$/.test(ruta);
+  /^\/[A-Za-z0-9_-]{1,64}\/(?:logo|icono)\/[0-9]{1,12}\.webp$/.test(ruta);
 
 const esRutaDeApi = (ruta: string): boolean => ruta === "/api" || ruta.startsWith("/api/");
 
