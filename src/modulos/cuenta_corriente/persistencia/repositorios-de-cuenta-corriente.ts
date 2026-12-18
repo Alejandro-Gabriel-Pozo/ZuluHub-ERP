@@ -24,7 +24,7 @@ export type RepositoriosDeCuentaCorriente = Readonly<{
   saldos: RepositorioDeSaldos;
   /** C1 (0199): la marca de las notas de crédito ya aplicadas a la cuenta del cliente. */
   notasAplicadas: RepositorioDeNotasAplicadas;
-  /** A (0208): la marca de las facturas emitidas a mano ya cargadas a la cuenta del cliente. */
+  /** A (0209): la marca de las facturas emitidas a mano ya cargadas a la cuenta del cliente. */
   facturasCargadas: RepositorioDeFacturasCargadas;
 }>;
 

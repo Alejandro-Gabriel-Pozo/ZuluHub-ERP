@@ -26,7 +26,7 @@ export type PiezasDeNotasEnTx = Readonly<{
     cobranzaId: string,
   ) => Promise<FacturacionDeLaCobranza | null>;
   lecturasDeNotasDeCredito: LecturasDeNotasDeCredito;
-  /** A (0208): las facturas emitidas a mano para cargarlas a la cuenta del cliente (solo `select`). */
+  /** A (0209): las facturas emitidas a mano para cargarlas a la cuenta del cliente (solo `select`). */
   lecturasDeFacturasParaCargar: LecturasDeFacturasParaCargar;
 }>;
 

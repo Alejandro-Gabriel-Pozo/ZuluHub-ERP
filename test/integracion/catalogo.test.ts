@@ -109,7 +109,7 @@ const TABLAS_DE_NEGOCIO = [
   "cierre_de_pedido", // 0207
   "devolucion_sin_nota_de_credito", // 0197
   "nota_de_credito_aplicada_a_cuenta", // 0199
-  "factura_cargada_a_cuenta", // 0208
+  "factura_cargada_a_cuenta", // 0209
   "huella_de_email_de_admin", // 0138
   "retencion_de_pago", // 0133
   "dato_de_retencion", // 0133
@@ -740,7 +740,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "cierre_de_pedido:SELECT", // 0207
           "devolucion_sin_nota_de_credito:SELECT", // 0197
           "nota_de_credito_aplicada_a_cuenta:SELECT", // 0199
-          "factura_cargada_a_cuenta:SELECT", // 0208
+          "factura_cargada_a_cuenta:SELECT", // 0209
           "retencion_de_pago:SELECT", // 0133
           "dato_de_retencion:SELECT", // 0133
           "reintegro_de_proveedor:SELECT", // 0136
@@ -2084,7 +2084,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "resultado",
           "ticket_id",
         ].map((c) => `nota_de_credito_aplicada_a_cuenta.${c}`),
-        // 0208: la marca de que una factura emitida a mano ya se cargó a la cuenta del cliente (solo inserción; sin UPDATE ni DELETE)
+        // 0209: la marca de que una factura emitida a mano ya se cargó a la cuenta del cliente (solo inserción; sin UPDATE ni DELETE)
         ...[
           "asiento_id",
           "cargada_en",

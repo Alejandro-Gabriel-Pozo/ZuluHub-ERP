@@ -41,7 +41,7 @@ export type FacturaParaCargar = Readonly<{
 export type FacturaAutorizada = Readonly<{ id: string; cursor: string }>;
 
 /**
- * Lecturas de solo lectura de las FACTURAS para cargarlas a la cuenta corriente de clientes (A; 0208). Todo filtra por la empresa: una factura de otra empresa no existe. No deciden nada: qué se
+ * Lecturas de solo lectura de las FACTURAS para cargarlas a la cuenta corriente de clientes (A; 0209). Todo filtra por la empresa: una factura de otra empresa no existe. No deciden nada: qué se
  * carga y cuándo lo decide quien las usa. Solo leen: no hay ninguna escritura acá.
  */
 export interface LecturasDeFacturasParaCargar {

@@ -123,7 +123,7 @@ export const CLASES_DE_ASIENTO: readonly ClaseDeAsiento[] = [
     exigeDetalle: false,
     admiteVencimiento: false,
   },
-  // A (0208; dueño 18/12/2026: «Un cargo en cuenta corriente»): una factura emitida a mano a un cliente le deja este cargo; vence como cualquier venta a cuenta.
+  // A (0209; dueño 18/12/2026: «Un cargo en cuenta corriente»): una factura emitida a mano a un cliente le deja este cargo; vence como cualquier venta a cuenta.
   {
     sentido: "A_COBRAR",
     clase: "CARGO_DE_FACTURA_A_CUENTA",

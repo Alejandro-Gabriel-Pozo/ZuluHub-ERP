@@ -35,7 +35,7 @@ import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 import { cuitUnico, sufijoUnico } from "./unicos";
 
 /**
- * A (0208; dueño, 18/12/2026: «Un cargo en cuenta corriente»): la marca `factura_cargada_a_cuenta` y las cerraduras que la base impone por su cuenta, contra una base real y con el rol real de la aplicación (RLS).
+ * A (0209; dueño, 18/12/2026: «Un cargo en cuenta corriente»): la marca `factura_cargada_a_cuenta` y las cerraduras que la base impone por su cuenta, contra una base real y con el rol real de la aplicación (RLS).
  * Cubre: la clase sembrada; una marca válida; la IDEMPOTENCIA (la misma factura dos veces: la única la rechaza) y la CONCURRENCIA (dos sesiones a la vez sobre la misma factura: una sola marca y un solo asiento); cada cerradura
  * (una nota de crédito, una factura de ticket, una factura sin autorizar o sin cliente, un asiento de otra clase, de otra parte, por otro importe o de otro origen); solo inserción; y el aislamiento por empresa.
  */
@@ -44,7 +44,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 const ars = (t: string) => importeDesdeTexto(ARS, t);
 
-describe.skipIf(base === null)("cuenta corriente: la factura cargada a la cuenta (0208)", () => {
+describe.skipIf(base === null)("cuenta corriente: la factura cargada a la cuenta (0209)", () => {
   let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
   let dueno: pg.Client;
   let transacciones: ReturnType<typeof crearTransacciones<TxDeSaldos>>;
@@ -501,10 +501,10 @@ describe.skipIf(base === null)("cuenta corriente: la factura cargada a la cuenta
     expect(await contar("factura_cargada_a_cuenta", b)).toBe(0);
   });
 
-  describe("la reversión (reversiones/0208_revertir_cargo_de_factura_a_cuenta.sql)", () => {
+  describe("la reversión (reversiones/0209_revertir_cargo_de_factura_a_cuenta.sql)", () => {
     const REVERSION = join(
       import.meta.dirname,
-      "../../migraciones/reversiones/0208_revertir_cargo_de_factura_a_cuenta.sql",
+      "../../migraciones/reversiones/0209_revertir_cargo_de_factura_a_cuenta.sql",
     );
     const correr = async (c: pg.Client, texto: string): Promise<string | null> => {
       try {
@@ -528,14 +528,14 @@ describe.skipIf(base === null)("cuenta corriente: la factura cargada a la cuenta
       expect(await contar("asiento_de_saldo", m, "clase = 'CARGO_DE_FACTURA_A_CUENTA'")).toBe(1);
     });
 
-    it("sin datos revierte (la tabla y la clase se van), repetirla avisa sin cambiar nada y volver a aplicar 0208 la restituye", async () => {
+    it("sin datos revierte (la tabla y la clase se van), repetirla avisa sin cambiar nada y volver a aplicar 0209 la restituye", async () => {
       const aparte = await crearBaseAparte(base!);
       const c = new pg.Client({ connectionString: aparte.base.dueno });
       await c.connect();
       try {
         const texto = await readFile(REVERSION, "utf8");
         const migracion = await readFile(
-          join(import.meta.dirname, "../../migraciones/0208_cargo_de_factura_a_cuenta.sql"),
+          join(import.meta.dirname, "../../migraciones/0209_cargo_de_factura_a_cuenta.sql"),
           "utf8",
         );
         const hay = async (): Promise<[boolean, boolean]> => [
@@ -556,11 +556,11 @@ describe.skipIf(base === null)("cuenta corriente: la factura cargada a la cuenta
         expect(
           (
             await c.query(
-              "select 1 from migracion where nombre = '0208_cargo_de_factura_a_cuenta.sql'",
+              "select 1 from migracion where nombre = '0209_cargo_de_factura_a_cuenta.sql'",
             )
           ).rowCount,
         ).toBe(0);
-        expect(await correr(c, texto)).toMatch(/0208 no está aplicada/);
+        expect(await correr(c, texto)).toMatch(/0209 no está aplicada/);
         await c.query(migracion);
         expect(await hay()).toEqual([true, true]);
       } finally {
