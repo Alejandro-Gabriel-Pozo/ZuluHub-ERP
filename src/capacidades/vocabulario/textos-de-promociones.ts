@@ -13,6 +13,11 @@ export const TEXTOS_DE_PROMOCIONES = {
         archivo: "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
         nombre: "textosDePromocion",
       },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/venta/textos-de-venta-de-promocion.ts",
+        nombre: "textosDeVentaDePromocion",
+      },
     ],
     fuente: { decision: "DEC-CAT-056" },
   },
@@ -100,6 +105,11 @@ export const TEXTOS_DE_PROMOCIONES = {
         como: "FUNCION",
         archivo: "apps/web/ui/plantillas/promociones/textos-de-promocion.ts",
         nombre: "textosDePromocion",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/venta/textos-de-venta-de-promocion.ts",
+        nombre: "textosDeVentaDePromocion",
       },
     ],
     fuente: { decision: "DEC-CAT-061" },
