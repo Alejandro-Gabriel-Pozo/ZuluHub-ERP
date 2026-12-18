@@ -10,6 +10,7 @@ import type {
 import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } from "./a-respuesta";
 import {
   leerElPedidoDeAgregarAlPedido,
+  leerElPedidoDeAgregarPromocion,
   leerElPedidoDeCambiarDeMesa,
   leerElPedidoDeCorregirComensales,
   leerElPedidoDeTomarPedido,
@@ -40,7 +41,12 @@ import { accionDelSalon, traducirErrorDeSalon } from "./errores-de-salon";
 export type DependenciasDeCuentaDeMesaWeb = Readonly<{
   casosDeUso: () => Pick<
     CasosDeUsoDeSalon,
-    "tomarPedido" | "corregirComensales" | "agregarAlPedido" | "liberarMesa" | "cambiarDeMesa"
+    | "tomarPedido"
+    | "corregirComensales"
+    | "agregarAlPedido"
+    | "agregarPromocionAlPedido"
+    | "liberarMesa"
+    | "cambiarDeMesa"
   >;
   consultas: () => Pick<ConsultasDeSalon, "mapaDeMesas" | "fichaDeMesa">;
   respuesta: DependenciasDeRespuesta;
@@ -305,6 +311,44 @@ export function agregarAlPedidoDeLaMesa(
       const es = await laCuentaEsDeLaSucursal(d, contexto, sucursalId, pedido.cuentaId);
       if (!es.ok) return es;
       return es.valor ? d.casosDeUso().agregarAlPedido(contexto, pedido) : null;
+    },
+    (salida) => ({
+      posicion: salida.posicion,
+      precioUnitario: importe(salida.precioUnitario),
+      totalProvisorio: importe(salida.totalProvisorio),
+      yaExistia: salida.yaExistia,
+    }),
+  );
+}
+
+/**
+ * «Agregar» una promoción al pedido (E8-T10, PR-E1): la misma puerta que un producto, con las elecciones por lugar. El precio es el del combo en el catálogo (nunca el del navegador) y la cantidad es 1. Repetir
+ * con el mismo `lineaId` y las mismas elecciones devuelve la misma línea (`yaExistia`); con otras, el rechazo. La cuenta tiene que ser de una mesa de la sucursal de trabajo.
+ */
+export function agregarPromocionAlPedidoDeLaMesa(
+  d: DependenciasDeCuentaDeMesaWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<
+  Respuesta<
+    Readonly<{
+      posicion: number;
+      precioUnitario: { moneda: string; monto: string };
+      totalProvisorio: { moneda: string; monto: string };
+      yaExistia: boolean;
+    }>
+  >
+> {
+  return accionDelSalon(
+    d.respuesta,
+    sucursalId,
+    crudo,
+    leerElPedidoDeAgregarPromocion,
+    async (pedido) => {
+      const es = await laCuentaEsDeLaSucursal(d, contexto, sucursalId, pedido.cuentaId);
+      if (!es.ok) return es;
+      return es.valor ? d.casosDeUso().agregarPromocionAlPedido(contexto, pedido) : null;
     },
     (salida) => ({
       posicion: salida.posicion,
