@@ -1,10 +1,10 @@
 {
   "id": "DEC-COM-202",
   "fecha": "2026-12-18",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "El historial de la factura suma Cargada por, con quién la cargó y cuándo; el empleado también la ve con la persona",
-  "que_cambia": "El dueño dijo Cargada por, sí (18/12/2026). Que el empleado vea quién la cargó es un supuesto del orquestador, pendiente de confirmar con el dueño. No hay columna nueva: la factura ya guarda quién y cuándo la cargó. La que nace con la compra no figura",
-  "donde": "Dueño 18/12/2026 (vía Padre): Cargada por, sí; supuesto del empleado de Padre 18/12/2026; rastro-de-la-factura.ts"
+  "que_cambia": "El dueño dijo Cargada por, sí (18/12/2026). Que el empleado vea quién cargó la factura: el orquestador le preguntó y el dueño respondió lo que recomiendes; la recomendación fue SÍ, con el mismo criterio de DEC-COM-200 (quién pidió). No hay columna nueva: la factura ya guarda quién y cuándo la cargó. La que nace con la compra no figura",
+  "donde": "Dueño 18/12/2026 (vía Padre): Cargada por, sí; y, a si el empleado ve quién la cargó: «lo que recomiendes...» (recomendación: SÍ); rastro-de-la-factura.ts"
 }
