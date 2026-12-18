@@ -63,7 +63,7 @@ export type FacturaCargada = Readonly<{ asientoId: string; yaExistia: boolean }>
  *  2. La ficha del cliente se toma `FOR UPDATE` ANTES de leer nada más (como el cargo de un ticket): dos cargas al mismo cliente se turnan y quien suspende la cuenta espera. Sin ficha, `CLIENTE_SIN_CUENTA_HABILITADA`; suspendida,
  *     `CUENTA_SUSPENDIDA`: en los dos casos no se escribe NADA (ni marca: pueden cambiar y la factura se podrá cargar después).
  *  3. Idempotencia: con marca para esa factura, no se escribe nada (`yaExistia`); la única de la base arbitra dos cargas a la vez.
- *  4. SUPUESTO (declarado en el PR): el LÍMITE de crédito no frena una factura que ya está autorizada (no se puede «no haberla hecho»); si la deuda pasa el límite queda constancia en la auditoría.
+ *  4. SUPUESTO (DEC-CCL-021): el LÍMITE de crédito no frena una factura que ya está autorizada (no se puede «no haberla hecho»); si la deuda pasa el límite queda constancia en la auditoría.
  *  5. El asiento `A_COBRAR` por el total, con vencimiento = el impreso en la factura o, si no, la fecha de emisión + el plazo de la ficha, origen = la factura y clave determinista; y la marca `CARGADA` con el asiento.
  *     El importe es el total de la factura, en pesos y en centavos enteros, sin redondeo.
  * Todo o nada: si falla el asiento o la marca, no queda ninguno de los dos. La auditoría lleva identificadores e importes, nunca datos de la persona.
@@ -144,7 +144,7 @@ export async function cargarFacturaEnTx(
       asientoId: asiento.valor.asientoId,
       total: importeATexto(entrada.total),
       venceEl: vence.valor,
-      // SUPUESTO: el límite no frena una factura ya autorizada; si lo pasa, queda dicho (el exceso y el saldo de antes).
+      // SUPUESTO (DEC-CCL-021): el límite no frena una factura ya autorizada; si lo pasa, queda dicho (el exceso y el saldo de antes).
       ...(exceso === null
         ? {}
         : {
