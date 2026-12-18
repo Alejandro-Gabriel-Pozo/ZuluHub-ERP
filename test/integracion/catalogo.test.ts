@@ -106,6 +106,7 @@ const TABLAS_DE_NEGOCIO = [
   "pedido_de_pago_archivo", // 0196
   "envio_de_pedido", // 0196
   "respuesta_de_pedido", // 0206
+  "cierre_de_pedido", // 0210
   "devolucion_sin_nota_de_credito", // 0197
   "nota_de_credito_aplicada_a_cuenta", // 0199
   "huella_de_email_de_admin", // 0138
@@ -735,6 +736,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedido_de_pago_archivo:SELECT", // 0196
           "envio_de_pedido:SELECT", // 0196
           "respuesta_de_pedido:SELECT", // 0206
+          "cierre_de_pedido:SELECT", // 0210
           "devolucion_sin_nota_de_credito:SELECT", // 0197
           "nota_de_credito_aplicada_a_cuenta:SELECT", // 0199
           "retencion_de_pago:SELECT", // 0133
@@ -2051,6 +2053,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "recibida_en",
           "remitente",
         ].map((c) => `respuesta_de_pedido.${c}`),
+        // 0210: el cierre de un pedido de pago (solo inserción)
+        ...["cerrado_por", "empresa_id", "id", "pedido_id"].map((c) => `cierre_de_pedido.${c}`),
         // 0197: la devolución hecha sin la nota de crédito de un ticket facturado (solo inserción; sin UPDATE ni DELETE)
         ...[
           "autorizada_en",

@@ -30,6 +30,7 @@ import {
 import { crearRepositorioDeAdjuntos, type RepositorioDeAdjuntos } from "./repositorio-de-adjuntos";
 import { crearRepositorioDePedidos, type RepositorioDePedidos } from "./repositorio-de-pedidos";
 import { crearRepositorioDeRastro, type RepositorioDeRastro } from "./repositorio-de-rastro";
+import { crearRepositorioDeCierres, type RepositorioDeCierres } from "./repositorio-de-cierres";
 import {
   crearRepositorioDeRespuestas,
   type RepositorioDeRespuestas,
@@ -137,6 +138,8 @@ export type RepositoriosDeCompras = Readonly<{
   rastroDeCompras: RepositorioDeRastro;
   /** Las respuestas por correo a un pedido de pago (0206): de solo inserción, idempotentes por el id del correo. */
   respuestasDePedido: RepositorioDeRespuestas;
+  /** El cierre de un pedido de pago (0210): deja de recibir respuestas; de solo inserción. */
+  cierresDePedido: RepositorioDeCierres;
   reintegrosDeProveedor: RepositorioDeReintegros;
   retencionesDePago: RepositorioDeRetenciones;
   correccionesDeCompra: RepositorioDeCorrecciones;
@@ -181,6 +184,7 @@ export function crearRepositoriosDeCompras(db: {
     pedidosDePago: crearRepositorioDePedidos(conexion),
     rastroDeCompras: crearRepositorioDeRastro(conexion),
     respuestasDePedido: crearRepositorioDeRespuestas(conexion),
+    cierresDePedido: crearRepositorioDeCierres(conexion),
     reintegrosDeProveedor: crearRepositorioDeReintegros(conexion),
     retencionesDePago: crearRepositorioDeRetenciones(conexion),
     correccionesDeCompra: crearRepositorioDeCorrecciones(conexion),
