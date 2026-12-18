@@ -1,5 +1,6 @@
 /** Lo que la pantalla «Planes» muestra, armado desde las consultas del servidor. Puro: sin Next ni React; todo serializable (fechas como texto). */
 import type { ValorDePerilla } from "../../../src/capacidades/planes/valores";
+import { ZONA_DE_ARGENTINA } from "../../../src/primitivas/tiempo/fecha-civil-hasta-hoy";
 import type {
   FichaDePlan,
   PlanEnLista,
@@ -41,7 +42,7 @@ export type FichaVista = Readonly<{
 }>;
 
 const FECHA = new Intl.DateTimeFormat("es-AR", {
-  timeZone: "America/Argentina/Buenos_Aires",
+  timeZone: ZONA_DE_ARGENTINA,
   dateStyle: "short",
   timeStyle: "short",
 });
