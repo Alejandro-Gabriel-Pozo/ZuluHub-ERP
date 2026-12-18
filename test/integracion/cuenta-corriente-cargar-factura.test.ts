@@ -299,6 +299,33 @@ describe.skipIf(base === null)("cuenta corriente: cargar la factura a la cuenta 
     expect(await contar("asiento_de_saldo", m, "clase = 'CARGO_DE_FACTURA_A_CUENTA'")).toBe(1);
   });
 
+  it("un operador sin esa sucursal en su alcance no carga nada", async () => {
+    const m = await mundo();
+    const parte = await cliente(m, {});
+    const f = await factura(m, parte);
+    const { rows } = await dueno.query<{ id: string }>(
+      "insert into persona (email) values ($1) returning id",
+      [`${sufijoUnico()}@prueba.test`],
+    );
+    const operador = rows[0]?.id as string;
+    await crearMembresiaDeBase(dueno, m.empresa, operador, "OPERADOR");
+    const contexto = {
+      ...comoEmpresa(empresaId(m.empresa), personaId(operador)),
+      ahora: ahoraDeLaCorrida(),
+    };
+    const r = await entorno.ejecutar({ contexto }, (tx) =>
+      cargarFacturaEnTx(
+        tx as unknown as TxDeFacturaACuenta,
+        contexto,
+        REGLAS,
+        entrada(m, parte, f),
+      ),
+    );
+    expect(!r.ok && r.error).toBe("SUCURSAL_FUERA_DE_ALCANCE");
+    expect(await contar("asiento_de_saldo", m)).toBe(0);
+    expect(await contar("factura_cargada_a_cuenta", m)).toBe(0);
+  });
+
   it("con el módulo de cuenta corriente apagado en la empresa no se carga nada", async () => {
     const m = await mundo(false);
     const parte = await cliente(m, null);

@@ -198,7 +198,10 @@ export function crearManejadorDeCargarFacturaACuenta(conexiones: Conexiones): Ma
       tipo: "ERROR",
       error: motivo,
       definitivo:
-        motivo === "ACTOR_SIN_ACCESO" || motivo === "DATOS_INVALIDOS" || motivo === "SIN_PERMISO",
+        motivo === "ACTOR_SIN_ACCESO" ||
+        motivo === "SUCURSAL_FUERA_DE_ALCANCE" ||
+        motivo === "DATOS_INVALIDOS" ||
+        motivo === "SIN_PERMISO",
     };
   };
 }

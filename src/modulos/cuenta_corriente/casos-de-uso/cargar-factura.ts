@@ -4,7 +4,11 @@ import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { importeATexto, type Importe } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
-import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
+import { exigirSucursal, type ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
+import {
+  esUuidCanonico,
+  sucursalId as aSucursalId,
+} from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { sumarDiasCiviles, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import {
@@ -51,6 +55,7 @@ export type ErrorAlCargarFactura =
   | "ACTOR_REQUERIDO"
   | "DATOS_INVALIDOS"
   | "VENCIMIENTO_INVALIDO"
+  | ErrorDeAlcance
   | MotivoDeRechazo
   | ErrorDelLibro;
 
@@ -89,6 +94,12 @@ export async function cargarFacturaEnTx(
   ) {
     return err("DATOS_INVALIDOS");
   }
+  // El alcance se lee en la misma transacción: quien emitió la factura tiene que seguir pudiendo operar en su sucursal (si no, no se asienta en su nombre).
+  const alcance = exigirSucursal(
+    await tx.autorizacion.sucursalesDelActor(contexto),
+    aSucursalId(entrada.sucursalId),
+  );
+  if (!alcance.ok) return alcance;
   const { empresaId, ahora } = contexto;
   const ficha = await tx.cuentasDeClientes.obtenerPorParteParaActualizar(
     empresaId,

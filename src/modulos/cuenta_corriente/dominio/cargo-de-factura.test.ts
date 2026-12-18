@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { claseDe } from "../../saldos_de_partes/publico";
 import {
   CLASE_DEL_CARGO_DE_FACTURA,
   ORIGEN_DEL_CARGO_DE_FACTURA,
@@ -28,15 +27,9 @@ describe("el cargo de una factura", () => {
     expect(claveDelCargoDeFactura(FACTURA)).toBe("22ded7e6-b799-56a1-a4e6-3c75a6b561cc");
   });
 
-  it("el origen y la clase son los de la base (0207) y la clase es un cargo que suma y admite vencimiento", () => {
+  it("el origen y la clase son los de la base (0207) y la clase se llama como en la base (su forma la fija `clases.test.ts` de saldos)", () => {
     expect(ORIGEN_DEL_CARGO_DE_FACTURA).toBe("fiscal.comprobante");
     expect(ORIGEN_DEL_CARGO_DE_FACTURA).toMatch(/^[a-z_]+\.[a-z_]+$/);
-    expect(claseDe("A_COBRAR", CLASE_DEL_CARGO_DE_FACTURA)).toEqual({
-      sentido: "A_COBRAR",
-      clase: "CARGO_DE_FACTURA_A_CUENTA",
-      signo: "+",
-      exigeDetalle: false,
-      admiteVencimiento: true,
-    });
+    expect(CLASE_DEL_CARGO_DE_FACTURA).toBe("CARGO_DE_FACTURA_A_CUENTA");
   });
 });
