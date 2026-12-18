@@ -8,6 +8,7 @@ import {
   cargarFacturaEnTx,
   repetirSiLaFacturaYaSeCargo,
   type EntradaDeCargarFactura,
+  type TxDeFacturaACuenta,
 } from "../../src/modulos/cuenta_corriente/publico";
 import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
 import { ARS } from "../../src/primitivas/dinero/moneda";
@@ -67,17 +68,21 @@ describe.skipIf(base === null)("cuenta corriente: cargar la factura a la cuenta 
     propia = await crearBaseAparte(base);
     dueno = new pg.Client({ connectionString: propia.base.dueno });
     await dueno.connect();
-    entorno = crearEntornoDeCuentaCorriente(propia.base, 8, (tx): TxDeCuentaCorrienteDePrueba => ({
-      ...tx,
-      ...armarTxDeSaldos(tx.db),
-      facturasCargadas: {
-        ...tx.facturasCargadas,
-        insertarCargada: (nueva) => {
-          if (fallaLaMarca) throw new Error("falla inyectada al guardar la marca");
-          return tx.facturasCargadas.insertarCargada(nueva);
+    entorno = crearEntornoDeCuentaCorriente(propia.base, 8, (tx): TxDeCuentaCorrienteDePrueba => {
+      // Los repositorios del módulo ya traen la marca; el tipo de la prueba (el del contrato de los casos de uso) no la declara.
+      const marcas = (tx as unknown as TxDeFacturaACuenta).facturasCargadas;
+      return {
+        ...tx,
+        ...armarTxDeSaldos(tx.db),
+        facturasCargadas: {
+          ...marcas,
+          insertarCargada: (nueva: Parameters<typeof marcas.insertarCargada>[0]) => {
+            if (fallaLaMarca) throw new Error("falla inyectada al guardar la marca");
+            return marcas.insertarCargada(nueva);
+          },
         },
-      },
-    }));
+      } as TxDeCuentaCorrienteDePrueba;
+    });
   });
   afterAll(async () => {
     await dueno.end();
@@ -167,7 +172,9 @@ describe.skipIf(base === null)("cuenta corriente: cargar la factura a la cuenta 
   };
   const cargar = (m: Mundo, e: EntradaDeCargarFactura) =>
     repetirSiLaFacturaYaSeCargo(() =>
-      entorno.ejecutar({ contexto: ctx(m) }, (tx) => cargarFacturaEnTx(tx, ctx(m), REGLAS, e)),
+      entorno.ejecutar({ contexto: ctx(m) }, (tx) =>
+        cargarFacturaEnTx(tx as unknown as TxDeFacturaACuenta, ctx(m), REGLAS, e),
+      ),
     );
   const contar = async (tabla: string, m: Mundo, donde = "true"): Promise<number> =>
     Number(

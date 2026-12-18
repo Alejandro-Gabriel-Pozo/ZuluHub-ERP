@@ -24,7 +24,7 @@ function armar(
     marcadas?: readonly string[];
   }>,
 ) {
-  const encolar = vi.fn(async () => "ENCOLADO" as const);
+  const encolar = vi.fn(async (_nuevo: unknown) => "ENCOLADO" as "ENCOLADO" | "YA_ENCOLADO");
   const pedir = vi.fn(async (_e: unknown, _d: Date, limite: number, despues: string | null) =>
     despues === null
       ? (opciones.facturas ?? []).slice(0, limite).map((id) => ({ id, cursor: id }))
@@ -118,7 +118,7 @@ describe("barrerLasFacturasDeUnaEmpresa", () => {
 
   it("una tarea ya encolada antes (misma clave) no cuenta como nueva", async () => {
     const { tx, encolar } = armar({ facturas: ids(2) });
-    encolar.mockResolvedValue("YA_ENCOLADO" as never);
+    encolar.mockResolvedValue("YA_ENCOLADO");
     expect((await barrerLasFacturasDeUnaEmpresa(tx, contexto, EMPRESA)).encoladas).toBe(0);
   });
 });
