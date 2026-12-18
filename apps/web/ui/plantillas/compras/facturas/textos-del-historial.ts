@@ -11,6 +11,7 @@ export type TextosDelHistorial = Readonly<{
   conciliaciones: string;
   facturaAnulada: string;
   anulado: string;
+  cargadaPor: string;
   /** «{persona} · {cuando}». */
   quienYCuando: (persona: string, cuando: string) => string;
 }>;
@@ -23,6 +24,7 @@ export function textosDelHistorial(): TextosDelHistorial {
     conciliaciones: texto({}, "compras.conciliacion.conciliaciones"),
     facturaAnulada: texto({}, "compras.orden.anulada"),
     anulado: texto({}, "caja.estado.anulado"),
+    cargadaPor: texto({}, "compras.factura.cargada_por"),
     quienYCuando: (persona, cuando) => texto({}, "cierre.cerrada_por", { persona, cuando }),
   };
 }

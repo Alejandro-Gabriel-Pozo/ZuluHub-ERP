@@ -358,6 +358,12 @@
   "compras.orden.pedido": {
     "porDefecto": "Pedido"
   },
+  "compras.factura.cargada_por": {
+    "porDefecto": "Cargada por",
+    "fuente": {
+      "decision": "DEC-COM-202"
+    }
+  },
   "compras.orden.recibido": {
     "porDefecto": "Recibido"
   },

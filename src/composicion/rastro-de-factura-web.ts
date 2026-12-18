@@ -23,6 +23,7 @@ export type DependenciasDeRastroWeb = Readonly<{
 export type RastroParaLaPantalla = Readonly<{
   hechos: readonly Readonly<{
     tipo:
+      | "FACTURA_CARGADA"
       | "FACTURA_ANULADA"
       | "CORRECCION"
       | "PEDIDO_DE_PAGO"
