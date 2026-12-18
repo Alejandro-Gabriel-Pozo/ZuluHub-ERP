@@ -1,4 +1,4 @@
-import { copyFile, mkdtemp, rm } from "node:fs/promises";
+import { copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
@@ -18,6 +18,16 @@ import { sufijoUnico } from "./unicos";
  */
 
 export const CARPETA_DE_MIGRACIONES = join(import.meta.dirname, "../../migraciones");
+
+/**
+ * Las reversiones de los pedidos de pago (0196) y de sus respuestas (0206), en el orden en que se bajan (primero las respuestas, que apuntan a los pedidos). Las pruebas de reversión de migraciones MÁS VIEJAS que tienen que bajar esto antes
+ * (porque los pedidos apuntan a facturas, pagos y adjuntos) lo piden acá, así una migración nueva sobre los pedidos se suma en UN solo lugar.
+ */
+export async function reversionDePedidosYRespuestas(): Promise<string> {
+  const de = (nombre: string) =>
+    readFile(join(CARPETA_DE_MIGRACIONES, "reversiones", nombre), "utf8");
+  return `${await de("0206_revertir_respuestas_de_pedidos.sql")}\n${await de("0196_revertir_pedidos_de_pago.sql")}`;
+}
 
 /** Las migraciones anteriores a 0007, en orden. */
 export const HASTA_0006 = [
