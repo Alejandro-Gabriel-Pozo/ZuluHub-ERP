@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   leerElPedidoDeAgregarAlPedido,
+  leerElPedidoDeAgregarPromocion,
   leerElPedidoDeCambiarDeMesa,
   leerElPedidoDeCorregirComensales,
   leerElPedidoDeTomarPedido,
@@ -153,5 +154,65 @@ describe("entradas de la cuenta de mesa", () => {
     for (const nota of [1, null, {}, ["a"], true]) {
       expect(leerElPedidoDeAgregarAlPedido({ ...base, nota }).ok).toBe(false);
     }
+  });
+
+  describe("agregar una promoción al pedido", () => {
+    const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+    const ELECCION = { posicion: 1, unidad: 1, productoId: U(4), opcionIds: [] };
+    const PEDIDO = { cuentaId: U(1), lineaId: U(2), productoId: U(3), elecciones: [ELECCION] };
+
+    it("lee solo lo declarado: sin precio, sin cantidad, sin sucursal ni persona", () => {
+      const r = leerElPedidoDeAgregarPromocion({
+        ...PEDIDO,
+        precio: "1",
+        cantidad: "5",
+        sucursalId: U(9),
+        personaId: U(8),
+        salida: "DESPUES",
+        nota: "sin sal",
+      });
+      expect(r).toEqual({
+        ok: true,
+        valor: { ...PEDIDO, salida: "DESPUES", nota: "sin sal" },
+      });
+    });
+
+    it("una clave de más en una elección (un precio, por ejemplo) se descarta: no llega al servidor", () => {
+      const r = leerElPedidoDeAgregarPromocion({
+        ...PEDIDO,
+        elecciones: [{ ...ELECCION, precio: "1" }],
+      });
+      expect(r.ok && r.valor.elecciones).toEqual([ELECCION]);
+    });
+
+    it("la elección lleva posición, unidad y opciones; el plato y la medida son opcionales", () => {
+      const conMedida = { ...ELECCION, varianteOpcionId: U(5) };
+      expect(leerElPedidoDeAgregarPromocion({ ...PEDIDO, elecciones: [conMedida] }).ok).toBe(true);
+      const { productoId: _p, ...fija } = ELECCION;
+      void _p;
+      expect(leerElPedidoDeAgregarPromocion({ ...PEDIDO, elecciones: [fija] }).ok).toBe(true);
+    });
+
+    it.each([
+      ["sin elecciones", { ...PEDIDO, elecciones: [] }],
+      ["con la posición en cero", { ...PEDIDO, elecciones: [{ ...ELECCION, posicion: 0 }] }],
+      ["con la posición decimal", { ...PEDIDO, elecciones: [{ ...ELECCION, posicion: 1.5 }] }],
+      ["con la unidad en cero", { ...PEDIDO, elecciones: [{ ...ELECCION, unidad: 0 }] }],
+      [
+        "con una opción que no es id",
+        { ...PEDIDO, elecciones: [{ ...ELECCION, opcionIds: ["x"] }] },
+      ],
+      ["sin opcionIds", { ...PEDIDO, elecciones: [{ posicion: 1, unidad: 1 }] }],
+      ["con la línea sin forma de id", { ...PEDIDO, lineaId: "x" }],
+      ["con la cuenta ausente", { lineaId: U(2), productoId: U(3), elecciones: [ELECCION] }],
+      [
+        "con más de 200 elecciones",
+        { ...PEDIDO, elecciones: Array.from({ length: 201 }, () => ELECCION) },
+      ],
+      ["con otra salida", { ...PEDIDO, salida: "NUNCA" }],
+      ["que no es un objeto", "texto"],
+    ])("rechaza un pedido %s", (_caso, pedido) => {
+      expect(leerElPedidoDeAgregarPromocion(pedido).ok).toBe(false);
+    });
   });
 });

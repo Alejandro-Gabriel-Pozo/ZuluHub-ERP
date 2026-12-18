@@ -88,7 +88,7 @@ export type ErrorDeCotizarConjunto =
 type R<T> = Resultado<T, ErrorDeCotizarConjunto>;
 
 /** El candidato de un lugar a elegir, leído en la transacción: lo que `elegiblesDeLugar` necesita saber de UN producto en esta sucursal y ahora. */
-async function candidato(
+export async function candidato(
   tx: LecturasDeCatalogo,
   entrada: EntradaDeCotizarConjunto,
   id: string,
