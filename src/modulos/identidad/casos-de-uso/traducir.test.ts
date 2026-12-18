@@ -2,22 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import { ERRORES_DE_IDENTIDAD_POR_RESTRICCION } from "../persistencia/esquema";
-import { errorDeNegocioDeRestriccion, esErrorDePersistencia, traducirErrores } from "./traducir";
+import { errorDeNegocioDeRestriccion, traducirErrores } from "./traducir";
 
 const unicidad = (restriccion: string | null): ErrorDePersistencia => ({
   tipo: "Unicidad",
   restriccion,
-});
-
-describe("esErrorDePersistencia", () => {
-  it("reconoce los errores de la base y no los de negocio", () => {
-    expect(esErrorDePersistencia({ tipo: "AccesoDenegado" })).toBe(true);
-    expect(esErrorDePersistencia(unicidad("x"))).toBe(true);
-    expect(esErrorDePersistencia("SIN_PERMISO")).toBe(false);
-    expect(esErrorDePersistencia({ codigo: "EMPRESA_NO_OPERA", empresaId: "e" })).toBe(false);
-    expect(esErrorDePersistencia(null)).toBe(false);
-    expect(esErrorDePersistencia(undefined)).toBe(false);
-  });
 });
 
 describe("errorDeNegocioDeRestriccion: TODA restricción del mapa tiene su traducción", () => {

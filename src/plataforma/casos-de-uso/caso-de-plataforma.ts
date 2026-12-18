@@ -12,7 +12,11 @@ import type {
 import type { CargaDeAutorizacionDePlataforma } from "../../puertos/autorizacion-de-plataforma";
 import type { IdempotenciaDePlataforma } from "../../puertos/idempotencia";
 import type { Dato } from "../../puertos/sin-secretos";
-import type { ErrorDePersistencia, Transacciones } from "../../puertos/transacciones";
+import {
+  esErrorDePersistencia,
+  type ErrorDePersistencia,
+  type Transacciones,
+} from "../../puertos/transacciones";
 import { exigirAccionDePlataforma } from "../consultas/comun";
 import { claveDeIdempotenciaValida } from "../dominio/soporte/consulta";
 
@@ -148,11 +152,7 @@ export function ejecutarCasoDePlataforma<Tx extends TxDeCasoDePlataforma, S exte
 }
 
 const esChoqueDeUnicidad = (resultado: Resultado<unknown, unknown>): boolean =>
-  !resultado.ok &&
-  typeof resultado.error === "object" &&
-  resultado.error !== null &&
-  "tipo" in resultado.error &&
-  resultado.error.tipo === "Unicidad";
+  !resultado.ok && esErrorDePersistencia(resultado.error) && resultado.error.tipo === "Unicidad";
 
 /**
  * Repite UNA vez, en una transacción nueva, lo que terminó en un choque de unicidad. Una repetición con la

@@ -1,5 +1,5 @@
 import { err, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { esErrorDePersistencia, type ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
   ERRORES_DE_DOMINIO_POR_RESTRICCION,
   ERRORES_DE_MARCAS_POR_RESTRICCION,
@@ -14,10 +14,6 @@ import {
  * traga ni se disfraza. El 40001 de SERIALIZABLE no pasa por acá: lo reintenta el adaptador de
  * transacciones y, agotados los reintentos, sale `ConcurrenciaAgotada`.
  */
-
-function esErrorDePersistencia(error: unknown): error is ErrorDePersistencia {
-  return typeof error === "object" && error !== null && "tipo" in error;
-}
 
 /**
  * El motivo de la restricción que saltó según `mapa`, o `null` si no tiene (o el error no es de una
