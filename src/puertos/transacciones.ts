@@ -33,6 +33,14 @@ export type ErrorDePersistencia =
   | { readonly tipo: "Inesperado"; readonly sqlstate: string | null; readonly mensaje: string };
 
 /**
+ * Reconoce un `ErrorDePersistencia` por su campo `tipo`. Es la ÚNICA definición: quien traduce o mira errores de la base la importa y no la reescribe.
+ * Lectura laxa a propósito (cualquier objeto con `tipo`, `null` no): conserva el comportamiento de las copias que reemplaza.
+ */
+export function esErrorDePersistencia(error: unknown): error is ErrorDePersistencia {
+  return typeof error === "object" && error !== null && "tipo" in error;
+}
+
+/**
  * Las lecturas de UN pedido comparten una sola transacción de solo lectura. Dentro de `trabajo`, cada `ejecutar` que sea de lectura
  * (`read committed`, `soloLectura`) y use ESTE mismo `contexto` (el mismo objeto, el que armó el servidor para este pedido) se une a la
  * transacción abierta en vez de abrir la suya: una sola vez `BEGIN`, el contexto firmado y el `COMMIT` por pantalla, y los permisos

@@ -1,12 +1,12 @@
 import type { Marca } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { LARGO_MAXIMO_DEL_HOST } from "../../../primitivas/contacto/largo-del-host";
 
 /** Un nombre de host ya normalizado: solo `normalizarHost` lo fabrica. */
 export type Host = Marca<string, "Host">;
 
 export type ErrorDeHost = "HOST_INVALIDO";
 
-const LARGO_MAXIMO_DEL_HOST = 253;
 const LARGO_MAXIMO_DE_ETIQUETA = 63;
 const PUERTO_MAXIMO = 65_535;
 

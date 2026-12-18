@@ -12,7 +12,7 @@ import {
 import { ERRORES_DE_CUENTAS_DE_IMAGEN_POR_RESTRICCION } from "../../catalogo/publico";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { esErrorDePersistencia } from "../../../puertos/transacciones";
 import { ERRORES_DE_PORTAL_POR_RESTRICCION } from "../persistencia/esquema";
 import type { TxDePortal } from "./contrato";
 import type { ErrorDeGuardarPortal } from "./errores";
@@ -47,14 +47,11 @@ export async function exigirAlcanceTotal(
   return alcance === "TODAS" ? ok(null) : err("SUCURSAL_FUERA_DE_ALCANCE");
 }
 
-const ES_ERROR_DE_PERSISTENCIA = (error: unknown): error is ErrorDePersistencia =>
-  typeof error === "object" && error !== null && "tipo" in error;
-
 /** Una restricción sin error de negocio (`NO_TRADUCIDA`) o que no figura sale como el `ErrorDePersistencia` tipado que ya es: nunca se traga ni se disfraza. */
 export function traducir<T>(
   resultado: Resultado<T, ErrorDeGuardarPortal>,
 ): Resultado<T, ErrorDeGuardarPortal> {
-  if (resultado.ok || !ES_ERROR_DE_PERSISTENCIA(resultado.error)) return resultado;
+  if (resultado.ok || !esErrorDePersistencia(resultado.error)) return resultado;
   const error = resultado.error;
   if (
     (error.tipo !== "Unicidad" && error.tipo !== "Referencia" && error.tipo !== "Check") ||

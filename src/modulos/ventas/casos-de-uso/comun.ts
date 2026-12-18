@@ -9,7 +9,7 @@ import type { PersonaId, SucursalId } from "../../../primitivas/identificadores/
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { fechaDeNegocio } from "../../../primitivas/tiempo/fecha-de-negocio";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { esErrorDePersistencia } from "../../../puertos/transacciones";
 import { jornadaDeSucursal } from "../../cierre/publico";
 import { cargarEstadosDeLaEmpresa, datosDeJornada } from "../../empresas/publico";
 import { esUuid } from "../dominio/identificadores";
@@ -21,9 +21,6 @@ import type { StockDeVentas } from "./puertos-de-stock";
 
 type R<S> = Resultado<S, ErrorDeVentas>;
 
-const ES_ERROR_DE_PERSISTENCIA = (error: unknown): error is ErrorDePersistencia =>
-  typeof error === "object" && error !== null && "tipo" in error;
-
 /**
  * Traducción de las restricciones de la base a errores de negocio (ADR-004). Una restricción sin error de negocio (`NO_TRADUCIDA`) o que
  * no figura sale como el `ErrorDePersistencia` tipado que ya es: nunca se traga ni se disfraza. Si la que falló no es de ventas y hay stock
@@ -31,7 +28,7 @@ const ES_ERROR_DE_PERSISTENCIA = (error: unknown): error is ErrorDePersistencia 
  * confirmar): sale como `STOCK_FALLIDO` con el error de stock.
  */
 export function traducir<T>(resultado: R<T>, stock?: Pick<StockDeVentas, "traducirFalla">): R<T> {
-  if (resultado.ok || !ES_ERROR_DE_PERSISTENCIA(resultado.error)) return resultado;
+  if (resultado.ok || !esErrorDePersistencia(resultado.error)) return resultado;
   const error = resultado.error;
   if (
     (error.tipo !== "Unicidad" && error.tipo !== "Referencia" && error.tipo !== "Check") ||
