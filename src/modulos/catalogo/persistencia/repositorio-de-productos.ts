@@ -39,6 +39,8 @@ export type FiltroDeProductos = Readonly<{
   activo?: boolean | undefined;
   /** `true`: solo los que no son miembros vigentes de NINGUNA familia de la empresa. */
   sinFamilia?: boolean | undefined;
+  /** `true`: solo los que no tienen código interno (la asignación masiva de códigos). */
+  sinCodigo?: boolean | undefined;
   /** Solo los productos de esa sección de la carta (de la empresa: otra empresa, un id inexistente o que no es un uuid dan una lista vacía). */
   seccionId?: string | undefined;
   /** Paginación por `(nombre_clave, id)`: lo que viene después de este par. */
@@ -264,6 +266,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
           sql<boolean>`not exists (select 1 from miembro_de_familia m where m.empresa_id = producto.empresa_id and m.producto_id = producto.id and m.quitado_en is null)`,
         );
       }
+      if (filtro.sinCodigo === true) consulta = consulta.where("codigo", "is", null);
       if (filtro.claseDeUso !== undefined) {
         const clases =
           typeof filtro.claseDeUso === "string" ? [filtro.claseDeUso] : filtro.claseDeUso;

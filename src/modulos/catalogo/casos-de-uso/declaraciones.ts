@@ -3,6 +3,7 @@ import { DECLARACIONES_DE_CONJUNTOS } from "./declaraciones-de-conjuntos";
 import { DECLARACIONES_DE_FAMILIAS } from "./declaraciones-de-familias";
 
 const ARCHIVO = "test/integracion/catalogo-casos-de-uso.test.ts";
+const ARCHIVO_DE_CODIGOS = "test/integracion/catalogo-codigos-masivos.test.ts";
 const ARCHIVO_DE_PRESENTACIONES = "test/integracion/catalogo-presentaciones.test.ts";
 const ARCHIVO_DE_NO_OFRECER = "test/integracion/no-ofrecer-hoy-casos-de-uso.test.ts";
 const ARCHIVO_DE_CLASIFICACION = "test/integracion/clasificacion-casos-de-uso.test.ts";
@@ -45,6 +46,16 @@ export const DECLARACIONES = {
       prueba: {
         archivo: ARCHIVO,
         it: "idempotente: repetir editarProducto ya aplicado devuelve lo vigente aunque la versión esperada sea vieja, sin escribir ni auditar",
+      },
+    },
+  },
+  asignarCodigosDeProducto: {
+    accion: "productos.editar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: ARCHIVO_DE_CODIGOS,
+        it: "idempotente: repetir el mismo lote devuelve lo mismo sin escribir ni auditar",
       },
     },
   },
