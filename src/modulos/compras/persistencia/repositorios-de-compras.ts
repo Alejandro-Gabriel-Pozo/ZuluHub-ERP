@@ -138,7 +138,7 @@ export type RepositoriosDeCompras = Readonly<{
   rastroDeCompras: RepositorioDeRastro;
   /** Las respuestas por correo a un pedido de pago (0206): de solo inserción, idempotentes por el id del correo. */
   respuestasDePedido: RepositorioDeRespuestas;
-  /** El cierre de un pedido de pago (0210): deja de recibir respuestas; de solo inserción. */
+  /** El cierre de un pedido de pago (0207): deja de recibir respuestas; de solo inserción. */
   cierresDePedido: RepositorioDeCierres;
   reintegrosDeProveedor: RepositorioDeReintegros;
   retencionesDePago: RepositorioDeRetenciones;

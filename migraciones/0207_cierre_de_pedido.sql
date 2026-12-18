@@ -1,6 +1,6 @@
--- 0210_cierre_de_pedido: CERRAR un pedido de pago para que deje de recibir respuestas por correo (Compras; tramo 4). Decisión del dueño (18/12/2026, vía Padre): gerente y administrador cierran un pedido con el permiso de anular que ya existe y lo que llega a un
+-- 0207_cierre_de_pedido: CERRAR un pedido de pago para que deje de recibir respuestas por correo (Compras; tramo 4). Decisión del dueño (18/12/2026, vía Padre): gerente y administrador cierran un pedido con el permiso de anular que ya existe y lo que llega a un
 -- pedido cerrado se DESCARTA y se cuenta, sin guardarse (el caso de uso de la ingesta lo decide al mirar esta tabla). Sin reapertura en esta versión: cerrar es una decisión consciente y la tabla es de solo inserción (reabrir, si el dueño lo pide, es otra migración aditiva).
--- ADITIVA: una tabla nueva; ninguna columna, función ni fila existente se toca. Reversión aparte (`migraciones/reversiones/0210_revertir_cierre_de_pedido.sql`; FRENA con filas: son cierres decididos por una persona).
+-- ADITIVA: una tabla nueva; ninguna columna, función ni fila existente se toca. Reversión aparte (`migraciones/reversiones/0207_revertir_cierre_de_pedido.sql`; FRENA con filas: son cierres decididos por una persona).
 --  * Un pedido se cierra UNA sola vez: única `(empresa_id, pedido_id)`; el mismo cierre repetido (clic doble, reintento) es la misma fila: el caso de uso usa ON CONFLICT DO NOTHING y no audita de nuevo.
 --  * Solo un pedido ORIGINAL de la misma empresa (un espejo de anulación no se cierra), y la persona es la del contexto firmado (nadie cierra a nombre de otra).
 --  * Solo inserción, INSERT por columna, RLS activa y forzada, sin UPDATE, DELETE ni TRUNCATE (ni para el dueño). UUID v7 (regla desde 0180).
@@ -16,7 +16,7 @@ BEGIN
     RAISE EXCEPTION 'el cierre de pedidos requiere 0001, 0025 y 0196 aplicadas antes y Postgres 18 (uuidv7)' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.cierre_de_pedido') IS NOT NULL THEN
-    RAISE EXCEPTION 'el cierre de pedidos nace en 0210: la tabla ya existe (alguien la creó a mano); hay que revisarla antes de migrar' USING ERRCODE = '55000';
+    RAISE EXCEPTION 'el cierre de pedidos nace en 0207: la tabla ya existe (alguien la creó a mano); hay que revisarla antes de migrar' USING ERRCODE = '55000';
   END IF;
 END
 $$;

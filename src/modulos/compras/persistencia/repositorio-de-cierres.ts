@@ -6,7 +6,7 @@ import { esUuid } from "./filas";
 export type CierreGuardado = Readonly<{ pedidoId: string; cerradoPor: string; cerradoEn: Date }>;
 
 /**
- * El cierre de un pedido de pago (0210): de solo inserción, una vez por pedido. Todo filtra por empresa. Cerrar el mismo pedido dos veces (también a la vez) NO duplica ni falla: `INSERT … ON CONFLICT DO NOTHING` y `cerrar` devuelve `creado: false` al que llega segundo.
+ * El cierre de un pedido de pago (0207): de solo inserción, una vez por pedido. Todo filtra por empresa. Cerrar el mismo pedido dos veces (también a la vez) NO duplica ni falla: `INSERT … ON CONFLICT DO NOTHING` y `cerrar` devuelve `creado: false` al que llega segundo.
  * La base exige que el pedido sea un original de la empresa y que `cerrado_por` sea la persona del contexto.
  */
 export interface RepositorioDeCierres {

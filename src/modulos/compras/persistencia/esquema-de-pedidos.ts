@@ -74,7 +74,7 @@ export type EsquemaDePedidos = {
     recibida_en: SoloAlInsertar<Date>;
     registrado_en: DeLaBase<Date>;
   };
-  /** 0210: un pedido cerrado deja de recibir respuestas por correo; solo inserción, una vez por pedido. */
+  /** 0207: un pedido cerrado deja de recibir respuestas por correo; solo inserción, una vez por pedido. */
   cierre_de_pedido: {
     id: ConDefecto<string>;
     empresa_id: string;

@@ -19,7 +19,7 @@ import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { SesionDePrueba } from "./sesiones";
 
 /**
- * Migración 0210 (cierre de un pedido de pago). SQL directo con los roles reales sobre una base propia. Previene: cerrar dos veces el mismo pedido (única, también a la vez con ON CONFLICT), cerrar un espejo de anulación o un pedido de otra empresa, cerrar a nombre de otra persona,
+ * Migración 0207 (cierre de un pedido de pago). SQL directo con los roles reales sobre una base propia. Previene: cerrar dos veces el mismo pedido (única, también a la vez con ON CONFLICT), cerrar un espejo de anulación o un pedido de otra empresa, cerrar a nombre de otra persona,
  * editar, borrar o vaciar un cierre, ver o cerrar lo de otra empresa, que el rol público o la aplicación tengan más privilegios que los previstos y una reversión que descarta cierres.
  */
 const base = inject("baseDePruebas");
@@ -28,7 +28,7 @@ vi.setConfig({ testTimeout: 180_000 });
 const sha = (t: string): string => createHash("sha256").update(t).digest("hex");
 const DESTINATARIO = "administracion@hotel.test";
 
-describe.skipIf(base === null)("migración 0210: cierre de un pedido de pago (SQL directo)", () => {
+describe.skipIf(base === null)("migración 0207: cierre de un pedido de pago (SQL directo)", () => {
   let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
   let dueno: pg.Client;
   let m: Mundo;
@@ -228,8 +228,8 @@ describe.skipIf(base === null)("migración 0210: cierre de un pedido de pago (SQ
   });
 
   describe("reversión", () => {
-    const REVERSION = "reversiones/0210_revertir_cierre_de_pedido.sql";
-    const MIGRACION = "0210_cierre_de_pedido.sql";
+    const REVERSION = "reversiones/0207_revertir_cierre_de_pedido.sql";
+    const MIGRACION = "0207_cierre_de_pedido.sql";
     const foto = async (c: pg.Client): Promise<string> => {
       const tablas = await c.query(
         "select table_name from information_schema.tables where table_schema = 'public' and table_name = 'cierre_de_pedido'",

@@ -1428,8 +1428,8 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             f !== "0196_pedidos_de_pago.sql" &&
             // 0206 (respuestas a pedidos de pago) cuelga de 0196.
             f !== "0206_respuestas_de_pedidos.sql" &&
-            // 0210 (cierre de pedidos) cuelga de 0196.
-            f !== "0210_cierre_de_pedido.sql"
+            // 0207 (cierre de pedidos) cuelga de 0196.
+            f !== "0207_cierre_de_pedido.sql"
           )
             await cp(join(CARPETA_DE_MIGRACIONES, f), join(carpeta, f));
         }
