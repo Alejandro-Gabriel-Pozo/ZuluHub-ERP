@@ -3,7 +3,7 @@ import { ERRORES_DE_EMPRESAS_POR_RESTRICCION } from "../../modulos/empresas/publ
 import { ERRORES_DE_TENANT_POR_RESTRICCION } from "../../modulos/tenants/publico";
 import { err, ok, type Resultado } from "../../primitivas/resultado/resultado";
 import type { Tokens } from "../../puertos/tokens";
-import type { ErrorDePersistencia } from "../../puertos/transacciones";
+import { esErrorDePersistencia, type ErrorDePersistencia } from "../../puertos/transacciones";
 import {
   validarAlta,
   type AltaValidada,
@@ -81,7 +81,7 @@ function traducirRestricciones<T, E>(
 ): Resultado<T, E | MotivoDeLaBase | ErrorDePersistencia> {
   if (resultado.ok) return resultado;
   const error = resultado.error;
-  if (typeof error !== "object" || error === null || !("tipo" in error)) return resultado;
+  if (!esErrorDePersistencia(error)) return resultado;
   const motivo = motivoDeLaBase(error);
   return motivo === null ? resultado : err(motivo);
 }

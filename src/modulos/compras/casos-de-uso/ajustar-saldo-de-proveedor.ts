@@ -9,6 +9,7 @@ import { motivoDeAnulacionDesdeTexto } from "../dominio/registrar-compra";
 import { autorizar, exigirAlcanceDeTodas, traducir } from "./comun";
 import type { DependenciasDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
+import { esErrorDePersistencia } from "../../../puertos/transacciones";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
@@ -198,8 +199,7 @@ export function armarAnularAjusteDeSaldo(dependencias: DependenciasDeCompras) {
     // Dos anulaciones a la vez de un mismo ajuste: gana una y la base (único `(empresa, anula_a)`) rechaza a la otra; para quien perdió, el ajuste ya está anulado.
     if (
       !resultado.ok &&
-      typeof resultado.error === "object" &&
-      "tipo" in resultado.error &&
+      esErrorDePersistencia(resultado.error) &&
       resultado.error.tipo === "Unicidad" &&
       resultado.error.restriccion === RESTRICCION_DEL_ESPEJO_UNICO
     ) {

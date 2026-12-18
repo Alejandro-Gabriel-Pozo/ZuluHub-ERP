@@ -17,6 +17,7 @@ import type { TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
 import type { DependenciasDeReintegros } from "./libro-de-reintegros";
 import { exigirAlcanceDeLosCentros } from "./pago-a-cuenta-comun";
+import { esErrorDePersistencia } from "../../../puertos/transacciones";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
@@ -317,8 +318,7 @@ export function armarAnularReintegro(dependencias: DependenciasDeReintegros) {
     // Dos anulaciones a la vez de un mismo reintegro: gana una y la base (único `(empresa, anula_a)`) rechaza a la otra; para quien perdió, el reintegro ya está anulado.
     if (
       !resultado.ok &&
-      typeof resultado.error === "object" &&
-      "tipo" in resultado.error &&
+      esErrorDePersistencia(resultado.error) &&
       resultado.error.tipo === "Unicidad" &&
       resultado.error.restriccion !== null &&
       RESTRICCIONES_DEL_ESPEJO_UNICO.includes(resultado.error.restriccion)

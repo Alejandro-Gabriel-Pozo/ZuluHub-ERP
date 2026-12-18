@@ -8,7 +8,7 @@ import { comprobarQueOpera, type EmpresaNoOpera } from "../../../contexto/estado
 import type { PersonaId, SucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { fechaDeNegocio } from "../../../primitivas/tiempo/fecha-de-negocio";
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { esErrorDePersistencia } from "../../../puertos/transacciones";
 import { jornadaDeSucursal } from "../../cierre/publico";
 import { cargarEstadosDeLaEmpresa, datosDeJornada } from "../../empresas/publico";
 import { ERRORES_DE_VENTAS_POR_RESTRICCION, esUuid } from "../../ventas/publico";
@@ -18,16 +18,13 @@ import type { ErrorDeComandas } from "./errores";
 
 type R<S> = Resultado<S, ErrorDeComandas>;
 
-const ES_ERROR_DE_PERSISTENCIA = (error: unknown): error is ErrorDePersistencia =>
-  typeof error === "object" && error !== null && "tipo" in error;
-
 /**
  * Traducción de las restricciones de la base a errores de negocio (ADR-004): primero las de comandas, después las de ventas (una copia o una anulación
  * que chocan). Una restricción sin error de negocio (`NO_TRADUCIDA`) o que no figura sale como el `ErrorDePersistencia` tipado que ya es: nunca se
  * traga ni se disfraza.
  */
 export function traducir<T>(resultado: R<T>): R<T> {
-  if (resultado.ok || !ES_ERROR_DE_PERSISTENCIA(resultado.error)) return resultado;
+  if (resultado.ok || !esErrorDePersistencia(resultado.error)) return resultado;
   const error = resultado.error;
   if (
     (error.tipo !== "Unicidad" && error.tipo !== "Referencia" && error.tipo !== "Check") ||

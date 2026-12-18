@@ -19,7 +19,8 @@ import { esObjeto, leerJson } from "./json-seguro";
 const CAMPOS_PERMITIDOS: readonly string[] = ["provider", "callbackURL"];
 const PROVEEDOR = "google";
 const LARGO_MAXIMO_DEL_CUERPO = 2048;
-const LARGO_MAXIMO_DE_LA_RUTA = 512;
+/** Borde: el `callbackURL` del cuerpo público del ingreso social (puede venir con consulta). A propósito distinto del 256 de la web: otro borde, no se unifican (dueño, 18/12/2026). */
+const LARGO_MAXIMO_DEL_CALLBACK_DEL_INGRESO_SOCIAL = 512; // fuente-unica: ajeno — el largo del callbackURL del ingreso social es otro dato que el del token de una invitación; coincide el número, no el dato
 
 export function cuerpoDeIngresoSocialValido(cuerpo: string): boolean {
   if (cuerpo.length > LARGO_MAXIMO_DEL_CUERPO) return false;
@@ -30,7 +31,8 @@ export function cuerpoDeIngresoSocialValido(cuerpo: string): boolean {
   if (campos["provider"] !== PROVEEDOR) return false;
   const volver = campos["callbackURL"];
   return (
-    volver === undefined || (typeof volver === "string" && volver.length <= LARGO_MAXIMO_DE_LA_RUTA)
+    volver === undefined ||
+    (typeof volver === "string" && volver.length <= LARGO_MAXIMO_DEL_CALLBACK_DEL_INGRESO_SOCIAL)
   );
 }
 
