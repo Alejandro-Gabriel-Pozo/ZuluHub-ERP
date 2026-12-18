@@ -101,8 +101,8 @@ export async function salidaDelTicketExistente(
 
 /**
  * El paso 7 del cierre (E4 §3.10, decisión 132): la salida de stock de lo vendido, en la MISMA transacción que el número y el ticket. Solo si hay
- * puerto de stock y alguna línea vigente descuenta (`controla_stock`, sellado al agregarla) Y sigue descontando ahora: si el módulo se apagó con la
- * cuenta abierta, stock dice que nada controla y no se llama a nada (D146). El origen es el ejemplar original (una salida por ticket, aunque se
+ * puerto de stock y alguna línea vigente descuenta HOY (la receta o el artículo se miran al cerrar, no al agregar la línea: B3; `controla_stock` solo deja fuera las copias
+ * COMPARTIDAS): si el módulo se apagó con la cuenta abierta, stock dice que nada controla y no se llama a nada (D146). El origen es el ejemplar original (una salida por ticket, aunque se
  * repita el cierre), la fecha de negocio es la del TICKET y la acción es la de ventas. Con stock activo y sin depósito de venta en la sucursal el cierre
  * falla cerrado (`STOCK_SIN_DEPOSITO_DE_VENTA`, P-3); un error de stock (existencia, depósito, producto) se devuelve y revierte todo el cierre.
  * La excepción `FALTA_RECETA` no sale de acá: una línea que descuenta tiene artículo o receta (si perdió la receta entre medio, la venta pasa, D140).
@@ -120,8 +120,20 @@ async function descontarStock(
     confirmoExistenciaNegativa: boolean;
   }>,
 ): Promise<R<null>> {
-  const marcadas = datos.vigentes.filter((l) => l.controlaStock);
-  if (stock === undefined || marcadas.length === 0) return ok(null);
+  if (stock === undefined) return ok(null);
+  // B3 (dueño, 18/12/2026): la receta se mira al CERRAR. Una línea que no controlaba al agregarla (el plato no tenía artículo ni receta) entra igual a la consulta de stock, que
+  // dice si hoy controla; así la receta cargada con la cuenta abierta descuenta con la versión vigente de este momento (queda en `composicion_id` del renglón). La excepción: las
+  // copias COMPARTIDAS (dividir cuenta) se sellan en false a propósito, para que solo una hija descuente lo que se cocinó una vez; esas no se reintentan.
+  const sinSello = datos.vigentes.filter((l) => !l.controlaStock);
+  const compartidas =
+    sinSello.length === 0
+      ? new Set<string>()
+      : await tx.cuentas.copiasCompartidas(
+          contexto.empresaId,
+          sinSello.map((l) => l.id),
+        );
+  const marcadas = datos.vigentes.filter((l) => l.controlaStock || !compartidas.has(l.id));
+  if (marcadas.length === 0) return ok(null);
   // E8 §3.5: la línea de un combo va a stock como sus unidades selladas (nunca el combo).
   const combos = await tx.lineasDeConjunto.deLasLineas(
     contexto.empresaId,

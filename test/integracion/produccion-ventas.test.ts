@@ -353,7 +353,7 @@ describe.skipIf(base === null)("producción y ventas sobre la misma base (PRO-V,
 
   // ---- T-5 ------------------------------------------------------------------------------------------------------------------------
 
-  it("T-5: una línea agregada ANTES de cargar la receta, en una cuenta abierta, no descuenta (`controla_stock` sellado): se documenta el comportamiento", async () => {
+  it("T-5: una línea agregada ANTES de cargar la receta, en una cuenta abierta, descuenta al cerrar con la receta vigente (B3: `controla_stock` sellado en falso no la deja afuera)", async () => {
     const mundo = await mundoNuevo();
     const { e, dep } = mundo;
     const harina = await insumo(mundo, "10", kilos);
@@ -370,7 +370,7 @@ describe.skipIf(base === null)("producción y ventas sobre la misma base (PRO-V,
         cantidad: "2",
       }),
     );
-    // Sin receta ni artículo la línea no controla stock; recién ahora se carga la receta.
+    // Sin receta ni artículo la línea no controla stock al agregarla; recién ahora se carga la receta.
     await receta(e, plato, "1", [
       { ingrediente: harina.producto, bruto: "0.1", unidad: "KILOGRAMO" },
     ]);
@@ -379,15 +379,16 @@ describe.skipIf(base === null)("producción y ventas sobre la misma base (PRO-V,
       [lineaId],
     );
     expect(marca[0]?.c).toBe(false);
+    // Al cerrar se mira la receta de HOY: 2 platos de 0,1 kg bajan 0,2 kg, con su movimiento en el ejemplar.
     const ejemplarId = nuevoId();
     valorDe(await m.casos.cerrarCuenta(e.gerente, { cuentaId: cuenta, ejemplarId }));
-    expect(await existencia(dep, harina.articulo)).toBe("10.0000");
-    expect(await movimientosDelEjemplar(ejemplarId)).toHaveLength(0);
-    // Una línea nueva, agregada con la receta ya cargada, sí descuenta.
+    expect(await existencia(dep, harina.articulo)).toBe("9.8000");
+    expect(await movimientosDelEjemplar(ejemplarId)).toHaveLength(1);
+    // Una línea nueva, agregada con la receta ya cargada, descuenta igual.
     const caja = await m.cajaAbierta(e);
     const nueva = pedidoDeMostrador(e, caja, plato, "2", "2000.00");
     valorDe(await m.casos.venderYCobrar(e.gerente, nueva));
-    expect(await existencia(dep, harina.articulo)).toBe("9.8000");
+    expect(await existencia(dep, harina.articulo)).toBe("9.6000");
   });
 
   // ---- T-6 ------------------------------------------------------------------------------------------------------------------------
