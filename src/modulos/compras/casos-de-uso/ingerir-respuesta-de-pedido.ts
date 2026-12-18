@@ -55,6 +55,7 @@ export function crearIngestaDeRespuestaDePedido(d: DependenciasDeLaIngesta) {
       { contexto },
       async (tx): Promise<Resultado<SalidaDeLaIngesta, "PEDIDO_NO_ENCONTRADO">> => {
         const pedido = await tx.pedidosDePago.porId(empresaId, entrada.pedidoId);
+        // SUPUESTO (DEC-COM-204): un pedido ANULADO (su original) todavía recibe respuestas; solo el espejo de la anulación no es un pedido al que responder. Costo de revertir: bajo.
         if (pedido === null || pedido.anulaA !== null) return err("PEDIDO_NO_ENCONTRADO");
         const estado: EstadoDeRespuesta =
           remitente.valor === pedido.destinatario ? "ASIGNADA" : "SIN_ASIGNAR";

@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { DIAS_DE_RESPUESTAS_A_LA_VISTA } from "../../src/modulos/compras/consultas/respuestas-de-pedidos";
 import { crearIngestaDeRespuestaDePedido } from "../../src/modulos/compras/publico";
 import { contextoDeSistema } from "../../src/modulos/fiscal/publico";
 import { empresaId as comoEmpresa } from "../../src/primitivas/identificadores/marca";
@@ -184,5 +185,67 @@ describe.skipIf(base === null)("compras: ingesta de respuestas a pedidos de pago
     expect((await ingesta(sistema(otra), entrada(ajeno))).ok).toBe(true);
     expect(await filas(otra)).toHaveLength(1);
     expect(await filas(m)).toHaveLength(1);
+  });
+
+  it("la lista es solo para gerente y administrador con alcance TODAS: ve las asignadas y las sin asignar de los últimos 30 días, de la más nueva a la más vieja; lo viejo se archiva sin borrarse; el empleado y otra empresa, nada", async () => {
+    const m = await armarMundo(c);
+    const id = await pedido(m);
+    const otra = await armarMundo(c);
+    const ajeno = await pedido(otra);
+    const ahora = m.e.gerente.ahora;
+    const hace = (dias: number) => new Date(ahora.getTime() - dias * 86_400_000);
+    const ingesta = ingerir();
+    const ctx = sistema(m);
+    const nuevo = (extra: Record<string, unknown>) => ingesta(ctx, entrada(id, extra));
+    expect(
+      (await nuevo({ recibidaEn: hace(DIAS_DE_RESPUESTAS_A_LA_VISTA + 1), cuerpo: "vieja" })).ok,
+    ).toBe(true);
+    expect(
+      (await nuevo({ recibidaEn: hace(DIAS_DE_RESPUESTAS_A_LA_VISTA - 1), cuerpo: "del mes" })).ok,
+    ).toBe(true);
+    expect(
+      (await nuevo({ recibidaEn: hace(1), de: "otra@hotel.test", cuerpo: "de otra dirección" })).ok,
+    ).toBe(true);
+    expect(
+      (await ingesta(sistema(otra), entrada(ajeno, { recibidaEn: hace(1), cuerpo: "ajena" }))).ok,
+    ).toBe(true);
+    const r = await c.consultas.listarRespuestasDePedidos(m.e.gerente);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.valor.map((x) => [x.cuerpo, x.estado, x.numeroDelPedido])).toEqual([
+      ["de otra dirección", "SIN_ASIGNAR", 1],
+      ["del mes", "ASIGNADA", 1],
+    ]);
+    expect(Object.keys(r.valor[0] ?? {}).sort()).toEqual([
+      "asunto",
+      "cuerpo",
+      "estado",
+      "numeroDelPedido",
+      "pedidoId",
+      "recibidaEn",
+      "remitente",
+      "respuestaId",
+    ]);
+    // La vieja sigue guardada: solo dejó de listarse.
+    expect(await filas(m)).toHaveLength(3);
+    const delPedido = await c.consultas.listarRespuestasDePedidos(m.e.administrador, {
+      pedidoId: id,
+    });
+    expect(delPedido.ok && delPedido.valor.length).toBe(2);
+    const deOtro = await c.consultas.listarRespuestasDePedidos(m.e.gerente, { pedidoId: ajeno });
+    expect(deOtro.ok && deOtro.valor.length).toBe(0);
+    expect(
+      await c.consultas.listarRespuestasDePedidos(m.e.gerente, { pedidoId: "no-es-un-id" }),
+    ).toEqual({
+      ok: false,
+      error: "PEDIDO_DE_PAGO_NO_ENCONTRADO",
+    });
+    expect(await c.consultas.listarRespuestasDePedidos(m.e.operador)).toMatchObject({ ok: false });
+    c.alcances.set(m.e.personaDelGerente, [m.e.otraSucursal]);
+    expect(await c.consultas.listarRespuestasDePedidos(m.e.gerente)).toEqual({
+      ok: false,
+      error: "SUCURSAL_FUERA_DE_ALCANCE",
+    });
+    c.alcances.delete(m.e.personaDelGerente);
   });
 });
