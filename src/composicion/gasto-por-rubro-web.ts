@@ -19,6 +19,7 @@ import {
   tituloDeLasSalidasConFactura,
   tituloDelGastoPorRubro,
 } from "./gasto-por-rubro-textos";
+import { diaEnArgentina } from "../primitivas/tiempo/instante-en-argentina";
 import type { Web } from "./web";
 
 /**
@@ -165,7 +166,7 @@ export function exportarElGastoPorRubro(
       nombre: nombreDelArchivoDelGastoPorRubro(
         informe.desde,
         informe.hasta,
-        new Date(contexto.ahora.getTime() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10),
+        diaEnArgentina(contexto.ahora),
       ),
       contenido,
     }),

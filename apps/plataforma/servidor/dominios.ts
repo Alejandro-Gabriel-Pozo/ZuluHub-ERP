@@ -8,6 +8,7 @@ import {
   type EmpresaParaElSelector,
   type SuperficieDeAlta,
 } from "../logica/cambio-de-dominio";
+import { ZONA_DE_ARGENTINA } from "../../../src/primitivas/tiempo/fecha-civil-hasta-hoy";
 import { exigirAcceso } from "./acceso";
 import { fallaDe, protegida, type Falla } from "./proteccion";
 
@@ -25,9 +26,8 @@ export type ResultadoDeDominios =
     }>
   | Falla;
 
-const ZONA_DE_LA_FECHA = "America/Argentina/Buenos_Aires";
 const formatoDeFecha = new Intl.DateTimeFormat("es-AR", {
-  timeZone: ZONA_DE_LA_FECHA,
+  timeZone: ZONA_DE_ARGENTINA,
   day: "2-digit",
   month: "2-digit",
   year: "numeric",

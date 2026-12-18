@@ -3,7 +3,6 @@ import { FICHA_DE_TIPO_DE_COMPROBANTE } from "../comprobante";
 import {
   alicuotasQueAparecen,
   armarElLibro,
-  diaEnArgentina,
   filasDeUnComprobante,
   mesDelComprobante,
   mesesDelLibro,
@@ -72,11 +71,6 @@ describe("mes del comprobante y de la anulación", () => {
     expect(
       mesDelComprobante(con({ fechaDelComprobante: null, fechaDeNegocio: "2026-12-03" })),
     ).toBe("2026-12");
-  });
-  it("el borde de mes se corta en hora de Argentina (UTC-3)", () => {
-    // 23:30 del 30/11 en Argentina = 02:30 UTC del 01/12; 00:30 del 01/12 = 03:30 UTC.
-    expect(diaEnArgentina(new Date("2026-12-01T02:30:00Z"))).toBe("2026-11-30");
-    expect(diaEnArgentina(new Date("2026-12-01T03:30:00Z"))).toBe("2026-12-01");
   });
 });
 

@@ -1,4 +1,5 @@
 import { err, ok, type Resultado } from "../../../../primitivas/resultado/resultado";
+import { diaEnArgentina } from "../../../../primitivas/tiempo/instante-en-argentina";
 import { FICHA_DE_TIPO_DE_COMPROBANTE, TIPOS_DE_TRIBUTO, type TipoDeTributo } from "../comprobante";
 import { leerImporte, textoDeImporte } from "../decimal";
 import {
@@ -32,7 +33,6 @@ export { FILAS_MAXIMAS_DE_LA_EXPORTACION as FILAS_MAXIMAS_DEL_LIBRO } from "../e
 export const TAMANO_DE_TANDA_DEL_LIBRO = TAMANO_DE_TANDA_DE_LA_EXPORTACION;
 
 const MES = /^(\d{4})-(\d{2})$/;
-const TRES_HORAS_EN_MS = 3 * 60 * 60 * 1000;
 
 export type ErrorDelPeriodoDelLibro = "PERIODO_INVALIDO";
 
@@ -57,11 +57,6 @@ export function mesDelComprobante(
   c: Pick<ComprobanteParaElLibro, "periodo" | "fechaDelComprobante" | "fechaDeNegocio">,
 ): string {
   return (c.periodo ?? c.fechaDelComprobante ?? c.fechaDeNegocio).slice(0, 7);
-}
-
-/** El día civil de Argentina (UTC-3, sin horario de verano) de un instante, `AAAA-MM-DD`. */
-export function diaEnArgentina(instante: Date): string {
-  return new Date(instante.getTime() - TRES_HORAS_EN_MS).toISOString().slice(0, 10);
 }
 
 const centavos = (texto: string): bigint => {

@@ -24,6 +24,7 @@ import { claveDeLinea, importesVigentes } from "./compras-por-lote";
 import { agrupar, enTandas } from "./exportar-compras-apoyo";
 import { autorizar } from "./comun";
 import type { DependenciasDeCompras } from "./contrato";
+import { finDelDiaEnArgentina } from "../../../primitivas/tiempo/instante-en-argentina";
 import { DECLARACIONES } from "./declaraciones";
 import type { ErrorDeCompras } from "./errores";
 
@@ -44,8 +45,7 @@ export type SalidaDeExportarCompras = Readonly<{
 const directorio = crearDirectorioDePartes();
 
 /** El corte de la clasificación vigente: el fin del día de negocio en Argentina (UTC-3, sin horario de verano). */
-const finDelDia = (fecha: string): number =>
-  new Date(`${fecha}T00:00:00-03:00`).getTime() + 24 * 60 * 60 * 1000;
+const finDelDia = (fecha: string): number => finDelDiaEnArgentina(fecha).getTime();
 
 const centavos = (texto: string): bigint => {
   const v = leerImporte(texto);

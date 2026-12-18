@@ -9,6 +9,7 @@ import type {
   ClaseDeComprobanteDelLibro,
   ComprobanteParaElLibro,
 } from "../dominio/libro-iva/datos";
+import { ZONA_DE_ARGENTINA } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
 import type { ComprasDb } from "./esquema";
 import { esUuid } from "./filas";
 
@@ -41,7 +42,6 @@ const CLASES_DEL_LIBRO: readonly ClaseDeComprobanteDelLibro[] = [
   "NOTA_DE_DEBITO",
   "NOTA_DE_CREDITO",
 ];
-const ZONA_DE_ARGENTINA = "America/Argentina/Buenos_Aires";
 const MES = /^\d{4}-\d{2}$/;
 
 const esClaseDelLibro = (texto: string): texto is ClaseDeComprobanteDelLibro =>
