@@ -5,7 +5,7 @@ import {
   type SucursalId,
 } from "../../../primitivas/identificadores/marca";
 import { aFila, resumenDelListado } from "./filas-de-listado";
-import type { ClaveDeListado, FilaDeListado } from "./lecturas-de-comprobantes";
+import type { ClaveDeListado, FilaDeListado } from "./filas-de-listado";
 import type { FiscalDb } from "./tablas";
 
 /**

@@ -24,8 +24,8 @@ import {
 } from "../dominio/estados-de-comprobante";
 import { comprobanteId, type ComprobanteId } from "../dominio/identificadores";
 import { RANGO_DE_NUMERO_DE_PUNTO_DE_VENTA } from "../dominio/punto-de-venta";
-import type { DocumentoDelReceptor } from "../dominio/receptor";
 import { crearLecturaDelOrigen, crearLecturaParaVigencia } from "./lecturas-de-vigencia";
+import type { ClaveDeListado, FilaDeListado } from "./filas-de-listado";
 import {
   aFila,
   FECHA_COMO_TEXTO,
@@ -70,8 +70,7 @@ export const VALORES_DEL_FILTRO = {
   numeroDePuntoDeVenta: RANGO_DE_NUMERO_DE_PUNTO_DE_VENTA,
 } as const;
 
-/** La clave de paginación: el `creado_en` de la última fila vista (con microsegundos) y su `id`. */
-export type ClaveDeListado = Readonly<{ creadoEn: string; id: ComprobanteId }>;
+export type { ClaveDeListado, FilaDeListado };
 
 export type FiltroDeListado = Readonly<{
   /**
@@ -106,24 +105,6 @@ export type FiltroDeListado = Readonly<{
   origenId: string | null;
   despuesDe: ClaveDeListado | null;
   limite: number;
-}>;
-
-/** Un comprobante como lo muestra una fila del listado. */
-export type FilaDeListado = Readonly<{
-  id: ComprobanteId;
-  tipo: TipoDeComprobante;
-  puntoDeVentaNumero: number;
-  /** Solo un `AUTORIZADO` tiene número. */
-  numero: bigint | null;
-  fecha: FechaCivil;
-  receptorNombre: string | null;
-  /** Tipo y número del documento del receptor, como los congeló el comprobante (el mismo dato que trae el detalle). */
-  receptorDocumento: DocumentoDelReceptor;
-  total: Importe;
-  estado: EstadoDeComprobanteArca;
-  ambiente: Ambiente;
-  /** Ver `ClaveDeListado`. */
-  creadoEn: string;
 }>;
 
 export type PaginaDeFilas = Readonly<{ filas: readonly FilaDeListado[]; hayMas: boolean }>;

@@ -1,20 +1,46 @@
 import { sql, type Kysely } from "kysely";
+import type { Importe } from "../../../primitivas/dinero/importe";
 import { importeDesdeTexto } from "../../../primitivas/dinero/importe";
 import { moneda } from "../../../primitivas/dinero/moneda";
 import { fechaCivilDesdeTexto, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { ZONA_DE_ARGENTINA } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
-import { AMBIENTES } from "../dominio/comprobante-nuevo";
-import { ESTADOS_DE_COMPROBANTE_ARCA } from "../dominio/estados-de-comprobante";
-import { comprobanteId } from "../dominio/identificadores";
+import type { TipoDeComprobante } from "../dominio/comprobante-emitido";
+import { AMBIENTES, type Ambiente } from "../dominio/comprobante-nuevo";
+import {
+  ESTADOS_DE_COMPROBANTE_ARCA,
+  type EstadoDeComprobanteArca,
+} from "../dominio/estados-de-comprobante";
+import { comprobanteId, type ComprobanteId } from "../dominio/identificadores";
+import type { DocumentoDelReceptor } from "../dominio/receptor";
 import { deLaLista, tipoDeComprobanteDeLaBase } from "./ayudas-de-repositorio";
 import { documentoDelReceptorDeLaBase } from "./documento-del-receptor";
-import type { FilaDeListado } from "./lecturas-de-comprobantes";
 import type { FiscalDb } from "./tablas";
 
 /**
  * Cómo se lee una fila del listado de comprobantes (la fecha del listado, el `creado_en` con sus microsegundos y el paso de la fila cruda de la base a `FilaDeListado`): lo comparten el listado de una
  * sucursal y el de un cliente (`lecturas-de-comprobantes.ts`), así que vive en un solo lugar. Solo lee: ninguna escritura. Se movió tal cual de `lecturas-de-comprobantes.ts`, que llegó al tope de tamaño.
  */
+
+/** La clave de paginación: el `creado_en` de la última fila vista (con microsegundos) y su `id`. */
+export type ClaveDeListado = Readonly<{ creadoEn: string; id: ComprobanteId }>;
+
+/** Un comprobante como lo muestra una fila del listado. */
+export type FilaDeListado = Readonly<{
+  id: ComprobanteId;
+  tipo: TipoDeComprobante;
+  puntoDeVentaNumero: number;
+  /** Solo un `AUTORIZADO` tiene número. */
+  numero: bigint | null;
+  fecha: FechaCivil;
+  receptorNombre: string | null;
+  /** Tipo y número del documento del receptor, como los congeló el comprobante (el mismo dato que trae el detalle). */
+  receptorDocumento: DocumentoDelReceptor;
+  total: Importe;
+  estado: EstadoDeComprobanteArca;
+  ambiente: Ambiente;
+  /** Ver `ClaveDeListado`. */
+  creadoEn: string;
+}>;
 
 export const FECHA_DEL_LISTADO = sql<string>`coalesce(fecha_emision, (creado_en at time zone ${ZONA_DE_ARGENTINA})::date)`;
 // `to_char(...)` y no un `date` crudo: `pg` lo devolvería como un `Date` a la medianoche local.
