@@ -182,6 +182,8 @@ export const FISCAL_POR_ERROR_DE_TEXTO: Readonly<
   // La pantalla solo ofrece las sucursales de la empresa: un id ajeno es un pedido armado a mano, y decir que existe en otra
   // empresa sería un oráculo. La base lo rechaza por la referencia, no por una regla que la persona pueda corregir.
   SUCURSAL_DE_OTRA_EMPRESA: null,
+  // El cliente del listado «de un cliente» viene del enlace de su ficha: un id mal formado es un pedido armado a mano, no algo que la persona corrija.
+  CLIENTE_INVALIDO: null,
   ...ERRORES_DE_CERTIFICADO,
   ...ERRORES_DE_IMPRESION,
   ...ERRORES_DE_IIBB,

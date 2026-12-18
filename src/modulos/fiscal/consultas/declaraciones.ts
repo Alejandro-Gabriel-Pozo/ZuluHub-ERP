@@ -17,6 +17,7 @@ import type { DeclaracionDeCaso } from "../../../capacidades/permisos/declaracio
  */
 export const DECLARACIONES_DE_CONSULTAS = {
   listarComprobantes: { accion: "comprobantes.ver" },
+  listarComprobantesDeUnCliente: { accion: "comprobantes.ver" },
   listarPuntosDeVentaDeLaSucursal: { accion: "comprobantes.ver" },
   discriminaIvaAlEmitir: { accion: "comprobantes.emitir_manual" },
   listarPuntosDeVentaParaEmitir: { accion: "comprobantes.emitir_manual" },

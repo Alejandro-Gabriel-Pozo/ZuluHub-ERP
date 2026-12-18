@@ -1,6 +1,7 @@
 import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type {
   ErrorAlListarComprobantes,
+  ErrorAlListarComprobantesDeUnCliente,
   ErrorAlPedirElModeloDeImpresion,
   ErrorAlVerComprobante,
 } from "../modulos/fiscal/publico";
@@ -11,7 +12,10 @@ import type { ErrorDePersistencia } from "../puertos/transacciones";
  * `errores-fiscales.ts` está en el tope de tamaño (400 líneas) y los del modelo de impresión (h7 facturación §B.7) se suman a esos dos.
  */
 export type ErrorAlLeerComprobantes =
-  ErrorAlListarComprobantes | ErrorAlVerComprobante | ErrorAlPedirElModeloDeImpresion;
+  | ErrorAlListarComprobantes
+  | ErrorAlListarComprobantesDeUnCliente
+  | ErrorAlVerComprobante
+  | ErrorAlPedirElModeloDeImpresion;
 
 /**
  * Los tres errores propios del modelo de impresión: ninguno tiene texto nuevo (regla del dueño, 2026-10-30: mensaje genérico antes que

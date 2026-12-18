@@ -117,6 +117,27 @@ export type FilaDeListado = Readonly<{
 
 export type PaginaDeFilas = Readonly<{ filas: readonly FilaDeListado[]; hayMas: boolean }>;
 
+/**
+ * Lo que pide el listado «de un cliente»: los comprobantes cuyo receptor es esa parte (`receptor_parte_id`) en CUALQUIERA de las
+ * sucursales dadas. Las sucursales las resuelve el servidor desde el alcance de la persona; esta lectura no las amplía ni las
+ * adivina: sin ninguna, no devuelve nada. Oculta los `DESCARTADO` (nunca existieron para ARCA), como el listado por sucursal.
+ */
+export type FiltroDeClientes = Readonly<{
+  /** La parte receptora. Solo coincide la de la MISMA empresa (se filtra por empresa aunque la RLS ya lo imponga). */
+  parteId: string;
+  sucursalIds: readonly SucursalId[];
+  despuesDe: ClaveDeListado | null;
+  limite: number;
+}>;
+
+/** Una fila del listado de un cliente: la del listado por sucursal más la sucursal en la que se emitió. */
+export type FilaDeCliente = FilaDeListado & Readonly<{ sucursalId: SucursalId }>;
+
+export type PaginaDeFilasDeCliente = Readonly<{
+  filas: readonly FilaDeCliente[];
+  hayMas: boolean;
+}>;
+
 /** Un punto de venta de una sucursal para el filtro del listado: su número y si está activo (`false`: dado de baja). */
 export type PuntoDeVentaDeLaSucursal = Readonly<{ numero: number; activo: boolean }>;
 
@@ -134,6 +155,14 @@ export type NotaQueCita = Readonly<{
 export interface LecturasDeComprobantes {
   /** Una página del listado de la empresa, los más nuevos primero; `hayMas` si queda algo después de ella. */
   listar(empresa: EmpresaId, filtro: FiltroDeListado): Promise<PaginaDeFilas>;
+  /**
+   * Una página de los comprobantes de UN cliente (`receptor_parte_id`) en las sucursales dadas, los más nuevos primero, con la sucursal de
+   * cada uno. Mismo orden y misma clave de página que `listar`. Sin sucursales no lee nada.
+   */
+  listarDeUnCliente(
+    empresa: EmpresaId,
+    filtro: FiltroDeClientes,
+  ): Promise<PaginaDeFilasDeCliente>;
   /**
    * La sucursal a la que pertenece un comprobante de la empresa (`comprobante.sucursal_id`, la de cuando se emitió), o `null` si
    * no existe, es de otra empresa o no tiene sucursal guardada (indistinguibles). Es lo que el detalle compara con el alcance de la persona (D-39).
@@ -301,6 +330,39 @@ export function crearLecturasDeComprobantes(db: Kysely<FiscalDb>): LecturasDeCom
         .execute();
       return {
         filas: filas.slice(0, filtro.limite).map(aFila),
+        hayMas: filas.length > filtro.limite,
+      };
+    },
+
+    async listarDeUnCliente(empresa, filtro) {
+      // Fallar cerrado: una lista de sucursales vacía no se convierte en «todas» (un `IN ()` ni siquiera es SQL válido).
+      if (filtro.sucursalIds.length === 0) return { filas: [], hayMas: false };
+      let consulta = resumen()
+        .select("sucursal_id")
+        .where("empresa_id", "=", empresa)
+        .where("receptor_parte_id", "=", filtro.parteId)
+        .where("sucursal_id", "in", [...filtro.sucursalIds])
+        .where("estado", "<>", "DESCARTADO");
+      if (filtro.despuesDe !== null) {
+        const { creadoEn, id } = filtro.despuesDe;
+        consulta = consulta.where((eb) =>
+          eb.or([
+            sql<boolean>`creado_en < ${creadoEn}::timestamptz`,
+            eb.and([sql<boolean>`creado_en = ${creadoEn}::timestamptz`, eb("id", ">", id)]),
+          ]),
+        );
+      }
+      const filas = await consulta
+        .orderBy("creado_en", "desc")
+        .orderBy("id")
+        .limit(filtro.limite + 1)
+        .execute();
+      return {
+        filas: filas.slice(0, filtro.limite).map((f) => {
+          // `sucursal_id` es nulo solo en una carga que apagó los disparadores; el filtro `IN` ya lo excluye.
+          if (f.sucursal_id === null) throw new RangeError("comprobante sin sucursal en la base");
+          return { ...aFila(f), sucursalId: sucursalId(f.sucursal_id) };
+        }),
         hayMas: filas.length > filtro.limite,
       };
     },
