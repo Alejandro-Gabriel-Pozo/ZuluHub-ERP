@@ -1784,6 +1784,8 @@ describe.skipIf(base === null)("configuración de caja: casos de uso y consultas
       expect(activos).toEqual({
         ok: true,
         valor: {
+          // Sin un efectivo manual además del real no hay aviso (C4).
+          efectivoDoble: null,
           medios: [
             {
               id: visa,
