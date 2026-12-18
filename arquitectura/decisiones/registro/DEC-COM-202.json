@@ -5,6 +5,6 @@
   "tipo": "PERMISOS",
   "estado": "CONFIRMADA",
   "decision": "El historial de la factura suma Cargada por, con quién la cargó y cuándo; el empleado también la ve con la persona",
-  "que_cambia": "El dueño dijo Cargada por, sí (18/12/2026). Que el empleado vea quién cargó la factura: el orquestador le preguntó y el dueño respondió lo que recomiendes; la recomendación fue SÍ, con el mismo criterio de DEC-COM-200 (quién pidió). No hay columna nueva: la factura ya guarda quién y cuándo la cargó. La que nace con la compra no figura",
+  "que_cambia": "Que el empleado vea quién cargó la factura: el dueño respondió lo que recomiendes y la recomendación fue SÍ, como con DEC-COM-200. Sin columna nueva: la factura ya guarda quién y cuándo. La que nace con la compra no figura",
   "donde": "Dueño 18/12/2026 (vía Padre): Cargada por, sí; y, a si el empleado ve quién la cargó: «lo que recomiendes...» (recomendación: SÍ); rastro-de-la-factura.ts"
 }
