@@ -61,7 +61,12 @@ describe.skipIf(base === null)("compras: historial de una factura de la empresa"
   it("el empleado que la cargó ve su historial (solo lectura); el gerente ve la vista completa; otra empresa, el mismo error que una que no existe", async () => {
     const { e, factura } = await armar();
     const delEmpleado = await c.consultas.rastroDeLaFactura(e.operador, { comprobanteId: factura });
-    expect(delEmpleado).toMatchObject({ ok: true, valor: { vista: "DEL_EMPLEADO", hechos: [] } });
+    expect(delEmpleado).toMatchObject({ ok: true, valor: { vista: "DEL_EMPLEADO" } });
+    // «Cargada por»: lo único que tiene; el empleado la ve con la persona que la cargó (DEC-COM-202).
+    const hechos = (delEmpleado as { valor: { hechos: readonly Record<string, unknown>[] } }).valor
+      .hechos;
+    expect(hechos.map((h) => Object.keys(h).sort())).toEqual([["cuando", "persona", "tipo"]]);
+    expect(hechos[0]).toMatchObject({ tipo: "FACTURA_CARGADA", persona: e.personaDelOperador });
     const delGerente = await c.consultas.rastroDeLaFactura(e.gerente, { comprobanteId: factura });
     expect(delGerente).toMatchObject({ ok: true, valor: { vista: "COMPLETA" } });
     const otra = await armar();
