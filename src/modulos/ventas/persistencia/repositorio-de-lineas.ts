@@ -49,6 +49,8 @@ export interface RepositorioDeLineas {
   insertarCopia(empresa: EmpresaId, copia: CopiaDeLinea): Promise<boolean>;
   /** De qué línea es copia esta (si lo es). */
   copiaDe(empresa: EmpresaId, lineaNuevaId: LineaId): Promise<CopiaDeLinea | null>;
+  /** Cuáles de estas líneas son una copia COMPARTIDA de otra (`linea_copiada`, 0038): un ítem compartido se cocinó una vez, así que solo una hija lo descuenta. */
+  copiasCompartidas(empresa: EmpresaId, ids: readonly LineaId[]): Promise<ReadonlySet<LineaId>>;
   /** Las líneas de la cuenta (vigentes y anuladas), por posición, con la foto de sus opciones. */
   lineasDeCuenta(empresa: EmpresaId, id: CuentaId): Promise<Linea[]>;
   /** `VIGENTE → ANULADA` con su motivo; `false` si ya estaba anulada (0 filas). */
@@ -285,6 +287,19 @@ export function crearRepositorioDeLineas(db: Kysely<VentasDb>): RepositorioDeLin
             lineaOrigenId: lineaId(fila.linea_origen_id),
             modo: fila.modo,
           };
+    },
+
+    async copiasCompartidas(empresa, ids) {
+      const validos = ids.filter((id) => esUuid(id));
+      if (validos.length === 0) return new Set();
+      const filas = await db
+        .selectFrom("linea_copiada")
+        .select("linea_nueva_id")
+        .where("empresa_id", "=", empresa)
+        .where("modo", "=", "COMPARTIDA")
+        .where("linea_nueva_id", "in", validos)
+        .execute();
+      return new Set(filas.map((f) => lineaId(f.linea_nueva_id)));
     },
 
     async obtenerLinea(empresa, id) {
