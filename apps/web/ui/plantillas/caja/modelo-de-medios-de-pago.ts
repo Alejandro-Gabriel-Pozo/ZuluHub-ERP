@@ -44,6 +44,19 @@ export const TIPOS_DE_MEDIO_CON_TEXTO: readonly string[] = Object.keys(TIPOS);
 export const nombreDelTipo = (tipo: string): string =>
   Object.hasOwn(TIPOS, tipo) ? texto({}, TIPOS[tipo] as ClaveDeTexto) : tipo;
 
+/**
+ * C4 (DEC-CAJ-123): el aviso de la lista cuando hay un efectivo manual activo además del real, con los nombres tal como figuran en la lista (el real sin nombre se llama como su tipo). `null`: no hay aviso.
+ */
+export function avisoDeEfectivoDoble(
+  doble: Readonly<{ real: string | null; manual: string }> | null,
+): string | null {
+  if (doble === null) return null;
+  return texto({}, "caja.medios.aviso_efectivo_doble", {
+    real: doble.real ?? nombreDelTipo(EFECTIVO),
+    manual: doble.manual,
+  });
+}
+
 export function armarLaListaDeMedios(medios: readonly MedioDeLaLista[]): readonly FilaDeLista[] {
   return medios.map((m) => {
     const tipo = nombreDelTipo(m.tipo);

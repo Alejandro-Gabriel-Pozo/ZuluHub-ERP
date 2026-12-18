@@ -48,6 +48,11 @@ describe.skipIf(base === null)("caja: aviso de efectivo doble", () => {
   const aviso = async (m: MundoDeCaja, incluirInactivos = false): Promise<boolean> => {
     const r = await caja.consultas.listarMediosDePago(m.ctx(), { incluirInactivos });
     if (!r.ok) throw new Error(JSON.stringify(r.error));
+    return r.valor.efectivoDoble !== null;
+  };
+  const nombres = async (m: MundoDeCaja) => {
+    const r = await caja.consultas.listarMediosDePago(m.ctx(), {});
+    if (!r.ok) throw new Error(JSON.stringify(r.error));
     return r.valor.efectivoDoble;
   };
 
@@ -57,6 +62,7 @@ describe.skipIf(base === null)("caja: aviso de efectivo doble", () => {
     expect(await aviso(m)).toBe(false);
     const manual = await medio(m, "OTRO", "Efectivo");
     expect(await aviso(m)).toBe(true);
+    expect(await nombres(m)).toEqual({ real: null, manual: "Efectivo" });
     expect(await aviso(m, true)).toBe(true);
     const r = await caja.casos.desactivarMedioDePago(m.ctx(), { medioDePagoId: manual });
     expect(r.ok).toBe(true);

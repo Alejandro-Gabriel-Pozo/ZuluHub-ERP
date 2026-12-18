@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TipoDeMedio } from "../estados";
-import { hayEfectivoDoble, type MedioParaElAviso } from "./efectivo-doble";
+import { buscarEfectivoDoble, type MedioParaElAviso } from "./efectivo-doble";
 
 const medio = (tipo: TipoDeMedio, nombre: string | null, activo = true): MedioParaElAviso => ({
   tipo,
@@ -9,9 +9,19 @@ const medio = (tipo: TipoDeMedio, nombre: string | null, activo = true): MedioPa
 });
 const REAL = medio("EFECTIVO", null);
 
-describe("hayEfectivoDoble (C4)", () => {
+describe("buscarEfectivoDoble (C4)", () => {
+  it("devuelve los dos nombres: el del real (null si no tiene) y el del manual", () => {
+    expect(buscarEfectivoDoble([REAL, medio("OTRO", "Efectivo (manual)")])).toEqual({
+      real: null,
+      manual: "Efectivo (manual)",
+    });
+    expect(
+      buscarEfectivoDoble([medio("EFECTIVO", "Efectivo"), medio("OTRO", "Efectivo caja")]),
+    ).toEqual({ real: "Efectivo", manual: "Efectivo caja" });
+  });
+
   it("avisa con el efectivo real y un OTRO manual llamado «Efectivo»", () => {
-    expect(hayEfectivoDoble([REAL, medio("OTRO", "Efectivo")])).toBe(true);
+    expect(buscarEfectivoDoble([REAL, medio("OTRO", "Efectivo")])).not.toBeNull();
   });
 
   it("ignora mayúsculas, tildes, puntuación y espacios de más; acepta la palabra completa dentro del nombre", () => {
@@ -23,31 +33,31 @@ describe("hayEfectivoDoble (C4)", () => {
       "Efectivo caja chica",
       "caja (efectivo)",
     ]) {
-      expect(hayEfectivoDoble([REAL, medio("OTRO", nombre)]), nombre).toBe(true);
+      expect(buscarEfectivoDoble([REAL, medio("OTRO", nombre)]), nombre).not.toBeNull();
     }
   });
 
   it("no avisa si la palabra no es completa", () => {
     for (const nombre of ["Efectivos", "Inefectivo", "Efectiva", "Cheque", "QR"]) {
-      expect(hayEfectivoDoble([REAL, medio("OTRO", nombre)]), nombre).toBe(false);
+      expect(buscarEfectivoDoble([REAL, medio("OTRO", nombre)]), nombre).toBeNull();
     }
   });
 
   it("no avisa si el manual está desactivado: el aviso se va solo cuando el dueño lo desactiva", () => {
-    expect(hayEfectivoDoble([REAL, medio("OTRO", "Efectivo", false)])).toBe(false);
+    expect(buscarEfectivoDoble([REAL, medio("OTRO", "Efectivo", false)])).toBeNull();
   });
 
   it("no avisa sin el efectivo real activo, ni con un medio de otro tipo llamado «efectivo», ni con un OTRO sin nombre", () => {
-    expect(hayEfectivoDoble([medio("OTRO", "Efectivo")])).toBe(false);
-    expect(hayEfectivoDoble([medio("EFECTIVO", null, false), medio("OTRO", "Efectivo")])).toBe(
-      false,
-    );
-    expect(hayEfectivoDoble([REAL, medio("TRANSFERENCIA", "Efectivo")])).toBe(false);
-    expect(hayEfectivoDoble([REAL, medio("OTRO", null)])).toBe(false);
+    expect(buscarEfectivoDoble([medio("OTRO", "Efectivo")])).toBeNull();
+    expect(
+      buscarEfectivoDoble([medio("EFECTIVO", null, false), medio("OTRO", "Efectivo")]),
+    ).toBeNull();
+    expect(buscarEfectivoDoble([REAL, medio("TRANSFERENCIA", "Efectivo")])).toBeNull();
+    expect(buscarEfectivoDoble([REAL, medio("OTRO", null)])).toBeNull();
   });
 
   it("sin medios o solo con el real: no avisa", () => {
-    expect(hayEfectivoDoble([])).toBe(false);
-    expect(hayEfectivoDoble([REAL])).toBe(false);
+    expect(buscarEfectivoDoble([])).toBeNull();
+    expect(buscarEfectivoDoble([REAL])).toBeNull();
   });
 });
