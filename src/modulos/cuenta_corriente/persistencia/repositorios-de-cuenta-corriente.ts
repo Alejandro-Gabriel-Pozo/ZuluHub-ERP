@@ -14,6 +14,10 @@ import {
   type RepositorioDeFacturasCargadas,
 } from "./repositorio-de-facturas-cargadas";
 import {
+  crearRepositorioDeCompensaciones,
+  type RepositorioDeCompensaciones,
+} from "./repositorio-de-compensaciones";
+import {
   crearRepositorioDeCuentasDeClientes,
   type RepositorioDeCuentasDeClientes,
 } from "./repositorio-de-cuentas";
@@ -26,6 +30,8 @@ export type RepositoriosDeCuentaCorriente = Readonly<{
   notasAplicadas: RepositorioDeNotasAplicadas;
   /** A (0209): la marca de las facturas emitidas a mano ya cargadas a la cuenta del cliente. */
   facturasCargadas: RepositorioDeFacturasCargadas;
+  /** C (0211): las compensaciones entre las dos cuentas de una misma parte. */
+  compensaciones: RepositorioDeCompensaciones;
 }>;
 
 /** Los repositorios del módulo sobre la conexión de UNA transacción (la composición los suma a `TxDeApp`). */
@@ -38,5 +44,6 @@ export function crearRepositoriosDeCuentaCorriente(db: {
     saldos: crearRepositorioDeSaldos(tablas),
     notasAplicadas: crearRepositorioDeNotasAplicadas(tablas),
     facturasCargadas: crearRepositorioDeFacturasCargadas(tablas),
+    compensaciones: crearRepositorioDeCompensaciones(tablas),
   };
 }

@@ -37,6 +37,10 @@
     "cuenta_corriente.anular_cobranza_a_cuenta": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
+    },
+    "cuenta_corriente.compensar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     }
   }
 }

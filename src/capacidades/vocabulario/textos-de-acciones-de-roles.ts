@@ -23,6 +23,7 @@ const FUENTE_DE_RESERVAS: FuenteDeTexto = { decision: "DEC-RES-016" };
 const FUENTE_DE_BLOQUEOS: FuenteDeTexto = { decision: "DEC-RES-033" };
 const FUENTE_DE_TARIFAS: FuenteDeTexto = { decision: "DEC-RES-055" }; // Los cinco permisos de las tarifas (Reservas, T2): DEC-RES-055, PENDIENTE del dueño; las reglas de quién los tiene, en la misma decisión.
 const FUENTE_DE_AJUSTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-035" }; // El permiso de ajustar la imputación de un gasto y su etiqueta: los aprobó el dueño el 04/12/2026 (DEC-COM-035).
+const FUENTE_DE_COMPENSAR: FuenteDeTexto = { decision: "DEC-CCL-023" }; // El permiso de compensar las cuentas de una parte (dueño, 18/12/2026, «Si»; el nombre lo acepta Padre): DEC-CCL-023.
 const FUENTE_DE_AJUSTE_DE_SALDO: FuenteDeTexto = { decision: "DEC-COM-075" }; // El permiso de ajustar el saldo de un proveedor y su etiqueta (el texto «Ajustar saldo» ya lo aprobó el dueño el 04/12/2026): DEC-COM-075.
 /** Un nombre de acción con su uso y su fuente (los mismos para las 188; los de gastos traen la suya). */
 const nombre = (porDefecto: string, largoMaximo?: number, fuente: FuenteDeTexto = FUENTE) =>
@@ -392,6 +393,11 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
     "Aplicar el saldo a favor de un cliente",
   ),
   "roles.accion.cuenta_corriente.anular_cobranza_a_cuenta": nombre("Anular una cobranza a cuenta"),
+  "roles.accion.cuenta_corriente.compensar": nombre(
+    "Compensar las cuentas de una parte",
+    undefined,
+    FUENTE_DE_COMPENSAR,
+  ),
   "roles.accion.transformaciones.ver": nombre("Ver las órdenes de producción"),
   "roles.accion.transformaciones.abrir": nombre("Abrir una orden de producción"),
   "roles.accion.transformaciones.cerrar": nombre("Cerrar una orden de producción"),
