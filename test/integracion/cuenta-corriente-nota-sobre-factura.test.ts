@@ -75,7 +75,6 @@ describe.skipIf(base === null)(
   () => {
     let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
     let dueno: pg.Client;
-    let fallaLaMarca = false;
     let entorno: ReturnType<typeof crearEntornoDeCuentaCorriente>;
 
     type Mundo = Awaited<ReturnType<typeof crearEscenario>>;
@@ -85,21 +84,12 @@ describe.skipIf(base === null)(
       propia = await crearBaseAparte(base);
       dueno = new pg.Client({ connectionString: propia.base.dueno });
       await dueno.connect();
-      entorno = crearEntornoDeCuentaCorriente(propia.base, 8, (tx): TxDeCuentaCorrienteDePrueba => {
-        // Los repositorios del módulo ya traen la marca; el tipo de la prueba (el del contrato de los casos de uso) no la declara.
-        const marcas = (tx as unknown as TxDeFacturaACuenta).facturasCargadas;
-        return {
-          ...tx,
-          ...armarTxDeSaldos(tx.db),
-          facturasCargadas: {
-            ...marcas,
-            insertarCargada: (nueva: Parameters<typeof marcas.insertarCargada>[0]) => {
-              if (fallaLaMarca) throw new Error("falla inyectada al guardar la marca");
-              return marcas.insertarCargada(nueva);
-            },
-          },
-        } as TxDeCuentaCorrienteDePrueba;
-      });
+      // Los repositorios del módulo ya traen las marcas; los casos de uso piden además el libro entero.
+      entorno = crearEntornoDeCuentaCorriente(
+        propia.base,
+        8,
+        (tx): TxDeCuentaCorrienteDePrueba => ({ ...tx, ...armarTxDeSaldos(tx.db) }),
+      );
     });
     afterAll(async () => {
       await dueno.end();
