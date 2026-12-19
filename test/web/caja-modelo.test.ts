@@ -11,7 +11,7 @@ import {
   efectivoEsperado,
   estadoDeLaCaja,
   fechaParaMostrar,
-  importeParaMostrar,
+  importeDeLaCajaParaMostrar,
   limitarElTexto,
   lineaDeMovimiento,
   puedeAbrir,
@@ -116,8 +116,8 @@ describe("rótulos y formato", () => {
   });
 
   it("los importes salen con el formato es-AR y las fechas por texto, sin correrse de día", () => {
-    expect(importeParaMostrar(ARS("1500000.00"))).toBe("$ 1.500.000,00");
-    expect(importeParaMostrar(ARS("-2500.00"))).toBe("-$ 2.500,00");
+    expect(importeDeLaCajaParaMostrar(ARS("1500000.00"))).toBe("$ 1.500.000,00");
+    expect(importeDeLaCajaParaMostrar(ARS("-2500.00"))).toBe("-$ 2.500,00");
     expect(fechaParaMostrar("2026-11-09")).toBe("09/11/2026");
     expect(fechaParaMostrar("2026-01-01")).toBe("01/01/2026");
     expect(cabeceraDeJornada("2026-11-09", "06:00")).toBe("Jornada 09/11/2026 · Corte 06:00");
