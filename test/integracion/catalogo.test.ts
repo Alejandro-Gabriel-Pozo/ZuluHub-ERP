@@ -2046,6 +2046,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         // 0206: las respuestas por correo a un pedido (solo inserción)
         ...[
           "asunto",
+          "autenticidad", // 0208
           "cuerpo",
           "empresa_id",
           "estado",

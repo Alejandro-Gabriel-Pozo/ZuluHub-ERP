@@ -6,6 +6,7 @@
  */
 import { LARGO_MAXIMO_DEL_NOMBRE } from "../../../src/modulos/marcas/publico";
 import type { CambiosDelBorrador } from "./submarca";
+import { LARGO_MAXIMO_DEL_MOTIVO } from "../../../src/plataforma/dominio/formas-de-entrada";
 
 export type EntradaDelBorrador = Readonly<{
   claveDeIdempotencia: string;
@@ -30,7 +31,6 @@ const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
 const LARGO_MAXIMO_DE_COLOR = 20;
 const LARGO_MAXIMO_DE_ASPECTO = 40;
-const LARGO_MAXIMO_DEL_MOTIVO = 2000;
 
 const TOKENS_DE_TEMA = ["primary", "on-primary", "secondary", "accent"] as const;
 const TOKENS_DE_ASPECTO = ["estilo", "superficie", "esquinas", "titulos", "ingreso"] as const;

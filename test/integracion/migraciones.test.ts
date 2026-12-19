@@ -200,6 +200,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0205_cobro_con_que_se_pago.sql",
         "0206_respuestas_de_pedidos.sql",
         "0207_cierre_de_pedido.sql",
+        "0208_autenticidad_de_respuestas.sql",
         "0209_cargo_de_factura_a_cuenta.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
@@ -382,6 +383,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0205_cobro_con_que_se_pago.sql",
           "0206_respuestas_de_pedidos.sql",
           "0207_cierre_de_pedido.sql",
+          "0208_autenticidad_de_respuestas.sql",
           "0209_cargo_de_factura_a_cuenta.sql",
         ],
       });
@@ -671,6 +673,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0205_cobro_con_que_se_pago.sql",
         "0206_respuestas_de_pedidos.sql",
         "0207_cierre_de_pedido.sql",
+        "0208_autenticidad_de_respuestas.sql",
         "0209_cargo_de_factura_a_cuenta.sql",
       ]);
     } finally {

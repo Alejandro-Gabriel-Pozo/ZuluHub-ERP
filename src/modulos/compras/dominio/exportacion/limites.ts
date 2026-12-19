@@ -3,7 +3,7 @@
  * primero. Por encima NO se corta en silencio ni se arma a medias: se rechaza el pedido entero. Previene: una petición web que arma un archivo sin tope (memoria y
  * tiempo de la función) y un archivo parcial que parece completo. Chequeo: `exportacion-limites.test.ts`.
  */
-export const FILAS_MAXIMAS_DE_LA_EXPORTACION = 20_000;
+export { FILAS_MAXIMAS_DE_LA_EXPORTACION } from "../../../../primitivas/planilla/filas-maximas";
 export const MESES_MAXIMOS_DE_LA_EXPORTACION = 12;
 /** Cuántas compras se leen por vuelta dentro de la misma transacción (las consultas por lote no crecen con el período). */
 export const TAMANO_DE_TANDA_DE_LA_EXPORTACION = 500;

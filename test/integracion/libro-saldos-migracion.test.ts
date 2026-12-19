@@ -1432,6 +1432,8 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             f !== "0206_respuestas_de_pedidos.sql" &&
             // 0207 (cierre de pedidos) cuelga de 0196.
             f !== "0207_cierre_de_pedido.sql" &&
+            // 0208 (autenticidad de las respuestas) cuelga de 0206.
+            f !== "0208_autenticidad_de_respuestas.sql" &&
             // 0209 (factura cargada a la cuenta) cuelga del libro (asiento_de_saldo) y de los comprobantes.
             f !== "0209_cargo_de_factura_a_cuenta.sql"
           )

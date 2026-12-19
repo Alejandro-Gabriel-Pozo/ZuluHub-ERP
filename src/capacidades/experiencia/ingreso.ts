@@ -1,8 +1,8 @@
+import { LARGO_MAXIMO_DEL_HOST } from "../../primitivas/contacto/largo-del-host";
 /**
  * El «Ingresar» de la landing (armazón web §1.1): lleva al host de la aplicación de la misma marca.
  */
 const HOST_DE_APP = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/;
-const LARGO_MAXIMO_DEL_HOST = 253;
 
 /**
  * La dirección del «Ingresar» de la landing: `https://<host de la app>/`. El host ya viene normalizado
