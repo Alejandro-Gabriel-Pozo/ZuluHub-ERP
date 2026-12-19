@@ -1,6 +1,7 @@
 import { contextoDeSistema } from "../modulos/fiscal/publico";
 import {
   crearIngestaDeRespuestaDePedido,
+  type AutenticidadDeRespuesta,
   tokenDeLaDireccionDeRespuesta,
   type DependenciasDeLaIngesta,
   type ErrorDeLaIngesta,
@@ -26,6 +27,8 @@ export type CorreoRecibido = Readonly<{
   de: string;
   asunto: string | null;
   cuerpo: string | null;
+  /** La verificación DMARC del correo (solo etiqueta); sin dato, DESCONOCIDA. */
+  autenticidad?: AutenticidadDeRespuesta;
   recibidaEn: Date;
 }>;
 
@@ -71,6 +74,7 @@ export function crearRecepcionDeCorreoDeRespuesta(d: DependenciasDeLaRecepcion) 
       de: correo.de,
       asunto: correo.asunto,
       cuerpo: correo.cuerpo,
+      ...(correo.autenticidad === undefined ? {} : { autenticidad: correo.autenticidad }),
       recibidaEn: correo.recibidaEn,
     });
     if (!hecho.ok) {
