@@ -8,7 +8,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { comprobarQueOpera, type EmpresaNoOpera } from "../../../contexto/estados";
 import type { SucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { esErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ERRORES_DE_STOCK_POR_RESTRICCION } from "../persistencia/errores-por-restriccion";
 import type { TxDeStock } from "./contrato";
@@ -57,15 +57,12 @@ export async function exigirAlcanceTotal(
     : err("SUCURSAL_FUERA_DE_ALCANCE");
 }
 
-const ES_ERROR_DE_PERSISTENCIA = (error: unknown): error is ErrorDePersistencia =>
-  typeof error === "object" && error !== null && "tipo" in error;
-
 /**
  * Traducción de las restricciones de la base a errores de negocio (ADR-004). Una restricción sin error de negocio (`NO_TRADUCIDA`) o que
  * no figura sale como el `ErrorDePersistencia` tipado que ya es: nunca se traga ni se disfraza.
  */
 export function traducir<T>(resultado: Resultado<T, ErrorDeStock>): Resultado<T, ErrorDeStock> {
-  if (resultado.ok || !ES_ERROR_DE_PERSISTENCIA(resultado.error)) return resultado;
+  if (resultado.ok || !esErrorDePersistencia(resultado.error)) return resultado;
   const error = resultado.error;
   if (
     (error.tipo !== "Unicidad" && error.tipo !== "Referencia" && error.tipo !== "Check") ||

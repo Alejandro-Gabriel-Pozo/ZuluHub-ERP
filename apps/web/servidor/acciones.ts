@@ -29,6 +29,7 @@ import {
 } from "./cookies";
 import { exigirPuerta } from "./pedido";
 import { dependenciasDeSesion, sesionDelPedido } from "./sesion";
+import { LARGO_MAXIMO_DEL_TOKEN } from "../../../src/primitivas/identificadores/largo-del-token";
 
 /**
  * Lo que hacen las acciones del servidor de sesión y empresa (ADR-015, punto 2): finas, solo componen un
@@ -63,8 +64,6 @@ export async function pedidoDeLaAccion(): Promise<Respuesta<PedidoDeAccion>> {
   }
   return { ok: true, dato: { puerta, encabezados } };
 }
-
-const LARGO_MAXIMO_DEL_TOKEN = 512;
 
 async function empezarIngreso(datos: FormData): Promise<Respuesta<Readonly<{ destino: string }>>> {
   // Fuera del `try`: en un host que no es de la aplicación la puerta responde «no existe» (404), no un fallo.

@@ -28,6 +28,10 @@ import type {
   NotaQueCita,
   PaginaDeFilas,
 } from "../persistencia/lecturas-de-comprobantes";
+import type {
+  FiltroDeClientes,
+  PaginaDeFilasDeCliente,
+} from "../persistencia/lecturas-de-un-cliente";
 import type { ComprobanteGuardado } from "../persistencia/repositorio-de-comprobantes";
 import type { IntentoDeArca } from "../persistencia/repositorio-de-intentos";
 import type { SerieGuardada } from "../persistencia/repositorios";
@@ -188,6 +192,7 @@ type Datos = Readonly<{
   intentos?: readonly IntentoDeArca[];
   serie?: SerieGuardada | null;
   pagina?: PaginaDeFilas;
+  paginaDeCliente?: PaginaDeFilasDeCliente;
   puntosDeVenta?: readonly Readonly<{ numero: number; activo: boolean }>[];
   alcance?: AlcanceDeSucursales;
   /** Las sucursales abiertas de la empresa; por defecto una sola (`SUCURSAL_UNICA`). */
@@ -206,6 +211,7 @@ const nombreDe = (id: SucursalId): string => `Sucursal ${id}`;
 /** Las consultas sobre una transacción en memoria; devuelve además todo lo que se pidió. */
 function armar(datos: Datos = {}) {
   const filtros: { empresa: EmpresaId; filtro: FiltroDeListado }[] = [];
+  const clientes: { empresa: EmpresaId; filtro: FiltroDeClientes }[] = [];
   const llamadas: Llamadas = {
     comprobante: [],
     notas: [],
@@ -227,6 +233,10 @@ function armar(datos: Datos = {}) {
       listar: (empresa, filtro) => {
         filtros.push({ empresa, filtro });
         return Promise.resolve(datos.pagina ?? { filas: [], hayMas: false });
+      },
+      listarDeUnCliente: (empresa, filtro) => {
+        clientes.push({ empresa, filtro });
+        return Promise.resolve(datos.paginaDeCliente ?? { filas: [], hayMas: false });
       },
       notasQueCitan: (...args) => {
         llamadas.notas.push(args);
@@ -330,6 +340,7 @@ function armar(datos: Datos = {}) {
   return {
     consultas: crearConsultasDeFacturacion({ transacciones, reglas: REGLAS }),
     filtros,
+    clientes,
     llamadas,
     marcasPedidas,
   };
@@ -669,6 +680,165 @@ describe("listarComprobantes", () => {
       });
     }
     expect(filtros).toEqual([]);
+  });
+});
+
+describe("listarComprobantesDeUnCliente", () => {
+  const CLIENTE = "0192f3a4-5b6c-7d8e-9f01-aaaaaaaaaaaa";
+  const A = sucursalId("s-a");
+  const B = sucursalId("s-b");
+  const C = sucursalId("s-c");
+  const fila = (n: number, sucursal: SucursalId) => ({
+    id: comprobanteId(`0192f3a4-5b6c-7d8e-9f01-2345678900${String(n).padStart(2, "0")}`),
+    tipo: "FACTURA_B" as const,
+    puntoDeVentaNumero: 3,
+    numero: BigInt(n),
+    fecha: fecha("2026-10-13"),
+    receptorNombre: "Cliente",
+    receptorDocumento: { tipo: "CUIT", numero: "30712345678" } as const,
+    total: importeDesdeTexto(ARS, `${n}00.50`),
+    estado: "AUTORIZADO" as const,
+    ambiente: "PRODUCCION" as const,
+    creadoEn: `2026-10-13T12:00:0${n}.123456Z`,
+    sucursalId: sucursal,
+  });
+
+  it("lee las sucursales del alcance de la persona, abiertas y cerradas, y las manda a la lectura sin que el pedido pueda cambiarlas", async () => {
+    const { consultas, clientes } = armar({
+      sucursalesActivas: [A, B],
+      sucursalesCerradas: [C],
+      alcance: "TODAS",
+    });
+    exito(await consultas.listarComprobantesDeUnCliente(contexto(), { clienteId: CLIENTE }));
+    expect(clientes).toHaveLength(1);
+    expect(clientes[0]?.empresa).toBe(EMPRESA);
+    expect(clientes[0]?.filtro.sucursalIds).toEqual([A, B, C]);
+    expect(clientes[0]?.filtro.parteId).toBe(CLIENTE);
+  });
+
+  it("con un alcance acotado la lectura recibe SOLO esas sucursales: la B no entra aunque el cliente tenga facturas en las dos", async () => {
+    const { consultas, clientes } = armar({ sucursalesActivas: [A, B], alcance: [A] });
+    exito(await consultas.listarComprobantesDeUnCliente(contexto(), { clienteId: CLIENTE }));
+    expect(clientes[0]?.filtro.sucursalIds).toEqual([A]);
+  });
+
+  it("sin ninguna sucursal en el alcance responde SUCURSAL_FUERA_DE_ALCANCE y no lee un solo comprobante: «ninguna» nunca es «todas»", async () => {
+    const { consultas, clientes, llamadas } = armar({ sucursalesActivas: [A, B], alcance: [] });
+    expect(
+      await consultas.listarComprobantesDeUnCliente(contexto(), { clienteId: CLIENTE }),
+    ).toEqual({ ok: false, error: "SUCURSAL_FUERA_DE_ALCANCE" });
+    expect(clientes).toHaveLength(0);
+    expect(llamadas.notasDeLaPagina).toHaveLength(0);
+  });
+
+  it("un alcance con sucursales que la empresa no tiene (ajenas) también queda fuera", async () => {
+    const { consultas, clientes } = armar({ sucursalesActivas: [A], alcance: [B] });
+    expect(
+      await consultas.listarComprobantesDeUnCliente(contexto(), { clienteId: CLIENTE }),
+    ).toEqual({ ok: false, error: "SUCURSAL_FUERA_DE_ALCANCE" });
+    expect(clientes).toHaveLength(0);
+  });
+
+  it("un cliente que no es un uuid es CLIENTE_INVALIDO y no lee nada", async () => {
+    const { consultas, clientes } = armar({ sucursalesActivas: [A] });
+    for (const clienteId of ["", "no-es-un-uuid", `${CLIENTE} `, "0192f3a4-5b6c-7d8e-9f01"]) {
+      expect(await consultas.listarComprobantesDeUnCliente(contexto(), { clienteId })).toEqual({
+        ok: false,
+        error: "CLIENTE_INVALIDO",
+      });
+    }
+    expect(clientes).toHaveLength(0);
+  });
+
+  it("el cliente en mayúsculas se busca en minúsculas, como lo guarda la base", async () => {
+    const { consultas, clientes } = armar({ sucursalesActivas: [A] });
+    exito(
+      await consultas.listarComprobantesDeUnCliente(contexto(), {
+        clienteId: CLIENTE.toUpperCase(),
+      }),
+    );
+    expect(clientes[0]?.filtro.parteId).toBe(CLIENTE);
+  });
+
+  it("valida el límite y la clave de la página con las reglas del listado, sin leer", async () => {
+    const { consultas, clientes } = armar({ sucursalesActivas: [A] });
+    for (const limite of [0, 51, 1.5]) {
+      expect(
+        await consultas.listarComprobantesDeUnCliente(contexto(), { clienteId: CLIENTE, limite }),
+      ).toEqual({ ok: false, error: "LIMITE_INVALIDO" });
+    }
+    expect(
+      await consultas.listarComprobantesDeUnCliente(contexto(), {
+        clienteId: CLIENTE,
+        despuesDe: "esto-no-es-una-clave",
+      }),
+    ).toEqual({ ok: false, error: "CLAVE_DE_PAGINA_INVALIDA" });
+    expect(clientes).toHaveLength(0);
+  });
+
+  it("sin límite pide el de siempre y pasa la clave de la página tal cual", async () => {
+    const { consultas, clientes } = armar({ sucursalesActivas: [A] });
+    exito(await consultas.listarComprobantesDeUnCliente(contexto(), { clienteId: CLIENTE }));
+    expect(clientes[0]?.filtro.limite).toBe(20);
+    expect(clientes[0]?.filtro.despuesDe).toBeNull();
+    const clave = "2026-10-13T12:00:02.123456Z|0192f3a4-5b6c-7d8e-9f01-234567890002";
+    exito(
+      await consultas.listarComprobantesDeUnCliente(contexto(), {
+        clienteId: CLIENTE,
+        limite: 5,
+        despuesDe: clave,
+      }),
+    );
+    expect(clientes[1]?.filtro.limite).toBe(5);
+    expect(clientes[1]?.filtro.despuesDe).toEqual({
+      creadoEn: "2026-10-13T12:00:02.123456Z",
+      id: "0192f3a4-5b6c-7d8e-9f01-234567890002",
+    });
+  });
+
+  it("cada fila sale con su sucursal (id y nombre) y su resumen; las notas de TODA la página se piden en una sola lectura", async () => {
+    const f1 = fila(1, A);
+    const f2 = fila(2, B);
+    const { consultas, llamadas } = armar({
+      sucursalesActivas: [A, B],
+      paginaDeCliente: { filas: [f1, f2], hayMas: false },
+    });
+    const pagina = exito(
+      await consultas.listarComprobantesDeUnCliente(contexto(), { clienteId: CLIENTE }),
+    );
+    expect(pagina.items.map((i) => [i.id, i.sucursal])).toEqual([
+      [f1.id, { id: A, nombre: nombreDe(A) }],
+      [f2.id, { id: B, nombre: nombreDe(B) }],
+    ]);
+    expect(pagina.items[0]).toMatchObject({
+      tipo: "FACTURA_B",
+      numero: "00003-00000001",
+      total: "100.50",
+      estado: "AUTORIZADO",
+      acreditacion: "NINGUNA",
+    });
+    expect(pagina.siguiente).toBeNull();
+    expect(llamadas.notasDeLaPagina).toEqual([[EMPRESA, [f1.id, f2.id]]]);
+  });
+
+  it("con más filas que el límite, `siguiente` es la clave de la última fila de la página", async () => {
+    const f1 = fila(1, A);
+    const f2 = fila(2, A);
+    const { consultas } = armar({
+      sucursalesActivas: [A],
+      paginaDeCliente: { filas: [f1, f2], hayMas: true },
+    });
+    const pagina = exito(
+      await consultas.listarComprobantesDeUnCliente(contexto(), { clienteId: CLIENTE, limite: 2 }),
+    );
+    expect(pagina.siguiente).toBe(`${f2.creadoEn}|${f2.id}`);
+  });
+
+  it("un cliente sin comprobantes da una lista vacía y sin siguiente", async () => {
+    const { consultas } = armar({ sucursalesActivas: [A] });
+    expect(
+      exito(await consultas.listarComprobantesDeUnCliente(contexto(), { clienteId: CLIENTE })),
+    ).toEqual({ items: [], siguiente: null });
   });
 });
 

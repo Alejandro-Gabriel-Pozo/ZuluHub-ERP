@@ -327,6 +327,96 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
     expect(await pedidos(m, "anula_a is not null")).toBe(0);
   });
 
+  it("I4: cerrar dos veces el mismo pedido (también a la vez, también otra persona) deja una sola fila y una sola auditoría y devuelve yaExistia", async () => {
+    const { m, factura } = await listo();
+    const pedidoId =
+      valorDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }])).pedidos[0]
+        ?.pedidoId ?? "";
+    const cierres = (empresa: string) =>
+      c.contar("select count(*) as n from cierre_de_pedido where empresa_id = $1", [empresa]);
+    expect(valorDe(await c.casos.cerrarPedidoDePago(m.e.gerente, { pedidoId }))).toEqual({
+      cerrado: true,
+      yaExistia: false,
+    });
+    expect(valorDe(await c.casos.cerrarPedidoDePago(m.e.gerente, { pedidoId }))).toEqual({
+      cerrado: true,
+      yaExistia: true,
+    });
+    // Otra persona con permiso: lo mismo (ya estaba cerrado), sin segunda fila ni auditoría.
+    expect(valorDe(await c.casos.cerrarPedidoDePago(m.e.administrador, { pedidoId }))).toEqual({
+      cerrado: true,
+      yaExistia: true,
+    });
+    expect(await cierres(m.e.empresa)).toBe(1);
+    const auditoria = await c.auditoria(m.e.empresa, "PEDIDO_DE_PAGO_CERRADO");
+    expect(auditoria).toHaveLength(1);
+    expect(auditoria[0]).toMatchObject({
+      actor_persona_id: m.e.personaDelGerente,
+      entidad_id: pedidoId,
+    });
+
+    // A la vez (dos personas): una sola fila y una sola auditoría; uno de los dos dice yaExistia.
+    const { m: m2, factura: f2 } = await listo();
+    const p2 =
+      valorDe(await enviar(m2, [{ comprobanteId: f2, importe: "100.00" }])).pedidos[0]?.pedidoId ??
+      "";
+    const dos = await Promise.all([
+      c.casos.cerrarPedidoDePago(m2.e.gerente, { pedidoId: p2 }),
+      c.casos.cerrarPedidoDePago(m2.e.administrador, { pedidoId: p2 }),
+      c.casos.cerrarPedidoDePago(m2.e.gerente, { pedidoId: p2 }),
+    ]);
+    expect(dos.map((r) => codigoDe(r))).toEqual(["ok", "ok", "ok"]);
+    expect(dos.filter((r) => !valorDe(r).yaExistia)).toHaveLength(1);
+    expect(await cierres(m2.e.empresa)).toBe(1);
+    expect(await c.auditoria(m2.e.empresa, "PEDIDO_DE_PAGO_CERRADO")).toHaveLength(1);
+  });
+
+  it("cerrar sin permiso, lo de otra empresa, un espejo o un id que no existe da error y no escribe; el pedido anulado sí se puede cerrar", async () => {
+    const { m, factura } = await listo();
+    const otra = await armarMundo(c);
+    const pedidoId =
+      valorDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }])).pedidos[0]
+        ?.pedidoId ?? "";
+    expect(codigoDe(await c.casos.cerrarPedidoDePago(m.e.operador, { pedidoId }))).toBe(
+      "SIN_PERMISO",
+    );
+    expect(codigoDe(await c.casos.cerrarPedidoDePago(otra.e.gerente, { pedidoId }))).toBe(
+      "PEDIDO_DE_PAGO_NO_ENCONTRADO",
+    );
+    expect(codigoDe(await c.casos.cerrarPedidoDePago(m.e.gerente, { pedidoId: nuevoId() }))).toBe(
+      "PEDIDO_DE_PAGO_NO_ENCONTRADO",
+    );
+    expect(
+      codigoDe(await c.casos.cerrarPedidoDePago(m.e.gerente, { pedidoId: "no-es-un-id" })),
+    ).toBe("PEDIDO_DE_PAGO_NO_ENCONTRADO");
+    // Un rol propio con alcance parcial no cierra (como anular: la deuda es de toda la empresa).
+    c.alcances.set(m.e.personaDelGerente, [m.e.otraSucursal]);
+    expect(codigoDe(await c.casos.cerrarPedidoDePago(m.e.gerente, { pedidoId }))).toBe(
+      "SUCURSAL_FUERA_DE_ALCANCE",
+    );
+    c.alcances.delete(m.e.personaDelGerente);
+    const vacio = (e: string) =>
+      c.contar("select count(*) as n from cierre_de_pedido where empresa_id = $1", [e]);
+    expect(await vacio(m.e.empresa)).toBe(0);
+    expect(await vacio(otra.e.empresa)).toBe(0);
+    // El espejo de una anulación no es un pedido que se cierre; el original anulado sí.
+    valorDe(
+      await c.casos.anularPedidoDePago(m.e.gerente, { pedidoId, motivo: "Se pidió por error" }),
+    );
+    const [espejo] = await c.filas<{ id: string }>(
+      "select id from pedido_de_pago where empresa_id = $1 and anula_a is not null",
+      [m.e.empresa],
+    );
+    expect(
+      codigoDe(await c.casos.cerrarPedidoDePago(m.e.gerente, { pedidoId: espejo?.id ?? "" })),
+    ).toBe("PEDIDO_DE_PAGO_NO_ENCONTRADO");
+    expect(valorDe(await c.casos.cerrarPedidoDePago(m.e.gerente, { pedidoId }))).toEqual({
+      cerrado: true,
+      yaExistia: false,
+    });
+    expect(await vacio(m.e.empresa)).toBe(1);
+  });
+
   it("las consultas: la lista y el detalle muestran el pedido sin token, solo a quien tiene permiso, y no mezclan empresas", async () => {
     const { m, factura } = await listo();
     const otra = await listo();

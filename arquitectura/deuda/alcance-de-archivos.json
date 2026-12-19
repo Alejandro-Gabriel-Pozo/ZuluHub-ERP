@@ -120,6 +120,10 @@
     "src/primitivas/tiempo/fecha-civil-hasta-hoy.ts": {
       "maximo": 53,
       "motivo": "Primitiva de fecha civil y «hoy» en la zona de Argentina: la usan casi todos los módulos (fiscal, compras, reservas, ventas); es la base de las fechas de negocio y se declara a propósito."
+    },
+    "src/puertos/transacciones.ts": {
+      "maximo": 54,
+      "motivo": "Puerto de transacciones: lleva la única definición de esErrorDePersistencia (el reconocimiento de un error de la base por su campo tipo), que importan los traductores de errores de los módulos; se declara a propósito (aprobado por el dueño, 18/12/2026)."
     }
   }
 }

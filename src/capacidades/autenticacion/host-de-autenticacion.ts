@@ -1,4 +1,5 @@
 import { err, ok, type Resultado } from "../../primitivas/resultado/resultado";
+import { LARGO_MAXIMO_DEL_HOST } from "../../primitivas/contacto/largo-del-host";
 
 /**
  * La parte de la configuración de ingreso que depende solo del host (web-armazon §4.1). Pura: del host
@@ -42,7 +43,6 @@ export const RUTA_BASE_DE_INGRESO = "/api/auth";
 
 const ETIQUETA = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?";
 const FORMA_DE_HOST = new RegExp(`^(${ETIQUETA}(?:\\.${ETIQUETA})*)(?::(\\d{1,5}))?$`);
-const LARGO_MAXIMO_DE_HOST = 253;
 const PUERTO_MAXIMO = 65_535;
 
 export type ConfiguracionDeHost = Readonly<{
@@ -59,7 +59,7 @@ export type ConfiguracionDeHost = Readonly<{
  * credenciales o espacios. Lo que no cumple se rechaza: nunca se arma una instancia para un texto raro.
  */
 export function configuracionDeHost(host: string): Resultado<ConfiguracionDeHost, "HOST_INVALIDO"> {
-  if (host.length > LARGO_MAXIMO_DE_HOST) return err("HOST_INVALIDO");
+  if (host.length > LARGO_MAXIMO_DEL_HOST) return err("HOST_INVALIDO");
   const partes = FORMA_DE_HOST.exec(host);
   if (partes === null) return err("HOST_INVALIDO");
   const nombre = partes[1] as string;

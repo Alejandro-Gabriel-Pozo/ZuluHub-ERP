@@ -54,6 +54,8 @@ describe("las tablas de traducción", () => {
       "CAE_INVALIDO",
       // Certificados: la clave guardada no se descifra (clave maestra equivocada o fila alterada); la persona no puede corregirlo.
       "CLAVE_ILEGIBLE",
+      // El listado de un cliente: el cliente viene del enlace de su ficha; un id mal formado es un pedido armado a mano.
+      "CLIENTE_INVALIDO",
       "COMPROBANTE_ALTA_INVALIDA",
       "COMPROBANTE_ASOCIADO_INVALIDO",
       // El modelo de impresión: pedir uno que no está autorizado es un pedido armado a mano (la pantalla solo ofrece imprimir los autorizados).

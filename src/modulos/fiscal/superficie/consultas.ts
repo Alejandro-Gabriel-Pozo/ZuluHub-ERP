@@ -10,6 +10,12 @@ export type {
   EntradaDeListarComprobantes,
   ErrorAlListarComprobantes,
 } from "../consultas/listar-comprobantes";
+export type {
+  EntradaDeListarComprobantesDeUnCliente,
+  ErrorAlListarComprobantesDeUnCliente,
+  PaginaDeComprobantesDeUnCliente,
+  ResumenDeComprobanteDeUnCliente,
+} from "../consultas/listar-comprobantes-de-un-cliente";
 export type { EntradaDeVerComprobante, ErrorAlVerComprobante } from "../consultas/ver-comprobante";
 export type {
   ComprobanteVigenteDeUnOrigen,

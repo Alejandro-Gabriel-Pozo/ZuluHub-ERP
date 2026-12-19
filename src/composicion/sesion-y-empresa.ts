@@ -9,6 +9,7 @@ import type { SesionAutenticada } from "../puertos/autenticacion";
 import { aRespuesta, aRespuestaDeExcepcion, errorAPublico, respuestaDeFalla } from "./a-respuesta";
 import { contextoOperativo, contextoDeSesion } from "./contextos";
 import type { DependenciasDeSesion } from "./dependencias-de-sesion";
+import { LARGO_MAXIMO_DEL_TOKEN } from "../primitivas/identificadores/largo-del-token";
 
 /**
  * El primer flujo real de la web (W5): de una sesión de Google a la empresa en la que se trabaja. Vive acá, y
@@ -235,8 +236,6 @@ export type InvitacionAceptada = Readonly<{
   yaEstabaAceptada: boolean;
   empresas: readonly Readonly<{ empresaId: EmpresaId; rol: RolDeEmpresa }>[];
 }>;
-
-const LARGO_MAXIMO_DEL_TOKEN = 512;
 
 /**
  * Aceptar la invitación con la cuenta que ingresó (armazón web §4.6). El email que se compara con el de la

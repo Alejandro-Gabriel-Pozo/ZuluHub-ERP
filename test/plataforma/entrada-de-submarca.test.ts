@@ -188,12 +188,12 @@ describe("entradaDeLaConfirmacion: la forma de lo que manda el navegador", () =>
     },
   );
 
-  it.each(["", "   ", "\n\t", 5, null, "a".repeat(2001)])("rechaza el motivo %j", (motivo) => {
+  it.each(["", "   ", "\n\t", 5, null, "a".repeat(501)])("rechaza el motivo %j", (motivo) => {
     expect(entradaDeLaConfirmacion({ ...CONFIRMACION, motivo })).toEqual({ ok: false });
   });
 
-  it("acepta un motivo de 2000 caracteres", () => {
-    expect(entradaDeLaConfirmacion({ ...CONFIRMACION, motivo: "a".repeat(2000) }).ok).toBe(true);
+  it("acepta un motivo de 500 caracteres (el mismo tope que el dominio)", () => {
+    expect(entradaDeLaConfirmacion({ ...CONFIRMACION, motivo: "a".repeat(500) }).ok).toBe(true);
   });
 
   it.each(["true", 1, 0, null, undefined])("rechaza reemplazaProgramada %j", (v) => {

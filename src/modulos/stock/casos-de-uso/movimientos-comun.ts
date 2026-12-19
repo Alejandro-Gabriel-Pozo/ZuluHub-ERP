@@ -32,6 +32,7 @@ import {
 } from "./lotes-del-pedido";
 import type { LoteDeEntrada, LotesDelPedido } from "./lotes-del-libro";
 import { CONTROL_DE_NEGATIVO } from "./movimiento-en-tx";
+import { esErrorDePersistencia } from "../../../puertos/transacciones";
 
 export { leerCantidad };
 
@@ -323,7 +324,7 @@ const RESTRICCION_SIN_CONFIRMAR = "stock_existencia_negativa_sin_confirmar";
 export function traducirMovimiento<T>(resultado: R<T>): R<T> {
   if (resultado.ok) return resultado;
   const error = resultado.error;
-  if (typeof error === "object" && "tipo" in error && error.tipo === "Check") {
+  if (esErrorDePersistencia(error) && error.tipo === "Check") {
     if (error.restriccion === RESTRICCION_SIN_CONFIRMAR) {
       return err({
         error: "CONTROL_REQUIERE_CONFIRMACION",

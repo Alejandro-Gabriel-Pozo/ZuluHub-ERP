@@ -12,9 +12,10 @@ import { dejarConstancia } from "./comun";
 import type { DependenciasDeVentaSinEmision } from "./contrato";
 import { ES_UUID } from "./pedido-de-comprobante";
 import type { R } from "./registrar-comprobante";
+import { FILAS_MAXIMAS_DE_LA_EXPORTACION } from "../../../primitivas/planilla/filas-maximas";
 
 /** Cuántos comprobantes entran en un archivo como máximo (el de la exportación de compras y la de cuenta corriente): por encima se rechaza el pedido entero, nunca se corta en silencio. */
-export const FILAS_MAXIMAS_DE_LA_EXPORTACION = 20_000;
+export { FILAS_MAXIMAS_DE_LA_EXPORTACION };
 /** De a cuántas filas se lee de la base (memoria acotada). */
 const FILAS_POR_TANDA = 1_000;
 
