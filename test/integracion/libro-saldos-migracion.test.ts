@@ -28,6 +28,8 @@ const MIGRACION = "0092_libro_de_saldos.sql";
 const REVERSION = "reversiones/0092_revertir_libro_de_saldos.sql";
 const REVERSION_0199_QUE_CUELGA_DEL_LIBRO =
   "reversiones/0199_revertir_nota_de_credito_aplicada_a_cuenta.sql";
+const REVERSION_0211_QUE_CUELGA_DEL_LIBRO =
+  "reversiones/0211_revertir_compensacion_entre_cuentas.sql";
 const REVERSION_0210_QUE_CUELGA_DEL_LIBRO =
   "reversiones/0210_revertir_nota_de_credito_sobre_factura_cargada.sql";
 const REVERSION_0209_QUE_CUELGA_DEL_LIBRO =
@@ -1439,7 +1441,9 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             // 0209 (factura cargada a la cuenta) cuelga del libro (asiento_de_saldo) y de los comprobantes.
             f !== "0209_cargo_de_factura_a_cuenta.sql" &&
             // 0210 (nota de crédito sobre factura cargada) cuelga de 0199 y de 0209.
-            f !== "0210_nota_de_credito_sobre_factura_cargada.sql"
+            f !== "0210_nota_de_credito_sobre_factura_cargada.sql" &&
+            // 0211 (compensación entre cuentas) cuelga del libro (asiento_de_saldo e imputacion_de_saldo).
+            f !== "0211_compensacion_entre_cuentas.sql"
           )
             await cp(join(CARPETA_DE_MIGRACIONES, f), join(carpeta, f));
         }
@@ -1550,6 +1554,12 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
         };
         const original = await esquema();
         expect(await hay()).toBe(true);
+        // 0211 (compensación entre cuentas) cuelga del libro: se revierte antes que todas, sin filas no frena.
+        const reversionDe0211 = await readFile(
+          join(CARPETA_DE_MIGRACIONES, REVERSION_0211_QUE_CUELGA_DEL_LIBRO),
+          "utf8",
+        );
+        expect(await correr(reversionDe0211)).toBeNull();
         // 0210 (nota sobre factura cargada) cuelga de 0199 y 0209: se revierte antes que ellas, sin filas no frena.
         const reversionDe0210 = await readFile(
           join(CARPETA_DE_MIGRACIONES, REVERSION_0210_QUE_CUELGA_DEL_LIBRO),
@@ -1575,6 +1585,13 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
           (await c.query("select 1 from migracion where nombre = $1", [MIGRACION])).rowCount,
         ).toBe(0);
         await c.query(migracion);
+        // 0211 pone dos disparadores diferidos en tablas del libro: se vuelve a aplicar para que el esquema sea el de antes.
+        await c.query(
+          await readFile(
+            join(CARPETA_DE_MIGRACIONES, "0211_compensacion_entre_cuentas.sql"),
+            "utf8",
+          ),
+        );
         expect(await esquema()).toBe(original);
 
         // Con un rol sin BYPASSRLS el mensaje es claro y no se toca nada.

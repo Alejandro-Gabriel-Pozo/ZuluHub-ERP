@@ -36,6 +36,7 @@ import {
 } from "../../src/modulos/clientes/publico";
 import {
   DECLARACIONES_DE_COBRANZA_A_CUENTA,
+  DECLARACIONES_DE_COMPENSACION,
   DECLARACIONES_DE_CONSULTAS_DE_CUENTA_CORRIENTE,
   DECLARACIONES_DE_CUENTA_CORRIENTE,
 } from "../../src/modulos/cuenta_corriente/publico";
@@ -355,6 +356,7 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       DECLARACIONES_DE_CUENTA_CORRIENTE,
       DECLARACIONES_DE_CONSULTAS_DE_CUENTA_CORRIENTE,
       DECLARACIONES_DE_COBRANZA_A_CUENTA,
+      DECLARACIONES_DE_COMPENSACION,
     ),
     "modulos/fiscal": accionesDe(
       DECLARACIONES_DE_FISCAL,

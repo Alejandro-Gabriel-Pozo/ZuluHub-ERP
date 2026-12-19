@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-023",
+  "fecha": "2026-12-19",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Gerente y administrador pueden compensar las dos cuentas de una parte (cliente y proveedor, factura contra factura, total o parcial) y anular una compensación; delegable en un rol propio.",
+  "que_cambia": "Compensar baja lo que la parte debe y lo que se le debe por el mismo importe, sin mover caja. SUPUESTO de diseño de Padre (reversible), NO confirmado por el dueño: una compensación se anula entera y una factura compensada no se anula antes que su compensación.",
+  "donde": "Dueño a Padre, 18/12/2026: permiso `cuenta_corriente.compensar` para GERENTE y ADMINISTRADOR, «Si»; src/capacidades/permisos/permisos-de-cuenta_corriente.ts"
+}

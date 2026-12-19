@@ -56,4 +56,20 @@ export type CuentaDelClienteDb = {
     cargada_en: Date;
     creado_en: Generated<Date>;
   };
+  /** 0211 (C): la compensación entre las dos cuentas de una parte: une el asiento A_COBRAR y el A_PAGAR. Solo inserción. */
+  compensacion_de_saldo: {
+    id: Generated<string>;
+    empresa_id: string;
+    clave: string;
+    parte_id: string;
+    importe: string;
+    moneda: Generated<string>;
+    referencia: string | null;
+    huella: string;
+    asiento_a_cobrar_id: string;
+    asiento_a_pagar_id: string;
+    registrada_por: string;
+    registrada_en: Date;
+    creado_en: Generated<Date>;
+  };
 };

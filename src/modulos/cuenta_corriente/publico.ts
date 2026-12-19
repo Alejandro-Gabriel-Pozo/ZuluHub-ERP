@@ -175,3 +175,18 @@ export type {
   CobroDeLaCobranza,
   CodigoDeCajaParaCuentaCorriente,
 } from "./casos-de-uso/puertos-de-caja";
+// C (0211): la compensación entre las dos cuentas de una misma parte (DEC-CCL-023).
+export { crearCasosDeCompensacion } from "./casos-de-uso/casos-de-compensacion";
+export { DECLARACIONES_DE_COMPENSACION } from "./casos-de-uso/declaraciones-de-compensacion";
+export type {
+  EntradaDeCompensarCuentas,
+  ErrorAlCompensarCuentas,
+  LineaDelPedido,
+  SalidaDeCompensarCuentas,
+  TxDeCompensacion,
+} from "./casos-de-uso/compensar-cuentas";
+export type {
+  EntradaDeAnularCompensacion,
+  ErrorAlAnularCompensacion,
+  SalidaDeAnularCompensacion,
+} from "./casos-de-uso/anular-compensacion";
