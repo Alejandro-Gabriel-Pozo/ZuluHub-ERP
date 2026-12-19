@@ -1,4 +1,10 @@
 import { deDiezmilesimos, sumarCantidades, type ProductoDeLaVenta } from "./modelo-de-venta-rapida";
+import {
+  platoElegido,
+  SIN_ELEGIR,
+  type PromocionElegida,
+  type PromocionParaLaVenta,
+} from "./modelo-de-venta-de-promocion";
 
 /**
  * La CUENTA local de la venta rápida: las líneas que se eligieron (no lo que cuestan: eso lo dice el servidor al cotizar), cómo se juntan y el pedido de cotización. Puro: sin React ni servidor.
@@ -18,6 +24,11 @@ export type LineaDeLaVenta = Readonly<{
   cantidad: number;
   /** Sube cada vez que otra carga se suma a esta línea desde afuera del campo de la cuenta: la pantalla lo usa para que el campo vuelva a mostrar la cantidad nueva (no cambia al escribir). */
   revision: number;
+  /**
+   * Solo en una línea que es una PROMOCIÓN: el combo (su id va también en `productoId`) y lo que se eligió en cada lugar. Nunca un precio: el del combo lo da el servidor al cotizar. Se vende de a una
+   * (`cantidad` fija) y nunca se junta con otra igual: cada una es una línea con su propia clave.
+   */
+  promocion?: PromocionElegida | undefined;
 }>;
 
 /** La clave de una configuración: el producto, la medida y las opciones sin importar el orden en que se tocaron. */
@@ -60,12 +71,37 @@ export function agregarALaCuenta(
   ];
 }
 
-/** Cambia la cantidad de una línea (la que se escribe en la cuenta). */
+/** Una promoción se vende de a una: 1 unidad, en diezmilésimos. */
+const UNA_PROMOCION = 10000;
+
+/**
+ * Agrega una promoción a la cuenta como una línea NUEVA, siempre (dos promociones iguales son dos líneas: cada una con su clave y, al cobrar, su propio id). `clave` la pone quien agrega
+ * (un id nuevo por cada agregado). Guarda lo elegido, nunca un precio. No muta la cuenta anterior.
+ */
+export const agregarPromocionALaCuenta = (
+  cuenta: readonly LineaDeLaVenta[],
+  elegida: PromocionElegida,
+  clave: string,
+): readonly LineaDeLaVenta[] => [
+  ...cuenta,
+  {
+    clave,
+    productoId: elegida.promocionId,
+    varianteId: null,
+    opcionIds: [],
+    cantidad: UNA_PROMOCION,
+    revision: 0,
+    promocion: elegida,
+  },
+];
+
+/** Cambia la cantidad de una línea (la que se escribe en la cuenta). Una promoción se vende de a una: su cantidad no se toca. */
 export const cambiarCantidad = (
   cuenta: readonly LineaDeLaVenta[],
   clave: string,
   cantidad: number,
-): readonly LineaDeLaVenta[] => cuenta.map((l) => (l.clave === clave ? { ...l, cantidad } : l));
+): readonly LineaDeLaVenta[] =>
+  cuenta.map((l) => (l.clave === clave && l.promocion === undefined ? { ...l, cantidad } : l));
 
 /**
  * «Sumar uno» y «Restar uno» de una línea por unidad (DEC-VEN-111): mueven la cantidad de a un paso, con el tope de siempre (9999) y sin bajar de un paso (para sacarla está «Quitar»). Suben `revision`
@@ -78,7 +114,7 @@ export const moverCantidad = (
   sentido: 1 | -1,
 ): readonly LineaDeLaVenta[] =>
   cuenta.map((l) => {
-    if (l.clave !== clave) return l;
+    if (l.clave !== clave || l.promocion !== undefined) return l;
     const cantidad =
       sentido === 1 ? sumarCantidades(l.cantidad, paso) : Math.max(l.cantidad - paso, paso);
     return cantidad === l.cantidad ? l : { ...l, cantidad, revision: l.revision + 1 };
@@ -97,22 +133,35 @@ export const cantidadDelProductoEnLaCuenta = (
 ): number =>
   cuenta.filter((l) => l.productoId === productoId).reduce((suma, l) => suma + l.cantidad, 0);
 
-/** El pedido de cotización del carrito: solo lo elegido; la sucursal la pone el servidor. Las cantidades viajan como texto decimal. */
+/** Lo que viaja de una promoción: el combo y sus elecciones (sin precio ni cantidad). */
+const deLaPromocion = (l: LineaDeLaVenta, promocion: PromocionElegida) => ({
+  productoId: l.productoId,
+  elecciones: promocion.elecciones,
+});
+
+/** El pedido de cotización del carrito: solo lo elegido; la sucursal la pone el servidor. Las cantidades viajan como texto decimal; una promoción, como el combo y sus elecciones. */
 export function pedidoDeCotizacion(cuenta: readonly LineaDeLaVenta[]): Readonly<{
-  lineas: readonly Readonly<{
-    productoId: string;
-    varianteId?: string;
-    opcionIds: readonly string[];
-    cantidad: string;
-  }>[];
+  lineas: readonly (
+    | Readonly<{
+        productoId: string;
+        varianteId?: string;
+        opcionIds: readonly string[];
+        cantidad: string;
+      }>
+    | Readonly<{ promocion: ReturnType<typeof deLaPromocion> }>
+  )[];
 }> {
   return {
-    lineas: cuenta.map((l) => ({
-      productoId: l.productoId,
-      ...(l.varianteId === null ? {} : { varianteId: l.varianteId }),
-      opcionIds: l.opcionIds,
-      cantidad: deDiezmilesimos(l.cantidad),
-    })),
+    lineas: cuenta.map((l) =>
+      l.promocion === undefined
+        ? {
+            productoId: l.productoId,
+            ...(l.varianteId === null ? {} : { varianteId: l.varianteId }),
+            opcionIds: l.opcionIds,
+            cantidad: deDiezmilesimos(l.cantidad),
+          }
+        : { promocion: deLaPromocion(l, l.promocion) },
+    ),
   };
 }
 
@@ -126,6 +175,28 @@ export function detalleDeLaLinea(
     g.opciones.filter((o) => linea.opcionIds.includes(o.id)).map((o) => o.nombre),
   );
   return medida === undefined ? opciones : [medida, ...opciones];
+}
+
+/**
+ * El detalle de una promoción en la cuenta: por cada lugar y unidad, el plato elegido (el único de un lugar fijo), su medida y sus opciones, por su nombre. Lo que la promoción ya no ofrece no se
+ * muestra (nunca se inventa un nombre).
+ */
+export function detalleDeLaPromocion(
+  promocion: PromocionParaLaVenta,
+  linea: LineaDeLaVenta,
+): readonly string[] {
+  if (linea.promocion === undefined) return [];
+  return linea.promocion.elecciones.flatMap((e) => {
+    const lugar = promocion.lugares[e.posicion - 1];
+    if (lugar === undefined) return [];
+    const plato = platoElegido(lugar, { ...SIN_ELEGIR, productoId: e.productoId ?? null });
+    if (plato === null) return [];
+    const medida = plato.medidas.find((m) => m.id === e.varianteOpcionId)?.nombre;
+    const opciones = plato.grupos.flatMap((g) =>
+      g.opciones.filter((o) => e.opcionIds.includes(o.id)).map((o) => o.nombre),
+    );
+    return [[plato.nombre, ...(medida === undefined ? [] : [medida]), ...opciones].join(" · ")];
+  });
 }
 
 /** La cotización del servidor tal como la usa la pantalla: el total y, por línea (en el mismo orden que la cuenta), el precio unitario y el importe. Dinero como texto decimal con su moneda. */
@@ -189,15 +260,16 @@ export function lineasDelPedido(
 ): readonly Readonly<Record<string, unknown>>[] | null {
   const lineas = cuenta.map((l) => {
     const lineaId = idsDeLineas.get(l.clave);
-    return lineaId === undefined
-      ? null
-      : {
+    if (lineaId === undefined) return null;
+    return l.promocion === undefined
+      ? {
           lineaId,
           productoId: l.productoId,
           ...(l.varianteId === null ? {} : { varianteId: l.varianteId }),
           opcionIds: l.opcionIds,
           cantidad: deDiezmilesimos(l.cantidad),
-        };
+        }
+      : { lineaId, promocion: deLaPromocion(l, l.promocion) };
   });
   return lineas.length === 0 || lineas.includes(null)
     ? null
