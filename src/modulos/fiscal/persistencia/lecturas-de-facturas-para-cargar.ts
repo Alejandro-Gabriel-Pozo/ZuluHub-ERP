@@ -22,7 +22,7 @@ import type { FiscalDb } from "./tablas";
 export type FacturaParaCargar = Readonly<{
   id: ComprobanteId;
   estado: EstadoDeComprobanteArca;
-  /** De dónde nace (`MANUAL`, `EJEMPLAR_DE_TICKET`…): solo la emitida a mano se carga; la de un ticket ya tiene su cargo por el ticket. */
+  /** De dónde nace (`MANUAL`, o el origen de una venta): solo la emitida a mano se carga; la que nace de una venta ya tiene su cargo por ella. */
   origenTipo: string;
   total: Importe;
   /** El cliente del directorio que figura como receptor; `null` si se emitió sin elegirlo. */
