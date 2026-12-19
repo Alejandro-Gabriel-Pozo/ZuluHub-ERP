@@ -3,10 +3,13 @@ import { importeATexto, importeDesdeTexto } from "../../../primitivas/dinero/imp
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { FORMA_DE_CLAVE } from "../../../primitivas/libro/clave";
 import {
+  CLASE_DE_LA_NOTA_DE_CREDITO_DE_VENTA,
+  ORIGEN_DE_LA_NOTA_DE_CREDITO_DE_VENTA,
   claveDeLaImputacionDeLaNota,
   claveDeLaNotaImputada,
   claveDelExcedenteDeLaNota,
   asignableALaCuenta,
+  asignableALaFactura,
   repartirLaNotaDeCredito,
 } from "./nota-de-credito-de-venta";
 
@@ -112,5 +115,96 @@ describe("asignableALaCuenta", () => {
   it("nunca devuelve un importe negativo (datos que ya se pasaron)", () => {
     expect(asignable("100.00", "500.00", "0.00", "50.00", "80.00")).toBe("0.00");
     expect(asignable("100.00", "500.00", "600.00", "900.00", "0.00")).toBe("0.00");
+  });
+});
+
+describe("asignableALaFactura", () => {
+  const asignableF = (nota: string, cargo: string, yaAsignado: string): string =>
+    importeATexto(
+      asignableALaFactura({
+        nota: ars(nota),
+        importeDelCargo: ars(cargo),
+        yaAsignadoDeLaFactura: ars(yaAsignado),
+      }),
+    );
+  it("una nota menor que lo que queda por asignar se asigna entera", () => {
+    expect(asignableF("300.00", "1000.00", "0.00")).toBe("300.00");
+    expect(asignableF("300.00", "1000.00", "500.00")).toBe("300.00");
+  });
+  it("nunca se asigna más que el total de la factura entre todas las notas", () => {
+    expect(asignableF("300.00", "1000.00", "800.00")).toBe("200.00");
+    expect(asignableF("300.00", "1000.00", "1000.00")).toBe("0.00");
+  });
+  it("nunca devuelve un importe negativo (datos que ya se pasaron)", () => {
+    expect(asignableF("100.00", "500.00", "600.00")).toBe("0.00");
+  });
+});
+
+describe("lo que la base y el libro esperan de la nota", () => {
+  it("el origen y la clase son los de la base (0198) y los del libro, letra por letra", () => {
+    expect(ORIGEN_DE_LA_NOTA_DE_CREDITO_DE_VENTA).toBe("fiscal.comprobante");
+    expect(CLASE_DE_LA_NOTA_DE_CREDITO_DE_VENTA).toBe("NOTA_DE_CREDITO_DE_VENTA");
+  });
+  it("cada clave sale del comprobante: dos comprobantes dan claves distintas y el mismo da siempre la misma", () => {
+    const uno = "11111111-1111-4111-8111-111111111111";
+    const otro = "22222222-2222-4222-8222-222222222222";
+    for (const clave of [
+      claveDeLaNotaImputada,
+      claveDeLaImputacionDeLaNota,
+      claveDelExcedenteDeLaNota,
+    ]) {
+      expect(clave(uno)).toBe(clave(uno));
+      expect(clave(uno)).not.toBe(clave(otro));
+    }
+  });
+});
+
+describe("topes de la nota: lo que el tope deja y lo que no", () => {
+  const cuenta = (nota: string, cargo: string, acreditado: string) =>
+    importeATexto(
+      asignableALaCuenta({
+        nota: ars(nota),
+        importeDelCargo: ars(cargo),
+        yaAsignadoDelTicket: ars("0.00"),
+        acreditadoFirme: ars(acreditado),
+        devueltoConRespaldo: ars("0.00"),
+      }),
+    );
+  const factura = (nota: string, cargo: string, ya: string) =>
+    importeATexto(
+      asignableALaFactura({
+        nota: ars(nota),
+        importeDelCargo: ars(cargo),
+        yaAsignadoDeLaFactura: ars(ya),
+      }),
+    );
+  it("ticket: un tope holgado (cargo o acreditado mayores que la nota) no achica la nota", () => {
+    expect(cuenta("100.00", "500.00", "1000.00")).toBe("100.00");
+    expect(cuenta("100.00", "1000.00", "500.00")).toBe("100.00");
+  });
+  it("ticket: el tope más chico gana, sea el del cargo o el de lo acreditado", () => {
+    expect(cuenta("800.00", "300.00", "500.00")).toBe("300.00");
+    expect(cuenta("800.00", "500.00", "300.00")).toBe("300.00");
+  });
+  it("ticket: topes justo iguales a la nota la dejan entera, y una nota en cero da cero", () => {
+    expect(cuenta("100.00", "100.00", "1000.00")).toBe("100.00");
+    expect(cuenta("100.00", "1000.00", "100.00")).toBe("100.00");
+    expect(cuenta("0.00", "500.00", "500.00")).toBe("0.00");
+  });
+  it("factura: un cargo holgado no achica la nota; el tope más chico gana; igual a la nota la deja entera", () => {
+    expect(factura("100.00", "500.00", "0.00")).toBe("100.00");
+    expect(factura("800.00", "300.00", "0.00")).toBe("300.00");
+    expect(factura("100.00", "100.00", "0.00")).toBe("100.00");
+    expect(factura("100.00", "300.00", "200.00")).toBe("100.00");
+  });
+  it("factura: sin nada por asignar da cero (justo en el límite y pasado el límite), y una nota en cero da cero", () => {
+    expect(factura("100.00", "300.00", "300.00")).toBe("0.00");
+    expect(factura("100.00", "300.00", "400.00")).toBe("0.00");
+    expect(factura("0.00", "300.00", "0.00")).toBe("0.00");
+  });
+  it("reparto: la nota igual a lo pendiente se imputa entera y la que supera lo pendiente deja el resto a favor", () => {
+    expect(reparto("100.00", "100.00")).toEqual(["100.00", "0.00"]);
+    expect(reparto("100.00", "0.00")).toEqual(["0.00", "100.00"]);
+    expect(reparto("100.00", "40.00")).toEqual(["40.00", "60.00"]);
   });
 });

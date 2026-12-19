@@ -27,6 +27,9 @@ BEGIN
   IF v_asientos > 0 THEN
     RAISE EXCEPTION 'hay % asientos de CARGO_DE_FACTURA_A_CUENTA: no se revierte; resolverlos a mano antes', v_asientos USING ERRCODE = '55000';
   END IF;
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'nota_de_credito_aplicada_a_cuenta' AND column_name = 'factura_id') THEN
+    RAISE EXCEPTION '0210 (nota sobre factura cargada) está aplicada y depende de 0209: revertila primero' USING ERRCODE = '55000';
+  END IF;
 END
 $$;
 

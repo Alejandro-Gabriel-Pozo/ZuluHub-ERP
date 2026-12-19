@@ -2079,6 +2079,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "empresa_id",
           "excedente",
           "excedente_asiento_id",
+          "factura_id", // 0210
           "imputado",
           "moneda",
           "motivo_sin_efecto",
