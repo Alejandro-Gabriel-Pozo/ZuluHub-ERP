@@ -2,7 +2,7 @@ import { crearLectorDeCorreoRecibido } from "../adaptadores/correo/correo-recibi
 import {
   leerConfiguracionDeRecepcion,
   leerServidorDeAutenticacion,
-} from "../adaptadores/correo/configuracion-de-recepcion";
+} from "./configuracion-de-recepcion";
 import type { Conexiones } from "./conexiones";
 import { atenderCorreoRecibido } from "./correo-recibido";
 import {

@@ -16,7 +16,7 @@ import {
   PEDERNAL_DOMINIO_DE_RESPUESTAS,
   PEDERNAL_RESEND_WEBHOOK_SECRET,
   PEDERNAL_SERVIDOR_DE_AUTENTICACION,
-} from "../adaptadores/correo/configuracion-de-recepcion";
+} from "./configuracion-de-recepcion";
 import {
   PEDERNAL_R2_ACCESS_KEY_ID,
   PEDERNAL_R2_BUCKET,

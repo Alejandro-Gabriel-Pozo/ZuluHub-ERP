@@ -29,9 +29,9 @@ export type LectorDeCorreoRecibido = Readonly<{
 export const TOPE_DE_LA_RESPUESTA_EN_BYTES = 10 * 1024 * 1024;
 const URL_DE_LA_API = "https://api.resend.com/emails/receiving/";
 const TIEMPO_MAXIMO_EN_MS = 10_000;
-const LARGO_MAXIMO_DEL_ID = 100;
-const MAXIMO_DE_DIRECCIONES = 50;
-const MAXIMO_DE_ENCABEZADOS = 20;
+const LARGO_MAXIMO_DEL_ID = 100; // fuente-unica: ajeno — el largo del id de un correo en Resend (un UUID), no el de ningún dato propio
+const MAXIMO_DE_DIRECCIONES = 50; // fuente-unica: ajeno — tope de direcciones leídas de un correo de afuera, no el límite de ningún dato
+const MAXIMO_DE_ENCABEZADOS = 20; // fuente-unica: ajeno — tope de encabezados leídos de un correo de afuera, no el límite de ningún dato
 const NOMBRE_DEL_ENCABEZADO = "authentication-results";
 
 const CODIGO_0 = 0x30;
@@ -53,11 +53,12 @@ const esCaracterDelId = (caracter: string): boolean => {
 
 /** ¿Sirve como id de correo para armar la dirección del pedido? Letras, dígitos, `-` y `_`, de 1 a 100 (los de Resend son UUID). */
 export const esIdDeCorreoDeResend = (texto: string): boolean =>
-  texto.length >= 1 &&
+  texto.length > 0 &&
   texto.length <= LARGO_MAXIMO_DEL_ID &&
   Array.from(texto).every(esCaracterDelId);
 
 const FECHA =
+  // fuente-unica: ajeno — hasta 9 dígitos de fracción de segundo en una fecha de afuera, no el largo de ningún dato propio
   /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(Z|[+-]\d{2}(?::?\d{2})?)?$/u;
 const MINUTOS_POR_HORA = 60;
 const MILISEGUNDOS_POR_MINUTO = 60_000;
@@ -95,9 +96,11 @@ const comoTexto = (valor: unknown): string | null => (typeof valor === "string" 
 
 /** La dirección entre `<…>` si el texto trae nombre; si no, el texto sin blancos. */
 function direccionDe(texto: string): string {
-  const abre = texto.lastIndexOf("<");
-  const cierra = texto.lastIndexOf(">");
-  return abre !== -1 && cierra > abre ? texto.slice(abre + 1, cierra).trim() : texto.trim();
+  const trasLaUltimaApertura = (texto.split("<").at(-1) ?? "").split(">");
+  const hayApertura = texto.split("<").length > 1;
+  return hayApertura && trasLaUltimaApertura.length > 1
+    ? trasLaUltimaApertura.slice(0, -1).join(">").trim()
+    : texto.trim();
 }
 
 function direccionesDe(valor: unknown): string[] {
