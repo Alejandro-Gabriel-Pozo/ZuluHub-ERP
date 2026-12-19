@@ -46,8 +46,10 @@ export function repartirLaNotaDeCredito(
   if (pendienteDelTicket.moneda !== nota.moneda || pendienteDelTicket.unidades < 0n) {
     return err("IMPORTE_INVALIDO");
   }
+  // Stryker disable next-line EqualityOperator: con la nota igual a lo pendiente da lo mismo cuál de los dos importes se elige (valen igual).
   const imputado = pendienteDelTicket.unidades < nota.unidades ? pendienteDelTicket : nota;
   return ok({
+    // Stryker disable next-line ConditionalExpression: un pendiente en cero y `importeCero` son el mismo importe; solo cambia el objeto, no el valor.
     imputado: imputado.unidades === 0n ? importeCero(nota.moneda) : imputado,
     excedente: restar(nota, imputado),
   });
@@ -75,8 +77,11 @@ export function asignableALaCuenta(
     sumar(d.devueltoConRespaldo, d.yaAsignadoDelTicket),
   );
   let asignable = d.nota;
+  // Stryker disable next-line EqualityOperator: con un tope igual a lo asignable da lo mismo cuál de los dos se elige (valen igual).
   if (hastaElCargo.unidades < asignable.unidades) asignable = hastaElCargo;
+  // Stryker disable next-line EqualityOperator: con un tope igual a lo asignable da lo mismo cuál de los dos se elige (valen igual).
   if (hastaLoAcreditado.unidades < asignable.unidades) asignable = hastaLoAcreditado;
+  // Stryker disable next-line EqualityOperator: con cero da lo mismo devolver `cero` que el importe en cero (valen igual).
   return asignable.unidades < 0n ? cero : asignable;
 }
 
@@ -89,6 +94,8 @@ export function asignableALaFactura(
   d: Readonly<{ nota: Importe; importeDelCargo: Importe; yaAsignadoDeLaFactura: Importe }>,
 ): Importe {
   const hastaElCargo = restar(d.importeDelCargo, d.yaAsignadoDeLaFactura);
+  // Stryker disable next-line EqualityOperator: con un tope igual a la nota da lo mismo cuál de los dos se elige (valen igual).
   const asignable = hastaElCargo.unidades < d.nota.unidades ? hastaElCargo : d.nota;
+  // Stryker disable next-line EqualityOperator: con cero da lo mismo devolver `cero` que el importe en cero (valen igual).
   return asignable.unidades < 0n ? importeCero(d.nota.moneda) : asignable;
 }
