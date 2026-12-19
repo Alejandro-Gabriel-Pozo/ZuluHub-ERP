@@ -3,11 +3,22 @@ import {
   crearIngestaDeRespuestaDePedido,
   tokenDeLaDireccionDeRespuesta,
   type DependenciasDeLaIngesta,
-  type ErrorDeLaIngesta,
   type LecturaPublicaDePedidos,
 } from "../modulos/compras/publico";
 import { empresaId } from "../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
+import type {
+  CorreoRecibido,
+  ErrorDeLaRecepcion,
+  MotivoDeDescarte,
+  ResultadoDeLaRecepcion,
+} from "./tipos-de-la-recepcion-de-correo";
+export type {
+  CorreoRecibido,
+  ErrorDeLaRecepcion,
+  MotivoDeDescarte,
+  ResultadoDeLaRecepcion,
+} from "./tipos-de-la-recepcion-de-correo";
 import type { TransaccionesPublicas } from "../puertos/transacciones-publicas";
 
 /**
@@ -19,26 +30,6 @@ import type { TransaccionesPublicas } from "../puertos/transacciones-publicas";
  *  · Si el correo trae más de una dirección de respuesta, vale la primera con la forma correcta.
  * Previene: asignar un correo a la empresa equivocada, guardar el contenido de un correo que no es nuestro, y perder una respuesta por una caída de la base. Chequeo: `test/integracion/compras-recepcion-de-respuestas.test.ts`.
  */
-export type CorreoRecibido = Readonly<{
-  emailId: string;
-  /** Las direcciones a las que iba el correo (tal como las informa Resend). */
-  para: readonly string[];
-  de: string;
-  asunto: string | null;
-  cuerpo: string | null;
-  recibidaEn: Date;
-}>;
-
-export type MotivoDeDescarte =
-  "SIN_DIRECCION_DE_RESPUESTA" | "TOKEN_DESCONOCIDO" | "PEDIDO_CERRADO" | "CORREO_ILEGIBLE";
-
-export type ResultadoDeLaRecepcion =
-  | Readonly<{ tipo: "RECIBIDA"; estado: "ASIGNADA" | "SIN_ASIGNAR"; yaExistia: boolean }>
-  | Readonly<{ tipo: "DESCARTADA"; motivo: MotivoDeDescarte }>;
-
-/** Lo único que NO se descarta: una caída de la base (la ruta contesta 5xx y Resend reintenta; repetir es seguro por la idempotencia). */
-export type ErrorDeLaRecepcion = Extract<ErrorDeLaIngesta, "BASE_NO_DISPONIBLE">;
-
 export type DependenciasDeLaRecepcion = Readonly<{
   publica: () => TransaccionesPublicas<Readonly<{ pedidosDePago: LecturaPublicaDePedidos }>>;
   ingesta: DependenciasDeLaIngesta;
@@ -71,6 +62,7 @@ export function crearRecepcionDeCorreoDeRespuesta(d: DependenciasDeLaRecepcion) 
       de: correo.de,
       asunto: correo.asunto,
       cuerpo: correo.cuerpo,
+      ...(correo.autenticidad === undefined ? {} : { autenticidad: correo.autenticidad }),
       recibidaEn: correo.recibidaEn,
     });
     if (!hecho.ok) {

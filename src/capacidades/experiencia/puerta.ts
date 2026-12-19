@@ -10,7 +10,7 @@
  *    = la página neutra (nunca la marca principal): 404, y 503 si la causa fue un fallo de la base;
  *  - nadie entra por una URL interna (`/s/…`): pedida desde afuera es la neutra, aunque el host sea bueno;
  *  - `/api/**` solo en un host APP; en cualquier otro (landing, carta, neutra) es la neutra. La ÚNICA excepción es
- *    la lista cerrada `RUTAS_DE_SISTEMA` (el cron de trabajos, la salud y el reporte de violaciones de la CSP):
+ *    la lista cerrada `RUTAS_DE_SISTEMA` (el cron de trabajos, la salud, el webhook del correo recibido y el reporte de violaciones de la CSP):
  *    Vercel pide las dos primeras con un host técnico que no es de ninguna marca, y la tercera la manda el
  *    navegador de cualquier visitante (landing, carta o un host desconocido) sin sesión ni marca resuelta; las
  *    tres responden en cualquier host, sin mirar la marca, y cada una se autoriza o se limita por su cuenta;
@@ -29,17 +29,21 @@ import { caminoDeRutaPropia } from "./ruta-propia";
 /** Prefijo de los encabezados que solo pone la puerta. En minúsculas: `Headers` normaliza los nombres. */
 export const PREFIJO_DE_ENCABEZADO_INTERNO = "x-pd-";
 
+/** El webhook de Resend con el correo recibido (tramo 4, C4): su garantía es la firma del webhook, no el host ni la sesión. */
+export const RUTA_DEL_CORREO_RECIBIDO = "/api/correo/recibido";
+
 /**
  * Las rutas de sistema: lista CERRADA y exacta (sin prefijos, sin mayúsculas, sin barra final). El cron de
  * Vercel y quien vigila la salud las piden con un host que no es de ninguna marca (`*.vercel.app`); el reporte de
  * CSP lo manda el navegador de cualquier visitante de la landing, la carta o un host que ni siquiera se resuelve,
  * también sin marca ni sesión. El resto de `/api/**` fuera de un host APP es la neutra. Agregar una ruta acá es
  * abrir una puerta a cualquier host: se hace a propósito y con su propia garantía (la del cron, el secreto; la de
- * la salud y la del reporte de CSP, no decir nada).
+ * la salud y la del reporte de CSP, no decir nada; la del correo recibido, la firma del webhook).
  */
 export const RUTAS_DE_SISTEMA: readonly string[] = Object.freeze([
   "/api/trabajos/cron",
   "/api/salud",
+  RUTA_DEL_CORREO_RECIBIDO,
   RUTA_DEL_REPORTE_DE_CSP,
 ]);
 

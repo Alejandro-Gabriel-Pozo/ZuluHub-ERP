@@ -1,6 +1,6 @@
 {
   "grupo": "web (composición, entorno y contextos)",
-  "archivos": "src/composicion/entorno.ts,src/composicion/entorno-de-plataforma.ts,src/composicion/perezoso.ts,src/composicion/contextos.ts",
+  "archivos": "src/composicion/entorno.ts,src/composicion/entorno-de-plataforma.ts,src/composicion/perezoso.ts,src/composicion/contextos.ts,src/composicion/configuracion-de-recepcion.ts",
   "minutos": 2.6,
   "pruebas": "src/composicion",
   "nivel": "CRITICO"

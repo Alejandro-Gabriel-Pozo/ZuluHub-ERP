@@ -14,6 +14,10 @@ export {
   type SalidaDeLaIngesta,
 } from "./casos-de-uso/ingerir-respuesta-de-pedido";
 export { tokenDeLaDireccionDeRespuesta } from "./dominio/respuesta-recibida";
+export {
+  autenticidadDeLaRespuesta,
+  type AutenticidadDeRespuesta,
+} from "./dominio/autenticidad-de-respuesta";
 export { TRABAJO_ENVIAR_PEDIDO_DE_PAGO } from "./casos-de-uso/enviar-pedido-de-pago";
 export {
   CLASE_DE_LA_NOTA_DE_CREDITO,
