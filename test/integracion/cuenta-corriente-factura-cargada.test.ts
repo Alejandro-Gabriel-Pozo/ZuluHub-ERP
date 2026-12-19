@@ -463,6 +463,35 @@ describe.skipIf(base === null)("cuenta corriente: la factura cargada a la cuenta
     expect(rechazadaPor(await marcar(m, { factura, asiento }))).toBe("aceptada");
   });
 
+  it("MONEDA: solo pesos. La marca en otra moneda la rechaza la tabla, y una factura en otra moneda no puede existir (la base ya lo impide); el disparador lo repite por si algún día se afloja", async () => {
+    const m = await mundo();
+    const parte = await cliente(m);
+    const factura = await facturaAutorizada(m, { receptor_parte_id: parte });
+    const asiento = await cargo(m, parte, factura);
+    const enDolares = await conAppDe(
+      propia.base,
+      m,
+      async (s) => {
+        const r = await viaSesion(s)(
+          `insert into factura_cargada_a_cuenta (empresa_id, comprobante_id, resultado, importe, moneda, asiento_id, cargada_por, cargada_en)
+           values ($1, $2, 'CARGADA', '121.00', 'USD', $3, $4, now())`,
+          [m.empresa, factura, asiento, m.persona],
+        );
+        if (r.ok) acepta(await s.confirmar());
+        return r;
+      },
+      m.persona,
+    );
+    expect(rechazadaPor(enDolares)).toBe("factura_cargada_moneda_ck");
+    const ej = viaDueno(dueno);
+    await dueno.query("begin");
+    const usd = await insertarComprobante(ej, datosDeComprobante(m.e, { moneda: "USD" }));
+    await dueno.query("rollback");
+    expect(usd.ok ? "aceptada" : (usd.restriccion ?? usd.codigo)).toBe("comprobante_moneda_ck");
+    expect(await contar("factura_cargada_a_cuenta", m)).toBe(0);
+    expect(rechazadaPor(await marcar(m, { factura, asiento }))).toBe("aceptada");
+  });
+
   it("es de SOLO INSERCIÓN: ni la aplicación ni el dueño de la base pueden cambiar o borrar una marca, ni vaciar la tabla", async () => {
     const m = await mundo();
     const parte = await cliente(m);

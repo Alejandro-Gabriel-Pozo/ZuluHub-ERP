@@ -91,13 +91,13 @@ BEGIN
     RAISE EXCEPTION 'la factura la carga a la cuenta la persona del contexto'
       USING ERRCODE = '23514', CONSTRAINT = 'factura_cargada_persona_del_contexto';
   END IF;
-  SELECT c.clase, c.estado, c.origen_tipo, c.total, c.receptor_parte_id, c.creado_por INTO v_factura
+  SELECT c.clase, c.estado, c.origen_tipo, c.total, c.moneda, c.receptor_parte_id, c.creado_por INTO v_factura
     FROM public.comprobante c WHERE c.id = NEW.comprobante_id AND c.empresa_id = NEW.empresa_id;
-  IF NOT FOUND OR v_factura.clase <> 'FACTURA' THEN
+  IF NOT FOUND OR v_factura.clase IS DISTINCT FROM 'FACTURA' THEN
     RAISE EXCEPTION 'solo una factura se carga a la cuenta del cliente'
       USING ERRCODE = '23514', CONSTRAINT = 'factura_cargada_solo_facturas';
   END IF;
-  IF NEW.cargada_por <> v_factura.creado_por THEN
+  IF NEW.cargada_por IS DISTINCT FROM v_factura.creado_por THEN
     RAISE EXCEPTION 'la factura la carga a la cuenta quien la emitió'
       USING ERRCODE = '23514', CONSTRAINT = 'factura_cargada_emisor';
   END IF;
@@ -110,15 +110,15 @@ BEGIN
     END IF;
     RETURN NEW;
   END IF;
-  IF v_factura.estado <> 'AUTORIZADO' OR v_factura.origen_tipo <> 'MANUAL' OR v_factura.receptor_parte_id IS NULL OR v_factura.total <> NEW.importe THEN
-    RAISE EXCEPTION 'la factura cargada tiene que estar autorizada, ser emitida a mano, tener cliente y cargarse por su total'
+  IF v_factura.moneda IS DISTINCT FROM 'ARS' OR v_factura.estado IS DISTINCT FROM 'AUTORIZADO' OR v_factura.origen_tipo IS DISTINCT FROM 'MANUAL' OR v_factura.receptor_parte_id IS NULL OR v_factura.total IS DISTINCT FROM NEW.importe THEN
+    RAISE EXCEPTION 'la factura cargada tiene que estar en pesos, autorizada, ser emitida a mano, tener cliente y cargarse por su total'
       USING ERRCODE = '23514', CONSTRAINT = 'factura_cargada_factura_valida';
   END IF;
   SELECT a.sentido, a.clase, a.naturaleza, a.importe, a.parte_id, a.origen_tipo, a.origen_id, a.origen_orden, a.registrado_por INTO v_asiento
     FROM public.asiento_de_saldo a WHERE a.empresa_id = NEW.empresa_id AND a.id = NEW.asiento_id;
-  IF NOT FOUND OR v_asiento.sentido <> 'A_COBRAR' OR v_asiento.clase <> 'CARGO_DE_FACTURA_A_CUENTA' OR v_asiento.naturaleza <> 'ORIGINAL'
-     OR v_asiento.importe <> NEW.importe OR v_asiento.parte_id <> v_factura.receptor_parte_id OR v_asiento.registrado_por <> NEW.cargada_por
-     OR v_asiento.origen_tipo <> 'fiscal.comprobante' OR v_asiento.origen_id <> NEW.comprobante_id OR v_asiento.origen_orden <> 1 THEN
+  IF NOT FOUND OR v_asiento.sentido IS DISTINCT FROM 'A_COBRAR' OR v_asiento.clase IS DISTINCT FROM 'CARGO_DE_FACTURA_A_CUENTA' OR v_asiento.naturaleza IS DISTINCT FROM 'ORIGINAL'
+     OR v_asiento.importe IS DISTINCT FROM NEW.importe OR v_asiento.parte_id IS DISTINCT FROM v_factura.receptor_parte_id OR v_asiento.registrado_por IS DISTINCT FROM NEW.cargada_por
+     OR v_asiento.origen_tipo IS DISTINCT FROM 'fiscal.comprobante' OR v_asiento.origen_id IS DISTINCT FROM NEW.comprobante_id OR v_asiento.origen_orden IS DISTINCT FROM 1 THEN
     RAISE EXCEPTION 'el asiento de la marca tiene que ser el cargo de ESA factura, a su cliente y por su total'
       USING ERRCODE = '23514', CONSTRAINT = 'factura_cargada_asiento_valido';
   END IF;

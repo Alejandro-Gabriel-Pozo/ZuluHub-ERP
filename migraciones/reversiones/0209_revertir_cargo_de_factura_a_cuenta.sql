@@ -1,4 +1,4 @@
--- 0209_revertir_cargo_de_factura_a_cuenta: deja la base como estaba con 0206. FRENA (55000) si hay filas en `factura_cargada_a_cuenta` o asientos de la clase `CARGO_DE_FACTURA_A_CUENTA`: son registros de lo que se asentó en
+-- 0209_revertir_cargo_de_factura_a_cuenta: deja la base como estaba con 0208. FRENA (55000) si hay filas en `factura_cargada_a_cuenta` o asientos de la clase `CARGO_DE_FACTURA_A_CUENTA`: son registros de lo que se asentó en
 -- la cuenta de un cliente, y no se descartan sin decisión del dueño (avisarle antes de correrla). Con datos, revertir es DESTRUCTIVO y no se hace.
 -- Se corre a mano, revisado, en UNA sola transacción y con el dueño de la base (evade RLS: sin eso el conteo no vería las filas de las empresas). El ejecutor de migraciones no la aplica.
 -- Repetirla con la migración ya revertida avisa (55000) y no cambia nada.
