@@ -10,6 +10,7 @@ import {
   registrarAsientoEnTx,
 } from "../../src/modulos/saldos_de_partes/publico";
 import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
+import { ok } from "../../src/primitivas/resultado/resultado";
 import { ARS } from "../../src/primitivas/dinero/moneda";
 import type { Transacciones } from "../../src/puertos/transacciones";
 import { cuitUnico, sufijoUnico } from "./unicos";
@@ -435,8 +436,8 @@ describe.skipIf(base === null)("cuenta corriente: compensar las cuentas de una p
     const p = await parte();
     const cobrar = await cargo(p, "A_COBRAR", "100.00");
     const pagar = await cargo(p, "A_PAGAR", "100.00");
-    const r = await m.entorno.ejecutar({ contexto: e.gerente }, (tx) =>
-      (tx as unknown as TxDeApp).compensaciones.insertar({
+    const r = await m.entorno.ejecutar({ contexto: e.gerente }, async (tx) => {
+      await (tx as unknown as TxDeApp).compensaciones.insertar({
         empresa: e.gerente.empresaId,
         clave: randomUUID(),
         parteId: p,
@@ -447,8 +448,9 @@ describe.skipIf(base === null)("cuenta corriente: compensar las cuentas de una p
         asientoAPagarId: pagar,
         registradaPor: e.gerente.personaId as never,
         registradaEn: e.gerente.ahora,
-      }),
-    );
+      });
+      return ok(null);
+    });
     expect(r.ok).toBe(false);
     expect(JSON.stringify(r)).toContain("compensacion_asiento_valido");
   });
