@@ -37,4 +37,12 @@ export interface TrabajosReencolables extends Trabajos {
    * un trabajo `FALLIDO` (queda `YA_ENCOLADO` y nunca corre) o que duplique uno vivo.
    */
   conPrefijo(empresaId: EmpresaId, prefijo: string): Promise<readonly TrabajoEncolado[]>;
+  /**
+   * Cuántos trabajos `FALLIDO` de ese tipo tiene la empresa y, de ellos, cuántos terminaron porque quien los emitió ya no tiene acceso (`ACTOR_SIN_ACCESO`). Solo números: ni el error completo ni los
+   * datos del trabajo. Sirve a quien necesita que un trabajo que no se pudo hacer no pase inadvertido (cargar facturas y aplicar notas de crédito a la cuenta del cliente).
+   */
+  contarFallidos(
+    empresaId: EmpresaId,
+    tipo: string,
+  ): Promise<Readonly<{ total: number; sinAcceso: number }>>;
 }
