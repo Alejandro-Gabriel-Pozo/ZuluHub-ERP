@@ -202,7 +202,9 @@ describe("el webhook del correo recibido", () => {
     const infinito = new ReadableStream<Uint8Array>({
       pull(controlador) {
         leidos += 1;
-        controlador.enqueue(new Uint8Array(256 * 1024));
+        // Finita a propósito: si un mutante le quita el tope a la lectura, la prueba termina (y falla) en vez de acumular sin fin y agotar la memoria.
+        if (leidos > 8) controlador.close();
+        else controlador.enqueue(new Uint8Array(256 * 1024));
       },
     });
     const sinLargo = new Request("https://app.ejemplo.test/api/correo/recibido", {
