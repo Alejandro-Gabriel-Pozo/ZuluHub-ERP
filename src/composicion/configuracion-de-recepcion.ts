@@ -51,12 +51,12 @@ export function leerConfiguracionDeRecepcion(entorno: Entorno): ConfiguracionDeR
     );
   const clave = entorno.PEDERNAL_RESEND_API_KEY?.trim() ?? "";
   if (clave === "") problemas.push("PEDERNAL_RESEND_API_KEY falta");
-  if (problemas.length > 0 || dominio === null) {
+  if (problemas.length > 0) {
     throw new ErrorDeConfiguracion(
       `configuración de recepción de correo incompleta: ${problemas.join("; ")}`,
     );
   }
-  return { secretoDelWebhook: secreto, dominioDeRespuestas: dominio, claveDeApi: clave };
+  return { secretoDelWebhook: secreto, dominioDeRespuestas: dominio as string, claveDeApi: clave };
 }
 
 /** El identificador del servidor receptor, o `null` si falta o no sirve (nunca lanza: sin él nada se marca confiable). */

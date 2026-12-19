@@ -10,7 +10,7 @@ import type {
   CorreoRecibido,
   ErrorDeLaRecepcion,
   ResultadoDeLaRecepcion,
-} from "./respuestas-de-pedidos";
+} from "./tipos-de-la-recepcion-de-correo";
 
 /**
  * EL WEBHOOK DE LAS RESPUESTAS POR CORREO (tramo 4, C4): `POST /api/correo/recibido`. Lo llama Resend, sin sesión y desde cualquier lugar de Internet: la ÚNICA garantía de que el pedido es de Resend es la firma (C1). El orden es de lo más barato a lo más caro, y nada
@@ -56,7 +56,7 @@ const aceptado = (): Response => respuesta(200, '{"ok":true}');
 
 /** El cuerpo como texto, o `null` si pasa el tope (se corta la lectura: no se sigue acumulando). */
 async function leerElCuerpoConTope(pedido: Request): Promise<string | null> {
-  const declarado = Number(pedido.headers.get("content-length") ?? "0");
+  const declarado = Number(pedido.headers.get("content-length"));
   if (declarado > TOPE_DEL_PEDIDO_EN_BYTES) return null;
   if (pedido.body === null) return "";
   const lector = pedido.body.getReader() as ReadableStreamDefaultReader<Uint8Array>;
@@ -80,10 +80,11 @@ function emailIdDelEvento(cuerpo: string): Readonly<{ emailId: string }> | "OTRO
   let evento: unknown;
   try {
     evento = JSON.parse(cuerpo);
+    // Stryker disable next-line BlockStatement: sin este retorno el valor queda `undefined` y la desestructuración siguiente lo trata igual que un `null` (equivalente).
   } catch {
     return null;
   }
-  if (typeof evento !== "object" || evento === null) return null;
+  if (evento === null || evento === undefined) return null;
   const { type, data } = evento as { type?: unknown; data?: unknown };
   if (type !== TIPO_DE_EVENTO_RECIBIDO) return "OTRO_EVENTO";
   if (typeof data !== "object" || data === null) return null;

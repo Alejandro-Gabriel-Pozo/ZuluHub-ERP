@@ -23,6 +23,19 @@ const mensajeDe = (entorno: Record<string, string | undefined>): string => {
 };
 
 describe("la configuración de la recepción de correo", () => {
+  it("los nombres de las variables son exactamente los que carga el dueño", () => {
+    expect(PEDERNAL_RESEND_WEBHOOK_SECRET).toBe("PEDERNAL_RESEND_WEBHOOK_SECRET");
+    expect(PEDERNAL_DOMINIO_DE_RESPUESTAS).toBe("PEDERNAL_DOMINIO_DE_RESPUESTAS");
+    expect(PEDERNAL_SERVIDOR_DE_AUTENTICACION).toBe("PEDERNAL_SERVIDOR_DE_AUTENTICACION");
+  });
+  it("el mensaje junta cada problema con «; » y un dominio en blanco es «falta», no «inválida»", () => {
+    expect(mensajeDe({})).toBe(
+      "configuración de recepción de correo incompleta: PEDERNAL_RESEND_WEBHOOK_SECRET falta; PEDERNAL_DOMINIO_DE_RESPUESTAS falta; PEDERNAL_RESEND_API_KEY falta",
+    );
+    const enBlanco = mensajeDe({ ...BUENA, PEDERNAL_DOMINIO_DE_RESPUESTAS: "   " });
+    expect(enBlanco).toContain("PEDERNAL_DOMINIO_DE_RESPUESTAS falta");
+    expect(enBlanco).not.toContain("inválida");
+  });
   it("lee las tres variables y deja el dominio en minúsculas", () => {
     expect(leerConfiguracionDeRecepcion(BUENA)).toEqual({
       secretoDelWebhook: "secreto-de-prueba",

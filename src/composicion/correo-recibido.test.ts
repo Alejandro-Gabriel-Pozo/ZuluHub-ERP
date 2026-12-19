@@ -48,6 +48,7 @@ function armar(
     servidor: string | null;
     lanzar: boolean;
     registrarLanza: boolean;
+    sinAzar: boolean;
   }> = {},
 ): { estado: Estado; dependencias: DependenciasDelCorreoRecibido } {
   const estado: Estado = { registros: [], lecturas: [], recibidos: [] };
@@ -72,7 +73,7 @@ function armar(
       if (cambios.registrarLanza === true) throw new Error("el registro falló");
       estado.registros.push(detalle);
     },
-    azar: () => new Uint8Array([1, 2, 3, 4]),
+    ...(cambios.sinAzar === true ? {} : { azar: () => new Uint8Array([1, 2, 3, 4]) }),
   };
   return { estado, dependencias };
 }
@@ -311,5 +312,127 @@ describe("el webhook del correo recibido", () => {
   it("un registro que falla no cambia la respuesta", async () => {
     const { dependencias } = armar({ lectura: err("NO_DISPONIBLE"), registrarLanza: true });
     expect((await atenderCorreoRecibido(pedidoFirmado(), dependencias)).status).toBe(503);
+  });
+  it("las respuestas de error van sin cuerpo y sin tipo de contenido; la aceptada lleva su cuerpo fijo en JSON", async () => {
+    const { dependencias } = armar();
+    const sinFirma = await atenderCorreoRecibido(
+      new Request("https://app.ejemplo.test/api/correo/recibido", { method: "POST", body: EVENTO }),
+      dependencias,
+    );
+    expect(sinFirma.status).toBe(401);
+    expect(sinFirma.headers.get("content-type")).toBeNull();
+    expect(sinFirma.headers.get("cache-control")).toBe("private, no-store");
+    const grande = await atenderCorreoRecibido(
+      new Request("https://app.ejemplo.test/api/correo/recibido", {
+        method: "POST",
+        headers: { "content-length": String(TOPE_DEL_PEDIDO_EN_BYTES + 1) },
+        body: "{}",
+      }),
+      dependencias,
+    );
+    expect(grande.headers.get("content-type")).toBeNull();
+    expect(grande.headers.get("x-robots-tag")).toBe("noindex");
+  });
+
+  it("un Content-Length justo en el tope no es 413; sin cuerpo y sin firma es 401 (no un error)", async () => {
+    const { dependencias } = armar();
+    const justo = await atenderCorreoRecibido(
+      new Request("https://app.ejemplo.test/api/correo/recibido", {
+        method: "POST",
+        headers: { "content-length": String(TOPE_DEL_PEDIDO_EN_BYTES) },
+        body: "{}",
+      }),
+      dependencias,
+    );
+    expect(justo.status).toBe(401);
+    const sinCuerpo = await atenderCorreoRecibido(
+      new Request("https://app.ejemplo.test/api/correo/recibido", { method: "POST" }),
+      dependencias,
+    );
+    expect(sinCuerpo.status).toBe(401);
+  });
+
+  it("un pedido SIN cuerpo pero con la firma del texto vacío se lee como vacío (no se entiende y se ignora: 200)", async () => {
+    const { estado, dependencias } = armar();
+    const r = await atenderCorreoRecibido(
+      new Request("https://app.ejemplo.test/api/correo/recibido", {
+        method: "POST",
+        headers: {
+          "svix-id": "msg_prueba",
+          "svix-timestamp": SEGUNDOS,
+          "svix-signature": firmar(""),
+        },
+      }),
+      dependencias,
+    );
+    expect(r.status).toBe(200);
+    expect(estado.lecturas).toEqual([]);
+  });
+
+  it("una lectura del cuerpo que se corta es 413 y no llega a la firma ni a la base", async () => {
+    const { estado, dependencias } = armar();
+    const roto = new ReadableStream<Uint8Array>({
+      start(controlador) {
+        controlador.error(new Error("corte"));
+      },
+    });
+    const r = await atenderCorreoRecibido(
+      new Request("https://app.ejemplo.test/api/correo/recibido", {
+        method: "POST",
+        body: roto,
+        duplex: "half",
+      }),
+      dependencias,
+    );
+    expect(r.status).toBe(413);
+    expect(estado.lecturas).toEqual([]);
+  });
+
+  it("el registro dice qué pasó, con código y sin el contenido: sin secreto, secreto mal formado, evento ilegible, correo no disponible y base caída", async () => {
+    const sinSecreto = armar({
+      secreto: () => {
+        throw new TypeError("falta");
+      },
+    });
+    await atenderCorreoRecibido(pedidoFirmado(), sinSecreto.dependencias);
+    expect(sinSecreto.estado.registros).toEqual([
+      "[correo-recibido] sin secreto utilizable (TypeError)",
+    ]);
+    const sinNombre = armar({
+      secreto: () => {
+        throw "texto lanzado";
+      },
+    });
+    await atenderCorreoRecibido(pedidoFirmado(), sinNombre.dependencias);
+    expect(sinNombre.estado.registros).toEqual([
+      "[correo-recibido] sin secreto utilizable (falla)",
+    ]);
+    const malo = armar({ secreto: () => "sin-prefijo" });
+    await atenderCorreoRecibido(pedidoFirmado(), malo.dependencias);
+    expect(malo.estado.registros).toEqual([
+      "[correo-recibido] el secreto del webhook no tiene la forma esperada",
+    ]);
+    const ilegible = armar();
+    await atenderCorreoRecibido(pedidoFirmado("no es json"), ilegible.dependencias);
+    expect(ilegible.estado.registros).toEqual([
+      "[correo-recibido] evento firmado que no se entiende: se ignora",
+    ]);
+    const noDisponible = armar({ lectura: err("NO_DISPONIBLE") });
+    await atenderCorreoRecibido(pedidoFirmado(), noDisponible.dependencias);
+    expect(noDisponible.estado.registros).toEqual([
+      `[correo-recibido] no se pudo leer el correo ${ID_DEL_CORREO}: se reintenta`,
+    ]);
+    const caida = armar({ recepcion: err("BASE_NO_DISPONIBLE") });
+    await atenderCorreoRecibido(pedidoFirmado(), caida.dependencias);
+    expect(caida.estado.registros).toEqual([
+      `[correo-recibido] la base no estaba disponible para ${ID_DEL_CORREO}: se reintenta`,
+    ]);
+  });
+
+  it("sin azar inyectado la referencia sale igual con la forma PD-…", async () => {
+    const { dependencias } = armar({ lanzar: true, sinAzar: true });
+    const r = await atenderCorreoRecibido(pedidoFirmado(), dependencias);
+    expect(r.status).toBe(500);
+    expect(((await r.json()) as { referencia: string }).referencia).toMatch(/^PD-/);
   });
 });
