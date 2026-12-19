@@ -201,6 +201,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0206_respuestas_de_pedidos.sql",
         "0207_cierre_de_pedido.sql",
         "0208_autenticidad_de_respuestas.sql",
+        "0209_cargo_de_factura_a_cuenta.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -383,6 +384,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0206_respuestas_de_pedidos.sql",
           "0207_cierre_de_pedido.sql",
           "0208_autenticidad_de_respuestas.sql",
+          "0209_cargo_de_factura_a_cuenta.sql",
         ],
       });
     } finally {
@@ -672,6 +674,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0206_respuestas_de_pedidos.sql",
         "0207_cierre_de_pedido.sql",
         "0208_autenticidad_de_respuestas.sql",
+        "0209_cargo_de_factura_a_cuenta.sql",
       ]);
     } finally {
       await aparte.destruir();

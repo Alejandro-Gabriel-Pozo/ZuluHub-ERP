@@ -497,7 +497,7 @@ describe("migración 0106: cuenta del cliente", () => {
   });
 
   describe("siembra de las clases A_COBRAR", () => {
-    it("las tres clases existen con el signo y los indicadores del brief; las demás no (salvo las dos que suma 0182 y la que suma 0198)", async () => {
+    it("las tres clases existen con el signo y los indicadores del brief; las demás no (salvo las dos que suma 0182, la que suma 0198 y la que suma 0209)", async () => {
       if (base === null) return;
       const r = await dueno.query<{
         clase: string;
@@ -509,6 +509,13 @@ describe("migración 0106: cuenta del cliente", () => {
       );
       expect(r.rows).toEqual([
         { clase: "AJUSTE_DE_SALDO", signo: "±", exige_detalle: true, admite_vencimiento: false },
+        // 0209 (A) siembra el cargo de la factura emitida a mano; la prueba `cuenta-corriente-factura-cargada.test.ts`.
+        {
+          clase: "CARGO_DE_FACTURA_A_CUENTA",
+          signo: "+",
+          exige_detalle: false,
+          admite_vencimiento: true,
+        },
         {
           clase: "CARGO_DE_VENTA_A_CUENTA",
           signo: "+",
