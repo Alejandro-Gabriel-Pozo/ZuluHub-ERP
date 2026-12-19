@@ -18,6 +18,8 @@ export type NotaAplicadaNueva = Readonly<{
   resultado: "APLICADA" | "SIN_EFECTO";
   motivoSinEfecto: MotivoSinEfecto | null;
   ticketId: string | null;
+  /** La factura cargada a cuenta que corrige la nota (0210); `null` si cita un ticket o no tiene efecto. */
+  facturaId: string | null;
   asignado: Importe;
   imputado: Importe;
   excedente: Importe;
@@ -45,6 +47,8 @@ export interface RepositorioDeNotasAplicadas {
   yaMarcadas(empresa: EmpresaId, comprobanteIds: readonly string[]): Promise<ReadonlySet<string>>;
   /** Σ de lo asignado a la cuenta del cliente por las notas APLICADAS de ese ticket (cero si ninguna). */
   asignadoDelTicket(empresa: EmpresaId, ticketId: string): Promise<Importe>;
+  /** Σ de lo asignado a la cuenta del cliente por las notas APLICADAS de esa factura cargada (cero si ninguna). */
+  asignadoDeLaFactura(empresa: EmpresaId, facturaId: string): Promise<Importe>;
   insertar(nueva: NotaAplicadaNueva): Promise<void>;
 }
 
@@ -99,6 +103,18 @@ export function crearRepositorioDeNotasAplicadas(
       return importeDesdeTexto(ARS, f.total);
     },
 
+    async asignadoDeLaFactura(empresa, facturaId) {
+      if (!esUuidCanonico(facturaId)) return importeDesdeTexto(ARS, "0.00");
+      const f = await db
+        .selectFrom("nota_de_credito_aplicada_a_cuenta")
+        .select(sql<string>`coalesce(sum(asignado), 0)::text`.as("total"))
+        .where("empresa_id", "=", empresa)
+        .where("factura_id", "=", facturaId)
+        .where("resultado", "=", "APLICADA")
+        .executeTakeFirstOrThrow();
+      return importeDesdeTexto(ARS, f.total);
+    },
+
     async insertar(nueva) {
       await db
         .insertInto("nota_de_credito_aplicada_a_cuenta")
@@ -108,6 +124,7 @@ export function crearRepositorioDeNotasAplicadas(
           resultado: nueva.resultado,
           motivo_sin_efecto: nueva.motivoSinEfecto,
           ticket_id: nueva.ticketId,
+          factura_id: nueva.facturaId,
           asignado: importeATexto(nueva.asignado),
           imputado: importeATexto(nueva.imputado),
           excedente: importeATexto(nueva.excedente),

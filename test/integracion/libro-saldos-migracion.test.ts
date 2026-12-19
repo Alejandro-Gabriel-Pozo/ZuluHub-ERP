@@ -28,6 +28,8 @@ const MIGRACION = "0092_libro_de_saldos.sql";
 const REVERSION = "reversiones/0092_revertir_libro_de_saldos.sql";
 const REVERSION_0199_QUE_CUELGA_DEL_LIBRO =
   "reversiones/0199_revertir_nota_de_credito_aplicada_a_cuenta.sql";
+const REVERSION_0210_QUE_CUELGA_DEL_LIBRO =
+  "reversiones/0210_revertir_nota_de_credito_sobre_factura_cargada.sql";
 const REVERSION_0209_QUE_CUELGA_DEL_LIBRO =
   "reversiones/0209_revertir_cargo_de_factura_a_cuenta.sql";
 const AHORA = "2026-11-09T22:00:00Z";
@@ -1435,7 +1437,9 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             // 0208 (autenticidad de las respuestas) cuelga de 0206.
             f !== "0208_autenticidad_de_respuestas.sql" &&
             // 0209 (factura cargada a la cuenta) cuelga del libro (asiento_de_saldo) y de los comprobantes.
-            f !== "0209_cargo_de_factura_a_cuenta.sql"
+            f !== "0209_cargo_de_factura_a_cuenta.sql" &&
+            // 0210 (nota de crédito sobre factura cargada) cuelga de 0199 y de 0209.
+            f !== "0210_nota_de_credito_sobre_factura_cargada.sql"
           )
             await cp(join(CARPETA_DE_MIGRACIONES, f), join(carpeta, f));
         }
@@ -1546,6 +1550,12 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
         };
         const original = await esquema();
         expect(await hay()).toBe(true);
+        // 0210 (nota sobre factura cargada) cuelga de 0199 y 0209: se revierte antes que ellas, sin filas no frena.
+        const reversionDe0210 = await readFile(
+          join(CARPETA_DE_MIGRACIONES, REVERSION_0210_QUE_CUELGA_DEL_LIBRO),
+          "utf8",
+        );
+        expect(await correr(reversionDe0210)).toBeNull();
         // 0199 (nota de crédito aplicada a la cuenta) tiene FK al libro: se revierte primero (sin filas, no frena); 0092 no se toca.
         const reversionDe0199 = await readFile(
           join(CARPETA_DE_MIGRACIONES, REVERSION_0199_QUE_CUELGA_DEL_LIBRO),

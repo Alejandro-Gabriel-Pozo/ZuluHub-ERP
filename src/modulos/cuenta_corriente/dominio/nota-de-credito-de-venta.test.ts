@@ -7,6 +7,7 @@ import {
   claveDeLaNotaImputada,
   claveDelExcedenteDeLaNota,
   asignableALaCuenta,
+  asignableALaFactura,
   repartirLaNotaDeCredito,
 } from "./nota-de-credito-de-venta";
 
@@ -112,5 +113,27 @@ describe("asignableALaCuenta", () => {
   it("nunca devuelve un importe negativo (datos que ya se pasaron)", () => {
     expect(asignable("100.00", "500.00", "0.00", "50.00", "80.00")).toBe("0.00");
     expect(asignable("100.00", "500.00", "600.00", "900.00", "0.00")).toBe("0.00");
+  });
+});
+
+describe("asignableALaFactura", () => {
+  const asignableF = (nota: string, cargo: string, yaAsignado: string): string =>
+    importeATexto(
+      asignableALaFactura({
+        nota: ars(nota),
+        importeDelCargo: ars(cargo),
+        yaAsignadoDeLaFactura: ars(yaAsignado),
+      }),
+    );
+  it("una nota menor que lo que queda por asignar se asigna entera", () => {
+    expect(asignableF("300.00", "1000.00", "0.00")).toBe("300.00");
+    expect(asignableF("300.00", "1000.00", "500.00")).toBe("300.00");
+  });
+  it("nunca se asigna más que el total de la factura entre todas las notas", () => {
+    expect(asignableF("300.00", "1000.00", "800.00")).toBe("200.00");
+    expect(asignableF("300.00", "1000.00", "1000.00")).toBe("0.00");
+  });
+  it("nunca devuelve un importe negativo (datos que ya se pasaron)", () => {
+    expect(asignableF("100.00", "500.00", "600.00")).toBe("0.00");
   });
 });

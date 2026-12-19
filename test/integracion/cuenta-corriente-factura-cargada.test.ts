@@ -580,6 +580,20 @@ describe.skipIf(base === null)("cuenta corriente: la factura cargada a la cuenta
           ).rowCount === 1,
         ];
         expect(await hay()).toEqual([true, true]);
+        // 0210 (nota sobre factura cargada) depende de 0209: con ella aplicada, 0209 no se revierte.
+        expect(await correr(c, texto)).toMatch(/0210 .* revertila primero/);
+        expect(
+          await correr(
+            c,
+            await readFile(
+              join(
+                import.meta.dirname,
+                "../../migraciones/reversiones/0210_revertir_nota_de_credito_sobre_factura_cargada.sql",
+              ),
+              "utf8",
+            ),
+          ),
+        ).toBeNull();
         expect(await correr(c, texto)).toBeNull();
         expect(await hay()).toEqual([false, false]);
         expect(

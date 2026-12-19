@@ -35,6 +35,8 @@ export type FacturaParaCargar = Readonly<{
   fecha: FechaCivil;
   /** El vencimiento de pago impreso, si lo tiene (servicios). */
   vencimientoDePago: FechaCivil | null;
+  /** Cuándo se creó (el barrido mira desde el corte por este instante). */
+  creadoEn: Date;
 }>;
 
 /** Una factura AUTORIZADA de la página del barrido, con el cursor para pedir la siguiente. */
@@ -85,6 +87,7 @@ export function crearLecturasDeFacturasParaCargar(
           "receptor_parte_id",
           "creado_por",
           "sucursal_id",
+          "creado_en",
           // `to_char`: `pg` devolvería un `date` como un `Date` a la medianoche local.
           sql<string>`to_char(coalesce(fecha_emision, (creado_en at time zone 'America/Argentina/Buenos_Aires')::date), 'YYYY-MM-DD')`.as(
             "fecha",
@@ -108,6 +111,7 @@ export function crearLecturasDeFacturasParaCargar(
         sucursalId: f.sucursal_id === null ? null : sucursalId(f.sucursal_id),
         fecha: fechaDeLaBase(f.fecha),
         vencimientoDePago: f.vencimiento === null ? null : fechaDeLaBase(f.vencimiento),
+        creadoEn: f.creado_en,
       };
     },
 

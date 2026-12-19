@@ -30,6 +30,8 @@ export type CuentaDelClienteDb = {
     resultado: "APLICADA" | "SIN_EFECTO";
     motivo_sin_efecto: string | null;
     ticket_id: string | null;
+    /** 0210 (B): la factura cargada a cuenta que corrige la nota, si no es de un ticket. */
+    factura_id: string | null;
     asignado: string;
     imputado: string;
     excedente: string;

@@ -79,3 +79,16 @@ export function asignableALaCuenta(
   if (hastaLoAcreditado.unidades < asignable.unidades) asignable = hastaLoAcreditado;
   return asignable.unidades < 0n ? cero : asignable;
 }
+
+/**
+ * Cuánto de la nota se asigna a la CUENTA del cliente cuando corrige una FACTURA emitida a mano y cargada a cuenta (B; DEC-CCL-022): lo menor entre el importe de la nota y lo que la factura cargó menos lo que otras
+ * notas ya le asignaron. Toda la factura está en la cuenta (no hay «otros medios» como en un ticket), así que las notas de una factura nunca asignan más que su total. Nunca negativo. Importes exactos, misma moneda.
+ * Chequeo: `nota-de-credito-de-venta.test.ts`.
+ */
+export function asignableALaFactura(
+  d: Readonly<{ nota: Importe; importeDelCargo: Importe; yaAsignadoDeLaFactura: Importe }>,
+): Importe {
+  const hastaElCargo = restar(d.importeDelCargo, d.yaAsignadoDeLaFactura);
+  const asignable = hastaElCargo.unidades < d.nota.unidades ? hastaElCargo : d.nota;
+  return asignable.unidades < 0n ? importeCero(d.nota.moneda) : asignable;
+}
