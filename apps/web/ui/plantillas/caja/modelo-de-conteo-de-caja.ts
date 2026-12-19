@@ -11,7 +11,7 @@ import { formatearCantidad, formatearImporte } from "../../patrones/formato-fisc
 import {
   diferenciaDe,
   sumaDeImportes,
-  importeParaMostrar,
+  importeDeLaCajaParaMostrar,
   rotuloDeLaCuenta,
   rotuloDelMedio,
   tonoDeLaDiferencia,
@@ -111,7 +111,7 @@ export function vistaDelConteo(c: ConteoDeLaCaja): VistaDelConteo {
         titulo: rotuloDelMedio(l.medioTipo, l.medioNombre),
         cuenta: rotuloDeLaCuenta(l.medioTipo, l.cuentaNombre),
         esperado: l.esperado.monto,
-        esperadoParaMostrar: importeParaMostrar(l.esperado),
+        esperadoParaMostrar: importeDeLaCajaParaMostrar(l.esperado),
       })),
   };
 }
