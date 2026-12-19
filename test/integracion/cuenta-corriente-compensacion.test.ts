@@ -77,6 +77,7 @@ describe.skipIf(base === null)("cuenta corriente: compensar las cuentas de una p
     lado: "A_COBRAR" | "A_PAGAR",
     importe: string,
     de: EscenarioDeVentas = e,
+    sucursal: string = de.sucursal,
   ): Promise<string> => {
     const r = await m.entorno.ejecutar({ contexto: de.gerente }, async (tx) =>
       registrarAsientoEnTx(tx as unknown as TxDeApp, de.gerente, {
@@ -88,7 +89,7 @@ describe.skipIf(base === null)("cuenta corriente: compensar las cuentas de una p
         venceEl: null,
         clave: randomUUID(),
         hechoEn: de.gerente.ahora,
-        distribucion: [{ centroDeCosto: de.sucursal, importe: ars(importe) }],
+        distribucion: [{ centroDeCosto: sucursal, importe: ars(importe) }],
       }),
     );
     if (!r.ok) throw new Error(`no se pudo cargar: ${JSON.stringify(r.error)}`);
@@ -363,6 +364,62 @@ describe.skipIf(base === null)("cuenta corriente: compensar las cuentas de una p
       ),
     ).toBe("COMPENSACION_NO_ENCONTRADA");
     expect(resultado(await casos.anularCompensacion(e.operador, entrada))).toBe("SIN_PERMISO");
+  });
+
+  it("ANULAR respeta el alcance de sucursal: con alcance parcial se rechaza sin dejar nada a medias; con alcance completo, anula", async () => {
+    // Un actor con alcance PARCIAL: las mismas transacciones, pero `sucursalesDelActor` dice que solo opera en la sucursal principal (la base no tiene hoy un rol que compense y no opere en todas).
+    const solo = [e.sucursal];
+    const conAlcanceParcial = crearCompensacion({
+      transacciones: {
+        ejecutar: (configuracion: never, trabajo: (tx: TxDeApp) => never) =>
+          m.entorno.ejecutar(configuracion, (tx) =>
+            trabajo({
+              ...(tx as unknown as TxDeApp),
+              autorizacion: {
+                ...(tx as unknown as TxDeApp).autorizacion,
+                sucursalesDelActor: () => Promise.resolve(solo),
+              },
+            }),
+          ),
+      } as unknown as Transacciones<TxDeApp>,
+      reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+    });
+    const p = await parte();
+    const cobrar = await cargo(p, "A_COBRAR", "500.00");
+    const pagar = await cargo(p, "A_PAGAR", "500.00", e, e.otraSucursal);
+    const clave = randomUUID();
+    expect(
+      resultado(await compensar(pedido(p, [[cobrar, "500.00"]], [[pagar, "500.00"]], { clave }))),
+    ).toBe("ok");
+    // Compensar ya lo exigía: con ese alcance no se ve la otra sucursal.
+    expect(
+      resultado(
+        await conAlcanceParcial.compensarCuentas(
+          e.gerente,
+          pedido(p, [[cobrar, "100.00"]], [[pagar, "100.00"]]),
+        ),
+      ),
+    ).toBe("SUCURSAL_FUERA_DE_ALCANCE");
+    const entrada = {
+      claveDeIdempotencia: randomUUID(),
+      compensacionId: clave,
+      motivo: "Se anula",
+    };
+    expect(resultado(await conAlcanceParcial.anularCompensacion(e.gerente, entrada))).toBe(
+      "SUCURSAL_FUERA_DE_ALCANCE",
+    );
+    expect(await pendiente(cobrar)).toBe("0.00");
+    expect(await pendiente(pagar)).toBe("0.00");
+    expect(
+      await contar(
+        "asiento_de_saldo",
+        e,
+        `clase = 'COMPENSACION' and parte_id = '${p}' and anula_a is not null`,
+      ),
+    ).toBe(0);
+    expect(resultado(await casos.anularCompensacion(e.gerente, entrada))).toBe("ok");
+    expect(await pendiente(cobrar)).toBe("500.00");
+    expect(await pendiente(pagar)).toBe("500.00");
   });
 
   it("después de anular, las mismas facturas se pueden volver a compensar (con otra clave)", async () => {

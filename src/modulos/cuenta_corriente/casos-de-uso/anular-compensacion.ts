@@ -1,7 +1,8 @@
+import { exigirSucursal, type ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
-import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
+import { esUuidCanonico, sucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
@@ -35,6 +36,7 @@ export type SalidaDeAnularCompensacion = Readonly<{ yaExistia: boolean }>;
 
 type ErrorPropio =
   | ErrorDelLibro
+  | ErrorDeAlcance
   | "CLAVE_DE_IDEMPOTENCIA_INVALIDA"
   | "COMPENSACION_NO_ENCONTRADA"
   | "MOTIVO_INVALIDO";
@@ -43,7 +45,7 @@ export type ErrorAlAnularCompensacion =
   ErrorPropio | MotivoDeRechazo | EmpresaNoOpera | ErrorDePersistencia;
 
 /**
- * Anular una compensación (C; DEC-CCL-023): en UNA transacción serializable, el espejo de sus DOS asientos (que deshace las imputaciones: las facturas de los dos lados vuelven a estar abiertas por lo
+ * Anular una compensación (C; DEC-CCL-023): en UNA transacción serializable, con el MISMO alcance de sucursal que al compensar, el espejo de sus DOS asientos (que deshace las imputaciones: las facturas de los dos lados vuelven a estar abiertas por lo
  * compensado). Nada se borra. Exige `cuenta_corriente.compensar` y motivo (que queda en la auditoría). La base impone que se anule ENTERA (los dos lados o ninguno) y que una factura compensada no se anule antes
  * que su compensación. Idempotente por la clave: repetir devuelve `yaExistia`; otra clave sobre una ya anulada dice `ASIENTO_YA_ANULADO`.
  */
@@ -81,6 +83,19 @@ export function armarAnularCompensacion<Tx extends TxDeCompensacion>(
                 entrada.compensacionId,
               );
               if (compensacion === null) return err("COMPENSACION_NO_ENCONTRADA");
+
+              // Mismo alcance que al compensar: quien anula tiene que poder operar en TODAS las sucursales que la compensación tocó (sus dos asientos llevan los centros de costo de las facturas).
+              const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+              for (const asientoId of [
+                compensacion.asientoACobrarId,
+                compensacion.asientoAPagarId,
+              ]) {
+                for (const r of await tx.asientos.distribucionDe(contexto.empresaId, asientoId)) {
+                  if (r.centroDeCosto === null) continue;
+                  const dentro = exigirSucursal(alcance, sucursalId(r.centroDeCosto));
+                  if (!dentro.ok) return dentro;
+                }
+              }
 
               // Los dos espejos, siempre en el mismo orden (A_COBRAR y después A_PAGAR); sus claves salen de la clave de la anulación.
               let yaExistia = true;
