@@ -16,6 +16,11 @@ import type {
   ResultadoDeLaRecepcion,
 } from "./respuestas-de-pedidos";
 
+/** Lanza lo que sea (aun algo que no es un `Error`: una librería puede hacerlo). */
+function lanzar(valor: unknown): never {
+  throw valor;
+}
+
 // Valores de prueba cortos y sin forma de credencial real.
 const CLAVE = Buffer.from("clave-de-prueba-del-webhook");
 const SECRETO = `whsec${"_"}${CLAVE.toString("base64")}`;
@@ -400,7 +405,7 @@ describe("el webhook del correo recibido", () => {
     ]);
     const sinNombre = armar({
       secreto: () => {
-        throw "texto lanzado";
+        return lanzar("texto lanzado");
       },
     });
     await atenderCorreoRecibido(pedidoFirmado(), sinNombre.dependencias);
