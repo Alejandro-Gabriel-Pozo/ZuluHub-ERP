@@ -599,6 +599,7 @@ describe("todo: módulos y perillas, siempre completando lo que falta", () => {
     );
     expect(r.limites).toEqual([
       "empresas_por_tenant",
+      "corte_de_cargo_de_facturas",
       "cajas_por_sucursal",
       "roles_propios_por_empresa",
     ]);
@@ -700,7 +701,7 @@ describe("todo: módulos y perillas, siempre completando lo que falta", () => {
     expect(texto).toContain("Módulos que deja afuera: administracion (obligatorio: está siempre)");
     expect(texto).toContain("facturar_antes_de_cobrar [CAMBIA EL FLUJO DE COBRO]");
     expect(texto).toContain(
-      "Perillas de tipo límite (no se tocan): empresas_por_tenant, cajas_por_sucursal, roles_propios_por_empresa",
+      "Perillas de tipo límite (no se tocan): empresas_por_tenant, corte_de_cargo_de_facturas, cajas_por_sucursal, roles_propios_por_empresa",
     );
     expect(texto).toContain("salon: falta ajustar");
     expect(texto).not.toContain(ADMIN);

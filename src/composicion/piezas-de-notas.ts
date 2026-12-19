@@ -6,8 +6,10 @@ import {
   type RepositorioDeDevolucionesSinNota,
 } from "../modulos/caja/publico";
 import {
+  crearLecturasDeFacturasParaCargar,
   crearLecturasDeNotasDeCredito,
   type FiscalDb,
+  type LecturasDeFacturasParaCargar,
   type LecturasDeNotasDeCredito,
 } from "../modulos/fiscal/publico";
 import type { EmpresaId } from "../primitivas/identificadores/marca";
@@ -24,6 +26,8 @@ export type PiezasDeNotasEnTx = Readonly<{
     cobranzaId: string,
   ) => Promise<FacturacionDeLaCobranza | null>;
   lecturasDeNotasDeCredito: LecturasDeNotasDeCredito;
+  /** A (0209): las facturas emitidas a mano para cargarlas a la cuenta del cliente (solo `select`). */
+  lecturasDeFacturasParaCargar: LecturasDeFacturasParaCargar;
 }>;
 
 export function armarPiezasDeNotasEnTx(
@@ -33,5 +37,6 @@ export function armarPiezasDeNotasEnTx(
     devolucionesSinNota: crearRepositorioDeDevolucionesSinNota(db.withTables<CajaDb>()),
     facturacionDeLaCobranza: armarFacturacionDeLaCobranza(db),
     lecturasDeNotasDeCredito: crearLecturasDeNotasDeCredito(db.withTables<FiscalDb>()),
+    lecturasDeFacturasParaCargar: crearLecturasDeFacturasParaCargar(db.withTables<FiscalDb>()),
   };
 }
