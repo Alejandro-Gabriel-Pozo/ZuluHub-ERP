@@ -206,6 +206,14 @@ describe("catalogoDePerillas", () => {
         modulo: "stock",
       },
       {
+        perilla: "cargar_facturas_a_cuenta",
+        tipo: "INTERRUPTOR",
+        ambito: "EMPRESA",
+        valorBase: { tipo: "INTERRUPTOR", encendida: false },
+        requiere: null,
+        modulo: "cuenta_corriente",
+      },
+      {
         perilla: "composiciones_con_perdida",
         tipo: "INTERRUPTOR",
         ambito: "EMPRESA",
@@ -236,6 +244,14 @@ describe("catalogoDePerillas", () => {
         valorBase: { tipo: "INTERRUPTOR", encendida: false },
         requiere: null,
         modulo: "catalogo",
+      },
+      {
+        perilla: "corte_de_cargo_de_facturas",
+        tipo: "LIMITE",
+        ambito: "EMPRESA",
+        valorBase: { tipo: "LIMITE", limite: 0 },
+        requiere: null,
+        modulo: "cuenta_corriente",
       },
       {
         perilla: "empresas_por_tenant",

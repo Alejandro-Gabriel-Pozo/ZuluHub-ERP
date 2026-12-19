@@ -166,6 +166,22 @@ export const CATALOGO_DE_PERILLAS = {
     base: { encendida: false },
     modulo: "ventas",
   },
+  // A (DEC-CCL-021; dueño, 18/12/2026: «Un cargo en cuenta corriente»): una factura emitida a mano a un cliente del directorio deja un cargo en su cuenta corriente. Base APAGADA (todo nace cerrado:
+  // cargar facturas ya emitidas cambia saldos de clientes reales), y no carga nada sin su CORTE: `corte_de_cargo_de_facturas` es la fecha (AAAAMMDD, día de Argentina) desde la cual se cargan las facturas;
+  // base 0 = sin corte = no se carga ninguna. Un corte que no es una fecha válida tampoco carga. Las facturas anteriores al corte se regularizan aparte, con el OK del dueño. La verifica el barrido de
+  // `facturas-a-cuenta.ts` (composición), leídas en la transacción y sin caché; apagarla no deshace lo ya cargado.
+  cargar_facturas_a_cuenta: {
+    ambito: "EMPRESA",
+    tipo: "INTERRUPTOR",
+    base: { encendida: false },
+    modulo: "cuenta_corriente",
+  },
+  corte_de_cargo_de_facturas: {
+    ambito: "EMPRESA",
+    tipo: "LIMITE",
+    base: { limite: 0 },
+    modulo: "cuenta_corriente",
+  },
   // Caja (decisión 124; caja-y-cobros.md:43, 69; registro de contratos :778; supuesto S-5 de E0: nombre y base 1 del
   // registro de octubre): cuántas cajas activas puede tener una sucursal. Base 1 («Caja 1» nace con la sucursal, decisión
   // 165); la sube la plataforma. Declara el tipo; `crearCaja` y `reactivarCaja` la verifican con `exigirPerilla` en E3.

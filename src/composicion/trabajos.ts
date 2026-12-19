@@ -29,6 +29,8 @@ import type { Conexiones } from "./conexiones";
 import { armarEmisionFiscal } from "./emision-fiscal";
 import { perezoso } from "./perezoso";
 import { LIMITE_DE_TRABAJOS_POR_PASADA } from "./rutas-de-sistema";
+import { TRABAJO_CARGAR_FACTURA_A_CUENTA } from "./barrido-de-facturas-a-cuenta";
+import { crearManejadorDeCargarFacturaACuenta, encolarFacturasACuenta } from "./facturas-a-cuenta";
 import {
   TRABAJO_APLICAR_NOTA_DE_CREDITO,
   crearManejadorDeAplicarNotaDeCredito,
@@ -152,6 +154,12 @@ export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabaj
       } catch (error) {
         fallas.push(`notas_de_credito:${tipoDeFalla(error)}`);
       }
+      // A: y las facturas manuales autorizadas sin cargo a la cuenta del cliente (solo las empresas que encendieron la perilla); lo mismo: si falla, avisa al final.
+      try {
+        await encolarFacturasACuenta(conexiones, leidas.valor, ahora);
+      } catch (error) {
+        fallas.push(`facturas_a_cuenta:${tipoDeFalla(error)}`);
+      }
       if (fallas.length > 0) {
         throw new Error(
           `no se pudo encolar la reconciliación de ${fallas.length} de ${leidas.valor.length} empresas (${[...new Set(fallas)].sort().join(", ")})`,
@@ -208,6 +216,10 @@ export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabaj
           [
             TRABAJO_APLICAR_NOTA_DE_CREDITO,
             diferido(() => crearManejadorDeAplicarNotaDeCredito(conexiones)),
+          ],
+          [
+            TRABAJO_CARGAR_FACTURA_A_CUENTA,
+            diferido(() => crearManejadorDeCargarFacturaACuenta(conexiones)),
           ],
           [
             TRABAJO_REVOCAR_SESIONES,
