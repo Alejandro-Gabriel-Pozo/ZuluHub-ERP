@@ -11,6 +11,7 @@ import { err, ok } from "../primitivas/resultado/resultado";
 import type { ManejadorDeTrabajo } from "../puertos/cola-de-trabajos";
 import type { Conexiones, TxDeApp } from "./conexiones";
 import { contextoDeTrabajoDeUnaPersona } from "./contextos";
+import { rutaDeLaNotaSobreFactura } from "./ruta-de-nota-sobre-factura";
 import { tipoDeFalla } from "./tipo-de-falla";
 
 /**
@@ -163,6 +164,18 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
           actual.asociadoId === null
             ? null
             : await tx.documentos.delComprobante(empresaDelTrabajo, actual.asociadoId);
+        // B (DEC-CCL-022): sin ticket, la nota puede corregir una factura emitida a mano y cargada a la cuenta.
+        let facturaId: string | null = null;
+        if (documento === null && actual.asociadoId !== null) {
+          const ruta = await rutaDeLaNotaSobreFactura(
+            tx,
+            contexto,
+            empresaDelTrabajo,
+            actual.asociadoId,
+          );
+          if (ruta === "PENDIENTE") return err("FACTURA_TODAVIA_NO_CARGADA" as const);
+          if (ruta === "CARGADA") facturaId = actual.asociadoId;
+        }
         let acreditadoFirme = importeCero(ARS);
         let devueltoConRespaldo = importeCero(ARS);
         if (documento !== null) {
@@ -189,6 +202,7 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
         const r = await aplicarNotaDeCreditoEnTx(tx, contexto, {
           comprobanteId: comprobante,
           ticketId: documento === null ? null : documento.ticketId,
+          facturaId,
           nota: actual.total,
           acreditadoFirme,
           devueltoConRespaldo,
