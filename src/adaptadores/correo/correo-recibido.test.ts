@@ -192,7 +192,10 @@ describe("el lector del correo recibido", () => {
   it("pide el correo por su id con la credencial en el encabezado y devuelve lo extraído", async () => {
     const pedidos: { url: string; init: RequestInit | undefined }[] = [];
     const r = await lector((url, init) => {
-      pedidos.push({ url: String(url), init });
+      pedidos.push({
+        url: typeof url === "string" ? url : url instanceof URL ? url.href : url.url,
+        init,
+      });
       return Promise.resolve(respuestaJson(CORREO));
     }).leer(ID);
     expect(r.ok && r.valor.de).toBe("administracion@proveedor.test");

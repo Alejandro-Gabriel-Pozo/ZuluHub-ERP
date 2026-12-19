@@ -59,7 +59,7 @@ async function leerElCuerpoConTope(pedido: Request): Promise<string | null> {
   const declarado = Number(pedido.headers.get("content-length") ?? "0");
   if (declarado > TOPE_DEL_PEDIDO_EN_BYTES) return null;
   if (pedido.body === null) return "";
-  const lector = pedido.body.getReader();
+  const lector = pedido.body.getReader() as ReadableStreamDefaultReader<Uint8Array>;
   const partes: Uint8Array[] = [];
   let total = 0;
   for (;;) {
@@ -75,8 +75,8 @@ async function leerElCuerpoConTope(pedido: Request): Promise<string | null> {
   return Buffer.concat(partes).toString("utf8");
 }
 
-/** El `email_id` de un evento `email.received`, `"OTRO_EVENTO"` si es de otro tipo, o `null` si no se entiende. */
-function emailIdDelEvento(cuerpo: string): string | "OTRO_EVENTO" | null {
+/** El `email_id` de un evento `email.received`, `OTRO_EVENTO` si es de otro tipo, o `null` si no se entiende. */
+function emailIdDelEvento(cuerpo: string): Readonly<{ emailId: string }> | "OTRO_EVENTO" | null {
   let evento: unknown;
   try {
     evento = JSON.parse(cuerpo);
@@ -88,7 +88,7 @@ function emailIdDelEvento(cuerpo: string): string | "OTRO_EVENTO" | null {
   if (type !== TIPO_DE_EVENTO_RECIBIDO) return "OTRO_EVENTO";
   if (typeof data !== "object" || data === null) return null;
   const id = (data as { email_id?: unknown }).email_id;
-  return typeof id === "string" && esIdDeCorreoDeResend(id) ? id : null;
+  return typeof id === "string" && esIdDeCorreoDeResend(id) ? { emailId: id } : null;
 }
 
 export async function atenderCorreoRecibido(
@@ -130,12 +130,13 @@ export async function atenderCorreoRecibido(
     }
     return respuesta(401, null);
   }
-  const emailId = emailIdDelEvento(cuerpo);
-  if (emailId === "OTRO_EVENTO") return aceptado();
-  if (emailId === null) {
+  const evento = emailIdDelEvento(cuerpo);
+  if (evento === "OTRO_EVENTO") return aceptado();
+  if (evento === null) {
     registrar("[correo-recibido] evento firmado que no se entiende: se ignora");
     return aceptado();
   }
+  const { emailId } = evento;
   try {
     const leido = await d.lector().leer(emailId);
     if (!leido.ok) {

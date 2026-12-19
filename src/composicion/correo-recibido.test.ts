@@ -203,7 +203,7 @@ describe("el webhook del correo recibido", () => {
       method: "POST",
       body: infinito,
       duplex: "half",
-    } as RequestInit);
+    });
     const r = await atenderCorreoRecibido(sinLargo, dependencias);
     expect(r.status).toBe(413);
     expect(leidos).toBeLessThanOrEqual(6);

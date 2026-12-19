@@ -155,7 +155,7 @@ async function leerConTope(respuesta: Response, tope: number): Promise<string | 
   const declarado = Number(respuesta.headers.get("content-length") ?? "0");
   if (declarado > tope) return null;
   if (respuesta.body === null) return "";
-  const lector = respuesta.body.getReader();
+  const lector = respuesta.body.getReader() as ReadableStreamDefaultReader<Uint8Array>;
   const partes: Uint8Array[] = [];
   let total = 0;
   for (;;) {
