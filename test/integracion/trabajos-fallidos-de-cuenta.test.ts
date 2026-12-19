@@ -67,11 +67,7 @@ describe.skipIf(base === null)("cron: los trabajos de cuenta corriente fallidos 
     await trabajo(b, TRABAJO_APLICAR_NOTA_DE_CREDITO, "FALLIDO", "DATOS_INVALIDOS");
     await trabajo(limpia, TRABAJO_CARGAR_FACTURA_A_CUENTA, "HECHO");
 
-    const r = await contarFallidosDeCuenta(
-      conexiones,
-      [a, b, limpia] as unknown as Parameters<typeof contarFallidosDeCuenta>[1],
-      ahoraDeLaCorrida(),
-    );
+    const r = await contarFallidosDeCuenta(conexiones, [a, b, limpia], ahoraDeLaCorrida());
     expect(r.fallas).toEqual([]);
     expect(
       [...r.porEmpresa].sort((x, y) =>
@@ -95,13 +91,10 @@ describe.skipIf(base === null)("cron: los trabajos de cuenta corriente fallidos 
 
   it("una empresa sin trabajos fallidos no figura, y una lista vacía de empresas da un resumen vacío", async () => {
     const limpia = await nueva();
-    expect(
-      await contarFallidosDeCuenta(
-        conexiones,
-        [limpia] as unknown as Parameters<typeof contarFallidosDeCuenta>[1],
-        ahoraDeLaCorrida(),
-      ),
-    ).toEqual({ porEmpresa: [], fallas: [] });
+    expect(await contarFallidosDeCuenta(conexiones, [limpia], ahoraDeLaCorrida())).toEqual({
+      porEmpresa: [],
+      fallas: [],
+    });
     expect(await contarFallidosDeCuenta(conexiones, [], ahoraDeLaCorrida())).toEqual({
       porEmpresa: [],
       fallas: [],
@@ -116,11 +109,7 @@ describe.skipIf(base === null)("cron: los trabajos de cuenta corriente fallidos 
         ejecutar: () => Promise.reject(new Error("secreto: postgres://usuario:clave@host")),
       }),
     } as unknown as Conexiones;
-    const r = await contarFallidosDeCuenta(
-      rota,
-      [buena] as unknown as Parameters<typeof contarFallidosDeCuenta>[1],
-      ahoraDeLaCorrida(),
-    );
+    const r = await contarFallidosDeCuenta(rota, [buena], ahoraDeLaCorrida());
     expect(r.porEmpresa).toEqual([]);
     expect(r.fallas).toHaveLength(1);
     expect(JSON.stringify(r.fallas)).not.toContain("postgres://");
