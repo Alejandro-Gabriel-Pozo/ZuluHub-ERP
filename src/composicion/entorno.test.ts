@@ -32,6 +32,9 @@ const COMPLETO: FuenteDeEntorno = {
   PEDERNAL_RESEND_API_KEY: "clave-de-prueba",
   PEDERNAL_CORREO_REMITENTE: "Prueba <prueba@ejemplo.test>",
   PEDERNAL_NOMBRE_DE_MARCA: "Marca de prueba",
+  PEDERNAL_RESEND_WEBHOOK_SECRET: "secreto-del-webhook-de-prueba",
+  PEDERNAL_DOMINIO_DE_RESPUESTAS: "respuestas.ejemplo.test",
+  PEDERNAL_SERVIDOR_DE_AUTENTICACION: "receptor.ejemplo.test",
   PEDERNAL_URL_BASE: "https://app.ejemplo.test",
   PEDERNAL_DB_APP: "postgres://usuario:clave@host.test:5432/base",
   PEDERNAL_DB_TRABAJOS: "postgresql://usuario:clave@host.test/base",
@@ -74,6 +77,14 @@ const PIEZAS: Record<Pieza, string[]> = {
     "PEDERNAL_URL_BASE",
     "PEDERNAL_NOMBRE_DE_MARCA",
   ],
+  // La recepción de las respuestas por correo (C4): la clave de la API de Resend es la misma del envío.
+  "correo-recibido": [
+    "PEDERNAL_RESEND_API_KEY",
+    "PEDERNAL_RESEND_WEBHOOK_SECRET",
+    "PEDERNAL_DOMINIO_DE_RESPUESTAS",
+  ],
+  // Opcional a propósito: pieza propia para que su ausencia no impida recibir.
+  "autenticidad-del-correo": ["PEDERNAL_SERVIDOR_DE_AUTENTICACION"],
 };
 
 const sin = (fuente: FuenteDeEntorno, nombre: string): FuenteDeEntorno => {
@@ -99,13 +110,16 @@ describe("NOMBRES_DE_ENTORNO (P-13: la lista de nombres)", () => {
         "PEDERNAL_DB_AUTENTICACION",
         "PEDERNAL_DB_PUBLICO",
         "PEDERNAL_DB_TRABAJOS",
+        "PEDERNAL_DOMINIO_DE_RESPUESTAS",
         "PEDERNAL_NOMBRE_DE_MARCA",
         "PEDERNAL_R2_ACCESS_KEY_ID",
         "PEDERNAL_R2_BUCKET",
         "PEDERNAL_R2_CUENTA_ID",
         "PEDERNAL_R2_SECRET_ACCESS_KEY",
         "PEDERNAL_RESEND_API_KEY",
+        "PEDERNAL_RESEND_WEBHOOK_SECRET",
         "PEDERNAL_SECRETO_INVITACIONES",
+        "PEDERNAL_SERVIDOR_DE_AUTENTICACION",
         "PEDERNAL_URL_BASE",
       ].sort(),
     );

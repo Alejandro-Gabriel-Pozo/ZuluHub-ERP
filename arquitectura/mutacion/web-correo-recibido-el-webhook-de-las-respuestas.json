@@ -1,0 +1,7 @@
+{
+  "grupo": "web (correo recibido: el webhook de las respuestas)",
+  "archivos": "src/composicion/correo-recibido.ts,src/composicion/tipos-de-la-recepcion-de-correo.ts",
+  "minutos": 1.5,
+  "pruebas": "src/composicion/correo-recibido.test.ts",
+  "nivel": "CRITICO"
+}
