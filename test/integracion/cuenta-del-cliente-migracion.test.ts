@@ -497,7 +497,7 @@ describe("migración 0106: cuenta del cliente", () => {
   });
 
   describe("siembra de las clases A_COBRAR", () => {
-    it("las tres clases existen con el signo y los indicadores del brief; las demás no (salvo las dos que suma 0182, la que suma 0198 y la que suma 0209)", async () => {
+    it("las tres clases existen con el signo y los indicadores del brief; las demás no (salvo las dos que suma 0182, la que suma 0198, la que suma 0209 y la que suma 0211)", async () => {
       if (base === null) return;
       const r = await dueno.query<{
         clase: string;
@@ -523,6 +523,8 @@ describe("migración 0106: cuenta del cliente", () => {
           admite_vencimiento: true,
         },
         { clase: "COBRANZA", signo: "-", exige_detalle: false, admite_vencimiento: false },
+        // 0211 (C) siembra la compensación entre las dos cuentas de una parte (en los dos sentidos); la prueba `cuenta-corriente-compensacion.test.ts`.
+        { clase: "COMPENSACION", signo: "-", exige_detalle: false, admite_vencimiento: false },
         // 0182 (T1b) siembra el saldo a favor y la seña; las prueba `cuenta-corriente-clases-0182-migracion.test.ts`.
         { clase: "CREDITO_A_FAVOR", signo: "-", exige_detalle: false, admite_vencimiento: true },
         // 0198 (C1) siembra la nota de crédito de venta; la prueba `cuenta-corriente-nota-de-credito.test.ts`.
