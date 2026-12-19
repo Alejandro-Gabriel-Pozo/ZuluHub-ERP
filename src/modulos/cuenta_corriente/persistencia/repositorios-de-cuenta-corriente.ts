@@ -10,6 +10,10 @@ import {
   type RepositorioDeNotasAplicadas,
 } from "./repositorio-de-notas-aplicadas";
 import {
+  crearRepositorioDeFacturasCargadas,
+  type RepositorioDeFacturasCargadas,
+} from "./repositorio-de-facturas-cargadas";
+import {
   crearRepositorioDeCuentasDeClientes,
   type RepositorioDeCuentasDeClientes,
 } from "./repositorio-de-cuentas";
@@ -20,6 +24,8 @@ export type RepositoriosDeCuentaCorriente = Readonly<{
   saldos: RepositorioDeSaldos;
   /** C1 (0199): la marca de las notas de crédito ya aplicadas a la cuenta del cliente. */
   notasAplicadas: RepositorioDeNotasAplicadas;
+  /** A (0209): la marca de las facturas emitidas a mano ya cargadas a la cuenta del cliente. */
+  facturasCargadas: RepositorioDeFacturasCargadas;
 }>;
 
 /** Los repositorios del módulo sobre la conexión de UNA transacción (la composición los suma a `TxDeApp`). */
@@ -31,5 +37,6 @@ export function crearRepositoriosDeCuentaCorriente(db: {
     cuentasDeClientes: crearRepositorioDeCuentasDeClientes(tablas),
     saldos: crearRepositorioDeSaldos(tablas),
     notasAplicadas: crearRepositorioDeNotasAplicadas(tablas),
+    facturasCargadas: crearRepositorioDeFacturasCargadas(tablas),
   };
 }

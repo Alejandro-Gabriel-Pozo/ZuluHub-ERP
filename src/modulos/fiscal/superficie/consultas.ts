@@ -55,6 +55,12 @@ export {
   type NotaAutorizada,
   type NotaDeCreditoParaAplicar,
 } from "../persistencia/lecturas-de-notas-de-credito";
+export {
+  crearLecturasDeFacturasParaCargar,
+  type FacturaAutorizada,
+  type FacturaParaCargar,
+  type LecturasDeFacturasParaCargar,
+} from "../persistencia/lecturas-de-facturas-para-cargar";
 export { facturacionDeComprobantes } from "../persistencia/facturacion-de-comprobantes";
 export type { FacturacionDeUnDocumento } from "../dominio/acreditacion";
 export {

@@ -40,4 +40,18 @@ export type CuentaDelClienteDb = {
     aplicada_en: Date;
     creado_en: Generated<Date>;
   };
+  /** 0209 (A): la marca de que una factura emitida a mano ya se cargó (o no tuvo efecto) en la cuenta del cliente. Solo inserción. */
+  factura_cargada_a_cuenta: {
+    id: Generated<string>;
+    empresa_id: string;
+    comprobante_id: string;
+    resultado: "CARGADA" | "SIN_EFECTO";
+    motivo_sin_efecto: string | null;
+    importe: string;
+    moneda: Generated<string>;
+    asiento_id: string | null;
+    cargada_por: string;
+    cargada_en: Date;
+    creado_en: Generated<Date>;
+  };
 };

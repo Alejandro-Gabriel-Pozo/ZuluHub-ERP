@@ -28,6 +28,8 @@ const MIGRACION = "0092_libro_de_saldos.sql";
 const REVERSION = "reversiones/0092_revertir_libro_de_saldos.sql";
 const REVERSION_0199_QUE_CUELGA_DEL_LIBRO =
   "reversiones/0199_revertir_nota_de_credito_aplicada_a_cuenta.sql";
+const REVERSION_0209_QUE_CUELGA_DEL_LIBRO =
+  "reversiones/0209_revertir_cargo_de_factura_a_cuenta.sql";
 const AHORA = "2026-11-09T22:00:00Z";
 const AISLAMIENTOS = ["read committed", "serializable"] as const;
 type Aislamiento = (typeof AISLAMIENTOS)[number];
@@ -1431,7 +1433,9 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             // 0207 (cierre de pedidos) cuelga de 0196.
             f !== "0207_cierre_de_pedido.sql" &&
             // 0208 (autenticidad de las respuestas) cuelga de 0206.
-            f !== "0208_autenticidad_de_respuestas.sql"
+            f !== "0208_autenticidad_de_respuestas.sql" &&
+            // 0209 (factura cargada a la cuenta) cuelga del libro (asiento_de_saldo) y de los comprobantes.
+            f !== "0209_cargo_de_factura_a_cuenta.sql"
           )
             await cp(join(CARPETA_DE_MIGRACIONES, f), join(carpeta, f));
         }
@@ -1548,6 +1552,12 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
           "utf8",
         );
         expect(await correr(reversionDe0199)).toBeNull();
+        // 0209 (factura cargada a la cuenta) también tiene FK al libro: se revierte primero, sin filas no frena.
+        const reversionDe0209 = await readFile(
+          join(CARPETA_DE_MIGRACIONES, REVERSION_0209_QUE_CUELGA_DEL_LIBRO),
+          "utf8",
+        );
+        expect(await correr(reversionDe0209)).toBeNull();
         expect(await correr(reversion)).toBeNull();
         expect(await hay()).toBe(false);
         expect(await correr(reversion)).toBeNull(); // repetida: no cambia nada

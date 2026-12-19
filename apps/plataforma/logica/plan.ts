@@ -37,6 +37,9 @@ export const ROTULO_DE_PERILLA: Readonly<Record<string, string>> = {
   roles_propios_por_empresa: "Roles propios",
   // «Facturar antes de cobrar» (FAC-1): aprobado por el dueño el 26/11/2026 («Sí», Excel de decisiones pendientes del PR final, DEC-1242).
   facturar_antes_de_cobrar: "Facturar antes de cobrar",
+  // A (DEC-CCL-021): «Cargar facturas a la cuenta» y su corte son textos de la consola de plataforma, lo más corto (decisión 175: textos delegados); pendientes del OK de Padre.
+  cargar_facturas_a_cuenta: "Cargar facturas a la cuenta",
+  corte_de_cargo_de_facturas: "Corte del cargo de facturas",
 };
 
 export const ROTULO_DE_MODULO: Readonly<Record<string, string>> = {

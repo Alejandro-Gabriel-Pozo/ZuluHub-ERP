@@ -61,6 +61,13 @@ describe("las clases de asiento", () => {
         exigeDetalle: false,
         admiteVencimiento: false,
       },
+      {
+        sentido: "A_COBRAR",
+        clase: "CARGO_DE_FACTURA_A_CUENTA",
+        signo: "+",
+        exigeDetalle: false,
+        admiteVencimiento: true,
+      },
     ]);
     expect(claseDe("A_PAGAR", "NOTA_DE_CREDITO_DE_VENTA")).toBeNull();
   });
