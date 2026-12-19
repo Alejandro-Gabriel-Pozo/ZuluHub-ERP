@@ -233,6 +233,19 @@
       "decision": "DEC-RES-038"
     }
   },
+  "roles.accion.cuenta_corriente.compensar": {
+    "porDefecto": "Compensar las cuentas de una parte",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-023"
+    }
+  },
   "roles.accion.usuarios.invitar": {
     "porDefecto": "Invitar usuarios",
     "usos": [
@@ -3274,19 +3287,6 @@
     ],
     "fuente": {
       "decision": "DEC-IDE-002"
-    }
-  },
-  "roles.accion.cuenta_corriente.compensar": {
-    "porDefecto": "Compensar las cuentas de una parte",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
-        "nombre": "textoDeLaAccion"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-CCL-023"
     }
   },
   "roles.accion.transformaciones.ver": {
