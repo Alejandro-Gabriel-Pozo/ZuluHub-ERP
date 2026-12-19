@@ -117,7 +117,8 @@ export const rotuloDeLaCuenta = (medioTipo: string, cuentaNombre: string | null)
       : texto({}, "caja.sin_cuenta");
 
 /** Un importe (texto decimal) como «$ 1.500,00». Solo pesos en v1. */
-export const importeParaMostrar = (importe: ImporteJson): string => formatearImporte(importe.monto);
+export const importeDeLaCajaParaMostrar = (importe: ImporteJson): string =>
+  formatearImporte(importe.monto);
 
 /** «2026-11-09» pasa a «09/11/2026» (manipulación de texto, sin `Date`). */
 export const fechaParaMostrar = formatearFecha;
@@ -181,7 +182,7 @@ export function lineaDeMovimiento(m: MovimientoDeLaCaja): LineaDeMovimiento {
     anulado: m.anuladoPor !== null,
     motivo: m.motivo,
     detalle: cuenta === null ? medio : `${medio} · ${cuenta}`,
-    importe: importeParaMostrar(m.importe),
+    importe: importeDeLaCajaParaMostrar(m.importe),
   };
 }
 
@@ -217,11 +218,11 @@ export function resumenDeLaUltimaSesion(u: UltimaSesionDeLaCaja): Readonly<{
   observacion: string | null;
 }> {
   const filas = u.arqueo.map((l) => {
-    const esperado = `${texto({}, "caja.arqueo.esperado")} ${importeParaMostrar(l.esperado)}`;
+    const esperado = `${texto({}, "caja.arqueo.esperado")} ${importeDeLaCajaParaMostrar(l.esperado)}`;
     const dif =
       l.conforme || l.diferencia === null
         ? null
-        : `${texto({}, "caja.arqueo.diferencia")} ${importeParaMostrar(l.diferencia)}`;
+        : `${texto({}, "caja.arqueo.diferencia")} ${importeDeLaCajaParaMostrar(l.diferencia)}`;
     return {
       clave: `${l.medioDePagoId}|${l.cuentaDeCobroId ?? ""}`,
       titulo: rotuloDelMedio(l.medioTipo, l.medioNombre),
@@ -230,7 +231,7 @@ export function resumenDeLaUltimaSesion(u: UltimaSesionDeLaCaja): Readonly<{
         ? texto({}, "caja.conforme")
         : l.contado === null
           ? texto({}, "caja.sin_declarar")
-          : importeParaMostrar(l.contado),
+          : importeDeLaCajaParaMostrar(l.contado),
       secundaria: dif === null ? esperado : `${esperado} · ${dif}`,
       tonoDeLaDiferencia: l.conforme ? null : tonoDeLaDiferencia(l.diferencia?.monto ?? null),
     };

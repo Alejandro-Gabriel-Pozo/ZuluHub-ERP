@@ -18,7 +18,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  6. Con el día en cierre o cerrado las tarjetas de producto se apagan (maqueta `bloqueaAgregar`): es la integridad de la jornada, no un control de la empresa.
  *  7. Toque único y disposición para computadora (DEC-VEN-111, dueño 15/12/2026): un producto simple (sin medida ni opciones, por unidad, con precio de lista) se suma con un toque, sin la hoja de la
  *     maqueta; la cantidad de una línea por unidad se corrige con «−» y «+» («Restar uno», «Sumar uno»). En una pantalla ancha la cuenta va fija a la derecha (sin «Ver cuenta») y la grilla usa tantas
- *     columnas como entren; en el celular la barra va en un solo renglón. El grupo «Promociones» queda para cuando entre la venta de combos.
+ *     columnas como entren; en el celular la barra va en un solo renglón. El grupo «Promociones» (E8-T10, PR-E2b) usa la misma sección y la misma hoja que el salón, con sus textos ya aprobados (`catalogo.promocion.menu` y `catalogo.promocion.elige_uno`): una promoción se agrega de a una, sin cantidad, y en la cuenta lleva el nombre del combo, los platos elegidos debajo y «Quitar».
  */
 
 type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;
@@ -96,6 +96,10 @@ export const FICHA_DE_COBRAR = {
     "apps/web/ui/plantillas/venta/PantallaDeVentaRapida.cliente.tsx",
     "apps/web/ui/plantillas/venta/CuentaDeLaVenta.cliente.tsx",
     "apps/web/ui/plantillas/venta/SeccionesDeLaVenta.cliente.tsx",
+    "apps/web/ui/plantillas/venta/PromocionesDelMostrador.cliente.tsx",
+    "apps/web/ui/plantillas/venta/useHojaDelProducto.cliente.tsx",
+    "apps/web/ui/plantillas/venta/HojaDePromocion.cliente.tsx",
+    "apps/web/ui/plantillas/venta/SeccionDePromociones.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/PantallaDeCobro.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/RechazoDelCobro.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/confirmaciones-de-la-venta.ts",
