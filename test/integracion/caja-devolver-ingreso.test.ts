@@ -518,6 +518,31 @@ describe.skipIf(base === null)("caja: devolver un ingreso de dinero", () => {
     }
   });
 
+  it("CAJA↔LIBRO (DEC-CCL-013): la devolución de un ingreso con asiento vigente no se anula desde Caja y no escribe nada", async () => {
+    const m = await mundo();
+    await abrir(m);
+    const ingreso = await ingresar(m, "1000.00");
+    const { devolucionId } = await exito(devolver(m, ingreso, "100.00"));
+    // El asiento se simula en el puerto: la devolución de un ingreso con asiento no se puede crear por la puerta de Caja.
+    const conAsiento = crearEntornoDeCaja(propia.base, 4, (tx) => ({
+      ...tx,
+      ingresosConAsientoVigente: async () => new Set([ingreso.toLowerCase()]),
+    }));
+    try {
+      const antes = await foto(m);
+      expect(
+        await armarCaja(conAsiento).casos.anularDevolucion(ctxEn(m, 9), {
+          claveDeIdempotencia: claveNueva(),
+          devolucionId,
+          motivo: "Se cargó por error",
+        }),
+      ).toEqual({ ok: false, error: "INGRESO_DE_CUENTA_CORRIENTE" });
+      expect(await foto(m)).toBe(antes);
+    } finally {
+      await conAsiento.cerrar();
+    }
+  });
+
   it("las entradas inválidas se rechazan sin escribir nada", async () => {
     const m = await mundo();
     await abrir(m);
