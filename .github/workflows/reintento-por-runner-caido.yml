@@ -13,7 +13,7 @@ name: Reintento por runner caído
 
 on:
   # zizmor marca `workflow_run` como peligroso porque corre con permisos de escritura y suele usarse para ejecutar código de un pull request ajeno. Acá NO: no hay checkout ni ningún paso que ejecute algo del pull request, el token
-  # tiene solo `actions: write` y `checks: read` y lo único que se lee de la corrida son su id y su número de intento (números); lo fija `reintento-por-runner-caido.test.ts`. Es la única excepción de zizmor del repositorio.
+  # tiene solo `actions: write` y `checks: read` y lo único que se lee de la corrida son su id y su número de intento (números); lo fija `reintento-por-runner-caido.test.ts`. Hay una sola otra excepción de zizmor: `aviso-de-nocturna-roja.yml`.
   workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: [CI]
     types: [completed]
