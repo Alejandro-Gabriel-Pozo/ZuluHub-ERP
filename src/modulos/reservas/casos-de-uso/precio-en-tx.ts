@@ -106,6 +106,18 @@ export async function exigirElPermiso(
   return exigirAccion(reglas, accion, () => tx.autorizacion.delActor(contexto));
 }
 
+/** El permiso del precio de un alta (ninguno si no pacta precio). */
+export async function exigirElPermisoDelAlta(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  reglas: ReglasDeEmpresa,
+  precio: PrecioLeido | null,
+) {
+  return precio === null
+    ? ok(null)
+    : exigirElPermiso(tx, contexto, reglas, accionDelPrecio(precio));
+}
+
 export function huellaDelPacto(estadiaId: string, precio: PrecioLeido): string {
   return huellaDeComando(
     "PACTAR",
@@ -334,4 +346,28 @@ export async function anularPorCambio(
     totalAntes,
     motivo,
   });
+}
+
+/** El precio de un alta: sin él, `null`; con él, bien formado y sin un importe suelto al lado (una sola fuente del total). */
+export function leerElPrecioDelAlta(
+  entrada: Readonly<{
+    precio?: PrecioPedido | undefined;
+    importePactado?: string | null | undefined;
+  }>,
+): Resultado<PrecioLeido | null, ErrorDeReservas> {
+  if (entrada.precio === undefined) return ok(null);
+  if ((entrada.importePactado ?? null) !== null) return err("PRECIO_DOBLE");
+  return leerElPrecio(entrada.precio);
+}
+
+/** Al repetir un alta con precio: ese pacto tiene que ser el de esta estadía con ese pedido. */
+export async function esElMismoPrecio(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  estadiaId: string,
+  precio: PrecioLeido | null,
+): Promise<boolean> {
+  if (precio === null) return true;
+  const pacto = await tx.renglonesPactados.pactoPorId(contexto.empresaId, precio.id);
+  return pacto !== null && pacto.huella === huellaDelPacto(estadiaId, precio);
 }

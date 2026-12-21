@@ -14,11 +14,15 @@ import {
 import { dejarConstancia, ES_UUID, prepararCaso } from "./comun";
 import type { DependenciasDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
-import { accionDelPrecio, exigirElPermiso, pactarEnTx, type PrecioLeido } from "./precio-en-tx";
+import {
+  esElMismoPrecio,
+  exigirElPermisoDelAlta,
+  leerElPrecioDelAlta,
+  pactarEnTx,
+  type PrecioLeido,
+} from "./precio-en-tx";
 import {
   esElMismoPedidoDeEstadia,
-  esElMismoPrecio,
-  leerElPrecioDelAlta,
   leerLosDatosDeLaEstadia,
   resumenParaLaConstancia,
   type EntradaDeCrearEstadia,
@@ -100,13 +104,7 @@ export function armarCrearReserva(dependencias: DependenciasDeReservas) {
           const previo = await prepararCaso(tx, contexto, dependencias.reglas, "estadias.crear");
           if (!previo.ok) return previo;
           for (const p of pedidas) {
-            if (p.precio === null) continue;
-            const puede = await exigirElPermiso(
-              tx,
-              contexto,
-              dependencias.reglas,
-              accionDelPrecio(p.precio),
-            );
+            const puede = await exigirElPermisoDelAlta(tx, contexto, dependencias.reglas, p.precio);
             if (!puede.ok) return puede;
           }
           // Las habitaciones se toman FOR UPDATE por id ascendente (dos altas que se cruzan no se abrazan) ANTES de tocar el contador.

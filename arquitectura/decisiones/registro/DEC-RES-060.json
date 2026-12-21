@@ -2,7 +2,7 @@
   "id": "DEC-RES-060",
   "fecha": "2026-12-21",
   "quien": "sesión",
-  "tipo": "TEXTOS",
+  "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
   "decision": "Nombres en Roles de las dos acciones de precio: «Pactar el precio con la tarifa» y «Ajustar el precio pactado».",
   "que_cambia": "Dos textos nuevos roles.accion.estadias.*.",

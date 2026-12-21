@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "El precio pactado vive en renglones por noche y producto; una estadía con renglones no lleva importe suelto. Un total escrito a mano se reparte en partes iguales con el resto de centavos en la última noche, y ninguna noche queda en cero sin motivo.",
+  "decision": "Precio pactado en renglones por noche, sin importe suelto a la vez. Un total a mano se reparte igual, con el resto en la última noche; ninguna noche en cero sin motivo.",
   "que_cambia": "Tablas pacto_de_precio y renglon_pactado; disparador que impide las dos fuentes del total.",
   "donde": "Plan de la fase 1 de T3+T4 servidor, revisado por Padre el 21/12/2026 (mensaje a la sesión); plan v3 00-cadena-del-dinero-v3.md (repositorio de documentos)."
 }

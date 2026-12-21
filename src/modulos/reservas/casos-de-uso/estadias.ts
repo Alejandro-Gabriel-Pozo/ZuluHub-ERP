@@ -23,12 +23,10 @@ import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { habitacionBloqueada } from "./habitaciones";
 import {
-  accionDelPrecio,
-  exigirElPermiso,
-  huellaDelPacto,
-  leerElPrecio,
+  esElMismoPrecio,
+  exigirElPermisoDelAlta,
+  leerElPrecioDelAlta,
   pactarEnTx,
-  type PrecioLeido,
   type PrecioPedido,
 } from "./precio-en-tx";
 import { traducirErrores } from "./traducir";
@@ -230,15 +228,13 @@ export function armarCrearEstadia(dependencias: DependenciasDeReservas) {
         async (tx): Promise<R<SalidaDeCrearEstadia>> => {
           const previo = await prepararCaso(tx, contexto, dependencias.reglas, "estadias.crear");
           if (!previo.ok) return previo;
-          if (precio.valor !== null) {
-            const puede = await exigirElPermiso(
-              tx,
-              contexto,
-              dependencias.reglas,
-              accionDelPrecio(precio.valor),
-            );
-            if (!puede.ok) return puede;
-          }
+          const puedeDelPrecio = await exigirElPermisoDelAlta(
+            tx,
+            contexto,
+            dependencias.reglas,
+            precio.valor,
+          );
+          if (!puedeDelPrecio.ok) return puedeDelPrecio;
           // La habitación se toma FOR UPDATE: darla de baja a la vez espera, y después se ve.
           const habitacion = await habitacionBloqueada(tx, contexto, pedido.habitacionId);
           if (!habitacion.ok) return habitacion;
@@ -328,30 +324,6 @@ export function armarCrearEstadia(dependencias: DependenciasDeReservas) {
       ],
     );
   };
-}
-
-/** El precio de un alta: sin él, `null`; con él, bien formado y sin un importe suelto al lado (una sola fuente del total). */
-export function leerElPrecioDelAlta(
-  entrada: Readonly<{
-    precio?: PrecioPedido | undefined;
-    importePactado?: string | null | undefined;
-  }>,
-): Resultado<PrecioLeido | null, ErrorDeReservas> {
-  if (entrada.precio === undefined) return ok(null);
-  if ((entrada.importePactado ?? null) !== null) return err("PRECIO_DOBLE");
-  return leerElPrecio(entrada.precio);
-}
-
-/** Al repetir un alta con precio: ese pacto tiene que ser el de esta estadía con ese pedido. */
-export async function esElMismoPrecio(
-  tx: TxDeReservas,
-  contexto: ContextoOperativo,
-  estadiaId: string,
-  precio: PrecioLeido | null,
-): Promise<boolean> {
-  if (precio === null) return true;
-  const pacto = await tx.renglonesPactados.pactoPorId(contexto.empresaId, precio.id);
-  return pacto !== null && pacto.huella === huellaDelPacto(estadiaId, precio);
 }
 
 export type EntradaDeEditarEstadia = DatosDeEntradaDeLaEstadia &

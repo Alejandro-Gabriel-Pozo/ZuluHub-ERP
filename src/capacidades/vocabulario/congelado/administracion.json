@@ -103,6 +103,32 @@
       "decision": "DEC-RES-037"
     }
   },
+  "roles.accion.estadias.pactar_precio": {
+    "porDefecto": "Pactar el precio con la tarifa",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-060"
+    }
+  },
+  "roles.accion.estadias.ajustar_precio": {
+    "porDefecto": "Ajustar el precio pactado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-060"
+    }
+  },
   "roles.accion.armados.ver": {
     "porDefecto": "Ver los armados",
     "usos": [
@@ -3352,32 +3378,6 @@
     ],
     "fuente": {
       "decision": "DEC-IDE-002"
-    }
-  },
-  "roles.accion.estadias.pactar_precio": {
-    "porDefecto": "Pactar el precio con la tarifa",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
-        "nombre": "textoDeLaAccion"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-RES-060"
-    }
-  },
-  "roles.accion.estadias.ajustar_precio": {
-    "porDefecto": "Ajustar el precio pactado",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
-        "nombre": "textoDeLaAccion"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-RES-060"
     }
   },
   "roles.lista.titulo": {
