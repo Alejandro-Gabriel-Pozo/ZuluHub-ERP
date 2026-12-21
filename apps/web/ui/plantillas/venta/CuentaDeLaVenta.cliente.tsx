@@ -11,8 +11,10 @@ import {
   type ProductoDeLaVenta,
   type TextosDeLaVenta,
 } from "./modelo-de-venta-rapida";
+import type { PromocionParaLaVenta } from "./modelo-de-venta-de-promocion";
 import {
   detalleDeLaLinea,
+  detalleDeLaPromocion,
   type CotizacionDeLaVenta,
   type LineaDeLaVenta,
 } from "./modelo-de-la-cuenta";
@@ -20,6 +22,8 @@ import {
 export type PropsDeCuentaDeLaVenta = Readonly<{
   cuenta: readonly LineaDeLaVenta[];
   productos: ReadonlyMap<string, ProductoDeLaVenta>;
+  /** Las promociones que se ofrecen, por id: el nombre y los platos de una línea que es una promoción salen de acá. */
+  promociones?: ReadonlyMap<string, PromocionParaLaVenta> | undefined;
   /** La cotización del servidor para ESTA cuenta, o `null` si todavía no llegó (o no se pudo): el importe de cada línea no se muestra hasta que sea del servidor. */
   cotizacion: CotizacionDeLaVenta | null;
   textos: TextosDeLaVenta;
@@ -38,6 +42,7 @@ export type PropsDeCuentaDeLaVenta = Readonly<{
 export function CuentaDeLaVenta({
   cuenta,
   productos,
+  promociones,
   cotizacion,
   textos,
   alCambiarCantidad,
@@ -56,6 +61,38 @@ export function CuentaDeLaVenta({
     <section className={estilos["cuenta"]} id="cuenta-de-la-venta">
       <ul className={estilos["lineas"]}>
         {cuenta.map((linea, indice) => {
+          if (linea.promocion !== undefined) {
+            // Una promoción se vende de a una: el nombre y el precio del combo, los platos elegidos debajo y «Quitar» (sin cantidad que corregir).
+            const promocion = promociones?.get(linea.productoId);
+            if (promocion === undefined) return null;
+            const platos = detalleDeLaPromocion(promocion, linea);
+            const importeDelCombo = cotizacion?.lineas[indice]?.importe.monto;
+            return (
+              <li key={linea.clave} className={estilos["linea"]}>
+                <div className={estilos["tituloDeLinea"]}>
+                  <span>
+                    {cantidadParaLeer(linea.cantidad, null)} {promocion.nombre}
+                  </span>
+                  <span className={estilos["importe"]}>
+                    {importeDelCombo === undefined ? "" : formatearImporte(importeDelCombo)}
+                  </span>
+                </div>
+                {platos.map((plato, i) => (
+                  <p key={i} className={estilos["detalle"]}>
+                    {plato}
+                  </p>
+                ))}
+                <Boton
+                  variante="secundaria"
+                  alTocar={() => {
+                    alQuitar(linea.clave);
+                  }}
+                >
+                  {textos.quitar}
+                </Boton>
+              </li>
+            );
+          }
           const producto = productos.get(linea.productoId);
           if (producto === undefined) return null;
           const forma = formaDeCantidad(producto);

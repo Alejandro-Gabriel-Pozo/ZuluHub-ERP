@@ -1,6 +1,7 @@
 import "server-only";
 
 import { armarConexiones } from "../../../src/composicion/conexiones";
+import { armarCorreoRecibido } from "../../../src/composicion/correo-recibido-de-la-web";
 import { armarEmisionFiscal } from "../../../src/composicion/emision-fiscal";
 import { armarSistema } from "../../../src/composicion/sistema";
 import { armarTrabajos } from "../../../src/composicion/trabajos";
@@ -57,6 +58,13 @@ export const trabajos = armarTrabajos(conexiones, {
 
 /** La guarda de migración, la salud y el secreto del cron (W6). */
 export const sistema = armarSistema(conexiones, {
+  registrar: (detalle) => {
+    console.error(detalle);
+  },
+});
+
+/** La recepción de las respuestas por correo (tramo 4): el webhook de Resend, firmado, sin sesión. */
+export const correoRecibido = armarCorreoRecibido(conexiones, {
   registrar: (detalle) => {
     console.error(detalle);
   },

@@ -30,6 +30,8 @@ export type CuentaDelClienteDb = {
     resultado: "APLICADA" | "SIN_EFECTO";
     motivo_sin_efecto: string | null;
     ticket_id: string | null;
+    /** 0210 (B): la factura cargada a cuenta que corrige la nota, si no es de un ticket. */
+    factura_id: string | null;
     asignado: string;
     imputado: string;
     excedente: string;
@@ -38,6 +40,36 @@ export type CuentaDelClienteDb = {
     excedente_asiento_id: string | null;
     aplicada_por: string;
     aplicada_en: Date;
+    creado_en: Generated<Date>;
+  };
+  /** 0209 (A): la marca de que una factura emitida a mano ya se cargó (o no tuvo efecto) en la cuenta del cliente. Solo inserción. */
+  factura_cargada_a_cuenta: {
+    id: Generated<string>;
+    empresa_id: string;
+    comprobante_id: string;
+    resultado: "CARGADA" | "SIN_EFECTO";
+    motivo_sin_efecto: string | null;
+    importe: string;
+    moneda: Generated<string>;
+    asiento_id: string | null;
+    cargada_por: string;
+    cargada_en: Date;
+    creado_en: Generated<Date>;
+  };
+  /** 0211 (C): la compensación entre las dos cuentas de una parte: une el asiento A_COBRAR y el A_PAGAR. Solo inserción. */
+  compensacion_de_saldo: {
+    id: Generated<string>;
+    empresa_id: string;
+    clave: string;
+    parte_id: string;
+    importe: string;
+    moneda: Generated<string>;
+    referencia: string | null;
+    huella: string;
+    asiento_a_cobrar_id: string;
+    asiento_a_pagar_id: string;
+    registrada_por: string;
+    registrada_en: Date;
     creado_en: Generated<Date>;
   };
 };

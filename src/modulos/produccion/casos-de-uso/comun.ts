@@ -8,6 +8,7 @@ import { ERRORES_DE_PRODUCCION_POR_RESTRICCION } from "../persistencia/errores-p
 import type { TxDeProduccion } from "./contrato";
 import type { ErrorDeProduccion } from "./errores";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
+import { esErrorDePersistencia } from "../../../puertos/transacciones";
 
 type R<S> = Resultado<S, ErrorDeProduccion>;
 
@@ -42,15 +43,12 @@ export async function exigirAlcanceDeLasDosSucursales(
   return ok(null);
 }
 
-const ES_ERROR_DE_PERSISTENCIA = (error: unknown): boolean =>
-  typeof error === "object" && error !== null && "tipo" in error;
-
 /**
  * Traducción de las restricciones de la base a errores de negocio: primero las de las tablas de producción y, si no es una de ellas, las de stock
  * (el libro se escribe en la misma transacción). Una restricción sin error de negocio sale como el `ErrorDePersistencia` tipado, nunca disfrazada.
  */
 export function traducir<T>(resultado: R<T>): R<T> {
-  if (resultado.ok || !ES_ERROR_DE_PERSISTENCIA(resultado.error)) return resultado;
+  if (resultado.ok || !esErrorDePersistencia(resultado.error)) return resultado;
   const error = resultado.error as unknown as { tipo: string; restriccion: string | null };
   if (
     (error.tipo === "Unicidad" || error.tipo === "Referencia" || error.tipo === "Check") &&

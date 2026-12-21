@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-021",
+  "fecha": "2026-12-18",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Una factura emitida a mano a un cliente del directorio deja un cargo en la cuenta corriente de ese cliente, y el cobro lo cancela como cualquier venta a cuenta.",
+  "que_cambia": "El dueño solo dijo «un cargo en cuenta corriente». SUPUESTO de diseño aceptado por Padre, no confirmado por el dueño: la perilla y el corte (sin corte no carga), y que el límite de crédito no frena la factura ya autorizada (queda en la auditoría).",
+  "donde": "Dueño a Padre, 18/12/2026: «Un cargo en cuenta corriente.»; perilla, corte y límite: supuestos aceptados por Padre en la revisión de #1046."
+}

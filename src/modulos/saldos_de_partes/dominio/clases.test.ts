@@ -61,7 +61,29 @@ describe("las clases de asiento", () => {
         exigeDetalle: false,
         admiteVencimiento: false,
       },
+      {
+        sentido: "A_COBRAR",
+        clase: "CARGO_DE_FACTURA_A_CUENTA",
+        signo: "+",
+        exigeDetalle: false,
+        admiteVencimiento: true,
+      },
+      // C (0211): la compensación entre las dos cuentas de una parte, en los dos sentidos.
+      {
+        sentido: "A_COBRAR",
+        clase: "COMPENSACION",
+        signo: "-",
+        exigeDetalle: false,
+        admiteVencimiento: false,
+      },
     ]);
+    expect(claseDe("A_PAGAR", "COMPENSACION")).toEqual({
+      sentido: "A_PAGAR",
+      clase: "COMPENSACION",
+      signo: "-",
+      exigeDetalle: false,
+      admiteVencimiento: false,
+    });
     expect(claseDe("A_PAGAR", "NOTA_DE_CREDITO_DE_VENTA")).toBeNull();
   });
 

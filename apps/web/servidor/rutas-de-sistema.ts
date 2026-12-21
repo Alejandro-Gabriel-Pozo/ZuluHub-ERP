@@ -5,7 +5,7 @@ import {
   atenderReporteDeCsp,
   atenderSalud,
 } from "../../../src/composicion/rutas-de-sistema";
-import { sistema, trabajos, web } from "./composicion";
+import { correoRecibido, sistema, trabajos, web } from "./composicion";
 
 /**
  * Las rutas de sistema vistas desde la aplicación (web-armazon §8.1 W6): `app/api/trabajos/cron`,
@@ -49,4 +49,12 @@ export function atenderElReporteDeCsp(pedido: Request): Promise<Response> {
       console.warn(detalle);
     },
   });
+}
+
+/**
+ * El webhook de Resend con el correo recibido (`POST /api/correo/recibido`): sin sesión y desde cualquier host; la garantía es la firma
+ * del webhook. Lo que decide está en `src/composicion/correo-recibido.ts`.
+ */
+export function atenderElCorreoRecibido(pedido: Request): Promise<Response> {
+  return correoRecibido.atender(pedido);
 }

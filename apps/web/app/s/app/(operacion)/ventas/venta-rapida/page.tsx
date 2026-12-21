@@ -4,12 +4,16 @@ import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { cobroDeLaPagina } from "../../../../../../servidor/cobrar";
 import { clientesParaVenderDeLaPagina } from "../../../../../../servidor/vender-a-cuenta";
 import { accionesDeLaPantallaDeCaja } from "../../../../../../servidor/ofertas-de-caja";
-import { cargarLaVentaRapida } from "../../../../../../servidor/venta-rapida";
+import {
+  cargarLaVentaRapida,
+  cargarLasPromocionesParaVender,
+} from "../../../../../../servidor/venta-rapida";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { RUTA_DE_LA_CAJA } from "../../../../../../ui/plantillas/caja/lista-de-caja";
 import { textosDeCobrar } from "../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
 import { textosDeVenderACuenta } from "../../../../../../ui/plantillas/cobrar/textos-de-vender-a-cuenta";
 import { textosDeLaVenta } from "../../../../../../ui/plantillas/venta/modelo-de-venta-rapida";
+import { textosDeVentaDePromocion } from "../../../../../../ui/plantillas/venta/textos-de-venta-de-promocion";
 import { PantallaDeVentaRapida } from "../../../../../../ui/plantillas/venta/PantallaDeVentaRapida.cliente";
 import {
   anularElTicketAccion,
@@ -31,6 +35,8 @@ export default async function PaginaDeLaVentaRapida() {
     if (!venta.ok) return <ErrorDelDetalle error={venta.error} />;
     if (venta.dato.incompleta)
       return <ErrorDelDetalle error={errorDeCodigo("VENTAS_ACCION_NO_PERMITIDA")} />;
+    // Las promociones: si la lectura falla, la venta se arma igual sin ellas (no se apaga el mostrador por una lectura caída).
+    const promociones = await cargarLasPromocionesParaVender(contexto);
     // La hoja de cobro: si la lectura falla, sale cerrada (el genérico) y la venta se arma igual (nunca se asume una caja).
     const cobro = await cobroDeLaPagina(contexto);
     // «Vender a cuenta corriente»: solo si la persona puede cargar a cuenta (lo decide el servidor: sin el permiso, o con el módulo cerrado, la lectura sale en el genérico) y hay clientes que elegir.
@@ -42,6 +48,11 @@ export default async function PaginaDeLaVentaRapida() {
           secciones={venta.dato.secciones}
           productos={venta.dato.productos}
           textos={textosDeLaVenta()}
+          promociones={
+            promociones.ok
+              ? { lista: promociones.dato, textos: textosDeVentaDePromocion() }
+              : undefined
+          }
           cotizar={cotizarElCarritoAccion}
           cobro={{
             // Si la lectura falla, la venta se arma igual y cobrar queda cerrado (la jornada se asume abierta: no se apaga la venta por una lectura caída).

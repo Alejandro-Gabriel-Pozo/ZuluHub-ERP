@@ -109,6 +109,8 @@ const TABLAS_DE_NEGOCIO = [
   "cierre_de_pedido", // 0207
   "devolucion_sin_nota_de_credito", // 0197
   "nota_de_credito_aplicada_a_cuenta", // 0199
+  "factura_cargada_a_cuenta", // 0209
+  "compensacion_de_saldo", // 0211
   "huella_de_email_de_admin", // 0138
   "retencion_de_pago", // 0133
   "dato_de_retencion", // 0133
@@ -739,6 +741,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "cierre_de_pedido:SELECT", // 0207
           "devolucion_sin_nota_de_credito:SELECT", // 0197
           "nota_de_credito_aplicada_a_cuenta:SELECT", // 0199
+          "factura_cargada_a_cuenta:SELECT", // 0209
+          "compensacion_de_saldo:SELECT", // 0211
           "retencion_de_pago:SELECT", // 0133
           "dato_de_retencion:SELECT", // 0133
           "reintegro_de_proveedor:SELECT", // 0136
@@ -2044,6 +2048,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         // 0206: las respuestas por correo a un pedido (solo inserción)
         ...[
           "asunto",
+          "autenticidad", // 0208
           "cuerpo",
           "empresa_id",
           "estado",
@@ -2076,12 +2081,39 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "empresa_id",
           "excedente",
           "excedente_asiento_id",
+          "factura_id", // 0210
           "imputado",
           "moneda",
           "motivo_sin_efecto",
           "resultado",
           "ticket_id",
         ].map((c) => `nota_de_credito_aplicada_a_cuenta.${c}`),
+        // 0209: la marca de que una factura emitida a mano ya se cargó a la cuenta del cliente (solo inserción; sin UPDATE ni DELETE)
+        ...[
+          "asiento_id",
+          "cargada_en",
+          "cargada_por",
+          "comprobante_id",
+          "empresa_id",
+          "importe",
+          "moneda",
+          "motivo_sin_efecto",
+          "resultado",
+        ].map((c) => `factura_cargada_a_cuenta.${c}`),
+        // 0211: la compensación entre las dos cuentas de una parte (solo inserción; sin UPDATE ni DELETE)
+        ...[
+          "asiento_a_cobrar_id",
+          "asiento_a_pagar_id",
+          "clave",
+          "empresa_id",
+          "huella",
+          "importe",
+          "moneda",
+          "parte_id",
+          "referencia",
+          "registrada_en",
+          "registrada_por",
+        ].map((c) => `compensacion_de_saldo.${c}`),
         ...[
           "alicuota",
           "anula_a",

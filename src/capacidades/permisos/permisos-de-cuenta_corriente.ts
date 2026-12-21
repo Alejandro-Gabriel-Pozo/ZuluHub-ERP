@@ -17,6 +17,8 @@ export const PERMISOS_DE_CUENTA_CORRIENTE = {
   "cuenta_corriente.cobrar_a_cuenta": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "cuenta_corriente.aplicar_saldo_a_favor": ["GERENTE", "ADMINISTRADOR"],
   "cuenta_corriente.anular_cobranza_a_cuenta": ["GERENTE", "ADMINISTRADOR"],
+  // C (dueño, 18/12/2026, «Si»; DEC-CCL-023): compensar las dos cuentas de una parte (cliente y proveedor) y anular una compensación: gerente y administrador, delegable en un rol propio.
+  "cuenta_corriente.compensar": ["GERENTE", "ADMINISTRADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["cuenta_corriente"]["acciones"],
   readonly RolDeEmpresa[]
