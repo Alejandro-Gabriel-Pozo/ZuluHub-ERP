@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-063",
+  "fecha": "2026-12-21",
+  "quien": "sesión",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Solo se pasan a la cuenta noches que una salida anticipada ya no puede sacar. Ajustar o quitar una ya pasada hace un cargo inverso, nunca edita ni borra.",
+  "que_cambia": "Casos de uso de la cuenta y disparadores que exigen un cargo vivo por noche pasada.",
+  "donde": "Plan de la fase 1 de T3+T4 servidor, revisado por Padre el 21/12/2026; plan v3 00-cadena-del-dinero-v3.md (repositorio de documentos)."
+}

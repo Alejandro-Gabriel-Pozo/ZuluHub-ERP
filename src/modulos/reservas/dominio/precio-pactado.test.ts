@@ -3,6 +3,8 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import {
   esCero,
   importeDeRenglon,
+  importeInverso,
+  laNocheSePuedePasar,
   nochesSinPrecio,
   renglonesFueraDeLasNoches,
   repartirElTotal,
@@ -67,5 +69,18 @@ describe("precio pactado: dominio", () => {
     expect(importeDeRenglon("x", true)).toEqual({ ok: false, error: "IMPORTE_INVALIDO" });
     expect(esCero("0.00")).toBe(true);
     expect(esCero("0.01")).toBe(false);
+  });
+
+  it("se pasan las noches ya empezadas antes de hoy y la de la entrada: lo que una salida anticipada ya no saca", () => {
+    expect(laNocheSePuedePasar("2027-01-10", "2027-01-10", "2027-01-10")).toBe(true);
+    expect(laNocheSePuedePasar("2027-01-11", "2027-01-11", "2027-01-10")).toBe(false);
+    expect(laNocheSePuedePasar("2027-01-11", "2027-01-12", "2027-01-10")).toBe(true);
+    expect(laNocheSePuedePasar("2027-01-12", "2027-01-11", "2027-01-10")).toBe(false);
+  });
+
+  it("el inverso de un cargo es el mismo importe con el signo cambiado", () => {
+    expect(importeInverso("33.34")).toBe("-33.34");
+    expect(importeInverso("-33.34")).toBe("33.34");
+    expect(importeInverso("0.00")).toBe("0.00");
   });
 });

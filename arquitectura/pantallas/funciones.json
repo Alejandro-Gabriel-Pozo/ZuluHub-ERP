@@ -2773,6 +2773,24 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/tipos-de-habitacion"
     },
+    "reservas.abrirCuentaDeLaEstadia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T4 de Reservas (21/12/2026): el servidor de la cuenta de la estadía va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
+      "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
+      "vence": "2027-03-10"
+    },
+    "reservas.cuentaDeLaEstadia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T4 de Reservas (21/12/2026): el servidor de la cuenta de la estadía va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
+      "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
+      "vence": "2027-03-10"
+    },
+    "reservas.pasarNochesALaCuenta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T4 de Reservas (21/12/2026): el servidor de la cuenta de la estadía va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
+      "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
+      "vence": "2027-03-10"
+    },
     "reservas.ajustarPrecio": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",

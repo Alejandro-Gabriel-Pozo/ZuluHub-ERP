@@ -12,6 +12,7 @@ export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   verEstadia: { accion: "estadias.ver" },
   verReserva: { accion: "estadias.ver" },
   precioDeLaEstadia: { accion: "estadias.ver" },
+  cuentaDeLaEstadia: { accion: "folios.ver" },
   listarArmados: { accion: "armados.ver" },
   listarCamas: { accion: "camas.ver" },
   armadosDeLasHabitaciones: { accion: "habitaciones.ver" },

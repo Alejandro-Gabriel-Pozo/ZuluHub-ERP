@@ -1,4 +1,9 @@
-import { importeATexto, importeDesdeTexto } from "../../../primitivas/dinero/importe";
+import {
+  importeATexto,
+  importeCero,
+  importeDesdeTexto,
+  restar,
+} from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
@@ -69,4 +74,17 @@ export function importeDeRenglon(
   if (!canonico.ok || canonico.valor === null) return err("IMPORTE_INVALIDO");
   if (!conMotivo && esCero(canonico.valor)) return err("CORTESIA_SIN_MOTIVO");
   return ok(canonico.valor);
+}
+
+/**
+ * ¿La noche se puede pasar a la cuenta hoy? Solo las que una salida anticipada ya no puede sacar: las anteriores a hoy y la de la entrada (salir el mismo día cuenta esa noche). Así una
+ * noche pasada a la cuenta nunca desaparece. `hoy` es el día civil de Argentina.
+ */
+export function laNocheSePuedePasar(noche: string, hoy: string, entrada: string): boolean {
+  return noche < hoy || noche <= entrada;
+}
+
+/** El importe de un cargo inverso: el mismo, con el signo cambiado (texto decimal). */
+export function importeInverso(importe: string): string {
+  return importeATexto(restar(importeCero(ARS), importeDesdeTexto(ARS, importe)));
 }

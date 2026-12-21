@@ -157,6 +157,18 @@
     "estadias.ajustar_precio": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
+    },
+    "folios.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "folios.abrir": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "estadias.liquidar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
     }
   }
 }

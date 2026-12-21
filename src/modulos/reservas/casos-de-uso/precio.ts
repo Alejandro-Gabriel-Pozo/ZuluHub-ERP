@@ -9,6 +9,8 @@ import { ES_UUID, prepararCaso } from "./comun";
 import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { estadiaBloqueada } from "./estadias";
+import { anularLosCargosEnTx, bloquearCuentaYEstadia, cargarLasNochesEnTx } from "./cuenta-en-tx";
+import type { Cuenta } from "../persistencia/repositorio-de-cuenta";
 import {
   accionDelPrecio,
   constanciaDePrecio,
@@ -31,6 +33,7 @@ export const DE_LA_BASE = [
   "MOTIVO_INVALIDO",
   "CORTESIA_SIN_MOTIVO",
   "ESTADIA_CERRADA",
+  "CUENTA_CERRADA",
 ] as const;
 
 export type EntradaDePactarPrecio = PrecioPedido & Readonly<{ estadiaId: string }>;
@@ -84,19 +87,21 @@ export async function prepararSobreRenglones(
   estadiaId: string,
   clave: string,
   huella: string,
-): Promise<R<Readonly<{ estadia: Estadia; repetida: SalidaDePrecio | null }>>> {
-  const actual = await estadiaBloqueada(tx, contexto, estadiaId);
-  if (!actual.ok) return actual;
-  const estadia = actual.valor;
+): Promise<
+  R<Readonly<{ estadia: Estadia; cuenta: Cuenta | null; repetida: SalidaDePrecio | null }>>
+> {
+  const tomadas = await bloquearCuentaYEstadia(tx, contexto, estadiaId);
+  if (!tomadas.ok) return tomadas;
+  const { estadia, cuenta } = tomadas.valor;
   const previo = await tx.renglonesPactados.pactoPorId(contexto.empresaId, clave);
   if (previo !== null) {
     return previo.huella === huella
-      ? ok({ estadia, repetida: await precioActual(tx, contexto, estadia.id, true) })
+      ? ok({ estadia, cuenta, repetida: await precioActual(tx, contexto, estadia.id, true) })
       : err("CLAVE_REUTILIZADA");
   }
   // Una finalizada todavía se puede ajustar (la cuenta de la estadía se cierra después); una cancelada o sin presentarse no tiene precio.
   if (estadia.estado === "CANCELADA" || estadia.estado === "NO_SHOW") return err("ESTADIA_CERRADA");
-  return ok({ estadia, repetida: null });
+  return ok({ estadia, cuenta, repetida: null });
 }
 
 /** Los renglones pedidos, todos vigentes: uno que ya se anuló es que otro se adelantó (`VERSION_DESACTUALIZADA`); uno que no es de la estadía no existe. */
@@ -131,6 +136,7 @@ async function reemplazarEnTx(
     tipo: Extract<TipoDePacto, "AJUSTAR" | "QUITAR">;
     motivo: string;
     estadia: Estadia;
+    cuenta: Cuenta | null;
     viejos: readonly Renglon[];
     nuevos: readonly DatosDelRenglon[];
   }>,
@@ -155,12 +161,40 @@ async function reemplazarEnTx(
     { pactoId, motivo: operacion.tipo === "AJUSTAR" ? "AJUSTE" : "QUITADO" },
   );
   if (anulados !== operacion.viejos.length) return err("VERSION_DESACTUALIZADA");
-  await tx.renglonesPactados.insertarRenglones(
+  const nuevos = await tx.renglonesPactados.insertarRenglones(
     contexto.empresaId,
     estadia,
     pactoId,
     operacion.nuevos,
   );
+  // Lo que ya estaba en la cuenta: contraasiento del viejo y cargo del nuevo, en la misma transacción.
+  const pasados = operacion.viejos.filter((r) => r.liquidacionId !== null);
+  if (pasados.length > 0) {
+    if (operacion.cuenta === null) throw new Error("una noche pasada a la cuenta no tiene cuenta");
+    const anulados = await anularLosCargosEnTx(
+      tx,
+      contexto,
+      persona,
+      operacion.cuenta,
+      estadia,
+      pasados,
+    );
+    if (!anulados.ok) return anulados;
+    // Los nuevos salen en el orden en que se pidieron: el reemplazo de cada noche pasada vuelve a la cuenta.
+    const reemplazos = nuevos.filter((n) =>
+      pasados.some(
+        (v) => v.noche === n.noche && v.productoId === n.productoId && v.clave === n.clave,
+      ),
+    );
+    if (reemplazos.length > 0) {
+      const cargados = await cargarLasNochesEnTx(tx, contexto, persona, {
+        cuenta: operacion.cuenta,
+        estadia,
+        renglones: reemplazos,
+      });
+      if (!cargados.ok) return cargados;
+    }
+  }
   await constanciaDePrecio(tx, contexto, persona, {
     accion: operacion.tipo === "AJUSTAR" ? "PRECIO_AJUSTADO" : "PRECIO_QUITADO",
     pactoId,
@@ -254,6 +288,7 @@ export function armarAjustarPrecio(dependencias: DependenciasDeReservas) {
             tipo: "AJUSTAR",
             motivo: motivo.valor,
             estadia: sobre.valor.estadia,
+            cuenta: sobre.valor.cuenta,
             viejos: viejos.valor,
             nuevos: viejos.valor.map((r, i) => {
               const cambio = cambios[i] as (typeof cambios)[number];
@@ -331,6 +366,7 @@ export function armarQuitarRenglones(dependencias: DependenciasDeReservas) {
             tipo: "QUITAR",
             motivo: motivo.valor,
             estadia: sobre.valor.estadia,
+            cuenta: sobre.valor.cuenta,
             viejos: viejos.valor,
             nuevos: [],
           });

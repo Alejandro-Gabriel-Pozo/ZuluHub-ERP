@@ -37,7 +37,12 @@ export type DatosDelRenglon = Readonly<{
   motivoDeCortesia: string | null;
 }>;
 
-export type Renglon = DatosDelRenglon & Readonly<{ id: string }>;
+export type Renglon = DatosDelRenglon &
+  Readonly<{
+    id: string;
+    /** Con dato, la noche ya está pasada a la cuenta de la estadía. */
+    liquidacionId: string | null;
+  }>;
 
 /** Los renglones de una estadía son de SOLO INSERCIÓN: lo único que cambia es anularlos (una vez). La base impide dos vigentes iguales y que contradigan a la estadía. */
 export interface RepositorioDePrecio {

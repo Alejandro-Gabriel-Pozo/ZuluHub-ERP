@@ -1,0 +1,442 @@
+import { randomUUID } from "node:crypto";
+import pg from "pg";
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import type { Capacidad } from "../../src/modulos/reservas/publico";
+import type { Resultado } from "../../src/primitivas/resultado/resultado";
+import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
+import { productoDeBase } from "./catalogo-apoyo";
+import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
+import { ahoraDeLaCorrida, hoyDeNegocio } from "./reloj-de-la-corrida";
+import {
+  armarCasosDeReservas,
+  armarConsultasDeReservas,
+  crearEntornoDeReservas,
+  crearMundoDeReservas,
+  sumarPersonaDeReservas,
+  type MundoDeReservas,
+  type TxDeReservasDePrueba,
+} from "./reservas-apoyo";
+import { crearParte } from "./reservas-estadia-cliente-apoyo";
+import { nombreUnico } from "./unicos";
+
+/**
+ * La CUENTA DE LA ESTADÍA y el pase de noches (tramo T4 de Reservas) con una base real y los roles reales: apertura con responsable identificado, un cargo por noche, la repetición, dos
+ * actores a la vez, el ajuste de una noche ya pasada con su contraasiento, la jornada con el corte de la sucursal, la auditoría en la misma transacción y el aislamiento.
+ * Previene: una noche cobrada dos veces, dos cuentas para la misma estadía, una noche pasada que desaparece sin contraasiento, un consumo en el día equivocado y datos de otra empresa.
+ */
+
+const base = inject("baseDePruebas");
+vi.setConfig({ testTimeout: 60_000 });
+
+const DOBLE: Capacidad = {
+  maximoAdultos: 2,
+  maximoMenores: 1,
+  plazas: 2,
+  plazasEnCamaCompartida: 0,
+  maximoCamasExtra: 1,
+  maximoCunas: 1,
+};
+const id = (): string => randomUUID();
+const dia = (desplazamiento: number): string => {
+  const r = sumarDiasCiviles(hoyDeNegocio(), desplazamiento);
+  if (!r.ok) throw new Error(r.error);
+  return r.valor;
+};
+const valor = <T, E>(r: Resultado<T, E>): T => {
+  if (!r.ok) throw new Error(`se esperaba ok y fue ${JSON.stringify(r.error)}`);
+  return r.valor;
+};
+const error = <T, E>(r: Resultado<T, E>): E | null => (r.ok ? null : r.error);
+/** La 01:30 de Argentina de un día (UTC-3, sin horario de verano). */
+const a0130 = (fecha: string): Date => new Date(`${fecha}T01:30:00-03:00`);
+
+describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
+  let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
+  let entornoBase: ReturnType<typeof crearEntornoDePrueba>;
+  let entorno: ReturnType<typeof crearEntornoDeReservas>;
+  let dueno: pg.Client;
+  let casos: ReturnType<typeof armarCasosDeReservas>;
+  let consultas: ReturnType<typeof armarConsultasDeReservas>;
+  let m: MundoDeReservas;
+  let otra: MundoDeReservas;
+  let alojamiento: string;
+  let cliente: string;
+  let otroCliente: string;
+  const fallos = { auditoria: false };
+
+  beforeAll(async () => {
+    if (base === null) return;
+    propia = await crearBaseAparte(base);
+    entornoBase = crearEntornoDePrueba(propia.base, 4);
+    entorno = crearEntornoDeReservas(propia.base, 8, (tx): TxDeReservasDePrueba => ({
+      ...tx,
+      auditoria: {
+        registrar: (e) => {
+          if (fallos.auditoria && e.entidad === "folio") {
+            return Promise.reject(new Error("falla de la auditoría"));
+          }
+          return tx.auditoria.registrar(e);
+        },
+      },
+    }));
+    casos = armarCasosDeReservas(entorno);
+    consultas = armarConsultasDeReservas(entorno);
+    dueno = new pg.Client({ connectionString: propia.base.dueno });
+    await dueno.connect();
+    m = await crearMundoDeReservas(entornoBase, dueno);
+    otra = await crearMundoDeReservas(entornoBase, dueno);
+    alojamiento = await productoDeBase(dueno, m.empresa, { nombre: nombreUnico("Alojamiento") });
+    cliente = await crearParte(dueno, m);
+    otroCliente = await crearParte(dueno, m);
+  });
+  afterAll(async () => {
+    await dueno.end();
+    await entorno.cerrar();
+    await entornoBase.cerrar();
+    await propia.destruir();
+  });
+
+  const contar = async (texto: string, parametros: unknown[] = []) =>
+    Number((await dueno.query<{ n: string }>(texto, parametros)).rows[0]?.n);
+  const cuentasDe = (estadiaId: string) =>
+    contar("select count(*) as n from vinculo_folio_estadia where estadia_id = $1", [estadiaId]);
+  const cargosDe = (estadiaId: string) =>
+    dueno
+      .query<{ importe: string; anulado: boolean; inverso: boolean }>(
+        `select c.importe::text, c.anulado_por_id is not null as anulado, c.anula_cargo_id is not null as inverso
+           from cargo_de_folio c join renglon_pactado r on r.id = c.renglon_id where c.estadia_id = $1 order by r.noche, c.creado_en, c.importe`,
+        [estadiaId],
+      )
+      .then((r) => r.rows);
+
+  /** Dentro de dos días: la estadía empieza hoy, así que las noches de hoy y de mañana ya se pueden pasar. */
+  const luego = () => m.ctx(new Date(ahoraDeLaCorrida().getTime() + 2 * 86_400_000));
+  const habitacion = async (): Promise<string> => {
+    const tipo = valor(
+      await casos.crearTipoDeHabitacion(m.ctx(), {
+        id: id(),
+        sucursalId: m.sucursal,
+        nombre: nombreUnico("Tipo"),
+        encuadre: "HOSPEDAJE",
+        capacidad: DOBLE,
+      }),
+    ).tipo.id;
+    return valor(
+      await casos.crearHabitacion(m.ctx(), {
+        id: id(),
+        sucursalId: m.sucursal,
+        nombre: nombreUnico("Hab"),
+        tipoId: tipo,
+      }),
+    ).habitacion.id;
+  };
+
+  /** Una estadía de hoy a dentro de cuatro días, con precio, cliente y (salvo que se pida otra cosa) con el huésped adentro. */
+  const enCasa = async (
+    opciones: Readonly<{ parte?: string | null; entrar?: boolean; total?: string }> = {},
+  ) => {
+    const e = valor(
+      await casos.crearEstadia(m.ctx(), {
+        id: id(),
+        habitacionId: await habitacion(),
+        entrada: dia(0),
+        salida: dia(4),
+        titular: "Ana Pérez",
+        adultos: 2,
+        menores: 0,
+        precio: { id: id(), productoId: alojamiento, total: opciones.total ?? "400" },
+      }),
+    ).estadia;
+    const parte = opciones.parte === undefined ? cliente : opciones.parte;
+    if (parte !== null) {
+      valor(await casos.vincularEstadiaConCliente(m.ctx(), { estadiaId: e.id, parteId: parte }));
+    }
+    if (opciones.entrar !== false) {
+      valor(await casos.registrarEntrada(m.ctx(), { estadiaId: e.id }));
+    }
+    const renglones = valor(
+      await consultas.precioDeLaEstadia(m.ctx(), { estadiaId: e.id }),
+    ).renglones;
+    return { id: e.id, renglones: renglones.map((r) => r.id) };
+  };
+  const cuentaDe = async (estadiaId: string) =>
+    valor(await consultas.cuentaDeLaEstadia(m.ctx(), { estadiaId }));
+
+  describe("abrir", () => {
+    it("abrir dos veces la cuenta, con la misma clave o con otra, devuelve la misma sin escribir ni auditar", async () => {
+      const e = await enCasa();
+      const clave = id();
+      const primera = valor(
+        await casos.abrirCuentaDeLaEstadia(m.ctx(), { id: clave, estadiaId: e.id }),
+      );
+      expect(primera).toMatchObject({ yaEstaba: false, cuenta: { responsableParteId: cliente } });
+      for (const otraClave of [clave, id()]) {
+        const r = valor(
+          await casos.abrirCuentaDeLaEstadia(m.ctx(), { id: otraClave, estadiaId: e.id }),
+        );
+        expect(r).toMatchObject({ yaEstaba: true, cuenta: { id: clave } });
+      }
+      expect(await cuentasDe(e.id)).toBe(1);
+      expect(
+        await contar(
+          "select count(*) as n from auditoria_empresa where accion = 'CUENTA_DE_ESTADIA_ABIERTA' and entidad_id = $1",
+          [clave],
+        ),
+      ).toBe(1);
+      expect(
+        error(
+          await casos.abrirCuentaDeLaEstadia(m.ctx(), {
+            id: id(),
+            estadiaId: e.id,
+            responsableParteId: otroCliente,
+          }),
+        ),
+      ).toBe("CUENTA_CON_OTRO_RESPONSABLE");
+      const otraEstadia = await enCasa();
+      expect(
+        error(
+          await casos.abrirCuentaDeLaEstadia(m.ctx(), { id: clave, estadiaId: otraEstadia.id }),
+        ),
+      ).toBe("CLAVE_REUTILIZADA");
+    });
+
+    it("sin cliente identificado no se abre; con otro responsable lo decide gerencia o administración", async () => {
+      const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
+      const sin = await enCasa({ parte: null });
+      expect(
+        error(await casos.abrirCuentaDeLaEstadia(m.ctx(), { id: id(), estadiaId: sin.id })),
+      ).toBe("CLIENTE_NO_IDENTIFICADO");
+      const atajo = id();
+      await dueno.query(
+        `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, es_atajo, creado_por)
+         values ($1, $2, gen_random_uuid(), 'HUMANA', 'Alta rápida', true, $3)`,
+        [atajo, m.empresa, m.persona],
+      );
+      const e = await enCasa();
+      expect(
+        error(
+          await casos.abrirCuentaDeLaEstadia(m.ctx(), {
+            id: id(),
+            estadiaId: e.id,
+            responsableParteId: atajo,
+          }),
+        ),
+      ).toBe("CLIENTE_NO_IDENTIFICADO");
+      expect(
+        error(
+          await casos.abrirCuentaDeLaEstadia(operador(), {
+            id: id(),
+            estadiaId: e.id,
+            responsableParteId: otroCliente,
+          }),
+        ),
+      ).toBe("SIN_PERMISO");
+      expect(
+        valor(
+          await casos.abrirCuentaDeLaEstadia(m.ctx(), {
+            id: id(),
+            estadiaId: e.id,
+            responsableParteId: otroCliente,
+          }),
+        ).cuenta.responsableParteId,
+      ).toBe(otroCliente);
+    });
+  });
+
+  describe("pasar las noches", () => {
+    it("pasar dos veces las mismas noches con la misma clave deja un cargo por noche; con otras, CLAVE_REUTILIZADA", async () => {
+      const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
+      const operadorLuego = () => operador(new Date(ahoraDeLaCorrida().getTime() + 2 * 86_400_000));
+      const e = await enCasa();
+      const pase = { id: id(), estadiaId: e.id, renglonIds: e.renglones.slice(0, 2) };
+      expect(valor(await casos.pasarNochesALaCuenta(operadorLuego(), pase))).toMatchObject({
+        saldo: "200.00",
+        yaEstaba: false,
+      });
+      expect(valor(await casos.pasarNochesALaCuenta(operadorLuego(), pase)).yaEstaba).toBe(true);
+      expect(
+        error(
+          await casos.pasarNochesALaCuenta(operadorLuego(), {
+            ...pase,
+            renglonIds: [e.renglones[0] as string],
+          }),
+        ),
+      ).toBe("CLAVE_REUTILIZADA");
+      expect((await cargosDe(e.id)).map((c) => c.importe)).toEqual(["100.00", "100.00"]);
+      const cuenta = await cuentaDe(e.id);
+      expect(cuenta.saldo).toBe("200.00");
+      expect(cuenta.sinPasar.map((r) => r.noche)).toEqual([dia(2), dia(3)]);
+    });
+
+    it("solo noches que una salida anticipada ya no puede sacar, y solo con el huésped adentro", async () => {
+      const e = await enCasa();
+      expect(
+        error(
+          await casos.pasarNochesALaCuenta(luego(), {
+            id: id(),
+            estadiaId: e.id,
+            renglonIds: [e.renglones[2] as string],
+          }),
+        ),
+      ).toBe("NOCHE_TODAVIA_NO_SE_PUEDE_PASAR");
+      const sinEntrar = await enCasa({ entrar: false });
+      expect(
+        error(
+          await casos.pasarNochesALaCuenta(luego(), {
+            id: id(),
+            estadiaId: sinEntrar.id,
+            renglonIds: [sinEntrar.renglones[0] as string],
+          }),
+        ),
+      ).toBe("TRANSICION_NO_PERMITIDA");
+      // La salida anticipada saca las noches que no se duermen; las pasadas quedan.
+      valor(
+        await casos.pasarNochesALaCuenta(luego(), {
+          id: id(),
+          estadiaId: e.id,
+          renglonIds: e.renglones.slice(0, 2),
+        }),
+      );
+      valor(await casos.registrarSalida(luego(), { estadiaId: e.id }));
+      const cuenta = await cuentaDe(e.id);
+      expect(cuenta.saldo).toBe("200.00");
+      expect(cuenta.sinPasar).toEqual([]);
+    });
+
+    it("dos pases a la vez de las mismas noches dejan un solo cargo por noche y una sola cuenta", async () => {
+      const e = await enCasa();
+      const pase = () => ({ id: id(), estadiaId: e.id, renglonIds: e.renglones.slice(0, 2) });
+      const r = await Promise.all([
+        casos.pasarNochesALaCuenta(luego(), pase()),
+        casos.pasarNochesALaCuenta(luego(), pase()),
+      ]);
+      expect(r.map(error).sort()).toEqual(["NOCHE_YA_PASADA", null].sort());
+      expect((await cargosDe(e.id)).length).toBe(2);
+      expect(await cuentasDe(e.id)).toBe(1);
+    });
+
+    it("dos aperturas a la vez dejan una sola cuenta", async () => {
+      const e = await enCasa();
+      const r = await Promise.all([
+        casos.abrirCuentaDeLaEstadia(m.ctx(), { id: id(), estadiaId: e.id }),
+        casos.abrirCuentaDeLaEstadia(m.ctx(), { id: id(), estadiaId: e.id }),
+      ]);
+      expect(r.map((x) => valor(x).yaEstaba).sort()).toEqual([false, true]);
+      expect(await cuentasDe(e.id)).toBe(1);
+    });
+
+    it("la jornada del cargo usa el corte de la sucursal: a la 01:30 con corte 04:00 es el día anterior", async () => {
+      for (const [corte, esperado] of [
+        ["04:00", dia(1)],
+        ["00:00", dia(2)],
+      ] as const) {
+        await dueno.query("update sucursal set hora_de_corte = $2 where id = $1", [
+          m.sucursal,
+          corte,
+        ]);
+        const e = await enCasa();
+        valor(
+          await casos.pasarNochesALaCuenta(m.ctx(a0130(dia(2))), {
+            id: id(),
+            estadiaId: e.id,
+            renglonIds: [e.renglones[0] as string],
+          }),
+        );
+        expect((await cuentaDe(e.id)).cargos.map((c) => c.fechaNegocio)).toEqual([esperado]);
+      }
+      await dueno.query("update sucursal set hora_de_corte = '00:00' where id = $1", [m.sucursal]);
+    });
+  });
+
+  describe("corregir una noche ya pasada", () => {
+    const pasada = async () => {
+      const e = await enCasa();
+      valor(
+        await casos.pasarNochesALaCuenta(luego(), {
+          id: id(),
+          estadiaId: e.id,
+          renglonIds: e.renglones.slice(0, 2),
+        }),
+      );
+      return e;
+    };
+
+    it("ajustarla hace el cargo inverso y el nuevo, una sola vez aunque se repita", async () => {
+      const e = await pasada();
+      const ajuste = {
+        id: id(),
+        estadiaId: e.id,
+        cambios: [{ renglonId: e.renglones[0] as string, importe: "70" }],
+        motivo: "Se acordó otro precio",
+      };
+      valor(await casos.ajustarPrecio(m.ctx(), ajuste));
+      expect(valor(await casos.ajustarPrecio(m.ctx(), ajuste)).yaEstaba).toBe(true);
+      expect((await cargosDe(e.id)).map((c) => [c.importe, c.anulado, c.inverso])).toEqual([
+        ["100.00", true, false],
+        ["-100.00", false, true],
+        ["70.00", false, false],
+        ["100.00", false, false],
+      ]);
+      expect((await cuentaDe(e.id)).saldo).toBe("170.00");
+    });
+
+    it("quitarla deja el contraasiento y el saldo baja", async () => {
+      const e = await pasada();
+      valor(
+        await casos.quitarRenglones(m.ctx(), {
+          id: id(),
+          estadiaId: e.id,
+          renglonIds: [e.renglones[1] as string],
+          motivo: "No correspondía",
+        }),
+      );
+      expect((await cuentaDe(e.id)).saldo).toBe("100.00");
+      expect((await cargosDe(e.id)).length).toBe(3);
+    });
+  });
+
+  describe("atomicidad y aislamiento", () => {
+    it("si la auditoría falla no queda cuenta, ni marca, ni cargo", async () => {
+      const e = await enCasa();
+      fallos.auditoria = true;
+      try {
+        await expect(
+          casos.pasarNochesALaCuenta(luego(), {
+            id: id(),
+            estadiaId: e.id,
+            renglonIds: [e.renglones[0] as string],
+          }),
+        ).rejects.toThrow("falla de la auditoría");
+      } finally {
+        fallos.auditoria = false;
+      }
+      expect(await cuentasDe(e.id)).toBe(0);
+      expect(await cargosDe(e.id)).toEqual([]);
+      expect(
+        await contar(
+          "select count(*) as n from renglon_pactado where estadia_id = $1 and liquidacion_id is not null",
+          [e.id],
+        ),
+      ).toBe(0);
+    });
+
+    it("otra empresa no ve ni carga la cuenta ajena", async () => {
+      const e = await enCasa();
+      expect(error(await consultas.cuentaDeLaEstadia(otra.ctx(), { estadiaId: e.id }))).toBe(
+        "ESTADIA_NO_ENCONTRADA",
+      );
+      expect(
+        error(await casos.abrirCuentaDeLaEstadia(otra.ctx(), { id: id(), estadiaId: e.id })),
+      ).toBe("ESTADIA_NO_ENCONTRADA");
+      expect(
+        error(
+          await casos.pasarNochesALaCuenta(otra.ctx(), {
+            id: id(),
+            estadiaId: e.id,
+            renglonIds: [e.renglones[0] as string],
+          }),
+        ),
+      ).toBe("ESTADIA_NO_ENCONTRADA");
+    });
+  });
+});
