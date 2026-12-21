@@ -113,7 +113,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-060"
+      "decision": "DEC-RES-061"
     }
   },
   "roles.accion.estadias.ajustar_precio": {
@@ -126,7 +126,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-060"
+      "decision": "DEC-RES-061"
     }
   },
   "roles.accion.folios.ver": {
@@ -139,7 +139,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-062"
+      "decision": "DEC-RES-063"
     }
   },
   "roles.accion.folios.abrir": {
@@ -152,7 +152,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-062"
+      "decision": "DEC-RES-063"
     }
   },
   "roles.accion.estadias.liquidar": {
@@ -165,7 +165,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-062"
+      "decision": "DEC-RES-063"
     }
   },
   "roles.accion.armados.ver": {
