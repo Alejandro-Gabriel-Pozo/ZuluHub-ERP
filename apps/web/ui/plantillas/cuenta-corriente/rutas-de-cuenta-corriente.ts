@@ -44,3 +44,7 @@ export const rutaDelSaldoAFavor = (parteId: string): string =>
 /** «Anular cobranza a cuenta» (T1b-2b): la de un cobro a cuenta del estado de cuenta, por el ingreso de Caja que la identifica. */
 export const rutaDeAnularLaCobranza = (parteId: string, ingresoId: string): string =>
   `${rutaDeLaFichaDeCuenta(parteId)}/anular-cobranza/${ingresoId}`;
+
+/** «Compensar cuentas» (D): lo que la parte nos debe contra lo que le debemos, desde la ficha de la parte. La parte sale de la dirección y la valida el servidor. */
+export const rutaDeCompensar = (parteId: string): string =>
+  `${rutaDeLaFichaDeCuenta(parteId)}/compensar`;

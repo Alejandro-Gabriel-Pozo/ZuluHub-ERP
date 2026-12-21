@@ -18,11 +18,18 @@ const VENDER = "apps/web/ui/plantillas/cobrar/HojaDeVenderACuenta.cliente.tsx";
 const SALDO_A_FAVOR = "apps/web/ui/plantillas/cuenta-corriente/PantallaDeSaldoAFavor.cliente.tsx";
 const ANULAR_COBRANZA =
   "apps/web/ui/plantillas/cuenta-corriente/FormularioDeAnularCobranzaACuenta.cliente.tsx";
+const COMPENSAR = "apps/web/ui/plantillas/cuenta-corriente/PantallaDeCompensar.cliente.tsx";
 /** T1b-2b: aplicar el saldo a favor y anular una cobranza a cuenta (maqueta T1b-2, B y C; inventario aceptado por el orquestador, DEC-CCL-016; CC-012 y CC-013 del dueño). */
 const PROPOSITO_DEL_SALDO = (para: string): Proposito => ({
   para,
   fuente:
     "Pedernal-docs/11-especificaciones/briefs/reservas/00-cadena-del-dinero-v3.md (T1b) y la maqueta T1b-2 («Aplicar saldo a favor» y «Anular cobranza a cuenta»); arquitectura/decisiones/registro/DEC-CCL-012.json, DEC-CCL-013.json y DEC-CCL-016.json",
+});
+/** D: «Compensar cuentas» (compensación entre las dos cuentas de una parte; el dueño la confirmó el 19/12/2026, `DEC-CCL-023`). */
+const PROPOSITO_DE_COMPENSAR = (para: string): Proposito => ({
+  para,
+  fuente:
+    "arquitectura/decisiones/registro/DEC-CCL-023.json (compensar las dos cuentas de una parte; se anula entera) y la ficha de pantalla src/capacidades/pantallas/ficha-de-compensar.ts",
 });
 const REQUIERE_CUENTA_CORRIENTE = {
   modulo: "cuenta_corriente",
@@ -159,6 +166,39 @@ export const DATOS_DE_CUENTA_CORRIENTE = {
     ],
     consumidores: [ANULAR_COBRANZA],
     ponerPor: ["cuenta_corriente.anular_cobranza_a_cuenta"],
+    requiere: REQUIERE_CUENTA_CORRIENTE,
+  },
+  "importe-a-compensar-de-factura": {
+    ficha: "src/primitivas/dinero/forma-del-importe.ts",
+    propositos: [
+      PROPOSITO_DE_COMPENSAR(
+        "Importe en pesos que se compensa de una factura o un ticket; no puede pasar de lo pendiente de ese renglón y los dos lados tienen que sumar lo mismo (lo impone el servidor y, en la base, el libro).",
+      ),
+    ],
+    consumidores: [COMPENSAR],
+    ponerPor: ["cuenta_corriente.compensar"],
+    requiere: REQUIERE_CUENTA_CORRIENTE,
+  },
+  "referencia-de-la-compensacion": {
+    ficha: "src/modulos/saldos_de_partes/dominio/asiento.ts",
+    propositos: [
+      PROPOSITO_DE_COMPENSAR(
+        "Referencia opcional de la compensación (un acuerdo, una nota); queda en el detalle de los dos asientos y en la auditoría.",
+      ),
+    ],
+    consumidores: [COMPENSAR],
+    ponerPor: ["cuenta_corriente.compensar"],
+    requiere: REQUIERE_CUENTA_CORRIENTE,
+  },
+  "motivo-de-anulacion-de-compensacion": {
+    ficha: "src/modulos/saldos_de_partes/dominio/asiento.ts",
+    propositos: [
+      PROPOSITO_DE_COMPENSAR(
+        "Motivo, obligatorio, con el que se anula una compensación entera: los dos lados vuelven a quedar abiertos; queda en el detalle de los espejos y en la auditoría.",
+      ),
+    ],
+    consumidores: [COMPENSAR],
+    ponerPor: ["cuenta_corriente.compensar"],
     requiere: REQUIERE_CUENTA_CORRIENTE,
   },
   "cliente-a-cuenta-de-la-venta": {

@@ -1202,5 +1202,109 @@
     "fuente": {
       "decision": "DEC-CCL-019"
     }
+  },
+  "cuenta_corriente.compensar.titulo": {
+    "porDefecto": "Compensar cuentas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
+        "nombre": "textosDeCompensar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-023"
+    }
+  },
+  "cuenta_corriente.compensar.nos_debe": {
+    "porDefecto": "Lo que nos debe",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
+        "nombre": "textosDeCompensar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-023"
+    }
+  },
+  "cuenta_corriente.compensar.le_debemos": {
+    "porDefecto": "Lo que le debemos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
+        "nombre": "textosDeCompensar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-023"
+    }
+  },
+  "cuenta_corriente.compensar.importe": {
+    "porDefecto": "Importe a compensar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
+        "nombre": "textosDeCompensar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-023"
+    }
+  },
+  "cuenta_corriente.compensar.referencia": {
+    "porDefecto": "Referencia",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
+        "nombre": "textosDeCompensar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-023"
+    }
+  },
+  "cuenta_corriente.compensar.compensar": {
+    "porDefecto": "Compensar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
+        "nombre": "textosDeCompensar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-023"
+    }
+  },
+  "cuenta_corriente.compensar.lados_desiguales": {
+    "porDefecto": "Los dos lados tienen que sumar lo mismo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
+        "nombre": "textosDeCompensar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-023"
+    }
+  },
+  "cuenta_corriente.compensar.hechas": {
+    "porDefecto": "Compensaciones hechas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
+        "nombre": "textosDeCompensar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-023"
+    }
   }
 }
