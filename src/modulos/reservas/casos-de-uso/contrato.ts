@@ -7,6 +7,8 @@ import type { RepositorioDeBloqueos } from "../persistencia/repositorio-de-bloqu
 import type { RepositorioDeArmados } from "../persistencia/repositorio-de-armados";
 import type { RepositorioDeReservas } from "../persistencia/repositorio-de-reservas";
 import type { RepositorioDeEstadias } from "../persistencia/repositorio-de-estadias";
+import type { RepositorioDePrecio } from "../persistencia/repositorio-de-precio";
+import type { TxDeTarifas } from "../../tarifas/publico";
 import type { RepositorioDeDisponibilidad } from "../persistencia/repositorio-de-disponibilidad";
 import type { RepositorioDeHabitaciones } from "../persistencia/repositorio-de-habitaciones";
 import type { RepositorioDeTiposDeHabitacion } from "../persistencia/repositorio-de-tipos";
@@ -24,6 +26,9 @@ export type TxDeReservas = LecturaDeEstados &
     armados: RepositorioDeArmados;
     reservas: RepositorioDeReservas;
     disponibilidad: RepositorioDeDisponibilidad;
+    renglonesPactados: RepositorioDePrecio;
+    /** La lista de precios (módulo `tarifas`), para que el precio por tarifa lo calcule el servidor en la misma transacción (`cotizarEnTx`). */
+    tarifas: TxDeTarifas["tarifas"];
     auditoria: Auditoria;
     /** Quién es el actor y qué módulos tiene la empresa, leído dentro de la transacción (sin caché). */
     autorizacion: CargaDeAutorizacion;

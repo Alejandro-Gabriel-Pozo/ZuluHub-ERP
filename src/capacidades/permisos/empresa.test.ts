@@ -186,6 +186,7 @@ const DEL_OPERADOR_DE_RESERVAS = [
   "estadias.crear",
   "estadias.editar",
   "estadias.marcar_no_show",
+  "estadias.pactar_precio",
   "estadias.registrar_entrada",
   "estadias.registrar_salida",
   "estadias.reprogramar",
@@ -197,6 +198,7 @@ const DEL_OPERADOR_DE_RESERVAS = [
 
 /** Lo que de Reservas pueden el gerente y el administrador y no el operador: dar de alta, editar, desactivar y reactivar tipos y habitaciones. */
 const DEL_ADMINISTRADOR_DE_RESERVAS = [
+  "estadias.ajustar_precio",
   "tarifas.crear",
   "tarifas.editar",
   "tarifas.pausar",
@@ -443,9 +445,9 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
     });
   });
 
-  it("hay 258 acciones (36 de reservas: 10 del PR-1 de Reservas, 3 de bloqueos, 8 de estadías, 10 de armados y camas y 5 de tarifas): 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 46 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 41 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio y una de C2), 49 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5) y 16 de salón y comandas y 9 de cuenta corriente (2 de CC-1, 2 de CC-2, 1 de CC-5, 3 de T1b y 1 de compensar de C)", () => {
+  it("hay 260 acciones (38 de reservas: 10 del PR-1 de Reservas, 3 de bloqueos, 8 de estadías, 2 del precio pactado, 10 de armados y camas y 5 de tarifas): 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 46 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 41 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio y una de C2), 49 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5) y 16 de salón y comandas y 9 de cuenta corriente (2 de CC-1, 2 de CC-2, 1 de CC-5, 3 de T1b y 1 de compensar de C)", () => {
     const todas = Object.keys(PERMISOS_DE_EMPRESA);
-    expect(todas).toHaveLength(258);
+    expect(todas).toHaveLength(260);
     const porPrefijo = (prefijo: string) => todas.filter((a) => a.startsWith(`${prefijo}.`)).length;
     expect([
       porPrefijo("usuarios"),

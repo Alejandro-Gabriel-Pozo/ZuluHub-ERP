@@ -17,6 +17,7 @@ import type { DependenciasDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { estadiaBloqueada, resumenParaLaConstancia } from "./estadias";
 import { habitacionBloqueada } from "./habitaciones";
+import { anularPorCambio } from "./precio-en-tx";
 import { traducirErrores } from "./traducir";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
@@ -142,6 +143,14 @@ export function armarRegistrarSalida(dependencias: DependenciasDeReservas) {
               });
             }
             nochesLiberadas = diasEntre(acortada, e.salida as FechaCivil);
+            await anularPorCambio(
+              tx,
+              contexto,
+              previo.valor.persona,
+              e,
+              { entrada: e.entrada, salida: acortada },
+              "SALIDA_ANTICIPADA",
+            );
           }
           const cambiada = await tx.estadias.registrarSalida(contexto.empresaId, e.id, {
             por: previo.valor.persona,
@@ -197,6 +206,7 @@ export function armarCancelarEstadia(dependencias: DependenciasDeReservas) {
             "ESTADIA_CANCELADA",
             contexto.ahora,
           );
+          await anularPorCambio(tx, contexto, previo.valor.persona, e, null, "ESTADIA_CANCELADA");
           const cambiada = await tx.estadias.cancelar(contexto.empresaId, e.id, {
             por: previo.valor.persona,
             en: contexto.ahora,
@@ -250,6 +260,7 @@ export function armarMarcarNoShow(dependencias: DependenciasDeReservas) {
           const puede = puedeMarcarNoShow(hoy.valor, e.entrada as FechaCivil);
           if (!puede.ok) return puede;
           await tx.estadias.liberarOcupaciones(contexto.empresaId, e.id, "NO_SHOW", contexto.ahora);
+          await anularPorCambio(tx, contexto, previo.valor.persona, e, null, "NO_SHOW");
           const cambiada = await tx.estadias.marcarNoShow(contexto.empresaId, e.id, {
             por: previo.valor.persona,
             en: contexto.ahora,
@@ -377,6 +388,14 @@ export function armarReprogramarEstadia(dependencias: DependenciasDeReservas) {
             salida: pedido.salida,
           });
           if (cambiada === null) return err("VERSION_DESACTUALIZADA");
+          await anularPorCambio(
+            tx,
+            contexto,
+            previo.valor.persona,
+            e,
+            { entrada: pedido.entrada, salida: pedido.salida },
+            "REPROGRAMADA",
+          );
           await dejarConstancia(tx, contexto, previo.valor.persona, {
             accion: "ESTADIA_REPROGRAMADA",
             entidad: "estadia",

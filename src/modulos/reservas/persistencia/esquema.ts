@@ -202,4 +202,40 @@ export type ReservasDb = {
     sucursal_id: string;
     ultimo: number;
   };
+  pacto_de_precio: {
+    id: Generated<string>;
+    empresa_id: string;
+    sucursal_id: string;
+    estadia_id: string;
+    tipo: string;
+    huella: string;
+    motivo: string | null;
+    hecho_por: string;
+    hecho_en: Date;
+    creado_en: Generated<Date>;
+  };
+  renglon_pactado: {
+    id: Generated<string>;
+    empresa_id: string;
+    sucursal_id: string;
+    estadia_id: string;
+    pacto_id: string;
+    noche: string;
+    producto_id: string;
+    clave_de_ocupacion: string | null;
+    cantidad: number;
+    /** `numeric(18,2)`: se lee como texto (`::text`); nunca pasa por un número de JavaScript. */
+    importe: string;
+    moneda: Generated<string>;
+    origen: string;
+    tarifa_id: string | null;
+    valor_id: string | null;
+    origen_del_precio: string | null;
+    motivo_de_cortesia: string | null;
+    estado: Generated<string>;
+    anulado_por_pacto_id: string | null;
+    motivo_de_anulacion: string | null;
+    liquidacion_id: Generated<string | null>;
+    creado_en: Generated<Date>;
+  };
 };

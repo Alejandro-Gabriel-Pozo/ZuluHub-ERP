@@ -7,6 +7,7 @@ import { LARGO_MAXIMO_DEL_NOMBRE_DE_TIPO_DE_HABITACION } from "../../src/primiti
 import { crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { aplicarLosRenglones, revertirLosRenglones } from "./reservas-renglones-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
 
@@ -605,6 +606,7 @@ describe.skipIf(base === null)(
             "utf8",
           );
           const tarifas = await readFile(join(CARPETA_DE_MIGRACIONES, "0191_tarifas.sql"), "utf8");
+          await c.query(await revertirLosRenglones());
           await c.query(reversionDeTarifas);
           await c.query(reversionDeCabecera);
           await c.query(reversionDeArmados);
@@ -627,6 +629,7 @@ describe.skipIf(base === null)(
           await c.query(armados);
           await c.query(cabecera);
           await c.query(tarifas);
+          await c.query(await aplicarLosRenglones());
         } finally {
           await c.end();
           await aparte.destruir();

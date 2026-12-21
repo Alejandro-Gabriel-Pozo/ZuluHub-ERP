@@ -22,6 +22,15 @@ import { dejarConstancia, ES_UUID, exigirLaSucursal, prepararCaso } from "./comu
 import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { habitacionBloqueada } from "./habitaciones";
+import {
+  accionDelPrecio,
+  exigirElPermiso,
+  huellaDelPacto,
+  leerElPrecio,
+  pactarEnTx,
+  type PrecioLeido,
+  type PrecioPedido,
+} from "./precio-en-tx";
 import { traducirErrores } from "./traducir";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
@@ -179,6 +188,8 @@ export type EntradaDeCrearEstadia = DatosDeEntradaDeLaEstadia &
     entrada: string;
     /** El primer día libre otra vez (`AAAA-MM-DD`): la noche de ese día NO se ocupa. */
     salida: string;
+    /** El precio pactado, si se pacta al cargarla: alta y precio en la misma transacción. No va junto con `importePactado`. */
+    precio?: PrecioPedido | undefined;
   }> &
   PedidoDeArmado;
 export type SalidaDeCrearEstadia = Readonly<{ estadia: Estadia; yaExistia: boolean }>;
@@ -204,6 +215,8 @@ export function armarCrearEstadia(dependencias: DependenciasDeReservas) {
     if (!datos.ok) return datos;
     const forma = formaDelPedidoDeArmado(entrada);
     if (!forma.ok) return forma;
+    const precio = leerElPrecioDelAlta(entrada);
+    if (!precio.ok) return precio;
     const pedido = {
       habitacionId: entrada.habitacionId,
       entrada: noches.valor.entrada,
@@ -217,13 +230,23 @@ export function armarCrearEstadia(dependencias: DependenciasDeReservas) {
         async (tx): Promise<R<SalidaDeCrearEstadia>> => {
           const previo = await prepararCaso(tx, contexto, dependencias.reglas, "estadias.crear");
           if (!previo.ok) return previo;
+          if (precio.valor !== null) {
+            const puede = await exigirElPermiso(
+              tx,
+              contexto,
+              dependencias.reglas,
+              accionDelPrecio(precio.valor),
+            );
+            if (!puede.ok) return puede;
+          }
           // La habitación se toma FOR UPDATE: darla de baja a la vez espera, y después se ve.
           const habitacion = await habitacionBloqueada(tx, contexto, pedido.habitacionId);
           if (!habitacion.ok) return habitacion;
           const yaCargada = async (): Promise<R<SalidaDeCrearEstadia> | null> => {
             const existente = await tx.estadias.porId(empresaId, entrada.id);
             if (existente === null) return null;
-            return mismoPedido(existente)
+            return mismoPedido(existente) &&
+              (await esElMismoPrecio(tx, contexto, existente.id, precio.valor))
               ? ok({ estadia: existente, yaExistia: true })
               : err("CLAVE_REUTILIZADA");
           };
@@ -273,6 +296,17 @@ export function armarCrearEstadia(dependencias: DependenciasDeReservas) {
             entidadId: creada.id,
             despues: resumenParaLaConstancia(creada),
           });
+          if (precio.valor !== null) {
+            const pactado = await pactarEnTx(
+              tx,
+              contexto,
+              dependencias.reglas,
+              previo.valor.persona,
+              creada,
+              precio.valor,
+            );
+            if (!pactado.ok) return pactado;
+          }
           return ok({ estadia: creada, yaExistia: false });
         },
       ),
@@ -289,9 +323,35 @@ export function armarCrearEstadia(dependencias: DependenciasDeReservas) {
         "ARMADO_NO_ENCONTRADO",
         "CAMA_NO_OFRECIDA",
         "HABITACION_NO_ADMITE_ARMADO",
+        "PRODUCTO_NO_VENDIBLE",
+        "MOTIVO_INVALIDO",
       ],
     );
   };
+}
+
+/** El precio de un alta: sin él, `null`; con él, bien formado y sin un importe suelto al lado (una sola fuente del total). */
+export function leerElPrecioDelAlta(
+  entrada: Readonly<{
+    precio?: PrecioPedido | undefined;
+    importePactado?: string | null | undefined;
+  }>,
+): Resultado<PrecioLeido | null, ErrorDeReservas> {
+  if (entrada.precio === undefined) return ok(null);
+  if ((entrada.importePactado ?? null) !== null) return err("PRECIO_DOBLE");
+  return leerElPrecio(entrada.precio);
+}
+
+/** Al repetir un alta con precio: ese pacto tiene que ser el de esta estadía con ese pedido. */
+export async function esElMismoPrecio(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  estadiaId: string,
+  precio: PrecioLeido | null,
+): Promise<boolean> {
+  if (precio === null) return true;
+  const pacto = await tx.renglonesPactados.pactoPorId(contexto.empresaId, precio.id);
+  return pacto !== null && pacto.huella === huellaDelPacto(estadiaId, precio);
 }
 
 export type EntradaDeEditarEstadia = DatosDeEntradaDeLaEstadia &
@@ -330,6 +390,12 @@ export function armarEditarEstadia(dependencias: DependenciasDeReservas) {
           if (e.estado !== "CONFIRMADA" && e.estado !== "EN_CASA") return err("ESTADIA_CERRADA");
           if (mismosDatos(datosDe(e), datos.valor)) return ok({ estadia: e, yaEstaba: true });
           if (e.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
+          if (
+            datos.valor.importePactado !== null &&
+            (await tx.renglonesPactados.total(contexto.empresaId, e.id)) !== null
+          ) {
+            return err("PRECIO_DOBLE");
+          }
           const cambiada = await tx.estadias.corregirDatos(
             contexto.empresaId,
             e.id,

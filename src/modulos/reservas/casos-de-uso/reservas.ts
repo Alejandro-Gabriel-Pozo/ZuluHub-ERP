@@ -14,8 +14,11 @@ import {
 import { dejarConstancia, ES_UUID, prepararCaso } from "./comun";
 import type { DependenciasDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
+import { accionDelPrecio, exigirElPermiso, pactarEnTx, type PrecioLeido } from "./precio-en-tx";
 import {
   esElMismoPedidoDeEstadia,
+  esElMismoPrecio,
+  leerElPrecioDelAlta,
   leerLosDatosDeLaEstadia,
   resumenParaLaConstancia,
   type EntradaDeCrearEstadia,
@@ -42,6 +45,7 @@ type Pedida = Readonly<{
   entrada: EntradaDeCrearEstadia;
   noches: Readonly<{ entrada: string; salida: string }>;
   datos: DatosDeLaEstadia;
+  precio: PrecioLeido | null;
 }>;
 
 /**
@@ -82,7 +86,9 @@ export function armarCrearReserva(dependencias: DependenciasDeReservas) {
       if (!datos.ok) return datos;
       const forma = formaDelPedidoDeArmado(h);
       if (!forma.ok) return forma;
-      pedidas.push({ entrada: h, noches: noches.valor, datos: datos.valor });
+      const precio = leerElPrecioDelAlta(h);
+      if (!precio.ok) return precio;
+      pedidas.push({ entrada: h, noches: noches.valor, datos: datos.valor, precio: precio.valor });
     }
     if (new Set(pedidas.map((p) => p.entrada.id)).size !== pedidas.length) {
       return err("IDENTIFICADOR_INVALIDO");
@@ -93,6 +99,16 @@ export function armarCrearReserva(dependencias: DependenciasDeReservas) {
         async (tx): Promise<R<SalidaDeCrearReserva>> => {
           const previo = await prepararCaso(tx, contexto, dependencias.reglas, "estadias.crear");
           if (!previo.ok) return previo;
+          for (const p of pedidas) {
+            if (p.precio === null) continue;
+            const puede = await exigirElPermiso(
+              tx,
+              contexto,
+              dependencias.reglas,
+              accionDelPrecio(p.precio),
+            );
+            if (!puede.ok) return puede;
+          }
           // Las habitaciones se toman FOR UPDATE por id ascendente (dos altas que se cruzan no se abrazan) ANTES de tocar el contador.
           const ordenadas = [...new Set(pedidas.map((p) => p.entrada.habitacionId))].sort();
           const habitaciones = new Map<string, Awaited<ReturnType<typeof habitacionBloqueada>>>();
@@ -112,9 +128,13 @@ export function armarCrearReserva(dependencias: DependenciasDeReservas) {
                   esElMismoPedidoDeEstadia(e, { ...p.entrada, ...p.noches }, p.datos)
                 );
               });
-            return igual
-              ? ok({ reserva: existente, estadias, yaExistia: true })
-              : err("CLAVE_REUTILIZADA");
+            if (!igual) return err("CLAVE_REUTILIZADA");
+            for (const p of pedidas) {
+              if (!(await esElMismoPrecio(tx, contexto, p.entrada.id, p.precio))) {
+                return err("CLAVE_REUTILIZADA");
+              }
+            }
+            return ok({ reserva: existente, estadias, yaExistia: true });
           };
           const repetida = await yaCargada();
           if (repetida !== null) return repetida;
@@ -195,6 +215,17 @@ export function armarCrearReserva(dependencias: DependenciasDeReservas) {
               entidadId: creada.id,
               despues: { ...resumenParaLaConstancia(creada), reservaId: reserva.id },
             });
+            if (p.precio !== null) {
+              const pactado = await pactarEnTx(
+                tx,
+                contexto,
+                dependencias.reglas,
+                previo.valor.persona,
+                creada,
+                p.precio,
+              );
+              if (!pactado.ok) return pactado;
+            }
             estadias.push(creada);
           }
           await dejarConstancia(tx, contexto, previo.valor.persona, {
@@ -225,6 +256,8 @@ export function armarCrearReserva(dependencias: DependenciasDeReservas) {
         "HABITACION_NO_ADMITE_ARMADO",
         "SUCURSAL_NO_ENCONTRADA",
         "RESERVA_SIN_HABITACIONES",
+        "PRODUCTO_NO_VENDIBLE",
+        "MOTIVO_INVALIDO",
       ],
     );
   };

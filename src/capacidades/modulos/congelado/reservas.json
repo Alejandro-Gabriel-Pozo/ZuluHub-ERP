@@ -149,6 +149,14 @@
     "tarifas.reactivar": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
+    },
+    "estadias.pactar_precio": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "estadias.ajustar_precio": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     }
   }
 }

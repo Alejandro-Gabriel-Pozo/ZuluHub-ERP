@@ -21,6 +21,12 @@ import { armarCrearEstadia, armarEditarEstadia } from "./estadias";
 import { armarCambiarArmadoDeLaEstadia } from "./estadias-armado";
 import { armarVincularEstadiaConCliente, armarVincularReservaConCliente } from "./estadias-cliente";
 import { armarCrearReserva } from "./reservas";
+import {
+  armarAjustarPrecio,
+  armarCopiarPrecioPactado,
+  armarPactarPrecio,
+  armarQuitarRenglones,
+} from "./precio";
 import type { DependenciasDeReservas } from "./contrato";
 import type { DECLARACIONES } from "./declaraciones";
 import { armarCrearHabitacion, armarEditarHabitacion } from "./habitaciones";
@@ -75,6 +81,10 @@ export function crearCasosDeUsoDeReservas(dependencias: DependenciasDeReservas) 
     cambiarArmadoDeLaEstadia: armarCambiarArmadoDeLaEstadia(dependencias),
     vincularEstadiaConCliente: armarVincularEstadiaConCliente(dependencias),
     vincularReservaConCliente: armarVincularReservaConCliente(dependencias),
+    pactarPrecio: armarPactarPrecio(dependencias),
+    copiarPrecioPactado: armarCopiarPrecioPactado(dependencias),
+    ajustarPrecio: armarAjustarPrecio(dependencias),
+    quitarRenglones: armarQuitarRenglones(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 

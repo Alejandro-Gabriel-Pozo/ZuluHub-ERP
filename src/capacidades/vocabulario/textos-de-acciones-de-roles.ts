@@ -21,6 +21,7 @@ const FUENTE_DE_RUBROS_PARA_CAJA: FuenteDeTexto = { decision: "DEC-COM-054" };
 const FUENTE_DE_RESERVAS: FuenteDeTexto = { decision: "DEC-RES-016" };
 /** Los nombres de los tres permisos de bloqueos de habitación (Reservas): DEC-RES-033, por aceptar por el orquestador (delegación fila 173); las reglas de quién los tiene, DEC-RES-032. */
 const FUENTE_DE_BLOQUEOS: FuenteDeTexto = { decision: "DEC-RES-033" };
+const FUENTE_DE_PRECIO: FuenteDeTexto = { decision: "DEC-RES-060" };
 const FUENTE_DE_TARIFAS: FuenteDeTexto = { decision: "DEC-RES-055" }; // Los cinco permisos de las tarifas (Reservas, T2): DEC-RES-055, PENDIENTE del dueño; las reglas de quién los tiene, en la misma decisión.
 const FUENTE_DE_AJUSTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-035" }; // El permiso de ajustar la imputación de un gasto y su etiqueta: los aprobó el dueño el 04/12/2026 (DEC-COM-035).
 const FUENTE_DE_AJUSTE_DE_SALDO: FuenteDeTexto = { decision: "DEC-COM-075" }; // El permiso de ajustar el saldo de un proveedor y su etiqueta (el texto «Ajustar saldo» ya lo aprobó el dueño el 04/12/2026): DEC-COM-075.
@@ -397,4 +398,15 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.transformaciones.cerrar": nombre("Cerrar una orden de producción"),
   "roles.accion.transformaciones.cancelar": nombre("Cancelar una orden de producción"),
   "roles.accion.transformaciones.anular": nombre("Anular una orden de producción"),
+  // Precio pactado de Reservas (T3): SUPUESTO hasta que el orquestador apruebe el inventario de textos (DEC-RES-060).
+  "roles.accion.estadias.pactar_precio": nombre(
+    "Pactar el precio con la tarifa",
+    undefined,
+    FUENTE_DE_PRECIO,
+  ),
+  "roles.accion.estadias.ajustar_precio": nombre(
+    "Ajustar el precio pactado",
+    undefined,
+    FUENTE_DE_PRECIO,
+  ),
 } as const;
