@@ -10,8 +10,8 @@ import {
   sumaDeUnLado,
   type CargoDeLaHoja,
   type HojaDeCompensar,
-} from "./modelo-de-compensar";
-import { textosDeCompensar } from "./textos-de-compensar";
+} from "../../apps/web/ui/plantillas/cuenta-corriente/modelo-de-compensar";
+import { textosDeCompensar } from "../../apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar";
 
 /** El modelo de «Compensar cuentas»: nombre de cada renglón, sumas exactas de cada lado, cuándo se puede compensar y los pedidos. Puro, sin React ni servidor. */
 const textos = textosDeCompensar();
