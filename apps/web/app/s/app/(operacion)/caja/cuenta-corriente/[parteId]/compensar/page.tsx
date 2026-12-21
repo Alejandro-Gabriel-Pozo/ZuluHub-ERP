@@ -30,7 +30,9 @@ export default async function PaginaDeCompensar({ params }: PropsDePagina) {
       return (
         <PantallaDeCompensar
           // Después de compensar o anular la página se relee: una hoja nueva es un formulario nuevo (y una clave nueva).
-          key={hoja.compensaciones.map((c) => `${c.compensacionId}${c.anulada ? "x" : ""}`).join("|")}
+          key={hoja.compensaciones
+            .map((c) => `${c.compensacionId}${c.anulada ? "x" : ""}`)
+            .join("|")}
           hoja={hoja}
           textos={textos}
           conexion={{
