@@ -8,9 +8,6 @@ import {
 import { ARS } from "../../../../../src/primitivas/dinero/moneda";
 import { FORMA_DEL_IMPORTE } from "../../../../../src/primitivas/dinero/forma-del-importe";
 import { formatearFecha } from "../../patrones/formato-fiscal";
-import { SIN_DATO } from "./modelo-de-cuenta-corriente";
-import { valorDelTicket } from "./textos-de-cobrar-a-cuenta";
-import type { TextosDeCompensar } from "./textos-de-compensar";
 
 /**
  * El modelo de vista de «Compensar cuentas» (D): qué documento es cada renglón, cuánto suma cada lado, si se puede compensar y qué pedido sale. Puro: sin React ni servidor. Los importes viajan y se suman
@@ -53,12 +50,19 @@ export type HojaDeCompensar = Readonly<{
 /** Lo que se escribió en cada renglón, por id de cargo: texto tal cual (vacío = no entra). */
 export type ImportesEscritos = Readonly<Record<string, string>>;
 
+/** Lo que el nombre de un renglón necesita de los textos (los resuelve `textos-de-compensar.ts`; acá solo se piden, para que el modelo no dependa de ningún archivo hermano). */
+type TextosDelRenglon = Readonly<{
+  salon: string;
+  mostrador: string;
+  valorDelTicket: (numero: string, canal: string, fecha: string) => string;
+}>;
+
 /** «A 0003-00012345» para una factura; «1102 · Salón · 12/12/2026» para un ticket; la fecha si no se sabe qué documento es. */
-export function nombreDelRenglon(cargo: CargoDeLaHoja, textos: TextosDeCompensar): string {
+export function nombreDelRenglon(cargo: CargoDeLaHoja, textos: TextosDelRenglon): string {
   const d = cargo.documento;
-  if (d === null) return formatearFecha(cargo.fechaDeNegocio) || SIN_DATO;
+  if (d === null) return formatearFecha(cargo.fechaDeNegocio);
   if (d.tipo === "TICKET") {
-    return valorDelTicket(
+    return textos.valorDelTicket(
       String(d.numero),
       d.esDelSalon ? textos.salon : textos.mostrador,
       formatearFecha(cargo.fechaDeNegocio),

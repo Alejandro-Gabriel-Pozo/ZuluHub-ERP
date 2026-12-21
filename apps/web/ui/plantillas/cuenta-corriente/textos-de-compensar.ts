@@ -21,6 +21,7 @@ export type TextosDeCompensar = Readonly<{
   verCuenta: string;
   salon: string;
   mostrador: string;
+  valorDelTicket: (numero: string, canal: string, fecha: string) => string;
 }>;
 
 export function textosDeCompensar(): TextosDeCompensar {
@@ -41,5 +42,7 @@ export function textosDeCompensar(): TextosDeCompensar {
     verCuenta: texto({}, "cuenta_corriente.cobro.ver_cuenta"),
     salon: texto({}, "salon.texto.grupo_salon"),
     mostrador: texto({}, "navegacion.grupo.mostrador"),
+    valorDelTicket: (n, canal, fecha) =>
+      texto({}, "cuenta_corriente.cobro.ticket_valor", { n, canal, fecha }),
   };
 }

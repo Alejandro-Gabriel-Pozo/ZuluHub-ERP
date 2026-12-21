@@ -47,6 +47,7 @@ export const FICHA_DE_COMPENSAR = {
     "cuenta_corriente.cobro_a_cuenta.pendiente",
     "cuenta_corriente.cobro_a_cuenta.motivo",
     "cuenta_corriente.cobro.ver_cuenta",
+    "cuenta_corriente.cobro.ticket_valor",
     "ventas.ticket.anular",
     "ventas.ticket.anulado",
     "salon.texto.grupo_salon",
