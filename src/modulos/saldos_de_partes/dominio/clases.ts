@@ -123,6 +123,29 @@ export const CLASES_DE_ASIENTO: readonly ClaseDeAsiento[] = [
     exigeDetalle: false,
     admiteVencimiento: false,
   },
+  // A (0209; dueño 18/12/2026: «Un cargo en cuenta corriente»): una factura emitida a mano a un cliente le deja este cargo; vence como cualquier venta a cuenta.
+  {
+    sentido: "A_COBRAR",
+    clase: "CARGO_DE_FACTURA_A_CUENTA",
+    signo: "+",
+    exigeDetalle: false,
+    admiteVencimiento: true,
+  },
+  // C (0211; dueño 18/12/2026): la compensación entre las dos cuentas de una misma parte baja lo que se debe de cada lado por el mismo importe; no vence.
+  {
+    sentido: "A_COBRAR",
+    clase: "COMPENSACION",
+    signo: "-",
+    exigeDetalle: false,
+    admiteVencimiento: false,
+  },
+  {
+    sentido: "A_PAGAR",
+    clase: "COMPENSACION",
+    signo: "-",
+    exigeDetalle: false,
+    admiteVencimiento: false,
+  },
 ];
 
 /** La clase de ese sentido, o `null` si no existe (ni la de otro sentido con el mismo nombre). */

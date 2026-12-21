@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { type Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { FORMA_DEL_IMPORTE } from "../../../../../src/primitivas/dinero/forma-del-importe";
 import { Boton } from "../../componentes/Boton.cliente";
@@ -19,6 +19,8 @@ import type { PapelDeTicket } from "../cobrar/PapelDelTicket.cliente";
 import { type TextosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { CuentaDeLaVenta } from "./CuentaDeLaVenta.cliente";
 import { useAperturaDelCobro } from "./useAperturaDelCobro.cliente";
+import { useHojaDelProducto } from "./useHojaDelProducto.cliente";
+import { PromocionesDelMostrador } from "./PromocionesDelMostrador.cliente";
 import { DialogoDeVentaACero } from "./DialogoDeVentaACero.cliente";
 import { FranjaDeCaja } from "./FranjaDeCaja.cliente";
 import { RenglonesDeLaSeccion } from "./RenglonesDeLaSeccion.cliente";
@@ -27,6 +29,8 @@ import { HojaDeProducto, type LineaElegida } from "./HojaDeProducto.cliente";
 import estilos from "./VentaRapida.module.css";
 import { useCotizacionDeLaCuenta } from "./useCotizacionDeLaCuenta.cliente";
 import { useVentaACero } from "./useVentaACero.cliente";
+import type { PromocionElegida, PromocionParaLaVenta } from "./modelo-de-venta-de-promocion";
+import type { TextosDeVentaDePromocion } from "./textos-de-venta-de-promocion";
 import {
   cantidadParaLeer,
   esProductoSimple,
@@ -42,6 +46,7 @@ import {
 import { precioDelMiembro, productosVisibles } from "./modelo-de-familias-en-el-pos";
 import {
   agregarALaCuenta,
+  agregarPromocionALaCuenta,
   cambiarCantidad,
   cantidadDelProductoEnLaCuenta,
   confirmacionDeCero,
@@ -55,6 +60,10 @@ export type PropsDePantallaDeVentaRapida = Readonly<{
   secciones: readonly SeccionDeLaVenta[];
   productos: readonly ProductoDeLaVenta[];
   textos: TextosDeLaVenta;
+  /** Las promociones que hoy se pueden vender (E8-T10, PR-E2b): la sección «Promociones» y su hoja; sin ellas no se ofrece nada. */
+  promociones?:
+    | Readonly<{ lista: readonly PromocionParaLaVenta[]; textos: TextosDeVentaDePromocion }>
+    | undefined;
   /** La cotización del servidor: la acción de servidor que llama a `cotizarElCarritoDeLaSucursal`. Es una lectura (repetirla no cambia nada). */
   cotizar: (pedido: unknown) => Promise<Respuesta<CotizacionDeLaVenta>>;
   /**
@@ -76,8 +85,6 @@ export type PropsDePantallaDeVentaRapida = Readonly<{
     | undefined;
 }>;
 
-/** Tras cerrar la hoja se ignora un segundo toque sobre un producto: evita abrirla dos veces con un doble toque (decisión 171 y maqueta v4). */
-const ESPERA_TRAS_CERRAR_LA_HOJA_MS = 500;
 const DURACION_DEL_AVISO_MS = 2500;
 /** El total de una cuenta sin líneas: el cero de «no hay nada que cotizar» (no es un cálculo; con líneas el total es siempre el que da el servidor). */
 const TOTAL_SIN_LINEAS = "0.00";
@@ -92,37 +99,29 @@ export function PantallaDeVentaRapida({
   secciones,
   productos,
   textos,
+  promociones,
   cotizar,
   cobro,
 }: PropsDePantallaDeVentaRapida) {
   const [busqueda, setBusqueda] = useState("");
   const [seccionId, setSeccionId] = useState<string | null>(null);
-  const [abierto, setAbierto] = useState<ProductoDeLaVenta | null>(null);
   const [cuentaAbierta, setCuentaAbierta] = useState(false);
   const [cobrando, setCobrando] = useState(false);
   const [cuenta, setCuenta] = useState<readonly LineaDeLaVenta[]>([]);
   const [aviso, setAviso] = useState("");
-  const hojaBloqueada = useRef(false);
+  const { abierto, abrirHoja, cerrarHoja } = useHojaDelProducto();
   const { esperaAlAbrirElCobro, envolturaDeCobrar, abrirElCobro } = useAperturaDelCobro(
     cobrando,
     () => {
       setCobrando(true);
     },
   );
-  const temporizadorDeLaHoja = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const porId = useMemo(() => new Map(productos.map((p) => [p.id, p])), [productos]);
   const visibles = productosVisibles(productos, secciones, busqueda, seccionId);
 
   const { estado, descartar: descartarLaCotizacion } = useCotizacionDeLaCuenta(cuenta, cotizar);
   const cero = useVentaACero(cuenta);
-
-  useEffect(
-    () => () => {
-      if (temporizadorDeLaHoja.current !== null) clearTimeout(temporizadorDeLaHoja.current);
-    },
-    [],
-  );
 
   useEffect(() => {
     if (aviso === "") return;
@@ -134,22 +133,15 @@ export function PantallaDeVentaRapida({
     };
   }, [aviso]);
 
-  const abrirHoja = (producto: ProductoDeLaVenta) => {
-    if (hojaBloqueada.current) return;
-    setAbierto(producto);
-  };
-  const cerrarHoja = () => {
-    hojaBloqueada.current = true;
-    if (temporizadorDeLaHoja.current !== null) clearTimeout(temporizadorDeLaHoja.current);
-    temporizadorDeLaHoja.current = setTimeout(() => {
-      hojaBloqueada.current = false;
-    }, ESPERA_TRAS_CERRAR_LA_HOJA_MS);
-    setAbierto(null);
-  };
   /** Suma la línea a la cuenta local (misma configuración = misma clave = la misma línea, que suma cantidad). Nada viaja al servidor hasta cobrar: no hay reintento que pueda duplicarla. */
   const sumar = (linea: LineaElegida) => {
     setCuenta((previa) => agregarALaCuenta(previa, linea));
     setAviso(`${textos.agregado} · ${porId.get(linea.productoId)?.nombre ?? ""}`);
+  };
+  /** Suma una promoción como línea nueva (siempre una más, con su propia clave: nunca se junta con otra igual). Lo elegido, nunca un precio. */
+  const sumarPromocion = (elegida: PromocionElegida, promocion: PromocionParaLaVenta) => {
+    setCuenta((previa) => agregarPromocionALaCuenta(previa, elegida, crypto.randomUUID()));
+    setAviso(`${textos.agregado} · ${promocion.nombre}`);
   };
   const agregar = (linea: LineaElegida) => {
     sumar(linea);
@@ -166,7 +158,12 @@ export function PantallaDeVentaRapida({
   };
 
   const cotizacion = estado.tipo === "LISTA" ? estado.cotizacion : null;
-  const nombreDeLaLinea = (linea: LineaDeLaVenta) => porId.get(linea.productoId)?.nombre ?? "";
+  const promocionesPorId = useMemo(
+    () => new Map((promociones?.lista ?? []).map((p) => [p.id, p])),
+    [promociones],
+  );
+  const nombreDeLaLinea = (linea: LineaDeLaVenta) =>
+    (linea.promocion === undefined ? porId : promocionesPorId).get(linea.productoId)?.nombre ?? "";
   const formaAbierta = abierto === null ? null : formaDeCantidad(abierto);
 
   // El cobro es una vista de la pantalla (maqueta `vCobro`, DDD:294): mientras está abierto no se dibuja la venta; al volver, la cuenta sigue como estaba.
@@ -273,6 +270,17 @@ export function PantallaDeVentaRapida({
           </section>
         ))}
 
+        {promociones === undefined || seccionId !== null ? null : (
+          <PromocionesDelMostrador
+            promociones={promociones.lista}
+            textosDePromocion={promociones.textos}
+            textos={textos}
+            busqueda={busqueda}
+            ocupado={sinJornada}
+            alAgregar={sumarPromocion}
+          />
+        )}
+
         <p className={estilos["aviso"]} role="status">
           {aviso}
         </p>
@@ -284,6 +292,7 @@ export function PantallaDeVentaRapida({
         <CuentaDeLaVenta
           cuenta={cuenta}
           productos={porId}
+          promociones={promocionesPorId}
           cotizacion={cotizacion}
           textos={textos}
           alCambiarCantidad={(clave, cantidad) => {

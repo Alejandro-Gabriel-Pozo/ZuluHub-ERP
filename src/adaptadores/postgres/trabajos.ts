@@ -46,6 +46,22 @@ export function crearTrabajosDePostgres(db: Kysely<TrabajosDb>): TrabajosReencol
       return fila === undefined ? "YA_ENCOLADO" : "ENCOLADO";
     },
 
+    async contarFallidos(empresaId, tipo) {
+      const f = await db
+        .selectFrom("trabajo")
+        .select([
+          sql<string>`count(*)::text`.as("total"),
+          sql<string>`count(*) filter (where ultimo_error = 'ACTOR_SIN_ACCESO')::text`.as(
+            "sin_acceso",
+          ),
+        ])
+        .where("empresa_id", "=", empresaId)
+        .where("tipo", "=", tipo)
+        .where("estado", "=", "FALLIDO")
+        .executeTakeFirstOrThrow();
+      return { total: Number(f.total), sinAcceso: Number(f.sin_acceso) };
+    },
+
     async conPrefijo(empresaId, prefijo) {
       if (prefijo === "") throw new RangeError("conPrefijo: el prefijo no puede estar vacío");
       // `starts_with` y no `LIKE`: un `_` o un `%` del prefijo no son comodines.

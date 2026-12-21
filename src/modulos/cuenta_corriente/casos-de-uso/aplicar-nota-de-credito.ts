@@ -16,6 +16,10 @@ import {
   type ErrorDelLibro,
   type TxDeSaldos,
 } from "../../saldos_de_partes/publico";
+import {
+  CLASE_DEL_CARGO_DE_FACTURA,
+  ORIGEN_DEL_CARGO_DE_FACTURA,
+} from "../dominio/cargo-de-factura";
 import { CLASE_DEL_CARGO_DE_VENTA, ORIGEN_DEL_CARGO_DE_VENTA } from "../dominio/cargo-de-venta";
 import { CLASE_DEL_CREDITO_A_FAVOR } from "../dominio/cobranza-a-cuenta";
 import {
@@ -24,6 +28,7 @@ import {
   ORDEN_DE_LA_NOTA_IMPUTADA,
   ORIGEN_DE_LA_NOTA_DE_CREDITO_DE_VENTA,
   asignableALaCuenta,
+  asignableALaFactura,
   claveDeLaImputacionDeLaNota,
   claveDeLaNotaImputada,
   claveDelExcedenteDeLaNota,
@@ -48,6 +53,8 @@ export type EntradaDeAplicarNotaDeCredito = Readonly<{
   comprobanteId: string;
   /** El ticket cuya factura corrige la nota; `null` si no corrige la de ningún ticket. */
   ticketId: string | null;
+  /** La factura emitida a mano y cargada a la cuenta que corrige la nota (B; DEC-CCL-022); `null` si no corrige una. Con ticket Y factura, el dato está roto. */
+  facturaId?: string | null;
   /** El total de la nota. */
   nota: Importe;
   /** Lo que la factura del ticket tiene acreditado EN FIRME (esta nota incluida), y lo ya devuelto CON respaldo de notas: ambos los lee la composición con el ticket ya tomado. */
@@ -71,6 +78,7 @@ export type NotaAplicada = Readonly<{
  *  2. Sin ticket, sin cargo a cuenta (o anulado), o nada que asignar: marca `SIN_EFECTO` con su motivo, sin error (el cliente sin cuenta no es un fallo).
  *  3. La ficha del cliente `FOR UPDATE` y lo asignado a la cuenta se acota a lo que el ticket CARGÓ a cuenta corriente (`asignableALaCuenta`): la parte pagada con otros medios sale por «devolver», no acá.
  *  4. El asiento NOTA_DE_CREDITO_DE_VENTA (−) por lo imputado, imputado al cargo; y, si sobra, el CREDITO_A_FAVOR (−) por el excedente, sin imputar. Todo, la marca y la auditoría, o nada.
+ * B (DEC-CCL-022): sin ticket, la nota puede corregir una FACTURA emitida a mano y cargada a la cuenta (A): mismo reparto, contra el cargo de la factura y acotado a que las notas de esa factura no asignen más que su total.
  * El actor es la persona del contexto (quien emitió la nota): sin persona, falla cerrado. Sin importes con signo equivocado ni decimales: centavos enteros.
  */
 export async function aplicarNotaDeCreditoEnTx(
@@ -81,9 +89,11 @@ export async function aplicarNotaDeCreditoEnTx(
   const persona = contexto.personaId;
   if (persona === null) return err("ACTOR_REQUERIDO");
   const { empresaId, ahora } = contexto;
+  const facturaId = entrada.facturaId ?? null;
   if (
     !esUuidCanonico(entrada.comprobanteId) ||
     (entrada.ticketId !== null && !esUuidCanonico(entrada.ticketId)) ||
+    (facturaId !== null && (!esUuidCanonico(facturaId) || entrada.ticketId !== null)) ||
     entrada.nota.unidades <= 0n ||
     entrada.nota.moneda !== ARS ||
     entrada.acreditadoFirme.moneda !== ARS ||
@@ -105,6 +115,7 @@ export async function aplicarNotaDeCreditoEnTx(
       resultado: "SIN_EFECTO",
       motivoSinEfecto: motivo,
       ticketId: null,
+      facturaId: null,
       asignado: cero,
       imputado: cero,
       excedente: cero,
@@ -124,14 +135,18 @@ export async function aplicarNotaDeCreditoEnTx(
     return ok({ resultado: "SIN_EFECTO", asignado: cero, yaExistia: false });
   };
 
-  if (entrada.ticketId === null) return sinEfecto("SIN_TICKET");
-  const cargo = await tx.asientos.porOrigen(
-    empresaId,
-    ORIGEN_DEL_CARGO_DE_VENTA,
-    entrada.ticketId,
-    1,
-  );
-  if (cargo === null || cargo.clase !== CLASE_DEL_CARGO_DE_VENTA) {
+  if (entrada.ticketId === null && facturaId === null) return sinEfecto("SIN_TICKET");
+  const cargo =
+    facturaId === null
+      ? await tx.asientos.porOrigen(
+          empresaId,
+          ORIGEN_DEL_CARGO_DE_VENTA,
+          entrada.ticketId as string,
+          1,
+        )
+      : await tx.asientos.porOrigen(empresaId, ORIGEN_DEL_CARGO_DE_FACTURA, facturaId, 1);
+  const claseDelCargo = facturaId === null ? CLASE_DEL_CARGO_DE_VENTA : CLASE_DEL_CARGO_DE_FACTURA;
+  if (cargo === null || cargo.clase !== claseDelCargo) {
     return sinEfecto("SIN_CARGO_A_CUENTA");
   }
   const estado = await tx.saldos.estadoDeAsiento(empresaId, cargo.id);
@@ -142,14 +157,23 @@ export async function aplicarNotaDeCreditoEnTx(
   const estadoActual = await tx.saldos.estadoDeAsiento(empresaId, cargo.id);
   if (estadoActual === null || estadoActual.anulado) return sinEfecto("SIN_CARGO_A_CUENTA");
 
-  const yaAsignado = await tx.notasAplicadas.asignadoDelTicket(empresaId, entrada.ticketId);
-  const asignable = asignableALaCuenta({
-    nota: entrada.nota,
-    importeDelCargo: cargo.importe,
-    yaAsignadoDelTicket: yaAsignado,
-    acreditadoFirme: entrada.acreditadoFirme,
-    devueltoConRespaldo: entrada.devueltoConRespaldo,
-  });
+  const asignable =
+    facturaId === null
+      ? asignableALaCuenta({
+          nota: entrada.nota,
+          importeDelCargo: cargo.importe,
+          yaAsignadoDelTicket: await tx.notasAplicadas.asignadoDelTicket(
+            empresaId,
+            entrada.ticketId as string,
+          ),
+          acreditadoFirme: entrada.acreditadoFirme,
+          devueltoConRespaldo: entrada.devueltoConRespaldo,
+        })
+      : asignableALaFactura({
+          nota: entrada.nota,
+          importeDelCargo: cargo.importe,
+          yaAsignadoDeLaFactura: await tx.notasAplicadas.asignadoDeLaFactura(empresaId, facturaId),
+        });
   if (asignable.unidades <= 0n) return sinEfecto("NADA_QUE_ASIGNAR");
 
   const pendiente = restar(estadoActual.tope, estadoActual.imputado);
@@ -214,6 +238,7 @@ export async function aplicarNotaDeCreditoEnTx(
     resultado: "APLICADA",
     motivoSinEfecto: null,
     ticketId: entrada.ticketId,
+    facturaId,
     asignado: asignable,
     imputado,
     excedente,
@@ -231,6 +256,7 @@ export async function aplicarNotaDeCreditoEnTx(
     despues: {
       comprobanteId: entrada.comprobanteId,
       ticketId: entrada.ticketId,
+      facturaId,
       nota: importeATexto(entrada.nota),
       asignado: importeATexto(asignable),
       imputado: importeATexto(imputado),

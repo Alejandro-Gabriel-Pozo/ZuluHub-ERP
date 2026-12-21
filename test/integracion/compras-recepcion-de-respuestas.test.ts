@@ -211,5 +211,30 @@ describe.skipIf(base === null)(
       expect(JSON.stringify(descartes)).not.toContain("contenido privado");
       expect(await filas(m)).toEqual([]);
     });
+    it("la autenticidad del correo se guarda con la respuesta; sin dato nace DESCONOCIDA y una repetida no la cambia", async () => {
+      const m = await armarMundo(c);
+      const p = await pedido(m);
+      const autenticidades = () =>
+        c.filas<{ autenticidad: string }>(
+          "select autenticidad from respuesta_de_pedido where empresa_id = $1 order by autenticidad",
+          [m.e.empresa],
+        );
+      const dudosa = correo(p.token, { autenticidad: "DUDOSA" });
+      expect((await recibir()(dudosa)).ok).toBe(true);
+      expect((await recibir()(correo(p.token))).ok).toBe(true);
+      expect((await recibir()(correo(p.token, { autenticidad: "CONFIABLE" }))).ok).toBe(true);
+      expect(await autenticidades()).toEqual([
+        { autenticidad: "CONFIABLE" },
+        { autenticidad: "DESCONOCIDA" },
+        { autenticidad: "DUDOSA" },
+      ]);
+      // El mismo correo otra vez, ahora «confiable»: es el mismo mensaje, no se pisa lo ya guardado.
+      const repetida = await recibir()({ ...dudosa, autenticidad: "CONFIABLE" });
+      expect(repetida).toEqual({
+        ok: true,
+        valor: { tipo: "RECIBIDA", estado: "ASIGNADA", yaExistia: true },
+      });
+      expect((await autenticidades()).filter((f) => f.autenticidad === "DUDOSA")).toHaveLength(1);
+    });
   },
 );

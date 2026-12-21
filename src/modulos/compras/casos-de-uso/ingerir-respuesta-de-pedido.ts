@@ -2,6 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia, Transacciones } from "../../../puertos/transacciones";
+import type { AutenticidadDeRespuesta } from "../dominio/autenticidad-de-respuesta";
 import { esUuid } from "../dominio/identificadores";
 import {
   asuntoRecibido,
@@ -28,6 +29,8 @@ export type EntradaDeLaIngesta = Readonly<{
   de: string;
   asunto: string | null;
   cuerpo: string | null;
+  /** La verificación DMARC del correo (0208, DEC-COM-206): solo etiqueta; sin dato, DESCONOCIDA. */
+  autenticidad?: AutenticidadDeRespuesta;
   recibidaEn: Date;
 }>;
 
@@ -58,6 +61,7 @@ export function crearIngestaDeRespuestaDePedido(d: DependenciasDeLaIngesta) {
     if (!esUuid(entrada.pedidoId)) return err("PEDIDO_NO_ENCONTRADO");
     const asunto = asuntoRecibido(entrada.asunto);
     const cuerpo = cuerpoRecibido(entrada.cuerpo);
+    const autenticidad: AutenticidadDeRespuesta = entrada.autenticidad ?? "DESCONOCIDA";
     const r = await d.transacciones.ejecutar(
       { contexto },
       async (
@@ -78,6 +82,7 @@ export function crearIngestaDeRespuestaDePedido(d: DependenciasDeLaIngesta) {
           asunto,
           cuerpo,
           estado,
+          autenticidad,
           recibidaEn: entrada.recibidaEn,
         });
         if (!hecho.creada) return ok({ estado, yaExistia: true });
@@ -87,7 +92,7 @@ export function crearIngestaDeRespuestaDePedido(d: DependenciasDeLaIngesta) {
           accion: "RESPUESTA_DE_PEDIDO_RECIBIDA",
           entidad: "pedido_de_pago",
           entidadId: pedido.id,
-          despues: { estado, mensaje: emailId.valor },
+          despues: { estado, autenticidad, mensaje: emailId.valor },
         });
         return ok({ estado, yaExistia: false });
       },

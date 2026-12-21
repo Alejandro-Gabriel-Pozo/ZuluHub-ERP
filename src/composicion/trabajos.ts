@@ -29,11 +29,17 @@ import type { Conexiones } from "./conexiones";
 import { armarEmisionFiscal } from "./emision-fiscal";
 import { perezoso } from "./perezoso";
 import { LIMITE_DE_TRABAJOS_POR_PASADA } from "./rutas-de-sistema";
+import { TRABAJO_CARGAR_FACTURA_A_CUENTA } from "./barrido-de-facturas-a-cuenta";
+import { crearManejadorDeCargarFacturaACuenta, encolarFacturasACuenta } from "./facturas-a-cuenta";
 import {
   TRABAJO_APLICAR_NOTA_DE_CREDITO,
   crearManejadorDeAplicarNotaDeCredito,
   encolarNotasDeCredito,
 } from "./notas-de-credito-a-cuenta";
+import {
+  contarFallidosDeCuenta,
+  type ResumenDeFallidosDeCuenta,
+} from "./trabajos-fallidos-de-cuenta";
 import { tipoDeFalla } from "./tipo-de-falla";
 
 /**
@@ -60,6 +66,8 @@ export type ResumenDeReconciliaciones = Readonly<{
   empresas: number;
   encoladas: number;
   yaEncoladas: number;
+  /** Los trabajos de cuenta corriente (facturas y notas) que quedaron FALLIDOS, por empresa: solo números. */
+  fallidosDeCuenta: ResumenDeFallidosDeCuenta;
 }>;
 
 export type OpcionesDeTrabajos = Readonly<{
@@ -152,12 +160,20 @@ export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabaj
       } catch (error) {
         fallas.push(`notas_de_credito:${tipoDeFalla(error)}`);
       }
+      // A: y las facturas manuales autorizadas sin cargo a la cuenta del cliente (solo las empresas que encendieron la perilla); lo mismo: si falla, avisa al final.
+      try {
+        await encolarFacturasACuenta(conexiones, leidas.valor, ahora);
+      } catch (error) {
+        fallas.push(`facturas_a_cuenta:${tipoDeFalla(error)}`);
+      }
+      // Los trabajos de cuenta corriente que ya no se pueden hacer se cuentan aparte (no frenan al cron).
+      const fallidosDeCuenta = await contarFallidosDeCuenta(conexiones, leidas.valor, ahora);
       if (fallas.length > 0) {
         throw new Error(
           `no se pudo encolar la reconciliación de ${fallas.length} de ${leidas.valor.length} empresas (${[...new Set(fallas)].sort().join(", ")})`,
         );
       }
-      return { empresas: leidas.valor.length, encoladas, yaEncoladas };
+      return { empresas: leidas.valor.length, encoladas, yaEncoladas, fallidosDeCuenta };
     },
 
     procesador: perezoso((): ProcesadorDeTrabajos => {
@@ -208,6 +224,10 @@ export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabaj
           [
             TRABAJO_APLICAR_NOTA_DE_CREDITO,
             diferido(() => crearManejadorDeAplicarNotaDeCredito(conexiones)),
+          ],
+          [
+            TRABAJO_CARGAR_FACTURA_A_CUENTA,
+            diferido(() => crearManejadorDeCargarFacturaACuenta(conexiones)),
           ],
           [
             TRABAJO_REVOCAR_SESIONES,

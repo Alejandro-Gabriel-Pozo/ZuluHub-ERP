@@ -13,6 +13,11 @@ import {
   caracteresDistintos,
 } from "../adaptadores/autenticacion/configuracion";
 import {
+  PEDERNAL_DOMINIO_DE_RESPUESTAS,
+  PEDERNAL_RESEND_WEBHOOK_SECRET,
+  PEDERNAL_SERVIDOR_DE_AUTENTICACION,
+} from "./configuracion-de-recepcion";
+import {
   PEDERNAL_R2_ACCESS_KEY_ID,
   PEDERNAL_R2_BUCKET,
   PEDERNAL_R2_CUENTA_ID,
@@ -107,10 +112,16 @@ export const NOMBRES_DE_ENTORNO = [
   // §B.9): `<kid>:<64 hexadecimales>`, una por entorno. Solo la pide el facturador (`cifrador-de-certificados`): sin
   // ella la web arranca y el resto funciona; lo fiscal falla cerrado. El formato fino lo valida `parsearClaveMaestra`.
   { nombre: PEDERNAL_CLAVE_CERTIFICADOS, forma: texto, piezas: ["cifrador-de-certificados"] },
-  { nombre: PEDERNAL_RESEND_API_KEY, forma: texto, piezas: ["correo"] },
+  { nombre: PEDERNAL_RESEND_API_KEY, forma: texto, piezas: ["correo", "correo-recibido"] },
   { nombre: PEDERNAL_CORREO_REMITENTE, forma: texto, piezas: ["correo"] },
   { nombre: PEDERNAL_URL_BASE, forma: texto, piezas: ["correo"] },
   { nombre: PEDERNAL_NOMBRE_DE_MARCA, forma: texto, piezas: ["correo"] },
+  // La recepción de las respuestas por correo (tramo 4, C4): el secreto con que Resend firma el webhook y el dominio donde llegan las respuestas. El formato fino lo valida
+  // `leerConfiguracionDeRecepcion` (y la firma, `verificarLaFirmaDelWebhook`). Sin ellas la ruta contesta 503 y el resto de la web funciona.
+  { nombre: PEDERNAL_RESEND_WEBHOOK_SECRET, forma: texto, piezas: ["correo-recibido"] },
+  { nombre: PEDERNAL_DOMINIO_DE_RESPUESTAS, forma: texto, piezas: ["correo-recibido"] },
+  // El identificador del servidor receptor para la autenticidad (DMARC): pieza propia a propósito, porque es OPCIONAL (sin ella ninguna respuesta se marca confiable, pero se reciben igual).
+  { nombre: PEDERNAL_SERVIDOR_DE_AUTENTICACION, forma: texto, piezas: ["autenticidad-del-correo"] },
   // El almacén de archivos (R2) de los adjuntos de Compras: solo lo pide quien sube o baja un archivo; sin estas cuatro la web arranca y el
   // resto funciona. El formato fino lo valida `leerConfiguracionDeAlmacen`.
   { nombre: PEDERNAL_R2_CUENTA_ID, forma: texto, piezas: ["almacen-de-archivos"] },
