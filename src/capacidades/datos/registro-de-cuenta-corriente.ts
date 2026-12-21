@@ -29,7 +29,7 @@ const PROPOSITO_DEL_SALDO = (para: string): Proposito => ({
 const PROPOSITO_DE_COMPENSAR = (para: string): Proposito => ({
   para,
   fuente:
-    "arquitectura/decisiones/registro/DEC-CCL-023.json (compensar las dos cuentas de una parte; se anula entera) y la ficha de pantalla src/capacidades/pantallas/ficha-de-compensar.ts",
+    "Pedernal-docs/11-especificaciones/briefs/reservas/00-cadena-del-dinero-v3.md (cuenta corriente de la parte) y arquitectura/decisiones/registro/DEC-CCL-023.json (compensar las dos cuentas de una parte; se anula entera)",
 });
 const REQUIERE_CUENTA_CORRIENTE = {
   modulo: "cuenta_corriente",

@@ -104,7 +104,7 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: compensar cuentas
           venceEl: null,
           clave: randomUUID(),
           hechoEn: ctx.ahora,
-          distribucion: [{ centroDeCosto: sucursal as never, importe }],
+          distribucion: [{ centroDeCosto: sucursal, importe }],
         }),
       );
       if (!r.ok) throw new Error(`no se pudo cargar la factura: ${JSON.stringify(r.error)}`);

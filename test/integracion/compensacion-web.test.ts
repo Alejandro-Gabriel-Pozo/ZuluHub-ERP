@@ -35,11 +35,12 @@ import {
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 180_000 });
 
-const GENERICO = {
+const rechazoCon = (codigo: string): { ok: false; error: unknown } => ({
   ok: false,
-  error: expect.objectContaining({ codigo: "CAJA_ACCION_NO_PERMITIDA" }),
-};
-const SIN_PERMISO = { ok: false, error: expect.objectContaining({ codigo: "SIN_PERMISO" }) };
+  error: expect.objectContaining({ codigo }) as unknown,
+});
+const GENERICO = rechazoCon("CAJA_ACCION_NO_PERMITIDA");
+const SIN_PERMISO = rechazoCon("SIN_PERMISO");
 const ars = (t: string) => importeDesdeTexto(ARS, t);
 
 describe.skipIf(base === null)("composición web: compensar cuentas (D)", () => {
@@ -55,14 +56,19 @@ describe.skipIf(base === null)("composición web: compensar cuentas (D)", () => 
     e = await m.escenario();
     otra = await m.escenario();
     // El entorno de ventas no arma las piezas de fiscal ni de compras que nombran sus facturas: acá no hay ninguna factura detrás de un cargo (los tickets sí son reales).
-    const transacciones: Transacciones<TxDeApp> = {
-      ejecutar: (opciones, trabajo) =>
-        m.entorno.ejecutar(opciones, (tx) =>
-          trabajo({
-            ...tx,
-            lecturasDeFacturasParaCargar: { numerosDe: () => Promise.resolve([]) },
-            comprobantesDeProveedor: { obtener: () => Promise.resolve(null) },
-          } as unknown as TxDeApp),
+    const transacciones = {
+      ejecutar: (
+        opciones: Parameters<typeof m.entorno.ejecutar>[0],
+        trabajo: (tx: TxDeApp) => Promise<unknown>,
+      ) =>
+        m.entorno.ejecutar(
+          opciones,
+          (tx) =>
+            trabajo({
+              ...tx,
+              lecturasDeFacturasParaCargar: { numerosDe: () => Promise.resolve([]) },
+              comprobantesDeProveedor: { obtener: () => Promise.resolve(null) },
+            } as unknown as TxDeApp) as never,
         ),
     } as unknown as Transacciones<TxDeApp>;
     const reglas = REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE;
