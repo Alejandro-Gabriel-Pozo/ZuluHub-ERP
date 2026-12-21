@@ -1806,8 +1806,8 @@
     "severidad": "media",
     "justificacion": "El detector de un contrato declara las clases donde mira (`frontend`, `backend`, `scripts`, `migraciones`) y `workers` es una clase legítima que ninguna lista: un consumidor movido ahí sale del alcance del contrato sin que nada falle. Hoy el registro real no tiene contratos, así que no hay ningún uso desprotegido; aparece con el primer contrato.",
     "mitigacion": "Al sumar el primer contrato real, su detector lista todas las clases con código (incluida `workers`) y la revisión del contrato lo comprueba. El cierre es un chequeo del registro que exija cobertura de las clases con código, o un motivo escrito por cada clase que no mira; ahí el caso pasa a `exigido`.",
-    "creada": "2026-10-21",
-    "vence": "2026-12-20"
+    "creada": "2026-12-21",
+    "vence": "2027-01-20"
   },
   {
     "id": "EV-095",
@@ -2091,8 +2091,8 @@
     "severidad": "baja",
     "justificacion": "El detector analiza código, datos y flujos, no `.md` ni `.txt` (ahí «TODO» es prosa): un marcador movido a un documento deja de verse y la comparación con la base lo toma por pagado. No oculta nada que una herramienta lea, pero sí deuda que alguien quería recordar.",
     "mitigacion": "Es el límite declarado del §10 («la deuda no marcada y no registrada no la ve ninguna máquina»): lo cubre la revisión del cambio, que ve el marcador borrado y la entrada borrada. El dueño decide si lo acepta como riesgo o si se agrega un chequeo.",
-    "creada": "2026-10-21",
-    "vence": "2026-12-20"
+    "creada": "2026-12-21",
+    "vence": "2027-01-20"
   },
   {
     "id": "EV-107",
