@@ -82,6 +82,7 @@ CREATE TABLE liquidacion (               -- un «pasar las noches a la cuenta»:
   creado_en   timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT liquidacion_pkey PRIMARY KEY (id),
   CONSTRAINT liquidacion_id_empresa_estadia_uk UNIQUE (id, empresa_id, estadia_id),
+  CONSTRAINT liquidacion_empresa_fkey FOREIGN KEY (empresa_id) REFERENCES empresa (id),
   CONSTRAINT liquidacion_vinculo_fkey FOREIGN KEY (empresa_id, folio_id, estadia_id) REFERENCES vinculo_folio_estadia (empresa_id, folio_id, estadia_id),
   CONSTRAINT liquidacion_hecha_por_fkey FOREIGN KEY (hecha_por) REFERENCES persona (id),
   CONSTRAINT liquidacion_huella_ck CHECK (huella ~ '^[0-9a-f]{64}$')

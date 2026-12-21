@@ -266,6 +266,7 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   folio_principal_uk: "VERSION_DESACTUALIZADA",
   liquidacion_pkey: "CLAVE_REUTILIZADA",
   liquidacion_id_empresa_estadia_uk: "NO_TRADUCIDA",
+  liquidacion_empresa_fkey: "NO_TRADUCIDA",
   liquidacion_vinculo_fkey: "NO_TRADUCIDA",
   liquidacion_hecha_por_fkey: "NO_TRADUCIDA",
   liquidacion_huella_ck: "NO_TRADUCIDA",
