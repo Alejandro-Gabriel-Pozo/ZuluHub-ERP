@@ -1,10 +1,10 @@
 {
   "id": "DEC-CAT-066",
   "fecha": "2026-12-16",
-  "quien": "sesión",
+  "quien": "dueño",
   "tipo": "DATOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Editar una promoción guarda una versión nueva de «Qué lleva» con la versión vista; una promoción que la pantalla no puede armar sin perder algo no se abre.",
   "que_cambia": "Sin migración. Lo que no se abre sale con el genérico, sin texto nuevo. Nombre y precio se editan por DEC-CAT-067, que reemplaza lo que esta decisión decía de ellos.",
-  "donde": "Padre, 16/12/2026, respuestas 1 y 2 de PR-C; apps/web/ui/plantillas/promociones/modelo-de-promocion-guardada.ts y la página de editar una promoción"
+  "donde": "apps/web/ui/plantillas/promociones/modelo-de-promocion-guardada.ts y la página de editar una promoción. Dueño 19/12: «Sí. Guardar versiones deja trazabilidad de qué precio tenía la promo cada día.»"
 }

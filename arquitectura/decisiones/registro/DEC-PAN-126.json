@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-126",
+  "fecha": "2026-12-20",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Aprobados los textos «Instalar» y «Sin conexión» de la aplicación instalable (PWA).",
+  "que_cambia": "Son los rótulos que puede usar la aplicación instalable. Registrar esta decisión no agrega claves ni pantallas.",
+  "donde": "Dueño 20/12/2026, respuesta trasladada por el orquestador"
+}

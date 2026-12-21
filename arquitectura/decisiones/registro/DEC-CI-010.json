@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-010",
+  "fecha": "2026-12-21",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "El vencimiento del plazo del guardián queda en el 20/01/2027.",
+  "que_cambia": "Nada que vea el cliente. Si se quiere otra fecha, hace falta una decisión nueva.",
+  "donde": "Dueño 21/12/2026: «el vencimiento si esta bien para 20/01....»"
+}
