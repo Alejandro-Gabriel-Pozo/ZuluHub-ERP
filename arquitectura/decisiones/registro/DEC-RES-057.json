@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-057",
+  "fecha": "2026-12-20",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Lectura del orquestador: precios por tabla de tarifas, consumos a la habitación, factura por fuera por ahora sin impedir Pedernal a otros clientes, y comprobantes e informes al final.",
+  "que_cambia": "Entran T2 (tarifas) y T6 (consumos); T10 solo para hoteles que emiten con Pedernal; T9, T10 y T11 al final. Cerca de 17 PR hasta HDN. La asignación de cada número a su tema no la confirmó el dueño.",
+  "donde": "Dueño 20/12: «3.- por ahora si, pero hacer q sea posible puede ser para otros clientes. 2.- si. 1.- tabla de tarifas... 4.- si. Es lo último...»"
+}

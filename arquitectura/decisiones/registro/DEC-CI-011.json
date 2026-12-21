@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-011",
+  "fecha": "2026-12-20",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "Hacer seis juntas del mapa por capas: cobrar al cliente en una pieza, devolver desde caja en otra transacción, idempotencia única, dinero a primitivas, reintento y errores, y elegir caja.",
+  "que_cambia": "Nada que vea el cliente: se reordena código, sin construir todavía. M1 a M6 (numeración del orquestador) son P5, P6, P1, P2, P3 y U1 del informe. Cobrar va antes de T5 de Reservas y devolver antes de T7.",
+  "donde": "Dueño 20/12: «Si», a la pregunta del orquestador «¿La encargo…?»; mapa-por-capas-dinero-2026-12-20.md del repo de documentos (rama revision/mapa-por-capas-dinero)"
+}

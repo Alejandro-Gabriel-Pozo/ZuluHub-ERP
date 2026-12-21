@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "INFRAESTRUCTURA",
   "estado": "CONFIRMADA",
-  "decision": "El vencimiento del plazo del guardián queda en el 20/01/2027.",
-  "que_cambia": "Nada que vea el cliente. Si se quiere otra fecha, hace falta una decisión nueva.",
-  "donde": "Dueño 21/12/2026: «el vencimiento si esta bien para 20/01....»"
+  "decision": "El plazo de los 4 vencimientos del guardián del 20/12 (EV-094, EV-106, excl-generado y excl-docs) pasa al 20/01/2027, y el dueño quiere resolverlos ahora.",
+  "que_cambia": "Autoriza renovar a esa fecha y además cerrar las brechas de verdad. Nada que vea el cliente. El cambio del guardián lo hace otra sesión; al existir su PR se anota acá.",
+  "donde": "Dueño 21/12: «el vencimiento si esta bien para 20/01....» y «Sí, autorizo lo del guardián con el 20/01 pero quiero resolverlos ahora»; arquitectura/contratos/evasiones.json y exclusiones.json"
 }
