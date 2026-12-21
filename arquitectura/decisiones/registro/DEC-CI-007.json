@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-007",
+  "fecha": "2026-12-19",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "Se pospone el cambio de UUID que toca 128 archivos; cuando se haga, se parte por módulo.",
+  "que_cambia": "Nada que vea el cliente. No se hace ahora. No modifica la regla de UUID v7 solo en tablas nuevas (DEC-CI-002).",
+  "donde": "Dueño 19/12/2026, punto P4: «Posponer, y cuando se haga, partirlo por módulo.»"
+}
