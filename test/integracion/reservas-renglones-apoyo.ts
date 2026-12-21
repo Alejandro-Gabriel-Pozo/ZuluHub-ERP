@@ -14,8 +14,8 @@ function archivoDe(carpeta: string, sufijo: string): string {
   return join(carpeta, hallados[0] as string);
 }
 
-export const MIGRACION_DE_RENGLONES = archivoDe(".", "_renglones_pactados.sql");
-export const REVERSION_DE_RENGLONES = archivoDe("reversiones", "_revertir_renglones_pactados.sql");
+const MIGRACION_DE_RENGLONES = archivoDe(".", "_renglones_pactados.sql");
+const REVERSION_DE_RENGLONES = archivoDe("reversiones", "_revertir_renglones_pactados.sql");
 
 const leer = (archivo: string): Promise<string> =>
   readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
