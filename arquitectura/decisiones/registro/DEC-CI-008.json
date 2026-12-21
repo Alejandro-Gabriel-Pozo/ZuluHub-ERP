@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-008",
+  "fecha": "2026-12-19",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "Se sube el trinquete CANTIDAD_MAXIMA_DECLARADA de 31 a 32 para declarar prorrateo.ts con máximo 52.",
+  "que_cambia": "Nada que vea el cliente. Todavía sin construir: la constante y la declaración van en otro PR.",
+  "donde": "Dueño 19/12/2026, punto P10: «Sí.»; test/arquitectura/alcance-de-archivos-real.test.ts y deuda/alcance-de-archivos.json"
+}
