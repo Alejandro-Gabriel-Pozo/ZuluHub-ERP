@@ -369,6 +369,8 @@ export function arbolDesdeElRepo(): string {
     join(destino, ".github/workflows/ci.yml"),
   );
   cpSync(join(RAIZ_ORIGINAL, "package.json"), join(destino, "package.json"));
+  // Los retiros del repositorio real (un registro histórico con fechas de hoy) no se heredan: cada caso arma los suyos.
+  escribirEn(destino, "arquitectura/contratos/retiros.json", "[]\n");
   return destino;
 }
 
@@ -429,7 +431,7 @@ export function repoSanoEnDisco(): string {
   const carpeta = carpetaTemporal("repo-sano-");
   const origen = join(RAIZ, "arquitectura/contratos");
   for (const nombre of readdirSync(origen)) {
-    if (/\.cjs$/.test(nombre) || nombre === "excepciones.json" || nombre === "retiros.json") {
+    if (/\.cjs$/.test(nombre) || nombre === "excepciones.json") {
       escribirEn(
         carpeta,
         `arquitectura/contratos/${nombre}`,
@@ -440,6 +442,8 @@ export function repoSanoEnDisco(): string {
   for (const [ruta, texto] of Object.entries(BASE)) escribirEn(carpeta, ruta, texto);
   // El catálogo de la batería de evasión del repositorio sano está vacío: no hereda los avisos del real.
   escribirEn(carpeta, "arquitectura/contratos/evasiones.json", "[]\n");
+  // Los retiros del repositorio real tampoco se heredan: el repositorio sano empieza sin ninguno.
+  escribirEn(carpeta, "arquitectura/contratos/retiros.json", "[]\n");
   const hoy = new Date();
   const dia = (desplazamiento: number): string =>
     new Date(hoy.getTime() + desplazamiento * 86_400_000).toISOString().slice(0, 10);
