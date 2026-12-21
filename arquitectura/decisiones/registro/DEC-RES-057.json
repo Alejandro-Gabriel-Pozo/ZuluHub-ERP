@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-057",
+  "fecha": "2026-12-20",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Precios por tabla de tarifas; consumos a la habitación; la factura se hace por fuera por ahora, pero hay que preparar facturar con Pedernal; comprobantes e informes, al final.",
+  "que_cambia": "SUPUESTO de Padre (revertir cuesta poco): «preparar» vuelve T10 (facturar con Pedernal, EMITE_CON_PEDERNAL) parte comprometida del plan; la reserva se modela para facturar desde ya; T10 va al final y apagada para HDN hasta que el dueño la encienda.",
+  "donde": "Dueño 21/12: «Sí, confirmo esa lectura de P1 a P4 , ero 3 hay q preparar facturar en pedernal»; antes, 20/12, sus respuestas a P1 a P4; reemplaza en esto lo opcional de T10 del plan v3"
+}

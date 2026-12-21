@@ -1,10 +1,10 @@
 {
   "id": "DEC-CCL-022",
   "fecha": "2026-12-19",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Una nota de crédito autorizada de una factura cargada a cuenta baja lo que el cliente debe de esa factura; lo que sobra queda como saldo a favor registrado.",
-  "que_cambia": "SUPUESTO de diseño: es el mismo tratamiento que las notas de un ticket (DEC-CCL-020). Las notas de una factura nunca asignan más que su total; una nota que llega antes que el cargo de su factura espera y se reintenta.",
-  "donde": "Plan de Organismos §B, aceptado por Padre el 19/12/2026; src/modulos/cuenta_corriente/casos-de-uso/aplicar-nota-de-credito.ts y src/composicion/ruta-de-nota-sobre-factura.ts"
+  "que_cambia": "Es el mismo tratamiento que las notas de un ticket (DEC-CCL-020). Las notas de una factura nunca asignan más que su total; una nota que llega antes que el cargo de su factura espera y se reintenta.",
+  "donde": "Plan de Organismos §B; aplicar-nota-de-credito.ts y ruta-de-nota-sobre-factura.ts. Dueño 19/12/2026: «Sí. Funciona como la cuenta corriente de un hotel: la nota de crédito baja la deuda y lo que sobra queda como saldo a favor.»"
 }
