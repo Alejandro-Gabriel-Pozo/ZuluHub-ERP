@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "PERMISOS",
   "estado": "CONFIRMADA",
-  "decision": "Promos en la carta (paso E3): sin textos nuevos, solo el precio de la promo, permisos productos.editar y cambiar_precio, y no se muestra si un plato que lleva está oculto o agotado.",
-  "que_cambia": "Sin «ahorrás» en la carta. Condición del dueño: cambiar el interruptor «sale en la carta» queda registrado en la auditoría. Todavía sin construir.",
-  "donde": "Dueño 19/12/2026: «Sí a las cuatro. Sobre la c, pido una condición: que el cambio de ese interruptor quede registrado en la auditoría.»"
+  "decision": "Promos en la carta (E3): solo el precio de la promo, permisos productos.editar y cambiar_precio; en un lugar «a elegir» sale mientras haya un elegible visible; un plato fijo oculto la saca.",
+  "que_cambia": "Sin «ahorrás». El interruptor dice «Sale en la carta» y cambiarlo queda en la auditoría (condición del dueño). No sale si un plato fijo está oculto o agotado, o un lugar a elegir se queda sin elegibles. Sin construir.",
+  "donde": "Dueño 19/12: «Sí a las cuatro. Sobre la c, pido una condición: que el cambio de ese interruptor quede registrado en la auditoría.» Dueño 21/12: «Sí a «Sale en la carta» y opción A»"
 }
