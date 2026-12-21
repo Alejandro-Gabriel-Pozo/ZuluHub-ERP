@@ -1,10 +1,10 @@
 {
   "id": "DEC-CAT-073",
   "fecha": "2026-12-18",
-  "quien": "sesión",
+  "quien": "dueño",
   "tipo": "DATOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Las promociones que se venden en una sucursal salen de una sola lectura para el salón y el mostrador, con las reglas del cobro; una con un lugar sin nada que ofrecer hoy no se ofrece.",
-  "que_cambia": "Sin migración ni texto nuevo. SUPUESTO: una promoción sin lugar completo no se muestra ni dice por qué; revertirlo es mostrarla apagada, que pide un texto aprobado. La pantalla va en el tramo siguiente.",
-  "donde": "Padre, 18/12/2026, plan de vender una promoción aprobado (E1a); src/modulos/catalogo/casos-de-uso/promociones-para-vender.ts"
+  "que_cambia": "Sin migración ni texto nuevo. Una promoción sin un lugar completo no se muestra ni dice por qué; revertirlo es mostrarla apagada, que pide un texto aprobado. La pantalla va en el tramo siguiente.",
+  "donde": "Padre, 18/12/2026, plan de vender una promoción aprobado (E1a); src/modulos/catalogo/casos-de-uso/promociones-para-vender.ts. Dueño 19/12/2026: «Sí.»"
 }

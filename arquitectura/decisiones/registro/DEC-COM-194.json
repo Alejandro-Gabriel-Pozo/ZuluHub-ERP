@@ -1,10 +1,10 @@
 {
   "id": "DEC-COM-194",
   "fecha": "2026-12-16",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "COMERCIAL",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "Se admiten PDF, JPG y PNG y hasta 10 adjuntos vigentes por factura o pago; el nombre del archivo se normaliza para mostrar y nunca rechaza la subida.",
-  "que_cambia": "Un archivo de otro tipo no se sube; el undécimo se rechaza hasta anular uno. Un nombre con guion bajo se muestra con espacio. SUPUESTO de Padre, revertible.",
-  "donde": "Padre 16/12/2026 respondió mis preguntas 2 y 3; src/modulos/compras/dominio/adjunto.ts y migración 0195"
+  "estado": "CONFIRMADA",
+  "decision": "Se admiten PDF, JPG y PNG, hasta 10 MB por archivo y 10 adjuntos vigentes por factura o pago; el nombre se normaliza para mostrar y nunca rechaza la subida.",
+  "que_cambia": "Un archivo de otro tipo o más pesado no se sube; el undécimo se rechaza hasta anular uno. Un nombre con guion bajo se muestra con espacio. El tope de 10 MB ya existe (almacen-de-archivos.ts).",
+  "donde": "src/modulos/compras/dominio/adjunto.ts y migración 0195. Dueño 19/12/2026: «Sí. Agregaría un tope de peso por archivo, por ejemplo 10 MB.»"
 }
