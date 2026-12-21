@@ -1,10 +1,10 @@
 {
   "id": "DEC-CAT-075",
   "fecha": "2026-12-21",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "El interruptor que pone una promoción en la carta pública se llama «Sale en la carta»; en la carta se ve su nombre y su precio, nada más.",
-  "que_cambia": "Un texto nuevo («Sale en la carta»). SUPUESTO de Padre: es el nombre del interruptor tal como lo aprobó el dueño el 19/12; revertirlo es cambiar solo ese texto. Cada cambio del interruptor queda en la auditoría (condición del dueño).",
-  "donde": "Dueño, 19/12/2026, vía Padre: «Sí a las cuatro. Sobre la c, pido una condición: que el cambio de ese interruptor quede registrado en la auditoría.»; Padre, 21/12/2026, plan E3"
+  "que_cambia": "Un texto nuevo («Sale en la carta»). Confirmado por el dueño el 21/12. Cada cambio del interruptor queda en la auditoría (condición del dueño).",
+  "donde": "Dueño, 19/12/2026, vía Padre: «Sí a las cuatro. Sobre la c, pido una condición: que el cambio de ese interruptor quede registrado en la auditoría.»; Padre, 21/12/2026, plan E3; Dueño, 21/12/2026, vía Padre: «Sí a «Sale en la carta» y opción A»"
 }
