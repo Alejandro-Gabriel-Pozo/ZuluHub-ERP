@@ -19,7 +19,7 @@ import type { TextosDeCompensar } from "./textos-de-compensar";
 
 type ImporteDeLaHoja = Readonly<{ moneda: string; monto: string }>;
 
-export type DocumentoDeLaHoja =
+type DocumentoDeLaHoja =
   | Readonly<{
       tipo: "FACTURA_DE_VENTA" | "FACTURA_DE_COMPRA";
       comprobante: string;
