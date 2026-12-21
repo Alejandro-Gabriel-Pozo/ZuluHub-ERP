@@ -112,7 +112,9 @@ describe.skipIf(base === null)("migración de renglones pactados (SQL directo)",
   ) =>
     conAppDe(aparte.base, mundo, async (s) => {
       const estadiaId = await crearEstadia(s, mundo);
-      acepta(await s.intentar("update estadia set importe_pactado = null where id = $1", [estadiaId]));
+      acepta(
+        await s.intentar("update estadia set importe_pactado = null where id = $1", [estadiaId]),
+      );
       await trabajo(s, estadiaId, idDe(await insertarPacto(s, estadiaId)));
     });
   const alConfirmar = (s: SesionDePrueba) => s.intentar("set constraints all immediate");
@@ -140,12 +142,15 @@ describe.skipIf(base === null)("migración de renglones pactados (SQL directo)",
   it("una noche en cero con motivo pasa; el concepto tiene que venderse; el motivo tiene el largo de la primitiva", async () => {
     await enUnaEstadia(async (s, e, p) => {
       acepta(await insertarRenglon(s, e, p, { importe: "0", motivo_de_cortesia: "Aniversario" }));
-      expect(fallo(await insertarRenglon(s, e, p, { noche: "2026-12-21", producto_id: insumo }))).toBe(
-        "renglon_producto_vendible",
-      );
+      expect(
+        fallo(await insertarRenglon(s, e, p, { noche: "2026-12-21", producto_id: insumo })),
+      ).toBe("renglon_producto_vendible");
       const largo = TOPE_DE_CARACTERES_DEL_MOTIVO_DE_PRECIO;
       acepta(
-        await insertarRenglon(s, e, p, { noche: "2026-12-21", motivo_de_cortesia: "a".repeat(largo) }),
+        await insertarRenglon(s, e, p, {
+          noche: "2026-12-21",
+          motivo_de_cortesia: "a".repeat(largo),
+        }),
       );
       expect(
         fallo(
@@ -274,7 +279,9 @@ describe.skipIf(base === null)("migración de renglones pactados (SQL directo)",
       await s.cerrar();
     }
     await conAppDe(aparte.base, otro, async (ajena) => {
-      const visto = await ajena.intentar("select id from renglon_pactado where estadia_id = $1", [e]);
+      const visto = await ajena.intentar("select id from renglon_pactado where estadia_id = $1", [
+        e,
+      ]);
       acepta(visto);
       expect(visto.ok && visto.rows).toEqual([]);
       expect((await insertarPacto(ajena, e)).ok).toBe(false);

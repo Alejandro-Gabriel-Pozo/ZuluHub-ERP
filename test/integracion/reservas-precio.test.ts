@@ -314,9 +314,9 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
 
     it("el producto tiene que venderse; un total y una tarifa juntos, o precio e importe suelto, se rechazan", async () => {
       const e = await estadia();
-      expect(
-        error(await casos.pactarPrecio(m.ctx(), { ...aMano(e.id), productoId: insumo })),
-      ).toBe("PRODUCTO_NO_VENDIBLE");
+      expect(error(await casos.pactarPrecio(m.ctx(), { ...aMano(e.id), productoId: insumo }))).toBe(
+        "PRODUCTO_NO_VENDIBLE",
+      );
       expect(error(await casos.pactarPrecio(m.ctx(), { ...aMano(e.id), tarifaId: id() }))).toBe(
         "PRECIO_DOBLE",
       );
@@ -358,7 +358,9 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
     it("pactar dos veces con la misma clave deja un solo juego de renglones y una auditoría; con otro pedido, CLAVE_REUTILIZADA", async () => {
       const e = await estadia();
       const clave = id();
-      expect(valor(await casos.pactarPrecio(m.ctx(), aMano(e.id, "100", clave))).yaEstaba).toBe(false);
+      expect(valor(await casos.pactarPrecio(m.ctx(), aMano(e.id, "100", clave))).yaEstaba).toBe(
+        false,
+      );
       expect(valor(await casos.pactarPrecio(m.ctx(), aMano(e.id, "100.00", clave))).yaEstaba).toBe(
         true,
       );
@@ -372,7 +374,9 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
 
     it("el alta con precio repetida devuelve yaExistia; con otro precio o con otra clave, CLAVE_REUTILIZADA", async () => {
       const h = await habitacion();
-      const p = pedido(h.habitacion, { precio: { id: id(), productoId: alojamiento, total: "90" } });
+      const p = pedido(h.habitacion, {
+        precio: { id: id(), productoId: alojamiento, total: "90" },
+      });
       expect(valor(await casos.crearEstadia(m.ctx(), p)).yaExistia).toBe(false);
       expect(valor(await casos.crearEstadia(m.ctx(), p)).yaExistia).toBe(true);
       const precio = p.precio as NonNullable<PedidoDeCrear["precio"]>;
@@ -430,9 +434,9 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
       };
       expect(valor(await casos.ajustarPrecio(m.ctx(), cambio)).total).toBe("86.67");
       expect(valor(await casos.ajustarPrecio(m.ctx(), cambio)).yaEstaba).toBe(true);
-      expect(
-        error(await casos.ajustarPrecio(m.ctx(), { ...cambio, motivo: "Otro motivo" })),
-      ).toBe("CLAVE_REUTILIZADA");
+      expect(error(await casos.ajustarPrecio(m.ctx(), { ...cambio, motivo: "Otro motivo" }))).toBe(
+        "CLAVE_REUTILIZADA",
+      );
       expect((await anulados(e.id)).map((a) => a.motivo)).toEqual(["AJUSTE"]);
       expect(await auditorias("PRECIO_AJUSTADO", e.id)).toBe(1);
       expect(
@@ -527,7 +531,9 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
       const perdida = pedidos[r.findIndex((x) => !x.ok)] as PedidoDeCrear;
       expect(await contar("select count(*) as n from estadia where id = $1", [perdida.id])).toBe(0);
       expect(
-        await contar("select count(*) as n from pacto_de_precio where estadia_id = $1", [perdida.id]),
+        await contar("select count(*) as n from pacto_de_precio where estadia_id = $1", [
+          perdida.id,
+        ]),
       ).toBe(0);
     });
 

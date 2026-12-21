@@ -14,9 +14,9 @@ const TRES = [f("2027-01-10"), f("2027-01-11"), f("2027-01-12")];
 describe("precio pactado: dominio", () => {
   it("las noches sin precio son las de [entrada, salida) que no tienen renglón, en orden", () => {
     expect(nochesSinPrecio(f("2027-01-10"), f("2027-01-13"), [])).toEqual(TRES);
-    expect(
-      nochesSinPrecio(f("2027-01-10"), f("2027-01-13"), ["2027-01-11", "2027-01-11"]),
-    ).toEqual([f("2027-01-10"), f("2027-01-12")]);
+    expect(nochesSinPrecio(f("2027-01-10"), f("2027-01-13"), ["2027-01-11", "2027-01-11"])).toEqual(
+      [f("2027-01-10"), f("2027-01-12")],
+    );
     expect(nochesSinPrecio(f("2027-01-10"), f("2027-01-11"), ["2027-01-10"])).toEqual([]);
     expect(nochesSinPrecio(f("2027-01-10"), f("2027-01-10"), [])).toEqual([]);
   });
