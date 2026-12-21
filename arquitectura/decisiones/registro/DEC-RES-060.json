@@ -2,9 +2,9 @@
   "id": "DEC-RES-060",
   "fecha": "2026-12-21",
   "quien": "sesión",
-  "tipo": "CLIENTE",
+  "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Nombres en Roles de las dos acciones de precio: «Pactar el precio con la tarifa» y «Ajustar el precio pactado».",
-  "que_cambia": "Dos textos nuevos roles.accion.estadias.*.",
+  "decision": "Cancelar, «No se presentó», reprogramar y salir antes anulan en la misma transacción los renglones de las noches que dejan de existir; las noches nuevas quedan sin precio.",
+  "que_cambia": "Los casos de uso del ciclo de la estadía anulan renglones; quedan legibles para la penalidad.",
   "donde": "Plan de la fase 1 de T3+T4 servidor, revisado por Padre el 21/12/2026 (mensaje a la sesión); plan v3 00-cadena-del-dinero-v3.md (repositorio de documentos)."
 }

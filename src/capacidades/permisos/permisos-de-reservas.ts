@@ -44,7 +44,7 @@ export const PERMISOS_DE_RESERVAS = {
   "tarifas.editar": ["GERENTE", "ADMINISTRADOR"],
   "tarifas.pausar": ["GERENTE", "ADMINISTRADOR"],
   "tarifas.reactivar": ["GERENTE", "ADMINISTRADOR"],
-  // Precio pactado (T3; SUPUESTO (DEC-RES-057), pendiente del dueño): recepción pacta solo al precio de la tarifa; escribir, ajustar, quitar o regalar es de gerente y administrador, delegable.
+  // Precio pactado (T3; SUPUESTO (DEC-RES-058), pendiente del dueño): recepción pacta solo al precio de la tarifa; escribir, ajustar, quitar o regalar es de gerente y administrador, delegable.
   "estadias.pactar_precio": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "estadias.ajustar_precio": ["GERENTE", "ADMINISTRADOR"],
 } as const satisfies Record<

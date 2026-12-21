@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-061",
+  "fecha": "2026-12-21",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Nombres en Roles de las dos acciones de precio: «Pactar el precio con la tarifa» y «Ajustar el precio pactado».",
+  "que_cambia": "Dos textos nuevos roles.accion.estadias.*.",
+  "donde": "Plan de la fase 1 de T3+T4 servidor, revisado por Padre el 21/12/2026 (mensaje a la sesión); plan v3 00-cadena-del-dinero-v3.md (repositorio de documentos)."
+}
