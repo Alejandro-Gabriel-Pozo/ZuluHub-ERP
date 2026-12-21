@@ -526,7 +526,7 @@ describe.skipIf(base === null)("caja: devolver un ingreso de dinero", () => {
     // El asiento se simula en el puerto: la devolución de un ingreso con asiento no se puede crear por la puerta de Caja.
     const conAsiento = crearEntornoDeCaja(propia.base, 4, (tx) => ({
       ...tx,
-      ingresosConAsientoVigente: async () => new Set([ingreso.toLowerCase()]),
+      ingresosConAsientoVigente: () => Promise.resolve(new Set([ingreso.toLowerCase()])),
     }));
     try {
       const antes = await foto(m);
