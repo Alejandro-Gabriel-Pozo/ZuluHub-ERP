@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-118",
+  "fecha": "2026-12-22",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Que el cliente diga que no (rechazado) es un estado distinto de anular el presupuesto.",
+  "que_cambia": "Si no hace falta distinguirlos, se unifican.",
+  "donde": "Plan de presupuestos (Organismos), supuesto de Padre del 22/12/2026, sin confirmar por el dueño; migraciones/0216_presupuestos.sql"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-117",
+  "fecha": "2026-12-22",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Un presupuesto vencido se puede aceptar, con confirmación y registro en auditoría.",
+  "que_cambia": "Si no debe aceptarse, hay que rehacerlo con validez nueva.",
+  "donde": "Plan de presupuestos (Organismos), supuesto de Padre del 22/12/2026, sin confirmar por el dueño; src/modulos/presupuestos/dominio/estados.ts"
+}

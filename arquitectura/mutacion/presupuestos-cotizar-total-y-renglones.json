@@ -1,0 +1,7 @@
+{
+  "grupo": "presupuestos (cotizar: total y renglones)",
+  "archivos": "src/modulos/presupuestos/dominio/totales.ts",
+  "minutos": 3,
+  "pruebas": "src/modulos/presupuestos/dominio/totales.test.ts",
+  "nivel": "DINERO_EXACTO"
+}

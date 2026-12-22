@@ -13,6 +13,7 @@ import { PERMISOS_DE_CUENTA_CORRIENTE } from "./permisos-de-cuenta_corriente";
 import { PERMISOS_DE_FACTURACION } from "./permisos-de-facturacion";
 import { PERMISOS_DE_PRODUCCION } from "./permisos-de-produccion";
 import { PERMISOS_DE_VENTA_SIN_EMISION } from "./permisos-de-venta_sin_emision";
+import { PERMISOS_DE_PRESUPUESTOS } from "./permisos-de-presupuestos";
 import { PERMISOS_DE_RESERVAS } from "./permisos-de-reservas";
 import { PERMISOS_DE_SALON } from "./permisos-de-salon";
 import { PERMISOS_DE_STOCK } from "./permisos-de-stock";
@@ -45,6 +46,7 @@ const PARTES = {
   produccion: PERMISOS_DE_PRODUCCION,
   venta_sin_emision: PERMISOS_DE_VENTA_SIN_EMISION,
   reservas: PERMISOS_DE_RESERVAS,
+  presupuestos: PERMISOS_DE_PRESUPUESTOS,
 } as const satisfies Record<ClaveModulo, Partes[string]>;
 
 /** El mismo objeto sin una clave. */
@@ -82,7 +84,10 @@ function desajustes(
 describe("ninguna acción está en dos partes", () => {
   it("las partes reales no repiten ninguna, y la suma de sus filas es la de la matriz", () => {
     expect(enMasDeUnaParte(PARTES).size).toBe(0);
-    const suma = Object.values(PARTES).reduce((n, filas) => n + Object.keys(filas).length, 0);
+    const suma = Object.values(PARTES).reduce<number>(
+      (n, filas) => n + Object.keys(filas).length,
+      0,
+    );
     expect(suma).toBe(Object.keys(PERMISOS_DE_EMPRESA).length);
     expect(suma).toBe(261);
   });

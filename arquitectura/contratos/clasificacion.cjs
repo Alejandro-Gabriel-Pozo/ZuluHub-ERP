@@ -96,6 +96,7 @@ const MODULOS_DE_NEGOCIO = [
   "marcas",
   "planes",
   "portal",
+  "presupuestos",
   "produccion",
   "reservas",
   "saldos_de_partes",

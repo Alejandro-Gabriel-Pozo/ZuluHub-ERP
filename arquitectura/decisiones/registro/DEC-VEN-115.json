@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-115",
+  "fecha": "2026-12-22",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El PDF del presupuesto es simple y opcional (tramo posterior) y en la primera versión no se envía por mail desde el sistema.",
+  "que_cambia": "Si se quiere mandar por mail o con diseño propio, es otro tramo.",
+  "donde": "Plan de presupuestos (Organismos), supuesto de Padre del 22/12/2026, sin confirmar por el dueño"
+}

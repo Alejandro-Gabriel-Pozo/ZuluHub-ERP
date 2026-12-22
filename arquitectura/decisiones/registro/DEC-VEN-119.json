@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-119",
+  "fecha": "2026-12-22",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Se puede presupuestar a cualquier cliente empresa del directorio, no solo a organismos.",
+  "que_cambia": "Si es solo para organismos, se restringe cuando exista la etiqueta.",
+  "donde": "Plan de presupuestos (Organismos), supuesto de Padre del 22/12/2026, sin confirmar por el dueño"
+}
