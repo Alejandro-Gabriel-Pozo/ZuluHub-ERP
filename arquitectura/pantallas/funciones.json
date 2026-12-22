@@ -1052,10 +1052,8 @@
       "vence": "2027-03-10"
     },
     "compras.listarRespuestasDePedidos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Respuestas por correo a un pedido de pago (tramo 4, 18/12/2026): sin pantalla hasta B2 y la pantalla de respuestas, con sus textos y ficha aceptados; el enviar pedidos sigue apagado hasta terminar el tramo 4.",
-      "tramo": "Pantalla de respuestas a pedidos de pago (ver las asignadas y las sin asignar), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/respuestas"
     },
     "compras.listarRecepcionesSeparadas": {
       "estado": "CON_PANTALLA",
