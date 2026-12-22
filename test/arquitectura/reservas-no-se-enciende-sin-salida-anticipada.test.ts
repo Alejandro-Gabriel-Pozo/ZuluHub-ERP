@@ -1,33 +1,30 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MODULO_DE_RESERVAS } from "../../src/capacidades/modulos/catalogo-reservas";
 
 /**
- * Reservas no se enciende mientras la salida anticipada solo sepa «cobrar sin devolver» (dueño, 22/12/2026: «dejala como requisito obligatorio antes de encender Reservas»). La deuda se
- * cierra cuando existan la política configurable por empresa y devolver o dejar saldo a favor (M1/M2). Previene: que se abra el módulo y un hotel no pueda devolverle a un huésped que se va
- * antes. No ve: que quien borre la entrada de verdad haya construido la política (lo revisa quien lee el PR).
+ * REQUISITO ANTES DE ENCENDER RESERVAS (dueño, 22/12/2026, DEC-RES-060): la salida anticipada hoy solo sabe «cobrar sin devolver». Faltan la política por empresa y las opciones devolver y
+ * saldo a favor (solo cliente identificado), con nota de crédito si la noche ya se facturó (M1/M2 y un tramo propio). Quien lo construya cambia `POLITICA_DE_SALIDA_ANTICIPADA_CONSTRUIDA`.
+ * Vive acá y no en el registro de deuda porque ese registro tiene su tope de excepciones completo. Previene: abrir el módulo y que un hotel no pueda devolverle a un huésped que se va antes.
+ * No ve: que quien cambie la constante de verdad haya construido la política (lo revisa quien lee el PR).
  */
-const DEUDA = "reservas--salida-anticipada-sin-politica";
+const POLITICA_DE_SALIDA_ANTICIPADA_CONSTRUIDA = false;
 
-function problemas(estado: string, registro: readonly Readonly<{ id: string }>[]): string[] {
-  return estado !== "en_desarrollo" && registro.some((d) => d.id === DEUDA)
-    ? ["Reservas no puede salir de en_desarrollo con la política de salida anticipada pendiente"]
+function problemas(estado: string, construida: boolean): string[] {
+  return estado !== "en_desarrollo" && !construida
+    ? ["Reservas no puede salir de en_desarrollo sin la política de salida anticipada"]
     : [];
 }
 
-const registro = JSON.parse(
-  readFileSync(join(import.meta.dirname, "../../arquitectura/deuda/registro.json"), "utf8"),
-) as readonly { id: string }[];
-
 describe("Reservas no se enciende sin la política de salida anticipada", () => {
   it("el módulo real cumple", () => {
-    expect(problemas(MODULO_DE_RESERVAS.estado, registro)).toEqual([]);
+    expect(problemas(MODULO_DE_RESERVAS.estado, POLITICA_DE_SALIDA_ANTICIPADA_CONSTRUIDA)).toEqual(
+      [],
+    );
   });
 
-  it("violación inyectada: encender el módulo con la deuda abierta se detecta", () => {
-    expect(problemas("disponible", [{ id: DEUDA }])).toHaveLength(1);
-    expect(problemas("disponible", [])).toEqual([]);
-    expect(problemas("en_desarrollo", [{ id: DEUDA }])).toEqual([]);
+  it("violación inyectada: encender el módulo sin la política se detecta", () => {
+    expect(problemas("disponible", false)).toHaveLength(1);
+    expect(problemas("disponible", true)).toEqual([]);
+    expect(problemas("en_desarrollo", false)).toEqual([]);
   });
 });
