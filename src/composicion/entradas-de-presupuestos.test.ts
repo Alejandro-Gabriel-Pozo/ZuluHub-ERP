@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { leerElPedidoDeCrear, leerElPedidoDeResponder } from "./entradas-de-presupuestos";
+import {
+  leerElPedidoDeAnular,
+  leerElPedidoDeCrear,
+  leerElPedidoDeEditar,
+  leerElPedidoDeReemplazar,
+  leerElPedidoDeResponder,
+} from "./entradas-de-presupuestos";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const renglon = {
@@ -87,6 +93,58 @@ describe("la entrada de las pantallas de Presupuestos", () => {
     ],
   ])("rechaza: %s", (_nombre, crudo) => {
     expect(leerElPedidoDeCrear(crudo).ok).toBe(false);
+  });
+
+  it("editar, reemplazar y anular leen solo sus claves y convierten la versión a número", () => {
+    const leido = leerElPedidoDeCrear({ claveDeCreacion: ID, contenido });
+    if (!leido.ok) throw new Error("el alta tiene que leerse");
+    const esperado = leido.valor.contenido;
+    const extra = { sucursalId: ID, empresaId: ID };
+    expect(
+      leerElPedidoDeEditar({ presupuestoId: ID, versionEsperada: "3", contenido, ...extra }),
+    ).toEqual({
+      ok: true,
+      valor: { presupuestoId: ID, versionEsperada: 3, contenido: esperado },
+    });
+    expect(
+      leerElPedidoDeReemplazar({
+        claveDeCreacion: ID,
+        reemplazaA: ID,
+        versionEsperada: 2,
+        motivo: "Otro precio",
+        contenido,
+        ...extra,
+      }),
+    ).toEqual({
+      ok: true,
+      valor: {
+        claveDeCreacion: ID,
+        reemplazaA: ID,
+        versionEsperada: 2,
+        motivo: "Otro precio",
+        contenido: esperado,
+      },
+    });
+    expect(
+      leerElPedidoDeAnular({ presupuestoId: ID, versionEsperada: 1, motivo: "No va", ...extra }),
+    ).toEqual({ ok: true, valor: { presupuestoId: ID, versionEsperada: 1, motivo: "No va" } });
+  });
+
+  it.each([
+    ["editar sin versión", () => leerElPedidoDeEditar({ presupuestoId: ID, contenido })],
+    [
+      "reemplazar sin motivo",
+      () =>
+        leerElPedidoDeReemplazar({
+          claveDeCreacion: ID,
+          reemplazaA: ID,
+          versionEsperada: 1,
+          contenido,
+        }),
+    ],
+    ["anular sin motivo", () => leerElPedidoDeAnular({ presupuestoId: ID, versionEsperada: 1 })],
+  ])("rechaza: %s", (_nombre, leer) => {
+    expect(leer().ok).toBe(false);
   });
 
   it("la respuesta del cliente es aceptado o rechazado, nada más", () => {
