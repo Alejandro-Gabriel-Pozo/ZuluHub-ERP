@@ -68,6 +68,12 @@ const DEL_HISTORIAL: FuenteDeTexto = {
   donde: "Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174; DEC-COM-200 y DEC-COM-201",
 };
 
+const DEL_PEDIDO: FuenteDeTexto = {
+  decidio:
+    "el dueño delegó textos y pantallas en el orquestador (filas 173 y 174); solo con palabras ya aprobadas: anular desde el historial el pedido de pago cuyo correo no salió (DEC-COM-214)",
+  donde: "Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174; DEC-COM-214",
+};
+
 const DE_LA_DIFERENCIA: FuenteDeTexto = {
   decidio:
     "el dueño, 07/12/2026 (DEC-COM-175): la etiqueta «Motivo de la diferencia», obligatoria solo si la diferencia supera $ 1 por alícuota; maqueta `compras-motivo-de-la-diferencia.html` aprobada el 07/12/2026",
@@ -101,6 +107,10 @@ export const FICHA_DE_FACTURAS = {
     "src/composicion/entradas-de-facturas.ts",
     "src/composicion/facturas-web.ts",
     "src/composicion/rastro-de-factura-web.ts",
+    "apps/web/servidor/anular-pedido-de-pago.ts",
+    "apps/web/app/s/app/acciones-de-anular-pedido-de-pago.ts",
+    "apps/web/ui/plantillas/compras/pedidos-de-pago/HojaDeAnularPedido.cliente.tsx",
+    "src/composicion/anular-pedido-de-pago-web.ts",
     "apps/web/ui/plantillas/compras/facturas/HistorialDeLaFactura.tsx",
     "apps/web/ui/plantillas/compras/facturas/modelo-del-historial.ts",
     "apps/web/ui/plantillas/compras/facturas/textos-del-historial.ts",
@@ -152,6 +162,12 @@ export const FICHA_DE_FACTURAS = {
       id: "anular-conciliacion-confirmar",
       texto: "ventas.ticket.anular",
       hace: { envia: "conciliaciones.anular" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "anular-pedido",
+      texto: "ventas.ticket.anular",
+      hace: { envia: "pedidos_de_pago.anular" },
       sinPermiso: "AUSENTE",
     },
     {
@@ -303,8 +319,15 @@ export const FICHA_DE_FACTURAS = {
       usos: ["precio de la factura que muestra la hoja de tomar el costo y el que quedó tomado"],
       fuente: DE_LA_MAQUETA,
     },
-    "ventas.ticket.anular": { usos: ["botón de la hoja de anular"], fuente: DE_LA_MAQUETA },
+    "ventas.ticket.anular": {
+      usos: [
+        "botón de la hoja de anular una conciliación y botón «Anular» de un pedido de pago cuyo correo no salió, en el historial",
+      ],
+      fuente: DE_LA_MAQUETA,
+    },
     "catalogo.accion.cancelar": { usos: ["cierra la hoja de anular"], fuente: DE_LA_MAQUETA },
+    "ventas.ticket.motivo": { usos: ["motivo de anular un pedido de pago"], fuente: DEL_PEDIDO },
+    "vidriera.producto.cerrar": { usos: ["cierra la hoja"], fuente: DEL_PEDIDO },
     "compras.compra.facturada_falta_recibir": {
       usos: ["estado de la factura sin nada recibido de sus productos"],
       fuente: DE_LA_MAQUETA,

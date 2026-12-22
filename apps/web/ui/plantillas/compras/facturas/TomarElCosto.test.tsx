@@ -36,6 +36,7 @@ const TODO: AccionesDeLaFactura = {
   tomarElCosto: true,
   verNotas: false,
   reemplazar: false,
+  anularPedido: false,
 };
 const textos = textosDeFacturas();
 

@@ -84,6 +84,7 @@ describe.skipIf(base === null)("compras: rastro de una factura", () => {
       correo,
       almacen: c.almacen,
       dominioDeRespuestas: "respuestas.ejemplo.test",
+      maximoDeIntentos: 5,
     });
     await manejador(
       {
@@ -193,6 +194,7 @@ describe.skipIf(base === null)("compras: rastro de una factura", () => {
       correo: crearCorreoFalso(),
       almacen: c.almacen,
       dominioDeRespuestas: "respuestas.ejemplo.test",
+      maximoDeIntentos: 5,
     });
     await manejador(
       {
@@ -299,6 +301,7 @@ describe.skipIf(base === null)("compras: rastro de una factura", () => {
       "cuando",
       "fechaDePago",
       "numeroDelPedido",
+      "pedidoParaAnular",
       "persona",
       "tipo",
     ]);

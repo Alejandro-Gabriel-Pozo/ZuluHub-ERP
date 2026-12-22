@@ -13,6 +13,8 @@ import { PantallaDeDetalleDeFactura } from "../../../../../../../ui/plantillas/c
 import { nombreDeLaFacturaDeLaEmpresa } from "../../../../../../../ui/plantillas/compras/facturas/modelo-de-facturas";
 import { textosDeFacturas } from "../../../../../../../ui/plantillas/compras/facturas/textos-de-facturas";
 import { RUTA_DE_FACTURAS } from "../../../../../../../ui/plantillas/compras/rutas-de-compras";
+import { textosDeCompras } from "../../../../../../../ui/plantillas/compras/textos-de-compras";
+import { anularPedidoAccion } from "../../../../acciones-de-anular-pedido-de-pago";
 import { anularConciliacionAccion, tomarElCostoAccion } from "../../../../acciones-de-facturas";
 
 // `/compras/facturas/[id]`: el detalle de una factura de la empresa (maqueta `compra-conciliar.html`, estados «Falta conciliar» y «Conciliada en parte»). El id es lo único que viene de la URL: la empresa, la persona
@@ -38,7 +40,18 @@ export default async function PaginaDelDetalleDeFactura({
           ficha={ficha.dato}
           historial={
             rastro.ok ? (
-              <HistorialDeLaFactura rastro={rastro.dato} textos={textosDelHistorial()} />
+              <HistorialDeLaFactura
+                rastro={rastro.dato}
+                textos={textosDelHistorial()}
+                {...(acciones.anularPedido
+                  ? {
+                      anular: {
+                        accion: (pedidoId: string) => anularPedidoAccion.bind(null, id, pedidoId),
+                        textos: textosDeCompras(),
+                      },
+                    }
+                  : {})}
+              />
             ) : null
           }
           textos={textosDeFacturas()}

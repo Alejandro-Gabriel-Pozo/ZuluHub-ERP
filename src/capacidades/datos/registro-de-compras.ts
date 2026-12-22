@@ -83,6 +83,14 @@ const DE_ANULAR_UN_PAGO = (para: string): Proposito => ({
     "Pedernal-docs, brief `PR-8-pago-de-una-factura.md` de Compras (rama de planificación de la Ola 1) y maqueta `compra-pago.html` (estado «Anular el pago», aceptada por delegación, DDD:187); quién: gerente y administrador (comprobantes_de_proveedor.anular_pago)",
 });
 
+const HOJA_DE_ANULAR_PEDIDO =
+  "apps/web/ui/plantillas/compras/pedidos-de-pago/HojaDeAnularPedido.cliente.tsx";
+const ANULAR_PEDIDO = ["pedidos_de_pago.anular"] as const;
+const DE_ANULAR_UN_PEDIDO = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs, `11-especificaciones/decisiones-del-dueno-2026-11.md` filas 173 y 174 (delegación de textos y pantallas, textos ya aprobados reutilizados); quién: gerente y administrador (`pedidos_de_pago.anular`, DEC-COM-198); la pantalla lo ofrece solo cuando el correo no salió (DEC-COM-214)",
+});
 const HOJA_DE_LA_FICHA = "apps/web/ui/plantillas/compras/proveedor/HojaDeCambioDeFicha.cliente.tsx";
 const EDITAR_O_PEDIR_FICHA = ["proveedores.editar_ficha", "proveedores.pedir_ficha"] as const;
 const DE_LA_FICHA_DEL_PROVEEDOR = (para: string): Proposito => ({
@@ -130,9 +138,16 @@ export const DATOS_DE_COMPRAS = {
         "Motivo obligatorio de anular una recepción que todavía está «Por confirmar».",
       ),
       R.proposito("Motivo obligatorio de anular la factura que se reemplaza."),
+      DE_ANULAR_UN_PEDIDO("Motivo obligatorio de anular un pedido de pago cuyo correo no salió."),
     ],
-    consumidores: [HOJA_DE_ANULAR, HOJA_DE_ANULAR_PAGO, ACCIONES_DE_LA_RECEPCION, R.formulario],
-    ponerPor: [...ANULAR_COMPRA, ...ANULAR_PAGO, ...R.accion],
+    consumidores: [
+      HOJA_DE_ANULAR,
+      HOJA_DE_ANULAR_PAGO,
+      HOJA_DE_ANULAR_PEDIDO,
+      ACCIONES_DE_LA_RECEPCION,
+      R.formulario,
+    ],
+    ponerPor: [...ANULAR_COMPRA, ...ANULAR_PAGO, ...ANULAR_PEDIDO, ...R.accion],
     requiere: REQUIERE_COMPRAS,
   },
   "numero-de-punto-de-venta": {

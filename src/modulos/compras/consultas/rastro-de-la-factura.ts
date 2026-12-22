@@ -99,6 +99,11 @@ async function leerLosHechos(
       cuando: p.registradoEn,
       persona: p.registradoPor,
       numeroDelPedido: p.numero,
+      ...(p.anuladoEn === null &&
+      p.envios.some((e) => e.resultado === "FALLO_DEFINITIVO") &&
+      !p.envios.some((e) => e.resultado === "ENVIADO")
+        ? { pedidoParaAnular: p.pedidoId }
+        : {}),
     });
     if (p.anuladoEn !== null) {
       hechos.push({
