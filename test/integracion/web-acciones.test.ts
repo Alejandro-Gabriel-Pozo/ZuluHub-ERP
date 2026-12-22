@@ -1,7 +1,17 @@
 import { ENCABEZADO_DE_IP } from "../../src/capacidades/autenticacion/host-de-autenticacion";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactNode } from "react";
-import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  inject,
+  it,
+  vi,
+} from "vitest";
 import { ok } from "../../src/primitivas/resultado/resultado";
 import { crearBarrera } from "./entorno";
 import { emailAlAzar } from "./fixtures-identidad";
@@ -58,6 +68,7 @@ const estado = vi.hoisted(() => ({
   escrituras: [] as { nombre: string; valor: string; opciones: Record<string, unknown> }[],
   borrados: [] as string[],
   nombres: new Map<string, string>(),
+  consultasFiscales: 0,
 }));
 
 vi.mock("next/headers", () => ({
@@ -93,6 +104,27 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
     casosDeUsoDeIdentidad: () => estado.mundo?.dependencias.casosDeUsoDeIdentidad(),
     consultasDeEmpresas: () => estado.mundo?.dependencias.consultasDeEmpresas(),
     lecturasCompartidas: () => estado.mundo?.dependencias.lecturasCompartidas?.(),
+    // El inicio del gerente pregunta lo que falta de la configuración fiscal: acá está todo en regla (ningún pendiente).
+    consultasDeFacturacion: () => ({
+      estadoDeLaConfiguracionFiscal: () => {
+        estado.consultasFiscales += 1;
+        return Promise.resolve(
+          ok({
+            emisorId: "0e0e0e0e-1111-4222-8333-444444444444",
+            datosFiscales: { estado: "VIGENTES" },
+            puntosDeVenta: {
+              estado: "CON_ACTIVOS",
+              total: 1,
+              activos: 1,
+              ambientesEnUso: ["PRODUCCION"],
+            },
+            certificados: [
+              { ambiente: "PRODUCCION", situacion: "VIGENTE", venceEn: null, vencido: false },
+            ],
+          }),
+        );
+      },
+    }),
   },
 }));
 vi.mock("../../apps/web/servidor/fuente-de-puertas", () => ({
@@ -591,6 +623,24 @@ describe.skipIf(base === null)("web: acciones, rutas y páginas de sesión y emp
   });
 
   describe("las páginas", () => {
+    // Una lectura del inicio que falla se atrapa y solo queda en el registro: sin esto, un simulacro incompleto pasa en silencio (caso real: «d.consultas is not a function»).
+    let registro: ReturnType<typeof vi.spyOn>;
+    const lineas: string[] = [];
+    beforeEach(() => {
+      lineas.length = 0;
+      const original = console.error;
+      registro = vi.spyOn(console, "error").mockImplementation((...partes: unknown[]) => {
+        lineas.push(partes.map(String).join(" "));
+        original(...partes);
+      });
+    });
+    afterEach(() => {
+      registro.mockRestore();
+      expect(
+        lineas.filter((l) => l.includes("is not a function") || l.startsWith("[inicio]")),
+      ).toEqual([]);
+    });
+
     async function pagina<T>(host: string, ruta: string): Promise<T> {
       void host;
       return (await import(ruta)) as T;
@@ -717,7 +767,10 @@ describe.skipIf(base === null)("web: acciones, rutas y páginas de sesión y emp
       const e1 = await empresaDeLaMarca(mundo, mundo.marcaA, persona, "GERENTE");
       conSesionDe(yo, HOST_A);
       comoNavegador(HOST_A);
+      const antes = estado.consultasFiscales;
       const directo = html(await Inicio());
+      expect(estado.consultasFiscales).toBeGreaterThan(antes);
+      expect(directo).not.toContain("Completá la configuración fiscal.");
       expect(directo).toContain("Estás en");
       expect(directo).toContain("Hotel del Lago");
       expect(directo).toContain("No hay nada pendiente por ahora.");
