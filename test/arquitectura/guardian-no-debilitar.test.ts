@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -16,6 +16,7 @@ import {
   lineaEn,
   quitarInvarianteDelCatalogo,
   quitarMutacionDelCatalogo,
+  PARTES_DE_LA_MATRIZ,
   repoSanoEnDisco,
   retiroCompleto,
 } from "./guardian-apoyo";
@@ -2621,6 +2622,26 @@ describe("de punta a punta: el verificador de la base sobre el árbol del PR (CL
     expect(sano.estado).toBe(0);
     expect(sano.salida).not.toContain("invariantes-sin-base");
     expect(sano.salida).not.toContain("AVISO");
+  });
+
+  it("la matriz partida: perder una parte entera o la segunda mitad de un invariante falla", () => {
+    const base = arbolDesdeElRepo();
+    const sinSegundaMitad = arbolDesdeElRepo();
+    alterar(
+      sinSegundaMitad,
+      `${PARTES_DE_LA_MATRIZ}/i09.cjs`,
+      /\n.*require\("\.\/i09-mutaciones\.cjs"\),/,
+      "",
+    );
+    const r = vigilar(base, sinSegundaMitad);
+    expect(r.estado).toBe(1);
+    expect(r.error).toContain("del invariante «I9» estaba en la base y ya no");
+
+    const sinParte = arbolDesdeElRepo();
+    rmSync(join(sinParte, PARTES_DE_LA_MATRIZ, "i07.cjs"));
+    const roto = vigilar(base, sinParte);
+    expect(roto.estado).toBe(1);
+    expect(roto.error).toContain(ARCHIVO_INVARIANTES);
   });
 
   it("el PR quita un detector del registro y cambia su fuente sin subir la versión: falla en la línea del id", () => {

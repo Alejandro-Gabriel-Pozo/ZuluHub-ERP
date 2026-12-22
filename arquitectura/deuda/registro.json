@@ -225,8 +225,8 @@
   },
   {
     "id": "mutar-comprobar-matriz",
-    "archivos": ["arquitectura/contratos/invariantes.cjs"],
-    "descripcion": "`comprobarMatriz` (los meta-invariantes M1, M2 y M5) vive dentro de invariantes.cjs y no está bajo Stryker: extraerla a su propio archivo y mutarla hasta 0 sobrevivientes.",
+    "archivos": ["arquitectura/contratos/invariantes/comprobar.cjs"],
+    "descripcion": "`comprobarMatriz` (los meta-invariantes M1, M2 y M5) vive en invariantes/comprobar.cjs y no está bajo Stryker: mutarla hasta 0 sobrevivientes.",
     "tipo": "backlog",
     "responsable": "agente (a pedido del dueño)",
     "creada": "2026-10-22",
@@ -326,18 +326,6 @@
     "motivo": "El contrato de los casos de uso de Compras creció con el ajuste manual del saldo del proveedor (CP-5): dos operaciones nuevas del puerto del libro. Partirlo sin ciclos de tipos es un refactor propio y va en un PR aparte. Suma el puerto de las salidas de Caja de GS-MARCA («Esa salida ya tiene factura»); partir el contrato va en un PR aparte.",
     "aprobadoPor": "orquestador (Padre, 2026-12-05; aviso de CP-5b)",
     "vence": "2027-01-15"
-  },
-  {
-    "id": "archivo-grande--arquitectura-contratos-invariantes-cjs",
-    "archivos": ["arquitectura/contratos/invariantes.cjs"],
-    "descripcion": "Archivo de código que pasa del tope de 400 líneas (línea base de G5): no se parte ahora, pero no puede crecer; `tamano` baja con él y, al bajar del tope, la entrada se borra.",
-    "tipo": "archivo-grande",
-    "tamano": 3083,
-    "responsable": "agente (a pedido del dueño)",
-    "creada": "2026-12-21",
-    "motivo": "No es crecimiento libre: son las líneas que protegen el paso nuevo del guardián (presupuesto de campos sin dato) en no-debilitar.cjs y las mutaciones que lo prueban en invariantes.cjs, pedidas en la segunda revisión independiente de #198 (2026-11-06). Se paga partiendo el archivo (renovación a los 60 días, Q16 del dueño).",
-    "aprobadoPor": "orquestador (segunda revisión independiente de #198, 2026-11-06: pidió proteger el paso en no-debilitar.cjs en este PR); renovada el 21/12/2026 por el dueño: «Sí, autorizo renovar las dos deudas del guardián»",
-    "vence": "2027-01-20"
   },
   {
     "id": "archivo-grande--arquitectura-contratos-no-debilitar-cjs",
