@@ -271,7 +271,7 @@ export const DATOS_DE_CAJA = {
       ),
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   // GS-CAJA (dueño, 04/12/2026; DEC-COM-053): con la categoría de gasto la salida se imputa a un rubro de gasto (obligatorio) y a una sucursal (una sola; precargada con la de la caja). El servidor vuelve a validar
@@ -286,7 +286,7 @@ export const DATOS_DE_CAJA = {
       },
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "sucursal-de-salida-de-dinero": {
@@ -299,7 +299,7 @@ export const DATOS_DE_CAJA = {
       },
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "importe-de-salida-de-dinero": {
@@ -310,7 +310,7 @@ export const DATOS_DE_CAJA = {
       ),
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "motivo-de-salida-de-dinero": {
@@ -321,7 +321,7 @@ export const DATOS_DE_CAJA = {
       ),
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "quien-recibio-la-salida-de-dinero": {
@@ -332,7 +332,7 @@ export const DATOS_DE_CAJA = {
       ),
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "referencia-de-salida-de-dinero": {
@@ -343,7 +343,7 @@ export const DATOS_DE_CAJA = {
       ),
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "motivo-de-anulacion-de-movimiento-de-caja": {

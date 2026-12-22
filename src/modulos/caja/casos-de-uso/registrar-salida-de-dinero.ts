@@ -42,24 +42,6 @@ const ACCION_PARA_VER_LOS_RUBROS: ClaveAccion = "rubros_de_gasto.ver";
 /** El control de una salida sin decir quién la recibió (PR-I1): la clave vive en el catálogo de controles. */
 const CONTROL_SALIDA_SIN_IDENTIFICAR = "caja.salida_sin_identificar" as const;
 
-/**
- * Si un medio pide, además de la acción de piso del caso de uso (`movimientos_caja.registrar_manual`), la acción `salidas_de_dinero.registrar`. `false`: ninguna extra (el efectivo,
- * como hasta hoy: lo puede el operador). Es EL lugar donde se decide qué permiso pide cada medio: pasar el efectivo a gerente y administrador, o abrir otro medio al operador, es
- * cambiar una línea (decisión del dueño, 26/11/2026, «Opción B; con permisos»). Previene: que el operador saque plata por un medio que el dueño no le habilitó.
- */
-const PIDE_LA_ACCION_DE_SALIDA: Readonly<Record<TipoDeMedio, boolean>> = {
-  EFECTIVO: false,
-  TARJETA_DEBITO: true,
-  TARJETA_CREDITO: true,
-  TRANSFERENCIA: true,
-  QR: true,
-  OTRO: true,
-};
-
-export function pideLaAccionDeSalida(tipo: TipoDeMedio): boolean {
-  return PIDE_LA_ACCION_DE_SALIDA[tipo];
-}
-
 export type EntradaDeRegistrarSalidaDeDinero = Readonly<{
   /** La genera la pantalla al abrir el formulario: repetir el pedido (doble clic, reintento de red) no duplica la salida. */
   claveDeIdempotencia: string;
@@ -124,8 +106,8 @@ const UNICAS_DE_LA_SALIDA = [
 
 /**
  * Registrar que salió plata de la caja sin una compra (PR-S2; dueño 19/11 y 26/11/2026, Q-D8 A: por CUALQUIER medio activo). En UNA transacción serializable, con el
- * orden fijo: guard de la puerta (`movimientos_caja.registrar_manual` la de piso, `salidas_de_dinero.registrar` la completa), la empresa opera, la caja y el alcance de su sucursal (la sucursal sale de la caja, nunca de la pantalla),
- * clave y validación del pedido, el medio (existe) y la acción EXTRA que pide ese medio (`pideLaAccionDeSalida`), idempotencia por clave y huella (con el medio y la caja:
+ * orden fijo: guard (`salidas_de_dinero.registrar`, por cualquier medio, también el efectivo: DEC-CAJ-131), la empresa opera, la caja y el alcance de su sucursal (la sucursal sale de la caja, nunca de la pantalla),
+ * clave y validación del pedido, el medio (existe), idempotencia por clave y huella (con el medio y la caja:
  * un reintento tras el cierre devuelve lo hecho; otra huella con la misma clave → `CLAVE_REUTILIZADA`), el empleado de la empresa y el control de «sin identificar»; recién
  * ahí el egreso (`registrarEgresoEnTx`: caja y jornada abiertas, medio y cuenta válidos, tipo admitido por la categoría) y el acto SALIDA. Una salida por un medio que no es
  * efectivo exige la caja abierta, como todo egreso. Egreso, acto y auditoría van juntos o no va nada; la auditoría no lleva el nombre del tercero.
@@ -133,30 +115,7 @@ const UNICAS_DE_LA_SALIDA = [
  * Se valida DESPUÉS de mirar la repetición (un reintento de un pedido hecho antes de que existiera el rubro devuelve lo hecho, nunca `RUBRO_OBLIGATORIO`) y ANTES de escribir: el rubro tiene que existir
  * en la empresa y estar activo (tomado `FOR SHARE` por el puerto `RubrosParaCaja`: desactivarlo y usarlo a la vez se serializan; la base lo repite) y la sucursal, ser de la empresa y estar en el alcance de quien carga.
  */
-/**
- * Las dos puertas de la salida de dinero, con UNA implementación: la de piso (`movimientos_caja.registrar_manual`, la que tiene el operador) solo admite medios que no piden la
- * acción de salida (hoy, el efectivo: `pideLaAccionDeSalida`); la completa (`salidas_de_dinero.registrar`, gerente y administrador por defecto) admite cualquier medio.
- * Cada una declara SU acción en `DECLARACIONES`, así el guard exige exactamente lo declarado y antes de leer nada.
- */
-type PuertaDeSalida = "DE_PISO" | "COMPLETA";
-
-export function armarRegistrarSalidaDeDinero(dependencias: DependenciasDeCaja) {
-  return armarPuerta(dependencias, "DE_PISO", DECLARACIONES.registrarSalidaDeDinero.accion);
-}
-
-export function armarRegistrarSalidaDeDineroPorOtroMedio(dependencias: DependenciasDeCaja) {
-  return armarPuerta(
-    dependencias,
-    "COMPLETA",
-    DECLARACIONES.registrarSalidaDeDineroPorOtroMedio.accion,
-  );
-}
-
-function armarPuerta(
-  { transacciones, reglas }: DependenciasDeCaja,
-  puerta: PuertaDeSalida,
-  accionDeLaPuerta: ClaveAccion,
-) {
+export function armarRegistrarSalidaDeDinero({ transacciones, reglas }: DependenciasDeCaja) {
   return async function registrarSalidaDeDinero(
     contexto: ContextoOperativo,
     entrada: EntradaDeRegistrarSalidaDeDinero,
@@ -173,7 +132,12 @@ function armarPuerta(
             ErrorPropio | MotivoDeRechazo | EmpresaNoOpera | ErrorDeAlcance
           >
         > => {
-          const previo = await prepararCaso(tx, contexto, reglas, accionDeLaPuerta);
+          const previo = await prepararCaso(
+            tx,
+            contexto,
+            reglas,
+            DECLARACIONES.registrarSalidaDeDinero.accion,
+          );
           if (!previo.ok) return previo;
           if (!esUuidCanonico(entrada.cajaId)) return err("CAJA_NO_ENCONTRADA");
           const caja = await tx.cajas.obtener(empresaId, entrada.cajaId);
@@ -186,12 +150,9 @@ function armarPuerta(
           if (!salida.ok) return salida;
           const armada = salida.valor;
 
-          // El medio y la acción extra que pide su tipo: antes de decir nada de lo ya hecho (quien no puede por ese medio no ve ni la repetición).
           if (!esUuidCanonico(entrada.medioDePagoId)) return err("MEDIO_NO_ENCONTRADO");
           const medio = await tx.mediosDePago.obtener(empresaId, entrada.medioDePagoId);
           if (medio === null) return err("MEDIO_NO_ENCONTRADO");
-          // La puerta de piso no admite un medio que pide la acción de salida: sin ella, el rechazo es el mismo que el del guard.
-          if (puerta === "DE_PISO" && pideLaAccionDeSalida(medio.tipo)) return err("SIN_PERMISO");
 
           const terceroNombre = armada.tercero?.tipo === "NOMBRE" ? armada.tercero.nombre : null;
           const terceroPersona =
