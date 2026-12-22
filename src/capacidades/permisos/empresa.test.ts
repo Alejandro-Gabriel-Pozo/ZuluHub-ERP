@@ -410,6 +410,14 @@ const SOLO_DEL_GERENTE = [
   ...SOLO_DEL_GERENTE_DE_CLIENTES,
 ] as const;
 
+/** Presupuestos (P2; SUPUESTO (DEC-VEN-117)): gerente y administrador. */
+const DE_PRESUPUESTOS = [
+  "presupuestos.anular",
+  "presupuestos.preparar",
+  "presupuestos.registrar_respuesta",
+  "presupuestos.ver",
+] as const;
+
 const DEL_ADMINISTRADOR = [
   ...DEL_OPERADOR,
   "modulos.ver",
@@ -430,6 +438,7 @@ const DEL_ADMINISTRADOR = [
   ...DEL_ADMINISTRADOR_DE_CLIENTES_Y_COMPRAS,
   ...DEL_ADMINISTRADOR_DE_VENTAS_CARGADAS,
   ...DEL_ADMINISTRADOR_DE_RESERVAS,
+  ...DE_PRESUPUESTOS,
   ...DEL_ADMINISTRADOR_DE_CUENTA_CORRIENTE,
   ...DEL_ADMINISTRADOR_DE_SALON_Y_COMANDAS,
 ].sort();
@@ -452,10 +461,11 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
     });
   });
 
-  it("hay 264 acciones (42 de reservas: 10 del PR-1 de Reservas, 3 de bloqueos, 8 de estadías, 3 del precio pactado, 3 de la cuenta de la estadía, 10 de armados y camas y 5 de tarifas): 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 46 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 41 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio y una de C2), 49 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5) y 16 de salón y comandas y 9 de cuenta corriente (2 de CC-1, 2 de CC-2, 1 de CC-5, 3 de T1b y 1 de compensar de C)", () => {
+  it("hay 271 acciones (4 de presupuestos, 3 de la caja fuerte, 42 de reservas: 10 del PR-1 de Reservas, 3 de bloqueos, 8 de estadías, 3 del precio pactado, 3 de la cuenta de la estadía, 10 de armados y camas y 5 de tarifas): 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 46 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 41 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio y una de C2), 49 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5) y 16 de salón y comandas y 9 de cuenta corriente (2 de CC-1, 2 de CC-2, 1 de CC-5, 3 de T1b y 1 de compensar de C)", () => {
     const todas = Object.keys(PERMISOS_DE_EMPRESA);
-    expect(todas).toHaveLength(267);
+    expect(todas).toHaveLength(271);
     const porPrefijo = (prefijo: string) => todas.filter((a) => a.startsWith(`${prefijo}.`)).length;
+    expect(porPrefijo("presupuestos")).toBe(4);
     expect([
       porPrefijo("usuarios"),
       porPrefijo("sucursales"),

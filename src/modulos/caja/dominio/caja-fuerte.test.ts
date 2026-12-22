@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { importeATexto, importeDesdeTexto } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
@@ -196,5 +197,30 @@ describe("huellas", () => {
       huellaDeAnulacionDeTraspaso("f", "n"),
     ];
     expect(new Set(todas).size).toBe(todas.length);
+  });
+});
+
+describe("la huella de cada operación lleva SU etiqueta", () => {
+  // La huella de cada tipo, escrita entera: si la etiqueta cambia o se vacía, dos operaciones distintas con los mismos campos podrían tomarse por la misma (colisión de idempotencia).
+  const sha = (campos: readonly (string | null)[]) =>
+    createHash("sha256").update(JSON.stringify(campos)).digest("hex");
+
+  it("saldo inicial, traspaso, conteo y anulación dan exactamente su huella", () => {
+    expect(huellaDeSaldoInicial("f", plata("1.00"), "m")).toBe(
+      sha(["caja.fuerte.saldo_inicial", "f", "1.00", "m"]),
+    );
+    expect(
+      huellaDeTraspaso({
+        cajaFuerteId: "f",
+        cajaId: "c",
+        sentido: "A_LA_FUERTE",
+        importe: plata("1.00"),
+        motivo: "m",
+      }),
+    ).toBe(sha(["caja.fuerte.traspaso", "f", "c", "A_LA_FUERTE", "1.00", "m"]));
+    expect(huellaDeConteo("f", plata("1.00"), plata("2.00"), null)).toBe(
+      sha(["caja.fuerte.conteo", "f", "1.00", "2.00", null]),
+    );
+    expect(huellaDeAnulacionDeTraspaso("v", "m")).toBe(sha(["caja.fuerte.anulacion", "v", "m"]));
   });
 });

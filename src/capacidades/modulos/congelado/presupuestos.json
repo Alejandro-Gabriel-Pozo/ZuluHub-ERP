@@ -5,5 +5,22 @@
   "usaSiExiste": [],
   "datosRequeridos": [],
   "implementadoPor": ["modulos/presupuestos"],
-  "acciones": {}
+  "acciones": {
+    "presupuestos.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "presupuestos.preparar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "presupuestos.registrar_respuesta": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "presupuestos.anular": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    }
+  }
 }

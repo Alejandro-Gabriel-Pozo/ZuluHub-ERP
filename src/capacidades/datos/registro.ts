@@ -188,6 +188,7 @@ export const COMPONENTES_DE_CAMPO = [
   "apps/web/ui/componentes/CampoImporte.tsx",
   "apps/web/ui/componentes/CampoNumero.tsx",
   "apps/web/ui/componentes/GrupoDeOpciones.tsx",
+  "apps/web/ui/componentes/MuestraDeColor.tsx",
   "apps/web/ui/componentes/OpcionesExcluyentes.tsx",
   "apps/web/ui/componentes/Selector.tsx",
 ] as const;

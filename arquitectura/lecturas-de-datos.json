@@ -34,6 +34,10 @@
   "test/arquitectura/catalogo-modulos.test.ts": ["arquitectura/pantallas/acciones-reservadas.json"],
   "test/arquitectura/codeql-concurrencia.test.ts": [".github/workflows/codeql.yml"],
   "test/arquitectura/compat-con-main.test.ts": [".github/workflows/compat-con-main.yml"],
+  "test/arquitectura/contratos-registrados.test.ts": [
+    "src/capacidades/modulos/congelado/*.json",
+    "src/capacidades/vocabulario/congelado/*.json"
+  ],
   "test/arquitectura/decisiones-control.test.ts": [
     "arquitectura/decisiones/*.json",
     "arquitectura/decisiones/registro/DEC-0001.json",

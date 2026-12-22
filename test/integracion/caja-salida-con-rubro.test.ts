@@ -24,7 +24,7 @@ import { huellaDeLaSalidaDeDinero } from "../../src/modulos/caja/dominio/movimie
  * llevan, y un reintento de un pedido anterior al despliegue devuelve lo hecho), la regla por categoría (`RUBRO_OBLIGATORIO` en gasto menor y «otro», `RUBRO_NO_ADMITIDO` en las otras), el rubro de la
  * empresa y ACTIVO, la sucursal de la empresa y dentro del alcance de quien carga (nula = la de la caja), la idempotencia (misma clave y mismo pedido → `yaExistia`; otro rubro u otra sucursal con la
  * misma clave → `CLAVE_REUTILIZADA`), la concurrencia (la misma clave a la vez; usar un rubro mientras otra sesión lo desactiva), la atomicidad (si falla algo no queda acto ni auditoría) y la autorización
- * (el operador saca efectivo con rubro, pero no por otro medio). El caso de uso base tiene sus pruebas en `caja-salida-de-dinero.test.ts`.
+ * (el operador no saca plata sin un rol propio que le dé la salida). El caso de uso base tiene sus pruebas en `caja-salida-de-dinero.test.ts`.
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 90_000 });
@@ -138,6 +138,20 @@ describe.skipIf(base === null)("caja: salida de dinero con rubro y sucursal (GS-
     if (!r.ok) throw new Error(`no se pudo abrir la sesión: ${JSON.stringify(r.error)}`);
     return r.valor.sesionId;
   };
+  /** Un entorno donde a quien actúa un rol propio le suma la salida de dinero (DEC-CAJ-131) y, si se dice, le quita otra acción. */
+  const entornoConRolPropio = (sin?: string) =>
+    crearEntornoDeCaja(propia.base, 4, (tx) => ({
+      ...tx,
+      autorizacion: {
+        ...tx.autorizacion,
+        delActor: async (c) => {
+          const actor = await tx.autorizacion.delActor(c);
+          if (actor.acciones === undefined) return actor;
+          const acciones = [...actor.acciones, "salidas_de_dinero.registrar" as const];
+          return { ...actor, acciones: acciones.filter((a) => a !== sin) };
+        },
+      },
+    }));
   const rubroNuevo = (m: MundoDeOperacion, activo = true) =>
     rubroDeBase(dueno, m, `Rubro ${claveNueva().slice(0, 8)}`, activo);
   /** Una salida de gasto menor en efectivo; `resto` pisa lo que haga falta (sin rubro por defecto: cada prueba dice el suyo). */
@@ -287,6 +301,20 @@ describe.skipIf(base === null)("caja: salida de dinero con rubro y sucursal (GS-
     const sucursalDos = await otraSucursalDeCaja(dueno, m.empresa, "Dos");
     const operador = await sumarPersona(dueno, m, "OPERADOR", true);
     const comoOperador = conAhora(operador(), en(5));
+    const delegado = entornoConRolPropio();
+    const conPermiso = armarCaja(delegado);
+    const comoDelegado = async (resto: Record<string, unknown>) =>
+      conPermiso.casos.registrarSalidaDeDinero(comoOperador, {
+        claveDeIdempotencia: claveNueva(),
+        cajaId: m.cajaId,
+        medioDePagoId: await efectivoDe(m),
+        cuentaDeCobroId: null,
+        categoria: "GASTO_MENOR",
+        importe: pesos("100.00"),
+        motivo: "Flete",
+        tercero: { nombre: "Pérez" },
+        ...resto,
+      });
     const cerrada = await otraSucursalDeCaja(dueno, m.empresa, "Cerrada");
     await dueno.query("update sucursal set activa = false where id = $1", [cerrada]);
     const antes = await foto(m);
@@ -297,25 +325,22 @@ describe.skipIf(base === null)("caja: salida de dinero con rubro y sucursal (GS-
       });
     }
     // El operador tiene asignada solo la sucursal de la caja: otra, aunque exista y sea de la empresa, no.
-    expect(
-      await salida(m, { rubroId: rubro, sucursalImputadaId: sucursalDos }, comoOperador),
-    ).toEqual({
+    expect(await comoDelegado({ rubroId: rubro, sucursalImputadaId: sucursalDos })).toEqual({
       ok: false,
       error: "SUCURSAL_FUERA_DE_ALCANCE",
     });
     expect(await foto(m)).toBe(antes);
     // Con su propia sucursal, o sin decir ninguna, entra.
-    expect(
-      (await salida(m, { rubroId: rubro, sucursalImputadaId: m.sucursal }, comoOperador)).ok,
-    ).toBe(true);
-    expect((await salida(m, { rubroId: rubro }, comoOperador)).ok).toBe(true);
+    expect((await comoDelegado({ rubroId: rubro, sucursalImputadaId: m.sucursal })).ok).toBe(true);
+    expect((await comoDelegado({ rubroId: rubro })).ok).toBe(true);
     const imputadas = (await actos(m)).map((a) => a["sucursal_imputada_id"]);
     expect(imputadas).toHaveLength(2);
     expect(imputadas).toContain(m.sucursal);
     expect(imputadas).toContain(null);
+    await delegado.cerrar();
   });
 
-  it("AUTORIZACIÓN: el operador saca EFECTIVO con rubro (la puerta de piso, como siempre) pero NO por otro medio, con o sin rubro; sin persona no escribe nada", async () => {
+  it("AUTORIZACIÓN: el operador no saca plata, ni en efectivo ni por otro medio, con o sin rubro (DEC-CAJ-131); sin persona no escribe nada", async () => {
     const m = await mundo();
     await abrir(m);
     const rubro = await rubroNuevo(m);
@@ -326,8 +351,8 @@ describe.skipIf(base === null)("caja: salida de dinero con rubro y sucursal (GS-
     if (!transferencia.ok) throw new Error("no se pudo crear el medio");
     const operador = await sumarPersona(dueno, m, "OPERADOR", true);
     const comoOperador = conAhora(operador(), en(5));
-    expect((await salida(m, { rubroId: rubro }, comoOperador)).ok).toBe(true);
     const antes = await foto(m);
+    expect(await salida(m, { rubroId: rubro }, comoOperador)).toEqual(GENERICO_DE_PERMISO);
     expect(
       await casos().registrarSalidaDeDinero(comoOperador, {
         claveDeIdempotencia: claveNueva(),
@@ -541,18 +566,7 @@ describe.skipIf(base === null)("caja: salida de dinero con rubro y sucursal (GS-
     await abrir(m);
     const rubro = await rubroNuevo(m);
     // Un rol propio sin la acción de ver rubros: la autoridad es la lista de acciones del actor, a la que se le quita esa.
-    const entornoSinVer = crearEntornoDeCaja(propia.base, 4, (tx) => ({
-      ...tx,
-      autorizacion: {
-        ...tx.autorizacion,
-        delActor: async (c) => {
-          const actor = await tx.autorizacion.delActor(c);
-          return actor.acciones === undefined
-            ? actor
-            : { ...actor, acciones: actor.acciones.filter((a) => a !== "rubros_de_gasto.ver") };
-        },
-      },
-    }));
+    const entornoSinVer = entornoConRolPropio("rubros_de_gasto.ver");
     const sinVer = armarCaja(entornoSinVer);
     const operador = await sumarPersona(dueno, m, "OPERADOR", true);
     const comoOperador = conAhora(operador(), en(5));

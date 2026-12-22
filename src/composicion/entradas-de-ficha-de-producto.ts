@@ -4,6 +4,7 @@ import {
   type PartesDeDireccion,
 } from "../capacidades/activos/direccion-externa";
 import {
+  admiteAlicuotaLaClase,
   vendeLaClase,
   type EntradaDeEditarProducto,
   type Producto,
@@ -22,7 +23,7 @@ import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
  * Dos reglas que previenen perder datos en silencio, porque `editarProducto` reemplaza la ficha ENTERA (lo que no se manda queda vacío):
  *  - **Lo que el pedido no trae conserva lo guardado.** Un campo ausente (la pantalla no lo ofreció: una alícuota o una sección que no están entre las opciones, o la
  *    descripción, que esta pantalla no edita) toma el valor que el producto ya tiene; uno que llega vacío lo borra a propósito.
- *  - **Lo que la clase no admite va vacío.** Una clase que no se vende (materia prima, insumo, elaborado) no lleva nombre de cocina, descripción, alícuota ni sección: aunque
+ *  - **Lo que la clase no admite va vacío.** Una clase que no se vende (materia prima, insumo, elaborado) no lleva nombre de cocina, descripción ni sección (la alícuota sí va en materia prima e insumo): aunque
  *    el pedido los traiga, no se mandan.
  * Chequeo: `entradas-de-ficha-de-producto.test.ts`.
  */
@@ -83,7 +84,9 @@ export function entradaDeEditarProducto(
     descripcionEnCarta: vende ? actual.descripcionEnCarta : null,
     codigo: pedido.codigo ?? actual.codigo,
     codigoDeBarras: pedido.codigoDeBarras ?? actual.codigoDeBarras,
-    alicuota: vende ? (pedido.alicuota ?? actual.alicuota) : null,
+    alicuota: admiteAlicuotaLaClase(actual.claseDeUso)
+      ? (pedido.alicuota ?? actual.alicuota)
+      : null,
   };
 }
 

@@ -3,6 +3,7 @@ import type { PasoDeRedondeo } from "../../../primitivas/dinero/variacion-de-tar
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { UnidadDeCobro } from "../dominio/tarifas";
 import type { TarifasDb } from "./esquema";
+import { crearRepositorioDeConceptos } from "./repositorio-de-conceptos";
 import { crearRepositorioDeFeriados } from "./repositorio-de-feriados";
 import { crearRepositorioDePrecios } from "./repositorio-de-precios";
 import {
@@ -14,6 +15,7 @@ import {
 } from "./tipos-de-tarifas";
 
 export type {
+  Concepto,
   EstadoDeTarifa,
   Feriado,
   Periodo,
@@ -84,6 +86,7 @@ export function crearRepositorioDeTarifas(db: Kysely<TarifasDb>): RepositorioDeT
       .where("empresa_id", "=", empresa);
 
   return {
+    ...crearRepositorioDeConceptos(db),
     ...crearRepositorioDePrecios(db),
     ...crearRepositorioDeFeriados(db),
     async insertarTarifa(empresa, alta) {

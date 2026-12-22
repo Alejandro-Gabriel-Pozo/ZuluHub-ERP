@@ -363,6 +363,58 @@
       "decision": "DEC-CAJ-128"
     }
   },
+  "roles.accion.presupuestos.ver": {
+    "porDefecto": "Ver presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-117"
+    }
+  },
+  "roles.accion.presupuestos.preparar": {
+    "porDefecto": "Preparar presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-117"
+    }
+  },
+  "roles.accion.presupuestos.registrar_respuesta": {
+    "porDefecto": "Registrar respuestas de presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-117"
+    }
+  },
+  "roles.accion.presupuestos.anular": {
+    "porDefecto": "Anular presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-117"
+    }
+  },
   "roles.accion.usuarios.invitar": {
     "porDefecto": "Invitar usuarios",
     "usos": [
@@ -1820,7 +1872,7 @@
     }
   },
   "roles.accion.salidas_de_dinero.registrar": {
-    "porDefecto": "Registrar salidas de dinero por otros medios (transferencia, tarjeta, QR u otro)",
+    "porDefecto": "Registrar salidas de dinero",
     "usos": [
       {
         "como": "FUNCION",
@@ -1830,8 +1882,7 @@
     ],
     "fuente": {
       "decision": "DEC-IDE-002"
-    },
-    "largoMaximo": 120
+    }
   },
   "roles.accion.devoluciones.registrar": {
     "porDefecto": "Devolver dinero de un cobro",

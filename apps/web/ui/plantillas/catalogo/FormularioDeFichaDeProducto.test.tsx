@@ -27,6 +27,7 @@ const FICHA: FichaDeLaPantalla = {
   claseDeUso: "VENDIBLE",
   unidadBaseId: "UNIDAD",
   seVende: true,
+  admiteAlicuota: true,
   admiteControlDeStock: false,
   admiteStockPropio: false,
   nombreDeCocina: "MILA",
@@ -65,6 +66,7 @@ const INSUMO: FichaDeLaPantalla = {
   ...FICHA,
   claseDeUso: "INSUMO",
   seVende: false,
+  admiteAlicuota: true,
   admiteControlDeStock: true,
 };
 const casilla = () => page.getByRole("checkbox", { name: "Se controla el stock" });
@@ -203,8 +205,9 @@ describe("FormularioDeFichaDeProducto", () => {
       formulario(
         armarLaFicha({
           ...FICHA,
-          claseDeUso: "INSUMO",
+          claseDeUso: "ELABORADO",
           seVende: false,
+          admiteAlicuota: false,
           nombreDeCocina: null,
           alicuota: null,
           seccion: null,
@@ -215,6 +218,25 @@ describe("FormularioDeFichaDeProducto", () => {
     await expect.element(campo("Código de barras")).toBeVisible();
     expect(document.querySelector("[name=nombreDeCocina], [name=alicuota], select")).toBeNull();
     expect(document.querySelector('a[href="/catalogo/secciones"]')).toBeNull();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("una materia prima ofrece la alícuota sin cocina ni sección, y arranca sin elegir (DEC-COM-209)", async () => {
+    await render(
+      formulario(
+        armarLaFicha({
+          ...FICHA,
+          claseDeUso: "MATERIA_PRIMA",
+          seVende: false,
+          admiteAlicuota: true,
+          nombreDeCocina: null,
+          alicuota: null,
+          seccion: null,
+        }),
+      ),
+    );
+    await expect.element(campo("Alícuota de IVA")).toHaveValue("");
+    expect(document.querySelector("[name=nombreDeCocina], [name=seccionDeCartaId]")).toBeNull();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
@@ -386,7 +408,7 @@ describe("FormularioDeFichaDeProducto", () => {
     await render(
       formulario(armarLaFicha(INSUMO), ok, true, { marcada: false, puedeCambiar: true }),
     );
-    await userEvent.click(campo("Código de barras"));
+    (campo("Alícuota de IVA").element() as HTMLSelectElement).focus();
     await userEvent.tab();
     expect(document.activeElement).toBe(casilla().element());
     await userEvent.keyboard(" ");

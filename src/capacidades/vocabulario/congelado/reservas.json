@@ -780,6 +780,13 @@
       "decision": "DEC-RES-045"
     }
   },
+  "reservas.cargar_reserva.sin_armado": {
+    "porDefecto": "Ninguna habitación tiene un armado asignado.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-074"
+    }
+  },
   "reservas.reserva.titulo": {
     "porDefecto": "Reserva N.º {numero}",
     "usos": ["DE_FICHA"],

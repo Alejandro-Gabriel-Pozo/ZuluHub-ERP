@@ -129,9 +129,9 @@ jobs:
     if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     # Cuatro fragmentos de la suite en paralelo (`vitest` con `shard`, por archivo; cada uno con su propio Postgres): con un solo job la suite (17-20 min, p90 de 19-22) se cancelaba por timeout al borde del límite
-    # (run 43989591478 del 17/11/2026: tres intentos de 20 min 16 s, 20 min 5 s y 19 min 27 s) y dejaba el PR «unstable». Con tres fragmentos cada uno tardaba ~10,6 min (mediana de 90 corridas: `npm test` 558 s más ~80 s de arranque) y pasó a ser el camino crítico al partir `recorrido`; con cuatro se esperan ~7-8 min (la suite se reparte casi pareja: ver `pruebas-en-shards.test.ts`); el tope de 20 es más del doble.
+    # (run 43989591478 del 17/11/2026: tres intentos de 20 min 16 s, 20 min 5 s y 19 min 27 s) y dejaba el PR «unstable». Con tres fragmentos cada uno tardaba ~10,6 min (mediana de 90 corridas: `npm test` 558 s más ~80 s de arranque) y pasó a ser el camino crítico al partir `recorrido`; con cuatro se esperan ~7-8 min (la suite se reparte casi pareja: ver `pruebas-en-shards.test.ts`); el tope es 30: el 22/12/2026, con ~35 trabajos a la vez, los fragmentos en verde llegaron a 19:54 y dos se cortaron a los 20 sin falla de prueba.
     # Chequeo: `gate-coincide-con-ci.test.ts` fija la matriz y el comando; `pruebas-en-shards.test.ts` comprueba con vitest de verdad que los fragmentos cubren cada archivo una sola vez.
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -534,9 +534,9 @@ jobs:
     runs-on: ubuntu-latest
     # Tres fragmentos de los recorridos en paralelo (`vitest` con `shard`, por archivo; cada uno con su propio Postgres y su propia compilación). Como un solo job serial tardaba 13,7 min de mediana
     # (máximo 15,0) y en c03db61a (26/11/2026) se canceló dos veces seguidas por su tope con 40 de 42 archivos ya en verde. Por fragmento se esperan ~6-7 min (~4 min de pruebas, medido con el reparto real:
-    # 252, 228 y 249 s, de 15, 14 y 14 archivos) más el arranque; el tope de 15 es más del doble.
+    # 252, 228 y 249 s, de 15, 14 y 14 archivos) más el arranque; el tope es 25: el 22/12/2026, con ~35 trabajos a la vez, los fragmentos en verde llegaron a 14:38 y varios se cortaron a los 15 sin falla de prueba.
     # Chequeo: `gate-coincide-con-ci.test.ts` fija la matriz, el total tomado de la matriz y el tope; el Gate ve el agregado de la matriz (success solo si TODOS los fragmentos dieron success).
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
