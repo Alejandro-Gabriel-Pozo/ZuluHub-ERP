@@ -137,6 +137,7 @@ export async function accionesDeLaFactura(
     verNotas:
       puede("notas_de_credito_de_proveedor.ver") && puede("notas_de_debito_de_proveedor.ver"),
     reemplazar: puede("comprobantes_de_proveedor.reemplazar"),
+    anularPedido: puede("pedidos_de_pago.anular"),
   };
 }
 

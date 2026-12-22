@@ -493,6 +493,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
         correo,
         almacen: c.almacen,
         dominioDeRespuestas: "respuestas.ejemplo.test",
+        maximoDeIntentos: 5,
       });
     const nuevoPedido = async () => {
       const { m, factura } = await listo();
@@ -597,6 +598,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
         correo,
         almacen: c.almacen,
         dominioDeRespuestas: "respuestas.ejemplo.test",
+        maximoDeIntentos: 5,
       });
       const primero = await manejador(trabajoDe(m, pedidoId), ahora);
       expect(primero).toMatchObject({ tipo: "ERROR", definitivo: false });
@@ -605,6 +607,23 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       expect(filas.map((f) => f.resultado)).toEqual(["FALLO_REINTENTABLE", "ENVIADO"]);
       expect(JSON.stringify(filas)).not.toContain("SECRETA");
       expect(base.enviados()).toHaveLength(1);
+    });
+
+    it("si falla hasta el último intento de la cola, queda FALLO_DEFINITIVO para poder anular el pedido y volver a pedir", async () => {
+      const { m, factura, pedidoId } = await nuevoPedido();
+      const correo = crearCorreoFalso();
+      correo.fallarLasProximas(2);
+      const manejador = manejadorCon(correo);
+      const intento = (intentos: number) => ({ ...trabajoDe(m, pedidoId), intentos });
+      expect(await manejador(intento(4), ahora)).toMatchObject({ definitivo: false });
+      expect(await manejador(intento(5), ahora)).toMatchObject({ definitivo: true });
+      const filas = (await envios(m)).rows as { resultado: string }[];
+      expect(filas.map((f) => f.resultado)).toEqual(["FALLO_REINTENTABLE", "FALLO_DEFINITIVO"]);
+      expect(correo.enviados()).toHaveLength(0);
+      valorDe(
+        await c.casos.anularPedidoDePago(m.e.gerente, { pedidoId, motivo: "No salió el correo" }),
+      );
+      expect(codigoDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }]))).toBe("ok");
     });
 
     it("los archivos de la factura viajan en el correo (leídos del almacén, con su nombre y su tipo) y quedan anotados en el pedido", async () => {

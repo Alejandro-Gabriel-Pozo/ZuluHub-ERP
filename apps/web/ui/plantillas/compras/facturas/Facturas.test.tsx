@@ -48,6 +48,7 @@ const TODO: AccionesDeLaFactura = {
   tomarElCosto: true,
   verNotas: false,
   reemplazar: false,
+  anularPedido: false,
 };
 const textos = textosDeFacturas();
 
@@ -816,17 +817,19 @@ describe("«Reemplazar» en el detalle de la factura", () => {
   );
 
   it("se ofrece solo con el permiso de reemplazar y una factura no anulada, y lleva a «Reemplazar el comprobante»", async () => {
-    const sin = await render(detalle({ reemplazar: false }));
+    const sin = await render(detalle({ reemplazar: false, anularPedido: false }));
     await expect
       .element(page.getByRole("link", { name: "Reemplazar", exact: true }))
       .not.toBeInTheDocument();
     await sin.unmount();
-    const anulada = await render(detalle({ reemplazar: true }, { ...FICHA, estado: "ANULADA" }));
+    const anulada = await render(
+      detalle({ reemplazar: true, anularPedido: false }, { ...FICHA, estado: "ANULADA" }),
+    );
     await expect
       .element(page.getByRole("link", { name: "Reemplazar", exact: true }))
       .not.toBeInTheDocument();
     await anulada.unmount();
-    await render(detalle({ reemplazar: true }));
+    await render(detalle({ reemplazar: true, anularPedido: false }));
     await expect
       .element(page.getByRole("link", { name: "Reemplazar", exact: true }))
       .toHaveAttribute("href", `/compras/facturas/${ID}/reemplazar`);
