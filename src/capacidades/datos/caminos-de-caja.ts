@@ -16,6 +16,59 @@ const HOJA_DE_ANULAR_LA_SALIDA = "apps/web/ui/plantillas/caja/HojaDeAnularLaSali
 const FORMULARIO_DE_CIERRE = "apps/web/ui/plantillas/caja/FormularioDeCierre.cliente.tsx";
 
 export const CAMINOS_DE_CAJA = {
+  // Caja fuerte (E1b-1): la sucursal la fija el servidor; los rechazos son el aviso genérico o el del saldo, que no apuntan a un campo.
+  "agregar-caja-fuerte": {
+    funcion: "Agregar una caja fuerte a la sucursal elegida",
+    pantallas: ["apps/web/ui/plantillas/caja/AltaDeCajaFuerte.cliente.tsx"],
+    pasos: [{ id: "nombre-de-la-caja-fuerte", campos: { nombre: "nombre-de-caja-fuerte" } }],
+    deriva: [],
+    accion: { clave: "caja_fuerte.administrar", requiere: ["nombre-de-caja-fuerte"], admite: [] },
+    camposDeError: [],
+  },
+  "saldo-inicial-de-caja-fuerte": {
+    funcion: "Poner el saldo inicial de una caja fuerte",
+    pantallas: ["apps/web/ui/plantillas/caja/FormularioDeSaldoInicial.cliente.tsx"],
+    pasos: [
+      {
+        id: "saldo-inicial",
+        campos: {
+          importe: "importe-de-saldo-inicial-de-caja-fuerte",
+          motivo: "motivo-de-saldo-inicial-de-caja-fuerte",
+        },
+      },
+    ],
+    deriva: [],
+    accion: {
+      clave: "caja_fuerte.administrar",
+      requiere: [
+        "importe-de-saldo-inicial-de-caja-fuerte",
+        "motivo-de-saldo-inicial-de-caja-fuerte",
+      ],
+      admite: [],
+    },
+    camposDeError: [],
+  },
+  "traspasar-con-la-caja-fuerte": {
+    funcion: "Guardar en la caja fuerte o sacar de ella",
+    pantallas: ["apps/web/ui/plantillas/caja/FormularioDeTraspaso.cliente.tsx"],
+    pasos: [
+      {
+        id: "traspaso",
+        campos: {
+          caja: "caja-del-traspaso-de-caja-fuerte",
+          importe: "importe-de-traspaso-de-caja-fuerte",
+          motivo: "motivo-de-traspaso-de-caja-fuerte",
+        },
+      },
+    ],
+    deriva: [],
+    accion: {
+      clave: "caja_fuerte.traspasar",
+      requiere: ["importe-de-traspaso-de-caja-fuerte", "motivo-de-traspaso-de-caja-fuerte"],
+      admite: ["caja-del-traspaso-de-caja-fuerte"],
+    },
+    camposDeError: [],
+  },
   // Medios de pago, alta: el tipo es obligatorio (lista cerrada) y el nombre es opcional. Sin `campo` de error: los rechazos de esta pantalla son el aviso genérico y el del nombre
   // repetido, que no apuntan a un campo (maqueta `medios.html`, 09/11/2026).
   "agregar-medio-de-pago": {
