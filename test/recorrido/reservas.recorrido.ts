@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { abrirAreaDelMenu } from "./apoyo/menu";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { esperarLaAccion, otraPestana } from "./apoyo/accion";
 
 /**
  * PR-RES-1, «Bloqueos», «Armados», «Camas», «Calendario», «Cargar reserva» y «Reserva» (desde «Ver reserva» del Calendario: reprogramar una habitación desde el menú con doble toque y una pestaña vieja, DEC-RES-049; entrada, salida y cancelar con motivo; y, para el huésped que ya se alojó, el aviso y «Crear cliente a partir de este huésped», que pasa por Clientes y vuelve con las habitaciones vinculadas, DEC-RES-048): «Habitaciones», «Tipos de habitación», «Bloqueos», «Armados», «Camas», «Calendario» y «Cargar reserva» de punta a punta, con la app REAL construida, un navegador real y una base real. El módulo `reservas` sigue «en desarrollo» en el catálogo:
@@ -192,11 +193,10 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
   it("reactiva la cama, agrega el armado «Doble twin» con esa cama y lo admite en la «101» desde «Habitaciones»", async () => {
     await pagina.goto(`${mundo.url}/reservas/camas`);
     await pagina.waitForLoadState("networkidle");
-    const cambio = pagina.waitForResponse((r) => r.request().method() === "POST");
-    await pagina.getByLabel("Activa", { exact: true }).click();
-    await cambio;
+    await esperarLaAccion(pagina, () => pagina.getByLabel("Activa", { exact: true }).click());
     await expect.poll(() => pagina.getByLabel("Activa", { exact: true }).isChecked()).toBe(true);
 
+    ({ pagina, vigilante } = await otraPestana(contexto, vigilante, HOST_DEL_RECORRIDO));
     await pagina.goto(`${mundo.url}/reservas/armados`);
     await pagina.waitForLoadState("networkidle");
     await pagina.getByRole("button", { name: "Agregar armado" }).click();

@@ -7,6 +7,7 @@ import {
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { sembrarTicketsACuenta, type TicketsACuentaSembrados } from "./apoyo/tickets-a-cuenta";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { esperarLaAccion, otraPestana } from "./apoyo/accion";
 
 /**
  * «APLICAR SALDO A FAVOR», «DESHACER» y «ANULAR COBRANZA A CUENTA» de punta a punta en la app REAL con un navegador real (T1b-2b). Dos tickets de $1.000 a cuenta; un cobro a cuenta de $2.500 los
@@ -26,6 +27,10 @@ describe.skipIf(base === null)(
     let vigilante: Vigilante;
     let sembrado: TicketsACuentaSembrados;
 
+    /** Sigue en una pestaña nueva para releer lo guardado (`apoyo/accion.ts`). */
+    const releerEnOtraPestana = async () => {
+      ({ pagina, vigilante } = await otraPestana(contexto, vigilante, HOST_DEL_RECORRIDO));
+    };
     const ir = async (ruta: string) => {
       const respuesta = await pagina.goto(`${mundo.url}${ruta}`);
       await pagina.waitForLoadState("networkidle");
@@ -112,11 +117,14 @@ describe.skipIf(base === null)(
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
 
       // «Deshacer»: vuelve todo (y la hoja relee $500 a favor).
-      await pagina.getByRole("button", { name: "Deshacer", exact: true }).click();
+      await esperarLaAccion(pagina, () =>
+        pagina.getByRole("button", { name: "Deshacer", exact: true }).click(),
+      );
       await pagina.getByText("$ 500,00", { exact: true }).waitFor();
       await expect.poll(imputadoAFavor).toBe("0.00");
       expect(await pagina.getByRole("button", { name: "Deshacer", exact: true }).count()).toBe(0);
 
+      await releerEnOtraPestana();
       // La ficha → «Anular cobranza» de la fila del cobro a cuenta.
       await ir(rutaDeLaFichaDeCuenta(c));
       await pagina.getByRole("link", { name: "Anular cobranza", exact: true }).first().click();

@@ -11,6 +11,7 @@ import { REGLAS_DE_PRUEBA, valorDe } from "../integracion/ventas-apoyo";
 import { numeroUnico } from "../integracion/unicos";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { esperarLaAccion, otraPestana } from "./apoyo/accion";
 import { abrirElMenuLateral } from "./apoyo/menu";
 
 /**
@@ -36,6 +37,10 @@ describe.skipIf(base === null)("recorrido de compras: los saldos de proveedores"
   let persona = "";
   let proveedor = "";
 
+  /** Sigue en una pestaña nueva para releer lo guardado (`apoyo/accion.ts`). */
+  const releerEnOtraPestana = async () => {
+    ({ pagina, vigilante } = await otraPestana(contexto, vigilante, HOST_DEL_RECORRIDO));
+  };
   const ir = async (ruta: string, p: Page = pagina) => {
     await p.goto(`${mundo.url}${ruta}`);
     await p.waitForLoadState("networkidle");
@@ -276,7 +281,7 @@ describe.skipIf(base === null)("recorrido de compras: los saldos de proveedores"
     expect(await registrar.isDisabled()).toBe(true);
     await hoja.getByLabel("Motivo").fill("El proveedor devolvió parte del anticipo");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
-    await registrar.dblclick();
+    await esperarLaAccion(pagina, () => registrar.dblclick());
     await expect.poll(reintegros).toBe(1);
     await pagina.getByRole("dialog").waitFor({ state: "detached" });
     expect(await auditorias("REINTEGRO_DE_PROVEEDOR_REGISTRADO")).toBe(antes + 1);
@@ -285,6 +290,7 @@ describe.skipIf(base === null)("recorrido de compras: los saldos de proveedores"
     // La ficha se recarga sola al terminar: el reintegro vigente ofrece «Anular».
     await expect.poll(() => pagina.getByRole("button", { name: "Anular" }).count()).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
+    await releerEnOtraPestana();
   });
 
   it("pedir más de lo que le queda al saldo no se deja: el genérico y nada queda", async () => {
