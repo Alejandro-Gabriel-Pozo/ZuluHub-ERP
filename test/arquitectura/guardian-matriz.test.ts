@@ -1,6 +1,14 @@
+import { readdirSync } from "node:fs";
 import { createRequire } from "node:module";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { CODIGOS_DE_FALLA, formatearFalla, type Falla } from "./guardian-apoyo";
+import {
+  CODIGOS_DE_FALLA,
+  PARTES_DE_LA_MATRIZ,
+  RAIZ_ORIGINAL,
+  formatearFalla,
+  type Falla,
+} from "./guardian-apoyo";
 import {
   APLICADORES,
   CODIGOS_DE_MECANISMO,
@@ -356,7 +364,11 @@ describe("lo que la matriz muestra como hueco o como «analiza más»", () => {
   it("NO queda ningún hueco abierto: toda mutación que sobrevivía se cerró (regla del dueño)", () => {
     expect(huecosAbiertos()).toEqual([]);
     expect(INVARIANTES.flatMap((i) => i.mutaciones).filter((m) => "pendiente" in m)).toEqual([]);
-    expect(textoDelCatalogo).not.toMatch(/^\s*pendiente:/m);
+    const partes = readdirSync(join(RAIZ_ORIGINAL, PARTES_DE_LA_MATRIZ)).map((archivo) =>
+      leerReal(`${PARTES_DE_LA_MATRIZ}/${archivo}`),
+    );
+    expect(partes.length).toBeGreaterThanOrEqual(12);
+    for (const texto of [textoDelCatalogo, ...partes]) expect(texto).not.toMatch(/^\s*pendiente:/m);
   });
 
   describe("el mecanismo para marcar un hueco futuro sigue funcionando (caso sintético)", () => {
