@@ -35,29 +35,32 @@ export function crearConsultasDePresupuestos(dependencias: DependenciasDePresupu
       if (antes !== null && !(Number.isSafeInteger(antes) && antes >= 1)) {
         return err("FILTRO_INVALIDO");
       }
-      return dependencias.transacciones.ejecutar({ contexto, ...LECTURA }, async (tx) => {
-        const previo = await prepararCaso(
-          tx,
-          contexto,
-          dependencias.reglas,
-          D.listarPresupuestos.accion,
-        );
-        if (!previo.ok) return previo;
-        const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
-        let sucursales = alcance === "TODAS" ? null : alcance.map(String);
-        if (sucursal !== null) {
-          const enAlcance = exigirSucursal(alcance, aSucursalId(sucursal));
-          if (!enAlcance.ok) return enAlcance;
-          sucursales = [sucursal];
-        }
-        const filas = await tx.presupuestos.listar(contexto.empresaId, {
-          sucursales,
-          estado,
-          antesDeNumero: antes,
-          limite: PRESUPUESTOS_POR_PAGINA,
-        });
-        return ok(filas.map((p) => conVencimiento(p, contexto.ahora)));
-      });
+      return dependencias.transacciones.ejecutar(
+        { contexto, ...LECTURA },
+        async (tx): Promise<R<readonly PresupuestoListado[]>> => {
+          const previo = await prepararCaso(
+            tx,
+            contexto,
+            dependencias.reglas,
+            D.listarPresupuestos.accion,
+          );
+          if (!previo.ok) return previo;
+          const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+          let sucursales = alcance === "TODAS" ? null : alcance.map(String);
+          if (sucursal !== null) {
+            const enAlcance = exigirSucursal(alcance, aSucursalId(sucursal));
+            if (!enAlcance.ok) return enAlcance;
+            sucursales = [sucursal];
+          }
+          const filas = await tx.presupuestos.listar(contexto.empresaId, {
+            sucursales,
+            estado,
+            antesDeNumero: antes,
+            limite: PRESUPUESTOS_POR_PAGINA,
+          });
+          return ok(filas.map((p) => conVencimiento(p, contexto.ahora)));
+        },
+      );
     },
 
     /** Un presupuesto con las secciones y renglones de su revisión vigente. */
@@ -66,29 +69,35 @@ export function crearConsultasDePresupuestos(dependencias: DependenciasDePresupu
       entrada: Readonly<{ presupuestoId: string }>,
     ): Promise<R<FichaDePresupuesto>> {
       if (!esId(entrada.presupuestoId)) return err("IDENTIFICADOR_INVALIDO");
-      return dependencias.transacciones.ejecutar({ contexto, ...LECTURA }, async (tx) => {
-        const previo = await prepararCaso(
-          tx,
-          contexto,
-          dependencias.reglas,
-          D.verPresupuesto.accion,
-        );
-        if (!previo.ok) return previo;
-        const presupuesto = await tx.presupuestos.porId(contexto.empresaId, entrada.presupuestoId);
-        if (presupuesto === null) return err("PRESUPUESTO_NO_ENCONTRADO");
-        const alcance = exigirSucursal(
-          await tx.autorizacion.sucursalesDelActor(contexto),
-          aSucursalId(presupuesto.sucursalId),
-        );
-        if (!alcance.ok) return alcance;
-        // La revisión sale del encabezado leído y sus filas no cambian: no hace falta una foto mayor.
-        const detalle = await tx.presupuestos.detalle(
-          contexto.empresaId,
-          presupuesto.id,
-          presupuesto.revision,
-        );
-        return ok({ presupuesto: conVencimiento(presupuesto, contexto.ahora), ...detalle });
-      });
+      return dependencias.transacciones.ejecutar(
+        { contexto, ...LECTURA },
+        async (tx): Promise<R<FichaDePresupuesto>> => {
+          const previo = await prepararCaso(
+            tx,
+            contexto,
+            dependencias.reglas,
+            D.verPresupuesto.accion,
+          );
+          if (!previo.ok) return previo;
+          const presupuesto = await tx.presupuestos.porId(
+            contexto.empresaId,
+            entrada.presupuestoId,
+          );
+          if (presupuesto === null) return err("PRESUPUESTO_NO_ENCONTRADO");
+          const alcance = exigirSucursal(
+            await tx.autorizacion.sucursalesDelActor(contexto),
+            aSucursalId(presupuesto.sucursalId),
+          );
+          if (!alcance.ok) return alcance;
+          // La revisión sale del encabezado leído y sus filas no cambian: no hace falta una foto mayor.
+          const detalle = await tx.presupuestos.detalle(
+            contexto.empresaId,
+            presupuesto.id,
+            presupuesto.revision,
+          );
+          return ok({ presupuesto: conVencimiento(presupuesto, contexto.ahora), ...detalle });
+        },
+      );
     },
   };
 }
