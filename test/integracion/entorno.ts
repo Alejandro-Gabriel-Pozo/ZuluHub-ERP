@@ -123,6 +123,7 @@ import {
   crearRepositorioDePresentaciones,
   crearRepositorioDeCartas,
   crearRepositorioDeCuentasDeImagen,
+  crearRepositorioDeConjuntoEnLaCarta,
   crearRepositorioDeDisponibilidad,
   crearRepositorioDeFamilias,
   type RepositorioDeFamilias,
@@ -135,6 +136,7 @@ import {
   crearLectorDeCarta,
   type RepositorioDeCartas,
   type RepositorioDeCuentasDeImagen,
+  type RepositorioDeConjuntoEnLaCarta,
   type RepositorioDeDisponibilidad,
   type RepositorioDeSecciones,
   type RepositorioDeClasificacion,
@@ -223,6 +225,7 @@ export type TxDePrueba = Readonly<{
   cartasPublicas: RepositorioDeCartas;
   cuentasDeImagen: RepositorioDeCuentasDeImagen;
   disponibilidadDeProductos: RepositorioDeDisponibilidad;
+  conjuntosEnLaCarta: RepositorioDeConjuntoEnLaCarta;
   familias: RepositorioDeFamilias;
   fichasDeOpcion: RepositorioDeFichasDeOpcion;
   seccionesDeCarta: RepositorioDeSecciones;
@@ -319,6 +322,7 @@ export function crearEntornoDePrueba(
       cartasPublicas: crearRepositorioDeCartas(db.withTables<CatalogoDb>()),
       cuentasDeImagen: crearRepositorioDeCuentasDeImagen(db.withTables<CatalogoDb>()),
       disponibilidadDeProductos: crearRepositorioDeDisponibilidad(db.withTables<CatalogoDb>()),
+      conjuntosEnLaCarta: crearRepositorioDeConjuntoEnLaCarta(db.withTables<CatalogoDb>()),
       familias: crearRepositorioDeFamilias(db.withTables<CatalogoDb>()),
       fichasDeOpcion: crearRepositorioDeFichasDeOpcion(db.withTables<CatalogoDb>()),
       seccionesDeCarta: crearRepositorioDeSecciones(db.withTables<CatalogoDb>()),
