@@ -1,3 +1,4 @@
+import { DATOS_DE_CAJA_FUERTE } from "./datos-de-la-caja-fuerte";
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
@@ -78,64 +79,8 @@ const SALIDA_PROPOSITO = (para: string): Proposito => ({
     "Pedernal-docs 10-ux-ui, maqueta salida-de-dinero.html (M2) y 11-especificaciones/briefs/ventas/DISENO-ingreso-y-salida-de-dinero-y-cobro-en-partes.md",
 });
 
-const PLANTILLAS = "apps/web/ui/plantillas/caja";
-const CAJA_FUERTE_DATO = (
-  ficha: string,
-  para: string,
-  archivo: string,
-  ponerPor: "caja_fuerte.administrar" | "caja_fuerte.traspasar",
-) =>
-  ({
-    ficha,
-    propositos: [
-      {
-        para,
-        fuente:
-          "El dueño, 22/12/2026 («Sí, pasemos la caja fuerte a la app»; DEC-CAJ-127 y DEC-CAJ-129); pantalla aceptada por Padre por delegación (Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md, fila 174)",
-      },
-    ],
-    consumidores: [`${PLANTILLAS}/${archivo}`],
-    ponerPor: [ponerPor],
-    requiere: REQUIERE_CAJA,
-  }) as const;
-
 export const DATOS_DE_CAJA = {
-  "nombre-de-caja-fuerte": CAJA_FUERTE_DATO(
-    "src/modulos/caja/dominio/configuracion.ts",
-    "Nombre de una caja fuerte nueva de la sucursal elegida.",
-    "AltaDeCajaFuerte.cliente.tsx",
-    "caja_fuerte.administrar",
-  ),
-  "importe-de-saldo-inicial-de-caja-fuerte": CAJA_FUERTE_DATO(
-    "src/modulos/caja/dominio/importes.ts",
-    "Importe en pesos, cero o más, que hay en la caja fuerte al empezar a usar la app.",
-    "FormularioDeSaldoInicial.cliente.tsx",
-    "caja_fuerte.administrar",
-  ),
-  "motivo-de-saldo-inicial-de-caja-fuerte": CAJA_FUERTE_DATO(
-    "src/modulos/caja/dominio/texto.ts",
-    "Motivo, obligatorio, del saldo inicial de una caja fuerte.",
-    "FormularioDeSaldoInicial.cliente.tsx",
-    "caja_fuerte.administrar",
-  ),
-  "caja-del-traspaso-de-caja-fuerte": CAJA_FUERTE_DATO(
-    "src/primitivas/identificadores/marca.ts",
-    "Caja con sesión abierta desde la que se traspasa, cuando la sucursal tiene más de una.",
-    "FormularioDeTraspaso.cliente.tsx",
-    "caja_fuerte.traspasar",
-  ),
-  "importe-de-traspaso-de-caja-fuerte": CAJA_FUERTE_DATO(
-    "src/modulos/caja/dominio/importes.ts",
-    "Importe en pesos, positivo, que se guarda en la caja fuerte o se saca de ella.",
-    "FormularioDeTraspaso.cliente.tsx",
-    "caja_fuerte.traspasar",
-  ),
-  "motivo-de-traspaso-de-caja-fuerte": CAJA_FUERTE_DATO(
-    "src/modulos/caja/dominio/texto.ts",
-    "Motivo, obligatorio, de un traspaso entre la caja y la caja fuerte.",
-    "FormularioDeTraspaso.cliente.tsx",
-    "caja_fuerte.traspasar",
-  ),
+  ...DATOS_DE_CAJA_FUERTE,
   "nombre-de-medio-de-pago": {
     // SUPUESTO (DEC-0342): la ficha es el dominio de caja, que ya tiene el largo y el conjunto permitido del nombre del medio; no se movió a `primitivas/`
     // (cambio mayor que el de este tramo). Revertirlo es mover `nombreDeMedioValido` a una primitiva y apuntar esta ruta a ella.
