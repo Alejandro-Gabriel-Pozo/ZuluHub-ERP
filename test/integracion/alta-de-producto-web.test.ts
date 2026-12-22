@@ -107,11 +107,11 @@ describe.skipIf(base === null)("alta de un producto de la web", () => {
       ok: true,
       dato: {
         clases: [
-          { valor: "MATERIA_PRIMA", seVende: false },
-          { valor: "INSUMO", seVende: false },
-          { valor: "REVENTA", seVende: true },
-          { valor: "ELABORADO", seVende: false },
-          { valor: "VENDIBLE", seVende: true },
+          { valor: "MATERIA_PRIMA", seVende: false, admiteAlicuota: true },
+          { valor: "INSUMO", seVende: false, admiteAlicuota: true },
+          { valor: "REVENTA", seVende: true, admiteAlicuota: true },
+          { valor: "ELABORADO", seVende: false, admiteAlicuota: false },
+          { valor: "VENDIBLE", seVende: true, admiteAlicuota: true },
         ],
         unidades: Object.keys(UNIDADES),
         alicuotas: ["21", "10.5", "27", "5", "2.5", "0"],
@@ -194,7 +194,7 @@ describe.skipIf(base === null)("alta de un producto de la web", () => {
     expect(Number((await fila(p.claveDeCreacion))?.["paso_minimo"])).toBe(1);
   });
 
-  it("las cinco clases y las 14 unidades se pueden crear; lo que una clase no se vende no lleva cocina, alícuota ni sección", async () => {
+  it("las cinco clases y las 14 unidades se pueden crear; lo que una clase no se vende no lleva cocina ni sección; la alícuota, todas menos el elaborado (DEC-COM-208)", async () => {
     for (const [claseDeUso, vende] of [
       ["REVENTA", true],
       ["VENDIBLE", true],
@@ -213,7 +213,7 @@ describe.skipIf(base === null)("alta de un producto de la web", () => {
       expect(await fila(p.claveDeCreacion), claseDeUso).toMatchObject({
         clase_de_uso: claseDeUso,
         nombre_de_cocina: vende ? "COCINA" : null,
-        alicuota_iva: vende ? "21" : null,
+        alicuota_iva: claseDeUso === "ELABORADO" ? null : "21",
       });
     }
     for (const unidad of Object.keys(UNIDADES)) {

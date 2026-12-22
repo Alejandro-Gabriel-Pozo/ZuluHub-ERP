@@ -37,6 +37,11 @@ const FICHA_PROPOSITO = (para: string): Proposito => ({
   fuente:
     "Pedernal-docs/11-especificaciones/fichas-de-modulo/a1-productos-y-precios.md §5 (datos del producto y sus primitivas) y la maqueta aprobada el 12/11/2026 (`productos.html`, solapa «Datos», carpeta de prototipos de Pedernal-docs 10-ux-ui)",
 });
+/** La materia prima y el insumo también guardan alícuota (dueño, 22/12/2026). */
+const conLaDecisionDeLaAlicuota = (p: Proposito): Proposito => ({
+  ...p,
+  fuente: `${p.fuente}; DEC-COM-208`,
+});
 const HOJAS_DE_CLASIFICACION = "apps/web/ui/plantillas/catalogo/HojasDeClasificacion.cliente.tsx";
 const CLASIFICACION_DEL_PRODUCTO =
   "apps/web/ui/plantillas/catalogo/ClasificacionDelProducto.cliente.tsx";
@@ -165,11 +170,15 @@ export const DATOS_DE_PRODUCTOS = {
     // La lista que se ofrece (las seis de ARCA, sin «Exento» ni «No gravado») vive una vez, en `ALICUOTAS_DEL_PRODUCTO` del módulo fiscal.
     ficha: "src/modulos/fiscal/dominio/alicuota.ts",
     propositos: [
-      FICHA_PROPOSITO(
-        "Alícuota de IVA de un producto que se vende, en su ficha de datos: una de las seis que ofrece el producto; es una decisión fiscal y no tiene valor por defecto.",
+      conLaDecisionDeLaAlicuota(
+        FICHA_PROPOSITO(
+          "Alícuota de IVA de un producto que se vende, una materia prima o un insumo, en su ficha de datos: una de las seis que ofrece el producto (obligatoria solo si se vende); es una decisión fiscal y no tiene valor por defecto.",
+        ),
       ),
-      ALTA_PROPOSITO(
-        "Alícuota de IVA de un producto nuevo que se vende, en el alta: una de las seis que ofrece el producto; es una decisión fiscal y no tiene valor por defecto.",
+      conLaDecisionDeLaAlicuota(
+        ALTA_PROPOSITO(
+          "Alícuota de IVA de un producto nuevo que se vende, una materia prima o un insumo, en el alta: una de las seis que ofrece el producto (obligatoria solo si se vende); es una decisión fiscal y no tiene valor por defecto.",
+        ),
       ),
     ],
     consumidores: [FICHA_DE_PRODUCTO, ALTA_DE_PRODUCTO],

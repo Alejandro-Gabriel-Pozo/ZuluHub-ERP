@@ -347,11 +347,10 @@ describe.skipIf(base === null)("0025 catálogo: la migración contra una base re
           // Sin nada de lo que solo vende: siempre pasa.
           acepta(await insertar(clase));
           // Cada campo «de venta» suelto: pasa solo si la clase vende; si no, el CHECK de la clase.
-          for (const extra of [
-            { alicuota: "21" },
-            { cocina: "Napolitana" },
-            { descripcion: "Con salsa" },
-          ]) {
+          const conAlicuota = await insertar(clase, { alicuota: "21" });
+          if (vende || clase === "MATERIA_PRIMA" || clase === "INSUMO") acepta(conAlicuota);
+          else check(conAlicuota, "producto_clase_sin_venta_ck");
+          for (const extra of [{ cocina: "Napolitana" }, { descripcion: "Con salsa" }]) {
             const r = await insertar(clase, extra);
             if (vende) acepta(r);
             else check(r, "producto_clase_sin_venta_ck");
@@ -411,6 +410,8 @@ describe.skipIf(base === null)("0025 catálogo: la migración contra una base re
         expect(await quien("ELABORADO", null, false)).toBe(false);
         expect(await quien("MATERIA_PRIMA", null, false)).toBe(false);
         expect(await quien("INSUMO", null, false)).toBe(false);
+        expect(await quien("MATERIA_PRIMA", "10.5", false)).toBe(false); // con alícuota (0217) sigue sin venderse
+        expect(await quien("INSUMO", "21", false)).toBe(false);
         const escribir = await intento(
           `insert into producto (empresa_id, nombre, nombre_clave, tipo, clase_de_uso, unidad_base_id, dimension, unidad_de_venta_id, se_vende)
            values ($1, 'X', $2, 'BIEN', 'INSUMO', 'UNIDAD', 'CONTEO', 'UNIDAD', true)`,

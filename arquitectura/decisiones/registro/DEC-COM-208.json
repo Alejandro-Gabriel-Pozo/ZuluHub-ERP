@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-208",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "La materia prima y el insumo también guardan su alícuota de IVA en la ficha; las ya cargadas se completan una por una.",
+  "que_cambia": "La ficha y el alta de materia prima e insumo ofrecen la alícuota, sin obligarla. Solo precarga la factura de compra, que manda. Lectura de Padre de la respuesta: SÍ.",
+  "donde": "Dueño 22/12: «si, no?: ¿Querés que las materias primas y los insumos también guarden su alícuota en la ficha, para que esas compras arranquen con la correcta? /// porque por arca no nos deberian de cobrar con distinta alicuota esos productos». Y «Sí, uno por uno alcanza. Se cargan luego...»"
+}

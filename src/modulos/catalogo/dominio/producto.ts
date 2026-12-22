@@ -14,7 +14,7 @@ import {
   claveDeNombre,
   nombreDeProductoDesdeTexto,
 } from "../../../primitivas/texto/nombre-de-producto";
-import { vendeLaClase, type ClaseDeUso } from "./clases";
+import { admiteAlicuotaLaClase, vendeLaClase, type ClaseDeUso } from "./clases";
 import { esUuid, seccionDeCartaId, type SeccionDeCartaId } from "./identificadores";
 
 /** Lo que pide quien carga o edita la ficha (todo texto; vacío o ausente = no tiene). */
@@ -62,8 +62,8 @@ function opcional(texto: string | null | undefined): string | null {
 }
 
 /**
- * Valida la ficha según la clase (§3.3): el nombre siempre; código y código de barras si vienen; y, si la clase NO vende, nada de
- * alícuota, sección, nombre de cocina ni descripción (`CAMPO_NO_ADMITIDO_POR_LA_CLASE`). La alícuota es una de las seis con IVA (`ALICUOTAS_DEL_PRODUCTO`:
+ * Valida la ficha según la clase (§3.3): el nombre siempre; código y código de barras si vienen; si la clase NO vende, nada de
+ * sección, nombre de cocina ni descripción, y alícuota solo si `admiteAlicuotaLaClase` (materia prima e insumo, opcional) (`CAMPO_NO_ADMITIDO_POR_LA_CLASE`). La alícuota es una de las seis con IVA (`ALICUOTAS_DEL_PRODUCTO`:
  * «EXENTO» y «NO_GRAVADO» solo se emiten, no se guardan en un producto; dueño, 12/11/2026). Si la clase vende, la alícuota es obligatoria
  * salvo en el alta rápida (`exigirAlicuota: false`), que deja el producto en «Falta completar». Un id de sección que no es uuid no puede
  * existir: `SECCION_NO_ENCONTRADA`; que exista en la empresa lo verifica el caso de uso.
@@ -81,9 +81,11 @@ export function validarFicha(
   const descripcion = opcional(entrada.descripcionEnCarta);
   const alicuota = opcional(entrada.alicuota);
   const seccion = opcional(entrada.seccionDeCartaId);
+  if (alicuota !== null && !admiteAlicuotaLaClase(clase)) {
+    return err({ error: "CAMPO_NO_ADMITIDO_POR_LA_CLASE", campo: "alicuota" });
+  }
   if (!vende) {
     const ajenos: ReadonlyArray<[CampoDeFicha, string | null]> = [
-      ["alicuota", alicuota],
       ["seccionDeCartaId", seccion],
       ["nombreDeCocina", cocina],
       ["descripcionEnCarta", descripcion],
