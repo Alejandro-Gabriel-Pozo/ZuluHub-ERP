@@ -9,10 +9,125 @@ import type { ErrorAlEgresar } from "../egreso/contrato";
 import { origenDeSalidaPorClave, registrarEgresoEnTx } from "../egreso/egreso-por-origen";
 import { dejarConstancia } from "./comun";
 import { exigirOrigenSinVinculo } from "./cobranza-sin-vinculo";
+import type { MovimientoDeDineroNuevo } from "../persistencia/repositorio-de-movimientos-de-dinero";
 import type { TxDeCaja } from "./contrato";
 
 /** El origen que se devuelve hoy: la cobranza de un ticket de ventas (`ORIGENES_DEVOLUBLES` es la lista cerrada, igual que la de la base). */
 export const ORIGEN_DE_LA_COBRANZA = ORIGENES_DEVOLUBLES[0];
+
+type ActoDeDevolucion = Readonly<{
+  /** La caja abierta de donde sale la plata y la sucursal de esa caja (la sucursal sale de la caja, nunca de la pantalla). */
+  cajaId: string;
+  sucursalDeLaCaja: string;
+  claveDelActo: string;
+  huella: string;
+  motivo: string;
+  linea: LineaDeDevolucion;
+  /** A qué se ata el acto: la cobranza de un ticket (0114) o un ingreso de dinero (0091). */
+  devuelve: Pick<MovimientoDeDineroNuevo, "devuelveA"> &
+    Partial<Pick<MovimientoDeDineroNuevo, "devuelveOrigen">>;
+}>;
+
+/**
+ * La única escritura de un acto de devolución, para los dos orígenes: el egreso de caja (`registrarEgresoEnTx`: caja de la sucursal, sesión y jornada abiertas, medio y cuenta válidos, piso de
+ * efectivo DEC-CAJ-103) y su acto en `movimiento_de_dinero` (la base bloquea lo devuelto y aplica el tope). No autoriza, no mira la idempotencia ni deja auditoría: eso es de quien llama.
+ */
+async function escribirActoDeDevolucionEnTx(
+  tx: TxDeCaja,
+  contexto: ContextoOperativo,
+  persona: PersonaId,
+  a: ActoDeDevolucion,
+): Promise<
+  Resultado<
+    Readonly<{ movimientoDeDineroId: string; movimientoId: string; sesionId: string }>,
+    ErrorAlEgresar
+  >
+> {
+  const egreso = await registrarEgresoEnTx(tx, contexto, {
+    cajaId: a.cajaId,
+    sucursalId: a.sucursalDeLaCaja,
+    origen: origenDeSalidaPorClave(a.claveDelActo),
+    importe: importeAJson(a.linea.importe),
+    motivo: a.motivo,
+    medio: {
+      medioDePagoId: a.linea.medioDePagoId,
+      cuentaDeCobroId: a.linea.cuentaDeCobroId,
+      tiposAdmitidos: MEDIOS_ADMITIDOS_POR_CATEGORIA.DEVOLUCION_DE_UN_COBRO,
+    },
+  });
+  if (!egreso.ok) return egreso;
+  // El egreso es de ESTE pedido (su clave sale de la del pedido): si ya existía sin acto, la base estaría rota (el acto y el egreso nacen juntos).
+  if (egreso.valor.yaExistia) {
+    throw new Error("invariante rota: un egreso de devolución sin su acto");
+  }
+  const movimientoDeDineroId = await tx.movimientosDeDinero.insertar({
+    empresa: contexto.empresaId,
+    sucursalId: sucursalId(a.sucursalDeLaCaja),
+    sesionId: egreso.valor.sesionId,
+    sentido: "SALIDA",
+    importe: a.linea.importe,
+    categoria: "DEVOLUCION_DE_UN_COBRO",
+    concepto: null,
+    motivo: a.motivo,
+    terceroNombre: null,
+    terceroPersonaId: null,
+    referencia: null,
+    ...a.devuelve,
+    movimientoId: egreso.valor.movimientoId,
+    claveDeIdempotencia: a.claveDelActo,
+    huella: a.huella,
+    registradoEn: contexto.ahora,
+    registradoPor: persona,
+  });
+  return ok({
+    movimientoDeDineroId,
+    movimientoId: egreso.valor.movimientoId,
+    sesionId: egreso.valor.sesionId,
+  });
+}
+
+export type DevolucionDeIngresoParaEscribir = Readonly<{
+  cajaId: string;
+  sucursalDeLaCaja: string;
+  ingresoId: string;
+  claveDelActo: string;
+  huella: string;
+  motivo: string;
+  linea: LineaDeDevolucion;
+}>;
+
+/**
+ * La escritura de la devolución de un ingreso: su acto con `devuelve_a` = el ingreso y la auditoría `INGRESO_DE_DINERO_DEVUELTO` (sin el nombre del tercero: se lee del ingreso, no se copia).
+ * Sin autorizar ni mirar la idempotencia: eso es de quien llama, ANTES. Todo o nada.
+ */
+export async function escribirDevolucionDeIngresoEnTx(
+  tx: TxDeCaja,
+  contexto: ContextoOperativo,
+  persona: PersonaId,
+  d: DevolucionDeIngresoParaEscribir,
+): Promise<
+  Resultado<Readonly<{ movimientoDeDineroId: string; movimientoId: string }>, ErrorAlEgresar>
+> {
+  const acto = await escribirActoDeDevolucionEnTx(tx, contexto, persona, {
+    ...d,
+    devuelve: { devuelveA: d.ingresoId },
+  });
+  if (!acto.ok) return acto;
+  const { movimientoDeDineroId, movimientoId, sesionId } = acto.valor;
+  await dejarConstancia(tx, contexto, persona, {
+    accion: "INGRESO_DE_DINERO_DEVUELTO",
+    entidad: "movimiento_de_dinero",
+    entidadId: movimientoDeDineroId,
+    despues: {
+      ingresoId: d.ingresoId,
+      sesionId,
+      medioDePagoId: d.linea.medioDePagoId,
+      importe: importeATexto(d.linea.importe),
+      motivo: d.motivo,
+    },
+  });
+  return ok({ movimientoDeDineroId, movimientoId });
+}
 
 export type DevolucionParaEscribir = Readonly<{
   /** La caja abierta de donde sale la plata y la sucursal de esa caja (la sucursal sale de la caja, nunca de la pantalla). */
@@ -45,7 +160,6 @@ export async function escribirDevolucionEnTx(
   persona: PersonaId,
   d: DevolucionParaEscribir,
 ): Promise<Resultado<DevolucionEscrita, ErrorAlEgresar | "COBRO_CON_FACTURA_VINCULADA">> {
-  const { empresaId } = contexto;
   // CCB-2 (DEC-CVC-029): con la cerradura de las sesiones tomada y ANTES de escribir nada, una cobranza con un cobro vinculado a un comprobante cargado no se devuelve.
   const sinVinculo = await exigirOrigenSinVinculo(tx, contexto, d.cajaId, {
     tipo: ORIGEN_DE_LA_COBRANZA,
@@ -55,49 +169,25 @@ export async function escribirDevolucionEnTx(
   const actos: { movimientoDeDineroId: string; movimientoId: string }[] = [];
   let orden = 1;
   for (const linea of d.lineas) {
-    const claveDeLaLinea = claveDeLinea(d.claveDelPedido, orden);
-    const egreso = await registrarEgresoEnTx(tx, contexto, {
+    const acto = await escribirActoDeDevolucionEnTx(tx, contexto, persona, {
       cajaId: d.cajaId,
-      sucursalId: d.sucursalDeLaCaja,
-      origen: origenDeSalidaPorClave(claveDeLaLinea),
-      importe: importeAJson(linea.importe),
-      motivo: d.motivo,
-      medio: {
-        medioDePagoId: linea.medioDePagoId,
-        cuentaDeCobroId: linea.cuentaDeCobroId,
-        tiposAdmitidos: MEDIOS_ADMITIDOS_POR_CATEGORIA.DEVOLUCION_DE_UN_COBRO,
-      },
-    });
-    if (!egreso.ok) return egreso;
-    // El egreso es de ESTE pedido (su clave sale de la del pedido): si ya existía sin acto, la base estaría rota (el acto y el egreso nacen juntos).
-    if (egreso.valor.yaExistia) {
-      throw new Error("invariante rota: un egreso de devolución sin su acto");
-    }
-    const movimientoDeDineroId = await tx.movimientosDeDinero.insertar({
-      empresa: empresaId,
-      sucursalId: sucursalId(d.sucursalDeLaCaja),
-      sesionId: egreso.valor.sesionId,
-      sentido: "SALIDA",
-      importe: linea.importe,
-      categoria: "DEVOLUCION_DE_UN_COBRO",
-      concepto: null,
-      motivo: d.motivo,
-      terceroNombre: null,
-      terceroPersonaId: null,
-      referencia: null,
-      devuelveA: null,
-      devuelveOrigen: {
-        tipo: ORIGEN_DE_LA_COBRANZA,
-        id: d.cobranzaId,
-        devolucionId: d.devolucionId,
-      },
-      movimientoId: egreso.valor.movimientoId,
-      claveDeIdempotencia: claveDeLaLinea,
+      sucursalDeLaCaja: d.sucursalDeLaCaja,
+      claveDelActo: claveDeLinea(d.claveDelPedido, orden),
       huella: d.huella,
-      registradoEn: contexto.ahora,
-      registradoPor: persona,
+      motivo: d.motivo,
+      linea,
+      devuelve: {
+        devuelveA: null,
+        devuelveOrigen: {
+          tipo: ORIGEN_DE_LA_COBRANZA,
+          id: d.cobranzaId,
+          devolucionId: d.devolucionId,
+        },
+      },
     });
-    actos.push({ movimientoDeDineroId, movimientoId: egreso.valor.movimientoId });
+    if (!acto.ok) return acto;
+    const { movimientoDeDineroId, movimientoId } = acto.valor;
+    actos.push({ movimientoDeDineroId, movimientoId });
     orden += 1;
   }
   const primero = actos[0];
