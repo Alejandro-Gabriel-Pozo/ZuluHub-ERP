@@ -118,6 +118,8 @@ export type FichaDeCompra = Readonly<{
   proveedorId: string;
   /** El nombre del proveedor para mostrar (también si está desactivado); `null` si la parte está anonimizada. */
   proveedorNombre: string | null;
+  /** Si el proveedor ya tiene CUIT: sin él, la primera factura lo pide. */
+  proveedorTieneCuit: boolean;
   nivel: string;
   remito: Recepcion["remito"];
   hechoEn: string;
@@ -246,6 +248,12 @@ export async function fichaDeCompraDentro(
   const nombres = await directorio.nombresParaMostrar(tx, contexto.empresaId, [
     recepcion.proveedorId,
   ]);
+  const proveedor = await directorio.parteParaOperacion(
+    tx,
+    contexto.empresaId,
+    recepcion.proveedorId,
+    "PROVEEDOR",
+  );
   const importesDeLaFicha = lineas.map(
     (l) => importes.get(claveDeLinea(l.recepcionId, l.numero)) ?? null,
   );
@@ -255,6 +263,7 @@ export async function fichaDeCompraDentro(
     sucursalId: recepcion.sucursalId,
     proveedorId: recepcion.proveedorId,
     proveedorNombre: nombres.get(recepcion.proveedorId) ?? null,
+    proveedorTieneCuit: proveedor.ok && proveedor.valor.documento?.tipo === "CUIT",
     nivel: recepcion.nivel,
     remito: recepcion.remito,
     hechoEn: recepcion.hechoEn.toISOString(),

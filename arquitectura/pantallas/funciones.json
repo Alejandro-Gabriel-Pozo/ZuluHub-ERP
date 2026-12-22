@@ -832,6 +832,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
     },
+    "compras.cargarLaFacturaDeLaCompra": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/cargar-factura"
+    },
     "compras.cerrarOrden": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla: «Cerrar con saldo» no se construyó en las pantallas de órdenes (DEC-COM-018); antes figuraba por error con la pantalla de producción.",
@@ -3083,6 +3087,42 @@
     "compras.comprasParaDevolver": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/devoluciones/nueva"
+    },
+    "caja.anularTraspasoDeCajaFuerte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
+    },
+    "caja.arrancarCajaFuerte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
+    },
+    "caja.contarCajaFuerte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
+    },
+    "caja.crearCajaFuerte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
+    },
+    "caja.listarCajasFuertes": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
+    },
+    "caja.traspasarCajaFuerte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
     }
   }
 }

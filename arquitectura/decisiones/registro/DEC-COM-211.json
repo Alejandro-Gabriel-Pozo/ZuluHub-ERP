@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-211",
+  "fecha": "2026-12-22",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Sin recepción separada se puede devolver mercadería al proveedor, eligiendo de qué compra viene cada producto",
+  "que_cambia": "Devolver deja de exigir tres vías y su función de plan: sale el stock, la cuenta del proveedor no cambia y la nota de crédito se registra aparte. Sin elegir la compra no se guarda. Quién devuelve no cambia",
+  "donde": "Respuesta del dueño del 22/12/2026 («13. A», «Sí, necesito devolver igual»), relayada por el orquestador; src/modulos/compras/dominio/devolucion.ts"
+}

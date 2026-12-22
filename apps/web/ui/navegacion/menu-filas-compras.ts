@@ -90,8 +90,8 @@ export const FILAS_DE_COMPRAS = [
     etiqueta: "compras.factura.titulo_lista",
     departamento: null,
   },
-  // «Devoluciones al proveedor» (Compras N4): la lista de devoluciones de la sucursal. Módulo `compras` y la acción de su lectura (`devoluciones_a_proveedor.ver`, los tres roles); la perilla
-  // `conciliacion_de_tres_vias` es del plan de la empresa: sin ella la entrada no se ofrece. Nace cerrada: sin la acción o sin la perilla no se ofrece.
+  // «Devoluciones al proveedor»: la lista de devoluciones de la sucursal. Módulo `compras` y la acción de su lectura (`devoluciones_a_proveedor.ver`, los tres roles); SIN perilla: se devuelve también sin
+  // recepción separada (DEC-COM-211). Nace cerrada: sin la acción no se ofrece.
   {
     tipo: "pantalla",
     clave: "devoluciones-al-proveedor",
@@ -99,7 +99,7 @@ export const FILAS_DE_COMPRAS = [
     grupo: "compras",
     modulo: "compras",
     accion: "devoluciones_a_proveedor.ver",
-    perilla: "conciliacion_de_tres_vias",
+    perilla: null,
     href: RUTA_DE_DEVOLUCIONES,
     etiqueta: "compras.devolucion_proveedor.titulo_lista",
     departamento: null,

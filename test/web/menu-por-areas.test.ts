@@ -1045,6 +1045,12 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
           [
             ["pantalla", "compras", "/compras", "compras.compra.compras"],
             ["pantalla", "proveedores", "/clientes?rol=proveedor", "clientes.lista.proveedores"],
+            [
+              "pantalla",
+              "devoluciones-al-proveedor",
+              "/compras/devoluciones",
+              "compras.devolucion_proveedor.titulo_lista",
+            ],
             ["pantalla", "notas-de-credito", "/compras/notas", "compras.factura.notas_de_credito"],
             ["pantalla", "gastos", "/compras/gastos", "compras.gasto.titulo_lista"],
             [

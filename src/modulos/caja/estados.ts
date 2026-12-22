@@ -39,3 +39,13 @@ export type DatoDelCobro = (typeof DATOS_DEL_COBRO)[number];
 /** Cómo se sabe el total de una línea de la conciliación (e3b §4.4). El efectivo es siempre `CONTADO`. */
 export const ESTADOS_DE_CONTEO = ["CONTADO", "DECLARADO", "CONFORME", "SIN_DATO"] as const;
 export type EstadoDeConteo = (typeof ESTADOS_DE_CONTEO)[number];
+
+/** Las clases de un movimiento de la caja fuerte (`movimiento_de_caja_fuerte_clase_ck`, 0215): una prueba de integración las compara con la base. */
+export const CLASES_DE_CAJA_FUERTE = [
+  "SALDO_INICIAL",
+  "DESDE_LA_CAJA",
+  "HACIA_LA_CAJA",
+  "CONTEO",
+  "ANULACION",
+] as const;
+export type ClaseDeCajaFuerte = (typeof CLASES_DE_CAJA_FUERTE)[number];

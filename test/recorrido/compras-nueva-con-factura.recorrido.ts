@@ -105,6 +105,12 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
       `insert into articulo_de_stock (id, empresa_id, producto_id, unidad_de_stock_id, dimension) values ($1, $2, $3, 'KILOGRAMO', 'MASA')`,
       [randomUUID(), mundo.empresa, producto],
     );
+    // Uno de reventa con su alícuota en la ficha: con ella arranca la línea de la factura.
+    await productoDeBase(c, mundo.empresa, {
+      nombre: "Agua mineral",
+      clase: "REVENTA",
+      alicuota: "10.5",
+    });
     // El proveedor declara el punto de venta 5 en su ficha (la ficha de compra se crea con su primer dato).
     await c.query(
       "insert into ficha_de_compra_del_proveedor (empresa_id, parte_id, letra_esperada) values ($1, $2, 'A') on conflict do nothing",
@@ -259,6 +265,31 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     expect(
       await contar(
         "select count(*) as n from comprobante_de_proveedor where empresa_id = $1 and tipo = 'FACTURA_A' and iva = 420 and total_calculado = 2420",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("el IVA de la línea arranca con el de la ficha del producto y así se guarda (10,5 %)", async () => {
+    const compras = await recepciones();
+    await ir("/compras/nueva");
+    await pagina.getByRole("combobox", { name: "Proveedor" }).pressSequentially("Carnes");
+    await pagina.getByRole("option", { name: /Carnes del Sur/ }).click();
+    await pagina.getByRole("combobox", { name: "Agregar producto" }).pressSequentially("Agua");
+    await pagina.getByRole("option", { name: /Agua mineral/ }).click();
+    await pagina.getByLabel("Cantidad", { exact: true }).pressSequentially("2");
+    await pagina.getByLabel("Precio", { exact: true }).pressSequentially("1000");
+    await pagina.getByLabel("Tipo").waitFor();
+    await cargarLaFactura("1192", "2210", "FACTURA_A");
+    expect(await pagina.getByLabel("IVA: Agua mineral").inputValue()).toBe("10.5");
+    await pagina.getByText("El total coincide con la factura").waitFor();
+    await pagina.getByRole("button", { name: "Comprar y recibir" }).dblclick();
+    await pagina.waitForURL(/\/compras\/[0-9a-f-]{36}$/);
+    expect(await recepciones()).toBe(compras + 1);
+    expect(
+      await contar(
+        "select count(*) as n from comprobante_de_proveedor where empresa_id = $1 and numero = 1192 and iva = 210 and total_calculado = 2210",
         [mundo.empresa],
       ),
     ).toBe(1);
