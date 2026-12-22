@@ -1,6 +1,6 @@
 # Detalle de las reglas y límites de sus chequeos
 
-Movido literal desde CLAUDE.md el 22/12/2026. Por ahora el texto también sigue en CLAUDE.md, que es el que manda.
+Movido literal desde CLAUDE.md el 22/12/2026. Es el detalle de las reglas que CLAUDE.md resume y al que remite.
 
 ## Todo nace cerrado: chequeo, deuda y eximidos
 
