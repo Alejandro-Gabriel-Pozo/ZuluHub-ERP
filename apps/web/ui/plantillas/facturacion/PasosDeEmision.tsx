@@ -140,6 +140,17 @@ export function PasoDeLosRenglones({
               alCambiar(r.id, { descripcion });
             }}
           />
+          {etiquetas.fecha === undefined ? null : (
+            <Campo
+              dato="fecha-del-renglon-del-presupuesto"
+              etiqueta={etiquetas.fecha}
+              tipo="date"
+              valor={r.fecha ?? ""}
+              alCambiar={(fecha) => {
+                alCambiar(r.id, { fecha });
+              }}
+            />
+          )}
           <Campo
             dato="cantidad"
             etiqueta={etiquetas.cantidad}
@@ -158,6 +169,18 @@ export function PasoDeLosRenglones({
               alCambiar(r.id, { precio });
             }}
           />
+          {etiquetas.descuento === undefined ? null : (
+            <Campo
+              dato="descuento-del-renglon-del-presupuesto"
+              etiqueta={etiquetas.descuento}
+              valor={r.descuento ?? ""}
+              inputMode="decimal"
+              autoComplete="off"
+              alCambiar={(escrito) => {
+                alCambiar(r.id, { descuento: limpiarCantidad(escrito) });
+              }}
+            />
+          )}
           {etiquetas.iva === null ? null : (
             <Selector
               dato="alicuota-de-renglon-de-factura"

@@ -1,0 +1,156 @@
+import type { FichaDePantalla, FuenteDeTexto } from "./tipos-de-ficha-de-reservas";
+
+/**
+ * LAS FICHAS DE PRESUPUESTOS (P3; DDD:174: toda pantalla nueva nace con ficha): la lista, y el alta, la edición, el reemplazo y el detalle. Misma forma que las de Reservas; las comprueba
+ * `test/web/ficha-de-presupuestos.test.ts`. No crean acciones ni permisos.
+ */
+const ACEPTADA: FuenteDeTexto = {
+  decidio:
+    "por delegación del dueño (filas 173 y 174 de decisiones-del-dueno-2026-11.md), 22/12/2026: textos y pasos de la maqueta de Presupuestos (DEC-VEN-119)",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (filas 173 y 174) y arquitectura/decisiones/registro/DEC-VEN-119.json del repositorio de código",
+};
+const DE_LA_LISTA = "lista de presupuestos";
+const DEL_PRESUPUESTO = "formulario y detalle del presupuesto";
+const PAGINAS = "apps/web/app/s/app/(operacion)/presupuestos";
+const PIEZAS = "apps/web/ui/plantillas/presupuestos";
+const COMUNES = [
+  `${PIEZAS}/modelo-de-presupuestos.ts`,
+  `${PIEZAS}/rutas-de-presupuestos.ts`,
+] as const;
+
+export const FICHA_DE_PRESUPUESTOS = {
+  archivos: [
+    `${PAGINAS}/page.tsx`,
+    `${PIEZAS}/PantallaDeLista.tsx`,
+    `${PIEZAS}/FiltroDeEstado.cliente.tsx`,
+    ...COMUNES,
+  ],
+  rutas: ["/presupuestos"],
+  titulo: "presupuestos.menu.titulo",
+  acceso: "presupuestos.ver",
+  botones: [
+    {
+      id: "nuevo",
+      texto: "presupuestos.lista.nuevo",
+      hace: { navega: "/presupuestos/nuevo" },
+      sinPermiso: "AUSENTE",
+    },
+  ],
+  estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
+  textos: {
+    "presupuestos.menu.titulo": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
+    "presupuestos.lista.nuevo": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
+    "presupuestos.lista.sin_resultados": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
+    "presupuestos.lista.siguientes": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
+    "presupuestos.campo.numero": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
+    "presupuestos.campo.estado": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
+    "presupuestos.filtro.todos": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
+    "presupuestos.campo.vale_hasta": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
+    "presupuestos.campo.total": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
+    "presupuestos.estado.borrador": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
+    "presupuestos.estado.enviado": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
+    "presupuestos.estado.aceptado": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
+    "presupuestos.estado.rechazado": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
+    "presupuestos.estado.anulado": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
+    "presupuestos.estado.vencido": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
+  },
+  estadoDeLaFicha: "EN_CONSTRUCCION",
+} as const satisfies FichaDePantalla;
+
+export const FICHA_DE_PRESUPUESTO = {
+  archivos: [
+    `${PAGINAS}/nuevo/page.tsx`,
+    `${PAGINAS}/[id]/page.tsx`,
+    `${PAGINAS}/[id]/editar/page.tsx`,
+    `${PAGINAS}/[id]/reemplazar/page.tsx`,
+    `${PIEZAS}/FormularioDePresupuesto.cliente.tsx`,
+    `${PIEZAS}/PantallaDelPresupuesto.tsx`,
+    `${PIEZAS}/AccionesDelPresupuesto.cliente.tsx`,
+    "apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx",
+    ...COMUNES,
+  ],
+  rutas: ["/presupuestos/nuevo", "/presupuestos/[id]"],
+  titulo: "presupuestos.campo.numero",
+  acceso: "presupuestos.ver",
+  botones: [
+    {
+      id: "guardar",
+      texto: "presupuestos.accion.guardar",
+      hace: { envia: "presupuestos.preparar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "editar",
+      texto: "presupuestos.accion.editar",
+      hace: { envia: "presupuestos.preparar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "reemplazar",
+      texto: "presupuestos.accion.reemplazar",
+      hace: { envia: "presupuestos.preparar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "aceptado",
+      texto: "presupuestos.accion.aceptado",
+      hace: { envia: "presupuestos.registrar_respuesta" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "rechazado",
+      texto: "presupuestos.accion.rechazado",
+      hace: { envia: "presupuestos.registrar_respuesta" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "anular",
+      texto: "presupuestos.accion.anular",
+      hace: { envia: "presupuestos.anular" },
+      sinPermiso: "AUSENTE",
+    },
+  ],
+  estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
+  textos: {
+    "presupuestos.campo.numero": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.campo.cliente": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.campo.titulo": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.campo.subtitulo": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.campo.destinatario": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.campo.servicio_desde": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.campo.servicio_hasta": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.campo.vale_hasta": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.campo.seccion": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.campo.descripcion_de_seccion": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.accion.agregar_seccion": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.accion.quitar_seccion": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.campo.fecha": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.campo.descuento": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.campo.subtotal": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.campo.total": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.accion.guardar": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.accion.editar": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.accion.anular": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.campo.motivo": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.accion.aceptado": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.accion.rechazado": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.accion.reemplazar": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.estado.borrador": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.estado.enviado": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.estado.aceptado": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.estado.rechazado": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.estado.anulado": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.estado.vencido": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "catalogo.accion.cancelar": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "vidriera.producto.cerrar": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "fiscal.pantalla.emitir_descripcion": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "fiscal.pantalla.emitir_cantidad": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "fiscal.pantalla.emitir_precio": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "fiscal.pantalla.emitir_precio_con_iva": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "fiscal.pantalla.emitir_iva": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "fiscal.pantalla.emitir_agregar_renglon": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "fiscal.pantalla.emitir_quitar_renglon": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+  },
+  estadoDeLaFicha: "EN_CONSTRUCCION",
+} as const satisfies FichaDePantalla;

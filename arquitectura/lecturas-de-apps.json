@@ -105,6 +105,11 @@
     "apps/web/servidor/libro-iva.ts",
     "apps/web/ui/plantillas/compras/libro-iva/*"
   ],
+  "test/web/ficha-de-presupuestos.test.ts": [
+    "apps/web/app/s/app/(operacion)/presupuestos/**",
+    "apps/web/ui/plantillas/presupuestos/*",
+    "apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx"
+  ],
   "test/web/ficha-de-reservas.test.ts": [
     "apps/web/app/s/app/(operacion)/reservas/**",
     "apps/web/ui/plantillas/reservas/*"
