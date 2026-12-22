@@ -21,11 +21,11 @@ Movido literal desde CLAUDE.md el 22/12/2026. Es el detalle de las reglas que CL
 
 ## El CI
 
-- **CI liviano RETIRADO (dueño, 25/11/2026; retirado el 27/11/2026).** El CI liviano (un PR hacia `integracion/modulos-v2` sin mutación, Estabilidad ni CodeQL, y con la web solo si el cambio la tocaba) existió mientras
-  la rama de integración recibía PR de muchas sesiones en paralelo. La rama se RETIRÓ con el PR final (#641, 26/11/2026): los PR van a `main` con su mutación por grafo, la web siempre y CodeQL en todos; la corrida
-  NOCTURNA de `main` (el `schedule` de `ci.yml`, 06:17 UTC) corre TODO (toda la mutación, 12 copias de Estabilidad, componentes y recorrido; CodeQL, semanal). Su relajación quedó RESTAURADA en
-  `arquitectura/deuda/relajaciones-de-pruebas.json` (`ci-liviano-en-pr-a-integracion`). Previene: que el recorte vuelva sin que nadie lo decida. Chequeo: `test/arquitectura/planificar-ci-liviano.test.ts` (nunca sale el perfil
-  `liviano`) y `relajaciones-de-pruebas.test.ts` (el registro dice lo que hace el código y `codeql.yml` corre en todos los PR).
+- **CI liviano en los pull requests hacia `integracion/2026-12` (dueño, 25/11/2026; retirado el 27/11/2026 y repuesto el 22/12/2026, DEC-CI-013).** Un PR hacia la rama de integración corre tipos, lint, formato,
+  arquitectura, guardián, código muerto, seguridad y las pruebas completas; la web (compilación, componentes y recorrido) solo si el cambio la toca. NO corren mutación, Estabilidad ni CodeQL. La nocturna de esa rama
+  (`nocturna-de-integracion.yml`, que dispara `ci.yml` y `codeql.yml` sobre ella) corre TODO, y el PR final hacia `main` corre el CI completo una vez. Un PR hacia `main` no cambia. Chequeo: `planificar-ci-liviano.test.ts`,
+  `evaluar-gate.test.ts`, `workflow-nocturna-de-integracion.test.ts` y `relajaciones-de-pruebas.test.ts`. La nocturna de integración NO abre issue si falla (el aviso es solo de `main`): se mira con
+  `gh run list --workflow ci.yml --event workflow_dispatch --branch integracion/2026-12 --limit 1`. En un PR hacia esa rama, `previo` compara con `PEDERNAL_BASE=origin/integracion/2026-12`; sin eso compara con `main` y cuenta lo ya acumulado.
 - **Parar la línea (dueño, 17/11/2026, ampliada el 25/11/2026; reescrita el 26/11/2026 al retirar la integración).** Si la nocturna de `main` (`ci.yml`, `schedule` 06:17 UTC: mutación
   completa, incluido el guardián, y 12 copias de Estabilidad) está roja, no se mergea producto hasta que esté verde o explicada; el orquestador la mira cada mañana
   (`gh run list --workflow ci.yml --event schedule --branch main --limit 1`). GitHub dispara ese `schedule` con 8 a 12 horas de demora: las corridas del 22 al 26/11/2026 salieron entre las 14:35 y las
