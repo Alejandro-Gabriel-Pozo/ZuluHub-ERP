@@ -7,6 +7,7 @@ import type { RepositorioDeBloqueos } from "../persistencia/repositorio-de-bloqu
 import type { RepositorioDeArmados } from "../persistencia/repositorio-de-armados";
 import type { RepositorioDeReservas } from "../persistencia/repositorio-de-reservas";
 import type { RepositorioDeEstadias } from "../persistencia/repositorio-de-estadias";
+import type { RepositorioDeCuenta } from "../persistencia/repositorio-de-cuenta";
 import type { RepositorioDePrecio } from "../persistencia/repositorio-de-precio";
 import type { TxDeTarifas } from "../../tarifas/publico";
 import type { RepositorioDeDisponibilidad } from "../persistencia/repositorio-de-disponibilidad";
@@ -27,6 +28,7 @@ export type TxDeReservas = LecturaDeEstados &
     reservas: RepositorioDeReservas;
     disponibilidad: RepositorioDeDisponibilidad;
     renglonesPactados: RepositorioDePrecio;
+    cuentasDeEstadia: RepositorioDeCuenta;
     /** La lista de precios (módulo `tarifas`), para que el precio por tarifa lo calcule el servidor en la misma transacción (`cotizarEnTx`). */
     tarifas: TxDeTarifas["tarifas"];
     auditoria: Auditoria;

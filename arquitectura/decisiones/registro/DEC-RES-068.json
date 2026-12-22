@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-068",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Copiar precio estricto: recepción copia el precio de la reserva solo si salió de la tarifa o no es menor que ella; si es menor o no hay tarifa con qué comparar, exige estadias.ajustar_precio.",
+  "que_cambia": "Reemplaza de DEC-RES-058 que recepción copie el precio de la reserva salvo promo o cortesía menor: ahora también un precio a mano o copiado menor que la tarifa pide el permiso. Es lo que el código ya hace (precio-copia.ts).",
+  "donde": "Mensaje del dueño del 22/12/2026: «4. Copiar precio: A (estricto). Reemplaza mi regla anterior.»; A era «Dejarlo estricto»; src/modulos/reservas/casos-de-uso/precio-copia.ts"
+}
