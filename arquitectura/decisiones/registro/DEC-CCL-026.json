@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
   "decision": "CONDICIONAL: se saca el tope por total de factura en los cobros solo si lo cobrado de más queda como saldo a favor registrado y un doble clic no duplica el cobro; si no, el tope vuelve.",
-  "que_cambia": "Falta probar la condición en el cierre de cobros (hoy no está probada, según Auditoría). El dueño ya aceptó con esa condición; no se confirma hasta verificarla.",
+  "que_cambia": "La condición no está verificada: según Auditoría no está probada en el cierre de cobros; sí en «Cobrar a cuenta». El dueño aceptó con esa condición; no se confirma hasta verificarla.",
   "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), sección 5: «acepto sacarlo si lo cobrado de más queda como saldo a favor registrado y un doble clic no duplica el cobro. Si no es así, el tope vuelve.»"
 }
