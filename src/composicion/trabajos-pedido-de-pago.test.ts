@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ManejadorDeTrabajo, TrabajoTomado } from "../puertos/cola-de-trabajos";
 import type { Conexiones } from "./conexiones";
 import { armarTrabajos } from "./trabajos";
@@ -25,28 +25,35 @@ vi.mock("../modulos/compras/publico", () => ({
 const AHORA = new Date("2026-12-22T12:00:00.000Z");
 
 /** El manejador del pedido de pago tal como lo arma la composición, con las conexiones que se le den. */
-function manejadorCon(configuracionDeRecepcion: () => unknown): ManejadorDeTrabajo {
+function manejadorCon(dominioDeRespuestas?: () => string): ManejadorDeTrabajo {
   const conexiones = {
     transaccionesDeTrabajos: () => ({}),
     transaccionesDeApp: () => ({}),
     correo: () => ({}),
-    configuracionDeRecepcion,
   } as unknown as Conexiones;
-  armarTrabajos(conexiones).procesador();
+  armarTrabajos(
+    conexiones,
+    dominioDeRespuestas === undefined ? {} : { dominioDeRespuestas },
+  ).procesador();
   return capturado.manejadores.get("enviar_pedido_de_pago") as ManejadorDeTrabajo;
 }
 
 describe("el trabajo del pedido de pago en la composición (DEC-COM-199)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("sin la recepción de respuestas configurada no se arma: el trabajo falla (y se reintenta) sin enviar", () => {
-    const manejador = manejadorCon(() => {
-      throw new Error("PEDERNAL_DOMINIO_DE_RESPUESTAS falta");
-    });
+    vi.stubEnv("PEDERNAL_RESEND_WEBHOOK_SECRET", "");
+    vi.stubEnv("PEDERNAL_DOMINIO_DE_RESPUESTAS", "");
+    vi.stubEnv("PEDERNAL_RESEND_API_KEY", "");
+    const manejador = manejadorCon();
     expect(() => manejador({} as TrabajoTomado, AHORA)).toThrow("PEDERNAL_DOMINIO_DE_RESPUESTAS");
     expect(capturado.dependencias).toHaveLength(0);
   });
 
   it("con ella, el correo sale con el dominio configurado como dirección de respuesta", async () => {
-    const manejador = manejadorCon(() => ({ dominioDeRespuestas: "respuestas.ejemplo.test" }));
+    const manejador = manejadorCon(() => "respuestas.ejemplo.test");
     expect(await manejador({} as TrabajoTomado, AHORA)).toEqual({ tipo: "HECHO" });
     expect(capturado.dependencias).toEqual([
       expect.objectContaining({ dominioDeRespuestas: "respuestas.ejemplo.test" }),

@@ -122,10 +122,6 @@ import type { LecturasDeSesion } from "../puertos/sesion";
 import type { Tokens } from "../puertos/tokens";
 import type { TrabajosReencolables } from "../puertos/trabajos";
 import {
-  leerConfiguracionDeRecepcion,
-  type ConfiguracionDeRecepcion,
-} from "./configuracion-de-recepcion";
-import {
   entornoDelProceso,
   registrandoFallosDeEntorno,
   valoresDeLaPieza,
@@ -228,8 +224,6 @@ export type Conexiones = Readonly<{
   /** Origen y marca del mail (el respaldo hasta que exista M7) y la clave del proveedor. */
   configuracionDeCorreo: () => ConfiguracionDeCorreo;
   correo: () => Correo;
-  /** La recepción de las respuestas por correo (secreto del webhook, dominio y clave): el pedido de pago no se envía sin ella. Lanza si falta alguna. */
-  configuracionDeRecepcion: () => ConfiguracionDeRecepcion;
   /** El almacén de archivos (R2) de los adjuntos de Compras: se arma la primera vez que se usa y falla cerrado si faltan sus variables. */
   almacenDeArchivos: () => AlmacenDeArchivos;
   /** `SELECT 1` y la última migración aplicada, con el rol de la aplicación (`PEDERNAL_DB_APP`), sin contexto firmado (W6). */
@@ -386,9 +380,6 @@ export function armarConexiones(opciones: OpcionesDeConexiones = {}): Conexiones
       }),
     ),
     configuracionDeCorreo,
-    configuracionDeRecepcion: armarPieza("correo-recibido", (valores) =>
-      leerConfiguracionDeRecepcion(valores),
-    ),
     correo: perezoso(() => crearCorreoResend({ configuracion: configuracionDeCorreo() })),
     almacenDeArchivos: perezoso(() =>
       crearAlmacenR2({
