@@ -448,7 +448,7 @@ describe("Gate: borradores", () => {
  * web, los componentes y el recorrido. Cualquier otra combinación los deja en rojo (fail-closed). Cada caso de abajo es una violación inyectada.
  */
 describe("Gate: CI liviano en un pull request hacia la rama de integración", () => {
-  const BASE = "integracion/modulos-v2";
+  const BASE = "integracion/2026-12";
   const LIVIANO_SIN_WEB: Needs = {
     "mutacion-plan": {
       result: "success",
