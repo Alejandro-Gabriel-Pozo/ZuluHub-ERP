@@ -50,9 +50,9 @@ export type DependenciasDelEnvioDelPedido = Readonly<{
   correo: Correo;
   almacen: Pick<AlmacenDeArchivos, "leer">;
   /**
-   * El dominio donde se reciben las respuestas (`p-<token>@<dominio>`, tramo 4). Sin él el correo sale sin `Reply-To` (las respuestas van al remitente) y el pedido igual se envía.
+   * El dominio donde se reciben las respuestas (`p-<token>@<dominio>`, tramo 4). Obligatorio (DEC-COM-199: no se envía sin el tramo de respuestas): el texto pide responder el correo y la respuesta tiene que volver a la app.
    */
-  dominioDeRespuestas?: string | undefined;
+  dominioDeRespuestas: string;
 }>;
 
 const MOTIVO_ANULADO = "El pedido se anuló antes de enviarse";
@@ -263,14 +263,12 @@ export function crearManejadorDeEnviarPedidoDePago(
       bytes += leido.bytes.length;
       adjuntos.push({ nombre: a.nombre, tipoDeContenido: a.tipo, contenido: leido.bytes });
     }
-    const respuestas =
-      d.dominioDeRespuestas === undefined ? undefined : `p-${listo.token}@${d.dominioDeRespuestas}`;
     const envio = await d.correo.enviar(
       {
         para: listo.para,
         asunto: listo.mensaje.asunto,
         texto: listo.mensaje.texto,
-        respondeA: respuestas,
+        respondeA: `p-${listo.token}@${d.dominioDeRespuestas}`,
         adjuntos,
       },
       `pedido-de-pago:${listo.pedidoId}`,
