@@ -2,6 +2,7 @@ import { RUTA_DE_CLIENTES } from "../plantillas/clientes/modelo-de-directorio";
 import {
   RUTA_DE_COMPRAS,
   RUTA_DE_DEVOLUCIONES,
+  RUTA_DEL_DESTINATARIO_DE_PEDIDOS,
   RUTA_DE_FACTURAS,
   RUTA_DE_NOTAS,
   RUTA_DE_ORDENES,
@@ -182,6 +183,20 @@ export const FILAS_DE_COMPRAS = [
     perilla: null,
     href: RUTA_DEL_NIVEL_DE_COMPRAS,
     etiqueta: "compras.nivel.titulo",
+    departamento: null,
+  },
+  // «Elegir a quién se piden los pagos» (pedido de pago a Administración): la dirección de Administración. Módulo `compras` y la acción `pedidos_de_pago.configurar` (gerente y administrador, DEC-COM-198); la lectura
+  // exige además alcance sobre todas las sucursales. Nace cerrada: sin la acción no se ofrece. Sin perilla.
+  {
+    tipo: "pantalla",
+    clave: "destinatario-de-pedidos",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "pedidos_de_pago.configurar",
+    perilla: null,
+    href: RUTA_DEL_DESTINATARIO_DE_PEDIDOS,
+    etiqueta: "roles.accion.pedidos_de_pago.configurar",
     departamento: null,
   },
   // «Libro IVA Compras» (Compras PR-LIVA-1): el libro de los meses elegidos y su Excel. Módulo `compras` y la acción `compras.exportar` (gerente y administrador; el operador no la ve), y la pantalla pide además `costos.ver`; nace cerrada: sin la acción no se ofrece.
