@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
+import { ARS } from "../../src/primitivas/dinero/moneda";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import {
   armarCaja,
@@ -543,6 +545,40 @@ describe.skipIf(base === null)("caja fuerte", () => {
       falla = "NINGUNA";
     }
     expect(await foto(m)).toBe(antes);
+  });
+
+  it("la base no deja asentar un movimiento de la fuerte a nombre de otra persona", async () => {
+    const { m, fuerte } = await preparado("100.00", "100.00");
+    const otro = await sumarPersona(dueno, m, "ADMINISTRADOR");
+    const alta = (registradoPor: ReturnType<typeof otro>["personaId"]) =>
+      entorno.ejecutar({ contexto: ctxEn(m) }, async (tx) => ({
+        ok: true as const,
+        valor: await tx.cajasFuertes.insertar({
+          empresa: m.empresa,
+          sucursalId: m.sucursal,
+          cajaFuerteId: fuerte,
+          clase: "CONTEO",
+          importe: importeDesdeTexto(ARS, "0.00"),
+          contado: importeDesdeTexto(ARS, "100.00"),
+          motivo: null,
+          sesionId: null,
+          movimientoCajaId: null,
+          anulaA: null,
+          clave: claveNueva(),
+          huella: "a".repeat(64),
+          registradoPor: registradoPor as NonNullable<typeof registradoPor>,
+          registradoEn: en(5),
+        }),
+      }));
+    const antes = await foto(m);
+    const ajeno = await alta(otro().personaId).then(
+      (r) => r,
+      (e: unknown) => e,
+    );
+    expect(ajeno).not.toMatchObject({ ok: true });
+    expect(await foto(m)).toBe(antes);
+    // Control: con la persona que actúa, el mismo alta entra.
+    expect(await alta(m.persona)).toMatchObject({ ok: true });
   });
 
   it("la reversión frena si hay movimientos; sin movimientos revierte, borra su registro y se puede volver a aplicar", async () => {

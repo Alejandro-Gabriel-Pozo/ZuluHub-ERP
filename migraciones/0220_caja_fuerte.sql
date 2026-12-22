@@ -201,5 +201,6 @@ CREATE POLICY caja_fuerte_app_alta ON caja_fuerte FOR INSERT TO pedernal_app
 ALTER TABLE movimiento_de_caja_fuerte ENABLE ROW LEVEL SECURITY;
 ALTER TABLE movimiento_de_caja_fuerte FORCE ROW LEVEL SECURITY;
 CREATE POLICY movimiento_de_caja_fuerte_app_leer ON movimiento_de_caja_fuerte FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
+-- El alta ata `registrado_por` a quien actúa (COM-17), como `movimiento_caja_app_alta` (0027): un error de código no puede asentar un movimiento «a nombre de otro».
 CREATE POLICY movimiento_de_caja_fuerte_app_alta ON movimiento_de_caja_fuerte FOR INSERT TO pedernal_app
-  WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
+  WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id) AND registrado_por = (SELECT app_persona_id()));
