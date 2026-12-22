@@ -15,13 +15,26 @@ export type PropsDeCasilla = Readonly<{
   valor?: string | undefined;
   /** Apagada: se ve con su estado real y no se puede cambiar (el navegador no la manda en el formulario). */
   apagada?: boolean | undefined;
+  /** Hay que marcarla para poder seguir (se anuncia; la regla la comprueba quien la usa y el servidor). */
+  exigida?: boolean | undefined;
+  /** El id del mensaje de error, cuando lo hay: la casilla queda marcada como inválida y descripta por él. */
+  idDelError?: string | undefined;
 }>;
 
 /**
  * Casilla de verificación nativa con su etiqueta: para un sí o un no del negocio (por ejemplo «Obligatorio»). El área tocable es toda la fila (objetivo mínimo). Es un componente de
  * campo (`COMPONENTES_DE_CAMPO`): quien la usa dice qué dato pide.
  */
-export function Casilla({ etiqueta, marcada, alCambiar, nombre, valor, apagada }: PropsDeCasilla) {
+export function Casilla({
+  etiqueta,
+  marcada,
+  alCambiar,
+  nombre,
+  valor,
+  apagada,
+  exigida,
+  idDelError,
+}: PropsDeCasilla) {
   const id = useId();
   const referencia = useRef<HTMLInputElement>(null);
   const ultima = useRef(marcada);
@@ -54,6 +67,9 @@ export function Casilla({ etiqueta, marcada, alCambiar, nombre, valor, apagada }
         value={valor}
         checked={marcada}
         disabled={apagada === true}
+        aria-required={exigida}
+        aria-invalid={idDelError === undefined ? undefined : true}
+        aria-describedby={idDelError}
         onChange={(evento) => {
           alCambiar(evento.target.checked);
         }}
