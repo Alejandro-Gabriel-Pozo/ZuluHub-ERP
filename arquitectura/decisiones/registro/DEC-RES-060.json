@@ -3,8 +3,8 @@
   "fecha": "2026-12-21",
   "quien": "sesión",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "Cancelar, «No se presentó», reprogramar y salir antes anulan en la misma transacción los renglones de las noches que dejan de existir; las noches nuevas quedan sin precio.",
-  "que_cambia": "Los casos de uso del ciclo de la estadía anulan renglones; quedan legibles para la penalidad.",
-  "donde": "Plan de la fase 1 de T3+T4 servidor, revisado por Padre el 21/12/2026 (mensaje a la sesión); plan v3 00-cadena-del-dinero-v3.md (repositorio de documentos)."
+  "estado": "CORREGIDA",
+  "decision": "Salida anticipada: las noches no dormidas se cobran (fábrica: sin devolver) o se devuelven o quedan a favor. Cancelar, No se presentó y reprogramar las anulan. Sin precio no se pasa ni se cierra.",
+  "que_cambia": "Reemplaza la anulación al salir antes. Devolver y saldo a favor (solo cliente identificado) son requisito antes de encender Reservas si no entran. 3x1 mantiene su total. Pendiente de construir.",
+  "donde": "Dueño 22/12/2026 (vía Padre): «Aprobá 059, 061, 062 y 063 como están. A 058, 060 y 064 dales el sí con cambios». «060 sí, con dos cambios: en la salida anticipada (…) cobrar sin devolver (de fábrica), devolver o saldo a favor; una noche sin precio no se puede pasar a la cuenta, y la estadía no se puede cerrar». Antes: plan de la fase 1 de T3+T4 revisado por Padre el 21/12."
 }
