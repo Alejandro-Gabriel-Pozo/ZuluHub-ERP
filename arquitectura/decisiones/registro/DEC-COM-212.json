@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Se carga la factura sobre una compra recibida sin facturar: una por compra, con producto y cantidad recibidos precargados, deuda por el total de la factura y sin tocar stock ni costo. SUPUESTOS: la puede cargar el empleado, una factura por más cantidad que la recibida se acepta y el costo queda como se recibió aunque la factura diga otro precio",
-  "que_cambia": "Si se corrige: quitar el permiso al empleado, frenar las facturas por más cantidad o recalcular el costo al cargar la factura",
+  "decision": "Cargar la factura sobre una compra sin facturar. SUPUESTOS: la carga también el empleado, se acepta más cantidad que la recibida y el costo del stock no cambia",
+  "que_cambia": "Una factura por compra: precarga producto y cantidad recibidos, la deuda es el total de la factura y no toca stock ni costo. Si se corrige: quitar el permiso, frenar el exceso o recalcular el costo",
   "donde": "Respuesta del dueño del 22/12/2026 («sí, aprobado, que se pueda cargar la factura sobre la compra»), relayada por el orquestador; src/modulos/compras/casos-de-uso/cargar-factura-de-la-compra.ts"
 }
