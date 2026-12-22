@@ -3,8 +3,8 @@
   "fecha": "2026-12-05",
   "quien": "padre",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "«Quien la cargó» es la persona que registró el comprobante (para una nota, la de la nota o la de su factura), sin exigirle alcance sobre la sucursal de carga.",
   "que_cambia": "Si el dueño prefiere «quien la cargó y aún tiene alcance sobre la sucursal de carga», es otra regla: se agrega esa condición en alcance-de-comprobantes.ts.",
-  "donde": "Supuesto de diseño de PR-FUGA-2 (brief de Diseño Compras, 05/12/2026); src/modulos/compras/persistencia/alcance-de-comprobantes.ts"
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 5: «A, con un cambio» (el cambio es de centavos; esto queda igual) Supuesto de diseño de PR-FUGA-2 (brief de Diseño Compras, 05/12/2026); src/modulos/compras/persistencia/alcance-de-comprobantes.ts"
 }

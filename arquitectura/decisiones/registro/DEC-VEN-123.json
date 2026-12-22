@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-123",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "El PDF emitido se guarda y no cambia aunque después cambien la plantilla o los precios.",
+  "que_cambia": "Se guarda el documento tal como salió, no se vuelve a generar.",
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), sección 5: «Guardar el PDF emitido: sí. El PDF guardado no cambia aunque después cambien la plantilla o los precios.»"
+}

@@ -3,8 +3,8 @@
   "fecha": "2026-12-14",
   "quien": "sesión",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Acciones nuevas: cobrar a cuenta (gerente, administrador y operador; exige además registrar ingresos en la caja), aplicar saldo a favor y anular cobranza a cuenta (gerente y administrador).",
   "que_cambia": "Roles decididos por el dueño (CC-013 del dueño); acá van los nombres de las acciones y sus textos para el inventario. Revertir: sacar las acciones y sus textos.",
-  "donde": "Plan v3 de Reservas, tramo T1b (repositorio de documentos, rama plan-pantallas/reservas-v3-dinero); brief PR-CCB-1; OK de Padre al plan fino del 14/12/2026 (D1 = A); src/capacidades/permisos/permisos-de-cuenta_corriente.ts y src/capacidades/vocabulario/textos-de-acciones-de-roles.ts"
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 12: «A.» Plan v3 de Reservas, tramo T1b (repositorio de documentos, rama plan-pantallas/reservas-v3-dinero); brief PR-CCB-1; OK de Padre al plan fino del 14/12/2026 (D1 = A)"
 }
