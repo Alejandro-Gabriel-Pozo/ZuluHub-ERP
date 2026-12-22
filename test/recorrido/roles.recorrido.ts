@@ -4,6 +4,7 @@ import { crearMembresiaDeBase, crearPersonaDeBase } from "../integracion/fixture
 import { crearMundoDeMarca } from "../integracion/marcas-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { esperarLaAccion, otraPestana } from "./apoyo/accion";
 
 /**
  * «Roles» de punta a punta en la app REAL construida, con un navegador real y una base real. El gerente entra a Cuenta → «Roles» y:
@@ -44,6 +45,10 @@ describe.skipIf(base === null)("recorrido de roles propios", () => {
         [mundo.empresa, rolId],
       )
     )[0]?.acciones ?? [];
+  /** Sigue en una pestaña nueva para releer lo guardado (`apoyo/accion.ts`). */
+  const releerEnOtraPestana = async () => {
+    ({ pagina, vigilante } = await otraPestana(contexto, vigilante, HOST_DEL_RECORRIDO));
+  };
   const ir = async (ruta: string) => {
     const respuesta = await pagina.goto(`${mundo.url}${ruta}`);
     await pagina.waitForLoadState("networkidle");
@@ -106,11 +111,12 @@ describe.skipIf(base === null)("recorrido de roles propios", () => {
     ).resolves.toBe(true);
     await pagina.getByRole("checkbox", { name: /Invitar usuarios/ }).check();
     await sinViolacionesDeAxe();
-    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await esperarLaAccion(pagina, () => pagina.getByRole("button", { name: "Guardar" }).click());
     await expect
       .poll(async () => (await accionesDe(rol?.id ?? "")).includes("usuarios.invitar"))
       .toBe(true);
 
+    await releerEnOtraPestana();
     await ir(`/cuenta/roles/${rol?.id}`);
     await expect(
       pagina.getByRole("checkbox", { name: /Invitar usuarios/ }).isChecked(),
@@ -120,8 +126,9 @@ describe.skipIf(base === null)("recorrido de roles propios", () => {
   it("R3: archivar lo muestra «Archivado» en la lista, reactivar lo vuelve a dejar activo y el historial lo cuenta", async () => {
     const [rol] = await rolesLlamados("Cajero");
     await ir(`/cuenta/roles/${rol?.id}`);
-    await pagina.getByRole("button", { name: "Archivar" }).click();
+    await esperarLaAccion(pagina, () => pagina.getByRole("button", { name: "Archivar" }).click());
     await expect.poll(async () => (await rolesLlamados("Cajero"))[0]?.activo).toBe(false);
+    await releerEnOtraPestana();
     await ir("/cuenta/roles");
     await pagina
       .getByRole("link", { name: /Cajero/ })
@@ -129,9 +136,10 @@ describe.skipIf(base === null)("recorrido de roles propios", () => {
       .waitFor();
 
     await ir(`/cuenta/roles/${rol?.id}`);
-    await pagina.getByRole("button", { name: "Reactivar" }).click();
+    await esperarLaAccion(pagina, () => pagina.getByRole("button", { name: "Reactivar" }).click());
     await expect.poll(async () => (await rolesLlamados("Cajero"))[0]?.activo).toBe(true);
 
+    await releerEnOtraPestana();
     // El historial al pie de la ficha: lo último primero, con la acción que se agregó en R2.
     await ir(`/cuenta/roles/${rol?.id}`);
     const historial = pagina.getByRole("region", { name: "Historial" });
@@ -164,7 +172,9 @@ describe.skipIf(base === null)("recorrido de roles propios", () => {
     await selector.waitFor();
     await sinViolacionesDeAxe();
     await selector.selectOption(`PROPIO:${cajero?.id}`);
-    await pagina.getByRole("button", { name: "Guardar" }).first().dblclick();
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("button", { name: "Guardar" }).first().dblclick(),
+    );
     await expect
       .poll(
         async () =>
@@ -182,6 +192,7 @@ describe.skipIf(base === null)("recorrido de roles propios", () => {
     );
     expect(Number(asignaciones[0]?.n)).toBe(1);
 
+    await releerEnOtraPestana();
     await ir(`/cuenta/usuarios/${persona.id}`);
     await pagina.getByText("Cajero").first().waitFor();
     const gerente = await consulta<{ persona_id: string }>(
