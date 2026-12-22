@@ -1,6 +1,8 @@
 "use server";
 
 import {
+  anularElTraspasoDeCajaFuerte,
+  contarLaCajaFuerteConElConteo,
   crearLaCajaFuerteDeLaSucursal,
   ponerElSaldoInicialDeLaCajaFuerte,
   traspasarLaCajaFuerte,
@@ -18,4 +20,12 @@ export async function ponerSaldoInicialAccion(entrada: unknown) {
 
 export async function traspasarCajaFuerteAccion(entrada: unknown) {
   return traspasarLaCajaFuerte(entrada);
+}
+
+export async function contarCajaFuerteAccion(entrada: unknown) {
+  return contarLaCajaFuerteConElConteo(entrada);
+}
+
+export async function anularTraspasoDeCajaFuerteAccion(entrada: unknown) {
+  return anularElTraspasoDeCajaFuerte(entrada);
 }
