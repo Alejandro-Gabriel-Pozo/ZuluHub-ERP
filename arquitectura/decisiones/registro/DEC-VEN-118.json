@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-118",
+  "fecha": "2026-12-22",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Un presupuesto vencido se puede aceptar: la validez se muestra y no traba.",
+  "que_cambia": "Si se quiere trabar, el caso de uso rechaza la aceptación pasada la validez; no hay datos que migrar.",
+  "donde": "Supuesto de P2. El dueño contestó «SI» a Padre el 22/12/2026 a «¿se puede aceptar un presupuesto vencido?»; Padre lo trata como política de operación; src/modulos/presupuestos/casos-de-uso/estados.ts"
+}
