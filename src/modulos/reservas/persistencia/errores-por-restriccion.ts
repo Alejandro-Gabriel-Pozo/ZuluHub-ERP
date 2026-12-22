@@ -249,6 +249,7 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   renglon_producto_vendible: "PRODUCTO_NO_VENDIBLE",
   renglon_valor_de_su_tarifa: "NO_TRADUCIDA",
   renglon_inmutable: "NO_TRADUCIDA",
+  renglon_marca_de_no_dormida: "NO_TRADUCIDA",
   renglon_precio_coherente: "NO_TRADUCIDA",
   estadia_precio_coherente: "NO_TRADUCIDA",
   estadia_con_armado_admitido: "HABITACION_NO_ADMITE_ARMADO",

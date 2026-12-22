@@ -712,6 +712,23 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
       expect(await auditorias("NOCHES_NO_DORMIDAS_A_COBRAR", e.id)).toBe(1);
     });
 
+    it("ajustar el precio de una noche no dormida conserva la marca: la copia nace marcada", async () => {
+      const e = await enCasa();
+      valor(await casos.registrarSalida(m.ctx(), { estadiaId: e.id }));
+      const noDormida = valor(
+        await consultas.precioDeLaEstadia(m.ctx(), { estadiaId: e.id }),
+      ).renglones.find((r) => r.noche === dia(2));
+      const ajuste = {
+        id: id(),
+        estadiaId: e.id,
+        cambios: [{ renglonId: noDormida?.id as string, importe: "10" }],
+        motivo: "Acuerdo",
+      };
+      expect(valor(await casos.ajustarPrecio(m.ctx(), ajuste)).total).toBe("76.66");
+      expect(valor(await casos.ajustarPrecio(m.ctx(), ajuste)).yaEstaba).toBe(true);
+      expect(await marcadas(e.id)).toEqual([dia(1), dia(2)]);
+    });
+
     it("dos salidas a la vez marcan las noches una sola vez", async () => {
       const e = await enCasa();
       const dos = await Promise.all([

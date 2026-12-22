@@ -235,17 +235,32 @@ describe.skipIf(base === null)("migración de renglones pactados (SQL directo)",
         renglonId,
         pactoId,
       ]);
+    const marcador = async (s: SesionDePrueba, estadiaId: string) =>
+      idDe(
+        await insertarPacto(s, estadiaId, {
+          tipo: "NOCHES_NO_DORMIDAS",
+          motivo: "Salida anticipada",
+        }),
+      );
+    // Con un pacto de otro tipo no se marca ni nace marcada: la marca tiene que decir quién, cuándo y por qué.
+    await enUnaEstadia(async (s, e, p) => {
+      const r = idDe(await insertarRenglon(s, e, p));
+      expect(fallo(await marcar(s, r, p))).toBe("renglon_marca_de_no_dormida");
+      expect(
+        fallo(await insertarRenglon(s, e, p, { noche: "2026-12-21", no_dormida_por_pacto_id: p })),
+      ).toBe("renglon_marca_de_no_dormida");
+    });
     // Reservada (no llegó): ninguna noche puede estar marcada.
     await enUnaEstadia(async (s, e, p) => {
       const r = idDe(await insertarRenglon(s, e, p));
-      acepta(await marcar(s, r, p));
+      acepta(await marcar(s, r, await marcador(s, e)));
       expect(fallo(await alConfirmar(s))).toMatch(/^(renglon|estadia)_precio_coherente$/);
     });
     // Ya marcada: no se marca de nuevo ni se desmarca.
     await enUnaEstadia(async (s, e, p) => {
       const r = idDe(await insertarRenglon(s, e, p));
-      acepta(await marcar(s, r, p));
-      const otroPacto = idDe(await insertarPacto(s, e));
+      acepta(await marcar(s, r, await marcador(s, e)));
+      const otroPacto = await marcador(s, e);
       expect(fallo(await marcar(s, r, otroPacto))).toBe("renglon_inmutable");
       expect(
         fallo(

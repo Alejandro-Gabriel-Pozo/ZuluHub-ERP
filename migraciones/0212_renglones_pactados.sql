@@ -160,6 +160,14 @@ BEGIN
     RAISE EXCEPTION 'el valor del renglón es de su tarifa'
       USING ERRCODE = '23514', CONSTRAINT = 'renglon_valor_de_su_tarifa';
   END IF;
+  -- La copia de una noche ya marcada (ajustar su precio) conserva la marca: solo la de un pacto de noches no dormidas de esa estadía.
+  IF NEW.no_dormida_por_pacto_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.pacto_de_precio p
+     WHERE p.id = NEW.no_dormida_por_pacto_id AND p.empresa_id = NEW.empresa_id AND p.estadia_id = NEW.estadia_id AND p.tipo = 'NOCHES_NO_DORMIDAS'
+  ) THEN
+    RAISE EXCEPTION 'la marca de no dormida es de un pacto de noches no dormidas'
+      USING ERRCODE = '23514', CONSTRAINT = 'renglon_marca_de_no_dormida';
+  END IF;
   RETURN NEW;
 END
 $$;
@@ -183,6 +191,13 @@ BEGIN
      ) THEN
     RAISE EXCEPTION 'un renglón no cambia: se anula, se pasa a la cuenta o se marca como no dormido, una vez'
       USING ERRCODE = '23514', CONSTRAINT = 'renglon_inmutable';
+  END IF;
+  IF OLD.no_dormida_por_pacto_id IS NULL AND NEW.no_dormida_por_pacto_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.pacto_de_precio p
+     WHERE p.id = NEW.no_dormida_por_pacto_id AND p.empresa_id = NEW.empresa_id AND p.estadia_id = NEW.estadia_id AND p.tipo = 'NOCHES_NO_DORMIDAS'
+  ) THEN
+    RAISE EXCEPTION 'la marca de no dormida es de un pacto de noches no dormidas'
+      USING ERRCODE = '23514', CONSTRAINT = 'renglon_marca_de_no_dormida';
   END IF;
   RETURN NEW;
 END

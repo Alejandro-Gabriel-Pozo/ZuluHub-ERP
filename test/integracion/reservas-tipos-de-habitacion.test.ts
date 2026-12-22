@@ -715,6 +715,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "renglon_producto_vendible",
       "renglon_valor_de_su_tarifa",
       "renglon_inmutable",
+      "renglon_marca_de_no_dormida",
     ];
 
     it("el mapa tiene exactamente las restricciones, índices únicos y nombres de los disparadores de las tablas de reservas", async () => {
