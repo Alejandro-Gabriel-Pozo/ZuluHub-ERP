@@ -104,14 +104,14 @@ export const FILAS_DE_VENTAS = [
     etiqueta: "caja.pantalla.titulo",
     departamento: null,
   },
-  // «Salida de dinero» (B1; maqueta M2 `salida-de-dinero.html`, grupo «Caja»): sacar efectivo de la caja sin compra. Módulo `caja` y la acción de piso `movimientos_caja.registrar_manual` (la que tiene el operador para el efectivo en el servidor de hoy): nace cerrada, sin matriz nueva. SUPUESTO (DEC-VEN-008): la maqueta decía «solo gerente y administrador»; el comportamiento actual no cambia.
+  // «Salida de dinero» (B1; maqueta M2 `salida-de-dinero.html`, grupo «Caja»): sacar efectivo de la caja sin compra. Módulo `caja` y la acción `salidas_de_dinero.registrar` (DEC-CAJ-131): nace cerrada.
   {
     tipo: "pantalla",
     clave: "salida-de-dinero",
     area: "ventas",
     grupo: "caja",
     modulo: "caja",
-    accion: "movimientos_caja.registrar_manual",
+    accion: "salidas_de_dinero.registrar",
     perilla: null,
     href: RUTA_DE_SALIDA_DE_DINERO,
     etiqueta: "caja.salida.titulo",

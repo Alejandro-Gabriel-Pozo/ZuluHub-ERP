@@ -244,7 +244,7 @@ export const CAMINOS_DE_CAJA = {
     ],
     deriva: [],
     accion: {
-      clave: "movimientos_caja.registrar_manual",
+      clave: "salidas_de_dinero.registrar",
       requiere: [
         "categoria-de-salida-de-dinero",
         "importe-de-salida-de-dinero",

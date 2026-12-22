@@ -163,17 +163,6 @@ const LLAMADAS: Record<ConAccion, (casos: CasosDeUsoDeCaja) => Promise<unknown>>
       motivo: "Flete",
       tercero: { nombre: "Pérez" },
     }),
-  registrarSalidaDeDineroPorOtroMedio: (c) =>
-    c.registrarSalidaDeDineroPorOtroMedio(contexto, {
-      claveDeIdempotencia: "clave-de-prueba-0022",
-      cajaId: UUID,
-      medioDePagoId: UUID,
-      cuentaDeCobroId: null,
-      categoria: "GASTO_MENOR",
-      importe: { moneda: "ARS", monto: "10.00" },
-      motivo: "Flete",
-      tercero: { nombre: "Pérez" },
-    }),
   devolverDinero: (c) =>
     c.devolverDinero(contexto, {
       claveDeIdempotencia: "clave-de-prueba-0023",
@@ -377,7 +366,7 @@ const todos: Entrada[] = [...casos, ...consultas];
 describe("P7: el guard va primero en cada caso de uso y consulta de caja", () => {
   it("hay casos de uso y consultas con acción que probar, uno por cada declarado", () => {
     expect(casos).toHaveLength(Object.keys(DECLARACIONES).length);
-    expect(casos).toHaveLength(37);
+    expect(casos).toHaveLength(36);
     expect(consultas.map((c) => c.nombre).sort()).toEqual([
       "cobradoPorOrigenDeLaJornada",
       "cobrosDeLaJornada",
@@ -527,8 +516,7 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
       cancelarCierre: "sesiones_caja.cancelar_cierre",
       cerrarSesion: "sesiones_caja.cerrar",
       registrarMovimientoManual: "movimientos_caja.registrar_manual",
-      registrarSalidaDeDinero: "movimientos_caja.registrar_manual",
-      registrarSalidaDeDineroPorOtroMedio: "salidas_de_dinero.registrar",
+      registrarSalidaDeDinero: "salidas_de_dinero.registrar",
       registrarIngresoDeDinero: "ingresos_de_dinero.registrar",
       anularIngresoDeDinero: "movimientos_caja.anular",
       devolverDinero: "devoluciones.registrar",

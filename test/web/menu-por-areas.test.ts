@@ -278,7 +278,7 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "ventas",
         "caja",
         "caja",
-        "movimientos_caja.registrar_manual",
+        "salidas_de_dinero.registrar",
         "/caja/salida-de-dinero",
         "caja.salida.titulo",
       ],
