@@ -37,6 +37,7 @@ function codigoDeIngreso(error: ErrorAlIngresar): CodigoDeIngresoDeCaja {
 }
 
 function codigoDeAnulacionDeIngreso(error: ErrorAlAnularIngreso): CodigoDeIngresoDeCaja {
+  if (error === "SESION_CERRADA") return "CAJA_CERRADA_PARA_ANULAR";
   return error === "SIN_PERMISO" || error === "CAJA_SIN_EFECTIVO_SUFICIENTE"
     ? error
     : "INGRESO_DE_CAJA_NO_ANULABLE";

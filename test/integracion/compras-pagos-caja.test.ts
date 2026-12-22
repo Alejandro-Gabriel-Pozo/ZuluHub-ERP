@@ -1,3 +1,4 @@
+import { conteoDe } from "./caja-cierre-del-dia-apoyo";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { codigoDe } from "./concurrencia-apoyo";
 import { RONDAS, nuevoId, valorDe } from "./clientes-apoyo";
@@ -363,6 +364,20 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
       [pago.pagoId],
     );
     expect(estado?.estado).toBe("VIGENTE");
+    expect(await movimientos(m.caja.sesionId)).toBe(2);
+    // Con la caja ya cerrada el motivo es propio: la pantalla dice cómo se corrige (DEC-COM-216).
+    valorDe(
+      await c.cajaCasos.cerrarSesion(m.e.gerente, {
+        sesionId: m.caja.sesionId,
+        conteo: conteoDe("9000.00"),
+        otros: [],
+        conformeGeneral: false,
+        observacion: null,
+      }),
+    );
+    expect(
+      await c.casos.anularPago(m.e.gerente, { pagoId: pago.pagoId, motivo: "Error de carga" }),
+    ).toEqual({ ok: false, error: "CAJA_CERRADA_PARA_ANULAR" });
     expect(await movimientos(m.caja.sesionId)).toBe(2);
   });
 
