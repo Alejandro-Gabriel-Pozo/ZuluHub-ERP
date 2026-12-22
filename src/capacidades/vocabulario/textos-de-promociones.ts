@@ -216,8 +216,7 @@ export const TEXTOS_DE_PROMOCIONES = {
     ],
     fuente: { decision: "DEC-CAT-063" },
   },
-  // «Sale en la carta» (E8-T10, PR-E3): el interruptor que pone una promoción en la carta pública de un local. SUPUESTO (DEC-CAT-075) de Padre, pendiente del dueño: el nombre del interruptor tal como lo aprobó el dueño el
-  // 19/12/2026 («Sí a las cuatro. Sobre la c, pido una condición…»); se revierte cambiando solo este texto.
+  // «Sale en la carta» (E8-T10, PR-E3): el interruptor que pone una promoción en la carta pública de un local. Texto confirmado por el dueño (19/12 y 21/12/2026, DEC-CAT-075).
   "catalogo.promocion.sale_en_la_carta": {
     porDefecto: "Sale en la carta",
     usos: [

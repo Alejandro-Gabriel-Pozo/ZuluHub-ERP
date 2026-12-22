@@ -4,8 +4,8 @@
  *
  * La regla (d) del dueño: «la promoción no se muestra si algún plato que lleva está oculto o agotado» (agotado = «Ocultar», DDD:91; «hoy no ofrecemos esto» también lo saca de la carta).
  *  - Un lugar FIJO lleva ese plato: tiene que estar visible en la carta del local.
- *  - Un lugar A ELEGIR se ofrece mientras quede AL MENOS UN plato elegible visible (los de su lista, o los de su sección si no tiene lista). SUPUESTO (DEC-CAT-076; Padre, 21/12/2026), pendiente del dueño:
- *    «basta uno»; si el dueño quiere «ninguno oculto en toda la sección», se cambia solo acá.
+ *  - Un lugar A ELEGIR se ofrece mientras quede AL MENOS UN plato elegible visible (los de su lista, o los de su sección si no tiene lista). Confirmado por el dueño (21/12/2026, «opción A», DEC-CAT-075):
+ *    «basta uno»; si algún día quiere «ninguno oculto en toda la sección», se cambia solo acá.
  *  - Sin lugares no hay nada que ofrecer: no se muestra (cierra ante la duda).
  */
 

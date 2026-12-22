@@ -1,10 +1,10 @@
 {
   "id": "DEC-CAT-075",
-  "fecha": "2026-12-21",
+  "fecha": "2026-12-19",
   "quien": "dueño",
-  "tipo": "CLIENTE",
+  "tipo": "PERMISOS",
   "estado": "CONFIRMADA",
-  "decision": "El interruptor que pone una promoción en la carta pública se llama «Sale en la carta»; en la carta se ve su nombre y su precio, nada más.",
-  "que_cambia": "Un texto nuevo («Sale en la carta»). Confirmado por el dueño el 21/12. Cada cambio del interruptor queda en la auditoría (condición del dueño).",
-  "donde": "Dueño, 19/12/2026, vía Padre: «Sí a las cuatro. Sobre la c, pido una condición: que el cambio de ese interruptor quede registrado en la auditoría.»; Padre, 21/12/2026, plan E3; Dueño, 21/12/2026, vía Padre: «Sí a «Sale en la carta» y opción A»"
+  "decision": "Promos en la carta (E3): solo el precio de la promo, permisos productos.editar y cambiar_precio; en un lugar «a elegir» sale mientras haya un elegible visible; un plato fijo oculto la saca.",
+  "que_cambia": "Sin «ahorrás». Misma regla que DEC-CAT-073: no sale si un lugar entero queda sin qué ofrecer. «Sale en la carta» es el texto confirmado del interruptor y cambiarlo queda en la auditoría. Sin construir.",
+  "donde": "Dueño 19/12: «Sí a las cuatro. Sobre la c, pido una condición: que el cambio de ese interruptor quede registrado en la auditoría.» Dueño 21/12: «Sí a «Sale en la carta» y opción A»"
 }

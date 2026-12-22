@@ -14,7 +14,7 @@ const SECCION_DE_PROMOCION = "apps/web/ui/plantillas/promociones/SeccionDeLaProm
 const CARTA_PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
-    "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (respuesta del dueño del 19/12/2026, relevada por Padre: «Sí a las cuatro. Sobre la c, pido una condición: que el cambio de ese interruptor quede registrado en la auditoría.»), DEC-CAT-075 y DEC-CAT-076",
+    "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (respuesta del dueño del 19/12/2026, relevada por Padre: «Sí a las cuatro. Sobre la c, pido una condición: que el cambio de ese interruptor quede registrado en la auditoría.»), DEC-CAT-075",
 });
 const PROMOCION_PROPOSITO = (para: string): Proposito => ({
   para,

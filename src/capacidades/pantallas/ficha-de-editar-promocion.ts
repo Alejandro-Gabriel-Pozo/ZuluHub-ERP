@@ -16,12 +16,12 @@ const YA_APROBADO = {
     "Pedernal-docs 10-ux-ui, maqueta «Promociones: lista, guardado, errores y lugar a elegir» (estado «Editar» de la pieza 1) y arquitectura/decisiones/registro/DEC-CAT-066.json y DEC-CAT-067.json",
 } as const;
 
-/** El interruptor «Sale en la carta» (E8-T10, PR-E3): el nombre tal como lo aprobó el dueño el 19/12/2026; SUPUESTO de Padre pendiente de su confirmación (DEC-CAT-075). */
+/** El interruptor «Sale en la carta» (E8-T10, PR-E3): confirmado por el dueño el 19/12 y el 21/12/2026 (DEC-CAT-075). */
 const SALE_EN_LA_CARTA = {
   decidio:
-    "el dueño, 19/12/2026, vía Padre («Sí a las cuatro. Sobre la c, pido una condición: que el cambio de ese interruptor quede registrado en la auditoría.»); el nombre exacto es SUPUESTO (DEC-CAT-075) de Padre pendiente de confirmación",
+    "el dueño, 19/12/2026, vía Padre («Sí a las cuatro. Sobre la c, pido una condición: que el cambio de ese interruptor quede registrado en la auditoría.») y 21/12/2026 («Sí a «Sale en la carta» y opción A»)",
   donde:
-    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-12.md (respuesta del dueño del 19/12/2026, relevada por Padre) y arquitectura/decisiones/registro/DEC-CAT-075.json y DEC-CAT-076.json",
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-12.md (respuesta del dueño del 19/12/2026, relevada por Padre) y arquitectura/decisiones/registro/DEC-CAT-075.json",
 } as const;
 
 export const FICHA_DE_EDITAR_PROMOCION = {

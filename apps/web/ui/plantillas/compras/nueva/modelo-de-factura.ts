@@ -29,8 +29,17 @@ import {
 export const TIPOS_DE_FACTURA = ["FACTURA_A", "FACTURA_B", "FACTURA_C"] as const;
 export type TipoDeFactura = (typeof TIPOS_DE_FACTURA)[number];
 
-/** Las alícuotas que se ofrecen en una factura A (de la lista del dominio, `ALICUOTAS_DE_COMPRA`; la prueba falla si una no existe allá). */
-export const ALICUOTAS_PARA_ELEGIR = ["21", "10.5", "27", "EXENTO", "NO_GRAVADO"] as const;
+/** Las alícuotas que se ofrecen (las más usadas primero, como al emitir): TODAS las del dominio, `ALICUOTAS_DE_COMPRA`; la prueba falla si falta una o sobra una. */
+export const ALICUOTAS_PARA_ELEGIR = [
+  "21",
+  "10.5",
+  "27",
+  "5",
+  "2.5",
+  "0",
+  "EXENTO",
+  "NO_GRAVADO",
+] as const;
 const ALICUOTA_INICIAL = "21";
 
 export const CLAVE_DE_TEXTO_DEL_TIPO: Readonly<Record<TipoDeFactura, ClaveDeTexto>> = {
@@ -45,6 +54,9 @@ export const CLAVE_DE_TEXTO_DE_LA_ALICUOTA: Readonly<
   "21": "catalogo.alicuota.21",
   "10.5": "catalogo.alicuota.10_5",
   "27": "catalogo.alicuota.27",
+  "5": "catalogo.alicuota.5",
+  "2.5": "catalogo.alicuota.2_5",
+  "0": "catalogo.alicuota.0",
   EXENTO: "fiscal.pantalla.anular_alicuota_exento",
   NO_GRAVADO: "fiscal.pantalla.anular_alicuota_no_gravado",
 };
