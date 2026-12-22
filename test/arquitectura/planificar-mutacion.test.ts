@@ -1249,6 +1249,8 @@ describe("planificador de mutación: el registro de decisiones (arquitectura/dec
   // Quien la dispare, o suma su nombre a `PRUEBAS_DEL_GUARDIAN` (arquitectura/planificar-mutacion.cjs, si lee el registro) o la explica abajo
   // (no lo lee). La corrida completa de `main` y la nocturna siguen corriendo todos los grupos: un olvido se ve a los minutos.
   const NO_LEEN_EL_REGISTRO: Record<string, string> = {
+    "test/arquitectura/aviso-de-nocturna-roja.test.ts":
+      "`execFileSync` corre el script del aviso con un `gh` falso en una carpeta temporal; solo lee su workflow, no el registro",
     "test/arquitectura/lecturas-de-datos.test.ts":
       "cita rutas del registro como ejemplos de lo que es un dato; no abre el registro (la medición de lecturas de datos lo comprueba en cada pull request)",
     "test/arquitectura/catalogo-modulos.test.ts":
