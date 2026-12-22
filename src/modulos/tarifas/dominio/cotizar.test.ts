@@ -614,13 +614,6 @@ describe("cotizar: conceptos (DEC-RES-067)", () => {
     expect(sinTarifa(porArmado({ valores: [] }), lunes)).toEqual(["SIN_VALOR_PARA_EL_TIPO"]);
   });
 
-  it("un adicional por armado sin ningún precio no pide armado", () => {
-    const cochera = concepto({ productoId: "cochera", rol: "ADICIONAL", cobro: "POR_ARMADO" });
-    expect(corto(tarifa({ conceptos: [habitacion, cochera] }), lunes)).toMatchObject({
-      total: "70000.00",
-    });
-  });
-
   it("por persona adulta: se multiplica por los adultos", () => {
     const t = tarifa({ conceptos: [habitacion, desayuno], valores: [valor(), delDesayuno] });
     expect(corto(t, lunes)).toEqual({
@@ -632,12 +625,28 @@ describe("cotizar: conceptos (DEC-RES-067)", () => {
     });
   });
 
-  it("un adicional sin ningún precio para el tipo no aplica", () => {
+  it("un adicional que la tarifa cobra y no tiene precio para el tipo deja la noche sin tarifa, nunca se cotiza sin él", () => {
     const t = tarifa({
       conceptos: [habitacion, desayuno],
       valores: [valor(), { ...delDesayuno, categoriaId: "suite" }],
     });
-    expect(corto(t, lunes)).toMatchObject({ total: "70000.00", renglones: [expect.anything()] });
+    expect(sinTarifa(t, lunes)).toEqual(["SIN_VALOR_PARA_EL_TIPO"]);
+  });
+
+  it("lo que la noche no pide no necesita precio: un adicional por menor sin menores, o un producto que no es concepto", () => {
+    const delMenor = concepto({ productoId: "cuna", rol: "ADICIONAL", cobro: "POR_MENOR" });
+    expect(corto(tarifa({ conceptos: [habitacion, delMenor] }), lunes)).toMatchObject({
+      total: "70000.00",
+    });
+    expect(corto(tarifa({ conceptos: [habitacion] }), lunes)).toMatchObject({ total: "70000.00" });
+    const conMenor = tarifa({
+      conceptos: [habitacion, concepto({ productoId: "suplemento", cobro: "POR_MENOR" }), delMenor],
+      valores: [
+        valor(),
+        valor({ id: "m", productoId: "suplemento", clave: "MENOR", adultos: null }),
+      ],
+    });
+    expect(sinTarifa(conMenor, { ...lunes, menores: 1 })).toEqual(["SIN_VALOR_PARA_MENORES"]);
   });
 
   it("un adicional con precio para otra cantidad de adultos deja la noche sin tarifa", () => {

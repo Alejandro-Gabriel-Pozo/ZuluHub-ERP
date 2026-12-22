@@ -27,8 +27,9 @@ import { nochesDe, nochesEntre } from "../../../primitivas/tiempo/noches";
  *    ningún BASE del lado de la habitación: `SIN_CONCEPTO_BASE`.
  *  - Cómo se cobra: `POR_ARMADO` (el precio del tipo armado así; sin armado en el pedido, `SIN_ARMADO`), `POR_CANTIDAD_DE_ADULTOS` (un total para esa cantidad exacta), `POR_PERSONA_ADULTA`
  *    (precio × adultos) y `POR_MENOR` (precio × menores). Un precio 0 es «sin cargo», no es falta de precio.
- *  - Un BASE sin ningún precio para ese tipo: `SIN_VALOR_PARA_EL_TIPO`. Un concepto con precios para ese tipo pero no para esta cantidad o armado: `SIN_VALOR_PARA_LA_OCUPACION`. Un ADICIONAL
- *    sin ningún precio para ese tipo en ese período no aplica. Nunca se cotiza una parte: si falta algo, la noche entera queda sin tarifa.
+ *  - La noche PIDE todos los conceptos de la tarifa (los por menor, solo si hay menores), base o adicionales: sin ningún precio para ese tipo, `SIN_VALOR_PARA_EL_TIPO`; con precios pero no para
+ *    esta cantidad o armado, `SIN_VALOR_PARA_LA_OCUPACION`. Nunca se cotiza «sin él»: un olvido de carga bajaría el precio sin que nadie lo vea. Para que un concepto no se cobre en un tipo se
+ *    carga 0 (sin cargo).
  *  - Con menores: hace falta un BASE `POR_MENOR` y que todos tengan precio; si no, `SIN_VALOR_PARA_MENORES`.
  *  - INCLUIDO: la noche lo trae; sale con importe 0 y clave `INCLUIDO` (o `MENOR_INCLUIDO`), sin valor ni regla.
  *  - Regla: feriado > día de la semana > base; dentro del mismo nivel gana la más específica (tipo, después ocupación, después cantidad de adultos). PORCENTAJE varía la base y redondea
@@ -289,10 +290,9 @@ function renglonIncluido(
 type Elegido =
   | Readonly<{ valor: ValorVigente; cantidad: number }>
   | Readonly<{ incluido: ConceptoVigente }>
-  | Readonly<{ motivo: MotivoSinValor }>
-  | null;
+  | Readonly<{ motivo: MotivoSinValor }>;
 
-/** El precio que corresponde a UN concepto para este pedido; `null` = no aplica (un adicional sin ningún precio para el tipo). */
+/** El precio que corresponde a UN concepto para este pedido, o por qué no lo hay. */
 function elegirElValor(
   concepto: ConceptoVigente,
   delTipo: readonly ValorVigente[],
@@ -304,7 +304,6 @@ function elegirElValor(
     (v) => v.productoId === concepto.productoId && COBRO_DE_LA_CLAVE[v.clave] === concepto.cobro,
   );
   if (candidatos.length === 0) {
-    if (concepto.rol === "ADICIONAL") return null;
     return { motivo: deMenor ? "SIN_VALOR_PARA_MENORES" : "SIN_VALOR_PARA_EL_TIPO" };
   }
   if (concepto.cobro === "POR_ARMADO" && pedido.armadoId === null) return { motivo: "SIN_ARMADO" };
@@ -344,7 +343,6 @@ function cotizarNoche(
   const renglones: RenglonCotizado[] = [];
   for (const concepto of [...deLaHabitacion, ...deMenores]) {
     const elegido = elegirElValor(concepto, delTipo, pedido);
-    if (elegido === null) continue;
     if ("motivo" in elegido) return { ok: false, motivo: elegido.motivo };
     if ("incluido" in elegido) {
       renglones.push(renglonIncluido(noche, elegido.incluido, pedido, periodo.id));

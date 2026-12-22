@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "SUPUESTO: falta un precio base, el armado o (con menores) el base por menor = sin tarifa. Adicional sin precios no se cobra. Quitar un concepto retira lo suyo. Cambiar el armado no recotiza.",
+  "decision": "SUPUESTO: falta el precio de cualquier concepto de la tarifa, el armado o (con menores) el base por menor = sin tarifa. Incluido no necesita precio. Cambiar el armado no recotiza.",
   "que_cambia": "Solo el cálculo de cotizar y sus pruebas, sin migración. Detalle de cada caso en cotizar.ts y conceptos.ts.",
   "donde": "Dueño 22/12/2026, en el chat de Padre (canal: Padre): «B» (rol por concepto) y «El desayuno puede estar incluido dentro de la tarifa o no»; plan v2 aceptado por Padre; migración 0215 y test/integracion/tarifas.test.ts."
 }
