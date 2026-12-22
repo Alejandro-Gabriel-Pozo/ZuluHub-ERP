@@ -77,7 +77,31 @@ export interface RepositorioDeCajasFuertes {
   /** `true` si ese movimiento ya tiene su anulación. */
   anulado(empresa: EmpresaId, movimientoId: string): Promise<boolean>;
   insertar(nuevo: MovimientoDeCajaFuerteNuevo): Promise<string>;
+  /**
+   * Los movimientos de una fuerte, del más nuevo al más viejo, cada uno con el saldo que dejó (la suma exacta de todo lo anterior). No trae los conteos sin diferencia (no movieron nada). `antesDe`: sigue después de ese.
+   */
+  historial(
+    empresa: EmpresaId,
+    cajaFuerteId: string,
+    antesDe: Readonly<{ registradoEn: Date; id: string }> | null,
+    limite: number,
+  ): Promise<MovimientoDelHistorial[]>;
 }
+
+export type MovimientoDelHistorial = Readonly<{
+  id: string;
+  clase: ClaseDeCajaFuerte;
+  importe: Importe;
+  saldo: Importe;
+  contado: Importe | null;
+  motivo: string | null;
+  registradoEn: Date;
+  registradoPor: string;
+  /** Ya tiene su anulación. */
+  anulado: boolean;
+  /** La sesión de caja del traspaso sigue abierta. */
+  sesionAbierta: boolean;
+}>;
 
 function aCajaFuerte(fila: Selectable<CajaDb["caja_fuerte"]>): CajaFuerte {
   return { id: fila.id, sucursalId: sucursalId(fila.sucursal_id), nombre: fila.nombre };
@@ -220,6 +244,46 @@ export function crearRepositorioDeCajasFuertes(db: Kysely<CajaDb>): RepositorioD
         .returning("id")
         .executeTakeFirstOrThrow();
       return fila.id;
+    },
+
+    async historial(empresa, cajaFuerteId, antesDe, limite) {
+      const desde =
+        antesDe === null
+          ? sql``
+          : sql`AND (t.registrado_en, t.id) < (${antesDe.registradoEn}::timestamptz, ${antesDe.id}::uuid)`;
+      const { rows } = await sql<{
+        id: string;
+        clase: ClaseDeCajaFuerte;
+        importe: string;
+        saldo: string;
+        contado: string | null;
+        motivo: string | null;
+        registrado_en: Date;
+        registrado_por: string;
+        anulado: boolean;
+        sesion_abierta: boolean;
+      }>`
+        SELECT t.id, t.clase, t.importe::text AS importe, t.saldo::numeric(18,2)::text AS saldo, t.contado::text AS contado, t.motivo, t.registrado_en, t.registrado_por,
+               EXISTS (SELECT 1 FROM movimiento_de_caja_fuerte a WHERE a.empresa_id = ${empresa} AND a.anula_a = t.id) AS anulado,
+               EXISTS (SELECT 1 FROM sesion_caja s WHERE s.empresa_id = ${empresa} AND s.id = t.sesion_id AND s.estado = 'ABIERTA') AS sesion_abierta
+          FROM (SELECT m.*, sum(m.importe) OVER (ORDER BY m.registrado_en, m.id) AS saldo
+                  FROM movimiento_de_caja_fuerte m
+                 WHERE m.empresa_id = ${empresa} AND m.caja_fuerte_id = ${cajaFuerteId}) t
+         WHERE NOT (t.clase = 'CONTEO' AND t.importe = 0) ${desde}
+         ORDER BY t.registrado_en DESC, t.id DESC
+         LIMIT ${limite}`.execute(db);
+      return rows.map((f) => ({
+        id: f.id,
+        clase: f.clase,
+        importe: importeDesdeTexto(ARS, f.importe),
+        saldo: importeDesdeTexto(ARS, f.saldo),
+        contado: f.contado === null ? null : importeDesdeTexto(ARS, f.contado),
+        motivo: f.motivo,
+        registradoEn: f.registrado_en,
+        registradoPor: f.registrado_por,
+        anulado: f.anulado,
+        sesionAbierta: f.sesion_abierta,
+      }));
     },
   };
 }
