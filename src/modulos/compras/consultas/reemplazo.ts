@@ -1,3 +1,4 @@
+import { NIVELES_DE_RECEPCION_INMEDIATA } from "../persistencia/repositorio-de-recepciones";
 import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import { sucursalId } from "../../../primitivas/identificadores/marca";
 import { err } from "../../../primitivas/resultado/resultado";
@@ -59,7 +60,11 @@ export function armarConsultasDeReemplazo(leer: Lector) {
       if (!esUuid(entrada.recepcionId)) return Promise.resolve(err("IDENTIFICADOR_INVALIDO"));
       return leer(contexto, ["comprobantes_de_proveedor.reemplazar"], async (tx) => {
         const recepcion = await tx.recepciones.obtener(contexto.empresaId, entrada.recepcionId);
-        if (recepcion === null || !recepcion.esAtajo || recepcion.nivel !== "CON_COMPROBANTE") {
+        if (
+          recepcion === null ||
+          !recepcion.esAtajo ||
+          !(NIVELES_DE_RECEPCION_INMEDIATA as readonly string[]).includes(recepcion.nivel)
+        ) {
           return null;
         }
         const alcance = exigirSucursal(

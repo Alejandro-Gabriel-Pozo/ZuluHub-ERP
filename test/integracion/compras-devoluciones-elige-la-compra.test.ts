@@ -50,7 +50,7 @@ describe.skipIf(base === null)("devolver eligiendo de qué compra viene", () => 
   });
 
   /** Una empresa con 10 kg de harina (10000 g) recibidos en un depósito normal y la compra confirmada; después, en tres vías (donde se devuelve). `SIMPLE`: una compra de un solo paso (la que anula `anularCompra`). */
-  const armar = async (modo: "SIMPLE" | "SEPARADA" = "SEPARADA") => {
+  const armar = async (modo: "SIMPLE" | "SEPARADA" | "SIN_TRES_VIAS" = "SEPARADA") => {
     const x: EscenarioDeCompras = await c.escenario();
     await nivelDeBase(c.dueno, x.empresa, "PERMITIR");
     const harina = await c.articulo(x, { unidadBase: "GRAMO", dimension: "MASA" });
@@ -67,7 +67,7 @@ describe.skipIf(base === null)("devolver eligiendo de qué compra viene", () => 
       },
     ];
     let recepcionId: string;
-    if (modo === "SIMPLE") {
+    if (modo !== "SEPARADA") {
       recepcionId = valorDe(
         await c.casos.registrarCompra(x.operador, {
           clave: nuevoId(),
@@ -77,9 +77,11 @@ describe.skipIf(base === null)("devolver eligiendo de qué compra viene", () => 
           renglones,
         }),
       ).recepcionId;
-      valorDe(
-        await c.casos.configurarCompras(x.gerente, { nivel: "TRES_VIAS", versionEsperada: 1 }),
-      );
+      if (modo === "SIMPLE") {
+        valorDe(
+          await c.casos.configurarCompras(x.gerente, { nivel: "TRES_VIAS", versionEsperada: 1 }),
+        );
+      }
     } else {
       valorDe(
         await c.casos.configurarCompras(x.gerente, { nivel: "TRES_VIAS", versionEsperada: 1 }),
@@ -150,6 +152,7 @@ describe.skipIf(base === null)("devolver eligiendo de qué compra viene", () => 
         ],
       },
     });
+    expect(r).toMatchObject({ ok: true, dato: { compraObligatoria: false } });
     expect(Object.keys(r.ok ? (r.dato.lineas[0] ?? {}) : {}).sort()).toEqual([
       "compraNumero",
       "fechaNegocio",
@@ -304,5 +307,90 @@ describe.skipIf(base === null)("devolver eligiendo de qué compra viene", () => 
       await c.casos.anularCompra(m.x.gerente, { recepcionId: m.recepcionId, motivo: "Se canceló" }),
     );
     expect(Number(await existencia(m))).toBe(0);
+  });
+
+  // Compras de un paso (N1, el nivel inicial, sin recepción separada): DEC-COM-211.
+  describe("sin recepción separada", () => {
+    it("devuelve eligiendo la compra: baja el stock, vincula la línea y audita; la consulta avisa que la compra es obligatoria", async () => {
+      const m = await armar("SIN_TRES_VIAS");
+      expect(await compras(m)).toMatchObject({
+        ok: true,
+        dato: { compraObligatoria: true, lineas: [{ recepcionId: m.recepcionId }] },
+      });
+      expect(await devolver(m, pedido(m, "6000"))).toMatchObject({ ok: true });
+      expect(await existencia(m)).toBe("4000.0000");
+      expect(await vigentes(m)).toBe("6000.0000");
+      expect(await c.auditoria(m.x.empresa, "DEVOLUCION_REGISTRADA")).toHaveLength(1);
+    });
+
+    it("sin elegir la compra se rechaza y no escribe nada", async () => {
+      const m = await armar("SIN_TRES_VIAS");
+      esGenerico(await devolver(m, pedido(m, "1000", null)));
+      expect(await devoluciones(m)).toBe(0);
+      expect(await salidas(m)).toBe(0);
+      expect(await existencia(m)).toBe("10000.0000");
+    });
+
+    it("dos a la vez que juntas pasan lo comprado: entra una sola; y la repetición no duplica", async () => {
+      for (let ronda = 0; ronda < RONDAS; ronda++) {
+        const m = await armar("SIN_TRES_VIAS");
+        c.armarBarrera(2);
+        let rs;
+        try {
+          rs = await Promise.all([
+            devolver(m, pedido(m, "6000")),
+            devolver(m, pedido(m, "6000"), m.x.administrador),
+          ]);
+        } finally {
+          c.soltarBarrera();
+        }
+        expect(rs.filter((r) => r.ok)).toHaveLength(1);
+        expect(await vigentes(m)).toBe("6000.0000");
+        expect(await salidas(m)).toBe(1);
+      }
+      const m = await armar("SIN_TRES_VIAS");
+      const p = pedido(m, "3000");
+      const dosVeces = await Promise.all([devolver(m, p), devolver(m, p)]);
+      for (const r of dosVeces) expect(r.ok).toBe(true);
+      expect(await devolver(m, p)).toMatchObject({ ok: true, dato: { yaExistia: true } });
+      expect(await devoluciones(m)).toBe(1);
+      expect(await salidas(m)).toBe(1);
+    });
+
+    it("una compra de otra sucursal no sirve de origen, ni una de otra empresa, y el empleado no devuelve", async () => {
+      const m = await armar("SIN_TRES_VIAS");
+      const ajena = await armar("SIN_TRES_VIAS");
+      esGenerico(await devolver(m, pedido(m, "100", { recepcionId: ajena.recepcionId })));
+      const otroDeposito = await c.deposito(m.x, { sucursal: m.x.otraSucursal });
+      esGenerico(
+        await devolver(
+          m,
+          { ...pedido(m, "100"), depositoId: otroDeposito },
+          m.x.gerente,
+          m.x.otraSucursal,
+        ),
+      );
+      sinPermiso(await devolver(m, pedido(m, "100"), m.x.operador));
+      expect(await devoluciones(m)).toBe(0);
+      expect(await salidas(m)).toBe(0);
+    });
+
+    it("la compra con devolución vigente no se anula hasta anular la devolución", async () => {
+      const m = await armar("SIN_TRES_VIAS");
+      const r = await devolver(m, pedido(m, "5000"));
+      expect(
+        await c.casos.anularCompra(m.x.gerente, {
+          recepcionId: m.recepcionId,
+          motivo: "Se canceló",
+        }),
+      ).toEqual({ ok: false, error: { error: "COMPRA_CON_DEVOLUCIONES", devoluciones: [1] } });
+      valorDe(
+        await c.casos.anularDevolucion(m.x.gerente, {
+          devolucionId: r.ok ? r.dato.devolucionId : "",
+          motivo: "Error",
+        }),
+      );
+      expect(await existencia(m)).toBe("10000.0000");
+    });
   });
 });

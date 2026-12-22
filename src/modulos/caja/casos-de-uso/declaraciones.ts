@@ -332,4 +332,54 @@ export const DECLARACIONES = {
       },
     },
   },
+  crearCajaFuerte: {
+    accion: "caja_fuerte.administrar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/caja-fuerte.test.ts",
+        it: "crear la misma caja fuerte dos veces: la segunda devuelve yaExistia y no escribe ni audita",
+      },
+    },
+  },
+  arrancarCajaFuerte: {
+    accion: "caja_fuerte.administrar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/caja-fuerte.test.ts",
+        it: "poner el saldo inicial dos veces con la misma clave: la segunda devuelve yaExistia y no escribe ni audita",
+      },
+    },
+  },
+  traspasarCajaFuerte: {
+    accion: "caja_fuerte.traspasar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/caja-fuerte.test.ts",
+        it: "traspasar dos veces con la misma clave: la segunda devuelve yaExistia y no escribe ni audita",
+      },
+    },
+  },
+  anularTraspasoDeCajaFuerte: {
+    accion: "caja_fuerte.traspasar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/caja-fuerte.test.ts",
+        it: "anular el mismo traspaso dos veces: la segunda devuelve yaExistia y no escribe ni audita",
+      },
+    },
+  },
+  contarCajaFuerte: {
+    accion: "caja_fuerte.administrar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/caja-fuerte.test.ts",
+        it: "contar dos veces con la misma clave: la segunda devuelve yaExistia y no escribe ni audita",
+      },
+    },
+  },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;

@@ -127,3 +127,10 @@
   text-decoration: line-through;
   color: var(--color-texto-suave);
 }
+
+/* Lo que escribió un tercero (respuestas por correo): con sus renglones y sin desbordar la pantalla del teléfono. */
+.mensaje {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

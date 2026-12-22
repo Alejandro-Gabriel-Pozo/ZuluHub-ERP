@@ -188,6 +188,9 @@ describe("el catálogo comercial de módulos", () => {
           "devoluciones.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "devoluciones.registrar_sin_nota_de_credito": { capacidad: null, efecto: "CREA_AMPLIA" },
           "ingresos_de_dinero.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "caja_fuerte.ver": { capacidad: null, efecto: "LECTURA" },
+          "caja_fuerte.traspasar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "caja_fuerte.administrar": { capacidad: null, efecto: "CREA_AMPLIA" },
         },
       },
       cierre: {
@@ -470,20 +473,20 @@ describe("el catálogo comercial de módulos", () => {
     ]);
   });
 
-  it("el catálogo tiene 46 acciones de catálogo, carta y stock (8 + 12 + 26), 42 de caja, cierre y ventas (27 + 4 + 11) y 55 de clientes y compras (9 + 46), sin repetir ninguna", () => {
+  it("el catálogo tiene 46 acciones de catálogo, carta y stock (8 + 12 + 26), 45 de caja, cierre y ventas (30 + 4 + 11) y 55 de clientes y compras (9 + 46), sin repetir ninguna", () => {
     const cuantas = (
       m: "catalogo" | "vidriera" | "stock" | "caja" | "cierre" | "ventas" | "clientes" | "compras",
     ) => Object.keys(CATALOGO_DE_MODULOS[m].acciones).length;
     expect([cuantas("catalogo"), cuantas("vidriera"), cuantas("stock")]).toEqual([8, 12, 26]);
-    expect([cuantas("caja"), cuantas("cierre"), cuantas("ventas")]).toEqual([27, 4, 11]);
+    expect([cuantas("caja"), cuantas("cierre"), cuantas("ventas")]).toEqual([30, 4, 11]);
     expect([cuantas("clientes"), cuantas("compras")]).toEqual([9, 46]);
     const todas = Object.values(CATALOGO_DE_MODULOS).flatMap((m) => Object.keys(m.acciones));
     // 30 de administración (18 de usuarios, sucursales, gerencia y permisos, 5 de roles propios y su asignación de H4b T4, y 7 de la configuración fiscal de H7 T5),
     // 9 de facturación (2 de H7, 6 de F5 y 1 de F7), 49 de catálogo, carta y stock (54 menos las 6 retiradas por las
     // decisiones 138 y 133 y `depositos.asignar_emisor`, que E5 retiró: el piloto no exige emisor, D156, más `costos.ver`
-    // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 35 de caja, cierre y ventas (E0-T1; una más del ingreso de dinero, PR-E1), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 16 de salón y comandas (E7), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 8 de cuenta corriente (CC-1, CC-2, CC-5 y las 3 de T1b) y 13 de reservas (tipos de habitación y habitaciones, PR-1 de Reservas, y 3 de bloqueos) más 5 de tarifas, 3 del precio pactado (la de cortesía incluida) y 3 de la cuenta de la estadía.
+    // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 38 de caja, cierre y ventas (E0-T1; una más del ingreso de dinero, PR-E1, y tres de la caja fuerte), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 16 de salón y comandas (E7), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 8 de cuenta corriente (CC-1, CC-2, CC-5 y las 3 de T1b) y 13 de reservas (tipos de habitación y habitaciones, PR-1 de Reservas, y 3 de bloqueos) más 5 de tarifas, 3 del precio pactado (la de cortesía incluida) y 3 de la cuenta de la estadía.
     // Y 4 de presupuestos (P2).
-    expect(todas).toHaveLength(30 + 9 + 46 + 42 + 55 + 16 + 5 + 9 + 10 + 42 + 4);
+    expect(todas).toHaveLength(30 + 9 + 46 + 42 + 55 + 16 + 5 + 9 + 10 + 45 + 4);
     expect(new Set(todas).size).toBe(todas.length);
   });
 
@@ -620,6 +623,7 @@ const EFECTOS_DE_EMPRESA = {
   LECTURA: [
     "armados.ver",
     "bloqueos.ver",
+    "caja_fuerte.ver",
     "cajas.ver",
     "camas.ver",
     "comandas.ver",
@@ -674,6 +678,8 @@ const EFECTOS_DE_EMPRESA = {
     "articulos.controlar",
     "bloqueos.crear",
     "bloqueos.levantar",
+    "caja_fuerte.administrar",
+    "caja_fuerte.traspasar",
     "cajas.crear",
     "cajas.editar",
     "cajas.reactivar",

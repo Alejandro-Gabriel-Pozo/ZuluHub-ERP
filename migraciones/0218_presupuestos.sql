@@ -1,11 +1,11 @@
--- 0216_presupuestos: el PRESUPUESTO que se le emite a un cliente empresa ANTES de facturar (Organismos, P1; plan aceptado por Padre; DEC-VEN-113 y DEC-VEN-114, confirmadas por el dueño el 22/12/2026).
+-- 0218_presupuestos: el PRESUPUESTO que se le emite a un cliente empresa ANTES de facturar (Organismos, P1; plan aceptado por Padre; DEC-VEN-113 y DEC-VEN-114, confirmadas por el dueño el 22/12/2026).
 -- Solo INFORMA: no asienta, no suma saldo, no consume límite y no reserva nada. Esta migración no toca ninguna tabla existente: son cuatro tablas nuevas y sus disparadores. No mueve plata.
 --
 -- Modelo (aceptado por Padre el 22/12/2026): el encabezado lleva lo que sale impreso (título, subtítulo, destinatario, período del servicio); las SECCIONES agrupan renglones con título y descripción; cada renglón
 -- dice DE DÓNDE salió su precio (LIBRE, CARTA o TARIFA; DEC-VEN-115 y DEC-VEN-116) y guarda la FOTO del precio, la descripción y la alícuota: nada se vuelve a cotizar.
 --
 -- Reglas de esta migración (las mismas de 0001 a 0213):
---  * Su reversión es un script aparte, revisado: `migraciones/reversiones/0216_revertir_presupuestos.sql`. FRENA (55000) si alguna de las tablas tiene filas.
+--  * Su reversión es un script aparte, revisado: `migraciones/reversiones/0218_revertir_presupuestos.sql`. FRENA (55000) si alguna de las tablas tiene filas.
 --  * Ninguna función SECURITY DEFINER. Toda función fija `search_path = pg_catalog, public, pg_temp` y califica sus tablas con `public.`.
 --  * Nadie recibe DELETE ni TRUNCATE; los disparadores los frenan aun al dueño de la base. INSERT y UPDATE por columna. RLS activa y FORZADA; una política por comando. Solo la aplicación.
 --  * Toda única de una tabla con `empresa_id` lo incluye y toda clave foránea entre tablas de empresa es COMPUESTA.
@@ -30,10 +30,10 @@ BEGIN
      OR to_regprocedure('public.sin_borrado()') IS NULL OR to_regprocedure('public.app_empresa_id()') IS NULL
      OR to_regclass('public.precio_de_venta') IS NULL OR to_regclass('public.tarifa') IS NULL OR to_regclass('public.categoria_de_recurso') IS NULL
      OR to_regprocedure('public.app_persona_id()') IS NULL OR to_regprocedure('public.empresa_operable(uuid)') IS NULL THEN
-    RAISE EXCEPTION '0216 necesita 0001, 0009, 0025, 0034, 0168 y 0191 aplicadas antes y Postgres 18 (uuidv7)' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0218 necesita 0001, 0009, 0025, 0034, 0168 y 0191 aplicadas antes y Postgres 18 (uuidv7)' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.presupuesto') IS NOT NULL OR to_regclass('public.presupuesto_renglon') IS NOT NULL OR to_regclass('public.presupuesto_seccion') IS NOT NULL OR to_regclass('public.contador_de_presupuesto') IS NOT NULL THEN
-    RAISE EXCEPTION 'los presupuestos nacen en 0216: alguna de sus tablas ya existe (alguien la creó a mano); hay que revisarla antes de migrar' USING ERRCODE = '55000';
+    RAISE EXCEPTION 'los presupuestos nacen en 0218: alguna de sus tablas ya existe (alguien la creó a mano); hay que revisarla antes de migrar' USING ERRCODE = '55000';
   END IF;
 END
 $$;
@@ -251,9 +251,9 @@ BEGIN
   IF NEW.creado_por IS DISTINCT FROM public.app_persona_id() THEN
     RAISE EXCEPTION 'el presupuesto lo carga la persona del contexto' USING ERRCODE = '23514', CONSTRAINT = 'presupuesto_persona_del_contexto';
   END IF;
-  IF NOT EXISTS (
-    SELECT 1 FROM public.parte_rol r WHERE r.empresa_id = NEW.empresa_id AND r.parte_id = NEW.parte_id AND r.rol = 'CUSTOMER' AND r.activo
-  ) THEN
+  -- El rol queda tomado hasta el final: desactivar al cliente a la vez espera.
+  PERFORM 1 FROM public.parte_rol r WHERE r.empresa_id = NEW.empresa_id AND r.parte_id = NEW.parte_id AND r.rol = 'CUSTOMER' AND r.activo FOR SHARE;
+  IF NOT FOUND THEN
     RAISE EXCEPTION 'un presupuesto se le hace a un cliente de la empresa' USING ERRCODE = '23514', CONSTRAINT = 'presupuesto_cliente';
   END IF;
   SELECT c.ultimo INTO v_ultimo FROM public.contador_de_presupuesto c WHERE c.empresa_id = NEW.empresa_id;
@@ -294,6 +294,10 @@ BEGIN
     END IF;
     IF NEW.revision <> OLD.revision + 1 THEN
       RAISE EXCEPTION 'editar sube la revisión en uno' USING ERRCODE = '23514', CONSTRAINT = 'presupuesto_revision_correlativa';
+    END IF;
+    PERFORM 1 FROM public.parte_rol r WHERE r.empresa_id = NEW.empresa_id AND r.parte_id = NEW.parte_id AND r.rol = 'CUSTOMER' AND r.activo FOR SHARE;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'un presupuesto se le hace a un cliente de la empresa' USING ERRCODE = '23514', CONSTRAINT = 'presupuesto_cliente';
     END IF;
   ELSE
     IF NOT (

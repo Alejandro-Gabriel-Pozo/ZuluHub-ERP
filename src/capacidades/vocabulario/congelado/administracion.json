@@ -324,6 +324,45 @@
       "decision": "DEC-CCL-023"
     }
   },
+  "roles.accion.caja_fuerte.ver": {
+    "porDefecto": "Ver la caja fuerte",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-128"
+    }
+  },
+  "roles.accion.caja_fuerte.traspasar": {
+    "porDefecto": "Traspasar entre la caja y la caja fuerte",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-128"
+    }
+  },
+  "roles.accion.caja_fuerte.administrar": {
+    "porDefecto": "Crear y contar la caja fuerte",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-128"
+    }
+  },
   "roles.accion.presupuestos.ver": {
     "porDefecto": "Ver presupuestos",
     "usos": [

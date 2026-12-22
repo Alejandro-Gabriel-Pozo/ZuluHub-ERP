@@ -153,6 +153,8 @@ const TABLAS_DE_NEGOCIO = [
   "sesion_caja",
   "movimiento_caja",
   "movimiento_de_dinero", // 0091
+  "caja_fuerte", // 0215
+  "movimiento_de_caja_fuerte", // 0215
   // Libro de saldos por parte (0092): `clase_de_asiento` es global y sembrada (sin `empresa_id`); los cuatro `saldo_*` los escribe solo un disparador
   "clase_de_asiento",
   "asiento_de_saldo",
@@ -300,10 +302,10 @@ const TABLAS_DE_NEGOCIO = [
   "habitacion_armado", // 0175
   "reserva", // 0176
   "contador_de_reserva", // 0176
-  "contador_de_presupuesto", // 0216
-  "presupuesto", // 0216
-  "presupuesto_renglon", // 0216
-  "presupuesto_seccion", // 0216
+  "contador_de_presupuesto", // 0218
+  "presupuesto", // 0218
+  "presupuesto_renglon", // 0218
+  "presupuesto_seccion", // 0218
   "figura_de_salon", // 0171
   "figura_celda", // 0171
   "version_de_conjunto", // 0181
@@ -662,6 +664,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "saldo_de_linea_de_orden:SELECT",
           "diferencia_de_compra:SELECT",
           "diferencia_de_jornada_cerrada:SELECT", // 0152
+          "caja_fuerte:SELECT", // 0215
+          "movimiento_de_caja_fuerte:SELECT", // 0215
           "punto_de_venta_externo:SELECT", // 0154
           "numero_inicial_de_punto_externo:SELECT", // 0154
           "concepto_de_venta_cargada:SELECT", // 0154
@@ -694,10 +698,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "habitacion_armado:SELECT", // 0175
           "reserva:SELECT", // 0176
           "contador_de_reserva:SELECT", // 0176
-          "contador_de_presupuesto:SELECT", // 0216
-          "presupuesto:SELECT", // 0216
-          "presupuesto_renglon:SELECT", // 0216
-          "presupuesto_seccion:SELECT", // 0216
+          "contador_de_presupuesto:SELECT", // 0218
+          "presupuesto:SELECT", // 0218
+          "presupuesto_renglon:SELECT", // 0218
+          "presupuesto_seccion:SELECT", // 0218
           "figura_de_salon:SELECT", // 0171
           "figura_celda:SELECT", // 0171
           "version_de_conjunto:SELECT", // 0181
@@ -1029,7 +1033,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["orden", "activa"].map((c) => `pedernal_app:armado_cama.${c}`),
           ...["activa"].map((c) => `pedernal_app:habitacion_armado.${c}`),
           ...["ultimo"].map((c) => `pedernal_app:contador_de_reserva.${c}`),
-          // 0216: presupuestos (contador y encabezado; secciones y renglones son solo inserción)
+          // 0218: presupuestos (contador y encabezado; secciones y renglones son solo inserción)
           "pedernal_app:contador_de_presupuesto.ultimo",
           "pedernal_app:presupuesto.anulado_en",
           "pedernal_app:presupuesto.anulado_por",
@@ -2256,7 +2260,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_app")).toEqual(
         [
           ...auditoriaDeEmpresa,
-          // 0216: presupuestos
+          // 0218: presupuestos
           "contador_de_presupuesto.empresa_id",
           "contador_de_presupuesto.ultimo",
           "presupuesto.creado_por",
@@ -2419,6 +2423,23 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "clave",
             "huella",
           ].map((c) => `diferencia_de_jornada_cerrada.${c}`),
+          ...["empresa_id", "sucursal_id", "nombre"].map((c) => `caja_fuerte.${c}`), // 0215
+          ...[
+            "empresa_id",
+            "sucursal_id",
+            "caja_fuerte_id",
+            "clase",
+            "importe",
+            "contado",
+            "motivo",
+            "sesion_id",
+            "movimiento_caja_id",
+            "anula_a",
+            "clave",
+            "huella",
+            "registrado_por",
+            "registrado_en",
+          ].map((c) => `movimiento_de_caja_fuerte.${c}`),
           // 0154: venta sin emisión (la aplicación inserta por columna; `id`, las horas, la versión y la fecha de negocio los pone la base)
           ...[
             "id",

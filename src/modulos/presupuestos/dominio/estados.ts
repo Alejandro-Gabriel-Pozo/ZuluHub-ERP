@@ -1,7 +1,7 @@
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 
 /**
- * Los estados de un presupuesto y sus transiciones. La base los impone con un disparador (0216); acá están para que el caso de uso y la pantalla los sepan sin preguntarle, y una prueba compara las
+ * Los estados de un presupuesto y sus transiciones. La base los impone con un disparador (0218); acá están para que el caso de uso y la pantalla los sepan sin preguntarle, y una prueba compara las
  * dos listas. VENCIDO no es un estado: se deriva de la fecha (un presupuesto no cambia solo, sin un trabajo nocturno que pueda fallar).
  */
 export const ESTADOS_DE_PRESUPUESTO = [

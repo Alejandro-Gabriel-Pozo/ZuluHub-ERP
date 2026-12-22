@@ -607,7 +607,7 @@ describe.skipIf(base === null)(
             "utf8",
           );
           const tarifas = await readFile(join(CARPETA_DE_MIGRACIONES, "0191_tarifas.sql"), "utf8");
-          // Los presupuestos (0216) también apuntan a tarifas y tipos de habitación.
+          // Los presupuestos (0218) también apuntan a tarifas y tipos de habitación.
           await c.query(await revertirLosPresupuestos());
           await c.query(await revertirLosRenglones());
           await c.query(reversionDeTarifas);
