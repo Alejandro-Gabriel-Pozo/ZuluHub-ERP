@@ -11,6 +11,16 @@ const PUBLICAR = "apps/plataforma/pantallas/publicar-version.cliente.tsx";
 const NUEVO_PLAN = "apps/plataforma/pantallas/nuevo-plan.cliente.tsx";
 const POLITICA = "apps/plataforma/pantallas/politica-de-plan.cliente.tsx";
 const DOMINIOS = "apps/plataforma/pantallas/lista-de-dominios.cliente.tsx";
+const FILTROS = "apps/plataforma/pantallas/filtros-de-empresas.cliente.tsx";
+const ASPECTO = "apps/plataforma/pantallas/desplegables-de-aspecto.cliente.tsx";
+const SUBMARCA = "apps/plataforma/pantallas/editor-de-submarca.cliente.tsx";
+const COLOR = "apps/plataforma/pantallas/campo-de-color.cliente.tsx";
+const CONSULTA_DE_EMPRESAS =
+  "Pedernal-docs 11-especificaciones/plataforma-catalogo-de-errores-y-consultas.md §6, `listarEmpresas` (aceptado por DEC-PAN-127)";
+const BORRADOR_DE_MARCA =
+  "Pedernal-docs 11-especificaciones/plataforma-catalogo-de-errores-y-consultas.md §1.2, `guardarBorradorDeMarca` (aceptado por DEC-PAN-127)";
+const FICHA_DE_CONSULTA = "src/plataforma/dominio/soporte/consulta.ts";
+const FICHA_DE_MARCA = "src/modulos/marcas/dominio/definicion.ts";
 const FICHA_DE_DOMINIOS =
   "Pedernal-docs 11-especificaciones/dominio-propio-textos-y-fichas.md §2.1 (ficha «dominios», aceptada el 25/11/2026 por la delegación de la fila 174, DEC-0909)";
 const BRIEF_H14B =
@@ -193,5 +203,123 @@ export const DATOS_DE_PLATAFORMA = {
     ],
     consumidores: [DOMINIOS],
     ponerPor: ["dominios.retirar"],
+  },
+  "filtro-de-estado-de-empresas": {
+    ambito: "PLATAFORMA",
+    ficha: FICHA_DE_CONSULTA,
+    propositos: [
+      {
+        para: "Filtrar la lista de empresas por su estado efectivo.",
+        fuente: CONSULTA_DE_EMPRESAS,
+      },
+    ],
+    consumidores: [FILTROS],
+    ponerPor: ["empresas.ver"],
+  },
+  "filtro-de-submarca-de-empresas": {
+    ambito: "PLATAFORMA",
+    ficha: FICHA_DE_CONSULTA,
+    propositos: [
+      { para: "Filtrar la lista de empresas por submarca.", fuente: CONSULTA_DE_EMPRESAS },
+    ],
+    consumidores: [FILTROS],
+    ponerPor: ["empresas.ver"],
+  },
+  "filtro-de-plan-de-empresas": {
+    ambito: "PLATAFORMA",
+    ficha: FICHA_DE_CONSULTA,
+    propositos: [{ para: "Filtrar la lista de empresas por plan.", fuente: CONSULTA_DE_EMPRESAS }],
+    consumidores: [FILTROS],
+    ponerPor: ["empresas.ver"],
+  },
+  "busqueda-de-empresas": {
+    ambito: "PLATAFORMA",
+    ficha: FICHA_DE_CONSULTA,
+    propositos: [
+      {
+        para: "Buscar empresas por razón social, CUIT o nombre del cliente.",
+        fuente: CONSULTA_DE_EMPRESAS,
+      },
+    ],
+    consumidores: [FILTROS],
+    ponerPor: ["empresas.ver"],
+  },
+  "nombre-visible-de-submarca": {
+    ambito: "PLATAFORMA",
+    ficha: FICHA_DE_MARCA,
+    propositos: [
+      { para: "Nombre que ve el cliente en la submarca (borrador).", fuente: BORRADOR_DE_MARCA },
+    ],
+    consumidores: [SUBMARCA],
+    ponerPor: ["marcas.editar_borrador"],
+  },
+  "color-de-submarca": {
+    ambito: "PLATAFORMA",
+    ficha: FICHA_DE_MARCA,
+    propositos: [
+      { para: "Colores del tema de la submarca, `#rrggbb` (borrador).", fuente: BORRADOR_DE_MARCA },
+    ],
+    consumidores: [COLOR],
+    ponerPor: ["marcas.editar_borrador"],
+  },
+  "estilo-de-submarca": {
+    ambito: "PLATAFORMA",
+    ficha: FICHA_DE_MARCA,
+    propositos: [
+      {
+        para: "Estilo de la submarca, de una lista cerrada (borrador).",
+        fuente: BORRADOR_DE_MARCA,
+      },
+    ],
+    consumidores: [ASPECTO],
+    ponerPor: ["marcas.editar_borrador"],
+  },
+  "superficie-de-submarca": {
+    ambito: "PLATAFORMA",
+    ficha: FICHA_DE_MARCA,
+    propositos: [
+      {
+        para: "Superficie de la submarca, de una lista cerrada (borrador).",
+        fuente: BORRADOR_DE_MARCA,
+      },
+    ],
+    consumidores: [ASPECTO],
+    ponerPor: ["marcas.editar_borrador"],
+  },
+  "esquinas-de-submarca": {
+    ambito: "PLATAFORMA",
+    ficha: FICHA_DE_MARCA,
+    propositos: [
+      {
+        para: "Esquinas de la submarca, de una lista cerrada (borrador).",
+        fuente: BORRADOR_DE_MARCA,
+      },
+    ],
+    consumidores: [ASPECTO],
+    ponerPor: ["marcas.editar_borrador"],
+  },
+  "titulos-de-submarca": {
+    ambito: "PLATAFORMA",
+    ficha: FICHA_DE_MARCA,
+    propositos: [
+      {
+        para: "Tipografía de títulos de la submarca, de una lista cerrada (borrador).",
+        fuente: BORRADOR_DE_MARCA,
+      },
+    ],
+    consumidores: [ASPECTO],
+    ponerPor: ["marcas.editar_borrador"],
+  },
+  "ingreso-de-submarca": {
+    ambito: "PLATAFORMA",
+    ficha: FICHA_DE_MARCA,
+    propositos: [
+      {
+        para: "Pantalla de ingreso de la submarca, de una lista cerrada (borrador).",
+        fuente: BORRADOR_DE_MARCA,
+      },
+    ],
+    consumidores: [ASPECTO],
+    ponerPor: ["marcas.editar_borrador"],
   },
 } as const satisfies Readonly<Record<string, DatoDeConsola>>;

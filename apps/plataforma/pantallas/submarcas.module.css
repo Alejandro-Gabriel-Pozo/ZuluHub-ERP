@@ -69,23 +69,6 @@
   min-width: 0;
 }
 
-.muestra {
-  flex: none;
-  width: 3rem;
-  height: 3rem;
-  /* Baja la muestra hasta el campo, debajo de la etiqueta (una línea de texto y su separación). */
-  margin-top: calc(var(--tipo-interlineado) * 1rem + var(--espacio-1));
-  padding: var(--espacio-1);
-  border: var(--borde-grosor-fuerte) solid var(--color-borde);
-  border-radius: var(--radio-base);
-  background: var(--color-fondo);
-  cursor: pointer;
-}
-
-.muestra:disabled {
-  cursor: not-allowed;
-}
-
 .previa {
   display: flex;
   flex-direction: column;

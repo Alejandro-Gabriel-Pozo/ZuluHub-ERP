@@ -1,6 +1,7 @@
 "use client";
 
 import { Campo } from "../../web/ui/componentes/Campo";
+import { MuestraDeColor } from "../../web/ui/componentes/MuestraDeColor";
 import { esColorHex, normalizarColor } from "../logica/submarca";
 import propios from "./submarcas.module.css";
 
@@ -34,7 +35,7 @@ export function CampoDeColor({
         }}
       >
         <Campo
-          dato="pendiente"
+          dato="color-de-submarca"
           etiqueta={etiqueta}
           nombre={`color-${etiqueta}`}
           autoComplete="off"
@@ -46,15 +47,12 @@ export function CampoDeColor({
           deshabilitado={deshabilitado}
         />
       </div>
-      <input
-        type="color"
-        className={propios["muestra"]}
-        aria-label={`Elegir el color: ${etiqueta}`}
-        value={paraElSelector}
-        disabled={deshabilitado}
-        onChange={(evento) => {
-          alCambiar(evento.target.value.toLowerCase());
-        }}
+      <MuestraDeColor
+        dato="color-de-submarca"
+        etiqueta={`Elegir el color: ${etiqueta}`}
+        valor={paraElSelector}
+        deshabilitado={deshabilitado}
+        alCambiar={alCambiar}
       />
     </div>
   );
