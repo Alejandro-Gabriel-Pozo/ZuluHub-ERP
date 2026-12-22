@@ -18,6 +18,7 @@ const PRODUCTO = {
   nombre: "Harina",
   unidadBase: "GRAMO",
   clase: "MATERIA_PRIMA",
+  alicuota: "10.5",
   presentaciones: [{ id: "p1", nombre: "Bolsa", cantidad: "25000.0000", dePesoVariable: false }],
 };
 

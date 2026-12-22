@@ -15,6 +15,7 @@ import { irAPorDefecto } from "../nueva/apoyo-de-nueva-compra";
 import {
   FACTURA_VACIA,
   facturaParaCotizar,
+  sinLinea,
   type FacturaCotizada,
   type FacturaEscrita,
 } from "../nueva/modelo-de-factura";
@@ -211,6 +212,7 @@ export function FormularioDeReemplazar({
               deshabilitado={!editable}
               alTocar={() => {
                 setAgregados(agregados.filter((x) => x.id !== r.id));
+                setFactura(sinLinea(factura, r.id));
                 editado();
               }}
             >

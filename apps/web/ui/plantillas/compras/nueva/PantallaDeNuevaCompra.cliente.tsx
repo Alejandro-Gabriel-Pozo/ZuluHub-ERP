@@ -27,7 +27,7 @@ import {
   FACTURA_VACIA,
   facturaParaCotizar,
   facturaParaElServidor,
-  type FacturaEscrita,
+  sinLinea,
 } from "./modelo-de-factura";
 import type { PropsDePantallaDeNuevaCompra } from "./props-de-nueva-compra";
 import { irAPorDefecto, sinCotizarFactura } from "./apoyo-de-nueva-compra";
@@ -67,8 +67,7 @@ export function PantallaDeNuevaCompra({
   esperaDeLaLecturaMs,
 }: PropsDePantallaDeNuevaCompra) {
   const recepcion = modo === "RECEPCION";
-  // «Recibir» nunca lleva factura: se carga aparte y se concilia.
-  const conFactura = conFacturaPedida && !recepcion;
+  const conFactura = conFacturaPedida && !recepcion; // «Recibir» nunca lleva factura: se carga aparte.
   const deLaOrden = contraOrden?.proveedor ?? null;
   const [proveedor, setProveedor] = useState(deLaOrden);
   const [consultaDeProveedor, setConsultaDeProveedor] = useState(deLaOrden?.nombre ?? "");
@@ -79,7 +78,7 @@ export function PantallaDeNuevaCompra({
   );
   const { remito, escribir, escribirLaFecha, aMedias } = useRemitoEscrito(hoy);
   const [depositoId, setDepositoId] = useState("");
-  const [factura, setFactura] = useState<FacturaEscrita>(FACTURA_VACIA);
+  const [factura, setFactura] = useState(FACTURA_VACIA);
   const { envio, comprar, inesperado } = useEnvioDeLaCompra({
     accion: registrar,
     diccionario: {},
@@ -231,6 +230,7 @@ export function PantallaDeNuevaCompra({
           }}
           alQuitar={() => {
             setRenglones(renglones.filter((r) => r.id !== renglon.id));
+            setFactura(sinLinea(factura, renglon.id));
             editado();
           }}
           textos={textos}

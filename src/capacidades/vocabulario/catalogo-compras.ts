@@ -26,7 +26,7 @@ export const TEXTOS_DE_COMPRAS = {
         nombre: "textosDeOrdenes",
       },
     ],
-    fuente: { decision: "DEC-COM-211" },
+    fuente: { decision: "DEC-COM-214" },
   },
   // compra.html, «Textos aprobados» (09/11/2026), filas «Lista» y «Nueva compra» (D175: «Recibida sin facturar» y «Comprar y recibir» son de la decisión 35)
   "compras.compra.compras": { porDefecto: "Compras" },

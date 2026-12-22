@@ -557,6 +557,8 @@ describe("el repositorio real", () => {
         .map((g) => g.id)
         .sort(),
     ).toEqual([
+      // El libro de la caja fuerte (E1a, 22/12/2026): saldo, signo y piso de cero; dinero puro, 100 %.
+      "caja-caja-fuerte",
       // El reparto del precio de un combo entre sus platos (E8 §3.2, 14/12/2026): cálculo puro de dinero sobre `prorratear`.
       "catalogo-combos-reparto-del-precio",
       // T1b (14/12/2026): el reparto de la cobranza a cuenta del cliente entre sus deudas y el saldo a favor; cálculo puro de dinero, 100 %.

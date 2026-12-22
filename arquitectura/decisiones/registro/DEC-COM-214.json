@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-214",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Los buscadores de producto y proveedor de la compra abren la lista con el campo vacío y dicen «Escribí para ver más» si hay más de 50.",
+  "que_cambia": "Los 5 buscadores (producto en nueva compra, cargar factura, orden y reemplazo; proveedor en nueva compra). Sin subir el tope.",
+  "donde": "Dueño 22/12, hoja 4: «3. A» y «4. A»: «Si los dos buscadores funcionan distinto, el que carga la compra se confunde»"
+}
