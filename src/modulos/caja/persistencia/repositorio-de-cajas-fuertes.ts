@@ -83,7 +83,7 @@ export interface RepositorioDeCajasFuertes {
   historial(
     empresa: EmpresaId,
     cajaFuerteId: string,
-    antesDe: Readonly<{ registradoEn: Date; id: string }> | null,
+    antesDe: Readonly<{ registradoEn: string; id: string }> | null,
     limite: number,
   ): Promise<MovimientoDelHistorial[]>;
 }
@@ -96,6 +96,8 @@ export type MovimientoDelHistorial = Readonly<{
   contado: Importe | null;
   motivo: string | null;
   registradoEn: Date;
+  /** La misma hora con los microsegundos de la base (UTC, `...T10:00:00.000001Z`): es la que sirve de cursor; `Date` solo guarda milisegundos. */
+  registradoEnExacto: string;
   registradoPor: string;
   /** Ya tiene su anulación. */
   anulado: boolean;
@@ -259,11 +261,13 @@ export function crearRepositorioDeCajasFuertes(db: Kysely<CajaDb>): RepositorioD
         contado: string | null;
         motivo: string | null;
         registrado_en: Date;
+        registrado_en_exacto: string;
         registrado_por: string;
         anulado: boolean;
         sesion_abierta: boolean;
       }>`
         SELECT t.id, t.clase, t.importe::text AS importe, t.saldo::numeric(18,2)::text AS saldo, t.contado::text AS contado, t.motivo, t.registrado_en, t.registrado_por,
+               to_char(t.registrado_en AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS registrado_en_exacto,
                EXISTS (SELECT 1 FROM movimiento_de_caja_fuerte a WHERE a.empresa_id = ${empresa} AND a.anula_a = t.id) AS anulado,
                EXISTS (SELECT 1 FROM sesion_caja s WHERE s.empresa_id = ${empresa} AND s.id = t.sesion_id AND s.estado = 'ABIERTA') AS sesion_abierta
           FROM (SELECT m.*, sum(m.importe) OVER (ORDER BY m.registrado_en, m.id) AS saldo
@@ -280,6 +284,7 @@ export function crearRepositorioDeCajasFuertes(db: Kysely<CajaDb>): RepositorioD
         contado: f.contado === null ? null : importeDesdeTexto(ARS, f.contado),
         motivo: f.motivo,
         registradoEn: f.registrado_en,
+        registradoEnExacto: f.registrado_en_exacto,
         registradoPor: f.registrado_por,
         anulado: f.anulado,
         sesionAbierta: f.sesion_abierta,
