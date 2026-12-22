@@ -16,6 +16,7 @@ import {
   type MundoDeReservas,
   type TxDeReservasDePrueba,
 } from "./reservas-apoyo";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 import { crearParte } from "./reservas-estadia-cliente-apoyo";
 import { nombreUnico } from "./unicos";
 
@@ -419,6 +420,36 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
         ["100.00", false, false],
       ]);
       expect((await cuentaDe(e.id)).saldo).toBe("170.00");
+    });
+
+    it("ponerla en cero baja el saldo: pide cortesía Y ajustar precio; la cortesía delegada sola alcanza solo si la noche no está en la cuenta", async () => {
+      const conRol = (acciones: readonly string[]) =>
+        personaConRolPropio(dueno, {
+          empresa: m.empresa,
+          sucursal: m.sucursal,
+          acciones,
+          ahora: ahoraDeLaCorrida(),
+        });
+      const soloCortesia = await conRol(["estadias.dar_cortesia"]);
+      const losDos = await conRol(["estadias.dar_cortesia", "estadias.ajustar_precio"]);
+      const e = await pasada();
+      const aCero = (renglon: number) => ({
+        id: id(),
+        estadiaId: e.id,
+        cambios: [
+          {
+            renglonId: e.renglones[renglon] as string,
+            importe: "0",
+            motivoDeCortesia: "Atención",
+          },
+        ],
+        motivo: "Compensación",
+      });
+      expect(error(await casos.ajustarPrecio(soloCortesia, aCero(0)))).toBe("SIN_PERMISO");
+      expect((await cuentaDe(e.id)).saldo).toBe("200.00");
+      valor(await casos.ajustarPrecio(soloCortesia, aCero(2)));
+      valor(await casos.ajustarPrecio(losDos, aCero(0)));
+      expect((await cuentaDe(e.id)).saldo).toBe("100.00");
     });
 
     it("quitarla deja el contraasiento y el saldo baja", async () => {

@@ -226,7 +226,7 @@ const idsValidos = (ids: readonly unknown[]): boolean =>
   new Set(ids).size === ids.length;
 
 /**
- * Cambiar el importe de renglones pactados (guard `estadias.ajustar_precio`; poner una noche en cero es una cortesía y exige `estadias.dar_cortesia`, no el anterior), con motivo: cada uno se anula y se carga de nuevo a mano, todo o nada. Sirve en una estadía abierta o finalizada.
+ * Cambiar el importe de renglones pactados (guard `estadias.ajustar_precio`; poner una noche en cero es una cortesía y exige `estadias.dar_cortesia`, no el anterior; si la noche ya está en la cuenta, los dos), con motivo: cada uno se anula y se carga de nuevo a mano, todo o nada. Sirve en una estadía abierta o finalizada.
  * Repetición: la misma clave y el mismo pedido no escriben. Concurrencia: la estadía se toma `FOR UPDATE` y el renglón que se cambia tiene que seguir vigente (su id hace de versión:
  * quien llega segundo recibe `VERSION_DESACTUALIZADA`).
  */
@@ -294,6 +294,16 @@ export function armarAjustarPrecio(dependencias: DependenciasDeReservas) {
             cambios.map((c) => c.renglonId),
           );
           if (!viejos.ok) return viejos;
+          // En una noche que ya está en la cuenta, la cortesía además baja el saldo: eso pide el permiso de ajustar (DEC-RES-064), aunque la cortesía esté delegada sola.
+          if (!conPrecio && viejos.valor.some((r) => r.liquidacionId !== null)) {
+            const puede = await exigirElPermiso(
+              tx,
+              contexto,
+              dependencias.reglas,
+              "estadias.ajustar_precio",
+            );
+            if (!puede.ok) return puede;
+          }
           return reemplazarEnTx(tx, contexto, previo.valor.persona, {
             clave: entrada.id,
             huella,
@@ -333,9 +343,7 @@ export type EntradaDeQuitarRenglones = Readonly<{
   motivo: string;
 }>;
 
-/**
- * Quitar renglones pactados (guard `estadias.ajustar_precio`), con motivo: quedan anulados y la noche vuelve a no tener precio. Misma repetición y concurrencia que ajustar.
- */
+/** Quitar renglones pactados (guard `estadias.ajustar_precio`), con motivo: quedan anulados y la noche vuelve a no tener precio. Misma repetición y concurrencia que ajustar. */
 export function armarQuitarRenglones(dependencias: DependenciasDeReservas) {
   return async function quitarRenglones(
     contexto: ContextoOperativo,
