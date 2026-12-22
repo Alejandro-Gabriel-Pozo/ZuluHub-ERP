@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-069",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Un concepto sin precio deja la noche sin tarifa; si no se cobra en un tipo, se carga 0.",
+  "que_cambia": "Cotizar y pactar salen sin tarifa si falta un precio de cualquier concepto de la tarifa; un cero es «sin cargo». Solo cálculo, sin migración.",
+  "donde": "Dueño 22/12/2026, en el chat de Padre (canal: Padre): «sí, la regla de cargar 0 me sirve»."
+}

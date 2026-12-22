@@ -11,10 +11,12 @@ import {
   cotizar as cotizarConLaTarifa,
   type Cotizacion,
   type NocheSinValor,
+  type ConceptoVigente,
   type ReglaVigente,
   type ValorVigente,
 } from "../dominio/cotizar";
 import type {
+  Concepto,
   Feriado,
   Periodo,
   ReglaCargada,
@@ -34,6 +36,8 @@ const FOTO = { aislamiento: "serializable", soloLectura: true } as const;
 export type FichaDeTarifa = Readonly<{
   tarifa: Tarifa;
   periodos: readonly Periodo[];
+  /** Los conceptos vigentes: qué cobra la tarifa y cómo. */
+  conceptos: readonly Concepto[];
   valores: readonly ValorCargado[];
   reglas: readonly ReglaCargada[];
 }>;
@@ -46,6 +50,8 @@ export type EntradaDeCotizar = Readonly<{
   salida: string;
   adultos: number;
   menores: number;
+  /** Cómo se prepara la habitación; ausente o `null` = sin especificar. */
+  armadoId?: string | null | undefined;
 }>;
 
 /** La cotización: las noches con su precio, o las noches que no tienen precio y por qué (no es un error de la lectura: la tarifa está incompleta para ese pedido). */
@@ -107,6 +113,7 @@ async function fichaDe(
   return {
     tarifa,
     periodos: await tx.tarifas.periodosDe(empresaId, tarifa.id, false),
+    conceptos: await tx.tarifas.conceptosVigentes(empresaId, tarifa.id),
     valores: (await tx.tarifas.valoresVigentes(empresaId, tarifa.id)).filter(
       (v) => v.importe !== null,
     ),
@@ -139,6 +146,7 @@ export async function cotizarEnTx(
       pausada: ficha.tarifa.estado === "PAUSADA",
       redondeo: ficha.tarifa.redondeo,
       periodos: ficha.periodos.filter((p) => p.vigente),
+      conceptos: ficha.conceptos.map((c): ConceptoVigente => c),
       // Los retirados ya no llegan (`fichaDe` los quita): acá el importe y el tipo nunca son nulos.
       valores: ficha.valores.map((v): ValorVigente => ({ ...v, importe: v.importe as string })),
       reglas: ficha.reglas.map((r): ReglaVigente => ({
@@ -153,6 +161,7 @@ export async function cotizarEnTx(
       salida: entrada.salida,
       adultos: entrada.adultos,
       menores: entrada.menores,
+      armadoId: entrada.armadoId ?? null,
       feriados: feriados.map((f) => f.fecha),
     },
   );
