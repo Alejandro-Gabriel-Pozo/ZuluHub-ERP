@@ -79,6 +79,10 @@ export type ErrorDeVentaSinEmision =
   | "COBRO_YA_VINCULADO"
   | "COBRO_DE_OTRA_SUCURSAL"
   | "COBRO_ANULADO"
+  /** 0221: el ingreso del cobro está asentado en la cuenta de un cliente (cobranza a cuenta o seña). */
+  | "COBRO_DE_CUENTA_CORRIENTE"
+  /** 0221: el ingreso o la cobranza del cobro tiene plata devuelta. */
+  | "COBRO_DEVUELTO"
   | "COBRO_EXCEDIDO"
   | "COMPROBANTE_NO_VIGENTE"
   | "VINCULO_NO_ENCONTRADO"

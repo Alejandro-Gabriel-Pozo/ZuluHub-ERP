@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-058",
+  "fecha": "2026-12-22",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Un cobro no se vincula a una factura externa si su ingreso está asentado en la cuenta de un cliente o si su origen tiene una devolución no anulada, aunque sea parcial.",
+  "que_cambia": "Una deuda de cuenta corriente con factura externa queda «Falta cobrar» y una seña asentada no se ata a ella. SUPUESTO: lo parcialmente devuelto tampoco se vincula. Revertir: la reversión de 0221.",
+  "donde": "Padre, 22/12/2026, cierre por error de dinero; la pregunta sobre su costo va al dueño. migraciones/0221_vinculo_de_cobros_sin_doble_aplicacion.sql"
+}

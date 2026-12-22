@@ -22,6 +22,7 @@ const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 120_000 });
 
 const BLOQUEADA = { ok: false, error: "COBRO_CON_FACTURA_VINCULADA" };
+const DEVUELTO = { ok: false, error: "COBRO_DEVUELTO" };
 const esperar = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 describe.skipIf(base === null)(
@@ -140,6 +141,24 @@ describe.skipIf(base === null)(
         ),
       });
 
+    /** Un vínculo escrito por el dueño de la base sin disparadores: como uno que ya existía antes de la regla de 0221. */
+    const vincularSinReglas = async (
+      w: MundoConFactura,
+      comprobanteId: string,
+      cobroId: string,
+      cubierto: string,
+    ) => {
+      await dueno.query("set session_replication_role = replica");
+      try {
+        await dueno.query(
+          "insert into vinculo_de_cobro_de_venta_cargada (empresa_id, comprobante_id, cobro_id, importe_cubierto, vinculado_por) values ($1, $2, $3, $4, $5)",
+          [w.m.empresa, comprobanteId, cobroId, cubierto, w.m.persona],
+        );
+      } finally {
+        await dueno.query("set session_replication_role = origin");
+      }
+    };
+
     for (const camino of ["devolverDinero", "devolverElResto"] as const) {
       const pedir = (w: MundoConFactura, cobranzaId: string, clave = claveNueva()) =>
         camino === "devolverDinero"
@@ -167,7 +186,9 @@ describe.skipIf(base === null)(
         const clave = claveNueva();
         expect((await pedir(w, c.id, clave)).ok).toBe(true);
         const comp = await apoyo.comprobante(w);
-        valorDe(await apoyo.vincular(w, comp.id, c.cobros[0] as string, "600.00"));
+        // Desde 0221 un cobro devuelto ya no se vincula; el vínculo se escribe como uno ANTERIOR a esa regla (sin los disparadores), que es el que la repetición no tiene que mirar.
+        expect(await apoyo.vincular(w, comp.id, c.cobros[0] as string, "600.00")).toEqual(DEVUELTO);
+        await vincularSinReglas(w, comp.id, c.cobros[0] as string, "600.00");
         const antes = await foto(w);
         const repetida = await pedir(w, c.id, clave);
         if (camino === "devolverDinero") {
@@ -215,7 +236,7 @@ describe.skipIf(base === null)(
       expect(await egresosDeDevolucion(w)).toBe(0);
     });
 
-    it("CARRERA LIBRE: devolver y vincular a la vez, en los dos órdenes: terminan los dos, sin deadlock, y el vínculo queda", async () => {
+    it("CARRERA LIBRE: devolver y vincular a la vez, en los dos órdenes: sin deadlock y queda UNA de las dos (0221)", async () => {
       for (const devuelvePrimero of [true, false]) {
         for (let vuelta = 0; vuelta < 3; vuelta++) {
           const w = await apoyo.mundo();
@@ -234,14 +255,16 @@ describe.skipIf(base === null)(
             pd = pedirDevolver();
           }
           const [rd, rv] = await Promise.all([pd, pv]);
-          // Vincular nunca se bloquea por una devolución; devolver sale hecho (si corrió antes del vínculo) o bloqueado (si lo vio).
-          expect(rv.ok, JSON.stringify(rv)).toBe(true);
-          expect(await apoyo.vigentes(c.cobros[0] as string)).toBe(1);
+          // O se devolvió (y el vínculo se niega) o se vinculó (y la devolución se niega): nunca las dos.
           if (rd.ok) {
+            expect(rv).toEqual(DEVUELTO);
             expect(await egresosDeDevolucion(w)).toBe(2);
+            expect(await apoyo.vigentes(c.cobros[0] as string)).toBe(0);
           } else {
             expect(rd).toEqual(BLOQUEADA);
+            expect(rv.ok, JSON.stringify(rv)).toBe(true);
             expect(await egresosDeDevolucion(w)).toBe(0);
+            expect(await apoyo.vigentes(c.cobros[0] as string)).toBe(1);
           }
         }
       }

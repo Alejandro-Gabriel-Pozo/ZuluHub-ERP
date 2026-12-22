@@ -304,6 +304,8 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
           LEFT JOIN punto_de_venta_externo pv ON pv.empresa_id = cv.empresa_id AND pv.id = cv.punto_de_venta_externo_id
          WHERE co.empresa_id = ${empresa} ${delAlcance(sql.ref("ca.sucursal_id"), alcance)}
            AND NOT EXISTS (SELECT 1 FROM movimiento_caja a WHERE a.empresa_id = m.empresa_id AND a.anula_a = m.id)
+           -- 0221: la plata ya usada en la cuenta de un cliente o devuelta no se ofrece (lo ya vinculado se sigue mostrando).
+           AND (v.id IS NOT NULL OR ventas_cargadas_cobro_aplicado_en_otro_lado(co.empresa_id, co.movimiento_id) IS NULL)
            ${filtro.sucursalId === undefined ? sql`` : sql`AND ca.sucursal_id = ${filtro.sucursalId}::uuid`}
            ${filtro.desde === undefined ? sql`` : sql`AND s.fecha_negocio >= ${filtro.desde}::date`}
            ${filtro.hasta === undefined ? sql`` : sql`AND s.fecha_negocio <= ${filtro.hasta}::date`}
