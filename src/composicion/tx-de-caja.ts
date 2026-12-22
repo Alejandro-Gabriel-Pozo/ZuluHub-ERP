@@ -5,6 +5,7 @@ import { CATALOGO_DE_PERILLAS } from "../capacidades/planes/perillas";
 import {
   crearRepositorioDeArqueos,
   crearRepositorioDeCajas,
+  crearRepositorioDeCajasFuertes,
   crearRepositorioDeCobros,
   crearRepositorioDeCobrosDeLaJornada,
   crearRepositorioDeCorrecciones,
@@ -22,6 +23,7 @@ import {
   type CajaDb,
   type RepositorioDeArqueos,
   type RepositorioDeCajas,
+  type RepositorioDeCajasFuertes,
   type RepositorioDeCobros,
   type RepositorioDeCobrosDeLaJornada,
   type RepositorioDeCorrecciones,
@@ -66,6 +68,8 @@ import type { LecturaDeDerechosDeUso } from "../puertos/derechos-de-uso";
 export type PiezasDeCajaEnTx = Readonly<{
   /** Caja (E3): las cajas, los medios de pago y las cuentas de cobro de la empresa. */
   cajas: RepositorioDeCajas;
+  /** La caja fuerte (0215). */
+  cajasFuertes: RepositorioDeCajasFuertes;
   mediosDePago: RepositorioDeMediosDePago;
   cuentasDeCobro: RepositorioDeCuentasDeCobro;
   /** Las sesiones de caja, sus movimientos (solo inserción) y el arqueo que nace al cerrar. */
@@ -167,6 +171,7 @@ export function armarPiezasDeCajaEnTx(
 ): PiezasDeCajaEnTx {
   return {
     cajas: crearRepositorioDeCajas(db.withTables<CajaDb>()),
+    cajasFuertes: crearRepositorioDeCajasFuertes(db.withTables<CajaDb>()),
     mediosDePago: crearRepositorioDeMediosDePago(db.withTables<CajaDb>()),
     cuentasDeCobro: crearRepositorioDeCuentasDeCobro(db.withTables<CajaDb>()),
     sesiones: crearRepositorioDeSesiones(db.withTables<CajaDb>()),

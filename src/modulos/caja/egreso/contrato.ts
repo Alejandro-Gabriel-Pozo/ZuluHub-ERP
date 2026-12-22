@@ -17,7 +17,7 @@ import type { TipoDeMedio } from "../estados";
  * invariantes y su aislamiento por empresa. Nunca se expone al cliente. Como el cobro, solo corre en una transacción serializable.
  */
 export type OrigenDeEgreso = Readonly<{
-  tipo: "PAGO_A_PROVEEDOR" | "SALIDA_DE_DINERO";
+  tipo: "PAGO_A_PROVEEDOR" | "SALIDA_DE_DINERO" | "CAJA_FUERTE";
   id: string;
 }>;
 
@@ -76,9 +76,12 @@ export type ErrorAlAnularEgreso = ErrorDeAnulacion | "SIN_PERMISO";
 
 /**
  * El espejo de entrada del egreso (PR-CAJ-5): una plata que ENTRA a la caja abierta desde otro módulo, en la transacción de quien llama y sin autorizar (el permiso es el de la acción de
- * compras). Hoy un solo origen: el reintegro del proveedor en efectivo. El tipo es propio: no se mezcla con `OrigenDeEgreso`.
+ * compras). Orígenes: el reintegro del proveedor en efectivo y lo sacado de la caja fuerte. El tipo es propio: no se mezcla con `OrigenDeEgreso`.
  */
-export type OrigenDeIngreso = Readonly<{ tipo: "REINTEGRO_DE_PROVEEDOR"; id: string }>;
+export type OrigenDeIngreso = Readonly<{
+  tipo: "REINTEGRO_DE_PROVEEDOR" | "CAJA_FUERTE";
+  id: string;
+}>;
 
 export type EntradaDeIngresoPorOrigen = Readonly<{
   cajaId: string;

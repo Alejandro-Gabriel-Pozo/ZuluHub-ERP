@@ -21,6 +21,7 @@ import {
   armarElPedidoDeDevolucion,
   existenciaParaMostrar,
   opcionesDeCompraDelProducto,
+  productosQueSeOfrecen,
   REMITO_VACIO,
   type CantidadesEscritas,
   type ComprasParaDevolverParaLaPantalla,
@@ -104,6 +105,8 @@ export function PantallaDeDevolver({
   // Con un solo depósito de cuarentena o rechazo no se pregunta: sale de ahí.
   const depositoId = hoja.depositos.length === 1 ? (hoja.depositos[0]?.id ?? "") : depositoElegido;
   const deposito = hoja.depositos.find((d) => d.id === depositoId) ?? null;
+  const productos =
+    deposito === null ? [] : productosQueSeOfrecen(deposito.productos, compras.dato);
   const pedido = armarElPedidoDeDevolucion(
     hoja,
     { proveedorId: proveedor?.id ?? "", depositoId, motivoId },
@@ -191,10 +194,10 @@ export function PantallaDeDevolver({
         deshabilitado={!editable}
       />
 
-      {deposito === null || deposito.productos.length === 0 ? (
+      {productos.length === 0 ? (
         <Texto>{textos.sinResultados}</Texto>
       ) : (
-        deposito.productos.map((p) => (
+        productos.map((p) => (
           <section key={p.productoId} className={estilos["tarjeta"]}>
             <h2 className={estilos["producto"]}>{p.nombre}</h2>
             <span className={estilos["suave"]}>

@@ -33,6 +33,7 @@ const ficha = (cambios: Record<string, unknown> = {}): FichaDeCompraParaLaPantal
   recepcionId: ID,
   numero: 5,
   proveedor: "Carnes del Sur",
+  proveedorTieneCuit: true,
   fechaNegocio: "2026-10-31",
   estado: "RECIBIDA_SIN_FACTURAR",
   remito: null,
@@ -53,6 +54,7 @@ const TODO = {
   anularPago: true,
   verNotas: false,
   cambiarElComprobante: false,
+  cargarFactura: false,
 };
 
 describe("la ficha de una compra con «Corregir» y «Anular»", () => {
@@ -66,6 +68,7 @@ describe("la ficha de una compra con «Corregir» y «Anular»", () => {
         anularPago: false,
         verNotas: false,
         cambiarElComprobante: false,
+        cargarFactura: false,
       }),
     ]) {
       expect(f.anular).toBe(false);
@@ -89,6 +92,7 @@ describe("la ficha de una compra con «Corregir» y «Anular»", () => {
       anularPago: false,
       verNotas: false,
       cambiarElComprobante: false,
+      cargarFactura: false,
     });
     expect(soloAnula.anular).toBe(true);
     expect(soloAnula.lineas[0]?.corregir).toBeNull();
@@ -99,6 +103,7 @@ describe("la ficha de una compra con «Corregir» y «Anular»", () => {
       anularPago: false,
       verNotas: false,
       cambiarElComprobante: false,
+      cargarFactura: false,
     });
     expect(soloCorrige.anular).toBe(false);
     expect(soloCorrige.lineas[0]?.corregir).not.toBeNull();

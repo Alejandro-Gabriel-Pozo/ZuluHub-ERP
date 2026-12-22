@@ -97,7 +97,19 @@ describe("entradaDeCrearProducto", () => {
     }
   });
 
-  it.each(["MATERIA_PRIMA", "INSUMO", "ELABORADO"])(
+  it.each(["MATERIA_PRIMA", "INSUMO"])(
+    "%s no se vende: nombre de cocina y sección van vacíos aunque el pedido los traiga; la alícuota sí viaja (DEC-COM-209)",
+    (claseDeUso) => {
+      const e = entradaDeCrearProducto(leido({ ...COMPLETO, claseDeUso }));
+      expect([e.nombreDeCocina, e.alicuota, e.seccionDeCartaId]).toEqual([
+        null,
+        COMPLETO.alicuota,
+        null,
+      ]);
+    },
+  );
+
+  it.each(["ELABORADO"])(
     "%s no se vende: nombre de cocina, alícuota y sección van vacíos aunque el pedido los traiga",
     (claseDeUso) => {
       const e = entradaDeCrearProducto(leido({ ...COMPLETO, claseDeUso }));

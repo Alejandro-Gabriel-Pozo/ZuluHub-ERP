@@ -832,6 +832,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
     },
+    "compras.cargarLaFacturaDeLaCompra": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/cargar-factura"
+    },
     "compras.cerrarOrden": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla: «Cerrar con saldo» no se construyó en las pantallas de órdenes (DEC-COM-018); antes figuraba por error con la pantalla de producción.",
@@ -873,10 +877,8 @@
       "ruta": "web:/s/app/compras/nivel"
     },
     "compras.configurarDestinatarioDePedidos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Pedido de pago a Administración (17/12/2026): el servidor y su guarda están hechos; la pantalla de pedir el pago, ver los pedidos y anular es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
-      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/destinatario"
     },
     "compras.configurarTolerancias": {
       "estado": "SOLO_SERVIDOR",
@@ -942,10 +944,8 @@
       "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.destinatarioDePedidos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Pedido de pago a Administración (17/12/2026): la consulta está hecha; la pantalla de pedidos de pago es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
-      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/destinatario"
     },
     "compras.devolverAlProveedor": {
       "estado": "CON_PANTALLA",
@@ -1052,10 +1052,8 @@
       "vence": "2027-03-10"
     },
     "compras.listarRespuestasDePedidos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Respuestas por correo a un pedido de pago (tramo 4, 18/12/2026): sin pantalla hasta B2 y la pantalla de respuestas, con sus textos y ficha aceptados; el enviar pedidos sigue apagado hasta terminar el tramo 4.",
-      "tramo": "Pantalla de respuestas a pedidos de pago (ver las asignadas y las sin asignar), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/respuestas"
     },
     "compras.listarRecepcionesSeparadas": {
       "estado": "CON_PANTALLA",
@@ -1975,6 +1973,48 @@
     "portal.verPortalDeLaVidriera": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/portal"
+    },
+    "presupuestos.anularPresupuesto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.crearPresupuesto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.editarPresupuesto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.listarPresupuestos": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.reemplazarPresupuesto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.registrarRespuesta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.verPresupuesto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
     },
     "produccion.abrirOrden": {
       "estado": "CON_PANTALLA",
@@ -3089,6 +3129,42 @@
     "compras.comprasParaDevolver": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/devoluciones/nueva"
+    },
+    "caja.anularTraspasoDeCajaFuerte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
+    },
+    "caja.arrancarCajaFuerte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
+    },
+    "caja.contarCajaFuerte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
+    },
+    "caja.crearCajaFuerte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
+    },
+    "caja.listarCajasFuertes": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
+    },
+    "caja.traspasarCajaFuerte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
     }
   }
 }

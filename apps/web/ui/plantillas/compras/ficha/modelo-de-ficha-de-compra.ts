@@ -12,6 +12,7 @@ import {
   RUTA_DE_COMPRAS,
   rutaDeCorregirLaLinea,
   rutaDeCambiarElComprobante,
+  rutaDeCargarLaFacturaDeLaCompra,
   rutaDeLasNotas,
   rutaDelPago,
 } from "../rutas-de-compras";
@@ -34,6 +35,7 @@ export type FichaDeCompraParaLaPantalla = Readonly<{
   recepcionId: string;
   numero: number;
   proveedor: string | null;
+  proveedorTieneCuit: boolean;
   fechaNegocio: string;
   estado: "ANULADA" | "RECIBIDA_SIN_FACTURAR" | "RECIBIDA_Y_FACTURADA";
   remito: Readonly<{ puntoDeVenta: number; numero: number; fecha: string }> | null;
@@ -126,6 +128,8 @@ export type AccionesDeLaCompraParaLaPantalla = Readonly<{
   verNotas: boolean;
   /** Cambiar el comprobante de la compra: las tres acciones que pide el servidor (reemplazar, anular y registrar un comprobante). */
   cambiarElComprobante: boolean;
+  /** Cargar la factura de una compra recibida sin facturar (permiso de registrar comprobantes y empresa «con factura»). */
+  cargarFactura: boolean;
 }>;
 export const SIN_ACCIONES_DE_LA_COMPRA: AccionesDeLaCompraParaLaPantalla = {
   corregir: false,
@@ -134,6 +138,7 @@ export const SIN_ACCIONES_DE_LA_COMPRA: AccionesDeLaCompraParaLaPantalla = {
   anularPago: false,
   verNotas: false,
   cambiarElComprobante: false,
+  cargarFactura: false,
 };
 
 /** Un pago de la factura ya armado para mostrar: «Transferencia · 24/11/2026», su importe, quién y cuándo, y, si se anuló, «Anulado» con su motivo, quién y cuándo. */
@@ -183,6 +188,7 @@ export type FichaArmada = Readonly<{
   notas: Readonly<{ texto: string; href: string }> | null;
   /** «Cambiar el comprobante de la compra» se ofrece (permisos, compra con factura y no anulada); lleva a «Reemplazar el comprobante». */
   cambiarElComprobante: Readonly<{ texto: string; href: string }> | null;
+  cargarFactura: Readonly<{ texto: string; href: string }> | null;
   /** «Saldada por notas»: la factura de una compra no anulada, sin pago vigente, que las notas dejaron sin nada para pagar; `null` en cualquier otro caso. */
   saldadaPorNotas: string | null;
 }>;
@@ -348,6 +354,10 @@ export function armarLaFicha(
             texto: textos.cambiarElComprobante,
             href: rutaDeCambiarElComprobante(ficha.recepcionId),
           }
+        : null,
+    cargarFactura:
+      acciones.cargarFactura && ficha.estado === "RECIBIDA_SIN_FACTURAR"
+        ? { texto: textos.cargarFactura, href: rutaDeCargarLaFacturaDeLaCompra(ficha.recepcionId) }
         : null,
     saldadaPorNotas:
       ficha.factura !== null &&

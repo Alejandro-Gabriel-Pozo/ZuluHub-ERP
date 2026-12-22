@@ -58,8 +58,13 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "produccion"
       | "venta_sin_emision"
       | "reservas"
+      | "presupuestos"
     >();
     expectTypeOf<ClaveAccion>().toEqualTypeOf<
+      | "presupuestos.ver"
+      | "presupuestos.preparar"
+      | "presupuestos.registrar_respuesta"
+      | "presupuestos.anular"
       | "usuarios.invitar"
       | "usuarios.reenviar_invitacion"
       | "usuarios.apagar"
@@ -177,6 +182,9 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "devoluciones.registrar"
       | "devoluciones.registrar_sin_nota_de_credito"
       | "ingresos_de_dinero.registrar"
+      | "caja_fuerte.ver"
+      | "caja_fuerte.traspasar"
+      | "caja_fuerte.administrar"
       | "jornadas.ver"
       | "jornadas.iniciar_auditoria"
       | "jornadas.cancelar_auditoria"
@@ -394,6 +402,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       "produccion",
       "venta_sin_emision",
       "reservas",
+      "presupuestos",
     ]);
   });
 });

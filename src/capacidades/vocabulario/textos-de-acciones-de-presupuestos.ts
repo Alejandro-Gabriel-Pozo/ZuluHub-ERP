@@ -1,0 +1,12 @@
+import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
+
+const FUENTE = { decision: "DEC-VEN-117" } as const;
+const nombre = (porDefecto: string) => nombreDeAccionDeRol(porDefecto, undefined, FUENTE);
+
+/** Los nombres de los permisos de Presupuestos en la pantalla de roles (DEC-VEN-117, aceptados por el orquestador por delegación, fila 173). */
+export const TEXTOS_DE_ACCIONES_DE_PRESUPUESTOS = {
+  "roles.accion.presupuestos.ver": nombre("Ver presupuestos"),
+  "roles.accion.presupuestos.preparar": nombre("Preparar presupuestos"),
+  "roles.accion.presupuestos.registrar_respuesta": nombre("Registrar respuestas de presupuestos"),
+  "roles.accion.presupuestos.anular": nombre("Anular presupuestos"),
+} as const;
