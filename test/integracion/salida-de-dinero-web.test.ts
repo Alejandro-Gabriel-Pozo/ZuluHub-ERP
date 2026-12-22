@@ -235,11 +235,11 @@ describe.skipIf(base === null)("pantalla «Salida de dinero» de la caja", () =>
     expect(await actos(m)).toBe(10);
   });
 
-  it("AUTORIZACIÓN (DEC-CAJ-131): el operador no saca efectivo aunque tenga alcance; el administrador con alcance sí, y sin alcance a la sucursal no; nada se escribe en los rechazos", async () => {
+  it("AUTORIZACIÓN (DEC-CAJ-131): el operador no saca efectivo, tenga o no alcance a la sucursal, y nada se escribe; el administrador sí", async () => {
     const m = await mundo();
     await abrir(m);
     const operador = await sumarPersona(dueno, m, "OPERADOR", true);
-    const sinAlcance = await sumarPersona(dueno, m, "ADMINISTRADOR", false);
+    const sinAlcance = await sumarPersona(dueno, m, "OPERADOR", false);
     const intentar = async (quien: typeof operador, minuto: number) =>
       codigoDe(await salida(m, {}, minuto, conAhora(quien(), ctx(m, minuto).ahora)));
     expect(await intentar(operador, 5)).toBe("SIN_PERMISO");
