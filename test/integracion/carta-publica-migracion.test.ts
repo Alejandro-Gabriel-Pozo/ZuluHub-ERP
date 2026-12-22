@@ -24,6 +24,11 @@ const REVERSION = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0043_revertir_carta_publica.sql",
 );
+/** 0212 (las promociones en la carta) se revierte primero de todo: su tabla y sus políticas del rol público miran `carta_publica`. */
+const REVERSION_DE_LAS_PROMOCIONES = join(
+  import.meta.dirname,
+  "../../migraciones/reversiones/0212_revertir_conjunto_en_la_carta.sql",
+);
 /** 0077 (la identidad de la carta) se revierte antes que 0043: su tabla y sus columnas cuelgan de `carta_publica`. */
 const REVERSION_DE_LA_IDENTIDAD = join(
   import.meta.dirname,
@@ -497,6 +502,7 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
         await expect(correr()).rejects.toMatchObject({ code: "2BP01" });
         expect((await c.query("select to_regclass('carta_publica') as t")).rows[0]).toBeDefined();
         await c.query("begin");
+        await c.query(await readFile(REVERSION_DE_LAS_PROMOCIONES, "utf8"));
         // 0083 y 0078 (el portal) usan las funciones de 0077: se revierten antes (sin datos, no frenan).
         for (const archivo of REVERSIONES_DE_LA_DIRECCION_LA_PORTADA_Y_LAS_REDES)
           await c.query(await readFile(archivo, "utf8"));

@@ -8,6 +8,7 @@ import {
   armarPausarConjunto,
   armarReactivarConjunto,
 } from "./conjuntos";
+import { armarCambiarSaleEnLaCarta } from "./conjunto-en-la-carta";
 import type { DependenciasDeCatalogo } from "./contrato";
 import {
   armarCrearNodoDeClasificacion,
@@ -89,6 +90,7 @@ export function crearCasosDeUsoDeCatalogo(dependencias: DependenciasDeCatalogo) 
     guardarConjunto: armarGuardarConjunto(dependencias),
     pausarConjunto: armarPausarConjunto(dependencias),
     reactivarConjunto: armarReactivarConjunto(dependencias),
+    cambiarSaleEnLaCarta: armarCambiarSaleEnLaCarta(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 
