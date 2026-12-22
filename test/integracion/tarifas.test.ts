@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import type { Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import pg from "pg";
-import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import {
   crearAuditoriaDePostgres,
   type AuditoriaDb,
@@ -116,6 +116,11 @@ describe.skipIf(base === null)("tarifas: casos de uso y consultas", () => {
   let suplemento: string;
   let insumo: string;
   const fallos = { auditoria: false };
+  /** Algo que pasa ENTRE las lecturas de una consulta (después de leer los valores, antes de las reglas): una vez, o en cada intento con `siempre`. */
+  const entreLecturas: {
+    accion: ((db: Kysely<SinTablas>) => Promise<void>) | null;
+    siempre: boolean;
+  } = { accion: null, siempre: false };
 
   beforeAll(async () => {
     if (base === null) return;
@@ -124,6 +129,23 @@ describe.skipIf(base === null)("tarifas: casos de uso y consultas", () => {
     entornoDeReservas = crearEntornoDeReservas(propia.base, 4);
     entorno = crearEntornoDeTarifas(propia.base, (tx) => ({
       ...tx,
+      tarifas: {
+        ...tx.tarifas,
+        valoresVigentes: async (empresa, tarifaId) => {
+          const valores = await tx.tarifas.valoresVigentes(empresa, tarifaId);
+          const accion = entreLecturas.accion;
+          if (accion !== null) {
+            // Se apaga mientras corre: lo que la acción guarda también lee los valores.
+            entreLecturas.accion = null;
+            try {
+              await accion(tx.db);
+            } finally {
+              if (entreLecturas.siempre) entreLecturas.accion = accion;
+            }
+          }
+          return valores;
+        },
+      },
       auditoria: {
         registrar: (e) => {
           if (fallos.auditoria) return Promise.reject(new Error("falla de la auditoría"));
@@ -1002,6 +1024,110 @@ describe.skipIf(base === null)("tarifas: casos de uso y consultas", () => {
           [tarifa.id, m.persona],
         ),
       ).rejects.toMatchObject({ constraint: "concepto_persona_del_contexto" });
+    });
+  });
+
+  describe("la cotización y la ficha leen una sola foto de la base", () => {
+    afterEach(() => {
+      entreLecturas.accion = null;
+    });
+
+    /** Una tarifa con su precio base cargado y el pedido de cotizar la noche del sábado 2 de enero de 2027. */
+    const conPrecio = async () => {
+      const { tarifa, periodo, categoria } = await armado();
+      const t = valor(
+        await casos.cargarValores(m.ctx(), {
+          tarifaId: tarifa.id,
+          versionEsperada: tarifa.version,
+          valores: [filaDeValor(periodo.id, categoria)],
+        }),
+      ).tarifa;
+      const pedido = {
+        tarifaId: t.id,
+        categoriaId: categoria,
+        entrada: "2027-01-02",
+        salida: "2027-01-03",
+        adultos: 2,
+        menores: 0,
+      };
+      return { tarifa: t, periodo, categoria, pedido };
+    };
+    /** Otro guardado, confirmado: sube el precio a 90.000 y agrega un 10 % los sábados. */
+    const cambiarTodo = async (a: Awaited<ReturnType<typeof conPrecio>>) => {
+      const t = valor(
+        await casos.cargarValores(m.ctx(), {
+          tarifaId: a.tarifa.id,
+          versionEsperada: a.tarifa.version,
+          valores: [filaDeValor(a.periodo.id, a.categoria, { importe: "90000" })],
+        }),
+      ).tarifa;
+      valor(
+        await casos.cargarRegla(m.ctx(), {
+          id: id(),
+          tarifaId: t.id,
+          versionEsperada: t.version,
+          periodoId: a.periodo.id,
+          cuando: "DIA_DE_SEMANA",
+          diaDeSemana: 6,
+          productoId: alojamiento,
+          categoriaId: null,
+          clave: null,
+          adultos: null,
+          tipo: "PORCENTAJE",
+          valor: "10",
+        }),
+      );
+    };
+    const total = async (pedido: Awaited<ReturnType<typeof conPrecio>>["pedido"]) => {
+      const r = valor(await consultas.cotizar(m.ctx(), pedido));
+      return r.estado === "COTIZADA" ? r.cotizacion.total : r.estado;
+    };
+
+    it("un guardado entre dos lecturas de cotizar no se mezcla: sale entera con lo de antes", async () => {
+      const a = await conPrecio();
+      entreLecturas.accion = () => cambiarTodo(a);
+      // Con la regla nueva y el precio viejo daría 77.000, un precio que nunca existió.
+      expect(await total(a.pedido)).toBe("70000.00");
+      expect(await total(a.pedido)).toBe("99000.00");
+    });
+
+    it("un guardado entre dos lecturas de la ficha no se mezcla: la versión y los precios son del mismo momento", async () => {
+      const a = await conPrecio();
+      entreLecturas.accion = () => cambiarTodo(a);
+      const ficha = valor(await consultas.verTarifa(m.ctx(), { tarifaId: a.tarifa.id }));
+      expect(ficha.tarifa.version).toBe(a.tarifa.version);
+      expect(ficha.valores.map((v) => v.importe)).toEqual(["70000.00"]);
+      expect(ficha.reglas).toEqual([]);
+    });
+
+    it("dos cotizaciones a la vez no se interfieren", async () => {
+      const a = await conPrecio();
+      expect(await Promise.all([total(a.pedido), total(a.pedido)])).toEqual([
+        "70000.00",
+        "70000.00",
+      ]);
+    });
+
+    it("un aborto por serialización (40001) se reintenta y cotiza; si no cede, sale el error tipado y no la excepción", async () => {
+      const a = await conPrecio();
+      let intentos = 0;
+      // El 40001 lo levanta Postgres de verdad, adentro de la transacción de la lectura.
+      const abortar = async (db: Kysely<SinTablas>) => {
+        intentos += 1;
+        await sql`do $$ begin raise sqlstate '40001'; end $$`.execute(db);
+      };
+      entreLecturas.accion = abortar;
+      expect(await total(a.pedido)).toBe("70000.00");
+      expect(intentos).toBe(1);
+
+      intentos = 0;
+      entreLecturas.accion = abortar;
+      entreLecturas.siempre = true;
+      expect(error(await consultas.cotizar(m.ctx(), a.pedido))).toEqual({
+        tipo: "ConcurrenciaAgotada",
+      });
+      expect(intentos).toBeGreaterThan(1);
+      entreLecturas.siempre = false;
     });
   });
 

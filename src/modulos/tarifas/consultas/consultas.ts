@@ -26,6 +26,11 @@ import type {
 import { DECLARACIONES_DE_CONSULTAS_DE_TARIFAS as D } from "./declaraciones";
 
 const LECTURA = { aislamiento: "read committed", soloLectura: true } as const;
+/**
+ * Las lecturas que arman un PRECIO (cotizar y la ficha que la pantalla manda a guardar) hacen varias consultas y necesitan la misma foto de la base: en `read committed` cada consulta ve lo
+ * confirmado hasta ese momento, y un guardado en el medio mezclaría valores viejos con reglas o versión nuevas. Un aborto por serialización (40001) lo reintenta el adaptador.
+ */
+const FOTO = { aislamiento: "serializable", soloLectura: true } as const;
 
 /** Lo vigente de una tarifa: sus períodos (también los dados de baja, como historia) y el valor y la regla que rigen en cada combinación de los períodos vigentes. */
 export type FichaDeTarifa = Readonly<{
@@ -188,7 +193,7 @@ export function crearConsultasDeTarifas(dependencias: DependenciasDeTarifas) {
       entrada: Readonly<{ tarifaId: string }>,
     ): Promise<R<FichaDeTarifa>> => {
       if (!esId(entrada.tarifaId)) return err("IDENTIFICADOR_INVALIDO");
-      return dependencias.transacciones.ejecutar({ contexto, ...LECTURA }, async (tx) => {
+      return dependencias.transacciones.ejecutar({ contexto, ...FOTO }, async (tx) => {
         const previo = await entrar(tx, contexto, dependencias, null);
         if (!previo.ok) return previo;
         const tarifa = await tarifaVisible(tx, contexto, entrada.tarifaId);
@@ -203,7 +208,7 @@ export function crearConsultasDeTarifas(dependencias: DependenciasDeTarifas) {
       if (!esId(entrada.tarifaId) || !esId(entrada.categoriaId))
         return err("IDENTIFICADOR_INVALIDO");
       return dependencias.transacciones.ejecutar(
-        { contexto, ...LECTURA },
+        { contexto, ...FOTO },
         (tx): Promise<R<ResultadoDeCotizar>> =>
           cotizarEnTx(tx, contexto, dependencias.reglas, entrada),
       );
