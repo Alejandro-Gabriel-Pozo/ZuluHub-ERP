@@ -258,6 +258,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/precios"
     },
+    "catalogo.cambiarSaleEnLaCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/promociones/[id]"
+    },
     "catalogo.clasificarProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
@@ -485,6 +489,10 @@
     "catalogo.retirarCuentaDeImagen": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/carta-en-linea/cuentas-de-fotos"
+    },
+    "catalogo.saleEnLaCartaDeLasPromociones": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/promociones/[id]"
     },
     "catalogo.verCartaPublica": {
       "estado": "CON_PANTALLA",

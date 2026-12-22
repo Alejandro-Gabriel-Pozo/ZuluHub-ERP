@@ -68,7 +68,7 @@ export function armarCobrarACuenta<Tx extends TxDeCobranzaACuenta>(
                 DECLARACIONES_DE_COBRANZA_A_CUENTA.cobrarACuenta.accion,
               );
               if (!previo.ok) return previo;
-              return cobrarAlClienteEnTx(d, tx, contexto, previo.valor.persona, entrada);
+              return cobrarAlClienteEnTx(d, tx, contexto, previo.valor.persona, "A_DEUDA", entrada);
             },
           ),
         UNICAS_DE_LA_COBRANZA,

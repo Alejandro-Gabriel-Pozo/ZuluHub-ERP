@@ -1,6 +1,8 @@
+import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { sucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { TxDeConsultasDeCatalogo } from "../casos-de-uso/contrato";
@@ -8,6 +10,13 @@ import type { DependenciasDeConsultasDeCatalogo } from "../casos-de-uso/contrato
 import type { ErrorDeCatalogo } from "../casos-de-uso/errores";
 import { FORMA_DE_UUID } from "../persistencia/filas";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
+
+/** Lo que se sabe de «Sale en la carta» (0212) de una promoción en un local: si sale y en qué sección. Una promoción que nunca se prendió no figura. */
+export type SaleEnLaCartaDeUnaPromocion = Readonly<{
+  productoId: string;
+  sale: boolean;
+  seccionId: string;
+}>;
 
 type R<S> = Resultado<S, ErrorDeCatalogo | MotivoDeRechazo | ErrorDePersistencia>;
 
@@ -200,5 +209,34 @@ export function crearConsultasDePromociones(d: DependenciasDeConsultasDeCatalogo
           }),
         });
       }),
+
+    /**
+     * «Sale en la carta» de las promociones de UN local (0212): las que alguna vez se prendieron o apagaron en él. Es la lectura de la pantalla de editar; `productos.ver` y el local dentro
+     * del alcance de quien pide (una ajena, inexistente o cerrada falla cerrada: nunca «todas»). Lectura pura: no escribe ni audita.
+     */
+    saleEnLaCartaDeLasPromociones: (
+      contexto: ContextoOperativo,
+      entrada: Readonly<{ sucursalId: string }>,
+    ): Promise<R<readonly SaleEnLaCartaDeUnaPromocion[]>> =>
+      leer(
+        contexto,
+        DECLARACIONES_DE_CONSULTAS.saleEnLaCartaDeLasPromociones.accion,
+        async (tx) => {
+          if (!FORMA_DE_UUID.test(entrada.sucursalId)) return err("SUCURSAL_NO_ENCONTRADA");
+          const sucursal = sucursalId(entrada.sucursalId);
+          const dentro = exigirSucursal(
+            await tx.autorizacion.sucursalesDelActor(contexto),
+            sucursal,
+          );
+          if (!dentro.ok) return dentro;
+          const local = await tx.sucursales.obtener(contexto.empresaId, sucursal);
+          if (local === null) return err("SUCURSAL_NO_ENCONTRADA");
+          if (!local.activa) return err("SUCURSAL_INACTIVA");
+          const filas = await tx.conjuntosEnLaCarta.delLocal(contexto.empresaId, sucursal);
+          return ok(
+            filas.map((f) => ({ productoId: f.productoId, sale: f.sale, seccionId: f.seccionId })),
+          );
+        },
+      ),
   };
 }
