@@ -17,6 +17,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  6. **Proveedor y depósito son campos**: el caso de uso exige el proveedor y el depósito de donde sale; la captura no los muestra. La sucursal no es un campo: la pone el servidor.
  *  7. El remito de devolución es opcional (número y fecha, juntos): reutiliza los textos y el estilo de «Recibir» («Remito del proveedor», «Número», «Fecha del remito»); el servidor valida cada parte.
  *  8. Sin confirmación de existencia negativa: con el control en «Avisar» el servidor rechaza con el genérico (interfaz sobria: no se agrega un aviso por iniciativa propia).
+ *  9. **Sin recepción separada** (compras de un paso o con factura): la compra de origen es obligatoria en cada línea y solo se ofrecen los productos que vienen de alguna compra del proveedor (DEC-COM-209). Sin textos nuevos.
  */
 
 type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;
