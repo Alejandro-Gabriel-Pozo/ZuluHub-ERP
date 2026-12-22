@@ -71,13 +71,13 @@ export type ConteoArmado = Readonly<{
   contado: Importe;
   /** contado − saldo del sistema: cero si coincide. Con esto se asienta el ajuste. */
   diferencia: Importe;
-  motivo: string;
+  /** Lo que escribió la persona; `null` si coincidió y no escribió nada. */
+  motivo: string | null;
 }>;
 
 /**
- * El conteo de la fuerte (dueño, 22/12/2026, «si conteo de caja fuerte tambien se hace»): lo contado contra el saldo del sistema. Si el saldo que la pantalla mostró ya no es el de ahora, no se asienta nada
- * (`CAJA_FUERTE_SALDO_CAMBIO`: hay que volver a contar, porque quien contó pudo hacerlo antes o después del otro movimiento). Con diferencia el motivo es obligatorio; el motivo guardado SIEMPRE lleva lo contado y el
- * saldo del sistema, así que lo contado no se pierde.
+ * El conteo de la fuerte (DEC-CAJ-129): lo contado contra el saldo del sistema. Si el saldo que la pantalla mostró ya no es el de ahora, no se asienta nada (`CAJA_FUERTE_SALDO_CAMBIO`: hay que volver a contar,
+ * porque quien contó pudo hacerlo antes o después del otro movimiento). Con diferencia el motivo es obligatorio. Lo contado y la diferencia quedan en la fila: no se arma ningún texto.
  */
 export function decidirConteo(
   pedido: Readonly<{ contado: ImporteJson; saldoVisto: ImporteJson; motivo: string | null }>,
@@ -89,10 +89,11 @@ export function decidirConteo(
   if (!visto.ok) return visto;
   if (visto.valor.unidades !== saldo.unidades) return err("CAJA_FUERTE_SALDO_CAMBIO");
   const diferencia = restar(contado.valor, saldo);
-  const sinMotivo = pedido.motivo === null || pedido.motivo.trim() === "";
-  if (sinMotivo && diferencia.unidades !== 0n) return err("MOTIVO_INVALIDO");
-  const detalle = `Conteo: contado ${importeATexto(contado.valor)}, sistema ${importeATexto(saldo)}`;
-  const motivo = motivoObligatorio(sinMotivo ? detalle : `${pedido.motivo}. ${detalle}`);
+  if (pedido.motivo === null || pedido.motivo.trim() === "") {
+    if (diferencia.unidades !== 0n) return err("MOTIVO_INVALIDO");
+    return ok({ contado: contado.valor, diferencia, motivo: null });
+  }
+  const motivo = motivoObligatorio(pedido.motivo);
   if (!motivo.ok) return motivo;
   return ok({ contado: contado.valor, diferencia, motivo: motivo.valor });
 }

@@ -51,7 +51,7 @@ CREATE TABLE movimiento_de_caja_fuerte (
   moneda             char(3) NOT NULL DEFAULT 'ARS',
   contado            numeric(18,2),                -- solo CONTEO: lo que se contó (el saldo del sistema es `contado - importe`)
   fecha_negocio      date NOT NULL,                -- la de la sesión de la pata de caja; si no hay pata, la de `registrado_en` en la sucursal (la fija la base)
-  motivo             text NOT NULL,
+  motivo             text,                         -- lo que escribe la persona; NULL solo en un conteo que coincide
   sesion_id          uuid,                         -- la sesión de la pata de caja
   movimiento_caja_id uuid,                         -- la pata de caja de un traspaso (o su anulación)
   anula_a            uuid,
@@ -83,8 +83,10 @@ CREATE TABLE movimiento_de_caja_fuerte (
     (clase IN ('DESDE_LA_CAJA', 'HACIA_LA_CAJA', 'ANULACION')) = (movimiento_caja_id IS NOT NULL) AND (movimiento_caja_id IS NULL) = (sesion_id IS NULL)
   ),
   CONSTRAINT movimiento_de_caja_fuerte_motivo_ck CHECK (
-    motivo = btrim(motivo) AND char_length(motivo) BETWEEN 1 AND 500
-    AND motivo ~ '^[A-Za-zÀ-ÖØ-öø-ÿ0-9 .,;:!?¿¡()/%$#&''"°ºª+*_-]+$'
+    CASE WHEN motivo IS NULL THEN clase = 'CONTEO' AND importe = 0
+    ELSE motivo = btrim(motivo) AND char_length(motivo) BETWEEN 1 AND 500
+      AND motivo ~ '^[A-Za-zÀ-ÖØ-öø-ÿ0-9 .,;:!?¿¡()/%$#&''"°ºª+*_-]+$'
+    END
   ),
   CONSTRAINT movimiento_de_caja_fuerte_clave_ck CHECK (clave ~ '^[A-Za-z0-9_-]{16,128}$'),
   CONSTRAINT movimiento_de_caja_fuerte_huella_ck CHECK (huella ~ '^[0-9a-f]{64}$')

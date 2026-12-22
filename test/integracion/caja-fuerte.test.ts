@@ -376,6 +376,11 @@ describe.skipIf(base === null)("caja fuerte", () => {
   it("un conteo que coincide también queda asentado; uno sobre un saldo viejo no escribe nada", async () => {
     const { m, fuerte } = await preparado("0.00", "100.00");
     expect(valorDe(await contar(m, fuerte, "100.00", "100.00", null)).diferencia).toBe("0.00");
+    const [asentado] = await filas(
+      "select motivo, contado::text as contado, importe::text as importe from movimiento_de_caja_fuerte where caja_fuerte_id = $1 and clase = 'CONTEO'",
+      [fuerte],
+    );
+    expect(asentado).toEqual({ motivo: null, contado: "100.00", importe: "0.00" });
     const antes = await foto(m);
     expect(await contar(m, fuerte, "90.00", "80.00")).toEqual({
       ok: false,
@@ -514,6 +519,14 @@ describe.skipIf(base === null)("caja fuerte", () => {
         [m.empresa, m.sucursal, fuerte, claveNueva(), "a".repeat(64), m.persona],
       ),
     ).rejects.toMatchObject({ constraint: "movimiento_de_caja_fuerte_saldo_insuficiente" });
+    // Sin motivo solo entra un conteo que coincide: con diferencia la base lo rechaza.
+    await expect(
+      dueno.query(
+        `insert into movimiento_de_caja_fuerte (empresa_id, sucursal_id, caja_fuerte_id, clase, importe, contado, clave, huella, registrado_por, registrado_en)
+         values ($1, $2, $3, 'CONTEO', -1, 109, $4, $5, $6, now())`,
+        [m.empresa, m.sucursal, fuerte, claveNueva(), "a".repeat(64), m.persona],
+      ),
+    ).rejects.toMatchObject({ constraint: "movimiento_de_caja_fuerte_motivo_ck" });
   });
 
   it("una pata de caja sin su fila en la fuerte no confirma: la frena la base", async () => {

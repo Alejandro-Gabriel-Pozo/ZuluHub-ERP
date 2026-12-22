@@ -41,7 +41,8 @@ export type MovimientoDeCajaFuerteNuevo = Readonly<{
   importe: Importe;
   /** Solo en `CONTEO`: lo que se contó. */
   contado: Importe | null;
-  motivo: string;
+  /** `null` solo en un `CONTEO` sin diferencia y sin motivo escrito. */
+  motivo: string | null;
   sesionId: string | null;
   movimientoCajaId: string | null;
   anulaA: string | null;

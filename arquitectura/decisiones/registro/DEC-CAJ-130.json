@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-130",
+  "fecha": "2026-12-22",
+  "quien": "sesión",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: puede haber varias cajas fuertes por sucursal; se traspasa solo con la sesión de caja abierta; el saldo inicial se pone una vez; el saldo nunca queda negativo.",
+  "que_cambia": "Revertir: varias o una sola es agregar una restricción única; traspasar con la caja cerrada cambia el modelo del par (migración y código); un segundo saldo inicial es quitar un índice único.",
+  "donde": "Diseño del ingeniero en E1a, sin OK del dueño; migraciones/0220_caja_fuerte.sql y src/modulos/caja/casos-de-uso/traspasar-caja-fuerte.ts"
+}

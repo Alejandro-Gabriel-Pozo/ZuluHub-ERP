@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
-  "decision": "El conteo de la caja fuerte se hace, es opcional y se puede hacer en cualquier momento. Si no coincide con el sistema, se asienta un ajuste con motivo; nunca se borra nada.",
-  "que_cambia": "Todo conteo queda asentado, aun sin diferencia, con lo contado, el saldo del sistema y quién. Si el saldo cambió desde que la pantalla lo mostró, no asienta nada y pide volver a contar. Con diferencia el motivo es obligatorio. Sin tabla nueva.",
+  "decision": "La caja fuerte también se cuenta.",
+  "que_cambia": "Diseño del ingeniero: opcional y en cualquier momento; la diferencia se asienta con el motivo de quien cuenta (obligatorio solo si hay diferencia); si el saldo cambió desde que se mostró, pide recontar; nunca se borra.",
   "donde": "Respuesta del dueño del 22/12/2026: «si conteo de caja fuerte tambien se hace»."
 }

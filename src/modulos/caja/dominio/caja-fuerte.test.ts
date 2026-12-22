@@ -80,13 +80,16 @@ describe("decidirConteo", () => {
   const contar = (contado: string, visto: string, motivo: string | null, saldo = visto) =>
     decidirConteo({ contado: pesos(contado), saldoVisto: pesos(visto), motivo }, plata(saldo));
 
-  it("si coincide no pide motivo, la diferencia es cero y el motivo guarda el detalle", () => {
+  it("si coincide no pide motivo: sin texto queda en null, con texto se guarda el de la persona", () => {
     for (const motivo of [null, "", "  "]) {
       const c = valor(contar("10.00", "10.00", motivo));
       expect(importeATexto(c.diferencia)).toBe("0.00");
       expect(importeATexto(c.contado)).toBe("10.00");
-      expect(c.motivo).toBe("Conteo: contado 10.00, sistema 10.00");
+      expect(c.motivo).toBeNull();
     }
+    expect(valor(contar("10.00", "10.00", " Control de la noche ")).motivo).toBe(
+      "Control de la noche",
+    );
   });
 
   it("con diferencia exige motivo y la calcula con su signo", () => {
@@ -94,7 +97,7 @@ describe("decidirConteo", () => {
     expect(error(contar("9.99", "10.00", " "))).toBe("MOTIVO_INVALIDO");
     const faltante = valor(contar("9.99", "10.00", "Falta un centavo"));
     expect(importeATexto(faltante.diferencia)).toBe("-0.01");
-    expect(faltante.motivo).toBe("Falta un centavo. Conteo: contado 9.99, sistema 10.00");
+    expect(faltante.motivo).toBe("Falta un centavo");
     expect(importeATexto(valor(contar("12.00", "10.00", "Sobra")).diferencia)).toBe("2.00");
   });
 
@@ -105,7 +108,7 @@ describe("decidirConteo", () => {
   it("rechaza importes negativos y un motivo que pasa el largo", () => {
     expect(contar("-1.00", "0.00", "x").ok).toBe(false);
     expect(contar("1.00", "-1.00", "x").ok).toBe(false);
-    expect(error(contar("1.00", "0.00", "a".repeat(500)))).toBe("MOTIVO_INVALIDO");
+    expect(error(contar("1.00", "0.00", "a".repeat(501)))).toBe("MOTIVO_INVALIDO");
   });
 });
 

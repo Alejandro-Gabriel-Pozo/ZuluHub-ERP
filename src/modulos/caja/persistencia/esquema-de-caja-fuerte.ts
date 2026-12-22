@@ -21,7 +21,8 @@ export type TablasDeCajaFuerte = {
     contado: string | null;
     /** La fija la base (la de la sesión de la pata de caja o la del día de negocio de la sucursal). */
     fecha_negocio: Generated<string>;
-    motivo: string;
+    /** `null` solo en un conteo que coincide. */
+    motivo: string | null;
     sesion_id: string | null;
     movimiento_caja_id: string | null;
     anula_a: string | null;
