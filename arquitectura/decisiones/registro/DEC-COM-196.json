@@ -1,10 +1,10 @@
 {
   "id": "DEC-COM-196",
   "fecha": "2026-12-17",
-  "quien": "sesión",
+  "quien": "dueño",
   "tipo": "COMERCIAL",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Un pedido de pago es de un solo proveedor, lleva número propio por empresa sin saltos, moneda ARS y una nota de hasta 500 caracteres",
   "que_cambia": "Si se eligen facturas de varios proveedores salen varios pedidos y correos, uno por proveedor; numeración PP-000123 por empresa; moneda pesos. Los permisos de pedir, enviar y anular están en DEC-COM-198",
-  "donde": "migraciones/0196_pedidos_de_pago.sql; maqueta del pedido de pago (Correo y PedirPago); condición de encendido en DEC-COM-199"
+  "donde": "migraciones/0196_pedidos_de_pago.sql; maqueta del pedido de pago (Correo y PedirPago); condición de encendido en DEC-COM-199. Dueño 19/12/2026: «Sí.»"
 }
