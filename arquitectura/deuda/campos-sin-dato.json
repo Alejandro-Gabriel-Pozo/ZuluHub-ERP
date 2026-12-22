@@ -89,16 +89,6 @@
     "crudos": 0,
     "dinamicos": 0
   },
-  "apps/web/ui/plantillas/facturacion/EleccionDeSucursal.cliente.tsx": {
-    "pendientes": 1,
-    "crudos": 0,
-    "dinamicos": 0
-  },
-  "apps/web/ui/plantillas/facturacion/FormularioDeFiltros.cliente.tsx": {
-    "pendientes": 5,
-    "crudos": 0,
-    "dinamicos": 0
-  },
   "apps/web/ui/plantillas/facturacion/PantallaDeAnularComprobante.cliente.tsx": {
     "pendientes": 0,
     "crudos": 1,
@@ -107,11 +97,6 @@
   "apps/web/ui/plantillas/facturacion/PantallaDeImprimirComprobante.cliente.tsx": {
     "pendientes": 0,
     "crudos": 1,
-    "dinamicos": 0
-  },
-  "apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx": {
-    "pendientes": 3,
-    "crudos": 0,
     "dinamicos": 0
   },
   "apps/web/ui/plantillas/vidriera/BuscarEnVidriera.tsx": {

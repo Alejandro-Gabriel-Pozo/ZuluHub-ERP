@@ -39,6 +39,8 @@ export type EntradaDeCargarRegla = Readonly<{
   clave: string | null;
   /** `null` = cualquier cantidad (solo con la clave `ADULTOS`). */
   adultos: number | null;
+  /** `null` o ausente = cualquier armado (solo con la clave `ARMADO`). */
+  armadoId?: string | null | undefined;
   /** `null` (con `valor` `null`) = retirar la regla de esa combinación. */
   tipo: string | null;
   valor: string | null;
@@ -71,6 +73,10 @@ function validar(e: EntradaDeCargarRegla): Resultado<ReglaValidada, ErrorDeTarif
   if (e.adultos !== null && (clave !== "ADULTOS" || !adultosValidos(e.adultos))) {
     return err("OCUPACION_INVALIDA");
   }
+  const armadoId = e.armadoId ?? null;
+  if (armadoId !== null && (clave !== "ARMADO" || !esId(armadoId))) {
+    return err("OCUPACION_INVALIDA");
+  }
   let tipo: TipoDeRegla | null = null;
   let valor: string | null = null;
   if (e.tipo !== null || e.valor !== null) {
@@ -82,7 +88,10 @@ function validar(e: EntradaDeCargarRegla): Resultado<ReglaValidada, ErrorDeTarif
     // Un reemplazo es un precio: exige tipo de habitación y ocupación (DEC-RES-052).
     if (
       tipo === "REEMPLAZO" &&
-      (e.categoriaId === null || clave === null || (clave === "ADULTOS" && e.adultos === null))
+      (e.categoriaId === null ||
+        clave === null ||
+        (clave === "ADULTOS" && e.adultos === null) ||
+        (clave === "ARMADO" && armadoId === null))
     ) {
       return err("TIPO_DE_REGLA_INVALIDO");
     }
@@ -96,6 +105,7 @@ function validar(e: EntradaDeCargarRegla): Resultado<ReglaValidada, ErrorDeTarif
     categoriaId: e.categoriaId,
     clave,
     adultos: e.adultos,
+    armadoId,
     tipo,
     valor,
   });
@@ -108,7 +118,8 @@ const mismaCombinacion = (a: ReglaValidada, b: ReglaCargada) =>
   a.productoId === b.productoId &&
   a.categoriaId === b.categoriaId &&
   a.clave === b.clave &&
-  a.adultos === b.adultos;
+  a.adultos === b.adultos &&
+  a.armadoId === b.armadoId;
 const mismaRegla = (a: ReglaValidada, b: ReglaCargada) =>
   mismaCombinacion(a, b) && a.tipo === b.tipo && a.valor === b.valor;
 
@@ -184,6 +195,7 @@ export function armarCargarRegla(dependencias: DependenciasDeTarifas) {
               categoriaId: regla.categoriaId,
               ocupacion: regla.clave,
               adultos: regla.adultos,
+              armadoId: regla.armadoId,
               tipo: regla.tipo,
               valor: regla.valor,
             },
@@ -196,6 +208,8 @@ export function armarCargarRegla(dependencias: DependenciasDeTarifas) {
         "PERIODO_DADO_DE_BAJA",
         "TIPO_NO_ENCONTRADO",
         "PRODUCTO_NO_VENDIBLE",
+        "CONCEPTO_NO_ESTA_EN_LA_TARIFA",
+        "ARMADO_NO_ENCONTRADO",
       ],
     );
   };

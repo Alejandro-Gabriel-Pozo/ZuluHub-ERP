@@ -1,3 +1,4 @@
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -69,7 +70,7 @@ const RESTRICCIONES_ADMITIDAS = [
 
 /**
  * Registrar un ingreso o un egreso de efectivo en una sesión abierta (e3 §3.2). Contexto OPERATIVO con persona, en una transacción
- * serializable, con el orden fijo: guard (`movimientos_caja.registrar_manual`, bloqueado en solo lectura), la empresa opera, la sesión
+ * serializable, con el orden fijo: guard (`movimientos_caja.registrar_manual`, bloqueado en solo lectura; un EGRESO pide además `salidas_de_dinero.registrar`), la empresa opera, la sesión
  * (con alcance sobre su sucursal), validación (clave, importe y motivo), idempotencia (la clave, ANTES de mirar el estado de la sesión:
  * un reintento tras el cierre devuelve lo hecho; otra huella con la misma clave → `CLAVE_REUTILIZADA`) y las reglas: solo una sesión
  * `ABIERTA` admite movimientos (`SESION_EN_CIERRE`, `SESION_CERRADA`). Un EGRESO toma la sesión `FOR UPDATE` (después de la idempotencia, antes de leer el efectivo esperado) y,
@@ -100,6 +101,13 @@ export function armarRegistrarMovimientoManual({ transacciones, reglas }: Depend
             DECLARACIONES.registrarMovimientoManual.accion,
           );
           if (!previo.ok) return previo;
+          // Sacar plata pide además la acción de salida (DEC-CAJ-131): antes de mirar nada, también la repetición. El ingreso queda con la acción de arriba.
+          if (entrada.sentido === "EGRESO") {
+            const puedeSacar = await exigirAccion(reglas, "salidas_de_dinero.registrar", () =>
+              tx.autorizacion.delActor(contexto),
+            );
+            if (!puedeSacar.ok) return puedeSacar;
+          }
           const sesion = await cargarSesion(tx, contexto, entrada.sesionId);
           if (!sesion.ok) return sesion;
           const clave = exigirClave(entrada.claveDeIdempotencia);

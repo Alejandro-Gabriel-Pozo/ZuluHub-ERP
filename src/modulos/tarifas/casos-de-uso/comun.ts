@@ -89,7 +89,13 @@ export async function cerrarCarga(
 
 type Constancia = Readonly<{
   accion: string;
-  entidad: "tarifa" | "periodo_de_tarifa" | "valor_de_tarifa" | "regla_de_tarifa" | "feriado";
+  entidad:
+    | "tarifa"
+    | "concepto_de_tarifa"
+    | "periodo_de_tarifa"
+    | "valor_de_tarifa"
+    | "regla_de_tarifa"
+    | "feriado";
   entidadId: string;
   antes?: Readonly<Record<string, Dato>>;
   despues?: Readonly<Record<string, Dato>>;
