@@ -8,11 +8,14 @@ import { vigilar, type Vigilante } from "./vigilante";
  */
 export async function esperarLaAccion(pagina: Page, tocar: () => Promise<void>): Promise<void> {
   const ruta = new URL(pagina.url()).pathname;
-  const respuesta = pagina.waitForResponse(
-    (r) => r.request().method() === "POST" && new URL(r.url()).pathname === ruta,
-  );
-  await tocar();
-  expect(await (await respuesta).finished()).toBeNull();
+  // `Promise.all` atiende las dos promesas: si el toque falla, la espera de la respuesta no queda suelta como un error aparte del recorrido.
+  const [respuesta] = await Promise.all([
+    pagina.waitForResponse(
+      (r) => r.request().method() === "POST" && new URL(r.url()).pathname === ruta,
+    ),
+    tocar(),
+  ]);
+  expect(await respuesta.finished()).toBeNull();
 }
 
 /**
