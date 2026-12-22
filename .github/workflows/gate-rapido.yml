@@ -76,9 +76,9 @@ jobs:
     if: ${{ !cancelled() && needs.hay-pr.outputs.omitir != 'true' }}
     runs-on: ubuntu-latest
     # Cuatro fragmentos de la suite en paralelo (`vitest` con `shard`, por archivo; cada uno con su propio Postgres): con un solo job la suite (17-20 min, p90 de 19-22) se cancelaba por timeout al borde del límite
-    # (run 43989591478 del 17/11/2026: tres intentos de 20 min 16 s, 20 min 5 s y 19 min 27 s) y dejaba el PR «unstable». Con tres fragmentos cada uno tardaba ~10,6 min (mediana de 90 corridas: `npm test` 558 s más ~80 s de arranque) y pasó a ser el camino crítico al partir `recorrido`; con cuatro se esperan ~7-8 min (la suite se reparte casi pareja: ver `pruebas-en-shards.test.ts`); el tope de 20 es más del doble.
+    # (run 43989591478 del 17/11/2026: tres intentos de 20 min 16 s, 20 min 5 s y 19 min 27 s) y dejaba el PR «unstable». Con tres fragmentos cada uno tardaba ~10,6 min (mediana de 90 corridas: `npm test` 558 s más ~80 s de arranque) y pasó a ser el camino crítico al partir `recorrido`; con cuatro se esperan ~7-8 min (la suite se reparte casi pareja: ver `pruebas-en-shards.test.ts`); el tope es 30, igual que en `ci.yml` (lo exige `gate-rapido-coincide.test.ts`).
     # Chequeo: `gate-coincide-con-ci.test.ts` fija la matriz y el comando; `pruebas-en-shards.test.ts` comprueba con vitest de verdad que los fragmentos cubren cada archivo una sola vez.
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
