@@ -277,6 +277,7 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
         }),
       );
       const desayuno = await productoDeBase(dueno, m.empresa, { nombre: nombreUnico("Desayuno") });
+      const conceptoBaseId = id();
       const t = valor(
         await tarifas.crearTarifa(m.ctx(), {
           id: id(),
@@ -284,7 +285,7 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
           nombre: nombreUnico("Rack"),
           unidadDeCobro: "UNIDAD_NOCHE",
           redondeo: "100",
-          conceptoBase: { id: id(), productoId: alojamiento, cobro: "POR_ARMADO" },
+          conceptoBase: { id: conceptoBaseId, productoId: alojamiento, cobro: "POR_ARMADO" },
         }),
       ).tarifa;
       const c = valor(
@@ -324,7 +325,7 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
           valores: [fila("70000")],
         }),
       ).tarifa;
-      return { armado, tarifaId: t.id, version: cargada.version, fila };
+      return { armado, tarifaId: t.id, version: cargada.version, fila, conceptoBaseId };
     };
 
     it("pacta el precio del armado y deja el desayuno incluido en la foto, sin sumar; sin armado, SIN_VALOR", async () => {
@@ -354,6 +355,55 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
           ...Array<string[]>(3).fill(["INCLUIDO", "0.00"]),
         ].sort(),
       );
+    });
+
+    it("quitar un concepto es una baja: lo ya pactado conserva su precio y lo nuevo sale sin tarifa", async () => {
+      const h = await habitacion();
+      const a = await porArmado(h);
+      const e = valor(
+        await casos.crearEstadia(m.ctx(), pedido(h.habitacion, { armadoId: a.armado })),
+      ).estadia;
+      const pacto = { id: id(), estadiaId: e.id, tarifaId: a.tarifaId };
+      const antes = valor(await casos.pactarPrecio(m.ctx(), pacto));
+      const otroBase = await productoDeBase(dueno, m.empresa, { nombre: nombreUnico("Cochera") });
+      const conOtro = valor(
+        await tarifas.agregarConcepto(m.ctx(), {
+          id: id(),
+          tarifaId: a.tarifaId,
+          versionEsperada: a.version,
+          productoId: otroBase,
+          rol: "BASE",
+          cobro: "POR_ARMADO",
+          incluido: false,
+        }),
+      ).tarifa;
+      valor(
+        await tarifas.quitarConcepto(m.ctx(), {
+          tarifaId: a.tarifaId,
+          conceptoId: a.conceptoBaseId,
+          versionEsperada: conOtro.version,
+        }),
+      );
+      const despues = valor(await casos.pactarPrecio(m.ctx(), pacto));
+      expect(despues.total).toBe(antes.total);
+      expect((await vigentes(e.id)).map((x) => x.importe).sort()).toEqual(
+        antes.renglones.map((x) => x.importe).sort(),
+      );
+      const nueva = valor(
+        await casos.crearEstadia(
+          m.ctx(),
+          pedido(h.habitacion, { armadoId: a.armado, entrada: dia(10), salida: dia(13) }),
+        ),
+      ).estadia;
+      expect(
+        error(
+          await casos.pactarPrecio(m.ctx(), {
+            id: id(),
+            estadiaId: nueva.id,
+            tarifaId: a.tarifaId,
+          }),
+        ),
+      ).toBe("SIN_VALOR");
     });
 
     it("un guardado de la tarifa mientras se pacta no mezcla: se pacta entero un precio o el otro", async () => {
