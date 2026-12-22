@@ -56,9 +56,9 @@ export type FichaDeOrdenes = Readonly<{
 }>;
 
 const DE_LOS_BUSCADORES: FuenteDeTexto = {
-  decidio: "el dueño, hoja 4 del 22/12/2026, «3. A» y «4. A» (DEC-COM-215)",
+  decidio: "el dueño, hoja 4 del 22/12/2026, «3. A» y «4. A» (DEC-COM-217)",
   donde:
-    "arquitectura/decisiones/registro/DEC-COM-215.json (hoja 4 del dueño; todavía no está en Pedernal-docs)",
+    "arquitectura/decisiones/registro/DEC-COM-217.json (hoja 4 del dueño; todavía no está en Pedernal-docs)",
 };
 
 const DE_LA_MAQUETA: FuenteDeTexto = {

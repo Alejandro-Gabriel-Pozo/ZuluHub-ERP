@@ -15,6 +15,6 @@ export const TEXTOS_DE_BUSQUEDAS_DE_COMPRAS = {
         nombre: "textosDeOrdenes",
       },
     ],
-    fuente: { decision: "DEC-COM-215" },
+    fuente: { decision: "DEC-COM-217" },
   },
 } as const;
