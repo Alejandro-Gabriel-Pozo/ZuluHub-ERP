@@ -18,7 +18,7 @@ vi.mock("../modulos/compras/publico", () => ({
   TRABAJO_ENVIAR_PEDIDO_DE_PAGO: "enviar_pedido_de_pago",
   crearManejadorDeEnviarPedidoDePago: (d: unknown) => {
     capturado.dependencias.push(d);
-    return async () => ({ tipo: "HECHO" });
+    return () => Promise.resolve({ tipo: "HECHO" });
   },
 }));
 
