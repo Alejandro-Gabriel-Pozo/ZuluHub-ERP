@@ -223,7 +223,19 @@ describe.skipIf(base === null)(
       });
 
       it("D1: cada clase pide y prohíbe lo suyo (alícuota, sección, nombre de cocina, descripción); materia prima, insumo y elaborado no se venden", async () => {
-        for (const claseDeUso of ["MATERIA_PRIMA", "INSUMO", "ELABORADO"]) {
+        for (const claseDeUso of ["MATERIA_PRIMA", "INSUMO"]) {
+          const id = nuevoId();
+          const r = await c.casos.crearProducto(e.gerente, {
+            id,
+            claseDeUso,
+            nombre: nombreAlAzarDeProducto(),
+            unidadBaseId: "UNIDAD",
+            alicuota: "10.5",
+          });
+          expect(r.ok, claseDeUso).toBe(true);
+          expect(await producto(id)).toMatchObject({ alicuota_iva: "10.5", se_vende: false });
+        }
+        for (const claseDeUso of ["ELABORADO"]) {
           const r = await c.casos.crearProducto(e.gerente, {
             id: nuevoId(),
             claseDeUso,
@@ -445,6 +457,39 @@ describe.skipIf(base === null)(
             }),
           ]),
         );
+      });
+
+      it("la alícuota de una materia prima (DEC-COM-209): se audita, repetir no escribe, con la versión vieja es un conflicto, y dos ediciones a la vez dejan una sola", async () => {
+        const id = await nuevoProducto({ claseDeUso: "MATERIA_PRIMA", alicuota: undefined });
+        const nombre = String((await producto(id))?.["nombre"]);
+        const pedido = { productoId: id, versionEsperada: 1, nombre, alicuota: "10.5" };
+        expect(await c.casos.editarProducto(e.gerente, pedido)).toEqual({
+          ok: true,
+          valor: { version: 2 },
+        });
+        const antes = await cambiosEn(id);
+        expect(await c.casos.editarProducto(e.gerente, pedido)).toEqual({
+          ok: true,
+          valor: { version: 2 },
+        });
+        expect(await cambiosEn(id)).toBe(antes);
+        expect(await c.auditoria(e.empresa, "PRODUCTO_EDITADO")).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              entidad_id: id,
+              antes: { alicuota: null },
+              despues: { alicuota: "10.5" },
+            }),
+          ]),
+        );
+        const dos = await Promise.all(
+          ["21", "27"].map((alicuota) =>
+            c.casos.editarProducto(e.gerente, { ...pedido, versionEsperada: 2, alicuota }),
+          ),
+        );
+        expect(dos.filter((r) => r.ok)).toHaveLength(1);
+        expect(dos.filter((r) => !r.ok)).toEqual([{ ok: false, error: "VERSION_DESACTUALIZADA" }]);
+        expect(await version(id)).toBe(3);
       });
 
       it("no edita lo inexistente, lo desactivado ni la forma de venta; la clase y la unidad base no cambian", async () => {

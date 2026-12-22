@@ -16,7 +16,7 @@ describe("el catálogo comercial de módulos", () => {
     expect(conCapacidad).toEqual([]);
   });
 
-  it("tiene dieciséis módulos (reservas nació en_desarrollo en el PR-1 de Reservas; el de venta_sin_emision nació en_desarrollo en CVC-2a y es disponible desde el 09/12/2026, DEC-CVC-043; el de cuenta_corriente nació en_desarrollo, CC-1, y es disponible desde el 26/11/2026, CC-5; produccion es disponible desde el 25/11/2026, DEC-1050): administracion (obligatorio y disponible), facturacion (disponible, sin activar para nadie), catalogo, caja y ventas (disponibles desde el 15/11/2026, DEC-0463), compras (disponible desde E9-T12), vidriera (disponible desde el 20/11/2026, DEC-0826), comandas y salon (disponibles desde S-0r, 17/11/2026, Q-S0-3), cierre (disponible desde E3b), stock (disponible desde E5) y clientes (disponible y obligatorio desde E9-T4)", () => {
+  it("tiene diecisiete módulos (presupuestos nace en_desarrollo en P1; reservas nació en_desarrollo en el PR-1 de Reservas; el de venta_sin_emision nació en_desarrollo en CVC-2a y es disponible desde el 09/12/2026, DEC-CVC-043; el de cuenta_corriente nació en_desarrollo, CC-1, y es disponible desde el 26/11/2026, CC-5; produccion es disponible desde el 25/11/2026, DEC-1050): administracion (obligatorio y disponible), facturacion (disponible, sin activar para nadie), catalogo, caja y ventas (disponibles desde el 15/11/2026, DEC-0463), compras (disponible desde E9-T12), vidriera (disponible desde el 20/11/2026, DEC-0826), comandas y salon (disponibles desde S-0r, 17/11/2026, Q-S0-3), cierre (disponible desde E3b), stock (disponible desde E5) y clientes (disponible y obligatorio desde E9-T4)", () => {
     expect(CATALOGO_DE_MODULOS).toEqual({
       administracion: {
         estado: "disponible",
@@ -445,6 +445,20 @@ describe("el catálogo comercial de módulos", () => {
           "estadias.liquidar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
         },
       },
+      presupuestos: {
+        estado: "en_desarrollo",
+        obligatorio: false,
+        requiere: ["clientes"],
+        usaSiExiste: [],
+        datosRequeridos: [],
+        implementadoPor: ["modulos/presupuestos"],
+        acciones: {
+          "presupuestos.ver": { capacidad: null, efecto: "LECTURA" },
+          "presupuestos.preparar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "presupuestos.registrar_respuesta": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "presupuestos.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+        },
+      },
     });
   });
 
@@ -471,7 +485,8 @@ describe("el catálogo comercial de módulos", () => {
     // 9 de facturación (2 de H7, 6 de F5 y 1 de F7), 49 de catálogo, carta y stock (54 menos las 6 retiradas por las
     // decisiones 138 y 133 y `depositos.asignar_emisor`, que E5 retiró: el piloto no exige emisor, D156, más `costos.ver`
     // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 38 de caja, cierre y ventas (E0-T1; una más del ingreso de dinero, PR-E1, y tres de la caja fuerte), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 16 de salón y comandas (E7), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 8 de cuenta corriente (CC-1, CC-2, CC-5 y las 3 de T1b) y 13 de reservas (tipos de habitación y habitaciones, PR-1 de Reservas, y 3 de bloqueos) más 5 de tarifas, 3 del precio pactado (la de cortesía incluida) y 3 de la cuenta de la estadía.
-    expect(todas).toHaveLength(30 + 9 + 46 + 42 + 55 + 16 + 5 + 9 + 10 + 45);
+    // Y 4 de presupuestos (P2).
+    expect(todas).toHaveLength(30 + 9 + 46 + 42 + 55 + 16 + 5 + 9 + 10 + 45 + 4);
     expect(new Set(todas).size).toBe(todas.length);
   });
 
@@ -637,6 +652,7 @@ const EFECTOS_DE_EMPRESA = {
     "partes.ver",
     "pedidos_de_pago.ver",
     "permisos.ver_propios",
+    "presupuestos.ver",
     "productos.ver",
     "recepciones.ver",
     "roles.ver",
@@ -744,6 +760,7 @@ const EFECTOS_DE_EMPRESA = {
     "partes.vincular_contacto",
     "pedidos_de_pago.configurar",
     "pedidos_de_pago.enviar",
+    "presupuestos.preparar",
     "productos.cambiar_precio",
     "productos.crear",
     "productos.editar",
@@ -848,6 +865,8 @@ const EFECTOS_DE_EMPRESA = {
     "partes.anonimizar",
     "partes.desactivar",
     "pedidos_de_pago.anular",
+    "presupuestos.anular",
+    "presupuestos.registrar_respuesta",
     "productos.desactivar",
     "puntos_de_venta.desactivar",
     "recepciones.anular",

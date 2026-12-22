@@ -517,7 +517,7 @@ describe("el repositorio real", () => {
           base: BASE_DE_INTEGRACION,
           origen: "feat/x",
           raiz: "/no-se-lee",
-          grupos: [],
+          grupos: [{ grupo: "plata", nivel: "DINERO_EXACTO" }],
           h,
         }).perfil === "liviano",
       codeqlSoloHaciaMain: codeqlSoloHaciaMain(codeql),
@@ -565,6 +565,8 @@ describe("el repositorio real", () => {
       "cuenta-corriente-reparto-de-la-cobranza-a-cuenta",
       "dinero-calculo-exacto-y-redondeo",
       "dinero-importe-prorrateo-y-moneda",
+      // El total de un presupuesto y el subtotal de sus secciones (22/12/2026, P1 de Presupuestos): suma y prorrateo exactos; 100 %.
+      "presupuestos-cotizar-total-y-renglones",
       // El reparto de un precio escrito a mano entre las noches (Reservas T3): dinero puro.
       "reservas-dominio-precio-pactado",
       // Food cost y margen (02/12/2026): cálculo puro de dinero con el redondeo del sistema; 100 % como el resto.
