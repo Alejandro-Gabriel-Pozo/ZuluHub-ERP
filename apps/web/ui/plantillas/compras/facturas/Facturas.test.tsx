@@ -562,6 +562,18 @@ describe("Cargar factura", () => {
     await expect.element(boton("Cargar factura")).toBeEnabled();
   });
 
+  it("quitar el renglón borra lo escrito: al agregarlo de nuevo, cantidad, precio e IVA no vuelven", async () => {
+    await render(pantalla(servidorFalso()));
+    await cargarLaFactura();
+    await userEvent.selectOptions(page.getByLabelText("IVA: Harina 000"), "10.5");
+    await userEvent.click(boton("Quitar Harina 000"));
+    await userEvent.type(page.getByRole("combobox", { name: "Agregar producto" }), "harina");
+    await userEvent.click(page.getByRole("option", { name: /Harina 000/ }));
+    await expect.element(page.getByLabelText("Cantidad facturada")).toHaveValue("");
+    await expect.element(page.getByLabelText("Precio neto")).toHaveValue("");
+    await expect.element(page.getByLabelText("IVA: Harina 000")).toHaveValue("21");
+  });
+
   it("el pedido lleva el producto de cada línea y solo lo declarado: sin sucursal, sin depósito, sin remito y con la misma clave en todos los envíos del intento", async () => {
     const servidor = servidorFalso();
     await render(pantalla(servidor));
