@@ -33,7 +33,7 @@ function Probado({
   return (
     <>
       <CampoImporte
-        dato="pendiente"
+        dato="importe"
         etiqueta="Importe"
         nombre="importe"
         valor={valor}
@@ -170,7 +170,7 @@ describe("CampoImporte", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
     await rerender(
       <CampoImporte
-        dato="pendiente"
+        dato="importe"
         etiqueta="Importe"
         valor=""
         alCambiar={() => undefined}
@@ -211,7 +211,7 @@ matrizDeEstados("CampoImporte", {
   error: async () => {
     await render(
       <CampoImporte
-        dato="pendiente"
+        dato="importe"
         etiqueta="Importe"
         valor=""
         alCambiar={() => undefined}
@@ -226,7 +226,7 @@ matrizDeEstados("CampoImporte", {
   deshabilitado: async () => {
     await render(
       <CampoImporte
-        dato="pendiente"
+        dato="importe"
         etiqueta="Importe"
         valor=""
         alCambiar={() => undefined}
