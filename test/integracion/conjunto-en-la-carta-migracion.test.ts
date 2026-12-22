@@ -29,8 +29,9 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
   let seccion: string;
   let sql: { migracion: string; reversion: string };
 
+  let persona: string;
   const comoApp = (e: string) =>
-    SesionDePrueba.abrir(propia.base, "pedernal_app", comoEmpresa(e as never));
+    SesionDePrueba.abrir(propia.base, "pedernal_app", comoEmpresa(e as never, persona as never));
   /** Corre una sentencia como la aplicación de esa empresa; devuelve cuántas filas tocó o el error (`codigo:restriccion`). */
   const intentar = async (texto: string, p: unknown[] = []): Promise<number | string> => {
     const s = await comoApp(empresa);
@@ -82,6 +83,12 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
     dueno = new pg.Client({ connectionString: propia.base.dueno });
     await dueno.connect();
     empresa = (await crearEmpresaActiva(entorno)).empresa;
+    // El alta lleva la persona del contexto (`actualizado_por` es obligatoria): se crea una de prueba.
+    persona = (
+      await dueno.query<{ id: string }>("insert into persona (email) values ($1) returning id", [
+        `conjunto-0212-${String(Date.now())}@prueba.test`,
+      ])
+    ).rows[0]?.id as string;
     otraEmpresa = (await crearEmpresaActiva(entorno)).empresa;
     sucursal = (
       await dueno.query<{ id: string }>("select id from sucursal where empresa_id = $1 limit 1", [
@@ -181,7 +188,7 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
     );
     await dueno.query(
       `insert into conjunto_en_la_carta (empresa_id, sucursal_id, producto_id, seccion_de_carta_id, sale, actualizado_por, actualizado_en)
-       select $1, $2, $3, $4, true, (select persona_id from membresia where empresa_id = $1 limit 1), now()`,
+       select $1, $2, $3, $4, true, $5, now()`,
       [
         otraEmpresa,
         sucursalAjena,
@@ -192,6 +199,7 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
             [otraEmpresa],
           )
         ).rows[0]?.id,
+        persona,
       ],
     );
     const s = await comoApp(empresa);
@@ -200,7 +208,8 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
         "select count(*)::int as n from conjunto_en_la_carta where producto_id = $1",
         [ajeno],
       );
-      expect(r.ok && r.filas).toBe(1);
+      // La política de la aplicación no deja ver filas de otra empresa.
+      expect(r.ok && r.rows[0]).toEqual({ n: 0 });
     } finally {
       await s.cerrar();
     }

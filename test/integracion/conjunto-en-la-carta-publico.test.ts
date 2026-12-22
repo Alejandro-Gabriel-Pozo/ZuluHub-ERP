@@ -104,7 +104,7 @@ describe.skipIf(base === null)("promociones en la carta pública (0212) con el r
         `select ${columna} as x from ${tabla} where ${columna} = $1`,
         [id],
       )
-    ).length === 1;
+    ).length > 0;
   const leer = async (codigo: string): Promise<VidrieraPublicada> =>
     (await vidriera.porCodigo(deLaMarca(MARCA_DEL_HOST), codigo)) as VidrieraPublicada;
   const nombresDeLaSeccion = (v: VidrieraPublicada, seccion: string) =>
@@ -194,7 +194,7 @@ describe.skipIf(base === null)("promociones en la carta pública (0212) con el r
   });
 
   it("VISIBILIDAD: el combo prendido se ve SOLO en la carta de su local; no en la del otro local, ni en la de otra empresa, ni apagado, ni pausado, ni sin prender", async () => {
-    const combo = await crearCombo("Combo visible", lugares(en.p.milanesa, en.p.flan));
+    const combo = await crearCombo("Combo visible", lugares(en.p.empanada, en.p.flan));
     // Sin prender: nadie lo ve.
     expect(await ve(en.carta1.codigo, "producto", "id", combo)).toBe(false);
     await prender(combo, sucursal1, en.secciones.platos);
@@ -215,8 +215,8 @@ describe.skipIf(base === null)("promociones en la carta pública (0212) con el r
   });
 
   it("CONTENIDO: el de un combo publicado en ESTA carta se lee; el de uno no publicado, apagado o de otra carta, no", async () => {
-    const publicado = await crearCombo("Combo con contenido", lugares(en.p.milanesa, en.p.flan));
-    const sinPublicar = await crearCombo("Combo sin publicar", lugares(en.p.milanesa, en.p.flan));
+    const publicado = await crearCombo("Combo con contenido", lugares(en.p.empanada, en.p.flan));
+    const sinPublicar = await crearCombo("Combo sin publicar", lugares(en.p.empanada, en.p.flan));
     await prender(publicado, sucursal1, en.secciones.platos);
     const deLaVersion = async (combo: string) =>
       (
@@ -252,7 +252,7 @@ describe.skipIf(base === null)("promociones en la carta pública (0212) con el r
   });
 
   it("LA CARTA: la promoción sale en su sección con su nombre y su precio, sin foto ni opciones", async () => {
-    const combo = await crearCombo("Promo de la casa", lugares(en.p.milanesa, en.p.flan), "7500");
+    const combo = await crearCombo("Promo de la casa", lugares(en.p.empanada, en.p.flan), "7500");
     await prender(combo, sucursal1, en.secciones.platos);
     const platos = (await leer(en.carta1.codigo)).secciones.find((x) => x.nombre === "Platos");
     const promo = platos?.productos.find((p) => p.nombre === "Promo de la casa");
@@ -270,7 +270,7 @@ describe.skipIf(base === null)("promociones en la carta pública (0212) con el r
   });
 
   it("REGLA (d): un plato fijo oculto saca la promoción; al volver a mostrarlo, vuelve; un lugar a elegir se ofrece mientras quede UN plato a la vista", async () => {
-    const combo = await crearCombo("Promo con regla", lugares(en.p.milanesa, en.p.flan));
+    const combo = await crearCombo("Promo con regla", lugares(en.p.empanada, en.p.flan));
     await prender(combo, sucursal1, en.secciones.platos);
     const estaEnLaCarta = async () =>
       nombresDeLaSeccion(await leer(en.carta1.codigo), "Platos").includes("Promo con regla");
@@ -278,12 +278,12 @@ describe.skipIf(base === null)("promociones en la carta pública (0212) con el r
     // El plato fijo se oculta en este local: la promoción se va sola.
     await c.dueno.query(
       "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, actualizado_en) values ($1, $2, $3, true, now())",
-      [en.e.empresa, en.p.milanesa, sucursal1],
+      [en.e.empresa, en.p.empanada, sucursal1],
     );
     expect(await estaEnLaCarta()).toBe(false);
     await c.dueno.query(
       "update disponibilidad_de_producto set oculto = false where producto_id = $1 and sucursal_id = $2",
-      [en.p.milanesa, sucursal1],
+      [en.p.empanada, sucursal1],
     );
     expect(await estaEnLaCarta()).toBe(true);
     // El único plato del lugar a elegir se oculta: tampoco se ofrece.
@@ -328,7 +328,7 @@ describe.skipIf(base === null)("promociones en la carta pública (0212) con el r
           nombre: `Promo de lote ${n}`,
           precio: "6000",
           componentes: [
-            { tipo: "FIJO", cantidad: 1, productoId: otra.p.milanesa },
+            { tipo: "FIJO", cantidad: 1, productoId: otra.p.empanada },
             {
               tipo: "ELECCION_EN_SECCION",
               cantidad: 1,

@@ -1,5 +1,6 @@
 -- 0212_revertir_conjunto_en_la_carta: quita la tabla del interruptor «Sale en la carta» de las promociones, las políticas y los privilegios que 0212 dio al rol público sobre el contenido de los combos.
 -- FRENA (55000) si hay alguna fila: son decisiones del dueño sobre su carta y no se descartan sin su decisión (avisarle antes de correrla). Se corre en UNA sola transacción, con el dueño de la base
+-- ORDEN: se revierte ANTES que 0181, 0043 y 0044 (sus políticas del rol público miran `carta_publica` y las tablas de los combos).
 -- (evade RLS: sin eso el conteo no vería las filas de las empresas y la reversión pasaría con datos). Repetirla con la migración ya revertida avisa (55000) y no cambia nada.
 --
 --     BEGIN;
