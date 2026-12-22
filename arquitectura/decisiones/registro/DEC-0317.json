@@ -3,8 +3,8 @@
   "fecha": "2026-11-11",
   "quien": "sesión",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Quien puede pagar o anular un pago (gerente y administrador) puede sacar y devolver ese efectivo de la caja sin tener el permiso de movimientos manuales de caja.",
-  "que_cambia": "Si se exigiera además el permiso de caja, el administrador sin ese permiso no podría pagar en efectivo desde la caja; se corrige con una acción más en el guard del pago.",
-  "donde": "src/modulos/compras/casos-de-uso/pagos.ts"
+  "que_cambia": "El permiso de pagar alcanza para sacar y devolver ese efectivo. Condición del dueño: si la caja cerró, la pantalla explica por qué no se anula y cómo se corrige (ajuste de hoy con motivo). Esa explicación está sin construir.",
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 1: «A. Si la caja ya cerró, la pantalla tiene que explicar por qué no se puede anular y cómo se corrige» src/modulos/compras/casos-de-uso/pagos.ts"
 }

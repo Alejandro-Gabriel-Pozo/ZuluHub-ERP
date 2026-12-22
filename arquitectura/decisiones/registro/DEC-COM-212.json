@@ -3,8 +3,8 @@
   "fecha": "2026-12-22",
   "quien": "sesión",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "Cargar la factura sobre una compra sin facturar. SUPUESTOS: la carga también el empleado, se acepta más cantidad que la recibida y el costo del stock no cambia",
-  "que_cambia": "Una factura por compra: precarga producto y cantidad recibidos, la deuda es el total de la factura y no toca stock ni costo. Si se corrige: quitar el permiso, frenar el exceso o recalcular el costo",
-  "donde": "Respuesta del dueño del 22/12/2026 («sí, aprobado, que se pueda cargar la factura sobre la compra»), relayada por el orquestador; src/modulos/compras/casos-de-uso/cargar-factura-de-la-compra.ts"
+  "estado": "CONFIRMADA",
+  "decision": "Cargar la factura sobre una compra sin facturar la puede hacer el empleado, sin poder pagarla; avisa si trae más cantidad que la recibida u otro precio que el del stock.",
+  "que_cambia": "La deuda es el total de la factura y no toca stock ni costo. Pagar pide el permiso de pagos. Condición del dueño: los dos avisos al cargar (verificar si ya están construidos).",
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 9: «A, con dos avisos al cargar» Respuesta del dueño del 22/12/2026 («sí, aprobado, que se pueda cargar la factura sobre la compra»), relayada por el orquestador; src/modulos/compras/casos-de-uso/cargar-factura-de-la-compra.ts"
 }
