@@ -1,4 +1,4 @@
--- 0221_vinculo_de_cobros_sin_doble_aplicacion: un cobro de caja no se vincula a un comprobante de venta cargado por más plata de la que de verdad queda disponible.
+-- 0216_vinculo_de_cobros_sin_doble_aplicacion: un cobro de caja no se vincula a un comprobante de venta cargado por más plata de la que de verdad queda disponible.
 --   A) Si su ingreso de dinero tiene un asiento vigente en el libro de saldos (cobranza a cuenta o seña), NO se vincula (dueño, 22/12/2026, «4. A»).
 --   B) Si su origen (ingreso o cobranza de ticket) tiene devoluciones, se vincula SOLO el saldo no devuelto: cobrado − devuelto (dueño, 22/12/2026, «6. B»). Devuelto entero: no se vincula.
 --      El saldo es por ORIGEN (se puede devolver por otro medio) y sale de `movimiento_de_dinero_devolvible_de_origen` (0114), la misma regla que usa Caja: las devoluciones ANULADAS no restan.
@@ -13,14 +13,14 @@
 --
 -- Qué hace: crea `ventas_cargadas_disponible_del_cobro` (la regla, UNA vez: la usan el disparador y la lista de cobros para vincular) y REEMPLAZA la función del disparador `vcvc_validar` de 0157. No toca
 -- tablas ni datos. Los vínculos que YA existen no se revisan. Las dos sumas excluyen al propio cobro: el disparador corre antes del ON CONFLICT y repetir un vínculo no puede contarse dos veces.
--- Reversión: `migraciones/reversiones/0221_revertir_vinculo_de_cobros_sin_doble_aplicacion.sql` (vuelve a la función de 0157; no borra datos).
+-- Reversión: `migraciones/reversiones/0216_revertir_vinculo_de_cobros_sin_doble_aplicacion.sql` (vuelve a la función de 0157; no borra datos).
 -- DEPENDE de 0091 y 0114 (devoluciones), 0092 (libro de saldos) y 0157.
 
 DO $$
 BEGIN
   IF to_regclass('public.vinculo_de_cobro_de_venta_cargada') IS NULL OR to_regclass('public.asiento_de_saldo') IS NULL
      OR to_regprocedure('public.movimiento_de_dinero_devolvible_de_origen(uuid, text, uuid)') IS NULL THEN
-    RAISE EXCEPTION '0221 necesita 0092, 0114 y 0157 aplicadas antes' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0216 necesita 0092, 0114 y 0157 aplicadas antes' USING ERRCODE = '55000';
   END IF;
 END
 $$;
@@ -64,7 +64,7 @@ DECLARE
   v_ya_vinculado numeric;
 BEGIN
   SELECT c.estado, c.sucursal_id, c.total INTO v_comprobante FROM public.comprobante_de_venta_cargado c
-    WHERE c.id = NEW.comprobante_id AND c.empresa_id = NEW.empresa_id FOR UPDATE;  -- 0221: dos vínculos al mismo comprobante se turnan para sumar
+    WHERE c.id = NEW.comprobante_id AND c.empresa_id = NEW.empresa_id FOR UPDATE;  -- 0216: dos vínculos al mismo comprobante se turnan para sumar
   IF NOT FOUND OR v_comprobante.estado <> 'REGISTRADO' THEN
     RAISE EXCEPTION 'solo un comprobante registrado se vincula a cobros' USING ERRCODE = '23514', CONSTRAINT = 'vcvc_comprobante_no_vigente';
   END IF;
@@ -75,7 +75,7 @@ BEGIN
   SELECT ca.sucursal_id INTO v_sucursal FROM public.sesion_caja s
     JOIN public.caja ca ON ca.id = s.caja_id AND ca.empresa_id = s.empresa_id
     WHERE s.id = v_cobro.sesion_id AND s.empresa_id = NEW.empresa_id;
-  -- 0221: el bloqueo va APARTE de la lectura. `FOR SHARE` pasa por la política de UPDATE de sesion_caja, que no alcanza a las sesiones CERRADAS: junto con la lectura, como en 0157, un cobro de una caja ya
+  -- 0216: el bloqueo va APARTE de la lectura. `FOR SHARE` pasa por la política de UPDATE de sesion_caja, que no alcanza a las sesiones CERRADAS: junto con la lectura, como en 0157, un cobro de una caja ya
   -- cerrada no se encontraba y se rechazaba como «de otra sucursal». Así, con la sesión abierta se la toma (quien anula la toma FOR UPDATE) y con la sesión cerrada no hay nada que tomar: en ella no se anula.
   PERFORM 1 FROM public.sesion_caja s WHERE s.id = v_cobro.sesion_id AND s.empresa_id = NEW.empresa_id FOR SHARE;
   IF v_sucursal IS DISTINCT FROM v_comprobante.sucursal_id THEN
@@ -87,7 +87,7 @@ BEGIN
   IF NEW.importe_cubierto > v_cobro.importe THEN
     RAISE EXCEPTION 'el vínculo no puede cubrir más que el importe del cobro' USING ERRCODE = '23514', CONSTRAINT = 'vcvc_importe_excede_el_cobro';
   END IF;
-  -- 0221. Solo se bloquea el ORIGEN después del comprobante y de la sesión (ver el orden en el encabezado); cada consulta que sigue ve lo que confirmó quien tuvo el bloqueo antes.
+  -- 0216. Solo se bloquea el ORIGEN después del comprobante y de la sesión (ver el orden en el encabezado); cada consulta que sigue ve lo que confirmó quien tuvo el bloqueo antes.
   SELECT c.origen_tipo, c.origen_id INTO v_origen FROM public.cobro c WHERE c.empresa_id = NEW.empresa_id AND c.movimiento_id = NEW.cobro_id;
   IF NOT FOUND THEN
     RETURN NEW;  -- un movimiento que no es un cobro lo rechaza la clave foránea

@@ -143,7 +143,7 @@ describe.skipIf(base === null)(
         ),
       });
 
-    /** Un vínculo escrito por el dueño de la base sin disparadores: como uno que ya existía antes de la regla de 0221. */
+    /** Un vínculo escrito por el dueño de la base sin disparadores: como uno que ya existía antes de la regla de 0216. */
     const vincularSinReglas = async (
       w: MundoConFactura,
       comprobanteId: string,
@@ -188,7 +188,7 @@ describe.skipIf(base === null)(
         const clave = claveNueva();
         expect((await pedir(w, c.id, clave)).ok).toBe(true);
         const comp = await apoyo.comprobante(w);
-        // Desde 0221 un cobro devuelto ya no se vincula; el vínculo se escribe como uno ANTERIOR a esa regla (sin los disparadores), que es el que la repetición no tiene que mirar.
+        // Desde 0216 un cobro devuelto ya no se vincula; el vínculo se escribe como uno ANTERIOR a esa regla (sin los disparadores), que es el que la repetición no tiene que mirar.
         expect(await apoyo.vincular(w, comp.id, c.cobros[0] as string, "600.00")).toEqual(DEVUELTO);
         await vincularSinReglas(w, comp.id, c.cobros[0] as string, "600.00");
         const antes = await foto(w);
@@ -238,7 +238,7 @@ describe.skipIf(base === null)(
       expect(await egresosDeDevolucion(w)).toBe(0);
     });
 
-    it("CARRERA LIBRE: devolver y vincular a la vez, en los dos órdenes: sin deadlock y queda UNA de las dos (0221)", async () => {
+    it("CARRERA LIBRE: devolver y vincular a la vez, en los dos órdenes: sin deadlock y queda UNA de las dos (0216)", async () => {
       for (const devuelvePrimero of [true, false]) {
         for (let vuelta = 0; vuelta < 3; vuelta++) {
           const w = await apoyo.mundo();

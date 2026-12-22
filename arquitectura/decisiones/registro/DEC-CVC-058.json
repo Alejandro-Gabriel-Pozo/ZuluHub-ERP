@@ -6,5 +6,5 @@
   "estado": "CONFIRMADA",
   "decision": "La misma plata no se aplica dos veces: no se vincula a una factura un cobro ya asentado en cuenta corriente; de lo devuelto en parte, solo el resto; y nunca más que el total de la factura.",
   "que_cambia": "Saldo por origen (cobrado menos devuelto, sin las anuladas). Una deuda de cuenta corriente con factura externa queda «Falta cobrar». Los vínculos que ya existían no se revisan. Corrige 0157: un cobro de una caja cerrada no se podía vincular.",
-  "donde": "Dueño, 22/12/2026, vía Padre. «4. A»: «Es la regla de no aplicar la misma plata dos veces». «6. B. Vincular solo por lo no devuelto: si no, un ticket ya facturado aparece como pendiente y se puede facturar dos veces». Migración 0221."
+  "donde": "Dueño, 22/12/2026, vía Padre. «4. A»: «Es la regla de no aplicar la misma plata dos veces». «6. B. Vincular solo por lo no devuelto: si no, un ticket ya facturado aparece como pendiente y se puede facturar dos veces». Migración 0216."
 }

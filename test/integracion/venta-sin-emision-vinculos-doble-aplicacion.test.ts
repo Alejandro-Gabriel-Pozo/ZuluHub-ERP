@@ -17,14 +17,14 @@ import {
 } from "./venta-sin-emision-casos-apoyo";
 
 /**
- * 0221 (DEC-CVC-058): la misma plata no se aplica dos veces. Un cobro de un ingreso asentado en la cuenta de un cliente, o de un origen con plata devuelta, no se vincula a una factura externa ni se ofrece para
+ * 0216 (DEC-CVC-058): la misma plata no se aplica dos veces. Un cobro de un ingreso asentado en la cuenta de un cliente, o de un origen con plata devuelta, no se vincula a una factura externa ni se ofrece para
  * vincular. Con los casos de uso reales de caja (ingreso y devolución) y de comprobantes cargados sobre la misma base. El asiento lo escribe el dueño de la base (su alta real es de cuenta corriente).
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 120_000 });
 const HOY = hoyDeNegocio();
 
-describe.skipIf(base === null)("vínculo de cobros: sin doble aplicación (0221)", () => {
+describe.skipIf(base === null)("vínculo de cobros: sin doble aplicación (0216)", () => {
   let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
   let entornoBase: ReturnType<typeof crearEntornoDePrueba>;
   let entorno: ReturnType<typeof crearEntornoDeVentaSinEmision>;
@@ -270,7 +270,7 @@ describe.skipIf(base === null)("vínculo de cobros: sin doble aplicación (0221)
     const cliente = new pg.Client({ connectionString: limpia.base.dueno });
     await cliente.connect();
     try {
-      const archivo = "0221_revertir_vinculo_de_cobros_sin_doble_aplicacion.sql";
+      const archivo = "0216_revertir_vinculo_de_cobros_sin_doble_aplicacion.sql";
       const reversion = readFileSync(`migraciones/reversiones/${archivo}`, "utf8");
       await cliente.query(reversion);
       const { rows } = await cliente.query<{ src: string }>(
@@ -279,7 +279,7 @@ describe.skipIf(base === null)("vínculo de cobros: sin doble aplicación (0221)
       expect(rows[0]?.src).not.toContain("vcvc_cobro_devuelto");
       await expect(cliente.query(reversion)).rejects.toMatchObject({ code: "55000" });
       await cliente.query(
-        readFileSync("migraciones/0221_vinculo_de_cobros_sin_doble_aplicacion.sql", "utf8"),
+        readFileSync("migraciones/0216_vinculo_de_cobros_sin_doble_aplicacion.sql", "utf8"),
       );
     } finally {
       await cliente.end();

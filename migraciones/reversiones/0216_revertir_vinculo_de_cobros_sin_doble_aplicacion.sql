@@ -1,13 +1,13 @@
--- 0221_revertir: vuelve la función del disparador `vcvc_validar` a la de 0157, borra la regla de 0221 y su fila del registro. No toca datos (solo vuelve a permitir esos vínculos).
+-- 0216_revertir: vuelve la función del disparador `vcvc_validar` a la de 0157, borra la regla de 0216 y su fila del registro. No toca datos (solo vuelve a permitir esos vínculos).
 -- Se corre a mano, revisada, en UNA sola transacción y con el dueño de la base:
 --
 --     BEGIN;
---     \i migraciones/reversiones/0221_revertir_vinculo_de_cobros_sin_doble_aplicacion.sql
+--     \i migraciones/reversiones/0216_revertir_vinculo_de_cobros_sin_doble_aplicacion.sql
 --     COMMIT;
 DO $$
 BEGIN
   IF to_regprocedure('public.ventas_cargadas_disponible_del_cobro(uuid, uuid)') IS NULL THEN
-    RAISE EXCEPTION '0221 no está aplicada' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0216 no está aplicada' USING ERRCODE = '55000';
   END IF;
 END
 $$;
@@ -50,7 +50,7 @@ DROP FUNCTION public.ventas_cargadas_disponible_del_cobro(uuid, uuid);
 DO $$
 BEGIN
   IF to_regclass('public.migracion') IS NOT NULL THEN
-    DELETE FROM public.migracion WHERE nombre = '0221_vinculo_de_cobros_sin_doble_aplicacion.sql';
+    DELETE FROM public.migracion WHERE nombre = '0216_vinculo_de_cobros_sin_doble_aplicacion.sql';
   END IF;
 END
 $$;
