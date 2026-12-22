@@ -4,6 +4,7 @@
  * lo usan DENTRO de su propia transacción y autorizan con su propio guard.
  */
 export {
+  CLASE_DE_LA_SENA,
   CLASES_DE_ASIENTO,
   SENTIDOS,
   claseDe,

@@ -19,6 +19,9 @@ export type ClaseDeAsiento = Readonly<{
   admiteVencimiento: boolean;
 }>;
 
+/** La seña de una reserva (0182): la única clase que no cuenta en el saldo mientras está retenida (`persistencia/sena-retenida.ts`). */
+export const CLASE_DE_LA_SENA = "SENA";
+
 export const CLASES_DE_ASIENTO: readonly ClaseDeAsiento[] = [
   {
     sentido: "A_PAGAR",

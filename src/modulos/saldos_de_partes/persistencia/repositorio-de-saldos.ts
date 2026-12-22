@@ -3,9 +3,10 @@ import { importeDesdeTexto, type Importe } from "../../../primitivas/dinero/impo
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { esUuidCanonico, type EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
-import type { Sentido } from "../dominio/clases";
+import { CLASE_DE_LA_SENA, type Sentido } from "../dominio/clases";
 import type { Reparto } from "../dominio/distribucion";
 import { estaVencida } from "../dominio/vencida";
+import { importeQueCuenta, senaRetenidaDeLaParte } from "./sena-retenida";
 import type { SaldosDb } from "./esquema";
 import {
   aPartida,
@@ -63,16 +64,16 @@ export type { Reparto, Sentido };
  * no existe (`null`, o saldo cero: sin oráculo de existencia).
  */
 export interface RepositorioDeSaldos extends LecturasDeVariasPartes {
-  /** El saldo de la parte en ese sentido: positivo = se debe; negativo = saldo a favor. Cero si nunca tuvo asientos. */
+  /** El saldo de la parte en ese sentido: positivo = se debe; negativo = saldo a favor. Cero si nunca tuvo asientos. La seña retenida no cuenta (`sena-retenida.ts`). */
   saldoDeParte(empresa: EmpresaId, parteId: string, sentido: Sentido): Promise<Importe>;
-  /** El desglose por centro de costo (sucursal ascendente, «sin centro» al final): su suma es `saldoDeParte`. */
+  /** El desglose por centro de costo (sucursal ascendente, «sin centro» al final): el libro crudo, con la seña retenida incluida; sin señas, su suma es `saldoDeParte`. */
   saldoPorCentroDeCosto(empresa: EmpresaId, parteId: string, sentido: Sentido): Promise<Reparto[]>;
   /** Cuánto de un asiento está imputado, su tope y si está anulado. `null` si no existe (o no tiene saldo propio: un espejo). */
   estadoDeAsiento(empresa: EmpresaId, asientoId: string): Promise<EstadoDeAsiento | null>;
   /**
    * El estado de cuenta: TODOS los asientos de la parte en orden de registro (con las anulaciones como líneas propias, nada se oculta), cada uno con el
    * saldo corrido desde el primero. `desde` y `hasta` (fecha de negocio, inclusive) recortan lo que se devuelve pero NO el saldo corrido, que siempre
-   * es el real. La suma de todos los importes es `saldoDeParte`.
+   * es el real. La suma de todos los importes es `saldoDeParte`; de una seña sale solo lo aplicado, y sin nada aplicado no sale.
    */
   estadoDeCuenta(
     empresa: EmpresaId,
@@ -103,7 +104,7 @@ export function crearRepositorioDeSaldos(db: Kysely<SaldosDb>): RepositorioDeSal
       if (!esUuidCanonico(parteId)) return importeDesdeTexto(ARS, "0.00");
       const fila = await db
         .selectFrom("saldo_de_parte as s")
-        .select(sql<string>`s.saldo::text`.as("saldo"))
+        .select(sql<string>`(s.saldo + ${senaRetenidaDeLaParte})::text`.as("saldo"))
         .where("s.empresa_id", "=", empresa)
         .where("s.parte_id", "=", parteId)
         .where("s.sentido", "=", sentido)
@@ -155,12 +156,17 @@ export function crearRepositorioDeSaldos(db: Kysely<SaldosDb>): RepositorioDeSal
       // El saldo corrido se calcula sobre TODOS los asientos (ventana) y el recorte por fecha se aplica DESPUÉS, sobre la subconsulta.
       const todos = db
         .selectFrom("asiento_de_saldo as a")
+        .leftJoin("saldo_de_asiento as s", (j) =>
+          j.onRef("s.empresa_id", "=", "a.empresa_id").onRef("s.asiento_id", "=", "a.id"),
+        )
         .select([
           "a.id as id",
           "a.clase as clase",
           "a.naturaleza as naturaleza",
-          sql<string>`a.importe::text`.as("importe"),
-          sql<string>`(sum(a.importe) over (order by a.registrado_en, a.id))::text`.as("acumulado"),
+          sql<string>`(${importeQueCuenta})::text`.as("importe"),
+          sql<string>`(sum(${importeQueCuenta}) over (order by a.registrado_en, a.id))::text`.as(
+            "acumulado",
+          ),
           sql<string>`a.fecha_negocio::text`.as("fecha_negocio"),
           "a.registrado_en as registrado_en",
           sql<string | null>`a.vence_el::text`.as("vence_el"),
@@ -174,7 +180,9 @@ export function crearRepositorioDeSaldos(db: Kysely<SaldosDb>): RepositorioDeSal
         .where("a.empresa_id", "=", empresa)
         .where("a.parte_id", "=", parteId)
         .where("a.sentido", "=", sentido)
-        .where("a.moneda", "=", ARS);
+        .where("a.moneda", "=", ARS)
+        // La seña sin nada aplicado no es un movimiento de la cuenta.
+        .where(sql<boolean>`(a.clase <> ${CLASE_DE_LA_SENA} or ${importeQueCuenta} <> 0)`);
       let consulta = db.selectFrom(todos.as("t")).selectAll("t");
       if (desde !== null)
         consulta = consulta.where(sql`t.fecha_negocio::date`, ">=", sql`${desde}::date`);
