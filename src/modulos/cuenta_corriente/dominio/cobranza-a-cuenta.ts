@@ -2,9 +2,12 @@ import { importeCero, restar, sumar, type Importe } from "../../../primitivas/di
 import { uuidV5DeLista } from "../../../primitivas/identificadores/uuid-determinista";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import {
+  conSigno,
+  distribuirPorCentroDeCosto,
   repartirLoMasAntiguo,
   type CargoAbierto,
   type ImputacionRepartida,
+  type Reparto,
 } from "../../saldos_de_partes/publico";
 
 /**
@@ -67,6 +70,45 @@ export function repartirLaCobranza(
   // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral,CallExpression: inalcanzable con las validaciones de arriba (imputado ≤ deuda, misma moneda, pendientes no negativos).
   if (!reparto.ok) throw new Error(`invariante rota: el reparto falló (${reparto.error})`);
   return ok({ imputaciones: reparto.valor, imputado, excedente });
+}
+
+/** El mismo importe con el signo cambiado: en el libro, lo que cobra o queda a favor va en negativo. */
+export const negativo = (importe: Importe): Importe => ({
+  ...importe,
+  unidades: -importe.unidades,
+});
+
+/**
+ * La distribución por centro de costo del asiento COBRANZA: la de cada cargo, por lo que se le imputa (un cargo de ticket tiene un solo centro, su sucursal), juntada por centro y en signo −.
+ * Lo que no se puede repartir sin inventar centavos se rechaza.
+ */
+export function distribucionDeLaCobranza(
+  imputaciones: readonly ImputacionRepartida[],
+  distribuciones: ReadonlyMap<string, readonly Reparto[]>,
+  imputado: Importe,
+): Resultado<readonly Reparto[], "DISTRIBUCION_INVALIDA"> {
+  const renglones: Reparto[] = [];
+  for (const i of imputaciones) {
+    const pendientePorCentro = (distribuciones.get(i.cargoId) ?? []).map((r) => ({
+      centroDeCosto: r.centroDeCosto,
+      pendiente: r.importe,
+    }));
+    const parte = distribuirPorCentroDeCosto({
+      importe: i.importe,
+      imputaciones: [],
+      pendientePorCentro,
+    });
+    if (!parte.ok) return err("DISTRIBUCION_INVALIDA");
+    renglones.push(...parte.valor);
+  }
+  const juntos = distribuirPorCentroDeCosto({
+    importe: imputado,
+    imputaciones: renglones,
+    pendientePorCentro: [],
+  });
+  if (!juntos.ok) return err("DISTRIBUCION_INVALIDA");
+  // Stryker disable next-line StringLiteral: equivalente, `conSigno` niega con cualquier signo que no sea «+».
+  return ok(conSigno(juntos.valor, "-"));
 }
 
 // Los espacios de nombres son fijos: cambiar uno reescribiría la identidad de lo ya asentado.
