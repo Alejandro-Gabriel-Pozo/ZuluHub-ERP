@@ -668,6 +668,11 @@ describe.skipIf(base === null)("migración 0026: el cierre del día", () => {
           join(CARPETA_DE_MIGRACIONES, "reversiones", "0027_revertir_caja.sql"),
           "utf8",
         );
+        // La caja fuerte (0220) cuelga un disparador de `movimiento_caja` y lo referencia: se baja primero.
+        const deCajaFuerte = await readFile(
+          join(CARPETA_DE_MIGRACIONES, "reversiones", "0220_revertir_caja_fuerte.sql"),
+          "utf8",
+        );
         // Las devoluciones al proveedor (0084) apuntan a la lista del sistema de caja: se bajan antes.
         const deDevoluciones = await readFile(
           join(CARPETA_DE_MIGRACIONES, "reversiones", "0084_revertir_compras_devoluciones.sql"),
@@ -752,6 +757,7 @@ describe.skipIf(base === null)("migración 0026: el cierre del día", () => {
           "utf8",
         );
         await c.query("begin");
+        await c.query(deCajaFuerte);
         await c.query(deImportacion);
         await c.query(deTiques);
         await c.query(deVinculos);
