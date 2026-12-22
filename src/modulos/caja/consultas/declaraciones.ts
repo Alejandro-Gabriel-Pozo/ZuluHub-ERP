@@ -24,4 +24,5 @@ export const DECLARACIONES_DE_CONSULTAS = {
   cobrosDevolublesDeUnOrigen: { accion: "cajas.ver" },
   // La caja fuerte (E1a) tiene su propio permiso de lectura.
   listarCajasFuertes: { accion: "caja_fuerte.ver" },
+  historialDeCajaFuerte: { accion: "caja_fuerte.ver" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

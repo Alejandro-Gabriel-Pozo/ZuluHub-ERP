@@ -26,3 +26,9 @@ export type {
   EntradaDeListarCajasFuertes,
   ErrorAlListarCajasFuertes,
 } from "../consultas/listar-cajas-fuertes";
+export type {
+  EntradaDeHistorialDeCajaFuerte,
+  ErrorAlVerElHistorialDeCajaFuerte,
+  FilaDeHistorialDeCajaFuerte,
+  HistorialDeCajaFuerte,
+} from "../consultas/historial-de-caja-fuerte";

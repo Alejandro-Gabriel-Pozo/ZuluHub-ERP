@@ -24,7 +24,7 @@ import type { RepositorioDeSesiones } from "../persistencia/repositorio-de-sesio
 export type TxDeConsultasDeCaja = TxDeLecturaDeLaJornada &
   Readonly<{
     cajas: Pick<RepositorioDeCajas, "listarDeLaSucursal" | "obtener">;
-    cajasFuertes: Pick<RepositorioDeCajasFuertes, "listarDeLaSucursal">;
+    cajasFuertes: Pick<RepositorioDeCajasFuertes, "listarDeLaSucursal" | "obtener" | "historial">;
     sesiones: Pick<RepositorioDeSesiones, "obtener" | "listar" | "ultimaCerradaDeLaCaja">;
     movimientos: Pick<RepositorioDeMovimientos, "esperadoPorLinea" | "pagina" | "obtener">;
     /** Lo devuelto y lo devolvible de una cobranza (la devolución con medio): solo lectura. */

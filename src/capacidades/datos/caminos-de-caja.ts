@@ -17,6 +17,38 @@ const FORMULARIO_DE_CIERRE = "apps/web/ui/plantillas/caja/FormularioDeCierre.cli
 
 export const CAMINOS_DE_CAJA = {
   // Caja fuerte (E1b-1): la sucursal la fija el servidor; los rechazos son el aviso genérico o el del saldo, que no apuntan a un campo.
+  "contar-caja-fuerte": {
+    funcion: "Contar la caja fuerte",
+    pantallas: ["apps/web/ui/plantillas/caja/FormularioDeConteo.cliente.tsx"],
+    pasos: [
+      {
+        id: "conteo",
+        campos: {
+          contado: "importe-contado-de-caja-fuerte",
+          motivo: "motivo-de-conteo-de-caja-fuerte",
+        },
+      },
+    ],
+    deriva: [],
+    accion: {
+      clave: "caja_fuerte.administrar",
+      requiere: ["importe-contado-de-caja-fuerte"],
+      admite: ["motivo-de-conteo-de-caja-fuerte"],
+    },
+    camposDeError: [],
+  },
+  "anular-traspaso-de-caja-fuerte": {
+    funcion: "Anular un traspaso con la caja fuerte",
+    pantallas: ["apps/web/ui/plantillas/caja/HistorialDeCajaFuerte.cliente.tsx"],
+    pasos: [{ id: "motivo", campos: { motivo: "motivo-de-anulacion-de-traspaso-de-caja-fuerte" } }],
+    deriva: [],
+    accion: {
+      clave: "caja_fuerte.traspasar",
+      requiere: ["motivo-de-anulacion-de-traspaso-de-caja-fuerte"],
+      admite: [],
+    },
+    camposDeError: [],
+  },
   "agregar-caja-fuerte": {
     funcion: "Agregar una caja fuerte a la sucursal elegida",
     pantallas: ["apps/web/ui/plantillas/caja/AltaDeCajaFuerte.cliente.tsx"],

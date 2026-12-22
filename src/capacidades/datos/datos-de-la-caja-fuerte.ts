@@ -58,4 +58,22 @@ export const DATOS_DE_CAJA_FUERTE = {
     "FormularioDeTraspaso.cliente.tsx",
     "caja_fuerte.traspasar",
   ),
+  "importe-contado-de-caja-fuerte": CAJA_FUERTE_DATO(
+    "src/modulos/caja/dominio/importes.ts",
+    "Importe en pesos, cero o más, que hay de verdad en la caja fuerte al contarla.",
+    "FormularioDeConteo.cliente.tsx",
+    "caja_fuerte.administrar",
+  ),
+  "motivo-de-conteo-de-caja-fuerte": CAJA_FUERTE_DATO(
+    "src/modulos/caja/dominio/texto.ts",
+    "Motivo de un conteo de la caja fuerte; obligatorio si lo contado no coincide con el saldo.",
+    "FormularioDeConteo.cliente.tsx",
+    "caja_fuerte.administrar",
+  ),
+  "motivo-de-anulacion-de-traspaso-de-caja-fuerte": CAJA_FUERTE_DATO(
+    "src/modulos/caja/dominio/texto.ts",
+    "Motivo, obligatorio, de la anulación de un traspaso con la caja fuerte.",
+    "HistorialDeCajaFuerte.cliente.tsx",
+    "caja_fuerte.traspasar",
+  ),
 } as const;

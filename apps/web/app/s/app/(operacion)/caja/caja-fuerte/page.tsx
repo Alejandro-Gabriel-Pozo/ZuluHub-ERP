@@ -6,6 +6,7 @@ import { ESTADOS_DE_CAJA } from "../../../../../../ui/plantillas/caja/modelo-de-
 import type { CajaAbiertaParaTraspasar } from "../../../../../../ui/plantillas/caja/modelo-de-caja-fuerte";
 import { PantallaDeCajaFuerte } from "../../../../../../ui/plantillas/caja/PantallaDeCajaFuerte";
 import {
+  contarCajaFuerteAccion,
   crearCajaFuerteAccion,
   ponerSaldoInicialAccion,
   traspasarCajaFuerteAccion,
@@ -37,6 +38,7 @@ export default async function PaginaDeCajaFuerte() {
           crear: crearCajaFuerteAccion,
           saldoInicial: ponerSaldoInicialAccion,
           traspasar: traspasarCajaFuerteAccion,
+          contar: contarCajaFuerteAccion,
         }}
       />
     );
