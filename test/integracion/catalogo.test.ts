@@ -1014,10 +1014,13 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["armado_id", "cama_id"].map((c) => `pedernal_app:estadia.${c}`),
           // 0178: la estadía se vincula una vez con un cliente y se anonimiza una vez
           ...["parte_id", "anonimizada_en"].map((c) => `pedernal_app:estadia.${c}`),
-          // Renglones pactados: lo único que cambia es que se anulan
-          ...["estado", "anulado_por_pacto_id", "motivo_de_anulacion"].map(
-            (c) => `pedernal_app:renglon_pactado.${c}`,
-          ),
+          // Renglones pactados: lo único que cambia es que se anulan o se marcan como no dormidos
+          ...[
+            "estado",
+            "anulado_por_pacto_id",
+            "motivo_de_anulacion",
+            "no_dormida_por_pacto_id",
+          ].map((c) => `pedernal_app:renglon_pactado.${c}`),
           // 0171: figuras del salón; la figura cambia de lugar, de tamaño y de estado (nunca de tipo ni de sucursal); su casilla solo se activa o se desactiva
           ...["columna", "fila", "ancho", "alto", "activa"].map(
             (c) => `pedernal_app:figura_de_salon.${c}`,
@@ -2536,6 +2539,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "valor_id",
             "origen_del_precio",
             "motivo_de_cortesia",
+            "no_dormida_por_pacto_id",
           ].map((c) => `renglon_pactado.${c}`),
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
