@@ -21,7 +21,6 @@ import {
   renglonesParaCotizar,
   resumenDeRenglon,
   totalDelPie,
-  type ProveedorParaElegir,
   type RenglonEscrito,
 } from "./modelo-de-nueva-compra";
 import {
