@@ -20,6 +20,18 @@ const REVERSION_DE_RENGLONES = archivoDe("reversiones", "_revertir_renglones_pac
 const leer = (archivo: string): Promise<string> =>
   readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
 
-/** Cuelgan de la estadía y de las tarifas: las pruebas de reversión de lo anterior los quitan primero y los vuelven a poner al final. */
-export const revertirLosRenglones = () => leer(REVERSION_DE_RENGLONES);
-export const aplicarLosRenglones = () => leer(MIGRACION_DE_RENGLONES);
+const MIGRACION_DE_CONCEPTOS = archivoDe(".", "_conceptos_de_tarifa_y_precio_por_armado.sql");
+const REVERSION_DE_CONCEPTOS = archivoDe("reversiones", "_revertir_conceptos_de_tarifa.sql");
+
+/**
+ * Cuelgan de la estadía y de las tarifas: las pruebas de reversión de lo anterior los quitan primero y los vuelven a poner al final. Los conceptos de tarifa (que amplían restricciones de los
+ * renglones y cuelgan de los armados) se quitan antes que ellos y se vuelven a poner después.
+ */
+export const revertirLosRenglones = async () =>
+  `${await leer(REVERSION_DE_CONCEPTOS)}\n${await leer(REVERSION_DE_RENGLONES)}`;
+export const aplicarLosRenglones = async () =>
+  `${await leer(MIGRACION_DE_RENGLONES)}\n${await leer(MIGRACION_DE_CONCEPTOS)}`;
+
+/** Los conceptos de tarifa referencian los armados: quien revierte los armados los quita antes y los vuelve a poner al final. */
+export const revertirLosConceptos = () => leer(REVERSION_DE_CONCEPTOS);
+export const aplicarLosConceptos = () => leer(MIGRACION_DE_CONCEPTOS);

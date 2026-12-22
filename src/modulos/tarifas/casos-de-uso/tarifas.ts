@@ -2,7 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { esPasoDeRedondeo } from "../../../primitivas/dinero/variacion-de-tarifa";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import { nombreDeTarifaDesdeTexto } from "../../../primitivas/texto/nombre-de-tarifa";
-import { esUnidadDeCobro } from "../dominio/tarifas";
+import { esCobroDeConcepto, esUnidadDeCobro } from "../dominio/tarifas";
 import type { EstadoDeTarifa, Tarifa } from "../persistencia/repositorio-de-tarifas";
 import {
   dejarConstancia,
@@ -24,12 +24,14 @@ export type EntradaDeCrearTarifa = Readonly<{
   unidadDeCobro: string;
   /** Uno de los pasos admitidos (`PASOS_DE_REDONDEO`), obligatorio: nadie lo elige por omisión (DEC-RES-053). */
   redondeo: string;
+  /** El primer concepto BASE (el alojamiento), que la tarifa no puede no tener; su `id` también lo genera la pantalla. */
+  conceptoBase: Readonly<{ id: string; productoId: string; cobro: string }>;
 }>;
 export type SalidaDeCrearTarifa = Readonly<{ tarifa: Tarifa; yaExistia: boolean }>;
 
 /**
  * Crear una tarifa (guard `tarifas.crear`; la sucursal en el alcance): nombre único por sucursal, unidad de cobro (inmutable) y redondeo obligatorio. Nace activa y sin períodos (sin
- * período no cotiza ninguna noche). Repetición (`CLAVE_DE_IDEMPOTENCIA`, el id que manda la pantalla): el mismo pedido devuelve la tarifa ya creada (`yaExistia`) sin escribir ni auditar;
+ * período no cotiza ninguna noche), con su concepto base en la misma transacción. Repetición (`CLAVE_DE_IDEMPOTENCIA`, el id que manda la pantalla): el mismo pedido devuelve la tarifa ya creada (`yaExistia`) sin escribir ni auditar;
  * el mismo id con otro contenido es `CLAVE_REUTILIZADA`. Concurrencia: dos altas con el mismo nombre a la vez, entra una (`TARIFA_YA_EXISTE`, índice único).
  */
 export function armarCrearTarifa(dependencias: DependenciasDeTarifas) {
@@ -44,6 +46,12 @@ export function armarCrearTarifa(dependencias: DependenciasDeTarifas) {
     const unidadDeCobro = entrada.unidadDeCobro;
     if (!esPasoDeRedondeo(entrada.redondeo)) return err("REDONDEO_INVALIDO");
     const redondeo = entrada.redondeo;
+    const base = entrada.conceptoBase;
+    if (!esId(base?.id) || !esId(base?.productoId)) return err("IDENTIFICADOR_INVALIDO");
+    if (!esCobroDeConcepto(base.cobro) || base.cobro === "POR_MENOR") {
+      return err("CONCEPTO_INVALIDO");
+    }
+    const cobro = base.cobro;
     return traducirErrores(
       await dependencias.transacciones.ejecutar(
         { contexto },
@@ -55,7 +63,12 @@ export function armarCrearTarifa(dependencias: DependenciasDeTarifas) {
           const yaCargada = async (): Promise<R<SalidaDeCrearTarifa> | null> => {
             const existente = await tx.tarifas.tarifaPorId(contexto.empresaId, entrada.id);
             if (existente === null) return null;
+            const concepto = await tx.tarifas.conceptoPorId(contexto.empresaId, base.id);
             const mismo =
+              concepto !== null &&
+              concepto.tarifaId === existente.id &&
+              concepto.productoId === base.productoId &&
+              concepto.cobro === cobro &&
               existente.sucursalId === entrada.sucursalId &&
               existente.nombre === nombre.valor &&
               existente.unidadDeCobro === unidadDeCobro &&
@@ -75,6 +88,19 @@ export function armarCrearTarifa(dependencias: DependenciasDeTarifas) {
           });
           // No escribió: otra alta con ese id ganó (se lee lo hecho) o el id es de otra empresa (no se ve: lo trata como reutilizado).
           if (creada === undefined) return (await yaCargada()) ?? err("CLAVE_REUTILIZADA");
+          const concepto = await tx.tarifas.insertarConcepto(contexto.empresaId, {
+            id: base.id,
+            sucursalId: creada.sucursalId,
+            tarifaId: creada.id,
+            productoId: base.productoId,
+            rol: "BASE",
+            cobro,
+            incluido: false,
+            cargadoEn: contexto.ahora,
+            cargadoPor: previo.valor.persona,
+          });
+          // El id del concepto ya existe: es de otro pedido. Un error revierte también la tarifa.
+          if (concepto === undefined) return err("CLAVE_REUTILIZADA");
           await dejarConstancia(tx, contexto, previo.valor.persona, {
             accion: "TARIFA_CREADA",
             entidad: "tarifa",
@@ -84,12 +110,13 @@ export function armarCrearTarifa(dependencias: DependenciasDeTarifas) {
               nombre: creada.nombre,
               unidadDeCobro: creada.unidadDeCobro,
               redondeo: creada.redondeo,
+              conceptoBase: { id: concepto.id, productoId: concepto.productoId, cobro },
             },
           });
           return ok({ tarifa: creada, yaExistia: false });
         },
       ),
-      ["TARIFA_YA_EXISTE", "SUCURSAL_NO_ENCONTRADA", "NOMBRE_INVALIDO"],
+      ["TARIFA_YA_EXISTE", "SUCURSAL_NO_ENCONTRADA", "NOMBRE_INVALIDO", "PRODUCTO_NO_VENDIBLE"],
     );
   };
 }

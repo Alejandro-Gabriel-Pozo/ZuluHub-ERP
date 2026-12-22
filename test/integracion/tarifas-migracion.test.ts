@@ -83,11 +83,27 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
     );
     return id;
   };
-  const tarifa = (
+  /** Los conceptos que 0215 le exige a una tarifa para que las pruebas de 0191 sigan cargando precios. */
+  const conceptos = async (s: SesionDePrueba, tarifaId: string) => {
+    for (const [producto, cobro] of [
+      [alojamiento, "POR_CANTIDAD_DE_ADULTOS"],
+      [menor, "POR_MENOR"],
+    ]) {
+      acepta(
+        await s.intentar(
+          `insert into concepto_de_tarifa (id, empresa_id, sucursal_id, tarifa_id, producto_id, rol, cobro, incluido, cargado_en, cargado_por)
+           select $1, empresa_id, sucursal_id, id, $2, 'BASE', $3, false, $4, $5 from tarifa where id = $6`,
+          [randomUUID(), producto, cobro, AHORA, m.persona, tarifaId],
+        ),
+      );
+    }
+  };
+  /** Una tarifa (con sus conceptos) como la da de alta la aplicación. */
+  const tarifa = async (
     s: SesionDePrueba,
     d: Partial<{ nombre: string; redondeo: string; unidad: string; sucursal: string }> = {},
-  ): Promise<Intento> =>
-    s.intentar(
+  ): Promise<Intento> => {
+    const r = await s.intentar(
       `insert into tarifa (id, empresa_id, sucursal_id, nombre, unidad_de_cobro, redondeo, creada_en, creada_por)
        values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
       [
@@ -101,6 +117,9 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
         m.persona,
       ],
     );
+    if (r.ok) await conceptos(s, idDe(r));
+    return r;
+  };
   const periodo = (
     s: SesionDePrueba,
     tarifaId: string,
@@ -306,9 +325,11 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
     await conAppDe(b(), m, async (s) => {
       const { t, p, categoria } = await armado(s);
       const v = idDe(await valor(s, t, p, categoria));
-      expect(restriccion(await valor(s, t, p, categoria, { clave: "MENOR", adultos: 2 }))).toBe(
-        "valor_clave_ck",
-      );
+      expect(
+        restriccion(
+          await valor(s, t, p, categoria, { producto: menor, clave: "MENOR", adultos: 2 }),
+        ),
+      ).toBe("valor_clave_ck");
       expect(restriccion(await valor(s, t, p, categoria, { adultos: null }))).toBe(
         "valor_clave_ck",
       );
@@ -552,12 +573,21 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
       await c.connect();
       try {
         const mundo = await crearMundo(c);
+        const producto = await productoDeBase(c, mundo.empresa);
         await conAppDe(aparte.base, mundo, async (s) => {
+          const t = randomUUID();
           acepta(
             await s.intentar(
               `insert into tarifa (id, empresa_id, sucursal_id, nombre, unidad_de_cobro, redondeo, creada_en, creada_por)
                values ($1, $2, $3, 'Rack', 'UNIDAD_NOCHE', 100, $4, $5)`,
-              [randomUUID(), mundo.empresa, mundo.sucursal, AHORA, mundo.persona],
+              [t, mundo.empresa, mundo.sucursal, AHORA, mundo.persona],
+            ),
+          );
+          acepta(
+            await s.intentar(
+              `insert into concepto_de_tarifa (id, empresa_id, sucursal_id, tarifa_id, producto_id, rol, cobro, incluido, cargado_en, cargado_por)
+               values ($1, $2, $3, $4, $5, 'BASE', 'POR_ARMADO', false, $6, $7)`,
+              [randomUUID(), mundo.empresa, mundo.sucursal, t, producto, AHORA, mundo.persona],
             ),
           );
           expect((await s.confirmar()).ok).toBe(true);

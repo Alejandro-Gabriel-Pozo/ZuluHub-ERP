@@ -191,6 +191,7 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
         nombre: nombreUnico("Rack"),
         unidadDeCobro: "UNIDAD_NOCHE",
         redondeo: "100",
+        conceptoBase: { id: id(), productoId: alojamiento, cobro: "POR_CANTIDAD_DE_ADULTOS" },
       }),
     ).tarifa;
     const p = valor(
@@ -261,6 +262,116 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
         error(await casos.pactarPrecio(m.ctx(), { id: id(), estadiaId: e.id, tarifaId: id() })),
       ).toBe("TARIFA_NO_ENCONTRADA");
       expect(await vigentes(e.id)).toEqual([]);
+    });
+  });
+
+  describe("con tarifa por armado y desayuno incluido (DEC-RES-067)", () => {
+    const porArmado = async (h: { habitacion: string; tipo: string }) => {
+      const armado = valor(
+        await casos.crearArmado(m.ctx(), { id: id(), nombre: nombreUnico("Doble"), plazas: 2 }),
+      ).armado.id;
+      valor(
+        await casos.definirArmadosDeLaHabitacion(m.ctx(), {
+          habitacionId: h.habitacion,
+          armadoIds: [armado],
+        }),
+      );
+      const desayuno = await productoDeBase(dueno, m.empresa, { nombre: nombreUnico("Desayuno") });
+      const t = valor(
+        await tarifas.crearTarifa(m.ctx(), {
+          id: id(),
+          sucursalId: m.sucursal,
+          nombre: nombreUnico("Rack"),
+          unidadDeCobro: "UNIDAD_NOCHE",
+          redondeo: "100",
+          conceptoBase: { id: id(), productoId: alojamiento, cobro: "POR_ARMADO" },
+        }),
+      ).tarifa;
+      const c = valor(
+        await tarifas.agregarConcepto(m.ctx(), {
+          id: id(),
+          tarifaId: t.id,
+          versionEsperada: t.version,
+          productoId: desayuno,
+          rol: "ADICIONAL",
+          cobro: "POR_PERSONA_ADULTA",
+          incluido: true,
+        }),
+      ).tarifa;
+      const p = valor(
+        await tarifas.agregarPeriodo(m.ctx(), {
+          id: id(),
+          tarifaId: t.id,
+          versionEsperada: c.version,
+          desde: dia(0),
+          hasta: dia(60),
+        }),
+      );
+      const fila = (importe: string) => ({
+        id: id(),
+        periodoId: p.periodo.id,
+        categoriaId: h.tipo,
+        productoId: alojamiento,
+        clave: "ARMADO",
+        adultos: null,
+        armadoId: armado,
+        importe,
+      });
+      const cargada = valor(
+        await tarifas.cargarValores(m.ctx(), {
+          tarifaId: t.id,
+          versionEsperada: p.tarifa.version,
+          valores: [fila("70000")],
+        }),
+      ).tarifa;
+      return { armado, tarifaId: t.id, version: cargada.version, fila };
+    };
+
+    it("pacta el precio del armado y deja el desayuno incluido en la foto, sin sumar; sin armado, SIN_VALOR", async () => {
+      const h = await habitacion();
+      const a = await porArmado(h);
+      const sin = valor(await casos.crearEstadia(m.ctx(), pedido(h.habitacion))).estadia;
+      expect(
+        error(
+          await casos.pactarPrecio(m.ctx(), { id: id(), estadiaId: sin.id, tarifaId: a.tarifaId }),
+        ),
+      ).toBe("SIN_VALOR");
+      const h2 = await habitacion();
+      const b = await porArmado(h2);
+      const con = valor(
+        await casos.crearEstadia(
+          m.ctx(),
+          pedido(h2.habitacion, { armadoId: b.armado, adultos: 1 }),
+        ),
+      ).estadia;
+      const r = valor(
+        await casos.pactarPrecio(m.ctx(), { id: id(), estadiaId: con.id, tarifaId: b.tarifaId }),
+      );
+      expect(r.total).toBe("210000.00");
+      expect(r.renglones.map((x) => [x.clave, x.importe]).sort()).toEqual(
+        [
+          ...Array<string[]>(3).fill(["ARMADO", "70000.00"]),
+          ...Array<string[]>(3).fill(["INCLUIDO", "0.00"]),
+        ].sort(),
+      );
+    });
+
+    it("un guardado de la tarifa mientras se pacta no mezcla: se pacta entero un precio o el otro", async () => {
+      const h = await habitacion();
+      const a = await porArmado(h);
+      const e = valor(
+        await casos.crearEstadia(m.ctx(), pedido(h.habitacion, { armadoId: a.armado })),
+      ).estadia;
+      const [pactado, guardado] = await Promise.all([
+        casos.pactarPrecio(m.ctx(), { id: id(), estadiaId: e.id, tarifaId: a.tarifaId }),
+        tarifas.cargarValores(m.ctx(), {
+          tarifaId: a.tarifaId,
+          versionEsperada: a.version,
+          valores: [a.fila("90000")],
+        }),
+      ]);
+      expect(guardado.ok).toBe(true);
+      expect(["210000.00", "270000.00"]).toContain(valor(pactado).total);
     });
   });
 

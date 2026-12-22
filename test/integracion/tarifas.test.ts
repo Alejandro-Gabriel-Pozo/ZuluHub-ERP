@@ -178,11 +178,36 @@ describe.skipIf(base === null)("tarifas: casos de uso y consultas", () => {
       nombre: nombreUnico("Rack"),
       unidadDeCobro: "UNIDAD_NOCHE",
       redondeo: "100",
+      conceptoBase: conceptoBase(),
       ...parcial,
     });
+  /** El concepto base con el que nace una tarifa: el alojamiento, un total según la cantidad de adultos. */
+  const conceptoBase = () => ({
+    id: id(),
+    productoId: alojamiento,
+    cobro: "POR_CANTIDAD_DE_ADULTOS",
+  });
+  /** Un concepto más en una tarifa; devuelve la tarifa con su versión nueva. */
+  const agregar = async (
+    t: Readonly<{ id: string; version: number }>,
+    parcial: Partial<Parameters<typeof casos.agregarConcepto>[1]> = {},
+  ) =>
+    valor(
+      await casos.agregarConcepto(m.ctx(), {
+        id: id(),
+        tarifaId: t.id,
+        versionEsperada: t.version,
+        productoId: suplemento,
+        rol: "BASE",
+        cobro: "POR_MENOR",
+        incluido: false,
+        ...parcial,
+      }),
+    );
   /** Una tarifa con un período de enero de 2027 y un tipo: lo que necesita casi toda prueba. */
   const armado = async () => {
-    const t = valor(await crear()).tarifa;
+    const creada = valor(await crear()).tarifa;
+    const t = (await agregar(creada)).tarifa;
     const p = valor(
       await casos.agregarPeriodo(m.ctx(), {
         id: id(),
@@ -240,6 +265,7 @@ describe.skipIf(base === null)("tarifas: casos de uso y consultas", () => {
         nombre: nombreUnico("Rack"),
         unidadDeCobro: "UNIDAD_NOCHE",
         redondeo: "1000",
+        conceptoBase: conceptoBase(),
       };
       const primera = valor(await casos.crearTarifa(m.ctx(), pedido));
       expect(primera).toMatchObject({
@@ -724,6 +750,215 @@ describe.skipIf(base === null)("tarifas: casos de uso y consultas", () => {
     });
   });
 
+  describe("conceptos", () => {
+    it("una regla sin ocupación vale para los dos lados de un producto: quitar uno solo no la retira", async () => {
+      const { tarifa, periodo } = await armado();
+      const extra = await agregar(tarifa, { rol: "ADICIONAL", cobro: "POR_PERSONA_ADULTA" });
+      const conRegla = valor(
+        await casos.cargarRegla(m.ctx(), {
+          id: id(),
+          tarifaId: tarifa.id,
+          versionEsperada: extra.tarifa.version,
+          periodoId: periodo.id,
+          cuando: "DIA_DE_SEMANA",
+          diaDeSemana: 6,
+          productoId: suplemento,
+          categoriaId: null,
+          clave: null,
+          adultos: null,
+          tipo: "PORCENTAJE",
+          valor: "10",
+        }),
+      ).tarifa;
+      valor(
+        await casos.quitarConcepto(m.ctx(), {
+          tarifaId: tarifa.id,
+          conceptoId: extra.concepto.id,
+          versionEsperada: conRegla.version,
+        }),
+      );
+      expect(
+        valor(await consultas.verTarifa(m.ctx(), { tarifaId: tarifa.id })).reglas,
+      ).toHaveLength(1);
+    });
+
+    const vigentesDe = (tarifaId: string) =>
+      contar("select count(*) as n from concepto_de_tarifa where tarifa_id = $1 and vigente", [
+        tarifaId,
+      ]);
+
+    it("agregar un concepto dos veces con el mismo id deja uno solo y una auditoría; con otro contenido, CLAVE_REUTILIZADA", async () => {
+      const t = valor(await crear()).tarifa;
+      const pedido = {
+        id: id(),
+        tarifaId: t.id,
+        versionEsperada: t.version,
+        productoId: suplemento,
+        rol: "ADICIONAL",
+        cobro: "POR_PERSONA_ADULTA",
+        incluido: false,
+      };
+      expect(valor(await casos.agregarConcepto(m.ctx(), pedido)).yaExistia).toBe(false);
+      expect(valor(await casos.agregarConcepto(m.ctx(), pedido)).yaExistia).toBe(true);
+      expect(await vigentesDe(t.id)).toBe(2);
+      expect(await auditorias("CONCEPTO_DE_TARIFA_AGREGADO", pedido.id)).toBe(1);
+      expect(error(await casos.agregarConcepto(m.ctx(), { ...pedido, rol: "BASE" }))).toBe(
+        "CLAVE_REUTILIZADA",
+      );
+    });
+
+    it("lo que no está permitido se rechaza: base incluido, forma desconocida, producto que no se vende, el mismo producto dos veces del mismo lado", async () => {
+      const t = valor(await crear()).tarifa;
+      const agregarCon = (parcial: Partial<Parameters<typeof casos.agregarConcepto>[1]>) =>
+        casos.agregarConcepto(m.ctx(), {
+          id: id(),
+          tarifaId: t.id,
+          versionEsperada: t.version,
+          productoId: suplemento,
+          rol: "ADICIONAL",
+          cobro: "POR_ARMADO",
+          incluido: false,
+          ...parcial,
+        });
+      expect(error(await agregarCon({ rol: "BASE", incluido: true }))).toBe("CONCEPTO_INVALIDO");
+      expect(error(await agregarCon({ cobro: "POR_MES" }))).toBe("CONCEPTO_INVALIDO");
+      expect(error(await agregarCon({ productoId: insumo }))).toBe("PRODUCTO_NO_VENDIBLE");
+      expect(error(await agregarCon({ productoId: alojamiento }))).toBe("CONCEPTO_YA_ESTA");
+      expect(error(await crear({ conceptoBase: { ...conceptoBase(), cobro: "POR_MENOR" } }))).toBe(
+        "CONCEPTO_INVALIDO",
+      );
+      expect(await vigentesDe(t.id)).toBe(1);
+    });
+
+    it("quitar un concepto dos veces: la segunda devuelve yaEstaba sin escribir ni auditar", async () => {
+      const { tarifa } = await armado();
+      const extra = await agregar(tarifa, {
+        productoId: suplemento,
+        rol: "ADICIONAL",
+        cobro: "POR_PERSONA_ADULTA",
+      });
+      const pedido = {
+        tarifaId: tarifa.id,
+        conceptoId: extra.concepto.id,
+        versionEsperada: extra.tarifa.version,
+      };
+      expect(valor(await casos.quitarConcepto(m.ctx(), pedido)).yaEstaba).toBe(false);
+      expect(valor(await casos.quitarConcepto(m.ctx(), pedido)).yaEstaba).toBe(true);
+      expect(await auditorias("CONCEPTO_DE_TARIFA_QUITADO", extra.concepto.id)).toBe(1);
+    });
+
+    it("quitar un concepto retira sus precios y sus reglas; volver a agregarlo no los recupera", async () => {
+      const { tarifa, periodo, categoria } = await armado();
+      // Un producto que solo está del lado de los adultos (el suplemento ya es concepto por menor de `armado`).
+      const desayuno = await productoDeBase(dueno, m.empresa, { nombre: nombreUnico("Desayuno") });
+      const extra = await agregar(tarifa, {
+        productoId: desayuno,
+        rol: "ADICIONAL",
+        cobro: "POR_PERSONA_ADULTA",
+      });
+      const conPrecios = valor(
+        await casos.cargarValores(m.ctx(), {
+          tarifaId: tarifa.id,
+          versionEsperada: extra.tarifa.version,
+          valores: [
+            filaDeValor(periodo.id, categoria),
+            filaDeValor(periodo.id, categoria, {
+              productoId: desayuno,
+              clave: "ADULTO",
+              adultos: null,
+              importe: "5000",
+            }),
+          ],
+        }),
+      ).tarifa;
+      const conRegla = valor(
+        await casos.cargarRegla(m.ctx(), {
+          id: id(),
+          tarifaId: tarifa.id,
+          versionEsperada: conPrecios.version,
+          periodoId: periodo.id,
+          cuando: "DIA_DE_SEMANA",
+          diaDeSemana: 6,
+          productoId: desayuno,
+          categoriaId: null,
+          clave: null,
+          adultos: null,
+          tipo: "PORCENTAJE",
+          valor: "10",
+        }),
+      ).tarifa;
+      const sinEl = valor(
+        await casos.quitarConcepto(m.ctx(), {
+          tarifaId: tarifa.id,
+          conceptoId: extra.concepto.id,
+          versionEsperada: conRegla.version,
+        }),
+      ).tarifa;
+      let ficha = valor(await consultas.verTarifa(m.ctx(), { tarifaId: tarifa.id }));
+      expect(ficha.valores.map((v) => v.productoId)).toEqual([alojamiento]);
+      expect(ficha.reglas).toEqual([]);
+      await agregar(sinEl, {
+        productoId: desayuno,
+        rol: "ADICIONAL",
+        cobro: "POR_PERSONA_ADULTA",
+      });
+      ficha = valor(await consultas.verTarifa(m.ctx(), { tarifaId: tarifa.id }));
+      expect(ficha.valores.map((v) => v.productoId)).toEqual([alojamiento]);
+      expect(ficha.reglas).toEqual([]);
+      // La historia queda: el precio cargado y su retiro.
+      expect(await valoresDe(tarifa.id)).toBe(3);
+    });
+
+    it("el último concepto base no se quita, ni siquiera pidiendo dos a la vez", async () => {
+      const creada = valor(await crear()).tarifa;
+      const primero = valor(await consultas.verTarifa(m.ctx(), { tarifaId: creada.id }))
+        .conceptos[0]!;
+      expect(
+        error(
+          await casos.quitarConcepto(m.ctx(), {
+            tarifaId: creada.id,
+            conceptoId: primero.id,
+            versionEsperada: creada.version,
+          }),
+        ),
+      ).toBe("ULTIMO_CONCEPTO_BASE");
+      const segundo = await agregar(creada, {
+        productoId: suplemento,
+        cobro: "POR_CANTIDAD_DE_ADULTOS",
+      });
+      const quitar = (conceptoId: string) =>
+        casos.quitarConcepto(m.ctx(), {
+          tarifaId: creada.id,
+          conceptoId,
+          versionEsperada: segundo.tarifa.version,
+        });
+      const [a, b] = await Promise.all([quitar(primero.id), quitar(segundo.concepto.id)]);
+      expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);
+      expect(await vigentesDe(creada.id)).toBe(1);
+    });
+
+    it("la base no deja una tarifa sin concepto base ni un precio de algo que la tarifa no cobra así", async () => {
+      const { tarifa, periodo, categoria } = await armado();
+      expect(
+        error(
+          await casos.cargarValores(m.ctx(), {
+            tarifaId: tarifa.id,
+            versionEsperada: tarifa.version,
+            valores: [filaDeValor(periodo.id, categoria, { clave: "ADULTO", adultos: null })],
+          }),
+        ),
+      ).toBe("CONCEPTO_NO_ESTA_EN_LA_TARIFA");
+      await expect(
+        dueno.query(
+          "update concepto_de_tarifa set vigente = false, dado_de_baja_en = now(), dado_de_baja_por = $2 where tarifa_id = $1",
+          [tarifa.id, m.persona],
+        ),
+      ).rejects.toMatchObject({
+        constraint: expect.stringMatching(/concepto_persona_del_contexto|tarifa_sin_concepto_base/),
+      });
+    });
+  });
+
   describe("concurrencia con dos actores sobre la misma tarifa", () => {
     it("dos cargas de valores a la vez con la misma versión: una pasa y la otra recibe VERSION_DESACTUALIZADA sin dejar nada", async () => {
       const { tarifa, periodo, categoria } = await armado();
@@ -848,16 +1083,17 @@ describe.skipIf(base === null)("tarifas: casos de uso y consultas", () => {
       ).not.toContain(tarifa.id);
     });
 
-    it("el mapa de restricciones a errores tiene exactamente las restricciones de las cinco tablas y de sus disparadores", async () => {
+    it("el mapa de restricciones a errores tiene exactamente las restricciones de las seis tablas y de sus disparadores", async () => {
       const enLaBase = (
         await dueno.query<{ nombre: string }>(
           `select conname as nombre from pg_constraint
-             where conrelid in ('tarifa'::regclass, 'periodo_de_tarifa'::regclass, 'valor_de_tarifa'::regclass, 'regla_de_tarifa'::regclass, 'feriado'::regclass)
+             where conrelid in ('tarifa'::regclass, 'periodo_de_tarifa'::regclass, 'valor_de_tarifa'::regclass, 'regla_de_tarifa'::regclass, 'feriado'::regclass, 'concepto_de_tarifa'::regclass)
                and contype in ('p', 'u', 'c', 'f', 'x')
-           union select indexname from pg_indexes where tablename in ('tarifa', 'feriado') and indexdef like 'CREATE UNIQUE INDEX%' and indexname like '%_uk'
+           union select indexname from pg_indexes where tablename in ('tarifa', 'feriado', 'concepto_de_tarifa') and indexdef like 'CREATE UNIQUE INDEX%' and indexname like '%_uk'
            union select (regexp_matches(pg_get_functiondef(p.oid), 'CONSTRAINT = ''([a-z_]+)''', 'g'))[1]
              from pg_proc p where p.proname in ('tarifa_validar_alta', 'tarifa_validar_cambio', 'periodo_validar_alta', 'periodo_validar_cambio',
-               'valor_validar_alta', 'regla_validar_alta', 'feriado_validar_alta', 'feriado_validar_cambio')`,
+               'valor_validar_alta', 'regla_validar_alta', 'feriado_validar_alta', 'feriado_validar_cambio',
+               'concepto_validar_alta', 'concepto_validar_cambio', 'tarifa_verificar_base')`,
         )
       ).rows
         .map((f) => f.nombre)

@@ -48,6 +48,26 @@ export const DECLARACIONES = {
       },
     },
   },
+  agregarConcepto: {
+    accion: "tarifas.editar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DE_LAS_TARIFAS,
+        it: "agregar un concepto dos veces con el mismo id deja uno solo y una auditoría; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  quitarConcepto: {
+    accion: "tarifas.editar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LAS_TARIFAS,
+        it: "quitar un concepto dos veces: la segunda devuelve yaEstaba sin escribir ni auditar",
+      },
+    },
+  },
   agregarPeriodo: {
     accion: "tarifas.editar",
     repeticion: {
