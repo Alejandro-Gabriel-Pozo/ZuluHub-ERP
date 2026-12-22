@@ -5,6 +5,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { LARGO_MAXIMO_DEL_NOMBRE_DE_TIPO_DE_HABITACION } from "../../src/primitivas/texto/nombre-de-tipo-de-habitacion";
 import { crearBaseAparte } from "./entorno";
+import { aplicarLosPresupuestos, revertirLosPresupuestos } from "./presupuestos-apoyo";
 import { acepta, conAppDe, crearMundo, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { aplicarLosRenglones, revertirLosRenglones } from "./reservas-renglones-apoyo";
@@ -606,6 +607,8 @@ describe.skipIf(base === null)(
             "utf8",
           );
           const tarifas = await readFile(join(CARPETA_DE_MIGRACIONES, "0191_tarifas.sql"), "utf8");
+          // Los presupuestos (0218) también apuntan a tarifas y tipos de habitación.
+          await c.query(await revertirLosPresupuestos());
           await c.query(await revertirLosRenglones());
           await c.query(reversionDeTarifas);
           await c.query(reversionDeCabecera);
@@ -630,6 +633,7 @@ describe.skipIf(base === null)(
           await c.query(cabecera);
           await c.query(tarifas);
           await c.query(await aplicarLosRenglones());
+          await c.query(await aplicarLosPresupuestos());
         } finally {
           await c.end();
           await aparte.destruir();

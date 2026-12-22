@@ -1,0 +1,9 @@
+{
+  "estado": "en_desarrollo",
+  "obligatorio": false,
+  "requiere": ["clientes"],
+  "usaSiExiste": [],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/presupuestos"],
+  "acciones": {}
+}

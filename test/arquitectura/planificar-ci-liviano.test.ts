@@ -31,19 +31,23 @@ function decidir(e: {
   origen: string;
   cambios?: string[];
   dependencias?: Dependencias;
+  grupos?: unknown[];
+  planificar?: (e: { grupos: unknown[] }) => unknown;
 }): Decision {
   return decidirElPlan({
     evento: e.evento,
     base: e.base,
     origen: e.origen,
     raiz: "/no-se-lee",
-    grupos: [{ grupo: "uno" }],
+    grupos: e.grupos ?? [{ grupo: "uno" }, { grupo: "plata", nivel: "DINERO_EXACTO" }],
     h: {
       todosLosGrupos: (grupos: unknown[], motivo: string) => ({ completo: true, motivo, grupos }),
       leerCambios: () => e.cambios ?? [],
       leerDependencias: () => e.dependencias ?? {},
       leerCi: () => ({ antes: null, despues: null }),
-      planificar: () => ({ completo: false, motivo: "por grafo", grupos: [{ grupo: "uno" }] }),
+      planificar:
+        e.planificar ??
+        (() => ({ completo: false, motivo: "por grafo", grupos: [{ grupo: "uno" }] })),
       planificarEstabilidad: () => ({ corre: false, motivo: "por grafo" }),
       cierre,
     },
@@ -98,16 +102,41 @@ describe("el perfil de un pull request", () => {
 });
 
 describe("lo que decide el plan en cada perfil", () => {
-  it("liviano: ningún grupo de mutación, Estabilidad no corre, y se dice por qué", () => {
-    const d = decidir({ evento: "pull_request", base: BASE_DE_INTEGRACION, origen: "feat/x" });
-    expect(d.plan.grupos).toEqual([]);
+  const liviano = { evento: "pull_request", base: BASE_DE_INTEGRACION, origen: "feat/x" };
+
+  it("liviano: el planificador recibe SOLO los grupos DINERO_EXACTO, Estabilidad no corre, y se dice por qué", () => {
+    const recibidos: unknown[][] = [];
+    const d = decidir({
+      ...liviano,
+      planificar: ({ grupos }) => {
+        recibidos.push(grupos);
+        return { completo: false, motivo: "por grafo", grupos };
+      },
+    });
+    expect(recibidos).toEqual([[{ grupo: "plata", nivel: "DINERO_EXACTO" }]]);
+    expect(d.plan.grupos).toEqual([{ grupo: "plata", nivel: "DINERO_EXACTO" }]);
     expect(d.plan.motivo).toContain("CI liviano");
+    expect(d.plan.motivo).toContain("por grafo");
     expect(d.estabilidad.corre).toBe(false);
+  });
+
+  it("VIOLACIÓN: liviano sin ningún grupo DINERO_EXACTO (o sin `nivel`) corta en vez de saltear la mutación del dinero", () => {
+    for (const grupos of [[], [{ grupo: "uno" }], [{ grupo: "uno", nivel: "CRITICO" }]]) {
+      expect(() => decidir({ ...liviano, grupos })).toThrow("DINERO_EXACTO");
+    }
+  });
+
+  it("VIOLACIÓN: el lector de grupos del planificador conserva `nivel` (sin eso el liviano no sabe cuáles son de dinero)", () => {
+    const { leerGrupos } = require("../../arquitectura/planificar-mutacion.cjs") as {
+      leerGrupos: (raiz: string) => { nivel?: string }[];
+    };
+    const deDinero = leerGrupos(process.cwd()).filter((g) => g.nivel === "DINERO_EXACTO");
+    expect(deDinero.length).toBeGreaterThan(0);
   });
 
   it("VIOLACIÓN: el pull request final corre TODOS los grupos, Estabilidad y la web (nunca liviano)", () => {
     const d = decidir({ evento: "pull_request", base: "main", origen: BASE_DE_INTEGRACION });
-    expect(d.plan.grupos).toHaveLength(1);
+    expect(d.plan.grupos).toHaveLength(2);
     expect(d.estabilidad.corre).toBe(true);
     expect(d.web.toca).toBe(true);
   });
@@ -115,7 +144,7 @@ describe("lo que decide el plan en cada perfil", () => {
   it("VIOLACIÓN: la nocturna y la corrida a pedido corren todo y la web, aunque la base sea la de integración", () => {
     for (const evento of ["schedule", "workflow_dispatch"]) {
       const d = decidir({ evento, base: BASE_DE_INTEGRACION, origen: BASE_DE_INTEGRACION });
-      expect(d.plan.grupos, evento).toHaveLength(1);
+      expect(d.plan.grupos, evento).toHaveLength(2);
       expect(d.estabilidad.corre, evento).toBe(true);
       expect(d.web.toca, evento).toBe(true);
     }

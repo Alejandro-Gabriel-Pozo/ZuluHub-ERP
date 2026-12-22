@@ -178,7 +178,29 @@ describe("entradaDeEditarProducto", () => {
     expect([e.productoId, e.versionEsperada, e.nombre]).toEqual([ID, 9, "Otra"]);
   });
 
-  it.each(["MATERIA_PRIMA", "INSUMO", "ELABORADO"] as const)(
+  it.each(["MATERIA_PRIMA", "INSUMO"] as const)(
+    "la clase %s no manda nombre de cocina ni descripción, pero sí la alícuota del pedido o, si no vino, la guardada (DEC-COM-209)",
+    (claseDeUso) => {
+      const actual = con({
+        claseDeUso,
+        nombreDeCocina: null,
+        descripcionEnCarta: null,
+        alicuota: "5",
+      });
+      const leer = (cambios: Parameters<typeof pedido>[0]) =>
+        entradaDeEditarProducto(leido(pedido(cambios)), actual);
+      const delPedido = leer({ nombreDeCocina: "X", alicuota: "10.5" });
+      expect([delPedido.nombreDeCocina, delPedido.descripcionEnCarta, delPedido.alicuota]).toEqual([
+        null,
+        null,
+        "10.5",
+      ]);
+      expect(leer({ alicuota: undefined }).alicuota).toBe("5");
+      expect(leer({ alicuota: "" }).alicuota).toBe("");
+    },
+  );
+
+  it.each(["ELABORADO"] as const)(
     "la clase %s (no se vende) no manda nombre de cocina, descripción ni alícuota, aunque el pedido los traiga",
     (claseDeUso) => {
       const e = entradaDeEditarProducto(
@@ -206,7 +228,7 @@ describe("entradaDeEditarProducto", () => {
   );
 
   it("una clase que no se vende tampoco lleva lo que tuviera guardado (la base no lo permite: se manda vacío, no se arrastra)", () => {
-    const e = entradaDeEditarProducto(leido(pedido()), con({ claseDeUso: "INSUMO" }));
+    const e = entradaDeEditarProducto(leido(pedido()), con({ claseDeUso: "ELABORADO" }));
     expect([e.nombreDeCocina, e.descripcionEnCarta, e.alicuota]).toEqual([null, null, null]);
   });
 
@@ -217,12 +239,21 @@ describe("entradaDeEditarProducto", () => {
 });
 
 describe("según la clase (la pregunta es la del módulo: `vendeLaClase`)", () => {
-  it("solo la reventa y el producto vendible mandan nombre de cocina, descripción y alícuota; las otras tres, vacíos", () => {
-    const mandan = CLASES_DE_USO.filter((claseDeUso) => {
-      const e = entradaDeEditarProducto(leido(pedido()), con({ claseDeUso }));
-      return [e.nombreDeCocina, e.descripcionEnCarta, e.alicuota].every((v) => v !== null);
-    });
-    expect(mandan).toEqual(["REVENTA", "VENDIBLE"]);
+  it("solo la reventa y el producto vendible mandan nombre de cocina y descripción; la alícuota, todas menos el elaborado", () => {
+    const mandan = (f: (e: ReturnType<typeof entradaDeEditarProducto>) => boolean) =>
+      CLASES_DE_USO.filter((claseDeUso) =>
+        f(entradaDeEditarProducto(leido(pedido()), con({ claseDeUso }))),
+      );
+    expect(mandan((e) => e.nombreDeCocina !== null && e.descripcionEnCarta !== null)).toEqual([
+      "REVENTA",
+      "VENDIBLE",
+    ]);
+    expect(mandan((e) => e.alicuota !== null)).toEqual([
+      "MATERIA_PRIMA",
+      "INSUMO",
+      "REVENTA",
+      "VENDIBLE",
+    ]);
   });
 });
 
