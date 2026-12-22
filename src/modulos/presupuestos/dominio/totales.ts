@@ -47,11 +47,11 @@ export function cotizar<T extends RenglonAFacturar>(
   if (!calculo.ok) return err({ codigo: "TOTAL_FUERA_DE_RANGO" });
   return ok({
     total: calculo.valor.total,
-    // Los validados vienen en el mismo orden (descripción ya recortada) y `calcularRenglones` devuelve un importe por cada uno.
-    renglones: renglones.map((original, posicion) => ({
-      ...original,
+    // `calcularRenglones` devuelve un importe por renglón, en el mismo orden que los validados (descripción ya recortada) y los originales.
+    renglones: calculo.valor.renglones.map((importe, posicion) => ({
+      ...(renglones[posicion] as T),
       ...(validos.valor[posicion] as RenglonAFacturar),
-      importe: calculo.valor.renglones[posicion] as Importe,
+      importe,
     })),
   });
 }

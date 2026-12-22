@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import pg from "pg";
+import type pg from "pg";
 import { expect } from "vitest";
 import { crearParte } from "./reservas-estadia-cliente-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
