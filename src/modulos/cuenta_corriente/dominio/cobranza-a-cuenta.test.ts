@@ -16,7 +16,9 @@ import {
   claveDelIngresoDeLaCobranza,
   creditoAplicable,
   distribucionDeLaCobranza,
+  esDelMismoDestino,
   negativo,
+  ORDEN_DE_LA_SENA,
   repartirLaCobranza,
 } from "./cobranza-a-cuenta";
 
@@ -221,5 +223,23 @@ describe("negativo y distribucionDeLaCobranza (lo cobrado va en negativo, en los
     expect(
       distribucionDeLaCobranza([imputacion("a", "20.00")], distribuciones, ars("10.00")),
     ).toEqual({ ok: false, error: "DISTRIBUCION_INVALIDA" });
+  });
+});
+
+describe("la seña como destino del cobro", () => {
+  it("tiene su propio orden en el libro, distinto de la cobranza y del excedente", () => {
+    expect(ORDEN_DE_LA_SENA).toBe(3);
+  });
+  it("repetir es «lo mismo» solo si lo asentado es del destino pedido", () => {
+    const casos = [
+      [false, false, false, false],
+      [true, false, true, false],
+      [false, true, false, true],
+      [true, true, false, false],
+    ] as const;
+    for (const [deuda, sena, comoDeuda, comoSena] of casos) {
+      expect(esDelMismoDestino("A_DEUDA", { deuda, sena })).toBe(comoDeuda);
+      expect(esDelMismoDestino("SENA", { deuda, sena })).toBe(comoSena);
+    }
   });
 });

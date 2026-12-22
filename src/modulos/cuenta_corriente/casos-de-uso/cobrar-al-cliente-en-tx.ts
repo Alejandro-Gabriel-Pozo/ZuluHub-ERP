@@ -23,16 +23,20 @@ import {
 } from "../../saldos_de_partes/publico";
 import {
   CLASE_DE_LA_COBRANZA_A_CUENTA,
+  CLASE_DE_LA_SENA,
   CLASE_DEL_CREDITO_A_FAVOR,
   ORDEN_DE_LA_COBRANZA,
+  ORDEN_DE_LA_SENA,
   ORDEN_DEL_EXCEDENTE,
   ORIGEN_DE_LA_COBRANZA_A_CUENTA,
   claveDeLaImputacionDeLaCobranzaACuenta,
   claveDelAsientoDeLaCobranza,
   claveDelIngresoDeLaCobranza,
   distribucionDeLaCobranza,
+  esDelMismoDestino,
   negativo,
   repartirLaCobranza,
+  type DestinoDelCobro,
 } from "../dominio/cobranza-a-cuenta";
 import { cargosParaElReparto } from "./cargos-para-el-reparto";
 import type { TxDeCuentaCorriente } from "./contrato";
@@ -91,7 +95,12 @@ export type ErrorAlCobrarAlClienteEnTx = ErrorPropio | MotivoDeRechazo | ErrorDe
  * usar las reservas. Previene una segunda copia de «permiso de Caja + caja + libro», donde un olvido duplica plata. Chequeo: `test/integracion/cuenta-corriente-cobranza-a-cuenta.test.ts`.
  *
  * HACE, en este orden: exige `ingresos_de_dinero.registrar`; valida la clave y el cliente identificado; registra el ingreso por el puerto de Caja con la clave derivada del pedido (si ya existía,
- * devuelve lo hecho); reparte lo más antiguo primero, escribe los asientos, los imputa y deja la constancia `COBRANZA_A_CUENTA_REGISTRADA`. Todo o nada.
+ * devuelve lo hecho) y, según `destino`:
+ *  · `A_DEUDA`: reparte lo más antiguo primero, escribe los asientos, los imputa y deja la constancia `COBRANZA_A_CUENTA_REGISTRADA`;
+ *  · `SENA`: un solo asiento SENA por el total, sin imputar (la deuda no se toca), con la constancia `SENA_REGISTRADA`; en la salida `imputado` y `aFavor` van en cero.
+ * Todo o nada. `destino` va aparte de la entrada a propósito: lo fija el código que llama, nunca un pedido que venga de la pantalla.
+ * SUPUESTO (DEC-CCL-025, sin decidir): la seña suma en el saldo de la cuenta como cualquier crédito (baja la deuda y sube lo disponible para comprar a cuenta).
+ * Una seña no se anula por `anularCobranzaACuenta` (responde `COBRANZA_NO_ENCONTRADA`) ni por la puerta de Caja; quién la anula o la devuelve es de la reserva.
  *
  * LO QUE DEBE HACER QUIEN LLAMA (la pieza NO lo hace):
  *  · autorizar su propia acción y comprobar que la empresa opera, y pasar la persona del contexto;
@@ -104,6 +113,7 @@ export async function cobrarAlClienteEnTx<Tx extends TxDeCobranzaACuenta>(
   tx: Tx,
   contexto: ContextoOperativo,
   persona: PersonaId,
+  destino: DestinoDelCobro,
   entrada: EntradaDeCobrarACuenta,
 ): Promise<Resultado<SalidaDeCobrarACuenta, ErrorAlCobrarAlClienteEnTx>> {
   const deCaja = await exigirAccion(d.reglas, "ingresos_de_dinero.registrar", () =>
@@ -124,7 +134,30 @@ export async function cobrarAlClienteEnTx<Tx extends TxDeCobranzaACuenta>(
   if (!ingreso.ok) return ingreso;
   const { ingresoId, total } = ingreso.valor;
   if (ingreso.valor.yaExistia) {
-    return lohecho(tx, contexto, ingresoId, total, entrada.clienteId);
+    return lohecho(tx, contexto, destino, ingresoId, total, entrada.clienteId);
+  }
+
+  if (destino === "SENA") {
+    const sena = await registrarAsientoEnTx(tx, contexto, {
+      parteId: entrada.clienteId,
+      sentido: "A_COBRAR",
+      clase: CLASE_DE_LA_SENA,
+      importe: negativo(total),
+      origen: { tipo: ORIGEN_DE_LA_COBRANZA_A_CUENTA, id: ingresoId, orden: ORDEN_DE_LA_SENA },
+      clave: claveDelAsientoDeLaCobranza(ingresoId, ORDEN_DE_LA_SENA),
+      hechoEn: contexto.ahora,
+      distribucion: [{ centroDeCosto: ingreso.valor.sucursalId, importe: negativo(total) }],
+    });
+    if (!sena.ok) return sena;
+    await tx.auditoria.registrar({
+      empresaId: contexto.empresaId,
+      actorPersonaId: persona,
+      entidad: "sena",
+      entidadId: ingresoId,
+      accion: "SENA_REGISTRADA",
+      despues: { clienteId: entrada.clienteId, total: importeATexto(total) },
+    });
+    return ok(salidaDeLaSena(ingresoId, total, false));
   }
 
   // Los cargos abiertos, leídos AHORA (serializable) y dentro del alcance de quien cobra.
@@ -240,21 +273,49 @@ async function clienteIdentificado(
   return ok({ nombre });
 }
 
+/** La seña no salda deuda ni queda como saldo a favor: todo el total es la seña. */
+function salidaDeLaSena(
+  ingresoId: string,
+  total: Importe,
+  yaExistia: boolean,
+): SalidaDeCobrarACuenta {
+  const cero = importeAJson(importeCero(ARS));
+  return {
+    ingresoId,
+    total: importeAJson(total),
+    imputado: cero,
+    imputaciones: [],
+    aFavor: cero,
+    yaExistia,
+  };
+}
+
 /** La repetición: los asientos del ingreso dicen qué se hizo. Si son de otro cliente, la clave se usó para otro pedido. */
 async function lohecho(
   tx: TxDeCobranzaACuenta,
   contexto: ContextoOperativo,
+  destino: DestinoDelCobro,
   ingresoId: string,
   total: Importe,
   clienteId: string,
 ): Promise<Resultado<SalidaDeCobrarACuenta, "CLAVE_REUTILIZADA">> {
   const asientos = await asientosDeLaCobranza(tx, contexto, ingresoId);
-  if (asientos.cobranza === null && asientos.credito === null) {
+  const sena = await tx.asientos.porOrigen(
+    contexto.empresaId,
+    ORIGEN_DE_LA_COBRANZA_A_CUENTA,
+    ingresoId,
+    ORDEN_DE_LA_SENA,
+  );
+  const hechos = [asientos.cobranza, asientos.credito, sena].filter((a) => a !== null);
+  if (hechos.length === 0) {
     throw new Error("invariante rota: un ingreso de cobranza sin sus asientos");
   }
-  for (const a of [asientos.cobranza, asientos.credito]) {
-    if (a !== null && a.parteId !== clienteId) return err("CLAVE_REUTILIZADA");
-  }
+  const mismoDestino = esDelMismoDestino(destino, {
+    deuda: asientos.cobranza !== null || asientos.credito !== null,
+    sena: sena !== null,
+  });
+  if (!mismoDestino || hechos.some((a) => a.parteId !== clienteId)) return err("CLAVE_REUTILIZADA");
+  if (sena !== null) return ok(salidaDeLaSena(ingresoId, total, true));
   const cero = importeCero(ARS);
   const positivo = (a: AsientoGuardado | null): Importe =>
     a === null ? cero : { ...a.importe, unidades: -a.importe.unidades };
