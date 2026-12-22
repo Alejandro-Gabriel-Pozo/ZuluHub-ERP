@@ -41,7 +41,9 @@ export function PasoDelPedido({
   return (
     <Pila separacion={4}>
       {/* Solo sirve para disparar la descarga: no se ve. */}
-      <a ref={refDelEnlace} hidden />
+      <a ref={refDelEnlace} href="data:," hidden tabIndex={-1}>
+        {texto({}, "fiscal.pantalla.config_cert_descargar")}
+      </a>
       <textarea
         id={idDelArea}
         className={estilos["area"]}
