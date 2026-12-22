@@ -22,6 +22,7 @@
     "^src/modulos/catalogo/dominio/reparto-de-conjunto\\.ts$",
     "^src/modulos/cuenta_corriente/dominio/cobranza-a-cuenta\\.ts$",
     "^src/modulos/tarifas/dominio/cotizar\\.ts$",
-    "^src/modulos/reservas/dominio/precio-pactado\\.ts$"
+    "^src/modulos/reservas/dominio/precio-pactado\\.ts$",
+    "^src/modulos/caja/dominio/caja-fuerte\\.ts$"
   ]
 }
