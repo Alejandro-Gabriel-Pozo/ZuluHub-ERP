@@ -1,10 +1,10 @@
--- 0216_revertir_presupuestos: quita los presupuestos (`presupuesto`, `presupuesto_seccion`, `presupuesto_renglon` y `contador_de_presupuesto`) y sus disparadores; la base vuelve a como estaba antes.
+-- 0218_revertir_presupuestos: quita los presupuestos (`presupuesto`, `presupuesto_seccion`, `presupuesto_renglon` y `contador_de_presupuesto`) y sus disparadores; la base vuelve a como estaba antes.
 -- FRENA (55000) si alguna de las cuatro tablas tiene filas: son ofertas hechas a clientes y su numeración, y no se descartan sin decisión del dueño (avisarle antes de correrla).
 -- Se corre en UNA sola transacción, con el dueño de la base (evade RLS: sin eso el conteo no vería las filas de las empresas y la reversión pasaría con datos). Repetirla con la migración ya
 -- revertida avisa (55000) y no cambia nada.
 --
 --     BEGIN;
---     \i migraciones/reversiones/0216_revertir_presupuestos.sql
+--     \i migraciones/reversiones/0218_revertir_presupuestos.sql
 --     COMMIT;
 --
 -- No usa CASCADE. Borra solo la fila de esta migración del registro `migracion` para poder volver a aplicarla.
@@ -19,7 +19,7 @@ BEGIN
     RAISE EXCEPTION 'la reversión necesita que el rol que la corre evada RLS (superusuario o BYPASSRLS)' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.presupuesto') IS NULL THEN
-    RAISE EXCEPTION '0216 no está aplicada (presupuesto no existe)' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0218 no está aplicada (presupuesto no existe)' USING ERRCODE = '55000';
   END IF;
   SELECT count(*) INTO v_presupuestos FROM public.presupuesto;
   SELECT count(*) INTO v_renglones FROM public.presupuesto_renglon;
@@ -53,7 +53,7 @@ DROP FUNCTION public.contador_de_presupuesto_validar();
 DO $$
 BEGIN
   IF to_regclass('public.migracion') IS NOT NULL THEN
-    DELETE FROM public.migracion WHERE nombre = '0216_presupuestos.sql';
+    DELETE FROM public.migracion WHERE nombre = '0218_presupuestos.sql';
   END IF;
 END
 $$;

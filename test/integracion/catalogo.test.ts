@@ -302,10 +302,10 @@ const TABLAS_DE_NEGOCIO = [
   "habitacion_armado", // 0175
   "reserva", // 0176
   "contador_de_reserva", // 0176
-  "contador_de_presupuesto", // 0216
-  "presupuesto", // 0216
-  "presupuesto_renglon", // 0216
-  "presupuesto_seccion", // 0216
+  "contador_de_presupuesto", // 0218
+  "presupuesto", // 0218
+  "presupuesto_renglon", // 0218
+  "presupuesto_seccion", // 0218
   "figura_de_salon", // 0171
   "figura_celda", // 0171
   "version_de_conjunto", // 0181
@@ -698,10 +698,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "habitacion_armado:SELECT", // 0175
           "reserva:SELECT", // 0176
           "contador_de_reserva:SELECT", // 0176
-          "contador_de_presupuesto:SELECT", // 0216
-          "presupuesto:SELECT", // 0216
-          "presupuesto_renglon:SELECT", // 0216
-          "presupuesto_seccion:SELECT", // 0216
+          "contador_de_presupuesto:SELECT", // 0218
+          "presupuesto:SELECT", // 0218
+          "presupuesto_renglon:SELECT", // 0218
+          "presupuesto_seccion:SELECT", // 0218
           "figura_de_salon:SELECT", // 0171
           "figura_celda:SELECT", // 0171
           "version_de_conjunto:SELECT", // 0181
@@ -1033,7 +1033,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["orden", "activa"].map((c) => `pedernal_app:armado_cama.${c}`),
           ...["activa"].map((c) => `pedernal_app:habitacion_armado.${c}`),
           ...["ultimo"].map((c) => `pedernal_app:contador_de_reserva.${c}`),
-          // 0216: presupuestos (contador y encabezado; secciones y renglones son solo inserción)
+          // 0218: presupuestos (contador y encabezado; secciones y renglones son solo inserción)
           "pedernal_app:contador_de_presupuesto.ultimo",
           "pedernal_app:presupuesto.anulado_en",
           "pedernal_app:presupuesto.anulado_por",
@@ -2260,7 +2260,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_app")).toEqual(
         [
           ...auditoriaDeEmpresa,
-          // 0216: presupuestos
+          // 0218: presupuestos
           "contador_de_presupuesto.empresa_id",
           "contador_de_presupuesto.ultimo",
           "presupuesto.creado_por",

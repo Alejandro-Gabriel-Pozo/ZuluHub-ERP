@@ -528,7 +528,7 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
         const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
         // Los renglones pactados apuntan a las tarifas: se quitan antes y se vuelven a poner al final.
-        // Los presupuestos (0216) también apuntan a tarifas y tipos de habitación.
+        // Los presupuestos (0218) también apuntan a tarifas y tipos de habitación.
         await c.query(await revertirLosPresupuestos());
         await c.query(await revertirLosRenglones());
         await c.query(reversion);

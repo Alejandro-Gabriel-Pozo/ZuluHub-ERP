@@ -1,4 +1,43 @@
 {
+  "compras.pedidos_de_pago.respuestas_titulo": {
+    "porDefecto": "Respuestas a los pedidos de pago",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-respuestas.ts",
+        "nombre": "textosDeRespuestas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-213"
+    }
+  },
+  "compras.pedidos_de_pago.respuesta_dudosa": {
+    "porDefecto": "Dudosa",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-respuestas.ts",
+        "nombre": "textosDeRespuestas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-206"
+    }
+  },
+  "compras.pedidos_de_pago.respuesta_desconocida": {
+    "porDefecto": "Desconocida",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-respuestas.ts",
+        "nombre": "textosDeRespuestas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-206"
+    }
+  },
   "compras.factura.tomar_costo": {
     "porDefecto": "Tomar el costo de la factura",
     "usos": [

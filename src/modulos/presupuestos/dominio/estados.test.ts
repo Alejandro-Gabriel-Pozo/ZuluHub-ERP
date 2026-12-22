@@ -48,7 +48,7 @@ describe("estados del presupuesto", () => {
     }
   });
 
-  it("los estados son los mismos que admite la base (0216)", () => {
+  it("los estados son los mismos que admite la base (0218)", () => {
     const carpeta = join(process.cwd(), "migraciones");
     const archivo = readdirSync(carpeta).find((a) => a.endsWith("_presupuestos.sql"));
     const sql = readFileSync(join(carpeta, archivo as string), "utf8");
