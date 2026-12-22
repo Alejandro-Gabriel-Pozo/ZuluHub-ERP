@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "La factura cargada y sus medios de pago se cargan juntos en una pantalla única. En esa pantalla, guardar crea el ingreso de caja y lo vincula a la factura.",
-  "que_cambia": "Cambia DEC-CVC-001 solo para esa pantalla: crea ingresos y vínculos juntos o nada. Cargar un comprobante sin pago sigue sin crear cobros. Que cree el ingreso es la lectura de Padre (opción B) de la frase del dueño.",
-  "donde": "Dueño 22/12/2026 (canal: Padre): «pantalla única, la factura y los medios juntos SE PUEDE PANTTALLA DIVIDIDA DEL RESUULTADO»."
+  "que_cambia": "Cambia DEC-CVC-001 solo en esa pantalla: crea ingresos y vínculos juntos o nada; con factura de otro día no crea ingreso. Cargar sin pago sigue sin crear cobros. «Crea el ingreso» es lectura de Padre; «otro día» (fecha anterior a la jornada abierta) es SUPUESTO.",
+  "donde": "Dueño 22/12/2026 (canal: Padre): «pantalla única, la factura y los medios juntos SE PUEDE PANTTALLA DIVIDIDA DEL RESUULTADO»; y a la pregunta 7, factura de otro día: «7. B» (la plata ya había entrado)."
 }
