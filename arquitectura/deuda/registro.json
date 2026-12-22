@@ -361,7 +361,6 @@
     "archivos": [
       "apps/web/ui/patrones/ProveedorDeSesion.test.tsx",
       "apps/web/ui/patrones/borrador-de-pagina.test.tsx",
-      "apps/web/ui/plantillas/facturacion/PantallaDeImprimirComprobante.cliente.tsx",
       "apps/web/ui/plantillas/vidriera/BuscarEnVidriera.tsx",
       "apps/web/ui/pruebas/ayudas.test.tsx"
     ],
@@ -378,12 +377,7 @@
   },
   {
     "id": "campos-sin-dato--web-textarea",
-    "archivos": [
-      "apps/web/ui/patrones/borrador-de-pagina.test.tsx",
-      "apps/web/ui/plantillas/configuracion-fiscal/PasoCargarCertificado.cliente.tsx",
-      "apps/web/ui/plantillas/configuracion-fiscal/PasoDelPedido.cliente.tsx",
-      "apps/web/ui/plantillas/facturacion/PantallaDeAnularComprobante.cliente.tsx"
-    ],
+    "archivos": ["apps/web/ui/patrones/borrador-de-pagina.test.tsx"],
     "descripcion": "Controles crudos <textarea> de la web fuera de un componente de campo (pantallas y tests): todavía no pasan por el registro de datos. Se saldan por módulo; la cuenta por archivo solo baja.",
     "tipo": "backlog",
     "responsable": "agente (a pedido del dueño)",

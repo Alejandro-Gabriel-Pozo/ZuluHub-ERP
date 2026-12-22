@@ -56,6 +56,77 @@ describe("AreaDeTexto", () => {
   });
 });
 
+describe("AreaDeTexto: lo que usan las pantallas con su propio diseño", () => {
+  it("con un título de la pantalla sale sin caja, nombrado por él, y se marca inválido", async () => {
+    await render(
+      <>
+        <h2 id="titulo">Certificado</h2>
+        <AreaDeTexto
+          idDelTitulo="titulo"
+          invalido
+          clase="propia"
+          filas={10}
+          autoComplete="off"
+          autoCapitalize="off"
+          valor=""
+          alCambiar={() => undefined}
+          dato="domicilio-libre"
+        />
+      </>,
+    );
+    const campo = page.getByRole("textbox", { name: "Certificado" });
+    await expect.element(campo).toHaveAttribute("aria-invalid", "true");
+    await expect.element(campo).toHaveAttribute("class", "propia");
+    await expect.element(campo).toHaveAttribute("rows", "10");
+    await expect.element(campo).toHaveAttribute("autocomplete", "off");
+    await expect.element(campo).toHaveAttribute("autocorrect", "off");
+    await expect.element(campo).toHaveAttribute("spellcheck", "false");
+    expect(campo.element().parentElement?.querySelector("label")).toBeNull();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("solo lectura: se puede leer y no cambiar", async () => {
+    await render(
+      <>
+        <h2 id="titulo">Pedido</h2>
+        <AreaDeTexto
+          id="pedido"
+          idDelTitulo="titulo"
+          soloLectura
+          revisarOrtografia={false}
+          valor="ABC"
+          dato="domicilio-libre"
+        />
+      </>,
+    );
+    const campo = page.getByRole("textbox", { name: "Pedido" });
+    await expect.element(campo).toHaveAttribute("readonly");
+    await expect.element(campo).toHaveAttribute("id", "pedido");
+    await expect.element(campo).toHaveAttribute("spellcheck", "false");
+    await expect.element(campo).toHaveValue("ABC");
+  });
+
+  it("con etiqueta admite ayuda, tope de largo y obligatorio", async () => {
+    await render(
+      <AreaDeTexto
+        etiqueta="Motivo"
+        ayuda="Se ve en la nota."
+        requerido
+        largoMaximo={3}
+        valor=""
+        alCambiar={() => undefined}
+        dato="domicilio-libre"
+      />,
+    );
+    const campo = page.getByRole("textbox", { name: "Motivo" });
+    await expect.element(campo).toHaveAttribute("aria-required", "true");
+    await expect.element(campo).toHaveAttribute("maxlength", "3");
+    await expect.element(campo).toHaveAccessibleDescription("Se ve en la nota.");
+    await expect.element(campo).not.toHaveAttribute("readonly");
+    await expect.element(campo).not.toHaveAttribute("spellcheck");
+  });
+});
+
 matrizDeEstados("AreaDeTexto", {
   normal: async () => {
     await render(<Controlado />);
