@@ -157,7 +157,7 @@ export async function volverADormir(
     contexto.empresaId,
     estadia,
     pactoId,
-    recuperadas.map(({ id: _id, ...r }) => ({ ...r, noDormidaPorPactoId: null })),
+    recuperadas.map((r) => ({ ...r, noDormidaPorPactoId: null })),
   );
   await constanciaDePrecio(tx, contexto, persona, {
     accion: "NOCHES_VUELTAS_A_DORMIR",
