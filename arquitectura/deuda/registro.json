@@ -544,12 +544,9 @@
   {
     "id": "reservas--salida-anticipada-sin-politica",
     "archivos": ["src/modulos/reservas/casos-de-uso/precio-por-cambio.ts"],
-    "descripcion": "La salida anticipada solo cobra las noches no dormidas (de fábrica, sin devolver). Antes de encender Reservas faltan la política por empresa y las opciones devolver y saldo a favor (solo cliente identificado), con nota de crédito si la noche ya se facturó.",
+    "descripcion": "La salida anticipada solo cobra las noches no dormidas (de fábrica, sin devolver). Antes de encender Reservas faltan la política por empresa y las opciones devolver y saldo a favor (solo cliente identificado), con nota de crédito si la noche ya se facturó. Requisito del dueño (22/12/2026) antes de encender Reservas; lo impide reservas-no-se-enciende-sin-salida-anticipada.test.ts. Revisar el 20/02/2027.",
     "tipo": "backlog",
     "responsable": "agente (a pedido del dueño)",
-    "creada": "2026-12-22",
-    "motivo": "Devolver y dejar saldo a favor son movimientos de dinero de la cuenta corriente y la caja (M1/M2); la política configurable es un tramo propio. El módulo sigue cerrado (en_desarrollo) y una prueba impide abrirlo con esta entrada.",
-    "aprobadoPor": "dueño (22/12/2026, vía Padre: «Si la política de salida anticipada no entra en estos PR, dejala como requisito obligatorio antes de encender Reservas»)",
-    "vence": "2027-02-20"
+    "creada": "2026-12-22"
   }
 ]
