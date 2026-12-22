@@ -395,6 +395,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       "produccion",
       "venta_sin_emision",
       "reservas",
+      "presupuestos",
     ]);
   });
 });

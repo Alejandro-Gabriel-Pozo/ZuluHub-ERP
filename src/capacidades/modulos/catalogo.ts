@@ -23,7 +23,6 @@ import { MODULO_DE_STOCK } from "./catalogo-stock";
 import { MODULO_DE_VENTA_SIN_EMISION } from "./catalogo-venta_sin_emision";
 import { MODULO_DE_VENTAS } from "./catalogo-ventas";
 import { MODULO_DE_VIDRIERA } from "./catalogo-vidriera";
-
 export type EstadoDeConstruccion = "disponible" | "en_desarrollo";
 /**
  * Qué hace una acción con lo que la empresa ya tiene (reglas transversales §7.9). Decide qué pasa
@@ -68,7 +67,6 @@ export type DefinicionDeModulo = Readonly<{
   implementadoPor: readonly string[];
   acciones: Readonly<Record<string, DefinicionDeAccion>>;
 }>;
-
 export type CatalogoComercial = Readonly<Record<string, DefinicionDeModulo>>;
 
 export const CATALOGO_DE_MODULOS = {

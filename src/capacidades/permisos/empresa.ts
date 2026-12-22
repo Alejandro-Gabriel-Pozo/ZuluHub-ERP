@@ -67,9 +67,7 @@ export const PERMISOS_DE_EMPRESA = {
   ...PERMISOS_DE_RESERVAS,
   ...PERMISOS_DE_PRESUPUESTOS,
 } as const satisfies Record<ClaveAccion, readonly RolDeEmpresa[]>;
-
 export type ReglasDeEmpresa = ReglasDelGuard<ClaveModulo, ClaveAccion, ClaveCapacidad, Rol>;
-
 /** El catálogo y la matriz reales, tal como la composición se los pasa a los casos de uso. */
 export const REGLAS_DE_EMPRESA: ReglasDeEmpresa = {
   catalogo: CATALOGO_DE_MODULOS,

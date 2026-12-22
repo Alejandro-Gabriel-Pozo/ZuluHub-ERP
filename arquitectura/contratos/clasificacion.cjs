@@ -131,7 +131,6 @@ const ARCHIVOS_DE_LA_RAIZ = [
   "tsconfig.json",
   "vitest.config.ts",
 ];
-
 /** @typedef {{ clase: string, glob: string }} Regla */
 /** @typedef {{ nombre: string, reglas: Regla[] }} Nivel */
 

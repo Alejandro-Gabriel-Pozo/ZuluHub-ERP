@@ -11,7 +11,7 @@
 --  * Toda única de una tabla con `empresa_id` lo incluye y toda clave foránea entre tablas de empresa es COMPUESTA.
 --  * La persona que actúa es la del contexto firmado (`app_persona_id()`). La auditoría la escribe el caso de uso en la misma transacción (P2).
 --  * El dinero es `numeric(18,2)` en pesos (`ARS`), nunca un decimal flotante; `id` con `uuidv7()`.
---  * DEPENDE de 0001, 0009 (formas del renglón fiscal) y 0034 (`parte`); se comprueba al empezar.
+--  * DEPENDE de 0001, 0009 (formas del renglón fiscal), 0025 (`texto_de_catalogo_valido`, la lista de permitidos de los textos) y 0034 (`parte`); se comprueba al empezar.
 --
 -- Decisiones de diseño (probadas por `test/integracion/presupuestos-migracion.test.ts`):
 --  P1. El número es correlativo POR EMPRESA: `contador_de_presupuesto` sube de a uno en la misma transacción que da de alta (la fila del contador se bloquea: dos altas a la vez se turnan). Un alta
@@ -124,9 +124,9 @@ CREATE TABLE presupuesto (
   CONSTRAINT presupuesto_estado_ck CHECK (estado IN ('BORRADOR', 'ENVIADO', 'ACEPTADO', 'RECHAZADO', 'ANULADO')),
   CONSTRAINT presupuesto_revision_ck CHECK (revision BETWEEN 1 AND 1000),
   CONSTRAINT presupuesto_version_ck CHECK (version >= 1),
-  CONSTRAINT presupuesto_titulo_ck CHECK (texto_fiscal_valido(titulo, 200)),
-  CONSTRAINT presupuesto_subtitulo_ck CHECK (subtitulo IS NULL OR texto_fiscal_valido(subtitulo, 200)),
-  CONSTRAINT presupuesto_destinatario_ck CHECK (destinatario IS NULL OR texto_fiscal_valido(destinatario, 200)),
+  CONSTRAINT presupuesto_titulo_ck CHECK (texto_de_catalogo_valido(titulo, 200)),
+  CONSTRAINT presupuesto_subtitulo_ck CHECK (subtitulo IS NULL OR texto_de_catalogo_valido(subtitulo, 200)),
+  CONSTRAINT presupuesto_destinatario_ck CHECK (destinatario IS NULL OR texto_de_catalogo_valido(destinatario, 200)),
   CONSTRAINT presupuesto_servicio_ck CHECK ((servicio_desde IS NULL) = (servicio_hasta IS NULL) AND (servicio_desde IS NULL OR servicio_desde <= servicio_hasta)),
   CONSTRAINT presupuesto_huella_ck CHECK (huella ~ '^[0-9a-f]{64}$'),
   CONSTRAINT presupuesto_motivo_de_rechazo_ck CHECK (motivo_de_rechazo IS NULL OR texto_de_catalogo_valido(motivo_de_rechazo, 200)),
@@ -169,8 +169,8 @@ CREATE TABLE presupuesto_seccion (
   CONSTRAINT presupuesto_seccion_presupuesto_fkey FOREIGN KEY (presupuesto_id, empresa_id) REFERENCES presupuesto (id, empresa_id),
   CONSTRAINT presupuesto_seccion_revision_ck CHECK (revision BETWEEN 1 AND 1000),
   CONSTRAINT presupuesto_seccion_posicion_ck CHECK (posicion BETWEEN 1 AND 50),
-  CONSTRAINT presupuesto_seccion_titulo_ck CHECK (texto_fiscal_valido(titulo, 200)),
-  CONSTRAINT presupuesto_seccion_descripcion_ck CHECK (descripcion IS NULL OR texto_fiscal_valido(descripcion, 500))
+  CONSTRAINT presupuesto_seccion_titulo_ck CHECK (texto_de_catalogo_valido(titulo, 200)),
+  CONSTRAINT presupuesto_seccion_descripcion_ck CHECK (descripcion IS NULL OR texto_de_catalogo_valido(descripcion, 500))
 );
 
 -- ---------------------------------------------------------------------------------------------
@@ -223,7 +223,7 @@ CREATE TABLE presupuesto_renglon (
        AND entrada IS NOT NULL AND salida IS NOT NULL AND salida > entrada AND adultos BETWEEN 1 AND 50 AND menores BETWEEN 0 AND 50), false)),
   CONSTRAINT presupuesto_renglon_revision_ck CHECK (revision BETWEEN 1 AND 1000),
   CONSTRAINT presupuesto_renglon_posicion_ck CHECK (posicion BETWEEN 1 AND 200),
-  CONSTRAINT presupuesto_renglon_descripcion_ck CHECK (texto_fiscal_valido(descripcion, 200)),
+  CONSTRAINT presupuesto_renglon_descripcion_ck CHECK (texto_de_catalogo_valido(descripcion, 200)),
   CONSTRAINT presupuesto_renglon_cantidad_ck CHECK (cantidad > 0 AND cantidad < 100000000000000),
   CONSTRAINT presupuesto_renglon_precio_ck CHECK (precio_unitario >= 0 AND precio_unitario < 1000000000000),
   CONSTRAINT presupuesto_renglon_descuento_ck CHECK (descuento IS NULL OR descuento BETWEEN 0 AND 100),
