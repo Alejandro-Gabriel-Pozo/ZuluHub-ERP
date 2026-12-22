@@ -609,6 +609,25 @@ consume | Fuente | ¿Cambia dinero, permisos, fiscal o una decisión previa?` (l
 - Neon: **producción** = proyecto `frosty-pond-14815728` (organización `Pedernal`), rama `production` (hoy NO protegida: la protección exige un plan pago de Neon; el dueño la activará al pasar a Launch, antes del primer cliente real; mientras tanto la cerradura es el workflow `migrar.yml`, que solo lista y crea ramas, y la prueba `test/arquitectura/workflows-y-neon.test.ts`; al pasar a un plan pago: proteger la rama `production`), región `aws-sa-east-1`, Postgres 18.
 ```
 
+## Autorizaciones posteriores a la extracción
+
+## A-61. Producción: `cargar-entorno.yml` como excepción
+
+- Fecha: 22/12/2026
+- Cita: «sí, autorizo con esas condiciones y sin cliente-hdn» (chat del orquestador, transmitida por el orquestador)
+- Cita: «Autorizo asentarla» (chat de la sesión que la asentó)
+- Registro: DEC-CI-012
+- Pregunta respondida con «Autorizo asentarla»:
+
+```text
+Si confirmás, voy a asentar en el PR que "Cargar entorno" puede escribir en la producción de Pedernal con estas condiciones:
+- Solo a mano, desde `main`, con la frase `CARGAR PRODUCCION` y tu aprobación en cada corrida.
+- No es vía de migraciones y no toca ramas ni copias de Neon.
+- Las migraciones pendientes solo lo cortan si marcás "dar login a los roles". Con esa casilla además cambia contraseñas y borra de Vercel las variables que la aplicación prohíbe.
+- La base del hotel (`cliente-hdn`) queda afuera.
+¿Autorizás que lo asiente así en el PR #1087?
+```
+
 ## Cobertura
 
 Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
