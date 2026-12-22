@@ -75,7 +75,7 @@ export type TxDeCaja = LecturaDeEstados &
     correcciones: RepositorioDeCorrecciones;
     declaraciones: RepositorioDeDeclaraciones;
     cajas: RepositorioDeCajas;
-    /** La caja fuerte (0220): solo inserción; aparte de las cajas. */
+    /** La caja fuerte (0215): solo inserción; aparte de las cajas. */
     cajasFuertes: RepositorioDeCajasFuertes;
     mediosDePago: RepositorioDeMediosDePago;
     cuentasDeCobro: RepositorioDeCuentasDeCobro;

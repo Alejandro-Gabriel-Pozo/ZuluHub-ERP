@@ -1,4 +1,4 @@
--- 0220_caja_fuerte: E1a (DEC-CAJ-127 y DEC-CAJ-129; dueño, 22/12/2026, «Sí, pasemos la caja fuerte a la app»). La caja fuerte es una entidad APARTE de la caja: no se abre ni se cierra, tiene un libro de solo
+-- 0215_caja_fuerte: E1a (DEC-CAJ-127 y DEC-CAJ-129; dueño, 22/12/2026, «Sí, pasemos la caja fuerte a la app»). La caja fuerte es una entidad APARTE de la caja: no se abre ni se cierra, tiene un libro de solo
 -- inserción y su saldo es la suma de sus movimientos, que nunca queda negativo. Pasar plata de la caja a la fuerte, o al revés, es un PAR atómico: un movimiento de efectivo de la caja (egreso o ingreso manual) y una fila
 -- del libro, en la misma transacción.
 --
@@ -8,17 +8,17 @@
 -- Reglas: solo inserción (nadie recibe UPDATE ni DELETE y los disparadores los frenan aun al dueño de la base), INSERT por columna, RLS activa y FORZADA por empresa, toda única con `empresa_id`, claves foráneas
 -- compuestas, dinero numeric(18,2) acotado en ARS, `id` con `uuidv7()` (CLAUDE.md, desde 0180), ninguna función SECURITY DEFINER, `search_path` fijo.
 -- Exclusión por caja fuerte: `pg_advisory_xact_lock` (no hace falta darle UPDATE a nadie para tomar un bloqueo). Bajo SERIALIZABLE además el detector de PostgreSQL frena las lecturas viejas.
--- Reversión: `migraciones/reversiones/0220_revertir_caja_fuerte.sql` — FRENA si hay filas (son movimientos de dinero: no se descartan sin decisión del dueño).
+-- Reversión: `migraciones/reversiones/0215_revertir_caja_fuerte.sql` — FRENA si hay filas (son movimientos de dinero: no se descartan sin decisión del dueño).
 -- DEPENDE de 0001 (`solo_insercion`), 0027 (caja) y 0028 (`fecha_de_negocio_de`). Solo corre contra el Postgres local de las pruebas; nunca contra Neon (la aplica `migrar.yml`).
 
 DO $$
 BEGIN
   IF to_regclass('public.movimiento_caja') IS NULL OR to_regclass('public.sesion_caja') IS NULL OR to_regclass('public.caja') IS NULL
      OR to_regprocedure('public.fecha_de_negocio_de(uuid, uuid, timestamptz)') IS NULL OR to_regprocedure('pg_catalog.uuidv7()') IS NULL THEN
-    RAISE EXCEPTION '0220 necesita 0027 y 0028 aplicadas antes y Postgres 18 (uuidv7)' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0215 necesita 0027 y 0028 aplicadas antes y Postgres 18 (uuidv7)' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.caja_fuerte') IS NOT NULL OR to_regclass('public.movimiento_de_caja_fuerte') IS NOT NULL THEN
-    RAISE EXCEPTION '0220: las tablas de la caja fuerte ya existen (alguien las creó a mano); hay que revisarlas antes de migrar' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0215: las tablas de la caja fuerte ya existen (alguien las creó a mano); hay que revisarlas antes de migrar' USING ERRCODE = '55000';
   END IF;
 END
 $$;

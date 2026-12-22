@@ -93,7 +93,7 @@ export const ERRORES_DE_CAJA_POR_RESTRICCION: Readonly<Record<string, string>> =
   sesion_caja_arqueo_no_cuadra: "NO_TRADUCIDA",
   sesion_caja_conteo_no_cuadra: "NO_TRADUCIDA",
   sesion_caja_conforme_invalido: "NO_TRADUCIDA",
-  // caja fuerte (0220)
+  // caja fuerte (0215)
   caja_fuerte_pkey: "NO_TRADUCIDA",
   caja_fuerte_id_sucursal_uk: "NO_TRADUCIDA",
   caja_fuerte_empresa_fkey: "NO_TRADUCIDA",
@@ -120,7 +120,7 @@ export const ERRORES_DE_CAJA_POR_RESTRICCION: Readonly<Record<string, string>> =
   movimiento_de_caja_fuerte_motivo_ck: "MOTIVO_INVALIDO",
   movimiento_de_caja_fuerte_clave_ck: "CLAVE_DE_IDEMPOTENCIA_INVALIDA",
   movimiento_de_caja_fuerte_huella_ck: "NO_TRADUCIDA",
-  // Los lanzan los disparadores de 0220: red de seguridad de la base.
+  // Los lanzan los disparadores de 0215: red de seguridad de la base.
   movimiento_de_caja_fuerte_sin_saldo_inicial: "CAJA_FUERTE_SIN_SALDO_INICIAL",
   movimiento_de_caja_fuerte_saldo_insuficiente: "CAJA_FUERTE_SIN_SALDO_SUFICIENTE",
   movimiento_de_caja_fuerte_conteo_incoherente: "CAJA_FUERTE_SALDO_CAMBIO",

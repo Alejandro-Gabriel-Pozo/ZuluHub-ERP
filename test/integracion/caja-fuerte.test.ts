@@ -21,7 +21,7 @@ import {
 } from "./caja-operacion-apoyo";
 
 /**
- * La caja fuerte (E1a, 0220) con una base real: libro aparte de la caja, saldo nunca negativo y traspasos como par atómico con un movimiento de efectivo de la caja. Cubre: la repetición de cada caso de uso,
+ * La caja fuerte (E1a, 0215) con una base real: libro aparte de la caja, saldo nunca negativo y traspasos como par atómico con un movimiento de efectivo de la caja. Cubre: la repetición de cada caso de uso,
  * la concurrencia (dos pedidos a la vez sobre la misma fuerte o la misma caja), la atomicidad con falla inyectada, los permisos, el aislamiento por empresa y sucursal, las defensas de la base y la reversión.
  */
 const base = inject("baseDePruebas");
@@ -583,7 +583,7 @@ describe.skipIf(base === null)("caja fuerte", () => {
 
   it("la reversión frena si hay movimientos; sin movimientos revierte, borra su registro y se puede volver a aplicar", async () => {
     if (base === null) return;
-    const reversion = readFileSync("migraciones/reversiones/0220_revertir_caja_fuerte.sql", "utf8");
+    const reversion = readFileSync("migraciones/reversiones/0215_revertir_caja_fuerte.sql", "utf8");
     await preparado();
     await expect(dueno.query(reversion)).rejects.toMatchObject({ code: "55000" });
     const limpia = await crearBaseAparte(base);
@@ -596,7 +596,7 @@ describe.skipIf(base === null)("caja fuerte", () => {
       );
       expect(quedan.rows).toEqual([{ t: null, m: null }]);
       await expect(cliente.query(reversion)).rejects.toMatchObject({ code: "55000" });
-      await cliente.query(readFileSync("migraciones/0220_caja_fuerte.sql", "utf8"));
+      await cliente.query(readFileSync("migraciones/0215_caja_fuerte.sql", "utf8"));
     } finally {
       await cliente.end();
       await limpia.destruir();

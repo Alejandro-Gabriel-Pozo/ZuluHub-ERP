@@ -12,7 +12,7 @@ import { motivoObligatorio } from "./texto";
 
 /**
  * La CAJA FUERTE (E1a; DEC-CAJ-127 y DEC-CAJ-129; dueño, 22/12/2026, «pasemos la caja fuerte a la app»): un libro de solo inserción cuyo saldo es la suma de sus movimientos, que nunca queda negativo. Acá viven las reglas
- * puras (signo de cada clase, el piso de cero y el conteo); el par con la caja lo arma el caso de uso y la base lo repite (0220). Sin reloj ni base: todo lo que necesita entra como dato. Dinero en centavos (`Importe`).
+ * puras (signo de cada clase, el piso de cero y el conteo); el par con la caja lo arma el caso de uso y la base lo repite (0215). Sin reloj ni base: todo lo que necesita entra como dato. Dinero en centavos (`Importe`).
  */
 export type SentidoDeTraspaso = "A_LA_FUERTE" | "A_LA_CAJA";
 

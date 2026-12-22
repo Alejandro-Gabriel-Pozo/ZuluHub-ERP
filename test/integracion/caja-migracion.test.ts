@@ -2417,9 +2417,9 @@ describe.skipIf(base === null)(
             ),
             "utf8",
           );
-          // La caja fuerte (0220) cuelga un disparador de `movimiento_caja` y lo referencia: se baja primero.
+          // La caja fuerte (0215) cuelga un disparador de `movimiento_caja` y lo referencia: se baja primero.
           const deCajaFuerte = await readFile(
-            join(CARPETA_DE_MIGRACIONES, "reversiones", "0220_revertir_caja_fuerte.sql"),
+            join(CARPETA_DE_MIGRACIONES, "reversiones", "0215_revertir_caja_fuerte.sql"),
             "utf8",
           );
           // El acto «movimiento de dinero» (0091) apunta a los movimientos de caja: se baja primero.

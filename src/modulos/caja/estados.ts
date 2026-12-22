@@ -40,7 +40,7 @@ export type DatoDelCobro = (typeof DATOS_DEL_COBRO)[number];
 export const ESTADOS_DE_CONTEO = ["CONTADO", "DECLARADO", "CONFORME", "SIN_DATO"] as const;
 export type EstadoDeConteo = (typeof ESTADOS_DE_CONTEO)[number];
 
-/** Las clases de un movimiento de la caja fuerte (`movimiento_de_caja_fuerte_clase_ck`, 0220): una prueba de integración las compara con la base. */
+/** Las clases de un movimiento de la caja fuerte (`movimiento_de_caja_fuerte_clase_ck`, 0215): una prueba de integración las compara con la base. */
 export const CLASES_DE_CAJA_FUERTE = [
   "SALDO_INICIAL",
   "DESDE_LA_CAJA",

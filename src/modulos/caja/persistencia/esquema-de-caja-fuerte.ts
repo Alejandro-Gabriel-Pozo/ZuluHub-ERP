@@ -1,7 +1,7 @@
 import type { Generated } from "kysely";
 import type { ClaseDeCajaFuerte } from "../estados";
 
-/** Tablas de la caja fuerte (0220), las dos de solo inserción. Los importes (`numeric`) y las fechas se leen y escriben como texto: nunca `number`. */
+/** Tablas de la caja fuerte (0215), las dos de solo inserción. Los importes (`numeric`) y las fechas se leen y escriben como texto: nunca `number`. */
 export type TablasDeCajaFuerte = {
   caja_fuerte: {
     id: Generated<string>;

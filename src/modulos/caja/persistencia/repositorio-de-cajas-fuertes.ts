@@ -53,8 +53,8 @@ export type MovimientoDeCajaFuerteNuevo = Readonly<{
 }>;
 
 /**
- * Persistencia de la caja fuerte (0220). Solo inserción. El saldo es la suma exacta (`numeric`) de sus movimientos. Todo corre en la transacción SERIALIZABLE del caso de uso: dos movimientos a la vez sobre la misma
- * fuerte leen su saldo y escriben, así que la base aborta uno y se repite entero (el disparador de 0220 además los pone en fila y vuelve a mirar el saldo).
+ * Persistencia de la caja fuerte (0215). Solo inserción. El saldo es la suma exacta (`numeric`) de sus movimientos. Todo corre en la transacción SERIALIZABLE del caso de uso: dos movimientos a la vez sobre la misma
+ * fuerte leen su saldo y escriben, así que la base aborta uno y se repite entero (el disparador de 0215 además los pone en fila y vuelve a mirar el saldo).
  */
 export interface RepositorioDeCajasFuertes {
   /** `null` si no existe o es de otra empresa. */

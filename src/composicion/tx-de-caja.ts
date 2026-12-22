@@ -68,7 +68,7 @@ import type { LecturaDeDerechosDeUso } from "../puertos/derechos-de-uso";
 export type PiezasDeCajaEnTx = Readonly<{
   /** Caja (E3): las cajas, los medios de pago y las cuentas de cobro de la empresa. */
   cajas: RepositorioDeCajas;
-  /** La caja fuerte (0220). */
+  /** La caja fuerte (0215). */
   cajasFuertes: RepositorioDeCajasFuertes;
   mediosDePago: RepositorioDeMediosDePago;
   cuentasDeCobro: RepositorioDeCuentasDeCobro;
