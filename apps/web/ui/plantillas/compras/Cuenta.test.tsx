@@ -256,6 +256,7 @@ const cargarUnPago = async (dialogo: ReturnType<typeof page.getByRole>) => {
   await userEvent.selectOptions(dialogo.getByLabelText("Medio 1"), "TRANSFERENCIA");
   await userEvent.fill(dialogo.getByLabelText("Importe transferido 1"), "1210");
 };
+// Antes de tocarlo se espera `toBeEnabled`, no `toBeVisible`: aparece un instante apagado (el envío que falló sigue en curso) y ese toque se pierde.
 const reintentar = (dialogo: ReturnType<typeof page.getByRole>) =>
   dialogo.getByRole("button", { name: "Reintentar" });
 const datosDe = (f: FormData) => JSON.stringify([...f.entries()]);
@@ -267,7 +268,7 @@ describe("PanelDeCuenta · red cortada o respuesta perdida", () => {
     const dialogo = await abrir("Pagar a cuenta");
     await cargarUnPago(dialogo);
     tocar(guardar(dialogo));
-    await expect.element(reintentar(dialogo)).toBeVisible();
+    await expect.element(reintentar(dialogo)).toBeEnabled();
     await expect.element(dialogo.getByText("Verificando si se registró…")).toBeVisible();
     // Lo cargado sigue ahí y no se puede guardar otra vez con otro pedido.
     expect(
@@ -288,7 +289,7 @@ describe("PanelDeCuenta · red cortada o respuesta perdida", () => {
     const dialogo = await abrir("Registrar anticipo");
     await cargarUnPago(dialogo);
     tocar(guardar(dialogo));
-    await expect.element(reintentar(dialogo)).toBeVisible();
+    await expect.element(reintentar(dialogo)).toBeEnabled();
     expect(pagosAplicados.size).toBe(1);
     tocar(reintentar(dialogo));
     await vi.waitFor(() => expect(window.location.hash).toBe("#pago-hecho"));
@@ -302,7 +303,7 @@ describe("PanelDeCuenta · red cortada o respuesta perdida", () => {
     const dialogo = await abrir("Pagar a cuenta");
     await cargarUnPago(dialogo);
     tocar(guardar(dialogo));
-    await expect.element(reintentar(dialogo)).toBeVisible();
+    await expect.element(reintentar(dialogo)).toBeEnabled();
     const boton = reintentar(dialogo);
     tocar(boton);
     tocar(boton);
@@ -348,7 +349,7 @@ describe("PanelDeCuenta · red cortada o respuesta perdida", () => {
     const dialogo = await abrir("Pagar a cuenta");
     await cargarUnPago(dialogo);
     tocar(guardar(dialogo));
-    await expect.element(reintentar(dialogo)).toBeVisible();
+    await expect.element(reintentar(dialogo)).toBeEnabled();
     tocar(reintentar(dialogo));
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     expect(reintentar(dialogo).elements()).toHaveLength(0);
