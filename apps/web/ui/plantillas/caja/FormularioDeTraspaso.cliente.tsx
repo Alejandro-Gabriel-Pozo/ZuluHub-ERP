@@ -82,7 +82,7 @@ export function FormularioDeTraspaso({
       ) : null}
       {caja === undefined ? null : (
         <Texto variante="suave">
-          {`${texto({}, "caja.fuerte.efectivo_en_la_caja")}: ${formatearImporte(caja.efectivo)}`}
+          {`${texto({}, "caja.fuerte.efectivo_en_la_caja")}: ${formatearImporte(caja.efectivo.monto)}`}
         </Texto>
       )}
       <CampoImporte

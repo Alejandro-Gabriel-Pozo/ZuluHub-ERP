@@ -54,7 +54,7 @@ export function TarjetaDeCajaFuerte({
       {fuerte.arrancada ? (
         <>
           <Texto variante="suave">{texto({}, "cuenta_corriente.lista.saldo")}</Texto>
-          <p className={estilos["destacado"]}>{formatearImporte(fuerte.saldo)}</p>
+          <p className={estilos["destacado"]}>{formatearImporte(fuerte.saldo.monto)}</p>
         </>
       ) : null}
       {vista === "tarjeta" && !fuerte.arrancada ? (
