@@ -33,8 +33,10 @@ describe.skipIf(base === null)("compras: productos para comprar", () => {
     datos: Parameters<typeof productoDeBase>[2] = {},
   ) =>
     productoDeBase(c.dueno, e.empresa, { clase, unidadBase: "GRAMO", dimension: "MASA", ...datos });
-  const ver = async (quien: EscenarioDeCompras["gerente"], texto?: string) =>
+  const verTodo = async (quien: EscenarioDeCompras["gerente"], texto?: string) =>
     valorDe(await c.consultas.productosParaComprar(quien, texto === undefined ? {} : { texto }));
+  const ver = async (quien: EscenarioDeCompras["gerente"], texto?: string) =>
+    (await verTodo(quien, texto)).productos;
   const ids = (lista: readonly { productoId: string }[]) => lista.map((p) => p.productoId);
 
   it("trae materia prima, insumo y reventa activos; deja afuera elaborados, vendibles y desactivados", async () => {
@@ -134,6 +136,19 @@ describe.skipIf(base === null)("compras: productos para comprar", () => {
     expect(nombres).toEqual([...nombres].sort());
     // dos lecturas seguidas dan lo mismo (orden estable)
     expect(ids(await ver(e.operador))).toEqual(ids(lista));
+    expect((await verTodo(e.operador)).hayMas).toBe(true);
+  });
+
+  it("`hayMas` es verdadero solo si quedaron productos afuera: con el tope justo es falso, con uno más es verdadero", async () => {
+    const e = await c.escenario();
+    for (let i = 0; i < TOPE_DE_PRODUCTOS_PARA_COMPRAR; i += 1) {
+      await nuevo(e, "INSUMO", { nombre: nombreDeLetrasUnico("Justo") });
+    }
+    expect((await verTodo(e.operador)).hayMas).toBe(false);
+    await nuevo(e, "INSUMO", { nombre: nombreDeLetrasUnico("Justo") });
+    const conUnoMas = await verTodo(e.operador);
+    expect(conUnoMas.productos).toHaveLength(TOPE_DE_PRODUCTOS_PARA_COMPRAR);
+    expect(conUnoMas.hayMas).toBe(true);
   });
 
   it("aislamiento: los productos de otra empresa no aparecen, ni buscándolos por su nombre exacto", async () => {

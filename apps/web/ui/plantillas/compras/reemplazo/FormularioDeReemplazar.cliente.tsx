@@ -27,8 +27,9 @@ import {
   type RenglonCotizado,
   type RenglonEscrito,
 } from "../nueva/modelo-de-nueva-compra";
-import { anuncioDeResultados } from "../nueva/textos-de-nueva-compra";
+import { anuncioDeBusqueda } from "../nueva/textos-de-nueva-compra";
 import { useEnvioDeLaCompra } from "../nueva/useEnvioDeLaCompra.cliente";
+import { useBusquedaEnLista } from "../nueva/useBusquedaEnLista";
 import { useLecturaDemorada } from "../nueva/useLecturaDemorada";
 import { rutaDeLaCompra, rutaDeLaFactura } from "../rutas-de-compras";
 import {
@@ -106,8 +107,8 @@ export function FormularioDeReemplazar({
     esperaEntreVerificacionesMs,
   });
 
-  const productos = useLecturaDemorada(
-    !fijos && consultaDeProducto.trim() !== "" ? consultaDeProducto : null,
+  const productos = useBusquedaEnLista(
+    fijos ? null : consultaDeProducto,
     buscarProductos,
     esperaDeLaLecturaMs,
   );
@@ -174,7 +175,13 @@ export function FormularioDeReemplazar({
             editado();
           }}
           opciones={opcionesDeProducto}
-          anuncio={anuncioDeResultados(opcionesDeProducto.length, textos.factura.sinResultados)}
+          anuncio={anuncioDeBusqueda(
+            productos,
+            consultaDeProducto,
+            opcionesDeProducto.length,
+            textos.factura,
+          )}
+          alAbrirSinTexto={productos.alAbrirSinTexto}
           deshabilitado={!editable}
         />
       )}
@@ -231,8 +238,8 @@ export function FormularioDeReemplazar({
       {estado.tipo === "rechazado" && !pideElMotivo ? (
         <ErrorDelDetalle error={estado.rechazo} />
       ) : null}
-      {estado.tipo !== "rechazado" && cuentas.error !== null ? (
-        <ErrorDelDetalle error={cuentas.error} />
+      {estado.tipo !== "rechazado" && (cuentas.error ?? productos.error) !== null ? (
+        <ErrorDelDetalle error={(cuentas.error ?? productos.error)!} />
       ) : null}
       {incierto ? (
         <Aviso

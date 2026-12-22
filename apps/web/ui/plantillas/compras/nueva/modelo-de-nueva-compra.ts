@@ -319,7 +319,17 @@ type ProductoParaElegir = Readonly<{
   unidadBase: string;
   presentaciones?: readonly PresentacionParaElegir[];
 }>;
-export type ProductosParaElegir = Readonly<{ productos: readonly ProductoParaElegir[] }>;
+export type ProductosParaElegir = Readonly<{
+  productos: readonly ProductoParaElegir[];
+  /** Hay más que los que vinieron (el tope lo pone el servidor). */
+  hayMas?: boolean;
+}>;
+
+/** Los proveedores de una búsqueda, y si quedaron más afuera. */
+export type ProveedoresParaElegir = Readonly<{
+  proveedores: readonly ProveedorParaElegir[];
+  hayMas: boolean;
+}>;
 
 /** Un proveedor de la lista de «Nueva compra»: el id, el nombre y si ya tiene su CUIT (sin él, la primera factura lo pide). */
 export type ProveedorParaElegir = Readonly<{ id: string; nombre: string; tieneCuit: boolean }>;

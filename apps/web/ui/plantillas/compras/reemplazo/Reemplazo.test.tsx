@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
-import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
+import {
+  errorDeCodigo,
+  type Respuesta,
+} from "../../../../../../src/capacidades/experiencia/respuesta";
 import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
 import { FormularioDeReemplazar, type QueSeReemplaza } from "./FormularioDeReemplazar.cliente";
 import { PantallaDeReemplazo } from "./PantallaDeReemplazo";
@@ -405,5 +408,39 @@ describe("FormularioDeReemplazar", () => {
     await escribirLaFactura("2500");
     await expect.element(page.getByText(AVISO)).toBeVisible();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+});
+
+describe("Reemplazar: el buscador de producto con el campo vacío", () => {
+  it("se abre al tocarlo y avisa que hay más", async () => {
+    const HAY = {
+      productoId: "3e3e3e3e-1111-4222-8333-444444444444",
+      nombre: "Azúcar",
+      unidadBase: "GRAMO",
+      clase: "MATERIA_PRIMA",
+      presentaciones: [],
+    };
+    await render(
+      <FormularioDeReemplazar
+        hoy="2026-10-11"
+        textos={textos}
+        que={{ tipo: "FACTURA", comprobanteId: FACTURA }}
+        importeOriginal="2420.00"
+        conPasosPendientes={false}
+        buscarProductos={() =>
+          Promise.resolve({ ok: true, dato: { productos: [HAY], hayMas: true } })
+        }
+        cotizarFactura={() =>
+          Promise.resolve({ ok: false, error: errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA") })
+        }
+        enviar={() =>
+          Promise.resolve({ ok: false, error: errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA") })
+        }
+        esperaDeLaLecturaMs={10}
+      />,
+    );
+    await userEvent.click(page.getByRole("combobox", { name: "Agregar producto" }));
+    await expect.element(page.getByRole("option", { name: /Azúcar/ })).toBeVisible();
+    await expect.element(page.getByText("Escribí para ver más")).toBeVisible();
   });
 });

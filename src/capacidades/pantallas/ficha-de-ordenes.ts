@@ -276,6 +276,10 @@ export const FICHA_DE_ORDENES = {
       usos: ["opción vacía de la sucursal de destino (la orden sin destino)"],
       fuente: DE_LA_MAQUETA,
     },
+    "compras.busqueda.escribi_para_ver_mas": {
+      usos: ["debajo de un buscador que quedó con más de 50"],
+      fuente: DE_LOS_BUSCADORES,
+    },
     "catalogo.lista.sin_resultados": {
       usos: ["lista vacía y buscadores sin resultados"],
       fuente: DE_LA_MAQUETA,

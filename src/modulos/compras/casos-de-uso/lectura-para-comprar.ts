@@ -23,7 +23,8 @@ import { calcularRenglon } from "./registrar-compra-apoyo";
  *  - **Qué se compra**: productos ACTIVOS de la empresa del contexto y de las clases que `registrarCompra` acepta (`CLASES_COMPRABLES`: materia prima, insumo y reventa; el
  *    elaborado y el vendible no se compran). Es la lista del catálogo, no una copia: si el catálogo cambia qué se compra, esta lectura cambia con él.
  *  - **Cómo se busca**: en cualquier parte del nombre, con la regla del catálogo (`tx.productos.listar`); no se repite acá. El texto llega ya validado por la composición.
- *  - **Tope y orden fijos**: hasta `TOPE_DE_PRODUCTOS_PARA_COMPRAR`, por nombre y luego por id. El tope lo pone el servidor, nunca el pedido.
+ *  - **Tope y orden fijos**: hasta `TOPE_DE_PRODUCTOS_PARA_COMPRAR`, por nombre y luego por id. El tope lo pone el servidor, nunca el pedido. `hayMas` dice que quedaron productos afuera (se pide uno
+ *    de más para saberlo), para que la pantalla invite a escribir en vez de parecer que no hay otros.
  *  - **Presentaciones**: solo las ACTIVAS de cada producto, en UNA lectura para toda la página, con su cantidad en la unidad base. Un producto sin presentaciones se compra en su unidad base.
  *  - **Peso variable**: es dato de la presentación (el producto no lo tiene): cada una dice si se pesa al recibir. Se informa; el caso de uso exige el peso real al registrar.
  *  - **Nada de dinero ni de stock**: ni precios ni costos ni existencias (los costos piden `costos.ver`, que esta lectura no declara).
@@ -49,6 +50,11 @@ export type ProductoParaComprar = Readonly<{
   presentaciones: readonly PresentacionParaComprar[];
 }>;
 
+export type ProductosParaComprar = Readonly<{
+  productos: readonly ProductoParaComprar[];
+  hayMas: boolean;
+}>;
+
 export type EntradaDeProductosParaComprar = Readonly<{
   /** Prefijo del nombre, ya validado; `undefined` = sin filtro. */
   texto?: string | undefined;
@@ -58,19 +64,21 @@ export async function productosParaComprarDentro(
   tx: TxDeConsultasDeCompras,
   contexto: ContextoOperativo,
   entrada: EntradaDeProductosParaComprar,
-): Promise<readonly ProductoParaComprar[]> {
-  const productos = await tx.productos.listar(contexto.empresaId, {
+): Promise<ProductosParaComprar> {
+  const pedidos = await tx.productos.listar(contexto.empresaId, {
     claseDeUso: CLASES_COMPRABLES,
     activo: true,
-    limite: TOPE_DE_PRODUCTOS_PARA_COMPRAR,
+    limite: TOPE_DE_PRODUCTOS_PARA_COMPRAR + 1,
     ...(entrada.texto === undefined ? {} : { texto: entrada.texto }),
   });
-  if (productos.length === 0) return [];
+  const productos = pedidos.slice(0, TOPE_DE_PRODUCTOS_PARA_COMPRAR);
+  const hayMas = pedidos.length > productos.length;
+  if (productos.length === 0) return { productos: [], hayMas };
   const presentaciones = await tx.presentacionesDeProducto.deLosProductos(
     contexto.empresaId,
     productos.map((p) => p.producto.id),
   );
-  return productos.map(({ producto }) => ({
+  const armados = productos.map(({ producto }) => ({
     productoId: producto.id,
     nombre: producto.nombre,
     unidadBase: producto.unidadBaseId,
@@ -84,6 +92,7 @@ export async function productosParaComprarDentro(
         dePesoVariable: x.dePesoVariable,
       })),
   }));
+  return { productos: armados, hayMas };
 }
 
 /**

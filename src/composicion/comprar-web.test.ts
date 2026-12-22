@@ -38,31 +38,39 @@ const montar = (resultado: () => unknown) => {
 
 describe("buscarLosProductosParaComprar", () => {
   it("pasa el texto a la consulta y devuelve los productos tal cual, sin dinero", async () => {
-    const { d, llamadas } = montar(() => ok([PRODUCTO]));
+    const { d, llamadas } = montar(() => ok({ productos: [PRODUCTO], hayMas: false }));
     expect(await buscarLosProductosParaComprar(d, contexto, { texto: "Har" })).toEqual({
       ok: true,
-      dato: { productos: [PRODUCTO] },
+      dato: { productos: [PRODUCTO], hayMas: false },
     });
     expect(llamadas).toEqual([{ texto: "Har" }]);
   });
 
+  it("pasa «hay más» tal como lo dice la consulta", async () => {
+    const { d } = montar(() => ok({ productos: [PRODUCTO], hayMas: true }));
+    expect(await buscarLosProductosParaComprar(d, contexto, {})).toEqual({
+      ok: true,
+      dato: { productos: [PRODUCTO], hayMas: true },
+    });
+  });
+
   it("sin texto pide todo (la consulta pone el tope)", async () => {
-    const { d, llamadas } = montar(() => ok([]));
+    const { d, llamadas } = montar(() => ok({ productos: [], hayMas: false }));
     await buscarLosProductosParaComprar(d, contexto, {});
     expect(llamadas).toStrictEqual([{}]);
   });
 
   it("un texto inválido da lista vacía y ni siquiera consulta", async () => {
-    const { d, llamadas } = montar(() => ok([PRODUCTO]));
+    const { d, llamadas } = montar(() => ok({ productos: [PRODUCTO], hayMas: false }));
     expect(await buscarLosProductosParaComprar(d, contexto, { texto: "<b>" })).toEqual({
       ok: true,
-      dato: { productos: [] },
+      dato: { productos: [], hayMas: false },
     });
     expect(llamadas).toEqual([]);
   });
 
   it("un pedido sin la forma pedida es el genérico y no consulta", async () => {
-    const { d, llamadas } = montar(() => ok([]));
+    const { d, llamadas } = montar(() => ok({ productos: [], hayMas: false }));
     expect(await buscarLosProductosParaComprar(d, contexto, { texto: 5 })).toMatchObject({
       ok: false,
       error: { codigo: "COMPRAS_ACCION_NO_PERMITIDA" },
