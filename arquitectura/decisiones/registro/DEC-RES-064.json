@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CORREGIDA",
   "decision": "Cada noche pasa a la cuenta una vez (lo impide la base). No dormidas cobradas: cargo aparte, no ocupan. Contraasiento que baja el total: gerente o admin, con motivo; si se facturó, nota de crédito.",
-  "que_cambia": "Origen de cargo nuevo para las no dormidas; nota de crédito es requisito del tramo de facturar. El contraasiento ya exige ajustar precio y motivo.",
+  "que_cambia": "Construido: cargo NOCHE_NO_DORMIDA con la estadía finalizada; no cierra la cuenta con noches sin precio; contraasiento pide ajustar precio (o el permiso de cortesía si queda en cero). Nota de crédito: al facturar.",
   "donde": "Dueño 22/12/2026, vía Padre: «064 sí, con tres cambios» (no dormidas como cargo aparte; contraasiento de gerente o admin; cada noche una sola vez, garantizado por la base)."
 }

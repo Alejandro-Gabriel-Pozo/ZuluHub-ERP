@@ -188,7 +188,11 @@ export function armarPasarNochesALaCuenta(dependencias: DependenciasDeReservas) 
             const r = vigentes.find((v) => v.id === id);
             if (r === undefined) return err("RENGLON_NO_ENCONTRADO");
             if (r.liquidacionId !== null) return err("NOCHE_YA_PASADA");
-            if (!laNocheSePuedePasar(r.noche, hoy.valor, estadia.entrada)) {
+            const noDormida = r.noDormidaPorPactoId !== null;
+            const finalizada = estadia.estado === "FINALIZADA";
+            if (
+              !laNocheSePuedePasar(r.noche, hoy.valor, estadia.entrada, { noDormida, finalizada })
+            ) {
               return err("NOCHE_TODAVIA_NO_SE_PUEDE_PASAR");
             }
             pedidos.push(r);

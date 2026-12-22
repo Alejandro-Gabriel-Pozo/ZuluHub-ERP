@@ -159,6 +159,8 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
     ).renglones;
     return { id: e.id, renglones: renglones.map((r) => r.id) };
   };
+  const cuentaDeNoches = async (estadiaId: string) =>
+    valor(await consultas.precioDeLaEstadia(m.ctx(), { estadiaId })).renglones;
   const cuentaDe = async (estadiaId: string) =>
     valor(await consultas.cuentaDeLaEstadia(m.ctx(), { estadiaId }));
 
@@ -289,7 +291,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
           }),
         ),
       ).toBe("TRANSICION_NO_PERMITIDA");
-      // La salida anticipada saca las noches que no se duermen; las pasadas quedan.
+      // La salida anticipada deja las noches que no se duermen sin pasar y marcadas; las pasadas quedan.
       valor(
         await casos.pasarNochesALaCuenta(luego(), {
           id: id(),
@@ -300,7 +302,46 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       valor(await casos.registrarSalida(luego(), { estadiaId: e.id }));
       const cuenta = await cuentaDe(e.id);
       expect(cuenta.saldo).toBe("200.00");
-      expect(cuenta.sinPasar).toEqual([]);
+      expect(cuenta.sinPasar.map((r) => r.noche)).toEqual([dia(2), dia(3)]);
+    });
+
+    it("las noches no dormidas van como cargo aparte, con la estadía finalizada, y una sola vez aunque lo pidan dos a la vez", async () => {
+      const e = await enCasa();
+      const actual = valor(await consultas.verEstadia(m.ctx(), { estadiaId: e.id })).estadia;
+      // Acortada con el huésped adentro: las noches quedan marcadas pero todavía se pueden volver a dormir.
+      valor(
+        await casos.reprogramarEstadia(m.ctx(), {
+          estadiaId: e.id,
+          versionEsperada: actual.version,
+          habitacionId: actual.habitacionId,
+          entrada: dia(0),
+          salida: dia(2),
+        }),
+      );
+      const marcadas = (await cuentaDeNoches(e.id)).filter((r) => r.noDormidaPorPactoId !== null);
+      expect(marcadas.map((r) => r.noche)).toEqual([dia(2), dia(3)]);
+      const ids = marcadas.map((r) => r.id);
+      expect(
+        error(
+          await casos.pasarNochesALaCuenta(luego(), {
+            id: id(),
+            estadiaId: e.id,
+            renglonIds: ids,
+          }),
+        ),
+      ).toBe("NOCHE_TODAVIA_NO_SE_PUEDE_PASAR");
+      valor(await casos.registrarSalida(luego(), { estadiaId: e.id }));
+      const pase = () => ({ id: id(), estadiaId: e.id, renglonIds: ids });
+      const dos = await Promise.all([
+        casos.pasarNochesALaCuenta(luego(), pase()),
+        casos.pasarNochesALaCuenta(luego(), pase()),
+      ]);
+      expect(dos.map(error).sort()).toEqual(["NOCHE_YA_PASADA", null].sort());
+      expect((await cuentaDe(e.id)).cargos.map((c) => c.origen)).toEqual([
+        "NOCHE_NO_DORMIDA",
+        "NOCHE_NO_DORMIDA",
+      ]);
+      expect((await cuentaDe(e.id)).saldo).toBe("200.00");
     });
 
     it("dos pases a la vez de las mismas noches dejan un solo cargo por noche y una sola cuenta", async () => {

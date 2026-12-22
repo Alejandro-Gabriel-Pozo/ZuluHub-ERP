@@ -3,6 +3,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
+import { accionDelPrecio } from "../../src/modulos/reservas/casos-de-uso/precio-en-tx";
 import type { Capacidad } from "../../src/modulos/reservas/publico";
 import {
   crearCasosDeUsoDeTarifas,
@@ -495,7 +496,63 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
       expect((await vigentes(e.id)).map((x) => x.origen)).toEqual(["TARIFA", "TARIFA", "PACTADO"]);
     });
 
-    it("recepción no copia un precio que alguien escribió a mano", async () => {
+    it("recepción copia un precio escrito a mano solo si no es menor que la tarifa vigente", async () => {
+      const h = await habitacion();
+      const tarifaId = await tarifaPara(h.tipo);
+      const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
+      const conUnaNocheLibre = async (total: string) => {
+        const e = valor(
+          await casos.crearEstadia(m.ctx(), pedido((await habitacion()).habitacion)),
+        ).estadia;
+        const r = valor(await casos.pactarPrecio(m.ctx(), aMano(e.id, total)));
+        valor(
+          await casos.quitarRenglones(m.ctx(), {
+            id: id(),
+            estadiaId: e.id,
+            renglonIds: [r.renglones[2]?.id as string],
+            motivo: "Prueba",
+          }),
+        );
+        return { id: id(), estadiaId: e.id, noche: e.entrada };
+      };
+      // La tarifa de la prueba es del tipo de `h`: las estadías tienen que ser de ese tipo.
+      const conTipo = async (total: string) => {
+        const habitacionDelTipo = valor(
+          await casos.crearHabitacion(m.ctx(), {
+            id: id(),
+            sucursalId: m.sucursal,
+            nombre: nombreUnico("Hab"),
+            tipoId: h.tipo,
+          }),
+        ).habitacion.id;
+        const e = valor(await casos.crearEstadia(m.ctx(), pedido(habitacionDelTipo))).estadia;
+        const r = valor(await casos.pactarPrecio(m.ctx(), aMano(e.id, total)));
+        valor(
+          await casos.quitarRenglones(m.ctx(), {
+            id: id(),
+            estadiaId: e.id,
+            renglonIds: [r.renglones[2]?.id as string],
+            motivo: "Prueba",
+          }),
+        );
+        return { id: id(), estadiaId: e.id, noche: e.entrada };
+      };
+      const barato = await conTipo("150000");
+      expect(error(await casos.copiarPrecioPactado(operador(), { ...barato, tarifaId }))).toBe(
+        "SIN_PERMISO",
+      );
+      expect((await vigentes(barato.estadiaId)).length).toBe(2);
+      const caro = await conTipo("300000");
+      valor(await casos.copiarPrecioPactado(operador(), { ...caro, tarifaId }));
+      expect((await vigentes(caro.estadiaId)).length).toBe(3);
+      // Sin tarifa que tenga valor para el tipo no hay con qué comparar.
+      const sinValor = await conUnaNocheLibre("300000");
+      expect(error(await casos.copiarPrecioPactado(operador(), { ...sinValor, tarifaId }))).toBe(
+        "SIN_PERMISO",
+      );
+    });
+
+    it("recepción no copia un precio que alguien escribió a mano si no dice contra qué tarifa", async () => {
       const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
       const e = await estadia();
       const r = valor(await casos.pactarPrecio(m.ctx(), aMano(e.id)));
@@ -612,15 +669,174 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
       expect(error(await casos.pactarPrecio(m.ctx(), aMano(n.id)))).toBe("ESTADIA_CERRADA");
     });
 
-    it("la salida anticipada anula las noches que no se duermen", async () => {
+    const marcadas = (estadiaId: string) =>
+      dueno
+        .query<{ noche: string }>(
+          "select noche::text from renglon_pactado where estadia_id = $1 and estado = 'VIGENTE' and no_dormida_por_pacto_id is not null order by noche",
+          [estadiaId],
+        )
+        .then((r) => r.rows.map((x) => x.noche));
+    const total = async (estadiaId: string) =>
+      valor(await consultas.precioDeLaEstadia(m.ctx(), { estadiaId })).total;
+    const enCasa = async () => {
       const e = await conPrecio({ entrada: dia(0), salida: dia(3) });
       valor(await casos.registrarEntrada(m.ctx(), { estadiaId: e.id }));
+      return valor(await consultas.verEstadia(m.ctx(), { estadiaId: e.id })).estadia;
+    };
+    const acortarA = async (
+      e: Awaited<ReturnType<typeof enCasa>>,
+      salida: string,
+    ): Promise<void> => {
+      const actual = valor(await consultas.verEstadia(m.ctx(), { estadiaId: e.id })).estadia;
+      valor(
+        await casos.reprogramarEstadia(m.ctx(), {
+          estadiaId: e.id,
+          versionEsperada: actual.version,
+          habitacionId: e.habitacionId,
+          entrada: e.entrada,
+          salida,
+        }),
+      );
+    };
+
+    it("la salida anticipada sigue cobrando las noches que no se duermen, marcadas, y el total no cambia", async () => {
+      const e = await enCasa();
+      const salida = valor(await casos.registrarSalida(m.ctx(), { estadiaId: e.id }));
+      expect(salida.nochesLiberadas).toBe(2);
+      expect((await vigentes(e.id)).map((x) => x.noche)).toEqual([dia(0), dia(1), dia(2)]);
+      expect(await marcadas(e.id)).toEqual([dia(1), dia(2)]);
+      expect(await anulados(e.id)).toEqual([]);
+      expect(await total(e.id)).toBe("100.00");
+      // Repetir la salida no marca ni audita de nuevo.
+      expect(valor(await casos.registrarSalida(m.ctx(), { estadiaId: e.id })).yaEstaba).toBe(true);
+      expect(await auditorias("NOCHES_NO_DORMIDAS_A_COBRAR", e.id)).toBe(1);
+    });
+
+    it("ajustar el precio de una noche no dormida conserva la marca: la copia nace marcada", async () => {
+      const e = await enCasa();
       valor(await casos.registrarSalida(m.ctx(), { estadiaId: e.id }));
-      expect((await vigentes(e.id)).map((x) => x.noche)).toEqual([dia(0)]);
-      expect((await anulados(e.id)).map((a) => a.motivo)).toEqual([
-        "SALIDA_ANTICIPADA",
-        "SALIDA_ANTICIPADA",
+      const noDormida = valor(
+        await consultas.precioDeLaEstadia(m.ctx(), { estadiaId: e.id }),
+      ).renglones.find((r) => r.noche === dia(2));
+      const ajuste = {
+        id: id(),
+        estadiaId: e.id,
+        cambios: [{ renglonId: noDormida?.id as string, importe: "10" }],
+        motivo: "Acuerdo",
+      };
+      expect(valor(await casos.ajustarPrecio(m.ctx(), ajuste)).total).toBe("76.66");
+      expect(valor(await casos.ajustarPrecio(m.ctx(), ajuste)).yaEstaba).toBe(true);
+      expect(await marcadas(e.id)).toEqual([dia(1), dia(2)]);
+    });
+
+    it("dos salidas a la vez marcan las noches una sola vez", async () => {
+      const e = await enCasa();
+      const dos = await Promise.all([
+        casos.registrarSalida(m.ctx(), { estadiaId: e.id }),
+        casos.registrarSalida(m.ctx(), { estadiaId: e.id }),
       ]);
+      expect(dos.map(error)).toEqual([null, null]);
+      expect(await auditorias("NOCHES_NO_DORMIDAS_A_COBRAR", e.id)).toBe(1);
+      expect(await marcadas(e.id)).toEqual([dia(1), dia(2)]);
+    });
+
+    it("acortar con el huésped adentro es una salida anticipada, y si se vuelve a alargar las noches se duermen al mismo precio", async () => {
+      const e = await enCasa();
+      await acortarA(e, dia(1));
+      expect(await marcadas(e.id)).toEqual([dia(1), dia(2)]);
+      expect(await anulados(e.id)).toEqual([]);
+      expect(await total(e.id)).toBe("100.00");
+      await acortarA(e, dia(2));
+      expect(await marcadas(e.id)).toEqual([dia(2)]);
+      expect(await anulados(e.id)).toEqual([{ noche: dia(1), motivo: "REPROGRAMADA" }]);
+      expect((await vigentes(e.id)).map((x) => x.importe)).toEqual(["33.33", "33.33", "33.34"]);
+      await acortarA(e, dia(3));
+      expect(await marcadas(e.id)).toEqual([]);
+      expect(await total(e.id)).toBe("100.00");
+    });
+  });
+
+  describe("la noche sin cargo es una cortesía", () => {
+    const hechoPor = async (clave: string) =>
+      (
+        await dueno.query<{ p: string }>(
+          "select hecho_por as p from pacto_de_precio where id = $1",
+          [clave],
+        )
+      ).rows[0]?.p;
+    const nochesDe = async (persona: string | undefined) =>
+      valor(await consultas.cortesiasPorUsuarioYDia(m.ctx(), { desde: dia(-2), hasta: dia(1) }))
+        .filter((c) => c.personaId === persona)
+        .reduce((n, c) => n + c.noches, 0);
+
+    it("tiene permiso propio: un total en cero pide el de cortesía y no el de ajustar", () => {
+      const cero = {
+        id: id(),
+        modo: "MANUAL" as const,
+        productoId: id(),
+        total: "0.00",
+        motivoDeCortesia: "x",
+      };
+      expect(accionDelPrecio(cero)).toBe("estadias.dar_cortesia");
+      expect(accionDelPrecio({ ...cero, total: "0.01" })).toBe("estadias.ajustar_precio");
+    });
+
+    it("recepción no la da; administración sí, con motivo, y queda en el reporte por persona y día una sola vez", async () => {
+      const administracion = await sumarPersonaDeReservas(dueno, m, "ADMINISTRADOR");
+      const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
+      const e = await estadia();
+      const clave = id();
+      const gratis = { ...aMano(e.id, "0", clave), motivoDeCortesia: "Aniversario" };
+      expect(error(await casos.pactarPrecio(operador(), gratis))).toBe("SIN_PERMISO");
+      expect(error(await casos.pactarPrecio(administracion(), aMano(e.id, "0")))).toBe(
+        "CORTESIA_SIN_MOTIVO",
+      );
+      expect(
+        error(
+          await casos.pactarPrecio(administracion(), {
+            ...aMano(e.id),
+            motivoDeCortesia: "Aniversario",
+          }),
+        ),
+      ).toBe("MOTIVO_INVALIDO");
+      valor(await casos.pactarPrecio(administracion(), gratis));
+      expect(valor(await casos.pactarPrecio(administracion(), gratis)).yaEstaba).toBe(true);
+      expect(await nochesDe(await hechoPor(clave))).toBe(3);
+      expect(
+        error(
+          await consultas.cortesiasPorUsuarioYDia(operador(), { desde: dia(-2), hasta: dia(1) }),
+        ),
+      ).toBe("SIN_PERMISO");
+      expect(
+        error(await consultas.cortesiasPorUsuarioYDia(m.ctx(), { desde: dia(1), hasta: dia(0) })),
+      ).toBe("FILTRO_INVALIDO");
+      expect(
+        valor(
+          await consultas.cortesiasPorUsuarioYDia(otra.ctx(), { desde: dia(-2), hasta: dia(1) }),
+        ),
+      ).toEqual([]);
+    });
+
+    it("ajustar una noche a cero cuenta como cortesía de quien ajustó", async () => {
+      const administracion = await sumarPersonaDeReservas(dueno, m, "ADMINISTRADOR");
+      const e = await estadia();
+      const r = valor(await casos.pactarPrecio(m.ctx(), aMano(e.id)));
+      const clave = id();
+      valor(
+        await casos.ajustarPrecio(administracion(), {
+          id: clave,
+          estadiaId: e.id,
+          cambios: [
+            {
+              renglonId: r.renglones[0]?.id as string,
+              importe: "0",
+              motivoDeCortesia: "Ruido en la habitación",
+            },
+          ],
+          motivo: "Compensación",
+        }),
+      );
+      expect(await nochesDe(await hechoPor(clave))).toBe(1);
     });
   });
 

@@ -26,6 +26,11 @@ export const TEXTOS_DE_ACCIONES_DE_ESTADIAS = {
     undefined,
     FUENTE_DE_PRECIO,
   ),
+  "roles.accion.estadias.dar_cortesia": nombreDeAccionDeRol(
+    "Dar una noche de cortesía",
+    undefined,
+    FUENTE_DE_PRECIO,
+  ),
   // Cuenta de la estadía (T4): SUPUESTO hasta que el orquestador apruebe el inventario de textos (DEC-RES-063).
   "roles.accion.folios.ver": nombreDeAccionDeRol(
     "Ver las cuentas de las estadías",

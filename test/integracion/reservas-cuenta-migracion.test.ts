@@ -160,6 +160,44 @@ describe.skipIf(base === null)("migración de la cuenta de la estadía (SQL dire
     });
   });
 
+  it("marcada como no dormida después de pasarla, sigue teniendo un solo cargo: el segundo no entra", async () => {
+    await conUnaNochePasada(async (s, ids, cargo) => {
+      acepta(await insertar(s, "cargo_de_folio", cargo()));
+      const pacto = randomUUID();
+      acepta(
+        await insertar(s, "pacto_de_precio", {
+          id: pacto,
+          ...deEmpresa(),
+          estadia_id: ids.estadia,
+          tipo: "NOCHES_NO_DORMIDAS",
+          motivo: "Salida anticipada",
+          huella: HUELLA,
+          hecho_por: mundo.persona,
+          hecho_en: AHORA,
+        }),
+      );
+      acepta(
+        await s.intentar("update renglon_pactado set no_dormida_por_pacto_id = $2 where id = $1", [
+          ids.renglon,
+          pacto,
+        ]),
+      );
+      // Ni con el mismo origen ni como cargo aparte: la noche ya está cargada.
+      expect(fallo(await insertar(s, "cargo_de_folio", cargo()))).toBe("cargo_de_su_renglon");
+      expect(
+        fallo(await insertar(s, "cargo_de_folio", cargo({ origen: "NOCHE_NO_DORMIDA" }))),
+      ).toMatch(/^(cargo_de_su_renglon|cargo_por_renglon_uk)$/);
+    });
+  });
+
+  it("el origen del cargo tiene que coincidir con la noche: una dormida no entra como no dormida", async () => {
+    await conUnaNochePasada(async (s, _ids, cargo) => {
+      expect(
+        fallo(await insertar(s, "cargo_de_folio", cargo({ origen: "NOCHE_NO_DORMIDA" }))),
+      ).toBe("cargo_de_su_renglon");
+    });
+  });
+
   it("el cargo lleva el importe de su noche, y el inverso es el negativo exacto", async () => {
     await conUnaNochePasada(async (s, _ids, cargo) => {
       expect(fallo(await insertar(s, "cargo_de_folio", cargo({ importe: "99.00" })))).toBe(
@@ -244,6 +282,58 @@ describe.skipIf(base === null)("migración de la cuenta de la estadía (SQL dire
         "no se revierte sin decisión del dueño",
       );
       await expect(c.query("delete from folio where id = $1", [folio])).rejects.toThrow();
+    } finally {
+      await c.end();
+      await confirmada.destruir();
+    }
+  });
+
+  it("la cuenta no se cierra mientras quede una noche sin precio de una estadía finalizada", async () => {
+    const confirmada = await crearBaseAparte(base as NonNullable<typeof base>);
+    const c = new pg.Client({ connectionString: confirmada.base.dueno });
+    await c.connect();
+    try {
+      const m = await crearMundo(c);
+      const p = await crearParte(c, m);
+      const folio = await conAppDe(confirmada.base, m, async (s) => {
+        const estadia = await crearEstadia(s, m);
+        acepta(
+          await s.intentar(
+            "update estadia set estado = 'EN_CASA', entrada_registrada_por = $2, entrada_registrada_en = $3 where id = $1",
+            [estadia, m.persona, AHORA],
+          ),
+        );
+        acepta(
+          await s.intentar(
+            "update estadia set estado = 'FINALIZADA', salida_registrada_por = $2, salida_registrada_en = $3 where id = $1",
+            [estadia, m.persona, AHORA],
+          ),
+        );
+        const folio = randomUUID();
+        const empresa = { empresa_id: m.empresa, sucursal_id: m.sucursal };
+        acepta(
+          await insertar(s, "folio", {
+            id: folio,
+            ...empresa,
+            responsable_parte_id: p,
+            abierto_por: m.persona,
+            abierto_en: AHORA,
+          }),
+        );
+        acepta(
+          await insertar(s, "vinculo_folio_estadia", {
+            ...empresa,
+            folio_id: folio,
+            estadia_id: estadia,
+            principal: true,
+          }),
+        );
+        expect((await s.confirmar()).ok).toBe(true);
+        return folio;
+      });
+      await expect(
+        c.query("update folio set estado = 'CERRADO' where id = $1", [folio]),
+      ).rejects.toMatchObject({ constraint: "folio_noches_sin_precio" });
     } finally {
       await c.end();
       await confirmada.destruir();

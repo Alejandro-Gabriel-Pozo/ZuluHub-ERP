@@ -18,8 +18,12 @@ export type AltaDeCuenta = Readonly<{
   abiertaEn: Date;
 }>;
 
+/** La noche no dormida (salida anticipada) va como cargo aparte y no es ocupación. */
+export type OrigenDelCargo = "NOCHE_LIQUIDADA" | "NOCHE_NO_DORMIDA";
+
 export type Cargo = Readonly<{
   id: string;
+  origen: OrigenDelCargo;
   estadiaId: string;
   renglonId: string;
   productoId: string;
@@ -39,6 +43,7 @@ export type AltaDeCargo = Readonly<{
   estadiaId: string;
   renglonId: string;
   productoId: string;
+  origen: OrigenDelCargo;
   importe: string;
   cargadoPor: string;
   cargadoEn: Date;

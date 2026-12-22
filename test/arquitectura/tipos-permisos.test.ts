@@ -320,6 +320,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "tarifas.reactivar"
       | "estadias.pactar_precio"
       | "estadias.ajustar_precio"
+      | "estadias.dar_cortesia"
       | "folios.ver"
       | "folios.abrir"
       | "estadias.liquidar"

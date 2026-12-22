@@ -1,6 +1,6 @@
 import { sql, type Kysely } from "kysely";
 import type { ReservasDb } from "./esquema";
-import type { Cargo, Cuenta, RepositorioDeCuenta } from "./tipos-de-cuenta";
+import type { Cargo, Cuenta, OrigenDelCargo, RepositorioDeCuenta } from "./tipos-de-cuenta";
 
 export type * from "./tipos-de-cuenta";
 
@@ -29,6 +29,7 @@ export function crearRepositorioDeCuenta(db: Kysely<ReservasDb>): RepositorioDeC
       )
       .select([
         "c.id as id",
+        "c.origen as origen",
         "c.estadia_id as estadia_id",
         "c.renglon_id as renglon_id",
         "c.producto_id as producto_id",
@@ -42,6 +43,7 @@ export function crearRepositorioDeCuenta(db: Kysely<ReservasDb>): RepositorioDeC
   type FilaDeCargo = Awaited<ReturnType<ReturnType<typeof cargosDe>["execute"]>>[number];
   const aCargo = (f: FilaDeCargo): Cargo => ({
     id: f.id,
+    origen: f.origen as OrigenDelCargo,
     estadiaId: f.estadia_id,
     renglonId: f.renglon_id,
     productoId: f.producto_id,
@@ -150,7 +152,7 @@ export function crearRepositorioDeCuenta(db: Kysely<ReservasDb>): RepositorioDeC
           empresa_id: empresa,
           sucursal_id: alta.sucursalId,
           folio_id: alta.cuentaId,
-          origen: "NOCHE_LIQUIDADA",
+          origen: alta.origen,
           estadia_id: alta.estadiaId,
           renglon_id: alta.renglonId,
           producto_id: alta.productoId,

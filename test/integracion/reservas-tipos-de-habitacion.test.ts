@@ -719,6 +719,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "renglon_producto_vendible",
       "renglon_valor_de_su_tarifa",
       "renglon_inmutable",
+      "renglon_marca_de_no_dormida",
       // Los de la cuenta de la estadía.
       "folio_persona_del_contexto",
       "folio_nace_abierto",
@@ -726,6 +727,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "folio_inmutable",
       "folio_cerrado",
       "folio_noches_sin_pasar",
+      "folio_noches_sin_precio",
       "folio_con_saldo",
       "liquidacion_persona_del_contexto",
       "cargo_persona_del_contexto",

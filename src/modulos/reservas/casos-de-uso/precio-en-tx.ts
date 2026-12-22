@@ -10,25 +10,17 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cotizarEnTx } from "../../tarifas/publico";
 import { estaAbierta, importePactadoDeLaEstadia } from "../dominio/estadias";
-import {
-  nochesSinPrecio,
-  renglonesFueraDeLasNoches,
-  repartirElTotal,
-} from "../dominio/precio-pactado";
+import { esCero, nochesSinPrecio, repartirElTotal } from "../dominio/precio-pactado";
 import { vigenteYProxima } from "../dominio/vigencia";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
-import type {
-  DatosDelRenglon,
-  MotivoDeAnulacionDeRenglon,
-  Renglon,
-} from "../persistencia/repositorio-de-precio";
+import type { DatosDelRenglon, Renglon } from "../persistencia/repositorio-de-precio";
 import { dejarConstancia, ES_UUID } from "./comun";
 import type { TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 
 /**
- * Lo del precio pactado que se hace DENTRO de una transacción ya abierta y con la estadía tomada: lo usan los casos de uso del precio, el alta de la estadía y de la reserva (alta y precio
- * en una sola transacción) y los cambios de la estadía que dejan noches sin efecto.
+ * Lo del precio pactado que se hace DENTRO de una transacción ya abierta y con la estadía tomada: lo usan los casos de uso del precio y el alta de la estadía y de la reserva (alta y precio
+ * en una sola transacción). Lo que hacen los cambios de la estadía está en `precio-por-cambio.ts`.
  */
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
@@ -92,9 +84,13 @@ export function leerElPrecio(pedido: PrecioPedido): Resultado<PrecioLeido, Error
   });
 }
 
-/** El permiso que exige cada forma de pactar: al precio de la tarifa, recepción; escrito a mano, administración o gerencia. */
+/**
+ * El permiso que exige cada forma de pactar: al precio de la tarifa, recepción; escrito a mano, administración o gerencia; todo en cero (cortesía), solo el permiso de cortesía (dueño,
+ * 22/12/2026). Si un total repartido deja algunas noches en cero y otras no, además del primero se exige el de cortesía (en `pactarEnTx`).
+ */
 export function accionDelPrecio(precio: PrecioLeido): ClaveAccion {
-  return precio.modo === "TARIFA" ? "estadias.pactar_precio" : "estadias.ajustar_precio";
+  if (precio.modo === "TARIFA") return "estadias.pactar_precio";
+  return esCero(precio.total) ? "estadias.dar_cortesia" : "estadias.ajustar_precio";
 }
 
 export async function exigirElPermiso(
@@ -129,7 +125,7 @@ export function huellaDelPacto(estadiaId: string, precio: PrecioLeido): string {
 }
 
 /** Los renglones de la tarifa para las noches pedidas. La cuenta la hace `tarifas` en esta misma transacción, con su propio guard (`tarifas.ver`). */
-async function renglonesDeLaTarifa(
+export async function renglonesDeLaTarifa(
   tx: TxDeReservas,
   contexto: ContextoOperativo,
   reglas: ReglasDeEmpresa,
@@ -169,6 +165,7 @@ async function renglonesDeLaTarifa(
         valorId: r.valorId,
         origenDelPrecio: r.origen,
         motivoDeCortesia: null,
+        noDormidaPorPactoId: null,
       })),
   );
 }
@@ -263,8 +260,12 @@ export async function pactarEnTx(
     if (!deLaTarifa.ok) return deLaTarifa;
     renglones = deLaTarifa.valor;
   } else {
-    const reparto = repartirElTotal(precio.total, libres, precio.motivoDeCortesia !== null);
+    const reparto = repartirElTotal(precio.total, libres, precio.motivoDeCortesia);
     if (!reparto.ok) return reparto;
+    if (!esCero(precio.total) && reparto.valor.some((n) => esCero(n.importe))) {
+      const puede = await exigirElPermiso(tx, contexto, reglas, "estadias.dar_cortesia");
+      if (!puede.ok) return puede;
+    }
     renglones = reparto.valor.map((n) => ({
       noche: n.noche,
       productoId: precio.productoId,
@@ -275,7 +276,8 @@ export async function pactarEnTx(
       tarifaId: null,
       valorId: null,
       origenDelPrecio: null,
-      motivoDeCortesia: precio.motivoDeCortesia,
+      motivoDeCortesia: n.motivoDeCortesia,
+      noDormidaPorPactoId: null,
     }));
   }
   const totalAntes = await tx.renglonesPactados.total(contexto.empresaId, estadia.id);
@@ -301,51 +303,6 @@ export async function pactarEnTx(
     totalAntes,
   });
   return ok(await precioActual(tx, contexto, estadia.id, false));
-}
-
-/**
- * Los renglones que un cambio de la estadía deja sin efecto (noches que ya no están, o toda la estadía cancelada) se anulan en la MISMA transacción. No pide permiso de precio: es parte del
- * cambio que ya autorizó el guard del caso de uso. `quedan` es el rango de noches que sigue vigente, o `null` si no queda ninguna.
- */
-export async function anularPorCambio(
-  tx: TxDeReservas,
-  contexto: ContextoOperativo,
-  persona: PersonaId,
-  estadia: Estadia,
-  quedan: Readonly<{ entrada: string; salida: string }> | null,
-  motivo: MotivoDeAnulacionDeRenglon,
-): Promise<void> {
-  const vigentes = await tx.renglonesPactados.vigentes(contexto.empresaId, estadia.id);
-  const sobran =
-    quedan === null ? vigentes : renglonesFueraDeLasNoches(vigentes, quedan.entrada, quedan.salida);
-  if (sobran.length === 0) return;
-  const ids = sobran.map((r) => r.id);
-  const totalAntes = await tx.renglonesPactados.total(contexto.empresaId, estadia.id);
-  const pactoId = await tx.renglonesPactados.insertarPacto(contexto.empresaId, {
-    sucursalId: estadia.sucursalId,
-    estadiaId: estadia.id,
-    tipo: "POR_CAMBIO_DE_ESTADIA",
-    huella: huellaDeComando("POR_CAMBIO_DE_ESTADIA", [estadia.id, motivo], [ids]),
-    motivo: null,
-    hechoPor: persona,
-    hechoEn: contexto.ahora,
-  });
-  // El id lo pone la base: no puede chocar; si no escribió, es un estado imposible y no se confirma nada.
-  if (pactoId === undefined) throw new Error("el pacto del cambio de la estadía no se escribió");
-  const anulados = await tx.renglonesPactados.anular(contexto.empresaId, estadia.id, ids, {
-    pactoId,
-    motivo,
-  });
-  // Con la estadía tomada FOR UPDATE nadie anuló entre medio.
-  if (anulados !== ids.length)
-    throw new Error("los renglones no se pudieron anular estando tomados");
-  await constanciaDePrecio(tx, contexto, persona, {
-    accion: "PRECIO_ANULADO_POR_CAMBIO_DE_ESTADIA",
-    pactoId,
-    estadia,
-    totalAntes,
-    motivo,
-  });
 }
 
 /** El precio de un alta: sin él, `null`; con él, bien formado y sin un importe suelto al lado (una sola fuente del total). */

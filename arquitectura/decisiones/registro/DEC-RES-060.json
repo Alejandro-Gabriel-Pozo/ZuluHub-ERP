@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CORREGIDA",
   "decision": "Salida anticipada: las noches no dormidas se cobran (fábrica: sin devolver) o se devuelven o quedan a favor. Cancelar, No se presentó y reprogramar las anulan. Sin precio no se pasa ni se cierra.",
-  "que_cambia": "Reemplaza la anulación al salir antes. Devolver y saldo a favor (solo cliente identificado) son requisito antes de encender Reservas si no entran. 3x1 mantiene su total. Pendiente de construir.",
-  "donde": "Dueño 22/12/2026, vía Padre: «060 sí, con dos cambios» (salida anticipada según política de la empresa; una noche sin precio no se pasa a la cuenta ni deja cerrar la estadía)."
+  "que_cambia": "Construido: las no dormidas se cobran y se marcan; acortar con el huésped adentro es salida anticipada (confirmado); sin haber llegado, se anulan. Devolver y saldo a favor: requisito con prueba que impide encender Reservas (M1/M2).",
+  "donde": "Dueño 22/12/2026, vía Padre: «060 sí, con dos cambios». Sobre acortar con el huésped adentro: «Sí, de acuerdo con el supuesto de acortar la salida»."
 }

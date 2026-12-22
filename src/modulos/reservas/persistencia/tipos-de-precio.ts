@@ -4,10 +4,11 @@ import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 
 export type OrigenDelRenglon = "TARIFA" | "MANUAL" | "PACTADO";
 
-export type TipoDePacto = "PACTAR" | "AJUSTAR" | "QUITAR" | "POR_CAMBIO_DE_ESTADIA";
+export type TipoDePacto =
+  "PACTAR" | "AJUSTAR" | "QUITAR" | "NOCHES_NO_DORMIDAS" | "POR_CAMBIO_DE_ESTADIA";
 
 export type MotivoDeAnulacionDeRenglon =
-  "AJUSTE" | "QUITADO" | "REPROGRAMADA" | "SALIDA_ANTICIPADA" | "ESTADIA_CANCELADA" | "NO_SHOW";
+  "AJUSTE" | "QUITADO" | "REPROGRAMADA" | "ESTADIA_CANCELADA" | "NO_SHOW";
 
 export type Pacto = Readonly<{ id: string; estadiaId: string; tipo: TipoDePacto; huella: string }>;
 
@@ -35,6 +36,8 @@ export type DatosDelRenglon = Readonly<{
   valorId: string | null;
   origenDelPrecio: string | null;
   motivoDeCortesia: string | null;
+  /** El pacto que la marcó como no dormida (se cobra igual, no es ocupación); `null` en una noche dormida o por dormir. */
+  noDormidaPorPactoId: string | null;
 }>;
 
 export type Renglon = DatosDelRenglon &
@@ -43,6 +46,18 @@ export type Renglon = DatosDelRenglon &
     /** Con dato, la noche ya está pasada a la cuenta de la estadía. */
     liquidacionId: string | null;
   }>;
+
+export type Cortesia = Readonly<{
+  /** La jornada en que se otorgó (con el corte de la sucursal). */
+  dia: string;
+  personaId: string;
+  sucursalId: string;
+  estadiaId: string;
+  noche: string;
+  motivo: string;
+  /** `false` si después se ajustó, se quitó o la estadía se cayó. */
+  vigente: boolean;
+}>;
 
 /** Los renglones de una estadía son de SOLO INSERCIÓN: lo único que cambia es anularlos (una vez). La base impide dos vigentes iguales y que contradigan a la estadía. */
 export interface RepositorioDePrecio {
@@ -66,6 +81,20 @@ export interface RepositorioDePrecio {
     renglonIds: readonly string[],
     anulacion: Readonly<{ pactoId: string; motivo: MotivoDeAnulacionDeRenglon }>,
   ): Promise<number>;
+  /** Marca como no dormidos los renglones vigentes sin marca; devuelve cuántos marcó. */
+  marcarNoDormidas(
+    empresa: EmpresaId,
+    estadiaId: string,
+    renglonIds: readonly string[],
+    pactoId: string,
+  ): Promise<number>;
+  /** Las noches sin cargo otorgadas (a mano o por ajuste) en las sucursales dadas entre dos jornadas, con quién y cuándo. */
+  cortesias(
+    empresa: EmpresaId,
+    sucursales: readonly string[] | null,
+    desde: string,
+    hasta: string,
+  ): Promise<readonly Cortesia[]>;
   /** La suma de los renglones vigentes (texto decimal, la hace la base); `null` si no hay ninguno. */
   total(empresa: EmpresaId, estadiaId: string): Promise<string | null>;
   /** Vacía `estadia.importe_pactado` de una estadía abierta que pasa a tener renglones. */

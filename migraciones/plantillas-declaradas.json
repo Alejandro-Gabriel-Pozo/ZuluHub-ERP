@@ -86,6 +86,7 @@
     "estadias.ajustar_precio": ["ADMINISTRADOR", "GERENTE"],
     "estadias.cancelar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "estadias.crear": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "estadias.dar_cortesia": ["ADMINISTRADOR", "GERENTE"],
     "estadias.editar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "estadias.liquidar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "estadias.marcar_no_show": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],

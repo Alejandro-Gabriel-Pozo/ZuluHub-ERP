@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-065",
+  "fecha": "2026-12-22",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "De fábrica, gerente y administrador dan noches de cortesía y ven su reporte; recepción no. Se puede delegar con un rol propio.",
+  "que_cambia": "Acciones estadias.dar_cortesia y consulta cortesiasPorUsuarioYDia.",
+  "donde": "El dueño pidió permiso propio para la cortesía (22/12/2026) sin decir quién lo tiene; se elige lo más cerrado que no frena la operación."
+}

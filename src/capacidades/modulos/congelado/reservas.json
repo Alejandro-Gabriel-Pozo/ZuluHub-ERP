@@ -158,6 +158,10 @@
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
     },
+    "estadias.dar_cortesia": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
     "folios.ver": {
       "capacidad": null,
       "efecto": "LECTURA"

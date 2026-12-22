@@ -10,7 +10,7 @@ import { dejarConstancia, ES_UUID, hoyDelPedido, prepararCaso } from "./comun";
 import type { DependenciasDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { estadiaBloqueada, resumenParaLaConstancia } from "./estadias";
-import { anularPorCambio } from "./precio-en-tx";
+import { anularPorCambio, marcarLasNoDormidas } from "./precio-por-cambio";
 import { traducirErrores } from "./traducir";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
@@ -79,7 +79,7 @@ export type SalidaDeRegistrarSalida = SalidaDeUnCambioDeEstado &
 
 /**
  * Registrar la salida (check-out) de una estadía en casa (guard `estadias.registrar_salida`; la sucursal en el alcance): pasa a FINALIZADA. Si es antes de la salida prevista (salida
- * anticipada) la estadía se acorta hasta hoy, pero siempre queda al menos la primera noche, y las noches que sobran se liberan con su motivo, todo en la misma transacción. Repetición
+ * anticipada) la estadía se acorta hasta hoy, pero siempre queda al menos la primera noche, y las noches que sobran se liberan con su motivo y su precio queda marcado como no dormido (se cobra igual), todo en la misma transacción. Repetición
  * (`YA_ESTABA`): una estadía ya finalizada devuelve `yaEstaba` sin escribir ni auditar; desde otro estado que no sea en casa, `TRANSICION_NO_PERMITIDA`. Concurrencia: la estadía se toma
  * `FOR UPDATE`; dos salidas a la vez se serializan y la segunda ve lo hecho por la primera.
  */
@@ -136,14 +136,7 @@ export function armarRegistrarSalida(dependencias: DependenciasDeReservas) {
               });
             }
             nochesLiberadas = diasEntre(acortada, e.salida as FechaCivil);
-            await anularPorCambio(
-              tx,
-              contexto,
-              previo.valor.persona,
-              e,
-              { entrada: e.entrada, salida: acortada },
-              "SALIDA_ANTICIPADA",
-            );
+            await marcarLasNoDormidas(tx, contexto, previo.valor.persona, e, acortada);
           }
           const cambiada = await tx.estadias.registrarSalida(contexto.empresaId, e.id, {
             por: previo.valor.persona,

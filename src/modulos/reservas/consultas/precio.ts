@@ -4,6 +4,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { comprobarQueOpera } from "../../../contexto/estados";
 import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/comun";
@@ -25,9 +26,84 @@ export type PrecioDeLaEstadia = Readonly<{
   total: string | null;
 }>;
 
+export type EntradaDeCortesias = Readonly<{
+  /** Solo las de esa sucursal (tiene que estar en el alcance); sin dato, todas las del alcance. */
+  sucursalId?: string | undefined;
+  /** Jornadas `AAAA-MM-DD`, las dos incluidas. */
+  desde: string;
+  hasta: string;
+}>;
+export type CortesiasDeUnaPersonaEnUnDia = Readonly<{
+  dia: string;
+  personaId: string;
+  /** Cuántas noches sin cargo dio. */
+  noches: number;
+}>;
+
 /** El precio pactado de una estadía (guard `estadias.ver`; la sucursal de la estadía en el alcance de quien mira). El total lo suma la base. */
 export function crearConsultasDePrecio(dependencias: DependenciasDeReservas) {
   return {
+    /**
+     * Las noches sin cargo por persona y por jornada (guard `estadias.dar_cortesia`; solo las sucursales del alcance de quien mira). Cuenta las otorgadas, sigan o no vigentes. Solo lee.
+     */
+    cortesiasPorUsuarioYDia: async (
+      contexto: ContextoOperativo,
+      entrada: EntradaDeCortesias,
+    ): Promise<R<readonly CortesiasDeUnaPersonaEnUnDia[]>> => {
+      const { sucursalId } = entrada;
+      if (
+        sucursalId !== undefined &&
+        (typeof sucursalId !== "string" || !ES_UUID.test(sucursalId))
+      ) {
+        return err("IDENTIFICADOR_INVALIDO");
+      }
+      const fecha = (v: unknown) => (typeof v === "string" ? fechaCivilDesdeTexto(v) : null);
+      const desde = fecha(entrada.desde);
+      const hasta = fecha(entrada.hasta);
+      if (desde === null || !desde.ok || hasta === null || !hasta.ok) return err("FILTRO_INVALIDO");
+      if (desde.valor > hasta.valor) return err("FILTRO_INVALIDO");
+      return dependencias.transacciones.ejecutar(
+        { contexto, ...LECTURA },
+        async (tx): Promise<R<readonly CortesiasDeUnaPersonaEnUnDia[]>> => {
+          const permiso = await exigirAccion(
+            dependencias.reglas,
+            D.cortesiasPorUsuarioYDia.accion,
+            () => tx.autorizacion.delActor(contexto),
+          );
+          if (!permiso.ok) return permiso;
+          const opera = comprobarQueOpera(
+            contexto.empresaId,
+            await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
+          );
+          if (!opera.ok) return opera;
+          const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+          let sucursales: readonly string[] | null;
+          if (sucursalId !== undefined) {
+            const enAlcance = exigirSucursal(alcance, aSucursalId(sucursalId));
+            if (!enAlcance.ok) return enAlcance;
+            sucursales = [sucursalId];
+          } else {
+            sucursales = alcance === "TODAS" ? null : alcance.map(String);
+          }
+          const filas = await tx.renglonesPactados.cortesias(
+            contexto.empresaId,
+            sucursales,
+            desde.valor,
+            hasta.valor,
+          );
+          const cuenta = new Map<string, CortesiasDeUnaPersonaEnUnDia>();
+          for (const { dia, personaId } of filas) {
+            const clave = `${dia}|${personaId}`;
+            cuenta.set(clave, { dia, personaId, noches: (cuenta.get(clave)?.noches ?? 0) + 1 });
+          }
+          return ok(
+            [...cuenta.values()].sort(
+              (a, b) => a.dia.localeCompare(b.dia) || a.personaId.localeCompare(b.personaId),
+            ),
+          );
+        },
+      );
+    },
     precioDeLaEstadia: async (
       contexto: ContextoOperativo,
       entrada: EntradaDelPrecioDeLaEstadia,

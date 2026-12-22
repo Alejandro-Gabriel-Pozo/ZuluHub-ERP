@@ -129,6 +129,19 @@
       "decision": "DEC-RES-061"
     }
   },
+  "roles.accion.estadias.dar_cortesia": {
+    "porDefecto": "Dar una noche de cortesía",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-061"
+    }
+  },
   "roles.accion.folios.ver": {
     "porDefecto": "Ver las cuentas de las estadías",
     "usos": [

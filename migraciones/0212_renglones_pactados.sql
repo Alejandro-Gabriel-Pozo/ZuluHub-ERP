@@ -17,9 +17,12 @@
 --  R1. `pacto_de_precio` es UNA operación sobre el precio (su `id` es la clave de idempotencia y `huella` dice qué se pidió); solo inserción.
 --  R2. Un renglón es de UNA noche y UN producto (con su ocupación). Entre los VIGENTES no hay dos iguales. Solo cambia: VIGENTE -> ANULADO (una vez) o `liquidacion_id` NULL -> valor (una vez;
 --      sin permiso de columna hasta la migración de la cuenta de la estadía).
---  R3. Ninguna noche gratis sin motivo (salvo que la tarifa diga cero).
+--  R3. Ninguna noche gratis sin motivo (salvo que la tarifa diga cero); el motivo de cortesía va SOLO en las noches en cero (es lo que cuenta el reporte de cortesías).
+--  R5. Noche NO DORMIDA (salida anticipada, o acortar con el huésped adentro): el renglón sigue vigente y conserva su importe (se cobra), con la marca `no_dormida_por_pacto_id` (quién, cuándo
+--      y motivo están en ese pacto). No es ocupación: la agenda de esas noches se libera. La marca se pone una vez; si la estadía se vuelve a alargar, el renglón se anula y se copia sin marca.
 --  R4. DIFERIDO AL COMMIT (`estadia_precio_coherente` / `renglon_precio_coherente`): una estadía cancelada o sin presentarse no tiene renglones vigentes; toda noche vigente está dentro de
---      `[entrada, salida)`; y con renglones vigentes `importe_pactado` es nulo.
+--      `[entrada, salida)`, salvo las marcadas como no dormidas, que son de `salida` en adelante y solo de una estadía en casa o finalizada; y con
+--      renglones vigentes `importe_pactado` es nulo.
 
 DO $$
 BEGIN
@@ -51,10 +54,10 @@ CREATE TABLE pacto_de_precio (
   CONSTRAINT pacto_empresa_fkey FOREIGN KEY (empresa_id) REFERENCES empresa (id),
   CONSTRAINT pacto_estadia_fkey FOREIGN KEY (estadia_id, empresa_id, sucursal_id) REFERENCES estadia (id, empresa_id, sucursal_id),
   CONSTRAINT pacto_hecho_por_fkey FOREIGN KEY (hecho_por) REFERENCES persona (id),
-  CONSTRAINT pacto_tipo_ck CHECK (tipo IN ('PACTAR', 'AJUSTAR', 'QUITAR', 'POR_CAMBIO_DE_ESTADIA')),
+  CONSTRAINT pacto_tipo_ck CHECK (tipo IN ('PACTAR', 'AJUSTAR', 'QUITAR', 'NOCHES_NO_DORMIDAS', 'POR_CAMBIO_DE_ESTADIA')),
   CONSTRAINT pacto_huella_ck CHECK (huella ~ '^[0-9a-f]{64}$'),
   CONSTRAINT pacto_motivo_ck CHECK (motivo IS NULL OR texto_de_catalogo_valido(motivo, 200)),
-  CONSTRAINT pacto_motivo_obligatorio_ck CHECK (tipo NOT IN ('AJUSTAR', 'QUITAR') OR motivo IS NOT NULL)
+  CONSTRAINT pacto_motivo_obligatorio_ck CHECK (tipo NOT IN ('AJUSTAR', 'QUITAR', 'NOCHES_NO_DORMIDAS') OR motivo IS NOT NULL)
 );
 CREATE INDEX pacto_por_estadia_idx ON pacto_de_precio (empresa_id, estadia_id);
 
@@ -78,6 +81,7 @@ CREATE TABLE renglon_pactado (
   estado               text NOT NULL DEFAULT 'VIGENTE',
   anulado_por_pacto_id uuid,
   motivo_de_anulacion  text,
+  no_dormida_por_pacto_id uuid,                     -- R5: con dato, la noche se cobra aunque no se durmió
   liquidacion_id       uuid,                        -- la marca de «pasada a la cuenta»; sin permiso de columna hasta la migración de la cuenta de la estadía
   creado_en            timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT renglon_pactado_pkey PRIMARY KEY (id),
@@ -86,6 +90,7 @@ CREATE TABLE renglon_pactado (
   CONSTRAINT renglon_estadia_fkey FOREIGN KEY (estadia_id, empresa_id, sucursal_id) REFERENCES estadia (id, empresa_id, sucursal_id),
   CONSTRAINT renglon_pacto_fkey FOREIGN KEY (pacto_id, empresa_id, estadia_id) REFERENCES pacto_de_precio (id, empresa_id, estadia_id),
   CONSTRAINT renglon_anulado_por_fkey FOREIGN KEY (anulado_por_pacto_id, empresa_id, estadia_id) REFERENCES pacto_de_precio (id, empresa_id, estadia_id),
+  CONSTRAINT renglon_no_dormida_fkey FOREIGN KEY (no_dormida_por_pacto_id, empresa_id, estadia_id) REFERENCES pacto_de_precio (id, empresa_id, estadia_id),
   CONSTRAINT renglon_producto_fkey FOREIGN KEY (producto_id, empresa_id) REFERENCES producto (id, empresa_id),
   CONSTRAINT renglon_tarifa_fkey FOREIGN KEY (tarifa_id, empresa_id, sucursal_id) REFERENCES tarifa (id, empresa_id, sucursal_id),
   CONSTRAINT renglon_valor_fkey FOREIGN KEY (valor_id, empresa_id) REFERENCES valor_de_tarifa (id, empresa_id),
@@ -97,14 +102,15 @@ CREATE TABLE renglon_pactado (
     (origen = 'TARIFA' AND tarifa_id IS NOT NULL AND valor_id IS NOT NULL AND origen_del_precio IN ('BASE', 'DIA_DE_SEMANA', 'FERIADO'))
     OR (origen IN ('MANUAL', 'PACTADO') AND tarifa_id IS NULL AND valor_id IS NULL AND origen_del_precio IS NULL), false
   )),
-  CONSTRAINT renglon_gratis_con_motivo_ck CHECK (importe > 0 OR origen = 'TARIFA' OR motivo_de_cortesia IS NOT NULL),
+  CONSTRAINT renglon_gratis_con_motivo_ck CHECK (importe <> 0 OR origen = 'TARIFA' OR motivo_de_cortesia IS NOT NULL),
   CONSTRAINT renglon_cortesia_ck CHECK (motivo_de_cortesia IS NULL OR texto_de_catalogo_valido(motivo_de_cortesia, 200)),
+  CONSTRAINT renglon_cortesia_solo_en_cero_ck CHECK (motivo_de_cortesia IS NULL OR importe = 0),
   CONSTRAINT renglon_estado_ck CHECK (estado IN ('VIGENTE', 'ANULADO')),
   CONSTRAINT renglon_anulacion_ck CHECK (
     (estado = 'ANULADO') = (anulado_por_pacto_id IS NOT NULL) AND (estado = 'ANULADO') = (motivo_de_anulacion IS NOT NULL)
   ),
   CONSTRAINT renglon_motivo_de_anulacion_ck CHECK (
-    motivo_de_anulacion IS NULL OR motivo_de_anulacion IN ('AJUSTE', 'QUITADO', 'REPROGRAMADA', 'SALIDA_ANTICIPADA', 'ESTADIA_CANCELADA', 'NO_SHOW')
+    motivo_de_anulacion IS NULL OR motivo_de_anulacion IN ('AJUSTE', 'QUITADO', 'REPROGRAMADA', 'ESTADIA_CANCELADA', 'NO_SHOW')
   )
 );
 CREATE UNIQUE INDEX renglon_vigente_uk ON renglon_pactado (empresa_id, estadia_id, noche, producto_id, clave_de_ocupacion) NULLS NOT DISTINCT WHERE (estado = 'VIGENTE');
@@ -154,6 +160,14 @@ BEGIN
     RAISE EXCEPTION 'el valor del renglón es de su tarifa'
       USING ERRCODE = '23514', CONSTRAINT = 'renglon_valor_de_su_tarifa';
   END IF;
+  -- La copia de una noche ya marcada (ajustar su precio) conserva la marca: solo la de un pacto de noches no dormidas de esa estadía.
+  IF NEW.no_dormida_por_pacto_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.pacto_de_precio p
+     WHERE p.id = NEW.no_dormida_por_pacto_id AND p.empresa_id = NEW.empresa_id AND p.estadia_id = NEW.estadia_id AND p.tipo = 'NOCHES_NO_DORMIDAS'
+  ) THEN
+    RAISE EXCEPTION 'la marca de no dormida es de un pacto de noches no dormidas'
+      USING ERRCODE = '23514', CONSTRAINT = 'renglon_marca_de_no_dormida';
+  END IF;
   RETURN NEW;
 END
 $$;
@@ -162,16 +176,28 @@ CREATE FUNCTION renglon_pactado_validar_cambio() RETURNS trigger LANGUAGE plpgsq
   SET search_path = pg_catalog, public, pg_temp AS
 $$
 BEGIN
-  IF (to_jsonb(NEW) - 'estado' - 'anulado_por_pacto_id' - 'motivo_de_anulacion' - 'liquidacion_id')
-     IS DISTINCT FROM (to_jsonb(OLD) - 'estado' - 'anulado_por_pacto_id' - 'motivo_de_anulacion' - 'liquidacion_id')
+  IF (to_jsonb(NEW) - 'estado' - 'anulado_por_pacto_id' - 'motivo_de_anulacion' - 'liquidacion_id' - 'no_dormida_por_pacto_id')
+     IS DISTINCT FROM (to_jsonb(OLD) - 'estado' - 'anulado_por_pacto_id' - 'motivo_de_anulacion' - 'liquidacion_id' - 'no_dormida_por_pacto_id')
      OR OLD.estado <> 'VIGENTE'
      OR NOT (
-       (NEW.estado = 'ANULADO' AND NEW.liquidacion_id IS NOT DISTINCT FROM OLD.liquidacion_id)
+       -- anular
+       (NEW.estado = 'ANULADO' AND NEW.liquidacion_id IS NOT DISTINCT FROM OLD.liquidacion_id AND NEW.no_dormida_por_pacto_id IS NOT DISTINCT FROM OLD.no_dormida_por_pacto_id)
+       -- pasar a la cuenta
        OR (NEW.estado = 'VIGENTE' AND OLD.liquidacion_id IS NULL AND NEW.liquidacion_id IS NOT NULL
-           AND NEW.anulado_por_pacto_id IS NULL AND NEW.motivo_de_anulacion IS NULL)
+           AND NEW.anulado_por_pacto_id IS NULL AND NEW.motivo_de_anulacion IS NULL AND NEW.no_dormida_por_pacto_id IS NOT DISTINCT FROM OLD.no_dormida_por_pacto_id)
+       -- marcar como no dormida
+       OR (NEW.estado = 'VIGENTE' AND OLD.no_dormida_por_pacto_id IS NULL AND NEW.no_dormida_por_pacto_id IS NOT NULL
+           AND NEW.anulado_por_pacto_id IS NULL AND NEW.motivo_de_anulacion IS NULL AND NEW.liquidacion_id IS NOT DISTINCT FROM OLD.liquidacion_id)
      ) THEN
-    RAISE EXCEPTION 'un renglón no cambia: se anula una vez, o se pasa a la cuenta una vez'
+    RAISE EXCEPTION 'un renglón no cambia: se anula, se pasa a la cuenta o se marca como no dormido, una vez'
       USING ERRCODE = '23514', CONSTRAINT = 'renglon_inmutable';
+  END IF;
+  IF OLD.no_dormida_por_pacto_id IS NULL AND NEW.no_dormida_por_pacto_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.pacto_de_precio p
+     WHERE p.id = NEW.no_dormida_por_pacto_id AND p.empresa_id = NEW.empresa_id AND p.estadia_id = NEW.estadia_id AND p.tipo = 'NOCHES_NO_DORMIDAS'
+  ) THEN
+    RAISE EXCEPTION 'la marca de no dormida es de un pacto de noches no dormidas'
+      USING ERRCODE = '23514', CONSTRAINT = 'renglon_marca_de_no_dormida';
   END IF;
   RETURN NEW;
 END
@@ -199,7 +225,10 @@ BEGIN
      OR EXISTS (
        SELECT 1 FROM public.renglon_pactado r
         WHERE r.estadia_id = v_estadia AND r.empresa_id = NEW.empresa_id AND r.estado = 'VIGENTE'
-          AND (r.noche < v_actual.entrada OR r.noche >= v_actual.salida)
+          AND (r.noche < v_actual.entrada
+               -- R5: las dormidas (sin marca) son de [entrada, salida); las no dormidas, de la salida en adelante y con el huésped llegado.
+               OR (r.no_dormida_por_pacto_id IS NULL AND r.noche >= v_actual.salida)
+               OR (r.no_dormida_por_pacto_id IS NOT NULL AND (r.noche < v_actual.salida OR v_actual.estado NOT IN ('EN_CASA', 'FINALIZADA'))))
      ) THEN
     RAISE EXCEPTION 'el precio pactado no coincide con la estadía (estado, noches o importe suelto)'
       USING ERRCODE = '23514', CONSTRAINT = TG_NAME;
@@ -229,9 +258,9 @@ CREATE CONSTRAINT TRIGGER estadia_precio_coherente AFTER UPDATE ON estadia
 REVOKE ALL ON pacto_de_precio, renglon_pactado FROM PUBLIC;
 GRANT SELECT ON pacto_de_precio, renglon_pactado TO pedernal_app;
 GRANT INSERT (id, empresa_id, sucursal_id, estadia_id, tipo, huella, motivo, hecho_por, hecho_en) ON pacto_de_precio TO pedernal_app;
-GRANT INSERT (empresa_id, sucursal_id, estadia_id, pacto_id, noche, producto_id, clave_de_ocupacion, cantidad, importe, origen, tarifa_id, valor_id, origen_del_precio, motivo_de_cortesia)
+GRANT INSERT (empresa_id, sucursal_id, estadia_id, pacto_id, noche, producto_id, clave_de_ocupacion, cantidad, importe, origen, tarifa_id, valor_id, origen_del_precio, motivo_de_cortesia, no_dormida_por_pacto_id)
   ON renglon_pactado TO pedernal_app;
-GRANT UPDATE (estado, anulado_por_pacto_id, motivo_de_anulacion) ON renglon_pactado TO pedernal_app;
+GRANT UPDATE (estado, anulado_por_pacto_id, motivo_de_anulacion, no_dormida_por_pacto_id) ON renglon_pactado TO pedernal_app;
 
 -- ---------------------------------------------------------------------------------------------
 -- Aislamiento: RLS activa y forzada, una política por comando

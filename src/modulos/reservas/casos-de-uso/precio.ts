@@ -14,6 +14,7 @@ import type { Cuenta } from "../persistencia/repositorio-de-cuenta";
 import {
   accionDelPrecio,
   constanciaDePrecio,
+  exigirElPermiso,
   leerElMotivo,
   leerElPrecio,
   leerLaCortesia,
@@ -225,7 +226,7 @@ const idsValidos = (ids: readonly unknown[]): boolean =>
   new Set(ids).size === ids.length;
 
 /**
- * Cambiar el importe de renglones pactados (guard `estadias.ajustar_precio`), con motivo: cada uno se anula y se carga de nuevo a mano, todo o nada. Sirve en una estadía abierta o finalizada.
+ * Cambiar el importe de renglones pactados (guard `estadias.ajustar_precio`; poner una noche en cero es una cortesía y exige `estadias.dar_cortesia`, no el anterior), con motivo: cada uno se anula y se carga de nuevo a mano, todo o nada. Sirve en una estadía abierta o finalizada.
  * Repetición: la misma clave y el mismo pedido no escriben. Concurrencia: la estadía se toma `FOR UPDATE` y el renglón que se cambia tiene que seguir vigente (su id hace de versión:
  * quien llega segundo recibe `VERSION_DESACTUALIZADA`).
  */
@@ -246,7 +247,7 @@ export function armarAjustarPrecio(dependencias: DependenciasDeReservas) {
     for (const c of pedidos) {
       const cortesia = leerLaCortesia(c.motivoDeCortesia);
       if (!cortesia.ok) return cortesia;
-      const importe = importeDeRenglon(c.importe, cortesia.valor !== null);
+      const importe = importeDeRenglon(c.importe, cortesia.valor);
       if (!importe.ok) return importe;
       cambios.push({ renglonId: c.renglonId, importe: importe.valor, cortesia: cortesia.valor });
     }
@@ -255,6 +256,8 @@ export function armarAjustarPrecio(dependencias: DependenciasDeReservas) {
       [entrada.estadiaId, motivo.valor],
       cambios.map((c) => [c.renglonId, c.importe, c.cortesia]),
     );
+    const conPrecio = cambios.some((c) => c.cortesia === null);
+    const conCortesia = cambios.some((c) => c.cortesia !== null);
     return traducirErrores(
       await dependencias.transacciones.ejecutar(
         { contexto },
@@ -263,9 +266,18 @@ export function armarAjustarPrecio(dependencias: DependenciasDeReservas) {
             tx,
             contexto,
             dependencias.reglas,
-            "estadias.ajustar_precio",
+            conPrecio ? "estadias.ajustar_precio" : "estadias.dar_cortesia",
           );
           if (!previo.ok) return previo;
+          if (conPrecio && conCortesia) {
+            const puede = await exigirElPermiso(
+              tx,
+              contexto,
+              dependencias.reglas,
+              "estadias.dar_cortesia",
+            );
+            if (!puede.ok) return puede;
+          }
           const sobre = await prepararSobreRenglones(
             tx,
             contexto,
@@ -303,6 +315,7 @@ export function armarAjustarPrecio(dependencias: DependenciasDeReservas) {
                 valorId: null,
                 origenDelPrecio: null,
                 motivoDeCortesia: cambio.cortesia,
+                noDormidaPorPactoId: r.noDormidaPorPactoId,
               };
             }),
           });

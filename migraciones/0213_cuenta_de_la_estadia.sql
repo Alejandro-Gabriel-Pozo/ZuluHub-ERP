@@ -11,11 +11,13 @@
 -- Decisiones de diseño (probadas por `test/integracion/reservas-cuenta-migracion.test.ts`):
 --  F1. La cuenta es de UNA sucursal y tiene un responsable identificado (ni alta rápida ni anonimizado). Una estadía tiene a lo sumo una cuenta principal. Nace ABIERTA; hoy NADIE puede cerrarla
 --      (sin permiso de columna sobre el estado): el cierre con cobro es un tramo posterior, que reemplaza `folio_validar_cambio`.
---  F2. Un cargo es una noche pasada a la cuenta, con su importe exacto. No se edita ni se borra: se anula con un cargo INVERSO que lo referencia. Una noche no se carga dos veces.
+--  F2. Un cargo es una noche pasada a la cuenta, con su importe exacto. La noche NO DORMIDA (salida anticipada) va como cargo aparte (`NOCHE_NO_DORMIDA`, el motivo está en el pacto que la marcó)
+--      y solo con la estadía finalizada: mientras está en casa puede volver a dormirse. Una noche pasada antes de marcarse conserva su único cargo.
+--      No se edita ni se borra: se anula con un cargo INVERSO que lo referencia. Una noche no se carga dos veces.
 --  F3. DIFERIDO AL COMMIT: un renglón vigente pasado a la cuenta tiene exactamente un cargo vivo; uno anulado, ninguno (no se quita una noche cargada sin su contraasiento).
 --  F4. Cargar y cerrar se serializan sobre la fila de la cuenta: nunca un cargo en una cuenta cerrada.
 --  F5. La fecha de negocio del cargo la fija la BASE: el instante en la zona de la empresa menos la hora de corte de la sucursal.
---  F6. Cerrar (D-44): no se cierra con noches pactadas sin pasar de una estadía terminada ni con saldo distinto de cero.
+--  F6. Cerrar (D-44): no se cierra con noches sin precio o sin pasar de una estadía terminada ni con saldo distinto de cero.
 
 DO $$
 BEGIN
@@ -118,7 +120,7 @@ CREATE TABLE cargo_de_folio (
   CONSTRAINT cargo_cargado_por_fkey FOREIGN KEY (cargado_por) REFERENCES persona (id),
   CONSTRAINT cargo_anula_fkey FOREIGN KEY (anula_cargo_id, empresa_id, folio_id) REFERENCES cargo_de_folio (id, empresa_id, folio_id),
   CONSTRAINT cargo_anulado_por_fkey FOREIGN KEY (anulado_por_id, empresa_id, folio_id) REFERENCES cargo_de_folio (id, empresa_id, folio_id) DEFERRABLE INITIALLY DEFERRED,
-  CONSTRAINT cargo_origen_ck CHECK (origen IN ('NOCHE_LIQUIDADA')),
+  CONSTRAINT cargo_origen_ck CHECK (origen IN ('NOCHE_LIQUIDADA', 'NOCHE_NO_DORMIDA')),
   CONSTRAINT cargo_moneda_ck CHECK (moneda = 'ARS'),
   CONSTRAINT cargo_importe_ck CHECK (importe > -1000000000 AND importe < 1000000000),
   CONSTRAINT cargo_signo_ck CHECK (
@@ -178,6 +180,18 @@ BEGIN
     ) THEN
       RAISE EXCEPTION 'quedan noches sin pasar a la cuenta' USING ERRCODE = '23514', CONSTRAINT = 'folio_noches_sin_pasar';
     END IF;
+    -- Una noche sin precio no se puede pasar: mientras quede alguna en una estadía terminada, la cuenta no se cierra.
+    IF EXISTS (
+      SELECT 1 FROM public.vinculo_folio_estadia v
+        JOIN public.estadia e ON e.id = v.estadia_id AND e.empresa_id = v.empresa_id
+        CROSS JOIN LATERAL generate_series(e.entrada, e.salida - 1, interval '1 day') AS n(noche)
+       WHERE v.folio_id = NEW.id AND v.empresa_id = NEW.empresa_id AND e.estado = 'FINALIZADA'
+         AND NOT EXISTS (
+           SELECT 1 FROM public.renglon_pactado r
+            WHERE r.estadia_id = e.id AND r.empresa_id = e.empresa_id AND r.estado = 'VIGENTE' AND r.noche = n.noche::date)
+    ) THEN
+      RAISE EXCEPTION 'quedan noches sin precio' USING ERRCODE = '23514', CONSTRAINT = 'folio_noches_sin_precio';
+    END IF;
     IF (SELECT COALESCE(sum(c.importe), 0) FROM public.cargo_de_folio c WHERE c.folio_id = NEW.id AND c.empresa_id = NEW.empresa_id) <> 0 THEN
       RAISE EXCEPTION 'una cuenta no se cierra con saldo' USING ERRCODE = '23514', CONSTRAINT = 'folio_con_saldo';
     END IF;
@@ -222,6 +236,7 @@ BEGIN
         JOIN public.estadia e ON e.id = r.estadia_id AND e.empresa_id = r.empresa_id
        WHERE r.id = NEW.renglon_id AND r.empresa_id = NEW.empresa_id AND r.estado = 'VIGENTE' AND r.liquidacion_id IS NOT NULL
          AND r.producto_id = NEW.producto_id AND r.importe = NEW.importe AND e.estado IN ('EN_CASA', 'FINALIZADA')
+         AND CASE WHEN r.no_dormida_por_pacto_id IS NULL THEN NEW.origen = 'NOCHE_LIQUIDADA' ELSE NEW.origen = 'NOCHE_NO_DORMIDA' AND e.estado = 'FINALIZADA' END
     ) THEN
       RAISE EXCEPTION 'el cargo es una noche pasada a la cuenta, con su importe' USING ERRCODE = '23514', CONSTRAINT = 'cargo_de_su_renglon';
     END IF;
@@ -229,7 +244,7 @@ BEGIN
     IF NOT EXISTS (
       SELECT 1 FROM public.cargo_de_folio c
        WHERE c.id = NEW.anula_cargo_id AND c.empresa_id = NEW.empresa_id AND c.folio_id = NEW.folio_id AND c.anula_cargo_id IS NULL
-         AND c.renglon_id = NEW.renglon_id AND c.producto_id = NEW.producto_id AND c.importe = -NEW.importe
+         AND c.renglon_id = NEW.renglon_id AND c.producto_id = NEW.producto_id AND c.importe = -NEW.importe AND c.origen = NEW.origen
     ) THEN
       RAISE EXCEPTION 'el inverso es el negativo exacto de un cargo, de la misma noche' USING ERRCODE = '23514', CONSTRAINT = 'cargo_inverso_exacto';
     END IF;

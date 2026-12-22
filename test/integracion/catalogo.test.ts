@@ -1022,10 +1022,14 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["armado_id", "cama_id"].map((c) => `pedernal_app:estadia.${c}`),
           // 0178: la estadía se vincula una vez con un cliente y se anonimiza una vez
           ...["parte_id", "anonimizada_en"].map((c) => `pedernal_app:estadia.${c}`),
-          // Renglones pactados: lo único que cambia es que se anulan
-          ...["estado", "anulado_por_pacto_id", "motivo_de_anulacion", "liquidacion_id"].map(
-            (c) => `pedernal_app:renglon_pactado.${c}`,
-          ),
+          // Renglones pactados: lo único que cambia es que se anulan o se marcan como no dormidos
+          ...[
+            "estado",
+            "anulado_por_pacto_id",
+            "motivo_de_anulacion",
+            "no_dormida_por_pacto_id",
+            "liquidacion_id",
+          ].map((c) => `pedernal_app:renglon_pactado.${c}`),
           // La cuenta de la estadía: la versión solo para tomar la fila; un cargo solo se marca anulado
           "pedernal_app:folio.version",
           "pedernal_app:cargo_de_folio.anulado_por_id",
@@ -2547,6 +2551,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "valor_id",
             "origen_del_precio",
             "motivo_de_cortesia",
+            "no_dormida_por_pacto_id",
           ].map((c) => `renglon_pactado.${c}`),
           ...[
             "id",
