@@ -82,11 +82,11 @@ const texto = async () => (await html()).replace(/<[^>]+>/g, " ").replace(/\s+/g
 
 const OPCIONES = {
   clases: [
-    { valor: "MATERIA_PRIMA", seVende: false },
-    { valor: "INSUMO", seVende: false },
-    { valor: "REVENTA", seVende: true },
-    { valor: "ELABORADO", seVende: false },
-    { valor: "VENDIBLE", seVende: true },
+    { valor: "MATERIA_PRIMA", seVende: false, admiteAlicuota: true },
+    { valor: "INSUMO", seVende: false, admiteAlicuota: true },
+    { valor: "REVENTA", seVende: true, admiteAlicuota: true },
+    { valor: "ELABORADO", seVende: false, admiteAlicuota: false },
+    { valor: "VENDIBLE", seVende: true, admiteAlicuota: true },
   ],
   unidades: ["UNIDAD", "GRAMO", "KILOGRAMO"],
   alicuotas: ["21", "10.5", "27", "5", "2.5", "0"],

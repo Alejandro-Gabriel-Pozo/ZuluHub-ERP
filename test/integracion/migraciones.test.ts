@@ -209,6 +209,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0214_cuenta_de_la_estadia.sql",
         "0215_caja_fuerte.sql",
         "0216_vinculo_de_cobros_sin_doble_aplicacion.sql",
+        "0217_alicuota_en_materia_prima_e_insumo.sql",
         "0218_presupuestos.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
@@ -400,6 +401,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0214_cuenta_de_la_estadia.sql",
           "0215_caja_fuerte.sql",
           "0216_vinculo_de_cobros_sin_doble_aplicacion.sql",
+          "0217_alicuota_en_materia_prima_e_insumo.sql",
           "0218_presupuestos.sql",
         ],
       });
@@ -698,6 +700,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0214_cuenta_de_la_estadia.sql",
         "0215_caja_fuerte.sql",
         "0216_vinculo_de_cobros_sin_doble_aplicacion.sql",
+        "0217_alicuota_en_materia_prima_e_insumo.sql",
         "0218_presupuestos.sql",
       ]);
     } finally {

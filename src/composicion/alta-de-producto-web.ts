@@ -5,7 +5,7 @@ import {
 } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { ALICUOTAS_DEL_PRODUCTO } from "../modulos/fiscal/publico";
-import { CLASES_DE_USO, vendeLaClase } from "../modulos/catalogo/publico";
+import { CLASES_DE_USO, admiteAlicuotaLaClase, vendeLaClase } from "../modulos/catalogo/publico";
 import { err } from "../primitivas/resultado/resultado";
 import { UNIDADES } from "../primitivas/unidades/unidades";
 import {
@@ -47,8 +47,8 @@ export type DependenciasDeAltaDeProductoWeb = Readonly<{
 
 /** Lo que el formulario del alta ofrece. Una sola fuente por lista: las clases, las unidades y las alícuotas, de sus módulos; las secciones, de la consulta. */
 export type OpcionesDelAlta = Readonly<{
-  /** Cada clase, con si lleva nombre de cocina, alícuota y sección. */
-  clases: readonly Readonly<{ valor: string; seVende: boolean }>[];
+  /** Cada clase, con si lleva nombre de cocina y sección (`seVende`) y si lleva alícuota. */
+  clases: readonly Readonly<{ valor: string; seVende: boolean; admiteAlicuota: boolean }>[];
   /** Los códigos de las unidades (los nombres que se ven son del vocabulario). */
   unidades: readonly string[];
   alicuotas: readonly string[];
@@ -71,6 +71,7 @@ export async function verLasOpcionesDelAlta(
         clases: CLASES_DE_USO.map((valor) => ({
           valor,
           seVende: vendeLaClase(valor),
+          admiteAlicuota: admiteAlicuotaLaClase(valor),
         })),
         unidades: Object.keys(UNIDADES),
         alicuotas: ALICUOTAS_DEL_PRODUCTO,

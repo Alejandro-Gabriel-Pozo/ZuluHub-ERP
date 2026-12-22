@@ -11,6 +11,7 @@ import {
   seControlaStockLaClase,
   seProduceLaClase,
   traducirErroresDeCatalogo,
+  admiteAlicuotaLaClase,
   vendeLaClase,
   type EntradaDeEditarProducto,
   type ErrorDeCatalogo,
@@ -125,6 +126,8 @@ export type FichaParaLaPantalla = Readonly<{
   activo: boolean;
   /** Si la clase lleva nombre de cocina, alícuota y sección. */
   seVende: boolean;
+  /** Si la clase puede guardar la alícuota de IVA. */
+  admiteAlicuota: boolean;
   /** Si la clase se compra (materia prima, insumo o reventa): solo ahí la ficha enlaza a «Cómo se compra», las presentaciones (una sola regla: `esClaseComprable`). */
   seCompra: boolean;
   /** Si la ficha puede ofrecer el tilde «Se controla el stock»: la clase se controla y el producto está activo (una sola regla: `seControlaStockLaClase`). */
@@ -186,6 +189,7 @@ export async function verLaFichaDeProducto(
         unidadBaseId: p.unidadBaseId,
         activo: p.activo,
         seVende: vendeLaClase(p.claseDeUso),
+        admiteAlicuota: admiteAlicuotaLaClase(p.claseDeUso),
         seCompra: esClaseComprable(p.claseDeUso),
         admiteControlDeStock: p.activo && seControlaStockLaClase(p.claseDeUso),
         porcionesOfrecidas: p.porcionesOfrecidas,
