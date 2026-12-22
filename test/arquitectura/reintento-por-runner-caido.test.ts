@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
  * `reintento-por-runner-caido.yml` reintenta el CI UNA vez cuando un job fallido se cayó por el runner. Esta prueba fija que no pueda volverse un reintento ciego: solo con el intento 1 (nunca el 2 o más), solo si
  * TODOS los jobs fallidos propios (menos el Gate) tienen uno de los dos mensajes del runner, con `gh run rerun --failed` y no la corrida entera, sin checkout (no ejecuta nada del pull request), con permisos mínimos
  * (`actions: write` y `checks: read`) y sin secretos. Previene: reintentar una prueba que falló de verdad (la falla se esconde y se paga dos veces) o encadenar reintentos sin tope. LÍMITE: lee el texto del archivo; que
- * GitHub entregue las anotaciones con esos mensajes lo ve la primera caída real. Es el único workflow con la excepción de zizmor `dangerous-triggers`: tiene que seguir siéndolo.
+ * GitHub entregue las anotaciones con esos mensajes lo ve la primera caída real. Solo él y `aviso-de-nocturna-roja.yml` tienen la excepción de zizmor `dangerous-triggers`.
  */
 const RAIZ = join(import.meta.dirname, "../..");
 const REAL = readFileSync(join(RAIZ, ".github/workflows/reintento-por-runner-caido.yml"), "utf8");
@@ -96,7 +96,7 @@ describe("reintento-por-runner-caido.yml", () => {
     expect(problemas(REAL)).toEqual([]);
   });
 
-  it("es el único workflow con la excepción de zizmor dangerous-triggers", () => {
+  it("los demás workflows principales no tienen la excepción de zizmor dangerous-triggers", () => {
     for (const otro of OTROS) {
       const texto = readFileSync(join(RAIZ, ".github/workflows", otro), "utf8");
       expect(texto, otro).not.toContain("zizmor: ignore");

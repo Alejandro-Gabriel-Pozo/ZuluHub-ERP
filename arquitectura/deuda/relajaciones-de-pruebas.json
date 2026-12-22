@@ -30,7 +30,7 @@
       "motivo": "La mutación es ~79 % de los minutos de un PR grande y la nocturna de main corre todos los grupos completos y respalda lo omitido. Medido sobre 39 PR del oráculo con plan por grafo: 7.962 a 1.837 min declarados (-77 %). Un grupo sin filtro o con una entrada que no resuelve sigue corriendo (fail-closed). El informe del job lista lo que queda para la nocturna",
       "decidio": "dueño, 2026-12-16",
       "fecha": "2026-12-16",
-      "restaurar_si": "La nocturna de main falla en un grupo que el pull request no corrió (una falla real que la nocturna encuentra y el PR no): con más de una en una semana se restaura la mutación por alcance",
+      "restaurar_si": "La nocturna de main falla en un grupo que el pull request no corrió (una falla real que la nocturna encuentra y el PR no): con más de una en una semana se restaura la mutación por alcance; o el aviso de nocturna roja (aviso-de-nocturna-roja.yml, condición del dueño del 19/12/2026) se quita o deja de funcionar",
       "revisar_antes_de": "2027-03-16"
     },
     {

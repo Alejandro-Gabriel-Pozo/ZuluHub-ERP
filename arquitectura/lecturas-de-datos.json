@@ -17,6 +17,9 @@
   "test/arquitectura/alcanzabilidad.test.ts": ["arquitectura/pantallas/alcanzabilidad.json"],
   "test/arquitectura/apt-con-reintentos.test.ts": [".github/workflows/gate-rapido.yml"],
   "test/arquitectura/archivos-centrales.test.ts": ["arquitectura/centrales.json"],
+  "test/arquitectura/aviso-de-nocturna-roja.test.ts": [
+    ".github/workflows/aviso-de-nocturna-roja.yml"
+  ],
   "test/arquitectura/auditoria-de-dependencias.test.ts": [
     "arquitectura/auditoria-excepciones.json"
   ],
@@ -138,6 +141,7 @@
     ".github/workflows/activar-modulos-de-cliente.yml",
     ".github/workflows/ajustar-perillas-de-cliente.yml",
     ".github/workflows/alta-de-cliente.yml",
+    ".github/workflows/aviso-de-nocturna-roja.yml",
     ".github/workflows/cargar-carta-de-cliente.yml",
     ".github/workflows/cargar-entorno-consola-de-cliente.yml",
     ".github/workflows/cargar-entorno-consola.yml",
@@ -277,6 +281,7 @@
     ".github/workflows/activar-modulos-de-cliente.yml",
     ".github/workflows/ajustar-perillas-de-cliente.yml",
     ".github/workflows/alta-de-cliente.yml",
+    ".github/workflows/aviso-de-nocturna-roja.yml",
     ".github/workflows/cargar-carta-de-cliente.yml",
     ".github/workflows/cargar-entorno-consola-de-cliente.yml",
     ".github/workflows/cargar-entorno-consola.yml",
@@ -297,6 +302,7 @@
     ".github/workflows/activar-modulos-de-cliente.yml",
     ".github/workflows/ajustar-perillas-de-cliente.yml",
     ".github/workflows/alta-de-cliente.yml",
+    ".github/workflows/aviso-de-nocturna-roja.yml",
     ".github/workflows/cargar-carta-de-cliente.yml",
     ".github/workflows/cargar-entorno-consola-de-cliente.yml",
     ".github/workflows/cargar-entorno-consola.yml",
