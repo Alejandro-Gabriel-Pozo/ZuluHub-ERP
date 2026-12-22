@@ -1,10 +1,10 @@
 {
   "id": "DEC-RES-069",
   "fecha": "2026-12-22",
-  "quien": "sesión",
+  "quien": "dueño",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "SUPUESTO: falta el precio de cualquier concepto de la tarifa, el armado o (con menores) el base por menor = sin tarifa. Incluido no necesita precio. Cambiar el armado no recotiza.",
-  "que_cambia": "Si un concepto no se cobra en un tipo, se carga 0: un cero es una decisión, un faltante no. La pantalla de precios tiene que avisar «faltan precios» por tipo. Solo cálculo, sin migración.",
-  "donde": "Dueño 22/12/2026, en el chat de Padre (canal: Padre): «B» (rol por concepto) y «El desayuno puede estar incluido dentro de la tarifa o no»; plan v2 aceptado por Padre; migración 0215 y test/integracion/tarifas.test.ts."
+  "estado": "CONFIRMADA",
+  "decision": "Un concepto sin precio deja la noche sin tarifa; si no se cobra en un tipo, se carga 0.",
+  "que_cambia": "Cotizar y pactar salen sin tarifa si falta un precio de cualquier concepto de la tarifa; un cero es «sin cargo». Solo cálculo, sin migración.",
+  "donde": "Dueño 22/12/2026, en el chat de Padre (canal: Padre): «sí, la regla de cargar 0 me sirve»."
 }

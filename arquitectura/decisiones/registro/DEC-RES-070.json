@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-070",
+  "fecha": "2026-12-22",
+  "quien": "sesión",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: sin armado, o con menores sin base por menor = sin tarifa. Incluido no necesita precio. Quitar un concepto retira sus precios y reglas; volver a agregarlo no los recupera.",
+  "que_cambia": "La pantalla de precios tiene que avisar «faltan precios» por tipo. Una regla sin ocupación sigue si el producto queda del otro lado. Solo cálculo, sin migración.",
+  "donde": "Dueño 22/12/2026, en el chat de Padre (canal: Padre): «B» (rol por concepto) y «El desayuno puede estar incluido dentro de la tarifa o no»; plan v2 aceptado por Padre; migración 0215 y test/integracion/tarifas.test.ts."
+}
