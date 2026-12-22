@@ -19,6 +19,7 @@ const OPCIONES: OpcionesDelAltaDeLaPantalla = {
   clases: CLASES_DE_USO.map((valor) => ({
     valor,
     seVende: valor === "REVENTA" || valor === "VENDIBLE",
+    admiteAlicuota: valor !== "ELABORADO",
   })),
   unidades: Object.keys(UNIDADES),
   alicuotas: [...ALICUOTAS_DEL_PRODUCTO],
@@ -79,7 +80,10 @@ describe("armarElAlta", () => {
   });
 
   it("una clase que la pantalla no conoce no lleva descripción (ni una heredada de otra)", () => {
-    const r = armarElAlta({ ...OPCIONES, clases: [{ valor: "SERVICIO", seVende: true }] });
+    const r = armarElAlta({
+      ...OPCIONES,
+      clases: [{ valor: "SERVICIO", seVende: true, admiteAlicuota: true }],
+    });
     expect(r.clase.descripciones).toEqual({});
     expect(r.clase.opciones).toEqual([{ valor: "SERVICIO", etiqueta: "SERVICIO" }]);
   });
