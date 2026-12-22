@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-075",
+  "fecha": "2026-12-19",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Promos en la carta (E3): solo el precio de la promo, permisos productos.editar y cambiar_precio; en un lugar «a elegir» sale mientras haya un elegible visible; un plato fijo oculto la saca.",
+  "que_cambia": "Sin «ahorrás». Misma regla que DEC-CAT-073: no sale si un lugar entero queda sin qué ofrecer. «Sale en la carta» es el texto confirmado del interruptor y cambiarlo queda en la auditoría. Sin construir.",
+  "donde": "Dueño 19/12: «Sí a las cuatro. Sobre la c, pido una condición: que el cambio de ese interruptor quede registrado en la auditoría.» Dueño 21/12: «Sí a «Sale en la carta» y opción A»"
+}
