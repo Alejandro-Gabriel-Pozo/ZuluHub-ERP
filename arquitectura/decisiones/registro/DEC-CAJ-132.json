@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-132",
+  "fecha": "2026-12-22",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Textos de la pantalla Caja fuerte (título, Nueva caja fuerte, Guardar en caja fuerte, Sacar de la caja fuerte, Saldo inicial, Sin arrancar, Efectivo en la caja y el error sin saldo).",
+  "que_cambia": "Solo rótulos; se cambian en el catálogo sin tocar datos ni permisos.",
+  "donde": "Padre, 22/12/2026, por fila 173: aceptó la tabla de textos de E1b-1. src/capacidades/vocabulario/catalogo-caja.ts"
+}

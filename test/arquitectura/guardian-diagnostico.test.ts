@@ -35,6 +35,7 @@ import {
   type Falla,
   type Opciones,
   type Resultado,
+  REGISTRO_VACIO,
 } from "./guardian-apoyo";
 
 /**
@@ -1446,6 +1447,7 @@ describe("CLI: node arquitectura/contratos/guardian.cjs sobre un repositorio rot
       for (const archivo of readdirSync(origen).filter((a) => a.endsWith(".cjs"))) {
         copyFileSync(join(origen, archivo), join(carpeta, "arquitectura/contratos", archivo));
       }
+      writeFileSync(join(carpeta, "arquitectura/contratos/contratos.cjs"), REGISTRO_VACIO);
       accion(carpeta);
     });
   }

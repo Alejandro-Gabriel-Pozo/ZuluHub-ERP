@@ -1872,7 +1872,7 @@
     }
   },
   "roles.accion.salidas_de_dinero.registrar": {
-    "porDefecto": "Registrar salidas de dinero por otros medios (transferencia, tarjeta, QR u otro)",
+    "porDefecto": "Registrar salidas de dinero",
     "usos": [
       {
         "como": "FUNCION",
@@ -1882,8 +1882,7 @@
     ],
     "fuente": {
       "decision": "DEC-IDE-002"
-    },
-    "largoMaximo": 120
+    }
   },
   "roles.accion.devoluciones.registrar": {
     "porDefecto": "Devolver dinero de un cobro",

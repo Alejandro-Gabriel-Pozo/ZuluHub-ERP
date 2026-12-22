@@ -30,6 +30,8 @@ export type ValorPedido = Readonly<{
   clave: string;
   /** La cantidad de adultos en `ADULTOS`; `null` en `MENOR`. */
   adultos: number | null;
+  /** El armado, solo en la clave `ARMADO`. */
+  armadoId?: string | null | undefined;
   /** El precio de la noche (texto decimal, sin signo); `null` = retirar el valor de esa combinación. */
   importe: string | null;
 }>;
@@ -58,8 +60,10 @@ const combinacion = (
     productoId: string;
     clave: string;
     adultos: number | null;
+    armadoId: string | null;
   }>,
-) => `${v.periodoId}|${v.categoriaId}|${v.productoId}|${v.clave}|${v.adultos ?? ""}`;
+) =>
+  `${v.periodoId}|${v.categoriaId}|${v.productoId}|${v.clave}|${v.adultos ?? ""}|${v.armadoId ?? ""}`;
 
 /** Que lo pedido sea una lista (llega del navegador): sin estrechar el tipo a `any[]`, como haría `Array.isArray`. */
 const esLista = (valor: unknown): boolean => Array.isArray(valor);
@@ -82,13 +86,17 @@ function validar(
     if (clave === "ADULTOS" ? !adultosValidos(v.adultos) : v.adultos !== null) {
       return err("OCUPACION_INVALIDA");
     }
+    const armadoId = v.armadoId ?? null;
+    if (clave === "ARMADO" ? !esId(armadoId) : armadoId !== null) {
+      return err("OCUPACION_INVALIDA");
+    }
     let importe: string | null = null;
     if (v.importe !== null) {
       const leido = importeDeTarifa(v.importe);
       if (!leido.ok) return leido;
       importe = leido.valor;
     }
-    const validado = { ...v, clave, importe };
+    const validado = { ...v, clave, armadoId, importe };
     // Un mismo id o una misma combinación dos veces en la carga es un pedido mal armado, no una repetición.
     if (ids.has(v.id) || combinaciones.has(combinacion(validado))) return err("VALORES_INVALIDOS");
     ids.add(v.id);
@@ -104,6 +112,7 @@ const mismoValor = (a: ValorValidado, b: ValorCargado) =>
   a.productoId === b.productoId &&
   a.clave === b.clave &&
   a.adultos === b.adultos &&
+  a.armadoId === b.armadoId &&
   a.importe === b.importe;
 
 /**
@@ -192,6 +201,7 @@ export function armarCargarValores(dependencias: DependenciasDeTarifas) {
                 productoId: v.productoId,
                 ocupacion: v.clave,
                 adultos: v.adultos,
+                armadoId: v.armadoId,
                 importe: v.importe,
                 moneda: "ARS",
               },
@@ -210,6 +220,8 @@ export function armarCargarValores(dependencias: DependenciasDeTarifas) {
         "PERIODO_DADO_DE_BAJA",
         "TIPO_NO_ENCONTRADO",
         "PRODUCTO_NO_VENDIBLE",
+        "CONCEPTO_NO_ESTA_EN_LA_TARIFA",
+        "ARMADO_NO_ENCONTRADO",
         "IMPORTE_INVALIDO",
       ],
     );

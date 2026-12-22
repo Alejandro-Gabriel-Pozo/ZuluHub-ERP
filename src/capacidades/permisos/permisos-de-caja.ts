@@ -37,8 +37,7 @@ export const PERMISOS_DE_CAJA = {
   // e3b §4.7 y decisión 161: los tres roles.
   "cobros.corregir_medio": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "declaraciones_de_total.registrar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
-  // Salida de dinero por un medio que no es efectivo (dueño, 26/11/2026, Q-D8 A): gerente y administrador. La salida en efectivo sigue con `movimientos_caja.registrar_manual`
-  // (el operador la mantiene hasta que el dueño decida otra cosa); la tabla `pideLaAccionDeSalida` es el único lugar que lo decide.
+  // Toda salida de dinero sin compra, también en efectivo y el egreso manual (DEC-CAJ-131): gerente y administrador por defecto; un rol propio se la puede dar a un empleado. El ingreso manual sigue con `movimientos_caja.registrar_manual`.
   "salidas_de_dinero.registrar": ["GERENTE", "ADMINISTRADOR"],
   // Devolver dinero de un cobro de ticket por el medio que corresponde, y anular esa devolución (dueño, 26/11/2026, DEC-VEN-004): gerente y administrador, sin piso, delegable.
   "devoluciones.registrar": ["GERENTE", "ADMINISTRADOR"],

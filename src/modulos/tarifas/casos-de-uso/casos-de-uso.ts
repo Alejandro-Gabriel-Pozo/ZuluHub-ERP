@@ -1,3 +1,4 @@
+import { armarAgregarConcepto, armarQuitarConcepto } from "./conceptos";
 import type { DependenciasDeTarifas } from "./contrato";
 import type { DECLARACIONES } from "./declaraciones";
 import { armarCargarFeriado, armarDarDeBajaFeriado } from "./feriados";
@@ -21,6 +22,8 @@ export function crearCasosDeUsoDeTarifas(dependencias: DependenciasDeTarifas) {
     editarTarifa: armarEditarTarifa(dependencias),
     pausarTarifa: armarPausarTarifa(dependencias),
     reactivarTarifa: armarReactivarTarifa(dependencias),
+    agregarConcepto: armarAgregarConcepto(dependencias),
+    quitarConcepto: armarQuitarConcepto(dependencias),
     agregarPeriodo: armarAgregarPeriodo(dependencias),
     darDeBajaPeriodo: armarDarDeBajaPeriodo(dependencias),
     cargarValores: armarCargarValores(dependencias),

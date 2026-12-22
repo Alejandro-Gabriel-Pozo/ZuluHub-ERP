@@ -57,7 +57,8 @@ describe("cargarDelRepo sobre un repositorio git sintético", () => {
     expect(cargado.previas).toEqual({ fallas: [], avisos: [] });
     expect(cargado.excepciones).toEqual([]);
     expect(cargado.exclusiones).toEqual([]);
-    expect(cargado.contratos).toEqual([]);
+    // El registro es el del propio guardián (se carga con `require`), no un archivo del repositorio que mira.
+    expect(cargado.contratos).toBe(require("../../arquitectura/contratos/contratos.cjs"));
   });
 
   it("lee los archivos del disco tal cual, y devuelve null con los que no existen", () => {
