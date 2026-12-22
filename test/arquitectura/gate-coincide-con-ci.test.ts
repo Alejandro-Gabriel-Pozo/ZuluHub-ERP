@@ -424,7 +424,7 @@ const PRUEBAS_EN_FRAGMENTOS = {
   matriz: "[1, 2, 3, 4]",
   comando: "- run: npm test",
   entorno: ["PEDERNAL_FRAGMENTO: ${{ matrix.shard }}/${{ strategy.job-total }}"],
-  topePorFragmento: 20,
+  topePorFragmento: 30,
 } as const;
 
 /** Lo que fija cada job que corre en fragmentos de `vitest --shard`. */
@@ -437,13 +437,13 @@ interface FragmentosEsperados {
 
 /**
  * `recorrido` corre en TRES fragmentos de los recorridos (la app real con Chromium y Postgres; 26/11/2026). Previene: el timeout de un job serial al borde del límite (mediana 13,7 min, máximo 15,0; dos
- * cancelaciones seguidas en c03db61a con 40 de 42 archivos en verde). Por fragmento ~6-7 min (reparto real medido: 252, 228 y 249 s de pruebas); el tope de 15 es más del doble.
+ * cancelaciones seguidas en c03db61a con 40 de 42 archivos en verde). Por fragmento ~6-7 min (reparto real medido: 252, 228 y 249 s de pruebas). El tope pasó de 15 a 25 el 22/12/2026: fragmentos en verde de hasta 14:38 y cortes a los 15 sin falla de prueba (`pruebas`: hasta 19:54, de 20 a 30).
  */
 const RECORRIDO_EN_FRAGMENTOS: FragmentosEsperados = {
   matriz: "[1, 2, 3]",
   comando: "- run: npm run test:recorrido",
   entorno: ["PEDERNAL_FRAGMENTO: ${{ matrix.shard }}/${{ strategy.job-total }}"],
-  topePorFragmento: 15,
+  topePorFragmento: 25,
 };
 
 /** Las líneas de `strategy` de un job en fragmentos y su comando de pruebas, o un motivo si no cumple. */
@@ -882,9 +882,9 @@ const CASOS: Caso[] = [
     esperado: ["pruebas", "falta `PEDERNAL_FRAGMENTO"],
   },
   {
-    nombre: "«pruebas» sube el tope por fragmento a 25 (ya no es el decidido)",
+    nombre: "«pruebas» sube el tope por fragmento a 35 (ya no es el decidido)",
     alterar: (t) =>
-      enJob(t, "pruebas", (b) => reemplazarUnico(b, "timeout-minutes: 20", "timeout-minutes: 25")),
+      enJob(t, "pruebas", (b) => reemplazarUnico(b, "timeout-minutes: 30", "timeout-minutes: 35")),
     esperado: ["pruebas", "el tope por fragmento"],
   },
   {
@@ -924,10 +924,10 @@ const CASOS: Caso[] = [
     esperado: ["recorrido", "falta `PEDERNAL_FRAGMENTO"],
   },
   {
-    nombre: "«recorrido» vuelve al tope de 20 min (ya no es el decidido por fragmento)",
+    nombre: "«recorrido» vuelve al tope de 15 min (ya no es el decidido por fragmento)",
     alterar: (t) =>
       enJob(t, "recorrido", (b) =>
-        reemplazarUnico(b, "timeout-minutes: 15", "timeout-minutes: 20"),
+        reemplazarUnico(b, "timeout-minutes: 25", "timeout-minutes: 15"),
       ),
     esperado: ["recorrido", "el tope por fragmento"],
   },
@@ -1382,7 +1382,7 @@ describe("gate-rapido.yml: sus pruebas se reparten igual que las de ci.yml", () 
     ).toHaveLength(1);
     expect(
       problemasDeLosFragmentos(
-        RAPIDO.replace("timeout-minutes: 20\n    strategy", "timeout-minutes: 15\n    strategy"),
+        RAPIDO.replace("timeout-minutes: 30\n    strategy", "timeout-minutes: 15\n    strategy"),
         "gate-rapido.yml",
       ).join(),
     ).toContain("el tope por fragmento");
