@@ -1,0 +1,50 @@
+import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
+
+/**
+ * Los textos de Presupuestos (prefijo `presupuestos.`, P3): DEC-VEN-119, aceptados por el orquestador (delegación filas 173 y 174) sobre la maqueta. Quién los consume lo declara la ficha de las
+ * pantallas (`ficha-de-presupuestos.ts`): `usos: ["DE_FICHA"]`. El rechazo del servidor usa el genérico que ya existe.
+ */
+const FUENTE: FuenteDeTexto = { decision: "DEC-VEN-119" };
+const t = (porDefecto: string) => ({
+  porDefecto,
+  usos: ["DE_FICHA"] as const,
+  fuente: FUENTE,
+});
+
+export const TEXTOS_DE_PRESUPUESTOS = {
+  "presupuestos.menu.titulo": t("Presupuestos"),
+  "presupuestos.lista.nuevo": t("Nuevo presupuesto"),
+  "presupuestos.campo.numero": t("Número"),
+  "presupuestos.campo.cliente": t("Cliente"),
+  "presupuestos.campo.estado": t("Estado"),
+  "presupuestos.filtro.todos": t("Todos"),
+  "presupuestos.campo.titulo": t("Título"),
+  "presupuestos.campo.subtitulo": t("Subtítulo"),
+  "presupuestos.campo.destinatario": t("Destinatario"),
+  "presupuestos.campo.servicio_desde": t("Servicio desde"),
+  "presupuestos.campo.servicio_hasta": t("Servicio hasta"),
+  "presupuestos.campo.vale_hasta": t("Vale hasta"),
+  "presupuestos.campo.seccion": t("Sección"),
+  "presupuestos.campo.descripcion_de_seccion": t("Descripción de la sección"),
+  "presupuestos.accion.agregar_seccion": t("Agregar sección"),
+  "presupuestos.accion.quitar_seccion": t("Quitar sección"),
+  "presupuestos.campo.fecha": t("Fecha (opcional)"),
+  "presupuestos.campo.descuento": t("Descuento %"),
+  "presupuestos.campo.subtotal": t("Subtotal de la sección"),
+  "presupuestos.campo.total": t("Total"),
+  "presupuestos.accion.guardar": t("Guardar"),
+  "presupuestos.accion.editar": t("Editar"),
+  "presupuestos.accion.anular": t("Anular"),
+  "presupuestos.campo.motivo": t("Motivo"),
+  "presupuestos.accion.aceptado": t("Registrar respuesta: aceptado"),
+  "presupuestos.accion.rechazado": t("Registrar respuesta: rechazado"),
+  "presupuestos.accion.reemplazar": t("Hacer otro que lo reemplaza"),
+  "presupuestos.estado.borrador": t("Borrador"),
+  "presupuestos.estado.enviado": t("Enviado"),
+  "presupuestos.estado.aceptado": t("Aceptado"),
+  "presupuestos.estado.rechazado": t("Rechazado"),
+  "presupuestos.estado.anulado": t("Anulado"),
+  "presupuestos.estado.vencido": t("Vencido"),
+  "presupuestos.lista.sin_resultados": t("Sin resultados"),
+  "presupuestos.lista.siguientes": t("Ver más"),
+} as const;

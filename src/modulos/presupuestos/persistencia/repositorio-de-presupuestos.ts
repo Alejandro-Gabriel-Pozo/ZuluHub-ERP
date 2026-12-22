@@ -66,6 +66,11 @@ export interface RepositorioDePresupuestos {
   bloquear(empresa: EmpresaId, id: string): Promise<Presupuesto | null>;
   listar(empresa: EmpresaId, filtro: FiltroDePresupuestos): Promise<readonly Presupuesto[]>;
   detalle(empresa: EmpresaId, id: string, revision: number): Promise<Detalle>;
+  /** El nombre (y nada más) de las partes de la empresa: lo que muestran la lista y el detalle. */
+  nombresDeClientes(
+    empresa: EmpresaId,
+    parteIds: readonly string[],
+  ): Promise<ReadonlyMap<string, string>>;
   /** ¿La parte es un cliente ACTIVO de la empresa? La fila queda tomada en modo compartido hasta el fin de la transacción. */
   esCliente(empresa: EmpresaId, parteId: string): Promise<boolean>;
   /** El número siguiente de la empresa. La fila del contador queda bloqueada: dos altas a la vez se turnan, y si la transacción no se confirma el número no se consume. */
@@ -243,6 +248,17 @@ export function crearRepositorioDePresupuestos(
           importe: r.importe,
         })),
       };
+    },
+
+    async nombresDeClientes(empresa, parteIds) {
+      if (parteIds.length === 0) return new Map();
+      const filas = await db
+        .selectFrom("parte")
+        .select(["id", "nombre"])
+        .where("empresa_id", "=", empresa)
+        .where("id", "in", [...parteIds])
+        .execute();
+      return new Map(filas.map((f) => [f.id, f.nombre]));
     },
 
     async esCliente(empresa, parteId) {

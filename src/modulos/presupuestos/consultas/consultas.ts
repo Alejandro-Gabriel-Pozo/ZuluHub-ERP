@@ -4,7 +4,7 @@ import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/m
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import { esId, prepararCaso, type R } from "../casos-de-uso/comun";
 import type { DependenciasDePresupuestos } from "../casos-de-uso/contrato";
-import { conVencimiento, estadoDesdeTexto, type PresupuestoListado } from "../casos-de-uso/lectura";
+import { estadoDesdeTexto, paraLaLectura, type PresupuestoListado } from "../casos-de-uso/lectura";
 import type { Detalle } from "../persistencia/repositorio-de-presupuestos";
 import { DECLARACIONES_DE_CONSULTAS as D } from "./declaraciones";
 
@@ -58,7 +58,10 @@ export function crearConsultasDePresupuestos(dependencias: DependenciasDePresupu
             antesDeNumero: antes,
             limite: PRESUPUESTOS_POR_PAGINA,
           });
-          return ok(filas.map((p) => conVencimiento(p, contexto.ahora)));
+          const nombres = await tx.presupuestos.nombresDeClientes(contexto.empresaId, [
+            ...new Set(filas.map((p) => p.parteId)),
+          ]);
+          return ok(filas.map((p) => paraLaLectura(p, contexto.ahora, nombres)));
         },
       );
     },
@@ -95,7 +98,13 @@ export function crearConsultasDePresupuestos(dependencias: DependenciasDePresupu
             presupuesto.id,
             presupuesto.revision,
           );
-          return ok({ presupuesto: conVencimiento(presupuesto, contexto.ahora), ...detalle });
+          const nombres = await tx.presupuestos.nombresDeClientes(contexto.empresaId, [
+            presupuesto.parteId,
+          ]);
+          return ok({
+            presupuesto: paraLaLectura(presupuesto, contexto.ahora, nombres),
+            ...detalle,
+          });
         },
       );
     },

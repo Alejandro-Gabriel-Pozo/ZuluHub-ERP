@@ -63,6 +63,11 @@ export type PresupuestosDb = {
     codigo: string | null;
     importe: string;
   };
+  parte: {
+    id: string;
+    empresa_id: string;
+    nombre: string;
+  };
   parte_rol: {
     empresa_id: string;
     parte_id: string;
