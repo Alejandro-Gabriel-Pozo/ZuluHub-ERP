@@ -3,8 +3,8 @@
   "fecha": "2026-11-11",
   "quien": "sesión",
   "tipo": "DATOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CORREGIDA",
   "decision": "Anular una compra anula también su factura, su conciliación y su pago vigente; si lo que entró al stock ya se consumió no se anula y hay que corregirla.",
   "que_cambia": "Cambia qué queda vigente tras anular; si se corrige, la anulación podría dejar pagos o facturas sueltos.",
-  "donde": "src/modulos/compras/casos-de-uso/anular-compra.ts"
+  "donde": "Reemplazada en parte por DEC-0410: una compra con pago vigente no se anula; lo demás sigue. src/modulos/compras/casos-de-uso/anular-compra.ts"
 }
