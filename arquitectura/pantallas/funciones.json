@@ -832,6 +832,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
     },
+    "compras.cargarLaFacturaDeLaCompra": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/cargar-factura"
+    },
     "compras.cerrarOrden": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla: «Cerrar con saldo» no se construyó en las pantallas de órdenes (DEC-COM-018); antes figuraba por error con la pantalla de producción.",

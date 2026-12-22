@@ -316,6 +316,13 @@
     "apps/web/servidor/destinatario-de-pedidos.ts",
     "apps/web/ui/plantillas/compras/pedidos-de-pago/*"
   ],
+  "test/web/ficha-de-factura-de-la-compra.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/**",
+    "apps/web/app/s/app/acciones-de-factura-de-la-compra.ts",
+    "apps/web/servidor/factura-de-la-compra.ts",
+    "apps/web/ui/plantillas/compras/factura-de-la-compra/*",
+    "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
+  ],
   "test/web/ficha-de-devoluciones.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/devoluciones/**",
     "apps/web/app/s/app/acciones-de-devoluciones-al-proveedor.ts",
