@@ -300,6 +300,10 @@ const TABLAS_DE_NEGOCIO = [
   "habitacion_armado", // 0175
   "reserva", // 0176
   "contador_de_reserva", // 0176
+  "contador_de_presupuesto", // 0216
+  "presupuesto", // 0216
+  "presupuesto_renglon", // 0216
+  "presupuesto_seccion", // 0216
   "figura_de_salon", // 0171
   "figura_celda", // 0171
   "version_de_conjunto", // 0181
@@ -690,6 +694,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "habitacion_armado:SELECT", // 0175
           "reserva:SELECT", // 0176
           "contador_de_reserva:SELECT", // 0176
+          "contador_de_presupuesto:SELECT", // 0216
+          "presupuesto:SELECT", // 0216
+          "presupuesto_renglon:SELECT", // 0216
+          "presupuesto_seccion:SELECT", // 0216
           "figura_de_salon:SELECT", // 0171
           "figura_celda:SELECT", // 0171
           "version_de_conjunto:SELECT", // 0181
@@ -1021,6 +1029,28 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["orden", "activa"].map((c) => `pedernal_app:armado_cama.${c}`),
           ...["activa"].map((c) => `pedernal_app:habitacion_armado.${c}`),
           ...["ultimo"].map((c) => `pedernal_app:contador_de_reserva.${c}`),
+          // 0216: presupuestos (contador y encabezado; secciones y renglones son solo inserción)
+          "pedernal_app:contador_de_presupuesto.ultimo",
+          "pedernal_app:presupuesto.anulado_en",
+          "pedernal_app:presupuesto.anulado_por",
+          "pedernal_app:presupuesto.destinatario",
+          "pedernal_app:presupuesto.enviado_en",
+          "pedernal_app:presupuesto.enviado_por",
+          "pedernal_app:presupuesto.estado",
+          "pedernal_app:presupuesto.modo_de_precio",
+          "pedernal_app:presupuesto.motivo_de_anulacion",
+          "pedernal_app:presupuesto.motivo_de_rechazo",
+          "pedernal_app:presupuesto.parte_id",
+          "pedernal_app:presupuesto.respondido_en",
+          "pedernal_app:presupuesto.respondido_por",
+          "pedernal_app:presupuesto.revision",
+          "pedernal_app:presupuesto.servicio_desde",
+          "pedernal_app:presupuesto.servicio_hasta",
+          "pedernal_app:presupuesto.subtitulo",
+          "pedernal_app:presupuesto.titulo",
+          "pedernal_app:presupuesto.total",
+          "pedernal_app:presupuesto.validez_hasta",
+          "pedernal_app:presupuesto.version",
           ...["armado_id", "cama_id"].map((c) => `pedernal_app:estadia.${c}`),
           // 0178: la estadía se vincula una vez con un cliente y se anonimiza una vez
           ...["parte_id", "anonimizada_en"].map((c) => `pedernal_app:estadia.${c}`),
@@ -2226,6 +2256,57 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_app")).toEqual(
         [
           ...auditoriaDeEmpresa,
+          // 0216: presupuestos
+          "contador_de_presupuesto.empresa_id",
+          "contador_de_presupuesto.ultimo",
+          "presupuesto.creado_por",
+          "presupuesto.dado_de_alta_en",
+          "presupuesto.destinatario",
+          "presupuesto.empresa_id",
+          "presupuesto.huella",
+          "presupuesto.id",
+          "presupuesto.modo_de_precio",
+          "presupuesto.numero",
+          "presupuesto.parte_id",
+          "presupuesto.reemplaza_a",
+          "presupuesto.servicio_desde",
+          "presupuesto.servicio_hasta",
+          "presupuesto.subtitulo",
+          "presupuesto.sucursal_id",
+          "presupuesto.titulo",
+          "presupuesto.total",
+          "presupuesto.validez_hasta",
+          "presupuesto_renglon.adultos",
+          "presupuesto_renglon.alicuota",
+          "presupuesto_renglon.cantidad",
+          "presupuesto_renglon.categoria_id",
+          "presupuesto_renglon.codigo",
+          "presupuesto_renglon.descripcion",
+          "presupuesto_renglon.descuento",
+          "presupuesto_renglon.empresa_id",
+          "presupuesto_renglon.entrada",
+          "presupuesto_renglon.fecha",
+          "presupuesto_renglon.importe",
+          "presupuesto_renglon.menores",
+          "presupuesto_renglon.opcion_ids",
+          "presupuesto_renglon.origen",
+          "presupuesto_renglon.posicion",
+          "presupuesto_renglon.precio_id",
+          "presupuesto_renglon.precio_unitario",
+          "presupuesto_renglon.presupuesto_id",
+          "presupuesto_renglon.producto_id",
+          "presupuesto_renglon.revision",
+          "presupuesto_renglon.salida",
+          "presupuesto_renglon.seccion_posicion",
+          "presupuesto_renglon.sucursal_id",
+          "presupuesto_renglon.tarifa_id",
+          "presupuesto_renglon.unidad",
+          "presupuesto_seccion.descripcion",
+          "presupuesto_seccion.empresa_id",
+          "presupuesto_seccion.posicion",
+          "presupuesto_seccion.presupuesto_id",
+          "presupuesto_seccion.revision",
+          "presupuesto_seccion.titulo",
           ...nivelDeControl,
           ...["empresa_id", "persona_id", "sucursal_id"].map((c) => `asignacion_sucursal.${c}`),
           ...invitacionEmitida,
