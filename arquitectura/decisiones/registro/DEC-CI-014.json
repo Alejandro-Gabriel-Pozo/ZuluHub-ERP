@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-014",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "En el CI liviano de la rama de integración corre también la mutación de los grupos de dinero exacto que el cambio alcanza.",
+  "que_cambia": "Antes el liviano no corría ninguna mutación. Medido: 7 de 178 grupos son DINERO_EXACTO; unos 3 min declarados por PR en promedio y 15 en los peores (30 últimos commits de main). Revertir: quitar el filtro de perfil-del-ci.cjs.",
+  "donde": "arquitectura/perfil-del-ci.cjs; dueño, 22/12/2026: «sí, incluí la mutación de dinero en el liviano» (transmitido por el orquestador)."
+}

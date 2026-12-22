@@ -5,14 +5,12 @@
  * Previene: que un PR deje sin re-mutar un archivo de dominio cuyo resultado cambió por algo que NO es él mismo (una primitiva que importa, un
  * auxiliar de pruebas compartido, el cuerpo de una prueba). El modo `--incremental` de Stryker no lo ve. Regla: un archivo mutado D queda
  * afectado si alguna prueba t que lo importa (directa o indirectamente) tiene en su cierre de importaciones algún archivo cambiado.
- * Después, `grupos-por-filtro.cjs` descarta los grupos cuyo filtro no alcanza lo cambiado (y, en un PR de código, los que solo llegan por dependencia: DEC-CI-006), y `guardian-en-pr.cjs` los del guardián
- * si el PR no lo toca. Solo restan: nunca agregan un grupo.
+ * Después, `grupos-por-filtro.cjs` descarta los grupos cuyo filtro no alcanza lo cambiado (y, en un PR de código, los que solo llegan por dependencia: DEC-CI-006), y `guardian-en-pr.cjs` los del guardián si el PR no lo toca. Solo restan: nunca agregan un grupo.
  *
  * Cualquier cosa que el grafo no explica (un archivo que no es TypeScript de `src/`, `apps/` o `test/`, uno borrado, la configuración) hace
  * correr TODOS los grupos completos: ante la duda, no se saltea. Las excepciones son EXPLÍCITAS y cada una dice por qué es segura:
  *  - el guardián de contratos: sus pruebas copian, lanzan y leen archivos que el grafo no ve, y un mapa fijo lo declara (`PRUEBAS_DEL_GUARDIAN`);
- *  - `apps/**`: las aplicaciones importan de `src/`, nunca al revés; un archivo de `apps/` solo cambia un resultado si una prueba lo importa
- *    (el grafo lo ve) o lo lee como texto (`LECTURAS_DE_APPS`, que también declara las pruebas que leen `src/` como texto);
+ *  - `apps/**`: las aplicaciones importan de `src/`, nunca al revés; un archivo de `apps/` solo cambia un resultado si una prueba lo importa (el grafo lo ve) o lo lee como texto (`LECTURAS_DE_APPS`, que también declara las pruebas que leen `src/` como texto);
  *  - `.github/workflows/ci.yml`: ver `cambioDeCiAfecta`; solo un cambio en jobs que no son de mutación deja de correr todo, y aun así alcanza al guardián.
  * Perfiles del CI (incluido el liviano de la rama de integración): ver `perfil-del-ci.cjs`. El mismo grafo (más una lista de rutas del dueño) decide si la integración (`Estabilidad`, 12 copias) tiene que repetirse: ver `planificarEstabilidad`.
  * Orden de los grupos: duración descendente (`ordenarPorDuracion`); los del guardián solo entran si el PR lo toca (`guardian-en-pr.cjs`). Chequeo: `test/arquitectura/planificar-mutacion.test.ts`.
@@ -398,11 +396,12 @@ function leerDependencias(raiz, modulos) {
 
 function leerGrupos(raiz) {
   const { grupos: definidos } = cargarLosGrupos(raiz);
-  return definidos.map(({ grupo, archivos, pruebas, minutos }) => ({
+  return definidos.map(({ grupo, archivos, pruebas, minutos, nivel }) => ({
     grupo,
     archivos,
     pruebas,
     minutos,
+    nivel,
     expandidos: expandir(archivos, raiz),
   }));
 }
@@ -490,6 +489,7 @@ module.exports = {
   conEnlacesDelGuardian,
   leerArchivosDelGuardian,
   cierre,
+  leerGrupos,
   esPruebaDeNode,
   RAICES_GLOBALES,
 };

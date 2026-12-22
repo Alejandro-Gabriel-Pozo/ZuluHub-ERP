@@ -22,7 +22,7 @@ Movido literal desde CLAUDE.md el 22/12/2026. Es el detalle de las reglas que CL
 ## El CI
 
 - **CI liviano en los pull requests hacia `integracion/2026-12` (dueño, 25/11/2026; retirado el 27/11/2026 y repuesto el 22/12/2026, DEC-CI-013).** Un PR hacia la rama de integración corre tipos, lint, formato,
-  arquitectura, guardián, código muerto, seguridad y las pruebas completas; la web (compilación, componentes y recorrido) solo si el cambio la toca. NO corren mutación, Estabilidad ni CodeQL. La nocturna de esa rama
+  arquitectura, guardián, código muerto, seguridad y las pruebas completas; la web (compilación, componentes y recorrido) solo si el cambio la toca. De la mutación corren solo los grupos `DINERO_EXACTO` que el cambio alcanza (DEC-CI-014); NO corren Estabilidad ni CodeQL. La nocturna de esa rama
   (`nocturna-de-integracion.yml`, que dispara `ci.yml` y `codeql.yml` sobre ella) corre TODO, y el PR final hacia `main` corre el CI completo una vez. Un PR hacia `main` no cambia. Chequeo: `planificar-ci-liviano.test.ts`,
   `evaluar-gate.test.ts`, `workflow-nocturna-de-integracion.test.ts` y `relajaciones-de-pruebas.test.ts`. La nocturna de integración NO abre issue si falla (el aviso es solo de `main`): se mira con
   `gh run list --workflow ci.yml --event workflow_dispatch --branch integracion/2026-12 --limit 1`. En un PR hacia esa rama, `previo` compara con `PEDERNAL_BASE=origin/integracion/2026-12`; sin eso compara con `main` y cuenta lo ya acumulado.
