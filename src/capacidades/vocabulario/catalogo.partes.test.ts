@@ -19,6 +19,7 @@ import { TEXTOS_DE_FISCAL } from "./catalogo-fiscal";
 import { TEXTOS_DE_LOTES } from "./catalogo-lotes";
 import { TEXTOS_DEL_NUCLEO } from "./catalogo-nucleo";
 import { TEXTOS_DE_PRODUCCION } from "./catalogo-produccion";
+import { TEXTOS_DE_PRESUPUESTOS } from "./catalogo-presupuestos";
 import { TEXTOS_DE_RESERVAS } from "./catalogo-reservas";
 import { TEXTOS_DE_SALON } from "./catalogo-salon";
 import { TEXTOS_DE_SESION_Y_EMPRESA } from "./catalogo-sesion-y-empresa";
@@ -59,6 +60,7 @@ const PARTES: ReadonlyArray<readonly [string, object]> = [
   ["cuenta_corriente", TEXTOS_DE_CUENTA_CORRIENTE],
   ["lotes", TEXTOS_DE_LOTES],
   ["salon", TEXTOS_DE_SALON],
+  ["presupuestos", TEXTOS_DE_PRESUPUESTOS],
   ["reservas", TEXTOS_DE_RESERVAS],
   ["comandas", TEXTOS_DE_COMANDAS],
   ["clientes", TEXTOS_DE_CLIENTES],

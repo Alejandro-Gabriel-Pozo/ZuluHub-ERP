@@ -43,7 +43,7 @@ export const DATOS_DE_FACTURACION = {
       "apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx",
       "apps/web/ui/plantillas/facturacion/PantallaDeAnularComprobante.cliente.tsx",
     ],
-    ponerPor: ["comprobantes.emitir", "notas_de_credito.emitir"],
+    ponerPor: ["comprobantes.emitir", "notas_de_credito.emitir", "presupuestos.preparar"],
     requiere: REQUIERE_FACTURACION,
   },
   cantidad: {
@@ -56,7 +56,7 @@ export const DATOS_DE_FACTURACION = {
       },
     ],
     consumidores: ["apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx"],
-    ponerPor: ["comprobantes.emitir"],
+    ponerPor: ["comprobantes.emitir", "presupuestos.preparar"],
     requiere: REQUIERE_FACTURACION,
   },
   "nombre-o-razon-social": {

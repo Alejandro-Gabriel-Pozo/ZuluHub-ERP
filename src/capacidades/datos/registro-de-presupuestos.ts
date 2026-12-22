@@ -1,0 +1,68 @@
+import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
+
+/**
+ * Los datos de las pantallas de Presupuestos (ver `registro.ts`). Los largos viven en `textos-de-presupuesto.ts`; las reglas de fechas y porcentajes, en sus primitivas. La descripción, la
+ * cantidad, el precio y el IVA de cada renglón son los de «Emitir factura» (mismo componente).
+ */
+const FORMULARIO = "apps/web/ui/plantillas/presupuestos/FormularioDePresupuesto.cliente.tsx";
+const RENGLONES = "apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx";
+const LISTA = "apps/web/ui/plantillas/presupuestos/FiltroDeEstado.cliente.tsx";
+const ACCIONES = "apps/web/ui/plantillas/presupuestos/AccionesDelPresupuesto.cliente.tsx";
+const TEXTOS = "src/primitivas/texto/textos-de-presupuesto.ts";
+const FECHA_CIVIL = "src/primitivas/tiempo/fecha-civil.ts";
+const REQUIERE = { modulo: "presupuestos", estadoDeEmpresa: ["ACTIVE"] } as const;
+const PREPARAR = ["presupuestos.preparar"] as const;
+
+const DE = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Decisiones DEC-VEN-115 (dueño) y DEC-VEN-119 (textos y pasos de las pantallas, sobre la maqueta)",
+});
+
+const deTexto = (para: string, consumidor: string = FORMULARIO): DefinicionDeDato => ({
+  ficha: TEXTOS,
+  propositos: [DE(para)],
+  consumidores: [consumidor],
+  ponerPor: PREPARAR,
+  requiere: REQUIERE,
+});
+const deFecha = (para: string, consumidor: string = FORMULARIO): DefinicionDeDato => ({
+  ficha: FECHA_CIVIL,
+  propositos: [DE(para)],
+  consumidores: [consumidor],
+  ponerPor: PREPARAR,
+  requiere: REQUIERE,
+});
+
+export const DATOS_DE_PRESUPUESTOS = {
+  "cliente-del-presupuesto": {
+    ficha: "src/modulos/clientes/dominio/roles.ts",
+    propositos: [DE("A qué cliente se le hace el presupuesto.")],
+    consumidores: [FORMULARIO],
+    ponerPor: PREPARAR,
+    requiere: REQUIERE,
+  },
+  "titulo-del-presupuesto": deTexto("El título, el subtítulo y el destinatario de la hoja."),
+  "seccion-del-presupuesto": deTexto("El título de cada sección y su descripción."),
+  "motivo-del-presupuesto": deTexto(
+    "Por qué se anula, se rechaza o se reemplaza un presupuesto.",
+    ACCIONES,
+  ),
+  "servicio-del-presupuesto": deFecha("Desde y hasta cuándo es el servicio."),
+  "validez-del-presupuesto": deFecha("El último día que vale."),
+  "fecha-del-renglon-del-presupuesto": deFecha("El día del servicio de un renglón.", RENGLONES),
+  "descuento-del-renglon-del-presupuesto": {
+    ficha: "src/primitivas/cantidad/porcentaje.ts",
+    propositos: [DE("El descuento en porcentaje de un renglón.")],
+    consumidores: [RENGLONES],
+    ponerPor: PREPARAR,
+    requiere: REQUIERE,
+  },
+  "estado-del-presupuesto": {
+    ficha: "src/modulos/presupuestos/dominio/estados.ts",
+    propositos: [DE("Filtrar la lista por estado.")],
+    consumidores: [LISTA],
+    ponerPor: ["presupuestos.ver"],
+    requiere: REQUIERE,
+  },
+} as const satisfies Record<string, DefinicionDeDato>;
