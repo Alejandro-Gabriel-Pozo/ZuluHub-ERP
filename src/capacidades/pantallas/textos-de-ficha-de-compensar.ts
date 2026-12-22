@@ -7,7 +7,7 @@ import type { FuenteDeTexto, TextoDeFicha } from "./textos-de-ficha-de-cobrar-a-
  */
 const FUENTE: FuenteDeTexto = {
   decidio:
-    "el orquestador, 19/12/2026, por la delegación del dueño de la fila 173 (inventario de textos de «Compensar cuentas»: título, los dos lados, importe, referencia, compensar, aviso de lados desiguales y compensaciones hechas)",
+    "el orquestador, 21/12/2026, por la delegación del dueño de la fila 173 (inventario de textos de «Compensar cuentas»: título, los dos lados, importe, referencia, compensar, aviso de lados desiguales y compensaciones hechas)",
   donde: "arquitectura/decisiones/registro/DEC-CCL-024.json",
 };
 const MODELO = "textos-de-compensar.ts";
