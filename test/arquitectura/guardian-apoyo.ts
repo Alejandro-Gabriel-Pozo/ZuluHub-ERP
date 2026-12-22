@@ -374,14 +374,25 @@ export function arbolDesdeElRepo(): string {
   return destino;
 }
 
-const CATALOGO = "arquitectura/contratos/invariantes.cjs";
-/** Borra del `invariantes.cjs` de un árbol la mutación con ese id (el bloque entero, a 6 espacios de sangría). */
-export function quitarMutacionDelCatalogo(raiz: string, id: string): void {
-  alterar(raiz, CATALOGO, new RegExp(`\\n {6}\\{\\n {8}id: "${id}",[\\s\\S]*?\\n {6}\\},`), "");
+/** Las partes de la matriz de invariantes: el índice `invariantes.cjs` las junta. */
+export const PARTES_DE_LA_MATRIZ = "arquitectura/contratos/invariantes";
+/** La parte de un árbol que escribe ese `id:` (de una mutación o de un invariante). */
+function parteCon(raiz: string, id: string): string {
+  const nombre = readdirSync(join(raiz, PARTES_DE_LA_MATRIZ)).find((archivo) =>
+    leerEn(raiz, `${PARTES_DE_LA_MATRIZ}/${archivo}`).includes(`id: "${id}",`),
+  );
+  if (nombre === undefined) throw new Error(`ninguna parte de la matriz tiene el id ${id}`);
+  return `${PARTES_DE_LA_MATRIZ}/${nombre}`;
 }
-/** Borra del `invariantes.cjs` de un árbol el invariante con ese id (el bloque entero, a 2 espacios de sangría). */
+/** Borra de la matriz de un árbol la mutación con ese id (el bloque entero, a 6 espacios de sangría). */
+export function quitarMutacionDelCatalogo(raiz: string, id: string): void {
+  const bloque = new RegExp(`\\n {6}\\{\\n {8}id: "${id}",[\\s\\S]*?\\n {6}\\},`);
+  alterar(raiz, parteCon(raiz, id), bloque, "");
+}
+/** Borra de la matriz de un árbol el invariante con ese id (el bloque entero, a 2 espacios de sangría). */
 export function quitarInvarianteDelCatalogo(raiz: string, id: string): void {
-  alterar(raiz, CATALOGO, new RegExp(`\\n {2}\\{\\n {4}id: "${id}",[\\s\\S]*?\\n {2}\\},`), "");
+  const bloque = new RegExp(`\\n {2}\\{\\n {4}id: "${id}",[\\s\\S]*?\\n {2}\\},`);
+  alterar(raiz, parteCon(raiz, id), bloque, "");
 }
 
 /** Un registro con un contrato real (con detectores de verdad): la base de los casos de punta a punta. */
