@@ -153,6 +153,8 @@ const TABLAS_DE_NEGOCIO = [
   "sesion_caja",
   "movimiento_caja",
   "movimiento_de_dinero", // 0091
+  "caja_fuerte", // 0215
+  "movimiento_de_caja_fuerte", // 0215
   // Libro de saldos por parte (0092): `clase_de_asiento` es global y sembrada (sin `empresa_id`); los cuatro `saldo_*` los escribe solo un disparador
   "clase_de_asiento",
   "asiento_de_saldo",
@@ -285,7 +287,7 @@ const TABLAS_DE_NEGOCIO = [
   "valor_de_tarifa", // 0191
   "regla_de_tarifa", // 0191
   "feriado", // 0191
-  "concepto_de_tarifa", // 0215
+  "concepto_de_tarifa", // 0219
   "pacto_de_precio", // renglones pactados
   "renglon_pactado",
   "folio", // la cuenta de la estadía
@@ -301,6 +303,10 @@ const TABLAS_DE_NEGOCIO = [
   "habitacion_armado", // 0175
   "reserva", // 0176
   "contador_de_reserva", // 0176
+  "contador_de_presupuesto", // 0218
+  "presupuesto", // 0218
+  "presupuesto_renglon", // 0218
+  "presupuesto_seccion", // 0218
   "figura_de_salon", // 0171
   "figura_celda", // 0171
   "version_de_conjunto", // 0181
@@ -659,6 +665,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "saldo_de_linea_de_orden:SELECT",
           "diferencia_de_compra:SELECT",
           "diferencia_de_jornada_cerrada:SELECT", // 0152
+          "caja_fuerte:SELECT", // 0215
+          "movimiento_de_caja_fuerte:SELECT", // 0215
           "punto_de_venta_externo:SELECT", // 0154
           "numero_inicial_de_punto_externo:SELECT", // 0154
           "concepto_de_venta_cargada:SELECT", // 0154
@@ -676,7 +684,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "valor_de_tarifa:SELECT", // 0191
           "regla_de_tarifa:SELECT", // 0191
           "feriado:SELECT", // 0191
-          "concepto_de_tarifa:SELECT", // 0215
+          "concepto_de_tarifa:SELECT", // 0219
           "pacto_de_precio:SELECT", // renglones pactados
           "renglon_pactado:SELECT",
           "folio:SELECT", // la cuenta de la estadía
@@ -692,6 +700,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "habitacion_armado:SELECT", // 0175
           "reserva:SELECT", // 0176
           "contador_de_reserva:SELECT", // 0176
+          "contador_de_presupuesto:SELECT", // 0218
+          "presupuesto:SELECT", // 0218
+          "presupuesto_renglon:SELECT", // 0218
+          "presupuesto_seccion:SELECT", // 0218
           "figura_de_salon:SELECT", // 0171
           "figura_celda:SELECT", // 0171
           "version_de_conjunto:SELECT", // 0181
@@ -985,7 +997,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["vigente", "dado_de_baja_en", "dado_de_baja_por"].map(
             (c) => `pedernal_app:feriado.${c}`,
           ),
-          // 0215: el concepto de una tarifa solo se quita (no se edita)
+          // 0219: el concepto de una tarifa solo se quita (no se edita)
           ...["vigente", "dado_de_baja_en", "dado_de_baja_por"].map(
             (c) => `pedernal_app:concepto_de_tarifa.${c}`,
           ),
@@ -1027,6 +1039,28 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["orden", "activa"].map((c) => `pedernal_app:armado_cama.${c}`),
           ...["activa"].map((c) => `pedernal_app:habitacion_armado.${c}`),
           ...["ultimo"].map((c) => `pedernal_app:contador_de_reserva.${c}`),
+          // 0218: presupuestos (contador y encabezado; secciones y renglones son solo inserción)
+          "pedernal_app:contador_de_presupuesto.ultimo",
+          "pedernal_app:presupuesto.anulado_en",
+          "pedernal_app:presupuesto.anulado_por",
+          "pedernal_app:presupuesto.destinatario",
+          "pedernal_app:presupuesto.enviado_en",
+          "pedernal_app:presupuesto.enviado_por",
+          "pedernal_app:presupuesto.estado",
+          "pedernal_app:presupuesto.modo_de_precio",
+          "pedernal_app:presupuesto.motivo_de_anulacion",
+          "pedernal_app:presupuesto.motivo_de_rechazo",
+          "pedernal_app:presupuesto.parte_id",
+          "pedernal_app:presupuesto.respondido_en",
+          "pedernal_app:presupuesto.respondido_por",
+          "pedernal_app:presupuesto.revision",
+          "pedernal_app:presupuesto.servicio_desde",
+          "pedernal_app:presupuesto.servicio_hasta",
+          "pedernal_app:presupuesto.subtitulo",
+          "pedernal_app:presupuesto.titulo",
+          "pedernal_app:presupuesto.total",
+          "pedernal_app:presupuesto.validez_hasta",
+          "pedernal_app:presupuesto.version",
           ...["armado_id", "cama_id"].map((c) => `pedernal_app:estadia.${c}`),
           // 0178: la estadía se vincula una vez con un cliente y se anonimiza una vez
           ...["parte_id", "anonimizada_en"].map((c) => `pedernal_app:estadia.${c}`),
@@ -2232,6 +2266,57 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_app")).toEqual(
         [
           ...auditoriaDeEmpresa,
+          // 0218: presupuestos
+          "contador_de_presupuesto.empresa_id",
+          "contador_de_presupuesto.ultimo",
+          "presupuesto.creado_por",
+          "presupuesto.dado_de_alta_en",
+          "presupuesto.destinatario",
+          "presupuesto.empresa_id",
+          "presupuesto.huella",
+          "presupuesto.id",
+          "presupuesto.modo_de_precio",
+          "presupuesto.numero",
+          "presupuesto.parte_id",
+          "presupuesto.reemplaza_a",
+          "presupuesto.servicio_desde",
+          "presupuesto.servicio_hasta",
+          "presupuesto.subtitulo",
+          "presupuesto.sucursal_id",
+          "presupuesto.titulo",
+          "presupuesto.total",
+          "presupuesto.validez_hasta",
+          "presupuesto_renglon.adultos",
+          "presupuesto_renglon.alicuota",
+          "presupuesto_renglon.cantidad",
+          "presupuesto_renglon.categoria_id",
+          "presupuesto_renglon.codigo",
+          "presupuesto_renglon.descripcion",
+          "presupuesto_renglon.descuento",
+          "presupuesto_renglon.empresa_id",
+          "presupuesto_renglon.entrada",
+          "presupuesto_renglon.fecha",
+          "presupuesto_renglon.importe",
+          "presupuesto_renglon.menores",
+          "presupuesto_renglon.opcion_ids",
+          "presupuesto_renglon.origen",
+          "presupuesto_renglon.posicion",
+          "presupuesto_renglon.precio_id",
+          "presupuesto_renglon.precio_unitario",
+          "presupuesto_renglon.presupuesto_id",
+          "presupuesto_renglon.producto_id",
+          "presupuesto_renglon.revision",
+          "presupuesto_renglon.salida",
+          "presupuesto_renglon.seccion_posicion",
+          "presupuesto_renglon.sucursal_id",
+          "presupuesto_renglon.tarifa_id",
+          "presupuesto_renglon.unidad",
+          "presupuesto_seccion.descripcion",
+          "presupuesto_seccion.empresa_id",
+          "presupuesto_seccion.posicion",
+          "presupuesto_seccion.presupuesto_id",
+          "presupuesto_seccion.revision",
+          "presupuesto_seccion.titulo",
           ...nivelDeControl,
           ...["empresa_id", "persona_id", "sucursal_id"].map((c) => `asignacion_sucursal.${c}`),
           ...invitacionEmitida,
@@ -2344,6 +2429,23 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "clave",
             "huella",
           ].map((c) => `diferencia_de_jornada_cerrada.${c}`),
+          ...["empresa_id", "sucursal_id", "nombre"].map((c) => `caja_fuerte.${c}`), // 0215
+          ...[
+            "empresa_id",
+            "sucursal_id",
+            "caja_fuerte_id",
+            "clase",
+            "importe",
+            "contado",
+            "motivo",
+            "sesion_id",
+            "movimiento_caja_id",
+            "anula_a",
+            "clave",
+            "huella",
+            "registrado_por",
+            "registrado_en",
+          ].map((c) => `movimiento_de_caja_fuerte.${c}`),
           // 0154: venta sin emisión (la aplicación inserta por columna; `id`, las horas, la versión y la fecha de negocio los pone la base)
           ...[
             "id",
@@ -2518,7 +2620,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "adultos",
             "importe",
             "cargado_por",
-            "armado_id", // 0215
+            "armado_id", // 0219
           ].map((c) => `valor_de_tarifa.${c}`),
           ...[
             "id",
@@ -2535,7 +2637,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "tipo_de_regla",
             "valor",
             "cargada_por",
-            "armado_id", // 0215
+            "armado_id", // 0219
           ].map((c) => `regla_de_tarifa.${c}`),
           ...[
             "id",
@@ -2546,7 +2648,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "cargado_en",
             "cargado_por",
           ].map((c) => `feriado.${c}`),
-          // 0215: ni vigente ni la baja al nacer
+          // 0219: ni vigente ni la baja al nacer
           ...[
             "id",
             "empresa_id",

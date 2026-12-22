@@ -29,10 +29,12 @@ const aTexto = (c: bigint): string => `${c / 100n}.${String(c % 100n).padStart(2
 const FUENTE_ANCHA = `[data-hoja], [data-hoja] *, [data-medidor], [data-medidor] * { font-family: "DejaVu Sans", Verdana, sans-serif !important; letter-spacing: 0.04em !important; }`;
 
 function conEstilo(css: string): () => void {
-  const estilo = document.createElement("style");
-  estilo.textContent = css;
-  document.head.append(estilo);
-  return () => estilo.remove();
+  const hoja = new CSSStyleSheet();
+  hoja.replaceSync(css);
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, hoja];
+  return () => {
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((h) => h !== hoja);
+  };
 }
 
 const pieDe = (hoja: HTMLElement): HTMLElement => {

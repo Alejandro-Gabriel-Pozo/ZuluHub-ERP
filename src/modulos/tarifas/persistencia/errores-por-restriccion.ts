@@ -66,7 +66,7 @@ export const ERRORES_DE_TARIFAS_POR_RESTRICCION: Readonly<Record<string, string>
   regla_persona_del_contexto: "NO_TRADUCIDA",
   regla_periodo_vigente: "PERIODO_DADO_DE_BAJA",
   regla_producto_vendible: "PRODUCTO_NO_VENDIBLE",
-  // El concepto, y el armado y el concepto de un precio o una regla (0215).
+  // El concepto, y el armado y el concepto de un precio o una regla (0219).
   concepto_de_tarifa_pkey: "NO_TRADUCIDA",
   concepto_id_empresa_uk: "NO_TRADUCIDA",
   concepto_empresa_fkey: "NO_TRADUCIDA",

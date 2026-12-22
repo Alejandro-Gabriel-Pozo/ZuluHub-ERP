@@ -1,10 +1,10 @@
 {
   "id": "DEC-RES-071",
   "fecha": "2026-12-22",
-  "quien": "sesión",
+  "quien": "dueño",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "SUPUESTO: un concepto incluido no necesita precio. Al quitar y volver a agregar no se recuperan precios. Una regla sin ocupación sigue si el producto queda del otro lado.",
+  "estado": "CONFIRMADA",
+  "decision": "Un concepto incluido no necesita precio. Al quitar y volver a agregar no se recuperan precios. Una regla sin ocupación sigue si el producto queda del otro lado.",
   "que_cambia": "Lo que la hoja de decisiones 2 no preguntó y ya está en el cálculo y en quitar concepto. Cambiarlo no requiere migración.",
-  "donde": "Plan v2 de tarifas; test/integracion/tarifas.test.ts. Separado de DEC-RES-070 para no dar por aprobado lo que no se preguntó."
+  "donde": "Dueño 22/12/2026, hoja 4 (canal: Padre): «7. A». Motivo: «quitar un concepto es una baja, así que volver a agregarlo arranca de cero»."
 }

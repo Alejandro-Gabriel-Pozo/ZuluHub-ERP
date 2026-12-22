@@ -8,7 +8,7 @@ import { textosDeDevoluciones } from "../../apps/web/ui/plantillas/compras/devol
 
 /**
  * La ficha de las pantallas «Devoluciones al proveedor» no se desfasa de la realidad: sus archivos existen, sus textos están en el catálogo con usos y fuente, las acciones de sus botones y de sus accesos existen
- * en el módulo de compras, y la fila del menú apunta a la lista con la acción de lectura y la perilla del plan. Previene: un botón con una acción que no existe, un texto sin fuente o una ruta que se mueve sin
+ * en el módulo de compras, y la fila del menú apunta a la lista con la acción de lectura, sin función de plan (DEC-COM-211). Previene: un botón con una acción que no existe, un texto sin fuente o una ruta que se mueve sin
  * que la ficha lo note.
  */
 describe("ficha de las pantallas «Devoluciones al proveedor»", () => {
@@ -65,13 +65,13 @@ describe("ficha de las pantallas «Devoluciones al proveedor»", () => {
     }
   });
 
-  it("la fila del menú de «Devoluciones al proveedor»: la lista, la acción de lectura, la perilla del plan y el título", () => {
+  it("la fila del menú de «Devoluciones al proveedor»: la lista, la acción de lectura, sin función de plan y el título", () => {
     const fila = FILAS_DE_COMPRAS.find((f) => f.clave === "devoluciones-al-proveedor");
     expect(fila).toMatchObject({
       href: "/compras/devoluciones",
       modulo: "compras",
       accion: "devoluciones_a_proveedor.ver",
-      perilla: "conciliacion_de_tres_vias",
+      perilla: null,
       etiqueta: "compras.devolucion_proveedor.titulo_lista",
     });
   });

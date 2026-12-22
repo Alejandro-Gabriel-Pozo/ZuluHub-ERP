@@ -137,6 +137,11 @@ export function PantallaDeFichaDeCompra({
           {f.notas.texto}
         </EnlaceDeAccion>
       )}
+      {f.cargarFactura === null ? null : (
+        <EnlaceDeAccion href={f.cargarFactura.href} variante="primaria">
+          {f.cargarFactura.texto}
+        </EnlaceDeAccion>
+      )}
       {f.cambiarElComprobante === null ? null : (
         <EnlaceDeAccion href={f.cambiarElComprobante.href} variante="secundaria">
           {f.cambiarElComprobante.texto}

@@ -517,7 +517,7 @@ describe("el repositorio real", () => {
           base: BASE_DE_INTEGRACION,
           origen: "feat/x",
           raiz: "/no-se-lee",
-          grupos: [],
+          grupos: [{ grupo: "plata", nivel: "DINERO_EXACTO" }],
           h,
         }).perfil === "liviano",
       codeqlSoloHaciaMain: codeqlSoloHaciaMain(codeql),
@@ -557,12 +557,16 @@ describe("el repositorio real", () => {
         .map((g) => g.id)
         .sort(),
     ).toEqual([
+      // El libro de la caja fuerte (E1a, 22/12/2026): saldo, signo y piso de cero; dinero puro, 100 %.
+      "caja-caja-fuerte",
       // El reparto del precio de un combo entre sus platos (E8 §3.2, 14/12/2026): cálculo puro de dinero sobre `prorratear`.
       "catalogo-combos-reparto-del-precio",
       // T1b (14/12/2026): el reparto de la cobranza a cuenta del cliente entre sus deudas y el saldo a favor; cálculo puro de dinero, 100 %.
       "cuenta-corriente-reparto-de-la-cobranza-a-cuenta",
       "dinero-calculo-exacto-y-redondeo",
       "dinero-importe-prorrateo-y-moneda",
+      // El total de un presupuesto y el subtotal de sus secciones (22/12/2026, P1 de Presupuestos): suma y prorrateo exactos; 100 %.
+      "presupuestos-cotizar-total-y-renglones",
       // El reparto de un precio escrito a mano entre las noches (Reservas T3): dinero puro.
       "reservas-dominio-precio-pactado",
       // Food cost y margen (02/12/2026): cálculo puro de dinero con el redondeo del sistema; 100 % como el resto.

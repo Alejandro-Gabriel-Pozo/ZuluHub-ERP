@@ -139,8 +139,25 @@ export function precioDeLaLinea(factura: FacturaEscrita, renglon: RenglonEscrito
   return renglon.unidadDePrecio === renglon.unidadBase ? renglon.precio : "";
 }
 
-export const alicuotaDeLaLinea = (factura: FacturaEscrita, renglon: RenglonEscrito): string =>
-  factura.lineas[renglon.id]?.alicuota ?? ALICUOTA_INICIAL;
+/** Lo escrito de un renglón que se quitó: se borra, porque el id (`idSiguiente`) puede volver a usarse y el producto nuevo heredaría su cantidad, su precio y su IVA. */
+export function sinLinea(factura: FacturaEscrita, renglonId: number): FacturaEscrita {
+  const lineas = { ...factura.lineas };
+  delete lineas[renglonId];
+  return { ...factura, lineas };
+}
+
+const esAlicuotaParaElegir = (valor: string): boolean =>
+  (ALICUOTAS_PARA_ELEGIR as readonly string[]).includes(valor);
+
+/**
+ * El IVA de la línea: el que eligió la persona (manda el comprobante del proveedor; no cambia la ficha del producto) o, si no tocó nada, el de la ficha; sin ficha, o con uno que no se ofrece, `ALICUOTA_INICIAL`.
+ */
+export function alicuotaDeLaLinea(factura: FacturaEscrita, renglon: RenglonEscrito): string {
+  const escrita = factura.lineas[renglon.id]?.alicuota;
+  if (escrita !== undefined) return escrita;
+  const deLaFicha = renglon.alicuotaDeLaFicha ?? "";
+  return esAlicuotaParaElegir(deLaFicha) ? deLaFicha : ALICUOTA_INICIAL;
+}
 
 /** «2000.0000» pasa a «2000»; «1.5000», a «1.5»: el mismo valor canónico, sin ceros de relleno. */
 export function sinCerosDeRelleno(decimal: string): string {

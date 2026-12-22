@@ -25,7 +25,9 @@ import {
   crearManejadorDeRevocarSesiones,
 } from "../modulos/identidad/publico";
 import type { ManejadorDeTrabajo } from "../puertos/cola-de-trabajos";
+import { leerConfiguracionDeRecepcion } from "./configuracion-de-recepcion";
 import type { Conexiones } from "./conexiones";
+import { entornoDelProceso, valoresDeLaPieza } from "./entorno";
 import { armarEmisionFiscal } from "./emision-fiscal";
 import { perezoso } from "./perezoso";
 import { LIMITE_DE_TRABAJOS_POR_PASADA } from "./rutas-de-sistema";
@@ -77,7 +79,14 @@ export type OpcionesDeTrabajos = Readonly<{
   emision?: ProveedorDeEmision;
   /** La hora de lo que sigue a una llamada a ARCA; por defecto, el reloj del sistema. */
   reloj?: Readonly<{ ahora(): Date }>;
+  /** El dominio de las respuestas por correo de los pedidos de pago; por defecto, el del entorno (lanza si la recepción no está configurada). */
+  dominioDeRespuestas?: () => string;
 }>;
+
+/** Exige la recepción completa (secreto del webhook, dominio y clave): con menos, una respuesta no volvería a la app. */
+const dominioDeRespuestasDelEntorno = (): string =>
+  leerConfiguracionDeRecepcion(valoresDeLaPieza(entornoDelProceso(), "correo-recibido"))
+    .dominioDeRespuestas;
 
 /** Un manejador que se arma la primera vez que corre (y se vuelve a intentar armar si lanzó). */
 function diferido(armar: () => ManejadorDeTrabajo): ManejadorDeTrabajo {
@@ -97,7 +106,7 @@ function diferido(armar: () => ManejadorDeTrabajo): ManejadorDeTrabajo {
  * acá solo se arma el procesador. Se crea la primera vez que se pide.
  */
 export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabajos = {}) {
-  const { reloj } = opciones;
+  const { reloj, dominioDeRespuestas = dominioDeRespuestasDelEntorno } = opciones;
   return {
     /**
      * Encola `fiscal.reconciliar` por cada empresa que facturó hace poco (H7 facturación §B.4.7): el productor del
@@ -206,6 +215,8 @@ export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabaj
             TRABAJO_ENVIAR_PEDIDO_DE_PAGO,
             diferido(() =>
               crearManejadorDeEnviarPedidoDePago({
+                // Sin la recepción de respuestas configurada no se envía (DEC-COM-199): armar el manejador lanza y el trabajo se reintenta.
+                dominioDeRespuestas: dominioDeRespuestas(),
                 transacciones: conexiones.transaccionesDeApp(),
                 correo: conexiones.correo(),
                 // El almacén se arma la primera vez que un pedido lleva archivos (las variables `PEDERNAL_R2_*` se piden entonces).

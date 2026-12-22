@@ -30,7 +30,7 @@ type DeConceptos = Pick<
   "insertarConcepto" | "conceptoPorId" | "conceptosVigentes" | "darDeBajaConcepto"
 >;
 
-/** Los conceptos de una tarifa (0215). Parte de `RepositorioDeTarifas`. */
+/** Los conceptos de una tarifa (0219). Parte de `RepositorioDeTarifas`. */
 export function crearRepositorioDeConceptos(db: Kysely<TarifasDb>): DeConceptos {
   return {
     async insertarConcepto(empresa, alta) {

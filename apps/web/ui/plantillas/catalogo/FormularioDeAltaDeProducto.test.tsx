@@ -18,11 +18,11 @@ import {
  */
 const OPCIONES: OpcionesDelAltaDeLaPantalla = {
   clases: [
-    { valor: "MATERIA_PRIMA", seVende: false },
-    { valor: "INSUMO", seVende: false },
-    { valor: "REVENTA", seVende: true },
-    { valor: "ELABORADO", seVende: false },
-    { valor: "VENDIBLE", seVende: true },
+    { valor: "MATERIA_PRIMA", seVende: false, admiteAlicuota: true },
+    { valor: "INSUMO", seVende: false, admiteAlicuota: true },
+    { valor: "REVENTA", seVende: true, admiteAlicuota: true },
+    { valor: "ELABORADO", seVende: false, admiteAlicuota: false },
+    { valor: "VENDIBLE", seVende: true, admiteAlicuota: true },
   ],
   unidades: ["UNIDAD", "GRAMO", "KILOGRAMO"],
   alicuotas: ["21", "10.5", "27", "5", "2.5", "0"],
@@ -91,7 +91,10 @@ describe("FormularioDeAltaDeProducto", () => {
   });
 
   it("una clase sin descripción no deja una ayuda vacía", async () => {
-    const alta = armarElAlta({ ...OPCIONES, clases: [{ valor: "SERVICIO", seVende: false }] });
+    const alta = armarElAlta({
+      ...OPCIONES,
+      clases: [{ valor: "SERVICIO", seVende: false, admiteAlicuota: false }],
+    });
     await render(formulario(alta));
     expect(campo("¿Qué es?").element().getAttribute("aria-describedby")).toBeNull();
   });
@@ -142,6 +145,18 @@ describe("FormularioDeAltaDeProducto", () => {
       "seccionDeCartaId",
     ]);
     expect(document.querySelector("input[type=checkbox]")).toBeNull();
+  });
+
+  it("la alícuota se ofrece en materia prima e insumo (sin sección) y no en el elaborado (DEC-COM-209)", async () => {
+    await render(formulario(armarElAlta(OPCIONES)));
+    const alicuota = () => page.getByLabelText("Alícuota de IVA").elements();
+    for (const clase of ["MATERIA_PRIMA", "INSUMO"]) {
+      await userEvent.selectOptions(campo("¿Qué es?"), clase);
+      expect(alicuota()).toHaveLength(1);
+      expect(document.querySelector("[name=seccionDeCartaId]")).toBeNull();
+    }
+    await userEvent.selectOptions(campo("¿Qué es?"), "ELABORADO");
+    expect(alicuota()).toHaveLength(0);
   });
 
   it("H9: con permiso para controlar stock, «Se controla el stock» aparece solo para la reventa, sin tildar, y es accesible", async () => {
@@ -235,7 +250,7 @@ describe("FormularioDeAltaDeProducto", () => {
     await render(formulario(armarElAlta(OPCIONES), accion));
     await userEvent.fill(campo("Nombre de cocina"), "MILA");
     await userEvent.selectOptions(campo("Alícuota de IVA"), "21");
-    await userEvent.selectOptions(campo("¿Qué es?"), "INSUMO");
+    await userEvent.selectOptions(campo("¿Qué es?"), "ELABORADO");
     expect(
       document.querySelector("[name=nombreDeCocina], [name=alicuota], [name=seccionDeCartaId]"),
     ).toBeNull();
@@ -245,7 +260,7 @@ describe("FormularioDeAltaDeProducto", () => {
     await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
     const datos = accion.mock.calls[0]?.[1] as FormData;
     expect(Object.fromEntries(datos.entries())).toEqual({
-      claseDeUso: "INSUMO",
+      claseDeUso: "ELABORADO",
       nombre: "Servilletas",
       codigo: "",
       codigoDeBarras: "",

@@ -5,6 +5,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { productoDeBase } from "./catalogo-apoyo";
 import { crearBaseAparte } from "./entorno";
+import { aplicarLosPresupuestos, revertirLosPresupuestos } from "./presupuestos-apoyo";
 import { acepta, conAppDe, crearMundo, denegado, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import {
@@ -88,7 +89,7 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
     );
     return id;
   };
-  /** Los conceptos que 0215 le exige a una tarifa para que las pruebas de 0191 sigan cargando precios. */
+  /** Los conceptos que 0219 le exige a una tarifa para que las pruebas de 0191 sigan cargando precios. */
   const conceptos = async (s: SesionDePrueba, tarifaId: string) => {
     for (const [producto, cobro] of [
       [alojamiento, "POR_CANTIDAD_DE_ADULTOS"],
@@ -518,7 +519,7 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
     });
   });
 
-  describe("0215 sobre tarifas que ya existen (relleno de conceptos)", () => {
+  describe("0219 sobre tarifas que ya existen (relleno de conceptos)", () => {
     it("cada producto con precio vigente queda como concepto BASE de su forma; lo retirado no; repetir el relleno no duplica", async () => {
       const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
       const c = new pg.Client({ connectionString: aparte.base.dueno });
@@ -658,6 +659,8 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
         const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
         // Los renglones pactados apuntan a las tarifas: se quitan antes y se vuelven a poner al final.
+        // Los presupuestos (0218) también apuntan a tarifas y tipos de habitación.
+        await c.query(await revertirLosPresupuestos());
         await c.query(await revertirLosRenglones());
         await c.query(reversion);
         expect(await foto(c)).toBe("[[],[]]");
@@ -671,6 +674,7 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
         await c.query(migracion);
         expect(await foto(c)).toBe(con);
         await c.query(await aplicarLosRenglones());
+        await c.query(await aplicarLosPresupuestos());
       } finally {
         await c.end();
         await aparte.destruir();

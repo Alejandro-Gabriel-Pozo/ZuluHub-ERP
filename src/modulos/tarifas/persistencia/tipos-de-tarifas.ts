@@ -62,7 +62,7 @@ export type ReglaCargada = Readonly<{
   valor: string | null;
 }>;
 
-/** Un concepto de la tarifa (0215): qué producto cobra y cómo. No se edita: se quita y se agrega otro. */
+/** Un concepto de la tarifa (0219): qué producto cobra y cómo. No se edita: se quita y se agrega otro. */
 export type Concepto = Readonly<{
   id: string;
   tarifaId: string;

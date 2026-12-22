@@ -55,6 +55,8 @@ const RESTRICCIONES_ADMITIDAS = [
   "CLAVE_DE_IDEMPOTENCIA_INVALIDA",
   "MOTIVO_INVALIDO",
   "MOVIMIENTO_YA_ANULADO",
+  // La pata de caja de un traspaso a la caja fuerte se anula desde la fuerte (0215): sola rompería el par.
+  "MOVIMIENTO_NO_ANULABLE",
 ] as const;
 
 /**

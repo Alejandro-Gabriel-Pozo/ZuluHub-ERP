@@ -11,10 +11,18 @@ export type PropsDeTexto = Readonly<{
 
 /** Texto con la tipografía de los tokens. El texto llega ya resuelto: acá no se arma ni se traduce. */
 export function Texto({ children, como = "p", variante = "cuerpo", id }: PropsDeTexto) {
-  const Etiqueta = como;
-  return (
-    <Etiqueta className={estilos["texto"]} data-variante={variante} id={id}>
-      {children}
-    </Etiqueta>
-  );
+  const atributos = { className: estilos["texto"], "data-variante": variante, id };
+  // Una etiqueta escrita por caso: un tag que sale de una variable no se puede analizar.
+  switch (como) {
+    case "p":
+      return <p {...atributos}>{children}</p>;
+    case "span":
+      return <span {...atributos}>{children}</span>;
+    case "h1":
+      return <h1 {...atributos}>{children}</h1>;
+    case "h2":
+      return <h2 {...atributos}>{children}</h2>;
+    case "h3":
+      return <h3 {...atributos}>{children}</h3>;
+  }
 }

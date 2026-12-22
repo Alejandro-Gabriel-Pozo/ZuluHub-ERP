@@ -1,0 +1,57 @@
+import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
+
+const DE_LOS_PRESUPUESTOS = "test/integracion/presupuestos-casos.test.ts";
+
+/** Los casos de uso de Presupuestos (P2), la acción que cada uno exige al guard (cruce X1 de ADR-003), cómo se repite sin duplicar (ADR-015 §4) y la prueba que lo fija. */
+export const DECLARACIONES = {
+  crearPresupuesto: {
+    accion: "presupuestos.preparar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DE_LOS_PRESUPUESTOS,
+        it: "cargar dos veces el mismo presupuesto deja uno solo, una auditoría y un número; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  reemplazarPresupuesto: {
+    accion: "presupuestos.preparar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DE_LOS_PRESUPUESTOS,
+        it: "reemplazar dos veces con el mismo id anula uno y carga uno; la segunda devuelve yaExistia",
+      },
+    },
+  },
+  editarPresupuesto: {
+    accion: "presupuestos.preparar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: DE_LOS_PRESUPUESTOS,
+        it: "editar con lo que ya dice devuelve yaEstaba sin escribir ni auditar, aunque la versión sea vieja",
+      },
+    },
+  },
+  anularPresupuesto: {
+    accion: "presupuestos.anular",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LOS_PRESUPUESTOS,
+        it: "anular dos veces: la segunda devuelve yaEstaba sin escribir ni auditar",
+      },
+    },
+  },
+  registrarRespuesta: {
+    accion: "presupuestos.registrar_respuesta",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LOS_PRESUPUESTOS,
+        it: "registrar dos veces la misma respuesta devuelve yaEstaba sin escribir ni auditar",
+      },
+    },
+  },
+} as const satisfies Record<string, DeclaracionDeCasoDeUso>;

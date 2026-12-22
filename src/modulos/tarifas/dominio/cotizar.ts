@@ -46,7 +46,7 @@ export type CobroDeConcepto =
   "POR_ARMADO" | "POR_CANTIDAD_DE_ADULTOS" | "POR_PERSONA_ADULTA" | "POR_MENOR";
 /** Lo que marca un renglón de un concepto incluido (sin valor): del lado de la habitación o de los menores. */
 export type ClaveDeRenglon = ClaveDeOcupacion | "INCLUIDO" | "MENOR_INCLUIDO";
-/** La forma de cobro a la que corresponde cada clave de un precio (la base la copia en los disparadores de 0215). */
+/** La forma de cobro a la que corresponde cada clave de un precio (la base la copia en los disparadores de 0219). */
 export const COBRO_DE_LA_CLAVE: Readonly<Record<ClaveDeOcupacion, CobroDeConcepto>> = {
   ARMADO: "POR_ARMADO",
   ADULTOS: "POR_CANTIDAD_DE_ADULTOS",

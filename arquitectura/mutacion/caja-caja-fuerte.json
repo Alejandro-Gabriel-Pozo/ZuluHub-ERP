@@ -1,0 +1,7 @@
+{
+  "grupo": "caja-caja-fuerte",
+  "archivos": "src/modulos/caja/dominio/caja-fuerte.ts",
+  "minutos": 1,
+  "pruebas": "src/modulos/caja/dominio/caja-fuerte.test.ts",
+  "nivel": "DINERO_EXACTO"
+}

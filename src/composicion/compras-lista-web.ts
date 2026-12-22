@@ -99,6 +99,8 @@ export type FichaDeCompraParaLaPantalla = Readonly<{
   recepcionId: string;
   numero: number;
   proveedor: string | null;
+  /** Si el proveedor ya tiene CUIT: sin él, la primera factura lo pide. */
+  proveedorTieneCuit: boolean;
   fechaNegocio: string;
   estado: EstadoDeCompra;
   remito: Readonly<{ puntoDeVenta: number; numero: number; fecha: string }> | null;
@@ -216,6 +218,7 @@ export function fichaDeLaCompra(
       recepcionId: f.recepcionId,
       numero: f.numero,
       proveedor: f.proveedorNombre,
+      proveedorTieneCuit: f.proveedorTieneCuit,
       fechaNegocio: f.fechaNegocio,
       estado: f.estado,
       remito:

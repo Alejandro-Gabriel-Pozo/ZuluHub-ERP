@@ -1,6 +1,6 @@
--- 0215_revertir_conceptos_de_tarifa_y_precio_por_armado: quita los conceptos y el precio por armado; devuelve restricciones y funciones a como las dejaron 0191 y 0213. FRENA (55000) si hay algo cargado con lo
+-- 0219_revertir_conceptos_de_tarifa_y_precio_por_armado: quita los conceptos y el precio por armado; devuelve restricciones y funciones a como las dejaron 0191 y 0213. FRENA (55000) si hay algo cargado con lo
 -- nuevo (conceptos, precios o reglas por armado o por persona, o noches pactadas con esas claves): es precio del hotel y su historia, y no se descarta sin decisión del dueño.
--- Se corre en UNA sola transacción, con el dueño de la base:  BEGIN; \i migraciones/reversiones/0215_revertir_conceptos_de_tarifa_y_precio_por_armado.sql  COMMIT;
+-- Se corre en UNA sola transacción, con el dueño de la base:  BEGIN; \i migraciones/reversiones/0219_revertir_conceptos_de_tarifa_y_precio_por_armado.sql  COMMIT;
 DO $$
 DECLARE
   v_conceptos bigint;
@@ -12,7 +12,7 @@ BEGIN
     RAISE EXCEPTION 'la reversión necesita que el rol que la corre evada RLS (superusuario o BYPASSRLS)' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.concepto_de_tarifa') IS NULL THEN
-    RAISE EXCEPTION '0215 no está aplicada (concepto_de_tarifa no existe)' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0219 no está aplicada (concepto_de_tarifa no existe)' USING ERRCODE = '55000';
   END IF;
   SELECT count(*) INTO v_conceptos FROM public.concepto_de_tarifa;
   SELECT count(*) INTO v_valores FROM public.valor_de_tarifa WHERE armado_id IS NOT NULL OR clave_de_ocupacion IN ('ADULTO', 'ARMADO');
@@ -124,7 +124,7 @@ ALTER TABLE public.renglon_pactado ADD CONSTRAINT renglon_origen_ck CHECK (COALE
 DO $$
 BEGIN
   IF to_regclass('public.migracion') IS NOT NULL THEN
-    DELETE FROM public.migracion WHERE nombre = '0215_conceptos_de_tarifa_y_precio_por_armado.sql';
+    DELETE FROM public.migracion WHERE nombre = '0219_conceptos_de_tarifa_y_precio_por_armado.sql';
   END IF;
 END
 $$;

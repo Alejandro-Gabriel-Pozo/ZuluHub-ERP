@@ -1,11 +1,11 @@
--- 0215_conceptos_de_tarifa_y_precio_por_armado: cada tarifa dice QUÉ CONCEPTOS cobra y CÓMO se cobra cada uno (plan v2 de tarifas, PR 1; DEC-RES-067). Número PROVISORIO: el definitivo se asigna al mergear.
+-- 0219_conceptos_de_tarifa_y_precio_por_armado: cada tarifa dice QUÉ CONCEPTOS cobra y CÓMO se cobra cada uno (plan v2 de tarifas, PR 1; DEC-RES-067). EXIGE un rol que evada RLS (lo cumple el dueño de la base que usa `migrar.yml`); si no, frena sin aplicar nada.
 --
 -- NO es puramente aditiva: agrega una tabla y dos columnas NULAS, y REEMPLAZA restricciones y dos funciones de 0191 y 0213 por versiones que admiten más. Toda fila que hoy es válida lo sigue
 -- siendo y ninguna columna ni dato se borra. RELLENO: cada tarifa anterior recibe como conceptos BASE los productos que hoy tienen precio vigente (así cotiza igual que antes, DEC-RES-067).
 -- La carga queda a nombre de quien creó la tarifa (la migración no tiene persona); se reconoce porque `creado_en` es la hora de la migración. Una tarifa sin ningún precio vigente queda sin
 -- conceptos y por lo tanto SIN TARIFA hasta que se le carguen.
 --
--- Reglas (las de 0191): reversión en `migraciones/reversiones/0215_revertir_conceptos_de_tarifa_y_precio_por_armado.sql`, que FRENA (55000) si hay algo cargado con lo nuevo. Sin SECURITY DEFINER; `search_path`
+-- Reglas (las de 0191): reversión en `migraciones/reversiones/0219_revertir_conceptos_de_tarifa_y_precio_por_armado.sql`, que FRENA (55000) si hay algo cargado con lo nuevo. Sin SECURITY DEFINER; `search_path`
 -- fijo; nadie borra ni trunca; privilegios por columna; RLS activa y forzada; FK compuestas por empresa.
 --
 --  C1. Un concepto es un producto VENDIBLE dentro de una tarifa, con: `rol` BASE (obligatorio: sin su precio la noche no tiene tarifa) o ADICIONAL; `cobro` POR_ARMADO (un precio por tipo de
@@ -23,7 +23,7 @@ BEGIN
     RAISE EXCEPTION 'los conceptos de tarifa requieren 0175, 0191 y 0213 aplicadas antes (armados, tarifas y renglones pactados)' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.concepto_de_tarifa') IS NOT NULL THEN
-    RAISE EXCEPTION 'concepto_de_tarifa nace en 0215 y ya existe: hay que revisarla antes de migrar' USING ERRCODE = '55000';
+    RAISE EXCEPTION 'concepto_de_tarifa nace en 0219 y ya existe: hay que revisarla antes de migrar' USING ERRCODE = '55000';
   END IF;
 END
 $$;
