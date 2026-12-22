@@ -46,7 +46,7 @@ export const PERMISOS_DE_CAJA = {
   "devoluciones.registrar_sin_nota_de_credito": ["GERENTE"],
   // Ingreso de dinero a la caja sin ticket (PR-E1, brief de Diseño 08/12/2026): los mismos roles que cobrar un ticket. Anularlo exige `movimientos_caja.anular` (el operador, solo lo suyo).
   "ingresos_de_dinero.registrar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
-  // La caja fuerte (E1a, DEC-CAJ-128; SUPUESTO pendiente del OK del dueño): nacen cerrados en gerente y administrador, delegables. `traspasar` autoriza por sí solo la pata de caja.
+  // La caja fuerte (E1a, DEC-CAJ-128; dueño, 22/12/2026): nacen cerrados en gerente y administrador, delegables. `traspasar` autoriza por sí solo la pata de caja.
   "caja_fuerte.ver": ["GERENTE", "ADMINISTRADOR"],
   "caja_fuerte.traspasar": ["GERENTE", "ADMINISTRADOR"],
   "caja_fuerte.administrar": ["GERENTE", "ADMINISTRADOR"],

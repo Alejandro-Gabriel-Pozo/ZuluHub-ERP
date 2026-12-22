@@ -1,7 +1,7 @@
 import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 
-/** Los nombres de los tres permisos de la caja fuerte (E1a): DEC-CAJ-128, SUPUESTO pendiente de que el dueño apruebe los permisos y sus palabras. */
+/** Los nombres de los tres permisos de la caja fuerte (E1a): DEC-CAJ-128 (el dueño confirmó los permisos el 22/12/2026). */
 const FUENTE: FuenteDeTexto = { decision: "DEC-CAJ-128" };
 
 export const TEXTOS_DE_ACCIONES_DE_CAJA_FUERTE = {
