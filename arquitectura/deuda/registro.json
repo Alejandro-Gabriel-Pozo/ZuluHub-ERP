@@ -344,11 +344,7 @@
   },
   {
     "id": "campos-sin-dato--web",
-    "archivos": [
-      "apps/web/ui/componentes/CampoDeCodigo.test.tsx",
-      "apps/web/ui/plantillas/configuracion-fiscal/FormularioDePuntoDeVenta.cliente.tsx",
-      "apps/web/ui/plantillas/configuracion-fiscal/PasoGenerarPedido.cliente.tsx"
-    ],
+    "archivos": ["apps/web/ui/componentes/CampoDeCodigo.test.tsx"],
     "descripcion": "Campos de entrada de la web con dato=\"pendiente\" (pantallas y tests): todavía no pasan por el registro de datos (src/capacidades/datos/registro.ts). Se saldan por módulo ligando cada campo a su dato; la cuenta por archivo solo baja.",
     "tipo": "backlog",
     "responsable": "agente (a pedido del dueño)",

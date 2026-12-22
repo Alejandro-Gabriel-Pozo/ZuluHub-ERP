@@ -3,6 +3,7 @@ import {
   type ProblemaDelProcesador,
   type ProcesadorDeTrabajos,
 } from "../adaptadores/trabajos/procesador";
+import { POLITICA_POR_DEFECTO } from "../adaptadores/trabajos/reintentos";
 import { REGLAS_DE_EMPRESA } from "../capacidades/permisos/empresa";
 import {
   TRABAJO_RECONCILIAR,
@@ -217,6 +218,7 @@ export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabaj
               crearManejadorDeEnviarPedidoDePago({
                 // Sin la recepción de respuestas configurada no se envía (DEC-COM-199): armar el manejador lanza y el trabajo se reintenta.
                 dominioDeRespuestas: dominioDeRespuestas(),
+                maximoDeIntentos: POLITICA_POR_DEFECTO.maximoDeIntentos,
                 transacciones: conexiones.transaccionesDeApp(),
                 correo: conexiones.correo(),
                 // El almacén se arma la primera vez que un pedido lleva archivos (las variables `PEDERNAL_R2_*` se piden entonces).

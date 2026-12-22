@@ -347,5 +347,59 @@ describe.skipIf(base === null)(
       await pagina.getByText("Esta acción no está permitida").waitFor();
       expect(vigilante.tomar()).toEqual([]);
     });
+
+    it("«Anular» un pedido de pago cuyo correo no salió: se ofrece en el historial, pide el motivo y un DOBLE CLIC real es UNA anulación", async () => {
+      // El pedido y su correo fallido se siembran: la pantalla de pedirlo y el trabajo que lo manda se prueban aparte.
+      await conRol("GERENTE");
+      const c = dueno();
+      const pedidoId = randomUUID();
+      await c.query("begin");
+      try {
+        // Sin disparadores (como `conRol`): el alta real exige el contexto de la persona; por eso el número va puesto.
+        await c.query("set local session_replication_role = replica");
+        await c.query(
+          `insert into pedido_de_pago (id, numero, empresa_id, proveedor_id, destinatario, token_de_respuesta, total, clave_idempotencia, huella, registrado_por)
+           select $1, 1, empresa_id, proveedor_id, 'administracion@hotel.com', $3, 100, $4, $5, $6 from comprobante_de_proveedor where id = $2`,
+          [
+            pedidoId,
+            facturaId,
+            "a".repeat(32),
+            "recorrido-anular-pedido",
+            "b".repeat(64),
+            m.persona,
+          ],
+        );
+        await c.query(
+          "insert into pedido_de_pago_factura (empresa_id, pedido_id, numero, comprobante_id, importe_pedido) values ($1, $2, 1, $3, 100)",
+          [mundo.empresa, pedidoId, facturaId],
+        );
+        await c.query(
+          "insert into envio_de_pedido (empresa_id, pedido_id, intento, resultado, motivo) values ($1, $2, 1, 'FALLO_DEFINITIVO', 'El proveedor de correo no pudo enviarlo')",
+          [mundo.empresa, pedidoId],
+        );
+        await c.query("commit");
+      } catch (error) {
+        await c.query("rollback");
+        throw error;
+      }
+      await ir(pagina, `/compras/facturas/${facturaId}`);
+      await pagina.getByRole("button", { name: "Anular", exact: true }).click();
+      const hoja = pagina.getByRole("dialog");
+      await hoja.getByLabel("Motivo").fill("No salió el correo");
+      await sinViolacionesDeAxe();
+      await hoja.getByRole("button", { name: "Anular", exact: true }).dblclick();
+      await expect
+        .poll(() => pagina.getByRole("button", { name: "Anular", exact: true }).count(), {
+          timeout: 30_000,
+        })
+        .toBe(0);
+      expect(
+        await contar(
+          "select count(*) as n from pedido_de_pago where empresa_id = $1 and anula_a is not null",
+          [mundo.empresa],
+        ),
+      ).toBe(1);
+      expect(vigilante.tomar()).toEqual([]);
+    });
   },
 );

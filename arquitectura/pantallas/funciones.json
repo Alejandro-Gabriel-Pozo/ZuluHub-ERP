@@ -796,10 +796,8 @@
       "ruta": "web:/s/app/compras/proveedores/[id]"
     },
     "compras.anularPedidoDePago": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Pedido de pago a Administración (17/12/2026): el servidor y su guarda están hechos; la pantalla de pedir el pago, ver los pedidos y anular es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
-      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.anularRecepcionPendiente": {
       "estado": "CON_PANTALLA",
