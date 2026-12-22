@@ -48,7 +48,9 @@ describe("el trabajo del pedido de pago en la composición (DEC-COM-199)", () =>
     vi.stubEnv("PEDERNAL_DOMINIO_DE_RESPUESTAS", "");
     vi.stubEnv("PEDERNAL_RESEND_API_KEY", "");
     const manejador = manejadorCon();
-    expect(() => manejador({} as TrabajoTomado, AHORA)).toThrow("PEDERNAL_DOMINIO_DE_RESPUESTAS");
+    expect(() => manejador({} as TrabajoTomado, AHORA)).toThrow(
+      "el entorno del servidor no está bien configurado",
+    );
     expect(capturado.dependencias).toHaveLength(0);
   });
 
