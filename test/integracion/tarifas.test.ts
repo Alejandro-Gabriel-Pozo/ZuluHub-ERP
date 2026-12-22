@@ -972,7 +972,6 @@ describe.skipIf(base === null)("tarifas: casos de uso y consultas", () => {
         ),
       ).rejects.toMatchObject({ constraint: "concepto_persona_del_contexto" });
     });
-    });
   });
 
   describe("concurrencia con dos actores sobre la misma tarifa", () => {
