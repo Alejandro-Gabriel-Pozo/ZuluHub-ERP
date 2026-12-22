@@ -106,9 +106,11 @@ Las listas de pendientes `alcanzabilidad.json` (entradas `huerfana`), `paginas-s
 
 El detalle de los workflows y los controles está en `arquitectura/operaciones/ci.md` (incluye qué cae en cada nivel de mutación, los datos con lectores medidos, los reintentos y el aviso de la nocturna): leelo antes de tocar el CI o un archivo de datos que una prueba lee.
 
-- **[BLOQUEA: `planificar-ci-liviano.test.ts`] CI liviano RETIRADO.** Los PR van a `main`. La rama de integración y el CI liviano están RETIRADOS y no vuelven.
+- **[BLOQUEA: `planificar-ci-liviano.test.ts`, `evaluar-gate.test.ts`] CI liviano solo hacia la rama de integración (DEC-CI-013).** Un PR hacia `integracion/2026-12` corre lo estático, el guardián, la seguridad y las pruebas completas; la web solo si el cambio la toca; sin mutación, Estabilidad ni CodeQL.
+  El PR final de esa rama a `main` corre todo. Un PR de otra rama hacia `main` nunca es liviano. Previene: gastar todo el CI en cada PR que se acumula.
+- **[PROCESO] No se cambia la base de un PR.** El «Gate» verde del CI liviano queda en el commit y GitHub no vuelve a correr al cambiar la base. Si hubo que cambiarla, pasá el PR a borrador y volvé a marcarlo listo antes de mergear.
 - **[PROCESO; evidencia: `parar-la-linea.test.ts` comprueba que la nocturna exista y que esta guía la nombre] Parar la línea.** Si la nocturna de `main` (`ci.yml`, `schedule` 06:17 UTC: corre todo) está roja, no se mergea producto hasta que esté verde o explicada;
-  el orquestador la mira cada mañana. GitHub dispara ese `schedule` con demora: las corridas salieron entre las 14:35 y las
+  el orquestador la mira cada mañana, y también la de la rama de integración (`nocturna-de-integracion.yml`; con esa roja no se mergea hacia la rama ni el PR final). GitHub dispara ese `schedule` con demora: las corridas salieron entre las 14:35 y las
   18:09 UTC (media tarde), no a las 06:17; cuenta la más reciente que haya terminado. Un PR en borrador no entra en esta cuenta.
 - **[BLOQUEA: el Gate del CI] Borradores.** Un PR en borrador corre solo lo rápido y su Gate FALLA mientras sea borrador; al marcarlo «listo para revisión» corre todo. `compat-con-main` es check requerido de `main`.
 - **[BLOQUEA: `reintento-por-runner-caido.test.ts`] Reintentos.** Solo se reintenta, una vez, un fallo inequívoco de infraestructura (runner caído, red al preparar el job); nunca una falla de prueba.
