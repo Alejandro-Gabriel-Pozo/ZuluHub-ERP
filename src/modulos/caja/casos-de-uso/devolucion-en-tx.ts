@@ -3,6 +3,7 @@ import { importeAJson, importeATexto, type Importe } from "../../../primitivas/d
 import { sucursalId } from "../../../primitivas/identificadores/marca";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { esErrorDePersistencia, type ErrorDePersistencia } from "../../../puertos/transacciones";
 import { claveDeLinea, ORIGENES_DEVOLUBLES, type LineaDeDevolucion } from "../dominio/devolucion";
 import { MEDIOS_ADMITIDOS_POR_CATEGORIA } from "../dominio/movimiento-de-dinero";
 import type { ErrorAlEgresar } from "../egreso/contrato";
@@ -11,6 +12,45 @@ import { dejarConstancia } from "./comun";
 import { exigirOrigenSinVinculo } from "./cobranza-sin-vinculo";
 import type { MovimientoDeDineroNuevo } from "../persistencia/repositorio-de-movimientos-de-dinero";
 import type { TxDeCaja } from "./contrato";
+import { traducirErrores } from "./traducir";
+
+/**
+ * La restricción con que la base (0091 y 0114, `movimiento_de_dinero_validar_alta`) rechaza una devolución que no cabe en lo cobrado: la cerradura real (dos devoluciones a la vez que juntas
+ * pasan lo cobrado: entra una). No está en el mapa de `traducirErrores` porque ese mapa es el de las tablas de configuración de caja y su prueba exige que cada nombre exista en ellas.
+ */
+const TOPE_DE_LA_BASE = "devolucion_supera_lo_cobrado";
+
+/** Restricciones que forman parte del contrato de devolver (red de seguridad: antes decide el dominio y la base las repite). */
+const RESTRICCIONES_ADMITIDAS = [
+  "CLAVE_DE_IDEMPOTENCIA_INVALIDA",
+  "IMPORTE_INVALIDO",
+  "MOTIVO_INVALIDO",
+] as const;
+
+/** Las restricciones únicas con las que chocan dos pedidos con la misma clave a la vez: la del egreso y la del acto. Se pasan a `repetirSiOtroGano`. */
+export const UNICAS_DE_LA_DEVOLUCION = [
+  "movimiento_caja_clave_uk",
+  "movimiento_de_dinero_clave_uk",
+  "movimiento_de_dinero_movimiento_uk",
+] as const;
+
+/**
+ * El tope y las demás restricciones de la base saltan al escribir y salen como error de persistencia de la TRANSACCIÓN, no de la función que escribe: quien la abre (los casos de uso de Caja o
+ * el módulo que devuelve dentro de la suya) pasa el resultado por acá para que sea el error de negocio de siempre.
+ */
+export function traducirErroresDeDevolucion<T, E>(
+  resultado: Resultado<T, E | ErrorDePersistencia>,
+) {
+  if (
+    !resultado.ok &&
+    esErrorDePersistencia(resultado.error) &&
+    resultado.error.tipo === "Check" &&
+    resultado.error.restriccion === TOPE_DE_LA_BASE
+  ) {
+    return err("DEVOLUCION_SUPERA_LO_COBRADO" as const);
+  }
+  return traducirErrores(resultado, RESTRICCIONES_ADMITIDAS);
+}
 
 /** El origen que se devuelve hoy: la cobranza de un ticket de ventas (`ORIGENES_DEVOLUBLES` es la lista cerrada, igual que la de la base). */
 export const ORIGEN_DE_LA_COBRANZA = ORIGENES_DEVOLUBLES[0];
