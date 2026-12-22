@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { TAMANO_MAXIMO_DE_ARCHIVO_EN_BYTES } from "../../puertos/almacen-de-archivos";
 import { contenidoDeDescarga, crearAlmacenR2 } from "./almacen-r2";
 
 const configuracion = {
@@ -9,7 +10,7 @@ const configuracion = {
   secretAccessKey: "secreto-de-prueba-del-almacen",
 };
 const reloj = () => new Date("2026-12-16T12:00:00Z");
-type Llamada = { url: string; metodo: string; cabeceras: Record<string, string> };
+type Llamada = { url: string; metodo: string; cabeceras: Record<string, string>; cuerpo: unknown };
 
 function armar(respuestas: Array<Response | Error>) {
   const llamadas: Llamada[] = [];
@@ -18,6 +19,7 @@ function armar(respuestas: Array<Response | Error>) {
       url,
       metodo: String(init.method),
       cabeceras: init.headers as Record<string, string>,
+      cuerpo: init.body,
     });
     const r = respuestas.shift();
     if (r === undefined) throw new Error("sin respuesta programada");
@@ -207,5 +209,54 @@ describe("almacén R2", () => {
       definitivo: false,
     });
     expect(await l(new Error("red"))).toMatchObject({ tipo: "FALLO", definitivo: false });
+  });
+
+  const pdf = { clave: "archivos/e/p", tipoDeContenido: "application/pdf" };
+  const bytes = new TextEncoder().encode("%PDF-1");
+
+  it("guarda solo si la clave no existe, firmando el cuerpo y la condición", async () => {
+    const { almacen, llamadas } = armar([new Response(null, { status: 200 })]);
+    expect(await almacen.guardar({ ...pdf, bytes })).toEqual({ tipo: "GUARDADO", yaEstaba: false });
+    expect(llamadas).toHaveLength(1);
+    expect(llamadas[0]).toMatchObject({ metodo: "PUT", cuerpo: bytes });
+    expect(llamadas[0]!.url).toBe(
+      `https://${configuracion.cuentaId}.r2.cloudflarestorage.com/pedernal-archivos/archivos/e/p`,
+    );
+    expect(llamadas[0]!.cabeceras["if-none-match"]).toBe("*");
+    expect(llamadas[0]!.cabeceras["content-type"]).toBe("application/pdf");
+    expect(llamadas[0]!.cabeceras["x-amz-content-sha256"]).toBe(
+      createHash("sha256").update(bytes).digest("hex"),
+    );
+    expect(llamadas[0]!.cabeceras.authorization).toContain("content-type;host;if-none-match;");
+  });
+
+  it("clave ocupada: los mismos bytes son un reintento; otros, no se pisan", async () => {
+    const ocupada = () => new Response(null, { status: 412 });
+    const g = (lectura: Response | Error) =>
+      armar([ocupada(), lectura]).almacen.guardar({ ...pdf, bytes });
+    expect(await g(new Response("%PDF-1"))).toEqual({ tipo: "GUARDADO", yaEstaba: true });
+    expect(await g(new Response("%PDF-2"))).toEqual({ tipo: "OTRO_CONTENIDO" });
+    expect(await g(new Response("%PDF-10"))).toEqual({ tipo: "OTRO_CONTENIDO" });
+    expect(await g(new Response(null, { status: 404 }))).toMatchObject({
+      tipo: "FALLO",
+      definitivo: false,
+    });
+    expect(await g(new Error("red"))).toMatchObject({ tipo: "FALLO", definitivo: false });
+  });
+
+  it("no habla con el almacén ante un tipo o un tamaño no admitidos, y clasifica los fallos", async () => {
+    const { almacen, llamadas } = armar([]);
+    for (const pedido of [
+      { ...pdf, tipoDeContenido: "text/html", bytes },
+      { ...pdf, bytes: new Uint8Array(0) },
+      { ...pdf, bytes: new Uint8Array(TAMANO_MAXIMO_DE_ARCHIVO_EN_BYTES + 1) },
+    ]) {
+      expect(await almacen.guardar(pedido)).toMatchObject({ tipo: "FALLO", definitivo: true });
+    }
+    expect(llamadas).toHaveLength(0);
+    const g = (r: Response | Error) => armar([r]).almacen.guardar({ ...pdf, bytes });
+    expect(await g(new Response(null, { status: 409 }))).toMatchObject({ definitivo: false });
+    expect(await g(new Response(null, { status: 400 }))).toMatchObject({ definitivo: true });
+    expect(await g(new Error("red"))).toMatchObject({ tipo: "FALLO", definitivo: false });
   });
 });
