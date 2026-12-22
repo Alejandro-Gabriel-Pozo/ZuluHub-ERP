@@ -17,5 +17,7 @@ const conLargo =
     textoDeUnaLineaDesdeTexto(texto, { maximo, exigirUnaLetra: false });
 
 export const tituloDePresupuestoDesdeTexto = conLargo(TOPE_DE_CARACTERES_DEL_TITULO_DE_PRESUPUESTO);
-export const descripcionDeSeccionDesdeTexto = conLargo(TOPE_DE_CARACTERES_DE_LA_DESCRIPCION_DE_SECCION);
+export const descripcionDeSeccionDesdeTexto = conLargo(
+  TOPE_DE_CARACTERES_DE_LA_DESCRIPCION_DE_SECCION,
+);
 export const motivoDePresupuestoDesdeTexto = conLargo(TOPE_DE_CARACTERES_DEL_MOTIVO_DE_PRESUPUESTO);
