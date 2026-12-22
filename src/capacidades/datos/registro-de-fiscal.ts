@@ -256,4 +256,28 @@ export const DATOS_DE_FISCAL = {
     ponerPor: ["certificados.gestionar"],
     requiere: REQUIERE_ADMINISTRACION,
   },
+  "certificado-de-arca-pegado": {
+    ficha: "src/modulos/fiscal/dominio/certificado-carga.ts",
+    propositos: [
+      {
+        para: "Texto del certificado que entregó ARCA, pegado para cargarlo (no se sube archivo).",
+        fuente: "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md D-90 (4)",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/configuracion-fiscal/PasoCargarCertificado.cliente.tsx"],
+    ponerPor: ["certificados.gestionar"],
+    requiere: REQUIERE_ADMINISTRACION,
+  },
+  "pedido-de-certificado": {
+    ficha: "src/modulos/fiscal/dominio/certificado-pedido.ts",
+    propositos: [
+      {
+        para: "Pedido de certificado generado, que se muestra una sola vez para copiarlo y subirlo a ARCA; no se escribe.",
+        fuente: "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md D-90 (3)",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/configuracion-fiscal/PasoDelPedido.cliente.tsx"],
+    ponerPor: ["certificados.gestionar"],
+    requiere: REQUIERE_ADMINISTRACION,
+  },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;
