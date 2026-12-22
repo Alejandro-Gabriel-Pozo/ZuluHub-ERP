@@ -1,8 +1,10 @@
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDeCompras } from "../casos-de-uso/errores";
-import type { AutenticidadDeRespuesta } from "../dominio/autenticidad-de-respuesta";
 import { esUuid } from "../persistencia/filas";
-import type { EstadoDeRespuesta } from "../persistencia/repositorio-de-respuestas";
+import type {
+  EstadoDeRespuesta,
+  RespuestaGuardada,
+} from "../persistencia/repositorio-de-respuestas";
 import { type Lector } from "./comun";
 
 /**
@@ -16,7 +18,7 @@ export type RespuestaDeLista = Readonly<{
   estado: EstadoDeRespuesta;
   remitente: string;
   /** Si pasó la verificación del correo (DEC-COM-206): solo una etiqueta; sin dato es `DESCONOCIDA`, nunca confiable. */
-  autenticidad: AutenticidadDeRespuesta;
+  autenticidad: RespuestaGuardada["autenticidad"];
   asunto: string | null;
   cuerpo: string | null;
   recibidaEn: string;

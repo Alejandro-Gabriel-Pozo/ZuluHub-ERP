@@ -1,15 +1,26 @@
-import type { RespuestaParaLaPantalla } from "../../../../../../src/composicion/respuestas-de-pedidos-web";
 import { fechaYHoraParaMostrar } from "../../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import type { TextosDeRespuestas } from "./textos-de-respuestas";
 import estilos from "../Compras.module.css";
 
+/** Lo que la pantalla muestra de una respuesta (lo que entrega el servidor: `respuestas-de-pedidos-web.ts`). */
+export type RespuestaParaMostrar = Readonly<{
+  id: string;
+  pedido: string | null;
+  sinAsignar: boolean;
+  autenticidad: "CONFIABLE" | "DUDOSA" | "DESCONOCIDA";
+  remitente: string;
+  asunto: string | null;
+  cuerpo: string | null;
+  recibidaEn: string;
+}>;
+
 export type PropsDePantallaDeRespuestas = Readonly<{
-  respuestas: readonly RespuestaParaLaPantalla[];
+  respuestas: readonly RespuestaParaMostrar[];
   textos: TextosDeRespuestas;
 }>;
 
 /** Las marcas de una respuesta: «Sin asignar» si no la mandó el destinatario del pedido, y su autenticidad cuando no es confiable (DEC-COM-206: sin dato nunca es confiable). */
-const marcasDe = (r: RespuestaParaLaPantalla, textos: TextosDeRespuestas): readonly string[] => [
+const marcasDe = (r: RespuestaParaMostrar, textos: TextosDeRespuestas): readonly string[] => [
   ...(r.sinAsignar ? [textos.sinAsignar] : []),
   ...(r.autenticidad === "DUDOSA" ? [textos.dudosa] : []),
   ...(r.autenticidad === "DESCONOCIDA" ? [textos.desconocida] : []),
