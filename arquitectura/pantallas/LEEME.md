@@ -1,6 +1,6 @@
 # Textos y pantallas declarados
 
-Movido literal desde CLAUDE.md el 22/12/2026. Por ahora el texto también sigue en CLAUDE.md, que es el que manda.
+Movido literal desde CLAUDE.md el 22/12/2026. Es el detalle de las reglas que CLAUDE.md resume y al que remite.
 
 - **Lo que el dueño no aprobó lleva su fuente, y todo texto y toda pantalla están declarados.** Todo texto que ve el cliente se declara en
   `src/capacidades/vocabulario/catalogo-*.ts` con `usos` (qué función o dato lo consume) y `fuente` (un `DEC-` aceptado, o `HEREDADO` solo para la
