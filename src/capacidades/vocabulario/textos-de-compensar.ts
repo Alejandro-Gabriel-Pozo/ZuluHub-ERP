@@ -1,10 +1,10 @@
 import type { FuenteDeTexto, UsoDeTexto } from "./uso-y-fuente-de-texto";
 
 /**
- * Los textos de la pantalla «Compensar cuentas» (prefijo `cuenta_corriente.compensar.`, D): el orquestador los aceptó por la delegación de la fila 173 con la fuente de la compensación (`DEC-CCL-023`).
+ * Los textos de la pantalla «Compensar cuentas» (prefijo `cuenta_corriente.compensar.`, D): el orquestador los aceptó por la delegación de la fila 173 (`DEC-CCL-024`).
  * Lo demás de la pantalla reutiliza claves que ya existían (movimiento, pendiente, vencida, motivo, anular, anulado, importe, ver la cuenta, Salón y Mostrador).
  */
-const FUENTE: FuenteDeTexto = { decision: "DEC-CCL-023" };
+const FUENTE: FuenteDeTexto = { decision: "DEC-CCL-024" };
 const DE: UsoDeTexto = {
   como: "FUNCION",
   archivo: "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",

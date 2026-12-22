@@ -1213,7 +1213,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CCL-023"
+      "decision": "DEC-CCL-024"
     }
   },
   "cuenta_corriente.compensar.nos_debe": {
@@ -1226,7 +1226,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CCL-023"
+      "decision": "DEC-CCL-024"
     }
   },
   "cuenta_corriente.compensar.le_debemos": {
@@ -1239,7 +1239,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CCL-023"
+      "decision": "DEC-CCL-024"
     }
   },
   "cuenta_corriente.compensar.importe": {
@@ -1252,7 +1252,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CCL-023"
+      "decision": "DEC-CCL-024"
     }
   },
   "cuenta_corriente.compensar.referencia": {
@@ -1265,7 +1265,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CCL-023"
+      "decision": "DEC-CCL-024"
     }
   },
   "cuenta_corriente.compensar.compensar": {
@@ -1278,7 +1278,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CCL-023"
+      "decision": "DEC-CCL-024"
     }
   },
   "cuenta_corriente.compensar.lados_desiguales": {
@@ -1291,7 +1291,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CCL-023"
+      "decision": "DEC-CCL-024"
     }
   },
   "cuenta_corriente.compensar.hechas": {
@@ -1304,7 +1304,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CCL-023"
+      "decision": "DEC-CCL-024"
     }
   }
 }

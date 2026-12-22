@@ -21,12 +21,12 @@ describe("ficha de la pantalla «Compensar cuentas»", () => {
     }
   });
 
-  it("cada texto propio está en el catálogo con usos y fuente (DEC-CCL-023), y los reutilizados existen", () => {
+  it("cada texto propio está en el catálogo con usos y fuente (DEC-CCL-024), y los reutilizados existen", () => {
     expect(Object.keys(FICHA_DE_COMPENSAR.textos)).toContain(FICHA_DE_COMPENSAR.titulo);
     for (const [clave, t] of Object.entries(FICHA_DE_COMPENSAR.textos)) {
       expect(Object.keys(CATALOGO_DE_TEXTOS), clave).toContain(clave);
       expect(t.usos.length).toBeGreaterThan(0);
-      expect(t.fuente.donde).toMatch(/DEC-CCL-023/);
+      expect(t.fuente.donde).toMatch(/DEC-CCL-024/);
     }
     for (const clave of FICHA_DE_COMPENSAR.reutilizados) {
       expect(Object.keys(CATALOGO_DE_TEXTOS), clave).toContain(clave);

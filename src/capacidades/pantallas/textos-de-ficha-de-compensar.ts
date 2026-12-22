@@ -3,12 +3,12 @@ import type { FuenteDeTexto, TextoDeFicha } from "./textos-de-ficha-de-cobrar-a-
 
 /**
  * Los textos de «Compensar cuentas» (D) en la ficha de la pantalla: cada uno con su uso y su fuente. El orquestador los aceptó por la delegación del dueño de la fila 173 (inventario de textos de la pantalla),
- * con la fuente de la compensación (`DEC-CCL-023`, el dueño confirmó la compensación el 18/12/2026 y que se anula entera el 19/12/2026).
+ * y quedan asentados en `DEC-CCL-024` (la compensación en sí es `DEC-CCL-023`).
  */
 const FUENTE: FuenteDeTexto = {
   decidio:
     "el orquestador, 19/12/2026, por la delegación del dueño de la fila 173 (inventario de textos de «Compensar cuentas»: título, los dos lados, importe, referencia, compensar, aviso de lados desiguales y compensaciones hechas)",
-  donde: "arquitectura/decisiones/registro/DEC-CCL-023.json",
+  donde: "arquitectura/decisiones/registro/DEC-CCL-024.json",
 };
 const MODELO = "textos-de-compensar.ts";
 

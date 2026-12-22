@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-024",
+  "fecha": "2026-12-22",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "La pantalla «Compensar cuentas» suma ocho rótulos: título, los dos lados, importe, referencia, compensar, aviso de lados desiguales y compensaciones hechas; «Anular» se reutiliza.",
+  "que_cambia": "Son rótulos de la pantalla de compensar; no cambian dinero, permisos ni fiscal (la compensación y sus permisos los fija DEC-CCL-023).",
+  "donde": "src/capacidades/vocabulario/textos-de-compensar.ts; fila 173 (orquestador, 19/12/2026, al aceptar el plan del tramo D: inventario de textos de «Compensar cuentas»)"
+}
