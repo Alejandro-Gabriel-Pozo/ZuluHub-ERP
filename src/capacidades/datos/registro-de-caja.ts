@@ -1,3 +1,4 @@
+import { DATOS_DE_CAJA_FUERTE } from "./datos-de-la-caja-fuerte";
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
@@ -79,6 +80,7 @@ const SALIDA_PROPOSITO = (para: string): Proposito => ({
 });
 
 export const DATOS_DE_CAJA = {
+  ...DATOS_DE_CAJA_FUERTE,
   "nombre-de-medio-de-pago": {
     // SUPUESTO (DEC-0342): la ficha es el dominio de caja, que ya tiene el largo y el conjunto permitido del nombre del medio; no se movió a `primitivas/`
     // (cambio mayor que el de este tramo). Revertirlo es mover `nombreDeMedioValido` a una primitiva y apuntar esta ruta a ella.
