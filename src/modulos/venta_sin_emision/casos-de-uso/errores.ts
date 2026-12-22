@@ -83,8 +83,6 @@ export type ErrorDeVentaSinEmision =
   | "COBRO_DE_CUENTA_CORRIENTE"
   /** 0216: la plata del cobro ya se devolvió entera. */
   | "COBRO_DEVUELTO"
-  /** 0216: lo vinculado superaría el total del comprobante. */
-  | "COBRO_EXCEDE_EL_TOTAL"
   | "COBRO_EXCEDIDO"
   | "COMPROBANTE_NO_VIGENTE"
   | "VINCULO_NO_ENCONTRADO"

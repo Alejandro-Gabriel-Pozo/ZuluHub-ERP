@@ -147,7 +147,6 @@ export const ERRORES_DE_VENTA_SIN_EMISION_POR_RESTRICCION: Readonly<Record<strin
   vcvc_cobro_anulado: "COBRO_ANULADO",
   vcvc_cobro_de_cuenta_corriente: "COBRO_DE_CUENTA_CORRIENTE",
   vcvc_cobro_devuelto: "COBRO_DEVUELTO",
-  vcvc_importe_excede_el_total: "COBRO_EXCEDE_EL_TOTAL",
   vcvc_importe_excede_el_cobro: "COBRO_EXCEDIDO",
   vcvc_desvinculado_por: "NO_TRADUCIDA",
   vcvc_desvinculado_inmutable: "NO_TRADUCIDA",

@@ -2,17 +2,16 @@
 --   A) Si su ingreso de dinero tiene un asiento vigente en el libro de saldos (cobranza a cuenta o seña), NO se vincula (dueño, 22/12/2026, «4. A»).
 --   B) Si su origen (ingreso o cobranza de ticket) tiene devoluciones, se vincula SOLO el saldo no devuelto: cobrado − devuelto (dueño, 22/12/2026, «6. B»). Devuelto entero: no se vincula.
 --      El saldo es por ORIGEN (se puede devolver por otro medio) y sale de `movimiento_de_dinero_devolvible_de_origen` (0114), la misma regla que usa Caja: las devoluciones ANULADAS no restan.
---   C) Lo vinculado a un comprobante no supera su total.
---   D) CORRIGE 0157: un cobro de una sesión de caja CERRADA no se podía vincular (se rechazaba como «de otra sucursal»).
+--   C) CORRIGE 0157: un cobro de una sesión de caja CERRADA no se podía vincular (se rechazaba como «de otra sucursal»).
 -- Caja ya impide el camino inverso (no devuelve lo vinculado; DEC-CVC-029): para devolver hay que desvincular.
 --
--- CONCURRENCIA. El disparador bloquea en este orden: comprobante FOR UPDATE → sesión de caja del cobro FOR SHARE → `pg_advisory_xact_lock` del ORIGEN.
---   * Dos vínculos al mismo comprobante se turnan en el FOR UPDATE; dos al mismo origen, en el advisory (valen también fuera de la aplicación, en READ COMMITTED).
+-- CONCURRENCIA. El disparador bloquea en este orden: comprobante FOR SHARE → sesión de caja del cobro FOR SHARE → `pg_advisory_xact_lock` del ORIGEN.
+--   * Dos vínculos al mismo origen se turnan en el advisory (vale también fuera de la aplicación, en READ COMMITTED).
 --   * Contra una devolución o una anulación de Caja: ellas toman FOR UPDATE las sesiones abiertas o en conteo de los cobros del origen. Una sesión CERRADA no la bloquea Caja: ahí lo impide el
 --     aislamiento SERIALIZABLE con el que la aplicación corre los dos lados (una de las dos transacciones falla y se reintenta). No se puede tomar FOR UPDATE del cobro: nadie tiene UPDATE sobre `cobro`.
 --
 -- Qué hace: crea `ventas_cargadas_disponible_del_cobro` (la regla, UNA vez: la usan el disparador y la lista de cobros para vincular) y REEMPLAZA la función del disparador `vcvc_validar` de 0157. No toca
--- tablas ni datos. Los vínculos que YA existen no se revisan. Las dos sumas excluyen al propio cobro: el disparador corre antes del ON CONFLICT y repetir un vínculo no puede contarse dos veces.
+-- tablas ni datos. Los vínculos que YA existen no se revisan. La suma excluye al propio cobro: el disparador corre antes del ON CONFLICT y repetir un vínculo no puede contarse dos veces.
 -- Reversión: `migraciones/reversiones/0216_revertir_vinculo_de_cobros_sin_doble_aplicacion.sql` (vuelve a la función de 0157; no borra datos).
 -- DEPENDE de 0091 y 0114 (devoluciones), 0092 (libro de saldos) y 0157.
 
@@ -61,10 +60,9 @@ DECLARE
   v_sucursal uuid;
   v_origen record;
   v_disponible numeric;
-  v_ya_vinculado numeric;
 BEGIN
-  SELECT c.estado, c.sucursal_id, c.total INTO v_comprobante FROM public.comprobante_de_venta_cargado c
-    WHERE c.id = NEW.comprobante_id AND c.empresa_id = NEW.empresa_id FOR UPDATE;  -- 0216: dos vínculos al mismo comprobante se turnan para sumar
+  SELECT c.estado, c.sucursal_id INTO v_comprobante FROM public.comprobante_de_venta_cargado c
+    WHERE c.id = NEW.comprobante_id AND c.empresa_id = NEW.empresa_id FOR SHARE;
   IF NOT FOUND OR v_comprobante.estado <> 'REGISTRADO' THEN
     RAISE EXCEPTION 'solo un comprobante registrado se vincula a cobros' USING ERRCODE = '23514', CONSTRAINT = 'vcvc_comprobante_no_vigente';
   END IF;
@@ -102,11 +100,6 @@ BEGIN
   END IF;
   IF NEW.importe_cubierto > v_disponible THEN
     RAISE EXCEPTION 'el vínculo no puede cubrir más que lo no devuelto' USING ERRCODE = '23514', CONSTRAINT = 'vcvc_importe_excede_el_cobro';
-  END IF;
-  SELECT coalesce(sum(v.importe_cubierto), 0) INTO v_ya_vinculado FROM public.vinculo_de_cobro_de_venta_cargada v
-    WHERE v.empresa_id = NEW.empresa_id AND v.comprobante_id = NEW.comprobante_id AND v.vigente AND v.cobro_id <> NEW.cobro_id;
-  IF v_ya_vinculado + NEW.importe_cubierto > v_comprobante.total THEN
-    RAISE EXCEPTION 'lo vinculado no puede superar el total del comprobante' USING ERRCODE = '23514', CONSTRAINT = 'vcvc_importe_excede_el_total';
   END IF;
   RETURN NEW;
 END
