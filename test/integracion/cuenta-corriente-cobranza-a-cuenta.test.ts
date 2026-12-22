@@ -1,12 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { crearCajaParaCuentaCorriente } from "../../src/composicion/caja-para-cuenta-corriente";
 import { crearCobranzaACuenta } from "../../src/composicion/cobranza-a-cuenta";
+import {
+  cobrarAlClienteEnTx,
+  type TxDeCobranzaACuenta,
+} from "../../src/modulos/cuenta_corriente/publico";
 import { registrarAsientoEnTx } from "../../src/modulos/saldos_de_partes/publico";
 import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
 import { ARS } from "../../src/primitivas/dinero/moneda";
 import { fechaCivilDesdeTexto } from "../../src/primitivas/tiempo/fecha-civil";
 import type { TxDeApp } from "../../src/composicion/conexiones";
 import type { Transacciones } from "../../src/puertos/transacciones";
+import type { ContextoOperativo } from "../../src/contexto/contexto";
+import type { ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
 import { HUELLA, claveNueva } from "./caja-apoyo";
 import { cuitUnico, sufijoUnico } from "./unicos";
 import {
@@ -516,6 +523,99 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
     ).toEqual({
       ok: false,
       error: "SIN_SESION_ABIERTA",
+    });
+    expect(await foto(e)).toBe(antes);
+  });
+
+  /** La pieza usada como la usará otro módulo (reservas): dentro de SU transacción, con lo suyo antes o después. */
+  const enMiTransaccion = async (
+    clienteId: string,
+    monto: string,
+    o: Partial<{
+      contexto: ContextoOperativo;
+      reglas: ReglasDeEmpresa;
+      despues: () => void;
+    }> = {},
+  ) => {
+    const contexto = o.contexto ?? e.gerente;
+    const caja = cajas.get(e.empresa) ?? (await m.cajaAbierta(e, { fondo: "0.00" }));
+    cajas.set(e.empresa, caja);
+    const transacciones = m.entorno as unknown as Transacciones<TxDeApp & TxDeCobranzaACuenta>;
+    return transacciones.ejecutar({ contexto }, async (tx) => {
+      if (contexto.personaId === null) throw new Error("el escenario no trae persona");
+      const cobrado = await cobrarAlClienteEnTx(
+        {
+          reglas: o.reglas ?? REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+          caja: crearCajaParaCuentaCorriente<typeof tx>(),
+        },
+        tx,
+        contexto,
+        contexto.personaId,
+        {
+          claveDeIdempotencia: nuevaClave(),
+          clienteId,
+          cajaId: caja.cajaId,
+          cobros: [
+            {
+              medioDePagoId: caja.medios.EFECTIVO as string,
+              cuentaDeCobroId: null,
+              importe: pesos(monto),
+            },
+          ],
+        },
+      );
+      o.despues?.();
+      return cobrado;
+    });
+  };
+  const constancias = () =>
+    m.contar(
+      "select count(*) as n from auditoria_empresa where empresa_id = $1 and accion = 'COBRANZA_A_CUENTA_REGISTRADA'",
+      [e.empresa],
+    );
+
+  it("PIEZA EN OTRA TRANSACCIÓN, ATOMICIDAD: si quien llama falla después de cobrar, no queda ingreso, asiento, imputación ni constancia", async () => {
+    const c = await cliente();
+    const cargo = await deuda(c);
+    const bien = await enMiTransaccion(c, "300.00");
+    expect(bien.ok, JSON.stringify(bien)).toBe(true);
+    expect(await pendiente(cargo)).toBe("700.00");
+    const antes = await foto(e);
+    const constanciasAntes = await constancias();
+    const roto = await enMiTransaccion(c, "900.00", {
+      despues: () => {
+        throw new Error("falla de quien llama");
+      },
+    }).then(
+      (r) => r.ok,
+      () => false,
+    );
+    expect(roto).toBe(false);
+    expect(await foto(e)).toBe(antes);
+    expect(await constancias()).toBe(constanciasAntes);
+    expect(await pendiente(cargo)).toBe("700.00");
+  });
+
+  it("PIEZA EN OTRA TRANSACCIÓN, PERMISO Y AISLAMIENTO: sin la acción de Caja o con un cliente de otra empresa no escribe nada", async () => {
+    const c = await cliente();
+    const deOtra = await cliente(otra);
+    const sinCaja: ReglasDeEmpresa = {
+      ...REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+      catalogo: {
+        ...REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE.catalogo,
+        caja: {
+          ...REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE.catalogo.caja,
+          estado: "en_desarrollo",
+        },
+      },
+    };
+    await enMiTransaccion(c, "1.00");
+    const antes = await foto(e);
+    const sinPermiso = await enMiTransaccion(c, "100.00", { reglas: sinCaja });
+    expect(sinPermiso.ok).toBe(false);
+    expect(await enMiTransaccion(deOtra, "100.00")).toEqual({
+      ok: false,
+      error: "CLIENTE_NO_ENCONTRADO",
     });
     expect(await foto(e)).toBe(antes);
   });
