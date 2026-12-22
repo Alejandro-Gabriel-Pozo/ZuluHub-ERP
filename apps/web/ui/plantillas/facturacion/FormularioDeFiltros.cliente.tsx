@@ -35,7 +35,7 @@ export function FormularioDeFiltros({ filtros }: PropsDeFormularioDeFiltros) {
     >
       <div className={estilos["buscar"]}>
         <Campo
-          dato="pendiente"
+          dato="busqueda-de-comprobantes"
           etiqueta={textos.buscar}
           nombre="texto"
           tipo="search"
@@ -48,7 +48,7 @@ export function FormularioDeFiltros({ filtros }: PropsDeFormularioDeFiltros) {
         <summary className={estilos["resumen"]}>{textos.filtros}</summary>
         <div className={estilos["campos"]}>
           <Selector
-            dato="pendiente"
+            dato="periodo-del-listado-de-comprobantes"
             etiqueta={textos.periodo}
             nombre="periodo"
             valor={periodo}
@@ -74,7 +74,7 @@ export function FormularioDeFiltros({ filtros }: PropsDeFormularioDeFiltros) {
             />
           </div>
           <Selector
-            dato="pendiente"
+            dato="estado-del-listado-de-comprobantes"
             etiqueta={textos.estado}
             nombre="estado"
             valor={estado}
@@ -83,7 +83,7 @@ export function FormularioDeFiltros({ filtros }: PropsDeFormularioDeFiltros) {
             opciones={filtros.estados}
           />
           <Selector
-            dato="pendiente"
+            dato="letra-del-listado-de-comprobantes"
             etiqueta={textos.letra}
             nombre="letra"
             valor={letra}
@@ -93,7 +93,7 @@ export function FormularioDeFiltros({ filtros }: PropsDeFormularioDeFiltros) {
           />
           {filtros.puntosDeVenta.length === 0 ? null : (
             <Selector
-              dato="pendiente"
+              dato="punto-de-venta-del-listado-de-comprobantes"
               etiqueta={textos.puntoDeVenta}
               nombre="puntoDeVenta"
               valor={puntoDeVenta}

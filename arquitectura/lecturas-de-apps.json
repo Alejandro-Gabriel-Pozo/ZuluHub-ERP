@@ -138,6 +138,12 @@
     "apps/web/app/s/app/(operacion)/ventas-cargadas/cargar/page.tsx",
     "apps/web/ui/plantillas/ventas-cargadas/*"
   ],
+  "test/web/ficha-de-caja-fuerte.test.ts": [
+    "apps/web/app/s/app/(operacion)/caja/caja-fuerte/page.tsx",
+    "apps/web/app/s/app/acciones-de-caja-fuerte.ts",
+    "apps/web/servidor/caja-fuerte.ts",
+    "apps/web/ui/plantillas/caja/*"
+  ],
   "test/web/ficha-de-salida-de-dinero.test.ts": [
     "apps/web/app/s/app/(operacion)/caja/salida-de-dinero/page.tsx",
     "apps/web/app/s/app/acciones-de-sesion-de-caja.ts",
@@ -310,11 +316,31 @@
     "apps/web/servidor/acciones-de-la-ficha-del-proveedor.ts",
     "apps/web/ui/plantillas/compras/proveedor/*"
   ],
+  "test/web/ficha-de-destinatario-de-pedidos.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/pedidos-de-pago/destinatario/**",
+    "apps/web/app/s/app/acciones-de-destinatario-de-pedidos.ts",
+    "apps/web/servidor/destinatario-de-pedidos.ts",
+    "apps/web/ui/plantillas/compras/pedidos-de-pago/*"
+  ],
+  "test/web/ficha-de-factura-de-la-compra.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/**",
+    "apps/web/app/s/app/acciones-de-factura-de-la-compra.ts",
+    "apps/web/servidor/factura-de-la-compra.ts",
+    "apps/web/ui/plantillas/compras/factura-de-la-compra/*",
+    "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
+  ],
   "test/web/ficha-de-devoluciones.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/devoluciones/**",
     "apps/web/app/s/app/acciones-de-devoluciones-al-proveedor.ts",
     "apps/web/servidor/devoluciones-al-proveedor.ts",
     "apps/web/ui/plantillas/compras/devoluciones/*",
+    "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
+  ],
+  "test/web/ficha-de-respuestas-de-pedidos.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/pedidos-de-pago/**",
+    "apps/web/servidor/respuestas-de-pedidos.ts",
+    "apps/web/ui/navegacion/menu*",
+    "apps/web/ui/plantillas/compras/pedidos-de-pago/*",
     "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
   ],
   "test/web/ficha-de-recepciones.test.ts": [

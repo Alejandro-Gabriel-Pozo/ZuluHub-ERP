@@ -1,3 +1,5 @@
+import { TEXTOS_DE_CAJA_FUERTE } from "./textos-de-caja-fuerte";
+
 /**
  * Los textos del módulo `caja` (prefijo `caja.`). Nace vacío (E0-T4): cada etapa que construye el módulo suma acá los suyos, cada uno con su
  * fuente verificable, sin tocar `catalogo.ts` (que ya lo incluye). Existe aparte para que E2, E3 y E4 no editen el mismo archivo.
@@ -99,6 +101,7 @@ export const TEXTOS_DE_CAJA = {
     fuente: { decision: "DEC-VEN-112" },
   },
   // DEC-CAJ-100 / DEC-CAJ-103 (aprobado por el dueño el 05/12/2026, «mensaje por motivo corregible»): una salida en efectivo, o una devolución en efectivo, que dejaría la caja por debajo de cero.
+  ...TEXTOS_DE_CAJA_FUERTE,
   "caja.error.sin_efectivo_suficiente": {
     porDefecto: "No hay efectivo suficiente en la caja para esta salida.",
     usos: [

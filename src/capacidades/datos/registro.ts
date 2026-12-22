@@ -10,6 +10,7 @@ import { DATOS_DE_COMPRAS } from "./registro-de-compras";
 import { DATOS_DE_COMPRAS_CUENTA } from "./registro-de-compras-cuenta";
 import { DATOS_DE_COMPRAS_SALDOS } from "./registro-de-compras-saldos";
 import { DATOS_DE_COMPRAS_DEVOLUCIONES } from "./registro-de-compras-devoluciones";
+import { DATOS_DE_COMPRAS_PEDIDOS_DE_PAGO } from "./registro-de-compras-pedidos-de-pago";
 import { DATOS_DE_COMPRAS_FACTURA_Y_PAGO } from "./registro-de-compras-factura-y-pago";
 import { DATOS_DE_COMPRAS_MOTIVO } from "./registro-de-compras-motivo";
 import { DATOS_DE_COMPRAS_GASTO_POR_RUBRO } from "./registro-de-compras-gasto-por-rubro";
@@ -82,6 +83,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   "compras-cuenta": DATOS_DE_COMPRAS_CUENTA,
   "compras-saldos": DATOS_DE_COMPRAS_SALDOS,
   "compras-devoluciones": DATOS_DE_COMPRAS_DEVOLUCIONES,
+  "compras-pedidos-de-pago": DATOS_DE_COMPRAS_PEDIDOS_DE_PAGO,
   "compras-factura-y-pago": DATOS_DE_COMPRAS_FACTURA_Y_PAGO,
   "compras-motivo": DATOS_DE_COMPRAS_MOTIVO,
   "compras-libro-iva": DATOS_DE_COMPRAS_LIBRO_IVA,
@@ -128,6 +130,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_COMPRAS_CUENTA,
   ...DATOS_DE_COMPRAS_SALDOS,
   ...DATOS_DE_COMPRAS_DEVOLUCIONES,
+  ...DATOS_DE_COMPRAS_PEDIDOS_DE_PAGO,
   ...DATOS_DE_COMPRAS_FACTURA_Y_PAGO,
   ...DATOS_DE_COMPRAS_MOTIVO,
   ...DATOS_DE_COMPRAS_LIBRO_IVA,

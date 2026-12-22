@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-115",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Los precios de un presupuesto salen de la carta/POS y de las tarifas de alojamiento; el renglón guarda de dónde salió y la foto del precio.",
+  "que_cambia": "Se puede traer un producto de la carta o cotizar una estadía; el precio copiado no cambia solo.",
+  "donde": "Dueño a Padre, 22/12/2026: «carta/pos y tarifa...»; migraciones/0218_presupuestos.sql"
+}

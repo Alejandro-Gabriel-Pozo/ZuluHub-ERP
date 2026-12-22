@@ -5,6 +5,7 @@ import { leerCantidadPositiva, textoDeCantidad } from "./decimal";
 import { esFechaCivil } from "./factura";
 import { huellaDeComando } from "./huella";
 import { esUuid } from "./identificadores";
+import { NIVELES_ESTANDAR_DE_COMPRA, type NivelDeCompra } from "./niveles";
 import { MAXIMO_DE_RENGLONES_DE_UNA_COMPRA } from "./registrar-compra";
 
 /**
@@ -16,6 +17,13 @@ import { MAXIMO_DE_RENGLONES_DE_UNA_COMPRA } from "./registrar-compra";
 export const LARGO_MAXIMO_DEL_REMITO_DE_DEVOLUCION = 40;
 
 export type RemitoDeDevolucion = Readonly<{ numero: string; fecha: string }>;
+
+/**
+ * Sin recepción separada (N1 y N2) se devuelve DE UNA COMPRA: cada línea dice de qué renglón comprado viene, y así la base impide devolver más de lo comprado. En tres vías el origen sigue siendo opcional.
+ * Dueño 22/12/2026 (DEC-COM-211).
+ */
+export const compraObligatoriaAlDevolver = (nivel: NivelDeCompra): boolean =>
+  NIVELES_ESTANDAR_DE_COMPRA.includes(nivel);
 
 /** La línea devuelta: el producto, la cantidad y, si se sabe de qué recepción vino, esa línea recibida (las dos juntas o ninguna). */
 export type LineaDeDevolucion = Readonly<{

@@ -32,6 +32,7 @@ const ficha = (cambios: Record<string, unknown> = {}): FichaDeCompraParaLaPantal
   recepcionId: ID,
   numero: 5,
   proveedor: "Carnes del Sur",
+  proveedorTieneCuit: true,
   fechaNegocio: "2026-10-31",
   estado: "RECIBIDA_Y_FACTURADA",
   remito: null,
@@ -60,6 +61,7 @@ const PUEDE = {
   anularPago: true,
   verNotas: false,
   cambiarElComprobante: false,
+  cargarFactura: false,
 };
 
 describe("el pago de la factura en la ficha de la compra", () => {

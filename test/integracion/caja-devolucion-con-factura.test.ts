@@ -6,9 +6,11 @@ import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { armarCaja, crearEntornoDeCaja } from "./caja-configuracion-apoyo";
 import { cobrarComoVentas, entradaDeCobro, importe } from "./caja-cobrar-apoyo";
 import { claveNueva, pesos } from "./caja-operacion-apoyo";
+import { conteoDe } from "./caja-cierre-del-dia-apoyo";
 import { armarApoyoDeFactura, valorDe, type MundoConFactura } from "./caja-con-factura-apoyo";
 import {
   armarCasosDeVentaSinEmision,
+  armarConsultasDeVentaSinEmision,
   crearEntornoDeVentaSinEmision,
 } from "./venta-sin-emision-casos-apoyo";
 
@@ -22,6 +24,7 @@ const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 120_000 });
 
 const BLOQUEADA = { ok: false, error: "COBRO_CON_FACTURA_VINCULADA" };
+const DEVUELTO = { ok: false, error: "COBRO_DEVUELTO" };
 const esperar = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 describe.skipIf(base === null)(
@@ -140,6 +143,24 @@ describe.skipIf(base === null)(
         ),
       });
 
+    /** Un vínculo escrito por el dueño de la base sin disparadores: como uno que ya existía antes de la regla de 0216. */
+    const vincularSinReglas = async (
+      w: MundoConFactura,
+      comprobanteId: string,
+      cobroId: string,
+      cubierto: string,
+    ) => {
+      await dueno.query("set session_replication_role = replica");
+      try {
+        await dueno.query(
+          "insert into vinculo_de_cobro_de_venta_cargada (empresa_id, comprobante_id, cobro_id, importe_cubierto, vinculado_por) values ($1, $2, $3, $4, $5)",
+          [w.m.empresa, comprobanteId, cobroId, cubierto, w.m.persona],
+        );
+      } finally {
+        await dueno.query("set session_replication_role = origin");
+      }
+    };
+
     for (const camino of ["devolverDinero", "devolverElResto"] as const) {
       const pedir = (w: MundoConFactura, cobranzaId: string, clave = claveNueva()) =>
         camino === "devolverDinero"
@@ -167,7 +188,9 @@ describe.skipIf(base === null)(
         const clave = claveNueva();
         expect((await pedir(w, c.id, clave)).ok).toBe(true);
         const comp = await apoyo.comprobante(w);
-        valorDe(await apoyo.vincular(w, comp.id, c.cobros[0] as string, "600.00"));
+        // Desde 0216 un cobro devuelto ya no se vincula; el vínculo se escribe como uno ANTERIOR a esa regla (sin los disparadores), que es el que la repetición no tiene que mirar.
+        expect(await apoyo.vincular(w, comp.id, c.cobros[0] as string, "600.00")).toEqual(DEVUELTO);
+        await vincularSinReglas(w, comp.id, c.cobros[0] as string, "600.00");
         const antes = await foto(w);
         const repetida = await pedir(w, c.id, clave);
         if (camino === "devolverDinero") {
@@ -215,7 +238,7 @@ describe.skipIf(base === null)(
       expect(await egresosDeDevolucion(w)).toBe(0);
     });
 
-    it("CARRERA LIBRE: devolver y vincular a la vez, en los dos órdenes: terminan los dos, sin deadlock, y el vínculo queda", async () => {
+    it("CARRERA LIBRE: devolver y vincular a la vez, en los dos órdenes: sin deadlock y queda UNA de las dos (0216)", async () => {
       for (const devuelvePrimero of [true, false]) {
         for (let vuelta = 0; vuelta < 3; vuelta++) {
           const w = await apoyo.mundo();
@@ -234,17 +257,146 @@ describe.skipIf(base === null)(
             pd = pedirDevolver();
           }
           const [rd, rv] = await Promise.all([pd, pv]);
-          // Vincular nunca se bloquea por una devolución; devolver sale hecho (si corrió antes del vínculo) o bloqueado (si lo vio).
-          expect(rv.ok, JSON.stringify(rv)).toBe(true);
-          expect(await apoyo.vigentes(c.cobros[0] as string)).toBe(1);
+          // O se devolvió (y el vínculo se niega) o se vinculó (y la devolución se niega): nunca las dos.
           if (rd.ok) {
+            expect(rv).toEqual(DEVUELTO);
             expect(await egresosDeDevolucion(w)).toBe(2);
+            expect(await apoyo.vigentes(c.cobros[0] as string)).toBe(0);
           } else {
             expect(rd).toEqual(BLOQUEADA);
+            expect(rv.ok, JSON.stringify(rv)).toBe(true);
             expect(await egresosDeDevolucion(w)).toBe(0);
+            expect(await apoyo.vigentes(c.cobros[0] as string)).toBe(1);
           }
         }
       }
+    });
+
+    /** Demora cada alta de vínculo DESPUÉS de que el disparador controló y antes de confirmar: así la otra operación corre seguro en el medio. */
+    const conVinculoLento = async <T>(accion: () => Promise<T>): Promise<T> => {
+      await dueno.query(
+        `create function prueba_vinculo_lento() returns trigger language plpgsql as
+           $$ begin perform pg_sleep(1); return null; end $$`,
+      );
+      await dueno.query(
+        `create trigger zz_prueba_vinculo_lento after insert on vinculo_de_cobro_de_venta_cargada
+           for each row execute function prueba_vinculo_lento()`,
+      );
+      try {
+        return await accion();
+      } finally {
+        await dueno.query(
+          "drop trigger zz_prueba_vinculo_lento on vinculo_de_cobro_de_venta_cargada",
+        );
+        await dueno.query("drop function prueba_vinculo_lento()");
+      }
+    };
+    const vinculado = async (w: MundoConFactura) =>
+      contar(
+        "select coalesce(sum(importe_cubierto), 0) as n from vinculo_de_cobro_de_venta_cargada where empresa_id = $1 and vigente",
+        [w.m.empresa],
+      );
+    const devolverEfectivo = (w: MundoConFactura, cobranzaId: string) =>
+      casos().devolverDinero(ctxEn(w, 10), {
+        claveDeIdempotencia: claveNueva(),
+        cajaId: w.m.cajaId,
+        cobranzaId,
+        lineas: lineas(w).slice(0, 1),
+        motivo: "Se cancela una parte",
+      });
+    const EXCEDIDO = { ok: false, error: "COBRO_EXCEDIDO" };
+
+    it("6.B: con una devolución parcial se vincula solo lo no devuelto, y la lista muestra cuánto queda", async () => {
+      const w = await apoyo.mundo();
+      const c = await cobranza(w);
+      const [efectivo, transferencia] = c.cobros as [string, string];
+      valorDe(await devolverEfectivo(w, c.id)); // cobrado 1000, devuelto 600 (en efectivo): quedan 400 de ese origen
+      const disponibles = async () =>
+        valorDe(
+          await armarConsultasDeVentaSinEmision(entornoVinculos).cobrosParaVincular(w.m.ctx(), {
+            soloLibres: true,
+            limite: 100,
+          }),
+        ).filas.map((f) => [f.cobroId, f.disponible] as const);
+      expect(new Map(await disponibles())).toEqual(
+        new Map([
+          [efectivo, "400.00"],
+          [transferencia, "400.00"],
+        ]),
+      );
+      const comp = await apoyo.comprobante(w);
+      expect(await apoyo.vincular(w, comp.id, efectivo, "600.00")).toEqual(EXCEDIDO);
+      valorDe(await apoyo.vincular(w, comp.id, efectivo, "300.00"));
+      expect(new Map(await disponibles())).toEqual(new Map([[transferencia, "100.00"]]));
+      expect(await apoyo.vincular(w, comp.id, transferencia, "100.01")).toEqual(EXCEDIDO);
+      valorDe(await apoyo.vincular(w, comp.id, transferencia, "100.00"));
+      expect(valorDe(await apoyo.vincular(w, comp.id, transferencia, "100.00")).yaEstaba).toBe(
+        true,
+      );
+      expect(await vinculado(w)).toBe(400);
+    });
+
+    const cerrarYReabrir = async (w: MundoConFactura) => {
+      valorDe(
+        await casos().cerrarSesion(ctxEn(w, 5), {
+          sesionId: w.sesion,
+          conteo: conteoDe("1600.00"),
+          otros: [],
+          conformeGeneral: true,
+          observacion: null,
+        }),
+      );
+      valorDe(
+        await casos().abrirSesion(ctxEn(w, 6), {
+          claveDeIdempotencia: claveNueva(),
+          sucursalId: w.m.sucursal,
+          cajaId: w.m.cajaId,
+          fondoInicial: pesos("1000.00"),
+        }),
+      );
+    };
+
+    it("un cobro de una caja YA CERRADA se vincula a su factura", async () => {
+      const w = await apoyo.mundo();
+      const c = await cobranza(w);
+      const comp = await apoyo.comprobante(w);
+      await cerrarYReabrir(w);
+      valorDe(await apoyo.vincular(w, comp.id, c.cobros[0] as string, "600.00"));
+      expect(await vinculado(w)).toBe(600);
+    });
+
+    it("CARRERA con la caja CERRADA: vincular un cobro mientras se devuelve por otro medio; queda UNA de las dos", async () => {
+      const w = await apoyo.mundo();
+      const c = await cobranza(w);
+      const comp = await apoyo.comprobante(w);
+      await cerrarYReabrir(w);
+      // Cobrado 1000. Vincular el cobro de 600 y devolver 600 en efectivo no pueden quedar los dos: quedarían 600 vinculados sobre 400 no devueltos. UNA sola fila, para que nada vuelva a controlar después.
+      const [vinculo, devolucion] = await conVinculoLento(async () => {
+        const pv = apoyo.vincular(w, comp.id, c.cobros[0] as string, "600.00");
+        await esperar(300);
+        return Promise.all([pv, devolverEfectivo(w, c.id)]);
+      });
+      expect([vinculo.ok, devolucion.ok].filter(Boolean)).toHaveLength(1);
+      expect(await vinculado(w)).toBe(vinculo.ok ? 600 : 0);
+      if (!devolucion.ok) expect(devolucion).toEqual(BLOQUEADA);
+      if (!vinculo.ok) expect(vinculo).toEqual(EXCEDIDO);
+    });
+
+    it("CARRERA de dos facturas sobre el mismo origen: entre las dos no pasan del saldo", async () => {
+      const w = await apoyo.mundo();
+      const c = await cobranza(w);
+      valorDe(await devolverEfectivo(w, c.id)); // quedan 400
+      const una = await apoyo.comprobante(w);
+      const otra = await apoyo.comprobante(w);
+      const resultados = await conVinculoLento(() =>
+        Promise.all([
+          apoyo.vincular(w, una.id, c.cobros[0] as string, "400.00"),
+          apoyo.vincular(w, otra.id, c.cobros[1] as string, "400.00"),
+        ]),
+      );
+      expect(resultados.filter((r) => r.ok)).toHaveLength(1);
+      expect(resultados.find((r) => !r.ok)).toEqual(DEVUELTO);
+      expect(await vinculado(w)).toBe(400);
     });
 
     it("OTRA EMPRESA: el vínculo de una empresa no bloquea la devolución de otra", async () => {

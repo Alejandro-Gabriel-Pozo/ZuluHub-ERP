@@ -7,9 +7,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  * de OK del dueño.
  *
  * DIFERENCIAS CON LA MAQUETA (cada una con su costo de revertir; todas SUPUESTOS (DEC-VEN-008) hasta el OK):
- *  1. Quién la ve: la maqueta dice «solo gerente y administrador; el operador no ve la entrada». Hoy el servidor ya lo permite así: el efectivo sale por la acción de piso
- *     `movimientos_caja.registrar_manual` (gerente, administrador y operador); solo los otros medios piden `salidas_de_dinero.registrar`. Revertir: cambiar la acción de la fila del menú y el piso del caso
- *     de uso (una línea cada uno).
+ *  1. Quién la ve: gerente y administrador, como dice la maqueta (`salidas_de_dinero.registrar`, DEC-CAJ-131); un rol propio puede darle el permiso a un empleado.
  *  2. Solo efectivo: la maqueta no trae otro medio (el caso de uso admite cualquiera desde el 19/11). Revertir: sumar un selector de medio (texto «Medio de pago» ya existe).
  *  3. «Quién recibió» es un nombre escrito; el empleado «con usuario» de la maqueta (estado «Con empleado») no está: falta la lista de personas de la empresa. Va a preguntas pendientes.
  *  4. Sin caja abierta: el aviso «Abrí la caja para cobrar» con «Abrir caja» (que lleva a la pantalla «Caja»), como la venta rápida.
@@ -63,12 +61,12 @@ export const FICHA_DE_SALIDA_DE_DINERO = {
   ],
   rutas: ["/caja/salida-de-dinero"],
   titulo: "caja.salida.titulo",
-  acceso: "movimientos_caja.registrar_manual",
+  acceso: "salidas_de_dinero.registrar",
   botones: [
     {
       id: "registrar-salida",
       texto: "caja.salida.registrar",
-      hace: { envia: "movimientos_caja.registrar_manual" },
+      hace: { envia: "salidas_de_dinero.registrar" },
       sinPermiso: "APAGADO",
     },
     {

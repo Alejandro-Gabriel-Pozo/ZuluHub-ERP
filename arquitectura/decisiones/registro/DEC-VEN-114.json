@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-114",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "La factura puede diferir del presupuesto: se permite y se muestra la diferencia entre lo presupuestado y lo facturado.",
+  "que_cambia": "Facturar desde un presupuesto no obliga a respetar el importe; la diferencia queda a la vista.",
+  "donde": "Dueño a Padre, 22/12/2026: «Sí, el presupuesto solo informa y la factura puede diferir»; el enlace con la factura llega en un tramo posterior"
+}

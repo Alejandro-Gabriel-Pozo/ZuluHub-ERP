@@ -26,6 +26,7 @@ const ficha = (cambios: Partial<FichaDeLaPantalla> = {}): FichaDeLaPantalla => (
   claseDeUso: "VENDIBLE",
   unidadBaseId: "UNIDAD",
   seVende: true,
+  admiteAlicuota: true,
   admiteControlDeStock: false,
   admiteStockPropio: false,
   nombreDeCocina: "MILA",
@@ -154,8 +155,9 @@ describe("armarLaFicha de un producto que no se vende", () => {
   it("no lleva nombre de cocina, alícuota ni sección; sí el nombre y los códigos", () => {
     const f = armarLaFicha(
       ficha({
-        claseDeUso: "MATERIA_PRIMA",
+        claseDeUso: "ELABORADO",
         seVende: false,
+        admiteAlicuota: false,
         nombreDeCocina: null,
         alicuota: null,
         seccion: null,
@@ -167,6 +169,25 @@ describe("armarLaFicha de un producto que no se vende", () => {
     expect(f.nombre.valor).toBe("Milanesa");
     expect(f.codigo.valor).toBe("MIL-1");
     expect(f.codigoDeBarras.valor).toBe("12345678");
+  });
+});
+
+describe("armarLaFicha de una materia prima (DEC-COM-209)", () => {
+  it("lleva la alícuota (vacía si no tiene) sin nombre de cocina ni sección", () => {
+    const f = armarLaFicha(
+      ficha({
+        claseDeUso: "MATERIA_PRIMA",
+        seVende: false,
+        admiteAlicuota: true,
+        nombreDeCocina: null,
+        alicuota: null,
+        seccion: null,
+      }),
+    );
+    expect(f.alicuota?.valor).toBe("");
+    expect(f.alicuota?.opciones.map((o) => o.valor)).toEqual(OFRECIDAS);
+    expect(f.nombreDeCocina).toBeNull();
+    expect(f.seccion).toBeNull();
   });
 });
 

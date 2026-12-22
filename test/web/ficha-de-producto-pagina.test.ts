@@ -129,6 +129,7 @@ const FICHA = {
   unidadBaseId: "UNIDAD",
   activo: true,
   seVende: true,
+  admiteAlicuota: true,
   seCompra: false,
   admiteControlDeStock: false,
   admiteStockPropio: false,
@@ -411,7 +412,14 @@ describe("la página de la ficha de datos de un producto", () => {
     const deAlgoQueSeVende = enlaces(await html());
     responde({
       ok: true,
-      dato: { ...FICHA, claseDeUso: "INSUMO", seVende: false, alicuota: null, seccion: null },
+      dato: {
+        ...FICHA,
+        claseDeUso: "ELABORADO",
+        seVende: false,
+        admiteAlicuota: false,
+        alicuota: null,
+        seccion: null,
+      },
     });
     expect(deAlgoQueSeVende - enlaces(await html())).toBe(1);
   });
@@ -462,8 +470,9 @@ describe("la página de la ficha de datos de un producto", () => {
       ok: true,
       dato: {
         ...FICHA,
-        claseDeUso: "MATERIA_PRIMA",
+        claseDeUso: "ELABORADO",
         seVende: false,
+        admiteAlicuota: false,
         nombreDeCocina: null,
         alicuota: null,
         seccion: null,
@@ -471,7 +480,7 @@ describe("la página de la ficha de datos de un producto", () => {
     });
     const marcado = await html();
     const t = await texto();
-    expect(t).toContain("Materia prima");
+    expect(t).toContain("Elaborado");
     expect(t).not.toContain("Nombre de cocina");
     expect(t).not.toContain("Alícuota de IVA");
     expect(t).not.toContain("Sección de la carta");
@@ -523,8 +532,9 @@ describe("la página de la ficha de datos de un producto", () => {
       ok: true,
       dato: {
         ...FICHA,
-        claseDeUso: "MATERIA_PRIMA",
+        claseDeUso: "ELABORADO",
         seVende: false,
+        admiteAlicuota: false,
         seCompra: true,
         nombreDeCocina: null,
         alicuota: null,

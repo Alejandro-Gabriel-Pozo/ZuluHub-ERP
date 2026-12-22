@@ -1,3 +1,4 @@
+import { DATOS_DE_CAJA_FUERTE } from "./datos-de-la-caja-fuerte";
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
@@ -79,6 +80,7 @@ const SALIDA_PROPOSITO = (para: string): Proposito => ({
 });
 
 export const DATOS_DE_CAJA = {
+  ...DATOS_DE_CAJA_FUERTE,
   "nombre-de-medio-de-pago": {
     // SUPUESTO (DEC-0342): la ficha es el dominio de caja, que ya tiene el largo y el conjunto permitido del nombre del medio; no se movió a `primitivas/`
     // (cambio mayor que el de este tramo). Revertirlo es mover `nombreDeMedioValido` a una primitiva y apuntar esta ruta a ella.
@@ -235,7 +237,13 @@ export const DATOS_DE_CAJA = {
         "Medio por el que se devuelve una parte de lo cobrado de un ticket, además de los del cobro: cualquier medio activo de la empresa, de la lista cerrada que ofrece el servidor, en la hoja «Devolver» (VFCP-10).",
       ),
     ],
-    consumidores: [COBRO_FILA, COBRAR_A_CUENTA, MODAL_DE_CORREGIR_MEDIO, HOJA_DE_DEVOLVER],
+    consumidores: [
+      "apps/web/ui/componentes/Selector.test.tsx",
+      COBRO_FILA,
+      COBRAR_A_CUENTA,
+      MODAL_DE_CORREGIR_MEDIO,
+      HOJA_DE_DEVOLVER,
+    ],
     ponerPor: ["tickets.cobrar", "cobros.corregir_medio", "devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
   },
@@ -265,7 +273,7 @@ export const DATOS_DE_CAJA = {
       ),
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   // GS-CAJA (dueño, 04/12/2026; DEC-COM-053): con la categoría de gasto la salida se imputa a un rubro de gasto (obligatorio) y a una sucursal (una sola; precargada con la de la caja). El servidor vuelve a validar
@@ -280,7 +288,7 @@ export const DATOS_DE_CAJA = {
       },
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "sucursal-de-salida-de-dinero": {
@@ -293,7 +301,7 @@ export const DATOS_DE_CAJA = {
       },
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "importe-de-salida-de-dinero": {
@@ -304,7 +312,7 @@ export const DATOS_DE_CAJA = {
       ),
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "motivo-de-salida-de-dinero": {
@@ -315,7 +323,7 @@ export const DATOS_DE_CAJA = {
       ),
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "quien-recibio-la-salida-de-dinero": {
@@ -326,7 +334,7 @@ export const DATOS_DE_CAJA = {
       ),
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "referencia-de-salida-de-dinero": {
@@ -337,7 +345,7 @@ export const DATOS_DE_CAJA = {
       ),
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "motivo-de-anulacion-de-movimiento-de-caja": {

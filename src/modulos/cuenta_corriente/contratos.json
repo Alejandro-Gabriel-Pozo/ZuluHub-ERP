@@ -1,1 +1,3 @@
-{ "usa": [], "noUsa": "Sin contratos arquitect\u00f3nicos registrados todav\u00eda (G1)." }
+{
+  "usa": ["desfase-de-argentina"]
+}

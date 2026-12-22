@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CLASES_DE_USO,
+  admiteAlicuotaLaClase,
   seConsumeLaClase,
   seControlaStockLaClase,
   vendeLaClase,
@@ -43,12 +44,15 @@ describe("D1: lo que pide y lo que prohíbe cada clase (en el dominio)", () => {
     else
       expect(todo).toEqual({
         ok: false,
-        error: { error: "CAMPO_NO_ADMITIDO_POR_LA_CLASE", campo: "alicuota" },
+        error: {
+          error: "CAMPO_NO_ADMITIDO_POR_LA_CLASE",
+          // Materia prima e insumo guardan la alícuota: lo primero que rechazan es la sección.
+          campo: admiteAlicuotaLaClase(clase) ? "seccionDeCartaId" : "alicuota",
+        },
       });
     // Cada campo «de venta» suelto en una clase que no vende se rechaza nombrándolo.
     if (!vende) {
       for (const [campo, extra] of [
-        ["alicuota", { alicuota: "21" }],
         ["seccionDeCartaId", { seccionDeCartaId: SECCION }],
         ["nombreDeCocina", { nombreDeCocina: "Mila" }],
         ["descripcionEnCarta", { descripcionEnCarta: "Rica" }],
@@ -60,6 +64,35 @@ describe("D1: lo que pide y lo que prohíbe cada clase (en el dominio)", () => {
       }
     }
   });
+
+  it("la alícuota la guardan materia prima, insumo, reventa y vendible (DEC-COM-209); el elaborado no", () => {
+    expect(CLASES_DE_USO.filter(admiteAlicuotaLaClase)).toEqual([
+      "MATERIA_PRIMA",
+      "INSUMO",
+      "REVENTA",
+      "VENDIBLE",
+    ]);
+  });
+
+  it.each(["MATERIA_PRIMA", "INSUMO"] as const)(
+    "%s: la alícuota es opcional (aun exigiéndola a lo que se vende), se guarda, y solo una de las seis",
+    (clase) => {
+      expect(validarFicha(clase, base, true)).toMatchObject({
+        ok: true,
+        valor: { alicuota: null },
+      });
+      expect(validarFicha(clase, { ...base, alicuota: "10.5" }, true)).toMatchObject({
+        ok: true,
+        valor: { alicuota: "10.5" },
+      });
+      for (const alicuota of ["EXENTO", "NO_GRAVADO", "13"]) {
+        expect(validarFicha(clase, { ...base, alicuota }, true)).toEqual({
+          ok: false,
+          error: "ALICUOTA_INVALIDA",
+        });
+      }
+    },
+  );
 
   it("se consumen materia prima, insumo, reventa y elaborado (12/11/2026); solo reventa y vendible se venden", () => {
     const quienes = (f: (c: ClaseDeUso) => boolean) => CLASES_DE_USO.filter(f);
