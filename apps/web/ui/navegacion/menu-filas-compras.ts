@@ -90,7 +90,7 @@ export const FILAS_DE_COMPRAS = [
     departamento: null,
   },
   // «Devoluciones al proveedor»: la lista de devoluciones de la sucursal. Módulo `compras` y la acción de su lectura (`devoluciones_a_proveedor.ver`, los tres roles); SIN perilla: se devuelve también sin
-  // recepción separada (DEC-COM-209). Nace cerrada: sin la acción no se ofrece.
+  // recepción separada (DEC-COM-211). Nace cerrada: sin la acción no se ofrece.
   {
     tipo: "pantalla",
     clave: "devoluciones-al-proveedor",

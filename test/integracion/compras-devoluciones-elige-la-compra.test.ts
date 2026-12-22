@@ -309,7 +309,7 @@ describe.skipIf(base === null)("devolver eligiendo de qué compra viene", () => 
     expect(Number(await existencia(m))).toBe(0);
   });
 
-  // Compras de un paso (N1, el nivel inicial, sin recepción separada): DEC-COM-209.
+  // Compras de un paso (N1, el nivel inicial, sin recepción separada): DEC-COM-211.
   describe("sin recepción separada", () => {
     it("devuelve eligiendo la compra: baja el stock, vincula la línea y audita; la consulta avisa que la compra es obligatoria", async () => {
       const m = await armar("SIN_TRES_VIAS");

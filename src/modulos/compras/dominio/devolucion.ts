@@ -20,7 +20,7 @@ export type RemitoDeDevolucion = Readonly<{ numero: string; fecha: string }>;
 
 /**
  * Sin recepción separada (N1 y N2) se devuelve DE UNA COMPRA: cada línea dice de qué renglón comprado viene, y así la base impide devolver más de lo comprado. En tres vías el origen sigue siendo opcional.
- * Dueño 22/12/2026 (DEC-COM-209).
+ * Dueño 22/12/2026 (DEC-COM-211).
  */
 export const compraObligatoriaAlDevolver = (nivel: NivelDeCompra): boolean =>
   NIVELES_ESTANDAR_DE_COMPRA.includes(nivel);

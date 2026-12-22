@@ -8,7 +8,7 @@ import { textosDeDevoluciones } from "../../apps/web/ui/plantillas/compras/devol
 
 /**
  * La ficha de las pantallas «Devoluciones al proveedor» no se desfasa de la realidad: sus archivos existen, sus textos están en el catálogo con usos y fuente, las acciones de sus botones y de sus accesos existen
- * en el módulo de compras, y la fila del menú apunta a la lista con la acción de lectura, sin función de plan (DEC-COM-209). Previene: un botón con una acción que no existe, un texto sin fuente o una ruta que se mueve sin
+ * en el módulo de compras, y la fila del menú apunta a la lista con la acción de lectura, sin función de plan (DEC-COM-211). Previene: un botón con una acción que no existe, un texto sin fuente o una ruta que se mueve sin
  * que la ficha lo note.
  */
 describe("ficha de las pantallas «Devoluciones al proveedor»", () => {

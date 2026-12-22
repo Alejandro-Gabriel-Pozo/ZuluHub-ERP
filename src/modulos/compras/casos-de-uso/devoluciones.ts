@@ -67,7 +67,7 @@ export type SalidaDeDevolverAlProveedor = Readonly<{
 /**
  * Devolver mercadería al proveedor (N4, E9 §3.8): una salida de stock con su motivo (de la lista del sistema de motivos de rechazo), de UN depósito de la sucursal, más la devolución
  * con sus líneas, todo en UNA transacción (o se hace todo o no se hace nada). Devolver mercadería NO devuelve dinero ni crea una nota de crédito. Guard `devoluciones_a_proveedor.registrar`
- * (gerente y administrador) y `stock.registrar_salida`; la sucursal en el alcance de quien pide; la empresa en N1 o N2 (eligiendo la compra en cada línea, DEC-COM-209) o en N4 con la perilla de tres vías. La devolución se numera y se fecha
+ * (gerente y administrador) y `stock.registrar_salida`; la sucursal en el alcance de quien pide; la empresa en N1 o N2 (eligiendo la compra en cada línea, DEC-COM-211) o en N4 con la perilla de tres vías. La devolución se numera y se fecha
  * (jornada de la sucursal) en la base; si la línea dice de qué recepción vino, la base verifica que sea del mismo proveedor y producto y que no se devuelva más de lo recibido.
  * Repetición: misma clave y mismo contenido devuelve lo hecho (`yaExistia`) sin escribir ni auditar; misma clave con otro contenido, `CLAVE_REUTILIZADA`; dos pedidos
  * iguales a la vez: gana uno y el otro ve su fila y repite. El control de existencia negativa es el de stock.
