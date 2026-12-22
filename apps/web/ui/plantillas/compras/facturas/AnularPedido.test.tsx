@@ -52,7 +52,7 @@ describe("«Anular» un pedido de pago que no salió", () => {
   it("abre la hoja con el motivo y un doble toque manda UN solo pedido", async () => {
     const accion = vi.fn<AccionDeAnularPedido>(() => new Promise(() => undefined));
     const vista = await pantalla(PEDIDO, accion);
-    await tocar(boton());
+    tocar(boton());
     await page.getByRole("textbox", { name: "Motivo" }).fill("No salió el correo");
     const confirmar = page.getByRole("dialog").getByRole("button", { name: "Anular", exact: true });
     const elemento = confirmar.element() as HTMLButtonElement;

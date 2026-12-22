@@ -28,7 +28,7 @@ export function HojaDeAnularPedido({ accion, textos }: PropsDeHojaDeAnularPedido
   return (
     <HojaDeAccionConMotivo
       accion={accion}
-      inicial={{ estado: "INICIAL" } as ResultadoDeAnularPedido}
+      inicial={{ estado: "INICIAL" }}
       botonDeAbrir={textos.anular}
       botonDeConfirmar={textos.anular}
       titulo={textos.anular}
