@@ -17,7 +17,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  4. El remito se carga en esta misma pantalla, antes de «Comprar y recibir» (la maqueta lo pide en una segunda pantalla, «Recibir»): el brief PR-6 lo pone como un paso de la misma pantalla y evita
  *     una pantalla intermedia sin función propia en la primera versión.
  *  5. «Agregar proveedor» es un botón debajo del buscador y no la última opción del desplegable (el proveedor se elige buscando, no con un desplegable: la lista del directorio no cabe en uno).
- *  6. «Agregar producto» es un buscador (la maqueta lo dibuja como un desplegable con todos los productos); mismo texto aprobado. Sin «Agregar producto nuevo»: para un producto nuevo se usa el alta de Catálogo.
+ *  6. «Agregar producto» es un buscador (la maqueta lo dibuja como un desplegable con todos los productos); mismo texto aprobado. «Nuevo producto» (DEC-COM-210) es un botón debajo, solo en «Nueva compra» y solo para quien puede crear productos.
  *  7. Cada renglón lleva «Quitar» (la maqueta no lo dibuja): reusa el texto ya aprobado de ventas y catálogo; respuesta del orquestador por delegación de textos (DDD:173), 24/11/2026.
  *  8. Con más de un depósito de uso normal en la sucursal aparece un selector rotulado «Depósito» (singular de «Depósitos», aceptado por delegación el 24/11/2026; DEC-0864).
  *  Compras PR 7, la factura («Con factura», DEC-0895; orden del orquestador del 24/11/2026; el dueño las ve en el PR):
@@ -84,6 +84,12 @@ const DE_LOS_BUSCADORES: FuenteDeTexto = {
     "arquitectura/decisiones/registro/DEC-COM-214.json (hoja 4 del dueño; todavía no está en Pedernal-docs)",
 };
 
+const DEL_ALTA_DE_PRODUCTO: FuenteDeTexto = {
+  decidio:
+    "el dueño, 22/12/2026 (DEC-COM-210); textos ya aprobados de catálogo y recetas, aceptados por el orquestador (fila 173)",
+  donde: "arquitectura/decisiones/registro/DEC-COM-210.json (todavía no está en Pedernal-docs)",
+};
+
 const DE_LA_DIFERENCIA: FuenteDeTexto = {
   decidio:
     "el dueño, 07/12/2026 (DEC-COM-175): la etiqueta «Motivo de la diferencia», obligatoria solo si la diferencia supera $ 1 por alícuota; maqueta `compras-motivo-de-la-diferencia.html` aprobada el 07/12/2026",
@@ -102,6 +108,8 @@ export const FICHA_DE_NUEVA_COMPRA = {
     `${USO}PantallaDeNuevaCompra.cliente.tsx`,
     `${USO}TarjetaDeRenglon.cliente.tsx`,
     `${USO}HojaDeNuevoProveedor.cliente.tsx`,
+    `${USO}AltaDeProductoEnLaCompra.cliente.tsx`,
+    "src/composicion/alta-de-producto-desde-la-compra-web.ts",
     `${USO}modelo-de-nueva-compra.ts`,
     `${USO}modelo-de-factura.ts`,
     `${USO}BloqueDeFactura.cliente.tsx`,
@@ -144,6 +152,18 @@ export const FICHA_DE_NUEVA_COMPRA = {
       id: "cancelar-proveedor",
       texto: "catalogo.accion.cancelar",
       hace: { navega: "/compras/nueva" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "nuevo-producto",
+      texto: "catalogo.lista.nuevo",
+      hace: { envia: "productos.crear" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "guardar-producto",
+      texto: "catalogo.accion.guardar",
+      hace: { envia: "productos.crear" },
       sinPermiso: "AUSENTE",
     },
   ],
@@ -388,6 +408,53 @@ export const FICHA_DE_NUEVA_COMPRA = {
       fuente: DE_LA_MAQUETA,
     },
     "conexion.verificando": { usos: ["resultado incierto: se verifica"], fuente: DE_LA_MAQUETA },
+    "catalogo.lista.nuevo": {
+      usos: ["botón y título de la hoja del producto nuevo"],
+      fuente: DEL_ALTA_DE_PRODUCTO,
+    },
+    "catalogo.lista.que_es": {
+      usos: ["selector de la clase del producto nuevo"],
+      fuente: DEL_ALTA_DE_PRODUCTO,
+    },
+    "catalogo.dato.unidad": {
+      usos: ["unidad base del producto nuevo"],
+      fuente: DEL_ALTA_DE_PRODUCTO,
+    },
+    "catalogo.dato.alicuota_de_iva": {
+      usos: ["alícuota opcional del producto nuevo"],
+      fuente: DEL_ALTA_DE_PRODUCTO,
+    },
+    "catalogo.accion.guardar": {
+      usos: ["botón que crea el producto"],
+      fuente: DEL_ALTA_DE_PRODUCTO,
+    },
+    "catalogo.clase.materia_prima": {
+      usos: ["opción de clase del producto nuevo"],
+      fuente: DEL_ALTA_DE_PRODUCTO,
+    },
+    "catalogo.clase.insumo": {
+      usos: ["opción de clase del producto nuevo"],
+      fuente: DEL_ALTA_DE_PRODUCTO,
+    },
+    "catalogo.clase.reventa": {
+      usos: ["opción de clase del producto nuevo"],
+      fuente: DEL_ALTA_DE_PRODUCTO,
+    },
+    "catalogo.alicuota.5": { usos: ["opción de alícuota 5 %"], fuente: DEL_ALTA_DE_PRODUCTO },
+    "catalogo.alicuota.2_5": { usos: ["opción de alícuota 2,5 %"], fuente: DEL_ALTA_DE_PRODUCTO },
+    "catalogo.alicuota.0": { usos: ["opción de alícuota 0 %"], fuente: DEL_ALTA_DE_PRODUCTO },
+    "catalogo.error.falta_el_nombre": {
+      usos: ["rechazo del alta sin nombre"],
+      fuente: DEL_ALTA_DE_PRODUCTO,
+    },
+    "catalogo.error.nombre_repetido": {
+      usos: ["rechazo del alta con un nombre que ya existe"],
+      fuente: DEL_ALTA_DE_PRODUCTO,
+    },
+    "receta.edicion.sin_control_de_stock": {
+      usos: ["aviso: el producto se creó sin controlar el stock"],
+      fuente: DEL_ALTA_DE_PRODUCTO,
+    },
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",
 } as const satisfies FichaDeNuevaCompra;
