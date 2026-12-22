@@ -26,7 +26,11 @@ describe.each(FICHAS)("ficha de Presupuestos «%s»", (_nombre, ficha) => {
   it("todo texto está declarado con usos y fuente del dueño, y cada clave existe", () => {
     for (const b of ficha.botones) expect(Object.keys(ficha.textos)).toContain(b.texto);
     expect(Object.keys(ficha.textos)).toContain(ficha.titulo);
-    for (const [clave, t] of Object.entries(ficha.textos)) {
+    const entradas: readonly (readonly [
+      string,
+      Readonly<{ fuente: Readonly<{ decidio: string; donde: string }> }>,
+    ])[] = Object.entries(ficha.textos);
+    for (const [clave, t] of entradas) {
       expect(Object.keys(CATALOGO_DE_TEXTOS)).toContain(clave);
       expect(t.fuente.decidio).toMatch(/dueño/);
       expect(t.fuente.donde).toMatch(/Pedernal-docs/);
