@@ -45,6 +45,8 @@ export type RenglonEscrito = Readonly<{
   presentacionId?: string;
   /** Peso real recibido, en la unidad base: solo con una presentación de peso variable. Texto decimal o ausente/`""`. */
   pesoReal?: string;
+  /** La alícuota de IVA de la ficha del producto (`null` o ausente si no tiene): con ella arranca la línea de la factura. No viaja al servidor. */
+  alicuotaDeLaFicha?: string | null;
   /** «Recibir contra una orden»: la línea de la orden a la que corresponde este renglón; ausente en un renglón que no es de la orden. */
   lineaDeOrden?: number;
 }>;
@@ -83,6 +85,7 @@ export function renglonNuevo(
     nombre: string;
     unidadBase: string;
     presentaciones?: readonly PresentacionParaElegir[];
+    alicuota?: string | null;
   }>,
   conPresentaciones = true,
 ): RenglonEscrito {
@@ -98,6 +101,7 @@ export function renglonNuevo(
     presentaciones: conPresentaciones ? (producto.presentaciones ?? []) : [],
     presentacionId: "",
     pesoReal: "",
+    alicuotaDeLaFicha: producto.alicuota ?? null,
   };
 }
 
@@ -318,6 +322,8 @@ type ProductoParaElegir = Readonly<{
   nombre: string;
   unidadBase: string;
   presentaciones?: readonly PresentacionParaElegir[];
+  /** La alícuota de IVA de la ficha; `null` si no tiene. */
+  alicuota?: string | null;
 }>;
 export type ProductosParaElegir = Readonly<{ productos: readonly ProductoParaElegir[] }>;
 

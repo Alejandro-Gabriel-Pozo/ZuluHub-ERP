@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-131",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Toda salida de dinero sin compra, también en efectivo y el egreso manual, pide el permiso de salidas: gerente y administrador. La acción se llama «Registrar salidas de dinero».",
+  "que_cambia": "El Empleado deja de sacar plata al publicarse, salvo que el gerente antes le asigne un rol propio con el permiso. El ingreso manual no cambia. Reemplaza DEC-VEN-001 y DEC-IDE-004.",
+  "donde": "Dueño, 22/12/2026, vía Padre. «3. B. Si un negocio lo necesita, el administrador habilita el permiso al Empleado.» «2. A»: «La etiqueta tiene que decir lo que el permiso realmente habilita.»"
+}

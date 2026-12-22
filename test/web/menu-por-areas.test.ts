@@ -278,9 +278,18 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "ventas",
         "caja",
         "caja",
-        "movimientos_caja.registrar_manual",
+        "salidas_de_dinero.registrar",
         "/caja/salida-de-dinero",
         "caja.salida.titulo",
+      ],
+      [
+        "caja-fuerte",
+        "ventas",
+        "caja",
+        "caja",
+        "caja_fuerte.ver",
+        "/caja/caja-fuerte",
+        "caja.fuerte.titulo",
       ],
       [
         "cierre-del-dia",
@@ -591,6 +600,24 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "compras.nivel.titulo",
       ],
       [
+        "respuestas-de-pedidos",
+        "compras",
+        "compras",
+        "compras",
+        "pedidos_de_pago.ver",
+        "/compras/pedidos-de-pago/respuestas",
+        "compras.pedidos_de_pago.respuestas_titulo",
+      ],
+      [
+        "destinatario-de-pedidos",
+        "compras",
+        "compras",
+        "compras",
+        "pedidos_de_pago.configurar",
+        "/compras/pedidos-de-pago/destinatario",
+        "roles.accion.pedidos_de_pago.configurar",
+      ],
+      [
         "libro-iva-compras",
         "compras",
         "compras",
@@ -879,6 +906,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "comprobantes-de-venta-cargados",
     "caja",
     "salida-de-dinero",
+    "caja-fuerte",
     "cierre-del-dia",
     "cuenta-corriente",
     "salon",
@@ -915,6 +943,8 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "retenciones-incompletas",
     "rubros-de-gasto",
     "nivel-de-compras",
+    "respuestas-de-pedidos",
+    "destinatario-de-pedidos",
     "libro-iva-compras",
     "gasto-por-rubro",
     "configuracion-fiscal",
@@ -961,6 +991,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
           [
             ["pantalla", "caja", "/caja", "caja.pantalla.titulo"],
             ["pantalla", "salida-de-dinero", "/caja/salida-de-dinero", "caja.salida.titulo"],
+            ["pantalla", "caja-fuerte", "/caja/caja-fuerte", "caja.fuerte.titulo"],
             ["pantalla", "cierre-del-dia", "/caja/cierre-del-dia", "cierre.titulo"],
             [
               "pantalla",
@@ -1025,6 +1056,12 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
           [
             ["pantalla", "compras", "/compras", "compras.compra.compras"],
             ["pantalla", "proveedores", "/clientes?rol=proveedor", "clientes.lista.proveedores"],
+            [
+              "pantalla",
+              "devoluciones-al-proveedor",
+              "/compras/devoluciones",
+              "compras.devolucion_proveedor.titulo_lista",
+            ],
             ["pantalla", "notas-de-credito", "/compras/notas", "compras.factura.notas_de_credito"],
             ["pantalla", "gastos", "/compras/gastos", "compras.gasto.titulo_lista"],
             [
@@ -1041,6 +1078,18 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
             ],
             ["pantalla", "rubros-de-gasto", "/compras/rubros-de-gasto", "compras.rubro.titulo"],
             ["pantalla", "nivel-de-compras", "/compras/nivel", "compras.nivel.titulo"],
+            [
+              "pantalla",
+              "respuestas-de-pedidos",
+              "/compras/pedidos-de-pago/respuestas",
+              "compras.pedidos_de_pago.respuestas_titulo",
+            ],
+            [
+              "pantalla",
+              "destinatario-de-pedidos",
+              "/compras/pedidos-de-pago/destinatario",
+              "roles.accion.pedidos_de_pago.configurar",
+            ],
             ["pantalla", "libro-iva-compras", "/compras/libro-iva", "compras.libro_iva.titulo"],
             [
               "pantalla",

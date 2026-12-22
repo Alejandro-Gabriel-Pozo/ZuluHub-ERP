@@ -1,5 +1,6 @@
 import {
   comprasParaDevolverDentro,
+  type ComprasParaDevolver,
   type EntradaDeComprasParaDevolver,
   listarDevolucionesDentro,
   motivosDeDevolucionDentro,
@@ -16,6 +17,7 @@ import { err } from "../../../primitivas/resultado/resultado";
 import { type Lector, type RDeConsulta } from "./comun";
 
 export type {
+  ComprasParaDevolver,
   EntradaDeComprasParaDevolver,
   LineaParaDevolverDeUnaCompra,
   MotivoDeDevolucion,
@@ -48,7 +50,7 @@ export function armarConsultasDeDevoluciones(leer: Lector) {
     comprasParaDevolver(
       contexto: Parameters<Lector>[0],
       entrada: EntradaDeComprasParaDevolver,
-    ): Promise<RDeConsulta<readonly LineaParaDevolverDeUnaCompra[]>> {
+    ): Promise<RDeConsulta<ComprasParaDevolver>> {
       return leer(contexto, ["devoluciones_a_proveedor.registrar"], (tx) =>
         comprasParaDevolverDentro(tx, contexto, entrada),
       ).then((r) => (r.ok ? r.valor : r));

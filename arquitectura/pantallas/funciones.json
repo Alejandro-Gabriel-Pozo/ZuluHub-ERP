@@ -212,13 +212,6 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/salida-de-dinero"
     },
-    "caja.registrarSalidaDeDineroPorOtroMedio": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
-    },
     "caja.resumenDeSesion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja"
@@ -832,6 +825,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
     },
+    "compras.cargarLaFacturaDeLaCompra": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/cargar-factura"
+    },
     "compras.cerrarOrden": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla: «Cerrar con saldo» no se construyó en las pantallas de órdenes (DEC-COM-018); antes figuraba por error con la pantalla de producción.",
@@ -873,10 +870,8 @@
       "ruta": "web:/s/app/compras/nivel"
     },
     "compras.configurarDestinatarioDePedidos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Pedido de pago a Administración (17/12/2026): el servidor y su guarda están hechos; la pantalla de pedir el pago, ver los pedidos y anular es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
-      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/destinatario"
     },
     "compras.configurarTolerancias": {
       "estado": "SOLO_SERVIDOR",
@@ -942,10 +937,8 @@
       "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.destinatarioDePedidos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Pedido de pago a Administración (17/12/2026): la consulta está hecha; la pantalla de pedidos de pago es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
-      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/destinatario"
     },
     "compras.devolverAlProveedor": {
       "estado": "CON_PANTALLA",
@@ -1052,10 +1045,8 @@
       "vence": "2027-03-10"
     },
     "compras.listarRespuestasDePedidos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Respuestas por correo a un pedido de pago (tramo 4, 18/12/2026): sin pantalla hasta B2 y la pantalla de respuestas, con sus textos y ficha aceptados; el enviar pedidos sigue apagado hasta terminar el tramo 4.",
-      "tramo": "Pantalla de respuestas a pedidos de pago (ver las asignadas y las sin asignar), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/respuestas"
     },
     "compras.listarRecepcionesSeparadas": {
       "estado": "CON_PANTALLA",
@@ -1976,6 +1967,48 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/portal"
     },
+    "presupuestos.anularPresupuesto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.crearPresupuesto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.editarPresupuesto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.listarPresupuestos": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.reemplazarPresupuesto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.registrarRespuesta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.verPresupuesto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
     "produccion.abrirOrden": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/produccion"
@@ -2378,6 +2411,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/recetas"
     },
+    "tarifas.agregarConcepto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Plan v2 de tarifas (22/12/2026): los conceptos de la tarifa nacen en el servidor; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "Pantalla «Tarifas» del plan v2 (PR 3).",
+      "vence": "2027-03-10"
+    },
     "tarifas.agregarPeriodo": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
@@ -2448,6 +2487,12 @@
       "estado": "SOLO_SERVIDOR",
       "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
       "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
+      "vence": "2027-03-10"
+    },
+    "tarifas.quitarConcepto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Plan v2 de tarifas (22/12/2026): los conceptos de la tarifa nacen en el servidor; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "Pantalla «Tarifas» del plan v2 (PR 3).",
       "vence": "2027-03-10"
     },
     "tarifas.reactivarTarifa": {
@@ -3089,6 +3134,34 @@
     "compras.comprasParaDevolver": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/devoluciones/nueva"
+    },
+    "caja.anularTraspasoDeCajaFuerte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b-2: historial, anulación y conteo de la caja fuerte.",
+      "vence": "2027-03-15"
+    },
+    "caja.arrancarCajaFuerte": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte"
+    },
+    "caja.contarCajaFuerte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b-2: historial, anulación y conteo de la caja fuerte.",
+      "vence": "2027-03-15"
+    },
+    "caja.crearCajaFuerte": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte"
+    },
+    "caja.listarCajasFuertes": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte"
+    },
+    "caja.traspasarCajaFuerte": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte"
     }
   }
 }

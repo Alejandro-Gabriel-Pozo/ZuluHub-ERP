@@ -71,6 +71,8 @@ type Constancia = Readonly<{
   accion: string;
   entidad:
     | "caja"
+    | "caja_fuerte"
+    | "movimiento_de_caja_fuerte"
     | "medio_de_pago"
     | "cuenta_de_cobro"
     | "sesion_caja"

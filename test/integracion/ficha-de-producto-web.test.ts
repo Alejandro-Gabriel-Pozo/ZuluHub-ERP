@@ -141,6 +141,7 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
       unidadBaseId: "UNIDAD",
       activo: true,
       seVende: true,
+      admiteAlicuota: true,
       seCompra: false,
       admiteControlDeStock: false,
       admiteFracciones: true,
@@ -504,7 +505,7 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
         nombre: `Editado ${claseDeUso.replace("_", " ")}`,
         codigo: `C-${claseDeUso.replace("_", "-")}`,
         nombre_de_cocina: vende ? "COCINA" : null,
-        alicuota_iva: vende ? "10.5" : null,
+        alicuota_iva: claseDeUso === "ELABORADO" ? null : "10.5", // DEC-COM-209
       });
     }
   });

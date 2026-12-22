@@ -448,7 +448,7 @@ describe("Gate: borradores", () => {
  * web, los componentes y el recorrido. Cualquier otra combinación los deja en rojo (fail-closed). Cada caso de abajo es una violación inyectada.
  */
 describe("Gate: CI liviano en un pull request hacia la rama de integración", () => {
-  const BASE = "integracion/modulos-v2";
+  const BASE = "integracion/2026-12";
   const LIVIANO_SIN_WEB: Needs = {
     "mutacion-plan": {
       result: "success",
@@ -472,6 +472,20 @@ describe("Gate: CI liviano en un pull request hacia la rama de integración", ()
   };
   const evaluar = (cambios: Needs, evento = "pull_request", base = BASE) =>
     evaluarGate(con(cambios), evento, base);
+
+  it("VIOLACIÓN: liviano con grupos de dinero (hay == true) y la mutación saltada o fallida queda en rojo", () => {
+    for (const resultado of ["skipped", "failure", "cancelled"]) {
+      const conDinero = {
+        ...LIVIANO_SIN_WEB,
+        "mutacion-plan": {
+          result: "success",
+          outputs: { hay: "true", estabilidad: "false", liviano: "true", toca_web: "false" },
+        },
+        mutacion: { result: resultado },
+      };
+      expect(evaluar(conDinero), resultado).toContain(`mutacion: ${resultado}`);
+    }
+  });
 
   it("liviano sin tocar la web: mutación, Estabilidad y los tres de la web saltados pasan", () => {
     expect(evaluar(LIVIANO_SIN_WEB)).toEqual([]);

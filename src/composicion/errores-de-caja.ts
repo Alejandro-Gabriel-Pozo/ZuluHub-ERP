@@ -39,6 +39,10 @@ import type {
   ErrorAlListarCuentasDeCobro,
   ErrorAlReactivarCaja,
   ErrorAlReactivarMedioDePago,
+  ErrorAlArrancarCajaFuerte,
+  ErrorAlCrearCajaFuerte,
+  ErrorAlListarCajasFuertes,
+  ErrorAlTraspasarCajaFuerte,
   ErrorDeImputacionDeLaSalida,
 } from "../modulos/caja/publico";
 import type { Resultado } from "../primitivas/resultado/resultado";
@@ -95,7 +99,11 @@ type ErrorDeCaja =
   | ErrorAlResumirSesion
   | ErrorAlListarMovimientos
   | ErrorAlPrepararCierre
-  | ErrorDeImputacionDeLaSalida;
+  | ErrorDeImputacionDeLaSalida
+  | ErrorAlCrearCajaFuerte
+  | ErrorAlArrancarCajaFuerte
+  | ErrorAlTraspasarCajaFuerte
+  | ErrorAlListarCajasFuertes;
 
 /** Los errores del dominio que son un texto propio de caja (los motivos del guard y los códigos de otros módulos tienen el suyo). */
 type ErrorPropio = Exclude<Extract<ErrorDeCaja, string>, MotivoDeRechazo>;
@@ -195,6 +203,14 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   RUBRO_NO_ADMITIDO: "CAJA_ACCION_NO_PERMITIDA",
   RUBRO_NO_ENCONTRADO: "CAJA_ACCION_NO_PERMITIDA",
   RUBRO_INACTIVO: "CAJA_ACCION_NO_PERMITIDA",
+  // La caja fuerte (E1b-1): sacar más de lo que hay tiene texto propio aprobado (DEC-CAJ-132); el resto, el genérico.
+  CAJA_FUERTE_SIN_SALDO_SUFICIENTE: "CAJA_FUERTE_SIN_SALDO_SUFICIENTE",
+  CAJA_FUERTE_DUPLICADA: "CAJA_ACCION_NO_PERMITIDA",
+  CAJA_FUERTE_NO_ENCONTRADA: "CAJA_ACCION_NO_PERMITIDA",
+  CAJA_FUERTE_YA_ARRANCADA: "CAJA_ACCION_NO_PERMITIDA",
+  CAJA_FUERTE_SIN_SALDO_INICIAL: "CAJA_ACCION_NO_PERMITIDA",
+  CAJA_FUERTE_SALDO_CAMBIO: "CAJA_ACCION_NO_PERMITIDA",
+  SENTIDO_INVALIDO: "CAJA_ACCION_NO_PERMITIDA",
 };
 
 /** Los errores con forma de objeto que son del negocio y no tienen texto propio: el dato que el medio no admite, los límites del plan (la caja de más) y los de la operación de la caja. Todos, el genérico. */

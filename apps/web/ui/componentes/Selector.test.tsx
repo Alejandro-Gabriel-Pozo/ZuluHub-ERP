@@ -22,7 +22,7 @@ function Probado({
   const [valor, setValor] = useState("");
   return (
     <Selector
-      dato="pendiente"
+      dato="medio-de-cobro"
       etiqueta="Medio de pago"
       valor={valor}
       alCambiar={setValor}
@@ -89,7 +89,7 @@ describe("Selector", () => {
   it("sin texto de elegir, no ofrece una opción vacía", async () => {
     await render(
       <Selector
-        dato="pendiente"
+        dato="medio-de-cobro"
         etiqueta="Medio"
         valor="efectivo"
         alCambiar={() => undefined}

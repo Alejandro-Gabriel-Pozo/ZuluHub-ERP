@@ -12,6 +12,7 @@ import { irAPorDefecto } from "../nueva/apoyo-de-nueva-compra";
 import {
   FACTURA_VACIA,
   facturaParaCotizar,
+  sinLinea,
   type FacturaCotizada,
   type FacturaEscrita,
 } from "../nueva/modelo-de-factura";
@@ -206,6 +207,7 @@ export function PantallaDeCargarFactura({
           deshabilitado={!editable}
           alTocar={() => {
             setRenglones(renglones.filter((x) => x.id !== r.id));
+            setFactura(sinLinea(factura, r.id));
             editado();
           }}
         >

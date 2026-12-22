@@ -73,11 +73,11 @@ describe("verLasOpcionesDelAlta", () => {
       ok: true,
       dato: {
         clases: [
-          { valor: "MATERIA_PRIMA", seVende: false },
-          { valor: "INSUMO", seVende: false },
-          { valor: "REVENTA", seVende: true },
-          { valor: "ELABORADO", seVende: false },
-          { valor: "VENDIBLE", seVende: true },
+          { valor: "MATERIA_PRIMA", seVende: false, admiteAlicuota: true },
+          { valor: "INSUMO", seVende: false, admiteAlicuota: true },
+          { valor: "REVENTA", seVende: true, admiteAlicuota: true },
+          { valor: "ELABORADO", seVende: false, admiteAlicuota: false },
+          { valor: "VENDIBLE", seVende: true, admiteAlicuota: true },
         ],
         unidades: Object.keys(UNIDADES),
         alicuotas: ["21", "10.5", "27", "5", "2.5", "0"],
@@ -239,7 +239,7 @@ describe("crearElProducto", () => {
     const { m, d } = montar();
     await crearElProducto(d, contexto, {
       ...PEDIDO,
-      claseDeUso: "INSUMO",
+      claseDeUso: "ELABORADO",
       nombreDeCocina: "X",
       seccionDeCartaId: SECCION,
     });

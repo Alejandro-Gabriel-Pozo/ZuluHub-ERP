@@ -83,6 +83,7 @@ describe.skipIf(base === null)("compras: rastro de una factura", () => {
       transacciones: c.entorno,
       correo,
       almacen: c.almacen,
+      dominioDeRespuestas: "respuestas.ejemplo.test",
     });
     await manejador(
       {
@@ -191,6 +192,7 @@ describe.skipIf(base === null)("compras: rastro de una factura", () => {
       transacciones: c.entorno,
       correo: crearCorreoFalso(),
       almacen: c.almacen,
+      dominioDeRespuestas: "respuestas.ejemplo.test",
     });
     await manejador(
       {

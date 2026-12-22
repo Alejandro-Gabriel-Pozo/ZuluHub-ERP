@@ -159,6 +159,7 @@ export function armarLaFichaDeDevolucion(
 
 /** Las líneas de compra con algo por devolver del proveedor elegido, tal como las entrega el servidor (`comprasParaDevolver`). */
 export type ComprasParaDevolverParaLaPantalla = Readonly<{
+  compraObligatoria: boolean;
   lineas: readonly Readonly<{
     recepcionId: string;
     compraNumero: number;
@@ -194,6 +195,17 @@ export function opcionesDeCompraDelProducto(
       valor: valorDeLaCompra(l.recepcionId, l.linea),
       etiqueta: `${textos.compra} ${String(l.compraNumero)} · ${formatearFecha(l.fechaNegocio)} · ${textos.recibido} ${formatearCantidadConUnidad(l.recibido, nombreDeUnidad(producto.unidadId))}`,
     }));
+}
+
+/**
+ * Los productos del depósito que se ofrecen: con la compra obligatoria, solo los que vienen de alguna compra de ese proveedor (los demás no se podrían devolver).
+ */
+export function productosQueSeOfrecen<P extends Readonly<{ productoId: string }>>(
+  productos: readonly P[],
+  compras: ComprasParaDevolverParaLaPantalla | null,
+): readonly P[] {
+  if (compras?.compraObligatoria !== true) return productos;
+  return productos.filter((p) => compras.lineas.some((l) => l.productoId === p.productoId));
 }
 
 /** Lo que se escribió en la hoja: una cantidad por producto (en blanco = no se devuelve). */
@@ -258,6 +270,7 @@ export function armarElPedidoDeDevolucion(
     ];
   });
   if (lineas.length === 0) return null;
+  if (compras?.compraObligatoria === true && lineas.some((l) => !("recepcionId" in l))) return null;
   const numero = remito.numero.trim();
   const escribioRemito = numero !== "" || remito.fecha !== "";
   return {
