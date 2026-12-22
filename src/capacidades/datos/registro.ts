@@ -29,6 +29,7 @@ import { DATOS_DE_OPCIONES } from "./registro-de-opciones";
 import { DATOS_DE_PRESENTACIONES } from "./registro-de-presentaciones";
 import { DATOS_DE_PRODUCCION } from "./registro-de-produccion";
 import { DATOS_DE_PLATAFORMA } from "./registro-de-plataforma";
+import { DATOS_DE_SEGUNDO_FACTOR } from "./registro-de-segundo-factor";
 import { DATOS_DE_PLATAFORMA_ALTAS } from "./registro-de-plataforma-altas";
 import { DATOS_DE_PRODUCTOS } from "./registro-de-productos";
 import { DATOS_DE_PRODUCTOS_FOTO } from "./registro-de-productos-foto";
@@ -105,6 +106,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   produccion: DATOS_DE_PRODUCCION,
   plataforma: DATOS_DE_PLATAFORMA,
   "plataforma-altas": DATOS_DE_PLATAFORMA_ALTAS,
+  "segundo-factor": DATOS_DE_SEGUNDO_FACTOR,
   presentaciones: DATOS_DE_PRESENTACIONES,
   productos: DATOS_DE_PRODUCTOS,
   promociones: DATOS_DE_PROMOCIONES,
@@ -155,6 +157,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_PRODUCCION,
   ...DATOS_DE_PLATAFORMA,
   ...DATOS_DE_PLATAFORMA_ALTAS,
+  ...DATOS_DE_SEGUNDO_FACTOR,
   ...DATOS_DE_PRESENTACIONES,
   ...DATOS_DE_PRODUCTOS,
   ...DATOS_DE_PROMOCIONES,
