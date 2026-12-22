@@ -3,7 +3,7 @@ import type { TextosDeRespuestas } from "./textos-de-respuestas";
 import estilos from "../Compras.module.css";
 
 /** Lo que la pantalla muestra de una respuesta (lo que entrega el servidor: `respuestas-de-pedidos-web.ts`). */
-export type RespuestaParaMostrar = Readonly<{
+type RespuestaParaMostrar = Readonly<{
   id: string;
   pedido: string | null;
   sinAsignar: boolean;
