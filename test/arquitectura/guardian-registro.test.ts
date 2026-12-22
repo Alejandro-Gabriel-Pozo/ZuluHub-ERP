@@ -27,9 +27,12 @@ function problemasDe(lista: unknown): string[] {
 }
 
 describe("registro de contratos", () => {
-  it("el registro real de producción arranca vacío y es válido", () => {
-    expect(real).toEqual([]);
-    expect(cargarRegistro(real).contratos).toEqual([]);
+  it("el registro real de producción es válido y tiene sus tres contratos", () => {
+    expect(cargarRegistro(real).contratos.map((c) => c["id"])).toEqual([
+      "huella-canonica",
+      "desfase-de-argentina",
+      "zona-de-argentina",
+    ]);
   });
 
   it("un contrato completo carga y se indexa por id", () => {
