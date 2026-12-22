@@ -80,7 +80,8 @@ const USO = "apps/web/ui/plantillas/compras/nueva/";
 
 const DE_LOS_BUSCADORES: FuenteDeTexto = {
   decidio: "el dueño, hoja 4 del 22/12/2026, «3. A» y «4. A» (DEC-COM-211)",
-  donde: "arquitectura/decisiones/registro/DEC-COM-211.json",
+  donde:
+    "arquitectura/decisiones/registro/DEC-COM-211.json (hoja 4 del dueño; todavía no está en Pedernal-docs)",
 };
 
 const DE_LA_DIFERENCIA: FuenteDeTexto = {

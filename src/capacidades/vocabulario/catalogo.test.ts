@@ -405,6 +405,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "clientes.error.parte_inactiva_con_ese_documento": "Ya existe, pero está desactivada",
     });
     expect(de("compras")).toMatchObject({
+      "compras.busqueda.escribi_para_ver_mas": "Escribí para ver más",
       "compras.compra.comprar_y_recibir": "Comprar y recibir",
       "compras.compra.costo_por_unidad_de_stock": "Costo por unidad de stock",
       "compras.factura.tomar_costo": "Tomar el costo de la factura",

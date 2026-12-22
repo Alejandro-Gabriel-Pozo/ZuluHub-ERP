@@ -55,6 +55,12 @@ export type FichaDeOrdenes = Readonly<{
   estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
 }>;
 
+const DE_LOS_BUSCADORES: FuenteDeTexto = {
+  decidio: "el dueño, hoja 4 del 22/12/2026, «3. A» y «4. A» (DEC-COM-211)",
+  donde:
+    "arquitectura/decisiones/registro/DEC-COM-211.json (hoja 4 del dueño; todavía no está en Pedernal-docs)",
+};
+
 const DE_LA_MAQUETA: FuenteDeTexto = {
   decidio:
     "el dueño: textos del prototipo aprobado `orden.html` (09/11/2026, ajustado el 18/11/2026, fila 285) y, para los nuevos («Orden»), aceptación del orquestador por delegación de textos (DDD:173)",
