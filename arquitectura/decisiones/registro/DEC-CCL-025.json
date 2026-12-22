@@ -1,10 +1,10 @@
 {
   "id": "DEC-CCL-025",
   "fecha": "2026-12-22",
-  "quien": "dueño",
+  "quien": "sesión",
   "tipo": "DINERO",
-  "estado": "CONFIRMADA",
-  "decision": "La seña no suma en el saldo de la cuenta corriente: no baja lo que el cliente debe ni le sube lo disponible para comprar a cuenta. Cuenta recién lo que se aplica o se deja a favor.",
-  "que_cambia": "Se ve aparte en la ficha del cliente con su reserva (T5); se aplica una sola vez a esa estadía; al cancelar, si se deja a favor (solo cliente identificado), ahí suma. No cambia cómo se factura.",
-  "donde": "Dueño, 22/12/2026, transmitido por Padre: «DEC-CCL-025: A (no suma). Hacerlo antes de que Reservas cree señas.»; src/modulos/saldos_de_partes/persistencia/sena-retenida.ts"
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO sin decidir: la seña de una reserva cuenta en el saldo de la cuenta corriente del cliente como cualquier otro crédito.",
+  "que_cambia": "Una seña baja lo que el cliente figura debiendo y le sube lo disponible para comprar a cuenta. Si no debe contar: se excluye de esas lecturas sin reescribir datos, antes de que Reservas cree señas.",
+  "donde": "Sin respuesta del dueño al 22/12/2026; M1 PR 2, aceptado por Padre como supuesto; src/modulos/cuenta_corriente/casos-de-uso/cobrar-al-cliente-en-tx.ts"
 }

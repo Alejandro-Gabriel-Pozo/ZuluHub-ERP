@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { fuenteDeSaldoDelLibro } from "../../src/composicion/anonimizacion-de-partes";
 import { crearApoyoDeLaExportacionDeCuentaCorriente } from "../../src/composicion/apoyo-de-exportacion-de-cuenta-corriente";
 import {
   crearCasosDeUsoDeCuentaCorriente,
@@ -205,6 +206,19 @@ describe.skipIf(base === null)("cuenta corriente: la seña retenida no suma en e
       ),
     );
     await esperar(c, "30000.00", "70000.00");
+  });
+
+  it("una seña retenida sigue bloqueando la anonimización, aunque el saldo que se muestra sea cero", async () => {
+    const c = await cliente("100000.00");
+    await asentar(c, "SENA", "-50000.00");
+    const mostrado = valorDe(await enTx((tx) => saldoDeParte(tx, e.gerente, c, "A_COBRAR")));
+    expect(mostrado).toEqual(importeDesdeTexto(ARS, "0.00"));
+    const impedimentos = valorDe(
+      await enTx((tx) => fuenteDeSaldoDelLibro(tx.saldos)(e.gerente.empresaId, c)),
+    );
+    expect(impedimentos).toEqual([
+      { modulo: "saldos_de_partes", motivo: "SALDO_DISTINTO_DE_CERO" },
+    ]);
   });
 
   it("la exportación sigue disponible para un cliente con señas", async () => {
