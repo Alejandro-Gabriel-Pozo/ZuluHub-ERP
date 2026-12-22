@@ -20,12 +20,16 @@ export type PropsDeIcono =
   | (Base & Readonly<{ decorativo: true; etiqueta?: never }>);
 
 export function Icono(props: PropsDeIcono) {
-  const Dibujo = CATALOGO_DE_ICONOS[props.clave];
+  const dibujar = CATALOGO_DE_ICONOS[props.clave];
   const lado = TAMANOS_DE_ICONO[props.tamano ?? "medio"];
   if (props.decorativo === true) {
-    return <Dibujo size={lado} strokeWidth={2} aria-hidden="true" focusable="false" />;
+    return dibujar({ size: lado, strokeWidth: 2, "aria-hidden": "true", focusable: "false" });
   }
-  return (
-    <Dibujo size={lado} strokeWidth={2} role="img" aria-label={props.etiqueta} focusable="false" />
-  );
+  return dibujar({
+    size: lado,
+    strokeWidth: 2,
+    role: "img",
+    "aria-label": props.etiqueta,
+    focusable: "false",
+  });
 }

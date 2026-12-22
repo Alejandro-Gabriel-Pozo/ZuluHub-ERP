@@ -1,0 +1,666 @@
+# Autorizaciones y citas del dueño (actas)
+
+Extraídas de CLAUDE.md el 22/12/2026. Las citas van tal cual, sin corregir. «Sin cita textual»: CLAUDE.md menciona la decisión o el rol del dueño sin transcribir sus palabras.
+La línea de origen se copia literal; los números de línea son los de ese día.
+
+## A-01. Encabezado del archivo (idioma y rol del dueño)
+
+- Fecha: sin fecha (rol del dueño)
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 3):
+
+```text
+Idioma: español rioplatense. El dueño define el negocio y no programa; la calidad técnica es responsabilidad
+```
+
+## A-02. Antes de entregar, solo comprobaciones rápidas locales (`previo`)
+
+- Fecha: 17/11/2026
+- Cita: «4.-si»
+- Origen (CLAUDE.md, línea 14):
+
+```text
+  (dueño, 17/11/2026, «4.-si»). `previo` (dueño, 26/11/2026, «Sí a las dos, a tu recomendación») previene las 26 ejecuciones rojas del CI en dos días por olvido local
+```
+
+## A-03. Antes de entregar, solo comprobaciones rápidas locales (`previo`)
+
+- Fecha: 26/11/2026
+- Cita: «Sí a las dos, a tu recomendación»
+- Origen (CLAUDE.md, línea 14):
+
+```text
+  (dueño, 17/11/2026, «4.-si»). `previo` (dueño, 26/11/2026, «Sí a las dos, a tu recomendación») previene las 26 ejecuciones rojas del CI en dos días por olvido local
+```
+
+## A-04. Antes de entregar, solo comprobaciones rápidas locales (`previo`)
+
+- Fecha: 26/11/2026
+- Cita: «Si»
+- Origen (CLAUDE.md, línea 17):
+
+```text
+  **Excepción de tiempo (dueño, 26/11/2026, «Si»):** si el último paso de `previo` (`vitest related`, las pruebas del diff) pasa de 20 minutos, se puede empujar con todos los pasos
+```
+
+## A-05. Antes de entregar, solo comprobaciones rápidas locales (`previo`)
+
+- Fecha: 26/11/2026
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 21):
+
+```text
+  **Sin repetir `previo` después de reintegrar (dueño, 26/11/2026):** si un PR ya corrió `previo` completo, no se repite después de traer la integración; se empuja directo, el CI hace el resto y solo se corren las pruebas puntuales de los archivos con conflicto. Previene: las reintegraciones reiniciaban 20 minutos o más por PR. Chequeo: proceso (se avisa en el PR); `previo.test.ts` solo afirma que `CLAUDE.md` lleva la regla.
+```
+
+## A-06. CI liviano RETIRADO
+
+- Fecha: 25/11/2026 (retirado el 27/11/2026)
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 29):
+
+```text
+- **CI liviano RETIRADO (dueño, 25/11/2026; retirado el 27/11/2026).** El CI liviano (un PR hacia `integracion/modulos-v2` sin mutación, Estabilidad ni CodeQL, y con la web solo si el cambio la tocaba) existió mientras
+```
+
+## A-07. Parar la línea
+
+- Fecha: 17/11/2026; ampliada el 25/11/2026; reescrita el 26/11/2026
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 34):
+
+```text
+- **Parar la línea (dueño, 17/11/2026, ampliada el 25/11/2026; reescrita el 26/11/2026 al retirar la integración).** Si la nocturna de `main` (`ci.yml`, `schedule` 06:17 UTC: mutación
+```
+
+## A-08. Parar la línea
+
+- Fecha: 19/12/2026
+- Cita: «Sí, siempre que la corrida nocturna avise cuando falla y no falle en silencio»
+- Registro: DEC-CI-006
+- Origen (CLAUDE.md, línea 40):
+
+```text
+  **La nocturna avisa (dueño, 19/12/2026, «Sí, siempre que la corrida nocturna avise cuando falla y no falle en silencio»).** `aviso-de-nocturna-roja.yml` abre un issue, o comenta en el abierto, cuando el `schedule` del CI en `main` no termina en verde, y menciona y asigna al dueño. No cubre que GitHub no dispare el `schedule`: la mirada de la mañana sigue. Previene: una nocturna roja que falla en silencio. Chequeo: `test/arquitectura/aviso-de-nocturna-roja.test.ts`.
+```
+
+## A-09. Borradores, compatibilidad con `main` y reintento del CI
+
+- Fecha: 01/12/2026
+- Cita: «Si»
+- Origen (CLAUDE.md, línea 41):
+
+```text
+- **Borradores, compatibilidad con `main` y reintento del CI (dueño, 01/12/2026, «Si»).** Un pull request en BORRADOR corre solo lo rápido (estático, guardián, seguridad, flujos, dependencias y el plan de mutación); las pruebas con Postgres, Estabilidad, la mutación, la web, los
+```
+
+## A-10. Borradores, compatibilidad con `main` y reintento del CI
+
+- Fecha: sin fecha (check requerido)
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 43):
+
+```text
+  `compat-con-main.yml` publica el estado «compat-con-main» (lo rápido de arquitectura sobre el merge con la `main` de hoy) en cada pull request listo, al empujar y cada vez que `main` avanza. Verifica en un job con solo `contents: read`, sin token ni caché (corre código del pull request) y publica desde OTRO job sin checkout (un pull request no puede falsificar estados); el dueño lo suma como check requerido en el ruleset de `main`.
+```
+
+## A-11. Pruebas sin azar
+
+- Fecha: 01/12/2026
+- Cita: «Si»
+- Origen (CLAUDE.md, línea 46):
+
+```text
+- **Pruebas sin azar (dueño, 01/12/2026, «Si»).** Una prueba no afirma `.not.toMatch(/1000|…/)` ni `.not.toContain("77")` sobre un texto de `JSON.stringify(...)`: los UUID al azar del mismo JSON contienen esos dígitos de vez en cuando y la prueba falla sin que nada cambie (#681, 30/11/2026); se miran las
+```
+
+## A-12. Topes de tiempo de las pruebas que recorren archivos
+
+- Fecha: 01/12/2026
+- Cita: «Si»
+- Origen (CLAUDE.md, línea 49):
+
+```text
+- **Topes de tiempo de las pruebas que recorren archivos (dueño, 01/12/2026, «Si»).** Toda prueba de `test/arquitectura/` e `test/integracion/`, y cualquier otra que lista el repositorio o lanza un proceso (`globSync`, `readdirSync`, `execFileSync`…), corre con 60 s de tope en vez de los 5 s de vitest
+```
+
+## A-13. Datos con lectores medidos en el plan de la mutación
+
+- Fecha: 01/12/2026
+- Cita: «Si»
+- Origen (CLAUDE.md, línea 52):
+
+```text
+- **Datos con lectores medidos en el plan de la mutación (dueño, 01/12/2026, «Si» a las medidas 1 a 3 de reducir el costo del CI).** Un pull request que solo cambia un archivo de datos (`arquitectura/pantallas/funciones.json`, `arquitectura/deuda/*.json`, el registro de decisiones, los catálogos congelados, workflows que no son `ci.yml`) ya no corre los 145 grupos por «lo que el grafo no explica»:
+```
+
+## A-14. Reintentos de la infraestructura del CI
+
+- Fecha: 01/12/2026
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 57):
+
+```text
+- **Reintentos de la infraestructura del CI (dueño, 01/12/2026).** `reintento-por-runner-caido.yml` reintenta UNA vez también un job que falló SOLO en un paso de preparación (preparar el job, checkout, Node, instalación, Chromium) con «Connection timed out», «Temporary failure in name resolution» o «TLS handshake timeout» en su log; los jobs que instalan Playwright configuran antes `apt` con reintentos y tope de espera
+```
+
+## A-15. Relajaciones de pruebas
+
+- Fecha: 25/11/2026
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 59):
+
+```text
+- **Relajaciones de pruebas (dueño, 25/11/2026).** El cliente tendrá 1 o 2 personas operando por sucursal como máximo, así que se corre menos de lo que el CI
+```
+
+## A-16. Mutación por nivel
+
+- Fecha: 25/11/2026
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 64):
+
+```text
+- **Mutación por nivel (dueño, 25/11/2026).** Todo grupo de `arquitectura/mutacion/*.json` declara su `nivel` y el umbral de mutación sale de `arquitectura/niveles-de-mutacion.json`:
+```
+
+## A-17. Variables de entorno y secretos: nunca se escriben valores acá
+
+- Fecha: sin fecha
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 74):
+
+```text
+- **Variables de entorno y secretos: nunca se escriben valores acá.** Las maneja el dueño en Vercel y Neon.
+```
+
+## A-18. Ninguna sesión escribe en la base `production`
+
+- Fecha: 2026-11-16
+- Cita: «respaldos A»
+- Origen (CLAUDE.md, línea 82):
+
+```text
+- **Ninguna sesión escribe en la base `production` (dueño, 2026-11-16, «respaldos A»).** Ningún agente, sesión, herramienta (incluido el MCP
+```
+
+## A-19. Ninguna sesión escribe en la base `production`
+
+- Fecha: sin fecha (borrar y restaurar lo hace el dueño)
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 85):
+
+```text
+  el dueño, en la consola. Las migraciones llegan a producción solo por `migrar.yml`, con su aprobación y con un **snapshot previo
+```
+
+## A-20. Ninguna sesión escribe en la base `production`
+
+- Fecha: 27/11/2026
+- Cita: «SI a tus recomendaciones»
+- Origen (CLAUDE.md, línea 92):
+
+```text
+  **Excepción (dueño, 27/11/2026, «SI a tus recomendaciones»; el tercer workflow, dueño, 27/11/2026, «Si»; el cuarto, dueño, 01/12/2026, «Si» y «APRUEBO LO QUE NECESITE SER APROBADO»; el quinto, dueño, 02/12/2026, «Si si»; el sexto, dueño, 10/12/2026, «autorizo el workflow»; el octavo, dueño, 14/12/2026, «Si»):** `alta-de-cliente.yml` (que escribe en la base del hotel: administrador de plataforma, plan, marca, dominios, empresa y módulos),
+```
+
+## A-21. Ninguna sesión escribe en la base `production`
+
+- Fecha: 27/11/2026 (tercer workflow)
+- Cita: «Si»
+- Origen (CLAUDE.md, línea 92):
+
+```text
+  **Excepción (dueño, 27/11/2026, «SI a tus recomendaciones»; el tercer workflow, dueño, 27/11/2026, «Si»; el cuarto, dueño, 01/12/2026, «Si» y «APRUEBO LO QUE NECESITE SER APROBADO»; el quinto, dueño, 02/12/2026, «Si si»; el sexto, dueño, 10/12/2026, «autorizo el workflow»; el octavo, dueño, 14/12/2026, «Si»):** `alta-de-cliente.yml` (que escribe en la base del hotel: administrador de plataforma, plan, marca, dominios, empresa y módulos),
+```
+
+## A-22. Ninguna sesión escribe en la base `production`
+
+- Fecha: 01/12/2026 (cuarto)
+- Cita: «Si»
+- Origen (CLAUDE.md, línea 92):
+
+```text
+  **Excepción (dueño, 27/11/2026, «SI a tus recomendaciones»; el tercer workflow, dueño, 27/11/2026, «Si»; el cuarto, dueño, 01/12/2026, «Si» y «APRUEBO LO QUE NECESITE SER APROBADO»; el quinto, dueño, 02/12/2026, «Si si»; el sexto, dueño, 10/12/2026, «autorizo el workflow»; el octavo, dueño, 14/12/2026, «Si»):** `alta-de-cliente.yml` (que escribe en la base del hotel: administrador de plataforma, plan, marca, dominios, empresa y módulos),
+```
+
+## A-23. Ninguna sesión escribe en la base `production`
+
+- Fecha: 01/12/2026 (cuarto)
+- Cita: «APRUEBO LO QUE NECESITE SER APROBADO»
+- Origen (CLAUDE.md, línea 92):
+
+```text
+  **Excepción (dueño, 27/11/2026, «SI a tus recomendaciones»; el tercer workflow, dueño, 27/11/2026, «Si»; el cuarto, dueño, 01/12/2026, «Si» y «APRUEBO LO QUE NECESITE SER APROBADO»; el quinto, dueño, 02/12/2026, «Si si»; el sexto, dueño, 10/12/2026, «autorizo el workflow»; el octavo, dueño, 14/12/2026, «Si»):** `alta-de-cliente.yml` (que escribe en la base del hotel: administrador de plataforma, plan, marca, dominios, empresa y módulos),
+```
+
+## A-24. Ninguna sesión escribe en la base `production`
+
+- Fecha: 02/12/2026 (quinto)
+- Cita: «Si si»
+- Origen (CLAUDE.md, línea 92):
+
+```text
+  **Excepción (dueño, 27/11/2026, «SI a tus recomendaciones»; el tercer workflow, dueño, 27/11/2026, «Si»; el cuarto, dueño, 01/12/2026, «Si» y «APRUEBO LO QUE NECESITE SER APROBADO»; el quinto, dueño, 02/12/2026, «Si si»; el sexto, dueño, 10/12/2026, «autorizo el workflow»; el octavo, dueño, 14/12/2026, «Si»):** `alta-de-cliente.yml` (que escribe en la base del hotel: administrador de plataforma, plan, marca, dominios, empresa y módulos),
+```
+
+## A-25. Ninguna sesión escribe en la base `production`
+
+- Fecha: 10/12/2026 (sexto)
+- Cita: «autorizo el workflow»
+- Origen (CLAUDE.md, línea 92):
+
+```text
+  **Excepción (dueño, 27/11/2026, «SI a tus recomendaciones»; el tercer workflow, dueño, 27/11/2026, «Si»; el cuarto, dueño, 01/12/2026, «Si» y «APRUEBO LO QUE NECESITE SER APROBADO»; el quinto, dueño, 02/12/2026, «Si si»; el sexto, dueño, 10/12/2026, «autorizo el workflow»; el octavo, dueño, 14/12/2026, «Si»):** `alta-de-cliente.yml` (que escribe en la base del hotel: administrador de plataforma, plan, marca, dominios, empresa y módulos),
+```
+
+## A-26. Ninguna sesión escribe en la base `production`
+
+- Fecha: 14/12/2026 (octavo)
+- Cita: «Si»
+- Registro: DEC-CI-004
+- Origen (CLAUDE.md, línea 92):
+
+```text
+  **Excepción (dueño, 27/11/2026, «SI a tus recomendaciones»; el tercer workflow, dueño, 27/11/2026, «Si»; el cuarto, dueño, 01/12/2026, «Si» y «APRUEBO LO QUE NECESITE SER APROBADO»; el quinto, dueño, 02/12/2026, «Si si»; el sexto, dueño, 10/12/2026, «autorizo el workflow»; el octavo, dueño, 14/12/2026, «Si»):** `alta-de-cliente.yml` (que escribe en la base del hotel: administrador de plataforma, plan, marca, dominios, empresa y módulos),
+```
+
+## A-27. Ninguna sesión escribe en la base `production`
+
+- Fecha: 10/12/2026 (`facturar_antes_de_cobrar`)
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 95):
+
+```text
+  solo **inserciones** de ajustes, «la última decisión manda», reversibles con otro ajuste; modo `ver` sin escribir y `aplicar` con su frase) y `activar-modulos-de-cliente.yml` (que agrega módulos al plan y a la empresa del hotel y enciende perillas INTERRUPTOR con el login temporal del rol de plataforma: solo **inserciones** y solo con casos de uso de plataforma existentes; los módulos salen de una lista cerrada calculada del catálogo (los `disponible` no obligatorios) y las perillas son todas las INTERRUPTOR del catálogo menos una lista cerrada de excepciones en el código (hoy vacía; `facturar_antes_de_cobrar` entra por decisión del dueño, 10/12/2026), nunca los límites; modos `ver` sin escribir, `aplicar` y `desactivar` con módulos elegidos y `todo`, cada uno con su frase; con auditoría de plataforma y de la empresa) y `cargar-carta-de-cliente.yml` (que carga la carta del hotel con los casos de uso del catálogo, modo `ver` sin escribir datos y `aplicar` con su frase; **la cadena del dueño solo LEE la identidad (empresa, marca, persona GERENTE o ADMINISTRADOR con usuario vinculado y la clave de contexto vigente) y crea y borra un login EFÍMERO `carga_tmp_<16 hex>`, miembro de `pedernal_app`**, sin permisos de más, que vence a los 30 minutos y se borra siempre al terminar; los datos de negocio los escribe ese login y solo a través de los casos de uso, firmando el contexto operativo de la persona, así que la auditoría queda a su nombre; no toca la clave de `pedernal_app`, ni crea roles permanentes, ni migra; solo agrega: lo ya cargado se saltea y lo que alguien cambió después no se pisa) y `respaldar-cliente.yml` (**séptimo, dueño, 13/12/2026, «Si confirmo respaldar cliente»**: copia de seguridad a demanda, de SOLO LECTURA; abre una transacción `REPEATABLE READ READ ONLY`, exporta su foto con `pg_export_snapshot` y arma el manifiesto [filas y huella por tabla] DENTRO de esa misma transacción; `pg_dump` vuelca esa misma foto; una restauración de control en un `postgres:18` descartable del runner recalcula el manifiesto y lo compara, y si no coincide no cifra ni sube nada; cifra siempre con `gpg --symmetric AES256` antes de entregar la copia, por artefacto de la corrida y, opcional, a un bucket privado de Cloudflare R2; sin `NEON_API_KEY` ni `NEON_PROJECT_ID`: no crea, borra, resetea ni restaura ramas o snapshots) y `cargar-entorno-consola-de-cliente.yml` (**octavo, dueño, 14/12/2026, «Si»; DEC-CI-004**: pone en marcha la consola de plataforma del hotel en SOLO LECTURA, en `consola-hdn.pedernal.com.ar` y el proyecto de Vercel `pedernal-plataforma-hdn`; da login con vigencia de 90 días **solo** a `pedernal_plataforma_lectura` y a `pedernal_autenticacion_plataforma` —**nunca** a `pedernal_plataforma`, que sigue sin login: si lo tuviera, no se carga nada— e instala una clave de contexto propia de la consola; escribe sus variables en Vercel sin que nadie vea ningún valor; modos `ver` sin escribir y `aplicar` con su frase `CARGAR CONSOLA CLIENTE-HDN`; su única DDL es `ALTER ROLE … LOGIN PASSWORD … VALID UNTIL …` y `ALTER ROLE … VALID UNTIL …` sobre esos dos roles; sin `NEON_API_KEY` ni snapshot) y `cargar-materias-primas-de-cliente.yml` (**noveno, dueño, 16/12/2026, «si tiene mi mergea» y «cuando este verde mergees, asi puedo correr el CI»; DEC-CAT-068**: carga las materias primas del hotel con los casos de uso del catálogo y del stock (`crearProductoRapido` y `controlarArticulo`); mismo patrón que la carta: la cadena del dueño solo LEE la identidad y crea y borra el login efímero `carga_tmp_<hex>`, miembro de `pedernal_app`, que escribe solo por los casos de uso y a nombre de la persona del contexto; modos `ver` sin escribir y `aplicar` con su frase `CARGAR MATERIAS PRIMAS CLIENTE-HDN` + los 8 primeros dígitos del id de la empresa; solo agrega: lo ya cargado se saltea y un nombre repetido con otro id se rechaza sin escribir; sin `NEON_API_KEY` ni snapshot; sus cerraduras las fija `workflow-cargar-materias-primas-de-cliente.test.ts`) pueden usar `PEDERNAL_DB_DUENO_DIRECTA` de **un solo** ambiente:
+```
+
+## A-28. Ninguna sesión escribe en la base `production`
+
+- Fecha: 13/12/2026 (séptimo)
+- Cita: «Si confirmo respaldar cliente»
+- Origen (CLAUDE.md, línea 95):
+
+```text
+  solo **inserciones** de ajustes, «la última decisión manda», reversibles con otro ajuste; modo `ver` sin escribir y `aplicar` con su frase) y `activar-modulos-de-cliente.yml` (que agrega módulos al plan y a la empresa del hotel y enciende perillas INTERRUPTOR con el login temporal del rol de plataforma: solo **inserciones** y solo con casos de uso de plataforma existentes; los módulos salen de una lista cerrada calculada del catálogo (los `disponible` no obligatorios) y las perillas son todas las INTERRUPTOR del catálogo menos una lista cerrada de excepciones en el código (hoy vacía; `facturar_antes_de_cobrar` entra por decisión del dueño, 10/12/2026), nunca los límites; modos `ver` sin escribir, `aplicar` y `desactivar` con módulos elegidos y `todo`, cada uno con su frase; con auditoría de plataforma y de la empresa) y `cargar-carta-de-cliente.yml` (que carga la carta del hotel con los casos de uso del catálogo, modo `ver` sin escribir datos y `aplicar` con su frase; **la cadena del dueño solo LEE la identidad (empresa, marca, persona GERENTE o ADMINISTRADOR con usuario vinculado y la clave de contexto vigente) y crea y borra un login EFÍMERO `carga_tmp_<16 hex>`, miembro de `pedernal_app`**, sin permisos de más, que vence a los 30 minutos y se borra siempre al terminar; los datos de negocio los escribe ese login y solo a través de los casos de uso, firmando el contexto operativo de la persona, así que la auditoría queda a su nombre; no toca la clave de `pedernal_app`, ni crea roles permanentes, ni migra; solo agrega: lo ya cargado se saltea y lo que alguien cambió después no se pisa) y `respaldar-cliente.yml` (**séptimo, dueño, 13/12/2026, «Si confirmo respaldar cliente»**: copia de seguridad a demanda, de SOLO LECTURA; abre una transacción `REPEATABLE READ READ ONLY`, exporta su foto con `pg_export_snapshot` y arma el manifiesto [filas y huella por tabla] DENTRO de esa misma transacción; `pg_dump` vuelca esa misma foto; una restauración de control en un `postgres:18` descartable del runner recalcula el manifiesto y lo compara, y si no coincide no cifra ni sube nada; cifra siempre con `gpg --symmetric AES256` antes de entregar la copia, por artefacto de la corrida y, opcional, a un bucket privado de Cloudflare R2; sin `NEON_API_KEY` ni `NEON_PROJECT_ID`: no crea, borra, resetea ni restaura ramas o snapshots) y `cargar-entorno-consola-de-cliente.yml` (**octavo, dueño, 14/12/2026, «Si»; DEC-CI-004**: pone en marcha la consola de plataforma del hotel en SOLO LECTURA, en `consola-hdn.pedernal.com.ar` y el proyecto de Vercel `pedernal-plataforma-hdn`; da login con vigencia de 90 días **solo** a `pedernal_plataforma_lectura` y a `pedernal_autenticacion_plataforma` —**nunca** a `pedernal_plataforma`, que sigue sin login: si lo tuviera, no se carga nada— e instala una clave de contexto propia de la consola; escribe sus variables en Vercel sin que nadie vea ningún valor; modos `ver` sin escribir y `aplicar` con su frase `CARGAR CONSOLA CLIENTE-HDN`; su única DDL es `ALTER ROLE … LOGIN PASSWORD … VALID UNTIL …` y `ALTER ROLE … VALID UNTIL …` sobre esos dos roles; sin `NEON_API_KEY` ni snapshot) y `cargar-materias-primas-de-cliente.yml` (**noveno, dueño, 16/12/2026, «si tiene mi mergea» y «cuando este verde mergees, asi puedo correr el CI»; DEC-CAT-068**: carga las materias primas del hotel con los casos de uso del catálogo y del stock (`crearProductoRapido` y `controlarArticulo`); mismo patrón que la carta: la cadena del dueño solo LEE la identidad y crea y borra el login efímero `carga_tmp_<hex>`, miembro de `pedernal_app`, que escribe solo por los casos de uso y a nombre de la persona del contexto; modos `ver` sin escribir y `aplicar` con su frase `CARGAR MATERIAS PRIMAS CLIENTE-HDN` + los 8 primeros dígitos del id de la empresa; solo agrega: lo ya cargado se saltea y un nombre repetido con otro id se rechaza sin escribir; sin `NEON_API_KEY` ni snapshot; sus cerraduras las fija `workflow-cargar-materias-primas-de-cliente.test.ts`) pueden usar `PEDERNAL_DB_DUENO_DIRECTA` de **un solo** ambiente:
+```
+
+## A-29. Ninguna sesión escribe en la base `production`
+
+- Fecha: 14/12/2026 (octavo)
+- Cita: «Si»
+- Registro: DEC-CI-004
+- Origen (CLAUDE.md, línea 95):
+
+```text
+  solo **inserciones** de ajustes, «la última decisión manda», reversibles con otro ajuste; modo `ver` sin escribir y `aplicar` con su frase) y `activar-modulos-de-cliente.yml` (que agrega módulos al plan y a la empresa del hotel y enciende perillas INTERRUPTOR con el login temporal del rol de plataforma: solo **inserciones** y solo con casos de uso de plataforma existentes; los módulos salen de una lista cerrada calculada del catálogo (los `disponible` no obligatorios) y las perillas son todas las INTERRUPTOR del catálogo menos una lista cerrada de excepciones en el código (hoy vacía; `facturar_antes_de_cobrar` entra por decisión del dueño, 10/12/2026), nunca los límites; modos `ver` sin escribir, `aplicar` y `desactivar` con módulos elegidos y `todo`, cada uno con su frase; con auditoría de plataforma y de la empresa) y `cargar-carta-de-cliente.yml` (que carga la carta del hotel con los casos de uso del catálogo, modo `ver` sin escribir datos y `aplicar` con su frase; **la cadena del dueño solo LEE la identidad (empresa, marca, persona GERENTE o ADMINISTRADOR con usuario vinculado y la clave de contexto vigente) y crea y borra un login EFÍMERO `carga_tmp_<16 hex>`, miembro de `pedernal_app`**, sin permisos de más, que vence a los 30 minutos y se borra siempre al terminar; los datos de negocio los escribe ese login y solo a través de los casos de uso, firmando el contexto operativo de la persona, así que la auditoría queda a su nombre; no toca la clave de `pedernal_app`, ni crea roles permanentes, ni migra; solo agrega: lo ya cargado se saltea y lo que alguien cambió después no se pisa) y `respaldar-cliente.yml` (**séptimo, dueño, 13/12/2026, «Si confirmo respaldar cliente»**: copia de seguridad a demanda, de SOLO LECTURA; abre una transacción `REPEATABLE READ READ ONLY`, exporta su foto con `pg_export_snapshot` y arma el manifiesto [filas y huella por tabla] DENTRO de esa misma transacción; `pg_dump` vuelca esa misma foto; una restauración de control en un `postgres:18` descartable del runner recalcula el manifiesto y lo compara, y si no coincide no cifra ni sube nada; cifra siempre con `gpg --symmetric AES256` antes de entregar la copia, por artefacto de la corrida y, opcional, a un bucket privado de Cloudflare R2; sin `NEON_API_KEY` ni `NEON_PROJECT_ID`: no crea, borra, resetea ni restaura ramas o snapshots) y `cargar-entorno-consola-de-cliente.yml` (**octavo, dueño, 14/12/2026, «Si»; DEC-CI-004**: pone en marcha la consola de plataforma del hotel en SOLO LECTURA, en `consola-hdn.pedernal.com.ar` y el proyecto de Vercel `pedernal-plataforma-hdn`; da login con vigencia de 90 días **solo** a `pedernal_plataforma_lectura` y a `pedernal_autenticacion_plataforma` —**nunca** a `pedernal_plataforma`, que sigue sin login: si lo tuviera, no se carga nada— e instala una clave de contexto propia de la consola; escribe sus variables en Vercel sin que nadie vea ningún valor; modos `ver` sin escribir y `aplicar` con su frase `CARGAR CONSOLA CLIENTE-HDN`; su única DDL es `ALTER ROLE … LOGIN PASSWORD … VALID UNTIL …` y `ALTER ROLE … VALID UNTIL …` sobre esos dos roles; sin `NEON_API_KEY` ni snapshot) y `cargar-materias-primas-de-cliente.yml` (**noveno, dueño, 16/12/2026, «si tiene mi mergea» y «cuando este verde mergees, asi puedo correr el CI»; DEC-CAT-068**: carga las materias primas del hotel con los casos de uso del catálogo y del stock (`crearProductoRapido` y `controlarArticulo`); mismo patrón que la carta: la cadena del dueño solo LEE la identidad y crea y borra el login efímero `carga_tmp_<hex>`, miembro de `pedernal_app`, que escribe solo por los casos de uso y a nombre de la persona del contexto; modos `ver` sin escribir y `aplicar` con su frase `CARGAR MATERIAS PRIMAS CLIENTE-HDN` + los 8 primeros dígitos del id de la empresa; solo agrega: lo ya cargado se saltea y un nombre repetido con otro id se rechaza sin escribir; sin `NEON_API_KEY` ni snapshot; sus cerraduras las fija `workflow-cargar-materias-primas-de-cliente.test.ts`) pueden usar `PEDERNAL_DB_DUENO_DIRECTA` de **un solo** ambiente:
+```
+
+## A-30. Ninguna sesión escribe en la base `production`
+
+- Fecha: 16/12/2026 (noveno)
+- Cita: «si tiene mi mergea»
+- Origen (CLAUDE.md, línea 95):
+
+```text
+  solo **inserciones** de ajustes, «la última decisión manda», reversibles con otro ajuste; modo `ver` sin escribir y `aplicar` con su frase) y `activar-modulos-de-cliente.yml` (que agrega módulos al plan y a la empresa del hotel y enciende perillas INTERRUPTOR con el login temporal del rol de plataforma: solo **inserciones** y solo con casos de uso de plataforma existentes; los módulos salen de una lista cerrada calculada del catálogo (los `disponible` no obligatorios) y las perillas son todas las INTERRUPTOR del catálogo menos una lista cerrada de excepciones en el código (hoy vacía; `facturar_antes_de_cobrar` entra por decisión del dueño, 10/12/2026), nunca los límites; modos `ver` sin escribir, `aplicar` y `desactivar` con módulos elegidos y `todo`, cada uno con su frase; con auditoría de plataforma y de la empresa) y `cargar-carta-de-cliente.yml` (que carga la carta del hotel con los casos de uso del catálogo, modo `ver` sin escribir datos y `aplicar` con su frase; **la cadena del dueño solo LEE la identidad (empresa, marca, persona GERENTE o ADMINISTRADOR con usuario vinculado y la clave de contexto vigente) y crea y borra un login EFÍMERO `carga_tmp_<16 hex>`, miembro de `pedernal_app`**, sin permisos de más, que vence a los 30 minutos y se borra siempre al terminar; los datos de negocio los escribe ese login y solo a través de los casos de uso, firmando el contexto operativo de la persona, así que la auditoría queda a su nombre; no toca la clave de `pedernal_app`, ni crea roles permanentes, ni migra; solo agrega: lo ya cargado se saltea y lo que alguien cambió después no se pisa) y `respaldar-cliente.yml` (**séptimo, dueño, 13/12/2026, «Si confirmo respaldar cliente»**: copia de seguridad a demanda, de SOLO LECTURA; abre una transacción `REPEATABLE READ READ ONLY`, exporta su foto con `pg_export_snapshot` y arma el manifiesto [filas y huella por tabla] DENTRO de esa misma transacción; `pg_dump` vuelca esa misma foto; una restauración de control en un `postgres:18` descartable del runner recalcula el manifiesto y lo compara, y si no coincide no cifra ni sube nada; cifra siempre con `gpg --symmetric AES256` antes de entregar la copia, por artefacto de la corrida y, opcional, a un bucket privado de Cloudflare R2; sin `NEON_API_KEY` ni `NEON_PROJECT_ID`: no crea, borra, resetea ni restaura ramas o snapshots) y `cargar-entorno-consola-de-cliente.yml` (**octavo, dueño, 14/12/2026, «Si»; DEC-CI-004**: pone en marcha la consola de plataforma del hotel en SOLO LECTURA, en `consola-hdn.pedernal.com.ar` y el proyecto de Vercel `pedernal-plataforma-hdn`; da login con vigencia de 90 días **solo** a `pedernal_plataforma_lectura` y a `pedernal_autenticacion_plataforma` —**nunca** a `pedernal_plataforma`, que sigue sin login: si lo tuviera, no se carga nada— e instala una clave de contexto propia de la consola; escribe sus variables en Vercel sin que nadie vea ningún valor; modos `ver` sin escribir y `aplicar` con su frase `CARGAR CONSOLA CLIENTE-HDN`; su única DDL es `ALTER ROLE … LOGIN PASSWORD … VALID UNTIL …` y `ALTER ROLE … VALID UNTIL …` sobre esos dos roles; sin `NEON_API_KEY` ni snapshot) y `cargar-materias-primas-de-cliente.yml` (**noveno, dueño, 16/12/2026, «si tiene mi mergea» y «cuando este verde mergees, asi puedo correr el CI»; DEC-CAT-068**: carga las materias primas del hotel con los casos de uso del catálogo y del stock (`crearProductoRapido` y `controlarArticulo`); mismo patrón que la carta: la cadena del dueño solo LEE la identidad y crea y borra el login efímero `carga_tmp_<hex>`, miembro de `pedernal_app`, que escribe solo por los casos de uso y a nombre de la persona del contexto; modos `ver` sin escribir y `aplicar` con su frase `CARGAR MATERIAS PRIMAS CLIENTE-HDN` + los 8 primeros dígitos del id de la empresa; solo agrega: lo ya cargado se saltea y un nombre repetido con otro id se rechaza sin escribir; sin `NEON_API_KEY` ni snapshot; sus cerraduras las fija `workflow-cargar-materias-primas-de-cliente.test.ts`) pueden usar `PEDERNAL_DB_DUENO_DIRECTA` de **un solo** ambiente:
+```
+
+## A-31. Ninguna sesión escribe en la base `production`
+
+- Fecha: 16/12/2026 (noveno)
+- Cita: «cuando este verde mergees, asi puedo correr el CI»
+- Origen (CLAUDE.md, línea 95):
+
+```text
+  solo **inserciones** de ajustes, «la última decisión manda», reversibles con otro ajuste; modo `ver` sin escribir y `aplicar` con su frase) y `activar-modulos-de-cliente.yml` (que agrega módulos al plan y a la empresa del hotel y enciende perillas INTERRUPTOR con el login temporal del rol de plataforma: solo **inserciones** y solo con casos de uso de plataforma existentes; los módulos salen de una lista cerrada calculada del catálogo (los `disponible` no obligatorios) y las perillas son todas las INTERRUPTOR del catálogo menos una lista cerrada de excepciones en el código (hoy vacía; `facturar_antes_de_cobrar` entra por decisión del dueño, 10/12/2026), nunca los límites; modos `ver` sin escribir, `aplicar` y `desactivar` con módulos elegidos y `todo`, cada uno con su frase; con auditoría de plataforma y de la empresa) y `cargar-carta-de-cliente.yml` (que carga la carta del hotel con los casos de uso del catálogo, modo `ver` sin escribir datos y `aplicar` con su frase; **la cadena del dueño solo LEE la identidad (empresa, marca, persona GERENTE o ADMINISTRADOR con usuario vinculado y la clave de contexto vigente) y crea y borra un login EFÍMERO `carga_tmp_<16 hex>`, miembro de `pedernal_app`**, sin permisos de más, que vence a los 30 minutos y se borra siempre al terminar; los datos de negocio los escribe ese login y solo a través de los casos de uso, firmando el contexto operativo de la persona, así que la auditoría queda a su nombre; no toca la clave de `pedernal_app`, ni crea roles permanentes, ni migra; solo agrega: lo ya cargado se saltea y lo que alguien cambió después no se pisa) y `respaldar-cliente.yml` (**séptimo, dueño, 13/12/2026, «Si confirmo respaldar cliente»**: copia de seguridad a demanda, de SOLO LECTURA; abre una transacción `REPEATABLE READ READ ONLY`, exporta su foto con `pg_export_snapshot` y arma el manifiesto [filas y huella por tabla] DENTRO de esa misma transacción; `pg_dump` vuelca esa misma foto; una restauración de control en un `postgres:18` descartable del runner recalcula el manifiesto y lo compara, y si no coincide no cifra ni sube nada; cifra siempre con `gpg --symmetric AES256` antes de entregar la copia, por artefacto de la corrida y, opcional, a un bucket privado de Cloudflare R2; sin `NEON_API_KEY` ni `NEON_PROJECT_ID`: no crea, borra, resetea ni restaura ramas o snapshots) y `cargar-entorno-consola-de-cliente.yml` (**octavo, dueño, 14/12/2026, «Si»; DEC-CI-004**: pone en marcha la consola de plataforma del hotel en SOLO LECTURA, en `consola-hdn.pedernal.com.ar` y el proyecto de Vercel `pedernal-plataforma-hdn`; da login con vigencia de 90 días **solo** a `pedernal_plataforma_lectura` y a `pedernal_autenticacion_plataforma` —**nunca** a `pedernal_plataforma`, que sigue sin login: si lo tuviera, no se carga nada— e instala una clave de contexto propia de la consola; escribe sus variables en Vercel sin que nadie vea ningún valor; modos `ver` sin escribir y `aplicar` con su frase `CARGAR CONSOLA CLIENTE-HDN`; su única DDL es `ALTER ROLE … LOGIN PASSWORD … VALID UNTIL …` y `ALTER ROLE … VALID UNTIL …` sobre esos dos roles; sin `NEON_API_KEY` ni snapshot) y `cargar-materias-primas-de-cliente.yml` (**noveno, dueño, 16/12/2026, «si tiene mi mergea» y «cuando este verde mergees, asi puedo correr el CI»; DEC-CAT-068**: carga las materias primas del hotel con los casos de uso del catálogo y del stock (`crearProductoRapido` y `controlarArticulo`); mismo patrón que la carta: la cadena del dueño solo LEE la identidad y crea y borra el login efímero `carga_tmp_<hex>`, miembro de `pedernal_app`, que escribe solo por los casos de uso y a nombre de la persona del contexto; modos `ver` sin escribir y `aplicar` con su frase `CARGAR MATERIAS PRIMAS CLIENTE-HDN` + los 8 primeros dígitos del id de la empresa; solo agrega: lo ya cargado se saltea y un nombre repetido con otro id se rechaza sin escribir; sin `NEON_API_KEY` ni snapshot; sus cerraduras las fija `workflow-cargar-materias-primas-de-cliente.test.ts`) pueden usar `PEDERNAL_DB_DUENO_DIRECTA` de **un solo** ambiente:
+```
+
+## A-32. Ninguna sesión escribe en la base `production`
+
+- Fecha: 14/12/2026 (respaldo de produccion)
+- Cita: «Si lo apruebo y mergear...»
+- Registro: DEC-CI-003
+- Origen (CLAUDE.md, línea 96):
+
+```text
+  `cliente-hdn`, la base del cliente dedicado Hoteles del Neuquen (`withered-mode-13099736`), **nunca** `flat-flower-36030007` ni `frosty-pond-14815728`. **Ampliación para el respaldo (dueño, 14/12/2026, «Si lo apruebo y mergear...»; DEC-CI-003):** `respaldar-cliente.yml`, y SOLO él, puede usar además la `PEDERNAL_DB_DUENO_DIRECTA` del Environment `produccion` (Pedernal, `frosty-pond-14815728`; el mismo de `migrar.yml`), con su frase `RESPALDAR PRODUCCION`, en SOLO LECTURA (contra el origen solo `SELECT`, `SHOW`, la transacción `READ ONLY` y `pg_dump`/`pg_dumpall --roles-only`, con `default_transaction_read_only=on`), sin `NEON_API_KEY` ni `NEON_PROJECT_ID` aunque ese Environment los tenga, cada ambiente bajo su propio prefijo en R2 y en el mismo grupo de concurrencia que `migrar.yml`; `probar-restauracion-de-cliente.yml` acepta `produccion` (frase `PROBAR RESTAURACION PRODUCCION`) sin cadena del dueño ni Neon, restaurando solo en el `postgres:18` descartable. Los otros ocho workflows de cliente (alta, desplegar, reemitir, ajustar perillas, activar módulos, cargar carta, cargar materias primas y cargar el entorno de la consola) siguen **nunca** con `flat-flower-36030007` ni `frosty-pond-14815728`. Previene: una copia de producción que escriba en el origen, que toque Neon, que pise o borre las copias del hotel, o que se sume `produccion` a un workflow que escribe. Chequeo: `workflow-respaldar-cliente.test.ts`, `workflow-probar-restauracion-de-cliente.test.ts` y `workflows-y-neon.test.ts`. Solo a mano, desde `main`, con su frase y **con la aprobación del dueño en cada
+```
+
+## A-33. Ninguna sesión escribe en la base `production`
+
+- Fecha: sin fecha (aprobación del dueño en cada corrida)
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 96):
+
+```text
+  `cliente-hdn`, la base del cliente dedicado Hoteles del Neuquen (`withered-mode-13099736`), **nunca** `flat-flower-36030007` ni `frosty-pond-14815728`. **Ampliación para el respaldo (dueño, 14/12/2026, «Si lo apruebo y mergear...»; DEC-CI-003):** `respaldar-cliente.yml`, y SOLO él, puede usar además la `PEDERNAL_DB_DUENO_DIRECTA` del Environment `produccion` (Pedernal, `frosty-pond-14815728`; el mismo de `migrar.yml`), con su frase `RESPALDAR PRODUCCION`, en SOLO LECTURA (contra el origen solo `SELECT`, `SHOW`, la transacción `READ ONLY` y `pg_dump`/`pg_dumpall --roles-only`, con `default_transaction_read_only=on`), sin `NEON_API_KEY` ni `NEON_PROJECT_ID` aunque ese Environment los tenga, cada ambiente bajo su propio prefijo en R2 y en el mismo grupo de concurrencia que `migrar.yml`; `probar-restauracion-de-cliente.yml` acepta `produccion` (frase `PROBAR RESTAURACION PRODUCCION`) sin cadena del dueño ni Neon, restaurando solo en el `postgres:18` descartable. Los otros ocho workflows de cliente (alta, desplegar, reemitir, ajustar perillas, activar módulos, cargar carta, cargar materias primas y cargar el entorno de la consola) siguen **nunca** con `flat-flower-36030007` ni `frosty-pond-14815728`. Previene: una copia de producción que escriba en el origen, que toque Neon, que pise o borre las copias del hotel, o que se sume `produccion` a un workflow que escribe. Chequeo: `workflow-respaldar-cliente.test.ts`, `workflow-probar-restauracion-de-cliente.test.ts` y `workflows-y-neon.test.ts`. Solo a mano, desde `main`, con su frase y **con la aprobación del dueño en cada
+```
+
+## A-34. Ninguna sesión escribe en la base `production`
+
+- Fecha: sin fecha (un cliente nuevo se pide al dueño)
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 99):
+
+```text
+  ninguno más; la prueba fija además que son exactamente nueve; `workflow-activar-modulos-de-cliente.test.ts` fija las cerraduras del sexto, con una violación inyectada por cada una; `workflow-cargar-carta-de-cliente.test.ts` fija las cerraduras del quinto, con una violación inyectada por cada una, y `rol-efimero-de-carga.test.ts` la lista exacta de DDL: solo `CREATE ROLE` y `DROP ROLE` de un rol `carga_tmp_<hex>` miembro de `pedernal_app`, sin superusuario, `BYPASSRLS` ni crear roles, y ninguna otra DDL; la firma con ese login la acota `FORMA_DEL_ROL_DE_CARGA` en `contexto-firmado.ts`) y `workflow-alta-y-despliegue-de-cliente.test.ts` fija sus cerraduras. `workflow-respaldar-cliente.test.ts` fija las cerraduras del séptimo (solo lectura, sin `NEON_API_KEY`, mismo grupo de concurrencia que `migrar.yml`, secretos de R2 y la frase sin imprimir), con una violación inyectada por cada una. `workflow-cargar-entorno-consola-de-cliente.test.ts` fija las del octavo (cliente de la lista cerrada, modos y frase, Environment del cliente, secretos de lista exacta y solo por `env:`, base al día, candado de host, los dos únicos roles con login y la DDL exacta), con una violación inyectada por cada una. Previene: abrir el rol que escribe en la base del hotel por la puerta de una consola de solo lectura, o una consola colgada del dominio del cliente. Un cliente nuevo con base propia no hereda esta excepción: se pide al dueño.
+```
+
+## A-35. Todo nace cerrado (denegar por defecto)
+
+- Fecha: 2026-11-06
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 110):
+
+```text
+  (`set-cookie.ts`, `saneamiento.ts` de ARCA) están eximidos con lista exacta y cuenta exacta en la prueba (dueño, 2026-11-06, pregunta directa al orquestador; constancia en
+```
+
+## A-36. Todo nace cerrado (denegar por defecto)
+
+- Fecha: sin fecha (archivo nuevo eximido requiere aprobación)
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 111):
+
+```text
+  `11-especificaciones/decisiones-del-dueno-2026-11.md` del repo de docs; un archivo nuevo en esa categoría requiere aprobación del dueño).
+```
+
+## A-37. Alcanzabilidad de pantallas
+
+- Fecha: 27/11/2026
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 112):
+
+```text
+- **Alcanzabilidad de pantallas (dueño, 27/11/2026, reglas de pantallas, regla a).** Toda página de `apps/web` y `apps/plataforma` tiene una fila de menú o un enlace (`href`, `redirect` de otra página, ruta armada por un helper) desde otro archivo, o figura en
+```
+
+## A-38. Ficha obligatoria por página
+
+- Fecha: fila 174
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 116):
+
+```text
+- **Ficha obligatoria por página (dueño, fila 174; reglas de pantallas, regla c).** Toda página de `apps/web` y `apps/plataforma` figura en los `archivos` de una ficha (`FICHA_DE_…` de `src/capacidades/pantallas/ficha-de-*.ts`), o en
+```
+
+## A-39. Un recorrido por pantalla con funciones
+
+- Fecha: 27/11/2026
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 120):
+
+```text
+- **Un recorrido por pantalla con funciones (dueño, 27/11/2026, reglas de pantallas, regla d: «hecho»).** Toda página a la que apunta una función `CON_PANTALLA` de `arquitectura/pantallas/funciones.json` la visita un recorrido real
+```
+
+## A-40. Sin dato registrado no hay campo
+
+- Fecha: 2026-11-05
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 123):
+
+```text
+- **Sin dato registrado no hay campo (dueño, 2026-11-05).** Todo campo de entrada de `apps/web` y `apps/plataforma` es un componente de
+```
+
+## A-41. Registro de funciones
+
+- Fecha: 27/11/2026
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 131):
+
+```text
+- **Registro de funciones (dueño, 27/11/2026, reglas de pantallas, regla b).** Todo caso de uso o consulta declarado (cada constante exportada `DECLARACIONES…` de `src/`) figura en `arquitectura/pantallas/funciones.json` como `CON_PANTALLA`
+```
+
+## A-42. Decisiones por familia
+
+- Fecha: 25/11/2026
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 136):
+
+```text
+- **Decisiones por familia (dueño, 25/11/2026).** Toda decisión NUEVA del registro (`arquitectura/decisiones/registro/`) lleva el código de su familia: `DEC-<FAM>-<NNN>` (p. ej. `DEC-SAL-001`),
+```
+
+## A-43. Cuota de decisiones por PR
+
+- Fecha: 2026-11-11
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 142):
+
+```text
+- **Cuota de decisiones por PR (dueño, 2026-11-11).** Un PR agrega como máximo 5 decisiones de negocio (`DINERO`, `PERMISOS`, `COMERCIAL`) y 10
+```
+
+## A-44. Cuota de decisiones por PR
+
+- Fecha: sin fecha (excepción de la cuota)
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 144):
+
+```text
+  Si se pasa: preguntar al dueño antes de construir, reusar una decisión existente o pedir su excepción (id, fecha y fuente en `excepciones`). Previene:
+```
+
+## A-45. Interfaz sobria
+
+- Fecha: 2026-10-30
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 146):
+
+```text
+- **Interfaz sobria (dueño, 2026-10-30).** No agregues textos, etiquetas, avisos ni ayudas visuales por iniciativa propia: usá primero textos ya
+```
+
+## A-46. UUID v7 en tablas nuevas, nunca retroactivo
+
+- Fecha: 13/12/2026
+- Cita: «Si vamos con esas dos cosas, uuidv7 y lo del object.keys»
+- Registro: DEC-CI-002
+- Origen (CLAUDE.md, línea 152):
+
+```text
+- **UUID v7 en tablas nuevas, nunca retroactivo (dueño, 13/12/2026, «Si vamos con esas dos cosas, uuidv7 y lo del object.keys»).** Desde la migración 0180
+```
+
+## A-47. UUID v7 en tablas nuevas, nunca retroactivo
+
+- Fecha: sin fecha (un barrido futuro pide cita propia)
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 157):
+
+```text
+  barrido de ese tipo, es una decisión y un chequeo aparte, con su propia cita del dueño, no una lectura implícita de esta regla. Motivo real (no es por la
+```
+
+## A-48. Cómo trabajan los agentes: no suponer y alcance cerrado
+
+- Fecha: 2026-10-28
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 169):
+
+```text
+Decisión del dueño, 2026-10-28. Previene que se construya algo que nadie pidió o que se decida en su nombre. Caso real: un proyecto
+```
+
+## A-49. No supongas
+
+- Fecha: sin fecha
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 174):
+
+```text
+  que se las traduce al dueño. Frená esa parte y seguí solo con lo que no depende de la respuesta.
+```
+
+## A-50. Negocio vs aplicación
+
+- Fecha: 2026-11-25
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 178):
+
+```text
+- **Negocio vs aplicación (dueño, 2026-11-25).** Antes de preguntar al dueño, clasificá: ¿es del NEGOCIO (política de operación que se ve en el momento: cómo se salda un saldo a favor, qué impresora usa, cuándo cambia el emisor fiscal, cuántos mozos) o de la APLICACIÓN (qué se construye, modelo de datos, dinero que la app impone, permisos, textos al cliente)? Solo se pregunta lo segundo; lo primero se DISEÑA FLEXIBLE (soporta las variantes razonables, manual con registro o configurable) y se documenta. Previene: frenar al dueño con preguntas de negocio y construir políticas rígidas que el negocio no pidió. Sin chequeo mecánico: es regla de proceso (caso real: 25/11/2026, nota de crédito después del pago y emisor fiscal).
+```
+
+## A-51. Una regla, un lugar
+
+- Fecha: sin fecha («dueño» aquí es el dueño de una regla en el código, no la persona)
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 181):
+
+```text
+- **Una regla, un lugar.** Antes de crear una función, una regla o una constante, buscá si ya tiene dueño (registro de contratos,
+```
+
+## A-52. Una regla, un lugar
+
+- Fecha: 14/11/2026
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 190):
+
+```text
+  Los límites de dividir la cuenta (10 por ítems, 12 por porcentaje; dueño, 14/11/2026) viven en `src/primitivas/cuentas/limites-de-division.ts`; escribir su número a mano junto a «parte» o «cuenta» falla en
+```
+
+## A-53. Lo que el dueño no aprobó lleva su fuente, y todo texto y toda pantalla están declarados
+
+- Fecha: sin fecha
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 192):
+
+```text
+- **Lo que el dueño no aprobó lleva su fuente, y todo texto y toda pantalla están declarados.** Todo texto que ve el cliente se declara en
+```
+
+## A-54. Lo que el dueño no aprobó lleva su fuente, y todo texto y toda pantalla están declarados
+
+- Fecha: 15/11 (fila 173 textos, fila 174 pantallas)
+- Cita: sin cita textual
+- Registro: DEC-0467
+- Origen (CLAUDE.md, línea 195):
+
+```text
+  aceptable:** (a) una fila del dueño citada en un DEC; (b) por delegación del 15/11 (`decisiones-del-dueno-2026-11.md`, fila 173 para textos y
+```
+
+## A-55. Lo que el dueño no aprobó lleva su fuente, y todo texto y toda pantalla están declarados
+
+- Fecha: sin fecha (qué se lleva al dueño)
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 197):
+
+```text
+  en un DEC con `quien: "padre"` y esa fila en `donde`. El orquestador lleva al dueño lo que cambie dinero, permisos, un texto fiscal o legal,
+```
+
+## A-56. Lo que el dueño no aprobó lleva su fuente, y todo texto y toda pantalla están declarados
+
+- Fecha: sin fecha
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 205):
+
+```text
+  con vencimiento y presupuesto por archivo que solo baja; esta regla se actualiza entonces. Previene: palabras duplicadas o sin dueño (61 textos
+```
+
+## A-57. Lo que el dueño no aprobó lleva su fuente, y todo texto y toda pantalla están declarados
+
+- Fecha: sin fecha
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 208):
+
+```text
+consume | Fuente | ¿Cambia dinero, permisos, fiscal o una decisión previa?` (la última columna decide si lo acepta el orquestador o va al dueño).
+```
+
+## A-58. Infraestructura: Vercel
+
+- Fecha: sin fecha (primer despliegue)
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 232):
+
+```text
+  deshabilitado (`git.deploymentEnabled: false`) hasta que el dueño apruebe el primer despliegue: una prueba
+```
+
+## A-59. Infraestructura: Vercel
+
+- Fecha: sin fecha (aprobación de migraciones)
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 234):
+
+```text
+  nunca migra: las migraciones las aplica el workflow manual `migrar.yml`, con la aprobación del dueño. La guía de
+```
+
+## A-60. Infraestructura: Neon producción
+
+- Fecha: sin fecha (protección de la rama)
+- Cita: sin cita textual
+- Origen (CLAUDE.md, línea 236):
+
+```text
+- Neon: **producción** = proyecto `frosty-pond-14815728` (organización `Pedernal`), rama `production` (hoy NO protegida: la protección exige un plan pago de Neon; el dueño la activará al pasar a Launch, antes del primer cliente real; mientras tanto la cerradura es el workflow `migrar.yml`, que solo lista y crea ramas, y la prueba `test/arquitectura/workflows-y-neon.test.ts`; al pasar a un plan pago: proteger la rama `production`), región `aws-sa-east-1`, Postgres 18.
+```
+
+## Autorizaciones posteriores a la extracción
+
+## A-61. Producción: `cargar-entorno.yml` como excepción
+
+- Fecha: 22/12/2026
+- Cita: «sí, autorizo con esas condiciones y sin cliente-hdn» (chat del orquestador, transmitida por el orquestador)
+- Cita: «Autorizo asentarla» (chat de la sesión que la asentó)
+- Registro: DEC-CI-012
+- Pregunta respondida con «Autorizo asentarla»:
+
+```text
+Si confirmás, voy a asentar en el PR que "Cargar entorno" puede escribir en la producción de Pedernal con estas condiciones:
+- Solo a mano, desde `main`, con la frase `CARGAR PRODUCCION` y tu aprobación en cada corrida.
+- No es vía de migraciones y no toca ramas ni copias de Neon.
+- Las migraciones pendientes solo lo cortan si marcás "dar login a los roles". Con esa casilla además cambia contraseñas y borra de Vercel las variables que la aplicación prohíbe.
+- La base del hotel (`cliente-hdn`) queda afuera.
+¿Autorizás que lo asiente así en el PR #1087?
+```
+
+## Cobertura
+
+Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
+
+| Viñeta (línea)                                                                                 | Líneas con la mención   | Entradas                                                                                             |
+| ---------------------------------------------------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| Encabezado del archivo (idioma y rol del dueño) (3)                                            | 3                       | A-01                                                                                                 |
+| Antes de entregar, solo comprobaciones rápidas locales (`previo`) (8)                          | 14, 17, 21              | A-02, A-03, A-04, A-05                                                                               |
+| CI liviano RETIRADO (29)                                                                       | 29                      | A-06                                                                                                 |
+| Parar la línea (34)                                                                            | 34, 40                  | A-07, A-08                                                                                           |
+| Borradores, compatibilidad con `main` y reintento del CI (41)                                  | 41, 43                  | A-09, A-10                                                                                           |
+| Pruebas sin azar (46)                                                                          | 46                      | A-11                                                                                                 |
+| Topes de tiempo de las pruebas que recorren archivos (49)                                      | 49                      | A-12                                                                                                 |
+| Datos con lectores medidos en el plan de la mutación (52)                                      | 52                      | A-13                                                                                                 |
+| Reintentos de la infraestructura del CI (57)                                                   | 57                      | A-14                                                                                                 |
+| Relajaciones de pruebas (59)                                                                   | 59                      | A-15                                                                                                 |
+| Mutación por nivel (64)                                                                        | 64                      | A-16                                                                                                 |
+| Variables de entorno y secretos: nunca se escriben valores acá (74)                            | 74                      | A-17                                                                                                 |
+| Ninguna sesión escribe en la base `production` (82)                                            | 82, 85, 92, 95, 96, 99  | A-18, A-19, A-20, A-21, A-22, A-23, A-24, A-25, A-26, A-27, A-28, A-29, A-30, A-31, A-32, A-33, A-34 |
+| Todo nace cerrado (denegar por defecto) (100)                                                  | 110, 111                | A-35, A-36                                                                                           |
+| Alcanzabilidad de pantallas (112)                                                              | 112                     | A-37                                                                                                 |
+| Ficha obligatoria por página (116)                                                             | 116                     | A-38                                                                                                 |
+| Un recorrido por pantalla con funciones (120)                                                  | 120                     | A-39                                                                                                 |
+| Sin dato registrado no hay campo (123)                                                         | 123                     | A-40                                                                                                 |
+| Registro de funciones (131)                                                                    | 131                     | A-41                                                                                                 |
+| Decisiones por familia (136)                                                                   | 136                     | A-42                                                                                                 |
+| Cuota de decisiones por PR (142)                                                               | 142, 144                | A-43, A-44                                                                                           |
+| Interfaz sobria (146)                                                                          | 146                     | A-45                                                                                                 |
+| UUID v7 en tablas nuevas, nunca retroactivo (152)                                              | 152, 157                | A-46, A-47                                                                                           |
+| Cómo trabajan los agentes: no suponer y alcance cerrado (169)                                  | 169                     | A-48                                                                                                 |
+| No supongas (173)                                                                              | 174                     | A-49                                                                                                 |
+| Negocio vs aplicación (178)                                                                    | 178                     | A-50                                                                                                 |
+| Una regla, un lugar (181)                                                                      | 181, 190                | A-51, A-52                                                                                           |
+| Lo que el dueño no aprobó lleva su fuente, y todo texto y toda pantalla están declarados (192) | 192, 195, 197, 205, 208 | A-53, A-54, A-55, A-56, A-57                                                                         |
+| Infraestructura: Vercel (232)                                                                  | 232, 234                | A-58, A-59                                                                                           |
+| Infraestructura: Neon producción (236)                                                         | 236                     | A-60                                                                                                 |

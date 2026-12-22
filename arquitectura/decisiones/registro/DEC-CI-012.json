@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-012",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "cargar-entorno.yml puede escribir en la producción de Pedernal (Environment produccion), a mano y con aprobación del dueño en cada corrida. La opción cliente-hdn queda fuera.",
+  "que_cambia": "El workflow no cambia: se asienta lo que ya hace en producción. La opción cliente-hdn sigue en el workflow sin excepción (no se usa). Revertir: quitar la excepción de CLAUDE.md y la opción produccion del workflow.",
+  "donde": "CLAUDE.md §2; .github/workflows/cargar-entorno.yml; dueño, 22/12/2026: «sí, autorizo con esas condiciones y sin cliente-hdn» (chat del orquestador) y «Autorizo asentarla» (chat de la sesión que la asentó)."
+}
