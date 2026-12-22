@@ -1,4 +1,4 @@
-import { createElement, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ComprobanteImpreso } from "./ComprobanteImpreso.cliente";
@@ -52,68 +52,62 @@ const NOOP = () => undefined;
 const PIEZAS: readonly { nombre: string; elemento: ReactElement; marca: string }[] = [
   {
     nombre: "ComprobanteImpreso A4",
-    elemento: createElement(ComprobanteImpreso, {
-      comprobante: COMPROBANTE,
-      qrSvg: QR_DE_PRUEBA,
-      formato: "A4",
-    }),
+    elemento: <ComprobanteImpreso comprobante={COMPROBANTE} qrSvg={QR_DE_PRUEBA} formato="A4" />,
     marca: "data-medidor",
   },
   {
     nombre: "ComprobanteImpreso ticket",
-    elemento: createElement(ComprobanteImpreso, {
-      comprobante: COMPROBANTE,
-      qrSvg: QR_DE_PRUEBA,
-      formato: "TICKET",
-    }),
+    elemento: (
+      <ComprobanteImpreso comprobante={COMPROBANTE} qrSvg={QR_DE_PRUEBA} formato="TICKET" />
+    ),
     marca: "data-ticket",
   },
   {
     nombre: "VistaPrevia",
-    elemento: createElement(VistaPrevia, {
-      anchoNatural: 794,
-      children: createElement("p", null, "hola"),
-    }),
+    elemento: (
+      <VistaPrevia anchoNatural={794}>
+        <p>hola</p>
+      </VistaPrevia>
+    ),
     marca: "data-vista-previa",
   },
   {
     nombre: "EstiloDePagina A4",
-    elemento: createElement(EstiloDePagina, { formato: "A4", altoDelTicketEnMm: null }),
+    elemento: <EstiloDePagina formato="A4" altoDelTicketEnMm={null} />,
     marca: "",
   },
   {
     nombre: "EstiloDePagina ticket",
-    elemento: createElement(EstiloDePagina, { formato: "TICKET", altoDelTicketEnMm: 150 }),
+    elemento: <EstiloDePagina formato="TICKET" altoDelTicketEnMm={150} />,
     marca: "",
   },
   {
     nombre: "HojasA4",
-    elemento: createElement(HojasA4, {
-      a: A,
-      paginacion: PAGINACION,
-      altoDelPie: 150,
-      qrSvg: QR_DE_PRUEBA,
-      diccionario: {},
-    }),
+    elemento: (
+      <HojasA4
+        a={A}
+        paginacion={PAGINACION}
+        altoDelPie={150}
+        qrSvg={QR_DE_PRUEBA}
+        diccionario={{}}
+      />
+    ),
     marca: "data-hoja",
   },
   {
     nombre: "MedidorDeLaHoja",
-    elemento: createElement(MedidorDeLaHoja, {
-      a: A,
-      qrSvg: QR_DE_PRUEBA,
-      diccionario: {},
-      alMedir: NOOP,
-    }),
+    elemento: <MedidorDeLaHoja a={A} qrSvg={QR_DE_PRUEBA} diccionario={{}} alMedir={NOOP} />,
     marca: "data-medidor",
   },
   {
     nombre: "TicketDe80mm",
-    elemento: createElement(TicketDe80mm, {
-      a: armarLaHoja({}, COMPROBANTE, "TICKET"),
-      qrSvg: QR_DE_PRUEBA,
-      alMedirElAlto: NOOP,
-    }),
+    elemento: (
+      <TicketDe80mm
+        a={armarLaHoja({}, COMPROBANTE, "TICKET")}
+        qrSvg={QR_DE_PRUEBA}
+        alMedirElAlto={NOOP}
+      />
+    ),
     marca: "data-ticket",
   },
 ];
