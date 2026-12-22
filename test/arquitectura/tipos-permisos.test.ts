@@ -61,6 +61,10 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "presupuestos"
     >();
     expectTypeOf<ClaveAccion>().toEqualTypeOf<
+      | "presupuestos.ver"
+      | "presupuestos.preparar"
+      | "presupuestos.registrar_respuesta"
+      | "presupuestos.anular"
       | "usuarios.invitar"
       | "usuarios.reenviar_invitacion"
       | "usuarios.apagar"

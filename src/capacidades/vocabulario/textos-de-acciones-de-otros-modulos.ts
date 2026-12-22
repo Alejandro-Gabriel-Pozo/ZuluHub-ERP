@@ -1,6 +1,7 @@
 import { TEXTOS_DE_ACCIONES_DE_ARMADOS } from "./textos-de-acciones-de-armados";
 import { TEXTOS_DE_ACCIONES_DE_CAJA_FUERTE } from "./textos-de-acciones-de-caja-fuerte";
 import { TEXTOS_DE_ACCIONES_DE_COMPENSACION } from "./textos-de-acciones-de-compensacion";
+import { TEXTOS_DE_ACCIONES_DE_PRESUPUESTOS } from "./textos-de-acciones-de-presupuestos";
 
 /**
  * Los nombres de acciones de roles que viven en su propio archivo (uno por módulo o tramo), juntos: así `textos-de-acciones-de-roles.ts` (que está en el tope de 400 líneas) suma un archivo nuevo sin
@@ -10,4 +11,5 @@ export const TEXTOS_DE_ACCIONES_DE_OTROS_MODULOS = {
   ...TEXTOS_DE_ACCIONES_DE_ARMADOS,
   ...TEXTOS_DE_ACCIONES_DE_COMPENSACION,
   ...TEXTOS_DE_ACCIONES_DE_CAJA_FUERTE,
+  ...TEXTOS_DE_ACCIONES_DE_PRESUPUESTOS,
 } as const;
