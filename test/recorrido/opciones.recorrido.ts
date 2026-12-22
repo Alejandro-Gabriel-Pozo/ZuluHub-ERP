@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { grupoDeBase, opcionDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { esperarLaAccion, otraPestana } from "./apoyo/accion";
 
 /**
  * Las OPCIONES de un producto (A13), de punta a punta en la app REAL construida y con un navegador real: la persona abre la ficha, entra a «Opciones», agrega un grupo «Adicional» con dos
@@ -28,6 +29,10 @@ describe.skipIf(base === null)(
     let hamburguesa = "";
     let latte = "";
 
+    /** Sigue en una pestaña nueva para releer lo guardado (`apoyo/accion.ts`). */
+    const releerEnOtraPestana = async () => {
+      ({ pagina, vigilante } = await otraPestana(contexto, vigilante, HOST_DEL_RECORRIDO));
+    };
     const ir = async (ruta: string) => {
       const respuesta = await pagina.goto(`${mundo.url}${ruta}`);
       await pagina.waitForLoadState("networkidle");
@@ -282,8 +287,9 @@ describe.skipIf(base === null)(
       await pagina.getByLabel("Chico", { exact: true }).fill("3200");
       await pagina.getByLabel("Grande", { exact: true }).fill("3800");
       await sinViolacionesDeAxe();
-      await pagina.getByRole("button", { name: "Guardar" }).dblclick();
-      // La acción vuelve a la misma dirección: se espera lo que escribió, no la dirección.
+      await esperarLaAccion(pagina, () =>
+        pagina.getByRole("button", { name: "Guardar" }).dblclick(),
+      );
       const filas = async () =>
         (
           await consultar<{ n: string }>(
@@ -292,17 +298,8 @@ describe.skipIf(base === null)(
           )
         )[0]?.n;
       await expect.poll(filas).toBe("2");
-      // La acción termina navegando sola a la misma dirección (en este arnés, a veces a «No encontrado»): pedir la pantalla a mano choca con esa navegación. Se la vuelve a pedir hasta que
-      // salga lo que se escribió.
-      const chico = async () => {
-        try {
-          await ir(`/catalogo/productos/${latte}/precios/medidas`);
-          return await pagina.getByLabel("Chico", { exact: true }).inputValue({ timeout: 2000 });
-        } catch {
-          return null;
-        }
-      };
-      await expect.poll(chico, { timeout: 20000 }).toBe("3.200,00");
+      await releerEnOtraPestana();
+      await ir(`/catalogo/productos/${latte}/precios/medidas`);
       expect(await pagina.getByLabel("Chico", { exact: true }).inputValue()).toBe("3.200,00");
       expect(await pagina.getByLabel("Grande", { exact: true }).inputValue()).toBe("3.800,00");
       expect(await filas()).toBe("2");
