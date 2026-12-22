@@ -206,6 +206,8 @@ export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabaj
             TRABAJO_ENVIAR_PEDIDO_DE_PAGO,
             diferido(() =>
               crearManejadorDeEnviarPedidoDePago({
+                // Sin la recepción de respuestas configurada no se envía (DEC-COM-199): armar el manejador lanza y el trabajo se reintenta.
+                dominioDeRespuestas: conexiones.configuracionDeRecepcion().dominioDeRespuestas,
                 transacciones: conexiones.transaccionesDeApp(),
                 correo: conexiones.correo(),
                 // El almacén se arma la primera vez que un pedido lleva archivos (las variables `PEDERNAL_R2_*` se piden entonces).
