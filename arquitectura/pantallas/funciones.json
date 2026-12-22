@@ -3122,24 +3122,24 @@
       "ruta": "web:/s/app/compras/devoluciones/nueva"
     },
     "caja.anularTraspasoDeCajaFuerte": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
-      "tramo": "E1b-2: historial, anulación y conteo de la caja fuerte.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte/[cajaFuerteId]"
     },
     "caja.arrancarCajaFuerte": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/caja-fuerte"
     },
     "caja.contarCajaFuerte": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
-      "tramo": "E1b-2: historial, anulación y conteo de la caja fuerte.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte"
     },
     "caja.crearCajaFuerte": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/caja-fuerte"
+    },
+    "caja.historialDeCajaFuerte": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte/[cajaFuerteId]"
     },
     "caja.listarCajasFuertes": {
       "estado": "CON_PANTALLA",

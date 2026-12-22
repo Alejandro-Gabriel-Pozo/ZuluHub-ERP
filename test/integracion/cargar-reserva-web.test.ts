@@ -222,7 +222,13 @@ describe.skipIf(base === null)("cargar reserva de la web", () => {
     const e = await escenario(mundo);
     await nuevaHabitacion([], mundo); // admite ningún armado: no se ofrece
     const lista = dato(await verLaCargaDeReserva(d, mundo.ctx(), mundo.sucursal));
-    expect(Object.keys(lista).sort()).toEqual(["habitaciones", "hoy", "maximoDeHabitaciones"]);
+    expect(Object.keys(lista).sort()).toEqual([
+      "faltaAsignarArmado",
+      "habitaciones",
+      "hoy",
+      "maximoDeHabitaciones",
+    ]);
+    expect(lista.faltaAsignarArmado).toBe(false);
     expect(lista.hoy).toBe(hoyDeNegocio());
     expect(lista.maximoDeHabitaciones).toBe(20);
     expect(lista.habitaciones.map((h) => h.id).sort()).toEqual([...e.habitaciones].sort());
@@ -270,6 +276,26 @@ describe.skipIf(base === null)("cargar reserva de la web", () => {
     const productos = despues.habitaciones.find((h) => h.id === e.habitaciones[0])?.productos;
     expect(productos?.map((p) => p.id)).toEqual([e.conVarias]);
     expect(productos?.[0]?.camas.map((c) => c.id)).toEqual([e.matri]);
+  });
+
+  it("LECTURA: un armado sin camas no se ofrece; falta asignar armado solo si ninguna habitación lo tiene", async () => {
+    const mundo = await crearMundoDeReservas(entornoBase, dueno);
+    const leer = async () => dato(await verLaCargaDeReserva(d, mundo.ctx(), mundo.sucursal));
+    // Sin habitaciones no hay nada que asignar.
+    expect(await leer()).toMatchObject({ habitaciones: [], faltaAsignarArmado: false });
+    await nuevaHabitacion([], mundo);
+    expect(await leer()).toMatchObject({ habitaciones: [], faltaAsignarArmado: true });
+    // Con un armado asignado pero sin camas: no se ofrece, y el aviso de «sin armado» no sería cierto.
+    const sinCamas = await nuevoArmado([], mundo);
+    const conSoloSinCamas = await nuevaHabitacion([sinCamas], mundo);
+    expect(await leer()).toMatchObject({ habitaciones: [], faltaAsignarArmado: false });
+    // Con otro armado que sí tiene cama, la habitación entra solo con ese.
+    const conCama = await nuevoArmado([await nuevaCama(mundo)], mundo, "1");
+    const mixta = await nuevaHabitacion([sinCamas, conCama], mundo);
+    const lista = await leer();
+    expect(lista.habitaciones.map((h) => h.id)).toEqual([mixta]);
+    expect(lista.habitaciones[0]?.productos.map((p) => p.id)).toEqual([conCama]);
+    expect(lista.habitaciones.map((h) => h.id)).not.toContain(conSoloSinCamas);
   });
 
   it("LECTURA: la sucursal la fija el servidor; sin sucursal cierra y lo de otra sucursal u otra empresa no se ofrece", async () => {

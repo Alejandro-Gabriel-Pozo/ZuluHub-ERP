@@ -712,6 +712,7 @@ describe("verConfiguracion", () => {
       "compras",
       "cuenta_corriente",
       "facturacion",
+      "presupuestos",
       "produccion",
       "reservas",
       "salon",

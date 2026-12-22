@@ -3905,6 +3905,19 @@
       "decision": "DEC-IDE-010"
     }
   },
+  "roles.modulo.presupuestos": {
+    "porDefecto": "Presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "armarElFormularioDeRol"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-011"
+    }
+  },
   "roles.historial.titulo": {
     "porDefecto": "Historial",
     "usos": [

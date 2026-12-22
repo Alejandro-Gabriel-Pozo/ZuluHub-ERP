@@ -15,13 +15,29 @@ export type PropsDeCasilla = Readonly<{
   valor?: string | undefined;
   /** Apagada: se ve con su estado real y no se puede cambiar (el navegador no la manda en el formulario). */
   apagada?: boolean | undefined;
+  /** Hay que marcarla para poder seguir (se anuncia; la regla la comprueba quien la usa y el servidor). */
+  exigida?: boolean | undefined;
+  /** El id del mensaje de error, cuando lo hay: la casilla queda marcada como inválida y descripta por él. */
+  idDelError?: string | undefined;
+  /** El estilo de la fila que ya trae la pantalla que la usa: reemplaza el del componente (fila y casilla), para que se vea igual que antes. */
+  clase?: string | undefined;
 }>;
 
 /**
  * Casilla de verificación nativa con su etiqueta: para un sí o un no del negocio (por ejemplo «Obligatorio»). El área tocable es toda la fila (objetivo mínimo). Es un componente de
  * campo (`COMPONENTES_DE_CAMPO`): quien la usa dice qué dato pide.
  */
-export function Casilla({ etiqueta, marcada, alCambiar, nombre, valor, apagada }: PropsDeCasilla) {
+export function Casilla({
+  etiqueta,
+  marcada,
+  alCambiar,
+  nombre,
+  valor,
+  apagada,
+  exigida,
+  idDelError,
+  clase,
+}: PropsDeCasilla) {
   const id = useId();
   const referencia = useRef<HTMLInputElement>(null);
   const ultima = useRef(marcada);
@@ -44,16 +60,19 @@ export function Casilla({ etiqueta, marcada, alCambiar, nombre, valor, apagada }
     };
   }, []);
   return (
-    <label htmlFor={id} className={estilos["fila"]}>
+    <label htmlFor={id} className={clase ?? estilos["fila"]}>
       <input
         ref={referencia}
         id={id}
-        className={estilos["casilla"]}
+        className={clase === undefined ? estilos["casilla"] : undefined}
         type="checkbox"
         name={nombre}
         value={valor}
         checked={marcada}
         disabled={apagada === true}
+        aria-required={exigida}
+        aria-invalid={idDelError === undefined ? undefined : true}
+        aria-describedby={idDelError}
         onChange={(evento) => {
           alCambiar(evento.target.checked);
         }}

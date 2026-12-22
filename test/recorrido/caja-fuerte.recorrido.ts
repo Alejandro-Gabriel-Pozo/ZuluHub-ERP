@@ -169,4 +169,50 @@ describe.skipIf(base === null)("recorrido de la caja fuerte: del menú a los tra
     expect(await totales()).toEqual({ fuerte: "200.00", caja: "900.00", filas: "3" });
     await otra.close();
   });
+
+  it("contar con diferencia asienta un solo ajuste; en el historial se anula un traspaso con DOBLE TOQUE, una sola vez", async () => {
+    await pagina.goto(`${mundo.url}/caja/caja-fuerte`);
+    await pagina.waitForLoadState("networkidle");
+    await boton("Contar la caja fuerte").click();
+    await pagina.getByText("Saldo del sistema: $ 200,00").waitFor();
+    await pagina.getByRole("textbox", { name: "Contado" }).fill("190");
+    await pagina.getByText("Diferencia: -$ 10,00").waitFor();
+    expect(await boton("Guardar").isDisabled()).toBe(true);
+    await pagina.getByLabel("Motivo").fill("Billete roto");
+    await sinViolacionesDeAxe();
+    await boton("Guardar").dblclick();
+    await pagina.getByText("$ 190,00").first().waitFor();
+    expect(await totales()).toEqual({ fuerte: "190.00", caja: "900.00", filas: "4" });
+
+    await pagina.getByRole("link", { name: "Historial" }).click();
+    await pagina.waitForURL(/\/caja\/caja-fuerte\/[0-9a-f-]+$/);
+    await pagina.getByText("Ajuste").waitFor();
+    await sinViolacionesDeAxe();
+    await boton("Anular").first().click();
+    await pagina.getByLabel("Motivo").fill("Error de carga");
+    // El de la hoja (envía el motivo); las otras filas siguen ofreciendo «Anular».
+    await pagina.locator('form button[type="submit"]').dblclick();
+    await pagina.getByText("Anulación").waitFor();
+    expect(await totales()).toEqual({ fuerte: "490.00", caja: "600.00", filas: "5" });
+    await sinViolacionesDeAxe();
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("contar con el saldo cambiado desde otra pestaña: no asienta y pide volver a contar", async () => {
+    await pagina.goto(`${mundo.url}/caja/caja-fuerte`);
+    await pagina.waitForLoadState("networkidle");
+    await boton("Contar la caja fuerte").click();
+    await pagina.getByRole("textbox", { name: "Contado" }).fill("400");
+    await pagina.getByLabel("Motivo").fill("Conteo");
+    const otra = await contexto.newPage();
+    await otra.goto(`${mundo.url}/caja/caja-fuerte`);
+    await otra.waitForLoadState("networkidle");
+    await cargarTraspaso(otra, "Sacar de la caja fuerte", "1");
+    await boton("Sacar de la caja fuerte", otra).click();
+    await expect.poll(async () => (await totales())?.filas, { timeout: 20_000 }).toBe("6");
+    await boton("Guardar").click();
+    await pagina.getByText("El saldo cambió mientras contabas. Volvé a contar.").waitFor();
+    expect((await totales())?.filas).toBe("6");
+    await otra.close();
+  });
 });

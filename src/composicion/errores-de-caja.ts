@@ -42,6 +42,9 @@ import type {
   ErrorAlArrancarCajaFuerte,
   ErrorAlCrearCajaFuerte,
   ErrorAlListarCajasFuertes,
+  ErrorAlAnularTraspasoDeCajaFuerte,
+  ErrorAlContarCajaFuerte,
+  ErrorAlVerElHistorialDeCajaFuerte,
   ErrorAlTraspasarCajaFuerte,
   ErrorDeImputacionDeLaSalida,
 } from "../modulos/caja/publico";
@@ -103,7 +106,10 @@ type ErrorDeCaja =
   | ErrorAlCrearCajaFuerte
   | ErrorAlArrancarCajaFuerte
   | ErrorAlTraspasarCajaFuerte
-  | ErrorAlListarCajasFuertes;
+  | ErrorAlListarCajasFuertes
+  | ErrorAlContarCajaFuerte
+  | ErrorAlAnularTraspasoDeCajaFuerte
+  | ErrorAlVerElHistorialDeCajaFuerte;
 
 /** Los errores del dominio que son un texto propio de caja (los motivos del guard y los códigos de otros módulos tienen el suyo). */
 type ErrorPropio = Exclude<Extract<ErrorDeCaja, string>, MotivoDeRechazo>;
@@ -209,7 +215,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   CAJA_FUERTE_NO_ENCONTRADA: "CAJA_ACCION_NO_PERMITIDA",
   CAJA_FUERTE_YA_ARRANCADA: "CAJA_ACCION_NO_PERMITIDA",
   CAJA_FUERTE_SIN_SALDO_INICIAL: "CAJA_ACCION_NO_PERMITIDA",
-  CAJA_FUERTE_SALDO_CAMBIO: "CAJA_ACCION_NO_PERMITIDA",
+  CAJA_FUERTE_SALDO_CAMBIO: "CAJA_FUERTE_SALDO_CAMBIO",
   SENTIDO_INVALIDO: "CAJA_ACCION_NO_PERMITIDA",
 };
 

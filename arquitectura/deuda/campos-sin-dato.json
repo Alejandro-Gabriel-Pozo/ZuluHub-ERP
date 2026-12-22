@@ -4,49 +4,9 @@
     "crudos": 1,
     "dinamicos": 0
   },
-  "apps/plataforma/pantallas/cambio-de-plan.cliente.tsx": {
-    "pendientes": 3,
-    "crudos": 0,
-    "dinamicos": 0
-  },
-  "apps/plataforma/pantallas/campo-de-color.cliente.tsx": {
-    "pendientes": 1,
-    "crudos": 1,
-    "dinamicos": 0
-  },
-  "apps/plataforma/pantallas/casilla-de-programada.cliente.tsx": {
-    "pendientes": 0,
-    "crudos": 1,
-    "dinamicos": 0
-  },
-  "apps/plataforma/pantallas/desplegables-de-aspecto.cliente.tsx": {
-    "pendientes": 5,
-    "crudos": 0,
-    "dinamicos": 0
-  },
-  "apps/plataforma/pantallas/editor-de-submarca.cliente.tsx": {
-    "pendientes": 1,
-    "crudos": 0,
-    "dinamicos": 0
-  },
-  "apps/plataforma/pantallas/filtros-de-empresas.cliente.tsx": {
-    "pendientes": 4,
-    "crudos": 0,
-    "dinamicos": 0
-  },
-  "apps/plataforma/pantallas/formulario-de-alta.cliente.tsx": {
-    "pendientes": 6,
-    "crudos": 0,
-    "dinamicos": 0
-  },
   "apps/plataforma/pantallas/ventana-de-codigo.cliente.tsx": {
     "pendientes": 2,
     "crudos": 0,
-    "dinamicos": 0
-  },
-  "apps/plataforma/pantallas/ventana-de-confirmacion.cliente.tsx": {
-    "pendientes": 2,
-    "crudos": 1,
     "dinamicos": 0
   },
   "apps/plataforma/pantallas/verificar-codigo.cliente.tsx": {
