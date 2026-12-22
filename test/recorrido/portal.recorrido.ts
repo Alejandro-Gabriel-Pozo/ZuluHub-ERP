@@ -7,6 +7,7 @@ import { cartaDeBase } from "../integracion/carta-publica-apoyo";
 import { crearDominio } from "../integracion/marcas-apoyo";
 import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { abrirElMenuLateral } from "./apoyo/menu";
+import { esperarLaAccion } from "./apoyo/accion";
 
 /**
  * EL «PORTAL» DE LA EMPRESA, de punta a punta en la app REAL construida y como lo haría el gerente: entra por el menú (Catálogo, «Portal»), escribe la línea y el título, elige un color de paleta, quita el logo,
@@ -35,6 +36,12 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
     await navegador?.close();
   });
 
+  /** La misma pantalla en una pestaña nueva, para releer lo guardado sin una navegación en vuelo (`apoyo/accion.ts`). */
+  const releerEnOtraPestana = async (p: Page): Promise<Page> => {
+    const otra = await p.context().newPage();
+    await otra.goto(p.url());
+    return otra;
+  };
   const menu = (pagina: Page) => pagina.getByRole("navigation", { name: "Navegación principal" });
   const abrir = async (mundo: MundoDelRecorrido): Promise<Page> => {
     const contexto = await navegador.newContext({ ignoreHTTPSErrors: true });
@@ -57,7 +64,7 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
         superficie: "CARTA",
         canonico: true,
       });
-      const pagina = await abrir(mundo);
+      let pagina = await abrir(mundo);
       await abrirElMenuLateral(pagina);
       const entrada = menu(pagina).locator('a[href="/catalogo/portal"]');
       await entrada.waitFor({ state: "attached" });
@@ -74,7 +81,7 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
       await pagina.getByRole("button", { name: "Quitar" }).first().click();
       await pagina.getByLabel("B · Imagen con tarjetas").check();
       await pagina.getByLabel("Dirección de la imagen").fill(IMAGEN);
-      await pagina.getByRole("button", { name: "Guardar" }).click();
+      await esperarLaAccion(pagina, () => pagina.getByRole("button", { name: "Guardar" }).click());
       // Se espera a que el servidor haya guardado (no a que la red se aquiete): recargar antes de eso leería el portal sin crear.
       const dueno = mundo.mundo.dueno;
       await expect
@@ -89,7 +96,7 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
         )
         .toBe(1);
 
-      await pagina.reload();
+      pagina = await releerEnOtraPestana(pagina);
       await pagina.getByLabel("Nombre de la empresa").waitFor();
       expect(await pagina.getByLabel("Nombre de la empresa").inputValue()).toBe("Nuestros locales");
       expect(await pagina.getByLabel("Texto debajo del nombre", { exact: true }).inputValue()).toBe(
@@ -193,7 +200,7 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
         expect(cajaDeLaZona.width / cajaDelLienzo.width).toBeCloseTo(0.3, 2);
       }
       expect(estilosBloqueados).toEqual([]);
-      await pagina.getByRole("button", { name: "Guardar" }).click();
+      await esperarLaAccion(pagina, () => pagina.getByRole("button", { name: "Guardar" }).click());
       await expect
         .poll(
           async () =>
@@ -206,7 +213,7 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
           { timeout: 30_000 },
         )
         .toBe(1);
-      await pagina.reload();
+      pagina = await releerEnOtraPestana(pagina);
       await pagina.getByLabel("A · Listado de tarjetas").check();
       await pagina.getByLabel("Nombre", { exact: true }).fill("Casa central");
       await pagina.getByLabel("Teléfono").fill("299123456");

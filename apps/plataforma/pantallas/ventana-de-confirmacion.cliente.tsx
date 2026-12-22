@@ -1,5 +1,6 @@
 "use client";
 
+import { Casilla } from "../../web/ui/componentes/Casilla";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Aviso } from "../../web/ui/componentes/Aviso";
@@ -277,7 +278,7 @@ export function VentanaDeConfirmacion({
                 </Aviso>
               ) : null}
               <Campo
-                dato="pendiente"
+                dato="vigencia-de-version-de-submarca"
                 etiqueta="Vigente desde"
                 nombre="vigenteDesde"
                 tipo="date"
@@ -293,7 +294,7 @@ export function VentanaDeConfirmacion({
                 deshabilitado={bloqueada}
               />
               <Campo
-                dato="pendiente"
+                dato="motivo-de-version-de-submarca"
                 etiqueta="Motivo del cambio"
                 nombre="motivo"
                 obligatorio="obligatorio"
@@ -309,22 +310,20 @@ export function VentanaDeConfirmacion({
               />
               {hayProgramada ? (
                 <div className={propios["casillaCaja"]}>
-                  <label className={propios["casilla"]}>
-                    <input
-                      type="checkbox"
-                      checked={reemplaza}
-                      disabled={bloqueada}
-                      aria-required="true"
-                      aria-invalid={locales.reemplaza === undefined ? undefined : true}
-                      aria-describedby={locales.reemplaza === undefined ? undefined : idDeLaCasilla}
-                      onChange={(evento) => {
-                        editar("reemplaza", () => {
-                          setReemplaza(evento.target.checked);
-                        });
-                      }}
-                    />
-                    <span>Reemplazar el cambio programado (obligatorio)</span>
-                  </label>
+                  <Casilla
+                    dato="reemplazo-de-version-de-submarca-programada"
+                    etiqueta="Reemplazar el cambio programado (obligatorio)"
+                    exigida
+                    clase={propios["casilla"]}
+                    marcada={reemplaza}
+                    apagada={bloqueada}
+                    idDelError={locales.reemplaza === undefined ? undefined : idDeLaCasilla}
+                    alCambiar={(marcada) => {
+                      editar("reemplaza", () => {
+                        setReemplaza(marcada);
+                      });
+                    }}
+                  />
                   <p className={propios["ayuda"]}>
                     Ya hay un cambio programado para esta submarca. Al confirmar esta versión, lo
                     reemplaza.

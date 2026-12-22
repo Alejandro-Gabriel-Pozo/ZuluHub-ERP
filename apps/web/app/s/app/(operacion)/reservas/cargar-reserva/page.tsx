@@ -2,7 +2,10 @@ import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { ofertasDeReservas } from "../../../../../../servidor/ofertas-de-reservas";
 import { cargarLaCargaDeReserva, nuevaClaveDeReservas } from "../../../../../../servidor/reservas";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
-import { armarElFormularioDeReserva } from "../../../../../../ui/plantillas/reservas/modelo-de-cargar-reserva";
+import {
+  armarElFormularioDeReserva,
+  avisoDeCargarReserva,
+} from "../../../../../../ui/plantillas/reservas/modelo-de-cargar-reserva";
 import { PantallaDeCargarReserva } from "../../../../../../ui/plantillas/reservas/PantallaDeCargarReserva";
 import { crearReservaAccion, huespedYaSeAlojoAccion } from "../../../acciones-de-reservas";
 
@@ -12,9 +15,11 @@ import { crearReservaAccion, huespedYaSeAlojoAccion } from "../../../acciones-de
 export default async function PaginaDeCargarReserva() {
   return pantallaDeOperacion({ titulo: "reservas.cargar_reserva.titulo" }, async ({ contexto }) => {
     const respuesta = await cargarLaCargaDeReserva(contexto);
-    const formulario = respuesta.ok
-      ? armarElFormularioDeReserva(respuesta.dato, await ofertasDeReservas(contexto))
-      : null;
+    const ofertas = respuesta.ok ? await ofertasDeReservas(contexto) : null;
+    const formulario =
+      respuesta.ok && ofertas !== null ? armarElFormularioDeReserva(respuesta.dato, ofertas) : null;
+    const aviso =
+      respuesta.ok && ofertas !== null ? avisoDeCargarReserva(respuesta.dato, ofertas) : null;
     const reservaId = nuevaClaveDeReservas();
     const estadiaIds = Array.from(
       { length: respuesta.ok ? respuesta.dato.maximoDeHabitaciones : 0 },
@@ -23,6 +28,7 @@ export default async function PaginaDeCargarReserva() {
     return (
       <PantallaDeCargarReserva
         formulario={formulario}
+        aviso={aviso}
         accion={crearReservaAccion.bind(null, reservaId, estadiaIds)}
         avisarSiYaSeAlojo={huespedYaSeAlojoAccion}
         error={respuesta.ok ? null : <ErrorDelDetalle error={respuesta.error} />}

@@ -20,6 +20,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => router }));
 const DATOS: DatosDeCargarReserva = {
   hoy: "2026-12-12",
   maximoDeHabitaciones: 3,
+  faltaAsignarArmado: false,
   habitaciones: [
     {
       id: "h101",

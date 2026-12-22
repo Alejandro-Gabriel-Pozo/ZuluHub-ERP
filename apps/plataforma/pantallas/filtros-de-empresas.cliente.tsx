@@ -39,7 +39,7 @@ export function FiltrosDeEmpresas({
   return (
     <form method="get" action="/empresas" className={estilos["filtros"]} role="search">
       <Selector
-        dato="pendiente"
+        dato="filtro-de-estado-de-empresas"
         etiqueta="Estado"
         nombre="estado"
         valor={estado}
@@ -48,7 +48,7 @@ export function FiltrosDeEmpresas({
         opciones={OPCIONES_DE_ESTADO}
       />
       <Selector
-        dato="pendiente"
+        dato="filtro-de-submarca-de-empresas"
         etiqueta="Submarca"
         nombre="submarca"
         valor={submarca}
@@ -57,7 +57,7 @@ export function FiltrosDeEmpresas({
         opciones={submarcas.map((s) => ({ valor: s.id, etiqueta: s.nombre }))}
       />
       <Selector
-        dato="pendiente"
+        dato="filtro-de-plan-de-empresas"
         etiqueta="Plan"
         nombre="plan"
         valor={plan}
@@ -66,7 +66,7 @@ export function FiltrosDeEmpresas({
         opciones={planes.map((p) => ({ valor: p.id, etiqueta: p.nombre }))}
       />
       <Campo
-        dato="pendiente"
+        dato="busqueda-de-empresas"
         etiqueta="Buscar por nombre o CUIT"
         nombre="buscar"
         tipo="search"

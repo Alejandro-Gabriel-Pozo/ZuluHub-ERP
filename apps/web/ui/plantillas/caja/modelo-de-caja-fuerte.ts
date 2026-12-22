@@ -9,7 +9,11 @@ export type AccionesDeCajaFuerte = Readonly<{
   crear: AccionDeCajaFuerte;
   saldoInicial: AccionDeCajaFuerte;
   traspasar: AccionDeCajaFuerte;
+  contar: AccionDeCajaFuerte;
 }>;
+
+export const rutaDelHistorial = (cajaFuerteId: string) =>
+  `${RUTA_DE_LA_CAJA_FUERTE}/${cajaFuerteId}`;
 
 /** Una caja con su sesión abierta: la única con la que se puede traspasar. */
 export type CajaAbiertaParaTraspasar = Readonly<{

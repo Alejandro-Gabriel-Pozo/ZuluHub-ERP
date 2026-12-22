@@ -414,14 +414,7 @@
     "id": "campos-sin-dato--plataforma",
     "archivos": [
       "apps/plataforma/pantallas/alta-segundo-factor.cliente.tsx",
-      "apps/plataforma/pantallas/cambio-de-plan.cliente.tsx",
-      "apps/plataforma/pantallas/campo-de-color.cliente.tsx",
-      "apps/plataforma/pantallas/desplegables-de-aspecto.cliente.tsx",
-      "apps/plataforma/pantallas/editor-de-submarca.cliente.tsx",
-      "apps/plataforma/pantallas/filtros-de-empresas.cliente.tsx",
-      "apps/plataforma/pantallas/formulario-de-alta.cliente.tsx",
       "apps/plataforma/pantallas/ventana-de-codigo.cliente.tsx",
-      "apps/plataforma/pantallas/ventana-de-confirmacion.cliente.tsx",
       "apps/plataforma/pantallas/verificar-codigo.cliente.tsx"
     ],
     "descripcion": "Campos de entrada de la consola de plataforma con dato=\"pendiente\" (pantallas y tests): todavía no pasan por el registro de datos (src/capacidades/datos/registro.ts). Se saldan por módulo ligando cada campo a su dato; la cuenta por archivo solo baja.",
@@ -437,12 +430,7 @@
   },
   {
     "id": "campos-sin-dato--plataforma-input",
-    "archivos": [
-      "apps/plataforma/pantallas/alta-segundo-factor.cliente.tsx",
-      "apps/plataforma/pantallas/campo-de-color.cliente.tsx",
-      "apps/plataforma/pantallas/casilla-de-programada.cliente.tsx",
-      "apps/plataforma/pantallas/ventana-de-confirmacion.cliente.tsx"
-    ],
+    "archivos": ["apps/plataforma/pantallas/alta-segundo-factor.cliente.tsx"],
     "descripcion": "Controles crudos <input> de la consola de plataforma fuera de un componente de campo (pantallas y tests): todavía no pasan por el registro de datos. Se saldan por módulo; la cuenta por archivo solo baja.",
     "tipo": "backlog",
     "responsable": "agente (a pedido del dueño)",

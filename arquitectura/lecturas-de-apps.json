@@ -140,6 +140,7 @@
   ],
   "test/web/ficha-de-caja-fuerte.test.ts": [
     "apps/web/app/s/app/(operacion)/caja/caja-fuerte/page.tsx",
+    "apps/web/app/s/app/(operacion)/caja/caja-fuerte/*/page.tsx",
     "apps/web/app/s/app/acciones-de-caja-fuerte.ts",
     "apps/web/servidor/caja-fuerte.ts",
     "apps/web/ui/plantillas/caja/*"

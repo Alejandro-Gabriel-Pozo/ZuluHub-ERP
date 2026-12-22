@@ -2,7 +2,7 @@
   "hermanosSinMutar": [
     {
       "archivo": "arquitectura/contratos/contratos.cjs",
-      "motivo": "Registro de contratos que arranca vacío (`module.exports = []`): es un dato sin lógica, no tiene qué mutar. Existía antes de este chequeo (2026-11-06)."
+      "motivo": "Registro de contratos: datos declarativos (sus detectores salen de `detectores.cjs`, que sí se muta) y los prueba `test/arquitectura/contratos-registrados.test.ts`."
     },
     {
       "archivo": "src/adaptadores/arca/tipos.ts",

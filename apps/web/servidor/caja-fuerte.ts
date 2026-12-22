@@ -1,12 +1,16 @@
 import "server-only";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
+  anularElTraspasoDeLaCajaFuerte,
+  cargarElHistorialDeCajaFuerte,
   cargarLasCajasFuertes,
+  contarLaCajaFuerte,
   crearLaCajaFuerte,
   ponerElSaldoInicial,
   traspasarConLaCajaFuerte,
   type CajaFuerteParaLaPantalla,
   type DependenciasDeCajaFuerteWeb,
+  type HistorialParaLaPantalla,
 } from "../../../src/composicion/caja-fuerte-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { laSucursal } from "./cajas";
@@ -18,6 +22,7 @@ import { dependenciasDeSesion } from "./sesion";
 const dependencias: DependenciasDeCajaFuerteWeb = {
   casosDeUso: web.casosDeUsoDeCaja,
   consultas: web.consultasDeCaja,
+  identidad: web.consultasDeIdentidad,
   respuesta: dependenciasDeSesion.respuesta,
 };
 
@@ -43,4 +48,20 @@ export function ponerElSaldoInicialDeLaCajaFuerte(pedido: unknown) {
 
 export function traspasarLaCajaFuerte(pedido: unknown) {
   return conLaEmpresa((contexto) => traspasarConLaCajaFuerte(dependencias, contexto, pedido));
+}
+
+export function cargarElHistorialDeLaCajaFuerte(
+  contexto: ContextoOperativo,
+  cajaFuerteId: string,
+  antesDe: Readonly<{ registradoEn: string; id: string }> | null,
+): Promise<Respuesta<HistorialParaLaPantalla>> {
+  return cargarElHistorialDeCajaFuerte(dependencias, contexto, cajaFuerteId, antesDe);
+}
+
+export function contarLaCajaFuerteConElConteo(pedido: unknown) {
+  return conLaEmpresa((contexto) => contarLaCajaFuerte(dependencias, contexto, pedido));
+}
+
+export function anularElTraspasoDeCajaFuerte(pedido: unknown) {
+  return conLaEmpresa((contexto) => anularElTraspasoDeLaCajaFuerte(dependencias, contexto, pedido));
 }
