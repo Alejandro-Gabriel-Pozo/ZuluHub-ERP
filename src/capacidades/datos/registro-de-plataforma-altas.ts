@@ -2,7 +2,7 @@ import type { DatoDeConsola } from "./tipos-de-datos";
 
 /**
  * Los datos de la consola de plataforma para el alta de empresa, el cambio de plan y la confirmación de una versión de submarca (ver `registro.ts`). Fuente: los casos de
- * uso de plataforma en las especificaciones, aceptados por DEC-PAN-127.
+ * uso de plataforma en las especificaciones, aceptados por DEC-PAN-129.
  */
 
 const ALTA = "apps/plataforma/pantallas/formulario-de-alta.cliente.tsx";
@@ -10,11 +10,11 @@ const CAMBIO = "apps/plataforma/pantallas/cambio-de-plan.cliente.tsx";
 const CASILLA_PROGRAMADA = "apps/plataforma/pantallas/casilla-de-programada.cliente.tsx";
 const CONFIRMAR_SUBMARCA = "apps/plataforma/pantallas/ventana-de-confirmacion.cliente.tsx";
 const CASO_DE_ALTA =
-  "Pedernal-docs 11-especificaciones/plataforma-catalogo-de-errores-y-consultas.md §1.4, `altaDeEmpresa`, y h5-plataforma.md §B.5 (aceptado por DEC-PAN-127)";
+  "Pedernal-docs 11-especificaciones/plataforma-catalogo-de-errores-y-consultas.md §1.4, `altaDeEmpresa`, y h5-plataforma.md §B.5 (aceptado por DEC-PAN-129)";
 const CASO_DE_ASIGNAR =
-  "Pedernal-docs 11-especificaciones/plataforma-catalogo-de-errores-y-consultas.md §1.2, `asignarPlan` (aceptado por DEC-PAN-127)";
+  "Pedernal-docs 11-especificaciones/plataforma-catalogo-de-errores-y-consultas.md §1.2, `asignarPlan` (aceptado por DEC-PAN-129)";
 const CASO_DE_CONFIRMAR =
-  "Pedernal-docs 11-especificaciones/plataforma-catalogo-de-errores-y-consultas.md §1.2, `confirmarVersionDeMarca` (aceptado por DEC-PAN-127)";
+  "Pedernal-docs 11-especificaciones/plataforma-catalogo-de-errores-y-consultas.md §1.2, `confirmarVersionDeMarca` (aceptado por DEC-PAN-129)";
 const FICHA_DE_ALTA = "src/plataforma/dominio/alta.ts";
 const FICHA_DE_ENTRADA = "src/plataforma/dominio/formas-de-entrada.ts";
 const FICHA_DE_PLAN = "src/capacidades/planes/version-de-plan.ts";
