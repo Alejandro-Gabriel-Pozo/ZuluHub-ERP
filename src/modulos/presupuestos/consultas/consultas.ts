@@ -2,12 +2,10 @@ import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok } from "../../../primitivas/resultado/resultado";
-import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
-import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { esId, prepararCaso, type R } from "../casos-de-uso/comun";
 import type { DependenciasDePresupuestos } from "../casos-de-uso/contrato";
-import { ESTADOS_DE_PRESUPUESTO, estaVencido } from "../dominio/estados";
-import type { Detalle, Presupuesto } from "../persistencia/repositorio-de-presupuestos";
+import { conVencimiento, estadoDesdeTexto, type PresupuestoListado } from "../casos-de-uso/lectura";
+import type { Detalle } from "../persistencia/repositorio-de-presupuestos";
 import { DECLARACIONES_DE_CONSULTAS as D } from "./declaraciones";
 
 const LECTURA = { aislamiento: "read committed", soloLectura: true } as const;
@@ -20,15 +18,7 @@ export type EntradaDeListarPresupuestos = Readonly<{
   antesDeNumero?: number;
 }>;
 
-/** `vencido` se deriva de la fecha de hoy en Argentina: no se guarda. */
-export type PresupuestoListado = Presupuesto & Readonly<{ vencido: boolean }>;
 export type FichaDePresupuesto = Readonly<{ presupuesto: PresupuestoListado }> & Detalle;
-
-function conVencimiento(p: Presupuesto, ahora: Date): PresupuestoListado {
-  const hoy = hoyEnArgentina(ahora);
-  if (!hoy.ok) throw new Error("no se puede saber qué día es en Argentina");
-  return { ...p, vencido: estaVencido(p.estado, p.validezHasta as FechaCivil, hoy.valor) };
-}
 
 export function crearConsultasDePresupuestos(dependencias: DependenciasDePresupuestos) {
   return {
@@ -39,7 +29,7 @@ export function crearConsultasDePresupuestos(dependencias: DependenciasDePresupu
     ): Promise<R<readonly PresupuestoListado[]>> {
       const sucursal = entrada.sucursalId ?? null;
       if (sucursal !== null && !esId(sucursal)) return err("IDENTIFICADOR_INVALIDO");
-      const estado = ESTADOS_DE_PRESUPUESTO.find((e) => e === entrada.estado) ?? null;
+      const estado = estadoDesdeTexto(entrada.estado);
       if (entrada.estado !== undefined && estado === null) return err("FILTRO_INVALIDO");
       const antes = entrada.antesDeNumero ?? null;
       if (antes !== null && !(Number.isSafeInteger(antes) && antes >= 1)) {
