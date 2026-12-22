@@ -194,7 +194,7 @@ describe.skipIf(base === null)("alta de un producto de la web", () => {
     expect(Number((await fila(p.claveDeCreacion))?.["paso_minimo"])).toBe(1);
   });
 
-  it("las cinco clases y las 14 unidades se pueden crear; lo que una clase no se vende no lleva cocina ni sección; la alícuota, todas menos el elaborado (DEC-COM-208)", async () => {
+  it("las cinco clases y las 14 unidades se pueden crear; lo que una clase no se vende no lleva cocina ni sección; la alícuota, todas menos el elaborado (DEC-COM-209)", async () => {
     for (const [claseDeUso, vende] of [
       ["REVENTA", true],
       ["VENDIBLE", true],

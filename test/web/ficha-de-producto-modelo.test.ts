@@ -172,7 +172,7 @@ describe("armarLaFicha de un producto que no se vende", () => {
   });
 });
 
-describe("armarLaFicha de una materia prima (DEC-COM-208)", () => {
+describe("armarLaFicha de una materia prima (DEC-COM-209)", () => {
   it("lleva la alícuota (vacía si no tiene) sin nombre de cocina ni sección", () => {
     const f = armarLaFicha(
       ficha({

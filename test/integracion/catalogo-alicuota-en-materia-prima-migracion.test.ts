@@ -18,7 +18,7 @@ import type { BaseDePruebas } from "./global";
 import { baseConMigraciones, CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 
 /**
- * Migración 0217 (DEC-COM-208): la materia prima y el insumo pueden guardar su alícuota. Previene: que aflojar el CHECK toque filas o deje entrar la alícuota en el elaborado, y que la
+ * Migración 0217 (DEC-COM-209): la materia prima y el insumo pueden guardar su alícuota. Previene: que aflojar el CHECK toque filas o deje entrar la alícuota en el elaborado, y que la
  * reversión borre en silencio las alícuotas cargadas. Se prueba sobre los datos de la forma de la carga del hotel (las materias primas sin alícuota) puestos ANTES de migrar.
  */
 

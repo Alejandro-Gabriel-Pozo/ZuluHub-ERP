@@ -65,7 +65,7 @@ describe("D1: lo que pide y lo que prohíbe cada clase (en el dominio)", () => {
     }
   });
 
-  it("la alícuota la guardan materia prima, insumo, reventa y vendible (DEC-COM-208); el elaborado no", () => {
+  it("la alícuota la guardan materia prima, insumo, reventa y vendible (DEC-COM-209); el elaborado no", () => {
     expect(CLASES_DE_USO.filter(admiteAlicuotaLaClase)).toEqual([
       "MATERIA_PRIMA",
       "INSUMO",

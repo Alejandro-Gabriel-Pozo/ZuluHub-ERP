@@ -40,7 +40,7 @@ const FICHA_PROPOSITO = (para: string): Proposito => ({
 /** La materia prima y el insumo también guardan alícuota (dueño, 22/12/2026). */
 const conLaDecisionDeLaAlicuota = (p: Proposito): Proposito => ({
   ...p,
-  fuente: `${p.fuente}; DEC-COM-208`,
+  fuente: `${p.fuente}; DEC-COM-209`,
 });
 const HOJAS_DE_CLASIFICACION = "apps/web/ui/plantillas/catalogo/HojasDeClasificacion.cliente.tsx";
 const CLASIFICACION_DEL_PRODUCTO =

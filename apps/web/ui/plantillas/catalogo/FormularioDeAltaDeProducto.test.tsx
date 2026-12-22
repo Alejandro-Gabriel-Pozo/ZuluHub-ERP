@@ -147,7 +147,7 @@ describe("FormularioDeAltaDeProducto", () => {
     expect(document.querySelector("input[type=checkbox]")).toBeNull();
   });
 
-  it("la alícuota se ofrece en materia prima e insumo (sin sección) y no en el elaborado (DEC-COM-208)", async () => {
+  it("la alícuota se ofrece en materia prima e insumo (sin sección) y no en el elaborado (DEC-COM-209)", async () => {
     await render(formulario(armarElAlta(OPCIONES)));
     const alicuota = () => page.getByLabelText("Alícuota de IVA").elements();
     for (const clase of ["MATERIA_PRIMA", "INSUMO"]) {

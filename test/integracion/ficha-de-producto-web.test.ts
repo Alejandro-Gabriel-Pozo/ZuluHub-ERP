@@ -505,7 +505,7 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
         nombre: `Editado ${claseDeUso.replace("_", " ")}`,
         codigo: `C-${claseDeUso.replace("_", "-")}`,
         nombre_de_cocina: vende ? "COCINA" : null,
-        alicuota_iva: claseDeUso === "ELABORADO" ? null : "10.5", // DEC-COM-208
+        alicuota_iva: claseDeUso === "ELABORADO" ? null : "10.5", // DEC-COM-209
       });
     }
   });

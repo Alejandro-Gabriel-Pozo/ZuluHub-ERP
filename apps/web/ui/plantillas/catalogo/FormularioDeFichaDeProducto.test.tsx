@@ -221,7 +221,7 @@ describe("FormularioDeFichaDeProducto", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("una materia prima ofrece la alícuota sin cocina ni sección, y arranca sin elegir (DEC-COM-208)", async () => {
+  it("una materia prima ofrece la alícuota sin cocina ni sección, y arranca sin elegir (DEC-COM-209)", async () => {
     await render(
       formulario(
         armarLaFicha({

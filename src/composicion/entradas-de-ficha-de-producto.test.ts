@@ -179,7 +179,7 @@ describe("entradaDeEditarProducto", () => {
   });
 
   it.each(["MATERIA_PRIMA", "INSUMO"] as const)(
-    "la clase %s no manda nombre de cocina ni descripción, pero sí la alícuota del pedido o, si no vino, la guardada (DEC-COM-208)",
+    "la clase %s no manda nombre de cocina ni descripción, pero sí la alícuota del pedido o, si no vino, la guardada (DEC-COM-209)",
     (claseDeUso) => {
       const actual = con({
         claseDeUso,

@@ -459,7 +459,7 @@ describe.skipIf(base === null)(
         );
       });
 
-      it("la alícuota de una materia prima (DEC-COM-208): se audita, repetir no escribe, con la versión vieja es un conflicto, y dos ediciones a la vez dejan una sola", async () => {
+      it("la alícuota de una materia prima (DEC-COM-209): se audita, repetir no escribe, con la versión vieja es un conflicto, y dos ediciones a la vez dejan una sola", async () => {
         const id = await nuevoProducto({ claseDeUso: "MATERIA_PRIMA", alicuota: undefined });
         const nombre = String((await producto(id))?.["nombre"]);
         const pedido = { productoId: id, versionEsperada: 1, nombre, alicuota: "10.5" };

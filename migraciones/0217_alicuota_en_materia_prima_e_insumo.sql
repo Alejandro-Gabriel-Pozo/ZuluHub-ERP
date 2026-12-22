@@ -1,4 +1,4 @@
--- 0217_alicuota_en_materia_prima_e_insumo: la materia prima y el insumo pueden guardar su alícuota de IVA en la ficha (dueño, 22/12/2026, DEC-COM-208), para que la línea de la factura de compra arranque con ella.
+-- 0217_alicuota_en_materia_prima_e_insumo: la materia prima y el insumo pueden guardar su alícuota de IVA en la ficha (dueño, 22/12/2026, DEC-COM-209), para que la línea de la factura de compra arranque con ella.
 -- La alícuota solo PRECARGA: manda la factura del proveedor y nada la compara con la ficha. `se_vende` no cambia (la columna generada sigue exigiendo una clase que vende).
 --
 -- Cambio de restricción, no de datos: reemplaza `producto_clase_sin_venta_ck` (0025). Sección, nombre de cocina y descripción siguen prohibidos si la clase no vende; la alícuota se permite además en

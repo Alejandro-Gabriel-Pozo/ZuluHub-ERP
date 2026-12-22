@@ -40,7 +40,7 @@ const CLASES_QUE_CONTROLAN_STOCK: readonly ClaseDeUso[] = ["MATERIA_PRIMA", "INS
 export const seProduceLaClase = (clase: ClaseDeUso): boolean =>
   clase === "ELABORADO" || clase === "VENDIBLE";
 
-/** Las clases cuya ficha puede guardar la alícuota de IVA: las que se venden y, para precargar la factura de compra, materia prima e insumo (dueño, 22/12/2026, DEC-COM-208). La base la copia en `producto_clase_sin_venta_ck` (0217). */
+/** Las clases cuya ficha puede guardar la alícuota de IVA: las que se venden y, para precargar la factura de compra, materia prima e insumo (dueño, 22/12/2026, DEC-COM-209). La base la copia en `producto_clase_sin_venta_ck` (0217). */
 const CLASES_CON_ALICUOTA: readonly ClaseDeUso[] = [
   "MATERIA_PRIMA",
   "INSUMO",
