@@ -14,7 +14,6 @@ import {
   sinConfirmar,
   type Mundo,
 } from "./fiscal-apoyo";
-import type { BaseDePruebas } from "./global";
 import { baseConMigraciones, CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 
 /**
