@@ -14,7 +14,15 @@ function Controlado(props: {
   rotuloSoloParaLector?: boolean;
 }) {
   const [valor, setValor] = useState("");
-  return <Campo etiqueta="Nombre" valor={valor} alCambiar={setValor} {...props} dato="pendiente" />;
+  return (
+    <Campo
+      etiqueta="Nombre"
+      valor={valor}
+      alCambiar={setValor}
+      {...props}
+      dato="nombre-o-razon-social"
+    />
+  );
 }
 
 describe("Campo", () => {
@@ -115,7 +123,7 @@ describe("Campo: fecha", () => {
   it("con tipo date es un campo de fecha con su etiqueta y ofrece desde el mínimo y hasta el máximo que recibe", async () => {
     await render(
       <Campo
-        dato="pendiente"
+        dato="fecha-civil"
         etiqueta="Vigente desde"
         tipo="date"
         valor="2026-11-01"
@@ -136,7 +144,7 @@ describe("Campo: códigos que distinguen mayúsculas", () => {
   it("con autoCapitalize apagado el teclado no capitaliza ni corrige", async () => {
     await render(
       <Campo
-        dato="pendiente"
+        dato="codigo-de-lote"
         etiqueta="Código"
         valor=""
         alCambiar={() => undefined}
@@ -150,7 +158,9 @@ describe("Campo: códigos que distinguen mayúsculas", () => {
   });
 
   it("sin la opción no se toca el comportamiento del teclado", async () => {
-    await render(<Campo dato="pendiente" etiqueta="Nombre" valor="" alCambiar={() => undefined} />);
+    await render(
+      <Campo dato="nombre-o-razon-social" etiqueta="Nombre" valor="" alCambiar={() => undefined} />,
+    );
     const campo = page.getByLabelText("Nombre");
     await expect.element(campo).not.toHaveAttribute("autocorrect");
     await expect.element(campo).not.toHaveAttribute("spellcheck");
