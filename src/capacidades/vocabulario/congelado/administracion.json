@@ -142,6 +142,45 @@
       "decision": "DEC-RES-061"
     }
   },
+  "roles.accion.folios.ver": {
+    "porDefecto": "Ver las cuentas de las estadías",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-063"
+    }
+  },
+  "roles.accion.folios.abrir": {
+    "porDefecto": "Abrir la cuenta de una estadía",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-063"
+    }
+  },
+  "roles.accion.estadias.liquidar": {
+    "porDefecto": "Pasar las noches a la cuenta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-063"
+    }
+  },
   "roles.accion.armados.ver": {
     "porDefecto": "Ver los armados",
     "usos": [
