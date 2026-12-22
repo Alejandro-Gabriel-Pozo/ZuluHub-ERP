@@ -22,7 +22,6 @@ import {
   type ErrorDeSalidaDeDinero,
 } from "../dominio/movimiento-de-dinero";
 import type { ErrorDeParDeCobro } from "../dominio/medios";
-import type { TipoDeMedio } from "../estados";
 import { origenDeSalidaPorClave, registrarEgresoEnTx } from "../egreso/egreso-por-origen";
 import type { ErrorAlEgresar } from "../egreso/contrato";
 import {
