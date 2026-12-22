@@ -624,18 +624,21 @@ describe.skipIf(base === null)("web: acciones, rutas y páginas de sesión y emp
 
   describe("las páginas", () => {
     // Una lectura del inicio que falla se atrapa y solo queda en el registro: sin esto, un simulacro incompleto pasa en silencio (caso real: «d.consultas is not a function»).
-    let registro: ReturnType<typeof vi.spyOn>;
+    let restaurar: () => void = () => undefined;
     const lineas: string[] = [];
     beforeEach(() => {
       lineas.length = 0;
       const original = console.error;
-      registro = vi.spyOn(console, "error").mockImplementation((...partes: unknown[]) => {
+      const registro = vi.spyOn(console, "error").mockImplementation((...partes: unknown[]) => {
         lineas.push(partes.map(String).join(" "));
         original(...partes);
       });
+      restaurar = () => {
+        registro.mockRestore();
+      };
     });
     afterEach(() => {
-      registro.mockRestore();
+      restaurar();
       expect(
         lineas.filter((l) => l.includes("is not a function") || l.startsWith("[inicio]")),
       ).toEqual([]);
