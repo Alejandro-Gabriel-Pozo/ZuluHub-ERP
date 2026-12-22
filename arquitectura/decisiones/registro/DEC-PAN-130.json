@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-130",
+  "fecha": "2026-12-22",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Aceptados 12 datos de campos ya existentes de Configuración fiscal con fuente escrita: punto de venta (número, sucursal y domicilio) y pedido de certificado (alias, CUIT, organización).",
+  "que_cambia": "Solo se registra cada dato; no cambia qué se pide, su formato, los permisos ni ningún texto. La provincia tiene fuente en h7-fiscal B.4 (corrige la nota de DEC-PAN-128).",
+  "donde": "Padre por delegación (fila 174), 22/12/2026; fuentes en facturador-contratos-de-pantalla.md D-63 a D-91 y h7-fiscal.md B.4"
+}

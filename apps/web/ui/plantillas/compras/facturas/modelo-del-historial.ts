@@ -24,11 +24,18 @@ export type RastroParaLaPantalla = Readonly<{
     /** El correo de quien lo hizo; `null` si no se puede mostrar. Nunca un identificador. */
     persona: string | null;
     numeroDelPedido: number | null;
+    pedidoParaAnular: string | null;
     fechaDePago: string | null;
   }>[];
 }>;
 
-export type FilaDelHistorial = Readonly<{ clave: string; hecho: string; detalle: string }>;
+export type FilaDelHistorial = Readonly<{
+  clave: string;
+  hecho: string;
+  detalle: string;
+  /** El pedido de esta fila que se puede anular (su correo no salió). */
+  pedidoParaAnular: string | null;
+}>;
 
 type Rotulo = Readonly<{ palabra: "pedido" | "pago" | "conciliaciones"; anulado: boolean }>;
 
@@ -74,6 +81,7 @@ export function armarElHistorial(
         clave: `${i}-${h.tipo}-${h.cuando}`,
         hecho,
         detalle: h.persona === null ? cuando : textos.quienYCuando(h.persona, cuando),
+        pedidoParaAnular: h.pedidoParaAnular,
       },
     ];
   });

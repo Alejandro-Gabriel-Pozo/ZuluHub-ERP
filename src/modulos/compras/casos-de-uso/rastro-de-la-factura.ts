@@ -27,6 +27,8 @@ export type HechoLeido = Readonly<{
   persona: string | null;
   /** El número visible del pedido (`PEDIDO_*`, `CORREO_DEL_PEDIDO`). */
   numeroDelPedido?: number;
+  /** El pedido que se puede anular desde la factura (`PEDIDO_DE_PAGO`): su correo falló de forma definitiva y no está anulado. */
+  pedidoParaAnular?: string;
   /** Cómo terminó un intento de correo y cuál fue (`CORREO_DEL_PEDIDO`). */
   resultadoDelCorreo?: "ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE";
   intentoDelCorreo?: number;
@@ -41,6 +43,8 @@ export type HechoDelRastro = Readonly<{
   /** En la vista completa; para el empleado, solo en PEDIDO_DE_PAGO (DEC-COM-200). */
   persona?: string;
   numeroDelPedido?: number;
+  /** Solo en la vista completa. */
+  pedidoParaAnular?: string;
   resultadoDelCorreo?: "ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE";
   intentoDelCorreo?: number;
   fechaDePago?: string;
@@ -80,6 +84,7 @@ export function armarElRastro(
       if (veLaPersona && h.persona !== null) salida.persona = h.persona;
       if (h.numeroDelPedido !== undefined) salida.numeroDelPedido = h.numeroDelPedido;
       if (vista === "COMPLETA") {
+        if (h.pedidoParaAnular !== undefined) salida.pedidoParaAnular = h.pedidoParaAnular;
         if (h.resultadoDelCorreo !== undefined) salida.resultadoDelCorreo = h.resultadoDelCorreo;
         if (h.intentoDelCorreo !== undefined) salida.intentoDelCorreo = h.intentoDelCorreo;
       }

@@ -9,6 +9,7 @@ import { REGLAS_DE_PRUEBA, valorDe } from "../integracion/ventas-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 import { abrirElMenuLateral } from "./apoyo/menu";
+import { esperarLaAccion, otraPestana } from "./apoyo/accion";
 
 /**
  * «Caja fuerte» de punta a punta en la app REAL construida, DESDE EL MENÚ (E1b-1): crear una, ponerle el saldo inicial y guardar con DOBLE TOQUE (queda UN solo traspaso: una fila en la fuerte y un egreso en la
@@ -35,6 +36,10 @@ describe.skipIf(base === null)("recorrido de la caja fuerte: del menú a los tra
         [mundo.empresa],
       )
     )[0];
+  /** Sigue en una pestaña nueva para releer lo guardado (`apoyo/accion.ts`). */
+  const releerEnOtraPestana = async () => {
+    ({ pagina, vigilante } = await otraPestana(contexto, vigilante, HOST_DEL_RECORRIDO));
+  };
   const sinViolacionesDeAxe = async () => expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
   const boton = (nombre: string, en: Page = pagina) =>
     en.getByRole("button", { name: nombre, exact: true });
@@ -158,19 +163,16 @@ describe.skipIf(base === null)("recorrido de la caja fuerte: del menú a los tra
     await cargarTraspaso(pagina, "Sacar de la caja fuerte", "300");
     await cargarTraspaso(otra, "Sacar de la caja fuerte", "300");
     await Promise.all([
-      boton("Sacar de la caja fuerte").click(),
-      boton("Sacar de la caja fuerte", otra).click(),
+      esperarLaAccion(pagina, () => boton("Sacar de la caja fuerte").click()),
+      esperarLaAccion(otra, () => boton("Sacar de la caja fuerte", otra).click()),
     ]);
     await expect.poll(async () => (await totales())?.filas, { timeout: 20_000 }).toBe("3");
-    await Promise.all([
-      pagina.waitForLoadState("networkidle"),
-      otra.waitForLoadState("networkidle"),
-    ]);
     expect(await totales()).toEqual({ fuerte: "200.00", caja: "900.00", filas: "3" });
     await otra.close();
   });
 
   it("contar con diferencia asienta un solo ajuste; en el historial se anula un traspaso con DOBLE TOQUE, una sola vez", async () => {
+    await releerEnOtraPestana();
     await pagina.goto(`${mundo.url}/caja/caja-fuerte`);
     await pagina.waitForLoadState("networkidle");
     await boton("Contar la caja fuerte").click();
@@ -180,7 +182,7 @@ describe.skipIf(base === null)("recorrido de la caja fuerte: del menú a los tra
     expect(await boton("Guardar").isDisabled()).toBe(true);
     await pagina.getByLabel("Motivo").fill("Billete roto");
     await sinViolacionesDeAxe();
-    await boton("Guardar").dblclick();
+    await esperarLaAccion(pagina, () => boton("Guardar").dblclick());
     await pagina.getByText("$ 190,00").first().waitFor();
     expect(await totales()).toEqual({ fuerte: "190.00", caja: "900.00", filas: "4" });
 
@@ -191,7 +193,7 @@ describe.skipIf(base === null)("recorrido de la caja fuerte: del menú a los tra
     await boton("Anular").first().click();
     await pagina.getByLabel("Motivo").fill("Error de carga");
     // El de la hoja (envía el motivo); las otras filas siguen ofreciendo «Anular».
-    await pagina.locator('form button[type="submit"]').dblclick();
+    await esperarLaAccion(pagina, () => pagina.locator('form button[type="submit"]').dblclick());
     await pagina.getByText("Anulación").waitFor();
     expect(await totales()).toEqual({ fuerte: "490.00", caja: "600.00", filas: "5" });
     await sinViolacionesDeAxe();
@@ -199,6 +201,7 @@ describe.skipIf(base === null)("recorrido de la caja fuerte: del menú a los tra
   });
 
   it("contar con el saldo cambiado desde otra pestaña: no asienta y pide volver a contar", async () => {
+    await releerEnOtraPestana();
     await pagina.goto(`${mundo.url}/caja/caja-fuerte`);
     await pagina.waitForLoadState("networkidle");
     await boton("Contar la caja fuerte").click();

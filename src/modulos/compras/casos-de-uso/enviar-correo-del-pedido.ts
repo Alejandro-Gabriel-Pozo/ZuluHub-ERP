@@ -53,6 +53,8 @@ export type DependenciasDelEnvioDelPedido = Readonly<{
    * El dominio donde se reciben las respuestas (`p-<token>@<dominio>`, tramo 4). Obligatorio (DEC-COM-199: no se envía sin el tramo de respuestas): el texto pide responder el correo y la respuesta tiene que volver a la app.
    */
   dominioDeRespuestas: string;
+  /** Los intentos totales que la cola da a un trabajo: en el último, un fallo pasajero queda como DEFINITIVO (si no, el pedido queda «en cola» para siempre y no se puede anular desde la factura). */
+  maximoDeIntentos: number;
 }>;
 
 const MOTIVO_ANULADO = "El pedido se anuló antes de enviarse";
@@ -254,11 +256,14 @@ export function crearManejadorDeEnviarPedidoDePago(
         maximoEnBytes: Math.max(TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES - bytes, 0),
       });
       if (leido.tipo !== "LEIDO") {
+        const ultimo = trabajo.intentos >= d.maximoDeIntentos;
         await registrar(d, contexto, empresaId, listo.pedidoId, {
-          resultado: "FALLO_REINTENTABLE",
+          resultado: ultimo ? "FALLO_DEFINITIVO" : "FALLO_REINTENTABLE",
           motivo: MOTIVO_DE_ARCHIVOS,
         });
-        return falloReintentable("no se pudo leer un archivo del pedido");
+        return ultimo
+          ? falloDefinitivo("no se pudo leer un archivo del pedido")
+          : falloReintentable("no se pudo leer un archivo del pedido");
       }
       bytes += leido.bytes.length;
       adjuntos.push({ nombre: a.nombre, tipoDeContenido: a.tipo, contenido: leido.bytes });
@@ -276,11 +281,12 @@ export function crearManejadorDeEnviarPedidoDePago(
 
     // 3. Dejar constancia.
     if (envio.tipo === "FALLO") {
+      const definitivo = envio.definitivo || trabajo.intentos >= d.maximoDeIntentos;
       await registrar(d, contexto, empresaId, listo.pedidoId, {
-        resultado: envio.definitivo ? "FALLO_DEFINITIVO" : "FALLO_REINTENTABLE",
-        motivo: envio.definitivo ? MOTIVO_DEFINITIVO : MOTIVO_REINTENTABLE,
+        resultado: definitivo ? "FALLO_DEFINITIVO" : "FALLO_REINTENTABLE",
+        motivo: definitivo ? MOTIVO_DEFINITIVO : MOTIVO_REINTENTABLE,
       });
-      return { tipo: "ERROR", error: `correo: ${envio.motivo}`, definitivo: envio.definitivo };
+      return { tipo: "ERROR", error: `correo: ${envio.motivo}`, definitivo };
     }
     const constancia = await registrar(d, contexto, empresaId, listo.pedidoId, {
       resultado: "ENVIADO",

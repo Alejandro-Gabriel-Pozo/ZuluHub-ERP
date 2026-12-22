@@ -20,6 +20,7 @@ const hecho = (
   cuando: "2026-12-17T15:30:00.000Z",
   persona,
   numeroDelPedido: null,
+  pedidoParaAnular: null,
   fechaDePago: null,
 });
 

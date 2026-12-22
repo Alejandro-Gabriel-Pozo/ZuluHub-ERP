@@ -533,6 +533,7 @@ describe("el enlace «Notas de crédito» del detalle de la factura", () => {
     tomarElCosto: false,
     verNotas,
     reemplazar: false,
+    anularPedido: false,
   });
   const detalle = (verNotas: boolean) => (
     <PantallaDeDetalleDeFactura
