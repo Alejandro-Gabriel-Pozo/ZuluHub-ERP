@@ -301,7 +301,7 @@ describe.skipIf(base === null)("caja: salida de dinero con rubro y sucursal (GS-
     const sucursalDos = await otraSucursalDeCaja(dueno, m.empresa, "Dos");
     const operador = await sumarPersona(dueno, m, "OPERADOR", true);
     const comoOperador = conAhora(operador(), en(5));
-    const delegado = await entornoConRolPropio();
+    const delegado = entornoConRolPropio();
     const conPermiso = armarCaja(delegado);
     const comoDelegado = async (resto: Record<string, unknown>) =>
       conPermiso.casos.registrarSalidaDeDinero(comoOperador, {
@@ -566,7 +566,7 @@ describe.skipIf(base === null)("caja: salida de dinero con rubro y sucursal (GS-
     await abrir(m);
     const rubro = await rubroNuevo(m);
     // Un rol propio sin la acción de ver rubros: la autoridad es la lista de acciones del actor, a la que se le quita esa.
-    const entornoSinVer = await entornoConRolPropio("rubros_de_gasto.ver");
+    const entornoSinVer = entornoConRolPropio("rubros_de_gasto.ver");
     const sinVer = armarCaja(entornoSinVer);
     const operador = await sumarPersona(dueno, m, "OPERADOR", true);
     const comoOperador = conAhora(operador(), en(5));
