@@ -73,6 +73,7 @@ describe.skipIf(base === null)("recorrido de presupuestos", () => {
     await pagina.getByRole("link", { name: "Nuevo presupuesto" }).click();
     await pagina.waitForURL("**/presupuestos/nuevo");
     await pagina.waitForLoadState("networkidle");
+    expect(pagina.url()).toBe(`${mundo.url}/presupuestos/nuevo`);
     await pagina
       .getByLabel("Cliente", { exact: true })
       .selectOption({ label: "Organismo de Ejemplo" });
@@ -93,6 +94,8 @@ describe.skipIf(base === null)("recorrido de presupuestos", () => {
     await pagina.getByRole("link", { name: "Editar" }).click();
     await pagina.waitForURL("**/editar");
     await pagina.waitForLoadState("networkidle");
+    const [borrador] = await presupuestos();
+    expect(pagina.url()).toBe(`${mundo.url}/presupuestos/${borrador?.id}/editar`);
     await pagina.getByLabel("Cantidad").fill("3");
     await pagina.getByRole("button", { name: "Guardar" }).click();
     await pagina.waitForURL(/\/presupuestos\/[0-9a-f-]{36}$/);
@@ -115,6 +118,7 @@ describe.skipIf(base === null)("recorrido de presupuestos", () => {
     await pagina.getByRole("link", { name: "Hacer otro que lo reemplaza" }).click();
     await pagina.waitForURL("**/reemplazar");
     await pagina.waitForLoadState("networkidle");
+    expect(pagina.url()).toBe(`${mundo.url}/presupuestos/${primero?.id}/reemplazar`);
     await pagina.getByLabel("Motivo").fill("Cambió la cantidad");
     await pagina.getByRole("button", { name: "Guardar" }).click();
     await pagina.waitForURL(/\/presupuestos\/[0-9a-f-]{36}$/);

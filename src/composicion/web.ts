@@ -42,11 +42,8 @@ import { armarWebDeVentas } from "./web-de-ventas";
  * (`configuracionPublicaDeHost`, M4b: nombre, tema validado y host canónico) sale por la misma puerta;
  * el logo y el vocabulario llegan con la puerta web (M9).
  *
- * Lo de cada módulo se arma en su archivo `web-de-<carpeta>.ts`; lo fiscal (H7: qué sale, qué queda afuera a propósito y por qué) está
- * explicado en `web-de-fiscal.ts`. `consultasDeSesion` (la
- * persona del usuario y sus empresas, puerta `SESION`) llegó con W3a. La autenticación (W3b) es otra
- * puerta: `autenticacion()` dice QUIÉN es (usuario y email verificado, por host) y `barridoDeAutenticacion()`
- * es lo que llama el cron; la persona y las empresas salen después, con el contexto `SESION`.
+ * Lo de cada módulo se arma en su archivo `web-de-<carpeta>.ts`; lo fiscal (H7: qué sale, qué queda afuera y por qué) está explicado en `web-de-fiscal.ts`. `consultasDeSesion` (la persona del usuario y sus empresas, puerta `SESION`)
+ * llegó con W3a. La autenticación (W3b) es otra puerta: `autenticacion()` dice QUIÉN es (usuario y email verificado, por host) y `barridoDeAutenticacion()` es lo que llama el cron; la persona y las empresas salen después, con el contexto `SESION`.
  */
 export type OpcionesDeWeb = Readonly<{
   /** El catálogo y la matriz con los que el guard autoriza; por defecto, los reales. En pruebas, uno con `facturacion` disponible. */

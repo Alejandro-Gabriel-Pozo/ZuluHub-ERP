@@ -12,13 +12,11 @@
  * es estable y se muestra junto al texto.
  *
  * Hoy trae las claves del módulo `administracion` (su nombre y los roles fijos de empresa), los cinco motivos del guard (un solo lugar para el texto de cada rechazo) y los
- * errores nuevos de este módulo que puede ver una empresa o la puerta de entrada. Cada módulo suma las suyas en el tramo que lo construye, con el prefijo del módulo dueño
- * (`reservas.estadia.singular`).
+ * errores nuevos de este módulo que puede ver una empresa o la puerta de entrada. Cada módulo suma las suyas en el tramo que lo construye, con el prefijo del módulo dueño (`reservas.estadia.singular`).
  *
  * Reglas de las claves y de los textos (las repite la base como defensa en profundidad, sin conocer el catálogo):
  *  - clave: `^[a-z][a-z0-9_]*(\.[a-z0-9_]+){1,5}$`, minúsculas. Un código de motivo o de error entra en minúsculas (`motivo.sin_permiso`): el tipo lo verifica (`Lowercase<MotivoDeRechazo>`).
- *  - texto: es-AR, frases enteras (no se componen artículos ni género), sin `<` ni `>`, sin
- *    caracteres de control; los marcadores van entre llaves (`{limite}`) y se insertan como texto.
+ *  - texto: es-AR, frases enteras (no se componen artículos ni género), sin `<` ni `>`, sin caracteres de control; los marcadores van entre llaves (`{limite}`) y se insertan como texto.
  */
 
 import { TEXTOS_DE_CAJA } from "./catalogo-caja";
