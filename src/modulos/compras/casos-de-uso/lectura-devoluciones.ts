@@ -1,7 +1,9 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { crearDirectorioDePartes } from "../../clientes/publico";
+import { compraObligatoriaAlDevolver } from "../dominio/devolucion";
 import { esUuid } from "../dominio/identificadores";
+import { nivelDeComprasDentro } from "./lectura-nivel";
 import type {
   EstadoDeDevolucion,
   FiltroDeListaDeDevoluciones,
@@ -203,6 +205,12 @@ export type EntradaDeComprasParaDevolver = Readonly<{
   sucursalId: string;
 }>;
 
+export type ComprasParaDevolver = Readonly<{
+  /** Sin recepción separada cada línea de la devolución tiene que decir de qué compra viene. */
+  compraObligatoria: boolean;
+  lineas: readonly LineaParaDevolverDeUnaCompra[];
+}>;
+
 /**
  * Las compras confirmadas de un proveedor, en una sucursal, de las que todavía se puede devolver algo, con lo recibido de cada línea. Todo filtra por la empresa del contexto y por el alcance de
  * sucursales de quien pide: una sucursal fuera de su alcance da una lista vacía (indistinguible de que no haya). Solo informa; el tope lo vuelve a imponer el servidor y la base al devolver.
@@ -211,17 +219,22 @@ export async function comprasParaDevolverDentro(
   tx: TxDeConsultasDeCompras,
   contexto: ContextoOperativo,
   entrada: EntradaDeComprasParaDevolver,
-): Promise<RLectura<readonly LineaParaDevolverDeUnaCompra[]>> {
+): Promise<RLectura<ComprasParaDevolver>> {
   if (!esUuid(entrada.proveedorId) || !esUuid(entrada.sucursalId)) {
     return err("IDENTIFICADOR_INVALIDO");
   }
   const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
-  if (alcance !== "TODAS" && !alcance.some((s) => s === entrada.sucursalId)) return ok([]);
-  return ok(
-    await tx.devolucionesAProveedor.lineasParaDevolver(contexto.empresaId, {
+  const { nivel } = await nivelDeComprasDentro(tx, contexto);
+  const compraObligatoria = compraObligatoriaAlDevolver(nivel);
+  if (alcance !== "TODAS" && !alcance.some((s) => s === entrada.sucursalId)) {
+    return ok({ compraObligatoria, lineas: [] });
+  }
+  return ok({
+    compraObligatoria,
+    lineas: await tx.devolucionesAProveedor.lineasParaDevolver(contexto.empresaId, {
       proveedorId: entrada.proveedorId,
       sucursalId: entrada.sucursalId,
       limiteDeCompras: COMPRAS_PARA_DEVOLVER,
     }),
-  );
+  });
 }

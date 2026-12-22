@@ -40,6 +40,7 @@ export type ProductoParaComprarEnLaPantalla = Readonly<{
   nombre: string;
   unidadBase: string;
   clase: string;
+  alicuota: string | null;
   presentaciones: readonly PresentacionParaLaPantalla[];
 }>;
 
@@ -71,6 +72,7 @@ export function buscarLosProductosParaComprar(
         nombre: p.nombre,
         unidadBase: p.unidadBase,
         clase: p.clase,
+        alicuota: p.alicuota,
         presentaciones: p.presentaciones.map((x) => ({
           id: x.id,
           nombre: x.nombre,

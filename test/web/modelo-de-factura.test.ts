@@ -5,9 +5,11 @@ import {
   CLAVE_DE_TEXTO_DEL_TIPO,
   FACTURA_VACIA,
   TIPOS_DE_FACTURA,
+  alicuotaDeLaLinea,
   conLinea,
   facturaParaCotizar,
   facturaParaElServidor,
+  sinLinea,
   type FacturaEscrita,
 } from "../../apps/web/ui/plantillas/compras/nueva/modelo-de-factura";
 import {
@@ -178,5 +180,52 @@ describe("la factura que sale", () => {
       totalSegunFactura: "3630.00",
     });
     expect(facturaParaCotizar(factura(), [], SIN_COTIZAR)).toBeNull();
+  });
+});
+
+describe("el IVA con el que arranca la línea (la ficha del producto)", () => {
+  const conFicha = (alicuota: string | null) =>
+    renglon({
+      ...renglonNuevo(1, { productoId: "p1", nombre: "Agua", unidadBase: "UNIDAD", alicuota }),
+      cantidad: "2000",
+      precio: "1.5",
+    });
+
+  it("con alícuota en la ficha arranca con esa (también «0»), y es la que sale al servidor", () => {
+    for (const alicuota of ["21", "10.5", "27", "5", "2.5", "0"]) {
+      expect(alicuotaDeLaLinea(factura(), conFicha(alicuota))).toBe(alicuota);
+      expect(
+        facturaParaElServidor(factura(), [conFicha(alicuota)], SIN_COTIZAR, false),
+      ).toMatchObject({ lineas: [{ alicuota }] });
+    }
+  });
+
+  it("sin ficha, sin alícuota o con una que no se ofrece, arranca en 21", () => {
+    for (const r of [renglon(), conFicha(null), conFicha(""), conFicha("13")]) {
+      expect(alicuotaDeLaLinea(factura(), r)).toBe("21");
+    }
+  });
+
+  it("lo que elige la persona gana (manda el comprobante) y la ficha del renglón no cambia", () => {
+    const r = conFicha("10.5");
+    const f = conLinea(factura(), 1, { alicuota: "27" });
+    expect(alicuotaDeLaLinea(f, r)).toBe("27");
+    expect(facturaParaElServidor(f, [r], SIN_COTIZAR, false)).toMatchObject({
+      lineas: [{ alicuota: "27" }],
+    });
+    expect(r.alicuotaDeLaFicha).toBe("10.5");
+  });
+
+  it("una B o C no manda alícuota aunque la ficha la tenga", () => {
+    expect(
+      facturaParaElServidor(factura({ tipo: "FACTURA_B" }), [conFicha("10.5")], SIN_COTIZAR, false),
+    ).toMatchObject({ lineas: [{ alicuota: null }] });
+  });
+
+  it("quitar un renglón borra solo lo escrito de ese renglón y no toca el resto de la factura", () => {
+    const f = conLinea(conLinea(factura(), 1, { precio: "9" }), 2, { alicuota: "5" });
+    expect(sinLinea(f, 2)).toEqual({ ...f, lineas: { 1: { precio: "9" } } });
+    expect(sinLinea(f, 7)).toEqual(f);
+    expect(f.lineas[2]).toEqual({ alicuota: "5" });
   });
 });

@@ -207,6 +207,8 @@ describe.skipIf(base === null)("migraciones", () => {
         "0212_conjunto_en_la_carta.sql",
         "0213_renglones_pactados.sql",
         "0214_cuenta_de_la_estadia.sql",
+        "0215_caja_fuerte.sql",
+        "0216_vinculo_de_cobros_sin_doble_aplicacion.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -395,6 +397,8 @@ describe.skipIf(base === null)("migraciones", () => {
           "0212_conjunto_en_la_carta.sql",
           "0213_renglones_pactados.sql",
           "0214_cuenta_de_la_estadia.sql",
+          "0215_caja_fuerte.sql",
+          "0216_vinculo_de_cobros_sin_doble_aplicacion.sql",
         ],
       });
     } finally {
@@ -690,6 +694,8 @@ describe.skipIf(base === null)("migraciones", () => {
         "0212_conjunto_en_la_carta.sql",
         "0213_renglones_pactados.sql",
         "0214_cuenta_de_la_estadia.sql",
+        "0215_caja_fuerte.sql",
+        "0216_vinculo_de_cobros_sin_doble_aplicacion.sql",
       ]);
     } finally {
       await aparte.destruir();

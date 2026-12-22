@@ -4,8 +4,10 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import { crearDirectorioDePartes } from "../../clientes/publico";
 import {
   claveDeLaSalidaDeDevolucion,
+  compraObligatoriaAlDevolver,
   huellaDeLaDevolucion,
   leerDevolucion,
+  type DevolucionPedida,
 } from "../dominio/devolucion";
 import { decidirPorHuella } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
@@ -20,6 +22,24 @@ import { leerHechoEn } from "./registrar-compra-apoyo";
 type R<S> = Resultado<S, ErrorDeCompras>;
 
 const directorio = crearDirectorioDePartes();
+
+/**
+ * Desde qué nivel se devuelve: sin recepción separada (N1 y N2), eligiendo la compra en cada línea; en tres vías (N4), como siempre, con su perilla. Con recepción separada sin tres vías no se devuelve.
+ */
+async function exigirNivelParaDevolver(
+  tx: Pick<TxDeCompras, "configuracionDeCompras" | "derechos">,
+  contexto: ContextoOperativo,
+  devolucion: DevolucionPedida,
+): Promise<R<Readonly<{ compraObligatoria: boolean }>>> {
+  const { nivel } = await tx.configuracionDeCompras.leer(contexto.empresaId);
+  if (compraObligatoriaAlDevolver(nivel)) {
+    return devolucion.lineas.every((l) => l.origen !== null)
+      ? ok({ compraObligatoria: true })
+      : err("RENGLONES_INVALIDOS");
+  }
+  const tresVias = await exigirTresVias(tx, contexto);
+  return tresVias.ok ? ok({ compraObligatoria: false }) : tresVias;
+}
 
 /** Lo que pide una devolución: el contenido (`leerDevolucion`), la clave del gesto y, si hace falta, la confirmación de dejar la existencia en negativo. */
 export type EntradaDeDevolverAlProveedor = Readonly<{
@@ -47,7 +67,7 @@ export type SalidaDeDevolverAlProveedor = Readonly<{
 /**
  * Devolver mercadería al proveedor (N4, E9 §3.8): una salida de stock con su motivo (de la lista del sistema de motivos de rechazo), de UN depósito de la sucursal, más la devolución
  * con sus líneas, todo en UNA transacción (o se hace todo o no se hace nada). Devolver mercadería NO devuelve dinero ni crea una nota de crédito. Guard `devoluciones_a_proveedor.registrar`
- * (gerente y administrador) y `stock.registrar_salida`; la sucursal en el alcance de quien pide; la empresa en N4 con la perilla de tres vías. La devolución se numera y se fecha
+ * (gerente y administrador) y `stock.registrar_salida`; la sucursal en el alcance de quien pide; la empresa en N1 o N2 (eligiendo la compra en cada línea, DEC-COM-211) o en N4 con la perilla de tres vías. La devolución se numera y se fecha
  * (jornada de la sucursal) en la base; si la línea dice de qué recepción vino, la base verifica que sea del mismo proveedor y producto y que no se devuelva más de lo recibido.
  * Repetición: misma clave y mismo contenido devuelve lo hecho (`yaExistia`) sin escribir ni auditar; misma clave con otro contenido, `CLAVE_REUTILIZADA`; dos pedidos
  * iguales a la vez: gana uno y el otro ve su fila y repite. El control de existencia negativa es el de stock.
@@ -86,7 +106,7 @@ export function armarDevolverAlProveedor(dependencias: DependenciasDeCompras) {
           const fila = await tx.sucursales.obtener(empresaId, sucursal);
           if (fila === null) return err("SUCURSAL_NO_ENCONTRADA");
           if (!fila.activa) return err("SUCURSAL_INACTIVA");
-          const nivel = await exigirTresVias(tx, contexto);
+          const nivel = await exigirNivelParaDevolver(tx, contexto, devolucion);
           if (!nivel.ok) return nivel;
 
           const repetida = await repeticion(tx, empresaId, entrada.clave, huella);
@@ -117,10 +137,19 @@ export function armarDevolverAlProveedor(dependencias: DependenciasDeCompras) {
 
           // Las compras de origen se toman `FOR SHARE` ANTES de la salida de stock: anular una compra toma la compra y después el stock, y al revés se trabarían (abrazo mortal) y una anulación a la vez
           // no vería esta devolución. Con la compra tomada, o gana la anulación (esta ve la compra ANULADA y la base la rechaza) o gana esta (la anulación espera y ve la devolución).
-          await tx.devolucionesAProveedor.compartirCompras(
-            empresaId,
-            devolucion.lineas.flatMap((l) => (l.origen === null ? [] : [l.origen.recepcionId])),
+          const comprasDeOrigen = devolucion.lineas.flatMap((l) =>
+            l.origen === null ? [] : [l.origen.recepcionId],
           );
+          await tx.devolucionesAProveedor.compartirCompras(empresaId, comprasDeOrigen);
+          // Sin recepción separada la compra de origen es de la sucursal de la devolución (y por lo tanto del alcance de quien pide): la base no mira la sucursal.
+          if (nivel.valor.compraObligatoria) {
+            for (const id of new Set(comprasDeOrigen)) {
+              const compra = await tx.recepciones.obtener(empresaId, id);
+              if (compra === null || compra.sucursalId !== sucursal) {
+                return err("RECEPCION_NO_ENCONTRADA");
+              }
+            }
+          }
 
           const devolucionId = await tx.devolucionesAProveedor.insertar(empresaId, {
             sucursalId: devolucion.sucursalId,
