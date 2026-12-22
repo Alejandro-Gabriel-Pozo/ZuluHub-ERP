@@ -23,7 +23,7 @@ import {
 
 /**
  * El guardián sobre el repositorio REAL y sobre copias alteradas en memoria. El repo actual pasa con
- * el registro vacío; cada alteración (ruta sin clase, módulo sin declaración, excepción vencida,
+ * los contratos registrados; cada alteración (ruta sin clase, módulo sin declaración, excepción vencida,
  * huella cambiada, comodín) lo hace fallar; y un «pasó» siempre viene con evidencia de qué se miró.
  */
 
@@ -79,13 +79,13 @@ const itConGit = it.skipIf(SIN_GIT);
 describeConGit("el repositorio actual pasa", () => {
   const resultado = sobreElRepo();
 
-  it("sin fallas ni avisos (salvo los de la batería de evasión), con el registro real vacío", () => {
+  it("sin fallas ni avisos (salvo los de la batería de evasión), con el registro real", () => {
     expect(resultado.fallas).toEqual([]);
     // Las brechas y los riesgos registrados en la batería de evasión se reportan en cada corrida; nada más avisa.
     const deLaBateria = ["brecha-abierta", "brecha-por-vencer", "riesgo-por-revisar"];
     expect(resultado.avisos.filter((aviso) => !deLaBateria.includes(aviso.codigo))).toEqual([]);
     expect(resultado.informe.resultado).toBe("pasa");
-    expect(real.contratos).toEqual([]);
+    expect(real.contratos).toHaveLength(3);
     expect(real.excepciones).toEqual([]);
   });
 
@@ -99,11 +99,12 @@ describeConGit("el repositorio actual pasa", () => {
     expect(listadas.sort()).toEqual([...real.rutas].sort());
   });
 
-  it("toda unidad existente tiene su declaración, con `noUsa` y sin contratos", () => {
+  it("toda unidad existente tiene su declaración: los contratos que usa o el motivo de no usar ninguno", () => {
     const { unidades } = resultado.informe;
     expect(unidades.length).toBeGreaterThanOrEqual(18);
     for (const { unidad, declaracion } of unidades) {
-      expect(declaracion, unidad).toMatchObject({ usa: [] });
+      const { usa, noUsa } = declaracion as { usa: string[]; noUsa: string | null };
+      expect(usa.length > 0, unidad).toBe(!noUsa);
     }
     expect(unidades.map((u) => u.unidad)).toEqual(
       expect.arrayContaining([
