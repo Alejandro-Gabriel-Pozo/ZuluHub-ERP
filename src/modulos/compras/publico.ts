@@ -251,3 +251,4 @@ export {
   type PublicoDePedidoDb,
 } from "./persistencia/lector-publico-de-pedido";
 export { etiquetaDelPedido } from "./dominio/mensaje-del-pedido";
+export { MAXIMO_DE_FACTURAS_DEL_PEDIDO } from "./casos-de-uso/pedibilidad";
