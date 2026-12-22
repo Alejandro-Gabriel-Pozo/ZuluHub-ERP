@@ -1,0 +1,7 @@
+{
+  "grupo": "composición (entradas de sale en la carta)",
+  "archivos": "src/composicion/entradas-de-sale-en-la-carta.ts",
+  "minutos": 1,
+  "pruebas": "test/web/entradas-de-sale-en-la-carta.test.ts",
+  "nivel": "SERVIDOR"
+}

@@ -33,6 +33,17 @@ export type CompensacionGuardada = Readonly<{
   asientoAPagarId: string;
 }>;
 
+/** Una compensación de la parte para mostrar: cuándo (día en Argentina), por cuánto, su referencia, si ya se anuló y los dos asientos (para leer sus centros de costo). */
+export type CompensacionDeLaParte = Readonly<{
+  clave: string;
+  registradaEn: Date;
+  importe: Importe;
+  referencia: string | null;
+  anulada: boolean;
+  asientoACobrarId: string;
+  asientoAPagarId: string;
+}>;
+
 /**
  * Persistencia de la compensación entre las dos cuentas de una parte (0211, C): solo inserción (disparadores de la base, también para el dueño). Todo filtra por la empresa. La única por (empresa, clave) es el
  * árbitro de dos pedidos iguales a la vez: uno inserta y el otro choca.
@@ -40,6 +51,12 @@ export type CompensacionGuardada = Readonly<{
 export interface RepositorioDeCompensaciones {
   /** La compensación de ese pedido (`clave`), si la hay. */
   deLaClave(empresa: EmpresaId, clave: string): Promise<CompensacionGuardada | null>;
+  /** Las compensaciones de la parte, las más nuevas primero, hasta `limite`. `anulada`: sus dos asientos tienen su espejo. Todo filtra por la empresa. */
+  delaParte(
+    empresa: EmpresaId,
+    parteId: string,
+    limite: number,
+  ): Promise<readonly CompensacionDeLaParte[]>;
   insertar(nueva: CompensacionNueva): Promise<void>;
 }
 
@@ -76,6 +93,40 @@ export function crearRepositorioDeCompensaciones(
             asientoACobrarId: f.asiento_a_cobrar_id,
             asientoAPagarId: f.asiento_a_pagar_id,
           };
+    },
+
+    async delaParte(empresa, parteId, limite) {
+      if (!esUuidCanonico(parteId)) return [];
+      const filas = await db
+        .selectFrom("compensacion_de_saldo")
+        .select([
+          "clave",
+          "registrada_en",
+          "referencia",
+          "asiento_a_cobrar_id",
+          "asiento_a_pagar_id",
+          sql<string>`importe::text`.as("importe"),
+          sql<boolean>`exists (
+            select 1 from asiento_de_saldo a
+             where a.empresa_id = compensacion_de_saldo.empresa_id and a.anula_a = compensacion_de_saldo.asiento_a_cobrar_id)`.as(
+            "anulada",
+          ),
+        ])
+        .where("empresa_id", "=", empresa)
+        .where("parte_id", "=", parteId)
+        .orderBy("registrada_en", "desc")
+        .orderBy("id", "desc")
+        .limit(limite)
+        .execute();
+      return filas.map((f) => ({
+        clave: f.clave,
+        registradaEn: f.registrada_en,
+        importe: importeDesdeTexto(ARS, f.importe),
+        referencia: f.referencia,
+        anulada: f.anulada,
+        asientoACobrarId: f.asiento_a_cobrar_id,
+        asientoAPagarId: f.asiento_a_pagar_id,
+      }));
     },
 
     async insertar(nueva) {

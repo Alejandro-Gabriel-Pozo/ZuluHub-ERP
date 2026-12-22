@@ -55,7 +55,9 @@ import {
 import { DECLARACIONES_DE_COBRO_A_CUENTA } from "./cobro-a-cuenta";
 import {
   DECLARACIONES_DE_COBRANZA_A_CUENTA,
+  DECLARACIONES_DE_COMPENSACION,
   DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA,
+  DECLARACIONES_DE_CONSULTAS_DE_COMPENSACION,
 } from "../modulos/cuenta_corriente/publico";
 import { DECLARACIONES_DE_CUENTA_DEL_PROVEEDOR } from "./cuenta-del-proveedor";
 import {
@@ -717,6 +719,8 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   cobroACuenta: { conGuard: DECLARACIONES_DE_COBRO_A_CUENTA },
   cobranzaACuenta: { conGuard: DECLARACIONES_DE_COBRANZA_A_CUENTA },
   consultasDeLaCobranzaACuenta: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA },
+  compensacion: { conGuard: DECLARACIONES_DE_COMPENSACION },
+  consultasDeLaCompensacion: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_COMPENSACION },
   cuentaDelProveedor: { conGuard: DECLARACIONES_DE_CUENTA_DEL_PROVEEDOR },
   casosDeUsoDeIdentidad: {
     conGuard: DECLARACIONES_DE_IDENTIDAD,

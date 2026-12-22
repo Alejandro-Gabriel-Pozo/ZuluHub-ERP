@@ -63,6 +63,7 @@ describe.skipIf(base === null)("catálogo: la persistencia contra el esquema rea
         "0126_ficha_de_opcion.sql",
         "0170_cambio_de_clase_vendible_reventa.sql",
         "0179_foto_de_producto.sql",
+        "0212_conjunto_en_la_carta.sql",
       ].map((archivo) => readFile(join(import.meta.dirname, "../../migraciones", archivo), "utf8")),
     );
     // De 0181 (combos), solo el contenido: los disparadores de los sellos de la línea de la cuenta son de ventas (los traduce su prueba).

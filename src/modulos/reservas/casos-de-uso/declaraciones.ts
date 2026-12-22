@@ -8,6 +8,7 @@ const DE_LAS_ESTADIAS = "test/integracion/reservas-estadias.test.ts";
 const DE_LOS_ARMADOS = "test/integracion/reservas-armados.test.ts";
 const DEL_CLIENTE_DE_LA_ESTADIA = "test/integracion/reservas-estadia-cliente.test.ts";
 const DEL_CLIENTE_DE_LA_RESERVA = "test/integracion/reservas-reserva-cliente.test.ts";
+const DEL_PRECIO = "test/integracion/reservas-precio.test.ts";
 
 /**
  * Los casos de uso de los tipos de habitación, las habitaciones (Reservas, PR-1), los bloqueos y las estadías y la acción que cada uno exige al guard (cruce X1 de ADR-003), con cómo se repite sin duplicar
@@ -342,6 +343,46 @@ export const DECLARACIONES = {
       prueba: {
         archivo: DEL_CLIENTE_DE_LA_RESERVA,
         it: "repetir el vínculo de la reserva devuelve yaEstaba sin escribir ni auditar de nuevo",
+      },
+    },
+  },
+  pactarPrecio: {
+    accion: "estadias.pactar_precio",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DEL_PRECIO,
+        it: "pactar dos veces con la misma clave deja un solo juego de renglones y una auditoría; con otro pedido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  copiarPrecioPactado: {
+    accion: "estadias.pactar_precio",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DEL_PRECIO,
+        it: "copiar el precio pactado dos veces con la misma clave agrega las noches una sola vez",
+      },
+    },
+  },
+  ajustarPrecio: {
+    accion: "estadias.ajustar_precio",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DEL_PRECIO,
+        it: "ajustar dos veces con la misma clave anula y vuelve a cargar una sola vez; con otro pedido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  quitarRenglones: {
+    accion: "estadias.ajustar_precio",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DEL_PRECIO,
+        it: "quitar dos veces con la misma clave quita una sola vez",
       },
     },
   },

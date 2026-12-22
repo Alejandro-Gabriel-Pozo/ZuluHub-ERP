@@ -26,7 +26,7 @@
   {
     "id": "excepcion-del-guardian--arquitectura-contratos-exclusiones-json",
     "archivos": ["arquitectura/contratos/exclusiones.json"],
-    "descripcion": "Las dos exclusiones del análisis del guardián (clases `generado` y `docs`) vencen el 2026-12-20: hay que renovarlas con nueva aprobación del dueño o analizar esas clases.",
+    "descripcion": "Las dos exclusiones del análisis del guardián (clases `generado` y `docs`) vencen el 2027-01-20: hay que renovarlas con nueva aprobación del dueño o analizar esas clases.",
     "tipo": "excepcion-del-guardian",
     "responsable": "dueño",
     "creada": "2026-10-22"
@@ -225,8 +225,8 @@
   },
   {
     "id": "mutar-comprobar-matriz",
-    "archivos": ["arquitectura/contratos/invariantes.cjs"],
-    "descripcion": "`comprobarMatriz` (los meta-invariantes M1, M2 y M5) vive dentro de invariantes.cjs y no está bajo Stryker: extraerla a su propio archivo y mutarla hasta 0 sobrevivientes.",
+    "archivos": ["arquitectura/contratos/invariantes/comprobar.cjs"],
+    "descripcion": "`comprobarMatriz` (los meta-invariantes M1, M2 y M5) vive en invariantes/comprobar.cjs y no está bajo Stryker: mutarla hasta 0 sobrevivientes.",
     "tipo": "backlog",
     "responsable": "agente (a pedido del dueño)",
     "creada": "2026-10-22",
@@ -253,7 +253,7 @@
   {
     "id": "brecha-ev-094",
     "archivos": ["arquitectura/contratos/evasiones.json"],
-    "descripcion": "Dos brechas abiertas en la batería de evasión, ambas con vence 2026-12-20 en evasiones.json: EV-094 (un consumidor real del contrato movido a `workers/` sale del alcance del detector sin que nada falle; se cierra con un chequeo del registro que exija cobertura de las clases con código) y EV-106 (un TODO movido a un `.md` deja de verse; el dueño decide si lo acepta como riesgo o si se agrega un chequeo).",
+    "descripcion": "Dos brechas abiertas en la batería de evasión, ambas con vence 2027-01-20 en evasiones.json: EV-117 (antes EV-094) (un consumidor real del contrato movido a `workers/` sale del alcance del detector sin que nada falle; se cierra con un chequeo del registro que exija cobertura de las clases con código) y EV-118 (antes EV-106; un TODO movido a un `.md` deja de verse; el dueño decide si lo acepta como riesgo o si se agrega un chequeo).",
     "tipo": "brecha",
     "responsable": "agente (a pedido del dueño)",
     "creada": "2026-10-22",
@@ -328,28 +328,16 @@
     "vence": "2027-01-15"
   },
   {
-    "id": "archivo-grande--arquitectura-contratos-invariantes-cjs",
-    "archivos": ["arquitectura/contratos/invariantes.cjs"],
-    "descripcion": "Archivo de código que pasa del tope de 400 líneas (línea base de G5): no se parte ahora, pero no puede crecer; `tamano` baja con él y, al bajar del tope, la entrada se borra.",
-    "tipo": "archivo-grande",
-    "tamano": 3083,
-    "responsable": "agente (a pedido del dueño)",
-    "creada": "2026-10-22",
-    "motivo": "No es crecimiento libre: son las líneas que protegen el paso nuevo del guardián (presupuesto de campos sin dato) en no-debilitar.cjs y las mutaciones que lo prueban en invariantes.cjs, pedidas en la segunda revisión independiente de #198 (2026-11-06). Se paga partiendo el archivo (renovación a los 60 días, Q16 del dueño).",
-    "aprobadoPor": "orquestador (segunda revisión independiente de #198, 2026-11-06: pidió proteger el paso en no-debilitar.cjs en este PR)",
-    "vence": "2026-12-21"
-  },
-  {
     "id": "archivo-grande--arquitectura-contratos-no-debilitar-cjs",
     "archivos": ["arquitectura/contratos/no-debilitar.cjs"],
     "descripcion": "Archivo de código que pasa del tope de 400 líneas (línea base de G5): no se parte ahora, pero no puede crecer; `tamano` baja con él y, al bajar del tope, la entrada se borra.",
     "tipo": "archivo-grande",
     "tamano": 1803,
     "responsable": "agente (a pedido del dueño)",
-    "creada": "2026-10-22",
+    "creada": "2026-12-21",
     "motivo": "No es crecimiento libre: son las líneas que protegen el paso nuevo del guardián (presupuesto de campos sin dato) en no-debilitar.cjs y las mutaciones que lo prueban en invariantes.cjs, pedidas en la segunda revisión independiente de #198 (2026-11-06). Se paga partiendo el archivo (renovación a los 60 días, Q16 del dueño).",
-    "aprobadoPor": "orquestador (segunda revisión independiente de #198, 2026-11-06: pidió proteger el paso en no-debilitar.cjs en este PR)",
-    "vence": "2026-12-21"
+    "aprobadoPor": "orquestador (segunda revisión independiente de #198, 2026-11-06: pidió proteger el paso en no-debilitar.cjs en este PR); renovada el 21/12/2026 por el dueño: «Sí, autorizo renovar las dos deudas del guardián»",
+    "vence": "2027-01-20"
   },
   {
     "id": "archivo-grande--arquitectura-contratos-verificar-mecanismo-cjs",

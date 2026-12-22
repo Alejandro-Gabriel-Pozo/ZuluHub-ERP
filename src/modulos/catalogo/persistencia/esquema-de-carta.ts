@@ -66,6 +66,20 @@ export type TablasDeCarta = TablasDeFamilias & {
     /** La sube el disparador; no se escribe. */
     version: Generated<number>;
   };
+  /** 0212: el interruptor «Sale en la carta» de una promoción (un combo) en un local, con la sección en que sale. */
+  conjunto_en_la_carta: {
+    empresa_id: string;
+    sucursal_id: string;
+    /** El combo. */
+    producto_id: string;
+    seccion_de_carta_id: string;
+    sale: boolean;
+    actualizado_por: string;
+    /** Lo pone la aplicación (el reloj de la composición), no `now()` de la base. */
+    actualizado_en: Date;
+    /** La sube el disparador; no se escribe. */
+    version: Generated<number>;
+  };
 };
 
 export const COLUMNAS_DE_CARTA = {
@@ -117,6 +131,16 @@ export const COLUMNAS_DE_CARTA = {
     // 0174: la columna nueva va al final (un `ADD COLUMN` agrega al final de la tabla).
     "fuera_de_carta",
   ],
+  conjunto_en_la_carta: [
+    "empresa_id",
+    "sucursal_id",
+    "producto_id",
+    "seccion_de_carta_id",
+    "sale",
+    "actualizado_por",
+    "actualizado_en",
+    "version",
+  ],
 } as const;
 
 /**
@@ -163,4 +187,13 @@ export const ERRORES_DE_CARTA_POR_RESTRICCION: Readonly<Record<string, string>> 
   disponibilidad_de_la_empresa_uk: "NO_TRADUCIDA",
   disponibilidad_del_local_uk: "NO_TRADUCIDA",
   disponibilidad_identidad_inmutable: "NO_TRADUCIDA",
+  // conjunto_en_la_carta
+  conjunto_en_la_carta_empresa_id_fkey: "NO_TRADUCIDA",
+  conjunto_en_la_carta_actualizado_por_fkey: "NO_TRADUCIDA",
+  conjunto_en_la_carta_pkey: "NO_TRADUCIDA",
+  conjunto_en_la_carta_producto_fkey: "PRODUCTO_NO_ENCONTRADO",
+  conjunto_en_la_carta_sucursal_fkey: "SUCURSAL_NO_ENCONTRADA",
+  conjunto_en_la_carta_seccion_fkey: "SECCION_NO_ENCONTRADA",
+  conjunto_en_la_carta_solo_combos: "PRODUCTO_NO_ENCONTRADO",
+  conjunto_en_la_carta_identidad_inmutable: "NO_TRADUCIDA",
 };

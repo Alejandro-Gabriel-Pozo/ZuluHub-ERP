@@ -160,6 +160,14 @@ export type {
   ErrorAlCobrarACuenta,
   TxDeCobranzaACuenta,
 } from "./casos-de-uso/cobranza-a-cuenta";
+// La pieza única de cobrar al cliente dentro de la transacción de quien llama (la usan la cobranza a cuenta y, después, las reservas): ver su contrato en el archivo.
+export {
+  cobrarAlClienteEnTx,
+  UNICAS_DE_LA_COBRANZA,
+  type DependenciasDeCobrarAlCliente,
+  type ErrorAlCobrarAlClienteEnTx,
+} from "./casos-de-uso/cobrar-al-cliente-en-tx";
+export type { DestinoDelCobro } from "./dominio/cobranza-a-cuenta";
 export type {
   EntradaDeAnularCobranzaACuenta,
   SalidaDeAnularCobranzaACuenta,
@@ -177,7 +185,24 @@ export type {
 } from "./casos-de-uso/puertos-de-caja";
 // C (0211): la compensación entre las dos cuentas de una misma parte (DEC-CCL-023).
 export { crearCasosDeCompensacion } from "./casos-de-uso/casos-de-compensacion";
-export { DECLARACIONES_DE_COMPENSACION } from "./casos-de-uso/declaraciones-de-compensacion";
+export {
+  DECLARACIONES_DE_COMPENSACION,
+  DECLARACIONES_DE_CONSULTAS_DE_COMPENSACION,
+} from "./casos-de-uso/declaraciones-de-compensacion";
+export { crearConsultasDeCompensacion } from "./consultas/consultas-de-compensacion";
+export {
+  COMPENSACIONES_MAXIMAS_EN_LA_HOJA,
+  type CargoDeLaHoja,
+  type CompensacionDeLaHoja,
+  type ErrorAlVerLaHojaDeCompensacion,
+  type HojaDeLaCompensacion,
+  type TxDeHojaDeCompensacion,
+} from "./consultas/hoja-de-la-compensacion";
+export type {
+  ApoyoDeLaCompensacion,
+  CargoParaNombrar,
+  DocumentoDeUnCargo,
+} from "./casos-de-uso/puertos-de-compensacion";
 export type {
   EntradaDeCompensarCuentas,
   ErrorAlCompensarCuentas,

@@ -4,6 +4,7 @@ import { crearRepositorioDeBloqueos, type RepositorioDeBloqueos } from "./reposi
 import { crearRepositorioDeArmados, type RepositorioDeArmados } from "./repositorio-de-armados";
 import { crearRepositorioDeReservas, type RepositorioDeReservas } from "./repositorio-de-reservas";
 import { crearRepositorioDeEstadias, type RepositorioDeEstadias } from "./repositorio-de-estadias";
+import { crearRepositorioDePrecio, type RepositorioDePrecio } from "./repositorio-de-precio";
 import {
   crearRepositorioDeDisponibilidad,
   type RepositorioDeDisponibilidad,
@@ -25,6 +26,7 @@ export type RepositoriosDeReservas = Readonly<{
   armados: RepositorioDeArmados;
   reservas: RepositorioDeReservas;
   disponibilidad: RepositorioDeDisponibilidad;
+  renglonesPactados: RepositorioDePrecio;
 }>;
 
 /** Los repositorios del módulo sobre la conexión de UNA transacción (la composición los suma a `TxDeApp`). */
@@ -40,5 +42,6 @@ export function crearRepositoriosDeReservas(db: {
     armados: crearRepositorioDeArmados(tablas),
     reservas: crearRepositorioDeReservas(tablas),
     disponibilidad: crearRepositorioDeDisponibilidad(tablas),
+    renglonesPactados: crearRepositorioDePrecio(tablas),
   };
 }

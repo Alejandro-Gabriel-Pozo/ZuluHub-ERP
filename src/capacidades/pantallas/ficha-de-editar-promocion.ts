@@ -16,11 +16,22 @@ const YA_APROBADO = {
     "Pedernal-docs 10-ux-ui, maqueta «Promociones: lista, guardado, errores y lugar a elegir» (estado «Editar» de la pieza 1) y arquitectura/decisiones/registro/DEC-CAT-066.json y DEC-CAT-067.json",
 } as const;
 
+/** El interruptor «Sale en la carta» (E8-T10, PR-E3): confirmado por el dueño el 19/12 y el 21/12/2026 (DEC-CAT-075). */
+const SALE_EN_LA_CARTA = {
+  decidio:
+    "el dueño, 19/12/2026, vía Padre («Sí a las cuatro. Sobre la c, pido una condición: que el cambio de ese interruptor quede registrado en la auditoría.») y 21/12/2026 («Sí a «Sale en la carta» y opción A»)",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-12.md (respuesta del dueño del 19/12/2026, relevada por Padre) y arquitectura/decisiones/registro/DEC-CAT-075.json",
+} as const;
+
 export const FICHA_DE_EDITAR_PROMOCION = {
   archivos: [
     "apps/web/app/s/app/(operacion)/catalogo/promociones/[id]/page.tsx",
     "apps/web/app/s/app/acciones-de-promociones.ts",
     "apps/web/servidor/promociones.ts",
+    "apps/web/servidor/sale-en-la-carta.ts",
+    "apps/web/ui/plantillas/promociones/SaleEnLaCartaDeLaPromocion.cliente.tsx",
+    "apps/web/ui/plantillas/promociones/textos-de-sale-en-la-carta.ts",
   ],
   rutas: ["/catalogo/promociones/[id]"],
   titulo: "catalogo.accion.editar",
@@ -37,6 +48,18 @@ export const FICHA_DE_EDITAR_PROMOCION = {
   textos: {
     "catalogo.accion.editar": {
       usos: ["page.tsx (título de la pantalla)"],
+      fuente: YA_APROBADO,
+    },
+    "catalogo.promocion.sale_en_la_carta": {
+      usos: [
+        "SaleEnLaCartaDeLaPromocion.cliente.tsx (la casilla que pone la promoción en la carta pública del local)",
+      ],
+      fuente: SALE_EN_LA_CARTA,
+    },
+    "catalogo.dato.seccion_de_la_carta": {
+      usos: [
+        "SaleEnLaCartaDeLaPromocion.cliente.tsx (el nombre del grupo con que se elige la sección de la carta)",
+      ],
       fuente: YA_APROBADO,
     },
     "catalogo.promocion.guardar_version": {

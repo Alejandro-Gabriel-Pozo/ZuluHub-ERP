@@ -1,4 +1,7 @@
-import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
+import type {
+  DeclaracionDeCaso,
+  DeclaracionDeCasoDeUso,
+} from "../../../capacidades/permisos/declaracion";
 
 /**
  * La compensación entre las dos cuentas de una parte (C; DEC-CCL-023): qué acción exige cada caso y cómo se repite. Compensar y anular la compensación comparten acción: el mismo permiso hace y deshace (como
@@ -26,3 +29,8 @@ export const DECLARACIONES_DE_COMPENSACION = {
     },
   },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;
+
+/** La hoja de «Compensar cuentas» (D): solo lectura; la ve quien ve la cuenta (el número de las facturas no pide otro permiso). */
+export const DECLARACIONES_DE_CONSULTAS_DE_COMPENSACION = {
+  hojaDeLaCompensacion: { accion: "cuenta_corriente.ver" },
+} as const satisfies Record<string, DeclaracionDeCaso>;

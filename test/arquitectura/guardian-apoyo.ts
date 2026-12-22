@@ -369,17 +369,30 @@ export function arbolDesdeElRepo(): string {
     join(destino, ".github/workflows/ci.yml"),
   );
   cpSync(join(RAIZ_ORIGINAL, "package.json"), join(destino, "package.json"));
+  // Los retiros del repositorio real (un registro histórico con fechas de hoy) no se heredan: cada caso arma los suyos.
+  escribirEn(destino, "arquitectura/contratos/retiros.json", "[]\n");
   return destino;
 }
 
-const CATALOGO = "arquitectura/contratos/invariantes.cjs";
-/** Borra del `invariantes.cjs` de un árbol la mutación con ese id (el bloque entero, a 6 espacios de sangría). */
-export function quitarMutacionDelCatalogo(raiz: string, id: string): void {
-  alterar(raiz, CATALOGO, new RegExp(`\\n {6}\\{\\n {8}id: "${id}",[\\s\\S]*?\\n {6}\\},`), "");
+/** Las partes de la matriz de invariantes: el índice `invariantes.cjs` las junta. */
+export const PARTES_DE_LA_MATRIZ = "arquitectura/contratos/invariantes";
+/** La parte de un árbol que escribe ese `id:` (de una mutación o de un invariante). */
+function parteCon(raiz: string, id: string): string {
+  const nombre = readdirSync(join(raiz, PARTES_DE_LA_MATRIZ)).find((archivo) =>
+    leerEn(raiz, `${PARTES_DE_LA_MATRIZ}/${archivo}`).includes(`id: "${id}",`),
+  );
+  if (nombre === undefined) throw new Error(`ninguna parte de la matriz tiene el id ${id}`);
+  return `${PARTES_DE_LA_MATRIZ}/${nombre}`;
 }
-/** Borra del `invariantes.cjs` de un árbol el invariante con ese id (el bloque entero, a 2 espacios de sangría). */
+/** Borra de la matriz de un árbol la mutación con ese id (el bloque entero, a 6 espacios de sangría). */
+export function quitarMutacionDelCatalogo(raiz: string, id: string): void {
+  const bloque = new RegExp(`\\n {6}\\{\\n {8}id: "${id}",[\\s\\S]*?\\n {6}\\},`);
+  alterar(raiz, parteCon(raiz, id), bloque, "");
+}
+/** Borra de la matriz de un árbol el invariante con ese id (el bloque entero, a 2 espacios de sangría). */
 export function quitarInvarianteDelCatalogo(raiz: string, id: string): void {
-  alterar(raiz, CATALOGO, new RegExp(`\\n {2}\\{\\n {4}id: "${id}",[\\s\\S]*?\\n {2}\\},`), "");
+  const bloque = new RegExp(`\\n {2}\\{\\n {4}id: "${id}",[\\s\\S]*?\\n {2}\\},`);
+  alterar(raiz, parteCon(raiz, id), bloque, "");
 }
 
 /** Un registro con un contrato real (con detectores de verdad): la base de los casos de punta a punta. */
@@ -429,7 +442,7 @@ export function repoSanoEnDisco(): string {
   const carpeta = carpetaTemporal("repo-sano-");
   const origen = join(RAIZ, "arquitectura/contratos");
   for (const nombre of readdirSync(origen)) {
-    if (/\.cjs$/.test(nombre) || nombre === "excepciones.json" || nombre === "retiros.json") {
+    if (/\.cjs$/.test(nombre) || nombre === "excepciones.json") {
       escribirEn(
         carpeta,
         `arquitectura/contratos/${nombre}`,
@@ -440,6 +453,8 @@ export function repoSanoEnDisco(): string {
   for (const [ruta, texto] of Object.entries(BASE)) escribirEn(carpeta, ruta, texto);
   // El catálogo de la batería de evasión del repositorio sano está vacío: no hereda los avisos del real.
   escribirEn(carpeta, "arquitectura/contratos/evasiones.json", "[]\n");
+  // Los retiros del repositorio real tampoco se heredan: el repositorio sano empieza sin ninguno.
+  escribirEn(carpeta, "arquitectura/contratos/retiros.json", "[]\n");
   const hoy = new Date();
   const dia = (desplazamiento: number): string =>
     new Date(hoy.getTime() + desplazamiento * 86_400_000).toISOString().slice(0, 10);

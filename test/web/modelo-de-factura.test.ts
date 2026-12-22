@@ -51,11 +51,15 @@ describe("las listas de la pantalla son las del dominio", () => {
       "Factura B",
       "Factura C",
     ]);
-    for (const a of ALICUOTAS_PARA_ELEGIR) expect(ALICUOTAS_DE_COMPRA).toContain(a);
+    // Ni una de menos ni una de más: la pantalla ofrece TODAS las alícuotas que el dominio (y la base) aceptan.
+    expect([...ALICUOTAS_PARA_ELEGIR].sort()).toEqual([...ALICUOTAS_DE_COMPRA].sort());
     expect(ALICUOTAS_PARA_ELEGIR.map((a) => texto({}, CLAVE_DE_TEXTO_DE_LA_ALICUOTA[a]))).toEqual([
       "21 %",
       "10,5 %",
       "27 %",
+      "5 %",
+      "2,5 %",
+      "0 %",
       "Exento",
       "No gravado",
     ]);

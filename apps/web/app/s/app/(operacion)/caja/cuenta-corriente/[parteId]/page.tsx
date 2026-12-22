@@ -1,5 +1,6 @@
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import { cargarLaFichaDeLaCuenta } from "../../../../../../../servidor/cuenta-corriente";
+import { puedeCompensar } from "../../../../../../../servidor/compensacion";
 import { puedeAdministrarCuentas } from "../../../../../../../servidor/cuenta-corriente-escritura";
 import { Boton } from "../../../../../../../ui/componentes/Boton.cliente";
 import { EnlaceDeAccion } from "../../../../../../../ui/componentes/EnlaceDeAccion";
@@ -12,9 +13,11 @@ import {
   direccionDeExportarCuentaCorriente,
   rutaDeCobranzaACuenta,
   rutaDeCobrarACuenta,
+  rutaDeCompensar,
   rutaDelSaldoAFavor,
   rutaDeLasCondicionesDeCuenta,
 } from "../../../../../../../ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
+import { textosDeCompensar } from "../../../../../../../ui/plantillas/cuenta-corriente/textos-de-compensar";
 import { textosDeCuentaCorriente } from "../../../../../../../ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente";
 import {
   reactivarCuentaAccion,
@@ -34,6 +37,7 @@ export default async function PaginaDeLaFichaDeCuenta({ params }: PropsDePagina)
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
     const ficha = respuesta.dato;
     const puede = await puedeAdministrarCuentas(contexto);
+    const puedeComp = await puedeCompensar(contexto);
     return conTitulo(
       armarLaFichaDeLaCuenta(ficha, textos).titulo,
       <PantallaDeLaFichaDeCuenta
@@ -53,6 +57,11 @@ export default async function PaginaDeLaFichaDeCuenta({ params }: PropsDePagina)
             <EnlaceDeAccion href={rutaDelSaldoAFavor(ficha.parteId)} variante="secundaria">
               {textos.aplicarSaldoAFavor}
             </EnlaceDeAccion>
+            {puedeComp ? (
+              <EnlaceDeAccion href={rutaDeCompensar(ficha.parteId)} variante="secundaria">
+                {textosDeCompensar().titulo}
+              </EnlaceDeAccion>
+            ) : null}
             {puede ? (
               <EnlaceDeAccion
                 href={rutaDeLasCondicionesDeCuenta(ficha.parteId)}

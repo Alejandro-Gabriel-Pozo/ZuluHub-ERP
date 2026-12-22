@@ -2,11 +2,10 @@ import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
-import { importeAJson, importeATexto, type ImporteJson } from "../../../primitivas/dinero/importe";
-import { esUuidCanonico, sucursalId } from "../../../primitivas/identificadores/marca";
-import type { PersonaId } from "../../../primitivas/identificadores/marca";
+import { importeAJson, type ImporteJson } from "../../../primitivas/dinero/importe";
+import { esUuidCanonico, type PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { esErrorDePersistencia, type ErrorDePersistencia } from "../../../puertos/transacciones";
+import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
   claveDeLinea,
   decidirDevolucion,
@@ -17,17 +16,17 @@ import {
 } from "../dominio/devolucion";
 import { decidirPorHuella } from "../dominio/huella";
 import { exigirClave, type ErrorDeClave } from "../dominio/idempotencia-de-operacion";
-import {
-  MEDIOS_ADMITIDOS_POR_CATEGORIA,
-  ORIGEN_DEL_MOVIMIENTO_DE_DINERO,
-} from "../dominio/movimiento-de-dinero";
+import { ORIGEN_DEL_MOVIMIENTO_DE_DINERO } from "../dominio/movimiento-de-dinero";
 import { motivoObligatorio } from "../dominio/texto";
 import type { ErrorAlEgresar } from "../egreso/contrato";
-import { origenDeSalidaPorClave, registrarEgresoEnTx } from "../egreso/egreso-por-origen";
 import { exigirOrigenSinVinculo } from "./cobranza-sin-vinculo";
+import {
+  escribirDevolucionDeIngresoEnTx,
+  traducirErroresDeDevolucion,
+  UNICAS_DE_LA_DEVOLUCION,
+} from "./devolucion-en-tx";
 import { exigirIngresoSinAsiento } from "./ingreso-sin-asiento";
 import {
-  dejarConstancia,
   exigirAlcance,
   prepararCaso,
   repetirSiOtroGano,
@@ -35,7 +34,6 @@ import {
 } from "./comun";
 import type { DependenciasDeCaja, TxDeCaja } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
-import { traducirErrores } from "./traducir";
 
 export type EntradaDeDevolverIngresoDeDinero = Readonly<{
   /** La genera la pantalla al abrir el formulario: repetir el pedido (doble clic, reintento de red) no devuelve la plata dos veces. */
@@ -83,94 +81,128 @@ type ErrorPropio =
 export type ErrorAlDevolverIngresoDeDinero =
   ErrorPropio | MotivoDeRechazo | EmpresaNoOpera | ErrorDeAlcance | ErrorDePersistencia;
 
-/** Restricciones que forman parte del contrato (red de seguridad: antes decide el dominio y la base las repite). */
-const RESTRICCIONES_ADMITIDAS = [
-  "CLAVE_DE_IDEMPOTENCIA_INVALIDA",
-  "IMPORTE_INVALIDO",
-  "MOTIVO_INVALIDO",
-] as const;
-
-/** La restricción con que la base (0091, `movimiento_de_dinero_validar_alta`) rechaza una devolución que no cabe en lo cobrado: la cerradura real (ver `devolver-dinero.ts`). */
-const TOPE_DE_LA_BASE = "devolucion_supera_lo_cobrado";
-
-/** Las restricciones únicas con las que chocan dos pedidos con la misma clave a la vez: la del egreso y la del acto. */
-const UNICAS_DE_LA_DEVOLUCION = [
-  "movimiento_caja_clave_uk",
-  "movimiento_de_dinero_clave_uk",
-  "movimiento_de_dinero_movimiento_uk",
-] as const;
-
-type DevolucionDeIngresoParaEscribir = Readonly<{
-  cajaId: string;
-  sucursalDeLaCaja: string;
-  ingresoId: string;
-  claveDelActo: string;
-  huella: string;
-  motivo: string;
-  linea: LineaDeDevolucion;
-}>;
-
 /**
- * El cuerpo de la devolución de un ingreso, en la transacción de quien llama y sin autorizar ni mirar la idempotencia (eso es de quien llama, ANTES): el egreso de caja
- * (`registrarEgresoEnTx`: caja de la sucursal, sesión y jornada abiertas, medio y cuenta válidos, piso de efectivo DEC-CAJ-103), su acto con `devuelve_a` = el ingreso (la base
- * bloquea la entrada y aplica el tope) y la auditoría `INGRESO_DE_DINERO_DEVUELTO` (sin el nombre del tercero: se lee del ingreso, no se copia). Todo o nada.
+ * El cuerpo de devolver un ingreso de dinero, en la transacción de quien llama (M2). La usan la puerta de Caja (`devolverIngresoDeDinero`) y el módulo que devuelve dentro de una operación más
+ * grande (cancelar una reserva con seña): si lo que sigue en esa transacción falla, la devolución no existe.
+ *
+ * CONTRATO de quien llama:
+ * - NO autoriza: exige ANTES `devoluciones.registrar`, que la empresa opere y que `persona` sea la del contexto. El alcance de la sucursal sí se valida acá.
+ * - La transacción es `serializable` (si no, excepción) y se abre con `reintentos: REINTENTOS_EN_LA_SESION_DE_CAJA` o más.
+ * - Un error devuelto obliga a revertir la transacción entera. El resultado de la transacción se pasa por `traducirErroresDeDevolucion` y se corre con `repetirSiOtroGano` sobre `UNICAS_DE_LA_DEVOLUCION`.
+ * - `desdeElLibro: true` saltea el control Caja↔libro (DEC-CCL-013, DEC-CAJ-126): SOLO si quien llama ajusta la cuenta del cliente (imputa o revierte el asiento) en ESTA MISMA transacción.
+ *   Ni Caja ni la base pueden comprobarlo: es la única obligación que queda del lado de quien llama.
  */
-async function escribirDevolucionDeIngresoEnTx(
+export async function devolverIngresoDeDineroEnTx(
   tx: TxDeCaja,
   contexto: ContextoOperativo,
   persona: PersonaId,
-  d: DevolucionDeIngresoParaEscribir,
-): Promise<
-  Resultado<Readonly<{ movimientoDeDineroId: string; movimientoId: string }>, ErrorAlEgresar>
-> {
-  const egreso = await registrarEgresoEnTx(tx, contexto, {
-    cajaId: d.cajaId,
-    sucursalId: d.sucursalDeLaCaja,
-    origen: origenDeSalidaPorClave(d.claveDelActo),
-    importe: importeAJson(d.linea.importe),
-    motivo: d.motivo,
-    medio: {
-      medioDePagoId: d.linea.medioDePagoId,
-      cuentaDeCobroId: d.linea.cuentaDeCobroId,
-      tiposAdmitidos: MEDIOS_ADMITIDOS_POR_CATEGORIA.DEVOLUCION_DE_UN_COBRO,
+  entrada: EntradaDeDevolverIngresoDeDinero,
+  opciones: Readonly<{ desdeElLibro: boolean }>,
+): Promise<Resultado<SalidaDeDevolverIngresoDeDinero, ErrorPropio | ErrorDeAlcance>> {
+  const { empresaId } = contexto;
+  if ((await tx.cobros.aislamientoDeLaTransaccion()) !== "serializable") {
+    throw new Error("devolverIngresoDeDineroEnTx solo corre en una transacción serializable");
+  }
+  if (!esUuidCanonico(entrada.cajaId)) return err("CAJA_NO_ENCONTRADA");
+  const caja = await tx.cajas.obtener(empresaId, entrada.cajaId);
+  if (caja === null) return err("CAJA_NO_ENCONTRADA");
+  const alcance = await exigirAlcance(tx, contexto, caja.sucursalId);
+  if (!alcance.ok) return alcance;
+  const clave = exigirClave(entrada.claveDeIdempotencia);
+  if (!clave.ok) return clave;
+  const motivo = motivoObligatorio(entrada.motivo);
+  if (!motivo.ok) return motivo;
+  const forma = validarLineasDeDevolucion([
+    {
+      medioDePagoId: entrada.medioDePagoId,
+      cuentaDeCobroId: entrada.cuentaDeCobroId,
+      importe: entrada.importe,
     },
+  ]);
+  if (!forma.ok) return forma;
+  const linea = forma.valor.lineas[0] as LineaDeDevolucion;
+  if (!esUuidCanonico(entrada.ingresoId)) return err("INGRESO_NO_ENCONTRADO");
+
+  const claveDelActo = claveDeLinea(clave.valor, 1);
+  const huella = huellaDeLaDevolucionDeUnIngreso({
+    ingresoId: entrada.ingresoId,
+    cajaId: entrada.cajaId,
+    linea,
+    motivo: motivo.valor,
   });
-  if (!egreso.ok) return egreso;
-  // El egreso es de ESTE pedido (su clave sale de la del pedido): si ya existía sin acto, la base estaría rota (el acto y el egreso nacen juntos).
-  if (egreso.valor.yaExistia)
-    throw new Error("invariante rota: un egreso de devolución sin su acto");
-  const movimientoDeDineroId = await tx.movimientosDeDinero.insertar({
-    empresa: contexto.empresaId,
-    sucursalId: sucursalId(d.sucursalDeLaCaja),
-    sesionId: egreso.valor.sesionId,
-    sentido: "SALIDA",
-    importe: d.linea.importe,
-    categoria: "DEVOLUCION_DE_UN_COBRO",
-    concepto: null,
-    motivo: d.motivo,
-    terceroNombre: null,
-    terceroPersonaId: null,
-    referencia: null,
-    devuelveA: d.ingresoId,
-    movimientoId: egreso.valor.movimientoId,
-    claveDeIdempotencia: d.claveDelActo,
-    huella: d.huella,
-    registradoEn: contexto.ahora,
-    registradoPor: persona,
+  const quedaPorDevolver = async () =>
+    importeAJson(
+      await tx.movimientosDeDinero.devolvibleDeOrigen(
+        empresaId,
+        ORIGEN_DEL_MOVIMIENTO_DE_DINERO,
+        entrada.ingresoId,
+      ),
+    );
+  const previa = await tx.movimientosDeDinero.porClave(empresaId, claveDelActo);
+  if (previa !== null) {
+    if (decidirPorHuella(previa.huella, huella) === "CLAVE_REUTILIZADA") {
+      return err("CLAVE_REUTILIZADA");
+    }
+    if (previa.movimientoId === null) {
+      throw new Error("invariante rota: una devolución sin su egreso");
+    }
+    return ok({
+      devolucionId: previa.id,
+      movimientoDeDineroId: previa.id,
+      movimientoId: previa.movimientoId,
+      quedaPorDevolver: await quedaPorDevolver(),
+      yaExistia: true,
+    });
+  }
+
+  // El ingreso: de otra empresa no existe (RLS y la consulta por empresa); una salida no es un ingreso; de otra sucursal no sale de esta caja (la base también lo exige).
+  const ingreso = await tx.movimientosDeDinero.obtener(empresaId, entrada.ingresoId);
+  if (ingreso === null || ingreso.sentido !== "ENTRADA") return err("INGRESO_NO_ENCONTRADO");
+  if (ingreso.sucursalId !== caja.sucursalId) return err("INGRESO_DE_OTRA_SUCURSAL");
+  // T1b (DEC-CCL-013): el ingreso de una cobranza a cuenta solo se devuelve ajustando el libro en la misma transacción (`desdeElLibro`); si no, la cuenta seguiría mostrándolo cobrado.
+  if (!opciones.desdeElLibro) {
+    const sinAsiento = await exigirIngresoSinAsiento(tx, contexto, ingreso.id);
+    if (!sinAsiento.ok) return sinAsiento;
+  }
+
+  // Las sesiones del ingreso y de la caja `FOR UPDATE` (en orden) y el vínculo con un comprobante cargado, ANTES de medir lo devolvible.
+  const sinVinculo = await exigirOrigenSinVinculo(tx, contexto, entrada.cajaId, {
+    tipo: ORIGEN_DEL_MOVIMIENTO_DE_DINERO,
+    id: ingreso.id,
   });
-  await dejarConstancia(tx, contexto, persona, {
-    accion: "INGRESO_DE_DINERO_DEVUELTO",
-    entidad: "movimiento_de_dinero",
-    entidadId: movimientoDeDineroId,
-    despues: {
-      ingresoId: d.ingresoId,
-      sesionId: egreso.valor.sesionId,
-      medioDePagoId: d.linea.medioDePagoId,
-      importe: importeATexto(d.linea.importe),
-      motivo: d.motivo,
-    },
+  if (!sinVinculo.ok) return sinVinculo;
+
+  const devolvible = await tx.movimientosDeDinero.devolvibleDeOrigen(
+    empresaId,
+    ORIGEN_DEL_MOVIMIENTO_DE_DINERO,
+    ingreso.id,
+  );
+  if (devolvible.unidades <= 0n) {
+    return err(
+      (await ingresoAnulado(tx, contexto, ingreso.id))
+        ? "INGRESO_YA_ANULADO"
+        : "SIN_COBRO_PARA_DEVOLVER",
+    );
+  }
+  const decidida = decidirDevolucion({ devolvible, lineas: [entrada] });
+  if (!decidida.ok) return decidida;
+
+  const escrita = await escribirDevolucionDeIngresoEnTx(tx, contexto, persona, {
+    cajaId: entrada.cajaId,
+    sucursalDeLaCaja: caja.sucursalId,
+    ingresoId: ingreso.id,
+    claveDelActo,
+    huella,
+    motivo: motivo.valor,
+    linea,
   });
-  return ok({ movimientoDeDineroId, movimientoId: egreso.valor.movimientoId });
+  if (!escrita.ok) return escrita;
+  return ok({
+    devolucionId: escrita.valor.movimientoDeDineroId,
+    ...escrita.valor,
+    quedaPorDevolver: await quedaPorDevolver(),
+    yaExistia: false,
+  });
 }
 
 /**
@@ -187,7 +219,6 @@ export function armarDevolverIngresoDeDinero({ transacciones, reglas }: Dependen
     contexto: ContextoOperativo,
     entrada: EntradaDeDevolverIngresoDeDinero,
   ): Promise<Resultado<SalidaDeDevolverIngresoDeDinero, ErrorAlDevolverIngresoDeDinero>> {
-    const { empresaId } = contexto;
     const ejecutar = () =>
       transacciones.ejecutar(
         { contexto, reintentos: REINTENTOS_EN_LA_SESION_DE_CAJA },
@@ -206,122 +237,13 @@ export function armarDevolverIngresoDeDinero({ transacciones, reglas }: Dependen
             DECLARACIONES.devolverIngresoDeDinero.accion,
           );
           if (!previo.ok) return previo;
-          if (!esUuidCanonico(entrada.cajaId)) return err("CAJA_NO_ENCONTRADA");
-          const caja = await tx.cajas.obtener(empresaId, entrada.cajaId);
-          if (caja === null) return err("CAJA_NO_ENCONTRADA");
-          const alcance = await exigirAlcance(tx, contexto, caja.sucursalId);
-          if (!alcance.ok) return alcance;
-          const clave = exigirClave(entrada.claveDeIdempotencia);
-          if (!clave.ok) return clave;
-          const motivo = motivoObligatorio(entrada.motivo);
-          if (!motivo.ok) return motivo;
-          const forma = validarLineasDeDevolucion([
-            {
-              medioDePagoId: entrada.medioDePagoId,
-              cuentaDeCobroId: entrada.cuentaDeCobroId,
-              importe: entrada.importe,
-            },
-          ]);
-          if (!forma.ok) return forma;
-          const linea = forma.valor.lineas[0] as LineaDeDevolucion;
-          if (!esUuidCanonico(entrada.ingresoId)) return err("INGRESO_NO_ENCONTRADO");
-
-          const claveDelActo = claveDeLinea(clave.valor, 1);
-          const huella = huellaDeLaDevolucionDeUnIngreso({
-            ingresoId: entrada.ingresoId,
-            cajaId: entrada.cajaId,
-            linea,
-            motivo: motivo.valor,
-          });
-          const quedaPorDevolver = async () =>
-            importeAJson(
-              await tx.movimientosDeDinero.devolvibleDeOrigen(
-                empresaId,
-                ORIGEN_DEL_MOVIMIENTO_DE_DINERO,
-                entrada.ingresoId,
-              ),
-            );
-          const previa = await tx.movimientosDeDinero.porClave(empresaId, claveDelActo);
-          if (previa !== null) {
-            if (decidirPorHuella(previa.huella, huella) === "CLAVE_REUTILIZADA") {
-              return err("CLAVE_REUTILIZADA");
-            }
-            if (previa.movimientoId === null) {
-              throw new Error("invariante rota: una devolución sin su egreso");
-            }
-            return ok({
-              devolucionId: previa.id,
-              movimientoDeDineroId: previa.id,
-              movimientoId: previa.movimientoId,
-              quedaPorDevolver: await quedaPorDevolver(),
-              yaExistia: true,
-            });
-          }
-
-          // El ingreso: de otra empresa no existe (RLS y la consulta por empresa); una salida no es un ingreso; de otra sucursal no sale de esta caja (la base también lo exige).
-          const ingreso = await tx.movimientosDeDinero.obtener(empresaId, entrada.ingresoId);
-          if (ingreso === null || ingreso.sentido !== "ENTRADA")
-            return err("INGRESO_NO_ENCONTRADO");
-          if (ingreso.sucursalId !== caja.sucursalId) return err("INGRESO_DE_OTRA_SUCURSAL");
-          // T1b (DEC-CCL-013): el ingreso de una cobranza a cuenta no se devuelve por esta puerta (la cuenta del cliente seguiría mostrándolo cobrado).
-          const sinAsiento = await exigirIngresoSinAsiento(tx, contexto, ingreso.id);
-          if (!sinAsiento.ok) return sinAsiento;
-
-          // Las sesiones del ingreso y de la caja `FOR UPDATE` (en orden) y el vínculo con un comprobante cargado, ANTES de medir lo devolvible.
-          const sinVinculo = await exigirOrigenSinVinculo(tx, contexto, entrada.cajaId, {
-            tipo: ORIGEN_DEL_MOVIMIENTO_DE_DINERO,
-            id: ingreso.id,
-          });
-          if (!sinVinculo.ok) return sinVinculo;
-
-          const devolvible = await tx.movimientosDeDinero.devolvibleDeOrigen(
-            empresaId,
-            ORIGEN_DEL_MOVIMIENTO_DE_DINERO,
-            ingreso.id,
-          );
-          if (devolvible.unidades <= 0n) {
-            return err(
-              (await ingresoAnulado(tx, contexto, ingreso.id))
-                ? "INGRESO_YA_ANULADO"
-                : "SIN_COBRO_PARA_DEVOLVER",
-            );
-          }
-          const decidida = decidirDevolucion({ devolvible, lineas: [entrada] });
-          if (!decidida.ok) return decidida;
-
-          const escrita = await escribirDevolucionDeIngresoEnTx(
-            tx,
-            contexto,
-            previo.valor.persona,
-            {
-              cajaId: entrada.cajaId,
-              sucursalDeLaCaja: caja.sucursalId,
-              ingresoId: ingreso.id,
-              claveDelActo,
-              huella,
-              motivo: motivo.valor,
-              linea,
-            },
-          );
-          if (!escrita.ok) return escrita;
-          return ok({
-            devolucionId: escrita.valor.movimientoDeDineroId,
-            ...escrita.valor,
-            quedaPorDevolver: await quedaPorDevolver(),
-            yaExistia: false,
+          return devolverIngresoDeDineroEnTx(tx, contexto, previo.valor.persona, entrada, {
+            // La puerta de Caja NUNCA devuelve el ingreso de una cuenta corriente (DEC-CCL-013): fijo, no sale de la entrada.
+            desdeElLibro: false,
           });
         },
       );
-    const resultado = await repetirSiOtroGano(ejecutar, UNICAS_DE_LA_DEVOLUCION);
-    if (
-      !resultado.ok &&
-      esErrorDePersistencia(resultado.error) &&
-      resultado.error.tipo === "Check" &&
-      resultado.error.restriccion === TOPE_DE_LA_BASE
-    ) {
-      return err("DEVOLUCION_SUPERA_LO_COBRADO");
-    }
-    return traducirErrores(resultado, RESTRICCIONES_ADMITIDAS);
+    return traducirErroresDeDevolucion(await repetirSiOtroGano(ejecutar, UNICAS_DE_LA_DEVOLUCION));
   };
 }
 
