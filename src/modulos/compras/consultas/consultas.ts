@@ -52,7 +52,7 @@ export function crearConsultasDeCompras(
     ...armarConsultasDeSalidasDeUnGasto(leer, d.salidasDeCaja),
     ...armarConsultasDePagosACuenta(leer, d.libroDeProveedores),
     ...armarConsultasDeAdjuntos(leer, d),
-    ...armarConsultasDePedidosDePago(leer),
+    ...armarConsultasDePedidosDePago(leer, d.libroDeProveedores),
     ...armarConsultasDeRespuestasDePedidos(leer),
     ...armarConsultasDelRastro(leer, d),
     ...armarConsultasDelLibroIva(leer),

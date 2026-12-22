@@ -149,6 +149,10 @@ export const rutaDeLaDevolucion = (devolucionId: string): string =>
 export const direccionDeLaListaDeDevoluciones = (despues: string | null): string =>
   direccionConCursor(RUTA_DE_DEVOLUCIONES, despues);
 
+/** «Pedir el pago de facturas a Administración» de un proveedor (su id sale de la ficha). */
+export const rutaDePedirElPago = (proveedorId: string): string =>
+  `${RUTA_DE_COMPRAS}/proveedores/${encodeURIComponent(proveedorId)}/pedir-pago`;
+
 /** «Proveedores con saldo» (Compras CP-5b): lo que se le debe a cada proveedor, con el orden elegido en la dirección (`?orden=vencidas`; sin orden, por lo que se debe). */
 export const RUTA_DE_PROVEEDORES_CON_SALDO = `${RUTA_DE_COMPRAS}/proveedores-con-saldo`;
 export const direccionDeProveedoresConSaldo = (orden: "debemos" | "vencidas"): string =>
