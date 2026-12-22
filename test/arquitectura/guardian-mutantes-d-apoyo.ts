@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, realpathSync } from "node:fs";
+import { copyFileSync, mkdirSync, realpathSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { RAIZ, carpetaTemporal, escribirEn } from "./guardian-apoyo";
@@ -239,6 +239,8 @@ export function arbol(archivos: Record<string, string | null> = {}, prefijo = "m
 
 const VERIFICADOR = "arquitectura/contratos/no-debilitar.cjs";
 const UBICACION = "arquitectura/contratos/ubicacion.cjs";
+/** Las partes del verificador: viajan con él. */
+export const PARTES_DEL_VERIFICADOR = "arquitectura/contratos/no-debilitar";
 /** El detector de marcadores de la deuda y lo que carga. */
 const DETECTOR = [
   "arquitectura/deuda/marcadores.cjs",
@@ -252,7 +254,10 @@ const DETECTOR = [
  */
 export function baseConVerificador(archivos: Record<string, string | null> = {}): string {
   const raiz = arbol(archivos, "mutd-base-");
-  for (const ruta of [VERIFICADOR, UBICACION, ...DETECTOR]) {
+  const partes = readdirSync(join(RAIZ, PARTES_DEL_VERIFICADOR)).map(
+    (nombre) => `${PARTES_DEL_VERIFICADOR}/${nombre}`,
+  );
+  for (const ruta of [VERIFICADOR, ...partes, UBICACION, ...DETECTOR]) {
     mkdirSync(join(raiz, dirname(ruta)), { recursive: true });
     copyFileSync(join(RAIZ, ruta), join(raiz, ruta));
   }

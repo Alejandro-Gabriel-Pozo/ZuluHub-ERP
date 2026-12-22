@@ -302,7 +302,7 @@ describe("el repositorio real", () => {
       "src/adaptadores/postgres/errores.ts",
     ]);
     expect(lista.cargasNoEstaticas.map((p) => p.archivo)).toEqual([
-      "arquitectura/contratos/no-debilitar.cjs",
+      "arquitectura/contratos/no-debilitar/captura.cjs",
     ]);
   });
 });
