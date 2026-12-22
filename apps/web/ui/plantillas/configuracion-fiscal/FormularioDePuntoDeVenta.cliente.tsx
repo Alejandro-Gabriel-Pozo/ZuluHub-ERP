@@ -121,24 +121,20 @@ export function FormularioDePuntoDeVenta({
   const errorEn = (campo: CampoDelFormulario): string | undefined =>
     rechazo !== null && lugar === campo ? texto({}, rechazo.clave) : undefined;
 
-  const campo = (
+  /** Lo común de los campos de texto; el dato de cada uno se escribe en su campo (un literal del registro). */
+  const comun = (
     campoDelFormulario: CampoDelFormulario,
     etiqueta: Parameters<typeof texto>[1],
-    extra: Partial<Parameters<typeof Campo>[0]> = {},
-  ) => (
-    <Campo
-      etiqueta={texto({}, etiqueta)}
-      valor={valores[campoDelFormulario]}
-      alCambiar={(v) => {
-        poner(campoDelFormulario, v);
-      }}
-      autoComplete="off"
-      error={errorEn(campoDelFormulario)}
-      deshabilitado={bloqueado}
-      {...extra}
-      dato="pendiente"
-    />
-  );
+  ) => ({
+    etiqueta: texto({}, etiqueta),
+    valor: valores[campoDelFormulario],
+    alCambiar: (v: string) => {
+      poner(campoDelFormulario, v);
+    },
+    autoComplete: "off",
+    error: errorEn(campoDelFormulario),
+    deshabilitado: bloqueado,
+  });
 
   function alEnviar(evento: SyntheticEvent): void {
     evento.preventDefault();
@@ -170,10 +166,12 @@ export function FormularioDePuntoDeVenta({
           />
         ) : null}
         {rechazo !== null && lugar === null ? <ErrorDelDetalle error={rechazo} /> : null}
-        {campo("numero", "fiscal.pantalla.config_pv_campo_numero", {
-          nombre: "numero",
-          inputMode: "numeric",
-        })}
+        <Campo
+          {...comun("numero", "fiscal.pantalla.config_pv_campo_numero")}
+          nombre="numero"
+          inputMode="numeric"
+          dato="numero-de-punto-de-venta-propio"
+        />
         <Selector
           etiqueta={texto({}, "fiscal.pantalla.listado_rotulo_sucursal")}
           nombre="sucursalId"
@@ -187,25 +185,37 @@ export function FormularioDePuntoDeVenta({
             : {})}
           error={errorEn("sucursalId")}
           deshabilitado={bloqueado}
-          dato="pendiente"
+          dato="sucursal-de-punto-de-venta"
         />
         <fieldset className={estilos["domicilio"]} disabled={bloqueado}>
           <legend className={estilos["leyenda"]}>
             {texto({}, "fiscal.pantalla.config_pv_domicilio")}
           </legend>
           <div className={estilos["par"]}>
-            {campo("calle", "fiscal.pantalla.config_pv_calle", { autoComplete: "address-line1" })}
-            {campo("numeroDeCalle", "fiscal.pantalla.config_pv_numero_de_calle")}
+            <Campo
+              {...comun("calle", "fiscal.pantalla.config_pv_calle")}
+              autoComplete="address-line1"
+              dato="calle-de-domicilio"
+            />
+            <Campo
+              {...comun("numeroDeCalle", "fiscal.pantalla.config_pv_numero_de_calle")}
+              dato="numero-de-calle-de-domicilio"
+            />
           </div>
           <div className={estilos["parParejo"]}>
-            {campo("piso", "fiscal.pantalla.config_pv_piso")}
-            {campo("departamento", "fiscal.pantalla.config_pv_departamento")}
+            <Campo {...comun("piso", "fiscal.pantalla.config_pv_piso")} dato="piso-de-domicilio" />
+            <Campo
+              {...comun("departamento", "fiscal.pantalla.config_pv_departamento")}
+              dato="departamento-de-domicilio"
+            />
           </div>
-          {campo("localidad", "fiscal.pantalla.config_pv_localidad", {
-            autoComplete: "address-level2",
-          })}
+          <Campo
+            {...comun("localidad", "fiscal.pantalla.config_pv_localidad")}
+            autoComplete="address-level2"
+            dato="localidad-de-domicilio"
+          />
           <Selector
-            dato="pendiente"
+            dato="provincia-de-domicilio"
             etiqueta={texto({}, "fiscal.pantalla.config_pv_provincia")}
             nombre="provincia"
             valor={valores.provincia}
@@ -218,9 +228,11 @@ export function FormularioDePuntoDeVenta({
             error={errorEn("provincia")}
             deshabilitado={bloqueado}
           />
-          {campo("codigoPostal", "fiscal.pantalla.config_pv_codigo_postal", {
-            autoComplete: "postal-code",
-          })}
+          <Campo
+            {...comun("codigoPostal", "fiscal.pantalla.config_pv_codigo_postal")}
+            autoComplete="postal-code"
+            dato="codigo-postal-de-domicilio"
+          />
         </fieldset>
         <div className={estilos["botones"]}>
           <Boton
