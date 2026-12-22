@@ -4,6 +4,7 @@ import { crearCajaParaCuentaCorriente } from "../../src/composicion/caja-para-cu
 import { crearCobranzaACuenta } from "../../src/composicion/cobranza-a-cuenta";
 import {
   cobrarAlClienteEnTx,
+  type DestinoDelCobro,
   type TxDeCobranzaACuenta,
 } from "../../src/modulos/cuenta_corriente/publico";
 import { registrarAsientoEnTx } from "../../src/modulos/saldos_de_partes/publico";
@@ -535,6 +536,8 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
       contexto: ContextoOperativo;
       reglas: ReglasDeEmpresa;
       despues: () => void;
+      destino: DestinoDelCobro;
+      clave: string;
     }> = {},
   ) => {
     const contexto = o.contexto ?? e.gerente;
@@ -551,8 +554,9 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
         tx,
         contexto,
         contexto.personaId,
+        o.destino ?? "A_DEUDA",
         {
-          claveDeIdempotencia: nuevaClave(),
+          claveDeIdempotencia: o.clave ?? nuevaClave(),
           clienteId,
           cajaId: caja.cajaId,
           cobros: [
@@ -617,6 +621,102 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
       ok: false,
       error: "CLIENTE_NO_ENCONTRADO",
     });
+    expect(await foto(e)).toBe(antes);
+  });
+
+  const seniar = (clienteId: string, monto: string, clave = nuevaClave()) =>
+    enMiTransaccion(clienteId, monto, { destino: "SENA", clave });
+  const senas = () =>
+    m.contar(
+      "select count(*) as n from auditoria_empresa where empresa_id = $1 and accion = 'SENA_REGISTRADA'",
+      [e.empresa],
+    );
+
+  it("SEÑA: un solo asiento SENA por el total, con su ingreso y su constancia; la deuda no se toca", async () => {
+    const c = await cliente();
+    const cargo = await deuda(c);
+    const antes = await senas();
+    const r = valorDe(await seniar(c, "400.00"));
+    expect(r).toMatchObject({
+      total: pesos("400.00"),
+      imputado: pesos("0.00"),
+      imputaciones: [],
+      aFavor: pesos("0.00"),
+      yaExistia: false,
+    });
+    expect(await asientosDe(c)).toEqual([
+      { clase: "SENA", importe: "-400.00", naturaleza: "ORIGINAL" },
+    ]);
+    expect(await pendiente(cargo)).toBe("1000.00");
+    expect(await senas()).toBe(antes + 1);
+  });
+
+  it("SEÑA, IDEMPOTENCIA Y CONCURRENCIA: la misma seña dos veces a la vez deja una; dos señas distintas a la vez dejan dos; la clave no cambia de destino", async () => {
+    const c = await cliente();
+    await enMiTransaccion(c, "1.00"); // la caja abierta del escenario, antes de las carreras
+    const c2 = await cliente();
+    // Como quien llama de verdad: ante el choque de la clave, se vuelve a correr una vez.
+    const conReintento = async (clave: string) => {
+      const primera = await seniar(c2, "250.00", clave);
+      return primera.ok ? primera : seniar(c2, "250.00", clave);
+    };
+    const clave = nuevaClave();
+    const [x, y] = await Promise.all([conReintento(clave), conReintento(clave)]);
+    expect(x.ok && y.ok, JSON.stringify({ x, y })).toBe(true);
+    expect([valorDe(x).yaExistia, valorDe(y).yaExistia].sort()).toEqual([false, true]);
+    expect(await asientosDe(c2)).toHaveLength(1);
+
+    const [a, b] = await Promise.all([seniar(c2, "100.00"), seniar(c2, "100.00")]);
+    expect(a.ok && b.ok, JSON.stringify({ a, b })).toBe(true);
+    expect(await asientosDe(c2)).toHaveLength(3);
+    expect(await saldo(c2)).toBe("-450.00");
+
+    const quieto = await foto(e);
+    expect(await enMiTransaccion(c2, "250.00", { clave })).toEqual({
+      ok: false,
+      error: "CLAVE_REUTILIZADA",
+    });
+    const claveDeCobro = nuevaClave();
+    valorDe(await enMiTransaccion(c2, "30.00", { clave: claveDeCobro }));
+    const conCobro = await foto(e);
+    expect(await seniar(c2, "30.00", claveDeCobro)).toEqual({
+      ok: false,
+      error: "CLAVE_REUTILIZADA",
+    });
+    expect(await foto(e)).toBe(conCobro);
+    expect(conCobro).not.toBe(quieto);
+  });
+
+  it("SEÑA: ni la anulación de cobranzas ni la caja la anulan, y no se escribe nada", async () => {
+    const c = await cliente();
+    const r = valorDe(await seniar(c, "200.00"));
+    const antes = await foto(e);
+    expect(
+      await casos.anularCobranzaACuenta(e.gerente, {
+        claveDeIdempotencia: nuevaClave(),
+        ingresoId: r.ingresoId,
+        motivo: "Se cargó por error",
+      }),
+    ).toEqual({ ok: false, error: "COBRANZA_NO_ENCONTRADA" });
+    expect(
+      await m.caja.anularIngresoDeDinero(e.gerente, {
+        claveDeIdempotencia: nuevaClave(),
+        movimientoDeDineroId: r.ingresoId,
+        motivo: "Se cargó por error",
+      }),
+    ).toEqual({ ok: false, error: "INGRESO_DE_CUENTA_CORRIENTE" });
+    const caja = cajas.get(e.empresa);
+    expect(
+      await m.caja.devolverIngresoDeDinero(e.gerente, {
+        claveDeIdempotencia: nuevaClave(),
+        cajaId: caja?.cajaId as string,
+        ingresoId: r.ingresoId,
+        medioDePagoId: caja?.medios.EFECTIVO as string,
+        cuentaDeCobroId: null,
+        importe: pesos("100.00"),
+        motivo: "Se cargó por error",
+      }),
+    ).toEqual({ ok: false, error: "INGRESO_DE_CUENTA_CORRIENTE" });
     expect(await foto(e)).toBe(antes);
   });
 });

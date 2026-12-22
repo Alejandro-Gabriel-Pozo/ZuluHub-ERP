@@ -8,6 +8,7 @@ import { caraDeCarta, logoDeCarta, modeloDeCarta, portadaDeCarta } from "./filas
 import { FORMA_DE_UUID } from "./filas";
 import type { CatalogoDb } from "./esquema";
 import { leerLasFamiliasDeLaCarta } from "./lector-publico-de-familias";
+import { leerLosConjuntosDeLaCarta } from "./lector-de-conjuntos-de-la-carta";
 import { leerProductosParaLaCarta } from "./productos-para-la-carta";
 
 /** Las tres tablas que la carta pública mira y no son del catálogo (0044: columnas exactas). */
@@ -186,9 +187,16 @@ export function crearLecturaPublicaDeCartas(db: {
         .orderBy(sql`lower(nombre)`)
         .orderBy("id")
         .execute();
-      const productosFilas = await k
+      const todasLasFilas = await k
         .selectFrom("producto")
-        .select(["id", "nombre", "descripcion_en_carta", "seccion_de_carta_id", "activo"])
+        .select([
+          "id",
+          "nombre",
+          "descripcion_en_carta",
+          "seccion_de_carta_id",
+          "activo",
+          "clase_de_uso",
+        ])
         .select([
           "foto_proveedor",
           "foto_cuenta",
@@ -201,6 +209,9 @@ export function crearLecturaPublicaDeCartas(db: {
         .orderBy("nombre_clave")
         .orderBy("id")
         .execute();
+      // Las promociones (clase CONJUNTO, 0212) se leen aparte, por lote; los productos de siempre, como siempre.
+      const productosFilas = todasLasFilas.filter((p) => p.clase_de_uso !== "CONJUNTO");
+      const filasDePromociones = todasLasFilas.filter((p) => p.clase_de_uso === "CONJUNTO");
       const familias = await leerLasFamiliasDeLaCarta(k, empresa, productosFilas);
       const disponibilidad = (
         await k
@@ -238,7 +249,7 @@ export function crearLecturaPublicaDeCartas(db: {
         (p): p is (typeof visibles)[number] & { seccion_de_carta_id: string } =>
           p.seccion_de_carta_id !== null,
       );
-      const productos: ProductoLeido[] = (
+      const platos: ProductoLeido[] = (
         await leerProductosParaLaCarta(k, {
           empresa,
           sucursal: cartaFila.sucursal_id,
@@ -250,6 +261,15 @@ export function crearLecturaPublicaDeCartas(db: {
         seccionId: fila.seccion_de_carta_id,
         lugarEnLaCarta: lugares.get(fila.id) ?? null,
       }));
+      // Las promociones prendidas en esta carta cuyos platos están todos a la vista (E8-T10, PR-E3): se suman como un plato más.
+      const promociones = await leerLosConjuntosDeLaCarta(k, {
+        empresa,
+        sucursal: cartaFila.sucursal_id,
+        ahora,
+        filas: filasDePromociones,
+        visibles: conSeccion.map((p) => ({ productoId: p.id, seccionId: p.seccion_de_carta_id })),
+      });
+      const productos: ProductoLeido[] = [...platos, ...promociones];
       return {
         carta: {
           id: cartaFila.id,

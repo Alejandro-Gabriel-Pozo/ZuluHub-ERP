@@ -167,6 +167,7 @@ export {
   type DependenciasDeCobrarAlCliente,
   type ErrorAlCobrarAlClienteEnTx,
 } from "./casos-de-uso/cobrar-al-cliente-en-tx";
+export type { DestinoDelCobro } from "./dominio/cobranza-a-cuenta";
 export type {
   EntradaDeAnularCobranzaACuenta,
   SalidaDeAnularCobranzaACuenta,

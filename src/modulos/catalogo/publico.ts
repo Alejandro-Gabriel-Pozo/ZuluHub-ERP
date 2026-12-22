@@ -13,6 +13,7 @@ export type {
   PlatoDeLaPromocion,
   PromocionDeLaLista,
   PromocionParaVer,
+  SaleEnLaCartaDeUnaPromocion,
 } from "./consultas/consultas-de-promociones";
 export type { PresentacionesDelProducto } from "./consultas/consultas-de-presentaciones";
 export type {
@@ -292,6 +293,10 @@ export {
   crearRepositorioDeCodigos,
   type RepositorioDeCodigos,
 } from "./persistencia/repositorio-de-codigos";
+export {
+  crearRepositorioDeConjuntoEnLaCarta,
+  type RepositorioDeConjuntoEnLaCarta,
+} from "./persistencia/repositorio-de-conjunto-en-la-carta";
 export {
   crearRepositorioDeDisponibilidad,
   type FijarDisponibilidad,

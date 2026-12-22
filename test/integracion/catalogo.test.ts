@@ -127,6 +127,7 @@ const TABLAS_DE_NEGOCIO = [
   // La carta pública y el botón «Ocultar» (0043_carta_publica)
   "carta_publica",
   "disponibilidad_de_producto",
+  "conjunto_en_la_carta", // 0212 (el interruptor «Sale en la carta» de una promoción)
   // La identidad de la carta: el color de la empresa para sus cartas (0077_identidad_de_la_carta)
   "identidad_de_carta_empresa",
   // Las cuentas del proveedor de imágenes que cada empresa declara (0102_cuentas_de_imagen_declaradas)
@@ -749,6 +750,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "medio_de_reintegro:SELECT", // 0136
           "carta_publica:SELECT", // 0043
           "disponibilidad_de_producto:SELECT", // 0043
+          "conjunto_en_la_carta:SELECT", // 0212
           "identidad_de_carta_empresa:SELECT", // 0077
           "cuenta_de_imagen_declarada:SELECT", // 0102
           ...["portal_de_empresa", "portal_tarjeta", "portal_zona"].map(
@@ -1271,6 +1273,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["actualizado_en", "actualizado_por", "fuera_de_carta", "oculto"].map(
             (c) => `pedernal_app:disponibilidad_de_producto.${c}`,
           ), // 0043 y 0174
+          ...["actualizado_en", "actualizado_por", "sale", "seccion_de_carta_id"].map(
+            (c) => `pedernal_app:conjunto_en_la_carta.${c}`,
+          ), // 0212
           ...[
             "activa",
             "agrupar_en_carta",
@@ -1815,6 +1820,15 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "producto_id",
           "sucursal_id",
         ].map((c) => `disponibilidad_de_producto.${c}`),
+        ...[
+          "actualizado_en",
+          "actualizado_por",
+          "empresa_id",
+          "producto_id",
+          "sale",
+          "seccion_de_carta_id",
+          "sucursal_id",
+        ].map((c) => `conjunto_en_la_carta.${c}`), // 0212
         ...[
           "aplicada_en",
           "aplicada_por",
