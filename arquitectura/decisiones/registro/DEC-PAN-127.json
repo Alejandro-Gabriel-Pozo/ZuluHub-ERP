@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "DATOS",
   "estado": "CONFIRMADA",
-  "decision": "Aceptado el inventario de datos de campos ya existentes de la consola (filtros, submarca, alta, plan y segundo factor) con fuente escrita. Queda afuera «Guardé los códigos».",
-  "que_cambia": "Solo se registra cada dato de un campo existente; no cambia qué se pide, su formato, el dinero, los permisos ni ningún texto. Si el código hiciera algo distinto de la fuente, se frena ese dato.",
-  "donde": "Padre por delegación (fila 174), 22/12/2026, sobre el inventario del agente con fuentes de plataforma-catalogo-de-errores-y-consultas.md, h5-plataforma.md y h5-p8-autenticacion-de-plataforma.md (Pedernal-docs)"
+  "decision": "Aceptados 11 datos de campos ya existentes de la consola, con fuente escrita: 4 filtros de empresas y 7 de la submarca (nombre visible, color y aspecto).",
+  "que_cambia": "Solo se registran: filtro-de-{estado,submarca,plan}-de-empresas, busqueda-de-empresas, nombre-visible-de-submarca, color-de-submarca y {estilo,superficie,esquinas,titulos,ingreso}-de-submarca. No cambia formato, permisos ni textos.",
+  "donde": "Padre por delegación (fila 174), 22/12/2026; fuentes en plataforma-catalogo-de-errores-y-consultas.md (Pedernal-docs), §6 listarEmpresas y §1.2 guardarBorradorDeMarca"
 }
