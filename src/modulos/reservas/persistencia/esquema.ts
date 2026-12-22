@@ -235,6 +235,7 @@ export type ReservasDb = {
     estado: Generated<string>;
     anulado_por_pacto_id: string | null;
     motivo_de_anulacion: string | null;
+    no_dormida_por_pacto_id: string | null;
     liquidacion_id: Generated<string | null>;
     creado_en: Generated<Date>;
   };

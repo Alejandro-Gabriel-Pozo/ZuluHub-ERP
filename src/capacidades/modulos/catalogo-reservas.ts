@@ -53,5 +53,6 @@ export const MODULO_DE_RESERVAS = {
     // Precio pactado por noche (T3): pactar y ajustar (incluido quitar un renglón) amplían o cambian lo acordado.
     "estadias.pactar_precio": { capacidad: null, efecto: "CREA_AMPLIA" },
     "estadias.ajustar_precio": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "estadias.dar_cortesia": { capacidad: null, efecto: "CREA_AMPLIA" },
   },
 } as const;

@@ -229,6 +229,8 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   renglon_estadia_fkey: "ESTADIA_NO_ENCONTRADA",
   renglon_pacto_fkey: "NO_TRADUCIDA",
   renglon_anulado_por_fkey: "NO_TRADUCIDA",
+  renglon_no_dormida_fkey: "NO_TRADUCIDA",
+  renglon_cortesia_solo_en_cero_ck: "MOTIVO_INVALIDO",
   renglon_producto_fkey: "PRODUCTO_NO_VENDIBLE",
   renglon_tarifa_fkey: "TARIFA_NO_ENCONTRADA",
   renglon_valor_fkey: "NO_TRADUCIDA",

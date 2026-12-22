@@ -4,15 +4,18 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { estaAbierta } from "../dominio/estadias";
-import { esCero, nochesSinPrecio } from "../dominio/precio-pactado";
+import { esCero, nochesSinPrecio, sumaMenorQue } from "../dominio/precio-pactado";
+import type { Estadia } from "../persistencia/repositorio-de-estadias";
+import type { Renglon } from "../persistencia/repositorio-de-precio";
 import { ES_UUID, prepararCaso } from "./comun";
-import type { DependenciasDeReservas } from "./contrato";
+import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { DE_LA_BASE, prepararSobreRenglones } from "./precio";
 import {
   constanciaDePrecio,
   exigirElPermiso,
   precioActual,
+  renglonesDeLaTarifa,
   type SalidaDePrecio,
 } from "./precio-en-tx";
 import { traducirErrores } from "./traducir";
@@ -24,11 +27,52 @@ export type EntradaDeCopiarPrecioPactado = Readonly<{
   estadiaId: string;
   /** La noche cuyo precio se copia a las noches sin precio. */
   noche: string;
+  /** La tarifa vigente contra la que se compara un precio que no salió de la tarifa; sin ella, copiarlo exige el permiso de ajustar. */
+  tarifaId?: string | undefined;
 }>;
 
 /**
- * Agregar las noches sin precio al precio YA PACTADO de otra noche de la estadía (guard `estadias.pactar_precio`; D2 del dueño). Si lo que se copia no salió de la tarifa (a mano, una
- * cortesía o una copia), además exige `estadias.ajustar_precio`. Una noche en cero no se copia. Misma repetición y concurrencia que pactar.
+ * El precio de la reserva se copia sin más si salió de la tarifa. Si no (a mano, promoción o una copia), recepción puede solo cuando en cada noche agregada no es MENOR que la tarifa vigente
+ * (dueño, 22/12/2026); menor, o sin tarifa con qué comparar, exige `estadias.ajustar_precio`.
+ */
+async function autorizarElPrecioDeLaReserva(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  dependencias: DependenciasDeReservas,
+  dato: Readonly<{
+    estadia: Estadia;
+    origen: readonly Renglon[];
+    libres: readonly FechaCivil[];
+    tarifaId: string | undefined;
+  }>,
+): Promise<R<null>> {
+  if (dato.origen.every((r) => r.origen === "TARIFA")) return ok(null);
+  if (dato.tarifaId !== undefined) {
+    const tarifa = await renglonesDeLaTarifa(
+      tx,
+      contexto,
+      dependencias.reglas,
+      dato.estadia,
+      dato.tarifaId,
+      new Set(dato.libres),
+    );
+    if (!tarifa.ok && tarifa.error !== "SIN_VALOR") return tarifa;
+    if (tarifa.ok) {
+      const importes = dato.origen.map((r) => r.importe);
+      const alcanza = dato.libres.every((noche) => {
+        const deLaNoche = tarifa.valor.filter((r) => r.noche === noche).map((r) => r.importe);
+        return deLaNoche.length > 0 && !sumaMenorQue(importes, deLaNoche);
+      });
+      if (alcanza) return ok(null);
+    }
+  }
+  const puede = await exigirElPermiso(tx, contexto, dependencias.reglas, "estadias.ajustar_precio");
+  return puede.ok ? ok(null) : puede;
+}
+
+/**
+ * Agregar las noches sin precio al precio YA PACTADO de otra noche de la estadía (guard `estadias.pactar_precio`; D2 del dueño), con la regla de `autorizarElPrecioDeLaReserva`. La otra opción
+ * de recepción es pactar a la tarifa vigente (`pactarPrecio`). Una noche en cero no se copia. Misma repetición y concurrencia que pactar.
  */
 export function armarCopiarPrecioPactado(dependencias: DependenciasDeReservas) {
   return async function copiarPrecioPactado(
@@ -39,7 +83,15 @@ export function armarCopiarPrecioPactado(dependencias: DependenciasDeReservas) {
       return err("IDENTIFICADOR_INVALIDO");
     }
     if (typeof entrada.noche !== "string") return err("FECHA_INVALIDA");
-    const huella = huellaDeComando("COPIAR", [entrada.estadiaId, entrada.noche], []);
+    const { tarifaId } = entrada;
+    if (tarifaId !== undefined && (typeof tarifaId !== "string" || !ES_UUID.test(tarifaId))) {
+      return err("IDENTIFICADOR_INVALIDO");
+    }
+    const huella = huellaDeComando(
+      "COPIAR",
+      [entrada.estadiaId, entrada.noche, tarifaId?.toLowerCase() ?? null],
+      [],
+    );
     return traducirErrores(
       await dependencias.transacciones.ejecutar(
         { contexto },
@@ -67,21 +119,19 @@ export function armarCopiarPrecioPactado(dependencias: DependenciasDeReservas) {
           if (origen.length === 0 || origen.some((r) => esCero(r.importe))) {
             return err("NOCHE_SIN_PRECIO_DE_ORIGEN");
           }
-          if (origen.some((r) => r.origen !== "TARIFA")) {
-            const puede = await exigirElPermiso(
-              tx,
-              contexto,
-              dependencias.reglas,
-              "estadias.ajustar_precio",
-            );
-            if (!puede.ok) return puede;
-          }
           const libres = nochesSinPrecio(
             estadia.entrada as FechaCivil,
             estadia.salida as FechaCivil,
             vigentes.map((r) => r.noche),
           );
           if (libres.length === 0) return err("SIN_NOCHES_SIN_PRECIO");
+          const puede = await autorizarElPrecioDeLaReserva(tx, contexto, dependencias, {
+            estadia,
+            origen,
+            libres,
+            tarifaId: tarifaId?.toLowerCase(),
+          });
+          if (!puede.ok) return puede;
           const totalAntes = await tx.renglonesPactados.total(contexto.empresaId, estadia.id);
           const pactoId = await tx.renglonesPactados.insertarPacto(contexto.empresaId, {
             id: entrada.id,
@@ -110,6 +160,7 @@ export function armarCopiarPrecioPactado(dependencias: DependenciasDeReservas) {
                 valorId: null,
                 origenDelPrecio: null,
                 motivoDeCortesia: null,
+                noDormidaPorPactoId: null,
               })),
             ),
           );

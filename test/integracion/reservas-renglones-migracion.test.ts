@@ -127,7 +127,12 @@ describe.skipIf(base === null)("migración de renglones pactados (SQL directo)",
   });
 
   it.each([
-    ["importe negativo", { importe: "-1", motivo_de_cortesia: "Prueba" }, "renglon_importe_ck"],
+    ["importe negativo", { importe: "-1" }, "renglon_importe_ck"],
+    [
+      "motivo de cortesía con importe",
+      { motivo_de_cortesia: "Prueba" },
+      "renglon_cortesia_solo_en_cero_ck",
+    ],
     ["cantidad cero", { cantidad: 0 }, "renglon_cantidad_ck"],
     ["clave desconocida", { clave_de_ocupacion: "BEBE" }, "renglon_clave_ck"],
     ["gratis sin motivo", { importe: "0" }, "renglon_gratis_con_motivo_ck"],
@@ -149,6 +154,7 @@ describe.skipIf(base === null)("migración de renglones pactados (SQL directo)",
       acepta(
         await insertarRenglon(s, e, p, {
           noche: "2026-12-21",
+          importe: "0",
           motivo_de_cortesia: "a".repeat(largo),
         }),
       );
@@ -156,6 +162,7 @@ describe.skipIf(base === null)("migración de renglones pactados (SQL directo)",
         fallo(
           await insertarRenglon(s, e, p, {
             noche: "2026-12-22",
+            importe: "0",
             motivo_de_cortesia: "a".repeat(largo + 1),
           }),
         ),
@@ -219,6 +226,35 @@ describe.skipIf(base === null)("migración de renglones pactados (SQL directo)",
         ),
       );
       expect(fallo(await alConfirmar(s))).toMatch(/^(renglon|estadia)_precio_coherente$/);
+    });
+  });
+
+  it("la marca de «no dormida» solo vale desde la salida y con el huésped llegado, y se pone una vez", async () => {
+    const marcar = (s: SesionDePrueba, renglonId: string, pactoId: string) =>
+      s.intentar("update renglon_pactado set no_dormida_por_pacto_id = $2 where id = $1", [
+        renglonId,
+        pactoId,
+      ]);
+    // Reservada (no llegó): ninguna noche puede estar marcada.
+    await enUnaEstadia(async (s, e, p) => {
+      const r = idDe(await insertarRenglon(s, e, p));
+      acepta(await marcar(s, r, p));
+      expect(fallo(await alConfirmar(s))).toMatch(/^(renglon|estadia)_precio_coherente$/);
+    });
+    // Ya marcada: no se marca de nuevo ni se desmarca.
+    await enUnaEstadia(async (s, e, p) => {
+      const r = idDe(await insertarRenglon(s, e, p));
+      acepta(await marcar(s, r, p));
+      const otroPacto = idDe(await insertarPacto(s, e));
+      expect(fallo(await marcar(s, r, otroPacto))).toBe("renglon_inmutable");
+      expect(
+        fallo(
+          await s.intentar(
+            "update renglon_pactado set no_dormida_por_pacto_id = null where id = $1",
+            [r],
+          ),
+        ),
+      ).toBe("renglon_inmutable");
     });
   });
 

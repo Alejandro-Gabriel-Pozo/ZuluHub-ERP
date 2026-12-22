@@ -25,4 +25,9 @@ export const TEXTOS_DE_ACCIONES_DE_ESTADIAS = {
     undefined,
     FUENTE_DE_PRECIO,
   ),
+  "roles.accion.estadias.dar_cortesia": nombreDeAccionDeRol(
+    "Dar una noche de cortesía",
+    undefined,
+    FUENTE_DE_PRECIO,
+  ),
 } as const;

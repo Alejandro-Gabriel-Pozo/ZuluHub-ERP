@@ -18,6 +18,7 @@ const COLUMNAS = [
   "valor_id",
   "origen_del_precio",
   "motivo_de_cortesia",
+  "no_dormida_por_pacto_id",
 ] as const;
 
 type Fila = {
@@ -32,6 +33,7 @@ type Fila = {
   valor_id: string | null;
   origen_del_precio: string | null;
   motivo_de_cortesia: string | null;
+  no_dormida_por_pacto_id: string | null;
 };
 
 const aRenglon = (f: Fila): Renglon => ({
@@ -47,6 +49,7 @@ const aRenglon = (f: Fila): Renglon => ({
   valorId: f.valor_id,
   origenDelPrecio: f.origen_del_precio,
   motivoDeCortesia: f.motivo_de_cortesia,
+  noDormidaPorPactoId: f.no_dormida_por_pacto_id,
 });
 
 export function crearRepositorioDePrecio(db: Kysely<ReservasDb>): RepositorioDePrecio {
@@ -107,6 +110,7 @@ export function crearRepositorioDePrecio(db: Kysely<ReservasDb>): RepositorioDeP
             valor_id: r.valorId,
             origen_del_precio: r.origenDelPrecio,
             motivo_de_cortesia: r.motivoDeCortesia,
+            no_dormida_por_pacto_id: r.noDormidaPorPactoId,
           })),
         )
         .returning(COLUMNAS)
@@ -154,6 +158,68 @@ export function crearRepositorioDePrecio(db: Kysely<ReservasDb>): RepositorioDeP
         .returning("id")
         .execute();
       return filas.length;
+    },
+    async marcarNoDormidas(empresa, estadiaId, renglonIds, pactoId) {
+      if (renglonIds.length === 0) return 0;
+      const filas = await db
+        .updateTable("renglon_pactado")
+        .set({ no_dormida_por_pacto_id: pactoId })
+        .where("empresa_id", "=", empresa)
+        .where("estadia_id", "=", estadiaId)
+        .where("id", "in", [...renglonIds])
+        .where("estado", "=", "VIGENTE")
+        .where("no_dormida_por_pacto_id", "is", null)
+        .returning("id")
+        .execute();
+      return filas.length;
+    },
+    async cortesias(empresa, sucursales, desde, hasta) {
+      if (sucursales !== null && sucursales.length === 0) return [];
+      const jornada = sql<string>`fecha_de_negocio(p.hecho_en, e.zona_horaria, s.hora_de_corte)`;
+      let consulta = db
+        .withTables<{
+          empresa: { id: string; zona_horaria: string };
+          sucursal: { id: string; empresa_id: string; hora_de_corte: string };
+        }>()
+        .selectFrom("renglon_pactado as r")
+        .innerJoin("pacto_de_precio as p", (join) =>
+          join.onRef("p.id", "=", "r.pacto_id").onRef("p.empresa_id", "=", "r.empresa_id"),
+        )
+        .innerJoin("empresa as e", "e.id", "r.empresa_id")
+        .innerJoin("sucursal as s", (join) =>
+          join.onRef("s.id", "=", "r.sucursal_id").onRef("s.empresa_id", "=", "r.empresa_id"),
+        )
+        .select([
+          sql<string>`${jornada}::text`.as("dia"),
+          "p.hecho_por as persona_id",
+          "r.sucursal_id as sucursal_id",
+          "r.estadia_id as estadia_id",
+          sql<string>`r.noche::text`.as("noche"),
+          "r.motivo_de_cortesia as motivo",
+          "r.estado as estado",
+        ])
+        .where("r.empresa_id", "=", empresa)
+        .where("r.motivo_de_cortesia", "is not", null)
+        // Las copias que hace un cambio de la estadía conservan el motivo: la cortesía es de quien la dio, no de quien reprogramó.
+        .where("p.tipo", "in", ["PACTAR", "AJUSTAR"])
+        .where(jornada, ">=", sql<string>`${desde}::date`)
+        .where(jornada, "<=", sql<string>`${hasta}::date`);
+      if (sucursales !== null) consulta = consulta.where("r.sucursal_id", "in", sucursales);
+      const filas = await consulta
+        .orderBy("dia")
+        .orderBy("p.hecho_por")
+        .orderBy("r.noche")
+        .orderBy("r.id")
+        .execute();
+      return filas.map((f) => ({
+        dia: f.dia,
+        personaId: f.persona_id,
+        sucursalId: f.sucursal_id,
+        estadiaId: f.estadia_id,
+        noche: f.noche,
+        motivo: f.motivo as string,
+        vigente: f.estado === "VIGENTE",
+      }));
     },
     async total(empresa, estadiaId) {
       if (!ES_UUID.test(estadiaId)) return null;

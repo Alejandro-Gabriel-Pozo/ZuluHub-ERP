@@ -1,4 +1,9 @@
-import { importeATexto, importeDesdeTexto } from "../../../primitivas/dinero/importe";
+import {
+  importeATexto,
+  importeCero,
+  importeDesdeTexto,
+  sumar,
+} from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
@@ -31,27 +36,36 @@ export function renglonesFueraDeLasNoches<T extends Readonly<{ noche: string }>>
   return renglones.filter((r) => r.noche < entrada || r.noche >= salida);
 }
 
-export type NocheConImporte = Readonly<{ noche: FechaCivil; importe: string }>;
+export type NocheConImporte = Readonly<{
+  noche: FechaCivil;
+  importe: string;
+  motivoDeCortesia: string | null;
+}>;
 
 /**
  * El total escrito a mano repartido entre las noches sin precio: partes iguales y el resto de centavos en la última (D-30: 100,00 en 3 noches = 33,33 + 33,33 + 33,34). Si alguna noche queda en
- * cero (una cortesía, o un total menor que la cantidad de noches en centavos) exige motivo: ninguna noche es gratis sin explicación.
+ * cero es una CORTESÍA y exige motivo; el motivo queda solo en esas noches. Un motivo sin ninguna noche en cero se rechaza (un descuento no es una cortesía).
  */
 export function repartirElTotal(
   total: unknown,
   noches: readonly FechaCivil[],
-  conMotivo: boolean,
-): Resultado<readonly NocheConImporte[], "IMPORTE_INVALIDO" | "CORTESIA_SIN_MOTIVO"> {
+  motivoDeCortesia: string | null,
+): Resultado<
+  readonly NocheConImporte[],
+  "IMPORTE_INVALIDO" | "CORTESIA_SIN_MOTIVO" | "MOTIVO_INVALIDO"
+> {
   const canonico = importePactadoDeLaEstadia(total);
   if (!canonico.ok || canonico.valor === null) return err("IMPORTE_INVALIDO");
   const partes = repartirEnNoches(importeDesdeTexto(ARS, canonico.valor), noches.length);
   // Sin noches o con un total negativo: la forma del importe ya descartó el signo y quien llama no reparte sobre cero noches.
   if (!partes.ok) return err("IMPORTE_INVALIDO");
-  const reparto = noches.map((noche, i) => ({
-    noche,
-    importe: importeATexto(partes.valor[i] as (typeof partes.valor)[number]),
-  }));
-  if (!conMotivo && reparto.some((r) => esCero(r.importe))) return err("CORTESIA_SIN_MOTIVO");
+  const reparto = noches.map((noche, i) => {
+    const importe = importeATexto(partes.valor[i] as (typeof partes.valor)[number]);
+    return { noche, importe, motivoDeCortesia: esCero(importe) ? motivoDeCortesia : null };
+  });
+  const hayGratis = reparto.some((r) => esCero(r.importe));
+  if (hayGratis && motivoDeCortesia === null) return err("CORTESIA_SIN_MOTIVO");
+  if (!hayGratis && motivoDeCortesia !== null) return err("MOTIVO_INVALIDO");
   return ok(reparto);
 }
 
@@ -60,13 +74,22 @@ export function esCero(importe: string): boolean {
   return importeDesdeTexto(ARS, importe).unidades === 0n;
 }
 
-/** El importe de UN renglón escrito a mano: obligatorio, en su forma canónica de dos decimales; en cero exige motivo. */
+/** El importe de UN renglón escrito a mano: obligatorio, en su forma canónica de dos decimales; en cero (cortesía) exige motivo y con importe no lo admite. */
 export function importeDeRenglon(
   valor: unknown,
-  conMotivo: boolean,
-): Resultado<string, "IMPORTE_INVALIDO" | "CORTESIA_SIN_MOTIVO"> {
+  motivoDeCortesia: string | null,
+): Resultado<string, "IMPORTE_INVALIDO" | "CORTESIA_SIN_MOTIVO" | "MOTIVO_INVALIDO"> {
   const canonico = importePactadoDeLaEstadia(valor);
   if (!canonico.ok || canonico.valor === null) return err("IMPORTE_INVALIDO");
-  if (!conMotivo && esCero(canonico.valor)) return err("CORTESIA_SIN_MOTIVO");
+  const gratis = esCero(canonico.valor);
+  if (gratis && motivoDeCortesia === null) return err("CORTESIA_SIN_MOTIVO");
+  if (!gratis && motivoDeCortesia !== null) return err("MOTIVO_INVALIDO");
   return ok(canonico.valor);
+}
+
+/** ¿La suma de unos importes es MENOR que la de otros? (el precio de una noche contra el de la tarifa). */
+export function sumaMenorQue(importes: readonly string[], referencia: readonly string[]): boolean {
+  const total = (lista: readonly string[]) =>
+    lista.reduce((a, i) => sumar(a, importeDesdeTexto(ARS, i)), importeCero(ARS)).unidades;
+  return total(importes) < total(referencia);
 }

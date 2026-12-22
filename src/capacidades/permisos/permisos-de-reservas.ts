@@ -47,6 +47,8 @@ export const PERMISOS_DE_RESERVAS = {
   // Precio pactado (T3; SUPUESTO (DEC-RES-058), pendiente del dueño): recepción pacta solo al precio de la tarifa; escribir, ajustar, quitar o regalar es de gerente y administrador, delegable.
   "estadias.pactar_precio": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "estadias.ajustar_precio": ["GERENTE", "ADMINISTRADOR"],
+  // La noche sin cargo es una cortesía con permiso propio (dueño, 22/12/2026, DEC-RES-058); quién lo tiene de fábrica: SUPUESTO (DEC-RES-065), delegable.
+  "estadias.dar_cortesia": ["GERENTE", "ADMINISTRADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["reservas"]["acciones"],
   readonly RolDeEmpresa[]

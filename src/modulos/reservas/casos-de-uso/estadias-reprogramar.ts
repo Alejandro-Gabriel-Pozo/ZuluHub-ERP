@@ -9,7 +9,7 @@ import type { ErrorDeReservas } from "./errores";
 import { estadiaBloqueada, resumenParaLaConstancia } from "./estadias";
 import type { SalidaDeUnCambioDeEstado } from "./estadias-ciclo";
 import { habitacionBloqueada } from "./habitaciones";
-import { anularPorCambio } from "./precio-en-tx";
+import { anularPorCambio, marcarLasNoDormidas, volverADormir } from "./precio-por-cambio";
 import { traducirErrores } from "./traducir";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
@@ -121,14 +121,14 @@ export function armarReprogramarEstadia(dependencias: DependenciasDeReservas) {
             salida: pedido.salida,
           });
           if (cambiada === null) return err("VERSION_DESACTUALIZADA");
-          await anularPorCambio(
-            tx,
-            contexto,
-            previo.valor.persona,
-            e,
-            { entrada: pedido.entrada, salida: pedido.salida },
-            "REPROGRAMADA",
-          );
+          const persona = previo.valor.persona;
+          if (enCasa) {
+            // Acortar con el huésped adentro es una salida anticipada (SUPUESTO DEC-RES-060): las noches que deja de dormir se cobran; si después se alarga, se vuelven a dormir.
+            await marcarLasNoDormidas(tx, contexto, persona, e, pedido.salida);
+            await volverADormir(tx, contexto, persona, e, pedido.salida);
+          } else {
+            await anularPorCambio(tx, contexto, persona, e, pedido, "REPROGRAMADA");
+          }
           await dejarConstancia(tx, contexto, previo.valor.persona, {
             accion: "ESTADIA_REPROGRAMADA",
             entidad: "estadia",
