@@ -1,0 +1,139 @@
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { abrirAreaDelMenu } from "./apoyo/menu";
+import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+
+/**
+ * Presupuestos (P3) de punta a punta, con la app REAL construida, un navegador y una base real: desde el menú, cargar un presupuesto con DOBLE toque en «Guardar» (queda UNO), editarlo, reemplazar
+ * uno enviado y anular con motivo. El módulo sigue «en desarrollo» en el catálogo: acá se lee como disponible SOLO en el proceso de esta app (`activarModulosEnDesarrollo`). Lo escrito se
+ * comprueba contra la base. «Enviar» todavía no existe (llega con la firma): el paso a ENVIADO lo hace la base.
+ */
+const base = inject("baseDePruebas");
+
+describe.skipIf(base === null)("recorrido de presupuestos", () => {
+  let mundo: MundoDelRecorrido;
+  let navegador: Browser;
+  let contexto: BrowserContext;
+  let pagina: Page;
+  let vigilante: Vigilante;
+
+  const filas = async <T>(sql: string, parametros: unknown[]) =>
+    (await mundo.mundo.dueno.query<T & object>(sql, parametros)).rows;
+  const presupuestos = () =>
+    filas<{ id: string; numero: number; estado: string; total: string; revision: number }>(
+      "select id, numero, estado, total::text, revision from presupuesto where empresa_id = $1 order by numero",
+      [mundo.empresa],
+    );
+
+  beforeAll(async () => {
+    if (base === null) return;
+    mundo = await armarMundoDelRecorrido(base, {
+      modulos: ["facturacion", "presupuestos", "clientes"],
+      activarModulosEnDesarrollo: true,
+    });
+    await mundo.mundo.dueno.query(
+      `with persona_de_la_empresa as (select persona_id from membresia where empresa_id = $1 limit 1),
+            parte_nueva as (
+              insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, documento_tipo, documento_numero, creado_por)
+              select gen_random_uuid(), $1, gen_random_uuid(), 'JURIDICA', 'Organismo de Ejemplo', 'CUIT', '30500001735', persona_id from persona_de_la_empresa
+              returning id)
+       insert into parte_rol (empresa_id, parte_id, rol, activo) select $1, id, 'CUSTOMER', true from parte_nueva`,
+      [mundo.empresa],
+    );
+    const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
+    navegador = await chromium.launch({
+      ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),
+      args: ["--no-proxy-server"],
+    });
+    contexto = await navegador.newContext({ ignoreHTTPSErrors: true });
+    await contexto.addCookies([...mundo.cookies]);
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+  });
+  afterAll(async () => {
+    await navegador?.close();
+    await mundo?.cerrar();
+  });
+
+  async function llenarElRenglon(descripcion: string, cantidad: string): Promise<void> {
+    await pagina.getByLabel("Descripción", { exact: true }).fill(descripcion);
+    await pagina.getByLabel("Cantidad").fill(cantidad);
+    await pagina.getByLabel(/^Precio/).fill("100");
+    const iva = pagina.getByLabel("IVA", { exact: true });
+    if ((await iva.count()) > 0) await iva.selectOption("21");
+  }
+
+  it("desde el menú carga un presupuesto con DOBLE toque en «Guardar»: queda UNO", async () => {
+    await pagina.goto(`${mundo.url}/`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Presupuestos" }).click();
+    await pagina.waitForURL("**/presupuestos");
+    await pagina.getByRole("link", { name: "Nuevo presupuesto" }).click();
+    await pagina.waitForURL("**/presupuestos/nuevo");
+    await pagina.waitForLoadState("networkidle");
+    await pagina
+      .getByLabel("Cliente", { exact: true })
+      .selectOption({ label: "Organismo de Ejemplo" });
+    await pagina.getByLabel("Título", { exact: true }).fill("Cena de fin de año");
+    await pagina.getByLabel("Vale hasta").fill("2030-01-31");
+    await pagina.getByLabel("Sección", { exact: true }).fill("Restaurante");
+    await llenarElRenglon("Menú completo", "2");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Guardar" }).dblclick();
+    await pagina.waitForURL(/\/presupuestos\/[0-9a-f-]{36}$/);
+    const guardados = await presupuestos();
+    expect(guardados).toMatchObject([{ numero: 1, estado: "BORRADOR", total: "200.00" }]);
+    await pagina.getByRole("heading", { name: "Número 1" }).waitFor();
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("edita el borrador y el total cambia en una revisión nueva", async () => {
+    await pagina.getByRole("link", { name: "Editar" }).click();
+    await pagina.waitForURL("**/editar");
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByLabel("Cantidad").fill("3");
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.waitForURL(/\/presupuestos\/[0-9a-f-]{36}$/);
+    expect(await presupuestos()).toMatchObject([{ total: "300.00", revision: 2 }]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("uno enviado se reemplaza: el anterior queda anulado y el nuevo en borrador", async () => {
+    const [primero] = await presupuestos();
+    const c = mundo.mundo.dueno;
+    await c.query("begin");
+    await c.query("select set_config('session_replication_role', 'replica', true)");
+    await c.query(
+      "update presupuesto set estado = 'ENVIADO', version = version + 1, enviado_por = creado_por, enviado_en = now() where id = $1",
+      [primero?.id],
+    );
+    await c.query("commit");
+    await pagina.reload();
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("link", { name: "Hacer otro que lo reemplaza" }).click();
+    await pagina.waitForURL("**/reemplazar");
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByLabel("Motivo").fill("Cambió la cantidad");
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.waitForURL(/\/presupuestos\/[0-9a-f-]{36}$/);
+    expect(await presupuestos()).toMatchObject([
+      { numero: 1, estado: "ANULADO" },
+      { numero: 2, estado: "BORRADOR" },
+    ]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("anula con motivo y deja de ofrecer acciones", async () => {
+    await pagina.getByRole("button", { name: "Anular" }).click();
+    const hoja = pagina.getByRole("dialog");
+    await hoja.getByLabel("Motivo").fill("Se suspendió");
+    await hoja.getByRole("button", { name: "Anular" }).click();
+    await pagina.getByText("Anulado", { exact: true }).waitFor();
+    expect(await presupuestos()).toMatchObject([{ estado: "ANULADO" }, { estado: "ANULADO" }]);
+    expect(await pagina.getByRole("button", { name: "Anular" }).count()).toBe(0);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+});

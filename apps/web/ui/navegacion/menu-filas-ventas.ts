@@ -6,6 +6,7 @@ import { RUTA_DEL_CIERRE } from "../plantillas/cierre/ruta-del-cierre";
 import { RUTA_DE_IMPRESORAS } from "../plantillas/salon/modelo-de-impresoras";
 import { RUTA_DE_LA_COCINA } from "../plantillas/salon/modelo-de-la-cocina";
 import { RUTA_DE_MESAS } from "../plantillas/salon/modelo-de-mesas";
+import { RUTA_DE_PRESUPUESTOS } from "../plantillas/presupuestos/rutas-de-presupuestos";
 import {
   RUTA_DE_ARMADOS,
   RUTA_DE_BLOQUEOS,
@@ -296,6 +297,19 @@ export const FILAS_DE_VENTAS = [
     perilla: null,
     href: `${RUTA_DE_CLIENTES}?rol=cliente`,
     etiqueta: "clientes.lista.clientes",
+    departamento: null,
+  },
+  // «Presupuestos» (P3). Módulo `presupuestos` (en desarrollo: no se muestra) y la lectura de la lista.
+  {
+    tipo: "pantalla",
+    clave: "presupuestos",
+    area: "ventas",
+    grupo: "presupuestos",
+    modulo: "presupuestos",
+    accion: "presupuestos.ver",
+    perilla: null,
+    href: RUTA_DE_PRESUPUESTOS,
+    etiqueta: "presupuestos.menu.titulo",
     departamento: null,
   },
 ] as const;

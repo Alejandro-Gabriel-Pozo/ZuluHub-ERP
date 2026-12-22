@@ -16,7 +16,7 @@ const PREPARAR = ["presupuestos.preparar"] as const;
 const DE = (para: string): Proposito => ({
   para,
   fuente:
-    "Decisiones DEC-VEN-115 (dueño) y DEC-VEN-119 (textos y pasos de las pantallas, sobre la maqueta)",
+    "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-11.md (fila 174: el orquestador acepta las pantallas por delegación) y arquitectura/decisiones/registro/DEC-VEN-119.json; el alcance, DEC-VEN-115 (dueño)",
 });
 
 const deTexto = (para: string, consumidor: string = FORMULARIO): DefinicionDeDato => ({

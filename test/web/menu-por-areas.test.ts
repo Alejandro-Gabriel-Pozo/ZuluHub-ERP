@@ -393,6 +393,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "clientes.lista.clientes",
       ],
       [
+        "presupuestos",
+        "ventas",
+        "presupuestos",
+        "presupuestos",
+        "presupuestos.ver",
+        "/presupuestos",
+        "presupuestos.menu.titulo",
+      ],
+      [
         "productos",
         "catalogo",
         "productos",
@@ -911,6 +920,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "armados",
     "camas",
     "clientes",
+    "presupuestos",
     "productos",
     "clasificacion",
     "promociones",
