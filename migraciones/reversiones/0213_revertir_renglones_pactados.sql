@@ -1,10 +1,10 @@
--- 0212_revertir_renglones_pactados: quita el precio pactado por noche (`pacto_de_precio` y `renglon_pactado`) y sus disparadores (también el de `estadia`); la base vuelve a como estaba antes.
+-- 0213_revertir_renglones_pactados: quita el precio pactado por noche (`pacto_de_precio` y `renglon_pactado`) y sus disparadores (también el de `estadia`); la base vuelve a como estaba antes.
 -- FRENA (55000) si alguna de las dos tablas tiene filas: son el precio acordado con el huésped y su historia, y no se descartan sin decisión del dueño (avisarle antes de correrla).
 -- Se corre en UNA sola transacción, con el dueño de la base (evade RLS: sin eso el conteo no vería las filas de las empresas y la reversión pasaría con datos). Repetirla con la migración ya
 -- revertida avisa (55000) y no cambia nada.
 --
 --     BEGIN;
---     \i migraciones/reversiones/0212_revertir_renglones_pactados.sql
+--     \i migraciones/reversiones/0213_revertir_renglones_pactados.sql
 --     COMMIT;
 --
 -- No usa CASCADE. Borra solo la fila de esta migración del registro `migracion` para poder volver a aplicarla.
@@ -17,7 +17,7 @@ BEGIN
     RAISE EXCEPTION 'la reversión necesita que el rol que la corre evada RLS (superusuario o BYPASSRLS)' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.renglon_pactado') IS NULL THEN
-    RAISE EXCEPTION '0212 no está aplicada (renglon_pactado no existe)' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0213 no está aplicada (renglon_pactado no existe)' USING ERRCODE = '55000';
   END IF;
   SELECT count(*) INTO v_pactos FROM public.pacto_de_precio;
   SELECT count(*) INTO v_renglones FROM public.renglon_pactado;
@@ -42,7 +42,7 @@ DROP FUNCTION public.estadia_verificar_precio();
 DO $$
 BEGIN
   IF to_regclass('public.migracion') IS NOT NULL THEN
-    DELETE FROM public.migracion WHERE nombre = '0212_renglones_pactados.sql';
+    DELETE FROM public.migracion WHERE nombre = '0213_renglones_pactados.sql';
   END IF;
 END
 $$;

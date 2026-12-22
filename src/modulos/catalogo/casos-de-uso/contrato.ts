@@ -10,6 +10,7 @@ import type { RepositorioDeEmpresas, RepositorioDeSucursales } from "../../empre
 import type { LectorDeCarta } from "../persistencia/lector-de-carta";
 import type { RepositorioDeCartas } from "../persistencia/repositorio-de-cartas";
 import type { RepositorioDeCuentasDeImagen } from "../persistencia/repositorio-de-cuentas-de-imagen";
+import type { RepositorioDeConjuntoEnLaCarta } from "../persistencia/repositorio-de-conjunto-en-la-carta";
 import type { RepositorioDeDisponibilidad } from "../persistencia/repositorio-de-disponibilidad";
 import type { RepositorioDeFamilias } from "../persistencia/repositorio-de-familias";
 import type { RepositorioDeFichasDeOpcion } from "../persistencia/repositorio-de-fichas-de-opcion";
@@ -67,6 +68,7 @@ export type LecturasDeCatalogo = Readonly<{
     RepositorioDeDisponibilidad,
     "ocultas" | "delLocal" | "queAlcanzanAlLocal" | "fueraDeLaCartaDelLocal"
   >;
+  conjuntosEnLaCarta: Pick<RepositorioDeConjuntoEnLaCarta, "delLocal">;
   lectorDeCarta: LectorDeCarta;
   opciones: Pick<RepositorioDeOpciones, "gruposDelProducto" | "consumoDeVersiones">;
   precios: Pick<
@@ -90,6 +92,8 @@ export type TxDeCatalogo = LecturaDeEstados &
     /** Las cuentas del proveedor de imágenes que la empresa declaró (0102): de ellas, y solo de ellas, se trae un logo. */
     cuentasDeImagen: RepositorioDeCuentasDeImagen;
     disponibilidadDeProductos: RepositorioDeDisponibilidad;
+    /** El interruptor «Sale en la carta» de las promociones (0212). */
+    conjuntosEnLaCarta: RepositorioDeConjuntoEnLaCarta;
     /** Las familias de productos (0079, A8). */
     familias: RepositorioDeFamilias;
     /** Las fichas de opción por empresa (0126). */

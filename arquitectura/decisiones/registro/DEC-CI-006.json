@@ -5,6 +5,6 @@
   "tipo": "INFRAESTRUCTURA",
   "estado": "CONFIRMADA",
   "decision": "En un PR la mutación corre solo en los grupos con un archivo suyo o una prueba de su filtro cambiados; el resto queda para la nocturna de main, que corre todo.",
-  "que_cambia": "Cada grupo que corre va completo y con su umbral. CONDICIÓN PENDIENTE DE CONSTRUIR (otro PR): la nocturna avisa cuando falla; hoy ci.yml no tiene ese aviso. Revertir: quitar recortar y marcar RESTAURADA la relajación mutacion-solo-grupos-con-cambios.",
+  "que_cambia": "Cada grupo que corre va completo y con su umbral. Condición: la nocturna avisa cuando falla (aviso-de-nocturna-roja.yml). Revertir: quitar recortar y marcar RESTAURADA la relajación mutacion-solo-grupos-con-cambios.",
   "donde": "deuda/relajaciones-de-pruebas.json; informe del job; opción 1 del recorte adicional (16/12). Dueño 19/12/2026: «Sí, siempre que la corrida nocturna avise cuando falla y no falle en silencio.»"
 }

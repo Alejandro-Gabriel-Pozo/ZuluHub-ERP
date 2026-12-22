@@ -1,0 +1,7 @@
+{
+  "grupo": "catálogo (promociones: sale en la carta, regla de cuándo se ofrece)",
+  "archivos": "src/modulos/catalogo/dominio/conjunto-en-la-carta.ts",
+  "minutos": 1,
+  "pruebas": "src/modulos/catalogo/dominio/conjunto-en-la-carta.test.ts",
+  "nivel": "CRITICO"
+}
