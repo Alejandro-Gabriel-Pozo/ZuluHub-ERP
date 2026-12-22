@@ -340,7 +340,9 @@ describe.skipIf(base === null)(
       expect(new Map(await disponibles())).toEqual(new Map([[transferencia, "100.00"]]));
       expect(await apoyo.vincular(w, comp.id, transferencia, "100.01")).toEqual(EXCEDIDO);
       valorDe(await apoyo.vincular(w, comp.id, transferencia, "100.00"));
-      expect(valorDe(await apoyo.vincular(w, comp.id, transferencia, "100.00")).yaEstaba).toBe(true);
+      expect(valorDe(await apoyo.vincular(w, comp.id, transferencia, "100.00")).yaEstaba).toBe(
+        true,
+      );
       expect(await vinculado(w)).toBe(400);
     });
 
