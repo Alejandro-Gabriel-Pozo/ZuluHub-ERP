@@ -44,10 +44,10 @@ export const DATOS_DE_PRESUPUESTOS = {
   },
   "titulo-del-presupuesto": deTexto("El título, el subtítulo y el destinatario de la hoja."),
   "seccion-del-presupuesto": deTexto("El título de cada sección y su descripción."),
-  "motivo-del-presupuesto": deTexto(
-    "Por qué se anula, se rechaza o se reemplaza un presupuesto.",
-    ACCIONES,
-  ),
+  "motivo-del-presupuesto": {
+    ...deTexto("Por qué se anula, se rechaza o se reemplaza un presupuesto.", ACCIONES),
+    consumidores: [ACCIONES, FORMULARIO],
+  },
   "servicio-del-presupuesto": deFecha("Desde y hasta cuándo es el servicio."),
   "validez-del-presupuesto": deFecha("El último día que vale."),
   "fecha-del-renglon-del-presupuesto": deFecha("El día del servicio de un renglón.", RENGLONES),
