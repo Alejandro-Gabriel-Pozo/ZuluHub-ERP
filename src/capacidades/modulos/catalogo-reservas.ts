@@ -54,5 +54,9 @@ export const MODULO_DE_RESERVAS = {
     "estadias.pactar_precio": { capacidad: null, efecto: "CREA_AMPLIA" },
     "estadias.ajustar_precio": { capacidad: null, efecto: "CREA_AMPLIA" },
     "estadias.dar_cortesia": { capacidad: null, efecto: "CREA_AMPLIA" },
+    // Cuenta de la estadía (T4): mirar es lectura; abrir crea; pasar las noches completa lo ya pactado.
+    "folios.ver": { capacidad: null, efecto: "LECTURA" },
+    "folios.abrir": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "estadias.liquidar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
   },
 } as const;
