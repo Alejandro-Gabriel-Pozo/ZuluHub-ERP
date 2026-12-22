@@ -3,8 +3,9 @@ import { importeDesdeTexto, type Importe } from "../../../primitivas/dinero/impo
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { esUuidCanonico, type EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
-import type { Sentido } from "../dominio/clases";
+import { CLASE_DE_LA_SENA, type Sentido } from "../dominio/clases";
 import { estaVencida } from "../dominio/vencida";
+import { importeQueCuenta, senaRetenidaDeLaParte } from "./sena-retenida";
 import type { SaldosDb } from "./esquema";
 
 /**
@@ -106,7 +107,10 @@ export function crearLecturasDeVariasPartes(db: Kysely<SaldosDb>): LecturasDeVar
       if (ids.length === 0) return [];
       const filas = await db
         .selectFrom("saldo_de_parte as s")
-        .select(["s.parte_id as parte_id", sql<string>`s.saldo::text`.as("saldo")])
+        .select([
+          "s.parte_id as parte_id",
+          sql<string>`(s.saldo + ${senaRetenidaDeLaParte})::text`.as("saldo"),
+        ])
         .where("s.empresa_id", "=", empresa)
         .where(sql<boolean>`s.parte_id = any(${ids}::uuid[])`)
         .where("s.sentido", "=", sentido)
@@ -136,7 +140,7 @@ export function crearLecturasDeVariasPartes(db: Kysely<SaldosDb>): LecturasDeVar
           "a.parte_id as parte_id",
           "a.clase as clase",
           "a.naturaleza as naturaleza",
-          sql<string>`a.importe::text`.as("importe"),
+          sql<string>`(${importeQueCuenta})::text`.as("importe"),
           sql<string>`case when a.naturaleza = 'ORIGINAL' and a.importe > 0 and s.anulado = false then (s.tope - s.importe_imputado)::text else '0.00' end`.as(
             "pendiente",
           ),
@@ -156,6 +160,8 @@ export function crearLecturasDeVariasPartes(db: Kysely<SaldosDb>): LecturasDeVar
         .where(sql<boolean>`a.parte_id = any(${ids}::uuid[])`)
         .where("a.sentido", "=", sentido)
         .where("a.moneda", "=", ARS)
+        // La seña sin nada aplicado no es un movimiento de la cuenta (ni ocupa lugar en el tope de filas).
+        .where(sql<boolean>`(a.clase <> ${CLASE_DE_LA_SENA} or ${importeQueCuenta} <> 0)`)
         .orderBy("a.parte_id")
         .orderBy("a.registrado_en")
         .orderBy("a.id")
