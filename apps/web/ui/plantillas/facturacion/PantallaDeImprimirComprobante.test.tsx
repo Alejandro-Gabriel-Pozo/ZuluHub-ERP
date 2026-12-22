@@ -71,7 +71,7 @@ describe("vista previa para imprimir", () => {
     await expect.poll(() => document.querySelectorAll("[data-hoja]").length).toBeGreaterThan(0);
     expect(formatoMostrado()).toBe("A4");
     expect(radio("A4").checked).toBe(true);
-    const marca = document.body.appendChild(document.createElement("i"));
+    const marca = (await render(<i />)).container;
     radio("Ticket").click();
     await expect.poll(() => document.querySelector("[data-ticket]")).not.toBeNull();
     expect(formatoMostrado()).toBe("TICKET");
