@@ -160,6 +160,13 @@ export type {
   ErrorAlCobrarACuenta,
   TxDeCobranzaACuenta,
 } from "./casos-de-uso/cobranza-a-cuenta";
+// La pieza única de cobrar al cliente dentro de la transacción de quien llama (la usan la cobranza a cuenta y, después, las reservas): ver su contrato en el archivo.
+export {
+  cobrarAlClienteEnTx,
+  UNICAS_DE_LA_COBRANZA,
+  type DependenciasDeCobrarAlCliente,
+  type ErrorAlCobrarAlClienteEnTx,
+} from "./casos-de-uso/cobrar-al-cliente-en-tx";
 export type {
   EntradaDeAnularCobranzaACuenta,
   SalidaDeAnularCobranzaACuenta,
