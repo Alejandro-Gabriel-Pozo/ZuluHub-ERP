@@ -8,12 +8,12 @@ import { LARGO_MAXIMO_DE_LA_NOTA_DEL_PEDIDO } from "../dominio/destinatario-de-p
 import { huellaDeComando } from "../dominio/huella";
 import { leerImporte, textoDeImporte } from "../dominio/decimal";
 import { esUuid } from "../dominio/identificadores";
-import { esClasePagable } from "../dominio/pago";
 import type { ArchivoDePedido, LineaDePedido } from "../persistencia/pedidos-guardados";
 import { autorizar, exigirAlcanceDeTodas, traducir } from "./comun";
 import type { DependenciasDeCompras as DependenciasBase, TxDeCompras } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
 import type { ErrorDeCompras } from "./errores";
+import { MAXIMO_DE_FACTURAS_DEL_PEDIDO, sePuedePedir } from "./pedibilidad";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
@@ -47,9 +47,6 @@ export type PedidoCreado = Readonly<{
 export type SalidaDeEnviarPedido = Readonly<{ pedidos: readonly PedidoCreado[] }>;
 
 const FORMA_DE_LA_CLAVE = /^[A-Za-z0-9_-]{16,90}$/;
-/** Las facturas que admite un pedido (lo mismo que el CHECK `pedido_factura_numero_ck` de 0196). */
-const MAXIMO_DE_FACTURAS = 200;
-
 /** La clave de un pedido de UN proveedor: la de la pantalla más el proveedor (sin guiones), siempre dentro de los 128 de la base. */
 const claveDelPedido = (clave: string, proveedorId: string): string =>
   `${clave}-${proveedorId.replaceAll("-", "")}`;
@@ -70,7 +67,7 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
     if (contexto.personaId === null) return err("SIN_PERMISO");
     const persona = contexto.personaId;
     if (!FORMA_DE_LA_CLAVE.test(entrada.clave)) return err("IDENTIFICADOR_INVALIDO");
-    if (entrada.facturas.length === 0 || entrada.facturas.length > MAXIMO_DE_FACTURAS) {
+    if (entrada.facturas.length === 0 || entrada.facturas.length > MAXIMO_DE_FACTURAS_DEL_PEDIDO) {
       return err("PEDIDO_DE_PAGO_INVALIDO");
     }
     const pedidas = new Map<string, bigint>();
@@ -162,13 +159,7 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
             const archivos = new Map<string, ArchivoDePedido>();
             for (const id of deEste) {
               const comprobante = await tx.comprobantesDeProveedor.bloquear(empresaId, id);
-              if (
-                comprobante === null ||
-                comprobante.estado === "ANULADO" ||
-                !esClasePagable(comprobante.clase) ||
-                (await tx.pagosDeProveedor.vigenteDe(empresaId, id)) !== null ||
-                (await tx.pedidosDePago.pedidoVigenteDeLaFactura(empresaId, id)) !== null
-              ) {
+              if (comprobante === null || !(await sePuedePedir(tx, empresaId, comprobante))) {
                 return err("PEDIDO_DE_PAGO_FACTURA_NO_PEDIBLE");
               }
               const pendiente = pendientes.get(id);
