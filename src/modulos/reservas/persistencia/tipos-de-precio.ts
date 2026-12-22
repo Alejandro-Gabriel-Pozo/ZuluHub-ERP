@@ -40,7 +40,12 @@ export type DatosDelRenglon = Readonly<{
   noDormidaPorPactoId: string | null;
 }>;
 
-export type Renglon = DatosDelRenglon & Readonly<{ id: string }>;
+export type Renglon = DatosDelRenglon &
+  Readonly<{
+    id: string;
+    /** Con dato, la noche ya está pasada a la cuenta de la estadía. */
+    liquidacionId: string | null;
+  }>;
 
 export type Cortesia = Readonly<{
   /** La jornada en que se otorgó (con el corte de la sucursal). */
