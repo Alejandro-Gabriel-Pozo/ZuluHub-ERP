@@ -1,0 +1,86 @@
+import { z } from "zod";
+import type { Respuesta } from "../capacidades/experiencia/respuesta";
+import type { ContextoOperativo } from "../contexto/contexto";
+import { MAXIMO_DE_FACTURAS_DEL_PEDIDO } from "../modulos/compras/publico";
+import { err } from "../primitivas/resultado/resultado";
+import type { DependenciasDeRespuesta } from "./a-respuesta";
+import { identificador, leer, texto } from "./entradas-de-facturacion";
+import { accionDeCompras } from "./errores-de-compras";
+import type { Web } from "./web";
+
+/**
+ * «Pedir el pago de facturas a Administración» desde la web: leer lo que se puede pedir de un proveedor y enviarlo. El permiso, el alcance, lo pedible, los importes y la repetición segura (la clave del intento) los
+ * decide `enviarPedidoDePago`. Acá solo: sin el correo y la recepción configurados NO se ofrece ni se acepta (falla cerrado), y del navegador salen solo la clave ligada, la nota y las facturas con su importe.
+ */
+export type DependenciasDePedirPagoWeb = Readonly<{
+  casosDeUso: () => Pick<ReturnType<Web["casosDeUsoDeCompras"]>, "enviarPedidoDePago">;
+  consultas: () => Pick<ReturnType<Web["consultasDeCompras"]>, "facturasPediblesDelProveedor">;
+  envioConfigurado: () => boolean;
+  respuesta: DependenciasDeRespuesta;
+}>;
+
+export type LoPedibleParaLaPantalla = Readonly<{
+  proveedorNombre: string | null;
+  hayDestinatario: boolean;
+  facturas: readonly Readonly<{
+    comprobanteId: string;
+    tipo: string | null;
+    puntoDeVenta: number | null;
+    numero: number | null;
+    vencimientoDePago: string | null;
+    pendiente: string;
+  }>[];
+}>;
+
+const forma = z.strictObject({
+  clave: texto,
+  nota: texto,
+  facturas: z
+    .array(z.strictObject({ comprobanteId: identificador, importe: texto }))
+    .max(MAXIMO_DE_FACTURAS_DEL_PEDIDO),
+});
+
+export function leerLoPedible(
+  d: DependenciasDePedirPagoWeb,
+  contexto: ContextoOperativo,
+  proveedorId: string,
+): Promise<Respuesta<LoPedibleParaLaPantalla>> {
+  return accionDeCompras(
+    d.respuesta,
+    { proveedorId },
+    (crudo) => leer(z.strictObject({ proveedorId: identificador }), crudo),
+    async (entrada) =>
+      d.envioConfigurado()
+        ? d.consultas().facturasPediblesDelProveedor(contexto, entrada)
+        : err("PEDIDO_DE_PAGO_INVALIDO" as const),
+    (salida) => ({
+      proveedorNombre: salida.proveedorNombre,
+      hayDestinatario: salida.hayDestinatario,
+      facturas: salida.facturas.map((f) => ({
+        comprobanteId: f.comprobanteId,
+        tipo: f.tipo,
+        puntoDeVenta: f.puntoDeVenta,
+        numero: f.numero,
+        vencimientoDePago: f.vencimientoDePago,
+        pendiente: f.pendiente,
+      })),
+    }),
+  );
+}
+
+export function pedirElPago(
+  d: DependenciasDePedirPagoWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ pedidos: number }>>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    (entrada) => leer(forma, entrada),
+    async (entrada) =>
+      d.envioConfigurado()
+        ? d.casosDeUso().enviarPedidoDePago(contexto, entrada)
+        : err("PEDIDO_DE_PAGO_INVALIDO" as const),
+    (salida) => ({ pedidos: salida.pedidos.length }),
+  );
+}
