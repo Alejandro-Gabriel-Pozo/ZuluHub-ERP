@@ -4,12 +4,18 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Boton } from "../../componentes/Boton.cliente";
+import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Insignia } from "../../componentes/Insignia";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { Texto } from "../../primitivas/Texto";
+import { FormularioDeConteo } from "./FormularioDeConteo.cliente";
 import { FormularioDeSaldoInicial } from "./FormularioDeSaldoInicial.cliente";
 import { FormularioDeTraspaso } from "./FormularioDeTraspaso.cliente";
-import type { AccionesDeCajaFuerte, CajaAbiertaParaTraspasar } from "./modelo-de-caja-fuerte";
+import {
+  rutaDelHistorial,
+  type AccionesDeCajaFuerte,
+  type CajaAbiertaParaTraspasar,
+} from "./modelo-de-caja-fuerte";
 import estilos from "./PantallaDeCaja.module.css";
 
 export type CajaFuerteEnPantalla = Readonly<{
@@ -19,7 +25,7 @@ export type CajaFuerteEnPantalla = Readonly<{
   arrancada: boolean;
 }>;
 
-type Vista = "tarjeta" | "saldo-inicial" | "A_LA_FUERTE" | "A_LA_CAJA";
+type Vista = "tarjeta" | "saldo-inicial" | "conteo" | "A_LA_FUERTE" | "A_LA_CAJA";
 
 /**
  * Una caja fuerte: su saldo (o «Sin arrancar»), y según esté, «Saldo inicial» o «Guardar» y «Sacar». Sin ninguna caja abierta los dos salen apagados. Con la acción hecha la pantalla se recarga: el saldo
@@ -87,6 +93,17 @@ export function TarjetaDeCajaFuerte({
           >
             {texto({}, "caja.fuerte.sacar")}
           </Boton>
+          <Boton
+            variante="secundaria"
+            alTocar={() => {
+              setVista("conteo");
+            }}
+          >
+            {texto({}, "caja.fuerte.contar")}
+          </Boton>
+          <EnlaceDeAccion href={rutaDelHistorial(fuerte.id)} variante="secundaria">
+            {texto({}, "roles.historial.titulo")}
+          </EnlaceDeAccion>
         </div>
       ) : null}
       {vista === "saldo-inicial" ? (
@@ -95,6 +112,18 @@ export function TarjetaDeCajaFuerte({
           registrar={acciones.saldoInicial}
           alTerminar={terminar}
           alCancelar={volver}
+        />
+      ) : null}
+      {vista === "conteo" ? (
+        <FormularioDeConteo
+          cajaFuerteId={fuerte.id}
+          saldo={fuerte.saldo.monto}
+          registrar={acciones.contar}
+          alTerminar={terminar}
+          alCancelar={() => {
+            volver();
+            router.refresh();
+          }}
         />
       ) : null}
       {vista === "A_LA_FUERTE" || vista === "A_LA_CAJA" ? (

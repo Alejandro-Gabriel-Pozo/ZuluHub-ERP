@@ -294,6 +294,7 @@ const LLAMADAS_DE_CONSULTAS: Record<
 > = {
   listarCajas: (c) => c.listarCajas(contexto, { sucursalId: UUID }),
   listarCajasFuertes: (c) => c.listarCajasFuertes(contexto, { sucursalId: UUID }),
+  historialDeCajaFuerte: (c) => c.historialDeCajaFuerte(contexto, { cajaFuerteId: UUID }),
   listarMediosDePago: (c) => c.listarMediosDePago(contexto),
   listarCuentasDeCobro: (c) => c.listarCuentasDeCobro(contexto),
   opcionesDeApertura: (c) => c.opcionesDeApertura(contexto, { cajaId: UUID }),
@@ -374,6 +375,7 @@ describe("P7: el guard va primero en cada caso de uso y consulta de caja", () =>
       "conciliacionDeLaJornada",
       "estadoDeLaCaja",
       "fichaDeSesion",
+      "historialDeCajaFuerte",
       "informeDeCajaDelDia",
       "listarCajas",
       "listarCajasFuertes",

@@ -68,3 +68,40 @@ export function entradaDeTraspasoDeCajaFuerte(crudo: unknown): Resultado<
   const leido = leer(formaDeTraspaso, crudo);
   return leido.ok ? ok({ ...leido.valor, importe: enPesos(leido.valor.importe) }) : leido;
 }
+
+const formaDeConteo = z.object({
+  claveDeIdempotencia: identificador,
+  cajaFuerteId: identificador,
+  contado: montoDeLaPantalla,
+  /** El saldo que la pantalla mostraba: el servidor lo compara y, si cambió, no asienta nada. */
+  saldoVisto: montoDeLaPantalla,
+  motivo: texto,
+});
+const formaDeAnulacion = z.object({ movimientoId: identificador, motivo: texto });
+
+export function entradaDeConteo(crudo: unknown): Resultado<
+  Readonly<{
+    claveDeIdempotencia: string;
+    cajaFuerteId: string;
+    contado: ImporteJson;
+    saldoVisto: ImporteJson;
+    motivo: string | null;
+  }>,
+  ErrorDeEntrada
+> {
+  const leido = leer(formaDeConteo, crudo);
+  if (!leido.ok) return leido;
+  const { contado, saldoVisto, motivo, ...resto } = leido.valor;
+  return ok({
+    ...resto,
+    contado: enPesos(contado),
+    saldoVisto: enPesos(saldoVisto),
+    motivo: motivo.trim() === "" ? null : motivo,
+  });
+}
+
+export function entradaDeAnulacionDeTraspaso(
+  crudo: unknown,
+): Resultado<Readonly<{ movimientoId: string; motivo: string }>, ErrorDeEntrada> {
+  return leer(formaDeAnulacion, crudo);
+}

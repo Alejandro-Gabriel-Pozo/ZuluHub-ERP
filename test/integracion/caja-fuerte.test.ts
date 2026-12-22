@@ -459,6 +459,106 @@ describe.skipIf(base === null)("caja fuerte", () => {
     },
   );
 
+  it("historial: del más nuevo al más viejo, el saldo corrido cierra con el de la tarjeta, «anular» solo lo anulable y el conteo sin diferencia no figura", async () => {
+    const { m, fuerte } = await preparado("1000.00", "500.00");
+    const mover = (sentido: "A_LA_FUERTE" | "A_LA_CAJA", monto: string, minuto: number) =>
+      casos().traspasarCajaFuerte(ctxEn(m, minuto), entradaDeTraspaso(m, fuerte, sentido, monto));
+    const anulado = valorDe(await mover("A_LA_FUERTE", "300.00", 6));
+    valorDe(await mover("A_LA_CAJA", "100.00", 7));
+    valorDe(
+      await casos().anularTraspasoDeCajaFuerte(ctxEn(m, 8), {
+        movimientoId: anulado.movimientoId,
+        motivo: "Error",
+      }),
+    );
+    const conteo = (contado: string, saldo: string, minuto: number) =>
+      casos().contarCajaFuerte(ctxEn(m, minuto), {
+        claveDeIdempotencia: claveNueva(),
+        cajaFuerteId: fuerte,
+        contado: pesos(contado),
+        saldoVisto: pesos(saldo),
+        motivo: "Conteo",
+      });
+    valorDe(await conteo("390.00", "400.00", 9));
+    valorDe(await conteo("390.00", "390.00", 10));
+
+    const historial = valorDe(
+      await caja.consultas.historialDeCajaFuerte(ctxEn(m, 11), { cajaFuerteId: fuerte }),
+    );
+    expect(
+      historial.filas.map((f) => [f.clase, f.importe.monto, f.saldo.monto, f.anulado, f.anulable]),
+    ).toEqual([
+      ["CONTEO", "-10.00", "390.00", false, false],
+      ["ANULACION", "-300.00", "400.00", false, false],
+      ["HACIA_LA_CAJA", "-100.00", "700.00", false, true],
+      ["DESDE_LA_CAJA", "300.00", "800.00", true, false],
+      ["SALDO_INICIAL", "500.00", "500.00", false, false],
+    ]);
+    expect(historial.siguiente).toBeNull();
+    expect(historial.filas[0]?.saldo.monto).toBe(await saldoFuerte(fuerte));
+    const cursor = historial.filas[2] as { registradoEn: string; id: string };
+    const despues = valorDe(
+      await caja.consultas.historialDeCajaFuerte(ctxEn(m, 11), {
+        cajaFuerteId: fuerte,
+        antesDe: { registradoEn: cursor.registradoEn, id: cursor.id },
+      }),
+    );
+    // El saldo corrido no cambia al pedir desde más atrás.
+    expect(despues.filas.map((f) => f.saldo.monto)).toEqual(["800.00", "500.00"]);
+  });
+
+  it("historial: no mezcla fuertes ni empresas; otra empresa no la ve y el operador no tiene permiso; con la caja en cierre nada es anulable", async () => {
+    const { m, fuerte } = await preparado("1000.00", "100.00");
+    const otraFuerte = await crearFuerte(m, "Segunda");
+    valorDe(await arrancar(m, otraFuerte, "77.00"));
+    valorDe(await traspasar(m, fuerte, "A_LA_FUERTE", "1.00"));
+    const ver = (ctx: ReturnType<typeof ctxEn>, cajaFuerteId: string) =>
+      caja.consultas.historialDeCajaFuerte(ctx, { cajaFuerteId });
+    const deLaSegunda = valorDe(await ver(ctxEn(m), otraFuerte));
+    expect(deLaSegunda.filas.map((f) => f.importe.monto)).toEqual(["77.00"]);
+    const otro = await mundo();
+    expect(await ver(ctxEn(otro), fuerte)).toEqual({
+      ok: false,
+      error: "CAJA_FUERTE_NO_ENCONTRADA",
+    });
+    const movimiento = valorDe(await ver(ctxEn(m), fuerte)).filas.find((f) => f.anulable);
+    expect(
+      await casos().anularTraspasoDeCajaFuerte(ctxEn(otro), {
+        movimientoId: movimiento?.id as string,
+        motivo: "Ajena",
+      }),
+    ).toMatchObject({ ok: false });
+    const operador = await sumarPersona(dueno, m, "OPERADOR", true);
+    expect(await ver(conAhora(operador(), en(5)), fuerte)).toEqual({
+      ok: false,
+      error: "SIN_PERMISO",
+    });
+    const sesion = (
+      await filas<{ id: string }>("select id from sesion_caja where empresa_id = $1", [m.empresa])
+    )[0]?.id as string;
+    valorDe(await casos().iniciarCierre(ctxEn(m, 20), { sesionId: sesion }));
+    expect(valorDe(await ver(ctxEn(m), fuerte)).filas.some((f) => f.anulable)).toBe(false);
+  });
+
+  it("anular dos veces a la vez el mismo traspaso deja un solo registro", async () => {
+    const { m, fuerte } = await preparado("1000.00", "100.00");
+    const guardado = valorDe(await traspasar(m, fuerte, "A_LA_FUERTE", "50.00"));
+    const anular = () =>
+      casos().anularTraspasoDeCajaFuerte(ctxEn(m), {
+        movimientoId: guardado.movimientoId,
+        motivo: "Error",
+      });
+    const [a, b] = await Promise.all([anular(), anular()]);
+    expect([a.ok, b.ok]).toEqual([true, true]);
+    expect([await saldoFuerte(fuerte), await efectivoEnCaja(m)]).toEqual(["100.00", "1000.00"]);
+    expect(
+      await filas(
+        "select 1 from movimiento_de_caja_fuerte where caja_fuerte_id = $1 and clase = 'ANULACION'",
+        [fuerte],
+      ),
+    ).toHaveLength(1);
+  });
+
   it("permisos: el operador no puede nada; la fuerte y la caja de otra sucursal se rechazan", async () => {
     const { m, fuerte } = await preparado("100.00", "100.00");
     const operador = await sumarPersona(dueno, m, "OPERADOR", true);
