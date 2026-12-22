@@ -5,9 +5,9 @@ import {
   texto,
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
+import { AreaDeTexto } from "../../componentes/AreaDeTexto";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
-import { CajaDeCampo } from "../../componentes/CajaDeCampo";
 import { CampoImporte } from "../../componentes/CampoImporte";
 import { Insignia } from "../../componentes/Insignia";
 import { Texto } from "../../primitivas/Texto";
@@ -328,23 +328,17 @@ function Motivo({
   const { motivo } = vista.revision;
   return (
     <div className={estilos["motivo"]}>
-      <CajaDeCampo
+      <AreaDeTexto
+        dato="motivo-de-anulacion-de-comprobante"
         etiqueta={motivo.etiqueta}
         ayuda={motivo.ayuda}
-        control={(datos) => (
-          <textarea
-            {...datos}
-            aria-required="true"
-            className={estilos["area"]}
-            rows={3}
-            maxLength={limite}
-            value={valor}
-            disabled={deshabilitado}
-            onChange={(evento) => {
-              alCambiar(evento.target.value);
-            }}
-          />
-        )}
+        requerido
+        clase={estilos["area"]}
+        filas={3}
+        largoMaximo={limite}
+        valor={valor}
+        deshabilitado={deshabilitado}
+        alCambiar={alCambiar}
       />
       <p className={estilos["contador"]}>{contadorDelMotivo(diccionario, valor, limite)}</p>
     </div>

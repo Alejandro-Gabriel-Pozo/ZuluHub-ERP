@@ -6,7 +6,14 @@ import type {
   EnvioRegistrado,
 } from "../persistencia/pedidos-guardados";
 import { esUuid } from "../persistencia/filas";
-import { type Lector } from "./comun";
+import { type Lector, type RDeConsulta } from "./comun";
+import type { DependenciasDeConsultasDeCompras } from "../casos-de-uso/contrato";
+import {
+  facturasPediblesDentro,
+  type LoPedibleDelProveedor,
+} from "../casos-de-uso/lectura-de-facturas-pedibles";
+
+export type { LoPedibleDelProveedor };
 
 /** Lo que se ve de un pedido en la lista. Nunca el token de respuesta (es un secreto: solo lo lee el trabajo que arma el correo). */
 export type PedidoDeLista = Readonly<{
@@ -51,7 +58,10 @@ const estadoDelCorreo = (envios: readonly EnvioRegistrado[]): PedidoDeLista["cor
  * Las consultas del pedido de pago a Administración (0196): la lista, el detalle y el destinatario vigente. Piden `pedidos_de_pago.ver` y alcance sobre TODAS las sucursales (SUPUESTO (DEC-COM-196): la lista muestra
  * facturas de toda la empresa; falla cerrado). Nada sale de otra empresa y el token de respuesta nunca se devuelve.
  */
-export function armarConsultasDePedidosDePago(leer: Lector) {
+export function armarConsultasDePedidosDePago(
+  leer: Lector,
+  libro: DependenciasDeConsultasDeCompras["libroDeProveedores"],
+) {
   const aLista = (p: PedidoGuardado, anulado: boolean, envios: readonly EnvioRegistrado[]) => ({
     pedidoId: p.id,
     numero: p.numero ?? 0,
@@ -65,6 +75,15 @@ export function armarConsultasDePedidosDePago(leer: Lector) {
     correo: estadoDelCorreo(envios),
   });
   return {
+    /** Lo que se puede pedir de un proveedor, para la pantalla. Guard `pedidos_de_pago.enviar` (no `ver`: es el paso previo a enviar) y alcance TODAS. */
+    facturasPediblesDelProveedor(
+      contexto: Parameters<Lector>[0],
+      entrada: Readonly<{ proveedorId: string }>,
+    ): Promise<RDeConsulta<LoPedibleDelProveedor>> {
+      return leer(contexto, ["pedidos_de_pago.enviar"] as const, (tx) =>
+        facturasPediblesDentro(tx, contexto, entrada, libro),
+      ).then((r) => (r.ok ? r.valor : r));
+    },
     /** Los pedidos de la empresa (los originales), del más nuevo al más viejo, hasta 100; con `proveedorId`, solo los de ese proveedor. */
     listarPedidosDePago(
       contexto: Parameters<Lector>[0],

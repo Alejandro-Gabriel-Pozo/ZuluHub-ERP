@@ -3,8 +3,8 @@
   "fecha": "2026-11-26",
   "quien": "sesión",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Quien tiene un rol propio se ve con el nombre de su rol en Usuarios; en la elección de empresa y en la cuenta no se muestra rol. Las sucursales se le asignan como a un empleado.",
   "que_cambia": "La lista de usuarios deja de fallar con un rol propio (reemplaza DEC-0960); quien lo tiene trabaja solo en las sucursales que se le asignen. Elegir empresa y cuenta no muestran su nombre: leerlo exige una lectura entre empresas.",
-  "donde": "src/capacidades/permisos/roles.ts (rolBaseParaMostrar); src/composicion/usuarios-web.ts; apps/web/ui/plantillas/usuarios/modelo-de-usuarios.ts; apps/web/ui/plantillas/sesion"
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 18: «El resto queda como está, incluido el cierre de caja por los tres roles, cada uno con su permiso.» src/capacidades/permisos/roles.ts (rolBaseParaMostrar); src/composicion/usuarios-web.ts; apps/web/ui/plantillas/usuarios/modelo-de-usuarios.ts"
 }

@@ -29,26 +29,6 @@
     "crudos": 9,
     "dinamicos": 0
   },
-  "apps/web/ui/plantillas/configuracion-fiscal/PasoCargarCertificado.cliente.tsx": {
-    "pendientes": 0,
-    "crudos": 1,
-    "dinamicos": 0
-  },
-  "apps/web/ui/plantillas/configuracion-fiscal/PasoDelPedido.cliente.tsx": {
-    "pendientes": 0,
-    "crudos": 1,
-    "dinamicos": 0
-  },
-  "apps/web/ui/plantillas/facturacion/PantallaDeAnularComprobante.cliente.tsx": {
-    "pendientes": 0,
-    "crudos": 1,
-    "dinamicos": 0
-  },
-  "apps/web/ui/plantillas/facturacion/PantallaDeImprimirComprobante.cliente.tsx": {
-    "pendientes": 0,
-    "crudos": 1,
-    "dinamicos": 0
-  },
   "apps/web/ui/plantillas/vidriera/BuscarEnVidriera.tsx": {
     "pendientes": 0,
     "crudos": 1,

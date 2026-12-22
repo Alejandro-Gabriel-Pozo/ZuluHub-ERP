@@ -73,6 +73,8 @@ export type OpcionesDelMundo = Readonly<{
   activarModulosEnDesarrollo?: boolean;
   /** El puerto del proveedor de imágenes simulado: SOLO en el proceso de esta app, `res.cloudinary.com` se atiende ahí (`conectar-proveedor-de-imagenes-simulado.mjs`). */
   proveedorDeImagenes?: number;
+  /** Variables de entorno de más para el proceso de la app (valores de prueba: ningún recorrido usa credenciales reales). */
+  variables?: Readonly<Record<string, string>>;
 }>;
 
 export async function armarMundoDelRecorrido(
@@ -104,6 +106,7 @@ export async function armarMundoDelRecorrido(
     ...(opciones.proveedorDeImagenes === undefined
       ? {}
       : { PEDERNAL_RECORRIDO_PROVEEDOR_PUERTO: String(opciones.proveedorDeImagenes) }),
+    ...opciones.variables,
   };
 
   // La persona entra de verdad y su empresa factura: datos fiscales confirmados, punto de venta y certificado de homologación.
