@@ -287,6 +287,10 @@ const TABLAS_DE_NEGOCIO = [
   "feriado", // 0191
   "pacto_de_precio", // renglones pactados
   "renglon_pactado",
+  "folio", // la cuenta de la estadía
+  "vinculo_folio_estadia", // la cuenta de la estadía
+  "liquidacion", // la cuenta de la estadía
+  "cargo_de_folio", // la cuenta de la estadía
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
@@ -673,6 +677,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "feriado:SELECT", // 0191
           "pacto_de_precio:SELECT", // renglones pactados
           "renglon_pactado:SELECT",
+          "folio:SELECT", // la cuenta de la estadía
+          "vinculo_folio_estadia:SELECT", // la cuenta de la estadía
+          "liquidacion:SELECT", // la cuenta de la estadía
+          "cargo_de_folio:SELECT", // la cuenta de la estadía
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
@@ -1022,7 +1030,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "anulado_por_pacto_id",
             "motivo_de_anulacion",
             "no_dormida_por_pacto_id",
+            "liquidacion_id",
           ].map((c) => `pedernal_app:renglon_pactado.${c}`),
+          // La cuenta de la estadía: la versión solo para tomar la fila; un cargo solo se marca anulado
+          "pedernal_app:folio.version",
+          "pedernal_app:cargo_de_folio.anulado_por_id",
           // 0171: figuras del salón; la figura cambia de lugar, de tamaño y de estado (nunca de tipo ni de sucursal); su casilla solo se activa o se desactiva
           ...["columna", "fila", "ancho", "alto", "activa"].map(
             (c) => `pedernal_app:figura_de_salon.${c}`,
@@ -2555,6 +2567,41 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "motivo_de_cortesia",
             "no_dormida_por_pacto_id",
           ].map((c) => `renglon_pactado.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "responsable_parte_id",
+            "abierto_por",
+            "abierto_en",
+          ].map((c) => `folio.${c}`),
+          ...["empresa_id", "sucursal_id", "folio_id", "estadia_id", "principal"].map(
+            (c) => `vinculo_folio_estadia.${c}`,
+          ),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "folio_id",
+            "estadia_id",
+            "huella",
+            "hecha_por",
+            "hecha_en",
+          ].map((c) => `liquidacion.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "folio_id",
+            "origen",
+            "estadia_id",
+            "renglon_id",
+            "producto_id",
+            "importe",
+            "cargado_por",
+            "cargado_en",
+            "anula_cargo_id",
+          ].map((c) => `cargo_de_folio.${c}`),
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
             "id",

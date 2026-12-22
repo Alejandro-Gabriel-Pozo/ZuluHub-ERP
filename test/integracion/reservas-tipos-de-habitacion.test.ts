@@ -649,6 +649,10 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "contador_de_reserva",
       "pacto_de_precio",
       "renglon_pactado",
+      "folio",
+      "vinculo_folio_estadia",
+      "liquidacion",
+      "cargo_de_folio",
     ];
     const DE_LOS_DISPARADORES = [
       // Los de los bloqueos y su ocupación (0172).
@@ -716,6 +720,22 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "renglon_valor_de_su_tarifa",
       "renglon_inmutable",
       "renglon_marca_de_no_dormida",
+      // Los de la cuenta de la estadía.
+      "folio_persona_del_contexto",
+      "folio_nace_abierto",
+      "folio_responsable_identificado",
+      "folio_inmutable",
+      "folio_cerrado",
+      "folio_noches_sin_pasar",
+      "folio_noches_sin_precio",
+      "folio_con_saldo",
+      "liquidacion_persona_del_contexto",
+      "cargo_persona_del_contexto",
+      "cargo_nace_vivo",
+      "cargo_cuenta_cerrada",
+      "cargo_de_su_renglon",
+      "cargo_inverso_exacto",
+      "cargo_inmutable",
     ];
 
     it("el mapa tiene exactamente las restricciones, índices únicos y nombres de los disparadores de las tablas de reservas", async () => {

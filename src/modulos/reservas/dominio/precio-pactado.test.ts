@@ -3,6 +3,8 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import {
   esCero,
   importeDeRenglon,
+  importeInverso,
+  laNocheSePuedePasar,
   nochesSinPrecio,
   renglonesFueraDeLasNoches,
   repartirElTotal,
@@ -83,6 +85,27 @@ describe("precio pactado: dominio", () => {
     expect(importeDeRenglon("x", "x")).toEqual({ ok: false, error: "IMPORTE_INVALIDO" });
     expect(esCero("0.00")).toBe(true);
     expect(esCero("0.01")).toBe(false);
+  });
+
+  it("se pasan las noches ya empezadas antes de hoy y la de la entrada: lo que una salida anticipada ya no saca", () => {
+    const dormida = { noDormida: false, finalizada: false };
+    expect(laNocheSePuedePasar("2027-01-10", "2027-01-10", "2027-01-10", dormida)).toBe(true);
+    expect(laNocheSePuedePasar("2027-01-11", "2027-01-11", "2027-01-10", dormida)).toBe(false);
+    expect(laNocheSePuedePasar("2027-01-11", "2027-01-12", "2027-01-10", dormida)).toBe(true);
+    expect(laNocheSePuedePasar("2027-01-12", "2027-01-11", "2027-01-10", dormida)).toBe(false);
+  });
+
+  it("la noche no dormida se pasa solo con la estadía finalizada, sea cual sea el día", () => {
+    const enCasa = { noDormida: true, finalizada: false };
+    const finalizada = { noDormida: true, finalizada: true };
+    expect(laNocheSePuedePasar("2027-01-10", "2027-01-20", "2027-01-10", enCasa)).toBe(false);
+    expect(laNocheSePuedePasar("2027-01-20", "2027-01-11", "2027-01-10", finalizada)).toBe(true);
+  });
+
+  it("el inverso de un cargo es el mismo importe con el signo cambiado", () => {
+    expect(importeInverso("33.34")).toBe("-33.34");
+    expect(importeInverso("-33.34")).toBe("33.34");
+    expect(importeInverso("0.00")).toBe("0.00");
   });
 
   it("la suma de una noche es menor que la de referencia solo si de verdad es menor", () => {
