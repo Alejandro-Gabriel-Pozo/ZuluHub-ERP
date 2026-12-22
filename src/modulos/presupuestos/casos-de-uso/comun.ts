@@ -78,6 +78,20 @@ export async function prepararCaso(
   return ok({ persona: contexto.personaId });
 }
 
+/**
+ * Guardar el contenido de un presupuesto exige preparar y, además, ajustar precios: todo renglón es libre (precio escrito a mano, con o sin descuento; DEC-VEN-124). Cuando entren los de carta
+ * y tarifa, el segundo pasa a pedirse solo si hay un renglón libre o un descuento.
+ */
+export async function prepararCasoDeCargar(
+  tx: TxDePresupuestos,
+  contexto: ContextoOperativo,
+  reglas: ReglasDeEmpresa,
+): Promise<Resultado<Readonly<{ persona: PersonaId }>, ErrorPrevio>> {
+  const preparar = await prepararCaso(tx, contexto, reglas, "presupuestos.preparar");
+  if (!preparar.ok) return preparar;
+  return prepararCaso(tx, contexto, reglas, "presupuestos.ajustar_precio");
+}
+
 /** La sucursal tiene que estar en el alcance de quien actúa. */
 export async function exigirLaSucursal(
   tx: TxDePresupuestos,

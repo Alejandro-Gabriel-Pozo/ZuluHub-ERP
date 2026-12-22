@@ -8,7 +8,7 @@ import {
   esId,
   esVersion,
   huellaDelContenido,
-  prepararCaso,
+  prepararCasoDeCargar,
   presupuestoBloqueado,
   type R,
 } from "./comun";
@@ -51,7 +51,7 @@ async function huellaVigente(
 }
 
 /**
- * Editar un BORRADOR (guard `presupuestos.preparar`): escribe una revisión nueva; las anteriores quedan. Con la versión esperada (`VERSION_DESACTUALIZADA` si otro lo cambió). Repetición
+ * Editar un BORRADOR (guards `presupuestos.preparar` y `presupuestos.ajustar_precio`): escribe una revisión nueva; las anteriores quedan. Con la versión esperada (`VERSION_DESACTUALIZADA` si otro lo cambió). Repetición
  * (`SIN_CAMBIOS`): pedir lo que ya dice devuelve lo vigente, aunque la versión sea vieja, sin escribir ni auditar.
  */
 export function armarEditarPresupuesto(dependencias: DependenciasDePresupuestos) {
@@ -69,12 +69,7 @@ export function armarEditarPresupuesto(dependencias: DependenciasDePresupuestos)
     return dependencias.transacciones.ejecutar(
       { contexto },
       async (tx): Promise<R<SalidaDeCambio>> => {
-        const previo = await prepararCaso(
-          tx,
-          contexto,
-          dependencias.reglas,
-          "presupuestos.preparar",
-        );
+        const previo = await prepararCasoDeCargar(tx, contexto, dependencias.reglas);
         if (!previo.ok) return previo;
         const actual = await presupuestoBloqueado(tx, contexto, entrada.presupuestoId);
         if (!actual.ok) return actual;
