@@ -198,6 +198,32 @@ describe.skipIf(base === null)("migración de la cuenta de la estadía (SQL dire
     });
   });
 
+  it("una noche ya pasada no se anula sin su contraasiento: no se confirma nada", async () => {
+    await conUnaNochePasada(async (s, ids, cargo) => {
+      acepta(await insertar(s, "cargo_de_folio", cargo()));
+      const pacto = randomUUID();
+      acepta(
+        await insertar(s, "pacto_de_precio", {
+          id: pacto,
+          ...deEmpresa(),
+          estadia_id: ids.estadia,
+          tipo: "POR_CAMBIO_DE_ESTADIA",
+          huella: HUELLA,
+          hecho_por: mundo.persona,
+          hecho_en: AHORA,
+        }),
+      );
+      // El camino de reprogramar, cancelar o volver a dormir: anula el renglón y no toca la cuenta.
+      acepta(
+        await s.intentar(
+          "update renglon_pactado set estado = 'ANULADO', anulado_por_pacto_id = $2, motivo_de_anulacion = 'REPROGRAMADA' where id = $1",
+          [ids.renglon, pacto],
+        ),
+      );
+      expect(fallo(await alConfirmar(s))).toMatch(/^(cargo|renglon_cargado)_coherente$/);
+    });
+  });
+
   it("el cargo lleva el importe de su noche, y el inverso es el negativo exacto", async () => {
     await conUnaNochePasada(async (s, _ids, cargo) => {
       expect(fallo(await insertar(s, "cargo_de_folio", cargo({ importe: "99.00" })))).toBe(
