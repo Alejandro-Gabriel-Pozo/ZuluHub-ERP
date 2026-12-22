@@ -6,5 +6,5 @@
   "estado": "CORREGIDA",
   "decision": "entre centros de costo con pendientes desiguales, cada parte es el piso de su proporción en centavos y todo el sobrante va a la primera sucursal por orden fijo (10,00 en tres = 3,34 / 3,33 / 3,33).",
   "que_cambia": "Un pago «a cuenta» repartido entre centros de costo deja el centavo (o los centavos) de más en la primera sucursal por orden fijo, no en la de mayor resto. Revertir: cambiar una función (prorratearConSobranteAlPrimero) por prorratear en distribuirPorCentroDeCosto.",
-  "donde": "Reemplazada en lo que se superpone por DEC-COM-218 (dueño 22/12/2026); alcance pendiente de confirmar. src/primitivas/dinero/prorrateo.ts; saldos_de_partes/dominio/distribucion.ts; regla del dueño del 21/11/2026 extendida por el orquestador a pendientes desiguales (SUPUESTO ante el dueño)"
+  "donde": "Reemplazada en lo que se superpone por DEC-COM-218 (dueño 22/12/2026); alcance confirmado el 22/12. src/primitivas/dinero/prorrateo.ts; saldos_de_partes/dominio/distribucion.ts; regla del dueño del 21/11/2026 extendida por el orquestador a pendientes desiguales (SUPUESTO ante el dueño)"
 }
