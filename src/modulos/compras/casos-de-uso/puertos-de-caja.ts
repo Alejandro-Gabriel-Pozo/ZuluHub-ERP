@@ -5,7 +5,7 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { SalidaParaMarcar } from "../dominio/marca-de-salida";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
-import type { TxDeCompras, TxDeConsultasDeCompras } from "./contrato";
+import type { TxDeCompras, TxDeConsultasDeCompras } from "./transaccion";
 
 /** Los motivos por los que caja no deja sacar o devolver el efectivo de un pago (los que caja distingue, traducidos a los códigos de compras). */
 export type CodigoDeEgresoDeCaja =

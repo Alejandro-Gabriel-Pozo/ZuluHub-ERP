@@ -3,23 +3,12 @@ import type { IvaDeLaEmpresa } from "./iva-de-la-empresa";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { Transacciones } from "../../../puertos/transacciones";
-import type { RepositorioDePresentaciones, RepositorioDeProductos } from "../../catalogo/publico";
-import type { RepositoriosDeClientes } from "../../clientes/publico";
-import type { PuertosDeStock, TxDeStock } from "../../stock/publico";
-import type { RepositoriosDeCompras } from "../persistencia/repositorios-de-compras";
+import type { PuertosDeStock } from "../../stock/publico";
 import type { EgresoDeCaja, SalidasParaCompras } from "./puertos-de-caja";
+import type { TxDeCompras, TxDeConsultasDeCompras } from "./transaccion";
 
 export type { CodigoDeEgresoDeCaja, EgresoDeCaja, SalidasParaCompras } from "./puertos-de-caja";
-
-/**
- * Lo que recibe el trabajo de una transacción de compras (ADR-004): los repositorios de compras, el directorio de partes (los proveedores son partes) y todo lo de stock (sucursal, auditoría, autorización,
- * estado de la empresa y los repositorios con que stock registra la entrada: la compra y su entrada de stock son UNA transacción). La composición lo arma sobre la conexión de la transacción.
- */
-export type TxDeCompras = TxDeStock &
-  RepositoriosDeCompras &
-  RepositoriosDeClientes &
-  /** Las presentaciones son del catálogo (X5): compras las lee por su repositorio, nunca por SQL a la tabla. */
-  Readonly<{ presentacionesDeProducto: RepositorioDePresentaciones }>;
+export type { TxDeCompras, TxDeConsultasDeCompras } from "./transaccion";
 
 export type CodigoDelLibroDeProveedores =
   | "LIBRO_DE_SALDOS_RECHAZADO"
@@ -338,16 +327,6 @@ export type DependenciasDeCompras = Readonly<{
   /** La condición de la empresa frente al IVA (la composición la lee de los datos fiscales). */
   ivaDeLaEmpresa: IvaDeLaEmpresa<TxDeCompras>;
 }>;
-
-/** Lo que reciben las consultas: transacciones de solo lectura con la autorización y los repositorios (que solo leen). */
-export type TxDeConsultasDeCompras = Pick<TxDeStock, "autorizacion"> &
-  RepositoriosDeCompras &
-  RepositoriosDeClientes &
-  Readonly<{
-    presentacionesDeProducto: RepositorioDePresentaciones;
-    /** Solo la lista del catálogo: «productos para comprar» busca con la MISMA regla de nombre que el catálogo (una regla, un lugar). */
-    productos: Pick<RepositorioDeProductos, "listar">;
-  }>;
 
 export type DependenciasDeConsultasDeCompras = Readonly<{
   transacciones: Transacciones<TxDeConsultasDeCompras>;
