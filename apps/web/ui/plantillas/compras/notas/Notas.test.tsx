@@ -349,7 +349,8 @@ describe("«Cargar una nota del proveedor»", () => {
       const irA = vi.fn();
       await render(formulario(servidor, { irA }));
       await completar();
-      tocar(boton("Guardar"));
+      // Un toque real saca el foco del último importe; `tocar` (click del DOM) lo deja ahí y el foco del motivo pasaba a depender de que el navegador alcanzara a soltarlo del `fieldset` apagado antes de la respuesta.
+      await userEvent.click(boton("Guardar"));
       await expect.element(campo()).toBeVisible();
       await expect.element(page.getByText(TEXTO_DEL_REQUERIDO)).toBeVisible();
       expect(document.body.textContent?.split(TEXTO_DEL_REQUERIDO).length).toBe(2);
