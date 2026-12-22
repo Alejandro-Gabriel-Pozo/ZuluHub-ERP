@@ -285,6 +285,8 @@ const TABLAS_DE_NEGOCIO = [
   "valor_de_tarifa", // 0191
   "regla_de_tarifa", // 0191
   "feriado", // 0191
+  "pacto_de_precio", // renglones pactados
+  "renglon_pactado",
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
@@ -669,6 +671,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "valor_de_tarifa:SELECT", // 0191
           "regla_de_tarifa:SELECT", // 0191
           "feriado:SELECT", // 0191
+          "pacto_de_precio:SELECT", // renglones pactados
+          "renglon_pactado:SELECT",
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
@@ -1012,6 +1016,13 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["armado_id", "cama_id"].map((c) => `pedernal_app:estadia.${c}`),
           // 0178: la estadía se vincula una vez con un cliente y se anonimiza una vez
           ...["parte_id", "anonimizada_en"].map((c) => `pedernal_app:estadia.${c}`),
+          // Renglones pactados: lo único que cambia es que se anulan o se marcan como no dormidos
+          ...[
+            "estado",
+            "anulado_por_pacto_id",
+            "motivo_de_anulacion",
+            "no_dormida_por_pacto_id",
+          ].map((c) => `pedernal_app:renglon_pactado.${c}`),
           // 0171: figuras del salón; la figura cambia de lugar, de tamaño y de estado (nunca de tipo ni de sucursal); su casilla solo se activa o se desactiva
           ...["columna", "fila", "ancho", "alto", "activa"].map(
             (c) => `pedernal_app:figura_de_salon.${c}`,
@@ -2515,6 +2526,35 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "cargado_en",
             "cargado_por",
           ].map((c) => `feriado.${c}`),
+          // Renglones pactados: ni estado, ni anulación, ni la marca de cuenta al nacer
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "estadia_id",
+            "tipo",
+            "huella",
+            "motivo",
+            "hecho_por",
+            "hecho_en",
+          ].map((c) => `pacto_de_precio.${c}`),
+          ...[
+            "empresa_id",
+            "sucursal_id",
+            "estadia_id",
+            "pacto_id",
+            "noche",
+            "producto_id",
+            "clave_de_ocupacion",
+            "cantidad",
+            "importe",
+            "origen",
+            "tarifa_id",
+            "valor_id",
+            "origen_del_precio",
+            "motivo_de_cortesia",
+            "no_dormida_por_pacto_id",
+          ].map((c) => `renglon_pactado.${c}`),
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
             "id",

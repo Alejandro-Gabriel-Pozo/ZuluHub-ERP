@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { aplicarLosRenglones, revertirLosRenglones } from "./reservas-renglones-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
 
@@ -593,6 +594,7 @@ describe.skipIf(base === null)("migración 0173: estadías (SQL directo)", () =>
           join(CARPETA_DE_MIGRACIONES, "0176_reserva_cabecera.sql"),
           "utf8",
         );
+        await c.query(await revertirLosRenglones());
         await c.query(reversionDeCabecera);
         await c.query(reversionDeArmados);
         const con = await foto(c);
@@ -611,6 +613,7 @@ describe.skipIf(base === null)("migración 0173: estadías (SQL directo)", () =>
         expect(await foto(c)).toBe(con);
         await c.query(armados);
         await c.query(cabecera);
+        await c.query(await aplicarLosRenglones());
       } finally {
         await c.end();
         await aparte.destruir();

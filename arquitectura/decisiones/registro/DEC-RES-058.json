@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-058",
+  "fecha": "2026-12-21",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "CORREGIDA",
+  "decision": "Recepción pacta a tarifa o, en noche agregada, al precio de la reserva (promo o cortesía menor que tarifa: gerente o admin). Sin cargo = cortesía: permiso propio, motivo y reporte.",
+  "que_cambia": "Construido: permiso «Dar una noche de cortesía», motivo, quién y cuándo y reporte. SUPUESTO: precio a mano menor que la tarifa cuenta como promoción; sin tarifa con qué comparar, pide ajustar; comparación por noche.",
+  "donde": "Dueño 22/12/2026, vía Padre: «058 sí, con dos cambios» (noche agregada: tarifa o precio de la reserva; sin cargo es cortesía con permiso propio). Y: «Los permisos tienen que ser delegables al operador igual»."
+}
