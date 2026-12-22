@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -20,6 +20,7 @@ import {
   repoSanoEnDisco,
   retiroCompleto,
 } from "./guardian-apoyo";
+import { PARTES_DEL_VERIFICADOR } from "./guardian-mutantes-d-apoyo";
 
 /**
  * La vigilancia de la versión anterior (`no-debilitar.cjs`): el verificador de la BASE corre contra el
@@ -2623,6 +2624,36 @@ describe("de punta a punta: el verificador de la base sobre el árbol del PR (CL
     expect(sano.salida).not.toContain("invariantes-sin-base");
     expect(sano.salida).not.toContain("AVISO");
   });
+
+  it("el verificador partido: cada parte la carga el punto de entrada y la muta un grupo CRITICO", () => {
+    const partes = readdirSync(join(RAIZ, PARTES_DEL_VERIFICADOR));
+    expect(partes.length).toBeGreaterThanOrEqual(10);
+    const entrada = leerEn(RAIZ, VERIFICADOR);
+    const mutados = readdirSync(join(RAIZ, "arquitectura/mutacion"))
+      .map(
+        (nombre) =>
+          JSON.parse(leerEn(RAIZ, `arquitectura/mutacion/${nombre}`)) as {
+            archivos: string;
+            nivel: string;
+          },
+      )
+      .filter((grupo) => grupo.nivel === "CRITICO")
+      .flatMap((grupo) => grupo.archivos.split(","));
+    for (const parte of partes) {
+      expect(entrada, parte).toContain(`require("./no-debilitar/${parte}")`);
+      expect(mutados, parte).toContain(`${PARTES_DEL_VERIFICADOR}/${parte}`);
+    }
+  });
+
+  it("una base a la que le falta una parte del verificador no da verde", () => {
+    for (const parte of readdirSync(join(RAIZ, PARTES_DEL_VERIFICADOR))) {
+      const base = arbolDesdeElRepo();
+      rmSync(join(base, PARTES_DEL_VERIFICADOR, parte));
+      const r = vigilar(base, arbolDesdeElRepo());
+      expect(r.estado, parte).not.toBe(0);
+      expect(r.salida, parte).not.toContain("OK");
+    }
+  }, 120_000);
 
   it("la matriz partida: perder una parte entera o la segunda mitad de un invariante falla", () => {
     const base = arbolDesdeElRepo();
