@@ -24,7 +24,10 @@ const leer = (archivo: string): Promise<string> =>
   readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
 
 const MIGRACION_DE_CONCEPTOS = archivoDe(".", "_conceptos_de_tarifa_y_precio_por_armado.sql");
-const REVERSION_DE_CONCEPTOS = archivoDe("reversiones", "_revertir_conceptos_de_tarifa.sql");
+const REVERSION_DE_CONCEPTOS = archivoDe(
+  "reversiones",
+  "_revertir_conceptos_de_tarifa_y_precio_por_armado.sql",
+);
 
 /**
  * Cuelgan de la estadía y de las tarifas: las pruebas de reversión de lo anterior los quitan primero y los vuelven a poner al final. Los conceptos de tarifa (que amplían restricciones de los

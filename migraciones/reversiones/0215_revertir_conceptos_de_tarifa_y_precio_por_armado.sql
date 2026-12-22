@@ -1,6 +1,6 @@
--- 0215_revertir_conceptos_de_tarifa: quita los conceptos y el precio por armado; devuelve restricciones y funciones a como las dejaron 0191 y 0213. FRENA (55000) si hay algo cargado con lo
+-- 0215_revertir_conceptos_de_tarifa_y_precio_por_armado: quita los conceptos y el precio por armado; devuelve restricciones y funciones a como las dejaron 0191 y 0213. FRENA (55000) si hay algo cargado con lo
 -- nuevo (conceptos, precios o reglas por armado o por persona, o noches pactadas con esas claves): es precio del hotel y su historia, y no se descarta sin decisión del dueño.
--- Se corre en UNA sola transacción, con el dueño de la base:  BEGIN; \i migraciones/reversiones/0215_revertir_conceptos_de_tarifa.sql  COMMIT;
+-- Se corre en UNA sola transacción, con el dueño de la base:  BEGIN; \i migraciones/reversiones/0215_revertir_conceptos_de_tarifa_y_precio_por_armado.sql  COMMIT;
 DO $$
 DECLARE
   v_conceptos bigint;

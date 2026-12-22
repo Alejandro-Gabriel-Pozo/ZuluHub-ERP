@@ -5,7 +5,7 @@
 -- La carga queda a nombre de quien creó la tarifa (la migración no tiene persona); se reconoce porque `creado_en` es la hora de la migración. Una tarifa sin ningún precio vigente queda sin
 -- conceptos y por lo tanto SIN TARIFA hasta que se le carguen.
 --
--- Reglas (las de 0191): reversión en `migraciones/reversiones/0215_revertir_conceptos_de_tarifa.sql`, que FRENA (55000) si hay algo cargado con lo nuevo. Sin SECURITY DEFINER; `search_path`
+-- Reglas (las de 0191): reversión en `migraciones/reversiones/0215_revertir_conceptos_de_tarifa_y_precio_por_armado.sql`, que FRENA (55000) si hay algo cargado con lo nuevo. Sin SECURITY DEFINER; `search_path`
 -- fijo; nadie borra ni trunca; privilegios por columna; RLS activa y forzada; FK compuestas por empresa.
 --
 --  C1. Un concepto es un producto VENDIBLE dentro de una tarifa, con: `rol` BASE (obligatorio: sin su precio la noche no tiene tarifa) o ADICIONAL; `cobro` POR_ARMADO (un precio por tipo de
