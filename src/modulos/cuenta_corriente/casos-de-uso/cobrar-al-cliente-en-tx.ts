@@ -99,6 +99,7 @@ export type ErrorAlCobrarAlClienteEnTx = ErrorPropio | MotivoDeRechazo | ErrorDe
  *  · `A_DEUDA`: reparte lo más antiguo primero, escribe los asientos, los imputa y deja la constancia `COBRANZA_A_CUENTA_REGISTRADA`;
  *  · `SENA`: un solo asiento SENA por el total, sin imputar (la deuda no se toca), con la constancia `SENA_REGISTRADA`; en la salida `imputado` y `aFavor` van en cero.
  * Todo o nada. `destino` va aparte de la entrada a propósito: lo fija el código que llama, nunca un pedido que venga de la pantalla.
+ * SUPUESTO (DEC-CCL-024, sin decidir): la seña suma en el saldo de la cuenta como cualquier crédito (baja la deuda y sube lo disponible para comprar a cuenta).
  * Una seña no se anula por `anularCobranzaACuenta` (responde `COBRANZA_NO_ENCONTRADA`) ni por la puerta de Caja; quién la anula o la devuelve es de la reserva.
  *
  * LO QUE DEBE HACER QUIEN LLAMA (la pieza NO lo hace):
