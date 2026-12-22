@@ -310,6 +310,12 @@
     "apps/web/servidor/acciones-de-la-ficha-del-proveedor.ts",
     "apps/web/ui/plantillas/compras/proveedor/*"
   ],
+  "test/web/ficha-de-destinatario-de-pedidos.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/pedidos-de-pago/destinatario/**",
+    "apps/web/app/s/app/acciones-de-destinatario-de-pedidos.ts",
+    "apps/web/servidor/destinatario-de-pedidos.ts",
+    "apps/web/ui/plantillas/compras/pedidos-de-pago/*"
+  ],
   "test/web/ficha-de-devoluciones.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/devoluciones/**",
     "apps/web/app/s/app/acciones-de-devoluciones-al-proveedor.ts",
