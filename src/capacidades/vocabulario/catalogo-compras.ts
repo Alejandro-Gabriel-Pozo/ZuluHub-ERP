@@ -11,23 +11,6 @@ import { TEXTOS_DE_RUBROS_DE_GASTO } from "./textos-de-rubros-de-gasto";
  */
 const D = { decision: "DEC-0937" } as const;
 export const TEXTOS_DE_COMPRAS = {
-  // Los buscadores de producto y de proveedor, cuando hay más de los que se listan (dueño, hoja 4 del 22/12: «3. A» y «4. A»).
-  "compras.busqueda.escribi_para_ver_mas": {
-    porDefecto: "Escribí para ver más",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
-        nombre: "textosDeNuevaCompra",
-      },
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/compras/ordenes/textos-de-ordenes.ts",
-        nombre: "textosDeOrdenes",
-      },
-    ],
-    fuente: { decision: "DEC-COM-214" },
-  },
   // compra.html, «Textos aprobados» (09/11/2026), filas «Lista» y «Nueva compra» (D175: «Recibida sin facturar» y «Comprar y recibir» son de la decisión 35)
   "compras.compra.compras": { porDefecto: "Compras" },
   // «Compra» antes del número («Compra 5 · Carnes del Sur», título de la ficha): `compra-corregir-anular.html` (`vLista`, `vFicha`), aceptada por delegación (DDD:187). Distinta de `stock.motivo.compra` (motivo de un movimiento): otro uso, otra clave.
