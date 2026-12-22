@@ -751,6 +751,37 @@ describe.skipIf(base === null)("tarifas: casos de uso y consultas", () => {
   });
 
   describe("conceptos", () => {
+    it("una tarifa que quedó sin conceptos no cotiza ninguna noche (SIN_CONCEPTO_BASE)", async () => {
+      const { tarifa, periodo, categoria } = await armado();
+      valor(
+        await casos.cargarValores(m.ctx(), {
+          tarifaId: tarifa.id,
+          versionEsperada: tarifa.version,
+          valores: [filaDeValor(periodo.id, categoria)],
+        }),
+      );
+      // Como la deja la migración si no tenía precios: sin filas (el dueño de la base, saltando los disparadores, es la única forma de llegar acá).
+      await dueno.query("begin");
+      await dueno.query("set local session_replication_role = replica");
+      await dueno.query("delete from concepto_de_tarifa where tarifa_id = $1", [tarifa.id]);
+      await dueno.query("commit");
+      expect(
+        valor(
+          await consultas.cotizar(m.ctx(), {
+            tarifaId: tarifa.id,
+            categoriaId: categoria,
+            entrada: "2027-01-04",
+            salida: "2027-01-05",
+            adultos: 2,
+            menores: 0,
+          }),
+        ),
+      ).toEqual({
+        estado: "SIN_VALOR",
+        noches: [{ noche: "2027-01-04", motivo: "SIN_CONCEPTO_BASE" }],
+      });
+    });
+
     it("la base rechaza al confirmar una tarifa dada de alta sin concepto base", async () => {
       const r = await entorno.ejecutar({ contexto: m.ctx() }, async (tx) => {
         const creada = await tx.tarifas.insertarTarifa(m.empresa, {

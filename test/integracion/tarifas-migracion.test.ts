@@ -7,7 +7,12 @@ import { productoDeBase } from "./catalogo-apoyo";
 import { crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo, denegado, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
-import { aplicarLosRenglones, revertirLosRenglones } from "./reservas-renglones-apoyo";
+import {
+  aplicarLosConceptos,
+  aplicarLosRenglones,
+  revertirLosConceptos,
+  revertirLosRenglones,
+} from "./reservas-renglones-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
 
@@ -510,6 +515,111 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
         expect((await s1.confirmar()).ok).toBe(true);
         acepta(await baja);
       });
+    });
+  });
+
+  describe("0215 sobre tarifas que ya existen (relleno de conceptos)", () => {
+    it("cada producto con precio vigente queda como concepto BASE de su forma; lo retirado no; repetir el relleno no duplica", async () => {
+      const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
+      const c = new pg.Client({ connectionString: aparte.base.dueno });
+      await c.connect();
+      try {
+        await c.query(await revertirLosConceptos());
+        const mundo = await crearMundo(c);
+        const [habitacion, porMenor, retirado] = [
+          await productoDeBase(c, mundo.empresa, { nombre: nombreUnico("Alojamiento") }),
+          await productoDeBase(c, mundo.empresa, { nombre: nombreUnico("Suplemento") }),
+          await productoDeBase(c, mundo.empresa, { nombre: nombreUnico("Retirado") }),
+        ];
+        const t = randomUUID();
+        const p = randomUUID();
+        await conAppDe(aparte.base, mundo, async (s) => {
+          const tipoId = randomUUID();
+          acepta(
+            await s.intentar(
+              `insert into categoria_de_recurso (id, empresa_id, sucursal_id, nombre, encuadre, creada_en, creada_por) values ($1, $2, $3, 'Doble', 'HOSPEDAJE', $4, $5)`,
+              [tipoId, mundo.empresa, mundo.sucursal, AHORA, mundo.persona],
+            ),
+          );
+          acepta(
+            await s.intentar(
+              `insert into capacidad_de_categoria (id, empresa_id, categoria_id, vigente_desde, maximo_adultos, maximo_menores, plazas, plazas_en_cama_compartida,
+               maximo_camas_extra, maximo_cunas, cargada_en, cargada_por) values ($1, $2, $3, $4, 2, 1, 2, 0, 1, 0, $5, $6)`,
+              [randomUUID(), mundo.empresa, tipoId, ALTA, AHORA, mundo.persona],
+            ),
+          );
+          acepta(
+            await s.intentar(
+              `insert into tarifa (id, empresa_id, sucursal_id, nombre, unidad_de_cobro, redondeo, creada_en, creada_por)
+               values ($1, $2, $3, 'Rack', 'UNIDAD_NOCHE', 100, $4, $5)`,
+              [t, mundo.empresa, mundo.sucursal, AHORA, mundo.persona],
+            ),
+          );
+          acepta(
+            await s.intentar(
+              `insert into periodo_de_tarifa (id, empresa_id, sucursal_id, tarifa_id, noches, cargado_en, cargado_por)
+               values ($1, $2, $3, $4, daterange('2027-01-01', '2027-02-01'), $5, $6)`,
+              [p, mundo.empresa, mundo.sucursal, t, AHORA, mundo.persona],
+            ),
+          );
+          for (const [producto, clave, adultos, importe] of [
+            [habitacion, "ADULTOS", 1, "60000"],
+            [habitacion, "ADULTOS", 2, "70000"],
+            [porMenor, "MENOR", null, "0"],
+            [retirado, "ADULTOS", 2, null],
+          ] as const) {
+            acepta(
+              await s.intentar(
+                `insert into valor_de_tarifa (id, empresa_id, sucursal_id, tarifa_id, periodo_id, categoria_id, producto_id, clave_de_ocupacion, adultos, importe, cargado_por)
+                 values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+                [
+                  randomUUID(),
+                  mundo.empresa,
+                  mundo.sucursal,
+                  t,
+                  p,
+                  tipoId,
+                  producto,
+                  clave,
+                  adultos,
+                  importe,
+                  mundo.persona,
+                ],
+              ),
+            );
+          }
+          expect((await s.confirmar()).ok).toBe(true);
+        });
+        const migracion = await aplicarLosConceptos();
+        await c.query(migracion);
+        const conceptos = async () =>
+          (
+            await c.query<{ producto_id: string; rol: string; cobro: string; cargado_por: string }>(
+              "select producto_id, rol, cobro, cargado_por from concepto_de_tarifa where tarifa_id = $1 order by cobro",
+              [t],
+            )
+          ).rows;
+        const esperados = [
+          {
+            producto_id: habitacion,
+            rol: "BASE",
+            cobro: "POR_CANTIDAD_DE_ADULTOS",
+            cargado_por: mundo.persona,
+          },
+          { producto_id: porMenor, rol: "BASE", cobro: "POR_MENOR", cargado_por: mundo.persona },
+        ];
+        expect(await conceptos()).toEqual(esperados);
+        const relleno = /INSERT INTO concepto_de_tarifa [\s\S]*?;\n/.exec(migracion)?.[0];
+        expect(relleno).toBeDefined();
+        await c.query("begin");
+        await c.query("set local session_replication_role = replica");
+        expect((await c.query(relleno as string)).rowCount).toBe(0);
+        await c.query("commit");
+        expect(await conceptos()).toEqual(esperados);
+      } finally {
+        await c.end();
+        await aparte.destruir();
+      }
     });
   });
 

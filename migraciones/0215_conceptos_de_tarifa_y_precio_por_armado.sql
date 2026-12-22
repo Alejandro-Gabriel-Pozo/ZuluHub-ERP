@@ -1,7 +1,9 @@
 -- 0215_conceptos_de_tarifa_y_precio_por_armado: cada tarifa dice QUÉ CONCEPTOS cobra y CÓMO se cobra cada uno (plan v2 de tarifas, PR 1; DEC-RES-067). Número PROVISORIO: el definitivo se asigna al mergear.
 --
 -- NO es puramente aditiva: agrega una tabla y dos columnas NULAS, y REEMPLAZA restricciones y dos funciones de 0191 y 0213 por versiones que admiten más. Toda fila que hoy es válida lo sigue
--- siendo; ninguna columna ni dato se borra y no hay relleno. Una tarifa anterior a esta migración queda sin conceptos y por lo tanto SIN TARIFA hasta que se le carguen (se cierra por defecto).
+-- siendo y ninguna columna ni dato se borra. RELLENO: cada tarifa anterior recibe como conceptos BASE los productos que hoy tienen precio vigente (así cotiza igual que antes, DEC-RES-067).
+-- La carga queda a nombre de quien creó la tarifa (la migración no tiene persona); se reconoce porque `creado_en` es la hora de la migración. Una tarifa sin ningún precio vigente queda sin
+-- conceptos y por lo tanto SIN TARIFA hasta que se le carguen.
 --
 -- Reglas (las de 0191): reversión en `migraciones/reversiones/0215_revertir_conceptos_de_tarifa.sql`, que FRENA (55000) si hay algo cargado con lo nuevo. Sin SECURITY DEFINER; `search_path`
 -- fijo; nadie borra ni trunca; privilegios por columna; RLS activa y forzada; FK compuestas por empresa.
@@ -57,6 +59,36 @@ CREATE TABLE concepto_de_tarifa (
   CONSTRAINT concepto_baja_ck CHECK (vigente = (dado_de_baja_en IS NULL AND dado_de_baja_por IS NULL))
 );
 CREATE UNIQUE INDEX concepto_vigente_uk ON concepto_de_tarifa (empresa_id, tarifa_id, producto_id, (cobro = 'POR_MENOR')) WHERE (vigente);
+
+-- ---------------------------------------------------------------------------------------------
+-- Relleno de las tarifas que ya existen. Va ANTES de los disparadores y de la RLS de la tabla (no hay persona de contexto). Un rol que no evada RLS leería cero filas y el relleno quedaría
+-- vacío sin avisar: se frena. Idempotente: no repite un concepto que ya esté.
+-- ---------------------------------------------------------------------------------------------
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND (rolsuper OR rolbypassrls)) THEN
+    RAISE EXCEPTION 'el relleno de conceptos necesita que el rol que migra evada RLS (superusuario o BYPASSRLS)' USING ERRCODE = '55000';
+  END IF;
+END
+$$;
+
+INSERT INTO concepto_de_tarifa (empresa_id, sucursal_id, tarifa_id, producto_id, rol, cobro, incluido, cargado_en, cargado_por)
+SELECT DISTINCT t.empresa_id, t.sucursal_id, t.id, v.producto_id, 'BASE',
+       CASE v.clave_de_ocupacion WHEN 'MENOR' THEN 'POR_MENOR' ELSE 'POR_CANTIDAD_DE_ADULTOS' END, false, now(), t.creada_por
+  FROM (
+    SELECT DISTINCT ON (empresa_id, periodo_id, categoria_id, producto_id, clave_de_ocupacion, adultos)
+           empresa_id, tarifa_id, periodo_id, producto_id, clave_de_ocupacion, importe
+      FROM valor_de_tarifa
+     ORDER BY empresa_id, periodo_id, categoria_id, producto_id, clave_de_ocupacion, adultos, vigente_desde DESC
+  ) v
+  JOIN periodo_de_tarifa p ON p.id = v.periodo_id AND p.empresa_id = v.empresa_id AND p.vigente
+  JOIN tarifa t ON t.id = v.tarifa_id AND t.empresa_id = v.empresa_id
+ WHERE v.importe IS NOT NULL
+   AND NOT EXISTS (
+     SELECT 1 FROM concepto_de_tarifa c
+      WHERE c.empresa_id = t.empresa_id AND c.tarifa_id = t.id AND c.producto_id = v.producto_id
+        AND (c.cobro = 'POR_MENOR') = (v.clave_de_ocupacion = 'MENOR')
+   );
 
 CREATE FUNCTION concepto_validar_alta() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
