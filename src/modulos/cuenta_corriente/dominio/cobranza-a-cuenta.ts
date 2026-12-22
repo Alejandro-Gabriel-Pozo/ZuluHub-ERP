@@ -2,6 +2,7 @@ import { importeCero, restar, sumar, type Importe } from "../../../primitivas/di
 import { uuidV5DeLista } from "../../../primitivas/identificadores/uuid-determinista";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import {
+  CLASE_DE_LA_SENA,
   conSigno,
   distribuirPorCentroDeCosto,
   repartirLoMasAntiguo,
@@ -21,7 +22,7 @@ export const ORIGEN_DE_LA_COBRANZA_A_CUENTA = "caja.movimiento_de_dinero";
 export const CLASE_DE_LA_COBRANZA_A_CUENTA = "COBRANZA";
 export const CLASE_DEL_CREDITO_A_FAVOR = "CREDITO_A_FAVOR";
 /** La seña de una reserva (0182; P-V3-1 = A): NUNCA se reparte ni se aplica como un saldo a favor cualquiera; solo la aplica su reserva (T5). */
-export const CLASE_DE_LA_SENA = "SENA";
+export { CLASE_DE_LA_SENA };
 export const ORDEN_DE_LA_COBRANZA = 1;
 export const ORDEN_DEL_EXCEDENTE = 2;
 /** La seña tiene su propio orden: así `anularCobranzaACuenta`, que solo mira 1 y 2, no la encuentra. Quién la anula o la devuelve es de la reserva (T7). */
