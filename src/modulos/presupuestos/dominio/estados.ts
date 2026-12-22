@@ -31,7 +31,7 @@ export const sePuedeEditar = (estado: EstadoDePresupuesto): boolean => estado ==
 
 /**
  * Vencido: se envió y su último día de validez ya pasó (`validezHasta` es el último día que vale, en el calendario de Argentina; `hoy` también). Aceptar uno vencido se permite con confirmación
- * (SUPUESTO (DEC-VEN-117)): esta función solo avisa.
+ * (se confirma en P2): esta función solo avisa.
  */
 export const estaVencido = (
   estado: EstadoDePresupuesto,

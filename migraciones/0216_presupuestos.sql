@@ -1,5 +1,8 @@
 -- 0216_presupuestos: el PRESUPUESTO que se le emite a un cliente empresa ANTES de facturar (Organismos, P1; plan aceptado por Padre; DEC-VEN-113 y DEC-VEN-114, confirmadas por el dueño el 22/12/2026).
--- Solo INFORMA: no asienta, no suma saldo, no consume límite y no reserva nada. Esta migración no toca ninguna tabla existente: son tres tablas nuevas y sus disparadores. No mueve plata.
+-- Solo INFORMA: no asienta, no suma saldo, no consume límite y no reserva nada. Esta migración no toca ninguna tabla existente: son cuatro tablas nuevas y sus disparadores. No mueve plata.
+--
+-- Modelo (aceptado por Padre el 22/12/2026): el encabezado lleva lo que sale impreso (título, subtítulo, destinatario, período del servicio); las SECCIONES agrupan renglones con título y descripción; cada renglón
+-- dice DE DÓNDE salió su precio (LIBRE, CARTA o TARIFA; DEC-VEN-115 y DEC-VEN-116) y guarda la FOTO del precio, la descripción y la alícuota: nada se vuelve a cotizar.
 --
 -- Reglas de esta migración (las mismas de 0001 a 0213):
 --  * Su reversión es un script aparte, revisado: `migraciones/reversiones/0216_revertir_presupuestos.sql`. FRENA (55000) si alguna de las tablas tiene filas.
@@ -17,6 +20,7 @@
 --  P3. Editar un BORRADOR no borra renglones: sube `revision` y escribe los renglones de la revisión nueva; los de las anteriores quedan. Enviado, no se edita: se hace otro que `reemplaza_a` a este.
 --  P4. Estados: BORRADOR -> ENVIADO -> ACEPTADO | RECHAZADO; ANULADO desde BORRADOR, ENVIADO o ACEPTADO, con motivo. VENCIDO no se guarda: se deriva de `validez_hasta`. RECHAZADO y ANULADO son finales.
 --  P5. Todo cambio sube `version` en uno (control de concurrencia optimista).
+--  P7. Secciones y renglones son de una revisión; un renglón cuelga de una sección de SU revisión. El subtotal de una sección es la suma de sus renglones (no se guarda).
 --  P6. DIFERIDO AL COMMIT: el total del encabezado es la suma de los renglones de la revisión vigente, que tiene entre 1 y 200; no hay renglones de una revisión que el encabezado no alcanzó.
 
 DO $$
@@ -24,10 +28,11 @@ BEGIN
   IF to_regclass('public.parte') IS NULL OR to_regclass('public.comprobante_linea') IS NULL
      OR to_regprocedure('pg_catalog.uuidv7()') IS NULL OR to_regprocedure('public.solo_insercion()') IS NULL
      OR to_regprocedure('public.sin_borrado()') IS NULL OR to_regprocedure('public.app_empresa_id()') IS NULL
+     OR to_regclass('public.precio_de_venta') IS NULL OR to_regclass('public.tarifa') IS NULL OR to_regclass('public.categoria_de_recurso') IS NULL
      OR to_regprocedure('public.app_persona_id()') IS NULL OR to_regprocedure('public.empresa_operable(uuid)') IS NULL THEN
-    RAISE EXCEPTION '0216 necesita 0001, 0009 y 0034 aplicadas antes y Postgres 18 (uuidv7)' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0216 necesita 0001, 0009, 0025, 0034, 0168 y 0191 aplicadas antes y Postgres 18 (uuidv7)' USING ERRCODE = '55000';
   END IF;
-  IF to_regclass('public.presupuesto') IS NOT NULL OR to_regclass('public.presupuesto_renglon') IS NOT NULL OR to_regclass('public.contador_de_presupuesto') IS NOT NULL THEN
+  IF to_regclass('public.presupuesto') IS NOT NULL OR to_regclass('public.presupuesto_renglon') IS NOT NULL OR to_regclass('public.presupuesto_seccion') IS NOT NULL OR to_regclass('public.contador_de_presupuesto') IS NOT NULL THEN
     RAISE EXCEPTION 'los presupuestos nacen en 0216: alguna de sus tablas ya existe (alguien la creó a mano); hay que revisarla antes de migrar' USING ERRCODE = '55000';
   END IF;
 END
@@ -77,6 +82,11 @@ CREATE TABLE presupuesto (
   moneda           char(3) NOT NULL DEFAULT 'ARS',
   total            numeric(18,2) NOT NULL,
   validez_hasta    date NOT NULL,                    -- el último día que vale (calendario de Argentina)
+  titulo           text NOT NULL,                    -- lo que encabeza la hoja impresa
+  subtitulo        text,
+  destinatario     text,                             -- a quién va dirigido («Personal de la subsecretaría»), además del cliente
+  servicio_desde   date,
+  servicio_hasta   date,
   estado           text NOT NULL DEFAULT 'BORRADOR',
   revision         integer NOT NULL DEFAULT 1,
   version          integer NOT NULL DEFAULT 1,
@@ -96,6 +106,7 @@ CREATE TABLE presupuesto (
   actualizado_en   timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT presupuesto_pkey PRIMARY KEY (id),
   CONSTRAINT presupuesto_id_empresa_uk UNIQUE (id, empresa_id),
+  CONSTRAINT presupuesto_id_empresa_sucursal_uk UNIQUE (id, empresa_id, sucursal_id),
   CONSTRAINT presupuesto_numero_uk UNIQUE (empresa_id, numero),
   CONSTRAINT presupuesto_reemplaza_uk UNIQUE (empresa_id, reemplaza_a),
   CONSTRAINT presupuesto_empresa_fkey FOREIGN KEY (empresa_id) REFERENCES empresa (id),
@@ -113,6 +124,10 @@ CREATE TABLE presupuesto (
   CONSTRAINT presupuesto_estado_ck CHECK (estado IN ('BORRADOR', 'ENVIADO', 'ACEPTADO', 'RECHAZADO', 'ANULADO')),
   CONSTRAINT presupuesto_revision_ck CHECK (revision BETWEEN 1 AND 1000),
   CONSTRAINT presupuesto_version_ck CHECK (version >= 1),
+  CONSTRAINT presupuesto_titulo_ck CHECK (texto_fiscal_valido(titulo, 200)),
+  CONSTRAINT presupuesto_subtitulo_ck CHECK (subtitulo IS NULL OR texto_fiscal_valido(subtitulo, 200)),
+  CONSTRAINT presupuesto_destinatario_ck CHECK (destinatario IS NULL OR texto_fiscal_valido(destinatario, 200)),
+  CONSTRAINT presupuesto_servicio_ck CHECK ((servicio_desde IS NULL) = (servicio_hasta IS NULL) AND (servicio_desde IS NULL OR servicio_desde <= servicio_hasta)),
   CONSTRAINT presupuesto_huella_ck CHECK (huella ~ '^[0-9a-f]{64}$'),
   CONSTRAINT presupuesto_motivo_de_rechazo_ck CHECK (motivo_de_rechazo IS NULL OR texto_de_catalogo_valido(motivo_de_rechazo, 200)),
   CONSTRAINT presupuesto_motivo_de_anulacion_ck CHECK (motivo_de_anulacion IS NULL OR texto_de_catalogo_valido(motivo_de_anulacion, 200)),
@@ -137,14 +152,49 @@ CREATE TABLE presupuesto (
 CREATE INDEX presupuesto_por_parte_idx ON presupuesto (empresa_id, parte_id);
 
 -- ---------------------------------------------------------------------------------------------
--- Los renglones: solo inserción; cada revisión tiene los suyos (formas iguales a `comprobante_linea`)
+-- Las secciones: solo inserción; cada revisión tiene las suyas
 -- ---------------------------------------------------------------------------------------------
-CREATE TABLE presupuesto_renglon (
+CREATE TABLE presupuesto_seccion (
   id              uuid NOT NULL DEFAULT uuidv7(),
   empresa_id      uuid NOT NULL,
   presupuesto_id  uuid NOT NULL,
   revision        integer NOT NULL,
   posicion        smallint NOT NULL,
+  titulo          text NOT NULL,
+  descripcion     text,
+  creado_en       timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT presupuesto_seccion_pkey PRIMARY KEY (id),
+  CONSTRAINT presupuesto_seccion_posicion_uk UNIQUE (empresa_id, presupuesto_id, revision, posicion),
+  CONSTRAINT presupuesto_seccion_empresa_fkey FOREIGN KEY (empresa_id) REFERENCES empresa (id),
+  CONSTRAINT presupuesto_seccion_presupuesto_fkey FOREIGN KEY (presupuesto_id, empresa_id) REFERENCES presupuesto (id, empresa_id),
+  CONSTRAINT presupuesto_seccion_revision_ck CHECK (revision BETWEEN 1 AND 1000),
+  CONSTRAINT presupuesto_seccion_posicion_ck CHECK (posicion BETWEEN 1 AND 50),
+  CONSTRAINT presupuesto_seccion_titulo_ck CHECK (texto_fiscal_valido(titulo, 200)),
+  CONSTRAINT presupuesto_seccion_descripcion_ck CHECK (descripcion IS NULL OR texto_fiscal_valido(descripcion, 500))
+);
+
+-- ---------------------------------------------------------------------------------------------
+-- Los renglones: solo inserción; cada revisión tiene los suyos (formas iguales a `comprobante_linea`)
+-- ---------------------------------------------------------------------------------------------
+CREATE TABLE presupuesto_renglon (
+  id              uuid NOT NULL DEFAULT uuidv7(),
+  empresa_id      uuid NOT NULL,
+  sucursal_id     uuid NOT NULL,                     -- la del presupuesto: ata la tarifa y el tipo de habitación a la misma sucursal
+  presupuesto_id  uuid NOT NULL,
+  revision        integer NOT NULL,
+  posicion        smallint NOT NULL,
+  seccion_posicion smallint NOT NULL,
+  fecha           date,                              -- el día del servicio, si la línea es de un día
+  origen          text NOT NULL,                     -- de dónde salió el precio: LIBRE, CARTA o TARIFA
+  producto_id     uuid,                              -- CARTA: el producto; TARIFA: el concepto (da la alícuota: la tarifa no la trae)
+  precio_id       uuid,                              -- CARTA: el precio vigente que se copió
+  opcion_ids      uuid[],                            -- CARTA: las opciones elegidas
+  tarifa_id       uuid,                              -- TARIFA: con qué se cotizó
+  categoria_id    uuid,                              -- TARIFA: el tipo de habitación
+  entrada         date,
+  salida          date,
+  adultos         smallint,
+  menores         smallint,
   descripcion     text NOT NULL,
   cantidad        numeric(18,4) NOT NULL,
   precio_unitario numeric(18,6) NOT NULL,
@@ -157,7 +207,20 @@ CREATE TABLE presupuesto_renglon (
   CONSTRAINT presupuesto_renglon_pkey PRIMARY KEY (id),
   CONSTRAINT presupuesto_renglon_posicion_uk UNIQUE (empresa_id, presupuesto_id, revision, posicion),
   CONSTRAINT presupuesto_renglon_empresa_fkey FOREIGN KEY (empresa_id) REFERENCES empresa (id),
-  CONSTRAINT presupuesto_renglon_presupuesto_fkey FOREIGN KEY (presupuesto_id, empresa_id) REFERENCES presupuesto (id, empresa_id),
+  CONSTRAINT presupuesto_renglon_presupuesto_fkey FOREIGN KEY (presupuesto_id, empresa_id, sucursal_id) REFERENCES presupuesto (id, empresa_id, sucursal_id),
+  CONSTRAINT presupuesto_renglon_seccion_fkey FOREIGN KEY (empresa_id, presupuesto_id, revision, seccion_posicion)
+    REFERENCES presupuesto_seccion (empresa_id, presupuesto_id, revision, posicion),
+  CONSTRAINT presupuesto_renglon_producto_fkey FOREIGN KEY (producto_id, empresa_id) REFERENCES producto (id, empresa_id),
+  CONSTRAINT presupuesto_renglon_precio_fkey FOREIGN KEY (precio_id, empresa_id) REFERENCES precio_de_venta (id, empresa_id),
+  CONSTRAINT presupuesto_renglon_tarifa_fkey FOREIGN KEY (tarifa_id, empresa_id, sucursal_id) REFERENCES tarifa (id, empresa_id, sucursal_id),
+  CONSTRAINT presupuesto_renglon_categoria_fkey FOREIGN KEY (categoria_id, empresa_id, sucursal_id) REFERENCES categoria_de_recurso (id, empresa_id, sucursal_id),
+  CONSTRAINT presupuesto_renglon_origen_ck CHECK (COALESCE(
+    (origen = 'LIBRE' AND producto_id IS NULL AND precio_id IS NULL AND opcion_ids IS NULL AND tarifa_id IS NULL AND categoria_id IS NULL
+       AND entrada IS NULL AND salida IS NULL AND adultos IS NULL AND menores IS NULL)
+    OR (origen = 'CARTA' AND producto_id IS NOT NULL AND precio_id IS NOT NULL AND tarifa_id IS NULL AND categoria_id IS NULL
+       AND entrada IS NULL AND salida IS NULL AND adultos IS NULL AND menores IS NULL AND (opcion_ids IS NULL OR cardinality(opcion_ids) <= 50))
+    OR (origen = 'TARIFA' AND producto_id IS NOT NULL AND tarifa_id IS NOT NULL AND categoria_id IS NOT NULL AND precio_id IS NULL AND opcion_ids IS NULL
+       AND entrada IS NOT NULL AND salida IS NOT NULL AND salida > entrada AND adultos BETWEEN 1 AND 50 AND menores BETWEEN 0 AND 50), false)),
   CONSTRAINT presupuesto_renglon_revision_ck CHECK (revision BETWEEN 1 AND 1000),
   CONSTRAINT presupuesto_renglon_posicion_ck CHECK (posicion BETWEEN 1 AND 200),
   CONSTRAINT presupuesto_renglon_descripcion_ck CHECK (texto_fiscal_valido(descripcion, 200)),
@@ -241,7 +304,9 @@ BEGIN
       RAISE EXCEPTION 'transición de estado no permitida' USING ERRCODE = '23514', CONSTRAINT = 'presupuesto_transicion';
     END IF;
     IF NEW.parte_id IS DISTINCT FROM OLD.parte_id OR NEW.modo_de_precio IS DISTINCT FROM OLD.modo_de_precio OR NEW.total IS DISTINCT FROM OLD.total
-       OR NEW.validez_hasta IS DISTINCT FROM OLD.validez_hasta OR NEW.revision IS DISTINCT FROM OLD.revision THEN
+       OR NEW.validez_hasta IS DISTINCT FROM OLD.validez_hasta OR NEW.revision IS DISTINCT FROM OLD.revision
+       OR NEW.titulo IS DISTINCT FROM OLD.titulo OR NEW.subtitulo IS DISTINCT FROM OLD.subtitulo OR NEW.destinatario IS DISTINCT FROM OLD.destinatario
+       OR NEW.servicio_desde IS DISTINCT FROM OLD.servicio_desde OR NEW.servicio_hasta IS DISTINCT FROM OLD.servicio_hasta THEN
       RAISE EXCEPTION 'cambiar de estado no cambia el contenido' USING ERRCODE = '23514', CONSTRAINT = 'presupuesto_estado_sin_contenido';
     END IF;
     IF (NEW.estado = 'ENVIADO' AND NEW.enviado_por IS DISTINCT FROM public.app_persona_id())
@@ -260,7 +325,22 @@ BEGIN
 END
 $$;
 
--- Un renglón se escribe solo en la revisión vigente de un borrador. El encabezado se toma FOR SHARE: enviarlo a la vez espera, y después se ve.
+-- Una sección o un renglón se escriben solo en la revisión vigente de un borrador. El encabezado se toma FOR SHARE: enviarlo a la vez espera, y después se ve.
+CREATE FUNCTION presupuesto_seccion_validar_alta() RETURNS trigger LANGUAGE plpgsql
+  SET search_path = pg_catalog, public, pg_temp AS
+$$
+DECLARE
+  v_estado text;
+  v_revision integer;
+BEGIN
+  SELECT p.estado, p.revision INTO v_estado, v_revision FROM public.presupuesto p WHERE p.id = NEW.presupuesto_id AND p.empresa_id = NEW.empresa_id FOR SHARE;
+  IF v_estado IS DISTINCT FROM 'BORRADOR' OR NEW.revision IS DISTINCT FROM v_revision THEN
+    RAISE EXCEPTION 'una sección es de la revisión vigente de un borrador' USING ERRCODE = '23514', CONSTRAINT = 'presupuesto_seccion_de_borrador';
+  END IF;
+  RETURN NEW;
+END
+$$;
+
 CREATE FUNCTION presupuesto_renglon_validar_alta() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
 $$
@@ -271,6 +351,12 @@ BEGIN
   SELECT p.estado, p.revision INTO v_estado, v_revision FROM public.presupuesto p WHERE p.id = NEW.presupuesto_id AND p.empresa_id = NEW.empresa_id FOR SHARE;
   IF v_estado IS DISTINCT FROM 'BORRADOR' OR NEW.revision IS DISTINCT FROM v_revision THEN
     RAISE EXCEPTION 'un renglón es de la revisión vigente de un borrador' USING ERRCODE = '23514', CONSTRAINT = 'presupuesto_renglon_de_borrador';
+  END IF;
+  IF NEW.precio_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.precio_de_venta v WHERE v.id = NEW.precio_id AND v.empresa_id = NEW.empresa_id AND v.producto_id = NEW.producto_id
+      AND (v.sucursal_id IS NULL OR v.sucursal_id = NEW.sucursal_id)
+  ) THEN
+    RAISE EXCEPTION 'el precio copiado es del producto y de la sucursal del renglón' USING ERRCODE = '23514', CONSTRAINT = 'presupuesto_renglon_precio_del_producto';
   END IF;
   RETURN NEW;
 END
@@ -309,6 +395,10 @@ CREATE TRIGGER presupuesto_alta BEFORE INSERT ON presupuesto FOR EACH ROW EXECUT
 CREATE TRIGGER presupuesto_cambio BEFORE UPDATE ON presupuesto FOR EACH ROW EXECUTE FUNCTION presupuesto_validar_cambio();
 CREATE TRIGGER presupuesto_sin_borrado BEFORE DELETE ON presupuesto FOR EACH ROW EXECUTE FUNCTION sin_borrado();
 CREATE TRIGGER presupuesto_sin_truncate BEFORE TRUNCATE ON presupuesto FOR EACH STATEMENT EXECUTE FUNCTION sin_borrado();
+CREATE TRIGGER presupuesto_seccion_alta BEFORE INSERT ON presupuesto_seccion FOR EACH ROW EXECUTE FUNCTION presupuesto_seccion_validar_alta();
+CREATE TRIGGER presupuesto_seccion_solo_insercion BEFORE UPDATE ON presupuesto_seccion FOR EACH ROW EXECUTE FUNCTION solo_insercion();
+CREATE TRIGGER presupuesto_seccion_sin_borrado BEFORE DELETE ON presupuesto_seccion FOR EACH ROW EXECUTE FUNCTION sin_borrado();
+CREATE TRIGGER presupuesto_seccion_sin_truncate BEFORE TRUNCATE ON presupuesto_seccion FOR EACH STATEMENT EXECUTE FUNCTION sin_borrado();
 CREATE TRIGGER presupuesto_renglon_alta BEFORE INSERT ON presupuesto_renglon FOR EACH ROW EXECUTE FUNCTION presupuesto_renglon_validar_alta();
 CREATE TRIGGER presupuesto_renglon_solo_insercion BEFORE UPDATE ON presupuesto_renglon FOR EACH ROW EXECUTE FUNCTION solo_insercion();
 CREATE TRIGGER presupuesto_renglon_sin_borrado BEFORE DELETE ON presupuesto_renglon FOR EACH ROW EXECUTE FUNCTION sin_borrado();
@@ -321,14 +411,15 @@ CREATE CONSTRAINT TRIGGER presupuesto_renglon_total_coherente AFTER INSERT ON pr
 -- ---------------------------------------------------------------------------------------------
 -- Privilegios: por columna, y nadie recibe DELETE. Solo la aplicación.
 -- ---------------------------------------------------------------------------------------------
-REVOKE ALL ON contador_de_presupuesto, presupuesto, presupuesto_renglon FROM PUBLIC;
-GRANT SELECT ON contador_de_presupuesto, presupuesto, presupuesto_renglon TO pedernal_app;
+REVOKE ALL ON contador_de_presupuesto, presupuesto, presupuesto_seccion, presupuesto_renglon FROM PUBLIC;
+GRANT SELECT ON contador_de_presupuesto, presupuesto, presupuesto_seccion, presupuesto_renglon TO pedernal_app;
 GRANT INSERT (empresa_id, ultimo) ON contador_de_presupuesto TO pedernal_app;
 GRANT UPDATE (ultimo) ON contador_de_presupuesto TO pedernal_app;
-GRANT INSERT (id, empresa_id, sucursal_id, numero, parte_id, modo_de_precio, total, validez_hasta, huella, reemplaza_a, creado_por, dado_de_alta_en) ON presupuesto TO pedernal_app;
-GRANT UPDATE (parte_id, modo_de_precio, total, validez_hasta, estado, revision, version, enviado_por, enviado_en, respondido_por, respondido_en, motivo_de_rechazo,
+GRANT INSERT (id, empresa_id, sucursal_id, numero, parte_id, modo_de_precio, total, validez_hasta, titulo, subtitulo, destinatario, servicio_desde, servicio_hasta, huella, reemplaza_a, creado_por, dado_de_alta_en) ON presupuesto TO pedernal_app;
+GRANT UPDATE (parte_id, modo_de_precio, total, validez_hasta, titulo, subtitulo, destinatario, servicio_desde, servicio_hasta, estado, revision, version, enviado_por, enviado_en, respondido_por, respondido_en, motivo_de_rechazo,
               anulado_por, anulado_en, motivo_de_anulacion) ON presupuesto TO pedernal_app;
-GRANT INSERT (empresa_id, presupuesto_id, revision, posicion, descripcion, cantidad, precio_unitario, descuento, alicuota, unidad, codigo, importe) ON presupuesto_renglon TO pedernal_app;
+GRANT INSERT (empresa_id, presupuesto_id, revision, posicion, titulo, descripcion) ON presupuesto_seccion TO pedernal_app;
+GRANT INSERT (empresa_id, sucursal_id, presupuesto_id, revision, posicion, seccion_posicion, fecha, origen, producto_id, precio_id, opcion_ids, tarifa_id, categoria_id, entrada, salida, adultos, menores, descripcion, cantidad, precio_unitario, descuento, alicuota, unidad, codigo, importe) ON presupuesto_renglon TO pedernal_app;
 
 -- ---------------------------------------------------------------------------------------------
 -- Aislamiento: RLS activa y forzada, una política por comando
@@ -337,6 +428,8 @@ ALTER TABLE contador_de_presupuesto ENABLE ROW LEVEL SECURITY;
 ALTER TABLE contador_de_presupuesto FORCE ROW LEVEL SECURITY;
 ALTER TABLE presupuesto ENABLE ROW LEVEL SECURITY;
 ALTER TABLE presupuesto FORCE ROW LEVEL SECURITY;
+ALTER TABLE presupuesto_seccion ENABLE ROW LEVEL SECURITY;
+ALTER TABLE presupuesto_seccion FORCE ROW LEVEL SECURITY;
 ALTER TABLE presupuesto_renglon ENABLE ROW LEVEL SECURITY;
 ALTER TABLE presupuesto_renglon FORCE ROW LEVEL SECURITY;
 
@@ -350,5 +443,7 @@ CREATE POLICY presupuesto_app_alta ON presupuesto FOR INSERT TO pedernal_app WIT
 CREATE POLICY presupuesto_app_cambiar ON presupuesto FOR UPDATE TO pedernal_app
   USING (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id))
   WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
+CREATE POLICY presupuesto_seccion_app_leer ON presupuesto_seccion FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
+CREATE POLICY presupuesto_seccion_app_alta ON presupuesto_seccion FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
 CREATE POLICY presupuesto_renglon_app_leer ON presupuesto_renglon FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
 CREATE POLICY presupuesto_renglon_app_alta ON presupuesto_renglon FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));

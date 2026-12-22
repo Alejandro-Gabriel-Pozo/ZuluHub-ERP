@@ -2,9 +2,10 @@
   "id": "DEC-VEN-116",
   "fecha": "2026-12-22",
   "quien": "padre",
-  "tipo": "PERMISOS",
+  "tipo": "SIN_DECISION",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Preparar, enviar, registrar respuesta y anular un presupuesto: gerente y administrador, delegable; el operador no.",
-  "que_cambia": "Si recepción debe preparar borradores, se le delega o se cambia el reparto.",
-  "donde": "Plan de presupuestos (Organismos), supuesto de Padre del 22/12/2026, sin confirmar por el dueño; se lleva al dueño antes de P2"
+  "decision": "Además de la carta y las tarifas, un renglón puede ser libre: descripción y precio escritos a mano.",
+  "que_cambia": "Sirve para sala, traslado o un ajuste; si no se quiere, se quita el origen LIBRE.",
+  "donde": "Supuesto de Padre del 22/12/2026; migraciones/0216_presupuestos.sql",
+  "motivo": "Forma del modelo de datos: el origen LIBRE no cambia ningún importe ni permiso por sí mismo y se quita sin migrar datos si no se quiere."
 }

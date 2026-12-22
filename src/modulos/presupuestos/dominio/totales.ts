@@ -6,7 +6,7 @@ import {
   type ModoDePrecio,
   type RenglonAFacturar,
 } from "../../fiscal/publico";
-import type { Importe } from "../../../primitivas/dinero/importe";
+import { importeCero, sumar, type Importe } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { POLITICA_VIGENTE } from "../../../primitivas/dinero/redondeo";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
@@ -19,19 +19,23 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
  * finales); con alícuotas, como A o B. Los límites (cantidad de renglones, largo de la descripción, forma de unidad y código) son los de fiscal.
  */
 
-export type RenglonCotizado = RenglonAFacturar & Readonly<{ importe: Importe }>;
+export type RenglonCotizado<T extends RenglonAFacturar = RenglonAFacturar> = T &
+  Readonly<{ importe: Importe }>;
 
-export type Cotizacion = Readonly<{ total: Importe; renglones: readonly RenglonCotizado[] }>;
+export type Cotizacion<T extends RenglonAFacturar = RenglonAFacturar> = Readonly<{
+  total: Importe;
+  renglones: readonly RenglonCotizado<T>[];
+}>;
 
 export type ErrorAlCotizar =
   | ErrorDeComprobanteNuevo
   | Readonly<{ codigo: "MODO_DE_PRECIO_INVALIDO_PARA_C" }>
   | Readonly<{ codigo: "TOTAL_FUERA_DE_RANGO" }>;
 
-export function cotizar(
-  renglones: readonly RenglonAFacturar[],
+export function cotizar<T extends RenglonAFacturar>(
+  renglones: readonly T[],
   modoDePrecio: ModoDePrecio,
-): Resultado<Cotizacion, ErrorAlCotizar> {
+): Resultado<Cotizacion<T>, ErrorAlCotizar> {
   // Stryker disable next-line StringLiteral: mutante equivalente: para validar y calcular, cualquier letra que no sea «C» se comporta igual
   const letra = renglones.every((r) => r.alicuota === null) ? "C" : "B";
   const validos = validarRenglones(renglones, letra);
@@ -43,10 +47,24 @@ export function cotizar(
   if (!calculo.ok) return err({ codigo: "TOTAL_FUERA_DE_RANGO" });
   return ok({
     total: calculo.valor.total,
-    renglones: validos.valor.map((r, posicion) => ({
-      ...r,
-      // `calcularRenglones` devuelve un importe por renglón, en el mismo orden.
+    // Los validados vienen en el mismo orden (descripción ya recortada) y `calcularRenglones` devuelve un importe por cada uno.
+    renglones: renglones.map((original, posicion) => ({
+      ...original,
+      ...(validos.valor[posicion] as RenglonAFacturar),
       importe: calculo.valor.renglones[posicion] as Importe,
     })),
   });
+}
+
+/**
+ * El subtotal de cada sección: la suma de los importes ya prorrateados de sus renglones. No vuelve a redondear, así que la suma de los subtotales es el total al centavo.
+ */
+export function subtotalesDeSecciones(
+  renglones: readonly Readonly<{ seccion: number; importe: Importe }>[],
+): ReadonlyMap<number, Importe> {
+  const porSeccion = new Map<number, Importe>();
+  for (const r of renglones) {
+    porSeccion.set(r.seccion, sumar(porSeccion.get(r.seccion) ?? importeCero(ARS), r.importe));
+  }
+  return porSeccion;
 }

@@ -4,7 +4,7 @@ import { porcentajeDesdeTexto } from "../../../primitivas/cantidad/porcentaje";
 import { importeATexto } from "../../../primitivas/dinero/importe";
 import { precioUnitarioDesdeTexto } from "../../../primitivas/dinero/precio-unitario";
 import type { RenglonAFacturar } from "../../fiscal/publico";
-import { cotizar } from "./totales";
+import { cotizar, subtotalesDeSecciones } from "./totales";
 
 const renglon = (
   precio: string,
@@ -72,6 +72,27 @@ describe("cotizar", () => {
     expect(
       textos(cotizar([renglon("999999999999", { cantidad: "99999999" })], "IVA_INCLUIDO")),
     ).toBe("TOTAL_FUERA_DE_RANGO");
+  });
+
+  it("los subtotales de las secciones suman el total al centavo aunque los importes no dividan exacto", () => {
+    // Siete renglones de un tercio de peso repartidos en tres secciones: la suma exacta es 2,333331 y el total redondea a 2,33.
+    const renglones = [1, 2, 3, 1, 2, 3, 1].map((seccion) => ({ ...renglon("0.333333"), seccion }));
+    const r = cotizar(renglones, "IVA_INCLUIDO");
+    if (!r.ok) throw new Error("no cotizó");
+    const subtotales = subtotalesDeSecciones(r.valor.renglones);
+    const suma = [...subtotales.values()].reduce((a, b) => a + b.unidades, 0n);
+    expect(suma).toBe(r.valor.total.unidades);
+    expect(importeATexto(r.valor.total)).toBe("2.33");
+    expect([...subtotales].map(([s, v]) => [s, importeATexto(v)])).toEqual([
+      [1, "1.00"],
+      [2, "0.67"],
+      [3, "0.66"],
+    ]);
+    expect(r.valor.renglones.map((x) => x.seccion)).toEqual([1, 2, 3, 1, 2, 3, 1]);
+  });
+
+  it("sin renglones no hay subtotales", () => {
+    expect(subtotalesDeSecciones([]).size).toBe(0);
   });
 
   it("guarda la descripción recortada", () => {

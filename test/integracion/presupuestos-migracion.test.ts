@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { empresaId, personaId } from "../../src/primitivas/identificadores/marca";
+import { productoDeBase } from "./catalogo-apoyo";
 import { comoEmpresa, crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo, type Mundo } from "./fiscal-apoyo";
 import {
@@ -13,6 +14,7 @@ import {
   insertar,
   renglon,
   revertirLosPresupuestos,
+  seccion,
   siguienteNumero,
 } from "./presupuestos-apoyo";
 import { fallo } from "./reservas-estadia-cliente-apoyo";
@@ -178,6 +180,74 @@ describe.skipIf(base === null)("migración de presupuestos (SQL directo)", () =>
     });
   });
 
+  it.each([
+    ["libre con producto", { producto_id: randomUUID() }],
+    ["carta sin precio", { origen: "CARTA", producto_id: randomUUID() }],
+    [
+      "tarifa sin fechas",
+      {
+        origen: "TARIFA",
+        producto_id: randomUUID(),
+        tarifa_id: randomUUID(),
+        categoria_id: randomUUID(),
+      },
+    ],
+    ["origen desconocido", { origen: "OTRO" }],
+  ])("rechaza un renglón %s", async (_n, extra) => {
+    await enUnaTx(async (s) => {
+      const id = await darDeAlta(s, mundo, cliente);
+      const r = await insertar(
+        s,
+        "presupuesto_renglon",
+        renglon(mundo, id, { posicion: 2, ...extra }),
+      );
+      expect(fallo(r)).toBe("presupuesto_renglon_origen_ck");
+    });
+  });
+
+  it("un renglón cuelga de una sección de su revisión; una tarifa o un tipo inexistentes se rechazan", async () => {
+    await enUnaTx(async (s) => {
+      const id = await darDeAlta(s, mundo, cliente);
+      expect(
+        fallo(
+          await insertar(
+            s,
+            "presupuesto_renglon",
+            renglon(mundo, id, { posicion: 2, seccion_posicion: 9 }),
+          ),
+        ),
+      ).toBe("presupuesto_renglon_seccion_fkey");
+      const tarifa = renglon(mundo, id, {
+        posicion: 2,
+        origen: "TARIFA",
+        producto_id: await productoDeBase(dueno, mundo.empresa),
+        tarifa_id: randomUUID(),
+        categoria_id: randomUUID(),
+        entrada: "2027-03-07",
+        salida: "2027-03-09",
+        adultos: 2,
+        menores: 0,
+      });
+      expect(fallo(await insertar(s, "presupuesto_renglon", tarifa))).toMatch(
+        /presupuesto_renglon_(tarifa|categoria)_fkey/,
+      );
+    });
+  });
+
+  it("el período del servicio va completo y en orden", async () => {
+    await enUnaTx(async (s) => {
+      const numero = await siguienteNumero(s, mundo.empresa);
+      for (const extra of [
+        { servicio_desde: "2027-03-07" },
+        { servicio_desde: "2027-03-08", servicio_hasta: "2027-03-07" },
+      ]) {
+        expect(
+          fallo(await insertar(s, "presupuesto", encabezado(mundo, cliente, numero, extra))),
+        ).toBe("presupuesto_servicio_ck");
+      }
+    });
+  });
+
   it("el total es la suma de los renglones de la revisión vigente, que tiene al menos uno", async () => {
     await enUnaTx(async (s) => {
       const numero = await siguienteNumero(s, mundo.empresa);
@@ -203,6 +273,7 @@ describe.skipIf(base === null)("migración de presupuestos (SQL directo)", () =>
           [id],
         ),
       );
+      acepta(await insertar(s, "presupuesto_seccion", seccion(mundo, id, { revision: 2 })));
       acepta(
         await insertar(
           s,
@@ -268,6 +339,7 @@ describe.skipIf(base === null)("migración de presupuestos (SQL directo)", () =>
       acepta(await anular(s, viejo));
       const nuevo = reemplazo(numero);
       acepta(await insertar(s, "presupuesto", nuevo));
+      acepta(await insertar(s, "presupuesto_seccion", seccion(mundo, String(nuevo["id"]))));
       acepta(await insertar(s, "presupuesto_renglon", renglon(mundo, String(nuevo["id"]))));
       const otroNumero = await siguienteNumero(s, mundo.empresa);
       expect(fallo(await insertar(s, "presupuesto", reemplazo(otroNumero)))).toBe(
@@ -281,7 +353,12 @@ describe.skipIf(base === null)("migración de presupuestos (SQL directo)", () =>
     const id = await darDeAlta(s, mundo, cliente);
     acepta(await s.confirmar());
     await s.cerrar();
-    for (const tabla of ["presupuesto", "presupuesto_renglon", "contador_de_presupuesto"]) {
+    for (const tabla of [
+      "presupuesto",
+      "presupuesto_seccion",
+      "presupuesto_renglon",
+      "contador_de_presupuesto",
+    ]) {
       await enUnaTx(async (x) => {
         expect(fallo(await x.intentar(`delete from ${tabla}`))).toBe("42501");
       });

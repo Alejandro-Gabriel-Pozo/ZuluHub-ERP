@@ -82,13 +82,14 @@ export const encabezado = (
   modo_de_precio: "IVA_INCLUIDO",
   total: "121.00",
   validez_hasta: "2027-01-31",
+  titulo: "Presupuesto de prueba",
   huella: HUELLA,
   creado_por: mundo.persona,
   dado_de_alta_en: AHORA,
   ...extra,
 });
 
-export const renglon = (
+export const seccion = (
   mundo: Pick<Mundo, "empresa">,
   presupuesto: string,
   extra: Columnas = {},
@@ -97,6 +98,22 @@ export const renglon = (
   presupuesto_id: presupuesto,
   revision: 1,
   posicion: 1,
+  titulo: "Restaurante",
+  ...extra,
+});
+
+export const renglon = (
+  mundo: Pick<Mundo, "empresa" | "sucursal">,
+  presupuesto: string,
+  extra: Columnas = {},
+): Columnas => ({
+  empresa_id: mundo.empresa,
+  sucursal_id: mundo.sucursal,
+  presupuesto_id: presupuesto,
+  revision: 1,
+  posicion: 1,
+  seccion_posicion: 1,
+  origen: "LIBRE",
   descripcion: "Servicio de alojamiento",
   cantidad: "1",
   precio_unitario: "121",
@@ -116,6 +133,7 @@ export async function darDeAlta(
   const id = String(fila["id"]);
   const r = await insertar(s, "presupuesto", fila);
   expect(r).toMatchObject({ ok: true });
+  acepta(await insertar(s, "presupuesto_seccion", seccion(mundo, id)));
   acepta(await insertar(s, "presupuesto_renglon", renglon(mundo, id)));
   return id;
 }
