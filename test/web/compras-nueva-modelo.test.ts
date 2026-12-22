@@ -47,6 +47,7 @@ describe("modelo de «Nueva compra»", () => {
       presentaciones: [],
       presentacionId: "",
       pesoReal: "",
+      alicuotaDeLaFicha: null,
     });
   });
 

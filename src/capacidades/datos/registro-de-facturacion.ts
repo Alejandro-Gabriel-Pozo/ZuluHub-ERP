@@ -17,7 +17,10 @@ export const DATOS_DE_FACTURACION = {
           "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md «Contrato de la pantalla 1: Listado de comprobantes»",
       },
     ],
-    consumidores: ["apps/web/ui/plantillas/facturacion/FormularioDeFiltros.cliente.tsx"],
+    consumidores: [
+      "apps/web/ui/componentes/Campo.test.tsx",
+      "apps/web/ui/plantillas/facturacion/FormularioDeFiltros.cliente.tsx",
+    ],
     ponerPor: ["comprobantes.ver"],
     requiere: REQUIERE_FACTURACION,
   },
@@ -36,6 +39,7 @@ export const DATOS_DE_FACTURACION = {
       },
     ],
     consumidores: [
+      "apps/web/ui/componentes/CampoImporte.test.tsx",
       "apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx",
       "apps/web/ui/plantillas/facturacion/PantallaDeAnularComprobante.cliente.tsx",
     ],
@@ -64,7 +68,11 @@ export const DATOS_DE_FACTURACION = {
           "Pedernal-docs/11-especificaciones/emitir-plan-factura-a.md §1 (decisiones del dueño, 2026-11-06) y facturador-contratos-de-pantalla.md «Contrato de la pantalla 3: Emitir una factura» (paso 1, cliente)",
       },
     ],
-    consumidores: ["apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx"],
+    consumidores: [
+      "apps/web/ui/componentes/Campo.test.tsx",
+      "apps/web/ui/patrones/Superposicion.test.tsx",
+      "apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx",
+    ],
     ponerPor: ["comprobantes.emitir"],
     requiere: REQUIERE_FACTURACION,
   },

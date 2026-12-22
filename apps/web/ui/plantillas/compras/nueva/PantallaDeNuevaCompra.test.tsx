@@ -863,3 +863,48 @@ describe("Nueva compra: presentaciones (T0b)", () => {
     expect(como.querySelector('option[value^="presentacion:"]')).toBeNull();
   });
 });
+
+describe("Nueva compra: quitar un renglón borra lo escrito de su línea de la factura", () => {
+  const LOMO = {
+    ...BIFE,
+    productoId: "1c1c1c1c-1111-4222-8333-444444444444",
+    nombre: "Lomo",
+  };
+
+  it("el producto agregado después NO hereda cantidad facturada, precio neto ni IVA del quitado", async () => {
+    await render(pantalla(servidorFalso(undefined, [BIFE, LOMO]), { conFactura: true }));
+    await agregarElBife();
+    await userEvent.selectOptions(page.getByLabelText("Tipo"), "FACTURA_A");
+    await userEvent.fill(page.getByLabelText("Cantidad facturada"), "7");
+    await userEvent.fill(page.getByLabelText("Precio neto"), "123");
+    await userEvent.selectOptions(page.getByLabelText("IVA: Bife de chorizo"), "10.5");
+    await userEvent.click(boton("Quitar"));
+    await userEvent.type(page.getByRole("combobox", { name: "Agregar producto" }), "lomo");
+    await userEvent.click(page.getByRole("option", { name: /Lomo/ }));
+    await expect.element(page.getByLabelText("Cantidad facturada")).toHaveValue("");
+    await expect.element(page.getByLabelText("Precio neto")).toHaveValue("");
+    await expect.element(page.getByLabelText("IVA: Lomo")).toHaveValue("21");
+  });
+});
+
+describe("Nueva compra: el IVA de la línea arranca con el de la ficha del producto", () => {
+  const AGUA = {
+    ...BIFE,
+    productoId: "2d2d2d2d-1111-4222-8333-444444444444",
+    nombre: "Agua mineral",
+    clase: "REVENTA",
+    alicuota: "10.5",
+  };
+
+  it("el selector muestra la de la ficha, se puede cambiar y sin ficha arranca en 21", async () => {
+    await render(pantalla(servidorFalso(undefined, [BIFE, AGUA]), { conFactura: true }));
+    await agregarElBife();
+    await userEvent.type(page.getByRole("combobox", { name: "Agregar producto" }), "agua");
+    await userEvent.click(page.getByRole("option", { name: /Agua mineral/ }));
+    await userEvent.selectOptions(page.getByLabelText("Tipo"), "FACTURA_A");
+    await expect.element(page.getByLabelText("IVA: Bife de chorizo")).toHaveValue("21");
+    await expect.element(page.getByLabelText("IVA: Agua mineral")).toHaveValue("10.5");
+    await userEvent.selectOptions(page.getByLabelText("IVA: Agua mineral"), "27");
+    await expect.element(page.getByLabelText("IVA: Agua mineral")).toHaveValue("27");
+  });
+});

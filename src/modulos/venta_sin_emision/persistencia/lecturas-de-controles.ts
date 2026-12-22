@@ -61,6 +61,8 @@ export type CobroParaVincular = Readonly<{
   medioTipo: string | null;
   medioNombre: string | null;
   importe: string;
+  /** Cuánto de este cobro se puede vincular hoy (0216): lo no devuelto de su origen que no cubren otros vínculos, hasta su importe. `null` si ya está vinculado. */
+  disponible: string | null;
   tipo: TipoDeCobro;
   /** Si el cobro ya está en un comprobante vigente: cuál (tipo, punto y número). */
   vinculadoA: Readonly<{
@@ -284,6 +286,7 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
         medio_nombre: string | null;
         importe: string;
         origen_tipo: string;
+        disponible: string | null;
         comprobante_id: string | null;
         comprobante_tipo: string | null;
         punto_numero: number | null;
@@ -291,7 +294,7 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
       }>`
         SELECT m.id AS cobro_id, ca.sucursal_id, ca.id AS caja_id, ca.nombre AS caja, m.registrado_en,
                s.fecha_negocio::text AS fecha_de_negocio, mp.tipo AS medio_tipo, mp.nombre AS medio_nombre,
-               m.importe::text AS importe, co.origen_tipo,
+               m.importe::text AS importe, co.origen_tipo, d.disponible::text AS disponible,
                cv.id AS comprobante_id, cv.tipo AS comprobante_tipo, pv.numero AS punto_numero, cv.numero AS comprobante_numero
           FROM cobro co
           JOIN movimiento_caja m ON m.empresa_id = co.empresa_id AND m.id = co.movimiento_id
@@ -302,8 +305,12 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
                  ON v.empresa_id = co.empresa_id AND v.cobro_id = co.movimiento_id AND v.vigente
           LEFT JOIN comprobante_de_venta_cargado cv ON cv.empresa_id = v.empresa_id AND cv.id = v.comprobante_id
           LEFT JOIN punto_de_venta_externo pv ON pv.empresa_id = cv.empresa_id AND pv.id = cv.punto_de_venta_externo_id
+          -- 0216: la misma regla que aplica el disparador; solo se calcula para lo que todavía no está vinculado.
+          LEFT JOIN LATERAL (SELECT ventas_cargadas_disponible_del_cobro(co.empresa_id, co.movimiento_id) AS disponible WHERE v.id IS NULL) d ON true
          WHERE co.empresa_id = ${empresa} ${delAlcance(sql.ref("ca.sucursal_id"), alcance)}
            AND NOT EXISTS (SELECT 1 FROM movimiento_caja a WHERE a.empresa_id = m.empresa_id AND a.anula_a = m.id)
+           -- 0216: la plata ya usada en la cuenta de un cliente, devuelta o ya cubierta no se ofrece (lo ya vinculado se sigue mostrando).
+           AND (v.id IS NOT NULL OR d.disponible > 0)
            ${filtro.sucursalId === undefined ? sql`` : sql`AND ca.sucursal_id = ${filtro.sucursalId}::uuid`}
            ${filtro.desde === undefined ? sql`` : sql`AND s.fecha_negocio >= ${filtro.desde}::date`}
            ${filtro.hasta === undefined ? sql`` : sql`AND s.fecha_negocio <= ${filtro.hasta}::date`}
@@ -324,6 +331,7 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
         medioTipo: r.medio_tipo,
         medioNombre: r.medio_nombre,
         importe: r.importe,
+        disponible: r.disponible,
         tipo:
           r.origen_tipo === ORIGEN_DE_TICKET
             ? "TICKET"

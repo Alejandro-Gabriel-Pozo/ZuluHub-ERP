@@ -10,6 +10,8 @@ export const RUTA_DE_COMPRAS = "/compras";
 export const RUTA_DEL_NIVEL_DE_COMPRAS = `${RUTA_DE_COMPRAS}/nivel`;
 /** «Rubros de gasto» (Compras GS-1): la lista, el alta y desactivar, en una sola pantalla. */
 export const RUTA_DE_RUBROS_DE_GASTO = `${RUTA_DE_COMPRAS}/rubros-de-gasto`;
+export const RUTA_DEL_DESTINATARIO_DE_PEDIDOS = `${RUTA_DE_COMPRAS}/pedidos-de-pago/destinatario`;
+export const RUTA_DE_RESPUESTAS_DE_PEDIDOS = `${RUTA_DE_COMPRAS}/pedidos-de-pago/respuestas`;
 export const RUTA_DE_GASTOS = `${RUTA_DE_COMPRAS}/gastos`;
 /** «Libro IVA Compras» (PR-LIVA-1): la pantalla y su descarga de Excel. */
 export const RUTA_DEL_LIBRO_IVA = `${RUTA_DE_COMPRAS}/libro-iva`;
@@ -89,6 +91,10 @@ export const rutaDeReemplazar = (comprobanteId: string): string =>
   `${rutaDeLaFactura(comprobanteId)}/reemplazar`;
 export const rutaDeCambiarElComprobante = (recepcionId: string): string =>
   `${RUTA_DE_COMPRAS}/${recepcionId}/cambiar-comprobante`;
+
+/** «Cargar factura» sobre una compra ya recibida sin facturar. */
+export const rutaDeCargarLaFacturaDeLaCompra = (recepcionId: string): string =>
+  `${RUTA_DE_COMPRAS}/${recepcionId}/cargar-factura`;
 
 /** La lista de facturas; con cursor, la página que sigue (lo único que la dirección aporta). */
 export const direccionDeLaListaDeFacturas = (despues: string | null): string =>
