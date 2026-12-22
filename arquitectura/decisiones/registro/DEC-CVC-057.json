@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-057",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "La factura cargada y sus medios de pago se cargan juntos en una pantalla única. En esa pantalla, guardar crea el ingreso de caja y lo vincula a la factura.",
+  "que_cambia": "Cambia DEC-CVC-001 solo para esa pantalla: crea ingresos y vínculos juntos o nada. Cargar un comprobante sin pago sigue sin crear cobros. Que cree el ingreso es la lectura de Padre (opción B) de la frase del dueño.",
+  "donde": "Dueño 22/12/2026 (canal: Padre): «pantalla única, la factura y los medios juntos SE PUEDE PANTTALLA DIVIDIDA DEL RESUULTADO»."
+}
