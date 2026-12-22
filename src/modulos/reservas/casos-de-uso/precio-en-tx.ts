@@ -147,6 +147,7 @@ export async function renglonesDeLaTarifa(
     salida: estadia.salida,
     adultos: estadia.adultos,
     menores: estadia.menores,
+    armadoId: estadia.armadoId,
   });
   // Los errores que puede devolver la cotización (permiso, sucursal, tarifa pausada o ausente, persistencia) son parte del contrato de Reservas.
   if (!cotizada.ok) return err(cotizada.error as ErrorDeReservas | ErrorDePersistencia);

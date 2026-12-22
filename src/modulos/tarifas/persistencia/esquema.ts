@@ -33,8 +33,24 @@ export type TarifasDb = {
     dado_de_baja_por: string | null;
     creado_en: Generated<Date>;
   };
-  valor_de_tarifa: {
+  concepto_de_tarifa: {
     id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    tarifa_id: string;
+    producto_id: string;
+    rol: string;
+    cobro: string;
+    incluido: boolean;
+    vigente: Generated<boolean>;
+    cargado_en: Date;
+    cargado_por: string;
+    dado_de_baja_en: Date | null;
+    dado_de_baja_por: string | null;
+    creado_en: Generated<Date>;
+  };
+  valor_de_tarifa: {
+    id: Generated<string>;
     empresa_id: string;
     sucursal_id: string;
     tarifa_id: string;
@@ -43,6 +59,7 @@ export type TarifasDb = {
     producto_id: string;
     clave_de_ocupacion: string;
     adultos: number | null;
+    armado_id: string | null;
     importe: string | null;
     moneda: Generated<string>;
     vigente_desde: Generated<Date>;
@@ -50,7 +67,7 @@ export type TarifasDb = {
     creado_en: Generated<Date>;
   };
   regla_de_tarifa: {
-    id: string;
+    id: Generated<string>;
     empresa_id: string;
     sucursal_id: string;
     tarifa_id: string;
@@ -61,6 +78,7 @@ export type TarifasDb = {
     categoria_id: string | null;
     clave_de_ocupacion: string | null;
     adultos: number | null;
+    armado_id: string | null;
     tipo_de_regla: string | null;
     valor: string | null;
     vigente_desde: Generated<Date>;

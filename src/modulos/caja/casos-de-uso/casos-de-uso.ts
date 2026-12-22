@@ -35,10 +35,7 @@ import { armarRegistrarAjuste } from "./registrar-ajuste";
 import { armarRegistrarIngresoDeDinero } from "./registrar-ingreso-de-dinero";
 import { armarRegistrarDiferenciaDeJornadaCerrada } from "./registrar-diferencia-de-jornada-cerrada";
 import { armarRegistrarMovimientoManual } from "./registrar-movimiento-manual";
-import {
-  armarRegistrarSalidaDeDinero,
-  armarRegistrarSalidaDeDineroPorOtroMedio,
-} from "./registrar-salida-de-dinero";
+import { armarRegistrarSalidaDeDinero } from "./registrar-salida-de-dinero";
 
 /**
  * Los casos de uso de la caja, listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que declara
@@ -67,7 +64,6 @@ export function crearCasosDeUsoDeCaja(dependencias: DependenciasDeCaja) {
     cerrarSesion: armarCerrarSesion(dependencias),
     registrarMovimientoManual: armarRegistrarMovimientoManual(dependencias),
     registrarSalidaDeDinero: armarRegistrarSalidaDeDinero(dependencias),
-    registrarSalidaDeDineroPorOtroMedio: armarRegistrarSalidaDeDineroPorOtroMedio(dependencias),
     devolverDinero: armarDevolverDinero(dependencias),
     devolverDineroSinNotaDeCredito: armarDevolverDineroSinNotaDeCredito(dependencias),
     anularDevolucion: armarAnularDevolucion(dependencias),
