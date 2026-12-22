@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import pg from "pg";
+import type pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { leerMateriasPrimas } from "../../scripts/materias-primas-de-cliente";
 import { productoDeBase } from "./catalogo-apoyo";
@@ -58,7 +58,7 @@ describe.skipIf(base === null)("0217: la alícuota en materia prima e insumo", (
     const anteriores = readdirSync(CARPETA_DE_MIGRACIONES).filter(
       (f) => f.endsWith(".sql") && f < MIGRACION,
     );
-    const armada = await baseConMigraciones(base as BaseDePruebas, anteriores);
+    const armada = await baseConMigraciones(base, anteriores);
     aparte = armada.aparte;
     dueno = armada.cliente;
     await sembrarMarcaPrincipalDePrueba(aparte.base.dueno);
