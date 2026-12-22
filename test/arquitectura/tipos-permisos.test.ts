@@ -58,8 +58,13 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "produccion"
       | "venta_sin_emision"
       | "reservas"
+      | "presupuestos"
     >();
     expectTypeOf<ClaveAccion>().toEqualTypeOf<
+      | "presupuestos.ver"
+      | "presupuestos.preparar"
+      | "presupuestos.registrar_respuesta"
+      | "presupuestos.anular"
       | "usuarios.invitar"
       | "usuarios.reenviar_invitacion"
       | "usuarios.apagar"
@@ -397,6 +402,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       "produccion",
       "venta_sin_emision",
       "reservas",
+      "presupuestos",
     ]);
   });
 });

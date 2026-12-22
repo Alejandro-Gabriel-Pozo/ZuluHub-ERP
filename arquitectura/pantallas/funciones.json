@@ -1974,6 +1974,48 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/portal"
     },
+    "presupuestos.anularPresupuesto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.crearPresupuesto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.editarPresupuesto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.listarPresupuestos": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.reemplazarPresupuesto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.registrarRespuesta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
+    "presupuestos.verPresupuesto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
+      "tramo": "P3: pantallas de lista, armado y detalle.",
+      "vence": "2027-03-12"
+    },
     "produccion.abrirOrden": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/produccion"

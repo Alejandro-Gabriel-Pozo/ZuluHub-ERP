@@ -161,6 +161,7 @@ export {
   seConsumeLaClase,
   seControlaStockLaClase,
   seProduceLaClase,
+  admiteAlicuotaLaClase,
   vendeLaClase,
 } from "./dominio/clases";
 export type { AlcanceDePrecio, ErrorDeAlcanceDePrecio } from "./dominio/alcance-de-precio";

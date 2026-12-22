@@ -487,12 +487,12 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       datos: { pedidoId },
       intentos: 1,
     });
-    const manejadorCon = (correo: ReturnType<typeof crearCorreoFalso>, extra = {}) =>
+    const manejadorCon = (correo: ReturnType<typeof crearCorreoFalso>) =>
       crearManejadorDeEnviarPedidoDePago({
         transacciones: c.entorno,
         correo,
         almacen: c.almacen,
-        ...extra,
+        dominioDeRespuestas: "respuestas.ejemplo.test",
       });
     const nuevoPedido = async () => {
       const { m, factura } = await listo();
@@ -520,7 +520,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       expect(mensaje?.asunto).toContain("Pedido de pago ·");
       expect(mensaje?.texto).toContain("Pedido PP-000001. Al pagar, respondé este correo");
       expect(mensaje?.texto).toContain("Nota: Pagar esta semana");
-      expect(mensaje?.respondeA).toBeUndefined();
+      expect(mensaje?.respondeA).toMatch(/^p-[0-9a-f]{32}@respuestas\.ejemplo\.test$/);
       // Repetir y a la vez: nada nuevo.
       const otras = await Promise.all([
         manejador(trabajoDe(m, pedidoId), ahora),
@@ -533,10 +533,10 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       expect(await c.auditoria(m.e.empresa, "PEDIDO_DE_PAGO_ENVIADO")).toHaveLength(1);
     });
 
-    it("el token de respuesta solo viaja en la dirección de respuesta (si hay dominio) y nunca queda en la auditoría ni en los registros del envío", async () => {
+    it("el token de respuesta solo viaja en la dirección de respuesta y nunca queda en la auditoría ni en los registros del envío", async () => {
       const { m, pedidoId } = await nuevoPedido();
       const correo = crearCorreoFalso();
-      const manejador = manejadorCon(correo, { dominioDeRespuestas: "respuestas.ejemplo.test" });
+      const manejador = manejadorCon(correo);
       expect(await manejador(trabajoDe(m, pedidoId), ahora)).toEqual({ tipo: "HECHO" });
       const guardado = await c.dueno.query(
         "select token_de_respuesta as t from pedido_de_pago where empresa_id = $1",
@@ -596,6 +596,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
         transacciones: c.entorno,
         correo,
         almacen: c.almacen,
+        dominioDeRespuestas: "respuestas.ejemplo.test",
       });
       const primero = await manejador(trabajoDe(m, pedidoId), ahora);
       expect(primero).toMatchObject({ tipo: "ERROR", definitivo: false });

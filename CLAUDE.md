@@ -106,7 +106,7 @@ Las listas de pendientes `alcanzabilidad.json` (entradas `huerfana`), `paginas-s
 
 El detalle de los workflows y los controles está en `arquitectura/operaciones/ci.md` (incluye qué cae en cada nivel de mutación, los datos con lectores medidos, los reintentos y el aviso de la nocturna): leelo antes de tocar el CI o un archivo de datos que una prueba lee.
 
-- **[BLOQUEA: `planificar-ci-liviano.test.ts`, `evaluar-gate.test.ts`] CI liviano solo hacia la rama de integración (DEC-CI-013).** Un PR hacia `integracion/2026-12` corre lo estático, el guardián, la seguridad y las pruebas completas; la web solo si el cambio la toca; sin mutación, Estabilidad ni CodeQL.
+- **[BLOQUEA: `planificar-ci-liviano.test.ts`, `evaluar-gate.test.ts`] CI liviano solo hacia la rama de integración (DEC-CI-013).** Un PR hacia `integracion/2026-12` corre lo estático, el guardián, la seguridad y las pruebas completas; la web solo si el cambio la toca; de la mutación solo los grupos `DINERO_EXACTO` que el cambio alcanza, sin Estabilidad ni CodeQL.
   El PR final de esa rama a `main` corre todo. Un PR de otra rama hacia `main` nunca es liviano. Previene: gastar todo el CI en cada PR que se acumula.
 - **[PROCESO] No se cambia la base de un PR.** El «Gate» verde del CI liviano queda en el commit y GitHub no vuelve a correr al cambiar la base. Si hubo que cambiarla, pasá el PR a borrador y volvé a marcarlo listo antes de mergear.
   El orquestador lo verifica al mergear: no mergea con un evento `base_ref_changed` (`issues/{n}/events`) posterior al último «Gate» verde.
