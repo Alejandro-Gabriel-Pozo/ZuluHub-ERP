@@ -450,6 +450,19 @@ describe.skipIf(base === null)("presupuestos: casos de uso y consultas", () => {
     expect(valor(await consultas.listarPresupuestos(otra.ctx(), {}))).toEqual([]);
   });
 
+  it("la lista y la ficha dicen el nombre del cliente de esa empresa, y otra empresa no lo ve", async () => {
+    const p = await crear();
+    const nombre = (
+      await dueno.query<{ nombre: string }>("select nombre from parte where id = $1", [cliente])
+    ).rows[0]?.nombre;
+    const lista = valor(await consultas.listarPresupuestos(m.ctx(), {}));
+    expect(lista.find((x) => x.id === p.id)?.cliente).toBe(nombre);
+    const ficha = valor(await consultas.verPresupuesto(m.ctx(), { presupuestoId: p.id }));
+    expect(ficha.presupuesto.cliente).toBe(nombre);
+    const ajena = valor(await consultas.listarPresupuestos(otra.ctx(), {}));
+    expect(ajena.map((x) => x.cliente)).not.toContain(nombre);
+  });
+
   it("una sucursal de otra empresa no se puede usar", async () => {
     const r = await casos.crearPresupuesto(m.ctx(), alta({ sucursalId: otra.sucursal }));
     expect(error(r)).toBe("SUCURSAL_NO_ENCONTRADA");

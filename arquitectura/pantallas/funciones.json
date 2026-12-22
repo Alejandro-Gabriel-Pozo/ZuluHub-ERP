@@ -1968,46 +1968,32 @@
       "ruta": "web:/s/app/catalogo/portal"
     },
     "presupuestos.anularPresupuesto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
-      "tramo": "P3: pantallas de lista, armado y detalle.",
-      "vence": "2027-03-12"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
     },
     "presupuestos.crearPresupuesto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
-      "tramo": "P3: pantallas de lista, armado y detalle.",
-      "vence": "2027-03-12"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/nuevo"
     },
     "presupuestos.editarPresupuesto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
-      "tramo": "P3: pantallas de lista, armado y detalle.",
-      "vence": "2027-03-12"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]/editar"
     },
     "presupuestos.listarPresupuestos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
-      "tramo": "P3: pantallas de lista, armado y detalle.",
-      "vence": "2027-03-12"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos"
     },
     "presupuestos.reemplazarPresupuesto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
-      "tramo": "P3: pantallas de lista, armado y detalle.",
-      "vence": "2027-03-12"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]/reemplazar"
     },
     "presupuestos.registrarRespuesta": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
-      "tramo": "P3: pantallas de lista, armado y detalle.",
-      "vence": "2027-03-12"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
     },
     "presupuestos.verPresupuesto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "P2 de Presupuestos: el servidor va primero; el módulo sigue cerrado.",
-      "tramo": "P3: pantallas de lista, armado y detalle.",
-      "vence": "2027-03-12"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
     },
     "produccion.abrirOrden": {
       "estado": "CON_PANTALLA",

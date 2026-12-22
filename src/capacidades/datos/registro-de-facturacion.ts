@@ -43,7 +43,7 @@ export const DATOS_DE_FACTURACION = {
       "apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx",
       "apps/web/ui/plantillas/facturacion/PantallaDeAnularComprobante.cliente.tsx",
     ],
-    ponerPor: ["comprobantes.emitir", "notas_de_credito.emitir"],
+    ponerPor: ["comprobantes.emitir", "notas_de_credito.emitir", "presupuestos.preparar"],
     requiere: REQUIERE_FACTURACION,
   },
   cantidad: {
@@ -56,7 +56,7 @@ export const DATOS_DE_FACTURACION = {
       },
     ],
     consumidores: ["apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx"],
-    ponerPor: ["comprobantes.emitir"],
+    ponerPor: ["comprobantes.emitir", "presupuestos.preparar"],
     requiere: REQUIERE_FACTURACION,
   },
   "nombre-o-razon-social": {
@@ -250,6 +250,32 @@ export const DATOS_DE_FACTURACION = {
     ],
     consumidores: ["apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx"],
     ponerPor: ["comprobantes.emitir"],
+    requiere: REQUIERE_FACTURACION,
+  },
+  "motivo-de-anulacion-de-comprobante": {
+    ficha: "src/modulos/fiscal/dominio/comprobante-nuevo.ts",
+    propositos: [
+      {
+        para: "Motivo, obligatorio y de texto libre, al anular un comprobante con una nota de crédito.",
+        fuente:
+          "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md D-9 y «Flujo de la anulación», paso 2",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/facturacion/PantallaDeAnularComprobante.cliente.tsx"],
+    ponerPor: ["notas_de_credito.emitir"],
+    requiere: REQUIERE_FACTURACION,
+  },
+  "formato-de-impresion-de-comprobante": {
+    ficha: "src/modulos/fiscal/dominio/modelo-de-impresion.ts",
+    propositos: [
+      {
+        para: "Formato con el que se ve e imprime un comprobante: A4 o ticket.",
+        fuente:
+          "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md D-97, D-100 y D-111",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/facturacion/PantallaDeImprimirComprobante.cliente.tsx"],
+    ponerPor: ["comprobantes.ver"],
     requiere: REQUIERE_FACTURACION,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

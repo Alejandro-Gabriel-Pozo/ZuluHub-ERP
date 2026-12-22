@@ -3,8 +3,8 @@
   "fecha": "2026-12-05",
   "quien": "sesión",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Reintegrar exige el permiso de pagar (comprobantes_de_proveedor.pagar) y anular un reintegro el de anular pagos (comprobantes_de_proveedor.anular_pago). No hay permiso nuevo.",
   "que_cambia": "Quién reintegra y quién anula: gerente y administrador. Revertir, costo bajo: crear un permiso propio en catálogo, matriz y plantillas y cambiar la acción declarada de cada caso de uso.",
-  "donde": "Brief PR-CP-4 de Diseño §3.1 y §3.2 (guards), relayado por el orquestador; el permiso nuevo lo decide el dueño"
+  "donde": "Dueño 15/11: «13A 15A 16A 17A» (17 A: reintegro, gerente y administrador) (línea 176). Dueño 16/11: «Acepto todas tus recomendaciones: 1A 2A 3A 4A 5A» (Q3 A) (línea 218). Brief PR-CP-4 de Diseño §3.1 y §3.2 (guards), relayado por el orquestador; el permiso nuevo lo decide el dueño"
 }
