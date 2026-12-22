@@ -103,7 +103,7 @@ describe.skipIf(base === null)("cuenta corriente: la seña retenida no suma en e
 
   const consultas = () =>
     crearConsultasDeCuentaCorriente({
-      transacciones: transacciones as never,
+      transacciones: transacciones,
       reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
       apoyo: crearApoyoDeLaExportacionDeCuentaCorriente(),
     });
@@ -211,7 +211,7 @@ describe.skipIf(base === null)("cuenta corriente: la seña retenida no suma en e
     const c = await cliente("100000.00");
     await asentar(c, "SENA", "-50000.00");
     const casos = crearCasosDeUsoDeCuentaCorriente({
-      transacciones: transacciones as never,
+      transacciones: transacciones,
       reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
       apoyoDeLaExportacion: crearApoyoDeLaExportacionDeCuentaCorriente(),
     });
