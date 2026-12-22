@@ -240,6 +240,8 @@ export async function hojaDeDevolver(
 }
 
 export type ComprasParaDevolverParaLaPantalla = Readonly<{
+  /** Cada línea de la devolución tiene que decir de qué compra viene (compras sin recepción separada). */
+  compraObligatoria: boolean;
   /** Una fila por línea de compra con algo por devolver, de la compra más nueva a la más vieja. */
   lineas: readonly Readonly<{
     recepcionId: string;
@@ -269,7 +271,8 @@ export function comprasParaDevolver(
     crudo,
     entradaDeComprasParaDevolver,
     (entrada) => d.consultas().comprasParaDevolver(contexto, { ...entrada, sucursalId }),
-    (lineas) => ({
+    ({ compraObligatoria, lineas }) => ({
+      compraObligatoria,
       lineas: lineas.map((l) => ({
         recepcionId: l.recepcionId,
         compraNumero: l.compraNumero,

@@ -152,6 +152,7 @@
     ".github/workflows/desplegar-cliente.yml",
     ".github/workflows/gate-rapido.yml",
     ".github/workflows/migrar.yml",
+    ".github/workflows/nocturna-de-integracion.yml",
     ".github/workflows/preparar-empresa-de-pruebas.yml",
     ".github/workflows/probar-restauracion-de-cliente.yml",
     ".github/workflows/reemitir-invitacion-de-cliente.yml",
@@ -292,6 +293,7 @@
     ".github/workflows/desplegar-cliente.yml",
     ".github/workflows/gate-rapido.yml",
     ".github/workflows/migrar.yml",
+    ".github/workflows/nocturna-de-integracion.yml",
     ".github/workflows/preparar-empresa-de-pruebas.yml",
     ".github/workflows/probar-restauracion-de-cliente.yml",
     ".github/workflows/reemitir-invitacion-de-cliente.yml",
@@ -313,10 +315,20 @@
     ".github/workflows/desplegar-cliente.yml",
     ".github/workflows/gate-rapido.yml",
     ".github/workflows/migrar.yml",
+    ".github/workflows/nocturna-de-integracion.yml",
     ".github/workflows/preparar-empresa-de-pruebas.yml",
     ".github/workflows/probar-restauracion-de-cliente.yml",
     ".github/workflows/reemitir-invitacion-de-cliente.yml",
     ".github/workflows/reintento-por-runner-caido.yml",
     ".github/workflows/respaldar-cliente.yml"
+  ],
+  "test/arquitectura/planificar-ci-liviano.test.ts": [
+    "arquitectura/ajenos-a-la-integracion.json",
+    "arquitectura/lecturas-de-apps.json",
+    "arquitectura/lecturas-de-datos.json"
+  ],
+  "test/arquitectura/workflow-nocturna-de-integracion.test.ts": [
+    ".github/workflows/codeql.yml",
+    ".github/workflows/nocturna-de-integracion.yml"
   ]
 }
