@@ -1,0 +1,85 @@
+name: Aviso de nocturna roja
+
+# Si la corrida nocturna de `main` (el `schedule` del CI) no termina en verde, abre UN issue, o comenta en el que ya está abierto, y menciona y asigna al dueño del repositorio.
+# Previene: una nocturna roja que falla en silencio (dueño, 19/12/2026, DEC-CI-006: «Sí, siempre que la corrida nocturna avise cuando falla y no falle en silencio.»).
+# Todo lo que no sea `success` avisa (failure, cancelled, timed_out, startup_failure): ante la duda se avisa. Es un workflow aparte para que avise aunque `ci.yml` no llegue a arrancar.
+# No avisa si GitHub no dispara el `schedule`: eso lo sigue mirando el orquestador cada mañana («Parar la línea», CLAUDE.md).
+# Idempotente: cada aviso lleva la marca oculta `corrida:<id>`; re-ejecutar la misma corrida no suma nada y otra nocturna roja comenta en el issue abierto. Solo cuenta un issue ABIERTO, con el
+# título fijo y creado por el bot (el repositorio es público: un issue ajeno con ese título no puede tapar el aviso). El cuerpo lleva solo enlace, fecha, SHA y nombres de jobs; nunca logs ni secretos.
+# Sin código de nadie: no hace checkout ni usa acciones; solo bash y `gh`, con `actions: read` (listar los jobs rojos) e `issues: write`. Sin secretos. Lo que viene de la corrida entra solo por `env:`.
+# Chequeo: `test/arquitectura/aviso-de-nocturna-roja.test.ts`.
+
+on:
+  # zizmor marca `workflow_run` como peligroso porque corre con permisos de escritura y suele usarse para ejecutar código de un pull request ajeno. Acá NO: solo corre para el `schedule` de `main`,
+  # no hay checkout ni acciones, y el token tiene solo `actions: read` e `issues: write`; lo fija `aviso-de-nocturna-roja.test.ts`.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  avisar:
+    name: Avisar que la nocturna de main falló
+    if: >-
+      github.event.workflow_run.event == 'schedule' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # De a uno y sin cancelar: dos avisos a la vez no pueden abrir dos issues.
+    concurrency:
+      group: aviso-de-nocturna-roja
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      issues: write
+    steps:
+      - name: Abrir o comentar el issue del aviso
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORIO: ${{ github.repository }}
+          DUENO: ${{ github.repository_owner }}
+          TITULO: La corrida nocturna de main falló
+          CORRIDA: ${{ github.event.workflow_run.id }}
+          ENLACE: ${{ github.event.workflow_run.html_url }}
+          FECHA: ${{ github.event.workflow_run.created_at }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          set -euo pipefail
+          marca="<!-- corrida:${CORRIDA} -->"
+          numero="$(gh api --paginate "repos/${REPOSITORIO}/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
+            --jq '.[] | select(.pull_request == null and .title == env.TITULO) | .number')"
+          numero="${numero%%$'\n'*}"
+          if [ -n "${numero}" ]; then
+            cuerpo_actual="$(gh api "repos/${REPOSITORIO}/issues/${numero}" --jq '.body')"
+            comentarios="$(gh api --paginate "repos/${REPOSITORIO}/issues/${numero}/comments?per_page=100" \
+              --jq '.[] | select(.user.login == "github-actions[bot]") | .body')"
+            if grep -qF -e "${marca}" <<<"${cuerpo_actual}"$'\n'"${comentarios}"; then
+              echo "La corrida ${CORRIDA} ya está avisada en el issue ${numero}."
+              exit 0
+            fi
+          fi
+          # Si no se pueden listar los jobs, se avisa igual: callar es peor que un aviso sin detalle.
+          if jobs="$(gh api --paginate "repos/${REPOSITORIO}/actions/runs/${CORRIDA}/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | "- `" + (.name | gsub("`"; "")) + "` (" + (.conclusion // "sin terminar") + ")"')"; then
+            jobs="${jobs:-- (la corrida no tiene jobs rojos: ver el enlace)}"
+          else
+            jobs="- (no se pudo leer la lista de jobs: ver el enlace)"
+          fi
+          cuerpo="${marca}
+          @${DUENO} la corrida nocturna de \`main\` terminó en \`${CONCLUSION}\`.
+
+          - Corrida: ${ENLACE}
+          - Fecha: ${FECHA}
+          - Commit: ${COMMIT}
+
+          Jobs en rojo:
+          ${jobs}"
+          if [ -n "${numero}" ]; then
+            gh api -X POST "repos/${REPOSITORIO}/issues/${numero}/comments" -f "body=${cuerpo}" --jq '.html_url'
+          else
+            gh api -X POST "repos/${REPOSITORIO}/issues" -f "title=${TITULO}" -f "body=${cuerpo}" -f "assignees[]=${DUENO}" --jq '.html_url'
+          fi

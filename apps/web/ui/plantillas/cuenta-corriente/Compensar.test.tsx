@@ -1,0 +1,199 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
+import { page, userEvent } from "vitest/browser";
+import {
+  errorDeCodigo,
+  type Respuesta,
+} from "../../../../../src/capacidades/experiencia/respuesta";
+import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { PantallaDeCompensar } from "./PantallaDeCompensar.cliente";
+import type { HojaDeCompensar } from "./modelo-de-compensar";
+import { textosDeCompensar } from "./textos-de-compensar";
+
+/**
+ * «Compensar cuentas» (D) en Chromium: lo que se ve, que «Compensar» solo se enciende con los dos lados iguales, qué pedido sale (total exacto, referencia, renglones), el doble toque (un solo envío con UNA clave),
+ * anular con motivo, lo que apaga los botones y el genérico. Lo que valida de verdad (lados, partes, saldos, permisos, sucursal) lo decide el servidor.
+ */
+const refrescar = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: refrescar }) }));
+
+type Hecho = Readonly<{ yaExistia: boolean }>;
+type Accion = (pedido: unknown) => Promise<Respuesta<Hecho>>;
+const HECHO: Respuesta<Hecho> = { ok: true, dato: { yaExistia: false } };
+const CONEXION = { sinConexion: "Sin conexión", verificando: "Verificando", enviando: "Enviando" };
+
+const HOJA: HojaDeCompensar = {
+  parte: { id: "parte-1", nombre: "EPEN" },
+  aCobrar: [
+    {
+      cargoId: "c1",
+      fechaDeNegocio: "2026-12-12",
+      venceEl: null,
+      vencida: false,
+      pendiente: { moneda: "ARS", monto: "1000.00" },
+      documento: {
+        tipo: "FACTURA_DE_VENTA",
+        comprobante: "FACTURA_A",
+        puntoDeVenta: 3,
+        numero: 430,
+      },
+    },
+  ],
+  aPagar: [
+    {
+      cargoId: "p1",
+      fechaDeNegocio: "2026-12-10",
+      venceEl: null,
+      vencida: false,
+      pendiente: { moneda: "ARS", monto: "700.00" },
+      documento: {
+        tipo: "FACTURA_DE_COMPRA",
+        comprobante: "FACTURA_B",
+        puntoDeVenta: 12,
+        numero: 9,
+      },
+    },
+  ],
+  compensaciones: [
+    {
+      compensacionId: "comp-1",
+      fecha: "2026-12-15",
+      importe: { moneda: "ARS", monto: "300.00" },
+      referencia: "Acuerdo",
+      anulada: false,
+    },
+    {
+      compensacionId: "comp-2",
+      fecha: "2026-12-14",
+      importe: { moneda: "ARS", monto: "50.00" },
+      referencia: null,
+      anulada: true,
+    },
+  ],
+};
+
+async function pantalla(o: Partial<{ puede: boolean; compensar: Accion; anular: Accion }> = {}) {
+  const compensar = vi.fn<Accion>(o.compensar ?? (() => Promise.resolve(HECHO)));
+  const anular = vi.fn<Accion>(o.anular ?? (() => Promise.resolve(HECHO)));
+  await render(
+    <PantallaDeCompensar
+      hoja={HOJA}
+      textos={textosDeCompensar()}
+      conexion={CONEXION}
+      puedeCompensar={o.puede ?? true}
+      compensar={compensar}
+      anular={anular}
+      hrefDeLaFicha="/caja/cuenta-corriente/parte-1"
+      esperaEntreVerificacionesMs={10}
+    />,
+  );
+  return { compensar, anular };
+}
+
+const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
+const importeDe = (documento: string) =>
+  page.getByRole("textbox", { name: `Importe a compensar · ${documento}` });
+
+afterEach(() => {
+  restaurarConexion();
+  refrescar.mockClear();
+});
+
+describe("PantallaDeCompensar", () => {
+  it("muestra los dos lados con el número de cada factura y solo las compensaciones vigentes; sin violaciones de accesibilidad", async () => {
+    await pantalla();
+    await expect.element(page.getByRole("heading", { name: "Lo que nos debe" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Lo que le debemos" })).toBeVisible();
+    await expect.element(page.getByText("A 0003-00000430")).toBeVisible();
+    await expect.element(page.getByText("B 0012-00000009")).toBeVisible();
+    await expect.element(page.getByText("$ 1.000,00", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("15/12/2026 · Acuerdo")).toBeVisible();
+    await expect.element(page.getByText("14/12/2026")).not.toBeInTheDocument();
+    await expect.element(boton("Compensar")).toBeDisabled();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("con los lados desiguales avisa y «Compensar» no sale; con los dos iguales se enciende", async () => {
+    const { compensar } = await pantalla();
+    await userEvent.fill(importeDe("A 0003-00000430"), "500");
+    await userEvent.fill(importeDe("B 0012-00000009"), "400");
+    await expect.element(page.getByText("Los dos lados tienen que sumar lo mismo")).toBeVisible();
+    await expect.element(boton("Compensar")).toBeDisabled();
+    await userEvent.fill(importeDe("B 0012-00000009"), "500");
+    await expect
+      .element(page.getByText("Los dos lados tienen que sumar lo mismo"))
+      .not.toBeInTheDocument();
+    await expect.element(boton("Compensar")).toBeEnabled();
+    expect(compensar).not.toHaveBeenCalled();
+  });
+
+  it("un importe mayor que lo pendiente no deja compensar aunque los lados parezcan iguales", async () => {
+    await pantalla();
+    await userEvent.fill(importeDe("A 0003-00000430"), "700");
+    await userEvent.fill(importeDe("B 0012-00000009"), "700.01");
+    await expect.element(boton("Compensar")).toBeDisabled();
+  });
+
+  it("compensar manda el total, la referencia y los renglones; un doble toque manda UN pedido y relee la página", async () => {
+    const { compensar } = await pantalla();
+    await userEvent.fill(importeDe("A 0003-00000430"), "700");
+    await userEvent.fill(importeDe("B 0012-00000009"), "700");
+    await userEvent.fill(page.getByRole("textbox", { name: "Referencia" }), "  Acuerdo EPEN ");
+    await userEvent.dblClick(boton("Compensar"));
+    await vi.waitFor(() => {
+      expect(refrescar).toHaveBeenCalled();
+    });
+    expect(compensar).toHaveBeenCalledTimes(1);
+    const { claveIdempotencia, ...resto } = compensar.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(typeof claveIdempotencia).toBe("string");
+    expect(resto).toEqual({
+      parteId: "parte-1",
+      monto: "700.00",
+      referencia: "Acuerdo EPEN",
+      aCobrar: [{ cargoId: "c1", monto: "700.00" }],
+      aPagar: [{ cargoId: "p1", monto: "700.00" }],
+    });
+  });
+
+  it("anular pide el motivo y manda la compensación y el motivo; un doble toque manda UN pedido", async () => {
+    const { anular } = await pantalla();
+    await expect.element(boton("Anular")).toBeDisabled();
+    await userEvent.fill(
+      page.getByRole("textbox", { name: "Motivo de la anulación (obligatorio)" }),
+      " Se cargó por error ",
+    );
+    await userEvent.dblClick(boton("Anular"));
+    await expect.element(page.getByText("Anulado", { exact: true })).toBeVisible();
+    expect(anular).toHaveBeenCalledTimes(1);
+    const { claveIdempotencia, ...resto } = anular.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(typeof claveIdempotencia).toBe("string");
+    expect(resto).toEqual({
+      parteId: "parte-1",
+      compensacionId: "comp-1",
+      motivo: "Se cargó por error",
+    });
+  });
+
+  it("sin permiso, «Compensar» y «Anular» salen apagados", async () => {
+    await pantalla({ puede: false });
+    await userEvent.fill(importeDe("A 0003-00000430"), "100");
+    await userEvent.fill(importeDe("B 0012-00000009"), "100");
+    await userEvent.fill(
+      page.getByRole("textbox", { name: "Motivo de la anulación (obligatorio)" }),
+      "x",
+    );
+    await expect.element(boton("Compensar")).toBeDisabled();
+    await expect.element(boton("Anular")).toBeDisabled();
+  });
+
+  it("un rechazo del servidor muestra el genérico", async () => {
+    await pantalla({
+      compensar: () =>
+        Promise.resolve({ ok: false, error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA") }),
+    });
+    await userEvent.fill(importeDe("A 0003-00000430"), "100");
+    await userEvent.fill(importeDe("B 0012-00000009"), "100");
+    tocar(boton("Compensar"));
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+  });
+});

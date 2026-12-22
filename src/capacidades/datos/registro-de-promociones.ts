@@ -8,7 +8,14 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 const REQUIERE_CATALOGO = { modulo: "catalogo", estadoDeEmpresa: ["ACTIVE"] } as const;
 const PANTALLA_DE_PROMOCION = "apps/web/ui/plantillas/promociones/PantallaDePromocion.cliente.tsx";
 const LISTA_DE_PROMOCION = "apps/web/ui/plantillas/promociones/ListaDeLaPromocion.cliente.tsx";
+const SALE_EN_LA_CARTA =
+  "apps/web/ui/plantillas/promociones/SaleEnLaCartaDeLaPromocion.cliente.tsx";
 const SECCION_DE_PROMOCION = "apps/web/ui/plantillas/promociones/SeccionDeLaPromocion.cliente.tsx";
+const CARTA_PROPOSITO = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (respuesta del dueño del 19/12/2026, relevada por Padre: «Sí a las cuatro. Sobre la c, pido una condición: que el cambio de ese interruptor quede registrado en la auditoría.»), DEC-CAT-075",
+});
 const PROMOCION_PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
@@ -74,6 +81,30 @@ export const DATOS_DE_PROMOCIONES = {
     ],
     consumidores: [LISTA_DE_PROMOCION],
     ponerPor: ["productos.crear"],
+    requiere: REQUIERE_CATALOGO,
+  },
+  "sale-en-la-carta-de-la-promocion": {
+    // Un sí o un no: «esta promoción sale en la carta pública de este local». El caso de uso fija el ESTADO (no alterna) y audita el cambio.
+    ficha: "src/modulos/catalogo/dominio/conjunto-en-la-carta.ts",
+    propositos: [
+      CARTA_PROPOSITO(
+        "Poner una promoción en la carta pública y el QR del local con el que se trabaja, o sacarla: se ve su nombre y su precio, y solo mientras todo lo que lleva esté a la vista en esa carta.",
+      ),
+    ],
+    consumidores: [SALE_EN_LA_CARTA],
+    ponerPor: ["productos.editar", "productos.cambiar_precio"],
+    requiere: REQUIERE_CATALOGO,
+  },
+  "seccion-de-la-carta-de-la-promocion": {
+    // Una sola elección entre las secciones activas de la carta (lista cerrada del servidor); el caso de uso vuelve a comprobar que exista y esté activa.
+    ficha: "src/modulos/catalogo/casos-de-uso/conjunto-en-la-carta.ts",
+    propositos: [
+      CARTA_PROPOSITO(
+        "Elegir en qué sección de la carta pública sale una promoción (una promoción no tiene sección propia).",
+      ),
+    ],
+    consumidores: [SALE_EN_LA_CARTA],
+    ponerPor: ["productos.editar", "productos.cambiar_precio"],
     requiere: REQUIERE_CATALOGO,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

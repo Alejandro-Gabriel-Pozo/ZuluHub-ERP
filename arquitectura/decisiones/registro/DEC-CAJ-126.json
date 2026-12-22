@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-126",
+  "fecha": "2026-12-22",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La devolución de un ingreso que está anotado en la cuenta del cliente solo se puede hacer dentro de otra operación que ajuste esa cuenta a la vez; desde la pantalla de Caja se sigue rechazando.",
+  "que_cambia": "devolverIngresoDeDineroEnTx admite desdeElLibro (no lo usa nadie todavía; lo usará cancelar una reserva con seña). Sin permiso ni migración nuevos. Revertir: quitar la opción.",
+  "donde": "Plan M2 aprobado por Padre el 21/12/2026; src/modulos/caja/casos-de-uso/devolver-ingreso-de-dinero.ts"
+}

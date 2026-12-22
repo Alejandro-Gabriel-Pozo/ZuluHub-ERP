@@ -563,6 +563,8 @@ describe("el repositorio real", () => {
       "cuenta-corriente-reparto-de-la-cobranza-a-cuenta",
       "dinero-calculo-exacto-y-redondeo",
       "dinero-importe-prorrateo-y-moneda",
+      // El reparto de un precio escrito a mano entre las noches (Reservas T3): dinero puro.
+      "reservas-dominio-precio-pactado",
       // Food cost y margen (02/12/2026): cálculo puro de dinero con el redondeo del sistema; 100 % como el resto.
       "stock-precio-sin-iva-food-cost-y-margen",
       // Cotizar una tarifa (14/12/2026, T2 de Reservas): el precio de cada noche, cálculo puro de dinero; 100 %.

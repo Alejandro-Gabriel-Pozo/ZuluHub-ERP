@@ -7,6 +7,7 @@ import { productoDeBase } from "./catalogo-apoyo";
 import { crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo, denegado, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { aplicarLosRenglones, revertirLosRenglones } from "./reservas-renglones-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
 
@@ -525,6 +526,8 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
         const con = await foto(c);
         const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
+        // Los renglones pactados apuntan a las tarifas: se quitan antes y se vuelven a poner al final.
+        await c.query(await revertirLosRenglones());
         await c.query(reversion);
         expect(await foto(c)).toBe("[[],[]]");
         expect(
@@ -536,6 +539,7 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
         );
         await c.query(migracion);
         expect(await foto(c)).toBe(con);
+        await c.query(await aplicarLosRenglones());
       } finally {
         await c.end();
         await aparte.destruir();

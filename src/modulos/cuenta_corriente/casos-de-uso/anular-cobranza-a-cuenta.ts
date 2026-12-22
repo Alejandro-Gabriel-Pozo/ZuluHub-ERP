@@ -21,9 +21,9 @@ import {
 import {
   UNICAS_DE_LA_COBRANZA,
   asientosDeLaCobranza,
-  type DependenciasDeCobranzaACuenta,
   type TxDeCobranzaACuenta,
-} from "./cobranza-a-cuenta";
+} from "./cobrar-al-cliente-en-tx";
+import type { DependenciasDeCobranzaACuenta } from "./cobranza-a-cuenta";
 import { prepararCaso, repetirSiOtroGano } from "./comun";
 import { DECLARACIONES_DE_COBRANZA_A_CUENTA } from "./declaraciones-de-cobranza-a-cuenta";
 import type { CodigoDeCajaParaCuentaCorriente } from "./puertos-de-caja";

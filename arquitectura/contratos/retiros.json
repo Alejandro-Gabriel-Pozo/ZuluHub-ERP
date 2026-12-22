@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "id": "EV-094",
+    "motivo": "El vencimiento del 2026-12-20 pasó y el guardián no admite extender la fecha de una brecha abierta: se retira el caso y se registra de nuevo como EV-117, idéntico salvo `vence` 2027-01-20.",
+    "responsable": "agente (a pedido del dueño)",
+    "aprobadoPor": "Dueño del producto, 21/12/2026: «el vencimiento si esta bien para 20/01....» y «Sí, autorizo lo del guardián con el 20/01 pero quiero resolverlos ahora»",
+    "creada": "2026-12-21"
+  },
+  {
+    "id": "EV-106",
+    "motivo": "El vencimiento del 2026-12-20 pasó y el guardián no admite extender la fecha de una brecha abierta: se retira el caso y se registra de nuevo como EV-118, idéntico salvo `vence` 2027-01-20.",
+    "responsable": "agente (a pedido del dueño)",
+    "aprobadoPor": "Dueño del producto, 21/12/2026: «el vencimiento si esta bien para 20/01....» y «Sí, autorizo lo del guardián con el 20/01 pero quiero resolverlos ahora»",
+    "creada": "2026-12-21"
+  }
+]

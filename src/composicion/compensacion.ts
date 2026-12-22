@@ -1,6 +1,10 @@
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
-import { crearCasosDeCompensacion } from "../modulos/cuenta_corriente/publico";
+import {
+  crearCasosDeCompensacion,
+  crearConsultasDeCompensacion,
+} from "../modulos/cuenta_corriente/publico";
 import type { Transacciones } from "../puertos/transacciones";
+import { crearApoyoDeLaCompensacion } from "./apoyo-de-compensacion";
 import type { TxDeApp } from "./conexiones";
 
 /**
@@ -11,4 +15,15 @@ export function crearCompensacion(
   d: Readonly<{ transacciones: Transacciones<TxDeApp>; reglas: ReglasDeEmpresa }>,
 ) {
   return crearCasosDeCompensacion<TxDeApp>({ transacciones: d.transacciones, reglas: d.reglas });
+}
+
+/** La hoja de «Compensar cuentas» (D): solo lectura, con el número de cada factura que ponen fiscal, compras y ventas (`apoyo-de-compensacion.ts`). */
+export function crearConsultasDeLaCompensacion(
+  d: Readonly<{ transacciones: Transacciones<TxDeApp>; reglas: ReglasDeEmpresa }>,
+) {
+  return crearConsultasDeCompensacion({
+    transacciones: d.transacciones,
+    reglas: d.reglas,
+    apoyo: crearApoyoDeLaCompensacion(),
+  });
 }

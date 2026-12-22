@@ -41,6 +41,16 @@ export interface RepositorioDePrecios {
     sucursal: string | null,
     en: Date,
   ): Promise<FilaDePrecio | null>;
+  /**
+   * `vigente` de VARIOS productos (sin opción) en UNA sola consulta, con la misma función de la base (una regla, un lugar): la carta pública lo usa para las promociones (sin una consulta por
+   * promoción). Un producto sin ninguna fila de precio no figura en el resultado.
+   */
+  vigentes(
+    empresa: EmpresaId,
+    productos: readonly string[],
+    sucursal: string | null,
+    en: Date,
+  ): Promise<ReadonlyMap<string, FilaDePrecio>>;
   /** La última fila de cada (opción, sucursal) del producto: lo que `cambiarFormaDeVenta` convierte. */
   ultimasPorAlcance(empresa: EmpresaId, producto: ProductoId): Promise<FilaDePrecio[]>;
   /** El historial completo del producto (todas las filas), de la más nueva a la más vieja, con quién las cargó. */
@@ -93,6 +103,20 @@ export function crearRepositorioDePrecios(db: Kysely<CatalogoDb>): RepositorioDe
       const f = r.rows[0];
       // Sin ninguna fila la función devuelve NULL: llega como una fila de nulos.
       return f === undefined || f.id === null ? null : aFilaDePrecio(f);
+    },
+
+    async vigentes(empresa, productos, sucursal, en) {
+      const ids = productos.filter((p) => FORMA_DE_UUID.test(p));
+      if (ids.length === 0) return new Map();
+      const r = await sql<Fila & { id: string | null }>`
+        select p.* from unnest(${ids}::uuid[]) as t(id)
+          cross join lateral precio_vigente(${empresa}::uuid, t.id, null, ${sucursal}::uuid, ${en}::timestamptz) as p`.execute(
+        db,
+      );
+      // Un producto sin ninguna fila de precio llega como una fila de nulos.
+      return new Map(
+        r.rows.flatMap((f) => (f.id === null ? [] : [[f.producto_id, aFilaDePrecio(f)] as const])),
+      );
     },
 
     async ultimasPorAlcance(empresa, producto) {

@@ -15,6 +15,10 @@ import {
   claveDelAsientoDeLaCobranza,
   claveDelIngresoDeLaCobranza,
   creditoAplicable,
+  distribucionDeLaCobranza,
+  esDelMismoDestino,
+  negativo,
+  ORDEN_DE_LA_SENA,
   repartirLaCobranza,
 } from "./cobranza-a-cuenta";
 
@@ -163,5 +167,79 @@ describe("constantes y claves de la cobranza a cuenta", () => {
       claveDeLaAnulacionDeLaCobranzaACuenta("j", 1),
     );
     expect(claveDeLaAplicacion("k")).not.toBe(claveDeLaAplicacion("j"));
+  });
+});
+
+describe("negativo y distribucionDeLaCobranza (lo cobrado va en negativo, en los centros de los cargos)", () => {
+  const sucursalA = "01900000-0000-7000-8000-00000000000a";
+  const sucursalB = "01900000-0000-7000-8000-00000000000b";
+  const renglon = (centroDeCosto: string | null, monto: string) => ({
+    centroDeCosto,
+    importe: ars(monto),
+  });
+  const imputacion = (cargoId: string, monto: string) => ({ cargoId, importe: ars(monto) });
+  const unidades = (r: ReturnType<typeof distribucionDeLaCobranza>) =>
+    r.ok ? r.valor.map((x) => [x.centroDeCosto, x.importe.unidades]) : r.error;
+
+  it("negativo cambia el signo y conserva la moneda", () => {
+    expect(negativo(ars("12.34"))).toEqual(ars("-12.34"));
+    expect(negativo(ars("-12.34"))).toEqual(ars("12.34"));
+  });
+  it("cada cargo aporta en su centro, lo del mismo centro se junta y todo va en negativo", () => {
+    const distribuciones = new Map([
+      ["a", [renglon(sucursalB, "100.00")]],
+      ["b", [renglon(sucursalA, "60.00")]],
+      ["c", [renglon(sucursalB, "40.00")]],
+    ]);
+    const r = distribucionDeLaCobranza(
+      [imputacion("a", "100.00"), imputacion("b", "60.00"), imputacion("c", "30.00")],
+      distribuciones,
+      ars("190.00"),
+    );
+    expect(unidades(r)).toEqual([
+      [sucursalA, -6000n],
+      [sucursalB, -13000n],
+    ]);
+  });
+  it("un cargo repartido entre dos centros aporta en proporción; sin distribución del cargo, va sin centro", () => {
+    const distribuciones = new Map([
+      ["a", [renglon(sucursalA, "75.00"), renglon(sucursalB, "25.00")]],
+    ]);
+    expect(
+      unidades(distribucionDeLaCobranza([imputacion("a", "40.00")], distribuciones, ars("40.00"))),
+    ).toEqual([
+      [sucursalA, -3000n],
+      [sucursalB, -1000n],
+    ]);
+    expect(
+      unidades(distribucionDeLaCobranza([imputacion("z", "5.00")], distribuciones, ars("5.00"))),
+    ).toEqual([[null, -500n]]);
+  });
+  it("lo que no cierra se rechaza: una imputación en cero, o un total menor que lo imputado", () => {
+    const distribuciones = new Map([["a", [renglon(sucursalA, "100.00")]]]);
+    expect(
+      distribucionDeLaCobranza([imputacion("a", "0.00")], distribuciones, ars("10.00")),
+    ).toEqual({ ok: false, error: "DISTRIBUCION_INVALIDA" });
+    expect(
+      distribucionDeLaCobranza([imputacion("a", "20.00")], distribuciones, ars("10.00")),
+    ).toEqual({ ok: false, error: "DISTRIBUCION_INVALIDA" });
+  });
+});
+
+describe("la seña como destino del cobro", () => {
+  it("tiene su propio orden en el libro, distinto de la cobranza y del excedente", () => {
+    expect(ORDEN_DE_LA_SENA).toBe(3);
+  });
+  it("repetir es «lo mismo» solo si lo asentado es del destino pedido", () => {
+    const casos = [
+      [false, false, false, false],
+      [true, false, true, false],
+      [false, true, false, true],
+      [true, true, false, false],
+    ] as const;
+    for (const [deuda, sena, comoDeuda, comoSena] of casos) {
+      expect(esDelMismoDestino("A_DEUDA", { deuda, sena })).toBe(comoDeuda);
+      expect(esDelMismoDestino("SENA", { deuda, sena })).toBe(comoSena);
+    }
   });
 });

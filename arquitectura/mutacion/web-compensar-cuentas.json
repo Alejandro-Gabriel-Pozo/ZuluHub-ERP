@@ -1,0 +1,7 @@
+{
+  "grupo": "web (compensar cuentas)",
+  "archivos": "apps/web/ui/plantillas/cuenta-corriente/modelo-de-compensar.ts",
+  "minutos": 3,
+  "pruebas": "test/web/modelo-de-compensar.test.ts",
+  "nivel": "CRITICO"
+}

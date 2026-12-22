@@ -1,0 +1,7 @@
+{
+  "grupo": "reservas (dominio: precio pactado)",
+  "archivos": "src/modulos/reservas/dominio/precio-pactado.ts",
+  "minutos": 2,
+  "pruebas": "src/modulos/reservas/dominio/precio-pactado.test.ts",
+  "nivel": "DINERO_EXACTO"
+}
