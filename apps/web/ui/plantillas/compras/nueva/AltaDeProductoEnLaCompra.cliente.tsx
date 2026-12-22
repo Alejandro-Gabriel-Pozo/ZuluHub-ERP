@@ -64,6 +64,7 @@ export function AltaDeProductoEnLaCompra({
         titulo={textos.nuevoProducto}
         proposito="editar"
         alCerrar={cerrar}
+        cerrable
         etiquetaDeCerrar={textos.cerrar}
       >
         {abierta ? (

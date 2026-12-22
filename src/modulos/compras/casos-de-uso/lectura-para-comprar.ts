@@ -67,7 +67,8 @@ export type EntradaDeProductosParaComprar = Readonly<{
 /** El producto pedido, si es de la empresa, está activo y se compra; si no, nada. */
 async function elComprable(tx: TxDeConsultasDeCompras, contexto: ContextoOperativo, id: string) {
   const producto = await tx.productos.obtener(contexto.empresaId, productoId(id));
-  const sirve = producto?.activo === true && CLASES_COMPRABLES.includes(producto.claseDeUso);
+  const sirve =
+    producto?.activo === true && CLASES_COMPRABLES.some((c) => c === producto.claseDeUso);
   return sirve ? [producto] : [];
 }
 

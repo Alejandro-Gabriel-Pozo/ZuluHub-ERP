@@ -1,5 +1,6 @@
 import type { ClaveAccion } from "../modulos/catalogo";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
+import { ALTA_EN_LA_COMPRA } from "./textos-de-ficha-de-alta-en-la-compra";
 
 /**
  * LA FICHA DE «NUEVA COMPRA» (DDD:174: toda pantalla nueva nace con ficha; Compras PR 6b). Una ruta que ESCRIBE: cargar y recibir una compra de una vez (`/compras/nueva`). Es solo una declaración: la
@@ -84,12 +85,6 @@ const DE_LOS_BUSCADORES: FuenteDeTexto = {
     "arquitectura/decisiones/registro/DEC-COM-217.json (hoja 4 del dueño; todavía no está en Pedernal-docs)",
 };
 
-const DEL_ALTA_DE_PRODUCTO: FuenteDeTexto = {
-  decidio:
-    "el dueño, 22/12/2026 (DEC-COM-210); textos ya aprobados de catálogo y recetas, aceptados por el orquestador (fila 173)",
-  donde: "arquitectura/decisiones/registro/DEC-COM-210.json (todavía no está en Pedernal-docs)",
-};
-
 const DE_LA_DIFERENCIA: FuenteDeTexto = {
   decidio:
     "el dueño, 07/12/2026 (DEC-COM-175): la etiqueta «Motivo de la diferencia», obligatoria solo si la diferencia supera $ 1 por alícuota; maqueta `compras-motivo-de-la-diferencia.html` aprobada el 07/12/2026",
@@ -108,8 +103,7 @@ export const FICHA_DE_NUEVA_COMPRA = {
     `${USO}PantallaDeNuevaCompra.cliente.tsx`,
     `${USO}TarjetaDeRenglon.cliente.tsx`,
     `${USO}HojaDeNuevoProveedor.cliente.tsx`,
-    `${USO}AltaDeProductoEnLaCompra.cliente.tsx`,
-    "src/composicion/alta-de-producto-desde-la-compra-web.ts",
+    ...ALTA_EN_LA_COMPRA.archivos,
     `${USO}modelo-de-nueva-compra.ts`,
     `${USO}modelo-de-factura.ts`,
     `${USO}BloqueDeFactura.cliente.tsx`,
@@ -154,18 +148,7 @@ export const FICHA_DE_NUEVA_COMPRA = {
       hace: { navega: "/compras/nueva" },
       sinPermiso: "AUSENTE",
     },
-    {
-      id: "nuevo-producto",
-      texto: "catalogo.lista.nuevo",
-      hace: { envia: "productos.crear" },
-      sinPermiso: "AUSENTE",
-    },
-    {
-      id: "guardar-producto",
-      texto: "catalogo.accion.guardar",
-      hace: { envia: "productos.crear" },
-      sinPermiso: "AUSENTE",
-    },
+    ...ALTA_EN_LA_COMPRA.botones,
   ],
   estados: {
     VACIA: "compras.compra.nueva_compra",
@@ -408,53 +391,7 @@ export const FICHA_DE_NUEVA_COMPRA = {
       fuente: DE_LA_MAQUETA,
     },
     "conexion.verificando": { usos: ["resultado incierto: se verifica"], fuente: DE_LA_MAQUETA },
-    "catalogo.lista.nuevo": {
-      usos: ["botón y título de la hoja del producto nuevo"],
-      fuente: DEL_ALTA_DE_PRODUCTO,
-    },
-    "catalogo.lista.que_es": {
-      usos: ["selector de la clase del producto nuevo"],
-      fuente: DEL_ALTA_DE_PRODUCTO,
-    },
-    "catalogo.dato.unidad": {
-      usos: ["unidad base del producto nuevo"],
-      fuente: DEL_ALTA_DE_PRODUCTO,
-    },
-    "catalogo.dato.alicuota_de_iva": {
-      usos: ["alícuota opcional del producto nuevo"],
-      fuente: DEL_ALTA_DE_PRODUCTO,
-    },
-    "catalogo.accion.guardar": {
-      usos: ["botón que crea el producto"],
-      fuente: DEL_ALTA_DE_PRODUCTO,
-    },
-    "catalogo.clase.materia_prima": {
-      usos: ["opción de clase del producto nuevo"],
-      fuente: DEL_ALTA_DE_PRODUCTO,
-    },
-    "catalogo.clase.insumo": {
-      usos: ["opción de clase del producto nuevo"],
-      fuente: DEL_ALTA_DE_PRODUCTO,
-    },
-    "catalogo.clase.reventa": {
-      usos: ["opción de clase del producto nuevo"],
-      fuente: DEL_ALTA_DE_PRODUCTO,
-    },
-    "catalogo.alicuota.5": { usos: ["opción de alícuota 5 %"], fuente: DEL_ALTA_DE_PRODUCTO },
-    "catalogo.alicuota.2_5": { usos: ["opción de alícuota 2,5 %"], fuente: DEL_ALTA_DE_PRODUCTO },
-    "catalogo.alicuota.0": { usos: ["opción de alícuota 0 %"], fuente: DEL_ALTA_DE_PRODUCTO },
-    "catalogo.error.falta_el_nombre": {
-      usos: ["rechazo del alta sin nombre"],
-      fuente: DEL_ALTA_DE_PRODUCTO,
-    },
-    "catalogo.error.nombre_repetido": {
-      usos: ["rechazo del alta con un nombre que ya existe"],
-      fuente: DEL_ALTA_DE_PRODUCTO,
-    },
-    "receta.edicion.sin_control_de_stock": {
-      usos: ["aviso: el producto se creó sin controlar el stock"],
-      fuente: DEL_ALTA_DE_PRODUCTO,
-    },
+    ...ALTA_EN_LA_COMPRA.textos,
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",
 } as const satisfies FichaDeNuevaCompra;

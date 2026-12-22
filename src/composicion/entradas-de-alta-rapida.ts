@@ -66,10 +66,13 @@ export function leerElPedidoDeAltaDesdeLaCompra(
   const forma = leer(FORMA_DESDE_LA_COMPRA, crudo);
   if (!forma.ok) return err("PEDIDO_INVALIDO");
   const { alicuota, claseDeUso, ...resto } = forma.valor;
-  if (!esClaseDeUso(claseDeUso) || !CLASES_COMPRABLES.includes(claseDeUso)) {
-    return err("PEDIDO_INVALIDO");
-  }
-  return ok({ ...resto, claseDeUso, alicuota: alicuota === "" ? undefined : alicuota });
+  const comprable = CLASES_COMPRABLES.find((clase) => clase === claseDeUso);
+  if (comprable === undefined) return err("PEDIDO_INVALIDO");
+  return ok({
+    ...resto,
+    claseDeUso: comprable,
+    alicuota: alicuota === "" ? undefined : alicuota,
+  });
 }
 
 /** Cuántas filas acepta un pedido de la carga rápida: un tope de seguridad, no una regla de negocio (una cocina carga unas decenas de insumos de una vez). */
