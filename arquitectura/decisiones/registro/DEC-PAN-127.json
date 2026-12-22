@@ -5,6 +5,6 @@
   "tipo": "DATOS",
   "estado": "CONFIRMADA",
   "decision": "Aceptados 11 datos de campos ya existentes de la consola, con fuente escrita: 4 filtros de empresas y 7 de la submarca (nombre visible, color y aspecto).",
-  "que_cambia": "Solo se registran: filtro-de-{estado,submarca,plan}-de-empresas, busqueda-de-empresas, nombre-visible-de-submarca, color-de-submarca y {estilo,superficie,esquinas,titulos,ingreso}-de-submarca. No cambia formato, permisos ni textos.",
-  "donde": "Padre por delegación (fila 174), 22/12/2026; fuentes en plataforma-catalogo-de-errores-y-consultas.md (Pedernal-docs), §6 listarEmpresas y §1.2 guardarBorradorDeMarca"
+  "que_cambia": "Solo se registran: filtro-de-estado-de-empresas, filtro-de-submarca-de-empresas, filtro-de-plan-de-empresas, busqueda-de-empresas, nombre-visible-de-submarca, color-de-submarca, y estilo, superficie, esquinas, titulos e ingreso de la submarca. No cambia formato ni permisos.",
+  "donde": "Padre por delegación (fila 174), 22/12/2026; fuentes en plataforma-catalogo-de-errores-y-consultas.md (Pedernal-docs), listarEmpresas y guardarBorradorDeMarca"
 }
