@@ -49,6 +49,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export const identificador = z.string().regex(UUID);
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 /** La forma canónica la comprueba la primitiva; acá solo se acota el largo de lo que se lee. */
+// fuente-unica: ajeno — cota de forma de la frontera sobre el texto sin interpretar; no es el largo de ningún dato
 export const decimal = z.string().max(40);
 /** Texto de formulario: la forma (que sea texto y no sea enorme); el largo y el contenido válidos los decide el dominio. */
 export const texto = z.string().max(1000);
@@ -77,6 +78,7 @@ const receptor = z.object({
   nombre: texto.nullable(),
   documento: z.union([
     z.object({ tipo: z.literal("SIN_IDENTIFICAR") }),
+    // fuente-unica: ajeno — cota de forma del número tal como se tipea (con puntos y guiones); el largo válido lo decide el documento
     z.object({ tipo: z.enum(TIPOS_DE_DOCUMENTO), numero: z.string().max(40) }),
   ]),
   condicionIva: z.enum(CONDICIONES_DE_IVA),

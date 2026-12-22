@@ -27,10 +27,6 @@
     "prohibidos": 1,
     "duplicados": 0
   },
-  "src/capacidades/experiencia/vidriera/descripcion.ts": {
-    "prohibidos": 0,
-    "duplicados": 1
-  },
   "src/capacidades/planes/version-de-plan.ts": {
     "prohibidos": 1,
     "duplicados": 0
@@ -38,10 +34,6 @@
   "src/capacidades/vocabulario/texto-visible.ts": {
     "prohibidos": 1,
     "duplicados": 0
-  },
-  "src/composicion/entradas-de-facturacion.ts": {
-    "prohibidos": 0,
-    "duplicados": 2
   },
   "src/modulos/empresas/dominio/sucursal.ts": {
     "prohibidos": 1,
