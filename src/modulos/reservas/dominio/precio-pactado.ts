@@ -2,6 +2,7 @@ import {
   importeATexto,
   importeCero,
   importeDesdeTexto,
+  restar,
   sumar,
 } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
@@ -85,6 +86,25 @@ export function importeDeRenglon(
   if (gratis && motivoDeCortesia === null) return err("CORTESIA_SIN_MOTIVO");
   if (!gratis && motivoDeCortesia !== null) return err("MOTIVO_INVALIDO");
   return ok(canonico.valor);
+}
+
+/**
+ * ¿La noche se puede pasar a la cuenta hoy? Solo las que una salida anticipada ya no puede sacar: las anteriores a hoy y la de la entrada (salir el mismo día cuenta esa noche). Así una
+ * noche pasada a la cuenta nunca desaparece. `hoy` es el día civil de Argentina. La noche NO DORMIDA se pasa recién con la estadía finalizada: en casa todavía puede volver a dormirse.
+ */
+export function laNocheSePuedePasar(
+  noche: string,
+  hoy: string,
+  entrada: string,
+  estado: Readonly<{ noDormida: boolean; finalizada: boolean }>,
+): boolean {
+  if (estado.noDormida) return estado.finalizada;
+  return noche < hoy || noche <= entrada;
+}
+
+/** El importe de un cargo inverso: el mismo, con el signo cambiado (texto decimal). */
+export function importeInverso(importe: string): string {
+  return importeATexto(restar(importeCero(ARS), importeDesdeTexto(ARS, importe)));
 }
 
 /** ¿La suma de unos importes es MENOR que la de otros? (el precio de una noche contra el de la tarifa). */

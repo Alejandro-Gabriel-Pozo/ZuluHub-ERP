@@ -49,6 +49,10 @@ export const PERMISOS_DE_RESERVAS = {
   "estadias.ajustar_precio": ["GERENTE", "ADMINISTRADOR"],
   // La noche sin cargo es una cortesía con permiso propio (dueño, 22/12/2026, DEC-RES-058); quién lo tiene de fábrica: SUPUESTO (DEC-RES-065), delegable.
   "estadias.dar_cortesia": ["GERENTE", "ADMINISTRADOR"],
+  // Cuenta de la estadía (T4; DEC-RES-062): verla, abrirla y pasar las noches, los tres roles.
+  "folios.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "folios.abrir": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "estadias.liquidar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["reservas"]["acciones"],
   readonly RolDeEmpresa[]
