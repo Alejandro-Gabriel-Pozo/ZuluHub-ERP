@@ -445,11 +445,32 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
         ],
         motivo: "Compensación",
       });
+      // Sin motivo de cortesía no se regala, tenga los permisos que tenga.
+      const sinMotivo = aCero(0);
+      expect(
+        error(
+          await casos.ajustarPrecio(losDos, {
+            ...sinMotivo,
+            cambios: [{ renglonId: e.renglones[0] as string, importe: "0" }],
+          }),
+        ),
+      ).toBe("CORTESIA_SIN_MOTIVO");
       expect(error(await casos.ajustarPrecio(soloCortesia, aCero(0)))).toBe("SIN_PERMISO");
       expect((await cuentaDe(e.id)).saldo).toBe("200.00");
       valor(await casos.ajustarPrecio(soloCortesia, aCero(2)));
-      valor(await casos.ajustarPrecio(losDos, aCero(0)));
+      const regalo = aCero(0);
+      valor(await casos.ajustarPrecio(losDos, regalo));
       expect((await cuentaDe(e.id)).saldo).toBe("100.00");
+      // Quién, cuándo y por qué quedan en la operación y en la noche.
+      const rastro = await dueno.query<{ por: string; cuando: Date; motivo: string }>(
+        `select p.hecho_por as por, p.hecho_en as cuando, r.motivo_de_cortesia as motivo
+           from pacto_de_precio p join renglon_pactado r on r.pacto_id = p.id
+          where p.id = $1`,
+        [regalo.id],
+      );
+      expect(rastro.rows).toEqual([
+        { por: losDos.personaId, cuando: losDos.ahora, motivo: "Atención" },
+      ]);
     });
 
     it("quitarla deja el contraasiento y el saldo baja", async () => {
