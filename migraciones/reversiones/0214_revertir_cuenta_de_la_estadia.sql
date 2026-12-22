@@ -1,9 +1,9 @@
--- 0213_revertir_cuenta_de_la_estadia: quita la cuenta de la estadía (cuenta, vínculo, liquidación y cargos) y el permiso de marcar un renglón como pasado; la base vuelve a como la dejaron los
+-- 0214_revertir_cuenta_de_la_estadia: quita la cuenta de la estadía (cuenta, vínculo, liquidación y cargos) y el permiso de marcar un renglón como pasado; la base vuelve a como la dejaron los
 -- renglones pactados. FRENA (55000) si alguna de las cuatro tablas tiene filas: es lo que el huésped debe y su historia, y no se descarta sin decisión del dueño (avisarle antes de correrla).
 -- Se corre en UNA sola transacción, con el dueño de la base (evade RLS), ANTES que la reversión de los renglones. Repetirla avisa (55000) y no cambia nada.
 --
 --     BEGIN;
---     \i migraciones/reversiones/0213_revertir_cuenta_de_la_estadia.sql
+--     \i migraciones/reversiones/0214_revertir_cuenta_de_la_estadia.sql
 --     COMMIT;
 --
 -- No usa CASCADE. Borra solo la fila de esta migración del registro `migracion` para poder volver a aplicarla.
@@ -18,7 +18,7 @@ BEGIN
     RAISE EXCEPTION 'la reversión necesita que el rol que la corre evada RLS (superusuario o BYPASSRLS)' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.folio') IS NULL THEN
-    RAISE EXCEPTION '0213 no está aplicada (folio no existe)' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0214 no está aplicada (folio no existe)' USING ERRCODE = '55000';
   END IF;
   SELECT count(*) INTO v_folios FROM public.folio;
   SELECT count(*) INTO v_vinculos FROM public.vinculo_folio_estadia;
@@ -56,7 +56,7 @@ DROP FUNCTION public.cargo_verificar_renglon();
 DO $$
 BEGIN
   IF to_regclass('public.migracion') IS NOT NULL THEN
-    DELETE FROM public.migracion WHERE nombre = '0213_cuenta_de_la_estadia.sql';
+    DELETE FROM public.migracion WHERE nombre = '0214_cuenta_de_la_estadia.sql';
   END IF;
 END
 $$;

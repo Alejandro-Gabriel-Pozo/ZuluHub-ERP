@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { FILAS_DEL_MENU } from "../../apps/web/ui/navegacion/menu";
 import { RUTA_DE_LA_CUENTA_CORRIENTE } from "../../apps/web/ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
+import { FICHA_DE_COMPENSAR } from "../../src/capacidades/pantallas/ficha-de-compensar";
 import { FICHA_DE_CUENTA_CORRIENTE } from "../../src/capacidades/pantallas/ficha-de-cuenta-corriente";
 import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
 
@@ -39,7 +40,10 @@ describe("ficha de las pantallas de la cuenta corriente", () => {
     const delCatalogo = Object.keys(CATALOGO_DE_TEXTOS).filter((c) =>
       c.startsWith("cuenta_corriente."),
     );
-    expect(Object.keys(ficha.textos).sort()).toEqual(delCatalogo.sort());
+    // Los de «Compensar cuentas» viven en su propia ficha (`ficha-de-compensar.ts`, con su prueba aparte).
+    expect(Object.keys({ ...ficha.textos, ...FICHA_DE_COMPENSAR.textos }).sort()).toEqual(
+      delCatalogo.sort(),
+    );
   });
 
   it("el código de la pantalla solo cita textos declarados", () => {

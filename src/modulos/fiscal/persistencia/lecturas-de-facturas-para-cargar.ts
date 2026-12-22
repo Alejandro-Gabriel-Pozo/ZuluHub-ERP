@@ -39,6 +39,14 @@ export type FacturaParaCargar = Readonly<{
   creadoEn: Date;
 }>;
 
+/** El número de un comprobante, para nombrarlo en pantalla («B 0001-00000123»): su tipo, el punto de venta y el número que le dio ARCA. */
+export type NumeroDeComprobante = Readonly<{
+  id: string;
+  tipo: string;
+  puntoDeVenta: number;
+  numero: number;
+}>;
+
 /** Una factura AUTORIZADA de la página del barrido, con el cursor para pedir la siguiente. */
 export type FacturaAutorizada = Readonly<{ id: string; cursor: string }>;
 
@@ -59,6 +67,8 @@ export interface LecturasDeFacturasParaCargar {
     limite: number,
     despuesDe: string | null,
   ): Promise<readonly FacturaAutorizada[]>;
+  /** El número de esos comprobantes (los que existen en la empresa y ya tienen número; el resto no figura). Una sola lectura para todos. */
+  numerosDe(empresa: EmpresaId, ids: readonly string[]): Promise<readonly NumeroDeComprobante[]>;
 }
 
 const TIPOS_DE_FACTURA = ["FACTURA_A", "FACTURA_B", "FACTURA_C"] as const;
@@ -113,6 +123,30 @@ export function crearLecturasDeFacturasParaCargar(
         vencimientoDePago: f.vencimiento === null ? null : fechaDeLaBase(f.vencimiento),
         creadoEn: f.creado_en,
       };
+    },
+
+    async numerosDe(empresa, ids) {
+      const validos = ids.filter(esUuid);
+      if (validos.length === 0) return [];
+      const filas = await db
+        .selectFrom("comprobante")
+        .select(["id", "tipo_comprobante", "punto_de_venta_numero", "numero"])
+        .where("empresa_id", "=", empresa)
+        .where("id", "in", validos)
+        .where("numero", "is not", null)
+        .execute();
+      return filas.flatMap((f) =>
+        f.numero === null
+          ? []
+          : [
+              {
+                id: f.id,
+                tipo: f.tipo_comprobante,
+                puntoDeVenta: f.punto_de_venta_numero,
+                numero: Number(f.numero),
+              },
+            ],
+      );
     },
 
     async autorizadasManualesDesde(empresa, desde, limite, despuesDe) {

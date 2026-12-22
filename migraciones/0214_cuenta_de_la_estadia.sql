@@ -1,8 +1,8 @@
--- 0213_cuenta_de_la_estadia: la CUENTA DE LA ESTADÍA (folio) y el pase de las noches pactadas a la cuenta (tramo T4 de la cadena del dinero de Reservas; plan v3 y PR-RES-hotel §8).
+-- 0214_cuenta_de_la_estadia: la CUENTA DE LA ESTADÍA (folio) y el pase de las noches pactadas a la cuenta (tramo T4 de la cadena del dinero de Reservas; plan v3 y PR-RES-hotel §8).
 -- Es ADITIVA sobre la de los renglones pactados: cuatro tablas nuevas (`folio`, `vinculo_folio_estadia`, `liquidacion`, `cargo_de_folio`), una clave foránea nueva sobre `renglon_pactado.liquidacion_id`
 -- (columna nula que nadie podía escribir) y el permiso de escribirla; ninguna función existente se reemplaza. No mueve plata: anota lo que se debe.
 --
--- Reglas de esta migración (las mismas de 0001 a 0211 y la de los renglones):
+-- Reglas de esta migración (las mismas de 0001 a 0213):
 --  * Su reversión es un script aparte, revisado: FRENA (55000) si alguna de las cuatro tablas tiene filas; se corre antes que la de los renglones.
 --  * Ninguna función SECURITY DEFINER. Toda función fija `search_path` y califica sus tablas con `public.`. Nadie recibe DELETE ni TRUNCATE. INSERT y UPDATE por columna.
 --    RLS activa y FORZADA; una política por comando. Toda clave foránea entre tablas de empresa es COMPUESTA. `id` con `uuidv7()`; dinero `numeric(18,2)` en `ARS`.

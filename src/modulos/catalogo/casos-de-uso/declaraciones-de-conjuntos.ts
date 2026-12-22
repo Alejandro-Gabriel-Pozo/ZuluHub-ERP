@@ -47,4 +47,14 @@ export const DECLARACIONES_DE_CONJUNTOS = {
       },
     },
   },
+  cambiarSaleEnLaCarta: {
+    accion: "productos.editar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/conjunto-en-la-carta.test.ts",
+        it: "prender la misma promoción dos veces es yaEstaba la segunda, sin escribir ni auditar",
+      },
+    },
+  },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;

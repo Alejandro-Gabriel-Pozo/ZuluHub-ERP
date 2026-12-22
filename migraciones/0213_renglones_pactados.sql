@@ -1,11 +1,11 @@
--- 0212_renglones_pactados: el precio PACTADO de cada noche de una estadía (tramo T3 de la cadena del dinero de Reservas; plan v3 `00-cadena-del-dinero-v3.md` y PR-RES-hotel §3.6 del repositorio
+-- 0213_renglones_pactados: el precio PACTADO de cada noche de una estadía (tramo T3 de la cadena del dinero de Reservas; plan v3 `00-cadena-del-dinero-v3.md` y PR-RES-hotel §3.6 del repositorio
 -- de documentos). El precio queda congelado en renglones (la «foto»): cambiarlo después es anular el renglón y cargar otro. No mueve plata.
 -- Es ADITIVA: dos tablas nuevas (`pacto_de_precio` y `renglon_pactado`) y disparadores nuevos; ninguna columna en tablas existentes y ninguna función existente se reemplaza. `estadia.importe_pactado`
 -- queda como está: una estadía con renglones vigentes NO lo lleva (una sola fuente del total). No hay relleno: el renglón exige un producto del catálogo, que el importe viejo no tiene, y en
 -- producción no hay estadías cargadas (conteo en solo lectura del 21/12/2026).
 --
--- Reglas de esta migración (las mismas de 0001 a 0211):
---  * Su reversión es un script aparte, revisado: `migraciones/reversiones/0212_revertir_renglones_pactados.sql`. FRENA (55000) si alguna de las dos tablas tiene filas.
+-- Reglas de esta migración (las mismas de 0001 a 0212):
+--  * Su reversión es un script aparte, revisado: `migraciones/reversiones/0213_revertir_renglones_pactados.sql`. FRENA (55000) si alguna de las dos tablas tiene filas.
 --  * Ninguna función SECURITY DEFINER. Toda función fija `search_path = pg_catalog, public, pg_temp` y califica sus tablas con `public.`.
 --  * Nadie recibe DELETE ni TRUNCATE; los disparadores los frenan aun al dueño de la base. INSERT y UPDATE por columna. RLS activa y FORZADA; una política por comando. Solo la aplicación.
 --  * Toda única de una tabla con `empresa_id` lo incluye y toda clave foránea entre tablas de empresa es COMPUESTA.

@@ -258,6 +258,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/precios"
     },
+    "catalogo.cambiarSaleEnLaCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/promociones/[id]"
+    },
     "catalogo.clasificarProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
@@ -485,6 +489,10 @@
     "catalogo.retirarCuentaDeImagen": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/carta-en-linea/cuentas-de-fotos"
+    },
+    "catalogo.saleEnLaCartaDeLasPromociones": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/promociones/[id]"
     },
     "catalogo.verCartaPublica": {
       "estado": "CON_PANTALLA",
@@ -1296,16 +1304,16 @@
       "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta"
     },
     "cuenta_corriente.anularCompensacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "C (18/12/2026): la compensación entre las dos cuentas de una parte y su anulación son solo servidor; la pantalla de compensar es el tramo siguiente del plan de Organismos.",
-      "tramo": "D: pantalla de compensar las cuentas de una parte (elegir facturas de cada lado, importe y referencia; anular).",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/compensar"
     },
     "cuenta_corriente.compensarCuentas": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "C (18/12/2026): la compensación entre las dos cuentas de una parte y su anulación son solo servidor; la pantalla de compensar es el tramo siguiente del plan de Organismos.",
-      "tramo": "D: pantalla de compensar las cuentas de una parte (elegir facturas de cada lado, importe y referencia; anular).",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/compensar"
+    },
+    "cuenta_corriente.hojaDeLaCompensacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/compensar"
     },
     "cuenta_corriente.deshacerAplicacionDeSaldoAFavor": {
       "estado": "CON_PANTALLA",
