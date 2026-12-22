@@ -21,6 +21,7 @@ import {
   type HojaDeCompensar,
   type ImportesEscritos,
 } from "./modelo-de-compensar";
+import { valorDelTicket } from "./textos-de-cobrar-a-cuenta";
 import type { TextosDeCompensar } from "./textos-de-compensar";
 
 type Hecho = Readonly<{ yaExistia: boolean }>;
@@ -192,21 +193,24 @@ function LadoDeLaCompensacion({
           </tr>
         </thead>
         <tbody>
-          {cargos.map((c) => (
-            <tr key={c.cargoId}>
-              <td>{nombreDelRenglon(c, textos)}</td>
-              <td className={estilos["numerica"]}>{formatearImporte(c.pendiente.monto)}</td>
-              <td>
-                <CampoImporte
-                  dato="importe-a-compensar-de-factura"
-                  etiqueta={`${textos.importe} · ${nombreDelRenglon(c, textos)}`}
-                  valor={escritos[c.cargoId] ?? ""}
-                  alCambiar={(monto) => alCambiar(c.cargoId, monto)}
-                  deshabilitado={deshabilitado}
-                />
-              </td>
-            </tr>
-          ))}
+          {cargos.map((c) => {
+            const nombre = nombreDelRenglon(c, { ...textos, valorDelTicket });
+            return (
+              <tr key={c.cargoId}>
+                <td>{nombre}</td>
+                <td className={estilos["numerica"]}>{formatearImporte(c.pendiente.monto)}</td>
+                <td>
+                  <CampoImporte
+                    dato="importe-a-compensar-de-factura"
+                    etiqueta={`${textos.importe} · ${nombre}`}
+                    valor={escritos[c.cargoId] ?? ""}
+                    alCambiar={(monto) => alCambiar(c.cargoId, monto)}
+                    deshabilitado={deshabilitado}
+                  />
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
         <tfoot>
           <tr>

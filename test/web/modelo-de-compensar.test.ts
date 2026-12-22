@@ -11,10 +11,11 @@ import {
   type CargoDeLaHoja,
   type HojaDeCompensar,
 } from "../../apps/web/ui/plantillas/cuenta-corriente/modelo-de-compensar";
+import { valorDelTicket } from "../../apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta";
 import { textosDeCompensar } from "../../apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar";
 
 /** El modelo de «Compensar cuentas»: nombre de cada renglón, sumas exactas de cada lado, cuándo se puede compensar y los pedidos. Puro, sin React ni servidor. */
-const textos = textosDeCompensar();
+const textos = { ...textosDeCompensar(), valorDelTicket };
 const cargo = (
   id: string,
   pendiente: string,
@@ -48,6 +49,14 @@ const HOJA: HojaDeCompensar = {
   ],
   compensaciones: [],
 };
+
+describe("textos de la pantalla", () => {
+  it("son todos cadenas: viajan del servidor al componente de cliente y una función rompe la página", () => {
+    for (const [clave, valor] of Object.entries(textosDeCompensar())) {
+      expect(typeof valor, clave).toBe("string");
+    }
+  });
+});
 
 describe("nombreDelRenglon", () => {
   it("nombra la factura con su letra, punto de venta de 4 y número de 8", () => {
