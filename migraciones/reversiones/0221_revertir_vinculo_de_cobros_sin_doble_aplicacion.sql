@@ -6,7 +6,7 @@
 --     COMMIT;
 DO $$
 BEGIN
-  IF to_regprocedure('public.ventas_cargadas_cobro_aplicado_en_otro_lado(uuid, uuid)') IS NULL THEN
+  IF to_regprocedure('public.ventas_cargadas_disponible_del_cobro(uuid, uuid)') IS NULL THEN
     RAISE EXCEPTION '0221 no está aplicada' USING ERRCODE = '55000';
   END IF;
 END
@@ -45,7 +45,7 @@ BEGIN
 END
 $$;
 
-DROP FUNCTION public.ventas_cargadas_cobro_aplicado_en_otro_lado(uuid, uuid);
+DROP FUNCTION public.ventas_cargadas_disponible_del_cobro(uuid, uuid);
 
 DO $$
 BEGIN

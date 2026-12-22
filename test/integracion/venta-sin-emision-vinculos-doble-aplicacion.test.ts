@@ -222,18 +222,31 @@ describe.skipIf(base === null)("vínculo de cobros: sin doble aplicación (0221)
     expect(await libres(p)).toContain(i.cobroId);
   });
 
-  it.each(["100.00", "0.01"])(
-    "B: un ingreso con %s devueltos no se ofrece ni se vincula",
-    async (monto) => {
-      const p = await preparado();
-      const i = await ingreso(p);
-      const f = valor(await factura(p)).comprobante;
-      valor(await devolver(p, i.ingresoId, monto));
-      expect(await libres(p)).not.toContain(i.cobroId);
-      expect(await vincular(p, f.id, i.cobroId)).toEqual({ ok: false, error: "COBRO_DEVUELTO" });
-      expect(await vinculos(p)).toBe(0);
-    },
-  );
+  it("B: un ingreso devuelto entero no se ofrece ni se vincula", async () => {
+    const p = await preparado();
+    const i = await ingreso(p);
+    const f = valor(await factura(p)).comprobante;
+    valor(await devolver(p, i.ingresoId, "100.00"));
+    expect(await libres(p)).not.toContain(i.cobroId);
+    expect(await vincular(p, f.id, i.cobroId)).toEqual({ ok: false, error: "COBRO_DEVUELTO" });
+    expect(await vinculos(p)).toBe(0);
+  });
+
+  it("B: con $0,01 devuelto se vincula hasta lo que queda, ni un centavo más", async () => {
+    const p = await preparado();
+    const i = await ingreso(p);
+    const f = valor(await factura(p)).comprobante;
+    valor(await devolver(p, i.ingresoId, "0.01"));
+    expect(await libres(p)).toContain(i.cobroId);
+    expect(await vincular(p, f.id, i.cobroId)).toEqual({ ok: false, error: "COBRO_EXCEDIDO" });
+    valor(
+      await casos.vincularCobrosAlComprobante(p.m.ctx(), {
+        comprobanteId: f.id,
+        cobros: [{ cobroId: i.cobroId, importeCubierto: "99.99" }],
+      }),
+    );
+    expect(await vinculos(p)).toBe(1);
+  });
 
   it("vincular y devolver a la vez: solo una de las dos queda", async () => {
     for (let intento = 0; intento < 4; intento++) {
