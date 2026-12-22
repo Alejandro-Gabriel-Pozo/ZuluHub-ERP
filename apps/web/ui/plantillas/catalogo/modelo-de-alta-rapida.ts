@@ -31,11 +31,26 @@ export type OpcionesDeAltaRapida = Readonly<{
   unidadInicial: string;
 }>;
 
-export function armarLasOpcionesDeAltaRapida(d: DiccionarioResuelto = {}): OpcionesDeAltaRapida {
+const TEXTO_DE_LA_CLASE: Readonly<Record<string, ClaveDeTexto>> = {
+  MATERIA_PRIMA: "catalogo.clase.materia_prima",
+  INSUMO: "catalogo.clase.insumo",
+  ELABORADO: "catalogo.clase.elaborado",
+  REVENTA: "catalogo.clase.reventa",
+};
+
+/** Las opciones con las clases que se pidan (las que dice el servidor, p. ej. las que se compran); sin pedirlas, las de la cocina. Una clase sin texto no se ofrece. */
+export function armarLasOpcionesDeAltaRapida(
+  d: DiccionarioResuelto = {},
+  clases: readonly string[] = CLASES_DE_LA_COCINA.map((c) => c.clase),
+): OpcionesDeAltaRapida {
+  const ofrecidas = clases.flatMap((clase) => {
+    const clave = TEXTO_DE_LA_CLASE[clase];
+    return clave === undefined ? [] : [{ valor: clase, etiqueta: texto(d, clave) }];
+  });
   return {
-    clases: CLASES_DE_LA_COCINA.map((c) => ({ valor: c.clase, etiqueta: texto(d, c.texto) })),
+    clases: ofrecidas,
     unidades: Object.keys(UNIDADES).map((id) => ({ valor: id, etiqueta: textoDeLaUnidad(id, d) })),
-    claseInicial: CLASES_DE_LA_COCINA[0].clase,
+    claseInicial: ofrecidas[0]?.valor ?? "",
     unidadInicial: UNIDAD_INICIAL,
   };
 }
