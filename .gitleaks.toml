@@ -120,3 +120,16 @@ regexTarget = "line"
 regexes = [
   '''^\s*"\d{4}_[a-z0-9_]+\.sql": "[0-9a-f]{64}",?\s*$''',
 ]
+
+# Recorrido de «Pedir el pago» (#1129): un valor inventado de la prueba para el secreto del webhook (una frase en base64, nunca un secreto real) quedó en la historia (commits de #1129). El recorrido ya usa uno de baja
+# entropía. Falla que previene: un escaneo del historial rojo permanente por un valor que no es secreto. Angosta: la regla `generic-api-key`, ese archivo exacto y solo este valor.
+[[allowlists]]
+description = "Valor inventado de la prueba del recorrido de pedir el pago (#1129)"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = [
+  '''^test/recorrido/compras-pedir-pago\.recorrido\.ts$''',
+]
+regexes = [
+  '''^whsec_cHJ1ZWJhZGVsd2ViaG9vaw==$''',
+]
