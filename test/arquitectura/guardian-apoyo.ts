@@ -374,6 +374,11 @@ export function arbolDesdeElRepo(): string {
   return destino;
 }
 
+/**
+ * El registro de los repositorios sintéticos: vacío. No heredan el real, cuyas fuentes de verdad (archivos de `src/`) no existen ahí.
+ */
+export const REGISTRO_VACIO = "module.exports = [];\n";
+
 /** Las partes de la matriz de invariantes: el índice `invariantes.cjs` las junta. */
 export const PARTES_DE_LA_MATRIZ = "arquitectura/contratos/invariantes";
 /** La parte de un árbol que escribe ese `id:` (de una mutación o de un invariante). */
@@ -451,6 +456,7 @@ export function repoSanoEnDisco(): string {
     }
   }
   for (const [ruta, texto] of Object.entries(BASE)) escribirEn(carpeta, ruta, texto);
+  escribirEn(carpeta, "arquitectura/contratos/contratos.cjs", REGISTRO_VACIO);
   // El catálogo de la batería de evasión del repositorio sano está vacío: no hereda los avisos del real.
   escribirEn(carpeta, "arquitectura/contratos/evasiones.json", "[]\n");
   // Los retiros del repositorio real tampoco se heredan: el repositorio sano empieza sin ninguno.
