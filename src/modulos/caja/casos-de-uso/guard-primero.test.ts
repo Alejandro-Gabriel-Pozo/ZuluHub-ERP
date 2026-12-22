@@ -492,7 +492,9 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
     );
     for (const consulta of consultas) {
       expect(consulta.accion).toBe(
-        consulta.nombre === "listarCajasFuertes" ? "caja_fuerte.ver" : "cajas.ver",
+        ["listarCajasFuertes", "historialDeCajaFuerte"].includes(consulta.nombre)
+          ? "caja_fuerte.ver"
+          : "cajas.ver",
       );
     }
   });
