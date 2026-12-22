@@ -3,8 +3,8 @@
   "fecha": "2026-12-21",
   "quien": "sesión",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "Solo se pasan a la cuenta noches que una salida anticipada ya no puede sacar. Ajustar o quitar una ya pasada hace un cargo inverso, nunca edita ni borra.",
-  "que_cambia": "Casos de uso de la cuenta y disparadores que exigen un cargo vivo por noche pasada.",
-  "donde": "Plan de la fase 1 de T3+T4 servidor, revisado por Padre el 21/12/2026; plan v3 00-cadena-del-dinero-v3.md (repositorio de documentos)."
+  "estado": "CORREGIDA",
+  "decision": "Cada noche pasa a la cuenta una vez (lo impide la base). No dormidas cobradas: cargo aparte, no ocupan. Contraasiento que baja el total: gerente o admin, con motivo; si se facturó, nota de crédito.",
+  "que_cambia": "Origen de cargo nuevo para las no dormidas; nota de crédito es requisito del tramo de facturar. El contraasiento ya exige ajustar precio y motivo.",
+  "donde": "Dueño 22/12/2026 (vía Padre): «Aprobá 059, 061, 062 y 063 como están. A 058, 060 y 064 dales el sí con cambios». «064 sí, con tres cambios: las noches no dormidas que se cobran van como cargo aparte (…); el contraasiento que baja el total lo autoriza gerente o administrador; cada noche se pasa una sola vez». Antes: plan de la fase 1 de T3+T4 revisado por Padre el 21/12."
 }
