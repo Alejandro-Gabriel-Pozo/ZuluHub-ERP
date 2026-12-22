@@ -8,6 +8,7 @@ import {
   SIN_ACCIONES_DE_LA_COMPRA,
   type AccionesDeLaCompraParaLaPantalla,
 } from "../ui/plantillas/compras/ficha/modelo-de-ficha-de-compra";
+import { puedeCargarLaFactura } from "./factura-de-la-compra";
 import { permisosDeLaPersona } from "./permisos-de-la-persona";
 
 /**
@@ -31,6 +32,7 @@ export async function accionesDeLaCompra(
       puede("comprobantes_de_proveedor.reemplazar") &&
       puede("comprobantes_de_proveedor.anular") &&
       puede("comprobantes_de_proveedor.registrar"),
+    cargarFactura: await puedeCargarLaFactura(contexto),
   };
 }
 

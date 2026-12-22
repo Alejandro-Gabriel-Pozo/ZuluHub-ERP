@@ -43,6 +43,7 @@ const ficha = (cambios: Record<string, unknown> = {}) =>
     recepcionId: UUID,
     numero: 5,
     proveedor: "Carnes del Sur",
+    proveedorTieneCuit: true,
     fechaNegocio: "2026-10-31",
     estado: "RECIBIDA_SIN_FACTURAR",
     remito: null,
@@ -86,6 +87,7 @@ describe("la ficha de una compra con «Corregir» y «Anular»", () => {
           anularPago: false,
           verNotas: false,
           cambiarElComprobante: false,
+          cargarFactura: false,
         }}
         accionDeAnular={() => Promise.resolve({ estado: "INICIAL" })}
       />,
@@ -116,6 +118,7 @@ describe("la ficha de una compra con «Corregir» y «Anular»", () => {
           anularPago: false,
           verNotas: false,
           cambiarElComprobante: false,
+          cargarFactura: false,
         }}
         accionDeAnular={() => Promise.resolve({ estado: "INICIAL" })}
       />,
@@ -143,6 +146,7 @@ describe("la ficha de una compra con «Corregir» y «Anular»", () => {
           anularPago: false,
           verNotas: false,
           cambiarElComprobante: false,
+          cargarFactura: false,
         }}
         accionDeAnular={accion}
       />,
@@ -180,6 +184,7 @@ describe("la ficha de una compra con «Corregir» y «Anular»", () => {
           anularPago: false,
           verNotas: false,
           cambiarElComprobante: false,
+          cargarFactura: false,
         }}
         accionDeAnular={accion}
       />,
@@ -210,6 +215,7 @@ describe("la ficha de una compra con «Corregir» y «Anular»", () => {
           anularPago: false,
           verNotas: false,
           cambiarElComprobante: false,
+          cargarFactura: false,
         }}
         accionDeAnular={accion}
       />,

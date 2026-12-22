@@ -2,6 +2,7 @@ import { RUTA_DE_CLIENTES } from "../plantillas/clientes/modelo-de-directorio";
 import {
   RUTA_DE_COMPRAS,
   RUTA_DE_DEVOLUCIONES,
+  RUTA_DEL_DESTINATARIO_DE_PEDIDOS,
   RUTA_DE_FACTURAS,
   RUTA_DE_NOTAS,
   RUTA_DE_ORDENES,
@@ -88,8 +89,8 @@ export const FILAS_DE_COMPRAS = [
     etiqueta: "compras.factura.titulo_lista",
     departamento: null,
   },
-  // «Devoluciones al proveedor» (Compras N4): la lista de devoluciones de la sucursal. Módulo `compras` y la acción de su lectura (`devoluciones_a_proveedor.ver`, los tres roles); la perilla
-  // `conciliacion_de_tres_vias` es del plan de la empresa: sin ella la entrada no se ofrece. Nace cerrada: sin la acción o sin la perilla no se ofrece.
+  // «Devoluciones al proveedor»: la lista de devoluciones de la sucursal. Módulo `compras` y la acción de su lectura (`devoluciones_a_proveedor.ver`, los tres roles); SIN perilla: se devuelve también sin
+  // recepción separada (DEC-COM-211). Nace cerrada: sin la acción no se ofrece.
   {
     tipo: "pantalla",
     clave: "devoluciones-al-proveedor",
@@ -97,7 +98,7 @@ export const FILAS_DE_COMPRAS = [
     grupo: "compras",
     modulo: "compras",
     accion: "devoluciones_a_proveedor.ver",
-    perilla: "conciliacion_de_tres_vias",
+    perilla: null,
     href: RUTA_DE_DEVOLUCIONES,
     etiqueta: "compras.devolucion_proveedor.titulo_lista",
     departamento: null,
@@ -182,6 +183,20 @@ export const FILAS_DE_COMPRAS = [
     perilla: null,
     href: RUTA_DEL_NIVEL_DE_COMPRAS,
     etiqueta: "compras.nivel.titulo",
+    departamento: null,
+  },
+  // «Elegir a quién se piden los pagos» (pedido de pago a Administración): la dirección de Administración. Módulo `compras` y la acción `pedidos_de_pago.configurar` (gerente y administrador, DEC-COM-198); la lectura
+  // exige además alcance sobre todas las sucursales. Nace cerrada: sin la acción no se ofrece. Sin perilla.
+  {
+    tipo: "pantalla",
+    clave: "destinatario-de-pedidos",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "pedidos_de_pago.configurar",
+    perilla: null,
+    href: RUTA_DEL_DESTINATARIO_DE_PEDIDOS,
+    etiqueta: "roles.accion.pedidos_de_pago.configurar",
     departamento: null,
   },
   // «Libro IVA Compras» (Compras PR-LIVA-1): el libro de los meses elegidos y su Excel. Módulo `compras` y la acción `compras.exportar` (gerente y administrador; el operador no la ve), y la pantalla pide además `costos.ver`; nace cerrada: sin la acción no se ofrece.

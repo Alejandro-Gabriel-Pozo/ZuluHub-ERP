@@ -17,6 +17,7 @@ import {
   seccion,
   siguienteNumero,
 } from "./presupuestos-apoyo";
+import { crearParte } from "./reservas-estadia-cliente-apoyo";
 import { fallo } from "./reservas-estadia-cliente-apoyo";
 import { SesionDePrueba, esperarBloqueo } from "./sesiones";
 
@@ -290,6 +291,27 @@ describe.skipIf(base === null)("migración de presupuestos (SQL directo)", () =>
         { revision: 1, importe: "121.00" },
         { revision: 2, importe: "242.00" },
       ]);
+    });
+  });
+
+  it("editar también exige un cliente activo de la empresa: la base no depende de la aplicación", async () => {
+    await enUnaTx(async (s) => {
+      const id = await darDeAlta(s, mundo, cliente);
+      acepta(await alConfirmar(s));
+      const editar = (parte: string) =>
+        s.intentar(
+          "update presupuesto set parte_id = $2, revision = revision + 1, version = version + 1 where id = $1",
+          [id, parte],
+        );
+      const proveedor = await crearParte(dueno, mundo);
+      expect(fallo(await editar(proveedor))).toBe("presupuesto_cliente");
+      acepta(
+        await s.intentar(
+          "update parte_rol set activo = false where parte_id = $1 and rol = 'CUSTOMER'",
+          [cliente],
+        ),
+      );
+      expect(fallo(await editar(cliente))).toBe("presupuesto_cliente");
     });
   });
 

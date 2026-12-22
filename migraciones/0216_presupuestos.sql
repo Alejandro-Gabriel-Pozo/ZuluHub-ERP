@@ -251,9 +251,9 @@ BEGIN
   IF NEW.creado_por IS DISTINCT FROM public.app_persona_id() THEN
     RAISE EXCEPTION 'el presupuesto lo carga la persona del contexto' USING ERRCODE = '23514', CONSTRAINT = 'presupuesto_persona_del_contexto';
   END IF;
-  IF NOT EXISTS (
-    SELECT 1 FROM public.parte_rol r WHERE r.empresa_id = NEW.empresa_id AND r.parte_id = NEW.parte_id AND r.rol = 'CUSTOMER' AND r.activo
-  ) THEN
+  -- El rol queda tomado hasta el final: desactivar al cliente a la vez espera.
+  PERFORM 1 FROM public.parte_rol r WHERE r.empresa_id = NEW.empresa_id AND r.parte_id = NEW.parte_id AND r.rol = 'CUSTOMER' AND r.activo FOR SHARE;
+  IF NOT FOUND THEN
     RAISE EXCEPTION 'un presupuesto se le hace a un cliente de la empresa' USING ERRCODE = '23514', CONSTRAINT = 'presupuesto_cliente';
   END IF;
   SELECT c.ultimo INTO v_ultimo FROM public.contador_de_presupuesto c WHERE c.empresa_id = NEW.empresa_id;
@@ -294,6 +294,10 @@ BEGIN
     END IF;
     IF NEW.revision <> OLD.revision + 1 THEN
       RAISE EXCEPTION 'editar sube la revisión en uno' USING ERRCODE = '23514', CONSTRAINT = 'presupuesto_revision_correlativa';
+    END IF;
+    PERFORM 1 FROM public.parte_rol r WHERE r.empresa_id = NEW.empresa_id AND r.parte_id = NEW.parte_id AND r.rol = 'CUSTOMER' AND r.activo FOR SHARE;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'un presupuesto se le hace a un cliente de la empresa' USING ERRCODE = '23514', CONSTRAINT = 'presupuesto_cliente';
     END IF;
   ELSE
     IF NOT (

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-208",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "La pantalla y la fila del menú donde se elige el destinatario de los pedidos de pago se llaman «Elegir a quién se piden los pagos»",
+  "que_cambia": "El nombre que se lee en el menú de Compras, en el título de la pantalla y en la casilla del permiso al armar un rol. No alcanza a otros textos ni a otras acciones",
+  "donde": "Dueño 22/12/2026, en el chat de la sesión de Compras, ante «¿Aprobás «Elegir a quién se piden los pagos» como nombre de la pantalla?»: «Sí, el nombre me sirve»; textos-de-acciones-de-pedidos-de-pago.ts (roles.accion.pedidos_de_pago.configurar)"
+}

@@ -14,8 +14,7 @@
  *  - `apps/**`: las aplicaciones importan de `src/`, nunca al revés; un archivo de `apps/` solo cambia un resultado si una prueba lo importa
  *    (el grafo lo ve) o lo lee como texto (`LECTURAS_DE_APPS`, que también declara las pruebas que leen `src/` como texto);
  *  - `.github/workflows/ci.yml`: ver `cambioDeCiAfecta`; solo un cambio en jobs que no son de mutación deja de correr todo, y aun así alcanza al guardián.
- *
- * Perfiles del CI: ver `perfil-del-ci.cjs` (el liviano se retiró el 27/11/2026). El mismo grafo (más una lista de rutas del dueño) decide si la integración (`Estabilidad`, 12 copias) tiene que repetirse: ver `planificarEstabilidad`.
+ * Perfiles del CI (incluido el liviano de la rama de integración): ver `perfil-del-ci.cjs`. El mismo grafo (más una lista de rutas del dueño) decide si la integración (`Estabilidad`, 12 copias) tiene que repetirse: ver `planificarEstabilidad`.
  * Orden de los grupos: duración descendente (`ordenarPorDuracion`); los del guardián solo entran si el PR lo toca (`guardian-en-pr.cjs`). Chequeo: `test/arquitectura/planificar-mutacion.test.ts`.
  */
 const fs = require("node:fs");
@@ -415,6 +414,7 @@ function principal() {
   let modulos, entradaDelPlan, visto; // el grafo se lee una vez para el plan y para explicarlo
   const { plan, estabilidad, web, perfil } = decidirElPlan({
     evento,
+    base: process.env["BASE_DEL_PR"] ?? "",
     origen: process.env["ORIGEN_DEL_PR"] ?? "",
     raiz,
     grupos,

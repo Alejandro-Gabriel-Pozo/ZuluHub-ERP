@@ -58,6 +58,17 @@ describe.skipIf(base === null)("compras: productos para comprar", () => {
     });
   });
 
+  it("trae la alícuota de la ficha de la reventa; sin alícuota cargada y en materia prima es null", async () => {
+    const e = await c.escenario();
+    const conteo = { unidadBase: "UNIDAD", dimension: "CONTEO" } as const;
+    const materia = await nuevo(e, "MATERIA_PRIMA");
+    const conAlicuota = await nuevo(e, "REVENTA", { ...conteo, alicuota: "10.5" });
+    const sinAlicuota = await nuevo(e, "REVENTA", { ...conteo, alicuota: null });
+    const lista = await ver(e.operador);
+    const de = (id: string) => lista.find((p) => p.productoId === id)?.alicuota;
+    expect([de(conAlicuota), de(sinAlicuota), de(materia)]).toEqual(["10.5", null, null]);
+  });
+
   it("cada producto trae solo sus presentaciones activas, con la cantidad en la unidad base y si es de peso variable", async () => {
     const e = await c.escenario();
     const harina = await nuevo(e, "MATERIA_PRIMA");
