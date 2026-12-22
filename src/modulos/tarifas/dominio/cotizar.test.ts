@@ -614,6 +614,21 @@ describe("cotizar: conceptos (DEC-RES-067)", () => {
     expect(sinTarifa(porArmado({ valores: [] }), lunes)).toEqual(["SIN_VALOR_PARA_EL_TIPO"]);
   });
 
+  it("el armado del pedido solo filtra los precios por armado: los demás siguen contando", () => {
+    const t = tarifa({
+      conceptos: [habitacion, desayuno, concepto({ productoId: "cuna", cobro: "POR_MENOR" })],
+      valores: [
+        valor(),
+        delDesayuno,
+        valor({ id: "m", productoId: "cuna", clave: "MENOR", adultos: null, importe: "1000.00" }),
+      ],
+    });
+    // Los tres precios tienen `armadoId` nulo y el pedido trae uno.
+    expect(corto(t, { ...lunes, armadoId: "doble-armado", menores: 1 })).toMatchObject({
+      total: "81000.00",
+    });
+  });
+
   it("por persona adulta: se multiplica por los adultos", () => {
     const t = tarifa({ conceptos: [habitacion, desayuno], valores: [valor(), delDesayuno] });
     expect(corto(t, lunes)).toEqual({
