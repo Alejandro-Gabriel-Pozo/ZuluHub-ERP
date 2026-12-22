@@ -176,6 +176,18 @@ describe("FormularioDeReemplazar", () => {
     await expect.element(boton("Reemplazar")).toBeEnabled();
   });
 
+  it("quitar el renglón borra lo escrito: al agregarlo de nuevo, cantidad, precio e IVA no vuelven", async () => {
+    await render(formulario(servidorFalso()));
+    await escribirLaFactura();
+    await userEvent.selectOptions(page.getByLabelText("IVA: Harina 000"), "10.5");
+    await userEvent.click(boton("Quitar Harina 000"));
+    await userEvent.type(page.getByRole("combobox", { name: "Agregar producto" }), "harina");
+    await userEvent.click(page.getByRole("option", { name: /Harina 000/ }));
+    await expect.element(page.getByLabelText("Cantidad facturada")).toHaveValue("");
+    await expect.element(page.getByLabelText("Precio neto")).toHaveValue("");
+    await expect.element(page.getByLabelText("IVA: Harina 000")).toHaveValue("21");
+  });
+
   it("el motivo viene precargado con el número de la factura nueva, se puede editar y es obligatorio", async () => {
     await render(formulario(servidorFalso()));
     const motivo = page.getByLabelText("Motivo");

@@ -69,6 +69,7 @@ const ficha = (cambios: Record<string, unknown> = {}) =>
     recepcionId: UUID,
     numero: 5,
     proveedor: "Carnes del Sur",
+    proveedorTieneCuit: true,
     fechaNegocio: "2026-10-31",
     estado: "RECIBIDA_Y_FACTURADA",
     remito: null,
@@ -356,6 +357,7 @@ describe("la ficha de la compra con el pago de la factura", () => {
     anularPago: true,
     verNotas: false,
     cambiarElComprobante: false,
+    cargarFactura: false,
   };
   const anularPago = () => () => Promise.resolve({ estado: "INICIAL" } as ResultadoDeAnularPago);
 

@@ -250,3 +250,4 @@ export {
   type LecturaPublicaDePedidos,
   type PublicoDePedidoDb,
 } from "./persistencia/lector-publico-de-pedido";
+export { etiquetaDelPedido } from "./dominio/mensaje-del-pedido";

@@ -46,6 +46,8 @@ export type ProductoParaComprar = Readonly<{
   /** El código de la unidad base (`kg`, `un`…): la pantalla lo muestra con la lista de unidades que ya tiene. */
   unidadBase: string;
   clase: string;
+  /** La alícuota de IVA guardada en la ficha; `null` si no tiene (materia prima e insumo nunca la tienen). Propone la de la factura: manda el comprobante. */
+  alicuota: string | null;
   presentaciones: readonly PresentacionParaComprar[];
 }>;
 
@@ -75,6 +77,7 @@ export async function productosParaComprarDentro(
     nombre: producto.nombre,
     unidadBase: producto.unidadBaseId,
     clase: producto.claseDeUso,
+    alicuota: producto.alicuota,
     presentaciones: presentaciones
       .filter((x) => x.productoId === producto.id)
       .map((x) => ({

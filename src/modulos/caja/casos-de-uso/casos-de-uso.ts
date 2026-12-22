@@ -14,6 +14,9 @@ import { armarAnularMovimientoDeCaja } from "./anular-movimiento";
 import { armarCancelarCierre } from "./cancelar-cierre";
 import { armarCerrarSesion } from "./cerrar-sesion";
 import { armarCrearCaja } from "./crear-caja";
+import { armarCrearCajaFuerte } from "./crear-caja-fuerte";
+import { armarArrancarCajaFuerte, armarContarCajaFuerte } from "./contar-caja-fuerte";
+import { armarAnularTraspasoDeCajaFuerte, armarTraspasarCajaFuerte } from "./traspasar-caja-fuerte";
 import { armarCrearCuentaDeCobro } from "./crear-cuenta-de-cobro";
 import { armarCrearMedioDePago } from "./crear-medio-de-pago";
 import { armarCorregirMedioDeCobro } from "./corregir-medio-de-cobro";
@@ -73,6 +76,11 @@ export function crearCasosDeUsoDeCaja(dependencias: DependenciasDeCaja) {
     corregirMedioDeCobro: armarCorregirMedioDeCobro(dependencias),
     declararTotal: armarDeclararTotal(dependencias),
     darConformeGeneral: armarDarConformeGeneral(dependencias),
+    crearCajaFuerte: armarCrearCajaFuerte(dependencias),
+    arrancarCajaFuerte: armarArrancarCajaFuerte(dependencias),
+    traspasarCajaFuerte: armarTraspasarCajaFuerte(dependencias),
+    anularTraspasoDeCajaFuerte: armarAnularTraspasoDeCajaFuerte(dependencias),
+    contarCajaFuerte: armarContarCajaFuerte(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 
