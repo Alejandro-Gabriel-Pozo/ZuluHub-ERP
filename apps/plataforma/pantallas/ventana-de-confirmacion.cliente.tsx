@@ -314,7 +314,7 @@ export function VentanaDeConfirmacion({
                     dato="reemplazo-de-version-de-submarca-programada"
                     etiqueta="Reemplazar el cambio programado (obligatorio)"
                     exigida
-        clase={propios["casilla"]}
+                    clase={propios["casilla"]}
                     marcada={reemplaza}
                     apagada={bloqueada}
                     idDelError={locales.reemplaza === undefined ? undefined : idDeLaCasilla}
