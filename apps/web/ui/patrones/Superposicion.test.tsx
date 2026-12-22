@@ -40,7 +40,7 @@ function Ejemplo({
           setAbierta(false);
         }}
       >
-        <Campo dato="pendiente" etiqueta="Nombre" valor={nombre} alCambiar={setNombre} />
+        <Campo dato="nombre-o-razon-social" etiqueta="Nombre" valor={nombre} alCambiar={setNombre} />
         <Boton>Cobrar $ 100,00</Boton>
         <Boton variante="secundaria">Volver</Boton>
       </Superposicion>
