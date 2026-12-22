@@ -47,6 +47,11 @@ describe.skipIf(base === null)("recorrido de «Respuestas a los pedidos de pago�
     await pagina.waitForURL("**/compras/pedidos-de-pago/respuestas");
     await pagina.getByRole("heading", { name: "Respuestas a los pedidos de pago" }).waitFor();
     await pagina.getByText("Sin resultados").waitFor();
+    // Entrando directo por la dirección se ve lo mismo (en otra pestaña, sin navegaciones en vuelo).
+    const otra = await contexto.newPage();
+    await otra.goto(`${mundo.url}/compras/pedidos-de-pago/respuestas`);
+    await otra.getByText("Sin resultados").waitFor();
+    await otra.close();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });
