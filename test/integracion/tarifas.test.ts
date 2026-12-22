@@ -751,6 +751,22 @@ describe.skipIf(base === null)("tarifas: casos de uso y consultas", () => {
   });
 
   describe("conceptos", () => {
+    it("la base rechaza al confirmar una tarifa dada de alta sin concepto base", async () => {
+      const r = await entorno.ejecutar({ contexto: m.ctx() }, async (tx) => {
+        const creada = await tx.tarifas.insertarTarifa(m.empresa, {
+          id: id(),
+          sucursalId: m.sucursal,
+          nombre: nombreUnico("Sin base"),
+          unidadDeCobro: "UNIDAD_NOCHE",
+          redondeo: "100",
+          creadaEn: new Date(),
+          creadaPor: m.persona,
+        });
+        return { ok: true as const, valor: creada };
+      });
+      expect(error(r)).toMatchObject({ tipo: "Check", restriccion: "tarifa_sin_concepto_base" });
+    });
+
     it("una regla sin ocupación vale para los dos lados de un producto: quitar uno solo no la retira", async () => {
       const { tarifa, periodo } = await armado();
       const extra = await agregar(tarifa, { rol: "ADICIONAL", cobro: "POR_PERSONA_ADULTA" });
@@ -937,7 +953,7 @@ describe.skipIf(base === null)("tarifas: casos de uso y consultas", () => {
       expect(await vigentesDe(creada.id)).toBe(1);
     });
 
-    it("la base no deja una tarifa sin concepto base ni un precio de algo que la tarifa no cobra así", async () => {
+    it("no se carga un precio de algo que la tarifa no cobra así, ni se quita un concepto por fuera", async () => {
       const { tarifa, periodo, categoria } = await armado();
       expect(
         error(
@@ -948,14 +964,14 @@ describe.skipIf(base === null)("tarifas: casos de uso y consultas", () => {
           }),
         ),
       ).toBe("CONCEPTO_NO_ESTA_EN_LA_TARIFA");
+      // El dueño de la base tampoco la deja sin base: la baja exige la persona del contexto.
       await expect(
         dueno.query(
           "update concepto_de_tarifa set vigente = false, dado_de_baja_en = now(), dado_de_baja_por = $2 where tarifa_id = $1",
           [tarifa.id, m.persona],
         ),
-      ).rejects.toMatchObject({
-        constraint: expect.stringMatching(/concepto_persona_del_contexto|tarifa_sin_concepto_base/),
-      });
+      ).rejects.toMatchObject({ constraint: "concepto_persona_del_contexto" });
+    });
     });
   });
 

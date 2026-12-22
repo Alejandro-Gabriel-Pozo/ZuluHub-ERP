@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "SUPUESTOS: si falta el precio de cualquier concepto base, del suplemento base por menor (habiendo menores) o el armado, la noche queda sin tarifa; un adicional sin ningún precio para el tipo no se cobra y con precio para otra cantidad o armado deja la noche sin tarifa; un adicional sin precio por menor no le cobra al menor; incluido figura y no suma; quitar un concepto retira sus precios y reglas (una regla sin ocupación sigue mientras el producto quede del otro lado); cambiar el armado de una reserva ya pactada conserva el precio; una regla de feriado que no alcanza a una habitación deja regir la del día.",
-  "que_cambia": "cotizar (dominio de tarifas); cambiar cualquiera de estas reglas es cambiar ese cálculo y sus pruebas, sin migración.",
+  "decision": "SUPUESTO: falta un precio base, el armado o (con menores) el base por menor = sin tarifa. Adicional sin precios no se cobra. Quitar un concepto retira lo suyo. Cambiar el armado no recotiza.",
+  "que_cambia": "Solo el cálculo de cotizar y sus pruebas, sin migración. Detalle de cada caso en cotizar.ts y conceptos.ts.",
   "donde": "Dueño 22/12/2026, en el chat de Padre (canal: Padre): «B» (rol por concepto) y «El desayuno puede estar incluido dentro de la tarifa o no»; plan v2 aceptado por Padre; migración 0215 y test/integracion/tarifas.test.ts."
 }

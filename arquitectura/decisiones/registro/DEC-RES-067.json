@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "DATOS",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Cada tarifa declara sus conceptos (producto, BASE o ADICIONAL, cómo se cobra: por armado, por cantidad de adultos, por persona adulta o por menor, e incluido). El precio de la habitación puede ir por armado o por cantidad de adultos. El dueño eligió la opción «B» (rol por concepto).",
-  "que_cambia": "Tabla concepto_de_tarifa y armado en precios y reglas (0215, reemplaza restricciones de 0191 y 0213); crear una tarifa exige el concepto base; el precio pactado manda el armado de la estadía.",
+  "decision": "Cada tarifa declara sus conceptos: BASE o ADICIONAL, cobro por armado, cantidad de adultos, persona adulta o menor, e incluido. El dueño eligió la opción «B» (rol por concepto).",
+  "que_cambia": "Tabla concepto_de_tarifa y armado en precios y reglas (0215). Crear una tarifa exige el concepto base; el precio pactado usa el armado de la estadía.",
   "donde": "Dueño 22/12/2026, en el chat de Padre (canal: Padre): «B» (rol por concepto) y «El desayuno puede estar incluido dentro de la tarifa o no»; plan v2 aceptado por Padre; migración 0215 y test/integracion/tarifas.test.ts."
 }
