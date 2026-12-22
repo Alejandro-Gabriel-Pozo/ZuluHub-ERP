@@ -9,7 +9,6 @@ import { TEXTOS_DE_CIERRE } from "./catalogo-cierre";
 import { TEXTOS_DE_CLIENTES } from "./catalogo-clientes";
 import { TEXTOS_DE_COMANDAS } from "./catalogo-comandas";
 import { TEXTOS_DE_COMPRAS } from "./catalogo-compras";
-import { TEXTOS_DE_COMPRAS_BUSQUEDAS } from "./catalogo-compras-busquedas";
 import { TEXTOS_DE_COMPRAS_COSTO } from "./catalogo-compras-costo";
 import { TEXTOS_DE_CUENTA_CORRIENTE } from "./catalogo-cuenta_corriente";
 import { TEXTOS_DE_FISCAL_CONFIGURACION } from "./catalogo-fiscal-configuracion";
@@ -64,7 +63,6 @@ const PARTES: ReadonlyArray<readonly [string, object]> = [
   ["comandas", TEXTOS_DE_COMANDAS],
   ["clientes", TEXTOS_DE_CLIENTES],
   ["compras", TEXTOS_DE_COMPRAS],
-  ["compras-busquedas", TEXTOS_DE_COMPRAS_BUSQUEDAS],
   ["compras-costo", TEXTOS_DE_COMPRAS_COSTO],
   ["usuarios", TEXTOS_DE_USUARIOS],
   ["administracion", TEXTOS_DE_ADMINISTRACION],
@@ -116,7 +114,7 @@ describe("el catálogo de textos partido en archivos", () => {
 
   it("ninguna clave vive en dos archivos y las partes suman todo el catálogo", () => {
     const objetos = PARTES.map(([, parte]) => parte);
-    expect(PARTES).toHaveLength(27);
+    expect(PARTES).toHaveLength(26);
     expect(clavesRepetidas(objetos)).toEqual([]);
     const suma = objetos.reduce<number>((n, parte) => n + Object.keys(parte).length, 0);
     expect(suma).toBe(Object.keys(CATALOGO_DE_TEXTOS).length);
