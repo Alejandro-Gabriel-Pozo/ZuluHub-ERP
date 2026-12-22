@@ -291,15 +291,6 @@ describe.skipIf(base === null)(
         await dueno.query("drop function prueba_vinculo_lento()");
       }
     };
-    const vincularVarios = (
-      w: MundoConFactura,
-      comprobanteId: string,
-      cobros: readonly (readonly [string, string])[],
-    ) =>
-      comprobantes.vincularCobrosAlComprobante(w.m.ctx(), {
-        comprobanteId,
-        cobros: cobros.map(([cobroId, importeCubierto]) => ({ cobroId, importeCubierto })),
-      });
     const vinculado = async (w: MundoConFactura) =>
       contar(
         "select coalesce(sum(importe_cubierto), 0) as n from vinculo_de_cobro_de_venta_cargada where empresa_id = $1 and vigente",
