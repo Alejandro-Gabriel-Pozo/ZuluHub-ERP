@@ -3,8 +3,8 @@
   "fecha": "2026-12-05",
   "quien": "padre",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Se reintegra un saldo a favor que es plata del proveedor: anticipo sin aplicar, excedente de un pago y nota de crédito sin aplicar. Lo que viene de una retención no se reintegra.",
   "que_cambia": "Qué créditos se ofrecen y se aceptan. Una sola regla de dominio (esCreditoReintegrable). Revertir: cambiar esa regla, sin tocar nada más.",
-  "donde": "Dueño 04/12/2026 (retenciones excluidas), brief PR-CP-4 de Diseño §3.1 y §9.3; relayado por el orquestador 05/12/2026"
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 8: «A.» Dueño 04/12/2026 (retenciones excluidas), brief PR-CP-4 de Diseño §3.1 y §9.3; relayado por el orquestador 05/12/2026"
 }

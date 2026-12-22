@@ -3,8 +3,8 @@
   "fecha": "2026-12-22",
   "quien": "padre",
   "tipo": "COMERCIAL",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "Un presupuesto vencido se puede aceptar: la validez se muestra y no traba.",
-  "que_cambia": "Si se quiere trabar, el caso de uso rechaza la aceptación pasada la validez; no hay datos que migrar.",
-  "donde": "Supuesto de P2. El dueño contestó «SI» a Padre el 22/12/2026 a «¿se puede aceptar un presupuesto vencido?»; Padre lo trata como política de operación; src/modulos/presupuestos/casos-de-uso/estados.ts"
+  "estado": "CONFIRMADA",
+  "decision": "Un presupuesto vencido se puede aceptar pidiendo confirmación; queda registrado que estaba vencido, quién lo aceptó y cuándo, y antes se vuelve a controlar la disponibilidad.",
+  "que_cambia": "La validez no traba, pero aceptar vencido deja rastro. Condiciones del dueño por construir.",
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 22: «A. Al aceptar uno vencido se pide confirmar» Supuesto de P2. El dueño contestó «SI» a Padre el 22/12/2026 a «¿se puede aceptar un presupuesto vencido?»; Padre lo trata como política de operación; src/modulos/presupuestos/casos-de-uso/estados.ts"
 }
