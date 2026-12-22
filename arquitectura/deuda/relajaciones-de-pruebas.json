@@ -3,7 +3,7 @@
     {
       "id": "ci-liviano-en-pr-a-integracion",
       "estado": "VIGENTE",
-      "que": "Un pull request hacia la rama de integración corre solo tipos, lint, formato, arquitectura, guardián, código muerto, seguridad y las pruebas completas; sin mutación, sin Estabilidad, sin CodeQL y sin gate completo, y la web (compilación, componentes y recorrido) solo si el cambio la toca",
+      "que": "Un pull request hacia la rama de integración corre solo tipos, lint, formato, arquitectura, guardián, código muerto, seguridad y las pruebas completas; de la mutación solo los grupos de dinero exacto, sin Estabilidad, sin CodeQL y sin gate completo, y la web (compilación, componentes y recorrido) solo si el cambio la toca",
       "donde": ".github/workflows/ci.yml (plan y Gate), .github/workflows/codeql.yml, .github/workflows/nocturna-de-integracion.yml, arquitectura/perfil-del-ci.cjs, arquitectura/evaluar-gate.cjs",
       "motivo": "Dueño, textual: «sí, autorizo la rama de integración». Acumular pull requests en una rama de integración sin gastar todo el CI en cada uno: la nocturna de esa rama corre TODO y el pull request final hacia main corre el CI completo una sola vez",
       "decidio": "dueño, 2026-12-22",

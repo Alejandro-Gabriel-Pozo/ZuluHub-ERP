@@ -517,7 +517,7 @@ describe("el repositorio real", () => {
           base: BASE_DE_INTEGRACION,
           origen: "feat/x",
           raiz: "/no-se-lee",
-          grupos: [],
+          grupos: [{ grupo: "plata", nivel: "DINERO_EXACTO" }],
           h,
         }).perfil === "liviano",
       codeqlSoloHaciaMain: codeqlSoloHaciaMain(codeql),
