@@ -1,6 +1,12 @@
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { PasoDeRedondeo } from "../../../primitivas/dinero/variacion-de-tarifa";
-import type { ClaveDeOcupacion, TipoDeRegla, Cuando } from "../dominio/cotizar";
+import type {
+  ClaveDeOcupacion,
+  CobroDeConcepto,
+  Cuando,
+  RolDeConcepto,
+  TipoDeRegla,
+} from "../dominio/cotizar";
 import type { UnidadDeCobro } from "../dominio/tarifas";
 
 /** Lo que lee y escribe el repositorio de las tarifas (0191): las filas en la forma del módulo, sin la herramienta de acceso a datos. */
@@ -35,6 +41,8 @@ export type ValorCargado = Readonly<{
   productoId: string;
   clave: ClaveDeOcupacion;
   adultos: number | null;
+  /** Solo en la clave `ARMADO`. */
+  armadoId: string | null;
   importe: string | null;
 }>;
 
@@ -49,9 +57,24 @@ export type ReglaCargada = Readonly<{
   categoriaId: string | null;
   clave: ClaveDeOcupacion | null;
   adultos: number | null;
+  armadoId: string | null;
   tipo: TipoDeRegla | null;
   valor: string | null;
 }>;
+
+/** Un concepto de la tarifa (0219): qué producto cobra y cómo. No se edita: se quita y se agrega otro. */
+export type Concepto = Readonly<{
+  id: string;
+  tarifaId: string;
+  productoId: string;
+  rol: RolDeConcepto;
+  cobro: CobroDeConcepto;
+  incluido: boolean;
+  vigente: boolean;
+}>;
+
+export type AltaDeConcepto = Omit<Concepto, "vigente"> &
+  Readonly<{ sucursalId: string; cargadoEn: Date; cargadoPor: string }>;
 
 export type Feriado = Readonly<{
   id: string;
@@ -83,6 +106,9 @@ export type AltaDePeriodo = Readonly<{
 
 export type AltaDeValor = ValorCargado & Readonly<{ sucursalId: string; cargadoPor: string }>;
 export type AltaDeRegla = ReglaCargada & Readonly<{ sucursalId: string; cargadaPor: string }>;
+/** Un retiro que hace el sistema al quitar un concepto: el id lo pone la base. */
+export type RetiroDeValor = Omit<AltaDeValor, "id" | "importe">;
+export type RetiroDeRegla = Omit<AltaDeRegla, "id" | "tipo" | "valor">;
 
 export type AltaDeFeriado = Readonly<{
   id: string;
@@ -142,6 +168,15 @@ export interface RepositorioDeTarifas {
   insertarRegla(empresa: EmpresaId, alta: AltaDeRegla): Promise<ReglaCargada | undefined>;
   /** La regla vigente de cada combinación de los períodos vigentes de la tarifa, también las retiradas (`tipo` `null`). */
   reglasVigentes(empresa: EmpresaId, tarifaId: string): Promise<readonly ReglaCargada[]>;
+
+  /** `undefined` si ya había un concepto con ese id. El mismo producto dos veces del mismo lado sale como `Unicidad`. */
+  insertarConcepto(empresa: EmpresaId, alta: AltaDeConcepto): Promise<Concepto | undefined>;
+  conceptoPorId(empresa: EmpresaId, id: string): Promise<Concepto | null>;
+  conceptosVigentes(empresa: EmpresaId, tarifaId: string): Promise<readonly Concepto[]>;
+  /** `null` si ya estaba quitado. */
+  darDeBajaConcepto(empresa: EmpresaId, id: string, baja: Baja): Promise<Concepto | null>;
+  retirarValores(empresa: EmpresaId, retiros: readonly RetiroDeValor[]): Promise<void>;
+  retirarReglas(empresa: EmpresaId, retiros: readonly RetiroDeRegla[]): Promise<void>;
 
   insertarFeriado(empresa: EmpresaId, alta: AltaDeFeriado): Promise<Feriado | undefined>;
   /** El feriado tomado `FOR UPDATE`. */
