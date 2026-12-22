@@ -473,6 +473,20 @@ describe("Gate: CI liviano en un pull request hacia la rama de integración", ()
   const evaluar = (cambios: Needs, evento = "pull_request", base = BASE) =>
     evaluarGate(con(cambios), evento, base);
 
+  it("VIOLACIÓN: liviano con grupos de dinero (hay == true) y la mutación saltada o fallida queda en rojo", () => {
+    for (const resultado of ["skipped", "failure", "cancelled"]) {
+      const conDinero = {
+        ...LIVIANO_SIN_WEB,
+        "mutacion-plan": {
+          result: "success",
+          outputs: { hay: "true", estabilidad: "false", liviano: "true", toca_web: "false" },
+        },
+        mutacion: { result: resultado },
+      };
+      expect(evaluar(conDinero), resultado).toContain(`mutacion: ${resultado}`);
+    }
+  });
+
   it("liviano sin tocar la web: mutación, Estabilidad y los tres de la web saltados pasan", () => {
     expect(evaluar(LIVIANO_SIN_WEB)).toEqual([]);
   });

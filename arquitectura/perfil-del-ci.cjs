@@ -2,7 +2,7 @@
  * El PERFIL del CI de un pull request (repuesto por el dueño el 22/12/2026, DEC-CI-013; el original es del 25/11/2026: «ser más flexible para llegar al objetivo, con un contador de deuda; el cliente tendrá 1 o 2 personas operando por
  * sucursal como máximo»). Lo usa `planificar-mutacion.cjs` (decide qué corre) y `evaluar-gate.cjs` (decide qué salto acepta el Gate); la rama de integración vive UNA vez, acá.
  *
- *  - `liviano`: un pull request hacia la rama de integración. Sin mutación ni Estabilidad (corren en la corrida nocturna de la rama, `nocturna-de-integracion.yml`, y en el pull request final) y la web (compilación, componentes y
+ *  - `liviano`: un pull request hacia la rama de integración. De la mutación corren solo los grupos DINERO_EXACTO que el cambio alcanza (DEC-CI-014); sin el resto de la mutación ni Estabilidad (corren en la corrida nocturna de la rama, `nocturna-de-integracion.yml`, y en el pull request final) y la web (compilación, componentes y
  *    recorrido) solo si el cambio la toca (`tocaLaWeb`);
  *  - `completo`: el pull request final, de la rama de integración hacia otra (`main`): TODOS los grupos, Estabilidad siempre y la web siempre;
  *  - `por-grafo`: cualquier otro (por ejemplo, una actualización de dependencias hacia `main`): lo de antes, solo lo que el cambio alcanza.
@@ -37,6 +37,18 @@ function perfilDelPullRequest({ evento, base, origen }) {
   if (evento !== "pull_request") return "completo";
   if (base === BASE_DE_INTEGRACION) return "liviano";
   return origen === BASE_DE_INTEGRACION ? "completo" : "por-grafo";
+}
+
+/**
+ * Los grupos que el perfil liviano sigue corriendo (dueño, 22/12/2026, DEC-CI-014): los de cálculo exacto de dinero, donde un error sale más caro y recién se vería en el pull request final.
+ * Si no queda ninguno (se perdió el `nivel` por el camino) corta: ante la duda no se saltea la mutación del dinero.
+ */
+function gruposDeDinero(grupos) {
+  const deDinero = grupos.filter((g) => g.nivel === "DINERO_EXACTO");
+  if (deDinero.length === 0) {
+    throw new Error("CI liviano: ningún grupo DINERO_EXACTO; no se saltea la mutación del dinero.");
+  }
+  return deDinero;
 }
 
 /**
@@ -99,12 +111,13 @@ function decidirElPlan({ evento, base, origen, raiz, grupos, h }) {
   const cambios = h.leerCambios(raiz);
   const dependencias = h.leerDependencias(raiz);
   if (perfil === "liviano") {
+    const ci = cambios.includes(ARCHIVO_DE_CI) ? h.leerCi(raiz) : undefined;
+    const plan = h.planificar({ cambios, grupos: gruposDeDinero(grupos), dependencias, ci });
     return {
       perfil,
       plan: {
-        completo: false,
-        motivo: `CI liviano (pull request hacia ${BASE_DE_INTEGRACION}): la mutación corre de noche`,
-        grupos: [],
+        ...plan,
+        motivo: `CI liviano (pull request hacia ${BASE_DE_INTEGRACION}), solo la mutación del dinero exacto: ${plan.motivo}`,
       },
       estabilidad: { corre: false, motivo: "CI liviano: Estabilidad corre de noche" },
       web: tocaLaWeb({
