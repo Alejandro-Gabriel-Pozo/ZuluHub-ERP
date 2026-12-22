@@ -24,6 +24,10 @@ export const CLASE_DEL_CREDITO_A_FAVOR = "CREDITO_A_FAVOR";
 export const CLASE_DE_LA_SENA = "SENA";
 export const ORDEN_DE_LA_COBRANZA = 1;
 export const ORDEN_DEL_EXCEDENTE = 2;
+/** La seña tiene su propio orden: así `anularCobranzaACuenta`, que solo mira 1 y 2, no la encuentra. Quién la anula o la devuelve es de la reserva (T7). */
+export const ORDEN_DE_LA_SENA = 3;
+/** A dónde va lo cobrado: a la deuda (lo que sobra queda a favor) o entero como seña, sin imputar. */
+export type DestinoDelCobro = "A_DEUDA" | "SENA";
 /** Los textos del espejo al anular: códigos, no textos que vea el cliente (el motivo queda en la auditoría). */
 export const DETALLE_DE_LA_ANULACION_DE_LA_COBRANZA_A_CUENTA = "ANULACION-DE-COBRANZA-A-CUENTA";
 
@@ -70,6 +74,16 @@ export function repartirLaCobranza(
   // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral,CallExpression: inalcanzable con las validaciones de arriba (imputado ≤ deuda, misma moneda, pendientes no negativos).
   if (!reparto.ok) throw new Error(`invariante rota: el reparto falló (${reparto.error})`);
   return ok({ imputaciones: reparto.valor, imputado, excedente });
+}
+
+/**
+ * ¿Lo que ya se asentó para un ingreso es de este destino? Repetir una clave con otro destino (la seña como cobranza, o al revés) no es «ya estaba»: es una clave reutilizada.
+ */
+export function esDelMismoDestino(
+  destino: DestinoDelCobro,
+  hecho: Readonly<{ deuda: boolean; sena: boolean }>,
+): boolean {
+  return destino === "SENA" ? hecho.sena && !hecho.deuda : hecho.deuda && !hecho.sena;
 }
 
 /** El mismo importe con el signo cambiado: en el libro, lo que cobra o queda a favor va en negativo. */
