@@ -1,0 +1,7 @@
+{
+  "grupo": "presupuestos (estados y vencimiento)",
+  "archivos": "src/modulos/presupuestos/dominio/estados.ts",
+  "minutos": 3,
+  "pruebas": "src/modulos/presupuestos/dominio/estados.test.ts",
+  "nivel": "SERVIDOR"
+}
