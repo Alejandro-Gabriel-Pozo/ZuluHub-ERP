@@ -4,7 +4,7 @@ import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/m
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import { esId, prepararCaso, type R } from "../casos-de-uso/comun";
 import type { DependenciasDePresupuestos } from "../casos-de-uso/contrato";
-import { conVencimiento, estadoDesdeTexto, type PresupuestoListado } from "../casos-de-uso/lectura";
+import { estadoDesdeTexto, paraLaLectura, type PresupuestoListado } from "../casos-de-uso/lectura";
 import type { Detalle } from "../persistencia/repositorio-de-presupuestos";
 import { DECLARACIONES_DE_CONSULTAS as D } from "./declaraciones";
 
