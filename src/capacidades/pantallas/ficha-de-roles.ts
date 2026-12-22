@@ -56,11 +56,11 @@ const NOMBRE_APROBADO_DEL_MODULO = {
 } as const;
 
 /** El nombre del módulo «Reservas»: la palabra del dueño en sus decisiones de reservas; su uso como título del grupo en la ficha lo acepta DEC-IDE-010 (a partir de DEC-RES-015). */
-const NOMBRE_DEL_MODULO_DE_PRESUPUESTOS: FuenteDeTexto = {
+const NOMBRE_DEL_MODULO_DE_PRESUPUESTOS = {
   decidio: "por delegación del dueño (fila 173), 22/12/2026: el nombre del módulo (DEC-IDE-011)",
   donde:
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-IDE-011.json del repositorio de código",
-};
+} as const;
 const NOMBRE_DEL_MODULO_DE_RESERVAS = {
   decidio:
     "SUPUESTO de la sesión de Reservas (PR-1, 11/12/2026): la palabra del dueño «Reservas»; DEC-RES-015 y DEC-IDE-010",
