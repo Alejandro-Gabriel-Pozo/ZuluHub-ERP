@@ -16,7 +16,7 @@ import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 
 export type EntradaDeHistorialDeCajaFuerte = Readonly<{
   cajaFuerteId: string;
-  /** El último visto (`registradoEn` ISO UTC): de dónde sigue la página siguiente. `null` o ausente: desde el más nuevo. */
+  /** El último visto: de dónde sigue la página siguiente (el `siguiente` de la anterior, tal cual: ISO UTC con microsegundos). `null` o ausente: desde el más nuevo. */
   antesDe?: Readonly<{ registradoEn: string; id: string }> | null;
 }>;
 
@@ -41,6 +41,15 @@ export type HistorialDeCajaFuerte = Readonly<{
   filas: readonly FilaDeHistorialDeCajaFuerte[];
   siguiente: Readonly<{ registradoEn: string; id: string }> | null;
 }>;
+
+/** El instante de un cursor: ISO UTC con 3 a 6 decimales y de una fecha que existe (una inventada, como un 30 de febrero, no llega a la base). */
+function esInstanteDeCursor(texto: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3,6}Z$/.test(texto)) return false;
+  const instante = new Date(texto);
+  return (
+    !Number.isNaN(instante.getTime()) && instante.toISOString().slice(0, 19) === texto.slice(0, 19)
+  );
+}
 
 export type ErrorAlVerElHistorialDeCajaFuerte =
   ErrorDeConsulta | "CAJA_FUERTE_NO_ENCONTRADA" | "CURSOR_INVALIDO" | ErrorDePersistencia;
@@ -78,13 +87,12 @@ export function armarHistorialDeCajaFuerte({
         if (fuerte === null) return err("CAJA_FUERTE_NO_ENCONTRADA");
         const sucursal = sucursalElegida(await alcanceParaMirar(tx, contexto), fuerte.sucursalId);
         if (!sucursal.ok) return sucursal;
-        let antesDe: { registradoEn: Date; id: string } | null = null;
-        if (entrada.antesDe != null) {
-          const registradoEn = new Date(entrada.antesDe.registradoEn);
-          if (Number.isNaN(registradoEn.getTime()) || !esUuidCanonico(entrada.antesDe.id)) {
-            return err("CURSOR_INVALIDO");
-          }
-          antesDe = { registradoEn, id: entrada.antesDe.id };
+        const antesDe = entrada.antesDe ?? null;
+        if (
+          antesDe !== null &&
+          (!esInstanteDeCursor(antesDe.registradoEn) || !esUuidCanonico(antesDe.id))
+        ) {
+          return err("CURSOR_INVALIDO");
         }
         const leidas = await tx.cajasFuertes.historial(
           contexto.empresaId,
@@ -113,7 +121,7 @@ export function armarHistorialDeCajaFuerte({
           })),
           siguiente:
             leidas.length > pagina.length && ultima !== undefined
-              ? { registradoEn: ultima.registradoEn.toISOString(), id: ultima.id }
+              ? { registradoEn: ultima.registradoEnExacto, id: ultima.id }
               : null,
         });
       },

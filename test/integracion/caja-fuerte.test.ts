@@ -540,6 +540,46 @@ describe.skipIf(base === null)("caja fuerte", () => {
     expect(valorDe(await ver(ctxEn(m), fuerte)).filas.some((f) => f.anulable)).toBe(false);
   });
 
+  it("historial paginado: con movimientos dentro del mismo milisegundo no saltea ni repite ninguno entre páginas", async () => {
+    const { m, fuerte } = await preparado("1000.00", "0.00");
+    // 120 movimientos separados por un microsegundo: todos caen en el mismo milisegundo y el corte de página cae en el medio. Los escribe el dueño, sin disparadores (la app sella en milisegundos).
+    await dueno.query("set session_replication_role = replica");
+    try {
+      await dueno.query(
+        `insert into movimiento_de_caja_fuerte (empresa_id, sucursal_id, caja_fuerte_id, clase, importe, contado, motivo, clave, huella, registrado_por, registrado_en, fecha_negocio)
+         select $1, $2, $3, 'CONTEO', 1, n, 'Prueba', 'clave-de-paginado-' || n, repeat('a', 64), $4, timestamptz '2027-01-05 13:00:00+00' + n * interval '1 microsecond', date '2027-01-05'
+           from generate_series(1, 120) as n`,
+        [m.empresa, m.sucursal, fuerte, m.persona],
+      );
+    } finally {
+      await dueno.query("set session_replication_role = origin");
+    }
+    const pagina = async (antesDe: Readonly<{ registradoEn: string; id: string }> | null) =>
+      valorDe(
+        await caja.consultas.historialDeCajaFuerte(ctxEn(m), { cajaFuerteId: fuerte, antesDe }),
+      );
+    const primera = await pagina(null);
+    const segunda = await pagina(primera.siguiente);
+    const vistas = [...primera.filas, ...segunda.filas];
+    expect(primera.filas).toHaveLength(100);
+    // 120 ajustes más el saldo inicial, cada uno una sola vez.
+    expect(new Set(vistas.map((f) => f.id)).size).toBe(121);
+    expect(vistas).toHaveLength(121);
+    expect(segunda.siguiente).toBeNull();
+  });
+
+  it("historial: un cursor inventado se rechaza sin llegar a la base", async () => {
+    const { m, fuerte } = await preparado("1000.00", "0.00");
+    for (const registradoEn of ["ayer", "2027-02-30T10:00:00.000Z", "2027-01-05 13:00:00+00"]) {
+      expect(
+        await caja.consultas.historialDeCajaFuerte(ctxEn(m), {
+          cajaFuerteId: fuerte,
+          antesDe: { registradoEn, id: fuerte },
+        }),
+      ).toEqual({ ok: false, error: "CURSOR_INVALIDO" });
+    }
+  });
+
   it("anular dos veces a la vez el mismo traspaso deja un solo registro", async () => {
     const { m, fuerte } = await preparado("1000.00", "100.00");
     const guardado = valorDe(await traspasar(m, fuerte, "A_LA_FUERTE", "50.00"));
