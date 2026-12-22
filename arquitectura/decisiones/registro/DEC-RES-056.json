@@ -1,10 +1,10 @@
 {
   "id": "DEC-RES-056",
   "fecha": "2026-12-14",
-  "quien": "sesión",
+  "quien": "dueño",
   "tipo": "DATOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Las tarifas usan los adultos y menores de la estadía (sin tabla de franjas); rige la fila más reciente, con la hora que pone la base, y las ediciones van por versión.",
   "que_cambia": "Cierra P1 de PR-RES-3 y PR-R8 §8.1 (dónde vive la franja); vigente_desde sin privilegio de escritura para la app (pedido de Padre al revisar el SQL); retirar es una fila sin importe.",
-  "donde": "Paso 0 de T2 (tarifas, PR-R8) aceptado por Padre el 14/12/2026; plan v3 00-cadena-del-dinero-v3.md (rama plan-pantallas/reservas-v3-dinero del repo de documentos)."
+  "donde": "Mensaje del dueño del 22/12/2026: «Feriados a mano por sucursal (DEC-RES-054) y adultos y menores de la estadía (DEC-RES-056): aprobados.»"
 }
