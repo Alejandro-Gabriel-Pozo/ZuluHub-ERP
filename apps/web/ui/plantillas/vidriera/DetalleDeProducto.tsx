@@ -25,14 +25,28 @@ export type PropsDeDetalleDeProducto = Readonly<{
   alAbrirGuia?: () => void;
 }>;
 
+/** El título de una sección: el nivel lo decide quien contiene el detalle. Una etiqueta escrita por caso (no una variable). */
+function Titulo({
+  nivel,
+  children,
+  ...atributos
+}: Readonly<{
+  nivel: 2 | 3;
+  className: string | undefined;
+  "data-detalle"?: string;
+  children: ReactNode;
+}>) {
+  return nivel === 2 ? <h2 {...atributos}>{children}</h2> : <h3 {...atributos}>{children}</h3>;
+}
+
 function Grupo({
   grupo,
-  Titulo,
+  nivel,
   enlaceALaGuia,
-}: Readonly<{ grupo: VistaDeGrupo; Titulo: "h2" | "h3"; enlaceALaGuia: ReactNode }>) {
+}: Readonly<{ grupo: VistaDeGrupo; nivel: 2 | 3; enlaceALaGuia: ReactNode }>) {
   return (
     <section>
-      <Titulo className={estilos["titulo"]} data-detalle="grupo">
+      <Titulo nivel={nivel} className={estilos["titulo"]} data-detalle="grupo">
         {grupo.titulo}
       </Titulo>
       <ul className={estilos["lista"]}>
@@ -71,7 +85,6 @@ export function DetalleDeProducto({
   nivelDeTitulos,
   alAbrirGuia,
 }: PropsDeDetalleDeProducto) {
-  const Titulo = nivelDeTitulos === 2 ? "h2" : "h3";
   const grupos = [...producto.obligatorios, ...producto.adicionales];
   const ultimoConDescripcion = grupos.findLastIndex(tieneDescripcion);
   const enlace = (i: number): ReactNode =>
@@ -89,7 +102,9 @@ export function DetalleDeProducto({
           <p className={estilos["precioUnico"]}>{producto.precioEnLista}</p>
         ) : (
           <section>
-            <Titulo className={estilos["titulo"]}>{textos.precios}</Titulo>
+            <Titulo nivel={nivelDeTitulos} className={estilos["titulo"]}>
+              {textos.precios}
+            </Titulo>
             <ul className={estilos["lista"]}>
               {producto.tamanos.map((tamano) => (
                 <li key={tamano.nombre} className={estilos["renglon"]}>
@@ -105,7 +120,7 @@ export function DetalleDeProducto({
         <p className={estilos["descripcion"]}>{producto.descripcion}</p>
       )}
       {grupos.map((grupo, i) => (
-        <Grupo key={grupo.titulo} grupo={grupo} Titulo={Titulo} enlaceALaGuia={enlace(i)} />
+        <Grupo key={grupo.titulo} grupo={grupo} nivel={nivelDeTitulos} enlaceALaGuia={enlace(i)} />
       ))}
     </div>
   );

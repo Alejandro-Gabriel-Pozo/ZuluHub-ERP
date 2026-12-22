@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Pila } from "../../primitivas/Pila";
@@ -17,9 +17,8 @@ export type PropsDePasoDelPedido = Readonly<{
 }>;
 
 /** Baja el pedido como archivo `.csr` desde la memoria de la pantalla (no pasa por el servidor ni se registra). */
-function descargar(pedidoPem: string, alias: string): void {
+function descargar(enlace: HTMLAnchorElement, pedidoPem: string, alias: string): void {
   const url = URL.createObjectURL(new Blob([pedidoPem], { type: "application/pkcs10" }));
-  const enlace = document.createElement("a");
   enlace.href = url;
   enlace.download = nombreDelArchivoDelPedido(alias);
   enlace.click();
@@ -38,8 +37,13 @@ export function PasoDelPedido({
   idDelTitulo,
 }: PropsDePasoDelPedido) {
   const idDelArea = useId();
+  const refDelEnlace = useRef<HTMLAnchorElement>(null);
   return (
     <Pila separacion={4}>
+      {/* Solo sirve para disparar la descarga: no se ve. */}
+      <a ref={refDelEnlace} href="data:," hidden tabIndex={-1}>
+        {texto({}, "fiscal.pantalla.config_cert_descargar")}
+      </a>
       <textarea
         id={idDelArea}
         className={estilos["area"]}
@@ -62,7 +66,7 @@ export function PasoDelPedido({
         <Boton
           variante="secundaria"
           alTocar={() => {
-            descargar(pedidoPem, alias);
+            if (refDelEnlace.current !== null) descargar(refDelEnlace.current, pedidoPem, alias);
           }}
         >
           {texto({}, "fiscal.pantalla.config_cert_descargar")}
