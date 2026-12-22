@@ -21,7 +21,7 @@ export const DATOS_DE_STOCK_LOTES = {
         "Código del lote que entra con la mercadería: letras, dígitos, punto y guion (sin guion bajo: «SIN_ASIGNAR» es el reservado); el mismo código del mismo artículo es el mismo lote.",
       ),
     ],
-    consumidores: [ENTRADA, CARGA],
+    consumidores: ["apps/web/ui/componentes/Campo.test.tsx", ENTRADA, CARGA],
     ponerPor: ["stock.registrar_entrada"],
     requiere: REQUIERE_STOCK,
   },
