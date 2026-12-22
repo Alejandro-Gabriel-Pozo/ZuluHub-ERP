@@ -44,7 +44,6 @@ import {
   type Corrida,
   type Esperado,
   type Invariante,
-  type Mundo,
   type Mutacion,
 } from "./guardian-matriz-apoyo";
 
@@ -514,9 +513,9 @@ describe("(c) mutaciones sobre el propio guardián: la elusión no pasa", () => 
   });
 
   it("vaciar el registro de contratos REAL mientras unidades declaran `usa` hace fallar al guardián", () => {
-    expect(REGISTRO_REAL).toEqual([]);
+    expect(REGISTRO_REAL).not.toEqual([]);
     const m = mundoSano();
-    m.contratos = REGISTRO_REAL as Mundo["contratos"];
+    m.contratos = [];
     const { fallas } = ejecutarMundo(m);
     const huerfanas = fallas.filter((f) => f.codigo === "declara-contrato-inexistente");
     expect(huerfanas.map((f) => f.archivo).sort()).toEqual([

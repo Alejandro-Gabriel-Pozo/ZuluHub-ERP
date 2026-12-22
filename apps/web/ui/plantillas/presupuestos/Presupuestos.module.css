@@ -1,0 +1,28 @@
+.raiz {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.seccion {
+  display: grid;
+  gap: var(--espacio-3);
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-base);
+  padding: var(--espacio-3);
+  min-width: 0;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+}
+
+.lista {
+  display: grid;
+  gap: var(--espacio-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}

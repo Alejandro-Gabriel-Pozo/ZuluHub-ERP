@@ -69,6 +69,8 @@ export const ROTULO_DE_MODULO: Readonly<Record<string, string>> = {
   venta_sin_emision: "Comprobantes de venta cargados",
   // SUPUESTO (DEC-RES-015): «Reservas», la palabra del dueño para el módulo (PR-1 de Reservas).
   reservas: "Reservas",
+  // El nombre del módulo de presupuestos (DEC-VEN-117), el mismo que en la pantalla de roles.
+  presupuestos: "Presupuestos",
 };
 
 const buscar = (tabla: Readonly<Record<string, string>>, clave: string): string =>

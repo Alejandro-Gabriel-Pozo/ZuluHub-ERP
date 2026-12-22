@@ -12,6 +12,7 @@ import {
 } from "../integracion/fixtures-identidad";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { esperarLaAccion, otraPestana as pestanaParaReleer } from "./apoyo/accion";
 
 /**
  * «Usuarios» de Cuenta (tramos U1 y U3 parte A) de punta a punta en la app REAL construida, con un navegador real y una base real: el gerente entra desde Cuenta → «Usuarios» y ve a la gente de su empresa
@@ -36,6 +37,10 @@ describe.skipIf(base === null)("recorrido de la lista de usuarios", () => {
   let diego = "";
   let deOtraEmpresa = "";
 
+  /** Sigue en una pestaña nueva para releer lo guardado (`apoyo/accion.ts`). */
+  const releerEnOtraPestana = async () => {
+    ({ pagina, vigilante } = await pestanaParaReleer(contexto, vigilante, HOST_DEL_RECORRIDO));
+  };
   const ir = async (ruta: string) => {
     const respuesta = await pagina.goto(`${mundo.url}${ruta}`);
     await pagina.waitForLoadState("networkidle");
@@ -185,17 +190,23 @@ describe.skipIf(base === null)("recorrido de la lista de usuarios", () => {
       );
     const guardar = async (p: Page) => {
       // La ficha tiene dos formularios con «Guardar» (el del rol y el de sucursales): este es el de «Sucursales».
-      await p
-        .locator("form")
-        .filter({ has: p.getByRole("group", { name: "Sucursales" }) })
-        .getByRole("button", { name: "Guardar" })
-        .click();
-      await p.waitForLoadState("networkidle");
+      await esperarLaAccion(p, () =>
+        p
+          .locator("form")
+          .filter({ has: p.getByRole("group", { name: "Sucursales" }) })
+          .getByRole("button", { name: "Guardar" })
+          .click(),
+      );
     };
 
     // R1: tildar «Norte» y «Sur», guardar, recargar y verlas tildadas; la desactivada no se ofrece.
     await ir(`/cuenta/usuarios/${sofia}`);
-    const grupo = pagina.getByRole("group", { name: "Sucursales" });
+    let grupo = pagina.getByRole("group", { name: "Sucursales" });
+    const releerLaFicha = async () => {
+      await releerEnOtraPestana();
+      await ir(`/cuenta/usuarios/${sofia}`);
+      grupo = pagina.getByRole("group", { name: "Sucursales" });
+    };
     await grupo.waitFor();
     expect(await grupo.getByRole("checkbox").count()).toBe(3);
     expect(await pagina.getByText("Cerrada").count()).toBe(0);
@@ -203,7 +214,7 @@ describe.skipIf(base === null)("recorrido de la lista de usuarios", () => {
     await grupo.getByRole("checkbox", { name: "Sur" }).check();
     await guardar(pagina);
     await expect.poll(asignadas).toEqual([norte, sur].sort());
-    await ir(`/cuenta/usuarios/${sofia}`);
+    await releerLaFicha();
     expect(await grupo.getByRole("checkbox", { name: "Norte" }).isChecked()).toBe(true);
     expect(await grupo.getByRole("checkbox", { name: "Sur" }).isChecked()).toBe(true);
     expect(await auditorias()).toBe(1);
@@ -219,7 +230,7 @@ describe.skipIf(base === null)("recorrido de la lista de usuarios", () => {
     try {
       await otraPestana.goto(`${mundo.url}/cuenta/usuarios/${sofia}`);
       await otraPestana.waitForLoadState("networkidle");
-      await ir(`/cuenta/usuarios/${sofia}`);
+      await releerLaFicha();
       await grupo.getByRole("checkbox", { name: "Norte" }).uncheck();
       await guardar(pagina); // queda solo «Sur»
       await expect.poll(asignadas).toEqual([sur]);
@@ -227,7 +238,7 @@ describe.skipIf(base === null)("recorrido de la lista de usuarios", () => {
       await suya.getByRole("checkbox", { name: "Sur" }).uncheck(); // la vista vieja tenía Norte y Sur: queda solo «Norte»
       await guardar(otraPestana); // gana la última (sin aviso: pregunta 10 del plan), con su conjunto completo
       await expect.poll(asignadas).toEqual([norte]);
-      await ir(`/cuenta/usuarios/${sofia}`);
+      await releerLaFicha();
       expect(await grupo.getByRole("checkbox", { checked: true }).count()).toBe(1);
       expect(await grupo.getByRole("checkbox", { name: "Norte" }).isChecked()).toBe(true);
     } finally {

@@ -44,9 +44,9 @@ const DELEGADO: FuenteDeTexto = {
 const USO = "apps/web/ui/plantillas/compras/reemplazo/";
 
 const DE_LOS_BUSCADORES: FuenteDeTexto = {
-  decidio: "el dueño, hoja 4 del 22/12/2026, «3. A» y «4. A» (DEC-COM-214)",
+  decidio: "el dueño, hoja 4 del 22/12/2026, «3. A» y «4. A» (DEC-COM-217)",
   donde:
-    "arquitectura/decisiones/registro/DEC-COM-214.json (hoja 4 del dueño; todavía no está en Pedernal-docs)",
+    "arquitectura/decisiones/registro/DEC-COM-217.json (hoja 4 del dueño; todavía no está en Pedernal-docs)",
 };
 
 const DE_LA_DIFERENCIA: FuenteDeTexto = {

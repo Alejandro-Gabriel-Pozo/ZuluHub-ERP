@@ -10,6 +10,7 @@ import { armarSesionesDeLaJornada } from "./sesiones-de-la-jornada";
 import { armarEstadoDeLaCaja } from "./estado-de-la-caja";
 import { armarUltimaSesionDeLaCaja } from "./ultima-sesion-de-la-caja";
 import { armarListarCajas } from "./listar-cajas";
+import { armarHistorialDeCajaFuerte } from "./historial-de-caja-fuerte";
 import { armarListarCajasFuertes } from "./listar-cajas-fuertes";
 import { armarListarCuentasDeCobro } from "./listar-cuentas-de-cobro";
 import { armarListarMediosDePago } from "./listar-medios-de-pago";
@@ -29,6 +30,7 @@ export function crearConsultasDeCaja(dependencias: DependenciasDeConsultasDeCaja
   return {
     listarCajas: armarListarCajas(dependencias),
     listarCajasFuertes: armarListarCajasFuertes(dependencias),
+    historialDeCajaFuerte: armarHistorialDeCajaFuerte(dependencias),
     listarMediosDePago: armarListarMediosDePago(dependencias),
     listarCuentasDeCobro: armarListarCuentasDeCobro(dependencias),
     opcionesDeApertura: armarOpcionesDeApertura(dependencias),

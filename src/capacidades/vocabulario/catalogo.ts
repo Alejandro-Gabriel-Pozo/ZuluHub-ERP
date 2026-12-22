@@ -12,13 +12,11 @@
  * es estable y se muestra junto al texto.
  *
  * Hoy trae las claves del módulo `administracion` (su nombre y los roles fijos de empresa), los cinco motivos del guard (un solo lugar para el texto de cada rechazo) y los
- * errores nuevos de este módulo que puede ver una empresa o la puerta de entrada. Cada módulo suma las suyas en el tramo que lo construye, con el prefijo del módulo dueño
- * (`reservas.estadia.singular`).
+ * errores nuevos de este módulo que puede ver una empresa o la puerta de entrada. Cada módulo suma las suyas en el tramo que lo construye, con el prefijo del módulo dueño (`reservas.estadia.singular`).
  *
  * Reglas de las claves y de los textos (las repite la base como defensa en profundidad, sin conocer el catálogo):
  *  - clave: `^[a-z][a-z0-9_]*(\.[a-z0-9_]+){1,5}$`, minúsculas. Un código de motivo o de error entra en minúsculas (`motivo.sin_permiso`): el tipo lo verifica (`Lowercase<MotivoDeRechazo>`).
- *  - texto: es-AR, frases enteras (no se componen artículos ni género), sin `<` ni `>`, sin
- *    caracteres de control; los marcadores van entre llaves (`{limite}`) y se insertan como texto.
+ *  - texto: es-AR, frases enteras (no se componen artículos ni género), sin `<` ni `>`, sin caracteres de control; los marcadores van entre llaves (`{limite}`) y se insertan como texto.
  */
 
 import { TEXTOS_DE_CAJA } from "./catalogo-caja";
@@ -27,7 +25,6 @@ import { TEXTOS_DE_CIERRE } from "./catalogo-cierre";
 import { TEXTOS_DE_COMANDAS } from "./catalogo-comandas";
 import { TEXTOS_DE_CLIENTES } from "./catalogo-clientes";
 import { TEXTOS_DE_COMPRAS } from "./catalogo-compras";
-import { TEXTOS_DE_COMPRAS_BUSQUEDAS } from "./catalogo-compras-busquedas";
 import { TEXTOS_DE_COMPRAS_COSTO } from "./catalogo-compras-costo";
 import { TEXTOS_DE_FISCAL } from "./catalogo-fiscal";
 import { TEXTOS_DE_FISCAL_CONFIGURACION } from "./catalogo-fiscal-configuracion";
@@ -37,6 +34,7 @@ import { TEXTOS_DE_FISCAL_PANTALLAS } from "./catalogo-fiscal-pantallas";
 import { TEXTOS_DE_LOTES } from "./catalogo-lotes";
 import { TEXTOS_DE_CUENTA_CORRIENTE } from "./catalogo-cuenta_corriente";
 import { TEXTOS_DE_PRODUCCION } from "./catalogo-produccion";
+import { TEXTOS_DE_PRESUPUESTOS } from "./catalogo-presupuestos";
 import { TEXTOS_DE_RESERVAS } from "./catalogo-reservas";
 import { TEXTOS_DE_SALON } from "./catalogo-salon";
 import { TEXTOS_DE_STOCK } from "./catalogo-stock";
@@ -86,11 +84,11 @@ export const CATALOGO_DE_TEXTOS = {
   ...TEXTOS_DE_CUENTA_CORRIENTE,
   ...TEXTOS_DE_LOTES,
   ...TEXTOS_DE_SALON,
+  ...TEXTOS_DE_PRESUPUESTOS,
   ...TEXTOS_DE_RESERVAS,
   ...TEXTOS_DE_COMANDAS,
   ...TEXTOS_DE_CLIENTES,
   ...TEXTOS_DE_COMPRAS,
-  ...TEXTOS_DE_COMPRAS_BUSQUEDAS,
   ...TEXTOS_DE_COMPRAS_COSTO,
   ...TEXTOS_DE_USUARIOS,
   ...TEXTOS_DE_ADMINISTRACION,

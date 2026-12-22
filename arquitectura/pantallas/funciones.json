@@ -212,13 +212,6 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/salida-de-dinero"
     },
-    "caja.registrarSalidaDeDineroPorOtroMedio": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
-    },
     "caja.resumenDeSesion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja"
@@ -1974,6 +1967,34 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/portal"
     },
+    "presupuestos.anularPresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
+    "presupuestos.crearPresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/nuevo"
+    },
+    "presupuestos.editarPresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]/editar"
+    },
+    "presupuestos.listarPresupuestos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos"
+    },
+    "presupuestos.reemplazarPresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]/reemplazar"
+    },
+    "presupuestos.registrarRespuesta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
+    "presupuestos.verPresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
     "produccion.abrirOrden": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/produccion"
@@ -2376,6 +2397,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/recetas"
     },
+    "tarifas.agregarConcepto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Plan v2 de tarifas (22/12/2026): los conceptos de la tarifa nacen en el servidor; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "Pantalla «Tarifas» del plan v2 (PR 3).",
+      "vence": "2027-03-10"
+    },
     "tarifas.agregarPeriodo": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
@@ -2446,6 +2473,12 @@
       "estado": "SOLO_SERVIDOR",
       "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
       "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
+      "vence": "2027-03-10"
+    },
+    "tarifas.quitarConcepto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Plan v2 de tarifas (22/12/2026): los conceptos de la tarifa nacen en el servidor; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
+      "tramo": "Pantalla «Tarifas» del plan v2 (PR 3).",
       "vence": "2027-03-10"
     },
     "tarifas.reactivarTarifa": {
@@ -3089,40 +3122,32 @@
       "ruta": "web:/s/app/compras/devoluciones/nueva"
     },
     "caja.anularTraspasoDeCajaFuerte": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
-      "tramo": "E1b: pantallas de caja fuerte.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte/[cajaFuerteId]"
     },
     "caja.arrancarCajaFuerte": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
-      "tramo": "E1b: pantallas de caja fuerte.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte"
     },
     "caja.contarCajaFuerte": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
-      "tramo": "E1b: pantallas de caja fuerte.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte"
     },
     "caja.crearCajaFuerte": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
-      "tramo": "E1b: pantallas de caja fuerte.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte"
+    },
+    "caja.historialDeCajaFuerte": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte/[cajaFuerteId]"
     },
     "caja.listarCajasFuertes": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
-      "tramo": "E1b: pantallas de caja fuerte.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte"
     },
     "caja.traspasarCajaFuerte": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
-      "tramo": "E1b: pantallas de caja fuerte.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte"
     }
   }
 }

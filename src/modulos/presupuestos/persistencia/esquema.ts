@@ -1,0 +1,77 @@
+import type { Generated } from "kysely";
+
+/**
+ * Las tablas de presupuestos (0216) y lo que se lee de clientes (`parte_rol`). Las fechas (`date`) se leen como texto (`::text`: una fecha civil nunca pasa por `Date`) y los `numeric` como texto
+ * decimal (ADR-006). La versión y la revisión las sube la aplicación y los disparadores comprueban que sea de a uno.
+ */
+export type PresupuestosDb = {
+  contador_de_presupuesto: {
+    empresa_id: string;
+    ultimo: number;
+  };
+  presupuesto: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    numero: number;
+    parte_id: string;
+    modo_de_precio: string;
+    total: string;
+    validez_hasta: string;
+    titulo: string;
+    subtitulo: string | null;
+    destinatario: string | null;
+    servicio_desde: string | null;
+    servicio_hasta: string | null;
+    estado: Generated<string>;
+    revision: Generated<number>;
+    version: Generated<number>;
+    huella: string;
+    reemplaza_a: string | null;
+    creado_por: string;
+    dado_de_alta_en: Date;
+    respondido_por: string | null;
+    respondido_en: Date | null;
+    motivo_de_rechazo: string | null;
+    anulado_por: string | null;
+    anulado_en: Date | null;
+    motivo_de_anulacion: string | null;
+  };
+  presupuesto_seccion: {
+    empresa_id: string;
+    presupuesto_id: string;
+    revision: number;
+    posicion: number;
+    titulo: string;
+    descripcion: string | null;
+  };
+  presupuesto_renglon: {
+    empresa_id: string;
+    sucursal_id: string;
+    presupuesto_id: string;
+    revision: number;
+    posicion: number;
+    seccion_posicion: number;
+    fecha: string | null;
+    origen: string;
+    descripcion: string;
+    cantidad: string;
+    precio_unitario: string;
+    descuento: string | null;
+    alicuota: string | null;
+    unidad: string | null;
+    codigo: string | null;
+    importe: string;
+  };
+  parte: {
+    id: string;
+    empresa_id: string;
+    nombre: string;
+  };
+  parte_rol: {
+    empresa_id: string;
+    parte_id: string;
+    rol: string;
+    activo: boolean;
+  };
+};

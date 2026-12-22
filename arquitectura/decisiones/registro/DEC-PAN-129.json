@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-129",
+  "fecha": "2026-12-22",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Aceptados 13 datos de campos ya existentes de la consola, con fuente escrita: 6 del alta de empresa, 4 del cambio de plan y 3 de confirmar una versión de submarca.",
+  "que_cambia": "Se registran: razón social, CUIT, submarca, plan, correo del gerente y zona horaria del alta; plan, vigencia, motivo y reemplazo del cambio de plan; vigencia, motivo y reemplazo de la submarca. No cambia formato ni permisos.",
+  "donde": "Padre por delegación (fila 174), 22/12/2026; fuentes en plataforma-catalogo-de-errores-y-consultas.md y h5-plataforma.md (Pedernal-docs)"
+}

@@ -9,7 +9,6 @@ import { TEXTOS_DE_CIERRE } from "./catalogo-cierre";
 import { TEXTOS_DE_CLIENTES } from "./catalogo-clientes";
 import { TEXTOS_DE_COMANDAS } from "./catalogo-comandas";
 import { TEXTOS_DE_COMPRAS } from "./catalogo-compras";
-import { TEXTOS_DE_COMPRAS_BUSQUEDAS } from "./catalogo-compras-busquedas";
 import { TEXTOS_DE_COMPRAS_COSTO } from "./catalogo-compras-costo";
 import { TEXTOS_DE_CUENTA_CORRIENTE } from "./catalogo-cuenta_corriente";
 import { TEXTOS_DE_FISCAL_CONFIGURACION } from "./catalogo-fiscal-configuracion";
@@ -20,6 +19,7 @@ import { TEXTOS_DE_FISCAL } from "./catalogo-fiscal";
 import { TEXTOS_DE_LOTES } from "./catalogo-lotes";
 import { TEXTOS_DEL_NUCLEO } from "./catalogo-nucleo";
 import { TEXTOS_DE_PRODUCCION } from "./catalogo-produccion";
+import { TEXTOS_DE_PRESUPUESTOS } from "./catalogo-presupuestos";
 import { TEXTOS_DE_RESERVAS } from "./catalogo-reservas";
 import { TEXTOS_DE_SALON } from "./catalogo-salon";
 import { TEXTOS_DE_SESION_Y_EMPRESA } from "./catalogo-sesion-y-empresa";
@@ -60,11 +60,11 @@ const PARTES: ReadonlyArray<readonly [string, object]> = [
   ["cuenta_corriente", TEXTOS_DE_CUENTA_CORRIENTE],
   ["lotes", TEXTOS_DE_LOTES],
   ["salon", TEXTOS_DE_SALON],
+  ["presupuestos", TEXTOS_DE_PRESUPUESTOS],
   ["reservas", TEXTOS_DE_RESERVAS],
   ["comandas", TEXTOS_DE_COMANDAS],
   ["clientes", TEXTOS_DE_CLIENTES],
   ["compras", TEXTOS_DE_COMPRAS],
-  ["compras-busquedas", TEXTOS_DE_COMPRAS_BUSQUEDAS],
   ["compras-costo", TEXTOS_DE_COMPRAS_COSTO],
   ["usuarios", TEXTOS_DE_USUARIOS],
   ["administracion", TEXTOS_DE_ADMINISTRACION],

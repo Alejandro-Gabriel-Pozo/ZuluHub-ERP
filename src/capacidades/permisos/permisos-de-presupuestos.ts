@@ -1,5 +1,16 @@
+import type { CATALOGO_DE_MODULOS } from "../modulos/catalogo";
+import type { RolDeEmpresa } from "./roles";
+
 /**
- * Quién tiene cada permiso de Presupuestos. Todavía NINGUNO: el módulo nace cerrado y sin acciones (P1). Los permisos del reparto propuesto (preparar, enviar, registrar respuesta y anular para
- * gerente y administrador) llegan con los casos de uso (P2).
+ * Quién tiene cada permiso de Presupuestos: gerente y administrador, delegables por rol (SUPUESTO (DEC-VEN-117), a confirmar por el dueño). No hay permiso de «enviar»: sin firma no se envía, y
+ * firmar llega con la firma (P4). El módulo está `en_desarrollo`: el guard rechaza todo y hoy no dan nada a nadie.
  */
-export const PERMISOS_DE_PRESUPUESTOS = {} as const;
+export const PERMISOS_DE_PRESUPUESTOS = {
+  "presupuestos.ver": ["GERENTE", "ADMINISTRADOR"],
+  "presupuestos.preparar": ["GERENTE", "ADMINISTRADOR"],
+  "presupuestos.registrar_respuesta": ["GERENTE", "ADMINISTRADOR"],
+  "presupuestos.anular": ["GERENTE", "ADMINISTRADOR"],
+} as const satisfies Record<
+  keyof (typeof CATALOGO_DE_MODULOS)["presupuestos"]["acciones"],
+  readonly RolDeEmpresa[]
+>;

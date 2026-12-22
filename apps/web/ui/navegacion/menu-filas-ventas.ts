@@ -1,11 +1,13 @@
 import { RUTA_DE_LA_CUENTA_CORRIENTE } from "../plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import { RUTA_DE_LA_CAJA } from "../plantillas/caja/lista-de-caja";
+import { RUTA_DE_LA_CAJA_FUERTE } from "../plantillas/caja/modelo-de-caja-fuerte";
 import { RUTA_DE_SALIDA_DE_DINERO } from "../plantillas/caja/modelo-de-salida-de-dinero";
 import { RUTA_DE_CLIENTES } from "../plantillas/clientes/modelo-de-directorio";
 import { RUTA_DEL_CIERRE } from "../plantillas/cierre/ruta-del-cierre";
 import { RUTA_DE_IMPRESORAS } from "../plantillas/salon/modelo-de-impresoras";
 import { RUTA_DE_LA_COCINA } from "../plantillas/salon/modelo-de-la-cocina";
 import { RUTA_DE_MESAS } from "../plantillas/salon/modelo-de-mesas";
+import { RUTA_DE_PRESUPUESTOS } from "../plantillas/presupuestos/rutas-de-presupuestos";
 import {
   RUTA_DE_ARMADOS,
   RUTA_DE_BLOQUEOS,
@@ -103,17 +105,30 @@ export const FILAS_DE_VENTAS = [
     etiqueta: "caja.pantalla.titulo",
     departamento: null,
   },
-  // «Salida de dinero» (B1; maqueta M2 `salida-de-dinero.html`, grupo «Caja»): sacar efectivo de la caja sin compra. Módulo `caja` y la acción de piso `movimientos_caja.registrar_manual` (la que tiene el operador para el efectivo en el servidor de hoy): nace cerrada, sin matriz nueva. SUPUESTO (DEC-VEN-008): la maqueta decía «solo gerente y administrador»; el comportamiento actual no cambia.
+  // «Salida de dinero» (B1; maqueta M2 `salida-de-dinero.html`, grupo «Caja»): sacar efectivo de la caja sin compra. Módulo `caja` y la acción `salidas_de_dinero.registrar` (DEC-CAJ-131): nace cerrada.
   {
     tipo: "pantalla",
     clave: "salida-de-dinero",
     area: "ventas",
     grupo: "caja",
     modulo: "caja",
-    accion: "movimientos_caja.registrar_manual",
+    accion: "salidas_de_dinero.registrar",
     perilla: null,
     href: RUTA_DE_SALIDA_DE_DINERO,
     etiqueta: "caja.salida.titulo",
+    departamento: null,
+  },
+  // «Caja fuerte» (E1b-1; DEC-CAJ-127): nace cerrada, solo para quien tiene `caja_fuerte.ver`.
+  {
+    tipo: "pantalla",
+    clave: "caja-fuerte",
+    area: "ventas",
+    grupo: "caja",
+    modulo: "caja",
+    accion: "caja_fuerte.ver",
+    perilla: null,
+    href: RUTA_DE_LA_CAJA_FUERTE,
+    etiqueta: "caja.fuerte.titulo",
     departamento: null,
   },
   {
@@ -296,6 +311,19 @@ export const FILAS_DE_VENTAS = [
     perilla: null,
     href: `${RUTA_DE_CLIENTES}?rol=cliente`,
     etiqueta: "clientes.lista.clientes",
+    departamento: null,
+  },
+  // «Presupuestos» (P3). Módulo `presupuestos` (en desarrollo: no se muestra) y la lectura de la lista.
+  {
+    tipo: "pantalla",
+    clave: "presupuestos",
+    area: "ventas",
+    grupo: "presupuestos",
+    modulo: "presupuestos",
+    accion: "presupuestos.ver",
+    perilla: null,
+    href: RUTA_DE_PRESUPUESTOS,
+    etiqueta: "presupuestos.menu.titulo",
     departamento: null,
   },
 ] as const;

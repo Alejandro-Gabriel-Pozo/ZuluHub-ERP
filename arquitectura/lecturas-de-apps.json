@@ -105,6 +105,11 @@
     "apps/web/servidor/libro-iva.ts",
     "apps/web/ui/plantillas/compras/libro-iva/*"
   ],
+  "test/web/ficha-de-presupuestos.test.ts": [
+    "apps/web/app/s/app/(operacion)/presupuestos/**",
+    "apps/web/ui/plantillas/presupuestos/*",
+    "apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx"
+  ],
   "test/web/ficha-de-reservas.test.ts": [
     "apps/web/app/s/app/(operacion)/reservas/**",
     "apps/web/ui/plantillas/reservas/*"
@@ -137,6 +142,13 @@
   "test/web/ficha-de-carga-de-comprobante.test.ts": [
     "apps/web/app/s/app/(operacion)/ventas-cargadas/cargar/page.tsx",
     "apps/web/ui/plantillas/ventas-cargadas/*"
+  ],
+  "test/web/ficha-de-caja-fuerte.test.ts": [
+    "apps/web/app/s/app/(operacion)/caja/caja-fuerte/page.tsx",
+    "apps/web/app/s/app/(operacion)/caja/caja-fuerte/*/page.tsx",
+    "apps/web/app/s/app/acciones-de-caja-fuerte.ts",
+    "apps/web/servidor/caja-fuerte.ts",
+    "apps/web/ui/plantillas/caja/*"
   ],
   "test/web/ficha-de-salida-de-dinero.test.ts": [
     "apps/web/app/s/app/(operacion)/caja/salida-de-dinero/page.tsx",
