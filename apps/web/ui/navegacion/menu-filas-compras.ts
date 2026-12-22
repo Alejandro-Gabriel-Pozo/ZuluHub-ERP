@@ -3,6 +3,7 @@ import {
   RUTA_DE_COMPRAS,
   RUTA_DE_DEVOLUCIONES,
   RUTA_DEL_DESTINATARIO_DE_PEDIDOS,
+  RUTA_DE_RESPUESTAS_DE_PEDIDOS,
   RUTA_DE_FACTURAS,
   RUTA_DE_NOTAS,
   RUTA_DE_ORDENES,
@@ -186,6 +187,19 @@ export const FILAS_DE_COMPRAS = [
     departamento: null,
   },
   // «Elegir a quién se piden los pagos» (pedido de pago a Administración): la dirección de Administración. Módulo `compras` y la acción `pedidos_de_pago.configurar` (gerente y administrador, DEC-COM-198); la lectura
+  // «Respuestas a los pedidos de pago» (tramo 4): lo que contestan por correo. Acción de su lectura (`pedidos_de_pago.ver`, gerente y administrador); la lectura exige además alcance sobre todas las sucursales. Sin perilla.
+  {
+    tipo: "pantalla",
+    clave: "respuestas-de-pedidos",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "pedidos_de_pago.ver",
+    perilla: null,
+    href: RUTA_DE_RESPUESTAS_DE_PEDIDOS,
+    etiqueta: "compras.pedidos_de_pago.respuestas_titulo",
+    departamento: null,
+  },
   // exige además alcance sobre todas las sucursales. Nace cerrada: sin la acción no se ofrece. Sin perilla.
   {
     tipo: "pantalla",

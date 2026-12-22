@@ -1,3 +1,5 @@
+import { TEXTOS_DE_RESPUESTAS_DE_PEDIDOS } from "./textos-de-respuestas-de-pedidos";
+
 const USO_DE_NUEVA_COMPRA = [
   {
     como: "FUNCION",
@@ -36,6 +38,7 @@ const USO_DE_LAS_DEVOLUCIONES = [
  * texto que se agregue al módulo). Sus demás textos («Precio neto», «Cancelar», «Cerrar») ya existen y se reutilizan. También lleva los textos de las notas del proveedor (NOTAS-2c-1), porque `catalogo.ts` está en su tope de líneas y no admite otra parte.
  */
 export const TEXTOS_DE_COMPRAS_COSTO = {
+  ...TEXTOS_DE_RESPUESTAS_DE_PEDIDOS,
   "compras.factura.tomar_costo": {
     porDefecto: "Tomar el costo de la factura",
     usos: [
