@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-128",
+  "fecha": "2026-12-22",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Tres permisos para la caja fuerte, que nacen cerrados: ver, traspasar y administrar. Por defecto gerente y administrador, delegables por rol.",
+  "que_cambia": "Traspasar autoriza por sí solo la pata de caja: delegarlo a un cajero equivale a darle sacar efectivo de su caja hacia la fuerte sin tener movimientos de caja. Administrar cubre crear, saldo inicial y conteo. SUPUESTO pendiente de OK del dueño.",
+  "donde": "Plan de caja fuerte aprobado por Padre el 22/12/2026; falta el OK del dueño a los permisos."
+}

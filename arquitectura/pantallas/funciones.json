@@ -3089,6 +3089,42 @@
     "compras.comprasParaDevolver": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/devoluciones/nueva"
+    },
+    "caja.anularTraspasoDeCajaFuerte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
+    },
+    "caja.arrancarCajaFuerte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
+    },
+    "caja.contarCajaFuerte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
+    },
+    "caja.crearCajaFuerte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
+    },
+    "caja.listarCajasFuertes": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
+    },
+    "caja.traspasarCajaFuerte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "E1a (22/12/2026): la caja fuerte llega primero como servidor y base; las pantallas van en el pull request siguiente.",
+      "tramo": "E1b: pantallas de caja fuerte.",
+      "vence": "2027-03-15"
     }
   }
 }

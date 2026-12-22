@@ -188,6 +188,9 @@ describe("el catálogo comercial de módulos", () => {
           "devoluciones.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "devoluciones.registrar_sin_nota_de_credito": { capacidad: null, efecto: "CREA_AMPLIA" },
           "ingresos_de_dinero.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "caja_fuerte.ver": { capacidad: null, efecto: "LECTURA" },
+          "caja_fuerte.traspasar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "caja_fuerte.administrar": { capacidad: null, efecto: "CREA_AMPLIA" },
         },
       },
       cierre: {
@@ -456,12 +459,12 @@ describe("el catálogo comercial de módulos", () => {
     ]);
   });
 
-  it("el catálogo tiene 46 acciones de catálogo, carta y stock (8 + 12 + 26), 42 de caja, cierre y ventas (27 + 4 + 11) y 55 de clientes y compras (9 + 46), sin repetir ninguna", () => {
+  it("el catálogo tiene 46 acciones de catálogo, carta y stock (8 + 12 + 26), 45 de caja, cierre y ventas (30 + 4 + 11) y 55 de clientes y compras (9 + 46), sin repetir ninguna", () => {
     const cuantas = (
       m: "catalogo" | "vidriera" | "stock" | "caja" | "cierre" | "ventas" | "clientes" | "compras",
     ) => Object.keys(CATALOGO_DE_MODULOS[m].acciones).length;
     expect([cuantas("catalogo"), cuantas("vidriera"), cuantas("stock")]).toEqual([8, 12, 26]);
-    expect([cuantas("caja"), cuantas("cierre"), cuantas("ventas")]).toEqual([27, 4, 11]);
+    expect([cuantas("caja"), cuantas("cierre"), cuantas("ventas")]).toEqual([30, 4, 11]);
     expect([cuantas("clientes"), cuantas("compras")]).toEqual([9, 46]);
     const todas = Object.values(CATALOGO_DE_MODULOS).flatMap((m) => Object.keys(m.acciones));
     // 30 de administración (18 de usuarios, sucursales, gerencia y permisos, 5 de roles propios y su asignación de H4b T4, y 7 de la configuración fiscal de H7 T5),
@@ -605,6 +608,7 @@ const EFECTOS_DE_EMPRESA = {
   LECTURA: [
     "armados.ver",
     "bloqueos.ver",
+    "caja_fuerte.ver",
     "cajas.ver",
     "camas.ver",
     "comandas.ver",
@@ -658,6 +662,8 @@ const EFECTOS_DE_EMPRESA = {
     "articulos.controlar",
     "bloqueos.crear",
     "bloqueos.levantar",
+    "caja_fuerte.administrar",
+    "caja_fuerte.traspasar",
     "cajas.crear",
     "cajas.editar",
     "cajas.reactivar",

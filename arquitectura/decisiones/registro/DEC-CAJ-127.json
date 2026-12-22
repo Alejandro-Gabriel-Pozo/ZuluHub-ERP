@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-127",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "La caja fuerte es una entidad aparte de la caja: un libro de solo inserción, con saldo propio que nunca queda negativo. Pasar plata de la caja a la fuerte, o al revés, es un par atómico.",
+  "que_cambia": "Dos patas en una transacción: el movimiento de efectivo de la caja y la fila del libro de la fuerte; se anulan con contra-registro. SUPUESTOS pendientes de OK: una fuerte por sucursal como mínimo, traspaso solo con la sesión de caja abierta, saldo inicial único.",
+  "donde": "Pedido del dueño del 22/12/2026: «Sí, pasemos la caja fuerte a la app». Palabra del dueño en su planilla: «guarda en caja grande». Migración 0220."
+}

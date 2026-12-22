@@ -14,6 +14,7 @@ import type {
 } from "../../empresas/publico";
 import type { RepositorioDeArqueos } from "../persistencia/repositorio-de-arqueos";
 import type { RepositorioDeCajas } from "../persistencia/repositorio-de-cajas";
+import type { RepositorioDeCajasFuertes } from "../persistencia/repositorio-de-cajas-fuertes";
 import type { RepositorioDeCobros } from "../persistencia/repositorio-de-cobros";
 import type { RepositorioDeCorrecciones } from "../persistencia/repositorio-de-correcciones";
 import type { RepositorioDeDeclaraciones } from "../persistencia/repositorio-de-declaraciones";
@@ -74,6 +75,8 @@ export type TxDeCaja = LecturaDeEstados &
     correcciones: RepositorioDeCorrecciones;
     declaraciones: RepositorioDeDeclaraciones;
     cajas: RepositorioDeCajas;
+    /** La caja fuerte (0220): solo inserción; aparte de las cajas. */
+    cajasFuertes: RepositorioDeCajasFuertes;
     mediosDePago: RepositorioDeMediosDePago;
     cuentasDeCobro: RepositorioDeCuentasDeCobro;
     sucursalBloqueada: LecturaDeSucursalBloqueada;
