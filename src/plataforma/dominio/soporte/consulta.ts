@@ -101,6 +101,7 @@ export function resultadoDePagina<T>(
 }
 
 /** El tope del largo de un filtro de texto: una entidad o un id de la auditoría nunca es más largo. */
+// fuente-unica: ajeno — el texto de una búsqueda de soporte es otro dato que los motivos y detalles de 200
 export const LARGO_MAXIMO_DE_FILTRO = 200;
 
 /**

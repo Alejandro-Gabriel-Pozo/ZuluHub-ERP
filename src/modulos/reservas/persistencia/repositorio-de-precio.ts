@@ -18,6 +18,7 @@ const COLUMNAS = [
   "valor_id",
   "origen_del_precio",
   "motivo_de_cortesia",
+  "liquidacion_id",
   "no_dormida_por_pacto_id",
 ] as const;
 
@@ -33,6 +34,7 @@ type Fila = {
   valor_id: string | null;
   origen_del_precio: string | null;
   motivo_de_cortesia: string | null;
+  liquidacion_id: string | null;
   no_dormida_por_pacto_id: string | null;
 };
 
@@ -49,6 +51,7 @@ const aRenglon = (f: Fila): Renglon => ({
   valorId: f.valor_id,
   origenDelPrecio: f.origen_del_precio,
   motivoDeCortesia: f.motivo_de_cortesia,
+  liquidacionId: f.liquidacion_id,
   noDormidaPorPactoId: f.no_dormida_por_pacto_id,
 });
 
