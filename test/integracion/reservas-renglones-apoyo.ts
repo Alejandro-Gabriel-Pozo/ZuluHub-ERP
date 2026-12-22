@@ -17,6 +17,9 @@ function archivoDe(carpeta: string, sufijo: string): string {
 const MIGRACION_DE_RENGLONES = archivoDe(".", "_renglones_pactados.sql");
 const REVERSION_DE_RENGLONES = archivoDe("reversiones", "_revertir_renglones_pactados.sql");
 
+const MIGRACION_DE_LA_CUENTA = archivoDe(".", "_cuenta_de_la_estadia.sql");
+const REVERSION_DE_LA_CUENTA = archivoDe("reversiones", "_revertir_cuenta_de_la_estadia.sql");
+
 const leer = (archivo: string): Promise<string> =>
   readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
 
@@ -28,9 +31,13 @@ const REVERSION_DE_CONCEPTOS = archivoDe("reversiones", "_revertir_conceptos_de_
  * renglones y cuelgan de los armados) se quitan antes que ellos y se vuelven a poner después.
  */
 export const revertirLosRenglones = async () =>
-  `${await leer(REVERSION_DE_CONCEPTOS)}\n${await leer(REVERSION_DE_RENGLONES)}`;
+  `${await leer(REVERSION_DE_CONCEPTOS)}\n${await revertirLaCuenta()}\n${await leer(REVERSION_DE_RENGLONES)}`;
 export const aplicarLosRenglones = async () =>
-  `${await leer(MIGRACION_DE_RENGLONES)}\n${await leer(MIGRACION_DE_CONCEPTOS)}`;
+  `${await leer(MIGRACION_DE_RENGLONES)}\n${await aplicarLaCuenta()}\n${await leer(MIGRACION_DE_CONCEPTOS)}`;
+
+/** La cuenta de la estadía cuelga de los renglones: se quita antes y se pone después. */
+const revertirLaCuenta = () => leer(REVERSION_DE_LA_CUENTA);
+const aplicarLaCuenta = () => leer(MIGRACION_DE_LA_CUENTA);
 
 /** Los conceptos de tarifa referencian los armados: quien revierte los armados los quita antes y los vuelve a poner al final. */
 export const revertirLosConceptos = () => leer(REVERSION_DE_CONCEPTOS);
