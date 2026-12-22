@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
  * Previene: que un módulo nuevo lo use sin que nadie lo decida y deje la caja y la cuenta del cliente descuadradas.
  *
  * Cuenta toda propiedad `desdeElLibro` cuyo valor no sea el literal `false` (así también cuentan una variable, una expresión y la forma abreviada `{ desdeElLibro }`).
- * LÍMITES que no ve: una clave calculada (`{ [clave]: true }`), una asignación posterior (`opciones.desdeElLibro = true`, que el `Readonly` del tipo no deja compilar) y `apps/`, que no llega a Caja sin pasar por `src/`.
+ * LÍMITES que no ve: una clave calculada (`{ [clave]: true }`), una asignación posterior (`opciones.desdeElLibro = true`, que el `Readonly` del tipo no deja compilar) y las aplicaciones web, que no llegan a Caja sin pasar por `src/`.
  */
 const RAIZ = join(import.meta.dirname, "../..");
 
