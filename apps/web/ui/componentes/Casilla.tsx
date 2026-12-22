@@ -19,6 +19,8 @@ export type PropsDeCasilla = Readonly<{
   exigida?: boolean | undefined;
   /** El id del mensaje de error, cuando lo hay: la casilla queda marcada como inválida y descripta por él. */
   idDelError?: string | undefined;
+  /** El estilo de la fila que ya trae la pantalla que la usa: reemplaza el del componente (fila y casilla), para que se vea igual que antes. */
+  clase?: string | undefined;
 }>;
 
 /**
@@ -34,6 +36,7 @@ export function Casilla({
   apagada,
   exigida,
   idDelError,
+  clase,
 }: PropsDeCasilla) {
   const id = useId();
   const referencia = useRef<HTMLInputElement>(null);
@@ -57,11 +60,11 @@ export function Casilla({
     };
   }, []);
   return (
-    <label htmlFor={id} className={estilos["fila"]}>
+    <label htmlFor={id} className={clase ?? estilos["fila"]}>
       <input
         ref={referencia}
         id={id}
-        className={estilos["casilla"]}
+        className={clase === undefined ? estilos["casilla"] : undefined}
         type="checkbox"
         name={nombre}
         value={valor}

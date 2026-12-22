@@ -30,6 +30,7 @@ export function CasillaDeProgramada({
         dato="reemplazo-de-cambio-de-plan-programado"
         etiqueta="Sé que hay un cambio programado y quiero seguir (obligatorio)"
         exigida
+        clase={submarcas["casilla"]}
         marcada={marcada}
         apagada={deshabilitada}
         idDelError={error === undefined ? undefined : idDelError}
