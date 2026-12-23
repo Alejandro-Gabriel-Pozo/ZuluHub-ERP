@@ -20,6 +20,7 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_TIPO_DE_EMPRESA_EN_LA_SUCURSAL: "reservas.error.tipo_de_empresa_en_la_sucursal",
       RESERVAS_TIPO_DE_EMPRESA_EN_USO: "reservas.error.tipo_de_empresa_en_uso",
       RESERVAS_TARIFA_YA_EXISTE: "reservas.error.tarifa_ya_existe",
+      RESERVAS_FERIADO_YA_EXISTE: "reservas.error.feriado_ya_existe",
       RESERVAS_TARIFA_CAMBIO: "reservas.error.tarifa_cambio",
       RESERVAS_CONCEPTO_YA_ESTA: "reservas.error.concepto_ya_esta",
       RESERVAS_CONCEPTO_BASE: "reservas.error.concepto_base",
