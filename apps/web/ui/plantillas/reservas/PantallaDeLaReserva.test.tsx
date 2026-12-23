@@ -50,6 +50,7 @@ const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
   armadoId: null,
   camaId: null,
   parteId: null,
+  precio: null,
   ...h,
 });
 const DATOS: DatosDeLaReserva = {
@@ -228,6 +229,36 @@ describe("PantallaDeLaReserva", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
     await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar" }));
     await expect.element(page.getByRole("dialog")).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("el precio (DEC-RES-082): cada noche con su importe o «Sin precio» y el total; la habitación sin precio leído no muestra nada; pasa axe", async () => {
+    const conPrecio: DatosDeLaReserva = {
+      ...DATOS,
+      habitaciones: [
+        habitacion({
+          precio: {
+            noches: [
+              { noche: "2026-12-12", total: "70000.00" },
+              { noche: "2026-12-13", total: null },
+              { noche: "2026-12-14", total: "0.00" },
+            ],
+            total: "70000.00",
+          },
+        }),
+        habitacion({ id: "e2", habitacion: "102", estado: "EN_CASA" }),
+      ],
+    };
+    await render(pantalla(TODAS, acciones(), conPrecio));
+    for (const fila of [
+      "12/12/2026 $ 70.000,00",
+      "13/12/2026 Sin precio",
+      "14/12/2026 $ 0,00",
+      "Total $ 70.000,00",
+    ]) {
+      await expect.element(tarjeta("101").getByRole("row", { name: fila })).toBeVisible();
+    }
+    expect(tarjeta("102").element().querySelector("table")).toBeNull();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
