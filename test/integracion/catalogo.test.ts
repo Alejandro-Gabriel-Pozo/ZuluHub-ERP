@@ -107,6 +107,7 @@ const TABLAS_DE_NEGOCIO = [
   "envio_de_pedido", // 0196
   "respuesta_de_pedido", // 0206
   "cierre_de_pedido", // 0207
+  "devolucion_cubierta_por_nota", // 0221
   "devolucion_sin_nota_de_credito", // 0197
   "nota_de_credito_aplicada_a_cuenta", // 0199
   "factura_cargada_a_cuenta", // 0209
@@ -766,6 +767,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "envio_de_pedido:SELECT", // 0196
           "respuesta_de_pedido:SELECT", // 0206
           "cierre_de_pedido:SELECT", // 0207
+          "devolucion_cubierta_por_nota:SELECT", // 0221
           "devolucion_sin_nota_de_credito:SELECT", // 0197
           "nota_de_credito_aplicada_a_cuenta:SELECT", // 0199
           "factura_cargada_a_cuenta:SELECT", // 0209
@@ -1041,6 +1043,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["ultimo"].map((c) => `pedernal_app:contador_de_reserva.${c}`),
           // 0218: presupuestos (contador y encabezado; secciones y renglones son solo inserción)
           "pedernal_app:contador_de_presupuesto.ultimo",
+          "pedernal_app:presupuesto.aceptado_vencido", // 0220
           "pedernal_app:presupuesto.anulado_en",
           "pedernal_app:presupuesto.anulado_por",
           "pedernal_app:presupuesto.destinatario",
@@ -2137,6 +2140,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         ].map((c) => `respuesta_de_pedido.${c}`),
         // 0207: el cierre de un pedido de pago (solo inserción)
         ...["cerrado_por", "empresa_id", "id", "pedido_id"].map((c) => `cierre_de_pedido.${c}`),
+        // 0221: la marca de «Nota de crédito pendiente» y el vínculo devolución-nota (solo inserción)
+        "devolucion_a_proveedor.nota_pendiente",
+        ...["devolucion_id", "empresa_id", "nota_id", "registrado_por"].map(
+          (c) => `devolucion_cubierta_por_nota.${c}`,
+        ),
         // 0197: la devolución hecha sin la nota de crédito de un ticket facturado (solo inserción; sin UPDATE ni DELETE)
         ...[
           "autorizada_en",
