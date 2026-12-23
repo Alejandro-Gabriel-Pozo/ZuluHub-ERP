@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   entradaDeAnulacionDeIngreso,
+  entradaDeDevolucionDeIngreso,
   entradaDeIngresoDeDinero,
 } from "./entradas-de-sesion-de-caja";
 
@@ -87,5 +88,37 @@ describe("entrada del ingreso de dinero", () => {
       valor: anulacion,
     });
     expect(entradaDeAnulacionDeIngreso({ ...anulacion, motivo: undefined }).ok).toBe(false);
+  });
+});
+
+describe("entrada de devolver un ingreso", () => {
+  const devolucion = {
+    claveDeIdempotencia: CLAVE,
+    cajaId: ID,
+    ingresoId: ID,
+    medioDePagoId: ID,
+    cuentaDeCobroId: null,
+    importe: "200.00",
+    motivo: "Canceló",
+  };
+
+  it("el importe sale en pesos y no se toman la empresa ni la sucursal del pedido", () => {
+    const r = entradaDeDevolucionDeIngreso({ ...devolucion, empresaId: ID, sucursalId: ID });
+    expect(r.ok && r.valor).toEqual({
+      ...devolucion,
+      importe: { moneda: "ARS", monto: "200.00" },
+    });
+  });
+
+  it("sin clave, sin ingreso o con el importe como número, no entra", () => {
+    for (const malo of [
+      { claveDeIdempotencia: "x" },
+      { ingresoId: undefined },
+      { importe: 200 },
+      { importe: "-1.00" },
+      { cuentaDeCobroId: "x" },
+    ]) {
+      expect(entradaDeDevolucionDeIngreso({ ...devolucion, ...malo }).ok).toBe(false);
+    }
   });
 });

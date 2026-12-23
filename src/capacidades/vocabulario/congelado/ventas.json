@@ -369,6 +369,16 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/tickets-del-dia/textos-de-tickets-del-dia.ts",
         "nombre": "textosDeTicketsDelDia"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/ListaDeIngresos.cliente.tsx",
+        "nombre": "ListaDeIngresos"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/HojaDeDevolverElIngreso.cliente.tsx",
+        "nombre": "HojaDeDevolverElIngreso"
       }
     ],
     "fuente": {

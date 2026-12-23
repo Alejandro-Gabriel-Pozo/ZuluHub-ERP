@@ -14,6 +14,8 @@ const FORMULARIO_DE_APERTURA = "apps/web/ui/plantillas/caja/FormularioDeApertura
 const FORMULARIO_DE_SALIDA = "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx";
 const HOJA_DE_ANULAR_LA_SALIDA = "apps/web/ui/plantillas/caja/HojaDeAnularLaSalida.cliente.tsx";
 const FORMULARIO_DE_INGRESO = "apps/web/ui/plantillas/caja/FormularioDeIngresoDeDinero.cliente.tsx";
+const HOJA_DE_DEVOLVER_EL_INGRESO =
+  "apps/web/ui/plantillas/caja/HojaDeDevolverElIngreso.cliente.tsx";
 const HOJA_DE_ANULAR_EL_INGRESO = "apps/web/ui/plantillas/caja/HojaDeAnularElIngreso.cliente.tsx";
 const FORMULARIO_DE_CIERRE = "apps/web/ui/plantillas/caja/FormularioDeCierre.cliente.tsx";
 
@@ -325,6 +327,28 @@ export const CAMINOS_DE_CAJA = {
       clave: "movimientos_caja.anular",
       requiere: ["motivo-de-anulacion-de-movimiento-de-caja"],
       admite: [],
+    },
+    camposDeError: [],
+  },
+  "devolver-ingreso-de-dinero": {
+    funcion: "Devolver toda o parte de un ingreso de dinero con su motivo",
+    pantallas: [HOJA_DE_DEVOLVER_EL_INGRESO],
+    pasos: [
+      {
+        id: "devolucion",
+        campos: {
+          medio: "medio-de-cobro",
+          cuenta: "cuenta-de-cobro",
+          importe: "importe-de-devolucion",
+          motivo: "motivo-de-devolucion",
+        },
+      },
+    ],
+    deriva: [],
+    accion: {
+      clave: "devoluciones.registrar",
+      requiere: ["medio-de-cobro", "importe-de-devolucion", "motivo-de-devolucion"],
+      admite: ["cuenta-de-cobro"],
     },
     camposDeError: [],
   },

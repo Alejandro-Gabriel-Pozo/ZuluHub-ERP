@@ -2,6 +2,12 @@ import { TEXTOS_DE_CAJA_FUERTE } from "./textos-de-caja-fuerte";
 import { TEXTOS_DE_INGRESO_DE_DINERO } from "./textos-de-ingreso-de-dinero";
 import { TEXTOS_DE_MOVIMIENTOS_DE_CAJA } from "./textos-de-movimientos-de-caja";
 
+const ROTULO_DEL_MOVIMIENTO = {
+  como: "FUNCION",
+  archivo: "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
+  nombre: "rotuloDelMovimiento",
+} as const;
+
 /**
  * Los textos del módulo `caja` (prefijo `caja.`). Nace vacío (E0-T4): cada etapa que construye el módulo suma acá los suyos, cada uno con su
  * fuente verificable, sin tocar `catalogo.ts` (que ya lo incluye). Existe aparte para que E2, E3 y E4 no editen el mismo archivo.
@@ -195,46 +201,22 @@ export const TEXTOS_DE_CAJA = {
   // «Ingreso manual», «Ajuste» y «Devolución» los aceptó Padre por delegación (fila 173; palabras ya usadas en el sistema, sin dinero, permisos ni fiscal). «Salida de dinero» reusa `caja.salida.titulo`.
   "caja.movimiento.pago_a_proveedor": {
     porDefecto: "Pago a proveedor",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
-        nombre: "rotuloDelMovimiento",
-      },
-    ],
+    usos: [ROTULO_DEL_MOVIMIENTO],
     fuente: { decision: "DEC-CAJ-105" },
   },
   "caja.movimiento.egreso_manual": {
     porDefecto: "Egreso manual",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
-        nombre: "rotuloDelMovimiento",
-      },
-    ],
+    usos: [ROTULO_DEL_MOVIMIENTO],
     fuente: { decision: "DEC-CAJ-105" },
   },
   "caja.movimiento.ingreso_manual": {
     porDefecto: "Ingreso manual",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
-        nombre: "rotuloDelMovimiento",
-      },
-    ],
+    usos: [ROTULO_DEL_MOVIMIENTO],
     fuente: { decision: "DEC-CAJ-105" },
   },
   "caja.movimiento.ajuste": {
     porDefecto: "Ajuste",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
-        nombre: "rotuloDelMovimiento",
-      },
-    ],
+    usos: [ROTULO_DEL_MOVIMIENTO],
     fuente: { decision: "DEC-CAJ-105" },
   },
   "caja.movimiento.devolucion": {
@@ -242,9 +224,10 @@ export const TEXTOS_DE_CAJA = {
     usos: [
       {
         como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
-        nombre: "rotuloDelMovimiento",
+        archivo: "apps/web/ui/plantillas/caja/ListaDeIngresos.cliente.tsx",
+        nombre: "ListaDeIngresos",
       },
+      ROTULO_DEL_MOVIMIENTO,
     ],
     fuente: { decision: "DEC-CAJ-105" },
   },
