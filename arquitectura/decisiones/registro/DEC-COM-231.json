@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-231",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Si después de armar un pedido de pago hay un pago sobre una de sus facturas, el correo no sale, aunque todavía se deba lo pedido. Quien quiera, lo anula y vuelve a pedir",
+  "que_cambia": "SUPUESTO. Ante la duda no se manda. Si se corrige: el correo sale mientras se siga debiendo lo pedido, aunque haya un pago posterior",
+  "donde": "Decidido por el orquestador. src/modulos/compras/casos-de-uso/descarte-del-envio-del-pedido.ts"
+}

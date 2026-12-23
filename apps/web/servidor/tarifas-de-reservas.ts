@@ -19,6 +19,12 @@ import {
   type ProductoParaElegir,
   type FichaDeTarifaParaLaPantalla,
 } from "../../../src/composicion/tarifas-web";
+import {
+  agregarElFeriado,
+  darDeBajaElFeriado,
+  verLosFeriados,
+  type FeriadoParaLaPantalla,
+} from "../../../src/composicion/feriados-de-tarifas-web";
 import { RUTA_DE_LA_TARIFA, RUTA_DE_TARIFAS } from "../ui/plantillas/reservas/rutas-de-reservas";
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
@@ -202,5 +208,31 @@ export function guardarLosPrecios(
       temporadaId,
       cambios,
     }),
+  );
+}
+
+export async function cargarLosFeriados(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<readonly FeriadoParaLaPantalla[]>> {
+  const sucursal = await sucursalDeTrabajo(contexto);
+  return sucursal.ok ? verLosFeriados(dependenciasDeTarifas, contexto, sucursal.dato) : sucursal;
+}
+
+export function darDeAltaElFeriado(
+  claveDeCreacion: string,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    agregarElFeriado(dependenciasDeTarifas, contexto, sucursalId, {
+      claveDeCreacion,
+      fecha: textoDe(datos, "fecha"),
+      nombre: textoDe(datos, "nombre"),
+    }),
+  );
+}
+
+export function bajarElFeriado(feriadoId: string): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    darDeBajaElFeriado(dependenciasDeTarifas, contexto, sucursalId, { feriadoId }),
   );
 }

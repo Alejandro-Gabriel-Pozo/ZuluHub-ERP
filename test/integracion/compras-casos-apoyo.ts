@@ -199,6 +199,7 @@ export async function montarCompras(
       registrarPagoACuenta: real.registrarPagoACuenta,
       anularPagoACuenta: real.anularPagoACuenta,
       pagosACuentaImputadosAlComprobante: real.pagosACuentaImputadosAlComprobante,
+      hayPagoImputadoDesde: real.hayPagoImputadoDesde,
       comprobantesImputadosPorElPagoACuenta: real.comprobantesImputadosPorElPagoACuenta,
       centrosDeCostoDelPagoACuenta: real.centrosDeCostoDelPagoACuenta,
       aplicarAnticipo: real.aplicarAnticipo,

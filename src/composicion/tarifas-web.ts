@@ -51,8 +51,10 @@ export type DependenciasDeTarifasWeb = Readonly<{
     | "agregarPeriodo"
     | "darDeBajaPeriodo"
     | "cargarValores"
+    | "cargarFeriado"
+    | "darDeBajaFeriado"
   >;
-  consultas: () => Pick<ConsultasDeTarifas, "listarTarifas" | "verTarifa">;
+  consultas: () => Pick<ConsultasDeTarifas, "listarTarifas" | "verTarifa" | "listarFeriados">;
   catalogo: () => Pick<ConsultasDeCatalogo, "productosVendibles">;
   reservas: () => LecturasParaLaGrilla;
   respuesta: DependenciasDeRespuesta;
@@ -102,7 +104,7 @@ const aTarifa = (t: TarifaLeida): TarifaParaLaPantalla => ({
   version: t.version,
 });
 
-const rechazo = (d: DependenciasDeTarifasWeb, error: unknown): Respuesta<never> =>
+export const rechazo = (d: DependenciasDeTarifasWeb, error: unknown): Respuesta<never> =>
   aRespuesta(
     errDelRechazo(d.respuesta, "reservas", error, traducirErrorDeReservas),
     d.respuesta,
