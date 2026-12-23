@@ -958,6 +958,83 @@
       "decision": "DEC-RES-077"
     }
   },
+  "reservas.tarifas.conceptos": {
+    "porDefecto": "Conceptos",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.agregar_concepto": {
+    "porDefecto": "Agregar concepto",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.concepto": {
+    "porDefecto": "Concepto",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.rol": {
+    "porDefecto": "Rol",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.rol.base": {
+    "porDefecto": "Base",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.rol.adicional": {
+    "porDefecto": "Adicional",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.incluido": {
+    "porDefecto": "Incluido",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.cobro.por_menor": {
+    "porDefecto": "Por menor",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.quitar_concepto": {
+    "porDefecto": "Se quitan sus precios y reglas.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.error.concepto_ya_esta": {
+    "porDefecto": "Ese concepto ya está en la tarifa.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.error.concepto_base": {
+    "porDefecto": "La tarifa tiene que tener un concepto base.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
   "reservas.error.tarifa_ya_existe": {
     "porDefecto": "Ya hay una tarifa con ese nombre.",
     "usos": ["DE_FICHA"],
