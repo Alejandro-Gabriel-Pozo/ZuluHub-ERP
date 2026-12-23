@@ -1953,6 +1953,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/[id]/editar"
     },
+    "presupuestos.firmarPresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
     "presupuestos.guardarPlantillaDePresupuesto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/plantilla"
@@ -1960,6 +1964,10 @@
     "presupuestos.listarPresupuestos": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos"
+    },
+    "presupuestos.obtenerPdfDePresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
     },
     "presupuestos.reemplazarPresupuesto": {
       "estado": "CON_PANTALLA",

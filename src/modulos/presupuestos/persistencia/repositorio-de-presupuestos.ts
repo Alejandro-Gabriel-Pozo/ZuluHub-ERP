@@ -44,6 +44,8 @@ export type AltaDePresupuesto = Readonly<{
 }>;
 
 export type CambioDeEstado =
+  /** Solo con su emisión ya escrita en la misma transacción (la base lo exige, 0224). */
+  | Readonly<{ estado: "ENVIADO"; persona: string; ahora: Date }>
   | Readonly<{ estado: "ANULADO"; motivo: string; persona: string; ahora: Date }>
   | Readonly<{
       estado: "ACEPTADO" | "RECHAZADO";
@@ -365,18 +367,20 @@ export function crearRepositorioDePresupuestos(
 
     async cambiarEstado(empresa, actual, cambio) {
       const marcas =
-        cambio.estado === "ANULADO"
-          ? {
-              anulado_por: cambio.persona,
-              anulado_en: cambio.ahora,
-              motivo_de_anulacion: cambio.motivo,
-            }
-          : {
-              aceptado_vencido: cambio.aceptadoVencido,
-              respondido_por: cambio.persona,
-              respondido_en: cambio.ahora,
-              motivo_de_rechazo: cambio.motivo,
-            };
+        cambio.estado === "ENVIADO"
+          ? { enviado_por: cambio.persona, enviado_en: cambio.ahora }
+          : cambio.estado === "ANULADO"
+            ? {
+                anulado_por: cambio.persona,
+                anulado_en: cambio.ahora,
+                motivo_de_anulacion: cambio.motivo,
+              }
+            : {
+                aceptado_vencido: cambio.aceptadoVencido,
+                respondido_por: cambio.persona,
+                respondido_en: cambio.ahora,
+                motivo_de_rechazo: cambio.motivo,
+              };
       const fila = await db
         .updateTable("presupuesto")
         .set({ estado: cambio.estado, version: actual.version + 1, ...marcas })
