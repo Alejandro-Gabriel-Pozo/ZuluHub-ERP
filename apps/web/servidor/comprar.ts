@@ -14,13 +14,21 @@ import {
   type ProductosParaComprarEnLaPantalla,
 } from "../../../src/composicion/comprar-web";
 import type { ResultadoDeGuardar } from "../../../src/composicion/directorio-web";
+import {
+  darDeAltaDesdeLaCompra,
+  type ProductoCreadoDesdeLaCompra,
+} from "../../../src/composicion/alta-de-producto-desde-la-compra-web";
+import { CLASES_COMPRABLES } from "../../../src/modulos/catalogo/publico";
+import { ALICUOTAS_DEL_PRODUCTO } from "../../../src/modulos/fiscal/publico";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { altaRapidaDeProveedor, cargarLasPartes } from "./directorio";
 import { cargarLosDepositos } from "./depositos-de-stock";
+import { puedeCrearProductos } from "./ofertas-de-catalogo";
 import { puedeLaAccion } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
+import { textoDe } from "./formularios-de-caja";
 import { sucursalDelPedido } from "./sucursal-elegida";
 
 /**
@@ -91,6 +99,7 @@ export type {
   FacturaCotizadaParaLaPantalla,
   CompraRegistradaParaLaPantalla,
   ProductosParaComprarEnLaPantalla,
+  ProductoCreadoDesdeLaCompra,
   ResultadoDeGuardar,
 };
 
@@ -136,6 +145,8 @@ export type LoDeNuevaCompra = Readonly<{
   puedeAgregarProveedor: boolean;
   /** La empresa compra «Con factura»: la pantalla dibuja el bloque de la factura. Lo dice el servidor (`nivelParaComprar`); la pantalla no lo decide. */
   conFactura: boolean;
+  /** Lo que ofrece «Nuevo producto» (DEC-COM-210); `null` si la persona no puede crear productos (solo esconde el botón: el alta vuelve a pedir el permiso). */
+  altaDeProducto: Readonly<{ clases: readonly string[]; alicuotas: readonly string[] }> | null;
 }>;
 
 /**
@@ -161,6 +172,9 @@ export async function cargarLoDeNuevaCompra(
       depositos: normales.length > 1 ? normales : [],
       puedeAgregarProveedor,
       conFactura: nivel.dato.conFactura,
+      altaDeProducto: (await puedeCrearProductos(contexto))
+        ? { clases: CLASES_COMPRABLES, alicuotas: ALICUOTAS_DEL_PRODUCTO }
+        : null,
     },
   };
 }
@@ -177,4 +191,27 @@ export async function cargarLoDeRecibir(
     ok: true,
     dato: { puedeAgregarProveedor: await puedeLaAccion(contexto, "partes.crear") },
   };
+}
+
+/** «Nuevo producto» de «Nueva compra» (DEC-COM-210): el alta del catálogo y el producto guardado. El permiso y la validez de cada dato los decide el servidor. */
+export function crearProductoParaComprar(
+  datos: FormData,
+): Promise<Respuesta<ProductoCreadoDesdeLaCompra>> {
+  return conLaEmpresa((contexto) =>
+    darDeAltaDesdeLaCompra(
+      {
+        ...dependencias,
+        casosDeUsoDeCatalogo: web.casosDeUsoDeCatalogo,
+        casosDeUsoDeStock: web.casosDeUsoDeStock,
+      },
+      contexto,
+      {
+        claveDeCreacion: textoDe(datos, "claveDeCreacion"),
+        claseDeUso: textoDe(datos, "claseDeUso"),
+        unidadBaseId: textoDe(datos, "unidadBaseId"),
+        nombre: textoDe(datos, "nombre"),
+        alicuota: textoDe(datos, "alicuota"),
+      },
+    ),
+  );
 }

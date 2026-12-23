@@ -22,6 +22,13 @@ export type TextosDeNuevaCompra = Readonly<{
   nombre: string;
   razonSocial: string;
   agregarProducto: string;
+  /** «Nuevo producto» desde la compra (DEC-COM-210). */
+  nuevoProducto: string;
+  queEs: string;
+  unidad: string;
+  guardar: string;
+  alicuotaDeIva: string;
+  sinControlDeStock: string;
   comoSeCompra: string;
   cantidad: string;
   /** «Peso recibido»: el peso real de una presentación de peso variable (texto de la maqueta `compra.html`, aprobado el 09/11/2026). */
@@ -96,6 +103,12 @@ export function textosDeNuevaCompra(): TextosDeNuevaCompra {
     nombre: texto({}, "catalogo.dato.nombre"),
     razonSocial: texto({}, "clientes.lista.razon_social"),
     agregarProducto: texto({}, "catalogo.seccion.agregar_producto"),
+    nuevoProducto: texto({}, "catalogo.lista.nuevo"),
+    queEs: texto({}, "catalogo.lista.que_es"),
+    unidad: texto({}, "catalogo.dato.unidad"),
+    guardar: texto({}, "catalogo.accion.guardar"),
+    alicuotaDeIva: texto({}, "catalogo.dato.alicuota_de_iva"),
+    sinControlDeStock: texto({}, "receta.edicion.sin_control_de_stock"),
     comoSeCompra: texto({}, "compras.compra.como_se_compra"),
     cantidad: texto({}, "compras.compra.cantidad"),
     pesoRecibido: texto({}, "compras.recepcion.peso_recibido"),

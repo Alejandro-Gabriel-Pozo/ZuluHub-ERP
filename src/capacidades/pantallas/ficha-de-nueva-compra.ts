@@ -1,5 +1,6 @@
 import type { ClaveAccion } from "../modulos/catalogo";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
+import { ALTA_EN_LA_COMPRA } from "./textos-de-ficha-de-alta-en-la-compra";
 
 /**
  * LA FICHA DE «NUEVA COMPRA» (DDD:174: toda pantalla nueva nace con ficha; Compras PR 6b). Una ruta que ESCRIBE: cargar y recibir una compra de una vez (`/compras/nueva`). Es solo una declaración: la
@@ -17,7 +18,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  4. El remito se carga en esta misma pantalla, antes de «Comprar y recibir» (la maqueta lo pide en una segunda pantalla, «Recibir»): el brief PR-6 lo pone como un paso de la misma pantalla y evita
  *     una pantalla intermedia sin función propia en la primera versión.
  *  5. «Agregar proveedor» es un botón debajo del buscador y no la última opción del desplegable (el proveedor se elige buscando, no con un desplegable: la lista del directorio no cabe en uno).
- *  6. «Agregar producto» es un buscador (la maqueta lo dibuja como un desplegable con todos los productos); mismo texto aprobado. Sin «Agregar producto nuevo»: para un producto nuevo se usa el alta de Catálogo.
+ *  6. «Agregar producto» es un buscador (la maqueta lo dibuja como un desplegable con todos los productos); mismo texto aprobado. «Nuevo producto» (DEC-COM-210) es un botón debajo, solo en «Nueva compra» y solo para quien puede crear productos.
  *  7. Cada renglón lleva «Quitar» (la maqueta no lo dibuja): reusa el texto ya aprobado de ventas y catálogo; respuesta del orquestador por delegación de textos (DDD:173), 24/11/2026.
  *  8. Con más de un depósito de uso normal en la sucursal aparece un selector rotulado «Depósito» (singular de «Depósitos», aceptado por delegación el 24/11/2026; DEC-0864).
  *  Compras PR 7, la factura («Con factura», DEC-0895; orden del orquestador del 24/11/2026; el dueño las ve en el PR):
@@ -102,6 +103,7 @@ export const FICHA_DE_NUEVA_COMPRA = {
     `${USO}PantallaDeNuevaCompra.cliente.tsx`,
     `${USO}TarjetaDeRenglon.cliente.tsx`,
     `${USO}HojaDeNuevoProveedor.cliente.tsx`,
+    ...ALTA_EN_LA_COMPRA.archivos,
     `${USO}modelo-de-nueva-compra.ts`,
     `${USO}modelo-de-factura.ts`,
     `${USO}BloqueDeFactura.cliente.tsx`,
@@ -146,6 +148,7 @@ export const FICHA_DE_NUEVA_COMPRA = {
       hace: { navega: "/compras/nueva" },
       sinPermiso: "AUSENTE",
     },
+    ...ALTA_EN_LA_COMPRA.botones,
   ],
   estados: {
     VACIA: "compras.compra.nueva_compra",
@@ -388,6 +391,7 @@ export const FICHA_DE_NUEVA_COMPRA = {
       fuente: DE_LA_MAQUETA,
     },
     "conexion.verificando": { usos: ["resultado incierto: se verifica"], fuente: DE_LA_MAQUETA },
+    ...ALTA_EN_LA_COMPRA.textos,
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",
 } as const satisfies FichaDeNuevaCompra;

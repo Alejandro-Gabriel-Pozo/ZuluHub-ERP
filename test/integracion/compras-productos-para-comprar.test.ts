@@ -60,6 +60,20 @@ describe.skipIf(base === null)("compras: productos para comprar", () => {
     });
   });
 
+  it("por identificador (lo recién creado, DEC-COM-210) trae solo ese, y nada si es de otra empresa, está desactivado o no se compra", async () => {
+    const e = await c.escenario();
+    const otra = await c.escenario();
+    const mio = await nuevo(e, "INSUMO");
+    await nuevo(e, "INSUMO");
+    const apagado = await nuevo(e, "INSUMO", { activo: false });
+    const elaborado = await nuevo(e, "ELABORADO");
+    const ajeno = await nuevo(otra, "INSUMO");
+    const de = async (productoId: string) =>
+      ids(valorDe(await c.consultas.productosParaComprar(e.gerente, { productoId })).productos);
+    expect(await de(mio)).toEqual([mio]);
+    for (const id of [apagado, elaborado, ajeno]) expect(await de(id)).toEqual([]);
+  });
+
   it("trae la alícuota de la ficha de la reventa; sin alícuota cargada y en materia prima es null", async () => {
     const e = await c.escenario();
     const conteo = { unidadBase: "UNIDAD", dimension: "CONTEO" } as const;

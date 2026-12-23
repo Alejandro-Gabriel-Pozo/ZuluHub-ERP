@@ -21,5 +21,5 @@ export type TxDeConsultasDeCompras = Pick<TxDeStock, "autorizacion"> &
   Readonly<{
     presentacionesDeProducto: RepositorioDePresentaciones;
     /** Solo la lista del catálogo: «productos para comprar» busca con la MISMA regla de nombre que el catálogo (una regla, un lugar). */
-    productos: Pick<RepositorioDeProductos, "listar">;
+    productos: Pick<RepositorioDeProductos, "listar" | "obtener">;
   }>;
