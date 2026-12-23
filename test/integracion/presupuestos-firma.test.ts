@@ -173,8 +173,11 @@ describe.skipIf(base === null)("presupuestos: firmar y el PDF", () => {
       [presupuestoId],
     );
   const estado = async (presupuestoId: string) =>
-    (await dueno.query("select estado from presupuesto where id = $1", [presupuestoId])).rows[0]
-      ?.estado as string;
+    (
+      await dueno.query<{ estado: string }>("select estado from presupuesto where id = $1", [
+        presupuestoId,
+      ])
+    ).rows[0]?.estado;
 
   beforeAll(async () => {
     if (base === null) return;
@@ -382,8 +385,12 @@ describe.skipIf(base === null)("presupuestos: firmar y el PDF", () => {
 
   it("la base no deja enviar sin PDF, ni un PDF sin envío, ni cambiar o borrar una emisión", async () => {
     const p = await crear();
-    const persona = (await dueno.query("select creado_por from presupuesto where id = $1", [p.id]))
-      .rows[0]?.creado_por as string;
+    const persona = (
+      await dueno.query<{ creado_por: string }>(
+        "select creado_por from presupuesto where id = $1",
+        [p.id],
+      )
+    ).rows[0]?.creado_por as string;
     await expect(
       dueno.query(
         "update presupuesto set estado = 'ENVIADO', version = version + 1, enviado_por = $2, enviado_en = now() where id = $1",
