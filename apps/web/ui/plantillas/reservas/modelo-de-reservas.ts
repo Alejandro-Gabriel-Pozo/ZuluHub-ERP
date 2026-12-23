@@ -231,7 +231,6 @@ type FilaDeTipo = Readonly<{
   detalle: string;
   /** «Desde el 01/03/2027: 5 adultos · 3 menores · 5 plazas»; `null` sin cambio cargado. */
   proxima: string | null;
-  /** «Tipo de la empresa: Doble» o «Sin tipo de la empresa». */
   deEmpresa: string;
   /** «Editar tipo» con lo que tiene hoy; `null` sin la oferta. */
   editar: Readonly<{
@@ -239,7 +238,6 @@ type FilaDeTipo = Readonly<{
     titulo: string;
     nombre: string;
     encuadre: string;
-    /** El selector «Tipo de la empresa»; `null` si la empresa no tiene ninguno (la asignación no se toca). */
     tipoDeEmpresa: SelectorDeTipoDeEmpresa | null;
   }> | null;
   /** «Cambiar la capacidad · Familiar», con la capacidad de hoy; `null` sin la oferta. */
@@ -324,7 +322,6 @@ export type ListaDeTiposArmada = Readonly<{
   minimoDeCapacidad: string;
   filas: readonly FilaDeTipo[];
   textos: TextosDeLasVentanas;
-  /** La sección «Tipos de la empresa». */
   deEmpresa: SeccionDeTiposDeEmpresa;
 }>;
 

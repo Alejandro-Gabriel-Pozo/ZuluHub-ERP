@@ -37,6 +37,7 @@ import { DATOS_DE_PRODUCTOS_FOTO } from "./registro-de-productos-foto";
 import { DATOS_DE_RECETAS } from "./registro-de-recetas";
 import { DATOS_DE_PRESUPUESTOS } from "./registro-de-presupuestos";
 import { DATOS_DE_RESERVAS } from "./registro-de-reservas";
+import { DATOS_DE_TIPOS_DE_EMPRESA } from "./registro-de-tipos-de-empresa";
 import { DATOS_DE_SALON } from "./registro-de-salon";
 import { DATOS_DE_STOCK_CONTEO } from "./registro-de-stock-conteo";
 import { DATOS_DE_STOCK_LOTES } from "./registro-de-stock-lotes";
@@ -116,6 +117,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   recetas: DATOS_DE_RECETAS,
   presupuestos: DATOS_DE_PRESUPUESTOS,
   reservas: DATOS_DE_RESERVAS,
+  "tipos-de-empresa": DATOS_DE_TIPOS_DE_EMPRESA,
   "cargar-reserva": DATOS_DE_CARGAR_RESERVA,
   salon: DATOS_DE_SALON,
   "stock-conteo": DATOS_DE_STOCK_CONTEO,
@@ -168,6 +170,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_RECETAS,
   ...DATOS_DE_PRESUPUESTOS,
   ...DATOS_DE_RESERVAS,
+  ...DATOS_DE_TIPOS_DE_EMPRESA,
   ...DATOS_DE_CARGAR_RESERVA,
   ...DATOS_DE_SALON,
   ...DATOS_DE_STOCK_CONTEO,
