@@ -1,10 +1,10 @@
 {
   "id": "DEC-COM-231",
   "fecha": "2026-12-23",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "COMERCIAL",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Si después de armar un pedido de pago hay un pago sobre una de sus facturas, el correo no sale, aunque todavía se deba lo pedido. Quien quiera, lo anula y vuelve a pedir",
-  "que_cambia": "SUPUESTO. Ante la duda no se manda. Si se corrige: el correo sale mientras se siga debiendo lo pedido, aunque haya un pago posterior",
-  "donde": "Decidido por el orquestador. src/modulos/compras/casos-de-uso/descarte-del-envio-del-pedido.ts"
+  "que_cambia": "Condición del dueño: «la pantalla avisa que el correo no salió y por qué. Un pago anulado no cuenta. Si el pago fue parcial, se puede pedir el saldo.»",
+  "donde": "Dueño 23/12/2026, hoja (vía Padre), punto 9: «A. 1 A, 2 A, 3 sí, 4 A, 5 B, 6 sí a los tres, 7 sí, 8 sí, 9 sí, 10 sí, 11 sí, 12 A, 13 A, 14 sí, 15 sí, 16 A, 17 sí, 18 A, 19 no.» Decidido por el orquestador. src/modulos/compras/casos-de-uso/descarte-del-envio-del-pedido.ts"
 }

@@ -1,10 +1,10 @@
 {
   "id": "DEC-VEN-126",
   "fecha": "2026-12-23",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "Plantilla del documento: una por empresa, con un firmante. La configura solo el gerente (piso SOLO_GERENTE), porque imprime el CBU al que se paga.",
-  "que_cambia": "Sumar al administrador: quitar el piso (migración) y la matriz. Una plantilla por hostería cambia la tabla. Textos de la pantalla: aceptados por delegación.",
-  "donde": "Padre 23/12/2026 (plan de P4a; SUPUESTO a la hoja del dueño); dueño sobre los campos: «que este bien en todos lados y 1 solo lugar mande»; migraciones/0223_plantilla_de_presupuesto.sql"
+  "estado": "CORREGIDA",
+  "decision": "Plantilla del documento: una por empresa, con un firmante; configurarla se puede delegar, pero cambiar el CBU o el alias es solo del gerente.",
+  "que_cambia": "Condición del dueño: «cambiar el CBU o el alias es solo del gerente, no se delega, y registra quién, cuándo, valor anterior y nuevo. Los PDF ya emitidos no cambian.» Hoy el piso es de toda la plantilla.",
+  "donde": "Dueño 23/12/2026, hoja (vía Padre), punto 5: «A. 1 A, 2 A, 3 sí, 4 A, 5 B, 6 sí a los tres, 7 sí, 8 sí, 9 sí, 10 sí, 11 sí, 12 A, 13 A, 14 sí, 15 sí, 16 A, 17 sí, 18 A, 19 no.» dueño sobre los campos: «que este bien en todos lados y 1 solo lugar mande»; migraciones/0223_plantilla_de_presupuesto.sql"
 }
