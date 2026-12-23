@@ -428,7 +428,7 @@ describe.skipIf(base === null)("presupuestos: casos de uso y consultas", () => {
       [p.id],
     );
     expect(fila.rows[0]).toEqual({ aceptado_vencido: true, quien: true, cuando: true });
-    const constancia = await dueno.query(
+    const constancia = await dueno.query<{ v: string }>(
       "select despues->>'aceptadoVencido' as v from auditoria_empresa where entidad_id = $1 and accion = 'PRESUPUESTO_ACEPTADO'",
       [p.id],
     );

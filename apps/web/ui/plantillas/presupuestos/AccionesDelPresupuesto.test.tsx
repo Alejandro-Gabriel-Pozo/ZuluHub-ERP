@@ -26,7 +26,7 @@ describe("aceptar un presupuesto", () => {
   it("vigente: envía al primer toque, sin preguntar", async () => {
     const aceptar = vi.fn(sinResponder);
     await render(acciones(false, aceptar));
-    await tocar(page.getByRole("button", { name: "Registrar respuesta: aceptado" }));
+    tocar(page.getByRole("button", { name: "Registrar respuesta: aceptado" }));
     await expect.poll(() => aceptar.mock.calls.length).toBe(1);
     await expect.element(page.getByText(PREGUNTA)).not.toBeInTheDocument();
   });
@@ -34,14 +34,14 @@ describe("aceptar un presupuesto", () => {
   it("vencido: el primer toque solo pregunta, cancelar no envía y confirmar envía", async () => {
     const aceptar = vi.fn(sinResponder);
     await render(acciones(true, aceptar));
-    await tocar(page.getByRole("button", { name: "Registrar respuesta: aceptado" }));
+    tocar(page.getByRole("button", { name: "Registrar respuesta: aceptado" }));
     await expect.element(page.getByText(PREGUNTA)).toBeVisible();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
-    await tocar(page.getByRole("button", { name: "Cancelar" }));
+    tocar(page.getByRole("button", { name: "Cancelar" }));
     await expect.element(page.getByText(PREGUNTA)).not.toBeInTheDocument();
     expect(aceptar).not.toHaveBeenCalled();
-    await tocar(page.getByRole("button", { name: "Registrar respuesta: aceptado" }));
-    await tocar(page.getByRole("button", { name: "Registrar respuesta: aceptado" }));
+    tocar(page.getByRole("button", { name: "Registrar respuesta: aceptado" }));
+    tocar(page.getByRole("button", { name: "Registrar respuesta: aceptado" }));
     await expect.poll(() => aceptar.mock.calls.length).toBe(1);
   });
 });
