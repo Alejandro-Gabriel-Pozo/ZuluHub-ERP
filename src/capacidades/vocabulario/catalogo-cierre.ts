@@ -81,6 +81,17 @@ export const TEXTOS_DE_CIERRE = {
     ],
     fuente: { decision: "DEC-CAJ-117" },
   },
+  "cierre.salidas.total": {
+    porDefecto: "Total de salidas",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cierre/modelo-del-cierre.ts",
+        nombre: "armarElModeloDelCierre",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-135" },
+  },
   "cierre.diferencia_de_jornada.posterior": {
     porDefecto: "Corrección posterior",
     usos: [

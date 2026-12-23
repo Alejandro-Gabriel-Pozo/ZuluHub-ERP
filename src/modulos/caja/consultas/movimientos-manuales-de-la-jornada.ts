@@ -3,6 +3,7 @@ import { importeAJson, type ImporteJson } from "../../../primitivas/dinero/impor
 import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { ClaseDeMovimiento } from "../estados";
+import { nombreDelMovimiento, type NombreDeMovimiento } from "../nombre-del-movimiento";
 import type { MedioYCuentaConNombre } from "../persistencia/base-de-la-jornada";
 import { exigirPermisoDeConsulta } from "./comun";
 import type { DependenciasDeConsultasDeCaja } from "./contrato";
@@ -23,6 +24,10 @@ export type MovimientoManualVisto = MedioYCuentaConNombre &
     id: string;
     sesionId: string;
     clase: ClaseDeMovimiento;
+    /** Cómo se llama en una lista (la misma regla que la de la sesión). */
+    nombre: NombreDeMovimiento;
+    rubroId: string | null;
+    anulado: boolean;
     /** Con signo: entra > 0, sale < 0. */
     importe: ImporteJson;
     motivo: string | null;
@@ -36,6 +41,8 @@ export type MovimientoManualVisto = MedioYCuentaConNombre &
 
 export type MovimientosManualesDeLaJornada = Readonly<{
   movimientos: readonly MovimientoManualVisto[];
+  /** Σ de los egresos no anulados de TODA la jornada (sale < 0), aunque `hayMas`. */
+  totalDeEgresos: ImporteJson;
   hayMas: boolean;
 }>;
 
@@ -72,9 +79,29 @@ export function armarMovimientosManualesDeLaJornada({
           jornada.valor.fecha,
           MAXIMO_DE_MOVIMIENTOS_MANUALES_POR_PEDIDO + 1,
         );
+        const totalDeEgresos = await tx.laJornada.totalDeEgresos(
+          contexto.empresaId,
+          jornada.valor.sucursal,
+          jornada.valor.fecha,
+        );
         return ok({
+          totalDeEgresos: importeAJson(totalDeEgresos),
           movimientos: filas.slice(0, MAXIMO_DE_MOVIMIENTOS_MANUALES_POR_PEDIDO).map((m) => ({
-            ...m,
+            id: m.id,
+            sesionId: m.sesionId,
+            clase: m.clase,
+            nombre: nombreDelMovimiento(m.clase, m.origen),
+            medioDePagoId: m.medioDePagoId,
+            medioTipo: m.medioTipo,
+            medioNombre: m.medioNombre,
+            cuentaDeCobroId: m.cuentaDeCobroId,
+            cuentaNombre: m.cuentaNombre,
+            motivo: m.motivo,
+            anulaA: m.anulaA,
+            corrigeJornada: m.corrigeJornada,
+            registradoPor: m.registradoPor,
+            rubroId: m.rubroId,
+            anulado: m.anulado,
             importe: importeAJson(m.importe),
             registradoEn: m.registradoEn.toISOString(),
           })),
