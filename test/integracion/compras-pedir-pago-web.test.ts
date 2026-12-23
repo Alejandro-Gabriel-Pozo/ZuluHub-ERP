@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { crearLibroDeProveedores } from "../../src/composicion/libro-de-proveedores";
 import { crearCorreoFalso } from "../../src/adaptadores/correo/correo-falso";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
@@ -116,6 +117,7 @@ describe.skipIf(base === null)("pedir el pago: composición web", () => {
     );
     const correo = crearCorreoFalso();
     const manejador = crearManejadorDeEnviarPedidoDePago({
+      libroDeProveedores: crearLibroDeProveedores(),
       transacciones: c.entorno,
       correo,
       almacen: c.almacen,
