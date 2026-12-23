@@ -18,7 +18,14 @@ export type AccionDeAnularPedido = (
 export type PropsDeHojaDeAnularPedido = Readonly<{
   /** `anularPedidoAccion` con la factura y el pedido ya ligados (`.bind`): los ids no viajan en el formulario. */
   accion: AccionDeAnularPedido;
-  textos: Readonly<{ anular: string; motivo: string; cancelar: string; cerrar: string }>;
+  textos: Readonly<{
+    anular: string;
+    /** El nombre entero del botón, donde hay más de un «Anular» a la vista (el historial de la factura). Sin él dice «Anular». */
+    abrir?: string;
+    motivo: string;
+    cancelar: string;
+    cerrar: string;
+  }>;
 }>;
 
 /**
@@ -29,7 +36,7 @@ export function HojaDeAnularPedido({ accion, textos }: PropsDeHojaDeAnularPedido
     <HojaDeAccionConMotivo
       accion={accion}
       inicial={{ estado: "INICIAL" }}
-      botonDeAbrir={textos.anular}
+      botonDeAbrir={textos.abrir ?? textos.anular}
       botonDeConfirmar={textos.anular}
       titulo={textos.anular}
       textos={{ cancelar: textos.cancelar, cerrar: textos.cerrar }}
