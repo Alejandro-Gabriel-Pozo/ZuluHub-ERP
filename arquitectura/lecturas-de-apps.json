@@ -83,6 +83,10 @@
     "apps/web/app/s/app/(operacion)/facturacion/comprobantes/por-cliente/page.tsx",
     "apps/web/ui/plantillas/facturacion/modelo-de-comprobantes-de-un-cliente.ts"
   ],
+  "test/web/ficha-de-configuracion-de-caja.test.ts": [
+    "apps/web/app/**",
+    "apps/web/ui/plantillas/caja/*"
+  ],
   "test/web/ficha-de-configuracion-fiscal.test.ts": [
     "apps/web/app/**",
     "apps/web/ui/plantillas/configuracion-fiscal/*"
