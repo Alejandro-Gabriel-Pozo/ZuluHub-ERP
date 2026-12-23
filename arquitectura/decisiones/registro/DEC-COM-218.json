@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "Todo reparto de un importe (gastos, anticipos, ajustes, retenciones, reintegros) va al mayor resto; si empatan, al de mayor importe; si siguen, orden fijo. Excepción: noches, DEC-RES-059.",
-  "que_cambia": "No cambia cómo se calcula un impuesto o retención. Anular entero devuelve lo original sin repartir; devolver en parte usa la regla sin pasar lo que le queda a cada parte. Rige para lo nuevo. Reemplaza DEC-COM-030 y, donde se superpone, COM-024 y 0835. Sin construir.",
+  "que_cambia": "Impuestos y retenciones se calculan igual. Anular devuelve lo original; devolver en parte no pasa lo que queda. Rige para lo nuevo. Reemplaza COM-030 y en parte COM-024 y 0835. En el libro por sucursal ya está: «mayor importe» es el pendiente de cada una (misma regla que la parte mayor).",
   "donde": "Dueño 22/12/2026 (vía Padre): «La regla alcanza a todo reparto de un importe: gastos, anticipos, ajustes, retenciones y reintegros.» y «Rige para lo nuevo. Lo ya guardado no se recalcula.» Fiscal, ticket y combos: DEC-COM-219."
 }
