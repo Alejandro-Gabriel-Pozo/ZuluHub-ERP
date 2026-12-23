@@ -93,6 +93,8 @@ describe.skipIf(base === null)("recorrido de la navegación de productos", () =>
     await precio.fill("9800");
     await pagina.getByRole("button", { name: "Guardar", exact: true }).click();
     await pagina.getByText("Guardado", { exact: true }).waitFor();
+    // El aviso se pinta antes de que su efecto saque la marca de la dirección: recargar en el medio la volvería a mostrar.
+    await pagina.waitForURL(new RegExp(`/catalogo/productos/${productoId}/precios$`));
     await pagina.reload();
     await precio.waitFor();
     expect(await pagina.getByText("Guardado", { exact: true }).count()).toBe(0);

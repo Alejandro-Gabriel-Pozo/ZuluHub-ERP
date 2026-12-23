@@ -12,6 +12,14 @@ export type PropsDeCamposDeAltaRapida = Readonly<{
   valores: ValoresDeAltaRapida;
   alCambiar: (cambio: Partial<ValoresDeAltaRapida>) => void;
   deshabilitado?: boolean;
+  /** La alícuota de IVA, opcional y sin valor por defecto (DEC-COM-210); solo el alta desde la compra la ofrece. */
+  alicuota?: Readonly<{
+    etiqueta: string;
+    sinElegir: string;
+    opciones: OpcionesDeAltaRapida["unidades"];
+    valor: string;
+    alCambiar: (valor: string) => void;
+  }>;
 }>;
 
 /**
@@ -24,6 +32,7 @@ export function CamposDeAltaRapida({
   valores,
   alCambiar,
   deshabilitado = false,
+  alicuota,
 }: PropsDeCamposDeAltaRapida) {
   return (
     <>
@@ -57,6 +66,17 @@ export function CamposDeAltaRapida({
         opciones={opciones.unidades}
         deshabilitado={deshabilitado}
       />
+      {alicuota === undefined ? null : (
+        <Selector
+          dato="alicuota-de-iva-de-producto"
+          etiqueta={alicuota.etiqueta}
+          valor={alicuota.valor}
+          alCambiar={alicuota.alCambiar}
+          opciones={alicuota.opciones}
+          textoDeElegir={alicuota.sinElegir}
+          deshabilitado={deshabilitado}
+        />
+      )}
     </>
   );
 }

@@ -401,41 +401,8 @@
     "vence": "2027-01-04"
   },
   {
-    "id": "campos-sin-dato--plataforma",
-    "archivos": [
-      "apps/plataforma/pantallas/alta-segundo-factor.cliente.tsx",
-      "apps/plataforma/pantallas/ventana-de-codigo.cliente.tsx",
-      "apps/plataforma/pantallas/verificar-codigo.cliente.tsx"
-    ],
-    "descripcion": "Campos de entrada de la consola de plataforma con dato=\"pendiente\" (pantallas y tests): todavía no pasan por el registro de datos (src/capacidades/datos/registro.ts). Se saldan por módulo ligando cada campo a su dato; la cuenta por archivo solo baja.",
-    "tipo": "backlog",
-    "responsable": "agente (a pedido del dueño)",
-    "creada": "2026-11-05",
-    "verificacion": {
-      "contiene": "dato=\"pendiente\""
-    },
-    "motivo": "Introducir el registro de datos (regla 5, C1) sin reescribir de una vez todas las pantallas existentes: lo nuevo falla desde este PR y lo existente se salda con vencimiento. La cuenta por archivo (que solo baja) está en arquitectura/deuda/campos-sin-dato.json.",
-    "aprobadoPor": "orquestador (decisión del dueño 2026-11-05)",
-    "vence": "2027-01-04"
-  },
-  {
-    "id": "campos-sin-dato--plataforma-input",
-    "archivos": ["apps/plataforma/pantallas/alta-segundo-factor.cliente.tsx"],
-    "descripcion": "Controles crudos <input> de la consola de plataforma fuera de un componente de campo (pantallas y tests): todavía no pasan por el registro de datos. Se saldan por módulo; la cuenta por archivo solo baja.",
-    "tipo": "backlog",
-    "responsable": "agente (a pedido del dueño)",
-    "creada": "2026-11-05",
-    "verificacion": {
-      "contiene": "<input"
-    },
-    "motivo": "Introducir el registro de datos (regla 5, C1) sin reescribir de una vez todas las pantallas existentes: lo nuevo falla desde este PR y lo existente se salda con vencimiento. La cuenta por archivo (que solo baja) está en arquitectura/deuda/campos-sin-dato.json.",
-    "aprobadoPor": "orquestador (decisión del dueño 2026-11-05)",
-    "vence": "2027-01-04"
-  },
-  {
     "id": "validacion-de-datos--prohibidos-y-duplicados",
     "archivos": [
-      "apps/plataforma/logica/entrada-de-submarca.ts",
       "apps/web/ui/plantillas/facturacion/impresion/ayudas-de-impresion.tsx",
       "migraciones/0005_administracion.sql",
       "migraciones/0006_fiscal.sql",
@@ -443,17 +410,12 @@
       "migraciones/0009_facturacion.sql",
       "migraciones/0019_contacto_de_la_sucursal.sql",
       "migraciones/0022_nombre_de_la_sucursal_en_el_comprobante.sql",
-      "src/capacidades/activos/direccion-externa.ts",
-      "src/capacidades/experiencia/vidriera/descripcion.ts",
       "src/capacidades/planes/version-de-plan.ts",
       "src/capacidades/vocabulario/texto-visible.ts",
-      "src/composicion/entradas-de-facturacion.ts",
       "src/modulos/empresas/dominio/sucursal.ts",
-      "src/modulos/fiscal/casos-de-uso/resincronizar-y-ambiente.ts",
       "src/modulos/fiscal/dominio/certificado-pedido.ts",
       "src/modulos/fiscal/dominio/datos-fiscales.ts",
       "src/plataforma/captacion/dominio/formulario.ts",
-      "src/plataforma/dominio/soporte/consulta.ts",
       "src/primitivas/contacto/una-linea.ts",
       "src/primitivas/contacto/web.ts",
       "src/primitivas/domicilio/domicilio.ts"

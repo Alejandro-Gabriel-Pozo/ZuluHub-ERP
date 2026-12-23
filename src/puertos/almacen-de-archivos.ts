@@ -33,7 +33,21 @@ export type ResultadoDeLectura =
   | Readonly<{ tipo: "DEMASIADO_GRANDE"; tamanoEnBytes: number }>
   | Readonly<{ tipo: "FALLO"; definitivo: boolean; motivo: string }>;
 
+export type ResultadoDeGuardado =
+  /** `yaEstaba`: la clave ya tenía estos mismos bytes (un reintento); no se escribió nada. */
+  | Readonly<{ tipo: "GUARDADO"; yaEstaba: boolean }>
+  /** La clave está ocupada por otro contenido: no se toca lo guardado. */
+  | Readonly<{ tipo: "OTRO_CONTENIDO" }>
+  | Readonly<{ tipo: "FALLO"; definitivo: boolean; motivo: string }>;
+
 export interface AlmacenDeArchivos {
+  /**
+   * Guarda bytes que arma el SERVIDOR (un PDF emitido). Solo escribe si la clave no existe: nunca pisa. Repetirlo con los mismos bytes no
+   * cambia nada. Solo tipos de `TIPOS_DE_CONTENIDO_PERMITIDOS` y hasta `TAMANO_MAXIMO_DE_ARCHIVO_EN_BYTES`.
+   */
+  guardar(
+    pedido: Readonly<{ clave: string; bytes: Uint8Array; tipoDeContenido: string }>,
+  ): Promise<ResultadoDeGuardado>;
   /** Lee el objeto entero (hasta `maximoEnBytes`): lo usa el trabajo que arma un mail con adjuntos. Solo después de chequear permisos en el servidor. */
   leer(pedido: Readonly<{ clave: string; maximoEnBytes: number }>): Promise<ResultadoDeLectura>;
   /** `PUT` firmado a la clave pendiente: fija el tipo de contenido y, si el proveedor lo respeta, el tamaño. Pura. */
@@ -67,3 +81,17 @@ export const TIPOS_DE_CONTENIDO_PERMITIDOS = [
 ] as const;
 /** Largo máximo del nombre original de un archivo adjunto (y de su copia en la base). Una sola fuente. */
 export const LARGO_MAXIMO_DEL_NOMBRE_DE_ARCHIVO = 140;
+
+/** Lo que `guardar` rechaza antes de hablar con el almacén, igual en todas sus implementaciones; `null` si se puede guardar. */
+export function rechazoDeGuardado(
+  pedido: Readonly<{ bytes: Uint8Array; tipoDeContenido: string }>,
+): Extract<ResultadoDeGuardado, { tipo: "FALLO" }> | null {
+  const { bytes, tipoDeContenido } = pedido;
+  if (!TIPOS_DE_CONTENIDO_PERMITIDOS.some((t) => t === tipoDeContenido)) {
+    return { tipo: "FALLO", definitivo: true, motivo: "tipo de contenido no admitido" };
+  }
+  if (bytes.length === 0 || bytes.length > TAMANO_MAXIMO_DE_ARCHIVO_EN_BYTES) {
+    return { tipo: "FALLO", definitivo: true, motivo: "tamaño de archivo no admitido" };
+  }
+  return null;
+}

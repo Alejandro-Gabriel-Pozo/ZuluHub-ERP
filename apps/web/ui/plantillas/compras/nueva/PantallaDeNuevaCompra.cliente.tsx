@@ -1,21 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { BuscadorEnLista } from "../../../componentes/BuscadorEnLista";
 import { Campo } from "../../../componentes/Campo";
 import { Selector } from "../../../componentes/Selector";
 import { rutaDeLaCompra, rutaDeLaRecepcion } from "../rutas-de-compras";
+import { AltaDeProductoEnLaCompra } from "./AltaDeProductoEnLaCompra.cliente";
 import { AvisoDeEnvioIncierto } from "./AvisoDeEnvioIncierto.cliente";
 import { BloqueDeFactura } from "./BloqueDeFactura.cliente";
 import { DondeSeCorrige } from "./DondeSeCorrige";
-import { HojaDeNuevoProveedor, type AgregarProveedor } from "./HojaDeNuevoProveedor.cliente";
+import { HojaDeNuevoProveedor } from "./HojaDeNuevoProveedor.cliente";
 import {
   armarElPedido,
   armarElPedidoDeRecepcion,
-  type CompraCotizada,
-  type ContraLaOrden,
   conRenglon,
   idSiguiente,
   opcionesDeLosProductos,
@@ -23,8 +21,6 @@ import {
   renglonesParaCotizar,
   resumenDeRenglon,
   totalDelPie,
-  type ProductosParaElegir,
-  type ProveedorParaElegir,
   type RenglonEscrito,
 } from "./modelo-de-nueva-compra";
 import {
@@ -32,48 +28,19 @@ import {
   facturaParaCotizar,
   facturaParaElServidor,
   sinLinea,
-  type FacturaCotizada,
 } from "./modelo-de-factura";
+import type { PropsDePantallaDeNuevaCompra } from "./props-de-nueva-compra";
 import { irAPorDefecto, sinCotizarFactura } from "./apoyo-de-nueva-compra";
 import { TarjetaDeRenglon } from "./TarjetaDeRenglon.cliente";
-import { anuncioDeResultados, type TextosDeNuevaCompra } from "./textos-de-nueva-compra";
+import { anuncioDeBusqueda } from "./textos-de-nueva-compra";
 import { esPedidoDelMotivo } from "../modelo-del-motivo-de-la-diferencia";
-import { useEnvioDeLaCompra, type RegistrarLaCompra } from "./useEnvioDeLaCompra.cliente";
+import { useEnvioDeLaCompra } from "./useEnvioDeLaCompra.cliente";
+import { useBusquedaEnLista } from "./useBusquedaEnLista";
 import { useLecturaDemorada } from "./useLecturaDemorada";
 import { useRemitoEscrito } from "./useRemitoEscrito";
 import estilos from "./NuevaCompra.module.css";
 
-export type PropsDePantallaDeNuevaCompra = Readonly<{
-  textos: TextosDeNuevaCompra;
-  /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
-  hoy: string;
-  /** Las acciones del servidor (la página pasa las de `acciones-de-comprar.ts`). */
-  buscarProductos: (texto: string) => Promise<Respuesta<ProductosParaElegir>>;
-  buscarProveedores: (texto: string) => Promise<Respuesta<readonly ProveedorParaElegir[]>>;
-  cotizar: (renglones: unknown) => Promise<Respuesta<CompraCotizada>>;
-  /** Las cuentas de la factura que hace el servidor con lo escrito (solo «Con factura»). */
-  cotizarFactura?: (factura: unknown) => Promise<Respuesta<FacturaCotizada>>;
-  registrar: RegistrarLaCompra;
-  agregarProveedor: AgregarProveedor;
-  /** La empresa compra «Con factura»: lo dice el servidor (`nivelParaComprar`); la pantalla dibuja el bloque de la factura y no guarda sin ella. */
-  conFactura?: boolean;
-  /** La persona puede dar de alta un proveedor (`partes.crear`): sin permiso no hay botón. Lo lee el servidor; el alta vuelve a pedir el permiso. */
-  puedeAgregarProveedor: boolean;
-  puedeIrADatosFiscales?: boolean;
-  /** Los depósitos de uso normal y activos de la sucursal, SOLO si hay más de uno (con uno, el servidor lo toma). */
-  depositos: readonly Readonly<{ id: string; nombre: string }>[];
-  /**
-   * «Recibir» (Compras 4, recepción separada; maqueta `compra-recibir.html`): el mismo formulario SIN precio, sin factura, sin cotización y sin depósito (se elige al confirmar), con el botón «Recibir»,
-   * que al terminar abre el detalle de la recepción. Por defecto es «Nueva compra».
-   */
-  modo?: "COMPRA" | "RECEPCION";
-  /** «Recibir contra una orden» (N4, con `modo="RECEPCION"`): proveedor fijo y renglones con lo que falta recibir; lo recibido de más o de menos lo decide el servidor. */
-  contraOrden?: ContraLaOrden;
-  /** Adónde va al terminar. Por defecto, una navegación completa a la ficha de la compra. */
-  irA?: (ruta: string) => void;
-  esperaEntreVerificacionesMs?: number | undefined;
-  esperaDeLaLecturaMs?: number | undefined;
-}>;
+export type { PropsDePantallaDeNuevaCompra };
 
 /**
  * «Nueva compra» (maqueta `compra.html`, estado `nueva`; Compras PR 6b): se elige el proveedor (o se agrega sin salir), se agregan los productos (cada uno con su cantidad y su precio) y se guarda con
@@ -92,6 +59,8 @@ export function PantallaDeNuevaCompra({
   agregarProveedor,
   conFactura: conFacturaPedida = false,
   puedeAgregarProveedor,
+  altaDeProducto,
+  crearProducto,
   depositos,
   modo = "COMPRA",
   contraOrden,
@@ -118,16 +87,9 @@ export function PantallaDeNuevaCompra({
     esperaEntreVerificacionesMs,
   });
 
-  const proveedores = useLecturaDemorada(
-    proveedor === null && consultaDeProveedor.trim() !== "" ? consultaDeProveedor : null,
-    buscarProveedores,
-    esperaDeLaLecturaMs,
-  );
-  const productos = useLecturaDemorada(
-    consultaDeProducto.trim() !== "" ? consultaDeProducto : null,
-    buscarProductos,
-    esperaDeLaLecturaMs,
-  );
+  const busqueda = proveedor === null ? consultaDeProveedor : null;
+  const proveedores = useBusquedaEnLista(busqueda, buscarProveedores, esperaDeLaLecturaMs);
+  const productos = useBusquedaEnLista(consultaDeProducto, buscarProductos, esperaDeLaLecturaMs);
   const paraCotizar = renglonesParaCotizar(renglones);
   const cotizacion = useLecturaDemorada(
     recepcion || paraCotizar.length === 0 ? null : paraCotizar,
@@ -153,7 +115,10 @@ export function PantallaDeNuevaCompra({
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
-  const elError = estado.tipo === "rechazado" ? estado.rechazo : cotizacion.error;
+  const elError =
+    estado.tipo === "rechazado"
+      ? estado.rechazo
+      : (cotizacion.error ?? productos.error ?? proveedores.error);
   // Mientras se envía, hay un resultado incierto o ya se hizo, nada se edita: lo que se ve es lo que salió.
   const editable = !envio.enCurso && !incierto && !hecho;
 
@@ -168,7 +133,7 @@ export function PantallaDeNuevaCompra({
     envio.reiniciar();
   };
 
-  const opcionesDeProveedor = (proveedores.dato ?? []).map((p) => ({
+  const opcionesDeProveedor = (proveedores.dato?.proveedores ?? []).map((p) => ({
     valor: p.id,
     etiqueta: p.nombre,
   }));
@@ -212,6 +177,16 @@ export function PantallaDeNuevaCompra({
     editado();
   };
 
+  const agregarElCreado = (creado: Parameters<typeof renglonNuevo>[1]) => {
+    setRenglones((antes) =>
+      antes.some((r) => r.productoId === creado.productoId)
+        ? antes
+        : [...antes, renglonNuevo(idSiguiente(antes), creado, !recepcion)],
+    );
+    setConsultaDeProducto("");
+    editado();
+  };
+
   return (
     <div className={estilos["pantalla"]}>
       <div className={estilos["proveedor"]}>
@@ -225,13 +200,19 @@ export function PantallaDeNuevaCompra({
           }}
           valor={proveedor?.id ?? ""}
           alElegir={(id) => {
-            const elegido = (proveedores.dato ?? []).find((p) => p.id === id) ?? null;
+            const elegido = (proveedores.dato?.proveedores ?? []).find((p) => p.id === id) ?? null;
             setProveedor(elegido);
             if (elegido !== null) setConsultaDeProveedor(elegido.nombre);
             editado();
           }}
           opciones={opcionesDeProveedor}
-          anuncio={anuncioDeResultados(opcionesDeProveedor.length, textos.sinResultados)}
+          anuncio={anuncioDeBusqueda(
+            proveedores,
+            consultaDeProveedor,
+            opcionesDeProveedor.length,
+            textos,
+          )}
+          alAbrirSinTexto={proveedores.alAbrirSinTexto}
           deshabilitado={!editable || contraOrden !== undefined}
         />
         {puedeAgregarProveedor && contraOrden === undefined ? (
@@ -278,9 +259,25 @@ export function PantallaDeNuevaCompra({
         valor=""
         alElegir={agregarElProducto}
         opciones={opcionesDeProducto}
-        anuncio={anuncioDeResultados(opcionesDeProducto.length, textos.sinResultados)}
+        anuncio={anuncioDeBusqueda(
+          productos,
+          consultaDeProducto,
+          opcionesDeProducto.length,
+          textos,
+        )}
+        alAbrirSinTexto={productos.alAbrirSinTexto}
         deshabilitado={!editable}
       />
+      {altaDeProducto && crearProducto && !recepcion ? (
+        <AltaDeProductoEnLaCompra
+          alta={altaDeProducto}
+          textos={textos}
+          nombreInicial={consultaDeProducto.trim()}
+          deshabilitado={!editable}
+          crear={crearProducto}
+          alCrear={agregarElCreado}
+        />
+      ) : null}
 
       <fieldset className={estilos["remito"]} disabled={!editable}>
         <legend>{textos.remitoDelProveedor}</legend>

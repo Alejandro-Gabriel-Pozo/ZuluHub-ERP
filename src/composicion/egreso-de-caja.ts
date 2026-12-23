@@ -41,7 +41,8 @@ function codigoDeEgreso(error: ErrorAlEgresar): CodigoDeEgresoDeCaja {
 }
 
 function codigoDeAnulacion(error: ErrorAlAnularEgreso): CodigoDeEgresoDeCaja {
-  return error === "SIN_PERMISO" ? "SIN_PERMISO" : "EGRESO_DE_CAJA_NO_ANULABLE";
+  if (error === "SIN_PERMISO") return "SIN_PERMISO";
+  return error === "SESION_CERRADA" ? "CAJA_CERRADA_PARA_ANULAR" : "EGRESO_DE_CAJA_NO_ANULABLE";
 }
 
 export function crearEgresoDeCaja(): EgresoDeCaja {

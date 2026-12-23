@@ -68,6 +68,11 @@ const DEL_HISTORIAL: FuenteDeTexto = {
   donde: "Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174; DEC-COM-200 y DEC-COM-201",
 };
 
+const DE_LOS_BUSCADORES: FuenteDeTexto = {
+  decidio: "el dueño, hoja 4 del 22/12/2026, «3. A» y «4. A» (DEC-COM-217)",
+  donde:
+    "arquitectura/decisiones/registro/DEC-COM-217.json (hoja 4 del dueño; todavía no está en Pedernal-docs)",
+};
 const DEL_PEDIDO: FuenteDeTexto = {
   decidio:
     "el dueño delegó textos y pantallas en el orquestador (filas 173 y 174); solo con palabras ya aprobadas: anular desde el historial el pedido de pago cuyo correo no salió (DEC-COM-214)",
@@ -347,6 +352,10 @@ export const FICHA_DE_FACTURAS = {
     "compras.orden.anulada": {
       usos: ["estado de la factura anulada y marca de una conciliación anulada"],
       fuente: DE_LA_MAQUETA,
+    },
+    "compras.busqueda.escribi_para_ver_mas": {
+      usos: ["debajo de un buscador que quedó con más de 50"],
+      fuente: DE_LOS_BUSCADORES,
     },
     "catalogo.lista.sin_resultados": { usos: ["lista vacía"], fuente: DE_LA_MAQUETA },
     "fiscal.pantalla.listado_pagina_siguiente": {

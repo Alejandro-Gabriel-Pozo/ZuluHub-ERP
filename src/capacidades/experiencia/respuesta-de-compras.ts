@@ -38,6 +38,8 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_NIVEL_SIN_ORDEN_Y_RECEPCION: "compras.error.nivel_sin_orden_y_recepcion",
   COMPRAS_CAJA_CERRADA: "compras.error.caja_cerrada",
   COMPRAS_CAJA_EN_CIERRE: "compras.error.caja_en_cierre",
+  // Anular efectivo de una caja que ya cerró (DEC-COM-216): explica por qué y cómo se corrige.
+  COMPRAS_ANULAR_CON_CAJA_CERRADA: "compras.error.anular_con_caja_cerrada",
   COMPRAS_CAJA_NO_DISPONIBLE: "compras.error.caja_no_disponible",
   // Crédito fiscal por fecha (COM-03b, DEC-COM-136): la condición de IVA a la fecha del comprobante es distinta de la del período elegido y falta el motivo.
   COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO: "compras.error.motivo_de_condicion_requerido",

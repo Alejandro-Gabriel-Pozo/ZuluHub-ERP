@@ -172,7 +172,7 @@ export const DATOS_DE_PRODUCTOS = {
         "Alícuota de IVA de un producto nuevo que se vende, una materia prima o un insumo (DEC-COM-209), en el alta: una de las seis que ofrece el producto (obligatoria solo si se vende); es una decisión fiscal y no tiene valor por defecto.",
       ),
     ],
-    consumidores: [FICHA_DE_PRODUCTO, ALTA_DE_PRODUCTO],
+    consumidores: [FICHA_DE_PRODUCTO, ALTA_DE_PRODUCTO, ALTA_RAPIDA],
     ponerPor: ["productos.editar", "productos.crear"],
     requiere: REQUIERE_CATALOGO,
   },

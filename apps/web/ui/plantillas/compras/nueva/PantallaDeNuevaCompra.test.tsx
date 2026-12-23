@@ -79,9 +79,12 @@ function servidorFalso(
     buscarProveedores: (texto) =>
       Promise.resolve({
         ok: true,
-        dato: texto.toLowerCase().includes("frigo")
-          ? [{ id: ID_PROVEEDOR, nombre: "Frigorífico Norte", tieneCuit: true }]
-          : [],
+        dato: {
+          proveedores: texto.toLowerCase().includes("frigo")
+            ? [{ id: ID_PROVEEDOR, nombre: "Frigorífico Norte", tieneCuit: true }]
+            : [],
+          hayMas: false,
+        },
       }),
     cotizar: (renglones) => {
       cotizaciones.push(renglones);
@@ -481,9 +484,12 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
         buscarProveedores: (texto) =>
           Promise.resolve({
             ok: true,
-            dato: texto.toLowerCase().includes("frigo")
-              ? [{ id: ID_PROVEEDOR, nombre: "Frigorífico Norte", tieneCuit }]
-              : [],
+            dato: {
+              proveedores: texto.toLowerCase().includes("frigo")
+                ? [{ id: ID_PROVEEDOR, nombre: "Frigorífico Norte", tieneCuit }]
+                : [],
+              hayMas: false,
+            },
           }),
         cotizarFactura: (factura) => {
           cotizadas.push(factura as Record<string, unknown>);
@@ -864,6 +870,123 @@ describe("Nueva compra: presentaciones (T0b)", () => {
   });
 });
 
+describe("Nueva compra: los buscadores con el campo vacío", () => {
+  const productos = () => page.getByRole("combobox", { name: "Agregar producto" });
+  const proveedores = () => page.getByRole("combobox", { name: "Proveedor" });
+  const conBusqueda = (
+    buscarProductos: PropsDePantallaDeNuevaCompra["buscarProductos"],
+    extra: Partial<PropsDePantallaDeNuevaCompra> = {},
+  ) => pantalla(servidorFalso(), { buscarProductos, ...extra });
+  const conBife =
+    (hayMas = false): PropsDePantallaDeNuevaCompra["buscarProductos"] =>
+    () =>
+      Promise.resolve({ ok: true, dato: { productos: [BIFE], hayMas } });
+
+  it("tocar el campo de producto vacío abre la lista con los primeros, sin decir cuántos; al salir se cierra", async () => {
+    const pedidos: string[] = [];
+    await render(
+      conBusqueda((texto) => {
+        pedidos.push(texto);
+        return conBife()(texto);
+      }),
+    );
+    expect(pedidos).toEqual([]);
+    await userEvent.click(productos());
+    await expect.element(page.getByRole("option", { name: /Bife de chorizo/ })).toBeVisible();
+    expect(pedidos).toEqual([""]);
+    expect(page.getByText("1 resultado", { exact: true }).elements()).toHaveLength(0);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await userEvent.tab();
+    await expect.element(productos()).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("tocar una opción de la lista abierta vacía la agrega; tocar otra vez el campo la vuelve a abrir", async () => {
+    const LOMO = { ...BIFE, productoId: "1c1c1c1c-1111-4222-8333-444444444444", nombre: "Lomo" };
+    await render(
+      conBusqueda(() =>
+        Promise.resolve({ ok: true, dato: { productos: [BIFE, LOMO], hayMas: false } }),
+      ),
+    );
+    await userEvent.click(productos());
+    await userEvent.click(page.getByRole("option", { name: /Bife de chorizo/ }));
+    await expect.element(page.getByLabelText("Cantidad")).toBeVisible();
+    await userEvent.click(productos());
+    await expect.element(page.getByRole("option", { name: /Lomo/ })).toBeVisible();
+    expect(page.getByRole("option", { name: /Bife de chorizo/ }).elements()).toHaveLength(0);
+  });
+
+  it("si hay más que los que vinieron dice «Escribí para ver más», vacío y escribiendo", async () => {
+    await render(conBusqueda(conBife(true)));
+    await userEvent.click(productos());
+    await expect.element(page.getByText("Escribí para ver más")).toBeVisible();
+    await userEvent.type(productos(), "bi");
+    await expect.element(page.getByText("Escribí para ver más")).toBeVisible();
+  });
+
+  it("mientras no contestó no dice «Sin resultados»; con una respuesta vacía, sí", async () => {
+    let contestar: () => void = () => undefined;
+    await render(
+      conBusqueda(
+        () =>
+          new Promise((resolver) => {
+            contestar = () => {
+              resolver({ ok: true, dato: { productos: [], hayMas: false } });
+            };
+          }),
+      ),
+    );
+    await userEvent.type(productos(), "zz");
+    await new Promise((r) => setTimeout(r, 60));
+    expect(page.getByText("Sin resultados").elements()).toHaveLength(0);
+    contestar();
+    await expect.element(page.getByText("Sin resultados")).toBeVisible();
+  });
+
+  it("si el servidor responde error se ve el error y no «Sin resultados»", async () => {
+    await render(
+      conBusqueda(() =>
+        Promise.resolve({ ok: false, error: errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA") }),
+      ),
+    );
+    await userEvent.click(productos());
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+    expect(page.getByText("Sin resultados").elements()).toHaveLength(0);
+  });
+
+  it("con la red caída no dice «Sin resultados»", async () => {
+    let pedidos = 0;
+    await render(
+      conBusqueda(() => {
+        pedidos += 1;
+        return Promise.reject(new TypeError("Failed to fetch"));
+      }),
+    );
+    await userEvent.type(productos(), "bi");
+    await vi.waitFor(() => expect(pedidos).toBeGreaterThan(0));
+    await new Promise((r) => setTimeout(r, 30));
+    expect(page.getByText("Sin resultados").elements()).toHaveLength(0);
+  });
+
+  it("el de proveedor hace lo mismo: se abre vacío, avisa que hay más y muestra su error", async () => {
+    const NORTE = { id: ID_PROVEEDOR, nombre: "Frigorífico Norte", tieneCuit: true };
+    await render(
+      pantalla(servidorFalso(), {
+        buscarProveedores: (texto) =>
+          Promise.resolve(
+            texto === ""
+              ? { ok: true, dato: { proveedores: [NORTE], hayMas: true } }
+              : { ok: false, error: errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA") },
+          ),
+      }),
+    );
+    await userEvent.click(proveedores());
+    await expect.element(page.getByRole("option", { name: /Frigorífico Norte/ })).toBeVisible();
+    await expect.element(page.getByText("Escribí para ver más")).toBeVisible();
+    await userEvent.type(proveedores(), "x");
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+  });
+});
+
 describe("Nueva compra: quitar un renglón borra lo escrito de su línea de la factura", () => {
   const LOMO = {
     ...BIFE,
@@ -906,5 +1029,107 @@ describe("Nueva compra: el IVA de la línea arranca con el de la ficha del produ
     await expect.element(page.getByLabelText("IVA: Agua mineral")).toHaveValue("10.5");
     await userEvent.selectOptions(page.getByLabelText("IVA: Agua mineral"), "27");
     await expect.element(page.getByLabelText("IVA: Agua mineral")).toHaveValue("27");
+  });
+});
+
+describe("Nueva compra: «Nuevo producto» desde la compra", () => {
+  const alta = {
+    clases: ["MATERIA_PRIMA", "INSUMO", "REVENTA"],
+    alicuotas: ["21", "10.5"],
+  };
+  const CREADO = { ...BIFE, productoId: "1c1c1c1c-1111-4222-8333-444444444444", nombre: "Carbón" };
+  const creador = (
+    respuesta: Awaited<ReturnType<NonNullable<PropsDePantallaDeNuevaCompra["crearProducto"]>>> = {
+      ok: true,
+      dato: { producto: CREADO, sinControlar: false },
+    },
+  ) => {
+    const envios: Record<string, unknown>[] = [];
+    const crearProducto: NonNullable<PropsDePantallaDeNuevaCompra["crearProducto"]> = (datos) => {
+      envios.push(Object.fromEntries(datos.entries()));
+      return Promise.resolve(respuesta);
+    };
+    return { envios, crearProducto };
+  };
+  const abrir = async () => {
+    await userEvent.click(boton("Nuevo producto"));
+  };
+
+  it("sin permiso (el servidor no lo ofrece) y en «Recibir» no hay botón", async () => {
+    const { crearProducto } = creador();
+    const vista = await render(pantalla(servidorFalso(), { altaDeProducto: null, crearProducto }));
+    expect(boton("Nuevo producto").elements()).toHaveLength(0);
+    await vista.unmount();
+    await render(
+      pantalla(servidorFalso(), { altaDeProducto: alta, crearProducto, modo: "RECEPCION" }),
+    );
+    expect(boton("Nuevo producto").elements()).toHaveLength(0);
+  });
+
+  it("parte de lo buscado, sin alícuota elegida; el producto del servidor queda como renglón sin recargar", async () => {
+    const { envios, crearProducto } = creador();
+    await render(pantalla(servidorFalso(), { altaDeProducto: alta, crearProducto }));
+    await userEvent.type(page.getByRole("combobox", { name: "Agregar producto" }), "Carbon");
+    await abrir();
+    await expect.element(page.getByRole("textbox", { name: "Nombre" })).toHaveValue("Carbon");
+    await expect.element(page.getByLabelText("Alícuota de IVA")).toHaveValue("");
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await userEvent.click(boton("Guardar"));
+    await expect.element(page.getByText("Carbón")).toBeVisible();
+    expect(envios).toHaveLength(1);
+    expect(envios[0]).toMatchObject({
+      claseDeUso: "MATERIA_PRIMA",
+      nombre: "Carbon",
+      alicuota: "",
+    });
+    expect(envios[0]?.["claveDeCreacion"]).toMatch(UUID);
+    expect(page.getByLabelText("Cantidad").elements()).toHaveLength(1);
+    expect(boton("Guardar").elements()).toHaveLength(0);
+  });
+
+  it("doble toque en «Guardar»: un solo envío", async () => {
+    const envios: FormData[] = [];
+    await render(
+      pantalla(servidorFalso(), {
+        altaDeProducto: alta,
+        crearProducto: (datos) => {
+          envios.push(datos);
+          return new Promise(() => undefined);
+        },
+      }),
+    );
+    await abrir();
+    await userEvent.type(page.getByRole("textbox", { name: "Nombre" }), "Carbón");
+    tocar(boton("Guardar"));
+    tocar(boton("Guardar"));
+    expect(envios).toHaveLength(1);
+  });
+
+  it("un rechazo (nombre repetido) se ve en la hoja, con lo escrito intacto, y no agrega renglón", async () => {
+    const { crearProducto } = creador({
+      ok: false,
+      error: errorDeCodigo("CATALOGO_NOMBRE_REPETIDO"),
+    });
+    await render(pantalla(servidorFalso(), { altaDeProducto: alta, crearProducto }));
+    await abrir();
+    await userEvent.type(page.getByRole("textbox", { name: "Nombre" }), "Bife de chorizo");
+    await userEvent.click(boton("Guardar"));
+    await expect.element(page.getByText("Ya existe un producto con ese nombre")).toBeVisible();
+    await expect
+      .element(page.getByRole("textbox", { name: "Nombre" }))
+      .toHaveValue("Bife de chorizo");
+    expect(page.getByLabelText("Cantidad").elements()).toHaveLength(0);
+  });
+
+  it("si quedó sin controlar el stock, lo dice", async () => {
+    const { crearProducto } = creador({
+      ok: true,
+      dato: { producto: CREADO, sinControlar: true },
+    });
+    await render(pantalla(servidorFalso(), { altaDeProducto: alta, crearProducto }));
+    await abrir();
+    await userEvent.type(page.getByRole("textbox", { name: "Nombre" }), "Carbón");
+    await userEvent.click(boton("Guardar"));
+    await expect.element(page.getByText("Se creó sin controlar el stock")).toBeVisible();
   });
 });
