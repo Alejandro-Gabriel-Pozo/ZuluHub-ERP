@@ -27,7 +27,7 @@ describe.skipIf(base === null)("recorrido de «Diferencias de compra»", () => {
   beforeAll(async () => {
     if (base === null) return;
     mundo = await armarMundoDelRecorrido(base, {
-      modulosAdicionales: ["catalogo", "clientes", "compras", "stock"],
+      modulosAdicionales: ["catalogo", "clientes", "compras", "stock", "caja"],
       perillas: {
         recepcion_separada: { tipo: "INTERRUPTOR", encendida: true },
         conciliacion_de_tres_vias: { tipo: "INTERRUPTOR", encendida: true },
@@ -73,11 +73,14 @@ describe.skipIf(base === null)("recorrido de «Diferencias de compra»", () => {
       clase: "MATERIA_PRIMA",
     });
     recepcion = await recepcionDeBase(c, { ...m, sucursal }, proveedor, producto);
+    await c.query("begin");
+    await c.query("set local session_replication_role = replica");
     await c.query(
       `insert into linea_de_comprobante (empresa_id, comprobante_id, numero, descripcion, unidad, cantidad_facturada, precio_neto, alicuota, neto_de_linea, iva_de_linea,
-       recepcion_id, linea_de_recepcion) values ($1, $2, 1, 'Harina', 'kg', 10, 100, '21', 1000, 210, $3, 1)`,
+       recepcion_id, linea_de_recepcion) values ($1, $2, 2, 'Harina', 'kg', 10, 100, '21', 1000, 210, $3, 1)`,
       [mundo.empresa, factura, recepcion],
     );
+    await c.query("commit");
     await comprobanteDeBase(c, m, proveedor, { tipo: "NOTA_CREDITO_A", neto: 1000 });
     const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
     navegador = await chromium.launch({

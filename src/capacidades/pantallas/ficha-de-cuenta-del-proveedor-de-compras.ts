@@ -1,5 +1,6 @@
 import type { ClaveAccion } from "../modulos/catalogo";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
+import { textoDelAvisoDeDiferencias } from "./fuente-del-aviso-de-diferencias";
 
 /**
  * LA FICHA DE LA CUENTA DEL PROVEEDOR EN LA FICHA DEL PROVEEDOR DE COMPRAS (DDD:174: toda pantalla nueva nace con ficha; Compras CP-2c-1). Suma a la ficha del proveedor (`ficha-de-proveedor-de-compras.ts`) la sección «Pagos»:
@@ -234,15 +235,7 @@ export const FICHA_DE_CUENTA_DEL_PROVEEDOR_DE_COMPRAS = {
     },
     "compras.cuenta.pendiente": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
     "compras.cuenta.pagos": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
-    "compras.diferencia.sin_resolver_al_pagar": {
-      usos: [`${USO}textos-de-cuenta.ts`],
-      fuente: {
-        decidio:
-          "el dueño: «Un aviso, sin bloqueo. Si tres vías»; el texto lo aceptó el orquestador por delegación (fila 173), DEC-COM-229",
-        donde:
-          "Pedernal-docs, decisiones-del-dueno-2026-11.md fila 173; arquitectura/decisiones/registro/DEC-COM-229.json",
-      },
-    },
+    ...textoDelAvisoDeDiferencias(`${USO}textos-de-cuenta.ts`),
     "compras.pago.declarar": {
       usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
       fuente: DE_LA_FICHA,
