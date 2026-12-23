@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import {
@@ -731,5 +731,38 @@ describe("PantallaDeCobro: el resultado y anular", () => {
     await userEvent.click(delCuadro("Cancelar"));
     await expect.element(boton("Nueva venta")).toBeVisible();
     await expect.element(page.getByText("Ticket N.º 12")).toBeVisible();
+  });
+});
+
+describe("PantallaDeCobro: jerarquía y ancho", () => {
+  const letra = (e: Element | null) => parseFloat(getComputedStyle(e ?? document.body).fontSize);
+  const ancho = (e: Element | null) => e?.getBoundingClientRect().width ?? 0;
+
+  it("el total y el vuelto se escriben más grandes que el resto, al cobrar y en el resultado; «Anular» no va de punta a punta", async () => {
+    await hoja();
+    await userEvent.fill(campo("Importe"), "1200");
+    const base = letra(document.body);
+    expect(letra(document.querySelector("[data-total-del-cobro]"))).toBeGreaterThan(base);
+    expect(letra(document.querySelector('[data-estado="vuelto"]'))).toBeGreaterThan(base);
+    await userEvent.click(boton("Cobrar"));
+    await expect.element(page.getByText("Ticket N.º 12")).toBeVisible();
+    expect(letra(document.querySelector("li[data-vuelto]"))).toBeGreaterThan(base);
+    expect(ancho(boton("Anular").element())).toBeLessThan(ancho(boton("Nueva venta").element()));
+  });
+
+  describe("en una computadora", () => {
+    beforeAll(async () => {
+      await page.viewport(1440, 900);
+    });
+    afterAll(async () => {
+      await page.viewport(390, 844);
+    });
+
+    it("el cobro es una columna de 40 rem, con su botón fijo del mismo ancho", async () => {
+      await hoja();
+      const maximo = 40 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      expect(ancho(document.querySelector("section"))).toBeLessThanOrEqual(maximo);
+      expect(ancho(boton("Cobrar").element())).toBeLessThanOrEqual(maximo);
+    });
   });
 });

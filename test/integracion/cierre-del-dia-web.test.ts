@@ -752,6 +752,14 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
     expect(cerrado.cajasDelDia.map((c) => c.sesionId)).toEqual([j.sesionId]);
     expect(cerrado.medios.length).toBeGreaterThan(0);
 
+    // DEC-CAJ-142: toda diferencia se justifica. Sin motivo (vacío o solo espacios) no se registra.
+    for (const motivo of ["", "   "]) {
+      expect(codigoDe(await registrarLaDiferencia(d, j.ctx(70), pedidoDe({ motivo })))).toBe(
+        GENERICO,
+      );
+    }
+    expect(await cuantas()).toBe(0);
+
     const unico = pedidoDe();
     const [a, b] = await Promise.all([
       registrarLaDiferencia(d, j.ctx(71), unico),

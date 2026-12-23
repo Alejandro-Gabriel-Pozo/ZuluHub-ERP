@@ -22,8 +22,9 @@ export type LecturasParaLaGrilla = Pick<
 
 export type TiposDeLaGrilla = Readonly<{
   tipos: readonly (TipoParaTarifar & Readonly<{ nombre: string }>)[];
-  /** El nombre de cada armado, por id. */
+  /** El nombre de cada armado y de cada tipo, por id: también los desactivados, que una regla puede nombrar. */
   armados: ReadonlyMap<string, string>;
+  nombresDeTipos: ReadonlyMap<string, string>;
 }>;
 
 export type CasillaParaLaPantalla = CasillaDePrecio &
@@ -43,9 +44,9 @@ export async function tiposParaLaGrilla(
   sucursalId: string,
 ): Promise<Resultado<TiposDeLaGrilla | null, unknown>> {
   const [tipos, habitaciones, armados, admitidos] = [
-    await consultas.listarTiposDeHabitacion(contexto, { sucursalId, incluirInactivos: false }),
+    await consultas.listarTiposDeHabitacion(contexto, { sucursalId, incluirInactivos: true }),
     await consultas.listarHabitaciones(contexto, { sucursalId, incluirDadasDeBaja: false }),
-    await consultas.listarArmados(contexto, { incluirInactivos: false }),
+    await consultas.listarArmados(contexto, { incluirInactivos: true }),
     await consultas.armadosDeLasHabitaciones(contexto, { sucursalId }),
   ];
   if (!tipos.ok) return sinPermisoONada(tipos.error);
@@ -55,7 +56,9 @@ export async function tiposParaLaGrilla(
   const nombres = new Map(armados.valor.map((f) => [f.armado.id, f.armado.nombre]));
   return ok({
     armados: nombres,
+    nombresDeTipos: new Map(tipos.valor.map((t) => [t.tipo.id, t.tipo.nombre])),
     tipos: tipos.valor.flatMap((t) => {
+      if (!t.tipo.activa) return [];
       // La que rige y la ya cargada para más adelante: los precios se cargan antes de que haga falta. Sin ninguna, el tipo todavía no se puede vender.
       const capacidades = [t.capacidad?.capacidad, t.proximaCapacidad?.capacidad].filter(
         (c) => c !== undefined,
@@ -77,8 +80,10 @@ export async function tiposParaLaGrilla(
           nombre: t.tipo.nombre,
           maximoAdultos: Math.max(...capacidades.map((c) => c.maximoAdultos)),
           maximoMenores: Math.max(...capacidades.map((c) => c.maximoMenores)),
-          // En el orden del catálogo de armados (por nombre).
-          armados: [...nombres.keys()].filter((id) => suyos.has(id)),
+          // En el orden del catálogo de armados (por nombre); solo los activos.
+          armados: armados.valor
+            .filter((f) => f.armado.activo && suyos.has(f.armado.id))
+            .map((f) => f.armado.id),
         },
       ];
     }),
@@ -120,13 +125,65 @@ export type TemporadaParaLaPantalla = Readonly<{
   precios: Readonly<Record<string, string>>;
   /** Los tipos de habitación a los que les falta algún precio. */
   sinPrecio: readonly string[];
+  /** Las reglas por día y por feriado que rigen. */
+  reglas: readonly ReglaParaLaPantalla[];
 }>;
+
+export type ReglaParaLaPantalla = Readonly<{
+  id: string;
+  cuando: string;
+  diaDeSemana: number | null;
+  productoId: string;
+  categoriaId: string | null;
+  /** El nombre del tipo; `null` = todos. */
+  tipoDeHabitacion: string | null;
+  clave: string | null;
+  adultos: number | null;
+  armadoId: string | null;
+  armado: string | null;
+  tipo: string;
+  valor: string;
+}>;
+
+type ReglaLeida = Readonly<{
+  id: string;
+  periodoId: string;
+  cuando: string;
+  diaDeSemana: number | null;
+  productoId: string;
+  categoriaId: string | null;
+  clave: string | null;
+  adultos: number | null;
+  armadoId: string | null;
+  tipo: string | null;
+  valor: string | null;
+}>;
+
+/** La regla con los nombres de lo que alcanza. La lectura solo trae las que rigen (con tipo y valor); sin poder leer los tipos no se muestran. */
+function reglaParaLaPantalla(r: ReglaLeida, grilla: TiposDeLaGrilla): ReglaParaLaPantalla {
+  return {
+    id: r.id,
+    cuando: r.cuando,
+    diaDeSemana: r.diaDeSemana,
+    productoId: r.productoId,
+    categoriaId: r.categoriaId,
+    tipoDeHabitacion:
+      r.categoriaId === null ? null : (grilla.nombresDeTipos.get(r.categoriaId) as string),
+    clave: r.clave,
+    adultos: r.adultos,
+    armadoId: r.armadoId,
+    armado: r.armadoId === null ? null : (grilla.armados.get(r.armadoId) as string),
+    tipo: r.tipo as string,
+    valor: r.valor as string,
+  };
+}
 
 /** Las temporadas vigentes con sus precios y a qué tipos les falta alguno. `valores`: los que rigen (con importe; los retirados no llegan). */
 export function temporadasConPrecios(
   periodos: readonly Readonly<{ id: string; desde: string; hasta: string; vigente: boolean }>[],
   conceptos: readonly Readonly<{ productoId: string; cobro: CobroDeConcepto; incluido: boolean }>[],
   valores: readonly (ValorDeCasilla & Readonly<{ periodoId: string; importe: string | null }>)[],
+  reglas: readonly ReglaLeida[],
   grilla: TiposDeLaGrilla | null,
 ): readonly TemporadaParaLaPantalla[] {
   return periodos
@@ -140,6 +197,10 @@ export function temporadasConPrecios(
         hasta: p.hasta,
         precios: Object.fromEntries(suyos.map((v) => [claveDeCasilla(v), v.importe as string])),
         sinPrecio: (grilla?.tipos ?? []).filter((t) => faltan.has(t.id)).map((t) => t.nombre),
+        reglas:
+          grilla === null
+            ? []
+            : reglas.filter((r) => r.periodoId === p.id).map((r) => reglaParaLaPantalla(r, grilla)),
       };
     });
 }
