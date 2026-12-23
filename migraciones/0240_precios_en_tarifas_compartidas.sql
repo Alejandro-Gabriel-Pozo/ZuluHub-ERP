@@ -100,30 +100,33 @@ BEGIN
     END IF;
   END IF;
 
+  -- Por cada vinculada se busca lo suyo con una subconsulta correlacionada: fija el orden (sucursal, temporada, tipo y recién el precio, por índice) y el costo no depende de las estadísticas
+  -- del momento; una carga de miles de filas en tablas recién llenadas no puede terminar recorriendo todos los precios por cada una. La que no tiene historia da NULL y no cuenta.
   IF TG_TABLE_NAME = 'valor_de_tarifa' THEN
     SELECT count(DISTINCT u.rige) INTO v_distintas FROM (
-      SELECT DISTINCT ON (t.id) ROW(v.importe)::text AS rige
+      SELECT (SELECT ROW(v.importe)::text FROM public.valor_de_tarifa v
+               WHERE v.empresa_id = t.empresa_id AND v.periodo_id = p.id AND v.categoria_id = c.id
+                 AND v.producto_id = NEW.producto_id AND v.clave_de_ocupacion = NEW.clave_de_ocupacion
+                 AND v.adultos IS NOT DISTINCT FROM NEW.adultos AND v.armado_id IS NOT DISTINCT FROM NEW.armado_id
+               ORDER BY v.vigente_desde DESC LIMIT 1) AS rige
         FROM public.tarifa t
         JOIN public.periodo_de_tarifa p ON p.empresa_id = t.empresa_id AND p.tarifa_id = t.id AND p.vigente AND p.noches = v_noches
-        JOIN public.valor_de_tarifa v ON v.empresa_id = t.empresa_id AND v.tarifa_id = t.id AND v.periodo_id = p.id
-         AND v.producto_id = NEW.producto_id AND v.clave_de_ocupacion = NEW.clave_de_ocupacion
-         AND v.adultos IS NOT DISTINCT FROM NEW.adultos AND v.armado_id IS NOT DISTINCT FROM NEW.armado_id
-        JOIN public.categoria_de_recurso c ON c.empresa_id = v.empresa_id AND c.id = v.categoria_id AND c.tipo_de_empresa_id = v_tipo
-       WHERE t.empresa_id = NEW.empresa_id AND t.compartida_id = v_compartida
-       ORDER BY t.id, v.vigente_desde DESC) u;
+        JOIN public.categoria_de_recurso c ON c.empresa_id = t.empresa_id AND c.sucursal_id = t.sucursal_id AND c.tipo_de_empresa_id = v_tipo
+       WHERE t.empresa_id = NEW.empresa_id AND t.compartida_id = v_compartida) u;
   ELSE
     SELECT count(DISTINCT u.rige) INTO v_distintas FROM (
-      SELECT DISTINCT ON (t.id) ROW(r.tipo_de_regla, r.valor)::text AS rige
+      SELECT (SELECT ROW(r.tipo_de_regla, r.valor)::text FROM public.regla_de_tarifa r
+               WHERE r.empresa_id = t.empresa_id AND r.periodo_id = p.id AND r.cuando = NEW.cuando AND r.producto_id = NEW.producto_id
+                 AND r.categoria_id IS NOT DISTINCT FROM c.id
+                 AND r.dia_de_semana IS NOT DISTINCT FROM NEW.dia_de_semana AND r.clave_de_ocupacion IS NOT DISTINCT FROM NEW.clave_de_ocupacion
+                 AND r.adultos IS NOT DISTINCT FROM NEW.adultos AND r.armado_id IS NOT DISTINCT FROM NEW.armado_id
+               ORDER BY r.vigente_desde DESC LIMIT 1) AS rige
         FROM public.tarifa t
         JOIN public.periodo_de_tarifa p ON p.empresa_id = t.empresa_id AND p.tarifa_id = t.id AND p.vigente AND p.noches = v_noches
-        JOIN public.regla_de_tarifa r ON r.empresa_id = t.empresa_id AND r.tarifa_id = t.id AND r.periodo_id = p.id
-         AND r.cuando = NEW.cuando AND r.dia_de_semana IS NOT DISTINCT FROM NEW.dia_de_semana AND r.producto_id = NEW.producto_id
-         AND r.clave_de_ocupacion IS NOT DISTINCT FROM NEW.clave_de_ocupacion
-         AND r.adultos IS NOT DISTINCT FROM NEW.adultos AND r.armado_id IS NOT DISTINCT FROM NEW.armado_id
-        LEFT JOIN public.categoria_de_recurso c ON c.empresa_id = r.empresa_id AND c.id = r.categoria_id
+        LEFT JOIN public.categoria_de_recurso c ON c.empresa_id = t.empresa_id AND c.sucursal_id = t.sucursal_id AND c.tipo_de_empresa_id = v_tipo
        WHERE t.empresa_id = NEW.empresa_id AND t.compartida_id = v_compartida
-         AND c.tipo_de_empresa_id IS NOT DISTINCT FROM v_tipo AND (r.categoria_id IS NULL) = (NEW.categoria_id IS NULL)
-       ORDER BY t.id, r.vigente_desde DESC) u;
+         -- Una regla de un tipo solo se compara con las sucursales que tienen ese tipo; una de cualquier tipo, con todas.
+         AND (NEW.categoria_id IS NULL OR c.id IS NOT NULL)) u;
   END IF;
   IF v_distintas > 1 THEN
     RAISE EXCEPTION 'las tarifas vinculadas quedarían con precios distintos'

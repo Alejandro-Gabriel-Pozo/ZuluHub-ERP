@@ -611,6 +611,7 @@ describe.skipIf(base === null)("tarifas compartidas", () => {
     }
   });
 
+  // 5000 filas con su auditoría, una por una: tarda decenas de segundos y con la máquina cargada pasa del tope común.
   it("la carga más grande (500 precios) entra entera en diez sucursales: el tope de 5000 no la alcanza", async () => {
     const e = await escena();
     const sucursales = [e.sucursal];
@@ -647,7 +648,7 @@ describe.skipIf(base === null)("tarifas compartidas", () => {
         [e.tarifa.id],
       ),
     ).toBe(5000);
-  });
+  }, 240_000);
 
   it("la base no confirma una propagación a medias, ni con el rol de la aplicación ni con el dueño", async () => {
     const e = await vinculada();
