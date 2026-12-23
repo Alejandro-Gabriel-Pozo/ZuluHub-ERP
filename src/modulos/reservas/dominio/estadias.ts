@@ -133,6 +133,12 @@ export function importePactadoDeLaEstadia(
   return ok(`${enteros.replace(/^0+(?=[0-9])/, "")}.${decimales.padEnd(2, "0")}`);
 }
 
+/**
+ * Un importe suelto NUEVO no puede ser cero: «no se cobra» es una cortesía por noche, con motivo y con su permiso. `canonico` es lo que devuelve `importePactadoDeLaEstadia`; los
+ * negativos no tienen forma válida y `null` es no pactar.
+ */
+export const importeSueltoEnCero = (canonico: string | null): boolean => canonico === "0.00";
+
 /** El check-in rige desde las 00:00 del día de la entrada y hasta la noche anterior a la salida (después la estadía venció y se reprograma o se cancela). */
 export function puedeRegistrarEntrada(
   hoy: FechaCivil,

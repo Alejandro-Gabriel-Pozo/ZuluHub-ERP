@@ -226,3 +226,29 @@ export function repartoEnPartesIguales(cantidad: number): readonly string[] {
   const sobrante = CIEN_EN_CENTESIMAS % n;
   return Array.from({ length: cantidad }, (_, i) => comoTexto(i === 0 ? base + sobrante : base));
 }
+
+export type FacturaAbiertaParaElegir = Readonly<{
+  comprobanteId: string;
+  /** El nombre ya armado («Factura A 0001-00000123»). */
+  nombre: string;
+  /** El vencimiento ya con formato; `null` si no tiene. */
+  vence: string | null;
+  /** Lo que falta pagar, texto decimal canónico. */
+  pendiente: string;
+  /** Tiene diferencias sin resolver (lo decide el servidor): se avisa, no se frena. */
+  conDiferencias: boolean;
+}>;
+
+/**
+ * ¿Se avisa que se va a pagar una factura con diferencias sin resolver? Eligiendo facturas, si alguna de las tildadas las tiene. Con «La más antigua primero» el reparto lo hace el servidor y la pantalla no lo copia: avisa si
+ * alguna abierta las tiene (puede avisar de más; límite aceptado, DEC-COM-229).
+ */
+export function avisaDiferencias(
+  modo: ModoDeAplicacion,
+  facturas: readonly Readonly<{ comprobanteId: string; conDiferencias: boolean }>[],
+  elegidas: Readonly<Record<string, Readonly<{ elegida: boolean }> | undefined>>,
+): boolean {
+  return facturas.some(
+    (f) => f.conDiferencias && (modo === "ANTIGUA" || elegidas[f.comprobanteId]?.elegida === true),
+  );
+}
