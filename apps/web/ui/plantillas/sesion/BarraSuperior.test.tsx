@@ -24,7 +24,7 @@ const accion = () => Promise.resolve({ error: null });
 const barra = async (empresa: string, elegibles: SucursalParaLaBarra[], efectiva: string) => {
   const armada = armarLaSucursalDeLaBarra(elegibles, efectiva);
   if (armada === null) throw new Error("se esperaba la barra");
-  await render(
+  return await render(
     <BarraSuperior
       marca="Pedernal"
       empresa={empresa}
@@ -84,5 +84,23 @@ describe.each([
     expect(hoja.left).toBeGreaterThanOrEqual(0);
     expect(hoja.right).toBeLessThanOrEqual(window.innerWidth);
     expect(hoja.bottom).toBeLessThanOrEqual(window.innerHeight);
+  });
+});
+
+describe.each([360, 390])("sucursal con nombre muy largo (%i px)", (ancho) => {
+  it("el ícono y la flecha del botón miden lo mismo que con un nombre corto", async () => {
+    await page.viewport(ancho, 800);
+    const medidas = async (efectiva: SucursalParaLaBarra) => {
+      const { unmount } = await barra("Parador Sur", [larga, una], efectiva.id);
+      const boton = page.getByRole("button", { name: efectiva.nombre }).element();
+      const anchos = [...boton.querySelectorAll(":scope > :not([class*=nombre])")].map(
+        (e) => e.getBoundingClientRect().width,
+      );
+      await unmount();
+      return anchos;
+    };
+    const cortas = await medidas(una);
+    expect(cortas).toHaveLength(2);
+    expect(await medidas(larga)).toEqual(cortas);
   });
 });
