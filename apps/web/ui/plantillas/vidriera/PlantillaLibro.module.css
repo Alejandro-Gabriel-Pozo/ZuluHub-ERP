@@ -1,6 +1,6 @@
 /*
  * El Libro (maqueta v4 aprobada por el dueño el 01/12/2026, DEC-CAT-016): UNA mirada oscura (la cara «Noche») que no toma los colores de la marca. La paleta (`--libro-*`), la serif y la esquina redonda
- * viven en `tokens.css`; acá solo se usan. Todos los textos llegan a 7:1 o más sobre el fondo (lo comprueba `PlantillaLibro.test.tsx`). Los tamaños de letra van en rem.
+ * viven en `tokens.css`; acá solo se usan. Todos los textos llegan a 7:1 o más sobre el fondo (lo comprueba `PlantillaLibro.test.tsx`). Los tamaños de letra van en rem, y todo lo que se lee mide 16 px o más (DEC-CAT-076); el único menor es el adorno `.separador b`.
  */
 .libro {
   --libro-linea: color-mix(in srgb, var(--libro-texto) 30%, transparent);
@@ -48,7 +48,7 @@
   border-bottom: 1px solid var(--libro-linea);
   background: var(--libro-fondo);
   color: var(--libro-texto);
-  font-size: 0.75rem;
+  font-size: var(--tipo-tamano-base);
   letter-spacing: 0.3em;
   text-decoration: none;
 }
@@ -226,7 +226,7 @@
   margin: 0 0 0.6rem;
   padding-left: 0.5em;
   color: var(--libro-texto);
-  font-size: 0.75rem;
+  font-size: var(--tipo-tamano-base);
   letter-spacing: 0.5em;
   text-transform: uppercase;
 }
@@ -245,7 +245,7 @@
   margin: 0 0 1.25rem;
   padding-left: 0.32em;
   color: var(--libro-tenue);
-  font-size: 0.75rem;
+  font-size: var(--tipo-tamano-base);
   letter-spacing: 0.32em;
   text-transform: uppercase;
 }
@@ -275,7 +275,7 @@
   margin: 0;
   padding-left: 0.38em;
   color: var(--libro-texto);
-  font-size: 0.75rem;
+  font-size: var(--tipo-tamano-base);
   letter-spacing: 0.38em;
   text-transform: uppercase;
 }
@@ -284,7 +284,7 @@
 .etiqueta {
   margin: 0;
   color: var(--libro-etiqueta);
-  font-size: 0.6875rem;
+  font-size: var(--tipo-tamano-base);
   letter-spacing: 0.38em;
   text-transform: uppercase;
 }
@@ -333,7 +333,7 @@
   flex: none;
   min-width: 1.6em;
   color: var(--libro-etiqueta);
-  font-size: 0.75rem;
+  font-size: var(--tipo-tamano-base);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.18em;
 }
@@ -348,7 +348,7 @@
 .numeroDeSeccion {
   margin: 0 0 0.75rem;
   color: var(--libro-etiqueta);
-  font-size: 0.75rem;
+  font-size: var(--tipo-tamano-base);
   letter-spacing: 0.34em;
 }
 
@@ -455,7 +455,7 @@
 
 .medida {
   color: var(--libro-tenue);
-  font-size: 0.8125rem;
+  font-size: var(--tipo-tamano-base);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -502,7 +502,7 @@
 .descripcion {
   margin: 0.25rem 0 0;
   color: var(--libro-tenue);
-  font-size: 0.875rem;
+  font-size: var(--tipo-tamano-base);
   line-height: 1.4;
   white-space: pre-line;
 }
@@ -510,7 +510,7 @@
 .agotado {
   margin: 0.25rem 0 0;
   color: var(--libro-etiqueta);
-  font-size: 0.75rem;
+  font-size: var(--tipo-tamano-base);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -529,7 +529,7 @@
 .iva {
   margin: 1rem 0 0;
   color: var(--libro-tenue);
-  font-size: 0.8125rem;
+  font-size: var(--tipo-tamano-base);
 }
 
 /* Indicador de «hay más»: riel fino a la derecha con un pulgar proporcional y degradé al pie. Solo se ven mientras hay contenido por recorrer. */
@@ -654,7 +654,7 @@
   background: transparent;
   color: var(--libro-acento);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--tipo-tamano-base);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   cursor: pointer;
@@ -673,7 +673,7 @@
 .contador {
   margin: 0;
   color: var(--libro-texto);
-  font-size: 0.8125rem;
+  font-size: var(--tipo-tamano-base);
   letter-spacing: 0.24em;
 }
 
@@ -737,10 +737,6 @@
 
   .tituloDelIndice {
     font-size: 2rem;
-  }
-
-  .numero {
-    font-size: 0.875rem;
   }
 
   .itemEnlace {
@@ -828,7 +824,7 @@
 .guiaSubtitulo {
   margin: 0 0 0.5rem;
   color: var(--libro-tenue);
-  font-size: 0.875rem;
+  font-size: var(--tipo-tamano-base);
   line-height: 1.4;
   text-wrap: balance;
 }
@@ -839,7 +835,7 @@
   align-items: baseline;
   margin: 1.625rem 0 0.25rem;
   color: var(--libro-etiqueta);
-  font-size: 0.75rem;
+  font-size: var(--tipo-tamano-base);
   font-weight: 400;
   letter-spacing: 0.3em;
   text-transform: uppercase;

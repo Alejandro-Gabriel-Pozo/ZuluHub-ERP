@@ -227,6 +227,43 @@ describe("PlantillaLibro: portada", () => {
   });
 });
 
+describe("PlantillaLibro: letra (DEC-CAT-076)", () => {
+  it("en el celular todo lo que se lee mide 16 px o más, con nombres largos y sin correrse de costado", async () => {
+    entorno();
+    await page.viewport(390, 844);
+    const largo = "Plato con un nombre larguísimo de la casa de la esquina del puerto";
+    const vista = conSecciones(6);
+    await abrir(
+      {
+        ...vista,
+        nombre: "Parador Restaurante La Esquina del Puerto Viejo",
+        secciones: vista.secciones.map((s) => ({
+          ...s,
+          nombre: `${s.nombre} con un título bien largo`,
+          productos: s.productos.map((p) => ({ ...p, nombre: `${largo} ${p.nombre}` })),
+        })),
+      },
+      PORTAL,
+    );
+    const revisar = () => {
+      const chicos = [...raiz().querySelectorAll<HTMLElement>("*")]
+        .filter((el) => !el.closest('[class*="separador"]'))
+        .filter((el) =>
+          [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? "").trim() !== ""),
+        )
+        .filter((el) => Number.parseFloat(getComputedStyle(el).fontSize) < 16)
+        .map((el) => `${el.className}: ${el.textContent}`);
+      expect(chicos).toEqual([]);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
+      for (const hoja of [raiz(), barra()])
+        expect(hoja.scrollWidth).toBeLessThanOrEqual(hoja.clientWidth);
+    };
+    revisar();
+    await irALaSeccion(2);
+    revisar();
+  });
+});
+
 describe("PlantillaLibro: «← PORTAL»", () => {
   it("es una barra fija con su línea inferior en la portada, el índice y las secciones", async () => {
     entorno();

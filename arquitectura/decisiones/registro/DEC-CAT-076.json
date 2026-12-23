@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-076",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Enmienda a DEC-CAT-016 (maqueta v4): en el Libro todo lo que se lee mide 16 px como mínimo; el adorno del separador queda como está.",
+  "que_cambia": "La carta Libro se ve con letra más grande en los rótulos chicos. Para revertir se vuelven los tamaños anteriores.",
+  "donde": "Propuesta de Diseño (23/12/2026), sin respuesta del dueño todavía"
+}
