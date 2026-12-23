@@ -126,11 +126,21 @@ export async function sembrarJornadaParaElCierre(
         },
       }),
     );
-    // La caja se cierra: el efectivo contado es lo esperado (400) y el total de la terminal es el registrado (600).
+    // Una salida de plata del día: el cierre ya cerrado la lista.
+    valorDe(
+      await caja.registrarMovimientoManual(contexto, {
+        claveDeIdempotencia: `clave-${randomUUID()}`,
+        sesionId: sesion.sesionId,
+        sentido: "EGRESO",
+        importe: { moneda: "ARS", monto: "80.00" },
+        motivo: "Compra de hielo",
+      }),
+    );
+    // La caja se cierra: el efectivo contado es lo esperado (400 cobrados menos 80 de salida) y el total de la terminal es el registrado (600).
     valorDe(
       await caja.cerrarSesion(contexto, {
         sesionId: sesion.sesionId,
-        conteo: conteoDe("400.00"),
+        conteo: conteoDe("320.00"),
         otros: [
           {
             medioDePagoId: credito,

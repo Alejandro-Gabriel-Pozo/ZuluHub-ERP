@@ -41,8 +41,13 @@ export type DependenciasDeLaLecturaDelCierre = Readonly<{
   >;
   consultasDeCaja: () => Pick<
     ReturnType<Web["consultasDeCaja"]>,
-    "cobrosDeLaJornada" | "conciliacionDeLaJornada" | "listarMediosDePago" | "listarCuentasDeCobro"
+    | "cobrosDeLaJornada"
+    | "conciliacionDeLaJornada"
+    | "listarMediosDePago"
+    | "listarCuentasDeCobro"
+    | "movimientosManualesDeLaJornada"
   >;
+  consultasDeRubros: () => Pick<ReturnType<Web["consultasDeCompras"]>, "listarNombresDeRubros">;
   consultasDeVentas: () => Pick<ReturnType<Web["consultasDeVentas"]>, "listarTickets">;
   consultasDeSalon: () => Pick<ReturnType<Web["consultasDeSalon"]>, "numerosDeMesaDeCuentas">;
   consultasDeIdentidad: () => Pick<ReturnType<Web["consultasDeIdentidad"]>, "personasParaMostrar">;
@@ -146,6 +151,36 @@ async function medios(
   });
 }
 
+/** Las salidas de plata de una jornada cerrada. El nombre del rubro es un rótulo: sin permiso de verlo la salida queda sin rubro y nada falla. */
+async function salidasDe(
+  d: DependenciasDeLaLecturaDelCierre,
+  contexto: ContextoOperativo,
+  entrada: Readonly<{ sucursalId: string; fechaDeNegocio: string }>,
+): Promise<CierreParaLaPantalla["salidas"]> {
+  const leido = exigir(await d.consultasDeCaja().movimientosManualesDeLaJornada(contexto, entrada));
+  const egresos = leido.movimientos.filter((m) => m.clase === "EGRESO_MANUAL");
+  if (egresos.length === 0) return null;
+  const nombres = new Map<string, string>();
+  if (egresos.some((m) => m.rubroId !== null)) {
+    const rubros = await d.consultasDeRubros().listarNombresDeRubros(contexto);
+    if (rubros.ok) for (const r of rubros.valor) nombres.set(r.id, r.nombre);
+  }
+  return {
+    total: monto(leido.totalDeEgresos),
+    salidas: egresos.map((m) => ({
+      id: m.id,
+      nombre: m.nombre,
+      rubro: m.rubroId === null ? null : (nombres.get(m.rubroId) ?? null),
+      motivo: m.motivo,
+      medioTipo: m.medioTipo,
+      medioNombre: m.medioNombre,
+      cuentaNombre: m.cuentaNombre,
+      importe: monto(m.importe),
+      anulada: m.anulado,
+    })),
+  };
+}
+
 async function cargar(
   d: DependenciasDeLaLecturaDelCierre,
   contexto: ContextoOperativo,
@@ -224,7 +259,10 @@ async function cargar(
     // Stryker disable next-line ConditionalExpression: sin persona no hay clave en el mapa, así que preguntarle igual da `null` (solo estrecha el tipo para `get`).
     id === null ? null : (correos.get(id) ?? null);
 
+  const salidas = jornada.estado === "CERRADA" ? await salidasDe(d, contexto, entrada) : null;
+
   return {
+    salidas,
     fechaDeNegocio,
     estado: jornada.estado,
     cerradaPor: quien(jornada.cerradaPor),
