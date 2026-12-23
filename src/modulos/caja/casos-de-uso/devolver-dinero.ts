@@ -6,7 +6,7 @@ import type { EmpresaNoOpera } from "../../../contexto/estados";
 import { importeAJson, importeATexto, type ImporteJson } from "../../../primitivas/dinero/importe";
 import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { esErrorDePersistencia, type ErrorDePersistencia } from "../../../puertos/transacciones";
+import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
   claveDeLinea,
   decidirDevolucion,
@@ -31,8 +31,12 @@ import {
 import type { DependenciasDeCaja } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
 import { devueltoConRespaldoDeLaCobranza } from "./devuelto-con-respaldo";
-import { escribirDevolucionEnTx, ORIGEN_DE_LA_COBRANZA } from "./devolucion-en-tx";
-import { traducirErrores } from "./traducir";
+import {
+  escribirDevolucionEnTx,
+  ORIGEN_DE_LA_COBRANZA,
+  traducirErroresDeDevolucion,
+  UNICAS_DE_LA_DEVOLUCION,
+} from "./devolucion-en-tx";
 
 export type EntradaDeDevolverDinero = Readonly<{
   /** La genera la pantalla al abrir el formulario: repetir el pedido (doble clic, reintento de red) no devuelve la plata dos veces. */
@@ -72,27 +76,6 @@ type ErrorPropio =
 
 export type ErrorAlDevolverDinero =
   ErrorPropio | MotivoDeRechazo | EmpresaNoOpera | ErrorDeAlcance | ErrorDePersistencia;
-
-/** Restricciones que forman parte del contrato (red de seguridad: antes decide el dominio y la base las repite). */
-const RESTRICCIONES_ADMITIDAS = [
-  "CLAVE_DE_IDEMPOTENCIA_INVALIDA",
-  "IMPORTE_INVALIDO",
-  "MOTIVO_INVALIDO",
-] as const;
-
-/**
- * La restricción con que la base (DM-1, `movimiento_de_dinero_validar_alta`) rechaza una devolución que no cabe en lo cobrado: dos devoluciones a la vez que no caben juntas, la
- * segunda llega acá y es el mismo error que la ayuda temprana. No está en el mapa de `traducirErrores` porque ese mapa es el de las tablas de configuración de caja y su prueba
- * exige que cada nombre exista en ellas.
- */
-const TOPE_DE_LA_BASE = "devolucion_supera_lo_cobrado";
-
-/** Las restricciones únicas con las que chocan dos pedidos con la misma clave a la vez: la del egreso y la del acto. */
-const UNICAS_DE_LA_DEVOLUCION = [
-  "movimiento_caja_clave_uk",
-  "movimiento_de_dinero_clave_uk",
-  "movimiento_de_dinero_movimiento_uk",
-] as const;
 
 /**
  * Devolver dinero de un ticket cobrado, por el medio que corresponde (decisiones del dueño del 26/11/2026 sobre la devolución con medio; DEC-VEN-004). En UNA transacción
@@ -284,16 +267,7 @@ function armarLaDevolucion({ transacciones, reglas }: DependenciasDeCaja, sinNot
           });
         },
       );
-    const resultado = await repetirSiOtroGano(ejecutar, UNICAS_DE_LA_DEVOLUCION);
-    if (
-      !resultado.ok &&
-      esErrorDePersistencia(resultado.error) &&
-      resultado.error.tipo === "Check" &&
-      resultado.error.restriccion === TOPE_DE_LA_BASE
-    ) {
-      return err("DEVOLUCION_SUPERA_LO_COBRADO");
-    }
-    return traducirErrores(resultado, RESTRICCIONES_ADMITIDAS);
+    return traducirErroresDeDevolucion(await repetirSiOtroGano(ejecutar, UNICAS_DE_LA_DEVOLUCION));
   };
 }
 

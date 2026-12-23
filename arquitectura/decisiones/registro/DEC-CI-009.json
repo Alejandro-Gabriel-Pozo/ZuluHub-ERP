@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-009",
+  "fecha": "2026-12-19",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "El cambio del guardián (punto P6) se revisa primero; el dueño decide después si se mergea.",
+  "que_cambia": "Este sí NO es el «mergeá» explícito que se exige para tocar el guardián: hace falta pedirlo después de la revisión.",
+  "donde": "Dueño 19/12/2026, punto P6: «Sí. Primero la revisión y después decidís si se mergea.»"
+}

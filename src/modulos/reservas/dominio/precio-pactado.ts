@@ -1,0 +1,115 @@
+import {
+  importeATexto,
+  importeCero,
+  importeDesdeTexto,
+  restar,
+  sumar,
+} from "../../../primitivas/dinero/importe";
+import { ARS } from "../../../primitivas/dinero/moneda";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
+import { nochesDe } from "../../../primitivas/tiempo/noches";
+import { repartirEnNoches } from "../../../primitivas/tiempo/repartir-en-noches";
+import { importePactadoDeLaEstadia } from "./estadias";
+
+/**
+ * Las reglas puras del precio PACTADO por noche (tramo T3 de Reservas). Sin reloj, sin azar y sin I/O. El dinero es texto decimal en pesos (ADR-006) y se calcula en centavos enteros.
+ */
+
+/** Las noches de la estadía `[entrada, salida)` que todavía no tienen ningún renglón vigente, en orden. */
+export function nochesSinPrecio(
+  entrada: FechaCivil,
+  salida: FechaCivil,
+  conPrecio: readonly string[],
+): readonly FechaCivil[] {
+  const todas = nochesDe({ entrada, salida });
+  if (!todas.ok) return [];
+  const ya = new Set(conPrecio);
+  return todas.valor.filter((noche) => !ya.has(noche));
+}
+
+/** Los renglones cuya noche queda fuera de `[entrada, salida)` (al reprogramar o salir antes). */
+export function renglonesFueraDeLasNoches<T extends Readonly<{ noche: string }>>(
+  renglones: readonly T[],
+  entrada: string,
+  salida: string,
+): readonly T[] {
+  return renglones.filter((r) => r.noche < entrada || r.noche >= salida);
+}
+
+export type NocheConImporte = Readonly<{
+  noche: FechaCivil;
+  importe: string;
+  motivoDeCortesia: string | null;
+}>;
+
+/**
+ * El total escrito a mano repartido entre las noches sin precio: partes iguales y el resto de centavos en la última (D-30: 100,00 en 3 noches = 33,33 + 33,33 + 33,34). Si alguna noche queda en
+ * cero es una CORTESÍA y exige motivo; el motivo queda solo en esas noches. Un motivo sin ninguna noche en cero se rechaza (un descuento no es una cortesía).
+ */
+export function repartirElTotal(
+  total: unknown,
+  noches: readonly FechaCivil[],
+  motivoDeCortesia: string | null,
+): Resultado<
+  readonly NocheConImporte[],
+  "IMPORTE_INVALIDO" | "CORTESIA_SIN_MOTIVO" | "MOTIVO_INVALIDO"
+> {
+  const canonico = importePactadoDeLaEstadia(total);
+  if (!canonico.ok || canonico.valor === null) return err("IMPORTE_INVALIDO");
+  const partes = repartirEnNoches(importeDesdeTexto(ARS, canonico.valor), noches.length);
+  // Sin noches o con un total negativo: la forma del importe ya descartó el signo y quien llama no reparte sobre cero noches.
+  if (!partes.ok) return err("IMPORTE_INVALIDO");
+  const reparto = noches.map((noche, i) => {
+    const importe = importeATexto(partes.valor[i] as (typeof partes.valor)[number]);
+    return { noche, importe, motivoDeCortesia: esCero(importe) ? motivoDeCortesia : null };
+  });
+  const hayGratis = reparto.some((r) => esCero(r.importe));
+  if (hayGratis && motivoDeCortesia === null) return err("CORTESIA_SIN_MOTIVO");
+  if (!hayGratis && motivoDeCortesia !== null) return err("MOTIVO_INVALIDO");
+  return ok(reparto);
+}
+
+/** ¿El importe (texto decimal) es cero? */
+export function esCero(importe: string): boolean {
+  return importeDesdeTexto(ARS, importe).unidades === 0n;
+}
+
+/** El importe de UN renglón escrito a mano: obligatorio, en su forma canónica de dos decimales; en cero (cortesía) exige motivo y con importe no lo admite. */
+export function importeDeRenglon(
+  valor: unknown,
+  motivoDeCortesia: string | null,
+): Resultado<string, "IMPORTE_INVALIDO" | "CORTESIA_SIN_MOTIVO" | "MOTIVO_INVALIDO"> {
+  const canonico = importePactadoDeLaEstadia(valor);
+  if (!canonico.ok || canonico.valor === null) return err("IMPORTE_INVALIDO");
+  const gratis = esCero(canonico.valor);
+  if (gratis && motivoDeCortesia === null) return err("CORTESIA_SIN_MOTIVO");
+  if (!gratis && motivoDeCortesia !== null) return err("MOTIVO_INVALIDO");
+  return ok(canonico.valor);
+}
+
+/**
+ * ¿La noche se puede pasar a la cuenta hoy? Solo las que una salida anticipada ya no puede sacar: las anteriores a hoy y la de la entrada (salir el mismo día cuenta esa noche). Así una
+ * noche pasada a la cuenta nunca desaparece. `hoy` es el día civil de Argentina. La noche NO DORMIDA se pasa recién con la estadía finalizada: en casa todavía puede volver a dormirse.
+ */
+export function laNocheSePuedePasar(
+  noche: string,
+  hoy: string,
+  entrada: string,
+  estado: Readonly<{ noDormida: boolean; finalizada: boolean }>,
+): boolean {
+  if (estado.noDormida) return estado.finalizada;
+  return noche < hoy || noche <= entrada;
+}
+
+/** El importe de un cargo inverso: el mismo, con el signo cambiado (texto decimal). */
+export function importeInverso(importe: string): string {
+  return importeATexto(restar(importeCero(ARS), importeDesdeTexto(ARS, importe)));
+}
+
+/** ¿La suma de unos importes es MENOR que la de otros? (el precio de una noche contra el de la tarifa). */
+export function sumaMenorQue(importes: readonly string[], referencia: readonly string[]): boolean {
+  const total = (lista: readonly string[]) =>
+    lista.reduce((a, i) => sumar(a, importeDesdeTexto(ARS, i)), importeCero(ARS)).unidades;
+  return total(importes) < total(referencia);
+}

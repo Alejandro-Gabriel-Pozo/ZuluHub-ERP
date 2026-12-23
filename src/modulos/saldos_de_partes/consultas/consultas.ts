@@ -30,7 +30,10 @@ export function saldoDeParte(
   return lectura.saldos.saldoDeParte(contexto.empresaId, parteId, sentido);
 }
 
-/** El desglose del saldo por centro de costo (sucursal ascendente, «sin centro» al final). Su suma es EXACTAMENTE `saldoDeParte`. */
+/**
+ * El desglose del libro por centro de costo (sucursal ascendente, «sin centro» al final). Es el libro crudo: con una seña retenida (DEC-CCL-025) su suma NO es `saldoDeParte`
+ * (la incluye como crédito). Sin señas, y siempre en `A_PAGAR`, suma exactamente `saldoDeParte`.
+ */
 export function saldoPorCentroDeCosto(
   lectura: LecturaDeSaldos,
   contexto: ContextoOperativo,

@@ -24,6 +24,11 @@ import type {
 import { DECLARACIONES_DE_CONSULTAS_DE_TARIFAS as D } from "./declaraciones";
 
 const LECTURA = { aislamiento: "read committed", soloLectura: true } as const;
+/**
+ * Las lecturas que arman un PRECIO (cotizar y la ficha que la pantalla manda a guardar) hacen varias consultas y necesitan la misma foto de la base: en `read committed` cada consulta ve lo
+ * confirmado hasta ese momento, y un guardado en el medio mezclaría valores viejos con reglas o versión nuevas. Un aborto por serialización (40001) lo reintenta el adaptador.
+ */
+const FOTO = { aislamiento: "serializable", soloLectura: true } as const;
 
 /** Lo vigente de una tarifa: sus períodos (también los dados de baja, como historia) y el valor y la regla que rigen en cada combinación de los períodos vigentes. */
 export type FichaDeTarifa = Readonly<{
@@ -61,7 +66,7 @@ function sucursalPedida(valor: unknown): Resultado<string | null, "IDENTIFICADOR
 async function entrar(
   tx: TxDeTarifas,
   contexto: ContextoOperativo,
-  dependencias: DependenciasDeTarifas,
+  dependencias: Pick<DependenciasDeTarifas, "reglas">,
   sucursal: string | null,
 ): Promise<R<readonly string[] | null>> {
   const permiso = await exigirAccion(dependencias.reglas, D.listarTarifas.accion, () =>
@@ -110,6 +115,53 @@ async function fichaDe(
 }
 
 /**
+ * La cotización dentro de una transacción YA ABIERTA por quien la pide (Reservas la usa para pactar el precio de las noches: el importe lo calcula el servidor, nunca el navegador).
+ * Hace exactamente lo de la consulta `cotizar`, que la llama: el guard `tarifas.ver`, que la empresa opere, la tarifa en el alcance de sucursales y la cuenta pura del dominio. No escribe.
+ */
+export async function cotizarEnTx(
+  tx: TxDeTarifas,
+  contexto: ContextoOperativo,
+  reglas: DependenciasDeTarifas["reglas"],
+  entrada: EntradaDeCotizar,
+): Promise<R<ResultadoDeCotizar>> {
+  if (!esId(entrada.tarifaId) || !esId(entrada.categoriaId)) return err("IDENTIFICADOR_INVALIDO");
+  const previo = await entrar(tx, contexto, { reglas }, null);
+  if (!previo.ok) return previo;
+  const tarifa = await tarifaVisible(tx, contexto, entrada.tarifaId);
+  if (!tarifa.ok) return tarifa;
+  const ficha = await fichaDe(tx, contexto, tarifa.valor);
+  const feriados: readonly Feriado[] = await tx.tarifas.feriadosVigentes(contexto.empresaId, [
+    tarifa.valor.sucursalId,
+  ]);
+  const cotizacion = cotizarConLaTarifa(
+    {
+      id: ficha.tarifa.id,
+      pausada: ficha.tarifa.estado === "PAUSADA",
+      redondeo: ficha.tarifa.redondeo,
+      periodos: ficha.periodos.filter((p) => p.vigente),
+      // Los retirados ya no llegan (`fichaDe` los quita): acá el importe y el tipo nunca son nulos.
+      valores: ficha.valores.map((v): ValorVigente => ({ ...v, importe: v.importe as string })),
+      reglas: ficha.reglas.map((r): ReglaVigente => ({
+        ...r,
+        tipo: r.tipo as NonNullable<ReglaCargada["tipo"]>,
+        valor: r.valor as string,
+      })),
+    },
+    {
+      categoriaId: entrada.categoriaId,
+      entrada: entrada.entrada,
+      salida: entrada.salida,
+      adultos: entrada.adultos,
+      menores: entrada.menores,
+      feriados: feriados.map((f) => f.fecha),
+    },
+  );
+  if (cotizacion.ok) return ok({ estado: "COTIZADA", cotizacion: cotizacion.valor });
+  const e = cotizacion.error;
+  return e.codigo === "SIN_VALOR" ? ok({ estado: "SIN_VALOR", noches: e.noches }) : err(e.codigo);
+}
+
+/**
  * Las consultas de las tarifas (guard `tarifas.ver`; solo las sucursales del alcance de quien mira). `cotizar` es la cuenta pura del dominio sobre lo vigente: no escribe nada y nunca
  * inventa un precio (`SIN_VALOR` con cada noche que falta y por qué).
  */
@@ -132,7 +184,7 @@ export function crearConsultasDeTarifas(dependencias: DependenciasDeTarifas) {
       entrada: Readonly<{ tarifaId: string }>,
     ): Promise<R<FichaDeTarifa>> => {
       if (!esId(entrada.tarifaId)) return err("IDENTIFICADOR_INVALIDO");
-      return dependencias.transacciones.ejecutar({ contexto, ...LECTURA }, async (tx) => {
+      return dependencias.transacciones.ejecutar({ contexto, ...FOTO }, async (tx) => {
         const previo = await entrar(tx, contexto, dependencias, null);
         if (!previo.ok) return previo;
         const tarifa = await tarifaVisible(tx, contexto, entrada.tarifaId);
@@ -147,49 +199,9 @@ export function crearConsultasDeTarifas(dependencias: DependenciasDeTarifas) {
       if (!esId(entrada.tarifaId) || !esId(entrada.categoriaId))
         return err("IDENTIFICADOR_INVALIDO");
       return dependencias.transacciones.ejecutar(
-        { contexto, ...LECTURA },
-        async (tx): Promise<R<ResultadoDeCotizar>> => {
-          const previo = await entrar(tx, contexto, dependencias, null);
-          if (!previo.ok) return previo;
-          const tarifa = await tarifaVisible(tx, contexto, entrada.tarifaId);
-          if (!tarifa.ok) return tarifa;
-          const ficha = await fichaDe(tx, contexto, tarifa.valor);
-          const feriados: readonly Feriado[] = await tx.tarifas.feriadosVigentes(
-            contexto.empresaId,
-            [tarifa.valor.sucursalId],
-          );
-          const cotizacion = cotizarConLaTarifa(
-            {
-              id: ficha.tarifa.id,
-              pausada: ficha.tarifa.estado === "PAUSADA",
-              redondeo: ficha.tarifa.redondeo,
-              periodos: ficha.periodos.filter((p) => p.vigente),
-              // Los retirados ya no llegan (`fichaDe` los quita): acá el importe y el tipo nunca son nulos.
-              valores: ficha.valores.map((v): ValorVigente => ({
-                ...v,
-                importe: v.importe as string,
-              })),
-              reglas: ficha.reglas.map((r): ReglaVigente => ({
-                ...r,
-                tipo: r.tipo as NonNullable<ReglaCargada["tipo"]>,
-                valor: r.valor as string,
-              })),
-            },
-            {
-              categoriaId: entrada.categoriaId,
-              entrada: entrada.entrada,
-              salida: entrada.salida,
-              adultos: entrada.adultos,
-              menores: entrada.menores,
-              feriados: feriados.map((f) => f.fecha),
-            },
-          );
-          if (cotizacion.ok) return ok({ estado: "COTIZADA", cotizacion: cotizacion.valor });
-          const e = cotizacion.error;
-          return e.codigo === "SIN_VALOR"
-            ? ok({ estado: "SIN_VALOR", noches: e.noches })
-            : err(e.codigo);
-        },
+        { contexto, ...FOTO },
+        (tx): Promise<R<ResultadoDeCotizar>> =>
+          cotizarEnTx(tx, contexto, dependencias.reglas, entrada),
       );
     },
     listarFeriados: async (

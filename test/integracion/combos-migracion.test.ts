@@ -811,7 +811,7 @@ describe.skipIf(base === null)("migración 0181: combos (SQL directo)", () => {
   it("RLS forzada y una política por comando (SELECT e INSERT) en cada tabla nueva; la aplicación no tiene UPDATE ni DELETE", async () => {
     const r = await dueno.query<{ relname: string; forzada: boolean; comandos: string[] }>(
       `select c.relname, c.relforcerowsecurity as forzada,
-              array(select p.polcmd::text from pg_policy p where p.polrelid = c.oid order by 1) as comandos
+              array(select p.polcmd::text from pg_policy p where p.polrelid = c.oid and p.polname not like '%\\_publico\\_de\\_carta' order by 1) as comandos
          from pg_class c where c.relname = any($1) and c.relnamespace = 'public'::regnamespace order by 1`,
       [TABLAS],
     );
@@ -820,6 +820,19 @@ describe.skipIf(base === null)("migración 0181: combos (SQL directo)", () => {
       expect(fila.forzada, fila.relname).toBe(true);
       expect(fila.comandos, fila.relname).toEqual(["a", "r"]);
     }
+    // Las de la carta pública (0212) son SOLO de lectura y solo para el rol público, en las tres tablas que la regla «sale en la carta» necesita leer.
+    const publicas = await dueno.query<{ tabla: string; cmd: string; roles: string }>(
+      `select tablename as tabla, cmd, array_to_string(roles, ',') as roles from pg_policies
+        where schemaname = 'public' and tablename = any($1) and policyname like '%\\_publico\\_de\\_carta' order by 1`,
+      [TABLAS],
+    );
+    expect(publicas.rows).toEqual(
+      ["candidato_de_componente", "componente_de_conjunto", "version_de_conjunto"].map((tabla) => ({
+        tabla,
+        cmd: "SELECT",
+        roles: "pedernal_publico",
+      })),
+    );
     const privilegios = await dueno.query<{ n: number }>(
       `select count(*)::int as n from information_schema.role_table_grants
         where grantee = 'pedernal_app' and table_name = any($1) and privilege_type in ('UPDATE', 'DELETE', 'TRUNCATE')`,

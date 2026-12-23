@@ -127,6 +127,7 @@ const TABLAS_DE_NEGOCIO = [
   // La carta pública y el botón «Ocultar» (0043_carta_publica)
   "carta_publica",
   "disponibilidad_de_producto",
+  "conjunto_en_la_carta", // 0212 (el interruptor «Sale en la carta» de una promoción)
   // La identidad de la carta: el color de la empresa para sus cartas (0077_identidad_de_la_carta)
   "identidad_de_carta_empresa",
   // Las cuentas del proveedor de imágenes que cada empresa declara (0102_cuentas_de_imagen_declaradas)
@@ -284,6 +285,12 @@ const TABLAS_DE_NEGOCIO = [
   "valor_de_tarifa", // 0191
   "regla_de_tarifa", // 0191
   "feriado", // 0191
+  "pacto_de_precio", // renglones pactados
+  "renglon_pactado",
+  "folio", // la cuenta de la estadía
+  "vinculo_folio_estadia", // la cuenta de la estadía
+  "liquidacion", // la cuenta de la estadía
+  "cargo_de_folio", // la cuenta de la estadía
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
@@ -668,6 +675,12 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "valor_de_tarifa:SELECT", // 0191
           "regla_de_tarifa:SELECT", // 0191
           "feriado:SELECT", // 0191
+          "pacto_de_precio:SELECT", // renglones pactados
+          "renglon_pactado:SELECT",
+          "folio:SELECT", // la cuenta de la estadía
+          "vinculo_folio_estadia:SELECT", // la cuenta de la estadía
+          "liquidacion:SELECT", // la cuenta de la estadía
+          "cargo_de_folio:SELECT", // la cuenta de la estadía
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
@@ -749,6 +762,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "medio_de_reintegro:SELECT", // 0136
           "carta_publica:SELECT", // 0043
           "disponibilidad_de_producto:SELECT", // 0043
+          "conjunto_en_la_carta:SELECT", // 0212
           "identidad_de_carta_empresa:SELECT", // 0077
           "cuenta_de_imagen_declarada:SELECT", // 0102
           ...["portal_de_empresa", "portal_tarjeta", "portal_zona"].map(
@@ -1010,6 +1024,17 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["armado_id", "cama_id"].map((c) => `pedernal_app:estadia.${c}`),
           // 0178: la estadía se vincula una vez con un cliente y se anonimiza una vez
           ...["parte_id", "anonimizada_en"].map((c) => `pedernal_app:estadia.${c}`),
+          // Renglones pactados: lo único que cambia es que se anulan o se marcan como no dormidos
+          ...[
+            "estado",
+            "anulado_por_pacto_id",
+            "motivo_de_anulacion",
+            "no_dormida_por_pacto_id",
+            "liquidacion_id",
+          ].map((c) => `pedernal_app:renglon_pactado.${c}`),
+          // La cuenta de la estadía: la versión solo para tomar la fila; un cargo solo se marca anulado
+          "pedernal_app:folio.version",
+          "pedernal_app:cargo_de_folio.anulado_por_id",
           // 0171: figuras del salón; la figura cambia de lugar, de tamaño y de estado (nunca de tipo ni de sucursal); su casilla solo se activa o se desactiva
           ...["columna", "fila", "ancho", "alto", "activa"].map(
             (c) => `pedernal_app:figura_de_salon.${c}`,
@@ -1271,6 +1296,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["actualizado_en", "actualizado_por", "fuera_de_carta", "oculto"].map(
             (c) => `pedernal_app:disponibilidad_de_producto.${c}`,
           ), // 0043 y 0174
+          ...["actualizado_en", "actualizado_por", "sale", "seccion_de_carta_id"].map(
+            (c) => `pedernal_app:conjunto_en_la_carta.${c}`,
+          ), // 0212
           ...[
             "activa",
             "agrupar_en_carta",
@@ -1815,6 +1843,15 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "producto_id",
           "sucursal_id",
         ].map((c) => `disponibilidad_de_producto.${c}`),
+        ...[
+          "actualizado_en",
+          "actualizado_por",
+          "empresa_id",
+          "producto_id",
+          "sale",
+          "seccion_de_carta_id",
+          "sucursal_id",
+        ].map((c) => `conjunto_en_la_carta.${c}`), // 0212
         ...[
           "aplicada_en",
           "aplicada_por",
@@ -2501,6 +2538,70 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "cargado_en",
             "cargado_por",
           ].map((c) => `feriado.${c}`),
+          // Renglones pactados: ni estado, ni anulación, ni la marca de cuenta al nacer
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "estadia_id",
+            "tipo",
+            "huella",
+            "motivo",
+            "hecho_por",
+            "hecho_en",
+          ].map((c) => `pacto_de_precio.${c}`),
+          ...[
+            "empresa_id",
+            "sucursal_id",
+            "estadia_id",
+            "pacto_id",
+            "noche",
+            "producto_id",
+            "clave_de_ocupacion",
+            "cantidad",
+            "importe",
+            "origen",
+            "tarifa_id",
+            "valor_id",
+            "origen_del_precio",
+            "motivo_de_cortesia",
+            "no_dormida_por_pacto_id",
+          ].map((c) => `renglon_pactado.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "responsable_parte_id",
+            "abierto_por",
+            "abierto_en",
+          ].map((c) => `folio.${c}`),
+          ...["empresa_id", "sucursal_id", "folio_id", "estadia_id", "principal"].map(
+            (c) => `vinculo_folio_estadia.${c}`,
+          ),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "folio_id",
+            "estadia_id",
+            "huella",
+            "hecha_por",
+            "hecha_en",
+          ].map((c) => `liquidacion.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "folio_id",
+            "origen",
+            "estadia_id",
+            "renglon_id",
+            "producto_id",
+            "importe",
+            "cargado_por",
+            "cargado_en",
+            "anula_cargo_id",
+          ].map((c) => `cargo_de_folio.${c}`),
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
             "id",

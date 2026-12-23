@@ -13,6 +13,10 @@ import {
   type RepositorioDeCuentasDeImagen,
 } from "./repositorio-de-cuentas-de-imagen";
 import {
+  crearRepositorioDeConjuntoEnLaCarta,
+  type RepositorioDeConjuntoEnLaCarta,
+} from "./repositorio-de-conjunto-en-la-carta";
+import {
   crearRepositorioDeDisponibilidad,
   type RepositorioDeDisponibilidad,
 } from "./repositorio-de-disponibilidad";
@@ -51,6 +55,7 @@ export type RepositoriosDeCatalogo = Readonly<{
   cartasPublicas: RepositorioDeCartas;
   cuentasDeImagen: RepositorioDeCuentasDeImagen;
   disponibilidadDeProductos: RepositorioDeDisponibilidad;
+  conjuntosEnLaCarta: RepositorioDeConjuntoEnLaCarta;
   familias: RepositorioDeFamilias;
   fichasDeOpcion: RepositorioDeFichasDeOpcion;
   seccionesDeCarta: RepositorioDeSecciones;
@@ -73,6 +78,7 @@ export function crearRepositoriosDeCatalogo(db: {
     cartasPublicas: crearRepositorioDeCartas(conexion),
     cuentasDeImagen: crearRepositorioDeCuentasDeImagen(conexion),
     disponibilidadDeProductos: crearRepositorioDeDisponibilidad(conexion),
+    conjuntosEnLaCarta: crearRepositorioDeConjuntoEnLaCarta(conexion),
     familias: crearRepositorioDeFamilias(conexion),
     fichasDeOpcion: crearRepositorioDeFichasDeOpcion(conexion),
     seccionesDeCarta: crearRepositorioDeSecciones(conexion),

@@ -202,4 +202,94 @@ export type ReservasDb = {
     sucursal_id: string;
     ultimo: number;
   };
+  pacto_de_precio: {
+    id: Generated<string>;
+    empresa_id: string;
+    sucursal_id: string;
+    estadia_id: string;
+    tipo: string;
+    huella: string;
+    motivo: string | null;
+    hecho_por: string;
+    hecho_en: Date;
+    creado_en: Generated<Date>;
+  };
+  renglon_pactado: {
+    id: Generated<string>;
+    empresa_id: string;
+    sucursal_id: string;
+    estadia_id: string;
+    pacto_id: string;
+    noche: string;
+    producto_id: string;
+    clave_de_ocupacion: string | null;
+    cantidad: number;
+    /** `numeric(18,2)`: se lee como texto (`::text`); nunca pasa por un número de JavaScript. */
+    importe: string;
+    moneda: Generated<string>;
+    origen: string;
+    tarifa_id: string | null;
+    valor_id: string | null;
+    origen_del_precio: string | null;
+    motivo_de_cortesia: string | null;
+    estado: Generated<string>;
+    anulado_por_pacto_id: string | null;
+    motivo_de_anulacion: string | null;
+    no_dormida_por_pacto_id: string | null;
+    liquidacion_id: Generated<string | null>;
+    creado_en: Generated<Date>;
+  };
+  folio: {
+    id: Generated<string>;
+    empresa_id: string;
+    sucursal_id: string;
+    responsable_parte_id: string;
+    estado: Generated<string>;
+    abierto_por: string;
+    abierto_en: Date;
+    cerrado_por: string | null;
+    cerrado_en: Date | null;
+    creado_en: Generated<Date>;
+    actualizado_en: Generated<Date>;
+    version: Generated<number>;
+  };
+  vinculo_folio_estadia: {
+    empresa_id: string;
+    sucursal_id: string;
+    folio_id: string;
+    estadia_id: string;
+    principal: boolean;
+    creado_en: Generated<Date>;
+  };
+  liquidacion: {
+    id: Generated<string>;
+    empresa_id: string;
+    sucursal_id: string;
+    folio_id: string;
+    estadia_id: string;
+    huella: string;
+    hecha_por: string;
+    hecha_en: Date;
+    creado_en: Generated<Date>;
+  };
+  cargo_de_folio: {
+    id: Generated<string>;
+    empresa_id: string;
+    sucursal_id: string;
+    folio_id: string;
+    origen: string;
+    estadia_id: string;
+    renglon_id: string;
+    producto_id: string;
+    /** `numeric(18,2)`: se lee como texto (`::text`). */
+    importe: string;
+    moneda: Generated<string>;
+    /** La fija la base. */
+    fecha_negocio: Generated<string>;
+    cargado_por: string;
+    cargado_en: Date;
+    anula_cargo_id: string | null;
+    anulado_por_id: string | null;
+    creado_en: Generated<Date>;
+  };
 };

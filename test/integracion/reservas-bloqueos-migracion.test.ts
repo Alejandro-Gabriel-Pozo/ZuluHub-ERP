@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { aplicarLosRenglones, revertirLosRenglones } from "./reservas-renglones-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
 
@@ -552,6 +553,7 @@ describe.skipIf(base === null)(
             "reversiones/0175_revertir_armados_y_camas.sql",
             "reversiones/0173_revertir_estadias.sql",
           ];
+          await c.query(await revertirLosRenglones());
           for (const r of reversionesPosteriores) {
             await c.query(await readFile(join(CARPETA_DE_MIGRACIONES, r), "utf8"));
           }
@@ -570,6 +572,7 @@ describe.skipIf(base === null)(
           for (const n of [...posteriores].reverse()) {
             await c.query(await readFile(join(CARPETA_DE_MIGRACIONES, `${n}.sql`), "utf8"));
           }
+          await c.query(await aplicarLosRenglones());
         } finally {
           await c.end();
           await aparte.destruir();

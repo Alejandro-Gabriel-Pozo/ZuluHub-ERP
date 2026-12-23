@@ -1,37 +1,14 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { IvaDeLaEmpresa } from "./iva-de-la-empresa";
-import type { SalidaParaMarcar } from "../dominio/marca-de-salida";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { Transacciones } from "../../../puertos/transacciones";
-import type { RepositorioDePresentaciones, RepositorioDeProductos } from "../../catalogo/publico";
-import type { RepositoriosDeClientes } from "../../clientes/publico";
-import type { PuertosDeStock, TxDeStock } from "../../stock/publico";
-import type { RepositoriosDeCompras } from "../persistencia/repositorios-de-compras";
+import type { PuertosDeStock } from "../../stock/publico";
+import type { EgresoDeCaja, SalidasParaCompras } from "./puertos-de-caja";
+import type { TxDeCompras, TxDeConsultasDeCompras } from "./transaccion";
 
-/**
- * Lo que recibe el trabajo de una transacción de compras (ADR-004): los repositorios de compras, el directorio de partes (los proveedores son partes) y todo lo de stock (sucursal, auditoría, autorización,
- * estado de la empresa y los repositorios con que stock registra la entrada: la compra y su entrada de stock son UNA transacción). La composición lo arma sobre la conexión de la transacción.
- */
-export type TxDeCompras = TxDeStock &
-  RepositoriosDeCompras &
-  RepositoriosDeClientes &
-  /** Las presentaciones son del catálogo (X5): compras las lee por su repositorio, nunca por SQL a la tabla. */
-  Readonly<{ presentacionesDeProducto: RepositorioDePresentaciones }>;
-
-/** Los motivos por los que caja no deja sacar o devolver el efectivo de un pago (los que caja distingue, traducidos a los códigos de compras). */
-export type CodigoDeEgresoDeCaja =
-  | "CAJA_NO_ENCONTRADA"
-  | "CAJA_INACTIVA"
-  | "CAJA_DE_OTRA_SUCURSAL"
-  | "SIN_SESION_ABIERTA"
-  | "CAJA_EN_CIERRE"
-  | "JORNADA_DE_CAJA_NO_ABIERTA"
-  | "CAJA_SIN_EFECTIVO_SUFICIENTE"
-  | "EGRESO_DE_CAJA_RECHAZADO"
-  | "EGRESO_DE_CAJA_NO_ANULABLE"
-  | "CLAVE_REUTILIZADA"
-  | "SIN_PERMISO";
+export type { CodigoDeEgresoDeCaja, EgresoDeCaja, SalidasParaCompras } from "./puertos-de-caja";
+export type { TxDeCompras, TxDeConsultasDeCompras } from "./transaccion";
 
 export type CodigoDelLibroDeProveedores =
   | "LIBRO_DE_SALDOS_RECHAZADO"
@@ -328,60 +305,6 @@ export type LibroDeProveedores = Readonly<{
   >;
 }>;
 
-/**
- * El puerto de egreso de efectivo que declara compras y IMPLEMENTA la composición con caja (E9 T10b, D-E9-7: compras no importa caja). Corre en la transacción del
- * pago y NO autoriza (el permiso es el de la acción de compras que paga o anula el pago). `registrar` saca el importe de la caja abierta indicada; `anular` devuelve
- * lo sacado con un registro nuevo (`anulacionId: null` si el pago no había salido de la caja). Sin sesión abierta falla cerrado con su código: se puede pagar por otro medio.
- */
-export type EgresoDeCaja = Readonly<{
-  registrar(
-    tx: TxDeCompras,
-    contexto: ContextoOperativo,
-    entrada: Readonly<{
-      cajaId: string;
-      /**
-       * La sucursal en la que se espera la caja (una caja de otra se rechaza). `null` SOLO para un GASTO (GS-3): no tiene una sucursal única, la plata sale de una caja de una sucursal dentro del alcance de quien
-       * paga (no necesariamente una de las imputadas) y la composición toma la sucursal de la propia caja y la exige dentro de ese alcance.
-       */
-      sucursalId: string | null;
-      pagoId: string;
-      /** Texto decimal en pesos (`"2420.00"`). */
-      importe: string;
-      motivo: string;
-    }>,
-  ): Promise<
-    Resultado<Readonly<{ movimientoId: string; yaExistia: boolean }>, CodigoDeEgresoDeCaja>
-  >;
-  anular(
-    tx: TxDeCompras,
-    contexto: ContextoOperativo,
-    /** Con `cajaId` (la del pago a cuenta) se exige que esa caja esté dentro del alcance de quien anula, como al sacar el efectivo; sin él (el atajo de la factura completa), como siempre. */
-    entrada: Readonly<{ pagoId: string; motivo: string; cajaId?: string }>,
-  ): Promise<Resultado<Readonly<{ anulacionId: string | null }>, CodigoDeEgresoDeCaja>>;
-}>;
-
-/** Las salidas de Caja con rubro que compras lee para marcarlas contra un gasto (GS-MARCA): la composición lo implementa con caja. Solo lecturas, sin nombres de terceros y sin autorizar. */
-export type SalidasParaCompras = Readonly<{
-  /** Las NO anuladas de ese importe exacto, de esas sucursales y a lo sumo `dias` de `fecha`, las más recientes primero (hasta `limite`). */
-  candidatas(
-    tx: TxDeCompras | TxDeConsultasDeCompras,
-    contexto: ContextoOperativo,
-    entrada: Readonly<{
-      importe: string;
-      sucursalIds: readonly string[];
-      fecha: string;
-      dias: number;
-      limite: number;
-    }>,
-  ): Promise<readonly SalidaParaMarcar[]>;
-  /** Una salida con rubro por su id, anulada o no; `null` si no existe en la empresa. */
-  obtener(
-    tx: TxDeCompras | TxDeConsultasDeCompras,
-    contexto: ContextoOperativo,
-    entrada: Readonly<{ salidaId: string }>,
-  ): Promise<SalidaParaMarcar | null>;
-}>;
-
 export type DependenciasDeCompras = Readonly<{
   transacciones: Transacciones<TxDeCompras>;
   /** El catálogo de módulos y la matriz rol → acciones con los que el guard autoriza (los pasa la composición). */
@@ -404,16 +327,6 @@ export type DependenciasDeCompras = Readonly<{
   /** La condición de la empresa frente al IVA (la composición la lee de los datos fiscales). */
   ivaDeLaEmpresa: IvaDeLaEmpresa<TxDeCompras>;
 }>;
-
-/** Lo que reciben las consultas: transacciones de solo lectura con la autorización y los repositorios (que solo leen). */
-export type TxDeConsultasDeCompras = Pick<TxDeStock, "autorizacion"> &
-  RepositoriosDeCompras &
-  RepositoriosDeClientes &
-  Readonly<{
-    presentacionesDeProducto: RepositorioDePresentaciones;
-    /** Solo la lista del catálogo: «productos para comprar» busca con la MISMA regla de nombre que el catálogo (una regla, un lugar). */
-    productos: Pick<RepositorioDeProductos, "listar">;
-  }>;
 
 export type DependenciasDeConsultasDeCompras = Readonly<{
   transacciones: Transacciones<TxDeConsultasDeCompras>;

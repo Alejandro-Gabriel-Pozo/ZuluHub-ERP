@@ -5,6 +5,7 @@ import {
 import { crearApoyoDeLaExportacionDeCuentaCorriente } from "./apoyo-de-exportacion-de-cuenta-corriente";
 import { crearCobranzaACuenta, crearConsultasDeLaCobranzaACuenta } from "./cobranza-a-cuenta";
 import { crearCobroACuenta } from "./cobro-a-cuenta";
+import { crearCompensacion, crearConsultasDeLaCompensacion } from "./compensacion";
 import { crearCuentasDeConsumoParaVender } from "./cuentas-de-consumo-para-vender";
 import { perezoso } from "./perezoso";
 import type { BaseDeWeb } from "./web-base";
@@ -66,6 +67,19 @@ export function armarWebDeCuentaCorriente({ conexiones, reglas }: BaseDeWeb) {
     }),
     consultasDeLaCobranzaACuenta: perezoso(() =>
       crearConsultasDeLaCobranzaACuenta({ transacciones: conexiones.transaccionesDeApp(), reglas }),
+    ),
+    /**
+     * «Compensar cuentas» (D): compensar las dos cuentas de una parte y anular una compensación (cada caso con SU acción, `cuenta_corriente.compensar`), y la hoja de la pantalla (`cuenta_corriente.ver`).
+     */
+    compensacion: perezoso(() => {
+      const casos = crearCompensacion({ transacciones: conexiones.transaccionesDeApp(), reglas });
+      return {
+        compensarCuentas: casos.compensarCuentas,
+        anularCompensacion: casos.anularCompensacion,
+      };
+    }),
+    consultasDeLaCompensacion: perezoso(() =>
+      crearConsultasDeLaCompensacion({ transacciones: conexiones.transaccionesDeApp(), reglas }),
     ),
   };
 }

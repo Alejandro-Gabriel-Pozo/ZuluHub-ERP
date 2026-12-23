@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-126",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Una seña se devuelve solo por lo no retenido; facturada, pide nota de crédito o permiso con motivo; nunca dos veces (lo impide la base); en efectivo sin caja abierta queda pendiente de resolver.",
+  "que_cambia": "La devolución de un ingreso anotado en la cuenta sigue solo dentro de otra operación (hoy: desdeElLibro). Lo pendiente sin caja REEMPLAZA esa parte de la revisión 3 (14/12), donde el código rechaza. Se construye con T7.",
+  "donde": "Mensaje del dueño del 22/12/2026: «A, con estas condiciones»: «no se retiene por la política de cancelación», «sin su nota de crédito, salvo permiso explícito con motivo», «garantizado por la base de datos», «pendiente de resolver»"
+}

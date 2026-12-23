@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-025",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "La seña de una reserva NO suma al saldo ni al disponible del cliente: se ve en la ficha en un renglón aparte con su reserva y se aplica una sola vez a la cuenta de esa estadía.",
+  "que_cambia": "Si al cancelar se deja a favor (solo cliente identificado), recién ahí suma. Devolver una seña baja la seña retenida, no la deuda. No cambia cómo se factura. Hoy el código la suma: se corrige antes de que Reservas cree señas.",
+  "donde": "Mensaje del dueño del 22/12/2026: «DEC-CCL-025: A (no suma). Hacerlo antes de que Reservas cree señas.» y «Es una regla interna de saldo. No cambia cómo se factura la seña.»"
+}

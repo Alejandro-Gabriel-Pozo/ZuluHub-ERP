@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
+import {
+  esCero,
+  importeDeRenglon,
+  importeInverso,
+  laNocheSePuedePasar,
+  nochesSinPrecio,
+  renglonesFueraDeLasNoches,
+  repartirElTotal,
+  sumaMenorQue,
+} from "./precio-pactado";
+
+const f = (t: string) => t as FechaCivil;
+const TRES = [f("2027-01-10"), f("2027-01-11"), f("2027-01-12")];
+
+describe("precio pactado: dominio", () => {
+  it("las noches sin precio son las de [entrada, salida) que no tienen renglón, en orden", () => {
+    expect(nochesSinPrecio(f("2027-01-10"), f("2027-01-13"), [])).toEqual(TRES);
+    expect(nochesSinPrecio(f("2027-01-10"), f("2027-01-13"), ["2027-01-11", "2027-01-11"])).toEqual(
+      [f("2027-01-10"), f("2027-01-12")],
+    );
+    expect(nochesSinPrecio(f("2027-01-10"), f("2027-01-11"), ["2027-01-10"])).toEqual([]);
+    expect(nochesSinPrecio(f("2027-01-10"), f("2027-01-10"), [])).toEqual([]);
+  });
+
+  it("queda fuera lo anterior a la entrada y desde el día de salida", () => {
+    const renglones = ["2027-01-09", "2027-01-10", "2027-01-12", "2027-01-13"].map((noche) => ({
+      noche,
+    }));
+    expect(renglonesFueraDeLasNoches(renglones, "2027-01-10", "2027-01-13")).toEqual([
+      { noche: "2027-01-09" },
+      { noche: "2027-01-13" },
+    ]);
+  });
+
+  it("100,00 en 3 noches es 33,33 + 33,33 + 33,34: el resto va a la última", () => {
+    expect(repartirElTotal("100", TRES, null)).toEqual({
+      ok: true,
+      valor: [
+        { noche: TRES[0], importe: "33.33", motivoDeCortesia: null },
+        { noche: TRES[1], importe: "33.33", motivoDeCortesia: null },
+        { noche: TRES[2], importe: "33.34", motivoDeCortesia: null },
+      ],
+    });
+  });
+
+  it("un total que deja una noche en cero exige motivo, y el motivo queda solo en esas noches", () => {
+    expect(repartirElTotal("0.02", TRES, null)).toEqual({
+      ok: false,
+      error: "CORTESIA_SIN_MOTIVO",
+    });
+    expect(repartirElTotal("0.02", TRES, "Atención")).toEqual({
+      ok: true,
+      valor: [
+        { noche: TRES[0], importe: "0.00", motivoDeCortesia: "Atención" },
+        { noche: TRES[1], importe: "0.00", motivoDeCortesia: "Atención" },
+        { noche: TRES[2], importe: "0.02", motivoDeCortesia: null },
+      ],
+    });
+    expect(repartirElTotal("0", TRES, null)).toEqual({ ok: false, error: "CORTESIA_SIN_MOTIVO" });
+    expect(repartirElTotal("0.03", TRES, null).ok).toBe(true);
+  });
+
+  it("un motivo de cortesía sin ninguna noche en cero se rechaza", () => {
+    expect(repartirElTotal("100", TRES, "Atención")).toEqual({
+      ok: false,
+      error: "MOTIVO_INVALIDO",
+    });
+    expect(importeDeRenglon("1", "Atención")).toEqual({ ok: false, error: "MOTIVO_INVALIDO" });
+  });
+
+  it("un total ausente, mal escrito, negativo o numérico se rechaza, y sin noches no se reparte", () => {
+    for (const total of [null, undefined, "", "-1", "1,5", "1.234", 100]) {
+      expect(repartirElTotal(total, TRES, "x")).toEqual({ ok: false, error: "IMPORTE_INVALIDO" });
+    }
+    expect(repartirElTotal("10", [], "x")).toEqual({ ok: false, error: "IMPORTE_INVALIDO" });
+  });
+
+  it("el importe de un renglón sale canónico; en cero exige motivo", () => {
+    expect(importeDeRenglon("0100.5", null)).toEqual({ ok: true, valor: "100.50" });
+    expect(importeDeRenglon("0", null)).toEqual({ ok: false, error: "CORTESIA_SIN_MOTIVO" });
+    expect(importeDeRenglon("0", "x")).toEqual({ ok: true, valor: "0.00" });
+    expect(importeDeRenglon(null, "x")).toEqual({ ok: false, error: "IMPORTE_INVALIDO" });
+    expect(importeDeRenglon("x", "x")).toEqual({ ok: false, error: "IMPORTE_INVALIDO" });
+    expect(esCero("0.00")).toBe(true);
+    expect(esCero("0.01")).toBe(false);
+  });
+
+  it("se pasan las noches ya empezadas antes de hoy y la de la entrada: lo que una salida anticipada ya no saca", () => {
+    const dormida = { noDormida: false, finalizada: false };
+    expect(laNocheSePuedePasar("2027-01-10", "2027-01-10", "2027-01-10", dormida)).toBe(true);
+    expect(laNocheSePuedePasar("2027-01-11", "2027-01-11", "2027-01-10", dormida)).toBe(false);
+    expect(laNocheSePuedePasar("2027-01-11", "2027-01-12", "2027-01-10", dormida)).toBe(true);
+    expect(laNocheSePuedePasar("2027-01-12", "2027-01-11", "2027-01-10", dormida)).toBe(false);
+  });
+
+  it("la noche no dormida se pasa solo con la estadía finalizada, sea cual sea el día", () => {
+    const enCasa = { noDormida: true, finalizada: false };
+    const finalizada = { noDormida: true, finalizada: true };
+    expect(laNocheSePuedePasar("2027-01-10", "2027-01-20", "2027-01-10", enCasa)).toBe(false);
+    expect(laNocheSePuedePasar("2027-01-20", "2027-01-11", "2027-01-10", finalizada)).toBe(true);
+  });
+
+  it("el inverso de un cargo es el mismo importe con el signo cambiado", () => {
+    expect(importeInverso("33.34")).toBe("-33.34");
+    expect(importeInverso("-33.34")).toBe("33.34");
+    expect(importeInverso("0.00")).toBe("0.00");
+  });
+
+  it("la suma de una noche es menor que la de referencia solo si de verdad es menor", () => {
+    expect(sumaMenorQue(["99.99"], ["100.00"])).toBe(true);
+    expect(sumaMenorQue(["100.00"], ["100.00"])).toBe(false);
+    expect(sumaMenorQue(["100.01"], ["100.00"])).toBe(false);
+    expect(sumaMenorQue(["60.00", "40.00"], ["50.00", "50.00"])).toBe(false);
+    expect(sumaMenorQue(["60.00", "39.99"], ["100.00"])).toBe(true);
+  });
+});

@@ -258,6 +258,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/precios"
     },
+    "catalogo.cambiarSaleEnLaCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/promociones/[id]"
+    },
     "catalogo.clasificarProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
@@ -485,6 +489,10 @@
     "catalogo.retirarCuentaDeImagen": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/carta-en-linea/cuentas-de-fotos"
+    },
+    "catalogo.saleEnLaCartaDeLasPromociones": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/promociones/[id]"
     },
     "catalogo.verCartaPublica": {
       "estado": "CON_PANTALLA",
@@ -865,10 +873,8 @@
       "ruta": "web:/s/app/compras/nivel"
     },
     "compras.configurarDestinatarioDePedidos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Pedido de pago a Administración (17/12/2026): el servidor y su guarda están hechos; la pantalla de pedir el pago, ver los pedidos y anular es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
-      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/destinatario"
     },
     "compras.configurarTolerancias": {
       "estado": "SOLO_SERVIDOR",
@@ -934,10 +940,8 @@
       "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.destinatarioDePedidos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Pedido de pago a Administración (17/12/2026): la consulta está hecha; la pantalla de pedidos de pago es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
-      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/destinatario"
     },
     "compras.devolverAlProveedor": {
       "estado": "CON_PANTALLA",
@@ -1296,16 +1300,16 @@
       "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta"
     },
     "cuenta_corriente.anularCompensacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "C (18/12/2026): la compensación entre las dos cuentas de una parte y su anulación son solo servidor; la pantalla de compensar es el tramo siguiente del plan de Organismos.",
-      "tramo": "D: pantalla de compensar las cuentas de una parte (elegir facturas de cada lado, importe y referencia; anular).",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/compensar"
     },
     "cuenta_corriente.compensarCuentas": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "C (18/12/2026): la compensación entre las dos cuentas de una parte y su anulación son solo servidor; la pantalla de compensar es el tramo siguiente del plan de Organismos.",
-      "tramo": "D: pantalla de compensar las cuentas de una parte (elegir facturas de cada lado, importe y referencia; anular).",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/compensar"
+    },
+    "cuenta_corriente.hojaDeLaCompensacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/compensar"
     },
     "cuenta_corriente.deshacerAplicacionDeSaldoAFavor": {
       "estado": "CON_PANTALLA",
@@ -2772,6 +2776,60 @@
     "reservas.cambiarCapacidadDelTipo": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.abrirCuentaDeLaEstadia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T4 de Reservas (21/12/2026): el servidor de la cuenta de la estadía va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
+      "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
+      "vence": "2027-03-10"
+    },
+    "reservas.cuentaDeLaEstadia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T4 de Reservas (21/12/2026): el servidor de la cuenta de la estadía va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
+      "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
+      "vence": "2027-03-10"
+    },
+    "reservas.pasarNochesALaCuenta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T4 de Reservas (21/12/2026): el servidor de la cuenta de la estadía va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
+      "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
+      "vence": "2027-03-10"
+    },
+    "reservas.ajustarPrecio": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
+      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
+      "vence": "2027-03-10"
+    },
+    "reservas.copiarPrecioPactado": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
+      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
+      "vence": "2027-03-10"
+    },
+    "reservas.pactarPrecio": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
+      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
+      "vence": "2027-03-10"
+    },
+    "reservas.precioDeLaEstadia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
+      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
+      "vence": "2027-03-10"
+    },
+    "reservas.cortesiasPorUsuarioYDia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T3 de Reservas (22/12/2026): el dueño pidió el reporte de noches sin cargo por usuario y día; primero el servidor, la pantalla es un tramo aparte.",
+      "tramo": "T3 pantalla: reporte de cortesías.",
+      "vence": "2027-03-10"
+    },
+    "reservas.quitarRenglones": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
+      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
+      "vence": "2027-03-10"
     },
     "reservas.crearEstadia": {
       "estado": "SOLO_SERVIDOR",

@@ -14,6 +14,8 @@ import type { CapacidadVigente, TipoDeHabitacion } from "../persistencia/reposit
 import { crearConsultasDeArmados } from "./armados";
 import { crearConsultasDeBloqueos } from "./bloqueos";
 import { crearConsultasDeEstadias } from "./estadias";
+import { crearConsultasDePrecio } from "./precio";
+import { crearConsultasDeCuenta } from "./cuenta";
 import { crearConsultaDelHuespedRecurrente } from "./huesped-recurrente";
 import { crearConsultasDeLaReserva } from "./reservas";
 import { crearConsultasDeDisponibilidad } from "./disponibilidad";
@@ -220,6 +222,8 @@ export function crearConsultasDeReservas(dependencias: DependenciasDeReservas) {
     },
     ...crearConsultasDeBloqueos(dependencias),
     ...crearConsultasDeEstadias(dependencias),
+    ...crearConsultasDePrecio(dependencias),
+    ...crearConsultasDeCuenta(dependencias),
     ...crearConsultaDelHuespedRecurrente(dependencias),
     ...crearConsultasDeArmados(dependencias),
     ...crearConsultasDeLaReserva(dependencias),
