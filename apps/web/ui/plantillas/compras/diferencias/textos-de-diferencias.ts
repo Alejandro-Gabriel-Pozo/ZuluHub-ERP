@@ -6,6 +6,7 @@ export function textosDeDiferencias() {
     titulo: texto({}, "roles.accion.diferencias_de_compra.ver"),
     resolver: texto({}, "roles.accion.diferencias_de_compra.resolver"),
     motivo: texto({}, "ventas.ticket.motivo"),
+    tolerancias: texto({}, "roles.accion.compras.configurar_tolerancias"),
     vincular: texto({}, "compras.diferencia.vincular_documento"),
     cambiar: texto({}, "compras.diferencia.cambiar_lo_pedido"),
     cubierto: texto({}, "compras.diferencia.cubierto"),

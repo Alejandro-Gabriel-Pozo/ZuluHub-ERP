@@ -392,6 +392,13 @@
     "apps/web/ui/plantillas/compras/diferencias/*",
     "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
   ],
+  "test/web/ficha-de-tolerancias-de-compras.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/diferencias/**",
+    "apps/web/app/s/app/acciones-de-tolerancias-de-compras.ts",
+    "apps/web/servidor/tolerancias-de-compras.ts",
+    "apps/web/ui/plantillas/compras/diferencias/*",
+    "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
+  ],
   "test/web/ficha-de-pedidos-de-pago.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/pedidos-de-pago/**",
     "apps/web/app/s/app/acciones-de-pedidos-de-pago.ts",
