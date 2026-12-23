@@ -272,6 +272,58 @@
       "decision": "DEC-COM-225"
     }
   },
+  "compras.tolerancia.cantidad": {
+    "porDefecto": "Cantidad de más (%)",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-tolerancias.ts",
+        "nombre": "textosDeTolerancias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-226"
+    }
+  },
+  "compras.tolerancia.precio": {
+    "porDefecto": "Precio (%)",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-tolerancias.ts",
+        "nombre": "textosDeTolerancias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-226"
+    }
+  },
+  "compras.tolerancia.importe": {
+    "porDefecto": "Importe máximo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-tolerancias.ts",
+        "nombre": "textosDeTolerancias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-226"
+    }
+  },
+  "compras.tolerancia.recepcion": {
+    "porDefecto": "Recepción de más (%)",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-tolerancias.ts",
+        "nombre": "textosDeTolerancias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-226"
+    }
+  },
   "compras.factura.tomar_costo": {
     "porDefecto": "Tomar el costo de la factura",
     "usos": [

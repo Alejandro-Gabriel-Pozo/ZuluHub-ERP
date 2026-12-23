@@ -5,6 +5,7 @@ import {
   puedeResolverDiferencias,
 } from "../../../../../../servidor/diferencias";
 import { EnlaceDeAccion } from "../../../../../../ui/componentes/EnlaceDeAccion";
+import { puedeConfigurarTolerancias } from "../../../../../../servidor/tolerancias-de-compras";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { paginaSiguienteDe } from "../../../../../../ui/patrones/paginacion-por-cursor";
 import { HojaDeCambiarLoPedido } from "../../../../../../ui/plantillas/compras/diferencias/HojaDeCambiarLoPedido.cliente";
@@ -15,6 +16,7 @@ import { textosDeDiferencias } from "../../../../../../ui/plantillas/compras/dif
 import {
   direccionDeLasDiferencias,
   rutaDeLaDiferencia,
+  RUTA_DE_TOLERANCIAS,
 } from "../../../../../../ui/plantillas/compras/rutas-de-compras";
 import { cambiarLoPedidoAccion, resolverDiferenciaAccion } from "../../../acciones-de-diferencias";
 
@@ -32,6 +34,7 @@ export default async function PaginaDeLasDiferencias({
       if (!lista.ok) return <ErrorDelDetalle error={lista.error} />;
       const textos = textosDeDiferencias();
       const puede = await puedeResolverDiferencias(contexto);
+      const configura = await puedeConfigurarTolerancias(contexto);
       const { estado, siguiente, diferencias } = lista.dato;
       const opciones = Object.entries(textos.resoluciones).map(([valor, etiqueta]) => ({
         valor,
@@ -41,6 +44,13 @@ export default async function PaginaDeLasDiferencias({
         <PantallaDeListaDeDiferencias
           filas={filasDeDiferencias(diferencias, textos)}
           estado={estado}
+          tolerancias={
+            configura ? (
+              <EnlaceDeAccion href={RUTA_DE_TOLERANCIAS} variante="secundaria">
+                {textos.tolerancias}
+              </EnlaceDeAccion>
+            ) : null
+          }
           textos={textos}
           paginaSiguiente={paginaSiguienteDe(siguiente, textos.paginaSiguiente, (cursor) =>
             direccionDeLasDiferencias(estado, cursor),

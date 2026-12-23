@@ -14,9 +14,12 @@ export function PantallaDeListaDeDiferencias({
   textos,
   paginaSiguiente,
   accionDe,
+  tolerancias,
 }: Readonly<{
   filas: readonly FilaDeDiferencia[];
   estado: string;
+  /** El enlace a las tolerancias, solo con permiso de cambiarlas. */
+  tolerancias?: ReactNode;
   textos: TextosDeDiferencias;
   paginaSiguiente: EnlaceDePaginaSiguiente;
   /** El botón de cada fila, solo si hay permiso y corresponde. */
@@ -35,6 +38,7 @@ export function PantallaDeListaDeDiferencias({
           </EnlaceDeAccion>
         ))}
       </nav>
+      {tolerancias}
       {filas.length === 0 ? (
         <p className={estilos["suave"]}>{textos.sinResultados}</p>
       ) : (
