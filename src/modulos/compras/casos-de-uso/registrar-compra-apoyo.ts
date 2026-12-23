@@ -106,6 +106,8 @@ export async function prepararFactura(
   lineas: readonly Pick<LineaCalculada, "cantidadEnStock">[] | null,
   /** El período de IVA elegido (`AAAA-MM-01`) con que se imputa; `null` = el mes de la fecha. El de una factura está en ella; el de un gasto, en el gasto. */
   periodoElegido: string | null,
+  /** `true`: el importe se reparte entre dos o más sucursales (solo un gasto; DEC-COM-232). */
+  seReparte = false,
 ): Promise<R<FacturaPreparada>> {
   const { empresaId } = contexto;
   // El período elegido (solo si lo informó la persona) tiene que caer entre el mes de la fecha y el mes actual; antes de escribir nada (ni el CUIT en la ficha).
@@ -146,7 +148,11 @@ export async function prepararFactura(
     condicionDeLaEmpresa: credito.valor.condicion,
   });
   if (!calculado.ok) return calculado;
-  const tope = resolverElTopeDeLaDiferencia(calculado.valor, factura.motivoDeLaDiferencia ?? null);
+  const tope = resolverElTopeDeLaDiferencia(
+    calculado.valor,
+    factura.motivoDeLaDiferencia ?? null,
+    seReparte,
+  );
   if (!tope.ok) return tope;
 
   // El CUIT: en la primera factura es obligatorio y se guarda en la parte; si ya tiene uno y la factura trae otro, no se pisa.

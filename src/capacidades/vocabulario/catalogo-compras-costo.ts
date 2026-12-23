@@ -167,6 +167,21 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     usos: [{ como: "DATO", dato: "motivo-de-la-diferencia" }],
     fuente: { decision: "DEC-COM-175" },
   },
+  // Gasto repartido con la diferencia fuera del tope (DEC-COM-232): la diferencia la arma el servidor.
+  "compras.error.diferencia_no_se_reparte": {
+    porDefecto:
+      "La diferencia es de $ {importe} y no se reparte entre sucursales. Revisá renglones, percepciones o el total.",
+    marcadores: ["importe"],
+    largoMaximo: 140,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/capacidades/experiencia/respuesta-de-compras.ts",
+        nombre: "CLAVES_DE_ERRORES_DE_COMPRAS",
+      },
+    ],
+    fuente: { decision: "DEC-COM-232" },
+  },
   // Datos fiscales y fecha del comprobante (COM-03b): los dos textos los aprobó el dueño el 06/12/2026 (DEC-COM-140 y DEC-COM-141). La fecha la arma el servidor.
   "compras.error.fecha_anterior_a_los_datos_fiscales": {
     porDefecto:

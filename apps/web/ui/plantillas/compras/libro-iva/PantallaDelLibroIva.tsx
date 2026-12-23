@@ -1,3 +1,4 @@
+import { Aviso } from "../../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
 import { RUTA_DE_EXPORTAR_EL_LIBRO_IVA, RUTA_DEL_LIBRO_IVA } from "../rutas-de-compras";
 import type { TextosDeCompras } from "../textos-de-compras";
@@ -50,6 +51,7 @@ export function PantallaDelLibroIva({
         hasta={hasta}
         textos={{ desde: textos.desde, hasta: textos.hasta, aplicar: textos.aplicarFiltros }}
       />
+      {libro === null || libro.aviso === null ? null : <Aviso tono="aviso">{libro.aviso}</Aviso>}
       {armado === null ? null : (
         // La tabla se desliza sola (no la página): la zona recibe el foco para moverla con el teclado.
         <div className={tabla["contenedor"]} role="region" aria-label={titulo} tabIndex={0}>

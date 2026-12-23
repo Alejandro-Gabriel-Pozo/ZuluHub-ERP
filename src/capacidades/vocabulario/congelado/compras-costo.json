@@ -569,6 +569,21 @@
       "decision": "DEC-COM-175"
     }
   },
+  "compras.error.diferencia_no_se_reparte": {
+    "porDefecto": "La diferencia es de $ {importe} y no se reparte entre sucursales. Revisá renglones, percepciones o el total.",
+    "marcadores": ["importe"],
+    "largoMaximo": 140,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-compras.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_COMPRAS"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-232"
+    }
+  },
   "compras.error.fecha_anterior_a_los_datos_fiscales": {
     "porDefecto": "La fecha es anterior al {fecha}, desde cuando rigen los datos fiscales cargados. Cambiá la fecha o pedile a un administrador que cargue los datos de ese período.",
     "marcadores": ["fecha"],

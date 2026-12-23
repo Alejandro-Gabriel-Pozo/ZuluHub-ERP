@@ -214,6 +214,19 @@ export function totalesDelLibro(
   };
 }
 
+/**
+ * Cuántos comprobantes NO anulados tienen importe en «Otro tributo» (lo cargado así y lo «sin clasificar», que comparten columna). Uno anulado no cuenta aunque su anulación caiga fuera del rango y solo se vea su fila.
+ */
+export function contarEnOtroTributo(
+  filas: readonly FilaDelLibro[],
+  comprobantes: readonly ComprobanteParaElLibro[],
+): number {
+  const anulados = new Set(comprobantes.filter((c) => c.estado === "ANULADO").map((c) => c.id));
+  return filas.filter(
+    (f) => !anulados.has(f.comprobanteId) && f.tributos.some((t) => t.tipo === "OTRO_TRIBUTO"),
+  ).length;
+}
+
 /** El libro completo de un rango de meses: las filas de todos los comprobantes, ordenadas, con las alícuotas que aparecen y los totales. */
 export function armarElLibro(
   comprobantes: readonly ComprobanteParaElLibro[],
@@ -225,7 +238,8 @@ export function armarElLibro(
   const alicuotas = alicuotasQueAparecen(filas);
   const tributos = tributosQueAparecen(filas);
   const totales = totalesDelLibro(filas, alicuotas, tributos);
-  return { ...periodo, filas, alicuotas, tributos, totales };
+  const importesEnOtroTributo = contarEnOtroTributo(filas, comprobantes);
+  return { ...periodo, filas, alicuotas, tributos, totales, importesEnOtroTributo };
 }
 
 export { esAlicuotaDelLibro };
