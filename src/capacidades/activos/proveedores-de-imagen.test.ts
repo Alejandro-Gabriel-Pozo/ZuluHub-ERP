@@ -55,4 +55,10 @@ describe("PROVEEDORES_DE_IMAGEN", () => {
       "c_limit,w_240,h_240,f_webp,q_80",
     );
   });
+
+  it("el logo del PDF (DEC-FIS-053): el mismo recorte de 240 sin agrandar, JPEG sobre fondo blanco explícito y calidad fija", () => {
+    expect(PROVEEDORES_DE_IMAGEN.CLOUDINARY.transformacionDeLogoParaPdf).toBe(
+      "c_limit,w_240,h_240,b_white,f_jpg,q_80",
+    );
+  });
 });

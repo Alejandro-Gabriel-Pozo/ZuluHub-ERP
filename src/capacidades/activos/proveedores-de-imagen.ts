@@ -48,6 +48,8 @@ export interface DefinicionDeProveedor {
   readonly transformacion: (variante: VarianteDeFoto) => string;
   /** La que pedimos para el logo de la carta: sin recorte 4:3, nunca más grande que el lado máximo. */
   readonly transformacionDeLogo: string;
+  /** La que pedimos para el logo del PDF de la factura (DEC-FIS-053): el mismo recorte que `transformacionDeLogo`, pero JPEG (pdfkit no embebe WebP) sobre fondo blanco explícito (el papel es blanco y el JPEG no tiene transparencia). */
+  readonly transformacionDeLogoParaPdf: string;
   /** La que pedimos para el ícono de la pestaña: `c_pad` (contain) sobre fondo liso, cuadrado de `LADO_DEL_ICONO`: el logo ancho o alto entra entero, sin recorte ni deformación. */
   readonly transformacionDeIcono: string;
   /** La que pedimos para la imagen del portal: `c_limit` achica sin agrandar ni recortar, conserva la proporción (y las zonas, que son % de la imagen, siguen cayendo donde se marcaron). */
@@ -66,6 +68,7 @@ export const PROVEEDORES_DE_IMAGEN = {
     transformacion: (variante) => `c_fill,ar_4:3,w_${variante},f_webp,q_80`,
     // `c_limit` achica sin agrandar ni recortar: el logo conserva su proporción.
     transformacionDeLogo: `c_limit,w_${LADO_MAXIMO_DE_LOGO_EXTERNO},h_${LADO_MAXIMO_DE_LOGO_EXTERNO},f_webp,q_80`,
+    transformacionDeLogoParaPdf: `c_limit,w_${LADO_MAXIMO_DE_LOGO_EXTERNO},h_${LADO_MAXIMO_DE_LOGO_EXTERNO},b_white,f_jpg,q_80`,
     transformacionDeIcono: `c_pad,w_${LADO_DEL_ICONO},h_${LADO_DEL_ICONO},b_white,f_webp,q_80`,
     transformacionDeImagenDelPortal: `c_limit,w_${LADO_MAXIMO_DE_IMAGEN_DEL_PORTAL},h_${LADO_MAXIMO_DE_IMAGEN_DEL_PORTAL},f_webp,q_80`,
   },

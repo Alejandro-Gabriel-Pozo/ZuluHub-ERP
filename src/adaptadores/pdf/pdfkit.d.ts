@@ -12,6 +12,13 @@ declare module "pdfkit" {
     lineBreak?: boolean;
   }
 
+  /** Lo de `image()` de pdfkit 0.20.2 que se usa: el logo entra entero y centrado en un cuadrado (`fit`, `align` y `valign` son del propio pdfkit). */
+  interface OpcionesDeImagen {
+    fit?: readonly [number, number];
+    align?: "center";
+    valign?: "center";
+  }
+
   interface OpcionesDelDocumento {
     size?: readonly [number, number];
     margin?: number;
@@ -36,6 +43,7 @@ declare module "pdfkit" {
     heightOfString(texto: string, opciones?: OpcionesDeTexto): number;
     widthOfString(texto: string, opciones?: OpcionesDeTexto): number;
     currentLineHeight(conInterlineado?: boolean): number;
+    image(imagen: Buffer, x: number, y: number, opciones?: OpcionesDeImagen): this;
     rect(x: number, y: number, ancho: number, alto: number): this;
     moveTo(x: number, y: number): this;
     lineTo(x: number, y: number): this;
