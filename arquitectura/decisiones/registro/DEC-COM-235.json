@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-235",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CORREGIDA",
+  "decision": "Anular una factura de compra no revierte el costo que ya se tomó; al anular se avisa.",
+  "que_cambia": "Es el aviso al ANULAR una factura de compra. Condición del dueño: «al anular, avisar que el costo no cambia y qué productos afecta». El aviso no menciona «Corregir lo recibido». Pendiente de construir.",
+  "donde": "Dueño 23/12/2026, segunda tanda (vía Padre): «1 A, 2 E, 3 sí a las siete (5: G), 4 A, 5 sí.» y «El aviso no menciona «Corregir lo recibido».»"
+}

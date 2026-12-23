@@ -30,6 +30,7 @@ export default async function PaginaDelGastoPorRubro({
         <PantallaDelGastoPorRubro
           informe={informe === null ? null : informe.dato}
           textos={textosDeCompras()}
+          titulo={texto({}, "compras.gasto_por_rubro.titulo")}
           tituloDeLasSalidasConFactura={texto({}, "compras.gasto_por_rubro.salidas_con_factura")}
           desde={desde}
           hasta={hasta}

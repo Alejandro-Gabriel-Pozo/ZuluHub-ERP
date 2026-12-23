@@ -43,6 +43,7 @@ describe("PantallaDelLibroIva", () => {
       <PantallaDelLibroIva
         libro={LIBRO}
         textos={textosDeCompras()}
+        titulo="Libro IVA Compras"
         desde="2026-10-01"
         hasta="2026-10-31"
       />,
@@ -57,11 +58,29 @@ describe("PantallaDelLibroIva", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("en el celular la tabla se desliza sola, no la página, y su zona recibe el foco con el título como nombre", async () => {
+    await page.viewport(390, 844);
+    await render(
+      <PantallaDelLibroIva
+        libro={LIBRO}
+        textos={textosDeCompras()}
+        titulo="Libro IVA Compras"
+        desde="2026-10-01"
+        hasta="2026-10-31"
+      />,
+    );
+    const zona = page.getByRole("region", { name: "Libro IVA Compras" });
+    await expect.element(zona).toHaveAttribute("tabindex", "0");
+    expect(getComputedStyle(zona.element()).overflowX).toBe("auto");
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
+  });
+
   it("«Exportar» baja el período aplicado y el formulario envía por GET al libro", async () => {
     await render(
       <PantallaDelLibroIva
         libro={LIBRO}
         textos={textosDeCompras()}
+        titulo="Libro IVA Compras"
         desde="2026-10-01"
         hasta="2026-10-31"
       />,
@@ -78,7 +97,13 @@ describe("PantallaDelLibroIva", () => {
 
   it("sin período elegido solo se ve el formulario: ni tabla ni enlace de descarga, y ningún botón de acción más que «Aplicar filtros»", async () => {
     await render(
-      <PantallaDelLibroIva libro={null} textos={textosDeCompras()} desde={null} hasta={null} />,
+      <PantallaDelLibroIva
+        libro={null}
+        textos={textosDeCompras()}
+        titulo="Libro IVA Compras"
+        desde={null}
+        hasta={null}
+      />,
     );
     expect(document.querySelector("table")).toBeNull();
     expect(page.getByRole("link", { name: textosDeCompras().exportar }).elements()).toHaveLength(0);
