@@ -285,3 +285,6 @@ export function leerResolucion(
   if (!texto.ok) return texto;
   return ok({ resolucion: resolucion as ResolucionManual, motivo: texto.valor });
 }
+
+/** Las que todavía no se resolvieron: lo que hace avisar al pagar la factura (dueño: «Un aviso, sin bloqueo. Si tres vías», DEC-COM-227). */
+export const ESTADOS_SIN_RESOLVER = ["ABIERTA", "ESPERANDO_DOCUMENTO"] as const;

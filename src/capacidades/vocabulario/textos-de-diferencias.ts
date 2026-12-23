@@ -10,7 +10,26 @@ const USO = [
 
 const DE_VINCULAR = { decision: "DEC-COM-225" } as const;
 
+/** El aviso al pagar una factura con diferencias: el mismo en «Declarar pago» y en «Pagar a cuenta». */
+const USOS_AL_PAGAR = [
+  {
+    como: "FUNCION",
+    archivo: "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+    nombre: "textosDeCompras",
+  },
+  {
+    como: "FUNCION",
+    archivo: "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+    nombre: "textosDeCuenta",
+  },
+] as const;
+
 export const TEXTOS_DE_DIFERENCIAS = {
+  "compras.diferencia.sin_resolver_al_pagar": {
+    porDefecto: "La factura tiene diferencias sin resolver.",
+    usos: USOS_AL_PAGAR,
+    fuente: { decision: "DEC-COM-227" },
+  },
   "compras.diferencia.esperando_documento": {
     porDefecto: "Esperando documento",
     usos: USO,

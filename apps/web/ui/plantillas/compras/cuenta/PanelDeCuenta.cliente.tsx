@@ -28,6 +28,7 @@ import {
 } from "../pago/modelo-de-pago";
 import {
   anticipoListo,
+  avisaDiferencias,
   pagoACuentaListo,
   repartoEnPartesIguales,
   resumenDelPago,
@@ -51,6 +52,8 @@ export type FacturaAbiertaParaElegir = Readonly<{
   vence: string | null;
   /** Lo que falta pagar, texto decimal canónico. */
   pendiente: string;
+  /** Tiene diferencias sin resolver (lo decide el servidor): se avisa, no se frena. */
+  conDiferencias: boolean;
 }>;
 
 export type PropsDePanelDeCuenta = Readonly<{
@@ -176,6 +179,9 @@ export function PanelDeCuenta({
         <form action={envio.enviar} onReset={sinReiniciar}>
           <ProveedorDeEnvioDeFormulario value={envio.enviando}>
             <Pila separacion={3}>
+              {tipo === "PAGO" && avisaDiferencias(modo, facturas, elegidas) ? (
+                <Aviso tono="aviso">{textos.facturaConDiferencias}</Aviso>
+              ) : null}
               <Campo
                 dato="fecha-de-pago-de-compra"
                 etiqueta={textos.fecha}

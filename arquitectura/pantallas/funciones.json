@@ -902,6 +902,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/rubros-de-gasto"
     },
+    "compras.comprobantesConDiferenciasSinResolver": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/pago"
+    },
     "compras.declararPago": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/pago"
