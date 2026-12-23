@@ -23,6 +23,8 @@ export type TextosDeFacturas = Readonly<{
   precioNeto: string;
   anularConciliacion: string;
   anular: string;
+  tituloDeAnularFactura: string;
+  motivo: string;
   cancelar: string;
   cerrar: string;
   anulada: string;
@@ -56,6 +58,8 @@ export function textosDeFacturas(): TextosDeFacturas {
     precioNeto: texto({}, "compras.factura.precio_neto"),
     anularConciliacion: texto({}, "compras.conciliacion.anular"),
     anular: texto({}, "ventas.ticket.anular"),
+    tituloDeAnularFactura: texto({}, "roles.accion.comprobantes_de_proveedor.anular"),
+    motivo: texto({}, "ventas.ticket.motivo"),
     cancelar: texto({}, "catalogo.accion.cancelar"),
     cerrar: texto({}, "vidriera.producto.cerrar"),
     anulada: texto({}, "compras.orden.anulada"),
