@@ -554,6 +554,8 @@ describe.skipIf(base === null)("0037 compras: la migración contra una base real
     }
     // Las migraciones posteriores que dependen de compras (N3: 0063) se revierten antes: sus tablas apuntan a las de 0037.
     const POSTERIORES = [
+      // La regla de reparto (0235) es una columna de los comprobantes y los ajustes: se baja primero para poder volver a aplicarla.
+      join(CARPETA_DE_MIGRACIONES, "reversiones", "0235_revertir_regla_de_reparto.sql"),
       join(
         CARPETA_DE_MIGRACIONES,
         "reversiones",
@@ -609,7 +611,7 @@ describe.skipIf(base === null)("0037 compras: la migración contra una base real
         for (const posterior of POSTERIORES) {
           // La reversión de los adjuntos (0195) avisa si ya no están: al repetir la reversión de compras no hay nada que bajar.
           if (
-            /(0233_revertir_devolucion_cubierta_no_se_anula|0221_revertir_devolucion_cubierta_por_nota|0195_revertir_adjuntos_de_compras|0196_revertir_pedidos_de_pago|0206_revertir_respuestas_de_pedidos|0207_revertir_cierre_de_pedido|0208_revertir_autenticidad_de_respuestas)\.sql$/.test(
+            /(0235_revertir_regla_de_reparto|0233_revertir_devolucion_cubierta_no_se_anula|0221_revertir_devolucion_cubierta_por_nota|0195_revertir_adjuntos_de_compras|0196_revertir_pedidos_de_pago|0206_revertir_respuestas_de_pedidos|0207_revertir_cierre_de_pedido|0208_revertir_autenticidad_de_respuestas)\.sql$/.test(
               posterior,
             ) &&
             ((
