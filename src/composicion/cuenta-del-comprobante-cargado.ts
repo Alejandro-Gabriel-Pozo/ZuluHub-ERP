@@ -12,15 +12,16 @@ import { importeDesdeTexto } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import { err, ok } from "../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto, type FechaCivil } from "../primitivas/tiempo/fecha-civil";
-import { corteDeFacturas } from "./barrido-de-facturas-a-cuenta";
-import type { TxDeApp } from "./conexiones";
+import { corteDeFacturas } from "./corte-de-facturas";
+import type { LecturaDeDerechosDeUso } from "../puertos/derechos-de-uso";
 
 /**
  * El cargo en cuenta corriente de una factura cargada a mano (0238), sobre la MISMA transacción del comprobante. Respeta la MISMA llave que las emitidas por el sistema (0209): solo con la perilla
  * `cargar_facturas_a_cuenta` encendida y desde su corte (acá, por la fecha del comprobante). Apagada, todo sigue igual que antes: sin cargo y sin exigir cuenta. La reversa no mira la perilla: lo
  * que se cargó se revierte aunque después se apague. Chequeo: `test/integracion/comprobante-cargado-a-cuenta.test.ts`.
  */
-export type PiezasDelCargoDeComprobante = TxDeComprobanteACuenta & Pick<TxDeApp, "derechos">;
+export type PiezasDelCargoDeComprobante = TxDeComprobanteACuenta &
+  Readonly<{ derechos: LecturaDeDerechosDeUso }>;
 
 const DE_LA_CARGA = ["CLIENTE_SIN_CUENTA_HABILITADA", "CUENTA_SUSPENDIDA"] as const;
 
