@@ -325,13 +325,6 @@ export const TEXTOS_DE_STOCK = {
     usos: ["DE_FICHA"],
     fuente: { decision: "DEC-STK-023" },
   },
-  "stock.observada.limite": {
-    porDefecto:
-      "Las pruebas demuestran que el cálculo es correcto con datos conocidos. Que detecte robo, porción grande o merma en la vida real solo se sabe con datos reales.",
-    largoMaximo: 160,
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-023" },
-  },
   "stock.observada.varias_recetas": {
     porDefecto: "Afecta a varias recetas",
     usos: ["DE_FICHA"],
