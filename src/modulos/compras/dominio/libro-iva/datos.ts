@@ -110,4 +110,6 @@ export type LibroIvaCompras = Readonly<{
   /** Las columnas de tributo que aparecen en las filas, en su orden. */
   tributos: readonly TipoDeTributoQueSeCarga[];
   totales: TotalesDelLibro;
+  /** Cuántos comprobantes NO anulados del período tienen importe en la columna «Otro tributo» (para clasificarlos antes de cerrar el mes, dueño 23/12/2026). */
+  importesEnOtroTributo: number;
 }>;

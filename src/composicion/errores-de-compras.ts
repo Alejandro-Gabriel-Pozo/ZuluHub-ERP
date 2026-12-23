@@ -270,6 +270,13 @@ export function traducirErrorDeCompras(error: unknown): unknown {
         parametros: { fecha: (error as { fecha?: unknown }).fecha },
       };
     }
+    if (nombre === "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE") {
+      // El importe lo calculó el servidor (texto decimal exacto); el núcleo de respuestas lo valida y, si no tiene la forma, cae al genérico.
+      return {
+        codigo: "COMPRAS_DIFERENCIA_NO_SE_REPARTE" satisfies CodigoDeCompras,
+        parametros: { importe: (error as { importe?: unknown }).importe },
+      };
+    }
     if (typeof nombre === "string") {
       return Object.hasOwn(OBJETO_CON_TEXTO_PROPIO, nombre)
         ? { codigo: OBJETO_CON_TEXTO_PROPIO[nombre] }

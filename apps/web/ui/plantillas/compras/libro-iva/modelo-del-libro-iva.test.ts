@@ -33,6 +33,7 @@ describe("armarElLibroParaMostrar", () => {
     ],
     desde: "2026-10-01",
     hasta: "2026-10-31",
+    aviso: null,
   };
   it("las filas son las del cuerpo, los totales son la última fila y la columna de importes se alinea a la derecha", () => {
     const armado = armarElLibroParaMostrar(libro);

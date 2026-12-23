@@ -172,6 +172,17 @@ describe("PantallaDeCobranzaACuenta", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("en el celular el reparto se desliza solo, no la página, y la zona recibe el foco con su título como nombre", async () => {
+    await page.viewport(390, 844);
+    await pantalla();
+    await userEvent.fill(importes(), "2500");
+    const zona = page.getByRole("region", { name: textosDeCobranzaACuenta().reparto });
+    await expect.element(zona).toHaveAttribute("tabindex", "0");
+    expect(getComputedStyle(zona.element()).overflowX).toBe("auto");
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
   it("con dos medios manda un cobro por fila (solo el monto), un doble toque manda UN pedido y el recibo muestra cada medio", async () => {
     const { cobrar } = await pantalla();
     await userEvent.fill(importes(), "1500");

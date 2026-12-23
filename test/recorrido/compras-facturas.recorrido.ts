@@ -383,11 +383,11 @@ describe.skipIf(base === null)(
         throw error;
       }
       await ir(pagina, `/compras/facturas/${facturaId}`);
-      // El de la factura se llama igual y está abajo: este es el de la fila del pedido en el historial.
+      // El de la fila del pedido en el historial (el de la factura, abajo, dice otra cosa).
       const delPedido = pagina
         .getByRole("listitem")
         .filter({ hasText: "Pedido" })
-        .getByRole("button", { name: "Anular", exact: true });
+        .getByRole("button", { name: "Anular un pedido de pago", exact: true });
       await delPedido.click();
       const hoja = pagina.getByRole("dialog");
       await hoja.getByLabel("Motivo").fill("No salió el correo");
@@ -424,8 +424,10 @@ describe.skipIf(base === null)(
             "select count(*) as n from auditoria_empresa where empresa_id = $1 and accion = 'FACTURA_ANULADA'",
             [mundo.empresa],
           );
+        const deLaFactura = (p: Page) =>
+          p.getByRole("button", { name: "Anular una factura de proveedor", exact: true });
         const anular = async (p: Page, confirmar: "click" | "dblclick") => {
-          await p.getByRole("button", { name: "Anular", exact: true }).click();
+          await deLaFactura(p).click();
           const hoja = p.getByRole("dialog");
           await hoja.getByLabel("Motivo").fill("Se cargó dos veces");
           await sinViolacionesDeAxe(p);
@@ -434,11 +436,7 @@ describe.skipIf(base === null)(
           const antes = await insignias.count();
           await hoja.getByRole("button", { name: "Anular", exact: true })[confirmar]();
           await expect.poll(() => insignias.count(), { timeout: 30_000 }).toBeGreaterThan(antes);
-          await expect
-            .poll(() => p.getByRole("button", { name: "Anular", exact: true }).count(), {
-              timeout: 30_000,
-            })
-            .toBe(0);
+          await expect.poll(() => deLaFactura(p).count(), { timeout: 30_000 }).toBe(0);
         };
         await anular(pagina, "dblclick");
         expect(await anuladas()).toBe(1);

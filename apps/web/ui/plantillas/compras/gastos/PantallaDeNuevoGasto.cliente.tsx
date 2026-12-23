@@ -24,6 +24,7 @@ import {
 import {
   GASTO_VACIO,
   armarElPedidoDelGasto,
+  conElImporteEnPesos,
   gastoParaCotizar,
   type GastoEscrito,
 } from "./modelo-de-nuevo-gasto";
@@ -188,7 +189,7 @@ export function PantallaDeNuevoGasto({
       />
 
       {estado.tipo === "rechazado" && !pideElMotivo ? (
-        <ErrorDelDetalle error={estado.rechazo} />
+        <ErrorDelDetalle error={conElImporteEnPesos(estado.rechazo)} />
       ) : null}
       {estado.tipo !== "rechazado" && cuentas.error !== null ? (
         <ErrorDelDetalle error={cuentas.error} />
