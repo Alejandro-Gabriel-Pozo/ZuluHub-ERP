@@ -765,4 +765,21 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(await sinCliente(dosHabitaciones)).toBe(2);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("«Cortesías»: desde el menú se llega al reporte del mes; el período viaja en la dirección y sin noches sin cargo dice «Sin resultados»", async () => {
+    await pagina.goto(`${mundo.url}/reservas/calendario`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Cortesías", exact: true }).click();
+    await pagina.waitForURL("**/reservas/cortesias");
+    await pagina.waitForLoadState("networkidle");
+    const principal = pagina.getByRole("main");
+    await principal.getByText("Sin resultados", { exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await principal.getByLabel("Desde", { exact: true }).fill("2026-01-01");
+    await principal.getByRole("button", { name: "Aplicar filtros" }).click();
+    await pagina.waitForURL(/\/reservas\/cortesias\?desde=2026-01-01&hasta=\d{4}-\d{2}-\d{2}$/);
+    await principal.getByText("Sin resultados", { exact: true }).waitFor();
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

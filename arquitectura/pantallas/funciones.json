@@ -2815,10 +2815,8 @@
       "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.cortesiasPorUsuarioYDia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T3 de Reservas (22/12/2026): el dueño pidió el reporte de noches sin cargo por usuario y día; primero el servidor, la pantalla es un tramo aparte.",
-      "tramo": "T3 pantalla: reporte de cortesías.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cortesias"
     },
     "reservas.quitarRenglones": {
       "estado": "SOLO_SERVIDOR",

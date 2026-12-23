@@ -75,7 +75,29 @@ const DE_LA_CAPACIDAD = (para: string): DefinicionDeDato => ({
   requiere: REQUIERE_RESERVAS,
 });
 
+const FILTROS_DE_CORTESIAS =
+  "apps/web/ui/plantillas/reservas/FormularioDeFiltrosDeCortesias.cliente.tsx";
+const DE_CORTESIAS = (para: string): DefinicionDeDato => ({
+  ficha: "src/modulos/reservas/consultas/precio.ts",
+  propositos: [
+    {
+      para,
+      fuente:
+        "arquitectura/decisiones/registro/DEC-RES-065.json (gerente y administrador ven el reporte de noches sin cargo; delegable)",
+    },
+  ],
+  consumidores: [FILTROS_DE_CORTESIAS],
+  ponerPor: ["estadias.dar_cortesia"],
+  requiere: REQUIERE_RESERVAS,
+});
+
 export const DATOS_DE_RESERVAS = {
+  "fecha-desde-de-cortesias": DE_CORTESIAS(
+    "Primera jornada del período del reporte de noches sin cargo; sin fechas, el mes en curso.",
+  ),
+  "fecha-hasta-de-cortesias": DE_CORTESIAS(
+    "Última jornada del período del reporte de noches sin cargo; sin fechas, hoy.",
+  ),
   "buscar-en-el-calendario": {
     ficha: "apps/web/ui/plantillas/reservas/vista-del-calendario.ts",
     propositos: [
