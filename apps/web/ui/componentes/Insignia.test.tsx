@@ -42,3 +42,19 @@ describe("Insignia", () => {
     `);
   });
 });
+
+describe("la insignia en una columna", () => {
+  it("mide lo que dice, sin estirarse, y no lleva borde", async () => {
+    await render(
+      <div style={{ display: "flex", flexDirection: "column", width: "20rem" }}>
+        <Insignia tono="exito">Cobrado</Insignia>
+      </div>,
+    );
+    const insignia = document.querySelector("[data-tono]") as HTMLElement;
+    const columna = insignia.parentElement as HTMLElement;
+    expect(insignia.getBoundingClientRect().width).toBeLessThan(
+      columna.getBoundingClientRect().width / 2,
+    );
+    expect(getComputedStyle(insignia).borderTopStyle).toBe("none");
+  });
+});

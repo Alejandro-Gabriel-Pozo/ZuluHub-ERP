@@ -3,7 +3,8 @@
   align-items: center;
   gap: var(--espacio-1);
   padding: 0 var(--espacio-2);
-  border: var(--borde-grosor) solid currentcolor;
+  /* Mide lo que dice: en una columna no se estira de lado a lado. */
+  width: fit-content;
   border-radius: var(--radio-grande);
   font-size: var(--tipo-tamano-chico);
   font-weight: var(--tipo-peso-fuerte);
