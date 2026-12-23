@@ -6,5 +6,5 @@
   "estado": "CONFIRMADA",
   "decision": "Plantilla de presupuestos: una por empresa, un firmante; solo la configura el gerente. No repite ningún dato que ya exista en otro lugar: un solo lugar manda.",
   "que_cambia": "Queda cuenta bancaria, firmante, cargo y firma. SUPUESTO (padre): razón social y domicilio de Datos fiscales del emisor principal (sin ellos no se firma); CUIT de la empresa; contacto de la sucursal; logo como la factura.",
-  "donde": "Dueño vía Padre 23/12/2026: «si»; «opción 1… que este bien en todos lados y 1 solo lugar mande»; «tambien la dirección todo lo que ya exista en otro lugar»; migraciones/0223_plantilla_de_presupuesto.sql"
+  "donde": "Dueño vía Padre 23/12/2026: «si»; «opción 1 (...) que este bien en todos lados y 1 solo lugar mande»; «tambien la dirección todo lo que ya exista en otro lugar»; migraciones/0223_plantilla_de_presupuesto.sql"
 }
