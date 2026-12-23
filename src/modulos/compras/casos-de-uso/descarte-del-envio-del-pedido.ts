@@ -54,7 +54,7 @@ export async function dejarConstancia(
 
 /**
  * `null` si el correo puede salir. Si no, deja la constancia (FALLO_DEFINITIVO, que además deja anular el pedido desde la factura) y la auditoría UNA vez (repetir el trabajo no agrega filas) y devuelve la nota
- * del trabajo. Quien llama ya tiene el bloqueo del pedido. Una factura deja de corresponder si está anulada, tiene un pago vigente, recibió un pago a cuenta DESPUÉS del pedido (SUPUESTO: aunque todavía se deba lo pedido) o se debe menos de lo pedido; sin poder leer la deuda, error (no se envía).
+ * del trabajo. Quien llama ya tiene el bloqueo del pedido. Una factura deja de corresponder si está anulada, tiene un pago vigente, recibió un pago a cuenta DESPUÉS del pedido (SUPUESTO (DEC-COM-231): aunque todavía se deba lo pedido) o se debe menos de lo pedido; sin poder leer la deuda, error (no se envía).
  */
 export async function descartarSiYaNoCorresponde(
   tx: TxDeCompras,
