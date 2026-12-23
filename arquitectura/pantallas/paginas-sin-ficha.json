@@ -26,22 +26,6 @@
       "vence": "2027-02-26"
     },
     {
-      "ruta": "web:/s/app/facturacion/comprobantes",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/facturacion/comprobantes/[id]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/facturacion/comprobantes/[id]/imprimir",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/facturacion/comprobantes/pendientes",
-      "vence": "2027-02-26"
-    },
-    {
       "ruta": "web:/s/app/ingreso",
       "vence": "2027-02-26"
     },
