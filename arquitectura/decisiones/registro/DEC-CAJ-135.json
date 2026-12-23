@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-135",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El día cerrado muestra las salidas de plata de la jornada bajo «Salida de dinero», con «Total de salidas» y el rubro de cada una.",
+  "que_cambia": "Solo lectura. Incluye todo egreso de caja (salida, pago a proveedor, devolución, egreso manual); el anulado se marca y no suma.",
+  "donde": "Padre, 23/12/2026: aprobó el inventario de pantallas de Caja (A2). apps/web/ui/plantillas/cierre/SalidasDelDia.tsx"
+}

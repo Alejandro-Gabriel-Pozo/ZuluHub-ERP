@@ -20,6 +20,7 @@ import { ModalDeReconocer } from "./ModalDeReconocer.cliente";
 import type { CobroVisto, ControlVisto, ModeloDelCierre } from "./modelo-del-cierre";
 import estilos from "./PantallaDelCierre.module.css";
 import { PuntosDelCierre } from "./PuntosDelCierre";
+import { SalidasDelDia } from "./SalidasDelDia";
 
 /** Las acciones del servidor que usa la pantalla (vienen ligadas por la página; el navegador solo les pasa el pedido). */
 export type AccionesDelServidorDelCierre = Readonly<{
@@ -303,6 +304,11 @@ export function PantallaDelCierre({ modelo, servidor }: Props) {
           titulo={modelo.tituloDeLasCorrecciones}
           correcciones={modelo.correcciones}
         />
+        {modelo.salidas === null ? null : (
+          <Plegable rotulo={modelo.salidas.titulo}>
+            <SalidasDelDia salidas={modelo.salidas} />
+          </Plegable>
+        )}
         <Plegable rotulo={texto({}, "ventas.ticket.cobros")}>
           <ListaDeCobros
             cobros={modelo.cobros ?? []}

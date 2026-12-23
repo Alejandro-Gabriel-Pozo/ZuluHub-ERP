@@ -659,6 +659,39 @@ describe("jornada cerrada: solo se mira", () => {
     expect(document.querySelector("ol")).toBeNull();
   });
 
+  it("las salidas del día van plegadas y, al abrirlas, muestran el total y cada una con su rubro; sin botones", async () => {
+    await render(
+      pantalla(
+        modeloDe({
+          estado: "CERRADA",
+          salidas: {
+            total: "-800.00",
+            salidas: [
+              {
+                id: "s1",
+                nombre: "SALIDA_DE_DINERO",
+                rubro: "Limpieza",
+                motivo: "Compra de hielo",
+                medioTipo: "EFECTIVO",
+                medioNombre: null,
+                cuentaNombre: null,
+                importe: "-800.00",
+                anulada: false,
+              },
+            ],
+          },
+        }),
+      ),
+    );
+    await page.getByText("Salida de dinero", { exact: true }).click();
+    await expect.element(page.getByText("Total de salidas")).toBeVisible();
+    await expect
+      .element(page.getByText("Salida de dinero · Limpieza · Compra de hielo"))
+      .toBeVisible();
+    expect(page.getByText("$ 800,00").elements()).toHaveLength(2);
+    expect(page.getByRole("button").elements()).toHaveLength(0);
+  });
+
   it("la conciliación y los cobros se abren para mirarlos, sin campos ni botones", async () => {
     await render(pantalla(cerrada()));
     await page.getByText("Conciliación por medio", { exact: true }).click();
