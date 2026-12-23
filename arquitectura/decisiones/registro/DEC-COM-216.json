@@ -1,10 +1,10 @@
 {
   "id": "DEC-COM-216",
   "fecha": "2026-12-22",
-  "quien": "sesión",
+  "quien": "padre",
   "tipo": "COMERCIAL",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Al anular efectivo de una caja ya cerrada se muestra «La caja ya cerró. Corregilo con un ajuste en el día de hoy, con motivo.» con un enlace a Caja",
   "que_cambia": "Reemplaza el error genérico al anular un pago, un pago a cuenta o un reintegro. Si se corrige: cambiar el texto o sacar el enlace",
-  "donde": "Condición del dueño en la hoja 5, pregunta 1, y texto aceptado por el orquestador; src/composicion/errores-de-compras.ts"
+  "donde": "Condición del dueño en la hoja 5 (22/12/2026), pregunta 1: la pantalla explica por qué no se puede anular y cómo se corrige (un ajuste en el día de hoy, con motivo). Texto aceptado por el orquestador por delegación (fila 173) el 23/12/2026; src/composicion/errores-de-compras.ts"
 }
