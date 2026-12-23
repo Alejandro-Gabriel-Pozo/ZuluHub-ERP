@@ -1068,3 +1068,14 @@ describe("«Volver» al salón (DEC-PAN-132)", () => {
     for (const accion of Object.values(acciones)) expect(accion).not.toHaveBeenCalled();
   });
 });
+
+describe.each([390, 1280])("PantallaDeLaMesa: el total (%i px)", (ancho) => {
+  it("el total de la cuenta se escribe más grande que el resto", async () => {
+    await page.viewport(ancho, 900);
+    await render(pantalla(fichaConPlatos, accionesFalsas()));
+    await expect.element(page.getByText("$ 21.500,50")).toBeVisible();
+    const total = document.querySelector("[data-total-de-la-cuenta]") as Element;
+    const letra = (e: Element) => parseFloat(getComputedStyle(e).fontSize);
+    expect(letra(total)).toBeGreaterThan(letra(document.body));
+  });
+});
