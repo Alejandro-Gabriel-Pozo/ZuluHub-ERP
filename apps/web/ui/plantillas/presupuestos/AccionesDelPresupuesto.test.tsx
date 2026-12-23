@@ -41,6 +41,8 @@ describe("aceptar un presupuesto", () => {
     await expect.element(page.getByText(PREGUNTA)).not.toBeInTheDocument();
     expect(aceptar).not.toHaveBeenCalled();
     tocar(page.getByRole("button", { name: "Registrar respuesta: aceptado" }));
+    // El botón que envía aparece recién con la pregunta.
+    await expect.element(page.getByText(PREGUNTA)).toBeVisible();
     tocar(page.getByRole("button", { name: "Registrar respuesta: aceptado" }));
     await expect.poll(() => aceptar.mock.calls.length).toBe(1);
   });
