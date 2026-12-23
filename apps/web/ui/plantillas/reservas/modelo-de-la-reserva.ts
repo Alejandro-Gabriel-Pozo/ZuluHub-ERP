@@ -35,7 +35,7 @@ import type {
  *  - **Cada estado ofrece lo suyo y solo con el permiso de ESA acción** (una ayuda: el servidor vuelve a decidir al ejecutar). Confirmada: entrada, no se presentó y cancelar; en la casa: salida;
  *    finalizada, cancelada y no se presentó: solo se mira.
  *  - **Solo lo que el servidor entregó.** El huésped muestra los datos que existen (el documento, solo del titular y solo si está completo); el producto, lo que se pudo leer; el motivo, solo en una cancelada.
- *  - **Del dinero, solo el precio** por noche y el total (DEC-RES-081, `modelo-del-precio.ts`).
+ *  - **Del dinero, solo el precio** por noche y el total (DEC-RES-082, `modelo-del-precio.ts`).
  *  - **Modificar una habitación (DEC-RES-049)**: solo una abierta (confirmada o en la casa). «Editar» y «Cambiar producto» con `editarEstadia` (el segundo, además, si la habitación admite algún
  *    producto que se pudo leer); «Reprogramar» con `reprogramarEstadia` (con el huésped en la casa, la entrada fija); «Vincular cliente» con `editarEstadia`, si la habitación no tiene cliente y hay
  *    clientes activos que se pudieron leer. El cliente vinculado se nombra si se pudo leer; el titular de una habitación, solo si no es el de la primera.

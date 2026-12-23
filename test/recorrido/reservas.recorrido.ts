@@ -539,7 +539,7 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     const h103 = tarjeta("103");
     await h102.getByText("Confirmada", { exact: true }).waitFor();
     await h103.getByText("Confirmada", { exact: true }).waitFor();
-    // El precio (DEC-RES-081): la «102» tiene su importe suelto como total; la «103», ninguno.
+    // El precio (DEC-RES-082): la «102» tiene su importe suelto como total; la «103», ninguno.
     await h102.getByRole("row", { name: "Total $ 150.000,00" }).waitFor();
     await h103.getByRole("row", { name: "Total Sin precio" }).waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);

@@ -8,7 +8,7 @@ import { civil } from "./fechas-del-calendario";
 import type { PrecioDeLaTarjeta } from "./vista-de-la-reserva";
 
 /**
- * El precio de una habitación en la ficha (DEC-RES-081): cada noche con su importe o «Sin precio», y el total. Solo da formato a lo que entrega el servidor; no suma ni calcula. Con un importe
+ * El precio de una habitación en la ficha (DEC-RES-082): cada noche con su importe o «Sin precio», y el total. Solo da formato a lo que entrega el servidor; no suma ni calcula. Con un importe
  * suelto no hay noches, solo el total.
  */
 export function precioDe(

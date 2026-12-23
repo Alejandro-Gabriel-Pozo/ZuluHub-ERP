@@ -302,7 +302,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
     expect(Object.values(h ?? {})).not.toContain("150000");
     expect(Object.values(v.huesped)).not.toContain("150000");
     expect(JSON.stringify(Object.keys(h ?? {}))).not.toContain("importe");
-    // DEC-RES-081: con un importe suelto no hay noches, solo el total, en texto decimal.
+    // DEC-RES-082: con un importe suelto no hay noches, solo el total, en texto decimal.
     expect(h?.precio).toEqual({ noches: [], total: "150000.00" });
   });
 

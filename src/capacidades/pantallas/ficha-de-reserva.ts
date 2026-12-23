@@ -5,7 +5,7 @@ import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
  * `ficha-de-cargar-reserva.ts`. La comprueba `test/web/ficha-de-reservas.test.ts` contra el catálogo de textos y el de módulos. No crea acciones ni permisos: cada botón es el caso de uso que ya
  * existe (`registrarEntrada`, `registrarSalida`, `marcarNoShow` y `cancelarEstadia`) y se ofrece solo con el permiso de ESA acción (`estadias.registrar_entrada`, `estadias.registrar_salida`,
  * `estadias.marcar_no_show`, `estadias.cancelar`); la pantalla se lee con `estadias.ver`. NO tiene fila de menú: se llega desde el enlace «Ver reserva» de la ventana del Calendario (la alcanzabilidad
- * la cubre ese enlace). Muestra el precio por noche y el total a quien ve la ficha (DEC-RES-081). Recortes: sin seña, cobro ni penalidad, sin editar ni reprogramar, sin cancelar toda la reserva junta. DEC-RES-048 suma, dentro de esta misma pantalla, el aviso «Este huésped ya se alojó antes» (el de «Cargar reserva», que se calcula en el servidor con los datos
+ * la cubre ese enlace). Muestra el precio por noche y el total a quien ve la ficha (DEC-RES-082). Recortes: sin seña, cobro ni penalidad, sin editar ni reprogramar, sin cancelar toda la reserva junta. DEC-RES-048 suma, dentro de esta misma pantalla, el aviso «Este huésped ya se alojó antes» (el de «Cargar reserva», que se calcula en el servidor con los datos
  * del titular y sin contar las otras habitaciones de la misma reserva) y su acción «Crear cliente a partir de este huésped»: lleva a Clientes (`/clientes/nuevo`) con el formulario precargado y `volver`, y se
  * ofrece solo si alguna habitación no tiene cliente y la persona puede editar la estadía (`estadias.editar`, el permiso de Reservas que exige el vínculo) Y crear clientes (`partes.crear`, de Clientes: la
  * ficha solo declara una acción de permiso por botón); el servidor decide igual al ejecutar. Al guardar, Clientes vuelve a la página `/reservas/vincular-cliente` (dos ids, sin otro dato del navegador), que
@@ -39,9 +39,9 @@ const CREAR_CLIENTE = {
 } as const;
 const PRECIO = {
   decidio:
-    "textos que el dueño ya aprobó en otras pantallas, reusados; mostrar el precio en esta ficha espera el OK del dueño (DEC-RES-081)",
+    "textos que el dueño ya aprobó en otras pantallas, reusados; mostrar el precio en esta ficha espera el OK del dueño (DEC-RES-082)",
   donde:
-    "Pedernal-docs: textos ya aprobados de Emisión, Venta y Productos; arquitectura/decisiones/registro/DEC-RES-081.json del repositorio de código",
+    "Pedernal-docs: textos ya aprobados de Emisión, Venta y Productos; arquitectura/decisiones/registro/DEC-RES-082.json del repositorio de código",
 } as const;
 const USO_DEL_PRECIO = "precio de la habitación (modelo-del-precio.ts)";
 const MODIFICAR = {

@@ -9,7 +9,7 @@ import {
 import estilos from "./Reserva.module.css";
 
 /**
- * «Reserva» (maqueta v1 del dueño, DEC-RES-046): el huésped y una tarjeta por habitación con su estado y las acciones de recepción que el estado y el permiso permiten. Del dinero, solo el precio por noche y el total (DEC-RES-081). El `h1` (con el
+ * «Reserva» (maqueta v1 del dueño, DEC-RES-046): el huésped y una tarjeta por habitación con su estado y las acciones de recepción que el estado y el permiso permiten. Del dinero, solo el precio por noche y el total (DEC-RES-082). El `h1` (con el
  * número) lo pone el armazón. Cada habitación abierta suma «Editar», «Reprogramar», «Cambiar producto» y «Vincular cliente» (DEC-RES-049), cada uno solo con su permiso. Si el huésped ya se alojó antes, un aviso con «Crear cliente a partir de este huésped» (solo con los permisos y si falta vincular; DEC-RES-048). Sin textos propios: todos llegan resueltos. `acciones` trae, por estadía, las acciones de servidor ya ligadas por la página.
  */
 export function PantallaDeLaReserva({

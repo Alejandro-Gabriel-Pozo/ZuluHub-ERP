@@ -232,7 +232,7 @@ describe("PantallaDeLaReserva", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("el precio (DEC-RES-081): cada noche con su importe o «Sin precio» y el total; la habitación sin precio leído no muestra nada; pasa axe", async () => {
+  it("el precio (DEC-RES-082): cada noche con su importe o «Sin precio» y el total; la habitación sin precio leído no muestra nada; pasa axe", async () => {
     const conPrecio: DatosDeLaReserva = {
       ...DATOS,
       habitaciones: [

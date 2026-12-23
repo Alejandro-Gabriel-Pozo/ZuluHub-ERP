@@ -57,7 +57,7 @@ export type ModificarLaHabitacion = Readonly<{
   cliente: Readonly<{ opciones: readonly Opcion[] }> | null;
 }>;
 
-/** El precio de una habitación, ya con formato (DEC-RES-081). */
+/** El precio de una habitación, ya con formato (DEC-RES-082). */
 export type PrecioDeLaTarjeta = Readonly<{
   titulo: string;
   noches: readonly Readonly<{ fecha: string; importe: string }>[];

@@ -31,7 +31,7 @@ import { esEstadiaDeLaSucursal, siEsDeLaSucursal } from "./reservas-web-pertenen
  *    la segunda ve lo hecho por la primera. La clave es la estadía misma: la que liga la página con `.bind`.
  *  - **El aviso «Este huésped ya se alojó antes»** (DEC-RES-045) se calcula acá, en el servidor, con los datos de la primera habitación y SIN contar las de la misma reserva; es una ayuda: sin el permiso
  *    de la consulta (`estadias.crear`) o ante cualquier fallo, no sale (nunca bloquea ni muestra error).
- *  - **El precio por noche y el total** (DEC-RES-081) salen de `precioDeLaEstadia` (`estadias.ver`), solo de una estadía no cancelada y que se presentó; si no se pudo leer, no sale nada.
+ *  - **El precio por noche y el total** (DEC-RES-082) salen de `precioDeLaEstadia` (`estadias.ver`), solo de una estadía no cancelada y que se presentó; si no se pudo leer, no sale nada.
  *  - **Nada de más sale.** Lista blanca campo por campo; del dinero, solo ese precio. El documento es solo del titular (DEC-RES-042). Lo que no se pudo leer (tipo, armado o cama sin permiso
  *    para verlos) no se inventa: no sale.
  */
