@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-130",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Un presupuesto se puede registrar como aceptado o rechazado sin haberlo firmado ni enviado.",
+  "que_cambia": "Lo registra quien ya registra respuestas; uno vencido pide confirmar; queda constancia de que no hubo PDF. Contestado así, después no se firma ni se edita.",
+  "donde": "Dueño vía Padre 23/12/2026: «si, se puede aceptar sin firmar»; migraciones/0236_respuesta_sin_envio.sql"
+}

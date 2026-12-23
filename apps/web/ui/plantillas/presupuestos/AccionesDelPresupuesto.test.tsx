@@ -15,7 +15,8 @@ const acciones = (vencido: boolean, aceptar: AccionConMotivo) => (
   <AccionesDelPresupuesto
     id="p1"
     estado="ENVIADO"
-    vencido={vencido}
+    confirmarAlAceptar={vencido}
+    conPdf
     firmar={sinResponder}
     anular={sinResponder}
     aceptar={aceptar}
@@ -50,12 +51,16 @@ describe("aceptar un presupuesto", () => {
 });
 
 describe("lo que ofrece cada estado", () => {
-  const ofrece = async (estado: "BORRADOR" | "ENVIADO" | "ACEPTADO" | "RECHAZADO" | "ANULADO") => {
+  const ofrece = async (
+    estado: "BORRADOR" | "ENVIADO" | "ACEPTADO" | "RECHAZADO" | "ANULADO",
+    conPdf = true,
+  ) => {
     await render(
       <AccionesDelPresupuesto
         id="p1"
         estado={estado}
-        vencido={false}
+        confirmarAlAceptar={false}
+        conPdf={conPdf}
         firmar={sinResponder}
         anular={sinResponder}
         aceptar={sinResponder}
@@ -94,7 +99,8 @@ describe("lo que ofrece cada estado", () => {
       <AccionesDelPresupuesto
         id="p1"
         estado="BORRADOR"
-        vencido={false}
+        confirmarAlAceptar={false}
+        conPdf={false}
         firmar={firmar}
         anular={sinResponder}
         aceptar={sinResponder}
@@ -106,4 +112,20 @@ describe("lo que ofrece cada estado", () => {
     tocar(boton);
     await expect.poll(() => firmar.mock.calls.length).toBe(1);
   });
+
+  it("borrador: también se registra la respuesta, sin firmar", async () => {
+    const hay = await ofrece("BORRADOR", false);
+    expect([hay("Registrar respuesta: aceptado"), hay("Registrar respuesta: rechazado")]).toEqual([
+      true,
+      true,
+    ]);
+  });
+
+  it.each(["ACEPTADO", "RECHAZADO"] as const)(
+    "%s sin firmar: no ofrece descargar un PDF que no existe",
+    async (estado) => {
+      const hay = await ofrece(estado, false);
+      expect(hay("Descargar definitivo")).toBe(false);
+    },
+  );
 });

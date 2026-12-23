@@ -24,6 +24,9 @@ export type FichaEnPantalla = Readonly<{
   validezHasta: string;
   estado: EstadoEnPantalla;
   vencido: boolean;
+  confirmarAlAceptar: boolean;
+  /** Se firmó y envió: hay PDF para descargar. */
+  conPdf: boolean;
   total: string;
   motivoDeRechazo: string | null;
   motivoDeAnulacion: string | null;
@@ -111,7 +114,8 @@ export function PantallaDelPresupuesto({
       <AccionesDelPresupuesto
         id={ficha.id}
         estado={ficha.estado}
-        vencido={ficha.vencido}
+        confirmarAlAceptar={ficha.confirmarAlAceptar}
+        conPdf={ficha.conPdf}
         {...acciones}
       />
     </div>
