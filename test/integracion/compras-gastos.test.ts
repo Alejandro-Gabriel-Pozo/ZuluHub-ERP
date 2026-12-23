@@ -727,9 +727,17 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
         ],
       },
     ]) {
-      expect(codigoDe(await registrar(m, pedido(m, nuevoId(), extra)))).toBe(
-        "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE",
-      );
+      const r = await registrar(m, pedido(m, nuevoId(), extra));
+      // La diferencia que viaja en el mensaje: el papel menos los 12.100 calculados, sin signo.
+      const papel = BigInt(extra.totalSegunFactura.replace(".", ""));
+      const centavos = papel > 1210000n ? papel - 1210000n : 1210000n - papel;
+      expect(r).toEqual({
+        ok: false,
+        error: {
+          error: "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE",
+          importe: `${centavos / 100n}.${String(centavos % 100n).padStart(2, "0")}`,
+        },
+      });
     }
     expect([await gastos(m), await imputaciones(m), await cargos(m), await auditorias(m)]).toEqual(
       antes,
@@ -741,10 +749,11 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
     const clave = nuevoId();
     const malo = pedido(m, clave, { totalSegunFactura: "12105.00", ...conMotivo });
     const rechazados = await Promise.all([registrar(m, malo), registrar(m, malo)]);
-    expect(rechazados.map(codigoDe)).toEqual([
-      "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE",
-      "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE",
-    ]);
+    const rechazo = {
+      ok: false,
+      error: { error: "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE", importe: "5.00" },
+    };
+    expect(rechazados).toEqual([rechazo, rechazo]);
     await nada(m);
     expect(
       await c.contar(

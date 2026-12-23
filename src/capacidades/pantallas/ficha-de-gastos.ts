@@ -81,9 +81,9 @@ const USO = "apps/web/ui/plantillas/compras/gastos/";
 
 const DEL_TOPE_EN_GASTOS: FuenteDeTexto = {
   decidio:
-    "el dueño (23/12/2026: «una diferencia mayor a la tolerancia no se reparte: se avisa») y el orquestador, que eligió reusar el texto ya aprobado del total",
+    "el dueño (23/12/2026: el mensaje muestra la diferencia y cómo resolverla) y el orquestador, que aceptó la redacción por su delegación",
   donde:
-    "el texto: Pedernal-docs 10-ux-ui, maqueta compra.html (aprobada el 09/11/2026); su uso en gastos: arquitectura/decisiones/registro/DEC-COM-232.json",
+    "Pedernal-docs no tiene maqueta de este texto; arquitectura/decisiones/registro/DEC-COM-232.json",
 };
 
 const DE_LA_DIFERENCIA: FuenteDeTexto = {
@@ -240,7 +240,7 @@ export const FICHA_DE_GASTOS = {
       usos: ["el alta de un gasto cuya imputación no suma 100 (`IMPUTACION_INVALIDA`)"],
       fuente: PENDIENTE_DEL_ORQUESTADOR,
     },
-    "compras.error.total_no_coincide": {
+    "compras.error.diferencia_no_se_reparte": {
       usos: [
         "el alta de un gasto repartido entre dos o más sucursales con la diferencia fuera del tope (`DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE`)",
       ],
