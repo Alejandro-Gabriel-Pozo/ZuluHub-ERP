@@ -1,3 +1,4 @@
+import { REGLA_VIGENTE } from "../dominio/reparto-del-gasto";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import { claseDeComprobante, SELLO_DE_NIVEL_DEL_GASTO } from "../dominio/niveles";
 import type { GastoPedido } from "../dominio/gasto";
@@ -56,6 +57,7 @@ export async function guardarGasto(
     nivel: SELLO_DE_NIVEL_DEL_GASTO,
     naturaleza: "GASTO",
     periodo: periodoDelGasto(gasto),
+    reglaDeReparto: REGLA_VIGENTE,
     ...columnasDeLosControles(preparada),
     esAtajo: false,
     clave: datos.clave,

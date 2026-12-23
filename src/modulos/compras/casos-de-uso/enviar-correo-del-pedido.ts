@@ -19,6 +19,7 @@ import {
   type DatosDelMensaje,
   type FacturaDelMensaje,
 } from "../dominio/mensaje-del-pedido";
+import { REGLA_VIGENTE, type ReglaDeReparto } from "../dominio/reparto-del-gasto";
 import { repartoDelPedido, type FacturaDelPedido } from "../dominio/reparto-del-pedido";
 import type { TxDeCompras } from "./contrato";
 import {
@@ -177,10 +178,15 @@ export function crearManejadorDeEnviarPedidoDePago(
           if (c === null) return err("INCOMPLETO");
           proveedor ??= { razonSocial: c.proveedorRazonSocial, cuit: c.proveedorCuit };
           let imputaciones: { sucursalId: string | null; porcentaje: string }[];
+          // Solo un gasto reparte entre varias sucursales; el resto va al 100 % y la regla no cambia nada.
+          let regla: ReglaDeReparto = REGLA_VIGENTE;
           if ((await tx.gastos.periodoDe(empresaId, c.id)) !== null) {
-            imputaciones = (await tx.gastos.imputacionVigenteDe(empresaId, c.id)).filas.map(
-              (f) => ({ sucursalId: f.sucursalId, porcentaje: f.porcentaje }),
-            );
+            const vigente = await tx.gastos.imputacionVigenteDe(empresaId, c.id);
+            regla = vigente.regla;
+            imputaciones = vigente.filas.map((f) => ({
+              sucursalId: f.sucursalId,
+              porcentaje: f.porcentaje,
+            }));
           } else {
             const recepcionId = await tx.comprobantesDeProveedor.recepcionIdDe(empresaId, c.id);
             const recepcion =
@@ -191,6 +197,7 @@ export function crearManejadorDeEnviarPedidoDePago(
             comprobanteId: c.id,
             pedido: importeDesdeTexto(ARS, linea.importe),
             imputaciones,
+            regla,
           });
           const repartida = imputaciones.length > 1;
           facturasDelMensaje.push({

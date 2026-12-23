@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { importeATexto, importeDesdeTexto, sumar } from "../../../../primitivas/dinero/importe";
 import { ARS } from "../../../../primitivas/dinero/moneda";
+import { REGLA_ANTERIOR, REGLA_VIGENTE } from "../reparto-del-gasto";
 import { armarElInforme, type EntradaDelInforme } from "./armar-informe";
 import type { GastoParaElInforme, SalidaParaElInforme } from "./datos";
 
@@ -20,6 +21,7 @@ const gasto = (parcial: Partial<GastoParaElInforme> = {}): GastoParaElInforme =>
   ivaNoComputable: "0.00",
   renglones: [{ rubroId: R1, alicuota: "21", neto: "100.01", iva: "21.00" }],
   imputaciones: [{ sucursalId: S1, porcentaje: "100" }],
+  regla: REGLA_ANTERIOR,
   ...parcial,
 });
 const salida = (parcial: Partial<SalidaParaElInforme> = {}): SalidaParaElInforme => ({
@@ -517,5 +519,44 @@ describe("alcance, nombres y rango", () => {
       gastos: [gasto({ id: "a", mes: "2026-10" }), gasto({ id: "b", mes: "2026-11" })],
     });
     expect(i.filas).toHaveLength(2);
+  });
+});
+
+describe("el informe usa la regla de centavos de cada gasto (DEC-COM-218)", () => {
+  const mitades = [
+    { sucursalId: S1, porcentaje: "50" },
+    { sucursalId: S2, porcentaje: "50" },
+  ];
+  const porRubro = (i: ReturnType<typeof armar>) =>
+    i.filas.map((f) => [f.sucursalId, f.rubroId, f.compras]);
+
+  it("al abrir por rubro, el centavo va al mayor resto (antes, al primer renglón)", () => {
+    const renglones = [
+      { rubroId: R1, alicuota: "21", neto: "0.01", iva: "0.00" },
+      { rubroId: R2, alicuota: "21", neto: "0.02", iva: "0.00" },
+    ];
+    const de = (regla: GastoParaElInforme["regla"]) =>
+      porRubro(armar({ gastos: [gasto({ renglones, imputaciones: mitades, regla })] })).filter(
+        ([sucursal]) => sucursal === S2,
+      );
+    expect(de(REGLA_VIGENTE)).toEqual([[S2, R2, "0.01"]]);
+    expect(de(REGLA_ANTERIOR)).toEqual([[S2, R1, "0.01"]]);
+  });
+
+  it("el IVA no computable se abre entre los renglones con la misma regla", () => {
+    const renglones = [
+      { rubroId: R1, alicuota: "21", neto: "10.00", iva: "1.00" },
+      { rubroId: R2, alicuota: "21", neto: "20.00", iva: "2.00" },
+    ];
+    const de = (regla: GastoParaElInforme["regla"]) =>
+      porRubro(armar({ gastos: [gasto({ renglones, ivaNoComputable: "0.01", regla })] }));
+    expect(de(REGLA_VIGENTE)).toEqual([
+      [S1, R2, "20.01"],
+      [S1, R1, "10.00"],
+    ]);
+    expect(de(REGLA_ANTERIOR)).toEqual([
+      [S1, R2, "20.00"],
+      [S1, R1, "10.01"],
+    ]);
   });
 });

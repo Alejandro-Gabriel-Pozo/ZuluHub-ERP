@@ -204,7 +204,7 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
     expect(await distribucion(b.comprobanteId)).toEqual([{ sucursal_id: null, importe: "500.00" }]);
   });
 
-  it("el reparto es al centavo: neto 100,01 con 33,33 / 33,33 / 33,34 % y percepción 3,00: el sobrante va al primero del orden y el cargo suma el total", async () => {
+  it("el reparto es al centavo: neto 100,01 con 33,33 / 33,33 / 33,34 % y percepción 3,00: el centavo va al mayor resto (DEC-COM-218) y el cargo suma el total", async () => {
     const m = await armar();
     const tercera = (
       await c.dueno.query<{ id: string }>(
@@ -228,11 +228,59 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
         }),
       ),
     );
-    const d = await distribucion(r.comprobanteId);
-    const suma = d.reduce((a, f) => a + Math.round(Number(f.importe) * 100), 0);
-    expect(suma).toBe(12401);
-    expect(d.every((f) => Number(f.importe) > 0)).toBe(true);
-    expect(d).toHaveLength(3);
+    const porSucursal = async () =>
+      Object.fromEntries(
+        (await distribucion(r.comprobanteId)).map((f) => [f.sucursal_id, f.importe] as const),
+      );
+    expect(await porSucursal()).toEqual({
+      [m.e.sucursal]: "41.33",
+      [m.e.otraSucursal]: "41.33",
+      [tercera]: "41.35",
+    });
+
+    // La marca queda guardada con el gasto, y la ficha reparte con ella.
+    const marca = () =>
+      c.filas<{ regla_de_reparto: number }>(
+        "select regla_de_reparto from comprobante_de_proveedor where id = $1",
+        [r.comprobanteId],
+      );
+    const ficha = async () => {
+      const f = valorDe(
+        await c.consultas.fichaDeGasto(m.e.gerente, {
+          comprobanteId: r.comprobanteId,
+          conImportes: true,
+        }),
+      );
+      return Object.fromEntries(f?.imputaciones.map((i) => [i.sucursalId, i.importe]) ?? []);
+    };
+    expect(await marca()).toEqual([{ regla_de_reparto: 2 }]);
+    expect(await ficha()).toEqual(await porSucursal());
+
+    // Un gasto registrado antes de la regla nueva (marca 1) se sigue mostrando como se calculó: todo el sobrante al primero del orden fijo.
+    await c.dueno.query("alter table comprobante_de_proveedor disable trigger user");
+    try {
+      await c.dueno.query(
+        "update comprobante_de_proveedor set regla_de_reparto = 1 where id = $1",
+        [r.comprobanteId],
+      );
+    } finally {
+      await c.dueno.query("alter table comprobante_de_proveedor enable trigger user");
+    }
+    const primera = [m.e.sucursal, m.e.otraSucursal, tercera].sort()[0] as string;
+    // Con la anterior cada sucursal queda en su piso (41,31 / 41,31 / 41,34) y los 5 centavos que sobran entre neto, IVA y percepción van a la primera.
+    const piso = [
+      [m.e.sucursal, 4131],
+      [m.e.otraSucursal, 4131],
+      [tercera, 4134],
+    ] as const;
+    expect(await ficha()).toEqual(
+      Object.fromEntries(
+        piso.map(([id, centavos]) => [
+          id,
+          ((centavos + (id === primera ? 5 : 0)) / 100).toFixed(2),
+        ]),
+      ),
+    );
   });
 
   it("PERCEP-1: tres percepciones de tipos distintos mandadas en orden invertido se guardan siempre en el orden fijo por tipo, el reparto es el mismo y reenviarlas en otro orden con la misma clave no duplica nada", async () => {

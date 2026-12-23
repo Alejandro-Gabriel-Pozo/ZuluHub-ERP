@@ -215,7 +215,7 @@ describe.skipIf(base === null)("compras: gasto por rubro, sucursal y mes (GS-4)"
     expect(i.totales.total).toBe("10000.00");
   });
 
-  it("PARIDAD: el sobrante del redondeo va a la primera sucursal por concepto (33,33 / 33,33 / 33,34 de 100,01)", async () => {
+  it("PARIDAD: el centavo va al mayor resto por concepto, como en el cargo (33,33 / 33,33 / 33,34 de 100,01)", async () => {
     const m = await armar();
     const tercera = (
       await c.dueno.query<{ id: string }>(
@@ -223,7 +223,7 @@ describe.skipIf(base === null)("compras: gasto por rubro, sucursal y mes (GS-4)"
         [m.e.empresa],
       )
     ).rows[0]?.id as string;
-    await gasto(m, {
+    const id = await gasto(m, {
       renglones: [{ rubroId: m.rubro, neto: "100.01", alicuota: "21" }],
       totalSegunFactura: "121.02",
       imputaciones: [
@@ -233,10 +233,59 @@ describe.skipIf(base === null)("compras: gasto por rubro, sucursal y mes (GS-4)"
       ],
     });
     const i = await leido(m);
-    // Cada sucursal carga su piso y TODO el sobrante va a la primera del orden fijo (por id): 33,34 / 33,33 / 33,34 o 33,35 / 33,33 / 33,33 según quién sea la primera; el total cierra al centavo.
-    const partes = i.filas.map((f) => f.compras).sort();
-    expect(["33.33,33.34,33.34", "33.33,33.33,33.35"]).toContain(partes.join(","));
+    // El informe cuenta el neto (100,01): el centavo va a la de mayor resto, que es la del 33,34 % (DEC-COM-218).
+    expect(Object.fromEntries(i.filas.map((f) => [f.sucursalId, f.compras]))).toEqual({
+      [m.e.sucursal]: "33.33",
+      [m.e.otraSucursal]: "33.33",
+      [tercera]: "33.35",
+    });
     expect(i.totales.compras).toBe("100.01");
+
+    const porSucursal = async () =>
+      Object.fromEntries((await leido(m)).filas.map((f) => [f.sucursalId, f.compras]));
+    // Un gasto registrado antes de la regla nueva (marca 1) no se recalcula: el centavo sigue en la primera del orden fijo.
+    await c.dueno.query("alter table comprobante_de_proveedor disable trigger user");
+    try {
+      await c.dueno.query(
+        "update comprobante_de_proveedor set regla_de_reparto = 1 where id = $1",
+        [id],
+      );
+    } finally {
+      await c.dueno.query("alter table comprobante_de_proveedor enable trigger user");
+    }
+    const primera = [m.e.sucursal, m.e.otraSucursal, tercera].sort()[0] as string;
+    const piso = { [m.e.sucursal]: 3333, [m.e.otraSucursal]: 3333, [tercera]: 3334 };
+    expect(await porSucursal()).toEqual(
+      Object.fromEntries(
+        Object.entries(piso).map(([s, v]) => [s, ((v + (s === primera ? 1 : 0)) / 100).toFixed(2)]),
+      ),
+    );
+    // Ajustarlo hoy es algo nuevo: el ajuste guarda la regla nueva y el informe reparte con la del ajuste, no con la del gasto.
+    valorDe(
+      await c.casos.ajustarImputacionDeGasto(m.e.gerente, {
+        clave: nuevoId(),
+        comprobanteId: id,
+        ajuste: {
+          imputaciones: [
+            { sucursalId: m.e.sucursal, porcentaje: "33.34" },
+            { sucursalId: m.e.otraSucursal, porcentaje: "33.33" },
+            { sucursalId: tercera, porcentaje: "33.33" },
+          ],
+          motivo: "Cambió el medidor",
+          sobreAjuste: 0,
+        },
+      }),
+    );
+    expect(
+      await c.filas("select regla_de_reparto from ajuste_de_imputacion where comprobante_id = $1", [
+        id,
+      ]),
+    ).toEqual([{ regla_de_reparto: 2 }]);
+    expect(await porSucursal()).toEqual({
+      [m.e.sucursal]: "33.35",
+      [m.e.otraSucursal]: "33.33",
+      [tercera]: "33.33",
+    });
   });
 
   it("MARCA: la salida marcada con gasto vigente sale del total; si el gasto se anula vuelve; si se anula la marca vuelve", async () => {
