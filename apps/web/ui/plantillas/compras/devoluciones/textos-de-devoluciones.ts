@@ -18,6 +18,8 @@ export type TextosDeDevoluciones = Readonly<{
   recibido: string;
   motivoDeLaDevolucion: string;
   anulada: string;
+  /** «Nota de crédito pendiente» (literal del dueño). */
+  notaPendiente: string;
   anularDevolucion: string;
   anular: string;
   motivo: string;
@@ -45,6 +47,7 @@ export function textosDeDevoluciones(): TextosDeDevoluciones {
     recibido: texto({}, "compras.conciliacion.recibido"),
     motivoDeLaDevolucion: texto({}, "compras.control.motivo_de_la_devolucion"),
     anulada: texto({}, "compras.orden.anulada"),
+    notaPendiente: texto({}, "compras.devolucion_proveedor.nota_pendiente"),
     anularDevolucion: texto({}, "compras.devolucion_proveedor.anular_devolucion"),
     anular: texto({}, "ventas.ticket.anular"),
     motivo: texto({}, "ventas.ticket.motivo"),

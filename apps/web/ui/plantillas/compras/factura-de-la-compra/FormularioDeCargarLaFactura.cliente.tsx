@@ -14,6 +14,7 @@ import {
   FACTURA_VACIA,
   facturaParaCotizar,
   facturaParaElServidor,
+  lineasParaAvisar,
   type FacturaCotizada,
   type FacturaEscrita,
 } from "../nueva/modelo-de-factura";
@@ -34,6 +35,10 @@ export type PropsDeFormularioDeCargarLaFactura = Readonly<{
   /** El proveedor todavía no tiene CUIT: la primera factura lo pide. */
   pideCuit: boolean;
   cotizarFactura: (factura: unknown) => Promise<Respuesta<FacturaCotizada>>;
+  /** Los avisos del servidor sobre lo escrito (DEC-COM-212): no frenan nada. */
+  avisar: (
+    pedido: unknown,
+  ) => Promise<Respuesta<Readonly<{ masCantidad: boolean; otroPrecio: boolean }>>>;
   enviar: (
     pedido: unknown,
   ) => Promise<Respuesta<Readonly<{ comprobanteId: string; yaExistia: boolean }>>>;
@@ -55,6 +60,7 @@ export function FormularioDeCargarLaFactura({
   renglones,
   pideCuit,
   cotizarFactura,
+  avisar,
   enviar,
   irA = irAPorDefecto,
   esperaEntreVerificacionesMs,
@@ -69,6 +75,12 @@ export function FormularioDeCargarLaFactura({
   const cuentas = useLecturaDemorada(
     facturaParaCotizar(factura, renglones, SIN_COTIZADOS),
     cotizarFactura,
+    esperaDeLaLecturaMs,
+  );
+  const lineas = lineasParaAvisar(factura, renglones, SIN_COTIZADOS);
+  const avisos = useLecturaDemorada(
+    lineas.length === 0 ? null : { recepcionId, lineas },
+    avisar,
     esperaDeLaLecturaMs,
   );
   const completa = facturaParaElServidor(factura, renglones, SIN_COTIZADOS, pideCuit, cuentas.dato);
@@ -105,6 +117,9 @@ export function FormularioDeCargarLaFactura({
         hoy={hoy}
         deshabilitado={!editable}
       />
+
+      {avisos.dato?.masCantidad === true ? <Aviso tono="aviso">{textos.masCantidad}</Aviso> : null}
+      {avisos.dato?.otroPrecio === true ? <Aviso tono="aviso">{textos.otroPrecio}</Aviso> : null}
 
       {estado.tipo === "rechazado" && !pideElMotivo ? (
         <ErrorDelDetalle error={estado.rechazo} />

@@ -6,6 +6,7 @@ import { Aviso } from "../../../componentes/Aviso";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { Campo } from "../../../componentes/Campo";
 import { CampoImporte } from "../../../componentes/CampoImporte";
+import { Casilla } from "../../../componentes/Casilla";
 import { Selector } from "../../../componentes/Selector";
 import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
@@ -43,6 +44,8 @@ export type PropsDeFormularioDeCargarNota = Readonly<{
   hoy: string;
   /** Solo en una nota de crédito: lo que la factura todavía puede acreditar, tal cual lo leyó el servidor al abrir (texto decimal). El servidor lo revalida al guardar, bajo el bloqueo de la factura. */
   todaviaSePuedeAcreditar: string | null;
+  /** Solo en una nota de crédito: las devoluciones del proveedor que esperan nota («Devolución · fecha»); sin ninguna no se muestra nada. */
+  devolucionesPorCubrir?: readonly Readonly<{ devolucionId: string; etiqueta: string }>[];
   /** `registrarNotaDeCreditoAccion` o `registrarNotaDeDebitoAccion`: el pedido sale con la clave del intento y vuelve la nota hecha (o el rechazo ya traducido). */
   registrar: (
     pedido: unknown,
@@ -63,6 +66,7 @@ export function FormularioDeCargarNota({
   textos,
   hoy,
   todaviaSePuedeAcreditar,
+  devolucionesPorCubrir = [],
   registrar,
   irA = irAPorDefecto,
   esperaEntreVerificacionesMs,
@@ -75,7 +79,8 @@ export function FormularioDeCargarNota({
     // Sin motivo el servidor no escribe nada ni consume la clave: el reenvío con el motivo usa la MISMA clave (una sola nota aunque se repita o se mande a la vez).
     conservarLaClaveSi: esPedidoDelMotivo,
   });
-  const pedido = armarElPedidoDeNota(facturaId, nota);
+  const [cubiertas, setCubiertas] = useState<readonly string[]>([]);
+  const pedido = armarElPedidoDeNota(facturaId, nota, cubiertas);
   const { estado } = envio;
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const hecho = estado.tipo === "hecho";
@@ -205,6 +210,28 @@ export function FormularioDeCargarNota({
           etiqueta={textos.motivoDeLaDiferencia}
           textoDelRechazo={textos.motivoDeLaDiferenciaRequerido}
         />
+        {devolucionesPorCubrir.length === 0 ? null : (
+          <>
+            <Texto>{textos.devolucionesQueCubre}</Texto>
+            {devolucionesPorCubrir.map((d) => (
+              <Casilla
+                key={d.devolucionId}
+                dato="devolucion-que-cubre-la-nota"
+                etiqueta={d.etiqueta}
+                marcada={cubiertas.includes(d.devolucionId)}
+                alCambiar={(marcada) => {
+                  setCubiertas((actuales) =>
+                    marcada
+                      ? [...actuales, d.devolucionId]
+                      : actuales.filter((id) => id !== d.devolucionId),
+                  );
+                  envio.reiniciar();
+                  soltarLaClave();
+                }}
+              />
+            ))}
+          </>
+        )}
       </fieldset>
       {clase === "credito" && todaviaSePuedeAcreditar !== null ? (
         <p className={estilos["total"]}>

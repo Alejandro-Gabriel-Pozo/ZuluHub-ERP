@@ -61,6 +61,12 @@ const DE_LA_ELECCION_DE_COMPRA: FuenteDeTexto = {
 };
 const USO = "apps/web/ui/plantillas/compras/devoluciones/";
 
+const DE_LA_NOTA_PENDIENTE: FuenteDeTexto = {
+  decidio:
+    "el dueño, 22/12/2026, hoja 5, pregunta 10 (texto «Nota de crédito pendiente»); «Devoluciones que cubre» aceptado por delegación de textos (DEC-COM-222)",
+  donde: "Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174; DEC-COM-222",
+};
+
 export const FICHA_DE_DEVOLUCIONES = {
   archivos: [
     "apps/web/app/s/app/(operacion)/compras/devoluciones/page.tsx",
@@ -149,6 +155,10 @@ export const FICHA_DE_DEVOLUCIONES = {
     "compras.devolucion_proveedor.devolucion": {
       usos: ["palabra antes del número en la fila y en el título del detalle"],
       fuente: DE_LA_CAPTURA,
+    },
+    "compras.devolucion_proveedor.nota_pendiente": {
+      usos: ["marca de la devolución que espera la nota de crédito, en la lista y el detalle"],
+      fuente: DE_LA_NOTA_PENDIENTE,
     },
     "compras.devolucion_proveedor.anular_devolucion": {
       usos: ["botón y título de la hoja para anular una devolución confirmada"],

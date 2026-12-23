@@ -1,5 +1,7 @@
 import {
   comprasParaDevolverDentro,
+  devolucionesPendientesDeNotaDentro,
+  type DevolucionPendienteDeNota,
   type ComprasParaDevolver,
   type EntradaDeComprasParaDevolver,
   listarDevolucionesDentro,
@@ -11,12 +13,14 @@ import {
   type EntradaDeListarDevoluciones,
   type PaginaDeDevoluciones,
 } from "../casos-de-uso/lectura-devoluciones";
+import { MAXIMO_DE_DEVOLUCIONES_POR_NOTA } from "../casos-de-uso/cubrir-devoluciones";
 import type { LineaParaDevolverDeUnaCompra } from "../persistencia/lectura-de-compras-para-devolver";
 import { esUuid } from "../persistencia/filas";
 import { err } from "../../../primitivas/resultado/resultado";
 import { type Lector, type RDeConsulta } from "./comun";
 
 export type {
+  DevolucionPendienteDeNota,
   ComprasParaDevolver,
   EntradaDeComprasParaDevolver,
   LineaParaDevolverDeUnaCompra,
@@ -53,6 +57,15 @@ export function armarConsultasDeDevoluciones(leer: Lector) {
     ): Promise<RDeConsulta<ComprasParaDevolver>> {
       return leer(contexto, ["devoluciones_a_proveedor.registrar"], (tx) =>
         comprasParaDevolverDentro(tx, contexto, entrada),
+      ).then((r) => (r.ok ? r.valor : r));
+    },
+    /** Las devoluciones de un proveedor que esperan su nota de crédito (guard `notas_de_credito_de_proveedor.registrar`: es lo que ofrece cargar una nota). */
+    devolucionesPendientesDeNota(
+      contexto: Parameters<Lector>[0],
+      entrada: Readonly<{ proveedorId: string }>,
+    ): Promise<RDeConsulta<readonly DevolucionPendienteDeNota[]>> {
+      return leer(contexto, ["notas_de_credito_de_proveedor.registrar"], (tx) =>
+        devolucionesPendientesDeNotaDentro(tx, contexto, entrada, MAXIMO_DE_DEVOLUCIONES_POR_NOTA),
       ).then((r) => (r.ok ? r.valor : r));
     },
     /** El detalle de una devolución con sus líneas (guard `devoluciones_a_proveedor.ver`); `null` si no existe o no es del alcance de quien pide. */

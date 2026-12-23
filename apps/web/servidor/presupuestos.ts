@@ -109,6 +109,7 @@ export const responderDesdeLaHoja = (
   versionEsperada: number,
   respuesta: "ACEPTADO" | "RECHAZADO",
   datos: FormData,
+  confirmaVencido = false,
 ) =>
   comoHoja(
     presupuestoId,
@@ -118,6 +119,7 @@ export const responderDesdeLaHoja = (
         versionEsperada,
         respuesta,
         motivo: datos.get("motivo") ?? "",
+        confirmaVencido,
       }),
     ),
   );

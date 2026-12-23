@@ -161,6 +161,8 @@ export function armarDevolverAlProveedor(dependencias: DependenciasDeCompras) {
             huella,
             hechoEn: leidoHechoEn.valor,
             registradoPor: persona,
+            // «Nota de crédito pendiente»: solo sin recepción separada (dueño, 22/12/2026).
+            notaPendiente: nivel.valor.compraObligatoria,
           });
           if (devolucionId === undefined) {
             // Perdió una carrera: otra transacción ya escribió la misma clave. Se vuelve a mirar (ya está confirmada su fila).

@@ -894,6 +894,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/nueva"
     },
+    "compras.avisosAlCargarLaFactura": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/cargar-factura"
+    },
     "compras.cotizarFactura": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
@@ -933,6 +937,10 @@
     "compras.deshacerAplicacionDeAnticipo": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/facturas/[id]"
+    },
+    "compras.devolucionesPendientesDeNota": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]/notas/nueva"
     },
     "compras.destinatarioDePedidos": {
       "estado": "CON_PANTALLA",

@@ -315,6 +315,35 @@ describe.skipIf(base === null)("migración de presupuestos (SQL directo)", () =>
     });
   });
 
+  it("aceptar dice si estaba vencido según el día de Argentina, y la marca no se reescribe (0220)", async () => {
+    await enUnaTx(async (s) => {
+      const id = await darDeAlta(s, mundo, cliente, { validez_hasta: "2026-12-22" });
+      acepta(await enviar(s, id));
+      const aceptar = (cuando: string, vencido: boolean) =>
+        s.intentar(
+          "update presupuesto set estado = 'ACEPTADO', version = version + 1, respondido_por = $2, respondido_en = $3, aceptado_vencido = $4 where id = $1",
+          [id, mundo.persona, cuando, vencido],
+        );
+      // 02:59 UTC del 23 todavía es el 22 en Argentina: no venció; 03:00 ya es el 23.
+      expect(fallo(await aceptar("2026-12-23T02:59:00Z", true))).toBe(
+        "presupuesto_vencido_al_aceptar",
+      );
+      expect(fallo(await aceptar("2026-12-23T03:00:00Z", false))).toBe(
+        "presupuesto_vencido_al_aceptar",
+      );
+      acepta(await aceptar("2026-12-23T03:00:00Z", true));
+      expect(
+        fallo(
+          await s.intentar(
+            "update presupuesto set aceptado_vencido = false, version = version + 1 where id = $1",
+            [id],
+          ),
+        ),
+      ).not.toBe("");
+      acepta(await anular(s, id));
+    });
+  });
+
   it("enviado no se edita, y las transiciones que no existen se rechazan", async () => {
     await enUnaTx(async (s) => {
       const id = await darDeAlta(s, mundo, cliente);

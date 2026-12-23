@@ -5,6 +5,7 @@ import { t } from "../../../../../../ui/plantillas/presupuestos/modelo-de-presup
 import { PantallaDelPresupuesto } from "../../../../../../ui/plantillas/presupuestos/PantallaDelPresupuesto";
 import {
   aceptarPresupuestoAccion,
+  aceptarPresupuestoVencidoAccion,
   anularPresupuestoAccion,
   rechazarPresupuestoAccion,
 } from "../../../acciones-de-presupuestos";
@@ -24,7 +25,10 @@ export default async function PaginaDelPresupuesto({
         ficha={ficha}
         acciones={{
           anular: anularPresupuestoAccion.bind(null, ficha.id, ficha.version),
-          aceptar: aceptarPresupuestoAccion.bind(null, ficha.id, ficha.version),
+          aceptar: (ficha.vencido
+            ? aceptarPresupuestoVencidoAccion
+            : aceptarPresupuestoAccion
+          ).bind(null, ficha.id, ficha.version),
           rechazar: rechazarPresupuestoAccion.bind(null, ficha.id, ficha.version),
         }}
       />,
