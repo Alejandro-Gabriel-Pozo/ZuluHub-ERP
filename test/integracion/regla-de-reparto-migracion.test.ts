@@ -2,7 +2,6 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
-import { aplicarMigraciones } from "../../src/adaptadores/postgres/migraciones";
 import { comprobanteDeBase, proveedorDeBase } from "./compras-apoyo";
 import { crearBaseAparte } from "./entorno";
 import { crearMundo, type Mundo } from "./fiscal-apoyo";
@@ -46,6 +45,12 @@ describe.skipIf(base === null)("0235: la regla de reparto de un gasto", () => {
       throw error;
     }
   };
+  /** Vuelve a aplicar SOLO la 0235: el migrador no admite una retrasada respecto de las que vinieron después. */
+  const aplicar = async (): Promise<void> => {
+    await c.query(
+      await readFile(join(CARPETA_DE_MIGRACIONES, "0235_regla_de_reparto.sql"), "utf8"),
+    );
+  };
   /** Pone la regla de una fila ya guardada saltando los disparadores: solo para armar el escenario de la prueba. */
   const marcar = async (valor: number): Promise<void> => {
     await c.query("alter table comprobante_de_proveedor disable trigger user");
@@ -77,7 +82,7 @@ describe.skipIf(base === null)("0235: la regla de reparto de un gasto", () => {
     comprobante = await comprobanteDeBase(c, m, await proveedorDeBase(c, m));
     antes = await huellaDeCatalogo(c);
     filaAntes = await fila();
-    await aplicarMigraciones(aparte.base.dueno, CARPETA_DE_MIGRACIONES);
+    await aplicar();
   });
   afterAll(async () => {
     if (base === null) return;
@@ -123,7 +128,7 @@ describe.skipIf(base === null)("0235: la regla de reparto de un gasto", () => {
     await reversion();
     expect(await huellaDeCatalogo(c)).toEqual(antes);
     await expect(reversion()).rejects.toMatchObject({ code: "55000" });
-    await aplicarMigraciones(aparte.base.dueno, CARPETA_DE_MIGRACIONES);
+    await aplicar();
     expect(await columnas()).toHaveLength(2);
   });
 });

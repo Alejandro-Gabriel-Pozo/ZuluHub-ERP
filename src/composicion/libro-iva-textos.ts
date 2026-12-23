@@ -70,6 +70,14 @@ const CLAVE_DEL_TRIBUTO = {
 export const encabezadoDelTributo = (tipo: LibroIvaCompras["tributos"][number]): string =>
   t(CLAVE_DEL_TRIBUTO[tipo]);
 
+/** El aviso de lo que quedó en «Otro tributo» en el período (dueño 23/12/2026, DEC-COM-233); `null` sin nada: no se muestra. Singular y plural son claves distintas. */
+export const avisoDeOtroTributo = (cantidad: number): string | null =>
+  cantidad === 0
+    ? null
+    : cantidad === 1
+      ? t("compras.libro_iva.aviso_otro_tributo_uno")
+      : t("compras.libro_iva.aviso_otro_tributo", { cantidad: String(cantidad) });
+
 export const rotuloDeLosTotales = (): string => t("fiscal.pantalla.rotulo_total");
 
 /** El valor de la columna «Tipo» (la clase del comprobante) y el de la marca «Anulación». */

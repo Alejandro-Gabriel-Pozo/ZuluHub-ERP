@@ -58,23 +58,25 @@ export function FormularioDeFichaDeRol({
       />
       <fieldset className={estilos["grupo"]}>
         <legend>{ficha.queHace.rotulo}</legend>
-        {ficha.queHace.grupos.map((g) => (
-          <GrupoDeOpciones
-            key={g.modulo}
-            dato="acciones-de-rol"
-            nombre={g.nombre}
-            varias
-            opciones={g.opciones}
-            valor={elegidas}
-            alCambiar={(valor) =>
-              setElegidas((previas) => [
-                ...previas.filter((id) => !g.opciones.some((o) => o.id === id)),
-                ...valor.filter((id) => g.opciones.some((o) => o.id === id)),
-              ])
-            }
-            deshabilitado={!ficha.activo}
-          />
-        ))}
+        <div className={estilos["modulos"]}>
+          {ficha.queHace.grupos.map((g) => (
+            <GrupoDeOpciones
+              key={g.modulo}
+              dato="acciones-de-rol"
+              nombre={g.nombre}
+              varias
+              opciones={g.opciones}
+              valor={elegidas}
+              alCambiar={(valor) =>
+                setElegidas((previas) => [
+                  ...previas.filter((id) => !g.opciones.some((o) => o.id === id)),
+                  ...valor.filter((id) => g.opciones.some((o) => o.id === id)),
+                ])
+              }
+              deshabilitado={!ficha.activo}
+            />
+          ))}
+        </div>
       </fieldset>
       <div className={estilos["botones"]}>
         {ficha.activo ? <BotonDeEnvio>{ficha.guardar}</BotonDeEnvio> : null}

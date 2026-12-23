@@ -6,6 +6,8 @@ export type PropsDeCampoImporte = Readonly<{
   /** Qué dato pide el campo: un `IdDeDato` del registro de datos o `"pendiente"` (deuda registrada). Obligatorio: sin dato no hay campo. */
   dato: DatoDeCampo;
   etiqueta: string;
+  /** Igual que en `CajaDeCampo`. */
+  rotuloSoloParaLector?: boolean | "sin-renglon" | undefined;
   /**
    * El importe como TEXTO decimal canónico (`"1234.50"`), o `""` si no hay nada. Nunca un `number`:
    * lo que entrega este campo y lo que viaja al servidor es texto (ADR-006, [A006]).

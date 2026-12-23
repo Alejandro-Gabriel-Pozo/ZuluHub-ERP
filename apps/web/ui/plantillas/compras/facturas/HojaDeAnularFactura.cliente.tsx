@@ -21,13 +21,13 @@ type Props = Readonly<{
   }>;
 }>;
 
-/** «Anular» una factura mal cargada: pide el motivo; nada se borra. Se muestra a quien mira la factura: si no puede o no corresponde (conciliación, pago o nota vigente), lo dice el servidor. */
+/** «Anular una factura de proveedor» mal cargada (el botón lleva el nombre entero: en la misma ficha puede haber otro para anular un pedido de pago): pide el motivo; nada se borra. Se muestra a quien mira la factura: si no puede o no corresponde (conciliación, pago o nota vigente), lo dice el servidor. */
 export function HojaDeAnularFactura({ accion, textos }: Props) {
   return (
     <HojaDeAccionConMotivo
       accion={accion}
       inicial={{ estado: "INICIAL" }}
-      botonDeAbrir={textos.anular}
+      botonDeAbrir={textos.titulo}
       botonDeConfirmar={textos.anular}
       titulo={textos.titulo}
       textos={{ cancelar: textos.cancelar, cerrar: textos.cerrar }}
