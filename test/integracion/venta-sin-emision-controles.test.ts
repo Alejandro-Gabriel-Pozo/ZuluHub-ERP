@@ -298,18 +298,27 @@ describe.skipIf(base === null)("venta sin emisión: controles", () => {
         total: "1210.00",
         sumaDeCobros: "1000.00",
         diferencia: "210.00",
+        restoSinFacturar: "0.00",
       });
       valor(await vincular(c.id, b as string, "210.00"));
       expect(await de()).toBeUndefined();
     });
 
-    it("la diferencia puede ser negativa (se cobró de más) y las facturas sin vínculos no entran", async () => {
+    it("de un cobro más grande que la factura se vincula hasta el total y el resto queda a la vista (0222); las facturas sin vínculos no entran", async () => {
       const [a] = await cobros("1500.00");
       const c = await factura();
       const sinVinculos = await factura();
-      valor(await vincular(c.id, a as string, "1500.00"));
+      expect(await vincular(c.id, a as string, "1500.00")).toEqual({
+        ok: false,
+        error: "COBRO_EXCEDE_EL_TOTAL",
+      });
+      valor(await vincular(c.id, a as string, "1210.00"));
       const filas = valor(await consultas.diferenciasContraLaCaja(m.ctx(), { limite: 100 })).filas;
-      expect(filas.find((f) => f.comprobanteId === c.id)?.diferencia).toBe("-290.00");
+      expect(filas.find((f) => f.comprobanteId === c.id)).toMatchObject({
+        sumaDeCobros: "1210.00",
+        diferencia: "0.00",
+        restoSinFacturar: "290.00",
+      });
       expect(filas.some((f) => f.comprobanteId === sinVinculos.id)).toBe(false);
     });
   });
