@@ -9,7 +9,7 @@ import { crearMundo, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES, huellaDeCatalogo } from "./marcas-apoyo";
 
 /**
- * Migración 0234 (la regla de reparto de un gasto, DEC-COM-218). Previene: que agregar la marca reescriba o cambie lo ya guardado, que un valor distinto de 1 o 2 entre, que la aplicación pueda cambiarla después, y una reversión que borre la marca
+ * Migración 0235 (la regla de reparto de un gasto, DEC-COM-218). Previene: que agregar la marca reescriba o cambie lo ya guardado, que un valor distinto de 1 o 2 entre, que la aplicación pueda cambiarla después, y una reversión que borre la marca
  * cuando ya hay gastos con la regla nueva (se volverían a repartir con la anterior y cambiarían sus centavos).
  */
 const base = inject("baseDePruebas");
@@ -17,7 +17,7 @@ vi.setConfig({ testTimeout: 180_000, hookTimeout: 300_000 });
 
 const TABLAS = ["ajuste_de_imputacion", "comprobante_de_proveedor"];
 
-describe.skipIf(base === null)("0234: la regla de reparto de un gasto", () => {
+describe.skipIf(base === null)("0235: la regla de reparto de un gasto", () => {
   let aparte: Awaited<ReturnType<typeof crearBaseAparte>>;
   let c: pg.Client;
   let m: Mundo;
@@ -34,7 +34,7 @@ describe.skipIf(base === null)("0234: la regla de reparto de un gasto", () => {
     ).rows[0];
   const reversion = async (): Promise<void> => {
     const sql = await readFile(
-      join(CARPETA_DE_MIGRACIONES, "reversiones", "0234_revertir_regla_de_reparto.sql"),
+      join(CARPETA_DE_MIGRACIONES, "reversiones", "0235_revertir_regla_de_reparto.sql"),
       "utf8",
     );
     await c.query("begin");
@@ -68,7 +68,7 @@ describe.skipIf(base === null)("0234: la regla de reparto de un gasto", () => {
 
   beforeAll(async () => {
     if (base === null) return;
-    // La base completa (con su marca y sus datos de prueba) se vuelve al momento anterior a la 0234 con la reversión.
+    // La base completa (con su marca y sus datos de prueba) se vuelve al momento anterior a la 0235 con la reversión.
     aparte = await crearBaseAparte(base);
     c = new pg.Client({ connectionString: aparte.base.dueno });
     await c.connect();

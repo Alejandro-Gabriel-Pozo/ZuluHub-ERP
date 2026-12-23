@@ -1,17 +1,17 @@
--- 0234_regla_de_reparto: con qué regla de centavos se reparte un gasto entre sucursales (DEC-COM-218). 1 = la anterior (todo el sobrante a la primera del orden fijo); 2 = mayor resto, después mayor importe, después orden fijo.
+-- 0235_regla_de_reparto: con qué regla de centavos se reparte un gasto entre sucursales (DEC-COM-218). 1 = la anterior (todo el sobrante a la primera del orden fijo); 2 = mayor resto, después mayor importe, después orden fijo.
 -- El informe por rubro, el detalle del gasto y el correo del pedido de pago RECALCULAN el reparto al leer: sin esta marca, cambiar la regla cambiaría centavos de gastos ya guardados.
 -- ADITIVA: una columna por tabla, con valor por omisión constante (no reescribe filas ni dispara disparadores). Todo lo existente, y lo que escriba la versión anterior de la aplicación, queda en 1. Ningún importe cambia.
--- Reversión: `migraciones/reversiones/0234_revertir_regla_de_reparto.sql` (FRENA si ya hay filas en 2). DEPENDE de 0037 y 0132.
+-- Reversión: `migraciones/reversiones/0235_revertir_regla_de_reparto.sql` (FRENA si ya hay filas en 2). DEPENDE de 0037 y 0132.
 
 DO $$
 BEGIN
   IF to_regclass('public.comprobante_de_proveedor') IS NULL OR to_regclass('public.ajuste_de_imputacion') IS NULL
      OR NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'pedernal_app') THEN
-    RAISE EXCEPTION '0234 necesita 0037 y 0132 aplicadas antes' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0235 necesita 0037 y 0132 aplicadas antes' USING ERRCODE = '55000';
   END IF;
   IF EXISTS (SELECT 1 FROM pg_attribute WHERE attname = 'regla_de_reparto' AND NOT attisdropped
               AND attrelid IN ('public.comprobante_de_proveedor'::regclass, 'public.ajuste_de_imputacion'::regclass)) THEN
-    RAISE EXCEPTION '0234 ya está aplicada' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0235 ya está aplicada' USING ERRCODE = '55000';
   END IF;
 END
 $$;
