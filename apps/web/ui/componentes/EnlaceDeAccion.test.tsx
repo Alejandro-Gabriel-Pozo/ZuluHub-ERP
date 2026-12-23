@@ -30,4 +30,25 @@ describe("EnlaceDeAccion", () => {
     ).toBeGreaterThanOrEqual(44);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
+
+  it("la opción elegida lleva aria-current y se distingue de las otras secundarias; sin `actual` no lleva nada", async () => {
+    await render(
+      <>
+        <EnlaceDeAccion href="/a" variante="secundaria" actual>
+          Por saldo
+        </EnlaceDeAccion>
+        <EnlaceDeAccion href="/b" variante="secundaria">
+          Por vencido
+        </EnlaceDeAccion>
+      </>,
+    );
+    const elegida = page.getByRole("link", { name: "Por saldo" }).element();
+    const otra = page.getByRole("link", { name: "Por vencido" }).element();
+    expect(elegida.getAttribute("aria-current")).toBe("true");
+    expect(otra.hasAttribute("aria-current")).toBe(false);
+    expect(getComputedStyle(elegida).backgroundColor).not.toBe(
+      getComputedStyle(otra).backgroundColor,
+    );
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
 });
