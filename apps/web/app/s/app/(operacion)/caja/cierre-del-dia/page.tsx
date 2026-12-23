@@ -15,6 +15,7 @@ import {
   darElConformeAccion,
   declararElTotalAccion,
   empezarElCierreAccion,
+  registrarDiferenciaAccion,
 } from "../../../acciones-de-cierre-del-dia";
 
 // `/caja/cierre-del-dia`: el cierre del día de la sucursal elegida (maqueta aceptada `cierre-del-dia.html`, tres pasos). Muestra la jornada más vieja que no está cerrada (o la de hoy); solo lo que el servidor deja
@@ -38,6 +39,7 @@ export default async function PaginaDelCierreDelDia() {
           corregir: corregirElMedioAccion,
           declarar: declararElTotalAccion,
           conforme: darElConformeAccion,
+          diferencia: registrarDiferenciaAccion,
         }}
       />
     );

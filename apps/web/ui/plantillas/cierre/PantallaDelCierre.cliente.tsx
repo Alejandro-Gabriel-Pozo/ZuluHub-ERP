@@ -20,6 +20,7 @@ import { ModalDeReconocer } from "./ModalDeReconocer.cliente";
 import type { CobroVisto, ControlVisto, ModeloDelCierre } from "./modelo-del-cierre";
 import estilos from "./PantallaDelCierre.module.css";
 import { PuntosDelCierre } from "./PuntosDelCierre";
+import { RegistrarDiferencia } from "./RegistrarDiferencia.cliente";
 import { SalidasDelDia } from "./SalidasDelDia";
 
 /** Las acciones del servidor que usa la pantalla (vienen ligadas por la página; el navegador solo les pasa el pedido). */
@@ -30,6 +31,7 @@ export type AccionesDelServidorDelCierre = Readonly<{
   corregir: AccionDelCierre;
   declarar: AccionDelCierre;
   conforme: AccionDelCierre;
+  diferencia: AccionDelCierre;
 }>;
 
 type Paso = 1 | 2 | 3;
@@ -303,6 +305,16 @@ export function PantallaDelCierre({ modelo, servidor }: Props) {
         <CorreccionesPosteriores
           titulo={modelo.tituloDeLasCorrecciones}
           correcciones={modelo.correcciones}
+        />
+        <RegistrarDiferencia
+          fechaDeNegocio={modelo.fechaDeNegocio}
+          cajas={modelo.cajasDelDia}
+          medios={modelo.medios}
+          puede={modelo.acciones.registrarDiferencia}
+          registrar={servidor.diferencia}
+          alRegistrar={() => {
+            router.refresh();
+          }}
         />
         {modelo.salidas === null ? null : (
           <Plegable rotulo={modelo.salidas.titulo}>

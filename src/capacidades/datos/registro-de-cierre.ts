@@ -12,10 +12,17 @@ const REQUIERE_CIERRE = { modulo: "cierre", estadoDeEmpresa: ["ACTIVE"] } as con
 const REQUIERE_CAJA = { modulo: "caja", estadoDeEmpresa: ["ACTIVE"] } as const;
 const MODAL_DE_RECONOCER = "apps/web/ui/plantillas/cierre/ModalDeReconocer.cliente.tsx";
 const MODAL_DE_CORREGIR = "apps/web/ui/plantillas/cierre/ModalDeCorregirMedio.cliente.tsx";
+const REGISTRAR_DIFERENCIA = "apps/web/ui/plantillas/cierre/RegistrarDiferencia.cliente.tsx";
 const LINEA_DE_CONCILIACION = "apps/web/ui/plantillas/cierre/LineaDeConciliacion.cliente.tsx";
 const FUENTE = (donde: string): string =>
   `Pedernal-docs/11-especificaciones/conceptos/pantalla-cierre-del-dia.md ${donde} y la maqueta aceptada \`cierre-del-dia.html\` (decisiones del dueño, DDD:175 y DDD:183)`;
 const PROPOSITO_DE_CORREGIR = (para: string): Proposito => ({ para, fuente: FUENTE("§3") });
+
+const DIFERENCIA = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs/11-especificaciones/conceptos/pantalla-cierre-del-dia.md (corrección posterior); alta desde el día cerrado aprobada por el dueño el 23/12/2026 (DEC-CAJ-141)",
+});
 
 export const DATOS_DE_CIERRE = {
   "texto-de-reconocimiento": {
@@ -51,6 +58,42 @@ export const DATOS_DE_CIERRE = {
     ],
     consumidores: [LINEA_DE_CONCILIACION],
     ponerPor: ["declaraciones_de_total.registrar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "caja-de-la-diferencia": {
+    // Elección cerrada entre las cajas que trabajaron el día: viaja el id de una de sus sesiones.
+    ficha: "src/composicion/cajas-del-dia.ts",
+    propositos: [DIFERENCIA("Caja en la que se vio el sobrante o faltante de un día cerrado.")],
+    consumidores: [REGISTRAR_DIFERENCIA],
+    ponerPor: ["movimientos_caja.ajustar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "sentido-de-la-diferencia": {
+    // Sobrante o faltante: lista cerrada de dos valores que la frontera web valida.
+    ficha: "src/composicion/entradas-de-cierre.ts",
+    propositos: [
+      DIFERENCIA("Si la diferencia de un día cerrado sobra o falta; de ahí sale el signo."),
+    ],
+    consumidores: [REGISTRAR_DIFERENCIA],
+    ponerPor: ["movimientos_caja.ajustar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "importe-de-la-diferencia": {
+    ficha: "src/modulos/caja/dominio/importes.ts",
+    propositos: [DIFERENCIA("Importe en pesos, positivo, de la diferencia de un día cerrado.")],
+    consumidores: [REGISTRAR_DIFERENCIA],
+    ponerPor: ["movimientos_caja.ajustar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "motivo-de-diferencia-de-jornada": {
+    ficha: "src/modulos/caja/dominio/texto.ts",
+    propositos: [
+      DIFERENCIA(
+        "Motivo obligatorio de la diferencia de un día cerrado; queda en el registro y la auditoría.",
+      ),
+    ],
+    consumidores: [REGISTRAR_DIFERENCIA],
+    ponerPor: ["movimientos_caja.ajustar"],
     requiere: REQUIERE_CAJA,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

@@ -15,6 +15,7 @@ import { ARS } from "../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { FECHA_CIVIL_MINIMA } from "../primitivas/tiempo/fecha-civil-hasta-hoy";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
+import { cajasDelDia } from "./cajas-del-dia";
 import { correrYTraducir } from "./errores-de-cierre";
 import type { Web } from "./web";
 
@@ -46,6 +47,7 @@ export type DependenciasDeLaLecturaDelCierre = Readonly<{
     | "listarMediosDePago"
     | "listarCuentasDeCobro"
     | "movimientosManualesDeLaJornada"
+    | "sesionesDeLaJornada"
   >;
   consultasDeRubros: () => Pick<ReturnType<Web["consultasDeCompras"]>, "listarNombresDeRubros">;
   consultasDeVentas: () => Pick<ReturnType<Web["consultasDeVentas"]>, "listarTickets">;
@@ -244,11 +246,18 @@ async function cargar(
     }
   }
 
-  const paraCorregir =
+  const cajas =
+    jornada.estado === "CERRADA"
+      ? exigir(await cajasDelDia(d.consultasDeCaja(), contexto, entrada))
+      : [];
+  // Los medios se ofrecen para «Corregir medio» (en cierre, con algún cobro corregible) y para «Registrar diferencia» (cerrada, con alguna caja).
+  const conCobroCorregible =
     jornada.estado === "EN_AUDITORIA" &&
     // Stryker disable next-line ConditionalExpression: con la jornada en cierre los cobros siempre se leen (`conDetalle`); la comprobación solo estrecha el tipo.
     cobros !== null &&
-    cobros.cobros.some((c) => c.correccionPosible)
+    cobros.cobros.some((c) => c.correccionPosible);
+  const paraElegir =
+    conCobroCorregible || cajas.length > 0
       ? exigir(await mediosParaElegir(d.consultasDeCaja(), contexto, sucursalId))
       : [];
 
@@ -344,7 +353,8 @@ async function cargar(
             }),
             hayMas: cobros.siguiente !== null,
           },
-    medios: paraCorregir,
+    medios: paraElegir,
+    cajasDelDia: cajas,
     correccionesPosteriores: (conciliacion?.correccionesPosteriores ?? []).map((c) => ({
       id: c.id,
       importe: monto(c.importe),
