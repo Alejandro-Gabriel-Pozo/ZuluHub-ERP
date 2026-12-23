@@ -170,9 +170,9 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: compensar cuentas
     await pagina.setViewportSize({ width: 390, height: 844 });
     await ir(`${RUTA_DE_LA_CUENTA_CORRIENTE}/${c}/compensar`);
     await pagina.waitForLoadState("networkidle");
-    expect(await pagina.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-      390,
-    );
+    expect(
+      await pagina.evaluate<number>("document.documentElement.scrollWidth"),
+    ).toBeLessThanOrEqual(390);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     // La dirección escrita entera (constante y plantilla): así la lee la regla de recorrido por pantalla.
     await ir(`${RUTA_DE_LA_CUENTA_CORRIENTE}/${c}/compensar`);
