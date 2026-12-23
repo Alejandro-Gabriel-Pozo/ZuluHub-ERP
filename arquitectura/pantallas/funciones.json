@@ -2383,10 +2383,8 @@
       "ruta": "web:/s/app/catalogo/recetas"
     },
     "tarifas.agregarConcepto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Plan v2 de tarifas (22/12/2026): los conceptos de la tarifa nacen en el servidor; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "Pantalla «Tarifas» del plan v2 (PR 3).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.agregarPeriodo": {
       "estado": "SOLO_SERVIDOR",
@@ -2453,10 +2451,8 @@
       "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.quitarConcepto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Plan v2 de tarifas (22/12/2026): los conceptos de la tarifa nacen en el servidor; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "Pantalla «Tarifas» del plan v2 (PR 3).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.reactivarTarifa": {
       "estado": "CON_PANTALLA",
