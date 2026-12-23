@@ -7,6 +7,7 @@ import {
   sumar,
 } from "../../../../../src/primitivas/dinero/importe";
 import { ARS } from "../../../../../src/primitivas/dinero/moneda";
+import { formatearImporte } from "../../patrones/formato-fiscal";
 import { importeParaMostrar } from "../../../../../src/primitivas/dinero/importe-para-mostrar";
 import {
   cantidadCanonica,
@@ -57,7 +58,7 @@ export function importeVisible(decimal: string): string {
 export const fechaVisible = (fecha: string): string => fecha.split("-").reverse().join("/");
 
 export const subtotalVisible = (renglones: readonly Readonly<{ importe: string }>[]): string =>
-  importeVisible(
+  formatearImporte(
     importeATexto(
       renglones.reduce((s, r) => sumar(s, importeDesdeTexto(ARS, r.importe)), importeCero(ARS)),
     ),

@@ -75,7 +75,13 @@ const CORRECCION_POSTERIOR: FuenteDeTexto = {
 };
 const CONFIRMAR_CANCELACION: FuenteDeTexto = {
   decidio: "el dueño, 23/12/2026: «Cancelar cierre» pide confirmación («3 SI»); DEC-CAJ-138",
-  donde: "arquitectura/decisiones/registro/DEC-CAJ-138.json",
+  donde:
+    "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (por asentar en 11-especificaciones/decisiones-del-dueno-2026-12.md) y arquitectura/decisiones/registro/DEC-CAJ-138.json del repositorio de código",
+};
+const REVISADOS: FuenteDeTexto = {
+  decidio: "el dueño, 23/12/2026: «Revisados solo para ese título»; DEC-CAJ-139",
+  donde:
+    "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (por asentar en 11-especificaciones/decisiones-del-dueno-2026-12.md) y arquitectura/decisiones/registro/DEC-CAJ-139.json del repositorio de código",
 };
 const USO = "apps/web/ui/plantillas/cierre/";
 
@@ -270,6 +276,10 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     "caja.sesion.cancelar_cierre": {
       usos: ["botón «Cancelar cierre»", "título y botón de su confirmación"],
       fuente: REUSADO,
+    },
+    "cierre.severidad.revisados": {
+      usos: ["título de lo reconocido con el día cerrado"],
+      fuente: REVISADOS,
     },
     "cierre.cancelar_cierre.pregunta": {
       usos: ["confirmación de «Cancelar cierre»"],

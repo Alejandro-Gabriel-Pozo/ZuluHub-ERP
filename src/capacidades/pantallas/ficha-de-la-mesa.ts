@@ -202,7 +202,8 @@ export const FICHA_DE_LA_MESA = {
       fuente: {
         decidio:
           "el dueño, 23/12/2026: «TODA PANTALLA DEBERIA DE TENER [VOLVER]» (DEC-PAN-132); texto ya aprobado en la ficha del ticket",
-        donde: "arquitectura/decisiones/registro/DEC-PAN-132.json",
+        donde:
+          "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (por asentar en 11-especificaciones/decisiones-del-dueno-2026-12.md) y arquitectura/decisiones/registro/DEC-PAN-132.json del repositorio de código",
       },
     },
     "salon.texto.mesa_mesa_libre": { usos: [USO_DE_LA_PANTALLA], fuente: MAQUETA_APROBADA },

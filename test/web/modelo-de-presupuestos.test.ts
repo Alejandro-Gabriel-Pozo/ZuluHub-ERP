@@ -203,8 +203,8 @@ describe("lo que se muestra", () => {
     expect(importeVisible("1234.5")).toContain("1.234,50");
     expect(importeVisible("no es")).toBe("no es");
     expect(fechaVisible("2027-01-31")).toBe("31/01/2027");
-    expect(subtotalVisible([{ importe: "0.10" }, { importe: "0.20" }])).toContain("0,30");
-    expect(subtotalVisible([])).toContain("0,00");
+    expect(subtotalVisible([{ importe: "0.10" }, { importe: "0.20" }])).toBe("$ 0,30");
+    expect(subtotalVisible([])).toBe("$ 0,00");
   });
 
   it.each([

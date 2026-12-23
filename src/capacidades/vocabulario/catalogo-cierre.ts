@@ -115,6 +115,17 @@ export const TEXTOS_DE_CIERRE = {
     ],
     fuente: { decision: "DEC-CAJ-138" },
   },
+  "cierre.severidad.revisados": {
+    porDefecto: "Revisados",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cierre/GrupoDeControles.tsx",
+        nombre: "GrupoDeControles",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-139" },
+  },
   "cierre.reconocer": { porDefecto: "Reconocer" },
   "cierre.reconocido_por": {
     porDefecto: "Reconocido por {persona} · {cuando}",

@@ -881,3 +881,19 @@ describe("«Cancelar cierre» pide confirmación (DEC-CAJ-138)", () => {
     expect(page.getByRole("button", { name: /✓/ }).elements()).toHaveLength(marcas);
   });
 });
+
+describe("lo reconocido con el día cerrado se titula «Revisados» (DEC-CAJ-139)", () => {
+  const titulos = () => [...document.querySelectorAll("h2")].map((h) => h.textContent);
+
+  it("cerrado: «Revisados», sin «Hay que reconocer»; en cierre sigue «Hay que reconocer»", async () => {
+    const { rerender } = await render(
+      pantalla(modeloDe({ estado: "CERRADA", cerradaPor: "lucia@ejemplo.com" })),
+    );
+    expect(titulos()).toContain("Revisados");
+    expect(titulos()).not.toContain("Hay que reconocer");
+    await rerender(pantalla(modeloDe()));
+    await irAlPaso(3);
+    expect(titulos()).toContain("Hay que reconocer");
+    expect(titulos()).not.toContain("Revisados");
+  });
+});

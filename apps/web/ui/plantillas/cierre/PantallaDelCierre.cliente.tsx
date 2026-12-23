@@ -282,7 +282,7 @@ export function PantallaDelCierre({ modelo, servidor }: Props) {
   } else {
     cuerpo = (
       <>
-        <GrupoDeControles severidad="reconocible" controles={modelo.porReconocer} />
+        <GrupoDeControles severidad="reconocible" revisados controles={modelo.porReconocer} />
         <ControlesQueSoloInforman controles={modelo.informan} />
         <Plegable rotulo={texto({}, "cierre.control.conciliacion_por_medio")}>
           <Lista>

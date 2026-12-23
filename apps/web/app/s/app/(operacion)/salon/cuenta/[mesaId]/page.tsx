@@ -57,7 +57,7 @@ import {
   reimprimirDocumentoAccion,
   tomarPedidoAccion,
 } from "../../../../acciones-de-salon";
-import { VolverAlSalon } from "../../../../../../ui/plantillas/salon/VolverAlSalon.cliente";
+import { VolverAlSalon } from "../../../../../../../ui/plantillas/salon/VolverAlSalon.cliente";
 import { cotizarElCarritoAccion } from "../../../../acciones-de-venta-rapida";
 
 type PropsDePagina = Readonly<{ params: Promise<{ mesaId: string }> }>;
