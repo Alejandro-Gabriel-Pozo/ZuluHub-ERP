@@ -6,5 +6,5 @@
   "estado": "CONFIRMADA",
   "decision": "En un día cerrado se puede registrar una diferencia (sobrante o faltante) sin reabrirlo. Textos: «Registrar diferencia», «Sobrante», «Faltante».",
   "que_cambia": "Botón en el día cerrado (gerente y administrador). Se ve el mismo día del cierre: la pantalla no muestra días anteriores.",
-  "donde": "Dueño, 22/12/2026: «si» a «¿Te parecen bien los textos «Registrar diferencia», «Sobrante» y «Faltante»?», en el chat del orquestador Padre (fecha según su cuaderno). apps/web/ui/plantillas/cierre/RegistrarDiferencia.cliente.tsx"
+  "donde": "Dueño, 22/12/2026, respondió «si» a los tres textos, según Padre (orquestador). apps/web/ui/plantillas/cierre/RegistrarDiferencia.cliente.tsx"
 }
