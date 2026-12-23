@@ -40,6 +40,10 @@ const REVERSION_0223 = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0223_revertir_plantilla_de_presupuesto.sql",
 );
+const REVERSION_0224 = join(
+  import.meta.dirname,
+  "../../migraciones/reversiones/0224_revertir_emision_de_presupuesto.sql",
+);
 const MIGRACION = join(import.meta.dirname, "../../migraciones/0094_permisos_configurables.sql");
 const SELLOS = join(import.meta.dirname, "../../migraciones/selladas.json");
 
@@ -1067,6 +1071,7 @@ describe.skipIf(base === null)("migración 0094: permisos configurables (T1 de H
         await c.query("commit");
         // 0223 (la plantilla de presupuestos) sembró un piso aparte: su reversión también va antes, o la de 0094 frena por un piso que no es suyo.
         await c.query("begin");
+        await c.query(await readFile(REVERSION_0224, "utf8"));
         await c.query(await readFile(REVERSION_0223, "utf8"));
         await c.query("commit");
         const sql = await readFile(REVERSION, "utf8");

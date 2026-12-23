@@ -11,6 +11,8 @@ export type PropsDeFormularioDeFiltros = Readonly<{
   buscador?: boolean;
   /** Una clase propia de la lista para el acomodo de sus campos (p. ej. todos en una fila en el escritorio). */
   clase?: string | undefined;
+  /** El aspecto del botón de envío; sin decirlo, el primario. `secundaria` para las pantallas que ya tienen otra acción principal. */
+  variante?: "primaria" | "secundaria";
   /** Los campos: cada uno con su `name`, su `dato` y su estado (los guarda quien usa el formulario). */
   children: ReactNode;
 }>;
@@ -25,6 +27,7 @@ export function FormularioDeFiltros({
   aplicar,
   buscador = false,
   clase,
+  variante = "primaria",
   children,
 }: PropsDeFormularioDeFiltros) {
   return (
@@ -36,7 +39,9 @@ export function FormularioDeFiltros({
     >
       {children}
       <div className={estilos["acciones"]}>
-        <Boton tipo="submit">{aplicar}</Boton>
+        <Boton tipo="submit" variante={variante}>
+          {aplicar}
+        </Boton>
       </div>
     </form>
   );

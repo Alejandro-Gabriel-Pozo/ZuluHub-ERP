@@ -39,6 +39,9 @@ describe("catalogo-cierre: los textos aprobados, exactamente", () => {
       "cierre.diferencia_de_jornada.titulo": "Diferencia de jornada cerrada",
       "cierre.diferencia_de_jornada.posterior": "Corrección posterior",
       "cierre.registrado_por": "Registrado por {persona} · {cuando}",
+      "cierre.cancelar_cierre.pregunta":
+        "¿Cancelar el cierre? Se pierden las marcas de esta pantalla.",
+      "cierre.severidad.revisados": "Revisados",
       "cierre.reconocer": "Reconocer",
       "cierre.reconocido_por": "Reconocido por {persona} · {cuando}",
       "cierre.cerrada_por": "{persona} · {cuando}",

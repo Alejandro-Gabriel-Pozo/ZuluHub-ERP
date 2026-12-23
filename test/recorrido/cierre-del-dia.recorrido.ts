@@ -215,7 +215,7 @@ describe.skipIf(base === null)(
       await pagina.getByText(dia.correo, { exact: false }).first().waitFor();
       await pagina.getByText(`Reconocido por ${dia.correo}`, { exact: false }).waitFor();
       await pagina.getByText("Se corrigió el medio del cobro").waitFor();
-      // Lo cerrado no se toca: el único botón es «Registrar diferencia», que anota un registro nuevo (DEC-CAJ-141).
+      // Lo cerrado no se toca: el único botón es «Registrar diferencia», que anota un registro nuevo (DEC-CAJ-142).
       expect(await pagina.getByRole("main").getByRole("button").allInnerTexts()).toEqual([
         "Registrar diferencia",
       ]);
@@ -237,7 +237,7 @@ describe.skipIf(base === null)(
       await ir("/caja/cierre-del-dia");
       await pagina.getByText(`Jornada ${fechaEnPantalla()}`).waitFor();
       await pagina.getByText("Cerrada", { exact: true }).waitFor();
-      // Lo cerrado no se toca: el único botón es «Registrar diferencia», que anota un registro nuevo (DEC-CAJ-141).
+      // Lo cerrado no se toca: el único botón es «Registrar diferencia», que anota un registro nuevo (DEC-CAJ-142).
       expect(await pagina.getByRole("main").getByRole("button").allInnerTexts()).toEqual([
         "Registrar diferencia",
       ]);
@@ -259,7 +259,7 @@ describe.skipIf(base === null)(
       expect(texto).toContain(`Registrado por ${dia.correo}`);
       // La jornada original, intacta: sigue cerrada, con sus cobros y su conciliación, y solo se mira.
       await pagina.getByText("Cerrada", { exact: true }).waitFor();
-      // Lo cerrado no se toca: el único botón es «Registrar diferencia», que anota un registro nuevo (DEC-CAJ-141).
+      // Lo cerrado no se toca: el único botón es «Registrar diferencia», que anota un registro nuevo (DEC-CAJ-142).
       expect(await pagina.getByRole("main").getByRole("button").allInnerTexts()).toEqual([
         "Registrar diferencia",
       ]);

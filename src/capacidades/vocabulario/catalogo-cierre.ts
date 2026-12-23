@@ -87,21 +87,21 @@ export const TEXTOS_DE_CIERRE = {
     ],
     fuente: { decision: "DEC-CAJ-117" },
   },
-  // «Registrar diferencia» de un día cerrado (DEC-CAJ-141; el dueño aprobó los tres textos el 23/12/2026). «Diferencia», «Medio», «Importe», «Motivo», «Caja» y «Cancelar» reusan claves aprobadas.
+  // «Registrar diferencia» de un día cerrado (DEC-CAJ-142; el dueño aprobó los tres textos el 23/12/2026). «Diferencia», «Medio», «Importe», «Motivo», «Caja» y «Cancelar» reusan claves aprobadas.
   "cierre.diferencia.registrar": {
     porDefecto: "Registrar diferencia",
     usos: [USO_DE_REGISTRAR_DIFERENCIA],
-    fuente: { decision: "DEC-CAJ-141" },
+    fuente: { decision: "DEC-CAJ-142" },
   },
   "cierre.diferencia.sobrante": {
     porDefecto: "Sobrante",
     usos: [USO_DE_REGISTRAR_DIFERENCIA],
-    fuente: { decision: "DEC-CAJ-141" },
+    fuente: { decision: "DEC-CAJ-142" },
   },
   "cierre.diferencia.faltante": {
     porDefecto: "Faltante",
     usos: [USO_DE_REGISTRAR_DIFERENCIA],
-    fuente: { decision: "DEC-CAJ-141" },
+    fuente: { decision: "DEC-CAJ-142" },
   },
   "cierre.salidas.total": {
     porDefecto: "Total de salidas",
@@ -124,6 +124,29 @@ export const TEXTOS_DE_CIERRE = {
       },
     ],
     fuente: { decision: "DEC-CAJ-115" },
+  },
+  "cierre.cancelar_cierre.pregunta": {
+    porDefecto: "¿Cancelar el cierre? Se pierden las marcas de esta pantalla.",
+    largoMaximo: 120,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cierre/ModalDeCancelarCierre.cliente.tsx",
+        nombre: "ModalDeCancelarCierre",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-140" },
+  },
+  "cierre.severidad.revisados": {
+    porDefecto: "Revisados",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cierre/GrupoDeControles.tsx",
+        nombre: "GrupoDeControles",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-141" },
   },
   "cierre.reconocer": { porDefecto: "Reconocer" },
   "cierre.reconocido_por": {

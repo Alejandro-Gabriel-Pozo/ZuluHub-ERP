@@ -43,6 +43,7 @@ const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
   armadoId: "arm-twin",
   camaId: null,
   parteId: null,
+  precio: null,
   ...h,
 });
 const DATOS: DatosDeLaReserva = {

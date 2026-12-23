@@ -2,9 +2,9 @@
   "id": "DEC-CAJ-141",
   "fecha": "2026-12-23",
   "quien": "dueño",
-  "tipo": "CLIENTE",
+  "tipo": "COMERCIAL",
   "estado": "CONFIRMADA",
-  "decision": "En un día cerrado se puede registrar una diferencia (sobrante o faltante) sin reabrirlo. Textos: «Registrar diferencia», «Sobrante», «Faltante».",
-  "que_cambia": "Botón en el día cerrado (gerente y administrador). Se ve el mismo día del cierre: la pantalla no muestra días anteriores.",
-  "donde": "Dueño, 23/12/2026, «si» a «¿Aprobás los textos «Registrar diferencia», «Sobrante» y «Faltante» para la pantalla del día cerrado?», en el chat del orquestador Padre. apps/web/ui/plantillas/cierre/RegistrarDiferencia.cliente.tsx"
+  "decision": "En el Cierre del día ya cerrado, lo reconocido se titula «Revisados».",
+  "que_cambia": "Solo ese título. «Hay que reconocer» con el día en cierre, el botón «Reconocer», la constancia «Reconocido por» y el color de la sección no cambian.",
+  "donde": "Dueño 23/12/2026 (vía Padre): «Revisados solo para ese título»"
 }

@@ -129,7 +129,7 @@ const ERRORES_PROPIOS: Readonly<Record<ErrorPropio, CodigoDeCierre>> = {
   ANCHO_INVALIDO: GENERICO,
   TICKET_NO_IMPRIMIBLE: GENERICO,
   DEMASIADOS_TICKETS: GENERICO,
-  // «Registrar diferencia» de un día cerrado (DEC-CAJ-141).
+  // «Registrar diferencia» de un día cerrado (DEC-CAJ-142).
   FECHA_CIVIL_INVALIDA: GENERICO,
   JORNADA_A_CORREGIR_NO_ENCONTRADA: GENERICO,
   JORNADA_A_CORREGIR_NO_CERRADA: GENERICO,

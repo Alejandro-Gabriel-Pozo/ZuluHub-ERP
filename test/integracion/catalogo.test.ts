@@ -289,6 +289,7 @@ const TABLAS_DE_NEGOCIO = [
   "regla_de_tarifa", // 0191
   "feriado", // 0191
   "concepto_de_tarifa", // 0219
+  "tipo_de_habitacion_de_empresa", // 0234
   "pacto_de_precio", // renglones pactados
   "renglon_pactado",
   "folio", // la cuenta de la estadía
@@ -310,6 +311,7 @@ const TABLAS_DE_NEGOCIO = [
   "presupuesto_seccion", // 0218
   "archivo_de_presupuesto", // 0223
   "plantilla_de_presupuesto", // 0223
+  "emision_de_presupuesto", // 0224
   "figura_de_salon", // 0171
   "figura_celda", // 0171
   "version_de_conjunto", // 0181
@@ -688,6 +690,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "regla_de_tarifa:SELECT", // 0191
           "feriado:SELECT", // 0191
           "concepto_de_tarifa:SELECT", // 0219
+          "tipo_de_habitacion_de_empresa:SELECT", // 0234
           "pacto_de_precio:SELECT", // renglones pactados
           "renglon_pactado:SELECT",
           "folio:SELECT", // la cuenta de la estadía
@@ -709,6 +712,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "presupuesto_seccion:SELECT", // 0218
           "archivo_de_presupuesto:SELECT", // 0223
           "plantilla_de_presupuesto:SELECT", // 0223
+          "emision_de_presupuesto:SELECT", // 0224
           "figura_de_salon:SELECT", // 0171
           "figura_celda:SELECT", // 0171
           "version_de_conjunto:SELECT", // 0181
@@ -1007,6 +1011,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["vigente", "dado_de_baja_en", "dado_de_baja_por"].map(
             (c) => `pedernal_app:concepto_de_tarifa.${c}`,
           ),
+          // 0234: la lista de tipos de la empresa (nombre y baja) y la asignación en el tipo de sucursal
+          ...["nombre", "activo"].map((c) => `pedernal_app:tipo_de_habitacion_de_empresa.${c}`),
+          "pedernal_app:categoria_de_recurso.tipo_de_empresa_id",
           // 0172: Reservas (bloqueos); el bloqueo solo se levanta y su ocupación solo se libera (el resto no se cambia)
           ...["levantado_desde", "levantado_por", "levantado_en"].map(
             (c) => `pedernal_app:bloqueo.${c}`,
@@ -2278,6 +2285,25 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_app")).toEqual(
         [
           ...auditoriaDeEmpresa,
+          // 0224: el PDF firmado
+          "emision_de_presupuesto.id",
+          "emision_de_presupuesto.empresa_id",
+          "emision_de_presupuesto.sucursal_id",
+          "emision_de_presupuesto.presupuesto_id",
+          "emision_de_presupuesto.revision",
+          "emision_de_presupuesto.plantilla_id",
+          "emision_de_presupuesto.razon_social",
+          "emision_de_presupuesto.cuit",
+          "emision_de_presupuesto.domicilio",
+          "emision_de_presupuesto.telefono",
+          "emision_de_presupuesto.correo",
+          "emision_de_presupuesto.web",
+          "emision_de_presupuesto.logo_url",
+          "emision_de_presupuesto.tamano_en_bytes",
+          "emision_de_presupuesto.huella_sha256",
+          "emision_de_presupuesto.clave_del_objeto",
+          "emision_de_presupuesto.firmada_por",
+          "emision_de_presupuesto.firmada_en",
           // 0223: la plantilla del documento y la imagen de la firma
           "archivo_de_presupuesto.id",
           "archivo_de_presupuesto.empresa_id",
@@ -2693,6 +2719,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "cargado_en",
             "cargado_por",
           ].map((c) => `concepto_de_tarifa.${c}`),
+          // 0234: ni activo ni version al nacer
+          ...["id", "empresa_id", "nombre", "dado_de_alta_en", "creado_por"].map(
+            (c) => `tipo_de_habitacion_de_empresa.${c}`,
+          ),
           // Renglones pactados: ni estado, ni anulación, ni la marca de cuenta al nacer
           ...[
             "id",

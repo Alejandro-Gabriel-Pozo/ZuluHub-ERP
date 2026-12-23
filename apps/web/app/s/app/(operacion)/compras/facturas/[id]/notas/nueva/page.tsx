@@ -49,6 +49,7 @@ export default async function PaginaDeCargarUnaNota({ params, searchParams }: Pr
           hoy={hoyEnArgentina(new Date())}
           clase={clase}
           facturaId={id}
+          alicuotasDeLaFactura={previo.dato.alicuotasDeLaFactura}
           textos={textosDeNotas()}
           todaviaSePuedeAcreditar={clase === "credito" ? previo.dato.netoAPagar : null}
           registrar={

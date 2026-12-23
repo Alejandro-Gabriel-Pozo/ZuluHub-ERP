@@ -17,15 +17,12 @@ import {
   type SentidoDeLaDiferencia,
   type ValoresDeLaDiferencia,
 } from "./modelo-de-la-diferencia";
-import type { MedioVisto, ModeloDelCierre } from "./modelo-del-cierre";
+import type { ModeloDelCierre } from "./modelo-del-cierre";
 import estilos from "./PantallaDelCierre.module.css";
 
 type Props = Readonly<{
-  fechaDeNegocio: string;
-  cajas: ModeloDelCierre["cajasDelDia"];
-  medios: readonly MedioVisto[];
-  /** Sin el permiso el botón sale apagado (el servidor lo vuelve a exigir). */
-  puede: boolean;
+  /** Solo se ofrece con cajas en el día (lo pone la lectura con el día CERRADO); sin el permiso el botón sale apagado (el servidor lo vuelve a exigir). */
+  modelo: Pick<ModeloDelCierre, "fechaDeNegocio" | "cajasDelDia" | "medios" | "acciones">;
   registrar: AccionDelCierre;
   alRegistrar: () => void;
 }>;
@@ -36,13 +33,13 @@ type Props = Readonly<{
  */
 export function RegistrarDiferencia(props: Props) {
   const [abierta, setAbierta] = useState(false);
-  if (props.cajas.length === 0) return null;
+  if (props.modelo.cajasDelDia.length === 0) return null;
   return (
     <>
       <Boton
         variante="secundaria"
         ancho="completo"
-        deshabilitado={!props.puede}
+        deshabilitado={!props.modelo.acciones.registrarDiferencia}
         alTocar={() => {
           setAbierta(true);
         }}
@@ -62,13 +59,12 @@ export function RegistrarDiferencia(props: Props) {
 }
 
 function HojaDeLaDiferencia({
-  fechaDeNegocio,
-  cajas,
-  medios,
+  modelo,
   registrar,
   alRegistrar,
   alCerrar,
 }: Props & Readonly<{ alCerrar: () => void }>) {
+  const { fechaDeNegocio, cajasDelDia: cajas, medios } = modelo;
   const [valores, setValores] = useState<ValoresDeLaDiferencia>(() => diferenciaVacia(cajas));
   const [error, setError] = useState<ErrorPublico | null>(null);
   const cambiar = (cambio: Partial<ValoresDeLaDiferencia>) => {

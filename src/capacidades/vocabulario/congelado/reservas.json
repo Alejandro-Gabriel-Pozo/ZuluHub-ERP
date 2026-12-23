@@ -539,6 +539,70 @@
       "decision": "DEC-RES-040"
     }
   },
+  "reservas.tipos_de_empresa.titulo": {
+    "porDefecto": "Tipos de la empresa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
+  "reservas.tipos_de_empresa.agregar": {
+    "porDefecto": "Agregar tipo de la empresa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
+  "reservas.tipos_de_empresa.editar": {
+    "porDefecto": "Editar tipo de la empresa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
+  "reservas.tipos_de_empresa.campo": {
+    "porDefecto": "Tipo de la empresa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
+  "reservas.tipos_de_empresa.asignado": {
+    "porDefecto": "Tipo de la empresa: {tipo}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    },
+    "marcadores": ["tipo"]
+  },
+  "reservas.tipos_de_empresa.sin_asignar": {
+    "porDefecto": "Sin tipo de la empresa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
+  "reservas.error.tipo_de_empresa_ya_existe": {
+    "porDefecto": "Ya hay un tipo de la empresa con ese nombre.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
+  "reservas.error.tipo_de_empresa_en_la_sucursal": {
+    "porDefecto": "Otro tipo de esta sucursal ya usa ese tipo de la empresa.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
+  "reservas.error.tipo_de_empresa_en_uso": {
+    "porDefecto": "Hay sucursales que usan este tipo.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
   "reservas.calendario.titulo": {
     "porDefecto": "Calendario",
     "usos": ["DE_FICHA"],
@@ -821,6 +885,13 @@
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-RES-046"
+    }
+  },
+  "reservas.reserva.cancelar_habitacion": {
+    "porDefecto": "Cancelar habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-083"
     }
   },
   "reservas.reserva.cancelada": {

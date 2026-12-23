@@ -21,7 +21,7 @@ const PROPOSITO_DE_CORREGIR = (para: string): Proposito => ({ para, fuente: FUEN
 const DIFERENCIA = (para: string): Proposito => ({
   para,
   fuente:
-    "Pedernal-docs/11-especificaciones/conceptos/pantalla-cierre-del-dia.md (corrección posterior); alta desde el día cerrado aprobada por el dueño el 23/12/2026 (DEC-CAJ-141)",
+    "Pedernal-docs/11-especificaciones/conceptos/pantalla-cierre-del-dia.md (corrección posterior); alta desde el día cerrado aprobada por el dueño el 23/12/2026 (DEC-CAJ-142)",
 });
 
 export const DATOS_DE_CIERRE = {

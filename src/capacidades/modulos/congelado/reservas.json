@@ -26,6 +26,10 @@
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
     },
+    "tipos_de_empresa.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
     "habitaciones.ver": {
       "capacidad": null,
       "efecto": "LECTURA"

@@ -49,6 +49,7 @@ const TODO: AccionesDeLasNotas = {
   anularDebito: true,
 };
 const DATOS: NotasParaLaPantalla = {
+  alicuotasDeLaFactura: ["21"],
   facturaId: FACTURA,
   tipo: "FACTURA_A",
   puntoDeVenta: 3,
@@ -215,6 +216,7 @@ const formulario = (
     hoy="2026-10-11"
     clase="credito"
     facturaId={FACTURA}
+    alicuotasDeLaFactura={["21"]}
     textos={textos}
     todaviaSePuedeAcreditar="1010.00"
     registrar={servidor.registrar}
@@ -271,6 +273,26 @@ describe("«Cargar una nota del proveedor»", () => {
     expect((servidor.pedidos[0] as { nota: { importes: unknown } }).nota.importes).toEqual([
       { alicuota: null, neto: "100000.00" },
     ]);
+  });
+
+  it("el IVA arranca con la alícuota de la factura y es el que sale; con varias, «sin elegir» y «Guardar» apagado hasta elegir", async () => {
+    const servidor = servidorFalso();
+    const una = await render(formulario(servidor, { alicuotasDeLaFactura: ["10.5"] }));
+    await completar();
+    await expect.element(page.getByLabelText("IVA")).toHaveValue("10.5");
+    await userEvent.click(boton("Guardar"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    expect(servidor.pedidos[0]).toMatchObject({
+      nota: { importes: [{ alicuota: "10.5", neto: "100000.00" }] },
+    });
+    await una.unmount();
+    await render(formulario(servidorFalso(), { alicuotasDeLaFactura: ["10.5", "21"] }));
+    await completar();
+    await expect.element(page.getByLabelText("IVA")).toHaveValue("");
+    await expect.element(boton("Guardar")).toBeDisabled();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    await userEvent.selectOptions(page.getByLabelText("IVA"), "21");
+    await expect.element(boton("Guardar")).toBeEnabled();
   });
 
   it("la clase que pide la pantalla decide los tipos que se ofrecen", async () => {
@@ -584,6 +606,11 @@ describe("Notas de crédito (lista de la empresa)", () => {
       .toHaveAttribute("href", `/compras/facturas/${FACTURA}/notas`);
     await expect.element(page.getByText("Anulada")).toBeVisible();
     await expect.element(page.getByText("Se cargó mal")).toBeVisible();
+    // La marca y el motivo van en su renglón: no se montan sobre la fecha y el importe.
+    const [, segunda, motivo] = [
+      ...(page.getByText("Se cargó mal").element().closest("a") as HTMLElement).children,
+    ].map((h) => h.getBoundingClientRect());
+    expect(motivo?.top).toBeGreaterThanOrEqual(segunda?.bottom ?? Infinity);
     await expect.element(page.getByRole("link", { name: "Página siguiente" })).toBeVisible();
     await expect.element(page.getByRole("button")).not.toBeInTheDocument();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);

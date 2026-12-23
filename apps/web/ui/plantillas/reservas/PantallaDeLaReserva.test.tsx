@@ -50,6 +50,7 @@ const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
   armadoId: null,
   camaId: null,
   parteId: null,
+  precio: null,
   ...h,
 });
 const DATOS: DatosDeLaReserva = {
@@ -138,7 +139,7 @@ describe("PantallaDeLaReserva", () => {
         .getByRole("button")
         .elements()
         .map((b) => b.textContent);
-    expect(nombres("101")).toEqual(["Registrar entrada", "No se presentó", "Cancelar"]);
+    expect(nombres("101")).toEqual(["Registrar entrada", "No se presentó", "Cancelar habitación"]);
     expect(nombres("102")).toEqual(["Registrar salida"]);
     for (const n of ["103", "201", "202"]) expect(nombres(n)).toEqual([]);
   });
@@ -180,10 +181,10 @@ describe("PantallaDeLaReserva", () => {
   it("«Cancelar» abre la ventana con el motivo: sin motivo no se puede confirmar, el campo respeta el tope y se manda el motivo", async () => {
     const a = acciones();
     await render(pantalla(TODAS, a));
-    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar" }));
+    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar habitación" }));
     const ventana = page.getByRole("dialog", { name: "Cancelar · Habitación 101" });
     await expect.element(ventana).toBeVisible();
-    const confirmar = ventana.getByRole("button", { name: "Cancelar", exact: true });
+    const confirmar = ventana.getByRole("button", { name: "Cancelar habitación", exact: true });
     const motivo = ventana.getByLabelText("Motivo");
     expect(confirmar.element().hasAttribute("disabled")).toBe(true);
     expect(motivo.element().getAttribute("maxlength")).toBe(
@@ -204,7 +205,7 @@ describe("PantallaDeLaReserva", () => {
   it("«Volver» cierra la ventana sin mandar nada; un rechazo deja la ventana abierta con el error y lo escrito", async () => {
     const a = acciones();
     await render(pantalla(TODAS, a));
-    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar" }));
+    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar habitación" }));
     const ventana = page.getByRole("dialog", { name: "Cancelar · Habitación 101" });
     await userEvent.fill(ventana.getByLabelText("Motivo"), "No viaja");
     await userEvent.click(ventana.getByRole("button", { name: "Volver" }));
@@ -215,10 +216,12 @@ describe("PantallaDeLaReserva", () => {
   it("si el servidor rechaza la cancelación, la ventana sigue abierta con el mensaje general y lo escrito", async () => {
     const a = acciones({ error: GENERICO });
     await render(pantalla(TODAS, a));
-    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar" }));
+    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar habitación" }));
     const ventana = page.getByRole("dialog", { name: "Cancelar · Habitación 101" });
     await userEvent.fill(ventana.getByLabelText("Motivo"), "No viaja");
-    await userEvent.click(ventana.getByRole("button", { name: "Cancelar", exact: true }));
+    await userEvent.click(
+      ventana.getByRole("button", { name: "Cancelar habitación", exact: true }),
+    );
     await expect.element(ventana.getByText("Esta acción no está permitida")).toBeVisible();
     expect((ventana.getByLabelText("Motivo").element() as HTMLInputElement).value).toBe("No viaja");
   });
@@ -226,8 +229,38 @@ describe("PantallaDeLaReserva", () => {
   it("pasa axe con todos los botones, y con la ventana abierta", async () => {
     await render(pantalla(TODAS, acciones()));
     expect(await violacionesDeAccesibilidad()).toEqual([]);
-    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar" }));
+    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar habitación" }));
     await expect.element(page.getByRole("dialog")).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("el precio (DEC-RES-082): cada noche con su importe o «Sin precio» y el total; la habitación sin precio leído no muestra nada; pasa axe", async () => {
+    const conPrecio: DatosDeLaReserva = {
+      ...DATOS,
+      habitaciones: [
+        habitacion({
+          precio: {
+            noches: [
+              { noche: "2026-12-12", total: "70000.00" },
+              { noche: "2026-12-13", total: null },
+              { noche: "2026-12-14", total: "0.00" },
+            ],
+            total: "70000.00",
+          },
+        }),
+        habitacion({ id: "e2", habitacion: "102", estado: "EN_CASA" }),
+      ],
+    };
+    await render(pantalla(TODAS, acciones(), conPrecio));
+    for (const fila of [
+      "12/12/2026 $ 70.000,00",
+      "13/12/2026 Sin precio",
+      "14/12/2026 $ 0,00",
+      "Total $ 70.000,00",
+    ]) {
+      await expect.element(tarjeta("101").getByRole("row", { name: fila })).toBeVisible();
+    }
+    expect(tarjeta("102").element().querySelector("table")).toBeNull();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
