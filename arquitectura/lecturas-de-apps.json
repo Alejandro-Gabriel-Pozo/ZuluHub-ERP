@@ -79,6 +79,11 @@
     "apps/plataforma/pantallas/*",
     "apps/plataforma/logica/*"
   ],
+  "test/web/ficha-de-carta-publica.test.ts": [
+    "apps/web/app/**",
+    "apps/web/servidor/*",
+    "apps/web/ui/plantillas/**"
+  ],
   "test/web/ficha-de-clasificacion.test.ts": [
     "apps/web/app/**",
     "apps/web/ui/plantillas/catalogo/*"
@@ -107,6 +112,11 @@
   "test/web/ficha-de-editor-del-plano.test.ts": [
     "apps/web/app/s/app/(operacion)/salon/plano/page.tsx",
     "apps/web/ui/plantillas/salon/*"
+  ],
+  "test/web/ficha-de-empresa-y-contacto.test.ts": [
+    "apps/web/app/**",
+    "apps/web/pantallas/*",
+    "apps/web/ui/plantillas/sesion/*"
   ],
   "test/web/ficha-de-gastos.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/gastos/**",
@@ -371,6 +381,14 @@
     "apps/web/app/s/app/acciones-de-devoluciones-al-proveedor.ts",
     "apps/web/servidor/devoluciones-al-proveedor.ts",
     "apps/web/ui/plantillas/compras/devoluciones/*",
+    "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
+  ],
+  "test/web/ficha-de-diferencias.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/diferencias/**",
+    "apps/web/app/s/app/acciones-de-diferencias.ts",
+    "apps/web/servidor/diferencias.ts",
+    "apps/web/ui/navegacion/menu*",
+    "apps/web/ui/plantillas/compras/diferencias/*",
     "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
   ],
   "test/web/ficha-de-pedidos-de-pago.test.ts": [
