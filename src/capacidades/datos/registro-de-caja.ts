@@ -1,4 +1,5 @@
 import { DATOS_DE_CAJA_FUERTE } from "./datos-de-la-caja-fuerte";
+import { DATOS_DEL_INGRESO_DE_DINERO } from "./datos-del-ingreso-de-dinero";
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
@@ -65,6 +66,7 @@ const MEDIOS_PROPOSITO_TIPO: Proposito = {
 const COBRAR_A_CUENTA =
   "apps/web/ui/plantillas/cuenta-corriente/PantallaDeCobrarACuenta.cliente.tsx";
 const COBRO_FILA = "apps/web/ui/plantillas/cobrar/FilaDeCobro.cliente.tsx";
+const INGRESO = "apps/web/ui/plantillas/caja/FormularioDeIngresoDeDinero.cliente.tsx";
 const COBRO_PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
@@ -82,6 +84,7 @@ const SALIDA_PROPOSITO = (para: string): Proposito => ({
 
 export const DATOS_DE_CAJA = {
   ...DATOS_DE_CAJA_FUERTE,
+  ...DATOS_DEL_INGRESO_DE_DINERO,
   "nombre-de-medio-de-pago": {
     // SUPUESTO (DEC-0342): la ficha es el dominio de caja, que ya tiene el largo y el conjunto permitido del nombre del medio; no se movió a `primitivas/`
     // (cambio mayor que el de este tramo). Revertirlo es mover `nombreDeMedioValido` a una primitiva y apuntar esta ruta a ella.
@@ -229,7 +232,7 @@ export const DATOS_DE_CAJA = {
     ficha: "src/modulos/caja/cobrar/opciones-de-cobro.ts",
     propositos: [
       COBRO_PROPOSITO(
-        "Medio de pago de cada fila de la hoja de cobro, de entre los medios activos que el servidor ofrece para la caja.",
+        "Medio de pago de cada fila de la hoja de cobro, de entre los medios activos que el servidor ofrece para la caja (también el de un ingreso de dinero).",
       ),
       CORRECCION_PROPOSITO(
         "Medio al que pasa un cobro (elección cerrada entre los medios activos de la empresa que ofrece el servidor) en el diálogo «Corregir medio» del cierre del día.",
@@ -245,6 +248,7 @@ export const DATOS_DE_CAJA = {
       MODAL_DE_CORREGIR_MEDIO,
       HOJA_DE_DEVOLVER,
       MEDIO_AL_ANULAR,
+      INGRESO,
     ],
     ponerPor: ["tickets.cobrar", "cobros.corregir_medio", "devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
@@ -253,7 +257,7 @@ export const DATOS_DE_CAJA = {
     ficha: "src/modulos/caja/cobrar/opciones-de-cobro.ts",
     propositos: [
       COBRO_PROPOSITO(
-        "Cuenta de cobro, opcional, de la fila de cobro, de entre las cuentas activas de la sucursal que el servidor ofrece para ese medio.",
+        "Cuenta de cobro, opcional, de la fila de cobro, de entre las cuentas activas de la sucursal que el servidor ofrece para ese medio (también la de un ingreso de dinero).",
       ),
       CORRECCION_PROPOSITO(
         "Cuenta de cobro de la corrección (elección cerrada entre las cuentas activas de la sucursal que admite el medio, o «Sin cuenta») en el diálogo «Corregir medio» del cierre del día.",
@@ -268,6 +272,7 @@ export const DATOS_DE_CAJA = {
       MODAL_DE_CORREGIR_MEDIO,
       HOJA_DE_DEVOLVER,
       MEDIO_AL_ANULAR,
+      INGRESO,
     ],
     ponerPor: ["tickets.cobrar", "cobros.corregir_medio", "devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
@@ -363,7 +368,7 @@ export const DATOS_DE_CAJA = {
         "Motivo, obligatorio, al anular un movimiento de dinero de la caja (registro espejo, el mismo día): nada se borra.",
       ),
     ],
-    consumidores: [ANULAR_SALIDA],
+    consumidores: [ANULAR_SALIDA, "apps/web/ui/plantillas/caja/HojaDeAnularElIngreso.cliente.tsx"],
     ponerPor: ["movimientos_caja.anular", "movimientos_caja.anular_de_otros"],
     requiere: REQUIERE_CAJA,
   },

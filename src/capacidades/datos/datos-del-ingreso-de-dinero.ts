@@ -1,0 +1,31 @@
+/** Los datos propios de «Ingreso de dinero» (DEC-CAJ-136), en su archivo para que el de caja no pase de 400 líneas; `DATOS_DE_CAJA` los incluye. */
+const FORMULARIO = "apps/web/ui/plantillas/caja/FormularioDeIngresoDeDinero.cliente.tsx";
+const INGRESO_DATO = (ficha: string, para: string) =>
+  ({
+    ficha,
+    propositos: [
+      {
+        para,
+        fuente:
+          "El dueño, 18/11/2026 y 08/12/2026 (ingreso de dinero sin ticket); pantalla aceptada por Padre por delegación el 23/12/2026 (DEC-CAJ-136)",
+      },
+    ],
+    consumidores: [FORMULARIO],
+    ponerPor: ["ingresos_de_dinero.registrar"],
+    requiere: { modulo: "caja", estadoDeEmpresa: ["ACTIVE"] },
+  }) as const;
+
+export const DATOS_DEL_INGRESO_DE_DINERO = {
+  "importe-del-ingreso-de-dinero": INGRESO_DATO(
+    "src/modulos/caja/dominio/importes.ts",
+    "Importe en pesos, positivo, de un ingreso de dinero a la caja sin ticket ni factura.",
+  ),
+  "concepto-del-ingreso-de-dinero": INGRESO_DATO(
+    "src/modulos/caja/dominio/movimiento-de-dinero.ts",
+    "Por qué se cobró, opcional, de un ingreso de dinero.",
+  ),
+  "quien-pago-el-ingreso-de-dinero": INGRESO_DATO(
+    "src/modulos/caja/dominio/movimiento-de-dinero.ts",
+    "Nombre escrito de quien pagó un ingreso de dinero; opcional (sin dato se pide confirmar y queda «sin identificar»).",
+  ),
+} as const;

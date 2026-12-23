@@ -1,0 +1,243 @@
+import { randomUUID } from "node:crypto";
+import pg from "pg";
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import {
+  abrirLaCaja,
+  anularElIngresoDeDinero,
+  cargarLosMediosDelIngreso,
+  registrarElIngresoDeDinero,
+  type DependenciasDeSesionDeCajaWeb,
+} from "../../src/composicion/sesion-de-caja-web";
+import { armarCaja, crearEntornoDeCaja, sumarPersona } from "./caja-configuracion-apoyo";
+import {
+  conAhora,
+  crearMundoDeOperacion,
+  instanteLocal,
+  type MundoDeOperacion,
+} from "./caja-operacion-apoyo";
+import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
+
+/**
+ * «Ingreso de dinero» (composición web) contra una base real y los roles reales: registrar plata sin ticket con su medio, concepto y quién pagó; que repetir (doble toque, reintento) no duplica; que sin
+ * quién pagó no se escribe nada hasta confirmar; que anular es un registro espejo y repetirlo no anula dos veces; y que el permiso y la empresa los decide el servidor.
+ */
+const base = inject("baseDePruebas");
+vi.setConfig({ testTimeout: 90_000 });
+
+const clave = (): string => randomUUID();
+
+describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () => {
+  let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
+  let entornoBase: ReturnType<typeof crearEntornoDePrueba>;
+  let entorno: ReturnType<typeof crearEntornoDeCaja>;
+  let dueno: pg.Client;
+  let d: DependenciasDeSesionDeCajaWeb;
+
+  beforeAll(async () => {
+    if (base === null) return;
+    propia = await crearBaseAparte(base);
+    entornoBase = crearEntornoDePrueba(propia.base, 4);
+    entorno = crearEntornoDeCaja(propia.base, 8);
+    const caja = armarCaja(entorno);
+    d = {
+      casosDeUso: () => caja.casos,
+      consultas: () => caja.consultas,
+      consultasDeRubros: () => ({
+        listarNombresDeRubros: () => Promise.resolve({ ok: true as const, valor: [] }),
+      }),
+      respuesta: { registrar: () => undefined },
+    };
+    dueno = new pg.Client({ connectionString: propia.base.dueno });
+    await dueno.connect();
+  });
+  afterAll(async () => {
+    await dueno.end();
+    await entorno.cerrar();
+    await entornoBase.cerrar();
+    await propia.destruir();
+  });
+
+  const ctx = (m: MundoDeOperacion, minutos = 0) =>
+    conAhora(m.ctx(), new Date(instanteLocal(1, "10:00").getTime() + minutos * 60_000));
+  const filas = async <T extends Record<string, unknown>>(texto: string, parametros: unknown[]) =>
+    (await dueno.query<T>(texto, parametros)).rows;
+  const contar = async (tabla: string, m: MundoDeOperacion, extra = "") =>
+    Number(
+      (
+        await filas<{ n: string }>(
+          `select count(*) as n from ${tabla} where empresa_id = $1 ${extra}`,
+          [m.empresa],
+        )
+      )[0]?.n,
+    );
+  const codigoDe = (r: { ok: boolean; error?: { codigo: string } }) =>
+    r.ok ? "OK" : (r.error?.codigo ?? "?");
+
+  /** Una empresa con la caja abierta y el medio en efectivo. */
+  const armar = async () => {
+    const m = await crearMundoDeOperacion(entornoBase, dueno, armarCaja(entorno));
+    await dueno.query(
+      "insert into medio_de_pago (empresa_id, tipo) values ($1, 'EFECTIVO') on conflict do nothing",
+      [m.empresa],
+    );
+    const efectivo = (
+      await filas<{ id: string }>(
+        "select id from medio_de_pago where empresa_id = $1 and tipo = 'EFECTIVO'",
+        [m.empresa],
+      )
+    )[0]?.id as string;
+    const abierta = await abrirLaCaja(d, ctx(m), m.sucursal, {
+      claveDeIdempotencia: clave(),
+      cajaId: m.cajaId,
+      fondoInicial: "1000.00",
+    });
+    if (!abierta.ok) throw new Error(`no se pudo abrir: ${abierta.error.codigo}`);
+    const pedido = (extra: Record<string, unknown> = {}) => ({
+      claveDeIdempotencia: clave(),
+      cajaId: m.cajaId,
+      medioDePagoId: efectivo,
+      cuentaDeCobroId: null,
+      importe: "250.50",
+      concepto: "Seña de una reserva",
+      quienPago: "Persona de ejemplo",
+      confirmaSinIdentificar: false,
+      ...extra,
+    });
+    return { m, efectivo, pedido };
+  };
+  const esperado = async (m: MundoDeOperacion) =>
+    (
+      await filas<{ total: string }>(
+        "select sum(importe)::text as total from movimiento_caja where empresa_id = $1",
+        [m.empresa],
+      )
+    )[0]?.total;
+  const nada = async (m: MundoDeOperacion) => {
+    expect(await contar("movimiento_de_dinero", m)).toBe(0);
+    expect(await contar("cobro", m)).toBe(0);
+  };
+
+  it("registra el ingreso con su cobro y su auditoría; el esperado sube; repetir la misma clave no duplica", async () => {
+    const { m, pedido } = await armar();
+    const unico = pedido();
+    const a = await registrarElIngresoDeDinero(d, ctx(m, 5), unico);
+    const b = await registrarElIngresoDeDinero(d, ctx(m, 6), unico);
+    if (!a.ok || !b.ok) throw new Error(`${codigoDe(a)} ${codigoDe(b)}`);
+    expect([a.dato.yaExistia, b.dato.yaExistia]).toEqual([false, true]);
+    expect(b.dato.movimientoDeDineroId).toBe(a.dato.movimientoDeDineroId);
+    expect(a.dato.sinIdentificar).toBe(false);
+    expect(await contar("movimiento_de_dinero", m)).toBe(1);
+    expect(await contar("cobro", m)).toBe(1);
+    expect(
+      await contar("auditoria_empresa", m, "and accion = 'INGRESO_DE_DINERO_REGISTRADO'"),
+    ).toBe(1);
+    expect(await esperado(m)).toBe("1250.50");
+  });
+
+  it("CONCURRENCIA: dos envíos a la vez con la misma clave son UN ingreso", async () => {
+    const { m, pedido } = await armar();
+    const unico = pedido();
+    const [a, b] = await Promise.all([
+      registrarElIngresoDeDinero(d, ctx(m, 5), unico),
+      registrarElIngresoDeDinero(d, ctx(m, 5), unico),
+    ]);
+    expect([codigoDe(a), codigoDe(b)]).toEqual(["OK", "OK"]);
+    expect(await contar("movimiento_de_dinero", m)).toBe(1);
+    expect(await esperado(m)).toBe("1250.50");
+  });
+
+  it("sin quién pagó no escribe nada y pide confirmar; confirmado entra «sin identificar» y queda la excepción", async () => {
+    const { m, pedido } = await armar();
+    const sin = await registrarElIngresoDeDinero(d, ctx(m, 5), pedido({ quienPago: "  " }));
+    expect(codigoDe(sin)).toBe("CAJA_INGRESO_SIN_IDENTIFICAR");
+    await nada(m);
+    const confirmado = await registrarElIngresoDeDinero(
+      d,
+      ctx(m, 6),
+      pedido({ quienPago: "", confirmaSinIdentificar: true }),
+    );
+    if (!confirmado.ok) throw new Error(codigoDe(confirmado));
+    expect(confirmado.dato.sinIdentificar).toBe(true);
+    expect(await contar("auditoria_empresa", m, "and accion = 'CONTROL_EXCEPCION'")).toBe(1);
+  });
+
+  it("anular: registro espejo, el esperado vuelve al fondo; repetir no anula dos veces; dos a la vez con distinta clave, una sola", async () => {
+    const { m, pedido } = await armar();
+    const hecho = await registrarElIngresoDeDinero(d, ctx(m, 5), pedido());
+    if (!hecho.ok) throw new Error(codigoDe(hecho));
+    const anular = (claveDeIdempotencia: string) =>
+      anularElIngresoDeDinero(d, ctx(m, 10), {
+        claveDeIdempotencia,
+        movimientoDeDineroId: hecho.dato.movimientoDeDineroId,
+        motivo: "Error de carga",
+      });
+    const [a, b] = await Promise.all([anular(clave()), anular(clave())]);
+    expect([codigoDe(a), codigoDe(b)].sort()).toEqual(["CAJA_ACCION_NO_PERMITIDA", "OK"]);
+    expect(await contar("movimiento_caja", m, "and clase = 'ANULACION'")).toBe(1);
+    expect(await esperado(m)).toBe("1000.00");
+
+    const otro = await registrarElIngresoDeDinero(d, ctx(m, 11), pedido());
+    if (!otro.ok) throw new Error(codigoDe(otro));
+    const unica = clave();
+    const repetible = () =>
+      anularElIngresoDeDinero(d, ctx(m, 12), {
+        claveDeIdempotencia: unica,
+        movimientoDeDineroId: otro.dato.movimientoDeDineroId,
+        motivo: "Error de carga",
+      });
+    const primera = await repetible();
+    const segunda = await repetible();
+    expect([primera.ok && primera.dato.yaExistia, segunda.ok && segunda.dato.yaExistia]).toEqual([
+      false,
+      true,
+    ]);
+    expect(await contar("movimiento_caja", m, "and clase = 'ANULACION'")).toBe(2);
+  });
+
+  it("PERMISOS y empresas: el operador con alcance registra, sin alcance no; otra empresa no usa esta caja ni anula este ingreso", async () => {
+    const { m, pedido } = await armar();
+    const sinAlcance = await sumarPersona(dueno, m, "OPERADOR", false);
+    const rechazado = await registrarElIngresoDeDinero(
+      d,
+      conAhora(sinAlcance(), ctx(m, 5).ahora),
+      pedido(),
+    );
+    expect(rechazado.ok).toBe(false);
+    await nada(m);
+    const operador = await sumarPersona(dueno, m, "OPERADOR", true);
+    const hecho = await registrarElIngresoDeDinero(
+      d,
+      conAhora(operador(), ctx(m, 5).ahora),
+      pedido(),
+    );
+    if (!hecho.ok) throw new Error(codigoDe(hecho));
+
+    const ajena = await armar();
+    const conCajaAjena = await registrarElIngresoDeDinero(d, ctx(ajena.m, 6), pedido());
+    expect(codigoDe(conCajaAjena)).toBe("CAJA_ACCION_NO_PERMITIDA");
+    const anulaAjeno = await anularElIngresoDeDinero(d, ctx(ajena.m, 7), {
+      claveDeIdempotencia: clave(),
+      movimientoDeDineroId: hecho.dato.movimientoDeDineroId,
+      motivo: "De otra empresa",
+    });
+    expect(codigoDe(anulaAjeno)).toBe("CAJA_ACCION_NO_PERMITIDA");
+    expect(await contar("movimiento_caja", m, "and clase = 'ANULACION'")).toBe(0);
+  });
+
+  it("un pedido mal formado es el genérico y no escribe; los medios que se ofrecen son los activos de la empresa", async () => {
+    const { m, efectivo, pedido } = await armar();
+    for (const malo of [
+      pedido({ importe: "-5" }),
+      pedido({ importe: "0" }),
+      pedido({ medioDePagoId: "no-es-un-id" }),
+      { ...pedido(), confirmaSinIdentificar: "si" },
+    ]) {
+      expect(codigoDe(await registrarElIngresoDeDinero(d, ctx(m, 5), malo))).toBe(
+        "CAJA_ACCION_NO_PERMITIDA",
+      );
+    }
+    await nada(m);
+    const medios = await cargarLosMediosDelIngreso(d, ctx(m, 6), m.sucursal);
+    expect(medios.ok && medios.dato.map((x) => x.medioDePagoId)).toContain(efectivo);
+  });
+});

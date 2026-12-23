@@ -9,10 +9,8 @@
       "ruta": "web:/s/app/ventas/tickets-del-dia/[ticketId]"
     },
     "caja.anularIngresoDeDinero": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "PR-E1 (08/12/2026): el ingreso de dinero y su anulación son solo servidor; la pantalla es otro encargo de Diseño (E1b) con sus textos y maqueta propios sin aprobar.",
-      "tramo": "E1b: pantalla del ingreso de dinero (registrar, listar y anular).",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/ingreso-de-dinero"
     },
     "caja.anularMovimientoDeCaja": {
       "estado": "CON_PANTALLA",
@@ -196,10 +194,8 @@
       "vence": "2027-03-05"
     },
     "caja.registrarIngresoDeDinero": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "PR-E1 (08/12/2026): el ingreso de dinero sin ticket es solo servidor; la pantalla es otro encargo de Diseño (E1b) con sus textos y maqueta propios sin aprobar.",
-      "tramo": "E1b: pantalla del ingreso de dinero (registrar, listar y anular).",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/ingreso-de-dinero"
     },
     "caja.registrarMovimientoManual": {
       "estado": "CON_PANTALLA",

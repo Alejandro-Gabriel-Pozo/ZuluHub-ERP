@@ -1,12 +1,5 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import {
-  cuentaAdmitidaPorMedio,
-  TIPOS_DE_CUENTA,
-  TIPOS_DE_MEDIO,
-  type TipoDeCuenta,
-  type TipoDeMedio,
-} from "../modulos/caja/publico";
 import type {
   CierreParaLaPantalla,
   MedioParaCorregir,
@@ -16,6 +9,7 @@ import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { FECHA_CIVIL_MINIMA } from "../primitivas/tiempo/fecha-civil-hasta-hoy";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { correrYTraducir } from "./errores-de-cierre";
+import { mediosParaElegir } from "./medios-para-elegir";
 import type { Web } from "./web";
 
 /**
@@ -75,11 +69,6 @@ const monto = (importe: Readonly<{ moneda: string; monto: string }>): string => 
 
 const MAXIMO_DE_PERSONAS = 200;
 
-const esTipoDeMedio = (tipo: string): tipo is TipoDeMedio =>
-  (TIPOS_DE_MEDIO as readonly string[]).includes(tipo);
-const esTipoDeCuenta = (tipo: string): tipo is TipoDeCuenta =>
-  (TIPOS_DE_CUENTA as readonly string[]).includes(tipo);
-
 /** Los correos de las personas pedidas, de a `MAXIMO_DE_PERSONAS` por consulta (el tope de la consulta). */
 async function correosDe(
   d: DependenciasDeLaLecturaDelCierre,
@@ -118,37 +107,6 @@ async function jornadaAOperar(
   if (abiertas.length === 0) return hoy.fechaDeNegocio;
   // Stryker disable next-line EqualityOperator: no hay dos jornadas con la misma fecha (clave única), así que con `<=` o `<` se elige la misma.
   return abiertas.reduce((a, b) => (b < a ? b : a));
-}
-
-async function medios(
-  d: DependenciasDeLaLecturaDelCierre,
-  contexto: ContextoOperativo,
-  sucursalId: string,
-): Promise<readonly MedioParaCorregir[]> {
-  const listaDeMedios = exigir(await d.consultasDeCaja().listarMediosDePago(contexto, {}));
-  const listaDeCuentas = exigir(
-    await d.consultasDeCaja().listarCuentasDeCobro(contexto, { sucursalId }),
-  );
-  return listaDeMedios.medios.flatMap((medio) => {
-    // Lo que se PERMITE: un tipo de medio que el cierre conoce y que está activo; otro no se ofrece.
-    if (!medio.activo || !esTipoDeMedio(medio.tipo)) return [];
-    const tipoDeMedio = medio.tipo;
-    return [
-      {
-        medioDePagoId: medio.id,
-        tipo: medio.tipo,
-        nombre: medio.nombre,
-        cuentas: listaDeCuentas.cuentas
-          .filter(
-            (cuenta) =>
-              cuenta.activa &&
-              esTipoDeCuenta(cuenta.tipo) &&
-              cuentaAdmitidaPorMedio(tipoDeMedio, cuenta.tipo),
-          )
-          .map((cuenta) => ({ cuentaDeCobroId: cuenta.id, nombre: cuenta.nombre })),
-      },
-    ];
-  });
 }
 
 /** Las salidas de plata de una jornada cerrada. El nombre del rubro es un rótulo: sin permiso de verlo la salida queda sin rubro y nada falla. */
@@ -239,7 +197,7 @@ async function cargar(
     // Stryker disable next-line ConditionalExpression: con la jornada en cierre los cobros siempre se leen (`conDetalle`); la comprobación solo estrecha el tipo.
     cobros !== null &&
     cobros.cobros.some((c) => c.correccionPosible)
-      ? await medios(d, contexto, sucursalId)
+      ? exigir(await mediosParaElegir(d.consultasDeCaja(), contexto, sucursalId))
       : [];
 
   const personas = new Set<string>();

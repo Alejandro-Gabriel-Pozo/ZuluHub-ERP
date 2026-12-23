@@ -27,6 +27,9 @@ import {
 /** Un importe de formulario sin signo: dígitos y, si hay, un punto con decimales. El largo, el tope y los decimales válidos los decide el dominio. */
 const montoDeLaPantalla = decimal.regex(/^[0-9]+(\.[0-9]+)?$/);
 
+/** El control que pide confirmar un ingreso sin decir quién pagó (catálogo de controles). */
+export const CONTROL_DE_INGRESO_SIN_IDENTIFICAR = "caja.ingreso_sin_identificar";
+
 /** Una línea por (medio, cuenta): el dominio rechaza la repetida y la que no es de la caja; esta cota solo evita un pedido desmesurado. */
 const MAXIMO_DE_LINEAS_DECLARADAS = 100;
 
@@ -104,6 +107,24 @@ const formaDeSalidaDeDinero = z.object({
   /** Imputación del gasto (GS-CAJA): el rubro y la sucursal elegidos; ausentes o vacíos son «ninguno». Qué categoría los exige o los rechaza lo decide el dominio. */
   rubroId: textoOpcional,
   sucursalImputadaId: textoOpcional,
+});
+
+/** El ingreso de dinero sin ticket: en pantalla, un solo medio de pago (el caso de uso admite hasta 50). */
+const formaDeIngresoDeDinero = z.object({
+  claveDeIdempotencia: identificador,
+  cajaId: identificador,
+  medioDePagoId: identificador,
+  cuentaDeCobroId: identificador.nullable(),
+  importe: montoDeLaPantalla,
+  concepto: textoOpcional,
+  quienPago: textoOpcional,
+  /** La persona tocó «Confirmar» en el aviso «Sin identificar». */
+  confirmaSinIdentificar: z.boolean(),
+});
+const formaDeAnulacionDeIngreso = z.object({
+  claveDeIdempotencia: identificador,
+  movimientoDeDineroId: identificador,
+  motivo: texto,
 });
 
 /** Un importe en pesos: la moneda la fija esta capa (ARS), nunca el navegador. */
@@ -262,4 +283,51 @@ export function entradaDeSalidaDeDinero(
     rubroId: v.rubroId ?? undefined,
     sucursalImputadaId: v.sucursalImputadaId ?? undefined,
   });
+}
+
+export type EntradaWebDeIngresoDeDinero = Readonly<{
+  claveDeIdempotencia: string;
+  cajaId: string;
+  concepto: string | undefined;
+  tercero: Readonly<{ nombre: string }> | null;
+  cobros: readonly Readonly<{
+    medioDePagoId: string;
+    cuentaDeCobroId: string | null;
+    importe: ImporteJson;
+  }>[];
+  confirmaciones: readonly string[] | undefined;
+}>;
+export type EntradaWebDeAnulacionDeIngreso = Readonly<{
+  claveDeIdempotencia: string;
+  movimientoDeDineroId: string;
+  motivo: string;
+}>;
+
+export function entradaDeIngresoDeDinero(
+  crudo: unknown,
+): Resultado<EntradaWebDeIngresoDeDinero, ErrorDeEntrada> {
+  const forma = leer(formaDeIngresoDeDinero, crudo);
+  if (!forma.ok) return forma;
+  const v = forma.valor;
+  return ok({
+    claveDeIdempotencia: v.claveDeIdempotencia,
+    cajaId: v.cajaId,
+    concepto: v.concepto ?? undefined,
+    tercero: v.quienPago === null ? null : { nombre: v.quienPago },
+    cobros: [
+      {
+        medioDePagoId: v.medioDePagoId,
+        cuentaDeCobroId: v.cuentaDeCobroId,
+        importe: enPesos(v.importe),
+      },
+    ],
+    confirmaciones: v.confirmaSinIdentificar ? [CONTROL_DE_INGRESO_SIN_IDENTIFICAR] : undefined,
+  });
+}
+
+export function entradaDeAnulacionDeIngreso(
+  crudo: unknown,
+): Resultado<EntradaWebDeAnulacionDeIngreso, ErrorDeEntrada> {
+  const forma = leer(formaDeAnulacionDeIngreso, crudo);
+  return forma.ok ? ok({ ...forma.valor }) : forma;
 }
