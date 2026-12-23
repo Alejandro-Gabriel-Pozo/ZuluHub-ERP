@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import "../../../../test/propiedades/configuracion";
 import { importeATexto, importeDesdeTexto } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
+import { REGLA_ANTERIOR, REGLA_VIGENTE } from "./reparto-del-gasto";
 import { repartoDelPedido, type FacturaDelPedido } from "./reparto-del-pedido";
 
 const A = "00000000-0000-4000-8000-00000000000a";
@@ -15,7 +16,8 @@ const factura = (
   comprobanteId: string,
   pedido: string,
   imputaciones: FacturaDelPedido["imputaciones"],
-): FacturaDelPedido => ({ comprobanteId, pedido: importe(pedido), imputaciones });
+  regla: FacturaDelPedido["regla"] = REGLA_ANTERIOR,
+): FacturaDelPedido => ({ comprobanteId, pedido: importe(pedido), imputaciones, regla });
 const resumen = (r: ReturnType<typeof repartoDelPedido>) =>
   r.ok ? r.valor.map((p) => [p.sucursalId, importeATexto(p.total)]) : r.error;
 
@@ -47,6 +49,28 @@ describe("lo que le toca a cada sucursal de un pedido de pago", () => {
       [A, "33.34"],
       [B, "33.33"],
       [C, "33.34"],
+    ]);
+  });
+
+  it("con la regla nueva (DEC-COM-218) el centavo va al mayor resto, y cada factura usa la suya", () => {
+    const tres = [
+      { sucursalId: A, porcentaje: "33.33" },
+      { sucursalId: B, porcentaje: "33.33" },
+      { sucursalId: C, porcentaje: "33.34" },
+    ];
+    expect(resumen(repartoDelPedido([factura(F1, "100.01", tres, REGLA_VIGENTE)]))).toEqual([
+      [A, "33.33"],
+      [B, "33.33"],
+      [C, "33.35"],
+    ]);
+    expect(
+      resumen(
+        repartoDelPedido([factura(F1, "100.01", tres, REGLA_VIGENTE), factura(F2, "100.01", tres)]),
+      ),
+    ).toEqual([
+      [A, "66.67"],
+      [B, "66.66"],
+      [C, "66.69"],
     ]);
   });
 
