@@ -1,4 +1,4 @@
--- 0223_devolucion_cubierta_por_nota: «Nota de crédito pendiente» (dueño, 22/12/2026, hoja 5, pregunta 10): la devolución sin recepción separada queda marcada hasta que se registre la nota que la cubre.
+-- 0221_devolucion_cubierta_por_nota: «Nota de crédito pendiente» (dueño, 22/12/2026, hoja 5, pregunta 10): la devolución sin recepción separada queda marcada hasta que se registre la nota que la cubre.
 -- ADITIVA: una columna con valor constante (sin reescribir la tabla, bloqueo corto) y una tabla nueva de solo inserción. No rellena ni marca las devoluciones ya cargadas (podrían tener su nota cargada
 -- sin vínculo y mostrarían un pendiente falso): quedan en `false`.
 --
@@ -6,7 +6,7 @@
 --  * «Pendiente» = `nota_pendiente` AND devolución CONFIRMADA AND sin ninguna nota REGISTRADA que la cubra. Si la nota se anula, vuelve a pendiente sin escribir nada.
 --  * Una devolución tiene a lo sumo UNA nota vigente. No puede ser un UNIQUE (la anulación vive en el comprobante): la impone el disparador bajo un candado por devolución. La MISMA nota repetida no
 --    pasa por ese control: la resuelve el UNIQUE (empresa, devolución, nota).
---  * Reversión: `migraciones/reversiones/0223_revertir_devolucion_cubierta_por_nota.sql`, que FRENA si hay vínculos o devoluciones marcadas.
+--  * Reversión: `migraciones/reversiones/0221_revertir_devolucion_cubierta_por_nota.sql`, que FRENA si hay vínculos o devoluciones marcadas.
 
 DO $$
 BEGIN
@@ -16,7 +16,7 @@ BEGIN
     RAISE EXCEPTION 'la nota de crédito pendiente requiere las devoluciones y los comprobantes del proveedor aplicados antes' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.devolucion_cubierta_por_nota') IS NOT NULL THEN
-    RAISE EXCEPTION 'devolucion_cubierta_por_nota nace en 0223 y ya existe: hay que revisarla antes de migrar' USING ERRCODE = '55000';
+    RAISE EXCEPTION 'devolucion_cubierta_por_nota nace en 0221 y ya existe: hay que revisarla antes de migrar' USING ERRCODE = '55000';
   END IF;
 END
 $$;

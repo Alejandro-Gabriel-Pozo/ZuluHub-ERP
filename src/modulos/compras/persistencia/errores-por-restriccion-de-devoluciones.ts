@@ -12,7 +12,7 @@ export const ERRORES_DE_DEVOLUCIONES_POR_RESTRICCION: Readonly<Record<string, st
   devolucion_anulacion_ck: "NO_TRADUCIDA",
   devolucion_clave_ck: "NO_TRADUCIDA",
   devolucion_clave_uk: "NO_TRADUCIDA",
-  // 0223 (devolución ↔ nota de crédito que la cubre).
+  // 0221 (devolución ↔ nota de crédito que la cubre).
   devolucion_cubierta_devolucion_fkey: "NO_TRADUCIDA",
   devolucion_cubierta_devolucion_vigente: "DEVOLUCION_NO_ENCONTRADA",
   devolucion_cubierta_nota_del_proveedor: "DEVOLUCION_DE_OTRO_PROVEEDOR",
