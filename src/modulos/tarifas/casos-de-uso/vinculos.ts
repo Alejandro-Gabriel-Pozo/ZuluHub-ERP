@@ -1,8 +1,16 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import type { Tarifa } from "../persistencia/repositorio-de-tarifas";
-import { dejarConstancia, esId, esVersion, exigirLaSucursal, prepararCaso, type R } from "./comun";
-import type { DependenciasDeTarifas, TxDeTarifas } from "./contrato";
+import {
+  dejarConstancia,
+  esId,
+  esVersion,
+  exigirLaSucursal,
+  grupoBloqueado,
+  prepararCaso,
+  type R,
+} from "./comun";
+import type { DependenciasDeTarifas } from "./contrato";
 import { copiarContenido, leerContenido, tiposSinAsignar } from "./copia-de-tarifa";
 import { traducirErrores } from "./traducir";
 
@@ -36,37 +44,6 @@ function destinosValidos(destinos: unknown): destinos is EntradaDeVincularTarifa
   );
 }
 
-/** La tarifa de origen y las que ya van con ella, tomadas `FOR UPDATE` en orden de id (así dos vinculaciones a la vez no se traban entre sí). */
-async function bloquearElGrupo(
-  tx: TxDeTarifas,
-  contexto: ContextoOperativo,
-  tarifaId: string,
-): Promise<R<Readonly<{ tarifa: Tarifa; miembros: readonly Tarifa[] }>>> {
-  const { empresaId } = contexto;
-  const vista = await tx.tarifas.tarifaPorId(empresaId, tarifaId);
-  if (vista === null) return err("TARIFA_NO_ENCONTRADA");
-  const ids =
-    vista.compartidaId === null
-      ? [vista.id]
-      : await tx.tarifas.miembrosDe(empresaId, vista.compartidaId);
-  const tomadas: Tarifa[] = [];
-  for (const id of [...ids].sort()) {
-    const tomada = await tx.tarifas.bloquearTarifa(empresaId, id);
-    if (tomada === null) return err("TARIFA_NO_ENCONTRADA");
-    tomadas.push(tomada);
-  }
-  const tarifa = tomadas.find((t) => t.id === tarifaId);
-  // Entre mirar y tomar cambió de grupo: la persona vio otra cosa.
-  if (tarifa === undefined || tarifa.compartidaId !== vista.compartidaId) {
-    return err("VERSION_DESACTUALIZADA");
-  }
-  for (const miembro of tomadas) {
-    const alcance = await exigirLaSucursal(tx, contexto, miembro.sucursalId);
-    if (!alcance.ok) return alcance;
-  }
-  return ok({ tarifa, miembros: tomadas });
-}
-
 /**
  * Vincular sucursales (guard `tarifas.editar`, con alcance en TODAS las vinculadas y las destino): crea en cada destino una tarifa con el mismo nombre y redondeo y copia conceptos, temporadas,
  * precios y reglas vigentes; el tipo de habitación se traduce por el tipo de la empresa (un destino sin ese tipo se queda sin esos precios). No copia feriados ni toca lo pactado.
@@ -89,7 +66,7 @@ export function armarVincularTarifa(dependencias: DependenciasDeTarifas) {
         async (tx): Promise<R<SalidaDeVincularTarifa>> => {
           const previo = await prepararCaso(tx, contexto, dependencias.reglas, "tarifas.editar");
           if (!previo.ok) return previo;
-          const grupo = await bloquearElGrupo(tx, contexto, entrada.tarifaId);
+          const grupo = await grupoBloqueado(tx, contexto, entrada.tarifaId);
           if (!grupo.ok) return grupo;
           const { tarifa, miembros } = grupo.valor;
           for (const destino of entrada.destinos) {
@@ -219,7 +196,7 @@ export function armarDesvincularTarifa(dependencias: DependenciasDeTarifas) {
         async (tx): Promise<R<Readonly<{ tarifa: Tarifa; yaEstaba: boolean }>>> => {
           const previo = await prepararCaso(tx, contexto, dependencias.reglas, "tarifas.editar");
           if (!previo.ok) return previo;
-          const grupo = await bloquearElGrupo(tx, contexto, entrada.tarifaId);
+          const grupo = await grupoBloqueado(tx, contexto, entrada.tarifaId);
           if (!grupo.ok) return grupo;
           const { tarifa, miembros } = grupo.valor;
           if (tarifa.compartidaId === null) return ok({ tarifa, yaEstaba: true });

@@ -9,8 +9,8 @@ import {
   esId,
   esVersion,
   exigirLaSucursal,
+  grupoBloqueado,
   prepararCaso,
-  tarifaBloqueada,
   type R,
 } from "./comun";
 import type { DependenciasDeTarifas } from "./contrato";
@@ -151,28 +151,34 @@ export function armarEditarTarifa(dependencias: DependenciasDeTarifas) {
         async (tx): Promise<R<SalidaDeCambioDeTarifa>> => {
           const previo = await prepararCaso(tx, contexto, dependencias.reglas, "tarifas.editar");
           if (!previo.ok) return previo;
-          const actual = await tarifaBloqueada(tx, contexto, entrada.tarifaId);
-          if (!actual.ok) return actual;
-          const tarifa = actual.valor;
+          const grupo = await grupoBloqueado(tx, contexto, entrada.tarifaId);
+          if (!grupo.ok) return grupo;
+          const { tarifa, miembros } = grupo.valor;
           if (tarifa.nombre === nombre.valor && tarifa.redondeo === redondeo) {
             return ok({ tarifa, yaEstaba: true });
           }
           if (tarifa.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
-          const cambiada = await tx.tarifas.cambiarTarifa(
-            contexto.empresaId,
-            tarifa.id,
-            tarifa.version,
-            { nombre: nombre.valor, redondeo },
-          );
-          if (cambiada === null) return err("VERSION_DESACTUALIZADA");
-          await dejarConstancia(tx, contexto, previo.valor.persona, {
-            accion: "TARIFA_EDITADA",
-            entidad: "tarifa",
-            entidadId: tarifa.id,
-            antes: { nombre: tarifa.nombre, redondeo: tarifa.redondeo },
-            despues: { nombre: cambiada.nombre, redondeo: cambiada.redondeo },
-          });
-          return ok({ tarifa: cambiada, yaEstaba: false });
+          // Las vinculadas cambian juntas: todas o ninguna (la base lo exige al confirmar, 0239).
+          let editada: Tarifa | null = null;
+          for (const miembro of miembros) {
+            const cambiada = await tx.tarifas.cambiarTarifa(
+              contexto.empresaId,
+              miembro.id,
+              miembro.version,
+              { nombre: nombre.valor, redondeo },
+            );
+            if (cambiada === null) throw new Error("la tarifa no se pudo cambiar estando tomada");
+            if (miembro.id === tarifa.id) editada = cambiada;
+            await dejarConstancia(tx, contexto, previo.valor.persona, {
+              accion: "TARIFA_EDITADA",
+              entidad: "tarifa",
+              entidadId: miembro.id,
+              antes: { nombre: miembro.nombre, redondeo: miembro.redondeo },
+              despues: { nombre: cambiada.nombre, redondeo: cambiada.redondeo },
+            });
+          }
+          if (editada === null) throw new Error("la tarifa editada no está en su grupo");
+          return ok({ tarifa: editada, yaEstaba: false });
         },
       ),
       ["TARIFA_YA_EXISTE", "NOMBRE_INVALIDO"],
@@ -197,34 +203,40 @@ function armarCambioDeEstado(
   ): Promise<R<SalidaDeCambioDeTarifa>> => {
     if (!esId(entrada.tarifaId)) return err("IDENTIFICADOR_INVALIDO");
     if (!esVersion(entrada.versionEsperada)) return err("VERSION_DESACTUALIZADA");
-    return dependencias.transacciones.ejecutar(
-      { contexto },
-      async (tx): Promise<R<SalidaDeCambioDeTarifa>> => {
-        const previo = await prepararCaso(tx, contexto, dependencias.reglas, accion);
-        if (!previo.ok) return previo;
-        const actual = await tarifaBloqueada(tx, contexto, entrada.tarifaId);
-        if (!actual.ok) return actual;
-        const tarifa = actual.valor;
-        if (tarifa.estado === destino) return ok({ tarifa, yaEstaba: true });
-        if (tarifa.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
-        const cambiada = await tx.tarifas.cambiarTarifa(
-          contexto.empresaId,
-          tarifa.id,
-          tarifa.version,
-          {
-            estado: destino,
-          },
-        );
-        if (cambiada === null) return err("VERSION_DESACTUALIZADA");
-        await dejarConstancia(tx, contexto, previo.valor.persona, {
-          accion: constancia,
-          entidad: "tarifa",
-          entidadId: tarifa.id,
-          antes: { estado: tarifa.estado },
-          despues: { estado: cambiada.estado },
-        });
-        return ok({ tarifa: cambiada, yaEstaba: false });
-      },
+    return traducirErrores(
+      await dependencias.transacciones.ejecutar(
+        { contexto },
+        async (tx): Promise<R<SalidaDeCambioDeTarifa>> => {
+          const previo = await prepararCaso(tx, contexto, dependencias.reglas, accion);
+          if (!previo.ok) return previo;
+          const grupo = await grupoBloqueado(tx, contexto, entrada.tarifaId);
+          if (!grupo.ok) return grupo;
+          const { tarifa, miembros } = grupo.valor;
+          if (tarifa.estado === destino) return ok({ tarifa, yaEstaba: true });
+          if (tarifa.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
+          let editada: Tarifa | null = null;
+          for (const miembro of miembros) {
+            const cambiada = await tx.tarifas.cambiarTarifa(
+              contexto.empresaId,
+              miembro.id,
+              miembro.version,
+              { estado: destino },
+            );
+            if (cambiada === null) throw new Error("la tarifa no se pudo cambiar estando tomada");
+            if (miembro.id === tarifa.id) editada = cambiada;
+            await dejarConstancia(tx, contexto, previo.valor.persona, {
+              accion: constancia,
+              entidad: "tarifa",
+              entidadId: miembro.id,
+              antes: { estado: miembro.estado },
+              despues: { estado: cambiada.estado },
+            });
+          }
+          if (editada === null) throw new Error("la tarifa editada no está en su grupo");
+          return ok({ tarifa: editada, yaEstaba: false });
+        },
+      ),
+      [],
     );
   };
 }
