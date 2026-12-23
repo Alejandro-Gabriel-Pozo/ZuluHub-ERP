@@ -4,6 +4,7 @@ import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { abrirElServicioDelSalon } from "./apoyo/servicio-abierto";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { fijarElCorteDelRecorrido } from "./apoyo/corte-de-jornada";
 
 /**
  * SAL-D: «Cobrar la mesa» de punta a punta en la app REAL construida, con un navegador real y una base real: con platos sin enviar «Cobrar» está apagado y se enciende al enviar a cocina; abre la hoja de cobro de ESA mesa con el
@@ -125,13 +126,14 @@ describe.skipIf(base === null)(
         [mundo.empresa],
       );
       // Un disparador exige que la sesión la abra la persona del contexto firmado: acá la siembra el dueño de la base, sin disparadores (solo esta transacción).
+      const corte = await fijarElCorteDelRecorrido(c, mundo.empresa);
       try {
         await c.query("begin");
         await c.query("set local session_replication_role = replica");
         await c.query(
           `insert into sesion_caja (empresa_id, caja_id, fecha_negocio, hora_de_corte, zona_horaria, abierta_en, abierta_por, clave_idempotencia, huella)
-           values ($1, $2, (now() at time zone 'America/Argentina/Buenos_Aires')::date, '00:00', 'America/Argentina/Buenos_Aires', now(), $3, $4, $5)`,
-          [mundo.empresa, caja, persona, `recorrido-${"a".repeat(20)}`, "0".repeat(64)],
+           values ($1, $2, ((now() at time zone 'America/Argentina/Buenos_Aires') - $6::time::interval)::date, $6::time, 'America/Argentina/Buenos_Aires', now(), $3, $4, $5)`,
+          [mundo.empresa, caja, persona, `recorrido-${"a".repeat(20)}`, "0".repeat(64), corte],
         );
         await c.query("commit");
       } catch (error) {

@@ -2,6 +2,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
 import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+import { fijarElCorteDelRecorrido } from "./apoyo/corte-de-jornada";
 
 /**
  * La pantalla de COBRO en un CELULAR real (390 x 844, táctil) con la app REAL construida: el selector «Medio» muestra el medio elegido (no solo la flecha) y el importe entra en su recuadro, sin desborde de la página.
@@ -73,13 +74,14 @@ describe.skipIf(base === null)("recorrido en celular: la pantalla de cobro", () 
     );
     // Un disparador exige que la sesión la abra la persona del contexto firmado: acá la siembra el dueño de la base, sin disparadores (solo esta transacción).
     const cliente = c;
+    const corte = await fijarElCorteDelRecorrido(cliente, mundo.empresa);
     try {
       await cliente.query("begin");
       await cliente.query("set local session_replication_role = replica");
       await cliente.query(
         `insert into sesion_caja (empresa_id, caja_id, fecha_negocio, hora_de_corte, zona_horaria, abierta_en, abierta_por, clave_idempotencia, huella)
-           values ($1, $2, (now() at time zone 'America/Argentina/Buenos_Aires')::date, '00:00', 'America/Argentina/Buenos_Aires', now(), $3, $4, $5)`,
-        [mundo.empresa, caja, persona, `recorrido-${"a".repeat(20)}`, "0".repeat(64)],
+           values ($1, $2, ((now() at time zone 'America/Argentina/Buenos_Aires') - $6::time::interval)::date, $6::time, 'America/Argentina/Buenos_Aires', now(), $3, $4, $5)`,
+        [mundo.empresa, caja, persona, `recorrido-${"a".repeat(20)}`, "0".repeat(64), corte],
       );
       await cliente.query("commit");
     } catch (error) {
