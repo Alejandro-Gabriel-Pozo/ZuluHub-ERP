@@ -1,3 +1,4 @@
+import { crearLibroDeProveedores } from "./libro-de-proveedores";
 import {
   crearProcesadorDeTrabajos,
   type ProblemaDelProcesador,
@@ -221,6 +222,7 @@ export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabaj
                 maximoDeIntentos: POLITICA_POR_DEFECTO.maximoDeIntentos,
                 transacciones: conexiones.transaccionesDeApp(),
                 correo: conexiones.correo(),
+                libroDeProveedores: crearLibroDeProveedores(),
                 // El almacén se arma la primera vez que un pedido lleva archivos (las variables `PEDERNAL_R2_*` se piden entonces).
                 almacen: { leer: (pedido) => conexiones.almacenDeArchivos().leer(pedido) },
               }),

@@ -74,6 +74,9 @@ const CARGA_DE_PRECIOS = z.object({
   ),
 });
 
+const CARGA_DE_FERIADO = z.object({ claveDeCreacion: identificador, fecha: FECHA, nombre: texto });
+const BAJA_DE_FERIADO = z.object({ feriadoId: identificador });
+
 export const leerElPedidoDeCrearTarifa = (crudo: unknown) => leer(CREAR, crudo);
 export const leerElPedidoDeEditarTarifa = (crudo: unknown) => leer(EDITAR, crudo);
 export const leerElPedidoDeUnaTarifa = (crudo: unknown) => leer(UNA, crudo);
@@ -82,3 +85,5 @@ export const leerElPedidoDeQuitarConcepto = (crudo: unknown) => leer(QUITAR_CONC
 export const leerElPedidoDeAgregarTemporada = (crudo: unknown) => leer(AGREGAR_TEMPORADA, crudo);
 export const leerElPedidoDeBajaDeTemporada = (crudo: unknown) => leer(BAJA_DE_TEMPORADA, crudo);
 export const leerElPedidoDeCargaDePrecios = (crudo: unknown) => leer(CARGA_DE_PRECIOS, crudo);
+export const leerElPedidoDeCargaDeFeriado = (crudo: unknown) => leer(CARGA_DE_FERIADO, crudo);
+export const leerElPedidoDeBajaDeFeriado = (crudo: unknown) => leer(BAJA_DE_FERIADO, crudo);
