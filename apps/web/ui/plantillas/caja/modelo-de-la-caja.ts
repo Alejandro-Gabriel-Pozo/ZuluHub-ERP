@@ -43,6 +43,8 @@ export type MovimientoDeLaCaja = Readonly<{
   motivo: string | null;
   /** El rubro de gasto de una salida (ya con su nombre); `null` si no tiene o quien mira no puede ver rubros. */
   rubro?: string | null | undefined;
+  /** Solo el cobro de un ingreso de dinero: por qué se cobró y quién pagó. */
+  ingreso?: Readonly<{ concepto: string | null; quienPago: string | null }> | null | undefined;
   anuladoPor: string | null;
 }>;
 
@@ -172,10 +174,17 @@ export type LineaDeMovimiento = Readonly<{
   anulado: boolean;
   rubro: string | null;
   motivo: string | null;
+  /** «Concepto · quién pagó» de un ingreso de dinero; `null` si no hay ninguno. */
+  delIngreso: string | null;
   /** «Efectivo» o «Tarjeta de débito · Posnet 1». */
   detalle: string;
   importe: string;
 }>;
+
+/** «Concepto · quién pagó» de un ingreso de dinero, con lo que haya; `null` si no es un ingreso o no se dijo nada. */
+export const datosDelIngreso = (
+  ingreso: Readonly<{ concepto: string | null; quienPago: string | null }> | null | undefined,
+): string | null => [ingreso?.concepto, ingreso?.quienPago].filter(Boolean).join(" · ") || null;
 
 /** Una línea de la lista de movimientos de la jornada (solo lectura). Marca el anulado, lleva la cuenta de un medio que no es efectivo y el motivo si hay. */
 export function lineaDeMovimiento(m: MovimientoDeLaCaja): LineaDeMovimiento {
@@ -187,6 +196,7 @@ export function lineaDeMovimiento(m: MovimientoDeLaCaja): LineaDeMovimiento {
     anulado: m.anuladoPor !== null,
     rubro: m.rubro ?? null,
     motivo: m.motivo,
+    delIngreso: datosDelIngreso(m.ingreso),
     detalle: cuenta === null ? medio : `${medio} · ${cuenta}`,
     importe: importeDeLaCajaParaMostrar(m.importe),
   };

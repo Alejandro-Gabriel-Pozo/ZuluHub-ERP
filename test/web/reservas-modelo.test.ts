@@ -264,15 +264,22 @@ describe("«Habitaciones»", () => {
 });
 
 describe("pestañas de Reservas", () => {
-  const TODAS_LAS_PANTALLAS = { tipos: true, habitaciones: true, armados: true, camas: true };
-  const SOLO = (...claves: ("tipos" | "habitaciones" | "armados" | "camas")[]) => ({
+  const TODAS_LAS_PANTALLAS = {
+    tipos: true,
+    habitaciones: true,
+    armados: true,
+    camas: true,
+    tarifas: true,
+  };
+  const SOLO = (...claves: ("tipos" | "habitaciones" | "armados" | "camas" | "tarifas")[]) => ({
     tipos: claves.includes("tipos"),
     habitaciones: claves.includes("habitaciones"),
     armados: claves.includes("armados"),
     camas: claves.includes("camas"),
+    tarifas: claves.includes("tarifas"),
   });
 
-  it("con las cuatro pantallas a la vista: las cuatro pestañas, con la actual marcada", () => {
+  it("con las cinco pantallas a la vista: las cinco pestañas, con la actual marcada", () => {
     const desdeTipos = armarLasPestanas("tipos", TODAS_LAS_PANTALLAS);
     expect(desdeTipos).toEqual({
       etiqueta: "Reservas",
@@ -281,15 +288,17 @@ describe("pestañas de Reservas", () => {
         { href: "/reservas/habitaciones", texto: "Habitaciones", actual: false },
         { href: "/reservas/armados", texto: "Armados", actual: false },
         { href: "/reservas/camas", texto: "Camas", actual: false },
+        { href: "/reservas/tarifas", texto: "Tarifas", actual: false },
       ],
     });
     for (const [actual, posicion] of [
       ["habitaciones", 1],
       ["armados", 2],
       ["camas", 3],
+      ["tarifas", 4],
     ] as const) {
       expect(armarLasPestanas(actual, TODAS_LAS_PANTALLAS)?.items.map((i) => i.actual)).toEqual(
-        [0, 1, 2, 3].map((i) => i === posicion),
+        [0, 1, 2, 3, 4].map((i) => i === posicion),
       );
     }
   });

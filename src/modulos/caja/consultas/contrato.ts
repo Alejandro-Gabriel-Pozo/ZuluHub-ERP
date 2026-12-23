@@ -35,6 +35,7 @@ export type TxDeConsultasDeCaja = TxDeLecturaDeLaJornada &
       | "deDevolucionesDeOrigen"
       | "rubrosDeLaSesion"
       | "ingresosDeLaSesion"
+      | "datosDeIngresos"
     >;
     arqueos: Pick<RepositorioDeArqueos, "deLaSesion" | "ultimoEfectivoContadoDeLaCaja">;
     mediosDePago: Pick<RepositorioDeMediosDePago, "listar">;

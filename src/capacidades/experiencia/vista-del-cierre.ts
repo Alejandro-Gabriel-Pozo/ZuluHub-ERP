@@ -58,6 +58,8 @@ export type CobroDelCierre = Readonly<{
   cuentaNombre: string | null;
   registradoPor: string | null;
   anulado: boolean;
+  /** Solo el cobro de un ingreso de dinero: por qué se cobró y quién pagó. */
+  ingreso: Readonly<{ concepto: string | null; quienPago: string | null }> | null;
   /** La jornada está en cierre y quien mira puede corregir: la misma regla del caso de uso (la pantalla no decide). */
   correccionPosible: boolean;
   ultimaCorreccion: Readonly<{ por: string | null; en: string; motivo: string }> | null;

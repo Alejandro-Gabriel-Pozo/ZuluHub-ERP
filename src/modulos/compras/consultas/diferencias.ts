@@ -1,4 +1,5 @@
 import {
+  comprobantesConDiferenciasSinResolverDentro,
   listarDiferenciasDentro,
   obtenerToleranciasDentro,
   type DiferenciaDeLista,
@@ -35,6 +36,15 @@ export function armarConsultasDeDiferencias(leer: Lector) {
     ): Promise<RDeConsulta<PaginaDeDiferencias>> {
       return leer(contexto, ["diferencias_de_compra.ver"], (tx) =>
         listarDiferenciasDentro(tx, contexto, entrada),
+      ).then((r) => (r.ok ? r.valor : r));
+    },
+    /** El aviso al pagar: de las facturas pedidas, cuáles tienen diferencias sin resolver (guard `comprobantes_de_proveedor.pagar`, la de pagarlas; solo ids). Ver `comprobantesConDiferenciasSinResolverDentro`. */
+    comprobantesConDiferenciasSinResolver(
+      contexto: Parameters<Lector>[0],
+      entrada: Readonly<{ comprobanteIds: readonly string[] }>,
+    ): Promise<RDeConsulta<readonly string[]>> {
+      return leer(contexto, ["comprobantes_de_proveedor.pagar"], (tx) =>
+        comprobantesConDiferenciasSinResolverDentro(tx, contexto, entrada),
       ).then((r) => (r.ok ? r.valor : r));
     },
     /** Los documentos que se pueden vincular a una diferencia que espera uno (el selector de «Vincular»): lectura pura, dentro del alcance de sucursal; guard `diferencias_de_compra.resolver`. */
