@@ -114,7 +114,14 @@ export const TEXTOS_DE_VENTAS = {
   },
   "ventas.cobro.resultado": {
     porDefecto: "Resultado",
-    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    usos: [
+      USO_DE_TEXTOS_DE_COBRAR,
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
+        nombre: "textosDeCompensar",
+      },
+    ],
     fuente: FUENTE_DE_COBRAR_COMO_LA_MAQUETA,
   },
   "ventas.cobro.no_se_pudo": {

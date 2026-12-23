@@ -3,7 +3,7 @@ import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 /**
  * Todos son CADENAS: la página (servidor) los pasa al componente de cliente, y una función en el medio rompe la pantalla en el navegador.
  * Los textos de «Compensar cuentas» ya resueltos (D, DEC-CCL-023). Los propios salen de `cuenta_corriente.compensar.*`; el resto reutiliza claves que ya existían (movimiento, pendiente, vencida,
- * motivo, «Anular», «Anulado», ver la cuenta, Salón y Mostrador).
+ * motivo, «Anular», «Anulado», ver la cuenta, Salón, Mostrador y, para el resultado a la vista (DEC-CCL-028), Cliente, Factura, Total, Resultado, Saldo actual y Saldo después).
  */
 export type TextosDeCompensar = Readonly<{
   titulo: string;
@@ -22,6 +22,12 @@ export type TextosDeCompensar = Readonly<{
   verCuenta: string;
   salon: string;
   mostrador: string;
+  cliente: string;
+  factura: string;
+  total: string;
+  resultado: string;
+  saldoActual: string;
+  saldoDespues: string;
 }>;
 
 export function textosDeCompensar(): TextosDeCompensar {
@@ -42,5 +48,11 @@ export function textosDeCompensar(): TextosDeCompensar {
     verCuenta: texto({}, "cuenta_corriente.cobro.ver_cuenta"),
     salon: texto({}, "salon.texto.grupo_salon"),
     mostrador: texto({}, "navegacion.grupo.mostrador"),
+    cliente: texto({}, "fiscal.pantalla.rotulo_cliente"),
+    factura: texto({}, "fiscal.pantalla.tipo_factura"),
+    total: texto({}, "ventas.venta.total"),
+    resultado: texto({}, "ventas.cobro.resultado"),
+    saldoActual: texto({}, "cuenta_corriente.vender.saldo_actual"),
+    saldoDespues: texto({}, "cuenta_corriente.vender.saldo_despues"),
   };
 }

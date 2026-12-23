@@ -141,7 +141,8 @@
   z-index: var(--capa-sobre-contenido);
   /* Un solo renglón (DEC-VEN-111): «Ver cuenta», el total y «Cobrar»; el aviso de la caja, si lo hay, va arriba a todo el ancho. */
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  /* El total ocupa lo que mide, entero; con importes largos el que se achica es «Ver cuenta», en dos líneas dentro del botón. */
+  grid-template-columns: minmax(min-content, 1fr) auto auto;
   align-items: center;
   justify-content: space-between;
   gap: var(--espacio-3);
@@ -342,6 +343,7 @@
 .barra .verCuenta {
   grid-column: 1;
   order: 1;
+  justify-self: start;
 }
 
 .barra .total {
@@ -395,6 +397,17 @@
 @media (max-width: 30rem) {
   .barra .total strong {
     font-size: var(--tipo-tamano-medio);
+  }
+
+  /* En pantalla angosta se achican los aires, no el importe. */
+  .barra {
+    gap: var(--espacio-2);
+    padding-inline: var(--espacio-3);
+  }
+
+  .barra .verCuenta,
+  .barra .envolturaDeCobrar button {
+    padding-inline: var(--espacio-2);
   }
 }
 
