@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-228",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Al pagar una factura con diferencias abiertas o esperando documento se avisa «La factura tiene diferencias sin resolver.» y se puede pagar igual; solo con tres vías",
+  "que_cambia": "Aviso en «Declarar pago» y en «Pagar a cuenta»; con «La más antigua primero» puede avisar de más. No cambia el pago. Si se corrige: quitar el aviso o el texto",
+  "donde": "Dueño: «Un aviso, sin bloqueo. Si tres vías»; texto aceptado por el orquestador (fila 173). src/modulos/compras/casos-de-uso/lectura-diferencias.ts"
+}

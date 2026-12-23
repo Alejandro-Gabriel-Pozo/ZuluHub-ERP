@@ -357,6 +357,81 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
       );
     });
 
+    /** Una estadía pactada con desayuno incluido y la última noche sin precio. */
+    const conUnaNocheLibre = async () => {
+      const h = await habitacion();
+      const a = await porArmado(h);
+      const e = valor(
+        await casos.crearEstadia(m.ctx(), pedido(h.habitacion, { armadoId: a.armado, adultos: 1 })),
+      ).estadia;
+      const r = valor(
+        await casos.pactarPrecio(m.ctx(), { id: id(), estadiaId: e.id, tarifaId: a.tarifaId }),
+      );
+      valor(
+        await casos.quitarRenglones(m.ctx(), {
+          id: id(),
+          estadiaId: e.id,
+          renglonIds: r.renglones.filter((x) => x.noche === dia(7)).map((x) => x.id),
+          motivo: "Prueba",
+        }),
+      );
+      return { estadiaId: e.id, noche: e.entrada, tarifaId: a.tarifaId };
+    };
+    const deLaNoche = async (estadiaId: string, noche: string) =>
+      valor(await consultas.precioDeLaEstadia(m.ctx(), { estadiaId }))
+        .renglones.filter((x) => x.noche === noche)
+        .map((x) => [x.clave, x.importe, x.origen])
+        .sort();
+
+    it("copiar el precio de una noche con desayuno incluido agrega la noche con el incluido, una sola vez aunque se repita", async () => {
+      const { estadiaId, noche } = await conUnaNocheLibre();
+      const copia = { id: id(), estadiaId, noche };
+      expect(valor(await casos.copiarPrecioPactado(m.ctx(), copia)).total).toBe("210000.00");
+      expect(valor(await casos.copiarPrecioPactado(m.ctx(), copia)).yaEstaba).toBe(true);
+      expect(await deLaNoche(estadiaId, dia(7))).toEqual([
+        ["ARMADO", "70000.00", "PACTADO"],
+        ["INCLUIDO", "0.00", "PACTADO"],
+      ]);
+    });
+
+    it("dos copias a la vez sobre la misma noche libre la cargan una sola vez", async () => {
+      const { estadiaId, noche } = await conUnaNocheLibre();
+      const dos = await Promise.all(
+        [id(), id()].map((clave) =>
+          casos.copiarPrecioPactado(m.ctx(), { id: clave, estadiaId, noche }),
+        ),
+      );
+      expect(dos.map(error).sort()).toEqual(["SIN_NOCHES_SIN_PRECIO", null].sort());
+      expect((await deLaNoche(estadiaId, dia(7))).length).toBe(2);
+    });
+
+    it("el incluido no cambia quién puede copiar: recepción copia lo que no es menor que la tarifa", async () => {
+      const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
+      const { estadiaId, noche, tarifaId } = await conUnaNocheLibre();
+      valor(await casos.copiarPrecioPactado(operador(), { id: id(), estadiaId, noche, tarifaId }));
+      expect((await deLaNoche(estadiaId, dia(7))).length).toBe(2);
+    });
+
+    it("una noche regalada con el desayuno incluido sigue sin poder copiarse", async () => {
+      const { estadiaId, noche } = await conUnaNocheLibre();
+      const base = valor(await consultas.precioDeLaEstadia(m.ctx(), { estadiaId })).renglones.find(
+        (x) => x.noche === noche && x.clave === "ARMADO",
+      );
+      valor(
+        await casos.ajustarPrecio(m.ctx(), {
+          id: id(),
+          estadiaId,
+          cambios: [
+            { renglonId: base?.id as string, importe: "0", motivoDeCortesia: "Aniversario" },
+          ],
+          motivo: "Atención",
+        }),
+      );
+      expect(error(await casos.copiarPrecioPactado(m.ctx(), { id: id(), estadiaId, noche }))).toBe(
+        "NOCHE_SIN_PRECIO_DE_ORIGEN",
+      );
+    });
+
     it("quitar un concepto es una baja: lo ya pactado conserva su precio y lo nuevo sale sin tarifa", async () => {
       const h = await habitacion();
       const a = await porArmado(h);

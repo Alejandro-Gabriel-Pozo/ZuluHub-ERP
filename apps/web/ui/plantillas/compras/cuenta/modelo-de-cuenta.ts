@@ -241,7 +241,7 @@ export type FacturaAbiertaParaElegir = Readonly<{
 
 /**
  * ¿Se avisa que se va a pagar una factura con diferencias sin resolver? Eligiendo facturas, si alguna de las tildadas las tiene. Con «La más antigua primero» el reparto lo hace el servidor y la pantalla no lo copia: avisa si
- * alguna abierta las tiene (puede avisar de más; límite aceptado, DEC-COM-227).
+ * alguna abierta las tiene (puede avisar de más; límite aceptado, DEC-COM-228).
  */
 export function avisaDiferencias(
   modo: ModoDeAplicacion,
