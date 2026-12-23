@@ -3,7 +3,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
 /**
  * LA FICHA DE LA PANTALLA «INGRESO DE DINERO» DE LA CAJA (DEC-CAJ-136; DDD:174: toda pantalla nueva nace con ficha). Plata que entra a la caja sin ticket ni factura, con su medio, por qué se cobró y
  * quién pagó; anular el ingreso recién registrado. No tiene maqueta propia: calca «Salida de dinero». Los cinco textos nuevos (`caja.ingreso.*`) los aceptó Padre por delegación (PENDIENTE de OK del
- * dueño); el resto reusa claves aprobadas. SUPUESTOS: un solo medio por ingreso (el servidor admite hasta 50) y sin lista de ingresos del día (tramo siguiente). La comprueba
+ * dueño); el resto reusa claves aprobadas. SUPUESTOS (DEC-CAJ-136): un solo medio por ingreso (el servidor admite hasta 50) y sin lista de ingresos del día (tramo siguiente). La comprueba
  * `test/web/ficha-de-ingreso-de-dinero.test.ts`.
  */
 const NUEVO = {
