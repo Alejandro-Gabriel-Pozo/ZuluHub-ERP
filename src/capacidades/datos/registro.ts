@@ -36,7 +36,7 @@ import { DATOS_DE_PRODUCTOS } from "./registro-de-productos";
 import { DATOS_DE_PRODUCTOS_FOTO } from "./registro-de-productos-foto";
 import { DATOS_DE_RECETAS } from "./registro-de-recetas";
 import { DATOS_DE_PRESUPUESTOS } from "./registro-de-presupuestos";
-import { DATOS_DEL_PRECIO_DE_RESERVAS } from "./registro-del-precio-de-reservas";
+import { DATOS_DEL_PRECIO_DE_RESERVAS } from "./registro-de-precio-de-reservas";
 import { DATOS_DE_RESERVAS } from "./registro-de-reservas";
 import { DATOS_DE_TARIFAS } from "./registro-de-tarifas";
 import { DATOS_DE_SALON } from "./registro-de-salon";
