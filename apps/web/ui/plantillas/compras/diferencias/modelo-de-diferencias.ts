@@ -1,9 +1,25 @@
-import type { DiferenciaParaLaLista } from "../../../../../../src/composicion/diferencias-web";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { facturasParaElegir } from "../cuenta/modelo-de-pagos";
 import type { TextosDeDiferencias } from "./textos-de-diferencias";
 
 /** El modelo de vista de «Diferencias de compra»: puro. */
+export type DiferenciaDeLaFila = Readonly<{
+  diferenciaId: string;
+  comprobanteId: string;
+  tipo: string;
+  estado: string;
+  resolucion: string | null;
+  motivo: string | null;
+  proveedorNombre: string | null;
+  tipoDeFactura: string | null;
+  puntoDeVentaDeFactura: number | null;
+  numeroDeFactura: number | null;
+  descripcionDeLaLinea: string | null;
+  importeDeDiferencia: string | null;
+  precioFacturado: string | null;
+  precioDeReferencia: string | null;
+  origenDelPrecioDeReferencia: string | null;
+}>;
 export type FilaDeDiferencia = Readonly<{
   diferenciaId: string;
   comprobanteId: string;
@@ -21,7 +37,7 @@ const de = <T extends Readonly<Record<string, string>>>(tabla: T, clave: string)
   tabla[clave] ?? "—";
 
 export function filasDeDiferencias(
-  diferencias: readonly DiferenciaParaLaLista[],
+  diferencias: readonly DiferenciaDeLaFila[],
   textos: TextosDeDiferencias,
 ): readonly FilaDeDiferencia[] {
   return diferencias.map((d) => {
