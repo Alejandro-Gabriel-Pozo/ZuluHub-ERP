@@ -31,6 +31,7 @@ const datos = (cambios: Partial<NotasParaLaPantalla> = {}): NotasParaLaPantalla 
   puntoDeVenta: 3,
   numero: 12345,
   totalDeLaFactura: "1876710.00",
+  alicuotasDeLaFactura: ["21"],
   acreditado: "121000.00",
   debitado: "12100.00",
   netoAPagar: "1755710.00",

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { accionesDeCaso } from "../../../capacidades/permisos/declaracion";
 import { err, ok } from "../../../primitivas/resultado/resultado";
-import { tipoDeImagenDe, CLASES_DE_IMAGEN } from "../dominio/imagen-de-plantilla";
+import { tipoDeImagenDe } from "../dominio/imagen-de-plantilla";
 import { datosDePlantillaDesdeEntrada, type EntradaDeDatosDePlantilla } from "../dominio/plantilla";
 import type { ImagenGuardada, PlantillaGuardada } from "../persistencia/repositorio-de-plantillas";
 import { esId, huellaDe, prepararCaso, type R } from "./comun";
@@ -12,7 +12,6 @@ import { DECLARACIONES } from "./declaraciones";
 export type EntradaDeCargarImagen = Readonly<{
   /** Lo genera quien llama: es el id de la imagen y parte de la clave del objeto. */
   id: string;
-  clase: string;
   bytes: Uint8Array;
 }>;
 export type SalidaDeCargarImagen = Readonly<{ imagenId: string; yaExistia: boolean }>;
@@ -23,8 +22,6 @@ export type EntradaDeGuardarPlantilla = Readonly<{
   /** La versión que se vio al abrir la pantalla; 0 si todavía no había ninguna. */
   versionEsperada: number;
   datos: EntradaDeDatosDePlantilla;
-  /** `null`: sin imagen de cabecera. */
-  cabeceraId: string | null;
   firmaId: string;
 }>;
 export type SalidaDeGuardarPlantilla = Readonly<{
@@ -33,8 +30,8 @@ export type SalidaDeGuardarPlantilla = Readonly<{
 }>;
 
 /**
- * Cargar una imagen de la plantilla (guard `presupuestos.configurar_documento`). El servidor mira los BYTES (PNG o JPG, con su tope), guarda el objeto en `archivos/<empresa>/<id>` ANTES de la
- * transacción (el almacén nunca pisa) y después la fila. Repetición: el mismo contenido de la misma clase devuelve la imagen ya cargada, sin escribir ni auditar. Si la transacción falla
+ * Cargar la imagen de la firma (guard `presupuestos.configurar_documento`). El servidor mira los BYTES (PNG o JPG, con su tope), guarda el objeto en `archivos/<empresa>/<id>` ANTES de la
+ * transacción (el almacén nunca pisa) y después la fila. Repetición: el mismo contenido devuelve la imagen ya cargada, sin escribir ni auditar. Si la transacción falla
  * queda un objeto huérfano que nadie cita.
  */
 export function armarCargarImagenDePlantilla(dependencias: DependenciasDePresupuestos) {
@@ -45,9 +42,7 @@ export function armarCargarImagenDePlantilla(dependencias: DependenciasDePresupu
   ): Promise<R<SalidaDeCargarImagen>> {
     const { empresaId } = contexto;
     if (!esId(entrada.id)) return err("IDENTIFICADOR_INVALIDO");
-    const clase = CLASES_DE_IMAGEN.find((c) => c === entrada.clase);
-    if (clase === undefined) return err("IMAGEN_INVALIDA");
-    const tipo = tipoDeImagenDe(entrada.bytes, clase);
+    const tipo = tipoDeImagenDe(entrada.bytes);
     if (!tipo.ok) return tipo;
     const huella = createHash("sha256").update(entrada.bytes).digest("hex");
     // El permiso se mira ANTES de tocar el almacén: quien no puede configurar no deja ni un objeto.
@@ -56,7 +51,7 @@ export function armarCargarImagenDePlantilla(dependencias: DependenciasDePresupu
       async (tx): Promise<R<ImagenGuardada | null>> => {
         const previo = await prepararCaso(tx, contexto, dependencias.reglas, acciones);
         if (!previo.ok) return previo;
-        return ok(await tx.plantillasDePresupuesto.imagenPorContenido(empresaId, clase, huella));
+        return ok(await tx.plantillasDePresupuesto.imagenPorContenido(empresaId, huella));
       },
     );
     if (!previa.ok) return previa;
@@ -64,7 +59,6 @@ export function armarCargarImagenDePlantilla(dependencias: DependenciasDePresupu
 
     const imagen: ImagenGuardada = {
       id: entrada.id.toLowerCase(),
-      clase,
       tipo: tipo.valor,
       tamanoEnBytes: entrada.bytes.length,
       huellaSha256: huella,
@@ -94,11 +88,7 @@ export function armarCargarImagenDePlantilla(dependencias: DependenciasDePresupu
         const persona = previo.valor.persona;
         if (!(await tx.plantillasDePresupuesto.insertarImagen(empresaId, imagen, persona))) {
           // Otra carga del mismo contenido ganó, o el id es de otra imagen (o de otra empresa, que no se ve).
-          const ganadora = await tx.plantillasDePresupuesto.imagenPorContenido(
-            empresaId,
-            clase,
-            huella,
-          );
+          const ganadora = await tx.plantillasDePresupuesto.imagenPorContenido(empresaId, huella);
           return ganadora === null
             ? err("CLAVE_REUTILIZADA")
             : ok({ imagenId: ganadora.id, yaExistia: true });
@@ -110,7 +100,7 @@ export function armarCargarImagenDePlantilla(dependencias: DependenciasDePresupu
           entidad: "archivo_de_presupuesto",
           entidadId: imagen.id,
           antes: null,
-          despues: { clase, tipo: imagen.tipo, tamanoEnBytes: imagen.tamanoEnBytes },
+          despues: { tipo: imagen.tipo, tamanoEnBytes: imagen.tamanoEnBytes },
         });
         return ok({ imagenId: imagen.id, yaExistia: false });
       },
@@ -129,19 +119,15 @@ export function armarGuardarPlantilla(dependencias: DependenciasDePresupuestos) 
     entrada: EntradaDeGuardarPlantilla,
   ): Promise<R<SalidaDeGuardarPlantilla>> {
     const { empresaId } = contexto;
-    const { cabeceraId, firmaId } = entrada;
-    if (!esId(entrada.id) || !esId(firmaId) || (cabeceraId !== null && !esId(cabeceraId))) {
+    const { firmaId } = entrada;
+    if (!esId(entrada.id) || !esId(firmaId)) {
       return err("IDENTIFICADOR_INVALIDO");
     }
     const esperada = entrada.versionEsperada;
     if (!Number.isSafeInteger(esperada) || esperada < 0) return err("VERSION_DESACTUALIZADA");
     const datos = datosDePlantillaDesdeEntrada(entrada.datos);
     if (!datos.ok) return datos;
-    const huella = huellaDe([
-      datos.valor,
-      cabeceraId?.toLowerCase() ?? null,
-      firmaId.toLowerCase(),
-    ]);
+    const huella = huellaDe([datos.valor, firmaId.toLowerCase()]);
     return dependencias.transacciones.ejecutar(
       { contexto },
       async (tx): Promise<R<SalidaDeGuardarPlantilla>> => {
@@ -160,16 +146,11 @@ export function armarGuardarPlantilla(dependencias: DependenciasDePresupuestos) 
         }
         if ((vigente?.version ?? 0) !== esperada) return err("VERSION_DESACTUALIZADA");
         const firma = await repo.imagenPorId(empresaId, firmaId);
-        if (firma?.clase !== "FIRMA") return err("IMAGEN_INVALIDA");
-        if (cabeceraId !== null) {
-          const cabecera = await repo.imagenPorId(empresaId, cabeceraId);
-          if (cabecera?.clase !== "CABECERA") return err("IMAGEN_INVALIDA");
-        }
+        if (firma === null) return err("IMAGEN_INVALIDA");
         const plantilla: PlantillaGuardada = {
           ...datos.valor,
           id: entrada.id,
           version: esperada + 1,
-          cabeceraId,
           firmaId,
           huella,
         };

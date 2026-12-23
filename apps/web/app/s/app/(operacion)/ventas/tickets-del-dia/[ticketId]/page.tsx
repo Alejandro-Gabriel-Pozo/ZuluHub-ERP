@@ -1,4 +1,5 @@
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
+import { puedeLaAccion } from "../../../../../../../servidor/permisos-de-la-persona";
 import { hojaDeDevolverDeLaPagina } from "../../../../../../../servidor/devolver";
 import { fichaDelTicketDeLaPagina } from "../../../../../../../servidor/tickets-del-dia";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
@@ -27,10 +28,15 @@ export default async function PaginaDeLaFichaDelTicket({
       ficha.dato.cobranzaId === null
         ? null
         : await hojaDeDevolverDeLaPagina(contexto, ficha.dato.cobranzaId);
+    const ofreceSinNota = await puedeLaAccion(
+      contexto,
+      "devoluciones.registrar_sin_nota_de_credito",
+    );
     return (
       <FichaDelTicket
         ficha={ficha.dato}
         hojaDeDevolver={hoja !== null && hoja.ok ? hoja.dato : null}
+        ofreceSinNota={ofreceSinNota}
         devolver={devolverLoCobradoAccion}
         anularDevolucion={anularLaDevolucionAccion}
         textos={textosDeTicketsDelDia()}
