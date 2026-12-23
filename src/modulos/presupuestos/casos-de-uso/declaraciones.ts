@@ -2,10 +2,11 @@ import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/decla
 
 const DE_LOS_PRESUPUESTOS = "test/integracion/presupuestos-casos.test.ts";
 
-/** Los casos de uso de Presupuestos (P2), la acción que cada uno exige al guard (cruce X1 de ADR-003), cómo se repite sin duplicar (ADR-015 §4) y la prueba que lo fija. */
+/** Los casos de uso de Presupuestos (P2), la acción que cada uno exige al guard (cruce X1 de ADR-003), cómo se repite sin duplicar (ADR-015 §4) y la prueba que lo fija. `tambien`: cargar contenido es escribir precios a mano (DEC-VEN-124). */
 export const DECLARACIONES = {
   crearPresupuesto: {
     accion: "presupuestos.preparar",
+    tambien: ["presupuestos.ajustar_precio"],
     repeticion: {
       regla: "CLAVE_DE_IDEMPOTENCIA",
       prueba: {
@@ -16,6 +17,7 @@ export const DECLARACIONES = {
   },
   reemplazarPresupuesto: {
     accion: "presupuestos.preparar",
+    tambien: ["presupuestos.ajustar_precio", "presupuestos.anular"],
     repeticion: {
       regla: "CLAVE_DE_IDEMPOTENCIA",
       prueba: {
@@ -26,6 +28,7 @@ export const DECLARACIONES = {
   },
   editarPresupuesto: {
     accion: "presupuestos.preparar",
+    tambien: ["presupuestos.ajustar_precio"],
     repeticion: {
       regla: "SIN_CAMBIOS",
       prueba: {

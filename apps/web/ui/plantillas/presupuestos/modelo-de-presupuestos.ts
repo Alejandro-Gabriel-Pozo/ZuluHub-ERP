@@ -63,8 +63,9 @@ export const subtotalVisible = (renglones: readonly Readonly<{ importe: string }
     ),
   );
 
-export function vistaDeLosRenglonesDelPresupuesto(discriminaIva: boolean): VistaDeLosRenglones {
-  const base = vistaDeLosRenglones({}, discriminaIva);
+/** Todo renglón lleva su alícuota, factura como factura la empresa (DEC-VEN-124): el IVA se pide siempre y el precio lo incluye. */
+export function vistaDeLosRenglonesDelPresupuesto(): VistaDeLosRenglones {
+  const base = vistaDeLosRenglones({}, true);
   return {
     ...base,
     etiquetas: {
@@ -162,7 +163,7 @@ export const formularioDe = (p: PresupuestoGuardado): Formulario => ({
 });
 
 /** El contenido que viaja al servidor. Lo que no es un número válido viaja vacío y el servidor lo rechaza. */
-export const contenidoDelFormulario = (f: Formulario, discriminaIva: boolean) => ({
+export const contenidoDelFormulario = (f: Formulario) => ({
   parteId: f.parteId,
   titulo: f.titulo,
   subtitulo: f.subtitulo,
@@ -179,7 +180,7 @@ export const contenidoDelFormulario = (f: Formulario, discriminaIva: boolean) =>
       cantidad: cantidadCanonica(r.cantidad),
       precio: r.precio,
       descuento: cantidadCanonica(r.descuento ?? ""),
-      alicuota: discriminaIva ? r.alicuota : "",
+      alicuota: r.alicuota,
     })),
   })),
 });

@@ -62,20 +62,18 @@ export function FormularioDePresupuesto({
   operacion,
   inicial,
   clientes,
-  discriminaIva,
   guardar,
 }: Readonly<{
   operacion: Operacion;
   inicial: Formulario;
   clientes: readonly ClienteParaElegir[];
-  discriminaIva: boolean;
   guardar: GuardarPresupuesto;
 }>) {
   const [f, setF] = useState<Formulario>(inicial);
   const [motivo, setMotivo] = useState("");
   const [error, setError] = useState<ErrorPublico | null>(null);
   const [enviando, empezar] = useTransition();
-  const vista = vistaDeLosRenglonesDelPresupuesto(discriminaIva);
+  const vista = vistaDeLosRenglonesDelPresupuesto();
 
   const cambiar = (cambios: Partial<Formulario>) => {
     setF((previo) => ({ ...previo, ...cambios }));
@@ -90,9 +88,7 @@ export function FormularioDePresupuesto({
   function enviar(): void {
     setError(null);
     empezar(async () => {
-      const respuesta = await guardar(
-        pedidoDe(operacion, contenidoDelFormulario(f, discriminaIva), motivo),
-      );
+      const respuesta = await guardar(pedidoDe(operacion, contenidoDelFormulario(f), motivo));
       if (respuesta.ok) window.location.assign(rutaDelPresupuesto(respuesta.dato.presupuestoId));
       else setError(respuesta.error);
     });

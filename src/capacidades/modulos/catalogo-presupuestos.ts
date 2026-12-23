@@ -12,6 +12,7 @@ export const MODULO_DE_PRESUPUESTOS = {
   acciones: {
     "presupuestos.ver": { capacidad: null, efecto: "LECTURA" },
     "presupuestos.preparar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "presupuestos.ajustar_precio": { capacidad: null, efecto: "CREA_AMPLIA" },
     "presupuestos.registrar_respuesta": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "presupuestos.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
   },

@@ -169,12 +169,11 @@ describe("el contenido de un presupuesto, en su forma canónica", () => {
     ],
     ["todo en cero", conRenglon({ precioUnitario: "0" }), "TOTAL_FUERA_DE_RANGO"],
     [
-      "sin alícuota, el precio no puede ser sin IVA",
+      "ningún renglón con alícuota",
       entrada({
-        modoDePrecio: "IVA_DISCRIMINADO",
         secciones: [{ titulo: "S", descripcion: null, renglones: [renglon({ alicuota: null })] }],
       }),
-      "MODO_DE_PRECIO_INVALIDO",
+      "ALICUOTAS_INCOMPLETAS",
     ],
     [
       "total que no entra",
