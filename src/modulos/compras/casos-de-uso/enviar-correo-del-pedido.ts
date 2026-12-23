@@ -28,7 +28,9 @@ import type { TxDeCompras } from "./contrato";
  *   1. Transacción: lee el pedido y todo lo que lleva el correo y decide. Un pedido ya enviado, o anulado antes de enviarse, no se envía (el anulado deja su constancia de fallo definitivo).
  *   2. Fuera de la transacción: lee los archivos del almacén (hasta 28 MB en total) y envía con la clave de idempotencia `pedido-de-pago:<id>`: repetir el trabajo no duplica el mail.
  *   3. Transacción: deja constancia del intento (`envio_de_pedido`: ENVIADO con su identificador, o el fallo) y audita. Un pedido tiene a lo sumo UN envío exitoso (la base lo exige).
- * Anular y enviar a la vez no se cruzan: el paso 1 y el 3 toman el bloqueo del pedido que toma la anulación. Límite conocido: si el proceso muere entre el 2 y el 3, el reintento reenvía con la misma clave (el proveedor
+ * Anular el pedido y enviar a la vez no se cruzan: el paso 1 y el 3 toman el bloqueo del pedido que toma la anulación.
+ * Con una factura del pedido ANULADA no sale el correo (ninguna parte: sus importes ya no valen): se mira en el paso 1 y otra vez justo antes de enviar, y queda la constancia y la auditoría. Límite: una anulación
+ * confirmada mientras el proveedor ya está recibiendo el correo no lo frena. Límite conocido: si el proceso muere entre el 2 y el 3, el reintento reenvía con la misma clave (el proveedor
  * no duplica dentro de sus 24 horas); pasado ese plazo podría salir un segundo correo, y la constancia lo dejaría a la vista.
  * El token de respuesta, los archivos y el texto del correo NUNCA se guardan en la cola, ni en la auditoría, ni en los errores del trabajo. El motivo de un fallo es siempre un texto fijo de este archivo.
  */
@@ -61,6 +63,8 @@ const MOTIVO_ANULADO = "El pedido se anuló antes de enviarse";
 const MOTIVO_DEFINITIVO = "El proveedor de correo no pudo enviarlo";
 const MOTIVO_REINTENTABLE = "El envío falló y se reintenta";
 const MOTIVO_DE_ARCHIVOS = "No se pudieron leer los archivos del pedido";
+const MOTIVO_FACTURA_ANULADA = "Una factura del pedido se anuló antes de enviarse";
+const NOTA_FACTURA_ANULADA = "OMITIDO: FACTURA_ANULADA";
 /** Lo que se lee cuando una factura no tiene sucursal (va a la administración central): la palabra ya aprobada, sin textos nuevos. */
 const SIN_SUCURSAL = "Administración";
 
@@ -147,6 +151,9 @@ export function crearManejadorDeEnviarPedidoDePago(
         if (pedido.tokenDeRespuesta === null) return err("INCOMPLETO");
 
         const lineas = await tx.pedidosDePago.lineasDe(empresaId, pedido.id);
+        if (await descartarSiHayFacturaAnulada(tx, empresaId, pedido.id)) {
+          return ok({ tipo: "OMITIDO", nota: NOTA_FACTURA_ANULADA });
+        }
         const nombres = new Map<string, string>();
         const nombreDe = async (id: string | null): Promise<string> => {
           if (id === null) return SIN_SUCURSAL;
@@ -268,6 +275,13 @@ export function crearManejadorDeEnviarPedidoDePago(
       bytes += leido.bytes.length;
       adjuntos.push({ nombre: a.nombre, tipoDeContenido: a.tipo, contenido: leido.bytes });
     }
+    // Leer los archivos tarda: la factura se vuelve a mirar justo antes de enviar.
+    const ultimaMirada = await d.transacciones.ejecutar({ contexto }, async (tx) => {
+      await tx.pedidosDePago.bloquearElPedido(empresaId, listo.pedidoId);
+      return ok(await descartarSiHayFacturaAnulada(tx, empresaId, listo.pedidoId));
+    });
+    if (!ultimaMirada.ok) return falloReintentable("no se pudo revisar las facturas del pedido");
+    if (ultimaMirada.valor) return { tipo: "HECHO", nota: NOTA_FACTURA_ANULADA };
     const envio = await d.correo.enviar(
       {
         para: listo.para,
@@ -303,36 +317,73 @@ export function crearManejadorDeEnviarPedidoDePago(
   };
 }
 
-/** Deja la fila del intento y la auditoría, juntas, bajo el bloqueo del pedido. `false` si no se pudo guardar. */
+/**
+ * `true` si alguna factura del pedido está anulada: el correo no se manda. La constancia (FALLO_DEFINITIVO, que además deja anular el pedido desde la factura) y la auditoría se escriben UNA vez: repetir el trabajo no
+ * agrega filas. Quien llama ya tiene el bloqueo del pedido.
+ */
+async function descartarSiHayFacturaAnulada(
+  tx: TxDelEnvioDelPedido,
+  empresaId: EmpresaId,
+  pedidoId: string,
+): Promise<boolean> {
+  let anulada = false;
+  for (const linea of await tx.pedidosDePago.lineasDe(empresaId, pedidoId)) {
+    const c = await tx.comprobantesDeProveedor.obtener(empresaId, linea.comprobanteId);
+    if (c?.estado === "ANULADO") anulada = true;
+  }
+  if (!anulada) return false;
+  const envios = await tx.pedidosDePago.enviosDe(empresaId, pedidoId);
+  if (!envios.some((e) => e.resultado === "FALLO_DEFINITIVO")) {
+    await dejarConstancia(tx, empresaId, pedidoId, {
+      resultado: "FALLO_DEFINITIVO",
+      motivo: MOTIVO_FACTURA_ANULADA,
+    });
+  }
+  return true;
+}
+
+type Intento = Readonly<{
+  resultado: "ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE";
+  idDelProveedor?: string | null;
+  messageId?: string | null;
+  motivo?: string | null;
+}>;
+
+/** La fila del intento y la auditoría, juntas, en la transacción de quien llama. */
+async function dejarConstancia(
+  tx: TxDelEnvioDelPedido,
+  empresaId: EmpresaId,
+  pedidoId: string,
+  hecho: Intento,
+): Promise<void> {
+  const fila = await tx.pedidosDePago.registrarEnvio(empresaId, {
+    pedidoId,
+    resultado: hecho.resultado,
+    idDelProveedor: hecho.idDelProveedor ?? null,
+    messageId: hecho.messageId ?? null,
+    motivo: hecho.motivo ?? null,
+  });
+  await tx.auditoria.registrar({
+    empresaId,
+    actorPersonaId: null,
+    accion:
+      hecho.resultado === "ENVIADO" ? "PEDIDO_DE_PAGO_ENVIADO" : "PEDIDO_DE_PAGO_ENVIO_FALLIDO",
+    entidad: "pedido_de_pago",
+    entidadId: pedidoId,
+    despues: { intento: fila.intento, resultado: hecho.resultado },
+  });
+}
+
+/** Deja la constancia del intento bajo el bloqueo del pedido, en su propia transacción. `false` si no se pudo guardar. */
 async function registrar(
   d: DependenciasDelEnvioDelPedido,
   contexto: ContextoOperativo,
   empresaId: EmpresaId,
   pedidoId: string,
-  hecho: Readonly<{
-    resultado: "ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE";
-    idDelProveedor?: string | null;
-    messageId?: string | null;
-    motivo?: string | null;
-  }>,
+  hecho: Intento,
 ): Promise<boolean> {
   const r = await d.transacciones.ejecutar({ contexto }, async (tx) => {
-    const fila = await tx.pedidosDePago.registrarEnvio(empresaId, {
-      pedidoId,
-      resultado: hecho.resultado,
-      idDelProveedor: hecho.idDelProveedor ?? null,
-      messageId: hecho.messageId ?? null,
-      motivo: hecho.motivo ?? null,
-    });
-    await tx.auditoria.registrar({
-      empresaId,
-      actorPersonaId: null,
-      accion:
-        hecho.resultado === "ENVIADO" ? "PEDIDO_DE_PAGO_ENVIADO" : "PEDIDO_DE_PAGO_ENVIO_FALLIDO",
-      entidad: "pedido_de_pago",
-      entidadId: pedidoId,
-      despues: { intento: fila.intento, resultado: hecho.resultado },
-    });
+    await dejarConstancia(tx, empresaId, pedidoId, hecho);
     return ok(null);
   });
   return r.ok;
