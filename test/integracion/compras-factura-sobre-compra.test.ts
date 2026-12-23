@@ -296,7 +296,6 @@ describe.skipIf(base === null)("compras: cargar la factura de una compra ya reci
       await c.casos.anularCompra(m.e.gerente, {
         recepcionId: m.recepcionId,
         motivo: "error",
-        versionEsperada: 1,
       }),
     );
     expect(await avisos({ precioNeto: "9" }, m.e.gerente)).toBeNull();
