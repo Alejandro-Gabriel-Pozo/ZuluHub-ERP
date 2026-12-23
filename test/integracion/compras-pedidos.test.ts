@@ -578,6 +578,96 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       ]);
     });
 
+    it("con la factura anulada el pedido en cola no se manda: UNA constancia y UNA auditoría aunque el trabajo se repita, también a la vez", async () => {
+      const { m, factura, pedidoId } = await nuevoPedido();
+      valorDe(
+        await c.casos.anularGasto(m.e.gerente, {
+          comprobanteId: factura,
+          motivo: "Se cargó dos veces",
+        }),
+      );
+      const correo = crearCorreoFalso();
+      const manejador = manejadorCon(correo);
+      const omitido = { tipo: "HECHO", nota: "OMITIDO: FACTURA_ANULADA" };
+      expect(
+        await Promise.all([
+          manejador(trabajoDe(m, pedidoId), ahora),
+          manejador(trabajoDe(m, pedidoId), ahora),
+        ]),
+      ).toEqual([omitido, omitido]);
+      expect(await manejador(trabajoDe(m, pedidoId), ahora)).toEqual(omitido);
+      expect(correo.enviados()).toHaveLength(0);
+      expect((await envios(m)).rows).toEqual([
+        {
+          resultado: "FALLO_DEFINITIVO",
+          message_id: null,
+          motivo: "Una factura del pedido se anuló antes de enviarse",
+        },
+      ]);
+      expect(await c.auditoria(m.e.empresa, "PEDIDO_DE_PAGO_ENVIO_FALLIDO")).toHaveLength(1);
+    });
+
+    it("un reintento después de un fallo pasajero, con la factura ya anulada, no manda el correo", async () => {
+      const { m, factura, pedidoId } = await nuevoPedido();
+      const base = crearCorreoFalso();
+      let llamadas = 0;
+      const correo = {
+        ...base,
+        enviar: async (mensaje: Parameters<typeof base.enviar>[0], clave: string) => {
+          llamadas += 1;
+          return llamadas === 1
+            ? ({ tipo: "FALLO", definitivo: false, motivo: "tiempo agotado" } as const)
+            : base.enviar(mensaje, clave);
+        },
+      };
+      const manejador = manejadorCon(correo);
+      expect((await manejador(trabajoDe(m, pedidoId), ahora)).tipo).toBe("ERROR");
+      valorDe(
+        await c.casos.anularGasto(m.e.gerente, {
+          comprobanteId: factura,
+          motivo: "Se cargó dos veces",
+        }),
+      );
+      expect(await manejador(trabajoDe(m, pedidoId), ahora)).toEqual({
+        tipo: "HECHO",
+        nota: "OMITIDO: FACTURA_ANULADA",
+      });
+      expect(llamadas).toBe(1);
+      expect(base.enviados()).toHaveLength(0);
+    });
+
+    it("una factura anulada mientras se preparaba el correo también lo frena: la última mirada es justo antes de enviar", async () => {
+      const { m, factura, pedidoId } = await nuevoPedido();
+      const correo = crearCorreoFalso();
+      // La anulación entra entre el paso que decide y el envío: se cuela al abrir la segunda transacción del trabajo.
+      let transacciones = 0;
+      const manejador = crearManejadorDeEnviarPedidoDePago({
+        transacciones: {
+          ejecutar: async (opciones, trabajo) => {
+            transacciones += 1;
+            if (transacciones === 2) {
+              valorDe(
+                await c.casos.anularGasto(m.e.gerente, {
+                  comprobanteId: factura,
+                  motivo: "Se cargó dos veces",
+                }),
+              );
+            }
+            return c.entorno.ejecutar(opciones, trabajo);
+          },
+        },
+        correo,
+        almacen: c.almacen,
+        dominioDeRespuestas: "respuestas.ejemplo.test",
+        maximoDeIntentos: 5,
+      });
+      expect(await manejador(trabajoDe(m, pedidoId), ahora)).toEqual({
+        tipo: "HECHO",
+        nota: "OMITIDO: FACTURA_ANULADA",
+      });
+      expect(correo.enviados()).toHaveLength(0);
+    });
+
     it("un fallo del proveedor se registra con un texto fijo (sin lo que dijo el proveedor) y, si es reintentable, el trabajo se reintenta y después sale", async () => {
       const { m, pedidoId } = await nuevoPedido();
       const base = crearCorreoFalso();
