@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { nombreDeDescarga, TOPE_DE_BYTES_DE_REFERENCIA, tipoDeDocumentoDe } from "./referencia";
+import { TOPE_DE_BYTES_DE_ARCHIVO_DE_FORMULARIO } from "../../../primitivas/archivos/tope-de-formulario";
+import { nombreDeDescarga, tipoDeDocumentoDe } from "./referencia";
 
 /** El tipo del archivo sale de sus bytes y el tope es exacto. Todo inventado. */
 const PDF = [0x25, 0x50, 0x44, 0x46, 0x2d];
@@ -21,8 +22,10 @@ describe("el archivo de una orden de compra o expediente", () => {
   });
 
   it("el tope es exacto", () => {
-    expect(tipoDeDocumentoDe(conInicio(PDF, TOPE_DE_BYTES_DE_REFERENCIA)).ok).toBe(true);
-    expect(tipoDeDocumentoDe(conInicio(PDF, TOPE_DE_BYTES_DE_REFERENCIA + 1)).ok).toBe(false);
+    expect(tipoDeDocumentoDe(conInicio(PDF, TOPE_DE_BYTES_DE_ARCHIVO_DE_FORMULARIO)).ok).toBe(true);
+    expect(tipoDeDocumentoDe(conInicio(PDF, TOPE_DE_BYTES_DE_ARCHIVO_DE_FORMULARIO + 1)).ok).toBe(
+      false,
+    );
   });
 
   it.each([

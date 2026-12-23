@@ -1,0 +1,57 @@
+import { describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
+import { page } from "vitest/browser";
+import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import type { AccionConMotivo } from "./AccionesDelPresupuesto.cliente";
+import { BloqueDeReferencia, type ReferenciaEnPantalla } from "./BloqueDeReferencias.cliente";
+
+/** El bloque de orden de compra y expediente en Chromium: qué ofrece según la situación, que no envía sin archivo y que confirma al primer toque. */
+const router = { refresh: vi.fn(), push: vi.fn(), replace: vi.fn() };
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
+const sinResponder: AccionConMotivo = () => new Promise(() => undefined);
+const bloque = (
+  situacion: ReferenciaEnPantalla["situacion"],
+  confirmar: AccionConMotivo = sinResponder,
+  conAcciones = true,
+) => (
+  <BloqueDeReferencia
+    presupuestoId="p1"
+    clase="ORDEN_DE_COMPRA"
+    referencia={{ situacion, version: 1 }}
+    acciones={conAcciones ? { adjuntar: sinResponder, confirmar, quitar: sinResponder } : null}
+  />
+);
+const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
+
+describe("la orden de compra en el detalle", () => {
+  it("sin cargar: adjuntar apagado hasta elegir un archivo; confirmar envía al primer toque", async () => {
+    const confirmar = vi.fn(sinResponder);
+    await render(bloque("SIN_CARGAR", confirmar));
+    await expect.element(boton("Adjuntar")).toBeDisabled();
+    await expect.element(boton("Quitar")).not.toBeInTheDocument();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    tocar(boton("Confirmar sin archivo"));
+    await expect.poll(() => confirmar.mock.calls.length).toBe(1);
+  });
+
+  it("con archivo: se descarga y se puede quitar; no se confirma", async () => {
+    await render(bloque("ARCHIVO"));
+    await expect
+      .element(page.getByRole("link", { name: "Descargar" }))
+      .toHaveAttribute("href", "/presupuestos/p1/referencia/ORDEN_DE_COMPRA");
+    await expect.element(boton("Quitar")).toBeVisible();
+    await expect.element(boton("Confirmar sin archivo")).not.toBeInTheDocument();
+  });
+
+  it("confirmado: lo dice y ofrece quitar", async () => {
+    await render(bloque("CONFIRMADA"));
+    await expect.element(page.getByText("Confirmado sin archivo")).toBeVisible();
+    await expect.element(boton("Quitar")).toBeVisible();
+  });
+
+  it("sin acciones (rechazado o anulado) no hay botones", async () => {
+    await render(bloque("CONFIRMADA", sinResponder, false));
+    await expect.element(page.getByRole("button")).not.toBeInTheDocument();
+  });
+});

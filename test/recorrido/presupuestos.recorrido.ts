@@ -220,6 +220,16 @@ describe.skipIf(base === null)("recorrido de presupuestos", () => {
     await pagina.getByRole("link", { name: "Ver borrador" }).click();
     const archivo = await descarga;
     expect(archivo.suggestedFilename()).toBe("Presupuesto-3-borrador.pdf");
+    // Sin firmar ya se puede dejar la orden de compra: doble toque, una sola fila (no hay almacén: el archivo no se prueba acá).
+    const orden = pagina.getByRole("region", { name: "Orden de compra" });
+    await orden.getByRole("button", { name: "Confirmar sin archivo" }).dblclick();
+    await orden.getByText("Confirmado sin archivo").waitFor();
+    await pagina.waitForLoadState("networkidle");
+    expect(
+      await filas("select clase, situacion from referencia_de_presupuesto where empresa_id = $1", [
+        mundo.empresa,
+      ]),
+    ).toEqual([{ clase: "ORDEN_DE_COMPRA", situacion: "CONFIRMADA" }]);
     await pagina.getByRole("button", { name: "Firmar y marcar como enviado" }).dblclick();
     await pagina.getByText("Esta acción no está permitida").waitFor();
     expect((await presupuestos()).at(-1)).toMatchObject({ numero: 3, estado: "BORRADOR" });
