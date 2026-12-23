@@ -242,7 +242,7 @@ describe.skipIf(base === null)("compras: gasto por rubro, sucursal y mes (GS-4)"
     expect(i.totales.compras).toBe("100.01");
 
     const porSucursal = async () =>
-      Object.fromEntries((await leido(m)).filas.map((f) => [f.sucursalId, f.compras]));
+      Object.fromEntries<string>((await leido(m)).filas.map((f) => [f.sucursalId, f.compras]));
     // Un gasto registrado antes de la regla nueva (marca 1) no se recalcula: el centavo sigue en la primera del orden fijo.
     await c.dueno.query("alter table comprobante_de_proveedor disable trigger user");
     try {
