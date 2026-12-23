@@ -1,10 +1,19 @@
+/* Un renglón por producto: el nombre a la izquierda y el campo a la derecha, con una línea abajo. */
 .fila {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
   gap: var(--espacio-2);
   margin: 0;
-  padding: var(--espacio-3);
-  border: var(--borde-grosor) solid var(--color-borde);
-  border-radius: var(--radio-base);
+  padding: var(--espacio-2) 0;
+  border: 0;
+  border-bottom: var(--borde-grosor) solid var(--color-borde);
   min-width: 0;
+}
+
+/* Flotado, el `legend` entra en la grilla como un hijo más (sin flotar va sobre el borde) y sigue nombrando al grupo. */
+.fila > legend {
+  float: left;
+  padding: 0;
+  overflow-wrap: anywhere;
 }

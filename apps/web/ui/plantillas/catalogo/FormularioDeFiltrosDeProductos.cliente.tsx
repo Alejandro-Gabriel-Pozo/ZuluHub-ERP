@@ -24,6 +24,7 @@ export function FormularioDeFiltrosDeProductos({ filtros }: PropsDeFormularioDeF
       accion={filtros.accion}
       aplicar={textos.aplicar}
       buscador
+      variante="secundaria"
       clase={estilos["formulario"]}
     >
       <div className={estilos["buscar"]}>
