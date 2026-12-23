@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-029",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Enmienda a DEC-STK-023: la pantalla Diferencias observadas deja de mostrar el texto sobre el límite de las pruebas (`stock.observada.limite`), sin reemplazo. El aviso de que no dice la causa queda.",
+  "que_cambia": "La pantalla pierde un párrafo. Para revertir se vuelve a agregar la clave y su línea en la pantalla.",
+  "donde": "Dueño 23/12/2026, vía Padre: aprobó las mejoras de pantalla propuestas por Diseño («ESTAN APROBADAS»)."
+}
