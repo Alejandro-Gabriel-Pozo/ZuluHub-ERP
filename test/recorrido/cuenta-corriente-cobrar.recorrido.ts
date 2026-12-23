@@ -1,6 +1,7 @@
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import {
+  RUTA_DE_LA_CUENTA_CORRIENTE,
   rutaDeCobrarACuenta,
   rutaDeLaFichaDeCuenta,
 } from "../../apps/web/ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
@@ -117,7 +118,8 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar un ticket 
     // «Ver la cuenta del cliente»: la ficha. Y sin nada para cobrar, la dirección de cobrar vuelve a la ficha.
     await pagina.getByRole("link", { name: "Ver la cuenta del cliente", exact: true }).click();
     await pagina.waitForURL(`**${rutaDeLaFichaDeCuenta(sembrado.clienteId)}`);
-    await ir(rutaDeCobrarACuenta(sembrado.clienteId));
+    // La dirección escrita a la vista: la regla «recorrido por pantalla» lee el texto, no la función que la arma.
+    await ir(`${RUTA_DE_LA_CUENTA_CORRIENTE}/${sembrado.clienteId}/cobrar`);
     expect(new URL(pagina.url()).pathname).toBe(rutaDeLaFichaDeCuenta(sembrado.clienteId));
     expect(
       await contar("select count(*)::text as n from cobranza_de_ticket where empresa_id = $1", [

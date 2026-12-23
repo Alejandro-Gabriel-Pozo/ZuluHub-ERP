@@ -34,7 +34,7 @@ type Salida<K extends keyof LibroDeReintegros> = ReturnType<LibroDeReintegros[K]
 
 /**
  * El reintegro del proveedor en el libro de saldos (Compras CP-4a): UN asiento `REINTEGRO_DE_PROVEEDOR` (+) por el total, imputado contra cada crédito pedido. Dentro de la transacción de Compras, que ya autorizó. Lo que el
- * reintegro suma por sucursal lo heredan los créditos, cada uno en proporción a SU reparto (con el sobrante de centavos al primero, la regla de siempre del libro): así `aPagar − aFavor = saldo` también por sucursal.
+ * reintegro suma por sucursal lo heredan los créditos, cada uno en proporción a SU reparto (con la regla de centavos del libro, `distribuirPorCentroDeCosto`): así `aPagar − aFavor = saldo` también por sucursal.
  * Los créditos se toman en el orden del pedido (tipo, id y orden), el mismo para todos: dos reintegros que cruzan los mismos créditos se turnan, sin abrazo mortal. El tope de cada crédito lo impone la base.
  */
 export function crearLibroDeReintegros(): LibroDeReintegros {
