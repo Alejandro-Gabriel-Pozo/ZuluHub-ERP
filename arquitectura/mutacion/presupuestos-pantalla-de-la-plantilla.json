@@ -1,7 +1,0 @@
-{
-  "grupo": "presupuestos (pantalla de la plantilla)",
-  "archivos": "src/composicion/plantilla-de-presupuesto-web.ts",
-  "minutos": 3,
-  "pruebas": "src/composicion/plantilla-de-presupuesto-web.test.ts",
-  "nivel": "SERVIDOR"
-}
