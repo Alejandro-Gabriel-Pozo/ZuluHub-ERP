@@ -42,6 +42,8 @@ export type EsquemaDeGastos = {
     huella: SoloAlInsertar<string>;
     registrado_en: DeLaBase<Date>;
     registrado_por: SoloAlInsertar<string>;
+    /** 0235: con qué regla de centavos se reparte (DEC-COM-218). */
+    regla_de_reparto: SoloAlInsertar<number>;
   };
   /** GS-3 (0132): las filas de imputación de un ajuste (`sucursal_id` nulo = «sin sucursal»); suman 100,00 (la base lo exige al confirmar). */
   imputacion_de_ajuste: {

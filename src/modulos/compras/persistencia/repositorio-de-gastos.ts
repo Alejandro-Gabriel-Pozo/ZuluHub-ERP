@@ -3,6 +3,11 @@ import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { ComprasDb } from "./esquema";
 import { imputacionVigenteTocaElAlcance } from "./alcance-de-comprobantes";
 import { esUuid } from "./filas";
+import {
+  REGLA_VIGENTE,
+  reglaDeRepartoDesde,
+  type ReglaDeReparto,
+} from "../dominio/reparto-del-gasto";
 
 /**
  * Lo propio de un GASTO (Compras, tramo GS-2): la imputación del comprobante por sucursal, la lista de gastos y la búsqueda de uno parecido (el aviso de «gasto repetido»). El comprobante, sus renglones, sus importes
@@ -21,6 +26,8 @@ export type FilaDeImputacion = Readonly<{
 /** La imputación VIGENTE de un gasto: la de su último ajuste (`ajusteNumero` ≥ 1) o, si no tuvo ninguno, la original (`ajusteNumero` 0). */
 export type ImputacionVigente = Readonly<{
   ajusteNumero: number;
+  /** La regla de centavos guardada con esa imputación (la del ajuste o, sin ajustes, la del comprobante). */
+  regla: ReglaDeReparto;
   filas: readonly FilaDeImputacion[];
 }>;
 
@@ -218,11 +225,32 @@ export function crearRepositorioDeGastos(db: Kysely<ComprasDb>): RepositorioDeGa
       });
     },
     async imputacionVigenteDe(empresa, comprobanteId) {
-      if (!esUuid(comprobanteId)) return { ajusteNumero: 0, filas: [] };
+      if (!esUuid(comprobanteId)) return { ajusteNumero: 0, regla: REGLA_VIGENTE, filas: [] };
       const ajusteNumero = await this.ultimoAjusteDe(empresa, comprobanteId);
       if (ajusteNumero === 0) {
-        return { ajusteNumero: 0, filas: await this.imputacionesDe(empresa, comprobanteId) };
+        const comprobante = await db
+          .selectFrom("comprobante_de_proveedor")
+          .select("regla_de_reparto")
+          .where("empresa_id", "=", empresa)
+          .where("id", "=", comprobanteId)
+          .executeTakeFirst();
+        return {
+          ajusteNumero: 0,
+          // Un comprobante que no existe no trae filas: la regla no se usa.
+          regla:
+            comprobante === undefined
+              ? REGLA_VIGENTE
+              : reglaDeRepartoDesde(comprobante.regla_de_reparto),
+          filas: await this.imputacionesDe(empresa, comprobanteId),
+        };
       }
+      const ajuste = await db
+        .selectFrom("ajuste_de_imputacion")
+        .select("regla_de_reparto")
+        .where("empresa_id", "=", empresa)
+        .where("comprobante_id", "=", comprobanteId)
+        .where("numero", "=", ajusteNumero)
+        .executeTakeFirstOrThrow();
       const filas = await db
         .selectFrom("imputacion_de_ajuste")
         .select(["numero", "sucursal_id", "porcentaje"])
@@ -233,6 +261,7 @@ export function crearRepositorioDeGastos(db: Kysely<ComprasDb>): RepositorioDeGa
         .execute();
       return {
         ajusteNumero,
+        regla: reglaDeRepartoDesde(ajuste.regla_de_reparto),
         filas: filas.map((f) => ({
           numero: f.numero,
           sucursalId: f.sucursal_id,
@@ -300,6 +329,7 @@ export function crearRepositorioDeGastos(db: Kysely<ComprasDb>): RepositorioDeGa
           clave_idempotencia: ajuste.clave,
           huella: ajuste.huella,
           registrado_por: ajuste.por,
+          regla_de_reparto: REGLA_VIGENTE,
         })
         .execute();
       await db
