@@ -196,6 +196,13 @@ describe("el dibujo", () => {
     expect(html).not.toMatch(/<(button|form|input)\b/);
   });
 
+  it("los tres órdenes son secundarios y solo el vigente lleva aria-current (el pleno es «Habilitar cliente»)", () => {
+    const html = renderToStaticMarkup(<PantallaDeLaListaDeCuentas lista={LISTA} textos={T} />);
+    expect(html.match(/data-variante="secundaria"/g)).toHaveLength(3);
+    expect(html).not.toContain('data-variante="primaria"');
+    expect(html.match(/aria-current="true"/g)).toHaveLength(1);
+  });
+
   it("la ficha escapa el motivo (no es marcado) y no ofrece acciones de escritura", () => {
     const html = renderToStaticMarkup(<PantallaDeLaFichaDeCuenta ficha={FICHA} textos={T} />);
     expect(html).not.toContain("<img");
