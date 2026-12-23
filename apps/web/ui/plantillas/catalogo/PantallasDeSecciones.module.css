@@ -114,26 +114,30 @@
   list-style: none;
 }
 
+/* Una sola fila: nombre | «No ofrecer hoy» | «Quitar». El aviso de que hoy no se ofrece va debajo del nombre. */
 .producto {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--espacio-3);
-  padding: var(--espacio-3) 0;
+  gap: var(--espacio-2);
+  padding-block: var(--espacio-2);
   border-bottom: var(--borde-grosor) solid var(--color-borde);
   color: var(--color-texto);
   overflow-wrap: anywhere;
 }
 
-.nombre {
-  min-width: 0;
+.producto > :not(.nombre, .nombreDeFila, .ofrecer, .quitar) {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
 }
 
-/* El nombre de un producto de la sección con «No ofrecer hoy»: toma el ancho que sobra y los botones bajan a otro renglón si no entran (celular de 390 px). */
+.nombre,
 .nombreDeFila {
-  flex: 1 1 10rem;
+  grid-column: 1;
+  grid-row: 1;
   min-width: 0;
+  font-weight: var(--tipo-peso-fuerte);
 }
 
 /* «No ofrecer hoy» (0174): el producto que hoy no se ofrece sigue en su lugar, con el nombre en gris suave y su aviso al lado. */
@@ -141,7 +145,7 @@
   color: var(--color-texto-suave);
 }
 
-/* El botón secundario de la fila («No ofrecer hoy» / «Volver a ofrecer»): mismo aspecto que los demás secundarios, 48 px de alto, y el texto parte en renglones si no entra. */
+/* El botón secundario de la fila («No ofrecer hoy» / «Volver a ofrecer»): como los demás secundarios pero en peso normal, 48 px de alto, y el texto parte en renglones si no entra. */
 .ofrecer {
   display: inline-flex;
   align-items: center;
@@ -149,14 +153,15 @@
   min-width: var(--objetivo-minimo);
   min-height: var(--objetivo-minimo);
   max-width: 100%;
-  padding: var(--espacio-2) var(--espacio-4);
+  padding: var(--espacio-2) var(--espacio-3);
   border: var(--borde-grosor-fuerte) solid var(--color-borde);
   border-radius: var(--radio-base);
   background: var(--color-fondo);
   color: var(--color-texto);
   font: inherit;
-  font-weight: var(--tipo-peso-fuerte);
   cursor: pointer;
+  grid-column: 2;
+  grid-row: 1;
 }
 
 .ofrecer:disabled {
@@ -173,10 +178,11 @@
 
 /* «Quitar»: un botón de envío con aspecto de texto, a la derecha de la fila. */
 .quitar {
-  flex: 0 0 auto;
+  grid-column: 3;
+  grid-row: 1;
   min-width: var(--objetivo-minimo);
   min-height: var(--objetivo-minimo);
-  padding: var(--espacio-2) var(--espacio-3);
+  padding: var(--espacio-2);
   border: 0;
   background: transparent;
   color: var(--color-texto);
