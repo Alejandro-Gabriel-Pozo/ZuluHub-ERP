@@ -257,7 +257,7 @@ describe("la cantidad que se precarga cuando se compra por presentación", () =>
     unidadDePrecio: "UNIDAD",
     cantidad: "3",
     presentacionId: "caja",
-    presentaciones: [{ id: "caja", nombre: "Caja x12", cantidad: "12" }],
+    presentaciones: [{ id: "caja", nombre: "Caja x12", cantidad: "12", dePesoVariable: false }],
   });
 
   it("es lo que entra al stock según el servidor, sin ceros de relleno; nunca la cantidad de cajas", () => {
