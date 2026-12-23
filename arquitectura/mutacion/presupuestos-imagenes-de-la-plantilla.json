@@ -1,0 +1,7 @@
+{
+  "grupo": "presupuestos (imágenes de la plantilla)",
+  "archivos": "src/modulos/presupuestos/dominio/imagen-de-plantilla.ts",
+  "minutos": 3,
+  "pruebas": "src/modulos/presupuestos/dominio/plantilla.test.ts",
+  "nivel": "SERVIDOR"
+}

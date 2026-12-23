@@ -8,6 +8,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   opcionesDeApertura: { accion: "cajas.ver" },
   resumenDeSesion: { accion: "cajas.ver" },
   movimientosDeSesion: { accion: "cajas.ver" },
+  ingresosDeLaSesion: { accion: "cajas.ver" },
   prepararCierre: { accion: "cajas.ver" },
   listarSesiones: { accion: "cajas.ver" },
   fichaDeSesion: { accion: "cajas.ver" },

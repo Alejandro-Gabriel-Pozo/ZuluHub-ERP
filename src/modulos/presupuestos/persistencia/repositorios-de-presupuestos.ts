@@ -4,12 +4,23 @@ import {
   crearRepositorioDePresupuestos,
   type RepositorioDePresupuestos,
 } from "./repositorio-de-presupuestos";
+import {
+  crearRepositorioDePlantillas,
+  type RepositorioDePlantillas,
+} from "./repositorio-de-plantillas";
 
-export type RepositoriosDePresupuestos = Readonly<{ presupuestos: RepositorioDePresupuestos }>;
+export type RepositoriosDePresupuestos = Readonly<{
+  presupuestos: RepositorioDePresupuestos;
+  plantillasDePresupuesto: RepositorioDePlantillas;
+}>;
 
 /** Los repositorios del módulo sobre la conexión de UNA transacción. */
 export function crearRepositoriosDePresupuestos(db: {
   withTables<T extends object>(): Kysely<T & PresupuestosDb>;
 }): RepositoriosDePresupuestos {
-  return { presupuestos: crearRepositorioDePresupuestos(db.withTables<PresupuestosDb>()) };
+  const conTablas = db.withTables<PresupuestosDb>();
+  return {
+    presupuestos: crearRepositorioDePresupuestos(conTablas),
+    plantillasDePresupuesto: crearRepositorioDePlantillas(conTablas),
+  };
 }
