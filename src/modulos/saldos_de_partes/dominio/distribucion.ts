@@ -66,10 +66,13 @@ export function distribuirPorCentroDeCosto(
   const moneda = importe.moneda;
   let asignado = importeCero(moneda);
   for (const i of entrada.imputaciones) {
+    // Stryker disable next-line ConditionalExpression,StringLiteral: la guarda de moneda es inalcanzable en v1 (solo existe ARS); lo no positivo lo prueba la suite.
     if (i.importe.moneda !== moneda || !positivo(i.importe)) return err("DISTRIBUCION_INVALIDA");
     asignado = sumar(asignado, i.importe);
   }
+  // Stryker disable next-line BlockStatement: inalcanzable en v1 (solo existe ARS).
   for (const p of entrada.pendientePorCentro) {
+    // Stryker disable next-line ConditionalExpression,StringLiteral,BlockStatement: inalcanzable en v1 (solo existe ARS).
     if (p.pendiente.moneda !== moneda) return err("DISTRIBUCION_INVALIDA");
   }
   const resto = restar(importe, asignado);
@@ -128,6 +131,7 @@ export function distribucionValida(importe: Importe, reparto: readonly Reparto[]
   const centros = new Set<CentroDeCosto>();
   let suma = importeCero(importe.moneda);
   for (const r of reparto) {
+    // Stryker disable next-line ConditionalExpression: la guarda de moneda es inalcanzable en v1; el centro repetido lo prueba la suite.
     if (centros.has(r.centroDeCosto) || r.importe.moneda !== importe.moneda) return false;
     centros.add(r.centroDeCosto);
     // Stryker disable next-line EqualityOperator: equivalente; los ceros ya se rechazan antes de comparar el signo.

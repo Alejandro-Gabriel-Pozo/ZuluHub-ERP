@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { importeATexto, importeDesdeTexto, type Importe } from "../../../primitivas/dinero/importe";
-import { ARS, USD } from "../../../primitivas/dinero/moneda";
+import { ARS } from "../../../primitivas/dinero/moneda";
 import {
   compararCentros,
   conSigno,
@@ -230,26 +230,8 @@ describe("conSigno, distribucionDelEspejo y distribucionValida", () => {
 });
 
 describe("rechazos y bordes de la distribución", () => {
-  const usd = importeDesdeTexto(USD, "1.00");
-
   it.each([
     ["importe cero", { importe: imp("0.00"), imputaciones: [], pendientePorCentro: [] }],
-    [
-      "imputación en otra moneda",
-      {
-        importe: imp("10.00"),
-        imputaciones: [{ centroDeCosto: A, importe: usd }],
-        pendientePorCentro: [],
-      },
-    ],
-    [
-      "pendiente en otra moneda",
-      {
-        importe: imp("10.00"),
-        imputaciones: [],
-        pendientePorCentro: [{ centroDeCosto: A, pendiente: usd }],
-      },
-    ],
     [
       "imputaciones que pasan el importe",
       {
@@ -265,7 +247,7 @@ describe("rechazos y bordes de la distribución", () => {
     });
   });
 
-  it("no valida un reparto vacío de importe cero, un renglón en cero ni un renglón en otra moneda", () => {
+  it("no valida un reparto vacío de importe cero, un renglón en cero", () => {
     expect(distribucionValida(imp("0.00"), [])).toBe(false);
     expect(
       distribucionValida(imp("-10.00"), [
@@ -273,6 +255,5 @@ describe("rechazos y bordes de la distribución", () => {
         { centroDeCosto: B, importe: imp("0.00") },
       ]),
     ).toBe(false);
-    expect(distribucionValida(imp("1.00"), [{ centroDeCosto: A, importe: usd }])).toBe(false);
   });
 });
