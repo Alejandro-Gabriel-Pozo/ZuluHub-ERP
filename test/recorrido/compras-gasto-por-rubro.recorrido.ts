@@ -106,9 +106,9 @@ describe.skipIf(base === null)("recorrido de compras: Gasto por rubro y sucursal
     await sinViolacionesDeAxe();
     // En el celular la tabla se desliza sola: la página no se corre hacia el costado.
     await pagina.setViewportSize({ width: 390, height: 844 });
-    expect(await pagina.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-      390,
-    );
+    expect(
+      await pagina.evaluate<number>("document.documentElement.scrollWidth"),
+    ).toBeLessThanOrEqual(390);
     await sinViolacionesDeAxe();
     await pagina.setViewportSize({ width: 1280, height: 720 });
     const enlace = pagina.getByRole("link", { name: "Exportar" });

@@ -83,9 +83,9 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar a cuenta",
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     // En el celular la tabla se desliza sola: la página no se corre hacia el costado.
     await pagina.setViewportSize({ width: 390, height: 844 });
-    expect(await pagina.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-      390,
-    );
+    expect(
+      await pagina.evaluate<number>("document.documentElement.scrollWidth"),
+    ).toBeLessThanOrEqual(390);
     await pagina.setViewportSize({ width: 1280, height: 720 });
 
     // Doble clic: un solo cobro.
