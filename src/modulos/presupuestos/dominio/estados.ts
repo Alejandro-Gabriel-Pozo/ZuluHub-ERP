@@ -16,7 +16,8 @@ export type EstadoDePresupuesto = (typeof ESTADOS_DE_PRESUPUESTO)[number];
 
 /** RECHAZADO y ANULADO son finales: no salen de ahí. */
 const SIGUIENTES: Readonly<Record<EstadoDePresupuesto, readonly EstadoDePresupuesto[]>> = {
-  BORRADOR: ["ENVIADO", "ANULADO"],
+  // Se puede registrar la respuesta sin haberlo firmado ni enviado (dueño: «se puede aceptar sin firmar»; DEC-VEN-130, 0236).
+  BORRADOR: ["ENVIADO", "ACEPTADO", "RECHAZADO", "ANULADO"],
   ENVIADO: ["ACEPTADO", "RECHAZADO", "ANULADO"],
   ACEPTADO: ["ANULADO"],
   RECHAZADO: [],
@@ -37,4 +38,8 @@ export const estaVencido = (
   estado: EstadoDePresupuesto,
   validezHasta: FechaCivil,
   hoy: FechaCivil,
-): boolean => estado === "ENVIADO" && validezHasta < hoy;
+): boolean => estado === "ENVIADO" && validezPasada(validezHasta, hoy);
+
+/** Si ya pasó su último día de validez, se haya enviado o no: aceptarlo así pide confirmar. */
+export const validezPasada = (validezHasta: FechaCivil, hoy: FechaCivil): boolean =>
+  validezHasta < hoy;

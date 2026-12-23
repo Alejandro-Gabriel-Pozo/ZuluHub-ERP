@@ -3,7 +3,7 @@ import { err, ok } from "../../../primitivas/resultado/resultado";
 import { motivoDePresupuestoDesdeTexto } from "../../../primitivas/texto/textos-de-presupuesto";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
-import { estaVencido, puedePasarA } from "../dominio/estados";
+import { puedePasarA, validezPasada } from "../dominio/estados";
 import type { Presupuesto } from "../persistencia/repositorio-de-presupuestos";
 import {
   dejarConstancia,
@@ -45,7 +45,7 @@ type Cambio = Readonly<{
 function yaVencio(p: Presupuesto, ahora: Date): boolean {
   const hoy = hoyEnArgentina(ahora);
   if (!hoy.ok) throw new Error("no se puede saber qué día es en Argentina");
-  return estaVencido(p.estado, p.validezHasta as FechaCivil, hoy.valor);
+  return validezPasada(p.validezHasta as FechaCivil, hoy.valor);
 }
 
 /** Pasa un presupuesto a otro estado. Repetirlo (`YA_ESTABA`) devuelve lo vigente sin escribir ni auditar, aunque la versión sea vieja. */
@@ -90,7 +90,13 @@ async function cambiar(
         `PRESUPUESTO_${cambio.destino}`,
         cambiado,
         { estado: presupuesto.estado },
-        cambio.destino === "ACEPTADO" ? { aceptadoVencido: vencido } : {},
+        {
+          ...(cambio.destino === "ACEPTADO" ? { aceptadoVencido: vencido } : {}),
+          // Contestado desde borrador: no hubo PDF firmado ni envío.
+          ...(presupuesto.estado === "BORRADOR" && cambio.destino !== "ANULADO"
+            ? { sinPdf: true }
+            : {}),
+        },
       );
       return ok({ presupuesto: cambiado, yaEstaba: false });
     },
@@ -118,7 +124,7 @@ export function armarAnularPresupuesto(dependencias: DependenciasDePresupuestos)
 }
 
 /**
- * Registrar que el cliente aceptó o rechazó un presupuesto ENVIADO (guard `presupuestos.registrar_respuesta`). Uno vencido se puede aceptar, confirmándolo (DEC-VEN-125): queda escrito que
+ * Registrar que el cliente aceptó o rechazó un presupuesto, enviado o en borrador sin firmar (guard `presupuestos.registrar_respuesta`; DEC-VEN-130). Uno vencido se puede aceptar, confirmándolo (DEC-VEN-125): queda escrito que
  * estaba vencido, quién y cuándo. Volver a controlar la disponibilidad queda atado al renglón de tarifa (P8): hoy no hay nada reservable.
  */
 export function armarRegistrarRespuesta(dependencias: DependenciasDePresupuestos) {

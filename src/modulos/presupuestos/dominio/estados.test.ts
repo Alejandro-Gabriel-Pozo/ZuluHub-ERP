@@ -5,6 +5,7 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import {
   ESTADOS_DE_PRESUPUESTO,
   estaVencido,
+  validezPasada,
   puedePasarA,
   sePuedeEditar,
   type EstadoDePresupuesto,
@@ -15,6 +16,8 @@ const fecha = (t: string) => t as FechaCivil;
 /** Todas las transiciones permitidas; todo lo demás no se puede (lista de permitidos). */
 const PERMITIDAS = [
   "BORRADOR>ENVIADO",
+  "BORRADOR>ACEPTADO",
+  "BORRADOR>RECHAZADO",
   "BORRADOR>ANULADO",
   "ENVIADO>ACEPTADO",
   "ENVIADO>RECHAZADO",
@@ -46,6 +49,11 @@ describe("estados del presupuesto", () => {
     for (const e of otros as readonly EstadoDePresupuesto[]) {
       expect(estaVencido(e, fecha("2020-01-01"), fecha("2027-01-01")), e).toBe(false);
     }
+  });
+
+  it("la validez pasada no depende del estado: es el día siguiente al último", () => {
+    expect(validezPasada(fecha("2027-01-31"), fecha("2027-01-31"))).toBe(false);
+    expect(validezPasada(fecha("2027-01-31"), fecha("2027-02-01"))).toBe(true);
   });
 
   it("los estados son los mismos que admite la base (0218)", () => {
