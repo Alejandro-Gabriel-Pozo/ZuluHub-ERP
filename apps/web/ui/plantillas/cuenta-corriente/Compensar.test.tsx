@@ -72,12 +72,14 @@ const HOJA: HojaDeCompensar = {
   ],
 };
 
-async function pantalla(o: Partial<{ puede: boolean; compensar: Accion; anular: Accion }> = {}) {
+async function pantalla(
+  o: Partial<{ puede: boolean; compensar: Accion; anular: Accion; hoja: HojaDeCompensar }> = {},
+) {
   const compensar = vi.fn<Accion>(o.compensar ?? (() => Promise.resolve(HECHO)));
   const anular = vi.fn<Accion>(o.anular ?? (() => Promise.resolve(HECHO)));
   await render(
     <PantallaDeCompensar
-      hoja={HOJA}
+      hoja={o.hoja ?? HOJA}
       textos={textosDeCompensar()}
       conexion={CONEXION}
       puedeCompensar={o.puede ?? true}
@@ -124,6 +126,32 @@ describe("PantallaDeCompensar", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("las cifras quedan alineadas a la derecha y el resultado entra en el celular sin deslizar", async () => {
+    // 358 px: el ancho que le queda al contenido en un celular de 390 (16 px de margen por lado).
+    await page.viewport(358, 844);
+    const grande = { moneda: "ARS", monto: "12345678.90" } as const;
+    await pantalla({
+      hoja: {
+        ...HOJA,
+        aCobrar: HOJA.aCobrar.map((c) => ({ ...c, pendiente: grande })),
+        aPagar: HOJA.aPagar.map((c) => ({ ...c, pendiente: grande })),
+      },
+    });
+    const cifras = [...document.querySelectorAll("table td")].filter((td) =>
+      td.textContent.startsWith("$"),
+    );
+    expect(cifras.length).toBeGreaterThan(8);
+    expect(new Set(cifras.map((td) => getComputedStyle(td).textAlign))).toEqual(new Set(["right"]));
+    const saldo = [...document.querySelectorAll("tbody th")].find(
+      (th) => th.textContent === "Saldo después",
+    );
+    const caja = saldo?.closest("table")?.parentElement;
+    expect(caja).toBeTruthy();
+    expect(caja?.scrollWidth).toBeLessThanOrEqual(caja?.clientWidth ?? 0);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await page.viewport(1280, 800);
+  });
+
   it("con los lados desiguales avisa y «Compensar» no sale; con los dos iguales se enciende", async () => {
     const { compensar } = await pantalla();
     await userEvent.fill(importeDe("A 0003-00000430"), "500");
@@ -148,19 +176,24 @@ describe("PantallaDeCompensar", () => {
   it("el resultado se ve antes de confirmar y cambia en vivo; cero o de más no suman y no dejan compensar", async () => {
     const { compensar } = await pantalla();
     // Los importes llevan espacios duros: se comparan las celdas con los espacios normalizados.
-    const fila = (lado: string) => () =>
-      [...document.querySelectorAll("tbody tr")]
-        .filter((tr) => tr.querySelector("th")?.textContent === lado)
-        .flatMap((tr) =>
-          [...tr.querySelectorAll("td")].map((td) => td.textContent.replace(/\s/g, " ")),
+    const columna = (lado: string) => () =>
+      [...document.querySelectorAll("table")].flatMap((tabla) => {
+        const i = [...tabla.querySelectorAll("thead th")].findIndex(
+          (th) => th.textContent === lado,
         );
-    await expect.poll(fila("Lo que nos debe")).toEqual(["$ 1.000,00", "$ 0,00", "$ 1.000,00"]);
+        return i < 0
+          ? []
+          : [...tabla.querySelectorAll("tbody tr")].map((tr) =>
+              tr.querySelectorAll("td")[i]?.textContent.replace(/\s/g, " "),
+            );
+      });
+    await expect.poll(columna("Lo que nos debe")).toEqual(["$ 1.000,00", "$ 0,00", "$ 1.000,00"]);
     await userEvent.fill(importeDe("A 0003-00000430"), "400");
-    await expect.poll(fila("Lo que nos debe")).toEqual(["$ 1.000,00", "$ 400,00", "$ 600,00"]);
-    await expect.poll(fila("Lo que le debemos")).toEqual(["$ 700,00", "$ 0,00", "$ 700,00"]);
+    await expect.poll(columna("Lo que nos debe")).toEqual(["$ 1.000,00", "$ 400,00", "$ 600,00"]);
+    await expect.poll(columna("Lo que le debemos")).toEqual(["$ 700,00", "$ 0,00", "$ 700,00"]);
     for (const monto of ["0", "1000,01"]) {
       await userEvent.fill(importeDe("A 0003-00000430"), monto);
-      await expect.poll(fila("Lo que nos debe")).toEqual(["$ 1.000,00", "$ 0,00", "$ 1.000,00"]);
+      await expect.poll(columna("Lo que nos debe")).toEqual(["$ 1.000,00", "$ 0,00", "$ 1.000,00"]);
       await expect.element(boton("Compensar")).toBeDisabled();
     }
     expect(await violacionesDeAccesibilidad()).toEqual([]);

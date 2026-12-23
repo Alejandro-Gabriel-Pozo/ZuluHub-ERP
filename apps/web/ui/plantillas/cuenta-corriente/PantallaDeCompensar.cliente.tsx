@@ -143,7 +143,7 @@ export function PantallaDeCompensar({
                   <th scope="col" className={estilos["numerica"]}>
                     {textos.importe}
                   </th>
-                  <th scope="col">
+                  <th scope="col" className={estilos["columnaDelMotivo"]}>
                     <span className={estilos["suave"]}>{textos.anular}</span>
                   </th>
                 </tr>
