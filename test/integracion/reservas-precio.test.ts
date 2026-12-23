@@ -1332,6 +1332,31 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
       expect((await vigentes(e.id)).length).toBe(3);
     });
 
+    it("la consulta da el total de cada noche y deja sin precio las que se quitaron; con importe suelto no hay noches", async () => {
+      const e = await estadia();
+      valor(await casos.pactarPrecio(m.ctx(), aMano(e.id, "90000")));
+      const ver = async () =>
+        valor(await consultas.precioDeLaEstadia(m.ctx(), { estadiaId: e.id }));
+      const primera = (await ver()).renglones.find((r) => r.noche === dia(5));
+      valor(
+        await casos.quitarRenglones(m.ctx(), {
+          id: id(),
+          estadiaId: e.id,
+          renglonIds: [primera?.id as string],
+          motivo: "Prueba",
+        }),
+      );
+      expect((await ver()).noches).toEqual([
+        { noche: dia(5), total: null },
+        { noche: dia(6), total: "30000.00" },
+        { noche: dia(7), total: "30000.00" },
+      ]);
+      expect((await ver()).total).toBe("60000.00");
+      const suelta = await estadia({ importePactado: "1000" });
+      const precio = valor(await consultas.precioDeLaEstadia(m.ctx(), { estadiaId: suelta.id }));
+      expect(precio).toMatchObject({ noches: [], total: "1000.00" });
+    });
+
     it("el precio es el mismo con cualquier zona horaria de la máquina", async () => {
       const antes = process.env["TZ"];
       try {

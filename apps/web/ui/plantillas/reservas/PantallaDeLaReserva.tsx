@@ -1,7 +1,7 @@
 import { Aviso } from "../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { AccionesDeLaHabitacion, type AccionesLigadas } from "./AccionesDeLaHabitacion.cliente";
-import type { ReservaArmada } from "./vista-de-la-reserva";
+import type { PrecioDeLaTarjeta, ReservaArmada } from "./vista-de-la-reserva";
 import {
   BotonesDeModificar,
   type AccionesDeModificar,
@@ -9,7 +9,7 @@ import {
 import estilos from "./Reserva.module.css";
 
 /**
- * «Reserva» (maqueta v1 del dueño, DEC-RES-046): el huésped y una tarjeta por habitación con su estado y las acciones de recepción que el estado y el permiso permiten. Sin dinero. El `h1` (con el
+ * «Reserva» (maqueta v1 del dueño, DEC-RES-046): el huésped y una tarjeta por habitación con su estado y las acciones de recepción que el estado y el permiso permiten. Del dinero, solo el precio por noche y el total (DEC-RES-082). El `h1` (con el
  * número) lo pone el armazón. Cada habitación abierta suma «Editar», «Reprogramar», «Cambiar producto» y «Vincular cliente» (DEC-RES-049), cada uno solo con su permiso. Si el huésped ya se alojó antes, un aviso con «Crear cliente a partir de este huésped» (solo con los permisos y si falta vincular; DEC-RES-048). Sin textos propios: todos llegan resueltos. `acciones` trae, por estadía, las acciones de servidor ya ligadas por la página.
  */
 export function PantallaDeLaReserva({
@@ -69,6 +69,7 @@ export function PantallaDeLaReserva({
               {t.motivo === null ? null : <p className={estilos["suave"]}>{t.motivo}</p>}
               {t.titular === null ? null : <p className={estilos["suave"]}>{t.titular}</p>}
               {t.cliente === null ? null : <p className={estilos["suave"]}>{t.cliente}</p>}
+              {t.precio === null ? null : <PrecioDeLaHabitacion precio={t.precio} />}
               {t.botones.length === 0 ? null : (
                 <AccionesDeLaHabitacion
                   titulo={t.titulo}
@@ -92,5 +93,27 @@ export function PantallaDeLaReserva({
         </ul>
       </section>
     </div>
+  );
+}
+
+function PrecioDeLaHabitacion({ precio }: Readonly<{ precio: PrecioDeLaTarjeta }>) {
+  return (
+    <table className={estilos["precio"]}>
+      <caption>{precio.titulo}</caption>
+      <tbody>
+        {precio.noches.map((n) => (
+          <tr key={n.fecha}>
+            <th scope="row">{n.fecha}</th>
+            <td>{n.importe}</td>
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">{precio.total.rotulo}</th>
+          <td>{precio.total.importe}</td>
+        </tr>
+      </tfoot>
+    </table>
   );
 }
