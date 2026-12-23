@@ -73,6 +73,7 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "huespedYaSeAlojo"
     | "verEstadia"
     | "verReserva"
+    | "precioDeLaEstadia"
   >;
   respuesta: DependenciasDeRespuesta;
 }>;

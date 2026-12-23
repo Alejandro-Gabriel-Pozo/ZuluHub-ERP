@@ -11,6 +11,7 @@ import {
   TIPOS_DE_DOCUMENTO as TIPOS_QUE_SE_OFRECEN,
   type DatosDeCargarReserva,
 } from "./modelo-de-cargar-reserva";
+import { precioDe } from "./modelo-del-precio";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
 import { rutaParaVolverDeClientes } from "./rutas-de-reservas";
 import { diaDespues } from "./tarjetas-de-cargar-reserva";
@@ -34,7 +35,7 @@ import type {
  *  - **Cada estado ofrece lo suyo y solo con el permiso de ESA acción** (una ayuda: el servidor vuelve a decidir al ejecutar). Confirmada: entrada, no se presentó y cancelar; en la casa: salida;
  *    finalizada, cancelada y no se presentó: solo se mira.
  *  - **Solo lo que el servidor entregó.** El huésped muestra los datos que existen (el documento, solo del titular y solo si está completo); el producto, lo que se pudo leer; el motivo, solo en una cancelada.
- *  - **Sin dinero.** Ningún importe llega ni se dibuja.
+ *  - **Del dinero, solo el precio** por noche y el total (DEC-RES-082, `modelo-del-precio.ts`).
  *  - **Modificar una habitación (DEC-RES-049)**: solo una abierta (confirmada o en la casa). «Editar» y «Cambiar producto» con `editarEstadia` (el segundo, además, si la habitación admite algún
  *    producto que se pudo leer); «Reprogramar» con `reprogramarEstadia` (con el huésped en la casa, la entrada fija); «Vincular cliente» con `editarEstadia`, si la habitación no tiene cliente y hay
  *    clientes activos que se pudieron leer. El cliente vinculado se nombra si se pudo leer; el titular de una habitación, solo si no es el de la primera.
@@ -78,6 +79,10 @@ export type DatosDeLaReserva = Readonly<{
     armadoId: string | null;
     camaId: string | null;
     parteId: string | null;
+    precio: Readonly<{
+      noches: readonly Readonly<{ noche: string; total: string | null }>[];
+      total: string | null;
+    }> | null;
   }>[];
 }>;
 
@@ -259,6 +264,7 @@ function tarjetaDe(
         ? null
         : `${texto(d, "fiscal.pantalla.rotulo_cliente")}: ${cliente.nombre}`,
     version: e.version,
+    precio: precioDe(e.precio, d),
     modificar: modificarDe(e, datos.hoy, ofertas, extras, d),
   };
 }

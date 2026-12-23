@@ -11,7 +11,6 @@ import {
   type EstadoEnPantalla,
 } from "./modelo-de-presupuestos";
 import estilos from "./Presupuestos.module.css";
-import { formatearImporte } from "../../patrones/formato-fiscal";
 
 export type FichaEnPantalla = Readonly<{
   id: string;
@@ -106,7 +105,7 @@ export function PantallaDelPresupuesto({
       ))}
       <div className={estilos["fila"]}>
         <Texto como="span">{t("presupuestos.campo.total")}</Texto>
-        <Texto como="span">{formatearImporte(ficha.total)}</Texto>
+        <Texto como="span">{importeVisible(ficha.total)}</Texto>
       </div>
       <AccionesDelPresupuesto
         id={ficha.id}

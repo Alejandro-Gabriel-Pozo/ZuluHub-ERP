@@ -26,7 +26,7 @@ export const TEXTOS_DE_LA_RESERVA = {
   "reservas.reserva.cancelar_habitacion": {
     porDefecto: "Cancelar habitación",
     usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-RES-081" },
+    fuente: { decision: "DEC-RES-083" },
   },
   "reservas.reserva.cancelada": de("Cancelada"),
   "reservas.reserva.crear_cliente": {

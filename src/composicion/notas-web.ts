@@ -46,6 +46,8 @@ export type NotasDeLaFacturaParaLaPantalla = Readonly<{
   numero: number | null;
   /** Importes como TEXTO decimal, tal cual los calcula el servidor. */
   totalDeLaFactura: string;
+  /** Las alícuotas de la factura, leídas en el servidor: de ahí sale la que propone una nota nueva. */
+  alicuotasDeLaFactura: readonly string[];
   acreditado: string;
   debitado: string;
   netoAPagar: string;
@@ -85,6 +87,7 @@ export function notasDeLaFactura(
       puntoDeVenta: n.puntoDeVenta,
       numero: n.numero,
       totalDeLaFactura: n.totalDeLaFactura,
+      alicuotasDeLaFactura: n.alicuotasDeLaFactura,
       acreditado: n.acreditado,
       debitado: n.debitado,
       netoAPagar: n.netoAPagar,
