@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Aviso } from "../../web/ui/componentes/Aviso";
 import { Boton } from "../../web/ui/componentes/Boton.cliente";
 import { CampoDeCodigo } from "../../web/ui/componentes/CampoDeCodigo";
+import { Casilla } from "../../web/ui/componentes/Casilla";
+import estilos from "./alta-segundo-factor.module.css";
 import { Pila } from "../../web/ui/primitivas/Pila";
 import { Texto } from "../../web/ui/primitivas/Texto";
 import { datosDelAlta, secretoEnGrupos, type DatosDelAlta } from "../logica/alta";
@@ -166,23 +168,20 @@ export function AltaDelSegundoFactor() {
               <li key={c}>{c}</li>
             ))}
           </ul>
-          <label>
-            <input
-              type="checkbox"
-              checked={guardados}
-              onChange={(evento) => {
-                setGuardados(evento.target.checked);
-              }}
-            />{" "}
-            Guardé los códigos de recuperación
-          </label>
+          <Casilla
+            dato="confirmacion-de-codigos-guardados"
+            etiqueta="Guardé los códigos de recuperación"
+            marcada={guardados}
+            alCambiar={setGuardados}
+            clase={estilos["confirmacion"]}
+          />
         </Pila>
         <Pila separacion={2}>
           <Texto como="h2" variante="subtitulo">
             3. Confirmá con un código
           </Texto>
           <CampoDeCodigo
-            dato="pendiente"
+            dato="codigo-de-la-aplicacion"
             etiqueta="Código de la aplicación"
             valor={codigo}
             alCambiar={setCodigo}
