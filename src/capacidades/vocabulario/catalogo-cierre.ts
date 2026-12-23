@@ -103,6 +103,29 @@ export const TEXTOS_DE_CIERRE = {
     ],
     fuente: { decision: "DEC-CAJ-115" },
   },
+  "cierre.cancelar_cierre.pregunta": {
+    porDefecto: "¿Cancelar el cierre? Se pierden las marcas de esta pantalla.",
+    largoMaximo: 120,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cierre/ModalDeCancelarCierre.cliente.tsx",
+        nombre: "ModalDeCancelarCierre",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-140" },
+  },
+  "cierre.severidad.revisados": {
+    porDefecto: "Revisados",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cierre/GrupoDeControles.tsx",
+        nombre: "GrupoDeControles",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-141" },
+  },
   "cierre.reconocer": { porDefecto: "Reconocer" },
   "cierre.reconocido_por": {
     porDefecto: "Reconocido por {persona} · {cuando}",

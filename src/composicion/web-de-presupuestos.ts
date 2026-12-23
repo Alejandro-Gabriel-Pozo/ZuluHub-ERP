@@ -3,6 +3,7 @@ import {
   crearConsultasDePresupuestos,
 } from "../modulos/presupuestos/publico";
 import type { AlmacenDeArchivos } from "../puertos/almacen-de-archivos";
+import { armarPdfDePresupuesto } from "./pdf-de-presupuesto-web";
 import { perezoso } from "./perezoso";
 import type { BaseDeWeb } from "./web-base";
 
@@ -26,6 +27,7 @@ export function armarWebDePresupuestos({ conexiones, reglas }: BaseDeWeb) {
         transacciones: conexiones.transaccionesDeApp(),
         reglas,
         almacen,
+        armarPdf: armarPdfDePresupuesto,
       }),
     ),
     consultasDePresupuestos: perezoso(() =>
@@ -33,6 +35,7 @@ export function armarWebDePresupuestos({ conexiones, reglas }: BaseDeWeb) {
         transacciones: conexiones.transaccionesDeApp(),
         reglas,
         almacen,
+        armarPdf: armarPdfDePresupuesto,
       }),
     ),
   };

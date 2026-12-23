@@ -211,3 +211,25 @@ export function responderUnPresupuesto(
   if (!pedido.ok) return Promise.resolve(generica());
   return correr(d, () => d.casosDeUso().registrarRespuesta(contexto, pedido.valor), idDe);
 }
+
+/** «Firmar y marcar como enviado». El id de la emisión lo pone el servidor, uno por intento. */
+export function firmarUnPresupuesto(
+  d: DependenciasDePresupuestosWeb,
+  contexto: ContextoOperativo,
+  pedido: Readonly<{ presupuestoId: string; versionEsperada: number; emisionId: string }>,
+) {
+  return correr(d, () => d.casosDeUso().firmarPresupuesto(contexto, pedido), idDe);
+}
+
+/** El PDF: el firmado (enlace de 60 s) o el borrador (bytes), según lo que haya. */
+export function obtenerElPdfDePresupuesto(
+  d: DependenciasDePresupuestosWeb,
+  contexto: ContextoOperativo,
+  presupuestoId: string,
+) {
+  return correr(
+    d,
+    () => d.consultas().obtenerPdfDePresupuesto(contexto, { presupuestoId }),
+    (pdf) => pdf,
+  );
+}

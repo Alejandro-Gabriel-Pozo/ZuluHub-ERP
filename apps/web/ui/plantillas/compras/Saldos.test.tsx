@@ -285,6 +285,16 @@ describe("SeccionDeSaldoDelProveedor", () => {
       />,
     );
     await expect.element(page.getByText("Debemos").first()).toBeVisible();
+    // El «Saldo» va primero y más grande que las otras dos cifras; «vencida», en el color de peligro.
+    const [saldo, debemos] = [...document.querySelectorAll("section p")] as HTMLElement[];
+    expect(saldo?.textContent).toMatch(/^Saldo\$/);
+    expect(parseFloat(getComputedStyle(saldo as HTMLElement).fontSize)).toBeGreaterThan(
+      parseFloat(getComputedStyle(debemos as HTMLElement).fontSize),
+    );
+    const vencida = page.getByText("vencida", { exact: true }).element();
+    expect(getComputedStyle(vencida).color).not.toBe(
+      getComputedStyle(vencida.parentElement as HTMLElement).color,
+    );
     await expect.element(page.getByText("$ 1.210,00").first()).toBeVisible();
     await expect.element(page.getByRole("heading", { name: "Facturas a pagar" })).toBeVisible();
     await expect.element(page.getByText(/· vencida/)).toBeVisible();

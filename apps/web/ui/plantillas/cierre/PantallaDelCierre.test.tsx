@@ -408,12 +408,20 @@ describe("«Cerrar el día»", () => {
   });
 });
 
+const confirmarCancelacion = async () => {
+  await boton("Cancelar cierre").click();
+  await page
+    .getByRole("dialog", { name: "Cancelar cierre" })
+    .getByRole("button", { name: "Cancelar cierre", exact: true })
+    .click();
+};
+
 describe("«Cancelar cierre»", () => {
   it("manda la jornada, vuelve al paso 1 y descarta las marcas", async () => {
     await render(pantalla());
     await irAlPaso(3);
     await reconocerEn("Diferencias de arqueo · 1");
-    await boton("Cancelar cierre").click();
+    await confirmarCancelacion();
     await vi.waitFor(() =>
       expect(servidor.cancelar).toHaveBeenCalledWith({ fechaDeNegocio: "2026-11-09" }),
     );
@@ -427,7 +435,7 @@ describe("«Cancelar cierre»", () => {
     servidor.cancelar.mockResolvedValue(generico());
     await render(pantalla());
     await irAlPaso(2);
-    await boton("Cancelar cierre").click();
+    await confirmarCancelacion();
     await expect.element(page.getByText(GENERICO)).toBeVisible();
     await expect
       .element(page.getByRole("heading", { name: "Conciliación por medio" }))
@@ -810,5 +818,82 @@ describe("«Corrección posterior» (DEC-CAJ-115): solo lectura, debajo de lo ce
     await render(pantalla(cerradaCon(correccionPosterior({ registradoPor: null }))));
     await expect.element(page.getByText("Faltante de la jornada cerrada")).toBeVisible();
     expect(document.body.textContent).not.toContain("04/12/2026 09:15");
+  });
+});
+
+describe("«Cancelar cierre» pide confirmación (DEC-CAJ-140)", () => {
+  const PREGUNTA = "¿Cancelar el cierre? Se pierden las marcas de esta pantalla.";
+  const cuadro = () => page.getByRole("dialog", { name: "Cancelar cierre" });
+  const abrir = async () => {
+    await boton("Cancelar cierre").click();
+    await expect.element(cuadro().getByText(PREGUNTA)).toBeVisible();
+  };
+
+  it("el primer toque solo pregunta: no sale ningún pedido; el cuadro es accesible", async () => {
+    await render(pantalla());
+    await abrir();
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+    expect(servidor.cancelar).not.toHaveBeenCalled();
+  });
+
+  it("«Volver» cierra el cuadro sin mandar nada y las marcas de «Reconocer» siguen", async () => {
+    await render(pantalla());
+    await irAlPaso(3);
+    await reconocerEn("Diferencias de arqueo · 1");
+    const marcas = page.getByRole("button", { name: /✓/ }).elements().length;
+    expect(marcas).toBeGreaterThan(0);
+    await abrir();
+    await cuadro().getByRole("button", { name: "Volver", exact: true }).click();
+    await expect.element(page.getByText(PREGUNTA)).not.toBeInTheDocument();
+    expect(servidor.cancelar).not.toHaveBeenCalled();
+    expect(page.getByRole("button", { name: /✓/ }).elements()).toHaveLength(marcas);
+  });
+
+  it("confirmar con doble toque manda UN pedido; en vuelo no se puede volver; al terminar se cierra y vuelve a leer el día", async () => {
+    const en = puerta();
+    servidor.cancelar.mockReturnValue(en.espera);
+    await render(pantalla());
+    await abrir();
+    const confirmar = cuadro().getByRole("button", { name: "Cancelar cierre", exact: true });
+    tocar(confirmar);
+    tocar(confirmar);
+    tocar(confirmar);
+    await expect
+      .element(cuadro().getByRole("button", { name: "Volver", exact: true }))
+      .toBeDisabled();
+    en.soltar({ ok: true, dato: {} });
+    await expect.element(page.getByText(PREGUNTA)).not.toBeInTheDocument();
+    expect(servidor.cancelar).toHaveBeenCalledTimes(1);
+    expect(servidor.cancelar).toHaveBeenCalledWith({ fechaDeNegocio: "2026-11-09" });
+    await vi.waitFor(() => expect(router.refresh).toHaveBeenCalled());
+  });
+
+  it("si el servidor rechaza, se ve el aviso y las marcas no se pierden", async () => {
+    servidor.cancelar.mockResolvedValue(generico());
+    await render(pantalla());
+    await irAlPaso(3);
+    await reconocerEn("Diferencias de arqueo · 1");
+    const marcas = page.getByRole("button", { name: /✓/ }).elements().length;
+    await abrir();
+    await cuadro().getByRole("button", { name: "Cancelar cierre", exact: true }).click();
+    await expect.element(page.getByText(GENERICO)).toBeVisible();
+    await expect.element(page.getByText(PREGUNTA)).not.toBeInTheDocument();
+    expect(page.getByRole("button", { name: /✓/ }).elements()).toHaveLength(marcas);
+  });
+});
+
+describe("lo reconocido con el día cerrado se titula «Revisados» (DEC-CAJ-141)", () => {
+  const titulos = () => [...document.querySelectorAll("h2")].map((h) => h.textContent);
+
+  it("cerrado: «Revisados», sin «Hay que reconocer»; en cierre sigue «Hay que reconocer»", async () => {
+    const { rerender } = await render(
+      pantalla(modeloDe({ estado: "CERRADA", cerradaPor: "lucia@ejemplo.com" })),
+    );
+    expect(titulos()).toContain("Revisados");
+    expect(titulos()).not.toContain("Hay que reconocer");
+    await rerender(pantalla(modeloDe()));
+    await irAlPaso(3);
+    expect(titulos()).toContain("Hay que reconocer");
+    expect(titulos()).not.toContain("Revisados");
   });
 });
