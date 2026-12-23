@@ -38,7 +38,10 @@ describe.each(Object.entries(FICHAS))("ficha de Configuración fiscal: %s", (_no
       ...new Set([...codigo().matchAll(/"(fiscal\.pantalla\.[a-z0-9_]+)"/g)].map((m) => m[1])),
     ].sort();
     expect(Object.keys(ficha.textos).sort()).toEqual(citadas);
-    for (const [clave, t] of Object.entries(ficha.textos)) {
+    const textos: Readonly<
+      Record<string, Readonly<{ usos: readonly string[]; fuente: Readonly<{ donde: string }> }>>
+    > = ficha.textos;
+    for (const [clave, t] of Object.entries(textos)) {
       expect(Object.keys(CATALOGO_DE_TEXTOS), clave).toContain(clave);
       expect(t.usos.length, clave).toBeGreaterThan(0);
       expect(t.fuente.donde, clave).toMatch(/Pedernal-docs|catalogo-fiscal/);
