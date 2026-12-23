@@ -39,6 +39,8 @@ export type DevolucionDeLista = Readonly<{
   fechaNegocio: string;
   estado: EstadoDeDevolucion;
   renglones: number;
+  /** «Nota de crédito pendiente». */
+  notaPendiente: boolean;
 }>;
 
 export type PaginaDeDevoluciones = Readonly<{
@@ -70,6 +72,7 @@ export type DevolucionDeDetalle = Readonly<{
   remitoFecha: string | null;
   fechaNegocio: string;
   estado: EstadoDeDevolucion;
+  notaPendiente: boolean;
   anuladaEn: Date | null;
   motivoDeAnulacion: string | null;
   lineas: readonly LineaDeDevolucionDeDetalle[];
@@ -140,6 +143,7 @@ export async function listarDevolucionesDentro(
       fechaNegocio: f.fechaNegocio,
       estado: f.estado,
       renglones: f.renglones,
+      notaPendiente: f.notaPendiente,
     })),
     siguiente:
       filas.length > TAMANO_DE_PAGINA && ultima !== undefined
@@ -172,6 +176,7 @@ export async function obtenerDevolucionDentro(
     remitoFecha: devolucion.remitoFecha,
     fechaNegocio: devolucion.fechaNegocio,
     estado: devolucion.estado,
+    notaPendiente: devolucion.notaPendiente,
     anuladaEn: devolucion.anuladaEn,
     motivoDeAnulacion: devolucion.motivoDeAnulacion,
     lineas: lineas.map((l) => ({
@@ -237,4 +242,29 @@ export async function comprasParaDevolverDentro(
       limiteDeCompras: COMPRAS_PARA_DEVOLVER,
     }),
   });
+}
+
+export type DevolucionPendienteDeNota = Readonly<{
+  devolucionId: string;
+  numero: number;
+  /** Jornada de la sucursal (`YYYY-MM-DD`). */
+  fechaNegocio: string;
+}>;
+
+/** Las devoluciones de un proveedor que esperan su nota de crédito, dentro del alcance de quien pide: es lo que ofrece «Cargar nota de crédito». */
+export async function devolucionesPendientesDeNotaDentro(
+  tx: TxDeConsultasDeCompras,
+  contexto: ContextoOperativo,
+  entrada: Readonly<{ proveedorId: string }>,
+  limite: number,
+): Promise<RLectura<readonly DevolucionPendienteDeNota[]>> {
+  if (!esUuid(entrada.proveedorId)) return err("IDENTIFICADOR_INVALIDO");
+  const filas = await tx.devolucionesAProveedor.pendientesDeNota(contexto.empresaId, {
+    proveedorId: entrada.proveedorId,
+    sucursales: await tx.autorizacion.sucursalesDelActor(contexto),
+    limite,
+  });
+  return ok(
+    filas.map((f) => ({ devolucionId: f.id, numero: f.numero, fechaNegocio: f.fechaNegocio })),
+  );
 }

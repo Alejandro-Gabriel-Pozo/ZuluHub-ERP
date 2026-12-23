@@ -57,6 +57,8 @@ const formaDeRegistrar = z.strictObject({
   clave: identificador,
   facturaId: identificador,
   nota: formaDeNota,
+  /** Las devoluciones que cubre (solo la de crédito); el tope y que sirvan los decide el caso de uso. */
+  devoluciones: z.array(identificador).max(50).optional(),
 });
 
 export type EntradaWebDeRegistrarNota = Readonly<{
@@ -72,6 +74,7 @@ export type EntradaWebDeRegistrarNota = Readonly<{
     totalSegunNota: string;
     motivoDeLaDiferencia?: string | null | undefined;
   }>;
+  devoluciones?: readonly string[] | undefined;
 }>;
 
 export function entradaDeRegistrarNota(

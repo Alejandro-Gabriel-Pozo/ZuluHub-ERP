@@ -213,6 +213,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0218_presupuestos.sql",
         "0219_conceptos_de_tarifa_y_precio_por_armado.sql",
         "0220_aceptar_presupuesto_vencido.sql",
+        "0221_devolucion_cubierta_por_nota.sql",
         "0222_tope_de_vinculos_por_total_del_comprobante.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
@@ -408,6 +409,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0218_presupuestos.sql",
           "0219_conceptos_de_tarifa_y_precio_por_armado.sql",
           "0220_aceptar_presupuesto_vencido.sql",
+          "0221_devolucion_cubierta_por_nota.sql",
           "0222_tope_de_vinculos_por_total_del_comprobante.sql",
         ],
       });
@@ -710,6 +712,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0218_presupuestos.sql",
         "0219_conceptos_de_tarifa_y_precio_por_armado.sql",
         "0220_aceptar_presupuesto_vencido.sql",
+        "0221_devolucion_cubierta_por_nota.sql",
         "0222_tope_de_vinculos_por_total_del_comprobante.sql",
       ]);
     } finally {
