@@ -1,0 +1,95 @@
+import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
+
+/** Los datos de la pantalla «Tarifas» (maqueta aprobada, DEC-RES-077). Son del área Reservas, en su propio archivo por el largo. */
+const VENTANAS_DE_TARIFAS = "apps/web/ui/plantillas/reservas/VentanasDeTarifas.cliente.tsx";
+const VENTANAS_DE_PRECIOS = "apps/web/ui/plantillas/reservas/VentanasDePrecios.cliente.tsx";
+const DOMINIO_DE_TARIFAS = "src/modulos/tarifas/dominio/tarifas.ts";
+const DE_TARIFAS = (para: string): Proposito => ({
+  para,
+  fuente:
+    "arquitectura/decisiones/autorizaciones-del-dueno.md (maqueta de «Tarifas» aprobada el 23/12/2026, DEC-RES-077); quién: Gerente y Administrador",
+});
+const PONER_TARIFAS = ["tarifas.crear", "tarifas.editar"] as const;
+const REQUIERE_RESERVAS = { modulo: "reservas", estadoDeEmpresa: ["ACTIVE"] } as const;
+
+export const DATOS_DE_TARIFAS = {
+  "nombre-de-la-tarifa": {
+    ficha: "src/primitivas/texto/nombre-de-tarifa.ts",
+    propositos: [DE_TARIFAS("Nombre de la tarifa al crearla y editarla: único por sucursal.")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: PONER_TARIFAS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "redondeo-de-la-tarifa": {
+    ficha: "src/primitivas/dinero/variacion-de-tarifa.ts",
+    propositos: [DE_TARIFAS("A qué múltiplo se redondea un porcentaje de la tarifa.")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: PONER_TARIFAS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "concepto-base-de-la-tarifa": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("El producto que la tarifa cobra como base (el alojamiento).")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: ["tarifas.crear"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "como-se-cobra-el-concepto": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [
+      DE_TARIFAS("Cómo se cobra el concepto: por armado, por adultos, por persona o por menor."),
+    ],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: PONER_TARIFAS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "fecha-desde-de-la-temporada": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("La primera noche de la temporada.")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "fecha-hasta-de-la-temporada": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("El día siguiente a la última noche de la temporada.")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "precio-de-la-tarifa": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("El precio de una noche para un tipo de habitación; 0 es sin cargo.")],
+    consumidores: [VENTANAS_DE_PRECIOS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "concepto-a-tarifar": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("De qué concepto de la tarifa se ven los precios.")],
+    consumidores: [VENTANAS_DE_PRECIOS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "concepto-de-la-tarifa": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("El producto que se suma a la tarifa como concepto.")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "rol-del-concepto": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("Si el concepto es base (obligatorio) o adicional.")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "concepto-incluido": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("Si el concepto adicional viene incluido: figura y no suma.")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+} as const satisfies Readonly<Record<string, DefinicionDeDato>>;
