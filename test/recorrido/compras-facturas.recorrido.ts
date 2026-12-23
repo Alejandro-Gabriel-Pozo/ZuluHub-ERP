@@ -36,6 +36,14 @@ describe.skipIf(base === null)(
       await p.waitForLoadState("networkidle");
       return respuesta;
     };
+    /**
+     * Una hoja que salió bien recarga la ficha (`window.location.assign`), y el botón puede irse ANTES de esa recarga: sin esperarla, el `goto` que sigue choca con ella. El `load` se escucha desde antes del envío.
+     */
+    const yEsperarLaRecarga = async (p: Page, enviar: () => Promise<unknown>) => {
+      const recarga = p.waitForEvent("load");
+      await enviar();
+      await recarga;
+    };
     const sinViolacionesDeAxe = async (p: Page = pagina) =>
       expect(await violacionesGravesDeAxe(p)).toEqual([]);
     const contar = async (sql: string, parametros: unknown[]) =>
@@ -392,7 +400,9 @@ describe.skipIf(base === null)(
       const hoja = pagina.getByRole("dialog");
       await hoja.getByLabel("Motivo").fill("No salió el correo");
       await sinViolacionesDeAxe();
-      await hoja.getByRole("button", { name: "Anular", exact: true }).dblclick();
+      await yEsperarLaRecarga(pagina, () =>
+        hoja.getByRole("button", { name: "Anular", exact: true }).dblclick(),
+      );
       await expect.poll(() => delPedido.count(), { timeout: 30_000 }).toBe(0);
       expect(
         await contar(
@@ -408,7 +418,9 @@ describe.skipIf(base === null)(
       await ir(pagina, ruta);
       // Con una conciliación vigente el servidor no deja anular: primero se anula esa.
       await pagina.getByRole("button", { name: "Anular conciliación" }).first().click();
-      await pagina.getByRole("dialog").getByRole("button", { name: "Anular", exact: true }).click();
+      await yEsperarLaRecarga(pagina, () =>
+        pagina.getByRole("dialog").getByRole("button", { name: "Anular", exact: true }).click(),
+      );
       await expect
         .poll(() => pagina.getByRole("button", { name: "Anular conciliación" }).count(), {
           timeout: 30_000,
@@ -434,7 +446,9 @@ describe.skipIf(base === null)(
           // «Anulada» también puede decirlo el historial: la insignia de la factura es una más.
           const insignias = p.getByText("Anulada", { exact: true });
           const antes = await insignias.count();
-          await hoja.getByRole("button", { name: "Anular", exact: true })[confirmar]();
+          await yEsperarLaRecarga(p, () =>
+            hoja.getByRole("button", { name: "Anular", exact: true })[confirmar](),
+          );
           await expect.poll(() => insignias.count(), { timeout: 30_000 }).toBeGreaterThan(antes);
           await expect.poll(() => deLaFactura(p).count(), { timeout: 30_000 }).toBe(0);
         };

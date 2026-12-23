@@ -12,6 +12,7 @@ import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearFecha, formatearImporte } from "../../patrones/formato-fiscal";
 import { useEnvioDelPedido } from "../cobrar/useEnvioDelPedido.cliente";
 import estilos from "./CuentaCorriente.module.css";
+import { ROL } from "./roles-de-tabla";
 import {
   estadoDeLaCompensacion,
   nombreDelRenglon,
@@ -169,19 +170,6 @@ export function PantallaDeCompensar({
     </div>
   );
 }
-
-/**
- * Los roles que la tabla ya tiene, escritos otra vez: en el celular cada fila es un bloque (`display`) y ahí el navegador puede dejar de anunciarla como tabla.
- * Van por esparcido porque el lint los da por redundantes (lo son solo mientras el `display` sea de tabla).
- */
-const ROL = {
-  tabla: { role: "table" },
-  grupo: { role: "rowgroup" },
-  fila: { role: "row" },
-  columna: { role: "columnheader" },
-  encabezadoDeFila: { role: "rowheader" },
-  celda: { role: "cell" },
-} as const;
 
 function LadoDeLaCompensacion({
   titulo,

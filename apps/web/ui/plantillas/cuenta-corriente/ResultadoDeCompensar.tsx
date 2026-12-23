@@ -5,6 +5,7 @@ import {
   type HojaDeCompensar,
   type ImportesEscritos,
 } from "./modelo-de-compensar";
+import { ROL } from "./roles-de-tabla";
 import type { TextosDeCompensar } from "./textos-de-compensar";
 
 /** «Resultado» antes de confirmar (DEC-CCL-028): por lado, el saldo actual de lo listado, el importe a compensar y el saldo que quedaría, en vivo. */
@@ -31,25 +32,27 @@ export function ResultadoDeCompensar({
   return (
     <section>
       <h2>{textos.resultado}</h2>
-      {/* Una columna por lado para que entre en el celular; si un importe enorme no entra, se desplaza la caja, no la página. */}
+      {/* Una columna por lado. En el celular el rótulo de cada fila va arriba y los dos importes debajo, a media pantalla cada uno: entra también con una letra ancha. */}
       <div className={estilos["contenedorDeTabla"]}>
-        <table className={`${estilos["tabla"]} ${estilos["resultado"]}`}>
-          <thead>
-            <tr>
-              <td />
+        <table {...ROL.tabla} className={`${estilos["tabla"]} ${estilos["resultado"]}`}>
+          <thead {...ROL.grupo}>
+            <tr {...ROL.fila}>
+              <td {...ROL.celda} />
               {lados.map((lado) => (
-                <th key={lado.titulo} scope="col" className={estilos["numerica"]}>
+                <th {...ROL.columna} key={lado.titulo} scope="col" className={estilos["numerica"]}>
                   {lado.titulo}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody {...ROL.grupo}>
             {filas.map((fila) => (
-              <tr key={fila.dato}>
-                <th scope="row">{fila.titulo}</th>
+              <tr {...ROL.fila} key={fila.dato}>
+                <th {...ROL.encabezadoDeFila} scope="row">
+                  {fila.titulo}
+                </th>
                 {lados.map((lado) => (
-                  <td key={lado.titulo} className={estilos["numerica"]}>
+                  <td {...ROL.celda} key={lado.titulo} className={estilos["numerica"]}>
                     {formatearImporte(lado[fila.dato])}
                   </td>
                 ))}

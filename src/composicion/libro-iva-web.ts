@@ -17,6 +17,7 @@ import {
   COLUMNAS_FIJAS_DEL_LIBRO,
   encabezadoDelIvaPorAlicuota,
   encabezadoDelNetoPorAlicuota,
+  avisoDeOtroTributo,
   encabezadoDelTributo,
   encabezadosDelLibroIva,
   marcaDeAnulacion,
@@ -123,13 +124,20 @@ export function cargarElLibroIva(
   d: DependenciasDelLibroIvaWeb,
   contexto: ContextoOperativo,
   crudo: unknown,
-): Promise<Respuesta<HojaDePlanilla & Readonly<{ desde: string; hasta: string }>>> {
+): Promise<
+  Respuesta<HojaDePlanilla & Readonly<{ desde: string; hasta: string; aviso: string | null }>>
+> {
   return accionDeCompras(
     d.respuesta,
     crudo,
     entradaDeExportarCompras,
     (entrada) => d.consultas().libroIvaCompras(contexto, entrada),
-    (libro) => ({ ...hojaDelLibroIva(libro), desde: libro.desde, hasta: libro.hasta }),
+    (libro) => ({
+      ...hojaDelLibroIva(libro),
+      desde: libro.desde,
+      hasta: libro.hasta,
+      aviso: avisoDeOtroTributo(libro.importesEnOtroTributo),
+    }),
   );
 }
 
