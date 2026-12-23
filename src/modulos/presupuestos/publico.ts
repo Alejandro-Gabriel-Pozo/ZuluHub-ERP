@@ -20,7 +20,11 @@ export {
   type RepositoriosDePresupuestos,
 } from "./persistencia/repositorios-de-presupuestos";
 export type { PresupuestosDb } from "./persistencia/esquema";
-export type { DependenciasDePresupuestos, TxDePresupuestos } from "./casos-de-uso/contrato";
+export type {
+  DependenciasDePresupuestos,
+  LecturaDelMembrete,
+  TxDePresupuestos,
+} from "./casos-de-uso/contrato";
 export type { ErrorDePresupuestos } from "./casos-de-uso/errores";
 export {
   crearCasosDeUsoDePresupuestos,
@@ -32,3 +36,5 @@ export { DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_PRESUPUESTO
 export type { EntradaDeContenido, EntradaDeRenglon, EntradaDeSeccion } from "./dominio/contenido";
 export type { EntradaDeDatosDePlantilla } from "./dominio/plantilla";
 export type { PlantillaVigente } from "./consultas/plantilla";
+export type { DocumentoDePresupuesto } from "./dominio/documento";
+export type { PdfDePresupuesto } from "./consultas/pdf";

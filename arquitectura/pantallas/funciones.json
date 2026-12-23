@@ -1953,6 +1953,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/[id]/editar"
     },
+    "presupuestos.firmarPresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
     "presupuestos.guardarPlantillaDePresupuesto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/plantilla"
@@ -1960,6 +1964,10 @@
     "presupuestos.listarPresupuestos": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos"
+    },
+    "presupuestos.obtenerPdfDePresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
     },
     "presupuestos.reemplazarPresupuesto": {
       "estado": "CON_PANTALLA",
@@ -2809,16 +2817,12 @@
       "vence": "2027-03-10"
     },
     "reservas.precioDeLaEstadia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
-      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.cortesiasPorUsuarioYDia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T3 de Reservas (22/12/2026): el dueño pidió el reporte de noches sin cargo por usuario y día; primero el servidor, la pantalla es un tramo aparte.",
-      "tramo": "T3 pantalla: reporte de cortesías.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cortesias"
     },
     "reservas.quitarRenglones": {
       "estado": "SOLO_SERVIDOR",

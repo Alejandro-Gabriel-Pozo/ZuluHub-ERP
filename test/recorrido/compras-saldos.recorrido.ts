@@ -203,6 +203,10 @@ describe.skipIf(base === null)("recorrido de compras: los saldos de proveedores"
     await fila.click();
     await pagina.waitForURL(new RegExp(`/compras/proveedores/${proveedor}$`));
     await pagina.getByRole("heading", { name: "Facturas a pagar" }).waitFor();
+    // Lo que se debe va antes de los datos que casi no cambian.
+    const titulos = await pagina.getByRole("heading", { level: 3 }).allTextContents();
+    expect(titulos.indexOf("Facturas a pagar")).toBeGreaterThan(-1);
+    expect(titulos.indexOf("Facturas a pagar")).toBeLessThan(titulos.indexOf("Puntos de venta"));
     await pagina
       .getByText(/· vencida/)
       .first()

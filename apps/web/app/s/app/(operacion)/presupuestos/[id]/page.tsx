@@ -7,6 +7,7 @@ import {
   aceptarPresupuestoAccion,
   aceptarPresupuestoVencidoAccion,
   anularPresupuestoAccion,
+  firmarPresupuestoAccion,
   rechazarPresupuestoAccion,
 } from "../../../acciones-de-presupuestos";
 
@@ -24,6 +25,7 @@ export default async function PaginaDelPresupuesto({
       <PantallaDelPresupuesto
         ficha={ficha}
         acciones={{
+          firmar: firmarPresupuestoAccion.bind(null, ficha.id, ficha.version),
           anular: anularPresupuestoAccion.bind(null, ficha.id, ficha.version),
           aceptar: (ficha.vencido
             ? aceptarPresupuestoVencidoAccion

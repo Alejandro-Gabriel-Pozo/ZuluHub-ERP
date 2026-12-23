@@ -24,6 +24,8 @@ export type PrecioDeLaEstadia = Readonly<{
   renglones: readonly Renglon[];
   /** La suma de los renglones (texto decimal); sin renglones, el importe suelto de la estadía; `null` si no hay ninguno. */
   total: string | null;
+  /** La suma de cada noche (texto decimal) y las noches sin precio en `null`; vacío si la estadía tiene un importe suelto, que no es por noche. */
+  noches: readonly Readonly<{ noche: string; total: string | null }>[];
 }>;
 
 export type EntradaDeCortesias = Readonly<{
@@ -132,7 +134,14 @@ export function crearConsultasDePrecio(dependencias: DependenciasDeReservas) {
           if (!alcance.ok) return alcance;
           const renglones = await tx.renglonesPactados.vigentes(contexto.empresaId, estadia.id);
           const total = await tx.renglonesPactados.total(contexto.empresaId, estadia.id);
-          return ok({ renglones, total: total ?? estadia.importePactado });
+          const suelto = renglones.length === 0 && estadia.importePactado !== null;
+          return ok({
+            renglones,
+            total: total ?? estadia.importePactado,
+            noches: suelto
+              ? []
+              : await tx.renglonesPactados.totalPorNoche(contexto.empresaId, estadia),
+          });
         },
       );
     },
