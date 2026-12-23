@@ -503,6 +503,19 @@ describe("declarar el total y el «Conforme general» (paso 2)", () => {
 });
 
 describe("«Corregir medio» (paso 1)", () => {
+  it("el cobro de un ingreso muestra su rótulo con concepto y quién", async () => {
+    const base = modeloDe({});
+    await render(
+      pantalla({
+        ...base,
+        cobros: (base.cobros ?? []).map((c, i) =>
+          i === 0 ? { ...c, ingreso: "Ingreso de dinero · Venta de leña · Juan" } : c,
+        ),
+      }),
+    );
+    await expect.element(page.getByText("Ingreso de dinero · Venta de leña · Juan")).toBeVisible();
+  });
+
   it("un cobro anulado dice «Anulado» y no ofrece «Corregir medio»; el otro sí", async () => {
     const base = modeloDe({});
     await render(

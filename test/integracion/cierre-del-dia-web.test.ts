@@ -544,10 +544,12 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
       visto.conciliacion?.lineas.map(() => 0),
     );
     expect(
-      visto.cobros?.cobros.map((c) => [c.importe, c.anulado, c.correccionPosible]).sort(),
+      visto.cobros?.cobros
+        .map((c) => [c.importe, c.anulado, c.correccionPosible, c.ingreso])
+        .sort(),
     ).toEqual([
-      ["50.00", false, true],
-      ["600.00", true, false],
+      ["50.00", false, true, null],
+      ["600.00", true, false, { concepto: null, quienPago: "Persona de ejemplo" }],
     ]);
   });
 

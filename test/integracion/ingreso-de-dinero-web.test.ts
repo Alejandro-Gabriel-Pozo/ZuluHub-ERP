@@ -137,10 +137,19 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
       await filas<{ id: string }>("select id from sesion_caja where empresa_id = $1", [m.empresa])
     )[0]?.id as string;
     const lista = await d.consultas().movimientosDeSesion(ctx(m, 7), { sesionId: sesion });
-    expect(lista.ok && lista.valor.movimientos.map((x) => x.nombre).sort()).toEqual([
-      "FONDO_INICIAL",
-      "INGRESO_DE_DINERO",
+    expect(
+      lista.ok && lista.valor.movimientos.map((x) => [x.nombre, x.importe.monto, x.ingreso]).sort(),
+    ).toEqual([
+      ["FONDO_INICIAL", "1000.00", null],
+      [
+        "INGRESO_DE_DINERO",
+        "250.50",
+        { concepto: "Seña de una reserva", quienPago: "Persona de ejemplo" },
+      ],
     ]);
+    // El rótulo no cambia ningún total: lo esperado por medio es el fondo más el ingreso.
+    const resumen = await d.consultas().resumenDeSesion(ctx(m, 8), { sesionId: sesion });
+    expect(resumen.ok && resumen.valor.lineas.map((l) => l.esperado.monto)).toEqual(["1250.50"]);
   });
 
   it("CONCURRENCIA: dos envíos a la vez con la misma clave son UN ingreso", async () => {
