@@ -19,6 +19,13 @@ const VENTANAS_DE_MODIFICAR =
   "apps/web/ui/plantillas/reservas/VentanasDeModificarLaHabitacion.cliente.tsx";
 const CALENDARIO_DE_HABITACIONES =
   "apps/web/ui/plantillas/reservas/CalendarioDeHabitaciones.cliente.tsx";
+const VENTANAS_DE_TARIFAS = "apps/web/ui/plantillas/reservas/VentanasDeTarifas.cliente.tsx";
+const DOMINIO_DE_TARIFAS = "src/modulos/tarifas/dominio/tarifas.ts";
+const DE_TARIFAS = (para: string): Proposito => ({
+  para,
+  fuente: "maqueta de «Tarifas» aprobada por el dueño (DEC-RES-077)",
+});
+const PONER_TARIFAS = ["tarifas.crear", "tarifas.editar"] as const;
 const DOMINIO = "src/modulos/reservas/dominio/habitaciones.ts";
 const DOMINIO_DE_ARMADOS = "src/modulos/reservas/dominio/armados.ts";
 const DOMINIO_DE_BLOQUEOS = "src/modulos/reservas/dominio/bloqueos.ts";
@@ -191,6 +198,34 @@ export const DATOS_DE_RESERVAS = {
     propositos: [DE_BLOQUEOS("Por qué se bloquea la habitación: obligatorio, de 1 a 200 letras.")],
     consumidores: [VENTANAS_DE_BLOQUEOS],
     ponerPor: PONER_BLOQUEOS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "nombre-de-la-tarifa": {
+    ficha: "src/primitivas/texto/nombre-de-tarifa.ts",
+    propositos: [DE_TARIFAS("Nombre de la tarifa al crearla y editarla: único por sucursal.")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: PONER_TARIFAS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "redondeo-de-la-tarifa": {
+    ficha: "src/primitivas/dinero/variacion-de-tarifa.ts",
+    propositos: [DE_TARIFAS("A qué múltiplo se redondea un porcentaje de la tarifa.")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: PONER_TARIFAS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "concepto-base-de-la-tarifa": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("El producto que la tarifa cobra como base (el alojamiento).")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: ["tarifas.crear"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "como-se-cobra-el-concepto": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("Cómo se cobra el concepto: por armado, por adultos o por persona.")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: ["tarifas.crear"],
     requiere: REQUIERE_RESERVAS,
   },
   "nombre-del-armado": {
