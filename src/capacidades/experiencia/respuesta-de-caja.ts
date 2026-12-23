@@ -21,6 +21,8 @@ export const CLAVES_DE_ERRORES_DE_CAJA = {
   CAJA_FUERTE_SALDO_CAMBIO: "caja.fuerte.error.saldo_cambio",
   // C2 (DEC-VEN-112): devolver dinero de un ticket facturado exige la nota de crédito.
   CAJA_DEVOLUCION_REQUIERE_NOTA_DE_CREDITO: "caja.error.devolucion_requiere_nota_de_credito",
+  // Ingreso de dinero sin decir quién pagó: la pantalla ofrece confirmarlo. Reusa el texto aprobado «Sin identificar».
+  CAJA_INGRESO_SIN_IDENTIFICAR: "caja.salida.sin_identificar",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeCaja = keyof typeof CLAVES_DE_ERRORES_DE_CAJA;

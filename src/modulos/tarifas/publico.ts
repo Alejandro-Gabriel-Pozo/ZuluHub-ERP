@@ -16,3 +16,4 @@ export { DECLARACIONES as DECLARACIONES_DE_TARIFAS } from "./casos-de-uso/declar
 export { crearConsultasDeTarifas, type ConsultasDeTarifas } from "./consultas/consultas";
 export { DECLARACIONES_DE_CONSULTAS_DE_TARIFAS } from "./consultas/declaraciones";
 export { cotizarEnTx, type EntradaDeCotizar, type ResultadoDeCotizar } from "./consultas/consultas";
+export type { ClaveDeRenglon } from "./dominio/cotizar";

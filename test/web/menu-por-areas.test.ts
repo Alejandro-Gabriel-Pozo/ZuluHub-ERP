@@ -283,6 +283,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "caja.salida.titulo",
       ],
       [
+        "ingreso-de-dinero",
+        "ventas",
+        "caja",
+        "caja",
+        "ingresos_de_dinero.registrar",
+        "/caja/ingreso-de-dinero",
+        "caja.ingreso.titulo",
+      ],
+      [
         "caja-fuerte",
         "ventas",
         "caja",
@@ -933,6 +942,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "comprobantes-de-venta-cargados",
     "caja",
     "salida-de-dinero",
+    "ingreso-de-dinero",
     "caja-fuerte",
     "cierre-del-dia",
     "cuenta-corriente",
@@ -1021,6 +1031,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
           [
             ["pantalla", "caja", "/caja", "caja.pantalla.titulo"],
             ["pantalla", "salida-de-dinero", "/caja/salida-de-dinero", "caja.salida.titulo"],
+            ["pantalla", "ingreso-de-dinero", "/caja/ingreso-de-dinero", "caja.ingreso.titulo"],
             ["pantalla", "caja-fuerte", "/caja/caja-fuerte", "caja.fuerte.titulo"],
             ["pantalla", "cierre-del-dia", "/caja/cierre-del-dia", "cierre.titulo"],
             [
