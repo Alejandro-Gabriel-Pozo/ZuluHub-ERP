@@ -109,7 +109,7 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   contador_de_reserva_al_dia: "NO_TRADUCIDA",
   reserva_con_estadias: "RESERVA_SIN_HABITACIONES",
   categoria_con_capacidad: "NO_TRADUCIDA",
-  // Los tipos de habitación de la empresa (0231) y su asignación a los de sucursal.
+  // Los tipos de habitación de la empresa (0234) y su asignación a los de sucursal.
   tipo_de_habitacion_de_empresa_pkey: "NO_TRADUCIDA",
   tipo_empresa_id_empresa_uk: "NO_TRADUCIDA",
   tipo_empresa_empresa_fkey: "NO_TRADUCIDA",

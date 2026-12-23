@@ -30,7 +30,12 @@ export type TxDeConsultasDeCaja = TxDeLecturaDeLaJornada &
     /** Lo devuelto y lo devolvible de una cobranza (la devolución con medio): solo lectura. */
     movimientosDeDinero: Pick<
       RepositorioDeMovimientosDeDinero,
-      "devolvibleDeOrigen" | "devueltoDeOrigen" | "deDevolucionesDeOrigen" | "rubrosDeLaSesion"
+      | "devolvibleDeOrigen"
+      | "devueltoDeOrigen"
+      | "deDevolucionesDeOrigen"
+      | "rubrosDeLaSesion"
+      | "ingresosDeLaSesion"
+      | "datosDeIngresos"
     >;
     arqueos: Pick<RepositorioDeArqueos, "deLaSesion" | "ultimoEfectivoContadoDeLaCaja">;
     mediosDePago: Pick<RepositorioDeMediosDePago, "listar">;

@@ -459,6 +459,7 @@ describe("el catálogo comercial de módulos", () => {
           "presupuestos.ajustar_precio": { capacidad: null, efecto: "CREA_AMPLIA" },
           "presupuestos.registrar_respuesta": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "presupuestos.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "presupuestos.configurar_documento": { capacidad: null, efecto: "CREA_AMPLIA" },
         },
       },
     });
@@ -487,8 +488,8 @@ describe("el catálogo comercial de módulos", () => {
     // 9 de facturación (2 de H7, 6 de F5 y 1 de F7), 49 de catálogo, carta y stock (54 menos las 6 retiradas por las
     // decisiones 138 y 133 y `depositos.asignar_emisor`, que E5 retiró: el piloto no exige emisor, D156, más `costos.ver`
     // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 38 de caja, cierre y ventas (E0-T1; una más del ingreso de dinero, PR-E1, y tres de la caja fuerte), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 16 de salón y comandas (E7), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 8 de cuenta corriente (CC-1, CC-2, CC-5 y las 3 de T1b) y 13 de reservas (tipos de habitación y habitaciones, PR-1 de Reservas, y 3 de bloqueos) más 5 de tarifas, 3 del precio pactado (la de cortesía incluida) y 3 de la cuenta de la estadía.
-    // Y 4 de presupuestos (P2) y 1 del precio de sus renglones (DEC-VEN-124).
-    expect(todas).toHaveLength(30 + 9 + 46 + 42 + 55 + 16 + 5 + 9 + 10 + 46 + 5);
+    // Y 4 de presupuestos (P2) 1 del precio de sus renglones (DEC-VEN-124) y 1 de su plantilla (DEC-VEN-126).
+    expect(todas).toHaveLength(30 + 9 + 46 + 42 + 55 + 16 + 5 + 9 + 10 + 46 + 6);
     expect(new Set(todas).size).toBe(todas.length);
   });
 
@@ -763,6 +764,7 @@ const EFECTOS_DE_EMPRESA = {
     "pedidos_de_pago.configurar",
     "pedidos_de_pago.enviar",
     "presupuestos.ajustar_precio",
+    "presupuestos.configurar_documento",
     "presupuestos.preparar",
     "productos.cambiar_precio",
     "productos.crear",

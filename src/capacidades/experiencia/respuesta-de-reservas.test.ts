@@ -19,6 +19,10 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_TIPO_DE_EMPRESA_YA_EXISTE: "reservas.error.tipo_de_empresa_ya_existe",
       RESERVAS_TIPO_DE_EMPRESA_EN_LA_SUCURSAL: "reservas.error.tipo_de_empresa_en_la_sucursal",
       RESERVAS_TIPO_DE_EMPRESA_EN_USO: "reservas.error.tipo_de_empresa_en_uso",
+      RESERVAS_TARIFA_YA_EXISTE: "reservas.error.tarifa_ya_existe",
+      RESERVAS_TARIFA_CAMBIO: "reservas.error.tarifa_cambio",
+      RESERVAS_CONCEPTO_YA_ESTA: "reservas.error.concepto_ya_esta",
+      RESERVAS_CONCEPTO_BASE: "reservas.error.concepto_base",
     });
     const texto = (c: ClaveDeTexto) => CATALOGO_DE_TEXTOS[c].porDefecto;
     expect(texto("reservas.error.tipo_ya_existe")).toBe("Ya existe un tipo con ese nombre");

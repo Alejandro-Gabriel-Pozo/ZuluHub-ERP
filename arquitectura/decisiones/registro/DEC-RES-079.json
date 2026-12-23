@@ -2,9 +2,9 @@
   "id": "DEC-RES-079",
   "fecha": "2026-12-23",
   "quien": "padre",
-  "tipo": "PERMISOS",
+  "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Tipos de habitación de la EMPRESA (solo nombre), asignables por sucursal; editarlos es permiso delegable y SUPUESTO: no exige alcance TODAS (lo anularía). Baja rechazada si está en uso.",
-  "que_cambia": "0231 y permiso tipos_de_empresa.editar. SUPUESTOS: un tipo de sucursal dado de baja cuenta como uso; no hay reactivar. Revertir el alcance: sumar el chequeo.",
-  "donde": "Plan B' de Tarifas, tramo B1. Según Padre, el dueño dijo «B con catálogo de empresa parece lo más razonable y efectivo que C en si misma»; la opción de alcance la eligió Padre el 23/12/2026, que la lleva al dueño."
+  "decision": "Al copiar el precio de una noche, un concepto que la tarifa cobra 0 se copia en 0 con la tarifa y el valor de la noche de origen: no se vuelve a cotizar el destino.",
+  "que_cambia": "Copiar precio deja de rechazar noches con un concepto no incluido cargado en 0. Sin migración.",
+  "donde": "Respuesta del orquestador del 23/12/2026 (tarea «0 no incluido»); src/modulos/reservas/dominio/precio-pactado.ts"
 }

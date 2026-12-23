@@ -11,6 +11,7 @@ export type PantallasVisiblesDeReservas = Readonly<{
   habitaciones: boolean;
   armados: boolean;
   camas: boolean;
+  tarifas: boolean;
 }>;
 
 /** Qué botones de las pantallas de Reservas se ofrecen. Cambiar la capacidad cuelga de editar el tipo y cambiar de tipo, de editar la habitación (las mismas acciones que exige el caso de uso). */
@@ -46,6 +47,11 @@ export type OfertasDeReservas = Readonly<{
   crearCliente: boolean;
   /** «Reserva»: «Reprogramar» una habitación (DEC-RES-049). */
   reprogramarEstadia: boolean;
+  /** «Tarifas»: una oferta por acción. */
+  crearTarifa: boolean;
+  editarTarifa: boolean;
+  pausarTarifa: boolean;
+  reactivarTarifa: boolean;
 }>;
 
 const NINGUNA: OfertasDeReservas = {
@@ -76,6 +82,10 @@ const NINGUNA: OfertasDeReservas = {
   editarEstadia: false,
   crearCliente: false,
   reprogramarEstadia: false,
+  crearTarifa: false,
+  editarTarifa: false,
+  pausarTarifa: false,
+  reactivarTarifa: false,
 };
 
 /**
@@ -113,6 +123,10 @@ export async function ofertasDeReservas(contexto: ContextoOperativo): Promise<Of
     editarEstadia: ofertaDe("estadias.editar", permisos).permitida,
     crearCliente: ofertaDe("partes.crear", permisos).permitida,
     reprogramarEstadia: ofertaDe("estadias.reprogramar", permisos).permitida,
+    crearTarifa: ofertaDe("tarifas.crear", permisos).permitida,
+    editarTarifa: ofertaDe("tarifas.editar", permisos).permitida,
+    pausarTarifa: ofertaDe("tarifas.pausar", permisos).permitida,
+    reactivarTarifa: ofertaDe("tarifas.reactivar", permisos).permitida,
   };
 }
 
@@ -124,11 +138,13 @@ export async function pantallasVisiblesDeReservas(
   contexto: ContextoOperativo,
 ): Promise<PantallasVisiblesDeReservas> {
   const permisos = await permisosDeLaPersona(contexto);
-  if (permisos === null) return { tipos: false, habitaciones: false, armados: false, camas: false };
+  if (permisos === null)
+    return { tipos: false, habitaciones: false, armados: false, camas: false, tarifas: false };
   return {
     tipos: ofertaDe("tipos_de_habitacion.ver", permisos).permitida,
     habitaciones: ofertaDe("habitaciones.ver", permisos).permitida,
     armados: ofertaDe("armados.ver", permisos).permitida,
     camas: ofertaDe("camas.ver", permisos).permitida,
+    tarifas: ofertaDe("tarifas.ver", permisos).permitida,
   };
 }

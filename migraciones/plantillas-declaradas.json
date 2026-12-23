@@ -174,6 +174,7 @@
     "permisos.ver_propios": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "presupuestos.ajustar_precio": ["ADMINISTRADOR", "GERENTE"],
     "presupuestos.anular": ["ADMINISTRADOR", "GERENTE"],
+    "presupuestos.configurar_documento": ["GERENTE"],
     "presupuestos.preparar": ["ADMINISTRADOR", "GERENTE"],
     "presupuestos.registrar_respuesta": ["ADMINISTRADOR", "GERENTE"],
     "presupuestos.ver": ["ADMINISTRADOR", "GERENTE"],

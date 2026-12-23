@@ -358,6 +358,11 @@
       },
       {
         "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cierre/modelo-del-cierre.ts",
+        "nombre": "armarElModeloDelCierre"
+      },
+      {
+        "como": "FUNCION",
         "archivo": "apps/web/app/s/app/(operacion)/caja/ingreso-de-dinero/page.tsx",
         "nombre": "PaginaDeIngresoDeDinero"
       }
@@ -606,6 +611,11 @@
   "caja.movimiento.devolucion": {
     "porDefecto": "Devolución",
     "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/ListaDeIngresos.cliente.tsx",
+        "nombre": "ListaDeIngresos"
+      },
       {
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",

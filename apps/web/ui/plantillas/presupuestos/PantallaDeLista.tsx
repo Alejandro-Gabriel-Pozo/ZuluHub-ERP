@@ -11,7 +11,11 @@ import {
   type EstadoEnPantalla,
 } from "./modelo-de-presupuestos";
 import estilos from "./Presupuestos.module.css";
-import { rutaDelPresupuesto, RUTA_DE_PRESUPUESTO_NUEVO } from "./rutas-de-presupuestos";
+import {
+  rutaDelPresupuesto,
+  RUTA_DE_LA_PLANTILLA,
+  RUTA_DE_PRESUPUESTO_NUEVO,
+} from "./rutas-de-presupuestos";
 
 export type FilaDePresupuesto = Readonly<{
   id: string;
@@ -33,6 +37,9 @@ export function PantallaDeLista({
     <div className={estilos["raiz"]}>
       <EnlaceDeAccion href={RUTA_DE_PRESUPUESTO_NUEVO}>
         {t("presupuestos.lista.nuevo")}
+      </EnlaceDeAccion>
+      <EnlaceDeAccion href={RUTA_DE_LA_PLANTILLA} variante="secundaria">
+        {t("presupuestos.plantilla.titulo")}
       </EnlaceDeAccion>
       <FiltroDeEstado estado={estado} />
       {filas.length === 0 ? <Texto>{t("presupuestos.lista.sin_resultados")}</Texto> : null}

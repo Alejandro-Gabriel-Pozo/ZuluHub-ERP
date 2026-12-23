@@ -10,7 +10,7 @@ import { traducirErrores } from "./traducir";
 
 /**
  * La lista de tipos de habitación de la EMPRESA (plan B' de Tarifas, B1): solo nombres, con el guard `tipos_de_empresa.editar` (delegable). No exige alcance sobre todas las sucursales
- * (SUPUESTO (DEC-RES-079): el plan original lo pedía y se retira porque anula la delegación; revertir es sumar el chequeo de alcance): no mueve plata y la baja se rechaza si está en uso.
+ * (SUPUESTO (DEC-RES-081): el plan original lo pedía y se retira porque anula la delegación; revertir es sumar el chequeo de alcance): no mueve plata y la baja se rechaza si está en uso.
  * El nombre se valida con la misma regla que el del tipo de una sucursal.
  */
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;

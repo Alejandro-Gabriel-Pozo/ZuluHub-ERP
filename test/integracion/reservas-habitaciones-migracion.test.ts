@@ -607,16 +607,16 @@ describe.skipIf(base === null)(
             "utf8",
           );
           const tarifas = await readFile(join(CARPETA_DE_MIGRACIONES, "0191_tarifas.sql"), "utf8");
-          // Los tipos de la empresa (0231) agregan una columna a los tipos de habitación: se revierten antes de todo.
+          // Los tipos de la empresa (0234) agregan una columna a los tipos de habitación: se revierten antes de todo.
           const reversionDeTiposDeEmpresa = await readFile(
             join(
               CARPETA_DE_MIGRACIONES,
-              "reversiones/0231_revertir_tipos_de_habitacion_de_empresa.sql",
+              "reversiones/0234_revertir_tipos_de_habitacion_de_empresa.sql",
             ),
             "utf8",
           );
           const tiposDeEmpresa = await readFile(
-            join(CARPETA_DE_MIGRACIONES, "0231_tipos_de_habitacion_de_empresa.sql"),
+            join(CARPETA_DE_MIGRACIONES, "0234_tipos_de_habitacion_de_empresa.sql"),
             "utf8",
           );
           await c.query(reversionDeTiposDeEmpresa);

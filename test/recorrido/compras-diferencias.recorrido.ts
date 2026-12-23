@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
-import { comprobanteDeBase, proveedorDeBase } from "../integracion/compras-apoyo";
+import { comprobanteDeBase, proveedorDeBase, recepcionDeBase } from "../integracion/compras-apoyo";
+import { productoDeBase } from "../integracion/catalogo-apoyo";
 import { abrirAreaDelMenu } from "./apoyo/menu";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
@@ -18,6 +19,7 @@ describe.skipIf(base === null)("recorrido de «Diferencias de compra»", () => {
   let contexto: BrowserContext;
   let pagina: Page;
   let vigilante: Vigilante;
+  let recepcion: string;
 
   const contar = async (sql: string) =>
     Number((await mundo.mundo.dueno.query<{ n: string }>(sql, [mundo.empresa])).rows[0]?.n);
@@ -25,7 +27,7 @@ describe.skipIf(base === null)("recorrido de «Diferencias de compra»", () => {
   beforeAll(async () => {
     if (base === null) return;
     mundo = await armarMundoDelRecorrido(base, {
-      modulosAdicionales: ["catalogo", "clientes", "compras", "stock"],
+      modulosAdicionales: ["catalogo", "clientes", "compras", "stock", "caja"],
       perillas: {
         recepcion_separada: { tipo: "INTERRUPTOR", encendida: true },
         conciliacion_de_tres_vias: { tipo: "INTERRUPTOR", encendida: true },
@@ -58,6 +60,25 @@ describe.skipIf(base === null)("recorrido de «Diferencias de compra»", () => {
       `insert into diferencia_de_compra (id, empresa_id, conciliacion_id, tipo, comprobante_id, cantidad_de_diferencia, importe_de_diferencia, dentro_de_tolerancia, base_de_comparacion, estado, resolucion, motivo, pedida_por, pedida_en)
        values ($1, $2, $3, 'FACTURADO_DISTINTO_DE_LO_RECIBIDO', $4, 4, 5, false, 'NETO', 'ESPERANDO_DOCUMENTO', 'NOTA_DE_CREDITO', 'Se pide', $5, now())`,
       [randomUUID(), mundo.empresa, randomUUID(), factura, persona],
+    );
+    await c.query("commit");
+    // La compra de esa factura, para poder llegar a «Declarar pago».
+    const sucursal = (
+      await c.query<{ id: string }>("select id from sucursal where empresa_id = $1 limit 1", [
+        mundo.empresa,
+      ])
+    ).rows[0]?.id as string;
+    const producto = await productoDeBase(c, mundo.empresa, {
+      nombre: "Harina",
+      clase: "MATERIA_PRIMA",
+    });
+    recepcion = await recepcionDeBase(c, { ...m, sucursal }, proveedor, producto);
+    await c.query("begin");
+    await c.query("set local session_replication_role = replica");
+    await c.query(
+      `insert into linea_de_comprobante (empresa_id, comprobante_id, numero, descripcion, unidad, cantidad_facturada, precio_neto, alicuota, neto_de_linea, iva_de_linea,
+       recepcion_id, linea_de_recepcion) values ($1, $2, 2, 'Harina', 'kg', 10, 100, '21', 1000, 210, $3, 1)`,
+      [mundo.empresa, factura, recepcion],
     );
     await c.query("commit");
     await comprobanteDeBase(c, m, proveedor, { tipo: "NOTA_CREDITO_A", neto: 1000 });
@@ -98,6 +119,17 @@ describe.skipIf(base === null)("recorrido de «Diferencias de compra»", () => {
         "select count(*) as n from auditoria_empresa where empresa_id = $1 and accion = 'DIFERENCIA_DE_COMPRA_RESUELTA'",
       ),
     ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("«Declarar pago» de la factura con una diferencia esperando documento avisa y deja el botón en su lugar", async () => {
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    await pagina.goto(`${mundo.url}/compras/${recepcion}/pago`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText("La factura tiene diferencias sin resolver.").waitFor();
+    expect(await pagina.getByRole("button", { name: "Declarar pago" }).count()).toBe(1);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });
 

@@ -477,6 +477,86 @@ describe.skipIf(base === null)("módulo saldos_de_partes contra la base real", (
   });
 
   // ---------------------------------------------------------------------------------------------
+  describe("el reparto guardado por sucursal (DEC-COM-218)", () => {
+    const guardado = async (asientoId: string) =>
+      (
+        await dueno.query<{ sucursal: string | null; importe: string }>(
+          "select sucursal_id::text as sucursal, importe::text as importe from distribucion_de_asiento where asiento_id = $1 order by sucursal_id nulls last",
+          [asientoId],
+        )
+      ).rows;
+
+    /** Tres cargos de 0,01, uno por sucursal: lo pendiente con el que se reparten 0,02. */
+    const conTresPendientes = async (): Promise<string> => {
+      const parte = await crearParte();
+      for (const sucursal of [m.sucursal, norte, sur]) {
+        await registrar(cargo(parte, "0.01", { distribucion: todoAUno(imp("0.01"), sucursal) }));
+      }
+      return parte;
+    };
+
+    const anular = async (asientoId: string) =>
+      exito(
+        await correr((tx) =>
+          anularAsientoEnTx(tx, contextoDe(m), {
+            asientoId,
+            detalle: "Pago mal cargado",
+            clave: randomUUID(),
+          }),
+        ),
+      ).asientoId;
+
+    it("lo guardado con la regla anterior no se recalcula: el reintento no lo toca y la anulación espeja esos mismos centavos", async () => {
+      const parte = await conTresPendientes();
+      // Lo que daba la regla anterior (todo el sobrante a la primera): 0,02 a una sola sucursal.
+      const e = pago(parte, "0.02");
+      const id = await registrar(e);
+      const antes = await guardado(id);
+      expect(antes).toEqual([{ sucursal: m.sucursal, importe: "-0.02" }]);
+      expect(exito(await correr((tx) => registrarAsientoEnTx(tx, contextoDe(m), e)))).toEqual({
+        asientoId: id,
+        yaExistia: true,
+      });
+      expect(await guardado(id)).toEqual(antes);
+      const espejo = await anular(id);
+      expect(await guardado(espejo)).toEqual([{ sucursal: m.sucursal, importe: "0.02" }]);
+      expect(await guardado(id)).toEqual(antes);
+    });
+
+    it("la misma entrada da siempre el mismo reparto, el reintento no escribe de nuevo y la anulación espeja los mismos centavos", async () => {
+      const parte = await conTresPendientes();
+      const calcular = () =>
+        leer(async (tx) => {
+          const pendientes = (
+            await tx.saldos.saldoPorCentroDeCosto(contextoDe(m).empresaId, parte, "A_PAGAR")
+          ).map((r) => ({ centroDeCosto: r.centroDeCosto, pendiente: r.importe }));
+          return exito(
+            distribuirPorCentroDeCosto({
+              importe: imp("0.02"),
+              imputaciones: [],
+              pendientePorCentro: pendientes,
+            }),
+          );
+        });
+      const reparto = await calcular();
+      expect(await calcular()).toEqual(reparto);
+      // Ninguna sucursal recibe más que su 0,01 pendiente.
+      expect(reparto.map((r) => importeATexto(r.importe))).toEqual(["0.01", "0.01"]);
+      const e = pago(parte, "0.02", { distribucion: conSigno(reparto, "-") });
+      const id = await registrar(e);
+      const escrito = await guardado(id);
+      expect(
+        exito(await correr((tx) => registrarAsientoEnTx(tx, contextoDe(m), e))).yaExistia,
+      ).toBe(true);
+      expect(await guardado(id)).toEqual(escrito);
+      const espejo = await anular(id);
+      expect(await guardado(espejo)).toEqual(
+        escrito.map((f) => ({ sucursal: f.sucursal, importe: f.importe.replace("-", "") })),
+      );
+    });
+  });
+
+  // ---------------------------------------------------------------------------------------------
   describe("imputar y deshacer", () => {
     it("reparte entre varios cargos escribiendo SIEMPRE en orden ascendente de `saldado`, aunque lleguen al revés, y deja su constancia", async () => {
       const parte = await crearParte();

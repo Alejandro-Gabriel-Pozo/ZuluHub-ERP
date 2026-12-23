@@ -1,8 +1,8 @@
--- 0231_tipos_de_habitacion_de_empresa: la lista de TIPOS DE HABITACIÓN de la EMPRESA (solo el nombre) y a cuál de ellos corresponde cada tipo de una sucursal (plan B' de Tarifas, tramo B1;
+-- 0234_tipos_de_habitacion_de_empresa: la lista de TIPOS DE HABITACIÓN de la EMPRESA (solo el nombre) y a cuál de ellos corresponde cada tipo de una sucursal (plan B' de Tarifas, tramo B1;
 -- dueño: «B con catálogo de empresa parece lo más razonable y efectivo que C en si misma»). Es el paso previo a la tarifa compartida (B2): sus precios se aplican por esta asignación y no por el nombre.
 -- Es ADITIVA: una tabla nueva, una columna NULA en `categoria_de_recurso` y dos disparadores; ningún dato existente cambia y ninguna clave de 0168 ni de 0191 se toca.
 --
---  * Su reversión es un script aparte: `migraciones/reversiones/0231_revertir_tipos_de_habitacion_de_empresa.sql`. FRENA si hay algún tipo de empresa o alguna asignación.
+--  * Su reversión es un script aparte: `migraciones/reversiones/0234_revertir_tipos_de_habitacion_de_empresa.sql`. FRENA si hay algún tipo de empresa o alguna asignación.
 --  * Ninguna función SECURITY DEFINER; toda función fija `search_path` y califica sus tablas con `public.`.
 --  * Nadie recibe DELETE ni TRUNCATE; un tipo de empresa se da de baja (`activo`), no se borra. RLS activa y FORZADA; una política por comando.
 --  * La capacidad y el encuadre siguen en el tipo de la sucursal: acá solo hay un nombre.
@@ -19,7 +19,7 @@ BEGIN
     RAISE EXCEPTION 'los tipos de habitación de la empresa requieren 0168 aplicada antes' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.tipo_de_habitacion_de_empresa') IS NOT NULL THEN
-    RAISE EXCEPTION 'los tipos de habitación de la empresa nacen en 0231: la tabla ya existe (alguien la creó a mano); hay que revisarla antes de migrar' USING ERRCODE = '55000';
+    RAISE EXCEPTION 'los tipos de habitación de la empresa nacen en 0234: la tabla ya existe (alguien la creó a mano); hay que revisarla antes de migrar' USING ERRCODE = '55000';
   END IF;
 END
 $$;

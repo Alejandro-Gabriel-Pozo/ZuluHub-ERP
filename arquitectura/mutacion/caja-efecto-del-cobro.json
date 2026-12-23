@@ -1,0 +1,7 @@
+{
+  "grupo": "caja (efecto del cobro)",
+  "archivos": "src/modulos/caja/efecto-del-cobro.ts",
+  "minutos": 2,
+  "pruebas": "src/modulos/caja/efecto-del-cobro.test.ts",
+  "nivel": "DINERO_EXACTO"
+}

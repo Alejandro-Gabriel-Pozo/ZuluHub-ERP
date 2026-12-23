@@ -1,6 +1,7 @@
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import {
   cargarLaCajaDeLaSucursal,
+  cargarLosIngresosDeLaCaja,
   cargarLosMediosParaElIngreso,
 } from "../../../../../../servidor/sesion-de-caja";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
@@ -8,6 +9,7 @@ import { ESTADOS_DE_CAJA } from "../../../../../../ui/plantillas/caja/modelo-de-
 import { PantallaDeIngresoDeDinero } from "../../../../../../ui/plantillas/caja/PantallaDeIngresoDeDinero";
 import {
   anularIngresoDeDineroAccion,
+  devolverIngresoDeDineroAccion,
   registrarIngresoDeDineroAccion,
 } from "../../../acciones-de-sesion-de-caja";
 
@@ -19,9 +21,21 @@ export default async function PaginaDeIngresoDeDinero() {
     if (!lectura.ok) return <ErrorDelDetalle error={lectura.error} />;
     const medios = await cargarLosMediosParaElIngreso(contexto);
     if (!medios.ok) return <ErrorDelDetalle error={medios.error} />;
-    const cajas = lectura.dato.cajas
-      .filter((caja) => caja.estado === ESTADOS_DE_CAJA.abierta && caja.sesion !== null)
-      .map((caja) => ({ cajaId: caja.cajaId, nombre: caja.nombre }));
+    const abiertas = lectura.dato.cajas.flatMap((caja) =>
+      caja.estado === ESTADOS_DE_CAJA.abierta && caja.sesion !== null
+        ? [{ cajaId: caja.cajaId, nombre: caja.nombre, sesionId: caja.sesion.sesionId }]
+        : [],
+    );
+    const ingresos = await cargarLosIngresosDeLaCaja(
+      contexto,
+      abiertas.map((caja) => caja.sesionId),
+    );
+    if (!ingresos.ok) return <ErrorDelDetalle error={ingresos.error} />;
+    const cajas = abiertas.map((caja) => ({
+      cajaId: caja.cajaId,
+      nombre: caja.nombre,
+      ingresos: ingresos.dato[caja.sesionId] ?? [],
+    }));
     return (
       <PantallaDeIngresoDeDinero
         cajas={cajas}
@@ -29,6 +43,7 @@ export default async function PaginaDeIngresoDeDinero() {
         acciones={{
           registrar: registrarIngresoDeDineroAccion,
           anular: anularIngresoDeDineroAccion,
+          devolver: devolverIngresoDeDineroAccion,
         }}
       />
     );

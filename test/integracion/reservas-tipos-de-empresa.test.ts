@@ -22,7 +22,7 @@ import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { nombreUnico } from "./unicos";
 
 /**
- * La lista de tipos de habitación de la EMPRESA y su asignación a los tipos de sucursal (0231, plan B' de Tarifas, B1) con una base real y los roles reales: permisos (incluido el delegado),
+ * La lista de tipos de habitación de la EMPRESA y su asignación a los tipos de sucursal (0234, plan B' de Tarifas, B1) con una base real y los roles reales: permisos (incluido el delegado),
  * repetición, versión, auditoría, aislamiento entre empresas y concurrencia con DOS conexiones.
  * Previene: dos tipos de la empresa con el mismo nombre por un doble clic, dos tipos de una sucursal en el mismo tipo de empresa, uno dado de baja que sigue asignado y datos de otra empresa.
  */
@@ -308,14 +308,14 @@ describe.skipIf(base === null)("reservas: tipos de habitación de la empresa", (
     ).toMatchObject({ ok: true });
   });
 
-  it("revertir 0231 frena con datos y sin datos quita todo y se puede volver a aplicar", async () => {
+  it("revertir 0234 frena con datos y sin datos quita todo y se puede volver a aplicar", async () => {
     const aparte = await crearBaseAparte(base!);
     const cliente = new pg.Client({ connectionString: aparte.base.dueno });
     await cliente.connect();
     try {
       const leer = (ruta: string) => readFile(join(CARPETA_DE_MIGRACIONES, ruta), "utf8");
-      const reversion = await leer("reversiones/0231_revertir_tipos_de_habitacion_de_empresa.sql");
-      const migracion = await leer("0231_tipos_de_habitacion_de_empresa.sql");
+      const reversion = await leer("reversiones/0234_revertir_tipos_de_habitacion_de_empresa.sql");
+      const migracion = await leer("0234_tipos_de_habitacion_de_empresa.sql");
       const tabla = async () =>
         (
           await cliente.query<{ t: string | null }>(
@@ -328,7 +328,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación de la empresa", (
       expect(
         (
           await cliente.query("select 1 from migracion where nombre = $1", [
-            "0231_tipos_de_habitacion_de_empresa.sql",
+            "0234_tipos_de_habitacion_de_empresa.sql",
           ])
         ).rowCount,
       ).toBe(0);
@@ -341,7 +341,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación de la empresa", (
     // Con un tipo de empresa cargado (la base de estas pruebas): frena y no cambia nada.
     await crearDeEmpresa();
     const sql = await readFile(
-      join(CARPETA_DE_MIGRACIONES, "reversiones/0231_revertir_tipos_de_habitacion_de_empresa.sql"),
+      join(CARPETA_DE_MIGRACIONES, "reversiones/0234_revertir_tipos_de_habitacion_de_empresa.sql"),
       "utf8",
     );
     await expect(dueno.query(sql)).rejects.toMatchObject({ code: "55000" });

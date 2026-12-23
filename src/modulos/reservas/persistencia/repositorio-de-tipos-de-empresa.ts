@@ -17,7 +17,7 @@ export type AltaDeTipoDeEmpresa = Readonly<{
 }>;
 
 /**
- * La lista de tipos de habitación de la EMPRESA (0231): solo el nombre; la capacidad sigue en el tipo de la sucursal. El alta es `INSERT ... ON CONFLICT DO NOTHING` (el id que manda la pantalla
+ * La lista de tipos de habitación de la EMPRESA (0234): solo el nombre; la capacidad sigue en el tipo de la sucursal. El alta es `INSERT ... ON CONFLICT DO NOTHING` (el id que manda la pantalla
  * y el nombre entre los activos). Renombrar y dar de baja escriben con la versión esperada. La base impide dar de baja uno en uso y asignar uno dado de baja (bloqueando esta fila).
  */
 export interface RepositorioDeTiposDeEmpresa {

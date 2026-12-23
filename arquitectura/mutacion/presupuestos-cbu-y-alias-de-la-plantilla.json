@@ -1,0 +1,7 @@
+{
+  "grupo": "presupuestos (CBU y alias de la plantilla)",
+  "archivos": "src/primitivas/banco/cbu.ts",
+  "minutos": 3,
+  "pruebas": "src/primitivas/banco/cbu.test.ts",
+  "nivel": "CRITICO"
+}

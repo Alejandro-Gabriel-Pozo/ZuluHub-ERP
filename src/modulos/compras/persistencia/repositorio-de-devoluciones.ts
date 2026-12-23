@@ -218,11 +218,12 @@ export function crearRepositorioDeDevoluciones(db: Kysely<ComprasDb>): Repositor
     },
     async bloquear(empresa, id) {
       if (!esUuid(id)) return null;
-      // Se bloquea solo la devolución (`FOR UPDATE OF d`): la lista del sistema es global y no se toca.
+      // Se bloquea solo la devolución (la lista del sistema es global y no se toca), sin bloquear su clave: cargar a la vez una nota que la cubre toma `FOR KEY SHARE` por la clave foránea, y con `FOR UPDATE`
+      // las dos transacciones se esperaban entre sí (la una el candado de la nota, la otra la fila).
       const fila = await seleccion()
         .where("d.empresa_id", "=", empresa)
         .where("d.id", "=", id)
-        .forUpdate("d")
+        .forNoKeyUpdate("d")
         .executeTakeFirst();
       return fila === undefined ? null : aDevolucion(fila);
     },

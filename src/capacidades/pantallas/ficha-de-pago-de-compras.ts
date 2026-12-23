@@ -1,5 +1,6 @@
 import type { ClaveAccion } from "../modulos/catalogo";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
+import { textoDelAvisoDeDiferencias } from "./fuente-del-aviso-de-diferencias";
 
 /**
  * LA FICHA DE «DECLARAR PAGO» Y ANULAR EL PAGO DE UNA FACTURA (DDD:174: toda pantalla nueva nace con ficha; Compras PR 8). Suma a la ficha de la compra (`ficha-de-compras.ts`, `ficha-de-correccion-de-compras.ts`) el pago de la
@@ -118,6 +119,7 @@ export const FICHA_DE_PAGO_DE_COMPRAS = {
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
+    ...textoDelAvisoDeDiferencias(`${USO}textos-de-compras.ts`),
     "compras.pago.declarar": {
       usos: [
         `${USO}textos-de-compras.ts`,

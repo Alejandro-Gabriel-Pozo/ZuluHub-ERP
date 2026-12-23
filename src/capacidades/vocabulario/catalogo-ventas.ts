@@ -174,7 +174,19 @@ export const TEXTOS_DE_VENTAS = {
   // los dos esperan la aceptación del orquestador por delegación (filas 173 y 174). El motivo, «Cancelar», «Anular», «Anulado» y el genérico reusan las claves aprobadas.
   "ventas.ticket.devolver": {
     porDefecto: "Devolver",
-    usos: [USO_DE_TEXTOS_DE_TICKETS_DEL_DIA],
+    usos: [
+      USO_DE_TEXTOS_DE_TICKETS_DEL_DIA,
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/ListaDeIngresos.cliente.tsx",
+        nombre: "ListaDeIngresos",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/HojaDeDevolverElIngreso.cliente.tsx",
+        nombre: "HojaDeDevolverElIngreso",
+      },
+    ],
     fuente: FUENTE_DE_DEVOLVER_EN_LA_FICHA,
   },
   "ventas.ticket.devoluciones": {

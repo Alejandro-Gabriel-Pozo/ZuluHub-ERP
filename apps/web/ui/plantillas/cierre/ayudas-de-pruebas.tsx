@@ -154,6 +154,7 @@ export const DIA: CierreParaLaPantalla = {
         registradoPor: "lucia@ejemplo.com",
         correccionPosible: true,
         anulado: false,
+        ingreso: null,
         ultimaCorreccion: null,
       },
       {
@@ -167,6 +168,7 @@ export const DIA: CierreParaLaPantalla = {
         registradoPor: "tomas@ejemplo.com",
         correccionPosible: true,
         anulado: false,
+        ingreso: null,
         ultimaCorreccion: null,
       },
     ],

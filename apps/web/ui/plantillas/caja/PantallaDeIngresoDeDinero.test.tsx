@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respuesta";
 import { page, userEvent } from "vitest/browser";
@@ -10,6 +10,13 @@ import { PantallaDeIngresoDeDinero } from "./PantallaDeIngresoDeDinero";
  * «Ingreso de dinero» en Chromium: sin caja abierta el aviso; el pedido lleva su clave y SIN empresa ni sucursal; el doble toque es un ingreso; sin respuesta reintenta con la MISMA clave; sin quién
  * pagó muestra «Sin identificar» con «Confirmar» y «Cancelar»; registrado ofrece «Anular» con su motivo y queda «Anulado». Las acciones van simuladas.
  */
+const router = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
+beforeEach(() => {
+  router.refresh.mockReset();
+});
+
 const MEDIOS = [
   { medioDePagoId: "m-ef", tipo: "EFECTIVO", nombre: null, cuentas: [] },
   {
@@ -19,7 +26,17 @@ const MEDIOS = [
     cuentas: [{ cuentaDeCobroId: "cu-1", nombre: "Banco" }],
   },
 ];
-const CAJA = { cajaId: "caja-1", nombre: "Caja 1" };
+const CAJA = { cajaId: "caja-1", nombre: "Caja 1", ingresos: [] };
+const listado = (cambios: Record<string, unknown> = {}) => ({
+  id: "ing-9",
+  importe: { monto: "800.00" },
+  concepto: "Adelanto",
+  quienPago: "Otra persona",
+  anulado: false,
+  devuelto: { monto: "0.00" },
+  medios: [{ medioTipo: "TRANSFERENCIA", medioNombre: null, cuentaNombre: "Banco" }],
+  ...cambios,
+});
 const HECHO = {
   ok: true,
   dato: { movimientoDeDineroId: "ing-1", yaExistia: false, sinIdentificar: false },
@@ -31,11 +48,15 @@ function armar() {
   const anular = vi.fn<(pedido: unknown) => Promise<unknown>>(() =>
     Promise.resolve({ ok: true, dato: { yaExistia: false } }),
   );
+  const devolver = vi.fn<(pedido: unknown) => Promise<unknown>>(() =>
+    Promise.resolve({ ok: true, dato: { yaExistia: false } }),
+  );
   const acciones = {
+    devolver: devolver as unknown as (p: unknown) => Promise<never>,
     registrar: registrar as unknown as (p: unknown) => Promise<never>,
     anular: anular as unknown as (p: unknown) => Promise<never>,
   };
-  return { registrar, anular, acciones };
+  return { registrar, anular, devolver, acciones };
 }
 
 const pantalla = (acciones: ReturnType<typeof armar>["acciones"], cajas = [CAJA]) => (
@@ -49,6 +70,8 @@ async function cargar(quien = "Persona de ejemplo") {
   await userEvent.fill(page.getByLabelText("Por qué se cobró"), "Seña");
   if (quien !== "") await userEvent.fill(page.getByLabelText("Quién pagó"), quien);
 }
+/** La hoja se abre dentro de la lista: sus campos se buscan ahí (el formulario de arriba tiene los mismos nombres). */
+const enLaLista = () => page.getByRole("list", { name: "Ingreso de dinero" });
 const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
 
 describe("pantalla «Ingreso de dinero»", () => {
@@ -190,5 +213,154 @@ describe("pantalla «Ingreso de dinero»", () => {
     });
     tocar(boton("Registrar ingreso"));
     await expect.element(page.getByLabelText("Importe")).toHaveValue("");
+  });
+
+  it("los ingresos de la sesión se listan con medio, concepto y quién; el anulado se marca y no se anula de nuevo; sin nombre dice «Sin identificar»; es accesible", async () => {
+    await render(
+      pantalla(armar().acciones, [
+        {
+          ...CAJA,
+          ingresos: [
+            listado(),
+            listado({ id: "ing-8", importe: { monto: "90.00" }, quienPago: null, anulado: true }),
+          ],
+        },
+      ] as never),
+    );
+    const lista = page.getByRole("list", { name: "Ingreso de dinero" });
+    await expect.element(lista).toBeVisible();
+    await expect.element(page.getByText("Adelanto · Otra persona")).toBeVisible();
+    await expect.element(page.getByText("Transferencia · Banco").first()).toBeVisible();
+    await expect.element(page.getByText("$ 800,00")).toBeVisible();
+    await expect.element(page.getByText("Sin identificar")).toBeVisible();
+    await expect.element(page.getByText("Anulado", { exact: true })).toBeVisible();
+    expect(boton("Anular").elements()).toHaveLength(1);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("desde la lista: «Anular» pide motivo, un doble toque es una anulación de ESE ingreso y vuelve a leer la pantalla", async () => {
+    const a = armar();
+    await render(pantalla(a.acciones, [{ ...CAJA, ingresos: [listado()] }] as never));
+    tocar(boton("Anular"));
+    await userEvent.fill(page.getByLabelText("Motivo"), "Era de otro día");
+    let liberar: () => void = () => undefined;
+    a.anular.mockImplementationOnce(
+      () =>
+        new Promise((resolver) => {
+          liberar = () => {
+            resolver({ ok: true, dato: { yaExistia: false } });
+          };
+        }),
+    );
+    const anular = boton("Anular");
+    tocar(anular);
+    tocar(anular);
+    await vi.waitFor(() => {
+      expect(a.anular).toHaveBeenCalledTimes(1);
+    });
+    expect(a.anular.mock.calls[0]?.[0]).toMatchObject({
+      movimientoDeDineroId: "ing-9",
+      motivo: "Era de otro día",
+    });
+    liberar();
+    await vi.waitFor(() => {
+      expect(router.refresh).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("«Devolver»: pide medio, importe y motivo; el doble toque es una sola devolución de ESE ingreso desde ESA caja, con clave y sin empresa; vuelve a leer; es accesible", async () => {
+    const a = armar();
+    await render(pantalla(a.acciones, [{ ...CAJA, ingresos: [listado()] }] as never));
+    tocar(boton("Devolver"));
+    await expect.element(boton("Devolver")).toBeDisabled();
+    await userEvent.selectOptions(enLaLista().getByLabelText("Medio"), "m-tr");
+    await userEvent.selectOptions(enLaLista().getByLabelText("Cuenta de cobro"), "cu-1");
+    await userEvent.fill(enLaLista().getByLabelText("Importe"), "300");
+    await expect.element(boton("Devolver")).toBeDisabled();
+    await userEvent.fill(enLaLista().getByLabelText("Motivo"), "Canceló la visita");
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    let liberar: () => void = () => undefined;
+    a.devolver.mockImplementationOnce(
+      () =>
+        new Promise((resolver) => {
+          liberar = () => {
+            resolver({ ok: true, dato: { yaExistia: false } });
+          };
+        }),
+    );
+    const devolver = boton("Devolver");
+    tocar(devolver);
+    tocar(devolver);
+    await vi.waitFor(() => {
+      expect(a.devolver).toHaveBeenCalledTimes(1);
+    });
+    const pedido = a.devolver.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(Object.keys(pedido).sort()).toEqual([
+      "cajaId",
+      "claveDeIdempotencia",
+      "cuentaDeCobroId",
+      "importe",
+      "ingresoId",
+      "medioDePagoId",
+      "motivo",
+    ]);
+    expect(pedido).toMatchObject({
+      cajaId: "caja-1",
+      ingresoId: "ing-9",
+      medioDePagoId: "m-tr",
+      cuentaDeCobroId: "cu-1",
+      importe: "300.00",
+      motivo: "Canceló la visita",
+    });
+    liberar();
+    await vi.waitFor(() => {
+      expect(router.refresh).toHaveBeenCalledTimes(1);
+    });
+    await expect.element(enLaLista().getByLabelText("Motivo")).not.toBeInTheDocument();
+    expect(a.anular).not.toHaveBeenCalled();
+  });
+
+  it("lo devuelto se muestra con «Devolución» y su importe; sin nada devuelto no aparece; el anulado no ofrece «Devolver»", async () => {
+    await render(
+      pantalla(armar().acciones, [
+        {
+          ...CAJA,
+          ingresos: [
+            listado({ devuelto: { monto: "300.00" } }),
+            listado({ id: "ing-8", anulado: true }),
+          ],
+        },
+      ] as never),
+    );
+    await expect.element(page.getByText("Devolución")).toBeVisible();
+    await expect.element(page.getByText("$ 300,00")).toBeVisible();
+    expect(page.getByText("Devolución").elements()).toHaveLength(1);
+    expect(boton("Devolver").elements()).toHaveLength(1);
+  });
+
+  it("si el servidor rechaza la devolución, la hoja queda abierta con el aviso y no se vuelve a leer", async () => {
+    const a = armar();
+    a.devolver.mockImplementationOnce(() => Promise.resolve(GENERICO));
+    await render(pantalla(a.acciones, [{ ...CAJA, ingresos: [listado()] }] as never));
+    tocar(boton("Devolver"));
+    await userEvent.selectOptions(enLaLista().getByLabelText("Medio"), "m-ef");
+    await userEvent.fill(enLaLista().getByLabelText("Importe"), "900");
+    await userEvent.fill(enLaLista().getByLabelText("Motivo"), "Todo");
+    tocar(boton("Devolver"));
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+    await expect.element(enLaLista().getByLabelText("Motivo")).toHaveValue("Todo");
+    expect(router.refresh).not.toHaveBeenCalled();
+  });
+
+  it("el ingreso que está en el resultado de arriba no se repite en la lista", async () => {
+    await render(
+      pantalla(armar().acciones, [{ ...CAJA, ingresos: [listado({ id: "ing-1" })] }] as never),
+    );
+    await expect.element(page.getByRole("list", { name: "Ingreso de dinero" })).toBeVisible();
+    await cargar();
+    tocar(boton("Registrar ingreso"));
+    await expect.element(page.getByText("Ingreso registrado")).toBeVisible();
+    expect(page.getByRole("list", { name: "Ingreso de dinero" }).elements()).toHaveLength(0);
+    expect(router.refresh).toHaveBeenCalledTimes(1);
   });
 });

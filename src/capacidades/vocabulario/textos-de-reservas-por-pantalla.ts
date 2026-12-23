@@ -1,6 +1,7 @@
 import { TEXTOS_DE_TIPOS_DE_EMPRESA } from "./textos-de-tipos-de-empresa";
 import { TEXTOS_DE_CARGAR_RESERVA } from "./textos-de-cargar-reserva";
 import { TEXTOS_DE_LA_RESERVA } from "./textos-de-la-reserva";
+import { TEXTOS_DE_TARIFAS } from "./textos-de-tarifas";
 import { TEXTOS_DEL_CALENDARIO } from "./textos-del-calendario";
 
 /**
@@ -12,4 +13,5 @@ export const TEXTOS_DE_RESERVAS_POR_PANTALLA = {
   ...TEXTOS_DEL_CALENDARIO,
   ...TEXTOS_DE_CARGAR_RESERVA,
   ...TEXTOS_DE_LA_RESERVA,
+  ...TEXTOS_DE_TARIFAS,
 } as const;

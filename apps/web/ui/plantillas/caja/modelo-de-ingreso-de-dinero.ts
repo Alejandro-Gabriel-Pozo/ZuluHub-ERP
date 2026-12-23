@@ -21,6 +21,34 @@ export type MedioDelIngreso = Readonly<{
 export const nombreDelMedioDelIngreso = (medio: MedioDelIngreso): string =>
   medio.nombre !== null && medio.nombre !== "" ? medio.nombre : nombreDelTipo(medio.tipo);
 
+/** Un ingreso ya registrado en la sesión abierta, para listarlo y poder anularlo. */
+export type IngresoListado = Readonly<{
+  id: string;
+  importe: Readonly<{ monto: string }>;
+  concepto: string | null;
+  quienPago: string | null;
+  anulado: boolean;
+  /** Lo devuelto hasta ahora; `"0.00"` si nada. */
+  devuelto: Readonly<{ monto: string }>;
+  medios: readonly Readonly<{
+    medioTipo: string;
+    medioNombre: string | null;
+    cuentaNombre: string | null;
+  }>[];
+}>;
+
+/** «Efectivo» o «Transferencia · Banco»; con varios medios, separados por coma. */
+export const mediosDelIngresoListado = (ingreso: IngresoListado): string =>
+  ingreso.medios
+    .map((m) => {
+      const medio =
+        m.medioNombre !== null && m.medioNombre !== "" ? m.medioNombre : nombreDelTipo(m.medioTipo);
+      return m.cuentaNombre === null || m.cuentaNombre === ""
+        ? medio
+        : `${medio} · ${m.cuentaNombre}`;
+    })
+    .join(", ");
+
 /** Lo que se escribió en el formulario (`""`: nada). */
 export type ValoresDelIngreso = Readonly<{
   medioDePagoId: string;
@@ -71,3 +99,44 @@ export const armarElPedidoDeAnulacionDeIngreso = (
   movimientoDeDineroId: string,
   motivo: string,
 ) => ({ claveDeIdempotencia, movimientoDeDineroId, motivo });
+
+/** Si hay algo devuelto para mostrar. */
+export const tieneDevoluciones = (ingreso: IngresoListado): boolean =>
+  /[1-9]/.test(ingreso.devuelto.monto);
+
+/** Lo que se escribió en la hoja «Devolver» (`""`: nada). */
+export type ValoresDeLaDevolucion = Readonly<{
+  medioDePagoId: string;
+  cuentaDeCobroId: string;
+  importe: string;
+  motivo: string;
+}>;
+
+export const DEVOLUCION_VACIA: ValoresDeLaDevolucion = {
+  medioDePagoId: "",
+  cuentaDeCobroId: "",
+  importe: "",
+  motivo: "",
+};
+
+/** Si hay con qué enviar: medio, importe positivo y motivo. Es solo una ayuda (el servidor decide al enviar). */
+export const puedeDevolverElIngreso = (valores: ValoresDeLaDevolucion): boolean =>
+  valores.medioDePagoId !== "" &&
+  ES_IMPORTE_POSITIVO.test(valores.importe) &&
+  valores.motivo.trim() !== "";
+
+/** El pedido de «Devolver» lo de un ingreso; la clave la genera la pantalla por intento. */
+export const armarElPedidoDeDevolucionDeIngreso = (
+  claveDeIdempotencia: string,
+  cajaId: string,
+  ingresoId: string,
+  valores: ValoresDeLaDevolucion,
+) => ({
+  claveDeIdempotencia,
+  cajaId,
+  ingresoId,
+  medioDePagoId: valores.medioDePagoId,
+  cuentaDeCobroId: valores.cuentaDeCobroId === "" ? null : valores.cuentaDeCobroId,
+  importe: valores.importe,
+  motivo: valores.motivo,
+});

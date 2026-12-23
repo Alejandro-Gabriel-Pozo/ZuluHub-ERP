@@ -3,6 +3,7 @@
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import {
   anularLaConciliacionDeLaPantalla,
+  anularLaFacturaDesdeSuFicha,
   conciliarLaFacturaDelFormulario,
   registrarLaFacturaDelFormulario,
   tomarElCostoDelFormulario,
@@ -12,6 +13,7 @@ import type {
   FacturaConciliadaParaLaPantalla,
   FacturaRegistradaParaLaPantalla,
 } from "../../../servidor/facturas";
+import type { ResultadoDeAnularFactura } from "../../../ui/plantillas/compras/facturas/HojaDeAnularFactura.cliente";
 import type { ResultadoDeLaFactura } from "../../../ui/plantillas/compras/facturas/resultado-de-factura";
 
 // Las acciones de servidor de «Facturas» (Compras 4), expuestas a Next. Finas a propósito (ADR-015, punto 2): la directiva `"use server"` tiene que ser lo primero de este archivo, así que lo que hacen vive en
@@ -47,4 +49,13 @@ export async function tomarElCostoAccion(
   pedido: unknown,
 ): Promise<Respuesta<CostoTomadoParaLaPantalla>> {
   return tomarElCostoDelFormulario(pedido);
+}
+
+export async function anularFacturaAccion(
+  comprobanteId: string,
+  previo: ResultadoDeAnularFactura,
+  datos: FormData,
+): Promise<ResultadoDeAnularFactura> {
+  void previo;
+  return anularLaFacturaDesdeSuFicha(comprobanteId, datos);
 }

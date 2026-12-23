@@ -1,7 +1,7 @@
--- 0231_revertir_tipos_de_habitacion_de_empresa: quita la lista de tipos de habitación de la empresa y la asignación de los tipos de sucursal; la base vuelve a como estaba antes de 0231.
+-- 0234_revertir_tipos_de_habitacion_de_empresa: quita la lista de tipos de habitación de la empresa y la asignación de los tipos de sucursal; la base vuelve a como estaba antes de 0234.
 -- FRENA (55000) si hay algún tipo de la empresa o alguna asignación: se perderían datos y eso lo decide el dueño.
---     \i migraciones/reversiones/0231_revertir_tipos_de_habitacion_de_empresa.sql
--- No usa CASCADE. Borra solo la fila de 0231 del registro `migracion` para poder volver a aplicarla.
+--     \i migraciones/reversiones/0234_revertir_tipos_de_habitacion_de_empresa.sql
+-- No usa CASCADE. Borra solo la fila de 0234 del registro `migracion` para poder volver a aplicarla.
 
 DO $$
 DECLARE
@@ -12,7 +12,7 @@ BEGIN
     RAISE EXCEPTION 'la reversión necesita que el rol que la corre evada RLS (superusuario o BYPASSRLS)' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.tipo_de_habitacion_de_empresa') IS NULL THEN
-    RAISE EXCEPTION '0231 no está aplicada (tipo_de_habitacion_de_empresa no existe)' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0234 no está aplicada (tipo_de_habitacion_de_empresa no existe)' USING ERRCODE = '55000';
   END IF;
   LOCK TABLE public.categoria_de_recurso, public.tipo_de_habitacion_de_empresa IN ACCESS EXCLUSIVE MODE;
   SELECT count(*) INTO v_tipos FROM public.tipo_de_habitacion_de_empresa;
@@ -33,7 +33,7 @@ BEGIN
   DROP FUNCTION public.tipo_empresa_validar_alta();
   DROP FUNCTION public.tipo_empresa_validar_cambio();
   IF to_regclass('public.migracion') IS NOT NULL THEN
-    DELETE FROM public.migracion WHERE nombre = '0231_tipos_de_habitacion_de_empresa.sql';
+    DELETE FROM public.migracion WHERE nombre = '0234_tipos_de_habitacion_de_empresa.sql';
   END IF;
 END
 $$;

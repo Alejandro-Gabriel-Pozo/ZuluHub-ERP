@@ -111,16 +111,33 @@ export function importeInverso(importe: string): string {
 /** Las claves de un concepto que la tarifa trae incluido: figura en la noche con importe 0 y no es una cortesía. */
 const CLAVES_INCLUIDAS: readonly ClaveDeRenglon[] = ["INCLUIDO", "MENOR_INCLUIDO"];
 
+export type RenglonParaCopiar = Readonly<{
+  importe: string;
+  clave: string | null;
+  origen: "TARIFA" | "MANUAL" | "PACTADO";
+  motivoDeCortesia: string | null;
+}>;
+
+const estaIncluido = (r: RenglonParaCopiar): boolean => CLAVES_INCLUIDAS.some((c) => c === r.clave);
+
 /**
- * ¿El precio de una noche se puede copiar a otra? Tiene que tener algo cobrado, y lo que está en cero tiene que ser un concepto incluido: un cero de otra clase es una cortesía (o no tiene
- * precio) y no se copia.
+ * ¿La fila copiada conserva su origen TARIFA (con su tarifa y su valor)? Solo un concepto que la tarifa cobra 0 en ese tipo («si no se cobra, se carga 0», DEC-RES-069): un 0 sin motivo solo
+ * vale si salió de la tarifa. El resto de la copia es PACTADO, así la noche copiada nunca queda entera como de tarifa y volver a copiarla se sigue comparando con la tarifa (DEC-RES-058).
  */
-export function seCopiaElPrecioDeLaNoche(
-  renglones: readonly Readonly<{ importe: string; clave: string | null }>[],
-): boolean {
+export function alCopiarSigueSiendoDeTarifa(r: RenglonParaCopiar): boolean {
+  return (
+    r.origen === "TARIFA" && esCero(r.importe) && r.motivoDeCortesia === null && !estaIncluido(r)
+  );
+}
+
+/**
+ * ¿El precio de una noche se puede copiar a otra? Tiene que tener algo cobrado, y lo que está en cero tiene que ser un concepto incluido o uno que la tarifa cobra 0: un cero de otra clase es
+ * una cortesía (o no tiene precio) y no se copia.
+ */
+export function seCopiaElPrecioDeLaNoche(renglones: readonly RenglonParaCopiar[]): boolean {
   return (
     renglones.some((r) => !esCero(r.importe)) &&
-    renglones.every((r) => !esCero(r.importe) || CLAVES_INCLUIDAS.some((c) => c === r.clave))
+    renglones.every((r) => !esCero(r.importe) || estaIncluido(r) || alCopiarSigueSiendoDeTarifa(r))
   );
 }
 

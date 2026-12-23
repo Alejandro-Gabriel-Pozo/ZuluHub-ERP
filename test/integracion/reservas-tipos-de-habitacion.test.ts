@@ -656,7 +656,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "tipo_de_habitacion_de_empresa",
     ];
     const DE_LOS_DISPARADORES = [
-      // Los de los tipos de la empresa y su asignación (0231).
+      // Los de los tipos de la empresa y su asignación (0234).
       "tipo_empresa_persona_del_contexto",
       "tipo_empresa_nace_activo",
       "tipo_empresa_inmutable",

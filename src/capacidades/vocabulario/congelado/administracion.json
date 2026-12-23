@@ -191,7 +191,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-080"
+      "decision": "DEC-RES-082"
     }
   },
   "roles.accion.armados.ver": {
@@ -439,6 +439,19 @@
     ],
     "fuente": {
       "decision": "DEC-VEN-117"
+    }
+  },
+  "roles.accion.presupuestos.configurar_documento": {
+    "porDefecto": "Configurar la plantilla de presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-126"
     }
   },
   "roles.accion.usuarios.invitar": {

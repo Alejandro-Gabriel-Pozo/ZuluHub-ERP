@@ -10,7 +10,7 @@ export type TipoDeHabitacion = Readonly<{
   encuadre: EncuadreDeTipo;
   activa: boolean;
   version: number;
-  /** A qué tipo de la empresa corresponde (0231); `null`: sin asignar. */
+  /** A qué tipo de la empresa corresponde (0234); `null`: sin asignar. */
   tipoDeEmpresaId: string | null;
 }>;
 

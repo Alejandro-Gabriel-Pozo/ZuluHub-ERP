@@ -18,7 +18,7 @@ export type ReservasDb = {
     creado_en: Generated<Date>;
     actualizado_en: Generated<Date>;
     version: Generated<number>;
-    /** 0231: a qué tipo de la empresa corresponde; la app no la manda en el alta. */
+    /** 0234: a qué tipo de la empresa corresponde; la app no la manda en el alta. */
     tipo_de_empresa_id: Generated<string | null>;
   };
   tipo_de_habitacion_de_empresa: {

@@ -31,6 +31,9 @@ const CON_TEXTO_PROPIO: Readonly<Record<string, CodigoDeReservas>> = {
   CAPACIDAD_YA_CARGADA: "RESERVAS_YA_CARGADO",
   TIPO_YA_ASIGNADO: "RESERVAS_YA_CARGADO",
   RECURSO_OCUPADO: "RESERVAS_HABITACION_OCUPADA",
+  TARIFA_YA_EXISTE: "RESERVAS_TARIFA_YA_EXISTE",
+  CONCEPTO_YA_ESTA: "RESERVAS_CONCEPTO_YA_ESTA",
+  ULTIMO_CONCEPTO_BASE: "RESERVAS_CONCEPTO_BASE",
 };
 
 const GENERICO = { codigo: "CATALOGO_ACCION_NO_PERMITIDA" } as const;
@@ -51,6 +54,13 @@ export function traducirErrorDeReservas(error: unknown): unknown {
 export function traducirErrorAlModificarLaEstadia(error: unknown): unknown {
   return error === "VERSION_DESACTUALIZADA"
     ? { codigo: "FISCAL_VERSION_DESACTUALIZADA" }
+    : traducirErrorDeReservas(error);
+}
+
+/** Las tarifas (DEC-RES-066): la versión vieja tiene su aviso propio; lo demás, como `traducirErrorDeReservas`. */
+export function traducirErrorDeTarifas(error: unknown): unknown {
+  return error === "VERSION_DESACTUALIZADA"
+    ? { codigo: "RESERVAS_TARIFA_CAMBIO" }
     : traducirErrorDeReservas(error);
 }
 
