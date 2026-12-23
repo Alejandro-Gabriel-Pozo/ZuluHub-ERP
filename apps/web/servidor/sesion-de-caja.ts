@@ -15,8 +15,12 @@ import {
   registrarElAjuste,
   registrarElMovimiento,
   registrarLaSalidaDeDinero,
+  anularElIngresoDeDinero,
+  cargarLosMediosDelIngreso,
+  registrarElIngresoDeDinero,
   type DependenciasDeSesionDeCajaWeb,
 } from "../../../src/composicion/sesion-de-caja-web";
+import type { MedioParaCorregir } from "../../../src/capacidades/experiencia/vista-del-cierre";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { laSucursal } from "./cajas";
@@ -117,6 +121,23 @@ export function registrarElAjusteDeCaja(pedido: unknown) {
 
 export function anularElMovimientoDeCaja(pedido: unknown) {
   return conLaEmpresa((contexto) => anularElMovimiento(dependencias, contexto, pedido));
+}
+
+/** Los medios y cuentas que ofrece «Ingreso de dinero» en la sucursal elegida. */
+export async function cargarLosMediosParaElIngreso(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<readonly MedioParaCorregir[]>> {
+  const sucursal = await laSucursal(contexto);
+  if (!sucursal.ok) return sucursal;
+  return cargarLosMediosDelIngreso(dependencias, contexto, sucursal.dato);
+}
+
+export function registrarElIngresoDeDineroDeCaja(pedido: unknown) {
+  return conLaEmpresa((contexto) => registrarElIngresoDeDinero(dependencias, contexto, pedido));
+}
+
+export function anularElIngresoDeDineroDeCaja(pedido: unknown) {
+  return conLaEmpresa((contexto) => anularElIngresoDeDinero(dependencias, contexto, pedido));
 }
 
 export function registrarLaSalidaDeDineroDeCaja(pedido: unknown) {

@@ -231,10 +231,22 @@ const CODIGOS_DE_OBJETO_GENERICOS: ReadonlySet<string> = new Set([
   "MOVIMIENTO_CON_ORIGEN",
 ]);
 
+/** El control que pide confirmar un ingreso sin decir quién pagó (catálogo de controles). */
+export const CONTROL_DE_INGRESO_SIN_IDENTIFICAR = "caja.ingreso_sin_identificar";
+
 /** El error del caso de uso tal como lo entiende `aRespuesta`: un código público de caja o, si no es de caja, el mismo error. */
 export function traducirErrorDeCaja(error: unknown): unknown {
   if (typeof error === "string" && Object.hasOwn(CODIGO_DE_ERROR_PROPIO, error)) {
     return { codigo: CODIGO_DE_ERROR_PROPIO[error as ErrorPropio] };
+  }
+  // El ingreso sin decir quién pagó no es un fallo: el control pide confirmar y la pantalla ofrece «Confirmar».
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { codigo?: unknown }).codigo === "CONTROL_REQUIERE_CONFIRMACION" &&
+    (error as { control?: unknown }).control === CONTROL_DE_INGRESO_SIN_IDENTIFICAR
+  ) {
+    return { codigo: "CAJA_INGRESO_SIN_IDENTIFICAR" satisfies CodigoDeCaja };
   }
   if (
     typeof error === "object" &&

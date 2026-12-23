@@ -12,6 +12,7 @@ import type { OrigenParaNombrar } from "../nombre-del-movimiento";
 import { origenesDeLosMovimientos } from "./origenes-de-movimientos";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { esUuid } from "../dominio/identificadores";
+import { ORIGEN_DEL_MOVIMIENTO_DE_DINERO } from "../dominio/movimiento-de-dinero";
 import type { ClaseDeMovimiento, EstadoDeSesion, TipoDeMedio } from "../estados";
 import type { CajaDb } from "./esquema";
 
@@ -383,7 +384,12 @@ export function crearRepositorioDeMovimientos(db: Kysely<CajaDb>): RepositorioDe
         medioNombre: fila.medio_nombre,
         cuentaNombre: fila.cuenta_nombre,
         anuladoPor: fila.anulado_por,
-        origenParaNombrar: origenes.get(fila.id) ?? null,
+        // El cobro de un ingreso de dinero lleva su origen en la fila del cobro, no en la auditoría.
+        origenParaNombrar:
+          origenes.get(fila.id) ??
+          (fila.clase === "COBRO" && fila.origen_tipo === ORIGEN_DEL_MOVIMIENTO_DE_DINERO
+            ? "INGRESO_DE_DINERO"
+            : null),
       }));
     },
   };

@@ -1,0 +1,57 @@
+"use client";
+
+import { useState } from "react";
+import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
+import { Campo } from "../../componentes/Campo";
+import { CuerpoDeFormularioDeCaja } from "./CuerpoDeFormularioDeCaja";
+import { armarElPedidoDeAnulacionDeIngreso } from "./modelo-de-ingreso-de-dinero";
+import { useEnvioDeCaja } from "./useEnvioDeCaja";
+
+/**
+ * La hoja «Anular» de un ingreso de dinero: el motivo (obligatorio) y el registro espejo del mismo día; nada se borra. El doble toque es una sola anulación (`useEnvioDeCaja`). Quién puede anular y
+ * hasta cuándo lo decide el servidor al enviar.
+ */
+export function HojaDeAnularElIngreso({
+  movimientoDeDineroId,
+  anular,
+  alAnular,
+  alCancelar,
+}: Readonly<{
+  movimientoDeDineroId: string;
+  anular: (pedido: unknown) => Promise<Respuesta<unknown>>;
+  alAnular: () => void;
+  alCancelar: () => void;
+}>) {
+  const [motivo, setMotivo] = useState("");
+  const { envio, enviarCon, rechazo, referenciaIncierta, ocupado } = useEnvioDeCaja<string>(
+    (enviado, clave) =>
+      anular(armarElPedidoDeAnulacionDeIngreso(clave, movimientoDeDineroId, enviado)),
+    alAnular,
+  );
+  return (
+    <CuerpoDeFormularioDeCaja
+      alEnviar={() => {
+        enviarCon(motivo);
+      }}
+      textoDeEnviar={texto({}, "ventas.ticket.anular")}
+      puedeEnviar={motivo.trim() !== "" && !envio.bloqueado}
+      textoDeCancelar={texto({}, "caja.accion.cancelar")}
+      alCancelar={alCancelar}
+      ocupado={ocupado}
+      enCurso={envio.enCurso}
+      incierto={envio.estado.tipo === "incierto"}
+      referenciaIncierta={referenciaIncierta}
+      rechazo={rechazo}
+      motivoQueNoPuede={envio.motivoQueNoPuede}
+    >
+      <Campo
+        dato="motivo-de-anulacion-de-movimiento-de-caja"
+        etiqueta={texto({}, "ventas.ticket.motivo")}
+        valor={motivo}
+        alCambiar={setMotivo}
+        deshabilitado={ocupado}
+      />
+    </CuerpoDeFormularioDeCaja>
+  );
+}
