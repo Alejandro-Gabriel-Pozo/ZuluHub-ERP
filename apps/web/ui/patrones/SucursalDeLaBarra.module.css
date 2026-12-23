@@ -43,6 +43,12 @@
   border-color: var(--color-aviso);
 }
 
+/* Con un nombre largo se parte el texto, no se achican el ícono ni la flecha. */
+.boton > :not(.nombre),
+.fija > :not(.nombre) {
+  flex-shrink: 0;
+}
+
 .nombre {
   overflow-wrap: anywhere;
   text-align: left;

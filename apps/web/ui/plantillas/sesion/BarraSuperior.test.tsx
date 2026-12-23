@@ -86,3 +86,21 @@ describe.each([
     expect(hoja.bottom).toBeLessThanOrEqual(window.innerHeight);
   });
 });
+
+describe.each([360, 390])("sucursal con nombre muy largo (%i px)", (ancho) => {
+  it("el ícono y la flecha del botón miden lo mismo que con un nombre corto", async () => {
+    await page.viewport(ancho, 800);
+    const medidas = async (efectiva: SucursalParaLaBarra) => {
+      await barra("Parador Sur", [larga, una], efectiva.id);
+      const boton = page.getByRole("button", { name: efectiva.nombre }).element();
+      const anchos = [...boton.querySelectorAll(":scope > :not([class*=nombre])")].map(
+        (e) => e.getBoundingClientRect().width,
+      );
+      document.body.innerHTML = "";
+      return anchos;
+    };
+    const cortas = await medidas(una);
+    expect(cortas).toHaveLength(2);
+    expect(await medidas(larga)).toEqual(cortas);
+  });
+});
