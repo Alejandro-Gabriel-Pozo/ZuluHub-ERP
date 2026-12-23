@@ -74,4 +74,21 @@ describe("avisos al cargar la factura", () => {
       avisosDeLaFactura([linea({ cantidadFacturada: "x", precioNeto: "x" })], recibido("1.00")),
     ).toEqual({ masCantidad: false, otroPrecio: false });
   });
+
+  it("si lo recibido no se puede leer (importe o cantidad), no avisa ni rompe", () => {
+    expect(avisosDeLaFactura([linea()], recibido("x"))).toEqual({
+      masCantidad: false,
+      otroPrecio: false,
+    });
+    expect(avisosDeLaFactura([linea()], recibido("200.00", "x"))).toEqual({
+      masCantidad: false,
+      otroPrecio: false,
+    });
+  });
+
+  it("con una alícuota que no existe se compara solo contra el neto", () => {
+    const rara = linea({ alicuota: "13" });
+    expect(avisosDeLaFactura([rara], recibido("200.00")).otroPrecio).toBe(false);
+    expect(avisosDeLaFactura([rara], recibido("226.00")).otroPrecio).toBe(true);
+  });
 });
