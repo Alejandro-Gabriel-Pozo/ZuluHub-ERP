@@ -16,6 +16,7 @@ import {
   instanteLocal,
   type MundoDeOperacion,
 } from "./caja-operacion-apoyo";
+import { personaId } from "../../src/primitivas/identificadores/marca";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 
 /**
@@ -137,10 +138,19 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
       await filas<{ id: string }>("select id from sesion_caja where empresa_id = $1", [m.empresa])
     )[0]?.id as string;
     const lista = await d.consultas().movimientosDeSesion(ctx(m, 7), { sesionId: sesion });
-    expect(lista.ok && lista.valor.movimientos.map((x) => x.nombre).sort()).toEqual([
-      "FONDO_INICIAL",
-      "INGRESO_DE_DINERO",
+    expect(
+      lista.ok && lista.valor.movimientos.map((x) => [x.nombre, x.importe.monto, x.ingreso]).sort(),
+    ).toEqual([
+      ["FONDO_INICIAL", "1000.00", null],
+      [
+        "INGRESO_DE_DINERO",
+        "250.50",
+        { concepto: "Seña de una reserva", quienPago: "Persona de ejemplo" },
+      ],
     ]);
+    // El rótulo no cambia ningún total: lo esperado por medio es el fondo más el ingreso.
+    const resumen = await d.consultas().resumenDeSesion(ctx(m, 8), { sesionId: sesion });
+    expect(resumen.ok && resumen.valor.lineas.map((l) => l.esperado.monto)).toEqual(["1250.50"]);
   });
 
   it("CONCURRENCIA: dos envíos a la vez con la misma clave son UN ingreso", async () => {
@@ -276,6 +286,49 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
     expect(deOtra.ok).toBe(false);
     const sinSesiones = await cargarLosIngresosDeLasSesiones(d, ctx(m, 9), []);
     expect(sinSesiones.ok && sinSesiones.dato).toEqual({});
+  });
+
+  it("concepto y nombre con signos llegan tal cual como texto y no cambian los totales; una persona sin rol no recibe ni el concepto ni el nombre en ninguna lectura", async () => {
+    const { m, pedido } = await armar();
+    const concepto = "Leña & 'cía' (50%) #3";
+    const quien = "María O'Brien-Vasco (h.)";
+    const hecho = await registrarElIngresoDeDinero(
+      d,
+      ctx(m, 5),
+      pedido({ concepto, quienPago: quien }),
+    );
+    if (!hecho.ok) throw new Error(codigoDe(hecho));
+    const sesion = (
+      await filas<{ id: string }>("select id from sesion_caja where empresa_id = $1", [m.empresa])
+    )[0]?.id as string;
+    const lista = await d.consultas().movimientosDeSesion(ctx(m, 6), { sesionId: sesion });
+    expect(lista.ok && lista.valor.movimientos.find((x) => x.ingreso !== null)?.ingreso).toEqual({
+      concepto,
+      quienPago: quien,
+    });
+    expect(await esperado(m)).toBe("1250.50");
+
+    // Sin membresía en la empresa no hay rol, así que no hay `cajas.ver`: ninguna de las lecturas que alimentan las dos pantallas devuelve los datos.
+    const sinRol = { ...ctx(m, 7), personaId: personaId(randomUUID()) };
+    const fecha = (
+      await filas<{ fecha: string }>(
+        "select fecha_negocio::text as fecha from sesion_caja where id = $1",
+        [sesion],
+      )
+    )[0]?.fecha as string;
+    const lecturas = [
+      await d.consultas().movimientosDeSesion(sinRol, { sesionId: sesion }),
+      await armarCaja(entorno).consultas.cobrosDeLaJornada(sinRol, {
+        sucursalId: m.sucursal,
+        fechaDeNegocio: fecha,
+      }),
+      await cargarLosIngresosDeLasSesiones(d, sinRol, [sesion]),
+    ];
+    for (const lectura of lecturas) {
+      expect(lectura.ok).toBe(false);
+      expect(JSON.stringify(lectura)).not.toContain("Leña");
+      expect(JSON.stringify(lectura)).not.toContain("Vasco");
+    }
   });
 
   it("un pedido mal formado es el genérico y no escribe; los medios que se ofrecen son los activos de la empresa", async () => {

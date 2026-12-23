@@ -11,6 +11,8 @@ import {
 } from "./compras-casos-apoyo";
 import { motivoDeRechazo } from "./compras-devoluciones-apoyo";
 import { codigoDe } from "./concurrencia-apoyo";
+import { acepta, conAppDe } from "./fiscal-apoyo";
+import { esperarBloqueo } from "./sesiones";
 import { nivelDeBase } from "./stock-apoyo";
 import { crearBaseAparte, cuitUnico } from "./entorno";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
@@ -188,6 +190,148 @@ describe.skipIf(base === null)("devolución pendiente de nota de crédito", () =
     expect(dos.map((r) => codigoDe(r)).sort()).toEqual(["DEVOLUCION_YA_CUBIERTA", "ok"]);
     expect(await vinculos(m)).toBe(1);
     expect(await notas(m)).toBe(1);
+  });
+
+  // 0233 (hallazgo N4 de Usuario 0): anular una devolución que una nota vigente cubre devolvía el stock y dejaba el descuento.
+  const anular = (m: M, devolucionId: string) =>
+    c.casos.anularDevolucion(m.e.gerente, { devolucionId, motivo: "Se cargó mal" });
+  const estadoDe = async (devolucionId: string) =>
+    (
+      await c.filas<{ estado: string }>("select estado from devolucion_a_proveedor where id = $1", [
+        devolucionId,
+      ])
+    )[0]?.estado;
+  const movimientos = (m: M) =>
+    c.contar("select count(*) as n from movimiento_de_stock where empresa_id = $1", [m.e.empresa]);
+
+  it("cubierta por una nota vigente no se anula (ni stock ni auditoría); anulada la nota, sí, y repetir no escribe", async () => {
+    const m = await armar();
+    const devolucion = await m.devolver();
+    const cargada = valorDe(await cargar(m, [devolucion]));
+    const antes = await movimientos(m);
+    expect(codigoDe(await anular(m, devolucion))).toBe("DEVOLUCION_YA_CUBIERTA");
+    expect(await estadoDe(devolucion)).toBe("CONFIRMADA");
+    expect(await movimientos(m)).toBe(antes);
+    expect(await c.auditoria(m.e.empresa, "DEVOLUCION_ANULADA")).toHaveLength(0);
+    valorDe(
+      await c.casos.anularNotaDeCredito(m.e.gerente, {
+        comprobanteId: cargada.comprobanteId,
+        motivo: "Se cargó mal",
+      }),
+    );
+    expect(valorDe(await anular(m, devolucion))).toEqual({ yaEstaba: false });
+    expect(valorDe(await anular(m, devolucion))).toEqual({ yaEstaba: true });
+    expect(await estadoDe(devolucion)).toBe("ANULADA");
+    expect(await movimientos(m)).toBeGreaterThan(antes);
+  });
+
+  it("anular la devolución y cargar la nota que la cubre a la vez: gana una sola", async () => {
+    for (let ronda = 0; ronda < 4; ronda += 1) {
+      const m = await armar();
+      const devolucion = await m.devolver();
+      c.armarBarrera(2);
+      let dos;
+      try {
+        dos = await Promise.all([anular(m, devolucion), cargar(m, [devolucion])]);
+      } finally {
+        c.soltarBarrera();
+      }
+      expect(dos.filter((r) => r.ok)).toHaveLength(1);
+      const anulada = (await estadoDe(devolucion)) === "ANULADA";
+      expect(anulada).toBe(dos[0].ok);
+      expect(await vinculos(m)).toBe(anulada ? 0 : 1);
+      expect(await notas(m)).toBe(anulada ? 0 : 1);
+    }
+  });
+
+  it("en la base, con dos conexiones: el segundo espera al primero y ve lo que hizo, en los dos órdenes", async () => {
+    const m = await armar();
+    const quien = { empresa: m.e.empresa, persona: m.e.personaDelGerente };
+    const sql = (devolucion: string, nota: string) => ({
+      cubrir: [
+        "insert into devolucion_cubierta_por_nota (empresa_id, devolucion_id, nota_id, registrado_por) values ($1, $2, $3, $4)",
+        [quien.empresa, devolucion, nota, quien.persona],
+      ] as const,
+      // El bloqueo que toma la aplicación antes de anular, y la anulación.
+      tomar: [
+        "select id from devolucion_a_proveedor where id = $1 for no key update",
+        [devolucion],
+      ] as const,
+      anular: [
+        "update devolucion_a_proveedor set estado = 'ANULADA', anulada_por = $2, motivo_de_anulacion = 'Se cargó mal' where id = $1",
+        [devolucion, quien.persona],
+      ] as const,
+    });
+    const suelta = async () => valorDe(await cargar(m, [])).comprobanteId;
+
+    // Primero se cubre; la anulación espera y queda rechazada.
+    const uno = sql(await m.devolver(), await suelta());
+    await conAppDe(c.propia.base, quien, async (s1) => {
+      await conAppDe(c.propia.base, quien, async (s2) => {
+        acepta(await s1.intentar(uno.cubrir[0], [...uno.cubrir[1]]));
+        acepta(await s2.intentar(uno.tomar[0], [...uno.tomar[1]]));
+        const segunda = s2.directo(uno.anular[0], [...uno.anular[1]]);
+        expect(await esperarBloqueo(c.dueno, s2.pid)).toBe(true);
+        expect((await s1.confirmar()).ok).toBe(true);
+        expect(await segunda).toMatchObject({
+          ok: false,
+          restriccion: "devolucion_cubierta_por_nota_vigente",
+        });
+      });
+    });
+
+    // Primero se anula; cubrir espera y queda rechazado.
+    const dos = sql(await m.devolver(), await suelta());
+    await conAppDe(c.propia.base, quien, async (s1) => {
+      await conAppDe(c.propia.base, quien, async (s2) => {
+        acepta(await s1.intentar(dos.tomar[0], [...dos.tomar[1]]));
+        acepta(await s1.intentar(dos.anular[0], [...dos.anular[1]]));
+        const segunda = s2.directo(dos.cubrir[0], [...dos.cubrir[1]]);
+        expect(await esperarBloqueo(c.dueno, s2.pid)).toBe(true);
+        expect((await s1.confirmar()).ok).toBe(true);
+        expect(await segunda).toMatchObject({
+          ok: false,
+          restriccion: "devolucion_cubierta_devolucion_vigente",
+        });
+      });
+    });
+  });
+
+  it("0233: la reversión quita la regla, se puede volver a aplicar, y la consulta de control encuentra lo que quedó mal", async () => {
+    const leerSql = (ruta: string) => readFile(join(CARPETA_DE_MIGRACIONES, ruta), "utf8");
+    const reversion = await leerSql(
+      "reversiones/0233_revertir_devolucion_cubierta_no_se_anula.sql",
+    );
+    const migracion = await leerSql("0233_devolucion_cubierta_no_se_anula.sql");
+    const control = await readFile(
+      "arquitectura/consultas-de-control/compras-devoluciones-anuladas-con-nota.sql",
+      "utf8",
+    );
+    const m = await armar();
+    const devolucion = await m.devolver();
+    valorDe(await cargar(m, [devolucion]));
+    const mal = async () =>
+      (await c.dueno.query<{ empresa_id: string }>(control)).rows.filter(
+        (f) => f.empresa_id === m.e.empresa,
+      ).length;
+    expect(await mal()).toBe(0);
+    await c.dueno.query(`begin; ${reversion}; commit;`);
+    try {
+      // Sin la regla (como estaba antes de 0233) la base deja anularla: es lo que la consulta detecta.
+      await c.dueno.query(
+        "update devolucion_a_proveedor set estado = 'ANULADA', anulada_por = $2, motivo_de_anulacion = 'Antes de 0233' where id = $1",
+        [devolucion, m.e.personaDelGerente],
+      );
+      expect(await mal()).toBe(1);
+      await c.dueno.query("begin");
+      await expect(c.dueno.query(reversion)).rejects.toThrow(/0233 no está aplicada/);
+      await c.dueno.query("rollback");
+    } finally {
+      await c.dueno.query(`begin; ${migracion}; commit;`);
+    }
+    await c.dueno.query("begin");
+    await expect(c.dueno.query(migracion)).rejects.toThrow(/0233 ya está aplicada/);
+    await c.dueno.query("rollback");
   });
 
   it("si una devolución no sirve (inexistente o de otra empresa) no se carga la nota; el empleado no puede", async () => {

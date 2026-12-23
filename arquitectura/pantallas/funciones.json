@@ -906,6 +906,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/rubros-de-gasto"
     },
+    "compras.comprobantesConDiferenciasSinResolver": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/pago"
+    },
     "compras.declararPago": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/pago"
@@ -2419,10 +2423,8 @@
       "vence": "2027-03-10"
     },
     "tarifas.crearTarifa": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas"
     },
     "tarifas.darDeBajaFeriado": {
       "estado": "SOLO_SERVIDOR",
@@ -2437,10 +2439,8 @@
       "vence": "2027-03-10"
     },
     "tarifas.editarTarifa": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.listarFeriados": {
       "estado": "SOLO_SERVIDOR",
@@ -2449,16 +2449,12 @@
       "vence": "2027-03-10"
     },
     "tarifas.listarTarifas": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas"
     },
     "tarifas.pausarTarifa": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.quitarConcepto": {
       "estado": "SOLO_SERVIDOR",
@@ -2467,16 +2463,12 @@
       "vence": "2027-03-10"
     },
     "tarifas.reactivarTarifa": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.verTarifa": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "ventas.abrirCuenta": {
       "estado": "SOLO_SERVIDOR",
@@ -3133,6 +3125,10 @@
     "caja.traspasarCajaFuerte": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/caja-fuerte"
+    },
+    "catalogo.productosVendibles": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas"
     }
   }
 }

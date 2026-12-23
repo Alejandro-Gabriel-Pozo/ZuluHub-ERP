@@ -14,6 +14,7 @@ import {
   RUTA_DE_BLOQUEOS,
   RUTA_DE_CALENDARIO,
   RUTA_DE_CAMAS,
+  RUTA_DE_TARIFAS,
   RUTA_DE_CARGAR_RESERVA,
   RUTA_DE_HABITACIONES,
   RUTA_DE_TIPOS_DE_HABITACION,
@@ -313,6 +314,19 @@ export const FILAS_DE_VENTAS = [
     perilla: null,
     href: RUTA_DE_CAMAS,
     etiqueta: "reservas.camas.titulo",
+    departamento: null,
+  },
+  // «Tarifas» (maqueta aprobada por el dueño, DEC-RES-077): misma área y grupo; la acción de lectura de la lista.
+  {
+    tipo: "pantalla",
+    clave: "tarifas",
+    area: "ventas",
+    grupo: "reservas",
+    modulo: "reservas",
+    accion: "tarifas.ver",
+    perilla: null,
+    href: RUTA_DE_TARIFAS,
+    etiqueta: "reservas.tarifas.titulo",
     departamento: null,
   },
   {
