@@ -59,7 +59,7 @@ describe("PestanasDeSeccion", () => {
     const sinAccion = page
       .getByRole("link")
       .elements()
-      .map((el) => el.className);
+      .map((el) => (el as HTMLElement).className);
     // Sin `accion`, todas las pestañas llevan la misma clase (Stock y Caja no cambian).
     expect(new Set(sinAccion).size).toBe(1);
     await unmount();
