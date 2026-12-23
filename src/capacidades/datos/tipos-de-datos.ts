@@ -38,7 +38,13 @@ export type DatoDeEmpresa = BaseDeDato &
 export type DatoDeConsola = BaseDeDato &
   Readonly<{
     ambito: "PLATAFORMA";
-    ponerPor: readonly [ClaveAccionDePlataforma, ...ClaveAccionDePlataforma[]];
+    /**
+     * Acciones de plataforma, o `LA_PROPIA_PERSONA` sola: lo carga la persona sobre su propia cuenta y no hay permiso que nombrar (DEC-IDE-013). No crea ni cambia
+     * ningún permiso, y solo vale para la lista exacta de datos de `test/arquitectura/campos-con-dato-registro-apoyo.ts`.
+     */
+    ponerPor:
+      | readonly [ClaveAccionDePlataforma, ...ClaveAccionDePlataforma[]]
+      | readonly ["LA_PROPIA_PERSONA"];
   }>;
 
 export type DefinicionDeDato = DatoDeEmpresa | DatoDeConsola;

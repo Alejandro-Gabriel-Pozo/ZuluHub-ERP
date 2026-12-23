@@ -594,3 +594,26 @@ describe("Notas de crédito (lista de la empresa)", () => {
     await expect.element(page.getByText("Sin notas")).toBeVisible();
   });
 });
+
+describe("«Cargar nota»: las devoluciones que cubre", () => {
+  const DEVOLUCION = "1a1a1a1a-1111-4222-8333-444444444444";
+  const porCubrir = [{ devolucionId: DEVOLUCION, etiqueta: "Devolución 14 · 20/12/2026" }];
+
+  it("sin devoluciones pendientes no aparece nada", async () => {
+    await render(formulario(servidorFalso()));
+    expect(page.getByText("Devoluciones que cubre").query()).toBeNull();
+    expect(page.getByRole("checkbox").query()).toBeNull();
+  });
+
+  it("la tildada viaja en el pedido; sin tildar, no viaja el campo", async () => {
+    const registrar = vi.fn(() => new Promise<never>(() => undefined));
+    await render(formulario(servidorFalso(), { registrar, devolucionesPorCubrir: porCubrir }));
+    await completar();
+    tocar(page.getByRole("checkbox", { name: "Devolución 14 · 20/12/2026" }));
+    tocar(page.getByRole("button", { name: "Guardar", exact: true }));
+    await vi.waitFor(() => expect(registrar).toHaveBeenCalled());
+    expect((registrar.mock.calls[0] as unknown as [{ devoluciones?: string[] }])[0]).toMatchObject({
+      devoluciones: [DEVOLUCION],
+    });
+  });
+});

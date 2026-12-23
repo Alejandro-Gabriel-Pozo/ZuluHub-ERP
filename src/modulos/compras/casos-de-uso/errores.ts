@@ -76,6 +76,8 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "CAJA_SIN_EFECTIVO_SUFICIENTE",
   "EGRESO_DE_CAJA_RECHAZADO",
   "EGRESO_DE_CAJA_NO_ANULABLE",
+  // Anular un movimiento de efectivo de una caja que ya cerró (DEC-0318): no vuelve sola, se corrige con un ajuste.
+  "CAJA_CERRADA_PARA_ANULAR",
   "LINEA_SIN_PRECIO",
   "SIN_CAMBIOS",
   "PAGO_NO_ENCONTRADO",
@@ -139,6 +141,8 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "DEVOLUCION_DE_OTRO_PRODUCTO",
   "DEVOLUCION_DE_RECEPCION_NO_CONFIRMADA",
   "DEVOLUCION_NO_ENCONTRADA",
+  // Otra nota de crédito vigente ya cubre la devolución (0221).
+  "DEVOLUCION_YA_CUBIERTA",
   "NOTA_DE_CREDITO_NO_ENCONTRADA",
   "NOTA_DE_CREDITO_SIN_FACTURA",
   "NOTA_DE_CREDITO_DE_FACTURA_ANULADA",

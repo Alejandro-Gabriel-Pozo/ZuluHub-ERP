@@ -33,8 +33,10 @@ describe.skipIf(base === null)("compras: productos para comprar", () => {
     datos: Parameters<typeof productoDeBase>[2] = {},
   ) =>
     productoDeBase(c.dueno, e.empresa, { clase, unidadBase: "GRAMO", dimension: "MASA", ...datos });
-  const ver = async (quien: EscenarioDeCompras["gerente"], texto?: string) =>
+  const verTodo = async (quien: EscenarioDeCompras["gerente"], texto?: string) =>
     valorDe(await c.consultas.productosParaComprar(quien, texto === undefined ? {} : { texto }));
+  const ver = async (quien: EscenarioDeCompras["gerente"], texto?: string) =>
+    (await verTodo(quien, texto)).productos;
   const ids = (lista: readonly { productoId: string }[]) => lista.map((p) => p.productoId);
 
   it("trae materia prima, insumo y reventa activos; deja afuera elaborados, vendibles y desactivados", async () => {
@@ -56,6 +58,20 @@ describe.skipIf(base === null)("compras: productos para comprar", () => {
       unidadBase: "UNIDAD",
       clase: "REVENTA",
     });
+  });
+
+  it("por identificador (lo recién creado, DEC-COM-210) trae solo ese, y nada si es de otra empresa, está desactivado o no se compra", async () => {
+    const e = await c.escenario();
+    const otra = await c.escenario();
+    const mio = await nuevo(e, "INSUMO");
+    await nuevo(e, "INSUMO");
+    const apagado = await nuevo(e, "INSUMO", { activo: false });
+    const elaborado = await nuevo(e, "ELABORADO");
+    const ajeno = await nuevo(otra, "INSUMO");
+    const de = async (productoId: string) =>
+      ids(valorDe(await c.consultas.productosParaComprar(e.gerente, { productoId })).productos);
+    expect(await de(mio)).toEqual([mio]);
+    for (const id of [apagado, elaborado, ajeno]) expect(await de(id)).toEqual([]);
   });
 
   it("trae la alícuota de la ficha de la reventa; sin alícuota cargada y en materia prima es null", async () => {
@@ -145,6 +161,19 @@ describe.skipIf(base === null)("compras: productos para comprar", () => {
     expect(nombres).toEqual([...nombres].sort());
     // dos lecturas seguidas dan lo mismo (orden estable)
     expect(ids(await ver(e.operador))).toEqual(ids(lista));
+    expect((await verTodo(e.operador)).hayMas).toBe(true);
+  });
+
+  it("`hayMas` es verdadero solo si quedaron productos afuera: con el tope justo es falso, con uno más es verdadero", async () => {
+    const e = await c.escenario();
+    for (let i = 0; i < TOPE_DE_PRODUCTOS_PARA_COMPRAR; i += 1) {
+      await nuevo(e, "INSUMO", { nombre: nombreDeLetrasUnico("Justo") });
+    }
+    expect((await verTodo(e.operador)).hayMas).toBe(false);
+    await nuevo(e, "INSUMO", { nombre: nombreDeLetrasUnico("Justo") });
+    const conUnoMas = await verTodo(e.operador);
+    expect(conUnoMas.productos).toHaveLength(TOPE_DE_PRODUCTOS_PARA_COMPRAR);
+    expect(conUnoMas.hayMas).toBe(true);
   });
 
   it("aislamiento: los productos de otra empresa no aparecen, ni buscándolos por su nombre exacto", async () => {

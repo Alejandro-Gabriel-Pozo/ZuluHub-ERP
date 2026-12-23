@@ -1,3 +1,4 @@
+import { accionesDeCaso } from "../../../capacidades/permisos/declaracion";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import { contenidoDesdeEntrada, type EntradaDeContenido } from "../dominio/contenido";
@@ -13,6 +14,7 @@ import {
   type R,
 } from "./comun";
 import type { DependenciasDePresupuestos, TxDePresupuestos } from "./contrato";
+import { DECLARACIONES } from "./declaraciones";
 
 /** El tope de revisiones de un borrador (el CHECK de 0216). */
 const MAXIMO_DE_REVISIONES = 1000;
@@ -51,7 +53,7 @@ async function huellaVigente(
 }
 
 /**
- * Editar un BORRADOR (guard `presupuestos.preparar`): escribe una revisión nueva; las anteriores quedan. Con la versión esperada (`VERSION_DESACTUALIZADA` si otro lo cambió). Repetición
+ * Editar un BORRADOR (guards `presupuestos.preparar` y `presupuestos.ajustar_precio`): escribe una revisión nueva; las anteriores quedan. Con la versión esperada (`VERSION_DESACTUALIZADA` si otro lo cambió). Repetición
  * (`SIN_CAMBIOS`): pedir lo que ya dice devuelve lo vigente, aunque la versión sea vieja, sin escribir ni auditar.
  */
 export function armarEditarPresupuesto(dependencias: DependenciasDePresupuestos) {
@@ -73,7 +75,7 @@ export function armarEditarPresupuesto(dependencias: DependenciasDePresupuestos)
           tx,
           contexto,
           dependencias.reglas,
-          "presupuestos.preparar",
+          accionesDeCaso(DECLARACIONES.editarPresupuesto),
         );
         if (!previo.ok) return previo;
         const actual = await presupuestoBloqueado(tx, contexto, entrada.presupuestoId);

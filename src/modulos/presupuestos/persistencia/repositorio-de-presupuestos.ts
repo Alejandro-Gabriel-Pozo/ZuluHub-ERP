@@ -47,6 +47,8 @@ export type CambioDeEstado =
   | Readonly<{ estado: "ANULADO"; motivo: string; persona: string; ahora: Date }>
   | Readonly<{
       estado: "ACEPTADO" | "RECHAZADO";
+      /** Verdadero solo al aceptar uno pasado su último día de validez. */
+      aceptadoVencido: boolean;
       motivo: string | null;
       persona: string;
       ahora: Date;
@@ -370,6 +372,7 @@ export function crearRepositorioDePresupuestos(
               motivo_de_anulacion: cambio.motivo,
             }
           : {
+              aceptado_vencido: cambio.aceptadoVencido,
               respondido_por: cambio.persona,
               respondido_en: cambio.ahora,
               motivo_de_rechazo: cambio.motivo,

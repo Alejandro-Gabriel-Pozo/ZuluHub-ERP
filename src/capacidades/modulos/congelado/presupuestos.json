@@ -14,6 +14,10 @@
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
     },
+    "presupuestos.ajustar_precio": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
     "presupuestos.registrar_respuesta": {
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"

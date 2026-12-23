@@ -58,6 +58,8 @@ export const huellaDeLaNota = (nota: NotaEscrita): string =>
 /** Lo que sale a «Guardar»: la factura que corrige (viene de la ruta) y la nota tal cual se escribió, con los importes como TEXTO. `null` mientras falta algo (el botón queda apagado); las cuentas, el tope y el tipo de la clase los valida el servidor. */
 export type PedidoDeNota = Readonly<{
   facturaId: string;
+  /** Las devoluciones que cubre; solo si se tildó alguna. */
+  devoluciones?: readonly string[];
   nota: Readonly<{
     tipo: string;
     puntoDeVenta: string;
@@ -72,7 +74,11 @@ export type PedidoDeNota = Readonly<{
   }>;
 }>;
 
-export function armarElPedidoDeNota(facturaId: string, nota: NotaEscrita): PedidoDeNota | null {
+export function armarElPedidoDeNota(
+  facturaId: string,
+  nota: NotaEscrita,
+  devoluciones: readonly string[] = [],
+): PedidoDeNota | null {
   if (
     nota.tipo === "" ||
     nota.puntoDeVenta === "" ||
@@ -90,6 +96,7 @@ export function armarElPedidoDeNota(facturaId: string, nota: NotaEscrita): Pedid
   const motivo = motivoQueSale(nota.motivo, huellaDeLaNota(nota), null);
   return {
     facturaId,
+    ...(devoluciones.length === 0 ? {} : { devoluciones }),
     nota: {
       tipo: nota.tipo,
       puntoDeVenta: nota.puntoDeVenta,

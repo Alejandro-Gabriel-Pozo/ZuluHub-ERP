@@ -2404,10 +2404,17 @@ describe.skipIf(base === null)(
         try {
           const sql = await readFile(rutaDeReversion(), "utf8");
           // Las devoluciones al proveedor (0084) apuntan a la lista del sistema `valor_de_lista`: se bajan primero.
-          const deDevoluciones = await readFile(
-            join(CARPETA_DE_MIGRACIONES, "reversiones", "0084_revertir_compras_devoluciones.sql"),
-            "utf8",
-          );
+          // Antes, la nota que las cubre (0221), que apunta a ellas.
+          const deDevoluciones = (
+            await Promise.all(
+              [
+                "0221_revertir_devolucion_cubierta_por_nota.sql",
+                "0084_revertir_compras_devoluciones.sql",
+              ].map((archivo) =>
+                readFile(join(CARPETA_DE_MIGRACIONES, "reversiones", archivo), "utf8"),
+              ),
+            )
+          ).join("\n");
           // La diferencia de jornada cerrada (0152) apunta a la sesión y a la jornada: se baja primero.
           const deLaDiferenciaDeJornada = await readFile(
             join(

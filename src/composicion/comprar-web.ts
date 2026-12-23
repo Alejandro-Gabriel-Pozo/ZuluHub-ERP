@@ -46,7 +46,28 @@ export type ProductoParaComprarEnLaPantalla = Readonly<{
 
 export type ProductosParaComprarEnLaPantalla = Readonly<{
   productos: readonly ProductoParaComprarEnLaPantalla[];
+  /** Quedaron productos afuera del tope: la pantalla invita a escribir para ver más. */
+  hayMas: boolean;
 }>;
+
+/** Solo lo que la pantalla muestra de un producto para comprar. */
+export function aProductoDeLaPantalla(
+  p: ProductoParaComprarEnLaPantalla,
+): ProductoParaComprarEnLaPantalla {
+  return {
+    productoId: p.productoId,
+    nombre: p.nombre,
+    unidadBase: p.unidadBase,
+    clase: p.clase,
+    alicuota: p.alicuota,
+    presentaciones: p.presentaciones.map((x) => ({
+      id: x.id,
+      nombre: x.nombre,
+      cantidad: x.cantidad,
+      dePesoVariable: x.dePesoVariable,
+    })),
+  };
+}
 
 export function buscarLosProductosParaComprar(
   d: DependenciasDeComprarWeb,
@@ -59,27 +80,16 @@ export function buscarLosProductosParaComprar(
     entradaDeProductosParaComprar,
     async (entrada) =>
       entrada.ninguno
-        ? ok([])
+        ? ok({ productos: [], hayMas: false })
         : d
             .consultas()
             .productosParaComprar(
               contexto,
               entrada.texto === undefined ? {} : { texto: entrada.texto },
             ),
-    (lista) => ({
-      productos: lista.map((p) => ({
-        productoId: p.productoId,
-        nombre: p.nombre,
-        unidadBase: p.unidadBase,
-        clase: p.clase,
-        alicuota: p.alicuota,
-        presentaciones: p.presentaciones.map((x) => ({
-          id: x.id,
-          nombre: x.nombre,
-          cantidad: x.cantidad,
-          dePesoVariable: x.dePesoVariable,
-        })),
-      })),
+    ({ productos, hayMas }) => ({
+      hayMas,
+      productos: productos.map(aProductoDeLaPantalla),
     }),
   );
 }

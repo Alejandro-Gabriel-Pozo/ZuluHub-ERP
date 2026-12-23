@@ -183,7 +183,7 @@ export type {
   CopiaDeOpcionesId,
 } from "./dominio/identificadores";
 // Para la carta (ocultar-producto, secciones y orden de carta: T2 y T-carta): el id y la validación de forma son del catálogo, el resto de la regla no.
-export { esUuid, seccionDeCartaId, cartaPublicaId } from "./dominio/identificadores";
+export { esUuid, productoId, seccionDeCartaId, cartaPublicaId } from "./dominio/identificadores";
 export {
   renglonesDeSeccion,
   renglonesEnSuOrden,

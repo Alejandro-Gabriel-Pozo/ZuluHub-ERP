@@ -86,6 +86,7 @@ const FORMA_DE_RESPONDER = z.object({
   versionEsperada: entero,
   respuesta: z.enum(["ACEPTADO", "RECHAZADO"]),
   motivo: optativo(texto),
+  confirmaVencido: z.boolean(),
 });
 
 function con<T, S>(esquema: z.ZodType<T>, armar: (forma: T) => S) {

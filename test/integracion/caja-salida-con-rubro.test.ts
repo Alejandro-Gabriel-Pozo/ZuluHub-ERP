@@ -340,6 +340,42 @@ describe.skipIf(base === null)("caja: salida de dinero con rubro y sucursal (GS-
     await delegado.cerrar();
   });
 
+  it("AUTORIZACIÓN: con el permiso delegado pero SIN alcance a la sucursal de la caja, no saca plata (ni salida ni egreso manual) y no escribe nada (DEC-CAJ-131)", async () => {
+    const m = await mundo();
+    const sesionId = await abrir(m);
+    const rubro = await rubroNuevo(m);
+    const sinAlcance = await sumarPersona(dueno, m, "OPERADOR", false);
+    const comoSinAlcance = conAhora(sinAlcance(), en(5));
+    const delegado = entornoConRolPropio();
+    const conPermiso = armarCaja(delegado);
+    const antes = await foto(m);
+    const fuera = { ok: false, error: "SUCURSAL_FUERA_DE_ALCANCE" };
+    expect(
+      await conPermiso.casos.registrarSalidaDeDinero(comoSinAlcance, {
+        claveDeIdempotencia: claveNueva(),
+        cajaId: m.cajaId,
+        medioDePagoId: await efectivoDe(m),
+        cuentaDeCobroId: null,
+        categoria: "GASTO_MENOR",
+        importe: pesos("10.00"),
+        motivo: "Flete",
+        tercero: { nombre: "Pérez" },
+        rubroId: rubro,
+      }),
+    ).toEqual(fuera);
+    expect(
+      await conPermiso.casos.registrarMovimientoManual(comoSinAlcance, {
+        claveDeIdempotencia: claveNueva(),
+        sesionId,
+        sentido: "EGRESO",
+        importe: pesos("10.00"),
+        motivo: "Cambio",
+      }),
+    ).toEqual(fuera);
+    expect(await foto(m)).toBe(antes);
+    await delegado.cerrar();
+  });
+
   it("AUTORIZACIÓN: el operador no saca plata, ni en efectivo ni por otro medio, con o sin rubro (DEC-CAJ-131); sin persona no escribe nada", async () => {
     const m = await mundo();
     await abrir(m);

@@ -1,8 +1,13 @@
 import { errorDeCodigo } from "../../../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { pantallaDeOperacion } from "../../../../../../../../../pantallas/operacion";
 import { hoyEnArgentina } from "../../../../../../../../../pantallas/entrada-del-listado";
-import { cargarLoDeCargarUnaNota } from "../../../../../../../../../servidor/notas";
+import {
+  cargarLasDevolucionesPorCubrir,
+  cargarLoDeCargarUnaNota,
+} from "../../../../../../../../../servidor/notas";
 import { ErrorDelDetalle } from "../../../../../../../../../ui/patrones/ErrorDelDetalle";
+import { formatearFecha } from "../../../../../../../../../ui/patrones/formato-fiscal";
+import { textosDeDevoluciones } from "../../../../../../../../../ui/plantillas/compras/devoluciones/textos-de-devoluciones";
 import { FormularioDeCargarNota } from "../../../../../../../../../ui/plantillas/compras/notas/FormularioDeCargarNota.cliente";
 import { claseDeLaDireccion } from "../../../../../../../../../ui/plantillas/compras/notas/modelo-de-notas";
 import { textosDeNotas } from "../../../../../../../../../ui/plantillas/compras/notas/textos-de-notas";
@@ -33,8 +38,14 @@ export default async function PaginaDeCargarUnaNota({ params, searchParams }: Pr
         id,
       );
       if (!previo.ok) return <ErrorDelDetalle error={previo.error} />;
+      const porCubrir =
+        clase === "credito" ? await cargarLasDevolucionesPorCubrir(contexto, id) : [];
       return (
         <FormularioDeCargarNota
+          devolucionesPorCubrir={porCubrir.map((d) => ({
+            devolucionId: d.devolucionId,
+            etiqueta: `${textosDeDevoluciones().devolucion} ${String(d.numero)} · ${formatearFecha(d.fechaNegocio)}`,
+          }))}
           hoy={hoyEnArgentina(new Date())}
           clase={clase}
           facturaId={id}

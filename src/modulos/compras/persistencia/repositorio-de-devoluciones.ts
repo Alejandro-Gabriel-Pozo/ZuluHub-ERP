@@ -1,3 +1,12 @@
+import {
+  metodosDeLosVinculosConCompras,
+  type RepositorioDeLosVinculosConCompras,
+} from "./devoluciones-y-sus-compras";
+import {
+  metodosDeLaNotaPendiente,
+  PENDIENTE_DE_NOTA,
+  type RepositorioDeLaNotaPendiente,
+} from "./devoluciones-pendientes-de-nota";
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import type { ComprasDb } from "./esquema";
@@ -28,6 +37,8 @@ export type DevolucionGuardada = Readonly<{
   anuladaEn: Date | null;
   motivoDeAnulacion: string | null;
   version: number;
+  /** Marcada para nota de crédito, confirmada y todavía sin una nota vigente que la cubra («Nota de crédito pendiente»). */
+  notaPendiente: boolean;
 }>;
 
 export type LineaDeDevolucionGuardada = Readonly<{
@@ -69,6 +80,8 @@ export type AltaDeDevolucion = Readonly<{
   huella: string;
   hechoEn: Date;
   registradoPor: PersonaId;
+  /** Sin recepción separada: nace esperando la nota de crédito. */
+  notaPendiente: boolean;
 }>;
 
 export type NuevaLineaDeDevolucion = LineaDeDevolucionGuardada;
@@ -81,7 +94,8 @@ export type LineaDeDevolucionConProducto = LineaDeDevolucionGuardada &
  * Las devoluciones de mercadería al proveedor (0084): la cabecera (con el número y la jornada que fija la base), sus líneas (con el renglón de stock de cada una) y la
  * anulación. La base impone que solo cambie su estado, el tope de lo recibido y el motivo de la lista; acá solo se lee y se escribe.
  */
-export interface RepositorioDeDevoluciones {
+export interface RepositorioDeDevoluciones
+  extends RepositorioDeLaNotaPendiente, RepositorioDeLosVinculosConCompras {
   porClave(empresa: EmpresaId, clave: string): Promise<DevolucionGuardada | null>;
   obtener(empresa: EmpresaId, id: string): Promise<DevolucionGuardada | null>;
   /** Con `FOR UPDATE`: anular una misma devolución dos veces a la vez se serializa por acá. */
@@ -103,15 +117,6 @@ export interface RepositorioDeDevoluciones {
     id: string,
     datos: Readonly<{ por: PersonaId; motivo: string }>,
   ): Promise<void>;
-  /** Los números de las devoluciones CONFIRMADAS con alguna línea vinculada a esa compra, de menor a mayor y sin repetir (lo que frena anularla). */
-  vigentesDeLaCompra(empresa: EmpresaId, recepcionId: string): Promise<readonly number[]>;
-  /** Lo devuelto y vigente (devoluciones CONFIRMADAS) de una línea de una compra, en texto exacto (`0` si nada): lo recibido no puede bajar de acá. */
-  devueltoVigenteDeLaLinea(empresa: EmpresaId, recepcionId: string, linea: number): Promise<string>;
-  /**
-   * Toma `FOR SHARE` las compras de origen de una devolución, de a una y por id: una anulación de la misma compra (`FOR UPDATE`) espera a esta devolución y una devolución espera a esa
-   * anulación. Se toman ANTES de la salida de stock para respetar el orden de bloqueos de anular (compra, después stock) y no dar abrazo mortal.
-   */
-  compartirCompras(empresa: EmpresaId, recepcionIds: readonly string[]): Promise<void>;
   /** Las líneas de las compras confirmadas de un proveedor y sucursal con algo por devolver (`lectura-de-compras-para-devolver.ts`). */
   lineasParaDevolver: LecturaDeComprasParaDevolver;
   /** Los motivos activos de la lista del sistema (`MOTIVOS_DE_RECHAZO`), por nombre: lo que se ofrece al devolver. */
@@ -141,6 +146,7 @@ type FilaDeDevolucion = {
   anulada_en: Date | null;
   motivo_de_anulacion: string | null;
   version: number;
+  nota_pendiente: boolean;
 };
 
 function aDevolucion(f: FilaDeDevolucion): DevolucionGuardada {
@@ -165,6 +171,7 @@ function aDevolucion(f: FilaDeDevolucion): DevolucionGuardada {
     anuladaEn: f.anulada_en,
     motivoDeAnulacion: f.motivo_de_anulacion,
     version: f.version,
+    notaPendiente: f.nota_pendiente,
   };
 }
 
@@ -191,6 +198,7 @@ export function crearRepositorioDeDevoluciones(db: Kysely<ComprasDb>): Repositor
         "d.anulada_en as anulada_en",
         "d.motivo_de_anulacion as motivo_de_anulacion",
         "d.version as version",
+        PENDIENTE_DE_NOTA.as("nota_pendiente"),
       ]);
   return {
     async porClave(empresa, clave) {
@@ -232,12 +240,14 @@ export function crearRepositorioDeDevoluciones(db: Kysely<ComprasDb>): Repositor
           huella: alta.huella,
           hecho_en: alta.hechoEn,
           registrado_por: alta.registradoPor,
+          nota_pendiente: alta.notaPendiente,
         })
         .onConflict((oc) => oc.doNothing())
         .returning("id")
         .executeTakeFirst();
       return fila?.id;
     },
+    ...metodosDeLaNotaPendiente(db),
     async insertarLineas(empresa, devolucionId, lineas) {
       if (lineas.length === 0) return;
       await db
@@ -307,49 +317,7 @@ export function crearRepositorioDeDevoluciones(db: Kysely<ComprasDb>): Repositor
         .where("id", "=", id)
         .execute();
     },
-    async vigentesDeLaCompra(empresa, recepcionId) {
-      if (!esUuid(recepcionId)) return [];
-      const filas = await db
-        .selectFrom("linea_de_devolucion as l")
-        .innerJoin("devolucion_a_proveedor as d", (j) =>
-          j.onRef("d.id", "=", "l.devolucion_id").onRef("d.empresa_id", "=", "l.empresa_id"),
-        )
-        .select("d.numero as numero")
-        .distinct()
-        .where("l.empresa_id", "=", empresa)
-        .where("l.recepcion_id", "=", recepcionId)
-        .where("d.estado", "=", "CONFIRMADA")
-        .orderBy("d.numero")
-        .execute();
-      return filas.map((f) => f.numero);
-    },
-    async devueltoVigenteDeLaLinea(empresa, recepcionId, linea) {
-      if (!esUuid(recepcionId)) return "0";
-      const fila = await db
-        .selectFrom("linea_de_devolucion as l")
-        .innerJoin("devolucion_a_proveedor as d", (j) =>
-          j.onRef("d.id", "=", "l.devolucion_id").onRef("d.empresa_id", "=", "l.empresa_id"),
-        )
-        .select(sql<string>`coalesce(sum(l.cantidad), 0)::text`.as("devuelto"))
-        .where("l.empresa_id", "=", empresa)
-        .where("l.recepcion_id", "=", recepcionId)
-        .where("l.linea_de_recepcion", "=", linea)
-        .where("d.estado", "=", "CONFIRMADA")
-        .executeTakeFirstOrThrow();
-      return fila.devuelto;
-    },
-    async compartirCompras(empresa, recepcionIds) {
-      const ids = [...new Set(recepcionIds)].filter(esUuid).sort();
-      for (const id of ids) {
-        await db
-          .selectFrom("recepcion")
-          .select("id")
-          .where("empresa_id", "=", empresa)
-          .where("id", "=", id)
-          .forShare()
-          .executeTakeFirst();
-      }
-    },
+    ...metodosDeLosVinculosConCompras(db),
     lineasParaDevolver: (empresa, filtro) => lineasParaDevolverDe(db, empresa, filtro),
     async motivosActivos() {
       return await db

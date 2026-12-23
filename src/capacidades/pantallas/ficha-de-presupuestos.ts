@@ -10,6 +10,12 @@ const ACEPTADA: FuenteDeTexto = {
   donde:
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (filas 173 y 174) y arquitectura/decisiones/registro/DEC-VEN-119.json del repositorio de código",
 };
+const DE_VENCIDO: FuenteDeTexto = {
+  decidio:
+    "por delegación del dueño (filas 173 y 174 de decisiones-del-dueno-2026-11.md), 22/12/2026: confirmación al aceptar un presupuesto vencido (DEC-VEN-125)",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (filas 173 y 174) y arquitectura/decisiones/registro/DEC-VEN-125.json del repositorio de código",
+};
 const DE_LA_LISTA = "lista de presupuestos";
 const DEL_PRESUPUESTO = "formulario y detalle del presupuesto";
 const PAGINAS = "apps/web/app/s/app/(operacion)/presupuestos";
@@ -134,6 +140,7 @@ export const FICHA_DE_PRESUPUESTO = {
     "presupuestos.accion.anular": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
     "presupuestos.campo.motivo": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
     "presupuestos.accion.aceptado": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.aviso.aceptar_vencido": { usos: [DEL_PRESUPUESTO], fuente: DE_VENCIDO },
     "presupuestos.accion.rechazado": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
     "presupuestos.accion.reemplazar": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
     "presupuestos.estado.borrador": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },

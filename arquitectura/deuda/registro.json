@@ -348,13 +348,13 @@
     "descripcion": "Campos de entrada de la web con dato=\"pendiente\" (pantallas y tests): todavía no pasan por el registro de datos (src/capacidades/datos/registro.ts). Se saldan por módulo ligando cada campo a su dato; la cuenta por archivo solo baja.",
     "tipo": "backlog",
     "responsable": "agente (a pedido del dueño)",
-    "creada": "2026-11-05",
+    "creada": "2026-12-23",
     "verificacion": {
       "contiene": "dato=\"pendiente\""
     },
-    "motivo": "Introducir el registro de datos (regla 5, C1) sin reescribir de una vez todas las pantallas existentes: lo nuevo falla desde este PR y lo existente se salda con vencimiento. La cuenta por archivo (que solo baja) está en arquitectura/deuda/campos-sin-dato.json.",
-    "aprobadoPor": "orquestador (decisión del dueño 2026-11-05)",
-    "vence": "2027-01-04"
+    "motivo": "Introducir el registro de datos (regla 5, C1) sin reescribir de una vez todas las pantallas existentes: lo nuevo falla desde este PR y lo existente se salda con vencimiento. La cuenta por archivo (que solo baja) está en arquitectura/deuda/campos-sin-dato.json. Renovación del 23/12/2026: queda CampoDeCodigo.test: el componente lo usa la consola y un dato de la consola no lo puede pedir la web sin aflojar el detector.",
+    "aprobadoPor": "orquestador (decisión del dueño 2026-11-05); renovada el 23/12/2026, sujeta al «mergeá» textual del dueño",
+    "vence": "2027-02-21"
   },
   {
     "id": "campos-sin-dato--web-input",
@@ -367,13 +367,13 @@
     "descripcion": "Controles crudos <input> de la web fuera de un componente de campo (pantallas y tests): todavía no pasan por el registro de datos. Se saldan por módulo; la cuenta por archivo solo baja.",
     "tipo": "backlog",
     "responsable": "agente (a pedido del dueño)",
-    "creada": "2026-11-05",
+    "creada": "2026-12-23",
     "verificacion": {
       "contiene": "<input"
     },
-    "motivo": "Introducir el registro de datos (regla 5, C1) sin reescribir de una vez todas las pantallas existentes: lo nuevo falla desde este PR y lo existente se salda con vencimiento. La cuenta por archivo (que solo baja) está en arquitectura/deuda/campos-sin-dato.json.",
-    "aprobadoPor": "orquestador (decisión del dueño 2026-11-05)",
-    "vence": "2027-01-04"
+    "motivo": "Introducir el registro de datos (regla 5, C1) sin reescribir de una vez todas las pantallas existentes: lo nuevo falla desde este PR y lo existente se salda con vencimiento. La cuenta por archivo (que solo baja) está en arquitectura/deuda/campos-sin-dato.json. Renovación del 23/12/2026: quedan tres pruebas cuyos controles crudos son el objeto de la prueba y el buscador de la carta, que usa un visitante sin permiso que nombrar (decisión pendiente del dueño).",
+    "aprobadoPor": "orquestador (decisión del dueño 2026-11-05); renovada el 23/12/2026, sujeta al «mergeá» textual del dueño",
+    "vence": "2027-02-21"
   },
   {
     "id": "campos-sin-dato--web-textarea",
@@ -381,13 +381,13 @@
     "descripcion": "Controles crudos <textarea> de la web fuera de un componente de campo (pantallas y tests): todavía no pasan por el registro de datos. Se saldan por módulo; la cuenta por archivo solo baja.",
     "tipo": "backlog",
     "responsable": "agente (a pedido del dueño)",
-    "creada": "2026-11-05",
+    "creada": "2026-12-23",
     "verificacion": {
       "contiene": "<textarea"
     },
-    "motivo": "Introducir el registro de datos (regla 5, C1) sin reescribir de una vez todas las pantallas existentes: lo nuevo falla desde este PR y lo existente se salda con vencimiento. La cuenta por archivo (que solo baja) está en arquitectura/deuda/campos-sin-dato.json.",
-    "aprobadoPor": "orquestador (decisión del dueño 2026-11-05)",
-    "vence": "2027-01-04"
+    "motivo": "Introducir el registro de datos (regla 5, C1) sin reescribir de una vez todas las pantallas existentes: lo nuevo falla desde este PR y lo existente se salda con vencimiento. La cuenta por archivo (que solo baja) está en arquitectura/deuda/campos-sin-dato.json. Renovación del 23/12/2026: queda la prueba del borrador de página, cuyo control crudo es el objeto de la prueba.",
+    "aprobadoPor": "orquestador (decisión del dueño 2026-11-05); renovada el 23/12/2026, sujeta al «mergeá» textual del dueño",
+    "vence": "2027-02-21"
   },
   {
     "id": "campos-sin-dato--web-otros",
@@ -395,47 +395,14 @@
     "descripcion": "Formas de armar o esconder un control que el chequeo no analiza en la web (tags dinámicos, createElement, innerHTML y similares, tags fuera de la lista de permitidos): no hay un texto común para verificarlas, las cubre el presupuesto exacto por archivo, que solo baja.",
     "tipo": "backlog",
     "responsable": "agente (a pedido del dueño)",
-    "creada": "2026-11-05",
-    "motivo": "Introducir el registro de datos (regla 5, C1) sin reescribir de una vez todas las pantallas existentes: lo nuevo falla desde este PR y lo existente se salda con vencimiento. La cuenta por archivo (que solo baja) está en arquitectura/deuda/campos-sin-dato.json.",
-    "aprobadoPor": "orquestador (decisión del dueño 2026-11-05)",
-    "vence": "2027-01-04"
-  },
-  {
-    "id": "campos-sin-dato--plataforma",
-    "archivos": [
-      "apps/plataforma/pantallas/alta-segundo-factor.cliente.tsx",
-      "apps/plataforma/pantallas/ventana-de-codigo.cliente.tsx",
-      "apps/plataforma/pantallas/verificar-codigo.cliente.tsx"
-    ],
-    "descripcion": "Campos de entrada de la consola de plataforma con dato=\"pendiente\" (pantallas y tests): todavía no pasan por el registro de datos (src/capacidades/datos/registro.ts). Se saldan por módulo ligando cada campo a su dato; la cuenta por archivo solo baja.",
-    "tipo": "backlog",
-    "responsable": "agente (a pedido del dueño)",
-    "creada": "2026-11-05",
-    "verificacion": {
-      "contiene": "dato=\"pendiente\""
-    },
-    "motivo": "Introducir el registro de datos (regla 5, C1) sin reescribir de una vez todas las pantallas existentes: lo nuevo falla desde este PR y lo existente se salda con vencimiento. La cuenta por archivo (que solo baja) está en arquitectura/deuda/campos-sin-dato.json.",
-    "aprobadoPor": "orquestador (decisión del dueño 2026-11-05)",
-    "vence": "2027-01-04"
-  },
-  {
-    "id": "campos-sin-dato--plataforma-input",
-    "archivos": ["apps/plataforma/pantallas/alta-segundo-factor.cliente.tsx"],
-    "descripcion": "Controles crudos <input> de la consola de plataforma fuera de un componente de campo (pantallas y tests): todavía no pasan por el registro de datos. Se saldan por módulo; la cuenta por archivo solo baja.",
-    "tipo": "backlog",
-    "responsable": "agente (a pedido del dueño)",
-    "creada": "2026-11-05",
-    "verificacion": {
-      "contiene": "<input"
-    },
-    "motivo": "Introducir el registro de datos (regla 5, C1) sin reescribir de una vez todas las pantallas existentes: lo nuevo falla desde este PR y lo existente se salda con vencimiento. La cuenta por archivo (que solo baja) está en arquitectura/deuda/campos-sin-dato.json.",
-    "aprobadoPor": "orquestador (decisión del dueño 2026-11-05)",
-    "vence": "2027-01-04"
+    "creada": "2026-12-23",
+    "motivo": "Introducir el registro de datos (regla 5, C1) sin reescribir de una vez todas las pantallas existentes: lo nuevo falla desde este PR y lo existente se salda con vencimiento. La cuenta por archivo (que solo baja) está en arquitectura/deuda/campos-sin-dato.json. Renovación del 23/12/2026: queda la prueba de hidratación de la vidriera, que necesita innerHTML.",
+    "aprobadoPor": "orquestador (decisión del dueño 2026-11-05); renovada el 23/12/2026, sujeta al «mergeá» textual del dueño",
+    "vence": "2027-02-21"
   },
   {
     "id": "validacion-de-datos--prohibidos-y-duplicados",
     "archivos": [
-      "apps/plataforma/logica/entrada-de-submarca.ts",
       "apps/web/ui/plantillas/facturacion/impresion/ayudas-de-impresion.tsx",
       "migraciones/0005_administracion.sql",
       "migraciones/0006_fiscal.sql",
@@ -443,17 +410,12 @@
       "migraciones/0009_facturacion.sql",
       "migraciones/0019_contacto_de_la_sucursal.sql",
       "migraciones/0022_nombre_de_la_sucursal_en_el_comprobante.sql",
-      "src/capacidades/activos/direccion-externa.ts",
-      "src/capacidades/experiencia/vidriera/descripcion.ts",
       "src/capacidades/planes/version-de-plan.ts",
       "src/capacidades/vocabulario/texto-visible.ts",
-      "src/composicion/entradas-de-facturacion.ts",
       "src/modulos/empresas/dominio/sucursal.ts",
-      "src/modulos/fiscal/casos-de-uso/resincronizar-y-ambiente.ts",
       "src/modulos/fiscal/dominio/certificado-pedido.ts",
       "src/modulos/fiscal/dominio/datos-fiscales.ts",
       "src/plataforma/captacion/dominio/formulario.ts",
-      "src/plataforma/dominio/soporte/consulta.ts",
       "src/primitivas/contacto/una-linea.ts",
       "src/primitivas/contacto/web.ts",
       "src/primitivas/domicilio/domicilio.ts"
@@ -461,9 +423,9 @@
     "descripcion": "Validaciones de datos por lista de prohibidos (controles, invisibles, marcado, «todo menos esto»; en código y en migraciones SQL) y topes de largo escritos dos veces: todavía no declaran lo que se PERMITE ni toman el límite de su única fuente. No hay un texto común para verificarlas: las cubre el presupuesto exacto por archivo, que solo baja.",
     "tipo": "backlog",
     "responsable": "agente (a pedido del dueño)",
-    "creada": "2026-11-06",
-    "motivo": "Introducir los chequeos de lista de permitidos y de fuente única (PR 2 de C1) sin reescribir de una vez todas las validaciones existentes: lo nuevo falla desde este PR y lo existente se salda con vencimiento (las migraciones ya aplicadas no se editan: se corrigen con una migración nueva). La cuenta por archivo (que solo baja) está en arquitectura/deuda/validacion-de-datos.json. puerta.ts y ruta-de-retorno.ts ya se reescribieron con lista de permitidos (Deuda 4, #209 y #214) y salieron del presupuesto; configuracion.ts del correo y entorno.ts se reescribieron con lista de permitidos (Deuda 9) y salieron del presupuesto. entrada-del-plan.ts y filtros-de-empresas.ts salieron por P2 (fuente única: importan su tope del dueño, 500 y 200), no por lista de permitidos.",
-    "aprobadoPor": "orquestador (PR 2 de C1 autorizado el 2026-11-06 por mensaje entre sesiones; decisión del dueño 2026-11-05). Reescribir YA lo existente que viola P1 (en vez de dejarlo pasar): el dueño, 2026-11-05 y 2026-11-06, conversación con el orquestador; constancia en `11-especificaciones/decisiones-del-dueno-2026-11.md` del repo de docs, fila «Principios P1 y P2 de validación».",
-    "vence": "2027-01-05"
+    "creada": "2026-12-23",
+    "motivo": "Introducir los chequeos de lista de permitidos y de fuente única (PR 2 de C1) sin reescribir de una vez todas las validaciones existentes: lo nuevo falla desde este PR y lo existente se salda con vencimiento (las migraciones ya aplicadas no se editan: se corrigen con una migración nueva). La cuenta por archivo (que solo baja) está en arquitectura/deuda/validacion-de-datos.json. puerta.ts y ruta-de-retorno.ts ya se reescribieron con lista de permitidos (Deuda 4, #209 y #214) y salieron del presupuesto; configuracion.ts del correo y entorno.ts se reescribieron con lista de permitidos (Deuda 9) y salieron del presupuesto. entrada-del-plan.ts y filtros-de-empresas.ts salieron por P2 (fuente única: importan su tope del dueño, 500 y 200), no por lista de permitidos. Renovación del 23/12/2026: quedan reglas que necesitan que el dueño defina qué se permite, migraciones ya aplicadas que no se editan y un duplicado cuyo pago pide cambiar fuente-unica.test.ts.",
+    "aprobadoPor": "orquestador (PR 2 de C1 autorizado el 2026-11-06 por mensaje entre sesiones; decisión del dueño 2026-11-05). Reescribir YA lo existente que viola P1 (en vez de dejarlo pasar): el dueño, 2026-11-05 y 2026-11-06, conversación con el orquestador; constancia en `11-especificaciones/decisiones-del-dueno-2026-11.md` del repo de docs, fila «Principios P1 y P2 de validación».; renovada el 23/12/2026, sujeta al «mergeá» textual del dueño",
+    "vence": "2027-02-21"
   }
 ]

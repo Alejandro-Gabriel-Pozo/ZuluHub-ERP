@@ -36,6 +36,7 @@ export function PantallaDeDetalleDeDevolucion({
         {textos.titulo}
       </EnlaceDeAccion>
       {f.anulada ? <Insignia tono="peligro">{textos.anulada}</Insignia> : null}
+      {f.notaPendiente ? <Insignia tono="aviso">{textos.notaPendiente}</Insignia> : null}
       <p className={estilos["suave"]}>{f.proveedorYFecha}</p>
       <p className={estilos["renglon"]}>
         <span className={estilos["suave"]}>{f.motivo.rotulo}</span>
