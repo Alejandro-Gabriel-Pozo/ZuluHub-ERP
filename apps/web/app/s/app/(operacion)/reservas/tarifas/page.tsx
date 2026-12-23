@@ -9,7 +9,7 @@ import {
   cargarLosProductosParaTarifas,
 } from "../../../../../../servidor/tarifas-de-reservas";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
-import { armarLasPestanas } from "../../../../../../ui/plantillas/reservas/modelo-de-reservas";
+import { armarLasPestanas } from "../../../../../../ui/plantillas/reservas/modelo-de-pestanas";
 import { armarLasTarifas } from "../../../../../../ui/plantillas/reservas/modelo-de-tarifas";
 import { PantallaDeTarifas } from "../../../../../../ui/plantillas/reservas/PantallaDeTarifas";
 import { crearTarifaAccion } from "../../../acciones-de-tarifas";

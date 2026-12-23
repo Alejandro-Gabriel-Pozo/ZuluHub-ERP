@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
-import type { PestanasArmadas } from "./modelo-de-reservas";
+import type { PestanasArmadas } from "./modelo-de-pestanas";
 import type { ListaDeTarifasArmada } from "./modelo-de-tarifas";
 import { PestanasDeReservas } from "./PestanasDeReservas";
 import estilos from "./Reservas.module.css";

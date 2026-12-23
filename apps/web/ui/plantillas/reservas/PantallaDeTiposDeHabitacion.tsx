@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Insignia } from "../../componentes/Insignia";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
-import type { ListaDeTiposArmada, PestanasArmadas } from "./modelo-de-reservas";
+import type { ListaDeTiposArmada } from "./modelo-de-reservas";
+import type { PestanasArmadas } from "./modelo-de-pestanas";
 import { PestanasDeReservas } from "./PestanasDeReservas";
 import estilos from "./Reservas.module.css";
 import {

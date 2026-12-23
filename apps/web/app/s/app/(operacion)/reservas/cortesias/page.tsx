@@ -3,7 +3,7 @@ import { cargarLasCortesias } from "../../../../../../servidor/cortesias-de-rese
 import { pantallasVisiblesDeReservas } from "../../../../../../servidor/ofertas-de-reservas";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { armarLasCortesias } from "../../../../../../ui/plantillas/reservas/modelo-de-cortesias";
-import { armarLasPestanas } from "../../../../../../ui/plantillas/reservas/modelo-de-reservas";
+import { armarLasPestanas } from "../../../../../../ui/plantillas/reservas/modelo-de-pestanas";
 import { PantallaDeCortesias } from "../../../../../../ui/plantillas/reservas/PantallaDeCortesias";
 
 // `/reservas/cortesias?desde=&hasta=`: las noches sin cargo por jornada y persona de la sucursal de trabajo (DEC-RES-058 y 065). El permiso (`estadias.dar_cortesia`) y el módulo los decide la consulta.
