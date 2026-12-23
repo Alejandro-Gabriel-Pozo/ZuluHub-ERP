@@ -865,5 +865,111 @@
       "decision": "DEC-RES-049"
     },
     "marcadores": ["nombre"]
+  },
+  "reservas.tarifas.titulo": {
+    "porDefecto": "Tarifas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.agregar": {
+    "porDefecto": "Agregar tarifa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.editar": {
+    "porDefecto": "Editar tarifa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.vacio": {
+    "porDefecto": "Todavía no hay tarifas.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.redondeo": {
+    "porDefecto": "Redondeo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.redondeo_de": {
+    "porDefecto": "Redondeo {paso}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    },
+    "marcadores": ["paso"]
+  },
+  "reservas.tarifas.pausar": {
+    "porDefecto": "Pausar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.pausada": {
+    "porDefecto": "Pausada",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.concepto_base": {
+    "porDefecto": "Concepto base",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.se_cobra": {
+    "porDefecto": "Se cobra",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.cobro.por_armado": {
+    "porDefecto": "Por armado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.cobro.por_adultos": {
+    "porDefecto": "Por cantidad de adultos",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.cobro.por_persona": {
+    "porDefecto": "Por persona adulta",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.error.tarifa_ya_existe": {
+    "porDefecto": "Ya hay una tarifa con ese nombre.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.error.tarifa_cambio": {
+    "porDefecto": "Otra persona cambió esta tarifa. Volvé a abrirla.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
   }
 }

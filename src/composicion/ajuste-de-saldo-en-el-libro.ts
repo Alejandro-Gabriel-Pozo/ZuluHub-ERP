@@ -23,7 +23,7 @@ import { comoTxDeSaldos, codigoDelLibro } from "./libro-de-proveedores-apoyo";
 /**
  * El ajuste manual del saldo de un proveedor en el libro de saldos (Compras CP-5): la parte del puerto `LibroDeProveedores` que asienta un `AJUSTE_DE_SALDO` (±) y lo anula con el espejo del libro. Trabaja DENTRO de la transacción de
  * Compras, que ya autorizó. El motivo va en el detalle del asiento (el libro lo exige y guarda quién y cuándo); el importe es `bigint` en centavos y la distribución por sucursal sale de los porcentajes con la regla del libro
- * (`distribuirPorCentroDeCosto`: cada parte es el piso en centavos y el sobrante va a la primera).
+ * (`distribuirPorCentroDeCosto`: el centavo va al mayor resto, después al de mayor importe y después al orden fijo).
  */
 type Parte = Pick<LibroDeProveedores, "registrarAjusteDeSaldo" | "anularAjusteDeSaldo">;
 

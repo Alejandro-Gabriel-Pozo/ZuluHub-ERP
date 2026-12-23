@@ -69,6 +69,33 @@ describe("distribuirPorCentroDeCosto (propiedades)", () => {
     );
   });
 
+  it("si el importe no pasa lo pendiente total, ningún centro recibe más de lo que le queda", () => {
+    fc.assert(
+      fc.property(
+        fc.array(fc.bigInt({ min: 1n, max: 100_000n }), { minLength: 1, maxLength: 5 }),
+        fc.bigInt({ min: 0n, max: 10n ** 9n }),
+        (pendientes, azar) => {
+          const total = 1n + (azar % pendientes.reduce((a, p) => a + p, 0n));
+          const porCentro = pendientes.map((p, i) => ({
+            centroDeCosto: `00000000-0000-4000-8000-0000000000${i}0`,
+            pendiente: importeDe(p),
+          }));
+          const r = distribuirPorCentroDeCosto({
+            importe: importeDe(total),
+            imputaciones: [],
+            pendientePorCentro: porCentro,
+          });
+          expect(r.ok).toBe(true);
+          if (!r.ok) return;
+          for (const parte of r.valor) {
+            const suyo = porCentro.find((p) => p.centroDeCosto === parte.centroDeCosto);
+            expect(parte.importe.unidades <= (suyo?.pendiente.unidades ?? 0n)).toBe(true);
+          }
+        },
+      ),
+    );
+  });
+
   it("con signo negativo (un pago, una nota de crédito) también suma exacto, y el espejo es su negativo exacto", () => {
     fc.assert(
       fc.property(centavos, fc.array(pendiente, { maxLength: 5 }), (total, pendientes) => {
