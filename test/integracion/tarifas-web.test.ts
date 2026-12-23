@@ -66,7 +66,7 @@ describe.skipIf(base === null)("tarifas de la web", () => {
     d = {
       casosDeUso: () => casos,
       consultas: () => consultas,
-      catalogo: () => ({ productosVendibles: async () => ({ ok: true, valor: [] }) }),
+      catalogo: () => ({ productosVendibles: () => Promise.resolve({ ok: true, valor: [] }) }),
       respuesta: { registrar: () => undefined },
     };
     dueno = new pg.Client({ connectionString: propia.base.dueno });

@@ -21,11 +21,15 @@ describe.skipIf(base === null)("catálogo: productosVendibles", () => {
     if (base !== null) await c.cerrar();
   });
 
-  const crear = async (e: EscenarioDeCatalogo, nombre: string, claseDeUso = "VENDIBLE") =>
+  const crear = async (
+    e: EscenarioDeCatalogo,
+    nombre: string,
+    claseDeUso: "VENDIBLE" | "MATERIA_PRIMA" = "VENDIBLE",
+  ) =>
     valorDe(
       await c.casos.crearProducto(e.gerente, {
         id: nuevoId(),
-        claseDeUso: claseDeUso as "VENDIBLE",
+        claseDeUso,
         nombre,
         unidadBaseId: "UNIDAD",
         alicuota: "21",
