@@ -174,3 +174,24 @@ describe("Cuenta y la configuración de caja", () => {
     await expect.element(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
   });
 });
+
+describe.each([390, 1280])("Cuenta: lista de accesos (%i px)", (ancho) => {
+  it("cada acceso ocupa su renglón entero, con 48 px o más y poco aire entre uno y otro", async () => {
+    await page.viewport(ancho, 900);
+    await render(cuenta(true, true, true));
+    const cajas = ["Configuración fiscal", "Contacto de la sucursal", "Usuarios"].map((name) =>
+      page.getByRole("link", { name }).element().getBoundingClientRect(),
+    );
+    const contenedor = page
+      .getByRole("button", { name: "Cerrar sesión" })
+      .element()
+      .getBoundingClientRect();
+    for (const caja of cajas) {
+      expect(caja.height).toBeGreaterThanOrEqual(48);
+      expect(Math.abs(caja.width - contenedor.width)).toBeLessThan(2);
+    }
+    const [primero, segundo] = cajas as [DOMRect, DOMRect];
+    expect(segundo.top - primero.bottom).toBeLessThanOrEqual(12);
+    await page.viewport(390, 844);
+  });
+});

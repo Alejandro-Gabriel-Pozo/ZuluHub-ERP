@@ -64,6 +64,22 @@ a.fila:focus-visible {
   font-weight: var(--tipo-peso-fuerte);
 }
 
+.modulos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+/* En la computadora los módulos van en columnas: los permisos se comparan sin recorrer la página entera. */
+@media (min-width: 64rem) {
+  .modulos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    align-items: start;
+    gap: var(--espacio-4);
+  }
+}
+
 .botones {
   display: flex;
   flex-wrap: wrap;

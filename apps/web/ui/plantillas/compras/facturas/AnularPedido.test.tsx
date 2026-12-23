@@ -4,6 +4,8 @@ import { page } from "vitest/browser";
 import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
 import type { AccionDeAnularPedido } from "../pedidos-de-pago/HojaDeAnularPedido.cliente";
 import { HistorialDeLaFactura } from "./HistorialDeLaFactura";
+import { HojaDeAnularFactura } from "./HojaDeAnularFactura.cliente";
+import { textosDeFacturas } from "./textos-de-facturas";
 import type { RastroParaLaPantalla } from "./modelo-del-historial";
 import { textosDelHistorial } from "./textos-del-historial";
 
@@ -24,7 +26,7 @@ const rastro = (pedidoParaAnular: string | null): RastroParaLaPantalla => ({
   ],
 });
 const TEXTOS = { anular: "Anular", motivo: "Motivo", cancelar: "Cancelar", cerrar: "Cerrar" };
-const boton = () => page.getByRole("button", { name: "Anular", exact: true });
+const boton = () => page.getByRole("button", { name: "Anular un pedido de pago", exact: true });
 const pantalla = (pedido: string | null, accion?: AccionDeAnularPedido) =>
   render(
     <HistorialDeLaFactura
@@ -61,5 +63,26 @@ describe("«Anular» un pedido de pago que no salió", () => {
     await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
     expect((accion.mock.calls[0]?.[1] as FormData).get("motivo")).toBe("No salió el correo");
     expect(await violacionesDeAccesibilidad(vista.container)).toEqual([]);
+  });
+
+  it("en la misma ficha, el botón del pedido y el de la factura dicen qué anula cada uno", async () => {
+    await render(
+      <>
+        <HistorialDeLaFactura
+          rastro={rastro(PEDIDO)}
+          textos={textosDelHistorial()}
+          anular={{ accion: () => nada, textos: TEXTOS }}
+        />
+        <HojaDeAnularFactura
+          accion={() => Promise.resolve({ estado: "INICIAL" })}
+          textos={{ ...TEXTOS, titulo: textosDeFacturas().tituloDeAnularFactura }}
+        />
+      </>,
+    );
+    await expect.element(boton()).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Anular una factura de proveedor", exact: true }))
+      .toBeVisible();
+    expect(page.getByRole("button", { name: "Anular", exact: true }).query()).toBeNull();
   });
 });

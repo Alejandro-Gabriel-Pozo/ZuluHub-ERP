@@ -36,6 +36,14 @@ describe.skipIf(base === null)(
       await p.waitForLoadState("networkidle");
       return respuesta;
     };
+    /**
+     * Una hoja que salió bien recarga la ficha (`window.location.assign`), y el botón puede irse ANTES de esa recarga: sin esperarla, el `goto` que sigue choca con ella. El `load` se escucha desde antes del envío.
+     */
+    const yEsperarLaRecarga = async (p: Page, enviar: () => Promise<unknown>) => {
+      const recarga = p.waitForEvent("load");
+      await enviar();
+      await recarga;
+    };
     const sinViolacionesDeAxe = async (p: Page = pagina) =>
       expect(await violacionesGravesDeAxe(p)).toEqual([]);
     const contar = async (sql: string, parametros: unknown[]) =>
@@ -383,16 +391,18 @@ describe.skipIf(base === null)(
         throw error;
       }
       await ir(pagina, `/compras/facturas/${facturaId}`);
-      // El de la factura se llama igual y está abajo: este es el de la fila del pedido en el historial.
+      // El de la fila del pedido en el historial (el de la factura, abajo, dice otra cosa).
       const delPedido = pagina
         .getByRole("listitem")
         .filter({ hasText: "Pedido" })
-        .getByRole("button", { name: "Anular", exact: true });
+        .getByRole("button", { name: "Anular un pedido de pago", exact: true });
       await delPedido.click();
       const hoja = pagina.getByRole("dialog");
       await hoja.getByLabel("Motivo").fill("No salió el correo");
       await sinViolacionesDeAxe();
-      await hoja.getByRole("button", { name: "Anular", exact: true }).dblclick();
+      await yEsperarLaRecarga(pagina, () =>
+        hoja.getByRole("button", { name: "Anular", exact: true }).dblclick(),
+      );
       await expect.poll(() => delPedido.count(), { timeout: 30_000 }).toBe(0);
       expect(
         await contar(
@@ -408,7 +418,9 @@ describe.skipIf(base === null)(
       await ir(pagina, ruta);
       // Con una conciliación vigente el servidor no deja anular: primero se anula esa.
       await pagina.getByRole("button", { name: "Anular conciliación" }).first().click();
-      await pagina.getByRole("dialog").getByRole("button", { name: "Anular", exact: true }).click();
+      await yEsperarLaRecarga(pagina, () =>
+        pagina.getByRole("dialog").getByRole("button", { name: "Anular", exact: true }).click(),
+      );
       await expect
         .poll(() => pagina.getByRole("button", { name: "Anular conciliación" }).count(), {
           timeout: 30_000,
@@ -424,21 +436,21 @@ describe.skipIf(base === null)(
             "select count(*) as n from auditoria_empresa where empresa_id = $1 and accion = 'FACTURA_ANULADA'",
             [mundo.empresa],
           );
+        const deLaFactura = (p: Page) =>
+          p.getByRole("button", { name: "Anular una factura de proveedor", exact: true });
         const anular = async (p: Page, confirmar: "click" | "dblclick") => {
-          await p.getByRole("button", { name: "Anular", exact: true }).click();
+          await deLaFactura(p).click();
           const hoja = p.getByRole("dialog");
           await hoja.getByLabel("Motivo").fill("Se cargó dos veces");
           await sinViolacionesDeAxe(p);
           // «Anulada» también puede decirlo el historial: la insignia de la factura es una más.
           const insignias = p.getByText("Anulada", { exact: true });
           const antes = await insignias.count();
-          await hoja.getByRole("button", { name: "Anular", exact: true })[confirmar]();
+          await yEsperarLaRecarga(p, () =>
+            hoja.getByRole("button", { name: "Anular", exact: true })[confirmar](),
+          );
           await expect.poll(() => insignias.count(), { timeout: 30_000 }).toBeGreaterThan(antes);
-          await expect
-            .poll(() => p.getByRole("button", { name: "Anular", exact: true }).count(), {
-              timeout: 30_000,
-            })
-            .toBe(0);
+          await expect.poll(() => deLaFactura(p).count(), { timeout: 30_000 }).toBe(0);
         };
         await anular(pagina, "dblclick");
         expect(await anuladas()).toBe(1);

@@ -124,6 +124,30 @@ describe("PantallaDeListaDePromociones", () => {
     }
   });
 
+  it("en el celular cada fila es una tarjeta que no se corta, con «Lugares N»; sigue siendo una tabla para el lector de pantalla", async () => {
+    await page.viewport(390, 900);
+    await render(
+      pantalla([promocion(1, "Menú ejecutivo con un nombre bien largo para el celular")]),
+    );
+    const fila = document.querySelector("tbody tr") as HTMLElement;
+    expect(getComputedStyle(fila).display).toBe("grid");
+    for (const control of fila.querySelectorAll("a, button")) {
+      expect(control.getBoundingClientRect().right).toBeLessThanOrEqual(390);
+    }
+    await expect.element(page.getByRole("table")).toBeInTheDocument();
+    expect(page.getByRole("columnheader", { name: "Lugares" }).elements()).toHaveLength(1);
+    expect(page.getByRole("rowheader").elements()).toHaveLength(1);
+    expect((fila.querySelector("td:nth-of-type(2)") as HTMLElement).innerText).toBe("Lugares 3");
+  });
+
+  it("en la computadora sigue la tabla, sin repetir «Lugares» en las filas", async () => {
+    await page.viewport(1280, 700);
+    await render(pantalla([promocion(1, "Menú ejecutivo")]));
+    const fila = document.querySelector("tbody tr") as HTMLElement;
+    expect(getComputedStyle(fila).display).toBe("table-row");
+    expect((fila.querySelector("td:nth-of-type(2)") as HTMLElement).innerText).toBe("3");
+  });
+
   it("cada botón manda SU acción, la de su promoción", async () => {
     const primera = vi.fn(ok);
     const segunda = vi.fn(ok);

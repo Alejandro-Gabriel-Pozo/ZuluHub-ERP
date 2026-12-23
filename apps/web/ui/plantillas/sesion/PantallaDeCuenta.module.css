@@ -16,9 +16,21 @@
   overflow-wrap: anywhere;
 }
 
+/* Lista de accesos, con el aspecto de «Lo que falta» en Inicio: se toca el renglón entero. */
+.accesos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
 .enlace {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   min-height: var(--objetivo-minimo);
+  padding: var(--espacio-2) var(--espacio-4);
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-base);
+  background: var(--color-superficie);
   color: var(--color-texto);
+  text-decoration: none;
 }

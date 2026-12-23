@@ -22,6 +22,15 @@
   background: var(--color-fondo);
 }
 
+.panel h2 {
+  margin: var(--espacio-4) 0 var(--espacio-2);
+  font-size: var(--tipo-tamano-medio);
+}
+
+.resumen h2 {
+  margin-top: 0;
+}
+
 .resumen {
   position: sticky;
   top: var(--espacio-3);

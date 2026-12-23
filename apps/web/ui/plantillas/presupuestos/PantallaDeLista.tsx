@@ -45,9 +45,9 @@ export function PantallaDeLista({
       {filas.length === 0 ? <Texto>{t("presupuestos.lista.sin_resultados")}</Texto> : null}
       <ul className={estilos["lista"]}>
         {filas.map((f) => (
-          <li key={f.id} className={estilos["seccion"]}>
+          <li key={f.id} className={`${estilos["seccion"] ?? ""} ${estilos["tarjeta"] ?? ""}`}>
             <div className={estilos["fila"]}>
-              <a href={rutaDelPresupuesto(f.id)}>
+              <a className={estilos["abrir"]} href={rutaDelPresupuesto(f.id)}>
                 {t("presupuestos.campo.numero")} {f.numero} · {f.cliente}
               </a>
               <Insignia tono={tonoDelEstado(f.estado, f.vencido)}>

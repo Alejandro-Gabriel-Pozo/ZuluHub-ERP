@@ -18,7 +18,7 @@ export type PropsDelHistorialDeLaFactura = Readonly<{
 }>;
 
 /**
- * El historial de la factura, arriba del detalle (tramo 3b): sin título; el único botón es «Anular» de un pedido cuyo correo no salió. Sin hechos no se dibuja nada. Qué hechos y qué personas salen lo decide el servidor (`rastroDeLaFactura`); acá solo se muestran.
+ * El historial de la factura, arriba del detalle (tramo 3b): sin título; el único botón es «Anular un pedido de pago», de un pedido cuyo correo no salió. Sin hechos no se dibuja nada. Qué hechos y qué personas salen lo decide el servidor (`rastroDeLaFactura`); acá solo se muestran.
  */
 export function HistorialDeLaFactura({ rastro, textos, anular }: PropsDelHistorialDeLaFactura) {
   const filas = armarElHistorial(rastro, textos);
@@ -32,9 +32,10 @@ export function HistorialDeLaFactura({ rastro, textos, anular }: PropsDelHistori
           {f.pedidoParaAnular === null || anular === undefined ? null : (
             <HojaDeAnularPedido
               accion={anular.accion(f.pedidoParaAnular)}
-              // Solo estas cuatro: la hoja es un componente de cliente y el resto del objeto de textos trae funciones, que no pueden cruzar.
+              // Solo estos textos: la hoja es un componente de cliente y el resto del objeto de textos trae funciones, que no pueden cruzar.
               textos={{
                 anular: anular.textos.anular,
+                abrir: textos.anularPedido,
                 motivo: anular.textos.motivo,
                 cancelar: anular.textos.cancelar,
                 cerrar: anular.textos.cerrar,
