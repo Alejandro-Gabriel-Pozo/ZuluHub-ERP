@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-134",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Seguimiento de presupuestos usa las palabras «Compensada» y «Parcial».",
+  "que_cambia": "Los rótulos que se leen en Seguimiento.",
+  "donde": "Dueño 23/12/2026, hoja (vía Padre), punto 6: «A. 1 A, 2 A, 3 sí, 4 A, 5 B, 6 sí a los tres, 7 sí, 8 sí, 9 sí, 10 sí, 11 sí, 12 A, 13 A, 14 sí, 15 sí, 16 A, 17 sí, 18 A, 19 no.»"
+}

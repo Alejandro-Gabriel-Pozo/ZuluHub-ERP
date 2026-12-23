@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-090",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Si el total de la noche da 0 no se pacta a la tarifa: se usa la cortesía, con permiso y motivo, y lo controla el servidor. Un concepto incluido en 0 vale si la noche tiene precio.",
+  "que_cambia": "Reemplaza «celda en 0 = sin cargo» para la noche completa (DEC-RES-066 y 069). Una noche en 0 por promoción (3x1) no es cortesía: queda como promoción; pendiente de construir.",
+  "donde": "Dueño 23/12/2026, segunda tanda (vía Padre): «1 A, 2 E, 3 sí a las siete (5: G), 4 A, 5 sí.» Condición «2»: «Reemplaza «celda en 0 = sin cargo» para la noche completa.»"
+}
