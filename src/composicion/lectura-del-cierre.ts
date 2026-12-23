@@ -1,9 +1,6 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import type {
-  CierreParaLaPantalla,
-  MedioParaCorregir,
-} from "../capacidades/experiencia/vista-del-cierre";
+import type { CierreParaLaPantalla } from "../capacidades/experiencia/vista-del-cierre";
 import { ARS } from "../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { FECHA_CIVIL_MINIMA } from "../primitivas/tiempo/fecha-civil-hasta-hoy";
