@@ -2393,6 +2393,18 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
+    "tarifas.vincularTarifa": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Tarifa compartida (B2): sin pantalla hasta que la propagacion de cambios (B3) este mergeada.",
+      "tramo": "B3",
+      "vence": "2027-02-28"
+    },
+    "tarifas.desvincularTarifa": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Tarifa compartida (B2): sin pantalla hasta que la propagacion de cambios (B3) este mergeada.",
+      "tramo": "B3",
+      "vence": "2027-02-28"
+    },
     "tarifas.cargarFeriado": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",

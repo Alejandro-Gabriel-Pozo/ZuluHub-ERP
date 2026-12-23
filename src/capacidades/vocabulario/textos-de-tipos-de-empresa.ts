@@ -22,4 +22,7 @@ export const TEXTOS_DE_TIPOS_DE_EMPRESA = {
     "Otro tipo de esta sucursal ya usa ese tipo de la empresa.",
   ),
   "reservas.error.tipo_de_empresa_en_uso": deEmpresa("Hay sucursales que usan este tipo."),
+  "reservas.error.tipo_con_precios_compartidos": deEmpresa(
+    "Este tipo tiene precios en una tarifa compartida.",
+  ),
 } as const;

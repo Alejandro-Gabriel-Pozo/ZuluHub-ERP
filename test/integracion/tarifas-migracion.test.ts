@@ -13,6 +13,8 @@ import {
   aplicarLosRenglones,
   revertirLosConceptos,
   revertirLosRenglones,
+  aplicarLaCompartida,
+  revertirLaCompartida,
 } from "./reservas-renglones-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
@@ -525,6 +527,7 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
       const c = new pg.Client({ connectionString: aparte.base.dueno });
       await c.connect();
       try {
+        await c.query(await revertirLaCompartida());
         await c.query(await revertirLosConceptos());
         const mundo = await crearMundo(c);
         const [habitacion, porMenor, retirado] = [
@@ -593,6 +596,7 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
         });
         const migracion = await aplicarLosConceptos();
         await c.query(migracion);
+        await c.query(await aplicarLaCompartida());
         const conceptos = async () =>
           (
             await c.query<{ producto_id: string; rol: string; cobro: string; cargado_por: string }>(
@@ -662,6 +666,7 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
         // Los presupuestos (0218) también apuntan a tarifas y tipos de habitación.
         await c.query(await revertirLosPresupuestos());
         await c.query(await revertirLosRenglones());
+        await c.query(await revertirLaCompartida());
         await c.query(reversion);
         expect(await foto(c)).toBe("[[],[]]");
         expect(
@@ -672,9 +677,11 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
           (error: unknown) => expect((error as { code?: string }).code).toBe("55000"),
         );
         await c.query(migracion);
+        await c.query(await aplicarLaCompartida());
         expect(await foto(c)).toBe(con);
         await c.query(await aplicarLosRenglones());
         await c.query(await aplicarLosPresupuestos());
+        await c.query(await aplicarLaCompartida());
       } finally {
         await c.end();
         await aparte.destruir();

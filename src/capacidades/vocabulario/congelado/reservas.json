@@ -603,6 +603,13 @@
       "decision": "DEC-RES-084"
     }
   },
+  "reservas.error.tipo_con_precios_compartidos": {
+    "porDefecto": "Este tipo tiene precios en una tarifa compartida.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
   "reservas.calendario.titulo": {
     "porDefecto": "Calendario",
     "usos": ["DE_FICHA"],
