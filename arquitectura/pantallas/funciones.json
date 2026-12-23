@@ -1060,6 +1060,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/recepciones"
     },
+    "compras.listarNombresDeRubros": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
     "compras.listarRubrosActivos": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/salida-de-dinero"
