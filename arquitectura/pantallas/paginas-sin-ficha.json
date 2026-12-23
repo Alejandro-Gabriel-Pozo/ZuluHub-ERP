@@ -98,46 +98,6 @@
       "vence": "2027-02-26"
     },
     {
-      "ruta": "web:/s/app/catalogo/recetas",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/recetas/[productoId]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/recetas/[productoId]/cocina",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/recetas/[productoId]/editar",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/recetas/nueva",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/secciones",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/secciones/[id]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/secciones/[id]/agregar",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/secciones/[id]/nombre",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/secciones/nueva",
-      "vence": "2027-02-26"
-    },
-    {
       "ruta": "web:/s/app/cuenta/contacto-de-la-sucursal",
       "vence": "2027-02-26"
     },

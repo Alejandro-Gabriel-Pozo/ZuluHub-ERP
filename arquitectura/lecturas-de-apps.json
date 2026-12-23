@@ -128,6 +128,11 @@
     "apps/web/servidor/rubros-de-gasto.ts",
     "apps/web/ui/plantillas/compras/rubros/*"
   ],
+  "test/web/ficha-de-secciones-y-recetas.test.ts": [
+    "apps/web/app/**",
+    "apps/web/ui/plantillas/catalogo/*",
+    "apps/web/ui/plantillas/recetas/*"
+  ],
   "test/web/ficha-de-ventas-cargadas.test.ts": [
     "apps/web/app/s/app/(operacion)/ventas-cargadas/**",
     "apps/web/app/s/app/acciones-de-ventas-cargadas.ts",
