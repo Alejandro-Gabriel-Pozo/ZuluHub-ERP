@@ -34,6 +34,11 @@ const YA_EXISTENTE: FuenteDeTexto = {
   donde:
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md filas 173 y 174; catálogo de textos",
 };
+const DE_LOS_AVISOS: FuenteDeTexto = {
+  decidio:
+    "el dueño (22/12/2026: los dos avisos, DEC-COM-212) y la redacción aceptada por el orquestador (fila 173, DEC-COM-220)",
+  donde: "arquitectura/decisiones/registro/DEC-COM-220.json (todavía no está en Pedernal-docs)",
+};
 const USO = "apps/web/ui/plantillas/compras/factura-de-la-compra/";
 
 export const FICHA_DE_FACTURA_DE_LA_COMPRA = {
@@ -46,6 +51,7 @@ export const FICHA_DE_FACTURA_DE_LA_COMPRA = {
     "apps/web/ui/plantillas/compras/rutas-de-compras.ts",
     "src/composicion/entradas-de-factura-de-la-compra.ts",
     "src/composicion/factura-de-la-compra-web.ts",
+    "src/modulos/compras/consultas/avisos-de-la-factura.ts",
   ],
   rutas: ["/compras/[id]/cargar-factura"],
   accesos: { "/compras/[id]/cargar-factura": "comprobantes_de_proveedor.registrar" },
@@ -71,6 +77,14 @@ export const FICHA_DE_FACTURA_DE_LA_COMPRA = {
         "título, botón y enlace de la ficha de la compra",
       ],
       fuente: YA_EXISTENTE,
+    },
+    "compras.factura.aviso_mas_cantidad": {
+      usos: ["aviso: se factura más de lo recibido; no frena"],
+      fuente: DE_LOS_AVISOS,
+    },
+    "compras.factura.aviso_otro_precio": {
+      usos: ["aviso: el precio no es el que cargó el stock; no frena"],
+      fuente: DE_LOS_AVISOS,
     },
     "conexion.enviando": { usos: ["botón mientras se envía"], fuente: YA_EXISTENTE },
     "estado.reintentar": { usos: ["reintento de un envío incierto"], fuente: YA_EXISTENTE },

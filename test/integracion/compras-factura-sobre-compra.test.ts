@@ -255,6 +255,53 @@ describe.skipIf(base === null)("compras: cargar la factura de una compra ya reci
     }
   });
 
+  it("los avisos (DEC-COM-212): más cantidad y otro precio; neta o con IVA no avisa; solo sí/no, sin escribir; otra sucursal, otra empresa o la compra anulada no ven nada", async () => {
+    const m = await armar();
+    const avisos = async (
+      cambio: Partial<{ cantidadFacturada: string; precioNeto: string }> = {},
+      quien = m.e.operador,
+    ) =>
+      valorDe(
+        await c.consultas.avisosAlCargarLaFactura(quien, {
+          recepcionId: m.recepcionId,
+          lineas: [
+            {
+              renglon: 1,
+              cantidadFacturada: "2000",
+              precioNeto: "1",
+              alicuota: "21",
+              ...cambio,
+            },
+          ],
+        }),
+      );
+    const antes = await auditorias(m);
+    expect(await avisos()).toEqual({ masCantidad: false, otroPrecio: false });
+    // La compra cargó $ 2000: contra un neto de 2000 / 1,21 es «con IVA incluido».
+    expect(await avisos({ precioNeto: "0.826446" })).toEqual({
+      masCantidad: false,
+      otroPrecio: false,
+    });
+    expect(await avisos({ cantidadFacturada: "2001", precioNeto: "1.5" })).toEqual({
+      masCantidad: true,
+      otroPrecio: true,
+    });
+    const otra = await armar();
+    expect(await avisos({ precioNeto: "9" }, otra.e.gerente)).toBeNull();
+    const lejano = await c.operadorEn(m.e, m.e.otraSucursal);
+    expect(await avisos({ precioNeto: "9" }, lejano)).toBeNull();
+    expect(await auditorias(m)).toBe(antes);
+    expect(await facturas(m)).toBe(0);
+    valorDe(
+      await c.casos.anularCompra(m.e.gerente, {
+        recepcionId: m.recepcionId,
+        motivo: "error",
+        versionEsperada: 1,
+      }),
+    );
+    expect(await avisos({ precioNeto: "9" }, m.e.gerente)).toBeNull();
+  });
+
   it("una compra anulada no admite factura", async () => {
     const m = await armar();
     valorDe(

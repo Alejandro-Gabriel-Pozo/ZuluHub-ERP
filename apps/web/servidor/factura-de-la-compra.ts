@@ -1,7 +1,9 @@
 import "server-only";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
+  avisarSobreLaFactura,
   cargarLaFacturaDeLaCompra,
+  type AvisosParaLaPantalla,
   type DependenciasDeFacturaDeLaCompraWeb,
   type FacturaCargadaParaLaPantalla,
 } from "../../../src/composicion/factura-de-la-compra-web";
@@ -14,7 +16,7 @@ import { dependenciasDeSesion } from "./sesion";
 /**
  * «Cargar factura» sobre una compra ya recibida: fina a propósito (ADR-015): la empresa y la persona salen de la SESIÓN y llama a la composición. Que se ofrezca es solo ayuda: el caso de uso vuelve a verificar permiso, alcance y nivel.
  */
-export type { FacturaCargadaParaLaPantalla };
+export type { AvisosParaLaPantalla, FacturaCargadaParaLaPantalla };
 
 const dependencias: DependenciasDeFacturaDeLaCompraWeb = {
   casosDeUso: web.casosDeUsoDeCompras,
@@ -32,4 +34,16 @@ export function cargarLaFacturaDelFormulario(
   pedido: unknown,
 ): Promise<Respuesta<FacturaCargadaParaLaPantalla>> {
   return conLaEmpresa((contexto) => cargarLaFacturaDeLaCompra(dependencias, contexto, pedido));
+}
+
+export function avisarSobreLaFacturaDelFormulario(
+  pedido: unknown,
+): Promise<Respuesta<AvisosParaLaPantalla>> {
+  return conLaEmpresa((contexto) =>
+    avisarSobreLaFactura(
+      { consultas: web.consultasDeCompras, respuesta: dependenciasDeSesion.respuesta },
+      contexto,
+      pedido,
+    ),
+  );
 }

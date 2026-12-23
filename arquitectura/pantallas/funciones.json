@@ -894,6 +894,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/nueva"
     },
+    "compras.avisosAlCargarLaFactura": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/cargar-factura"
+    },
     "compras.cotizarFactura": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"

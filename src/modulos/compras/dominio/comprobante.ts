@@ -223,7 +223,7 @@ export function porcentajeDeAlicuota(alicuota: AlicuotaDeCompra): bigint {
 }
 
 /** El IVA de una línea: `neto × porcentaje`, redondeado una vez (PC-5). `neto` en centavos; el porcentaje en centésimas de punto (`porcentajeDesdeTexto`). */
-function ivaDeLinea(neto: bigint, alicuota: AlicuotaDeCompra): bigint {
+export function ivaDeLinea(neto: bigint, alicuota: AlicuotaDeCompra): bigint {
   return dividirRedondeando(
     neto * porcentajeDeAlicuota(alicuota),
     CIEN_POR_CIENTO,
@@ -232,7 +232,7 @@ function ivaDeLinea(neto: bigint, alicuota: AlicuotaDeCompra): bigint {
 }
 
 /** El neto de una línea en centavos: `precio × cantidad`, redondeado una vez. */
-function netoDeLinea(precio: bigint, cantidad: bigint): bigint {
+export function netoDeLinea(precio: bigint, cantidad: bigint): bigint {
   return dividirRedondeando(
     precio * cantidad * UNO_DE_IMPORTE,
     UNO_DE_PRECIO * UNO_DE_CANTIDAD,
