@@ -166,6 +166,14 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: compensar cuentas
     );
     // Las dos deudas vuelven a quedar abiertas: $1.000 que nos debe y $600 que le debemos.
     expect(abierto).toEqual([{ v: "1600.00" }]);
+    // En el celular la página no se desplaza hacia el costado: las tablas anchas lo hacen dentro de su caja.
+    await pagina.setViewportSize({ width: 390, height: 844 });
+    await ir(`${RUTA_DE_LA_CUENTA_CORRIENTE}/${c}/compensar`);
+    await pagina.waitForLoadState("networkidle");
+    expect(await pagina.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      390,
+    );
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     // La dirección escrita entera (constante y plantilla): así la lee la regla de recorrido por pantalla.
     await ir(`${RUTA_DE_LA_CUENTA_CORRIENTE}/${c}/compensar`);
     expect(vigilante.tomar()).toEqual([]);

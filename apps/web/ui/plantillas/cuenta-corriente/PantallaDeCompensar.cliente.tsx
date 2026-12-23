@@ -135,33 +135,35 @@ export function PantallaDeCompensar({
       {vigentes.length === 0 ? null : (
         <section>
           <h2>{textos.hechas}</h2>
-          <table className={estilos["tabla"]}>
-            <thead>
-              <tr>
-                <th scope="col">{textos.movimiento}</th>
-                <th scope="col" className={estilos["numerica"]}>
-                  {textos.importe}
-                </th>
-                <th scope="col">
-                  <span className={estilos["suave"]}>{textos.anular}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {vigentes.map((c) => (
-                <FilaDeCompensacion
-                  key={c.compensacionId}
-                  hoja={hoja}
-                  compensacion={c}
-                  textos={textos}
-                  conexion={conexion}
-                  puede={puedeCompensar}
-                  anular={anular}
-                  esperaEntreVerificacionesMs={esperaEntreVerificacionesMs}
-                />
-              ))}
-            </tbody>
-          </table>
+          <div className={estilos["contenedorDeTabla"]}>
+            <table className={estilos["tabla"]}>
+              <thead>
+                <tr>
+                  <th scope="col">{textos.movimiento}</th>
+                  <th scope="col" className={estilos["numerica"]}>
+                    {textos.importe}
+                  </th>
+                  <th scope="col">
+                    <span className={estilos["suave"]}>{textos.anular}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {vigentes.map((c) => (
+                  <FilaDeCompensacion
+                    key={c.compensacionId}
+                    hoja={hoja}
+                    compensacion={c}
+                    textos={textos}
+                    conexion={conexion}
+                    puede={puedeCompensar}
+                    anular={anular}
+                    esperaEntreVerificacionesMs={esperaEntreVerificacionesMs}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
     </div>
@@ -188,46 +190,48 @@ function LadoDeLaCompensacion({
   return (
     <section>
       <h2>{titulo}</h2>
-      <table className={estilos["tabla"]}>
-        <thead>
-          <tr>
-            <th scope="col">{textos.movimiento}</th>
-            <th scope="col" className={estilos["numerica"]}>
-              {textos.pendiente}
-            </th>
-            <th scope="col">{textos.importe}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {cargos.map((c) => {
-            const nombre = nombreDelRenglon(c, { ...textos, valorDelTicket });
-            return (
-              <tr key={c.cargoId}>
-                <td>{nombre}</td>
-                <td className={estilos["numerica"]}>{formatearImporte(c.pendiente.monto)}</td>
-                <td>
-                  <CampoImporte
-                    dato="importe-a-compensar-de-factura"
-                    etiqueta={`${textos.importe} · ${nombre}`}
-                    valor={escritos[c.cargoId] ?? ""}
-                    alCambiar={(monto) => alCambiar(c.cargoId, monto)}
-                    deshabilitado={deshabilitado}
-                  />
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row">{textos.total}</th>
-            <td className={estilos["numerica"]}>
-              {formatearImporte(resultadoDeUnLado(cargos, escritos).actual)}
-            </td>
-            <td className={estilos["numerica"]}>{formatearImporte(suma)}</td>
-          </tr>
-        </tfoot>
-      </table>
+      <div className={estilos["contenedorDeTabla"]}>
+        <table className={estilos["tabla"]}>
+          <thead>
+            <tr>
+              <th scope="col">{textos.movimiento}</th>
+              <th scope="col" className={estilos["numerica"]}>
+                {textos.pendiente}
+              </th>
+              <th scope="col">{textos.importe}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {cargos.map((c) => {
+              const nombre = nombreDelRenglon(c, { ...textos, valorDelTicket });
+              return (
+                <tr key={c.cargoId}>
+                  <td>{nombre}</td>
+                  <td className={estilos["numerica"]}>{formatearImporte(c.pendiente.monto)}</td>
+                  <td>
+                    <CampoImporte
+                      dato="importe-a-compensar-de-factura"
+                      etiqueta={`${textos.importe} · ${nombre}`}
+                      valor={escritos[c.cargoId] ?? ""}
+                      alCambiar={(monto) => alCambiar(c.cargoId, monto)}
+                      deshabilitado={deshabilitado}
+                    />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">{textos.total}</th>
+              <td className={estilos["numerica"]}>
+                {formatearImporte(resultadoDeUnLado(cargos, escritos).actual)}
+              </td>
+              <td className={estilos["numerica"]}>{formatearImporte(suma)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
     </section>
   );
 }
