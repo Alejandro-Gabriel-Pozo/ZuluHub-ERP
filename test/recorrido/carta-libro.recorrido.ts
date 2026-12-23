@@ -110,7 +110,7 @@ describe.skipIf(base === null)("recorrido del Libro de la carta", () => {
     const ctx = await contexto();
     const pagina = await ctx.newPage();
     await pagina.goto(direccion());
-    await pagina.getByText("Desliza para ver el menú").waitFor();
+    await pagina.getByText("Deslizá para ver el menú").waitFor();
     await pagina.locator('[data-pagina-actual="portada"]').waitFor();
     // La maqueta v4: nada de «Letra» ni de «Ver como lista»; las flechas y el botón ÍNDICE están.
     expect(await pagina.getByRole("button", { name: /^Letra|Ver como/ }).count()).toBe(0);
@@ -143,7 +143,7 @@ describe.skipIf(base === null)("recorrido del Libro de la carta", () => {
     const ctx = await contexto();
     const pagina = await ctx.newPage();
     await pagina.goto(direccion());
-    await pagina.getByText("Desliza para ver el menú").waitFor();
+    await pagina.getByText("Deslizá para ver el menú").waitFor();
     expect(await pagina.locator('[data-redes="no"]').count()).toBe(1);
     expect(await pagina.evaluate("document.documentElement.scrollWidth <= window.innerWidth")).toBe(
       true,
@@ -155,7 +155,7 @@ describe.skipIf(base === null)("recorrido del Libro de la carta", () => {
     const ctx = await contexto({ reducedMotion: "reduce" });
     const pagina = await ctx.newPage();
     await pagina.goto(direccion());
-    await pagina.getByText("Desliza para ver el menú").waitFor();
+    await pagina.getByText("Deslizá para ver el menú").waitFor();
     await pagina.locator('[data-pagina-actual="portada"]').waitFor();
     expect(await pagina.getByRole("button", { name: /Ver como/ }).count()).toBe(0);
     await ctx.close();
@@ -176,7 +176,7 @@ describe.skipIf(base === null)("recorrido del Libro de la carta", () => {
       },
     );
     await pagina.goto(direccion(), { timeout: 40_000 });
-    await pagina.getByText("Desliza para ver el menú").waitFor({ timeout: 40_000 });
+    await pagina.getByText("Deslizá para ver el menú").waitFor({ timeout: 40_000 });
     await pagina.locator('[data-pagina-actual="portada"]').waitFor();
     await ctx.close();
   });

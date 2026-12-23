@@ -8,7 +8,13 @@ import {
   importeCero,
 } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
-import { repartoDelGasto, type ConceptoDelGasto } from "./reparto-del-gasto";
+import {
+  REGLA_ANTERIOR,
+  REGLA_VIGENTE,
+  reglaDeRepartoDesde,
+  repartoDelGasto,
+  type ConceptoDelGasto,
+} from "./reparto-del-gasto";
 
 const A = "00000000-0000-4000-8000-00000000000a";
 const B = "00000000-0000-4000-8000-00000000000b";
@@ -240,5 +246,36 @@ describe("propiedades del reparto de un gasto", () => {
         expect(revertido).toEqual(derecho);
       }),
     );
+  });
+});
+
+describe("la regla de centavos del gasto (DEC-COM-218)", () => {
+  const cuartos = [
+    { sucursalId: A, porcentaje: "25" },
+    { sucursalId: B, porcentaje: "75" },
+  ];
+  const dos = [{ concepto: "neto:21", importe: importe("0.02") }];
+
+  it("con restos iguales, el centavo va al de mayor importe; la anterior lo deja en el primero", () => {
+    expect(textos(repartoDelGasto(dos, cuartos, REGLA_VIGENTE), "neto:21")).toEqual([
+      "0.00",
+      "0.02",
+    ]);
+    expect(textos(repartoDelGasto(dos, cuartos, REGLA_ANTERIOR), "neto:21")).toEqual([
+      "0.01",
+      "0.01",
+    ]);
+  });
+
+  it("sin indicar la regla reparte como la anterior (solo para validar y normalizar)", () => {
+    expect(textos(repartoDelGasto(dos, cuartos), "neto:21")).toEqual(["0.01", "0.01"]);
+  });
+
+  it("solo se conocen la 1 y la 2: otra cosa no se reparte", () => {
+    expect(reglaDeRepartoDesde(1)).toBe(REGLA_ANTERIOR);
+    expect(reglaDeRepartoDesde(2)).toBe(REGLA_VIGENTE);
+    for (const otro of [0, 3, "2", null, undefined]) {
+      expect(() => reglaDeRepartoDesde(otro)).toThrow("regla de reparto desconocida");
+    }
   });
 });
