@@ -31,8 +31,8 @@ export function ResultadoDeCompensar({
   return (
     <section>
       <h2>{textos.resultado}</h2>
-      {/* Una columna por lado para que entre en el celular; si un importe enorme no entra, se desplaza la caja (también con el teclado), no la página. */}
-      <div className={estilos["contenedorDeTabla"]} tabIndex={0}>
+      {/* Una columna por lado para que entre en el celular; si un importe enorme no entra, se desplaza la caja, no la página. */}
+      <div className={estilos["contenedorDeTabla"]}>
         <table className={`${estilos["tabla"]} ${estilos["resultado"]}`}>
           <thead>
             <tr>
