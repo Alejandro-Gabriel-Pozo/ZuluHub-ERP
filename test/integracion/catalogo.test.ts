@@ -308,6 +308,8 @@ const TABLAS_DE_NEGOCIO = [
   "presupuesto", // 0218
   "presupuesto_renglon", // 0218
   "presupuesto_seccion", // 0218
+  "archivo_de_presupuesto", // 0223
+  "plantilla_de_presupuesto", // 0223
   "figura_de_salon", // 0171
   "figura_celda", // 0171
   "version_de_conjunto", // 0181
@@ -705,6 +707,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "presupuesto:SELECT", // 0218
           "presupuesto_renglon:SELECT", // 0218
           "presupuesto_seccion:SELECT", // 0218
+          "archivo_de_presupuesto:SELECT", // 0223
+          "plantilla_de_presupuesto:SELECT", // 0223
           "figura_de_salon:SELECT", // 0171
           "figura_celda:SELECT", // 0171
           "version_de_conjunto:SELECT", // 0181
@@ -2274,6 +2278,26 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_app")).toEqual(
         [
           ...auditoriaDeEmpresa,
+          // 0223: la plantilla del documento y la imagen de la firma
+          "archivo_de_presupuesto.id",
+          "archivo_de_presupuesto.empresa_id",
+          "archivo_de_presupuesto.tipo_de_contenido",
+          "archivo_de_presupuesto.tamano_en_bytes",
+          "archivo_de_presupuesto.huella_sha256",
+          "archivo_de_presupuesto.clave_del_objeto",
+          "archivo_de_presupuesto.cargado_por",
+          "plantilla_de_presupuesto.id",
+          "plantilla_de_presupuesto.empresa_id",
+          "plantilla_de_presupuesto.version",
+          "plantilla_de_presupuesto.banco",
+          "plantilla_de_presupuesto.tipo_de_cuenta",
+          "plantilla_de_presupuesto.cbu",
+          "plantilla_de_presupuesto.alias",
+          "plantilla_de_presupuesto.firmante",
+          "plantilla_de_presupuesto.cargo",
+          "plantilla_de_presupuesto.firma_id",
+          "plantilla_de_presupuesto.huella",
+          "plantilla_de_presupuesto.creada_por",
           // 0218: presupuestos
           "contador_de_presupuesto.empresa_id",
           "contador_de_presupuesto.ultimo",

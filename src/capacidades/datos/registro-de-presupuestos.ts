@@ -75,30 +75,14 @@ export const DATOS_DE_PRESUPUESTOS = {
     ponerPor: ["presupuestos.ver"],
     requiere: REQUIERE,
   },
-  "texto-de-la-plantilla": deLaPlantilla(
-    TEXTOS,
-    "Banco, tipo de cuenta, dirección, firmante y cargo que se imprimen.",
-  ),
-  "razon-social-de-la-plantilla": deLaPlantilla(
-    "src/primitivas/texto/nombre-o-razon-social.ts",
-    "A nombre de quién sale el documento.",
-  ),
-  "cuit-de-la-plantilla": deLaPlantilla(
-    "src/primitivas/identificacion-fiscal/cuit.ts",
-    "El CUIT que se imprime.",
-  ),
-  "cuenta-de-la-plantilla": deLaPlantilla(
-    "src/primitivas/banco/cbu.ts",
-    "El CBU y el alias para transferir.",
-  ),
-  "telefono-de-la-plantilla": deLaPlantilla(
-    "src/primitivas/contacto/telefono.ts",
-    "El teléfono del pie.",
-  ),
-  "correo-de-la-plantilla": deLaPlantilla("src/primitivas/contacto/email.ts", "El correo del pie."),
-  "web-de-la-plantilla": deLaPlantilla("src/primitivas/contacto/web.ts", "La web del pie."),
+  // La cuenta bancaria es un dato de la EMPRESA (EMPRESA.BANCO, TIPO_DE_CUENTA, CBU, ALIAS): hoy lo carga esta pantalla porque no existe en otro lugar (DEC-VEN-126).
+  "banco-de-la-empresa": deLaPlantilla(TEXTOS, "El banco de la cuenta donde se paga."),
+  "tipo-de-cuenta-de-la-empresa": deLaPlantilla(TEXTOS, "El tipo de esa cuenta."),
+  "cbu-de-la-empresa": deLaPlantilla("src/primitivas/banco/cbu.ts", "El CBU para transferir."),
+  "alias-de-la-empresa": deLaPlantilla("src/primitivas/banco/cbu.ts", "El alias para transferir."),
+  "texto-de-la-plantilla": deLaPlantilla(TEXTOS, "El firmante y su cargo."),
   "imagen-de-la-plantilla": deLaPlantilla(
     "src/modulos/presupuestos/dominio/imagen-de-plantilla.ts",
-    "La imagen de la cabecera y la de la firma.",
+    "La imagen de la firma.",
   ),
 } as const satisfies Record<string, DefinicionDeDato>;

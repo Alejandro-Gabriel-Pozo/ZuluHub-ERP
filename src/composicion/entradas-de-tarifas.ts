@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { PASOS_DE_REDONDEO } from "../primitivas/dinero/variacion-de-tarifa";
 import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
+import { FECHA } from "./entradas-de-reservas";
 
 /**
  * La entrada de la pantalla «Tarifas»: de lo que mandan los formularios a lo que aceptan los casos de uso de tarifas. Lista de permitidos: de cada pedido solo se leen las claves de su
@@ -41,8 +42,23 @@ const QUITAR_CONCEPTO = z.object({
   conceptoId: identificador,
 });
 
+const AGREGAR_TEMPORADA = z.object({
+  claveDeCreacion: identificador,
+  tarifaId: identificador,
+  versionEsperada: entero,
+  desde: FECHA,
+  hasta: FECHA,
+});
+const BAJA_DE_TEMPORADA = z.object({
+  tarifaId: identificador,
+  versionEsperada: entero,
+  temporadaId: identificador,
+});
+
 export const leerElPedidoDeCrearTarifa = (crudo: unknown) => leer(CREAR, crudo);
 export const leerElPedidoDeEditarTarifa = (crudo: unknown) => leer(EDITAR, crudo);
 export const leerElPedidoDeUnaTarifa = (crudo: unknown) => leer(UNA, crudo);
 export const leerElPedidoDeAgregarConcepto = (crudo: unknown) => leer(AGREGAR_CONCEPTO, crudo);
 export const leerElPedidoDeQuitarConcepto = (crudo: unknown) => leer(QUITAR_CONCEPTO, crudo);
+export const leerElPedidoDeAgregarTemporada = (crudo: unknown) => leer(AGREGAR_TEMPORADA, crudo);
+export const leerElPedidoDeBajaDeTemporada = (crudo: unknown) => leer(BAJA_DE_TEMPORADA, crudo);
