@@ -173,7 +173,8 @@ const FUENTE_34 = {
   donde: "src/capacidades/vocabulario/catalogo-fiscal-imprimir.ts (comentario de la clave)",
 } as const;
 const FUENTE_35 = {
-  decidio: "SUPUESTO (DEC-0051), sin aprobación del dueño según el comentario del catálogo",
+  decidio:
+    "el dueño, 04/11/2026 (D-112) aprobó el rótulo; que la línea se omita sin número es SUPUESTO (DEC-0051)",
   donde: "src/capacidades/vocabulario/catalogo-fiscal-imprimir.ts (comentario de la clave)",
 } as const;
 const FUENTE_36 = {
