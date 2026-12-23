@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-013",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "Los PR hacia integracion/2026-12 corren el CI liviano; la nocturna de esa rama y el PR final a main corren todo. Un PR de otra rama hacia main no cambia.",
+  "que_cambia": "Se repone lo retirado el 27/11/2026 (#643 y #650): perfil liviano sin mutación, Estabilidad ni CodeQL y con la web solo si el cambio la toca, y la nocturna de integración. Revertir: retirar el perfil y la nocturna como en esos dos cambios y marcar la relajación RESTAURADA.",
+  "donde": "arquitectura/perfil-del-ci.cjs; .github/workflows/ci.yml, codeql.yml y nocturna-de-integracion.yml; dueño, 22/12/2026: «sí, autorizo la rama de integración» (transmitido por el orquestador)."
+}

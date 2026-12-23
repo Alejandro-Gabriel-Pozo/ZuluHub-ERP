@@ -698,6 +698,19 @@
       "decision": "DEC-CAT-063"
     }
   },
+  "catalogo.promocion.sale_en_la_carta": {
+    "porDefecto": "Sale en la carta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/promociones/textos-de-sale-en-la-carta.ts",
+        "nombre": "textosDeSaleEnLaCarta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-075"
+    }
+  },
   "catalogo.lista.titulo": {
     "porDefecto": "Productos"
   },

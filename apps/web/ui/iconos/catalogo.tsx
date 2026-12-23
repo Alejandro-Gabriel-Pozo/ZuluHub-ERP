@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   Building2,
   Check,
@@ -17,7 +18,7 @@ import {
   UserRound,
   WifiOff,
   X,
-  type LucideIcon,
+  type LucideProps,
 } from "lucide-react";
 
 /**
@@ -29,31 +30,31 @@ import {
  */
 export const CATALOGO_DE_ICONOS = {
   // Estado: siempre van con su texto (el color solo no comunica).
-  "estado-peligro": OctagonAlert,
-  "estado-exito": CircleCheck,
-  "estado-aviso": TriangleAlert,
-  "estado-info": Info,
+  "estado-peligro": (atributos: LucideProps) => <OctagonAlert {...atributos} />,
+  "estado-exito": (atributos: LucideProps) => <CircleCheck {...atributos} />,
+  "estado-aviso": (atributos: LucideProps) => <TriangleAlert {...atributos} />,
+  "estado-info": (atributos: LucideProps) => <Info {...atributos} />,
   // Patrones de la interfaz.
-  "sin-conexion": WifiOff,
-  cerrar: X,
+  "sin-conexion": (atributos: LucideProps) => <WifiOff {...atributos} />,
+  cerrar: (atributos: LucideProps) => <X {...atributos} />,
   // «‹» de la barra de una vista que vuelve a la anterior (cobro, maqueta `venta-rapida-v4.html:854`).
-  atras: ChevronLeft,
-  reloj: Clock,
+  atras: (atributos: LucideProps) => <ChevronLeft {...atributos} />,
+  reloj: (atributos: LucideProps) => <Clock {...atributos} />,
   // Navegación del mostrador y sesión (W5).
-  inicio: House,
-  empresa: Building2,
-  cuenta: UserRound,
-  salir: LogOut,
+  inicio: (atributos: LucideProps) => <House {...atributos} />,
+  empresa: (atributos: LucideProps) => <Building2 {...atributos} />,
+  cuenta: (atributos: LucideProps) => <UserRound {...atributos} />,
+  salir: (atributos: LucideProps) => <LogOut {...atributos} />,
   // Facturador: el módulo de comprobantes. Ícono «Comprobantes» (hoja con renglones): Aprobado por el dueño el 2026-10-29 (respuesta en la sesión web del carril web).
-  comprobantes: FileText,
+  comprobantes: (atributos: LucideProps) => <FileText {...atributos} />,
   // Carta pública (C-2).
-  secciones: Menu,
-  compartir: Share2,
-  buscar: Search,
+  secciones: (atributos: LucideProps) => <Menu {...atributos} />,
+  compartir: (atributos: LucideProps) => <Share2 {...atributos} />,
+  buscar: (atributos: LucideProps) => <Search {...atributos} />,
   // La sucursal de la barra: el botón que abre la lista (flecha) y la sucursal con la que se trabaja (tilde).
-  desplegar: ChevronDown,
-  elegido: Check,
-} as const satisfies Record<string, LucideIcon>;
+  desplegar: (atributos: LucideProps) => <ChevronDown {...atributos} />,
+  elegido: (atributos: LucideProps) => <Check {...atributos} />,
+} as const satisfies Record<string, (atributos: LucideProps) => ReactNode>;
 
 export type ClaveDeIcono = keyof typeof CATALOGO_DE_ICONOS;
 

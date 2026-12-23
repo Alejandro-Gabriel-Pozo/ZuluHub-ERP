@@ -242,15 +242,13 @@ describe("carta: hidratación", () => {
     window.localStorage.setItem("pd-vidriera-letra", "GRANDE");
     const errores = vi.spyOn(console, "error").mockImplementation(() => {});
     const vista = vidrieraDePrueba();
-    const contenedor = document.createElement("div");
+    const contenedor = (await render(<div />)).container.firstElementChild as HTMLElement;
     contenedor.innerHTML = renderToString(<PlantillaDeVidriera vista={vista} textos={TEXTOS} />);
-    document.body.append(contenedor);
     const raiz = hydrateRoot(contenedor, <PlantillaDeVidriera vista={vista} textos={TEXTOS} />);
     // El buscador solo aparece al hidratar: es la señal de que la hidratación terminó.
     await expect.element(page.getByRole("searchbox")).toBeVisible();
     expect(errores).not.toHaveBeenCalled();
     raiz.unmount();
-    contenedor.remove();
   });
 });
 
@@ -580,26 +578,28 @@ describe("carta: el texto usa solo colores semánticos (D4)", () => {
   it("nombre, precio y descripción son del color de texto; lo suave y «Agotado» tienen su token; ninguno toma la marca", async () => {
     await abrirVidriera();
     const css = getComputedStyle(document.documentElement);
-    const token = (n: string) => {
-      const sonda = document.createElement("span");
-      sonda.style.color = `var(${n})`;
-      document.body.append(sonda);
-      const c = getComputedStyle(sonda).color;
-      sonda.remove();
+    const token = async (n: string) => {
+      const sonda = await render(<span style={{ color: `var(${n})` }} />);
+      const c = getComputedStyle(sonda.container.firstElementChild as Element).color;
+      await sonda.unmount();
       return c;
     };
     expect(css.getPropertyValue("--brand-primary")).not.toBe("");
-    const marca = [token("--brand-primary"), token("--brand-accent"), token("--brand-secondary")];
+    const marca = [
+      await token("--brand-primary"),
+      await token("--brand-accent"),
+      await token("--brand-secondary"),
+    ];
     const [nombre, precio] = nombreYPrecio(enlaceDe("Capuchino"));
-    expect(getComputedStyle(nombre).color).toBe(token("--color-texto"));
-    expect(getComputedStyle(precio).color).toBe(token("--color-texto"));
+    expect(getComputedStyle(nombre).color).toBe(await token("--color-texto"));
+    expect(getComputedStyle(precio).color).toBe(await token("--color-texto"));
     expect(getComputedStyle(enlaceDe("Capuchino").nextElementSibling as Element).color).toBe(
-      token("--color-texto-suave"),
+      await token("--color-texto-suave"),
     );
     const agotado = [
       ...(enlaceDe("Café helado").parentElement?.querySelectorAll("span") ?? []),
     ].find((s) => s.textContent === "Agotado");
-    expect(getComputedStyle(agotado as Element).color).toBe(token("--color-agotado"));
+    expect(getComputedStyle(agotado as Element).color).toBe(await token("--color-agotado"));
     // Todo texto de la carta, salvo la cabecera sobre el color de la marca, evita los colores de la marca.
     const cabecera = document.querySelector("header") as HTMLElement;
     for (const el of conTexto(document.querySelector("main") as HTMLElement)) {

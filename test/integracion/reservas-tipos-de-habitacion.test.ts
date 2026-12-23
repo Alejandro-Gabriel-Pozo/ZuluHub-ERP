@@ -647,6 +647,12 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "habitacion_armado",
       "reserva",
       "contador_de_reserva",
+      "pacto_de_precio",
+      "renglon_pactado",
+      "folio",
+      "vinculo_folio_estadia",
+      "liquidacion",
+      "cargo_de_folio",
     ];
     const DE_LOS_DISPARADORES = [
       // Los de los bloqueos y su ocupación (0172).
@@ -706,9 +712,33 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "categoria_del_recurso_tipo_activo",
       "categoria_inmutable",
       "recurso_inmutable",
+      // Los del precio pactado por noche.
+      "pacto_persona_del_contexto",
+      "renglon_nace_vigente",
+      "renglon_estadia_sin_efecto",
+      "renglon_producto_vendible",
+      "renglon_valor_de_su_tarifa",
+      "renglon_inmutable",
+      "renglon_marca_de_no_dormida",
+      // Los de la cuenta de la estadía.
+      "folio_persona_del_contexto",
+      "folio_nace_abierto",
+      "folio_responsable_identificado",
+      "folio_inmutable",
+      "folio_cerrado",
+      "folio_noches_sin_pasar",
+      "folio_noches_sin_precio",
+      "folio_con_saldo",
+      "liquidacion_persona_del_contexto",
+      "cargo_persona_del_contexto",
+      "cargo_nace_vivo",
+      "cargo_cuenta_cerrada",
+      "cargo_de_su_renglon",
+      "cargo_inverso_exacto",
+      "cargo_inmutable",
     ];
 
-    it("el mapa tiene exactamente las restricciones, índices únicos y nombres de los disparadores de las once tablas", async () => {
+    it("el mapa tiene exactamente las restricciones, índices únicos y nombres de los disparadores de las tablas de reservas", async () => {
       const restricciones = (
         await filas<{ conname: string }>(
           `select conname from pg_constraint where conrelid = any($1::regclass[]) and contype <> 'n'`,

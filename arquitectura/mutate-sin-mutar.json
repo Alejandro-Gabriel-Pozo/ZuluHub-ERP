@@ -31,7 +31,7 @@
   ],
   "cargasNoEstaticas": [
     {
-      "archivo": "arquitectura/contratos/no-debilitar.cjs",
+      "archivo": "arquitectura/contratos/no-debilitar/captura.cjs",
       "motivo": "Carga a propósito el código de la rama a vigilar (`require(ruta)`) dentro de un proceso hijo que devuelve solo datos; la ruta no puede ser un literal."
     }
   ]

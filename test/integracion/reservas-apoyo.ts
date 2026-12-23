@@ -24,6 +24,7 @@ import {
   crearRepositoriosDeReservas,
   type TxDeReservas,
 } from "../../src/modulos/reservas/publico";
+import { crearRepositoriosDeTarifas } from "../../src/modulos/tarifas/publico";
 import { crearRepositorioDeTenants, type TenantsDb } from "../../src/modulos/tenants/publico";
 import {
   personaId,
@@ -73,6 +74,7 @@ export function crearEntornoDeReservas(
       tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
       ...crearRepositoriosDeReservas(db),
+      ...crearRepositoriosDeTarifas(db),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
       autorizacion,
     });

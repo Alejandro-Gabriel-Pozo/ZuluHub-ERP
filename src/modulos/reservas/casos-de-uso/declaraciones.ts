@@ -1,4 +1,5 @@
 import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
+import { PRECIO_Y_CUENTA } from "./declaraciones-de-precio-y-cuenta";
 
 const DE_LOS_TIPOS = "test/integracion/reservas-tipos-de-habitacion.test.ts";
 const DE_LAS_HABITACIONES = "test/integracion/reservas-habitaciones.test.ts";
@@ -345,4 +346,5 @@ export const DECLARACIONES = {
       },
     },
   },
+  ...PRECIO_Y_CUENTA,
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;

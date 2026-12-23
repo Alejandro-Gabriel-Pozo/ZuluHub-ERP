@@ -323,6 +323,25 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
         cuenta_de_imagen_declarada: ordenadas("cuenta", "empresa_id", "estado", "proveedor"),
         // La identidad de la carta (0077): solo el color y la empresa; ni quién la creó, ni cuándo, ni la versión.
         identidad_de_carta_empresa: ordenadas("color_principal", "empresa_id"),
+        // Las promociones en la carta (0212, E3; aprobado por el dueño el 19/12/2026): el interruptor (sin quién ni cuándo) y del contenido del combo solo ids y cantidades, para decidir la regla (d).
+        conjunto_en_la_carta: ordenadas(
+          "empresa_id",
+          "producto_id",
+          "sale",
+          "seccion_de_carta_id",
+          "sucursal_id",
+        ),
+        version_de_conjunto: ordenadas("empresa_id", "id", "numero", "producto_id"),
+        componente_de_conjunto: ordenadas(
+          "candidatos",
+          "empresa_id",
+          "posicion",
+          "producto_id",
+          "seccion_de_carta_id",
+          "tipo",
+          "version_id",
+        ),
+        candidato_de_componente: ordenadas("empresa_id", "posicion", "producto_id", "version_id"),
         disponibilidad_de_producto: ordenadas(
           "empresa_id",
           "fuera_de_carta",

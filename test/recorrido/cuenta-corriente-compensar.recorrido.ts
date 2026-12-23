@@ -1,0 +1,171 @@
+import { randomUUID } from "node:crypto";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import {
+  RUTA_DE_LA_CUENTA_CORRIENTE,
+  rutaDeLaFichaDeCuenta,
+} from "../../apps/web/ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
+import { armarTxDeSaldos } from "../../src/composicion/libro-de-saldos";
+import { crearRepositoriosDeCuentaCorriente } from "../../src/modulos/cuenta_corriente/publico";
+import { registrarAsientoEnTx } from "../../src/modulos/saldos_de_partes/publico";
+import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
+import { ARS } from "../../src/primitivas/dinero/moneda";
+import { empresaId, personaId } from "../../src/primitivas/identificadores/marca";
+import { comoEmpresa, crearEntornoDePrueba, type TxDePrueba } from "../integracion/entorno";
+import { ahoraDeLaCorrida } from "../integracion/reloj-de-la-corrida";
+import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+import { sembrarTicketsACuenta, type TicketsACuentaSembrados } from "./apoyo/tickets-a-cuenta";
+import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+
+/**
+ * «COMPENSAR CUENTAS» de punta a punta en la app REAL con un navegador real (D). Un cliente que también es proveedor: un ticket de $1.000 a cuenta (lo que nos debe) y una factura de $600 que le debemos
+ * (cargada al libro). Desde la ficha: «Compensar cuentas» → $600 de cada lado, con DOBLE CLIC en «Compensar» (una sola compensación: dos asientos) → «Anular» con motivo y doble clic (un solo par de espejos y las
+ * dos deudas vuelven a quedar abiertas). Lo que no ven las pruebas de componentes ni las de servidor: las páginas y acciones reales, la relectura de la página y que ningún componente rompa en el navegador.
+ */
+const base = inject("baseDePruebas");
+
+describe.skipIf(base === null)("recorrido de cuenta corriente: compensar cuentas", () => {
+  let mundo: MundoDelRecorrido;
+  let navegador: Browser;
+  let contexto: BrowserContext;
+  let pagina: Page;
+  let vigilante: Vigilante;
+  let sembrado: TicketsACuentaSembrados;
+
+  const ir = async (ruta: string) => {
+    await pagina.goto(`${mundo.url}${ruta}`);
+    await pagina.waitForLoadState("networkidle");
+  };
+  const consulta = async <T extends Record<string, unknown>>(texto: string, p: unknown[] = []) =>
+    (await mundo.mundo.dueno.query<T>(texto, p)).rows;
+  const asientos = async (donde: string) =>
+    (
+      await consulta<{ n: string }>(
+        `select count(*)::text as n from asiento_de_saldo where empresa_id = $1 and parte_id = $2 and clase = 'COMPENSACION' and ${donde}`,
+        [mundo.empresa, sembrado.clienteId],
+      )
+    )[0]?.n;
+
+  beforeAll(async () => {
+    if (base === null) return;
+    mundo = await armarMundoDelRecorrido(base, {
+      modulos: [
+        "facturacion",
+        "catalogo",
+        "caja",
+        "cierre",
+        "ventas",
+        "clientes",
+        "cuenta_corriente",
+      ],
+      activarModulosEnDesarrollo: true,
+    });
+    sembrado = await sembrarTicketsACuenta(mundo, { precio: "1000.00", cantidad: 1 });
+    // El mismo cliente es también proveedor, con una factura de $600 que le debemos (un cargo A_PAGAR del libro).
+    const dueno = mundo.mundo.dueno;
+    const persona = (
+      await dueno.query<{ persona_id: string }>(
+        "select persona_id from membresia where empresa_id = $1 limit 1",
+        [mundo.empresa],
+      )
+    ).rows[0]?.persona_id as string;
+    const sucursal = (
+      await dueno.query<{ id: string }>("select id from sucursal where empresa_id = $1 limit 1", [
+        mundo.empresa,
+      ])
+    ).rows[0]?.id as string;
+    await dueno.query(
+      "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'PROVEEDOR', true)",
+      [mundo.empresa, sembrado.clienteId],
+    );
+    const entorno = crearEntornoDePrueba(mundo.mundo.propia.base, 2, (tx: TxDePrueba) => {
+      const { asientos: a, imputaciones, saldos } = armarTxDeSaldos(tx.db);
+      return {
+        ...tx,
+        ...crearRepositoriosDeCuentaCorriente(tx.db),
+        asientos: a,
+        imputaciones,
+        saldos,
+      } as TxDePrueba;
+    });
+    try {
+      const ctx = {
+        ...comoEmpresa(empresaId(mundo.empresa), personaId(persona), mundo.mundo.marcaA),
+        ahora: ahoraDeLaCorrida(),
+      };
+      const importe = importeDesdeTexto(ARS, "600.00");
+      const r = await entorno.ejecutar({ contexto: ctx }, async (tx) =>
+        registrarAsientoEnTx(tx as never, ctx as never, {
+          parteId: sembrado.clienteId,
+          sentido: "A_PAGAR",
+          clase: "CARGO_DE_FACTURA_DE_COMPRA",
+          importe,
+          origen: { tipo: "pruebas.cargo", id: randomUUID(), orden: 1 },
+          venceEl: null,
+          clave: randomUUID(),
+          hechoEn: ctx.ahora,
+          distribucion: [{ centroDeCosto: sucursal, importe }],
+        }),
+      );
+      if (!r.ok) throw new Error(`no se pudo cargar la factura: ${JSON.stringify(r.error)}`);
+    } finally {
+      await entorno.cerrar();
+    }
+    const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
+    navegador = await chromium.launch({
+      ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),
+      args: ["--no-proxy-server"],
+    });
+    contexto = await navegador.newContext({ ignoreHTTPSErrors: true });
+    await contexto.addCookies([...mundo.cookies]);
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+  });
+  afterAll(async () => {
+    await navegador?.close();
+    await mundo?.cerrar();
+  });
+
+  it("compensar $600 de cada lado (doble clic) y anularlo (doble clic): un solo par de asientos y de espejos", async () => {
+    const c = sembrado.clienteId;
+    await ir(rutaDeLaFichaDeCuenta(c));
+    await pagina.getByRole("link", { name: "Compensar cuentas", exact: true }).click();
+    await pagina.waitForURL(`**${RUTA_DE_LA_CUENTA_CORRIENTE}/${c}/compensar`);
+    await pagina.waitForLoadState("networkidle");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+
+    const importes = pagina.getByRole("textbox", { name: /^Importe a compensar/ });
+    await importes.nth(0).fill("600");
+    await importes.nth(1).fill("500");
+    await pagina.getByText("Los dos lados tienen que sumar lo mismo", { exact: true }).waitFor();
+    expect(await pagina.getByRole("button", { name: "Compensar", exact: true }).isDisabled()).toBe(
+      true,
+    );
+    await importes.nth(1).fill("600");
+    await pagina.getByRole("textbox", { name: "Referencia", exact: true }).fill("Acuerdo del mes");
+    await pagina.getByRole("button", { name: "Compensar", exact: true }).dblclick();
+    // La página se relee: la lista de compensaciones hechas dice que ya es la hoja nueva.
+    await pagina.getByRole("heading", { name: "Compensaciones hechas" }).waitFor();
+    expect(await asientos("anula_a is null")).toBe("2");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+
+    await pagina
+      .getByRole("textbox", { name: "Motivo de la anulación (obligatorio)" })
+      .fill("Se cargó por error");
+    await pagina.getByRole("button", { name: "Anular", exact: true }).dblclick();
+    await pagina
+      .getByRole("heading", { name: "Compensaciones hechas" })
+      .waitFor({ state: "detached" });
+    expect(await asientos("anula_a is not null")).toBe("2");
+    const abierto = await consulta<{ v: string }>(
+      `select coalesce(sum(s.tope - s.importe_imputado), 0)::text as v from saldo_de_asiento s join asiento_de_saldo a on a.id = s.asiento_id and a.empresa_id = s.empresa_id
+        where a.empresa_id = $1 and a.parte_id = $2 and a.clase in ('CARGO_DE_VENTA_A_CUENTA', 'CARGO_DE_FACTURA_DE_COMPRA')`,
+      [mundo.empresa, c],
+    );
+    // Las dos deudas vuelven a quedar abiertas: $1.000 que nos debe y $600 que le debemos.
+    expect(abierto).toEqual([{ v: "1600.00" }]);
+    // La dirección escrita entera (constante y plantilla): así la lee la regla de recorrido por pantalla.
+    await ir(`${RUTA_DE_LA_CUENTA_CORRIENTE}/${c}/compensar`);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+});

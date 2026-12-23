@@ -1,0 +1,140 @@
+import { exigirSucursal } from "../../../capacidades/permisos/alcance";
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
+import type { ContextoOperativo } from "../../../contexto/contexto";
+import { comprobarQueOpera } from "../../../contexto/estados";
+import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
+import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
+import { ES_UUID } from "../casos-de-uso/comun";
+import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
+import type { ErrorDeReservas } from "../casos-de-uso/errores";
+import type { Renglon } from "../persistencia/repositorio-de-precio";
+import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
+
+type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
+
+// Serializable (la de fábrica): los renglones y su suma salen de una sola foto.
+const LECTURA = { soloLectura: true } as const;
+
+export type EntradaDelPrecioDeLaEstadia = Readonly<{ estadiaId: string }>;
+export type PrecioDeLaEstadia = Readonly<{
+  /** Los renglones vigentes, por noche. */
+  renglones: readonly Renglon[];
+  /** La suma de los renglones (texto decimal); sin renglones, el importe suelto de la estadía; `null` si no hay ninguno. */
+  total: string | null;
+}>;
+
+export type EntradaDeCortesias = Readonly<{
+  /** Solo las de esa sucursal (tiene que estar en el alcance); sin dato, todas las del alcance. */
+  sucursalId?: string | undefined;
+  /** Jornadas `AAAA-MM-DD`, las dos incluidas. */
+  desde: string;
+  hasta: string;
+}>;
+export type CortesiasDeUnaPersonaEnUnDia = Readonly<{
+  dia: string;
+  personaId: string;
+  /** Cuántas noches sin cargo dio. */
+  noches: number;
+}>;
+
+/** El precio pactado de una estadía (guard `estadias.ver`; la sucursal de la estadía en el alcance de quien mira). El total lo suma la base. */
+export function crearConsultasDePrecio(dependencias: DependenciasDeReservas) {
+  return {
+    /**
+     * Las noches sin cargo por persona y por jornada (guard `estadias.dar_cortesia`; solo las sucursales del alcance de quien mira). Cuenta las otorgadas, sigan o no vigentes. Solo lee.
+     */
+    cortesiasPorUsuarioYDia: async (
+      contexto: ContextoOperativo,
+      entrada: EntradaDeCortesias,
+    ): Promise<R<readonly CortesiasDeUnaPersonaEnUnDia[]>> => {
+      const { sucursalId } = entrada;
+      if (
+        sucursalId !== undefined &&
+        (typeof sucursalId !== "string" || !ES_UUID.test(sucursalId))
+      ) {
+        return err("IDENTIFICADOR_INVALIDO");
+      }
+      const fecha = (v: unknown) => (typeof v === "string" ? fechaCivilDesdeTexto(v) : null);
+      const desde = fecha(entrada.desde);
+      const hasta = fecha(entrada.hasta);
+      if (desde === null || !desde.ok || hasta === null || !hasta.ok) return err("FILTRO_INVALIDO");
+      if (desde.valor > hasta.valor) return err("FILTRO_INVALIDO");
+      return dependencias.transacciones.ejecutar(
+        { contexto, ...LECTURA },
+        async (tx): Promise<R<readonly CortesiasDeUnaPersonaEnUnDia[]>> => {
+          const permiso = await exigirAccion(
+            dependencias.reglas,
+            D.cortesiasPorUsuarioYDia.accion,
+            () => tx.autorizacion.delActor(contexto),
+          );
+          if (!permiso.ok) return permiso;
+          const opera = comprobarQueOpera(
+            contexto.empresaId,
+            await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
+          );
+          if (!opera.ok) return opera;
+          const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+          let sucursales: readonly string[] | null;
+          if (sucursalId !== undefined) {
+            const enAlcance = exigirSucursal(alcance, aSucursalId(sucursalId));
+            if (!enAlcance.ok) return enAlcance;
+            sucursales = [sucursalId];
+          } else {
+            sucursales = alcance === "TODAS" ? null : alcance.map(String);
+          }
+          const filas = await tx.renglonesPactados.cortesias(
+            contexto.empresaId,
+            sucursales,
+            desde.valor,
+            hasta.valor,
+          );
+          const cuenta = new Map<string, CortesiasDeUnaPersonaEnUnDia>();
+          for (const { dia, personaId } of filas) {
+            const clave = `${dia}|${personaId}`;
+            cuenta.set(clave, { dia, personaId, noches: (cuenta.get(clave)?.noches ?? 0) + 1 });
+          }
+          return ok(
+            [...cuenta.values()].sort(
+              (a, b) => a.dia.localeCompare(b.dia) || a.personaId.localeCompare(b.personaId),
+            ),
+          );
+        },
+      );
+    },
+    precioDeLaEstadia: async (
+      contexto: ContextoOperativo,
+      entrada: EntradaDelPrecioDeLaEstadia,
+    ): Promise<R<PrecioDeLaEstadia>> => {
+      if (typeof entrada.estadiaId !== "string" || !ES_UUID.test(entrada.estadiaId)) {
+        return err("IDENTIFICADOR_INVALIDO");
+      }
+      return dependencias.transacciones.ejecutar(
+        { contexto, ...LECTURA },
+        async (tx): Promise<R<PrecioDeLaEstadia>> => {
+          const permiso = await exigirAccion(dependencias.reglas, D.precioDeLaEstadia.accion, () =>
+            tx.autorizacion.delActor(contexto),
+          );
+          if (!permiso.ok) return permiso;
+          const opera = comprobarQueOpera(
+            contexto.empresaId,
+            await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
+          );
+          if (!opera.ok) return opera;
+          const estadia = await tx.estadias.porId(contexto.empresaId, entrada.estadiaId);
+          if (estadia === null) return err("ESTADIA_NO_ENCONTRADA");
+          const alcance = exigirSucursal(
+            await tx.autorizacion.sucursalesDelActor(contexto),
+            aSucursalId(estadia.sucursalId),
+          );
+          if (!alcance.ok) return alcance;
+          const renglones = await tx.renglonesPactados.vigentes(contexto.empresaId, estadia.id);
+          const total = await tx.renglonesPactados.total(contexto.empresaId, estadia.id);
+          return ok({ renglones, total: total ?? estadia.importePactado });
+        },
+      );
+    },
+  };
+}

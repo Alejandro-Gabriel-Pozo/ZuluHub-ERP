@@ -2,9 +2,13 @@ import { importeCero, restar, sumar, type Importe } from "../../../primitivas/di
 import { uuidV5DeLista } from "../../../primitivas/identificadores/uuid-determinista";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import {
+  CLASE_DE_LA_SENA,
+  conSigno,
+  distribuirPorCentroDeCosto,
   repartirLoMasAntiguo,
   type CargoAbierto,
   type ImputacionRepartida,
+  type Reparto,
 } from "../../saldos_de_partes/publico";
 
 /**
@@ -18,9 +22,13 @@ export const ORIGEN_DE_LA_COBRANZA_A_CUENTA = "caja.movimiento_de_dinero";
 export const CLASE_DE_LA_COBRANZA_A_CUENTA = "COBRANZA";
 export const CLASE_DEL_CREDITO_A_FAVOR = "CREDITO_A_FAVOR";
 /** La seña de una reserva (0182; P-V3-1 = A): NUNCA se reparte ni se aplica como un saldo a favor cualquiera; solo la aplica su reserva (T5). */
-export const CLASE_DE_LA_SENA = "SENA";
+export { CLASE_DE_LA_SENA };
 export const ORDEN_DE_LA_COBRANZA = 1;
 export const ORDEN_DEL_EXCEDENTE = 2;
+/** La seña tiene su propio orden: así `anularCobranzaACuenta`, que solo mira 1 y 2, no la encuentra. Quién la anula o la devuelve es de la reserva (T7). */
+export const ORDEN_DE_LA_SENA = 3;
+/** A dónde va lo cobrado: a la deuda (lo que sobra queda a favor) o entero como seña, sin imputar. */
+export type DestinoDelCobro = "A_DEUDA" | "SENA";
 /** Los textos del espejo al anular: códigos, no textos que vea el cliente (el motivo queda en la auditoría). */
 export const DETALLE_DE_LA_ANULACION_DE_LA_COBRANZA_A_CUENTA = "ANULACION-DE-COBRANZA-A-CUENTA";
 
@@ -67,6 +75,55 @@ export function repartirLaCobranza(
   // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral,CallExpression: inalcanzable con las validaciones de arriba (imputado ≤ deuda, misma moneda, pendientes no negativos).
   if (!reparto.ok) throw new Error(`invariante rota: el reparto falló (${reparto.error})`);
   return ok({ imputaciones: reparto.valor, imputado, excedente });
+}
+
+/**
+ * ¿Lo que ya se asentó para un ingreso es de este destino? Repetir una clave con otro destino (la seña como cobranza, o al revés) no es «ya estaba»: es una clave reutilizada.
+ */
+export function esDelMismoDestino(
+  destino: DestinoDelCobro,
+  hecho: Readonly<{ deuda: boolean; sena: boolean }>,
+): boolean {
+  return destino === "SENA" ? hecho.sena && !hecho.deuda : hecho.deuda && !hecho.sena;
+}
+
+/** El mismo importe con el signo cambiado: en el libro, lo que cobra o queda a favor va en negativo. */
+export const negativo = (importe: Importe): Importe => ({
+  ...importe,
+  unidades: -importe.unidades,
+});
+
+/**
+ * La distribución por centro de costo del asiento COBRANZA: la de cada cargo, por lo que se le imputa (un cargo de ticket tiene un solo centro, su sucursal), juntada por centro y en signo −.
+ * Lo que no se puede repartir sin inventar centavos se rechaza.
+ */
+export function distribucionDeLaCobranza(
+  imputaciones: readonly ImputacionRepartida[],
+  distribuciones: ReadonlyMap<string, readonly Reparto[]>,
+  imputado: Importe,
+): Resultado<readonly Reparto[], "DISTRIBUCION_INVALIDA"> {
+  const renglones: Reparto[] = [];
+  for (const i of imputaciones) {
+    const pendientePorCentro = (distribuciones.get(i.cargoId) ?? []).map((r) => ({
+      centroDeCosto: r.centroDeCosto,
+      pendiente: r.importe,
+    }));
+    const parte = distribuirPorCentroDeCosto({
+      importe: i.importe,
+      imputaciones: [],
+      pendientePorCentro,
+    });
+    if (!parte.ok) return err("DISTRIBUCION_INVALIDA");
+    renglones.push(...parte.valor);
+  }
+  const juntos = distribuirPorCentroDeCosto({
+    importe: imputado,
+    imputaciones: renglones,
+    pendientePorCentro: [],
+  });
+  if (!juntos.ok) return err("DISTRIBUCION_INVALIDA");
+  // Stryker disable next-line StringLiteral: equivalente, `conSigno` niega con cualquier signo que no sea «+».
+  return ok(conSigno(juntos.valor, "-"));
 }
 
 // Los espacios de nombres son fijos: cambiar uno reescribiría la identidad de lo ya asentado.

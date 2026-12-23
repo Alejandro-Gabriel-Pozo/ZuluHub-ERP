@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-062",
+  "fecha": "2026-12-21",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Ver y abrir la cuenta de la estadía y pasar las noches, los tres roles; abrirla a nombre de otro que no sea el cliente de la estadía, gerente o administrador.",
+  "que_cambia": "Tres acciones nuevas del módulo Reservas (folios.ver, folios.abrir, estadias.liquidar); el módulo sigue en desarrollo.",
+  "donde": "Dueño 22/12/2026, vía Padre: «Aprobá 059, 061, 062 y 063 como están». «062 sí». Y: «Los permisos tienen que ser delegables al operador igual»."
+}
