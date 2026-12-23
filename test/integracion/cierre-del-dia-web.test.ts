@@ -479,6 +479,97 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
     });
   });
 
+  /** Una jornada con la caja abierta, un cobro común y un ingreso de dinero con tarjeta de crédito (el único cobro que hoy se puede anular). */
+  const conIngresoConTarjeta = async () => {
+    const m = await mundo();
+    const j = await listo(m, [{ medio: "EFECTIVO", importe: "50.00" }], { sinCerrar: true });
+    const ingreso = await caja.casos.registrarIngresoDeDinero(j.ctx(10), {
+      claveDeIdempotencia: claveNueva(),
+      cajaId: m.cajaId,
+      tercero: { nombre: "Persona de ejemplo" },
+      cobros: [
+        {
+          medioDePagoId: m.medios.TARJETA_CREDITO,
+          cuentaDeCobroId: m.cuentas.terminal,
+          importe: pesos("600.00"),
+        },
+      ],
+    });
+    if (!ingreso.ok) throw new Error(`no ingresó: ${JSON.stringify(ingreso.error)}`);
+    const cobroId = (
+      await dueno.query<{ movimiento_id: string }>(
+        "select movimiento_id from cobro where origen_id = $1",
+        [ingreso.valor.movimientoDeDineroId],
+      )
+    ).rows[0]?.movimiento_id as string;
+    const anular = (minutos: number) =>
+      caja.casos.anularIngresoDeDinero(j.ctx(minutos), {
+        claveDeIdempotencia: claveNueva(),
+        movimientoDeDineroId: ingreso.valor.movimientoDeDineroId,
+        motivo: "Error de carga",
+      });
+    const corregir = (minutos: number) =>
+      corregirElMedio(d, j.ctx(minutos), {
+        claveDeIdempotencia: claveNueva(),
+        cobroId,
+        medioDestinoId: m.medios.TARJETA_DEBITO,
+        cuentaDestinoId: m.cuentas.terminal,
+        motivo: "Era débito",
+      });
+    const cerrarLaSesion = async () => {
+      const cerrada = await caja.casos.cerrarSesion(j.ctx(30), {
+        sesionId: j.sesionId,
+        conteo: conteoDe("1050.00"),
+        otros: [],
+        conformeGeneral: true,
+        observacion: null,
+      });
+      if (!cerrada.ok) throw new Error(`no cerró la caja: ${JSON.stringify(cerrada.error)}`);
+    };
+    const correcciones = () =>
+      contar("select count(*) as n from correccion_de_medio where cobro_id = $1", [cobroId]);
+    return { m, j, cobroId, anular, corregir, cerrarLaSesion, correcciones };
+  };
+
+  it("un cobro ANULADO no admite «Corregir medio»: se rechaza con el genérico, la conciliación no se mueve y en «Cobros» sale anulado", async () => {
+    const x = await conIngresoConTarjeta();
+    expect((await x.anular(12)).ok).toBe(true);
+    await x.cerrarLaSesion();
+    await dato(empezar(x.m, x.j));
+
+    expect(codigoDe(await x.corregir(46))).toBe(GENERICO);
+    expect(await x.correcciones()).toBe(0);
+    const visto = await cargar(x.m, x.j);
+    expect(visto.conciliacion?.lineas.map((l) => Number(l.correcciones))).toEqual(
+      visto.conciliacion?.lineas.map(() => 0),
+    );
+    expect(
+      visto.cobros?.cobros.map((c) => [c.importe, c.anulado, c.correccionPosible]).sort(),
+    ).toEqual([
+      ["50.00", false, true],
+      ["600.00", true, false],
+    ]);
+  });
+
+  it("CONCURRENCIA: anular y corregir a la vez el mismo cobro nunca deja el medio movido y el cobro anulado (con la caja abierta gana anular; en cierre gana corregir)", async () => {
+    const abierta = await conIngresoConTarjeta();
+    const [anulada, corregida] = await Promise.all([abierta.anular(12), abierta.corregir(12)]);
+    expect([anulada.ok, codigoDe(corregida)]).toEqual([true, GENERICO]);
+    expect(await abierta.correcciones()).toBe(0);
+
+    const enCierre = await conIngresoConTarjeta();
+    await enCierre.cerrarLaSesion();
+    await dato(empezar(enCierre.m, enCierre.j));
+    const [anula, corrige] = await Promise.all([enCierre.anular(46), enCierre.corregir(46)]);
+    expect([anula.ok, codigoDe(corrige)]).toEqual([false, "OK"]);
+    expect(await enCierre.correcciones()).toBe(1);
+    expect(
+      await contar("select count(*) as n from movimiento_caja where anula_a = $1", [
+        enCierre.cobroId,
+      ]),
+    ).toBe(0);
+  });
+
   it("cancelar el cierre vuelve a «Abierta» y lo corregido queda; cancelarlo dos veces es lo mismo", async () => {
     const m = await mundo();
     const j = await listo(m, [{ medio: "TARJETA_CREDITO", cuenta: "terminal", importe: "100.00" }]);

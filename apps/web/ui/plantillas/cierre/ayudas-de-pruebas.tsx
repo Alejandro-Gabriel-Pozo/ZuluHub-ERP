@@ -153,6 +153,7 @@ export const DIA: CierreParaLaPantalla = {
         cuentaNombre: "Posnet 1",
         registradoPor: "lucia@ejemplo.com",
         correccionPosible: true,
+        anulado: false,
         ultimaCorreccion: null,
       },
       {
@@ -165,6 +166,7 @@ export const DIA: CierreParaLaPantalla = {
         cuentaNombre: null,
         registradoPor: "tomas@ejemplo.com",
         correccionPosible: true,
+        anulado: false,
         ultimaCorreccion: null,
       },
     ],

@@ -79,6 +79,11 @@
     "apps/plataforma/pantallas/*",
     "apps/plataforma/logica/*"
   ],
+  "test/web/ficha-de-carta-publica.test.ts": [
+    "apps/web/app/**",
+    "apps/web/servidor/*",
+    "apps/web/ui/plantillas/**"
+  ],
   "test/web/ficha-de-clasificacion.test.ts": [
     "apps/web/app/**",
     "apps/web/ui/plantillas/catalogo/*"
@@ -108,6 +113,11 @@
     "apps/web/app/s/app/(operacion)/salon/plano/page.tsx",
     "apps/web/ui/plantillas/salon/*"
   ],
+  "test/web/ficha-de-empresa-y-contacto.test.ts": [
+    "apps/web/app/**",
+    "apps/web/pantallas/*",
+    "apps/web/ui/plantillas/sesion/*"
+  ],
   "test/web/ficha-de-gastos.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/gastos/**",
     "apps/web/app/s/app/acciones-de-gastos.ts",
@@ -120,6 +130,7 @@
     "apps/web/servidor/gasto-por-rubro.ts",
     "apps/web/ui/plantillas/compras/gasto-por-rubro/*"
   ],
+  "test/web/ficha-de-landing-y-neutra.test.ts": ["apps/web/app/**"],
   "test/web/ficha-de-libro-iva-de-compras.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/libro-iva/**",
     "apps/web/pantallas/descarga-del-libro-iva.ts",

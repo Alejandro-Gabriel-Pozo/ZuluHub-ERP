@@ -186,6 +186,7 @@ const cobro = (cambios: Record<string, unknown> = {}) => ({
   registradoEn: "2026-11-09T20:00:00.000Z",
   registradoPor: P1,
   correcciones: [],
+  anulado: false,
   correccionPosible: true,
   ...cambios,
 });
@@ -663,6 +664,7 @@ describe("lo que la pantalla recibe", () => {
           medioNombre: null,
           cuentaNombre: "Posnet 1",
           registradoPor: "uno@ej.com",
+          anulado: false,
           correccionPosible: true,
           ultimaCorreccion: null,
         },
@@ -675,11 +677,20 @@ describe("lo que la pantalla recibe", () => {
           medioNombre: "Naranja",
           cuentaNombre: "Posnet 2",
           registradoPor: "dos@ej.com",
+          anulado: false,
           correccionPosible: false,
           ultimaCorreccion: { por: null, en: "2026-11-09T20:20:00.000Z", motivo: "Era débito" },
         },
       ],
     });
+  });
+
+  it("un cobro anulado llega marcado", async () => {
+    const { d } = armar({
+      estado: estadoDe("EN_AUDITORIA"),
+      cobros: ok({ cobros: [cobro({ anulado: true, correccionPosible: false })], siguiente: null }),
+    });
+    expect((await dato(cargar(d))).cobros?.cobros[0]?.anulado).toBe(true);
   });
 
   it("sin cursor, no hay más cobros", async () => {
