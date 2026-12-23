@@ -11,7 +11,6 @@ const textos = {
   hasta: "Hasta",
   aplicar: "Aplicar filtros",
   aviso: "Aviso de la pantalla",
-  limite: "Límite de la pantalla",
   articulos: "Artículo",
   faltanConteos: "Faltan conteos para mostrar esto",
   porcentaje: "% del consumo",
@@ -80,12 +79,11 @@ const vista = armarLasDiferencias(
   textoDe,
 );
 
-/** «Diferencias observadas» en Chromium (PR-STK-OBS): el límite a la vista, el período, cada depósito e ingrediente con sus períodos, «Sin costo» en vez de cero; accesible. */
+/** «Diferencias observadas» en Chromium (PR-STK-OBS): el aviso a la vista, el período, cada depósito e ingrediente con sus períodos, «Sin costo» en vez de cero; accesible. */
 describe("PantallaDeDiferencias", () => {
-  it("muestra el aviso y el límite, el período y cada artículo con su depósito, sus períodos y lo que no tiene dato", async () => {
+  it("muestra el aviso, el período y cada artículo con su depósito, sus períodos y lo que no tiene dato", async () => {
     await render(<PantallaDeDiferencias vista={vista} textos={textos} />);
     await expect.element(page.getByText("Aviso de la pantalla")).toBeVisible();
-    await expect.element(page.getByText("Límite de la pantalla")).toBeVisible();
     await expect.element(page.getByLabelText("Desde")).toHaveValue("2026-10-30");
     await expect.element(page.getByLabelText("Hasta")).toHaveValue("2026-12-10");
     await expect.element(page.getByText("Queso")).toBeVisible();

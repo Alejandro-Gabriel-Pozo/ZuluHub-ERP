@@ -1,4 +1,4 @@
-import type { ImputacionPedida } from "../reparto-del-gasto";
+import type { ImputacionPedida, ReglaDeReparto } from "../reparto-del-gasto";
 
 /**
  * Los datos del informe «Gasto por rubro y sucursal» (Compras, tramo GS-4). Solo tipos: el cálculo está en `armar-informe.ts`. Todo importe es texto decimal en pesos (ADR-006); el mes es `AAAA-MM`.
@@ -23,6 +23,8 @@ export type GastoParaElInforme = Readonly<{
   ivaNoComputable: string;
   renglones: readonly RenglonDeGastoParaElInforme[];
   imputaciones: readonly ImputacionPedida[];
+  /** La regla de centavos de la imputación vigente. */
+  regla: ReglaDeReparto;
 }>;
 
 /** Una salida de Caja imputable a un gasto (no anulada, de gasto menor u otro), con su marca vigente si la tiene. */

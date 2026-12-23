@@ -20,6 +20,8 @@ export type Tarifa = Readonly<{
   redondeo: PasoDeRedondeo;
   estado: EstadoDeTarifa;
   version: number;
+  /** La compartida a la que pertenece (0237); `null` si es solo de su sucursal. */
+  compartidaId: string | null;
 }>;
 
 export type Periodo = Readonly<{
@@ -130,6 +132,23 @@ export const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
  */
 export interface RepositorioDeTarifas {
   insertarTarifa(empresa: EmpresaId, alta: AltaDeTarifa): Promise<Tarifa | undefined>;
+  /** Los ids de las tarifas de una compartida, por id. */
+  miembrosDe(empresa: EmpresaId, compartidaId: string): Promise<readonly string[]>;
+  /** `false` si ya había una compartida con ese id. */
+  crearCompartida(
+    empresa: EmpresaId,
+    alta: Readonly<{ id: string; creadaEn: Date; creadaPor: string }>,
+  ): Promise<boolean>;
+  vincular(empresa: EmpresaId, tarifaIds: readonly string[], compartidaId: string): Promise<void>;
+  desvincular(empresa: EmpresaId, tarifaIds: readonly string[]): Promise<void>;
+  /** Las copias de la vinculación: el id lo pone la base. */
+  copiarPeriodo(empresa: EmpresaId, alta: Omit<AltaDePeriodo, "id">): Promise<string>;
+  copiarConceptos(
+    empresa: EmpresaId,
+    conceptos: readonly Omit<AltaDeConcepto, "id">[],
+  ): Promise<void>;
+  copiarValores(empresa: EmpresaId, valores: readonly Omit<AltaDeValor, "id">[]): Promise<void>;
+  copiarReglas(empresa: EmpresaId, reglas: readonly Omit<AltaDeRegla, "id">[]): Promise<void>;
   tarifaPorId(empresa: EmpresaId, id: string): Promise<Tarifa | null>;
   /** La tarifa tomada `FOR UPDATE`: toda escritura sobre ella o sus partes se serializa acá. */
   bloquearTarifa(empresa: EmpresaId, id: string): Promise<Tarifa | null>;

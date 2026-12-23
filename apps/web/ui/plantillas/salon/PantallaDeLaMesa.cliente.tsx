@@ -290,7 +290,7 @@ export function PantallaDeLaMesa({
             </section>
           ))}
           {mesa.total === null ? null : (
-            <p className={estilos["total"]}>
+            <p className={estilos["total"]} data-total-de-la-cuenta>
               <span>{textos.total}</span>
               <strong>{mesa.total}</strong>
             </p>

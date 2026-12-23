@@ -195,7 +195,7 @@ export function ResultadoDelCobro({
           </li>
         ) : null}
       </ul>
-      <div className={estilos["acciones"]}>
+      <div className={estilos["salidas"]}>
         {aCero ? null : (
           <Boton
             variante="secundaria"
