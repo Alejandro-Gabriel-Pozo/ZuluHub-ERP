@@ -957,11 +957,8 @@
       "ruta": "web:/s/app/compras/proveedores/[id]/pedir-pago"
     },
     "compras.exportarCompras": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La usa solo código de servidor (ruta de API, trabajo programado o composición): ninguna página la alcanza al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras"
     },
     "compras.facturasPediblesDelProveedor": {
       "estado": "CON_PANTALLA",
