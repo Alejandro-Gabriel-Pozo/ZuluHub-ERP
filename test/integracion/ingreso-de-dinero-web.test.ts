@@ -132,6 +132,14 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
       await contar("auditoria_empresa", m, "and accion = 'INGRESO_DE_DINERO_REGISTRADO'"),
     ).toBe(1);
     expect(await esperado(m)).toBe("1250.50");
+    const sesion = (
+      await filas<{ id: string }>("select id from sesion_caja where empresa_id = $1", [m.empresa])
+    )[0]?.id as string;
+    const lista = await d.consultas().movimientosDeSesion(ctx(m, 7), { sesionId: sesion });
+    expect(lista.ok && lista.valor.movimientos.map((x) => x.nombre).sort()).toEqual([
+      "FONDO_INICIAL",
+      "INGRESO_DE_DINERO",
+    ]);
   });
 
   it("CONCURRENCIA: dos envíos a la vez con la misma clave son UN ingreso", async () => {

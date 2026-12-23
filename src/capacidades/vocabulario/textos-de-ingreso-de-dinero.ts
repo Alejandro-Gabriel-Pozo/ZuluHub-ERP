@@ -5,6 +5,11 @@ export const TEXTOS_DE_INGRESO_DE_DINERO = {
     usos: [
       {
         como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
+        nombre: "rotuloDelMovimiento",
+      },
+      {
+        como: "FUNCION",
         archivo: "apps/web/app/s/app/(operacion)/caja/ingreso-de-dinero/page.tsx",
         nombre: "PaginaDeIngresoDeDinero",
       },
