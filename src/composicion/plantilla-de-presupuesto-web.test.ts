@@ -28,7 +28,7 @@ const pedido = {
 const imagen = (id: string) => ({ id, bytes: new Uint8Array([1]) });
 
 function armar() {
-  const cargar = vi.fn((_c: unknown, _e: { id: string }) =>
+  const cargar = vi.fn<(c: unknown, e: { id: string }) => Promise<unknown>>(() =>
     Promise.resolve(ok({ imagenId: "guardada-FIRMA", yaExistia: false })),
   );
   const guardar = vi.fn<(c: unknown, e: unknown) => Promise<unknown>>(() =>
@@ -73,7 +73,7 @@ describe("guardar la plantilla desde la pantalla", () => {
     expect(
       (await guardarLaPlantilla(d, contexto, { ...pedido, claveDeGuardado: "x" }, null)).ok,
     ).toBe(false);
-    cargar.mockResolvedValueOnce(err("IMAGEN_INVALIDA") as never);
+    cargar.mockResolvedValueOnce(err("IMAGEN_INVALIDA"));
     const r = await guardarLaPlantilla(d, contexto, pedido, imagen(OTRO));
     expect(r.ok).toBe(false);
     expect(guardar).not.toHaveBeenCalled();
