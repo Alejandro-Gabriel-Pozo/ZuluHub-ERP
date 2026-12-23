@@ -4,7 +4,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { estaAbierta } from "../dominio/estadias";
-import { esCero, nochesSinPrecio, sumaMenorQue } from "../dominio/precio-pactado";
+import { nochesSinPrecio, seCopiaElPrecioDeLaNoche, sumaMenorQue } from "../dominio/precio-pactado";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { Renglon } from "../persistencia/repositorio-de-precio";
 import { ES_UUID, prepararCaso } from "./comun";
@@ -72,7 +72,7 @@ async function autorizarElPrecioDeLaReserva(
 
 /**
  * Agregar las noches sin precio al precio YA PACTADO de otra noche de la estadía (guard `estadias.pactar_precio`; D2 del dueño), con la regla de `autorizarElPrecioDeLaReserva`. La otra opción
- * de recepción es pactar a la tarifa vigente (`pactarPrecio`). Una noche en cero no se copia. Misma repetición y concurrencia que pactar.
+ * de recepción es pactar a la tarifa vigente (`pactarPrecio`). Una noche regalada no se copia; un concepto incluido (en cero) se copia como incluido (SUPUESTO DEC-RES-076). Misma repetición y concurrencia que pactar.
  */
 export function armarCopiarPrecioPactado(dependencias: DependenciasDeReservas) {
   return async function copiarPrecioPactado(
@@ -116,7 +116,7 @@ export function armarCopiarPrecioPactado(dependencias: DependenciasDeReservas) {
           if (!estaAbierta(estadia.estado)) return err("ESTADIA_CERRADA");
           const vigentes = await tx.renglonesPactados.vigentes(contexto.empresaId, estadia.id);
           const origen = vigentes.filter((r) => r.noche === entrada.noche);
-          if (origen.length === 0 || origen.some((r) => esCero(r.importe))) {
+          if (!seCopiaElPrecioDeLaNoche(origen)) {
             return err("NOCHE_SIN_PRECIO_DE_ORIGEN");
           }
           const libres = nochesSinPrecio(
