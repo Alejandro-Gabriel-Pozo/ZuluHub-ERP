@@ -127,3 +127,16 @@ describe.each([390, 1280])("franja del servicio: aire (%i px)", (ancho) => {
     await page.viewport(390, 844);
   });
 });
+
+describe("franja del servicio en el celular: hasta la línea", () => {
+  it("sin avisos, del botón a la línea hay 13 px, y la zona que anuncia sigue existiendo", async () => {
+    await page.viewport(390, 844);
+    await render(franja(armar().acciones, SERVICIO));
+    const seccion = (document.querySelector("section") as HTMLElement).getBoundingClientRect();
+    const boton = page.getByRole("button", { name: "Cerrar servicio" }).element();
+    expect(Math.round(seccion.bottom - boton.getBoundingClientRect().bottom)).toBe(13);
+    const zona = document.querySelector('section > [role="status"]') as HTMLElement;
+    expect(zona.getAttribute("aria-live")).toBe("polite");
+    expect(getComputedStyle(zona).display).not.toBe("none");
+  });
+});

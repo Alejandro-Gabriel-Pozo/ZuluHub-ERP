@@ -3,9 +3,8 @@
   display: flex;
   align-items: center;
   gap: var(--espacio-2);
+  min-width: 0;
   min-height: var(--objetivo-minimo);
-  padding-top: var(--espacio-1);
-  border-top: var(--borde-grosor) solid color-mix(in srgb, currentcolor, transparent 65%);
   color: inherit;
 }
 
@@ -109,6 +108,11 @@
 }
 
 @media (min-width: 48rem) {
+  /* Al final de su renglón: la lista se abre hacia la izquierda y no se sale de la pantalla. */
+  .raiz {
+    margin-left: auto;
+  }
+
   .velo {
     background: transparent;
   }
@@ -116,9 +120,9 @@
   .hoja {
     position: absolute;
     top: 100%;
-    right: auto;
+    right: 0;
     bottom: auto;
-    left: 0;
+    left: auto;
     width: 22rem;
     max-width: 90vw;
     border: var(--borde-grosor) solid var(--color-borde);
