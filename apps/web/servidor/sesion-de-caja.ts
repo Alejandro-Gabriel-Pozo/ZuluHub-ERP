@@ -36,6 +36,7 @@ import { sucursalesAbiertasParaElegir } from "./sucursal-elegida";
 const dependencias: DependenciasDeSesionDeCajaWeb = {
   casosDeUso: web.casosDeUsoDeCaja,
   consultas: web.consultasDeCaja,
+  consultasDeRubros: web.consultasDeCompras,
   respuesta: dependenciasDeSesion.respuesta,
 };
 

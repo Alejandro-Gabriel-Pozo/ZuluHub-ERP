@@ -41,6 +41,8 @@ export type MovimientoDeLaCaja = Readonly<{
   cuentaNombre: string | null;
   importe: ImporteJson;
   motivo: string | null;
+  /** El rubro de gasto de una salida (ya con su nombre); `null` si no tiene o quien mira no puede ver rubros. */
+  rubro?: string | null | undefined;
   anuladoPor: string | null;
 }>;
 
@@ -50,6 +52,7 @@ type SesionDeLaCaja = Readonly<{
   horaDeCorte: string;
   lineas: readonly LineaEsperada[];
   movimientos: readonly MovimientoDeLaCaja[];
+  totalesPorRubro?: readonly Readonly<{ rubro: string; total: ImporteJson }>[] | undefined;
 }>;
 
 type LineaDeArqueo = LineaEsperada &
@@ -166,6 +169,7 @@ export type LineaDeMovimiento = Readonly<{
   id: string;
   clase: string;
   anulado: boolean;
+  rubro: string | null;
   motivo: string | null;
   /** «Efectivo» o «Tarjeta de débito · Posnet 1». */
   detalle: string;
@@ -180,10 +184,30 @@ export function lineaDeMovimiento(m: MovimientoDeLaCaja): LineaDeMovimiento {
     id: m.id,
     clase: rotuloDelMovimiento(m.nombre),
     anulado: m.anuladoPor !== null,
+    rubro: m.rubro ?? null,
     motivo: m.motivo,
     detalle: cuenta === null ? medio : `${medio} · ${cuenta}`,
     importe: importeDeLaCajaParaMostrar(m.importe),
   };
+}
+
+export type TotalParaMostrar = Readonly<{ clave: string; rotulo: string; importe: string }>;
+
+/**
+ * El total por medio (y cuenta) de la sesión abierta: lo esperado de cada línea, que calcula el servidor sobre todos los movimientos. Con solo efectivo no se dibuja: ya está arriba
+ * («Efectivo: $ …») y repetirlo no agrega nada.
+ */
+export function totalesPorMedio(lineas: readonly LineaEsperada[]): readonly TotalParaMostrar[] {
+  if (lineas.every((l) => l.medioTipo === EFECTIVO)) return [];
+  return lineas.map((l) => {
+    const cuenta = rotuloDeLaCuenta(l.medioTipo, l.cuentaNombre);
+    const medio = rotuloDelMedio(l.medioTipo, l.medioNombre);
+    return {
+      clave: `${l.medioDePagoId}:${l.cuentaDeCobroId ?? ""}`,
+      rotulo: cuenta === null ? medio : `${medio} · ${cuenta}`,
+      importe: importeDeLaCajaParaMostrar(l.esperado),
+    };
+  });
 }
 
 /** La diferencia contra lo esperado: en rojo si falta, en aviso si sobra, sin tono si es cero. `null` si no hay. */
