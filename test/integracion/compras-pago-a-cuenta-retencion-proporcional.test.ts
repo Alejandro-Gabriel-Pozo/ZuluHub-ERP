@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { RONDAS, valorDe } from "./clientes-apoyo";
 import { montarCompras, type MontajeDeCompras } from "./compras-casos-apoyo";
@@ -112,6 +113,30 @@ describe.skipIf(base === null)("compras: la retención proporcional del pago a c
         [primero.pagoId],
       ),
     ).toBe(4);
+  });
+
+  it("anular el pago espeja los mismos centavos y lo imputado al pagar no se recalcula", async () => {
+    const m = await armarMundo(c);
+    const { a, b, extra } = await facturasDeLaMaqueta(m);
+    const { pagoId } = valorDe(
+      await c.casos.declararPagoACuenta(m.e.gerente, pagoACuenta(m, extra) as never),
+    );
+    const antes = await l.asientosDelPago(pagoId);
+    valorDe(
+      await c.casos.anularPagoACuenta(m.e.gerente, {
+        clave: randomUUID(),
+        pagoId,
+        motivo: "Pago mal cargado",
+      }),
+    );
+    const despues = await l.asientosDelPago(pagoId);
+    for (const asiento of antes) {
+      expect(despues.map((x) => [x.orden, x.importe])).toContainEqual([
+        asiento.orden,
+        asiento.importe.replace("-", ""),
+      ]);
+    }
+    expect([await l.pendiente(a), await l.pendiente(b)]).toEqual(["142800.00", "41500.00"]);
   });
 
   it("CONCURRENCIA: dos pagos con retención a la vez sobre las mismas dos facturas: uno reparte como la maqueta y el otro no imputa nada (todo a favor y la retención abierta)", async () => {
