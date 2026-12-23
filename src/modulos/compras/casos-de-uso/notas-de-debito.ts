@@ -8,10 +8,10 @@ import type { DependenciasDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
 import {
   armarRegistrarNota,
-  DE_DEBITO,
   type EntradaDeRegistrarNotaDeDebito,
   type SalidaDeRegistrarNotaDeCredito,
 } from "./notas-de-credito";
+import { DE_DEBITO } from "./variantes-de-nota";
 import { dejarRastroDeLosVinculosDeshechos } from "./rastro-de-vinculos-deshechos";
 
 type R<S> = Resultado<S, ErrorDeCompras>;

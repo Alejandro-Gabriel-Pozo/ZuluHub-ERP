@@ -1,4 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { DE_CREDITO, DE_DEBITO, type VarianteDeNota } from "./variantes-de-nota";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { crearDirectorioDePartes } from "../../clientes/publico";
 import { razonSocialDeLaParte } from "../dominio/factura";
@@ -42,32 +43,6 @@ export type SalidaDeRegistrarNotaDeCredito = Readonly<{
   /** `true`: la misma nota ya estaba cargada (misma clave y mismo contenido): no se escribió ni se auditó nada. */
   yaExistia: boolean;
 }>;
-
-/** Lo que cambia entre cargar una nota de crédito y una de débito: la clase, el permiso, la auditoría y el error de cada falla del vínculo con la factura. */
-export type VarianteDeNota = Readonly<{
-  clase: ClaseDeNota;
-  permiso: "notas_de_credito_de_proveedor.registrar" | "notas_de_debito_de_proveedor.registrar";
-  accion: "NOTA_DE_CREDITO_REGISTRADA" | "NOTA_DE_DEBITO_REGISTRADA";
-  sinFactura: "NOTA_DE_CREDITO_SIN_FACTURA" | "NOTA_DE_DEBITO_SIN_FACTURA";
-  otroProveedor: "NOTA_DE_CREDITO_DE_OTRO_PROVEEDOR" | "NOTA_DE_DEBITO_DE_OTRO_PROVEEDOR";
-  facturaAnulada: "NOTA_DE_CREDITO_DE_FACTURA_ANULADA" | "NOTA_DE_DEBITO_DE_FACTURA_ANULADA";
-}>;
-const DE_CREDITO: VarianteDeNota = {
-  clase: "NOTA_DE_CREDITO",
-  permiso: "notas_de_credito_de_proveedor.registrar",
-  accion: "NOTA_DE_CREDITO_REGISTRADA",
-  sinFactura: "NOTA_DE_CREDITO_SIN_FACTURA",
-  otroProveedor: "NOTA_DE_CREDITO_DE_OTRO_PROVEEDOR",
-  facturaAnulada: "NOTA_DE_CREDITO_DE_FACTURA_ANULADA",
-};
-export const DE_DEBITO: VarianteDeNota = {
-  clase: "NOTA_DE_DEBITO",
-  permiso: "notas_de_debito_de_proveedor.registrar",
-  accion: "NOTA_DE_DEBITO_REGISTRADA",
-  sinFactura: "NOTA_DE_DEBITO_SIN_FACTURA",
-  otroProveedor: "NOTA_DE_DEBITO_DE_OTRO_PROVEEDOR",
-  facturaAnulada: "NOTA_DE_DEBITO_DE_FACTURA_ANULADA",
-};
 
 /** Lo que pide cargar una nota (de crédito o de débito): la clave del gesto, el proveedor, la factura (obligatoria en la de crédito; en la de débito puede ser `null`) y la nota como dice el papel. */
 export type EntradaDeRegistrarNota = Readonly<{
