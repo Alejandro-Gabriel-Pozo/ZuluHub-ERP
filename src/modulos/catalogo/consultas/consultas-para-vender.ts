@@ -22,11 +22,39 @@ export type EntradaDeProductosParaVender = Readonly<{
   despuesDe?: Readonly<{ nombreClave: string; id: string }> | undefined;
 }>;
 
+/** Tope de la lista de vendibles para elegir: una carta real queda muy por debajo. */
+const MAXIMO_DE_VENDIBLES = 1000;
+
 /**
  * Las consultas del mostrador sobre el catálogo (E4 §3, D-S2-5): LECTURA PURA (`read committed`), con `productos.ver` y la sucursal dentro del alcance de quien pide. No escriben nada.
  */
 export function crearConsultasParaVender(d: DependenciasDeConsultasDeCatalogo) {
   return {
+    /** Los productos activos que se venden, solo id y nombre (sin precio: el concepto de una tarifa puede no tenerlo), por nombre. */
+    productosVendibles: (
+      contexto: ContextoOperativo,
+    ): Promise<R<readonly Readonly<{ id: string; nombre: string }>[]>> =>
+      d.transacciones.ejecutar(
+        { contexto, aislamiento: "read committed", soloLectura: true },
+        async (tx): Promise<R<readonly Readonly<{ id: string; nombre: string }>[]>> => {
+          const permiso = await exigirAccion(
+            d.reglas,
+            DECLARACIONES_DE_CONSULTAS.productosVendibles.accion,
+            () => tx.autorizacion.delActor(contexto),
+          );
+          if (!permiso.ok) return permiso;
+          const filas = await tx.productos.listar(contexto.empresaId, {
+            claseDeUso: "VENDIBLE",
+            activo: true,
+            limite: MAXIMO_DE_VENDIBLES,
+          });
+          return ok(
+            filas
+              .filter((f) => f.producto.seVende)
+              .map((f) => ({ id: f.producto.id, nombre: f.producto.nombre })),
+          );
+        },
+      ),
     /**
      * Los productos que el mostrador ofrece en UNA sucursal, en páginas de `TAMANO_DE_PAGINA_PARA_VENDER` por `(nombre_clave, id)`, con su precio (el de la sucursal si lo tiene; si no, el de
      * la empresa: el mismo `precio_vigente` y la misma cuenta que `cotizarParaVender`), medidas, opciones y recargos. Solo entran los que `cotizarParaVender` aceptaría: activos, de clase

@@ -402,6 +402,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "reservas.camas.titulo",
       ],
       [
+        "tarifas",
+        "ventas",
+        "reservas",
+        "reservas",
+        "tarifas.ver",
+        "/reservas/tarifas",
+        "reservas.tarifas.titulo",
+      ],
+      [
         "clientes",
         "ventas",
         "clientes",
@@ -957,6 +966,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "bloqueos",
     "armados",
     "camas",
+    "tarifas",
     "clientes",
     "presupuestos",
     "productos",

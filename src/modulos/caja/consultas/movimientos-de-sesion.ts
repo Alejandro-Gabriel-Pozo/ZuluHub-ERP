@@ -24,6 +24,7 @@ import {
 } from "./comun";
 import type { DependenciasDeConsultasDeCaja } from "./contrato";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
+import type { DatosDeUnIngreso } from "../persistencia/lecturas-de-ingresos";
 
 /** El último `(registrado_en, id)` visto: de dónde sigue la página siguiente. `registradoEn` es ISO UTC. */
 export type CursorDeLaLista = Readonly<{ registradoEn: string; id: string }>;
@@ -57,6 +58,8 @@ export type MovimientoDeLaSesion = Readonly<{
   /** El id de la anulación de este movimiento, si ya se anuló. */
   anuladoPor: string | null;
   corrigeJornada: string | null;
+  /** Solo el cobro de un ingreso de dinero: por qué se cobró y quién pagó. */
+  ingreso: DatosDeUnIngreso | null;
   /** El rubro de gasto de una salida de dinero (solo el id: el nombre es de Compras y lo pone la composición). */
   rubroId: string | null;
   registradoEn: string;
@@ -149,6 +152,10 @@ export function armarMovimientosDeSesion({ transacciones, reglas }: Dependencias
           contexto.empresaId,
           sesion.valor.id,
         );
+        const ingresos = await tx.movimientosDeDinero.datosDeIngresos(
+          contexto.empresaId,
+          pagina.flatMap((m) => (m.origen === null ? [] : [m.origen.id])),
+        );
         const rubroDe = new Map(salidas.map((s) => [s.movimientoId, s.rubroId]));
         const totales = new Map<string, Importe>();
         for (const s of salidas) {
@@ -182,6 +189,7 @@ export function armarMovimientosDeSesion({ transacciones, reglas }: Dependencias
               anulaA: m.anulaA,
               anuladoPor: m.anuladoPor,
               corrigeJornada: m.corrigeJornada,
+              ingreso: m.origen === null ? null : (ingresos.get(m.origen.id) ?? null),
               rubroId: rubroDe.get(m.id) ?? null,
               registradoEn: m.registradoEn.toISOString(),
               registradoPor: m.registradoPor,

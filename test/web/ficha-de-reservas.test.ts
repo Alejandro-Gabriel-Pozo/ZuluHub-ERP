@@ -11,6 +11,7 @@ import {
   FICHA_DE_HABITACIONES,
   FICHA_DE_TIPOS_DE_HABITACION,
 } from "../../src/capacidades/pantallas/ficha-de-reservas";
+import { FICHA_DE_TARIFAS } from "../../src/capacidades/pantallas/ficha-de-tarifas";
 import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
 import { TEXTOS_DE_RESERVAS } from "../../src/capacidades/vocabulario/catalogo-reservas";
 
@@ -27,6 +28,7 @@ const FICHAS = [
   ["camas", FICHA_DE_CAMAS],
   ["calendario", FICHA_DE_CALENDARIO],
   ["cargar-reserva", FICHA_DE_CARGAR_RESERVA],
+  ["tarifas", FICHA_DE_TARIFAS],
 ] as const;
 
 describe.each(FICHAS)("ficha de la pantalla «%s»", (claveDeFila, ficha) => {

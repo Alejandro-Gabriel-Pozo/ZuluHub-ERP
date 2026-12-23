@@ -28,6 +28,8 @@ import {
 } from "../pago/modelo-de-pago";
 import {
   anticipoListo,
+  avisaDiferencias,
+  type FacturaAbiertaParaElegir,
   pagoACuentaListo,
   repartoEnPartesIguales,
   resumenDelPago,
@@ -43,15 +45,7 @@ import { FilaDeRetencionDelPanel } from "./FilaDeRetencionDelPanel.cliente";
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./resultado-de-cuenta";
 import type { TextosDeCuenta } from "./textos-de-cuenta";
 
-export type FacturaAbiertaParaElegir = Readonly<{
-  comprobanteId: string;
-  /** El nombre ya armado («Factura A 0001-00000123»). */
-  nombre: string;
-  /** El vencimiento ya con formato; `null` si no tiene. */
-  vence: string | null;
-  /** Lo que falta pagar, texto decimal canónico. */
-  pendiente: string;
-}>;
+export type { FacturaAbiertaParaElegir };
 
 export type PropsDePanelDeCuenta = Readonly<{
   /** «Pagar a cuenta» o «Registrar anticipo»: el pago se aplica a facturas; el anticipo queda como saldo a favor y se reparte por sucursal. */
@@ -176,6 +170,9 @@ export function PanelDeCuenta({
         <form action={envio.enviar} onReset={sinReiniciar}>
           <ProveedorDeEnvioDeFormulario value={envio.enviando}>
             <Pila separacion={3}>
+              {tipo === "PAGO" && avisaDiferencias(modo, facturas, elegidas) ? (
+                <Aviso tono="aviso">{textos.facturaConDiferencias}</Aviso>
+              ) : null}
               <Campo
                 dato="fecha-de-pago-de-compra"
                 etiqueta={textos.fecha}

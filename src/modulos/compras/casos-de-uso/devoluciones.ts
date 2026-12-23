@@ -299,6 +299,10 @@ export function armarAnularDevolucion(dependencias: DependenciasDeCompras) {
           // Una devolución de una sucursal fuera del alcance no existe para quien pide (no se revela).
           if (!alcance.ok) return err("DEVOLUCION_NO_ENCONTRADA");
           if (guardada.estado === "ANULADA") return ok({ yaEstaba: true });
+          // La que una nota vigente cubre no se anula: volvería el stock y el descuento seguiría (la base también lo impide, 0233). Primero se anula la nota.
+          if (await tx.devolucionesAProveedor.cubiertaPorNotaVigente(empresaId, guardada.id)) {
+            return err("DEVOLUCION_YA_CUBIERTA");
+          }
 
           const espejo = await dependencias.stock.salidaPorOrigen.anular(tx, contexto, {
             origen: { tipo: "DEVOLUCION_A_PROVEEDOR", id: guardada.id },

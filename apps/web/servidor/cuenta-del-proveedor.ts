@@ -23,7 +23,11 @@ import { web } from "./composicion";
 import { accionesDeLaCuentaDelProveedor } from "./acciones-de-la-cuenta-del-proveedor";
 import { conLaEmpresa } from "./con-la-empresa";
 import { cargarLasSucursalesDelGasto } from "./gastos";
-import { cargarLasCajasParaPagar, hoyParaElPago } from "./pago-de-factura";
+import {
+  cargarLasCajasParaPagar,
+  facturasConDiferenciasSinResolver,
+  hoyParaElPago,
+} from "./pago-de-factura";
 import { dependenciasDeSesion } from "./sesion";
 
 /**
@@ -77,6 +81,12 @@ export async function cargarLoDeLaCuenta(contexto: ContextoOperativo, proveedorI
     pagos: cuenta.dato.pagos,
     anticipos: cuenta.dato.anticipos,
     facturas: cuenta.dato.facturas,
+    conDiferencias: permisos.pagar
+      ? await facturasConDiferenciasSinResolver(
+          contexto,
+          cuenta.dato.facturas.map((factura) => factura.comprobanteId),
+        )
+      : new Set<string>(),
     sucursales: await cargarLasSucursalesDelGasto(contexto),
     cajas: cajas !== null && cajas.ok ? cajas.dato.cajas : [],
   };

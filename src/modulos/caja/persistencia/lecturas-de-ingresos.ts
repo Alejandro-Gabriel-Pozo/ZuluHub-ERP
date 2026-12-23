@@ -22,7 +22,15 @@ export type IngresoDeLaSesion = Readonly<{
   }>[];
 }>;
 
+/** Lo que rotula el cobro de un ingreso: por qué se cobró y quién pagó (`null`: no se dijo). */
+export type DatosDeUnIngreso = Readonly<{ concepto: string | null; quienPago: string | null }>;
+
 export interface LecturasDeIngresos {
+  /** El concepto y quién pagó de los ingresos cuyo id está en la lista (los ids que no son de un ingreso de la empresa no vuelven). Solo lectura. */
+  datosDeIngresos(
+    empresa: EmpresaId,
+    ids: readonly string[],
+  ): Promise<ReadonlyMap<string, DatosDeUnIngreso>>;
   /** Los ingresos de dinero de UNA sesión, del más reciente al más antiguo, hasta `limite`. Solo lectura, con la empresa en cada filtro. */
   ingresosDeLaSesion(
     empresa: EmpresaId,
@@ -33,6 +41,24 @@ export interface LecturasDeIngresos {
 
 export function crearLecturasDeIngresos(db: Kysely<CajaDb>): LecturasDeIngresos {
   return {
+    async datosDeIngresos(empresa, ids) {
+      const validos = ids.filter(esUuid);
+      if (validos.length === 0) return new Map();
+      const { rows } = await sql<{
+        id: string;
+        concepto: string | null;
+        tercero_nombre: string | null;
+      }>`
+        select d.id, d.concepto, d.tercero_nombre
+          from movimiento_de_dinero d
+         where d.empresa_id = ${empresa}::uuid and d.sentido = 'ENTRADA' and d.id = any(${validos}::uuid[])`.execute(
+        db,
+      );
+      return new Map(
+        rows.map((f) => [f.id, { concepto: f.concepto, quienPago: f.tercero_nombre }]),
+      );
+    },
+
     async ingresosDeLaSesion(empresa, sesionId, limite) {
       if (!esUuid(sesionId)) return [];
       const { rows: actos } = await sql<{

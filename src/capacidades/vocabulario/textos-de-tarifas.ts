@@ -1,0 +1,27 @@
+import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
+
+/**
+ * Los textos de la pantalla «Tarifas» (prefijo `reservas.tarifas.` y sus errores). Los aprobó el dueño con la maqueta completa (DEC-RES-077). Quién los consume lo declara la ficha
+ * (`ficha-de-tarifas.ts`).
+ */
+const DE_TARIFAS: FuenteDeTexto = { decision: "DEC-RES-077" };
+const texto = (porDefecto: string) =>
+  ({ porDefecto, usos: ["DE_FICHA"], fuente: DE_TARIFAS }) as const;
+
+export const TEXTOS_DE_TARIFAS = {
+  "reservas.tarifas.titulo": texto("Tarifas"),
+  "reservas.tarifas.agregar": texto("Agregar tarifa"),
+  "reservas.tarifas.editar": texto("Editar tarifa"),
+  "reservas.tarifas.vacio": texto("Todavía no hay tarifas."),
+  "reservas.tarifas.redondeo": texto("Redondeo"),
+  "reservas.tarifas.redondeo_de": { ...texto("Redondeo {paso}"), marcadores: ["paso"] },
+  "reservas.tarifas.pausar": texto("Pausar"),
+  "reservas.tarifas.pausada": texto("Pausada"),
+  "reservas.tarifas.concepto_base": texto("Concepto base"),
+  "reservas.tarifas.se_cobra": texto("Se cobra"),
+  "reservas.tarifas.cobro.por_armado": texto("Por armado"),
+  "reservas.tarifas.cobro.por_adultos": texto("Por cantidad de adultos"),
+  "reservas.tarifas.cobro.por_persona": texto("Por persona adulta"),
+  "reservas.error.tarifa_ya_existe": texto("Ya hay una tarifa con ese nombre."),
+  "reservas.error.tarifa_cambio": texto("Otra persona cambió esta tarifa. Volvé a abrirla."),
+} as const;
