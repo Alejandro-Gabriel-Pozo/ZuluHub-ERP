@@ -69,7 +69,7 @@ describe.skipIf(base === null)("recorrido de Familias: Desactivar y Reactivar", 
   const iraLaListaPorElMenu = async () => {
     await abrirAreaDelMenu(pagina, "Catálogo");
     await menu().locator('a[href="/catalogo/familias"]').dispatchEvent("click");
-    await pagina.waitForURL(/\/catalogo\/familias$/);
+    await pagina.waitForURL(`${mundo.url}/catalogo/familias`);
     await pagina.waitForLoadState("networkidle");
   };
 
@@ -165,7 +165,7 @@ describe.skipIf(base === null)("recorrido de Familias: Desactivar y Reactivar", 
 
   it("«Agregar producto»: busca, elige el producto y vuelve a la ficha con él adentro, una sola vez", async () => {
     await pagina.getByRole("link", { name: "Agregar producto" }).click();
-    await pagina.waitForURL(new RegExp(`/catalogo/familias/${FAMILIA}/agregar$`));
+    await pagina.waitForURL(`${mundo.url}/catalogo/familias/${FAMILIA}/agregar`);
     await pagina.waitForLoadState("networkidle");
     await pagina.getByLabel("Buscar").fill("Cort");
     await pagina.getByRole("button", { name: "Buscar", exact: true }).click();
