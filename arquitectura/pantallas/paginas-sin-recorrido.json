@@ -40,22 +40,6 @@
     {
       "ruta": "web:/s/app",
       "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/configuracion-fiscal/certificado-de-arca",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/cuenta/contacto-de-la-sucursal",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/stock/movimientos/[id]/anular",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/ventas/servicios",
-      "vence": "2027-02-26"
     }
   ]
 }
