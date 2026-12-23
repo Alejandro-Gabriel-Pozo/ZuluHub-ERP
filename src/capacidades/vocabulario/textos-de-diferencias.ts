@@ -28,7 +28,7 @@ export const TEXTOS_DE_DIFERENCIAS = {
   "compras.diferencia.sin_resolver_al_pagar": {
     porDefecto: "La factura tiene diferencias sin resolver.",
     usos: USOS_AL_PAGAR,
-    fuente: { decision: "DEC-COM-228" },
+    fuente: { decision: "DEC-COM-229" },
   },
   "compras.diferencia.esperando_documento": {
     porDefecto: "Esperando documento",

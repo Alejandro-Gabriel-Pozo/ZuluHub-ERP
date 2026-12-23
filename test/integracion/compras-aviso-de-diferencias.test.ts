@@ -6,7 +6,7 @@ import { montarCompras, type MontajeDeCompras } from "./compras-casos-apoyo";
 import { armar, conDiferencias, esperar } from "./compras-diferencias-apoyo";
 
 /**
- * El aviso de «diferencias sin resolver» al pagar (DEC-COM-228), por la composición y con base real: cuenta las abiertas y las que esperan documento, solo en tres vías, filtrado por empresa y sucursal, y no cambia el pago.
+ * El aviso de «diferencias sin resolver» al pagar (DEC-COM-229), por la composición y con base real: cuenta las abiertas y las que esperan documento, solo en tres vías, filtrado por empresa y sucursal, y no cambia el pago.
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 300_000 });
