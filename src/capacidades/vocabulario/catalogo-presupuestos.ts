@@ -17,6 +17,12 @@ const dePlantilla = (porDefecto: string) => ({
   fuente: { decision: "DEC-VEN-126" } as const,
 });
 
+/** La firma y el PDF (P4b): palabras de negocio SIN aprobar (DEC-VEN-127, pendiente del dueño). */
+const deFirma = (porDefecto: string) => ({
+  ...t(porDefecto),
+  fuente: { decision: "DEC-VEN-127" } as const,
+});
+
 export const TEXTOS_DE_PRESUPUESTOS = {
   "presupuestos.menu.titulo": t("Presupuestos"),
   "presupuestos.lista.nuevo": t("Nuevo presupuesto"),
@@ -58,6 +64,12 @@ export const TEXTOS_DE_PRESUPUESTOS = {
   "presupuestos.lista.sin_resultados": t("Sin resultados"),
   "presupuestos.lista.siguientes": t("Ver más"),
   "presupuestos.plantilla.titulo": dePlantilla("Plantilla del documento"),
+  "presupuestos.plantilla.razon_social": dePlantilla("Razón social"),
+  "presupuestos.plantilla.cuit": dePlantilla("CUIT"),
+  "presupuestos.plantilla.telefono": dePlantilla("Teléfono"),
+  "presupuestos.plantilla.mail": dePlantilla("Mail"),
+  "presupuestos.plantilla.web": dePlantilla("Web"),
+  "presupuestos.plantilla.direccion": dePlantilla("Dirección"),
   "presupuestos.plantilla.datos_bancarios": dePlantilla("DATOS BANCARIOS"),
   "presupuestos.plantilla.banco": dePlantilla("Banco"),
   "presupuestos.plantilla.tipo_de_cuenta": dePlantilla("Tipo de cuenta"),
@@ -66,4 +78,11 @@ export const TEXTOS_DE_PRESUPUESTOS = {
   "presupuestos.plantilla.responsable": dePlantilla("Firmante"),
   "presupuestos.plantilla.cargo": dePlantilla("Cargo"),
   "presupuestos.plantilla.imagen_rubrica": dePlantilla("Imagen de la firma"),
+  "presupuestos.accion.emitir_y_enviar": deFirma("Firmar y marcar como enviado"),
+  "presupuestos.accion.descargar": deFirma("Descargar definitivo"),
+  "presupuestos.accion.ver_borrador": deFirma("Ver borrador"),
+  "presupuestos.pdf.titulo": deFirma("PRESUPUESTO"),
+  "presupuestos.pdf.borrador": deFirma("BORRADOR – sin firma"),
+  "presupuestos.pdf.emitido": { ...deFirma("emitido el {fecha}"), marcadores: ["fecha"] },
+  "presupuestos.pdf.datos_bancarios": deFirma("DATOS BANCARIOS"),
 } as const;
