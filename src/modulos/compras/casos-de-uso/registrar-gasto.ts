@@ -162,6 +162,11 @@ export async function registrarGastoEnTx(
     null,
     gasto.periodo,
   );
+  // DEC-COM-232: una diferencia con el papel mayor que el tope no se reparte entre sucursales, ni con motivo; con una sola no hay reparto y rige el tope de siempre (motivo).
+  const pasaDelTope = preparada.ok
+    ? preparada.valor.tope.diferencia.estado === "FUERA_DEL_TOPE"
+    : preparada.error === "MOTIVO_DE_DIFERENCIA_REQUERIDO";
+  if (pasaDelTope && partes.valor.length > 1) return err("DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE");
   if (!preparada.ok) return preparada;
   const reparto = repartoDelCargoDelGasto(
     preparada.valor.calculado,

@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "SUPUESTO: en un gasto nuevo, el centavo de diferencia entre el total del papel y el calculado va a la sucursal de mayor importe; si empatan, a la primera del orden fijo.",
-  "que_cambia": "Antes iba siempre a la primera sucursal. Los gastos ya registrados no cambian. Si se corrige, vuelve a la primera (sin migración).",
-  "donde": "Aplicación de DEC-COM-218 al reparto de gastos. src/modulos/compras/dominio/gasto.ts"
+  "decision": "SUPUESTO: en un gasto nuevo, la diferencia de redondeo entre el papel y el cálculo va a la sucursal de mayor importe (empate: la primera del orden fijo). Si pasa el tope y hay 2+ sucursales, no se guarda.",
+  "que_cambia": "Antes la diferencia iba a la primera sucursal y, con motivo, podía ser de cualquier monto. Condición del dueño (23/12): no se reparte, se avisa. Los ya registrados no cambian.",
+  "donde": "DEC-COM-218 en gastos. src/modulos/compras/dominio/gasto.ts y casos-de-uso/registrar-gasto.ts"
 }

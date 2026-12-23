@@ -45,6 +45,8 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO: "compras.error.motivo_de_condicion_requerido",
   // Tope de la diferencia con el total del papel (COM-02, DEC-COM-121): la diferencia pasa del tope y falta el motivo.
   COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO: "compras.error.motivo_de_diferencia_requerido",
+  // Gasto repartido entre 2+ sucursales con la diferencia fuera del tope (DEC-COM-232): no se reparte; el texto ya aprobado del total.
+  COMPRAS_TOTAL_NO_COINCIDE: "compras.error.total_no_coincide",
   // Datos fiscales (COM-03b, decisión del dueño del 06/12/2026): la fecha del comprobante es anterior a la vigencia más antigua de los datos fiscales (lleva la fecha), o la empresa no cargó ninguno.
   COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES: "compras.error.fecha_anterior_a_los_datos_fiscales",
   COMPRAS_DATOS_FISCALES_SIN_CARGAR: "compras.error.datos_fiscales_sin_cargar",
