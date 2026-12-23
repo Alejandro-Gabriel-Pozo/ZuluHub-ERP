@@ -17,7 +17,7 @@ type Props = Readonly<{
 }>;
 
 /**
- * «Cancelar cierre» pide confirmación (DEC-CAJ-138): hasta que no se confirma acá no sale ningún pedido y las marcas de «Reconocer» quedan como estaban. El foco inicial va al título (propósito «confirmar»).
+ * «Cancelar cierre» pide confirmación (DEC-CAJ-140): hasta que no se confirma acá no sale ningún pedido y las marcas de «Reconocer» quedan como estaban. El foco inicial va al título (propósito «confirmar»).
  * Con el pedido en vuelo no se puede volver ni cerrar. Un doble toque es un solo envío (`BotonDeAccionDelCierre`); el servidor valida igual.
  */
 export function ModalDeCancelarCierre({ accion, armarPedido, alResponder, alVolver }: Props) {

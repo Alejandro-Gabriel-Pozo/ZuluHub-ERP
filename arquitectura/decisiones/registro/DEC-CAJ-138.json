@@ -1,10 +1,10 @@
 {
   "id": "DEC-CAJ-138",
   "fecha": "2026-12-23",
-  "quien": "dueño",
-  "tipo": "COMERCIAL",
-  "estado": "CONFIRMADA",
-  "decision": "«Cancelar cierre» del Cierre del día pide confirmación antes de actuar.",
-  "que_cambia": "Se pregunta «¿Cancelar el cierre? Se pierden las marcas de esta pantalla.» con «Volver» y «Cancelar cierre». El «Cancelar cierre» de la sesión de caja no cambia.",
-  "donde": "Dueño 23/12/2026 (vía Padre), a «¿«Cancelar cierre» pide confirmación?»: «3 SI»"
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Desde «Ingreso de dinero» se puede devolver todo o parte de un ingreso de la caja abierta, y el ingreso muestra cuánto se devolvió.",
+  "que_cambia": "Botón «Devolver» (gerente y administrador) y una línea «Devolución» con su importe. Textos ya aprobados.",
+  "donde": "Padre, 23/12/2026: A4 del plan de Caja. apps/web/ui/plantillas/caja/ListaDeIngresos.cliente.tsx"
 }

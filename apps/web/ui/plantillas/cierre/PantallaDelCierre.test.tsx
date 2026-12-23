@@ -821,7 +821,7 @@ describe("«Corrección posterior» (DEC-CAJ-115): solo lectura, debajo de lo ce
   });
 });
 
-describe("«Cancelar cierre» pide confirmación (DEC-CAJ-138)", () => {
+describe("«Cancelar cierre» pide confirmación (DEC-CAJ-140)", () => {
   const PREGUNTA = "¿Cancelar el cierre? Se pierden las marcas de esta pantalla.";
   const cuadro = () => page.getByRole("dialog", { name: "Cancelar cierre" });
   const abrir = async () => {
@@ -882,7 +882,7 @@ describe("«Cancelar cierre» pide confirmación (DEC-CAJ-138)", () => {
   });
 });
 
-describe("lo reconocido con el día cerrado se titula «Revisados» (DEC-CAJ-139)", () => {
+describe("lo reconocido con el día cerrado se titula «Revisados» (DEC-CAJ-141)", () => {
   const titulos = () => [...document.querySelectorAll("h2")].map((h) => h.textContent);
 
   it("cerrado: «Revisados», sin «Hay que reconocer»; en cierre sigue «Hay que reconocer»", async () => {

@@ -19,7 +19,7 @@ type PropsDelGrupo = Readonly<{
   /** El título del grupo puede ser el título del paso (el 3): recibe el foco al llegar. */
   tituloRef?: Ref<HTMLHeadingElement>;
   controles: readonly ControlVisto[];
-  /** Con el día CERRADO lo reconocido se titula «Revisados» (DEC-CAJ-139): solo cambia el título. */
+  /** Con el día CERRADO lo reconocido se titula «Revisados» (DEC-CAJ-141): solo cambia el título. */
   revisados?: boolean;
   /** Solo en «Hay que reconocer», con el día en cierre: cada control se marca para reconocerlo al cerrar. */
   marcable?: Readonly<{

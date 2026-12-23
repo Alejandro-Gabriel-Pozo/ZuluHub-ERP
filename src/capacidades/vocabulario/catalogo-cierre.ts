@@ -113,7 +113,7 @@ export const TEXTOS_DE_CIERRE = {
         nombre: "ModalDeCancelarCierre",
       },
     ],
-    fuente: { decision: "DEC-CAJ-138" },
+    fuente: { decision: "DEC-CAJ-140" },
   },
   "cierre.severidad.revisados": {
     porDefecto: "Revisados",
@@ -124,7 +124,7 @@ export const TEXTOS_DE_CIERRE = {
         nombre: "GrupoDeControles",
       },
     ],
-    fuente: { decision: "DEC-CAJ-139" },
+    fuente: { decision: "DEC-CAJ-141" },
   },
   "cierre.reconocer": { porDefecto: "Reconocer" },
   "cierre.reconocido_por": {

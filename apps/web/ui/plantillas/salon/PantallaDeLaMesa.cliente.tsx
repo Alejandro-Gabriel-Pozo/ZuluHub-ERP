@@ -148,7 +148,7 @@ export function PantallaDeLaMesa({
 
   return (
     <div className={estilos["raiz"]}>
-      <VolverAlSalon etiqueta={textos.volver} />
+      <VolverAlSalon />
       {mesa.unida === null ? null : (
         <div className={estilos["cabecera"]}>
           <Insignia tono="info">{mesa.unida}</Insignia>

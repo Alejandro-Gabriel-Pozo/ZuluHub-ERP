@@ -74,14 +74,14 @@ const CORRECCION_POSTERIOR: FuenteDeTexto = {
     "arquitectura/decisiones/registro/DEC-CAJ-115.json y DEC-CAJ-117.json; Pedernal-docs 10-ux-ui, maqueta cierre-del-dia-diferencia-de-jornada-cerrada.html (estado «Informe de la jornada original»)",
 };
 const CONFIRMAR_CANCELACION: FuenteDeTexto = {
-  decidio: "el dueño, 23/12/2026: «Cancelar cierre» pide confirmación («3 SI»); DEC-CAJ-138",
+  decidio: "el dueño, 23/12/2026: «Cancelar cierre» pide confirmación («3 SI»); DEC-CAJ-140",
   donde:
-    "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (por asentar en 11-especificaciones/decisiones-del-dueno-2026-12.md) y arquitectura/decisiones/registro/DEC-CAJ-138.json del repositorio de código",
+    "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (por asentar en 11-especificaciones/decisiones-del-dueno-2026-12.md) y arquitectura/decisiones/registro/DEC-CAJ-140.json del repositorio de código",
 };
 const REVISADOS: FuenteDeTexto = {
-  decidio: "el dueño, 23/12/2026: «Revisados solo para ese título»; DEC-CAJ-139",
+  decidio: "el dueño, 23/12/2026: «Revisados solo para ese título»; DEC-CAJ-141",
   donde:
-    "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (por asentar en 11-especificaciones/decisiones-del-dueno-2026-12.md) y arquitectura/decisiones/registro/DEC-CAJ-139.json del repositorio de código",
+    "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (por asentar en 11-especificaciones/decisiones-del-dueno-2026-12.md) y arquitectura/decisiones/registro/DEC-CAJ-141.json del repositorio de código",
 };
 const USO = "apps/web/ui/plantillas/cierre/";
 

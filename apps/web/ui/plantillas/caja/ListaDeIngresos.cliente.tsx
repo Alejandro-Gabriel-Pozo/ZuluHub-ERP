@@ -7,24 +7,47 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { Insignia } from "../../componentes/Insignia";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { HojaDeAnularElIngreso } from "./HojaDeAnularElIngreso.cliente";
-import { mediosDelIngresoListado, type IngresoListado } from "./modelo-de-ingreso-de-dinero";
+import { HojaDeDevolverElIngreso } from "./HojaDeDevolverElIngreso.cliente";
+import {
+  mediosDelIngresoListado,
+  tieneDevoluciones,
+  type IngresoListado,
+  type MedioDelIngreso,
+} from "./modelo-de-ingreso-de-dinero";
 import estilos from "./PantallaDeCaja.module.css";
 
 /**
- * Los ingresos de la sesión abierta, cada uno con «Anular» (el anulado queda visible, marcado): así se puede anular aunque se haya salido de la pantalla. Quién puede y si todavía se puede lo decide el
- * servidor al enviar. Sin ingresos no se dibuja nada.
+ * Los ingresos de la sesión abierta, cada uno con «Devolver» y «Anular» (el anulado queda visible, marcado, sin ninguno de los dos), y lo devuelto cuando hubo. Quién puede y si todavía se puede lo decide
+ * el servidor al enviar. Sin ingresos no se dibuja nada.
  */
 export function ListaDeIngresos({
+  cajaId,
+  medios,
   ingresos,
   anular,
-  alAnular,
+  devolver,
+  alCambiar,
 }: Readonly<{
+  cajaId: string;
+  medios: readonly MedioDelIngreso[];
   ingresos: readonly IngresoListado[];
   anular: (pedido: unknown) => Promise<Respuesta<unknown>>;
-  alAnular: () => void;
+  devolver: (pedido: unknown) => Promise<Respuesta<unknown>>;
+  /** Se anuló o se devolvió: quien la usa vuelve a leer. */
+  alCambiar: () => void;
 }>) {
-  const [anulando, setAnulando] = useState<string | null>(null);
+  const [abierta, setAbierta] = useState<Readonly<{
+    id: string;
+    hoja: "anular" | "devolver";
+  }> | null>(null);
   if (ingresos.length === 0) return null;
+  const cerrar = () => {
+    setAbierta(null);
+  };
+  const hecho = () => {
+    cerrar();
+    alCambiar();
+  };
   return (
     <ul aria-label={texto({}, "caja.ingreso.titulo")}>
       {ingresos.map((ingreso) => (
@@ -36,34 +59,52 @@ export function ListaDeIngresos({
           <div className={estilos["suave"]}>
             {[ingreso.concepto, ingreso.quienPago].filter(Boolean).join(" · ")}
           </div>
+          {tieneDevoluciones(ingreso) ? (
+            <div className={estilos["renglon"]}>
+              <span className={estilos["suave"]}>{texto({}, "caja.movimiento.devolucion")}</span>
+              <span className={estilos["importe"]}>{formatearImporte(ingreso.devuelto.monto)}</span>
+            </div>
+          ) : null}
           {ingreso.quienPago === null ? (
             <Insignia tono="aviso">{texto({}, "caja.salida.sin_identificar")}</Insignia>
           ) : null}
           {ingreso.anulado ? (
             <Insignia tono="aviso">{texto({}, "caja.estado.anulado")}</Insignia>
-          ) : anulando === ingreso.id ? (
-            <HojaDeAnularElIngreso
-              movimientoDeDineroId={ingreso.id}
-              anular={anular}
-              alAnular={() => {
-                setAnulando(null);
-                alAnular();
-              }}
-              alCancelar={() => {
-                setAnulando(null);
-              }}
-            />
-          ) : (
+          ) : abierta?.id !== ingreso.id ? (
             <div className={estilos["botones"]}>
               <Boton
                 variante="secundaria"
                 alTocar={() => {
-                  setAnulando(ingreso.id);
+                  setAbierta({ id: ingreso.id, hoja: "devolver" });
+                }}
+              >
+                {texto({}, "ventas.ticket.devolver")}
+              </Boton>
+              <Boton
+                variante="secundaria"
+                alTocar={() => {
+                  setAbierta({ id: ingreso.id, hoja: "anular" });
                 }}
               >
                 {texto({}, "ventas.ticket.anular")}
               </Boton>
             </div>
+          ) : abierta.hoja === "anular" ? (
+            <HojaDeAnularElIngreso
+              movimientoDeDineroId={ingreso.id}
+              anular={anular}
+              alAnular={hecho}
+              alCancelar={cerrar}
+            />
+          ) : (
+            <HojaDeDevolverElIngreso
+              cajaId={cajaId}
+              ingresoId={ingreso.id}
+              medios={medios}
+              devolver={devolver}
+              alDevolver={hecho}
+              alCancelar={cerrar}
+            />
           )}
         </li>
       ))}

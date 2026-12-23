@@ -73,7 +73,7 @@ export default async function PaginaDeLaMesa({ params }: PropsDePagina) {
     if (!ficha.ok) {
       return (
         <>
-          <VolverAlSalon etiqueta={textosDeLaMesa().volver} />
+          <VolverAlSalon />
           <ErrorDelDetalle error={ficha.error} />
         </>
       );

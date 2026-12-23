@@ -613,6 +613,11 @@
     "usos": [
       {
         "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/ListaDeIngresos.cliente.tsx",
+        "nombre": "ListaDeIngresos"
+      },
+      {
+        "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
         "nombre": "rotuloDelMovimiento"
       }

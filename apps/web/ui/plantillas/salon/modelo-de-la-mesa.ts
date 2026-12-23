@@ -68,7 +68,6 @@ const MONEDA = "ARS";
 
 /** Los textos de la ficha de la mesa ya resueltos: viajan al navegador como datos (una función no cruza esa frontera). */
 export type TextosDeLaMesa = Readonly<{
-  volver: string;
   mesaLibre: string;
   tomarPedido: string;
   sinPedido: string;
@@ -106,7 +105,6 @@ export type TextosDeLaMesa = Readonly<{
 
 export function textosDeLaMesa(d: DiccionarioResuelto = {}): TextosDeLaMesa {
   return {
-    volver: texto(d, "ventas.ticket.volver"),
     mesaLibre: texto(d, "salon.texto.mesa_mesa_libre"),
     tomarPedido: texto(d, "salon.texto.mesa_tomar_pedido"),
     sinPedido: texto(d, "salon.texto.mesa_la_mesa_no_tiene_pedido"),

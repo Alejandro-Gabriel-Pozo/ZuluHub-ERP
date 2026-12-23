@@ -10,6 +10,7 @@ import {
   entradaDeAnulacionDeMovimiento,
   entradaDeApertura,
   entradaDeAnulacionDeIngreso,
+  entradaDeDevolucionDeIngreso,
   entradaDeCierreDeCaja,
   entradaDeIngresoDeDinero,
   entradaDeMovimientoDeCaja,
@@ -45,6 +46,7 @@ export type DependenciasDeSesionDeCajaWeb = Readonly<{
     | "registrarSalidaDeDinero"
     | "registrarIngresoDeDinero"
     | "anularIngresoDeDinero"
+    | "devolverIngresoDeDinero"
     | "registrarAjuste"
     | "anularMovimientoDeCaja"
   >;
@@ -225,6 +227,24 @@ export function anularElIngresoDeDinero(
     crudo,
     entradaDeAnulacionDeIngreso,
     (entrada) => d.casosDeUso().anularIngresoDeDinero(contexto, entrada),
+    (salida) => ({ yaExistia: salida.yaExistia }),
+  );
+}
+
+/**
+ * Devuelve toda o parte de un ingreso, por cualquier medio activo, desde la caja abierta en cuyo bloque se pidió. El permiso (`devoluciones.registrar`), la sucursal de la caja, el tope y el efectivo
+ * que no alcanza los decide el caso de uso dentro de su transacción. Repetir con la misma clave devuelve lo hecho (`yaExistia`).
+ */
+export function devolverElIngresoDeDinero(
+  d: DependenciasDeSesionDeCajaWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ yaExistia: boolean }>>> {
+  return accionDeCaja(
+    d.respuesta,
+    crudo,
+    entradaDeDevolucionDeIngreso,
+    (entrada) => d.casosDeUso().devolverIngresoDeDinero(contexto, entrada),
     (salida) => ({ yaExistia: salida.yaExistia }),
   );
 }

@@ -1,3 +1,4 @@
+import { TEXTOS_DE_VOLVER_DE_LA_MESA } from "./textos-de-volver-de-la-mesa";
 import type { FichaDePantalla } from "./ficha-de-mesas";
 import { TEXTOS_DE_CAPACIDAD } from "./textos-de-capacidad-de-la-mesa";
 
@@ -197,15 +198,7 @@ export const FICHA_DE_LA_MESA = {
         donde: "Pedernal-docs 10-ux-ui, maqueta mesas.html, función `vLista`",
       },
     },
-    "ventas.ticket.volver": {
-      usos: ["etiqueta accesible de la flecha «‹» que vuelve al salón (VolverAlSalon.cliente.tsx)"],
-      fuente: {
-        decidio:
-          "el dueño, 23/12/2026: «TODA PANTALLA DEBERIA DE TENER [VOLVER]» (DEC-PAN-132); texto ya aprobado en la ficha del ticket",
-        donde:
-          "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (por asentar en 11-especificaciones/decisiones-del-dueno-2026-12.md) y arquitectura/decisiones/registro/DEC-PAN-132.json del repositorio de código",
-      },
-    },
+    ...TEXTOS_DE_VOLVER_DE_LA_MESA,
     "salon.texto.mesa_mesa_libre": { usos: [USO_DE_LA_PANTALLA], fuente: MAQUETA_APROBADA },
     "salon.texto.mesa_tomar_pedido": { usos: [USO_DE_LA_PANTALLA], fuente: MAQUETA_APROBADA },
     "salon.texto.mesa_la_mesa_no_tiene_pedido": {
