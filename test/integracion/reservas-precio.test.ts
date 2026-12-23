@@ -82,17 +82,21 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
     if (base === null) return;
     propia = await crearBaseAparte(base);
     entornoBase = crearEntornoDePrueba(propia.base, 4);
-    entorno = crearEntornoDeReservas(propia.base, 8, (tx): TxDeReservasDePrueba => ({
-      ...tx,
-      auditoria: {
-        registrar: (e) => {
-          if (fallos.auditoria && e.entidad === "pacto_de_precio") {
-            return Promise.reject(new Error("falla de la auditoría"));
-          }
-          return tx.auditoria.registrar(e);
+    entorno = crearEntornoDeReservas(
+      propia.base,
+      8,
+      (tx): TxDeReservasDePrueba => ({
+        ...tx,
+        auditoria: {
+          registrar: (e) => {
+            if (fallos.auditoria && e.entidad === "pacto_de_precio") {
+              return Promise.reject(new Error("falla de la auditoría"));
+            }
+            return tx.auditoria.registrar(e);
+          },
         },
-      },
-    }));
+      }),
+    );
     casos = armarCasosDeReservas(entorno);
     consultas = armarConsultasDeReservas(entorno);
     tarifas = crearCasosDeUsoDeTarifas({ transacciones: entorno, reglas: REGLAS });
@@ -115,17 +119,18 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
     Number((await dueno.query<{ n: string }>(texto, parametros)).rows[0]?.n);
   const vigentes = (estadiaId: string) =>
     dueno
-      .query<{ noche: string; importe: string; origen: string }>(
-        "select noche::text, importe::text, origen from renglon_pactado where estadia_id = $1 and estado = 'VIGENTE' order by noche",
-        [estadiaId],
-      )
+      .query<{
+        noche: string;
+        importe: string;
+        origen: string;
+      }>("select noche::text, importe::text, origen from renglon_pactado where estadia_id = $1 and estado = 'VIGENTE' order by noche", [estadiaId])
       .then((r) => r.rows);
   const anulados = (estadiaId: string) =>
     dueno
-      .query<{ noche: string; motivo: string }>(
-        "select noche::text, motivo_de_anulacion as motivo from renglon_pactado where estadia_id = $1 and estado = 'ANULADO' order by noche",
-        [estadiaId],
-      )
+      .query<{
+        noche: string;
+        motivo: string;
+      }>("select noche::text, motivo_de_anulacion as motivo from renglon_pactado where estadia_id = $1 and estado = 'ANULADO' order by noche", [estadiaId])
       .then((r) => r.rows);
   const importeSuelto = async (estadiaId: string) =>
     (
@@ -560,6 +565,76 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
         error(await casos.copiarPrecioPactado(operador(), { id: id(), ...desdeLaCopia })),
       ).toBe("SIN_PERMISO");
       expect(await filasDe(estadiaId, dia(8))).toEqual([]);
+    });
+
+    const todo = async (estadiaId: string) => ({
+      renglones: (
+        await dueno.query(
+          "select id, estado from renglon_pactado where estadia_id = $1 order by id",
+          [estadiaId],
+        )
+      ).rows,
+      auditorias: await auditorias("PRECIO_PACTADO", estadiaId),
+    });
+
+    it("la copia repetida no suma renglones ni auditoría, y los importes van en texto exacto y en pesos", async () => {
+      const { estadiaId, noche } = await conCocheraEnCero();
+      await quitarNoches(estadiaId, [dia(8)]);
+      const copia = { id: id(), estadiaId, noche };
+      const primera = valor(await casos.copiarPrecioPactado(m.ctx(), copia));
+      const despues = await todo(estadiaId);
+      const segunda = valor(await casos.copiarPrecioPactado(m.ctx(), copia));
+      expect(segunda).toEqual({ ...primera, yaEstaba: true });
+      expect(await todo(estadiaId)).toEqual(despues);
+      expect(primera.total).toBe("285000.00");
+      const copiadas = await dueno.query<{ importe: string; moneda: string }>(
+        "select importe::text, moneda from renglon_pactado where estadia_id = $1 and noche = $2 and estado = 'VIGENTE' order by importe",
+        [estadiaId, dia(8)],
+      );
+      expect(copiadas.rows).toEqual([
+        { importe: "0.00", moneda: "ARS" },
+        { importe: "70000.00", moneda: "ARS" },
+      ]);
+    });
+
+    it("con la noche de origen anulada, o con la tarifa pausada cuando hay que compararla, no escribe nada", async () => {
+      const { estadiaId, noche, tarifaId } = await conCocheraEnCero();
+      await quitarNoches(estadiaId, [dia(7), dia(8)]);
+      valor(await casos.copiarPrecioPactado(m.ctx(), { id: id(), estadiaId, noche }));
+      await quitarNoches(estadiaId, [noche, dia(8)]);
+      const { version } = (
+        await dueno.query<{ version: number }>("select version from tarifa where id = $1", [
+          tarifaId,
+        ])
+      ).rows[0] as { version: number };
+      valor(await tarifas.pausarTarifa(m.ctx(), { tarifaId, versionEsperada: version }));
+      const antes = await todo(estadiaId);
+      expect(error(await casos.copiarPrecioPactado(m.ctx(), { id: id(), estadiaId, noche }))).toBe(
+        "NOCHE_SIN_PRECIO_DE_ORIGEN",
+      );
+      // La noche 7 es una copia: para compararla se pide la tarifa, que está pausada.
+      const desdeLaCopia = { id: id(), estadiaId, noche: dia(7), tarifaId };
+      expect((await casos.copiarPrecioPactado(m.ctx(), desdeLaCopia)).ok).toBe(false);
+      expect(await todo(estadiaId)).toEqual(antes);
+    });
+
+    it("otra empresa y otra sucursal no copian desde la noche de la estadía ajena", async () => {
+      const { estadiaId, noche } = await conCocheraEnCero();
+      await quitarNoches(estadiaId, [dia(8)]);
+      const otraSucursal = (
+        await dueno.query<{ id: string }>(
+          "insert into sucursal (empresa_id, nombre) values ($1, $2) returning id",
+          [m.empresa, nombreUnico("Sur")],
+        )
+      ).rows[0]?.id as string;
+      const ajeno = await sumarPersonaDeReservas(dueno, m, "OPERADOR", otraSucursal);
+      const antes = await todo(estadiaId);
+      const copiar = () => ({ id: id(), estadiaId, noche });
+      expect(error(await casos.copiarPrecioPactado(otra.ctx(), copiar()))).toBe(
+        "ESTADIA_NO_ENCONTRADA",
+      );
+      expect((await casos.copiarPrecioPactado(ajeno(), copiar())).ok).toBe(false);
+      expect(await todo(estadiaId)).toEqual(antes);
     });
 
     it("dos copias a la vez de una noche con un concepto en 0 la cargan una sola vez", async () => {
@@ -1049,10 +1124,9 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
 
     const marcadas = (estadiaId: string) =>
       dueno
-        .query<{ noche: string }>(
-          "select noche::text from renglon_pactado where estadia_id = $1 and estado = 'VIGENTE' and no_dormida_por_pacto_id is not null order by noche",
-          [estadiaId],
-        )
+        .query<{
+          noche: string;
+        }>("select noche::text from renglon_pactado where estadia_id = $1 and estado = 'VIGENTE' and no_dormida_por_pacto_id is not null order by noche", [estadiaId])
         .then((r) => r.rows.map((x) => x.noche));
     const total = async (estadiaId: string) =>
       valor(await consultas.precioDeLaEstadia(m.ctx(), { estadiaId })).total;
