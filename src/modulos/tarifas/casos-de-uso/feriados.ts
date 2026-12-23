@@ -77,7 +77,11 @@ export function armarCargarFeriado(dependencias: DependenciasDeTarifas) {
   };
 }
 
-export type EntradaDeDarDeBajaFeriado = Readonly<{ feriadoId: string }>;
+export type EntradaDeDarDeBajaFeriado = Readonly<{
+  feriadoId: string;
+  /** La sucursal con la que trabaja quien pide: un feriado de otra sale como inexistente, también para quien tiene las dos en su alcance. */
+  sucursalId?: string | undefined;
+}>;
 export type SalidaDeBajaDeFeriado = Readonly<{ feriado: Feriado; yaEstaba: boolean }>;
 
 /**
@@ -97,6 +101,9 @@ export function armarDarDeBajaFeriado(dependencias: DependenciasDeTarifas) {
         if (!previo.ok) return previo;
         const feriado = await tx.tarifas.bloquearFeriado(contexto.empresaId, entrada.feriadoId);
         if (feriado === null) return err("FERIADO_NO_ENCONTRADO");
+        if (entrada.sucursalId !== undefined && entrada.sucursalId !== feriado.sucursalId) {
+          return err("FERIADO_NO_ENCONTRADO");
+        }
         const alcance = await exigirLaSucursal(tx, contexto, feriado.sucursalId);
         if (!alcance.ok) return alcance;
         if (!feriado.vigente) return ok({ feriado, yaEstaba: true });
