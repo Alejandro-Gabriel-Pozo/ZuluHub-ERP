@@ -6,5 +6,5 @@
   "estado": "PENDIENTE_DE_OK",
   "decision": "Plantilla del documento: una por empresa, con un firmante. La configura solo el gerente (piso SOLO_GERENTE), porque imprime el CBU al que se paga.",
   "que_cambia": "Sumar al administrador: quitar el piso (migración) y la matriz. Una plantilla por hostería cambia la tabla. Textos de la pantalla: aceptados por delegación.",
-  "donde": "Padre 23/12/2026 (plan de P4a; supuestos a la hoja del dueño); migraciones/0223_plantilla_de_presupuesto.sql"
+  "donde": "Padre 23/12/2026 (plan de P4a; SUPUESTO a la hoja del dueño); dueño sobre los campos: «que este bien en todos lados y 1 solo lugar mande»; migraciones/0223_plantilla_de_presupuesto.sql"
 }

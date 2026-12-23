@@ -4,6 +4,9 @@ import {
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { importeParaMostrar } from "../../../../../src/primitivas/dinero/importe-para-mostrar";
 import { PASOS_DE_REDONDEO } from "../../../../../src/primitivas/dinero/variacion-de-tarifa";
+import { fechaCivilDesdeTexto } from "../../../../../src/primitivas/tiempo/fecha-civil";
+import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
+import { nochesEntre } from "../../../../../src/primitivas/tiempo/noches";
 import { rutaDeLaTarifa } from "./rutas-de-reservas";
 
 /**
@@ -46,6 +49,11 @@ export type TextosDeTarifas = Readonly<{
   incluido: string;
   quitar: string;
   avisoDeQuitar: string;
+  desde: string;
+  hasta: string;
+  darDeBaja: string;
+  /** «Última noche: {fecha}», con la marca sin reemplazar: la ventana la completa al elegir la fecha. */
+  ultimaNoche: string;
 }>;
 
 const COBROS = [
@@ -86,6 +94,10 @@ function textosDeTarifas(d: DiccionarioResuelto = {}): TextosDeTarifas {
     incluido: texto(d, "reservas.tarifas.incluido"),
     quitar: texto(d, "catalogo.accion.quitar"),
     avisoDeQuitar: texto(d, "reservas.tarifas.quitar_concepto"),
+    desde: texto(d, "reservas.tarifas.desde"),
+    hasta: texto(d, "reservas.tarifas.hasta"),
+    darDeBaja: texto(d, "reservas.habitaciones.dar_de_baja"),
+    ultimaNoche: texto(d, "reservas.tarifas.ultima_noche", { fecha: "{fecha}" }),
   };
 }
 
@@ -156,6 +168,13 @@ type FilaDeConcepto = Readonly<{
   quitar: boolean;
 }>;
 
+type FilaDeTemporada = Readonly<{
+  id: string;
+  /** «Del 01/01/2027 al 01/03/2027 · 59 noches». */
+  fechas: string;
+  darDeBaja: boolean;
+}>;
+
 export type TarifaArmada = Readonly<{
   id: string;
   nombre: string;
@@ -171,11 +190,35 @@ export type TarifaArmada = Readonly<{
   conceptos: readonly FilaDeConcepto[];
   /** «Agregar concepto»; `null` sin la oferta de editar o sin productos para elegir. */
   agregarConcepto: Readonly<{ texto: string; productos: readonly Opcion[] }> | null;
+  tituloDeTemporadas: string;
+  /** El texto de la tarifa sin temporadas; `null` si hay alguna. */
+  sinTemporadas: string | null;
+  temporadas: readonly FilaDeTemporada[];
+  /** «Agregar temporada»; `null` sin la oferta de editar. */
+  agregarTemporada: string | null;
   textos: TextosDeTarifas;
 }>;
 
+/** «Del … al … · N noches»: `hasta` es el día siguiente a la última noche. Una fecha que no lo es lanza. */
+function fechasDeLaTemporada(desde: string, hasta: string, d: DiccionarioResuelto): string {
+  const a = fechaCivilDesdeTexto(desde);
+  const b = fechaCivilDesdeTexto(hasta);
+  if (!a.ok || !b.ok) throw new RangeError("tarifas: la temporada no tiene fechas civiles");
+  const cantidad = nochesEntre(a.valor, b.valor);
+  if (!cantidad.ok) throw new RangeError("tarifas: la temporada no tiene noches");
+  const noches = cantidad.valor;
+  const marcas = { desde: fechaParaMostrar(a.valor), hasta: fechaParaMostrar(b.valor) };
+  return noches === 1
+    ? texto(d, "reservas.bloqueos.fechas_una", marcas)
+    : texto(d, "reservas.bloqueos.fechas", { ...marcas, n: String(noches) });
+}
+
 export function armarLaTarifa(
-  t: TarifaDeLaLista & Readonly<{ conceptos: readonly ConceptoDeLaFicha[] }>,
+  t: TarifaDeLaLista &
+    Readonly<{
+      conceptos: readonly ConceptoDeLaFicha[];
+      temporadas: readonly Readonly<{ id: string; desde: string; hasta: string }>[];
+    }>,
   ofertas: OfertasDeTarifas,
   volver: string,
   productos: readonly Readonly<{ id: string; nombre: string }>[] = [],
@@ -227,6 +270,15 @@ export function armarLaTarifa(
             productos: productos.map((p) => ({ valor: p.id, etiqueta: p.nombre })),
           }
         : null,
+    tituloDeTemporadas: texto(d, "reservas.tarifas.temporadas"),
+    sinTemporadas: t.temporadas.length === 0 ? texto(d, "reservas.tarifas.sin_temporadas") : null,
+    temporadas: t.temporadas.map((p) => ({
+      id: p.id,
+      fechas: fechasDeLaTemporada(p.desde, p.hasta, d),
+      darDeBaja: ofertas.editarTarifa === true,
+    })),
+    agregarTemporada:
+      ofertas.editarTarifa === true ? texto(d, "reservas.tarifas.agregar_temporada") : null,
     textos,
   };
 }

@@ -67,7 +67,6 @@ export type PresupuestosDb = {
   archivo_de_presupuesto: {
     id: string;
     empresa_id: string;
-    clase: string;
     tipo_de_contenido: string;
     tamano_en_bytes: number;
     huella_sha256: string;
@@ -78,19 +77,12 @@ export type PresupuestosDb = {
     id: string;
     empresa_id: string;
     version: number;
-    razon_social: string;
-    cuit: string;
     banco: string | null;
     tipo_de_cuenta: string | null;
     cbu: string | null;
     alias: string | null;
-    telefono: string | null;
-    correo: string | null;
-    web: string | null;
-    direccion: string | null;
     firmante: string;
     cargo: string;
-    cabecera_id: string | null;
     firma_id: string;
     huella: string;
     creada_por: string;

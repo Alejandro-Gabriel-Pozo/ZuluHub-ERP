@@ -2,9 +2,11 @@
 
 import type { ResultadoDeAccion } from "../../../servidor/acciones";
 import {
+  bajarLaTemporada,
   cambiarElEstadoDeTarifa,
   darDeAltaElConcepto,
   darDeAltaLaTarifa,
+  darDeAltaLaTemporada,
   guardarLaTarifa,
   sacarElConcepto,
 } from "../../../servidor/tarifas-de-reservas";
@@ -69,4 +71,25 @@ export async function quitarConceptoAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return sacarElConcepto(tarifaId, versionEsperada, conceptoId);
+}
+
+export async function agregarTemporadaAccion(
+  claveDeCreacion: string,
+  tarifaId: string,
+  versionEsperada: number,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return darDeAltaLaTemporada(claveDeCreacion, tarifaId, versionEsperada, datos);
+}
+
+export async function darDeBajaTemporadaAccion(
+  tarifaId: string,
+  versionEsperada: number,
+  temporadaId: string,
+  previo: ResultadoDeAccion,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return bajarLaTemporada(tarifaId, versionEsperada, temporadaId);
 }

@@ -25,6 +25,11 @@ import {
   type TxDeReservas,
 } from "../../src/modulos/reservas/publico";
 import { crearRepositoriosDeTarifas } from "../../src/modulos/tarifas/publico";
+import {
+  crearRepositorioDeProductos,
+  type CatalogoDb,
+  type RepositorioDeProductos,
+} from "../../src/modulos/catalogo/publico";
 import { crearRepositorioDeTenants, type TenantsDb } from "../../src/modulos/tenants/publico";
 import {
   personaId,
@@ -57,7 +62,8 @@ const REGLAS_DE_RESERVAS: ReglasDeEmpresa = {
   permisos: PERMISOS_DE_EMPRESA,
 };
 
-export type TxDeReservasDePrueba = TxDeReservas & Readonly<{ db: Kysely<SinTablas> }>;
+export type TxDeReservasDePrueba = TxDeReservas &
+  Readonly<{ db: Kysely<SinTablas>; productos: RepositorioDeProductos }>;
 
 /** Las transacciones de la puerta de la aplicación. `ajustar` envuelve lo que recibe el trabajo (para inyectar un fallo). */
 export function crearEntornoDeReservas(
@@ -75,6 +81,7 @@ export function crearEntornoDeReservas(
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
       ...crearRepositoriosDeReservas(db),
       ...crearRepositoriosDeTarifas(db),
+      productos: crearRepositorioDeProductos(db.withTables<CatalogoDb>()),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
       autorizacion,
     });

@@ -5,6 +5,7 @@ import type { Respuesta } from "../../../../../src/capacidades/experiencia/respu
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";
+import { Casilla } from "../../componentes/Casilla";
 import { Selector } from "../../componentes/Selector";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
@@ -32,6 +33,8 @@ export type PropsDeHojaDeDevolver = Readonly<{
   alDevuelto: () => void;
   /** El servidor rechazó (cualquier motivo): quien la abrió puede releer la ficha. Una vez por rechazo. */
   alRechazado?: (() => void) | undefined;
+  /** La persona tiene `devoluciones.registrar_sin_nota_de_credito` (lo leyó el servidor): se ofrece la casilla. Es solo una ayuda: el servidor lo vuelve a exigir. */
+  ofreceSinNota?: boolean | undefined;
   esperaEntreVerificacionesMs?: number | undefined;
 }>;
 
@@ -49,11 +52,13 @@ export function HojaDeDevolver({
   alCancelar,
   alDevuelto,
   alRechazado,
+  ofreceSinNota = false,
   esperaEntreVerificacionesMs,
 }: PropsDeHojaDeDevolver) {
   const [importes, setImportes] = useState<Readonly<Record<string, string>>>({});
   const [otras, setOtras] = useState<readonly OtraLinea[]>([]);
   const [motivo, setMotivo] = useState("");
+  const [sinNota, setSinNota] = useState(false);
   const [sinMotivo, setSinMotivo] = useState(false);
   const proximaClave = useRef(0);
   const { envio, enviar, inesperado } = useEnvioDelPedido<DevolucionHecha>({
@@ -110,7 +115,12 @@ export function HojaDeDevolver({
       setSinMotivo(true);
       return;
     }
-    enviar({ cobranzaId: hoja.cobranzaId, lineas, motivo: escrito });
+    enviar({
+      cobranzaId: hoja.cobranzaId,
+      lineas,
+      motivo: escrito,
+      ...(sinNota ? { sinNotaDeCredito: true } : {}),
+    });
   };
 
   return (
@@ -229,6 +239,15 @@ export function HojaDeDevolver({
           error={sinMotivo ? textosDeCobrar.motivoObligatorio : undefined}
           deshabilitado={congelado}
         />
+        {ofreceSinNota ? (
+          <Casilla
+            dato="devolver-sin-nota-de-credito"
+            etiqueta={textos.devolverSinNota}
+            marcada={sinNota}
+            alCambiar={setSinNota}
+            apagada={congelado}
+          />
+        ) : null}
         {envio.estado.tipo === "rechazado" ? (
           <ErrorDeRespuesta error={envio.estado.rechazo} />
         ) : null}
