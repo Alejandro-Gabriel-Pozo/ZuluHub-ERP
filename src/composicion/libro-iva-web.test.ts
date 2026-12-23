@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { armarElLibro, type ComprobanteParaElLibro } from "../modulos/compras/publico";
-import { hojaDelLibroIva } from "./libro-iva-web";
-import { nombreDelArchivoDelLibroIva } from "./libro-iva-textos";
+import type { ContextoOperativo } from "../contexto/contexto";
+import { ok } from "../primitivas/resultado/resultado";
+import { cargarElLibroIva, hojaDelLibroIva } from "./libro-iva-web";
+import { avisoDeOtroTributo, nombreDelArchivoDelLibroIva } from "./libro-iva-textos";
 
 const base: ComprobanteParaElLibro = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -133,5 +135,35 @@ describe("el nombre del archivo", () => {
     expect(nombreDelArchivoDelLibroIva("2026-10-01", "2026-10-31", "2026-12-05")).toBe(
       "Libro_IVA_Compras_2026-10-01_2026-10-31_2026-12-05.xlsx",
     );
+  });
+});
+
+describe("el aviso de «Otro tributo» (DEC-COM-233)", () => {
+  it("sin nada no hay aviso; singular y plural con su cantidad", () => {
+    expect(avisoDeOtroTributo(0)).toBeNull();
+    expect(avisoDeOtroTributo(1)).toBe(
+      "Hay 1 importe en «Otro tributo». Revisalo antes de cerrar el mes.",
+    );
+    expect(avisoDeOtroTributo(2)).toBe(
+      "Hay 2 importes en «Otro tributo». Revisalos antes de cerrar el mes.",
+    );
+  });
+
+  it("la pantalla recibe el aviso del libro que leyó, y el archivo no lo lleva", async () => {
+    const libro = armarElLibro(
+      [{ ...base, tributos: [{ tipo: "OTRO_TRIBUTO", importe: "1.00" }] }],
+      rango,
+    );
+    const r = await cargarElLibroIva(
+      {
+        consultas: () => ({ libroIvaCompras: () => Promise.resolve(ok(libro)) }),
+        escritor: { escribir: () => Promise.resolve(new Uint8Array()) },
+        respuesta: { registrar: () => undefined },
+      },
+      {} as ContextoOperativo,
+      { desde: rango.desde, hasta: rango.hasta },
+    );
+    expect(r).toMatchObject({ ok: true, dato: { aviso: avisoDeOtroTributo(1) } });
+    expect(JSON.stringify(hojaDelLibroIva(libro).filas)).not.toContain("Revisalo");
   });
 });

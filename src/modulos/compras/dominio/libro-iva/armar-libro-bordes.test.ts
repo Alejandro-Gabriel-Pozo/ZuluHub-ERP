@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  armarElLibro,
   esAlicuotaDelLibro,
   filasDeUnComprobante,
   mesesDelLibro,
@@ -150,5 +151,58 @@ describe("las columnas de tributo", () => {
         { tipo: "OTRO_TRIBUTO", importe: "3.50" },
       ],
     );
+  });
+});
+
+describe("cuántos quedaron en «Otro tributo»", () => {
+  const rango = {
+    desde: "2026-10-01",
+    hasta: "2026-10-31",
+    mesDesde: "2026-10",
+    mesHasta: "2026-10",
+  };
+  const con = (
+    n: number,
+    cambios: Partial<ComprobanteParaElLibro> = {},
+  ): ComprobanteParaElLibro => ({
+    ...base,
+    id: `00000000-0000-4000-8000-0000000000${10 + n}`,
+    numero: n,
+    tributos: [{ tipo: "OTRO_TRIBUTO", importe: "1.00" }],
+    ...cambios,
+  });
+  const cuantos = (...c: ComprobanteParaElLibro[]) => armarElLibro(c, rango).importesEnOtroTributo;
+  const anulado = (en: string): Partial<ComprobanteParaElLibro> => ({
+    estado: "ANULADO",
+    anuladoEn: new Date(en),
+    motivoDeAnulacion: "x",
+  });
+
+  it("cero, uno y varios; lo sin clasificar cuenta y un comprobante con los dos cuenta una vez", () => {
+    expect(cuantos()).toBe(0);
+    expect(cuantos(con(1, { tributos: [{ tipo: "PERCEPCION_IVA", importe: "1.00" }] }))).toBe(0);
+    expect(cuantos(con(1, { tributos: [{ tipo: "OTRO_TRIBUTO", importe: "0.00" }] }))).toBe(0);
+    expect(cuantos(con(1))).toBe(1);
+    expect(
+      cuantos(
+        con(1),
+        con(2, { tributos: [{ tipo: "PERCEPCION_SIN_CLASIFICAR", importe: "0.01" }] }),
+        con(3, {
+          tributos: [
+            { tipo: "OTRO_TRIBUTO", importe: "1.00" },
+            { tipo: "PERCEPCION_SIN_CLASIFICAR", importe: "2.00" },
+          ],
+        }),
+        con(4, { tributos: [] }),
+      ),
+    ).toBe(3);
+  });
+
+  it("un anulado no cuenta, con su anulación dentro o fuera del rango; uno de otro mes tampoco", () => {
+    expect(cuantos(con(1, anulado("2026-10-20T15:00:00Z")), con(2))).toBe(1);
+    expect(cuantos(con(1, anulado("2026-11-05T15:00:00Z")), con(2))).toBe(1);
+    // Solo entra su fila de anulación (el comprobante es de septiembre).
+    expect(cuantos(con(1, { periodo: "2026-09-01", ...anulado("2026-10-05T15:00:00Z") }))).toBe(0);
+    expect(cuantos(con(1, { periodo: "2026-11-01" }))).toBe(0);
   });
 });
