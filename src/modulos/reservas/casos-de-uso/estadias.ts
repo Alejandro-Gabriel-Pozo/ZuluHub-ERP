@@ -8,6 +8,7 @@ import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
   documentoDelTitular,
   importePactadoDeLaEstadia,
+  importeSueltoEnCero,
   nochesDeLaEstadia,
   personasDeLaEstadia,
 } from "../dominio/estadias";
@@ -221,6 +222,8 @@ export function armarCrearEstadia(dependencias: DependenciasDeReservas) {
           };
           const repetida = await yaCargada();
           if (repetida !== null) return repetida;
+          // Después de la repetición: reintentar un alta que ya se guardó con 0 sigue devolviendo lo hecho.
+          if (importeSueltoEnCero(datos.valor.importePactado)) return err("IMPORTE_INVALIDO");
           const h = habitacion.valor;
           if (pedido.entrada < h.activoDesde) return err("HABITACION_AUN_NO_ACTIVA");
           if (h.inactivoDesde !== null && h.inactivoDesde < pedido.salida) {
@@ -344,6 +347,7 @@ export function armarEditarEstadia(dependencias: DependenciasDeReservas) {
               "estadias.ajustar_precio",
             );
             if (!puede.ok) return puede;
+            if (importeSueltoEnCero(datos.valor.importePactado)) return err("IMPORTE_INVALIDO");
           }
           if (
             datos.valor.importePactado !== null &&
