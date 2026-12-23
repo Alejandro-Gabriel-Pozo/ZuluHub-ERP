@@ -1,17 +1,4 @@
 {
   "motivo": "Página existente sin ficha de pantalla (decisión del dueño, fila 174) al activarse la regla (30/11/2026): se escribe su ficha, con su decisión, por módulo.",
-  "pendientes": [
-    {
-      "ruta": "web:/s/landing",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/landing/[...ruta]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/neutra",
-      "vence": "2027-02-26"
-    }
-  ]
+  "pendientes": []
 }
