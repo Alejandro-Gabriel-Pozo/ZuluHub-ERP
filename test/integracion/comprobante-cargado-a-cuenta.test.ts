@@ -633,6 +633,29 @@ describe.skipIf(base === null)(
       }
     });
 
+    it("completar un pendiente de un cliente con tickets sin facturar exige elegir: sin elección no cambia nada", async () => {
+      const e = await conCliente();
+      const t = await ticketACuenta(e, "200.00");
+      const comprobanteId = await pendiente(e, e.cliente);
+      const completar = (tickets?: ReturnType<typeof incluye>) =>
+        casos.completarComprobante(e.m.ctx(), {
+          comprobanteId,
+          versionEsperada: 1,
+          lineas: [{ conceptoId: e.concepto, alicuota: "21", importe: "1000.00" }],
+          cobro: { tipo: "A_CUENTA" },
+          tickets,
+        });
+      expect(error(await completar())).toBe("FALTA_ELEGIR_TICKETS");
+      const [sinCambios] = await filas<{ estado: string }>(
+        "select estado from comprobante_de_venta_cargado where id = $1",
+        [comprobanteId],
+      );
+      expect([sinCambios?.estado, await deudaDe(e)]).toEqual(["PENDIENTE_DE_COMPLETAR", "200.00"]);
+      valor(await completar(incluye(t)));
+      expect(valor(await completar(incluye(t))).yaEstaba).toBe(true);
+      expect(await deudaDe(e)).toBe("1210.00");
+    });
+
     it("la base no deja anular sin revertir, marcar lo que no es ni cambiar la marca; la reversión frena con deudas", async () => {
       const e = { ...con, cliente: await cliente(con.m, "HABILITADA") };
       const c = valor(await casos.cargarComprobante(e.m.ctx(), factura(e))).comprobante;
