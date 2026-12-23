@@ -9,6 +9,11 @@ import {
   verLaReserva,
   type ReservaParaLaPantalla,
 } from "../../../src/composicion/reserva-web";
+import {
+  ajustarElPrecio,
+  copiarElPrecio,
+  quitarElPrecio,
+} from "../../../src/composicion/reserva-precio-web";
 import { vincularLaReservaConElCliente } from "../../../src/composicion/reserva-cliente-web";
 import {
   cambiarElProductoDeLaHabitacion,
@@ -38,7 +43,9 @@ export async function cargarLaReserva(
   reservaId: string,
 ): Promise<Respuesta<ReservaParaLaPantalla>> {
   const sucursal = await sucursalDeTrabajo(contexto);
-  return sucursal.ok ? verLaReserva(dependencias, contexto, sucursal.dato, reservaId) : sucursal;
+  if (!sucursal.ok) return sucursal;
+  const conNombres = { ...dependencias, catalogo: web.consultasDeCatalogo };
+  return verLaReserva(conNombres, contexto, sucursal.dato, reservaId);
 }
 
 /** Las pantallas que muestran el estado de una estadía: la reserva y el Calendario. */
@@ -179,5 +186,61 @@ export function cargarLosClientesDeLaReserva(
   return clientesParaLaReserva(
     { consultas: web.consultasDeClientes, respuesta: dependenciasDeSesion.respuesta },
     contexto,
+  );
+}
+
+/** Los conceptos que se vieron al abrir la ficha, con su importe: los liga la página. */
+export type ConceptoVisto = Readonly<{ id: string; importe: string }>;
+
+/** «Editar» el precio de una noche: solo viajan los conceptos cuyo importe cambió respecto de lo que se vio. */
+export function ajustarElPrecioDeLaNoche(
+  estadiaId: string,
+  clave: string,
+  vistos: readonly ConceptoVisto[],
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  const cambios = vistos.flatMap((c) => {
+    const importe = textoDe(datos, `importe-${c.id}`);
+    return importe === c.importe ? [] : [{ renglonId: c.id, importe }];
+  });
+  return enLaSucursal(
+    (contexto, sucursalId) =>
+      ajustarElPrecio(dependencias, contexto, sucursalId, {
+        estadiaId,
+        id: clave,
+        cambios,
+        motivo: textoDe(datos, "motivo"),
+      }),
+    POR_UNA_ESTADIA,
+  );
+}
+
+export function quitarElPrecioDeLaNoche(
+  estadiaId: string,
+  clave: string,
+  renglonIds: readonly string[],
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal(
+    (contexto, sucursalId) =>
+      quitarElPrecio(dependencias, contexto, sucursalId, {
+        estadiaId,
+        id: clave,
+        renglonIds,
+        motivo: textoDe(datos, "motivo"),
+      }),
+    POR_UNA_ESTADIA,
+  );
+}
+
+export function copiarElPrecioDeLaNoche(
+  estadiaId: string,
+  clave: string,
+  noche: string,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal(
+    (contexto, sucursalId) =>
+      copiarElPrecio(dependencias, contexto, sucursalId, { estadiaId, id: clave, noche }),
+    POR_UNA_ESTADIA,
   );
 }
