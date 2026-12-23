@@ -4,7 +4,12 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { estaAbierta } from "../dominio/estadias";
-import { nochesSinPrecio, seCopiaElPrecioDeLaNoche, sumaMenorQue } from "../dominio/precio-pactado";
+import {
+  alCopiarSigueSiendoDeTarifa,
+  nochesSinPrecio,
+  seCopiaElPrecioDeLaNoche,
+  sumaMenorQue,
+} from "../dominio/precio-pactado";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { Renglon } from "../persistencia/repositorio-de-precio";
 import { ES_UUID, prepararCaso } from "./comun";
@@ -72,7 +77,8 @@ async function autorizarElPrecioDeLaReserva(
 
 /**
  * Agregar las noches sin precio al precio YA PACTADO de otra noche de la estadía (guard `estadias.pactar_precio`; D2 del dueño), con la regla de `autorizarElPrecioDeLaReserva`. La otra opción
- * de recepción es pactar a la tarifa vigente (`pactarPrecio`). Una noche regalada no se copia; un concepto incluido (en cero) se copia como incluido (SUPUESTO DEC-RES-076). Misma repetición y concurrencia que pactar.
+ * de recepción es pactar a la tarifa vigente (`pactarPrecio`). Una noche regalada no se copia; un concepto incluido (en cero) se copia como incluido (SUPUESTO DEC-RES-076) y uno que la tarifa cobra 0
+ * conserva su origen de tarifa (DEC-RES-077). Misma repetición y concurrencia que pactar.
  */
 export function armarCopiarPrecioPactado(dependencias: DependenciasDeReservas) {
   return async function copiarPrecioPactado(
@@ -149,19 +155,23 @@ export function armarCopiarPrecioPactado(dependencias: DependenciasDeReservas) {
             estadia,
             pactoId,
             libres.flatMap((noche) =>
-              origen.map((r) => ({
-                noche,
-                productoId: r.productoId,
-                clave: r.clave,
-                cantidad: r.cantidad,
-                importe: r.importe,
-                origen: "PACTADO" as const,
-                tarifaId: null,
-                valorId: null,
-                origenDelPrecio: null,
-                motivoDeCortesia: null,
-                noDormidaPorPactoId: null,
-              })),
+              origen.map((r) => {
+                // La tarifa, el valor y el origen del precio son los de la noche de origen: no se vuelve a cotizar.
+                const deTarifa = alCopiarSigueSiendoDeTarifa(r);
+                return {
+                  noche,
+                  productoId: r.productoId,
+                  clave: r.clave,
+                  cantidad: r.cantidad,
+                  importe: r.importe,
+                  origen: deTarifa ? ("TARIFA" as const) : ("PACTADO" as const),
+                  tarifaId: deTarifa ? r.tarifaId : null,
+                  valorId: deTarifa ? r.valorId : null,
+                  origenDelPrecio: deTarifa ? r.origenDelPrecio : null,
+                  motivoDeCortesia: null,
+                  noDormidaPorPactoId: null,
+                };
+              }),
             ),
           );
           await constanciaDePrecio(tx, contexto, previo.valor.persona, {

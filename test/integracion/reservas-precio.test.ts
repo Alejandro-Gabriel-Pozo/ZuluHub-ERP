@@ -432,6 +432,148 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
       );
     });
 
+    /**
+     * Una cochera ADICIONAL que se carga 0 en las noches 5 y 6 y 5.000 desde la 7 («si no se cobra en un tipo, se carga 0», DEC-RES-069), con una estadía de cuatro noches (5 a 8) pactada a la tarifa
+     * y las noches 7 y 8 quitadas: quedan libres en la temporada donde la cochera ya se cobra.
+     */
+    const conCocheraEnCero = async () => {
+      const h = await habitacion();
+      const armado = valor(
+        await casos.crearArmado(m.ctx(), { id: id(), nombre: nombreUnico("Doble"), plazas: 2 }),
+      ).armado.id;
+      valor(
+        await casos.definirArmadosDeLaHabitacion(m.ctx(), {
+          habitacionId: h.habitacion,
+          armadoIds: [armado],
+        }),
+      );
+      const cochera = await productoDeBase(dueno, m.empresa, { nombre: nombreUnico("Cochera") });
+      const t = valor(
+        await tarifas.crearTarifa(m.ctx(), {
+          id: id(),
+          sucursalId: m.sucursal,
+          nombre: nombreUnico("Rack"),
+          unidadDeCobro: "UNIDAD_NOCHE",
+          redondeo: "100",
+          conceptoBase: { id: id(), productoId: alojamiento, cobro: "POR_ARMADO" },
+        }),
+      ).tarifa;
+      let version = valor(
+        await tarifas.agregarConcepto(m.ctx(), {
+          id: id(),
+          tarifaId: t.id,
+          versionEsperada: t.version,
+          productoId: cochera,
+          rol: "ADICIONAL",
+          cobro: "POR_PERSONA_ADULTA",
+          incluido: false,
+        }),
+      ).tarifa.version;
+      for (const [desde, hasta, deCochera] of [
+        [dia(0), dia(7), "0"],
+        [dia(7), dia(60), "5000"],
+      ] as const) {
+        const p = valor(
+          await tarifas.agregarPeriodo(m.ctx(), {
+            id: id(),
+            tarifaId: t.id,
+            versionEsperada: version,
+            desde,
+            hasta,
+          }),
+        );
+        const fila = { periodoId: p.periodo.id, categoriaId: h.tipo, adultos: null };
+        version = valor(
+          await tarifas.cargarValores(m.ctx(), {
+            tarifaId: t.id,
+            versionEsperada: p.tarifa.version,
+            valores: [
+              {
+                ...fila,
+                id: id(),
+                productoId: alojamiento,
+                clave: "ARMADO",
+                armadoId: armado,
+                importe: "70000",
+              },
+              { ...fila, id: id(), productoId: cochera, clave: "ADULTO", importe: deCochera },
+            ],
+          }),
+        ).tarifa.version;
+      }
+      const e = valor(
+        await casos.crearEstadia(
+          m.ctx(),
+          pedido(h.habitacion, { armadoId: armado, adultos: 1, salida: dia(9) }),
+        ),
+      ).estadia;
+      const r = valor(
+        await casos.pactarPrecio(m.ctx(), { id: id(), estadiaId: e.id, tarifaId: t.id }),
+      );
+      expect(r.total).toBe("290000.00");
+      return { estadiaId: e.id, noche: e.entrada, tarifaId: t.id };
+    };
+    const filasDe = async (estadiaId: string, noche: string) =>
+      (
+        await dueno.query<{ clave: string; importe: string; origen: string; valor: string | null }>(
+          `select clave_de_ocupacion as clave, importe::text, origen, valor_id as valor
+             from renglon_pactado where estadia_id = $1 and noche = $2 and estado = 'VIGENTE' order by clave_de_ocupacion`,
+          [estadiaId, noche],
+        )
+      ).rows;
+    const quitarNoches = async (estadiaId: string, noches: string[]) => {
+      const { renglones } = valor(await consultas.precioDeLaEstadia(m.ctx(), { estadiaId }));
+      valor(
+        await casos.quitarRenglones(m.ctx(), {
+          id: id(),
+          estadiaId,
+          renglonIds: renglones.filter((x) => noches.includes(x.noche)).map((x) => x.id),
+          motivo: "Prueba",
+        }),
+      );
+    };
+
+    it("un concepto que la tarifa cobra 0 se copia como el de la noche de origen, sin volver a cotizar la temporada de destino", async () => {
+      const { estadiaId, noche } = await conCocheraEnCero();
+      await quitarNoches(estadiaId, [dia(7), dia(8)]);
+      const origen = await filasDe(estadiaId, noche);
+      const copia = { id: id(), estadiaId, noche };
+      // En las noches 7 y 8 la cochera vale 5.000: la copia igual suma lo de la noche de origen.
+      expect(valor(await casos.copiarPrecioPactado(m.ctx(), copia)).total).toBe("280000.00");
+      expect(valor(await casos.copiarPrecioPactado(m.ctx(), copia)).yaEstaba).toBe(true);
+      const cochera = origen.find((x) => x.clave === "ADULTO");
+      expect(await filasDe(estadiaId, dia(7))).toEqual([
+        { clave: "ADULTO", importe: "0.00", origen: "TARIFA", valor: cochera?.valor },
+        { clave: "ARMADO", importe: "70000.00", origen: "PACTADO", valor: null },
+      ]);
+    });
+
+    it("una noche copiada y mezclada no deja que recepción pase un total menor que la tarifa", async () => {
+      const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
+      const { estadiaId, noche, tarifaId } = await conCocheraEnCero();
+      await quitarNoches(estadiaId, [dia(7), dia(8)]);
+      valor(await casos.copiarPrecioPactado(m.ctx(), { id: id(), estadiaId, noche }));
+      await quitarNoches(estadiaId, [dia(8)]);
+      // La noche 7 (70.000 + cochera en 0) es menor que la tarifa de la noche 8 (75.000).
+      const desdeLaCopia = { estadiaId, noche: dia(7), tarifaId };
+      expect(
+        error(await casos.copiarPrecioPactado(operador(), { id: id(), ...desdeLaCopia })),
+      ).toBe("SIN_PERMISO");
+      expect(await filasDe(estadiaId, dia(8))).toEqual([]);
+    });
+
+    it("dos copias a la vez de una noche con un concepto en 0 la cargan una sola vez", async () => {
+      const { estadiaId, noche } = await conCocheraEnCero();
+      await quitarNoches(estadiaId, [dia(8)]);
+      const dos = await Promise.all(
+        [id(), id()].map((clave) =>
+          casos.copiarPrecioPactado(m.ctx(), { id: clave, estadiaId, noche }),
+        ),
+      );
+      expect(dos.map(error).sort()).toEqual(["SIN_NOCHES_SIN_PRECIO", null].sort());
+      expect((await filasDe(estadiaId, dia(8))).length).toBe(2);
+    });
+
     it("quitar un concepto es una baja: lo ya pactado conserva su precio y lo nuevo sale sin tarifa", async () => {
       const h = await habitacion();
       const a = await porArmado(h);
