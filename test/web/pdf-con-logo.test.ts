@@ -166,11 +166,12 @@ describe("el logo que no sirve no rompe el PDF: sale completo, sin logo y con el
 
   it("si falla a mitad del documento (la segunda hoja), el PDF sale con TODAS las hojas y ninguna con logo", async () => {
     const m = modeloDe(70);
-    const real = PDFDocument.prototype.image;
+    type Dibujar = (this: PDFDocument, ...argumentos: unknown[]) => PDFDocument;
+    const real = Reflect.get(PDFDocument.prototype, "image") as Dibujar;
     let llamadas = 0;
     vi.spyOn(PDFDocument.prototype, "image").mockImplementation(function (
       this: PDFDocument,
-      ...argumentos: Parameters<typeof real>
+      ...argumentos: unknown[]
     ) {
       llamadas += 1;
       if (llamadas === 2) throw new Error("falla a mitad");
