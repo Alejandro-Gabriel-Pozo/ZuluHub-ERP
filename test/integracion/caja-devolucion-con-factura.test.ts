@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { cajaParaVentas } from "../../src/modulos/caja/publico";
@@ -291,6 +292,15 @@ describe.skipIf(base === null)(
         await dueno.query("drop function prueba_vinculo_lento()");
       }
     };
+    const vincularVarios = (
+      w: MundoConFactura,
+      comprobanteId: string,
+      cobros: readonly (readonly [string, string])[],
+    ) =>
+      comprobantes.vincularCobrosAlComprobante(w.m.ctx(), {
+        comprobanteId,
+        cobros: cobros.map(([cobroId, importeCubierto]) => ({ cobroId, importeCubierto })),
+      });
     const vinculado = async (w: MundoConFactura) =>
       contar(
         "select coalesce(sum(importe_cubierto), 0) as n from vinculo_de_cobro_de_venta_cargada where empresa_id = $1 and vigente",
@@ -305,6 +315,7 @@ describe.skipIf(base === null)(
         motivo: "Se cancela una parte",
       });
     const EXCEDIDO = { ok: false, error: "COBRO_EXCEDIDO" };
+    const EXCEDE_EL_TOTAL = { ok: false, error: "COBRO_EXCEDE_EL_TOTAL" };
 
     it("6.B: con una devolución parcial se vincula solo lo no devuelto, y la lista muestra cuánto queda", async () => {
       const w = await apoyo.mundo();
@@ -365,6 +376,27 @@ describe.skipIf(base === null)(
       expect(await vinculado(w)).toBe(600);
     });
 
+    it("TOPE DE LA FACTURA (0222): lo vinculado no supera su total; la suma exacta entra y repetirla es «ya estaba»", async () => {
+      const w = await apoyo.mundo();
+      const a = await cobranza(w);
+      const b = await cobranza(w);
+      const comp = await apoyo.comprobante(w); // total 1210
+      valorDe(
+        await vincularVarios(w, comp.id, [
+          [a.cobros[0] as string, "600.00"],
+          [a.cobros[1] as string, "400.00"],
+        ]),
+      );
+      expect(await apoyo.vincular(w, comp.id, b.cobros[0] as string, "210.01")).toEqual(
+        EXCEDE_EL_TOTAL,
+      );
+      valorDe(await apoyo.vincular(w, comp.id, b.cobros[0] as string, "210.00"));
+      expect(
+        valorDe(await apoyo.vincular(w, comp.id, b.cobros[0] as string, "210.00")).yaEstaba,
+      ).toBe(true);
+      expect(await vinculado(w)).toBe(1210);
+    });
+
     it("CARRERA con la caja CERRADA: vincular un cobro mientras se devuelve por otro medio; queda UNA de las dos", async () => {
       const w = await apoyo.mundo();
       const c = await cobranza(w);
@@ -397,6 +429,88 @@ describe.skipIf(base === null)(
       expect(resultados.filter((r) => r.ok)).toHaveLength(1);
       expect(resultados.find((r) => !r.ok)).toEqual(DEVUELTO);
       expect(await vinculado(w)).toBe(400);
+    });
+
+    it("CARRERA de dos cobros contra la misma factura: entre los dos no pasan del total", async () => {
+      const w = await apoyo.mundo();
+      const a = await cobranza(w);
+      const b = await cobranza(w);
+      const comp = await apoyo.comprobante(w); // total 1210
+      valorDe(await apoyo.vincular(w, comp.id, a.cobros[1] as string, "400.00"));
+      const resultados = await conVinculoLento(() =>
+        Promise.all([
+          apoyo.vincular(w, comp.id, a.cobros[0] as string, "600.00"),
+          apoyo.vincular(w, comp.id, b.cobros[0] as string, "600.00"),
+        ]),
+      );
+      expect(resultados.filter((r) => r.ok)).toHaveLength(1);
+      expect(resultados.find((r) => !r.ok)).toEqual(EXCEDE_EL_TOTAL);
+      expect(await vinculado(w)).toBe(1000);
+    });
+
+    it("0222 EN LA BASE (sin la aplicación, READ COMMITTED): dos vínculos a la misma factura que juntos pasan el total: el segundo espera al primero y se rechaza", async () => {
+      if (base === null) return;
+      const w = await apoyo.mundo();
+      const a = await cobranza(w);
+      const b = await cobranza(w);
+      const comp = await apoyo.comprobante(w); // total 1210
+      valorDe(await apoyo.vincular(w, comp.id, a.cobros[1] as string, "400.00"));
+      const uno = new pg.Client({ connectionString: propia.base.dueno });
+      const dos = new pg.Client({ connectionString: propia.base.dueno });
+      await uno.connect();
+      await dos.connect();
+      try {
+        const insertar = (c: pg.Client, cobroId: string) =>
+          c.query(
+            "insert into vinculo_de_cobro_de_venta_cargada (empresa_id, comprobante_id, cobro_id, importe_cubierto, vinculado_por) values ($1, $2, $3, '600.00', $4)",
+            [w.m.empresa, comp.id, cobroId, w.m.persona],
+          );
+        await uno.query("begin");
+        await dos.query("begin");
+        await insertar(uno, a.cobros[0] as string);
+        let termino = false;
+        const segundo = insertar(dos, b.cobros[0] as string)
+          .then(() => "entró")
+          .catch((e: unknown) => (e as { constraint?: string }).constraint)
+          .finally(() => {
+            termino = true;
+          });
+        await esperar(700);
+        expect(termino, "el segundo tendría que esperar al primero").toBe(false);
+        await uno.query("commit");
+        expect(await segundo).toBe("vcvc_importe_excede_el_total");
+        await dos.query("rollback");
+      } finally {
+        await uno.end();
+        await dos.end();
+      }
+      expect(await vinculado(w)).toBe(1000);
+    });
+
+    it("0222 revertida vuelve a la función de 0216 y se puede volver a aplicar", async () => {
+      if (base === null) return;
+      const limpia = await crearBaseAparte(base);
+      const cliente = new pg.Client({ connectionString: limpia.base.dueno });
+      await cliente.connect();
+      try {
+        const nombre = "tope_de_vinculos_por_total_del_comprobante.sql";
+        const reversion = readFileSync(`migraciones/reversiones/0222_revertir_${nombre}`, "utf8");
+        const fuente = async () =>
+          (
+            await cliente.query<{ src: string }>(
+              "select prosrc as src from pg_proc where proname = 'ventas_cargadas_vinculo_validar'",
+            )
+          ).rows[0]?.src;
+        await cliente.query(reversion);
+        expect(await fuente()).not.toContain("vcvc_importe_excede_el_total");
+        expect(await fuente()).toContain("vcvc_cobro_devuelto");
+        await expect(cliente.query(reversion)).rejects.toMatchObject({ code: "55000" });
+        await cliente.query(readFileSync(`migraciones/0222_${nombre}`, "utf8"));
+        expect(await fuente()).toContain("vcvc_importe_excede_el_total");
+      } finally {
+        await cliente.end();
+        await limpia.destruir();
+      }
     });
 
     it("OTRA EMPRESA: el vínculo de una empresa no bloquea la devolución de otra", async () => {

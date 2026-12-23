@@ -1588,6 +1588,7 @@ describe.skipIf(base === null)("venta sin emisión: comprobantes cargados", () =
         "vcvc_cobro_anulado",
         "vcvc_cobro_de_cuenta_corriente",
         "vcvc_cobro_devuelto",
+        "vcvc_importe_excede_el_total",
         "vcvc_importe_excede_el_cobro",
         "vcvc_desvinculado_por",
         "vcvc_desvinculado_inmutable",
