@@ -78,7 +78,7 @@ async function autorizarElPrecioDeLaReserva(
 /**
  * Agregar las noches sin precio al precio YA PACTADO de otra noche de la estadía (guard `estadias.pactar_precio`; D2 del dueño), con la regla de `autorizarElPrecioDeLaReserva`. La otra opción
  * de recepción es pactar a la tarifa vigente (`pactarPrecio`). Una noche regalada no se copia; un concepto incluido (en cero) se copia como incluido (SUPUESTO DEC-RES-076) y uno que la tarifa cobra 0
- * conserva su origen de tarifa (DEC-RES-077). Misma repetición y concurrencia que pactar.
+ * conserva su origen de tarifa (DEC-RES-079). Misma repetición y concurrencia que pactar.
  */
 export function armarCopiarPrecioPactado(dependencias: DependenciasDeReservas) {
   return async function copiarPrecioPactado(
