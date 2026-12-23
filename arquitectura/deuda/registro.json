@@ -445,7 +445,6 @@
       "src/capacidades/planes/version-de-plan.ts",
       "src/capacidades/vocabulario/texto-visible.ts",
       "src/modulos/empresas/dominio/sucursal.ts",
-      "src/modulos/fiscal/casos-de-uso/resincronizar-y-ambiente.ts",
       "src/modulos/fiscal/dominio/certificado-pedido.ts",
       "src/modulos/fiscal/dominio/datos-fiscales.ts",
       "src/plataforma/captacion/dominio/formulario.ts",
