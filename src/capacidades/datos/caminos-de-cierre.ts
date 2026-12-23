@@ -22,6 +22,36 @@ export const CAMINOS_DE_CIERRE = {
     camposDeError: [],
   },
   // Corregir el medio de un cobro: el medio y el motivo son obligatorios, la cuenta es opcional. Los rechazos son el genérico: ninguno apunta a un campo.
+  "registrar-diferencia-de-un-dia-cerrado": {
+    funcion: "Registrar un sobrante o faltante de un día ya cerrado",
+    pantallas: ["apps/web/ui/plantillas/cierre/RegistrarDiferencia.cliente.tsx"],
+    pasos: [
+      {
+        id: "diferencia",
+        campos: {
+          caja: "caja-de-la-diferencia",
+          sentido: "sentido-de-la-diferencia",
+          medio: "medio-de-cobro",
+          cuenta: "cuenta-de-cobro",
+          importe: "importe-de-la-diferencia",
+          motivo: "motivo-de-diferencia-de-jornada",
+        },
+      },
+    ],
+    deriva: [],
+    accion: {
+      clave: "movimientos_caja.ajustar",
+      requiere: [
+        "caja-de-la-diferencia",
+        "sentido-de-la-diferencia",
+        "medio-de-cobro",
+        "importe-de-la-diferencia",
+        "motivo-de-diferencia-de-jornada",
+      ],
+      admite: ["cuenta-de-cobro"],
+    },
+    camposDeError: [],
+  },
   "corregir-medio-de-cobro": {
     funcion: "Corregir el medio y la cuenta de un cobro de la jornada en cierre, con su motivo",
     pantallas: [MODAL_DE_CORREGIR],
