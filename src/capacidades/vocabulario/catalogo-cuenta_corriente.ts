@@ -36,6 +36,12 @@ const DEL_MODELO: UsoDeTexto = {
   nombre: "armarLaListaDeCuentas",
 };
 
+const DE_LOS_TEXTOS_DE_COMPENSAR = {
+  como: "FUNCION",
+  archivo: "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
+  nombre: "textosDeCompensar",
+} as const;
+
 export const TEXTOS_DE_CUENTA_CORRIENTE = {
   // Entrada del menú («Caja → Cuenta corriente», cabecera de la maqueta).
   "cuenta_corriente.menu.entrada": {
@@ -166,6 +172,12 @@ export const TEXTOS_DE_CUENTA_CORRIENTE = {
     usos: [DEL_MODELO],
     fuente: FUENTE,
   },
+  // La palabra del movimiento de compensación en la cuenta del cliente (DEC-CCL-027; dueño, 23/12/2026).
+  "cuenta_corriente.movimiento.compensacion": {
+    porDefecto: "Compensación",
+    usos: [DE_LOS_TEXTOS],
+    fuente: { decision: "DEC-CCL-027" },
+  },
   // Banner de la cuenta suspendida: «Cuenta suspendida:» y el detalle de la maqueta SIN «({persona}, {fecha})» (DEC-CCL-005).
   "cuenta_corriente.ficha.suspendida": {
     porDefecto: "Cuenta suspendida:",
@@ -256,7 +268,7 @@ export const TEXTOS_DE_CUENTA_CORRIENTE = {
   },
   "cuenta_corriente.vender.saldo_actual": {
     porDefecto: "Saldo actual",
-    usos: [DE_LOS_TEXTOS_DE_VENDER],
+    usos: [DE_LOS_TEXTOS_DE_VENDER, DE_LOS_TEXTOS_DE_COMPENSAR],
     fuente: FUENTE_DE_VENDER,
   },
   "cuenta_corriente.vender.esta_venta": {
@@ -266,7 +278,7 @@ export const TEXTOS_DE_CUENTA_CORRIENTE = {
   },
   "cuenta_corriente.vender.saldo_despues": {
     porDefecto: "Saldo después",
-    usos: [DE_LOS_TEXTOS_DE_VENDER],
+    usos: [DE_LOS_TEXTOS_DE_VENDER, DE_LOS_TEXTOS_DE_COMPENSAR],
     fuente: FUENTE_DE_VENDER,
   },
   "cuenta_corriente.vender.cargar": {

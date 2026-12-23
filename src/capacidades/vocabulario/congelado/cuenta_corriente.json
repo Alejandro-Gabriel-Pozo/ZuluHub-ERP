@@ -343,6 +343,19 @@
       "decision": "DEC-CCL-004"
     }
   },
+  "cuenta_corriente.movimiento.compensacion": {
+    "porDefecto": "Compensación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-027"
+    }
+  },
   "cuenta_corriente.ficha.suspendida": {
     "porDefecto": "Cuenta suspendida:",
     "usos": [
@@ -561,6 +574,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/cobrar/textos-de-vender-a-cuenta.ts",
         "nombre": "textosDeVenderACuenta"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
+        "nombre": "textosDeCompensar"
       }
     ],
     "fuente": {
@@ -587,6 +605,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/cobrar/textos-de-vender-a-cuenta.ts",
         "nombre": "textosDeVenderACuenta"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
+        "nombre": "textosDeCompensar"
       }
     ],
     "fuente": {

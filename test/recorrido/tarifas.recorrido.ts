@@ -281,4 +281,43 @@ describe.skipIf(base === null)("recorrido de tarifas", () => {
     ).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("reglas: un descuento con «-», un doble toque deja UNA y «Quitar» la saca", async () => {
+    const { rows } = await mundo.mundo.dueno.query<{ id: string }>(
+      "select id from tarifa where empresa_id = $1 and nombre = 'Por adultos'",
+      [mundo.empresa],
+    );
+    await pagina.goto(`${mundo.url}/reservas/tarifas/tarifa?id=${rows[0]?.id as string}`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Agregar regla" }).click();
+    const alta = pagina.getByRole("dialog");
+    await alta.getByLabel("Cuándo").selectOption({ label: "Día de la semana" });
+    await alta.getByLabel("Día", { exact: true }).selectOption({ label: "Sábado" });
+    await alta.getByLabel("Concepto", { exact: true }).selectOption({ label: "Alojamiento" });
+    await alta.getByLabel("Tipo", { exact: true }).selectOption({ label: "Monto fijo" });
+    await alta.getByLabel("Valor").pressSequentially("-1000");
+    expect(await alta.getByLabel("Valor").inputValue()).toBe("-1.000");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await alta.getByRole("button", { name: "Guardar" }).dblclick();
+    await respuesta;
+    await pagina.getByText("Sábado, Alojamiento").waitFor();
+    await pagina
+      .getByText("Todos los tipos, Todas las ocupaciones. Monto fijo -$ 1.000,00")
+      .waitFor();
+    const reglas = () =>
+      contar("select count(*)::text as n from regla_de_tarifa where empresa_id = $1", [
+        mundo.empresa,
+      ]);
+    expect(await reglas()).toBe(1);
+
+    const fila = pagina.getByRole("listitem").filter({ hasText: "Sábado, Alojamiento" }).last();
+    await fila.getByRole("button", { name: "Quitar" }).click();
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("dialog").getByRole("button", { name: "Quitar" }).click(),
+    );
+    await expect.poll(() => pagina.getByText("Sábado, Alojamiento").count()).toBe(0);
+    expect(await reglas()).toBe(2);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });
