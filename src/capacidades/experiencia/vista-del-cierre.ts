@@ -57,6 +57,7 @@ export type CobroDelCierre = Readonly<{
   medioNombre: string | null;
   cuentaNombre: string | null;
   registradoPor: string | null;
+  anulado: boolean;
   /** La jornada está en cierre y quien mira puede corregir: la misma regla del caso de uso (la pantalla no decide). */
   correccionPosible: boolean;
   ultimaCorreccion: Readonly<{ por: string | null; en: string; motivo: string }> | null;

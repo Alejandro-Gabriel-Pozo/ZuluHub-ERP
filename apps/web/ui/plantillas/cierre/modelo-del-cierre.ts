@@ -105,6 +105,8 @@ export type CobroVisto = Readonly<{
   medio: string;
   registradoPor: string | null;
   puedeCorregir: boolean;
+  /** «Anulado», o `null`: un cobro anulado no ofrece «Corregir medio». */
+  anulado: string | null;
   corregidoPor: string | null;
   motivo: string | null;
 }>;
@@ -334,6 +336,7 @@ export function armarElModeloDelCierre(
                 : `${nombreDelMedio(c.medioTipo, c.medioNombre)} · ${c.cuentaNombre}`,
             registradoPor: c.registradoPor,
             puedeCorregir: c.correccionPosible && acciones.corregirMedio,
+            anulado: c.anulado ? texto({}, "caja.estado.anulado") : null,
             corregidoPor:
               c.ultimaCorreccion === null
                 ? null
