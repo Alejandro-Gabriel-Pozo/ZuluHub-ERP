@@ -7,11 +7,14 @@ import {
   cambiarElEstadoDeTarifa,
   darDeAltaElConcepto,
   darDeAltaElFeriado,
+  darDeAltaLaRegla,
   darDeAltaLaTarifa,
   darDeAltaLaTemporada,
   guardarLaTarifa,
   guardarLosPrecios,
   sacarElConcepto,
+  sacarLaRegla,
+  type LigadoDeRegla,
 } from "../../../servidor/tarifas-de-reservas";
 
 // Las acciones de servidor de «Tarifas», expuestas a Next. Finas (ADR-015, punto 2): lo que hacen vive en `servidor/tarifas-de-reservas.ts`. Las claves de creación, la tarifa y la versión que
@@ -124,4 +127,22 @@ export async function darDeBajaFeriadoAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return bajarElFeriado(feriadoId);
+}
+
+export async function agregarReglaAccion(
+  ligado: LigadoDeRegla,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return darDeAltaLaRegla(ligado, datos);
+}
+
+export async function quitarReglaAccion(
+  ligado: LigadoDeRegla,
+  combinacion: unknown,
+  previo: ResultadoDeAccion,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return sacarLaRegla(ligado, combinacion);
 }
