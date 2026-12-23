@@ -230,7 +230,9 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
     );
     const porSucursal = async () =>
       Object.fromEntries<string>(
-        (await distribucion(r.comprobanteId)).map((f) => [f.sucursal_id, f.importe] as const),
+        (await distribucion(r.comprobanteId)).map(
+          (f) => [String(f.sucursal_id), f.importe] as const,
+        ),
       );
     expect(await porSucursal()).toEqual({
       [m.e.sucursal]: "41.33",
@@ -252,7 +254,7 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
         }),
       );
       return Object.fromEntries<string | null>(
-        f?.imputaciones.map((i) => [i.sucursalId, i.importe]) ?? [],
+        f?.imputaciones.map((i) => [String(i.sucursalId), i.importe]) ?? [],
       );
     };
     expect(await marca()).toEqual([{ regla_de_reparto: 2 }]);
