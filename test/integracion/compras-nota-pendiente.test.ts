@@ -133,7 +133,7 @@ describe.skipIf(base === null)("devolución pendiente de nota de crédito", () =
     const m = await armar();
     const devolucion = await m.devolver();
     expect(await pendiente(m, devolucion)).toBe(true);
-    const ofrecidas = await devolucionesQueSePuedenCubrir(web() as never, m.e.gerente, m.factura);
+    const ofrecidas = await devolucionesQueSePuedenCubrir(web(), m.e.gerente, m.factura);
     expect(ofrecidas.ok && ofrecidas.dato.map((d) => d.devolucionId)).toEqual([devolucion]);
     const cargada = valorDe(await cargar(m, [devolucion]));
     expect(await pendiente(m, devolucion)).toBe(false);
@@ -196,7 +196,7 @@ describe.skipIf(base === null)("devolución pendiente de nota de crédito", () =
     const ajena = await otra.devolver();
     expect(codigoDe(await cargar(m, [nuevoId()]))).toBe("DEVOLUCION_NO_ENCONTRADA");
     expect(codigoDe(await cargar(m, [ajena]))).toBe("DEVOLUCION_NO_ENCONTRADA");
-    const r = await registrarLaNota(web() as never, m.e.operador, "CREDITO", {
+    const r = await registrarLaNota(web(), m.e.operador, "CREDITO", {
       clave: nuevoId(),
       facturaId: m.factura,
       nota: nota(),
