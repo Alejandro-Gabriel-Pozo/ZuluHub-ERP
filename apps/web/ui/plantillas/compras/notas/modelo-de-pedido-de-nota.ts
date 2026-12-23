@@ -17,7 +17,7 @@ export const ALICUOTAS_DE_LA_NOTA = ALICUOTAS_PARA_ELEGIR;
 /** Solo una nota A discrimina IVA: lleva la alícuota de cada importe. Una B o C va sin alícuota (el servidor rechaza una alícuota en una B o C y la falta en una A). La letra es la última del tipo. */
 export const discriminaIvaLaNota = (tipo: string): boolean => tipo.endsWith("_A");
 
-export type ImporteEscrito = Readonly<{ id: number; alicuota: string; neto: string }>;
+type ImporteEscrito = Readonly<{ id: number; alicuota: string; neto: string }>;
 
 export type NotaEscrita = Readonly<{
   tipo: string;
