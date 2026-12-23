@@ -95,6 +95,7 @@ export {
   type AsientoAbierto,
 } from "./dominio/aplicacion-de-anticipo";
 export { crearConsultasDeCompras, type ConsultasDeCompras } from "./consultas/consultas";
+export { causaDelEnvio, type CausaDelEnvio } from "./dominio/motivos-del-envio";
 export type { ControlDeStockParaComprar } from "./casos-de-uso/control-de-stock-para-comprar";
 export type {
   CodigoDeEgresoDeCaja,
