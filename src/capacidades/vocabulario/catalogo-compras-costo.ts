@@ -256,11 +256,11 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     usos: USO_DE_LAS_DEVOLUCIONES,
     fuente: { decision: "DEC-COM-020" },
   },
-  // «Nota de crédito pendiente» (DEC-COM-219): la marca de la devolución y, al cargar la nota, lo que se tilda.
+  // «Nota de crédito pendiente» (DEC-COM-222): la marca de la devolución y, al cargar la nota, lo que se tilda.
   "compras.devolucion_proveedor.nota_pendiente": {
     porDefecto: "Nota de crédito pendiente",
     usos: USO_DE_LAS_DEVOLUCIONES,
-    fuente: { decision: "DEC-COM-219" },
+    fuente: { decision: "DEC-COM-222" },
   },
   "compras.notas.devoluciones_que_cubre": {
     porDefecto: "Devoluciones que cubre",
@@ -271,7 +271,7 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
         nombre: "textosDeNotas",
       },
     ],
-    fuente: { decision: "DEC-COM-219" },
+    fuente: { decision: "DEC-COM-222" },
   },
   "compras.devolucion_proveedor.anular_devolucion": {
     porDefecto: "Anular devolución",

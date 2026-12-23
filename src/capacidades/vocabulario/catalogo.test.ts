@@ -398,7 +398,8 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     // 32 de directorio.html (09/11/2026) y 15 de «Anonimizar» (DEC-CLI-001, 06/12/2026).
     expect(Object.keys(de("clientes"))).toHaveLength(47);
     // Los 3 de «Respuestas a los pedidos de pago» (DEC-COM-206 y DEC-COM-213).
-    expect(Object.keys(de("compras"))).toHaveLength(366);
+    // Los 2 de «Nota de crédito pendiente» (DEC-COM-222).
+    expect(Object.keys(de("compras"))).toHaveLength(368);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",

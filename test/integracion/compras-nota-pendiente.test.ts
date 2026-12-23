@@ -17,7 +17,7 @@ import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { numeroUnico } from "./unicos";
 
 /**
- * «Nota de crédito pendiente» (0221, DEC-COM-219), con base real: la devolución sin recepción separada nace pendiente; la nota que la cubre la resuelve en la misma transacción; anular la nota la
+ * «Nota de crédito pendiente» (0221, DEC-COM-222), con base real: la devolución sin recepción separada nace pendiente; la nota que la cubre la resuelve en la misma transacción; anular la nota la
  * devuelve a pendiente; repetir no duplica; dos notas a la vez sobre la misma devolución: gana una. Las devoluciones sin marca nunca salen pendientes y la marca no se puede cambiar.
  */
 const base = inject("baseDePruebas");

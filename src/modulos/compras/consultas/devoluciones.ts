@@ -13,7 +13,7 @@ import {
   type EntradaDeListarDevoluciones,
   type PaginaDeDevoluciones,
 } from "../casos-de-uso/lectura-devoluciones";
-import { MAXIMO_DE_DEVOLUCIONES_POR_NOTA } from "../casos-de-uso/notas-de-credito";
+import { MAXIMO_DE_DEVOLUCIONES_POR_NOTA } from "../casos-de-uso/cubrir-devoluciones";
 import type { LineaParaDevolverDeUnaCompra } from "../persistencia/lectura-de-compras-para-devolver";
 import { esUuid } from "../persistencia/filas";
 import { err } from "../../../primitivas/resultado/resultado";

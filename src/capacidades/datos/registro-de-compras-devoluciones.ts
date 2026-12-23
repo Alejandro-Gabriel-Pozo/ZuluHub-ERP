@@ -28,7 +28,7 @@ export const DATOS_DE_COMPRAS_DEVOLUCIONES = {
       {
         para: "Qué devoluciones de mercadería cubre la nota de crédito que se está cargando.",
         fuente:
-          "Pedernal-docs, `11-especificaciones/decisiones-del-dueno-2026-11.md` filas 173 y 174; dueño 22/12/2026, hoja 5, pregunta 10 (DEC-COM-219); quién: gerente y administrador (`notas_de_credito_de_proveedor.registrar`)",
+          "Pedernal-docs, `11-especificaciones/decisiones-del-dueno-2026-11.md` filas 173 y 174; dueño 22/12/2026, hoja 5, pregunta 10 (DEC-COM-222); quién: gerente y administrador (`notas_de_credito_de_proveedor.registrar`)",
       },
     ],
     consumidores: ["apps/web/ui/plantillas/compras/notas/FormularioDeCargarNota.cliente.tsx"],

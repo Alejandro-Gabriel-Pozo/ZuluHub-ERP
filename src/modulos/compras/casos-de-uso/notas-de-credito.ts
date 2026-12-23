@@ -7,6 +7,7 @@ import { esUuid } from "../dominio/identificadores";
 import { huellaDeLaNota, leerNota, type ClaseDeNota } from "../dominio/nota-de-credito";
 import { elPagoCubreSinLaNota } from "../dominio/pago";
 import { validarElPeriodoDelComprobante } from "../dominio/periodo";
+import { cubrirDevoluciones, MAXIMO_DE_DEVOLUCIONES_POR_NOTA } from "./cubrir-devoluciones";
 import { prepararLaNota } from "./preparar-nota";
 import { auditoriaDeLosControles, columnasDeLosControles } from "./tope-de-la-diferencia";
 import { motivoDeAnulacionDesdeTexto } from "../dominio/registrar-compra";
@@ -23,8 +24,6 @@ import { dejarRastroDeLosVinculosDeshechos } from "./rastro-de-vinculos-deshecho
 type R<S> = Resultado<S, ErrorDeCompras>;
 
 const directorio = crearDirectorioDePartes();
-/** Cuántas devoluciones puede cubrir una nota (y cuántas pendientes se ofrecen). */
-export const MAXIMO_DE_DEVOLUCIONES_POR_NOTA = 50;
 
 /** Lo que pide cargar una nota de crédito: la factura que corrige, la nota como dice el papel (`leerNotaDeCredito`) y la clave del gesto. */
 export type EntradaDeRegistrarNotaDeCredito = Readonly<{
@@ -415,37 +414,4 @@ export function armarAnularNotaDeCredito(dependencias: DependenciasDeCompras) {
       ),
     );
   };
-}
-
-/** Bloquea cada devolución (la anulación toma el mismo bloqueo), la comprueba y deja el vínculo. Si una no sirve, no se carga la nota. */
-async function cubrirDevoluciones(
-  tx: TxDeCompras,
-  contexto: ContextoOperativo,
-  pedido: Readonly<{
-    devoluciones: readonly string[];
-    notaId: string;
-    proveedorId: string;
-    persona: string;
-  }>,
-): Promise<R<null>> {
-  const { empresaId } = contexto;
-  if (pedido.devoluciones.length === 0) return ok(null);
-  const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
-  for (const id of pedido.devoluciones) {
-    const devolucion = await tx.devolucionesAProveedor.bloquear(empresaId, id);
-    if (
-      devolucion === null ||
-      devolucion.estado !== "CONFIRMADA" ||
-      (alcance !== "TODAS" && !alcance.some((s) => s === devolucion.sucursalId))
-    ) {
-      return err("DEVOLUCION_NO_ENCONTRADA");
-    }
-    if (devolucion.proveedorId !== pedido.proveedorId) return err("DEVOLUCION_DE_OTRO_PROVEEDOR");
-    await tx.devolucionesAProveedor.cubrirConNota(empresaId, {
-      devolucionId: id,
-      notaId: pedido.notaId,
-      registradoPor: pedido.persona,
-    });
-  }
-  return ok(null);
 }

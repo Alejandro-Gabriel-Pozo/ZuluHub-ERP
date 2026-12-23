@@ -1,0 +1,49 @@
+import { sql, type Kysely } from "kysely";
+import type { ComprasDb } from "./esquema";
+import { esUuid } from "./filas";
+import type { RepositorioDeDevoluciones } from "./repositorio-de-devoluciones";
+
+/** «Pendiente de nota»: marcada, confirmada y sin una nota VIGENTE que la cubra (si la nota se anula, vuelve a estar pendiente). */
+export const PENDIENTE_DE_NOTA = sql<boolean>`(d.nota_pendiente and d.estado = 'CONFIRMADA' and not exists (
+  select 1 from devolucion_cubierta_por_nota c
+    join comprobante_de_proveedor n on n.id = c.nota_id and n.empresa_id = c.empresa_id
+   where c.empresa_id = d.empresa_id and c.devolucion_id = d.id and n.estado = 'REGISTRADO'))`;
+
+/** La parte del repositorio de devoluciones que vive de la nota de crédito (0221). */
+export function metodosDeLaNotaPendiente(
+  db: Kysely<ComprasDb>,
+): Pick<RepositorioDeDevoluciones, "cubrirConNota" | "pendientesDeNota"> {
+  return {
+    async cubrirConNota(empresa, vinculo) {
+      await db
+        .insertInto("devolucion_cubierta_por_nota")
+        .values({
+          empresa_id: empresa,
+          devolucion_id: vinculo.devolucionId,
+          nota_id: vinculo.notaId,
+          registrado_por: vinculo.registradoPor,
+        })
+        .onConflict((oc) => oc.columns(["empresa_id", "devolucion_id", "nota_id"]).doNothing())
+        .execute();
+    },
+    async pendientesDeNota(empresa, filtro) {
+      if (!esUuid(filtro.proveedorId)) return [];
+      if (filtro.sucursales !== "TODAS" && filtro.sucursales.length === 0) return [];
+      let consulta = db
+        .selectFrom("devolucion_a_proveedor as d")
+        .select([
+          "d.id as id",
+          "d.numero as numero",
+          sql<string>`d.fecha_negocio::text`.as("fecha_negocio"),
+        ])
+        .where("d.empresa_id", "=", empresa)
+        .where("d.proveedor_id", "=", filtro.proveedorId)
+        .where(PENDIENTE_DE_NOTA);
+      if (filtro.sucursales !== "TODAS") {
+        consulta = consulta.where("d.sucursal_id", "in", [...filtro.sucursales]);
+      }
+      const filas = await consulta.orderBy("d.numero").limit(filtro.limite).execute();
+      return filas.map((f) => ({ id: f.id, numero: f.numero, fechaNegocio: f.fecha_negocio }));
+    },
+  };
+}

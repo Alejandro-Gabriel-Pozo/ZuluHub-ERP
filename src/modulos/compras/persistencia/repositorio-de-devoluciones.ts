@@ -1,3 +1,4 @@
+import { metodosDeLaNotaPendiente, PENDIENTE_DE_NOTA } from "./devoluciones-pendientes-de-nota";
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import type { ComprasDb } from "./esquema";
@@ -188,12 +189,6 @@ function aDevolucion(f: FilaDeDevolucion): DevolucionGuardada {
   };
 }
 
-/** «Pendiente de nota»: marcada, confirmada y sin una nota VIGENTE que la cubra (si la nota se anula, vuelve a estar pendiente). */
-const PENDIENTE_DE_NOTA = sql<boolean>`(d.nota_pendiente and d.estado = 'CONFIRMADA' and not exists (
-  select 1 from devolucion_cubierta_por_nota c
-    join comprobante_de_proveedor n on n.id = c.nota_id and n.empresa_id = c.empresa_id
-   where c.empresa_id = d.empresa_id and c.devolucion_id = d.id and n.estado = 'REGISTRADO'))`;
-
 export function crearRepositorioDeDevoluciones(db: Kysely<ComprasDb>): RepositorioDeDevoluciones {
   const seleccion = () =>
     db
@@ -266,37 +261,7 @@ export function crearRepositorioDeDevoluciones(db: Kysely<ComprasDb>): Repositor
         .executeTakeFirst();
       return fila?.id;
     },
-    async cubrirConNota(empresa, vinculo) {
-      await db
-        .insertInto("devolucion_cubierta_por_nota")
-        .values({
-          empresa_id: empresa,
-          devolucion_id: vinculo.devolucionId,
-          nota_id: vinculo.notaId,
-          registrado_por: vinculo.registradoPor,
-        })
-        .onConflict((oc) => oc.columns(["empresa_id", "devolucion_id", "nota_id"]).doNothing())
-        .execute();
-    },
-    async pendientesDeNota(empresa, filtro) {
-      if (!esUuid(filtro.proveedorId)) return [];
-      if (filtro.sucursales !== "TODAS" && filtro.sucursales.length === 0) return [];
-      let consulta = db
-        .selectFrom("devolucion_a_proveedor as d")
-        .select([
-          "d.id as id",
-          "d.numero as numero",
-          sql<string>`d.fecha_negocio::text`.as("fecha_negocio"),
-        ])
-        .where("d.empresa_id", "=", empresa)
-        .where("d.proveedor_id", "=", filtro.proveedorId)
-        .where(PENDIENTE_DE_NOTA);
-      if (filtro.sucursales !== "TODAS") {
-        consulta = consulta.where("d.sucursal_id", "in", [...filtro.sucursales]);
-      }
-      const filas = await consulta.orderBy("d.numero").limit(filtro.limite).execute();
-      return filas.map((f) => ({ id: f.id, numero: f.numero, fechaNegocio: f.fecha_negocio }));
-    },
+    ...metodosDeLaNotaPendiente(db),
     async insertarLineas(empresa, devolucionId, lineas) {
       if (lineas.length === 0) return;
       await db
