@@ -170,6 +170,19 @@ export function PantallaDeCompensar({
   );
 }
 
+/**
+ * Los roles que la tabla ya tiene, escritos otra vez: en el celular cada fila es un bloque (`display`) y ahí el navegador puede dejar de anunciarla como tabla.
+ * Van por esparcido porque el lint los da por redundantes (lo son solo mientras el `display` sea de tabla).
+ */
+const ROL = {
+  tabla: { role: "table" },
+  grupo: { role: "rowgroup" },
+  fila: { role: "row" },
+  columna: { role: "columnheader" },
+  encabezadoDeFila: { role: "rowheader" },
+  celda: { role: "cell" },
+} as const;
+
 function LadoDeLaCompensacion({
   titulo,
   cargos,
@@ -187,31 +200,47 @@ function LadoDeLaCompensacion({
   textos: TextosDeCompensar;
   deshabilitado: boolean;
 }>) {
+  // En el celular cada movimiento es un bloque (CSS). Los roles van escritos porque al cambiar el `display` el navegador deja de anunciar la tabla.
+  // Los rótulos visibles del celular salen del catálogo y se ocultan al lector, que ya tiene el encabezado de la columna y el nombre completo del campo.
+  const rotulo = (texto: string) => (
+    <span className={estilos["soloEnCelular"]} aria-hidden="true">
+      {texto}
+    </span>
+  );
   return (
     <section>
       <h2>{titulo}</h2>
-      <div className={estilos["contenedorDeTabla"]}>
-        <table className={estilos["tabla"]}>
-          <thead>
-            <tr>
-              <th scope="col">{textos.movimiento}</th>
-              <th scope="col" className={estilos["numerica"]}>
+      <div className={estilos["contenedorDeBloques"]}>
+        <table {...ROL.tabla} className={`${estilos["tabla"]} ${estilos["bloques"]}`}>
+          <thead {...ROL.grupo}>
+            <tr {...ROL.fila}>
+              <th {...ROL.columna} scope="col">
+                {textos.movimiento}
+              </th>
+              <th {...ROL.columna} scope="col" className={estilos["numerica"]}>
                 {textos.pendiente}
               </th>
-              <th scope="col">{textos.importe}</th>
+              <th {...ROL.columna} scope="col">
+                {textos.importe}
+              </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody {...ROL.grupo}>
             {cargos.map((c) => {
               const nombre = nombreDelRenglon(c, { ...textos, valorDelTicket });
               return (
-                <tr key={c.cargoId}>
-                  <td>{nombre}</td>
-                  <td className={estilos["numerica"]}>{formatearImporte(c.pendiente.monto)}</td>
-                  <td>
+                <tr {...ROL.fila} key={c.cargoId}>
+                  <td {...ROL.celda}>{nombre}</td>
+                  <td {...ROL.celda} className={estilos["numerica"]}>
+                    {rotulo(textos.pendiente)}
+                    {formatearImporte(c.pendiente.monto)}
+                  </td>
+                  <td {...ROL.celda}>
+                    {rotulo(textos.importe)}
                     <CampoImporte
                       dato="importe-a-compensar-de-factura"
                       etiqueta={`${textos.importe} · ${nombre}`}
+                      rotuloSoloParaLector="sin-renglon"
                       valor={escritos[c.cargoId] ?? ""}
                       alCambiar={(monto) => alCambiar(c.cargoId, monto)}
                       deshabilitado={deshabilitado}
@@ -221,13 +250,19 @@ function LadoDeLaCompensacion({
               );
             })}
           </tbody>
-          <tfoot>
-            <tr>
-              <th scope="row">{textos.total}</th>
-              <td className={estilos["numerica"]}>
+          <tfoot {...ROL.grupo}>
+            <tr {...ROL.fila}>
+              <th {...ROL.encabezadoDeFila} scope="row">
+                {textos.total}
+              </th>
+              <td {...ROL.celda} className={estilos["numerica"]}>
+                {rotulo(textos.pendiente)}
                 {formatearImporte(resultadoDeUnLado(cargos, escritos).actual)}
               </td>
-              <td className={estilos["numerica"]}>{formatearImporte(suma)}</td>
+              <td {...ROL.celda} className={estilos["numerica"]}>
+                {rotulo(textos.importe)}
+                {formatearImporte(suma)}
+              </td>
             </tr>
           </tfoot>
         </table>
