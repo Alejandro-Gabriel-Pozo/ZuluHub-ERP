@@ -3,8 +3,8 @@
   "fecha": "2026-12-22",
   "quien": "padre",
   "tipo": "COMERCIAL",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Aceptar un presupuesto vencido pide confirmar y queda registrado que estaba vencido, quién y cuándo. Reemplaza el supuesto de DEC-VEN-118.",
   "que_cambia": "Texto «Este presupuesto está vencido. ¿Aceptarlo igual?». PENDIENTE: el dueño pidió volver a controlar la disponibilidad antes de confirmar; se hace con el renglón de tarifa (P8).",
-  "donde": "Dueño 22/12/2026, vía Padre (P22): «Al aceptar uno vencido se pide confirmar y queda registrado». migraciones/0220_aceptar_presupuesto_vencido.sql; src/modulos/presupuestos/casos-de-uso/estados.ts"
+  "donde": "Dueño 22/12/2026, hoja 5, pregunta 22 (A): «Al aceptar uno vencido se pide confirmar y queda registrado». Texto aceptado por el orquestador (fila 173). migraciones/0220_aceptar_presupuesto_vencido.sql"
 }
