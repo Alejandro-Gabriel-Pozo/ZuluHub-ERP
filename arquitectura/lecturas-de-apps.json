@@ -73,6 +73,7 @@
     "apps/web/app/s/app/acciones-de-facturar-tickets.ts"
   ],
   "test/web/contraste-de-superficies.test.ts": ["apps/web/ui/tokens.css"],
+  "test/web/ficha-de-acceso.test.ts": ["apps/web/app/**", "apps/web/ui/**"],
   "test/web/ficha-de-arrepentimiento-de-consola.test.ts": [
     "apps/plataforma/app/empresas/**",
     "apps/plataforma/pantallas/*",
