@@ -6,9 +6,11 @@ import {
   FACTURA_VACIA,
   TIPOS_DE_FACTURA,
   alicuotaDeLaLinea,
+  cantidadDeLaLinea,
   conLinea,
   facturaParaCotizar,
   facturaParaElServidor,
+  lineasParaAvisar,
   sinLinea,
   type FacturaEscrita,
 } from "../../apps/web/ui/plantillas/compras/nueva/modelo-de-factura";
@@ -227,5 +229,77 @@ describe("el IVA con el que arranca la línea (la ficha del producto)", () => {
     expect(sinLinea(f, 2)).toEqual({ ...f, lineas: { 1: { precio: "9" } } });
     expect(sinLinea(f, 7)).toEqual(f);
     expect(f.lineas[2]).toEqual({ alicuota: "5" });
+  });
+});
+
+describe("una factura sin empezar", () => {
+  it("no trae nada escrito: ni datos del comprobante, ni total, ni un mes de IVA tocado", () => {
+    expect(FACTURA_VACIA).toMatchObject({
+      tipo: "",
+      puntoDeVenta: "",
+      numero: "",
+      fecha: "",
+      vencimientoDePago: "",
+      periodo: "",
+      periodoTocado: false,
+      totalSegunFactura: "",
+      cuit: "",
+      lineas: {},
+    });
+  });
+});
+
+describe("la cantidad que se precarga cuando se compra por presentación", () => {
+  // «3 cajas» de un producto que se guarda en unidades: la unidad de compra es la base, pero la cantidad son cajas.
+  const porCajas = renglon({
+    unidadBase: "UNIDAD",
+    unidadDeCompra: "UNIDAD",
+    unidadDePrecio: "UNIDAD",
+    cantidad: "3",
+    presentacionId: "caja",
+    presentaciones: [{ id: "caja", nombre: "Caja x12", cantidad: "12" }],
+  });
+
+  it("es lo que entra al stock según el servidor, sin ceros de relleno; nunca la cantidad de cajas", () => {
+    const cotizado: RenglonCotizado = {
+      productoId: "p1",
+      cantidadEnStock: "36.0000",
+      importe: "3600.00",
+      costoPorUnidadDeStock: "100.000000",
+      entraAlStock: true,
+    };
+    expect(cantidadDeLaLinea(factura(), porCajas, cotizado)).toBe("36");
+  });
+
+  it("mientras el servidor no cotizó queda vacía y la factura no está completa", () => {
+    expect(cantidadDeLaLinea(factura(), porCajas, undefined)).toBe("");
+    expect(facturaParaCotizar(factura(), [porCajas], SIN_COTIZAR)).toBeNull();
+  });
+});
+
+describe("las líneas para pedir los avisos", () => {
+  const completo = renglon();
+  const sinPrecio = renglon({ id: 2, productoId: "p2", precio: "" });
+  const sinCantidad = renglon({ id: 3, productoId: "p3", cantidad: "" });
+
+  it("salen solo las que tienen cantidad y precio, con el número de su renglón, sin exigir total ni datos del comprobante", () => {
+    const f = factura({ totalSegunFactura: "", puntoDeVenta: "", numero: "", fecha: "" });
+    expect(lineasParaAvisar(f, [sinPrecio, completo, sinCantidad], SIN_COTIZAR)).toEqual([
+      { renglon: 2, cantidadFacturada: "2000", precioNeto: "1.5", alicuota: "21" },
+    ]);
+  });
+
+  it("sin tipo de factura elegido (o con uno que no existe) no sale ninguna", () => {
+    for (const tipo of ["", "FACTURA_Z"]) {
+      expect(lineasParaAvisar(factura({ tipo }), [completo], SIN_COTIZAR)).toEqual([]);
+    }
+  });
+
+  it("con UNA línea incompleta la factura no se cotiza ni sale, aunque las demás estén completas", () => {
+    for (const incompleto of [sinPrecio, sinCantidad]) {
+      const renglones = [completo, incompleto];
+      expect(facturaParaCotizar(factura(), renglones, SIN_COTIZAR)).toBeNull();
+      expect(facturaParaElServidor(factura(), renglones, SIN_COTIZAR, false)).toBeNull();
+    }
   });
 });
