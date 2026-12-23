@@ -381,6 +381,105 @@ describe.skipIf(base === null)(
       ).toEqual([]);
     });
 
+    /** Una factura PENDIENTE de completar (como la que deja la importación), con su cliente. */
+    async function pendiente(e: Escena, parte: string): Promise<string> {
+      const [fila] = await filas<{ id: string }>(
+        `insert into comprobante_de_venta_cargado (empresa_id, punto_de_venta_externo_id, sucursal_id, clase, tipo, numero, fecha_del_comprobante, total, estado,
+            cliente_id, clave_idempotencia, huella, registrado_por)
+         values ($1, $2, $3, 'FACTURA', 'FACTURA_A', $4, '2026-12-01', 1210.00, 'PENDIENTE_DE_COMPLETAR', $5, $6, $7, $8) returning id`,
+        [e.m.empresa, e.punto, e.m.sucursal, numero++, parte, clave(), "a".repeat(64), e.m.persona],
+      );
+      return fila!.id;
+    }
+
+    it("vincular un cobro a la vez que se completa «a cuenta» (o con ese cobro): hay deuda o hay vínculo, nunca los dos", async () => {
+      const e = await armar(ENCENDIDA);
+      const caja = await crearCobrosDePrueba(
+        propia.base,
+        dueno,
+        e.m,
+        Array.from({ length: 8 }, () => "1210.00"),
+      );
+      const completar = (comprobanteId: string, cobro: object) =>
+        casos.completarComprobante(e.m.ctx(), {
+          comprobanteId,
+          versionEsperada: 1,
+          lineas: [{ conceptoId: e.concepto, alicuota: "21", importe: "1000.00" }],
+          cobro: cobro as { tipo: "A_CUENTA" },
+        });
+      const resultado = async (comprobanteId: string) => {
+        const [fila] = await filas<{ vinculos: string }>(
+          "select count(*) as vinculos from vinculo_de_cobro_de_venta_cargada where comprobante_id = $1 and vigente",
+          [comprobanteId],
+        );
+        return { cargos: await asientosDe(comprobanteId), vinculos: Number(fila?.vinculos) };
+      };
+      for (let vuelta = 0; vuelta < 4; vuelta += 1) {
+        const comprobanteId = await pendiente(e, e.cliente);
+        const vincular = () =>
+          casos.vincularCobrosAlComprobante(e.m.ctx(), {
+            comprobanteId,
+            cobros: [{ cobroId: caja.cobros[vuelta]!, importeCubierto: "1210.00" }],
+          });
+        const aCuenta = () => completar(comprobanteId, { tipo: "A_CUENTA" });
+        // Se alterna quién sale primero.
+        const [uno, otro] = vuelta % 2 === 0 ? [aCuenta, vincular] : [vincular, aCuenta];
+        await Promise.allSettled([uno(), otro()]);
+        // Si la concurrencia volteó la carga, repetirla la termina (idempotente).
+        valor(await aCuenta());
+        expect(await resultado(comprobanteId)).toEqual({ cargos: 1, vinculos: 0 });
+        expect(error(await vincular())).toBe("COMPROBANTE_EN_CUENTA_CORRIENTE");
+      }
+      // Las dos formas de completar el mismo pendiente a la vez: queda una sola, con su deuda o con su cobro.
+      for (let vuelta = 4; vuelta < 8; vuelta += 1) {
+        const comprobanteId = await pendiente(e, e.cliente);
+        const aCuenta = () => completar(comprobanteId, { tipo: "A_CUENTA" });
+        const conCobro = () =>
+          completar(comprobanteId, {
+            tipo: "COBROS",
+            cobros: [{ cobroId: caja.cobros[vuelta]!, importeCubierto: "1210.00" }],
+          });
+        const [uno, otro] = vuelta % 2 === 0 ? [aCuenta, conCobro] : [conCobro, aCuenta];
+        const salidas = await Promise.allSettled([uno(), otro()]);
+        expect(salidas.filter((r) => r.status === "fulfilled" && r.value.ok).length).toBe(1);
+        const final = await resultado(comprobanteId);
+        expect(final.cargos + final.vinculos).toBe(1);
+      }
+    });
+
+    it("otra empresa no ve, no marca, no anula ni toca el cargo ajeno", async () => {
+      const e = { ...con, cliente: await cliente(con.m, "HABILITADA") };
+      const c = valor(await casos.cargarComprobante(e.m.ctx(), factura(e))).comprobante;
+      const otra = await armar(ENCENDIDA);
+      const [marca] = await filas<{ asiento_id: string }>(
+        "select asiento_id from comprobante_cargado_a_cuenta where comprobante_id = $1",
+        [c.id],
+      );
+      const anular = await casos.anularComprobante(otra.m.ctx(), {
+        comprobanteId: c.id,
+        versionEsperada: c.version,
+        motivo: "Ajena",
+      });
+      expect(error(anular)).toBe("COMPROBANTE_NO_ENCONTRADO");
+      const vistas = await entorno.ejecutar({ contexto: otra.m.ctx() }, async (tx) => {
+        const r = await sql<{ n: string }>`select count(*) as n from comprobante_cargado_a_cuenta
+          where comprobante_id = ${c.id}`.execute(tx.db);
+        return ok(Number(r.rows[0]?.n));
+      });
+      expect(vistas).toEqual({ ok: true, valor: 0 });
+      // Ni escribiendo a mano la marca con la empresa ajena.
+      await expect(
+        entorno.ejecutar({ contexto: otra.m.ctx() }, async (tx) => {
+          await sql`insert into comprobante_cargado_a_cuenta (empresa_id, comprobante_id, importe, asiento_id, cargado_por, cargado_en)
+            values (${e.m.empresa}, ${c.id}, 1210.00, ${marca!.asiento_id}, ${otra.m.persona}, now())`.execute(
+            tx.db,
+          );
+          return ok(null);
+        }),
+      ).resolves.toMatchObject({ ok: false });
+      expect([await asientosDe(c.id), await deudaDe(e)]).toEqual([1, "1210.00"]);
+    });
+
     it("la base no deja anular sin revertir, marcar lo que no es ni cambiar la marca; la reversión frena con deudas", async () => {
       const e = { ...con, cliente: await cliente(con.m, "HABILITADA") };
       const c = valor(await casos.cargarComprobante(e.m.ctx(), factura(e))).comprobante;
