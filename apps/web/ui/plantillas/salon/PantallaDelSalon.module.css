@@ -8,7 +8,7 @@
 .filtros {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--espacio-3);
+  gap: var(--espacio-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -21,7 +21,7 @@
   justify-content: center;
   min-width: var(--objetivo-minimo);
   min-height: var(--objetivo-minimo);
-  padding: var(--espacio-2) var(--espacio-5);
+  padding: var(--espacio-2) var(--espacio-3);
   border: var(--borde-grosor-fuerte) solid var(--color-borde);
   border-radius: var(--radio-base);
   background: var(--color-fondo);

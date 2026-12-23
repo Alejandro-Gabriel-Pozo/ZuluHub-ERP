@@ -111,3 +111,19 @@ describe("franja del servicio", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 });
+
+describe.each([390, 1280])("franja del servicio: aire (%i px)", (ancho) => {
+  it("no lleva relleno arriba ni a los costados, y sus partes no se pisan", async () => {
+    await page.viewport(ancho, 900);
+    await render(franja(armar().acciones, SERVICIO));
+    const seccion = document.querySelector("section") as HTMLElement;
+    const estilo = getComputedStyle(seccion);
+    expect([estilo.paddingTop, estilo.paddingLeft, estilo.paddingRight]).toEqual([
+      "0px",
+      "0px",
+      "0px",
+    ]);
+    expect(seccion.scrollWidth).toBeLessThanOrEqual(seccion.clientWidth);
+    await page.viewport(390, 844);
+  });
+});

@@ -275,3 +275,17 @@ describe("PlanoDelSalon: las mesas primero", () => {
     expect(new Set([color("LIBRE"), color("EN_PEDIDO"), color("OCUPADA")]).size).toBe(3);
   });
 });
+
+describe.each([390, 1280])("PlanoDelSalon: botones de orientación (%i px)", (ancho) => {
+  it("son livianos (borde fino, peso normal) y conservan 48 px de alto", async () => {
+    await page.viewport(ancho, 900);
+    await render(<PlanoDelSalon vivo={vivo()} />);
+    for (const name of ["Desde abajo", "Desde la izquierda"]) {
+      const boton = page.getByRole("button", { name }).element();
+      const estilo = getComputedStyle(boton);
+      expect(estilo.borderTopWidth).toBe("1px");
+      expect(Number(estilo.fontWeight)).toBeLessThan(600);
+      expect(boton.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
+    }
+  });
+});
