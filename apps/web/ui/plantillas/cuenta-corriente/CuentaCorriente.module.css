@@ -32,9 +32,42 @@
   vertical-align: top;
 }
 
-.numerica {
+/* Con `.tabla` delante también: si no, `.tabla td` le gana y las cifras quedan a la izquierda. */
+.numerica,
+.tabla .numerica {
   text-align: right;
   white-space: nowrap;
+}
+
+/* El motivo de anulación conserva un ancho usable aunque la tabla se desplace dentro de su caja. */
+.columnaDelMotivo {
+  min-width: 14rem;
+}
+
+/* El «Resultado» tiene que entrar en el celular sin deslizar: los encabezados se parten y las celdas se aprietan. */
+.resultado thead .numerica {
+  white-space: normal;
+}
+
+@media (max-width: 30rem) {
+  .tabla.resultado {
+    font-size: var(--tipo-tamano-base);
+  }
+
+  .resultado th:first-child,
+  .resultado td:first-child {
+    padding-left: 0;
+  }
+
+  .resultado th:last-child,
+  .resultado td:last-child {
+    padding-right: 0;
+  }
+
+  .resultado th,
+  .resultado td {
+    padding-inline: var(--espacio-1);
+  }
 }
 
 .suave {
