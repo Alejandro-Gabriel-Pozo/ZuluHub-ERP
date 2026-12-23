@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useId } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { MAXIMO_DE_COBROS_POR_TICKET } from "../../../../../src/primitivas/dinero/limites-de-cobro";
 import { Aviso } from "../../componentes/Aviso";
@@ -74,6 +74,7 @@ export function PantallaDeCobranzaACuenta({
   esperaEntreVerificacionesMs,
   esperaDeLaVistaPreviaMs = ESPERA_DE_LA_VISTA_PREVIA_MS,
 }: PropsDePantallaDeCobranzaACuenta) {
+  const idDelTitulo = useId();
   const cajas = cajasParaElegir(hoja);
   const [cajaId, setCajaId] = useState(() => cajaInicial(cajas));
   const [pagos, setPagos] = useState<readonly PagoEnEdicion[]>(() => {
@@ -239,31 +240,39 @@ export function PantallaDeCobranzaACuenta({
       )}
       {vista === null || vista.imputaciones.length === 0 ? null : (
         <section>
-          <h2>{textos.reparto}</h2>
-          <table className={estilos["tabla"]}>
-            <thead>
-              <tr>
-                <th scope="col">{textos.movimiento}</th>
-                <th scope="col">{textos.venciaEl}</th>
-                <th scope="col" className={estilos["numerica"]}>
-                  {textos.pendiente}
-                </th>
-                <th scope="col" className={estilos["numerica"]}>
-                  {textos.seImputa}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {filasDelReparto(hoja, vista, textos).map((f) => (
-                <tr key={f.cargoId}>
-                  <td>{f.movimiento}</td>
-                  <td>{f.venceEl}</td>
-                  <td className={estilos["numerica"]}>{f.pendiente}</td>
-                  <td className={estilos["numerica"]}>{f.seImputa}</td>
+          <h2 id={idDelTitulo}>{textos.reparto}</h2>
+          {/* La tabla se desliza sola (no la página): la zona recibe el foco para moverla con el teclado y se nombra con su título. */}
+          <div
+            className={estilos["contenedorDeTabla"]}
+            role="region"
+            aria-labelledby={idDelTitulo}
+            tabIndex={0}
+          >
+            <table className={estilos["tabla"]}>
+              <thead>
+                <tr>
+                  <th scope="col">{textos.movimiento}</th>
+                  <th scope="col">{textos.venciaEl}</th>
+                  <th scope="col" className={estilos["numerica"]}>
+                    {textos.pendiente}
+                  </th>
+                  <th scope="col" className={estilos["numerica"]}>
+                    {textos.seImputa}
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {filasDelReparto(hoja, vista, textos).map((f) => (
+                  <tr key={f.cargoId}>
+                    <td>{f.movimiento}</td>
+                    <td>{f.venceEl}</td>
+                    <td className={estilos["numerica"]}>{f.pendiente}</td>
+                    <td className={estilos["numerica"]}>{f.seImputa}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
       {vista === null ? null : (

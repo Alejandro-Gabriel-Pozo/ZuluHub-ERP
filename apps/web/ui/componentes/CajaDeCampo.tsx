@@ -8,8 +8,9 @@ export type PropsDeCajaDeCampo = Readonly<{
   /**
    * La etiqueta no se ve pero sigue nombrando al campo para el lector de pantalla, y deja su renglón (para alinear con los campos vecinos que sí la muestran). Solo para filas repetidas
    * cuyo rótulo ya se ve en la primera (maqueta de Opciones); en cualquier otro campo la etiqueta se ve siempre.
+   * Con `"sin-renglon"` tampoco ocupa lugar: para el campo de una celda cuyo rótulo es el encabezado de la columna («Compensar»).
    */
-  rotuloSoloParaLector?: boolean | undefined;
+  rotuloSoloParaLector?: boolean | "sin-renglon" | undefined;
   /** Si el dato es obligatorio, el texto que lo dice («obligatorio»): se marca con texto, no solo con `*`. */
   obligatorio?: string | undefined;
   ayuda?: string | undefined;
@@ -46,8 +47,11 @@ export function CajaDeCampo({
   const descripcion = [hayAyuda ? idAyuda : "", hayError ? idError : ""].filter(Boolean).join(" ");
   return (
     <div className={estilos["caja"]}>
-      <label htmlFor={id} className={estilos["etiqueta"]}>
-        {rotuloSoloParaLector ? (
+      <label
+        htmlFor={id}
+        className={estilos[rotuloSoloParaLector === "sin-renglon" ? "soloLector" : "etiqueta"]}
+      >
+        {rotuloSoloParaLector === true ? (
           <>
             <span className={estilos["soloLector"]}>{etiqueta}</span>
             <span aria-hidden="true">{"\u00a0"}</span>

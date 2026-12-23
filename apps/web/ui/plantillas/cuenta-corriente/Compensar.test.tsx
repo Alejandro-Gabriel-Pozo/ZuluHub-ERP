@@ -137,9 +137,7 @@ describe("PantallaDeCompensar", () => {
         aPagar: HOJA.aPagar.map((c) => ({ ...c, pendiente: grande })),
       },
     });
-    const cifras = [...document.querySelectorAll("table td")].filter((td) =>
-      td.textContent.startsWith("$"),
-    );
+    const cifras = [...document.querySelectorAll('table td[class*="numerica"]')];
     expect(cifras.length).toBeGreaterThan(8);
     expect(new Set(cifras.map((td) => getComputedStyle(td).textAlign))).toEqual(new Set(["right"]));
     const saldo = [...document.querySelectorAll("tbody th")].find(
@@ -150,6 +148,40 @@ describe("PantallaDeCompensar", () => {
     expect(caja?.scrollWidth).toBeLessThanOrEqual(caja?.clientWidth ?? 0);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
     await page.viewport(1280, 800);
+  });
+
+  it("en el celular cada movimiento es un bloque: campo a todo el ancho, «Pendiente» a la vista y la tabla sigue siendo tabla", async () => {
+    await page.viewport(358, 844);
+    await pantalla();
+    const campo = importeDe("A 0003-00000430").element() as HTMLInputElement;
+    const fila = campo.closest("tr") as HTMLElement;
+    const tabla = campo.closest("table") as HTMLElement;
+    const caja = tabla.parentElement as HTMLElement;
+    expect(caja.scrollWidth).toBeLessThanOrEqual(caja.clientWidth);
+    const celdaDelCampo = campo.closest("td") as HTMLElement;
+    expect(celdaDelCampo.getBoundingClientRect().width).toBeCloseTo(
+      fila.getBoundingClientRect().width,
+      0,
+    );
+    const visibles = () =>
+      [...fila.querySelectorAll('span[aria-hidden="true"]')]
+        .filter((e) => e.getClientRects().length > 0 && e.textContent.trim().length > 1)
+        .map((e) => e.textContent);
+    expect(visibles()).toEqual(["Pendiente", "Importe a compensar"]);
+    expect(tabla.getAttribute("role")).toBe("table");
+    await expect
+      .element(page.getByRole("columnheader", { name: "Movimiento" }).first())
+      .toBeInTheDocument();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+
+    // En computadora: la tabla de siempre, sin rótulo en el campo (lo dice la columna) y con el nombre completo para el lector.
+    await page.viewport(1280, 800);
+    expect(visibles()).toEqual([]);
+    expect(getComputedStyle(fila).display).toBe("table-row");
+    const etiqueta = campo.labels?.[0] as HTMLElement;
+    expect(etiqueta.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+    await expect.element(importeDe("A 0003-00000430")).toBeVisible();
+    await page.viewport(414, 896);
   });
 
   it("con los lados desiguales avisa y «Compensar» no sale; con los dos iguales se enciende", async () => {
