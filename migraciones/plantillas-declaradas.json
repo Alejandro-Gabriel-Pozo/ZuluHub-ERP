@@ -234,6 +234,7 @@
     "tarifas.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "tickets.cobrar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "tickets.corregir": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "tipos_de_empresa.editar": ["ADMINISTRADOR", "GERENTE"],
     "tipos_de_habitacion.crear": ["ADMINISTRADOR", "GERENTE"],
     "tipos_de_habitacion.desactivar": ["ADMINISTRADOR", "GERENTE"],
     "tipos_de_habitacion.editar": ["ADMINISTRADOR", "GERENTE"],
