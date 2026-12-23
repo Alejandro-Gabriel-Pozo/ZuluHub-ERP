@@ -137,9 +137,9 @@ describe("anular un ticket cobrado: la hoja de la ficha", () => {
       .toBeVisible();
     await expect.element(hoja().getByText("Se devuelve en caja:")).toBeVisible();
     await expect.element(hoja().getByText("Caja principal")).toBeVisible();
-    await expect.element(hoja().getByText("Efectivo")).toBeVisible();
+    await expect.element(hoja().getByText("Efectivo").first()).toBeVisible();
     await expect.element(hoja().getByText("$ 6.000,00")).toBeVisible();
-    await expect.element(hoja().getByText("Tarjeta de débito")).toBeVisible();
+    await expect.element(hoja().getByText("Tarjeta de débito").first()).toBeVisible();
     await expect.element(hoja().getByText("$ 4.000,00")).toBeVisible();
     await expect.element(hoja().getByText("$ 10.000,00")).toBeVisible();
     expect(hoja().getByText("Devuelto en parte antes").elements()).toHaveLength(0);
@@ -280,5 +280,50 @@ describe("anular un ticket cobrado: la hoja de la ficha", () => {
     await userEvent.click(boton("Anular"));
     await expect.element(hoja().getByRole("heading", { name: "Anular" })).toBeVisible();
     expect(hoja().getByText("Se devuelve en caja:").elements()).toHaveLength(0);
+  });
+
+  it("eligiendo el medio (DEC-VEN-120): propone el del cobro, avisa lo del posnet mientras haya tarjeta y manda solo de qué par a cuál", async () => {
+    const MEDIO_TRANSFERENCIA = "0b0b0b0b-1111-4222-8333-4444444444e3";
+    const { anular, elemento } = armar({
+      ...HOJA,
+      medios: (
+        [
+          [MEDIO_EFECTIVO, "EFECTIVO"],
+          [MEDIO_TARJETA, "TARJETA_DEBITO"],
+          [MEDIO_TRANSFERENCIA, "TRANSFERENCIA"],
+        ] as const
+      ).map(([medioDePagoId, medioTipo]) => ({
+        medioDePagoId,
+        medioTipo,
+        medioNombre: null,
+        cuentas: [],
+      })),
+    });
+    await render(elemento);
+    await userEvent.click(boton("Anular"));
+    const aviso = () =>
+      hoja().getByText("Solo lo registra: el reverso se hace en el posnet").elements();
+    const medios = () => hoja().getByRole("combobox", { name: "Medio" });
+    await expect.element(medios().nth(1)).toHaveValue(MEDIO_TARJETA);
+    expect(aviso()).toHaveLength(1);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await userEvent.selectOptions(medios().nth(1), MEDIO_TRANSFERENCIA);
+    await vi.waitFor(() => {
+      expect(aviso()).toHaveLength(0);
+    });
+    await userEvent.fill(hoja().getByRole("textbox", { name: "Motivo" }), "Se cobró de más");
+    await userEvent.click(delCuadro("Anular y devolver el dinero"));
+    await vi.waitFor(() => {
+      expect(anular).toHaveBeenCalledTimes(1);
+    });
+    expect(anular.mock.calls[0]?.[0]).toMatchObject({
+      cajaId: CAJA,
+      cambiosDeMedio: [
+        {
+          de: { medioDePagoId: MEDIO_TARJETA, cuentaDeCobroId: null },
+          a: { medioDePagoId: MEDIO_TRANSFERENCIA, cuentaDeCobroId: null },
+        },
+      ],
+    });
   });
 });

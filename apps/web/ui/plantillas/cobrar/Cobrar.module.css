@@ -54,6 +54,13 @@
   gap: var(--espacio-3);
 }
 
+.medioDeLaLinea {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
 .vista {
   display: flex;
   flex-direction: column;

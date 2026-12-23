@@ -39,6 +39,8 @@ export type EntradaDeAnularTicket = Readonly<{
    * servidor calcula el resto por medio contra la base); con un ticket que no está cobrado es `DEVOLUCION_NO_CORRESPONDE`.
    */
   cajaId?: string | undefined;
+  /** DEC-VEN-120: devolver por otro medio (solo de qué par a cuál; los importes los calcula el servidor). Solo con un ticket COBRADO. */
+  cambiosDeMedio?: Parameters<typeof cajaParaVentas.devolverElRestoEnTx>[2]["cambios"];
 }>;
 
 /** Lo que se devolvió al anular un ticket cobrado (lo calculó el servidor): `devolucionId: null` si no quedaba nada por devolver (ya se había devuelto todo por «Devolver»). */
@@ -91,8 +93,8 @@ function devolucionGuardada(
  * `TICKET_ANULADO`. La fila del ticket se toma `FOR UPDATE` (se turna con facturar) y se le pregunta a fiscal (`consultarComprobanteDelTicket`, la misma pregunta que emitir): con
  * comprobante vigente, también «Confirmando», es `TICKET_CON_COMPROBANTE_VIGENTE` (se acredita con nota de crédito y después se anula).
  * Un ticket COBRADO devuelve el dinero EN LA MISMA operación (VFCP-9): exige además `devoluciones.registrar` y la caja abierta de la sucursal del ticket (`cajaId`; es lo único que
- * manda la pantalla), y caja calcula contra la base lo que queda por devolver por cada medio con que se cobró (`cajaParaVentas.devolverElRestoEnTx`: nada de importes ni medios del
- * pedido). Un ticket que no está cobrado no lleva ni acepta caja (`DEVOLUCION_NO_CORRESPONDE`) y se anula como siempre. La huella suma la caja solo si viene: las claves usadas antes
+ * manda la pantalla), y caja calcula contra la base lo que queda por devolver por cada medio con que se cobró (`cajaParaVentas.devolverElRestoEnTx`: nada de importes del pedido;
+ * el pedido puede cambiar el medio de una línea, `cambiosDeMedio`, DEC-VEN-120). Un ticket que no está cobrado no lleva ni acepta caja (`DEVOLUCION_NO_CORRESPONDE`) y se anula como siempre. La huella suma la caja solo si viene: las claves usadas antes
  * siguen dando la misma. Con stock cableado, devuelve en la MISMA transacción la salida de stock del ejemplar original (`revertirSalidaEnTx`: una sola vez, sin exigir el módulo
  * activo; sin salida previa no hace nada); un error de caja, de stock o de lo que sigue revierte la anulación entera. Audita `TICKET_ANULADO` (con la devolución, si la hubo).
  */
@@ -138,6 +140,7 @@ async function anular(
     ejemplarNuevoId: entrada.ejemplarNuevoId,
     motivo: motivo.valor,
     cajaId: entrada.cajaId,
+    cambiosDeMedio: entrada.cambiosDeMedio,
   });
   const previa = await tx.tickets.correccionPorClave(empresaId, entrada.claveIdempotencia);
   if (previa !== null) {
@@ -190,7 +193,7 @@ async function anular(
     });
   }
 
-  // Anular un ticket COBRADO devuelve el dinero en esta misma operación (VFCP-9): el servidor calcula el resto por medio contra la base (nada del pedido, salvo la caja) y, si algo
+  // Anular un ticket COBRADO devuelve el dinero en esta misma operación (VFCP-9): el servidor calcula el resto por medio contra la base (del pedido solo la caja y los cambios de medio) y, si algo
   // falla, el error devuelto revierte todo. La caja solo se pide, y solo se acepta, con un ticket cobrado.
   let devolucion: DevolucionDeLaAnulacion | null = null;
   if (ticket.estado === "COBRADO") {
@@ -206,10 +209,11 @@ async function anular(
       cobranzaId: cobranza.id,
       sucursalDelTicket: ticket.sucursalId,
       motivo: motivo.valor,
+      cambios: entrada.cambiosDeMedio,
     });
     if (!devuelta.ok) return devuelta;
     devolucion = devuelta.valor;
-  } else if (entrada.cajaId !== undefined) {
+  } else if (entrada.cajaId !== undefined || (entrada.cambiosDeMedio?.length ?? 0) > 0) {
     return err("DEVOLUCION_NO_CORRESPONDE");
   }
 
@@ -298,6 +302,11 @@ async function anular(
         : {
             devolucionId: devolucion.devolucionId,
             importeDevuelto: devolucion.total,
+            // DEC-VEN-120: de qué medio a cuál se pidió (vacío: cada resto por el medio del cobro).
+            cambiosDeMedio: (entrada.cambiosDeMedio ?? []).map((c) => ({
+              de: { ...c.de },
+              a: { ...c.a },
+            })),
             medios: devolucion.lineas.map((l) => ({
               medioDePagoId: l.medioDePagoId,
               importe: l.importe,
