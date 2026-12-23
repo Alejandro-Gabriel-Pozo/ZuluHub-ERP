@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-081",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: quien puede ver una tarifa ve el nombre de los productos que ella cobra, aunque no tenga permiso de ver productos. Nunca el catálogo entero; agregar un concepto sigue pidiéndolo.",
+  "que_cambia": "Sin esto, una empresa sin Catálogo o un rol sin ver productos no puede abrir la ficha de la tarifa.",
+  "donde": "src/modulos/tarifas/consultas/consultas.ts; aprobado por el orquestador 23/12/2026 (lo lleva al dueño)."
+}

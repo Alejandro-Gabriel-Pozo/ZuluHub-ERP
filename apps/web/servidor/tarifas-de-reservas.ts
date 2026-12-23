@@ -4,8 +4,10 @@ import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import {
   agregarElConcepto,
+  agregarLaTemporada,
   cambiarElEstadoDeLaTarifa as cambiarElEstadoDeLaTarifaWeb,
   crearLaTarifa,
+  darDeBajaLaTemporada,
   editarLaTarifa,
   quitarElConcepto,
   verLasTarifas,
@@ -148,6 +150,37 @@ export function sacarElConcepto(
       tarifaId,
       versionEsperada,
       conceptoId,
+    }),
+  );
+}
+
+export function darDeAltaLaTemporada(
+  claveDeCreacion: string,
+  tarifaId: string,
+  versionEsperada: number,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    agregarLaTemporada(dependenciasDeTarifas, contexto, sucursalId, {
+      claveDeCreacion,
+      tarifaId,
+      versionEsperada,
+      desde: textoDe(datos, "desde"),
+      hasta: textoDe(datos, "hasta"),
+    }),
+  );
+}
+
+export function bajarLaTemporada(
+  tarifaId: string,
+  versionEsperada: number,
+  temporadaId: string,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    darDeBajaLaTemporada(dependenciasDeTarifas, contexto, sucursalId, {
+      tarifaId,
+      versionEsperada,
+      temporadaId,
     }),
   );
 }

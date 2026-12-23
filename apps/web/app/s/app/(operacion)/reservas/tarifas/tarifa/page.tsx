@@ -11,6 +11,8 @@ import { PantallaDeLaTarifa } from "../../../../../../../ui/plantillas/reservas/
 import { RUTA_DE_TARIFAS } from "../../../../../../../ui/plantillas/reservas/rutas-de-reservas";
 import {
   agregarConceptoAccion,
+  agregarTemporadaAccion,
+  darDeBajaTemporadaAccion,
   editarTarifaAccion,
   pausarTarifaAccion,
   quitarConceptoAccion,
@@ -44,6 +46,10 @@ export default async function PaginaDeLaTarifa({
           editar: editarTarifaAccion.bind(null, tarifa.id, tarifa.version),
           agregarConcepto: (clave) =>
             agregarConceptoAccion.bind(null, clave, tarifa.id, tarifa.version),
+          agregarTemporada: (clave) =>
+            agregarTemporadaAccion.bind(null, clave, tarifa.id, tarifa.version),
+          darDeBajaTemporada: (temporadaId) =>
+            darDeBajaTemporadaAccion.bind(null, tarifa.id, tarifa.version, temporadaId),
           quitarConcepto: (conceptoId) =>
             quitarConceptoAccion.bind(null, tarifa.id, tarifa.version, conceptoId),
           cambiarEstado: (reactivar) =>
