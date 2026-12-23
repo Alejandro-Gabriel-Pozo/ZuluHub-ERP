@@ -26,8 +26,13 @@ import {
   type RenglonCotizado,
   type RenglonEscrito,
 } from "../nueva/modelo-de-nueva-compra";
-import { anuncioDeResultados, type TextosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
+import {
+  anuncioDeBusqueda,
+  anuncioDeResultados,
+  type TextosDeNuevaCompra,
+} from "../nueva/textos-de-nueva-compra";
 import { useEnvioDeLaCompra } from "../nueva/useEnvioDeLaCompra.cliente";
+import { useBusquedaEnLista } from "../nueva/useBusquedaEnLista";
 import { useLecturaDemorada } from "../nueva/useLecturaDemorada";
 import { esPedidoDelMotivo } from "../modelo-del-motivo-de-la-diferencia";
 import { rutaDeLaFactura } from "../rutas-de-compras";
@@ -92,11 +97,7 @@ export function PantallaDeCargarFactura({
     buscarProveedores,
     esperaDeLaLecturaMs,
   );
-  const productos = useLecturaDemorada(
-    consultaDeProducto.trim() !== "" ? consultaDeProducto : null,
-    buscarProductos,
-    esperaDeLaLecturaMs,
-  );
+  const productos = useBusquedaEnLista(consultaDeProducto, buscarProductos, esperaDeLaLecturaMs);
   const cuentas = useLecturaDemorada(
     facturaParaCotizar(factura, renglones, SIN_COTIZADOS),
     cotizarFactura,
@@ -180,7 +181,13 @@ export function PantallaDeCargarFactura({
           editado();
         }}
         opciones={opcionesDeProducto}
-        anuncio={anuncioDeResultados(opcionesDeProducto.length, textos.sinResultados)}
+        anuncio={anuncioDeBusqueda(
+          productos,
+          consultaDeProducto,
+          opcionesDeProducto.length,
+          textos,
+        )}
+        alAbrirSinTexto={productos.alAbrirSinTexto}
         deshabilitado={!editable}
       />
 
@@ -218,8 +225,8 @@ export function PantallaDeCargarFactura({
       {estado.tipo === "rechazado" && !pideElMotivo ? (
         <ErrorDelDetalle error={estado.rechazo} />
       ) : null}
-      {estado.tipo !== "rechazado" && cuentas.error !== null ? (
-        <ErrorDelDetalle error={cuentas.error} />
+      {estado.tipo !== "rechazado" && (cuentas.error ?? productos.error) !== null ? (
+        <ErrorDelDetalle error={(cuentas.error ?? productos.error)!} />
       ) : null}
       {incierto ? (
         <Aviso

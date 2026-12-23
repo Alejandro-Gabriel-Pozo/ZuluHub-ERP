@@ -3,8 +3,8 @@
   "fecha": "2026-11-11",
   "quien": "padre",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "Abrir y cerrar una orden de producción: los tres roles; cancelar y anular: gerente y administrador; lotes y calidad: gerente y administrador, ver lotes los tres.",
-  "que_cambia": "Quién puede deshacer stock y costo de una producción. Todavía no está cargado en la matriz de roles: va con T8 y T9.",
-  "donde": "Pedernal-docs e6-recetas-produccion-especificacion.md P-2 (E6)"
+  "estado": "CORREGIDA",
+  "decision": "Producción: abrir una orden, los tres roles; cerrar, cancelar y anular, gerente y administrador. Lotes: verlos, los tres; calidad y cambios, gerente y administrador.",
+  "que_cambia": "Corrige que cerrar una orden no es de los tres roles: es de gerente y administrador (DEC-0430 y el código).",
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 17: «A. La DEC-0101 queda corregida en ese punto.» Cerrar: ver DEC-0430. Pedernal-docs e6-recetas-produccion-especificacion.md P-2 (E6)"
 }

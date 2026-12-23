@@ -835,3 +835,32 @@ describe("«Reemplazar» en el detalle de la factura", () => {
       .toHaveAttribute("href", `/compras/facturas/${ID}/reemplazar`);
   });
 });
+
+describe("Cargar factura: el buscador de producto con el campo vacío", () => {
+  it("se abre al tocarlo y avisa que hay más", async () => {
+    const HAY = {
+      productoId: "3e3e3e3e-1111-4222-8333-444444444444",
+      nombre: "Azúcar",
+      unidadBase: "GRAMO",
+      clase: "MATERIA_PRIMA",
+      presentaciones: [],
+    };
+    await render(
+      <PantallaDeCargarFactura
+        hoy="2026-10-11"
+        textos={textosDeNuevaCompra()}
+        textoDelBoton="Cargar factura"
+        buscarProductos={() =>
+          Promise.resolve({ ok: true, dato: { productos: [HAY], hayMas: true } })
+        }
+        buscarProveedores={() => Promise.resolve({ ok: true, dato: [] })}
+        cotizarFactura={() => Promise.resolve({ ok: false, error: GENERICO })}
+        registrar={() => Promise.resolve({ ok: false, error: GENERICO })}
+        esperaDeLaLecturaMs={10}
+      />,
+    );
+    await userEvent.click(page.getByRole("combobox", { name: "Agregar producto" }));
+    await expect.element(page.getByRole("option", { name: /Azúcar/ })).toBeVisible();
+    await expect.element(page.getByText("Escribí para ver más")).toBeVisible();
+  });
+});

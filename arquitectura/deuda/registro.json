@@ -344,11 +344,7 @@
   },
   {
     "id": "campos-sin-dato--web",
-    "archivos": [
-      "apps/web/ui/componentes/CampoDeCodigo.test.tsx",
-      "apps/web/ui/plantillas/configuracion-fiscal/FormularioDePuntoDeVenta.cliente.tsx",
-      "apps/web/ui/plantillas/configuracion-fiscal/PasoGenerarPedido.cliente.tsx"
-    ],
+    "archivos": ["apps/web/ui/componentes/CampoDeCodigo.test.tsx"],
     "descripcion": "Campos de entrada de la web con dato=\"pendiente\" (pantallas y tests): todavía no pasan por el registro de datos (src/capacidades/datos/registro.ts). Se saldan por módulo ligando cada campo a su dato; la cuenta por archivo solo baja.",
     "tipo": "backlog",
     "responsable": "agente (a pedido del dueño)",
@@ -365,7 +361,6 @@
     "archivos": [
       "apps/web/ui/patrones/ProveedorDeSesion.test.tsx",
       "apps/web/ui/patrones/borrador-de-pagina.test.tsx",
-      "apps/web/ui/plantillas/facturacion/PantallaDeImprimirComprobante.cliente.tsx",
       "apps/web/ui/plantillas/vidriera/BuscarEnVidriera.tsx",
       "apps/web/ui/pruebas/ayudas.test.tsx"
     ],
@@ -382,12 +377,7 @@
   },
   {
     "id": "campos-sin-dato--web-textarea",
-    "archivos": [
-      "apps/web/ui/patrones/borrador-de-pagina.test.tsx",
-      "apps/web/ui/plantillas/configuracion-fiscal/PasoCargarCertificado.cliente.tsx",
-      "apps/web/ui/plantillas/configuracion-fiscal/PasoDelPedido.cliente.tsx",
-      "apps/web/ui/plantillas/facturacion/PantallaDeAnularComprobante.cliente.tsx"
-    ],
+    "archivos": ["apps/web/ui/patrones/borrador-de-pagina.test.tsx"],
     "descripcion": "Controles crudos <textarea> de la web fuera de un componente de campo (pantallas y tests): todavía no pasan por el registro de datos. Se saldan por módulo; la cuenta por archivo solo baja.",
     "tipo": "backlog",
     "responsable": "agente (a pedido del dueño)",
@@ -445,7 +435,6 @@
   {
     "id": "validacion-de-datos--prohibidos-y-duplicados",
     "archivos": [
-      "apps/plataforma/logica/entrada-de-submarca.ts",
       "apps/web/ui/plantillas/facturacion/impresion/ayudas-de-impresion.tsx",
       "migraciones/0005_administracion.sql",
       "migraciones/0006_fiscal.sql",
@@ -453,17 +442,13 @@
       "migraciones/0009_facturacion.sql",
       "migraciones/0019_contacto_de_la_sucursal.sql",
       "migraciones/0022_nombre_de_la_sucursal_en_el_comprobante.sql",
-      "src/capacidades/activos/direccion-externa.ts",
-      "src/capacidades/experiencia/vidriera/descripcion.ts",
       "src/capacidades/planes/version-de-plan.ts",
       "src/capacidades/vocabulario/texto-visible.ts",
-      "src/composicion/entradas-de-facturacion.ts",
       "src/modulos/empresas/dominio/sucursal.ts",
       "src/modulos/fiscal/casos-de-uso/resincronizar-y-ambiente.ts",
       "src/modulos/fiscal/dominio/certificado-pedido.ts",
       "src/modulos/fiscal/dominio/datos-fiscales.ts",
       "src/plataforma/captacion/dominio/formulario.ts",
-      "src/plataforma/dominio/soporte/consulta.ts",
       "src/primitivas/contacto/una-linea.ts",
       "src/primitivas/contacto/web.ts",
       "src/primitivas/domicilio/domicilio.ts"

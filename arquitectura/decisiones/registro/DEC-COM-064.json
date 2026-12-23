@@ -3,8 +3,8 @@
   "fecha": "2026-12-06",
   "quien": "padre",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "La clase del documento va en el sentido de la diferencia: facturado de más, nota de crédito o devolución; facturado de menos, nota de débito o factura complementaria. Sin importe, cualquiera.",
   "que_cambia": "Qué documento puede cubrir cada diferencia. Revertir: sacar la regla de sentido del disparador de vínculos (0146).",
-  "donde": "Supuesto marcado por Padre (06/12/2026) para confirmar con el dueño; migraciones/0146_compras_diferencias_esperando_documento.sql"
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 4: «A. La tolerancia la confirma el contador.» Supuesto marcado por Padre (06/12/2026) para confirmar con el dueño; migraciones/0146_compras_diferencias_esperando_documento.sql"
 }

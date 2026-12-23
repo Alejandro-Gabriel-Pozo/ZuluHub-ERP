@@ -79,4 +79,34 @@ describe("almacén falso", () => {
     a.fallarLasProximas(1);
     expect((await a.leer({ clave: "x", maximoEnBytes: 100 })).tipo).toBe("FALLO");
   });
+
+  it("guardar no pisa: dos a la vez con distinto contenido dejan uno; repetir el mismo no cambia nada", async () => {
+    const a = crearAlmacenFalso();
+    const g = (clave: string, t: string) =>
+      a.guardar({ clave, bytes: bytes(t), tipoDeContenido: "application/pdf" });
+    const [uno, dos] = await Promise.all([g("archivos/e1/p", "uno"), g("archivos/e1/p", "dos")]);
+    expect([uno.tipo, dos.tipo].sort()).toEqual(["GUARDADO", "OTRO_CONTENIDO"]);
+    const quedo = uno.tipo === "GUARDADO" ? "uno" : "dos";
+    expect(await g("archivos/e1/p", quedo)).toEqual({ tipo: "GUARDADO", yaEstaba: true });
+    expect(a.contenido("archivos/e1/p")).toEqual(bytes(quedo));
+    // La clave lleva la empresa: la misma subida de otra empresa es otro objeto.
+    expect(await g("archivos/e2/p", "otro")).toEqual({ tipo: "GUARDADO", yaEstaba: false });
+    expect(a.contenido("archivos/e1/p")).toEqual(bytes(quedo));
+  });
+
+  it("guardar conserva una copia, rechaza lo no admitido y falla con la red caída sin escribir", async () => {
+    const a = crearAlmacenFalso();
+    const dado = bytes("hola");
+    await a.guardar({ clave: "k", bytes: dado, tipoDeContenido: "image/png" });
+    dado[0] = 0;
+    expect(a.contenido("k")).toEqual(bytes("hola"));
+    expect(
+      (await a.guardar({ clave: "j", bytes: bytes("x"), tipoDeContenido: "text/html" })).tipo,
+    ).toBe("FALLO");
+    a.fallarLasProximas(1);
+    expect(
+      (await a.guardar({ clave: "j", bytes: bytes("x"), tipoDeContenido: "image/png" })).tipo,
+    ).toBe("FALLO");
+    expect(a.claves()).toEqual(["k"]);
+  });
 });

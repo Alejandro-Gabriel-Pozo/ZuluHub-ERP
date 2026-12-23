@@ -3,8 +3,8 @@
   "fecha": "2026-12-14",
   "quien": "sesión",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Lo que el cliente paga de más queda en un asiento aparte de saldo a favor, sin vencimiento; lo imputado a sus deudas es la cobranza.",
   "que_cambia": "Dos asientos por cobranza (orden 1 y 2), como el pago a cuenta de Compras. Revertir: dejar el excedente sin imputar en la misma cobranza.",
-  "donde": "Plan v3 de Reservas, tramo T1b (repositorio de documentos, rama plan-pantallas/reservas-v3-dinero); brief PR-CCB-1; OK de Padre al plan fino del 14/12/2026 (D1 = A); src/modulos/cuenta_corriente/dominio/cobranza-a-cuenta.ts"
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 12: «A.» Plan v3 de Reservas, tramo T1b (repositorio de documentos, rama plan-pantallas/reservas-v3-dinero); brief PR-CCB-1; OK de Padre al plan fino del 14/12/2026 (D1 = A); src/modulos/cuenta_corriente/dominio/cobranza-a-cuenta.ts"
 }

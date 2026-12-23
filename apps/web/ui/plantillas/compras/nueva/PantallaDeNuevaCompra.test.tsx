@@ -79,9 +79,12 @@ function servidorFalso(
     buscarProveedores: (texto) =>
       Promise.resolve({
         ok: true,
-        dato: texto.toLowerCase().includes("frigo")
-          ? [{ id: ID_PROVEEDOR, nombre: "Frigorífico Norte", tieneCuit: true }]
-          : [],
+        dato: {
+          proveedores: texto.toLowerCase().includes("frigo")
+            ? [{ id: ID_PROVEEDOR, nombre: "Frigorífico Norte", tieneCuit: true }]
+            : [],
+          hayMas: false,
+        },
       }),
     cotizar: (renglones) => {
       cotizaciones.push(renglones);
@@ -481,9 +484,12 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
         buscarProveedores: (texto) =>
           Promise.resolve({
             ok: true,
-            dato: texto.toLowerCase().includes("frigo")
-              ? [{ id: ID_PROVEEDOR, nombre: "Frigorífico Norte", tieneCuit }]
-              : [],
+            dato: {
+              proveedores: texto.toLowerCase().includes("frigo")
+                ? [{ id: ID_PROVEEDOR, nombre: "Frigorífico Norte", tieneCuit }]
+                : [],
+              hayMas: false,
+            },
           }),
         cotizarFactura: (factura) => {
           cotizadas.push(factura as Record<string, unknown>);
@@ -861,6 +867,123 @@ describe("Nueva compra: presentaciones (T0b)", () => {
     await agregarElBife();
     const como = page.getByRole("combobox", { name: /Cómo se compra/ }).element();
     expect(como.querySelector('option[value^="presentacion:"]')).toBeNull();
+  });
+});
+
+describe("Nueva compra: los buscadores con el campo vacío", () => {
+  const productos = () => page.getByRole("combobox", { name: "Agregar producto" });
+  const proveedores = () => page.getByRole("combobox", { name: "Proveedor" });
+  const conBusqueda = (
+    buscarProductos: PropsDePantallaDeNuevaCompra["buscarProductos"],
+    extra: Partial<PropsDePantallaDeNuevaCompra> = {},
+  ) => pantalla(servidorFalso(), { buscarProductos, ...extra });
+  const conBife =
+    (hayMas = false): PropsDePantallaDeNuevaCompra["buscarProductos"] =>
+    () =>
+      Promise.resolve({ ok: true, dato: { productos: [BIFE], hayMas } });
+
+  it("tocar el campo de producto vacío abre la lista con los primeros, sin decir cuántos; al salir se cierra", async () => {
+    const pedidos: string[] = [];
+    await render(
+      conBusqueda((texto) => {
+        pedidos.push(texto);
+        return conBife()(texto);
+      }),
+    );
+    expect(pedidos).toEqual([]);
+    await userEvent.click(productos());
+    await expect.element(page.getByRole("option", { name: /Bife de chorizo/ })).toBeVisible();
+    expect(pedidos).toEqual([""]);
+    expect(page.getByText("1 resultado", { exact: true }).elements()).toHaveLength(0);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await userEvent.tab();
+    await expect.element(productos()).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("tocar una opción de la lista abierta vacía la agrega; tocar otra vez el campo la vuelve a abrir", async () => {
+    const LOMO = { ...BIFE, productoId: "1c1c1c1c-1111-4222-8333-444444444444", nombre: "Lomo" };
+    await render(
+      conBusqueda(() =>
+        Promise.resolve({ ok: true, dato: { productos: [BIFE, LOMO], hayMas: false } }),
+      ),
+    );
+    await userEvent.click(productos());
+    await userEvent.click(page.getByRole("option", { name: /Bife de chorizo/ }));
+    await expect.element(page.getByLabelText("Cantidad")).toBeVisible();
+    await userEvent.click(productos());
+    await expect.element(page.getByRole("option", { name: /Lomo/ })).toBeVisible();
+    expect(page.getByRole("option", { name: /Bife de chorizo/ }).elements()).toHaveLength(0);
+  });
+
+  it("si hay más que los que vinieron dice «Escribí para ver más», vacío y escribiendo", async () => {
+    await render(conBusqueda(conBife(true)));
+    await userEvent.click(productos());
+    await expect.element(page.getByText("Escribí para ver más")).toBeVisible();
+    await userEvent.type(productos(), "bi");
+    await expect.element(page.getByText("Escribí para ver más")).toBeVisible();
+  });
+
+  it("mientras no contestó no dice «Sin resultados»; con una respuesta vacía, sí", async () => {
+    let contestar: () => void = () => undefined;
+    await render(
+      conBusqueda(
+        () =>
+          new Promise((resolver) => {
+            contestar = () => {
+              resolver({ ok: true, dato: { productos: [], hayMas: false } });
+            };
+          }),
+      ),
+    );
+    await userEvent.type(productos(), "zz");
+    await new Promise((r) => setTimeout(r, 60));
+    expect(page.getByText("Sin resultados").elements()).toHaveLength(0);
+    contestar();
+    await expect.element(page.getByText("Sin resultados")).toBeVisible();
+  });
+
+  it("si el servidor responde error se ve el error y no «Sin resultados»", async () => {
+    await render(
+      conBusqueda(() =>
+        Promise.resolve({ ok: false, error: errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA") }),
+      ),
+    );
+    await userEvent.click(productos());
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+    expect(page.getByText("Sin resultados").elements()).toHaveLength(0);
+  });
+
+  it("con la red caída no dice «Sin resultados»", async () => {
+    let pedidos = 0;
+    await render(
+      conBusqueda(() => {
+        pedidos += 1;
+        return Promise.reject(new TypeError("Failed to fetch"));
+      }),
+    );
+    await userEvent.type(productos(), "bi");
+    await vi.waitFor(() => expect(pedidos).toBeGreaterThan(0));
+    await new Promise((r) => setTimeout(r, 30));
+    expect(page.getByText("Sin resultados").elements()).toHaveLength(0);
+  });
+
+  it("el de proveedor hace lo mismo: se abre vacío, avisa que hay más y muestra su error", async () => {
+    const NORTE = { id: ID_PROVEEDOR, nombre: "Frigorífico Norte", tieneCuit: true };
+    await render(
+      pantalla(servidorFalso(), {
+        buscarProveedores: (texto) =>
+          Promise.resolve(
+            texto === ""
+              ? { ok: true, dato: { proveedores: [NORTE], hayMas: true } }
+              : { ok: false, error: errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA") },
+          ),
+      }),
+    );
+    await userEvent.click(proveedores());
+    await expect.element(page.getByRole("option", { name: /Frigorífico Norte/ })).toBeVisible();
+    await expect.element(page.getByText("Escribí para ver más")).toBeVisible();
+    await userEvent.type(proveedores(), "x");
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
   });
 });
 

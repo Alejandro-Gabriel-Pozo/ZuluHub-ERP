@@ -76,4 +76,24 @@ describe("OpcionesExcluyentes", () => {
     expect(document.querySelectorAll('input[name="clase"]').length).toBe(1);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
+
+  it("con las clases de la pantalla salen sueltas, sin el contenedor", async () => {
+    await render(
+      <fieldset>
+        <OpcionesExcluyentes
+          dato="clase-de-grupo-de-opciones"
+          nombre="clase"
+          valor="INCLUIDA"
+          alCambiar={() => undefined}
+          opciones={OPCIONES}
+          clases={{ opcion: "mi-opcion", boton: "mi-boton", texto: "mi-texto" }}
+        />
+      </fieldset>,
+    );
+    const grupo = document.querySelector("fieldset") as HTMLFieldSetElement;
+    expect([...grupo.children].map((hijo) => hijo.className)).toEqual(["mi-opcion", "mi-opcion"]);
+    expect(grupo.querySelector("input")?.className).toBe("mi-boton");
+    expect(grupo.querySelector("span")?.className).toBe("mi-texto");
+    await expect.element(page.getByRole("radio", { name: "Incluida" })).toBeChecked();
+  });
 });

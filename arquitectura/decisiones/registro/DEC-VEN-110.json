@@ -3,8 +3,8 @@
   "fecha": "2026-12-14",
   "quien": "sesión",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Mientras PP-1 siga en B (un combo con una sola alícuota), la línea del combo lleva esa alícuota real y se factura como hoy: un renglón con el nombre y el precio del combo.",
-  "que_cambia": "Ticket, factura y fiscal no cambian. Sin valor VARIAS ni partes por ejemplar: se sellan precio de lista y alícuota por unidad, así A se agrega con una migración sin rehacer. Si PP-1 pasa a A, va al dueño.",
-  "donde": "E8 §3.2 y PP-1 (repositorio de documentos); aceptada por Padre el 14/12/2026 en el paso 0 de combos; migraciones/0181_combos.sql (C6)"
+  "que_cambia": "Ticket, factura y fiscal no cambian. Condición del dueño: el sistema no deja armar un combo con productos de distinta alícuota y explica el motivo; no elige una en silencio.",
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 15: «A. El sistema no deja armar un combo con productos de distinta alícuota y explica el motivo.» E8 §3.2 y PP-1 (repositorio de documentos); aceptada por Padre el 14/12/2026 en el paso 0 de combos; migraciones/0181_combos.sql (C6)"
 }

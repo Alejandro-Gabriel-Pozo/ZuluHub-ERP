@@ -49,9 +49,12 @@ function servidorFalso(
     buscarProveedores: (texto) =>
       Promise.resolve({
         ok: true,
-        dato: texto.toLowerCase().includes("distri")
-          ? [{ id: ID_PROVEEDOR, nombre: "Distribuidora Central", tieneCuit: true }]
-          : [],
+        dato: {
+          proveedores: texto.toLowerCase().includes("distri")
+            ? [{ id: ID_PROVEEDOR, nombre: "Distribuidora Central", tieneCuit: true }]
+            : [],
+          hayMas: false,
+        },
       }),
     cotizar: (renglones) => {
       cotizaciones.push(renglones);
