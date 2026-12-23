@@ -46,7 +46,7 @@ export function pasoParaMostrar(paso: string): string {
   return r.valor;
 }
 
-export function textosDeTarifas(d: DiccionarioResuelto = {}): TextosDeTarifas {
+function textosDeTarifas(d: DiccionarioResuelto = {}): TextosDeTarifas {
   return {
     nombre: texto(d, "catalogo.dato.nombre"),
     redondeo: texto(d, "reservas.tarifas.redondeo"),
@@ -67,7 +67,7 @@ export function textosDeTarifas(d: DiccionarioResuelto = {}): TextosDeTarifas {
   };
 }
 
-export type FilaDeTarifa = Readonly<{
+type FilaDeTarifa = Readonly<{
   id: string;
   nombre: string;
   href: string;
