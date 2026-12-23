@@ -20,7 +20,7 @@ const reparto = (
   });
 
 describe("repartirElPagoACuenta: la retención proporcional (DEC-COM-176)", () => {
-  it("el ejemplo de la maqueta: Ganancias 2.764,00 sobre 142.800,00 y 41.500,00 da 2.141,62 y 622,38", () => {
+  it("el ejemplo de la maqueta: Ganancias 2.764,00 sobre 142.800,00 y 41.500,00 da 2.141,61 y 622,39", () => {
     const r = reparto(
       18_153_600n,
       [276_400n],
@@ -40,10 +40,10 @@ describe("repartirElPagoACuenta: la retención proporcional (DEC-COM-176)", () =
         excedente: 0n,
         retencionAbierta: 0n,
         asignaciones: [
-          { orden: 1, comprobanteId: A, importe: 14_065_838n },
-          { orden: 11, comprobanteId: A, importe: 214_162n },
-          { orden: 1, comprobanteId: B, importe: 4_087_762n },
-          { orden: 11, comprobanteId: B, importe: 62_238n },
+          { orden: 1, comprobanteId: A, importe: 14_065_839n },
+          { orden: 11, comprobanteId: A, importe: 214_161n },
+          { orden: 1, comprobanteId: B, importe: 4_087_761n },
+          { orden: 11, comprobanteId: B, importe: 62_239n },
         ],
       },
     });
@@ -111,7 +111,7 @@ describe("repartirElPagoACuenta: la retención proporcional (DEC-COM-176)", () =
     expect(r.valor.excedente).toBe(100n);
   });
 
-  it("el sobrante del redondeo va a la primera factura de la lista, aunque su resto sea menor", () => {
+  it("el centavo del redondeo va a la factura de mayor resto, no a la primera de la lista", () => {
     const r = reparto(
       200n,
       [1n],
@@ -120,15 +120,15 @@ describe("repartirElPagoACuenta: la retención proporcional (DEC-COM-176)", () =
         { id: B, pendiente: 101n, pedido: 101n },
       ],
     );
-    // 1 × 100/201 = 0,497… y 1 × 101/201 = 0,502…: los dos pisos son cero y el centavo es de A (la primera).
+    // 1 × 100/201 = 0,497… y 1 × 101/201 = 0,502…: los dos pisos son cero y el centavo es de B (mayor resto).
     expect(r).toMatchObject({ ok: true });
     if (!r.ok) return;
     expect(r.valor.asignaciones).toEqual([
-      { orden: 1, comprobanteId: A, importe: 99n },
-      { orden: 11, comprobanteId: A, importe: 1n },
-      { orden: 1, comprobanteId: B, importe: 101n },
+      { orden: 1, comprobanteId: A, importe: 100n },
+      { orden: 1, comprobanteId: B, importe: 100n },
+      { orden: 11, comprobanteId: B, importe: 1n },
     ]);
-    // Más de un centavo de sobrante: 5 entre tres facturas iguales da 1,66… cada una; los pisos suman 3 y los 2 que sobran van a la primera.
+    // Más de un centavo de sobrante: 5 entre tres facturas iguales da 1,66… cada una; los pisos suman 3 y los 2 que sobran van de a uno, a las dos primeras (empate de resto y de importe).
     const tres = reparto(
       295n,
       [5n],
@@ -140,8 +140,8 @@ describe("repartirElPagoACuenta: la retención proporcional (DEC-COM-176)", () =
     );
     if (!tres.ok) throw new Error("debía repartir");
     expect(tres.valor.asignaciones.filter((x) => x.orden === 11)).toEqual([
-      { orden: 11, comprobanteId: A, importe: 3n },
-      { orden: 11, comprobanteId: B, importe: 1n },
+      { orden: 11, comprobanteId: A, importe: 2n },
+      { orden: 11, comprobanteId: B, importe: 2n },
       { orden: 11, comprobanteId: C, importe: 1n },
     ]);
   });
@@ -228,8 +228,8 @@ describe("repartirElPagoACuenta: la retención proporcional (DEC-COM-176)", () =
         retencionAbierta: 5n,
         asignaciones: [
           { orden: 11, comprobanteId: A, importe: 1n },
-          { orden: 12, comprobanteId: B, importe: 1n },
-          { orden: 11, comprobanteId: C, importe: 1n },
+          { orden: 11, comprobanteId: B, importe: 1n },
+          { orden: 12, comprobanteId: C, importe: 1n },
         ],
       },
     });
@@ -427,26 +427,7 @@ describe("repartirElPagoACuenta: propiedades", () => {
     );
   });
 
-  it("con una sola retención, cada parte queda a menos de (cantidad de facturas) centavos de la exacta y solo la primera recibe de más", () => {
-    fc.assert(
-      fc.property(caso, ({ transferido, retenciones, cargos }) => {
-        const una = retenciones.slice(0, 1);
-        const r = repartirElPagoACuenta({ transferido, retenciones: una, cargos });
-        if (!r.ok) return;
-        const total = r.valor.imputado.reduce((a, x) => a + x.importe, 0n);
-        const imputable = total - r.valor.delPago;
-        for (const f of r.valor.imputado) {
-          const parte = r.valor.asignaciones
-            .filter((x) => x.orden === ordenDeLaRetencion(1) && x.comprobanteId === f.comprobanteId)
-            .reduce((a, x) => a + x.importe, 0n);
-          const diferencia = parte * total - imputable * f.importe;
-          const tope = BigInt(r.valor.imputado.length) * total;
-          expect(diferencia < tope && -diferencia < total).toBe(true);
-        }
-      }),
-    );
-  });
-  it("con una sola retención y sin pasar el tope de la primera, solo la primera recibe de más y a lo sumo (n − 1) centavos; las demás, el piso exacto", () => {
+  it("con una sola retención cada parte es el piso o el techo de la exacta, y el centavo de más va al mayor resto y, a igual resto, al mayor importe", () => {
     fc.assert(
       fc.property(caso, ({ transferido, retenciones, cargos }) => {
         const r = repartirElPagoACuenta({
@@ -457,23 +438,21 @@ describe("repartirElPagoACuenta: propiedades", () => {
         if (!r.ok || r.valor.imputado.length === 0) return;
         const total = r.valor.imputado.reduce((a, x) => a + x.importe, 0n);
         const imputable = total - r.valor.delPago;
-        const parteDe = (id: string) =>
-          r.valor.asignaciones
-            .filter((x) => x.orden === ordenDeLaRetencion(1) && x.comprobanteId === id)
+        const partes = r.valor.imputado.map((f) => {
+          const parte = r.valor.asignaciones
+            .filter((x) => x.orden === ordenDeLaRetencion(1) && x.comprobanteId === f.comprobanteId)
             .reduce((a, x) => a + x.importe, 0n);
-        const pisos = r.valor.imputado.map((f) => (imputable * f.importe) / total);
-        const sobrante = imputable - pisos.reduce((a, p) => a + p, 0n);
-        const n = BigInt(r.valor.imputado.length);
-        expect(sobrante >= 0n && sobrante <= n - 1n).toBe(true);
-        const [primera, ...resto] = r.valor.imputado;
-        if (primera === undefined) return;
-        if ((pisos[0] as bigint) + sobrante > primera.importe) {
-          // La primera no admite todo el sobrante: queda llena y lo demás pasó a las siguientes.
-          expect(parteDe(primera.comprobanteId)).toBe(primera.importe);
-          return;
+          const exacta = imputable * f.importe;
+          return { extra: parte - exacta / total, resto: exacta % total, importe: f.importe };
+        });
+        for (const p of partes) expect(p.extra === 0n || p.extra === 1n).toBe(true);
+        for (const con of partes.filter((p) => p.extra === 1n)) {
+          for (const sin of partes.filter((p) => p.extra === 0n)) {
+            expect(
+              con.resto > sin.resto || (con.resto === sin.resto && con.importe >= sin.importe),
+            ).toBe(true);
+          }
         }
-        expect(parteDe(primera.comprobanteId)).toBe((pisos[0] as bigint) + sobrante);
-        for (const [i, f] of resto.entries()) expect(parteDe(f.comprobanteId)).toBe(pisos[i + 1]);
       }),
     );
   });

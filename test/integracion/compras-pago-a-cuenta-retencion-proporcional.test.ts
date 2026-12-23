@@ -65,15 +65,15 @@ describe.skipIf(base === null)("compras: la retención proporcional del pago a c
   /** Lo esperado del ejemplo, ordenado como la consulta (por orden del asiento y por id de la factura). */
   const esperadoDeLaMaqueta = (a: string, b: string) =>
     [
-      [1, a, "140658.38"],
-      [1, b, "40877.62"],
-      [11, a, "2141.62"],
-      [11, b, "622.38"],
+      [1, a, "140658.39"],
+      [1, b, "40877.61"],
+      [11, a, "2141.61"],
+      [11, b, "622.39"],
     ].sort((x, y) =>
       x[0] === y[0] ? String(x[1]).localeCompare(String(y[1])) : Number(x[0]) - Number(y[0]),
     );
 
-  it("DINERO: el ejemplo de la maqueta, Ganancias 2.764,00 sobre 142.800,00 y 41.500,00, queda 2.141,62 y 622,38; lo transferido completa cada factura", async () => {
+  it("DINERO: el ejemplo de la maqueta, Ganancias 2.764,00 sobre 142.800,00 y 41.500,00, queda 2.141,61 y 622,39; lo transferido completa cada factura", async () => {
     const m = await armarMundo(c);
     const { a, b, extra } = await facturasDeLaMaqueta(m);
     const r = valorDe(
