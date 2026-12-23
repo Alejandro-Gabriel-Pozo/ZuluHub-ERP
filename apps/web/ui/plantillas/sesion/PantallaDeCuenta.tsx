@@ -55,53 +55,55 @@ export function PantallaDeCuenta({
           </>
         )}
       </dl>
-      {configuracionFiscal === undefined ? null : (
+      <div className={estilos["accesos"]}>
+        {configuracionFiscal === undefined ? null : (
+          <Texto>
+            <a className={estilos["enlace"]} href={configuracionFiscal.href}>
+              {configuracionFiscal.texto}
+            </a>
+          </Texto>
+        )}
+        {configuracionDeCaja.map((entrada) => (
+          <Texto key={entrada.href}>
+            <a className={estilos["enlace"]} href={entrada.href}>
+              {entrada.texto}
+            </a>
+          </Texto>
+        ))}
+        {contactoDeLaSucursal === undefined ? null : (
+          <Texto>
+            <a className={estilos["enlace"]} href={contactoDeLaSucursal.href}>
+              {contactoDeLaSucursal.texto}
+            </a>
+          </Texto>
+        )}
+        {usuarios === undefined ? null : (
+          <Texto>
+            <a className={estilos["enlace"]} href={usuarios.href}>
+              {usuarios.texto}
+            </a>
+          </Texto>
+        )}
+        {roles === undefined ? null : (
+          <Texto>
+            <a className={estilos["enlace"]} href={roles.href}>
+              {roles.texto}
+            </a>
+          </Texto>
+        )}
+        {sucursalesDeLaEmpresa === undefined ? null : (
+          <Texto>
+            <a className={estilos["enlace"]} href={sucursalesDeLaEmpresa.href}>
+              {sucursalesDeLaEmpresa.texto}
+            </a>
+          </Texto>
+        )}
         <Texto>
-          <a className={estilos["enlace"]} href={configuracionFiscal.href}>
-            {configuracionFiscal.texto}
+          <a className={estilos["enlace"]} href="/empresa">
+            {texto(diccionario, "empresa.cambiar")}
           </a>
         </Texto>
-      )}
-      {configuracionDeCaja.map((entrada) => (
-        <Texto key={entrada.href}>
-          <a className={estilos["enlace"]} href={entrada.href}>
-            {entrada.texto}
-          </a>
-        </Texto>
-      ))}
-      {contactoDeLaSucursal === undefined ? null : (
-        <Texto>
-          <a className={estilos["enlace"]} href={contactoDeLaSucursal.href}>
-            {contactoDeLaSucursal.texto}
-          </a>
-        </Texto>
-      )}
-      {usuarios === undefined ? null : (
-        <Texto>
-          <a className={estilos["enlace"]} href={usuarios.href}>
-            {usuarios.texto}
-          </a>
-        </Texto>
-      )}
-      {roles === undefined ? null : (
-        <Texto>
-          <a className={estilos["enlace"]} href={roles.href}>
-            {roles.texto}
-          </a>
-        </Texto>
-      )}
-      {sucursalesDeLaEmpresa === undefined ? null : (
-        <Texto>
-          <a className={estilos["enlace"]} href={sucursalesDeLaEmpresa.href}>
-            {sucursalesDeLaEmpresa.texto}
-          </a>
-        </Texto>
-      )}
-      <Texto>
-        <a className={estilos["enlace"]} href="/empresa">
-          {texto(diccionario, "empresa.cambiar")}
-        </a>
-      </Texto>
+      </div>
       <FormularioDeAccion accion={accionDeCerrarSesion} diccionario={diccionario}>
         <BotonDeEnvio
           variante="secundaria"
