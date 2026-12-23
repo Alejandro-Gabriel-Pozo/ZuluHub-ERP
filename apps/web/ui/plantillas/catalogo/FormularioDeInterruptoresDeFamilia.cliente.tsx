@@ -9,6 +9,7 @@ import {
   FormularioDeAccion,
   type AccionDeFormulario,
 } from "../../patrones/FormularioDeAccion.cliente";
+import { useAvisarCambiosDeLaFamilia } from "./CambiosDeLaFamilia.cliente";
 import type { FichaDeFamiliaArmada } from "./modelo-de-familia";
 
 export type PropsDeFormularioDeInterruptoresDeFamilia = Readonly<{
@@ -31,6 +32,13 @@ export function FormularioDeInterruptoresDeFamilia({
   const [pos, setPos] = useState(interruptores.pos.marcada);
   const [mayorPrecio, setMayorPrecio] = useState(interruptores.mayorPrecio.marcada);
   const [forma, setForma] = useState<string | null>(interruptores.forma.elegida);
+  // Se compara contra lo que entregó el servidor: al guardar, la página vuelve a leerse y el aviso desaparece solo.
+  useAvisarCambiosDeLaFamilia(
+    carta !== interruptores.carta.marcada ||
+      pos !== interruptores.pos.marcada ||
+      mayorPrecio !== interruptores.mayorPrecio.marcada ||
+      forma !== interruptores.forma.elegida,
+  );
   // La forma elegida viaja solo si hay una (sin elegir no se manda nada y rige la regla automática); lo demás lo arma el navegador desde las casillas.
   const enviar: AccionDeFormulario = (previo, datos) => {
     // Se arma de nuevo: las opciones del grupo también viajan con un nombre propio del navegador que el servidor no espera.
