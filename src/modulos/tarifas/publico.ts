@@ -24,4 +24,5 @@ export {
   tiposSinPrecio,
   type CasillaDePrecio,
   type TipoParaTarifar,
+  type ValorDeCasilla,
 } from "./dominio/grilla";

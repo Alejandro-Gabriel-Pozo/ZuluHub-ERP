@@ -3,9 +3,11 @@ import type { ConsultasDeReservas } from "../modulos/reservas/publico";
 import {
   casillasDe,
   claveDeCasilla,
+  tiposSinPrecio,
   type CasillaDePrecio,
   type CobroDeConcepto,
   type TipoParaTarifar,
+  type ValorDeCasilla,
 } from "../modulos/tarifas/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 
@@ -108,4 +110,36 @@ export function casillasDeLaTarifa(
         })),
       ),
     );
+}
+
+export type TemporadaParaLaPantalla = Readonly<{
+  id: string;
+  desde: string;
+  hasta: string;
+  /** El precio que rige en cada casilla cargada, por `claveDeCasilla`. */
+  precios: Readonly<Record<string, string>>;
+  /** Los tipos de habitación a los que les falta algún precio. */
+  sinPrecio: readonly string[];
+}>;
+
+/** Las temporadas vigentes con sus precios y a qué tipos les falta alguno. `valores`: los que rigen (con importe; los retirados no llegan). */
+export function temporadasConPrecios(
+  periodos: readonly Readonly<{ id: string; desde: string; hasta: string; vigente: boolean }>[],
+  conceptos: readonly Readonly<{ productoId: string; cobro: CobroDeConcepto; incluido: boolean }>[],
+  valores: readonly (ValorDeCasilla & Readonly<{ periodoId: string; importe: string | null }>)[],
+  grilla: TiposDeLaGrilla | null,
+): readonly TemporadaParaLaPantalla[] {
+  return periodos
+    .filter((p) => p.vigente)
+    .map((p) => {
+      const suyos = valores.filter((v) => v.periodoId === p.id);
+      const faltan = new Set(grilla === null ? [] : tiposSinPrecio(conceptos, suyos, grilla.tipos));
+      return {
+        id: p.id,
+        desde: p.desde,
+        hasta: p.hasta,
+        precios: Object.fromEntries(suyos.map((v) => [claveDeCasilla(v), v.importe as string])),
+        sinPrecio: (grilla?.tipos ?? []).filter((t) => faltan.has(t.id)).map((t) => t.nombre),
+      };
+    });
 }
