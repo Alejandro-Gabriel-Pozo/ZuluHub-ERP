@@ -36,10 +36,6 @@
     {
       "ruta": "plataforma:/submarcas",
       "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app",
-      "vence": "2027-02-26"
     }
   ]
 }

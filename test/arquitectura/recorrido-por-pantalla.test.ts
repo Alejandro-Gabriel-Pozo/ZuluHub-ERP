@@ -21,7 +21,7 @@ import {
 
 const RAIZ = join(import.meta.dirname, "../..");
 /** La cuenta más alta de pendientes que se aceptó jamás (estado inicial del 30/11/2026). Subirla exige cambiar esta línea a propósito, a la vista del PR. */
-const TOPE_MAXIMO = 10;
+const TOPE_MAXIMO = 9;
 const HOY = "2026-11-30";
 
 const hoyEnArgentina = (): string =>
@@ -70,6 +70,18 @@ describe("recorrido por pantalla: cada caso inyectado falla", () => {
   it("una página sin funciones CON_PANTALLA no necesita recorrido", () => {
     const sola = pagina("apps/web/app/s/app/(operacion)/otra/page.tsx");
     expect(evaluarRecorridoPorPantalla(con({ paginas: [...SANO.paginas, sola] }))).toEqual([]);
+  });
+
+  it("la raíz cuenta solo si un recorrido navega a ella", () => {
+    const inicio = pagina("apps/web/app/s/app/(operacion)/page.tsx");
+    const visita = (codigo: string) =>
+      paginasVisitadas([inicio], [{ archivo: "test/recorrido/x.recorrido.ts", codigo }], []);
+    for (const codigo of ['await ir("/");', "await pagina.goto(`${mundo.url}/`);"]) {
+      expect(visita(codigo), codigo).toEqual(new Set([inicio.id]));
+    }
+    for (const codigo of ['ruta.split("/");', 'await pedir("/");', 'await ir("/caja");']) {
+      expect(visita(codigo), codigo).toEqual(new Set());
+    }
   });
 
   it("una pendiente que ya tiene recorrido se saca", () => {
