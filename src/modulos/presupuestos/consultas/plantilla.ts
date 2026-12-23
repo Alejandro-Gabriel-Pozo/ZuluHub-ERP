@@ -15,7 +15,6 @@ export type ImagenDeLaPlantilla = Readonly<{
 
 export type PlantillaVigente = Readonly<{
   plantilla: PlantillaGuardada;
-  cabecera: ImagenDeLaPlantilla | null;
   firma: ImagenDeLaPlantilla;
 }>;
 
@@ -28,7 +27,7 @@ export function armarVerPlantillaDePresupuesto(dependencias: DependenciasDePresu
         dependencias.almacen?.firmarDescarga({
           clave: imagen.clave,
           tipoDeContenido: imagen.tipo,
-          nombreParaMostrar: `${imagen.clase.toLowerCase()}.${imagen.tipo === "image/png" ? "png" : "jpg"}`,
+          nombreParaMostrar: `firma.${imagen.tipo === "image/png" ? "png" : "jpg"}`,
         }) ?? null;
     } catch {
       // Sin sus variables de entorno no hay enlace; la plantilla se ve igual.
@@ -52,15 +51,7 @@ export function armarVerPlantillaDePresupuesto(dependencias: DependenciasDePresu
         const firma = await repo.imagenPorId(empresaId, plantilla.firmaId);
         // La clave foránea lo garantiza: que falte es un defecto.
         if (firma === null) throw new Error("la imagen de la firma no se puede leer");
-        const cabecera =
-          plantilla.cabeceraId === null
-            ? null
-            : await repo.imagenPorId(empresaId, plantilla.cabeceraId);
-        return ok({
-          plantilla,
-          cabecera: cabecera === null ? null : enlaceDe(cabecera),
-          firma: enlaceDe(firma),
-        });
+        return ok({ plantilla, firma: enlaceDe(firma) });
       },
     );
   };
