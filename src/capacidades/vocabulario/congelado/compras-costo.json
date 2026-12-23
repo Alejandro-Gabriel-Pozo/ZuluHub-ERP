@@ -90,6 +90,136 @@
       "decision": "DEC-COM-206"
     }
   },
+  "compras.diferencia.esperando_documento": {
+    "porDefecto": "Esperando documento",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.resuelta": {
+    "porDefecto": "Resuelta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.cantidad_distinta": {
+    "porDefecto": "Cantidad distinta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.precio_distinto": {
+    "porDefecto": "Precio distinto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.se_acepta": {
+    "porDefecto": "Se acepta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.nota_de_credito": {
+    "porDefecto": "Nota de crédito",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.nota_de_debito": {
+    "porDefecto": "Nota de débito",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.devolucion": {
+    "porDefecto": "Devolución",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.factura_complementaria": {
+    "porDefecto": "Factura complementaria",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.la_corrige_el_proveedor": {
+    "porDefecto": "La corrige el proveedor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
   "compras.factura.tomar_costo": {
     "porDefecto": "Tomar el costo de la factura",
     "usos": [

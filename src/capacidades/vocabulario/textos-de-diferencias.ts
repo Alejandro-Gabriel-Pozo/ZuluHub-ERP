@@ -1,0 +1,50 @@
+/** Los textos de «Diferencias de compra» (DEC-COM-224): los tipos, los estados que faltaban y qué se hace con cada una. */
+const DE_LA_PANTALLA = { decision: "DEC-COM-224" } as const;
+const USO = [
+  {
+    como: "FUNCION",
+    archivo: "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+    nombre: "textosDeDiferencias",
+  },
+] as const;
+
+export const TEXTOS_DE_DIFERENCIAS = {
+  "compras.diferencia.esperando_documento": {
+    porDefecto: "Esperando documento",
+    usos: USO,
+    fuente: DE_LA_PANTALLA,
+  },
+  "compras.diferencia.resuelta": { porDefecto: "Resuelta", usos: USO, fuente: DE_LA_PANTALLA },
+  "compras.diferencia.cantidad_distinta": {
+    porDefecto: "Cantidad distinta",
+    usos: USO,
+    fuente: DE_LA_PANTALLA,
+  },
+  "compras.diferencia.precio_distinto": {
+    porDefecto: "Precio distinto",
+    usos: USO,
+    fuente: DE_LA_PANTALLA,
+  },
+  "compras.diferencia.se_acepta": { porDefecto: "Se acepta", usos: USO, fuente: DE_LA_PANTALLA },
+  "compras.diferencia.nota_de_credito": {
+    porDefecto: "Nota de crédito",
+    usos: USO,
+    fuente: DE_LA_PANTALLA,
+  },
+  "compras.diferencia.nota_de_debito": {
+    porDefecto: "Nota de débito",
+    usos: USO,
+    fuente: DE_LA_PANTALLA,
+  },
+  "compras.diferencia.devolucion": { porDefecto: "Devolución", usos: USO, fuente: DE_LA_PANTALLA },
+  "compras.diferencia.factura_complementaria": {
+    porDefecto: "Factura complementaria",
+    usos: USO,
+    fuente: DE_LA_PANTALLA,
+  },
+  "compras.diferencia.la_corrige_el_proveedor": {
+    porDefecto: "La corrige el proveedor",
+    usos: USO,
+    fuente: DE_LA_PANTALLA,
+  },
+} as const;

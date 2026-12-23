@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-224",
+  "fecha": "2026-12-23",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Diferencias de compra: tipos «Cantidad distinta» y «Precio distinto», estados «Esperando documento» y «Resuelta», y seis resoluciones; fila del menú solo con tres vías",
+  "que_cambia": "Pantalla nueva para ver y resolver, gerente y administrador. Las que piden documento quedan esperando. Si se corrige: cambiar los textos",
+  "donde": "Textos aceptados por el orquestador por delegación el 23 de diciembre de 2026; apps/web/ui/plantillas compras diferencias"
+}
