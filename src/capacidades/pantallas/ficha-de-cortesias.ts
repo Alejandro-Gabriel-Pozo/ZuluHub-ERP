@@ -2,7 +2,7 @@ import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
 
 /**
  * LA FICHA DE «CORTESÍAS» (Reservas): las noches sin cargo por jornada y persona, de la sucursal de trabajo, con un período (sin fechas, el mes en curso). Solo se mira. La pantalla se lee y el menú se
- * muestra con `estadias.dar_cortesia` (DEC-RES-065). El nombre de la persona es su email, como en «Usuarios», y solo se ve con `usuarios.ver`; sin él la fila dice «No disponible» (DEC-RES-084).
+ * muestra con `estadias.dar_cortesia` (DEC-RES-065). El nombre de la persona es su email, como en «Usuarios», y solo se ve con `usuarios.ver`; sin él la fila dice «No disponible» (DEC-RES-085).
  * Previene: un texto que nadie aprobó o un nombre que se muestre sin el permiso de Usuarios.
  */
 const FUENTE = {
