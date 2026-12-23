@@ -2780,5 +2780,23 @@
     "fuente": {
       "decision": "DEC-COM-026"
     }
+  },
+  "compras.busqueda.escribi_para_ver_mas": {
+    "porDefecto": "Escribí para ver más",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/ordenes/textos-de-ordenes.ts",
+        "nombre": "textosDeOrdenes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-217"
+    }
   }
 }

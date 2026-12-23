@@ -7,7 +7,7 @@ import { textosDeNuevaCompra } from "../../../../../../ui/plantillas/compras/nue
 import {
   agregarProveedorAccion,
   buscarProductosAccion,
-  buscarProveedoresAccion,
+  buscarProveedoresDeLaCompraAccion,
   cotizarCompraAccion,
   cotizarFacturaAccion,
   registrarCompraAccion,
@@ -26,7 +26,7 @@ export default async function PaginaDeNuevaCompra() {
           hoy={hoyEnArgentina(new Date())}
           textos={textosDeNuevaCompra()}
           buscarProductos={buscarProductosAccion}
-          buscarProveedores={buscarProveedoresAccion}
+          buscarProveedores={buscarProveedoresDeLaCompraAccion}
           cotizar={cotizarCompraAccion}
           cotizarFactura={cotizarFacturaAccion}
           conFactura={previo.dato.conFactura}

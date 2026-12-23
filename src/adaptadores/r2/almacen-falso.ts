@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
-import type { AlmacenDeArchivos } from "../../puertos/almacen-de-archivos";
+import { rechazoDeGuardado, type AlmacenDeArchivos } from "../../puertos/almacen-de-archivos";
 import { codificarComponente } from "./sigv4";
 
 /**
  * Almacén falso para pruebas y desarrollo: los objetos viven en memoria y no sale nada de la máquina. Se comporta como el real en lo
  * que importa: la etiqueta cambia cuando cambia el contenido, la copia condicional respeta la etiqueta, y repetir una copia con el
- * mismo destino no cambia nada. `subir` hace de `PUT` del navegador a una URL firmada.
+ * mismo destino no cambia nada. `subir` hace de `PUT` del navegador a una URL firmada; `guardar` nunca pisa una clave ocupada.
  */
 export type AlmacenFalso = AlmacenDeArchivos &
   Readonly<{
@@ -43,6 +43,22 @@ export function crearAlmacenFalso(): AlmacenFalso {
     },
     firmarDescarga({ clave }) {
       return `https://almacen-falso.invalid/${codificarComponente(clave, true)}?descarga=falsa`;
+    },
+    async guardar(pedido) {
+      const rechazo = rechazoDeGuardado(pedido);
+      if (rechazo !== null) return rechazo;
+      const bytes = new Uint8Array(pedido.bytes);
+      await Promise.resolve();
+      if (cae()) return { tipo: "FALLO", definitivo: false, motivo: "fallo programado" };
+      const previo = objetos.get(pedido.clave);
+      if (previo !== undefined) {
+        return Buffer.from(previo.bytes).equals(bytes)
+          ? { tipo: "GUARDADO", yaEstaba: true }
+          : { tipo: "OTRO_CONTENIDO" };
+      }
+      versiones += 1;
+      objetos.set(pedido.clave, { bytes, tipo: pedido.tipoDeContenido, version: versiones });
+      return { tipo: "GUARDADO", yaEstaba: false };
     },
     async leer({ clave, maximoEnBytes }) {
       await Promise.resolve();

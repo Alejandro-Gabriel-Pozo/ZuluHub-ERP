@@ -397,8 +397,8 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       );
     // 32 de directorio.html (09/11/2026) y 15 de «Anonimizar» (DEC-CLI-001, 06/12/2026).
     expect(Object.keys(de("clientes"))).toHaveLength(47);
-    // Los 3 de «Respuestas a los pedidos de pago» (DEC-COM-206 y DEC-COM-213) y los 2 avisos al cargar la factura (DEC-COM-220).
-    expect(Object.keys(de("compras"))).toHaveLength(368);
+    // Los 3 de «Respuestas a los pedidos de pago» (DEC-COM-206 y DEC-COM-213), «Escribí para ver más» (DEC-COM-217) y los 2 avisos al cargar la factura (DEC-COM-220).
+    expect(Object.keys(de("compras"))).toHaveLength(369);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",
@@ -406,6 +406,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "clientes.error.parte_inactiva_con_ese_documento": "Ya existe, pero está desactivada",
     });
     expect(de("compras")).toMatchObject({
+      "compras.busqueda.escribi_para_ver_mas": "Escribí para ver más",
       "compras.compra.comprar_y_recibir": "Comprar y recibir",
       "compras.compra.costo_por_unidad_de_stock": "Costo por unidad de stock",
       "compras.factura.tomar_costo": "Tomar el costo de la factura",

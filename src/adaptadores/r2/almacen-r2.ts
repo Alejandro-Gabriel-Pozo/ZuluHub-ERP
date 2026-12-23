@@ -1,10 +1,12 @@
 import { createHash } from "node:crypto";
 import {
+  rechazoDeGuardado,
   VIGENCIA_DE_DESCARGA_EN_SEGUNDOS,
   VIGENCIA_DE_SUBIDA_EN_SEGUNDOS,
   LARGO_MAXIMO_DEL_NOMBRE_DE_ARCHIVO,
   type AlmacenDeArchivos,
   type ResultadoDeCopia,
+  type ResultadoDeGuardado,
   type ResultadoDeLectura,
   type ResultadoDeVerificacion,
 } from "../../puertos/almacen-de-archivos";
@@ -25,6 +27,7 @@ import {
  * un bucket real, lo verifica el dueño con una subida de prueba en preview):
  *  - host `<cuenta>.r2.cloudflarestorage.com`, ruta con el bucket (`/<bucket>/<clave>`), región `auto`, servicio `s3`;
  *  - `CopyObject` con `x-amz-copy-source-if-match` (soportado; `UploadPartCopy` NO lo soporta, por eso no se usa);
+ *  - `PutObject` con `if-none-match: *` es atómico y responde 412 si la clave ya existe (lo usa `guardar`);
  *  - `PutObject` firmado por URL con el `content-type` firmado: otro tipo da 403.
  * El tamaño del `PUT` firmado NO se confía al proveedor: `verificar` mira el tamaño real y el SHA-256 de lo guardado antes de aceptarlo.
  * Un `200` de `CopyObject` con un `<Error>` en el cuerpo es un fallo (así lo hace S3). Los motivos nunca llevan URL firmada ni credencial.
@@ -67,19 +70,24 @@ export function crearAlmacenR2(opciones: OpcionesDeAlmacenR2): AlmacenDeArchivos
     metodo: "GET" | "PUT" | "HEAD",
     clave: string,
     cabeceras: Record<string, string>,
+    cuerpo?: Uint8Array<ArrayBuffer>,
   ): Promise<Response | { motivo: string }> {
     const firmadas = firmarCabeceras({
       ...base,
       metodo,
       ruta: rutaDe(clave),
       cabeceras,
-      hashDelCuerpo: HASH_DE_CUERPO_VACIO,
+      hashDelCuerpo:
+        cuerpo === undefined
+          ? HASH_DE_CUERPO_VACIO
+          : createHash("sha256").update(cuerpo).digest("hex"),
       ahora: opciones.reloj(),
     });
     try {
       return await llamar(`https://${host}${codificarComponente(rutaDe(clave), true)}`, {
         method: metodo,
         headers: firmadas,
+        ...(cuerpo === undefined ? {} : { body: cuerpo }),
         signal: AbortSignal.timeout(tiempoMaximo),
       });
     } catch {
@@ -92,7 +100,61 @@ export function crearAlmacenR2(opciones: OpcionesDeAlmacenR2): AlmacenDeArchivos
     motivo: `el almacén de archivos respondió ${estado}`,
   });
 
+  async function leer(
+    pedido: Readonly<{ clave: string; maximoEnBytes: number }>,
+  ): Promise<ResultadoDeLectura> {
+    const { clave, maximoEnBytes } = pedido;
+    const respuesta = await pedir("GET", clave, {});
+    if ("motivo" in respuesta)
+      return { tipo: "FALLO", definitivo: false, motivo: respuesta.motivo };
+    if (respuesta.status === 404) return { tipo: "NO_EXISTE" };
+    if (respuesta.status !== 200) return fallo(respuesta.status);
+    const informado = Number(respuesta.headers.get("content-length"));
+    if (Number.isSafeInteger(informado) && informado > maximoEnBytes) {
+      return { tipo: "DEMASIADO_GRANDE", tamanoEnBytes: informado };
+    }
+    const bytes = new Uint8Array(await respuesta.arrayBuffer());
+    if (bytes.length > maximoEnBytes)
+      return { tipo: "DEMASIADO_GRANDE", tamanoEnBytes: bytes.length };
+    return { tipo: "LEIDO", bytes };
+  }
+
+  /** La clave ya existe: es un reintento solo si tiene exactamente estos bytes. */
+  async function compararConLoGuardado(
+    clave: string,
+    bytes: Uint8Array,
+  ): Promise<ResultadoDeGuardado> {
+    const previo = await leer({ clave, maximoEnBytes: bytes.length });
+    if (previo.tipo === "FALLO") return previo;
+    if (previo.tipo === "NO_EXISTE") {
+      return { tipo: "FALLO", definitivo: false, motivo: "el archivo cambió mientras se guardaba" };
+    }
+    return previo.tipo === "LEIDO" && Buffer.from(previo.bytes).equals(bytes)
+      ? { tipo: "GUARDADO", yaEstaba: true }
+      : { tipo: "OTRO_CONTENIDO" };
+  }
+
   return {
+    leer,
+
+    async guardar(pedido): Promise<ResultadoDeGuardado> {
+      const rechazo = rechazoDeGuardado(pedido);
+      if (rechazo !== null) return rechazo;
+      // Copia propia: lo que se firma es lo que se manda, aunque quien llama cambie su arreglo después.
+      const bytes = new Uint8Array(pedido.bytes);
+      const respuesta = await pedir(
+        "PUT",
+        pedido.clave,
+        { "content-type": pedido.tipoDeContenido, "if-none-match": "*" },
+        bytes,
+      );
+      if ("motivo" in respuesta)
+        return { tipo: "FALLO", definitivo: false, motivo: respuesta.motivo };
+      if (respuesta.status === 412) return compararConLoGuardado(pedido.clave, bytes);
+      if (respuesta.status !== 200) return fallo(respuesta.status);
+      return { tipo: "GUARDADO", yaEstaba: false };
+    },
+
     firmarSubida({ clave, tipoDeContenido }) {
       const url = firmarUrl({
         ...base,
@@ -121,22 +183,6 @@ export function crearAlmacenR2(opciones: OpcionesDeAlmacenR2): AlmacenDeArchivos
         vigenciaEnSegundos: VIGENCIA_DE_DESCARGA_EN_SEGUNDOS,
         ahora: opciones.reloj(),
       });
-    },
-
-    async leer({ clave, maximoEnBytes }): Promise<ResultadoDeLectura> {
-      const respuesta = await pedir("GET", clave, {});
-      if ("motivo" in respuesta)
-        return { tipo: "FALLO", definitivo: false, motivo: respuesta.motivo };
-      if (respuesta.status === 404) return { tipo: "NO_EXISTE" };
-      if (respuesta.status !== 200) return fallo(respuesta.status);
-      const informado = Number(respuesta.headers.get("content-length"));
-      if (Number.isSafeInteger(informado) && informado > maximoEnBytes) {
-        return { tipo: "DEMASIADO_GRANDE", tamanoEnBytes: informado };
-      }
-      const bytes = new Uint8Array(await respuesta.arrayBuffer());
-      if (bytes.length > maximoEnBytes)
-        return { tipo: "DEMASIADO_GRANDE", tamanoEnBytes: bytes.length };
-      return { tipo: "LEIDO", bytes };
     },
 
     async verificar({ clave, maximoEnBytes }): Promise<ResultadoDeVerificacion> {
