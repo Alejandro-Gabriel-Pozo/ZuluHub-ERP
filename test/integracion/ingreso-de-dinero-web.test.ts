@@ -311,6 +311,11 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
     ]);
     expect([codigoDe(a), codigoDe(b)].sort()).toEqual(["CAJA_ACCION_NO_PERMITIDA", "OK"]);
     expect(await salidas()).toBe(1);
+    // Nada a medias: la que perdió no dejó egreso de caja ni auditoría.
+    expect(await contar("movimiento_caja", m, "and importe < 0")).toBe(1);
+    expect(await contar("auditoria_empresa", m, "and accion = 'INGRESO_DE_DINERO_DEVUELTO'")).toBe(
+      1,
+    );
     expect(await devuelto()).toBe("200.00");
     expect(await esperado(m)).toBe("1050.50");
   });
