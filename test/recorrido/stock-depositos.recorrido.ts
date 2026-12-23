@@ -285,7 +285,7 @@ describe.skipIf(base === null || !stockAbierto)("recorrido de depósitos de stoc
     expect(vigilante.tomar()).toEqual([]);
 
     await tarjetas.first().getByRole("link", { name: "Anular" }).click();
-    await pagina.waitForURL("**/anular");
+    await pagina.waitForURL(`${mundo.url}/stock/movimientos/*/anular`);
     await pagina.getByLabel("Detalle").fill("Error de carga");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await pagina.getByRole("button", { name: "Anular" }).click();

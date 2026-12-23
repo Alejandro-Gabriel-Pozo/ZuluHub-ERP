@@ -13,6 +13,7 @@ export type TextosDeCuenta = Readonly<{
   pagarACuenta: string;
   registrarAnticipo: string;
   elegirFacturas: string;
+  facturaConDiferencias: string;
   laMasAntiguaPrimero: string;
   importeTransferido: string;
   seCancelaDeLaDeuda: string;
@@ -86,6 +87,7 @@ export function textosDeCuenta(): TextosDeCuenta {
     pagarACuenta: texto({}, "compras.cuenta.pagar_a_cuenta"),
     registrarAnticipo: texto({}, "compras.cuenta.registrar_anticipo"),
     elegirFacturas: texto({}, "compras.cuenta.elegir_facturas"),
+    facturaConDiferencias: texto({}, "compras.diferencia.sin_resolver_al_pagar"),
     laMasAntiguaPrimero: texto({}, "compras.cuenta.la_mas_antigua_primero"),
     importeTransferido: texto({}, "compras.cuenta.importe_transferido"),
     seCancelaDeLaDeuda: texto({}, "compras.cuenta.se_cancela_de_la_deuda"),

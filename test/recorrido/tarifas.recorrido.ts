@@ -1,0 +1,158 @@
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { productoDeBase } from "../integracion/catalogo-apoyo";
+import { abrirAreaDelMenu } from "./apoyo/menu";
+import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { esperarLaAccion, otraPestana } from "./apoyo/accion";
+
+/**
+ * «Tarifas» (DEC-RES-077) de punta a punta, con la app real construida, un navegador y una base: el gerente entra por el menú, agrega una tarifa con un DOBLE toque en «Guardar» (queda UNA),
+ * la abre, la edita, la pausa y la reactiva; una pestaña que quedó vieja recibe «Otra persona cambió esta tarifa» y no pisa nada.
+ */
+const base = inject("baseDePruebas");
+
+describe.skipIf(base === null)("recorrido de tarifas", () => {
+  let mundo: MundoDelRecorrido;
+  let navegador: Browser;
+  let contexto: BrowserContext;
+  let pagina: Page;
+  let vigilante: Vigilante;
+
+  const contar = async (sql: string, parametros: unknown[]) =>
+    Number((await mundo.mundo.dueno.query<{ n: string }>(sql, parametros)).rows[0]?.n);
+
+  beforeAll(async () => {
+    if (base === null) return;
+    mundo = await armarMundoDelRecorrido(base, {
+      modulos: ["facturacion", "reservas", "catalogo"],
+      activarModulosEnDesarrollo: true,
+    });
+    await productoDeBase(mundo.mundo.dueno, mundo.empresa, { nombre: "Alojamiento" });
+    await productoDeBase(mundo.mundo.dueno, mundo.empresa, { nombre: "Desayuno" });
+    const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
+    navegador = await chromium.launch({
+      ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),
+      args: ["--no-proxy-server"],
+    });
+    contexto = await navegador.newContext({ ignoreHTTPSErrors: true });
+    await contexto.addCookies([...mundo.cookies]);
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+  });
+  afterAll(async () => {
+    await navegador?.close();
+    await mundo?.cerrar();
+  });
+
+  it("desde el menú: sin tarifas lo dice; agregar con doble toque deja UNA", async () => {
+    await pagina.goto(`${mundo.url}/reservas/habitaciones`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Tarifas", exact: true }).click();
+    await pagina.waitForURL("**/reservas/tarifas");
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText("Todavía no hay tarifas.").waitFor();
+    await pagina.goto(`${mundo.url}/reservas/tarifas`);
+    await pagina.waitForLoadState("networkidle");
+
+    await pagina.getByRole("button", { name: "Agregar tarifa" }).click();
+    const alta = pagina.getByRole("dialog");
+    await alta.getByLabel("Nombre", { exact: true }).fill("Rack");
+    await alta.getByLabel("Concepto base").selectOption({ label: "Alojamiento" });
+    await alta.getByLabel("Se cobra").selectOption({ label: "Por armado" });
+    await alta.getByLabel("Redondeo").selectOption("100");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await alta.getByRole("button", { name: "Guardar" }).dblclick();
+    await respuesta;
+    await pagina.getByRole("main").getByRole("link", { name: "Rack", exact: true }).waitFor();
+    expect(
+      await contar("select count(*)::text as n from tarifa where empresa_id = $1", [mundo.empresa]),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("la ficha: editar, pausar y reactivar; la pestaña vieja no pisa nada", async () => {
+    const { rows } = await mundo.mundo.dueno.query<{ id: string }>(
+      "select id from tarifa where empresa_id = $1",
+      [mundo.empresa],
+    );
+    const ficha = `${mundo.url}/reservas/tarifas/tarifa?id=${rows[0]?.id as string}`;
+    await pagina.getByRole("main").getByRole("link", { name: "Rack", exact: true }).click();
+    await pagina.waitForURL(ficha);
+    await pagina.goto(`${mundo.url}/reservas/tarifas/tarifa?id=${rows[0]?.id as string}`);
+    await pagina.waitForLoadState("networkidle");
+    const vieja = pagina;
+
+    ({ pagina, vigilante } = await otraPestana(contexto, vigilante, HOST_DEL_RECORRIDO));
+    await pagina.goto(ficha);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Editar", exact: true }).click();
+    await pagina.getByRole("dialog").getByLabel("Nombre", { exact: true }).fill("Rack 2027");
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("dialog").getByRole("button", { name: "Guardar" }).click(),
+    );
+    await pagina.getByRole("heading", { name: "Rack 2027" }).waitFor();
+
+    await vieja.getByRole("button", { name: "Editar", exact: true }).click();
+    await vieja.getByRole("dialog").getByLabel("Nombre", { exact: true }).fill("Pisada");
+    await esperarLaAccion(vieja, () =>
+      vieja.getByRole("dialog").getByRole("button", { name: "Guardar" }).click(),
+    );
+    await vieja.getByText("Otra persona cambió esta tarifa. Volvé a abrirla.").waitFor();
+
+    for (const [boton, despues] of [
+      ["Pausar", "Reactivar"],
+      ["Reactivar", "Pausar"],
+    ] as const) {
+      await pagina.getByRole("button", { name: boton, exact: true }).click();
+      await esperarLaAccion(pagina, () =>
+        pagina.getByRole("dialog").getByRole("button", { name: boton, exact: true }).click(),
+      );
+      await pagina.getByRole("button", { name: despues, exact: true }).waitFor();
+    }
+    expect(
+      await contar(
+        "select count(*)::text as n from tarifa where empresa_id = $1 and nombre = 'Rack 2027' and estado = 'ACTIVA' and version = 4",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("conceptos: agregar «Desayuno» incluido, repetir avisa y quitarlo", async () => {
+    await pagina.reload();
+    await pagina.waitForLoadState("networkidle");
+    const agregar = async () => {
+      await pagina.getByRole("button", { name: "Agregar concepto" }).click();
+      const alta = pagina.getByRole("dialog");
+      await alta.getByLabel("Concepto", { exact: true }).selectOption({ label: "Desayuno" });
+      await alta.getByLabel("Rol").selectOption({ label: "Adicional" });
+      await alta.getByLabel("Se cobra").selectOption({ label: "Por persona adulta" });
+      await alta.getByLabel("Incluido").check();
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      await esperarLaAccion(pagina, () => alta.getByRole("button", { name: "Guardar" }).click());
+    };
+    await agregar();
+    await pagina.getByRole("main").getByText("Incluido").waitFor();
+    await agregar();
+    await pagina.getByText("Ese concepto ya está en la tarifa.").waitFor();
+    await pagina.getByRole("dialog").getByRole("button", { name: "Cancelar" }).click();
+
+    const fila = pagina.getByRole("listitem").filter({ hasText: "Desayuno" });
+    await fila.getByRole("button", { name: "Quitar" }).click();
+    await pagina.getByText("Se quitan sus precios y reglas.").waitFor();
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("dialog").getByRole("button", { name: "Quitar" }).click(),
+    );
+    await expect.poll(() => fila.count()).toBe(0);
+    expect(
+      await contar(
+        "select count(*)::text as n from concepto_de_tarifa where empresa_id = $1 and vigente",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+});

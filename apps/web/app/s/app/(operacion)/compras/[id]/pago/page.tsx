@@ -4,13 +4,16 @@ import { cargarLaFichaDeCompra } from "../../../../../../../servidor/compras";
 import { accionesDeLaCompra } from "../../../../../../../servidor/ofertas-de-compras";
 import {
   cargarLasCajasParaPagar,
+  facturasConDiferenciasSinResolver,
   hoyParaElPago,
   nuevaClaveDePago,
 } from "../../../../../../../servidor/pago-de-factura";
+import { Aviso } from "../../../../../../../ui/componentes/Aviso";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { formatearImporte } from "../../../../../../../ui/patrones/formato-fiscal";
 import { FormularioDeDeclararPago } from "../../../../../../../ui/plantillas/compras/pago/FormularioDeDeclararPago.cliente";
 import { textosDeCompras } from "../../../../../../../ui/plantillas/compras/textos-de-compras";
+import { Pila } from "../../../../../../../ui/primitivas/Pila";
 import { declararElPagoAccion } from "../../../../acciones-de-pago-de-factura";
 
 type PropsDePagina = Readonly<{ params: Promise<{ id: string }> }>;
@@ -41,38 +44,46 @@ export default async function PaginaDeDeclararElPago({ params }: PropsDePagina) 
       }
       const cajas = await cargarLasCajasParaPagar(contexto);
       if (!cajas.ok) return <ErrorDelDetalle error={cajas.error} />;
+      const conDiferencias = await facturasConDiferenciasSinResolver(contexto, [
+        factura.comprobanteId,
+      ]);
       return conTitulo(
         `${textos.declararPago} · ${textos.compra} ${String(ficha.dato.numero)}`,
-        <FormularioDeDeclararPago
-          accion={declararElPagoAccion.bind(
-            null,
-            ficha.dato.recepcionId,
-            factura.comprobanteId,
-            nuevaClaveDePago(),
-          )}
-          importe={formatearImporte(factura.netoAPagar.monto)}
-          hoy={hoy}
-          cajas={cajas.dato.cajas}
-          textos={{
-            importe: textos.importe,
-            fecha: textos.fecha,
-            medio: textos.medio,
-            caja: textos.caja,
-            motivo: textos.motivo,
-            sinElegir: textos.sinElegir,
-            declararPago: textos.declararPago,
-            agregarMedio: textos.agregarMedio,
-            quitar: textos.quitar,
-            medios: {
-              EFECTIVO: textos.medioDePago("EFECTIVO"),
-              TARJETA_DEBITO: textos.medioDePago("TARJETA_DEBITO"),
-              TARJETA_CREDITO: textos.medioDePago("TARJETA_CREDITO"),
-              TRANSFERENCIA: textos.medioDePago("TRANSFERENCIA"),
-              QR: textos.medioDePago("QR"),
-              OTRO: textos.medioDePago("OTRO"),
-            },
-          }}
-        />,
+        <Pila separacion={3}>
+          {conDiferencias.has(factura.comprobanteId) ? (
+            <Aviso tono="aviso">{textos.facturaConDiferencias}</Aviso>
+          ) : null}
+          <FormularioDeDeclararPago
+            accion={declararElPagoAccion.bind(
+              null,
+              ficha.dato.recepcionId,
+              factura.comprobanteId,
+              nuevaClaveDePago(),
+            )}
+            importe={formatearImporte(factura.netoAPagar.monto)}
+            hoy={hoy}
+            cajas={cajas.dato.cajas}
+            textos={{
+              importe: textos.importe,
+              fecha: textos.fecha,
+              medio: textos.medio,
+              caja: textos.caja,
+              motivo: textos.motivo,
+              sinElegir: textos.sinElegir,
+              declararPago: textos.declararPago,
+              agregarMedio: textos.agregarMedio,
+              quitar: textos.quitar,
+              medios: {
+                EFECTIVO: textos.medioDePago("EFECTIVO"),
+                TARJETA_DEBITO: textos.medioDePago("TARJETA_DEBITO"),
+                TARJETA_CREDITO: textos.medioDePago("TARJETA_CREDITO"),
+                TRANSFERENCIA: textos.medioDePago("TRANSFERENCIA"),
+                QR: textos.medioDePago("QR"),
+                OTRO: textos.medioDePago("OTRO"),
+              },
+            }}
+          />
+        </Pila>,
       );
     },
   );
