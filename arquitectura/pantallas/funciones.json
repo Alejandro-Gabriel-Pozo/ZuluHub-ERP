@@ -95,10 +95,8 @@
       "ruta": "web:/s/app/ventas/tickets-del-dia/[ticketId]"
     },
     "caja.devolverDineroSinNotaDeCredito": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "C2 (17/12/2026): la excepción «devolver sin nota de crédito» ya llega desde la frontera web (devolver-web.ts, campo sinNotaDeCredito); el control de la hoja «Devolver» es otro encargo con su inventario de textos propio.",
-      "tramo": "C2b: control «Devolver sin nota de crédito» en la hoja de devolver de la ficha del ticket.",
-      "vence": "2027-02-26"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/tickets-del-dia/[ticketId]"
     },
     "caja.editarCaja": {
       "estado": "CON_PANTALLA",
