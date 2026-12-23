@@ -4,13 +4,13 @@ import { Texto } from "../../primitivas/Texto";
 import { FiltroDeEstado } from "./FiltroDeEstado.cliente";
 import {
   fechaVisible,
-  importeVisible,
   nombreDelEstado,
   t,
   tonoDelEstado,
   type EstadoEnPantalla,
 } from "./modelo-de-presupuestos";
 import estilos from "./Presupuestos.module.css";
+import { formatearImporte } from "../../patrones/formato-fiscal";
 import {
   rutaDelPresupuesto,
   RUTA_DE_LA_PLANTILLA,
@@ -59,7 +59,7 @@ export function PantallaDeLista({
                 {t("presupuestos.campo.vale_hasta")} {fechaVisible(f.validezHasta)}
               </Texto>
               <Texto como="span">
-                {t("presupuestos.campo.total")} {importeVisible(f.total)}
+                {t("presupuestos.campo.total")} {formatearImporte(f.total)}
               </Texto>
             </div>
           </li>

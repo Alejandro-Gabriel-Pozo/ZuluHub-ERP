@@ -88,7 +88,7 @@ export const FICHA_DE_RESERVA = {
     },
     {
       id: "cancelar",
-      texto: "catalogo.accion.cancelar",
+      texto: "reservas.reserva.cancelar_habitacion",
       hace: { envia: "estadias.cancelar" },
       sinPermiso: "AUSENTE",
     },
@@ -227,11 +227,15 @@ export const FICHA_DE_RESERVA = {
       "línea de una habitación cancelada",
       USO_DE_LA_VENTANA,
     ),
-    "catalogo.accion.cancelar": de(
-      USO_DEL_MODELO,
-      "botón de la habitación confirmada",
-      "título y botón de la ventana de cancelar",
-    ),
+    "catalogo.accion.cancelar": de(USO_DEL_MODELO, "título de la ventana de cancelar"),
+    "reservas.reserva.cancelar_habitacion": {
+      usos: [USO_DEL_MODELO, "botón de la habitación confirmada", "botón que confirma la ventana"],
+      fuente: {
+        decidio: "el dueño, 23/12/2026: «SI , ES MÁS CLARO» (DEC-RES-083)",
+        donde:
+          "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (por asentar en 11-especificaciones/decisiones-del-dueno-2026-12.md) y arquitectura/decisiones/registro/DEC-RES-083.json del repositorio de código",
+      },
+    },
     "ventas.ticket.volver": de(
       USO_DE_LA_VENTANA,
       "botón que cierra la ventana sin cancelar",
