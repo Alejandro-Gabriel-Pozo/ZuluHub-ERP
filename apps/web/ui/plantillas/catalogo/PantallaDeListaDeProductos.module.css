@@ -46,6 +46,11 @@
   column-gap: var(--espacio-3);
 }
 
+/* Las marcas no se tocan: si bajan de renglón quedan sobre el relleno del enlace, y el toque tiene que pasar a él. */
+.renglon > :not(.enlaceDelNombre) {
+  pointer-events: none;
+}
+
 /* El enlace ocupa las dos líneas (nombre y clase): su relleno de abajo, de un renglón, queda debajo del texto de la clase, que se le sube encima y deja pasar el toque. Así el enlace mide 48 px o más sin agrandar la tarjeta, y un nombre largo nunca se pisa. */
 .enlaceDelNombre {
   display: block;

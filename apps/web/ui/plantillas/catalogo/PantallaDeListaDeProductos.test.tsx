@@ -358,4 +358,34 @@ describe("lista de productos", () => {
       );
     }
   });
+
+  it("tocar el medio del nombre abre el producto aunque la marca de estado baje de renglón", async () => {
+    await ventana(390);
+    // Importe enorme y nombre corto: la columna es angosta y «Falta completar» no entra al lado del nombre.
+    await render(
+      pantalla(FILTROS_POR_DEFECTO, {
+        productos: [
+          {
+            id: "m1",
+            nombre: "Medialuna",
+            claseDeUso: "REVENTA",
+            estado: "FALTA_COMPLETAR",
+            seccion: null,
+            precio: { tipo: "EMPRESA", importe: "12345678901.50" },
+          },
+        ],
+        siguiente: null,
+      }),
+    );
+    const enlace = page.getByRole("link", { name: "Medialuna" }).element();
+    const marca = lista().querySelector("[data-tono]") as HTMLElement;
+    const caja = enlace.getBoundingClientRect();
+    // La marca quedó debajo del nombre (es el caso que se quiere probar).
+    expect(marca.getBoundingClientRect().top).toBeGreaterThan(caja.top + 8);
+    const tocado = document.elementFromPoint(
+      caja.left + caja.width / 2,
+      caja.top + caja.height / 2,
+    );
+    expect(enlace.contains(tocado)).toBe(true);
+  });
 });
