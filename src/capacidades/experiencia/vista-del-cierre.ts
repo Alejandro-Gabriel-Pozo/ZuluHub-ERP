@@ -57,6 +57,7 @@ export type CobroDelCierre = Readonly<{
   medioNombre: string | null;
   cuentaNombre: string | null;
   registradoPor: string | null;
+  anulado: boolean;
   /** La jornada está en cierre y quien mira puede corregir: la misma regla del caso de uso (la pantalla no decide). */
   correccionPosible: boolean;
   ultimaCorreccion: Readonly<{ por: string | null; en: string; motivo: string }> | null;
@@ -76,6 +77,22 @@ export type CorreccionPosteriorDelCierre = Readonly<{
   registradoPor: string | null;
   /** ISO UTC. */
   registradoEn: string;
+}>;
+
+/** Una salida de plata de la jornada (egreso de caja): solo lectura. */
+export type SalidaDelCierre = Readonly<{
+  id: string;
+  /** El código del nombre del movimiento (`SALIDA_DE_DINERO`, `PAGO_A_PROVEEDOR`...). */
+  nombre: string;
+  /** El nombre del rubro; `null` si no tiene o quien mira no puede ver rubros. */
+  rubro: string | null;
+  motivo: string | null;
+  medioTipo: string;
+  medioNombre: string | null;
+  cuentaNombre: string | null;
+  /** Importe en ARS como texto decimal con signo (ADR-006). */
+  importe: string;
+  anulada: boolean;
 }>;
 
 /** Un medio activo y las cuentas de cobro activas de la sucursal que admite: las opciones del diálogo «Corregir medio». */
@@ -107,4 +124,6 @@ export type CierreParaLaPantalla = Readonly<{
   medios: readonly MedioParaCorregir[];
   /** Solo con la jornada CERRADA: las correcciones que se registraron después, por orden de registro. Vacío en cualquier otro estado. */
   correccionesPosteriores: readonly CorreccionPosteriorDelCierre[];
+  /** Solo con la jornada CERRADA y alguna salida; `null` si no. `total` lo suma el servidor sobre todas, sin las anuladas. */
+  salidas: Readonly<{ salidas: readonly SalidaDelCierre[]; total: string }> | null;
 }>;

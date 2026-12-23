@@ -22,6 +22,7 @@ import {
   sumaDeImportes,
   textoDelEfectivo,
   tonoDeLaDiferencia,
+  totalesPorMedio,
   type MovimientoDeLaCaja,
   type UltimaSesionDeLaCaja,
 } from "../../apps/web/ui/plantillas/caja/modelo-de-la-caja";
@@ -578,5 +579,21 @@ describe("pedidos de las acciones", () => {
       "",
     );
     expect(sinLineas.conformeGeneral).toBe(false);
+  });
+});
+
+describe("totales por medio de la sesión", () => {
+  it("con solo efectivo, o sin líneas, no hay totales: el efectivo ya está arriba", () => {
+    expect(totalesPorMedio([])).toEqual([]);
+    expect(totalesPorMedio([efectivo("1500.00")])).toEqual([]);
+    expect(totalesPorMedio([efectivo("1.00"), efectivo("2.00")])).toEqual([]);
+  });
+
+  it("con otro medio, una fila por línea (también la del efectivo): clave de medio y cuenta, rótulo con la cuenta y lo esperado", () => {
+    expect(totalesPorMedio([efectivo("1500.00"), debito("250.50"), qr("10.00")])).toEqual([
+      { clave: "m-ef:", rotulo: "Efectivo", importe: "$ 1.500,00" },
+      { clave: "m-de:c-1", rotulo: "Tarjeta de débito · Posnet 1", importe: "$ 250,50" },
+      { clave: "m-qr:", rotulo: "QR · Sin cuenta", importe: "$ 10,00" },
+    ]);
   });
 });

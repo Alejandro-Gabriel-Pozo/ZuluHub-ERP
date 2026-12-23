@@ -6,6 +6,7 @@ import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-par
 import { fechaYHoraParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import type { TonoDeEstado } from "../../componentes/Insignia";
 import { formatearImporte } from "../../patrones/formato-fiscal";
+import { rotuloDeLaCuenta, rotuloDelMovimiento } from "../caja/modelo-de-la-caja";
 import { nombreDelTipo } from "../caja/modelo-de-medios-de-pago";
 
 /**
@@ -104,6 +105,8 @@ export type CobroVisto = Readonly<{
   medio: string;
   registradoPor: string | null;
   puedeCorregir: boolean;
+  /** «Anulado», o `null`: un cobro anulado no ofrece «Corregir medio». */
+  anulado: string | null;
   corregidoPor: string | null;
   motivo: string | null;
 }>;
@@ -118,6 +121,23 @@ export type CorreccionPosteriorVista = Readonly<{
   motivo: string;
   /** «Registrado por {correo} · {fecha y hora}» (DEC-CAJ-117); `null` si no se conoce quién (no se inventa un nombre). */
   constancia: string | null;
+}>;
+
+/** Las salidas de plata de la jornada cerrada, con su total; solo lectura. */
+export type SalidasVistas = Readonly<{
+  titulo: string;
+  rotuloDelTotal: string;
+  total: string;
+  salidas: readonly Readonly<{
+    id: string;
+    /** «Salida de dinero · Limpieza · Compra de hielo». */
+    encabezado: string;
+    /** «Efectivo» o «Tarjeta de débito · Posnet 1». */
+    detalle: string;
+    importe: string;
+    /** «Anulado», o `null`. */
+    anulada: string | null;
+  }>[];
 }>;
 
 export type MedioVisto = Readonly<{
@@ -146,6 +166,8 @@ export type ModeloDelCierre = Readonly<{
   /** El título de la sección «Corrección posterior»; las tarjetas solo salen con la jornada CERRADA y al menos una corrección. */
   tituloDeLasCorrecciones: string;
   correcciones: readonly CorreccionPosteriorVista[];
+  /** Solo con la jornada CERRADA y alguna salida. */
+  salidas: SalidasVistas | null;
   acciones: AccionesDelCierre;
 }>;
 
@@ -251,6 +273,31 @@ function armarLaLinea(
   };
 }
 
+/** El importe sin el signo: bajo «Salida de dinero» ya se entiende que salió. */
+const sinSigno = (monto: string): string => formatearImporte(monto.replace(/^-/, ""));
+
+function armarLasSalidas(salidas: CierreParaLaPantalla["salidas"]): SalidasVistas | null {
+  if (salidas === null) return null;
+  return {
+    titulo: texto({}, "caja.salida.titulo"),
+    rotuloDelTotal: texto({}, "cierre.salidas.total"),
+    total: sinSigno(salidas.total),
+    salidas: salidas.salidas.map((s) => {
+      const medio = nombreDelMedio(s.medioTipo, s.medioNombre);
+      const cuenta = rotuloDeLaCuenta(s.medioTipo, s.cuentaNombre);
+      return {
+        id: s.id,
+        encabezado: [rotuloDelMovimiento(s.nombre), s.rubro, s.motivo]
+          .filter((parte) => parte !== null && parte !== "")
+          .join(" · "),
+        detalle: cuenta === null ? medio : `${medio} · ${cuenta}`,
+        importe: sinSigno(s.importe),
+        anulada: s.anulada ? texto({}, "caja.estado.anulado") : null,
+      };
+    }),
+  };
+}
+
 /** De lo que entrega la composición al modelo de la pantalla, o el motivo por el que no se puede armar (la pantalla sale con el genérico). */
 export function armarElModeloDelCierre(
   cierre: CierreParaLaPantalla,
@@ -289,6 +336,7 @@ export function armarElModeloDelCierre(
                 : `${nombreDelMedio(c.medioTipo, c.medioNombre)} · ${c.cuentaNombre}`,
             registradoPor: c.registradoPor,
             puedeCorregir: c.correccionPosible && acciones.corregirMedio,
+            anulado: c.anulado ? texto({}, "caja.estado.anulado") : null,
             corregidoPor:
               c.ultimaCorreccion === null
                 ? null
@@ -322,6 +370,7 @@ export function armarElModeloDelCierre(
             constancia: lineaDeQuien("cierre.registrado_por", c.registradoPor, c.registradoEn),
           }))
         : [],
+    salidas: estado === "CERRADA" ? armarLasSalidas(cierre.salidas) : null,
     acciones,
   };
 }

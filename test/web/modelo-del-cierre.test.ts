@@ -45,6 +45,7 @@ const cierre = (cambios: Partial<CierreParaLaPantalla> = {}): CierreParaLaPantal
   cobros: null,
   medios: [],
   correccionesPosteriores: [],
+  salidas: null,
   ...cambios,
 });
 
@@ -482,12 +483,19 @@ describe("los cobros", () => {
     medioNombre: null,
     cuentaNombre: "Posnet 1",
     registradoPor: "lucia@ejemplo.com",
+    anulado: false,
     correccionPosible: true,
     ultimaCorreccion: null,
     ...cambios,
   });
   const conCobros = (a: AccionesDelCierre, ...cobros: ReturnType<typeof cobro>[]) =>
     modelo(cierre({ estado: "EN_AUDITORIA", cobros: { cobros, hayMas: false } }), a).cobros;
+
+  it("el cobro anulado lleva «Anulado»; el que no, nada", () => {
+    expect(
+      conCobros(TODO, cobro(), cobro({ cobroId: "k2", anulado: true }))?.map((c) => c.anulado),
+    ).toEqual([null, "Anulado"]);
+  });
 
   it("sin cobros leídos (jornada abierta) no hay lista", () => {
     expect(modelo(cierre()).cobros).toBeNull();
@@ -648,5 +656,72 @@ describe("«Corrección posterior» (DEC-CAJ-115)", () => {
 
   it("una jornada cerrada sin correcciones no tiene ninguna", () => {
     expect(cerrada().correcciones).toEqual([]);
+  });
+});
+
+describe("las salidas del día cerrado (DEC-CAJ-135)", () => {
+  const salida = (cambios: Record<string, unknown> = {}) => ({
+    id: "s1",
+    nombre: "SALIDA_DE_DINERO",
+    rubro: "Limpieza",
+    motivo: "Compra de hielo",
+    medioTipo: "EFECTIVO",
+    medioNombre: null,
+    cuentaNombre: null,
+    importe: "-800.00",
+    anulada: false,
+    ...cambios,
+  });
+  const salidas = { total: "-800.00", salidas: [salida()] };
+
+  it("con la jornada cerrada: el título y el total aprobados, cada salida con su rubro, motivo y medio, sin signo", () => {
+    expect(modelo(cierre({ estado: "CERRADA", salidas })).salidas).toEqual({
+      titulo: "Salida de dinero",
+      rotuloDelTotal: "Total de salidas",
+      total: "$ 800,00",
+      salidas: [
+        {
+          id: "s1",
+          encabezado: "Salida de dinero · Limpieza · Compra de hielo",
+          detalle: "Efectivo",
+          importe: "$ 800,00",
+          anulada: null,
+        },
+      ],
+    });
+  });
+
+  it("la anulada se marca; sin rubro ni motivo queda solo el nombre; un medio con cuenta la lleva", () => {
+    const m = modelo(
+      cierre({
+        estado: "CERRADA",
+        salidas: {
+          total: "0.00",
+          salidas: [
+            salida({
+              nombre: "PAGO_A_PROVEEDOR",
+              rubro: null,
+              motivo: null,
+              medioTipo: "TRANSFERENCIA",
+              cuentaNombre: "Banco",
+              anulada: true,
+            }),
+          ],
+        },
+      }),
+    );
+    expect(m.salidas?.total).toBe("$ 0,00");
+    expect(m.salidas?.salidas[0]).toMatchObject({
+      encabezado: "Pago a proveedor",
+      detalle: "Transferencia · Banco",
+      anulada: "Anulado",
+    });
+  });
+
+  it("solo con la jornada CERRADA, y sin salidas no hay sección", () => {
+    for (const estado of ["ABIERTA", "EN_AUDITORIA", "SIN_ACTIVIDAD"] as const) {
+      expect(modelo(cierre({ estado, salidas })).salidas, estado).toBeNull();
+    }
+    expect(modelo(cierre({ estado: "CERRADA" })).salidas).toBeNull();
   });
 });

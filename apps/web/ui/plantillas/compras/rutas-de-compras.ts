@@ -162,3 +162,10 @@ export const direccionDeProveedoresConSaldo = (orden: "debemos" | "vencidas"): s
   orden === "debemos"
     ? RUTA_DE_PROVEEDORES_CON_SALDO
     : `${RUTA_DE_PROVEEDORES_CON_SALDO}?orden=${orden}`;
+
+export const RUTA_DE_DIFERENCIAS = "/compras/diferencias";
+/** La lista de diferencias en un estado y, si sigue, desde el cursor. */
+export function direccionDeLasDiferencias(estado: string, despues?: string): string {
+  const parametros = new URLSearchParams({ estado, ...(despues === undefined ? {} : { despues }) });
+  return `${RUTA_DE_DIFERENCIAS}?${parametros.toString()}`;
+}

@@ -219,6 +219,10 @@ describe.skipIf(base === null)(
       expect(await pagina.getByLabel("Declarado").count()).toBe(0);
       // Sin correcciones registradas después, no hay ninguna sección «Corrección posterior».
       expect(await titulo("Corrección posterior").count()).toBe(0);
+      // Las salidas del día, plegadas: el total y cada una.
+      await pagina.getByText("Salida de dinero", { exact: true }).last().click();
+      await pagina.getByText("Total de salidas").waitFor();
+      await pagina.getByText("Egreso manual · Compra de hielo").waitFor();
       // La conciliación y los cobros siguen ahí, plegados, para mirarlos.
       await pagina.getByText("Cobros", { exact: true }).click();
       await pagina.getByRole("group", { name: "$ 600,00" }).waitFor();

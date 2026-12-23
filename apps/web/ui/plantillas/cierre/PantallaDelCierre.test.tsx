@@ -503,6 +503,22 @@ describe("declarar el total y el «Conforme general» (paso 2)", () => {
 });
 
 describe("«Corregir medio» (paso 1)", () => {
+  it("un cobro anulado dice «Anulado» y no ofrece «Corregir medio»; el otro sí", async () => {
+    const base = modeloDe({});
+    await render(
+      pantalla({
+        ...base,
+        cobros: (base.cobros ?? []).map((c, i) =>
+          i === 0 ? { ...c, anulado: "Anulado", puedeCorregir: false } : c,
+        ),
+      }),
+    );
+    await expect.element(page.getByText("Anulado", { exact: true })).toBeVisible();
+    expect(page.getByRole("button", { name: "Corregir medio" }).elements()).toHaveLength(
+      (base.cobros ?? []).length - 1,
+    );
+  });
+
   const abrir = async () => {
     await render(pantalla());
     await page
@@ -657,6 +673,39 @@ describe("jornada cerrada: solo se mira", () => {
     expect(page.getByLabelText("Declarado").elements()).toHaveLength(0);
     expect(document.body.textContent).not.toContain("Cerrar el día");
     expect(document.querySelector("ol")).toBeNull();
+  });
+
+  it("las salidas del día van plegadas y, al abrirlas, muestran el total y cada una con su rubro; sin botones", async () => {
+    await render(
+      pantalla(
+        modeloDe({
+          estado: "CERRADA",
+          salidas: {
+            total: "-800.00",
+            salidas: [
+              {
+                id: "s1",
+                nombre: "SALIDA_DE_DINERO",
+                rubro: "Limpieza",
+                motivo: "Compra de hielo",
+                medioTipo: "EFECTIVO",
+                medioNombre: null,
+                cuentaNombre: null,
+                importe: "-800.00",
+                anulada: false,
+              },
+            ],
+          },
+        }),
+      ),
+    );
+    await page.getByText("Salida de dinero", { exact: true }).click();
+    await expect.element(page.getByText("Total de salidas")).toBeVisible();
+    await expect
+      .element(page.getByText("Salida de dinero · Limpieza · Compra de hielo"))
+      .toBeVisible();
+    expect(page.getByText("$ 800,00").elements()).toHaveLength(2);
+    expect(page.getByRole("button").elements()).toHaveLength(0);
   });
 
   it("la conciliación y los cobros se abren para mirarlos, sin campos ni botones", async () => {
