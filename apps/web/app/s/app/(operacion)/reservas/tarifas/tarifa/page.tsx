@@ -14,6 +14,7 @@ import {
   agregarTemporadaAccion,
   darDeBajaTemporadaAccion,
   editarTarifaAccion,
+  guardarPreciosAccion,
   pausarTarifaAccion,
   quitarConceptoAccion,
   reactivarTarifaAccion,
@@ -50,6 +51,8 @@ export default async function PaginaDeLaTarifa({
             agregarTemporadaAccion.bind(null, clave, tarifa.id, tarifa.version),
           darDeBajaTemporada: (temporadaId) =>
             darDeBajaTemporadaAccion.bind(null, tarifa.id, tarifa.version, temporadaId),
+          guardarPrecios: (clave, temporadaId) =>
+            guardarPreciosAccion.bind(null, clave, tarifa.id, tarifa.version, temporadaId),
           quitarConcepto: (conceptoId) =>
             quitarConceptoAccion.bind(null, tarifa.id, tarifa.version, conceptoId),
           cambiarEstado: (reactivar) =>

@@ -7,6 +7,13 @@ import { PASOS_DE_REDONDEO } from "../../../../../src/primitivas/dinero/variacio
 import { fechaCivilDesdeTexto } from "../../../../../src/primitivas/tiempo/fecha-civil";
 import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
 import { nochesEntre } from "../../../../../src/primitivas/tiempo/noches";
+import {
+  armarLosPrecios,
+  textosDeLaGrilla,
+  type CasillaDeLaFicha,
+  type PreciosDeUnConcepto,
+  type TextosDeLaGrilla,
+} from "./modelo-de-precios-de-tarifa";
 import { rutaDeLaTarifa } from "./rutas-de-reservas";
 
 /**
@@ -153,6 +160,7 @@ export function armarLasTarifas(
 
 type ConceptoDeLaFicha = Readonly<{
   id: string;
+  productoId: string;
   producto: string;
   rol: string;
   cobro: string;
@@ -173,6 +181,10 @@ type FilaDeTemporada = Readonly<{
   /** «Del 01/01/2027 al 01/03/2027 · 59 noches». */
   fechas: string;
   darDeBaja: boolean;
+  /** La grilla de la temporada; `null` sin tipos de habitación o conceptos a tarifar que mostrar. */
+  precios: Readonly<{ conceptos: readonly PreciosDeUnConcepto[]; editar: boolean }> | null;
+  /** «Faltan precios: Triple»; `null` si no falta ninguno. */
+  faltan: string | null;
 }>;
 
 export type TarifaArmada = Readonly<{
@@ -197,6 +209,7 @@ export type TarifaArmada = Readonly<{
   /** «Agregar temporada»; `null` sin la oferta de editar. */
   agregarTemporada: string | null;
   textos: TextosDeTarifas;
+  grilla: TextosDeLaGrilla;
 }>;
 
 /** «Del … al … · N noches»: `hasta` es el día siguiente a la última noche. Una fecha que no lo es lanza. */
@@ -217,7 +230,14 @@ export function armarLaTarifa(
   t: TarifaDeLaLista &
     Readonly<{
       conceptos: readonly ConceptoDeLaFicha[];
-      temporadas: readonly Readonly<{ id: string; desde: string; hasta: string }>[];
+      temporadas: readonly Readonly<{
+        id: string;
+        desde: string;
+        hasta: string;
+        precios: Readonly<Record<string, string>>;
+        sinPrecio: readonly string[];
+      }>[];
+      casillas: readonly CasillaDeLaFicha[] | null;
     }>,
   ofertas: OfertasDeTarifas,
   volver: string,
@@ -272,13 +292,23 @@ export function armarLaTarifa(
         : null,
     tituloDeTemporadas: texto(d, "reservas.tarifas.temporadas"),
     sinTemporadas: t.temporadas.length === 0 ? texto(d, "reservas.tarifas.sin_temporadas") : null,
-    temporadas: t.temporadas.map((p) => ({
-      id: p.id,
-      fechas: fechasDeLaTemporada(p.desde, p.hasta, d),
-      darDeBaja: ofertas.editarTarifa === true,
-    })),
+    temporadas: t.temporadas.map((p) => {
+      const conceptos = armarLosPrecios(t.casillas ?? [], p.precios, t.conceptos, d);
+      return {
+        id: p.id,
+        fechas: fechasDeLaTemporada(p.desde, p.hasta, d),
+        darDeBaja: ofertas.editarTarifa === true,
+        precios:
+          conceptos.length === 0 ? null : { conceptos, editar: ofertas.editarTarifa === true },
+        faltan:
+          p.sinPrecio.length === 0
+            ? null
+            : texto(d, "reservas.tarifas.faltan_precios", { tipos: p.sinPrecio.join(", ") }),
+      };
+    }),
     agregarTemporada:
       ofertas.editarTarifa === true ? texto(d, "reservas.tarifas.agregar_temporada") : null,
     textos,
+    grilla: textosDeLaGrilla(d),
   };
 }
