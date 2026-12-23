@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
-import { FICHA_DEL_PORTAL } from "../../src/capacidades/pantallas/ficha-del-portal";
+import { FICHA_DE_PORTAL } from "../../src/capacidades/pantallas/ficha-de-portal";
 import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
 
 /**
@@ -9,7 +9,7 @@ import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
  * página, el modelo y el formulario está declarado en la ficha. Previene: un botón con una acción que no existe, un texto sin fuente y una ruta que se mueve sin que la ficha lo note.
  */
 describe("ficha de la pantalla «Portal»", () => {
-  const ficha = FICHA_DEL_PORTAL;
+  const ficha = FICHA_DE_PORTAL;
 
   it("sus archivos existen", () => {
     for (const archivo of ficha.archivos) expect(() => readFileSync(archivo)).not.toThrow();
