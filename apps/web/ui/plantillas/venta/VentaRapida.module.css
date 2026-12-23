@@ -344,6 +344,9 @@
   grid-column: 1;
   order: 1;
   justify-self: start;
+  /* Con poco lugar (importe largo, letra ancha del equipo) el número baja de renglón: así el botón se angosta y «Cobrar» no se sale. */
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .barra .total {
