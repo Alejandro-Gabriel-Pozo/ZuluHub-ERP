@@ -102,16 +102,21 @@ export async function exigirElPermiso(
   return exigirAccion(reglas, accion, () => tx.autorizacion.delActor(contexto));
 }
 
-/** El permiso del precio de un alta (ninguno si no pacta precio). */
+/**
+ * El permiso del precio de un alta. El importe suelto (`importePactado`) es un precio escrito a mano: exige `estadias.ajustar_precio`, igual que escribirlo por noche (DEC-RES-058; recepción
+ * pacta solo al precio de la tarifa). Sin precio ni importe, ninguno.
+ */
 export async function exigirElPermisoDelAlta(
   tx: TxDeReservas,
   contexto: ContextoOperativo,
   reglas: ReglasDeEmpresa,
   precio: PrecioLeido | null,
+  importeSuelto: string | null,
 ) {
-  return precio === null
+  if (precio !== null) return exigirElPermiso(tx, contexto, reglas, accionDelPrecio(precio));
+  return importeSuelto === null
     ? ok(null)
-    : exigirElPermiso(tx, contexto, reglas, accionDelPrecio(precio));
+    : exigirElPermiso(tx, contexto, reglas, "estadias.ajustar_precio");
 }
 
 export function huellaDelPacto(estadiaId: string, precio: PrecioLeido): string {

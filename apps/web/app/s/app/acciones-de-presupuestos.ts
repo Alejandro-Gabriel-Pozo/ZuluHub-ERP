@@ -1,6 +1,10 @@
 "use server";
 
 import {
+  guardarLaPlantillaDeLaHoja,
+  type FijadoPorLaPagina,
+} from "../../../servidor/plantilla-de-presupuesto";
+import {
   anularDesdeLaHoja,
   guardarElReemplazo,
   guardarLaEdicion,
@@ -63,4 +67,13 @@ export async function rechazarPresupuestoAccion(
 ): Promise<ResultadoDeHoja> {
   void previo;
   return responderDesdeLaHoja(presupuestoId, versionEsperada, "RECHAZADO", datos);
+}
+
+export async function guardarPlantillaAccion(
+  fijado: FijadoPorLaPagina,
+  previo: ResultadoDeHoja,
+  datos: FormData,
+): Promise<ResultadoDeHoja> {
+  void previo;
+  return guardarLaPlantillaDeLaHoja(fijado, datos);
 }

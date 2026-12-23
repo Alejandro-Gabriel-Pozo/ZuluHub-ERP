@@ -12,6 +12,8 @@ export const PERMISOS_DE_PRESUPUESTOS = {
   "presupuestos.ajustar_precio": ["GERENTE", "ADMINISTRADOR"],
   "presupuestos.registrar_respuesta": ["GERENTE", "ADMINISTRADOR"],
   "presupuestos.anular": ["GERENTE", "ADMINISTRADOR"],
+  // La plantilla lleva el CBU que se imprime: solo el gerente (piso SOLO_GERENTE de 0223; SUPUESTO (DEC-VEN-126)).
+  "presupuestos.configurar_documento": ["GERENTE"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["presupuestos"]["acciones"],
   readonly RolDeEmpresa[]

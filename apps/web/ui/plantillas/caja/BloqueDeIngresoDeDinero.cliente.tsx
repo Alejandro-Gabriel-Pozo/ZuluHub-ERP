@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Boton } from "../../componentes/Boton.cliente";
@@ -11,7 +12,12 @@ import {
   type IngresoRegistrado,
 } from "./FormularioDeIngresoDeDinero.cliente";
 import { HojaDeAnularElIngreso } from "./HojaDeAnularElIngreso.cliente";
-import { nombreDelMedioDelIngreso, type MedioDelIngreso } from "./modelo-de-ingreso-de-dinero";
+import { ListaDeIngresos } from "./ListaDeIngresos.cliente";
+import {
+  nombreDelMedioDelIngreso,
+  type IngresoListado,
+  type MedioDelIngreso,
+} from "./modelo-de-ingreso-de-dinero";
 import estilos from "./PantallaDeCaja.module.css";
 
 /** Las acciones de servidor de la pantalla: reciben el pedido tal cual se armó y devuelven la respuesta ya traducida. */
@@ -36,14 +42,18 @@ export function BloqueDeIngresoDeDinero({
   cajaId,
   nombreDeLaCaja,
   medios,
+  ingresos,
   acciones,
 }: Readonly<{
   cajaId: string;
   nombreDeLaCaja: string;
   medios: readonly MedioDelIngreso[];
+  /** Los de la sesión abierta, del más reciente al más antiguo. */
+  ingresos: readonly IngresoListado[];
   acciones: AccionesDeIngresoDeDinero;
 }>) {
   const [vista, setVista] = useState<Vista>({ tipo: "formulario", vez: 0 });
+  const router = useRouter();
   const vacio = () => {
     setVista({ tipo: "formulario", vez: vista.vez + 1 });
   };
@@ -60,6 +70,7 @@ export function BloqueDeIngresoDeDinero({
           registrar={acciones.registrar}
           alRegistrar={(ingreso) => {
             setVista({ tipo: "registrado", ingreso, vez: vista.vez });
+            router.refresh();
           }}
           alCancelar={vacio}
         />
@@ -71,10 +82,21 @@ export function BloqueDeIngresoDeDinero({
           anular={acciones.anular}
           alCambiar={(tipo) => {
             setVista({ tipo, ingreso: vista.ingreso, vez: vista.vez });
+            if (tipo === "anulado") router.refresh();
           }}
           alOtroIngreso={vacio}
         />
       )}
+      <ListaDeIngresos
+        // El que está en el resultado de arriba no se repite en la lista.
+        ingresos={ingresos.filter(
+          (i) => vista.tipo === "formulario" || i.id !== vista.ingreso.movimientoDeDineroId,
+        )}
+        anular={acciones.anular}
+        alAnular={() => {
+          router.refresh();
+        }}
+      />
     </section>
   );
 }

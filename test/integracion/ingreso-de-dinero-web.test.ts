@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import {
   abrirLaCaja,
   anularElIngresoDeDinero,
+  cargarLosIngresosDeLasSesiones,
   cargarLosMediosDelIngreso,
   registrarElIngresoDeDinero,
   type DependenciasDeSesionDeCajaWeb,
@@ -230,6 +231,51 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
     });
     expect(codigoDe(anulaAjeno)).toBe("CAJA_ACCION_NO_PERMITIDA");
     expect(await contar("movimiento_caja", m, "and clase = 'ANULACION'")).toBe(0);
+  });
+
+  it("la lista de la sesión: del más reciente al más antiguo, con medio, concepto y quién; el anulado marcado; otra empresa no la ve", async () => {
+    const { m, pedido } = await armar();
+    const primero = await registrarElIngresoDeDinero(d, ctx(m, 5), pedido());
+    const segundo = await registrarElIngresoDeDinero(
+      d,
+      ctx(m, 6),
+      pedido({ importe: "10.00", concepto: "", quienPago: "", confirmaSinIdentificar: true }),
+    );
+    if (!primero.ok || !segundo.ok) throw new Error("no registró");
+    const anulado = await anularElIngresoDeDinero(d, ctx(m, 7), {
+      claveDeIdempotencia: clave(),
+      movimientoDeDineroId: primero.dato.movimientoDeDineroId,
+      motivo: "Error de carga",
+    });
+    expect(anulado.ok).toBe(true);
+    const sesion = (
+      await filas<{ id: string }>("select id from sesion_caja where empresa_id = $1", [m.empresa])
+    )[0]?.id as string;
+    const leido = await cargarLosIngresosDeLasSesiones(d, ctx(m, 8), [sesion]);
+    if (!leido.ok) throw new Error(codigoDe(leido));
+    expect(leido.dato[sesion]).toEqual([
+      {
+        id: segundo.dato.movimientoDeDineroId,
+        importe: { moneda: "ARS", monto: "10.00" },
+        concepto: null,
+        quienPago: null,
+        anulado: false,
+        medios: [{ medioTipo: "EFECTIVO", medioNombre: null, cuentaNombre: null }],
+      },
+      {
+        id: primero.dato.movimientoDeDineroId,
+        importe: { moneda: "ARS", monto: "250.50" },
+        concepto: "Seña de una reserva",
+        quienPago: "Persona de ejemplo",
+        anulado: true,
+        medios: [{ medioTipo: "EFECTIVO", medioNombre: null, cuentaNombre: null }],
+      },
+    ]);
+    const ajena = await armar();
+    const deOtra = await cargarLosIngresosDeLasSesiones(d, ctx(ajena.m, 9), [sesion]);
+    expect(deOtra.ok).toBe(false);
+    const sinSesiones = await cargarLosIngresosDeLasSesiones(d, ctx(m, 9), []);
+    expect(sinSesiones.ok && sinSesiones.dato).toEqual({});
   });
 
   it("un pedido mal formado es el genérico y no escribe; los medios que se ofrecen son los activos de la empresa", async () => {

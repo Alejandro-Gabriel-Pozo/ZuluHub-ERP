@@ -152,6 +152,10 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "caja.ingresosDeLaSesion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/ingreso-de-dinero"
+    },
     "caja.movimientosDeSesion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja"
@@ -1293,11 +1297,8 @@
       "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/saldo-a-favor"
     },
     "cuenta_corriente.exportarCuentaCorriente": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La usa solo código de servidor (ruta de API, trabajo programado o composición): ninguna página la alcanza al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente"
     },
     "cuenta_corriente.habilitarCuentaDelCliente": {
       "estado": "CON_PANTALLA",
@@ -1947,6 +1948,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/[id]"
     },
+    "presupuestos.cargarImagenDePlantilla": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/plantilla"
+    },
     "presupuestos.crearPresupuesto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/nuevo"
@@ -1954,6 +1959,10 @@
     "presupuestos.editarPresupuesto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/[id]/editar"
+    },
+    "presupuestos.guardarPlantillaDePresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/plantilla"
     },
     "presupuestos.listarPresupuestos": {
       "estado": "CON_PANTALLA",
@@ -1966,6 +1975,10 @@
     "presupuestos.registrarRespuesta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/[id]"
+    },
+    "presupuestos.verPlantillaDePresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/plantilla"
     },
     "presupuestos.verPresupuesto": {
       "estado": "CON_PANTALLA",
