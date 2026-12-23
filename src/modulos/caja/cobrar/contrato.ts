@@ -10,7 +10,7 @@ import type { TxDeCaja } from "../casos-de-uso/contrato";
 import type { DatosDelCobro, ErrorDeDatoDelCobro } from "../dominio/datos-del-cobro";
 import type { ErrorDeClave } from "../dominio/idempotencia-de-operacion";
 import type { ErrorDeParDeCobro } from "../dominio/medios";
-import type { ErrorDeResto } from "../dominio/resto-por-par";
+import type { CambioDeMedio, ErrorDeResto } from "../dominio/resto-por-par";
 import type { ErrorAlEgresar } from "../egreso/contrato";
 import type { ReferenciaOpaca } from "../dominio/identidad-del-cobro";
 import type { EstadoDeCaja } from "../dominio/sesion";
@@ -187,6 +187,8 @@ export type EntradaDeDevolverElResto = Readonly<{
   /** La sucursal del TICKET (la fija ventas con el ticket de la base, nunca la pantalla). */
   sucursalDelTicket: string;
   motivo: string;
+  /** DEC-VEN-120: devolver por otro medio lo que saldría por el del cobro. Sin esto, cada resto sale por su medio. */
+  cambios?: readonly CambioDeMedio[] | undefined;
 }>;
 
 export type SalidaDeDevolverElResto = Readonly<{

@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "Al anular un ticket cobrado se elige el medio de devolución: viene propuesto el del cobro y se cambia por otro activo de la sucursal, con motivo y permiso de devoluciones.",
-  "que_cambia": "Tarjeta: «Solo lo registra: el reverso se hace en el posnet». Facturado: sin nota de crédito no, salvo permiso con motivo. La devolución se anula entera, con motivo y jornada abierta, si el dinero no salió. Nunca dos veces (base). Sin construir.",
+  "que_cambia": "Tarjeta: «Solo lo registra: el reverso se hace en el posnet». Facturado: sin nota de crédito no, salvo permiso con motivo. La devolución se anula entera, con motivo y jornada abierta, si el dinero no salió. Nunca dos veces (base). Construido: elegir el medio y el aviso de tarjeta.",
   "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 13: «B: se puede elegir el medio. Es lo que dije el 19/11 y confirmé el 26/11 (Q-D1).» Reemplaza DEC-VEN-100 y DEC-VEN-108."
 }

@@ -174,34 +174,6 @@
       "vence": "2027-02-26"
     },
     {
-      "ruta": "web:/s/app/configuracion-fiscal",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/configuracion-fiscal/certificado-de-arca",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/configuracion-fiscal/certificado-de-arca/[ambiente]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/configuracion-fiscal/datos-fiscales",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/configuracion-fiscal/puntos-de-venta",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/configuracion-fiscal/puntos-de-venta/[id]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/configuracion-fiscal/puntos-de-venta/nuevo",
-      "vence": "2027-02-26"
-    },
-    {
       "ruta": "web:/s/app/cuenta/contacto-de-la-sucursal",
       "vence": "2027-02-26"
     },

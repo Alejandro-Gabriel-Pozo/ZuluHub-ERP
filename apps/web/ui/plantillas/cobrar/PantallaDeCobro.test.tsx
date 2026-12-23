@@ -653,7 +653,7 @@ describe("PantallaDeCobro: el resultado y anular", () => {
         page.getByRole("dialog").getByRole("heading", { name: "Anular y devolver el dinero" }),
       )
       .toBeVisible();
-    await expect.element(page.getByRole("dialog").getByText("Efectivo")).toBeVisible();
+    await expect.element(page.getByRole("dialog").getByText("Efectivo").first()).toBeVisible();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
     await userEvent.fill(campo("Motivo"), "Se cobró de más");
     await userEvent.click(delCuadro("Anular y devolver el dinero"));
