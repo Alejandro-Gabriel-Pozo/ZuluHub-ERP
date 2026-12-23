@@ -18,6 +18,11 @@ import {
 } from "../../src/adaptadores/postgres/transacciones";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
+import {
+  crearRepositorioDeProductos,
+  type CatalogoDb,
+  type RepositorioDeProductos,
+} from "../../src/modulos/catalogo/publico";
 import { crearRepositorioDeEmpresas, type EmpresasDb } from "../../src/modulos/empresas/publico";
 import type { Capacidad } from "../../src/modulos/reservas/publico";
 import {
@@ -69,7 +74,8 @@ const DOBLE: Capacidad = {
   maximoCunas: 1,
 };
 
-type TxDePrueba = TxDeTarifas & Readonly<{ db: Kysely<SinTablas> }>;
+type TxDePrueba = TxDeTarifas &
+  Readonly<{ db: Kysely<SinTablas>; productos: RepositorioDeProductos }>;
 
 function crearEntornoDeTarifas(
   b: BaseDePruebas,
@@ -81,6 +87,7 @@ function crearEntornoDeTarifas(
       tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
       ...crearRepositoriosDeTarifas(db),
+      productos: crearRepositorioDeProductos(db.withTables<CatalogoDb>()),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
       autorizacion,
     });

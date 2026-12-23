@@ -10,6 +10,10 @@ import {
  */
 const TARIFA = {
   id: "t-1",
+  temporadas: [
+    { id: "p-1", desde: "2027-01-01", hasta: "2027-03-01" },
+    { id: "p-2", desde: "2027-04-01", hasta: "2027-04-02" },
+  ],
   nombre: "Rack",
   redondeo: "100",
   pausada: false,
@@ -111,5 +115,26 @@ describe("los conceptos de la ficha", () => {
   it("un rol o un cobro que no se conoce falla: no se muestra crudo", () => {
     const rara = { ...TARIFA, conceptos: [{ ...TARIFA.conceptos[0]!, rol: "OTRO" }] };
     expect(() => armarLaTarifa(rara, TODAS, "/x")).toThrow(RangeError);
+  });
+});
+
+describe("las temporadas de la ficha", () => {
+  it("cada una dice sus fechas y noches; agregar y dar de baja piden la oferta de editar", () => {
+    const t = armarLaTarifa(TARIFA, TODAS, "/x");
+    expect(t.temporadas.map((p) => [p.fechas, p.darDeBaja])).toEqual([
+      ["Del 01/01/2027 al 01/03/2027 · 59 noches", true],
+      ["Del 01/04/2027 al 02/04/2027 · 1 noche", true],
+    ]);
+    expect(t.sinTemporadas).toBeNull();
+    const sin = armarLaTarifa(
+      { ...TARIFA, temporadas: [] },
+      { ...TODAS, editarTarifa: false },
+      "/x",
+    );
+    expect([sin.sinTemporadas, sin.agregarTemporada]).toEqual(["Todavía no hay temporadas.", null]);
+  });
+
+  it("«Última noche» queda con la marca para que la ventana la complete", () => {
+    expect(armarLaTarifa(TARIFA, TODAS, "/x").textos.ultimaNoche).toBe("Última noche: {fecha}");
   });
 });
