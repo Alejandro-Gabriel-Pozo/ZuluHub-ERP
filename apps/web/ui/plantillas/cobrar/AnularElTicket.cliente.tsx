@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
@@ -9,7 +9,15 @@ import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { Superposicion } from "../../patrones/Superposicion";
 import estilos from "./Cobrar.module.css";
-import { type DevolucionAlAnular } from "./modelo-de-anular";
+import { MedioDeLaDevolucion, type Destino } from "./MedioDeLaDevolucion.cliente";
+import {
+  cambiosDeMedio,
+  destinoDeLaLinea,
+  esLaPrimeraDeSuPar,
+  parDeLaLinea,
+  seDevuelveATarjeta,
+  type DevolucionAlAnular,
+} from "./modelo-de-anular";
 import { type TicketAnulado, type VentaCobrada } from "./modelo-de-cobro";
 import { type TextosDeCobrar } from "./textos-de-cobrar";
 import { useEnvioDelPedido } from "./useEnvioDelPedido.cliente";
@@ -54,6 +62,7 @@ export function AnularElTicket({
   const sinCaja = cobrado && devolucion.caja === null;
   const [motivo, setMotivo] = useState("");
   const [sinMotivo, setSinMotivo] = useState(false);
+  const [destinos, setDestinos] = useState<Readonly<Record<string, Destino>>>({});
   const ejemplarNuevoId = useRef<string | null>(null);
   const { envio, enviar, inesperado } = useEnvioDelPedido<TicketAnulado>({
     mandar: anular,
@@ -87,12 +96,14 @@ export function AnularElTicket({
       return;
     }
     ejemplarNuevoId.current ??= nuevoId();
+    const cambios = cobrado ? cambiosDeMedio(devolucion.lineas ?? [], destinos) : [];
     enviar({
       ticketId: venta.ticketId,
       ejemplarBaseId: venta.ejemplarId,
       ejemplarNuevoId: ejemplarNuevoId.current,
       motivo: escrito,
       ...(cobrado && devolucion.caja !== null ? { cajaId: devolucion.caja.cajaId } : {}),
+      ...(cambios.length === 0 ? {} : { cambiosDeMedio: cambios }),
     });
   };
 
@@ -125,13 +136,38 @@ export function AnularElTicket({
                     <span>{devolucion.caja.nombre}</span>
                   </li>
                 )}
-                {(devolucion.lineas ?? []).map((l) => (
-                  <li key={l.clave} data-linea-devuelta>
-                    <span>{l.rotulo}</span>
-                    <span>{formatearImporte(l.importe.monto)}</span>
-                  </li>
+                {(devolucion.lineas ?? []).map((l, i, lineas) => (
+                  <Fragment key={l.clave}>
+                    <li data-linea-devuelta>
+                      <span>{l.rotulo}</span>
+                      <span>{formatearImporte(l.importe.monto)}</span>
+                    </li>
+                    {esLaPrimeraDeSuPar(lineas, i) ? (
+                      <li>
+                        <div className={estilos["medioDeLaLinea"]} data-medio-de-la-devolucion>
+                          <MedioDeLaDevolucion
+                            destino={destinoDeLaLinea(l, destinos)}
+                            medios={devolucion.medios}
+                            medioDelCobro={l.medioDePagoId}
+                            rotuloDelCobro={l.rotulo}
+                            textos={textos}
+                            deshabilitado={congelado}
+                            alCambiar={(destino) => {
+                              setDestinos((previos) => ({
+                                ...previos,
+                                [parDeLaLinea(l)]: destino,
+                              }));
+                            }}
+                          />
+                        </div>
+                      </li>
+                    ) : null}
+                  </Fragment>
                 ))}
               </ul>
+              {seDevuelveATarjeta(devolucion, destinos) ? (
+                <Aviso tono="aviso">{textos.reversoEnPosnet}</Aviso>
+              ) : null}
               {devolucion.lineas === null ? null : (
                 <p className={estilos["total"]}>
                   <strong>{textos.total}</strong>

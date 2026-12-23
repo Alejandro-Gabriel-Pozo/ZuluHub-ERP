@@ -728,4 +728,181 @@ describe.skipIf(base === null)("ventas: anular un ticket cobrado devuelve el din
       expect(await escrituras(e, t)).toEqual(antes);
     });
   });
+
+  describe("eligiendo el medio de devolución (DEC-VEN-120)", () => {
+    const par = (caja: Caja, tipo: Parte[0], cuentaDeCobroId: string | null = null) => ({
+      medioDePagoId: caja.medios[tipo] as string,
+      cuentaDeCobroId,
+    });
+    const anularCon = (
+      e: EscenarioDeVentas,
+      t: Ticket,
+      caja: Caja,
+      cambiosDeMedio: NonNullable<
+        Parameters<MundoDeVentas["casos"]["anularTicket"]>[1]["cambiosDeMedio"]
+      >,
+      cambios: { clave?: string; ejemplarNuevoId?: string } = {},
+      contexto: ContextoOperativo = e.gerente,
+    ) => m.casos.anularTicket(contexto, { ...pedido(e, t, caja, cambios), cambiosDeMedio });
+    const mixto = [
+      ["EFECTIVO", "5999.99"],
+      ["TARJETA_DEBITO", "4000.01"],
+    ] as const;
+
+    it("la parte cobrada con tarjeta sale por transferencia, al centavo, y queda auditado", async () => {
+      const e = await m.escenario();
+      const caja = await m.cajaAbierta(e);
+      const t = await vender(e, caja, mixto);
+      const r = valorDe(
+        await anularCon(e, t, caja, [
+          { de: par(caja, "TARJETA_DEBITO"), a: par(caja, "TRANSFERENCIA") },
+        ]),
+      );
+      expect(r.devolucion?.total).toEqual(ars("10000.00"));
+      expect(await devueltoPorMedio(t)).toEqual({
+        EFECTIVO: "5999.99",
+        TRANSFERENCIA: "4000.01",
+      });
+      const auditado = await m.filas<Fila>(
+        "select despues from auditoria_empresa where accion = 'TICKET_ANULADO' and entidad_id = $1",
+        [t.ticketId],
+      );
+      expect(auditado[0]?.["despues"]).toMatchObject({
+        cambiosDeMedio: [{ de: par(caja, "TARJETA_DEBITO"), a: par(caja, "TRANSFERENCIA") }],
+      });
+    });
+
+    it("todo a efectivo: una sola línea sumada; sin efectivo suficiente no se escribe nada", async () => {
+      const e = await m.escenario();
+      const caja = await m.cajaAbierta(e, { fondo: "4000.01" });
+      const t = await vender(e, caja, mixto);
+      const cambio = [{ de: par(caja, "TARJETA_DEBITO"), a: par(caja, "EFECTIVO") }];
+      const r = valorDe(await anularCon(e, t, caja, cambio));
+      expect(r.devolucion?.lineas).toEqual([
+        { ...par(caja, "EFECTIVO"), importe: ars("10000.00") },
+      ]);
+      // Fondo 4.000,01 + efectivo 5.999,99 salen enteros; lo que queda en la sesión es el cobro con tarjeta.
+      expect(await esperadoDeLaSesion(caja)).toBe(4000.01);
+
+      const pobre = await m.escenario();
+      const otraCaja = await m.cajaAbierta(pobre, { fondo: "0.00" });
+      const u = await vender(pobre, otraCaja, mixto);
+      const antes = await escrituras(pobre, u);
+      expect(
+        falla(
+          await anularCon(pobre, u, otraCaja, [
+            { de: par(otraCaja, "TARJETA_DEBITO"), a: par(otraCaja, "EFECTIVO") },
+          ]),
+        ),
+      ).toBe("CAJA_SIN_EFECTIVO_SUFICIENTE");
+      expect(await escrituras(pobre, u)).toEqual(antes);
+    });
+
+    it("el mismo pedido dos veces es una sola devolución; la misma clave con otro medio es CLAVE_REUTILIZADA", async () => {
+      const e = await m.escenario();
+      const caja = await m.cajaAbierta(e);
+      const t = await vender(e, caja, mixto);
+      const cambio = [{ de: par(caja, "TARJETA_DEBITO"), a: par(caja, "TRANSFERENCIA") }];
+      const ids = { clave: nuevaClave(), ejemplarNuevoId: nuevoId() };
+      valorDe(await anularCon(e, t, caja, cambio, ids));
+      const despues = await escrituras(e, t);
+      expect(valorDe(await anularCon(e, t, caja, cambio, ids)).yaExistia).toBe(true);
+      expect(falla(await anularCon(e, t, caja, [], ids))).toBe("CLAVE_REUTILIZADA");
+      expect(await escrituras(e, t)).toEqual(despues);
+    });
+
+    it("dos usuarios a la vez con medios distintos: entra uno solo y no se devuelve dos veces", async () => {
+      const e = await m.escenario();
+      const caja = await m.cajaAbierta(e);
+      const t = await vender(e, caja, mixto);
+      m.armarBarrera(2);
+      let resultados;
+      try {
+        resultados = await Promise.all([
+          anularCon(e, t, caja, [
+            { de: par(caja, "TARJETA_DEBITO"), a: par(caja, "TRANSFERENCIA") },
+          ]),
+          anular(e, t, caja),
+        ]);
+      } finally {
+        m.soltarBarrera();
+      }
+      expect(resultados.filter((r) => r.ok)).toHaveLength(1);
+      const total = Object.values(await devueltoPorMedio(t)).reduce(
+        (s, v) => s + Math.round(Number(v) * 100),
+        0,
+      );
+      expect(total).toBe(1_000_000);
+    });
+
+    it("anular con otro medio y «Devolver» a la vez: nunca sale más de lo cobrado", async () => {
+      const e = await m.escenario();
+      const caja = await m.cajaAbierta(e);
+      const t = await vender(e, caja, mixto);
+      m.armarBarrera(2);
+      let anulada;
+      try {
+        [anulada] = await Promise.all([
+          anularCon(e, t, caja, [
+            { de: par(caja, "TARJETA_DEBITO"), a: par(caja, "TRANSFERENCIA") },
+          ]),
+          devolver(e, caja, t, [["EFECTIVO", "3000.00"]]),
+        ]);
+      } finally {
+        m.soltarBarrera();
+      }
+      const total = Object.values(await devueltoPorMedio(t)).reduce(
+        (s, v) => s + Math.round(Number(v) * 100),
+        0,
+      );
+      expect(total).toBeLessThanOrEqual(1_000_000);
+      if (anulada.ok) expect(total).toBe(1_000_000);
+      else expect(await estado(t.ticketId)).toBe("COBRADO");
+    });
+
+    it("rechaza sin escribir: origen no cobrado, destino inexistente, de otra empresa o inactivo, y cuenta que no existe", async () => {
+      const e = await m.escenario();
+      const otra = await m.escenario();
+      const caja = await m.cajaAbierta(e);
+      const ajena = await m.cajaAbierta(otra);
+      const t = await vender(e, caja, mixto);
+      const de = par(caja, "TARJETA_DEBITO");
+      const antes = await escrituras(e, t);
+      const rechaza = async (cambio: Parameters<typeof anularCon>[3]) => {
+        expect((await anularCon(e, t, caja, cambio)).ok).toBe(false);
+        expect(await escrituras(e, t)).toEqual(antes);
+      };
+      await rechaza([{ de: par(caja, "TRANSFERENCIA"), a: de }]);
+      await rechaza([{ de, a: { medioDePagoId: nuevoId(), cuentaDeCobroId: null } }]);
+      await rechaza([{ de, a: par(ajena, "TRANSFERENCIA") }]);
+      await rechaza([{ de, a: par(caja, "TRANSFERENCIA", nuevoId()) }]);
+      await m.dueno.query("update medio_de_pago set activo = false where id = $1", [
+        caja.medios["TRANSFERENCIA"],
+      ]);
+      try {
+        await rechaza([{ de, a: par(caja, "TRANSFERENCIA") }]);
+      } finally {
+        await m.dueno.query("update medio_de_pago set activo = true where id = $1", [
+          caja.medios["TRANSFERENCIA"],
+        ]);
+      }
+    });
+
+    it("sin permiso de devoluciones no se anula; un ticket sin cobrar no admite cambios de medio", async () => {
+      const e = await m.escenario();
+      const caja = await m.cajaAbierta(e);
+      const t = await vender(e, caja, mixto);
+      const cambio = [{ de: par(caja, "TARJETA_DEBITO"), a: par(caja, "TRANSFERENCIA") }];
+      expect(falla(await anularCon(e, t, caja, cambio, {}, e.operador))).toBe("SIN_PERMISO");
+      const sinCobrar = await emitido(e);
+      expect(
+        falla(
+          await m.casos.anularTicket(e.gerente, {
+            ...pedido(e, sinCobrar, null),
+            cambiosDeMedio: cambio,
+          }),
+        ),
+      ).toBe("DEVOLUCION_NO_CORRESPONDE");
+    });
+  });
 });

@@ -7,6 +7,7 @@ import { escribirDevolucionEnTx, ORIGEN_DE_LA_COBRANZA } from "../casos-de-uso/d
 import { decidirCajaParaCobrar } from "../dominio/cobrar";
 import { devolucionIdDe, huellaDeLaDevolucion } from "../dominio/devolucion";
 import { exigirClave } from "../dominio/idempotencia-de-operacion";
+import { aplicarCambiosDeMedio } from "../dominio/resto-por-par";
 import { motivoObligatorio } from "../dominio/texto";
 import { restoDeLaCobranza } from "./resto-de-la-cobranza";
 import type {
@@ -20,7 +21,7 @@ import type {
  * (ventas exige `tickets.corregir` y `devoluciones.registrar`) y NO mira la idempotencia de la anulación (ventas la resuelve antes por su clave). Orden: persona, la caja existe, está
  * activa y es de la sucursal del TICKET (una caja de otra sucursal se rechaza aunque esté abierta y no se busca otra), clave y motivo, la cobranza existe en la empresa y sus cobros
  * son de esa sucursal, y el cálculo: por cada par (medio, cuenta) con que se cobró, `resto = cobrado vigente − devuelto vigente` (las devoluciones anuladas no cuentan). Las líneas son los
- * pares con resto, cada una por el suyo; el pedido nunca trae importes ni medios. Falla cerrado, sin escribir, si una devolución previa salió por un par que no se usó para cobrar o si
+ * pares con resto, cada una por el suyo, salvo que el pedido cambie el medio de alguno (DEC-VEN-120: dice de qué par a cuál, nunca importes; el destino lo valida el egreso: medio activo y cuenta de la sucursal). Falla cerrado, sin escribir, si una devolución previa salió por un par que no se usó para cobrar o si
  * el resto de un par da negativo (`DEVOLUCION_PREVIA_POR_OTRO_MEDIO`), o si la suma no es lo que la base dice que queda (`RESTO_INCONSISTENTE`). Sin nada por devolver no mueve caja
  * (`devolucionId: null`). Con algo, escribe los egresos y sus actos con `escribirDevolucionEnTx` (la misma regla que «Devolver»): sesión y jornada abiertas o nada.
  * Previene: que anular un ticket cobrado deje la plata con quien anula y que la devolución descuadre la caja de otra sucursal.
@@ -60,7 +61,10 @@ export async function devolverElRestoEnTx(
 
   const resto = await restoDeLaCobranza(tx, empresaId, entrada.cobranzaId, cobros);
   if (!resto.ok) return resto;
-  const { lineas, total } = resto.valor;
+  const { total } = resto.valor;
+  const cambiadas = aplicarCambiosDeMedio(resto.valor.lineas, entrada.cambios ?? []);
+  if (!cambiadas.ok) return cambiadas;
+  const lineas = cambiadas.valor;
   if (lineas.length === 0) {
     return ok({ devolucionId: null, total: importeAJson(total), lineas: [] });
   }
