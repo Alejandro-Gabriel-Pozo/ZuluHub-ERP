@@ -455,7 +455,9 @@ describe("Recibir contra una orden", () => {
         modo="RECEPCION"
         textos={textosDeNuevaCompra()}
         buscarProductos={() => Promise.resolve({ ok: true, dato: { productos: [] } })}
-        buscarProveedores={() => Promise.resolve({ ok: true, dato: [] })}
+        buscarProveedores={() =>
+          Promise.resolve({ ok: true, dato: { proveedores: [], hayMas: false } })
+        }
         cotizar={() => Promise.resolve({ ok: true, dato: { total: null, renglones: [] } })}
         registrar={registrar}
         agregarProveedor={() =>
@@ -511,5 +513,32 @@ describe("Recibir contra una orden", () => {
       ],
     });
     expect(JSON.stringify(pedidos[0])).not.toContain("precio");
+  });
+});
+
+describe("Nueva orden: el buscador de producto con el campo vacío", () => {
+  it("se abre al tocarlo y avisa que hay más", async () => {
+    const HAY = {
+      productoId: "3e3e3e3e-1111-4222-8333-444444444444",
+      nombre: "Azúcar",
+      unidadBase: "GRAMO",
+      clase: "MATERIA_PRIMA",
+      presentaciones: [],
+    };
+    await render(
+      <PantallaDeNuevaOrden
+        textos={textos}
+        {...servidorFalso().props}
+        buscarProductos={() =>
+          Promise.resolve({ ok: true, dato: { productos: [HAY], hayMas: true } })
+        }
+        sucursales={[{ id: SUCURSAL, nombre: "Sucursal Centro" }]}
+        sucursalInicial={SUCURSAL}
+        esperaDeLaLecturaMs={10}
+      />,
+    );
+    await userEvent.click(page.getByRole("combobox", { name: "Agregar producto" }));
+    await expect.element(page.getByRole("option", { name: /Azúcar/ })).toBeVisible();
+    await expect.element(page.getByText("Escribí para ver más")).toBeVisible();
   });
 });

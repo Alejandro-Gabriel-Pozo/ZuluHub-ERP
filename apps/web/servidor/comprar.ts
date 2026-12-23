@@ -98,13 +98,24 @@ export type {
 export async function buscarProveedoresParaComprar(
   texto: string,
 ): Promise<Respuesta<readonly ProveedorParaElegir[]>> {
+  const r = await buscarProveedoresDeLaCompra(texto);
+  return r.ok ? { ok: true, dato: r.dato.proveedores } : r;
+}
+
+/** Lo mismo, diciendo además si quedaron proveedores afuera de la primera página (el directorio ya lo sabe): «Nueva compra» invita a escribir para verlos. */
+export async function buscarProveedoresDeLaCompra(
+  texto: string,
+): Promise<Respuesta<Readonly<{ proveedores: readonly ProveedorParaElegir[]; hayMas: boolean }>>> {
   const r = await cargarLasPartes({ texto, rol: "proveedor" });
   if (!r.ok) return r;
   return {
     ok: true,
-    dato: r.dato.partes
-      .filter((p) => p.activa)
-      .map((p) => ({ id: p.id, nombre: p.nombre, tieneCuit: p.documento?.tipo === "CUIT" })),
+    dato: {
+      proveedores: r.dato.partes
+        .filter((p) => p.activa)
+        .map((p) => ({ id: p.id, nombre: p.nombre, tieneCuit: p.documento?.tipo === "CUIT" })),
+      hayMas: r.dato.siguiente !== null,
+    },
   };
 }
 

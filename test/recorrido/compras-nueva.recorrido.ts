@@ -154,6 +154,16 @@ describe.skipIf(base === null)("recorrido de «Nueva compra»: de la lista a la 
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("tocar los buscadores de proveedor y de producto VACÍOS abre su lista con lo que hay, sin escribir nada", async () => {
+    await pagina.goto(`${mundo.url}/compras/nueva`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("combobox", { name: "Proveedor" }).click();
+    await pagina.getByRole("option", { name: /Carnes del Sur/ }).click();
+    await pagina.getByRole("combobox", { name: "Agregar producto" }).click();
+    await pagina.getByRole("option", { name: /Bife de chorizo/ }).waitFor();
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("dos pestañas compran el mismo producto a la vez: las dos compras quedan y el stock suma las dos", async () => {
     const otra = await contexto.newPage();
     try {

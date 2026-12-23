@@ -3,8 +3,8 @@
   "fecha": "2026-11-11",
   "quien": "sesión",
   "tipo": "DATOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CORREGIDA",
   "decision": "En el nivel simple la compra no lleva factura; con el nivel de comprobante la factura es opcional; el nivel 3 y el 4 están apagados hasta tener perilla.",
   "que_cambia": "Quien quiera cargar una factura tiene que subir el nivel; se corrige cambiando una regla del caso de uso.",
-  "donde": "src/modulos/compras/casos-de-uso/registrar-compra.ts"
+  "donde": "Reemplazada en parte por DEC-0902: N3 y N4 tienen perilla; la factura sigue opcional. src/modulos/compras/casos-de-uso/registrar-compra.ts"
 }

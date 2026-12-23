@@ -43,6 +43,12 @@ const DELEGADO: FuenteDeTexto = {
 };
 const USO = "apps/web/ui/plantillas/compras/reemplazo/";
 
+const DE_LOS_BUSCADORES: FuenteDeTexto = {
+  decidio: "el dueño, hoja 4 del 22/12/2026, «3. A» y «4. A» (DEC-COM-217)",
+  donde:
+    "arquitectura/decisiones/registro/DEC-COM-217.json (hoja 4 del dueño; todavía no está en Pedernal-docs)",
+};
+
 const DE_LA_DIFERENCIA: FuenteDeTexto = {
   decidio:
     "el dueño, 07/12/2026 (DEC-COM-175): la etiqueta «Motivo de la diferencia», obligatoria solo si la diferencia supera $ 1 por alícuota; maqueta `compras-motivo-de-la-diferencia.html` aprobada el 07/12/2026",
@@ -108,6 +114,10 @@ export const FICHA_DE_REEMPLAZO_DE_COMPRAS = {
         "el campo del motivo de la diferencia de la factura nueva (aparte del «Motivo» del reemplazo), solo cuando el servidor dice que pasa de $ 1 por alícuota o rechazó al guardar",
       ],
       fuente: DE_LA_DIFERENCIA,
+    },
+    "compras.busqueda.escribi_para_ver_mas": {
+      usos: ["debajo de un buscador que quedó con más de 50"],
+      fuente: DE_LOS_BUSCADORES,
     },
     "compras.reemplazo.titulo": {
       usos: [`${USO}textos-de-reemplazo.ts`, "título de «Reemplazar el comprobante»"],

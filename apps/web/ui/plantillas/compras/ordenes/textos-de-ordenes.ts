@@ -34,6 +34,7 @@ export type TextosDeOrdenes = Readonly<{
   quitar: string;
   sinElegir: string;
   sinResultados: string;
+  escribiParaVerMas: string;
   paginaSiguiente: string;
   enviando: string;
   reintentar: string;
@@ -70,6 +71,7 @@ export function textosDeOrdenes(): TextosDeOrdenes {
     quitar: texto({}, "catalogo.accion.quitar"),
     sinElegir: texto({}, "catalogo.dato.sin_elegir"),
     sinResultados: texto({}, "catalogo.lista.sin_resultados"),
+    escribiParaVerMas: texto({}, "compras.busqueda.escribi_para_ver_mas"),
     paginaSiguiente: texto({}, "fiscal.pantalla.listado_pagina_siguiente"),
     enviando: texto({}, "conexion.enviando"),
     reintentar: texto({}, "estado.reintentar"),
