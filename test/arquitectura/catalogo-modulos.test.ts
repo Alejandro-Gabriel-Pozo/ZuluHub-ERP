@@ -151,6 +151,8 @@ const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   "vidrieras.crear": "src/modulos/carta/casos-de-uso/guardar-carta-publica.ts",
   "vidrieras.publicar_en_linea": "src/modulos/carta/casos-de-uso/guardar-carta-publica.ts",
   "vidrieras.retirar_de_linea": "src/modulos/carta/casos-de-uso/guardar-carta-publica.ts",
+  // Cargar un presupuesto es escribir precios a mano: la exige además de «preparar» (`tambien`, DEC-VEN-124).
+  "presupuestos.ajustar_precio": "src/modulos/presupuestos/casos-de-uso/declaraciones.ts",
   // La declara `modulos/portal`, carpeta que `vidriera` todavía no lista en `implementadoPor` (lo mira el PR del portal).
   "vidrieras.administrar_portal": "src/modulos/portal/casos-de-uso/declaraciones.ts",
 };

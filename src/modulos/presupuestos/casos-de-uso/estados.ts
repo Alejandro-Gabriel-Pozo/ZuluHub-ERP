@@ -44,7 +44,7 @@ async function cambiar(
   return dependencias.transacciones.ejecutar(
     { contexto },
     async (tx): Promise<R<SalidaDeCambio>> => {
-      const previo = await prepararCaso(tx, contexto, dependencias.reglas, accion);
+      const previo = await prepararCaso(tx, contexto, dependencias.reglas, [accion]);
       if (!previo.ok) return previo;
       const actual = await presupuestoBloqueado(tx, contexto, cambio.presupuestoId);
       if (!actual.ok) return actual;

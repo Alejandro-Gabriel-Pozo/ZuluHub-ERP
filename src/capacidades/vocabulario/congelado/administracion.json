@@ -389,6 +389,19 @@
       "decision": "DEC-VEN-117"
     }
   },
+  "roles.accion.presupuestos.ajustar_precio": {
+    "porDefecto": "Ajustar precios de presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-124"
+    }
+  },
   "roles.accion.presupuestos.registrar_respuesta": {
     "porDefecto": "Registrar respuestas de presupuestos",
     "usos": [

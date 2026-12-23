@@ -28,6 +28,8 @@ import {
 } from "../../src/modulos/presupuestos/publico";
 import { crearRepositorioDeTenants, type TenantsDb } from "../../src/modulos/tenants/publico";
 import type { Resultado } from "../../src/primitivas/resultado/resultado";
+import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import type { BaseDePruebas } from "./global";
 import { crearCliente } from "./presupuestos-apoyo";
@@ -212,6 +214,41 @@ describe.skipIf(base === null)("presupuestos: casos de uso y consultas", () => {
     const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
     expect(error(await casos.crearPresupuesto(operador(), alta()))).toBe("SIN_PERMISO");
     expect(error(await consultas.listarPresupuestos(operador(), {}))).toBe("SIN_PERMISO");
+  });
+
+  const conRolPropio = async (acciones: readonly string[]) => {
+    const contexto = await personaConRolPropio(dueno, {
+      empresa: m.empresa,
+      sucursal: m.sucursal,
+      acciones,
+      ahora: ahoraDeLaCorrida(),
+    });
+    return contexto;
+  };
+
+  it("«preparar» sin «ajustar precios» no carga, no edita ni reemplaza, y no deja nada; con los dos, sí", async () => {
+    const solo = await conRolPropio(["presupuestos.preparar", "presupuestos.anular"]);
+    const borrador = await crear();
+    const enviado = await crear();
+    await enviar(enviado.id);
+    const antes = [await cuantos(), await ultimoNumero()];
+    expect(error(await casos.crearPresupuesto(solo, alta()))).toBe("SIN_PERMISO");
+    expect(
+      error(
+        await casos.editarPresupuesto(solo, {
+          presupuestoId: borrador.id,
+          versionEsperada: borrador.version,
+          contenido: contenido({ titulo: "Otro" }),
+        }),
+      ),
+    ).toBe("SIN_PERMISO");
+    expect(error(await casos.reemplazarPresupuesto(solo, reemplazo(enviado.id)))).toBe(
+      "SIN_PERMISO",
+    );
+    expect([await cuantos(), await ultimoNumero()]).toEqual(antes);
+    expect(await auditorias("PRESUPUESTO_ANULADO", enviado.id)).toBe(0);
+    const los = await conRolPropio(["presupuestos.preparar", "presupuestos.ajustar_precio"]);
+    expect(valor(await casos.crearPresupuesto(los, alta())).yaExistia).toBe(false);
   });
 
   it("cargar dos veces el mismo presupuesto deja uno solo, una auditoría y un número; con otro contenido, CLAVE_REUTILIZADA", async () => {
