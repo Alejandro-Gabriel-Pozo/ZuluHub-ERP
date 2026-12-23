@@ -154,6 +154,20 @@ describe("PlantillaLibro: sin controles manuales (dueño, 01/12/2026)", () => {
 });
 
 describe("PlantillaLibro: portada", () => {
+  it.each([390, 360])(
+    "a %i px la invitación y un rubro largo entran en un solo renglón",
+    async (ancho) => {
+      entorno();
+      await page.viewport(ancho, 844);
+      await abrir(libro({ rubro: "Restaurante y parrilla" }));
+      for (const texto of ["Deslizá para ver el menú", "Restaurante y parrilla"]) {
+        const elemento = page.getByText(texto).element();
+        const renglon = Number.parseFloat(getComputedStyle(elemento).lineHeight);
+        expect(elemento.getBoundingClientRect().height, texto).toBeLessThan(renglon * 1.5);
+      }
+    },
+  );
+
   it("muestra la imagen a pantalla completa, el logo sin recuadro, rubro, nombre, lugar y la invitación", async () => {
     entorno();
     const portada = fotoDePrueba(120, 800, 1200).direccion;

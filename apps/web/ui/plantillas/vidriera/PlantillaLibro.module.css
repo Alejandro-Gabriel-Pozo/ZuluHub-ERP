@@ -280,6 +280,17 @@
   text-transform: uppercase;
 }
 
+/* En el celular, con la letra en 16 px, el espaciado ancho partía la invitación y los rubros largos (DEC-CAT-076). */
+@media (max-width: 30rem) {
+  .rubro,
+  .lugar,
+  .desliza {
+    padding-left: 0.18em;
+    letter-spacing: 0.18em;
+    text-wrap: balance;
+  }
+}
+
 /* Índice. */
 .etiqueta {
   margin: 0;
