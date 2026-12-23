@@ -76,6 +76,8 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "CAJA_SIN_EFECTIVO_SUFICIENTE",
   "EGRESO_DE_CAJA_RECHAZADO",
   "EGRESO_DE_CAJA_NO_ANULABLE",
+  // Anular un movimiento de efectivo de una caja que ya cerró (DEC-0318): no vuelve sola, se corrige con un ajuste.
+  "CAJA_CERRADA_PARA_ANULAR",
   "LINEA_SIN_PRECIO",
   "SIN_CAMBIOS",
   "PAGO_NO_ENCONTRADO",

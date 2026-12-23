@@ -10,6 +10,7 @@ import {
   buscarProveedoresDeLaCompraAccion,
   cotizarCompraAccion,
   cotizarFacturaAccion,
+  crearProductoDeLaCompraAccion,
   registrarCompraAccion,
 } from "../../../acciones-de-comprar";
 
@@ -34,6 +35,8 @@ export default async function PaginaDeNuevaCompra() {
           agregarProveedor={agregarProveedorAccion}
           puedeAgregarProveedor={previo.dato.puedeAgregarProveedor}
           depositos={previo.dato.depositos}
+          altaDeProducto={previo.dato.altaDeProducto}
+          crearProducto={crearProductoDeLaCompraAccion}
         />
       );
     },

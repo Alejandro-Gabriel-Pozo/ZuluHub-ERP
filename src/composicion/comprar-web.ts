@@ -50,6 +50,25 @@ export type ProductosParaComprarEnLaPantalla = Readonly<{
   hayMas: boolean;
 }>;
 
+/** Solo lo que la pantalla muestra de un producto para comprar. */
+export function aProductoDeLaPantalla(
+  p: ProductoParaComprarEnLaPantalla,
+): ProductoParaComprarEnLaPantalla {
+  return {
+    productoId: p.productoId,
+    nombre: p.nombre,
+    unidadBase: p.unidadBase,
+    clase: p.clase,
+    alicuota: p.alicuota,
+    presentaciones: p.presentaciones.map((x) => ({
+      id: x.id,
+      nombre: x.nombre,
+      cantidad: x.cantidad,
+      dePesoVariable: x.dePesoVariable,
+    })),
+  };
+}
+
 export function buscarLosProductosParaComprar(
   d: DependenciasDeComprarWeb,
   contexto: ContextoOperativo,
@@ -70,19 +89,7 @@ export function buscarLosProductosParaComprar(
             ),
     ({ productos, hayMas }) => ({
       hayMas,
-      productos: productos.map((p) => ({
-        productoId: p.productoId,
-        nombre: p.nombre,
-        unidadBase: p.unidadBase,
-        clase: p.clase,
-        alicuota: p.alicuota,
-        presentaciones: p.presentaciones.map((x) => ({
-          id: x.id,
-          nombre: x.nombre,
-          cantidad: x.cantidad,
-          dePesoVariable: x.dePesoVariable,
-        })),
-      })),
+      productos: productos.map(aProductoDeLaPantalla),
     }),
   );
 }

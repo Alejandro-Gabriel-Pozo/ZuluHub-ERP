@@ -1031,3 +1031,105 @@ describe("Nueva compra: el IVA de la línea arranca con el de la ficha del produ
     await expect.element(page.getByLabelText("IVA: Agua mineral")).toHaveValue("27");
   });
 });
+
+describe("Nueva compra: «Nuevo producto» desde la compra", () => {
+  const alta = {
+    clases: ["MATERIA_PRIMA", "INSUMO", "REVENTA"],
+    alicuotas: ["21", "10.5"],
+  };
+  const CREADO = { ...BIFE, productoId: "1c1c1c1c-1111-4222-8333-444444444444", nombre: "Carbón" };
+  const creador = (
+    respuesta: Awaited<ReturnType<NonNullable<PropsDePantallaDeNuevaCompra["crearProducto"]>>> = {
+      ok: true,
+      dato: { producto: CREADO, sinControlar: false },
+    },
+  ) => {
+    const envios: Record<string, unknown>[] = [];
+    const crearProducto: NonNullable<PropsDePantallaDeNuevaCompra["crearProducto"]> = (datos) => {
+      envios.push(Object.fromEntries(datos.entries()));
+      return Promise.resolve(respuesta);
+    };
+    return { envios, crearProducto };
+  };
+  const abrir = async () => {
+    await userEvent.click(boton("Nuevo producto"));
+  };
+
+  it("sin permiso (el servidor no lo ofrece) y en «Recibir» no hay botón", async () => {
+    const { crearProducto } = creador();
+    const vista = await render(pantalla(servidorFalso(), { altaDeProducto: null, crearProducto }));
+    expect(boton("Nuevo producto").elements()).toHaveLength(0);
+    await vista.unmount();
+    await render(
+      pantalla(servidorFalso(), { altaDeProducto: alta, crearProducto, modo: "RECEPCION" }),
+    );
+    expect(boton("Nuevo producto").elements()).toHaveLength(0);
+  });
+
+  it("parte de lo buscado, sin alícuota elegida; el producto del servidor queda como renglón sin recargar", async () => {
+    const { envios, crearProducto } = creador();
+    await render(pantalla(servidorFalso(), { altaDeProducto: alta, crearProducto }));
+    await userEvent.type(page.getByRole("combobox", { name: "Agregar producto" }), "Carbon");
+    await abrir();
+    await expect.element(page.getByRole("textbox", { name: "Nombre" })).toHaveValue("Carbon");
+    await expect.element(page.getByLabelText("Alícuota de IVA")).toHaveValue("");
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await userEvent.click(boton("Guardar"));
+    await expect.element(page.getByText("Carbón")).toBeVisible();
+    expect(envios).toHaveLength(1);
+    expect(envios[0]).toMatchObject({
+      claseDeUso: "MATERIA_PRIMA",
+      nombre: "Carbon",
+      alicuota: "",
+    });
+    expect(envios[0]?.["claveDeCreacion"]).toMatch(UUID);
+    expect(page.getByLabelText("Cantidad").elements()).toHaveLength(1);
+    expect(boton("Guardar").elements()).toHaveLength(0);
+  });
+
+  it("doble toque en «Guardar»: un solo envío", async () => {
+    const envios: FormData[] = [];
+    await render(
+      pantalla(servidorFalso(), {
+        altaDeProducto: alta,
+        crearProducto: (datos) => {
+          envios.push(datos);
+          return new Promise(() => undefined);
+        },
+      }),
+    );
+    await abrir();
+    await userEvent.type(page.getByRole("textbox", { name: "Nombre" }), "Carbón");
+    tocar(boton("Guardar"));
+    tocar(boton("Guardar"));
+    expect(envios).toHaveLength(1);
+  });
+
+  it("un rechazo (nombre repetido) se ve en la hoja, con lo escrito intacto, y no agrega renglón", async () => {
+    const { crearProducto } = creador({
+      ok: false,
+      error: errorDeCodigo("CATALOGO_NOMBRE_REPETIDO"),
+    });
+    await render(pantalla(servidorFalso(), { altaDeProducto: alta, crearProducto }));
+    await abrir();
+    await userEvent.type(page.getByRole("textbox", { name: "Nombre" }), "Bife de chorizo");
+    await userEvent.click(boton("Guardar"));
+    await expect.element(page.getByText("Ya existe un producto con ese nombre")).toBeVisible();
+    await expect
+      .element(page.getByRole("textbox", { name: "Nombre" }))
+      .toHaveValue("Bife de chorizo");
+    expect(page.getByLabelText("Cantidad").elements()).toHaveLength(0);
+  });
+
+  it("si quedó sin controlar el stock, lo dice", async () => {
+    const { crearProducto } = creador({
+      ok: true,
+      dato: { producto: CREADO, sinControlar: true },
+    });
+    await render(pantalla(servidorFalso(), { altaDeProducto: alta, crearProducto }));
+    await abrir();
+    await userEvent.type(page.getByRole("textbox", { name: "Nombre" }), "Carbón");
+    await userEvent.click(boton("Guardar"));
+    await expect.element(page.getByText("Se creó sin controlar el stock")).toBeVisible();
+  });
+});

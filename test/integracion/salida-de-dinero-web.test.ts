@@ -235,17 +235,19 @@ describe.skipIf(base === null)("pantalla «Salida de dinero» de la caja", () =>
     expect(await actos(m)).toBe(10);
   });
 
-  it("AUTORIZACIÓN: el operador con alcance saca efectivo (la acción de piso, como hoy); sin alcance a la sucursal el servidor lo rechaza y nada se escribe", async () => {
+  it("AUTORIZACIÓN (DEC-CAJ-131): el operador no saca efectivo, tenga o no alcance a la sucursal, y nada se escribe; el administrador sí", async () => {
     const m = await mundo();
     await abrir(m);
+    const operador = await sumarPersona(dueno, m, "OPERADOR", true);
     const sinAlcance = await sumarPersona(dueno, m, "OPERADOR", false);
-    expect(codigoDe(await salida(m, {}, 5, conAhora(sinAlcance(), ctx(m, 5).ahora)))).not.toBe(
-      "OK",
-    );
+    const intentar = async (quien: typeof operador, minuto: number) =>
+      codigoDe(await salida(m, {}, minuto, conAhora(quien(), ctx(m, minuto).ahora)));
+    expect(await intentar(operador, 5)).toBe("SIN_PERMISO");
+    expect(await intentar(sinAlcance, 6)).not.toBe("OK");
     expect(await egresos(m)).toBe(0);
     expect(await actos(m)).toBe(0);
-    const operador = await sumarPersona(dueno, m, "OPERADOR", true);
-    expect((await salida(m, {}, 6, conAhora(operador(), ctx(m, 6).ahora))).ok).toBe(true);
+    const administrador = await sumarPersona(dueno, m, "ADMINISTRADOR", true);
+    expect(await intentar(administrador, 7)).toBe("OK");
     expect(await egresos(m)).toBe(1);
   });
 

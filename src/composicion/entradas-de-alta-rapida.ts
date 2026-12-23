@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { esClaseDeUso, type ClaseDeUso } from "../modulos/catalogo/publico";
+import { CLASES_COMPRABLES, esClaseDeUso, type ClaseDeUso } from "../modulos/catalogo/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { identificador, leer, texto } from "./entradas-de-facturacion";
 
@@ -44,6 +44,35 @@ export function leerElPedidoDeAltaRapida(
   const forma = leer(FORMA_DEL_PEDIDO, crudo);
   if (!forma.ok || !esClaseDeLaAltaRapida(forma.valor.claseDeUso)) return err("PEDIDO_INVALIDO");
   return ok({ ...forma.valor, claseDeUso: forma.valor.claseDeUso });
+}
+
+/**
+ * El alta desde «Nueva compra» (DEC-COM-210): las mismas cuatro claves y, opcional, la alícuota; la clase es una de las que se compran (`CLASES_COMPRABLES`, la lista del catálogo).
+ * Vacía es «sin alícuota», nunca 0 %. Que la alícuota sea una de las que admite un producto lo decide el dominio. Chequeo: `test/web/alta-de-producto-desde-la-compra.test.ts`.
+ */
+const FORMA_DESDE_LA_COMPRA = FORMA_DEL_PEDIDO.extend({ alicuota: texto.optional() });
+
+export type PedidoDeAlta = Readonly<{
+  claveDeCreacion: string;
+  claseDeUso: ClaseDeUso;
+  unidadBaseId: string;
+  nombre: string;
+  alicuota?: string | undefined;
+}>;
+
+export function leerElPedidoDeAltaDesdeLaCompra(
+  crudo: unknown,
+): Resultado<PedidoDeAlta, "PEDIDO_INVALIDO"> {
+  const forma = leer(FORMA_DESDE_LA_COMPRA, crudo);
+  if (!forma.ok) return err("PEDIDO_INVALIDO");
+  const { alicuota, claseDeUso, ...resto } = forma.valor;
+  const comprable = CLASES_COMPRABLES.find((clase) => clase === claseDeUso);
+  if (comprable === undefined) return err("PEDIDO_INVALIDO");
+  return ok({
+    ...resto,
+    claseDeUso: comprable,
+    alicuota: alicuota === "" ? undefined : alicuota,
+  });
 }
 
 /** Cuántas filas acepta un pedido de la carga rápida: un tope de seguridad, no una regla de negocio (una cocina carga unas decenas de insumos de una vez). */

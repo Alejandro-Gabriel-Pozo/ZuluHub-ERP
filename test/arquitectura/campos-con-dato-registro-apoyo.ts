@@ -32,6 +32,16 @@ const accionesDelCatalogo = (): Set<string> =>
 const accionesDePlataforma = (): Set<string> =>
   new Set(Object.values(CATALOGO_DE_PLATAFORMA).flatMap((m) => Object.keys(m.acciones)));
 
+/** Quien pone el dato es la persona sobre su propia cuenta: no es una acción de permiso (la decisión se cita en `tipos-de-datos.ts`). */
+const LA_PROPIA_PERSONA = "LA_PROPIA_PERSONA";
+
+/** Los ÚNICOS datos que pueden declararlo (denegar por defecto). Sumar uno pide una decisión del dueño. */
+const DATOS_DE_LA_PROPIA_PERSONA: readonly string[] = [
+  "codigo-de-la-aplicacion",
+  "codigo-de-recuperacion",
+  "confirmacion-de-codigos-guardados",
+];
+
 /** El registro contra la realidad: fichas, acciones, módulos, fuentes y consumidores que de verdad lo piden. */
 export function problemasDelRegistro(
   registro: Registro,
@@ -67,7 +77,16 @@ export function problemasDelRegistro(
       }
     }
     if (d.ponerPor.length === 0) problemas.push(`${id}: no dice quién puede ponerlo`);
-    for (const a of d.ponerPor) {
+    const acciones_ = d.ponerPor as readonly string[];
+    if (acciones_.includes(LA_PROPIA_PERSONA)) {
+      if (d.ambito !== "PLATAFORMA")
+        problemas.push(`${id}: «${LA_PROPIA_PERSONA}» solo vale en un dato de plataforma`);
+      if (acciones_.length !== 1)
+        problemas.push(`${id}: «${LA_PROPIA_PERSONA}» no se mezcla con acciones de permiso`);
+      if (!DATOS_DE_LA_PROPIA_PERSONA.includes(id))
+        problemas.push(`${id}: no está en la lista cerrada de datos de «${LA_PROPIA_PERSONA}»`);
+    }
+    for (const a of acciones_.filter((x) => x !== LA_PROPIA_PERSONA)) {
       const conocidas = d.ambito === "PLATAFORMA" ? accionesDePlataforma() : acciones;
       if (!conocidas.has(a))
         problemas.push(`${id}: la acción de permiso «${a}» no existe en el catálogo`);
