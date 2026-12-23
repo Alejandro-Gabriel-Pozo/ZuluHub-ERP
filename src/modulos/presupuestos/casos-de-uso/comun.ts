@@ -109,6 +109,8 @@ export async function dejarConstancia(
   accion: string,
   presupuesto: Presupuesto,
   antes?: Readonly<Record<string, Dato>>,
+  /** Lo propio de esta constancia, además de la ficha. */
+  agregado: Readonly<Record<string, Dato>> = {},
 ): Promise<void> {
   await tx.auditoria.registrar({
     empresaId: contexto.empresaId,
@@ -124,6 +126,7 @@ export async function dejarConstancia(
       total: presupuesto.total,
       estado: presupuesto.estado,
       revision: presupuesto.revision,
+      ...agregado,
     },
   });
 }

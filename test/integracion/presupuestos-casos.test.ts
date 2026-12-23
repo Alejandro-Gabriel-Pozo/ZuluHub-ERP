@@ -346,10 +346,17 @@ describe.skipIf(base === null)("presupuestos: casos de uso y consultas", () => {
       versionEsperada: 1,
       respuesta: "ACEPTADO",
       motivo: null,
+      confirmaVencido: false,
     });
     expect(error(antesDeEnviar)).toBe("ESTADO_NO_LO_PERMITE");
     await enviar(p.id);
-    const pedido = { presupuestoId: p.id, versionEsperada: 2, respuesta: "ACEPTADO", motivo: null };
+    const pedido = {
+      presupuestoId: p.id,
+      versionEsperada: 2,
+      respuesta: "ACEPTADO",
+      motivo: null,
+      confirmaVencido: false,
+    };
     expect(valor(await casos.registrarRespuesta(m.ctx(), pedido)).presupuesto.estado).toBe(
       "ACEPTADO",
     );
@@ -357,18 +364,56 @@ describe.skipIf(base === null)("presupuestos: casos de uso y consultas", () => {
     expect(await auditorias("PRESUPUESTO_ACEPTADO", p.id)).toBe(1);
   });
 
-  it("uno vencido se puede aceptar, y la ficha avisa que venció", async () => {
+  it("uno vencido se acepta solo confirmando, y queda escrito que estaba vencido, quién y cuándo", async () => {
     const p = await crear({ contenido: contenido({ validezHasta: "2000-01-01" }) });
     await enviar(p.id);
     const ficha = valor(await consultas.verPresupuesto(m.ctx(), { presupuestoId: p.id }));
     expect(ficha.presupuesto.vencido).toBe(true);
-    const r = await casos.registrarRespuesta(m.ctx(), {
+    const pedido = {
       presupuestoId: p.id,
       versionEsperada: 2,
       respuesta: "ACEPTADO",
       motivo: null,
-    });
-    expect(valor(r).presupuesto.estado).toBe("ACEPTADO");
+      confirmaVencido: false,
+    };
+    expect(error(await casos.registrarRespuesta(m.ctx(), pedido))).toBe("FALTA_CONFIRMAR_VENCIDO");
+    expect(await auditorias("PRESUPUESTO_ACEPTADO", p.id)).toBe(0);
+
+    const confirmado = { ...pedido, confirmaVencido: true };
+    const [uno, dos] = await Promise.all([
+      casos.registrarRespuesta(m.ctx(), confirmado),
+      casos.registrarRespuesta(m.ctx(), confirmado),
+    ]);
+    expect([valor(uno).yaEstaba, valor(dos).yaEstaba].sort()).toEqual([false, true]);
+    expect(await auditorias("PRESUPUESTO_ACEPTADO", p.id)).toBe(1);
+    const fila = await dueno.query(
+      "select aceptado_vencido, respondido_por is not null as quien, respondido_en is not null as cuando from presupuesto where id = $1",
+      [p.id],
+    );
+    expect(fila.rows[0]).toEqual({ aceptado_vencido: true, quien: true, cuando: true });
+    const constancia = await dueno.query(
+      "select despues->>'aceptadoVencido' as v from auditoria_empresa where entidad_id = $1 and accion = 'PRESUPUESTO_ACEPTADO'",
+      [p.id],
+    );
+    expect(constancia.rows[0]?.v).toBe("true");
+  });
+
+  it("uno vigente se acepta sin preguntar y no queda marcado, aunque el pedido diga que confirma", async () => {
+    const p = await crear({ contenido: contenido({ validezHasta: "2999-12-31" }) });
+    await enviar(p.id);
+    valor(
+      await casos.registrarRespuesta(m.ctx(), {
+        presupuestoId: p.id,
+        versionEsperada: 2,
+        respuesta: "ACEPTADO",
+        motivo: null,
+        confirmaVencido: true,
+      }),
+    );
+    const fila = await dueno.query("select aceptado_vencido from presupuesto where id = $1", [
+      p.id,
+    ]);
+    expect(fila.rows[0]).toEqual({ aceptado_vencido: false });
   });
 
   it("anular y responder a la vez: gana uno y el otro no deja nada", async () => {
@@ -381,6 +426,7 @@ describe.skipIf(base === null)("presupuestos: casos de uso y consultas", () => {
         versionEsperada: 2,
         respuesta: "RECHAZADO",
         motivo: "Caro",
+        confirmaVencido: false,
       }),
     ]);
     expect([error(a), error(b)].sort()).toEqual(["VERSION_DESACTUALIZADA", null].sort());

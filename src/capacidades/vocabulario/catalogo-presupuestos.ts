@@ -18,6 +18,10 @@ export const TEXTOS_DE_PRESUPUESTOS = {
   "presupuestos.campo.cliente": t("Cliente"),
   "presupuestos.campo.estado": t("Estado"),
   "presupuestos.filtro.todos": t("Todos"),
+  "presupuestos.aviso.aceptar_vencido": {
+    ...t("Este presupuesto está vencido. ¿Aceptarlo igual?"),
+    fuente: { decision: "DEC-VEN-125" },
+  },
   "presupuestos.campo.titulo": t("Título"),
   "presupuestos.campo.subtitulo": t("Subtítulo"),
   "presupuestos.campo.destinatario": t("Destinatario"),

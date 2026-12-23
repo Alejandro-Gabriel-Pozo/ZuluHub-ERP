@@ -32,6 +32,7 @@ export type PresupuestosDb = {
     dado_de_alta_en: Date;
     respondido_por: string | null;
     respondido_en: Date | null;
+    aceptado_vencido: Generated<boolean>;
     motivo_de_rechazo: string | null;
     anulado_por: string | null;
     anulado_en: Date | null;
