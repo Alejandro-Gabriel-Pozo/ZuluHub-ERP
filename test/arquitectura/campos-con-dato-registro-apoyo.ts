@@ -32,7 +32,7 @@ const accionesDelCatalogo = (): Set<string> =>
 const accionesDePlataforma = (): Set<string> =>
   new Set(Object.values(CATALOGO_DE_PLATAFORMA).flatMap((m) => Object.keys(m.acciones)));
 
-/** Quien pone el dato es la persona sobre su propia cuenta: no es una acción de permiso (DEC-IDE-013). */
+/** Quien pone el dato es la persona sobre su propia cuenta: no es una acción de permiso (la decisión se cita en `tipos-de-datos.ts`). */
 const LA_PROPIA_PERSONA = "LA_PROPIA_PERSONA";
 
 /** Los ÚNICOS datos que pueden declararlo (denegar por defecto). Sumar uno pide una decisión del dueño. */
