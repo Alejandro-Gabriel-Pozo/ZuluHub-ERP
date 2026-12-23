@@ -57,6 +57,8 @@ const facturaB = facturaArmada(consumidorFinal, CON_IVA_21);
 function notaSobreFacturaAMonotributista(): ComprobanteParaImprimir {
   const nota = armarNotaAsociada(
     {
+      concepto: "PRODUCTOS",
+      servicio: null,
       empresaId: EMPRESA,
       emisorId: contextoDeEmision().emisorId,
       ambiente: "PRODUCCION",

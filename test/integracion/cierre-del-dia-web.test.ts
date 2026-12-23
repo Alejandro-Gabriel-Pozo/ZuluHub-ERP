@@ -570,6 +570,131 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
     ).toBe(0);
   });
 
+  /** El caso de Usuario 0: una venta de $2.500 en efectivo con la caja todavía abierta, lista para devolverle la plata. */
+  const conVentaEnEfectivo = async () => {
+    const m = await mundo();
+    const j = await listo(m, [{ medio: "EFECTIVO", importe: "2500.00" }], { sinCerrar: true });
+    const cobroId = j.cobroIds[0] as string;
+    const devolver = (importe: string, minutos = 12, clave = claveNueva()) =>
+      caja.casos.devolverDinero(j.ctx(minutos), {
+        claveDeIdempotencia: clave,
+        cajaId: m.cajaId,
+        cobranzaId: j.origenes[0]?.id as string,
+        lineas: [
+          { medioDePagoId: m.medios.EFECTIVO, cuentaDeCobroId: null, importe: pesos(importe) },
+        ],
+        motivo: "Ticket anulado",
+      });
+    const corregir = (minutos = 46, clave = claveNueva()) =>
+      corregirElMedio(d, j.ctx(minutos), {
+        claveDeIdempotencia: clave,
+        cobroId,
+        medioDestinoId: m.medios.TRANSFERENCIA,
+        cuentaDestinoId: m.cuentas.banco,
+        motivo: "Era transferencia",
+      });
+    const cerrarLaSesion = async (contado: string) => {
+      const cerrada = await caja.casos.cerrarSesion(j.ctx(30), {
+        sesionId: j.sesionId,
+        conteo: conteoDe(contado),
+        otros: [],
+        conformeGeneral: true,
+        observacion: null,
+      });
+      if (!cerrada.ok) throw new Error(`no cerró la caja: ${JSON.stringify(cerrada.error)}`);
+    };
+    const correcciones = () =>
+      contar("select count(*) as n from correccion_de_medio where cobro_id = $1", [cobroId]);
+    return { m, j, cobroId, devolver, corregir, cerrarLaSesion, correcciones };
+  };
+
+  it.each([
+    ["devuelta entera", "2500.00", "1000.00", true],
+    ["devuelta en parte", "500.00", "3000.00", false],
+  ])(
+    "un cobro con la plata %s no admite «Corregir medio»: genérico, la conciliación no se mueve y no ofrece el botón",
+    async (_caso, devuelto, contado, anulado) => {
+      const x = await conVentaEnEfectivo();
+      const r = await x.devolver(devuelto);
+      if (!r.ok) throw new Error(`no devolvió: ${JSON.stringify(r.error)}`);
+      await x.cerrarLaSesion(contado);
+      await dato(empezar(x.m, x.j));
+
+      expect(codigoDe(await x.corregir())).toBe(GENERICO);
+      expect(codigoDe(await x.corregir())).toBe(GENERICO);
+      expect(await x.correcciones()).toBe(0);
+      const visto = await cargar(x.m, x.j);
+      expect(visto.conciliacion?.lineas.every((l) => Number(l.correcciones) === 0)).toBe(true);
+      expect(visto.cobros?.cobros.map((c) => [c.anulado, c.correccionPosible])).toEqual([
+        [anulado, false],
+      ]);
+    },
+  );
+
+  it("con la devolución anulada el cobro vuelve a admitir la corrección", async () => {
+    const x = await conVentaEnEfectivo();
+    const r = await x.devolver("2500.00");
+    if (!r.ok) throw new Error("no devolvió");
+    const anulada = await caja.casos.anularDevolucion(x.j.ctx(13), {
+      claveDeIdempotencia: claveNueva(),
+      devolucionId: r.valor.devolucionId,
+      motivo: "Se anuló por error",
+    });
+    if (!anulada.ok) throw new Error(`no anuló: ${JSON.stringify(anulada.error)}`);
+    await x.cerrarLaSesion("3500.00");
+    await dato(empezar(x.m, x.j));
+    expect(codigoDe(await x.corregir())).toBe("OK");
+  });
+
+  it("un ingreso de dinero devuelto tampoco admite la corrección", async () => {
+    const x = await conIngresoConTarjeta();
+    const ingresoId = (
+      await dueno.query<{ origen_id: string }>(
+        "select origen_id from cobro where movimiento_id = $1",
+        [x.cobroId],
+      )
+    ).rows[0]?.origen_id as string;
+    const devuelto = await caja.casos.devolverIngresoDeDinero(x.j.ctx(12), {
+      claveDeIdempotencia: claveNueva(),
+      cajaId: x.m.cajaId,
+      ingresoId,
+      medioDePagoId: x.m.medios.EFECTIVO,
+      cuentaDeCobroId: null,
+      importe: pesos("600.00"),
+      motivo: "Se devuelve la seña",
+    });
+    if (!devuelto.ok) throw new Error(`no devolvió: ${JSON.stringify(devuelto.error)}`);
+    const cerrada = await caja.casos.cerrarSesion(x.j.ctx(30), {
+      sesionId: x.j.sesionId,
+      conteo: conteoDe("450.00"),
+      otros: [],
+      conformeGeneral: true,
+      observacion: null,
+    });
+    if (!cerrada.ok) throw new Error("no cerró la caja");
+    await dato(empezar(x.m, x.j));
+    expect(codigoDe(await x.corregir(46))).toBe(GENERICO);
+    expect(await x.correcciones()).toBe(0);
+  });
+
+  it("CONCURRENCIA e IDEMPOTENCIA: devolver y corregir a la vez; con la caja abierta se rechaza la corrección; repetir la clave de una corrección hecha devuelve lo hecho", async () => {
+    const abierta = await conVentaEnEfectivo();
+    const [devuelta, corregida] = await Promise.all([
+      abierta.devolver("2500.00", 12),
+      abierta.corregir(12),
+    ]);
+    expect([devuelta.ok, codigoDe(corregida)]).toEqual([true, GENERICO]);
+    expect(await abierta.correcciones()).toBe(0);
+
+    const hecha = await conVentaEnEfectivo();
+    await hecha.cerrarLaSesion("3500.00");
+    await dato(empezar(hecha.m, hecha.j));
+    const clave = claveNueva();
+    const [a, b] = await Promise.all([hecha.corregir(46, clave), hecha.corregir(46, clave)]);
+    expect([codigoDe(a), codigoDe(b)]).toEqual(["OK", "OK"]);
+    expect(await hecha.correcciones()).toBe(1);
+  });
+
   it("cancelar el cierre vuelve a «Abierta» y lo corregido queda; cancelarlo dos veces es lo mismo", async () => {
     const m = await mundo();
     const j = await listo(m, [{ medio: "TARJETA_CREDITO", cuenta: "terminal", importe: "100.00" }]);
