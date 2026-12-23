@@ -2,39 +2,11 @@
   "motivo": "Página existente sin ficha de pantalla (decisión del dueño, fila 174) al activarse la regla (30/11/2026): se escribe su ficha, con su decisión, por módulo.",
   "pendientes": [
     {
-      "ruta": "web:/s/app",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/[...ruta]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/clasificacion",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/portal",
-      "vence": "2027-02-26"
-    },
-    {
       "ruta": "web:/s/app/cuenta/contacto-de-la-sucursal",
       "vence": "2027-02-26"
     },
     {
       "ruta": "web:/s/app/empresa",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/ingreso",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/invitacion",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/sucursal",
       "vence": "2027-02-26"
     },
     {

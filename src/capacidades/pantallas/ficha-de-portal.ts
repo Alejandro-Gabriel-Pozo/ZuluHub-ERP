@@ -38,7 +38,7 @@ const YA_APROBADO = {
 const USO = "FormularioDePortal.cliente.tsx";
 const USO_EDITOR = "EditorDeSucursalesDelPortal.cliente.tsx";
 
-export const FICHA_DEL_PORTAL = {
+export const FICHA_DE_PORTAL = {
   archivos: [
     "apps/web/app/s/app/(operacion)/catalogo/portal/page.tsx",
     "apps/web/app/s/app/acciones-de-portal.ts",
