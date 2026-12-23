@@ -1,4 +1,4 @@
-import type { Kysely } from "kysely";
+import type { ConfiguracionDeTransacciones } from "../adaptadores/postgres/transacciones";
 import { direccionCanonica } from "../capacidades/activos/direccion-externa";
 import {
   logoParaImprimirDeLaSucursal,
@@ -31,14 +31,14 @@ const logoDelPresupuesto = (piezas: PiezasDelMembrete, empresa: EmpresaId, sucur
   logoParaImprimirDeLaSucursal(piezas, empresa, sucursal);
 
 export function armarMembreteDePresupuesto(
-  db: { withTables<T extends object>(): Kysely<T & EmpresasDb & FiscalDb> },
+  db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
   piezas: PiezasDelMembrete,
 ): LecturaDelMembrete {
-  const empresas = crearRepositorioDeEmpresas(db.withTables<object>());
-  const sucursales = crearRepositorioDeSucursales(db.withTables<object>());
-  const emisores = crearRepositorioDeEmisores(db.withTables<object>());
-  const datosFiscales = crearRepositorioDeDatosFiscales(db.withTables<object>());
-  const domicilios = crearRepositorioDeDomicilios(db.withTables<object>());
+  const empresas = crearRepositorioDeEmpresas(db.withTables<EmpresasDb>());
+  const sucursales = crearRepositorioDeSucursales(db.withTables<EmpresasDb>());
+  const emisores = crearRepositorioDeEmisores(db.withTables<FiscalDb>());
+  const datosFiscales = crearRepositorioDeDatosFiscales(db.withTables<FiscalDb>());
+  const domicilios = crearRepositorioDeDomicilios(db.withTables<FiscalDb>());
   return {
     async leer(empresa, sucursalDelPresupuesto, ahora) {
       const datosDeLaEmpresa = await empresas.obtener(empresa);
