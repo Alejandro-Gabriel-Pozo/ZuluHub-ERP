@@ -1,5 +1,6 @@
 import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
 
+const DE_LAS_COMPARTIDAS = "test/integracion/tarifas-compartidas.test.ts";
 const DE_LAS_TARIFAS = "test/integracion/tarifas.test.ts";
 
 /**
@@ -125,6 +126,26 @@ export const DECLARACIONES = {
       prueba: {
         archivo: DE_LAS_TARIFAS,
         it: "dar de baja un feriado dos veces: la segunda devuelve yaEstaba sin escribir ni auditar",
+      },
+    },
+  },
+  vincularTarifa: {
+    accion: "tarifas.editar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DE_LAS_COMPARTIDAS,
+        it: "vincular dos veces con las mismas claves deja una sola copia y una auditoría por tarifa; con otro pedido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  desvincularTarifa: {
+    accion: "tarifas.editar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LAS_COMPARTIDAS,
+        it: "desvincular dos veces devuelve yaEstaba la segunda sin escribir ni auditar de nuevo",
       },
     },
   },

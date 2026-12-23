@@ -662,6 +662,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "tipo_empresa_inmutable",
       "tipo_empresa_sin_uso",
       "categoria_tipo_de_empresa_activo",
+      "categoria_precios_compartidos",
       // Los de los bloqueos y su ocupación (0172).
       "bloqueo_persona_del_contexto",
       "bloqueo_nace_vigente",
