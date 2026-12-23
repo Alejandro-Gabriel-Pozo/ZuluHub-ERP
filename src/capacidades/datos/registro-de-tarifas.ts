@@ -5,6 +5,7 @@ const VENTANAS_DE_TARIFAS = "apps/web/ui/plantillas/reservas/VentanasDeTarifas.c
 const VENTANAS_DE_PRECIOS = "apps/web/ui/plantillas/reservas/VentanasDePrecios.cliente.tsx";
 const VENTANAS_DE_FERIADOS = "apps/web/ui/plantillas/reservas/VentanasDeFeriados.cliente.tsx";
 const VENTANAS_DE_REGLAS = "apps/web/ui/plantillas/reservas/VentanasDeReglas.cliente.tsx";
+const PRUEBA_DEL_CAMPO_NUMERO = "apps/web/ui/componentes/CampoNumero.test.tsx";
 const DOMINIO_DE_TARIFAS = "src/modulos/tarifas/dominio/tarifas.ts";
 const DE_TARIFAS = (para: string): Proposito => ({
   para,
@@ -153,7 +154,7 @@ export const DATOS_DE_TARIFAS = {
   "valor-de-la-regla": {
     ficha: DOMINIO_DE_TARIFAS,
     propositos: [DE_TARIFAS("Cuánto cambia el precio: con signo en porcentaje y monto fijo.")],
-    consumidores: [VENTANAS_DE_REGLAS],
+    consumidores: [VENTANAS_DE_REGLAS, PRUEBA_DEL_CAMPO_NUMERO],
     ponerPor: ["tarifas.editar"],
     requiere: REQUIERE_RESERVAS,
   },
