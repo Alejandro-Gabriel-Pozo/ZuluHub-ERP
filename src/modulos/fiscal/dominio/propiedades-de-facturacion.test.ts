@@ -152,6 +152,8 @@ describe("la nota hereda la letra del asociado y es positiva", () => {
         (tipo, condicionDeHoy, clase, modoDePrecio, rs) => {
           const letra = letraDeComprobante(tipo);
           const asociado: ComprobanteAAsociar = {
+            concepto: "PRODUCTOS",
+            servicio: null,
             empresaId: EMPRESA,
             emisorId: contextoDeEmision().emisorId,
             ambiente: "HOMOLOGACION",
