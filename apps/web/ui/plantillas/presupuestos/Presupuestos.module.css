@@ -26,3 +26,38 @@
   margin: 0;
   padding: 0;
 }
+
+/* Toda la tarjeta abre el presupuesto: el enlace se estira sobre ella y su nombre para el lector sigue siendo el número y el cliente. */
+.tarjeta {
+  position: relative;
+}
+
+/* La etiqueta de estado mide lo suyo, no el alto del enlace. */
+.tarjeta .fila {
+  align-items: center;
+}
+
+.abrir {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--objetivo-minimo);
+  color: var(--color-texto);
+  font-weight: var(--tipo-peso-fuerte);
+  overflow-wrap: anywhere;
+}
+
+.abrir::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radio-base);
+}
+
+.abrir:focus-visible {
+  outline: none;
+}
+
+.abrir:focus-visible::after {
+  outline: var(--borde-grosor-fuerte) solid var(--accion-primaria-fondo);
+  outline-offset: var(--espacio-1);
+}

@@ -53,6 +53,12 @@ const DE_LAS_COLUMNAS: FuenteDeTexto = {
   donde:
     "arquitectura/decisiones/registro/DEC-COM-090.json y DEC-COM-221.json (esta todavía no está en Pedernal-docs)",
 };
+const DEL_AVISO: FuenteDeTexto = {
+  decidio:
+    "el dueño: pidió el aviso y aprobó la redacción («5 sí» y «Con ese texto.», 23/12/2026, relayado por el orquestador; DEC-COM-233)",
+  donde:
+    "arquitectura/decisiones/registro/DEC-COM-233.json (esta todavía no está en Pedernal-docs)",
+};
 const USO = "apps/web/ui/plantillas/compras/libro-iva/";
 const TEXTOS_DEL_ARCHIVO = "src/composicion/libro-iva-textos.ts";
 
@@ -97,6 +103,14 @@ export const FICHA_DE_LIBRO_IVA_DE_COMPRAS = {
     "compras.libro_iva.credito_fiscal_computable": {
       usos: [`${TEXTOS_DEL_ARCHIVO}`, "encabezado de la columna del crédito fiscal computable"],
       fuente: DEL_DUENO_Y_DEL_ORQUESTADOR,
+    },
+    "compras.libro_iva.aviso_otro_tributo_uno": {
+      usos: [TEXTOS_DEL_ARCHIVO, "aviso de la pantalla con un solo importe en «Otro tributo»"],
+      fuente: DEL_AVISO,
+    },
+    "compras.libro_iva.aviso_otro_tributo": {
+      usos: [TEXTOS_DEL_ARCHIVO, "aviso de la pantalla con varios importes en «Otro tributo»"],
+      fuente: DEL_AVISO,
     },
     "compras.factura.percepcion_iva": {
       usos: [TEXTOS_DEL_ARCHIVO, "encabezado de la columna de ese tributo"],

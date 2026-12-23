@@ -173,6 +173,12 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: compensar cuentas
     expect(
       await pagina.evaluate<number>("document.documentElement.scrollWidth"),
     ).toBeLessThanOrEqual(390);
+    // Cada movimiento es un bloque: el campo termina dentro de la pantalla, sin deslizar ninguna caja.
+    for (const campo of await pagina.getByRole("textbox", { name: /^Importe a compensar/ }).all()) {
+      const caja = await campo.boundingBox();
+      expect((caja?.x ?? 0) + (caja?.width ?? 0)).toBeLessThanOrEqual(390);
+      expect(caja?.x ?? -1).toBeGreaterThanOrEqual(0);
+    }
     const despues = await pagina.getByRole("rowheader", { name: "Saldo después" }).boundingBox();
     expect(despues).not.toBeNull();
     expect((despues?.x ?? 0) + (despues?.width ?? 0)).toBeLessThanOrEqual(390);

@@ -9,6 +9,7 @@ const TEXTOS: TextosDelHistorial = {
   conciliaciones: "Conciliaciones",
   facturaAnulada: "Anulada",
   anulado: "Anulado",
+  anularPedido: "Anular un pedido de pago",
   cargadaPor: "Cargada por",
   quienYCuando: (persona, cuando) => `${persona} · ${cuando}`,
 };

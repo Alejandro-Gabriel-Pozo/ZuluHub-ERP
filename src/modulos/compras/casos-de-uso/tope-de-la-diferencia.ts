@@ -1,4 +1,4 @@
-import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ComprobanteCalculado } from "../dominio/comprobante";
 import {
   evaluarDiferenciaDelTotal,
@@ -27,8 +27,13 @@ export type TopeDeLaDiferencia = Readonly<{
 export function resolverElTopeDeLaDiferencia(
   calculado: ComprobanteCalculado,
   motivo: string | null,
+  /** `true`: el comprobante se reparte entre dos o más sucursales (DEC-COM-232): fuera del tope no entra, ni con motivo. */
+  seReparte = false,
 ): R<TopeDeLaDiferencia> {
   const diferencia = evaluarDiferenciaDelTotal(calculado);
+  if (seReparte && diferencia.estado === "FUERA_DEL_TOPE") {
+    return err({ error: "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE", importe: diferencia.diferencia });
+  }
   const resuelta = resolverLaDiferencia(diferencia, motivo);
   return resuelta.ok ? ok({ diferencia, motivoDeLaDiferencia: resuelta.valor }) : resuelta;
 }

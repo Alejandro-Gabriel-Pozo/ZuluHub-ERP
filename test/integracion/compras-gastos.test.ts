@@ -697,6 +697,87 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
     expect(suma).toBe(1210050);
   });
 
+  // DEC-COM-232: 12.100 calculado, una alícuota: tope $ 1,00.
+  const conMotivo = { motivoDeLaDiferencia: "Así vino el papel" };
+  const unaSola = (m: M) => ({ imputaciones: [{ sucursalId: m.e.sucursal, porcentaje: "100" }] });
+  const cargado = async (comprobanteId: string) =>
+    (await distribucion(comprobanteId)).map((f) => f.importe).sort();
+
+  it("tope en gastos repartidos: en el tope se guarda y la diferencia va a la de mayor importe; un centavo más no se guarda, ni con motivo", async () => {
+    const m = await armar();
+    for (const [papel, importes] of [
+      ["12101.00", ["4840.00", "7261.00"]],
+      ["12099.00", ["4840.00", "7259.00"]],
+    ] as const) {
+      const r = valorDe(await registrar(m, pedido(m, nuevoId(), { totalSegunFactura: papel })));
+      expect(await cargado(r.comprobanteId)).toEqual(importes);
+    }
+    const antes = [await gastos(m), await imputaciones(m), await cargos(m), await auditorias(m)];
+    for (const extra of [
+      { totalSegunFactura: "12101.01" },
+      { totalSegunFactura: "12101.01", ...conMotivo },
+      { totalSegunFactura: "12098.99", ...conMotivo },
+      // «Sin sucursal» (administración central) cuenta como otra parte del reparto.
+      {
+        totalSegunFactura: "12105.00",
+        ...conMotivo,
+        imputaciones: [
+          { sucursalId: m.e.sucursal, porcentaje: "50" },
+          { sucursalId: null, porcentaje: "50" },
+        ],
+      },
+    ]) {
+      const r = await registrar(m, pedido(m, nuevoId(), extra));
+      // La diferencia que viaja en el mensaje: el papel menos los 12.100 calculados, sin signo.
+      const papel = BigInt(extra.totalSegunFactura.replace(".", ""));
+      const centavos = papel > 1210000n ? papel - 1210000n : 1210000n - papel;
+      expect(r).toEqual({
+        ok: false,
+        error: {
+          error: "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE",
+          importe: `${centavos / 100n}.${String(centavos % 100n).padStart(2, "0")}`,
+        },
+      });
+    }
+    expect([await gastos(m), await imputaciones(m), await cargos(m), await auditorias(m)]).toEqual(
+      antes,
+    );
+  });
+
+  it("tope en gastos repartidos: el rechazo no deja nada (ni el CUIT) ni consume la clave, también dos veces a la vez", async () => {
+    const m = await armar();
+    const clave = nuevoId();
+    const malo = pedido(m, clave, { totalSegunFactura: "12105.00", ...conMotivo });
+    const rechazados = await Promise.all([registrar(m, malo), registrar(m, malo)]);
+    const rechazo = {
+      ok: false,
+      error: { error: "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE", importe: "5.00" },
+    };
+    expect(rechazados).toEqual([rechazo, rechazo]);
+    await nada(m);
+    expect(
+      await c.contar(
+        "select count(*) as n from parte where empresa_id = $1 and documento_numero = $2",
+        [m.e.empresa, m.cuit],
+      ),
+    ).toBe(0);
+    const bueno = { ...malo, gasto: { ...malo.gasto, totalSegunFactura: "12100.00" } };
+    delete (bueno.gasto as Record<string, unknown>)["motivoDeLaDiferencia"];
+    const [uno, otro] = await Promise.all([registrar(m, bueno), registrar(m, bueno)]);
+    expect(valorDe(otro).comprobanteId).toBe(valorDe(uno).comprobanteId);
+    expect(await gastos(m)).toBe(1);
+  });
+
+  it("con una sola sucursal no hay reparto: fuera del tope pide el motivo y con él se guarda por el total del papel", async () => {
+    const m = await armar();
+    const clave = nuevoId();
+    const sinMotivo = { totalSegunFactura: "12105.00", ...unaSola(m) };
+    const p = pedido(m, clave, sinMotivo);
+    expect(codigoDe(await registrar(m, p))).toBe("MOTIVO_DE_DIFERENCIA_REQUERIDO");
+    const r = valorDe(await registrar(m, { ...p, gasto: { ...p.gasto, ...conMotivo } }));
+    expect(await cargado(r.comprobanteId)).toEqual(["12105.00"]);
+  });
+
   it("el aviso de gasto repetido (mismo proveedor, mismo total, ±7 días) no bloquea: avisa con el id del primero; un total distinto, otro proveedor o 8 días de diferencia no avisan", async () => {
     const m = await armar();
     const primero = valorDe(await registrar(m, pedido(m, nuevoId(), { fecha: "2026-10-15" })));

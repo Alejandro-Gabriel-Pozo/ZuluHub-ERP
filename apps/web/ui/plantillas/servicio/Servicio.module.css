@@ -7,8 +7,8 @@
   border-bottom: var(--borde-grosor) solid var(--color-borde);
 }
 
-/* Sin separación fija entre las partes; un aviso no queda pegado al botón. */
-.franja > [role="alert"] {
+/* Un rechazo común se anuncia como `status` y el inesperado como `alert`: se separa cualquiera que tenga algo para decir. */
+.franja > [role]:not(:empty) {
   margin-top: var(--espacio-2);
 }
 

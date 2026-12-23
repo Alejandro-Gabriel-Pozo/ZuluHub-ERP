@@ -161,6 +161,8 @@ export async function registrarGastoEnTx(
     factura,
     null,
     gasto.periodo,
+    // Con dos o más partes, una diferencia fuera del tope no se reparte (DEC-COM-232).
+    partes.valor.length > 1,
   );
   if (!preparada.ok) return preparada;
   const reparto = repartoDelCargoDelGasto(

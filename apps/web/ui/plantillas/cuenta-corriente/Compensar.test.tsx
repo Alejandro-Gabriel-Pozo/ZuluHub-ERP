@@ -92,6 +92,27 @@ async function pantalla(
   return { compensar, anular };
 }
 
+/**
+ * La letra del equipo cambia de máquina a máquina y la app la usa (`system-ui`): en el CI es DejaVu Sans, ancha. El celular se prueba con la de acá y con una ancha a propósito (con las letras además
+ * separadas, haya o no DejaVu instalada), igual que la hoja A4.
+ */
+const LETRAS = [
+  { letra: "la del equipo", css: "" },
+  {
+    letra: "una ancha",
+    css: ':root { --tipo-familia-cuerpo: "DejaVu Sans", Verdana, sans-serif !important; } body * { letter-spacing: 0.02em !important; }',
+  },
+] as const;
+
+function conLetra(css: string): () => void {
+  const hoja = new CSSStyleSheet();
+  hoja.replaceSync(css);
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, hoja];
+  return () => {
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((h) => h !== hoja);
+  };
+}
+
 const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
 const DOCUMENTOS: Readonly<Record<string, string>> = {
   "A 0003-00000430": "Factura A 0003-00000430 · 12/12/2026",
@@ -126,31 +147,75 @@ describe("PantallaDeCompensar", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("las cifras quedan alineadas a la derecha y el resultado entra en el celular sin deslizar", async () => {
-    // 358 px: el ancho que le queda al contenido en un celular de 390 (16 px de margen por lado).
-    await page.viewport(358, 844);
-    const grande = { moneda: "ARS", monto: "12345678.90" } as const;
-    await pantalla({
-      hoja: {
-        ...HOJA,
-        aCobrar: HOJA.aCobrar.map((c) => ({ ...c, pendiente: grande })),
-        aPagar: HOJA.aPagar.map((c) => ({ ...c, pendiente: grande })),
-      },
-    });
-    const cifras = [...document.querySelectorAll("table td")].filter((td) =>
-      td.textContent.startsWith("$"),
-    );
-    expect(cifras.length).toBeGreaterThan(8);
-    expect(new Set(cifras.map((td) => getComputedStyle(td).textAlign))).toEqual(new Set(["right"]));
-    const saldo = [...document.querySelectorAll("tbody th")].find(
-      (th) => th.textContent === "Saldo después",
-    );
-    const caja = saldo?.closest("table")?.parentElement;
-    expect(caja).toBeTruthy();
-    expect(caja?.scrollWidth).toBeLessThanOrEqual(caja?.clientWidth ?? 0);
-    expect(await violacionesDeAccesibilidad()).toEqual([]);
-    await page.viewport(1280, 800);
-  });
+  it.each(LETRAS)(
+    "las cifras quedan alineadas a la derecha y el resultado entra en el celular sin deslizar (con $letra)",
+    async ({ css }) => {
+      const sacarLetra = conLetra(css);
+      // 358 px: el ancho que le queda al contenido en un celular de 390 (16 px de margen por lado).
+      await page.viewport(358, 844);
+      const grande = { moneda: "ARS", monto: "12345678.90" } as const;
+      await pantalla({
+        hoja: {
+          ...HOJA,
+          aCobrar: HOJA.aCobrar.map((c) => ({ ...c, pendiente: grande })),
+          aPagar: HOJA.aPagar.map((c) => ({ ...c, pendiente: grande })),
+        },
+      });
+      const cifras = [...document.querySelectorAll('table td[class*="numerica"]')];
+      expect(cifras.length).toBeGreaterThan(8);
+      expect(new Set(cifras.map((td) => getComputedStyle(td).textAlign))).toEqual(
+        new Set(["right"]),
+      );
+      const saldo = [...document.querySelectorAll("tbody th")].find(
+        (th) => th.textContent === "Saldo después",
+      );
+      const caja = saldo?.closest("table")?.parentElement;
+      expect(caja).toBeTruthy();
+      expect(caja?.scrollWidth).toBeLessThanOrEqual(caja?.clientWidth ?? 0);
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+      await page.viewport(1280, 800);
+      sacarLetra();
+    },
+  );
+
+  it.each(LETRAS)(
+    "en el celular cada movimiento es un bloque: campo a todo el ancho, «Pendiente» a la vista y la tabla sigue siendo tabla (con $letra)",
+    async ({ css }) => {
+      const sacarLetra = conLetra(css);
+      await page.viewport(358, 844);
+      await pantalla();
+      const campo = importeDe("A 0003-00000430").element() as HTMLInputElement;
+      const fila = campo.closest("tr") as HTMLElement;
+      const tabla = campo.closest("table") as HTMLElement;
+      const caja = tabla.parentElement as HTMLElement;
+      expect(caja.scrollWidth).toBeLessThanOrEqual(caja.clientWidth);
+      const celdaDelCampo = campo.closest("td") as HTMLElement;
+      expect(celdaDelCampo.getBoundingClientRect().width).toBeCloseTo(
+        fila.getBoundingClientRect().width,
+        0,
+      );
+      const visibles = () =>
+        [...fila.querySelectorAll('span[aria-hidden="true"]')]
+          .filter((e) => e.getClientRects().length > 0 && e.textContent.trim().length > 1)
+          .map((e) => e.textContent);
+      expect(visibles()).toEqual(["Pendiente", "Importe a compensar"]);
+      expect(tabla.getAttribute("role")).toBe("table");
+      await expect
+        .element(page.getByRole("columnheader", { name: "Movimiento" }).first())
+        .toBeInTheDocument();
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+
+      // En computadora: la tabla de siempre, sin rótulo en el campo (lo dice la columna) y con el nombre completo para el lector.
+      await page.viewport(1280, 800);
+      expect(visibles()).toEqual([]);
+      expect(getComputedStyle(fila).display).toBe("table-row");
+      const etiqueta = campo.labels?.[0] as HTMLElement;
+      expect(etiqueta.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+      await expect.element(importeDe("A 0003-00000430")).toBeVisible();
+      await page.viewport(414, 896);
+      sacarLetra();
+    },
+  );
 
   it("con los lados desiguales avisa y «Compensar» no sale; con los dos iguales se enciende", async () => {
     const { compensar } = await pantalla();

@@ -54,19 +54,98 @@
     font-size: var(--tipo-tamano-base);
   }
 
-  .resultado th:first-child,
-  .resultado td:first-child {
-    padding-left: 0;
+  .resultado,
+  .resultado thead,
+  .resultado tbody {
+    display: block;
   }
 
-  .resultado th:last-child,
-  .resultado td:last-child {
-    padding-right: 0;
+  .resultado tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--espacio-3);
+    padding-block: var(--espacio-2);
+    border-bottom: var(--borde-grosor) solid var(--color-borde);
   }
 
-  .resultado th,
-  .resultado td {
-    padding-inline: var(--espacio-1);
+  .tabla.resultado th,
+  .tabla.resultado td {
+    min-width: 0;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  /* La esquina vacía no ocupa lugar; el rótulo de cada fila toma el renglón entero. */
+  .resultado thead td {
+    position: absolute;
+  }
+
+  .resultado tbody th {
+    grid-column: 1 / -1;
+  }
+}
+
+/* «Compensar»: en computadora, tabla con filas bajas; en el celular (≤30rem), cada movimiento es un bloque. */
+.contenedorDeBloques {
+  overflow-x: auto;
+}
+
+.tabla.bloques td,
+.tabla.bloques th {
+  vertical-align: middle;
+}
+
+.soloEnCelular {
+  display: none;
+}
+
+@media (max-width: 30rem) {
+  /* Nada que desplazar: así no se recorta el contorno del foco. */
+  .contenedorDeBloques {
+    overflow: visible;
+  }
+
+  .bloques,
+  .bloques tbody,
+  .bloques tfoot {
+    display: block;
+  }
+
+  /* Los encabezados no se ven, pero el lector de pantalla los sigue teniendo. */
+  .bloques thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .bloques tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--espacio-3);
+    padding-block: var(--espacio-2);
+    border-bottom: var(--borde-grosor) solid var(--color-borde);
+  }
+
+  .tabla.bloques th,
+  .tabla.bloques td {
+    min-width: 0;
+    padding: 0;
+    border-bottom: 0;
+    vertical-align: top;
+  }
+
+  .tabla.bloques td:nth-child(3) {
+    grid-column: 1 / -1;
+    padding-top: var(--espacio-2);
+  }
+
+  .soloEnCelular {
+    display: block;
+    color: var(--color-texto-suave);
+    font-weight: 400;
   }
 }
 

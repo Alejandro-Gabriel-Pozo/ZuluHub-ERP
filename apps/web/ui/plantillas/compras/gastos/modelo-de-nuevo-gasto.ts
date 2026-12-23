@@ -1,3 +1,5 @@
+import type { ErrorPublico } from "../../../../../../src/capacidades/experiencia/respuesta";
+import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { periodoParaElServidor } from "../modelo-de-periodo";
 import {
   PERCEPCIONES_VACIAS,
@@ -170,4 +172,18 @@ export function armarElPedidoDelGasto(
       imputaciones,
     },
   };
+}
+
+/** El importe de un rechazo llega como texto decimal («1234.50»; DEC-COM-232): se muestra «1.234,50», sin símbolo porque el texto ya lo trae. Sin importe, el error queda igual. */
+export function conElImporteEnPesos(error: ErrorPublico): ErrorPublico {
+  const importe = error.parametros?.["importe"];
+  return importe === undefined
+    ? error
+    : {
+        ...error,
+        parametros: {
+          ...error.parametros,
+          importe: formatearImporte(importe).slice("$ ".length),
+        },
+      };
 }
