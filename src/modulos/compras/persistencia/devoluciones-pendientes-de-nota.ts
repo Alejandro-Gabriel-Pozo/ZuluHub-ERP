@@ -1,7 +1,7 @@
 import { sql, type Kysely } from "kysely";
 import type { ComprasDb } from "./esquema";
 import { esUuid } from "./filas";
-import type { RepositorioDeDevoluciones } from "./repositorio-de-devoluciones";
+import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 
 /** «Pendiente de nota»: marcada, confirmada y sin una nota VIGENTE que la cubra (si la nota se anula, vuelve a estar pendiente). */
 export const PENDIENTE_DE_NOTA = sql<boolean>`(d.nota_pendiente and d.estado = 'CONFIRMADA' and not exists (
@@ -9,10 +9,26 @@ export const PENDIENTE_DE_NOTA = sql<boolean>`(d.nota_pendiente and d.estado = '
     join comprobante_de_proveedor n on n.id = c.nota_id and n.empresa_id = c.empresa_id
    where c.empresa_id = d.empresa_id and c.devolucion_id = d.id and n.estado = 'REGISTRADO'))`;
 
+/** Los dos métodos del repositorio de devoluciones que viven de la nota de crédito. */
+export interface RepositorioDeLaNotaPendiente {
+  /** La nota cubre la devolución. Repetir el mismo par no escribe dos veces; otra nota vigente sobre la misma devolución la rechaza la base. */
+  cubrirConNota(
+    empresa: EmpresaId,
+    vinculo: Readonly<{ devolucionId: string; notaId: string; registradoPor: string }>,
+  ): Promise<void>;
+  /** Las pendientes de nota de un proveedor, de la más vieja a la más nueva, dentro de las sucursales dadas (hasta `limite`). */
+  pendientesDeNota(
+    empresa: EmpresaId,
+    filtro: Readonly<{
+      proveedorId: string;
+      sucursales: "TODAS" | readonly string[];
+      limite: number;
+    }>,
+  ): Promise<readonly Readonly<{ id: string; numero: number; fechaNegocio: string }>[]>;
+}
+
 /** La parte del repositorio de devoluciones que vive de la nota de crédito (0221). */
-export function metodosDeLaNotaPendiente(
-  db: Kysely<ComprasDb>,
-): Pick<RepositorioDeDevoluciones, "cubrirConNota" | "pendientesDeNota"> {
+export function metodosDeLaNotaPendiente(db: Kysely<ComprasDb>): RepositorioDeLaNotaPendiente {
   return {
     async cubrirConNota(empresa, vinculo) {
       await db

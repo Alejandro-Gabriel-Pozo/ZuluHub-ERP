@@ -1,4 +1,8 @@
-import { metodosDeLaNotaPendiente, PENDIENTE_DE_NOTA } from "./devoluciones-pendientes-de-nota";
+import {
+  metodosDeLaNotaPendiente,
+  PENDIENTE_DE_NOTA,
+  type RepositorioDeLaNotaPendiente,
+} from "./devoluciones-pendientes-de-nota";
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import type { ComprasDb } from "./esquema";
@@ -86,27 +90,13 @@ export type LineaDeDevolucionConProducto = LineaDeDevolucionGuardada &
  * Las devoluciones de mercadería al proveedor (0084): la cabecera (con el número y la jornada que fija la base), sus líneas (con el renglón de stock de cada una) y la
  * anulación. La base impone que solo cambie su estado, el tope de lo recibido y el motivo de la lista; acá solo se lee y se escribe.
  */
-export interface RepositorioDeDevoluciones {
+export interface RepositorioDeDevoluciones extends RepositorioDeLaNotaPendiente {
   porClave(empresa: EmpresaId, clave: string): Promise<DevolucionGuardada | null>;
   obtener(empresa: EmpresaId, id: string): Promise<DevolucionGuardada | null>;
   /** Con `FOR UPDATE`: anular una misma devolución dos veces a la vez se serializa por acá. */
   bloquear(empresa: EmpresaId, id: string): Promise<DevolucionGuardada | null>;
   /** `undefined` si perdió una carrera por la clave (otra transacción ya escribió la misma). */
   insertar(empresa: EmpresaId, alta: AltaDeDevolucion): Promise<string | undefined>;
-  /** La nota cubre la devolución. Repetir el mismo par no escribe dos veces; otra nota vigente sobre la misma devolución la rechaza la base. */
-  cubrirConNota(
-    empresa: EmpresaId,
-    vinculo: Readonly<{ devolucionId: string; notaId: string; registradoPor: string }>,
-  ): Promise<void>;
-  /** Las pendientes de nota de un proveedor, de la más vieja a la más nueva, dentro de las sucursales dadas (hasta `limite`). */
-  pendientesDeNota(
-    empresa: EmpresaId,
-    filtro: Readonly<{
-      proveedorId: string;
-      sucursales: "TODAS" | readonly string[];
-      limite: number;
-    }>,
-  ): Promise<readonly Readonly<{ id: string; numero: number; fechaNegocio: string }>[]>;
   insertarLineas(
     empresa: EmpresaId,
     devolucionId: string,
