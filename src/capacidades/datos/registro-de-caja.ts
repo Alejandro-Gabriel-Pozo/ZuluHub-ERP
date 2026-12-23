@@ -48,6 +48,7 @@ const MOSTRADOR_PROPOSITO = (para: string): Proposito => ({
 const HOJA_DE_DEVOLVER = "apps/web/ui/plantillas/tickets-del-dia/HojaDeDevolver.cliente.tsx";
 const HOJA_DE_ANULAR_DEVOLUCION =
   "apps/web/ui/plantillas/tickets-del-dia/HojaDeAnularDevolucion.cliente.tsx";
+const MEDIO_AL_ANULAR = "apps/web/ui/plantillas/cobrar/MedioDeLaDevolucion.cliente.tsx";
 const DEVOLUCION_PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
@@ -234,7 +235,7 @@ export const DATOS_DE_CAJA = {
         "Medio al que pasa un cobro (elección cerrada entre los medios activos de la empresa que ofrece el servidor) en el diálogo «Corregir medio» del cierre del día.",
       ),
       DEVOLUCION_PROPOSITO(
-        "Medio por el que se devuelve una parte de lo cobrado de un ticket, además de los del cobro: cualquier medio activo de la empresa, de la lista cerrada que ofrece el servidor, en la hoja «Devolver» (VFCP-10).",
+        "Medio por el que se devuelve una parte de lo cobrado de un ticket, además de los del cobro: cualquier medio activo de la empresa, de la lista cerrada que ofrece el servidor, en la hoja «Devolver» (VFCP-10); y el medio propuesto (el del cobro) que se puede cambiar al anular un ticket cobrado (DEC-VEN-120).",
       ),
     ],
     consumidores: [
@@ -243,6 +244,7 @@ export const DATOS_DE_CAJA = {
       COBRAR_A_CUENTA,
       MODAL_DE_CORREGIR_MEDIO,
       HOJA_DE_DEVOLVER,
+      MEDIO_AL_ANULAR,
     ],
     ponerPor: ["tickets.cobrar", "cobros.corregir_medio", "devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
@@ -257,10 +259,16 @@ export const DATOS_DE_CAJA = {
         "Cuenta de cobro de la corrección (elección cerrada entre las cuentas activas de la sucursal que admite el medio, o «Sin cuenta») en el diálogo «Corregir medio» del cierre del día.",
       ),
       DEVOLUCION_PROPOSITO(
-        "Cuenta de cobro, opcional, del medio extra por el que se devuelve en la hoja «Devolver» (VFCP-10): las cuentas activas de la sucursal de trabajo que admite ese medio, que ofrece el servidor.",
+        "Cuenta de cobro, opcional, del medio extra por el que se devuelve en la hoja «Devolver» (VFCP-10): las cuentas activas de la sucursal de trabajo que admite ese medio, que ofrece el servidor; lo mismo al cambiar el medio en «Anular» (DEC-VEN-120).",
       ),
     ],
-    consumidores: [COBRO_FILA, COBRAR_A_CUENTA, MODAL_DE_CORREGIR_MEDIO, HOJA_DE_DEVOLVER],
+    consumidores: [
+      COBRO_FILA,
+      COBRAR_A_CUENTA,
+      MODAL_DE_CORREGIR_MEDIO,
+      HOJA_DE_DEVOLVER,
+      MEDIO_AL_ANULAR,
+    ],
     ponerPor: ["tickets.cobrar", "cobros.corregir_medio", "devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
   },

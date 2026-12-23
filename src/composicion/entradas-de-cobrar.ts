@@ -130,6 +130,11 @@ export function entradaDeCobrarLaVenta(
   return leer(formaDeCobrarLaVenta, crudo);
 }
 
+const parDeCobro = z.strictObject({
+  medioDePagoId: identificador,
+  cuentaDeCobroId: identificador.nullable(),
+});
+
 const formaDeAnular = z.strictObject({
   claveIdempotencia: texto,
   ticketId: identificador,
@@ -140,6 +145,11 @@ const formaDeAnular = z.strictObject({
   motivo: texto,
   /** La caja abierta de donde sale la devolución, solo con un ticket COBRADO (VFCP-9). Del navegador viaja SOLO la caja: el servidor calcula qué se devuelve y por qué medio. */
   cajaId: identificador.optional(),
+  /** DEC-VEN-120: devolver por otro medio. Viaja de qué par (medio, cuenta) a cuál; nunca importes. */
+  cambiosDeMedio: z
+    .array(z.strictObject({ de: parDeCobro, a: parDeCobro }))
+    .max(10)
+    .optional(),
 });
 
 export type EntradaWebDeAnularElTicket = Readonly<z.output<typeof formaDeAnular>>;
