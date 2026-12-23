@@ -858,6 +858,26 @@ describe("Nuevo gasto", () => {
     expect(irA).not.toHaveBeenCalled();
   });
 
+  it("la diferencia que no se reparte se muestra en pesos, con lo que hay que revisar (DEC-COM-232)", async () => {
+    const NO_SE_REPARTE = {
+      codigo: "COMPRAS_DIFERENCIA_NO_SE_REPARTE",
+      clave: "compras.error.diferencia_no_se_reparte",
+      parametros: { importe: "1234.50" },
+      presentacion: "AVISO",
+    } as never;
+    const servidor = servidorFalso(() => Promise.resolve({ ok: false, error: NO_SE_REPARTE }));
+    await render(pantalla(servidor));
+    await cargarElGasto();
+    tocar(boton("Guardar"));
+    await expect
+      .element(
+        page.getByText(
+          "La diferencia es de $ 1.234,50 y no se reparte entre sucursales. Revisá renglones, percepciones o el total.",
+        ),
+      )
+      .toBeVisible();
+  });
+
   it("cumple accesibilidad (axe) con el gasto cargado", async () => {
     await render(pantalla(servidorFalso()));
     await cargarElGasto();

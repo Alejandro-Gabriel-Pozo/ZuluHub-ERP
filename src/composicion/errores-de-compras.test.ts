@@ -77,6 +77,13 @@ describe("traducirErrorDeCompras", () => {
     expect(traducirErrorDeCompras("MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE")).toEqual(GENERICO);
   });
 
+  it("la diferencia que no se reparte entre sucursales lleva su código y solo el importe como parámetro (DEC-COM-232)", () => {
+    const error = { error: "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE", importe: "5.00", otro: "x" };
+    expect(traducirErrorDeCompras(error)).toEqual({
+      codigo: "COMPRAS_DIFERENCIA_NO_SE_REPARTE",
+      parametros: { importe: "5.00" },
+    });
+  });
   it("una factura ya cargada sale como COMPRAS_FACTURA_REPETIDA y no lleva el id", () => {
     expect(
       traducirErrorDeCompras({ error: "COMPROBANTE_YA_REGISTRADO", comprobanteId: ID }),
