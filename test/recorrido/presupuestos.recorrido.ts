@@ -224,5 +224,12 @@ describe.skipIf(base === null)("recorrido de presupuestos", () => {
     await pagina.getByText("Esta acción no está permitida").waitFor();
     expect((await presupuestos()).at(-1)).toMatchObject({ numero: 3, estado: "BORRADOR" });
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    // Sin firmar se puede registrar la respuesta: doble toque, queda aceptado y no hay PDF definitivo que bajar.
+    await pagina.getByRole("button", { name: "Registrar respuesta: aceptado" }).dblclick();
+    await expect.poll(async () => (await presupuestos()).at(-1)?.estado).toBe("ACEPTADO");
+    await pagina.waitForLoadState("networkidle");
+    await pagina.reload();
+    await pagina.waitForLoadState("networkidle");
+    expect(await pagina.getByRole("link", { name: "Descargar definitivo" }).count()).toBe(0);
   });
 });
