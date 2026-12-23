@@ -51,6 +51,7 @@ export const FICHA_DE_FACTURA_DE_LA_COMPRA = {
     "apps/web/ui/plantillas/compras/rutas-de-compras.ts",
     "src/composicion/entradas-de-factura-de-la-compra.ts",
     "src/composicion/factura-de-la-compra-web.ts",
+    "src/modulos/compras/casos-de-uso/lectura-de-avisos-de-la-factura.ts",
     "src/modulos/compras/consultas/avisos-de-la-factura.ts",
   ],
   rutas: ["/compras/[id]/cargar-factura"],
