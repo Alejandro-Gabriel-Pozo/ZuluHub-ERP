@@ -163,6 +163,18 @@ describe.skipIf(base === null)("devolución pendiente de nota de crédito", () =
     expect(await notas(m)).toBe(1);
   });
 
+  it("la misma clave con otras devoluciones tildadas es otro pedido: se rechaza y no agrega vínculos", async () => {
+    const m = await armar();
+    const primera = await m.devolver();
+    const segunda = await m.devolver();
+    const pedido = { clave: nuevoId(), nota: nota() };
+    valorDe(await cargar(m, [primera], pedido));
+    expect(codigoDe(await cargar(m, [primera, segunda], pedido))).toBe("CLAVE_REUTILIZADA");
+    expect(codigoDe(await cargar(m, [], pedido))).toBe("CLAVE_REUTILIZADA");
+    expect(await vinculos(m)).toBe(1);
+    expect(await pendiente(m, segunda)).toBe(true);
+  });
+
   it("dos notas distintas a la vez sobre la misma devolución: gana una y la otra no se carga", async () => {
     const m = await armar();
     const devolucion = await m.devolver();

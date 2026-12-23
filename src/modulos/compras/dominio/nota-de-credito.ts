@@ -147,6 +147,8 @@ export function huellaDeLaNota(
       ...(nota.motivoDeLaDiferencia === undefined
         ? []
         : [`motivo-de-diferencia:${nota.motivoDeLaDiferencia}`]),
+      // Qué devoluciones cubre: con la misma clave y otros tildes es OTRO pedido (0221).
+      ...devoluciones.map((d) => `devolucion:${d}`),
     ],
     nota.importes.map((i) => [i.alicuota, i.neto]),
   );

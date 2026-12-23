@@ -1,11 +1,11 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { DE_CREDITO, DE_DEBITO, type VarianteDeNota } from "./variantes-de-nota";
+import { DE_CREDITO, type VarianteDeNota } from "./variantes-de-nota";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { crearDirectorioDePartes } from "../../clientes/publico";
 import { razonSocialDeLaParte } from "../dominio/factura";
 import { decidirPorHuella } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
-import { huellaDeLaNota, leerNota, type ClaseDeNota } from "../dominio/nota-de-credito";
+import { huellaDeLaNota, leerNota } from "../dominio/nota-de-credito";
 import { elPagoCubreSinLaNota } from "../dominio/pago";
 import { validarElPeriodoDelComprobante } from "../dominio/periodo";
 import { cubrirDevoluciones, MAXIMO_DE_DEVOLUCIONES_POR_NOTA } from "./cubrir-devoluciones";
