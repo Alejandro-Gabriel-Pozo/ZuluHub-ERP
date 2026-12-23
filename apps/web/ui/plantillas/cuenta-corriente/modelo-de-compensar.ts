@@ -2,6 +2,7 @@ import {
   importeCero,
   importeDesdeTexto,
   importeATexto,
+  restar,
   sumar,
   type Importe,
 } from "../../../../../src/primitivas/dinero/importe";
@@ -54,10 +55,11 @@ export type ImportesEscritos = Readonly<Record<string, string>>;
 type TextosDelRenglon = Readonly<{
   salon: string;
   mostrador: string;
+  factura: string;
   valorDelTicket: (numero: string, canal: string, fecha: string) => string;
 }>;
 
-/** «A 0003-00012345» para una factura; «1102 · Salón · 12/12/2026» para un ticket; la fecha si no se sabe qué documento es. */
+/** «Factura A 0003-00012345 · 12/12/2026» para una factura; «1102 · Salón · 12/12/2026» para un ticket; la fecha si no se sabe qué documento es. */
 export function nombreDelRenglon(cargo: CargoDeLaHoja, textos: TextosDelRenglon): string {
   const d = cargo.documento;
   if (d === null) return formatearFecha(cargo.fechaDeNegocio);
@@ -68,7 +70,8 @@ export function nombreDelRenglon(cargo: CargoDeLaHoja, textos: TextosDelRenglon)
       formatearFecha(cargo.fechaDeNegocio),
     );
   }
-  return `${d.comprobante.slice(-1)} ${String(d.puntoDeVenta).padStart(4, "0")}-${String(d.numero).padStart(8, "0")}`;
+  const numero = `${d.comprobante.slice(-1)} ${String(d.puntoDeVenta).padStart(4, "0")}-${String(d.numero).padStart(8, "0")}`;
+  return `${textos.factura} ${numero} · ${formatearFecha(cargo.fechaDeNegocio)}`;
 }
 
 const importe = (t: string): Importe => importeDesdeTexto(ARS, t);
@@ -111,6 +114,26 @@ export function sumaDeUnLado(
     const monto = escritos[c.cargoId] ?? "";
     return monto !== "" && importeDelRenglonEsValido(monto, c) ? sumar(suma, importe(monto)) : suma;
   }, importeCero(ARS));
+}
+
+/**
+ * El resultado de un lado, a la vista antes de confirmar: lo pendiente de los documentos listados (saldo actual), lo que se compensa y lo que quedaría. Es una ayuda de lectura: el servidor
+ * calcula y valida al compensar. Los renglones mal escritos no suman, así que «Saldo después» nunca queda negativo.
+ */
+export function resultadoDeUnLado(
+  cargos: readonly CargoDeLaHoja[],
+  escritos: ImportesEscritos,
+): Readonly<{ actual: string; aCompensar: string; despues: string }> {
+  const actual = cargos.reduce(
+    (suma, c) => sumar(suma, importe(c.pendiente.monto)),
+    importeCero(ARS),
+  );
+  const aCompensar = sumaDeUnLado(cargos, escritos);
+  return {
+    actual: importeATexto(actual),
+    aCompensar: importeATexto(aCompensar),
+    despues: importeATexto(restar(actual, aCompensar)),
+  };
 }
 
 export type EstadoDeLaCompensacion = Readonly<{

@@ -91,8 +91,14 @@ async function pantalla(o: Partial<{ puede: boolean; compensar: Accion; anular: 
 }
 
 const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
+const DOCUMENTOS: Readonly<Record<string, string>> = {
+  "A 0003-00000430": "Factura A 0003-00000430 · 12/12/2026",
+  "B 0012-00000009": "Factura B 0012-00000009 · 10/12/2026",
+};
 const importeDe = (documento: string) =>
-  page.getByRole("textbox", { name: `Importe a compensar · ${documento}` });
+  page.getByRole("textbox", {
+    name: `Importe a compensar · ${DOCUMENTOS[documento] ?? documento}`,
+  });
 
 afterEach(() => {
   restaurarConexion();
@@ -104,9 +110,14 @@ describe("PantallaDeCompensar", () => {
     await pantalla();
     await expect.element(page.getByRole("heading", { name: "Lo que nos debe" })).toBeVisible();
     await expect.element(page.getByRole("heading", { name: "Lo que le debemos" })).toBeVisible();
-    await expect.element(page.getByText("A 0003-00000430")).toBeVisible();
-    await expect.element(page.getByText("B 0012-00000009")).toBeVisible();
-    await expect.element(page.getByText("$ 1.000,00", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Cliente: EPEN")).toBeVisible();
+    await expect
+      .element(page.getByRole("cell", { name: "Factura A 0003-00000430 · 12/12/2026" }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("cell", { name: "Factura B 0012-00000009 · 10/12/2026" }))
+      .toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Resultado" })).toBeVisible();
     await expect.element(page.getByText("15/12/2026 · Acuerdo")).toBeVisible();
     await expect.element(page.getByText("14/12/2026")).not.toBeInTheDocument();
     await expect.element(boton("Compensar")).toBeDisabled();
@@ -132,6 +143,28 @@ describe("PantallaDeCompensar", () => {
     await userEvent.fill(importeDe("A 0003-00000430"), "700");
     await userEvent.fill(importeDe("B 0012-00000009"), "700.01");
     await expect.element(boton("Compensar")).toBeDisabled();
+  });
+
+  it("el resultado se ve antes de confirmar y cambia en vivo; cero o de más no suman y no dejan compensar", async () => {
+    const { compensar } = await pantalla();
+    // Los importes llevan espacios duros: se comparan las celdas con los espacios normalizados.
+    const fila = (lado: string) => () =>
+      [...document.querySelectorAll("tbody tr")]
+        .filter((tr) => tr.querySelector("th")?.textContent === lado)
+        .flatMap((tr) =>
+          [...tr.querySelectorAll("td")].map((td) => td.textContent.replace(/\s/g, " ")),
+        );
+    await expect.poll(fila("Lo que nos debe")).toEqual(["$ 1.000,00", "$ 0,00", "$ 1.000,00"]);
+    await userEvent.fill(importeDe("A 0003-00000430"), "400");
+    await expect.poll(fila("Lo que nos debe")).toEqual(["$ 1.000,00", "$ 400,00", "$ 600,00"]);
+    await expect.poll(fila("Lo que le debemos")).toEqual(["$ 700,00", "$ 0,00", "$ 700,00"]);
+    for (const monto of ["0", "1000,01"]) {
+      await userEvent.fill(importeDe("A 0003-00000430"), monto);
+      await expect.poll(fila("Lo que nos debe")).toEqual(["$ 1.000,00", "$ 0,00", "$ 1.000,00"]);
+      await expect.element(boton("Compensar")).toBeDisabled();
+    }
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    expect(compensar).not.toHaveBeenCalled();
   });
 
   it("compensar manda el total, la referencia y los renglones; un doble toque manda UN pedido y relee la página", async () => {

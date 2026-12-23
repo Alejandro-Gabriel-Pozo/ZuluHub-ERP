@@ -561,6 +561,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/cobrar/textos-de-vender-a-cuenta.ts",
         "nombre": "textosDeVenderACuenta"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
+        "nombre": "textosDeCompensar"
       }
     ],
     "fuente": {
@@ -587,6 +592,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/cobrar/textos-de-vender-a-cuenta.ts",
         "nombre": "textosDeVenderACuenta"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
+        "nombre": "textosDeCompensar"
       }
     ],
     "fuente": {
