@@ -106,7 +106,7 @@ export interface LecturasDeControles {
     despuesDe: CursorDeComprobantes | null,
     limite: number,
   ): Promise<readonly FacturaSinCobro[]>;
-  /** Las facturas REGISTRADAS con vínculos vigentes cuyo total no es la suma de lo que cubren (la diferencia es total menos suma) o a cuyos cobros les sobra plata sin facturar. */
+  /** Las facturas REGISTRADAS con vínculos vigentes cuyo total no es la suma de lo que cubren (la diferencia es total menos suma), y todo comprobante (también tique o nota) a cuyos cobros les sobra plata sin facturar. */
   diferenciasContraLaCaja(
     empresa: EmpresaId,
     alcance: Alcance,
@@ -251,7 +251,7 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
                      JOIN movimiento_caja mc ON mc.empresa_id = v.empresa_id AND mc.id = v.cobro_id
                     WHERE v.empresa_id = ${empresa} AND v.comprobante_id = c.id AND v.vigente
                     GROUP BY co.origen_tipo, co.origen_id) o) r
-         WHERE c.empresa_id = ${empresa} AND c.estado = 'REGISTRADO' AND c.clase = 'FACTURA' AND (c.total <> s.suma OR r.resto > 0)
+         WHERE c.empresa_id = ${empresa} AND c.estado = 'REGISTRADO' AND ((c.clase = 'FACTURA' AND c.total <> s.suma) OR r.resto > 0)
            ${delAlcance(sql.ref("c.sucursal_id"), alcance)}
            ${despuesDe === null ? sql`` : sql`AND (c.fecha_del_comprobante, c.id) < (${despuesDe.fecha}::date, ${despuesDe.id}::uuid)`}
          ORDER BY c.fecha_del_comprobante DESC, c.id DESC

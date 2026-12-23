@@ -487,6 +487,69 @@ describe.skipIf(base === null)(
       expect(await vinculado(w)).toBe(1000);
     });
 
+    it("0222: repetir un vínculo IDÉNTICO que ya excedía (de antes del tope) sigue siendo «ya estaba»; sumar otro se rechaza", async () => {
+      const w = await apoyo.mundo();
+      const a = await cobranza(w);
+      const b = await cobranza(w);
+      const comp = await apoyo.comprobante(w); // total 1210
+      await vincularSinReglas(w, comp.id, a.cobros[0] as string, "600.00");
+      await vincularSinReglas(w, comp.id, a.cobros[1] as string, "400.00");
+      await vincularSinReglas(w, comp.id, b.cobros[0] as string, "600.00"); // 1600 sobre 1210
+      expect(
+        valorDe(await apoyo.vincular(w, comp.id, b.cobros[0] as string, "600.00")).yaEstaba,
+      ).toBe(true);
+      expect(await apoyo.vincular(w, comp.id, b.cobros[1] as string, "0.01")).toEqual(
+        EXCEDE_EL_TOTAL,
+      );
+      expect(await vinculado(w)).toBe(1600);
+    });
+
+    it("0222: dos facturas vinculadas a la vez con los mismos dos orígenes en orden cruzado terminan las dos, sin colgarse", async () => {
+      for (let vuelta = 0; vuelta < 3; vuelta++) {
+        const w = await apoyo.mundo();
+        const a = await cobranza(w);
+        const b = await cobranza(w);
+        const una = await apoyo.comprobante(w);
+        const otra = await apoyo.comprobante(w);
+        const [x, y] = await conVinculoLento(() =>
+          Promise.all([
+            vincularVarios(w, una.id, [
+              [a.cobros[0] as string, "600.00"],
+              [b.cobros[0] as string, "600.00"],
+            ]),
+            vincularVarios(w, otra.id, [
+              [b.cobros[1] as string, "400.00"],
+              [a.cobros[1] as string, "400.00"],
+            ]),
+          ]),
+        );
+        expect([x.ok, y.ok], JSON.stringify([x, y])).toEqual([true, true]);
+        expect(await vinculado(w)).toBe(2000);
+      }
+    });
+
+    it("0222: el resto sin facturar de un TIQUE también queda a la vista en el control", async () => {
+      const w = await apoyo.mundo();
+      const c = await cobranza(w);
+      const comp = await apoyo.comprobante(w);
+      valorDe(await apoyo.vincular(w, comp.id, c.cobros[0] as string, "500.00")); // cobro de 600: sobran 100 (el origen tiene además 400 sin vincular, que no cuentan acá)
+      await dueno.query("set session_replication_role = replica");
+      try {
+        await dueno.query(
+          "update comprobante_de_venta_cargado set clase = 'TIQUE', tipo = 'TIQUE' where id = $1",
+          [comp.id],
+        );
+      } finally {
+        await dueno.query("set session_replication_role = origin");
+      }
+      const filas = valorDe(
+        await armarConsultasDeVentaSinEmision(entornoVinculos).diferenciasContraLaCaja(w.m.ctx(), {
+          limite: 100,
+        }),
+      ).filas;
+      expect(filas.find((f) => f.comprobanteId === comp.id)?.restoSinFacturar).toBe("100.00");
+    });
+
     it("0222 revertida vuelve a la función de 0216 y se puede volver a aplicar", async () => {
       if (base === null) return;
       const limpia = await crearBaseAparte(base);
