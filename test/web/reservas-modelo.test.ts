@@ -25,6 +25,7 @@ import {
  */
 
 const TODAS: OfertasDeLaPantalla = {
+  editarTiposDeEmpresa: true,
   crearTipo: true,
   editarTipo: true,
   desactivarTipo: true,
@@ -69,6 +70,7 @@ const tipo = (cambios: Partial<TipoDeLaLista> = {}): TipoDeLaLista => ({
   capacidad: DOBLE,
   proximaCapacidad: null,
   habitaciones: 3,
+  tipoDeEmpresaId: null,
   ...cambios,
 });
 const habitacion = (cambios: Partial<HabitacionDeLaLista> = {}): HabitacionDeLaLista => ({
@@ -109,6 +111,7 @@ describe("«Tipos de habitación»", () => {
     const lista = armarLosTipos(
       {
         hoy: "2026-12-11",
+        tiposDeEmpresa: [],
         tipos: [
           tipo({
             proximaCapacidad: {
@@ -140,6 +143,7 @@ describe("«Tipos de habitación»", () => {
       {
         hoy: "2026-12-11",
         tipos: [tipo({ activo: false, encuadre: "LOCACION", habitaciones: 1 })],
+        tiposDeEmpresa: [],
       },
       TODAS,
     ).filas;
@@ -150,7 +154,7 @@ describe("«Tipos de habitación»", () => {
 
   it("sin acciones solo se lista: ningún botón", () => {
     const lista = armarLosTipos(
-      { hoy: "2026-12-11", tipos: [tipo(), tipo({ id: "t2", activo: false })] },
+      { hoy: "2026-12-11", tipos: [tipo(), tipo({ id: "t2", activo: false })], tiposDeEmpresa: [] },
       {},
     );
     expect(lista.agregar).toBeNull();
@@ -163,7 +167,7 @@ describe("«Tipos de habitación»", () => {
 
   it("con desactivar y sin reactivar, el desactivado no ofrece botón de estado", () => {
     const [activo, inactivo] = armarLosTipos(
-      { hoy: "2026-12-11", tipos: [tipo(), tipo({ id: "t2", activo: false })] },
+      { hoy: "2026-12-11", tipos: [tipo(), tipo({ id: "t2", activo: false })], tiposDeEmpresa: [] },
       { desactivarTipo: true },
     ).filas;
     expect(activo?.estado?.reactivar).toBe(false);
@@ -327,5 +331,33 @@ describe("pestañas de Reservas", () => {
 
   it("la pantalla actual figura aunque el permiso de verla no llegue (la página ya pasó por su guard)", () => {
     expect(armarLasPestanas("tipos", SOLO("habitaciones"))?.items).toHaveLength(2);
+  });
+});
+
+describe("armarLosTipos: los tipos de la empresa", () => {
+  const datos = {
+    hoy: "2026-12-11",
+    tipos: [tipo({ tipoDeEmpresaId: "e1" }), tipo({ id: "t2" })],
+    tiposDeEmpresa: [{ id: "e1", nombre: "Doble", version: 2 }],
+  };
+
+  it("cada tipo de la sucursal dice a cuál corresponde y la ventana lo ofrece elegido", () => {
+    const lista = armarLosTipos(datos, TODAS);
+    expect(lista.filas.map((f) => f.deEmpresa)).toEqual([
+      "Tipo de la empresa: Doble",
+      "Sin tipo de la empresa",
+    ]);
+    expect(lista.filas.map((f) => f.editar?.tipoDeEmpresa?.valor)).toEqual(["e1", ""]);
+    expect(lista.deEmpresa.filas.map((f) => [f.nombre, f.editar?.texto, f.baja?.texto])).toEqual([
+      ["Doble", "Editar", "Dar de baja"],
+    ]);
+  });
+
+  it("sin el permiso de la lista no hay botones de la empresa; sin tipos de empresa no hay selector", () => {
+    const sinPermiso = armarLosTipos(datos, { ...TODAS, editarTiposDeEmpresa: false });
+    expect(sinPermiso.deEmpresa.agregar).toBeNull();
+    expect(sinPermiso.deEmpresa.filas.map((f) => [f.editar, f.baja])).toEqual([[null, null]]);
+    const sinTipos = armarLosTipos({ ...datos, tiposDeEmpresa: [] }, TODAS);
+    expect(sinTipos.filas.map((f) => f.editar?.tipoDeEmpresa)).toEqual([null, null]);
   });
 });

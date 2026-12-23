@@ -13,6 +13,7 @@ import type { TxDeTarifas } from "../../tarifas/publico";
 import type { RepositorioDeDisponibilidad } from "../persistencia/repositorio-de-disponibilidad";
 import type { RepositorioDeHabitaciones } from "../persistencia/repositorio-de-habitaciones";
 import type { RepositorioDeTiposDeHabitacion } from "../persistencia/repositorio-de-tipos";
+import type { RepositorioDeTiposDeEmpresa } from "../persistencia/repositorio-de-tipos-de-empresa";
 
 /**
  * Lo que recibe el trabajo de una transacción de Reservas (ADR-004, G5): los repositorios de los tipos de habitación, de las habitaciones, de los bloqueos y de las estadías, la lectura de estados (la empresa opera),
@@ -21,6 +22,7 @@ import type { RepositorioDeTiposDeHabitacion } from "../persistencia/repositorio
 export type TxDeReservas = LecturaDeEstados &
   Readonly<{
     tiposDeHabitacion: RepositorioDeTiposDeHabitacion;
+    tiposDeEmpresa: RepositorioDeTiposDeEmpresa;
     habitaciones: RepositorioDeHabitaciones;
     bloqueos: RepositorioDeBloqueos;
     estadias: RepositorioDeEstadias;

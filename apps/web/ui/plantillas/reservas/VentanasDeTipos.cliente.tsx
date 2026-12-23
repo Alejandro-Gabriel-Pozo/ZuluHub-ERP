@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Campo } from "../../componentes/Campo";
 import { OpcionesExcluyentes } from "../../componentes/OpcionesExcluyentes";
+import { Selector } from "../../componentes/Selector";
 import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { ProveedorDeEnvioDeFormulario } from "../../patrones/EnvioDeFormulario.cliente";
@@ -16,6 +17,7 @@ import {
   type TextosDeLasVentanas,
   type ValoresDeCapacidad,
 } from "./modelo-de-reservas";
+import type { SelectorDeTipoDeEmpresa } from "./modelo-de-tipos-de-empresa";
 import estilos from "./Reservas.module.css";
 import { VentanaDeReservas } from "./VentanaDeReservas.cliente";
 
@@ -117,6 +119,8 @@ export type PropsDeVentanaDeTipo = Readonly<{
   encuadre: string;
   /** Solo al agregar: la capacidad inicial. Al editar la capacidad se cambia aparte, con fecha. */
   capacidad: ValoresDeCapacidad | null;
+  /** Solo al editar y si la empresa tiene tipos: a cuál corresponde. */
+  tipoDeEmpresa?: SelectorDeTipoDeEmpresa | null | undefined;
   primaria?: boolean;
 }>;
 
@@ -129,8 +133,10 @@ export function VentanaDeTipo({
   nombre: nombreInicial,
   encuadre: encuadreInicial,
   capacidad: capacidadInicial,
+  tipoDeEmpresa = null,
   primaria = false,
 }: PropsDeVentanaDeTipo) {
+  const [deEmpresa, setDeEmpresa] = useState(tipoDeEmpresa?.valor ?? "");
   const [nombre, setNombre] = useState(nombreInicial);
   const [encuadre, setEncuadre] = useState(encuadreInicial);
   const [capacidad, cambiarCapacidad] = useCapacidad(
@@ -170,9 +176,87 @@ export function VentanaDeTipo({
           ]}
         />
       </fieldset>
+      {tipoDeEmpresa === null ? null : (
+        <Selector
+          dato="tipo-de-empresa-del-tipo"
+          etiqueta={tipoDeEmpresa.etiqueta}
+          nombre="tipoDeEmpresaId"
+          valor={deEmpresa}
+          alCambiar={setDeEmpresa}
+          opciones={tipoDeEmpresa.opciones}
+          textoDeElegir={tipoDeEmpresa.sinAsignar}
+        />
+      )}
       {conCapacidad ? (
         <CamposDeCapacidad textos={textos} valores={capacidad} alCambiar={cambiarCapacidad} />
       ) : null}
+    </VentanaDeReservas>
+  );
+}
+
+/** «Agregar tipo de la empresa» y «Editar tipo de la empresa»: solo el nombre. */
+export function VentanaDeTipoDeEmpresa({
+  abrir,
+  titulo,
+  accion,
+  textos,
+  nombre: nombreInicial,
+  primaria = false,
+}: Readonly<{
+  abrir: string;
+  titulo: string;
+  accion: AccionDeFormulario;
+  textos: TextosDeLasVentanas;
+  nombre: string;
+  primaria?: boolean;
+}>) {
+  const [nombre, setNombre] = useState(nombreInicial);
+  return (
+    <VentanaDeReservas
+      abrir={abrir}
+      varianteDeAbrir={primaria ? "primaria" : "secundaria"}
+      titulo={titulo}
+      accion={accion}
+      confirmar={textos.guardar}
+      cancelar={textos.cancelar}
+      cerrar={textos.cerrar}
+      completo={nombre.trim() !== ""}
+    >
+      <Campo
+        dato="nombre-de-tipo-de-habitacion"
+        etiqueta={textos.nombre}
+        nombre="nombre"
+        valor={nombre}
+        alCambiar={setNombre}
+        autoComplete="off"
+      />
+    </VentanaDeReservas>
+  );
+}
+
+/** «Dar de baja» un tipo de la empresa: muestra cuál y confirma. */
+export function VentanaDeBajaDeTipoDeEmpresa({
+  abrir,
+  accion,
+  textos,
+  nombre,
+}: Readonly<{
+  abrir: string;
+  accion: AccionDeFormulario;
+  textos: TextosDeLasVentanas;
+  nombre: string;
+}>) {
+  return (
+    <VentanaDeReservas
+      abrir={abrir}
+      titulo={abrir}
+      accion={accion}
+      confirmar={abrir}
+      cancelar={textos.cancelar}
+      cerrar={textos.cerrar}
+      completo
+    >
+      <p>{nombre}</p>
     </VentanaDeReservas>
   );
 }
