@@ -421,7 +421,7 @@ describe.skipIf(base === null)("tarifas de la web", () => {
         maximoCunas: 0,
       },
     });
-    if (!r.ok) throw new Error(String(r.error));
+    if (!r.ok) throw new Error(`el tipo no se creó: ${JSON.stringify(r.error)}`);
     return r.valor.tipo;
   };
   /** Una tarifa cuyo concepto base se cobra por cantidad de adultos, con una temporada (versión 2). */
