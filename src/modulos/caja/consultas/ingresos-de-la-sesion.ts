@@ -17,6 +17,8 @@ export type IngresoVisto = Readonly<{
   /** Quién pagó; `null`: «sin identificar». */
   quienPago: string | null;
   anulado: boolean;
+  /** Lo devuelto hasta ahora; cero si nada. */
+  devuelto: ImporteJson;
   medios: readonly Readonly<{
     medioTipo: TipoDeMedio;
     medioNombre: string | null;
@@ -62,6 +64,7 @@ export function armarIngresosDeLaSesion({ transacciones, reglas }: DependenciasD
             concepto: i.concepto,
             quienPago: i.terceroNombre,
             anulado: i.anulado,
+            devuelto: importeAJson(i.devuelto),
             medios: i.medios,
           })),
           hayMas: filas.length > MAXIMO_DE_INGRESOS_POR_PEDIDO,

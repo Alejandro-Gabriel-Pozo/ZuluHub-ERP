@@ -21,6 +21,7 @@ import {
   rastroDeLaFacturaParaLaPantalla,
   type DependenciasDeRastroWeb,
 } from "../../../src/composicion/rastro-de-factura-web";
+import { anularLaFactura } from "../../../src/composicion/anular-factura-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import {
   SIN_ACCIONES_DE_LA_FACTURA,
@@ -28,11 +29,13 @@ import {
   type FichaDeFacturaParaLaPantalla,
   type SucursalConNombre,
 } from "../ui/plantillas/compras/facturas/modelo-de-facturas";
+import type { ResultadoDeAnularFactura } from "../ui/plantillas/compras/facturas/HojaDeAnularFactura.cliente";
 import type { RastroParaLaPantalla } from "../ui/plantillas/compras/facturas/modelo-del-historial";
 import type { ResultadoDeLaFactura } from "../ui/plantillas/compras/facturas/resultado-de-factura";
-import { rutaDeLaFactura } from "../ui/plantillas/compras/rutas-de-compras";
+import { RUTA_DE_FACTURAS, rutaDeLaFactura } from "../ui/plantillas/compras/rutas-de-compras";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { textoDe } from "./formularios-de-caja";
 import { permisosDeLaPersona, puedeLaAccion } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalesParaElegir } from "./sucursal-elegida";
@@ -182,4 +185,21 @@ export function tomarElCostoDelFormulario(
   pedido: unknown,
 ): Promise<Respuesta<CostoTomadoParaLaPantalla>> {
   return conLaEmpresa((contexto) => tomarElCostoDeLaFactura(dependencias, contexto, pedido));
+}
+
+/** «Anular» la factura de una ficha: si ya estaba anulada también vuelve a la ficha, que la muestra así. */
+export async function anularLaFacturaDesdeSuFicha(
+  comprobanteId: string,
+  datos: FormData,
+): Promise<ResultadoDeAnularFactura> {
+  const r = await conLaEmpresa((contexto) =>
+    anularLaFactura(
+      { casosDeUso: web.casosDeUsoDeCompras, respuesta: dependenciasDeSesion.respuesta },
+      contexto,
+      { comprobanteId, motivo: textoDe(datos, "motivo") },
+    ),
+  );
+  return r.ok
+    ? { estado: "HECHO", ruta: `${RUTA_DE_FACTURAS}/${encodeURIComponent(comprobanteId)}` }
+    : { estado: "ERROR", error: r.error };
 }

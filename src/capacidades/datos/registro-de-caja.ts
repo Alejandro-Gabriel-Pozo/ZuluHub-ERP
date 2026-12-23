@@ -1,5 +1,5 @@
 import { DATOS_DE_CAJA_FUERTE } from "./datos-de-la-caja-fuerte";
-import { DATOS_DEL_INGRESO_DE_DINERO } from "./datos-del-ingreso-de-dinero";
+import { DATOS_DEL_INGRESO_DE_DINERO, DEV_INGRESO, INGRESO } from "./datos-del-ingreso-de-dinero";
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
@@ -66,7 +66,6 @@ const MEDIOS_PROPOSITO_TIPO: Proposito = {
 const COBRAR_A_CUENTA =
   "apps/web/ui/plantillas/cuenta-corriente/PantallaDeCobrarACuenta.cliente.tsx";
 const COBRO_FILA = "apps/web/ui/plantillas/cobrar/FilaDeCobro.cliente.tsx";
-const INGRESO = "apps/web/ui/plantillas/caja/FormularioDeIngresoDeDinero.cliente.tsx";
 const COBRO_PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
@@ -248,7 +247,7 @@ export const DATOS_DE_CAJA = {
       MODAL_DE_CORREGIR_MEDIO,
       HOJA_DE_DEVOLVER,
       MEDIO_AL_ANULAR,
-      INGRESO,
+      ...INGRESO,
     ],
     ponerPor: ["tickets.cobrar", "cobros.corregir_medio", "devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
@@ -272,7 +271,7 @@ export const DATOS_DE_CAJA = {
       MODAL_DE_CORREGIR_MEDIO,
       HOJA_DE_DEVOLVER,
       MEDIO_AL_ANULAR,
-      INGRESO,
+      ...INGRESO,
     ],
     ponerPor: ["tickets.cobrar", "cobros.corregir_medio", "devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
@@ -378,10 +377,10 @@ export const DATOS_DE_CAJA = {
     ficha: "src/modulos/caja/dominio/importes.ts",
     propositos: [
       DEVOLUCION_PROPOSITO(
-        "Importe en pesos que se devuelve por cada medio con que se cobró un ticket (y por cada otro medio que se agregue, VFCP-10), en la hoja «Devolver» de su ficha; vacío es «no se devuelve nada por ese medio».",
+        "Importe en pesos que se devuelve por cada medio con que se cobró un ticket (y por cada otro medio que se agregue, VFCP-10), en la hoja «Devolver» de su ficha; vacío es «no se devuelve nada por ese medio». También el importe que se devuelve de un ingreso de dinero.",
       ),
     ],
-    consumidores: [HOJA_DE_DEVOLVER],
+    consumidores: [HOJA_DE_DEVOLVER, DEV_INGRESO],
     ponerPor: ["devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
   },
@@ -389,10 +388,10 @@ export const DATOS_DE_CAJA = {
     ficha: "src/modulos/caja/dominio/texto.ts",
     propositos: [
       DEVOLUCION_PROPOSITO(
-        "Motivo, obligatorio, con el que se devuelve lo cobrado de un ticket o se anula esa devolución, en las hojas «Devolver» y «Anular» de su ficha; queda en el movimiento y en la auditoría.",
+        "Motivo, obligatorio, con el que se devuelve lo cobrado de un ticket o se anula esa devolución, en las hojas «Devolver» y «Anular» de su ficha y al devolver un ingreso de dinero; queda en el movimiento y en la auditoría.",
       ),
     ],
-    consumidores: [HOJA_DE_DEVOLVER, HOJA_DE_ANULAR_DEVOLUCION],
+    consumidores: [HOJA_DE_DEVOLVER, HOJA_DE_ANULAR_DEVOLUCION, DEV_INGRESO],
     ponerPor: ["devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
   },

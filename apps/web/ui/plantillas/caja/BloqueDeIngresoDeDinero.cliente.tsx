@@ -24,6 +24,7 @@ import estilos from "./PantallaDeCaja.module.css";
 export type AccionesDeIngresoDeDinero = Readonly<{
   registrar: (pedido: unknown) => Promise<Respuesta<unknown>>;
   anular: (pedido: unknown) => Promise<Respuesta<unknown>>;
+  devolver: (pedido: unknown) => Promise<Respuesta<unknown>>;
 }>;
 
 type Vista =
@@ -88,12 +89,15 @@ export function BloqueDeIngresoDeDinero({
         />
       )}
       <ListaDeIngresos
+        cajaId={cajaId}
+        medios={medios}
         // El que está en el resultado de arriba no se repite en la lista.
         ingresos={ingresos.filter(
           (i) => vista.tipo === "formulario" || i.id !== vista.ingreso.movimientoDeDineroId,
         )}
         anular={acciones.anular}
-        alAnular={() => {
+        devolver={acciones.devolver}
+        alCambiar={() => {
           router.refresh();
         }}
       />
