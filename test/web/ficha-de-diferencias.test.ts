@@ -21,7 +21,10 @@ describe("ficha de «Diferencias de compra»", () => {
   });
 
   it("ruta, acciones y fila del menú existen y coinciden", () => {
-    expect(FICHA_DE_DIFERENCIAS.rutas).toEqual([RUTA_DE_DIFERENCIAS]);
+    expect(FICHA_DE_DIFERENCIAS.rutas).toEqual([
+      RUTA_DE_DIFERENCIAS,
+      `${RUTA_DE_DIFERENCIAS}/[id]`,
+    ]);
     const acciones = Object.keys(CATALOGO_DE_MODULOS.compras.acciones);
     expect(acciones).toContain(FICHA_DE_DIFERENCIAS.acceso);
     for (const b of FICHA_DE_DIFERENCIAS.botones) expect(acciones).toContain(b.hace.envia);

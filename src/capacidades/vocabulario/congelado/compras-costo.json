@@ -220,6 +220,58 @@
       "decision": "DEC-COM-224"
     }
   },
+  "compras.diferencia.vincular_documento": {
+    "porDefecto": "Vincular documento",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-225"
+    }
+  },
+  "compras.diferencia.cambiar_lo_pedido": {
+    "porDefecto": "Cambiar lo pedido",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-225"
+    }
+  },
+  "compras.diferencia.cubierto": {
+    "porDefecto": "Cubierto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-225"
+    }
+  },
+  "compras.diferencia.falta": {
+    "porDefecto": "Falta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-225"
+    }
+  },
   "compras.factura.tomar_costo": {
     "porDefecto": "Tomar el costo de la factura",
     "usos": [

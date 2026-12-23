@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-225",
+  "fecha": "2026-12-23",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "A una diferencia que espera un documento se le vincula uno («Vincular documento») o, sin nada vinculado, se cambia lo pedido («Cambiar lo pedido»); la fila dice «Cubierto» y «Falta»",
+  "que_cambia": "Pantalla de una diferencia con sus documentos posibles. No hay desvincular: anular el documento lo deshace. Si se corrige: cambiar textos o sacar el cambio",
+  "donde": "Plan y textos aceptados por el orquestador por delegación el 23 de diciembre de 2026; «Cambiar lo pedido» como supuesto"
+}

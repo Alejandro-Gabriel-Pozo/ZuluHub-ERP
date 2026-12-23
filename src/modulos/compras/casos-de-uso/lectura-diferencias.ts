@@ -22,6 +22,8 @@ export type EntradaDeListarDiferencias = Readonly<{
   estado?: string | undefined;
   tipo?: string | undefined;
   comprobanteId?: string | undefined;
+  /** Una sola diferencia (su pantalla). */
+  diferenciaId?: string | undefined;
   /** El `siguiente` de la página anterior. */
   despuesDe?: string | undefined;
 }>;
@@ -93,6 +95,9 @@ export async function listarDiferenciasDentro(
   if (entrada.comprobanteId !== undefined && !esUuid(entrada.comprobanteId)) {
     return err("IDENTIFICADOR_INVALIDO");
   }
+  if (entrada.diferenciaId !== undefined && !esUuid(entrada.diferenciaId)) {
+    return err("IDENTIFICADOR_INVALIDO");
+  }
   let despuesDe: FiltroDeListaDeDiferencias["despuesDe"] = null;
   if (entrada.despuesDe !== undefined) {
     const partes = FORMA_DEL_CURSOR_DE_DIFERENCIAS.exec(entrada.despuesDe);
@@ -105,6 +110,7 @@ export async function listarDiferenciasDentro(
     estado: (entrada.estado as EstadoDeDiferencia | undefined) ?? null,
     tipo: (entrada.tipo as FiltroDeListaDeDiferencias["tipo"] | undefined) ?? null,
     comprobanteId: entrada.comprobanteId ?? null,
+    diferenciaId: entrada.diferenciaId ?? null,
     sucursales,
     personaId: contexto.personaId,
     despuesDe,
