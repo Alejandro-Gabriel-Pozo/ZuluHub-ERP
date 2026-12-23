@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-226",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Tolerancias de compras en pantalla: «Cantidad de más (%)», «Precio (%)», «Importe máximo» y «Recepción de más (%)», sin ayudas; campo vacío es sin tolerancia",
+  "que_cambia": "Gerente y administrador las cambian desde las diferencias. Rigen hacia adelante. Si se corrige: cambiar los rótulos",
+  "donde": "Orquestador 23/12/2026 (delegación, fila 173): rótulos aceptados; la decisión sigue pendiente del dueño. apps/web/ui/plantillas/compras/diferencias"
+}

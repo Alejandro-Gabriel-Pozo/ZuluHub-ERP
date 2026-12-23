@@ -3,13 +3,13 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * El Postgres de las pruebas del CI (`ci.yml`, `compat-con-main.yml`, `gate-rapido.yml`) sale de la copia pública de Amazon, `public.ecr.aws/docker/library/postgres`, fijado por DIGEST (el mismo de `postgres:18` que ya fijan los workflows de respaldo), y el reinicio del contenedor lo busca con
- * esa misma referencia. Previene: el «429 Too Many Requests» de Docker Hub (auth.docker.io, 16/12/2026) que dejó rojas las 4 pruebas con Postgres y `compat-con-main` de dos PR a la vez, y una etiqueta móvil (`postgres:18`) que cambie de contenido sin que nadie lo decida. Cada caso es una violación inyectada.
+ * El Postgres de las pruebas del CI (`ci.yml`, `compat-con-main.yml`, `gate-rapido.yml`) sale del espejo de Google, `mirror.gcr.io/library/postgres`, fijado por DIGEST (el mismo de `postgres:18` que ya fijan los workflows de respaldo), y el reinicio del contenedor lo busca con
+ * esa misma referencia. Previene: el «429 Too Many Requests» de Docker Hub (auth.docker.io, 16/12/2026) que dejó rojas las 4 pruebas con Postgres y `compat-con-main` de dos PR a la vez, el «Data limit exceeded» de Amazon ECR Public (22/12/2026), y una etiqueta móvil (`postgres:18`) que cambie de contenido sin que nadie lo decida. Cada caso es una violación inyectada.
  */
 
 const RAIZ = join(import.meta.dirname, "../..");
 const DEL_CI = ["ci.yml", "compat-con-main.yml", "gate-rapido.yml"];
-const REGISTRO = "public.ecr.aws/docker/library/postgres";
+const REGISTRO = "mirror.gcr.io/library/postgres";
 const DIGEST = /^sha256:[0-9a-f]{64}$/;
 
 const leer = (archivo: string): string =>
@@ -28,7 +28,7 @@ function problemas(archivo: string, texto: string, digestEsperado: string): stri
     const nombre = base.split(":")[0];
     if (nombre !== REGISTRO)
       salida.push(
-        `${archivo}: «${referencia}» no sale de ${REGISTRO} (Docker Hub limita las bajadas)`,
+        `${archivo}: «${referencia}» no sale de ${REGISTRO} (Docker Hub y Amazon ECR Public limitan las bajadas)`,
       );
     else if (digest === undefined || !DIGEST.test(digest))
       salida.push(`${archivo}: «${referencia}» no está fijada por digest`);
@@ -45,8 +45,8 @@ const digestDeRespaldo = (): string => {
 const IMG = (digest: string) => `${REGISTRO}@${digest}`;
 const BUENO = "sha256:" + "a".repeat(64);
 
-describe("el Postgres del CI sale de Amazon y va fijado por digest", () => {
-  it("los workflows reales usan la copia de Amazon con el digest de los workflows de respaldo, en la imagen y en el reinicio", () => {
+describe("el Postgres del CI sale del espejo de Google y va fijado por digest", () => {
+  it("los workflows reales usan el espejo de Google con el digest de los workflows de respaldo, en la imagen y en el reinicio", () => {
     const digest = digestDeRespaldo();
     expect(digest).toMatch(DIGEST);
     for (const archivo of DEL_CI)
@@ -61,7 +61,7 @@ describe("el Postgres del CI sale de Amazon y va fijado por digest", () => {
     ).toContain("no sale de");
   });
 
-  it("VIOLACIÓN: la copia de Amazon con etiqueta móvil o con un digest distinto falla", () => {
+  it("VIOLACIÓN: el espejo con etiqueta móvil o con un digest distinto falla", () => {
     expect(problemas("x", `image: ${REGISTRO}:18\n`, BUENO)[0]).toContain(
       "no está fijada por digest",
     );

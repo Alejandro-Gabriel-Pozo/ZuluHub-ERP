@@ -40,6 +40,10 @@ describe.skipIf(base === null)("recorrido de «Diferencias de compra»", () => {
       )
     ).rows[0]?.persona_id as string;
     const m = { empresa: mundo.empresa, persona };
+    await c.query(
+      "insert into configuracion_de_compras (empresa_id, nivel) values ($1, 'TRES_VIAS') on conflict (empresa_id) do update set nivel = 'TRES_VIAS'",
+      [mundo.empresa],
+    );
     const proveedor = await proveedorDeBase(c, m, "Distribuidora Central");
     const factura = await comprobanteDeBase(c, m, proveedor, { tipo: "FACTURA_A", neto: 1000 });
     await c.query("begin");
@@ -114,6 +118,35 @@ describe.skipIf(base === null)("recorrido de «Diferencias de compra»", () => {
     expect(
       await contar("select count(*) as n from vinculo_de_diferencia where empresa_id = $1"),
     ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("diferencias → tolerancias: «Guardar» con DOBLE CLIC es UN cambio y queda cargado", async () => {
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    await pagina.goto(`${mundo.url}/compras/diferencias`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina
+      .getByRole("link", { name: "Configurar las tolerancias de las diferencias de compra" })
+      .click();
+    await pagina.waitForURL(/\/compras\/diferencias\/tolerancias$/);
+    await pagina.goto(`${mundo.url}/compras/diferencias/tolerancias`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByLabel("Precio (%)").pressSequentially("2,5");
+    await pagina.getByLabel("Importe máximo").pressSequentially("1000");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const guardado = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await pagina.getByRole("button", { name: "Guardar", exact: true }).dblclick();
+    await (await guardado).finished();
+    await expect
+      .poll(() =>
+        contar(
+          "select count(*) as n from auditoria_empresa where empresa_id = $1 and accion = 'TOLERANCIAS_DE_COMPRAS_CAMBIADAS'",
+        ),
+      )
+      .toBe(1);
+    await pagina.waitForLoadState("networkidle");
+    await expect.poll(() => pagina.getByLabel("Precio (%)").inputValue()).toBe("2,5");
     expect(vigilante.tomar()).toEqual([]);
   });
 });

@@ -1,3 +1,4 @@
+import { TEXTOS_DE_TOLERANCIAS_DE_COMPRAS } from "./textos-de-tolerancias-de-compras";
 import { TEXTOS_DE_DIFERENCIAS } from "./textos-de-diferencias";
 import { TEXTOS_DE_RESPUESTAS_DE_PEDIDOS } from "./textos-de-respuestas-de-pedidos";
 
@@ -41,6 +42,7 @@ const USO_DE_LAS_DEVOLUCIONES = [
 export const TEXTOS_DE_COMPRAS_COSTO = {
   ...TEXTOS_DE_RESPUESTAS_DE_PEDIDOS,
   ...TEXTOS_DE_DIFERENCIAS,
+  ...TEXTOS_DE_TOLERANCIAS_DE_COMPRAS,
   "compras.factura.tomar_costo": {
     porDefecto: "Tomar el costo de la factura",
     usos: [
