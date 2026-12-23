@@ -7,6 +7,7 @@ import type { DependenciasDePresupuestos } from "../casos-de-uso/contrato";
 import { estadoDesdeTexto, paraLaLectura, type PresupuestoListado } from "../casos-de-uso/lectura";
 import type { Detalle } from "../persistencia/repositorio-de-presupuestos";
 import { DECLARACIONES_DE_CONSULTAS as D } from "./declaraciones";
+import { armarVerPlantillaDePresupuesto } from "./plantilla";
 
 const LECTURA = { aislamiento: "read committed", soloLectura: true } as const;
 export const PRESUPUESTOS_POR_PAGINA = 100;
@@ -22,6 +23,8 @@ export type FichaDePresupuesto = Readonly<{ presupuesto: PresupuestoListado }> &
 
 export function crearConsultasDePresupuestos(dependencias: DependenciasDePresupuestos) {
   return {
+    verPlantillaDePresupuesto: armarVerPlantillaDePresupuesto(dependencias),
+
     /** Los presupuestos de las sucursales del alcance de quien mira, del número más alto al más bajo, de a una página. */
     async listarPresupuestos(
       contexto: ContextoOperativo,

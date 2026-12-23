@@ -64,6 +64,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "presupuestos.ver"
       | "presupuestos.preparar"
       | "presupuestos.ajustar_precio"
+      | "presupuestos.configurar_documento"
       | "presupuestos.registrar_respuesta"
       | "presupuestos.anular"
       | "usuarios.invitar"
