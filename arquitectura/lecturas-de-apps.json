@@ -355,6 +355,14 @@
     "apps/web/ui/plantillas/compras/devoluciones/*",
     "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
   ],
+  "test/web/ficha-de-pedidos-de-pago.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/pedidos-de-pago/**",
+    "apps/web/app/s/app/acciones-de-pedidos-de-pago.ts",
+    "apps/web/servidor/pedidos-de-pago.ts",
+    "apps/web/ui/navegacion/menu*",
+    "apps/web/ui/plantillas/compras/pedidos-de-pago/*",
+    "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
+  ],
   "test/web/ficha-de-respuestas-de-pedidos.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/pedidos-de-pago/**",
     "apps/web/servidor/respuestas-de-pedidos.ts",

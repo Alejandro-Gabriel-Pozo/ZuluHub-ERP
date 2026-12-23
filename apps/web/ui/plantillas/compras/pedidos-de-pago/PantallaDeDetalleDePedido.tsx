@@ -1,0 +1,76 @@
+import type { ReactNode } from "react";
+import { fechaYHoraParaMostrar } from "../../../../../../src/primitivas/tiempo/instante-para-mostrar";
+import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
+import { formatearImporte } from "../../../patrones/formato-fiscal";
+import { facturasParaElegir } from "../cuenta/modelo-de-pagos";
+import { RUTA_DE_PEDIDOS_DE_PAGO, rutaDeLaFactura } from "../rutas-de-compras";
+import { estadoDelPedido, type EstadoDelPedido } from "./modelo-de-pedidos";
+import type { TextosDePedidos } from "./textos-de-pedidos";
+import estilos from "../Compras.module.css";
+
+export type PedidoDeLaFicha = EstadoDelPedido &
+  Readonly<{
+    proveedor: string | null;
+    total: string;
+    nota: string | null;
+    motivoDeAnulacion: string | null;
+    facturas: readonly Readonly<{
+      comprobanteId: string;
+      tipo: string | null;
+      puntoDeVenta: number | null;
+      numero: number | null;
+      importe: string;
+    }>[];
+    envios: readonly Readonly<{ intento: number; enviado: boolean; registradoEn: string }>[];
+  }>;
+
+/** El detalle de un pedido: proveedor, total, estado, facturas, nota, cada intento de correo y, si está anulado, el motivo. Los botones llegan armados (solo si hay permiso y corresponde). Página de servidor. */
+export function PantallaDeDetalleDePedido({
+  pedido,
+  textos,
+  acciones,
+}: Readonly<{ pedido: PedidoDeLaFicha; textos: TextosDePedidos; acciones: ReactNode }>) {
+  const nombres = facturasParaElegir(
+    pedido.facturas.map((f) => ({ ...f, vencimientoDePago: null, pendiente: f.importe })),
+  );
+  const renglon = (rotulo: string, valor: string) => (
+    <p className={estilos["renglon"]}>
+      <span className={estilos["suave"]}>{rotulo}</span>
+      <span>{valor}</span>
+    </p>
+  );
+  return (
+    <div className={estilos["cuerpo"]}>
+      <EnlaceDeAccion href={RUTA_DE_PEDIDOS_DE_PAGO} variante="secundaria">
+        {textos.titulo}
+      </EnlaceDeAccion>
+      <p className={estilos["suave"]}>{estadoDelPedido(pedido, textos)}</p>
+      {renglon(textos.proveedor, pedido.proveedor ?? "—")}
+      {renglon(textos.total, formatearImporte(pedido.total))}
+      {pedido.nota === null ? null : renglon(textos.nota, pedido.nota)}
+      {pedido.motivoDeAnulacion === null ? null : renglon(textos.motivo, pedido.motivoDeAnulacion)}
+      <ul className={estilos["lista"]}>
+        {nombres.map((f) => (
+          <li key={f.comprobanteId} className={estilos["linea"]}>
+            <a className={estilos["titulo"]} href={rutaDeLaFactura(f.comprobanteId)}>
+              {f.nombre}
+            </a>
+            <span className={estilos["detalle"]}>{formatearImporte(f.pendiente)}</span>
+          </li>
+        ))}
+      </ul>
+      {pedido.envios.length === 0 ? null : (
+        <ul className={estilos["lista"]}>
+          {pedido.envios.map((e) => (
+            <li key={e.intento} className={estilos["linea"]}>
+              <span className={estilos["suave"]}>
+                {`${e.enviado ? textos.enviado : textos.noSePudoEnviar} · ${fechaYHoraParaMostrar(e.registradoEn)}`}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {acciones}
+    </div>
+  );
+}
