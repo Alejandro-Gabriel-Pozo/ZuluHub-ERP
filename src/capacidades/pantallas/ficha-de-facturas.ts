@@ -81,13 +81,7 @@ const DEL_PEDIDO: FuenteDeTexto = {
 
 const DE_ANULAR_LA_FACTURA: FuenteDeTexto = {
   decidio:
-    "el dueño delegó textos y pantallas en el orquestador (filas 173 y 174); solo con palabras ya aprobadas: anular desde el detalle una factura cargada sola (aprobado por el orquestador el 23/12/2026)",
-  donde: "Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174",
-};
-
-const DE_DISTINGUIR_LOS_ANULAR: FuenteDeTexto = {
-  decidio:
-    "el dueño, 23/12/2026 (respuesta «13 A», transmitida por el orquestador): en la ficha de la factura, cada botón de anular dice qué anula, con textos ya aprobados",
+    "el dueño delegó textos y pantallas en el orquestador (filas 173 y 174); solo con palabras ya aprobadas: anular desde el detalle una factura cargada sola (aprobado por el orquestador el 23/12/2026); y el dueño, ese día (respuesta «13 A»): cada botón de anular dice qué anula",
   donde: "Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174",
 };
 
@@ -332,13 +326,13 @@ export const FICHA_DE_FACTURAS = {
     },
     "roles.accion.comprobantes_de_proveedor.anular": {
       usos: ["botón de anular la factura y título de su hoja"],
-      fuente: DE_DISTINGUIR_LOS_ANULAR,
+      fuente: DE_ANULAR_LA_FACTURA,
     },
     "roles.accion.pedidos_de_pago.anular": {
       usos: [
         "botón de anular un pedido de pago cuyo correo no salió, en el historial de la factura",
       ],
-      fuente: DE_DISTINGUIR_LOS_ANULAR,
+      fuente: DE_ANULAR_LA_FACTURA,
     },
     "compras.conciliacion.anular": {
       usos: ["botón de cada conciliación y título de su hoja, solo gerente y administrador"],
