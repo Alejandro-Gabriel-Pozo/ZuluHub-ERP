@@ -76,7 +76,7 @@ export type GrupoDeTarifas = Readonly<{ tarifa: Tarifa; miembros: readonly Tarif
 
 /**
  * La tarifa y las que van vinculadas con ella (una sola si no está vinculada), tomadas `FOR UPDATE` en orden de id (así dos operaciones a la vez sobre el mismo grupo no se traban entre
- * sí) y TODAS con su sucursal en el alcance de quien actúa: con una sola fuera, no se hace nada.
+ * sí) y TODAS con su sucursal en el alcance de quien actúa: con una sola fuera, no se hace nada (DEC-RES-088 y DEC-RES-089).
  */
 export async function grupoBloqueado(
   tx: TxDeTarifas,

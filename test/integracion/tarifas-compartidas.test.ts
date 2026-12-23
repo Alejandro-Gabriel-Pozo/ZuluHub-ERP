@@ -23,7 +23,7 @@ import {
 } from "./reservas-apoyo";
 import { productoDeBase } from "./catalogo-apoyo";
 import { aplicarLaCompartida } from "./reservas-renglones-apoyo";
-import { conAppDe, type Mundo } from "./fiscal-apoyo";
+import { conAppDe } from "./fiscal-apoyo";
 import { hoyDeNegocio } from "./reloj-de-la-corrida";
 import { nombreUnico } from "./unicos";
 
@@ -612,7 +612,7 @@ describe.skipIf(base === null)("tarifas compartidas", () => {
     );
     const pactado = async () =>
       (
-        await dueno.query(
+        await dueno.query<{ noche: string; importe: string; estado: string }>(
           "select noche::text, importe::text, estado from renglon_pactado where estadia_id = $1 order by noche",
           [estadia.id],
         )

@@ -10,7 +10,7 @@ import {
   prepararCaso,
   type R,
 } from "./comun";
-import type { DependenciasDeTarifas, TxDeTarifas } from "./contrato";
+import type { DependenciasDeTarifas } from "./contrato";
 import { copiarContenido, leerContenido, tiposSinAsignar } from "./copia-de-tarifa";
 import { traducirErrores } from "./traducir";
 
