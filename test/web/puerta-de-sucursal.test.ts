@@ -10,6 +10,13 @@ import { debeElegirSucursal } from "../../apps/web/pantallas/puerta-de-sucursal"
  * para elegir y no tiene una efectiva. Previene: dejar entrar sin sucursal, o pedir elegir cuando ya hay una (elegida o única abierta).
  */
 vi.mock("server-only", () => ({}));
+// La composición de la app es servidor: se corta acá para que importar la página no la cargue entera dentro de la primera prueba (tope de 5 s).
+vi.mock("../../apps/web/app/s/app/acciones-de-sucursal", () => ({
+  elegirSucursalDeLaBarraAccion: () => Promise.resolve(null),
+  elegirSucursalAccion: () => Promise.resolve(null),
+  elegirSucursalAlIngresarAccion: () => Promise.resolve(null),
+}));
+vi.mock("../../apps/web/servidor/composicion", () => ({ web: {} }));
 vi.mock("next/navigation", () => ({
   redirect: (destino: string) => {
     throw new Error(`REDIRECT:${destino}`);
