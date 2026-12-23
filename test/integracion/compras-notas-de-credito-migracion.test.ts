@@ -187,7 +187,8 @@ describe.skipIf(base === null)("0085 compras N4: notas de crédito contra una ba
 
   it("dos notas a la vez sobre la misma factura que juntas se pasan: entra una sola", async () => {
     const e = await escenario();
-    let n2Fallo = false;
+    // Lo que devolvió la segunda alta: se compara entero, así una falla muestra qué respondió la base.
+    let segundaAlta: unknown = null;
     await conAppDe(b(), e.m, async (s1) => {
       await conAppDe(b(), e.m, async (s2) => {
         const n1 = nota(e, e.factura, "700");
@@ -196,11 +197,13 @@ describe.skipIf(base === null)("0085 compras N4: notas de crédito contra una ba
         const segunda = s2.directo(n2.texto, n2.parametros);
         expect(await esperarBloqueo(dueno, s2.pid)).toBe(true);
         expect((await s1.confirmar()).ok).toBe(true);
-        const r = await segunda;
-        n2Fallo = !r.ok && r.restriccion === "nota_de_credito_excede_la_factura";
+        segundaAlta = await segunda;
       });
     });
-    expect(n2Fallo).toBe(true);
+    expect(segundaAlta).toMatchObject({
+      ok: false,
+      restriccion: "nota_de_credito_excede_la_factura",
+    });
     const acreditado = await dueno.query<{ s: string }>(
       "select sum(total_segun_factura)::text as s from comprobante_de_proveedor where comprobante_asociado_id = $1 and estado <> 'ANULADO'",
       [e.factura],
