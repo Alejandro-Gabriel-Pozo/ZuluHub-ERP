@@ -2,7 +2,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
 
 /**
  * LA FICHA DE LAS RECETAS (las versiones y su comparación tienen la suya) (DDD:174: toda pantalla tiene su ficha). Declara lo que las pantallas YA ofrecen (no crea botones, textos, acciones ni permisos) y la comprueba
- * `ficha-de-secciones-y-recetas.test.ts`. Los botones sin permiso salen apagados o no se ofrecen: es una ayuda, decide el servidor. Los textos marcados SUPUESTO siguen sin aprobación del dueño.
+ * `ficha-de-secciones-y-recetas.test.ts`. Los botones sin permiso salen apagados o no se ofrecen: es una ayuda, decide el servidor.
  * Previene: una pantalla sin declarar, un texto sin fuente o un botón con una acción que no existe.
  */
 
