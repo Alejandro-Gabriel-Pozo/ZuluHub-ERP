@@ -79,6 +79,7 @@ type Preparado =
       tipo: "ENVIAR";
       pedidoId: string;
       proveedorId: string;
+      registradoEn: Date;
       para: string;
       token: string;
       mensaje: Readonly<{ asunto: string; texto: string }>;
@@ -241,6 +242,7 @@ export function crearManejadorDeEnviarPedidoDePago(
           tipo: "ENVIAR",
           pedidoId: pedido.id,
           proveedorId: pedido.proveedorId,
+          registradoEn: pedido.registradoEn,
           para: pedido.destinatario,
           token: pedido.tokenDeRespuesta,
           mensaje,
@@ -289,6 +291,7 @@ export function crearManejadorDeEnviarPedidoDePago(
       return descartarSiYaNoCorresponde(tx, contexto, d.libroDeProveedores, {
         id: listo.pedidoId,
         proveedorId: listo.proveedorId,
+        registradoEn: listo.registradoEn,
       });
     });
     if (!ultimaMirada.ok) return falloReintentable("no se pudo revisar las facturas del pedido");

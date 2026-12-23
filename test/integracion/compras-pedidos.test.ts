@@ -710,7 +710,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       expect(await c.auditoria(m.e.empresa, "PEDIDO_DE_PAGO_ENVIO_FALLIDO")).toHaveLength(1);
     });
 
-    it("con un pago parcial que deja menos deuda que lo pedido no sale (no se manda otro importe); si todavía se debe lo pedido, sale como se pidió", async () => {
+    it("con un pago parcial que deja menos deuda que lo pedido no sale (no se manda otro importe); si todavía se debe lo pedido tampoco sale, porque hubo un pago después del pedido", async () => {
       const pagarParte = async (m: MundoDePagos, factura: string, importe: string) =>
         valorDe(
           await c.casos.declararPagoACuenta(
@@ -730,10 +730,52 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
 
       const alcanza = await pedidoPorTodo("100.00");
       await pagarParte(alcanza.m, alcanza.factura, "2000.00");
-      expect(await manejador(trabajoDe(alcanza.m, alcanza.pedidoId), ahora)).toEqual({
-        tipo: "HECHO",
-      });
-      expect(correo.enviados()).toHaveLength(1);
+      const trabajo = trabajoDe(alcanza.m, alcanza.pedidoId);
+      expect(await Promise.all([manejador(trabajo, ahora), manejador(trabajo, ahora)])).toEqual([
+        omitidoPorDeuda,
+        omitidoPorDeuda,
+      ]);
+      expect(correo.enviados()).toHaveLength(0);
+      expect((await envios(alcanza.m)).rows).toEqual([constanciaDeDeudaCambiada]);
+      expect(await c.auditoria(alcanza.m.e.empresa, "PEDIDO_DE_PAGO_ENVIO_FALLIDO")).toHaveLength(
+        1,
+      );
+    });
+
+    it("un reintento tras un fallo pasajero, con un pago posterior, no manda el correo; un pago ANTERIOR al pedido no lo frena", async () => {
+      const antes = await listo();
+      const pagar = (m: MundoDePagos, factura: string, importe: string) =>
+        c.casos.declararPagoACuenta(
+          m.e.gerente,
+          pagoACuenta(m, {
+            medios: [{ medio: "TRANSFERENCIA", importe }],
+            imputaciones: [{ comprobanteId: factura, importe }],
+          }) as never,
+        );
+      valorDe(await pagar(antes.m, antes.factura, "500.00"));
+      const p = valorDe(
+        await enviar(antes.m, [{ comprobanteId: antes.factura, importe: "100.00" }]),
+      ).pedidos[0];
+      const base = crearCorreoFalso();
+      let llamadas = 0;
+      const correo = {
+        ...base,
+        enviar: async (mensaje: Parameters<typeof base.enviar>[0], clave: string) => {
+          llamadas += 1;
+          return llamadas === 1
+            ? ({ tipo: "FALLO", definitivo: false, motivo: "tiempo agotado" } as const)
+            : base.enviar(mensaje, clave);
+        },
+      };
+      const manejador = manejadorCon(correo);
+      const trabajo = trabajoDe(antes.m, p?.pedidoId ?? "");
+      // El pago anterior no frenó el primer intento (llegó al proveedor de correo).
+      expect((await manejador(trabajo, ahora)).tipo).toBe("ERROR");
+      expect(llamadas).toBe(1);
+      valorDe(await pagar(antes.m, antes.factura, "500.00"));
+      expect(await manejador(trabajo, ahora)).toEqual(omitidoPorDeuda);
+      expect(llamadas).toBe(1);
+      expect(base.enviados()).toHaveLength(0);
     });
 
     it("una factura pagada mientras se preparaba el correo también lo frena: la última mirada es justo antes de enviar", async () => {
@@ -756,6 +798,33 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
         maximoDeIntentos: 5,
       });
       expect(await manejador(trabajoDe(m, pedidoId), ahora)).toEqual(omitidoPorDeuda);
+      expect(correo.enviados()).toHaveLength(0);
+    });
+
+    it("un anticipo ANTERIOR aplicado a la factura después del pedido también frena el correo", async () => {
+      const { m, factura } = await listo();
+      const anticipo = valorDe(
+        await c.casos.declararPagoACuenta(
+          m.e.gerente,
+          pagoACuenta(m, {
+            medios: [{ medio: "TRANSFERENCIA", importe: "500.00" }],
+          }) as never,
+        ),
+      );
+      const p = valorDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }]))
+        .pedidos[0];
+      valorDe(
+        await c.casos.aplicarAnticipoAFactura(m.e.gerente, {
+          clave: nuevoId(),
+          pagoId: anticipo.pagoId,
+          comprobanteId: factura,
+          importe: "500.00",
+        }),
+      );
+      const correo = crearCorreoFalso();
+      expect(await manejadorCon(correo)(trabajoDe(m, p?.pedidoId ?? ""), ahora)).toEqual(
+        omitidoPorDeuda,
+      );
       expect(correo.enviados()).toHaveLength(0);
     });
 

@@ -24,7 +24,7 @@ export type Intento = Readonly<{
 
 export type LibroDelEnvioDelPedido = Pick<
   DependenciasDeCompras["libroDeProveedores"],
-  "cargosAbiertosDelProveedor"
+  "cargosAbiertosDelProveedor" | "hayPagoImputadoDesde"
 >;
 
 /** La fila del intento y la auditoría, juntas, en la transacción de quien llama. */
@@ -54,13 +54,13 @@ export async function dejarConstancia(
 
 /**
  * `null` si el correo puede salir. Si no, deja la constancia (FALLO_DEFINITIVO, que además deja anular el pedido desde la factura) y la auditoría UNA vez (repetir el trabajo no agrega filas) y devuelve la nota
- * del trabajo. Quien llama ya tiene el bloqueo del pedido. Una factura deja de corresponder si está anulada, tiene un pago vigente o se debe menos de lo pedido; sin poder leer la deuda, error (no se envía).
+ * del trabajo. Quien llama ya tiene el bloqueo del pedido. Una factura deja de corresponder si está anulada, tiene un pago vigente, recibió un pago a cuenta DESPUÉS del pedido (SUPUESTO: aunque todavía se deba lo pedido) o se debe menos de lo pedido; sin poder leer la deuda, error (no se envía).
  */
 export async function descartarSiYaNoCorresponde(
   tx: TxDeCompras,
   contexto: ContextoOperativo,
   libro: LibroDelEnvioDelPedido,
-  pedido: Readonly<{ id: string; proveedorId: string }>,
+  pedido: Readonly<{ id: string; proveedorId: string; registradoEn: Date }>,
 ): Promise<Resultado<NotaDeDescarte | null, "SIN_DEUDA_LEGIBLE">> {
   const { empresaId } = contexto;
   const abiertos = await libro.cargosAbiertosDelProveedor(tx, contexto, {
@@ -79,7 +79,13 @@ export async function descartarSiYaNoCorresponde(
     }
     const pendiente = pendientes.get(linea.comprobanteId) ?? null;
     const pedidoDeLaLinea = leerImporte(linea.importe);
+    const pagoPosterior = await libro.hayPagoImputadoDesde(tx, contexto, {
+      comprobanteId: linea.comprobanteId,
+      desde: pedido.registradoEn,
+    });
+    if (!pagoPosterior.ok) return err("SIN_DEUDA_LEGIBLE");
     if (
+      pagoPosterior.valor ||
       pendiente === null ||
       pedidoDeLaLinea === null ||
       pendiente < pedidoDeLaLinea ||
