@@ -8,6 +8,7 @@ import {
   nochesSinPrecio,
   renglonesFueraDeLasNoches,
   repartirElTotal,
+  seCopiaElPrecioDeLaNoche,
   sumaMenorQue,
 } from "./precio-pactado";
 
@@ -114,5 +115,19 @@ describe("precio pactado: dominio", () => {
     expect(sumaMenorQue(["100.01"], ["100.00"])).toBe(false);
     expect(sumaMenorQue(["60.00", "40.00"], ["50.00", "50.00"])).toBe(false);
     expect(sumaMenorQue(["60.00", "39.99"], ["100.00"])).toBe(true);
+  });
+
+  it("el precio de una noche se copia si cobra algo y todo lo que está en cero es un incluido", () => {
+    const r = (importe: string, clave: string | null) => ({ importe, clave });
+    const base = r("70000.00", "ARMADO");
+    expect(seCopiaElPrecioDeLaNoche([base])).toBe(true);
+    expect(seCopiaElPrecioDeLaNoche([r("100.00", null)])).toBe(true);
+    expect(seCopiaElPrecioDeLaNoche([base, r("0.00", "INCLUIDO")])).toBe(true);
+    expect(seCopiaElPrecioDeLaNoche([base, r("0.00", "MENOR_INCLUIDO")])).toBe(true);
+    expect(seCopiaElPrecioDeLaNoche([base, r("0.00", "MENOR")])).toBe(false);
+    expect(seCopiaElPrecioDeLaNoche([base, r("0.00", null)])).toBe(false);
+    expect(seCopiaElPrecioDeLaNoche([r("0.00", "ARMADO"), r("0.00", "INCLUIDO")])).toBe(false);
+    expect(seCopiaElPrecioDeLaNoche([r("0.00", "INCLUIDO")])).toBe(false);
+    expect(seCopiaElPrecioDeLaNoche([])).toBe(false);
   });
 });

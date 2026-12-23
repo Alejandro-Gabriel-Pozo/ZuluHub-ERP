@@ -10,6 +10,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { nochesDe } from "../../../primitivas/tiempo/noches";
 import { repartirEnNoches } from "../../../primitivas/tiempo/repartir-en-noches";
+import type { ClaveDeRenglon } from "../../tarifas/publico";
 import { importePactadoDeLaEstadia } from "./estadias";
 
 /**
@@ -105,6 +106,22 @@ export function laNocheSePuedePasar(
 /** El importe de un cargo inverso: el mismo, con el signo cambiado (texto decimal). */
 export function importeInverso(importe: string): string {
   return importeATexto(restar(importeCero(ARS), importeDesdeTexto(ARS, importe)));
+}
+
+/** Las claves de un concepto que la tarifa trae incluido: figura en la noche con importe 0 y no es una cortesía. */
+const CLAVES_INCLUIDAS: readonly ClaveDeRenglon[] = ["INCLUIDO", "MENOR_INCLUIDO"];
+
+/**
+ * ¿El precio de una noche se puede copiar a otra? Tiene que tener algo cobrado, y lo que está en cero tiene que ser un concepto incluido: un cero de otra clase es una cortesía (o no tiene
+ * precio) y no se copia.
+ */
+export function seCopiaElPrecioDeLaNoche(
+  renglones: readonly Readonly<{ importe: string; clave: string | null }>[],
+): boolean {
+  return (
+    renglones.some((r) => !esCero(r.importe)) &&
+    renglones.every((r) => !esCero(r.importe) || CLAVES_INCLUIDAS.some((c) => c === r.clave))
+  );
 }
 
 /** ¿La suma de unos importes es MENOR que la de otros? (el precio de una noche contra el de la tarifa). */

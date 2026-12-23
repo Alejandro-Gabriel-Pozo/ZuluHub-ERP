@@ -7,7 +7,12 @@ import { productoDeBase } from "./catalogo-apoyo";
 import { comoEmpresa, crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo, type Mundo } from "./fiscal-apoyo";
 import { crearEstadia, fallo } from "./reservas-estadia-cliente-apoyo";
-import { aplicarLosRenglones, revertirLosRenglones } from "./reservas-renglones-apoyo";
+import {
+  aplicarLosIncluidosCopiados,
+  aplicarLosRenglones,
+  revertirLosIncluidosCopiados,
+  revertirLosRenglones,
+} from "./reservas-renglones-apoyo";
 import { SesionDePrueba } from "./sesiones";
 
 /**
@@ -300,6 +305,92 @@ describe.skipIf(base === null)("migración de renglones pactados (SQL directo)",
         "42501",
       );
     });
+  });
+
+  it("un cero sin motivo solo entra en la copia de un concepto incluido", async () => {
+    await enUnaEstadia(async (s, e, p) => {
+      const cero = (extra: Renglon) =>
+        insertarRenglon(s, e, p, { importe: "0", origen: "PACTADO", ...extra });
+      for (const extra of [
+        { clave_de_ocupacion: null },
+        { clave_de_ocupacion: "ADULTOS" },
+        { clave_de_ocupacion: "INCLUIDO", origen: "MANUAL" },
+      ]) {
+        expect(fallo(await cero(extra))).toBe("renglon_gratis_con_motivo_ck");
+      }
+      acepta(await cero({ clave_de_ocupacion: "INCLUIDO" }));
+      acepta(await cero({ clave_de_ocupacion: "MENOR_INCLUIDO" }));
+      acepta(await alConfirmar(s));
+    });
+  });
+
+  it("sobre una base con renglones la 0227 no invalida ninguno, y no se revierte si ya hay incluidos copiados", async () => {
+    const conDatos = await crearBaseAparte(base as NonNullable<typeof base>);
+    const c = new pg.Client({ connectionString: conDatos.base.dueno });
+    await c.connect();
+    try {
+      const m = await crearMundo(c);
+      const concepto = await productoDeBase(c, m.empresa);
+      // Se vuelve a la base de antes de la 0227 y se cargan filas como las que ya podrían existir.
+      await c.query(await revertirLosIncluidosCopiados());
+      const s = await SesionDePrueba.abrir(
+        conDatos.base,
+        "pedernal_app",
+        comoEmpresa(empresaId(m.empresa), personaId(m.persona)),
+      );
+      const fila = {
+        empresa_id: m.empresa,
+        sucursal_id: m.sucursal,
+        producto_id: concepto,
+        hecho_por: m.persona,
+      };
+      let estadiaId = "";
+      let pactoId = "";
+      const cargar = async (noche: string, extra: Renglon) =>
+        insertarRenglon(s, estadiaId, pactoId, {
+          empresa_id: fila.empresa_id,
+          sucursal_id: fila.sucursal_id,
+          producto_id: concepto,
+          noche,
+          ...extra,
+        });
+      try {
+        estadiaId = await crearEstadia(s, m);
+        acepta(
+          await s.intentar("update estadia set importe_pactado = null where id = $1", [estadiaId]),
+        );
+        pactoId = idDe(
+          await insertarPacto(s, estadiaId, {
+            empresa_id: fila.empresa_id,
+            sucursal_id: fila.sucursal_id,
+            hecho_por: fila.hecho_por,
+          }),
+        );
+        acepta(await cargar("2026-12-20", {}));
+        acepta(await cargar("2026-12-21", { importe: "0", motivo_de_cortesia: "Aniversario" }));
+        expect((await s.confirmar()).ok).toBe(true);
+      } finally {
+        await s.cerrar();
+      }
+      const contar = async () =>
+        (await c.query<{ n: string }>("select count(*) as n from renglon_pactado")).rows[0]?.n;
+      await c.query(await aplicarLosIncluidosCopiados());
+      expect(await contar()).toBe("2");
+      await expect(c.query(await aplicarLosIncluidosCopiados())).rejects.toThrow(
+        "ya está aplicada",
+      );
+      // Con una copia de un incluido, volver atrás frena.
+      await c.query(
+        `insert into renglon_pactado (empresa_id, sucursal_id, estadia_id, pacto_id, noche, producto_id, clave_de_ocupacion, cantidad, importe, origen)
+         values ($1, $2, $3, $4, '2026-12-22', $5, 'INCLUIDO', 1, 0, 'PACTADO')`,
+        [m.empresa, m.sucursal, estadiaId, pactoId, concepto],
+      );
+      await expect(c.query(await revertirLosIncluidosCopiados())).rejects.toThrow("no se revierte");
+      expect(await contar()).toBe("3");
+    } finally {
+      await c.end();
+      await conDatos.destruir();
+    }
   });
 
   it("ningún otro rol lee las tablas, y la RLS está activa y forzada", async () => {
