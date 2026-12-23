@@ -66,6 +66,14 @@ describe("los tipos sin precio", () => {
     expect(tiposSinPrecio([concepto("POR_MENOR")], [], [DOBLE, TRIPLE])).toEqual(["triple"]);
   });
 
+  it("con dos conceptos, alcanza con que falte uno", () => {
+    const completo = concepto("POR_PERSONA_ADULTA");
+    const sinCargar = concepto("POR_CANTIDAD_DE_ADULTOS");
+    expect(tiposSinPrecio([completo, sinCargar], valores("doble", completo), [DOBLE])).toEqual([
+      "doble",
+    ]);
+  });
+
   it("por armado, un tipo sin armados admitidos figura como sin precio", () => {
     const c = concepto("POR_ARMADO");
     expect(tiposSinPrecio([c], valores("doble", c), [DOBLE, TRIPLE])).toEqual(["triple"]);
