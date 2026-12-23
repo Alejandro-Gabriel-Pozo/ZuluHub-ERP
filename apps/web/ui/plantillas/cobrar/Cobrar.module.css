@@ -126,15 +126,39 @@
 
 .resumen li[data-vuelto] {
   flex-wrap: wrap;
+  padding-top: var(--espacio-2);
+  border-top: var(--borde-grosor-fuerte) solid var(--color-texto);
   font-weight: var(--tipo-peso-fuerte);
+}
+
+/* Mientras se cobra, lo que falta, sobra o se devuelve va a la derecha, como el total. */
+.vistaDeCobro .estado {
+  text-align: right;
+}
+
+.estado[data-estado="falta"],
+.estado[data-estado="sobra"] {
+  font-size: var(--tipo-tamano-grande);
 }
 
 .vistaDeCobro .total {
   flex-wrap: wrap;
 }
 
-/* Anular es la excepción: mide lo que dice, sin ir de punta a punta como las acciones comunes. */
+/* Las salidas del resultado: «Imprimir ticket» y «Anular» en un renglón, y la acción que más se toca sola abajo, separada. */
+.salidas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--espacio-3);
+}
+
+/* Anular es la excepción: mide lo que dice, siempre del lado derecho (también si no hay ticket para imprimir). */
 .excepcion {
+  grid-column: 2;
   display: flex;
-  justify-content: center;
+}
+
+.salidas > :last-child {
+  grid-column: 1 / -1;
+  margin-top: var(--espacio-4);
 }
