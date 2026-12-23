@@ -1,0 +1,7 @@
+{
+  "grupo": "web (caja: ingreso de dinero)",
+  "archivos": "apps/web/ui/plantillas/caja/modelo-de-ingreso-de-dinero.ts",
+  "minutos": 2,
+  "pruebas": "test/web/ingreso-de-dinero-modelo.test.ts",
+  "nivel": "CRITICO"
+}
