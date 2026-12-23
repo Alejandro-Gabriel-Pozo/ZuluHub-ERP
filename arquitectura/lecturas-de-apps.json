@@ -130,6 +130,7 @@
     "apps/web/servidor/gasto-por-rubro.ts",
     "apps/web/ui/plantillas/compras/gasto-por-rubro/*"
   ],
+  "test/web/ficha-de-landing-y-neutra.test.ts": ["apps/web/app/**"],
   "test/web/ficha-de-libro-iva-de-compras.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/libro-iva/**",
     "apps/web/pantallas/descarga-del-libro-iva.ts",
