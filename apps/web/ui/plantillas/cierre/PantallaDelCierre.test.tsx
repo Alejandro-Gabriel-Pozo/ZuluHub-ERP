@@ -503,6 +503,22 @@ describe("declarar el total y el «Conforme general» (paso 2)", () => {
 });
 
 describe("«Corregir medio» (paso 1)", () => {
+  it("un cobro anulado dice «Anulado» y no ofrece «Corregir medio»; el otro sí", async () => {
+    const base = modeloDe({});
+    await render(
+      pantalla({
+        ...base,
+        cobros: (base.cobros ?? []).map((c, i) =>
+          i === 0 ? { ...c, anulado: "Anulado", puedeCorregir: false } : c,
+        ),
+      }),
+    );
+    await expect.element(page.getByText("Anulado", { exact: true })).toBeVisible();
+    expect(page.getByRole("button", { name: "Corregir medio" }).elements()).toHaveLength(
+      (base.cobros ?? []).length - 1,
+    );
+  });
+
   const abrir = async () => {
     await render(pantalla());
     await page

@@ -51,6 +51,8 @@ type ErrorPropio =
   | ErrorDeParDeCobro
   | ErrorDeJornadaNoEnAuditoria
   | "COBRO_NO_ENCONTRADO"
+  /** El cobro está anulado: moverlo de medio trasladaría plata que ya no está. */
+  | "COBRO_ANULADO"
   | "MOTIVO_INVALIDO"
   | "CLAVE_REUTILIZADA"
   | "MEDIO_DEL_COBRO_SIN_CAMBIOS"
@@ -153,6 +155,10 @@ export function armarCorregirMedioDeCobro({ transacciones, reglas }: Dependencia
             cobro.fechaDeNegocio,
           );
           if (!enAuditoria.ok) return enAuditoria;
+          // Anular exige la sesión abierta y «Empezar el cierre» exige que no quede ninguna: con la jornada en auditoría ya no puede aparecer una anulación nueva.
+          if ((await tx.movimientos.anulacionDe(empresaId, cobro.cobroId)) !== null) {
+            return err("COBRO_ANULADO");
+          }
 
           const vigente = parVigenteDelCobro(cobro.original, cobro.correcciones);
           if (vigenteAlEmpezar === null) vigenteAlEmpezar = llaveDelPar(vigente);

@@ -55,6 +55,8 @@ export type CobroDeLaJornadaVisto = Readonly<{
   registradoPor: string;
   /** Lo que selló la base al cobrar: la lista de la jornada y el control del cierre muestran «Pendiente» si no está vacío. */
   datosPendientes: readonly DatoDelCobro[];
+  /** Tiene una anulación espejo. */
+  anulado: boolean;
   /** De la primera a la última, con su motivo. */
   correcciones: readonly CorreccionDeUnCobroVista[];
   /** La jornada está en auditoría y el actor puede corregir el medio (la misma regla del caso de uso: la pantalla no decide). */
@@ -155,11 +157,12 @@ export function armarCobrosDeLaJornada({ transacciones, reglas }: DependenciasDe
             registradoEn: c.registradoEn.toISOString(),
             registradoPor: c.registradoPor,
             datosPendientes: c.datosPendientes,
+            anulado: c.anulado,
             correcciones: c.correcciones.map((k) => ({
               ...k,
               corregidaEn: k.corregidaEn.toISOString(),
             })),
-            correccionPosible,
+            correccionPosible: correccionPosible && !c.anulado,
           })),
           siguiente:
             filas.length > limite && ultimo !== undefined

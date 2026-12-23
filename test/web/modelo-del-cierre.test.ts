@@ -483,12 +483,19 @@ describe("los cobros", () => {
     medioNombre: null,
     cuentaNombre: "Posnet 1",
     registradoPor: "lucia@ejemplo.com",
+    anulado: false,
     correccionPosible: true,
     ultimaCorreccion: null,
     ...cambios,
   });
   const conCobros = (a: AccionesDelCierre, ...cobros: ReturnType<typeof cobro>[]) =>
     modelo(cierre({ estado: "EN_AUDITORIA", cobros: { cobros, hayMas: false } }), a).cobros;
+
+  it("el cobro anulado lleva «Anulado»; el que no, nada", () => {
+    expect(
+      conCobros(TODO, cobro(), cobro({ cobroId: "k2", anulado: true }))?.map((c) => c.anulado),
+    ).toEqual([null, "Anulado"]);
+  });
 
   it("sin cobros leídos (jornada abierta) no hay lista", () => {
     expect(modelo(cierre()).cobros).toBeNull();
