@@ -405,6 +405,32 @@ describe.skipIf(base === null)("tarifas compartidas", () => {
           hasta: "2027-06-01",
         }),
         await tarifas.darDeBajaPeriodo(m.ctx(), { ...e.base, periodoId: e.periodoId }),
+        await tarifas.cargarValores(m.ctx(), {
+          ...e.base,
+          valores: [unValor(e.periodoId, e.origen.id, "1")],
+        }),
+        await tarifas.cargarRegla(m.ctx(), {
+          ...e.base,
+          id: id(),
+          periodoId: e.periodoId,
+          cuando: "DIA_DE_SEMANA",
+          diaDeSemana: 2,
+          productoId: alojamiento,
+          categoriaId: e.origen.id,
+          clave: "ADULTOS",
+          adultos: 2,
+          armadoId: null,
+          tipo: "PORCENTAJE",
+          valor: "5",
+        }),
+        await tarifas.agregarConcepto(m.ctx(), {
+          ...e.base,
+          id: id(),
+          productoId: alojamiento,
+          rol: "ADICIONAL",
+          cobro: "POR_MENOR",
+          incluido: false,
+        }),
       ];
       for (const r of intentos)
         expect(r).toMatchObject({ ok: false, error: "SUCURSAL_FUERA_DE_ALCANCE" });
@@ -606,7 +632,8 @@ describe.skipIf(base === null)("tarifas compartidas", () => {
           valores: [unValor(ajeno, e.destino.id, "80000")],
         }),
       ]);
-      expect([a.ok, b.ok].filter(Boolean).length).toBeGreaterThanOrEqual(1);
+      expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);
+      expect(error(a.ok ? b : a)).toBe("VERSION_DESACTUALIZADA");
       expect(await preciosDe(e.otraTarifa)).toEqual(await preciosDe(e.tarifa.id));
     }
   });
@@ -880,6 +907,12 @@ describe.skipIf(base === null)("tarifas compartidas", () => {
     const antes = await pactado();
     expect(antes).toHaveLength(2);
     valor(
+      await tarifas.cargarValores(m.ctx(), {
+        ...(await actualDe(t.id)),
+        valores: [unValor(periodo.periodo.id, origen.id, "99000")],
+      }),
+    );
+    valor(
       await tarifas.editarTarifa(m.ctx(), {
         ...(await actualDe(t.id)),
         nombre: t.nombre,
@@ -1045,6 +1078,25 @@ describe.skipIf(base === null)("tarifas compartidas", () => {
       (await leer("reversiones/0239_revertir_propagacion_de_tarifa_compartida.sql"));
     await expect(dueno.query(reversion)).rejects.toMatchObject({ code: "55000" });
     await dueno.query("rollback");
+    // Revertida solo 0240 (confirmada, y vuelta a aplicar al final), la aplicación no puede editar precios ni conceptos de una vinculada.
+    const v = await vinculada();
+    await dueno.query(await leer("reversiones/0240_revertir_precios_en_tarifas_compartidas.sql"));
+    try {
+      for (const sentencia of [
+        "update concepto_de_tarifa set vigente = false, dado_de_baja_en = now(), dado_de_baja_por = $2 where tarifa_id = $1",
+        `insert into valor_de_tarifa (empresa_id, sucursal_id, tarifa_id, periodo_id, categoria_id, producto_id, clave_de_ocupacion, adultos, importe, cargado_por)
+           select empresa_id, sucursal_id, tarifa_id, periodo_id, categoria_id, producto_id, clave_de_ocupacion, adultos, 1, $2 from valor_de_tarifa where tarifa_id = $1 limit 1`,
+      ]) {
+        await conAppDe(propia.base, m, async (sesion) => {
+          expect(await sesion.intentar(sentencia, [v.tarifa.id, m.persona])).toMatchObject({
+            ok: false,
+            restriccion: "tarifa_vinculada_sin_edicion",
+          });
+        });
+      }
+    } finally {
+      await dueno.query(await leer("0240_precios_en_tarifas_compartidas.sql"));
+    }
     // Revertida 0239 (dentro de una transacción que se deshace), una vinculada vuelve a no editarse.
     const e = await vinculada();
     await dueno.query("begin");
