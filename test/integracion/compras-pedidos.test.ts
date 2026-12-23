@@ -832,6 +832,75 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       expect(correo.enviados()).toHaveLength(0);
     });
 
+    it("un pago ANULADO no cuenta: pagada entera y anulado el pago antes del envío, el correo sale", async () => {
+      const { m, factura, pedidoId } = await pedidoPorTodo();
+      const pago = await pagarEntera(m, factura);
+      valorDe(
+        await c.casos.anularPago(m.e.gerente, { pagoId: pago.pagoId, motivo: "Se cargó mal" }),
+      );
+      const correo = crearCorreoFalso();
+      expect(await manejadorCon(correo)(trabajoDe(m, pedidoId), ahora)).toEqual({ tipo: "HECHO" });
+      expect(correo.enviados()).toHaveLength(1);
+    });
+
+    it("un pago a cuenta ANULADO tampoco cuenta: imputado después del pedido y anulado antes del envío, el correo sale", async () => {
+      const { m, factura, pedidoId } = await pedidoPorTodo();
+      const pago = valorDe(
+        await c.casos.declararPagoACuenta(
+          m.e.gerente,
+          pagoACuenta(m, {
+            medios: [{ medio: "TRANSFERENCIA", importe: "2000.00" }],
+            imputaciones: [{ comprobanteId: factura, importe: "2000.00" }],
+          }) as never,
+        ),
+      );
+      valorDe(
+        await c.casos.anularPagoACuenta(m.e.gerente, {
+          clave: nuevoId(),
+          pagoId: pago.pagoId,
+          motivo: "Se pagó mal",
+        }),
+      );
+      const correo = crearCorreoFalso();
+      expect(await manejadorCon(correo)(trabajoDe(m, pedidoId), ahora)).toEqual({ tipo: "HECHO" });
+      expect(correo.enviados()).toHaveLength(1);
+    });
+
+    it("frenado por un pago parcial: se anula el pedido, se pide el saldo y ese correo sale una sola vez", async () => {
+      const { m, factura, pedidoId } = await pedidoPorTodo();
+      valorDe(
+        await c.casos.declararPagoACuenta(
+          m.e.gerente,
+          pagoACuenta(m, {
+            medios: [{ medio: "TRANSFERENCIA", importe: "2000.00" }],
+            imputaciones: [{ comprobanteId: factura, importe: "2000.00" }],
+          }) as never,
+        ),
+      );
+      const correo = crearCorreoFalso();
+      const manejador = manejadorCon(correo);
+      expect(await manejador(trabajoDe(m, pedidoId), ahora)).toEqual(omitidoPorDeuda);
+      // Con el pedido frenado todavía vigente no se puede pedir de nuevo.
+      const saldo = [{ comprobanteId: factura, importe: "10100.00" }];
+      expect(codigoDe(await enviar(m, saldo))).toBe("PEDIDO_DE_PAGO_FACTURA_NO_PEDIBLE");
+      valorDe(
+        await c.casos.anularPedidoDePago(m.e.gerente, {
+          pedidoId,
+          motivo: "Se pide lo que falta",
+        }),
+      );
+      const otro = valorDe(await enviar(m, saldo)).pedidos[0];
+      expect(otro?.total).toBe("10100.00");
+      const trabajo = trabajoDe(m, otro?.pedidoId ?? "");
+      expect(await manejador(trabajo, ahora)).toEqual({ tipo: "HECHO" });
+      expect(await manejador(trabajo, ahora)).toEqual({
+        tipo: "HECHO",
+        nota: "OMITIDO: YA_ENVIADO",
+      });
+      expect(correo.enviados()).toHaveLength(1);
+      expect(correo.enviados()[0]?.mensaje.texto).toContain("10.100,00");
+    });
+
     it("un fallo del proveedor se registra con un texto fijo (sin lo que dijo el proveedor) y, si es reintentable, el trabajo se reintenta y después sale", async () => {
       const { m, pedidoId } = await nuevoPedido();
       const base = crearCorreoFalso();
