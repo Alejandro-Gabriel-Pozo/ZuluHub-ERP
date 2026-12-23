@@ -9,6 +9,7 @@ import { ESTADOS_DE_CAJA } from "../../../../../../ui/plantillas/caja/modelo-de-
 import { PantallaDeIngresoDeDinero } from "../../../../../../ui/plantillas/caja/PantallaDeIngresoDeDinero";
 import {
   anularIngresoDeDineroAccion,
+  devolverIngresoDeDineroAccion,
   registrarIngresoDeDineroAccion,
 } from "../../../acciones-de-sesion-de-caja";
 
@@ -42,6 +43,7 @@ export default async function PaginaDeIngresoDeDinero() {
         acciones={{
           registrar: registrarIngresoDeDineroAccion,
           anular: anularIngresoDeDineroAccion,
+          devolver: devolverIngresoDeDineroAccion,
         }}
       />
     );

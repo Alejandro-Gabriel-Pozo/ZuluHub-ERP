@@ -29,6 +29,7 @@ describe.skipIf(base === null)("recorrido de tarifas", () => {
       activarModulosEnDesarrollo: true,
     });
     await productoDeBase(mundo.mundo.dueno, mundo.empresa, { nombre: "Alojamiento" });
+    await productoDeBase(mundo.mundo.dueno, mundo.empresa, { nombre: "Desayuno" });
     const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
     navegador = await chromium.launch({
       ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),
@@ -114,6 +115,74 @@ describe.skipIf(base === null)("recorrido de tarifas", () => {
     expect(
       await contar(
         "select count(*)::text as n from tarifa where empresa_id = $1 and nombre = 'Rack 2027' and estado = 'ACTIVA' and version = 4",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("conceptos: agregar «Desayuno» incluido, repetir avisa y quitarlo", async () => {
+    await pagina.reload();
+    await pagina.waitForLoadState("networkidle");
+    const agregar = async () => {
+      await pagina.getByRole("button", { name: "Agregar concepto" }).click();
+      const alta = pagina.getByRole("dialog");
+      await alta.getByLabel("Concepto", { exact: true }).selectOption({ label: "Desayuno" });
+      await alta.getByLabel("Rol").selectOption({ label: "Adicional" });
+      await alta.getByLabel("Se cobra").selectOption({ label: "Por persona adulta" });
+      await alta.getByLabel("Incluido").check();
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      await esperarLaAccion(pagina, () => alta.getByRole("button", { name: "Guardar" }).click());
+    };
+    await agregar();
+    await pagina.getByRole("main").getByText("Incluido").waitFor();
+    await agregar();
+    await pagina.getByText("Ese concepto ya está en la tarifa.").waitFor();
+    await pagina.getByRole("dialog").getByRole("button", { name: "Cancelar" }).click();
+
+    const fila = pagina.getByRole("listitem").filter({ hasText: "Desayuno" });
+    await fila.getByRole("button", { name: "Quitar" }).click();
+    await pagina.getByText("Se quitan sus precios y reglas.").waitFor();
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("dialog").getByRole("button", { name: "Quitar" }).click(),
+    );
+    await expect.poll(() => fila.count()).toBe(0);
+    expect(
+      await contar(
+        "select count(*)::text as n from concepto_de_tarifa where empresa_id = $1 and vigente",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("temporadas: agregar muestra la última noche, una cruzada avisa y dar de baja la saca", async () => {
+    await pagina.reload();
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText("Todavía no hay temporadas.").waitFor();
+    const agregar = async (desde: string, hasta: string, ultima: string) => {
+      await pagina.getByRole("button", { name: "Agregar temporada" }).click();
+      const alta = pagina.getByRole("dialog");
+      await alta.getByLabel("Desde").fill(desde);
+      await alta.getByLabel("Hasta").fill(hasta);
+      await alta.getByText(`Última noche: ${ultima}`).waitFor();
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      await esperarLaAccion(pagina, () => alta.getByRole("button", { name: "Guardar" }).click());
+    };
+    await agregar("2027-01-01", "2027-03-01", "28/02/2027");
+    await pagina.getByText("Del 01/01/2027 al 01/03/2027 · 59 noches").waitFor();
+    await agregar("2027-02-01", "2027-04-01", "31/03/2027");
+    await pagina.getByText("Las fechas se cruzan con otra temporada.").waitFor();
+    await pagina.getByRole("dialog").getByRole("button", { name: "Cancelar" }).click();
+
+    await pagina.getByRole("button", { name: "Dar de baja" }).click();
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("dialog").getByRole("button", { name: "Dar de baja" }).click(),
+    );
+    await pagina.getByText("Todavía no hay temporadas.").waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from periodo_de_tarifa where empresa_id = $1 and not vigente",
         [mundo.empresa],
       ),
     ).toBe(1);

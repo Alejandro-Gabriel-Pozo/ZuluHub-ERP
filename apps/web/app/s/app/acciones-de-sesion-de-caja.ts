@@ -8,6 +8,7 @@ import {
   iniciarElCierreDeLaCaja,
   registrarLaSalidaDeDineroDeCaja,
   anularElIngresoDeDineroDeCaja,
+  devolverElIngresoDeDineroDeCaja,
   registrarElIngresoDeDineroDeCaja,
 } from "../../../servidor/sesion-de-caja";
 
@@ -45,4 +46,8 @@ export async function registrarIngresoDeDineroAccion(entrada: unknown) {
 
 export async function anularIngresoDeDineroAccion(entrada: unknown) {
   return anularElIngresoDeDineroDeCaja(entrada);
+}
+
+export async function devolverIngresoDeDineroAccion(entrada: unknown) {
+  return devolverElIngresoDeDineroDeCaja(entrada);
 }

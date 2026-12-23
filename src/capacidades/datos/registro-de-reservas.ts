@@ -224,9 +224,46 @@ export const DATOS_DE_RESERVAS = {
   },
   "como-se-cobra-el-concepto": {
     ficha: DOMINIO_DE_TARIFAS,
-    propositos: [DE_TARIFAS("Cómo se cobra el concepto: por armado, por adultos o por persona.")],
+    propositos: [
+      DE_TARIFAS("Cómo se cobra el concepto: por armado, por adultos, por persona o por menor."),
+    ],
     consumidores: [VENTANAS_DE_TARIFAS],
-    ponerPor: ["tarifas.crear"],
+    ponerPor: PONER_TARIFAS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "fecha-desde-de-la-temporada": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("La primera noche de la temporada.")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "fecha-hasta-de-la-temporada": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("El día siguiente a la última noche de la temporada.")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "concepto-de-la-tarifa": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("El producto que se suma a la tarifa como concepto.")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "rol-del-concepto": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("Si el concepto es base (obligatorio) o adicional.")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "concepto-incluido": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("Si el concepto adicional viene incluido: figura y no suma.")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: ["tarifas.editar"],
     requiere: REQUIERE_RESERVAS,
   },
   "nombre-del-armado": {

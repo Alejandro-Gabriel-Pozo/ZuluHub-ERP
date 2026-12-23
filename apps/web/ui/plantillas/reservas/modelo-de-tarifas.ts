@@ -4,6 +4,9 @@ import {
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { importeParaMostrar } from "../../../../../src/primitivas/dinero/importe-para-mostrar";
 import { PASOS_DE_REDONDEO } from "../../../../../src/primitivas/dinero/variacion-de-tarifa";
+import { fechaCivilDesdeTexto } from "../../../../../src/primitivas/tiempo/fecha-civil";
+import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
+import { nochesEntre } from "../../../../../src/primitivas/tiempo/noches";
 import { rutaDeLaTarifa } from "./rutas-de-reservas";
 
 /**
@@ -36,8 +39,29 @@ export type TextosDeTarifas = Readonly<{
   cancelar: string;
   cerrar: string;
   redondeos: readonly Opcion[];
+  /** Las formas de cobro de un concepto base (sin «Por menor»: el alta de la tarifa). */
   cobros: readonly Opcion[];
+  /** Todas las formas de cobro de un concepto. */
+  cobrosDeConcepto: readonly Opcion[];
+  concepto: string;
+  rol: string;
+  roles: readonly Opcion[];
+  incluido: string;
+  quitar: string;
+  avisoDeQuitar: string;
+  desde: string;
+  hasta: string;
+  darDeBaja: string;
+  /** «Última noche: {fecha}», con la marca sin reemplazar: la ventana la completa al elegir la fecha. */
+  ultimaNoche: string;
 }>;
+
+const COBROS = [
+  { valor: "POR_ARMADO", clave: "reservas.tarifas.cobro.por_armado" },
+  { valor: "POR_CANTIDAD_DE_ADULTOS", clave: "reservas.tarifas.cobro.por_adultos" },
+  { valor: "POR_PERSONA_ADULTA", clave: "reservas.tarifas.cobro.por_persona" },
+  { valor: "POR_MENOR", clave: "reservas.tarifas.cobro.por_menor" },
+] as const;
 
 /** «$ 100»: el paso de redondeo como importe. Uno que no se puede mostrar lanza: nunca se ve crudo. */
 export function pasoParaMostrar(paso: string): string {
@@ -56,14 +80,24 @@ function textosDeTarifas(d: DiccionarioResuelto = {}): TextosDeTarifas {
     cancelar: texto(d, "catalogo.accion.cancelar"),
     cerrar: texto(d, "salon.texto.escritorio_cerrar"),
     redondeos: PASOS_DE_REDONDEO.map((p) => ({ valor: p, etiqueta: pasoParaMostrar(p) })),
-    cobros: [
-      { valor: "POR_ARMADO", etiqueta: texto(d, "reservas.tarifas.cobro.por_armado") },
-      {
-        valor: "POR_CANTIDAD_DE_ADULTOS",
-        etiqueta: texto(d, "reservas.tarifas.cobro.por_adultos"),
-      },
-      { valor: "POR_PERSONA_ADULTA", etiqueta: texto(d, "reservas.tarifas.cobro.por_persona") },
+    cobros: COBROS.filter((c) => c.valor !== "POR_MENOR").map(({ valor, clave }) => ({
+      valor,
+      etiqueta: texto(d, clave),
+    })),
+    cobrosDeConcepto: COBROS.map(({ valor, clave }) => ({ valor, etiqueta: texto(d, clave) })),
+    concepto: texto(d, "reservas.tarifas.concepto"),
+    rol: texto(d, "reservas.tarifas.rol"),
+    roles: [
+      { valor: "BASE", etiqueta: texto(d, "reservas.tarifas.rol.base") },
+      { valor: "ADICIONAL", etiqueta: texto(d, "reservas.tarifas.rol.adicional") },
     ],
+    incluido: texto(d, "reservas.tarifas.incluido"),
+    quitar: texto(d, "catalogo.accion.quitar"),
+    avisoDeQuitar: texto(d, "reservas.tarifas.quitar_concepto"),
+    desde: texto(d, "reservas.tarifas.desde"),
+    hasta: texto(d, "reservas.tarifas.hasta"),
+    darDeBaja: texto(d, "reservas.habitaciones.dar_de_baja"),
+    ultimaNoche: texto(d, "reservas.tarifas.ultima_noche", { fecha: "{fecha}" }),
   };
 }
 
@@ -117,6 +151,30 @@ export function armarLasTarifas(
   };
 }
 
+type ConceptoDeLaFicha = Readonly<{
+  id: string;
+  producto: string;
+  rol: string;
+  cobro: string;
+  incluido: boolean;
+}>;
+
+type FilaDeConcepto = Readonly<{
+  id: string;
+  producto: string;
+  /** El rol, la forma de cobro y, si corresponde, «Incluido». */
+  detalle: readonly string[];
+  /** Ofrece «Quitar» solo con la oferta de editar. */
+  quitar: boolean;
+}>;
+
+type FilaDeTemporada = Readonly<{
+  id: string;
+  /** «Del 01/01/2027 al 01/03/2027 · 59 noches». */
+  fechas: string;
+  darDeBaja: boolean;
+}>;
+
 export type TarifaArmada = Readonly<{
   id: string;
   nombre: string;
@@ -128,15 +186,50 @@ export type TarifaArmada = Readonly<{
   editar: Readonly<{ texto: string; titulo: string }> | null;
   /** «Pausar» o «Reactivar»; `null` sin la oferta de esa acción. */
   estado: Readonly<{ texto: string; reactivar: boolean }> | null;
+  tituloDeConceptos: string;
+  conceptos: readonly FilaDeConcepto[];
+  /** «Agregar concepto»; `null` sin la oferta de editar o sin productos para elegir. */
+  agregarConcepto: Readonly<{ texto: string; productos: readonly Opcion[] }> | null;
+  tituloDeTemporadas: string;
+  /** El texto de la tarifa sin temporadas; `null` si hay alguna. */
+  sinTemporadas: string | null;
+  temporadas: readonly FilaDeTemporada[];
+  /** «Agregar temporada»; `null` sin la oferta de editar. */
+  agregarTemporada: string | null;
   textos: TextosDeTarifas;
 }>;
 
+/** «Del … al … · N noches»: `hasta` es el día siguiente a la última noche. Una fecha que no lo es lanza. */
+function fechasDeLaTemporada(desde: string, hasta: string, d: DiccionarioResuelto): string {
+  const a = fechaCivilDesdeTexto(desde);
+  const b = fechaCivilDesdeTexto(hasta);
+  if (!a.ok || !b.ok) throw new RangeError("tarifas: la temporada no tiene fechas civiles");
+  const cantidad = nochesEntre(a.valor, b.valor);
+  if (!cantidad.ok) throw new RangeError("tarifas: la temporada no tiene noches");
+  const noches = cantidad.valor;
+  const marcas = { desde: fechaParaMostrar(a.valor), hasta: fechaParaMostrar(b.valor) };
+  return noches === 1
+    ? texto(d, "reservas.bloqueos.fechas_una", marcas)
+    : texto(d, "reservas.bloqueos.fechas", { ...marcas, n: String(noches) });
+}
+
 export function armarLaTarifa(
-  t: TarifaDeLaLista,
+  t: TarifaDeLaLista &
+    Readonly<{
+      conceptos: readonly ConceptoDeLaFicha[];
+      temporadas: readonly Readonly<{ id: string; desde: string; hasta: string }>[];
+    }>,
   ofertas: OfertasDeTarifas,
   volver: string,
+  productos: readonly Readonly<{ id: string; nombre: string }>[] = [],
   d: DiccionarioResuelto = {},
 ): TarifaArmada {
+  const textos = textosDeTarifas(d);
+  const etiqueta = (opciones: readonly Opcion[], valor: string): string => {
+    const hallada = opciones.find((o) => o.valor === valor);
+    if (hallada === undefined) throw new RangeError("tarifas: valor de concepto desconocido");
+    return hallada.etiqueta;
+  };
   return {
     id: t.id,
     nombre: t.nombre,
@@ -159,6 +252,33 @@ export function armarLaTarifa(
       : ofertas.pausarTarifa === true
         ? { texto: texto(d, "reservas.tarifas.pausar"), reactivar: false }
         : null,
-    textos: textosDeTarifas(d),
+    tituloDeConceptos: texto(d, "reservas.tarifas.conceptos"),
+    conceptos: t.conceptos.map((c) => ({
+      id: c.id,
+      producto: c.producto,
+      detalle: [
+        etiqueta(textos.roles, c.rol),
+        etiqueta(textos.cobrosDeConcepto, c.cobro),
+        ...(c.incluido ? [textos.incluido] : []),
+      ],
+      quitar: ofertas.editarTarifa === true,
+    })),
+    agregarConcepto:
+      ofertas.editarTarifa === true && productos.length > 0
+        ? {
+            texto: texto(d, "reservas.tarifas.agregar_concepto"),
+            productos: productos.map((p) => ({ valor: p.id, etiqueta: p.nombre })),
+          }
+        : null,
+    tituloDeTemporadas: texto(d, "reservas.tarifas.temporadas"),
+    sinTemporadas: t.temporadas.length === 0 ? texto(d, "reservas.tarifas.sin_temporadas") : null,
+    temporadas: t.temporadas.map((p) => ({
+      id: p.id,
+      fechas: fechasDeLaTemporada(p.desde, p.hasta, d),
+      darDeBaja: ofertas.editarTarifa === true,
+    })),
+    agregarTemporada:
+      ofertas.editarTarifa === true ? texto(d, "reservas.tarifas.agregar_temporada") : null,
+    textos,
   };
 }

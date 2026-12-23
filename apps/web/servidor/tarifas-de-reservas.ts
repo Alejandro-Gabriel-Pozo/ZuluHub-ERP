@@ -3,16 +3,20 @@ import { revalidatePath } from "next/cache";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import {
+  agregarElConcepto,
+  agregarLaTemporada,
   cambiarElEstadoDeLaTarifa as cambiarElEstadoDeLaTarifaWeb,
   crearLaTarifa,
+  darDeBajaLaTemporada,
   editarLaTarifa,
+  quitarElConcepto,
   verLasTarifas,
   verLaTarifa,
   verLosProductosParaTarifas,
   type DependenciasDeTarifasWeb,
   type ListaDeTarifasParaLaPantalla,
   type ProductoParaElegir,
-  type TarifaParaLaPantalla,
+  type FichaDeTarifaParaLaPantalla,
 } from "../../../src/composicion/tarifas-web";
 import { RUTA_DE_LA_TARIFA, RUTA_DE_TARIFAS } from "../ui/plantillas/reservas/rutas-de-reservas";
 import type { ResultadoDeAccion } from "./acciones";
@@ -43,7 +47,7 @@ export async function cargarLasTarifas(
 export async function cargarLaTarifa(
   contexto: ContextoOperativo,
   tarifaId: string,
-): Promise<Respuesta<TarifaParaLaPantalla>> {
+): Promise<Respuesta<FichaDeTarifaParaLaPantalla>> {
   const sucursal = await sucursalDeTrabajo(contexto);
   return sucursal.ok
     ? verLaTarifa(dependenciasDeTarifas, contexto, sucursal.dato, tarifaId)
@@ -114,5 +118,69 @@ export function cambiarElEstadoDeTarifa(
       { tarifaId, versionEsperada },
       activa,
     ),
+  );
+}
+
+export function darDeAltaElConcepto(
+  claveDeCreacion: string,
+  tarifaId: string,
+  versionEsperada: number,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    agregarElConcepto(dependenciasDeTarifas, contexto, sucursalId, {
+      claveDeCreacion,
+      tarifaId,
+      versionEsperada,
+      productoId: textoDe(datos, "productoId"),
+      rol: textoDe(datos, "rol"),
+      cobro: textoDe(datos, "cobro"),
+      incluido: textoDe(datos, "incluido"),
+    }),
+  );
+}
+
+export function sacarElConcepto(
+  tarifaId: string,
+  versionEsperada: number,
+  conceptoId: string,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    quitarElConcepto(dependenciasDeTarifas, contexto, sucursalId, {
+      tarifaId,
+      versionEsperada,
+      conceptoId,
+    }),
+  );
+}
+
+export function darDeAltaLaTemporada(
+  claveDeCreacion: string,
+  tarifaId: string,
+  versionEsperada: number,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    agregarLaTemporada(dependenciasDeTarifas, contexto, sucursalId, {
+      claveDeCreacion,
+      tarifaId,
+      versionEsperada,
+      desde: textoDe(datos, "desde"),
+      hasta: textoDe(datos, "hasta"),
+    }),
+  );
+}
+
+export function bajarLaTemporada(
+  tarifaId: string,
+  versionEsperada: number,
+  temporadaId: string,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    darDeBajaLaTemporada(dependenciasDeTarifas, contexto, sucursalId, {
+      tarifaId,
+      versionEsperada,
+      temporadaId,
+    }),
   );
 }

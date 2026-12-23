@@ -17,6 +17,7 @@ import {
   registrarLaSalidaDeDinero,
   anularElIngresoDeDinero,
   cargarLosMediosDelIngreso,
+  devolverElIngresoDeDinero,
   cargarLosIngresosDeLasSesiones,
   registrarElIngresoDeDinero,
   type DependenciasDeSesionDeCajaWeb,
@@ -147,6 +148,10 @@ export function registrarElIngresoDeDineroDeCaja(pedido: unknown) {
 
 export function anularElIngresoDeDineroDeCaja(pedido: unknown) {
   return conLaEmpresa((contexto) => anularElIngresoDeDinero(dependencias, contexto, pedido));
+}
+
+export function devolverElIngresoDeDineroDeCaja(pedido: unknown) {
+  return conLaEmpresa((contexto) => devolverElIngresoDeDinero(dependencias, contexto, pedido));
 }
 
 export function registrarLaSalidaDeDineroDeCaja(pedido: unknown) {

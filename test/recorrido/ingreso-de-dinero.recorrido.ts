@@ -199,5 +199,36 @@ describe.skipIf(base === null)(
       await sinViolacionesDeAxe();
       expect(vigilante.tomar()).toEqual([]);
     });
+
+    it("desde la lista se devuelve una parte: doble clic es una sola devolución, sale del efectivo y el ingreso muestra «Devolución»", async () => {
+      await pagina.goto(`${mundo.url}/caja/ingreso-de-dinero`);
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByLabel("Medio").selectOption({ label: "Efectivo" });
+      await pagina.getByRole("textbox", { name: "Importe" }).fill("90");
+      await pagina.getByLabel("Quién pagó").fill("Persona de ejemplo");
+      await pagina.getByRole("button", { name: "Registrar ingreso" }).click();
+      await pagina.getByText("Ingreso registrado").waitFor();
+      await pagina.goto(`${mundo.url}/caja/ingreso-de-dinero`);
+      await pagina.waitForLoadState("networkidle");
+      const lista = pagina.getByRole("list", { name: "Ingreso de dinero" });
+      await lista.getByRole("button", { name: "Devolver" }).click();
+      await lista.getByLabel("Medio").selectOption({ label: "Efectivo" });
+      await lista.getByRole("textbox", { name: "Importe" }).fill("30");
+      await lista.getByLabel("Motivo").fill("Canceló la visita");
+      await sinViolacionesDeAxe();
+      await lista.getByRole("button", { name: "Devolver", exact: true }).dblclick();
+      await lista.getByText("Devolución", { exact: true }).waitFor();
+      expect(await contar("movimiento_de_dinero", "and devuelve_a is not null")).toBe(1);
+      expect(
+        (
+          await consulta<{ total: string }>(
+            "select sum(importe)::text as total from movimiento_caja where empresa_id = $1",
+            [mundo.empresa],
+          )
+        )[0]?.total,
+      ).toBe("1060.00");
+      await sinViolacionesDeAxe();
+      expect(vigilante.tomar()).toEqual([]);
+    });
   },
 );

@@ -8,7 +8,33 @@ import {
 /**
  * El modelo de vista de «Tarifas» (DEC-RES-077). Previene: un botón sin la oferta de su acción, «Agregar tarifa» sin productos para elegir y un redondeo mostrado crudo.
  */
-const TARIFA = { id: "t-1", nombre: "Rack", redondeo: "100", pausada: false, version: 3 };
+const TARIFA = {
+  id: "t-1",
+  temporadas: [
+    { id: "p-1", desde: "2027-01-01", hasta: "2027-03-01" },
+    { id: "p-2", desde: "2027-04-01", hasta: "2027-04-02" },
+  ],
+  nombre: "Rack",
+  redondeo: "100",
+  pausada: false,
+  version: 3,
+  conceptos: [
+    {
+      id: "c-1",
+      producto: "Alojamiento",
+      rol: "BASE",
+      cobro: "POR_ARMADO",
+      incluido: false,
+    },
+    {
+      id: "c-2",
+      producto: "Desayuno",
+      rol: "ADICIONAL",
+      cobro: "POR_PERSONA_ADULTA",
+      incluido: true,
+    },
+  ],
+};
 const TODAS = { crearTarifa: true, editarTarifa: true, pausarTarifa: true, reactivarTarifa: true };
 const NINGUNA = {
   crearTarifa: false,
@@ -63,5 +89,52 @@ describe("la ficha de una tarifa", () => {
   it("sin ofertas no hay ningún botón", () => {
     const t = armarLaTarifa(TARIFA, NINGUNA, "/reservas/tarifas");
     expect([t.editar, t.estado]).toEqual([null, null]);
+  });
+});
+
+describe("los conceptos de la ficha", () => {
+  it("cada uno dice rol, cómo se cobra y si va incluido; «Quitar» y «Agregar concepto» piden la oferta de editar", () => {
+    const t = armarLaTarifa(TARIFA, TODAS, "/x", PRODUCTOS);
+    expect(t.conceptos.map((c) => [c.producto, c.detalle, c.quitar])).toEqual([
+      ["Alojamiento", ["Base", "Por armado"], true],
+      ["Desayuno", ["Adicional", "Por persona adulta", "Incluido"], true],
+    ]);
+    expect(t.agregarConcepto?.productos).toEqual([{ valor: "p-1", etiqueta: "Alojamiento" }]);
+    const sin = armarLaTarifa(TARIFA, { ...TODAS, editarTarifa: false }, "/x", PRODUCTOS);
+    expect(sin.conceptos.every((c) => !c.quitar)).toBe(true);
+    expect(sin.agregarConcepto).toBeNull();
+    expect(armarLaTarifa(TARIFA, TODAS, "/x", []).agregarConcepto).toBeNull();
+  });
+
+  it("un concepto puede cobrarse por menor; el de la tarifa nueva no", () => {
+    const t = armarLaTarifa(TARIFA, TODAS, "/x", PRODUCTOS).textos;
+    expect(t.cobrosDeConcepto.map((c) => c.valor)).toContain("POR_MENOR");
+    expect(t.cobros.map((c) => c.valor)).not.toContain("POR_MENOR");
+  });
+
+  it("un rol o un cobro que no se conoce falla: no se muestra crudo", () => {
+    const rara = { ...TARIFA, conceptos: [{ ...TARIFA.conceptos[0]!, rol: "OTRO" }] };
+    expect(() => armarLaTarifa(rara, TODAS, "/x")).toThrow(RangeError);
+  });
+});
+
+describe("las temporadas de la ficha", () => {
+  it("cada una dice sus fechas y noches; agregar y dar de baja piden la oferta de editar", () => {
+    const t = armarLaTarifa(TARIFA, TODAS, "/x");
+    expect(t.temporadas.map((p) => [p.fechas, p.darDeBaja])).toEqual([
+      ["Del 01/01/2027 al 01/03/2027 · 59 noches", true],
+      ["Del 01/04/2027 al 02/04/2027 · 1 noche", true],
+    ]);
+    expect(t.sinTemporadas).toBeNull();
+    const sin = armarLaTarifa(
+      { ...TARIFA, temporadas: [] },
+      { ...TODAS, editarTarifa: false },
+      "/x",
+    );
+    expect([sin.sinTemporadas, sin.agregarTemporada]).toEqual(["Todavía no hay temporadas.", null]);
+  });
+
+  it("«Última noche» queda con la marca para que la ventana la complete", () => {
+    expect(armarLaTarifa(TARIFA, TODAS, "/x").textos.ultimaNoche).toBe("Última noche: {fecha}");
   });
 });

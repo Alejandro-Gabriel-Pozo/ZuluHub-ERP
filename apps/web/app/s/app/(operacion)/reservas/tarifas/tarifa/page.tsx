@@ -1,13 +1,21 @@
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import { ofertasDeReservas } from "../../../../../../../servidor/ofertas-de-reservas";
-import { cargarLaTarifa } from "../../../../../../../servidor/tarifas-de-reservas";
+import { nuevaClaveDeReservas } from "../../../../../../../servidor/reservas";
+import {
+  cargarLaTarifa,
+  cargarLosProductosParaTarifas,
+} from "../../../../../../../servidor/tarifas-de-reservas";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { armarLaTarifa } from "../../../../../../../ui/plantillas/reservas/modelo-de-tarifas";
 import { PantallaDeLaTarifa } from "../../../../../../../ui/plantillas/reservas/PantallaDeLaTarifa";
 import { RUTA_DE_TARIFAS } from "../../../../../../../ui/plantillas/reservas/rutas-de-reservas";
 import {
+  agregarConceptoAccion,
+  agregarTemporadaAccion,
+  darDeBajaTemporadaAccion,
   editarTarifaAccion,
   pausarTarifaAccion,
+  quitarConceptoAccion,
   reactivarTarifaAccion,
 } from "../../../../acciones-de-tarifas";
 
@@ -22,16 +30,28 @@ export default async function PaginaDeLaTarifa({
   return pantallaDeOperacion({ titulo: "reservas.tarifas.titulo" }, async ({ contexto }) => {
     const respuesta = await cargarLaTarifa(contexto, typeof id === "string" ? id : "");
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
+    const ofertas = await ofertasDeReservas(contexto);
+    const productos = ofertas.editarTarifa ? await cargarLosProductosParaTarifas(contexto) : null;
     const tarifa = armarLaTarifa(
       respuesta.dato,
-      await ofertasDeReservas(contexto),
+      ofertas,
       RUTA_DE_TARIFAS,
+      productos?.ok === true ? productos.dato : [],
     );
     return (
       <PantallaDeLaTarifa
         tarifa={tarifa}
+        nuevaClave={nuevaClaveDeReservas}
         acciones={{
           editar: editarTarifaAccion.bind(null, tarifa.id, tarifa.version),
+          agregarConcepto: (clave) =>
+            agregarConceptoAccion.bind(null, clave, tarifa.id, tarifa.version),
+          agregarTemporada: (clave) =>
+            agregarTemporadaAccion.bind(null, clave, tarifa.id, tarifa.version),
+          darDeBajaTemporada: (temporadaId) =>
+            darDeBajaTemporadaAccion.bind(null, tarifa.id, tarifa.version, temporadaId),
+          quitarConcepto: (conceptoId) =>
+            quitarConceptoAccion.bind(null, tarifa.id, tarifa.version, conceptoId),
           cambiarEstado: (reactivar) =>
             (reactivar ? reactivarTarifaAccion : pausarTarifaAccion).bind(
               null,

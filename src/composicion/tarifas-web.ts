@@ -9,8 +9,12 @@ import {
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
 import {
+  leerElPedidoDeAgregarConcepto,
+  leerElPedidoDeAgregarTemporada,
+  leerElPedidoDeBajaDeTemporada,
   leerElPedidoDeCrearTarifa,
   leerElPedidoDeEditarTarifa,
+  leerElPedidoDeQuitarConcepto,
   leerElPedidoDeUnaTarifa,
 } from "./entradas-de-tarifas";
 import {
@@ -28,7 +32,14 @@ import {
 export type DependenciasDeTarifasWeb = Readonly<{
   casosDeUso: () => Pick<
     CasosDeUsoDeTarifas,
-    "crearTarifa" | "editarTarifa" | "pausarTarifa" | "reactivarTarifa"
+    | "crearTarifa"
+    | "editarTarifa"
+    | "pausarTarifa"
+    | "reactivarTarifa"
+    | "agregarConcepto"
+    | "quitarConcepto"
+    | "agregarPeriodo"
+    | "darDeBajaPeriodo"
   >;
   consultas: () => Pick<ConsultasDeTarifas, "listarTarifas" | "verTarifa">;
   catalogo: () => Pick<ConsultasDeCatalogo, "productosVendibles">;
@@ -42,6 +53,22 @@ export type TarifaParaLaPantalla = Readonly<{
   pausada: boolean;
   version: number;
 }>;
+
+export type ConceptoParaLaPantalla = Readonly<{
+  id: string;
+  producto: string;
+  rol: string;
+  cobro: string;
+  incluido: boolean;
+}>;
+
+export type TemporadaParaLaPantalla = Readonly<{ id: string; desde: string; hasta: string }>;
+
+export type FichaDeTarifaParaLaPantalla = TarifaParaLaPantalla &
+  Readonly<{
+    conceptos: readonly ConceptoParaLaPantalla[];
+    temporadas: readonly TemporadaParaLaPantalla[];
+  }>;
 
 export type ListaDeTarifasParaLaPantalla = Readonly<{ tarifas: readonly TarifaParaLaPantalla[] }>;
 export type ProductoParaElegir = Readonly<{ id: string; nombre: string }>;
@@ -85,19 +112,36 @@ export async function verLasTarifas(
   }
 }
 
-/** Una tarifa de la sucursal de trabajo. Es una LECTURA. */
+/** Una tarifa de la sucursal de trabajo con sus conceptos (con su nombre, que trae la lectura de la tarifa) y sus temporadas vigentes. Es una LECTURA. */
 export async function verLaTarifa(
   d: DependenciasDeTarifasWeb,
   contexto: ContextoOperativo,
   sucursalId: string,
   tarifaId: string,
-): Promise<Respuesta<TarifaParaLaPantalla>> {
+): Promise<Respuesta<FichaDeTarifaParaLaPantalla>> {
   if (sucursalId === "") return respuestaGenericaDeReservas();
   try {
     const r = await d.consultas().verTarifa(contexto, { tarifaId });
     if (!r.ok) return rechazo(d, r.error);
     if (r.valor.tarifa.sucursalId !== sucursalId) return respuestaGenericaDeReservas();
-    return { ok: true, dato: aTarifa(r.valor.tarifa) };
+    const nombres = new Map(r.valor.productos.map((p) => [p.id, p.nombre]));
+    return {
+      ok: true,
+      dato: {
+        ...aTarifa(r.valor.tarifa),
+        conceptos: r.valor.conceptos.map((c) => ({
+          id: c.id,
+          // La lectura trae el nombre de cada producto referenciado.
+          producto: nombres.get(c.productoId) as string,
+          rol: c.rol,
+          cobro: c.cobro,
+          incluido: c.incluido,
+        })),
+        temporadas: r.valor.periodos
+          .filter((p) => p.vigente)
+          .map((p) => ({ id: p.id, desde: p.desde, hasta: p.hasta })),
+      },
+    };
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);
   }
@@ -193,6 +237,104 @@ export function cambiarElEstadoDeLaTarifa(
         : d.casosDeUso().pausarTarifa(contexto, p);
     },
     (s) => ({ tarifaId: s.tarifa.id, yaEstaba: s.yaEstaba }),
+    traducirErrorDeTarifas,
+  );
+}
+
+export function agregarElConcepto(
+  d: DependenciasDeTarifasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ conceptoId: string; yaExistia: boolean }>>> {
+  return accionDeReservas(
+    d.respuesta,
+    sucursalId,
+    crudo,
+    leerElPedidoDeAgregarConcepto,
+    async (p) =>
+      (await esDeLaSucursal(d, contexto, sucursalId, p.tarifaId))
+        ? d.casosDeUso().agregarConcepto(contexto, {
+            id: p.claveDeCreacion,
+            tarifaId: p.tarifaId,
+            versionEsperada: p.versionEsperada,
+            productoId: p.productoId,
+            rol: p.rol,
+            cobro: p.cobro,
+            incluido: p.incluido === "on",
+          })
+        : null,
+    (s) => ({ conceptoId: s.concepto.id, yaExistia: s.yaExistia }),
+    traducirErrorDeTarifas,
+  );
+}
+
+export function quitarElConcepto(
+  d: DependenciasDeTarifasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ conceptoId: string; yaEstaba: boolean }>>> {
+  return accionDeReservas(
+    d.respuesta,
+    sucursalId,
+    crudo,
+    leerElPedidoDeQuitarConcepto,
+    async (p) =>
+      (await esDeLaSucursal(d, contexto, sucursalId, p.tarifaId))
+        ? d.casosDeUso().quitarConcepto(contexto, p)
+        : null,
+    (s) => ({ conceptoId: s.concepto.id, yaEstaba: s.yaEstaba }),
+    traducirErrorDeTarifas,
+  );
+}
+
+export function agregarLaTemporada(
+  d: DependenciasDeTarifasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ temporadaId: string; yaExistia: boolean }>>> {
+  return accionDeReservas(
+    d.respuesta,
+    sucursalId,
+    crudo,
+    leerElPedidoDeAgregarTemporada,
+    async (p) =>
+      (await esDeLaSucursal(d, contexto, sucursalId, p.tarifaId))
+        ? d.casosDeUso().agregarPeriodo(contexto, {
+            id: p.claveDeCreacion,
+            tarifaId: p.tarifaId,
+            versionEsperada: p.versionEsperada,
+            desde: p.desde,
+            hasta: p.hasta,
+          })
+        : null,
+    (s) => ({ temporadaId: s.periodo.id, yaExistia: s.yaExistia }),
+    traducirErrorDeTarifas,
+  );
+}
+
+export function darDeBajaLaTemporada(
+  d: DependenciasDeTarifasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ temporadaId: string; yaEstaba: boolean }>>> {
+  return accionDeReservas(
+    d.respuesta,
+    sucursalId,
+    crudo,
+    leerElPedidoDeBajaDeTemporada,
+    async (p) =>
+      (await esDeLaSucursal(d, contexto, sucursalId, p.tarifaId))
+        ? d.casosDeUso().darDeBajaPeriodo(contexto, {
+            tarifaId: p.tarifaId,
+            versionEsperada: p.versionEsperada,
+            periodoId: p.temporadaId,
+          })
+        : null,
+    (s) => ({ temporadaId: s.periodo.id, yaEstaba: s.yaEstaba }),
     traducirErrorDeTarifas,
   );
 }

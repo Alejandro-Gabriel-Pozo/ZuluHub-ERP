@@ -79,6 +79,12 @@ const DEL_PEDIDO: FuenteDeTexto = {
   donde: "Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174; DEC-COM-214",
 };
 
+const DE_ANULAR_LA_FACTURA: FuenteDeTexto = {
+  decidio:
+    "el dueño delegó textos y pantallas en el orquestador (filas 173 y 174); solo con palabras ya aprobadas: anular desde el detalle una factura cargada sola (aprobado por el orquestador el 23/12/2026)",
+  donde: "Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174",
+};
+
 const DE_LA_DIFERENCIA: FuenteDeTexto = {
   decidio:
     "el dueño, 07/12/2026 (DEC-COM-175): la etiqueta «Motivo de la diferencia», obligatoria solo si la diferencia supera $ 1 por alícuota; maqueta `compras-motivo-de-la-diferencia.html` aprobada el 07/12/2026",
@@ -116,6 +122,8 @@ export const FICHA_DE_FACTURAS = {
     "apps/web/app/s/app/acciones-de-anular-pedido-de-pago.ts",
     "apps/web/ui/plantillas/compras/pedidos-de-pago/HojaDeAnularPedido.cliente.tsx",
     "src/composicion/anular-pedido-de-pago-web.ts",
+    "apps/web/ui/plantillas/compras/facturas/HojaDeAnularFactura.cliente.tsx",
+    "src/composicion/anular-factura-web.ts",
     "apps/web/ui/plantillas/compras/facturas/HistorialDeLaFactura.tsx",
     "apps/web/ui/plantillas/compras/facturas/modelo-del-historial.ts",
     "apps/web/ui/plantillas/compras/facturas/textos-del-historial.ts",
@@ -167,6 +175,12 @@ export const FICHA_DE_FACTURAS = {
       id: "anular-conciliacion-confirmar",
       texto: "ventas.ticket.anular",
       hace: { envia: "conciliaciones.anular" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "anular-factura",
+      texto: "ventas.ticket.anular",
+      hace: { envia: "comprobantes_de_proveedor.anular" },
       sinPermiso: "AUSENTE",
     },
     {
@@ -242,7 +256,7 @@ export const FICHA_DE_FACTURAS = {
     "caja.estado.anulado": {
       usos: [
         `${USO}textos-del-historial.ts`,
-        "«Anulado» junto al pedido, el pago o la conciliación anulados, en el historial",
+        "«Anulado» junto al pedido, el pago o la conciliación anulados, en el historial; y el de anular la factura",
       ],
       fuente: DEL_HISTORIAL,
     },
@@ -310,6 +324,10 @@ export const FICHA_DE_FACTURAS = {
       usos: ["título del bloque con las conciliaciones hechas, solo con permiso para verlas"],
       fuente: DE_LA_MAQUETA,
     },
+    "roles.accion.comprobantes_de_proveedor.anular": {
+      usos: ["título de la hoja de anular la factura"],
+      fuente: DE_ANULAR_LA_FACTURA,
+    },
     "compras.conciliacion.anular": {
       usos: ["botón de cada conciliación y título de su hoja, solo gerente y administrador"],
       fuente: DE_LA_MAQUETA,
@@ -331,7 +349,10 @@ export const FICHA_DE_FACTURAS = {
       fuente: DE_LA_MAQUETA,
     },
     "catalogo.accion.cancelar": { usos: ["cierra la hoja de anular"], fuente: DE_LA_MAQUETA },
-    "ventas.ticket.motivo": { usos: ["motivo de anular un pedido de pago"], fuente: DEL_PEDIDO },
+    "ventas.ticket.motivo": {
+      usos: ["motivo de anular un pedido de pago", "motivo de anular la factura"],
+      fuente: DEL_PEDIDO,
+    },
     "vidriera.producto.cerrar": { usos: ["cierra la hoja"], fuente: DEL_PEDIDO },
     "compras.compra.facturada_falta_recibir": {
       usos: ["estado de la factura sin nada recibido de sus productos"],
