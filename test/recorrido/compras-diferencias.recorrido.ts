@@ -49,7 +49,14 @@ describe.skipIf(base === null)("recorrido de «Diferencias de compra»", () => {
        values ($1, $2, $3, 'FACTURADO_DISTINTO_DE_LO_RECIBIDO', $4, 400, 500, false, 'NETO')`,
       [randomUUID(), mundo.empresa, randomUUID(), factura],
     );
+    // La segunda ya está esperando su nota de crédito, que está cargada.
+    await c.query(
+      `insert into diferencia_de_compra (id, empresa_id, conciliacion_id, tipo, comprobante_id, cantidad_de_diferencia, importe_de_diferencia, dentro_de_tolerancia, base_de_comparacion, estado, resolucion, motivo, pedida_por, pedida_en)
+       values ($1, $2, $3, 'FACTURADO_DISTINTO_DE_LO_RECIBIDO', $4, 4, 5, false, 'NETO', 'ESPERANDO_DOCUMENTO', 'NOTA_DE_CREDITO', 'Se pide', $5, now())`,
+      [randomUUID(), mundo.empresa, randomUUID(), factura, persona],
+    );
     await c.query("commit");
+    await comprobanteDeBase(c, m, proveedor, { tipo: "NOTA_CREDITO_A", neto: 1000 });
     const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
     navegador = await chromium.launch({
       ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),
@@ -86,6 +93,26 @@ describe.skipIf(base === null)("recorrido de «Diferencias de compra»", () => {
       await contar(
         "select count(*) as n from auditoria_empresa where empresa_id = $1 and accion = 'DIFERENCIA_DE_COMPRA_RESUELTA'",
       ),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("menú → «Esperando documento» → «Vincular documento» con DOBLE CLIC es UN vínculo y la diferencia queda resuelta", async () => {
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    await pagina.goto(`${mundo.url}/compras/diferencias?estado=ESPERANDO_DOCUMENTO`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("link", { name: "Vincular documento" }).click();
+    await pagina.waitForURL(/\/compras\/diferencias\/[0-9a-f-]{36}$/);
+    const id = pagina.url().split("/").at(-1) ?? "";
+    await pagina.goto(`${mundo.url}/compras/diferencias/${id}`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByLabel("Vincular documento").selectOption({ index: 1 });
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Vincular documento", exact: true }).dblclick();
+    await pagina.waitForURL(/\/compras\/diferencias$/);
+    expect(
+      await contar("select count(*) as n from vinculo_de_diferencia where empresa_id = $1"),
     ).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });

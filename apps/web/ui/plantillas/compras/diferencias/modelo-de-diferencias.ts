@@ -19,6 +19,8 @@ export type DiferenciaDeLaFila = Readonly<{
   precioFacturado: string | null;
   precioDeReferencia: string | null;
   origenDelPrecioDeReferencia: string | null;
+  cubierto: string;
+  falta: string | null;
 }>;
 export type FilaDeDiferencia = Readonly<{
   diferenciaId: string;
@@ -31,6 +33,9 @@ export type FilaDeDiferencia = Readonly<{
   precios: string | null;
   motivo: string | null;
   seResuelve: boolean;
+  /** «Cubierto» y «Falta», solo mientras espera un documento. */
+  cobertura: string | null;
+  esperaDocumento: boolean;
 }>;
 
 const de = <T extends Readonly<Record<string, string>>>(tabla: T, clave: string): string =>
@@ -71,6 +76,57 @@ export function filasDeDiferencias(
           : `${textos.facturado} ${formatearImporte(d.precioFacturado)} · ${referencia} ${formatearImporte(d.precioDeReferencia)}`,
       motivo: d.motivo,
       seResuelve: d.estado === "ABIERTA",
+      cobertura:
+        d.falta === null
+          ? null
+          : `${textos.cubierto} ${formatearImporte(d.cubierto)} · ${textos.falta} ${formatearImporte(d.falta)}`,
+      esperaDocumento: d.estado === "ESPERANDO_DOCUMENTO",
+    };
+  });
+}
+
+export type CandidatoDeLaPantalla =
+  | Readonly<{
+      tipo: "COMPROBANTE";
+      comprobanteId: string;
+      tipoDeComprobante: string | null;
+      puntoDeVenta: number | null;
+      numero: number | null;
+      leQueda: string;
+    }>
+  | Readonly<{
+      tipo: "DEVOLUCION";
+      devolucionId: string;
+      numeroDeDevolucion: number;
+      linea: number;
+      cantidadQueQueda: string;
+    }>;
+
+/** Lo que se puede elegir en «Vincular documento»: el valor viaja al servidor (`comprobante:<id>` o `devolucion:<id>:<línea>`) y la etiqueta nombra el documento con lo que le queda. */
+export function opcionesDeDocumentos(
+  documentos: readonly CandidatoDeLaPantalla[],
+  textos: TextosDeDiferencias,
+): readonly Readonly<{ valor: string; etiqueta: string }>[] {
+  return documentos.map((d) => {
+    if (d.tipo === "DEVOLUCION") {
+      return {
+        valor: `devolucion:${d.devolucionId}:${String(d.linea)}`,
+        etiqueta: `${textos.resoluciones.DEVOLUCION} ${String(d.numeroDeDevolucion)} · ${textos.cantidad} ${d.cantidadQueQueda}`,
+      };
+    }
+    const nombre = facturasParaElegir([
+      {
+        comprobanteId: d.comprobanteId,
+        tipo: d.tipoDeComprobante,
+        puntoDeVenta: d.puntoDeVenta,
+        numero: d.numero,
+        vencimientoDePago: null,
+        pendiente: d.leQueda,
+      },
+    ])[0];
+    return {
+      valor: `comprobante:${d.comprobanteId}`,
+      etiqueta: `${nombre?.nombre ?? "—"} · ${formatearImporte(d.leQueda)}`,
     };
   });
 }

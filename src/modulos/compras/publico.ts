@@ -131,7 +131,8 @@ export {
   type NivelDeCompra,
 } from "./dominio/niveles";
 export type { NivelDeComprasVigente } from "./consultas/nivel";
-export type { DiferenciaDeLista } from "./consultas/diferencias";
+export type { DiferenciaDeLista, DocumentoVinculable } from "./consultas/diferencias";
+export { RESOLUCIONES_CON_DOCUMENTO } from "./dominio/diferencias";
 export type { RubroDeGasto } from "./persistencia/repositorio-de-rubros-de-gasto";
 export type { EstadoDeGasto } from "./casos-de-uso/lectura-de-gastos";
 export type { SalidaParaMarcar } from "./dominio/marca-de-salida";
