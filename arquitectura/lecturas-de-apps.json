@@ -79,6 +79,11 @@
     "apps/plataforma/pantallas/*",
     "apps/plataforma/logica/*"
   ],
+  "test/web/ficha-de-carta-publica.test.ts": [
+    "apps/web/app/**",
+    "apps/web/servidor/*",
+    "apps/web/ui/plantillas/**"
+  ],
   "test/web/ficha-de-clasificacion.test.ts": [
     "apps/web/app/**",
     "apps/web/ui/plantillas/catalogo/*"
