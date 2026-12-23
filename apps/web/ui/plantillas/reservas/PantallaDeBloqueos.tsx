@@ -3,7 +3,7 @@ import { Insignia } from "../../componentes/Insignia";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { FiltroDeLevantados } from "./FiltroDeLevantados.cliente";
 import type { ListaDeBloqueosArmada } from "./modelo-de-bloqueos";
-import type { PestanasArmadas } from "./modelo-de-reservas";
+import type { PestanasArmadas } from "./modelo-de-pestanas";
 import { PestanasDeReservas } from "./PestanasDeReservas";
 import estilos from "./Reservas.module.css";
 import { VentanaDeBloqueo, VentanaDeLevantar } from "./VentanasDeBloqueos.cliente";

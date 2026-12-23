@@ -8,7 +8,7 @@ import {
   cargarLosArmadosDeLasHabitaciones,
   nuevaClaveDeReservas,
 } from "../../../../../../servidor/reservas";
-import { armarLasPestanas } from "../../../../../../ui/plantillas/reservas/modelo-de-reservas";
+import { armarLasPestanas } from "../../../../../../ui/plantillas/reservas/modelo-de-pestanas";
 import { armarLasHabitaciones } from "../../../../../../ui/plantillas/reservas/modelo-de-habitaciones";
 import { PantallaDeHabitaciones } from "../../../../../../ui/plantillas/reservas/PantallaDeHabitaciones";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
