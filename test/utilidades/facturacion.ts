@@ -74,6 +74,7 @@ export const contextoDeEmision = (cambios: Partial<ContextoDeEmision> = {}): Con
   ambiente: "HOMOLOGACION",
   origen: { tipo: "MANUAL", id: origenId("clave-1") },
   emisor: emisorInstantaneo(),
+  hoy: fecha("2026-10-13"),
   ...cambios,
 });
 

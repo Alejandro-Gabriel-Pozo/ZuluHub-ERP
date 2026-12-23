@@ -16,6 +16,8 @@ import { armarNotaAsociada, type ComprobanteAAsociar, type EntradaDeNota } from 
 import type { Receptor } from "./receptor";
 
 const facturaB: ComprobanteAAsociar = {
+  concepto: "PRODUCTOS",
+  servicio: null,
   empresaId: EMPRESA,
   emisorId: contextoDeEmision().emisorId,
   ambiente: "HOMOLOGACION",
@@ -32,6 +34,8 @@ const sinAutorizar = (
   estado: Exclude<ComprobanteAAsociar["estado"], "AUTORIZADO">,
   cambios: Partial<Omit<ComprobanteAAsociar, "estado">> = {},
 ): ComprobanteAAsociar => ({
+  concepto: "PRODUCTOS",
+  servicio: null,
   empresaId: EMPRESA,
   emisorId: contextoDeEmision().emisorId,
   ambiente: "HOMOLOGACION",
@@ -269,5 +273,57 @@ describe("armarNotaAsociada: errores", () => {
         entrada({ modoDePrecio: "IVA_DISCRIMINADO", renglones: [renglon("1", "1", null)] }),
       ),
     ).toEqual({ codigo: "MODO_DE_PRECIO_INVALIDO_PARA_C" });
+  });
+});
+
+describe("la nota de crédito toma el concepto y el período del comprobante que anula (ítem 43)", () => {
+  const periodo = {
+    desde: fecha("2026-09-01"),
+    hasta: fecha("2026-09-30"),
+    vencimientoDePago: fecha("2026-11-15"),
+  };
+  const deServicios = (vencimientoDePago = periodo.vencimientoDePago): ComprobanteAAsociar => ({
+    ...facturaB,
+    concepto: "SERVICIOS",
+    servicio: { ...periodo, vencimientoDePago },
+  });
+  const nacida = (asociado: ComprobanteAAsociar, e: EntradaDeNota = entrada()) => {
+    const r = arma(asociado, e, contextoDeEmision({ hoy: fecha("2026-10-13") }));
+    if (!r.ok) throw new Error(JSON.stringify(r.error));
+    return { concepto: r.valor.concepto, servicio: r.valor.servicio };
+  };
+
+  it("aunque lleguen otros, salen los del asociado", () => {
+    expect(nacida(deServicios())).toEqual({ concepto: "SERVICIOS", servicio: periodo });
+    const otros = entrada({
+      concepto: "PRODUCTOS_Y_SERVICIOS",
+      servicio: {
+        desde: fecha("2026-01-01"),
+        hasta: fecha("2026-01-02"),
+        vencimientoDePago: fecha("2026-12-31"),
+      },
+    });
+    expect(nacida(deServicios(), otros)).toEqual({ concepto: "SERVICIOS", servicio: periodo });
+    expect(nacida({ ...facturaB, concepto: "PRODUCTOS", servicio: null }, otros)).toEqual({
+      concepto: "PRODUCTOS",
+      servicio: null,
+    });
+  });
+
+  it("el vencimiento de pago nunca es anterior al día de la nota (ARCA 10036)", () => {
+    expect(nacida(deServicios(fecha("2026-10-12"))).servicio?.vencimientoDePago).toBe("2026-10-13");
+    expect(nacida(deServicios(fecha("2026-10-13"))).servicio?.vencimientoDePago).toBe("2026-10-13");
+    expect(nacida(deServicios(fecha("2026-10-14"))).servicio?.vencimientoDePago).toBe("2026-10-14");
+    // El período no se toca.
+    expect(nacida(deServicios(fecha("2026-10-12"))).servicio).toMatchObject({
+      desde: "2026-09-01",
+      hasta: "2026-09-30",
+    });
+  });
+
+  it("la nota de débito usa los suyos", () => {
+    expect(nacida(deServicios(), entrada({ clase: "NOTA_DEBITO", concepto: "PRODUCTOS" }))).toEqual(
+      { concepto: "PRODUCTOS", servicio: null },
+    );
   });
 });

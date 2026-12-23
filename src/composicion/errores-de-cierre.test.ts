@@ -32,7 +32,7 @@ describe("traducirErrorDelCierre: de un error del cierre, de caja, de ventas o d
     "MONEDA_NO_SOPORTADA",
     "MOTIVO_INVALIDO",
     "COBRO_NO_ENCONTRADO",
-    "COBRO_ANULADO",
+    "COBRO_SIN_EFECTO",
     "MEDIO_NO_ENCONTRADO",
     "MEDIO_INACTIVO",
     "MEDIO_NO_DECLARABLE",

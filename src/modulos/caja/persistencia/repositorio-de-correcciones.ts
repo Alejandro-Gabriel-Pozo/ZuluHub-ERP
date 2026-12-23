@@ -12,6 +12,8 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { esUuid } from "../dominio/identificadores";
 import type { ParDeCobro } from "../dominio/medios";
 import type { CajaDb } from "./esquema";
+import type { EfectoDelCobro } from "../efecto-del-cobro";
+import { columnasDeEfectoDelCobro, efectoDeLaFila } from "./hechos-de-un-cobro";
 
 /** Un cobro tal como hace falta para corregirle el medio: su jornada (la de su sesión), su importe y sus correcciones hasta hoy. */
 export type CobroACorregir = Readonly<{
@@ -20,6 +22,8 @@ export type CobroACorregir = Readonly<{
   /** La jornada de la SESIÓN del cobro: la copia sellada que lleva cada corrección. */
   fechaDeNegocio: FechaCivil;
   importe: Importe;
+  /** Si su plata sigue ahí (`efecto-del-cobro.ts`). */
+  efecto: EfectoDelCobro;
   /** El medio y la cuenta con que se cobró. */
   original: ParDeCobro;
   /** Las correcciones de la primera a la última. */
@@ -103,6 +107,7 @@ export function crearRepositorioDeCorrecciones(db: Kysely<CajaDb>): RepositorioD
           sql<string>`m.importe::text`.as("importe"),
           "m.medio_de_pago_id as medio_de_pago_id",
           "m.cuenta_de_cobro_id as cuenta_de_cobro_id",
+          ...columnasDeEfectoDelCobro(),
         ])
         .where("co.empresa_id", "=", empresa)
         .where("co.movimiento_id", "=", cobroId)
@@ -120,6 +125,7 @@ export function crearRepositorioDeCorrecciones(db: Kysely<CajaDb>): RepositorioD
         sucursalId: sucursalId(cobro.sucursal_id),
         fechaDeNegocio: cobro.fecha_negocio as FechaCivil,
         importe: importeDesdeTexto(ARS, cobro.importe),
+        efecto: efectoDeLaFila(cobro),
         original: {
           medioDePagoId: cobro.medio_de_pago_id,
           cuentaDeCobroId: cobro.cuenta_de_cobro_id,
