@@ -11,7 +11,7 @@ import {
 } from "../../../../../../servidor/tarifas-de-reservas";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { armarLosFeriados } from "../../../../../../ui/plantillas/reservas/modelo-de-feriados";
-import { armarLasPestanas } from "../../../../../../ui/plantillas/reservas/modelo-de-reservas";
+import { armarLasPestanas } from "../../../../../../ui/plantillas/reservas/modelo-de-pestanas";
 import { armarLasTarifas } from "../../../../../../ui/plantillas/reservas/modelo-de-tarifas";
 import { PantallaDeTarifas } from "../../../../../../ui/plantillas/reservas/PantallaDeTarifas";
 import { SeccionDeFeriados } from "../../../../../../ui/plantillas/reservas/SeccionDeFeriados";
