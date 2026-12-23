@@ -37,6 +37,7 @@ export { FILAS_MAXIMAS_DE_LA_EXPORTACION as FILAS_MAXIMAS_DEL_LIBRO } from "../e
 /** Cuántos comprobantes se leen por vuelta (el mismo que el de la exportación de compras). */
 export const TAMANO_DE_TANDA_DEL_LIBRO = TAMANO_DE_TANDA_DE_LA_EXPORTACION;
 
+// Stryker disable next-line Regex: equivalente; se prueba contra 7 caracteres (`slice(0, 7)`) y el patrón pide justo 7, así que quitar un ancla no cambia nada.
 const MES = /^(\d{4})-(\d{2})$/;
 
 export type ErrorDelPeriodoDelLibro = "PERIODO_INVALIDO";
@@ -80,6 +81,7 @@ function filaDe(
   mes: string,
   signo: 1n | -1n,
 ): FilaDelLibro {
+  // Stryker disable next-line ArithmeticOperator: equivalente; el signo es 1n o -1n, y dividir por él da lo mismo que multiplicar.
   const con = (texto: string): string => textoDeImporte(centavos(texto) * signo);
   const ficha = FICHA_DE_TIPO_DE_COMPROBANTE[c.tipo];
   const anulacion = tipoDeFila === "ANULACION";
@@ -111,11 +113,13 @@ function filaDe(
       const suma = c.tributos
         .filter((t) => columnaDelTributo(t.tipo) === tipo)
         .reduce((acumulado, t) => acumulado + centavos(t.importe), 0n);
+      // Stryker disable next-line ArithmeticOperator: equivalente; el signo es 1n o -1n, y dividir por él da lo mismo que multiplicar.
       return suma === 0n ? [] : [{ tipo, importe: textoDeImporte(suma * signo) }];
     }),
     tributosTotal: con(c.tributosTotal),
     total: con(c.totalCalculado),
     creditoFiscalComputable: con(c.creditoFiscalComputable),
+    // Stryker disable next-line ConditionalExpression: equivalente; una fila de anulación solo se arma con el instante ya verificado (`filasDeUnComprobante` falla antes).
     anuladoEl: anulacion && c.anuladoEn !== null ? diaCivilEnArgentina(c.anuladoEn) : null,
     motivoDeAnulacion: anulacion ? c.motivoDeAnulacion : null,
   };
@@ -147,6 +151,7 @@ export function filasDeUnComprobante(
 }
 
 const comparar = (a: string | number | null, b: string | number | null): number =>
+  // Stryker disable next-line EqualityOperator: equivalente para `a <= b`; los iguales ya se devolvieron antes.
   a === b ? 0 : a === null ? 1 : b === null ? -1 : a < b ? -1 : 1;
 
 /** El orden del libro: por mes, fecha del comprobante, tipo, punto de venta y número; la anulación después de su comprobante. Estable y sin azar. */

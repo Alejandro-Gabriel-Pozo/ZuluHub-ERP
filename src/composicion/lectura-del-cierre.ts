@@ -278,6 +278,7 @@ async function cargar(
                 cuentaNombre: c.vigente.cuentaNombre,
                 registradoPor: quien(c.registradoPor),
                 correccionPosible: c.correccionPosible,
+                anulado: c.anulado,
                 ultimaCorreccion:
                   ultima === undefined
                     ? null
