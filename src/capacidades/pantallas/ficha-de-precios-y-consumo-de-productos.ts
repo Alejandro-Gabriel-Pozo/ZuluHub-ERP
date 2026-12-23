@@ -42,7 +42,14 @@ export const FICHA_DE_PRECIOS_DE_UN_PRODUCTO = {
   rutas: ["/catalogo/productos/[id]/precios", "/catalogo/productos/[id]/precios/medidas"],
   titulo: "catalogo.lista.titulo",
   acceso: "productos.ver",
-  botones: [],
+  botones: [
+    {
+      id: "guardar",
+      texto: "catalogo.accion.guardar",
+      hace: { envia: "productos.cambiar_precio" },
+      sinPermiso: "APAGADO",
+    },
+  ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
     "catalogo.accion.guardar": {
@@ -90,7 +97,26 @@ export const FICHA_DE_CONSUMO_DE_UN_GRUPO_DE_OPCIONES = {
   rutas: ["/catalogo/productos/[id]/opciones/[grupoId]/consumo"],
   titulo: "catalogo.lista.titulo",
   acceso: "productos.ver",
-  botones: [],
+  botones: [
+    {
+      id: "guardar",
+      texto: "catalogo.accion.guardar",
+      hace: { envia: "opciones.editar" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "agregar-insumo",
+      texto: "catalogo.consumo.agregar_insumo",
+      hace: { navega: "/catalogo/productos/[id]/opciones/[grupoId]/consumo" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "quitar",
+      texto: "catalogo.accion.quitar",
+      hace: { navega: "/catalogo/productos/[id]/opciones/[grupoId]/consumo" },
+      sinPermiso: "APAGADO",
+    },
+  ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
     "catalogo.accion.guardar": { usos: ["catalogo/modelo-de-consumo.ts"], fuente: FUENTE_1 },
