@@ -246,3 +246,32 @@ describe("PlanoDelSalon", () => {
     });
   });
 });
+
+describe("PlanoDelSalon: las mesas primero", () => {
+  it("la orientación va después del plano, en la pantalla y en el orden del teclado", async () => {
+    await render(<PlanoDelSalon vivo={vivo()} />);
+    const plano = document.querySelector("ul") as HTMLElement;
+    const grupo = page.getByRole("group", { name: "Orientación" }).element();
+    expect(plano.compareDocumentPosition(grupo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(grupo.getBoundingClientRect().top).toBeGreaterThan(plano.getBoundingClientRect().bottom);
+  });
+
+  it("la mesa redonda no tiene cuadrado detrás en ningún estado, y el borde toma el color del estado", async () => {
+    await render(<PlanoDelSalon vivo={vivo()} />);
+    const redondas = document.querySelectorAll('[data-forma="REDONDA"] > *');
+    expect(redondas.length).toBeGreaterThan(0);
+    for (const contenido of redondas) {
+      const estilo = getComputedStyle(contenido);
+      expect(estilo.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+      expect(estilo.borderTopStyle).toBe("none");
+    }
+    const color = (estado: string) => {
+      const mesa = document.querySelector(`[data-estado="${estado}"]`) as Element;
+      const elipse = mesa.querySelector("svg");
+      return elipse === null
+        ? getComputedStyle(mesa.firstElementChild as Element).borderTopColor
+        : getComputedStyle(elipse).stroke;
+    };
+    expect(new Set([color("LIBRE"), color("EN_PEDIDO"), color("OCUPADA")]).size).toBe(3);
+  });
+});

@@ -10,6 +10,7 @@ import {
   type OcupacionDeLaMesa,
   type TextosDeLaCapacidad,
 } from "./modelo-de-la-capacidad";
+import estilos from "./PantallaDeLaMesa.module.css";
 
 export type PropsDeComensalesDeLaCuenta = Readonly<{
   textos: TextosDeLaCapacidad;
@@ -38,29 +39,31 @@ export function ComensalesDeLaCuenta({
   const sillas = ocupacion === null ? sillasDeLaMesa : ocupacion.sillas;
   return (
     <>
-      <Campo
-        dato="comensales-de-la-cuenta"
-        etiqueta={textos.comensales}
-        nombre="comensales"
-        valor={comensales}
-        alCambiar={setComensales}
-        inputMode="numeric"
-        autoComplete="off"
-        deshabilitado={ocupado}
-      />
+      <div className={estilos["comensales"]}>
+        <Campo
+          dato="comensales-de-la-cuenta"
+          etiqueta={textos.comensales}
+          nombre="comensales"
+          valor={comensales}
+          alCambiar={setComensales}
+          inputMode="numeric"
+          autoComplete="off"
+          deshabilitado={ocupado}
+        />
+        <Boton
+          variante="secundaria"
+          enviando={ocupado}
+          deshabilitado={!esCantidadDePersonas(comensales) || comensales === vigente}
+          alTocar={() => {
+            alGuardar(comensales, ocupacion === null ? null : ocupacion.version);
+          }}
+        >
+          {textos.guardar}
+        </Boton>
+      </div>
       {pasaDeLasSillas(comensales, sillas) ? (
         <Aviso tono="aviso">{textos.hayMasComensalesQueSillas}</Aviso>
       ) : null}
-      <Boton
-        variante="secundaria"
-        enviando={ocupado}
-        deshabilitado={!esCantidadDePersonas(comensales) || comensales === vigente}
-        alTocar={() => {
-          alGuardar(comensales, ocupacion === null ? null : ocupacion.version);
-        }}
-      >
-        {textos.guardar}
-      </Boton>
     </>
   );
 }

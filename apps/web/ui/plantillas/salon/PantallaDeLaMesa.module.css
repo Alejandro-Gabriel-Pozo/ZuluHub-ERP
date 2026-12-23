@@ -12,6 +12,18 @@
   gap: var(--espacio-3);
 }
 
+/* Comensales y «Guardar» en un renglón: el campo toma el ancho que sobra y el botón se alinea con su recuadro. */
+.comensales {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--espacio-3);
+}
+
+.comensales > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
 .subtitulo {
   margin: 0;
   font-weight: var(--tipo-peso-fuerte);
