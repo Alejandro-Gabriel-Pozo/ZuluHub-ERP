@@ -83,7 +83,7 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
     await pagina.waitForLoadState("networkidle");
     await abrirAreaDelMenu(pagina, "Catálogo");
     await menu().locator('a[href="/catalogo/recetas"]').dispatchEvent("click");
-    await pagina.waitForURL(/\/catalogo\/recetas$/);
+    await pagina.waitForURL(`${mundo.url}/catalogo/recetas`);
     await pagina.waitForLoadState("networkidle");
     await pagina.getByRole("link", { name: nombre }).click();
     await pagina.waitForURL(new RegExp(`/catalogo/recetas/${id}$`));
