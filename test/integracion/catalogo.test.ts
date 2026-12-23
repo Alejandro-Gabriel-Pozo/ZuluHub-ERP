@@ -311,6 +311,7 @@ const TABLAS_DE_NEGOCIO = [
   "presupuesto_seccion", // 0218
   "archivo_de_presupuesto", // 0223
   "plantilla_de_presupuesto", // 0223
+  "emision_de_presupuesto", // 0224
   "figura_de_salon", // 0171
   "figura_celda", // 0171
   "version_de_conjunto", // 0181
@@ -711,6 +712,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "presupuesto_seccion:SELECT", // 0218
           "archivo_de_presupuesto:SELECT", // 0223
           "plantilla_de_presupuesto:SELECT", // 0223
+          "emision_de_presupuesto:SELECT", // 0224
           "figura_de_salon:SELECT", // 0171
           "figura_celda:SELECT", // 0171
           "version_de_conjunto:SELECT", // 0181
@@ -2283,6 +2285,25 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_app")).toEqual(
         [
           ...auditoriaDeEmpresa,
+          // 0224: el PDF firmado
+          "emision_de_presupuesto.id",
+          "emision_de_presupuesto.empresa_id",
+          "emision_de_presupuesto.sucursal_id",
+          "emision_de_presupuesto.presupuesto_id",
+          "emision_de_presupuesto.revision",
+          "emision_de_presupuesto.plantilla_id",
+          "emision_de_presupuesto.razon_social",
+          "emision_de_presupuesto.cuit",
+          "emision_de_presupuesto.domicilio",
+          "emision_de_presupuesto.telefono",
+          "emision_de_presupuesto.correo",
+          "emision_de_presupuesto.web",
+          "emision_de_presupuesto.logo_url",
+          "emision_de_presupuesto.tamano_en_bytes",
+          "emision_de_presupuesto.huella_sha256",
+          "emision_de_presupuesto.clave_del_objeto",
+          "emision_de_presupuesto.firmada_por",
+          "emision_de_presupuesto.firmada_en",
           // 0223: la plantilla del documento y la imagen de la firma
           "archivo_de_presupuesto.id",
           "archivo_de_presupuesto.empresa_id",

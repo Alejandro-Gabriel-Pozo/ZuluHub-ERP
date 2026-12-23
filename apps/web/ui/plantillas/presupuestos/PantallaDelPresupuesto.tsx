@@ -55,6 +55,7 @@ export function PantallaDelPresupuesto({
 }: Readonly<{
   ficha: FichaEnPantalla;
   acciones: Readonly<{
+    firmar: AccionConMotivo;
     anular: AccionConMotivo;
     aceptar: AccionConMotivo;
     rechazar: AccionConMotivo;

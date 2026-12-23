@@ -887,6 +887,13 @@
       "decision": "DEC-RES-046"
     }
   },
+  "reservas.reserva.cancelar_habitacion": {
+    "porDefecto": "Cancelar habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-083"
+    }
+  },
   "reservas.reserva.cancelada": {
     "porDefecto": "Cancelada",
     "usos": ["DE_FICHA"],

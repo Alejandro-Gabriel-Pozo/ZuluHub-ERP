@@ -114,3 +114,16 @@
 .con-filtro[data-ver-levantados="no"] [data-estado="LEVANTADO"] {
   display: none;
 }
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla th,
+.tabla td {
+  padding: var(--espacio-2);
+  border-bottom: var(--borde-grosor) solid var(--color-borde);
+  text-align: start;
+  overflow-wrap: anywhere;
+}

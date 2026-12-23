@@ -78,6 +78,7 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "verEstadia"
     | "verReserva"
     | "precioDeLaEstadia"
+    | "cortesiasPorUsuarioYDia"
   >;
   respuesta: DependenciasDeRespuesta;
 }>;
@@ -142,7 +143,10 @@ export type HabitacionesParaLaPantalla = Readonly<{
 }>;
 
 /** Una lectura rechazada: deja el motivo interno en el registro y sale traducida (el mismo camino que las acciones). */
-export const conError = (error: unknown, d: DependenciasDeReservasWeb): Respuesta<never> =>
+export const conError = (
+  error: unknown,
+  d: Pick<DependenciasDeReservasWeb, "respuesta">,
+): Respuesta<never> =>
   aRespuesta(
     errDelRechazo(d.respuesta, "reservas", error, traducirErrorDeReservas),
     d.respuesta,

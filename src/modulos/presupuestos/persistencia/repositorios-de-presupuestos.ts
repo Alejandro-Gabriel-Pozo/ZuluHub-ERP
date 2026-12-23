@@ -1,6 +1,10 @@
 import type { Kysely } from "kysely";
 import type { PresupuestosDb } from "./esquema";
 import {
+  crearRepositorioDeEmisiones,
+  type RepositorioDeEmisiones,
+} from "./repositorio-de-emisiones";
+import {
   crearRepositorioDePresupuestos,
   type RepositorioDePresupuestos,
 } from "./repositorio-de-presupuestos";
@@ -12,6 +16,7 @@ import {
 export type RepositoriosDePresupuestos = Readonly<{
   presupuestos: RepositorioDePresupuestos;
   plantillasDePresupuesto: RepositorioDePlantillas;
+  emisionesDePresupuesto: RepositorioDeEmisiones;
 }>;
 
 /** Los repositorios del módulo sobre la conexión de UNA transacción. */
@@ -22,5 +27,6 @@ export function crearRepositoriosDePresupuestos(db: {
   return {
     presupuestos: crearRepositorioDePresupuestos(conTablas),
     plantillasDePresupuesto: crearRepositorioDePlantillas(conTablas),
+    emisionesDePresupuesto: crearRepositorioDeEmisiones(conTablas),
   };
 }
