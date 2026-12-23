@@ -140,4 +140,49 @@ describe.skipIf(base === null)("recorrido de presupuestos", () => {
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  /** Sin almacén de archivos en esta app: la imagen de la firma y la primera versión se siembran en la base (todo inventado); la carga de imágenes la cubren las pruebas de integración. */
+  it("desde la lista abre la plantilla y la cambia con DOBLE toque en «Guardar»: queda UNA versión nueva", async () => {
+    await mundo.mundo.dueno.query(
+      `with quien as (select persona_id from membresia where empresa_id = $1 limit 1),
+            firma as (
+              insert into archivo_de_presupuesto (id, empresa_id, clase, tipo_de_contenido, tamano_en_bytes, huella_sha256, clave_del_objeto, cargado_por)
+              select n.id, $1, 'FIRMA', 'image/png', 10, repeat('a', 64), 'archivos/' || $1::text || '/' || n.id::text, persona_id
+                from quien, (select gen_random_uuid() as id) n
+              returning id, cargado_por)
+       insert into plantilla_de_presupuesto (id, empresa_id, version, razon_social, cuit, firmante, cargo, firma_id, huella, creada_por)
+       select gen_random_uuid(), $1, 1, 'Hostería de Prueba', '30123456781', 'Persona de Prueba', 'Gerencia', id, repeat('b', 64), cargado_por from firma`,
+      [mundo.empresa],
+    );
+    await pagina.goto(`${mundo.url}/presupuestos`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("link", { name: "Plantilla del documento" }).click();
+    await pagina.waitForURL("**/presupuestos/plantilla");
+    await pagina.waitForLoadState("networkidle");
+    expect(pagina.url()).toBe(`${mundo.url}/presupuestos/plantilla`);
+    await pagina.getByLabel("Cargo", { exact: true }).fill("Administración");
+    await pagina.getByLabel("CBU", { exact: true }).fill("0000123200000000456780");
+    await pagina.getByLabel("Mail", { exact: true }).fill("cuentas@ejemplo.test");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const recarga = pagina.waitForEvent("load");
+    await pagina.getByRole("button", { name: "Guardar" }).dblclick();
+    await recarga;
+    await pagina.waitForLoadState("networkidle");
+    expect(
+      await filas(
+        "select version, cargo, cbu, correo from plantilla_de_presupuesto where empresa_id = $1 order by version",
+        [mundo.empresa],
+      ),
+    ).toEqual([
+      { version: 1, cargo: "Gerencia", cbu: null, correo: null },
+      {
+        version: 2,
+        cargo: "Administración",
+        cbu: "0000123200000000456780",
+        correo: "cuentas@ejemplo.test",
+      },
+    ]);
+    expect(await pagina.getByLabel("Cargo", { exact: true }).inputValue()).toBe("Administración");
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

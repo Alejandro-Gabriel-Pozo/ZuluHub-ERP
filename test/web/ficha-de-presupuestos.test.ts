@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { FILAS_DEL_MENU } from "../../apps/web/ui/navegacion/menu";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import {
+  FICHA_DE_LA_PLANTILLA_DE_PRESUPUESTO,
   FICHA_DE_PRESUPUESTO,
   FICHA_DE_PRESUPUESTOS,
 } from "../../src/capacidades/pantallas/ficha-de-presupuestos";
@@ -16,6 +17,7 @@ import { TEXTOS_DE_PRESUPUESTOS } from "../../src/capacidades/vocabulario/catalo
 const FICHAS = [
   ["lista", FICHA_DE_PRESUPUESTOS],
   ["presupuesto", FICHA_DE_PRESUPUESTO],
+  ["plantilla", FICHA_DE_LA_PLANTILLA_DE_PRESUPUESTO],
 ] as const;
 
 describe.each(FICHAS)("ficha de Presupuestos «%s»", (_nombre, ficha) => {

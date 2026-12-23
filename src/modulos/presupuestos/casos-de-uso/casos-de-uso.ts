@@ -3,6 +3,7 @@ import type { DependenciasDePresupuestos } from "./contrato";
 import type { DECLARACIONES } from "./declaraciones";
 import { armarEditarPresupuesto } from "./editar";
 import { armarAnularPresupuesto, armarRegistrarRespuesta } from "./estados";
+import { armarCargarImagenDePlantilla, armarGuardarPlantilla } from "./plantilla";
 
 export function crearCasosDeUsoDePresupuestos(dependencias: DependenciasDePresupuestos) {
   const casos = {
@@ -11,6 +12,8 @@ export function crearCasosDeUsoDePresupuestos(dependencias: DependenciasDePresup
     editarPresupuesto: armarEditarPresupuesto(dependencias),
     anularPresupuesto: armarAnularPresupuesto(dependencias),
     registrarRespuesta: armarRegistrarRespuesta(dependencias),
+    cargarImagenDePlantilla: armarCargarImagenDePlantilla(dependencias),
+    guardarPlantillaDePresupuesto: armarGuardarPlantilla(dependencias),
   };
   return casos satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }

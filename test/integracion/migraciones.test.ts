@@ -215,6 +215,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0220_aceptar_presupuesto_vencido.sql",
         "0221_devolucion_cubierta_por_nota.sql",
         "0222_tope_de_vinculos_por_total_del_comprobante.sql",
+        "0223_plantilla_de_presupuesto.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -411,6 +412,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0220_aceptar_presupuesto_vencido.sql",
           "0221_devolucion_cubierta_por_nota.sql",
           "0222_tope_de_vinculos_por_total_del_comprobante.sql",
+          "0223_plantilla_de_presupuesto.sql",
         ],
       });
     } finally {
@@ -714,6 +716,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0220_aceptar_presupuesto_vencido.sql",
         "0221_devolucion_cubierta_por_nota.sql",
         "0222_tope_de_vinculos_por_total_del_comprobante.sql",
+        "0223_plantilla_de_presupuesto.sql",
       ]);
     } finally {
       await aparte.destruir();

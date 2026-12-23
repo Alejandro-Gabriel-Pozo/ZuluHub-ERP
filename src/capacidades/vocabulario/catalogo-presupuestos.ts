@@ -11,6 +11,12 @@ const t = (porDefecto: string) => ({
   fuente: FUENTE,
 });
 
+/** La pantalla de la plantilla (P4a): textos de la maqueta y cuatro nuevos, aceptados por delegación (DEC-VEN-126). */
+const dePlantilla = (porDefecto: string) => ({
+  ...t(porDefecto),
+  fuente: { decision: "DEC-VEN-126" } as const,
+});
+
 export const TEXTOS_DE_PRESUPUESTOS = {
   "presupuestos.menu.titulo": t("Presupuestos"),
   "presupuestos.lista.nuevo": t("Nuevo presupuesto"),
@@ -51,4 +57,21 @@ export const TEXTOS_DE_PRESUPUESTOS = {
   "presupuestos.estado.vencido": t("Vencido"),
   "presupuestos.lista.sin_resultados": t("Sin resultados"),
   "presupuestos.lista.siguientes": t("Ver más"),
+  "presupuestos.plantilla.titulo": dePlantilla("Plantilla del documento"),
+  "presupuestos.plantilla.imagen_cabecera": dePlantilla("Imagen de cabecera"),
+  "presupuestos.plantilla.razon_social": dePlantilla("Razón social"),
+  "presupuestos.plantilla.cuit": dePlantilla("CUIT"),
+  "presupuestos.plantilla.datos_bancarios": dePlantilla("DATOS BANCARIOS"),
+  "presupuestos.plantilla.banco": dePlantilla("Banco"),
+  "presupuestos.plantilla.tipo_de_cuenta": dePlantilla("Tipo de cuenta"),
+  "presupuestos.plantilla.cbu": dePlantilla("CBU"),
+  "presupuestos.plantilla.alias": dePlantilla("Alias"),
+  "presupuestos.plantilla.pie": dePlantilla("Pie"),
+  "presupuestos.plantilla.telefono": dePlantilla("Teléfono"),
+  "presupuestos.plantilla.mail": dePlantilla("Mail"),
+  "presupuestos.plantilla.web": dePlantilla("Web"),
+  "presupuestos.plantilla.direccion": dePlantilla("Dirección"),
+  "presupuestos.plantilla.responsable": dePlantilla("Firmante"),
+  "presupuestos.plantilla.cargo": dePlantilla("Cargo"),
+  "presupuestos.plantilla.imagen_rubrica": dePlantilla("Imagen de la firma"),
 } as const;

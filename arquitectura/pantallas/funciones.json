@@ -1947,6 +1947,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/[id]"
     },
+    "presupuestos.cargarImagenDePlantilla": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/plantilla"
+    },
     "presupuestos.crearPresupuesto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/nuevo"
@@ -1954,6 +1958,10 @@
     "presupuestos.editarPresupuesto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/[id]/editar"
+    },
+    "presupuestos.guardarPlantillaDePresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/plantilla"
     },
     "presupuestos.listarPresupuestos": {
       "estado": "CON_PANTALLA",
@@ -1966,6 +1974,10 @@
     "presupuestos.registrarRespuesta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/[id]"
+    },
+    "presupuestos.verPlantillaDePresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/plantilla"
     },
     "presupuestos.verPresupuesto": {
       "estado": "CON_PANTALLA",

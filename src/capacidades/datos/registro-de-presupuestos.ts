@@ -9,6 +9,8 @@ const RENGLONES = "apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx";
 const LISTA = "apps/web/ui/plantillas/presupuestos/FiltroDeEstado.cliente.tsx";
 const ACCIONES = "apps/web/ui/plantillas/presupuestos/AccionesDelPresupuesto.cliente.tsx";
 const TEXTOS = "src/primitivas/texto/textos-de-presupuesto.ts";
+const PLANTILLA = "apps/web/ui/plantillas/presupuestos/FormularioDeLaPlantilla.cliente.tsx";
+const CONFIGURAR = ["presupuestos.configurar_documento"] as const;
 const FECHA_CIVIL = "src/primitivas/tiempo/fecha-civil.ts";
 const REQUIERE = { modulo: "presupuestos", estadoDeEmpresa: ["ACTIVE"] } as const;
 const PREPARAR = ["presupuestos.preparar"] as const;
@@ -31,6 +33,14 @@ const deFecha = (para: string, consumidor: string = FORMULARIO): DefinicionDeDat
   propositos: [DE(para)],
   consumidores: [consumidor],
   ponerPor: PREPARAR,
+  requiere: REQUIERE,
+});
+
+const deLaPlantilla = (ficha: string, para: string): DefinicionDeDato => ({
+  ficha,
+  propositos: [DE(para)],
+  consumidores: [PLANTILLA],
+  ponerPor: CONFIGURAR,
   requiere: REQUIERE,
 });
 
@@ -65,4 +75,30 @@ export const DATOS_DE_PRESUPUESTOS = {
     ponerPor: ["presupuestos.ver"],
     requiere: REQUIERE,
   },
+  "texto-de-la-plantilla": deLaPlantilla(
+    TEXTOS,
+    "Banco, tipo de cuenta, dirección, firmante y cargo que se imprimen.",
+  ),
+  "razon-social-de-la-plantilla": deLaPlantilla(
+    "src/primitivas/texto/nombre-o-razon-social.ts",
+    "A nombre de quién sale el documento.",
+  ),
+  "cuit-de-la-plantilla": deLaPlantilla(
+    "src/primitivas/identificacion-fiscal/cuit.ts",
+    "El CUIT que se imprime.",
+  ),
+  "cuenta-de-la-plantilla": deLaPlantilla(
+    "src/primitivas/banco/cbu.ts",
+    "El CBU y el alias para transferir.",
+  ),
+  "telefono-de-la-plantilla": deLaPlantilla(
+    "src/primitivas/contacto/telefono.ts",
+    "El teléfono del pie.",
+  ),
+  "correo-de-la-plantilla": deLaPlantilla("src/primitivas/contacto/email.ts", "El correo del pie."),
+  "web-de-la-plantilla": deLaPlantilla("src/primitivas/contacto/web.ts", "La web del pie."),
+  "imagen-de-la-plantilla": deLaPlantilla(
+    "src/modulos/presupuestos/dominio/imagen-de-plantilla.ts",
+    "La imagen de la cabecera y la de la firma.",
+  ),
 } as const satisfies Record<string, DefinicionDeDato>;
