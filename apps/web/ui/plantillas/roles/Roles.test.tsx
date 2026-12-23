@@ -372,3 +372,25 @@ describe("HistorialDelRol", () => {
     ).toThrow(/no tiene nombre/);
   });
 });
+
+describe("los permisos del rol en columnas", () => {
+  it.each([
+    [390, 1],
+    [1280, 2],
+  ])("a %i px los módulos van en %i columna(s)", async (ancho, columnas) => {
+    await page.viewport(ancho, 900);
+    await render(
+      <FormularioDeFichaDeRol
+        ficha={armarLaFichaDeRol(rol(1, "Cajero"), modulos, {}, { editar: true })}
+        accion={accionQueAnota().accion}
+        rutaDeLaLista="/cuenta/roles"
+      />,
+    );
+    const lados = [...document.querySelectorAll("fieldset fieldset")].map((f) =>
+      Math.round(f.getBoundingClientRect().left),
+    );
+    expect(lados.length).toBe(modulos.length);
+    expect(new Set(lados).size).toBe(columnas);
+    await page.viewport(390, 844);
+  });
+});
