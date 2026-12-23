@@ -108,6 +108,11 @@
     "apps/web/app/s/app/(operacion)/salon/plano/page.tsx",
     "apps/web/ui/plantillas/salon/*"
   ],
+  "test/web/ficha-de-empresa-y-contacto.test.ts": [
+    "apps/web/app/**",
+    "apps/web/pantallas/*",
+    "apps/web/ui/plantillas/sesion/*"
+  ],
   "test/web/ficha-de-gastos.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/gastos/**",
     "apps/web/app/s/app/acciones-de-gastos.ts",

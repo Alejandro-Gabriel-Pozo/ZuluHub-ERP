@@ -5,7 +5,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  * el inicio y la elección de sucursal, no hay acción de permiso: el acceso se describe por el paso. La comprueba `ficha-de-acceso.test.ts`. La fuente de cada texto es la del catálogo.
  * Previene: una pantalla de acceso sin declarar quién la ve ni de dónde salen sus textos.
  */
-type FichaDeAcceso = Omit<FichaDePantalla, "acceso" | "botones"> &
+export type FichaDeAcceso = Omit<FichaDePantalla, "acceso" | "botones"> &
   Readonly<{
     acceso: Readonly<{ paso: string }>;
     botones: readonly Readonly<{
