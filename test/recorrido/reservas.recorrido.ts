@@ -772,6 +772,7 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     const menu = await abrirAreaDelMenu(pagina, "Ventas");
     await menu.getByRole("link", { name: "Cortesías", exact: true }).click();
     await pagina.waitForURL("**/reservas/cortesias");
+    await pagina.goto(`${mundo.url}/reservas/cortesias`);
     await pagina.waitForLoadState("networkidle");
     const principal = pagina.getByRole("main");
     await principal.getByText("Sin resultados", { exact: true }).waitFor();

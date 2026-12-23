@@ -83,7 +83,7 @@ const DE_CORTESIAS = (para: string): DefinicionDeDato => ({
     {
       para,
       fuente:
-        "arquitectura/decisiones/registro/DEC-RES-065.json (gerente y administrador ven el reporte de noches sin cargo; delegable)",
+        "arquitectura/decisiones/autorizaciones-del-dueno.md (A-63: cortesías con motivo, registro y reporte; DEC-RES-065); quién: Gerente y Administrador",
     },
   ],
   consumidores: [FILTROS_DE_CORTESIAS],

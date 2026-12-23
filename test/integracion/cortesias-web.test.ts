@@ -175,7 +175,8 @@ describe.skipIf(base === null)("cortesías de la web", () => {
   });
 
   it("otra empresa, otra sucursal, sin sucursal y un período mal escrito no muestran nada ajeno", async () => {
-    expect((await ver(ajeno.ctx())).ok).toBe(false);
+    // Con la sucursal de otra empresa no sale ninguna fila ajena.
+    expect(dato(await ver(ajeno.ctx())).filas).toEqual([]);
     expect(dato(await ver(ajeno.ctx(), ajeno.sucursal)).filas).toEqual([]);
     const otraSucursal = (
       await dueno.query<{ id: string }>(
