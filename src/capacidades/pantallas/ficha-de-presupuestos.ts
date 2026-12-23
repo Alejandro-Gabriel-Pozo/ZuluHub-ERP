@@ -12,8 +12,9 @@ const ACEPTADA: FuenteDeTexto = {
 };
 const DE_VENCIDO: FuenteDeTexto = {
   decidio:
-    "por delegación del dueño, 22/12/2026: confirmación al aceptar un presupuesto vencido (DEC-VEN-125)",
-  donde: "arquitectura/decisiones/registro/DEC-VEN-125.json",
+    "por delegación del dueño (filas 173 y 174 de decisiones-del-dueno-2026-11.md), 22/12/2026: confirmación al aceptar un presupuesto vencido (DEC-VEN-125)",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (filas 173 y 174) y arquitectura/decisiones/registro/DEC-VEN-125.json del repositorio de código",
 };
 const DE_LA_LISTA = "lista de presupuestos";
 const DEL_PRESUPUESTO = "formulario y detalle del presupuesto";
