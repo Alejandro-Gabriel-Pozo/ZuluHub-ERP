@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-131",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una factura cargada a mano «a cuenta» queda como deuda del cliente en su cuenta corriente por el total, y se cobra por la cuenta corriente.",
+  "que_cambia": "Al quedar registrada genera el cargo (misma llave y fecha de corte que la factura emitida por el sistema); al anularla o corregirla se revierte, y con cobranzas aplicadas no se deja. No se le vincula un cobro de caja. Las cargadas antes no se suman solas.",
+  "donde": "Aprobación del orquestador a la pre-nota del PR 0238, 23/12/2026; antecedente del dueño: «Se cargan a mano», «POR AHORA»"
+}

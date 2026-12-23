@@ -2,20 +2,48 @@
   min-width: 0;
 }
 
-/* Escritorio (`form.` para ganarle al estilo base del patrón, que se carga aparte): los tres campos y el botón en una fila. */
+/* Celular: dos columnas, con «Buscar» y el botón a todo el ancho (`form.` para ganarle al estilo base del patrón, que se carga aparte). */
+form.formulario {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+}
+
+form.formulario > .buscar,
+form.formulario > :last-child {
+  grid-column: 1 / -1;
+}
+
+form.formulario > :last-child > * {
+  flex: 1 1 auto;
+}
+
+/* El buscador de «Agregar producto»: el botón al lado del campo (se distingue por su renglón `.acciones`, que la lista no tiene con ese nombre). */
+form.formulario:has(> .acciones) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--espacio-2);
+}
+
+form.formulario:has(> .acciones) > .buscar,
+form.formulario:has(> .acciones) > .acciones {
+  grid-column: auto;
+}
+
+/* Escritorio: los tres campos y el botón en una fila. */
 @media (min-width: 64rem) {
-  form.formulario {
+  form.formulario:not(:has(> .acciones)) {
+    display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: flex-end;
   }
 
-  form.formulario > * {
+  form.formulario:not(:has(> .acciones)) > * {
     flex: 0 1 14rem;
     min-width: 10rem;
   }
 
-  form.formulario > :last-child {
+  form.formulario:not(:has(> .acciones)) > :last-child {
     flex: 0 0 auto;
   }
 }

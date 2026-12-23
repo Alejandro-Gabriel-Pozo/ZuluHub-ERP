@@ -2,9 +2,11 @@
 
 import type { ResultadoDeAccion } from "../../../servidor/acciones";
 import {
+  bajarElFeriado,
   bajarLaTemporada,
   cambiarElEstadoDeTarifa,
   darDeAltaElConcepto,
+  darDeAltaElFeriado,
   darDeAltaLaTarifa,
   darDeAltaLaTemporada,
   guardarLaTarifa,
@@ -105,4 +107,21 @@ export async function guardarPreciosAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return guardarLosPrecios(claveDeCreacion, tarifaId, versionEsperada, temporadaId, cambios);
+}
+
+export async function agregarFeriadoAccion(
+  claveDeCreacion: string,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return darDeAltaElFeriado(claveDeCreacion, datos);
+}
+
+export async function darDeBajaFeriadoAccion(
+  feriadoId: string,
+  previo: ResultadoDeAccion,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return bajarElFeriado(feriadoId);
 }
