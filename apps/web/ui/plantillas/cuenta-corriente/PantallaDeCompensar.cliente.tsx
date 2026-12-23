@@ -12,15 +12,18 @@ import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearFecha, formatearImporte } from "../../patrones/formato-fiscal";
 import { useEnvioDelPedido } from "../cobrar/useEnvioDelPedido.cliente";
 import estilos from "./CuentaCorriente.module.css";
+import { ROL } from "./roles-de-tabla";
 import {
   estadoDeLaCompensacion,
   nombreDelRenglon,
   pedidoDeAnularCompensacion,
   pedidoDeCompensar,
+  resultadoDeUnLado,
   type CargoDeLaHoja,
   type HojaDeCompensar,
   type ImportesEscritos,
 } from "./modelo-de-compensar";
+import { ResultadoDeCompensar } from "./ResultadoDeCompensar";
 import { valorDelTicket } from "./textos-de-cobrar-a-cuenta";
 import type { TextosDeCompensar } from "./textos-de-compensar";
 
@@ -79,6 +82,9 @@ export function PantallaDeCompensar({
 
   return (
     <div className={estilos["cuerpo"]}>
+      <p>
+        {textos.cliente}: {hoja.parte.nombre ?? "—"}
+      </p>
       <LadoDeLaCompensacion
         titulo={textos.nosDebe}
         cargos={hoja.aCobrar}
@@ -106,6 +112,7 @@ export function PantallaDeCompensar({
         autoComplete="off"
         deshabilitado={congelado}
       />
+      <ResultadoDeCompensar hoja={hoja} aCobrar={aCobrar} aPagar={aPagar} textos={textos} />
       {estado.desiguales ? <p role="status">{textos.ladosDesiguales}</p> : null}
       {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
       {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
@@ -129,33 +136,35 @@ export function PantallaDeCompensar({
       {vigentes.length === 0 ? null : (
         <section>
           <h2>{textos.hechas}</h2>
-          <table className={estilos["tabla"]}>
-            <thead>
-              <tr>
-                <th scope="col">{textos.movimiento}</th>
-                <th scope="col" className={estilos["numerica"]}>
-                  {textos.importe}
-                </th>
-                <th scope="col">
-                  <span className={estilos["suave"]}>{textos.anular}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {vigentes.map((c) => (
-                <FilaDeCompensacion
-                  key={c.compensacionId}
-                  hoja={hoja}
-                  compensacion={c}
-                  textos={textos}
-                  conexion={conexion}
-                  puede={puedeCompensar}
-                  anular={anular}
-                  esperaEntreVerificacionesMs={esperaEntreVerificacionesMs}
-                />
-              ))}
-            </tbody>
-          </table>
+          <div className={estilos["contenedorDeTabla"]}>
+            <table className={estilos["tabla"]}>
+              <thead>
+                <tr>
+                  <th scope="col">{textos.movimiento}</th>
+                  <th scope="col" className={estilos["numerica"]}>
+                    {textos.importe}
+                  </th>
+                  <th scope="col" className={estilos["columnaDelMotivo"]}>
+                    <span className={estilos["suave"]}>{textos.anular}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {vigentes.map((c) => (
+                  <FilaDeCompensacion
+                    key={c.compensacionId}
+                    hoja={hoja}
+                    compensacion={c}
+                    textos={textos}
+                    conexion={conexion}
+                    puede={puedeCompensar}
+                    anular={anular}
+                    esperaEntreVerificacionesMs={esperaEntreVerificacionesMs}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
     </div>
@@ -179,47 +188,73 @@ function LadoDeLaCompensacion({
   textos: TextosDeCompensar;
   deshabilitado: boolean;
 }>) {
+  // En el celular cada movimiento es un bloque (CSS). Los roles van escritos porque al cambiar el `display` el navegador deja de anunciar la tabla.
+  // Los rótulos visibles del celular salen del catálogo y se ocultan al lector, que ya tiene el encabezado de la columna y el nombre completo del campo.
+  const rotulo = (texto: string) => (
+    <span className={estilos["soloEnCelular"]} aria-hidden="true">
+      {texto}
+    </span>
+  );
   return (
     <section>
       <h2>{titulo}</h2>
-      <table className={estilos["tabla"]}>
-        <thead>
-          <tr>
-            <th scope="col">{textos.movimiento}</th>
-            <th scope="col" className={estilos["numerica"]}>
-              {textos.pendiente}
-            </th>
-            <th scope="col">{textos.importe}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {cargos.map((c) => {
-            const nombre = nombreDelRenglon(c, { ...textos, valorDelTicket });
-            return (
-              <tr key={c.cargoId}>
-                <td>{nombre}</td>
-                <td className={estilos["numerica"]}>{formatearImporte(c.pendiente.monto)}</td>
-                <td>
-                  <CampoImporte
-                    dato="importe-a-compensar-de-factura"
-                    etiqueta={`${textos.importe} · ${nombre}`}
-                    valor={escritos[c.cargoId] ?? ""}
-                    alCambiar={(monto) => alCambiar(c.cargoId, monto)}
-                    deshabilitado={deshabilitado}
-                  />
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-        <tfoot>
-          <tr>
-            <td />
-            <td />
-            <td className={estilos["numerica"]}>{formatearImporte(suma)}</td>
-          </tr>
-        </tfoot>
-      </table>
+      <div className={estilos["contenedorDeBloques"]}>
+        <table {...ROL.tabla} className={`${estilos["tabla"]} ${estilos["bloques"]}`}>
+          <thead {...ROL.grupo}>
+            <tr {...ROL.fila}>
+              <th {...ROL.columna} scope="col">
+                {textos.movimiento}
+              </th>
+              <th {...ROL.columna} scope="col" className={estilos["numerica"]}>
+                {textos.pendiente}
+              </th>
+              <th {...ROL.columna} scope="col">
+                {textos.importe}
+              </th>
+            </tr>
+          </thead>
+          <tbody {...ROL.grupo}>
+            {cargos.map((c) => {
+              const nombre = nombreDelRenglon(c, { ...textos, valorDelTicket });
+              return (
+                <tr {...ROL.fila} key={c.cargoId}>
+                  <td {...ROL.celda}>{nombre}</td>
+                  <td {...ROL.celda} className={estilos["numerica"]}>
+                    {rotulo(textos.pendiente)}
+                    {formatearImporte(c.pendiente.monto)}
+                  </td>
+                  <td {...ROL.celda}>
+                    {rotulo(textos.importe)}
+                    <CampoImporte
+                      dato="importe-a-compensar-de-factura"
+                      etiqueta={`${textos.importe} · ${nombre}`}
+                      rotuloSoloParaLector="sin-renglon"
+                      valor={escritos[c.cargoId] ?? ""}
+                      alCambiar={(monto) => alCambiar(c.cargoId, monto)}
+                      deshabilitado={deshabilitado}
+                    />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+          <tfoot {...ROL.grupo}>
+            <tr {...ROL.fila}>
+              <th {...ROL.encabezadoDeFila} scope="row">
+                {textos.total}
+              </th>
+              <td {...ROL.celda} className={estilos["numerica"]}>
+                {rotulo(textos.pendiente)}
+                {formatearImporte(resultadoDeUnLado(cargos, escritos).actual)}
+              </td>
+              <td {...ROL.celda} className={estilos["numerica"]}>
+                {rotulo(textos.importe)}
+                {formatearImporte(suma)}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
     </section>
   );
 }

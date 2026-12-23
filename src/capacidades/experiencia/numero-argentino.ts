@@ -22,6 +22,8 @@ export type ReglaDeNumero = Readonly<{
   enterosMaximos: number;
   /** Si el canónico se completa con ceros hasta `decimales` (`5` → `5.00`), como el dinero. */
   completarDecimales?: boolean;
+  /** Admite un «-» al principio (un descuento). Apagado por defecto: solo lo prende el dato que puede ser negativo, y el servidor vuelve a validar el signo y el rango. */
+  conSigno?: boolean;
 }>;
 
 export type NumeroEscrito = Readonly<{
@@ -83,6 +85,25 @@ export function escribirNumero(
   cursorCrudo: number,
   regla: ReglaDeNumero,
 ): NumeroEscrito {
+  // Con signo, un «-» escrito en cualquier lugar queda UNO solo adelante: así agregar un dígito delante del signo no lo borra sin que se note.
+  if (regla.conSigno !== true || !crudo.includes("-")) {
+    return escribirSinSigno(crudo, cursorCrudo, regla);
+  }
+  const delante = crudo.slice(0, cursorCrudo);
+  const sin = escribirSinSigno(
+    crudo.replaceAll("-", ""),
+    delante.replaceAll("-", "").length,
+    regla,
+  );
+  const cursor = delante.includes("-") || sin.cursor > 0 ? sin.cursor + 1 : 0;
+  return {
+    texto: `-${sin.texto}`,
+    canonico: sin.canonico === "" ? "" : `-${sin.canonico}`,
+    cursor,
+  };
+}
+
+function escribirSinSigno(crudo: string, cursorCrudo: number, regla: ReglaDeNumero): NumeroEscrito {
   const todo = limpiar(crudo, regla);
   if (todo.entera === "" && !todo.hayComa) return VACIO;
   const armado = armar(todo.entera, todo.hayComa ? todo.decimal : null, regla);
@@ -120,7 +141,10 @@ const ENTERA_PEGADA = /^(?:0|[1-9]\d*|[1-9]\d{0,2}(?:\.\d{3})+)$/;
  * adentro, también. Los espacios de los extremos se ignoran (SUPUESTO, DEC-0061: lo copiado suele traerlos).
  */
 export function interpretarNumeroPegado(crudo: string, regla: ReglaDeNumero): NumeroPegado {
-  const texto = crudo.trim();
+  const pegado = crudo.trim();
+  // Lo pegado no se adivina: el signo, si la regla lo admite, es UNO y va adelante.
+  const negativo = regla.conSigno === true && pegado.startsWith("-");
+  const texto = negativo ? pegado.slice(1) : pegado;
   if (!/^[\d.,]+$/.test(texto)) return { ok: false, motivo: "FORMA_INVALIDA" };
   const partes = texto.split(",");
   if (partes.length > 2) return { ok: false, motivo: "FORMA_INVALIDA" };
@@ -136,11 +160,22 @@ export function interpretarNumeroPegado(crudo: string, regla: ReglaDeNumero): Nu
     if (decimal === "") return { ok: false, motivo: "FORMA_INVALIDA" };
     if (decimal.length > regla.decimales) return { ok: false, motivo: "DECIMALES_DE_MAS" };
   }
-  return { ok: true, ...armar(digitos, decimal ?? null, regla) };
+  const armado = armar(digitos, decimal ?? null, regla);
+  if (!negativo) return { ok: true, ...armado };
+  return {
+    ok: true,
+    texto: `-${armado.texto}`,
+    canonico: `-${armado.canonico}`,
+    cursor: armado.cursor + 1,
+  };
 }
 
 /** El canónico (`1234.5`) con miles y coma (`1.234,5`), o `""` si no es un número que la regla admita. */
 export function mostrarNumero(canonico: string, regla: ReglaDeNumero): string {
+  if (regla.conSigno === true && canonico.startsWith("-")) {
+    const sin = mostrarNumero(canonico.slice(1), regla);
+    return sin === "" || sin.startsWith("-") ? "" : `-${sin}`;
+  }
   const partes = /^(0|[1-9]\d*)(?:\.(\d+))?$/.exec(canonico);
   if (partes === null) return "";
   const [, entera, decimal] = partes as unknown as [string, string, string | undefined];

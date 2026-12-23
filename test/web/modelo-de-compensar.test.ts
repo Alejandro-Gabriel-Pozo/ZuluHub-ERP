@@ -7,6 +7,7 @@ import {
   pedidoDeAnularCompensacion,
   pedidoDeCompensar,
   renglonesElegidos,
+  resultadoDeUnLado,
   sumaDeUnLado,
   type CargoDeLaHoja,
   type HojaDeCompensar,
@@ -29,7 +30,7 @@ const cargo = (
   documento,
 });
 const HOJA: HojaDeCompensar = {
-  parte: { id: "parte-1", nombre: "EPEN" },
+  parte: { id: "parte-1", nombre: "Distribuidora Ejemplo" },
   aCobrar: [
     cargo("c1", "1000.10", {
       tipo: "FACTURA_DE_VENTA",
@@ -60,8 +61,12 @@ describe("textos de la pantalla", () => {
 
 describe("nombreDelRenglon", () => {
   it("nombra la factura con su letra, punto de venta de 4 y número de 8", () => {
-    expect(nombreDelRenglon(HOJA.aCobrar[0] as CargoDeLaHoja, textos)).toBe("A 0003-00000430");
-    expect(nombreDelRenglon(HOJA.aPagar[0] as CargoDeLaHoja, textos)).toBe("B 0012-00000009");
+    expect(nombreDelRenglon(HOJA.aCobrar[0] as CargoDeLaHoja, textos)).toBe(
+      "Factura A 0003-00000430 · 12/12/2026",
+    );
+    expect(nombreDelRenglon(HOJA.aPagar[0] as CargoDeLaHoja, textos)).toBe(
+      "Factura B 0012-00000009 · 12/12/2026",
+    );
   });
   it("nombra el ticket con su número, canal y fecha", () => {
     expect(nombreDelRenglon(HOJA.aCobrar[1] as CargoDeLaHoja, textos)).toBe(
@@ -137,15 +142,20 @@ describe("pedidos", () => {
     ]);
   });
   it("pedidoDeCompensar lleva el total exacto, la referencia recortada y los renglones; sin referencia, null", () => {
-    expect(pedidoDeCompensar(HOJA, { c1: "700.20" }, { p1: "700.20" }, "  Acuerdo EPEN  ")).toEqual(
-      {
-        parteId: "parte-1",
-        monto: "700.20",
-        referencia: "Acuerdo EPEN",
-        aCobrar: [{ cargoId: "c1", monto: "700.20" }],
-        aPagar: [{ cargoId: "p1", monto: "700.20" }],
-      },
-    );
+    expect(
+      pedidoDeCompensar(
+        HOJA,
+        { c1: "700.20" },
+        { p1: "700.20" },
+        "  Acuerdo Distribuidora Ejemplo  ",
+      ),
+    ).toEqual({
+      parteId: "parte-1",
+      monto: "700.20",
+      referencia: "Acuerdo Distribuidora Ejemplo",
+      aCobrar: [{ cargoId: "c1", monto: "700.20" }],
+      aPagar: [{ cargoId: "p1", monto: "700.20" }],
+    });
     expect(pedidoDeCompensar(HOJA, { c1: "1.00" }, { p1: "1.00" }, "   ")).toMatchObject({
       referencia: null,
     });
@@ -155,6 +165,32 @@ describe("pedidos", () => {
       parteId: "parte-1",
       compensacionId: "comp-1",
       motivo: "error",
+    });
+  });
+});
+
+describe("resultado de un lado", () => {
+  it("saldo actual de lo listado, lo que se compensa y lo que quedaría, con decimales exactos", () => {
+    expect(resultadoDeUnLado(HOJA.aCobrar, {})).toEqual({
+      actual: "1500.10",
+      aCompensar: "0.00",
+      despues: "1500.10",
+    });
+    expect(resultadoDeUnLado(HOJA.aCobrar, { c1: "0.10", c2: "500.00" })).toEqual({
+      actual: "1500.10",
+      aCompensar: "500.10",
+      despues: "1000.00",
+    });
+  });
+
+  it("un importe de más, cero o mal escrito no suma: el saldo después nunca queda negativo", () => {
+    for (const monto of ["1000.11", "0", "-1", "1,5", "abc"]) {
+      expect(resultadoDeUnLado(HOJA.aCobrar, { c1: monto }).despues).toBe("1500.10");
+    }
+    expect(resultadoDeUnLado([], {})).toEqual({
+      actual: "0.00",
+      aCompensar: "0.00",
+      despues: "0.00",
     });
   });
 });

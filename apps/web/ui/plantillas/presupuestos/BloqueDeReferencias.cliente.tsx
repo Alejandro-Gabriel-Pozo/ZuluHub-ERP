@@ -58,6 +58,11 @@ function Envio({
               nombre="archivo"
               aceptar="application/pdf,image/png,image/jpeg"
               alElegir={setArchivo}
+              error={
+                archivo !== null && archivo.size > TOPE_DE_BYTES_DE_ARCHIVO_DE_FORMULARIO
+                  ? t("presupuestos.referencia.archivo_grande")
+                  : undefined
+              }
             />
           ) : null}
           <Boton
@@ -99,7 +104,7 @@ export function BloqueDeReferencia({
       <Pila separacion={2}>
         <Texto como="h3">{titulo}</Texto>
         {situacion === "CONFIRMADA" ? (
-          <Texto>{t("presupuestos.referencia.confirmado_sin_archivo")}</Texto>
+          <Texto>{t("presupuestos.referencia.marcado_sin_archivo")}</Texto>
         ) : null}
         {situacion === "ARCHIVO" ? (
           <EnlaceDeAccion href={rutaDeLaReferencia(presupuestoId, clase)} variante="secundaria">
@@ -116,7 +121,7 @@ export function BloqueDeReferencia({
             {situacion === "SIN_CARGAR" ? (
               <Envio
                 accion={acciones.confirmar}
-                rotulo={t("presupuestos.referencia.confirmar_sin_archivo")}
+                rotulo={t("presupuestos.referencia.marcar_sin_archivo")}
               />
             ) : (
               <Envio accion={acciones.quitar} rotulo={t("presupuestos.referencia.quitar")} />

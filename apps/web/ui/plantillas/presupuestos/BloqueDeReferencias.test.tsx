@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { AccionConMotivo } from "./AccionesDelPresupuesto.cliente";
 import { BloqueDeReferencia, type ReferenciaEnPantalla } from "./BloqueDeReferencias.cliente";
@@ -33,6 +33,14 @@ describe("la orden de compra en el detalle", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
     tocar(boton("Confirmar sin archivo"));
     await expect.poll(() => confirmar.mock.calls.length).toBe(1);
+  });
+
+  it("un archivo de más de 3,5 MB no se envía y el mensaje dice el límite", async () => {
+    await render(bloque("SIN_CARGAR"));
+    const grande = new File([new Uint8Array(3_670_017)], "orden.pdf", { type: "application/pdf" });
+    await userEvent.upload(page.getByLabelText("Archivo adjunto"), grande);
+    await expect.element(page.getByText("El archivo supera el límite de 3,5 MB.")).toBeVisible();
+    await expect.element(boton("Adjuntar")).toBeDisabled();
   });
 
   it("con archivo: se descarga y se puede quitar; no se confirma", async () => {

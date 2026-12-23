@@ -41,6 +41,7 @@ import {
 import { rutaDeCobrarLaCuenta, rutaDeCobrarLaMesa, rutaDeLaCuentaDeMesa } from "./rutas-del-salon";
 import type { AccionesDelServidorDeLaMesa } from "./acciones-de-la-mesa";
 import { useAgregarAlPedido } from "./useAgregarAlPedido.cliente";
+import { VolverAlSalon } from "./VolverAlSalon.cliente";
 import { useAgregarPromocion, type PromocionesDeLaMesa } from "./useAgregarPromocion.cliente";
 import { useCocinaDeLaMesa } from "./useCocinaDeLaMesa.cliente";
 import type { CapacidadDeLaMesa } from "./modelo-de-la-capacidad";
@@ -147,6 +148,7 @@ export function PantallaDeLaMesa({
 
   return (
     <div className={estilos["raiz"]}>
+      <VolverAlSalon />
       {mesa.unida === null ? null : (
         <div className={estilos["cabecera"]}>
           <Insignia tono="info">{mesa.unida}</Insignia>
@@ -288,7 +290,7 @@ export function PantallaDeLaMesa({
             </section>
           ))}
           {mesa.total === null ? null : (
-            <p className={estilos["total"]}>
+            <p className={estilos["total"]} data-total-de-la-cuenta>
               <span>{textos.total}</span>
               <strong>{mesa.total}</strong>
             </p>

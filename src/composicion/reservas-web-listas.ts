@@ -1,3 +1,4 @@
+import type { ConsultasDeCatalogo } from "../modulos/catalogo/publico";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type {
@@ -32,6 +33,9 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "cambiarCapacidadDelTipo"
     | "desactivarTipoDeHabitacion"
     | "reactivarTipoDeHabitacion"
+    | "crearTipoDeEmpresa"
+    | "editarTipoDeEmpresa"
+    | "darDeBajaTipoDeEmpresa"
     | "crearHabitacion"
     | "editarHabitacion"
     | "moverHabitacionDeTipo"
@@ -59,10 +63,14 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "reprogramarEstadia"
     | "cambiarArmadoDeLaEstadia"
     | "vincularEstadiaConCliente"
+    | "ajustarPrecio"
+    | "quitarRenglones"
+    | "copiarPrecioPactado"
   >;
   consultas: () => Pick<
     ConsultasDeReservas,
     | "listarTiposDeHabitacion"
+    | "listarTiposDeEmpresa"
     | "listarHabitaciones"
     | "listarBloqueos"
     | "listarArmados"
@@ -74,7 +82,10 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "verEstadia"
     | "verReserva"
     | "precioDeLaEstadia"
+    | "cortesiasPorUsuarioYDia"
   >;
+  /** Para nombrar los conceptos del precio en la ficha; sin él, o si falla, salen sin nombre. */
+  catalogo?: () => Pick<ConsultasDeCatalogo, "productosVendibles">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -99,10 +110,19 @@ export type TipoParaLaPantalla = Readonly<{
   proximaCapacidad: Readonly<{ vigenteDesde: string; capacidad: CapacidadParaLaPantalla }> | null;
   /** Cuántas habitaciones sin baja tienen este tipo hoy. */
   habitaciones: number;
+  /** A qué tipo de la empresa corresponde; `null` sin asignar. */
+  tipoDeEmpresaId: string | null;
 }>;
 
+export type TipoDeEmpresaParaLaPantalla = Readonly<{ id: string; nombre: string; version: number }>;
+
 /** `hoy`: el día de negocio de Argentina (`aaaa-mm-dd`), para que la pantalla ofrezca las fechas desde hoy o mañana. */
-export type TiposParaLaPantalla = Readonly<{ hoy: string; tipos: readonly TipoParaLaPantalla[] }>;
+export type TiposParaLaPantalla = Readonly<{
+  hoy: string;
+  tipos: readonly TipoParaLaPantalla[];
+  /** Los tipos activos de la empresa. */
+  tiposDeEmpresa: readonly TipoDeEmpresaParaLaPantalla[];
+}>;
 
 export type HabitacionParaLaPantalla = Readonly<{
   id: string;
@@ -129,7 +149,10 @@ export type HabitacionesParaLaPantalla = Readonly<{
 }>;
 
 /** Una lectura rechazada: deja el motivo interno en el registro y sale traducida (el mismo camino que las acciones). */
-export const conError = (error: unknown, d: DependenciasDeReservasWeb): Respuesta<never> =>
+export const conError = (
+  error: unknown,
+  d: Pick<DependenciasDeReservasWeb, "respuesta">,
+): Respuesta<never> =>
   aRespuesta(
     errDelRechazo(d.respuesta, "reservas", error, traducirErrorDeReservas),
     d.respuesta,
@@ -160,6 +183,7 @@ const aTipo = (t: TipoParaLaLista): TipoParaLaPantalla => ({
           capacidad: aCapacidad(t.proximaCapacidad.capacidad),
         },
   habitaciones: t.habitaciones,
+  tipoDeEmpresaId: t.tipo.tipoDeEmpresaId,
 });
 
 const aHabitacion = (
@@ -231,7 +255,16 @@ export async function verLosTiposDeHabitacion(
   try {
     const lista = await tiposDeLaSucursal(d, contexto, sucursalId);
     if (!lista.ok) return conError(lista.error, d);
-    return { ok: true, dato: { hoy: hoy.valor, tipos: lista.valor.map(aTipo) } };
+    const deEmpresa = await d.consultas().listarTiposDeEmpresa(contexto);
+    if (!deEmpresa.ok) return conError(deEmpresa.error, d);
+    return {
+      ok: true,
+      dato: {
+        hoy: hoy.valor,
+        tipos: lista.valor.map(aTipo),
+        tiposDeEmpresa: deEmpresa.valor.map(({ id, nombre, version }) => ({ id, nombre, version })),
+      },
+    };
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);
   }

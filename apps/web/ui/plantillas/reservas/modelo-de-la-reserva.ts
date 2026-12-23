@@ -11,7 +11,7 @@ import {
   TIPOS_DE_DOCUMENTO as TIPOS_QUE_SE_OFRECEN,
   type DatosDeCargarReserva,
 } from "./modelo-de-cargar-reserva";
-import { precioDe } from "./modelo-del-precio";
+import { precioDe, type OfertasDelPrecio, type PrecioLeido } from "./modelo-del-precio";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
 import { rutaParaVolverDeClientes } from "./rutas-de-reservas";
 import { diaDespues } from "./tarjetas-de-cargar-reserva";
@@ -79,10 +79,7 @@ export type DatosDeLaReserva = Readonly<{
     armadoId: string | null;
     camaId: string | null;
     parteId: string | null;
-    precio: Readonly<{
-      noches: readonly Readonly<{ noche: string; total: string | null }>[];
-      total: string | null;
-    }> | null;
+    precio: PrecioLeido | null;
   }>[];
 }>;
 
@@ -143,7 +140,7 @@ function documentoDelTitular(
 
 function botonesDe(
   e: Habitacion,
-  ofertas: Partial<OfertasDeLaPantalla>,
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
   d: DiccionarioResuelto,
 ): BotonDeLaHabitacion[] {
   if (e.estado === "CONFIRMADA") {
@@ -178,7 +175,7 @@ function tiposDeDocumento(actual: string | null, d: DiccionarioResuelto) {
 function modificarDe(
   e: Habitacion,
   hoy: string,
-  ofertas: Partial<OfertasDeLaPantalla>,
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
   extras: ExtrasDeLaReserva,
   d: DiccionarioResuelto,
 ): ModificarLaHabitacion {
@@ -230,7 +227,7 @@ function modificarDe(
 function tarjetaDe(
   e: Habitacion,
   datos: DatosDeLaReserva,
-  ofertas: Partial<OfertasDeLaPantalla>,
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
   extras: ExtrasDeLaReserva,
   d: DiccionarioResuelto,
 ): TarjetaDeLaReserva {
@@ -264,7 +261,14 @@ function tarjetaDe(
         ? null
         : `${texto(d, "fiscal.pantalla.rotulo_cliente")}: ${cliente.nombre}`,
     version: e.version,
-    precio: precioDe(e.precio, d),
+    precio: precioDe(
+      e.precio,
+      {
+        ajustar: ABIERTA.has(e.estado) && puede(ofertas.ajustarPrecio),
+        copiar: ABIERTA.has(e.estado) && puede(ofertas.copiarPrecio),
+      },
+      d,
+    ),
     modificar: modificarDe(e, datos.hoy, ofertas, extras, d),
   };
 }
@@ -304,7 +308,7 @@ function textosDeModificar(d: DiccionarioResuelto): TextosDeModificar {
  */
 function avisoDelHuesped(
   datos: DatosDeLaReserva,
-  ofertas: Partial<OfertasDeLaPantalla>,
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
   d: DiccionarioResuelto,
 ): AvisoDelHuesped | null {
   const h = datos.huesped;
@@ -337,7 +341,7 @@ function avisoDelHuesped(
 
 export function armarLaReserva(
   datos: DatosDeLaReserva,
-  ofertas: Partial<OfertasDeLaPantalla>,
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
   extras: ExtrasDeLaReserva = SIN_EXTRAS,
   d: DiccionarioResuelto = {},
 ): ReservaArmada {
@@ -363,7 +367,7 @@ export function armarLaReserva(
       tarjetas: datos.habitaciones.map((e) => tarjetaDe(e, datos, ofertas, extras, d)),
     },
     ventana: {
-      cancelar: texto(d, "catalogo.accion.cancelar"),
+      cancelar: texto(d, "reservas.reserva.cancelar_habitacion"),
       volver: texto(d, "ventas.ticket.volver"),
       cerrar: texto(d, "salon.texto.escritorio_cerrar"),
       motivo: texto(d, "stock.accion.motivo"),

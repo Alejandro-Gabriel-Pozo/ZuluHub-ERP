@@ -138,7 +138,12 @@ export function armarLosPlatos(
             cantidad: platos.sinSeccion,
           },
         ]),
-    { href: RUTA_DE_LA_SECCION_NUEVA, texto: texto(d, "catalogo.seccion.nueva"), actual: false },
+    {
+      href: RUTA_DE_LA_SECCION_NUEVA,
+      texto: texto(d, "catalogo.seccion.nueva"),
+      actual: false,
+      accion: true,
+    },
   ];
   const lista = parte.tipo === "SECCION" ? platos.elegida : null;
   const ordenable = lista !== null && lista.seccionId !== null && lista.versionDelOrden !== null;

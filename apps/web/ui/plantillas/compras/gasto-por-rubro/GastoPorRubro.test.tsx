@@ -47,7 +47,11 @@ const INFORME: GastoPorRubroParaLaPantalla = {
     filas: [[texto("11/2026"), texto("Limpieza"), texto("Casa central"), dinero("605.00")]],
   },
 };
-const props = { textos: textosDeCompras(), tituloDeLasSalidasConFactura: "Salidas con factura" };
+const props = {
+  textos: textosDeCompras(),
+  titulo: "Gasto por rubro y sucursal",
+  tituloDeLasSalidasConFactura: "Salidas con factura",
+};
 
 describe("PantallaDelGastoPorRubro", () => {
   it("la tabla trae sus filas y los totales al pie, la nota y la sección de salidas con factura; sin violaciones de accesibilidad", async () => {
@@ -67,6 +71,24 @@ describe("PantallaDelGastoPorRubro", () => {
     // Principal: encabezado, dos filas y los totales; salidas con factura: encabezado y una fila.
     expect(page.getByRole("row").elements()).toHaveLength(6);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("en el celular cada tabla se desliza sola, no la página, y su zona recibe el foco con su título como nombre", async () => {
+    await page.viewport(390, 844);
+    await render(
+      <PantallaDelGastoPorRubro
+        informe={INFORME}
+        desde="2026-10-01"
+        hasta="2026-10-31"
+        {...props}
+      />,
+    );
+    for (const nombre of ["Gasto por rubro y sucursal", "Salidas con factura"]) {
+      const zona = page.getByRole("region", { name: nombre });
+      await expect.element(zona).toHaveAttribute("tabindex", "0");
+      expect(getComputedStyle(zona.element()).overflowX).toBe("auto");
+    }
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
   });
 
   it("la nota se ve aunque no haya ninguna fila (el filtro no trae nada)", async () => {

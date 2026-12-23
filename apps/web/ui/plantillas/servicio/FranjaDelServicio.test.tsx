@@ -111,3 +111,32 @@ describe("franja del servicio", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 });
+
+describe.each([390, 1280])("franja del servicio: aire (%i px)", (ancho) => {
+  it("no lleva relleno arriba ni a los costados, y sus partes no se pisan", async () => {
+    await page.viewport(ancho, 900);
+    await render(franja(armar().acciones, SERVICIO));
+    const seccion = document.querySelector("section") as HTMLElement;
+    const estilo = getComputedStyle(seccion);
+    expect([estilo.paddingTop, estilo.paddingLeft, estilo.paddingRight]).toEqual([
+      "0px",
+      "0px",
+      "0px",
+    ]);
+    expect(seccion.scrollWidth).toBeLessThanOrEqual(seccion.clientWidth);
+    await page.viewport(390, 844);
+  });
+});
+
+describe("franja del servicio en el celular: hasta la línea", () => {
+  it("sin avisos, del botón a la línea hay 13 px, y la zona que anuncia sigue existiendo", async () => {
+    await page.viewport(390, 844);
+    await render(franja(armar().acciones, SERVICIO));
+    const seccion = (document.querySelector("section") as HTMLElement).getBoundingClientRect();
+    const boton = page.getByRole("button", { name: "Cerrar servicio" }).element();
+    expect(Math.round(seccion.bottom - boton.getBoundingClientRect().bottom)).toBe(13);
+    const zona = document.querySelector('section > [role="status"]') as HTMLElement;
+    expect(zona.getAttribute("aria-live")).toBe("polite");
+    expect(getComputedStyle(zona).display).not.toBe("none");
+  });
+});

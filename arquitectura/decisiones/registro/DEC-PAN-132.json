@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-132",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Toda pantalla tiene que tener «Volver».",
+  "que_cambia": "Se aplica por tramos: primero la ficha de la mesa (vuelve al salón); el resto de las pantallas, tras el inventario de Diseño y el OK del orquestador.",
+  "donde": "Dueño 23/12/2026 (vía Padre): «TODA PANTALLA DEBERIA DE TENER TAMBIEN ES ALGO PRESENTE O RECURRENTE EN CATALOGO»"
+}

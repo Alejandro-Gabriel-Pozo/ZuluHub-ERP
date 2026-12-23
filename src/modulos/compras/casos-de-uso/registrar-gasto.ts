@@ -12,7 +12,7 @@ import { alcanzaAlGasto } from "../dominio/alcance-del-gasto";
 import { decidirPorHuella } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
 import { validarElPeriodoDelComprobante } from "../dominio/periodo";
-import { repartoDelGasto } from "../dominio/reparto-del-gasto";
+import { REGLA_VIGENTE, repartoDelGasto } from "../dominio/reparto-del-gasto";
 import { asentarElCargoDeLaFactura } from "./cargo-de-la-factura";
 import { autorizar, traducir } from "./comun";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
@@ -161,9 +161,15 @@ export async function registrarGastoEnTx(
     factura,
     null,
     gasto.periodo,
+    // Con dos o más partes, una diferencia fuera del tope no se reparte (DEC-COM-232).
+    partes.valor.length > 1,
   );
   if (!preparada.ok) return preparada;
-  const reparto = repartoDelCargoDelGasto(preparada.valor.calculado, gasto.imputaciones);
+  const reparto = repartoDelCargoDelGasto(
+    preparada.valor.calculado,
+    gasto.imputaciones,
+    REGLA_VIGENTE,
+  );
   if (!reparto.ok) return reparto;
 
   // El aviso de un gasto parecido se busca ANTES de escribir (no se encuentra a sí mismo) y no bloquea.

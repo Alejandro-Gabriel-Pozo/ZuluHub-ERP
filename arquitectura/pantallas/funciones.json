@@ -188,10 +188,8 @@
       "ruta": "web:/s/app/caja"
     },
     "caja.registrarDiferenciaDeJornadaCerrada": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La diferencia de jornada cerrada (DEC-CAJ-115) se registra por el servidor; la pantalla del cierre solo la LEE («Corrección posterior», PR-CAJ-8b). La pantalla para registrarla no está construida ni encargada: traería textos y maqueta propios sin aprobar.",
-      "tramo": "Por agendar: decidir si se construye la pantalla de alta (con sus textos, permisos y maqueta) o se declara definitivamente solo de servidor.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
     },
     "caja.registrarIngresoDeDinero": {
       "estado": "CON_PANTALLA",
@@ -2407,23 +2405,29 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
-    "tarifas.cargarFeriado": {
+    "tarifas.vincularTarifa": {
       "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "motivo": "Tarifa compartida (B2): sin pantalla hasta que la propagacion de cambios (B3) este mergeada.",
+      "tramo": "B3",
+      "vence": "2027-02-28"
+    },
+    "tarifas.desvincularTarifa": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Tarifa compartida (B2): sin pantalla hasta que la propagacion de cambios (B3) este mergeada.",
+      "tramo": "B3",
+      "vence": "2027-02-28"
+    },
+    "tarifas.cargarFeriado": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas"
     },
     "tarifas.cargarRegla": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.cargarValores": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.cotizar": {
       "estado": "SOLO_SERVIDOR",
@@ -2436,10 +2440,8 @@
       "ruta": "web:/s/app/reservas/tarifas"
     },
     "tarifas.darDeBajaFeriado": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas"
     },
     "tarifas.darDeBajaPeriodo": {
       "estado": "CON_PANTALLA",
@@ -2450,10 +2452,8 @@
       "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.listarFeriados": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas"
     },
     "tarifas.listarTarifas": {
       "estado": "CON_PANTALLA",
@@ -2813,16 +2813,12 @@
       "vence": "2027-03-10"
     },
     "reservas.ajustarPrecio": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
-      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.copiarPrecioPactado": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
-      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.pactarPrecio": {
       "estado": "SOLO_SERVIDOR",
@@ -2835,16 +2831,12 @@
       "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.cortesiasPorUsuarioYDia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T3 de Reservas (22/12/2026): el dueño pidió el reporte de noches sin cargo por usuario y día; primero el servidor, la pantalla es un tramo aparte.",
-      "tramo": "T3 pantalla: reporte de cortesías.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cortesias"
     },
     "reservas.quitarRenglones": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
-      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.crearEstadia": {
       "estado": "SOLO_SERVIDOR",
@@ -2893,6 +2885,22 @@
       "ruta": "web:/s/app/reservas/habitaciones"
     },
     "reservas.crearTipoDeHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.crearTipoDeEmpresa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.editarTipoDeEmpresa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.darDeBajaTipoDeEmpresa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.listarTiposDeEmpresa": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/tipos-de-habitacion"
     },

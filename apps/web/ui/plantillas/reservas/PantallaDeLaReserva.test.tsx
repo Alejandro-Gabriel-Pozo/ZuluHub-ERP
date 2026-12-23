@@ -7,6 +7,7 @@ import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import type { AccionesLigadas } from "./AccionesDeLaHabitacion.cliente";
 import { armarLaReserva, type DatosDeLaReserva } from "./modelo-de-la-reserva";
+import type { OfertasDelPrecio } from "./modelo-del-precio";
 import type { OfertasDeLaPantalla } from "./modelo-de-reservas";
 import { PantallaDeLaReserva } from "./PantallaDeLaReserva";
 
@@ -139,7 +140,7 @@ describe("PantallaDeLaReserva", () => {
         .getByRole("button")
         .elements()
         .map((b) => b.textContent);
-    expect(nombres("101")).toEqual(["Registrar entrada", "No se presentó", "Cancelar"]);
+    expect(nombres("101")).toEqual(["Registrar entrada", "No se presentó", "Cancelar habitación"]);
     expect(nombres("102")).toEqual(["Registrar salida"]);
     for (const n of ["103", "201", "202"]) expect(nombres(n)).toEqual([]);
   });
@@ -181,10 +182,10 @@ describe("PantallaDeLaReserva", () => {
   it("«Cancelar» abre la ventana con el motivo: sin motivo no se puede confirmar, el campo respeta el tope y se manda el motivo", async () => {
     const a = acciones();
     await render(pantalla(TODAS, a));
-    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar" }));
+    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar habitación" }));
     const ventana = page.getByRole("dialog", { name: "Cancelar · Habitación 101" });
     await expect.element(ventana).toBeVisible();
-    const confirmar = ventana.getByRole("button", { name: "Cancelar", exact: true });
+    const confirmar = ventana.getByRole("button", { name: "Cancelar habitación", exact: true });
     const motivo = ventana.getByLabelText("Motivo");
     expect(confirmar.element().hasAttribute("disabled")).toBe(true);
     expect(motivo.element().getAttribute("maxlength")).toBe(
@@ -205,7 +206,7 @@ describe("PantallaDeLaReserva", () => {
   it("«Volver» cierra la ventana sin mandar nada; un rechazo deja la ventana abierta con el error y lo escrito", async () => {
     const a = acciones();
     await render(pantalla(TODAS, a));
-    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar" }));
+    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar habitación" }));
     const ventana = page.getByRole("dialog", { name: "Cancelar · Habitación 101" });
     await userEvent.fill(ventana.getByLabelText("Motivo"), "No viaja");
     await userEvent.click(ventana.getByRole("button", { name: "Volver" }));
@@ -216,10 +217,12 @@ describe("PantallaDeLaReserva", () => {
   it("si el servidor rechaza la cancelación, la ventana sigue abierta con el mensaje general y lo escrito", async () => {
     const a = acciones({ error: GENERICO });
     await render(pantalla(TODAS, a));
-    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar" }));
+    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar habitación" }));
     const ventana = page.getByRole("dialog", { name: "Cancelar · Habitación 101" });
     await userEvent.fill(ventana.getByLabelText("Motivo"), "No viaja");
-    await userEvent.click(ventana.getByRole("button", { name: "Cancelar", exact: true }));
+    await userEvent.click(
+      ventana.getByRole("button", { name: "Cancelar habitación", exact: true }),
+    );
     await expect.element(ventana.getByText("Esta acción no está permitida")).toBeVisible();
     expect((ventana.getByLabelText("Motivo").element() as HTMLInputElement).value).toBe("No viaja");
   });
@@ -227,7 +230,7 @@ describe("PantallaDeLaReserva", () => {
   it("pasa axe con todos los botones, y con la ventana abierta", async () => {
     await render(pantalla(TODAS, acciones()));
     expect(await violacionesDeAccesibilidad()).toEqual([]);
-    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar" }));
+    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar habitación" }));
     await expect.element(page.getByRole("dialog")).toBeVisible();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
@@ -239,9 +242,17 @@ describe("PantallaDeLaReserva", () => {
         habitacion({
           precio: {
             noches: [
-              { noche: "2026-12-12", total: "70000.00" },
-              { noche: "2026-12-13", total: null },
-              { noche: "2026-12-14", total: "0.00" },
+              {
+                noche: "2026-12-12",
+                total: "70000.00",
+                conceptos: [{ id: "c1", producto: "Alojamiento", importe: "70000.00" }],
+              },
+              { noche: "2026-12-13", total: null, conceptos: [] },
+              {
+                noche: "2026-12-14",
+                total: "0.00",
+                conceptos: [{ id: "c2", producto: null, importe: "0.00" }],
+              },
             ],
             total: "70000.00",
           },
@@ -260,6 +271,89 @@ describe("PantallaDeLaReserva", () => {
     }
     expect(tarjeta("102").element().querySelector("table")).toBeNull();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  describe("ajustar, quitar y copiar el precio de una noche", () => {
+    const CON_NOCHES: DatosDeLaReserva = {
+      ...DATOS,
+      habitaciones: [
+        habitacion({
+          precio: {
+            noches: [
+              {
+                noche: "2026-12-12",
+                total: "75000.00",
+                conceptos: [
+                  { id: "c1", producto: "Alojamiento", importe: "70000.00" },
+                  { id: "c2", producto: null, importe: "5000.00" },
+                ],
+              },
+              { noche: "2026-12-13", total: null, conceptos: [] },
+            ],
+            total: "75000.00",
+          },
+        }),
+      ],
+    };
+    const noche = () => tarjeta("101").getByRole("row", { name: /^12\/12\/2026/ });
+    const enviados: FormData[] = [];
+    const accion = vi.fn((_: unknown, datos: FormData) => {
+      enviados.push(datos);
+      return Promise.resolve({ error: null });
+    });
+    const conPrecios = (ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>) =>
+      render(
+        <PantallaDeLaReserva
+          reserva={armarLaReserva(CON_NOCHES, ofertas)}
+          acciones={{}}
+          precios={{ e1: { "2026-12-12": { editar: accion, quitar: accion, copiar: accion } } }}
+        />,
+      );
+
+    it("sin permiso no hay botones", async () => {
+      await conPrecios({});
+      expect(noche().element().querySelector("button")).toBeNull();
+    });
+
+    it("con el permiso de copiar solo, aparece solo «Copiar»", async () => {
+      await conPrecios({ copiarPrecio: true });
+      const botones = [...noche().element().querySelectorAll("button")].map((b) => b.textContent);
+      expect(botones).toEqual(["Copiar"]);
+    });
+
+    it("«Editar» pide un importe por concepto y el motivo, y manda cada importe por su id; pasa axe", async () => {
+      enviados.length = 0;
+      await conPrecios({ ajustarPrecio: true, copiarPrecio: true });
+      await userEvent.click(noche().getByRole("button", { name: "Editar" }));
+      const ventana = page.getByRole("dialog", { name: "Editar · Habitación 101 · 12/12/2026" });
+      const guardar = ventana.getByRole("button", { name: "Guardar" });
+      await expect.element(guardar).toBeDisabled();
+      await expect.element(ventana.getByLabelText("Importe · No disponible")).toBeVisible();
+      await userEvent.fill(ventana.getByLabelText("Importe · Alojamiento"), "80000");
+      await userEvent.fill(ventana.getByLabelText("Motivo"), "Temporada");
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+      await userEvent.click(guardar);
+      await expect.element(ventana).not.toBeInTheDocument();
+      expect(Object.fromEntries(enviados[0] as FormData)).toEqual({
+        "importe-c1": "80000.00",
+        "importe-c2": "5000.00",
+        motivo: "Temporada",
+      });
+    });
+
+    it("«Quitar» exige el motivo y «Copiar» manda sin pedir nada; un doble toque manda una sola vez", async () => {
+      enviados.length = 0;
+      await conPrecios({ ajustarPrecio: true, copiarPrecio: true });
+      await userEvent.click(noche().getByRole("button", { name: "Quitar" }));
+      const ventana = page.getByRole("dialog", { name: "Quitar · Habitación 101 · 12/12/2026" });
+      await expect.element(ventana.getByRole("button", { name: "Quitar" })).toBeDisabled();
+      await userEvent.fill(ventana.getByLabelText("Motivo"), "Error de carga");
+      await userEvent.dblClick(ventana.getByRole("button", { name: "Quitar" }));
+      await expect.element(ventana).not.toBeInTheDocument();
+      expect(enviados).toHaveLength(1);
+      await userEvent.click(noche().getByRole("button", { name: "Copiar" }));
+      await expect.poll(() => enviados.length).toBe(2);
+    });
   });
 
   describe("el aviso «Este huésped ya se alojó antes» (DEC-RES-048)", () => {

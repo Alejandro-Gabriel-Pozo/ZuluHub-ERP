@@ -9,10 +9,11 @@ import type { RepositorioDeReservas } from "../persistencia/repositorio-de-reser
 import type { RepositorioDeEstadias } from "../persistencia/repositorio-de-estadias";
 import type { RepositorioDeCuenta } from "../persistencia/repositorio-de-cuenta";
 import type { RepositorioDePrecio } from "../persistencia/repositorio-de-precio";
-import type { TxDeTarifas } from "../../tarifas/publico";
+import type { TiposPorSucursal, TxDeTarifas } from "../../tarifas/publico";
 import type { RepositorioDeDisponibilidad } from "../persistencia/repositorio-de-disponibilidad";
 import type { RepositorioDeHabitaciones } from "../persistencia/repositorio-de-habitaciones";
 import type { RepositorioDeTiposDeHabitacion } from "../persistencia/repositorio-de-tipos";
+import type { RepositorioDeTiposDeEmpresa } from "../persistencia/repositorio-de-tipos-de-empresa";
 
 /**
  * Lo que recibe el trabajo de una transacción de Reservas (ADR-004, G5): los repositorios de los tipos de habitación, de las habitaciones, de los bloqueos y de las estadías, la lectura de estados (la empresa opera),
@@ -21,6 +22,7 @@ import type { RepositorioDeTiposDeHabitacion } from "../persistencia/repositorio
 export type TxDeReservas = LecturaDeEstados &
   Readonly<{
     tiposDeHabitacion: RepositorioDeTiposDeHabitacion;
+    tiposDeEmpresa: RepositorioDeTiposDeEmpresa;
     habitaciones: RepositorioDeHabitaciones;
     bloqueos: RepositorioDeBloqueos;
     estadias: RepositorioDeEstadias;
@@ -31,6 +33,8 @@ export type TxDeReservas = LecturaDeEstados &
     cuentasDeEstadia: RepositorioDeCuenta;
     /** La lista de precios (módulo `tarifas`), para que el precio por tarifa lo calcule el servidor en la misma transacción (`cotizarEnTx`). */
     tarifas: TxDeTarifas["tarifas"];
+    /** Lo implementa este módulo para `tarifas` (vincular sucursales). */
+    tiposPorSucursal: TiposPorSucursal;
     auditoria: Auditoria;
     /** Quién es el actor y qué módulos tiene la empresa, leído dentro de la transacción (sin caché). */
     autorizacion: CargaDeAutorizacion;

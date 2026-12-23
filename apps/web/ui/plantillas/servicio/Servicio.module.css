@@ -1,9 +1,20 @@
 .franja {
+  margin-bottom: var(--espacio-4);
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-2);
-  padding: var(--espacio-3);
+  gap: 0;
+  padding: 0 0 var(--espacio-3);
   border-bottom: var(--borde-grosor) solid var(--color-borde);
+}
+
+/* Sin separación fija entre las partes; un aviso no queda pegado al botón. */
+.franja > [role="alert"] {
+  margin-top: var(--espacio-2);
+}
+
+/* Sin aviso, la zona que anuncia sigue en la pantalla para el lector, pero no reserva un renglón. */
+.franja > [role="status"]:empty {
+  min-height: 0;
 }
 
 .renglon {

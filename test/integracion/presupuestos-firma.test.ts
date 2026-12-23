@@ -290,6 +290,24 @@ describe.skipIf(base === null)("presupuestos: firmar y el PDF", () => {
     expect(valor(await pdfDe(p, sinFiscales)).tipo).toBe("BORRADOR");
   });
 
+  it("firmar y aceptar sin firma a la vez: pasa uno solo, nunca quedan las dos cosas", async () => {
+    const p = await crear();
+    const [firmado, aceptado] = await Promise.all([
+      casos.firmarPresupuesto(m.ctx(), firma(p)),
+      casos.registrarRespuesta(m.ctx(), {
+        presupuestoId: p.id,
+        versionEsperada: p.version,
+        respuesta: "ACEPTADO",
+        motivo: null,
+        confirmaVencido: false,
+      }),
+    ]);
+    expect([firmado.ok, aceptado.ok].filter(Boolean)).toHaveLength(1);
+    expect([await estado(p.id), await emisiones(p.id)]).toEqual(
+      firmado.ok ? ["ENVIADO", 1] : ["ACEPTADO", 0],
+    );
+  });
+
   it("el borrador se ve al pedirlo y no se guarda ni cambia nada", async () => {
     const p = await crear();
     const objetos = almacen.claves().length;

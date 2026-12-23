@@ -66,7 +66,7 @@ export default async function PaginaDelPresupuesto({
         acciones={{
           firmar: firmarPresupuestoAccion.bind(null, ficha.id, ficha.version),
           anular: anularPresupuestoAccion.bind(null, ficha.id, ficha.version),
-          aceptar: (ficha.vencido
+          aceptar: (ficha.confirmarAlAceptar
             ? aceptarPresupuestoVencidoAccion
             : aceptarPresupuestoAccion
           ).bind(null, ficha.id, ficha.version),

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-077",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Enmienda a DEC-CAT-004: la invitación de la portada del Libro dice «Deslizá para ver el menú».",
+  "que_cambia": "Cambia un texto que ve el cliente. Para revertir se vuelve el texto anterior.",
+  "donde": "Dueño 23/12/2026, vía Padre, a las preguntas de Diseño (párrafo de Diferencias, «Deslizá» y letra del Libro): «sí a las tres, y subí la letra a 16 px»."
+}

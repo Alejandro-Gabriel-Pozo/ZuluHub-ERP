@@ -1,8 +1,10 @@
 .raiz {
   display: flex;
-  flex-direction: column;
-  gap: var(--espacio-1);
-  padding: var(--espacio-2) var(--espacio-4);
+  /* La marca, la empresa y la sucursal comparten renglón mientras entren, en ese orden. */
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--espacio-4);
+  padding: var(--espacio-1) var(--espacio-4);
   background: var(--accion-primaria-fondo);
   color: var(--accion-primaria-texto);
 }
@@ -14,20 +16,25 @@
   font-weight: var(--tipo-peso-fuerte);
 }
 
+/* Sin caja propia: sus partes se acomodan en los mismos renglones que la marca y la sucursal. */
 .empresa {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espacio-2) var(--espacio-4);
+  display: contents;
 }
 
 .nombre {
   display: inline-flex;
   align-items: center;
   gap: var(--espacio-2);
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: var(--tipo-tamano-base);
   font-weight: var(--tipo-peso-fuerte);
+}
+
+/* Con un nombre largo se parte el texto, no se achica el ícono. */
+.nombre > :first-child {
+  flex-shrink: 0;
 }
 
 .cambiar {

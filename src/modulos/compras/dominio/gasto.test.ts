@@ -1,4 +1,5 @@
 import fc from "fast-check";
+import { REGLA_ANTERIOR, REGLA_VIGENTE } from "./reparto-del-gasto";
 import { describe, expect, it } from "vitest";
 import "../../../../test/propiedades/configuracion";
 import { calcularComprobante } from "./comprobante";
@@ -177,12 +178,18 @@ describe("la huella del gasto", () => {
   });
 });
 
+/** Los casos de la regla anterior (lo ya registrado, que no se recalcula). */
+const cargoAnterior = (
+  calculado: Parameters<typeof repartoDelCargoDelGasto>[0],
+  imputaciones: Parameters<typeof repartoDelCargoDelGasto>[1],
+) => repartoDelCargoDelGasto(calculado, imputaciones, REGLA_ANTERIOR);
+
 describe("el reparto del cargo del gasto", () => {
   const total = (r: ReturnType<typeof repartoDelCargoDelGasto>) =>
     r.ok ? r.valor.map((p) => `${p.sucursalId ?? "-"}:${p.importe}`) : r.error;
 
   it("neto $ 10.000 + IVA 21 % = $ 12.100, 60/40: $ 7.260 y $ 4.840 (prueba del dueño)", () => {
-    const r = repartoDelCargoDelGasto(calcular("10000", "21", "12100"), [
+    const r = cargoAnterior(calcular("10000", "21", "12100"), [
       { sucursalId: B, porcentaje: "40" },
       { sucursalId: A, porcentaje: "60" },
     ]);
@@ -191,7 +198,7 @@ describe("el reparto del cargo del gasto", () => {
 
   it("neto 100,01 con 33,33 / 33,33 / 33,34 %: el sobrante va al primero del orden; el cargo suma el total", () => {
     const calculado = calcular("100.01", "21", "121.01");
-    const r = repartoDelCargoDelGasto(calculado, [
+    const r = cargoAnterior(calculado, [
       { sucursalId: A, porcentaje: "33.33" },
       { sucursalId: B, porcentaje: "33.33" },
       { sucursalId: C, porcentaje: "33.34" },
@@ -202,7 +209,7 @@ describe("el reparto del cargo del gasto", () => {
 
   it("«sin sucursal» va al final del orden; la percepción y lo no gravado también se reparten", () => {
     const calculado = calcular("1000", "21", "1260", "50");
-    const r = repartoDelCargoDelGasto(calculado, [
+    const r = cargoAnterior(calculado, [
       { sucursalId: null, porcentaje: "50" },
       { sucursalId: A, porcentaje: "50" },
     ]);
@@ -211,27 +218,35 @@ describe("el reparto del cargo del gasto", () => {
 
   it("la diferencia de un centavo entre el papel y el cálculo se suma a la primera sucursal", () => {
     const calculado = calcular("10000", "21", "12100.01");
-    const r = repartoDelCargoDelGasto(calculado, [
+    const r = cargoAnterior(calculado, [
       { sucursalId: A, porcentaje: "60" },
       { sucursalId: B, porcentaje: "40" },
     ]);
     expect(total(r)).toEqual([`${A}:7260.01`, `${B}:4840.00`]);
   });
 
+  it("en lo ya registrado la diferencia sigue yendo a la primera aunque otra cargue más", () => {
+    const r = cargoAnterior(calcular("10000", "21", "12100.01"), [
+      { sucursalId: A, porcentaje: "40" },
+      { sucursalId: B, porcentaje: "60" },
+    ]);
+    expect(total(r)).toEqual([`${A}:4840.01`, `${B}:7260.00`]);
+  });
+
   it("una sucursal que queda en cero no lleva fila de cargo; si la diferencia deja a la primera en negativo, TOTAL_INVALIDO", () => {
     const chica = calcular("0.01", "NO_GRAVADO", "0.01");
-    const r = repartoDelCargoDelGasto(chica, [
+    const r = cargoAnterior(chica, [
       { sucursalId: B, porcentaje: "50" },
       { sucursalId: A, porcentaje: "50" },
     ]);
     expect(total(r)).toEqual([`${A}:0.01`]);
-    const negativo = repartoDelCargoDelGasto(calcular("1", "21", "0.00"), [
+    const negativo = cargoAnterior(calcular("1", "21", "0.00"), [
       { sucursalId: A, porcentaje: "10" },
       { sucursalId: B, porcentaje: "90" },
     ]);
     expect(total(negativo)).toBe("TOTAL_INVALIDO");
     // …y un total en cero que deja todo en cero no tiene cargo que repartir.
-    const vacio = repartoDelCargoDelGasto(calcular("1", "21", "0.00"), [
+    const vacio = cargoAnterior(calcular("1", "21", "0.00"), [
       { sucursalId: A, porcentaje: "100" },
     ]);
     expect(total(vacio)).toBe("TOTAL_INVALIDO");
@@ -239,11 +254,7 @@ describe("el reparto del cargo del gasto", () => {
 
   it("una imputación inválida es IMPUTACION_INVALIDA", () => {
     expect(
-      total(
-        repartoDelCargoDelGasto(calcular("100", "21", "121"), [
-          { sucursalId: A, porcentaje: "99" },
-        ]),
-      ),
+      total(cargoAnterior(calcular("100", "21", "121"), [{ sucursalId: A, porcentaje: "99" }])),
     ).toBe("IMPUTACION_INVALIDA");
   });
 
@@ -294,13 +305,10 @@ describe("el reparto del cargo del gasto", () => {
       { sucursalId: B, porcentaje: "40" },
       { sucursalId: A, porcentaje: "60" },
     ];
-    expect(total(repartoDelCargoDelGasto(directo, imputaciones))).toEqual(
-      total(repartoDelCargoDelGasto(invertido, imputaciones)),
+    expect(total(cargoAnterior(directo, imputaciones))).toEqual(
+      total(cargoAnterior(invertido, imputaciones)),
     );
-    expect(total(repartoDelCargoDelGasto(directo, imputaciones))).toEqual([
-      `${A}:760.80`,
-      `${B}:507.20`,
-    ]);
+    expect(total(cargoAnterior(directo, imputaciones))).toEqual([`${A}:760.80`, `${B}:507.20`]);
   });
 
   it("propiedad: lo repartido entre las sucursales suma SIEMPRE el total según la factura, nunca es negativo y no depende del orden en que vengan las filas", () => {
@@ -327,8 +335,8 @@ describe("el reparto del cargo del gasto", () => {
             porcentaje: `${Math.floor(c / 100)}.${String(c % 100).padStart(2, "0")}`,
           }));
           fc.pre(new Set(filas.map((f) => f.sucursalId)).size === filas.length);
-          const r = repartoDelCargoDelGasto(conTotal, filas);
-          const invertido = repartoDelCargoDelGasto(conTotal, [...filas].reverse());
+          const r = cargoAnterior(conTotal, filas);
+          const invertido = cargoAnterior(conTotal, [...filas].reverse());
           expect(r.ok).toBe(true);
           if (!r.ok || !invertido.ok) return;
           const suma100 = r.valor.reduce((a, p) => a + BigInt(p.importe.replace(".", "")), 0n);
@@ -338,5 +346,49 @@ describe("el reparto del cargo del gasto", () => {
         },
       ),
     );
+  });
+});
+
+describe("el cargo del gasto con la regla nueva de centavos (DEC-COM-218)", () => {
+  const cargo = (
+    calculado: Parameters<typeof repartoDelCargoDelGasto>[0],
+    imputaciones: Parameters<typeof repartoDelCargoDelGasto>[1],
+  ) => {
+    const r = repartoDelCargoDelGasto(calculado, imputaciones, REGLA_VIGENTE);
+    return r.ok ? r.valor.map((p) => `${p.sucursalId ?? "-"}:${p.importe}`) : r.error;
+  };
+
+  it("el centavo va al mayor resto: 100,01 + IVA en 33,33 / 33,33 / 33,34 %", () => {
+    expect(
+      cargo(calcular("100.01", "21", "121.01"), [
+        { sucursalId: A, porcentaje: "33.33" },
+        { sucursalId: B, porcentaje: "33.33" },
+        { sucursalId: C, porcentaje: "33.34" },
+      ]),
+    ).toEqual([`${A}:40.33`, `${B}:40.33`, `${C}:40.35`]);
+  });
+
+  it("la diferencia con el papel va a la sucursal de mayor importe, no a la primera", () => {
+    expect(
+      cargo(calcular("10000", "21", "12100.01"), [
+        { sucursalId: A, porcentaje: "40" },
+        { sucursalId: B, porcentaje: "60" },
+      ]),
+    ).toEqual([`${A}:4840.00`, `${B}:7260.01`]);
+    expect(
+      cargo(calcular("10000", "21", "12099.99"), [
+        { sucursalId: A, porcentaje: "40" },
+        { sucursalId: B, porcentaje: "60" },
+      ]),
+    ).toEqual([`${A}:4840.00`, `${B}:7259.99`]);
+  });
+
+  it("si empatan en importe, la diferencia va a la primera del orden fijo", () => {
+    expect(
+      cargo(calcular("10000", "21", "12100.01"), [
+        { sucursalId: B, porcentaje: "50" },
+        { sucursalId: A, porcentaje: "50" },
+      ]),
+    ).toEqual([`${A}:6050.01`, `${B}:6050.00`]);
   });
 });

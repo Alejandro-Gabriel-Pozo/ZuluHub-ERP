@@ -12,10 +12,12 @@ export type PantallasVisiblesDeReservas = Readonly<{
   armados: boolean;
   camas: boolean;
   tarifas: boolean;
+  cortesias: boolean;
 }>;
 
 /** Qué botones de las pantallas de Reservas se ofrecen. Cambiar la capacidad cuelga de editar el tipo y cambiar de tipo, de editar la habitación (las mismas acciones que exige el caso de uso). */
 export type OfertasDeReservas = Readonly<{
+  editarTiposDeEmpresa: boolean;
   crearTipo: boolean;
   editarTipo: boolean;
   desactivarTipo: boolean;
@@ -51,9 +53,13 @@ export type OfertasDeReservas = Readonly<{
   editarTarifa: boolean;
   pausarTarifa: boolean;
   reactivarTarifa: boolean;
+  /** «Reserva»: «Editar» y «Quitar» el precio de una noche, y «Copiar» a las que no tienen. */
+  ajustarPrecio: boolean;
+  copiarPrecio: boolean;
 }>;
 
 const NINGUNA: OfertasDeReservas = {
+  editarTiposDeEmpresa: false,
   crearTipo: false,
   editarTipo: false,
   desactivarTipo: false,
@@ -84,6 +90,8 @@ const NINGUNA: OfertasDeReservas = {
   editarTarifa: false,
   pausarTarifa: false,
   reactivarTarifa: false,
+  ajustarPrecio: false,
+  copiarPrecio: false,
 };
 
 /**
@@ -94,6 +102,7 @@ export async function ofertasDeReservas(contexto: ContextoOperativo): Promise<Of
   const permisos = await permisosDeLaPersona(contexto);
   if (permisos === null) return NINGUNA;
   return {
+    editarTiposDeEmpresa: ofertaDe("tipos_de_empresa.editar", permisos).permitida,
     crearTipo: ofertaDe("tipos_de_habitacion.crear", permisos).permitida,
     editarTipo: ofertaDe("tipos_de_habitacion.editar", permisos).permitida,
     desactivarTipo: ofertaDe("tipos_de_habitacion.desactivar", permisos).permitida,
@@ -124,6 +133,8 @@ export async function ofertasDeReservas(contexto: ContextoOperativo): Promise<Of
     editarTarifa: ofertaDe("tarifas.editar", permisos).permitida,
     pausarTarifa: ofertaDe("tarifas.pausar", permisos).permitida,
     reactivarTarifa: ofertaDe("tarifas.reactivar", permisos).permitida,
+    ajustarPrecio: ofertaDe("estadias.ajustar_precio", permisos).permitida,
+    copiarPrecio: ofertaDe("estadias.pactar_precio", permisos).permitida,
   };
 }
 
@@ -136,12 +147,20 @@ export async function pantallasVisiblesDeReservas(
 ): Promise<PantallasVisiblesDeReservas> {
   const permisos = await permisosDeLaPersona(contexto);
   if (permisos === null)
-    return { tipos: false, habitaciones: false, armados: false, camas: false, tarifas: false };
+    return {
+      tipos: false,
+      habitaciones: false,
+      armados: false,
+      camas: false,
+      tarifas: false,
+      cortesias: false,
+    };
   return {
     tipos: ofertaDe("tipos_de_habitacion.ver", permisos).permitida,
     habitaciones: ofertaDe("habitaciones.ver", permisos).permitida,
     armados: ofertaDe("armados.ver", permisos).permitida,
     camas: ofertaDe("camas.ver", permisos).permitida,
     tarifas: ofertaDe("tarifas.ver", permisos).permitida,
+    cortesias: ofertaDe("estadias.dar_cortesia", permisos).permitida,
   };
 }

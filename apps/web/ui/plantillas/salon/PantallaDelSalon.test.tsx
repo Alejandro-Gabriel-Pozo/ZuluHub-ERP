@@ -99,3 +99,20 @@ describe("PantallaDelSalon", () => {
     await unmount();
   });
 });
+
+describe.each([390, 1280])("PantallaDelSalon: filtros (%i px)", (ancho) => {
+  it("«Libres», «En pedido» y «Ocupadas» van en un renglón, también con el margen de la página", async () => {
+    await page.viewport(ancho, 900);
+    await render(
+      // El margen lateral de la página en el celular.
+      <div style={{ padding: "0 1rem" }}>
+        <PantallaDelSalon mapa={armarElMapa({}, MESAS, null)} />
+      </div>,
+    );
+    const filtros = ["Libres", "En pedido", "Ocupadas"].map((name) =>
+      page.getByRole("link", { name }).element().getBoundingClientRect(),
+    );
+    expect(new Set(filtros.map((f) => f.top)).size).toBe(1);
+    expect(filtros.every((f) => f.height >= 48)).toBe(true);
+  });
+});

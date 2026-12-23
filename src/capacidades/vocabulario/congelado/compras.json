@@ -2690,6 +2690,33 @@
       "decision": "DEC-COM-071"
     }
   },
+  "compras.libro_iva.aviso_otro_tributo_uno": {
+    "porDefecto": "Hay 1 importe en «Otro tributo». Revisalo antes de cerrar el mes.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "avisoDeOtroTributo"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-233"
+    }
+  },
+  "compras.libro_iva.aviso_otro_tributo": {
+    "porDefecto": "Hay {cantidad} importes en «Otro tributo». Revisalos antes de cerrar el mes.",
+    "marcadores": ["cantidad"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "avisoDeOtroTributo"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-233"
+    }
+  },
   "compras.gasto_por_rubro.titulo": {
     "porDefecto": "Gasto por rubro y sucursal",
     "usos": [

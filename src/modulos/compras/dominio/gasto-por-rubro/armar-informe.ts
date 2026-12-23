@@ -7,8 +7,7 @@ import {
 } from "../../../../primitivas/dinero/importe";
 import { ARS } from "../../../../primitivas/dinero/moneda";
 import { exactoDeImporte } from "../../../../primitivas/dinero/monto-exacto";
-import { prorratearConSobranteAlPrimero } from "../../../../primitivas/dinero/prorrateo";
-import { repartoDelGasto, type ConceptoDelGasto } from "../reparto-del-gasto";
+import { repartirSegunRegla, repartoDelGasto, type ConceptoDelGasto } from "../reparto-del-gasto";
 import type {
   AlcanceDelInforme,
   FilaDelInforme,
@@ -22,8 +21,7 @@ import type {
  * EL INFORME DE GASTO POR RUBRO, SUCURSAL Y MES (Compras, GS-4). Puro: sin base, reloj ni azar.
  *
  * Gastos: la sucursal sale de `repartoDelGasto` (la MISMA función que el cargo del gasto: una regla, un lugar) con la imputación vigente, y el reparto es POR CONCEPTO como el cargo: el neto de cada alícuota, el no gravado, el exento
- * y el IVA no computable (un concepto más), cada uno con el sobrante al primero. Lo que le toca a cada sucursal de un concepto se abre después entre los renglones (rubros) que lo aportan, en proporción a su importe y con el mismo sobrante
- * al primero: así lo que carga cada sucursal es EXACTAMENTE lo que repartió el cargo y el total del informe suma al centavo. SUPUESTO (DEC-COM-103): con varios rubros y varias sucursales en el MISMO gasto, el total de un rubro puede
+ * y el IVA no computable (un concepto más), cada uno con la regla de centavos del gasto (DEC-COM-218). Lo que le toca a cada sucursal de un concepto se abre después entre los renglones (rubros) que lo aportan, en proporción a su importe y con la misma regla: así lo que carga cada sucursal es EXACTAMENTE lo que repartió el cargo y el total del informe suma al centavo. SUPUESTO (DEC-COM-103): con varios rubros y varias sucursales en el MISMO gasto, el total de un rubro puede
  * diferir en centavos de su renglón (la matriz rubro × sucursal no puede ser exacta en filas y columnas a la vez); el de cada sucursal y el general no.
  * Importe de un gasto: neto + IVA no computable, sin percepciones ni otros tributos (decisión del dueño 04/12/2026; NV contador).
  *
@@ -73,7 +71,7 @@ function conceptosDelGasto(gasto: GastoParaElInforme): readonly (readonly Aporte
     if (pesos.every((p) => p.unidades === 0n)) {
       throw new RangeError(`El gasto ${gasto.id} tiene IVA no computable y ningún renglón con IVA`);
     }
-    const partes = prorratearConSobranteAlPrimero(noComputable, pesos.map(exactoDeImporte));
+    const partes = repartirSegunRegla(noComputable, pesos.map(exactoDeImporte), gasto.regla);
     conceptos.push(
       gasto.renglones.map((r, i) => ({
         rubroId: r.rubroId,
@@ -95,6 +93,7 @@ function partesDelGasto(
       importe: aportes.reduce((suma, a) => sumar(suma, a.importe), importeCero(ARS)),
     })),
     gasto.imputaciones,
+    gasto.regla,
   );
   if (!reparto.ok) {
     throw new RangeError(`El gasto ${gasto.id} no se puede repartir: ${reparto.error}`);
@@ -103,9 +102,10 @@ function partesDelGasto(
   for (const parte of reparto.valor) {
     conceptos.forEach((aportes, i) => {
       const suyo = parte.conceptos[String(i)] ?? importeCero(ARS);
-      const abierto = prorratearConSobranteAlPrimero(
+      const abierto = repartirSegunRegla(
         suyo,
         aportes.map((a) => exactoDeImporte(a.importe)),
+        gasto.regla,
       );
       aportes.forEach((a, j) => {
         const importe = abierto[j] ?? importeCero(ARS);

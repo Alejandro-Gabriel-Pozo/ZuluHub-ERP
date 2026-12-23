@@ -188,4 +188,136 @@ describe.skipIf(base === null)("recorrido de tarifas", () => {
     ).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("precios: avisa que faltan, «70000» se lee setenta mil, un doble toque guarda una vez", async () => {
+    await pagina.goto(`${mundo.url}/reservas/tipos-de-habitacion`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Agregar tipo de habitación" }).click();
+    const tipo = pagina.getByRole("dialog");
+    await tipo.getByLabel("Nombre", { exact: true }).fill("Doble");
+    await tipo.getByLabel("Hospedaje", { exact: true }).check();
+    await tipo.getByLabel("Adultos como máximo").fill("2");
+    await tipo.getByLabel("Menores como máximo").fill("0");
+    await tipo.getByLabel("Plazas", { exact: true }).fill("2");
+    await tipo.getByLabel("Plazas en cama compartida").fill("2");
+    await tipo.getByLabel("Camas extra como máximo").fill("0");
+    await tipo.getByLabel("Cunas como máximo").fill("0");
+    await esperarLaAccion(pagina, () => tipo.getByRole("button", { name: "Guardar" }).click());
+
+    await pagina.goto(`${mundo.url}/reservas/tarifas`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Agregar tarifa" }).click();
+    const alta = pagina.getByRole("dialog");
+    await alta.getByLabel("Nombre", { exact: true }).fill("Por adultos");
+    await alta.getByLabel("Concepto base").selectOption({ label: "Alojamiento" });
+    await alta.getByLabel("Se cobra").selectOption({ label: "Por cantidad de adultos" });
+    await alta.getByLabel("Redondeo").selectOption("100");
+    await esperarLaAccion(pagina, () => alta.getByRole("button", { name: "Guardar" }).click());
+    await pagina.getByRole("main").getByRole("link", { name: "Por adultos", exact: true }).click();
+    await pagina.waitForURL("**/reservas/tarifas/tarifa?id=*");
+    await pagina.waitForLoadState("networkidle");
+
+    await pagina.getByRole("button", { name: "Agregar temporada" }).click();
+    const temporada = pagina.getByRole("dialog");
+    await temporada.getByLabel("Desde").fill("2027-01-01");
+    await temporada.getByLabel("Hasta").fill("2027-03-01");
+    await esperarLaAccion(pagina, () => temporada.getByRole("button", { name: "Guardar" }).click());
+    await pagina.getByText("Faltan precios: Doble").waitFor();
+
+    await pagina.getByRole("button", { name: "Precios", exact: true }).click();
+    const grilla = pagina.getByRole("dialog");
+    await grilla.getByLabel("1 adulto").pressSequentially("70000");
+    await grilla.getByLabel("2 adultos").pressSequentially("0");
+    await grilla.getByLabel("2 adultos").blur();
+    await grilla.getByText("Sin cargo").waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await grilla.getByRole("button", { name: "Guardar" }).dblclick();
+    await respuesta;
+    await expect.poll(() => pagina.getByText("Faltan precios: Doble").count()).toBe(0);
+    const { rows } = await mundo.mundo.dueno.query<{ importe: string }>(
+      "select importe::text as importe from valor_de_tarifa where empresa_id = $1 order by importe",
+      [mundo.empresa],
+    );
+    expect(rows.map((r) => r.importe)).toEqual(["0.00", "70000.00"]);
+
+    await pagina.getByRole("button", { name: "Precios", exact: true }).click();
+    expect(await pagina.getByRole("dialog").getByLabel("1 adulto").inputValue()).toBe("70.000,00");
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("feriados: doble toque deja UNO, la misma fecha avisa y dar de baja lo saca", async () => {
+    await pagina.goto(`${mundo.url}/reservas/tarifas`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText("Todavía no hay feriados.").waitFor();
+    const abrir = async (nombre: string) => {
+      await pagina.getByRole("button", { name: "Agregar feriado" }).click();
+      const alta = pagina.getByRole("dialog");
+      await alta.getByLabel("Fecha").fill("2027-05-25");
+      await alta.getByLabel("Nombre", { exact: true }).fill(nombre);
+      return alta;
+    };
+    const alta = await abrir("Revolución de Mayo");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await alta.getByRole("button", { name: "Guardar" }).dblclick();
+    await respuesta;
+    await pagina.getByRole("main").getByText("25/05/2027 · Revolución de Mayo").first().waitFor();
+
+    const repetido = await abrir("Otro");
+    await esperarLaAccion(pagina, () => repetido.getByRole("button", { name: "Guardar" }).click());
+    await pagina.getByText("Ya hay un feriado en esa fecha.").waitFor();
+    await repetido.getByRole("button", { name: "Cancelar" }).click();
+
+    await pagina.getByRole("button", { name: "Dar de baja" }).click();
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("dialog").getByRole("button", { name: "Dar de baja" }).click(),
+    );
+    await pagina.getByText("Todavía no hay feriados.").waitFor();
+    expect(
+      await contar("select count(*)::text as n from feriado where empresa_id = $1", [
+        mundo.empresa,
+      ]),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("reglas: un descuento con «-», un doble toque deja UNA y «Quitar» la saca", async () => {
+    const { rows } = await mundo.mundo.dueno.query<{ id: string }>(
+      "select id from tarifa where empresa_id = $1 and nombre = 'Por adultos'",
+      [mundo.empresa],
+    );
+    await pagina.goto(`${mundo.url}/reservas/tarifas/tarifa?id=${rows[0]?.id as string}`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Agregar regla" }).click();
+    const alta = pagina.getByRole("dialog");
+    await alta.getByLabel("Cuándo").selectOption({ label: "Día de la semana" });
+    await alta.getByLabel("Día", { exact: true }).selectOption({ label: "Sábado" });
+    await alta.getByLabel("Concepto", { exact: true }).selectOption({ label: "Alojamiento" });
+    await alta.getByLabel("Tipo", { exact: true }).selectOption({ label: "Monto fijo" });
+    await alta.getByLabel("Valor").pressSequentially("-1000");
+    expect(await alta.getByLabel("Valor").inputValue()).toBe("-1.000");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await alta.getByRole("button", { name: "Guardar" }).dblclick();
+    await respuesta;
+    await pagina.getByText("Sábado, Alojamiento").waitFor();
+    await pagina
+      .getByText("Todos los tipos, Todas las ocupaciones. Monto fijo -$ 1.000,00")
+      .waitFor();
+    const reglas = () =>
+      contar("select count(*)::text as n from regla_de_tarifa where empresa_id = $1", [
+        mundo.empresa,
+      ]);
+    expect(await reglas()).toBe(1);
+
+    const fila = pagina.getByRole("listitem").filter({ hasText: "Sábado, Alojamiento" }).last();
+    await fila.getByRole("button", { name: "Quitar" }).click();
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("dialog").getByRole("button", { name: "Quitar" }).click(),
+    );
+    await expect.poll(() => pagina.getByText("Sábado, Alojamiento").count()).toBe(0);
+    expect(await reglas()).toBe(2);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

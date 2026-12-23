@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-232",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CORREGIDA",
+  "decision": "SUPUESTO: en un gasto nuevo, el centavo de diferencia entre el total del papel y el calculado va a la sucursal de mayor importe; si empatan, a la primera del orden fijo.",
+  "que_cambia": "Texto del rechazo: «La diferencia es de $ (importe) y no se reparte entre sucursales. Revisá renglones, percepciones o el total.» Y «si una factura real no se puede cargar por esto, avisame antes de dejarlo así» (falta que el dueño lo vea). Construido.",
+  "donde": "Dueño 23/12/2026, segunda tanda (vía Padre): «B. Supuestos: de acuerdo, con estos cambios»"
+}

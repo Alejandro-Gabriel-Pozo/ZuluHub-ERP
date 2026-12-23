@@ -81,7 +81,7 @@ const DEL_PEDIDO: FuenteDeTexto = {
 
 const DE_ANULAR_LA_FACTURA: FuenteDeTexto = {
   decidio:
-    "el dueño delegó textos y pantallas en el orquestador (filas 173 y 174); solo con palabras ya aprobadas: anular desde el detalle una factura cargada sola (aprobado por el orquestador el 23/12/2026)",
+    "el dueño delegó textos y pantallas en el orquestador (filas 173 y 174); solo con palabras ya aprobadas: anular desde el detalle una factura cargada sola (aprobado por el orquestador el 23/12/2026); y el dueño, ese día (respuesta «13 A»): cada botón de anular dice qué anula",
   donde: "Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174",
 };
 
@@ -179,13 +179,13 @@ export const FICHA_DE_FACTURAS = {
     },
     {
       id: "anular-factura",
-      texto: "ventas.ticket.anular",
+      texto: "roles.accion.comprobantes_de_proveedor.anular",
       hace: { envia: "comprobantes_de_proveedor.anular" },
       sinPermiso: "AUSENTE",
     },
     {
       id: "anular-pedido",
-      texto: "ventas.ticket.anular",
+      texto: "roles.accion.pedidos_de_pago.anular",
       hace: { envia: "pedidos_de_pago.anular" },
       sinPermiso: "AUSENTE",
     },
@@ -325,7 +325,13 @@ export const FICHA_DE_FACTURAS = {
       fuente: DE_LA_MAQUETA,
     },
     "roles.accion.comprobantes_de_proveedor.anular": {
-      usos: ["título de la hoja de anular la factura"],
+      usos: ["botón de anular la factura y título de su hoja"],
+      fuente: DE_ANULAR_LA_FACTURA,
+    },
+    "roles.accion.pedidos_de_pago.anular": {
+      usos: [
+        "botón de anular un pedido de pago cuyo correo no salió, en el historial de la factura",
+      ],
       fuente: DE_ANULAR_LA_FACTURA,
     },
     "compras.conciliacion.anular": {
@@ -344,7 +350,7 @@ export const FICHA_DE_FACTURAS = {
     },
     "ventas.ticket.anular": {
       usos: [
-        "botón de la hoja de anular una conciliación y botón «Anular» de un pedido de pago cuyo correo no salió, en el historial",
+        "botón de confirmar en las hojas de anular una conciliación, la factura y un pedido de pago",
       ],
       fuente: DE_LA_MAQUETA,
     },

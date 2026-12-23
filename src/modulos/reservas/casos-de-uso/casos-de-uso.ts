@@ -38,6 +38,11 @@ import {
   armarCrearTipoDeHabitacion,
   armarEditarTipoDeHabitacion,
 } from "./tipos-de-habitacion";
+import {
+  armarCrearTipoDeEmpresa,
+  armarDarDeBajaTipoDeEmpresa,
+  armarEditarTipoDeEmpresa,
+} from "./tipos-de-empresa";
 
 /**
  * Los casos de uso de los tipos de habitación, las habitaciones, los bloqueos y las estadías, listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que declara
@@ -50,6 +55,9 @@ export function crearCasosDeUsoDeReservas(dependencias: DependenciasDeReservas) 
     cambiarCapacidadDelTipo: armarCambiarCapacidadDelTipo(dependencias),
     desactivarTipoDeHabitacion: armarDesactivarTipoDeHabitacion(dependencias),
     reactivarTipoDeHabitacion: armarReactivarTipoDeHabitacion(dependencias),
+    crearTipoDeEmpresa: armarCrearTipoDeEmpresa(dependencias),
+    editarTipoDeEmpresa: armarEditarTipoDeEmpresa(dependencias),
+    darDeBajaTipoDeEmpresa: armarDarDeBajaTipoDeEmpresa(dependencias),
     crearHabitacion: armarCrearHabitacion(dependencias),
     editarHabitacion: armarEditarHabitacion(dependencias),
     moverHabitacionDeTipo: armarMoverHabitacionDeTipo(dependencias),

@@ -13,7 +13,7 @@ import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
  * y consiga que un operador con permiso abra ese enlace vincula esa reserva a ese cliente de la misma empresa, una sola vez y con constancia. Los datos del titular viajan en la dirección (aceptado por el
  * dueño). DEC-RES-049 suma, en cada habitación abierta, «Editar» (los datos del huésped de ESA habitación; `estadias.editar`), «Reprogramar» (las fechas, en la misma habitación; `estadias.reprogramar`),
  * «Cambiar producto» (armado y cama; `estadias.editar`) y «Vincular cliente» (uno ya cargado; `estadias.editar`, y la lista de Clientes con `partes.ver`), cada uno en su ventana y UN caso de uso; vincular
- * pide confirmar porque no se deshace. Una versión vieja sale con «Los datos cambiaron mientras los mirabas…»; lo demás, con el mensaje general. El precio se mira; no se toca desde acá.
+ * pide confirmar porque no se deshace. Una versión vieja sale con «Los datos cambiaron mientras los mirabas…»; lo demás, con el mensaje general. En cada noche de una habitación abierta, «Editar» (un importe por concepto) y «Quitar», con motivo (`estadias.ajustar_precio`), y «Copiar» a las noches sin precio (`estadias.pactar_precio`).
  * Previene: un botón o un texto que nadie aprobó, y una ruta que se mueve sin que la ficha lo note.
  */
 
@@ -44,6 +44,13 @@ const PRECIO = {
     "Pedernal-docs: textos ya aprobados de Emisión, Venta y Productos; arquitectura/decisiones/registro/DEC-RES-082.json del repositorio de código",
 } as const;
 const USO_DEL_PRECIO = "precio de la habitación (modelo-del-precio.ts)";
+const DEL_PRECIO = {
+  decidio:
+    "el dueño, 22/12/2026: ajustar, quitar y copiar el precio con su permiso y con motivo (DEC-RES-058 y 068); los textos ya los había aprobado en otras pantallas",
+  donde:
+    "Pedernal-docs: textos ya aprobados de Productos y Venta; arquitectura/decisiones/registro/DEC-RES-068.json del repositorio de código",
+} as const;
+const USO_DE_LA_NOCHE = "acciones de una noche (VentanasDelPrecio.cliente.tsx)";
 const MODIFICAR = {
   decidio:
     "el dueño, 13/12/2026 («Aprobadas las dos maquetas»; los ajustes de confirmar y de versión vieja, por delegación, fila 173 del DDD): modificar una habitación desde la ficha, con la misma habitación al reprogramar, un cliente existente, confirmar el vínculo y el aviso de versión vieja (DEC-RES-049)",
@@ -63,6 +70,8 @@ export const FICHA_DE_RESERVA = {
     "apps/web/ui/plantillas/reservas/VentanaDeCancelarEstadia.cliente.tsx",
     "apps/web/ui/plantillas/reservas/modelo-de-la-reserva.ts",
     "apps/web/ui/plantillas/reservas/modelo-del-precio.ts",
+    "apps/web/ui/plantillas/reservas/PrecioDeLaHabitacion.tsx",
+    "apps/web/ui/plantillas/reservas/VentanasDelPrecio.cliente.tsx",
     "apps/web/ui/plantillas/reservas/vista-de-la-reserva.ts",
     "apps/web/ui/plantillas/reservas/rutas-de-reservas.ts",
     "apps/web/app/s/app/(operacion)/reservas/vincular-cliente/page.tsx",
@@ -74,6 +83,24 @@ export const FICHA_DE_RESERVA = {
   titulo: "reservas.reserva.titulo",
   acceso: "estadias.ver",
   botones: [
+    {
+      id: "editar-precio",
+      texto: "catalogo.accion.editar",
+      hace: { envia: "estadias.ajustar_precio" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "quitar-precio",
+      texto: "catalogo.accion.quitar",
+      hace: { envia: "estadias.ajustar_precio" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "copiar-precio",
+      texto: "catalogo.accion.copiar",
+      hace: { envia: "estadias.pactar_precio" },
+      sinPermiso: "AUSENTE",
+    },
     {
       id: "registrar-entrada",
       texto: "reservas.reserva.registrar_entrada",
@@ -88,7 +115,7 @@ export const FICHA_DE_RESERVA = {
     },
     {
       id: "cancelar",
-      texto: "catalogo.accion.cancelar",
+      texto: "reservas.reserva.cancelar_habitacion",
       hace: { envia: "estadias.cancelar" },
       sinPermiso: "AUSENTE",
     },
@@ -220,6 +247,13 @@ export const FICHA_DE_RESERVA = {
     "fiscal.pantalla.emitir_precio": { usos: [USO_DEL_PRECIO, "título"], fuente: PRECIO },
     "ventas.venta.total": { usos: [USO_DEL_PRECIO, "total de la habitación"], fuente: PRECIO },
     "catalogo.precio.sin_precio": { usos: [USO_DEL_PRECIO, "noche sin precio"], fuente: PRECIO },
+    "catalogo.accion.quitar": { usos: [USO_DE_LA_NOCHE, "botón y título"], fuente: DEL_PRECIO },
+    "catalogo.accion.copiar": { usos: [USO_DE_LA_NOCHE, "botón"], fuente: DEL_PRECIO },
+    "ventas.cobro.importe": { usos: [USO_DE_LA_NOCHE, "campo por concepto"], fuente: DEL_PRECIO },
+    "catalogo.carta.no_disponible": {
+      usos: [USO_DE_LA_NOCHE, "concepto sin nombre visible"],
+      fuente: DEL_PRECIO,
+    },
     "stock.accion.entrada": de(USO_DEL_MODELO, "línea de la habitación"),
     "stock.accion.salida": de(USO_DEL_MODELO, "línea de la habitación"),
     "stock.accion.motivo": de(
@@ -227,11 +261,15 @@ export const FICHA_DE_RESERVA = {
       "línea de una habitación cancelada",
       USO_DE_LA_VENTANA,
     ),
-    "catalogo.accion.cancelar": de(
-      USO_DEL_MODELO,
-      "botón de la habitación confirmada",
-      "título y botón de la ventana de cancelar",
-    ),
+    "catalogo.accion.cancelar": de(USO_DEL_MODELO, "título de la ventana de cancelar"),
+    "reservas.reserva.cancelar_habitacion": {
+      usos: [USO_DEL_MODELO, "botón de la habitación confirmada", "botón que confirma la ventana"],
+      fuente: {
+        decidio: "el dueño, 23/12/2026: «SI , ES MÁS CLARO» (DEC-RES-083)",
+        donde:
+          "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (por asentar en 11-especificaciones/decisiones-del-dueno-2026-12.md) y arquitectura/decisiones/registro/DEC-RES-083.json del repositorio de código",
+      },
+    },
     "ventas.ticket.volver": de(
       USO_DE_LA_VENTANA,
       "botón que cierra la ventana sin cancelar",

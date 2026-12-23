@@ -62,6 +62,7 @@ type Constancia = Readonly<{
   accion: string;
   entidad:
     | "tipo_de_habitacion"
+    | "tipo_de_habitacion_de_empresa"
     | "habitacion"
     | "bloqueo"
     | "estadia"

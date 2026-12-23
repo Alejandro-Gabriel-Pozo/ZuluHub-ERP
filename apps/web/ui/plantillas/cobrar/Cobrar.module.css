@@ -110,3 +110,55 @@
 .quitar {
   align-self: flex-end;
 }
+
+/* Solo la pantalla de cobro (con su resultado y su ticket): una columna del ancho de Caja. Las hojas que comparten `.vista` quedan como estaban. */
+.vistaDeCobro,
+.vistaDeCobro .pie > * {
+  max-width: 40rem;
+}
+
+/* Lo que se dice en voz alta: el total y el vuelto. Con importes largos bajan de renglón, enteros. */
+.vistaDeCobro [data-total-del-cobro],
+.estado[data-estado="vuelto"],
+.resumen li[data-vuelto] {
+  font-size: var(--tipo-tamano-titulo);
+}
+
+.resumen li[data-vuelto] {
+  flex-wrap: wrap;
+  padding-top: var(--espacio-2);
+  border-top: var(--borde-grosor-fuerte) solid var(--color-texto);
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+/* Mientras se cobra, lo que falta, sobra o se devuelve va a la derecha, como el total. */
+.vistaDeCobro .estado {
+  text-align: right;
+}
+
+.estado[data-estado="falta"],
+.estado[data-estado="sobra"] {
+  font-size: var(--tipo-tamano-grande);
+}
+
+.vistaDeCobro .total {
+  flex-wrap: wrap;
+}
+
+/* Las salidas del resultado: «Imprimir ticket» y «Anular» en un renglón, y la acción que más se toca sola abajo, separada. */
+.salidas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--espacio-3);
+}
+
+/* Anular es la excepción: mide lo que dice, siempre del lado derecho (también si no hay ticket para imprimir). */
+.excepcion {
+  grid-column: 2;
+  display: flex;
+}
+
+.salidas > :last-child {
+  grid-column: 1 / -1;
+  margin-top: var(--espacio-4);
+}

@@ -1,4 +1,5 @@
 import type { ClaveAccion } from "../modulos/catalogo";
+import { TEXTO_DE_LA_COMPENSACION } from "./texto-de-la-compensacion";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
 import {
   TEXTOS_DE_LA_FICHA_DE_COBRAR_A_CUENTA,
@@ -13,8 +14,7 @@ import {
 /**
  * LA FICHA DE LAS PANTALLAS DE LA CUENTA CORRIENTE DE CLIENTES (CC-5, A1: el listado y la ficha del cliente; A2: habilitar, cambiar plazo o límite, suspender y reactivar; DDD:174: toda pantalla nace con ficha). Declara lo que ofrecen: rutas y archivos, el acceso,
  * los botones (A2: habilitar, cambiar plazo o límite, suspender y reactivar; exportar y cobrar llegan con sus pantallas), los estados y cada texto con SU uso y SU fuente. Misma forma que `ficha-de-mesas.ts`; la comprueba
- * `test/web/ficha-de-cuenta-corriente.test.ts` contra el catálogo de textos, el de permisos y la tabla del menú, para que no se desfase. Los textos que ya existían en otros catálogos se listan aparte
- * (`reutilizados`) y no se duplican. Previene: un botón o un texto que nadie aprobó, y una ruta o una fila de menú que se mueve sin que la ficha lo note.
+ * `test/web/ficha-de-cuenta-corriente.test.ts` contra el catálogo de textos, el de permisos y la tabla del menú, para que no se desfase. Los textos que ya existían en otros catálogos se listan aparte (`reutilizados`) y no se duplican. Previene: un botón o un texto que nadie aprobó, y una ruta o una fila de menú que se mueve sin que la ficha lo note.
  */
 
 type BotonDeLaFicha = Readonly<{
@@ -266,6 +266,7 @@ export const FICHA_DE_CUENTA_CORRIENTE = {
       usos: [MODELO + " (tipo de movimiento, con el medio de pago)"],
       fuente: MAQUETA_V2,
     },
+    ...TEXTO_DE_LA_COMPENSACION,
     "cuenta_corriente.movimiento.venta_anulada": {
       usos: [MODELO + " (tipo de movimiento)"],
       fuente: MAQUETA_V2,

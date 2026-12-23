@@ -111,6 +111,8 @@ export function verUnPresupuesto(
       validezHasta: p.validezHasta,
       estado: p.estado,
       vencido: p.vencido,
+      confirmarAlAceptar: p.confirmarAlAceptar,
+      conPdf: p.enviado,
       total: p.total,
       version: p.version,
       motivoDeRechazo: p.motivoDeRechazo,

@@ -1,5 +1,6 @@
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import type { TarifaArmada } from "./modelo-de-tarifas";
+import { ReglasDeLaTemporada } from "./ReglasDeLaTemporada";
 import estilos from "./Reservas.module.css";
 import {
   VentanaDeBajaDeTemporada,
@@ -9,8 +10,14 @@ import {
   VentanaDeQuitarConcepto,
   VentanaDeTemporada,
 } from "./VentanasDeTarifas.cliente";
+import type { QuitarRegla } from "./VentanasDeReglas.cliente";
+import {
+  VentanaDePrecios,
+  VentanaDePreciosDeLectura,
+  type GuardarPrecios,
+} from "./VentanasDePrecios.cliente";
 
-/** La ficha de una tarifa (maqueta aprobada, DEC-RES-077): su nombre, el redondeo, «Editar», «Pausar» o «Reactivar» y sus conceptos y temporadas. Los precios y las reglas llegan en los tramos siguientes. */
+/** La ficha de una tarifa (maqueta aprobada, DEC-RES-077): su nombre, el redondeo, «Editar», «Pausar» o «Reactivar» y sus conceptos y temporadas. Cada temporada con sus precios y sus reglas. */
 export function PantallaDeLaTarifa({
   tarifa,
   acciones,
@@ -24,6 +31,9 @@ export function PantallaDeLaTarifa({
     quitarConcepto: (conceptoId: string) => AccionDeFormulario;
     agregarTemporada: (claveDeCreacion: string) => AccionDeFormulario;
     darDeBajaTemporada: (temporadaId: string) => AccionDeFormulario;
+    guardarPrecios: (claveDeCreacion: string, temporadaId: string) => GuardarPrecios;
+    agregarRegla: (claveDeCreacion: string, temporadaId: string) => AccionDeFormulario;
+    quitarRegla: (claveDeCreacion: string, temporadaId: string) => QuitarRegla;
   }>;
   /** Una clave de creación nueva por cada vista: un doble clic o un reintento son un solo concepto. */
   nuevaClave: () => string;
@@ -118,16 +128,47 @@ export function PantallaDeLaTarifa({
             <div className={estilos["cabecera"]}>
               <span>{p.fechas}</span>
             </div>
-            {p.darDeBaja ? (
-              <div>
+            {p.faltan === null ? null : <p className={estilos["detalle"]}>{p.faltan}</p>}
+            <div className={estilos["acciones"]}>
+              {p.precios === null ? null : p.precios.editar ? (
+                <VentanaDePrecios
+                  // Con cada versión de la tarifa nace una ventana limpia, con su clave.
+                  key={`precios-${String(tarifa.version)}`}
+                  fechas={p.fechas}
+                  conceptos={p.precios.conceptos}
+                  grilla={tarifa.grilla}
+                  textos={tarifa.textos}
+                  guardar={acciones.guardarPrecios(nuevaClave(), p.id)}
+                />
+              ) : (
+                <VentanaDePreciosDeLectura
+                  fechas={p.fechas}
+                  conceptos={p.precios.conceptos}
+                  grilla={tarifa.grilla}
+                  textos={tarifa.textos}
+                />
+              )}
+              {p.darDeBaja ? (
                 <VentanaDeBajaDeTemporada
                   key={`baja-${String(tarifa.version)}`}
                   fechas={p.fechas}
                   accion={acciones.darDeBajaTemporada(p.id)}
                   textos={tarifa.textos}
                 />
-              </div>
-            ) : null}
+              ) : null}
+            </div>
+            {p.reglas === null ? null : (
+              <ReglasDeLaTemporada
+                titulo={p.reglas.titulo}
+                reglas={p.reglas.filas}
+                conceptos={p.reglas.conceptos}
+                editar={p.reglas.editar}
+                textos={tarifa.textosDeReglas}
+                version={tarifa.version}
+                agregar={() => acciones.agregarRegla(nuevaClave(), p.id)}
+                quitar={() => acciones.quitarRegla(nuevaClave(), p.id)}
+              />
+            )}
           </li>
         ))}
       </ul>

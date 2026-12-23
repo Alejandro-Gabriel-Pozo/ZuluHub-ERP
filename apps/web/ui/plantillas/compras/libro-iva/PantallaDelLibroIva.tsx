@@ -1,3 +1,4 @@
+import { Aviso } from "../../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
 import { RUTA_DE_EXPORTAR_EL_LIBRO_IVA, RUTA_DEL_LIBRO_IVA } from "../rutas-de-compras";
 import type { TextosDeCompras } from "../textos-de-compras";
@@ -10,6 +11,8 @@ export type PropsDePantallaDelLibroIva = Readonly<{
   /** El libro del período aplicado; `null` si todavía no se eligió ninguno (solo se ve el formulario). */
   libro: LibroIvaParaLaPantalla | null;
   textos: TextosDeCompras;
+  /** El título de la pantalla: es el nombre de la zona deslizable de la tabla. */
+  titulo: string;
   /** El período que se aplicó (lo que el servidor tomó de la dirección). */
   desde: string | null;
   hasta: string | null;
@@ -19,7 +22,13 @@ export type PropsDePantallaDelLibroIva = Readonly<{
  * «Libro IVA Compras» (PR-LIVA-1): el período, un enlace «Exportar» y la tabla del libro con sus totales por columna. SOLO LECTURA: ningún botón de acción. La tabla es la misma hoja que baja el Excel. Sin estado ni hooks propios:
  * es una página de servidor (el formulario del período es el único componente de cliente). El `h1` lo pone el armazón.
  */
-export function PantallaDelLibroIva({ libro, textos, desde, hasta }: PropsDePantallaDelLibroIva) {
+export function PantallaDelLibroIva({
+  libro,
+  textos,
+  titulo,
+  desde,
+  hasta,
+}: PropsDePantallaDelLibroIva) {
   const direccionDelArchivo =
     libro === null
       ? null
@@ -42,8 +51,10 @@ export function PantallaDelLibroIva({ libro, textos, desde, hasta }: PropsDePant
         hasta={hasta}
         textos={{ desde: textos.desde, hasta: textos.hasta, aplicar: textos.aplicarFiltros }}
       />
+      {libro === null || libro.aviso === null ? null : <Aviso tono="aviso">{libro.aviso}</Aviso>}
       {armado === null ? null : (
-        <div className={tabla["contenedor"]}>
+        // La tabla se desliza sola (no la página): la zona recibe el foco para moverla con el teclado.
+        <div className={tabla["contenedor"]} role="region" aria-label={titulo} tabIndex={0}>
           <table className={tabla["tabla"]}>
             <thead>
               <tr>

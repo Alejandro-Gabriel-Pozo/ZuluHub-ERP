@@ -11,6 +11,8 @@
   --vp-sombra: none;
   --vp-espaciado-titulo: 0;
   --vp-familia-titulos: var(--tipo-familia-titulos);
+  --vp-marca: var(--vp-primary, var(--brand-primary));
+  --vp-sobre-marca: var(--vp-on-primary, var(--brand-on-primary));
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -39,26 +41,6 @@
 /* Títulos. */
 .vista[data-titulos="SERIF"] {
   --vp-familia-titulos: Georgia, "Times New Roman", Times, serif;
-}
-
-/* Estilo. */
-.vista[data-estilo="CLARO_CON_BORDES"] {
-  --vp-borde: var(--borde-grosor-fuerte) solid var(--color-borde);
-  --vp-sombra: none;
-}
-
-.vista[data-estilo="MODERNO"] {
-  --vp-borde: 0 solid transparent;
-  --vp-sombra: var(--sombra-elevada);
-}
-
-.vista[data-estilo="CLASICO"] {
-  --vp-borde: var(--borde-grosor) solid var(--color-borde);
-  --vp-espaciado-titulo: 0.08em;
-}
-
-.vista[data-estilo="LUDICO"] {
-  --vp-borde: calc(var(--borde-grosor-fuerte) * 2) solid var(--color-borde);
 }
 
 /* Ingreso dividido o con imagen: el panel de la marca y el formulario, lado a lado cuando hay lugar. */
@@ -155,4 +137,127 @@
   color: var(--vp-on-primary, var(--brand-on-primary));
   font-weight: var(--tipo-peso-fuerte);
   text-align: center;
+}
+
+/*
+ * LOS CUATRO ESTILOS (referencia aprobada por el dueño, 23/12/2026). El estilo solo cambia trazo, relieve, fondo y cómo se marca lo importante: la superficie, las esquinas, los títulos y el ingreso son
+ * elecciones aparte y se siguen viendo. La superficie elegida manda: un estilo solo tiñe el fondo si la superficie es la neutra. Nunca hay texto sobre el acento (ese contraste no se mide). Los colores
+ * derivados de la marca (`oklch(from …)`) van detrás de `@supports`, con un valor legible de respaldo.
+ */
+
+/* Claro con bordes: marco fino, sin sombra, botón pleno de la marca. */
+.vista[data-estilo="CLARO_CON_BORDES"] {
+  --vp-borde: var(--borde-grosor) solid var(--color-borde);
+}
+
+/* Moderno mixto (sin menú fijo): fondo casi blanco, tarjeta blanca de borde claro, panel y botón principal casi negros. */
+.vista[data-estilo="MODERNO"] {
+  --vp-moderno-fondo: #f7f8f9;
+  --vp-moderno-borde: #e3e5ea;
+  --vp-moderno-pleno: #111317;
+  --vp-moderno-sobre-pleno: #ffffff;
+  --vp-borde: var(--borde-grosor) solid var(--vp-moderno-borde);
+}
+
+.vista[data-estilo="MODERNO"][data-superficie="NEUTRA"] {
+  background: var(--vp-moderno-fondo);
+}
+
+.vista[data-estilo="MODERNO"][data-superficie="NEUTRA"] .tarjeta {
+  background: var(--vp-fondo, var(--color-fondo));
+}
+
+.vista[data-estilo="MODERNO"] .panel,
+.vista[data-estilo="MODERNO"] .boton {
+  border-color: transparent;
+  background: var(--vp-moderno-pleno);
+  color: var(--vp-moderno-sobre-pleno);
+}
+
+/* La marca se ve en el nombre del panel (aclarada, para que se lea sobre el casi negro) y en la línea de acento. */
+@supports (color: oklch(from red l c h)) {
+  .vista[data-estilo="MODERNO"] .panelNombre {
+    color: oklch(from var(--vp-marca) 0.85 c h);
+  }
+}
+
+/* Clásico: sin caja, líneas finas, doble raya de la marca arriba y títulos en el color de la marca. */
+.vista[data-estilo="CLASICO"] {
+  --vp-espaciado-titulo: 0.04em;
+  --vp-borde: var(--borde-grosor) solid var(--color-borde);
+}
+
+.vista[data-estilo="CLASICO"] .tarjeta,
+.vista[data-estilo="CLASICO"] .panel {
+  border: 0;
+  border-top: 3px double var(--vp-marca);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-texto);
+}
+
+.vista[data-estilo="CLASICO"] .campo {
+  border-width: var(--borde-grosor);
+}
+
+.vista[data-estilo="CLASICO"] .etiqueta {
+  letter-spacing: var(--vp-espaciado-titulo);
+}
+
+/* Lúdico: marco grueso de la marca con relieve, esquinas algo desparejas, panel a rayas con borde ondulado y título con subrayado ondulado. */
+.vista[data-estilo="LUDICO"] {
+  --vp-borde: 3px solid var(--vp-marca);
+  --vp-sombra: 0 5px 0 var(--vp-marca);
+}
+
+.vista[data-estilo="LUDICO"]:not([data-esquinas="RECTA"]) .tarjeta,
+.vista[data-estilo="LUDICO"]:not([data-esquinas="RECTA"]) .boton {
+  border-radius: calc(var(--vp-radio) * 1.25) calc(var(--vp-radio) * 0.75)
+    calc(var(--vp-radio) * 1.25) calc(var(--vp-radio) * 0.5);
+}
+
+.vista[data-estilo="LUDICO"] .panel {
+  border: 0;
+  padding-bottom: var(--espacio-6);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--vp-marca) 0 0.75rem,
+    color-mix(in srgb, var(--vp-marca) 70%, white) 0.75rem 1.5rem
+  );
+  box-shadow: none;
+  mask: radial-gradient(0.5rem at 50% 100%, transparent 98%, black) 0 0 / 1rem 100% repeat-x;
+}
+
+/* El texto del panel va sobre el principal liso (el par que sí se mide), no sobre las rayas. */
+.vista[data-estilo="LUDICO"] .panelNombre,
+.vista[data-estilo="LUDICO"] .imagen {
+  padding: var(--espacio-2) var(--espacio-3);
+  border-radius: var(--vp-radio);
+  background: var(--vp-marca);
+  color: var(--vp-sobre-marca);
+}
+
+.vista[data-estilo="LUDICO"] .nombre {
+  font-weight: 800;
+  text-decoration: underline wavy var(--vp-accent, var(--brand-accent)) 2px;
+  text-underline-offset: 0.3em;
+}
+
+/* Los títulos en color de marca se oscurecen: un principal claro (amarillo) no se leería sobre el fondo. */
+.vista[data-estilo="CLASICO"] .nombre,
+.vista[data-estilo="CLASICO"] .panelNombre,
+.vista[data-estilo="LUDICO"] .nombre {
+  color: var(--color-texto);
+}
+
+@supports (color: oklch(from red l c h)) {
+  .vista[data-estilo="CLASICO"] .nombre,
+  .vista[data-estilo="CLASICO"] .panelNombre,
+  .vista[data-estilo="LUDICO"] .nombre {
+    color: oklch(from var(--vp-marca) min(l, 0.45) c h);
+  }
+
+  .vista[data-estilo="LUDICO"][data-superficie="NEUTRA"] {
+    background: oklch(from var(--vp-marca) 0.97 min(c, 0.03) h);
+  }
 }

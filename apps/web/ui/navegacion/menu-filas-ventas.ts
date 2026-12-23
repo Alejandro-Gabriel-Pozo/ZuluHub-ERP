@@ -14,6 +14,7 @@ import {
   RUTA_DE_BLOQUEOS,
   RUTA_DE_CALENDARIO,
   RUTA_DE_CAMAS,
+  RUTA_DE_CORTESIAS,
   RUTA_DE_TARIFAS,
   RUTA_DE_CARGAR_RESERVA,
   RUTA_DE_HABITACIONES,
@@ -327,6 +328,19 @@ export const FILAS_DE_VENTAS = [
     perilla: null,
     href: RUTA_DE_TARIFAS,
     etiqueta: "reservas.tarifas.titulo",
+    departamento: null,
+  },
+  // «Cortesías»: el reporte de noches sin cargo (DEC-RES-058 y 065); lo ve quien puede darlas.
+  {
+    tipo: "pantalla",
+    clave: "cortesias",
+    area: "ventas",
+    grupo: "reservas",
+    modulo: "reservas",
+    accion: "estadias.dar_cortesia",
+    perilla: null,
+    href: RUTA_DE_CORTESIAS,
+    etiqueta: "cierre.control.cortesias",
     departamento: null,
   },
   {

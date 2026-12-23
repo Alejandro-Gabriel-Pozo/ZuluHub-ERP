@@ -62,7 +62,6 @@ export const FICHA_DE_DIFERENCIAS_OBSERVADAS = {
   textos: {
     "stock.observada.pantalla": del("título de la pantalla y de la pestaña"),
     "stock.observada.aviso": del(PANTALLA + " (qué muestra la pantalla)"),
-    "stock.observada.limite": del(PANTALLA + " (lo que la pantalla no puede decir)"),
     "stock.observada.faltan_conteos": del(PANTALLA + " (artículo sin dos conteos en el período)"),
     "stock.observada.falto": del(MODELO + " (rótulo de lo que faltó)"),
     "stock.observada.sobro": del(MODELO + " (rótulo de lo que sobró)"),

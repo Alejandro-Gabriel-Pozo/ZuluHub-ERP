@@ -96,7 +96,12 @@ export const TEXTOS_DE_PRESUPUESTOS = {
   "presupuestos.referencia.archivo": deReferencia("Archivo adjunto"),
   "presupuestos.referencia.adjuntar": deReferencia("Adjuntar"),
   "presupuestos.referencia.quitar": deReferencia("Quitar"),
-  "presupuestos.referencia.confirmar_sin_archivo": deReferencia("Confirmar sin archivo"),
-  "presupuestos.referencia.confirmado_sin_archivo": deReferencia("Confirmado sin archivo"),
+  "presupuestos.referencia.marcar_sin_archivo": deReferencia("Confirmar sin archivo"),
+  "presupuestos.referencia.marcado_sin_archivo": deReferencia("Confirmado sin archivo"),
   "presupuestos.referencia.descargar": deReferencia("Descargar"),
+  // El tope es solo de presupuestos y el mensaje lo dice (dueño, DEC-VEN-133).
+  "presupuestos.referencia.archivo_grande": {
+    ...t("El archivo supera el límite de 3,5 MB."),
+    fuente: { decision: "DEC-VEN-133" } as const,
+  },
 } as const;

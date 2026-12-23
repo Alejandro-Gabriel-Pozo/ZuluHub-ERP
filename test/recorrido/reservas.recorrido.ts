@@ -1,9 +1,16 @@
+import { randomUUID } from "node:crypto";
 import { chromium, type Browser, type BrowserContext, type Locator, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { abrirAreaDelMenu } from "./apoyo/menu";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 import { esperarLaAccion, otraPestana } from "./apoyo/accion";
+import { empresaId, personaId } from "../../src/primitivas/identificadores/marca";
+import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
+import { productoDeBase } from "../integracion/catalogo-apoyo";
+import { comoEmpresa } from "../integracion/entorno";
+import { hoyDeNegocio } from "../integracion/reloj-de-la-corrida";
+import { armarCasosDeReservas, crearEntornoDeReservas } from "../integracion/reservas-apoyo";
 
 /**
  * PR-RES-1, «Bloqueos», «Armados», «Camas», «Calendario», «Cargar reserva» y «Reserva» (desde «Ver reserva» del Calendario: reprogramar una habitación desde el menú con doble toque y una pestaña vieja, DEC-RES-049; entrada, salida y cancelar con motivo; y, para el huésped que ya se alojó, el aviso y «Crear cliente a partir de este huésped», que pasa por Clientes y vuelve con las habitaciones vinculadas, DEC-RES-048): «Habitaciones», «Tipos de habitación», «Bloqueos», «Armados», «Camas», «Calendario» y «Cargar reserva» de punta a punta, con la app REAL construida, un navegador real y una base real. El módulo `reservas` sigue «en desarrollo» en el catálogo:
@@ -89,6 +96,36 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await respuesta;
     await pagina.getByText("Hospedaje · 2 adultos · 1 menor · 2 plazas · 0 habitaciones").waitFor();
     expect(await tipos("Doble")).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("agrega un tipo de la empresa con DOBLE toque, lo asigna al tipo «Doble» y, en uso, no se puede dar de baja", async () => {
+    await pagina.getByRole("button", { name: "Agregar tipo de la empresa" }).click();
+    const alta = pagina.getByRole("dialog");
+    await alta.getByLabel("Nombre", { exact: true }).fill("Doble de la empresa");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const creado = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await alta.getByRole("button", { name: "Guardar" }).dblclick();
+    await creado;
+    await pagina.getByText("Sin tipo de la empresa", { exact: true }).waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from tipo_de_habitacion_de_empresa where empresa_id = $1",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+
+    await pagina.getByRole("button", { name: "Editar tipo", exact: true }).click();
+    const editar = pagina.getByRole("dialog");
+    await editar.getByLabel("Tipo de la empresa").selectOption({ label: "Doble de la empresa" });
+    await editar.getByRole("button", { name: "Guardar" }).click();
+    await pagina.getByText("Tipo de la empresa: Doble de la empresa").waitFor();
+
+    await pagina.getByRole("button", { name: "Dar de baja", exact: true }).click();
+    const baja = pagina.getByRole("dialog");
+    await baja.getByRole("button", { name: "Dar de baja", exact: true }).click();
+    await baja.getByText("Hay sucursales que usan este tipo.").waitFor();
+    await baja.getByRole("button", { name: "Cancelar" }).click();
     expect(vigilante.tomar()).toEqual([]);
   });
 
@@ -572,9 +609,9 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(await h102.getByRole("button").count()).toBe(0);
 
     // «103»: «Cancelar» pide el motivo; sin motivo no se ofrece confirmar.
-    await h103.getByRole("button", { name: "Cancelar" }).click();
+    await h103.getByRole("button", { name: "Cancelar habitación" }).click();
     const cancelar = pagina.getByRole("dialog", { name: "Cancelar · Habitación 103" });
-    const confirmar = cancelar.getByRole("button", { name: "Cancelar", exact: true });
+    const confirmar = cancelar.getByRole("button", { name: "Cancelar habitación", exact: true });
     expect(await confirmar.isDisabled()).toBe(true);
     await cancelar.getByLabel("Motivo", { exact: true }).fill("El huésped avisó que no viaja");
     expect(await confirmar.isDisabled()).toBe(false);
@@ -763,6 +800,138 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     );
     await pagina.getByText("Esta acción no está permitida").waitFor();
     expect(await sinCliente(dosHabitaciones)).toBe(2);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("«Cortesías»: desde el menú se llega al reporte del mes; el período viaja en la dirección y sin noches sin cargo dice «Sin resultados»", async () => {
+    await pagina.goto(`${mundo.url}/reservas/calendario`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Cortesías", exact: true }).click();
+    await pagina.waitForURL("**/reservas/cortesias");
+    await pagina.goto(`${mundo.url}/reservas/cortesias`);
+    await pagina.waitForLoadState("networkidle");
+    const principal = pagina.getByRole("main");
+    await principal.getByText("Sin resultados", { exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await principal.getByLabel("Desde", { exact: true }).fill("2026-01-01");
+    await principal.getByRole("button", { name: "Aplicar filtros" }).click();
+    await pagina.waitForURL(/\/reservas\/cortesias\?desde=2026-01-01&hasta=\d{4}-\d{2}-\d{2}$/);
+    await principal.getByText("Sin resultados", { exact: true }).waitFor();
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  /** Una reserva de dos noches con su precio pactado (200 en total), sembrada con los casos de uso: ninguna pantalla pacta todavía un precio por noche. */
+  const sembrarReservaConPrecio = async (): Promise<string> => {
+    const { dueno, propia } = mundo.mundo;
+    const una = async (sql: string) =>
+      (await dueno.query<{ v: string }>(sql, [mundo.empresa])).rows[0]?.v as string;
+    const sucursal = await una(
+      "select id as v from sucursal where empresa_id = $1 order by creado_en limit 1",
+    );
+    const persona = await una(
+      "select persona_id as v from membresia where empresa_id = $1 and rol = 'GERENTE' limit 1",
+    );
+    const entorno = crearEntornoDeReservas(propia.base, 2);
+    try {
+      const casos = armarCasosDeReservas(entorno);
+      const ctx = {
+        // La puerta por la que entra el gerente es la marca del recorrido.
+        ...comoEmpresa(empresaId(mundo.empresa), personaId(persona), mundo.mundo.marcaA),
+        ahora: new Date(),
+      };
+      const valor = <T>(r: { ok: true; valor: T } | { ok: false; error: unknown }): T => {
+        if (!r.ok) throw new Error(`se esperaba ok y fue ${JSON.stringify(r.error)}`);
+        return r.valor;
+      };
+      const tipo = valor(
+        await casos.crearTipoDeHabitacion(ctx, {
+          id: randomUUID(),
+          sucursalId: sucursal,
+          nombre: "Con precio",
+          encuadre: "HOSPEDAJE",
+          capacidad: {
+            maximoAdultos: 2,
+            maximoMenores: 0,
+            plazas: 2,
+            plazasEnCamaCompartida: 0,
+            maximoCamasExtra: 0,
+            maximoCunas: 0,
+          },
+        }),
+      ).tipo.id;
+      const habitacion = valor(
+        await casos.crearHabitacion(ctx, {
+          id: randomUUID(),
+          sucursalId: sucursal,
+          nombre: "301",
+          tipoId: tipo,
+        }),
+      ).habitacion.id;
+      const dia = (n: number) => valor(sumarDiasCiviles(hoyDeNegocio(), n));
+      const estadiaId = randomUUID();
+      const { reserva } = valor(
+        await casos.crearReserva(ctx, {
+          id: randomUUID(),
+          habitaciones: [
+            {
+              id: estadiaId,
+              habitacionId: habitacion,
+              entrada: dia(20),
+              salida: dia(22),
+              titular: "Gómez, Luz",
+              adultos: 2,
+              menores: 0,
+            },
+          ],
+        }),
+      );
+      const producto = await productoDeBase(dueno, empresaId(mundo.empresa), {
+        nombre: "Alojamiento",
+      });
+      valor(
+        await casos.pactarPrecio(ctx, {
+          id: randomUUID(),
+          estadiaId,
+          productoId: producto,
+          total: "200",
+        }),
+      );
+      return reserva.id;
+    } finally {
+      await entorno.cerrar();
+    }
+  };
+
+  it("«Reserva», el precio de una noche: «Editar» el importe con su motivo, «Quitar» la otra y «Copiar» la primera; cada cambio queda auditado una vez", async () => {
+    const reservaId = await sembrarReservaConPrecio();
+    await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
+    await pagina.waitForLoadState("networkidle");
+    const principal = pagina.getByRole("main");
+    const total = (importe: string) => principal.getByRole("row", { name: `Total $ ${importe}` });
+    const filas = principal.getByRole("row", { name: /^\d{2}\/\d{2}\/\d{4}/ });
+    await total("200,00").waitFor();
+    await filas.first().getByRole("button", { name: "Editar" }).click();
+    const editar = pagina.getByRole("dialog", { name: /^Editar · Habitación 301 · / });
+    // La empresa del recorrido no tiene el catálogo, así que el concepto sale sin nombre.
+    await editar.getByLabel("Importe · No disponible").fill("150");
+    await editar.getByLabel("Motivo", { exact: true }).fill("Temporada");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await editar.getByRole("button", { name: "Guardar" }).dblclick();
+    await total("250,00").waitFor();
+    await filas.last().getByRole("button", { name: "Quitar" }).click();
+    const quitar = pagina.getByRole("dialog", { name: /^Quitar · Habitación 301 · / });
+    await quitar.getByLabel("Motivo", { exact: true }).fill("Error de carga");
+    await quitar.getByRole("button", { name: "Quitar" }).click();
+    await total("150,00").waitFor();
+    await filas.first().getByRole("button", { name: "Copiar" }).click();
+    await total("300,00").waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from auditoria_empresa where empresa_id = $1 and accion in ('PRECIO_AJUSTADO', 'PRECIO_QUITADO')",
+        [mundo.empresa],
+      ),
+    ).toBe(2);
     expect(vigilante.tomar()).toEqual([]);
   });
 });

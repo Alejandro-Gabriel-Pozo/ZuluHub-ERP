@@ -195,15 +195,23 @@ export const FICHA_DE_PRESUPUESTO = {
     "presupuestos.referencia.archivo": { usos: [DEL_PRESUPUESTO], fuente: DE_LAS_REFERENCIAS },
     "presupuestos.referencia.adjuntar": { usos: [DEL_PRESUPUESTO], fuente: DE_LAS_REFERENCIAS },
     "presupuestos.referencia.quitar": { usos: [DEL_PRESUPUESTO], fuente: DE_LAS_REFERENCIAS },
-    "presupuestos.referencia.confirmar_sin_archivo": {
+    "presupuestos.referencia.marcar_sin_archivo": {
       usos: [DEL_PRESUPUESTO],
       fuente: DE_LAS_REFERENCIAS,
     },
-    "presupuestos.referencia.confirmado_sin_archivo": {
+    "presupuestos.referencia.marcado_sin_archivo": {
       usos: [DEL_PRESUPUESTO],
       fuente: DE_LAS_REFERENCIAS,
     },
     "presupuestos.referencia.descargar": { usos: [DEL_PRESUPUESTO], fuente: DE_LAS_REFERENCIAS },
+    "presupuestos.referencia.archivo_grande": {
+      usos: [DEL_PRESUPUESTO],
+      fuente: {
+        decidio:
+          "Dueño, 23/12/2026: «si el archivo supera 3,5 MB, el mensaje dice el límite»; las palabras, supuesto de la sesión (DEC-VEN-133)",
+        donde: "arquitectura/decisiones/registro/DEC-VEN-133.json del repositorio de código",
+      },
+    },
     "presupuestos.pdf.titulo": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_FIRMA },
     "presupuestos.pdf.borrador": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_FIRMA },
     "presupuestos.pdf.emitido": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_FIRMA },

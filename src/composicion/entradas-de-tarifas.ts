@@ -55,6 +55,61 @@ const BAJA_DE_TEMPORADA = z.object({
   temporadaId: identificador,
 });
 
+const CARGA_DE_PRECIOS = z.object({
+  claveDeCreacion: identificador,
+  tarifaId: identificador,
+  versionEsperada: entero,
+  temporadaId: identificador,
+  /** Solo las casillas que cambiaron. Cuántas entran en una carga y qué valores valen lo decide el módulo. */
+  cambios: z.array(
+    z.object({
+      categoriaId: identificador,
+      productoId: identificador,
+      clave: texto,
+      adultos: z.number().int().nullable(),
+      armadoId: identificador.nullable(),
+      /** `null` = retirar el precio. */
+      importe: texto.nullable(),
+    }),
+  ),
+});
+
+const CARGA_DE_FERIADO = z.object({ claveDeCreacion: identificador, fecha: FECHA, nombre: texto });
+const BAJA_DE_FERIADO = z.object({ feriadoId: identificador });
+
+const AGREGAR_REGLA = z.object({
+  claveDeCreacion: identificador,
+  tarifaId: identificador,
+  versionEsperada: entero,
+  temporadaId: identificador,
+  cuando: z.enum(["DIA_DE_SEMANA", "FERIADO"]),
+  /** 1 = lunes … 7 = domingo; vacío en un feriado. */
+  diaDeSemana: z.enum(["", "1", "2", "3", "4", "5", "6", "7"]),
+  productoId: identificador,
+  /** Vacío = todos los tipos. */
+  categoriaId: z.union([z.literal(""), identificador]),
+  /** Vacío = todas; si no, el id del armado o la cantidad de adultos. */
+  ocupacion: texto,
+  tipo: texto,
+  valor: texto,
+});
+const QUITAR_REGLA = z.object({
+  claveDeCreacion: identificador,
+  tarifaId: identificador,
+  versionEsperada: entero,
+  temporadaId: identificador,
+  /** La combinación de la regla que se quita, como la mostró la ficha. */
+  combinacion: z.object({
+    cuando: texto,
+    diaDeSemana: z.number().int().nullable(),
+    productoId: identificador,
+    categoriaId: identificador.nullable(),
+    clave: texto.nullable(),
+    adultos: z.number().int().nullable(),
+    armadoId: identificador.nullable(),
+  }),
+});
+
 export const leerElPedidoDeCrearTarifa = (crudo: unknown) => leer(CREAR, crudo);
 export const leerElPedidoDeEditarTarifa = (crudo: unknown) => leer(EDITAR, crudo);
 export const leerElPedidoDeUnaTarifa = (crudo: unknown) => leer(UNA, crudo);
@@ -62,3 +117,8 @@ export const leerElPedidoDeAgregarConcepto = (crudo: unknown) => leer(AGREGAR_CO
 export const leerElPedidoDeQuitarConcepto = (crudo: unknown) => leer(QUITAR_CONCEPTO, crudo);
 export const leerElPedidoDeAgregarTemporada = (crudo: unknown) => leer(AGREGAR_TEMPORADA, crudo);
 export const leerElPedidoDeBajaDeTemporada = (crudo: unknown) => leer(BAJA_DE_TEMPORADA, crudo);
+export const leerElPedidoDeCargaDePrecios = (crudo: unknown) => leer(CARGA_DE_PRECIOS, crudo);
+export const leerElPedidoDeCargaDeFeriado = (crudo: unknown) => leer(CARGA_DE_FERIADO, crudo);
+export const leerElPedidoDeBajaDeFeriado = (crudo: unknown) => leer(BAJA_DE_FERIADO, crudo);
+export const leerElPedidoDeAgregarRegla = (crudo: unknown) => leer(AGREGAR_REGLA, crudo);
+export const leerElPedidoDeQuitarRegla = (crudo: unknown) => leer(QUITAR_REGLA, crudo);

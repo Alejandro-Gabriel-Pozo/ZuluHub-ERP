@@ -36,6 +36,7 @@ const conPermisos = (acciones: string[], activos: string[] = ["reservas"]) => {
   });
 };
 const NINGUNA = {
+  editarTiposDeEmpresa: false,
   crearTipo: false,
   editarTipo: false,
   desactivarTipo: false,
@@ -62,6 +63,8 @@ const NINGUNA = {
   editarEstadia: false,
   crearCliente: false,
   reprogramarEstadia: false,
+  ajustarPrecio: false,
+  copiarPrecio: false,
   crearTarifa: false,
   editarTarifa: false,
   pausarTarifa: false,
@@ -76,6 +79,7 @@ describe("ofertasDeReservas", () => {
   it("con todas las acciones (gerente o administrador): todos los botones", async () => {
     conPermisos([
       "tipos_de_habitacion.ver",
+      "tipos_de_empresa.editar",
       "tipos_de_habitacion.crear",
       "tipos_de_habitacion.editar",
       "tipos_de_habitacion.desactivar",
@@ -111,8 +115,11 @@ describe("ofertasDeReservas", () => {
       "tarifas.editar",
       "tarifas.pausar",
       "tarifas.reactivar",
+      "estadias.ajustar_precio",
+      "estadias.pactar_precio",
     ]);
     expect(await ofertas()).toEqual({
+      editarTiposDeEmpresa: true,
       crearTipo: true,
       editarTipo: true,
       desactivarTipo: true,
@@ -139,6 +146,8 @@ describe("ofertasDeReservas", () => {
       editarEstadia: true,
       crearCliente: true,
       reprogramarEstadia: true,
+      ajustarPrecio: true,
+      copiarPrecio: true,
       crearTarifa: true,
       editarTarifa: true,
       pausarTarifa: true,
@@ -202,6 +211,7 @@ describe("pantallasVisiblesDeReservas (las pestañas)", () => {
     armados: false,
     camas: false,
     tarifas: false,
+    cortesias: false,
   };
   const pantallas = async (): Promise<Record<string, boolean>> => {
     const modulo = (await import(/* @vite-ignore */ RUTA)) as {
@@ -217,6 +227,7 @@ describe("pantallasVisiblesDeReservas (las pestañas)", () => {
       "armados.ver",
       "camas.ver",
       "tarifas.ver",
+      "estadias.dar_cortesia",
     ]);
     expect(await pantallas()).toEqual({
       ...NINGUNA_PANTALLA,
@@ -225,6 +236,7 @@ describe("pantallasVisiblesDeReservas (las pestañas)", () => {
       armados: true,
       camas: true,
       tarifas: true,
+      cortesias: true,
     });
     conPermisos(["habitaciones.ver"]);
     expect(await pantallas()).toEqual({ ...NINGUNA_PANTALLA, habitaciones: true });

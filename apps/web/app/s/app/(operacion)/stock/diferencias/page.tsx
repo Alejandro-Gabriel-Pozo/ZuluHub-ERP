@@ -32,7 +32,6 @@ export default async function PaginaDeDiferencias({ searchParams }: PropsDePagin
             hasta: texto({}, "fiscal.pantalla.listado_rotulo_hasta"),
             aplicar: texto({}, "fiscal.pantalla.listado_aplicar"),
             aviso: texto({}, "stock.observada.aviso"),
-            limite: texto({}, "stock.observada.limite"),
             articulos: texto({}, "stock.accion.articulo"),
             faltanConteos: texto({}, "stock.observada.faltan_conteos"),
             porcentaje: texto({}, "stock.observada.porcentaje"),

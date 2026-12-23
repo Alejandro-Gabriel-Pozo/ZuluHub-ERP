@@ -18,9 +18,14 @@ import {
   crearRepositorioDeTiposDeHabitacion,
   type RepositorioDeTiposDeHabitacion,
 } from "./repositorio-de-tipos";
+import {
+  crearRepositorioDeTiposDeEmpresa,
+  type RepositorioDeTiposDeEmpresa,
+} from "./repositorio-de-tipos-de-empresa";
 
 export type RepositoriosDeReservas = Readonly<{
   tiposDeHabitacion: RepositorioDeTiposDeHabitacion;
+  tiposDeEmpresa: RepositorioDeTiposDeEmpresa;
   habitaciones: RepositorioDeHabitaciones;
   bloqueos: RepositorioDeBloqueos;
   estadias: RepositorioDeEstadias;
@@ -38,6 +43,7 @@ export function crearRepositoriosDeReservas(db: {
   const tablas = db.withTables<ReservasDb>();
   return {
     tiposDeHabitacion: crearRepositorioDeTiposDeHabitacion(tablas),
+    tiposDeEmpresa: crearRepositorioDeTiposDeEmpresa(tablas),
     habitaciones: crearRepositorioDeHabitaciones(tablas),
     bloqueos: crearRepositorioDeBloqueos(tablas),
     estadias: crearRepositorioDeEstadias(tablas),

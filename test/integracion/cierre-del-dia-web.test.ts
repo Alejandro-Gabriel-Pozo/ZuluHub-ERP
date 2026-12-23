@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import {
   cancelarElCierre,
   cerrarElDia,
+  registrarLaDiferencia,
   corregirElMedio,
   darElConforme,
   declararElTotal,
@@ -23,8 +24,13 @@ import {
   type JornadaLista,
   type OpcionesDeJornada,
 } from "./caja-cierre-del-dia-apoyo";
-import { REGLAS_DE_CAJA, armarCaja, crearEntornoDeCaja } from "./caja-configuracion-apoyo";
-import { claveNueva, pesos } from "./caja-operacion-apoyo";
+import {
+  REGLAS_DE_CAJA,
+  armarCaja,
+  crearEntornoDeCaja,
+  sumarPersona,
+} from "./caja-configuracion-apoyo";
+import { claveNueva, conAhora, pesos } from "./caja-operacion-apoyo";
 import { rubroDeBase } from "./compras-gastos-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 
@@ -385,7 +391,9 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
     // Cerrada: la conciliación es la foto guardada y ya no se puede corregir ni declarar.
     expect(cerrada.conciliacion?.enVivo).toBe(false);
     expect(cerrada.cobros?.cobros.every((x) => !x.correccionPosible)).toBe(true);
-    expect(cerrada.medios).toEqual([]);
+    // Cerrada ya no se corrige nada, pero los medios se ofrecen para «Registrar diferencia».
+    expect(cerrada.cajasDelDia).toHaveLength(1);
+    expect(cerrada.medios.length).toBeGreaterThan(0);
     // Repetir el mismo pedido sobre la jornada cerrada es el mismo cierre; otro contenido, el genérico.
     expect((await cerrar({}, 71)).ok).toBe(true);
     expect(codigoDe(await cerrar({ reconocimientos: [] }, 72))).toBe(GENERICO);
@@ -708,6 +716,73 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
       yaEstabaAbierta: true,
     });
     expect((await cargar(m, j)).estado).toBe("ABIERTA");
+  });
+
+  it("«Registrar diferencia» en el día cerrado: sale el faltante en negativo una sola vez (también a la vez), el día no cambia; día abierto, operador y otra empresa no entran", async () => {
+    const m = await mundo();
+    const j = await listo(m, [{ medio: "EFECTIVO", importe: "100.00" }]);
+    const pedidoDe = (extra: Record<string, unknown> = {}) => ({
+      claveDeIdempotencia: claveNueva(),
+      fechaDeNegocio: j.fecha,
+      sesionId: j.sesionId,
+      medioDePagoId: m.medios.EFECTIVO,
+      cuentaDeCobroId: null,
+      sentido: "FALTANTE",
+      importe: "20.00",
+      motivo: "Faltó en el recuento",
+      ...extra,
+    });
+    const cuantas = () =>
+      contar("select count(*) as n from diferencia_de_jornada_cerrada where empresa_id = $1", [
+        m.empresa,
+      ]);
+    // Con el día todavía sin cerrar no entra, y sale como el genérico (no como una falla inesperada).
+    expect(codigoDe(await registrarLaDiferencia(d, j.ctx(44), pedidoDe()))).toBe(GENERICO);
+    expect((await cargar(m, j, 44)).cajasDelDia).toEqual([]);
+    await dato(empezar(m, j));
+    const enCierre = await cargar(m, j);
+    await dato(
+      cerrarElDia(d, j.ctx(60), m.sucursal, {
+        fechaDeNegocio: j.fecha,
+        huellaVista: enCierre.huella,
+        reconocimientos: [],
+      }),
+    );
+    const cerrado = await cargar(m, j, 70);
+    expect(cerrado.cajasDelDia.map((c) => c.sesionId)).toEqual([j.sesionId]);
+    expect(cerrado.medios.length).toBeGreaterThan(0);
+
+    // DEC-CAJ-142: toda diferencia se justifica. Sin motivo (vacío o solo espacios) no se registra.
+    for (const motivo of ["", "   "]) {
+      expect(codigoDe(await registrarLaDiferencia(d, j.ctx(70), pedidoDe({ motivo })))).toBe(
+        GENERICO,
+      );
+    }
+    expect(await cuantas()).toBe(0);
+
+    const unico = pedidoDe();
+    const [a, b] = await Promise.all([
+      registrarLaDiferencia(d, j.ctx(71), unico),
+      registrarLaDiferencia(d, j.ctx(71), unico),
+    ]);
+    const c = await registrarLaDiferencia(d, j.ctx(72), unico);
+    expect([codigoDe(a), codigoDe(b), codigoDe(c)]).toEqual(["OK", "OK", "OK"]);
+    expect(c.ok && c.dato.yaExistia).toBe(true);
+    expect(await cuantas()).toBe(1);
+    const visto = await cargar(m, j, 73);
+    expect(visto.correccionesPosteriores.map((x) => x.importe)).toEqual(["-20.00"]);
+    expect(visto.conciliacion?.lineas).toEqual(cerrado.conciliacion?.lineas);
+
+    const operador = await sumarPersona(dueno, m, "OPERADOR", true);
+    const delOperador = await registrarLaDiferencia(
+      d,
+      conAhora(operador(), j.ctx(74).ahora),
+      pedidoDe(),
+    );
+    expect(delOperador.ok).toBe(false);
+    const otra = await mundo();
+    expect((await registrarLaDiferencia(d, otra.ctx(), pedidoDe())).ok).toBe(false);
+    expect(await cuantas()).toBe(1);
   });
 
   it("opera la jornada más vieja sin cerrar: con ayer abierto no se ve hoy; al cerrar ayer, aparece hoy", async () => {
