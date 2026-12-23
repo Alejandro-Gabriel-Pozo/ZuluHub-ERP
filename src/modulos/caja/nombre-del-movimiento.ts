@@ -15,7 +15,12 @@ export type OrigenDeEgresoParaNombrar = (typeof ORIGENES_DE_EGRESO)[number];
 export const ORIGENES_DE_INGRESO = ["REINTEGRO_DE_PROVEEDOR"] as const;
 export type OrigenDeIngresoParaNombrar = (typeof ORIGENES_DE_INGRESO)[number];
 
-export type OrigenParaNombrar = OrigenDeEgresoParaNombrar | OrigenDeIngresoParaNombrar;
+/** El cobro que nace de un ingreso de dinero sin ticket (DEC-CAJ-136): se nombra por su origen, no «Cobro». */
+export const ORIGENES_DE_COBRO = ["INGRESO_DE_DINERO"] as const;
+export type OrigenDeCobroParaNombrar = (typeof ORIGENES_DE_COBRO)[number];
+
+export type OrigenParaNombrar =
+  OrigenDeEgresoParaNombrar | OrigenDeIngresoParaNombrar | OrigenDeCobroParaNombrar;
 
 /** Los nombres posibles de un movimiento. La pantalla tiene un texto aprobado para cada uno (una prueba compara las dos listas). */
 export const NOMBRES_DE_MOVIMIENTO = [
@@ -29,6 +34,7 @@ export const NOMBRES_DE_MOVIMIENTO = [
   "SALIDA_DE_DINERO",
   "DEVOLUCION",
   "REINTEGRO_DE_PROVEEDOR",
+  "INGRESO_DE_DINERO",
 ] as const;
 export type NombreDeMovimiento = (typeof NOMBRES_DE_MOVIMIENTO)[number];
 
@@ -57,20 +63,26 @@ const NOMBRE_DEL_ORIGEN_DE_INGRESO: Readonly<
   REINTEGRO_DE_PROVEEDOR: "REINTEGRO_DE_PROVEEDOR",
 };
 
+function esOrigenDeCobro(origen: OrigenParaNombrar): origen is OrigenDeCobroParaNombrar {
+  return (ORIGENES_DE_COBRO as readonly string[]).includes(origen);
+}
+
 function esOrigenDeIngreso(origen: OrigenParaNombrar): origen is OrigenDeIngresoParaNombrar {
   return (ORIGENES_DE_INGRESO as readonly string[]).includes(origen);
 }
 
 /**
- * El nombre de un movimiento. El origen solo cuenta si corresponde al sentido de la clase: uno de egreso en un `EGRESO_MANUAL`, uno de ingreso en un `INGRESO_MANUAL`; cualquier otra combinación se ignora (un cobro no tiene
- * origen, ni un egreso el de un ingreso). Sin origen, el movimiento manual se nombra por su clase («egreso manual», «ingreso manual»).
+ * El nombre de un movimiento. El origen solo cuenta si corresponde al sentido de la clase: uno de egreso en un `EGRESO_MANUAL`, uno de ingreso en un `INGRESO_MANUAL`; cualquier otra combinación se ignora (un cobro solo se nombra por el origen de un ingreso de dinero, y un egreso no toma el de un ingreso). Sin origen, el movimiento manual se nombra por su clase («egreso manual», «ingreso manual»).
  */
 export function nombreDelMovimiento(
   clase: ClaseDeMovimiento,
   origen: OrigenParaNombrar | null,
 ): NombreDeMovimiento {
   if (origen !== null) {
-    if (clase === "EGRESO_MANUAL" && !esOrigenDeIngreso(origen)) {
+    if (clase === "COBRO" && esOrigenDeCobro(origen)) {
+      return origen;
+    }
+    if (clase === "EGRESO_MANUAL" && !esOrigenDeIngreso(origen) && !esOrigenDeCobro(origen)) {
       return NOMBRE_DEL_ORIGEN_DE_EGRESO[origen];
     }
     if (clase === "INGRESO_MANUAL" && esOrigenDeIngreso(origen)) {
