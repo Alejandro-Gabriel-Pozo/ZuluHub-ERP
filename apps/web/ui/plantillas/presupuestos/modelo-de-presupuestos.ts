@@ -7,7 +7,7 @@ import {
   sumar,
 } from "../../../../../src/primitivas/dinero/importe";
 import { ARS } from "../../../../../src/primitivas/dinero/moneda";
-import { importeParaMostrar } from "../../../../../src/primitivas/dinero/importe-para-mostrar";
+import { formatearImporte } from "../../patrones/formato-fiscal";
 import {
   cantidadCanonica,
   renglonVacio,
@@ -48,10 +48,8 @@ export const tonoDelEstado = (estado: EstadoEnPantalla, vencido: boolean) => {
   return "neutro" as const;
 };
 
-export function importeVisible(decimal: string): string {
-  const leido = importeParaMostrar(decimal);
-  return leido.ok ? leido.valor : decimal;
-}
+/** Con el signo «$», como en el resto de la app: va en todos los importes del presupuesto. */
+export const importeVisible = (decimal: string): string => formatearImporte(decimal);
 
 /** La fecha guardada (`aaaa-mm-dd`) como `dd/mm/aaaa`. */
 export const fechaVisible = (fecha: string): string => fecha.split("-").reverse().join("/");
