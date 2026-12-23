@@ -40,7 +40,7 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
         PEDERNAL_CORREO_REMITENTE: "pedidos@ejemplo.test",
         PEDERNAL_URL_BASE: "https://app.ejemplo.test",
         PEDERNAL_NOMBRE_DE_MARCA: "Zulú Pan",
-        PEDERNAL_RESEND_WEBHOOK_SECRET: "whsec_cHJ1ZWJhZGVsd2ViaG9vaw==",
+        PEDERNAL_RESEND_WEBHOOK_SECRET: "whsec_AAAAAAAAAAAAAAAAAAAAAAAA",
         PEDERNAL_DOMINIO_DE_RESPUESTAS: "respuestas.ejemplo.test",
       },
     });
