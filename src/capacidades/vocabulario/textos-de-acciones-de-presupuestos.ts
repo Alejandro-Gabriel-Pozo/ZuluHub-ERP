@@ -14,4 +14,9 @@ export const TEXTOS_DE_ACCIONES_DE_PRESUPUESTOS = {
   ),
   "roles.accion.presupuestos.registrar_respuesta": nombre("Registrar respuestas de presupuestos"),
   "roles.accion.presupuestos.anular": nombre("Anular presupuestos"),
+  "roles.accion.presupuestos.configurar_documento": nombreDeAccionDeRol(
+    "Configurar la plantilla de presupuestos",
+    undefined,
+    { decision: "DEC-VEN-126" },
+  ),
 } as const;

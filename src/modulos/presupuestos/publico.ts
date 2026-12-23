@@ -30,3 +30,5 @@ export { DECLARACIONES as DECLARACIONES_DE_PRESUPUESTOS } from "./casos-de-uso/d
 export { crearConsultasDePresupuestos, type ConsultasDePresupuestos } from "./consultas/consultas";
 export { DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_PRESUPUESTOS } from "./consultas/declaraciones";
 export type { EntradaDeContenido, EntradaDeRenglon, EntradaDeSeccion } from "./dominio/contenido";
+export type { EntradaDeDatosDePlantilla } from "./dominio/plantilla";
+export type { PlantillaVigente } from "./consultas/plantilla";
