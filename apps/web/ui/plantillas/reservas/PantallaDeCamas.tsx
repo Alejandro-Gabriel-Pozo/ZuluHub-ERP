@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import type { ListaDeCamasArmada } from "./modelo-de-camas";
-import type { PestanasArmadas } from "./modelo-de-reservas";
+import type { PestanasArmadas } from "./modelo-de-pestanas";
 import { PestanasDeReservas } from "./PestanasDeReservas";
 import estilos from "./Reservas.module.css";
 import { InterruptorDeLaCama, VentanaDeCama } from "./VentanasDeCamas.cliente";

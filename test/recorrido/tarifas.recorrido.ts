@@ -245,4 +245,40 @@ describe.skipIf(base === null)("recorrido de tarifas", () => {
     expect(await pagina.getByRole("dialog").getByLabel("1 adulto").inputValue()).toBe("70.000,00");
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("feriados: doble toque deja UNO, la misma fecha avisa y dar de baja lo saca", async () => {
+    await pagina.goto(`${mundo.url}/reservas/tarifas`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText("Todavía no hay feriados.").waitFor();
+    const abrir = async (nombre: string) => {
+      await pagina.getByRole("button", { name: "Agregar feriado" }).click();
+      const alta = pagina.getByRole("dialog");
+      await alta.getByLabel("Fecha").fill("2027-05-25");
+      await alta.getByLabel("Nombre", { exact: true }).fill(nombre);
+      return alta;
+    };
+    const alta = await abrir("Revolución de Mayo");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await alta.getByRole("button", { name: "Guardar" }).dblclick();
+    await respuesta;
+    await pagina.getByRole("main").getByText("25/05/2027 · Revolución de Mayo").first().waitFor();
+
+    const repetido = await abrir("Otro");
+    await esperarLaAccion(pagina, () => repetido.getByRole("button", { name: "Guardar" }).click());
+    await pagina.getByText("Ya hay un feriado en esa fecha.").waitFor();
+    await repetido.getByRole("button", { name: "Cancelar" }).click();
+
+    await pagina.getByRole("button", { name: "Dar de baja" }).click();
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("dialog").getByRole("button", { name: "Dar de baja" }).click(),
+    );
+    await pagina.getByText("Todavía no hay feriados.").waitFor();
+    expect(
+      await contar("select count(*)::text as n from feriado where empresa_id = $1", [
+        mundo.empresa,
+      ]),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

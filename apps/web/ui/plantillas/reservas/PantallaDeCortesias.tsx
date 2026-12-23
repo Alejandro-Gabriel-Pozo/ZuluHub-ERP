@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { FormularioDeFiltrosDeCortesias } from "./FormularioDeFiltrosDeCortesias.cliente";
 import type { CortesiasArmadas } from "./modelo-de-cortesias";
-import type { PestanasArmadas } from "./modelo-de-reservas";
+import type { PestanasArmadas } from "./modelo-de-pestanas";
 import { PestanasDeReservas } from "./PestanasDeReservas";
 import estilos from "./Reservas.module.css";
 
