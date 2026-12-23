@@ -1,0 +1,129 @@
+import { z } from "zod";
+import type { Respuesta } from "../capacidades/experiencia/respuesta";
+import type { ContextoOperativo } from "../contexto/contexto";
+import { etiquetaDelPedido } from "../modulos/compras/publico";
+import { ok } from "../primitivas/resultado/resultado";
+import type { DependenciasDeRespuesta } from "./a-respuesta";
+import { identificador, leer } from "./entradas-de-facturacion";
+import { accionDeCompras } from "./errores-de-compras";
+import type { Web } from "./web";
+
+/**
+ * «Pedidos de pago»: la lista, el detalle y «Cerrar pedido». Ver pide `pedidos_de_pago.ver` y cerrar `pedidos_de_pago.anular` (DEC-COM-205), con alcance sobre TODAS; los decide el caso de uso. Sale campo por campo:
+ * nunca el token de respuesta ni el motivo interno de un envío fallido. Cerrar dos veces (doble toque, dos personas) devuelve lo ya cerrado. Chequeo: `test/integracion/compras-pedidos-web.test.ts`.
+ */
+export type DependenciasDePedidosDePagoWeb = Readonly<{
+  casosDeUso: () => Pick<ReturnType<Web["casosDeUsoDeCompras"]>, "cerrarPedidoDePago">;
+  consultas: () => Pick<
+    ReturnType<Web["consultasDeCompras"]>,
+    "listarPedidosDePago" | "obtenerPedidoDePago"
+  >;
+  respuesta: DependenciasDeRespuesta;
+}>;
+
+export type PedidoParaLaLista = Readonly<{
+  pedidoId: string;
+  /** `PP-000123`. */
+  etiqueta: string;
+  proveedor: string | null;
+  total: string;
+  registradoEn: string;
+  correo: "ENVIADO" | "EN_COLA" | "FALLO";
+  anulado: boolean;
+  cerrado: boolean;
+}>;
+
+export type PedidoParaLaFicha = PedidoParaLaLista &
+  Readonly<{
+    nota: string | null;
+    motivoDeAnulacion: string | null;
+    facturas: readonly Readonly<{
+      comprobanteId: string;
+      tipo: string | null;
+      puntoDeVenta: number | null;
+      numero: number | null;
+      importe: string;
+    }>[];
+    envios: readonly Readonly<{ intento: number; enviado: boolean; registradoEn: string }>[];
+  }>;
+
+type DeLaConsulta = Readonly<{
+  pedidoId: string;
+  numero: number;
+  proveedorNombre: string | null;
+  total: string;
+  registradoEn: string;
+  correo: "ENVIADO" | "EN_COLA" | "FALLO";
+  anulado: boolean;
+  cerrado: boolean;
+}>;
+
+const aLaLista = (p: DeLaConsulta): PedidoParaLaLista => ({
+  pedidoId: p.pedidoId,
+  etiqueta: etiquetaDelPedido(p.numero),
+  proveedor: p.proveedorNombre,
+  total: p.total,
+  registradoEn: p.registradoEn,
+  correo: p.correo,
+  anulado: p.anulado,
+  cerrado: p.cerrado,
+});
+
+const forma = z.strictObject({ pedidoId: identificador });
+
+export function listarLosPedidosDePago(
+  d: DependenciasDePedidosDePagoWeb,
+  contexto: ContextoOperativo,
+): Promise<Respuesta<readonly PedidoParaLaLista[]>> {
+  return accionDeCompras(
+    d.respuesta,
+    {},
+    () => ok(null),
+    () => d.consultas().listarPedidosDePago(contexto),
+    (pedidos) => pedidos.map(aLaLista),
+  );
+}
+
+export function fichaDelPedidoDePago(
+  d: DependenciasDePedidosDePagoWeb,
+  contexto: ContextoOperativo,
+  pedidoId: string,
+): Promise<Respuesta<PedidoParaLaFicha>> {
+  return accionDeCompras(
+    d.respuesta,
+    { pedidoId },
+    (crudo) => leer(forma, crudo),
+    (entrada) => d.consultas().obtenerPedidoDePago(contexto, entrada),
+    (p) => ({
+      ...aLaLista(p),
+      nota: p.nota,
+      motivoDeAnulacion: p.motivoDeAnulacion,
+      facturas: p.facturas.map((f) => ({
+        comprobanteId: f.comprobanteId,
+        tipo: f.tipo,
+        puntoDeVenta: f.puntoDeVenta,
+        numero: f.numeroDeFactura,
+        importe: f.importe,
+      })),
+      envios: p.envios.map((e) => ({
+        intento: e.intento,
+        enviado: e.resultado === "ENVIADO",
+        registradoEn: e.registradoEn,
+      })),
+    }),
+  );
+}
+
+export function cerrarElPedidoDePago(
+  d: DependenciasDePedidosDePagoWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ yaEstaba: boolean }>>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    (entrada) => leer(forma, entrada),
+    (entrada) => d.casosDeUso().cerrarPedidoDePago(contexto, entrada),
+    (salida) => ({ yaEstaba: salida.yaExistia }),
+  );
+}

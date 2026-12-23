@@ -433,12 +433,14 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
     expect(filas).toHaveLength(1);
     expect(Object.keys(filas[0] ?? {}).sort()).toEqual([
       "anulado",
+      "cerrado",
       "correo",
       "destinatario",
       "nota",
       "numero",
       "pedidoId",
       "proveedorId",
+      "proveedorNombre",
       "registradoEn",
       "registradoPor",
       "total",
@@ -453,7 +455,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
     const detalle = leido<Record<string, unknown>>(
       await c.consultas.obtenerPedidoDePago(m.e.gerente, { pedidoId }),
     );
-    expect(detalle["facturas"]).toEqual([{ comprobanteId: factura, importe: "100.00" }]);
+    expect(detalle["facturas"]).toMatchObject([{ comprobanteId: factura, importe: "100.00" }]);
     expect(Object.keys(detalle)).not.toContain("tokenDeRespuesta");
     // Otra empresa: no lo ve, ni en la lista ni por id.
     expect(

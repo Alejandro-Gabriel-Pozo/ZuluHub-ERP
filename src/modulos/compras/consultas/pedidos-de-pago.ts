@@ -1,3 +1,4 @@
+import { crearDirectorioDePartes } from "../../clientes/publico";
 import { ok, err, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDeCompras } from "../casos-de-uso/errores";
 import type {
@@ -15,6 +16,8 @@ import {
 
 export type { LoPedibleDelProveedor };
 
+const directorio = crearDirectorioDePartes();
+
 /** Lo que se ve de un pedido en la lista. Nunca el token de respuesta (es un secreto: solo lo lee el trabajo que arma el correo). */
 export type PedidoDeLista = Readonly<{
   pedidoId: string;
@@ -26,6 +29,10 @@ export type PedidoDeLista = Readonly<{
   registradoEn: string;
   registradoPor: string;
   anulado: boolean;
+  /** Cerrado: ya no recibe respuestas por correo (DEC-COM-205). */
+  cerrado: boolean;
+  /** La razón social o el nombre; `null` si no se puede mostrar. */
+  proveedorNombre: string | null;
   /** `ENVIADO` si el correo salió; `EN_COLA` si todavía no; `FALLO` si el último intento falló definitivamente. */
   correo: "ENVIADO" | "EN_COLA" | "FALLO";
 }>;
@@ -39,7 +46,13 @@ export type EnvioDeDetalle = Readonly<{
 
 export type DetalleDePedido = PedidoDeLista &
   Readonly<{
-    facturas: readonly LineaDePedido[];
+    facturas: readonly (LineaDePedido &
+      Readonly<{
+        /** Para nombrarla («Factura A 0001-00000123»); `null` si no se puede leer. */
+        tipo: string | null;
+        puntoDeVenta: number | null;
+        numeroDeFactura: number | null;
+      }>)[];
     archivos: number;
     motivoDeAnulacion: string | null;
     envios: readonly EnvioDeDetalle[];
@@ -62,7 +75,15 @@ export function armarConsultasDePedidosDePago(
   leer: Lector,
   libro: DependenciasDeConsultasDeCompras["libroDeProveedores"],
 ) {
-  const aLista = (p: PedidoGuardado, anulado: boolean, envios: readonly EnvioRegistrado[]) => ({
+  const aLista = (
+    p: PedidoGuardado,
+    anulado: boolean,
+    envios: readonly EnvioRegistrado[],
+    cerrado: boolean,
+    proveedorNombre: string | null,
+  ) => ({
+    cerrado,
+    proveedorNombre,
     pedidoId: p.id,
     numero: p.numero ?? 0,
     proveedorId: p.proveedorId,
@@ -100,11 +121,17 @@ export function armarConsultasDePedidosDePago(
             proveedorId: entrada.proveedorId,
             limite: MAXIMO_DE_PEDIDOS_EN_LA_LISTA,
           });
+          const nombres = await directorio.nombresParaMostrar(tx, contexto.empresaId, [
+            ...new Set(pedidos.map((p) => p.proveedorId)),
+          ]);
           const filas: PedidoDeLista[] = [];
           for (const p of pedidos) {
             const anulado = (await tx.pedidosDePago.espejoDe(contexto.empresaId, p.id)) !== null;
             const envios = await tx.pedidosDePago.enviosDe(contexto.empresaId, p.id);
-            filas.push(aLista(p, anulado, envios));
+            const cierre = await tx.cierresDePedido.de(contexto.empresaId, p.id);
+            filas.push(
+              aLista(p, anulado, envios, cierre !== null, nombres.get(p.proveedorId) ?? null),
+            );
           }
           return ok(filas);
         },
@@ -126,9 +153,32 @@ export function armarConsultasDePedidosDePago(
           const espejo =
             espejoId === null ? null : await tx.pedidosDePago.porId(contexto.empresaId, espejoId);
           const envios = await tx.pedidosDePago.enviosDe(contexto.empresaId, p.id);
+          const nombres = await directorio.nombresParaMostrar(tx, contexto.empresaId, [
+            p.proveedorId,
+          ]);
+          const facturas = [];
+          for (const linea of await tx.pedidosDePago.lineasDe(contexto.empresaId, p.id)) {
+            const c = await tx.comprobantesDeProveedor.obtener(
+              contexto.empresaId,
+              linea.comprobanteId,
+            );
+            facturas.push({
+              ...linea,
+              tipo: c?.tipo ?? null,
+              puntoDeVenta: c?.puntoDeVenta ?? null,
+              numeroDeFactura: c?.numero ?? null,
+            });
+          }
+          const cierre = await tx.cierresDePedido.de(contexto.empresaId, p.id);
           return ok({
-            ...aLista(p, espejoId !== null, envios),
-            facturas: await tx.pedidosDePago.lineasDe(contexto.empresaId, p.id),
+            ...aLista(
+              p,
+              espejoId !== null,
+              envios,
+              cierre !== null,
+              nombres.get(p.proveedorId) ?? null,
+            ),
+            facturas,
             archivos: (await tx.pedidosDePago.archivosDe(contexto.empresaId, p.id)).length,
             motivoDeAnulacion: espejo?.motivoDeAnulacion ?? null,
             envios: envios.map((e) => ({
