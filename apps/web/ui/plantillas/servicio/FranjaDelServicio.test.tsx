@@ -140,3 +140,22 @@ describe("franja del servicio en el celular: hasta la línea", () => {
     expect(getComputedStyle(zona).display).not.toBe("none");
   });
 });
+
+describe("franja del servicio en el celular: con un rechazo a la vista", () => {
+  it("el aviso queda a 8 px del botón", async () => {
+    await page.viewport(390, 844);
+    const { cerrar, acciones } = armar();
+    cerrar.mockResolvedValueOnce(GENERICO);
+    await render(franja(acciones, SERVICIO));
+    const boton = page.getByRole("button", { name: "Cerrar servicio" });
+    tocar(boton);
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+    const aviso = page
+      .getByText("Esta acción no está permitida")
+      .element()
+      .closest("[data-tono]") as HTMLElement;
+    const separacion =
+      aviso.getBoundingClientRect().top - boton.element().getBoundingClientRect().bottom;
+    expect(Math.round(separacion)).toBe(8);
+  });
+});

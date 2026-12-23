@@ -178,19 +178,19 @@ export default async function PaginaDeLaFichaDeUnProducto({ params, searchParams
         />
         {/* La solapa «Precios» (maqueta `productos.html`): solo para lo que se vende, que es lo único que tiene precio; su página vuelve a decidir con la consulta. */}
         {respuesta.dato.seVende ? (
-          <EnlaceDeAccion href={rutaDeLosPrecios(ficha.id)}>
+          <EnlaceDeAccion href={rutaDeLosPrecios(ficha.id)} variante="secundaria">
             {texto({}, "catalogo.ficha.precios")}
           </EnlaceDeAccion>
         ) : null}
         {/* La solapa «Opciones» (A13): solo para lo que se vende, que es lo único que tiene opciones. */}
         {respuesta.dato.seVende ? (
-          <EnlaceDeAccion href={rutaDeLasOpciones(ficha.id)}>
+          <EnlaceDeAccion href={rutaDeLasOpciones(ficha.id)} variante="secundaria">
             {texto({}, "catalogo.ficha.opciones")}
           </EnlaceDeAccion>
         ) : null}
         {/* La solapa «Cómo se compra» (T0): solo para lo que se compra, que es lo único que tiene presentaciones. */}
         {respuesta.dato.seCompra ? (
-          <EnlaceDeAccion href={rutaDeLaCompraDelProducto(ficha.id)}>
+          <EnlaceDeAccion href={rutaDeLaCompraDelProducto(ficha.id)} variante="secundaria">
             {texto({}, "compras.compra.como_se_compra")}
           </EnlaceDeAccion>
         ) : null}

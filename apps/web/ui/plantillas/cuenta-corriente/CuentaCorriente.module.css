@@ -54,19 +54,34 @@
     font-size: var(--tipo-tamano-base);
   }
 
-  .resultado th:first-child,
-  .resultado td:first-child {
-    padding-left: 0;
+  .resultado,
+  .resultado thead,
+  .resultado tbody {
+    display: block;
   }
 
-  .resultado th:last-child,
-  .resultado td:last-child {
-    padding-right: 0;
+  .resultado tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--espacio-3);
+    padding-block: var(--espacio-2);
+    border-bottom: var(--borde-grosor) solid var(--color-borde);
   }
 
-  .resultado th,
-  .resultado td {
-    padding-inline: var(--espacio-1);
+  .tabla.resultado th,
+  .tabla.resultado td {
+    min-width: 0;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  /* La esquina vacía no ocupa lugar; el rótulo de cada fila toma el renglón entero. */
+  .resultado thead td {
+    position: absolute;
+  }
+
+  .resultado tbody th {
+    grid-column: 1 / -1;
   }
 }
 
