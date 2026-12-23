@@ -1445,7 +1445,9 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             // 0211 (compensación entre cuentas) cuelga del libro (asiento_de_saldo e imputacion_de_saldo).
             f !== "0211_compensacion_entre_cuentas.sql" &&
             // 0216 (vínculo de cobros sin doble aplicación) cuelga del libro.
-            f !== "0216_vinculo_de_cobros_sin_doble_aplicacion.sql"
+            f !== "0216_vinculo_de_cobros_sin_doble_aplicacion.sql" &&
+            // 0222 (tope de vínculos) cuelga de 0216.
+            f !== "0222_tope_de_vinculos_por_total_del_comprobante.sql"
           )
             await cp(join(CARPETA_DE_MIGRACIONES, f), join(carpeta, f));
         }

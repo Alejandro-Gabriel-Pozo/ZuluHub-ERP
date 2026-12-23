@@ -43,3 +43,33 @@ describe("huella de una anulación", () => {
     );
   });
 });
+
+describe("huella con cambio de medio (DEC-VEN-120)", () => {
+  const conCaja = { ...base, cajaId: "caja-1" };
+  const efectivo = { medioDePagoId: "ef", cuentaDeCobroId: null };
+  const tarjeta = { medioDePagoId: "tj", cuentaDeCobroId: "posnet-1" };
+  const transferencia = { medioDePagoId: "tr", cuentaDeCobroId: null };
+  const h = (cambiosDeMedio: Parameters<typeof huellaDeAnulacion>[0]["cambiosDeMedio"]) =>
+    huellaDeAnulacion({ ...conCaja, cambiosDeMedio });
+
+  it("sin cambios, o con un cambio que no cambia nada, es la de siempre", () => {
+    const siempre = huellaDeAnulacion(conCaja);
+    expect(h(undefined)).toBe(siempre);
+    expect(h([])).toBe(siempre);
+    expect(h([{ de: tarjeta, a: { ...tarjeta } }])).toBe(siempre);
+  });
+  it("cambia con el origen, el destino o la cuenta, y no con el orden", () => {
+    const uno = h([{ de: tarjeta, a: efectivo }]);
+    expect(uno).not.toBe(huellaDeAnulacion(conCaja));
+    expect(h([{ de: tarjeta, a: transferencia }])).not.toBe(uno);
+    expect(h([{ de: efectivo, a: tarjeta }])).not.toBe(uno);
+    expect(h([{ de: tarjeta, a: { ...tarjeta, cuentaDeCobroId: "posnet-2" } }])).not.toBe(
+      huellaDeAnulacion(conCaja),
+    );
+    const dos = [
+      { de: tarjeta, a: efectivo },
+      { de: efectivo, a: transferencia },
+    ];
+    expect(h(dos)).toBe(h([...dos].reverse()));
+  });
+});

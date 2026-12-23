@@ -54,42 +54,6 @@
       "vence": "2027-02-26"
     },
     {
-      "ruta": "web:/s/app/caja/cajas",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/cajas/[id]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/cajas/nuevo",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/cuentas-de-cobro",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/cuentas-de-cobro/[id]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/cuentas-de-cobro/nuevo",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/medios-de-pago",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/medios-de-pago/[id]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/medios-de-pago/nuevo",
-      "vence": "2027-02-26"
-    },
-    {
       "ruta": "web:/s/app/catalogo/clasificacion",
       "vence": "2027-02-26"
     },
@@ -171,34 +135,6 @@
     },
     {
       "ruta": "web:/s/app/catalogo/secciones/nueva",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/configuracion-fiscal",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/configuracion-fiscal/certificado-de-arca",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/configuracion-fiscal/certificado-de-arca/[ambiente]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/configuracion-fiscal/datos-fiscales",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/configuracion-fiscal/puntos-de-venta",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/configuracion-fiscal/puntos-de-venta/[id]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/configuracion-fiscal/puntos-de-venta/nuevo",
       "vence": "2027-02-26"
     },
     {

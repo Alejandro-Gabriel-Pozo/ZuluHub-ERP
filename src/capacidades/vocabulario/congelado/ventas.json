@@ -300,6 +300,19 @@
       "decision": "DEC-VEN-100"
     }
   },
+  "ventas.ticket.reverso_en_posnet": {
+    "porDefecto": "Solo lo registra: el reverso se hace en el posnet",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-120"
+    }
+  },
   "ventas.ticket.motivo": {
     "porDefecto": "Motivo"
   },
