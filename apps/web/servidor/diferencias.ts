@@ -1,14 +1,19 @@
 import "server-only";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
+  cambiarLoPedido,
+  fichaDeLaDiferencia,
   listarLasDiferencias,
+  PIDEN_UN_DOCUMENTO,
   resolverLaDiferencia,
+  vincularElDocumento,
   type DependenciasDeDiferenciasWeb,
+  type FichaDeDiferencia,
   type ListaDeDiferenciasParaLaPantalla,
 } from "../../../src/composicion/diferencias-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import type { ResultadoDeResolver } from "../ui/plantillas/compras/diferencias/HojaDeResolverDiferencia.cliente";
-import { RUTA_DE_DIFERENCIAS } from "../ui/plantillas/compras/rutas-de-compras";
+import { RUTA_DE_DIFERENCIAS, rutaDeLaDiferencia } from "../ui/plantillas/compras/rutas-de-compras";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { textoDe } from "./formularios-de-caja";
@@ -50,3 +55,47 @@ export async function resolverLaDiferenciaDesdeLaLista(
     ? { estado: "HECHO", ruta: RUTA_DE_DIFERENCIAS }
     : { estado: "ERROR", error: r.error };
 }
+
+export function cargarLaDiferencia(
+  contexto: ContextoOperativo,
+  diferenciaId: string,
+): Promise<Respuesta<FichaDeDiferencia>> {
+  return fichaDeLaDiferencia(dependencias, contexto, diferenciaId);
+}
+
+/** Si cubrió todo vuelve a la lista; si no, a la misma diferencia para ver lo que falta. */
+export async function vincularDesdeLaDiferencia(
+  diferenciaId: string,
+  datos: FormData,
+): Promise<ResultadoDeResolver> {
+  const r = await conLaEmpresa((contexto) =>
+    vincularElDocumento(dependencias, contexto, {
+      clave: textoDe(datos, "clave"),
+      diferenciaId,
+      documento: textoDe(datos, "documento"),
+    }),
+  );
+  if (!r.ok) return { estado: "ERROR", error: r.error };
+  return {
+    estado: "HECHO",
+    ruta: r.dato.resuelta ? RUTA_DE_DIFERENCIAS : rutaDeLaDiferencia(diferenciaId),
+  };
+}
+
+export async function cambiarLoPedidoDesdeLaLista(
+  diferenciaId: string,
+  datos: FormData,
+): Promise<ResultadoDeResolver> {
+  const r = await conLaEmpresa((contexto) =>
+    cambiarLoPedido(dependencias, contexto, {
+      diferenciaId,
+      resolucion: textoDe(datos, "resolucion"),
+      motivo: textoDe(datos, "motivo"),
+    }),
+  );
+  return r.ok
+    ? { estado: "HECHO", ruta: `${RUTA_DE_DIFERENCIAS}?estado=ESPERANDO_DOCUMENTO` }
+    : { estado: "ERROR", error: r.error };
+}
+
+export { PIDEN_UN_DOCUMENTO };

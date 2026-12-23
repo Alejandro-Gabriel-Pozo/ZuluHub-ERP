@@ -169,3 +169,9 @@ export function direccionDeLasDiferencias(estado: string, despues?: string): str
   const parametros = new URLSearchParams({ estado, ...(despues === undefined ? {} : { despues }) });
   return `${RUTA_DE_DIFERENCIAS}?${parametros.toString()}`;
 }
+
+export function rutaDeLaDiferencia(diferenciaId: string): string {
+  return `${RUTA_DE_DIFERENCIAS}/${encodeURIComponent(diferenciaId)}`;
+}
+
+export const RUTA_DE_TOLERANCIAS = `${RUTA_DE_DIFERENCIAS}/tolerancias`;

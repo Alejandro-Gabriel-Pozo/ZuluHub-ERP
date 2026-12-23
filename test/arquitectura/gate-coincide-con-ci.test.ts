@@ -3,9 +3,9 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-/** La imagen de Postgres del CI: la copia pública de Amazon fijada por digest (el digest de `postgres:18` que ya fijan los workflows de respaldo; ver la nota en `ci.yml`). */
+/** La imagen de Postgres del CI: el espejo de Google fijado por digest (el digest de `postgres:18` que ya fijan los workflows de respaldo; ver la nota en `ci.yml`). */
 const IMAGEN_DE_POSTGRES =
-  "public.ecr.aws/docker/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328";
+  "mirror.gcr.io/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328";
 
 /**
  * El job `Gate` es el chequeo requerido de `main` y decide su veredicto a partir de dos listas de

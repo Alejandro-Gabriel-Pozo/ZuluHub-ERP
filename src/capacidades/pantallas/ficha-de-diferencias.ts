@@ -2,7 +2,7 @@ import type { ClaveAccion } from "../modulos/catalogo";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
 
 /**
- * LA FICHA DE «DIFERENCIAS DE COMPRA» (DDD:174). La lista (`/compras/diferencias`) con su filtro por estado y la hoja «Resolver». La comprueba `test/web/ficha-de-diferencias.test.ts`. No crea acciones ni permisos.
+ * LA FICHA DE «DIFERENCIAS DE COMPRA» (DDD:174). La lista (`/compras/diferencias`) con su filtro por estado y las hojas «Resolver» y «Cambiar lo pedido», y la pantalla de una (`/compras/diferencias/[id]`) con «Vincular documento». La comprueba `test/web/ficha-de-diferencias.test.ts`. No crea acciones ni permisos.
  */
 
 type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;
@@ -29,9 +29,9 @@ export type FichaDeDiferencias = Readonly<{
 
 const APROBADO: FuenteDeTexto = {
   decidio:
-    "el dueño (06/12/2026, las resoluciones de una diferencia) y el orquestador por la delegación de la fila 173 (textos nuevos y reutilización de aprobados), 23/12/2026",
+    "el dueño (06/12/2026, las resoluciones de una diferencia; DEC-COM-172, los vínculos) y el orquestador por la delegación de la fila 173 (textos nuevos y reutilización de aprobados), 23/12/2026",
   donde:
-    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md filas 173 y 174; DEC-COM-224",
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md filas 173 y 174; DEC-COM-224 y DEC-COM-225",
 };
 const USO = "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts";
 const texto = (para: string): TextoDeFicha => ({ usos: [USO, para], fuente: APROBADO });
@@ -39,6 +39,9 @@ const texto = (para: string): TextoDeFicha => ({ usos: [USO, para], fuente: APRO
 export const FICHA_DE_DIFERENCIAS = {
   archivos: [
     "apps/web/app/s/app/(operacion)/compras/diferencias/page.tsx",
+    "apps/web/app/s/app/(operacion)/compras/diferencias/[id]/page.tsx",
+    "apps/web/ui/plantillas/compras/diferencias/HojaDeCambiarLoPedido.cliente.tsx",
+    "apps/web/ui/plantillas/compras/diferencias/FormularioDeVincularDocumento.cliente.tsx",
     "apps/web/app/s/app/acciones-de-diferencias.ts",
     "apps/web/servidor/diferencias.ts",
     "apps/web/ui/plantillas/compras/diferencias/PantallaDeListaDeDiferencias.tsx",
@@ -47,13 +50,25 @@ export const FICHA_DE_DIFERENCIAS = {
     USO,
     "src/composicion/diferencias-web.ts",
   ],
-  rutas: ["/compras/diferencias"],
+  rutas: ["/compras/diferencias", "/compras/diferencias/[id]"],
   titulo: "roles.accion.diferencias_de_compra.ver",
   acceso: "diferencias_de_compra.ver",
   botones: [
     {
       id: "resolver",
       texto: "roles.accion.diferencias_de_compra.resolver",
+      hace: { envia: "diferencias_de_compra.resolver" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "vincular",
+      texto: "compras.diferencia.vincular_documento",
+      hace: { envia: "diferencias_de_compra.resolver" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "cambiar",
+      texto: "compras.diferencia.cambiar_lo_pedido",
       hace: { envia: "diferencias_de_compra.resolver" },
       sinPermiso: "AUSENTE",
     },
@@ -85,6 +100,11 @@ export const FICHA_DE_DIFERENCIAS = {
     "compras.diferencia.devolucion": texto("qué se hace"),
     "compras.diferencia.factura_complementaria": texto("qué se hace"),
     "compras.diferencia.la_corrige_el_proveedor": texto("qué se hace"),
+    "compras.diferencia.vincular_documento": texto("enlace, rótulo del selector y botón"),
+    "compras.diferencia.cambiar_lo_pedido": texto("botón, título y rótulo"),
+    "compras.diferencia.cubierto": texto("lo ya cubierto"),
+    "compras.diferencia.falta": texto("lo que falta cubrir"),
+    "compras.compra.cantidad": texto("cantidad que le queda a una devolución"),
     "compras.error.sin_permiso": texto("cualquier rechazo del servidor (el genérico)"),
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",
