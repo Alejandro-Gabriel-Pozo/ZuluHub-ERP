@@ -2,6 +2,7 @@ import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { MedioParaCorregir } from "../capacidades/experiencia/vista-del-cierre";
 import { ok } from "../primitivas/resultado/resultado";
 import type { ContextoOperativo } from "../contexto/contexto";
+import type { IngresoVisto } from "../modulos/caja/publico";
 import type { ImporteJson } from "../primitivas/dinero/importe";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import {
@@ -53,6 +54,7 @@ export type DependenciasDeSesionDeCajaWeb = Readonly<{
     | "ultimaSesionDeLaCaja"
     | "resumenDeSesion"
     | "movimientosDeSesion"
+    | "ingresosDeLaSesion"
     | "fichaDeSesion"
     | "prepararCierre"
     | "listarMediosDePago"
@@ -239,6 +241,29 @@ export function cargarLosMediosDelIngreso(
     () => ok(sucursalId),
     (sucursal) => mediosParaElegir(d.consultas(), contexto, sucursal),
     (medios) => medios,
+  );
+}
+
+/** Los ingresos de cada caja abierta, por id de sesión, para anularlos desde «Ingreso de dinero». Si una lectura falla, falla todo: nunca una lista a medias. */
+export function cargarLosIngresosDeLasSesiones(
+  d: DependenciasDeSesionDeCajaWeb,
+  contexto: ContextoOperativo,
+  sesionIds: readonly string[],
+): Promise<Respuesta<Readonly<Record<string, readonly IngresoVisto[]>>>> {
+  return accionDeCaja(
+    d.respuesta,
+    sesionIds,
+    () => ok(sesionIds),
+    async (ids) => {
+      const porSesion: Record<string, readonly IngresoVisto[]> = {};
+      for (const sesionId of ids) {
+        const leido = await d.consultas().ingresosDeLaSesion(contexto, { sesionId });
+        if (!leido.ok) return leido;
+        porSesion[sesionId] = leido.valor.ingresos;
+      }
+      return ok(porSesion);
+    },
+    (porSesion) => porSesion,
   );
 }
 

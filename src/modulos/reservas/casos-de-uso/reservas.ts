@@ -104,7 +104,13 @@ export function armarCrearReserva(dependencias: DependenciasDeReservas) {
           const previo = await prepararCaso(tx, contexto, dependencias.reglas, "estadias.crear");
           if (!previo.ok) return previo;
           for (const p of pedidas) {
-            const puede = await exigirElPermisoDelAlta(tx, contexto, dependencias.reglas, p.precio);
+            const puede = await exigirElPermisoDelAlta(
+              tx,
+              contexto,
+              dependencias.reglas,
+              p.precio,
+              p.datos.importePactado,
+            );
             if (!puede.ok) return puede;
           }
           // Las habitaciones se toman FOR UPDATE por id ascendente (dos altas que se cruzan no se abrazan) ANTES de tocar el contador.

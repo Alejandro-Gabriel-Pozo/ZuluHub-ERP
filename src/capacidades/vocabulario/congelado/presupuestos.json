@@ -250,5 +250,124 @@
     "fuente": {
       "decision": "DEC-VEN-119"
     }
+  },
+  "presupuestos.plantilla.titulo": {
+    "porDefecto": "Plantilla del documento",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.imagen_cabecera": {
+    "porDefecto": "Imagen de cabecera",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.razon_social": {
+    "porDefecto": "Razón social",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.cuit": {
+    "porDefecto": "CUIT",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.datos_bancarios": {
+    "porDefecto": "DATOS BANCARIOS",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.banco": {
+    "porDefecto": "Banco",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.tipo_de_cuenta": {
+    "porDefecto": "Tipo de cuenta",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.cbu": {
+    "porDefecto": "CBU",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.alias": {
+    "porDefecto": "Alias",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.pie": {
+    "porDefecto": "Pie",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.telefono": {
+    "porDefecto": "Teléfono",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.mail": {
+    "porDefecto": "Mail",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.web": {
+    "porDefecto": "Web",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.direccion": {
+    "porDefecto": "Dirección",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.responsable": {
+    "porDefecto": "Firmante",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.cargo": {
+    "porDefecto": "Cargo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.imagen_rubrica": {
+    "porDefecto": "Imagen de la firma",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
   }
 }

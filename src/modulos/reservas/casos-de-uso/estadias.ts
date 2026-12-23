@@ -20,10 +20,12 @@ import {
 } from "./armado-de-la-estadia";
 import { dejarConstancia, ES_UUID, exigirLaSucursal, prepararCaso } from "./comun";
 import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
+import { datosDe, mismosDatos } from "./datos-de-la-estadia";
 import type { ErrorDeReservas } from "./errores";
 import { habitacionBloqueada } from "./habitaciones";
 import {
   esElMismoPrecio,
+  exigirElPermiso,
   exigirElPermisoDelAlta,
   leerElPrecioDelAlta,
   pactarEnTx,
@@ -94,36 +96,6 @@ export function leerLosDatosDeLaEstadia(
     importePactado: importe.valor,
     nota,
   });
-}
-
-/** Los datos de una estadía ya cargada, con la forma de los que se leen de la pantalla. */
-export function datosDe(estadia: Estadia): DatosDeLaEstadia {
-  return {
-    titular: estadia.titular,
-    telefono: estadia.telefono,
-    email: estadia.email,
-    documentoTipo: estadia.documentoTipo,
-    documentoNumero: estadia.documentoNumero,
-    adultos: estadia.adultos,
-    menores: estadia.menores,
-    importePactado: estadia.importePactado,
-    nota: estadia.nota,
-  };
-}
-
-/** Dos datos iguales (el importe ya viene en su forma canónica de dos decimales, tanto de la pantalla como de la base). */
-export function mismosDatos(a: DatosDeLaEstadia, b: DatosDeLaEstadia): boolean {
-  return (
-    a.titular === b.titular &&
-    a.telefono === b.telefono &&
-    a.email === b.email &&
-    a.documentoTipo === b.documentoTipo &&
-    a.documentoNumero === b.documentoNumero &&
-    a.adultos === b.adultos &&
-    a.menores === b.menores &&
-    a.importePactado === b.importePactado &&
-    a.nota === b.nota
-  );
 }
 
 /** Lo que cambia entre dos estados de la estadía, sin datos de contacto (la constancia guarda identificadores, fechas, estados e importes). */
@@ -233,6 +205,7 @@ export function armarCrearEstadia(dependencias: DependenciasDeReservas) {
             contexto,
             dependencias.reglas,
             precio.valor,
+            datos.valor.importePactado,
           );
           if (!puedeDelPrecio.ok) return puedeDelPrecio;
           // La habitación se toma FOR UPDATE: darla de baja a la vez espera, y después se ve.
@@ -336,7 +309,7 @@ export type SalidaDeEditarEstadia = Readonly<{ estadia: Estadia; yaEstaba: boole
 
 /**
  * Corregir los datos del huésped de una estadía abierta, confirmada o en casa (guard `estadias.editar`; la sucursal en el alcance): titular, teléfono, correo, documento, personas, importe
- * pactado y nota. Las fechas y la habitación se cambian al reprogramar. Repetición (`SIN_CAMBIOS`): editar con lo que la estadía ya tiene devuelve `yaEstaba` sin escribir ni auditar, aunque la
+ * pactado y nota (tocar el importe exige además `estadias.ajustar_precio`, DEC-RES-058). Las fechas y la habitación se cambian al reprogramar. Repetición (`SIN_CAMBIOS`): editar con lo que la estadía ya tiene devuelve `yaEstaba` sin escribir ni auditar, aunque la
  * versión sea vieja. Concurrencia: control de versión (`VERSION_DESACTUALIZADA`) sobre la estadía tomada `FOR UPDATE`; dos ediciones a la vez no se pisan.
  */
 export function armarEditarEstadia(dependencias: DependenciasDeReservas) {
@@ -362,6 +335,16 @@ export function armarEditarEstadia(dependencias: DependenciasDeReservas) {
           if (e.estado !== "CONFIRMADA" && e.estado !== "EN_CASA") return err("ESTADIA_CERRADA");
           if (mismosDatos(datosDe(e), datos.valor)) return ok({ estadia: e, yaEstaba: true });
           if (e.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
+          // Poner, cambiar o borrar el importe es escribir un precio a mano; mandar el que ya tiene, no.
+          if (datos.valor.importePactado !== e.importePactado) {
+            const puede = await exigirElPermiso(
+              tx,
+              contexto,
+              dependencias.reglas,
+              "estadias.ajustar_precio",
+            );
+            if (!puede.ok) return puede;
+          }
           if (
             datos.valor.importePactado !== null &&
             (await tx.renglonesPactados.total(contexto.empresaId, e.id)) !== null

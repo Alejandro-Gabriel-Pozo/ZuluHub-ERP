@@ -1,0 +1,83 @@
+import { sql, type Kysely } from "kysely";
+import { importeDesdeTexto, type Importe } from "../../../primitivas/dinero/importe";
+import { ARS } from "../../../primitivas/dinero/moneda";
+import type { EmpresaId } from "../../../primitivas/identificadores/marca";
+import { esUuid } from "../dominio/identificadores";
+import { ORIGEN_DEL_MOVIMIENTO_DE_DINERO } from "../dominio/movimiento-de-dinero";
+import type { TipoDeMedio } from "../estados";
+import type { CajaDb } from "./esquema";
+
+/** Un ingreso de dinero de una sesión tal como se lista para poder anularlo. `anulado`: sus cobros tienen su anulación espejo (se anulan todos o ninguno). */
+export type IngresoDeLaSesion = Readonly<{
+  id: string;
+  importe: Importe;
+  concepto: string | null;
+  terceroNombre: string | null;
+  anulado: boolean;
+  /** Con qué se cobró, en el orden de los cobros. */
+  medios: readonly Readonly<{
+    medioTipo: TipoDeMedio;
+    medioNombre: string | null;
+    cuentaNombre: string | null;
+  }>[];
+}>;
+
+export interface LecturasDeIngresos {
+  /** Los ingresos de dinero de UNA sesión, del más reciente al más antiguo, hasta `limite`. Solo lectura, con la empresa en cada filtro. */
+  ingresosDeLaSesion(
+    empresa: EmpresaId,
+    sesionId: string,
+    limite: number,
+  ): Promise<IngresoDeLaSesion[]>;
+}
+
+export function crearLecturasDeIngresos(db: Kysely<CajaDb>): LecturasDeIngresos {
+  return {
+    async ingresosDeLaSesion(empresa, sesionId, limite) {
+      if (!esUuid(sesionId)) return [];
+      const { rows: actos } = await sql<{
+        id: string;
+        importe: string;
+        concepto: string | null;
+        tercero_nombre: string | null;
+      }>`
+        select d.id, d.importe::text as importe, d.concepto, d.tercero_nombre
+          from movimiento_de_dinero d
+         where d.empresa_id = ${empresa}::uuid and d.sesion_id = ${sesionId}::uuid and d.sentido = 'ENTRADA'
+         order by d.registrado_en desc, d.id desc
+         limit ${limite}::integer`.execute(db);
+      if (actos.length === 0) return [];
+      const { rows: cobros } = await sql<{
+        acto: string;
+        medio_tipo: TipoDeMedio;
+        medio_nombre: string | null;
+        cuenta_nombre: string | null;
+        anulado: boolean;
+      }>`
+        select co.origen_id as acto, md.tipo as medio_tipo, md.nombre as medio_nombre, cu.nombre as cuenta_nombre,
+               exists (select 1 from movimiento_caja a where a.empresa_id = m.empresa_id and a.anula_a = m.id and a.clase = 'ANULACION') as anulado
+          from cobro co
+          join movimiento_caja m on m.id = co.movimiento_id and m.empresa_id = co.empresa_id
+          join medio_de_pago md on md.id = m.medio_de_pago_id and md.empresa_id = m.empresa_id
+          left join cuenta_de_cobro cu on cu.id = m.cuenta_de_cobro_id and cu.empresa_id = m.empresa_id
+         where co.empresa_id = ${empresa}::uuid and co.origen_tipo = ${ORIGEN_DEL_MOVIMIENTO_DE_DINERO}
+           and co.origen_id = any(${actos.map((a) => a.id)}::uuid[])
+         order by co.origen_id, co.origen_orden`.execute(db);
+      return actos.map((acto) => {
+        const suyos = cobros.filter((c) => c.acto === acto.id);
+        return {
+          id: acto.id,
+          importe: importeDesdeTexto(ARS, acto.importe),
+          concepto: acto.concepto,
+          terceroNombre: acto.tercero_nombre,
+          anulado: suyos.some((c) => c.anulado),
+          medios: suyos.map((c) => ({
+            medioTipo: c.medio_tipo,
+            medioNombre: c.medio_nombre,
+            cuentaNombre: c.cuenta_nombre,
+          })),
+        };
+      });
+    },
+  };
+}

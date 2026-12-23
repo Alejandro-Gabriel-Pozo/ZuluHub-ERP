@@ -333,6 +333,7 @@ export type {
 } from "./cobrar/contrato";
 export { crearConsultasDeCaja, type ConsultasDeCaja } from "./consultas/consultas";
 export type { DependenciasDeConsultasDeCaja, TxDeConsultasDeCaja } from "./consultas/contrato";
+export type { IngresoVisto } from "./consultas/ingresos-de-la-sesion";
 export type {
   CobrosDevolublesDeUnOrigen,
   EntradaDeCobrosDevolublesDeUnOrigen,
