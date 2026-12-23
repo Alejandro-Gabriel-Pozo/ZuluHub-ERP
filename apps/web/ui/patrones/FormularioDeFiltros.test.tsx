@@ -31,4 +31,24 @@ describe("FormularioDeFiltros", () => {
     expect(page.getByRole("search").elements()).toHaveLength(0);
     await expect.element(page.getByRole("button", { name: "Aplicar filtros" })).toBeVisible();
   });
+
+  it("el botón es el primario si no se pide otra cosa, y secundario cuando se pide", async () => {
+    await render(
+      <FormularioDeFiltros accion="/lista" aplicar="Aplicar filtros">
+        <p>Sin campos</p>
+      </FormularioDeFiltros>,
+    );
+    await expect
+      .element(page.getByRole("button", { name: "Aplicar filtros" }))
+      .toHaveAttribute("data-variante", "primaria");
+    await render(
+      <FormularioDeFiltros accion="/lista" aplicar="Filtrar" variante="secundaria">
+        <p>Sin campos</p>
+      </FormularioDeFiltros>,
+    );
+    await expect
+      .element(page.getByRole("button", { name: "Filtrar" }))
+      .toHaveAttribute("data-variante", "secundaria");
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
 });

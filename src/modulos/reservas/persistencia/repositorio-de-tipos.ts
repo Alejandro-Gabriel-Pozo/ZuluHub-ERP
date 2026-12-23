@@ -10,6 +10,8 @@ export type TipoDeHabitacion = Readonly<{
   encuadre: EncuadreDeTipo;
   activa: boolean;
   version: number;
+  /** A qué tipo de la empresa corresponde (0234); `null`: sin asignar. */
+  tipoDeEmpresaId: string | null;
 }>;
 
 export type CapacidadVigente = Readonly<{
@@ -38,6 +40,12 @@ export type AltaDeCapacidad = Readonly<{
   cargadaPor: string;
 }>;
 
+export type CambioDeTipo = Readonly<{
+  nombre: string;
+  encuadre: EncuadreDeTipo;
+  tipoDeEmpresaId: string | null;
+}>;
+
 /**
  * Los tipos de habitación de la empresa (una sucursal cada uno) y su capacidad con vigencia. El alta es `INSERT ... ON CONFLICT DO NOTHING` sobre las únicas de la tabla (el id que
  * manda la pantalla y el nombre por sucursal): dos altas a la vez dejan UN tipo, y quien pierde no recibe fila. La capacidad es solo inserción: un cambio es una fila nueva con su día.
@@ -64,7 +72,7 @@ export interface RepositorioDeTiposDeHabitacion {
     empresa: EmpresaId,
     id: string,
     versionEsperada: number,
-    cambio: Readonly<{ nombre: string; encuadre: EncuadreDeTipo }>,
+    cambio: CambioDeTipo,
   ): Promise<TipoDeHabitacion | null>;
   cambiarActiva(
     empresa: EmpresaId,
@@ -82,7 +90,15 @@ export interface RepositorioDeTiposDeHabitacion {
   capacidadesDe(empresa: EmpresaId, tipos: readonly string[]): Promise<readonly CapacidadVigente[]>;
 }
 
-const COLUMNAS = ["id", "sucursal_id", "nombre", "encuadre", "activa", "version"] as const;
+const COLUMNAS = [
+  "id",
+  "sucursal_id",
+  "nombre",
+  "encuadre",
+  "activa",
+  "version",
+  "tipo_de_empresa_id",
+] as const;
 
 type Fila = {
   id: string;
@@ -91,6 +107,7 @@ type Fila = {
   encuadre: string;
   activa: boolean;
   version: number;
+  tipo_de_empresa_id: string | null;
 };
 
 /** La base solo admite los dos encuadres (`categoria_encuadre_ck`): otro valor leído es un estado imposible y se trata como error, no se supone. */
@@ -105,6 +122,7 @@ function aTipo(f: Fila): TipoDeHabitacion {
     encuadre: f.encuadre,
     activa: f.activa,
     version: f.version,
+    tipoDeEmpresaId: f.tipo_de_empresa_id,
   };
 }
 
@@ -162,7 +180,9 @@ export function crearRepositorioDeTiposDeHabitacion(
     empresa: EmpresaId,
     id: string,
     versionEsperada: number,
-    cambio: Readonly<{ nombre: string; encuadre: EncuadreDeTipo }> | Readonly<{ activa: boolean }>,
+    cambio:
+      | Readonly<{ nombre: string; encuadre: string; tipo_de_empresa_id: string | null }>
+      | Readonly<{ activa: boolean }>,
   ) {
     const fila = await db
       .updateTable("categoria_de_recurso")
@@ -247,6 +267,7 @@ export function crearRepositorioDeTiposDeHabitacion(
       actualizar(empresa, id, versionEsperada, {
         nombre: cambio.nombre,
         encuadre: cambio.encuadre,
+        tipo_de_empresa_id: cambio.tipoDeEmpresaId,
       }),
     cambiarActiva: (empresa, id, versionEsperada, activa) =>
       actualizar(empresa, id, versionEsperada, { activa }),

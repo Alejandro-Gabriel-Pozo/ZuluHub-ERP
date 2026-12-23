@@ -92,6 +92,36 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("agrega un tipo de la empresa con DOBLE toque, lo asigna al tipo «Doble» y, en uso, no se puede dar de baja", async () => {
+    await pagina.getByRole("button", { name: "Agregar tipo de la empresa" }).click();
+    const alta = pagina.getByRole("dialog");
+    await alta.getByLabel("Nombre", { exact: true }).fill("Doble de la empresa");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const creado = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await alta.getByRole("button", { name: "Guardar" }).dblclick();
+    await creado;
+    await pagina.getByText("Sin tipo de la empresa", { exact: true }).waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from tipo_de_habitacion_de_empresa where empresa_id = $1",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+
+    await pagina.getByRole("button", { name: "Editar tipo", exact: true }).click();
+    const editar = pagina.getByRole("dialog");
+    await editar.getByLabel("Tipo de la empresa").selectOption({ label: "Doble de la empresa" });
+    await editar.getByRole("button", { name: "Guardar" }).click();
+    await pagina.getByText("Tipo de la empresa: Doble de la empresa").waitFor();
+
+    await pagina.getByRole("button", { name: "Dar de baja", exact: true }).click();
+    const baja = pagina.getByRole("dialog");
+    await baja.getByRole("button", { name: "Dar de baja", exact: true }).click();
+    await baja.getByText("Hay sucursales que usan este tipo.").waitFor();
+    await baja.getByRole("button", { name: "Cancelar" }).click();
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("agrega la habitación «101» con el tipo y las horas de siempre, y la da de baja desde mañana", async () => {
     await pagina.goto(`${mundo.url}/reservas/habitaciones`);
     await pagina.waitForLoadState("networkidle");
@@ -572,9 +602,9 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(await h102.getByRole("button").count()).toBe(0);
 
     // «103»: «Cancelar» pide el motivo; sin motivo no se ofrece confirmar.
-    await h103.getByRole("button", { name: "Cancelar" }).click();
+    await h103.getByRole("button", { name: "Cancelar habitación" }).click();
     const cancelar = pagina.getByRole("dialog", { name: "Cancelar · Habitación 103" });
-    const confirmar = cancelar.getByRole("button", { name: "Cancelar", exact: true });
+    const confirmar = cancelar.getByRole("button", { name: "Cancelar habitación", exact: true });
     expect(await confirmar.isDisabled()).toBe(true);
     await cancelar.getByLabel("Motivo", { exact: true }).fill("El huésped avisó que no viaja");
     expect(await confirmar.isDisabled()).toBe(false);
@@ -763,6 +793,24 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     );
     await pagina.getByText("Esta acción no está permitida").waitFor();
     expect(await sinCliente(dosHabitaciones)).toBe(2);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("«Cortesías»: desde el menú se llega al reporte del mes; el período viaja en la dirección y sin noches sin cargo dice «Sin resultados»", async () => {
+    await pagina.goto(`${mundo.url}/reservas/calendario`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Cortesías", exact: true }).click();
+    await pagina.waitForURL("**/reservas/cortesias");
+    await pagina.goto(`${mundo.url}/reservas/cortesias`);
+    await pagina.waitForLoadState("networkidle");
+    const principal = pagina.getByRole("main");
+    await principal.getByText("Sin resultados", { exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await principal.getByLabel("Desde", { exact: true }).fill("2026-01-01");
+    await principal.getByRole("button", { name: "Aplicar filtros" }).click();
+    await pagina.waitForURL(/\/reservas\/cortesias\?desde=2026-01-01&hasta=\d{4}-\d{2}-\d{2}$/);
+    await principal.getByText("Sin resultados", { exact: true }).waitFor();
     expect(vigilante.tomar()).toEqual([]);
   });
 });
