@@ -180,9 +180,6 @@ async function precioDeLista(
   return precioDeListaDe(p, tieneVarianteActiva, fila);
 }
 
-/** Tope de la lista de vendibles para elegir: una carta real queda muy por debajo. */
-const MAXIMO_DE_VENDIBLES = 1000;
-
 /**
  * Las consultas por pantalla del catálogo (ADR-005): solo lectura (`read committed`), cada una pide `productos.ver` al guard dentro de
  * su transacción. Un producto, sección o sucursal de otra empresa es indistinguible de uno que no existe.
@@ -214,21 +211,6 @@ export function crearConsultasDeCatalogo(d: DependenciasDeConsultasDeCatalogo) {
         contexto,
         DECLARACIONES_DE_CONSULTAS.hayProductos.accion,
         async (tx) => (await tx.productos.listar(contexto.empresaId, { limite: 1 })).length > 0,
-      ),
-    /** Los productos activos que se venden, solo id y nombre (sin precio: el concepto de una tarifa puede no tenerlo). Hasta `MAXIMO_DE_VENDIBLES`, por nombre. */
-    productosVendibles: (
-      contexto: ContextoOperativo,
-    ): Promise<R<readonly Readonly<{ id: string; nombre: string }>[]>> =>
-      leer(contexto, DECLARACIONES_DE_CONSULTAS.productosVendibles.accion, async (tx) =>
-        (
-          await tx.productos.listar(contexto.empresaId, {
-            claseDeUso: "VENDIBLE",
-            activo: true,
-            limite: MAXIMO_DE_VENDIBLES,
-          })
-        )
-          .filter((f) => f.producto.seVende)
-          .map((f) => ({ id: f.producto.id, nombre: f.producto.nombre })),
       ),
     /** Página de 50 por `(nombre_clave, id)`: nombre, clase, estado, unidad y precio de la empresa (o «Según tamaño», «Sin precio»). */
     listarProductos: (
