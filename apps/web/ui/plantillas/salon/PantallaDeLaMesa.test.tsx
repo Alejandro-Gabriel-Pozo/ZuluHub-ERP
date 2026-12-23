@@ -311,6 +311,11 @@ describe("PantallaDeLaMesa", () => {
     const campo = page.getByLabelText("Comensales");
     await expect.element(campo).toHaveValue("3");
     const guardar = page.getByRole("button", { name: "Guardar", exact: true });
+    // Comensales y «Guardar» en un renglón: el botón va al lado del recuadro, alineado por abajo.
+    const recuadro = campo.element().getBoundingClientRect();
+    const boton = guardar.element().getBoundingClientRect();
+    expect(boton.left).toBeGreaterThanOrEqual(recuadro.right);
+    expect(Math.abs(boton.bottom - recuadro.bottom)).toBeLessThan(2);
     await expect.element(guardar).toBeDisabled();
     await userEvent.fill(campo, "5");
     await expect.element(page.getByText("Hay más comensales que sillas")).toBeVisible();
