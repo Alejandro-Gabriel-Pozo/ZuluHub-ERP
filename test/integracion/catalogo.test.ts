@@ -278,6 +278,7 @@ const TABLAS_DE_NEGOCIO = [
   "linea_de_venta_cargada", // 0154
   "importe_por_alicuota_de_venta_cargada", // 0154
   "vinculo_de_cobro_de_venta_cargada", // 0157
+  "comprobante_cargado_a_cuenta", // 0238
   "lote_de_importacion", // 0166
   "categoria_de_recurso", // 0168
   "capacidad_de_categoria", // 0168
@@ -724,6 +725,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "linea_cuenta_componente:SELECT", // 0181
           "componente_de_linea_opcion:SELECT", // 0181
           "vinculo_de_cobro_de_venta_cargada:SELECT", // 0157
+          "comprobante_cargado_a_cuenta:SELECT", // 0238
           "vinculo_de_diferencia:SELECT",
           "cobertura_de_documento:SELECT",
           "devolucion_a_proveedor:SELECT",
@@ -2969,6 +2971,15 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "importe_cubierto",
             "vinculado_por",
           ].map((c) => `vinculo_de_cobro_de_venta_cargada.${c}`),
+          // 0238: el cargo en cuenta corriente de un comprobante cargado
+          ...[
+            "empresa_id",
+            "comprobante_id",
+            "importe",
+            "asiento_id",
+            "cargado_por",
+            "cargado_en",
+          ].map((c) => `comprobante_cargado_a_cuenta.${c}`),
           // 0092: el libro de saldos (la aplicación inserta por columna; `id`, `registrado_en` y `fecha_negocio` los pone la base)
           ...[
             "empresa_id",

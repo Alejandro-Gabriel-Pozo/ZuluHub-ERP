@@ -56,6 +56,17 @@ export type CuentaDelClienteDb = {
     cargada_en: Date;
     creado_en: Generated<Date>;
   };
+  comprobante_cargado_a_cuenta: {
+    id: Generated<string>;
+    empresa_id: string;
+    comprobante_id: string;
+    importe: string;
+    moneda: Generated<string>;
+    asiento_id: string;
+    cargado_por: string;
+    cargado_en: Date;
+    creado_en: Generated<Date>;
+  };
   /** 0211 (C): la compensación entre las dos cuentas de una parte: une el asiento A_COBRAR y el A_PAGAR. Solo inserción. */
   compensacion_de_saldo: {
     id: Generated<string>;

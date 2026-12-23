@@ -1,4 +1,7 @@
 import { crearAutenticacionDeBetterAuth } from "../adaptadores/autenticacion/autenticacion-de-better-auth";
+import { REGLAS_DE_EMPRESA } from "../capacidades/permisos/empresa";
+import { armarCuentaDelComprobante } from "./cuenta-del-comprobante-cargado";
+import type { CuentaDelComprobante } from "../modulos/venta_sin_emision/publico";
 import {
   leerClienteDeGoogle,
   leerSecretoDeAutenticacion,
@@ -155,6 +158,8 @@ import { armarPiezasDeModulosEnTx, type PiezasDeModulosEnTx } from "./tx-de-modu
 export type TxDeApp = PiezasDeModulosEnTx &
   PiezasDeNotasEnTx &
   Readonly<{
+    /** El cargo de una factura cargada a mano en la cuenta corriente (0238). */
+    cuentaDelComprobante: CuentaDelComprobante;
     tenants: RepositorioDeTenants;
     empresas: RepositorioDeEmpresas;
     sucursales: RepositorioDeSucursales;
@@ -258,7 +263,7 @@ const armarTxDeLectura = (db: ConexionDeTx, a: CargaDeAutorizacionDeLectura): Tx
 
 function armarTx(db: ConexionDeTx, autorizacion: CargaDeAutorizacion): TxDeApp {
   const piezasDeModulos = armarPiezasDeModulosEnTx(db);
-  return {
+  const piezas: Omit<TxDeApp, "cuentaDelComprobante"> = {
     tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
     empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
     sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),
@@ -292,6 +297,8 @@ function armarTx(db: ConexionDeTx, autorizacion: CargaDeAutorizacion): TxDeApp {
     niveles: crearNivelesDeControlDePostgres(db.withTables<NivelesDeControlDb>()),
     sesion: crearLecturasDeSesionDePostgres(db.withTables<SesionDb>()),
   };
+  // La cuenta corriente de los comprobantes cargados usa piezas de esta misma transacción.
+  return { ...piezas, cuentaDelComprobante: armarCuentaDelComprobante(piezas, REGLAS_DE_EMPRESA) };
 }
 
 export function armarConexiones(opciones: OpcionesDeConexiones = {}): Conexiones {

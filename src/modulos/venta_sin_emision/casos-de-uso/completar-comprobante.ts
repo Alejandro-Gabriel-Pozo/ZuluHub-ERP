@@ -130,6 +130,8 @@ export function armarCompletarComprobante(dependencias: DependenciasDeVentaSinEm
           if (completado === null) return err("VERSION_DESACTUALIZADA");
           await tx.comprobantesCargados.insertarLineas(empresaId, actual.id, lineas);
           await tx.comprobantesCargados.insertarImportes(empresaId, actual.id, importes);
+          const cargado = await tx.cuentaDelComprobante.alQuedarRegistrado(contexto, completado);
+          if (!cargado.ok) return cargado;
           if (cobrosPedidos !== null) {
             const vinculados = await vincularEnLaTransaccion(
               tx,

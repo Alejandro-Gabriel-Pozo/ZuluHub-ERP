@@ -746,6 +746,14 @@ describe.skipIf(base === null)("migración 0026: el cierre del día", () => {
           ),
           "utf8",
         );
+        const deCargoEnCuenta = await readFile(
+          join(
+            CARPETA_DE_MIGRACIONES,
+            "reversiones",
+            "0238_revertir_comprobante_cargado_a_cuenta.sql",
+          ),
+          "utf8",
+        );
         const deTiques = await readFile(
           join(
             CARPETA_DE_MIGRACIONES,
@@ -767,6 +775,7 @@ describe.skipIf(base === null)("migración 0026: el cierre del día", () => {
           "utf8",
         );
         await c.query("begin");
+        await c.query(deCargoEnCuenta);
         await c.query(deCajaFuerte);
         await c.query(deImportacion);
         await c.query(deTiques);

@@ -4,6 +4,10 @@ import type { Auditoria } from "../../../puertos/auditoria";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { Transacciones } from "../../../puertos/transacciones";
 import type { LecturaDeEstados } from "../../empresas/publico";
+import type { ContextoOperativo } from "../../../contexto/contexto";
+import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
+import type { Resultado } from "../../../primitivas/resultado/resultado";
+import type { ErrorDeVentaSinEmision } from "./errores";
 import type { RepositorioDeComprobantesCargados } from "../persistencia/repositorio-de-comprobantes";
 import type { LecturasDeComprobantes } from "../persistencia/lecturas-de-comprobantes";
 import type { LecturasDeControles } from "../persistencia/lecturas-de-controles";
@@ -12,6 +16,42 @@ import type { RepositorioDeImportaciones } from "../persistencia/repositorio-de-
 import type { RepositorioDeVinculos } from "../persistencia/repositorio-de-vinculos";
 import type { RepositorioDeConceptos } from "../persistencia/repositorio-de-conceptos";
 import type { RepositorioDePuntosExternos } from "../persistencia/repositorio-de-puntos";
+
+export type ErrorDelCargo =
+  | MotivoDeRechazo
+  | Extract<
+      ErrorDeVentaSinEmision,
+      | "CLIENTE_SIN_CUENTA_HABILITADA"
+      | "CUENTA_SUSPENDIDA"
+      | "CARGO_CON_COBRANZAS"
+      | "CARGO_NO_ASENTADO"
+    >;
+
+/**
+ * Lo que la cuenta corriente hace con un comprobante cargado. Este módulo NO la importa: lo arma la composición. Las dos se llaman con el comprobante ya tomado, dentro de su transacción: si devuelven
+ * error, no queda nada de lo que se estaba haciendo.
+ */
+export type CuentaDelComprobante = Readonly<{
+  /** Una FACTURA registrada «a cuenta» y con cliente deja su cargo, si la empresa tiene encendido el cargo de facturas y la fecha entra en su corte. Lo demás no hace nada. */
+  alQuedarRegistrado(
+    contexto: ContextoOperativo,
+    comprobante: Readonly<{
+      id: string;
+      clase: string;
+      aCuenta: boolean;
+      clienteId: string | null;
+      total: string;
+      sucursalId: string;
+      fechaDelComprobante: string;
+      fechaDeVencimientoDePago: string | null;
+    }>,
+  ): Promise<Resultado<null, ErrorDelCargo>>;
+  /** Revierte el cargo, si lo hubo. */
+  alAnular(
+    contexto: ContextoOperativo,
+    comprobanteId: string,
+  ): Promise<Resultado<null, ErrorDelCargo>>;
+}>;
 
 /**
  * Lo que recibe el trabajo de una transacción de «Comprobantes de venta cargados» (ADR-004, G5): los repositorios de los puntos de venta externos y de los conceptos, la lectura de
@@ -41,6 +81,8 @@ export type TxDeVentaSinEmision = LecturaDeEstados &
     letrasDelEmisor: LecturaDeLetrasDelEmisor;
     emisoresDeLaEmpresa: LecturaDeEmisores;
     controlDelTope: ControlDelTopeDeConsumidorFinal;
+    /** El cargo de una factura «a cuenta» en la cuenta corriente del cliente y su reversa (0238): lo arma la composición sobre la MISMA transacción. */
+    cuentaDelComprobante: CuentaDelComprobante;
     auditoria: Auditoria;
     /** Quién es el actor y qué módulos tiene la empresa, leído dentro de la transacción (sin caché). */
     autorizacion: CargaDeAutorizacion;

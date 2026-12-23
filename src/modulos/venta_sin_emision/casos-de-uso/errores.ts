@@ -87,5 +87,13 @@ export type ErrorDeVentaSinEmision =
   | "COBRO_EXCEDE_EL_TOTAL"
   | "COBRO_EXCEDIDO"
   | "COMPROBANTE_NO_VIGENTE"
+  /** 0238: la factura está cargada en la cuenta corriente del cliente: se cobra por ahí, no con un cobro de caja. */
+  | "COMPROBANTE_EN_CUENTA_CORRIENTE"
+  /** 0238: para cargarla «a cuenta» el cliente necesita su cuenta habilitada. */
+  | "CLIENTE_SIN_CUENTA_HABILITADA"
+  | "CUENTA_SUSPENDIDA"
+  /** 0238: su cargo ya tiene cobranzas o compensaciones: primero se deshacen. */
+  | "CARGO_CON_COBRANZAS"
+  | "CARGO_NO_ASENTADO"
   | "VINCULO_NO_ENCONTRADO"
   | "COMPROBANTE_QUEDARIA_SIN_COBROS";
