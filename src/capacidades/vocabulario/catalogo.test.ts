@@ -404,7 +404,8 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     // Los 4 de «Vincular documento» (DEC-COM-225).
     // Los 4 de las tolerancias (DEC-COM-226) y el aviso al pagar con diferencias (DEC-COM-229).
     // Los 2 del aviso de «Otro tributo» del Libro IVA (DEC-COM-233).
-    expect(Object.keys(de("compras"))).toHaveLength(397);
+    // La diferencia que no se reparte entre sucursales (DEC-COM-232).
+    expect(Object.keys(de("compras"))).toHaveLength(398);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",
