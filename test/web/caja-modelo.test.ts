@@ -190,6 +190,7 @@ describe("líneas de movimientos (solo lectura)", () => {
       clase: "Cobro",
       anulado: false,
       motivo: "Mesa 4",
+      rubro: null,
       detalle: "Efectivo",
       importe: "-$ 2.500,00",
     });
