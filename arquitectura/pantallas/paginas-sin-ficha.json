@@ -62,42 +62,6 @@
       "vence": "2027-02-26"
     },
     {
-      "ruta": "web:/s/app/catalogo/produccion",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/produccion/[id]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/produccion/[id]/cerrar",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/produccion/nueva",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/productos",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/productos/[id]/precios",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/productos/[id]/precios/medidas",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/productos/nuevo",
-      "vence": "2027-02-26"
-    },
-    {
       "ruta": "web:/s/app/cuenta/contacto-de-la-sucursal",
       "vence": "2027-02-26"
     },
