@@ -2044,6 +2044,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "motivo",
           "numero",
           "registrado_por",
+          "regla_de_reparto", // 0235
         ].map((c) => `ajuste_de_imputacion.${c}`),
         ...[
           "ajuste_numero",
@@ -3650,6 +3651,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "comprobante_de_proveedor.punto_de_venta",
           "comprobante_de_proveedor.reemplaza_a_id",
           "comprobante_de_proveedor.registrado_por",
+          "comprobante_de_proveedor.regla_de_reparto", // 0235
           "comprobante_de_proveedor.sucursal_de_carga_id",
           "comprobante_de_proveedor.tipo",
           "comprobante_de_proveedor.total_calculado",

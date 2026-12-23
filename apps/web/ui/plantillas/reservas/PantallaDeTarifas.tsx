@@ -16,6 +16,7 @@ export function PantallaDeTarifas({
   nuevaClave,
   pestanas = null,
   error,
+  feriados = null,
 }: Readonly<{
   /** `null` si no se pudo listar (entonces va `error`). */
   lista: ListaDeTarifasArmada | null;
@@ -23,6 +24,8 @@ export function PantallaDeTarifas({
   nuevaClave: () => string;
   pestanas?: PestanasArmadas | null;
   error?: ReactNode;
+  /** La sección de «Feriados» ya armada. */
+  feriados?: ReactNode;
 }>) {
   if (lista === null) {
     return (
@@ -61,6 +64,7 @@ export function PantallaDeTarifas({
           </li>
         ))}
       </ul>
+      {feriados}
     </div>
   );
 }

@@ -38,19 +38,19 @@ export function PantallaDeListaDeProductos({
 }: PropsDePantallaDeListaDeProductos) {
   return (
     <div className={estilos["raiz"]}>
-      {nuevo === null ? null : (
-        <div>
-          <EnlaceDeAccion href={nuevo.href}>{nuevo.texto}</EnlaceDeAccion>
-        </div>
-      )}
-      {cargaRapida === null ? null : (
-        <div>
-          <EnlaceDeAccion href={cargaRapida.href}>{cargaRapida.texto}</EnlaceDeAccion>
-        </div>
-      )}
-      {codigos === null ? null : (
-        <div>
-          <EnlaceDeAccion href={codigos.href}>{codigos.texto}</EnlaceDeAccion>
+      {nuevo === null && cargaRapida === null && codigos === null ? null : (
+        <div className={estilos["acciones"]}>
+          {nuevo === null ? null : <EnlaceDeAccion href={nuevo.href}>{nuevo.texto}</EnlaceDeAccion>}
+          {cargaRapida === null ? null : (
+            <EnlaceDeAccion href={cargaRapida.href} variante="secundaria">
+              {cargaRapida.texto}
+            </EnlaceDeAccion>
+          )}
+          {codigos === null ? null : (
+            <EnlaceDeAccion href={codigos.href} variante="secundaria">
+              {codigos.texto}
+            </EnlaceDeAccion>
+          )}
         </div>
       )}
       {/* La `key` reinicia los campos cuando cambian los filtros de la dirección. */}
@@ -60,7 +60,9 @@ export function PantallaDeListaDeProductos({
       />
       {filtroDeOcultos === null ? null : (
         <div>
-          <EnlaceDeAccion href={filtroDeOcultos.href}>{filtroDeOcultos.texto}</EnlaceDeAccion>
+          <EnlaceDeAccion href={filtroDeOcultos.href} variante="secundaria">
+            {filtroDeOcultos.texto}
+          </EnlaceDeAccion>
         </div>
       )}
       {error ?? null}
@@ -72,28 +74,28 @@ export function PantallaDeListaDeProductos({
             <ul className={estilos["lista"]}>
               {lista.filas.map((fila) => (
                 <li key={fila.id} className={estilos["tarjeta"]}>
-                  <div className={estilos["renglon"]}>
-                    <a className={estilos["enlaceDelNombre"]} href={fila.href}>
-                      <strong className={estilos["nombre"]}>{fila.nombre}</strong>
-                    </a>
-                    {fila.marca === null ? null : (
-                      <Insignia tono={fila.marca.tono}>{fila.marca.texto}</Insignia>
-                    )}
-                    {fila.avisosDeOculto.map((aviso) => (
-                      <Insignia key={aviso} tono="aviso">
-                        {aviso}
-                      </Insignia>
-                    ))}
-                  </div>
-                  <div className={estilos["renglon"]}>
+                  <div className={estilos["datos"]}>
+                    <div className={estilos["renglon"]}>
+                      <a className={estilos["enlaceDelNombre"]} href={fila.href}>
+                        <strong className={estilos["nombre"]}>{fila.nombre}</strong>
+                      </a>
+                      {fila.marca === null ? null : (
+                        <Insignia tono={fila.marca.tono}>{fila.marca.texto}</Insignia>
+                      )}
+                      {fila.avisosDeOculto.map((aviso) => (
+                        <Insignia key={aviso} tono="aviso">
+                          {aviso}
+                        </Insignia>
+                      ))}
+                    </div>
                     <span className={estilos["clase"]}>
                       {fila.seccion === null ? fila.clase : `${fila.clase} · ${fila.seccion}`}
                       {fila.sinSeccion ? <span aria-hidden="true"> · —</span> : null}
                     </span>
-                    {fila.precio === null ? null : (
-                      <span className={estilos["precio"]}>{fila.precio}</span>
-                    )}
                   </div>
+                  {fila.precio === null ? null : (
+                    <span className={estilos["precio"]}>{fila.precio}</span>
+                  )}
                 </li>
               ))}
             </ul>
