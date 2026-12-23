@@ -9,7 +9,7 @@ import {
 } from "../../src/modulos/tarifas/publico";
 import { sucursalId } from "../../src/primitivas/identificadores/marca";
 import type { SucursalId } from "../../src/primitivas/identificadores/marca";
-import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
+import { fechaCivilDesdeTexto, sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import type { Resultado } from "../../src/primitivas/resultado/resultado";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
@@ -610,6 +610,56 @@ describe.skipIf(base === null)("tarifas compartidas", () => {
       expect(await preciosDe(e.otraTarifa)).toEqual(await preciosDe(e.tarifa.id));
     }
   });
+
+  it("vincular que copiaría 5001 precios se rechaza entero, sin crear nada", async () => {
+    const e = await escena();
+    let actual = await actualDe(e.tarifa.id);
+    // La escena ya tiene 1 precio y 1 regla: con 1665 más son 1667, y por 3 sucursales, 5001.
+    const periodos: string[] = [];
+    const inicio = fechaCivilDesdeTexto("2027-03-01");
+    if (!inicio.ok) throw new Error("fecha inválida");
+    for (let semana = 0; semana < 19; semana++) {
+      const desde = sumarDiasCiviles(inicio.valor, semana * 7);
+      const hasta = sumarDiasCiviles(inicio.valor, semana * 7 + 7);
+      if (!desde.ok || !hasta.ok) throw new Error("fecha inválida");
+      periodos.push(
+        valor(
+          await tarifas.agregarPeriodo(m.ctx(), {
+            ...actual,
+            id: id(),
+            desde: desde.valor,
+            hasta: hasta.valor,
+          }),
+        ).periodo.id,
+      );
+      actual = await actualDe(e.tarifa.id);
+    }
+    const valores = periodos
+      .flatMap((p) => Array.from({ length: 90 }, (_, k) => unValor(p, e.origen.id, "1000", k + 3)))
+      .slice(0, 1665);
+    for (let desde = 0; desde < valores.length; desde += 500) {
+      valor(
+        await tarifas.cargarValores(m.ctx(), {
+          ...(await actualDe(e.tarifa.id)),
+          valores: valores.slice(desde, desde + 500),
+        }),
+      );
+    }
+    const sucursales = [e.sucursal, await sucursalNueva(), await sucursalNueva()];
+    const ahora = await actualDe(e.tarifa.id);
+    const p = pedido({ id: e.tarifa.id, version: ahora.versionEsperada }, sucursales);
+    expect(error(await tarifas.vincularTarifa(m.ctx(), p))).toBe("DEMASIADOS_PRECIOS");
+    expect(
+      await contar("select count(*) as n from tarifa where id = any($1)", [
+        p.destinos.map((d) => d.tarifaId),
+      ]),
+    ).toBe(0);
+    expect(
+      await contar("select count(*) as n from tarifa where id = $1 and compartida_id is not null", [
+        e.tarifa.id,
+      ]),
+    ).toBe(0);
+  }, 240_000);
 
   // 5000 filas con su auditoría, una por una: tarda decenas de segundos y con la máquina cargada pasa del tope común.
   it("la carga más grande (500 precios) entra entera en diez sucursales: el tope de 5000 no la alcanza", async () => {
