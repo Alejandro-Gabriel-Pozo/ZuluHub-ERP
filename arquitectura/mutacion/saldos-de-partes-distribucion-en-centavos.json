@@ -1,0 +1,7 @@
+{
+  "grupo": "saldos de partes (distribución en centavos)",
+  "archivos": "src/modulos/saldos_de_partes/dominio/distribucion.ts",
+  "minutos": 2,
+  "pruebas": "src/modulos/saldos_de_partes/dominio/distribucion.test.ts src/modulos/saldos_de_partes/dominio/distribucion.propiedades.test.ts",
+  "nivel": "DINERO_EXACTO"
+}
