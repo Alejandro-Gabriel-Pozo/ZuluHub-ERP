@@ -785,6 +785,20 @@ describe.skipIf(base === null)("tarifas compartidas", () => {
     );
     await expect(dueno.query(reversion)).rejects.toMatchObject({ code: "55000" });
     await dueno.query("rollback");
+    // Revertida 0239 (dentro de una transacción que se deshace), una vinculada vuelve a no editarse.
+    const e = await vinculada();
+    await dueno.query("begin");
+    try {
+      await dueno.query(propagacion);
+      await expect(
+        dueno.query("update tarifa set nombre = $2 where id = $1", [
+          e.tarifa.id,
+          nombreUnico("Rev"),
+        ]),
+      ).rejects.toMatchObject({ constraint: "tarifa_vinculada_sin_edicion" });
+    } finally {
+      await dueno.query("rollback");
+    }
     const aparte = await crearBaseAparte(base!);
     const cliente = new pg.Client({ connectionString: aparte.base.dueno });
     await cliente.connect();
