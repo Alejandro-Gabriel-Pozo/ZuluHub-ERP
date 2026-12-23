@@ -16,6 +16,9 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_CAPACIDAD_INVALIDA: "reservas.error.capacidad",
       RESERVAS_YA_CARGADO: "reservas.error.ya_cargado",
       RESERVAS_HABITACION_OCUPADA: "reservas.error.habitacion_ocupada",
+      RESERVAS_TIPO_DE_EMPRESA_YA_EXISTE: "reservas.error.tipo_de_empresa_ya_existe",
+      RESERVAS_TIPO_DE_EMPRESA_EN_LA_SUCURSAL: "reservas.error.tipo_de_empresa_en_la_sucursal",
+      RESERVAS_TIPO_DE_EMPRESA_EN_USO: "reservas.error.tipo_de_empresa_en_uso",
       RESERVAS_TARIFA_YA_EXISTE: "reservas.error.tarifa_ya_existe",
       RESERVAS_TARIFA_CAMBIO: "reservas.error.tarifa_cambio",
       RESERVAS_CONCEPTO_YA_ESTA: "reservas.error.concepto_ya_esta",
@@ -28,6 +31,15 @@ describe("códigos públicos de Reservas", () => {
       "Ya existe una habitación con ese nombre",
     );
     expect(texto("reservas.error.ya_cargado")).toBe("Ya hay un cambio cargado para ese día");
+    expect(texto("reservas.error.tipo_de_empresa_ya_existe")).toBe(
+      "Ya hay un tipo de la empresa con ese nombre.",
+    );
+    expect(texto("reservas.error.tipo_de_empresa_en_la_sucursal")).toBe(
+      "Otro tipo de esta sucursal ya usa ese tipo de la empresa.",
+    );
+    expect(texto("reservas.error.tipo_de_empresa_en_uso")).toBe(
+      "Hay sucursales que usan este tipo.",
+    );
     expect(texto("reservas.error.habitacion_ocupada")).toBe(
       "La habitación ya está ocupada o bloqueada en esas noches",
     );

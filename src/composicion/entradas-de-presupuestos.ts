@@ -77,24 +77,17 @@ const FORMA_DE_REEMPLAZAR = z.object({
   contenido: CONTENIDO,
 });
 const DATOS_DE_LA_PLANTILLA = z.object({
-  razonSocial: texto,
-  cuit: texto,
   banco: texto,
   tipoDeCuenta: texto,
   cbu: texto,
   alias: texto,
-  telefono: texto,
-  correo: texto,
-  web: texto,
-  direccion: texto,
   firmante: texto,
   cargo: texto,
 });
-/** La página fija el id de la versión, la versión que se vio y las imágenes vigentes; del formulario salen solo los datos. */
+/** La página fija el id de la versión, la versión que se vio y la firma vigente; del formulario salen solo los datos. */
 const FORMA_DE_PLANTILLA = z.object({
   claveDeGuardado: identificador,
   versionEsperada: entero,
-  cabeceraId: identificador.nullable(),
   firmaId: identificador.nullable(),
   datos: DATOS_DE_LA_PLANTILLA,
 });

@@ -13,6 +13,8 @@ import {
   type SinTablas,
   type TransaccionesDePostgres,
 } from "../../src/adaptadores/postgres/transacciones";
+import { armarMembreteDePresupuesto } from "../../src/composicion/membrete-de-presupuesto";
+import { crearRepositoriosDeCatalogo } from "../../src/modulos/catalogo/publico";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
 import { crearRepositorioDeEmpresas, type EmpresasDb } from "../../src/modulos/empresas/publico";
@@ -47,6 +49,7 @@ export function crearEntorno(
       tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
       ...crearRepositoriosDePresupuestos(db),
+      membreteDePresupuesto: armarMembreteDePresupuesto(db, crearRepositoriosDeCatalogo(db)),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
       autorizacion,
     });

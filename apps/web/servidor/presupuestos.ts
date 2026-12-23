@@ -5,6 +5,7 @@ import {
   anularUnPresupuesto,
   crearUnPresupuesto,
   editarUnPresupuesto,
+  firmarUnPresupuesto,
   reemplazarUnPresupuesto,
   responderUnPresupuesto,
   verLaListaDePresupuestos,
@@ -120,6 +121,18 @@ export const responderDesdeLaHoja = (
         respuesta,
         motivo: datos.get("motivo") ?? "",
         confirmaVencido,
+      }),
+    ),
+  );
+
+export const firmarDesdeElDetalle = (presupuestoId: string, versionEsperada: number) =>
+  comoHoja(
+    presupuestoId,
+    alGuardar((contexto) =>
+      firmarUnPresupuesto(dependencias, contexto, {
+        presupuestoId,
+        versionEsperada,
+        emisionId: crypto.randomUUID(),
       }),
     ),
   );

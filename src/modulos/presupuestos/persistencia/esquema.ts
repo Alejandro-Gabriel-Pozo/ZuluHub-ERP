@@ -30,6 +30,8 @@ export type PresupuestosDb = {
     reemplaza_a: string | null;
     creado_por: string;
     dado_de_alta_en: Date;
+    enviado_por: string | null;
+    enviado_en: Date | null;
     respondido_por: string | null;
     respondido_en: Date | null;
     aceptado_vencido: Generated<boolean>;
@@ -67,7 +69,6 @@ export type PresupuestosDb = {
   archivo_de_presupuesto: {
     id: string;
     empresa_id: string;
-    clase: string;
     tipo_de_contenido: string;
     tamano_en_bytes: number;
     huella_sha256: string;
@@ -78,22 +79,35 @@ export type PresupuestosDb = {
     id: string;
     empresa_id: string;
     version: number;
-    razon_social: string;
-    cuit: string;
     banco: string | null;
     tipo_de_cuenta: string | null;
     cbu: string | null;
     alias: string | null;
-    telefono: string | null;
-    correo: string | null;
-    web: string | null;
-    direccion: string | null;
     firmante: string;
     cargo: string;
-    cabecera_id: string | null;
     firma_id: string;
     huella: string;
     creada_por: string;
+  };
+  emision_de_presupuesto: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    presupuesto_id: string;
+    revision: number;
+    plantilla_id: string;
+    razon_social: string;
+    cuit: string;
+    domicilio: string;
+    telefono: string | null;
+    correo: string | null;
+    web: string | null;
+    logo_url: string | null;
+    tamano_en_bytes: number;
+    huella_sha256: string;
+    clave_del_objeto: string;
+    firmada_por: string;
+    firmada_en: Date;
   };
   parte: {
     id: string;

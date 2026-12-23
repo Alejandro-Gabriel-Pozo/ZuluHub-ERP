@@ -16,6 +16,7 @@ const acciones = (vencido: boolean, aceptar: AccionConMotivo) => (
     id="p1"
     estado="ENVIADO"
     vencido={vencido}
+    firmar={sinResponder}
     anular={sinResponder}
     aceptar={aceptar}
     rechazar={sinResponder}
@@ -45,5 +46,64 @@ describe("aceptar un presupuesto", () => {
     await expect.element(page.getByText(PREGUNTA)).toBeVisible();
     tocar(page.getByRole("button", { name: "Registrar respuesta: aceptado" }));
     await expect.poll(() => aceptar.mock.calls.length).toBe(1);
+  });
+});
+
+describe("lo que ofrece cada estado", () => {
+  const ofrece = async (estado: "BORRADOR" | "ENVIADO" | "ACEPTADO" | "RECHAZADO" | "ANULADO") => {
+    await render(
+      <AccionesDelPresupuesto
+        id="p1"
+        estado={estado}
+        vencido={false}
+        firmar={sinResponder}
+        anular={sinResponder}
+        aceptar={sinResponder}
+        rechazar={sinResponder}
+      />,
+    );
+    return (nombre: string) => document.body.textContent.split(nombre).length - 1 > 0;
+  };
+
+  it("borrador: ver el borrador y firmar; no descargar", async () => {
+    const hay = await ofrece("BORRADOR");
+    expect([hay("Ver borrador"), hay("Firmar y marcar como enviado")]).toEqual([true, true]);
+    expect(hay("Descargar definitivo")).toBe(false);
+    await expect
+      .element(page.getByRole("link", { name: "Ver borrador" }))
+      .toHaveAttribute("href", "/presupuestos/p1/pdf");
+  });
+
+  it.each(["ENVIADO", "ACEPTADO", "RECHAZADO"] as const)(
+    "%s: descargar el definitivo; ni borrador ni firmar",
+    async (estado) => {
+      const hay = await ofrece(estado);
+      expect(hay("Descargar definitivo")).toBe(true);
+      expect(hay("Ver borrador") || hay("Firmar y marcar como enviado")).toBe(false);
+    },
+  );
+
+  it("anulado: nada", async () => {
+    await ofrece("ANULADO");
+    expect(document.body.textContent.trim()).toBe("");
+  });
+
+  it("firmar envía una sola vez", async () => {
+    const firmar = vi.fn(sinResponder);
+    await render(
+      <AccionesDelPresupuesto
+        id="p1"
+        estado="BORRADOR"
+        vencido={false}
+        firmar={firmar}
+        anular={sinResponder}
+        aceptar={sinResponder}
+        rechazar={sinResponder}
+      />,
+    );
+    const boton = page.getByRole("button", { name: "Firmar y marcar como enviado" });
+    tocar(boton);
+    tocar(boton);
+    await expect.poll(() => firmar.mock.calls.length).toBe(1);
   });
 });

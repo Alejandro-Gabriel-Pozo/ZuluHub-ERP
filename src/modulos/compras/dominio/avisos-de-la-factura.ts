@@ -22,6 +22,7 @@ export type AvisosDeLaFactura = Readonly<{ masCantidad: boolean; otroPrecio: boo
 
 const TOLERANCIA_EN_CENTAVOS = 1n;
 
+// Stryker disable next-line EqualityOperator: `>` y `>=` solo difieren con a = b, y ahí a - b y b - a son los dos 0.
 const cerca = (a: bigint, b: bigint): boolean => (a > b ? a - b : b - a) <= TOLERANCIA_EN_CENTAVOS;
 
 function otroPrecio(linea: LineaParaAvisar, recibido: RecibidoDeUnRenglon): boolean {
@@ -33,6 +34,7 @@ function otroPrecio(linea: LineaParaAvisar, recibido: RecibidoDeUnRenglon): bool
   const neto = netoDeLinea(precio, cantidad);
   if (cerca(importe, neto)) return false;
   const alicuota: AlicuotaDeCompra | null =
+    // Stryker disable next-line ConditionalExpression: sin el `!== null` es igual: `esAlicuotaDeCompra(null)` busca null en la lista de alícuotas y da false.
     linea.alicuota !== null && esAlicuotaDeCompra(linea.alicuota) ? linea.alicuota : null;
   return alicuota === null || !cerca(importe, neto + ivaDeLinea(neto, alicuota));
 }
@@ -53,6 +55,7 @@ export function avisosDeLaFactura(
     distinto ||= otroPrecio(linea, recibido);
   }
   const masCantidad = [...facturado].some(([renglon, cantidad]) => {
+    // Stryker disable next-line OptionalChaining,StringLiteral: `facturado` solo tiene renglones que están en `recibidos` (el `continue` de arriba), y su cantidad es un `string`: ni el `?.` ni el `?? ""` se ejercen.
     const recibida = leerCantidadPositiva(recibidos.get(renglon)?.cantidadEnStock ?? "");
     return recibida !== null && cantidad > recibida;
   });

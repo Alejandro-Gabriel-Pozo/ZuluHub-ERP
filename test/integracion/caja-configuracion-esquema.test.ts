@@ -34,6 +34,8 @@ const RESTRICCIONES_DE_DISPARADORES = [
   "movimiento_de_caja_fuerte_pata_incoherente",
   "movimiento_de_caja_fuerte_anulacion_incoherente",
   "movimiento_caja_par_de_caja_fuerte",
+  // 0230: corregir el medio solo de un cobro vigente.
+  "correccion_de_medio_cobro_sin_efecto",
   "caja_sucursal_inmutable",
   "caja_con_sesion_vigente",
   "medio_de_pago_tipo_inmutable",
@@ -237,7 +239,7 @@ describe.skipIf(base === null)(
                             'sesion_caja_validar_alta', 'sesion_caja_validar_cambio', 'sesion_caja_verificar_cierre',
                             'movimiento_caja_validar_alta', 'movimiento_caja_verificar_documento', 'cobro_validar_alta',
                             'arqueo_caja_validar_alta', 'arqueo_billete_validar_alta', 'arqueo_verificar_sesion_cerrada',
-                            'correccion_de_medio_validar_alta', 'declaracion_de_total_validar_alta', 'conforme_de_jornada_validar_alta',
+                            'correccion_de_medio_validar_alta', 'correccion_de_medio_exigir_cobro_vigente', 'declaracion_de_total_validar_alta', 'conforme_de_jornada_validar_alta',
                             'cierre_de_caja_validar_alta', 'conciliacion_de_jornada_validar_alta', 'cierre_de_caja_verificar',
                             'diferencia_de_jornada_cerrada_validar_alta',
                             'movimiento_de_caja_fuerte_validar_alta', 'movimiento_caja_par_de_caja_fuerte')`,

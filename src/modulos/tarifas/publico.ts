@@ -16,4 +16,13 @@ export { DECLARACIONES as DECLARACIONES_DE_TARIFAS } from "./casos-de-uso/declar
 export { crearConsultasDeTarifas, type ConsultasDeTarifas } from "./consultas/consultas";
 export { DECLARACIONES_DE_CONSULTAS_DE_TARIFAS } from "./consultas/declaraciones";
 export { cotizarEnTx, type EntradaDeCotizar, type ResultadoDeCotizar } from "./consultas/consultas";
-export type { ClaveDeRenglon } from "./dominio/cotizar";
+export type { ClaveDeOcupacion, ClaveDeRenglon, CobroDeConcepto } from "./dominio/cotizar";
+export { MAXIMO_DE_VALORES_POR_CARGA } from "./casos-de-uso/valores";
+export {
+  casillasDe,
+  claveDeCasilla,
+  tiposSinPrecio,
+  type CasillaDePrecio,
+  type TipoParaTarifar,
+  type ValorDeCasilla,
+} from "./dominio/grilla";

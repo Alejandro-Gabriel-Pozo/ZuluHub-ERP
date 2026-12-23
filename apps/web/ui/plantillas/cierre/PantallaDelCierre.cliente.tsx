@@ -16,10 +16,12 @@ import { CorreccionesPosteriores } from "./CorreccionesPosteriores";
 import { ListaDeCobros } from "./ListaDeCobros";
 import { LineaDeConciliacion } from "./LineaDeConciliacion.cliente";
 import { ModalDeCorregirMedio } from "./ModalDeCorregirMedio.cliente";
+import { ModalDeCancelarCierre } from "./ModalDeCancelarCierre.cliente";
 import { ModalDeReconocer } from "./ModalDeReconocer.cliente";
 import type { CobroVisto, ControlVisto, ModeloDelCierre } from "./modelo-del-cierre";
 import estilos from "./PantallaDelCierre.module.css";
 import { PuntosDelCierre } from "./PuntosDelCierre";
+import { RegistrarDiferencia } from "./RegistrarDiferencia.cliente";
 import { SalidasDelDia } from "./SalidasDelDia";
 
 /** Las acciones del servidor que usa la pantalla (vienen ligadas por la página; el navegador solo les pasa el pedido). */
@@ -30,13 +32,15 @@ export type AccionesDelServidorDelCierre = Readonly<{
   corregir: AccionDelCierre;
   declarar: AccionDelCierre;
   conforme: AccionDelCierre;
+  diferencia: AccionDelCierre;
 }>;
 
 type Paso = 1 | 2 | 3;
 type Marca = Readonly<{ cantidad: number; observacion: string }>;
 type Dialogo =
   | Readonly<{ tipo: "reconocer"; control: ControlVisto }>
-  | Readonly<{ tipo: "corregir"; cobro: CobroVisto }>;
+  | Readonly<{ tipo: "corregir"; cobro: CobroVisto }>
+  | Readonly<{ tipo: "cancelar" }>;
 
 type Props = Readonly<{ modelo: ModeloDelCierre; servidor: AccionesDelServidorDelCierre }>;
 
@@ -133,19 +137,16 @@ export function PantallaDelCierre({ modelo, servidor }: Props) {
     enCierre || fallo ? <GrupoDeControles severidad="bloquea" controles={modelo.bloquean} /> : null;
 
   const cancelar = (
-    <BotonDeAccionDelCierre
+    <Boton
       variante="secundaria"
+      ancho="completo"
       deshabilitado={!modelo.acciones.cancelar}
-      accion={servidor.cancelar}
-      conClave={false}
-      armarPedido={() => ({ fechaDeNegocio: modelo.fechaDeNegocio })}
-      alResponder={responder(() => {
-        setPaso(1);
-        setMarcas({});
-      })}
+      alTocar={() => {
+        setDialogo({ tipo: "cancelar" });
+      }}
     >
       {texto({}, "caja.sesion.cancelar_cierre")}
-    </BotonDeAccionDelCierre>
+    </Boton>
   );
 
   let cuerpo: ReactNode = null;
@@ -283,7 +284,7 @@ export function PantallaDelCierre({ modelo, servidor }: Props) {
   } else {
     cuerpo = (
       <>
-        <GrupoDeControles severidad="reconocible" controles={modelo.porReconocer} />
+        <GrupoDeControles severidad="reconocible" revisados controles={modelo.porReconocer} />
         <ControlesQueSoloInforman controles={modelo.informan} />
         <Plegable rotulo={texto({}, "cierre.control.conciliacion_por_medio")}>
           <Lista>
@@ -303,6 +304,11 @@ export function PantallaDelCierre({ modelo, servidor }: Props) {
         <CorreccionesPosteriores
           titulo={modelo.tituloDeLasCorrecciones}
           correcciones={modelo.correcciones}
+        />
+        <RegistrarDiferencia
+          modelo={modelo}
+          registrar={servidor.diferencia}
+          alRegistrar={router.refresh.bind(router)}
         />
         {modelo.salidas === null ? null : (
           <Plegable rotulo={modelo.salidas.titulo}>
@@ -351,6 +357,24 @@ export function PantallaDelCierre({ modelo, servidor }: Props) {
             });
             setMensaje(null);
             setDialogo(null);
+          }}
+        />
+      ) : null}
+      {dialogo?.tipo === "cancelar" ? (
+        <ModalDeCancelarCierre
+          accion={servidor.cancelar}
+          armarPedido={() => ({ fechaDeNegocio: modelo.fechaDeNegocio })}
+          alVolver={() => {
+            setDialogo(null);
+            // Si un envío quedó sin respuesta, se vuelve a leer el día: la pantalla no decide qué pasó.
+            router.refresh();
+          }}
+          alResponder={(respuesta) => {
+            setDialogo(null);
+            responder(() => {
+              setPaso(1);
+              setMarcas({});
+            })(respuesta);
           }}
         />
       ) : null}

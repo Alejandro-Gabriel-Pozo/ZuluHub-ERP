@@ -24,8 +24,25 @@ const MIGRACION = archivoDe(".", "_presupuestos.sql");
 const REVERSION = archivoDe("reversiones", "_revertir_presupuestos.sql");
 const leer = (archivo: string): Promise<string> =>
   readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
-export const revertirLosPresupuestos = () => leer(REVERSION);
-export const aplicarLosPresupuestos = () => leer(MIGRACION);
+/**
+ * Quitar y volver a poner los presupuestos (0218) junto con lo que cuelga de `presupuesto`: la emisión firmada (0224) y la marca de aceptado vencido (0220). Se revierte del último al primero y se
+ * aplica al revés. Una migración nueva que apunte a `presupuesto` se suma acá: si no, la reversión de 0218 falla en quien use estos ayudantes.
+ */
+const EN_ORDEN = [
+  { migracion: MIGRACION, reversion: REVERSION },
+  {
+    migracion: archivoDe(".", "_aceptar_presupuesto_vencido.sql"),
+    reversion: archivoDe("reversiones", "_revertir_aceptar_presupuesto_vencido.sql"),
+  },
+  {
+    migracion: archivoDe(".", "_emision_de_presupuesto.sql"),
+    reversion: archivoDe("reversiones", "_revertir_emision_de_presupuesto.sql"),
+  },
+];
+const juntos = async (archivos: readonly string[]) =>
+  (await Promise.all(archivos.map(leer))).join("\n");
+export const revertirLosPresupuestos = () => juntos(EN_ORDEN.map((x) => x.reversion).reverse());
+export const aplicarLosPresupuestos = () => juntos(EN_ORDEN.map((x) => x.migracion));
 
 const HUELLA = "a".repeat(64);
 export const AHORA = "2026-12-22T12:00:00Z";
@@ -136,4 +153,51 @@ export async function darDeAlta(
   acepta(await insertar(s, "presupuesto_seccion", seccion(mundo, id)));
   acepta(await insertar(s, "presupuesto_renglon", renglon(mundo, id)));
   return id;
+}
+
+/** La plantilla (una vez por empresa) y la emisión de la revisión vigente: sin ellas la base no deja pasar a ENVIADO (0224). Todo inventado; no hay PDF real. */
+export async function sembrarEmision(
+  s: SesionDePrueba,
+  mundo: Pick<Mundo, "empresa" | "persona">,
+  presupuestoId: string,
+): Promise<void> {
+  const imagen = randomUUID();
+  const plantilla = randomUUID();
+  const emision = randomUUID();
+  const clave = (id: string) => `archivos/${mundo.empresa}/${id}`;
+  acepta(
+    await insertar(s, "archivo_de_presupuesto", {
+      id: imagen,
+      empresa_id: mundo.empresa,
+      tipo_de_contenido: "image/png",
+      tamano_en_bytes: 10,
+      huella_sha256: randomUUID().replaceAll("-", "").repeat(2),
+      clave_del_objeto: clave(imagen),
+      cargado_por: mundo.persona,
+    }),
+  );
+  const previas = await s.intentar(
+    "select coalesce(max(version), 0)::int as v from plantilla_de_presupuesto where empresa_id = $1",
+    [mundo.empresa],
+  );
+  acepta(previas);
+  acepta(
+    await insertar(s, "plantilla_de_presupuesto", {
+      id: plantilla,
+      empresa_id: mundo.empresa,
+      version: (previas.ok ? Number(previas.rows[0]?.["v"]) : 0) + 1,
+      firmante: "Persona de Prueba",
+      cargo: "Gerencia",
+      firma_id: imagen,
+      huella: HUELLA,
+      creada_por: mundo.persona,
+    }),
+  );
+  acepta(
+    await s.intentar(
+      `insert into emision_de_presupuesto (id, empresa_id, sucursal_id, presupuesto_id, revision, plantilla_id, razon_social, cuit, domicilio, tamano_en_bytes, huella_sha256, clave_del_objeto, firmada_por, firmada_en)
+       select $1, empresa_id, sucursal_id, id, revision, $3, 'Hostería de Prueba', '30123456781', 'Calle Falsa 123', 10, $4, $5, $6, $7 from presupuesto where id = $2`,
+      [emision, presupuestoId, plantilla, HUELLA, clave(emision), mundo.persona, AHORA],
+    ),
+  );
 }
