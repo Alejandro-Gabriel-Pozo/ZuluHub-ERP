@@ -12,7 +12,6 @@ export type PropsDePantallaDeDiferencias = Readonly<{
     hasta: string;
     aplicar: string;
     aviso: string;
-    limite: string;
     articulos: string;
     faltanConteos: string;
     porcentaje: string;
@@ -24,7 +23,7 @@ export type PropsDePantallaDeDiferencias = Readonly<{
 }>;
 
 /**
- * «Diferencias observadas» (PR-STK-OBS; DEC-STK-022 y DEC-STK-023): el selector de depósitos, el período, el límite honesto de lo que se ve y una tarjeta por depósito e ingrediente con sus
+ * «Diferencias observadas» (PR-STK-OBS; DEC-STK-022, DEC-STK-023 y DEC-STK-029): el selector de depósitos, el período, el aviso de que no dice la causa y una tarjeta por depósito e ingrediente con sus
  * períodos entre conteos. Es para mirar: no guarda nada, no cambia costos ni recetas y no dice por qué faltó. Los textos llegan resueltos.
  */
 export function PantallaDeDiferencias({ vista, textos }: PropsDePantallaDeDiferencias) {
@@ -39,7 +38,6 @@ export function PantallaDeDiferencias({ vista, textos }: PropsDePantallaDeDifere
         textos={{ desde: textos.desde, hasta: textos.hasta, aplicar: textos.aplicar }}
       />
       <p className={estilos["aviso"]}>{textos.aviso}</p>
-      <p className={estilos["aviso"]}>{textos.limite}</p>
       <ul className={estilos["lista"]} aria-label={textos.articulos}>
         {vista.filas.map((fila) => (
           <li key={fila.id} className={estilos["tarjeta"]}>

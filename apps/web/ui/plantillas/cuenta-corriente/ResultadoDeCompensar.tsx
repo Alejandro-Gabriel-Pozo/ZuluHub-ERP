@@ -23,35 +23,41 @@ export function ResultadoDeCompensar({
     { titulo: textos.nosDebe, ...resultadoDeUnLado(hoja.aCobrar, aCobrar) },
     { titulo: textos.leDebemos, ...resultadoDeUnLado(hoja.aPagar, aPagar) },
   ];
+  const filas = [
+    { titulo: textos.saldoActual, dato: "actual" },
+    { titulo: textos.importe, dato: "aCompensar" },
+    { titulo: textos.saldoDespues, dato: "despues" },
+  ] as const;
   return (
     <section>
       <h2>{textos.resultado}</h2>
-      <table className={estilos["tabla"]}>
-        <thead>
-          <tr>
-            <td />
-            <th scope="col" className={estilos["numerica"]}>
-              {textos.saldoActual}
-            </th>
-            <th scope="col" className={estilos["numerica"]}>
-              {textos.importe}
-            </th>
-            <th scope="col" className={estilos["numerica"]}>
-              {textos.saldoDespues}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {lados.map((lado) => (
-            <tr key={lado.titulo}>
-              <th scope="row">{lado.titulo}</th>
-              <td className={estilos["numerica"]}>{formatearImporte(lado.actual)}</td>
-              <td className={estilos["numerica"]}>{formatearImporte(lado.aCompensar)}</td>
-              <td className={estilos["numerica"]}>{formatearImporte(lado.despues)}</td>
+      {/* Una columna por lado para que entre en el celular; si un importe enorme no entra, se desplaza la caja, no la página. */}
+      <div className={estilos["contenedorDeTabla"]}>
+        <table className={`${estilos["tabla"]} ${estilos["resultado"]}`}>
+          <thead>
+            <tr>
+              <td />
+              {lados.map((lado) => (
+                <th key={lado.titulo} scope="col" className={estilos["numerica"]}>
+                  {lado.titulo}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {filas.map((fila) => (
+              <tr key={fila.dato}>
+                <th scope="row">{fila.titulo}</th>
+                {lados.map((lado) => (
+                  <td key={lado.titulo} className={estilos["numerica"]}>
+                    {formatearImporte(lado[fila.dato])}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

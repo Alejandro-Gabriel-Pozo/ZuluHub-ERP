@@ -30,7 +30,7 @@ const cargo = (
   documento,
 });
 const HOJA: HojaDeCompensar = {
-  parte: { id: "parte-1", nombre: "EPEN" },
+  parte: { id: "parte-1", nombre: "Distribuidora Ejemplo" },
   aCobrar: [
     cargo("c1", "1000.10", {
       tipo: "FACTURA_DE_VENTA",
@@ -142,15 +142,20 @@ describe("pedidos", () => {
     ]);
   });
   it("pedidoDeCompensar lleva el total exacto, la referencia recortada y los renglones; sin referencia, null", () => {
-    expect(pedidoDeCompensar(HOJA, { c1: "700.20" }, { p1: "700.20" }, "  Acuerdo EPEN  ")).toEqual(
-      {
-        parteId: "parte-1",
-        monto: "700.20",
-        referencia: "Acuerdo EPEN",
-        aCobrar: [{ cargoId: "c1", monto: "700.20" }],
-        aPagar: [{ cargoId: "p1", monto: "700.20" }],
-      },
-    );
+    expect(
+      pedidoDeCompensar(
+        HOJA,
+        { c1: "700.20" },
+        { p1: "700.20" },
+        "  Acuerdo Distribuidora Ejemplo  ",
+      ),
+    ).toEqual({
+      parteId: "parte-1",
+      monto: "700.20",
+      referencia: "Acuerdo Distribuidora Ejemplo",
+      aCobrar: [{ cargoId: "c1", monto: "700.20" }],
+      aPagar: [{ cargoId: "p1", monto: "700.20" }],
+    });
     expect(pedidoDeCompensar(HOJA, { c1: "1.00" }, { p1: "1.00" }, "   ")).toMatchObject({
       referencia: null,
     });
