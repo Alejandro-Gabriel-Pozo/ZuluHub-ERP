@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
-import { violacionesDeAccesibilidad } from "../pruebas/ayudas";
+import { verificarFoco, violacionesDeAccesibilidad } from "../pruebas/ayudas";
 import { PestanasDeSeccion } from "./PestanasDeSeccion";
 
 /** Las pestañas comunes de una sección en Chromium: un enlace por pantalla, solo la actual marcada y accesibles; las de caja y Stock la usan (sus pruebas propias siguen). */
@@ -41,6 +41,43 @@ describe("PestanasDeSeccion", () => {
       />,
     );
     await expect.element(page.getByRole("link", { name: "Entradas 3" })).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("las pestañas no son cajas: sin borde arriba ni a los costados, y solo la actual tiene la línea de abajo a la vista", async () => {
+    await render(<PestanasDeSeccion pestanas={pestanas} />);
+    const estilo = (nombre: string) =>
+      getComputedStyle(page.getByRole("link", { name: nombre }).element());
+    expect(estilo("Uno").borderTopStyle).toBe("none");
+    expect(estilo("Uno").borderLeftStyle).toBe("none");
+    expect(estilo("Uno").borderBottomColor).toBe("rgba(0, 0, 0, 0)");
+    expect(estilo("Dos").borderBottomColor).not.toBe("rgba(0, 0, 0, 0)");
+  });
+
+  it("una acción («Nueva sección») se ve como caja con borde, sin aria-current y con 48 px; las demás no cambian", async () => {
+    const { unmount } = await render(<PestanasDeSeccion pestanas={pestanas} />);
+    const sinAccion = page
+      .getByRole("link")
+      .elements()
+      .map((el) => (el as HTMLElement).className);
+    // Sin `accion`, todas las pestañas llevan la misma clase (Stock y Caja no cambian).
+    expect(new Set(sinAccion).size).toBe(1);
+    await unmount();
+    await render(
+      <PestanasDeSeccion
+        pestanas={[
+          ...pestanas,
+          { href: "/seccion/nueva", texto: "Nueva", actual: false, accion: true },
+        ]}
+      />,
+    );
+    const nueva = page.getByRole("link", { name: "Nueva", exact: true }).element() as HTMLElement;
+    expect(nueva.className).not.toBe(sinAccion[0]);
+    expect(nueva.hasAttribute("aria-current")).toBe(false);
+    expect(getComputedStyle(nueva).borderTopStyle).toBe("solid");
+    expect(nueva.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
+    (page.getByRole("link", { name: "Tres" }).element() as HTMLElement).focus();
+    await verificarFoco(nueva);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 });
