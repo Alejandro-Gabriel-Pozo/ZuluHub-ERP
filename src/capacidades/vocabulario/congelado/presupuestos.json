@@ -41,6 +41,13 @@
       "decision": "DEC-VEN-119"
     }
   },
+  "presupuestos.aviso.aceptar_vencido": {
+    "porDefecto": "Este presupuesto está vencido. ¿Aceptarlo igual?",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-125"
+    }
+  },
   "presupuestos.campo.titulo": {
     "porDefecto": "Título",
     "usos": ["DE_FICHA"],
