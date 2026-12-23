@@ -32,7 +32,7 @@ export type PropsDeFormularioDeEstadoDeCarta = Readonly<{
 const SIN_ERROR: Readonly<{ error: ErrorPublico | null }> = { error: null };
 
 /**
- * «Poner en línea» / «Sacar de línea» (DEC-CAT-047, maqueta «Carta en línea con secciones» v2): el botón abre una confirmación (`Superposicion` de propósito `confirmar`, como `HojaDeDejarDeUsar`)
+ * «Poner en línea» / «Sacar de línea» (DEC-CAT-047, maqueta «Carta en línea con secciones» v2): el botón (secundario: el pleno de la pantalla es «Guardar») abre una confirmación (`Superposicion` de propósito `confirmar`, como `HojaDeDejarDeUsar`)
  * con «Cancelar» y el mismo verbo; un toque equivocado ya no saca la carta de línea. «Cancelar», Escape o cerrar no envían nada y el foco vuelve al botón. La acción pide un ESTADO, no alterna: el
  * segundo toque (o un reintento) es éxito sin escribir, y el botón de confirmar ignora el segundo toque mientras envía. Si salió bien la hoja se cierra (la página ya volvió a leerse); si no, el
  * error ya traducido queda en la hoja.
@@ -78,6 +78,7 @@ export function FormularioDeEstadoDeCarta({
           </Boton>
         ) : (
           <Boton
+            variante="secundaria"
             alTocar={() => {
               setAbierta(true);
             }}
