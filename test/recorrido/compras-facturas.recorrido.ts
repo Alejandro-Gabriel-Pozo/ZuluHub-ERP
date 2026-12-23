@@ -383,22 +383,72 @@ describe.skipIf(base === null)(
         throw error;
       }
       await ir(pagina, `/compras/facturas/${facturaId}`);
-      await pagina.getByRole("button", { name: "Anular", exact: true }).click();
+      // El de la factura se llama igual y está abajo: este es el de la fila del pedido en el historial.
+      const delPedido = pagina
+        .getByRole("listitem")
+        .filter({ hasText: "Pedido" })
+        .getByRole("button", { name: "Anular", exact: true });
+      await delPedido.click();
       const hoja = pagina.getByRole("dialog");
       await hoja.getByLabel("Motivo").fill("No salió el correo");
       await sinViolacionesDeAxe();
       await hoja.getByRole("button", { name: "Anular", exact: true }).dblclick();
-      await expect
-        .poll(() => pagina.getByRole("button", { name: "Anular", exact: true }).count(), {
-          timeout: 30_000,
-        })
-        .toBe(0);
+      await expect.poll(() => delPedido.count(), { timeout: 30_000 }).toBe(0);
       expect(
         await contar(
           "select count(*) as n from pedido_de_pago where empresa_id = $1 and anula_a is not null",
           [mundo.empresa],
         ),
       ).toBe(1);
+      expect(vigilante.tomar()).toEqual([]);
+    });
+    it("«Anular» la factura pide el motivo y un DOBLE CLIC real es UNA anulación; la pestaña que quedó vieja reintenta y ve «Anulada», no un error", async () => {
+      const ruta = `/compras/facturas/${facturaId}`;
+      await conRol("GERENTE");
+      await ir(pagina, ruta);
+      // Con una conciliación vigente el servidor no deja anular: primero se anula esa.
+      await pagina.getByRole("button", { name: "Anular conciliación" }).first().click();
+      await pagina.getByRole("dialog").getByRole("button", { name: "Anular", exact: true }).click();
+      await expect
+        .poll(() => pagina.getByRole("button", { name: "Anular conciliación" }).count(), {
+          timeout: 30_000,
+        })
+        .toBe(0);
+      vigilante.tomar();
+      const otra = await contexto.newPage();
+      try {
+        await ir(otra, ruta);
+        await ir(pagina, ruta);
+        const anuladas = () =>
+          contar(
+            "select count(*) as n from auditoria_empresa where empresa_id = $1 and accion = 'FACTURA_ANULADA'",
+            [mundo.empresa],
+          );
+        const anular = async (p: Page, confirmar: "click" | "dblclick") => {
+          await p.getByRole("button", { name: "Anular", exact: true }).click();
+          const hoja = p.getByRole("dialog");
+          await hoja.getByLabel("Motivo").fill("Se cargó dos veces");
+          await sinViolacionesDeAxe(p);
+          // «Anulada» también puede decirlo el historial: la insignia de la factura es una más.
+          const insignias = p.getByText("Anulada", { exact: true });
+          const antes = await insignias.count();
+          await hoja.getByRole("button", { name: "Anular", exact: true })[confirmar]();
+          await expect.poll(() => insignias.count(), { timeout: 30_000 }).toBeGreaterThan(antes);
+          await expect
+            .poll(() => p.getByRole("button", { name: "Anular", exact: true }).count(), {
+              timeout: 30_000,
+            })
+            .toBe(0);
+        };
+        await anular(pagina, "dblclick");
+        expect(await anuladas()).toBe(1);
+        // La otra pestaña todavía ofrece «Anular»: su intento (como un reintento tras un corte) relee la ficha.
+        await anular(otra, "click");
+        expect(await otra.getByText("Esta acción no está permitida").count()).toBe(0);
+        expect(await anuladas()).toBe(1);
+      } finally {
+        await otra.close();
+      }
       expect(vigilante.tomar()).toEqual([]);
     });
   },
