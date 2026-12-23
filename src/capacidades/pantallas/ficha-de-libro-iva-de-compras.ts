@@ -55,7 +55,7 @@ const DE_LAS_COLUMNAS: FuenteDeTexto = {
 };
 const DEL_AVISO: FuenteDeTexto = {
   decidio:
-    "el dueño pidió el aviso (23/12/2026, relayado por el orquestador); la redacción está PENDIENTE de su OK (DEC-COM-233)",
+    "el dueño: pidió el aviso y aprobó la redacción («5 sí» y «Con ese texto.», 23/12/2026, relayado por el orquestador; DEC-COM-233)",
   donde:
     "arquitectura/decisiones/registro/DEC-COM-233.json (esta todavía no está en Pedernal-docs)",
 };

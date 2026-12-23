@@ -35,7 +35,7 @@ describe("ficha de la pantalla «Libro IVA Compras»", () => {
     }
   });
 
-  it("los textos propios del libro son los de su decisión y no hay otro: los dos aprobados y el aviso de «Otro tributo» (pendiente del OK)", () => {
+  it("los textos propios del libro son los de su decisión y no hay otro: los dos aprobados y el aviso de «Otro tributo»", () => {
     expect(CATALOGO_DE_TEXTOS["compras.libro_iva.titulo"].porDefecto).toBe("Libro IVA Compras");
     expect(CATALOGO_DE_TEXTOS["compras.libro_iva.credito_fiscal_computable"].porDefecto).toBe(
       "Crédito fiscal computable",
