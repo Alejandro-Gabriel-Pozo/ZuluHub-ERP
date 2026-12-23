@@ -4,6 +4,7 @@ import { armarCobrosDevolublesDeUnOrigen } from "./cobros-devolubles-de-un-orige
 import { armarCobradoPorOrigenDeLaJornada } from "./cobrado-por-origen-de-la-jornada";
 import { armarCobrosDeLaJornada } from "./cobros-de-la-jornada";
 import { armarConciliacionDeLaJornada } from "./conciliacion-de-la-jornada";
+import { armarIngresosDeLaSesion } from "./ingresos-de-la-sesion";
 import { armarInformeDeCajaDelDia } from "./informe-de-caja-del-dia";
 import { armarMovimientosManualesDeLaJornada } from "./movimientos-manuales-de-la-jornada";
 import { armarSesionesDeLaJornada } from "./sesiones-de-la-jornada";
@@ -36,6 +37,7 @@ export function crearConsultasDeCaja(dependencias: DependenciasDeConsultasDeCaja
     opcionesDeApertura: armarOpcionesDeApertura(dependencias),
     resumenDeSesion: armarResumenDeSesion(dependencias),
     movimientosDeSesion: armarMovimientosDeSesion(dependencias),
+    ingresosDeLaSesion: armarIngresosDeLaSesion(dependencias),
     prepararCierre: armarPrepararCierre(dependencias),
     listarSesiones: armarListarSesiones(dependencias),
     fichaDeSesion: armarFichaDeSesion(dependencias),

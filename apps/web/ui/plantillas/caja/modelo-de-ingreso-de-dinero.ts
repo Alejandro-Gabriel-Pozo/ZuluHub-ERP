@@ -21,6 +21,32 @@ export type MedioDelIngreso = Readonly<{
 export const nombreDelMedioDelIngreso = (medio: MedioDelIngreso): string =>
   medio.nombre !== null && medio.nombre !== "" ? medio.nombre : nombreDelTipo(medio.tipo);
 
+/** Un ingreso ya registrado en la sesión abierta, para listarlo y poder anularlo. */
+export type IngresoListado = Readonly<{
+  id: string;
+  importe: Readonly<{ monto: string }>;
+  concepto: string | null;
+  quienPago: string | null;
+  anulado: boolean;
+  medios: readonly Readonly<{
+    medioTipo: string;
+    medioNombre: string | null;
+    cuentaNombre: string | null;
+  }>[];
+}>;
+
+/** «Efectivo» o «Transferencia · Banco»; con varios medios, separados por coma. */
+export const mediosDelIngresoListado = (ingreso: IngresoListado): string =>
+  ingreso.medios
+    .map((m) => {
+      const medio =
+        m.medioNombre !== null && m.medioNombre !== "" ? m.medioNombre : nombreDelTipo(m.medioTipo);
+      return m.cuentaNombre === null || m.cuentaNombre === ""
+        ? medio
+        : `${medio} · ${m.cuentaNombre}`;
+    })
+    .join(", ");
+
 /** Lo que se escribió en el formulario (`""`: nada). */
 export type ValoresDelIngreso = Readonly<{
   medioDePagoId: string;

@@ -17,6 +17,7 @@ import {
   registrarLaSalidaDeDinero,
   anularElIngresoDeDinero,
   cargarLosMediosDelIngreso,
+  cargarLosIngresosDeLasSesiones,
   registrarElIngresoDeDinero,
   type DependenciasDeSesionDeCajaWeb,
 } from "../../../src/composicion/sesion-de-caja-web";
@@ -130,6 +131,14 @@ export async function cargarLosMediosParaElIngreso(
   const sucursal = await laSucursal(contexto);
   if (!sucursal.ok) return sucursal;
   return cargarLosMediosDelIngreso(dependencias, contexto, sucursal.dato);
+}
+
+/** Los ingresos de cada caja abierta (por id de sesión). */
+export function cargarLosIngresosDeLaCaja(
+  contexto: ContextoOperativo,
+  sesionIds: readonly string[],
+) {
+  return cargarLosIngresosDeLasSesiones(dependencias, contexto, sesionIds);
 }
 
 export function registrarElIngresoDeDineroDeCaja(pedido: unknown) {

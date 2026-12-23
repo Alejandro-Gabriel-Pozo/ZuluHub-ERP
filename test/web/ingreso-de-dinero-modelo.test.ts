@@ -4,6 +4,7 @@ import {
   RUTA_DE_INGRESO_DE_DINERO,
   armarElPedidoDeAnulacionDeIngreso,
   armarElPedidoDeIngreso,
+  mediosDelIngresoListado,
   nombreDelMedioDelIngreso,
   puedeRegistrarElIngreso,
 } from "../../apps/web/ui/plantillas/caja/modelo-de-ingreso-de-dinero";
@@ -66,5 +67,29 @@ describe("modelo del ingreso de dinero", () => {
       movimientoDeDineroId: "ing-1",
       motivo: "Error",
     });
+  });
+
+  it("en la lista, cada medio con su nombre o el de su tipo, y su cuenta si la tiene", () => {
+    const m = (medioTipo: string, medioNombre: string | null, cuentaNombre: string | null) => ({
+      medioTipo,
+      medioNombre,
+      cuentaNombre,
+    });
+    const ingreso = (...medios: ReturnType<typeof m>[]) => ({
+      id: "i",
+      importe: { monto: "1.00" },
+      concepto: null,
+      quienPago: null,
+      anulado: false,
+      medios,
+    });
+    expect(mediosDelIngresoListado(ingreso(m("EFECTIVO", null, null)))).toBe("Efectivo");
+    expect(mediosDelIngresoListado(ingreso(m("EFECTIVO", "", "")))).toBe("Efectivo");
+    expect(mediosDelIngresoListado(ingreso(m("TRANSFERENCIA", "Banco X", "Cuenta 1")))).toBe(
+      "Banco X · Cuenta 1",
+    );
+    expect(mediosDelIngresoListado(ingreso(m("EFECTIVO", null, null), m("QR", null, "QR 1")))).toBe(
+      "Efectivo, QR · QR 1",
+    );
   });
 });
