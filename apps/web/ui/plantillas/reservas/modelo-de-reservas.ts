@@ -101,9 +101,6 @@ export type OfertasDeLaPantalla = Readonly<{
   crearCliente: boolean;
   /** «Reserva»: «Reprogramar» una habitación (DEC-RES-049). «Editar», «Cambiar producto» y «Vincular cliente» cuelgan de `editarEstadia` (la misma acción que exigen sus casos de uso). */
   reprogramarEstadia: boolean;
-  /** «Reserva»: «Editar» y «Quitar» el precio de una noche, y «Copiar» a las que no tienen. */
-  ajustarPrecio: boolean;
-  copiarPrecio: boolean;
 }>;
 
 /** Los campos de la capacidad, en el orden de la maqueta: el nombre con el que viajan en el formulario y su texto. */

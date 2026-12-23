@@ -17,10 +17,7 @@ import { armarLaReserva } from "../../../../../../ui/plantillas/reservas/modelo-
 import { PantallaDeLaReserva } from "../../../../../../ui/plantillas/reservas/PantallaDeLaReserva";
 import type { AccionesDeModificar } from "../../../../../../ui/plantillas/reservas/VentanasDeModificarLaHabitacion.cliente";
 import {
-  ajustarPrecioDeLaNocheAccion,
   cambiarProductoDeLaHabitacionAccion,
-  copiarPrecioDeLaNocheAccion,
-  quitarPrecioDeLaNocheAccion,
   cancelarEstadiaAccion,
   editarHabitacionDeLaReservaAccion,
   marcarNoShowAccion,
@@ -29,6 +26,11 @@ import {
   reprogramarHabitacionDeLaReservaAccion,
   vincularHabitacionConClienteAccion,
 } from "../../../acciones-de-reservas";
+import {
+  ajustarPrecioDeLaNocheAccion,
+  copiarPrecioDeLaNocheAccion,
+  quitarPrecioDeLaNocheAccion,
+} from "../../../acciones-del-precio";
 
 /** La acción de servidor de cada botón, ya ligada a su estadía. */
 const ligar = (accion: AccionDeLaHabitacion, estadiaId: string): AccionDeFormulario => {

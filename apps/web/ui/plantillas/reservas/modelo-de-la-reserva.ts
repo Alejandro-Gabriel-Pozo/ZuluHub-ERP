@@ -11,7 +11,7 @@ import {
   TIPOS_DE_DOCUMENTO as TIPOS_QUE_SE_OFRECEN,
   type DatosDeCargarReserva,
 } from "./modelo-de-cargar-reserva";
-import { precioDe, type PrecioLeido } from "./modelo-del-precio";
+import { precioDe, type OfertasDelPrecio, type PrecioLeido } from "./modelo-del-precio";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
 import { rutaParaVolverDeClientes } from "./rutas-de-reservas";
 import { diaDespues } from "./tarjetas-de-cargar-reserva";
@@ -140,7 +140,7 @@ function documentoDelTitular(
 
 function botonesDe(
   e: Habitacion,
-  ofertas: Partial<OfertasDeLaPantalla>,
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
   d: DiccionarioResuelto,
 ): BotonDeLaHabitacion[] {
   if (e.estado === "CONFIRMADA") {
@@ -175,7 +175,7 @@ function tiposDeDocumento(actual: string | null, d: DiccionarioResuelto) {
 function modificarDe(
   e: Habitacion,
   hoy: string,
-  ofertas: Partial<OfertasDeLaPantalla>,
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
   extras: ExtrasDeLaReserva,
   d: DiccionarioResuelto,
 ): ModificarLaHabitacion {
@@ -227,7 +227,7 @@ function modificarDe(
 function tarjetaDe(
   e: Habitacion,
   datos: DatosDeLaReserva,
-  ofertas: Partial<OfertasDeLaPantalla>,
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
   extras: ExtrasDeLaReserva,
   d: DiccionarioResuelto,
 ): TarjetaDeLaReserva {
@@ -308,7 +308,7 @@ function textosDeModificar(d: DiccionarioResuelto): TextosDeModificar {
  */
 function avisoDelHuesped(
   datos: DatosDeLaReserva,
-  ofertas: Partial<OfertasDeLaPantalla>,
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
   d: DiccionarioResuelto,
 ): AvisoDelHuesped | null {
   const h = datos.huesped;
@@ -341,7 +341,7 @@ function avisoDelHuesped(
 
 export function armarLaReserva(
   datos: DatosDeLaReserva,
-  ofertas: Partial<OfertasDeLaPantalla>,
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
   extras: ExtrasDeLaReserva = SIN_EXTRAS,
   d: DiccionarioResuelto = {},
 ): ReservaArmada {

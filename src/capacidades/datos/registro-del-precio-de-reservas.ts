@@ -1,6 +1,6 @@
 import type { DefinicionDeDato } from "./tipos-de-datos";
 
-/** Los datos de «Editar» y «Quitar» el precio de una noche en la ficha de la reserva (ver `registro-de-reservas.ts`, que los suma). */
+/** Los datos de «Editar» y «Quitar» el precio de una noche en la ficha de la reserva (ver `registro.ts`, que los suma). */
 const VENTANAS_DEL_PRECIO = "apps/web/ui/plantillas/reservas/VentanasDelPrecio.cliente.tsx";
 const DEL_PRECIO = (ficha: string, para: string): DefinicionDeDato => ({
   ficha,

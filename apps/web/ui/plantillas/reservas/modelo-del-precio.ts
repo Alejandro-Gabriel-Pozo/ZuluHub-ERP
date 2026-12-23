@@ -7,6 +7,9 @@ import { formatearImporte } from "../../patrones/formato-fiscal";
 import { civil } from "./fechas-del-calendario";
 import type { PrecioDeLaTarjeta } from "./vista-de-la-reserva";
 
+/** Qué del precio se le ofrece a la persona en «Reserva»: «Editar» y «Quitar» una noche, y «Copiar» a las que no tienen. */
+export type OfertasDelPrecio = Readonly<{ ajustarPrecio: boolean; copiarPrecio: boolean }>;
+
 /** El precio que entrega la composición: cada noche con sus conceptos, y el total. */
 export type PrecioLeido = Readonly<{
   noches: readonly Readonly<{

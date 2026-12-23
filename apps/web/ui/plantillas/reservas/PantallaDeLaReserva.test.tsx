@@ -7,6 +7,7 @@ import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import type { AccionesLigadas } from "./AccionesDeLaHabitacion.cliente";
 import { armarLaReserva, type DatosDeLaReserva } from "./modelo-de-la-reserva";
+import type { OfertasDelPrecio } from "./modelo-del-precio";
 import type { OfertasDeLaPantalla } from "./modelo-de-reservas";
 import { PantallaDeLaReserva } from "./PantallaDeLaReserva";
 
@@ -300,7 +301,7 @@ describe("PantallaDeLaReserva", () => {
       enviados.push(datos);
       return Promise.resolve({ error: null });
     });
-    const conPrecios = (ofertas: Partial<OfertasDeLaPantalla>) =>
+    const conPrecios = (ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>) =>
       render(
         <PantallaDeLaReserva
           reserva={armarLaReserva(CON_NOCHES, ofertas)}

@@ -52,8 +52,6 @@ const TODAS: OfertasDeLaPantalla = {
   editarEstadia: true,
   crearCliente: true,
   reprogramarEstadia: true,
-  ajustarPrecio: true,
-  copiarPrecio: true,
 };
 const DOBLE: CapacidadDeLaLista = {
   maximoAdultos: 2,

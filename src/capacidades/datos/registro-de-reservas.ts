@@ -1,4 +1,3 @@
-import { DATOS_DEL_PRECIO_DE_RESERVAS } from "./registro-del-precio-de-reservas";
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
@@ -100,7 +99,6 @@ const DE_CORTESIAS = (para: string): DefinicionDeDato => ({
 });
 
 export const DATOS_DE_RESERVAS = {
-  ...DATOS_DEL_PRECIO_DE_RESERVAS,
   "fecha-desde-de-cortesias": DE_CORTESIAS(
     "Primera jornada del período del reporte de noches sin cargo; sin fechas, el mes en curso.",
   ),
