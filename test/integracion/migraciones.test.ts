@@ -219,6 +219,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0227_incluidos_copiados_sin_motivo.sql",
         "0230_correccion_de_medio_solo_cobro_vigente.sql",
         "0233_devolucion_cubierta_no_se_anula.sql",
+        "0234_regla_de_reparto.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -419,6 +420,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0227_incluidos_copiados_sin_motivo.sql",
           "0230_correccion_de_medio_solo_cobro_vigente.sql",
           "0233_devolucion_cubierta_no_se_anula.sql",
+          "0234_regla_de_reparto.sql",
         ],
       });
     } finally {
@@ -726,6 +728,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0227_incluidos_copiados_sin_motivo.sql",
         "0230_correccion_de_medio_solo_cobro_vigente.sql",
         "0233_devolucion_cubierta_no_se_anula.sql",
+        "0234_regla_de_reparto.sql",
       ]);
     } finally {
       await aparte.destruir();
