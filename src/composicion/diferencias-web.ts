@@ -2,7 +2,6 @@ import { z } from "zod";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { DiferenciaDeLista } from "../modulos/compras/publico";
-import { ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { identificador, leer, texto } from "./entradas-de-facturacion";
 import { accionDeCompras } from "./errores-de-compras";
