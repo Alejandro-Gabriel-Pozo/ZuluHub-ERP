@@ -7,7 +7,11 @@ import type {
   TipoDeDiferencia,
   Tolerancias,
 } from "../dominio/diferencias";
-import { comprobanteEnElAlcance } from "./alcance-de-comprobantes";
+import {
+  crearLectorDeComprobantesConDiferencias,
+  facturaEnElAlcance,
+  type LectorDeComprobantesConDiferencias,
+} from "./comprobantes-con-diferencias";
 import type { ComprasDb } from "./esquema";
 import {
   crearLectorDeDatosParaMostrar,
@@ -68,7 +72,8 @@ export type ReferenciaDePrecio = Readonly<{
  * Las diferencias de la conciliación de tres vías (N4, 0067). Se registran con su conciliación (misma transacción) y solo cambian de ABIERTA a RESUELTA o ANULADA; la base
  * impone las transiciones y fija el momento de resolver. Nada se borra.
  */
-export interface RepositorioDeDiferencias extends LectorDeDatosParaMostrar {
+export interface RepositorioDeDiferencias
+  extends LectorDeDatosParaMostrar, LectorDeComprobantesConDiferencias {
   /** Copia de los umbrales vigentes a la conciliación (solo inserción). */
   insertarToleranciaAplicada(
     empresa: EmpresaId,
@@ -117,16 +122,6 @@ export interface RepositorioDeDiferencias extends LectorDeDatosParaMostrar {
     empresa: EmpresaId,
     filtro: FiltroDeListaDeDiferencias,
   ): Promise<readonly FilaDeListaDeDiferencias[]>;
-  /** De los comprobantes pedidos, cuáles tienen alguna diferencia en alguno de `estados`, con el mismo alcance de sucursal que `listar`. Solo sus ids: ni importes ni diferencias. */
-  comprobantesConDiferencias(
-    empresa: EmpresaId,
-    filtro: Readonly<{
-      comprobanteIds: readonly string[];
-      estados: readonly EstadoDeDiferencia[];
-      sucursales: FiltroDeListaDeDiferencias["sucursales"];
-      personaId: FiltroDeListaDeDiferencias["personaId"];
-    }>,
-  ): Promise<readonly string[]>;
 }
 
 type Fila = {
@@ -174,10 +169,6 @@ const aGuardada = (f: Fila): DiferenciaGuardada => ({
   version: f.version,
 });
 
-/** El alcance es el de la FACTURA de origen, como el resto de Compras (`comprobanteEnElAlcance`): sin sucursales no se asume «todas». */
-const facturaEnElAlcance = (sucursales: readonly string[], personaId: string | null) =>
-  sql<boolean>`exists (select 1 from comprobante_de_proveedor c where c.empresa_id = diferencia_de_compra.empresa_id and c.id = diferencia_de_compra.comprobante_id and ${comprobanteEnElAlcance(sucursales, personaId)})`;
-
 export function crearRepositorioDeDiferencias(db: Kysely<ComprasDb>): RepositorioDeDiferencias {
   const seleccion = () =>
     db
@@ -205,6 +196,7 @@ export function crearRepositorioDeDiferencias(db: Kysely<ComprasDb>): Repositori
       ]);
   return {
     ...crearLectorDeDatosParaMostrar(db),
+    ...crearLectorDeComprobantesConDiferencias(db),
     async insertarToleranciaAplicada(empresa, conciliacionId, t) {
       await db
         .insertInto("tolerancia_aplicada_de_conciliacion")
@@ -386,21 +378,6 @@ export function crearRepositorioDeDiferencias(db: Kysely<ComprasDb>): Repositori
         .limit(filtro.limite)
         .execute();
       return filas.map((f) => ({ ...aGuardada(f), registradoTexto: f.registrado_texto }));
-    },
-    async comprobantesConDiferencias(empresa, filtro) {
-      if (filtro.comprobanteIds.length === 0) return [];
-      if (filtro.sucursales !== "TODAS" && filtro.sucursales.length === 0) return [];
-      let consulta = db
-        .selectFrom("diferencia_de_compra")
-        .select("comprobante_id")
-        .distinct()
-        .where("empresa_id", "=", empresa)
-        .where("comprobante_id", "in", filtro.comprobanteIds)
-        .where("estado", "in", filtro.estados);
-      if (filtro.sucursales !== "TODAS") {
-        consulta = consulta.where(facturaEnElAlcance(filtro.sucursales, filtro.personaId));
-      }
-      return (await consulta.execute()).map((f) => f.comprobante_id);
     },
   };
 }

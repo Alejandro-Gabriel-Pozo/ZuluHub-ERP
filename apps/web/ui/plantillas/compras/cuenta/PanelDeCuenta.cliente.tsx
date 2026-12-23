@@ -29,6 +29,7 @@ import {
 import {
   anticipoListo,
   avisaDiferencias,
+  type FacturaAbiertaParaElegir,
   pagoACuentaListo,
   repartoEnPartesIguales,
   resumenDelPago,
@@ -44,17 +45,7 @@ import { FilaDeRetencionDelPanel } from "./FilaDeRetencionDelPanel.cliente";
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./resultado-de-cuenta";
 import type { TextosDeCuenta } from "./textos-de-cuenta";
 
-export type FacturaAbiertaParaElegir = Readonly<{
-  comprobanteId: string;
-  /** El nombre ya armado («Factura A 0001-00000123»). */
-  nombre: string;
-  /** El vencimiento ya con formato; `null` si no tiene. */
-  vence: string | null;
-  /** Lo que falta pagar, texto decimal canónico. */
-  pendiente: string;
-  /** Tiene diferencias sin resolver (lo decide el servidor): se avisa, no se frena. */
-  conDiferencias: boolean;
-}>;
+export type { FacturaAbiertaParaElegir };
 
 export type PropsDePanelDeCuenta = Readonly<{
   /** «Pagar a cuenta» o «Registrar anticipo»: el pago se aplica a facturas; el anticipo queda como saldo a favor y se reparte por sucursal. */
