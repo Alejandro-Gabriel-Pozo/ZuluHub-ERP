@@ -535,7 +535,9 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       expect(correo.enviados()).toHaveLength(1);
       const filas = (await envios(m)).rows as { resultado: string }[];
       expect(filas.filter((f) => f.resultado === "ENVIADO")).toHaveLength(1);
-      expect(await c.auditoria(m.e.empresa, "PEDIDO_DE_PAGO_ENVIADO")).toHaveLength(1);
+      expect(await c.auditoria(m.e.empresa, "PEDIDO_DE_PAGO_ENVIADO")).toEqual([
+        expect.objectContaining({ entidad: "pedido_de_pago", entidad_id: pedidoId }),
+      ]);
     });
 
     it("el token de respuesta solo viaja en la dirección de respuesta y nunca queda en la auditoría ni en los registros del envío", async () => {
@@ -606,7 +608,9 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
           motivo: "Una factura del pedido se anuló antes de enviarse",
         },
       ]);
-      expect(await c.auditoria(m.e.empresa, "PEDIDO_DE_PAGO_ENVIO_FALLIDO")).toHaveLength(1);
+      expect(await c.auditoria(m.e.empresa, "PEDIDO_DE_PAGO_ENVIO_FALLIDO")).toEqual([
+        expect.objectContaining({ entidad: "pedido_de_pago", entidad_id: pedidoId }),
+      ]);
     });
 
     it("un reintento después de un fallo pasajero, con la factura ya anulada, no manda el correo", async () => {

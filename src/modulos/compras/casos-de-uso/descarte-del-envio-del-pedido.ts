@@ -46,7 +46,7 @@ export async function dejarConstancia(
     actorPersonaId: null,
     accion:
       hecho.resultado === "ENVIADO" ? "PEDIDO_DE_PAGO_ENVIADO" : "PEDIDO_DE_PAGO_ENVIO_FALLIDO",
-    entidad: "pedidoDeLaLineade_pago",
+    entidad: "pedido_de_pago",
     entidadId: pedidoId,
     despues: { intento: fila.intento, resultado: hecho.resultado },
   });
@@ -78,7 +78,7 @@ export async function descartarSiYaNoCorresponde(
       break;
     }
     const pendiente = pendientes.get(linea.comprobanteId) ?? null;
-    const pedidoDeLaLinea = leerImporte(linea.importe);
+    const importePedido = leerImporte(linea.importe);
     const pagoPosterior = await libro.hayPagoImputadoDesde(tx, contexto, {
       comprobanteId: linea.comprobanteId,
       desde: pedido.registradoEn,
@@ -87,8 +87,8 @@ export async function descartarSiYaNoCorresponde(
     if (
       pagoPosterior.valor ||
       pendiente === null ||
-      pedidoDeLaLinea === null ||
-      pendiente < pedidoDeLaLinea ||
+      importePedido === null ||
+      pendiente < importePedido ||
       (await tx.pagosDeProveedor.vigenteDe(empresaId, linea.comprobanteId)) !== null
     ) {
       causa = "DEUDA_CAMBIADA";
