@@ -189,7 +189,7 @@ export function ResultadoDelCobro({
           </li>
         ))}
         {hayVuelto ? (
-          <li>
+          <li data-vuelto>
             <span>{textos.vuelto}</span>
             <span>{formatearImporte(vuelto)}</span>
           </li>
@@ -208,15 +208,16 @@ export function ResultadoDelCobro({
             {textos.imprimirTicket}
           </Boton>
         )}
-        <Boton
-          variante="secundaria"
-          ancho="completo"
-          alTocar={() => {
-            setAnulando(true);
-          }}
-        >
-          {textos.anular}
-        </Boton>
+        <div className={estilos["excepcion"]}>
+          <Boton
+            variante="secundaria"
+            alTocar={() => {
+              setAnulando(true);
+            }}
+          >
+            {textos.anular}
+          </Boton>
+        </div>
         <Boton ancho="completo" alTocar={alNuevaVenta}>
           {rotuloFinal}
         </Boton>

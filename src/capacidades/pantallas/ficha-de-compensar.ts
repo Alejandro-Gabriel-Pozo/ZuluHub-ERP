@@ -13,6 +13,7 @@ export const FICHA_DE_COMPENSAR = {
     "apps/web/app/s/app/acciones-de-compensacion.ts",
     "apps/web/servidor/compensacion.ts",
     "apps/web/ui/plantillas/cuenta-corriente/PantallaDeCompensar.cliente.tsx",
+    "apps/web/ui/plantillas/cuenta-corriente/ResultadoDeCompensar.tsx",
     "apps/web/ui/plantillas/cuenta-corriente/modelo-de-compensar.ts",
     "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
     "apps/web/ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente.ts",
@@ -52,6 +53,13 @@ export const FICHA_DE_COMPENSAR = {
     "ventas.ticket.anulado",
     "salon.texto.grupo_salon",
     "navegacion.grupo.mostrador",
+    // DEC-CCL-028: la línea «Cliente», «Factura» en cada renglón, «Total» y el «Resultado» a la vista.
+    "fiscal.pantalla.rotulo_cliente",
+    "fiscal.pantalla.tipo_factura",
+    "ventas.venta.total",
+    "ventas.cobro.resultado",
+    "cuenta_corriente.vender.saldo_actual",
+    "cuenta_corriente.vender.saldo_despues",
   ],
   estadoDeLaFicha: "EN_CONSTRUCCION",
 } as const satisfies FichaDeLaCuentaCorriente;
