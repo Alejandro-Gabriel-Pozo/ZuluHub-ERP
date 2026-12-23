@@ -49,6 +49,8 @@ export interface RepositorioDeImputaciones {
   porClave(empresa: EmpresaId, clave: string): Promise<ImputacionGuardada[]>;
   /** Los pares con algo imputado en los que participa el asiento, ordenados por (saldado, saldante). */
   paresVigentesDe(empresa: EmpresaId, asientoId: string): Promise<ParImputado[]>;
+  /** Los saldantes con algo imputado contra el asiento saldado DESPUÉS de `desde` (aunque sean anteriores al momento: cuenta cuándo se imputó) y cuyo par sigue vigente. */
+  saldantesImputadosDesde(empresa: EmpresaId, saldadoId: string, desde: Date): Promise<string[]>;
 }
 
 export function crearRepositorioDeImputaciones(db: Kysely<SaldosDb>): RepositorioDeImputaciones {
@@ -107,6 +109,28 @@ export function crearRepositorioDeImputaciones(db: Kysely<SaldosDb>): Repositori
         clave: f.clave,
         huella: f.huella,
       }));
+    },
+
+    async saldantesImputadosDesde(empresa, saldadoId, desde) {
+      if (!esUuidCanonico(saldadoId)) return [];
+      const filas = await db
+        .selectFrom("imputacion_de_saldo as i")
+        .innerJoin("saldo_de_imputacion as s", (join) =>
+          join
+            .onRef("s.empresa_id", "=", "i.empresa_id")
+            .onRef("s.saldante_id", "=", "i.saldante_id")
+            .onRef("s.saldado_id", "=", "i.saldado_id"),
+        )
+        .select("i.saldante_id as saldante_id")
+        .distinct()
+        .where("i.empresa_id", "=", empresa)
+        .where("i.saldado_id", "=", saldadoId)
+        .where("i.registrado_en", ">", desde)
+        .where("i.importe", ">", "0")
+        .where("s.importe", ">", "0")
+        .orderBy("i.saldante_id")
+        .execute();
+      return filas.map((f) => f.saldante_id);
     },
 
     async paresVigentesDe(empresa, asientoId) {

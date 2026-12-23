@@ -6,7 +6,7 @@ import {
 import { cargarLasCamas } from "../../../../../../servidor/armados-de-reservas";
 import { nuevaClaveDeReservas } from "../../../../../../servidor/reservas";
 import { armarLasCamas } from "../../../../../../ui/plantillas/reservas/modelo-de-camas";
-import { armarLasPestanas } from "../../../../../../ui/plantillas/reservas/modelo-de-reservas";
+import { armarLasPestanas } from "../../../../../../ui/plantillas/reservas/modelo-de-pestanas";
 import { PantallaDeCamas } from "../../../../../../ui/plantillas/reservas/PantallaDeCamas";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import {
