@@ -23,6 +23,7 @@ import {
   type MundoDeReservas,
   type TxDeReservasDePrueba,
 } from "./reservas-apoyo";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 import { nombreUnico } from "./unicos";
 
 /**
@@ -1294,6 +1295,33 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
         }),
       );
       expect(await nochesDe(await hechoPor(clave))).toBe(1);
+    });
+
+    it("con ajustar precio pero sin dar cortesía no se puede editar una noche a cero, ni mezclada con otro cambio: SIN_PERMISO y no cambia nada", async () => {
+      const soloAjustar = await personaConRolPropio(dueno, {
+        empresa: m.empresa,
+        sucursal: m.sucursal,
+        acciones: ["estadias.ajustar_precio"],
+        ahora: ahoraDeLaCorrida(),
+      });
+      const e = await estadia();
+      const r = valor(await casos.pactarPrecio(m.ctx(), aMano(e.id)));
+      const antes = await vigentes(e.id);
+      const aCero = {
+        renglonId: r.renglones[0]?.id as string,
+        importe: "0",
+        motivoDeCortesia: "Aniversario",
+      };
+      const otroCambio = { renglonId: r.renglones[1]?.id as string, importe: "10" };
+      for (const cambios of [[aCero], [aCero, otroCambio]]) {
+        const pedidoDeAjuste = { id: id(), estadiaId: e.id, cambios, motivo: "Compensación" };
+        expect(error(await casos.ajustarPrecio(soloAjustar, pedidoDeAjuste))).toBe("SIN_PERMISO");
+      }
+      expect(await vigentes(e.id)).toEqual(antes);
+      expect(await auditorias("PRECIO_AJUSTADO", e.id)).toBe(0);
+      // El rol sí ajusta: lo que le falta es solo la cortesía.
+      const sinCero = { id: id(), estadiaId: e.id, cambios: [otroCambio], motivo: "Compensación" };
+      valor(await casos.ajustarPrecio(soloAjustar, sinCero));
     });
   });
 
