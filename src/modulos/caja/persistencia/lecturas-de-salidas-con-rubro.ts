@@ -30,7 +30,17 @@ export type SalidaConRubro = Readonly<{
   anulada: boolean;
 }>;
 
+/** El rubro de una salida vista desde los movimientos de su sesión; `anulada`: su egreso tiene una anulación espejo. */
+export type RubroDeUnMovimiento = Readonly<{
+  movimientoId: string;
+  rubroId: string;
+  importe: Importe;
+  anulada: boolean;
+}>;
+
 export interface LecturasDeSalidasConRubro {
+  /** Las salidas con rubro de UNA sesión (todas, también las anuladas), para mostrar el rubro en la lista de movimientos y totalizar por rubro. Solo lectura, con la empresa en el filtro. */
+  rubrosDeLaSesion(empresa: EmpresaId, sesionId: string): Promise<RubroDeUnMovimiento[]>;
   /**
    * Las salidas con rubro, NO anuladas, de ese importe exacto, imputadas a una de esas sucursales y con la fecha de negocio de su sesión a lo sumo `dias` antes o después de `fecha`, de la más reciente a la más antigua
    * (hasta `limite`). Solo lectura, con la empresa en el filtro. Si hay muchas, `limite` corta: Compras no ofrece más que eso.
@@ -92,6 +102,27 @@ const aSalidaConRubro = (f: FilaDeSalidaConRubro): SalidaConRubro => ({
 
 export function crearLecturasDeSalidasConRubro(db: Kysely<CajaDb>): LecturasDeSalidasConRubro {
   return {
+    async rubrosDeLaSesion(empresa, sesionId) {
+      if (!esUuid(sesionId)) return [];
+      const { rows } = await sql<{
+        movimiento_id: string;
+        rubro_id: string;
+        importe: string;
+        anulada: boolean;
+      }>`
+        select d.movimiento_id, d.rubro_id, d.importe::text as importe,
+               exists (select 1 from movimiento_caja a where a.empresa_id = d.empresa_id and a.anula_a = d.movimiento_id and a.clase = 'ANULACION') as anulada
+          from movimiento_de_dinero d
+         where d.empresa_id = ${empresa}::uuid and d.sesion_id = ${sesionId}::uuid and d.sentido = 'SALIDA'
+           and d.rubro_id is not null and d.movimiento_id is not null`.execute(db);
+      return rows.map((f) => ({
+        movimientoId: f.movimiento_id,
+        rubroId: f.rubro_id,
+        importe: importeDesdeTexto(ARS, f.importe),
+        anulada: f.anulada,
+      }));
+    },
+
     async salidasDeGastoDelPeriodo(empresa, filtro) {
       if (!FECHA_CIVIL.test(filtro.desde) || !FECHA_CIVIL.test(filtro.hasta)) {
         throw new RangeError("El período de las salidas tiene que ser de fechas AAAA-MM-DD");

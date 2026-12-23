@@ -175,7 +175,8 @@ describe("caja abierta", () => {
     await expect.element(page.getByText("Jornada 09/11/2026 · Corte 06:00")).toBeVisible();
     await expect.element(page.getByText("Efectivo: $ 50.900,00")).toBeVisible();
     await expect.element(page.getByText("-$ 2.500,00")).toBeVisible();
-    await expect.element(page.getByText("Tarjeta de débito · Posnet 1")).toBeVisible();
+    // La última: la primera es la de «Total por medio».
+    await expect.element(page.getByText("Tarjeta de débito · Posnet 1").last()).toBeVisible();
     await expect.element(page.getByText("Fondo inicial", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Anulado")).toBeVisible();
     await expect.element(page.getByText("Anulación · Se cargó mal")).toBeVisible();
@@ -183,6 +184,39 @@ describe("caja abierta", () => {
       page.getByRole("button", { name: /Anular|Ingreso|Egreso|Ajuste|Abrir caja/ }).elements(),
     ).toHaveLength(0);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("totales (DEC-CAJ-134): por medio lo esperado de cada línea y por rubro lo que manda el servidor; la salida dice su rubro antes del motivo", async () => {
+    const sesion = CAJA_ABIERTA.sesion as NonNullable<typeof CAJA_ABIERTA.sesion>;
+    await render(
+      pantalla({
+        ...CAJA_ABIERTA,
+        sesion: {
+          ...sesion,
+          movimientos: sesion.movimientos.map((m) =>
+            m.id === "mv-3" ? { ...m, rubro: "Librería" } : m,
+          ),
+          totalesPorRubro: [{ rubro: "Librería", total: { moneda: "ARS", monto: "2500.00" } }],
+        },
+      }),
+    );
+    const porMedio = page.getByRole("list", { name: "Total por medio" });
+    await expect.element(porMedio.getByText("$ 52.300,00")).toBeVisible();
+    await expect.element(porMedio.getByText("$ 9.500,00")).toBeVisible();
+    const porRubro = page.getByRole("list", { name: "Total por rubro" });
+    await expect.element(porRubro.getByText("Librería")).toBeVisible();
+    await expect.element(porRubro.getByText("$ 2.500,00")).toBeVisible();
+    await expect.element(page.getByText(/Librería · Compra de hielo/)).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("con solo efectivo no repite el total por medio, y sin salidas con rubro no hay total por rubro", async () => {
+    const sesion = CAJA_ABIERTA.sesion as NonNullable<typeof CAJA_ABIERTA.sesion>;
+    await render(
+      pantalla({ ...CAJA_ABIERTA, sesion: { ...sesion, lineas: sesion.lineas.slice(0, 1) } }),
+    );
+    await expect.element(page.getByText("Efectivo: $ 50.900,00")).toBeVisible();
+    expect(page.getByRole("list", { name: /Total por/ }).elements()).toHaveLength(0);
   });
 
   it("sin permiso «Cerrar caja» sale apagado", async () => {

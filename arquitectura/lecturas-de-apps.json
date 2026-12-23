@@ -91,6 +91,10 @@
     "apps/web/app/**",
     "apps/web/ui/plantillas/configuracion-fiscal/*"
   ],
+  "test/web/ficha-de-consola-escrita.test.ts": [
+    "apps/plataforma/app/**",
+    "apps/plataforma/pantallas/*"
+  ],
   "test/web/ficha-de-editor-del-plano.test.ts": [
     "apps/web/app/s/app/(operacion)/salon/plano/page.tsx",
     "apps/web/ui/plantillas/salon/*"

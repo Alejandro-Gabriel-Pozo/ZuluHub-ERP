@@ -322,6 +322,32 @@
       "decision": "DEC-CAJ-133"
     }
   },
+  "caja.movimientos.total_por_medio": {
+    "porDefecto": "Total por medio",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/BloqueDeCaja.cliente.tsx",
+        "nombre": "BloqueDeCaja"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-134"
+    }
+  },
+  "caja.movimientos.total_por_rubro": {
+    "porDefecto": "Total por rubro",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/BloqueDeCaja.cliente.tsx",
+        "nombre": "BloqueDeCaja"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-134"
+    }
+  },
   "caja.error.sin_efectivo_suficiente": {
     "porDefecto": "No hay efectivo suficiente en la caja para esta salida.",
     "usos": [
