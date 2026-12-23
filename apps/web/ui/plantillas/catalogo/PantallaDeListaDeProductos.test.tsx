@@ -359,4 +359,3 @@ describe("lista de productos", () => {
     }
   });
 });
-
