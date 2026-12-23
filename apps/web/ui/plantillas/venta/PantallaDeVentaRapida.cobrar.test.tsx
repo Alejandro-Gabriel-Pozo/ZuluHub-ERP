@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
@@ -217,9 +217,19 @@ describe("la barra de la venta en el celular", () => {
     return e.getBoundingClientRect();
   };
 
-  it.each(["800.00", "9999999.00", "999999999.00"])(
-    "con un total de %s, el total se ve entero en el mismo renglón que «Ver cuenta» y «Cobrar», sin pisarlos",
-    async (monto) => {
+  afterEach(() => {
+    document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
+  });
+
+  // La app usa la letra del equipo: se prueba con la que haya y con una ancha (la del corredor de CI), que es la que desbordaba.
+  const LETRAS = ["system-ui", '"DejaVu Sans", Verdana, sans-serif'];
+
+  it.each(
+    LETRAS.flatMap((letra) => ["800.00", "9999999.00", "999999999.00"].map((m) => [m, letra])),
+  )(
+    "con un total de %s y letra %s, el total se ve entero en el mismo renglón que «Ver cuenta» y «Cobrar», sin pisarlos",
+    async (monto, letra) => {
+      document.documentElement.style.setProperty("--tipo-familia-cuerpo", letra);
       await pantalla({ total: monto });
       await agregarUna();
       await expect.element(cobrarBoton()).toBeEnabled();
