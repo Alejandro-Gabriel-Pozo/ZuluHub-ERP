@@ -27,6 +27,7 @@ export type ComprasDb = {
     unidad_base_id: string;
     dimension: string;
     activo: boolean;
+    alicuota_iva: string | null;
   };
   configuracion_de_compras: {
     empresa_id: string;
