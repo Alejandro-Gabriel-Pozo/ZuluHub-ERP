@@ -1,3 +1,4 @@
+import { accionesDeCaso } from "../../../capacidades/permisos/declaracion";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok } from "../../../primitivas/resultado/resultado";
@@ -16,11 +17,11 @@ import {
   huellaDe,
   huellaDelContenido,
   prepararCaso,
-  prepararCasoDeCargar,
   presupuestoBloqueado,
   type R,
 } from "./comun";
 import type { DependenciasDePresupuestos, TxDePresupuestos } from "./contrato";
+import { DECLARACIONES } from "./declaraciones";
 import { traducirSucursal } from "./traducir";
 
 export type EntradaDeCrearPresupuesto = Readonly<{
@@ -129,7 +130,12 @@ export function armarCrearPresupuesto(dependencias: DependenciasDePresupuestos) 
       await dependencias.transacciones.ejecutar(
         { contexto },
         async (tx): Promise<R<SalidaDeAlta>> => {
-          const previo = await prepararCasoDeCargar(tx, contexto, dependencias.reglas);
+          const previo = await prepararCaso(
+            tx,
+            contexto,
+            dependencias.reglas,
+            accionesDeCaso(DECLARACIONES.crearPresupuesto),
+          );
           if (!previo.ok) return previo;
           const alcance = await exigirLaSucursal(tx, contexto, pedido.valor.sucursalId);
           if (!alcance.ok) return alcance;
@@ -162,15 +168,13 @@ export function armarReemplazarPresupuesto(dependencias: DependenciasDePresupues
       await dependencias.transacciones.ejecutar(
         { contexto },
         async (tx): Promise<R<SalidaDeAlta>> => {
-          const previo = await prepararCasoDeCargar(tx, contexto, dependencias.reglas);
-          if (!previo.ok) return previo;
-          const puedeAnular = await prepararCaso(
+          const previo = await prepararCaso(
             tx,
             contexto,
             dependencias.reglas,
-            "presupuestos.anular",
+            accionesDeCaso(DECLARACIONES.reemplazarPresupuesto),
           );
-          if (!puedeAnular.ok) return puedeAnular;
+          if (!previo.ok) return previo;
           const alcance = await exigirLaSucursal(tx, contexto, pedido.valor.sucursalId);
           if (!alcance.ok) return alcance;
           const repetido = await yaCargado(tx, contexto, pedido.valor);

@@ -1,3 +1,4 @@
+import { accionesDeCaso } from "../../../capacidades/permisos/declaracion";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import { contenidoDesdeEntrada, type EntradaDeContenido } from "../dominio/contenido";
@@ -8,11 +9,12 @@ import {
   esId,
   esVersion,
   huellaDelContenido,
-  prepararCasoDeCargar,
+  prepararCaso,
   presupuestoBloqueado,
   type R,
 } from "./comun";
 import type { DependenciasDePresupuestos, TxDePresupuestos } from "./contrato";
+import { DECLARACIONES } from "./declaraciones";
 
 /** El tope de revisiones de un borrador (el CHECK de 0216). */
 const MAXIMO_DE_REVISIONES = 1000;
@@ -69,7 +71,12 @@ export function armarEditarPresupuesto(dependencias: DependenciasDePresupuestos)
     return dependencias.transacciones.ejecutar(
       { contexto },
       async (tx): Promise<R<SalidaDeCambio>> => {
-        const previo = await prepararCasoDeCargar(tx, contexto, dependencias.reglas);
+        const previo = await prepararCaso(
+          tx,
+          contexto,
+          dependencias.reglas,
+          accionesDeCaso(DECLARACIONES.editarPresupuesto),
+        );
         if (!previo.ok) return previo;
         const actual = await presupuestoBloqueado(tx, contexto, entrada.presupuestoId);
         if (!actual.ok) return actual;
