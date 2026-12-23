@@ -1,6 +1,7 @@
-/* Sin región con desplazamiento propio: no tendría cómo recibir el foco del teclado (axe, scrollable-region-focusable); si la tabla es más ancha, se desplaza la página. */
+/* La tabla se desliza sola (no la página). La zona lleva `tabindex` y nombre para moverla con el teclado (axe, scrollable-region-focusable). */
 .contenedor {
   max-width: 100%;
+  overflow-x: auto;
 }
 
 .tabla {

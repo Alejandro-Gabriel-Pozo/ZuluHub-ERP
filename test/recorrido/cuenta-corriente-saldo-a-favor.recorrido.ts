@@ -114,6 +114,12 @@ describe.skipIf(base === null)(
       // La página se relee después de aplicar: el saldo a favor nuevo ($200) dice que ya es la hoja nueva.
       await pagina.getByText("$ 200,00", { exact: true }).waitFor();
       await expect.poll(imputadoAFavor).toBe("300.00");
+      // En el celular la tabla se desliza sola: la página no se corre hacia el costado.
+      await pagina.setViewportSize({ width: 390, height: 844 });
+      expect(await pagina.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        390,
+      );
+      await pagina.setViewportSize({ width: 1280, height: 720 });
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
 
       // «Deshacer»: vuelve todo (y la hoja relee $500 a favor).

@@ -81,6 +81,12 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar a cuenta",
     await pagina.getByText(new RegExp(`^${segundo.numero} · Mostrador · `)).waitFor();
     await pagina.getByText("$ 500,00", { exact: true }).waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    // En el celular la tabla se desliza sola: la página no se corre hacia el costado.
+    await pagina.setViewportSize({ width: 390, height: 844 });
+    expect(await pagina.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      390,
+    );
+    await pagina.setViewportSize({ width: 1280, height: 720 });
 
     // Doble clic: un solo cobro.
     await pagina.getByRole("button", { name: "Cobrar $ 2.500,00", exact: true }).dblclick();
