@@ -25,11 +25,19 @@ BEGIN
 END
 $$;
 
+DROP TRIGGER documento_zz_no_incluido ON public.documento_de_ticket;
+DROP FUNCTION public.documento_de_ticket_incluido();
+DROP TRIGGER ticket_zz_incluido_no_cambia ON public.ticket;
+DROP FUNCTION public.ticket_incluido_no_cambia();
 DROP TRIGGER vcvc_zz_sin_cargo_en_cuenta ON public.vinculo_de_cobro_de_venta_cargada;
 DROP FUNCTION public.vinculo_sin_cargo_en_cuenta();
 DROP TRIGGER comprobante_anulado_con_cargo_vivo ON public.comprobante_de_venta_cargado;
 DROP FUNCTION public.cargo_vivo_al_anular();
+DROP TABLE public.ticket_de_comprobante_cargado;
 DROP TABLE public.comprobante_cargado_a_cuenta;
+DROP FUNCTION public.cargo_de_comprobante_cuadra();
+DROP FUNCTION public.inclusion_de_ticket_validar();
+DROP FUNCTION public.inclusion_de_ticket_solo_se_suelta();
 DROP FUNCTION public.cargo_de_comprobante_validar();
 
 DO $$

@@ -3,7 +3,14 @@ import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { importeATexto, type Importe } from "../../../primitivas/dinero/importe";
+import type { EleccionDeTickets } from "../../../primitivas/cuentas/eleccion-de-tickets";
+import {
+  importeATexto,
+  importeDesdeTexto,
+  restar,
+  sumar,
+  type Importe,
+} from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import {
   esUuidCanonico,
@@ -25,7 +32,11 @@ import {
 } from "../dominio/cargo-de-comprobante-cargado";
 import { CLASE_DEL_CARGO_DE_FACTURA } from "../dominio/cargo-de-factura";
 import { excesoDelLimite } from "../dominio/cargo-de-venta";
-import type { RepositorioDeComprobantesACuenta } from "../persistencia/repositorio-de-comprobantes-a-cuenta";
+import type {
+  EleccionSobreTickets,
+  RepositorioDeComprobantesACuenta,
+  TicketSinFacturar,
+} from "../persistencia/repositorio-de-comprobantes-a-cuenta";
 import type { TxDeCuentaCorriente } from "./contrato";
 
 export type TxDeComprobanteACuenta = Pick<
@@ -42,6 +53,8 @@ export type EntradaDeCargarComprobanteACuenta = Readonly<{
   sucursalId: string;
   fechaDelComprobante: FechaCivil;
   vencimientoDePago: FechaCivil | null;
+  /** Lo que la persona eligió sobre los tickets sin facturar del cliente; `null` si no eligió. */
+  tickets: EleccionDeTickets | null;
 }>;
 
 export type ErrorAlCargarComprobanteACuenta =
@@ -50,6 +63,9 @@ export type ErrorAlCargarComprobanteACuenta =
   | "ACTOR_REQUERIDO"
   | "DATOS_INVALIDOS"
   | "VENCIMIENTO_INVALIDO"
+  | "FALTA_ELEGIR_TICKETS"
+  | "TICKET_NO_DISPONIBLE"
+  | "FACTURA_MENOR_QUE_TICKETS"
   | MotivoDeRechazo
   | ErrorDeAlcance
   | ErrorDelLibro;
@@ -93,36 +109,61 @@ export async function cargarComprobanteACuentaEnTx(
   );
   if (ficha === null) return err("CLIENTE_SIN_CUENTA_HABILITADA");
   if (ficha.estado !== "HABILITADA") return err("CUENTA_SUSPENDIDA");
-  if ((await tx.comprobantesACuenta.asientoDe(empresaId, entrada.comprobanteId)) !== null) {
+  if ((await tx.comprobantesACuenta.marcaDe(empresaId, entrada.comprobanteId)) !== null) {
     return ok(null);
   }
+  const pendientes = await tx.comprobantesACuenta.ticketsSinFacturar(
+    empresaId,
+    entrada.clienteId,
+    entrada.sucursalId,
+  );
+  const eleccion = resolverEleccion(pendientes, entrada);
+  if (!eleccion.ok) return eleccion;
+  const { incluidos, deuda, cual } = eleccion.valor;
   const saldo = await tx.saldos.saldoDeParte(empresaId, entrada.clienteId, "A_COBRAR");
-  const exceso = excesoDelLimite(ficha.limite, saldo, entrada.total);
+  const exceso = excesoDelLimite(ficha.limite, saldo, deuda);
   const vence =
     entrada.vencimientoDePago !== null
       ? ok(entrada.vencimientoDePago)
       : sumarDiasCiviles(entrada.fechaDelComprobante, ficha.plazoDias);
   if (!vence.ok) return err("VENCIMIENTO_INVALIDO");
-  const asiento = await registrarAsientoEnTx(tx, contexto, {
-    parteId: entrada.clienteId,
-    sentido: "A_COBRAR",
-    clase: CLASE_DEL_CARGO_DE_FACTURA,
-    importe: entrada.total,
-    origen: { tipo: ORIGEN_DEL_CARGO_DE_COMPROBANTE_CARGADO, id: entrada.comprobanteId, orden: 1 },
-    venceEl: vence.valor,
-    clave: claveDelCargoDeComprobanteCargado(entrada.comprobanteId),
-    hechoEn: ahora,
-    distribucion: [{ centroDeCosto: entrada.sucursalId, importe: entrada.total }],
-  });
-  if (!asiento.ok) return asiento;
+  let asientoId: string | null = null;
+  if (deuda.unidades > 0n) {
+    const asiento = await registrarAsientoEnTx(tx, contexto, {
+      parteId: entrada.clienteId,
+      sentido: "A_COBRAR",
+      clase: CLASE_DEL_CARGO_DE_FACTURA,
+      importe: deuda,
+      origen: {
+        tipo: ORIGEN_DEL_CARGO_DE_COMPROBANTE_CARGADO,
+        id: entrada.comprobanteId,
+        orden: 1,
+      },
+      venceEl: vence.valor,
+      clave: claveDelCargoDeComprobanteCargado(entrada.comprobanteId),
+      hechoEn: ahora,
+      distribucion: [{ centroDeCosto: entrada.sucursalId, importe: deuda }],
+    });
+    if (!asiento.ok) return asiento;
+    asientoId = asiento.valor.asientoId;
+  }
   await tx.comprobantesACuenta.insertar({
     empresa: empresaId,
     comprobanteId: entrada.comprobanteId,
-    importe: entrada.total,
-    asientoId: asiento.valor.asientoId,
+    importe: deuda,
+    asientoId,
+    eleccion: cual,
+    ticketsPendientes: pendientes.length,
     cargadoPor: persona,
     cargadoEn: ahora,
   });
+  await tx.comprobantesACuenta.incluirTickets(
+    empresaId,
+    entrada.comprobanteId,
+    incluidos,
+    persona,
+    ahora,
+  );
   await tx.auditoria.registrar({
     empresaId,
     actorPersonaId: persona,
@@ -132,8 +173,12 @@ export async function cargarComprobanteACuentaEnTx(
     despues: {
       comprobanteId: entrada.comprobanteId,
       parteId: entrada.clienteId,
-      asientoId: asiento.valor.asientoId,
+      asientoId,
       total: importeATexto(entrada.total),
+      deuda: importeATexto(deuda),
+      eleccionSobreTickets: cual,
+      ticketsSinFacturar: pendientes.length,
+      ticketsIncluidos: incluidos.map((t) => t.ticketId),
       venceEl: vence.valor,
       ...(exceso === null
         ? {}
@@ -148,7 +193,38 @@ export async function cargarComprobanteACuentaEnTx(
   return ok(null);
 }
 
-export type ErrorAlRevertirElCargo = "CARGO_CON_COBRANZAS" | ErrorDelLibro;
+/**
+ * Qué se incluye y cuánta deuda nueva queda: el total de la factura menos la deuda que ya generaron los tickets incluidos. Con tickets sin facturar hay que elegir; incluir uno que no está
+ * disponible, o una factura por menos que los tickets, no guarda nada.
+ */
+function resolverEleccion(
+  pendientes: readonly TicketSinFacturar[],
+  entrada: EntradaDeCargarComprobanteACuenta,
+): Resultado<
+  Readonly<{ incluidos: readonly TicketSinFacturar[]; deuda: Importe; cual: EleccionSobreTickets }>,
+  "FALTA_ELEGIR_TICKETS" | "TICKET_NO_DISPONIBLE" | "FACTURA_MENOR_QUE_TICKETS"
+> {
+  const pedido = entrada.tickets;
+  if (pedido?.eleccion !== "INCLUYE") {
+    if (pendientes.length === 0) {
+      return ok({ incluidos: [], deuda: entrada.total, cual: "SIN_TICKETS" });
+    }
+    return pedido === null
+      ? err("FALTA_ELEGIR_TICKETS")
+      : ok({ incluidos: [], deuda: entrada.total, cual: "DEUDA_NUEVA" });
+  }
+  const elegidos = new Set(pedido.ticketIds);
+  const incluidos = pendientes.filter((t) => elegidos.has(t.ticketId));
+  if (elegidos.size === 0 || incluidos.length !== elegidos.size) return err("TICKET_NO_DISPONIBLE");
+  const suma = incluidos.reduce(
+    (total, t) => sumar(total, t.importe),
+    importeDesdeTexto(ARS, "0.00"),
+  );
+  if (suma.unidades > entrada.total.unidades) return err("FACTURA_MENOR_QUE_TICKETS");
+  return ok({ incluidos, deuda: restar(entrada.total, suma), cual: "INCLUYE_TICKETS" });
+}
+
+export type ErrorAlRevertirElCargo = "CARGO_CON_COBRANZAS" | "ACTOR_REQUERIDO" | ErrorDelLibro;
 
 /**
  * El espejo del cargo al anular o corregir el comprobante, en la MISMA transacción. Sin cargo, no hace nada. Con algo ya imputado (cobranza o compensación) NO se anula (`CARGO_CON_COBRANZAS`): primero se
@@ -159,17 +235,36 @@ export async function revertirCargoDeComprobanteEnTx(
   contexto: ContextoOperativo,
   comprobanteId: string,
 ): Promise<Resultado<null, ErrorAlRevertirElCargo>> {
-  const asientoId = await tx.comprobantesACuenta.asientoDe(contexto.empresaId, comprobanteId);
-  if (asientoId === null) return ok(null);
+  const marca = await tx.comprobantesACuenta.marcaDe(contexto.empresaId, comprobanteId);
+  if (marca === null) return ok(null);
+  const persona = contexto.personaId;
+  if (persona === null) return err("ACTOR_REQUERIDO");
+  const soltar = () =>
+    tx.comprobantesACuenta.soltarTickets(
+      contexto.empresaId,
+      comprobanteId,
+      persona,
+      contexto.ahora,
+    );
+  const { asientoId } = marca;
+  if (asientoId === null) {
+    await soltar();
+    return ok(null);
+  }
   // La fila se toma ANTES de mirar lo imputado: anular deshace imputaciones, así que un cobro no puede entrar en el medio.
   const estado = await tx.saldos.estadoDeAsiento(contexto.empresaId, asientoId, "bloquear");
   if (estado === null) return err("ASIENTO_NO_ENCONTRADO");
-  if (estado.anulado) return ok(null);
+  if (estado.anulado) {
+    await soltar();
+    return ok(null);
+  }
   if (estado.imputado.unidades > 0n) return err("CARGO_CON_COBRANZAS");
   const espejo = await anularAsientoEnTx(tx, contexto, {
     asientoId,
     detalle: DETALLE_DE_LA_ANULACION_DEL_CARGO_DE_COMPROBANTE_CARGADO,
     clave: claveDeLaAnulacionDelCargoDeComprobanteCargado(comprobanteId),
   });
-  return espejo.ok ? ok(null) : espejo;
+  if (!espejo.ok) return espejo;
+  await soltar();
+  return ok(null);
 }

@@ -235,6 +235,18 @@ export const TEXTOS_DE_VENTAS = {
     ],
     fuente: { decision: "DEC-PAN-122" },
   },
+  // 0238: un ticket incluido en una factura cargada no se anula (DEC-VEN-131).
+  "ventas.error.ticket_en_factura": {
+    porDefecto: "El ticket está en una factura. Primero anulá la factura.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-cobrar.ts",
+        nombre: "traducirErrorDeCobrar",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-131" },
+  },
   "ventas.error.ticket_con_factura_vigente": {
     porDefecto: "Primero acreditá la factura con una nota de crédito",
   },

@@ -17,7 +17,7 @@ import type { LecturaDeDerechosDeUso } from "../puertos/derechos-de-uso";
 
 /**
  * El cargo en cuenta corriente de una factura cargada a mano (0238), sobre la MISMA transacción del comprobante. Respeta la MISMA llave que las emitidas por el sistema (0209): solo con la perilla
- * `cargar_facturas_a_cuenta` encendida y desde su corte (acá, por la fecha del comprobante). Apagada, todo sigue igual que antes: sin cargo y sin exigir cuenta. La reversa no mira la perilla: lo
+ * `cargar_facturas_cargadas_a_cuenta` (propia: la de las emitidas no la enciende) encendida y desde su corte (acá, por la fecha del comprobante). Apagada, todo sigue igual que antes: sin cargo y sin exigir cuenta. La reversa no mira la perilla: lo
  * que se cargó se revierte aunque después se apague. Chequeo: `test/integracion/comprobante-cargado-a-cuenta.test.ts`.
  */
 export type PiezasDelCargoDeComprobante = TxDeComprobanteACuenta &
@@ -34,7 +34,13 @@ export const sumarCuentaDelComprobante = <P extends PiezasDelCargoDeComprobante>
   cuentaDelComprobante: armarCuentaDelComprobante(piezas, REGLAS_DE_EMPRESA),
 });
 
-const DE_LA_CARGA = ["CLIENTE_SIN_CUENTA_HABILITADA", "CUENTA_SUSPENDIDA"] as const;
+const DE_LA_CARGA = [
+  "CLIENTE_SIN_CUENTA_HABILITADA",
+  "CUENTA_SUSPENDIDA",
+  "FALTA_ELEGIR_TICKETS",
+  "TICKET_NO_DISPONIBLE",
+  "FACTURA_MENOR_QUE_TICKETS",
+] as const;
 
 /** Un motivo del guard pasa tal cual; lo demás que el libro rechace no tiene texto: sale como «no se asentó». */
 const comoErrorDelCargo = (e: unknown): ErrorDelCargo => {
@@ -54,7 +60,7 @@ async function laEmpresaCarga(
   fecha: FechaCivil,
 ): Promise<boolean> {
   const derechos = await piezas.derechos.deLaEmpresa(contexto);
-  const encendida = valorDePerilla(derechos, "cargar_facturas_a_cuenta");
+  const encendida = valorDePerilla(derechos, "cargar_facturas_cargadas_a_cuenta");
   const corteBruto = valorDePerilla(derechos, "corte_de_cargo_de_facturas");
   if (encendida.tipo !== "INTERRUPTOR" || !encendida.encendida || corteBruto.tipo !== "LIMITE") {
     return false;
@@ -68,12 +74,15 @@ export function armarCuentaDelComprobante(
   reglas: ReglasDeEmpresa,
 ): CuentaDelComprobante {
   return {
-    async alQuedarRegistrado(contexto, c) {
+    async alQuedarRegistrado(contexto, c, tickets) {
       if (c.clase !== "FACTURA" || !c.aCuenta || c.clienteId === null) return ok(null);
       const fecha = fechaCivilDesdeTexto(c.fechaDelComprobante);
       // La fecha ya se validó al cargar el comprobante: que no se lea es un defecto.
       if (!fecha.ok) throw new Error("la fecha del comprobante no se puede leer");
-      if (!(await laEmpresaCarga(piezas, contexto, fecha.valor))) return ok(null);
+      // Sin cargo no hay dónde incluir tickets: pedirlo igual no se ignora en silencio.
+      if (!(await laEmpresaCarga(piezas, contexto, fecha.valor))) {
+        return tickets?.eleccion === "INCLUYE" ? err("TICKET_NO_DISPONIBLE") : ok(null);
+      }
       let vencimiento: FechaCivil | null = null;
       if (c.fechaDeVencimientoDePago !== null) {
         const leido = fechaCivilDesdeTexto(c.fechaDeVencimientoDePago);
@@ -87,8 +96,13 @@ export function armarCuentaDelComprobante(
         sucursalId: c.sucursalId,
         fechaDelComprobante: fecha.valor,
         vencimientoDePago: vencimiento,
+        tickets,
       });
       return r.ok ? r : err(comoErrorDelCargo(r.error));
+    },
+
+    ticketsIncluidos(contexto, comprobanteId) {
+      return piezas.comprobantesACuenta.ticketsIncluidos(contexto.empresaId, comprobanteId);
     },
 
     async alAnular(contexto, comprobanteId) {

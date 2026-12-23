@@ -1,10 +1,10 @@
 {
   "id": "DEC-VEN-131",
   "fecha": "2026-12-23",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Una factura cargada a mano «a cuenta» queda como deuda del cliente en su cuenta corriente por el total, y se cobra por la cuenta corriente.",
-  "que_cambia": "Al quedar registrada genera el cargo (misma llave y fecha de corte que la factura emitida por el sistema); al anularla o corregirla se revierte, y con cobranzas aplicadas no se deja. No se le vincula un cobro de caja. Las cargadas antes no se suman solas.",
-  "donde": "Aprobación del orquestador a la pre-nota del PR 0238, 23/12/2026; antecedente del dueño: «Se cargan a mano», «POR AHORA»"
+  "decision": "Una factura cargada a mano a cuenta queda como deuda del cliente. Con tickets sin facturar se elige si la factura los incluye (la deuda es el total menos los tickets) o es deuda nueva.",
+  "que_cambia": "Perilla propia, apagada. Un ticket va en una sola factura vigente; no se anula ni se factura mientras esté. Factura menor que los tickets: no se guarda. Queda quién eligió y cuándo. Anular la factura revierte el cargo y suelta los tickets.",
+  "donde": "Dueño, 23/12/2026: «1 A» y sus condiciones; detalle y textos del orquestador, mismo día"
 }

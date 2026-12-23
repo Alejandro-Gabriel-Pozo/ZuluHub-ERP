@@ -1,3 +1,4 @@
+import type { EleccionDeTickets } from "../../../primitivas/cuentas/eleccion-de-tickets";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { EmpresaId, SucursalId } from "../../../primitivas/identificadores/marca";
 import type { Auditoria } from "../../../puertos/auditoria";
@@ -26,6 +27,9 @@ export type ErrorDelCargo =
       | "CARGO_CON_COBRANZAS"
       | "CARGO_NO_ASENTADO"
       | "SUCURSAL_FUERA_DE_ALCANCE"
+      | "FALTA_ELEGIR_TICKETS"
+      | "TICKET_NO_DISPONIBLE"
+      | "FACTURA_MENOR_QUE_TICKETS"
     >;
 
 /**
@@ -46,7 +50,10 @@ export type CuentaDelComprobante = Readonly<{
       fechaDelComprobante: string;
       fechaDeVencimientoDePago: string | null;
     }>,
+    tickets: EleccionDeTickets | null,
   ): Promise<Resultado<null, ErrorDelCargo>>;
+  /** Los tickets que ese comprobante incluye hoy. */
+  ticketsIncluidos(contexto: ContextoOperativo, comprobanteId: string): Promise<readonly string[]>;
   /** Revierte el cargo, si lo hubo. */
   alAnular(
     contexto: ContextoOperativo,

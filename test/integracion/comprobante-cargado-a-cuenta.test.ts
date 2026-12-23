@@ -30,7 +30,7 @@ const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 60_000 });
 
 const ENCENDIDA = {
-  cargar_facturas_a_cuenta: { tipo: "INTERRUPTOR", encendida: true },
+  cargar_facturas_cargadas_a_cuenta: { tipo: "INTERRUPTOR", encendida: true },
   corte_de_cargo_de_facturas: { tipo: "LIMITE", limite: 20261101 },
 };
 const id = (): string => randomUUID();
@@ -50,6 +50,7 @@ describe.skipIf(base === null)(
     let dueno: pg.Client;
     let casos: ReturnType<typeof armarCasosDeVentaSinEmision>;
     let numero = 500;
+    let numeroDeTicket = 0;
     const fallos = { auditoria: false };
 
     type Escena = Readonly<{
@@ -478,6 +479,158 @@ describe.skipIf(base === null)(
         }),
       ).resolves.toMatchObject({ ok: false });
       expect([await asientosDe(c.id), await deudaDe(e)]).toEqual([1, "1210.00"]);
+    });
+
+    /** Un ticket vendido a cuenta al cliente (con su deuda asentada), sin facturar. */
+    async function ticketACuenta(e: Escena, importe: string, sucursal = e.m.sucursal) {
+      const ticket = id();
+      await dueno.query("set session_replication_role = replica");
+      numeroDeTicket += 1;
+      await dueno.query(
+        `insert into ticket (id, empresa_id, sucursal_id, cuenta_id, numero, fecha_negocio, estado, total, emitido_por, emitido_en, cargado_a_parte_id)
+         values ($1, $2, $3, gen_random_uuid(), $4, '2026-12-01', 'EMITIDO', $5, $6, now(), $7)`,
+        [ticket, e.m.empresa, sucursal, numeroDeTicket, importe, e.m.persona, e.cliente],
+      );
+      await dueno.query("set session_replication_role = origin");
+      valor(
+        await entorno.ejecutar({ contexto: e.m.ctx() }, async (tx) => {
+          const ctx = e.m.ctx();
+          return registrarAsientoEnTx(armarTxDeSaldos(tx.db), ctx, {
+            parteId: e.cliente,
+            sentido: "A_COBRAR",
+            clase: "CARGO_DE_VENTA_A_CUENTA",
+            importe: importeDesdeTexto(ARS, importe),
+            origen: { tipo: "ventas.ticket", id: ticket, orden: 1 },
+            venceEl: null,
+            clave: id(),
+            hechoEn: ctx.ahora,
+            distribucion: [{ centroDeCosto: sucursal, importe: importeDesdeTexto(ARS, importe) }],
+          });
+        }),
+      );
+      return ticket;
+    }
+    const incluye = (...ticketIds: string[]) => ({ eleccion: "INCLUYE" as const, ticketIds });
+    const conCliente = async () => ({ ...con, cliente: await cliente(con.m, "HABILITADA") });
+    const eleccionDe = async (comprobanteId: string) =>
+      (
+        await filas(
+          `select eleccion, tickets_pendientes as pendientes, importe::text as deuda, cargado_por as quien
+           from comprobante_cargado_a_cuenta where comprobante_id = $1`,
+          [comprobanteId],
+        )
+      )[0];
+
+    it("con tickets sin facturar hay que elegir; incluirlos deja solo la diferencia y repetir no duplica", async () => {
+      const e = await conCliente();
+      const t1 = await ticketACuenta(e, "300.00");
+      const t2 = await ticketACuenta(e, "200.00");
+      const sinElegir = factura(e);
+      expect(error(await casos.cargarComprobante(e.m.ctx(), sinElegir))).toBe(
+        "FALTA_ELEGIR_TICKETS",
+      );
+      const pedido = factura(e, { tickets: incluye(t1, t2) });
+      const [a, b] = await Promise.all([
+        casos.cargarComprobante(e.m.ctx(), pedido),
+        casos.cargarComprobante(e.m.ctx(), pedido),
+      ]);
+      const c = valor(a).comprobante.id;
+      expect(valor(b).comprobante.id).toBe(c);
+      valor(await casos.cargarComprobante(e.m.ctx(), pedido));
+      // 300 + 200 de los tickets + 710 de la diferencia = el total de la factura, una sola vez.
+      expect(await deudaDe(e)).toBe("1210.00");
+      expect(await eleccionDe(c)).toEqual({
+        eleccion: "INCLUYE_TICKETS",
+        pendientes: 2,
+        deuda: "710.00",
+        quien: e.m.persona,
+      });
+    });
+
+    it("«es deuda nueva» suma el total y queda quién lo eligió; una factura por menos que los tickets no guarda nada", async () => {
+      const e = await conCliente();
+      const t = await ticketACuenta(e, "2000.00");
+      expect(
+        error(await casos.cargarComprobante(e.m.ctx(), factura(e, { tickets: incluye(t) }))),
+      ).toBe("FACTURA_MENOR_QUE_TICKETS");
+      expect(
+        await filas("select 1 from comprobante_de_venta_cargado where cliente_id = $1", [
+          e.cliente,
+        ]),
+      ).toEqual([]);
+      const nueva = valor(
+        await casos.cargarComprobante(
+          e.m.ctx(),
+          factura(e, { tickets: { eleccion: "DEUDA_NUEVA" } }),
+        ),
+      ).comprobante.id;
+      expect(await deudaDe(e)).toBe("3210.00");
+      expect(await eleccionDe(nueva)).toMatchObject({
+        eleccion: "DEUDA_NUEVA",
+        pendientes: 1,
+        quien: e.m.persona,
+      });
+    });
+
+    it("dos facturas a la vez con el mismo ticket: gana una; anularla lo libera y la otra puede usarlo", async () => {
+      for (let vuelta = 0; vuelta < 4; vuelta += 1) {
+        const e = await conCliente();
+        const t = await ticketACuenta(e, "1210.00");
+        const uno = factura(e, { tickets: incluye(t) });
+        const otro = factura(e, { tickets: incluye(t) });
+        const salidas = await Promise.all([
+          casos.cargarComprobante(e.m.ctx(), uno),
+          casos.cargarComprobante(e.m.ctx(), otro),
+        ]);
+        const ganadas = salidas.filter((r) => r.ok);
+        expect(ganadas.length).toBe(1);
+        expect(salidas.map(error).filter(Boolean)).toEqual(["TICKET_NO_DISPONIBLE"]);
+        // Los tickets cubren todo: no hay deuda nueva.
+        expect(await deudaDe(e)).toBe("1210.00");
+        const ganada = valor(ganadas[0]!).comprobante;
+        expect(await asientosDe(ganada.id)).toBe(0);
+        valor(
+          await casos.anularComprobante(e.m.ctx(), {
+            comprobanteId: ganada.id,
+            versionEsperada: ganada.version,
+            motivo: "Error de carga",
+          }),
+        );
+        valor(await casos.cargarComprobante(e.m.ctx(), factura(e, { tickets: incluye(t) })));
+        expect(await deudaDe(e)).toBe("1210.00");
+      }
+    });
+
+    it("el ticket incluido no se anula, no se corrige ni se factura; uno facturado, de otro cliente, sucursal o empresa no se puede incluir", async () => {
+      const e = await conCliente();
+      const t = await ticketACuenta(e, "100.00");
+      valor(await casos.cargarComprobante(e.m.ctx(), factura(e, { tickets: incluye(t) })));
+      // El control propio de tickets exige el ejemplar nuevo antes: se apaga para ver actuar al de la 0238.
+      await dueno.query("alter table ticket disable trigger ticket_cambio");
+      await expect(
+        dueno.query("update ticket set estado = 'ANULADO' where id = $1", [t]),
+      ).rejects.toMatchObject({ constraint: "ticket_incluido_en_factura" });
+      await expect(
+        dueno.query("update ticket set ejemplar_vigente = 2 where id = $1", [t]),
+      ).rejects.toMatchObject({ constraint: "ticket_incluido_en_factura" });
+      await dueno.query("alter table ticket enable trigger ticket_cambio");
+      await expect(
+        dueno.query(
+          `insert into documento_de_ticket (empresa_id, ticket_id, ejemplar_id, intento, clave, comprobante_id, creado_en, creado_por)
+           values ($1, $2, gen_random_uuid(), 1, gen_random_uuid(), gen_random_uuid(), now(), $3)`,
+          [e.m.empresa, t, e.m.persona],
+        ),
+      ).rejects.toThrow();
+
+      const deOtro = await ticketACuenta(await conCliente(), "100.00");
+      const ajeno = await ticketACuenta(await armar(ENCENDIDA), "100.00");
+      for (const otroTicket of [deOtro, ajeno, id()]) {
+        const r = await casos.cargarComprobante(
+          e.m.ctx(),
+          factura(e, { tickets: incluye(otroTicket) }),
+        );
+        expect(error(r)).toBe("TICKET_NO_DISPONIBLE");
+      }
     });
 
     it("la base no deja anular sin revertir, marcar lo que no es ni cambiar la marca; la reversión frena con deudas", async () => {

@@ -154,7 +154,11 @@ export async function registrarComprobante(
   }
   await tx.comprobantesCargados.insertarLineas(empresaId, creado.id, lineas);
   await tx.comprobantesCargados.insertarImportes(empresaId, creado.id, importes);
-  const cargado = await tx.cuentaDelComprobante.alQuedarRegistrado(contexto, creado);
+  const cargado = await tx.cuentaDelComprobante.alQuedarRegistrado(
+    contexto,
+    creado,
+    pedido.tickets,
+  );
   if (!cargado.ok) return cargado;
   if (cobro.tipo === "COBROS") {
     const vinculados = await vincularEnLaTransaccion(

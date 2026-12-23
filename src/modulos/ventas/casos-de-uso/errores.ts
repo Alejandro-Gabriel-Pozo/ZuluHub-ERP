@@ -81,6 +81,8 @@ export type ErrorDeVentas =
   /** DEC-STK-011: con el control de existencia negativa en `AVISAR`, la venta dejaría existencias en negativo y la persona no confirmó. No se escribió nada (ni número, ni ticket, ni cobro, ni stock): se reenvía el mismo pedido confirmando. */
   | ExistenciaNegativaSinConfirmar
   | "TICKET_NO_FACTURABLE"
+  /** 0238: el ticket está incluido en una factura cargada vigente: primero se anula la factura. */
+  | "TICKET_EN_FACTURA_CARGADA"
   | "IDENTIFICADOR_INVALIDO"
   | "CLAVE_INVALIDA"
   | "CLAVE_REUTILIZADA"

@@ -24,6 +24,7 @@ export {
 export {
   crearRepositorioDeComprobantesACuenta,
   type RepositorioDeComprobantesACuenta,
+  type TicketSinFacturar,
 } from "./persistencia/repositorio-de-comprobantes-a-cuenta";
 export {
   cargarComprobanteACuentaEnTx,

@@ -1561,7 +1561,7 @@ describe.skipIf(base === null)("venta sin emisión: comprobantes cargados", () =
             and contype <> 'n'`,
       );
       const indices = await filas<{ nombre: string }>(
-        "select indexname as nombre from pg_indexes where schemaname = 'public' and indexname in ('pve_numero_activo_uk', 'cvc_c_duplicado_uk', 'cvc_c_reemplaza_uk', 'vcvc_cobro_vigente_uk')",
+        "select indexname as nombre from pg_indexes where schemaname = 'public' and indexname in ('pve_numero_activo_uk', 'cvc_c_duplicado_uk', 'cvc_c_reemplaza_uk', 'vcvc_cobro_vigente_uk', 'ticket_de_comprobante_vigente_uk')",
       );
       const delDisparador = [
         "punto_de_venta_externo_inmutable",
@@ -1595,6 +1595,8 @@ describe.skipIf(base === null)("venta sin emisión: comprobantes cargados", () =
         "vcvc_desvinculado_inmutable",
         "vcvc_inmutable",
         "cvc_c_sin_medio_ni_cobros",
+        // 0238: un ticket que no se puede incluir en la factura.
+        "ticket_de_comprobante_disponible",
       ];
       const reales = [
         ...deLasTablas.map((f) => f.nombre),

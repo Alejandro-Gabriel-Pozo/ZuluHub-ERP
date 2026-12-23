@@ -1,4 +1,8 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import {
+  eleccionDeTicketsDesde,
+  type EleccionDeTickets,
+} from "../../../primitivas/cuentas/eleccion-de-tickets";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import { esTipoDeComprobanteFiscal } from "../../../primitivas/comprobante-fiscal/tipos-de-comprobante";
 import { calcularDesglose, importeATextoDeCentavos, type LineaPedida } from "../dominio/desglose";
@@ -16,6 +20,7 @@ export type EntradaDeCompletarComprobante = Readonly<{
   /** Las líneas del papel: su total tiene que ser el del pendiente (el que trajo ARCA). */
   lineas: readonly LineaPedida[];
   cobro: CobroPedido;
+  tickets?: EleccionDeTickets | null | undefined;
 }>;
 export type SalidaDeCompletarComprobante = ComprobanteConDetalle & Readonly<{ yaEstaba: boolean }>;
 
@@ -36,6 +41,8 @@ export function armarCompletarComprobante(dependencias: DependenciasDeVentaSinEm
     const cobro = validarElCobro(entrada.cobro);
     if (!cobro.ok) return cobro;
     if (cobro.valor.tipo === "CONSERVAR") return err("COBRO_INVALIDO");
+    const tickets = eleccionDeTicketsDesde(entrada.tickets);
+    if (tickets === undefined) return err("TICKET_NO_DISPONIBLE");
     for (const linea of entrada.lineas) {
       if (!ES_UUID.test(linea.conceptoId)) return err("IDENTIFICADOR_INVALIDO");
     }
@@ -84,7 +91,11 @@ export function armarCompletarComprobante(dependencias: DependenciasDeVentaSinEm
                       (v) => v.cobroId === c.cobroId && v.importeCubierto === c.importeCubierto,
                     ),
                   );
-            return mismo && mismosCobros
+            const incluidos = await tx.cuentaDelComprobante.ticketsIncluidos(contexto, actual.id);
+            const pedidos = tickets?.eleccion === "INCLUYE" ? tickets.ticketIds : [];
+            const mismosTickets =
+              incluidos.length === pedidos.length && pedidos.every((t) => incluidos.includes(t));
+            return mismo && mismosCobros && mismosTickets
               ? ok({ ...(await detalleDe(tx, contexto, actual)), yaEstaba: true })
               : err("COMPROBANTE_YA_COMPLETADO");
           }
@@ -130,7 +141,11 @@ export function armarCompletarComprobante(dependencias: DependenciasDeVentaSinEm
           if (completado === null) return err("VERSION_DESACTUALIZADA");
           await tx.comprobantesCargados.insertarLineas(empresaId, actual.id, lineas);
           await tx.comprobantesCargados.insertarImportes(empresaId, actual.id, importes);
-          const cargado = await tx.cuentaDelComprobante.alQuedarRegistrado(contexto, completado);
+          const cargado = await tx.cuentaDelComprobante.alQuedarRegistrado(
+            contexto,
+            completado,
+            tickets,
+          );
           if (!cargado.ok) return cargado;
           if (cobrosPedidos !== null) {
             const vinculados = await vincularEnLaTransaccion(

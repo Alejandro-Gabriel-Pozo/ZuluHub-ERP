@@ -2,7 +2,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
 
 /**
  * Los códigos públicos de negocio de «Comprobantes de venta cargados» (ADR-016; CVC-3a): lo ÚNICO que sale hacia la pantalla cuando un caso de uso del módulo no puede completarse por una regla del negocio.
- * Hay seis: el genérico «Esta acción no está permitida» (`ventas_cargadas.error.accion_no_permitida`: interfaz sobria, dueño 30/10/2026), el aviso de un punto cuyo número ya es el de un punto del sistema
+ * Hay nueve (los tres últimos, de los tickets incluidos, DEC-VEN-131): el genérico «Esta acción no está permitida» (`ventas_cargadas.error.accion_no_permitida`: interfaz sobria, dueño 30/10/2026), el aviso de un punto cuyo número ya es el de un punto del sistema
  * (F8, DEC-CVC-012) el de un concepto con nombre repetido (maqueta v14, fila 33; DEC-CVC-012), el de un número ya cargado (f7) y, desde CVC-3d-1, los dos de corregir y anular (la versión que cambió usa el código de Fiscal, sin texto nuevo): la factura con notas vigentes (f50) y el comprobante ya anulado (DEC-CVC-049). Cómo se llega de un error del módulo a uno de estos lo decide `src/composicion/errores-de-venta-sin-emision.ts`
  * (tabla exhaustiva por tipo: un error nuevo del módulo no compila hasta que se le dé su código).
  *
@@ -18,6 +18,10 @@ export const CLAVES_DE_ERRORES_DE_VENTA_SIN_EMISION = {
   // CVC-3d-1: los dos de corregir y anular. Antes salían como el genérico y el texto aprobado no llegaba a la pantalla.
   VENTA_SIN_EMISION_FACTURA_CON_NOTAS: "ventas_cargadas.error.factura_con_notas",
   VENTA_SIN_EMISION_YA_ANULADO: "ventas_cargadas.error.ya_anulado",
+  // 0238: los tickets a cuenta que la factura puede incluir (DEC-VEN-131).
+  VENTA_SIN_EMISION_FALTA_ELEGIR_TICKETS: "ventas_cargadas.error.falta_elegir_tickets",
+  VENTA_SIN_EMISION_TICKET_NO_DISPONIBLE: "ventas_cargadas.error.ticket_no_disponible",
+  VENTA_SIN_EMISION_FACTURA_MENOR_QUE_TICKETS: "ventas_cargadas.error.factura_menor_que_tickets",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeVentaSinEmision = keyof typeof CLAVES_DE_ERRORES_DE_VENTA_SIN_EMISION;

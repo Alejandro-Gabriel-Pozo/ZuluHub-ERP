@@ -52,6 +52,23 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
     largoMaximo: 120,
     fuente: { decision: "DEC-CVC-012" },
   },
+  // 0238: los tickets a cuenta sin facturar del cliente (DEC-VEN-131).
+  "ventas_cargadas.error.falta_elegir_tickets": {
+    porDefecto: "Elegí si la factura incluye tickets o es deuda nueva.",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: { decision: "DEC-VEN-131" },
+  },
+  "ventas_cargadas.error.ticket_no_disponible": {
+    porDefecto: "Ese ticket ya está en otra factura. Volvé a elegir.",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: { decision: "DEC-VEN-131" },
+  },
+  "ventas_cargadas.error.factura_menor_que_tickets": {
+    porDefecto: "La factura es por menos que los tickets elegidos. Revisá los tickets o el total.",
+    largoMaximo: 120,
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: { decision: "DEC-VEN-131" },
+  },
   // CVC-3c-2: la pantalla «Cargar comprobante» (maqueta v14, f2 a f16 y f49; DEC-CVC-012). Los dos últimos los aceptó el orquestador por delegación (fila 173, DEC-CVC-046).
   "ventas_cargadas.accion.cargar": {
     porDefecto: "Cargar comprobante",

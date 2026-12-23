@@ -15,6 +15,46 @@
       "decision": "DEC-CVC-012"
     }
   },
+  "ventas_cargadas.error.falta_elegir_tickets": {
+    "porDefecto": "Elegí si la factura incluye tickets o es deuda nueva.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-131"
+    }
+  },
+  "ventas_cargadas.error.ticket_no_disponible": {
+    "porDefecto": "Ese ticket ya está en otra factura. Volvé a elegir.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-131"
+    }
+  },
+  "ventas_cargadas.error.factura_menor_que_tickets": {
+    "porDefecto": "La factura es por menos que los tickets elegidos. Revisá los tickets o el total.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-131"
+    }
+  },
   "ventas_cargadas.accion.cargar": {
     "porDefecto": "Cargar comprobante",
     "usos": [
