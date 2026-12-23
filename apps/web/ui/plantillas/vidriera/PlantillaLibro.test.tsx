@@ -172,7 +172,7 @@ describe("PlantillaLibro: portada", () => {
       .toHaveTextContent("La Esquina Café");
     await expect.element(page.getByText("Cafetería")).toBeVisible();
     await expect.element(page.getByText(/^Av\. Belgrano 412/)).toBeVisible();
-    await expect.element(page.getByText("Desliza para ver el menú")).toBeVisible();
+    await expect.element(page.getByText("Deslizá para ver el menú")).toBeVisible();
   });
 
   it("el logo no lleva placa ni recuadro: sin borde, sin fondo y sin sombra propios", async () => {
@@ -209,14 +209,14 @@ describe("PlantillaLibro: portada", () => {
     entorno();
     await abrir(libro({ portada: null }));
     expect(enRaiz("img[data-portada]")).toBeNull();
-    await expect.element(page.getByText("Desliza para ver el menú")).toBeVisible();
+    await expect.element(page.getByText("Deslizá para ver el menú")).toBeVisible();
   });
 
   it("el mensaje de portada de la carta reemplaza a la invitación de siempre", async () => {
     entorno();
     await abrir({ ...libro(), mensajeDePortada: "Bienvenidos al Parador" });
     await expect.element(page.getByText("Bienvenidos al Parador")).toBeVisible();
-    expect(page.getByText("Desliza para ver el menú").elements()).toHaveLength(0);
+    expect(page.getByText("Deslizá para ver el menú").elements()).toHaveLength(0);
   });
 
   it("sin rubro ni lugar no hay esas líneas", async () => {
