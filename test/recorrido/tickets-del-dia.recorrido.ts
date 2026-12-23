@@ -173,6 +173,8 @@ describe.skipIf(base === null)(
       await hoja.getByRole("textbox", { name: "Efectivo" }).fill("300");
       await hoja.getByRole("textbox", { name: "Motivo" }).fill("Cobro de más");
       await sinViolacionesDeAxe();
+      // C2 (DEC-VEN-112): a quien puede, la hoja le ofrece la excepción; este ticket no está facturado y no hace falta marcarla.
+      await hoja.getByRole("checkbox", { name: "Devolver sin nota de crédito" }).waitFor();
       await hoja.getByRole("button", { name: "Devolver", exact: true }).dblclick();
       await pagina.getByRole("heading", { name: "Devoluciones" }).waitFor();
       expect(await hoja.count()).toBe(0);
