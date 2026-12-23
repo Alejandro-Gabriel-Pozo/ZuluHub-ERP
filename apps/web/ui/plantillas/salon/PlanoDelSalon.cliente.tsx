@@ -29,6 +29,15 @@ export function PlanoDelSalon({ vivo }: PropsDePlanoDelSalon) {
   );
   return (
     <div className={estilos["raiz"]}>
+      <PlanoDeMesas plano={girarElPlano(vivo.plano, giro)} soloVisual />
+      <ul className={estilos["leyenda"]} aria-hidden="true">
+        {vivo.leyenda.map((l) => (
+          <li key={l.estado}>
+            <Insignia tono={l.tono}>{l.texto}</Insignia>
+          </li>
+        ))}
+      </ul>
+      {/* Después del plano: se elige una vez por dispositivo, y las mesas van primero. */}
       <div className={estilos["orientacion"]} role="group" aria-label={vivo.rotuloDeOrientacion}>
         {vivo.orientaciones.map((o) => (
           <Boton
@@ -43,14 +52,6 @@ export function PlanoDelSalon({ vivo }: PropsDePlanoDelSalon) {
           </Boton>
         ))}
       </div>
-      <PlanoDeMesas plano={girarElPlano(vivo.plano, giro)} soloVisual />
-      <ul className={estilos["leyenda"]} aria-hidden="true">
-        {vivo.leyenda.map((l) => (
-          <li key={l.estado}>
-            <Insignia tono={l.tono}>{l.texto}</Insignia>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
