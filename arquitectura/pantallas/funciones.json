@@ -152,6 +152,10 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "caja.ingresosDeLaSesion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/ingreso-de-dinero"
+    },
     "caja.movimientosDeSesion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja"

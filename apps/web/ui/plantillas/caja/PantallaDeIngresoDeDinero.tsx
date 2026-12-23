@@ -6,7 +6,7 @@ import {
   type AccionesDeIngresoDeDinero,
 } from "./BloqueDeIngresoDeDinero.cliente";
 import { RUTA_DE_LA_CAJA } from "./lista-de-caja";
-import type { MedioDelIngreso } from "./modelo-de-ingreso-de-dinero";
+import type { IngresoListado, MedioDelIngreso } from "./modelo-de-ingreso-de-dinero";
 import estilos from "./PantallaDeCaja.module.css";
 
 /**
@@ -18,7 +18,11 @@ export function PantallaDeIngresoDeDinero({
   medios,
   acciones,
 }: Readonly<{
-  cajas: readonly Readonly<{ cajaId: string; nombre: string }>[];
+  cajas: readonly Readonly<{
+    cajaId: string;
+    nombre: string;
+    ingresos: readonly IngresoListado[];
+  }>[];
   medios: readonly MedioDelIngreso[];
   acciones: AccionesDeIngresoDeDinero;
 }>) {
@@ -43,6 +47,7 @@ export function PantallaDeIngresoDeDinero({
           key={caja.cajaId}
           cajaId={caja.cajaId}
           nombreDeLaCaja={caja.nombre}
+          ingresos={caja.ingresos}
           medios={medios}
           acciones={acciones}
         />

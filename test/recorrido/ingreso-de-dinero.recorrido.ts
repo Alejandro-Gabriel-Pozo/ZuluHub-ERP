@@ -175,5 +175,27 @@ describe.skipIf(base === null)(
       await sinViolacionesDeAxe();
       expect(vigilante.tomar()).toEqual([]);
     });
+
+    it("saliendo de la pantalla y volviendo, el ingreso está en la lista y se anula desde ahí", async () => {
+      await pagina.goto(`${mundo.url}/caja/ingreso-de-dinero`);
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByLabel("Medio").selectOption({ label: "Efectivo" });
+      await pagina.getByRole("textbox", { name: "Importe" }).fill("80");
+      await pagina.getByLabel("Quién pagó").fill("Persona de ejemplo");
+      await pagina.getByRole("button", { name: "Registrar ingreso" }).click();
+      await pagina.getByText("Ingreso registrado").waitFor();
+      await pagina.goto(`${mundo.url}/caja`);
+      await pagina.waitForLoadState("networkidle");
+      await pagina.goto(`${mundo.url}/caja/ingreso-de-dinero`);
+      await pagina.waitForLoadState("networkidle");
+      const lista = pagina.getByRole("list", { name: "Ingreso de dinero" });
+      await lista.getByRole("button", { name: "Anular" }).click();
+      await pagina.getByLabel("Motivo").fill("Era de otro día");
+      await lista.getByRole("button", { name: "Anular", exact: true }).dblclick();
+      await lista.getByRole("button", { name: "Anular" }).waitFor({ state: "detached" });
+      expect(await contar("movimiento_caja", "and clase = 'ANULACION'")).toBe(2);
+      await sinViolacionesDeAxe();
+      expect(vigilante.tomar()).toEqual([]);
+    });
   },
 );

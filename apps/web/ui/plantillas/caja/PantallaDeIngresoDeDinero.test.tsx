@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respuesta";
 import { page, userEvent } from "vitest/browser";
@@ -10,6 +10,13 @@ import { PantallaDeIngresoDeDinero } from "./PantallaDeIngresoDeDinero";
  * «Ingreso de dinero» en Chromium: sin caja abierta el aviso; el pedido lleva su clave y SIN empresa ni sucursal; el doble toque es un ingreso; sin respuesta reintenta con la MISMA clave; sin quién
  * pagó muestra «Sin identificar» con «Confirmar» y «Cancelar»; registrado ofrece «Anular» con su motivo y queda «Anulado». Las acciones van simuladas.
  */
+const router = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
+beforeEach(() => {
+  router.refresh.mockReset();
+});
+
 const MEDIOS = [
   { medioDePagoId: "m-ef", tipo: "EFECTIVO", nombre: null, cuentas: [] },
   {
@@ -19,7 +26,16 @@ const MEDIOS = [
     cuentas: [{ cuentaDeCobroId: "cu-1", nombre: "Banco" }],
   },
 ];
-const CAJA = { cajaId: "caja-1", nombre: "Caja 1" };
+const CAJA = { cajaId: "caja-1", nombre: "Caja 1", ingresos: [] };
+const listado = (cambios: Record<string, unknown> = {}) => ({
+  id: "ing-9",
+  importe: { monto: "800.00" },
+  concepto: "Adelanto",
+  quienPago: "Otra persona",
+  anulado: false,
+  medios: [{ medioTipo: "TRANSFERENCIA", medioNombre: null, cuentaNombre: "Banco" }],
+  ...cambios,
+});
 const HECHO = {
   ok: true,
   dato: { movimientoDeDineroId: "ing-1", yaExistia: false, sinIdentificar: false },
@@ -190,5 +206,70 @@ describe("pantalla «Ingreso de dinero»", () => {
     });
     tocar(boton("Registrar ingreso"));
     await expect.element(page.getByLabelText("Importe")).toHaveValue("");
+  });
+
+  it("los ingresos de la sesión se listan con medio, concepto y quién; el anulado se marca y no se anula de nuevo; sin nombre dice «Sin identificar»; es accesible", async () => {
+    await render(
+      pantalla(armar().acciones, [
+        {
+          ...CAJA,
+          ingresos: [
+            listado(),
+            listado({ id: "ing-8", importe: { monto: "90.00" }, quienPago: null, anulado: true }),
+          ],
+        },
+      ] as never),
+    );
+    const lista = page.getByRole("list", { name: "Ingreso de dinero" });
+    await expect.element(lista).toBeVisible();
+    await expect.element(page.getByText("Adelanto · Otra persona")).toBeVisible();
+    await expect.element(page.getByText("Transferencia · Banco").first()).toBeVisible();
+    await expect.element(page.getByText("$ 800,00")).toBeVisible();
+    await expect.element(page.getByText("Sin identificar")).toBeVisible();
+    await expect.element(page.getByText("Anulado", { exact: true })).toBeVisible();
+    expect(boton("Anular").elements()).toHaveLength(1);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("desde la lista: «Anular» pide motivo, un doble toque es una anulación de ESE ingreso y vuelve a leer la pantalla", async () => {
+    const a = armar();
+    await render(pantalla(a.acciones, [{ ...CAJA, ingresos: [listado()] }] as never));
+    tocar(boton("Anular"));
+    await userEvent.fill(page.getByLabelText("Motivo"), "Era de otro día");
+    let liberar: () => void = () => undefined;
+    a.anular.mockImplementationOnce(
+      () =>
+        new Promise((resolver) => {
+          liberar = () => {
+            resolver({ ok: true, dato: { yaExistia: false } });
+          };
+        }),
+    );
+    const anular = boton("Anular");
+    tocar(anular);
+    tocar(anular);
+    await vi.waitFor(() => {
+      expect(a.anular).toHaveBeenCalledTimes(1);
+    });
+    expect(a.anular.mock.calls[0]?.[0]).toMatchObject({
+      movimientoDeDineroId: "ing-9",
+      motivo: "Era de otro día",
+    });
+    liberar();
+    await vi.waitFor(() => {
+      expect(router.refresh).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("el ingreso que está en el resultado de arriba no se repite en la lista", async () => {
+    await render(
+      pantalla(armar().acciones, [{ ...CAJA, ingresos: [listado({ id: "ing-1" })] }] as never),
+    );
+    await expect.element(page.getByRole("list", { name: "Ingreso de dinero" })).toBeVisible();
+    await cargar();
+    tocar(boton("Registrar ingreso"));
+    await expect.element(page.getByText("Ingreso registrado")).toBeVisible();
+    expect(page.getByRole("list", { name: "Ingreso de dinero" }).elements()).toHaveLength(0);
+    expect(router.refresh).toHaveBeenCalledTimes(1);
   });
 });
