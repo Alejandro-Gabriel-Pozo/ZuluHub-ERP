@@ -293,6 +293,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "ventas_cargadas.exportar"
       | "ventas_cargadas.administrar_conceptos"
       | "ventas_cargadas.administrar_puntos_de_venta"
+      | "tipos_de_empresa.editar"
       | "tipos_de_habitacion.ver"
       | "tipos_de_habitacion.crear"
       | "tipos_de_habitacion.editar"

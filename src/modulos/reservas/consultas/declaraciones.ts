@@ -6,6 +6,7 @@ import type { DeclaracionDeCaso } from "../../../capacidades/permisos/declaracio
  */
 export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   listarTiposDeHabitacion: { accion: "tipos_de_habitacion.ver" },
+  listarTiposDeEmpresa: { accion: "tipos_de_habitacion.ver" },
   listarHabitaciones: { accion: "habitaciones.ver" },
   listarBloqueos: { accion: "bloqueos.ver" },
   listarEstadias: { accion: "estadias.ver" },

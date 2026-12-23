@@ -289,6 +289,7 @@ const TABLAS_DE_NEGOCIO = [
   "regla_de_tarifa", // 0191
   "feriado", // 0191
   "concepto_de_tarifa", // 0219
+  "tipo_de_habitacion_de_empresa", // 0234
   "pacto_de_precio", // renglones pactados
   "renglon_pactado",
   "folio", // la cuenta de la estadía
@@ -689,6 +690,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "regla_de_tarifa:SELECT", // 0191
           "feriado:SELECT", // 0191
           "concepto_de_tarifa:SELECT", // 0219
+          "tipo_de_habitacion_de_empresa:SELECT", // 0234
           "pacto_de_precio:SELECT", // renglones pactados
           "renglon_pactado:SELECT",
           "folio:SELECT", // la cuenta de la estadía
@@ -1009,6 +1011,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["vigente", "dado_de_baja_en", "dado_de_baja_por"].map(
             (c) => `pedernal_app:concepto_de_tarifa.${c}`,
           ),
+          // 0234: la lista de tipos de la empresa (nombre y baja) y la asignación en el tipo de sucursal
+          ...["nombre", "activo"].map((c) => `pedernal_app:tipo_de_habitacion_de_empresa.${c}`),
+          "pedernal_app:categoria_de_recurso.tipo_de_empresa_id",
           // 0172: Reservas (bloqueos); el bloqueo solo se levanta y su ocupación solo se libera (el resto no se cambia)
           ...["levantado_desde", "levantado_por", "levantado_en"].map(
             (c) => `pedernal_app:bloqueo.${c}`,
@@ -2714,6 +2719,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "cargado_en",
             "cargado_por",
           ].map((c) => `concepto_de_tarifa.${c}`),
+          // 0234: ni activo ni version al nacer
+          ...["id", "empresa_id", "nombre", "dado_de_alta_en", "creado_por"].map(
+            (c) => `tipo_de_habitacion_de_empresa.${c}`,
+          ),
           // Renglones pactados: ni estado, ni anulación, ni la marca de cuenta al nacer
           ...[
             "id",

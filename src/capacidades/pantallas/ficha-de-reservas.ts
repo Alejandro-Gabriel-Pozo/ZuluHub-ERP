@@ -3,6 +3,10 @@ import {
   BOTON_ARMADOS_DE_LA_HABITACION,
   TEXTOS_DEL_BOTON_ARMADOS,
 } from "./ficha-de-armados";
+import {
+  BOTONES_DE_TIPOS_DE_EMPRESA,
+  TEXTOS_DE_LA_FICHA_DE_TIPOS_DE_EMPRESA,
+} from "./partes-de-tipos-de-empresa";
 import type { FichaDePantalla, FuenteDeTexto } from "./tipos-de-ficha-de-reservas";
 
 /**
@@ -48,6 +52,7 @@ export const FICHA_DE_TIPOS_DE_HABITACION = {
     "apps/web/app/s/app/(operacion)/reservas/tipos-de-habitacion/page.tsx",
     "apps/web/ui/plantillas/reservas/PantallaDeTiposDeHabitacion.tsx",
     "apps/web/ui/plantillas/reservas/VentanasDeTipos.cliente.tsx",
+    "apps/web/ui/plantillas/reservas/modelo-de-tipos-de-empresa.ts",
     ...COMUNES,
   ],
   rutas: ["/reservas/tipos-de-habitacion"],
@@ -60,6 +65,7 @@ export const FICHA_DE_TIPOS_DE_HABITACION = {
       hace: { navega: "/reservas/habitaciones" },
       sinPermiso: "AUSENTE",
     },
+    ...BOTONES_DE_TIPOS_DE_EMPRESA,
     {
       id: "agregar",
       texto: "reservas.tipos.agregar",
@@ -98,6 +104,7 @@ export const FICHA_DE_TIPOS_DE_HABITACION = {
       fuente: MAQUETA_APROBADA,
     },
     "reservas.habitaciones.titulo": { usos: [USO_DE_LAS_PESTANAS], fuente: MAQUETA_APROBADA },
+    ...TEXTOS_DE_LA_FICHA_DE_TIPOS_DE_EMPRESA,
     "reservas.tipos.agregar": {
       usos: [USO_DEL_MODELO, "título del alta"],
       fuente: MAQUETA_APROBADA,
