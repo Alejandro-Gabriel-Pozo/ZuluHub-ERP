@@ -92,6 +92,36 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("agrega un tipo de la empresa con DOBLE toque, lo asigna al tipo «Doble» y, en uso, no se puede dar de baja", async () => {
+    await pagina.getByRole("button", { name: "Agregar tipo de la empresa" }).click();
+    const alta = pagina.getByRole("dialog");
+    await alta.getByLabel("Nombre", { exact: true }).fill("Doble de la empresa");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const creado = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await alta.getByRole("button", { name: "Guardar" }).dblclick();
+    await creado;
+    await pagina.getByText("Sin tipo de la empresa", { exact: true }).waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from tipo_de_habitacion_de_empresa where empresa_id = $1",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+
+    await pagina.getByRole("button", { name: "Editar tipo", exact: true }).click();
+    const editar = pagina.getByRole("dialog");
+    await editar.getByLabel("Tipo de la empresa").selectOption({ label: "Doble de la empresa" });
+    await editar.getByRole("button", { name: "Guardar" }).click();
+    await pagina.getByText("Tipo de la empresa: Doble de la empresa").waitFor();
+
+    await pagina.getByRole("button", { name: "Dar de baja", exact: true }).click();
+    const baja = pagina.getByRole("dialog");
+    await baja.getByRole("button", { name: "Dar de baja", exact: true }).click();
+    await baja.getByText("Hay sucursales que usan este tipo.").waitFor();
+    await baja.getByRole("button", { name: "Cancelar" }).click();
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("agrega la habitación «101» con el tipo y las horas de siempre, y la da de baja desde mañana", async () => {
     await pagina.goto(`${mundo.url}/reservas/habitaciones`);
     await pagina.waitForLoadState("networkidle");

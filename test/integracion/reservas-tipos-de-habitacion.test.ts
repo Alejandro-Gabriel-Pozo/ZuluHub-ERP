@@ -653,8 +653,15 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "vinculo_folio_estadia",
       "liquidacion",
       "cargo_de_folio",
+      "tipo_de_habitacion_de_empresa",
     ];
     const DE_LOS_DISPARADORES = [
+      // Los de los tipos de la empresa y su asignación (0231).
+      "tipo_empresa_persona_del_contexto",
+      "tipo_empresa_nace_activo",
+      "tipo_empresa_inmutable",
+      "tipo_empresa_sin_uso",
+      "categoria_tipo_de_empresa_activo",
       // Los de los bloqueos y su ocupación (0172).
       "bloqueo_persona_del_contexto",
       "bloqueo_nace_vigente",

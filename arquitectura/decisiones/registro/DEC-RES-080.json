@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-080",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Textos de «Tipos de la empresa» según la maqueta «Tarifas» y permiso en Roles «Editar los tipos de la empresa».",
+  "que_cambia": "Claves reservas.tipos_de_empresa.*, reservas.error.tipo_de_empresa_* y roles.accion.tipos_de_empresa.editar. Revertir: cambiar el texto.",
+  "donde": "Según Padre, el dueño dijo «Los textos estan bien, son lo más claro y generico...»; el nombre del permiso lo aceptó Padre (fila 173). Maqueta https://claude.ai/artifact/ByZEDvUtwhVoNG8wUXfdou."
+}

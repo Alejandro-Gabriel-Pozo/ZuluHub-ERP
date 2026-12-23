@@ -4,6 +4,9 @@ import {
   leerElPedidoDeCambiarCapacidad,
   leerElPedidoDeCrearHabitacion,
   leerElPedidoDeCrearTipo,
+  leerElPedidoDeCrearTipoDeEmpresa,
+  leerElPedidoDeEditarTipoDeEmpresa,
+  leerElPedidoDeUnTipoDeEmpresa,
   leerElPedidoDeDarDeBaja,
   leerElPedidoDeEditarHabitacion,
   leerElPedidoDeEditarTipo,
@@ -11,7 +14,7 @@ import {
   leerElPedidoDeUnaHabitacion,
   leerElPedidoDeUnTipo,
 } from "./entradas-de-reservas";
-import { accionDeReservas } from "./errores-de-reservas";
+import { accionDeReservas, accionDeReservasDeLaEmpresa } from "./errores-de-reservas";
 import type { DependenciasDeReservasWeb } from "./reservas-web-listas";
 import {
   esHabitacionDeLaSucursal,
@@ -26,6 +29,7 @@ export {
   type DependenciasDeReservasWeb,
   type HabitacionesParaLaPantalla,
   type HabitacionParaLaPantalla,
+  type TipoDeEmpresaParaLaPantalla,
   type TipoParaLaPantalla,
   type TiposParaLaPantalla,
 } from "./reservas-web-listas";
@@ -137,6 +141,51 @@ export function cambiarElEstadoDelTipo(
           : d.casosDeUso().desactivarTipoDeHabitacion(contexto, p),
       ),
     (s) => ({ tipoId: s.tipo.id, yaEstaba: s.yaEstaba }),
+  );
+}
+
+/** Crea un tipo de la EMPRESA (no es de una sucursal). */
+export function crearElTipoDeEmpresa(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ tipoDeEmpresaId: string; yaExistia: boolean }>>> {
+  return accionDeReservasDeLaEmpresa(
+    d.respuesta,
+    crudo,
+    leerElPedidoDeCrearTipoDeEmpresa,
+    (p) => d.casosDeUso().crearTipoDeEmpresa(contexto, { id: p.claveDeCreacion, nombre: p.nombre }),
+    (s) => ({ tipoDeEmpresaId: s.tipo.id, yaExistia: s.yaExistia }),
+  );
+}
+
+/** Renombra un tipo de la empresa, con la versión que la persona vio. */
+export function editarElTipoDeEmpresa(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ tipoDeEmpresaId: string }>>> {
+  return accionDeReservasDeLaEmpresa(
+    d.respuesta,
+    crudo,
+    leerElPedidoDeEditarTipoDeEmpresa,
+    (p) => d.casosDeUso().editarTipoDeEmpresa(contexto, p),
+    (s) => ({ tipoDeEmpresaId: s.tipo.id }),
+  );
+}
+
+/** Da de baja un tipo de la empresa; repetirlo es éxito sin escribir. */
+export function darDeBajaElTipoDeEmpresa(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ tipoDeEmpresaId: string; yaEstaba: boolean }>>> {
+  return accionDeReservasDeLaEmpresa(
+    d.respuesta,
+    crudo,
+    leerElPedidoDeUnTipoDeEmpresa,
+    (p) => d.casosDeUso().darDeBajaTipoDeEmpresa(contexto, p),
+    (s) => ({ tipoDeEmpresaId: s.tipo.id, yaEstaba: s.yaEstaba }),
   );
 }
 

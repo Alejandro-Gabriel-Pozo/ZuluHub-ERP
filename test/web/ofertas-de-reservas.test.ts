@@ -36,6 +36,7 @@ const conPermisos = (acciones: string[], activos: string[] = ["reservas"]) => {
   });
 };
 const NINGUNA = {
+  editarTiposDeEmpresa: false,
   crearTipo: false,
   editarTipo: false,
   desactivarTipo: false,
@@ -72,6 +73,7 @@ describe("ofertasDeReservas", () => {
   it("con todas las acciones (gerente o administrador): todos los botones", async () => {
     conPermisos([
       "tipos_de_habitacion.ver",
+      "tipos_de_empresa.editar",
       "tipos_de_habitacion.crear",
       "tipos_de_habitacion.editar",
       "tipos_de_habitacion.desactivar",
@@ -104,6 +106,7 @@ describe("ofertasDeReservas", () => {
       "partes.crear",
     ]);
     expect(await ofertas()).toEqual({
+      editarTiposDeEmpresa: true,
       crearTipo: true,
       editarTipo: true,
       desactivarTipo: true,

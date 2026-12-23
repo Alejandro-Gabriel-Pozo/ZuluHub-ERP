@@ -13,6 +13,9 @@ export const CLAVES_DE_ERRORES_DE_RESERVAS = {
   RESERVAS_CAPACIDAD_INVALIDA: "reservas.error.capacidad",
   RESERVAS_YA_CARGADO: "reservas.error.ya_cargado",
   RESERVAS_HABITACION_OCUPADA: "reservas.error.habitacion_ocupada",
+  RESERVAS_TIPO_DE_EMPRESA_YA_EXISTE: "reservas.error.tipo_de_empresa_ya_existe",
+  RESERVAS_TIPO_DE_EMPRESA_EN_LA_SUCURSAL: "reservas.error.tipo_de_empresa_en_la_sucursal",
+  RESERVAS_TIPO_DE_EMPRESA_EN_USO: "reservas.error.tipo_de_empresa_en_uso",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeReservas = keyof typeof CLAVES_DE_ERRORES_DE_RESERVAS;

@@ -2888,6 +2888,22 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/tipos-de-habitacion"
     },
+    "reservas.crearTipoDeEmpresa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.editarTipoDeEmpresa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.darDeBajaTipoDeEmpresa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.listarTiposDeEmpresa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
     "reservas.darDeBajaHabitacion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/habitaciones"

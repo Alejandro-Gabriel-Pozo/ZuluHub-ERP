@@ -15,6 +15,7 @@ export type PantallasVisiblesDeReservas = Readonly<{
 
 /** Qué botones de las pantallas de Reservas se ofrecen. Cambiar la capacidad cuelga de editar el tipo y cambiar de tipo, de editar la habitación (las mismas acciones que exige el caso de uso). */
 export type OfertasDeReservas = Readonly<{
+  editarTiposDeEmpresa: boolean;
   crearTipo: boolean;
   editarTipo: boolean;
   desactivarTipo: boolean;
@@ -48,6 +49,7 @@ export type OfertasDeReservas = Readonly<{
 }>;
 
 const NINGUNA: OfertasDeReservas = {
+  editarTiposDeEmpresa: false,
   crearTipo: false,
   editarTipo: false,
   desactivarTipo: false,
@@ -84,6 +86,7 @@ export async function ofertasDeReservas(contexto: ContextoOperativo): Promise<Of
   const permisos = await permisosDeLaPersona(contexto);
   if (permisos === null) return NINGUNA;
   return {
+    editarTiposDeEmpresa: ofertaDe("tipos_de_empresa.editar", permisos).permitida,
     crearTipo: ofertaDe("tipos_de_habitacion.crear", permisos).permitida,
     editarTipo: ofertaDe("tipos_de_habitacion.editar", permisos).permitida,
     desactivarTipo: ofertaDe("tipos_de_habitacion.desactivar", permisos).permitida,
