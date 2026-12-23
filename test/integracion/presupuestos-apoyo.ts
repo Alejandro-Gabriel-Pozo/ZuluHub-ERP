@@ -138,6 +138,9 @@ export async function darDeAlta(
   return id;
 }
 
+export const revertirLasReferencias = () =>
+  leer(archivoDe("reversiones", "_revertir_referencia_de_presupuesto.sql"));
+
 export const revertirLaEmision = () =>
   leer(archivoDe("reversiones", "_revertir_emision_de_presupuesto.sql"));
 

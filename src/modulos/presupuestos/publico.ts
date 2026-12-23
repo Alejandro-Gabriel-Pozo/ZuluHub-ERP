@@ -38,3 +38,9 @@ export type { EntradaDeDatosDePlantilla } from "./dominio/plantilla";
 export type { PlantillaVigente } from "./consultas/plantilla";
 export type { DocumentoDePresupuesto } from "./dominio/documento";
 export type { PdfDePresupuesto } from "./consultas/pdf";
+export {
+  CLASES_DE_REFERENCIA,
+  type ClaseDeReferencia,
+  type SituacionDeReferencia,
+} from "./dominio/referencia";
+export type { Referencia } from "./persistencia/repositorio-de-referencias";
