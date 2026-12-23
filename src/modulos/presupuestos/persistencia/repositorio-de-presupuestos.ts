@@ -24,6 +24,8 @@ export type Presupuesto = Readonly<{
   reemplazaA: string | null;
   motivoDeRechazo: string | null;
   motivoDeAnulacion: string | null;
+  /** Si se envió, y entonces tiene su PDF firmado (uno contestado desde borrador no). */
+  enviado: boolean;
 }>;
 
 /** Las secciones y los renglones de UNA revisión, en el orden en que se imprimen. No cambian nunca: editar escribe otra revisión. */
@@ -120,6 +122,7 @@ const COLUMNAS = [
   "reemplaza_a",
   "motivo_de_rechazo",
   "motivo_de_anulacion",
+  "enviado_en",
 ] as const;
 
 type Fila = {
@@ -142,6 +145,7 @@ type Fila = {
   reemplaza_a: string | null;
   motivo_de_rechazo: string | null;
   motivo_de_anulacion: string | null;
+  enviado_en: Date | null;
 };
 
 const aPresupuesto = (f: Fila): Presupuesto => ({
@@ -165,6 +169,7 @@ const aPresupuesto = (f: Fila): Presupuesto => ({
   reemplazaA: f.reemplaza_a,
   motivoDeRechazo: f.motivo_de_rechazo,
   motivoDeAnulacion: f.motivo_de_anulacion,
+  enviado: f.enviado_en !== null,
 });
 
 const encabezadoDe = (c: Contenido) => ({
