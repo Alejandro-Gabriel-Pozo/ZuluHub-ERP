@@ -14,8 +14,9 @@ vi.mock("../adaptadores/trabajos/procesador", () => ({
     return {};
   },
 }));
-vi.mock("../modulos/compras/publico", () => ({
-  TRABAJO_ENVIAR_PEDIDO_DE_PAGO: "enviar_pedido_de_pago",
+// Parcial: la composición también arma el libro de proveedores, que usa las constantes reales de compras.
+vi.mock("../modulos/compras/publico", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   crearManejadorDeEnviarPedidoDePago: (d: unknown) => {
     capturado.dependencias.push(d);
     return () => Promise.resolve({ tipo: "HECHO" });

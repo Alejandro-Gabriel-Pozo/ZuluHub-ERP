@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { crearLibroDeProveedores } from "../../src/composicion/libro-de-proveedores";
 import { crearCorreoFalso } from "../../src/adaptadores/correo/correo-falso";
 import { anularElPedidoDePago } from "../../src/composicion/anular-pedido-de-pago-web";
 import { rastroDeLaFacturaParaLaPantalla } from "../../src/composicion/rastro-de-factura-web";
@@ -64,6 +65,7 @@ describe.skipIf(base === null)("anular un pedido de pago: composición web", () 
     const correo = crearCorreoFalso();
     if (falla) correo.fallarLasProximas(1, { definitivo: true, motivo: "rechazado" });
     await crearManejadorDeEnviarPedidoDePago({
+      libroDeProveedores: crearLibroDeProveedores(),
       transacciones: c.entorno,
       correo,
       almacen: c.almacen,
