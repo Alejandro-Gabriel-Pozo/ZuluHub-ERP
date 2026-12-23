@@ -25,6 +25,7 @@ import {
   verLosFeriados,
   type FeriadoParaLaPantalla,
 } from "../../../src/composicion/feriados-de-tarifas-web";
+import { agregarLaRegla, quitarLaRegla } from "../../../src/composicion/reglas-de-tarifas-web";
 import { RUTA_DE_LA_TARIFA, RUTA_DE_TARIFAS } from "../ui/plantillas/reservas/rutas-de-reservas";
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
@@ -234,5 +235,40 @@ export function darDeAltaElFeriado(
 export function bajarElFeriado(feriadoId: string): Promise<ResultadoDeAccion> {
   return enLaSucursal((contexto, sucursalId) =>
     darDeBajaElFeriado(dependenciasDeTarifas, contexto, sucursalId, { feriadoId }),
+  );
+}
+
+/** Lo que la página liga a cada acción de reglas: la clave de la vista, la tarifa, la versión que se vio y la temporada. */
+export type LigadoDeRegla = Readonly<{
+  claveDeCreacion: string;
+  tarifaId: string;
+  versionEsperada: number;
+  temporadaId: string;
+}>;
+
+export function darDeAltaLaRegla(
+  ligado: LigadoDeRegla,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    agregarLaRegla(dependenciasDeTarifas, contexto, sucursalId, {
+      ...ligado,
+      cuando: textoDe(datos, "cuando"),
+      diaDeSemana: textoDe(datos, "diaDeSemana"),
+      productoId: textoDe(datos, "productoId"),
+      categoriaId: textoDe(datos, "categoriaId"),
+      ocupacion: textoDe(datos, "ocupacion"),
+      tipo: textoDe(datos, "tipo"),
+      valor: textoDe(datos, "valor"),
+    }),
+  );
+}
+
+export function sacarLaRegla(
+  ligado: LigadoDeRegla,
+  combinacion: unknown,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    quitarLaRegla(dependenciasDeTarifas, contexto, sucursalId, { ...ligado, combinacion }),
   );
 }

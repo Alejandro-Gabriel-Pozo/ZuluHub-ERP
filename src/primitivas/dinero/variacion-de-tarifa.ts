@@ -22,6 +22,11 @@ const CIEN_POR_CIENTO = 100n * 10n ** BigInt(ESCALA_DE_LA_VARIACION);
 /** Límites de la variación porcentual de una regla (DEC-RES-052), en centésimos de punto: −100 % deja el precio en cero; +1000 % lo multiplica por once. */
 const VARIACION_MINIMA = -CIEN_POR_CIENTO;
 const VARIACION_MAXIMA = 10n * CIEN_POR_CIENTO;
+/** Lo que un campo tiene que dejar escribir de una variación: sus decimales y los enteros del tope. */
+export const FORMA_DE_LA_VARIACION = {
+  decimales: ESCALA_DE_LA_VARIACION,
+  enterosMaximos: String(VARIACION_MAXIMA / 10n ** BigInt(ESCALA_DE_LA_VARIACION)).length,
+} as const;
 
 export type ErrorDeVariacion = "VARIACION_INVALIDA";
 
