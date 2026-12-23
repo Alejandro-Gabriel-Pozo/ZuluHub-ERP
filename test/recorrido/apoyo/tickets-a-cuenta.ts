@@ -12,6 +12,7 @@ import { ahoraDeLaCorrida } from "../../integracion/reloj-de-la-corrida";
 import { cuitUnico } from "../../integracion/unicos";
 import { REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE, valorDe } from "../../integracion/ventas-apoyo";
 import type { MundoDelRecorrido } from "./mundo";
+import { fijarElCorteDelRecorrido } from "./corte-de-jornada";
 
 /**
  * Siembra, en el mundo del recorrido, lo que «Cobrar un ticket a cuenta» necesita, por el camino real (casos de uso de caja y de ventas, con la base y los roles reales): un cliente con cuenta
@@ -119,6 +120,7 @@ export async function sembrarTicketsACuenta(
         "insert into medio_de_pago (empresa_id, tipo) values ($1, 'EFECTIVO') on conflict do nothing",
         [empresa],
       );
+      await fijarElCorteDelRecorrido(dueno, empresa);
       valorDe(
         await caja.abrirSesion(contexto, {
           claveDeIdempotencia: `clave-${randomUUID()}`,

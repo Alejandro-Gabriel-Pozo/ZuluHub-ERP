@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-134",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "La lista de movimientos de Caja muestra el rubro de cada salida y los totales «Total por medio» y «Total por rubro» de la sesión abierta.",
+  "que_cambia": "Solo lectura y rótulos. Con solo efectivo no se repite el total por medio; sin permiso de ver rubros no se muestran.",
+  "donde": "Orquestador 23/12/2026 (delegación, fila 173): rótulos de Caja; src/capacidades/vocabulario/textos-de-movimientos-de-caja.ts"
+}

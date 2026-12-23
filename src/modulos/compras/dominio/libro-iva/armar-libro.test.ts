@@ -268,9 +268,10 @@ describe("filas de un comprobante", () => {
       "2026-10",
     );
     expect(fila?.porAlicuota.map((p) => p.alicuota)).toEqual(["21", "10.5", "0"]);
+    // Lo sin clasificar va en la columna «Otro tributo» (SUPUESTO, DEC-COM-221).
     expect(fila?.tributos).toEqual([
       { tipo: "PERCEPCION_IVA", importe: "2.00" },
-      { tipo: "PERCEPCION_SIN_CLASIFICAR", importe: "2.00" },
+      { tipo: "OTRO_TRIBUTO", importe: "2.00" },
     ]);
   });
   it("un importe de la base que no es un decimal de pesos falla en voz alta", () => {
@@ -404,7 +405,7 @@ describe("el libro completo", () => {
   });
   it("sin filas no hay alícuotas y los totales son cero", () => {
     expect(alicuotasQueAparecen([])).toEqual([]);
-    expect(totalesDelLibro([], [])).toMatchObject({ total: "0.00", iva: "0.00" });
+    expect(totalesDelLibro([], [], [])).toMatchObject({ total: "0.00", iva: "0.00" });
   });
   it("un rango de dos meses trae cada mes lo suyo", () => {
     const anulada = con({ estado: "ANULADO", anuladoEn: new Date("2026-11-10T15:00:00Z") });

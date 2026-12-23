@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-221",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El Libro IVA Compras muestra una columna por tipo de percepción o tributo antes de «Total». SUPUESTO: lo cargado sin clasificar va en la columna «Otro tributo».",
+  "que_cambia": "Las columnas cierran con el total. Si se corrige, lo sin clasificar pasa a una columna con su propio rótulo.",
+  "donde": "Dueño 22/12: «A, como control interno hasta que lo revise el contador» y lo pedido el 04/12 (percepciones separadas por tipo); supuesto del orquestador; src/modulos/compras/dominio/libro-iva/armar-libro.ts"
+}

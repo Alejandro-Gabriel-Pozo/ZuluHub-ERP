@@ -7,10 +7,11 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  * (`compras.exportar` y `costos.ver`: gerente y administrador) y mira todas las sucursales. La comprueba `test/web/ficha-de-libro-iva-de-compras.test.ts` contra el catálogo de textos, el de permisos y la tabla del menú.
  * No crea acciones ni permisos. Previene: un texto o un botón que nadie aprobó, y una ruta o una fila de menú que se mueve sin que la ficha lo note.
  *
- * Qué NO tiene todavía (esperan su aprobación o su decisión; hoy el libro muestra el total del comprobante sin abrirlas):
- *  1. Las columnas de percepciones por tipo, «Sin clasificar» y «Otros tributos» (el dueño elige cómo clasificarlas al cargar).
- *  2. La columna de naturaleza (compra o gasto) y la de la fecha de la anulación: no hay texto aprobado para sus rótulos.
- *  3. Todo error sale con el genérico aprobado: sin textos por motivo.
+ * Cada tipo de percepción o tributo que aparece en el período tiene su columna antes de «Total» (dueño 22/12, DEC-COM-221); lo cargado sin clasificar va en «Otro tributo» (SUPUESTO, no hay rótulo aprobado).
+ *
+ * Qué NO tiene todavía (esperan su aprobación o su decisión):
+ *  1. La columna de naturaleza (compra o gasto) y la de la fecha de la anulación: no hay texto aprobado para sus rótulos.
+ *  2. Todo error sale con el genérico aprobado: sin textos por motivo.
  */
 
 type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;
@@ -45,6 +46,12 @@ const YA_EXISTENTE: FuenteDeTexto = {
   decidio: "el dueño: texto ya aprobado y en uso en otras pantallas (se reutiliza, no se duplica)",
   donde:
     "Pedernal-docs, catálogo de textos aprobados (las claves de cada fila, en src/capacidades/vocabulario/); PR-LIVA-1 §6 los lista como reutilizados",
+};
+const DE_LAS_COLUMNAS: FuenteDeTexto = {
+  decidio:
+    "el dueño: los rótulos de las percepciones (05/12/2026, DEC-COM-090) y que el libro las separe por tipo (22/12/2026, DEC-COM-221)",
+  donde:
+    "arquitectura/decisiones/registro/DEC-COM-090.json y DEC-COM-221.json (esta todavía no está en Pedernal-docs)",
 };
 const USO = "apps/web/ui/plantillas/compras/libro-iva/";
 const TEXTOS_DEL_ARCHIVO = "src/composicion/libro-iva-textos.ts";
@@ -90,6 +97,30 @@ export const FICHA_DE_LIBRO_IVA_DE_COMPRAS = {
     "compras.libro_iva.credito_fiscal_computable": {
       usos: [`${TEXTOS_DEL_ARCHIVO}`, "encabezado de la columna del crédito fiscal computable"],
       fuente: DEL_DUENO_Y_DEL_ORQUESTADOR,
+    },
+    "compras.factura.percepcion_iva": {
+      usos: [TEXTOS_DEL_ARCHIVO, "encabezado de la columna de ese tributo"],
+      fuente: DE_LAS_COLUMNAS,
+    },
+    "compras.factura.percepcion_otros_nacionales": {
+      usos: [TEXTOS_DEL_ARCHIVO, "encabezado de la columna de ese tributo"],
+      fuente: DE_LAS_COLUMNAS,
+    },
+    "compras.factura.percepcion_ingresos_brutos": {
+      usos: [TEXTOS_DEL_ARCHIVO, "encabezado de la columna de ese tributo"],
+      fuente: DE_LAS_COLUMNAS,
+    },
+    "compras.factura.percepcion_municipal": {
+      usos: [TEXTOS_DEL_ARCHIVO, "encabezado de la columna de ese tributo"],
+      fuente: DE_LAS_COLUMNAS,
+    },
+    "compras.factura.impuesto_interno": {
+      usos: [TEXTOS_DEL_ARCHIVO, "encabezado de la columna de ese tributo"],
+      fuente: DE_LAS_COLUMNAS,
+    },
+    "compras.factura.otro_tributo": {
+      usos: [TEXTOS_DEL_ARCHIVO, "encabezado de la columna de ese tributo"],
+      fuente: DE_LAS_COLUMNAS,
     },
     "fiscal.pantalla.listado_rotulo_desde": {
       usos: [`${USO}`, "rótulo del campo «Desde» del período"],

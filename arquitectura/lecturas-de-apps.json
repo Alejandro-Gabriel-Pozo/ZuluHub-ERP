@@ -83,6 +83,10 @@
     "apps/web/app/s/app/(operacion)/facturacion/comprobantes/por-cliente/page.tsx",
     "apps/web/ui/plantillas/facturacion/modelo-de-comprobantes-de-un-cliente.ts"
   ],
+  "test/web/ficha-de-comprobantes.test.ts": [
+    "apps/web/app/**",
+    "apps/web/ui/plantillas/facturacion/**"
+  ],
   "test/web/ficha-de-configuracion-de-caja.test.ts": [
     "apps/web/app/**",
     "apps/web/ui/plantillas/caja/*"
@@ -90,6 +94,10 @@
   "test/web/ficha-de-configuracion-fiscal.test.ts": [
     "apps/web/app/**",
     "apps/web/ui/plantillas/configuracion-fiscal/*"
+  ],
+  "test/web/ficha-de-consola-escrita.test.ts": [
+    "apps/plataforma/app/**",
+    "apps/plataforma/pantallas/*"
   ],
   "test/web/ficha-de-editor-del-plano.test.ts": [
     "apps/web/app/s/app/(operacion)/salon/plano/page.tsx",
@@ -118,6 +126,11 @@
     "apps/web/ui/plantillas/presupuestos/*",
     "apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx"
   ],
+  "test/web/ficha-de-productos-y-produccion.test.ts": [
+    "apps/web/app/**",
+    "apps/web/ui/plantillas/catalogo/*",
+    "apps/web/ui/plantillas/produccion/*"
+  ],
   "test/web/ficha-de-reservas.test.ts": [
     "apps/web/app/s/app/(operacion)/reservas/**",
     "apps/web/ui/plantillas/reservas/*"
@@ -127,6 +140,11 @@
     "apps/web/app/s/app/acciones-de-rubros-de-gasto.ts",
     "apps/web/servidor/rubros-de-gasto.ts",
     "apps/web/ui/plantillas/compras/rubros/*"
+  ],
+  "test/web/ficha-de-secciones-y-recetas.test.ts": [
+    "apps/web/app/**",
+    "apps/web/ui/plantillas/catalogo/*",
+    "apps/web/ui/plantillas/recetas/*"
   ],
   "test/web/ficha-de-ventas-cargadas.test.ts": [
     "apps/web/app/s/app/(operacion)/ventas-cargadas/**",

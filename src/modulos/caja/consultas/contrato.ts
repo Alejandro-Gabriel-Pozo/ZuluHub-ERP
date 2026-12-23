@@ -30,7 +30,7 @@ export type TxDeConsultasDeCaja = TxDeLecturaDeLaJornada &
     /** Lo devuelto y lo devolvible de una cobranza (la devolución con medio): solo lectura. */
     movimientosDeDinero: Pick<
       RepositorioDeMovimientosDeDinero,
-      "devolvibleDeOrigen" | "devueltoDeOrigen" | "deDevolucionesDeOrigen"
+      "devolvibleDeOrigen" | "devueltoDeOrigen" | "deDevolucionesDeOrigen" | "rubrosDeLaSesion"
     >;
     arqueos: Pick<RepositorioDeArqueos, "deLaSesion" | "ultimoEfectivoContadoDeLaCaja">;
     mediosDePago: Pick<RepositorioDeMediosDePago, "listar">;
@@ -38,7 +38,7 @@ export type TxDeConsultasDeCaja = TxDeLecturaDeLaJornada &
     /** El cierre del día de caja (e3b §4.5): lo que cruza las sesiones de la jornada y lo que caja congeló al cerrarla. */
     laJornada: Pick<
       RepositorioDeLaJornada,
-      "movimientosManuales" | "ajustesPosteriores" | "cobradoPorMedioVigente"
+      "movimientosManuales" | "totalDeEgresos" | "ajustesPosteriores" | "cobradoPorMedioVigente"
     >;
     cobrosDeLaJornada: RepositorioDeCobrosDeLaJornada;
     /** Las diferencias de jornada cerrada que corrigen la jornada que se mira (solo lectura). */

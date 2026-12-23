@@ -28,6 +28,7 @@ export type LineaEsperadaParaLaPantalla = Readonly<{
 }>;
 
 export type MovimientoParaLaPantalla = Readonly<{
+  rubro: string | null;
   id: string;
   clase: string;
   /** Cómo se llama en la lista (por su clase y, en un egreso, por su origen): la pantalla muestra solo esto, nunca la clase interna. */
@@ -59,6 +60,8 @@ export type SesionAbiertaParaLaPantalla = Readonly<{
   /** El esperado por medio y cuenta: la suma exacta de lo registrado en la sesión (fondo y anulaciones incluidos). */
   lineas: readonly LineaEsperadaParaLaPantalla[];
   movimientos: readonly MovimientoParaLaPantalla[];
+  /** Lo que salió por rubro en la sesión; vacío sin salidas con rubro o sin permiso de ver rubros. */
+  totalesPorRubro: readonly Readonly<{ rubro: string; total: ImporteJson }>[];
   /** `true`: hay más movimientos que los que entran en una página. */
   hayMasMovimientos: boolean;
 }>;
@@ -193,6 +196,15 @@ export function cargarLaCaja(
       if (!resumen.ok) return resumen;
       const movimientos = await consultas.movimientosDeSesion(contexto, { sesionId: c.sesionId });
       if (!movimientos.ok) return movimientos;
+      // Los rubros son de Compras y piden su propio permiso: solo se leen si la sesión tiene alguna salida con rubro.
+      let nombres: ReadonlyMap<string, string> | null = null;
+      if (
+        movimientos.valor.totalesPorRubro.length > 0 ||
+        movimientos.valor.movimientos.some((m) => m.rubroId !== null)
+      ) {
+        const rubros = await d.consultasDeRubros().listarNombresDeRubros(contexto);
+        if (rubros.ok) nombres = new Map(rubros.valor.map((r) => [r.id, r.nombre]));
+      }
       const ficha = await consultas.fichaDeSesion(contexto, { sesionId: c.sesionId });
       if (!ficha.ok) return ficha;
       cajas.push({
@@ -203,7 +215,17 @@ export function cargarLaCaja(
           fechaDeNegocio: resumen.valor.sesion.fechaDeNegocio,
           horaDeCorte: ficha.valor.horaDeCorte,
           lineas: resumen.valor.lineas.map(jsonDe),
+          totalesPorRubro:
+            nombres === null
+              ? []
+              : movimientos.valor.totalesPorRubro
+                  .flatMap((t) => {
+                    const rubro = nombres.get(t.rubroId);
+                    return rubro === undefined ? [] : [{ rubro, total: t.total }];
+                  })
+                  .sort((a, b) => a.rubro.localeCompare(b.rubro, "es-AR")),
           movimientos: movimientos.valor.movimientos.map((m) => ({
+            rubro: m.rubroId === null ? null : (nombres?.get(m.rubroId) ?? null),
             id: m.id,
             clase: m.clase,
             nombre: m.nombre,

@@ -20,6 +20,9 @@ import {
   resumenDeLaUltimaSesion,
   textoDelEfectivo,
   type CajaDeLaPantalla,
+  importeDeLaCajaParaMostrar,
+  totalesPorMedio,
+  type TotalParaMostrar,
 } from "./modelo-de-la-caja";
 import type { ConteoDeLaCaja } from "./modelo-de-conteo-de-caja";
 import { armarElPedidoDeSesion } from "./pedidos-de-caja";
@@ -46,6 +49,29 @@ export type PropsDeBloqueDeCaja = Readonly<{
 }>;
 
 type Vista = "inicio" | "abrir";
+
+/** Un bloque de totales de la sesión (por medio o por rubro); sin nada que totalizar no se dibuja. */
+function TotalesDeLaSesion({
+  titulo,
+  totales,
+}: Readonly<{ titulo: string; totales: readonly TotalParaMostrar[] }>) {
+  if (totales.length === 0) return null;
+  return (
+    <div>
+      <h3 className={estilos["suave"]}>{titulo}</h3>
+      <ul className={estilos["lista"]} aria-label={titulo}>
+        {totales.map((t) => (
+          <li key={t.clave} className={estilos["linea"]}>
+            <div className={estilos["renglon"]}>
+              <span className={estilos["nombre"]}>{t.rotulo}</span>
+              <span className={estilos["importe"]}>{t.importe}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /**
  * Una caja de la sucursal en la pantalla «Caja» del mostrador (maqueta `caja.html`): caja cerrada con el resumen de la última sesión y «Abrir caja»; caja abierta con su jornada, el efectivo
@@ -173,6 +199,18 @@ export function BloqueDeCaja({
                 {cabeceraDeJornada(sesion.fechaDeNegocio, sesion.horaDeCorte)}
               </p>
               <p className={estilos["destacado"]}>{textoDelEfectivo(sesion.lineas)}</p>
+              <TotalesDeLaSesion
+                titulo={texto({}, "caja.movimientos.total_por_medio")}
+                totales={totalesPorMedio(sesion.lineas)}
+              />
+              <TotalesDeLaSesion
+                titulo={texto({}, "caja.movimientos.total_por_rubro")}
+                totales={(sesion.totalesPorRubro ?? []).map((t) => ({
+                  clave: t.rubro,
+                  rotulo: t.rubro,
+                  importe: importeDeLaCajaParaMostrar(t.total),
+                }))}
+              />
               <ul className={estilos["lista"]}>
                 {sesion.movimientos.map(lineaDeMovimiento).map((l) => (
                   <li key={l.id} className={estilos["linea"]}>
@@ -186,6 +224,7 @@ export function BloqueDeCaja({
                               <strong>{texto({}, "caja.estado.anulado")}</strong>
                             </>
                           ) : null}
+                          {l.rubro === null ? null : ` · ${l.rubro}`}
                           {l.motivo === null || l.motivo === "" ? null : ` · ${l.motivo}`}
                         </span>
                         <span className={estilos["suave"]}>{l.detalle}</span>

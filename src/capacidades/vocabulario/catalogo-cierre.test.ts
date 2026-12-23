@@ -32,6 +32,7 @@ describe("catalogo-cierre: los textos aprobados, exactamente", () => {
       "cierre.control.cobros_corregidos": "Cobros corregidos",
       "cierre.control.ajustes_a_jornadas_cerradas": "Ajustes de días cerrados",
       "cierre.control.diferencias_de_jornadas_cerradas": "Diferencias de jornadas cerradas",
+      "cierre.salidas.total": "Total de salidas",
       "cierre.diferencia_de_jornada.titulo": "Diferencia de jornada cerrada",
       "cierre.diferencia_de_jornada.posterior": "Corrección posterior",
       "cierre.registrado_por": "Registrado por {persona} · {cuando}",

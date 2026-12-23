@@ -55,6 +55,9 @@ describe.skipIf(base === null)("pantalla «Caja» del mostrador", () => {
     d = {
       casosDeUso: () => caja.casos,
       consultas: () => caja.consultas,
+      consultasDeRubros: () => ({
+        listarNombresDeRubros: () => Promise.resolve({ ok: true as const, valor: [] }),
+      }),
       respuesta: { registrar: () => undefined },
     };
     dueno = new pg.Client({ connectionString: propia.base.dueno });

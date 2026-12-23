@@ -181,6 +181,29 @@ describe.skipIf(base === null)(
       expect(vigilante.tomar()).toEqual([]);
     });
 
+    it("en «Caja», desde el menú: la salida muestra su rubro y suma en «Total por rubro»; con solo efectivo no hay total por medio", async () => {
+      // Otra pestaña: la de la salida queda como está para anularla después.
+      const caja = await contexto.newPage();
+      const vigilanteDeCaja = await vigilar(caja, HOST_DEL_RECORRIDO);
+      await caja.goto(`${mundo.url}/`);
+      await caja.waitForLoadState("networkidle");
+      await abrirElMenuLateral(caja);
+      const entrada = caja
+        .getByRole("navigation", { name: "Navegación principal" })
+        .locator('a[href="/caja"]');
+      await entrada.waitFor({ state: "attached" });
+      await entrada.dispatchEvent("click");
+      await caja.waitForURL(/\/caja$/);
+      await caja.getByText(/Limpieza · Compra de hielo/).waitFor();
+      const totales = caja.getByRole("list", { name: "Total por rubro" });
+      expect(await totales.textContent()).toContain("Limpieza");
+      expect(await totales.textContent()).toContain("250,50");
+      expect(await caja.getByRole("list", { name: "Total por medio" }).count()).toBe(0);
+      expect(await violacionesGravesDeAxe(caja)).toEqual([]);
+      expect(vigilanteDeCaja.tomar()).toEqual([]);
+      await caja.close();
+    });
+
     it("la anula con motivo: registro espejo, el esperado vuelve al fondo, nada se borra, y queda «Anulado»", async () => {
       await pagina.getByRole("button", { name: "Anular", exact: true }).click();
       const confirmar = pagina.getByRole("button", { name: "Anular", exact: true });

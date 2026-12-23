@@ -49,6 +49,8 @@ export type DependenciasDeSesionDeCajaWeb = Readonly<{
     | "fichaDeSesion"
     | "prepararCierre"
   >;
+  /** Los nombres de los rubros de gasto (Compras) para la lista de movimientos. Sin permiso o con un error, la lista sale sin rubros. */
+  consultasDeRubros: () => Pick<ReturnType<Web["consultasDeCompras"]>, "listarNombresDeRubros">;
   respuesta: DependenciasDeRespuesta;
 }>;
 

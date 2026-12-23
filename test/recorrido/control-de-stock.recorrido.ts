@@ -5,6 +5,7 @@ import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
 import { depositoDeBase, existenciaDe } from "../integracion/stock-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { fijarElCorteDelRecorrido } from "./apoyo/corte-de-jornada";
 
 /**
  * (DEC-STK-011) Además, vender sin existencias: con el control en AVISAR (nace así), la venta rápida avisa «Va a quedar en negativo. ¿Confirmás?» antes de cobrar y no escribe nada; «Cancelar»
@@ -169,13 +170,14 @@ describe.skipIf(base === null || !stockAbierto)(
         "insert into medio_de_pago (empresa_id, tipo) values ($1, 'EFECTIVO') on conflict do nothing",
         [empresa],
       );
+      const corte = await fijarElCorteDelRecorrido(c, empresa);
       try {
         await c.query("begin");
         await c.query("set local session_replication_role = replica");
         await c.query(
           `insert into sesion_caja (empresa_id, caja_id, fecha_negocio, hora_de_corte, zona_horaria, abierta_en, abierta_por, clave_idempotencia, huella)
-           values ($1, $2, (now() at time zone 'America/Argentina/Buenos_Aires')::date, '00:00', 'America/Argentina/Buenos_Aires', now(), $3, $4, $5)`,
-          [empresa, caja, persona, `recorrido-${"b".repeat(20)}`, "0".repeat(64)],
+           values ($1, $2, ((now() at time zone 'America/Argentina/Buenos_Aires') - $6::time::interval)::date, $6::time, 'America/Argentina/Buenos_Aires', now(), $3, $4, $5)`,
+          [empresa, caja, persona, `recorrido-${"b".repeat(20)}`, "0".repeat(64), corte],
         );
         await c.query("commit");
       } catch (error) {

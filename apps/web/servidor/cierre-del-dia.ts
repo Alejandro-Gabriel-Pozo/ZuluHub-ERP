@@ -31,6 +31,7 @@ const dependencias: DependenciasDeCierreWeb = {
   consultasDeCaja: web.consultasDeCaja,
   consultasDeVentas: web.consultasDeVentas,
   consultasDeSalon: web.consultasDeSalon,
+  consultasDeRubros: web.consultasDeCompras,
   consultasDeIdentidad: web.consultasDeIdentidad,
   respuesta: dependenciasDeSesion.respuesta,
 };
