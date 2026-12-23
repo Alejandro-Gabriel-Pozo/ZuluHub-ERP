@@ -11,7 +11,7 @@ const DE_LA_MAQUETA = {
   decidio:
     "el dueño, 09/11/2026 (maqueta «Medios de pago, cuentas y cajas» y sus textos aprobados)",
   donde:
-    "Pedernal-docs 10-ux-ui/prototipos-gastronomia/medios.html, tabla «Textos nuevos» y arreglos `TIPOS` y `CTIPOS`",
+    "Pedernal-docs 10-ux-ui, maqueta medios.html, tabla «Textos nuevos» y arreglos `TIPOS` y `CTIPOS`",
 } as const;
 const DATOS_DEL_COBRO = {
   decidio:
