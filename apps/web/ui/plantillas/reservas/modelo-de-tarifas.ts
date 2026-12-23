@@ -36,8 +36,24 @@ export type TextosDeTarifas = Readonly<{
   cancelar: string;
   cerrar: string;
   redondeos: readonly Opcion[];
+  /** Las formas de cobro de un concepto base (sin «Por menor»: el alta de la tarifa). */
   cobros: readonly Opcion[];
+  /** Todas las formas de cobro de un concepto. */
+  cobrosDeConcepto: readonly Opcion[];
+  concepto: string;
+  rol: string;
+  roles: readonly Opcion[];
+  incluido: string;
+  quitar: string;
+  avisoDeQuitar: string;
 }>;
+
+const COBROS = [
+  { valor: "POR_ARMADO", clave: "reservas.tarifas.cobro.por_armado" },
+  { valor: "POR_CANTIDAD_DE_ADULTOS", clave: "reservas.tarifas.cobro.por_adultos" },
+  { valor: "POR_PERSONA_ADULTA", clave: "reservas.tarifas.cobro.por_persona" },
+  { valor: "POR_MENOR", clave: "reservas.tarifas.cobro.por_menor" },
+] as const;
 
 /** «$ 100»: el paso de redondeo como importe. Uno que no se puede mostrar lanza: nunca se ve crudo. */
 export function pasoParaMostrar(paso: string): string {
@@ -56,14 +72,20 @@ function textosDeTarifas(d: DiccionarioResuelto = {}): TextosDeTarifas {
     cancelar: texto(d, "catalogo.accion.cancelar"),
     cerrar: texto(d, "salon.texto.escritorio_cerrar"),
     redondeos: PASOS_DE_REDONDEO.map((p) => ({ valor: p, etiqueta: pasoParaMostrar(p) })),
-    cobros: [
-      { valor: "POR_ARMADO", etiqueta: texto(d, "reservas.tarifas.cobro.por_armado") },
-      {
-        valor: "POR_CANTIDAD_DE_ADULTOS",
-        etiqueta: texto(d, "reservas.tarifas.cobro.por_adultos"),
-      },
-      { valor: "POR_PERSONA_ADULTA", etiqueta: texto(d, "reservas.tarifas.cobro.por_persona") },
+    cobros: COBROS.filter((c) => c.valor !== "POR_MENOR").map(({ valor, clave }) => ({
+      valor,
+      etiqueta: texto(d, clave),
+    })),
+    cobrosDeConcepto: COBROS.map(({ valor, clave }) => ({ valor, etiqueta: texto(d, clave) })),
+    concepto: texto(d, "reservas.tarifas.concepto"),
+    rol: texto(d, "reservas.tarifas.rol"),
+    roles: [
+      { valor: "BASE", etiqueta: texto(d, "reservas.tarifas.rol.base") },
+      { valor: "ADICIONAL", etiqueta: texto(d, "reservas.tarifas.rol.adicional") },
     ],
+    incluido: texto(d, "reservas.tarifas.incluido"),
+    quitar: texto(d, "catalogo.accion.quitar"),
+    avisoDeQuitar: texto(d, "reservas.tarifas.quitar_concepto"),
   };
 }
 
@@ -117,6 +139,23 @@ export function armarLasTarifas(
   };
 }
 
+type ConceptoDeLaFicha = Readonly<{
+  id: string;
+  producto: string;
+  rol: string;
+  cobro: string;
+  incluido: boolean;
+}>;
+
+type FilaDeConcepto = Readonly<{
+  id: string;
+  producto: string;
+  /** El rol, la forma de cobro y, si corresponde, «Incluido». */
+  detalle: readonly string[];
+  /** Ofrece «Quitar» solo con la oferta de editar. */
+  quitar: boolean;
+}>;
+
 export type TarifaArmada = Readonly<{
   id: string;
   nombre: string;
@@ -128,15 +167,26 @@ export type TarifaArmada = Readonly<{
   editar: Readonly<{ texto: string; titulo: string }> | null;
   /** «Pausar» o «Reactivar»; `null` sin la oferta de esa acción. */
   estado: Readonly<{ texto: string; reactivar: boolean }> | null;
+  tituloDeConceptos: string;
+  conceptos: readonly FilaDeConcepto[];
+  /** «Agregar concepto»; `null` sin la oferta de editar o sin productos para elegir. */
+  agregarConcepto: Readonly<{ texto: string; productos: readonly Opcion[] }> | null;
   textos: TextosDeTarifas;
 }>;
 
 export function armarLaTarifa(
-  t: TarifaDeLaLista,
+  t: TarifaDeLaLista & Readonly<{ conceptos: readonly ConceptoDeLaFicha[] }>,
   ofertas: OfertasDeTarifas,
   volver: string,
+  productos: readonly Readonly<{ id: string; nombre: string }>[] = [],
   d: DiccionarioResuelto = {},
 ): TarifaArmada {
+  const textos = textosDeTarifas(d);
+  const etiqueta = (opciones: readonly Opcion[], valor: string): string => {
+    const hallada = opciones.find((o) => o.valor === valor);
+    if (hallada === undefined) throw new RangeError("tarifas: valor de concepto desconocido");
+    return hallada.etiqueta;
+  };
   return {
     id: t.id,
     nombre: t.nombre,
@@ -159,6 +209,24 @@ export function armarLaTarifa(
       : ofertas.pausarTarifa === true
         ? { texto: texto(d, "reservas.tarifas.pausar"), reactivar: false }
         : null,
-    textos: textosDeTarifas(d),
+    tituloDeConceptos: texto(d, "reservas.tarifas.conceptos"),
+    conceptos: t.conceptos.map((c) => ({
+      id: c.id,
+      producto: c.producto,
+      detalle: [
+        etiqueta(textos.roles, c.rol),
+        etiqueta(textos.cobrosDeConcepto, c.cobro),
+        ...(c.incluido ? [textos.incluido] : []),
+      ],
+      quitar: ofertas.editarTarifa === true,
+    })),
+    agregarConcepto:
+      ofertas.editarTarifa === true && productos.length > 0
+        ? {
+            texto: texto(d, "reservas.tarifas.agregar_concepto"),
+            productos: productos.map((p) => ({ valor: p.id, etiqueta: p.nombre })),
+          }
+        : null,
+    textos,
   };
 }

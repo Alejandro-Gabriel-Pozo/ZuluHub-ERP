@@ -3,8 +3,10 @@
 import type { ResultadoDeAccion } from "../../../servidor/acciones";
 import {
   cambiarElEstadoDeTarifa,
+  darDeAltaElConcepto,
   darDeAltaLaTarifa,
   guardarLaTarifa,
+  sacarElConcepto,
 } from "../../../servidor/tarifas-de-reservas";
 
 // Las acciones de servidor de «Tarifas», expuestas a Next. Finas (ADR-015, punto 2): lo que hacen vive en `servidor/tarifas-de-reservas.ts`. Las claves de creación, la tarifa y la versión que
@@ -46,4 +48,25 @@ export async function reactivarTarifaAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return cambiarElEstadoDeTarifa(tarifaId, versionEsperada, true);
+}
+
+export async function agregarConceptoAccion(
+  claveDeCreacion: string,
+  tarifaId: string,
+  versionEsperada: number,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return darDeAltaElConcepto(claveDeCreacion, tarifaId, versionEsperada, datos);
+}
+
+export async function quitarConceptoAccion(
+  tarifaId: string,
+  versionEsperada: number,
+  conceptoId: string,
+  previo: ResultadoDeAccion,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return sacarElConcepto(tarifaId, versionEsperada, conceptoId);
 }

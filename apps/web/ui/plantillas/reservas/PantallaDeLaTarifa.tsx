@@ -1,19 +1,30 @@
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import type { TarifaArmada } from "./modelo-de-tarifas";
 import estilos from "./Reservas.module.css";
-import { VentanaDeEdicion, VentanaDeEstado } from "./VentanasDeTarifas.cliente";
+import {
+  VentanaDeConcepto,
+  VentanaDeEdicion,
+  VentanaDeEstado,
+  VentanaDeQuitarConcepto,
+} from "./VentanasDeTarifas.cliente";
 
-/** La ficha de una tarifa (maqueta aprobada, DEC-RES-077): su nombre, el redondeo, «Editar» y «Pausar» o «Reactivar». Los conceptos, temporadas y reglas llegan en los tramos siguientes. */
+/** La ficha de una tarifa (maqueta aprobada, DEC-RES-077): su nombre, el redondeo, «Editar», «Pausar» o «Reactivar» y sus conceptos. Las temporadas y las reglas llegan en los tramos siguientes. */
 export function PantallaDeLaTarifa({
   tarifa,
   acciones,
+  nuevaClave,
 }: Readonly<{
   tarifa: TarifaArmada;
   acciones: Readonly<{
     editar: AccionDeFormulario;
     cambiarEstado: (reactivar: boolean) => AccionDeFormulario;
+    agregarConcepto: (claveDeCreacion: string) => AccionDeFormulario;
+    quitarConcepto: (conceptoId: string) => AccionDeFormulario;
   }>;
+  /** Una clave de creación nueva por cada vista: un doble clic o un reintento son un solo concepto. */
+  nuevaClave: () => string;
 }>) {
+  const clave = nuevaClave();
   return (
     <div className={estilos["raiz"]}>
       <a href={tarifa.volver.href}>{tarifa.volver.texto}</a>
@@ -44,6 +55,44 @@ export function PantallaDeLaTarifa({
           />
         )}
       </div>
+      <h3>{tarifa.tituloDeConceptos}</h3>
+      {tarifa.agregarConcepto === null ? null : (
+        <div>
+          <VentanaDeConcepto
+            key={`concepto-${clave}`}
+            abrir={tarifa.agregarConcepto.texto}
+            accion={acciones.agregarConcepto(clave)}
+            textos={tarifa.textos}
+            productos={tarifa.agregarConcepto.productos}
+          />
+        </div>
+      )}
+      <ul className={estilos["lista"]}>
+        {tarifa.conceptos.map((c) => (
+          <li key={c.id} className={estilos["fila"]}>
+            <div className={estilos["cabecera"]}>
+              <span>{c.producto}</span>
+            </div>
+            <div className={estilos["acciones"]}>
+              {c.detalle.map((d) => (
+                <span key={d} className={estilos["detalle"]}>
+                  {d}
+                </span>
+              ))}
+            </div>
+            {c.quitar ? (
+              <div>
+                <VentanaDeQuitarConcepto
+                  key={`quitar-${String(tarifa.version)}`}
+                  producto={c.producto}
+                  accion={acciones.quitarConcepto(c.id)}
+                  textos={tarifa.textos}
+                />
+              </div>
+            ) : null}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { ConsultasDeCatalogo } from "../modulos/catalogo/publico";
 import type { CasosDeUsoDeTarifas, ConsultasDeTarifas } from "../modulos/tarifas/publico";
+import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import {
   aRespuesta,
   aRespuestaDeExcepcion,
@@ -9,8 +10,10 @@ import {
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
 import {
+  leerElPedidoDeAgregarConcepto,
   leerElPedidoDeCrearTarifa,
   leerElPedidoDeEditarTarifa,
+  leerElPedidoDeQuitarConcepto,
   leerElPedidoDeUnaTarifa,
 } from "./entradas-de-tarifas";
 import {
@@ -28,10 +31,15 @@ import {
 export type DependenciasDeTarifasWeb = Readonly<{
   casosDeUso: () => Pick<
     CasosDeUsoDeTarifas,
-    "crearTarifa" | "editarTarifa" | "pausarTarifa" | "reactivarTarifa"
+    | "crearTarifa"
+    | "editarTarifa"
+    | "pausarTarifa"
+    | "reactivarTarifa"
+    | "agregarConcepto"
+    | "quitarConcepto"
   >;
   consultas: () => Pick<ConsultasDeTarifas, "listarTarifas" | "verTarifa">;
-  catalogo: () => Pick<ConsultasDeCatalogo, "productosVendibles">;
+  catalogo: () => Pick<ConsultasDeCatalogo, "productosVendibles" | "verProducto">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -42,6 +50,17 @@ export type TarifaParaLaPantalla = Readonly<{
   pausada: boolean;
   version: number;
 }>;
+
+export type ConceptoParaLaPantalla = Readonly<{
+  id: string;
+  producto: string;
+  rol: string;
+  cobro: string;
+  incluido: boolean;
+}>;
+
+export type FichaDeTarifaParaLaPantalla = TarifaParaLaPantalla &
+  Readonly<{ conceptos: readonly ConceptoParaLaPantalla[] }>;
 
 export type ListaDeTarifasParaLaPantalla = Readonly<{ tarifas: readonly TarifaParaLaPantalla[] }>;
 export type ProductoParaElegir = Readonly<{ id: string; nombre: string }>;
@@ -85,19 +104,58 @@ export async function verLasTarifas(
   }
 }
 
-/** Una tarifa de la sucursal de trabajo. Es una LECTURA. */
+/**
+ * El nombre de cada producto de los conceptos: de la lista de vendibles y, para el que ya no lo es (desactivado), de su ficha. Si el catálogo no deja leer, no se muestra nada (cierra).
+ */
+async function conNombres(
+  d: DependenciasDeTarifasWeb,
+  contexto: ContextoOperativo,
+  conceptos: readonly Readonly<{
+    id: string;
+    productoId: string;
+    rol: string;
+    cobro: string;
+    incluido: boolean;
+  }>[],
+): Promise<Resultado<readonly ConceptoParaLaPantalla[], unknown>> {
+  const vendibles = await d.catalogo().productosVendibles(contexto);
+  if (!vendibles.ok) return vendibles;
+  const nombres = new Map(vendibles.valor.map((p) => [p.id, p.nombre]));
+  const salida: ConceptoParaLaPantalla[] = [];
+  for (const c of conceptos) {
+    let nombre = nombres.get(c.productoId);
+    if (nombre === undefined) {
+      const ficha = await d.catalogo().verProducto(contexto, { productoId: c.productoId });
+      if (!ficha.ok) return ficha;
+      if (ficha.valor === null) return err("CONCEPTO_SIN_PRODUCTO");
+      nombre = ficha.valor.producto.nombre;
+    }
+    salida.push({
+      id: c.id,
+      producto: nombre,
+      rol: c.rol,
+      cobro: c.cobro,
+      incluido: c.incluido,
+    });
+  }
+  return ok(salida);
+}
+
+/** Una tarifa de la sucursal de trabajo con sus conceptos. Es una LECTURA. */
 export async function verLaTarifa(
   d: DependenciasDeTarifasWeb,
   contexto: ContextoOperativo,
   sucursalId: string,
   tarifaId: string,
-): Promise<Respuesta<TarifaParaLaPantalla>> {
+): Promise<Respuesta<FichaDeTarifaParaLaPantalla>> {
   if (sucursalId === "") return respuestaGenericaDeReservas();
   try {
     const r = await d.consultas().verTarifa(contexto, { tarifaId });
     if (!r.ok) return rechazo(d, r.error);
     if (r.valor.tarifa.sucursalId !== sucursalId) return respuestaGenericaDeReservas();
-    return { ok: true, dato: aTarifa(r.valor.tarifa) };
+    const conceptos = await conNombres(d, contexto, r.valor.conceptos);
+    if (!conceptos.ok) return rechazo(d, conceptos.error);
+    return { ok: true, dato: { ...aTarifa(r.valor.tarifa), conceptos: conceptos.valor } };
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);
   }
@@ -193,6 +251,54 @@ export function cambiarElEstadoDeLaTarifa(
         : d.casosDeUso().pausarTarifa(contexto, p);
     },
     (s) => ({ tarifaId: s.tarifa.id, yaEstaba: s.yaEstaba }),
+    traducirErrorDeTarifas,
+  );
+}
+
+export function agregarElConcepto(
+  d: DependenciasDeTarifasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ conceptoId: string; yaExistia: boolean }>>> {
+  return accionDeReservas(
+    d.respuesta,
+    sucursalId,
+    crudo,
+    leerElPedidoDeAgregarConcepto,
+    async (p) =>
+      (await esDeLaSucursal(d, contexto, sucursalId, p.tarifaId))
+        ? d.casosDeUso().agregarConcepto(contexto, {
+            id: p.claveDeCreacion,
+            tarifaId: p.tarifaId,
+            versionEsperada: p.versionEsperada,
+            productoId: p.productoId,
+            rol: p.rol,
+            cobro: p.cobro,
+            incluido: p.incluido === "on",
+          })
+        : null,
+    (s) => ({ conceptoId: s.concepto.id, yaExistia: s.yaExistia }),
+    traducirErrorDeTarifas,
+  );
+}
+
+export function quitarElConcepto(
+  d: DependenciasDeTarifasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ conceptoId: string; yaEstaba: boolean }>>> {
+  return accionDeReservas(
+    d.respuesta,
+    sucursalId,
+    crudo,
+    leerElPedidoDeQuitarConcepto,
+    async (p) =>
+      (await esDeLaSucursal(d, contexto, sucursalId, p.tarifaId))
+        ? d.casosDeUso().quitarConcepto(contexto, p)
+        : null,
+    (s) => ({ conceptoId: s.concepto.id, yaEstaba: s.yaEstaba }),
     traducirErrorDeTarifas,
   );
 }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Campo } from "../../componentes/Campo";
+import { Casilla } from "../../componentes/Casilla";
 import { Selector } from "../../componentes/Selector";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import type { Opcion, TextosDeTarifas } from "./modelo-de-tarifas";
@@ -146,6 +147,97 @@ export function VentanaDeEstado({
       completo
     >
       <p>{nombre}</p>
+    </VentanaDeReservas>
+  );
+}
+
+/**
+ * «Agregar concepto»: el producto, el rol, cómo se cobra y, solo para un adicional, «Incluido». El que ya está en la tarifa lo rechaza el servidor con su texto.
+ */
+export function VentanaDeConcepto({
+  abrir,
+  accion,
+  textos,
+  productos,
+}: Readonly<{
+  abrir: string;
+  accion: AccionDeFormulario;
+  textos: TextosDeTarifas;
+  productos: readonly Opcion[];
+}>) {
+  const [productoId, setProductoId] = useState("");
+  const [rol, setRol] = useState("");
+  const [cobro, setCobro] = useState("");
+  const [incluido, setIncluido] = useState(false);
+  return (
+    <VentanaDeReservas
+      abrir={abrir}
+      titulo={abrir}
+      accion={accion}
+      confirmar={textos.guardar}
+      cancelar={textos.cancelar}
+      cerrar={textos.cerrar}
+      completo={productoId !== "" && rol !== "" && cobro !== ""}
+    >
+      <Selector
+        dato="concepto-de-la-tarifa"
+        etiqueta={textos.concepto}
+        nombre="productoId"
+        valor={productoId}
+        alCambiar={setProductoId}
+        opciones={productos}
+        textoDeElegir=""
+      />
+      <Selector
+        dato="rol-del-concepto"
+        etiqueta={textos.rol}
+        nombre="rol"
+        valor={rol}
+        alCambiar={setRol}
+        opciones={textos.roles}
+        textoDeElegir=""
+      />
+      <Selector
+        dato="como-se-cobra-el-concepto"
+        etiqueta={textos.seCobra}
+        nombre="cobro"
+        valor={cobro}
+        alCambiar={setCobro}
+        opciones={textos.cobrosDeConcepto}
+        textoDeElegir=""
+      />
+      {rol === "ADICIONAL" ? (
+        <Casilla
+          dato="concepto-incluido"
+          etiqueta={textos.incluido}
+          nombre="incluido"
+          marcada={incluido}
+          alCambiar={setIncluido}
+        />
+      ) : null}
+    </VentanaDeReservas>
+  );
+}
+
+/** «Quitar»: confirma con el nombre del concepto y lo que arrastra. */
+export function VentanaDeQuitarConcepto({
+  producto,
+  accion,
+  textos,
+}: Readonly<{ producto: string; accion: AccionDeFormulario; textos: TextosDeTarifas }>) {
+  return (
+    <VentanaDeReservas
+      abrir={textos.quitar}
+      titulo={textos.quitar}
+      accion={accion}
+      confirmar={textos.quitar}
+      varianteDeConfirmar="peligro"
+      cancelar={textos.cancelar}
+      cerrar={textos.cerrar}
+      completo
+    >
+      <p>{producto}</p>
+      <p>{textos.avisoDeQuitar}</p>
     </VentanaDeReservas>
   );
 }
