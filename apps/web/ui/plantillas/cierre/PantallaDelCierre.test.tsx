@@ -855,6 +855,9 @@ describe("«Registrar diferencia» en un día cerrado", () => {
     await userEvent.selectOptions(hoja.getByLabelText("Diferencia"), "FALTANTE");
     await userEvent.selectOptions(hoja.getByLabelText("Medio"), "ef");
     await userEvent.fill(hoja.getByLabelText("Importe"), "20");
+    // Solo espacios no es una justificación: el botón sigue apagado.
+    await userEvent.fill(hoja.getByLabelText("Motivo"), "   ");
+    await expect.element(enviar).toBeDisabled();
     await userEvent.fill(hoja.getByLabelText("Motivo"), "Faltó");
     expect(await violacionesDeAccesibilidad()).toEqual([]);
     tocar(enviar);

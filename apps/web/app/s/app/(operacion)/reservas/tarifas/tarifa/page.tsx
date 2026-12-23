@@ -11,12 +11,14 @@ import { PantallaDeLaTarifa } from "../../../../../../../ui/plantillas/reservas/
 import { RUTA_DE_TARIFAS } from "../../../../../../../ui/plantillas/reservas/rutas-de-reservas";
 import {
   agregarConceptoAccion,
+  agregarReglaAccion,
   agregarTemporadaAccion,
   darDeBajaTemporadaAccion,
   editarTarifaAccion,
   guardarPreciosAccion,
   pausarTarifaAccion,
   quitarConceptoAccion,
+  quitarReglaAccion,
   reactivarTarifaAccion,
 } from "../../../../acciones-de-tarifas";
 
@@ -53,6 +55,20 @@ export default async function PaginaDeLaTarifa({
             darDeBajaTemporadaAccion.bind(null, tarifa.id, tarifa.version, temporadaId),
           guardarPrecios: (clave, temporadaId) =>
             guardarPreciosAccion.bind(null, clave, tarifa.id, tarifa.version, temporadaId),
+          agregarRegla: (claveDeCreacion, temporadaId) =>
+            agregarReglaAccion.bind(null, {
+              claveDeCreacion,
+              tarifaId: tarifa.id,
+              versionEsperada: tarifa.version,
+              temporadaId,
+            }),
+          quitarRegla: (claveDeCreacion, temporadaId) =>
+            quitarReglaAccion.bind(null, {
+              claveDeCreacion,
+              tarifaId: tarifa.id,
+              versionEsperada: tarifa.version,
+              temporadaId,
+            }),
           quitarConcepto: (conceptoId) =>
             quitarConceptoAccion.bind(null, tarifa.id, tarifa.version, conceptoId),
           cambiarEstado: (reactivar) =>

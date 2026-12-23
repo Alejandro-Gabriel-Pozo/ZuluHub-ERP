@@ -4,6 +4,8 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 const VENTANAS_DE_TARIFAS = "apps/web/ui/plantillas/reservas/VentanasDeTarifas.cliente.tsx";
 const VENTANAS_DE_PRECIOS = "apps/web/ui/plantillas/reservas/VentanasDePrecios.cliente.tsx";
 const VENTANAS_DE_FERIADOS = "apps/web/ui/plantillas/reservas/VentanasDeFeriados.cliente.tsx";
+const VENTANAS_DE_REGLAS = "apps/web/ui/plantillas/reservas/VentanasDeReglas.cliente.tsx";
+const PRUEBA_DEL_CAMPO_NUMERO = "apps/web/ui/componentes/CampoNumero.test.tsx";
 const DOMINIO_DE_TARIFAS = "src/modulos/tarifas/dominio/tarifas.ts";
 const DE_TARIFAS = (para: string): Proposito => ({
   para,
@@ -104,6 +106,55 @@ export const DATOS_DE_TARIFAS = {
     ficha: "src/primitivas/texto/nombre-de-tarifa.ts",
     propositos: [DE_TARIFAS("El nombre del feriado, para reconocerlo en la lista.")],
     consumidores: [VENTANAS_DE_FERIADOS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "cuando-rige-la-regla": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("Si la regla rige un día de la semana o los feriados.")],
+    consumidores: [VENTANAS_DE_REGLAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "dia-de-la-regla": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("El día de la semana en que rige la regla.")],
+    consumidores: [VENTANAS_DE_REGLAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "concepto-de-la-regla": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("El concepto de la tarifa al que la regla le cambia el precio.")],
+    consumidores: [VENTANAS_DE_REGLAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "tipo-de-habitacion-de-la-regla": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("El tipo de habitación alcanzado; sin elegir, todos.")],
+    consumidores: [VENTANAS_DE_REGLAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "ocupacion-de-la-regla": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("El armado o la cantidad de adultos alcanzados; sin elegir, todos.")],
+    consumidores: [VENTANAS_DE_REGLAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "tipo-de-regla": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("Porcentaje, monto fijo o precio de reemplazo.")],
+    consumidores: [VENTANAS_DE_REGLAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "valor-de-la-regla": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("Cuánto cambia el precio: con signo en porcentaje y monto fijo.")],
+    consumidores: [VENTANAS_DE_REGLAS, PRUEBA_DEL_CAMPO_NUMERO],
     ponerPor: ["tarifas.editar"],
     requiere: REQUIERE_RESERVAS,
   },
