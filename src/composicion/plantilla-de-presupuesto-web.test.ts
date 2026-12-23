@@ -38,10 +38,10 @@ function armar() {
   const cargar = vi.fn((_c: unknown, e: { id: string; clase: string }) =>
     Promise.resolve(ok({ imagenId: `guardada-${e.clase}`, yaExistia: false })),
   );
-  const guardar = vi.fn((_c: unknown, _e: unknown) =>
+  const guardar = vi.fn<(c: unknown, e: unknown) => Promise<unknown>>(() =>
     Promise.resolve(ok({ plantilla: { version: 1 }, yaEstaba: false })),
   );
-  const ver = vi.fn(() => Promise.resolve(ok(null as unknown)));
+  const ver = vi.fn<() => Promise<unknown>>(() => Promise.resolve(ok(null)));
   const d = {
     casosDeUso: () => ({
       cargarImagenDePlantilla: cargar,
