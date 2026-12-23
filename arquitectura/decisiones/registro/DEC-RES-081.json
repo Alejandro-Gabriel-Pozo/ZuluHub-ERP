@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-081",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Enmienda a DEC-RES-046: la ficha de la reserva muestra el precio por noche y el total de cada habitación a quien ya tiene estadias.ver. Nada más de dinero.",
+  "que_cambia": "Recepción ve el precio en la ficha. Para revertir se saca la sección de la vista.",
+  "donde": "Condiciones del orquestador a la pre-nota de T3b (23/12/2026); apps/web/ui/plantillas/reservas/PantallaDeLaReserva.tsx"
+}

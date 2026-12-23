@@ -39,7 +39,7 @@ const ligar = (accion: AccionDeLaHabitacion, estadiaId: string): AccionDeFormula
 
 // `/reservas/reserva?id=<reserva>` (maqueta v1 del dueño, DEC-RES-046): la reserva con el huésped y una tarjeta por habitación; cada una ofrece la entrada, la salida, «No se presentó» y «Cancelar» (con su motivo)
 // según su estado y el permiso de ESA acción (una ayuda: el servidor decide al ejecutar). De la dirección solo viene el id de la reserva: uno mal escrito, inexistente o de otra sucursal u otra empresa sale como el
-// genérico, sin datos. La empresa, la persona y la sucursal las pone el servidor. Sin dinero. Cada habitación abierta suma «Editar», «Reprogramar», «Cambiar producto» y «Vincular cliente» (DEC-RES-049), con la estadía y la versión ligadas. La estadía de cada acción se liga con `.bind`: repetir una acción es inocuo (el caso de uso devuelve lo ya hecho).
+// genérico, sin datos. La empresa, la persona y la sucursal las pone el servidor. Del dinero, solo el precio (DEC-RES-081). Cada habitación abierta suma «Editar», «Reprogramar», «Cambiar producto» y «Vincular cliente» (DEC-RES-049), con la estadía y la versión ligadas. La estadía de cada acción se liga con `.bind`: repetir una acción es inocuo (el caso de uso devuelve lo ya hecho).
 export default async function PaginaDeLaReserva({
   searchParams,
 }: {

@@ -232,7 +232,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
   const cancelar = (estadiaId: string, motivo: string, ctx = a.ctx(), sucursal = a.sucursal) =>
     cancelarLaHabitacion(d, ctx, sucursal, { estadiaId, motivo });
 
-  it("LECTURA: la reserva con el huésped y una tarjeta por habitación (tipo, armado, noches, personas); sin dinero ni nada de más", async () => {
+  it("LECTURA: la reserva con el huésped y una tarjeta por habitación (tipo, armado, noches, personas y precio); nada de más", async () => {
     const r = await reservar(2);
     const v: ReservaParaLaPantalla = dato(await ver(r.reservaId));
     expect(Object.keys(v).sort()).toEqual(["habitaciones", "hoy", "huesped", "id", "numero"]);
@@ -270,6 +270,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
       "motivoDeCancelacion",
       "noches",
       "parteId",
+      "precio",
       "salida",
       "telefono",
       "tipo",
@@ -301,6 +302,27 @@ describe.skipIf(base === null)("reserva de la web", () => {
     expect(Object.values(h ?? {})).not.toContain("150000");
     expect(Object.values(v.huesped)).not.toContain("150000");
     expect(JSON.stringify(Object.keys(h ?? {}))).not.toContain("importe");
+    // DEC-RES-081: con un importe suelto no hay noches, solo el total, en texto decimal.
+    expect(h?.precio).toEqual({ noches: [], total: "150000.00" });
+  });
+
+  it("PRECIO: una habitación cancelada no lo muestra; si la lectura del precio falla, la ficha se ve igual y sin precio", async () => {
+    const r = await reservar(2);
+    const [primera = "", segunda = ""] = r.estadiaIds;
+    dato(await cancelar(primera, "No viaja"));
+    const v = dato(await ver(r.reservaId));
+    const precioDe = (id: string) => v.habitaciones.find((h) => h.id === id)?.precio;
+    expect(precioDe(primera)).toBeNull();
+    expect(precioDe(segunda)).toEqual({ noches: [], total: "150000.00" });
+    const sinPrecio: DependenciasDeReservasWeb = {
+      ...d,
+      consultas: () => ({
+        ...d.consultas(),
+        precioDeLaEstadia: () => Promise.resolve({ ok: false as const, error: "SIN_PERMISO" }),
+      }),
+    };
+    const otra = dato(await ver(r.reservaId, a.ctx(), a.sucursal, sinPrecio));
+    expect(otra.habitaciones.map((h) => h.precio)).toEqual([null, null]);
   });
 
   it("AISLAMIENTO: un id mal formado, inexistente, de otra empresa o de otra sucursal es el genérico, sin datos", async () => {

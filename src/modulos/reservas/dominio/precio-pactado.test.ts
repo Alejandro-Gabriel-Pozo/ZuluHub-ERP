@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import {
   alCopiarSigueSiendoDeTarifa,
+  precioPorNoche,
   esCero,
   importeDeRenglon,
   importeInverso,
@@ -149,5 +150,23 @@ describe("precio pactado: dominio", () => {
     expect(alCopiarSigueSiendoDeTarifa(fila("0.00", "ADULTO", "TARIFA", "Regalo"))).toBe(false);
     expect(alCopiarSigueSiendoDeTarifa(fila("0.00", "INCLUIDO", "TARIFA"))).toBe(false);
     expect(alCopiarSigueSiendoDeTarifa(fila("0.00", "MENOR_INCLUIDO", "TARIFA"))).toBe(false);
+  });
+
+  it("el precio por noche suma los conceptos de cada noche, en orden, y deja en null la que no tiene", () => {
+    const dia = (d: number) => `2026-12-${String(d)}` as FechaCivil;
+    const r = (noche: number, importe: string) => ({ noche: dia(noche), importe });
+    expect(
+      precioPorNoche(dia(10), dia(13), [r(12, "0.10"), r(10, "70000.00"), r(12, "0.20")]),
+    ).toEqual([
+      { noche: dia(10), total: "70000.00" },
+      { noche: dia(11), total: null },
+      { noche: dia(12), total: "0.30" },
+    ]);
+    // Una noche con renglones fuera del rango de hoy no se esconde, y el orden es por fecha.
+    expect(precioPorNoche(dia(12), dia(13), [r(14, "0.00"), r(11, "5.00")])).toEqual([
+      { noche: dia(11), total: "5.00" },
+      { noche: dia(12), total: null },
+      { noche: dia(14), total: "0.00" },
+    ]);
   });
 });
