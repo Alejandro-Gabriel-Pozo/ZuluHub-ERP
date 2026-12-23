@@ -30,6 +30,14 @@ const completa = (cambios: Partial<NotaEscrita> = {}): NotaEscrita => ({
 });
 
 describe("el pedido de «Cargar una nota del proveedor»", () => {
+  it("las devoluciones tildadas salen en el pedido; sin ninguna, no va la clave", () => {
+    expect(armarElPedidoDeNota(FACTURA, completa(), ["d1", "d2"])?.devoluciones).toEqual([
+      "d1",
+      "d2",
+    ]);
+    expect(armarElPedidoDeNota(FACTURA, completa())).not.toHaveProperty("devoluciones");
+  });
+
   it("la nota vacía arranca con un solo importe a la alícuota de siempre y no se puede enviar", () => {
     expect(NOTA_VACIA).toEqual({
       tipo: "",
