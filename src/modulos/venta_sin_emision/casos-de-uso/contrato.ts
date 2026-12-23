@@ -25,6 +25,7 @@ export type ErrorDelCargo =
       | "CUENTA_SUSPENDIDA"
       | "CARGO_CON_COBRANZAS"
       | "CARGO_NO_ASENTADO"
+      | "SUCURSAL_FUERA_DE_ALCANCE"
     >;
 
 /**

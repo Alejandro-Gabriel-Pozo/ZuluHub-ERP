@@ -34,7 +34,7 @@ CREATE TABLE comprobante_cargado_a_cuenta (
 );
 
 -- Al marcar: lo registra la persona del contexto; el comprobante es una FACTURA registrada «a cuenta» con cliente, y el asiento es SU cargo, a su cliente y por su total.
-CREATE FUNCTION comprobante_a_cuenta_validar() RETURNS trigger LANGUAGE plpgsql
+CREATE FUNCTION cargo_de_comprobante_validar() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
 $$
 DECLARE
@@ -60,12 +60,12 @@ BEGIN
   RETURN NEW;
 END
 $$;
-CREATE TRIGGER comprobante_a_cuenta_validar BEFORE INSERT ON comprobante_cargado_a_cuenta FOR EACH ROW EXECUTE FUNCTION comprobante_a_cuenta_validar();
+CREATE TRIGGER comprobante_a_cuenta_validar BEFORE INSERT ON comprobante_cargado_a_cuenta FOR EACH ROW EXECUTE FUNCTION cargo_de_comprobante_validar();
 CREATE TRIGGER comprobante_a_cuenta_solo_insercion BEFORE UPDATE OR DELETE ON comprobante_cargado_a_cuenta FOR EACH ROW EXECUTE FUNCTION solo_insercion();
 CREATE TRIGGER comprobante_a_cuenta_sin_truncate BEFORE TRUNCATE ON comprobante_cargado_a_cuenta FOR EACH STATEMENT EXECUTE FUNCTION solo_insercion();
 
 -- Un comprobante con cargo no queda anulado con la deuda viva: al terminar la transacción su asiento tiene que estar anulado.
-CREATE FUNCTION comprobante_anulado_sin_deuda() RETURNS trigger LANGUAGE plpgsql
+CREATE FUNCTION cargo_vivo_al_anular() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
 $$
 BEGIN
@@ -78,7 +78,7 @@ BEGIN
   RETURN NULL;
 END
 $$;
-CREATE CONSTRAINT TRIGGER comprobante_anulado_con_cargo_vivo AFTER UPDATE ON comprobante_de_venta_cargado DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION comprobante_anulado_sin_deuda();
+CREATE CONSTRAINT TRIGGER comprobante_anulado_con_cargo_vivo AFTER UPDATE ON comprobante_de_venta_cargado DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION cargo_vivo_al_anular();
 
 -- Con cargo en el libro, la factura se cobra por la cuenta corriente: un cobro de caja vinculado dejaría la deuda abierta y la plata cobrada.
 CREATE FUNCTION vinculo_sin_cargo_en_cuenta() RETURNS trigger LANGUAGE plpgsql

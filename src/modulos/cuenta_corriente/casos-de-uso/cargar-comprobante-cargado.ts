@@ -1,10 +1,14 @@
+import { exigirSucursal, type ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { importeATexto, type Importe } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
-import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
+import {
+  esUuidCanonico,
+  sucursalId as aSucursalId,
+} from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { sumarDiasCiviles, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import {
@@ -47,6 +51,7 @@ export type ErrorAlCargarComprobanteACuenta =
   | "DATOS_INVALIDOS"
   | "VENCIMIENTO_INVALIDO"
   | MotivoDeRechazo
+  | ErrorDeAlcance
   | ErrorDelLibro;
 
 /**
@@ -75,6 +80,12 @@ export async function cargarComprobanteACuentaEnTx(
   ) {
     return err("DATOS_INVALIDOS");
   }
+  // Quien carga tiene que poder operar en la sucursal del comprobante (se lee en la misma transacción), como en 0209.
+  const alcance = exigirSucursal(
+    await tx.autorizacion.sucursalesDelActor(contexto),
+    aSucursalId(entrada.sucursalId),
+  );
+  if (!alcance.ok) return alcance;
   const { empresaId, ahora } = contexto;
   const ficha = await tx.cuentasDeClientes.obtenerPorParteParaActualizar(
     empresaId,

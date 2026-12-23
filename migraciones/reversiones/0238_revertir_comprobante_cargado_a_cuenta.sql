@@ -28,9 +28,9 @@ $$;
 DROP TRIGGER vcvc_zz_sin_cargo_en_cuenta ON public.vinculo_de_cobro_de_venta_cargada;
 DROP FUNCTION public.vinculo_sin_cargo_en_cuenta();
 DROP TRIGGER comprobante_anulado_con_cargo_vivo ON public.comprobante_de_venta_cargado;
-DROP FUNCTION public.comprobante_anulado_sin_deuda();
+DROP FUNCTION public.cargo_vivo_al_anular();
 DROP TABLE public.comprobante_cargado_a_cuenta;
-DROP FUNCTION public.comprobante_a_cuenta_validar();
+DROP FUNCTION public.cargo_de_comprobante_validar();
 
 DO $$
 BEGIN

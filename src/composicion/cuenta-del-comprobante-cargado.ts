@@ -41,7 +41,7 @@ const comoErrorDelCargo = (e: unknown): ErrorDelCargo => {
   if (typeof e === "string") {
     const propio = DE_LA_CARGA.find((x) => x === e);
     if (propio !== undefined) return propio;
-    if (e === "CARGO_CON_COBRANZAS") return e;
+    if (e === "CARGO_CON_COBRANZAS" || e === "SUCURSAL_FUERA_DE_ALCANCE") return e;
     if (e === "SIN_PERMISO" || e.startsWith("MODULO_")) return e as MotivoDeRechazo;
     return "CARGO_NO_ASENTADO";
   }
