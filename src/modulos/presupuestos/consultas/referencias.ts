@@ -1,11 +1,14 @@
 import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import {
+  CLASES_DE_REFERENCIA,
+  nombreDeDescarga,
+} from "../../../primitivas/archivos/referencia-de-presupuesto";
 import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import type { ClaveAccion } from "../../../capacidades/modulos/catalogo";
 import { esId, prepararCaso, type R } from "../casos-de-uso/comun";
 import type { DependenciasDePresupuestos, TxDePresupuestos } from "../casos-de-uso/contrato";
-import { CLASES_DE_REFERENCIA, nombreDeDescarga } from "../dominio/referencia";
 import type { Presupuesto } from "../persistencia/repositorio-de-presupuestos";
 import type { Referencia } from "../persistencia/repositorio-de-referencias";
 import { DECLARACIONES_DE_CONSULTAS as D } from "./declaraciones";
