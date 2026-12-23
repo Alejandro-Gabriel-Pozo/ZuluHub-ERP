@@ -38,10 +38,7 @@ export type TxDeConsultasDeCaja = TxDeLecturaDeLaJornada &
     /** El cierre del día de caja (e3b §4.5): lo que cruza las sesiones de la jornada y lo que caja congeló al cerrarla. */
     laJornada: Pick<
       RepositorioDeLaJornada,
-      | "movimientosManuales"
-      | "totalDeEgresos"
-      | "ajustesPosteriores"
-      | "cobradoPorMedioVigente"
+      "movimientosManuales" | "totalDeEgresos" | "ajustesPosteriores" | "cobradoPorMedioVigente"
     >;
     cobrosDeLaJornada: RepositorioDeCobrosDeLaJornada;
     /** Las diferencias de jornada cerrada que corrigen la jornada que se mira (solo lectura). */
