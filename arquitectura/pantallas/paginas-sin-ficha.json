@@ -54,42 +54,6 @@
       "vence": "2027-02-26"
     },
     {
-      "ruta": "web:/s/app/caja/cajas",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/cajas/[id]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/cajas/nuevo",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/cuentas-de-cobro",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/cuentas-de-cobro/[id]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/cuentas-de-cobro/nuevo",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/medios-de-pago",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/medios-de-pago/[id]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/medios-de-pago/nuevo",
-      "vence": "2027-02-26"
-    },
-    {
       "ruta": "web:/s/app/catalogo/clasificacion",
       "vence": "2027-02-26"
     },
@@ -131,46 +95,6 @@
     },
     {
       "ruta": "web:/s/app/catalogo/productos/nuevo",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/recetas",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/recetas/[productoId]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/recetas/[productoId]/cocina",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/recetas/[productoId]/editar",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/recetas/nueva",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/secciones",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/secciones/[id]",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/secciones/[id]/agregar",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/secciones/[id]/nombre",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/secciones/nueva",
       "vence": "2027-02-26"
     },
     {

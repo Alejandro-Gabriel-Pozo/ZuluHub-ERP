@@ -1,0 +1,75 @@
+import "server-only";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
+import {
+  cerrarElPedidoDePago,
+  fichaDelPedidoDePago,
+  listarLosPedidosDePago,
+  type DependenciasDePedidosDePagoWeb,
+  type PedidoParaLaFicha,
+  type PedidoParaLaLista,
+} from "../../../src/composicion/pedidos-de-pago-web";
+import { anularElPedidoDePago } from "../../../src/composicion/anular-pedido-de-pago-web";
+import type { ContextoOperativo } from "../../../src/contexto/contexto";
+import type { ResultadoDeAnularPedido } from "../ui/plantillas/compras/pedidos-de-pago/HojaDeAnularPedido.cliente";
+import type { ResultadoDeCerrarPedido } from "../ui/plantillas/compras/pedidos-de-pago/HojaDeCerrarPedido.cliente";
+import { rutaDelPedidoDePago } from "../ui/plantillas/compras/rutas-de-compras";
+import { web } from "./composicion";
+import { conLaEmpresa } from "./con-la-empresa";
+import { textoDe } from "./formularios-de-caja";
+import { permisosDeLaPersona } from "./permisos-de-la-persona";
+import { dependenciasDeSesion } from "./sesion";
+
+/** «Pedidos de pago»: fina (ADR-015). La empresa y quién actúa salen de la SESIÓN; el pedido se liga con `.bind`; permiso, alcance y repetición los decide el servidor. Leer NO escribe. */
+const dependencias: DependenciasDePedidosDePagoWeb = {
+  casosDeUso: web.casosDeUsoDeCompras,
+  consultas: web.consultasDeCompras,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
+export function cargarLosPedidosDePago(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<readonly PedidoParaLaLista[]>> {
+  return listarLosPedidosDePago(dependencias, contexto);
+}
+
+export function cargarElPedidoDePago(
+  contexto: ContextoOperativo,
+  pedidoId: string,
+): Promise<Respuesta<PedidoParaLaFicha>> {
+  return fichaDelPedidoDePago(dependencias, contexto, pedidoId);
+}
+
+/** Si se ofrecen «Anular» y «Cerrar pedido» (la misma acción, DEC-COM-205). Solo ayuda para mostrar. */
+export async function puedeAnularPedidos(contexto: ContextoOperativo): Promise<boolean> {
+  const permisos = await permisosDeLaPersona(contexto);
+  return permisos !== null && permisos.acciones.includes("pedidos_de_pago.anular");
+}
+
+export async function cerrarElPedidoDesdeSuFicha(
+  pedidoId: string,
+): Promise<ResultadoDeCerrarPedido> {
+  const r = await conLaEmpresa((contexto) =>
+    cerrarElPedidoDePago(dependencias, contexto, { pedidoId }),
+  );
+  if (!r.ok) return { error: r.error };
+  revalidatePath(rutaDelPedidoDePago(pedidoId));
+  redirect(rutaDelPedidoDePago(pedidoId));
+}
+
+export async function anularElPedidoDesdeSuFicha(
+  pedidoId: string,
+  datos: FormData,
+): Promise<ResultadoDeAnularPedido> {
+  const r = await conLaEmpresa((contexto) =>
+    anularElPedidoDePago(
+      { casosDeUso: web.casosDeUsoDeCompras, respuesta: dependenciasDeSesion.respuesta },
+      contexto,
+      { pedidoId, motivo: textoDe(datos, "motivo") },
+    ),
+  );
+  return r.ok
+    ? { estado: "HECHO", ruta: rutaDelPedidoDePago(pedidoId) }
+    : { estado: "ERROR", error: r.error };
+}

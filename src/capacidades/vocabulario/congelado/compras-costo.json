@@ -12,6 +12,58 @@
       "decision": "DEC-COM-213"
     }
   },
+  "compras.pedidos_de_pago.sin_enviar": {
+    "porDefecto": "Sin enviar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-223"
+    }
+  },
+  "compras.pedidos_de_pago.no_se_pudo_enviar": {
+    "porDefecto": "No se pudo enviar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-223"
+    }
+  },
+  "compras.pedidos_de_pago.cerrar": {
+    "porDefecto": "Cerrar pedido",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-223"
+    }
+  },
+  "compras.pedidos_de_pago.cerrar_aviso": {
+    "porDefecto": "Las respuestas que lleguen después se descartan.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-223"
+    }
+  },
   "compras.pedidos_de_pago.respuesta_dudosa": {
     "porDefecto": "Dudosa",
     "usos": [

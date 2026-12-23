@@ -83,6 +83,10 @@
     "apps/web/app/s/app/(operacion)/facturacion/comprobantes/por-cliente/page.tsx",
     "apps/web/ui/plantillas/facturacion/modelo-de-comprobantes-de-un-cliente.ts"
   ],
+  "test/web/ficha-de-configuracion-de-caja.test.ts": [
+    "apps/web/app/**",
+    "apps/web/ui/plantillas/caja/*"
+  ],
   "test/web/ficha-de-configuracion-fiscal.test.ts": [
     "apps/web/app/**",
     "apps/web/ui/plantillas/configuracion-fiscal/*"
@@ -123,6 +127,11 @@
     "apps/web/app/s/app/acciones-de-rubros-de-gasto.ts",
     "apps/web/servidor/rubros-de-gasto.ts",
     "apps/web/ui/plantillas/compras/rubros/*"
+  ],
+  "test/web/ficha-de-secciones-y-recetas.test.ts": [
+    "apps/web/app/**",
+    "apps/web/ui/plantillas/catalogo/*",
+    "apps/web/ui/plantillas/recetas/*"
   ],
   "test/web/ficha-de-ventas-cargadas.test.ts": [
     "apps/web/app/s/app/(operacion)/ventas-cargadas/**",
@@ -344,6 +353,14 @@
     "apps/web/app/s/app/acciones-de-devoluciones-al-proveedor.ts",
     "apps/web/servidor/devoluciones-al-proveedor.ts",
     "apps/web/ui/plantillas/compras/devoluciones/*",
+    "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
+  ],
+  "test/web/ficha-de-pedidos-de-pago.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/pedidos-de-pago/**",
+    "apps/web/app/s/app/acciones-de-pedidos-de-pago.ts",
+    "apps/web/servidor/pedidos-de-pago.ts",
+    "apps/web/ui/navegacion/menu*",
+    "apps/web/ui/plantillas/compras/pedidos-de-pago/*",
     "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
   ],
   "test/web/ficha-de-respuestas-de-pedidos.test.ts": [
