@@ -22,6 +22,12 @@
  * Los doce controles de caja y de ventas se rotulan por la clave del control del servidor (`caja.sesiones_sin_cerrar` → `cierre.control.sesiones_sin_cerrar`: tabla
  * en `apps/web/ui/plantillas/cierre/modelo-del-cierre.ts`, comprobada contra los controles de los módulos). Los tres de stock no se muestran (DDD:183).
  */
+const USO_DE_REGISTRAR_DIFERENCIA = {
+  como: "FUNCION",
+  archivo: "apps/web/ui/plantillas/cierre/RegistrarDiferencia.cliente.tsx",
+  nombre: "RegistrarDiferencia",
+} as const;
+
 export const TEXTOS_DE_CIERRE = {
   "cierre.titulo": { porDefecto: "Cierre del día" },
   "cierre.estado.en_auditoria": { porDefecto: "En cierre" },
@@ -80,6 +86,22 @@ export const TEXTOS_DE_CIERRE = {
       },
     ],
     fuente: { decision: "DEC-CAJ-117" },
+  },
+  // «Registrar diferencia» de un día cerrado (DEC-CAJ-142; el dueño aprobó los tres textos el 23/12/2026). «Diferencia», «Medio», «Importe», «Motivo», «Caja» y «Cancelar» reusan claves aprobadas.
+  "cierre.diferencia.registrar": {
+    porDefecto: "Registrar diferencia",
+    usos: [USO_DE_REGISTRAR_DIFERENCIA],
+    fuente: { decision: "DEC-CAJ-142" },
+  },
+  "cierre.diferencia.sobrante": {
+    porDefecto: "Sobrante",
+    usos: [USO_DE_REGISTRAR_DIFERENCIA],
+    fuente: { decision: "DEC-CAJ-142" },
+  },
+  "cierre.diferencia.faltante": {
+    porDefecto: "Faltante",
+    usos: [USO_DE_REGISTRAR_DIFERENCIA],
+    fuente: { decision: "DEC-CAJ-142" },
   },
   "cierre.salidas.total": {
     porDefecto: "Total de salidas",

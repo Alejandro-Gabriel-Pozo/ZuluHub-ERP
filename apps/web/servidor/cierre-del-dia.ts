@@ -7,6 +7,7 @@ import {
   darElConforme,
   declararElTotal,
   empezarElCierre,
+  registrarLaDiferencia,
   type DependenciasDeCierreWeb,
 } from "../../../src/composicion/cierre-del-dia-web";
 import type { CierreParaLaPantalla } from "../../../src/capacidades/experiencia/vista-del-cierre";
@@ -94,3 +95,7 @@ export const darElConformeDeLaSucursal = (entrada: unknown) =>
   enLaSucursal((contexto, sucursalId) =>
     darElConforme(dependencias, contexto, sucursalId, entrada),
   );
+
+/** La sucursal sale de la sesión corregida, que el caso de uso valida contra el alcance de la persona. */
+export const registrarLaDiferenciaDelDia = (entrada: unknown) =>
+  conLaEmpresa((contexto) => registrarLaDiferencia(dependencias, contexto, entrada));

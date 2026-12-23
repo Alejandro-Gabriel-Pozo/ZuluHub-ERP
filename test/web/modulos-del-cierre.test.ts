@@ -50,6 +50,7 @@ describe("accionesDelCierre", () => {
       ["jornadas.cerrar", "cerrar"],
       ["cobros.corregir_medio", "corregirMedio"],
       ["declaraciones_de_total.registrar", "declarar"],
+      ["movimientos_caja.ajustar", "registrarDiferencia"],
     ];
     for (const [accion, boton] of porAccion) {
       permisos([accion, "jornadas.ver"]);
@@ -68,6 +69,7 @@ describe("accionesDelCierre", () => {
       "jornadas.cerrar",
       "cobros.corregir_medio",
       "declaraciones_de_total.registrar",
+      "movimientos_caja.ajustar",
     ]);
     expect(await acciones()).toEqual({
       empezar: true,
@@ -75,6 +77,7 @@ describe("accionesDelCierre", () => {
       cerrar: true,
       corregirMedio: true,
       declarar: true,
+      registrarDiferencia: true,
     });
     permisos(["jornadas.ver"]);
     expect(await acciones()).toEqual({
@@ -83,6 +86,7 @@ describe("accionesDelCierre", () => {
       cerrar: false,
       corregirMedio: false,
       declarar: false,
+      registrarDiferencia: false,
     });
   });
 
@@ -93,6 +97,7 @@ describe("accionesDelCierre", () => {
       cerrar: false,
       corregirMedio: false,
       declarar: false,
+      registrarDiferencia: false,
     };
     mundo.respuesta = err({ codigo: "SIN_PERMISO" });
     expect(await acciones()).toEqual(apagado);
