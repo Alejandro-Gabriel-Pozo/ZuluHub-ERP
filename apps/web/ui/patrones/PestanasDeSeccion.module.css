@@ -29,3 +29,18 @@
   color: var(--color-texto);
   font-weight: var(--tipo-peso-fuerte);
 }
+
+/* Una acción al final de las pestañas: caja con borde y sin línea de pestaña, para que no se confunda con una pestaña sin elegir. Si no entra, baja entera. */
+.accion {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--objetivo-minimo);
+  margin: 0 0 var(--espacio-1) var(--espacio-2);
+  padding: 0 var(--espacio-3);
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-base);
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto);
+  text-decoration: none;
+  white-space: nowrap;
+}
