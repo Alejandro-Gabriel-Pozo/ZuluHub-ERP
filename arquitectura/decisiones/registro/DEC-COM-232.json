@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "SUPUESTO: en un gasto nuevo, el centavo de diferencia entre el total del papel y el calculado va a la sucursal de mayor importe; si empatan, a la primera del orden fijo.",
-  "que_cambia": "Condición del dueño: «solo para la diferencia de redondeo entre el papel y el cálculo. El reparto en sí sigue la regla del mayor resto. Una diferencia mayor a la tolerancia no se reparte: se avisa.»",
+  "que_cambia": "Condición del dueño: «solo para la diferencia de redondeo entre el papel y el cálculo. El reparto en sí sigue la regla del mayor resto. Una diferencia mayor a la tolerancia no se reparte: se avisa.» Pendiente de construir.",
   "donde": "Dueño 23/12/2026, hoja (vía Padre), punto 11: «A. 1 A, 2 A, 3 sí, 4 A, 5 B, 6 sí a los tres, 7 sí, 8 sí, 9 sí, 10 sí, 11 sí, 12 A, 13 A, 14 sí, 15 sí, 16 A, 17 sí, 18 A, 19 no.» Aplicación de DEC-COM-218 al reparto de gastos. src/modulos/compras/dominio/gasto.ts"
 }
