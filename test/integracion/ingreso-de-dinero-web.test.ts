@@ -6,6 +6,7 @@ import {
   anularElIngresoDeDinero,
   cargarLosIngresosDeLasSesiones,
   cargarLosMediosDelIngreso,
+  devolverElIngresoDeDinero,
   registrarElIngresoDeDinero,
   type DependenciasDeSesionDeCajaWeb,
 } from "../../src/composicion/sesion-de-caja-web";
@@ -243,6 +244,112 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
     expect(await contar("movimiento_caja", m, "and clase = 'ANULACION'")).toBe(0);
   });
 
+  /** Un ingreso de 250.50 en efectivo ya registrado, su sesión y el pedido de devolverlo. */
+  const conIngreso = async () => {
+    const armado = await armar();
+    const hecho = await registrarElIngresoDeDinero(d, ctx(armado.m, 5), armado.pedido());
+    if (!hecho.ok) throw new Error(codigoDe(hecho));
+    const ingresoId = hecho.dato.movimientoDeDineroId;
+    const sesion = (
+      await filas<{ id: string }>("select id from sesion_caja where empresa_id = $1", [
+        armado.m.empresa,
+      ])
+    )[0]?.id as string;
+    const devolucion = (extra: Record<string, unknown> = {}) => ({
+      claveDeIdempotencia: clave(),
+      cajaId: armado.m.cajaId,
+      ingresoId,
+      medioDePagoId: armado.efectivo,
+      cuentaDeCobroId: null,
+      importe: "200.00",
+      motivo: "Canceló la visita",
+      ...extra,
+    });
+    const devuelto = async () => {
+      const leido = await cargarLosIngresosDeLasSesiones(d, ctx(armado.m, 20), [sesion]);
+      if (!leido.ok) throw new Error(codigoDe(leido));
+      return leido.dato[sesion]?.find((x) => x.id === ingresoId)?.devuelto.monto;
+    };
+    const salidas = () => contar("movimiento_de_dinero", armado.m, "and devuelve_a is not null");
+    return { ...armado, sesion, ingresoId, devolucion, devuelto, salidas };
+  };
+
+  it("devolver: sale del efectivo, la lista muestra lo devuelto; repetir la misma clave (también a la vez) no devuelve dos veces; anulada la devolución deja de contar", async () => {
+    const { m, devolucion, devuelto, salidas } = await conIngreso();
+    const unico = devolucion();
+    const [a, b] = await Promise.all([
+      devolverElIngresoDeDinero(d, ctx(m, 10), unico),
+      devolverElIngresoDeDinero(d, ctx(m, 10), unico),
+    ]);
+    const c = await devolverElIngresoDeDinero(d, ctx(m, 11), unico);
+    expect([codigoDe(a), codigoDe(b), codigoDe(c)]).toEqual(["OK", "OK", "OK"]);
+    expect(c.ok && c.dato.yaExistia).toBe(true);
+    expect(await salidas()).toBe(1);
+    expect(await esperado(m)).toBe("1050.50");
+    expect(await devuelto()).toBe("200.00");
+
+    const id = (
+      await filas<{ id: string }>(
+        "select id from movimiento_de_dinero where empresa_id = $1 and devuelve_a is not null",
+        [m.empresa],
+      )
+    )[0]?.id as string;
+    const anulada = await armarCaja(entorno).casos.anularDevolucion(ctx(m, 12), {
+      claveDeIdempotencia: clave(),
+      devolucionId: id,
+      motivo: "No correspondía",
+    });
+    expect(anulada.ok).toBe(true);
+    expect(await devuelto()).toBe("0.00");
+  });
+
+  it("CONCURRENCIA: dos devoluciones distintas a la vez que juntas pasan lo cobrado: entra una sola", async () => {
+    const { m, devolucion, devuelto, salidas } = await conIngreso();
+    const [a, b] = await Promise.all([
+      devolverElIngresoDeDinero(d, ctx(m, 10), devolucion()),
+      devolverElIngresoDeDinero(d, ctx(m, 10), devolucion()),
+    ]);
+    expect([codigoDe(a), codigoDe(b)].sort()).toEqual(["CAJA_ACCION_NO_PERMITIDA", "OK"]);
+    expect(await salidas()).toBe(1);
+    expect(await devuelto()).toBe("200.00");
+    expect(await esperado(m)).toBe("1050.50");
+  });
+
+  it("devolver: el operador y otra empresa son rechazados sin escribir; el importe mal escrito tampoco entra", async () => {
+    const { m, devolucion, salidas } = await conIngreso();
+    const operador = await sumarPersona(dueno, m, "OPERADOR", true);
+    const delOperador = await devolverElIngresoDeDinero(
+      d,
+      conAhora(operador(), ctx(m, 10).ahora),
+      devolucion(),
+    );
+    expect(delOperador.ok).toBe(false);
+    const ajena = await armar();
+    const deOtra = await devolverElIngresoDeDinero(d, ctx(ajena.m, 11), devolucion());
+    expect(codigoDe(deOtra)).toBe("CAJA_ACCION_NO_PERMITIDA");
+    for (const importe of ["-5.00", "0", "1,50", 200]) {
+      const mal = await devolverElIngresoDeDinero(d, ctx(m, 12), devolucion({ importe }));
+      expect(mal.ok).toBe(false);
+    }
+    expect(await salidas()).toBe(0);
+    expect(await esperado(m)).toBe("1250.50");
+  });
+
+  it("devolver sin efectivo suficiente en la caja: avisa con su propio texto y no escribe", async () => {
+    const { m, sesion, devolucion, salidas } = await conIngreso();
+    const retiro = await d.casosDeUso().registrarMovimientoManual(ctx(m, 9), {
+      claveDeIdempotencia: clave(),
+      sesionId: sesion,
+      sentido: "EGRESO",
+      importe: { moneda: "ARS", monto: "1100.00" },
+      motivo: "Retiro a caja fuerte",
+    });
+    expect(retiro.ok).toBe(true);
+    const r = await devolverElIngresoDeDinero(d, ctx(m, 10), devolucion());
+    expect(codigoDe(r)).toBe("CAJA_SIN_EFECTIVO_SUFICIENTE");
+    expect(await salidas()).toBe(0);
+  });
+
   it("la lista de la sesión: del más reciente al más antiguo, con medio, concepto y quién; el anulado marcado; otra empresa no la ve", async () => {
     const { m, pedido } = await armar();
     const primero = await registrarElIngresoDeDinero(d, ctx(m, 5), pedido());
@@ -270,6 +377,7 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
         concepto: null,
         quienPago: null,
         anulado: false,
+        devuelto: { moneda: "ARS", monto: "0.00" },
         medios: [{ medioTipo: "EFECTIVO", medioNombre: null, cuentaNombre: null }],
       },
       {
@@ -278,6 +386,7 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
         concepto: "Seña de una reserva",
         quienPago: "Persona de ejemplo",
         anulado: true,
+        devuelto: { moneda: "ARS", monto: "0.00" },
         medios: [{ medioTipo: "EFECTIVO", medioNombre: null, cuentaNombre: null }],
       },
     ]);
