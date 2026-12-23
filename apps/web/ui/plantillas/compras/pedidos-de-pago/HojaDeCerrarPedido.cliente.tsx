@@ -7,6 +7,7 @@ import { Boton } from "../../../componentes/Boton.cliente";
 import { BotonDeEnvio } from "../../../patrones/BotonDeEnvio.cliente";
 import { ProveedorDeEnvioDeFormulario } from "../../../patrones/EnvioDeFormulario.cliente";
 import { ErrorDeRespuesta } from "../../../patrones/ErrorDeRespuesta";
+import { sinReiniciar } from "../../../patrones/sin-reinicio";
 import { Superposicion } from "../../../patrones/Superposicion";
 import { Pila } from "../../../primitivas/Pila";
 import { Texto } from "../../../primitivas/Texto";
@@ -44,7 +45,7 @@ export function HojaDeCerrarPedido({ accion, textos }: Props) {
         cerrable={!enviando}
         etiquetaDeCerrar={textos.cerrarHoja}
       >
-        <form action={enviar}>
+        <form action={enviar} onReset={sinReiniciar}>
           <ProveedorDeEnvioDeFormulario value={enviando}>
             <Pila separacion={3}>
               <Texto>{textos.aviso}</Texto>
