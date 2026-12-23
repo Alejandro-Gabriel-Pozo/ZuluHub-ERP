@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-124",
+  "fecha": "2026-12-22",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Precio a mano o descuento en un presupuesto pide el permiso propio «Ajustar precios de presupuestos» (gerente y administrador, delegable). Cada renglón libre lleva alícuota.",
+  "que_cambia": "El dueño pidió el permiso y la alícuota; que sea propio y no el de Reservas es supuesto. Hasta carta/tarifa, «Preparar» sin él no guarda. Renglones negativos no existen.",
+  "donde": "Dueño 22/12/2026, vía Padre (P21): «pide el permiso de ajustar precios»; «Cada renglón libre lleva su alícuota de IVA». src/modulos/presupuestos/casos-de-uso/comun.ts"
+}

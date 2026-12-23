@@ -128,7 +128,9 @@ function renglonLeido(r: EntradaDeRenglon, seccion: number): R<RenglonLeido> {
   if (!dia.ok) return dia;
   const descripcion = texto(r.descripcion, tituloDePresupuestoDesdeTexto);
   if (!descripcion.ok) return err("RENGLON_INVALIDO");
-  if (r.alicuota !== null && !esCodigoDeAlicuota(r.alicuota)) return err("RENGLON_INVALIDO");
+  // Todo renglón de P2 es libre y lleva su alícuota, factura como factura la empresa (dueño, DEC-VEN-124).
+  if (r.alicuota === null) return err("ALICUOTAS_INCOMPLETAS");
+  if (!esCodigoDeAlicuota(r.alicuota)) return err("RENGLON_INVALIDO");
   try {
     return ok({
       seccion,
@@ -190,12 +192,8 @@ export function contenidoDesdeEntrada(entrada: EntradaDeContenido): R<Contenido>
 
   const cotizacion = cotizar(leidos, modo);
   if (!cotizacion.ok) {
+    // Con alícuota en todos los renglones no hay errores de letra C ni de alícuota faltante.
     switch (cotizacion.error.codigo) {
-      case "FALTA_ALICUOTA":
-      case "ALICUOTA_EN_LETRA_C":
-        return err("ALICUOTAS_INCOMPLETAS");
-      case "MODO_DE_PRECIO_INVALIDO_PARA_C":
-        return err("MODO_DE_PRECIO_INVALIDO");
       // Un total en cero o desmesurado: la base exige un total mayor que cero.
       case "TOTAL_FUERA_DE_RANGO":
         return err("TOTAL_FUERA_DE_RANGO");

@@ -4,7 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
-import { CamposDeAltaRapida } from "../catalogo/CamposDeAltaRapida.cliente";
+import {
+  CamposDeAltaRapida,
+  type PropsDeCamposDeAltaRapida,
+} from "../catalogo/CamposDeAltaRapida.cliente";
 import { Pila } from "../../primitivas/Pila";
 import type { FormularioArmado } from "./modelo-de-formulario-de-receta";
 
@@ -17,19 +20,24 @@ export type ProductoCreado = Readonly<{
 }>;
 
 /** Lo que devuelve la acción de servidor del alta rápida: el error ya traducido, o lo que quedó. */
-export type ResultadoDeCrearProducto = Readonly<
-  { error: ErrorPublico } | { error: null; producto: ProductoCreado }
+export type ResultadoDeCrearProducto<P = ProductoCreado> = Readonly<
+  { error: ErrorPublico } | { error: null; producto: P }
 >;
 
-export type PropsDeNuevoProductoEnLaHoja = Readonly<{
+export type PropsDeNuevoProductoEnLaHoja<P = ProductoCreado> = Readonly<{
   textos: Pick<FormularioArmado["textos"], "queEs" | "nombre" | "unidad" | "guardar" | "cancelar">;
   altaRapida: FormularioArmado["altaRapida"];
   /** Lo que se había escrito en «Buscar»: es el nombre de partida (lo más probable es que sea el producto que falta). */
   nombreInicial: string;
-  /** La acción de servidor del alta rápida (`altaRapidaDeProductoAccion`). */
-  crear: (datos: FormData) => Promise<ResultadoDeCrearProducto>;
-  /** Se llama con lo que quedó; quien la usa decide qué hacer (agregarlo a la receta, avisar). */
-  alCrear: (producto: ProductoCreado) => void;
+  /** La alícuota de IVA opcional (DEC-COM-210): solo el alta desde la compra la ofrece. */
+  alicuota?: Pick<
+    NonNullable<PropsDeCamposDeAltaRapida["alicuota"]>,
+    "etiqueta" | "sinElegir" | "opciones"
+  >;
+  /** La acción de servidor del alta (`altaRapidaDeProductoAccion` o la de la compra). */
+  crear: (datos: FormData) => Promise<ResultadoDeCrearProducto<P>>;
+  /** Se llama con lo que quedó; quien la usa decide qué hacer (agregarlo a la receta o a la compra, avisar). */
+  alCrear: (producto: P) => void;
   alCancelar: () => void;
 }>;
 
@@ -39,17 +47,19 @@ export type PropsDeNuevoProductoEnLaHoja = Readonly<{
  * lo escrito intacto. Repetir no duplica: cada apertura trae su propia clave de creación (el `id` del producto) y reenviar con la misma clave devuelve el producto ya creado; el segundo toque
  * mientras se envía se ignora. Quien tiene el permiso de crear pero no el de controlar el stock recibe el producto creado con `controlado: false`.
  */
-export function NuevoProductoEnLaHoja({
+export function NuevoProductoEnLaHoja<P = ProductoCreado>({
   textos,
   altaRapida,
   nombreInicial,
+  alicuota,
   crear,
   alCrear,
   alCancelar,
-}: PropsDeNuevoProductoEnLaHoja) {
+}: PropsDeNuevoProductoEnLaHoja<P>) {
   const [clase, setClase] = useState(altaRapida.claseInicial);
   const [nombre, setNombre] = useState(nombreInicial);
   const [unidad, setUnidad] = useState(altaRapida.unidadInicial);
+  const [alicuotaElegida, setAlicuotaElegida] = useState("");
   const [error, setError] = useState<ErrorPublico | null>(null);
   const [enviando, setEnviando] = useState(false);
   /** La clave de creación de ESTE intento de alta: la misma hasta que se crea o se cancela. */
@@ -73,6 +83,7 @@ export function NuevoProductoEnLaHoja({
       datos.set("claseDeUso", clase);
       datos.set("unidadBaseId", unidad);
       datos.set("nombre", nombre);
+      if (alicuota !== undefined) datos.set("alicuota", alicuotaElegida);
       const r = await crear(datos);
       if (r.error !== null) {
         setError(r.error);
@@ -98,6 +109,15 @@ export function NuevoProductoEnLaHoja({
           textos={textos}
           opciones={altaRapida}
           valores={{ clase, nombre, unidad }}
+          {...(alicuota === undefined
+            ? {}
+            : {
+                alicuota: {
+                  ...alicuota,
+                  valor: alicuotaElegida,
+                  alCambiar: setAlicuotaElegida,
+                },
+              })}
           alCambiar={(cambio) => {
             if (cambio.clase !== undefined) setClase(cambio.clase);
             if (cambio.nombre !== undefined) setNombre(cambio.nombre);

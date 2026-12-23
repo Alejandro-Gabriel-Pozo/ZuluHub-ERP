@@ -1,0 +1,4 @@
+/* La fila de «Guardé los códigos»: casilla y texto en la misma línea, separados como un espacio. */
+.confirmacion input {
+  margin-inline-end: 0.5em;
+}

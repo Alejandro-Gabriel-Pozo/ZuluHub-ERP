@@ -7,6 +7,7 @@ import {
   buscarProveedoresDeLaCompra,
   buscarProveedoresParaComprar,
   cotizarLaCompraDelFormulario,
+  crearProductoParaComprar,
   cotizarLaFacturaDelFormulario,
   registrarLaCompraDelFormulario,
 } from "../../../servidor/comprar";
@@ -15,6 +16,7 @@ import type {
   CompraRegistradaParaLaPantalla,
   FacturaCotizadaParaLaPantalla,
   ProductosParaComprarEnLaPantalla,
+  ProductoCreadoDesdeLaCompra,
   ProveedorParaElegir,
   ResultadoDeGuardar,
 } from "../../../servidor/comprar";
@@ -66,4 +68,11 @@ export async function agregarProveedorAccion(
   guardarIgual: boolean,
 ): Promise<Respuesta<ResultadoDeGuardar>> {
   return agregarUnProveedorParaComprar(clave, naturaleza, nombre, guardarIgual);
+}
+
+/** «Nuevo producto» de «Nueva compra» (DEC-COM-210): ver `crearProductoParaComprar`. */
+export async function crearProductoDeLaCompraAccion(
+  datos: FormData,
+): Promise<Respuesta<ProductoCreadoDesdeLaCompra>> {
+  return crearProductoParaComprar(datos);
 }

@@ -27,12 +27,13 @@ export type EntradaDeCrearProducto = Readonly<
   } & EntradaDeFicha
 >;
 
-/** Alta rápida (decisión 131): solo el nombre, qué es y la unidad; queda «Falta completar» y no se vende hasta completarla. */
+/** Alta rápida (decisión 131): solo el nombre, qué es y la unidad (y, si se conoce, la alícuota: DEC-COM-210); queda «Falta completar» y no se vende hasta completarla. */
 export type EntradaDeCrearProductoRapido = Readonly<{
   id: string;
   claseDeUso: string;
   nombre: string;
   unidadBaseId: string;
+  alicuota?: string | undefined;
 }>;
 
 export type SalidaDeCrearProducto = Readonly<{ productoId: ProductoId; yaExistia: boolean }>;
@@ -188,7 +189,7 @@ export function armarCrearProductoRapido(dependencias: DependenciasDeCatalogo) {
         unidadBaseId: entrada.unidadBaseId,
         unidadDeVentaId: undefined,
         pasoMinimo: undefined,
-        ficha: { nombre: entrada.nombre },
+        ficha: { nombre: entrada.nombre, alicuota: entrada.alicuota },
         rapida: true,
       }),
     );

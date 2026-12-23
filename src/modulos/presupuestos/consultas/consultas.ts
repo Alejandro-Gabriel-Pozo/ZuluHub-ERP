@@ -38,12 +38,9 @@ export function crearConsultasDePresupuestos(dependencias: DependenciasDePresupu
       return dependencias.transacciones.ejecutar(
         { contexto, ...LECTURA },
         async (tx): Promise<R<readonly PresupuestoListado[]>> => {
-          const previo = await prepararCaso(
-            tx,
-            contexto,
-            dependencias.reglas,
+          const previo = await prepararCaso(tx, contexto, dependencias.reglas, [
             D.listarPresupuestos.accion,
-          );
+          ]);
           if (!previo.ok) return previo;
           const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
           let sucursales = alcance === "TODAS" ? null : alcance.map(String);
@@ -75,12 +72,9 @@ export function crearConsultasDePresupuestos(dependencias: DependenciasDePresupu
       return dependencias.transacciones.ejecutar(
         { contexto, ...LECTURA },
         async (tx): Promise<R<FichaDePresupuesto>> => {
-          const previo = await prepararCaso(
-            tx,
-            contexto,
-            dependencias.reglas,
+          const previo = await prepararCaso(tx, contexto, dependencias.reglas, [
             D.verPresupuesto.accion,
-          );
+          ]);
           if (!previo.ok) return previo;
           const presupuesto = await tx.presupuestos.porId(
             contexto.empresaId,

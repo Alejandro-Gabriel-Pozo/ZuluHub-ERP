@@ -6,6 +6,7 @@ import { BuscadorEnLista } from "../../../componentes/BuscadorEnLista";
 import { Campo } from "../../../componentes/Campo";
 import { Selector } from "../../../componentes/Selector";
 import { rutaDeLaCompra, rutaDeLaRecepcion } from "../rutas-de-compras";
+import { AltaDeProductoEnLaCompra } from "./AltaDeProductoEnLaCompra.cliente";
 import { AvisoDeEnvioIncierto } from "./AvisoDeEnvioIncierto.cliente";
 import { BloqueDeFactura } from "./BloqueDeFactura.cliente";
 import { DondeSeCorrige } from "./DondeSeCorrige";
@@ -58,6 +59,8 @@ export function PantallaDeNuevaCompra({
   agregarProveedor,
   conFactura: conFacturaPedida = false,
   puedeAgregarProveedor,
+  altaDeProducto,
+  crearProducto,
   depositos,
   modo = "COMPRA",
   contraOrden,
@@ -174,6 +177,16 @@ export function PantallaDeNuevaCompra({
     editado();
   };
 
+  const agregarElCreado = (creado: Parameters<typeof renglonNuevo>[1]) => {
+    setRenglones((antes) =>
+      antes.some((r) => r.productoId === creado.productoId)
+        ? antes
+        : [...antes, renglonNuevo(idSiguiente(antes), creado, !recepcion)],
+    );
+    setConsultaDeProducto("");
+    editado();
+  };
+
   return (
     <div className={estilos["pantalla"]}>
       <div className={estilos["proveedor"]}>
@@ -255,6 +268,16 @@ export function PantallaDeNuevaCompra({
         alAbrirSinTexto={productos.alAbrirSinTexto}
         deshabilitado={!editable}
       />
+      {altaDeProducto && crearProducto && !recepcion ? (
+        <AltaDeProductoEnLaCompra
+          alta={altaDeProducto}
+          textos={textos}
+          nombreInicial={consultaDeProducto.trim()}
+          deshabilitado={!editable}
+          crear={crearProducto}
+          alCrear={agregarElCreado}
+        />
+      ) : null}
 
       <fieldset className={estilos["remito"]} disabled={!editable}>
         <legend>{textos.remitoDelProveedor}</legend>

@@ -1,6 +1,7 @@
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
 import type { FacturaCotizada } from "./modelo-de-factura";
 import type { TextosDeNuevaCompra } from "./textos-de-nueva-compra";
+import type { AltaDeProducto, CrearProductoDeLaCompra } from "./AltaDeProductoEnLaCompra.cliente";
 import type { AgregarProveedor } from "./HojaDeNuevoProveedor.cliente";
 import type { RegistrarLaCompra } from "./useEnvioDeLaCompra.cliente";
 import type {
@@ -27,6 +28,9 @@ export type PropsDePantallaDeNuevaCompra = Readonly<{
   conFactura?: boolean;
   /** La persona puede dar de alta un proveedor (`partes.crear`): sin permiso no hay botón. Lo lee el servidor; el alta vuelve a pedir el permiso. */
   puedeAgregarProveedor: boolean;
+  /** «Nuevo producto» (DEC-COM-210): solo si el servidor dice que la persona puede crear productos; sin esto no hay botón. «Recibir» no lo ofrece. */
+  altaDeProducto?: AltaDeProducto | null;
+  crearProducto?: CrearProductoDeLaCompra;
   puedeIrADatosFiscales?: boolean;
   /** Los depósitos de uso normal y activos de la sucursal, SOLO si hay más de uno (con uno, el servidor lo toma). */
   depositos: readonly Readonly<{ id: string; nombre: string }>[];

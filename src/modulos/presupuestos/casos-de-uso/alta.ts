@@ -1,3 +1,4 @@
+import { accionesDeCaso } from "../../../capacidades/permisos/declaracion";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok } from "../../../primitivas/resultado/resultado";
@@ -20,6 +21,7 @@ import {
   type R,
 } from "./comun";
 import type { DependenciasDePresupuestos, TxDePresupuestos } from "./contrato";
+import { DECLARACIONES } from "./declaraciones";
 import { traducirSucursal } from "./traducir";
 
 export type EntradaDeCrearPresupuesto = Readonly<{
@@ -114,7 +116,7 @@ async function escribir(
 }
 
 /**
- * Cargar un presupuesto nuevo, en borrador (guard `presupuestos.preparar`; la sucursal en el alcance; el cliente, activo). Repetición (`CLAVE_DE_IDEMPOTENCIA`): el mismo pedido devuelve el ya
+ * Cargar un presupuesto nuevo, en borrador (guards `presupuestos.preparar` y `presupuestos.ajustar_precio`; la sucursal en el alcance; el cliente, activo). Repetición (`CLAVE_DE_IDEMPOTENCIA`): el mismo pedido devuelve el ya
  * creado sin escribir, sin auditar y sin consumir número; el mismo id con otro contenido es `CLAVE_REUTILIZADA`. Concurrencia: dos altas a la vez se turnan en el contador y no saltean ni repiten.
  */
 export function armarCrearPresupuesto(dependencias: DependenciasDePresupuestos) {
@@ -132,7 +134,7 @@ export function armarCrearPresupuesto(dependencias: DependenciasDePresupuestos) 
             tx,
             contexto,
             dependencias.reglas,
-            "presupuestos.preparar",
+            accionesDeCaso(DECLARACIONES.crearPresupuesto),
           );
           if (!previo.ok) return previo;
           const alcance = await exigirLaSucursal(tx, contexto, pedido.valor.sucursalId);
@@ -148,7 +150,7 @@ export function armarCrearPresupuesto(dependencias: DependenciasDePresupuestos) 
 }
 
 /**
- * «Hacer otro que lo reemplaza»: anula un presupuesto ya enviado o aceptado y carga el nuevo, en UNA transacción (o las dos cosas o ninguna). Exige preparar Y anular. Repetición: el id del
+ * «Hacer otro que lo reemplaza»: anula un presupuesto ya enviado o aceptado y carga el nuevo, en UNA transacción (o las dos cosas o ninguna). Exige preparar, ajustar precios Y anular. Repetición: el id del
  * nuevo. Dos reemplazos a la vez del mismo presupuesto: entra uno; el otro encuentra el anterior ya anulado y no deja nada.
  */
 export function armarReemplazarPresupuesto(dependencias: DependenciasDePresupuestos) {
@@ -170,16 +172,9 @@ export function armarReemplazarPresupuesto(dependencias: DependenciasDePresupues
             tx,
             contexto,
             dependencias.reglas,
-            "presupuestos.preparar",
+            accionesDeCaso(DECLARACIONES.reemplazarPresupuesto),
           );
           if (!previo.ok) return previo;
-          const puedeAnular = await prepararCaso(
-            tx,
-            contexto,
-            dependencias.reglas,
-            "presupuestos.anular",
-          );
-          if (!puedeAnular.ok) return puedeAnular;
           const alcance = await exigirLaSucursal(tx, contexto, pedido.valor.sucursalId);
           if (!alcance.ok) return alcance;
           const repetido = await yaCargado(tx, contexto, pedido.valor);

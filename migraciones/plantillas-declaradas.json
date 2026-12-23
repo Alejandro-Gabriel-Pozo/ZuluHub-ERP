@@ -172,6 +172,7 @@
     "pedidos_de_pago.enviar": ["ADMINISTRADOR", "GERENTE"],
     "pedidos_de_pago.ver": ["ADMINISTRADOR", "GERENTE"],
     "permisos.ver_propios": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "presupuestos.ajustar_precio": ["ADMINISTRADOR", "GERENTE"],
     "presupuestos.anular": ["ADMINISTRADOR", "GERENTE"],
     "presupuestos.preparar": ["ADMINISTRADOR", "GERENTE"],
     "presupuestos.registrar_respuesta": ["ADMINISTRADOR", "GERENTE"],

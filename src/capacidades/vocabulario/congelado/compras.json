@@ -1872,6 +1872,19 @@
       "decision": "DEC-PAN-122"
     }
   },
+  "compras.error.anular_con_caja_cerrada": {
+    "porDefecto": "La caja ya cerró. Corregilo con un ajuste en el día de hoy, con motivo.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-compras.ts",
+        "nombre": "traducirErrorDeCompras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-216"
+    }
+  },
   "compras.error.caja_no_disponible": {
     "porDefecto": "Esa caja no se puede usar para este pago. Elegí otra.",
     "usos": [

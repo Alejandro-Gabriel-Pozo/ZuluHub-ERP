@@ -7,6 +7,11 @@ const nombre = (porDefecto: string) => nombreDeAccionDeRol(porDefecto, undefined
 export const TEXTOS_DE_ACCIONES_DE_PRESUPUESTOS = {
   "roles.accion.presupuestos.ver": nombre("Ver presupuestos"),
   "roles.accion.presupuestos.preparar": nombre("Preparar presupuestos"),
+  "roles.accion.presupuestos.ajustar_precio": nombreDeAccionDeRol(
+    "Ajustar precios de presupuestos",
+    undefined,
+    { decision: "DEC-VEN-124" },
+  ),
   "roles.accion.presupuestos.registrar_respuesta": nombre("Registrar respuestas de presupuestos"),
   "roles.accion.presupuestos.anular": nombre("Anular presupuestos"),
 } as const;
