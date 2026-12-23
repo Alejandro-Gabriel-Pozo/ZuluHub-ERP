@@ -58,7 +58,7 @@ export function repartirPrecioUnitario(
     throw new ErrorDeValor("MONEDA_DISTINTA", "reparto de precio: pesos en monedas distintas");
   }
   for (const peso of pesos) exigirPesoNoNegativo(peso, "reparto de precio");
-  return repartirPorRestosMayores(total.unidades, pesos, "reparto de precio").map(
+  return repartirPorRestosMayores(total.unidades, pesos, "reparto de precio", undefined).map(
     crearPrecioUnitario,
   );
 }
@@ -115,7 +115,7 @@ function repartirPorRestosMayores(
   total: bigint,
   pesos: readonly MontoExacto[],
   contexto: string,
-  desempate: DesempateDeRestos = "ORDEN",
+  desempate?: DesempateDeRestos,
 ): bigint[] {
   const { enteros, suma } = pesosEnteros(pesos);
 
