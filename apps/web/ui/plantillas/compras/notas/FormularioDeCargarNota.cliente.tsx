@@ -25,7 +25,7 @@ import { rutaDeLasNotas, type ClaseDeNotaParaLaRuta } from "../rutas-de-compras"
 import { TIPOS_DE_NOTA_POR_CLASE } from "./modelo-de-notas";
 import {
   ALICUOTAS_DE_LA_NOTA,
-  NOTA_VACIA,
+  notaVacia,
   armarElPedidoDeNota,
   discriminaIvaLaNota,
   huellaDeLaNota,
@@ -39,6 +39,8 @@ export type PropsDeFormularioDeCargarNota = Readonly<{
   clase: ClaseDeNotaParaLaRuta;
   /** La factura que la nota corrige: viene de la ruta y el servidor la valida (empresa, proveedor y alcance). */
   facturaId: string;
+  /** Las alícuotas de la factura que corrige (leídas en el servidor). */
+  alicuotasDeLaFactura: readonly string[];
   textos: TextosDeNotas;
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la nota es de un mes anterior. */
   hoy: string;
@@ -68,10 +70,11 @@ export function FormularioDeCargarNota({
   todaviaSePuedeAcreditar,
   devolucionesPorCubrir = [],
   registrar,
+  alicuotasDeLaFactura,
   irA = irAPorDefecto,
   esperaEntreVerificacionesMs,
 }: PropsDeFormularioDeCargarNota) {
-  const [nota, setNota] = useState<NotaEscrita>(NOTA_VACIA);
+  const [nota, setNota] = useState<NotaEscrita>(() => notaVacia(alicuotasDeLaFactura));
   const { envio, comprar, inesperado, soltarLaClave } = useEnvioDeLaCompra({
     accion: comoRegistro(registrar, (n) => n.comprobanteId),
     diccionario: {},
@@ -183,6 +186,7 @@ export function FormularioDeCargarNota({
             alCambiar={(alicuota) => {
               conImporte({ alicuota });
             }}
+            textoDeElegir={textos.sinElegir}
             opciones={ALICUOTAS_DE_LA_NOTA.map((a) => ({
               valor: a,
               etiqueta: textos.alicuotas[a] ?? a,

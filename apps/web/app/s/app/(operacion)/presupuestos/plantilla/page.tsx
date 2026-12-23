@@ -15,12 +15,10 @@ export default async function PaginaDeLaPlantillaDePresupuesto() {
       <FormularioDeLaPlantilla
         key={vigente?.version ?? 0}
         inicial={vigente?.datos ?? null}
-        cabecera={vigente?.cabecera ?? null}
         firma={vigente?.firma ?? null}
         accion={guardarPlantillaAccion.bind(null, {
           claveDeGuardado: nuevaClaveDePresupuesto(),
           versionEsperada: vigente?.version ?? 0,
-          cabeceraId: vigente?.cabecera?.id ?? null,
           firmaId: vigente?.firma.id ?? null,
         })}
       />

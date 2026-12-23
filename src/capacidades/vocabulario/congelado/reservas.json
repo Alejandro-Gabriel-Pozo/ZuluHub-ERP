@@ -1035,6 +1035,56 @@
       "decision": "DEC-RES-077"
     }
   },
+  "reservas.tarifas.temporadas": {
+    "porDefecto": "Temporadas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.agregar_temporada": {
+    "porDefecto": "Agregar temporada",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.desde": {
+    "porDefecto": "Desde",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.hasta": {
+    "porDefecto": "Hasta",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.ultima_noche": {
+    "porDefecto": "Última noche: {fecha}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    },
+    "marcadores": ["fecha"]
+  },
+  "reservas.tarifas.sin_temporadas": {
+    "porDefecto": "Todavía no hay temporadas.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.error.temporada_superpuesta": {
+    "porDefecto": "Las fechas se cruzan con otra temporada.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
   "reservas.error.tarifa_ya_existe": {
     "porDefecto": "Ya hay una tarifa con ese nombre.",
     "usos": ["DE_FICHA"],

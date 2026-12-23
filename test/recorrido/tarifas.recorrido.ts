@@ -155,4 +155,37 @@ describe.skipIf(base === null)("recorrido de tarifas", () => {
     ).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("temporadas: agregar muestra la última noche, una cruzada avisa y dar de baja la saca", async () => {
+    await pagina.reload();
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText("Todavía no hay temporadas.").waitFor();
+    const agregar = async (desde: string, hasta: string, ultima: string) => {
+      await pagina.getByRole("button", { name: "Agregar temporada" }).click();
+      const alta = pagina.getByRole("dialog");
+      await alta.getByLabel("Desde").fill(desde);
+      await alta.getByLabel("Hasta").fill(hasta);
+      await alta.getByText(`Última noche: ${ultima}`).waitFor();
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      await esperarLaAccion(pagina, () => alta.getByRole("button", { name: "Guardar" }).click());
+    };
+    await agregar("2027-01-01", "2027-03-01", "28/02/2027");
+    await pagina.getByText("Del 01/01/2027 al 01/03/2027 · 59 noches").waitFor();
+    await agregar("2027-02-01", "2027-04-01", "31/03/2027");
+    await pagina.getByText("Las fechas se cruzan con otra temporada.").waitFor();
+    await pagina.getByRole("dialog").getByRole("button", { name: "Cancelar" }).click();
+
+    await pagina.getByRole("button", { name: "Dar de baja" }).click();
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("dialog").getByRole("button", { name: "Dar de baja" }).click(),
+    );
+    await pagina.getByText("Todavía no hay temporadas.").waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from periodo_de_tarifa where empresa_id = $1 and not vigente",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

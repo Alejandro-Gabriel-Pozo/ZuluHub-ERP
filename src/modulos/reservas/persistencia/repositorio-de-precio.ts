@@ -235,6 +235,24 @@ export function crearRepositorioDePrecio(db: Kysely<ReservasDb>): RepositorioDeP
         .executeTakeFirst();
       return f?.total ?? null;
     },
+    async totalPorNoche(empresa, estadia) {
+      // Las noches de la estadía se cuentan con enteros (sin husos) y se suman las que tengan renglones fuera de ese rango, para no esconderlas.
+      const filas = await sql<{ noche: string; total: string | null }>`
+        with vigentes as (
+          select noche, importe from renglon_pactado
+           where empresa_id = ${empresa} and estadia_id = ${estadia.id} and estado = 'VIGENTE'
+        ), noches as (
+          select ${estadia.entrada}::date + g as noche
+            from generate_series(0, ${estadia.salida}::date - ${estadia.entrada}::date - 1) as g
+          union
+          select noche from vigentes
+        )
+        select n.noche::text as noche, sum(v.importe)::numeric(18,2)::text as total
+          from noches n left join vigentes v on v.noche = n.noche
+         group by n.noche
+         order by n.noche`.execute(db);
+      return filas.rows;
+    },
     async quitarImporteSuelto(empresa, estadiaId) {
       await db
         .updateTable("estadia")

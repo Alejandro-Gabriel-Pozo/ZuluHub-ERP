@@ -140,6 +140,7 @@ export const FICHA_DE_TICKETS_DEL_DIA = {
       hace: "agrega-una-fila",
       sinPermiso: "APAGADO",
     },
+    // C2 (DEC-VEN-112): la casilla de la hoja «Devolver» es un campo, no un botón; se ofrece a quien tiene `devoluciones.registrar_sin_nota_de_credito`.
     {
       id: "devolver-ok",
       texto: "ventas.ticket.devolver",
@@ -167,6 +168,10 @@ export const FICHA_DE_TICKETS_DEL_DIA = {
     ANULAR_SIN_CAJA: "ventas.ticket.abrir_la_caja_para_devolver",
   },
   textos: {
+    "roles.accion.devoluciones.registrar_sin_nota_de_credito": {
+      usos: ["casilla de la hoja «Devolver», solo con ese permiso"],
+      fuente: DEL_DUENO,
+    },
     "ventas.tickets.titulo": {
       usos: [`${USO}textos-de-tickets-del-dia.ts`, "título de la lista y de la ficha"],
       fuente: DEL_DUENO,

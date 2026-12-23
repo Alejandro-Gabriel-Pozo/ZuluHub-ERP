@@ -125,6 +125,16 @@ const formaDeAnulacionDeIngreso = z.object({
   motivo: texto,
 });
 
+const formaDeDevolucionDeIngreso = z.object({
+  claveDeIdempotencia: identificador,
+  cajaId: identificador,
+  ingresoId: identificador,
+  medioDePagoId: identificador,
+  cuentaDeCobroId: identificador.nullable(),
+  importe: montoDeLaPantalla,
+  motivo: texto,
+});
+
 /** Un importe en pesos: la moneda la fija esta capa (ARS), nunca el navegador. */
 const enPesos = (monto: string): ImporteJson => ({ moneda: ARS, monto });
 
@@ -300,6 +310,23 @@ export type EntradaWebDeAnulacionDeIngreso = Readonly<{
   movimientoDeDineroId: string;
   motivo: string;
 }>;
+
+export type EntradaWebDeDevolucionDeIngreso = Readonly<{
+  claveDeIdempotencia: string;
+  cajaId: string;
+  ingresoId: string;
+  medioDePagoId: string;
+  cuentaDeCobroId: string | null;
+  importe: ImporteJson;
+  motivo: string;
+}>;
+
+export function entradaDeDevolucionDeIngreso(
+  crudo: unknown,
+): Resultado<EntradaWebDeDevolucionDeIngreso, ErrorDeEntrada> {
+  const forma = leer(formaDeDevolucionDeIngreso, crudo);
+  return forma.ok ? ok({ ...forma.valor, importe: enPesos(forma.valor.importe) }) : forma;
+}
 
 export function entradaDeIngresoDeDinero(
   crudo: unknown,

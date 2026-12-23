@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEVOLUCION_VACIA,
   INGRESO_VACIO,
   RUTA_DE_INGRESO_DE_DINERO,
   armarElPedidoDeAnulacionDeIngreso,
+  armarElPedidoDeDevolucionDeIngreso,
   armarElPedidoDeIngreso,
   mediosDelIngresoListado,
   nombreDelMedioDelIngreso,
+  puedeDevolverElIngreso,
   puedeRegistrarElIngreso,
+  tieneDevoluciones,
 } from "../../apps/web/ui/plantillas/caja/modelo-de-ingreso-de-dinero";
 
 /** El modelo de «Ingreso de dinero»: cuándo se puede enviar y qué viaja al servidor. Previene: un importe cero o mal escrito que se envía y un pedido con un dato de más o de menos. */
@@ -81,6 +85,7 @@ describe("modelo del ingreso de dinero", () => {
       concepto: null,
       quienPago: null,
       anulado: false,
+      devuelto: { monto: "0.00" },
       medios,
     });
     expect(mediosDelIngresoListado(ingreso(m("EFECTIVO", null, null)))).toBe("Efectivo");
@@ -91,5 +96,60 @@ describe("modelo del ingreso de dinero", () => {
     expect(mediosDelIngresoListado(ingreso(m("EFECTIVO", null, null), m("QR", null, "QR 1")))).toBe(
       "Efectivo, QR · QR 1",
     );
+  });
+});
+
+describe("modelo de devolver un ingreso", () => {
+  const devolucion = {
+    medioDePagoId: "m-ef",
+    cuentaDeCobroId: "",
+    importe: "300.00",
+    motivo: "Canceló",
+  };
+
+  it("la hoja nace vacía y se envía solo con medio, importe positivo y motivo", () => {
+    expect(DEVOLUCION_VACIA).toEqual({
+      medioDePagoId: "",
+      cuentaDeCobroId: "",
+      importe: "",
+      motivo: "",
+    });
+    expect(puedeDevolverElIngreso(devolucion)).toBe(true);
+    expect(puedeDevolverElIngreso({ ...devolucion, medioDePagoId: "" })).toBe(false);
+    expect(puedeDevolverElIngreso({ ...devolucion, motivo: "   " })).toBe(false);
+    for (const importe of ["", "0", "0.00", "-1", "1,5", "1.234"]) {
+      expect(puedeDevolverElIngreso({ ...devolucion, importe })).toBe(false);
+    }
+  });
+
+  it("el pedido lleva la clave, la caja y el ingreso; la cuenta vacía viaja como nula", () => {
+    expect(armarElPedidoDeDevolucionDeIngreso("k", "c", "i", devolucion)).toEqual({
+      claveDeIdempotencia: "k",
+      cajaId: "c",
+      ingresoId: "i",
+      medioDePagoId: "m-ef",
+      cuentaDeCobroId: null,
+      importe: "300.00",
+      motivo: "Canceló",
+    });
+    expect(
+      armarElPedidoDeDevolucionDeIngreso("k", "c", "i", { ...devolucion, cuentaDeCobroId: "cu" })
+        .cuentaDeCobroId,
+    ).toBe("cu");
+  });
+
+  it("hay devoluciones solo si el importe devuelto no es cero", () => {
+    const ingreso = (monto: string) => ({
+      id: "i",
+      importe: { monto: "500.00" },
+      concepto: null,
+      quienPago: null,
+      anulado: false,
+      devuelto: { monto },
+      medios: [],
+    });
+    expect(tieneDevoluciones(ingreso("0.00"))).toBe(false);
+    expect(tieneDevoluciones(ingreso("0.01"))).toBe(true);
+    expect(tieneDevoluciones(ingreso("100.00"))).toBe(true);
   });
 });
