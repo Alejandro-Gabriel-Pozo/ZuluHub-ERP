@@ -4,6 +4,7 @@ import type { Respuesta } from "../../../../../src/capacidades/experiencia/respu
 import {
   agregarUnProveedorParaComprar,
   buscarProductosParaComprar,
+  buscarProveedoresDeLaCompra,
   buscarProveedoresParaComprar,
   cotizarLaCompraDelFormulario,
   cotizarLaFacturaDelFormulario,
@@ -50,6 +51,12 @@ export async function buscarProveedoresAccion(
   texto: string,
 ): Promise<Respuesta<readonly ProveedorParaElegir[]>> {
   return buscarProveedoresParaComprar(texto);
+}
+
+export async function buscarProveedoresDeLaCompraAccion(
+  texto: string,
+): Promise<Respuesta<Readonly<{ proveedores: readonly ProveedorParaElegir[]; hayMas: boolean }>>> {
+  return buscarProveedoresDeLaCompra(texto);
 }
 
 export async function agregarProveedorAccion(

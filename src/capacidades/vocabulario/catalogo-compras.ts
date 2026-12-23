@@ -1,9 +1,9 @@
+import { TEXTOS_DE_BUSQUEDAS_DE_COMPRAS } from "./textos-de-busquedas-de-compras";
 import { TEXTOS_DE_EXPORTACION_DE_COMPRAS } from "./textos-de-exportacion-de-compras";
 import { TEXTOS_DE_RUBROS_DE_GASTO } from "./textos-de-rubros-de-gasto";
 
 /**
- * Los textos del módulo `compras` (prefijo `compras.`, E9-T15; `e9-compras-especificacion.md` §10). Ninguno es nuevo: todos salen de los que el
- * dueño aprobó el 09/11/2026 en los prototipos `compra.html` («Textos aprobados»), `control.html` y `orden.html` («Textos nuevos»), que son la
+ * Los textos del módulo `compras` (prefijo `compras.`, E9-T15; `e9-compras-especificacion.md` §10). Ninguno es nuevo: todos salen de los que el dueño aprobó el 09/11/2026 en los prototipos `compra.html` («Textos aprobados»), `control.html` y `orden.html` («Textos nuevos»), que son la
  * fuente de cada grupo de abajo (repositorio de documentos, `10-ux-ui/prototipos-gastronomia/`). Lo que esa lista no trae no se agrega acá: los
  * errores sin texto aprobado (`CLAVE_REUTILIZADA`, `COMPRA_CONSUMIDA`, `COMPROBANTE_YA_PAGADO`, `COMPROBANTE_NO_PAGABLE`, `CORRECCION_DESACTUALIZADA`,
  * `SIN_CAMBIOS`, `MOTIVO_REQUERIDO`, `PROVEEDOR_CON_OTRO_DOCUMENTO`, `FECHA_INVALIDA`, `MEDIO_INVALIDO`, `CONVERSION_NO_EXACTA`, `DIMENSION_DISTINTA`, `PRODUCTO_NO_COMPRABLE`, `FUNCION_NO_INCLUIDA`, `*_DESACTUALIZADA`) se muestran con el mensaje genérico que ya existe, y las
@@ -396,4 +396,5 @@ export const TEXTOS_DE_COMPRAS = {
   },
   ...TEXTOS_DE_EXPORTACION_DE_COMPRAS,
   ...TEXTOS_DE_RUBROS_DE_GASTO,
+  ...TEXTOS_DE_BUSQUEDAS_DE_COMPRAS,
 } as const;

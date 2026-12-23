@@ -46,6 +46,8 @@ export type ProductoParaComprarEnLaPantalla = Readonly<{
 
 export type ProductosParaComprarEnLaPantalla = Readonly<{
   productos: readonly ProductoParaComprarEnLaPantalla[];
+  /** Quedaron productos afuera del tope: la pantalla invita a escribir para ver más. */
+  hayMas: boolean;
 }>;
 
 export function buscarLosProductosParaComprar(
@@ -59,15 +61,16 @@ export function buscarLosProductosParaComprar(
     entradaDeProductosParaComprar,
     async (entrada) =>
       entrada.ninguno
-        ? ok([])
+        ? ok({ productos: [], hayMas: false })
         : d
             .consultas()
             .productosParaComprar(
               contexto,
               entrada.texto === undefined ? {} : { texto: entrada.texto },
             ),
-    (lista) => ({
-      productos: lista.map((p) => ({
+    ({ productos, hayMas }) => ({
+      hayMas,
+      productos: productos.map((p) => ({
         productoId: p.productoId,
         nombre: p.nombre,
         unidadBase: p.unidadBase,
