@@ -5,6 +5,7 @@ import {
   cerrarElDiaDeLaSucursal,
   corregirElMedioDelCobro,
   darElConformeDeLaSucursal,
+  registrarLaDiferenciaDelDia,
   declararElTotalDeLaSucursal,
   empezarElCierreDeLaSucursal,
 } from "../../../servidor/cierre-del-dia";
@@ -35,4 +36,8 @@ export async function declararElTotalAccion(entrada: unknown) {
 
 export async function darElConformeAccion(entrada: unknown) {
   return darElConformeDeLaSucursal(entrada);
+}
+
+export async function registrarDiferenciaAccion(entrada: unknown) {
+  return registrarLaDiferenciaDelDia(entrada);
 }

@@ -8,6 +8,7 @@ import {
   darDeAltaLaTarifa,
   darDeAltaLaTemporada,
   guardarLaTarifa,
+  guardarLosPrecios,
   sacarElConcepto,
 } from "../../../servidor/tarifas-de-reservas";
 
@@ -92,4 +93,16 @@ export async function darDeBajaTemporadaAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return bajarLaTemporada(tarifaId, versionEsperada, temporadaId);
+}
+
+export async function guardarPreciosAccion(
+  claveDeCreacion: string,
+  tarifaId: string,
+  versionEsperada: number,
+  temporadaId: string,
+  cambios: readonly unknown[],
+  previo: ResultadoDeAccion,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return guardarLosPrecios(claveDeCreacion, tarifaId, versionEsperada, temporadaId, cambios);
 }

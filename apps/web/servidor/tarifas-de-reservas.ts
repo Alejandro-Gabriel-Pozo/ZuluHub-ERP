@@ -6,6 +6,7 @@ import {
   agregarElConcepto,
   agregarLaTemporada,
   cambiarElEstadoDeLaTarifa as cambiarElEstadoDeLaTarifaWeb,
+  cargarLosPrecios,
   crearLaTarifa,
   darDeBajaLaTemporada,
   editarLaTarifa,
@@ -34,6 +35,7 @@ export const dependenciasDeTarifas: DependenciasDeTarifasWeb = {
   casosDeUso: web.casosDeUsoDeTarifas,
   consultas: web.consultasDeTarifas,
   catalogo: web.consultasDeCatalogo,
+  reservas: web.consultasDeReservas,
   respuesta: dependenciasDeSesion.respuesta,
 };
 
@@ -181,6 +183,24 @@ export function bajarLaTemporada(
       tarifaId,
       versionEsperada,
       temporadaId,
+    }),
+  );
+}
+
+export function guardarLosPrecios(
+  claveDeCreacion: string,
+  tarifaId: string,
+  versionEsperada: number,
+  temporadaId: string,
+  cambios: unknown,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    cargarLosPrecios(dependenciasDeTarifas, contexto, sucursalId, {
+      claveDeCreacion,
+      tarifaId,
+      versionEsperada,
+      temporadaId,
+      cambios,
     }),
   );
 }
