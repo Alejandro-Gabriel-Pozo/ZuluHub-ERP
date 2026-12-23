@@ -835,10 +835,8 @@
       "legada": true
     },
     "compras.cerrarPedidoDePago": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Cierre de un pedido de pago para que no reciba más respuestas por correo (18/12/2026, DEC-COM-205): sin pantalla hasta la de pedidos de pago, con sus textos y ficha aceptados.",
-      "tramo": "Pantalla «Pedir pago a Administración» (ver, anular y cerrar pedidos), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
     },
     "compras.completarDatosDeRetencion": {
       "estado": "CON_PANTALLA",
@@ -1043,10 +1041,8 @@
       "ruta": "web:/s/app/compras/ordenes"
     },
     "compras.listarPedidosDePago": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Pedido de pago a Administración (17/12/2026): la consulta está hecha; la pantalla de pedidos de pago es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
-      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago"
     },
     "compras.listarRespuestasDePedidos": {
       "estado": "CON_PANTALLA",
@@ -1111,10 +1107,8 @@
       "ruta": "web:/s/app/compras/ordenes/[id]"
     },
     "compras.obtenerPedidoDePago": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Pedido de pago a Administración (17/12/2026): la consulta está hecha; la pantalla de pedidos de pago es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
-      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
     },
     "compras.obtenerTolerancias": {
       "estado": "SOLO_SERVIDOR",

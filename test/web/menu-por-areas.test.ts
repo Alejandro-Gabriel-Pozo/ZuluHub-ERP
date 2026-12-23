@@ -609,6 +609,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "compras.nivel.titulo",
       ],
       [
+        "pedidos-de-pago",
+        "compras",
+        "compras",
+        "compras",
+        "pedidos_de_pago.ver",
+        "/compras/pedidos-de-pago",
+        "roles.accion.pedidos_de_pago.ver",
+      ],
+      [
         "respuestas-de-pedidos",
         "compras",
         "compras",
@@ -953,6 +962,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "retenciones-incompletas",
     "rubros-de-gasto",
     "nivel-de-compras",
+    "pedidos-de-pago",
     "respuestas-de-pedidos",
     "destinatario-de-pedidos",
     "libro-iva-compras",
@@ -1088,6 +1098,12 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
             ],
             ["pantalla", "rubros-de-gasto", "/compras/rubros-de-gasto", "compras.rubro.titulo"],
             ["pantalla", "nivel-de-compras", "/compras/nivel", "compras.nivel.titulo"],
+            [
+              "pantalla",
+              "pedidos-de-pago",
+              "/compras/pedidos-de-pago",
+              "roles.accion.pedidos_de_pago.ver",
+            ],
             [
               "pantalla",
               "respuestas-de-pedidos",

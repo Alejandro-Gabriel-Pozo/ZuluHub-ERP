@@ -11,11 +11,40 @@ const USO = [
 ] as const;
 const DEL_DUENO = { decision: "DEC-COM-206" } as const;
 
+const DE_LA_PANTALLA_DE_PEDIDOS = { decision: "DEC-COM-223" } as const;
+const USO_DE_PEDIDOS = [
+  {
+    como: "FUNCION",
+    archivo: "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+    nombre: "textosDePedidos",
+  },
+] as const;
+
 export const TEXTOS_DE_RESPUESTAS_DE_PEDIDOS = {
   "compras.pedidos_de_pago.respuestas_titulo": {
     porDefecto: "Respuestas a los pedidos de pago",
     usos: USO,
     fuente: { decision: "DEC-COM-213" },
+  },
+  "compras.pedidos_de_pago.sin_enviar": {
+    porDefecto: "Sin enviar",
+    usos: USO_DE_PEDIDOS,
+    fuente: DE_LA_PANTALLA_DE_PEDIDOS,
+  },
+  "compras.pedidos_de_pago.no_se_pudo_enviar": {
+    porDefecto: "No se pudo enviar",
+    usos: USO_DE_PEDIDOS,
+    fuente: DE_LA_PANTALLA_DE_PEDIDOS,
+  },
+  "compras.pedidos_de_pago.cerrar": {
+    porDefecto: "Cerrar pedido",
+    usos: USO_DE_PEDIDOS,
+    fuente: DE_LA_PANTALLA_DE_PEDIDOS,
+  },
+  "compras.pedidos_de_pago.cerrar_aviso": {
+    porDefecto: "Las respuestas que lleguen después se descartan.",
+    usos: USO_DE_PEDIDOS,
+    fuente: DE_LA_PANTALLA_DE_PEDIDOS,
   },
   "compras.pedidos_de_pago.respuesta_dudosa": {
     porDefecto: "Dudosa",

@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { productoDeBase } from "../integracion/catalogo-apoyo";
 import { proveedorDeBase } from "../integracion/compras-apoyo";
 import { cuitUnico } from "../integracion/unicos";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
@@ -134,6 +135,31 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
         "select count(*) as n from trabajo where empresa_id = $1 and tipo = 'enviar_pedido_de_pago'",
       ),
     ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("menú → «Pedidos de pago» → detalle → un DOBLE CLIC en «Cerrar pedido» deja UN cierre", async () => {
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    await ir("/compras/pedidos-de-pago");
+    const menu = await abrirAreaDelMenu(pagina, "Compras");
+    expect(
+      await menu.getByRole("link", { name: "Ver los pedidos de pago" }).getAttribute("href"),
+    ).toBe("/compras/pedidos-de-pago");
+    await pagina.keyboard.press("Escape");
+    await pagina.getByRole("link", { name: /PP-000001/ }).click();
+    await pagina.waitForURL(/\/compras\/pedidos-de-pago\/[0-9a-f-]{36}$/);
+    const id = pagina.url().split("/").at(-1) ?? "";
+    await ir(`/compras/pedidos-de-pago/${id}`);
+    await pagina.getByRole("button", { name: "Cerrar pedido", exact: true }).click();
+    const hoja = pagina.getByRole("dialog");
+    await hoja.getByText("Las respuestas que lleguen después se descartan.").waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await hoja.getByRole("button", { name: "Cerrar pedido", exact: true }).dblclick();
+    await expect.poll(() => pagina.getByRole("button", { name: "Cerrar pedido" }).count()).toBe(0);
+    expect(await contar("select count(*) as n from cierre_de_pedido where empresa_id = $1")).toBe(
+      1,
+    );
     expect(vigilante.tomar()).toEqual([]);
   });
 });
