@@ -1,7 +1,10 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
-import { entradaDeCargarLaFactura } from "./entradas-de-factura-de-la-compra";
+import {
+  entradaDeAvisosDeLaFactura,
+  entradaDeCargarLaFactura,
+} from "./entradas-de-factura-de-la-compra";
 import { accionDeCompras } from "./errores-de-compras";
 import type { Web } from "./web";
 
@@ -13,6 +16,13 @@ export type DependenciasDeFacturaDeLaCompraWeb = Readonly<{
   casosDeUso: () => Pick<ReturnType<Web["casosDeUsoDeCompras"]>, "cargarLaFacturaDeLaCompra">;
   respuesta: DependenciasDeRespuesta;
 }>;
+
+export type DependenciasDeAvisosDeLaFacturaWeb = Readonly<{
+  consultas: () => Pick<ReturnType<Web["consultasDeCompras"]>, "avisosAlCargarLaFactura">;
+  respuesta: DependenciasDeRespuesta;
+}>;
+
+export type AvisosParaLaPantalla = Readonly<{ masCantidad: boolean; otroPrecio: boolean }>;
 
 export type FacturaCargadaParaLaPantalla = Readonly<{
   comprobanteId: string;
@@ -31,5 +41,23 @@ export function cargarLaFacturaDeLaCompra(
     entradaDeCargarLaFactura,
     (entrada) => d.casosDeUso().cargarLaFacturaDeLaCompra(contexto, entrada),
     (salida) => ({ comprobanteId: salida.comprobanteId, yaExistia: salida.yaExistia }),
+  );
+}
+
+/** Los dos avisos de la factura que se está cargando. Es una LECTURA: no escribe ni frena. Sin compra visible, ningún aviso. */
+export function avisarSobreLaFactura(
+  d: DependenciasDeAvisosDeLaFacturaWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<AvisosParaLaPantalla>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    entradaDeAvisosDeLaFactura,
+    (entrada) => d.consultas().avisosAlCargarLaFactura(contexto, entrada),
+    (avisos) => ({
+      masCantidad: avisos?.masCantidad ?? false,
+      otroPrecio: avisos?.otroPrecio ?? false,
+    }),
   );
 }

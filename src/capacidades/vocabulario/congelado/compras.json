@@ -2512,6 +2512,32 @@
     },
     "largoMaximo": 120
   },
+  "compras.factura.aviso_mas_cantidad": {
+    "porDefecto": "La factura trae más cantidad que la recibida",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/factura-de-la-compra/textos-de-factura-de-la-compra.ts",
+        "nombre": "textosDeFacturaDeLaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-220"
+    }
+  },
+  "compras.factura.aviso_otro_precio": {
+    "porDefecto": "La factura trae otro precio que el del stock",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/factura-de-la-compra/textos-de-factura-de-la-compra.ts",
+        "nombre": "textosDeFacturaDeLaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-220"
+    }
+  },
   "compras.factura.percepcion_iva": {
     "porDefecto": "Percepción de IVA",
     "usos": [

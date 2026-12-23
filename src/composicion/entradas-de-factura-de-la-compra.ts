@@ -34,3 +34,34 @@ export function entradaDeCargarLaFactura(
     factura: aFacturaWeb(leida.valor.factura),
   });
 }
+
+/** Los avisos: la compra y las líneas que ya se escribieron (renglón, cantidad, precio y alícuota). Solo eso. */
+const formaDeAvisos = z.strictObject({
+  recepcionId: identificador,
+  lineas: formaDeFactura.shape.lineas,
+});
+
+export function entradaDeAvisosDeLaFactura(crudo: unknown): Resultado<
+  Readonly<{
+    recepcionId: string;
+    lineas: readonly Readonly<{
+      renglon: number;
+      cantidadFacturada: string;
+      precioNeto: string;
+      alicuota: string | null;
+    }>[];
+  }>,
+  ErrorDeEntrada
+> {
+  const leida = leer(formaDeAvisos, crudo);
+  if (!leida.ok) return leida;
+  return ok({
+    recepcionId: leida.valor.recepcionId,
+    lineas: leida.valor.lineas.map((l) => ({
+      renglon: l.renglon,
+      cantidadFacturada: l.cantidadFacturada,
+      precioNeto: l.precioNeto,
+      alicuota: l.alicuota ?? null,
+    })),
+  });
+}

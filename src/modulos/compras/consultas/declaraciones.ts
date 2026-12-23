@@ -15,6 +15,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   cotizarCompra: { accion: "recepciones.registrar" },
   nivelParaComprar: { accion: "recepciones.registrar" },
   cotizarFactura: { accion: "comprobantes_de_proveedor.registrar" },
+  avisosAlCargarLaFactura: { accion: "comprobantes_de_proveedor.registrar" },
   proveedoresDelProducto: { accion: "recepciones.ver" },
   proponerConciliacion: { accion: "conciliaciones.ver" },
   listarRecepcionesSeparadas: { accion: "recepciones.ver" },
