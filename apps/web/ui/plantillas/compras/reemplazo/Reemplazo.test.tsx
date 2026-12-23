@@ -131,7 +131,13 @@ describe("FormularioDeReemplazar", () => {
     recepcionId: COMPRA,
     facturaVigenteVistaId: FACTURA,
     renglones: renglonesDeLaCompra([
-      { numero: 1, producto: "Harina 000", cantidadEnStock: "2000.0000", unidadDeStockId: "GRAMO" },
+      {
+        numero: 1,
+        producto: "Harina 000",
+        cantidadEnStock: "2000.0000",
+        unidadDeStockId: "GRAMO",
+        alicuotaDeLaFicha: "10.5",
+      },
     ]),
   };
 
@@ -403,7 +409,8 @@ describe("FormularioDeReemplazar", () => {
       motivo: MOTIVO,
     });
     expect(pedido.factura).toMatchObject({
-      lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1", alicuota: "21" }],
+      // El IVA arranca con el de la ficha del producto, no con 21 %.
+      lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1", alicuota: "10.5" }],
     });
   });
 

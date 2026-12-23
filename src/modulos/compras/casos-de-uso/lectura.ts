@@ -133,6 +133,8 @@ export type FichaDeCompra = Readonly<{
   lineas: readonly (LineaDeRecepcion &
     Readonly<{
       productoNombre: string | null;
+      /** La alícuota de IVA de la ficha del producto: con la que arranca el renglón de una factura de esta compra; `null` si no tiene. */
+      alicuotaDeLaFicha: string | null;
       /** La unidad en que entra al stock (la base del producto); `null` si el producto no se pudo leer. */
       unidadDeStockId: string | null;
       /** El nombre de la presentación (la «caja», el «pack»), o `null` si se compró en la unidad. */
@@ -277,6 +279,7 @@ export async function fichaDeCompraDentro(
       return {
         ...l,
         productoNombre: productos.get(l.productoId)?.nombre ?? null,
+        alicuotaDeLaFicha: productos.get(l.productoId)?.alicuota ?? null,
         unidadDeStockId: productos.get(l.productoId)?.unidadBaseId ?? null,
         presentacionNombre:
           l.presentacionId === null ? null : (presentaciones.get(l.presentacionId) ?? null),

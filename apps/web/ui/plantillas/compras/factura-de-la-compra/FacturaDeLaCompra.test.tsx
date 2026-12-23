@@ -54,7 +54,13 @@ const formulario = (servidor: ReturnType<typeof servidorFalso>, pideCuit = false
     hoy="2026-12-22"
     recepcionId={COMPRA}
     renglones={renglonesDeLaCompra([
-      { numero: 1, producto: "Harina 000", cantidadEnStock: "2000.0000", unidadDeStockId: "GRAMO" },
+      {
+        numero: 1,
+        producto: "Harina 000",
+        cantidadEnStock: "2000.0000",
+        unidadDeStockId: "GRAMO",
+        alicuotaDeLaFicha: "10.5",
+      },
     ])}
     pideCuit={pideCuit}
     cotizarFactura={servidor.cotizarFactura}
@@ -89,6 +95,22 @@ describe("FormularioDeCargarLaFactura", () => {
       "factura",
       "recepcionId",
     ]);
+  });
+
+  it("el IVA arranca con el de la ficha y se puede cambiar: el que se ve es el que sale", async () => {
+    const servidor = servidorFalso({ masCantidad: false, otroPrecio: false });
+    await render(formulario(servidor));
+    await userEvent.selectOptions(page.getByLabelText("Tipo"), "FACTURA_A");
+    const iva = page.getByLabelText("IVA: Harina 000");
+    await expect.element(iva).toHaveValue("10.5");
+    await userEvent.fill(page.getByLabelText("Precio neto"), "3");
+    await vi.waitFor(() =>
+      expect(servidor.consultas.at(-1)).toMatchObject({ lineas: [{ alicuota: "10.5" }] }),
+    );
+    await userEvent.selectOptions(iva, "21");
+    await vi.waitFor(() =>
+      expect(servidor.consultas.at(-1)).toMatchObject({ lineas: [{ alicuota: "21" }] }),
+    );
   });
 
   it("el CUIT se pide solo si el proveedor no lo tiene, y cumple accesibilidad", async () => {
