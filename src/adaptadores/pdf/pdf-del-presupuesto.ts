@@ -23,7 +23,10 @@ export type HojaDePresupuesto = Readonly<{
   titulo: string;
   /** Sobre el título; `null` en el firmado. */
   marca: string | null;
-  cabecera: Uint8Array | null;
+  /** PNG o JPG; `null` sin logo. */
+  logo: Uint8Array | null;
+  /** Quién emite (razón social y CUIT): va debajo del logo, antes del título. */
+  emisor: readonly ParDelPdf[];
   datos: readonly ParDelPdf[];
   columnas: readonly string[];
   secciones: readonly SeccionDeLaHoja[];
@@ -43,7 +46,8 @@ const ANCHO = mm(210);
 const ALTO = mm(297);
 const MARGEN = mm(15);
 const UTIL = ANCHO - 2 * MARGEN;
-const ALTO_DE_LA_CABECERA = mm(35);
+const ANCHO_DEL_LOGO = mm(60);
+const ALTO_DEL_LOGO = mm(22);
 const ALTO_DE_LA_FIRMA = mm(22);
 const ANCHO_DE_LA_FIRMA = mm(60);
 const AIRE = mm(3);
@@ -154,11 +158,14 @@ export async function generarPdfDelPresupuesto(
   };
 
   paginaNueva();
-  if (hoja.cabecera !== null) {
-    doc.image(hoja.cabecera, MARGEN, y, { fit: [UTIL, ALTO_DE_LA_CABECERA], align: "center" });
-    y += ALTO_DE_LA_CABECERA;
+  // El logo, arriba a la izquierda y encima del nombre de quien emite (dueño, como en la factura).
+  if (hoja.logo !== null) {
+    doc.image(hoja.logo, MARGEN, y, { fit: [ANCHO_DEL_LOGO, ALTO_DEL_LOGO] });
+    y += ALTO_DEL_LOGO;
     espacio();
   }
+  for (const dato of hoja.emisor) poner(par(p, dato));
+  espacio();
   if (hoja.marca !== null) poner(bloqueDeTexto(p, hoja.marca, TITULO));
   poner(bloqueDeTexto(p, hoja.titulo, TITULO));
   for (const dato of hoja.datos) poner(par(p, dato));

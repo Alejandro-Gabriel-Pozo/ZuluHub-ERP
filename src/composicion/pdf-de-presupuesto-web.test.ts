@@ -1,5 +1,6 @@
 import { inflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
+import { fixture } from "../../test/utilidades/imagenes";
 import type { DocumentoDePresupuesto } from "../modulos/presupuestos/publico";
 import { armarPdfDePresupuesto, hojaDelPresupuesto } from "./pdf-de-presupuesto-web";
 
@@ -148,6 +149,22 @@ describe("el PDF", () => {
     }
     expect(texto).not.toMatch(/firma digital|valor legal|BORRADOR/i);
   });
+
+  it.each(["logo-pedernal-a-piedra.png", "logo-pedernal-a-piedra.jpg", "logo-pedernal-b-p.png"])(
+    "con el logo %s lo dibuja una vez, antes de quien emite",
+    async (nombre) => {
+      // Sin la firma, la única imagen de la hoja es el logo.
+      const sinLogo = documento({ emitidoEn: null, firma: null, logo: null });
+      const imagenes = async (d: DocumentoDePresupuesto) =>
+        Buffer.from(await armarPdfDePresupuesto(d))
+          .toString("latin1")
+          .split("/Subtype /Image").length - 1;
+      expect(await imagenes(sinLogo)).toBe(0);
+      expect(await imagenes({ ...sinLogo, logo: fixture("activos", nombre) })).toBeGreaterThan(0);
+      const h = hojaDelPresupuesto(documento());
+      expect(h.emisor.map((x) => x.rotulo)).toEqual(["Razón social", "CUIT"]);
+    },
+  );
 
   it("los mismos datos dan los mismos bytes", async () => {
     expect(await armarPdfDePresupuesto(documento())).toEqual(

@@ -45,6 +45,8 @@ export type PropsDeFichaDelTicket = Readonly<{
   imprimir: (pedido: unknown) => Promise<Respuesta<PapelDeTicket>>;
   /** Lo cobrado por medio y las devoluciones hechas (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026); `null` si no se pudo leer (sin «Devolver» ni la sección). */
   hojaDeDevolver: DatosDeLaHoja | null;
+  /** Se ofrece «Devolver sin nota de crédito» (permiso leído por el servidor). */
+  ofreceSinNota?: boolean | undefined;
   devolver: (pedido: unknown) => Promise<Respuesta<DevolucionHecha>>;
   anularDevolucion: (pedido: unknown) => Promise<Respuesta<DevolucionAnulada>>;
   /** Genera el id del ejemplar de anulación (una vez por intento). Sin decirlo, un UUID del navegador: la página de servidor no puede pasar funciones. */
@@ -67,6 +69,7 @@ export function FichaDelTicket({
   anular,
   imprimir,
   hojaDeDevolver,
+  ofreceSinNota,
   devolver,
   anularDevolucion,
   nuevoId = () => crypto.randomUUID(),
@@ -296,6 +299,7 @@ export function FichaDelTicket({
       {devolviendo && hojaDeDevolver !== null ? (
         <HojaDeDevolver
           hoja={hojaDeDevolver}
+          ofreceSinNota={ofreceSinNota}
           textos={textos}
           textosDeCobrar={textosDeCobrar}
           devolver={devolver}

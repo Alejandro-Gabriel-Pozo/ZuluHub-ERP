@@ -218,6 +218,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0223_plantilla_de_presupuesto.sql",
         "0224_emision_de_presupuesto.sql",
         "0227_incluidos_copiados_sin_motivo.sql",
+        "0230_correccion_de_medio_solo_cobro_vigente.sql",
         "0233_devolucion_cubierta_no_se_anula.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
@@ -418,6 +419,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0223_plantilla_de_presupuesto.sql",
           "0224_emision_de_presupuesto.sql",
           "0227_incluidos_copiados_sin_motivo.sql",
+          "0230_correccion_de_medio_solo_cobro_vigente.sql",
           "0233_devolucion_cubierta_no_se_anula.sql",
         ],
       });
@@ -725,6 +727,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0223_plantilla_de_presupuesto.sql",
         "0224_emision_de_presupuesto.sql",
         "0227_incluidos_copiados_sin_motivo.sql",
+        "0230_correccion_de_medio_solo_cobro_vigente.sql",
         "0233_devolucion_cubierta_no_se_anula.sql",
       ]);
     } finally {

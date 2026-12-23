@@ -76,10 +76,12 @@ export function hojaDelPresupuesto(d: DocumentoDePresupuesto): HojaDePresupuesto
   return {
     titulo: `${t("presupuestos.pdf.titulo")} · ${t("presupuestos.campo.numero")} ${d.numero}`,
     marca: d.emitidoEn === null ? t("presupuestos.pdf.borrador") : null,
-    cabecera: d.logo,
-    datos: [
+    logo: d.logo,
+    emisor: [
       ...par("presupuestos.plantilla.razon_social", m.razonSocial),
       ...par("presupuestos.plantilla.cuit", cuitConGuiones(m.cuit as Cuit)),
+    ],
+    datos: [
       ...par("presupuestos.campo.titulo", d.titulo),
       ...par("presupuestos.campo.subtitulo", d.subtitulo),
       ...par("presupuestos.campo.cliente", d.cliente),
