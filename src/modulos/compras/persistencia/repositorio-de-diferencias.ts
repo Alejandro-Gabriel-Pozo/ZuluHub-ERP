@@ -10,6 +10,7 @@ import type {
 import {
   crearLectorDeComprobantesConDiferencias,
   facturaEnElAlcance,
+  type EstadoDeDiferencia,
   type LectorDeComprobantesConDiferencias,
 } from "./comprobantes-con-diferencias";
 import type { ComprasDb } from "./esquema";
@@ -19,7 +20,7 @@ import {
 } from "./datos-para-mostrar-de-diferencias";
 import { esUuid } from "./filas";
 
-export type EstadoDeDiferencia = "ABIERTA" | "ESPERANDO_DOCUMENTO" | "RESUELTA" | "ANULADA";
+export type { EstadoDeDiferencia };
 export type ResolucionGuardada = ResolucionManual | "DENTRO_DE_TOLERANCIA";
 
 export type DiferenciaGuardada = Readonly<{

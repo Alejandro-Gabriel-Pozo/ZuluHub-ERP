@@ -2,7 +2,8 @@ import { sql, type Kysely } from "kysely";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import { comprobanteEnElAlcance } from "./alcance-de-comprobantes";
 import type { ComprasDb } from "./esquema";
-import type { EstadoDeDiferencia } from "./repositorio-de-diferencias";
+
+export type EstadoDeDiferencia = "ABIERTA" | "ESPERANDO_DOCUMENTO" | "RESUELTA" | "ANULADA";
 
 /** El alcance es el de la FACTURA de origen, como el resto de Compras (`comprobanteEnElAlcance`): sin sucursales no se asume «todas». */
 export const facturaEnElAlcance = (sucursales: readonly string[], personaId: string | null) =>
