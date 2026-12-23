@@ -119,3 +119,28 @@
 .error {
   flex-basis: 100%;
 }
+
+.precio {
+  width: 100%;
+  max-width: 20rem;
+  border-collapse: collapse;
+}
+
+.precio caption,
+.precio th {
+  text-align: start;
+}
+
+.precio caption,
+.precio tfoot {
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.precio th {
+  font-weight: inherit;
+}
+
+.precio td {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}

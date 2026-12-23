@@ -558,18 +558,20 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(
       await pagina.getByRole("heading", { level: 1, name: /^Reserva N\.º \d+$/ }).count(),
     ).toBe(1);
-    // El huésped (sin dinero) y una tarjeta por habitación, las dos confirmadas.
+    // El huésped y una tarjeta por habitación, las dos confirmadas.
     const huesped = principal.getByRole("region", { name: "Huésped" });
     await huesped.getByText("Pérez, Ana", { exact: true }).waitFor();
     await huesped.getByText("DNI 12345678", { exact: true }).waitFor();
     await huesped.getByText("Llega tarde", { exact: true }).waitFor();
-    expect(await principal.getByText(/150\.?000/).count()).toBe(0);
     const tarjeta = (nombre: string) =>
       principal.getByRole("listitem").filter({ hasText: `Habitación ${nombre}` });
     const h102 = tarjeta("102");
     const h103 = tarjeta("103");
     await h102.getByText("Confirmada", { exact: true }).waitFor();
     await h103.getByText("Confirmada", { exact: true }).waitFor();
+    // El precio (DEC-RES-082): la «102» tiene su importe suelto como total; la «103», ninguno.
+    await h102.getByRole("row", { name: "Total $ 150.000,00" }).waitFor();
+    await h103.getByRole("row", { name: "Total Sin precio" }).waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     const enEstado = async (nombre: string, valor: string) =>
       contar(
@@ -613,6 +615,7 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await h103.getByText("Cancelada", { exact: true }).waitFor();
     await h103.getByText("Motivo: El huésped avisó que no viaja", { exact: true }).waitFor();
     expect(await enEstado("103", "CANCELADA")).toBe(1);
+    expect(await h103.getByRole("table").count()).toBe(0);
     expect(
       await contar(
         `select count(*)::text as n from ocupacion_de_agenda o join estadia e on e.id = o.estadia_id join recurso r on r.id = e.recurso_id
