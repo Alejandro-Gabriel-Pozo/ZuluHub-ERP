@@ -79,6 +79,10 @@
     "apps/plataforma/pantallas/*",
     "apps/plataforma/logica/*"
   ],
+  "test/web/ficha-de-clasificacion.test.ts": [
+    "apps/web/app/**",
+    "apps/web/ui/plantillas/catalogo/*"
+  ],
   "test/web/ficha-de-comprobantes-de-un-cliente.test.ts": [
     "apps/web/app/s/app/(operacion)/clientes/*/page.tsx",
     "apps/web/app/s/app/(operacion)/facturacion/comprobantes/por-cliente/page.tsx",
