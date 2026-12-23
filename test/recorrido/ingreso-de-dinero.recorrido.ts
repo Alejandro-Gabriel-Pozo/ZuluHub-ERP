@@ -186,6 +186,8 @@ describe.skipIf(base === null)(
       await pagina.getByText("Ingreso registrado").waitFor();
       await pagina.goto(`${mundo.url}/caja`);
       await pagina.waitForLoadState("networkidle");
+      await pagina.getByText(/Ingreso de dinero · Persona de ejemplo/).waitFor();
+      await sinViolacionesDeAxe();
       await pagina.goto(`${mundo.url}/caja/ingreso-de-dinero`);
       await pagina.waitForLoadState("networkidle");
       const lista = pagina.getByRole("list", { name: "Ingreso de dinero" });

@@ -258,13 +258,6 @@
       "decision": "DEC-VEN-126"
     }
   },
-  "presupuestos.plantilla.imagen_cabecera": {
-    "porDefecto": "Imagen de cabecera",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-VEN-126"
-    }
-  },
   "presupuestos.plantilla.razon_social": {
     "porDefecto": "Razón social",
     "usos": ["DE_FICHA"],
@@ -274,6 +267,34 @@
   },
   "presupuestos.plantilla.cuit": {
     "porDefecto": "CUIT",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.telefono": {
+    "porDefecto": "Teléfono",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.mail": {
+    "porDefecto": "Mail",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.web": {
+    "porDefecto": "Web",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.direccion": {
+    "porDefecto": "Dirección",
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-VEN-126"
@@ -314,41 +335,6 @@
       "decision": "DEC-VEN-126"
     }
   },
-  "presupuestos.plantilla.pie": {
-    "porDefecto": "Pie",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-VEN-126"
-    }
-  },
-  "presupuestos.plantilla.telefono": {
-    "porDefecto": "Teléfono",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-VEN-126"
-    }
-  },
-  "presupuestos.plantilla.mail": {
-    "porDefecto": "Mail",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-VEN-126"
-    }
-  },
-  "presupuestos.plantilla.web": {
-    "porDefecto": "Web",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-VEN-126"
-    }
-  },
-  "presupuestos.plantilla.direccion": {
-    "porDefecto": "Dirección",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-VEN-126"
-    }
-  },
   "presupuestos.plantilla.responsable": {
     "porDefecto": "Firmante",
     "usos": ["DE_FICHA"],
@@ -370,7 +356,7 @@
       "decision": "DEC-VEN-126"
     }
   },
-  "presupuestos.accion.firmar_y_enviar": {
+  "presupuestos.accion.emitir_y_enviar": {
     "porDefecto": "Firmar y marcar como enviado",
     "usos": ["DE_FICHA"],
     "fuente": {
@@ -410,7 +396,8 @@
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-VEN-127"
-    }
+    },
+    "marcadores": ["fecha"]
   },
   "presupuestos.pdf.datos_bancarios": {
     "porDefecto": "DATOS BANCARIOS",

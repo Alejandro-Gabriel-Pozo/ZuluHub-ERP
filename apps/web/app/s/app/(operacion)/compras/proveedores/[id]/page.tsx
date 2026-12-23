@@ -105,7 +105,10 @@ export default async function PaginaDeLaFichaDelProveedor({
                     permisos={cuenta.permisos}
                     pagos={cuenta.pagos}
                     anticipos={cuenta.anticipos}
-                    facturas={facturasParaElegir(cuenta.facturas)}
+                    facturas={facturasParaElegir(cuenta.facturas).map((factura) => ({
+                      ...factura,
+                      conDiferencias: cuenta.conDiferencias.has(factura.comprobanteId),
+                    }))}
                     sucursales={cuenta.sucursales}
                     cajas={cuenta.cajas}
                     hoy={cuenta.hoy}

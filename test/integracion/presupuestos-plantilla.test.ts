@@ -42,16 +42,10 @@ const png = (marca: string): Uint8Array =>
   new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...Buffer.from(marca)]);
 
 const DATOS: EntradaDeDatosDePlantilla = {
-  razonSocial: "Hostería de Prueba SRL",
-  cuit: "30-12345678-1",
   banco: "Banco de Prueba",
   tipoDeCuenta: "Cuenta corriente",
   cbu: "0000123200000000456780",
   alias: "prueba.alias",
-  telefono: "0000 000000",
-  correo: "cuentas@ejemplo.test",
-  web: "ejemplo.test/presupuestos",
-  direccion: "Calle Falsa 123",
   firmante: "Persona de Prueba",
   cargo: "Gerencia",
 };
@@ -99,23 +93,21 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
     contar("select count(*) as n from plantilla_de_presupuesto where empresa_id = $1", [
       mundo.empresa,
     ]);
-  const cargar = async (mundo: MundoDeReservas, clase: string, bytes: Uint8Array) =>
-    valor(await casos.cargarImagenDePlantilla(mundo.ctx(), { id: id(), clase, bytes })).imagenId;
+  const cargar = async (mundo: MundoDeReservas, bytes: Uint8Array) =>
+    valor(await casos.cargarImagenDePlantilla(mundo.ctx(), { id: id(), bytes })).imagenId;
   const pedido = async (mundo: MundoDeReservas, versionEsperada: number) => ({
     id: id(),
     versionEsperada,
     datos: DATOS,
-    cabeceraId: null as string | null,
-    firmaId: await cargar(mundo, "FIRMA", png("firma")),
+    firmaId: await cargar(mundo, png("firma")),
   });
   const vigente = async (mundo: MundoDeReservas) =>
     valor(await consultas.verPlantillaDePresupuesto(mundo.ctx()));
 
   it("cargar dos veces la misma imagen, también a la vez, deja una fila, un objeto citado y una auditoría", async () => {
     const antes = await auditorias(m, "PLANTILLA_DE_PRESUPUESTO_IMAGEN_CARGADA");
-    const bytes = png("cabecera");
-    const subir = () =>
-      casos.cargarImagenDePlantilla(m.ctx(), { id: id(), clase: "CABECERA", bytes });
+    const bytes = png("repetida");
+    const subir = () => casos.cargarImagenDePlantilla(m.ctx(), { id: id(), bytes });
     const [uno, dos] = await Promise.all([subir(), subir()]);
     const tres = valor(await subir());
     expect(valor(uno).imagenId).toBe(valor(dos).imagenId);
@@ -123,10 +115,9 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
     const clave = `archivos/${m.empresa}/${tres.imagenId}`;
     expect(almacen.contenido(clave)).toEqual(bytes);
     expect(
-      await contar(
-        "select count(*) as n from archivo_de_presupuesto where empresa_id = $1 and clase = 'CABECERA'",
-        [m.empresa],
-      ),
+      await contar("select count(*) as n from archivo_de_presupuesto where empresa_id = $1", [
+        m.empresa,
+      ]),
     ).toBe(1);
     expect(await auditorias(m, "PLANTILLA_DE_PRESUPUESTO_IMAGEN_CARGADA")).toBe(antes + 1);
   });
@@ -134,17 +125,15 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
   it("no guarda nada si no es una imagen, si el id ya es de otra o si el almacén falla", async () => {
     const objetos = () => almacen.claves().length;
     const antes = objetos();
-    const subir = (cambios: Partial<{ id: string; clase: string; bytes: Uint8Array }>) =>
+    const subir = (cambios: Partial<{ id: string; bytes: Uint8Array }>) =>
       casos.cargarImagenDePlantilla(m.ctx(), {
         id: id(),
-        clase: "FIRMA",
         bytes: png(id()),
         ...cambios,
       });
     expect(error(await subir({ bytes: new TextEncoder().encode("%PDF-1") }))).toBe(
       "IMAGEN_INVALIDA",
     );
-    expect(error(await subir({ clase: "LOGO" }))).toBe("IMAGEN_INVALIDA");
     expect(error(await subir({ id: "x" }))).toBe("IDENTIFICADOR_INVALIDO");
     expect(objetos()).toBe(antes);
     const usado = id();
@@ -154,11 +143,9 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
     const caida = id();
     expect(error(await subir({ id: caida }))).toBe("ALMACEN_NO_DISPONIBLE");
     const sin = crearCasosDeUsoDePresupuestos({ transacciones: entorno, reglas: ABIERTO });
-    expect(
-      error(
-        await sin.cargarImagenDePlantilla(m.ctx(), { id: caida, clase: "FIRMA", bytes: png("z") }),
-      ),
-    ).toBe("ALMACEN_NO_DISPONIBLE");
+    expect(error(await sin.cargarImagenDePlantilla(m.ctx(), { id: caida, bytes: png("z") }))).toBe(
+      "ALMACEN_NO_DISPONIBLE",
+    );
     expect(
       await contar("select count(*) as n from archivo_de_presupuesto where id = $1", [caida]),
     ).toBe(0);
@@ -199,42 +186,31 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
     expect((await vigente(m))?.plantilla.version).toBe(version + 1);
   });
 
-  it("la ficha vigente trae los datos normalizados y el enlace de cada imagen", async () => {
+  it("la ficha vigente trae los datos normalizados y el enlace de la firma", async () => {
     const version = (await vigente(m))?.plantilla.version ?? 0;
-    const p = {
-      ...(await pedido(m, version)),
-      cabeceraId: await cargar(m, "CABECERA", png("cabecera")),
-    };
+    const p = await pedido(m, version);
     valor(await casos.guardarPlantillaDePresupuesto(m.ctx(), p));
     const ficha = await vigente(m);
     expect(ficha?.plantilla).toMatchObject({
-      cuit: "30123456781",
       cbu: DATOS.cbu,
-      correo: "cuentas@ejemplo.test",
+      alias: DATOS.alias,
+      cargo: DATOS.cargo,
       version: version + 1,
     });
     expect(ficha?.firma.enlace).toContain(ficha?.firma.id);
-    expect(ficha?.cabecera?.enlace).toContain(p.cabeceraId);
   });
 
-  it("la firma tiene que ser una firma y de la misma empresa; otra empresa no ve nada", async () => {
+  it("la firma tiene que ser de la misma empresa; otra empresa no ve nada", async () => {
     const version = (await vigente(m))?.plantilla.version ?? 0;
     const p = await pedido(m, version);
-    const cabecera = await cargar(m, "CABECERA", png("cabecera"));
-    const ajena = await cargar(otra, "FIRMA", png("firma ajena"));
-    for (const cambios of [
-      { firmaId: cabecera },
-      { firmaId: ajena },
-      { firmaId: id() },
-      { cabeceraId: p.firmaId },
-      { cabeceraId: ajena },
-    ]) {
-      const r = await casos.guardarPlantillaDePresupuesto(m.ctx(), { ...p, id: id(), ...cambios });
+    const ajena = await cargar(otra, png("firma ajena"));
+    for (const firmaId of [ajena, id()]) {
+      const r = await casos.guardarPlantillaDePresupuesto(m.ctx(), { ...p, id: id(), firmaId });
       expect(error(r)).toBe("IMAGEN_INVALIDA");
     }
     expect(await vigente(otra)).toBeNull();
     // El mismo contenido en otra empresa es otra imagen, con su propia clave.
-    const mia = await cargar(m, "FIRMA", png("firma ajena"));
+    const mia = await cargar(m, png("firma ajena"));
     expect(mia).not.toBe(ajena);
   });
 
@@ -245,13 +221,7 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
     const antes = almacen.claves().length;
     for (const quien of [administrador, operador]) {
       expect(
-        error(
-          await casos.cargarImagenDePlantilla(quien(), {
-            id: id(),
-            clase: "FIRMA",
-            bytes: png(id()),
-          }),
-        ),
+        error(await casos.cargarImagenDePlantilla(quien(), { id: id(), bytes: png(id()) })),
       ).toBe("SIN_PERMISO");
       expect(error(await casos.guardarPlantillaDePresupuesto(quien(), p))).toBe("SIN_PERMISO");
       expect(error(await consultas.verPlantillaDePresupuesto(quien()))).toBe("SIN_PERMISO");
@@ -273,11 +243,7 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
       reglas: CERRADO,
       almacen,
     });
-    const r = await cerrados.cargarImagenDePlantilla(m.ctx(), {
-      id: id(),
-      clase: "FIRMA",
-      bytes: png("cerrado"),
-    });
+    const r = await cerrados.cargarImagenDePlantilla(m.ctx(), { id: id(), bytes: png("cerrado") });
     expect(error(r)).toBe("MODULO_EN_DESARROLLO");
   });
 

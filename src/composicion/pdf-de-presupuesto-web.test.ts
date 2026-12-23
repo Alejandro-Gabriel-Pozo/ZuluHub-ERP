@@ -32,21 +32,24 @@ const documento = (cambios: Partial<DocumentoDePresupuesto> = {}): DocumentoDePr
   validezHasta: "2027-01-31",
   total: "180.90",
   secciones: [{ titulo: "Restaurante", descripcion: "Salón principal", renglones: [renglon] }],
-  plantilla: {
+  membrete: {
     razonSocial: "Hostería de Prueba SRL",
     cuit: "30123456781",
+    domicilio: null,
+    telefono: "0000 000000",
+    correo: "cuentas@ejemplo.test",
+    web: null,
+    logoUrl: null,
+  },
+  plantilla: {
     banco: "Banco de Prueba",
     tipoDeCuenta: null,
     cbu: "0000123200000000456780",
     alias: null,
-    telefono: "0000 000000",
-    correo: "cuentas@ejemplo.test",
-    web: null,
-    direccion: null,
     firmante: "Persona de Prueba",
     cargo: "Gerencia",
   },
-  cabecera: PNG,
+  logo: PNG,
   firma: PNG,
   // 02:00 UTC del 23 todavía es el 22 en Argentina.
   emitidoEn: new Date("2026-12-23T02:00:00Z"),
@@ -171,7 +174,7 @@ describe("el PDF", () => {
 
   it("una imagen rota o un carácter sin glifo cortan: no sale un PDF a medias", async () => {
     await expect(
-      armarPdfDePresupuesto(documento({ cabecera: new Uint8Array([1, 2, 3]) })),
+      armarPdfDePresupuesto(documento({ logo: new Uint8Array([1, 2, 3]) })),
     ).rejects.toThrow();
     await expect(armarPdfDePresupuesto(documento({ cliente: "Ana 😀" }))).rejects.toThrow();
   });

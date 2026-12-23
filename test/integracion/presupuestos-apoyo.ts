@@ -155,7 +155,6 @@ export async function sembrarEmision(
     await insertar(s, "archivo_de_presupuesto", {
       id: imagen,
       empresa_id: mundo.empresa,
-      clase: "FIRMA",
       tipo_de_contenido: "image/png",
       tamano_en_bytes: 10,
       huella_sha256: randomUUID().replaceAll("-", "").repeat(2),
@@ -173,8 +172,6 @@ export async function sembrarEmision(
       id: plantilla,
       empresa_id: mundo.empresa,
       version: (previas.ok ? Number(previas.rows[0]?.["v"]) : 0) + 1,
-      razon_social: "Hostería de Prueba",
-      cuit: "30123456781",
       firmante: "Persona de Prueba",
       cargo: "Gerencia",
       firma_id: imagen,
@@ -184,8 +181,8 @@ export async function sembrarEmision(
   );
   acepta(
     await s.intentar(
-      `insert into emision_de_presupuesto (id, empresa_id, sucursal_id, presupuesto_id, revision, plantilla_id, tamano_en_bytes, huella_sha256, clave_del_objeto, firmada_por, firmada_en)
-       select $1, empresa_id, sucursal_id, id, revision, $3, 10, $4, $5, $6, $7 from presupuesto where id = $2`,
+      `insert into emision_de_presupuesto (id, empresa_id, sucursal_id, presupuesto_id, revision, plantilla_id, razon_social, cuit, domicilio, tamano_en_bytes, huella_sha256, clave_del_objeto, firmada_por, firmada_en)
+       select $1, empresa_id, sucursal_id, id, revision, $3, 'Hostería de Prueba', '30123456781', 'Calle Falsa 123', 10, $4, $5, $6, $7 from presupuesto where id = $2`,
       [emision, presupuestoId, plantilla, HUELLA, clave(emision), mundo.persona, AHORA],
     ),
   );

@@ -80,7 +80,7 @@ export const DECLARACIONES = {
     },
   },
   firmarPresupuesto: {
-    accion: "presupuestos.firmar",
+    accion: "presupuestos.emitir",
     repeticion: {
       regla: "YA_ESTABA",
       prueba: {

@@ -166,21 +166,15 @@ describe("la entrada de las pantallas de Presupuestos", () => {
 
 describe("el pedido de la plantilla", () => {
   const datos = {
-    razonSocial: "Prueba SRL",
-    cuit: "30123456781",
     banco: "",
     tipoDeCuenta: "",
     cbu: "",
     alias: "",
-    telefono: "",
-    correo: "",
-    web: "",
-    direccion: "",
     firmante: "Persona",
     cargo: "Gerencia",
   };
   const id = "01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b";
-  const pedido = { claveDeGuardado: id, versionEsperada: 0, cabeceraId: null, firmaId: id, datos };
+  const pedido = { claveDeGuardado: id, versionEsperada: 0, firmaId: id, datos };
 
   it("deja pasar solo sus claves: lo que sobra no llega al caso de uso", () => {
     const r = leerElPedidoDePlantilla({

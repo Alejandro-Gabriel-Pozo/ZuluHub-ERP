@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "PERMISOS",
   "estado": "CONFIRMADA",
-  "decision": "Plantilla del documento: una por empresa, con un firmante. La configura solo el gerente (piso SOLO_GERENTE), porque imprime el CBU al que se paga.",
-  "que_cambia": "Sumar al administrador: quitar el piso (migración) y la matriz. Una plantilla por hostería cambia la tabla.",
-  "donde": "Dueño 23/12/2026, vía Padre: «si», a «¿Mergeo el PR #1197 con el permiso solo para gerente, una plantilla por empresa y los 18 textos como están?»; migraciones/0223_plantilla_de_presupuesto.sql"
+  "decision": "Plantilla de presupuestos: una por empresa, un firmante; solo la configura el gerente. No repite ningún dato que ya exista en otro lugar: un solo lugar manda.",
+  "que_cambia": "Queda cuenta bancaria, firmante, cargo y firma. Logo (dueño): el de la empresa, y el de sucursal o carta solo lo reemplaza. SUPUESTO (padre): razón social y domicilio de Datos fiscales del emisor principal (sin ellos no se firma); CUIT de la empresa; contacto de la sucursal.",
+  "donde": "Dueño vía Padre 23/12/2026: «si» (P4a y logo); «opción 1 (...) que este bien en todos lados y 1 solo lugar mande»; «tambien la dirección todo lo que ya exista en otro lugar»; migraciones/0223_plantilla_de_presupuesto.sql"
 }

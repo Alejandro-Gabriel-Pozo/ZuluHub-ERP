@@ -30,7 +30,7 @@
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
     },
-    "presupuestos.firmar": {
+    "presupuestos.emitir": {
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"
     }

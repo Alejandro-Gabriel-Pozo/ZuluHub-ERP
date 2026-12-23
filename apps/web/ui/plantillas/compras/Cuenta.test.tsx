@@ -34,12 +34,14 @@ const FACTURAS = [
     nombre: "Factura A 0001-00000123",
     vence: "10/12/2026",
     pendiente: "500.00",
+    conDiferencias: false,
   },
   {
     comprobanteId: "f2f2f2f2-1111-4222-8333-444444444444",
     nombre: "Factura A 0001-00000124",
     vence: null,
     pendiente: "700.50",
+    conDiferencias: false,
   },
 ];
 const SUCURSALES = [
@@ -260,6 +262,35 @@ const cargarUnPago = async (dialogo: ReturnType<typeof page.getByRole>) => {
 const reintentar = (dialogo: ReturnType<typeof page.getByRole>) =>
   dialogo.getByRole("button", { name: "Reintentar" });
 const datosDe = (f: FormData) => JSON.stringify([...f.entries()]);
+
+describe("PanelDeCuenta · aviso de diferencias sin resolver", () => {
+  const accion: Accion = () => Promise.resolve(CUENTA_INICIAL);
+  const facturas = FACTURAS.map((f, i) => ({ ...f, conDiferencias: i === 1 }));
+
+  it("«La más antigua primero» avisa si alguna abierta las tiene; eligiendo, solo si está tildada", async () => {
+    await render(panel(accion, "PAGO", { facturas }));
+    const dialogo = await abrir(textos.pagarACuenta);
+    const aviso = page.getByText(textos.facturaConDiferencias);
+    await expect.element(aviso).toBeVisible();
+    await userEvent.click(dialogo.getByLabelText(textos.elegirFacturas));
+    await expect.element(aviso).not.toBeInTheDocument();
+    await userEvent.click(dialogo.getByLabelText(/Factura A 0001-00000124/));
+    await expect.element(aviso).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("sin diferencias no avisa, y el anticipo nunca avisa", async () => {
+    await render(panel(accion, "PAGO"));
+    await abrir(textos.pagarACuenta);
+    await expect.element(page.getByText(textos.facturaConDiferencias)).not.toBeInTheDocument();
+  });
+
+  it("el anticipo no avisa aunque haya facturas con diferencias", async () => {
+    await render(panel(accion, "ANTICIPO", { facturas }));
+    await abrir(textos.registrarAnticipo);
+    await expect.element(page.getByText(textos.facturaConDiferencias)).not.toBeInTheDocument();
+  });
+});
 
 describe("PanelDeCuenta · red cortada o respuesta perdida", () => {
   it("el pago no salió: no se tira la pantalla, lo cargado queda, dice «Verificando…» y «Reintentar» manda el MISMO formulario y lo registra", async () => {

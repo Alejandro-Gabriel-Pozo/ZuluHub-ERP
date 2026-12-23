@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-137",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El cobro de un ingreso de dinero muestra por qué se cobró y quién pagó, en Caja y en «Cobros» del cierre.",
+  "que_cambia": "Solo rótulos: ningún total cambia. Lo ve quien ya puede ver las cajas.",
+  "donde": "Padre, 23/12/2026: aprobó A3c. apps/web/ui/plantillas/cierre/modelo-del-cierre.ts"
+}

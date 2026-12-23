@@ -56,6 +56,7 @@ describe.skipIf(base === null)("presupuestos: firmar y el PDF", () => {
   let m: MundoDeReservas;
   let otra: MundoDeReservas;
   let sinPlantilla: MundoDeReservas;
+  let sinFiscales: MundoDeReservas;
   const fallos = { auditoria: false };
   /** Se corre mientras se dibuja el PDF: ahí otra persona puede cambiar algo. */
   let mientrasSeDibuja: (() => Promise<unknown>) | null = null;
@@ -99,7 +100,7 @@ describe.skipIf(base === null)("presupuestos: firmar y el PDF", () => {
 
   const configurar = async (mundo: MundoDeReservas, cargo = "Gerencia") => {
     const firmaId = valor(
-      await casos.cargarImagenDePlantilla(mundo.ctx(), { id: id(), clase: "FIRMA", bytes: PNG }),
+      await casos.cargarImagenDePlantilla(mundo.ctx(), { id: id(), bytes: PNG }),
     ).imagenId;
     const vigente = valor(await consultas.verPlantillaDePresupuesto(mundo.ctx()));
     return valor(
@@ -107,23 +108,42 @@ describe.skipIf(base === null)("presupuestos: firmar y el PDF", () => {
         id: id(),
         versionEsperada: vigente?.plantilla.version ?? 0,
         datos: {
-          razonSocial: "Hostería de Prueba SRL",
-          cuit: "30123456781",
           banco: "",
           tipoDeCuenta: "",
           cbu: "0000123200000000456780",
           alias: "",
-          telefono: "",
-          correo: "",
-          web: "",
-          direccion: "",
           firmante: "Persona de Prueba",
           cargo,
         },
-        cabeceraId: null,
         firmaId,
       }),
     ).plantilla;
+  };
+
+  /** Datos fiscales CONFIRMADOS del emisor principal, con su domicilio (todo inventado). `numero` sube con cada versión. */
+  const confirmarFiscales = async (mundo: MundoDeReservas, razonSocial: string, numero = 1) => {
+    const emisor = (
+      await dueno.query<{ id: string }>(
+        "select id from emisor where empresa_id = $1 and es_principal",
+        [mundo.empresa],
+      )
+    ).rows[0]!.id;
+    const domicilio = id();
+    await dueno.query(
+      "insert into domicilio (id, empresa_id, calle, numero, localidad, provincia) select $1, $2, 'Calle Falsa', '123', 'Localidad', codigo from provincia order by codigo limit 1",
+      [domicilio, mundo.empresa],
+    );
+    const version = id();
+    const desde = new Date(Date.UTC(2026, 0, numero));
+    await dueno.query(
+      `insert into datos_fiscales (id, empresa_id, emisor_id, razon_social, condicion_iva, domicilio_fiscal_id, inicio_actividades, iibb_numero, iibb_condicion, creado_por)
+       values ($1, $2, $3, $4, 'RESPONSABLE_INSCRIPTO', $5, '2020-01-01', '901-123456-7', 'LOCAL', $6)`,
+      [version, mundo.empresa, emisor, razonSocial, domicilio, mundo.persona],
+    );
+    await dueno.query(
+      `update datos_fiscales set estado = 'CONFIRMADA', numero = $3, vigente_desde = $4, confirmada_en = $4, confirmada_por = $2, motivo = 'alta' where id = $1`,
+      [version, mundo.persona, numero, desde],
+    );
   };
 
   const crear = async (mundo: MundoDeReservas = m) =>
@@ -175,15 +195,19 @@ describe.skipIf(base === null)("presupuestos: firmar y el PDF", () => {
     consultas = crearConsultasDePresupuestos(dependencias);
     dueno = new pg.Client({ connectionString: propia.base.dueno });
     await dueno.connect();
-    for (const nombre of ["m", "otra", "sinPlantilla"] as const) {
+    for (const nombre of ["m", "otra", "sinPlantilla", "sinFiscales"] as const) {
       const mundo = await crearMundoDeReservas(entornoBase, dueno, { plan: ["presupuestos"] });
       clientes.set(mundo, await crearCliente(dueno, mundo));
       if (nombre === "m") m = mundo;
       else if (nombre === "otra") otra = mundo;
-      else sinPlantilla = mundo;
+      else if (nombre === "sinPlantilla") sinPlantilla = mundo;
+      else sinFiscales = mundo;
     }
     await configurar(m);
     await configurar(otra);
+    await configurar(sinFiscales);
+    for (const mundo of [m, otra, sinPlantilla])
+      await confirmarFiscales(mundo, "Hostería de Prueba SRL");
   });
   afterAll(async () => {
     await dueno.end();
@@ -231,6 +255,38 @@ describe.skipIf(base === null)("presupuestos: firmar y el PDF", () => {
     );
   });
 
+  it("lo impreso queda copiado en la emisión como estaba: cambiar después los datos fiscales o el contacto no lo toca", async () => {
+    await dueno.query("update sucursal set telefono = '0000 111111' where id = $1", [m.sucursal]);
+    const p = await crear();
+    valor(await casos.firmarPresupuesto(m.ctx(), firma(p)));
+    const copiado = async () =>
+      (
+        await dueno.query(
+          "select razon_social, cuit, domicilio, telefono from emision_de_presupuesto where presupuesto_id = $1",
+          [p.id],
+        )
+      ).rows[0] as Record<string, string>;
+    const antes = await copiado();
+    expect(antes).toMatchObject({
+      razon_social: "Hostería de Prueba SRL",
+      telefono: "0000 111111",
+    });
+    expect(antes["domicilio"]).toContain("Calle Falsa 123, Localidad");
+    expect(antes["cuit"]).toMatch(/^[0-9]{11}$/);
+    await confirmarFiscales(m, "Otra Razón SA", 2);
+    await dueno.query("update sucursal set telefono = null where id = $1", [m.sucursal]);
+    expect(await copiado()).toEqual(antes);
+  });
+
+  it("sin datos fiscales confirmados no se firma; el borrador se ve igual", async () => {
+    const p = await crear(sinFiscales);
+    expect(error(await casos.firmarPresupuesto(sinFiscales.ctx(), firma(p)))).toBe(
+      "FALTAN_DATOS_FISCALES",
+    );
+    expect([await estado(p.id), await emisiones(p.id)]).toEqual(["BORRADOR", 0]);
+    expect(valor(await pdfDe(p, sinFiscales)).tipo).toBe("BORRADOR");
+  });
+
   it("el borrador se ve al pedirlo y no se guarda ni cambia nada", async () => {
     const p = await crear();
     const objetos = almacen.claves().length;
@@ -256,6 +312,11 @@ describe.skipIf(base === null)("presupuestos: firmar y el PDF", () => {
     expect(error(await casos.firmarPresupuesto(m.ctx(), firma(editado)))).toBe(
       "VERSION_DESACTUALIZADA",
     );
+    const conOtrosDatos = await crear();
+    mientrasSeDibuja = () => confirmarFiscales(m, "Cambiada en el medio SA", 3);
+    expect(error(await casos.firmarPresupuesto(m.ctx(), firma(conOtrosDatos)))).toBe(
+      "VERSION_DESACTUALIZADA",
+    );
     const conOtra = await crear();
     mientrasSeDibuja = () => configurar(m, "Dirección");
     expect(error(await casos.firmarPresupuesto(m.ctx(), firma(conOtra)))).toBe(
@@ -273,7 +334,7 @@ describe.skipIf(base === null)("presupuestos: firmar y el PDF", () => {
     expect(error(await casos.firmarPresupuesto(m.ctx(), firma(anulado)))).toBe(
       "VERSION_DESACTUALIZADA",
     );
-    for (const p of [editado, conOtra, anulado]) {
+    for (const p of [editado, conOtrosDatos, conOtra, anulado]) {
       expect([await emisiones(p.id), await envios(p.id)]).toEqual([0, 0]);
     }
     expect([await estado(editado.id), await estado(anulado.id)]).toEqual(["BORRADOR", "ANULADO"]);

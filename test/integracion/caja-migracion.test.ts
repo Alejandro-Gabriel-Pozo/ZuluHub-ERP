@@ -2408,6 +2408,7 @@ describe.skipIf(base === null)(
           const deDevoluciones = (
             await Promise.all(
               [
+                "0233_revertir_devolucion_cubierta_no_se_anula.sql",
                 "0221_revertir_devolucion_cubierta_por_nota.sql",
                 "0084_revertir_compras_devoluciones.sql",
               ].map((archivo) =>

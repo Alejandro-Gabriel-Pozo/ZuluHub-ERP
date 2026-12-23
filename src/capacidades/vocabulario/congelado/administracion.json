@@ -428,6 +428,19 @@
       "decision": "DEC-VEN-117"
     }
   },
+  "roles.accion.presupuestos.emitir": {
+    "porDefecto": "Firmar presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-127"
+    }
+  },
   "roles.accion.presupuestos.configurar_documento": {
     "porDefecto": "Configurar la plantilla de presupuestos",
     "usos": [
@@ -439,19 +452,6 @@
     ],
     "fuente": {
       "decision": "DEC-VEN-126"
-    }
-  },
-  "roles.accion.presupuestos.firmar": {
-    "porDefecto": "Firmar presupuestos",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
-        "nombre": "textoDeLaAccion"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-VEN-127"
     }
   },
   "roles.accion.usuarios.invitar": {

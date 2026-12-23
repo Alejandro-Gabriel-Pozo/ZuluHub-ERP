@@ -1,7 +1,7 @@
 -- 0224_emision_de_presupuesto: el PDF FIRMADO de un presupuesto (Organismos, P4b; plan aprobado por Padre el 23/12/2026). Solo agrega: una tabla, sus disparadores y un disparador sobre
 -- `presupuesto` (0218); no toca filas ni funciones existentes.
 --
--- Modelo: una emisión por presupuesto, de solo inserción: la revisión firmada, la versión de la plantilla usada (0223), el tamaño, la huella y la clave del objeto del PDF, quién y cuándo. El PDF
+-- Modelo: una emisión por presupuesto, de solo inserción: la revisión firmada, la versión de la plantilla usada (0223), lo impreso del membrete tal como se leyó (razón social, CUIT, domicilio, contacto y logo; DEC-VEN-126), el tamaño, la huella y la clave del objeto del PDF, quién y cuándo. El PDF
 -- no se rehace: cambiar la plantilla o los precios no lo altera. La base impide «enviado sin PDF» y «PDF sin envío».
 -- Reversión: `migraciones/reversiones/0224_revertir_emision_de_presupuesto.sql` (FRENA con filas).
 DO $$
@@ -19,15 +19,27 @@ CREATE TABLE emision_de_presupuesto (
   presupuesto_id   uuid NOT NULL,
   revision         integer NOT NULL,
   plantilla_id     uuid NOT NULL,
+  razon_social     text NOT NULL,
+  cuit             text NOT NULL,
+  domicilio        text NOT NULL,
+  telefono         text,
+  correo           text,
+  web              text,
+  logo_url         text,
   tamano_en_bytes  integer NOT NULL,
   huella_sha256    text NOT NULL,
   clave_del_objeto text NOT NULL,
   firmada_por      uuid NOT NULL REFERENCES persona (id),
   firmada_en       timestamptz NOT NULL,              -- el `ahora` de la aplicación
   CONSTRAINT emision_de_presupuesto_pkey PRIMARY KEY (id),
+  CONSTRAINT emision_de_presupuesto_empresa_fkey FOREIGN KEY (empresa_id) REFERENCES empresa (id),
   CONSTRAINT emision_de_presupuesto_una_uk UNIQUE (empresa_id, presupuesto_id),     -- una sola emisión por presupuesto
   CONSTRAINT emision_de_presupuesto_presupuesto_fkey FOREIGN KEY (presupuesto_id, empresa_id, sucursal_id) REFERENCES presupuesto (id, empresa_id, sucursal_id),
   CONSTRAINT emision_de_presupuesto_plantilla_fkey FOREIGN KEY (plantilla_id, empresa_id) REFERENCES plantilla_de_presupuesto (id, empresa_id),
+  CONSTRAINT emision_de_presupuesto_membrete_ck CHECK (
+    char_length(razon_social) BETWEEN 1 AND 200 AND cuit ~ '^[0-9]{11}$' AND char_length(domicilio) BETWEEN 1 AND 400
+    AND (telefono IS NULL OR char_length(telefono) BETWEEN 1 AND 40) AND (correo IS NULL OR char_length(correo) BETWEEN 1 AND 254)
+    AND (web IS NULL OR char_length(web) BETWEEN 1 AND 200) AND (logo_url IS NULL OR (char_length(logo_url) <= 400 AND logo_url ~ '^https://[[:graph:]]+$'))),
   CONSTRAINT emision_de_presupuesto_tamano_ck CHECK (tamano_en_bytes BETWEEN 1 AND 10485760),
   CONSTRAINT emision_de_presupuesto_huella_ck CHECK (huella_sha256 ~ '^[0-9a-f]{64}$'),
   CONSTRAINT emision_de_presupuesto_clave_ck CHECK (clave_del_objeto = 'archivos/' || empresa_id::text || '/' || id::text)
@@ -84,7 +96,7 @@ CREATE TRIGGER presupuesto_envio_con_emision BEFORE UPDATE ON presupuesto FOR EA
 
 REVOKE ALL ON emision_de_presupuesto FROM PUBLIC;
 GRANT SELECT ON emision_de_presupuesto TO pedernal_app;
-GRANT INSERT (id, empresa_id, sucursal_id, presupuesto_id, revision, plantilla_id, tamano_en_bytes, huella_sha256, clave_del_objeto, firmada_por, firmada_en) ON emision_de_presupuesto TO pedernal_app;
+GRANT INSERT (id, empresa_id, sucursal_id, presupuesto_id, revision, plantilla_id, razon_social, cuit, domicilio, telefono, correo, web, logo_url, tamano_en_bytes, huella_sha256, clave_del_objeto, firmada_por, firmada_en) ON emision_de_presupuesto TO pedernal_app;
 ALTER TABLE emision_de_presupuesto ENABLE ROW LEVEL SECURITY;
 ALTER TABLE emision_de_presupuesto FORCE ROW LEVEL SECURITY;
 CREATE POLICY emision_de_presupuesto_app_leer ON emision_de_presupuesto FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));

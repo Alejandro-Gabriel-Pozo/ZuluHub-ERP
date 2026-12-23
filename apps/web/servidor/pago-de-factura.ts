@@ -7,6 +7,7 @@ import {
   type CajasParaPagarEnLaPantalla,
   type DependenciasDePagoDeFacturaWeb,
 } from "../../../src/composicion/pago-de-factura-web";
+import { comprobantesConAviso } from "../../../src/composicion/aviso-de-diferencias-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { hoyEnArgentina } from "../../../src/primitivas/tiempo/fecha-civil-hasta-hoy";
 import { pedidoDeMedios } from "../ui/plantillas/compras/pago/modelo-de-pago";
@@ -31,6 +32,18 @@ const dependencias: DependenciasDePagoDeFacturaWeb = {
   consultasDeCaja: web.consultasDeCaja,
   respuesta: dependenciasDeSesion.respuesta,
 };
+
+/** De estas facturas, cuáles avisan que tienen diferencias sin resolver al pagarlas. Vacío si no se pudo leer: no frena el pago. */
+export function facturasConDiferenciasSinResolver(
+  contexto: ContextoOperativo,
+  comprobanteIds: readonly string[],
+): Promise<ReadonlySet<string>> {
+  return comprobantesConAviso(
+    { consultas: web.consultasDeCompras, respuesta: dependenciasDeSesion.respuesta },
+    contexto,
+    comprobanteIds,
+  );
+}
 
 /** La clave de UN intento de declarar el pago: la fija la página al abrirse. Previene: que un doble toque o un reintento por red cortada paguen (y saquen la plata de la caja) dos veces. */
 export const nuevaClaveDePago = (): string => crypto.randomUUID();

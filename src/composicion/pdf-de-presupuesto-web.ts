@@ -60,6 +60,7 @@ function iva(alicuota: string | null): string {
 
 export function hojaDelPresupuesto(d: DocumentoDePresupuesto): HojaDePresupuesto {
   const p = d.plantilla;
+  const m = d.membrete;
   const bancarios = [
     ...par("presupuestos.plantilla.banco", p.banco),
     ...par("presupuestos.plantilla.tipo_de_cuenta", p.tipoDeCuenta),
@@ -67,18 +68,18 @@ export function hojaDelPresupuesto(d: DocumentoDePresupuesto): HojaDePresupuesto
     ...par("presupuestos.plantilla.alias", p.alias),
   ];
   const pie = [
-    ...par("presupuestos.plantilla.telefono", p.telefono),
-    ...par("presupuestos.plantilla.mail", p.correo),
-    ...par("presupuestos.plantilla.web", p.web),
-    ...par("presupuestos.plantilla.direccion", p.direccion),
+    ...par("presupuestos.plantilla.telefono", m.telefono),
+    ...par("presupuestos.plantilla.mail", m.correo),
+    ...par("presupuestos.plantilla.web", m.web),
+    ...par("presupuestos.plantilla.direccion", m.domicilio),
   ];
   return {
     titulo: `${t("presupuestos.pdf.titulo")} · ${t("presupuestos.campo.numero")} ${d.numero}`,
     marca: d.emitidoEn === null ? t("presupuestos.pdf.borrador") : null,
-    cabecera: d.cabecera,
+    cabecera: d.logo,
     datos: [
-      ...par("presupuestos.plantilla.razon_social", p.razonSocial),
-      ...par("presupuestos.plantilla.cuit", cuitConGuiones(p.cuit as Cuit)),
+      ...par("presupuestos.plantilla.razon_social", m.razonSocial),
+      ...par("presupuestos.plantilla.cuit", cuitConGuiones(m.cuit as Cuit)),
       ...par("presupuestos.campo.titulo", d.titulo),
       ...par("presupuestos.campo.subtitulo", d.subtitulo),
       ...par("presupuestos.campo.cliente", d.cliente),

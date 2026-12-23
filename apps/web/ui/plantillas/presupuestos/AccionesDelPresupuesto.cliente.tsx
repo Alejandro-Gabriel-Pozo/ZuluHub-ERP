@@ -144,7 +144,7 @@ export function AccionesDelPresupuesto({
           <EnlaceDeAccion href={rutaDelPdfDePresupuesto(id)} variante="secundaria">
             {t("presupuestos.accion.ver_borrador")}
           </EnlaceDeAccion>
-          <BotonQueEnvia accion={firmar} rotulo={t("presupuestos.accion.firmar_y_enviar")} />
+          <BotonQueEnvia accion={firmar} rotulo={t("presupuestos.accion.emitir_y_enviar")} />
         </>
       ) : null}
       {estado === "ENVIADO" || estado === "ACEPTADO" ? descargar : null}

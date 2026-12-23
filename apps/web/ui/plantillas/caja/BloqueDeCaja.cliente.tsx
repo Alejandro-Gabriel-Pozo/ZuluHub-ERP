@@ -226,6 +226,7 @@ export function BloqueDeCaja({
                           ) : null}
                           {l.rubro === null ? null : ` · ${l.rubro}`}
                           {l.motivo === null || l.motivo === "" ? null : ` · ${l.motivo}`}
+                          {l.delIngreso === null ? null : ` · ${l.delIngreso}`}
                         </span>
                         <span className={estilos["suave"]}>{l.detalle}</span>
                       </span>

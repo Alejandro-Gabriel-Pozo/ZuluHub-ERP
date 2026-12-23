@@ -10,6 +10,11 @@ export const TEXTOS_DE_INGRESO_DE_DINERO = {
       },
       {
         como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cierre/modelo-del-cierre.ts",
+        nombre: "armarElModeloDelCierre",
+      },
+      {
+        como: "FUNCION",
         archivo: "apps/web/app/s/app/(operacion)/caja/ingreso-de-dinero/page.tsx",
         nombre: "PaginaDeIngresoDeDinero",
       },

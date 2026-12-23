@@ -20,7 +20,11 @@ export {
   type RepositoriosDePresupuestos,
 } from "./persistencia/repositorios-de-presupuestos";
 export type { PresupuestosDb } from "./persistencia/esquema";
-export type { DependenciasDePresupuestos, TxDePresupuestos } from "./casos-de-uso/contrato";
+export type {
+  DependenciasDePresupuestos,
+  LecturaDelMembrete,
+  TxDePresupuestos,
+} from "./casos-de-uso/contrato";
 export type { ErrorDePresupuestos } from "./casos-de-uso/errores";
 export {
   crearCasosDeUsoDePresupuestos,

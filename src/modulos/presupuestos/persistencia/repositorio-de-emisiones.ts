@@ -1,5 +1,6 @@
 import type { Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
+import type { Membrete } from "../dominio/documento";
 import type { PresupuestosDb } from "./esquema";
 
 export type Emision = Readonly<{
@@ -8,6 +9,8 @@ export type Emision = Readonly<{
   sucursalId: string;
   revision: number;
   plantillaId: string;
+  /** Copia de lo impreso: razón social y domicilio nunca vacíos en una emisión. */
+  membrete: Membrete & Readonly<{ razonSocial: string; domicilio: string }>;
   tamanoEnBytes: number;
   huellaSha256: string;
   clave: string;
@@ -38,6 +41,15 @@ export function crearRepositorioDeEmisiones(db: Kysely<PresupuestosDb>): Reposit
             sucursalId: f.sucursal_id,
             revision: f.revision,
             plantillaId: f.plantilla_id,
+            membrete: {
+              razonSocial: f.razon_social,
+              cuit: f.cuit,
+              domicilio: f.domicilio,
+              telefono: f.telefono,
+              correo: f.correo,
+              web: f.web,
+              logoUrl: f.logo_url,
+            },
             tamanoEnBytes: f.tamano_en_bytes,
             huellaSha256: f.huella_sha256,
             clave: f.clave_del_objeto,
@@ -56,6 +68,13 @@ export function crearRepositorioDeEmisiones(db: Kysely<PresupuestosDb>): Reposit
           presupuesto_id: e.presupuestoId,
           revision: e.revision,
           plantilla_id: e.plantillaId,
+          razon_social: e.membrete.razonSocial,
+          cuit: e.membrete.cuit,
+          domicilio: e.membrete.domicilio,
+          telefono: e.membrete.telefono,
+          correo: e.membrete.correo,
+          web: e.membrete.web,
+          logo_url: e.membrete.logoUrl,
           tamano_en_bytes: e.tamanoEnBytes,
           huella_sha256: e.huellaSha256,
           clave_del_objeto: e.clave,

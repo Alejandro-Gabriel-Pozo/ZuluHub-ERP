@@ -34,7 +34,7 @@ type Mirado =
   | Readonly<{ presupuesto: Presupuesto; material: MaterialDelDocumento }>;
 
 /**
- * Firmar y marcar como enviado (guard `presupuestos.firmar`). El PDF se arma y se guarda FUERA de la transacción; después, en UNA transacción, se escribe la emisión, pasa a ENVIADO y se audita,
+ * Firmar y marcar como enviado (guard `presupuestos.emitir`). El PDF se arma y se guarda FUERA de la transacción; después, en UNA transacción, se escribe la emisión, pasa a ENVIADO y se audita,
  * solo si el presupuesto y la plantilla siguen como cuando se dibujó (`VERSION_DESACTUALIZADA` si no). Repetición (`YA_ESTABA`): un presupuesto ya firmado devuelve lo vigente, sin dibujar, escribir
  * ni auditar. Dos firmas a la vez: una emisión. Un intento que falla deja a lo sumo un PDF que nadie cita.
  */
@@ -62,6 +62,9 @@ export function armarFirmarPresupuesto(dependencias: DependenciasDePresupuestos)
     if (!puedePasarA(presupuesto.estado, "ENVIADO")) return err("ESTADO_NO_LO_PERMITE");
     const material = await materialDelDocumento(tx, contexto, presupuesto);
     if (!material.ok) return material;
+    const { razonSocial, domicilio } = material.valor.documento.membrete;
+    // Sin Datos fiscales confirmados no se firma: el PDF saldría sin quién lo emite.
+    if (razonSocial === null || domicilio === null) return err("FALTAN_DATOS_FISCALES");
     return ok({ persona, presupuesto, material: material.valor });
   }
 
@@ -80,6 +83,7 @@ export function armarFirmarPresupuesto(dependencias: DependenciasDePresupuestos)
     if (!antes.ok) return antes;
     if ("hecho" in antes.valor) return ok(antes.valor.hecho);
     const { material } = antes.valor;
+    const membrete = material.documento.membrete;
 
     const pdf = await dibujarDocumento(dependencias, material, contexto.ahora, contexto.ahora);
     if (!pdf.ok) return pdf;
@@ -104,8 +108,11 @@ export function armarFirmarPresupuesto(dependencias: DependenciasDePresupuestos)
         if (!ahora.ok) return ahora;
         if ("hecho" in ahora.valor) return ok(ahora.valor.hecho);
         const { presupuesto, persona } = ahora.valor;
-        // Si alguien guardó otra plantilla mientras se dibujaba, el PDF ya no es el que rige: se vuelve a intentar.
-        if (ahora.valor.material.plantillaId !== material.plantillaId) {
+        // Si mientras se dibujaba cambió la plantilla o algún dato del membrete, el PDF ya no es el que rige: se vuelve a intentar.
+        if (
+          ahora.valor.material.plantillaId !== material.plantillaId ||
+          JSON.stringify(ahora.valor.material.documento.membrete) !== JSON.stringify(membrete)
+        ) {
           return err("VERSION_DESACTUALIZADA");
         }
         const emision = {
@@ -114,6 +121,12 @@ export function armarFirmarPresupuesto(dependencias: DependenciasDePresupuestos)
           sucursalId: presupuesto.sucursalId,
           revision: presupuesto.revision,
           plantillaId: material.plantillaId,
+          // Lo que se imprimió, tal como se leyó (`mirar` ya exigió razón social y domicilio).
+          membrete: {
+            ...membrete,
+            razonSocial: membrete.razonSocial as string,
+            domicilio: membrete.domicilio as string,
+          },
           tamanoEnBytes: pdf.valor.length,
           huellaSha256: createHash("sha256").update(pdf.valor).digest("hex"),
           clave,
