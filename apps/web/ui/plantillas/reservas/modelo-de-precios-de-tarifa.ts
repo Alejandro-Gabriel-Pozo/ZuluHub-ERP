@@ -31,7 +31,7 @@ export type CambioDePrecio = Readonly<{
   importe: string | null;
 }>;
 
-export type Celda = Readonly<{
+type Celda = Readonly<{
   /** La clave de la casilla (la misma del dominio). */
   id: string;
   etiqueta: string;
