@@ -67,6 +67,8 @@ export async function tarifaBloqueada(
   if (tarifa === null) return err("TARIFA_NO_ENCONTRADA");
   const alcance = await exigirLaSucursal(tx, contexto, tarifa.sucursalId);
   if (!alcance.ok) return alcance;
+  // Vinculada: no se edita hasta que exista la propagación (B3); la base lo impide igual (0237).
+  if (tarifa.compartidaId !== null) return err("TARIFA_COMPARTIDA");
   return ok(tarifa);
 }
 

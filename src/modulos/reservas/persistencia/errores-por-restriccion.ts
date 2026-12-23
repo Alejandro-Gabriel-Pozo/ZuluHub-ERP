@@ -123,6 +123,7 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   tipo_empresa_inmutable: "NO_TRADUCIDA",
   tipo_empresa_sin_uso: "TIPO_DE_EMPRESA_EN_USO",
   categoria_tipo_de_empresa_activo: "TIPO_DE_EMPRESA_INACTIVO",
+  categoria_precios_compartidos: "TIPO_CON_PRECIOS_COMPARTIDOS",
   recurso_con_tipo: "NO_TRADUCIDA",
   bloqueo_con_ocupacion: "NO_TRADUCIDA",
   ocupacion_con_bloqueo: "NO_TRADUCIDA",

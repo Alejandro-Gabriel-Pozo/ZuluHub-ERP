@@ -1,3 +1,4 @@
+import { aplicarLaCompartida, revertirLaCompartida } from "./reservas-renglones-apoyo";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -323,6 +324,8 @@ describe.skipIf(base === null)("reservas: tipos de habitación de la empresa", (
           )
         ).rows[0]?.t;
       // La base nueva no tiene datos: revierte y borra su fila del registro.
+      // La tarifa compartida (0237) cuelga de la asignación: se revierte antes y se vuelve a poner después.
+      await cliente.query(await revertirLaCompartida());
       await cliente.query(reversion);
       expect(await tabla()).toBeNull();
       expect(
@@ -333,6 +336,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación de la empresa", (
         ).rowCount,
       ).toBe(0);
       await cliente.query(migracion);
+      await cliente.query(await aplicarLaCompartida());
       expect(await tabla()).toBe("tipo_de_habitacion_de_empresa");
     } finally {
       await cliente.end();
