@@ -140,6 +140,13 @@ describe.skipIf(base === null)("recorrido de compras: Libro IVA Compras", () => 
     expect(await pagina.getByRole("row").count()).toBe(4);
     expect(await pagina.locator("tfoot").innerText()).toContain("$ 1.710,00");
     await sinViolacionesDeAxe();
+    // En el celular la tabla se desliza sola: la página no se corre hacia el costado.
+    await pagina.setViewportSize({ width: 390, height: 844 });
+    expect(await pagina.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      390,
+    );
+    await sinViolacionesDeAxe();
+    await pagina.setViewportSize({ width: 1280, height: 720 });
     const enlace = pagina.getByRole("link", { name: "Exportar" });
     expect(await enlace.getAttribute("href")).toBe(
       "/compras/libro-iva/exportar?desde=2026-10-01&hasta=2026-10-31",
