@@ -45,6 +45,8 @@ export type FiltroDeListaDeDiferencias = Readonly<{
   estado: EstadoDeDiferencia | null;
   tipo: TipoDeDiferencia | null;
   comprobanteId: string | null;
+  /** Una sola, para su pantalla. Sigue valiendo el alcance de sucursal. */
+  diferenciaId: string | null;
   /** Las sucursales de quien mira (el alcance de la factura de origen, como el resto de Compras) y quién es: sin lista no se asume «todas». */
   sucursales: readonly string[] | "TODAS";
   personaId: string | null;
@@ -362,6 +364,7 @@ export function crearRepositorioDeDiferencias(db: Kysely<ComprasDb>): Repositori
       if (filtro.tipo !== null) consulta = consulta.where("tipo", "=", filtro.tipo);
       if (filtro.comprobanteId !== null)
         consulta = consulta.where("comprobante_id", "=", filtro.comprobanteId);
+      if (filtro.diferenciaId !== null) consulta = consulta.where("id", "=", filtro.diferenciaId);
       if (filtro.despuesDe !== null) {
         consulta = consulta.where(
           sql<boolean>`(registrado_en, id) < (${filtro.despuesDe.registradoTexto}::timestamptz, ${filtro.despuesDe.id}::uuid)`,

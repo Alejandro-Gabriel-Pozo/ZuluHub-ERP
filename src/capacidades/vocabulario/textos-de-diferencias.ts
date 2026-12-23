@@ -8,6 +8,8 @@ const USO = [
   },
 ] as const;
 
+const DE_VINCULAR = { decision: "DEC-COM-225" } as const;
+
 export const TEXTOS_DE_DIFERENCIAS = {
   "compras.diferencia.esperando_documento": {
     porDefecto: "Esperando documento",
@@ -47,4 +49,16 @@ export const TEXTOS_DE_DIFERENCIAS = {
     usos: USO,
     fuente: DE_LA_PANTALLA,
   },
+  "compras.diferencia.vincular_documento": {
+    porDefecto: "Vincular documento",
+    usos: USO,
+    fuente: DE_VINCULAR,
+  },
+  "compras.diferencia.cambiar_lo_pedido": {
+    porDefecto: "Cambiar lo pedido",
+    usos: USO,
+    fuente: DE_VINCULAR,
+  },
+  "compras.diferencia.cubierto": { porDefecto: "Cubierto", usos: USO, fuente: DE_VINCULAR },
+  "compras.diferencia.falta": { porDefecto: "Falta", usos: USO, fuente: DE_VINCULAR },
 } as const;

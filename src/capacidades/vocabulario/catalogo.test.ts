@@ -401,7 +401,8 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     // Los buscadores (#1120), la caja cerrada (DEC-COM-216), los 2 de «Nota de crédito pendiente» (DEC-COM-222) y los 2 avisos al cargar la factura (DEC-COM-220).
     // Los 4 de «Pedidos de pago» (DEC-COM-223).
     // Los 10 de «Diferencias de compra» (DEC-COM-224).
-    expect(Object.keys(de("compras"))).toHaveLength(386);
+    // Los 4 de «Vincular documento» (DEC-COM-225).
+    expect(Object.keys(de("compras"))).toHaveLength(390);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",
