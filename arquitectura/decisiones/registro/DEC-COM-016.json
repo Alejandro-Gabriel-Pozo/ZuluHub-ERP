@@ -6,5 +6,5 @@
   "estado": "CORREGIDA",
   "decision": "Con otro importe en el comprobante nuevo se avisa «El costo del stock no cambia; si hace falta, usá Corregir lo recibido»; motivo precargado «Reemplazada por la factura» más el número.",
   "que_cambia": "El costo del stock ya congelado de lo recibido NO se recalcula al cambiar el comprobante; si hace falta se corrige con «Corregir lo recibido». Revertir el aviso: cambiar el valor por defecto en catalogo-compras-costo.ts; revertir la regla del costo es una decisión de dinero nueva.",
-  "donde": "Aviso sin «Corregir lo recibido»: reemplazada en parte por DEC-COM-233 (mapa del orquestador). Dueño 22/12/2026, hoja 5, pregunta 3; respuesta P-1 del 26/11/2026; catalogo-compras-costo.ts"
+  "donde": "Aviso sin «Corregir lo recibido»: reemplazada en parte por DEC-COM-235 (mapa del orquestador). Dueño 22/12/2026, hoja 5, pregunta 3; respuesta P-1 del 26/11/2026; catalogo-compras-costo.ts"
 }
