@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Selector } from "../../../componentes/Selector";
 import { BotonDeEnvio } from "../../../patrones/BotonDeEnvio.cliente";
@@ -20,18 +20,22 @@ type Props = Readonly<{
 const INICIAL: ResultadoDeResolver = { estado: "INICIAL" };
 
 /**
- * «Vincular documento»: se elige uno y se vincula; el importe lo calcula el servidor. La clave nace una vez por formulario abierto, así que un doble toque o un reintento es el MISMO vínculo. Sin nada elegido el navegador no lo envía.
+ * «Vincular documento»: se elige uno y se vincula; el importe lo calcula el servidor. La clave nace en el primer envío y es la misma mientras el formulario siga abierto, así que un doble toque o un reintento es el MISMO vínculo. Sin nada elegido el navegador no lo envía.
  */
 export function FormularioDeVincularDocumento({ accion, opciones, textos }: Props) {
   const [documento, setDocumento] = useState("");
-  const [clave, setClave] = useState("");
-  const [resultado, enviar, enviando] = useActionState(accion, INICIAL);
+  const clave = useRef<string | null>(null);
+  const [resultado, enviar, enviando] = useActionState(
+    (previo: ResultadoDeResolver, datos: FormData) => {
+      clave.current ??= crypto.randomUUID();
+      datos.set("clave", clave.current);
+      return accion(previo, datos);
+    },
+    INICIAL,
+  );
   const router = useRouter();
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
   const huboError = resultado.estado === "ERROR";
-  useEffect(() => {
-    setClave(crypto.randomUUID());
-  }, []);
   useEffect(() => {
     // Con lo vinculado cambia lo que falta: la página se carga de nuevo (y con ella la clave).
     if (ruta !== null) window.location.assign(ruta);
@@ -43,7 +47,6 @@ export function FormularioDeVincularDocumento({ accion, opciones, textos }: Prop
     <form action={enviar} onReset={sinReiniciar}>
       <ProveedorDeEnvioDeFormulario value={enviando || ruta !== null}>
         <Pila separacion={3}>
-          <input type="hidden" name="clave" value={clave} />
           <Selector
             dato="documento-de-la-diferencia"
             etiqueta={textos.vincular}
