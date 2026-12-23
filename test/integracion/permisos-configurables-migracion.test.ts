@@ -36,6 +36,10 @@ const REVERSION_0097 = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0097_revertir_roles_propios_de_la_empresa.sql",
 );
+const REVERSION_0223 = join(
+  import.meta.dirname,
+  "../../migraciones/reversiones/0223_revertir_plantilla_de_presupuesto.sql",
+);
 const MIGRACION = join(import.meta.dirname, "../../migraciones/0094_permisos_configurables.sql");
 const SELLOS = join(import.meta.dirname, "../../migraciones/selladas.json");
 
@@ -82,6 +86,8 @@ const SOLO_GERENTE_ANEXO_A = [
 ].sort();
 /** El piso solo-gerente de la anonimización de partes (0105; la semilla de 0094 se regenera mientras no esté sellada, así que también lo trae). */
 const SOLO_GERENTE_DE_0105 = ["partes.anonimizar"];
+/** La plantilla de presupuestos (0223): su migración siembra el piso aparte de la semilla de 0094. */
+const SOLO_GERENTE_DE_0223 = ["presupuestos.configurar_documento"];
 /** Los 5 pisos de T4: las acciones de roles y la asignación de rol son solo del gerente (vienen en la semilla de 0094; 0097 los siembra solo si faltan). */
 const SOLO_GERENTE_DE_0097 = [
   "roles.archivar",
@@ -444,12 +450,17 @@ describe.skipIf(base === null)("migración 0094: permisos configurables (T1 de H
         "select accion, tipo from piso_de_plataforma order by accion",
       );
       expect(rows.filter((r) => r.tipo === "SOLO_GERENTE").map((r) => r.accion)).toEqual(
-        [...SOLO_GERENTE_ANEXO_A, ...SOLO_GERENTE_DE_0097, ...SOLO_GERENTE_DE_0105].sort(),
+        [
+          ...SOLO_GERENTE_ANEXO_A,
+          ...SOLO_GERENTE_DE_0097,
+          ...SOLO_GERENTE_DE_0105,
+          ...SOLO_GERENTE_DE_0223,
+        ].sort(),
       );
       expect(rows.filter((r) => r.tipo === "TODOS_LOS_ROLES").map((r) => r.accion)).toEqual(
         TODOS_ANEXO_A,
       );
-      expect(rows).toHaveLength(29);
+      expect(rows).toHaveLength(30);
       // El piso solo-gerente es exactamente «lo que hoy solo tiene el gerente»; los de todos están entre los que hoy tienen los tres.
       // Una acción solo del gerente declarada DESPUÉS del sello de la semilla y todavía sin su piso no está introducida (la sincronización la avisa): no cuenta acá hasta que tenga su piso.
       const introducidas = new Set(
@@ -457,7 +468,9 @@ describe.skipIf(base === null)("migración 0094: permisos configurables (T1 de H
           (r) => r.accion,
         ),
       );
-      expect([...SOLO_GERENTE_ANEXO_A, ...SOLO_GERENTE_DE_0105].sort()).toEqual(
+      expect(
+        [...SOLO_GERENTE_ANEXO_A, ...SOLO_GERENTE_DE_0105, ...SOLO_GERENTE_DE_0223].sort(),
+      ).toEqual(
         TODAS.filter(
           (a) =>
             (PERMISOS_DE_EMPRESA as Record<string, readonly string[]>)[a]?.length === 1 &&
@@ -875,7 +888,7 @@ describe.skipIf(base === null)("migración 0094: permisos configurables (T1 de H
       const s = await comoApp(empresa);
       try {
         const p = await s.directo("select count(*)::int as n from piso_de_plataforma");
-        expect(p.ok && p.rows[0]).toEqual({ n: 29 });
+        expect(p.ok && p.rows[0]).toEqual({ n: 30 });
         // Las versiones que ve la aplicación son TODAS las de la plataforma (iguales para todas las empresas): las mismas que ve el dueño de la base, con la semilla y las de la sincronización.
         const v = await s.directo("select count(*)::int as n from version_de_plantilla");
         const delDueno = await dueno.query<{ n: number }>(
@@ -1051,6 +1064,10 @@ describe.skipIf(base === null)("migración 0094: permisos configurables (T1 de H
         // 0097 (T4) se apoya en 0094: su reversión va ANTES (lo dice la de 0094). Esta prueba es de 0094 sola.
         await c.query("begin");
         await c.query(await readFile(REVERSION_0097, "utf8"));
+        await c.query("commit");
+        // 0223 (la plantilla de presupuestos) sembró un piso aparte: su reversión también va antes, o la de 0094 frena por un piso que no es suyo.
+        await c.query("begin");
+        await c.query(await readFile(REVERSION_0223, "utf8"));
         await c.query("commit");
         const sql = await readFile(REVERSION, "utf8");
         const correr = async () => {
