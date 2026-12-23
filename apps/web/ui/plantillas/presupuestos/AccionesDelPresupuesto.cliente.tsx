@@ -16,7 +16,11 @@ import { sinReiniciar } from "../../patrones/sin-reinicio";
 import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
 import { t, type EstadoEnPantalla } from "./modelo-de-presupuestos";
-import { rutaDeEditarPresupuesto, rutaDeReemplazarPresupuesto } from "./rutas-de-presupuestos";
+import {
+  rutaDeEditarPresupuesto,
+  rutaDelPdfDePresupuesto,
+  rutaDeReemplazarPresupuesto,
+} from "./rutas-de-presupuestos";
 
 export type AccionConMotivo = (
   previo: ResultadoDeHoja,
@@ -49,10 +53,15 @@ function HojaConMotivo({ accion, rotulo }: Readonly<{ accion: AccionConMotivo; r
 }
 
 /**
- * «Aceptado» no pide motivo: un botón que envía una vez (apagado mientras envía; repetirlo no escribe de nuevo). Si está vencido, el primer toque solo pregunta; envía el segundo. Si el servidor
- * lo rechaza (venció o cambió mientras se miraba), la ficha se vuelve a leer.
+ * Un botón que envía una vez, sin pedir motivo («Aceptado» y «Firmar y marcar como enviado»): apagado mientras envía; repetirlo no escribe de nuevo. Con `pregunta` (aceptar uno vencido), el
+ * primer toque solo pregunta y envía el segundo. Si el servidor lo rechaza (venció o cambió mientras se miraba), la ficha se vuelve a leer.
  */
-function Aceptar({ accion, vencido }: Readonly<{ accion: AccionConMotivo; vencido: boolean }>) {
+function BotonQueEnvia({
+  accion,
+  rotulo,
+  pregunta = null,
+}: Readonly<{ accion: AccionConMotivo; rotulo: string; pregunta?: string | null }>) {
+  const vencido = pregunta !== null;
   const [resultado, enviar, enviando] = useActionState(accion, INICIAL);
   const [preguntando, setPreguntando] = useState(false);
   const router = useRouter();
@@ -73,13 +82,13 @@ function Aceptar({ accion, vencido }: Readonly<{ accion: AccionConMotivo; vencid
                 setPreguntando(true);
               }}
             >
-              {t("presupuestos.accion.aceptado")}
+              {rotulo}
             </Boton>
           ) : (
             <>
-              {vencido ? <Texto>{t("presupuestos.aviso.aceptar_vencido")}</Texto> : null}
+              {vencido ? <Texto>{pregunta}</Texto> : null}
               <Boton key="enviar" tipo="submit" enviando={enviando || resultado.estado === "HECHO"}>
-                {t("presupuestos.accion.aceptado")}
+                {rotulo}
               </Boton>
               {vencido ? (
                 <Boton
@@ -104,6 +113,7 @@ export function AccionesDelPresupuesto({
   id,
   estado,
   vencido,
+  firmar,
   anular,
   aceptar,
   rechazar,
@@ -111,21 +121,40 @@ export function AccionesDelPresupuesto({
   id: string;
   estado: EstadoEnPantalla;
   vencido: boolean;
+  firmar: AccionConMotivo;
   anular: AccionConMotivo;
   aceptar: AccionConMotivo;
   rechazar: AccionConMotivo;
 }>) {
-  if (estado === "RECHAZADO" || estado === "ANULADO") return null;
+  const descargar = (
+    <EnlaceDeAccion href={rutaDelPdfDePresupuesto(id)} variante="secundaria">
+      {t("presupuestos.accion.descargar")}
+    </EnlaceDeAccion>
+  );
+  // Uno rechazado conserva su PDF firmado; uno anulado no ofrece nada.
+  if (estado === "ANULADO") return null;
+  if (estado === "RECHAZADO") return descargar;
   return (
     <Pila separacion={3}>
       {estado === "BORRADOR" ? (
-        <EnlaceDeAccion href={rutaDeEditarPresupuesto(id)}>
-          {t("presupuestos.accion.editar")}
-        </EnlaceDeAccion>
+        <>
+          <EnlaceDeAccion href={rutaDeEditarPresupuesto(id)}>
+            {t("presupuestos.accion.editar")}
+          </EnlaceDeAccion>
+          <EnlaceDeAccion href={rutaDelPdfDePresupuesto(id)} variante="secundaria">
+            {t("presupuestos.accion.ver_borrador")}
+          </EnlaceDeAccion>
+          <BotonQueEnvia accion={firmar} rotulo={t("presupuestos.accion.firmar_y_enviar")} />
+        </>
       ) : null}
+      {estado === "ENVIADO" || estado === "ACEPTADO" ? descargar : null}
       {estado === "ENVIADO" ? (
         <>
-          <Aceptar accion={aceptar} vencido={vencido} />
+          <BotonQueEnvia
+            accion={aceptar}
+            rotulo={t("presupuestos.accion.aceptado")}
+            pregunta={vencido ? t("presupuestos.aviso.aceptar_vencido") : null}
+          />
           <HojaConMotivo accion={rechazar} rotulo={t("presupuestos.accion.rechazado")} />
         </>
       ) : null}

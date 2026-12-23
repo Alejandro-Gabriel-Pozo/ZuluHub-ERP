@@ -201,4 +201,28 @@ describe.skipIf(base === null)("recorrido de presupuestos", () => {
     expect(await pagina.getByLabel("Cargo", { exact: true }).inputValue()).toBe("Administración");
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  /** Sin almacén de archivos en esta app: el borrador se dibuja (no necesita imágenes guardadas) y firmar no puede; la firma completa la cubren las pruebas de integración. */
+  it("de un borrador baja el PDF sin firma; firmar sin almacén no lo envía", async () => {
+    await pagina.goto(`${mundo.url}/presupuestos/nuevo`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina
+      .getByLabel("Cliente", { exact: true })
+      .selectOption({ label: "Organismo de Ejemplo" });
+    await pagina.getByLabel("Título", { exact: true }).fill("Almuerzo de trabajo");
+    await pagina.getByLabel("Vale hasta").fill("2030-01-31");
+    await pagina.getByLabel("Sección", { exact: true }).fill("Restaurante");
+    await llenarElRenglon("Menú del día", "1");
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.waitForURL(/\/presupuestos\/[0-9a-f-]{36}$/);
+    await pagina.waitForLoadState("networkidle");
+    const descarga = pagina.waitForEvent("download");
+    await pagina.getByRole("link", { name: "Ver borrador" }).click();
+    const archivo = await descarga;
+    expect(archivo.suggestedFilename()).toBe("Presupuesto-3-borrador.pdf");
+    await pagina.getByRole("button", { name: "Firmar y marcar como enviado" }).dblclick();
+    await pagina.getByText("Esta acción no está permitida").waitFor();
+    expect((await presupuestos()).at(-1)).toMatchObject({ numero: 3, estado: "BORRADOR" });
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+  });
 });
