@@ -20,6 +20,7 @@ describe("códigos públicos de la configuración de caja", () => {
       CAJA_FUERTE_SIN_SALDO_SUFICIENTE: "caja.fuerte.error.sin_saldo",
       CAJA_FUERTE_SALDO_CAMBIO: "caja.fuerte.error.saldo_cambio",
       CAJA_DEVOLUCION_REQUIERE_NOTA_DE_CREDITO: "caja.error.devolucion_requiere_nota_de_credito",
+      CAJA_INGRESO_SIN_IDENTIFICAR: "caja.salida.sin_identificar",
     });
     expect(CATALOGO_DE_TEXTOS["caja.error.devolucion_requiere_nota_de_credito"].porDefecto).toBe(
       "Primero hay que emitir la nota de crédito.",

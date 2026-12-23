@@ -12,6 +12,11 @@ import { delContenido } from "./contenido-de-la-pagina";
  * `next/navigation`). Previene: mostrar datos o acciones cuando la lectura falla («todo nace cerrado») y una pantalla de lectura intermedia que D-88 sacó.
  */
 vi.mock("server-only", () => ({}));
+// La composición de la app (conexiones y todos los módulos) es servidor: se corta acá. Sin estos dos cortes la primera prueba la cargaba entera al importar la página y vencía el tope de 5 s.
+vi.mock("../../apps/web/servidor/composicion", () => ({ web: {} }));
+vi.mock("../../apps/web/app/s/app/acciones-de-sucursal", () => ({
+  elegirSucursalDeLaBarraAccion: () => Promise.resolve(null),
+}));
 // La sucursal de la barra (dueño, 02/12/2026) sale de otra consulta: acá no hay sucursales que mostrar.
 vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({
   ...(await importOriginal<typeof SucursalElegida>()),
