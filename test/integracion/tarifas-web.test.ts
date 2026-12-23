@@ -5,6 +5,11 @@ import type { Respuesta } from "../../src/capacidades/experiencia/respuesta";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import {
+  agregarElFeriado,
+  darDeBajaElFeriado,
+  verLosFeriados,
+} from "../../src/composicion/feriados-de-tarifas-web";
+import {
   agregarElConcepto,
   agregarLaTemporada,
   cambiarElEstadoDeLaTarifa,
@@ -531,5 +536,63 @@ describe.skipIf(base === null)("tarifas de la web", () => {
     });
     const vista = await temporadaDe(t.tarifaId, soloTarifas);
     expect([vista.casillas, vista.sinPrecio]).toEqual([null, []]);
+  });
+
+  // --- Feriados (P4a) --------------------------------------------------------
+
+  const feriado = (fecha: string, nombre = "Feriado") => ({
+    claveDeCreacion: randomUUID(),
+    fecha,
+    nombre,
+  });
+  const feriadosDe = async (sucursal = a.sucursal, ctx = a.ctx()) =>
+    dato(await verLosFeriados(d, ctx, sucursal));
+  const auditados = (accion: string, id: string) =>
+    contar("select count(*) as n from auditoria_empresa where accion = $1 and entidad_id = $2", [
+      accion,
+      id,
+    ]);
+
+  it("feriados: repetir el alta y la baja no duplica; salen por fecha", async () => {
+    const p = feriado("2027-07-09", "Independencia");
+    const uno = dato(await agregarElFeriado(d, a.ctx(), a.sucursal, p));
+    const dos = dato(await agregarElFeriado(d, a.ctx(), a.sucursal, p));
+    expect([uno.yaExistia, dos.yaExistia, dos.feriadoId]).toEqual([false, true, uno.feriadoId]);
+    dato(await agregarElFeriado(d, a.ctx(), a.sucursal, feriado("2027-05-25", "Mayo")));
+    expect((await feriadosDe()).map((f) => [f.fecha, f.nombre])).toEqual([
+      ["2027-05-25", "Mayo"],
+      ["2027-07-09", "Independencia"],
+    ]);
+    const baja = () => darDeBajaElFeriado(d, a.ctx(), a.sucursal, { feriadoId: uno.feriadoId });
+    expect(dato(await baja()).yaEstaba).toBe(false);
+    expect(dato(await baja()).yaEstaba).toBe(true);
+    expect((await feriadosDe()).map((f) => f.fecha)).toEqual(["2027-05-25"]);
+    expect(await auditados("FERIADO_DADO_DE_BAJA", uno.feriadoId)).toBe(1);
+  });
+
+  it("feriados: dos altas a la vez de la misma fecha dejan una, con su texto para la otra", async () => {
+    const r = await Promise.all([
+      agregarElFeriado(d, a.ctx(), a.sucursal, feriado("2027-12-08", "Una")),
+      agregarElFeriado(d, a.ctx(), a.sucursal, feriado("2027-12-08", "Otra")),
+    ]);
+    expect(r.map(codigo).sort()).toEqual(["RESERVAS_FERIADO_YA_EXISTE", null]);
+    expect((await feriadosDe()).filter((f) => f.fecha === "2027-12-08")).toHaveLength(1);
+  });
+
+  it("feriados: el operador los ve pero no cambia; desde otra sucursal u otra empresa no se tocan", async () => {
+    const { feriadoId } = dato(
+      await agregarElFeriado(d, a.ctx(), a.sucursal, feriado("2028-01-01")),
+    );
+    expect((await feriadosDe(a.sucursal, operador())).map((f) => f.id)).toContain(feriadoId);
+    expect((await agregarElFeriado(d, operador(), a.sucursal, feriado("2028-01-02"))).ok).toBe(
+      false,
+    );
+    expect((await darDeBajaElFeriado(d, operador(), a.sucursal, { feriadoId })).ok).toBe(false);
+    expect(codigo(await darDeBajaElFeriado(d, a.ctx(), norte, { feriadoId }))).toBe(GENERICO);
+    expect(codigo(await darDeBajaElFeriado(d, b.ctx(), b.sucursal, { feriadoId }))).toBe(GENERICO);
+    expect((await feriadosDe(norte)).map((f) => f.id)).not.toContain(feriadoId);
+    expect((await feriadosDe(b.sucursal, b.ctx())).map((f) => f.id)).not.toContain(feriadoId);
+    expect((await feriadosDe()).map((f) => f.id)).toContain(feriadoId);
+    expect(codigo(await verLosFeriados(d, a.ctx(), ""))).toBe(GENERICO);
   });
 });
