@@ -234,6 +234,30 @@ describe("caja abierta", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("un concepto con forma de marcado se ve como texto y no crea ningún elemento", async () => {
+    const sesion = CAJA_ABIERTA.sesion as NonNullable<typeof CAJA_ABIERTA.sesion>;
+    await render(
+      pantalla({
+        ...CAJA_ABIERTA,
+        sesion: {
+          ...sesion,
+          movimientos: sesion.movimientos.map((m) =>
+            m.id === "mv-2"
+              ? {
+                  ...m,
+                  ingreso: { concepto: "<img src=x onerror=alert(1)>", quienPago: "<b>Juan</b>" },
+                }
+              : m,
+          ),
+        },
+      }),
+    );
+    await expect
+      .element(page.getByText(/<img src=x onerror=alert\(1\)> · <b>Juan<\/b>/))
+      .toBeVisible();
+    expect(document.querySelectorAll("img, b")).toHaveLength(0);
+  });
+
   it("con solo efectivo no repite el total por medio, y sin salidas con rubro no hay total por rubro", async () => {
     const sesion = CAJA_ABIERTA.sesion as NonNullable<typeof CAJA_ABIERTA.sesion>;
     await render(
