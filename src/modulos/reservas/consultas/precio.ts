@@ -11,8 +11,6 @@ import { ES_UUID } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import type { Renglon } from "../persistencia/repositorio-de-precio";
-import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
-import { precioPorNoche } from "../dominio/precio-pactado";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
@@ -142,11 +140,7 @@ export function crearConsultasDePrecio(dependencias: DependenciasDeReservas) {
             total: total ?? estadia.importePactado,
             noches: suelto
               ? []
-              : precioPorNoche(
-                  estadia.entrada as FechaCivil,
-                  estadia.salida as FechaCivil,
-                  renglones,
-                ),
+              : await tx.renglonesPactados.totalPorNoche(contexto.empresaId, estadia),
           });
         },
       );

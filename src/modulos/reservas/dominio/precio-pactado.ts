@@ -141,29 +141,9 @@ export function seCopiaElPrecioDeLaNoche(renglones: readonly RenglonParaCopiar[]
   );
 }
 
-const sumaDe = (lista: readonly string[]) =>
-  lista.reduce((a, i) => sumar(a, importeDesdeTexto(ARS, i)), importeCero(ARS));
-
-/**
- * El precio por noche para mirar: cada noche de la estadía y cada noche que tenga renglones, en orden, con la suma de sus conceptos (texto decimal, en pesos); `null` si la noche no tiene precio.
- */
-export function precioPorNoche(
-  entrada: FechaCivil,
-  salida: FechaCivil,
-  renglones: readonly Readonly<{ noche: string; importe: string }>[],
-): readonly Readonly<{ noche: string; total: string | null }>[] {
-  const conRenglones = renglones.map((r) => r.noche);
-  const noches = new Set<string>([
-    ...conRenglones,
-    ...nochesSinPrecio(entrada, salida, conRenglones),
-  ]);
-  return [...noches].sort().map((noche) => {
-    const importes = renglones.filter((r) => r.noche === noche).map((r) => r.importe);
-    return { noche, total: importes.length === 0 ? null : importeATexto(sumaDe(importes)) };
-  });
-}
-
 /** ¿La suma de unos importes es MENOR que la de otros? (el precio de una noche contra el de la tarifa). */
 export function sumaMenorQue(importes: readonly string[], referencia: readonly string[]): boolean {
-  return sumaDe(importes).unidades < sumaDe(referencia).unidades;
+  const total = (lista: readonly string[]) =>
+    lista.reduce((a, i) => sumar(a, importeDesdeTexto(ARS, i)), importeCero(ARS)).unidades;
+  return total(importes) < total(referencia);
 }
