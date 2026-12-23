@@ -17,6 +17,12 @@ const dePlantilla = (porDefecto: string) => ({
   fuente: { decision: "DEC-VEN-126" } as const,
 });
 
+/** La firma y el PDF (P4b): palabras de negocio SIN aprobar (DEC-VEN-127, pendiente del dueño). */
+const deFirma = (porDefecto: string) => ({
+  ...t(porDefecto),
+  fuente: { decision: "DEC-VEN-127" } as const,
+});
+
 export const TEXTOS_DE_PRESUPUESTOS = {
   "presupuestos.menu.titulo": t("Presupuestos"),
   "presupuestos.lista.nuevo": t("Nuevo presupuesto"),
@@ -74,4 +80,11 @@ export const TEXTOS_DE_PRESUPUESTOS = {
   "presupuestos.plantilla.responsable": dePlantilla("Firmante"),
   "presupuestos.plantilla.cargo": dePlantilla("Cargo"),
   "presupuestos.plantilla.imagen_rubrica": dePlantilla("Imagen de la firma"),
+  "presupuestos.accion.firmar_y_enviar": deFirma("Firmar y marcar como enviado"),
+  "presupuestos.accion.descargar": deFirma("Descargar definitivo"),
+  "presupuestos.accion.ver_borrador": deFirma("Ver borrador"),
+  "presupuestos.pdf.titulo": deFirma("PRESUPUESTO"),
+  "presupuestos.pdf.borrador": deFirma("BORRADOR – sin firma"),
+  "presupuestos.pdf.emitido": deFirma("emitido el {fecha}"),
+  "presupuestos.pdf.datos_bancarios": deFirma("DATOS BANCARIOS"),
 } as const;

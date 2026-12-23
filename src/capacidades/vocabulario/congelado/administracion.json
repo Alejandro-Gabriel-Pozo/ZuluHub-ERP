@@ -441,6 +441,19 @@
       "decision": "DEC-VEN-126"
     }
   },
+  "roles.accion.presupuestos.firmar": {
+    "porDefecto": "Firmar presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-127"
+    }
+  },
   "roles.accion.usuarios.invitar": {
     "porDefecto": "Invitar usuarios",
     "usos": [

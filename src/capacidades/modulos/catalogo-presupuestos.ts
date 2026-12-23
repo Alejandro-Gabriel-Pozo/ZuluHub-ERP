@@ -16,5 +16,6 @@ export const MODULO_DE_PRESUPUESTOS = {
     "presupuestos.registrar_respuesta": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "presupuestos.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "presupuestos.configurar_documento": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "presupuestos.firmar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
   },
 } as const;

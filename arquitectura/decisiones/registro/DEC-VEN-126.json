@@ -1,10 +1,10 @@
 {
   "id": "DEC-VEN-126",
   "fecha": "2026-12-23",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Plantilla del documento: una por empresa, con un firmante. La configura solo el gerente (piso SOLO_GERENTE), porque imprime el CBU al que se paga.",
-  "que_cambia": "Sumar al administrador: quitar el piso (migración) y la matriz. Una plantilla por hostería cambia la tabla. Textos de la pantalla: aceptados por delegación.",
-  "donde": "Padre 23/12/2026 (plan de P4a; supuestos a la hoja del dueño); migraciones/0223_plantilla_de_presupuesto.sql"
+  "que_cambia": "Sumar al administrador: quitar el piso (migración) y la matriz. Una plantilla por hostería cambia la tabla.",
+  "donde": "Dueño 23/12/2026, vía Padre: «si», a «¿Mergeo el PR #1197 con el permiso solo para gerente, una plantilla por empresa y los 18 textos como están?»; migraciones/0223_plantilla_de_presupuesto.sql"
 }

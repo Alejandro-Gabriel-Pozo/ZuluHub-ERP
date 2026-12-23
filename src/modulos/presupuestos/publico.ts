@@ -32,3 +32,5 @@ export { DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_PRESUPUESTO
 export type { EntradaDeContenido, EntradaDeRenglon, EntradaDeSeccion } from "./dominio/contenido";
 export type { EntradaDeDatosDePlantilla } from "./dominio/plantilla";
 export type { PlantillaVigente } from "./consultas/plantilla";
+export type { DocumentoDePresupuesto } from "./dominio/documento";
+export type { PdfDePresupuesto } from "./consultas/pdf";

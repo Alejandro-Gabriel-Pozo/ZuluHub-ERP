@@ -29,6 +29,10 @@
     "presupuestos.configurar_documento": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
+    },
+    "presupuestos.firmar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
     }
   }
 }

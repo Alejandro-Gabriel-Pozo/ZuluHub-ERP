@@ -2,6 +2,7 @@ import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/decla
 
 const DE_LOS_PRESUPUESTOS = "test/integracion/presupuestos-casos.test.ts";
 const DE_LA_PLANTILLA = "test/integracion/presupuestos-plantilla.test.ts";
+const DE_LA_FIRMA = "test/integracion/presupuestos-firma.test.ts";
 
 /** Los casos de uso de Presupuestos (P2), la acción que cada uno exige al guard (cruce X1 de ADR-003), cómo se repite sin duplicar (ADR-015 §4) y la prueba que lo fija. `tambien`: cargar contenido es escribir precios a mano (DEC-VEN-124). */
 export const DECLARACIONES = {
@@ -75,6 +76,16 @@ export const DECLARACIONES = {
       prueba: {
         archivo: DE_LA_PLANTILLA,
         it: "guardar dos veces lo mismo, también a la vez, deja una sola versión y una sola auditoría",
+      },
+    },
+  },
+  firmarPresupuesto: {
+    accion: "presupuestos.firmar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LA_FIRMA,
+        it: "firmar dos veces, también a la vez, deja una sola emisión, un solo envío y una sola auditoría",
       },
     },
   },
