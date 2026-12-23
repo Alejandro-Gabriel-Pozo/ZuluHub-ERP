@@ -10,7 +10,12 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cotizarEnTx } from "../../tarifas/publico";
 import { estaAbierta, importePactadoDeLaEstadia } from "../dominio/estadias";
-import { esCero, nochesSinPrecio, repartirElTotal } from "../dominio/precio-pactado";
+import {
+  esCero,
+  nochesSinPrecio,
+  repartirElTotal,
+  sinNochesEnCero,
+} from "../dominio/precio-pactado";
 import { vigenteYProxima } from "../dominio/vigencia";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { DatosDelRenglon, Renglon } from "../persistencia/repositorio-de-precio";
@@ -227,6 +232,7 @@ export async function constanciaDePrecio(
 }
 
 /**
+ * A la tarifa, una noche que da cero no se pacta y queda sin precio (DEC-RES-090); si ninguna cobra, `CORTESIA_SIN_MOTIVO`.
  * Pactar el precio de las noches de la estadía que todavía no lo tienen. La estadía llega tomada `FOR UPDATE` (o recién creada en esta transacción) y con su sucursal en el alcance. Repetir
  * la misma clave con el mismo pedido no escribe ni audita; con otro pedido, `CLAVE_REUTILIZADA`.
  */
@@ -264,7 +270,8 @@ export async function pactarEnTx(
       new Set(libres),
     );
     if (!deLaTarifa.ok) return deLaTarifa;
-    renglones = deLaTarifa.valor;
+    renglones = sinNochesEnCero(deLaTarifa.valor);
+    if (renglones.length === 0) return err("CORTESIA_SIN_MOTIVO");
   } else {
     const reparto = repartirElTotal(precio.total, libres, precio.motivoDeCortesia);
     if (!reparto.ok) return reparto;
