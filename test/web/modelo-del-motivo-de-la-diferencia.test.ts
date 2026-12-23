@@ -27,7 +27,7 @@ import {
   type GastoEscrito,
 } from "../../apps/web/ui/plantillas/compras/gastos/modelo-de-nuevo-gasto";
 import {
-  NOTA_VACIA,
+  notaVacia,
   armarElPedidoDeNota,
   type NotaEscrita,
 } from "../../apps/web/ui/plantillas/compras/notas/modelo-de-pedido-de-nota";
@@ -226,7 +226,7 @@ describe("el pedido de cada pantalla lleva el motivo solo cuando corresponde", (
   });
 
   const baseNota: NotaEscrita = {
-    ...NOTA_VACIA,
+    ...notaVacia(["21"]),
     tipo: "NOTA_CREDITO_A",
     puntoDeVenta: "3",
     numero: "77",
