@@ -107,7 +107,12 @@ export function PantallaDelPresupuesto({
         <Texto como="span">{t("presupuestos.campo.total")}</Texto>
         <Texto como="span">{importeVisible(ficha.total)}</Texto>
       </div>
-      <AccionesDelPresupuesto id={ficha.id} estado={ficha.estado} {...acciones} />
+      <AccionesDelPresupuesto
+        id={ficha.id}
+        estado={ficha.estado}
+        vencido={ficha.vencido}
+        {...acciones}
+      />
     </div>
   );
 }

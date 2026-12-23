@@ -44,6 +44,17 @@ export async function aceptarPresupuestoAccion(
   return responderDesdeLaHoja(presupuestoId, versionEsperada, "ACEPTADO", datos);
 }
 
+/** La del botón que aparece después de confirmar que está vencido. */
+export async function aceptarPresupuestoVencidoAccion(
+  presupuestoId: string,
+  versionEsperada: number,
+  previo: ResultadoDeHoja,
+  datos: FormData,
+): Promise<ResultadoDeHoja> {
+  void previo;
+  return responderDesdeLaHoja(presupuestoId, versionEsperada, "ACEPTADO", datos, true);
+}
+
 export async function rechazarPresupuestoAccion(
   presupuestoId: string,
   versionEsperada: number,

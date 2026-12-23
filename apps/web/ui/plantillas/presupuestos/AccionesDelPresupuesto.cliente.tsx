@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useState } from "react";
 import { TOPE_DE_CARACTERES_DEL_MOTIVO_DE_PRESUPUESTO } from "../../../../../src/primitivas/texto/textos-de-presupuesto";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
@@ -13,6 +14,7 @@ import {
 } from "../../patrones/HojaDeAccionConMotivo.cliente";
 import { sinReiniciar } from "../../patrones/sin-reinicio";
 import { Pila } from "../../primitivas/Pila";
+import { Texto } from "../../primitivas/Texto";
 import { t, type EstadoEnPantalla } from "./modelo-de-presupuestos";
 import { rutaDeEditarPresupuesto, rutaDeReemplazarPresupuesto } from "./rutas-de-presupuestos";
 
@@ -46,21 +48,51 @@ function HojaConMotivo({ accion, rotulo }: Readonly<{ accion: AccionConMotivo; r
   );
 }
 
-/** «Aceptado» no pide motivo: un botón que envía una vez (apagado mientras envía; repetirlo no escribe de nuevo). */
-function Aceptar({ accion }: Readonly<{ accion: AccionConMotivo }>) {
+/**
+ * «Aceptado» no pide motivo: un botón que envía una vez (apagado mientras envía; repetirlo no escribe de nuevo). Si está vencido, el primer toque solo pregunta; envía el segundo. Si el servidor
+ * lo rechaza (venció o cambió mientras se miraba), la ficha se vuelve a leer.
+ */
+function Aceptar({ accion, vencido }: Readonly<{ accion: AccionConMotivo; vencido: boolean }>) {
   const [resultado, enviar, enviando] = useActionState(accion, INICIAL);
+  const [preguntando, setPreguntando] = useState(false);
+  const router = useRouter();
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
   useEffect(() => {
     if (ruta !== null) window.location.assign(ruta);
-  }, [ruta]);
+    else if (resultado.estado === "ERROR") router.refresh();
+  }, [ruta, resultado, router]);
   return (
     <form action={enviar} onReset={sinReiniciar}>
       <ProveedorDeEnvioDeFormulario value={enviando}>
         <Pila separacion={3}>
           {resultado.estado === "ERROR" ? <ErrorDeRespuesta error={resultado.error} /> : null}
-          <Boton tipo="submit" enviando={enviando || resultado.estado === "HECHO"}>
-            {t("presupuestos.accion.aceptado")}
-          </Boton>
+          {vencido && !preguntando ? (
+            <Boton
+              key="preguntar"
+              alTocar={() => {
+                setPreguntando(true);
+              }}
+            >
+              {t("presupuestos.accion.aceptado")}
+            </Boton>
+          ) : (
+            <>
+              {vencido ? <Texto>{t("presupuestos.aviso.aceptar_vencido")}</Texto> : null}
+              <Boton key="enviar" tipo="submit" enviando={enviando || resultado.estado === "HECHO"}>
+                {t("presupuestos.accion.aceptado")}
+              </Boton>
+              {vencido ? (
+                <Boton
+                  variante="secundaria"
+                  alTocar={() => {
+                    setPreguntando(false);
+                  }}
+                >
+                  {t("catalogo.accion.cancelar")}
+                </Boton>
+              ) : null}
+            </>
+          )}
         </Pila>
       </ProveedorDeEnvioDeFormulario>
     </form>
@@ -71,12 +103,14 @@ function Aceptar({ accion }: Readonly<{ accion: AccionConMotivo }>) {
 export function AccionesDelPresupuesto({
   id,
   estado,
+  vencido,
   anular,
   aceptar,
   rechazar,
 }: Readonly<{
   id: string;
   estado: EstadoEnPantalla;
+  vencido: boolean;
   anular: AccionConMotivo;
   aceptar: AccionConMotivo;
   rechazar: AccionConMotivo;
@@ -91,7 +125,7 @@ export function AccionesDelPresupuesto({
       ) : null}
       {estado === "ENVIADO" ? (
         <>
-          <Aceptar accion={aceptar} />
+          <Aceptar accion={aceptar} vencido={vencido} />
           <HojaConMotivo accion={rechazar} rotulo={t("presupuestos.accion.rechazado")} />
         </>
       ) : null}
