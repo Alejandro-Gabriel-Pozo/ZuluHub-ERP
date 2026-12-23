@@ -2,7 +2,6 @@ import {
   texto,
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
-import { claveDeCasilla } from "../../../../../src/modulos/tarifas/publico";
 import { importeParaMostrar } from "../../../../../src/primitivas/dinero/importe-para-mostrar";
 import { PASOS_DE_REDONDEO } from "../../../../../src/primitivas/dinero/variacion-de-tarifa";
 import { fechaCivilDesdeTexto } from "../../../../../src/primitivas/tiempo/fecha-civil";
@@ -294,13 +293,7 @@ export function armarLaTarifa(
     tituloDeTemporadas: texto(d, "reservas.tarifas.temporadas"),
     sinTemporadas: t.temporadas.length === 0 ? texto(d, "reservas.tarifas.sin_temporadas") : null,
     temporadas: t.temporadas.map((p) => {
-      const conceptos = armarLosPrecios(
-        t.casillas ?? [],
-        p.precios,
-        t.conceptos,
-        claveDeCasilla,
-        d,
-      );
+      const conceptos = armarLosPrecios(t.casillas ?? [], p.precios, t.conceptos, d);
       return {
         id: p.id,
         fechas: fechasDeLaTemporada(p.desde, p.hasta, d),

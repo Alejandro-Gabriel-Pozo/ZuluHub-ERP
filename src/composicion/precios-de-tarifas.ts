@@ -2,6 +2,7 @@ import type { ContextoOperativo } from "../contexto/contexto";
 import type { ConsultasDeReservas } from "../modulos/reservas/publico";
 import {
   casillasDe,
+  claveDeCasilla,
   type CasillaDePrecio,
   type CobroDeConcepto,
   type TipoParaTarifar,
@@ -25,6 +26,8 @@ export type TiposDeLaGrilla = Readonly<{
 
 export type CasillaParaLaPantalla = CasillaDePrecio &
   Readonly<{
+    /** La identidad de la casilla (`claveDeCasilla`): con ella se buscan los precios cargados. */
+    id: string;
     categoriaId: string;
     tipo: string;
     productoId: string;
@@ -96,6 +99,7 @@ export function casillasDeLaTarifa(
       grilla.tipos.flatMap((t) =>
         casillasDe(c.cobro, t).map((casilla) => ({
           ...casilla,
+          id: claveDeCasilla({ ...casilla, categoriaId: t.id, productoId: c.productoId }),
           categoriaId: t.id,
           tipo: t.nombre,
           productoId: c.productoId,

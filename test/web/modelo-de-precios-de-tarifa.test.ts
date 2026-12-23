@@ -7,16 +7,19 @@ import {
 } from "../../apps/web/ui/plantillas/reservas/modelo-de-precios-de-tarifa";
 
 /** La grilla de precios (DEC-RES-077). Previene: mandar lo que no se tocó, perder un «retirar» y confundir «sin cargo» con «sin precio». */
-const casilla = (parcial: Partial<CasillaDeLaFicha>): CasillaDeLaFicha => ({
-  categoriaId: "doble",
-  tipo: "Doble",
-  productoId: "aloj",
-  clave: "ADULTOS",
-  adultos: 1,
-  armadoId: null,
-  armado: null,
-  ...parcial,
-});
+const casilla = (parcial: Partial<CasillaDeLaFicha>): CasillaDeLaFicha => {
+  const c = {
+    categoriaId: "doble",
+    tipo: "Doble",
+    productoId: "aloj",
+    clave: "ADULTOS",
+    adultos: 1,
+    armadoId: null,
+    armado: null,
+    ...parcial,
+  };
+  return { ...c, id: `${c.productoId}-${String(c.adultos)}` };
+};
 const CASILLAS = [
   casilla({}),
   casilla({ adultos: 2 }),
@@ -27,9 +30,7 @@ const CONCEPTOS = [
   { productoId: "cuna", producto: "Cuna" },
   { productoId: "incluido", producto: "Desayuno" },
 ];
-const claveDe = (c: CasillaDeLaFicha) => `${c.productoId}-${String(c.adultos)}`;
-const armar = (precios: Record<string, string>) =>
-  armarLosPrecios(CASILLAS, precios, CONCEPTOS, claveDe);
+const armar = (precios: Record<string, string>) => armarLosPrecios(CASILLAS, precios, CONCEPTOS);
 
 describe("la grilla de una temporada", () => {
   it("agrupa por concepto y por tipo; un concepto sin casillas no sale", () => {

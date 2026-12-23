@@ -1,4 +1,3 @@
-import type { ClaveDeOcupacion } from "../../../../../src/modulos/tarifas/publico";
 import {
   texto,
   type DiccionarioResuelto,
@@ -12,10 +11,12 @@ import { formatearImporte } from "../../patrones/formato-fiscal";
  * casillas que CAMBIARON: lo que no se tocó no se manda, y vaciar una con precio la retira. Chequeo: `test/web/modelo-de-precios-de-tarifa.test.ts`.
  */
 export type CasillaDeLaFicha = Readonly<{
+  /** La identidad de la casilla: la misma con la que viajan los precios cargados. */
+  id: string;
   categoriaId: string;
   tipo: string;
   productoId: string;
-  clave: ClaveDeOcupacion;
+  clave: string;
   adultos: number | null;
   armadoId: string | null;
   armado: string | null;
@@ -24,7 +25,7 @@ export type CasillaDeLaFicha = Readonly<{
 export type CambioDePrecio = Readonly<{
   categoriaId: string;
   productoId: string;
-  clave: ClaveDeOcupacion;
+  clave: string;
   adultos: number | null;
   armadoId: string | null;
   /** `null` = retirar el precio. */
@@ -92,7 +93,6 @@ export function armarLosPrecios(
   casillas: readonly CasillaDeLaFicha[],
   precios: Readonly<Record<string, string>>,
   conceptos: readonly Readonly<{ productoId: string; producto: string }>[],
-  claveDe: (c: CasillaDeLaFicha) => string,
   d: DiccionarioResuelto = {},
 ): readonly PreciosDeUnConcepto[] {
   return conceptos.flatMap(({ productoId, producto }) => {
@@ -109,7 +109,7 @@ export function armarLosPrecios(
           celdas: suyas
             .filter((c) => c.categoriaId === categoriaId)
             .map((c) => {
-              const id = claveDe(c);
+              const { id } = c;
               const importe = precios[id] ?? "";
               const { clave, adultos, armadoId } = c;
               return {
