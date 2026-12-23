@@ -39,7 +39,7 @@ const CREAR_CLIENTE = {
 } as const;
 const PRECIO = {
   decidio:
-    "textos que el dueño ya aprobó en otras pantallas, reusados; mostrar el precio en esta ficha espera el OK del dueño (DEC-RES-082)",
+    "el dueño aprobó mostrar el precio en la ficha (DEC-RES-082, 23/12); los textos, que ya había aprobado en otras pantallas, se reusan",
   donde:
     "Pedernal-docs: textos ya aprobados de Emisión, Venta y Productos; arquitectura/decisiones/registro/DEC-RES-082.json del repositorio de código",
 } as const;
