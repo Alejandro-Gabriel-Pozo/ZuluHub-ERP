@@ -23,7 +23,7 @@ const HECHO: Respuesta<Hecho> = { ok: true, dato: { yaExistia: false } };
 const CONEXION = { sinConexion: "Sin conexión", verificando: "Verificando", enviando: "Enviando" };
 
 const HOJA: HojaDeCompensar = {
-  parte: { id: "parte-1", nombre: "EPEN" },
+  parte: { id: "parte-1", nombre: "Distribuidora Ejemplo" },
   aCobrar: [
     {
       cargoId: "c1",
@@ -110,7 +110,7 @@ describe("PantallaDeCompensar", () => {
     await pantalla();
     await expect.element(page.getByRole("heading", { name: "Lo que nos debe" })).toBeVisible();
     await expect.element(page.getByRole("heading", { name: "Lo que le debemos" })).toBeVisible();
-    await expect.element(page.getByText("Cliente: EPEN")).toBeVisible();
+    await expect.element(page.getByText("Cliente: Distribuidora Ejemplo")).toBeVisible();
     await expect
       .element(page.getByRole("cell", { name: "Factura A 0003-00000430 · 12/12/2026" }))
       .toBeVisible();
@@ -171,7 +171,10 @@ describe("PantallaDeCompensar", () => {
     const { compensar } = await pantalla();
     await userEvent.fill(importeDe("A 0003-00000430"), "700");
     await userEvent.fill(importeDe("B 0012-00000009"), "700");
-    await userEvent.fill(page.getByRole("textbox", { name: "Referencia" }), "  Acuerdo EPEN ");
+    await userEvent.fill(
+      page.getByRole("textbox", { name: "Referencia" }),
+      "  Acuerdo Distribuidora Ejemplo ",
+    );
     await userEvent.dblClick(boton("Compensar"));
     await vi.waitFor(() => {
       expect(refrescar).toHaveBeenCalled();
@@ -182,7 +185,7 @@ describe("PantallaDeCompensar", () => {
     expect(resto).toEqual({
       parteId: "parte-1",
       monto: "700.00",
-      referencia: "Acuerdo EPEN",
+      referencia: "Acuerdo Distribuidora Ejemplo",
       aCobrar: [{ cargoId: "c1", monto: "700.00" }],
       aPagar: [{ cargoId: "p1", monto: "700.00" }],
     });
