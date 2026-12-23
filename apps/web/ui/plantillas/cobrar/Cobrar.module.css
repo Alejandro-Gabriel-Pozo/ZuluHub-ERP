@@ -110,3 +110,31 @@
 .quitar {
   align-self: flex-end;
 }
+
+/* Solo la pantalla de cobro (con su resultado y su ticket): una columna del ancho de Caja. Las hojas que comparten `.vista` quedan como estaban. */
+.vistaDeCobro,
+.vistaDeCobro .pie > * {
+  max-width: 40rem;
+}
+
+/* Lo que se dice en voz alta: el total y el vuelto. Con importes largos bajan de renglón, enteros. */
+.vistaDeCobro [data-total-del-cobro],
+.estado[data-estado="vuelto"],
+.resumen li[data-vuelto] {
+  font-size: var(--tipo-tamano-titulo);
+}
+
+.resumen li[data-vuelto] {
+  flex-wrap: wrap;
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.vistaDeCobro .total {
+  flex-wrap: wrap;
+}
+
+/* Anular es la excepción: mide lo que dice, sin ir de punta a punta como las acciones comunes. */
+.excepcion {
+  display: flex;
+  justify-content: center;
+}

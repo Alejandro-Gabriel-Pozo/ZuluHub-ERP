@@ -17,10 +17,12 @@ import {
   nombreDelRenglon,
   pedidoDeAnularCompensacion,
   pedidoDeCompensar,
+  resultadoDeUnLado,
   type CargoDeLaHoja,
   type HojaDeCompensar,
   type ImportesEscritos,
 } from "./modelo-de-compensar";
+import { ResultadoDeCompensar } from "./ResultadoDeCompensar";
 import { valorDelTicket } from "./textos-de-cobrar-a-cuenta";
 import type { TextosDeCompensar } from "./textos-de-compensar";
 
@@ -79,6 +81,9 @@ export function PantallaDeCompensar({
 
   return (
     <div className={estilos["cuerpo"]}>
+      <p>
+        {textos.cliente}: {hoja.parte.nombre ?? "—"}
+      </p>
       <LadoDeLaCompensacion
         titulo={textos.nosDebe}
         cargos={hoja.aCobrar}
@@ -106,6 +111,7 @@ export function PantallaDeCompensar({
         autoComplete="off"
         deshabilitado={congelado}
       />
+      <ResultadoDeCompensar hoja={hoja} aCobrar={aCobrar} aPagar={aPagar} textos={textos} />
       {estado.desiguales ? <p role="status">{textos.ladosDesiguales}</p> : null}
       {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
       {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
@@ -214,8 +220,10 @@ function LadoDeLaCompensacion({
         </tbody>
         <tfoot>
           <tr>
-            <td />
-            <td />
+            <th scope="row">{textos.total}</th>
+            <td className={estilos["numerica"]}>
+              {formatearImporte(resultadoDeUnLado(cargos, escritos).actual)}
+            </td>
             <td className={estilos["numerica"]}>{formatearImporte(suma)}</td>
           </tr>
         </tfoot>

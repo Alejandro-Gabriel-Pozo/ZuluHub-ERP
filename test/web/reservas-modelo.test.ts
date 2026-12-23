@@ -8,7 +8,6 @@ import {
   HORAS_POR_DEFECTO,
 } from "../../apps/web/ui/plantillas/reservas/modelo-de-habitaciones";
 import {
-  armarLasPestanas,
   armarLosTipos,
   diaSiguiente,
   fechaDeReservas,
@@ -18,6 +17,7 @@ import {
   type OfertasDeLaPantalla,
   type TipoDeLaLista,
 } from "../../apps/web/ui/plantillas/reservas/modelo-de-reservas";
+import { armarLasPestanas } from "../../apps/web/ui/plantillas/reservas/modelo-de-pestanas";
 
 /**
  * El modelo de «Tipos de habitación» y «Habitaciones» (PR-RES-1, maqueta aprobada: DEC-RES-030): qué renglón ve cada tipo y cada habitación, qué botones salen según las acciones de la persona y

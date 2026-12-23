@@ -3,6 +3,7 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 /** Los datos de la pantalla «Tarifas» (maqueta aprobada, DEC-RES-077). Son del área Reservas, en su propio archivo por el largo. */
 const VENTANAS_DE_TARIFAS = "apps/web/ui/plantillas/reservas/VentanasDeTarifas.cliente.tsx";
 const VENTANAS_DE_PRECIOS = "apps/web/ui/plantillas/reservas/VentanasDePrecios.cliente.tsx";
+const VENTANAS_DE_FERIADOS = "apps/web/ui/plantillas/reservas/VentanasDeFeriados.cliente.tsx";
 const DOMINIO_DE_TARIFAS = "src/modulos/tarifas/dominio/tarifas.ts";
 const DE_TARIFAS = (para: string): Proposito => ({
   para,
@@ -89,6 +90,20 @@ export const DATOS_DE_TARIFAS = {
     ficha: DOMINIO_DE_TARIFAS,
     propositos: [DE_TARIFAS("Si el concepto adicional viene incluido: figura y no suma.")],
     consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "fecha-del-feriado": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("El día que la sucursal toma como feriado para sus tarifas.")],
+    consumidores: [VENTANAS_DE_FERIADOS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "nombre-del-feriado": {
+    ficha: "src/primitivas/texto/nombre-de-tarifa.ts",
+    propositos: [DE_TARIFAS("El nombre del feriado, para reconocerlo en la lista.")],
+    consumidores: [VENTANAS_DE_FERIADOS],
     ponerPor: ["tarifas.editar"],
     requiere: REQUIERE_RESERVAS,
   },
