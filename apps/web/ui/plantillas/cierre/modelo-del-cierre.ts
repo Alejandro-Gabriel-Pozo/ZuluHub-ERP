@@ -28,6 +28,8 @@ export type AccionesDelCierre = Readonly<{
   corregirMedio: boolean;
   /** Declarar el total de un medio y dar el «Conforme general» (la misma acción, `declaraciones_de_total.registrar`). */
   declarar: boolean;
+  /** «Registrar diferencia» en un día cerrado. */
+  registrarDiferencia: boolean;
 }>;
 
 /**
@@ -170,6 +172,8 @@ export type ModeloDelCierre = Readonly<{
   correcciones: readonly CorreccionPosteriorVista[];
   /** Solo con la jornada CERRADA y alguna salida. */
   salidas: SalidasVistas | null;
+  /** Las cajas de un día CERRADO contra las que se puede registrar una diferencia; vacío en cualquier otro estado. */
+  cajasDelDia: CierreParaLaPantalla["cajasDelDia"];
   acciones: AccionesDelCierre;
 }>;
 
@@ -379,6 +383,7 @@ export function armarElModeloDelCierre(
           }))
         : [],
     salidas: estado === "CERRADA" ? armarLasSalidas(cierre.salidas) : null,
+    cajasDelDia: estado === "CERRADA" ? cierre.cajasDelDia : [],
     acciones,
   };
 }

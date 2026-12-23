@@ -821,6 +821,86 @@ describe("«Corrección posterior» (DEC-CAJ-115): solo lectura, debajo de lo ce
   });
 });
 
+describe("«Registrar diferencia» en un día cerrado", () => {
+  const CAJAS = [{ sesionId: "s1", cajaNombre: "Caja 1" }];
+  const cerrado = (cajas = CAJAS, acciones = TODO_PERMITIDO) =>
+    modeloDe(
+      {
+        estado: "CERRADA",
+        cajasDelDia: cajas,
+        medios: [{ medioDePagoId: "ef", tipo: "EFECTIVO", nombre: null, cuentas: [] }],
+      },
+      acciones,
+    );
+  const registrar = () => boton("Registrar diferencia");
+
+  it("solo en el día cerrado y con alguna caja; sin el permiso sale apagado", async () => {
+    await render(pantalla(modeloDe()));
+    expect(registrar().elements()).toHaveLength(0);
+    await render(pantalla(cerrado([])));
+    expect(registrar().elements()).toHaveLength(0);
+    await render(pantalla(cerrado(CAJAS, NADA_PERMITIDO)));
+    await expect.element(registrar()).toBeDisabled();
+  });
+
+  it("con una caja no la pregunta; el doble toque es un solo envío con su clave; devuelto cierra y vuelve a leer; es accesible", async () => {
+    const { soltar, espera } = puerta();
+    servidor.diferencia.mockReturnValueOnce(espera);
+    await render(pantalla(cerrado()));
+    await registrar().click();
+    const hoja = page.getByRole("dialog");
+    expect(hoja.getByLabelText("Caja", { exact: true }).elements()).toHaveLength(0);
+    const enviar = hoja.getByRole("button", { name: "Registrar diferencia" });
+    await expect.element(enviar).toBeDisabled();
+    await userEvent.selectOptions(hoja.getByLabelText("Diferencia"), "FALTANTE");
+    await userEvent.selectOptions(hoja.getByLabelText("Medio"), "ef");
+    await userEvent.fill(hoja.getByLabelText("Importe"), "20");
+    await userEvent.fill(hoja.getByLabelText("Motivo"), "Faltó");
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    tocar(enviar);
+    tocar(enviar);
+    await vi.waitFor(() => {
+      expect(servidor.diferencia).toHaveBeenCalledTimes(1);
+    });
+    const pedido = servidor.diferencia.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(pedido).toMatchObject({
+      sesionId: "s1",
+      sentido: "FALTANTE",
+      medioDePagoId: "ef",
+      cuentaDeCobroId: null,
+      importe: "20.00",
+      motivo: "Faltó",
+    });
+    expect(typeof pedido["claveDeIdempotencia"]).toBe("string");
+    expect(Object.keys(pedido)).not.toContain("sucursalId");
+    soltar({ ok: true, dato: {} });
+    await vi.waitFor(() => {
+      expect(router.refresh).toHaveBeenCalledTimes(1);
+    });
+    expect(page.getByRole("dialog").elements()).toHaveLength(0);
+  });
+
+  it("con dos cajas hay que elegir una; si el servidor rechaza, el aviso se ve y la hoja sigue abierta", async () => {
+    servidor.diferencia.mockResolvedValueOnce({
+      ok: false,
+      error: errorDeCodigo("CIERRE_ACCION_NO_PERMITIDA"),
+    });
+    await render(pantalla(cerrado([...CAJAS, { sesionId: "s2", cajaNombre: "Caja 2" }])));
+    await registrar().click();
+    const hoja = page.getByRole("dialog");
+    await userEvent.selectOptions(hoja.getByLabelText("Diferencia"), "SOBRANTE");
+    await userEvent.selectOptions(hoja.getByLabelText("Medio"), "ef");
+    await userEvent.fill(hoja.getByLabelText("Importe"), "5");
+    await userEvent.fill(hoja.getByLabelText("Motivo"), "Sobró");
+    const enviar = hoja.getByRole("button", { name: "Registrar diferencia" });
+    await expect.element(enviar).toBeDisabled();
+    await userEvent.selectOptions(hoja.getByLabelText("Caja", { exact: true }), "s2");
+    await enviar.click();
+    await expect.element(page.getByText(GENERICO)).toBeVisible();
+    await expect.element(hoja.getByLabelText("Motivo")).toHaveValue("Sobró");
+  });
+});
+
 describe("«Cancelar cierre» pide confirmación (DEC-CAJ-140)", () => {
   const PREGUNTA = "¿Cancelar el cierre? Se pierden las marcas de esta pantalla.";
   const cuadro = () => page.getByRole("dialog", { name: "Cancelar cierre" });
