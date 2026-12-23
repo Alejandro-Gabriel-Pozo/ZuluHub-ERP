@@ -106,6 +106,9 @@ export type FichaDeCuentaParaLaPantalla = Readonly<{
       | "COBRANZA"
       | "COBRANZA_ANULADA"
       | "SALDO_A_FAVOR"
+      | "FACTURA_A_CUENTA"
+      | "NOTA_DE_CREDITO"
+      | "COMPROBANTE_ANULADO"
       | "OTRO";
     vence: string | null;
     vencida: boolean;

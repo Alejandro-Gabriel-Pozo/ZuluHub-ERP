@@ -56,6 +56,9 @@ export type FichaDeCuentaParaLaPantalla = Readonly<{
       | "COBRANZA"
       | "COBRANZA_ANULADA"
       | "SALDO_A_FAVOR"
+      | "FACTURA_A_CUENTA"
+      | "NOTA_DE_CREDITO"
+      | "COMPROBANTE_ANULADO"
       | "OTRO";
     vence: string | null;
     vencida: boolean;
@@ -246,7 +249,9 @@ export function armarLaFichaDeLaCuenta(
       });
     }
     if (tipo === "SALDO_A_FAVOR") return t.saldoAFavor;
-    if (tipo === "COBRANZA_ANULADA") return t.anulacion;
+    if (tipo === "COBRANZA_ANULADA" || tipo === "COMPROBANTE_ANULADO") return t.anulacion;
+    if (tipo === "FACTURA_A_CUENTA") return t.factura;
+    if (tipo === "NOTA_DE_CREDITO") return t.notaDeCredito;
     return SIN_DATO;
   };
   const origenDelMovimiento = (m: FichaDeCuentaParaLaPantalla["movimientos"][number]): string => {
