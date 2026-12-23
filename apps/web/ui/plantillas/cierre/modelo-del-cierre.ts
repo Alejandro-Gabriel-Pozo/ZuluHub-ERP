@@ -6,7 +6,7 @@ import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-par
 import { fechaYHoraParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import type { TonoDeEstado } from "../../componentes/Insignia";
 import { formatearImporte } from "../../patrones/formato-fiscal";
-import { rotuloDeLaCuenta, rotuloDelMovimiento } from "../caja/modelo-de-la-caja";
+import { datosDelIngreso, rotuloDeLaCuenta, rotuloDelMovimiento } from "../caja/modelo-de-la-caja";
 import { nombreDelTipo } from "../caja/modelo-de-medios-de-pago";
 
 /**
@@ -107,6 +107,8 @@ export type CobroVisto = Readonly<{
   puedeCorregir: boolean;
   /** «Anulado», o `null`: un cobro anulado no ofrece «Corregir medio». */
   anulado: string | null;
+  /** «Ingreso de dinero · concepto · quién» si el cobro es de un ingreso; `null` si no. */
+  ingreso: string | null;
   corregidoPor: string | null;
   motivo: string | null;
 }>;
@@ -337,6 +339,12 @@ export function armarElModeloDelCierre(
             registradoPor: c.registradoPor,
             puedeCorregir: c.correccionPosible && acciones.corregirMedio,
             anulado: c.anulado ? texto({}, "caja.estado.anulado") : null,
+            ingreso:
+              c.ingreso === null
+                ? null
+                : [texto({}, "caja.ingreso.titulo"), datosDelIngreso(c.ingreso)]
+                    .filter(Boolean)
+                    .join(" · "),
             corregidoPor:
               c.ultimaCorreccion === null
                 ? null

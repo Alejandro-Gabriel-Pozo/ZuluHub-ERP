@@ -483,6 +483,7 @@ describe("los cobros", () => {
     medioNombre: null,
     cuentaNombre: "Posnet 1",
     registradoPor: "lucia@ejemplo.com",
+    ingreso: null,
     anulado: false,
     correccionPosible: true,
     ultimaCorreccion: null,
@@ -490,6 +491,17 @@ describe("los cobros", () => {
   });
   const conCobros = (a: AccionesDelCierre, ...cobros: ReturnType<typeof cobro>[]) =>
     modelo(cierre({ estado: "EN_AUDITORIA", cobros: { cobros, hayMas: false } }), a).cobros;
+
+  it("el cobro de un ingreso se rotula «Ingreso de dinero · concepto · quién» con lo que haya; el resto, nada; los importes no cambian", () => {
+    const de = (ingreso: unknown) => conCobros(TODO, cobro({ ingreso }))?.[0];
+    expect(de(null)?.ingreso).toBeNull();
+    expect(de({ concepto: "Venta de leña", quienPago: "Juan" })?.ingreso).toBe(
+      "Ingreso de dinero · Venta de leña · Juan",
+    );
+    expect(de({ concepto: null, quienPago: "Juan" })?.ingreso).toBe("Ingreso de dinero · Juan");
+    expect(de({ concepto: null, quienPago: null })?.ingreso).toBe("Ingreso de dinero");
+    expect(de({ concepto: "Seña", quienPago: null })?.importe).toBe(de(null)?.importe);
+  });
 
   it("el cobro anulado lleva «Anulado»; el que no, nada", () => {
     expect(
