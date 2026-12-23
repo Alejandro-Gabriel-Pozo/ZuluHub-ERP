@@ -185,6 +185,18 @@ function lineasParaElServidor(
   }));
 }
 
+/** Las líneas que ya tienen cantidad y precio, para pedir los avisos (no hace falta el total ni el resto de la factura). */
+export function lineasParaAvisar(
+  factura: FacturaEscrita,
+  renglones: readonly RenglonEscrito[],
+  cotizados: ReadonlyMap<string, RenglonCotizado>,
+) {
+  if (!esTipoDeFactura(factura.tipo)) return [];
+  return lineasParaElServidor(factura, renglones, cotizados).filter(
+    (l) => l.cantidadFacturada !== "" && l.precioNeto !== "",
+  );
+}
+
 /** La factura está completa para cotizar: tipo, total según la factura y cantidad y precio de cada línea. */
 function lista(factura: FacturaEscrita, lineas: readonly LineaParaElServidor[]): boolean {
   return (

@@ -8,7 +8,10 @@ import { FormularioDeCargarLaFactura } from "../../../../../../../ui/plantillas/
 import { textosDeFacturaDeLaCompra } from "../../../../../../../ui/plantillas/compras/factura-de-la-compra/textos-de-factura-de-la-compra";
 import { renglonesDeLaCompra } from "../../../../../../../ui/plantillas/compras/reemplazo/modelo-de-reemplazo";
 import { cotizarFacturaAccion } from "../../../../acciones-de-comprar";
-import { cargarLaFacturaDeLaCompraAccion } from "../../../../acciones-de-factura-de-la-compra";
+import {
+  avisarSobreLaFacturaAccion,
+  cargarLaFacturaDeLaCompraAccion,
+} from "../../../../acciones-de-factura-de-la-compra";
 
 // `/compras/[id]/cargar-factura`: la factura que llega después de la compra. El id de la compra es lo único que viene de la dirección. Los renglones son los recibidos (producto y cantidad precargados, no se eligen). Nace cerrada: sin
 // permiso, sin «con factura», o si la compra no está «recibida sin facturar», no hay pantalla (y el servidor lo vuelve a verificar al enviar).
@@ -37,6 +40,7 @@ export default async function PaginaDeCargarLaFacturaDeLaCompra({
           renglones={renglonesDeLaCompra(ficha.dato.lineas)}
           pideCuit={!ficha.dato.proveedorTieneCuit}
           cotizarFactura={cotizarFacturaAccion}
+          avisar={avisarSobreLaFacturaAccion}
           enviar={cargarLaFacturaDeLaCompraAccion}
         />
       );

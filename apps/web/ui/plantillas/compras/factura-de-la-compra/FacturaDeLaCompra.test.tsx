@@ -17,10 +17,16 @@ afterEach(async () => {
   await page.viewport(390, 844);
 });
 
-function servidorFalso() {
+function servidorFalso(avisos = { masCantidad: false, otroPrecio: false }) {
   const pedidos: Record<string, unknown>[] = [];
+  const consultas: unknown[] = [];
   return {
     pedidos,
+    consultas,
+    avisar: (pedido: unknown) => {
+      consultas.push(pedido);
+      return Promise.resolve({ ok: true as const, dato: avisos });
+    },
     enviar: (pedido: unknown) => {
       pedidos.push(pedido as Record<string, unknown>);
       return Promise.resolve({
@@ -52,6 +58,7 @@ const formulario = (servidor: ReturnType<typeof servidorFalso>, pideCuit = false
     ])}
     pideCuit={pideCuit}
     cotizarFactura={servidor.cotizarFactura}
+    avisar={servidor.avisar}
     enviar={servidor.enviar}
     esperaDeLaLecturaMs={10}
     irA={() => undefined}
@@ -90,6 +97,25 @@ describe("FormularioDeCargarLaFactura", () => {
     await sinPedirlo.unmount();
     await render(formulario(servidorFalso(), true));
     await expect.element(page.getByLabelText("CUIT", { exact: false })).toBeVisible();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+
+  it("los avisos del servidor se muestran y no frenan: el botón queda disponible", async () => {
+    const servidor = servidorFalso({ masCantidad: true, otroPrecio: true });
+    await render(formulario(servidor));
+    await userEvent.selectOptions(page.getByLabelText("Tipo"), "FACTURA_C");
+    await userEvent.fill(page.getByLabelText("Precio neto"), "3");
+    await expect.element(page.getByText(textos.masCantidad)).toBeVisible();
+    await expect.element(page.getByText(textos.otroPrecio)).toBeVisible();
+    expect(servidor.consultas.at(-1)).toEqual({
+      recepcionId: COMPRA,
+      lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "3", alicuota: null }],
+    });
+    await userEvent.fill(page.getByLabelText("Punto de venta"), "1");
+    await userEvent.fill(page.getByLabelText("Número"), "12");
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-12-20");
+    await userEvent.fill(page.getByLabelText("Total según la factura"), "6000");
+    await expect.element(page.getByRole("button", { name: "Cargar factura" })).toBeEnabled();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
   });
 });
