@@ -67,9 +67,7 @@ async function mostrar(cambios: Partial<AspectoDeSubmarca>, colores = OSCURA) {
 
 /** El color computado (puede venir en `oklch`) pasado a sRGB pintándolo en un lienzo. */
 function rgb(color: string): [number, number, number] {
-  const lienzo = document.createElement("canvas");
-  lienzo.width = lienzo.height = 1;
-  const g = lienzo.getContext("2d") as CanvasRenderingContext2D;
+  const g = new OffscreenCanvas(1, 1).getContext("2d") as OffscreenCanvasRenderingContext2D;
   g.fillStyle = color;
   g.fillRect(0, 0, 1, 1);
   const [r, v, a] = g.getImageData(0, 0, 1, 1).data;
