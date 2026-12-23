@@ -143,7 +143,11 @@ describe.skipIf(base === null)("recorrido de presupuestos", () => {
 
   /** Sin almacén de archivos en esta app: la imagen de la firma y la primera versión se siembran en la base (todo inventado); la carga de imágenes la cubren las pruebas de integración. */
   it("desde la lista abre la plantilla y la cambia con DOBLE toque en «Guardar»: queda UNA versión nueva", async () => {
-    await mundo.mundo.dueno.query(
+    const c = mundo.mundo.dueno;
+    await c.query("begin");
+    // La base exige la persona de una sesión: la siembra apaga los disparadores solo en esta transacción.
+    await c.query("select set_config('session_replication_role', 'replica', true)");
+    await c.query(
       `with quien as (select persona_id from membresia where empresa_id = $1 limit 1),
             firma as (
               insert into archivo_de_presupuesto (id, empresa_id, clase, tipo_de_contenido, tamano_en_bytes, huella_sha256, clave_del_objeto, cargado_por)
@@ -154,6 +158,7 @@ describe.skipIf(base === null)("recorrido de presupuestos", () => {
        select gen_random_uuid(), $1, 1, 'Hostería de Prueba', '30123456781', 'Persona de Prueba', 'Gerencia', id, repeat('b', 64), cargado_por from firma`,
       [mundo.empresa],
     );
+    await c.query("commit");
     await pagina.goto(`${mundo.url}/presupuestos`);
     await pagina.waitForLoadState("networkidle");
     await pagina.getByRole("link", { name: "Plantilla del documento" }).click();
@@ -164,9 +169,20 @@ describe.skipIf(base === null)("recorrido de presupuestos", () => {
     await pagina.getByLabel("CBU", { exact: true }).fill("0000123200000000456780");
     await pagina.getByLabel("Mail", { exact: true }).fill("cuentas@ejemplo.test");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
-    const recarga = pagina.waitForEvent("load");
     await pagina.getByRole("button", { name: "Guardar" }).dblclick();
-    await recarga;
+    // Al guardar, la página se vuelve a armar con la versión nueva.
+    await expect
+      .poll(
+        async () =>
+          (
+            await filas("select 1 from plantilla_de_presupuesto where empresa_id = $1", [
+              mundo.empresa,
+            ])
+          ).length,
+      )
+      .toBe(2);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.reload();
     await pagina.waitForLoadState("networkidle");
     expect(
       await filas(

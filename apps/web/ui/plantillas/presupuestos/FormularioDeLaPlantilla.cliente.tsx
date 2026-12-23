@@ -79,7 +79,10 @@ function CampoDeImagen({
   );
 }
 
-/** La plantilla del documento de presupuestos (P4a). Todo lo valida el servidor; mientras envía no se vuelve a tocar. */
+/**
+ * La plantilla del documento de presupuestos (P4a). Todo lo valida el servidor; mientras envía no se vuelve a tocar. Al guardar una versión nueva la página se rearma sola con ella (su clave es la
+ * versión); si no cambió nada (`ya estaba`), se recarga la ruta.
+ */
 export function FormularioDeLaPlantilla({
   inicial,
   cabecera,

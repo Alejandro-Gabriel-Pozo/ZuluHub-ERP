@@ -34,8 +34,8 @@ export const cargarLaPlantilla = (contexto: ContextoOperativo) =>
 
 async function imagenElegida(datos: FormData, campo: string): Promise<ImagenElegida | null> {
   const archivo = datos.get(campo);
-  // Sin elegir nada, el navegador manda un archivo vacío sin nombre.
-  if (!(archivo instanceof File) || (archivo.size === 0 && archivo.name === "")) return null;
+  // Sin elegir nada llega un archivo vacío (su nombre depende del navegador y del servidor): vacío es «no se eligió».
+  if (!(archivo instanceof File) || archivo.size === 0) return null;
   return { id: crypto.randomUUID(), bytes: new Uint8Array(await archivo.arrayBuffer()) };
 }
 
