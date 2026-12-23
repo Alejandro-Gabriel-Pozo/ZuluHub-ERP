@@ -428,6 +428,14 @@ describe.skipIf(base === null)("compras: reintegro del proveedor en efectivo", (
     }
   });
 
+  const esperadoDe = async (sesionId: string) =>
+    (
+      await c.filas<{ t: string }>(
+        "select coalesce(sum(importe), 0)::text as t from movimiento_caja where sesion_id = $1",
+        [sesionId],
+      )
+    )[0]?.t ?? "0";
+
   it("ANULAR con la caja ya en cierre: INGRESO_DE_CAJA_NO_ANULABLE y el reintegro sigue vigente, sin registros nuevos", async () => {
     const { m, pagoId, caja } = await armar();
     const r = valorDe(
@@ -450,7 +458,8 @@ describe.skipIf(base === null)("compras: reintegro del proveedor en efectivo", (
     valorDe(
       await c.cajaCasos.cerrarSesion(m.e.gerente, {
         sesionId: caja.sesionId,
-        conteo: conteoDe("1.00"),
+        // Lo que la caja espera tener (todos sus movimientos son en efectivo).
+        conteo: conteoDe(await esperadoDe(caja.sesionId)),
         otros: [],
         conformeGeneral: false,
         observacion: null,
