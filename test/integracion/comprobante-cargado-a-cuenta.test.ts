@@ -12,7 +12,7 @@ import { ARS } from "../../src/primitivas/dinero/moneda";
 import { ok, type Resultado } from "../../src/primitivas/resultado/resultado";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { cuitUnico } from "./unicos";
-import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { asignarPlan, CARPETA_DE_MIGRACIONES, crearPlanPublicado } from "./marcas-apoyo";
 import {
   armarCasosDeVentaSinEmision,
   crearCobrosDePrueba,
@@ -212,6 +212,26 @@ describe.skipIf(base === null)(
       for (const c of [pagada, vieja, apagada]) expect(await asientosDe(c)).toBe(0);
     });
 
+    it("una cargada con la llave apagada y prendida después queda sin cargo y se anula como siempre", async () => {
+      const e = await armar({});
+      const c = valor(await casos.cargarComprobante(e.m.ctx(), factura(e))).comprobante;
+      const { version } = await crearPlanPublicado(dueno, {
+        modulos: ["venta_sin_emision", "cuenta_corriente"],
+        perillas: ENCENDIDA,
+      });
+      await asignarPlan(dueno, e.m.tenant, version, { desdeSegundos: -1 });
+      const posterior = valor(await casos.cargarComprobante(e.m.ctx(), factura(e))).comprobante;
+      expect([await asientosDe(c.id), await asientosDe(posterior.id)]).toEqual([0, 1]);
+      valor(
+        await casos.anularComprobante(e.m.ctx(), {
+          comprobanteId: c.id,
+          versionEsperada: c.version,
+          motivo: "Error de carga",
+        }),
+      );
+      expect([await asientosDe(c.id), await deudaDe(e)]).toEqual([0, "1210.00"]);
+    });
+
     it("sin cuenta habilitada o con la cuenta suspendida no se carga la factura: no queda nada", async () => {
       for (const [ficha, esperado] of [
         [null, "CLIENTE_SIN_CUENTA_HABILITADA"],
@@ -273,37 +293,58 @@ describe.skipIf(base === null)(
 
     /** Una cobranza imputada al cargo de `comprobanteId`, hecha en el libro. */
     async function cobrar(e: Escena, comprobanteId: string, importe: string): Promise<void> {
+      valor(await intentarCobrar(e, comprobanteId, importe));
+    }
+
+    async function intentarCobrar(e: Escena, comprobanteId: string, importe: string) {
       const [cargo] = await filas<{ id: string }>(
         "select asiento_id as id from comprobante_cargado_a_cuenta where comprobante_id = $1",
         [comprobanteId],
       );
-      valor(
-        await entorno.ejecutar({ contexto: e.m.ctx() }, async (tx) => {
-          const libro = armarTxDeSaldos(tx.db);
-          const ctx = e.m.ctx();
-          const monto = importeDesdeTexto(ARS, importe);
-          const cobranza = await registrarAsientoEnTx(libro, ctx, {
-            parteId: e.cliente,
-            sentido: "A_COBRAR",
-            clase: "COBRANZA",
-            importe: importeDesdeTexto(ARS, `-${importe}`),
-            origen: { tipo: "prueba.cobranza", id: id(), orden: 1 },
-            venceEl: null,
-            clave: id(),
-            hechoEn: ctx.ahora,
-            distribucion: [
-              { centroDeCosto: e.m.sucursal, importe: importeDesdeTexto(ARS, `-${importe}`) },
-            ],
-          });
-          if (!cobranza.ok) return cobranza;
-          return imputarEnTx(libro, ctx, {
-            saldanteId: cobranza.valor.asientoId,
-            repartos: [{ saldadoId: cargo!.id, importe: monto }],
-            clave: id(),
-          });
-        }),
-      );
+      return entorno.ejecutar({ contexto: e.m.ctx() }, async (tx) => {
+        const libro = armarTxDeSaldos(tx.db);
+        const ctx = e.m.ctx();
+        const monto = importeDesdeTexto(ARS, importe);
+        const cobranza = await registrarAsientoEnTx(libro, ctx, {
+          parteId: e.cliente,
+          sentido: "A_COBRAR",
+          clase: "COBRANZA",
+          importe: importeDesdeTexto(ARS, `-${importe}`),
+          origen: { tipo: "prueba.cobranza", id: id(), orden: 1 },
+          venceEl: null,
+          clave: id(),
+          hechoEn: ctx.ahora,
+          distribucion: [
+            { centroDeCosto: e.m.sucursal, importe: importeDesdeTexto(ARS, `-${importe}`) },
+          ],
+        });
+        if (!cobranza.ok) return cobranza;
+        return imputarEnTx(libro, ctx, {
+          saldanteId: cobranza.valor.asientoId,
+          repartos: [{ saldadoId: cargo!.id, importe: monto }],
+          clave: id(),
+        });
+      });
     }
+
+    it("anular y cobrar a la vez: gana uno solo y el cobro aplicado nunca se deshace", async () => {
+      for (let vuelta = 0; vuelta < 6; vuelta += 1) {
+        const e = { ...con, cliente: await cliente(con.m, "HABILITADA") };
+        const c = valor(await casos.cargarComprobante(e.m.ctx(), factura(e))).comprobante;
+        const [anulacion, cobro] = await Promise.allSettled([
+          casos.anularComprobante(e.m.ctx(), {
+            comprobanteId: c.id,
+            versionEsperada: c.version,
+            motivo: "A la vez",
+          }),
+          intentarCobrar(e, c.id, "210.00"),
+        ]);
+        const anulo = anulacion.status === "fulfilled" && anulacion.value.ok;
+        const cobrado = cobro.status === "fulfilled" && cobro.value.ok;
+        expect([anulo, cobrado].filter(Boolean).length).toBe(1);
+        expect(await deudaDe(e)).toBe(cobrado ? "1000.00" : "0.00");
+      }
+    });
 
     it("con una cobranza aplicada no se anula ni se corrige: la deuda y la cobranza quedan como estaban", async () => {
       const e = { ...con, cliente: await cliente(con.m, "HABILITADA") };

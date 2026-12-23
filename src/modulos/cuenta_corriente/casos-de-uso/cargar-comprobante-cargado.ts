@@ -150,7 +150,8 @@ export async function revertirCargoDeComprobanteEnTx(
 ): Promise<Resultado<null, ErrorAlRevertirElCargo>> {
   const asientoId = await tx.comprobantesACuenta.asientoDe(contexto.empresaId, comprobanteId);
   if (asientoId === null) return ok(null);
-  const estado = await tx.saldos.estadoDeAsiento(contexto.empresaId, asientoId);
+  // La fila se toma ANTES de mirar lo imputado: anular deshace imputaciones, así que un cobro no puede entrar en el medio.
+  const estado = await tx.saldos.estadoDeAsiento(contexto.empresaId, asientoId, "bloquear");
   if (estado === null) return err("ASIENTO_NO_ENCONTRADO");
   if (estado.anulado) return ok(null);
   if (estado.imputado.unidades > 0n) return err("CARGO_CON_COBRANZAS");

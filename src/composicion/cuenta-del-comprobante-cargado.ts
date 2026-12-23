@@ -1,5 +1,5 @@
 import { valorDePerilla } from "../capacidades/planes/derechos";
-import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
+import { REGLAS_DE_EMPRESA, type ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../contexto/contexto";
 import {
@@ -22,6 +22,17 @@ import type { LecturaDeDerechosDeUso } from "../puertos/derechos-de-uso";
  */
 export type PiezasDelCargoDeComprobante = TxDeComprobanteACuenta &
   Readonly<{ derechos: LecturaDeDerechosDeUso }>;
+
+/** Lo que la transacción de la aplicación suma para los comprobantes cargados. */
+export type ConCuenta = Readonly<{ cuentaDelComprobante: CuentaDelComprobante }>;
+
+/** Suma a las piezas de una transacción el cargo de sus comprobantes cargados (usa esas mismas piezas). */
+export const sumarCuentaDelComprobante = <P extends PiezasDelCargoDeComprobante>(
+  piezas: P,
+): P & ConCuenta => ({
+  ...piezas,
+  cuentaDelComprobante: armarCuentaDelComprobante(piezas, REGLAS_DE_EMPRESA),
+});
 
 const DE_LA_CARGA = ["CLIENTE_SIN_CUENTA_HABILITADA", "CUENTA_SUSPENDIDA"] as const;
 
