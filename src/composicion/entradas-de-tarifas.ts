@@ -25,7 +25,24 @@ const EDITAR = z.object({
   redondeo: PASO,
 });
 const UNA = z.object({ tarifaId: identificador, versionEsperada: entero });
+const AGREGAR_CONCEPTO = z.object({
+  claveDeCreacion: identificador,
+  tarifaId: identificador,
+  versionEsperada: entero,
+  productoId: identificador,
+  rol: z.enum(["BASE", "ADICIONAL"]),
+  cobro: z.enum(["POR_ARMADO", "POR_CANTIDAD_DE_ADULTOS", "POR_PERSONA_ADULTA", "POR_MENOR"]),
+  /** La casilla marcada manda "on"; sin marcar no manda nada (llega vacío). */
+  incluido: z.enum(["", "on"]),
+});
+const QUITAR_CONCEPTO = z.object({
+  tarifaId: identificador,
+  versionEsperada: entero,
+  conceptoId: identificador,
+});
 
 export const leerElPedidoDeCrearTarifa = (crudo: unknown) => leer(CREAR, crudo);
 export const leerElPedidoDeEditarTarifa = (crudo: unknown) => leer(EDITAR, crudo);
 export const leerElPedidoDeUnaTarifa = (crudo: unknown) => leer(UNA, crudo);
+export const leerElPedidoDeAgregarConcepto = (crudo: unknown) => leer(AGREGAR_CONCEPTO, crudo);
+export const leerElPedidoDeQuitarConcepto = (crudo: unknown) => leer(QUITAR_CONCEPTO, crudo);

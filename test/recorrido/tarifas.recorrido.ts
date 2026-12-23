@@ -29,6 +29,7 @@ describe.skipIf(base === null)("recorrido de tarifas", () => {
       activarModulosEnDesarrollo: true,
     });
     await productoDeBase(mundo.mundo.dueno, mundo.empresa, { nombre: "Alojamiento" });
+    await productoDeBase(mundo.mundo.dueno, mundo.empresa, { nombre: "Desayuno" });
     const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
     navegador = await chromium.launch({
       ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),
@@ -114,6 +115,41 @@ describe.skipIf(base === null)("recorrido de tarifas", () => {
     expect(
       await contar(
         "select count(*)::text as n from tarifa where empresa_id = $1 and nombre = 'Rack 2027' and estado = 'ACTIVA' and version = 4",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("conceptos: agregar «Desayuno» incluido, repetir avisa y quitarlo", async () => {
+    await pagina.reload();
+    await pagina.waitForLoadState("networkidle");
+    const agregar = async () => {
+      await pagina.getByRole("button", { name: "Agregar concepto" }).click();
+      const alta = pagina.getByRole("dialog");
+      await alta.getByLabel("Concepto", { exact: true }).selectOption({ label: "Desayuno" });
+      await alta.getByLabel("Rol").selectOption({ label: "Adicional" });
+      await alta.getByLabel("Se cobra").selectOption({ label: "Por persona adulta" });
+      await alta.getByLabel("Incluido").check();
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      await esperarLaAccion(pagina, () => alta.getByRole("button", { name: "Guardar" }).click());
+    };
+    await agregar();
+    await pagina.getByRole("main").getByText("Incluido").waitFor();
+    await agregar();
+    await pagina.getByText("Ese concepto ya está en la tarifa.").waitFor();
+    await pagina.getByRole("dialog").getByRole("button", { name: "Cancelar" }).click();
+
+    const fila = pagina.getByRole("listitem").filter({ hasText: "Desayuno" });
+    await fila.getByRole("button", { name: "Quitar" }).click();
+    await pagina.getByText("Se quitan sus precios y reglas.").waitFor();
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("dialog").getByRole("button", { name: "Quitar" }).click(),
+    );
+    await expect.poll(() => fila.count()).toBe(0);
+    expect(
+      await contar(
+        "select count(*)::text as n from concepto_de_tarifa where empresa_id = $1 and vigente",
         [mundo.empresa],
       ),
     ).toBe(1);

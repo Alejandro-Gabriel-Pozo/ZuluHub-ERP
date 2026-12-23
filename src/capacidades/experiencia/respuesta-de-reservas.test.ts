@@ -18,6 +18,8 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_HABITACION_OCUPADA: "reservas.error.habitacion_ocupada",
       RESERVAS_TARIFA_YA_EXISTE: "reservas.error.tarifa_ya_existe",
       RESERVAS_TARIFA_CAMBIO: "reservas.error.tarifa_cambio",
+      RESERVAS_CONCEPTO_YA_ESTA: "reservas.error.concepto_ya_esta",
+      RESERVAS_CONCEPTO_BASE: "reservas.error.concepto_base",
     });
     const texto = (c: ClaveDeTexto) => CATALOGO_DE_TEXTOS[c].porDefecto;
     expect(texto("reservas.error.tipo_ya_existe")).toBe("Ya existe un tipo con ese nombre");
