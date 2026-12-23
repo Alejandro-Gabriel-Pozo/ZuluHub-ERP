@@ -1,5 +1,5 @@
 import { nombreDelTipo } from "../caja/modelo-de-medios-de-pago";
-import type { DevolucionAlAnular } from "../cobrar/modelo-de-anular";
+import type { DevolucionAlAnular, MedioParaDevolver } from "../cobrar/modelo-de-anular";
 import { esImporteValido } from "../cobrar/modelo-de-cobro";
 
 /**
@@ -8,6 +8,8 @@ import { esImporteValido } from "../cobrar/modelo-de-cobro";
  */
 
 type Importe = Readonly<{ moneda: string; monto: string }>;
+
+export type { MedioParaDevolver };
 
 export type LineaCobrada = Readonly<{
   medioDePagoId: string;
@@ -36,14 +38,6 @@ type LineaConResto = Readonly<{
   cuentaNombre: string | null;
   /** Lo que devuelve anular el ticket por ese par (calculado por el servidor). */
   importe: Importe;
-}>;
-
-/** Un medio activo que «Devolver» ofrece además de los del cobro (VFCP-10), con las cuentas de la sucursal que admite. */
-export type MedioParaDevolver = Readonly<{
-  medioDePagoId: string;
-  medioTipo: string;
-  medioNombre: string | null;
-  cuentas: readonly Readonly<{ cuentaDeCobroId: string; nombre: string }>[];
 }>;
 
 export type HojaDeDevolver = Readonly<{
@@ -101,11 +95,14 @@ export function devolucionAlAnularDeLaHoja(hoja: HojaDeDevolver): DevolucionAlAn
     caja: hoja.caja,
     yaDevuelto: importeEscrito(hoja.yaDevuelto.monto) ? hoja.yaDevuelto : null,
     total: hoja.quedaPorDevolver,
+    medios: hoja.medios,
     lineas:
       hoja.resto === null
         ? null
         : hoja.resto.map((l) => ({
             clave: `${l.medioDePagoId}:${l.cuentaDeCobroId ?? ""}`,
+            medioDePagoId: l.medioDePagoId,
+            cuentaDeCobroId: l.cuentaDeCobroId,
             rotulo: nombreDeLaLinea(l),
             importe: l.importe,
           })),

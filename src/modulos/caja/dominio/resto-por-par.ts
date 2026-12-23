@@ -1,6 +1,7 @@
 import { importeCero, restar, sumar, type Importe } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
 import { MAXIMO_DE_LINEAS_DE_UNA_DEVOLUCION, type LineaDeDevolucion } from "./devolucion";
 
 /**
@@ -66,7 +67,9 @@ export type ErrorDeResto =
   /** Más pares con resto que líneas que admite una devolución: no se devuelve a medias. */
   | "LINEAS_INVALIDAS"
   /** Σ de los restos no es lo que la base dice que queda por devolver: algo no cierra y no se anula nada. */
-  | "RESTO_INCONSISTENTE";
+  | "RESTO_INCONSISTENTE"
+  /** El cambio de medio pedido no parte de un par con resto, se repite o su destino no tiene forma de id (DEC-VEN-120). */
+  | "CAMBIO_DE_MEDIO_INVALIDO";
 
 /**
  * Las líneas de la devolución al anular: los pares con `resto > 0`, cada una por su resto, ordenadas por (medio, cuenta) para que el resultado no dependa del orden de las filas.
@@ -123,4 +126,45 @@ export function decidirRestoPorPar(
     ),
   );
   return ok({ lineas, total });
+}
+
+/** Un par (medio, cuenta); la cuenta es `null` cuando el medio no la usa. */
+export type ParDeCobro = Readonly<{ medioDePagoId: string; cuentaDeCobroId: string | null }>;
+
+/** «Lo que se devolvería por `de`, devolvelo por `a`» (DEC-VEN-120). Nunca trae importes: los calcula el servidor. */
+export type CambioDeMedio = Readonly<{ de: ParDeCobro; a: ParDeCobro }>;
+
+const llaveDe = (p: ParDeCobro) => llaveDelPar(p.medioDePagoId, p.cuentaDeCobroId);
+const parValido = (p: ParDeCobro) =>
+  esUuidCanonico(p.medioDePagoId) &&
+  (p.cuentaDeCobroId === null || esUuidCanonico(p.cuentaDeCobroId));
+
+/**
+ * Las líneas de la devolución con los medios cambiados (DEC-VEN-120): cada cambio parte de un par que TIENE resto y aparece una sola vez; dos líneas que terminan en el mismo par se suman
+ * (la base no admite dos líneas iguales). El total no cambia nunca. Que el medio de destino esté activo y la cuenta sea de la sucursal de la caja lo valida quien escribe el egreso.
+ */
+export function aplicarCambiosDeMedio(
+  lineas: readonly LineaDeDevolucion[],
+  cambios: readonly CambioDeMedio[],
+): Resultado<readonly LineaDeDevolucion[], "CAMBIO_DE_MEDIO_INVALIDO"> {
+  if (cambios.length === 0) return ok(lineas);
+  const conResto = new Set(lineas.map(llaveDe));
+  const destino = new Map<string, ParDeCobro>();
+  for (const c of cambios) {
+    const llave = llaveDe(c.de);
+    if (!conResto.has(llave) || destino.has(llave) || !parValido(c.a)) {
+      return err("CAMBIO_DE_MEDIO_INVALIDO");
+    }
+    destino.set(llave, c.a);
+  }
+  const cambiadas = agruparPorPar(
+    lineas.map((l) => ({ ...(destino.get(llaveDe(l)) ?? l), importe: l.importe })),
+  );
+  return ok(
+    cambiadas.map((l) => ({
+      medioDePagoId: l.medioDePagoId,
+      cuentaDeCobroId: l.cuentaDeCobroId,
+      importe: l.importe,
+    })),
+  );
 }
