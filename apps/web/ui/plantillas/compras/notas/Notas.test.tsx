@@ -536,6 +536,7 @@ describe("«Cargar una nota del proveedor»", () => {
 
 describe("el enlace «Notas de crédito» del detalle de la factura", () => {
   const FICHA: FichaDeFacturaParaLaPantalla = {
+    productosConCostoTomado: [],
     comprobanteId: FACTURA,
     proveedor: "Distribuidora Central",
     tipo: "FACTURA_A",

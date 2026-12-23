@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-236",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Al anular una factura se avisa «El costo del stock no cambia. Tomaron el costo de esta factura: …». Al cambiar el comprobante, solo «El costo del stock no cambia»",
+  "que_cambia": "Reemplaza el aviso de DEC-COM-016, que mandaba a corregir lo recibido y eso no corrige precios. El dueño pidió el aviso al anular (respuesta «4 A», DEC-COM-235)",
+  "donde": "Orquestador, 23/12/2026. SUPUESTO para el cambio de comprobante. catalogo-compras-costo.ts"
+}

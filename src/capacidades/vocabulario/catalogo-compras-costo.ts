@@ -235,15 +235,27 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     fuente: { decision: "DEC-COM-016" },
   },
   "compras.reemplazo.costo_no_cambia": {
-    porDefecto: "El costo del stock no cambia; si hace falta, usá Corregir lo recibido",
+    porDefecto: "El costo del stock no cambia",
     usos: USO_DEL_REEMPLAZO,
-    fuente: { decision: "DEC-COM-016" },
+    fuente: { decision: "DEC-COM-236" },
   },
   // «Órdenes de compra» (N4, pantallas): `orden.html`, tabla «Textos nuevos» (aprobados por el dueño el 09/11/2026, ajustada el 18/11/2026, fila 285): «Pedido» y «Recibido» (columnas del detalle). «Orden» es la palabra del
   // título «Orden 12» de la lista y del detalle (aceptada por delegación de textos, DDD:173).
   "compras.orden.orden": { porDefecto: "Orden" },
   "compras.orden.pedido": { porDefecto: "Pedido" },
   // «Cargada por» (dueño, 18/12/2026: «Cargada por: sí»; DEC-COM-202): la etiqueta de quién cargó la factura, en el historial.
+  "compras.factura.costo_no_cambia_al_anular": {
+    porDefecto: "El costo del stock no cambia. Tomaron el costo de esta factura: {productos}",
+    marcadores: ["productos"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/facturas/textos-de-facturas.ts",
+        nombre: "textosDeFacturas",
+      },
+    ],
+    fuente: { decision: "DEC-COM-236" },
+  },
   "compras.factura.cargada_por": { porDefecto: "Cargada por", fuente: { decision: "DEC-COM-202" } },
   "compras.orden.recibido": { porDefecto: "Recibido" },
   // «Devoluciones al proveedor» (Compras N4): los tres textos nuevos de la pantalla; los demás («Devolver al proveedor», «Cantidad a devolver», «Motivo de la devolución», «Anulada», «Sin resultados»…) ya existen y se reutilizan.
