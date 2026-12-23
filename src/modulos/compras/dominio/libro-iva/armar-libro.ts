@@ -4,6 +4,7 @@ import {
   FICHA_DE_TIPO_DE_COMPROBANTE,
   TIPOS_DE_TRIBUTO_QUE_SE_CARGAN,
   type TipoDeTributo,
+  type TipoDeTributoQueSeCarga,
 } from "../comprobante";
 import { leerImporte, textoDeImporte } from "../decimal";
 import {

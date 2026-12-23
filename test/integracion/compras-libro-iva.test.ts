@@ -268,8 +268,8 @@ describe.skipIf(base === null)("compras: Libro IVA Compras", () => {
       codigoDeArca: 1,
     });
     expect(l.filas.every((f) => f.puntoDeVenta !== null && f.numero !== null)).toBe(true);
-    // Percepción: se lee por tipo y las columnas cierran con el total del comprobante.
-    expect(porId(a3)?.tributos).toEqual([{ tipo: "PERCEPCION_SIN_CLASIFICAR", importe: "10.00" }]);
+    // Percepción: la cargada sin clasificar va en la columna «Otro tributo» (DEC-COM-221) y las columnas cierran con el total del comprobante.
+    expect(porId(a3)?.tributos).toEqual([{ tipo: "OTRO_TRIBUTO", importe: "10.00" }]);
     for (const f of l.filas) {
       const suma = [f.netoGravado, f.noGravado, f.exento, f.iva, f.tributosTotal]
         .map((t) => BigInt(t.replace(".", "")))
