@@ -150,7 +150,7 @@ describe("cada falla del logo del PDF queda en el registro (sin datos del client
 
   it("sin registro configurado, la falla da null igual", async () => {
     const { d } = armar({ jpeg: () => Promise.resolve(err<ErrorDeTraida>("TIEMPO_AGOTADO")) });
-    const { registrar: _sin, ...sinRegistro } = d;
+    const sinRegistro: DependenciasDelLogo = { traedor: d.traedor, memoria: d.memoria };
     expect(await logoDeImpresion(sinRegistro, A, URL_DEL_LOGO, "PDF")).toBeNull();
   });
 
