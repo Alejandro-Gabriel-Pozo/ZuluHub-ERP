@@ -1,6 +1,10 @@
 import { err, ok, type Resultado } from "../../../../primitivas/resultado/resultado";
 import { diaCivilEnArgentina } from "../../../../primitivas/tiempo/instante-en-argentina";
-import { FICHA_DE_TIPO_DE_COMPROBANTE, TIPOS_DE_TRIBUTO, type TipoDeTributo } from "../comprobante";
+import {
+  FICHA_DE_TIPO_DE_COMPROBANTE,
+  TIPOS_DE_TRIBUTO_QUE_SE_CARGAN,
+  type TipoDeTributo,
+} from "../comprobante";
 import { leerImporte, textoDeImporte } from "../decimal";
 import {
   MESES_MAXIMOS_DE_LA_EXPORTACION,
@@ -102,9 +106,9 @@ function filaDe(
     noGravado: con(c.noGravado),
     exento: con(c.exento),
     iva: con(c.iva),
-    tributos: TIPOS_DE_TRIBUTO.flatMap((tipo: TipoDeTributo) => {
+    tributos: TIPOS_DE_TRIBUTO_QUE_SE_CARGAN.flatMap((tipo) => {
       const suma = c.tributos
-        .filter((t) => t.tipo === tipo)
+        .filter((t) => columnaDelTributo(t.tipo) === tipo)
         .reduce((acumulado, t) => acumulado + centavos(t.importe), 0n);
       return suma === 0n ? [] : [{ tipo, importe: textoDeImporte(suma * signo) }];
     }),
@@ -164,10 +168,23 @@ export function alicuotasQueAparecen(filas: readonly FilaDelLibro[]): readonly A
   return ALICUOTAS_DEL_LIBRO.filter((a) => presentes.has(a));
 }
 
+/** La columna del libro de un tributo: la de su tipo, y «Otro tributo» para lo cargado sin clasificar, que no tiene rótulo propio (SUPUESTO, DEC-COM-221). */
+const columnaDelTributo = (tipo: TipoDeTributo): TipoDeTributoQueSeCarga =>
+  tipo === "PERCEPCION_SIN_CLASIFICAR" ? "OTRO_TRIBUTO" : tipo;
+
+/** Las columnas de tributo que aparecen en las filas, en el orden en que se cargan. */
+export function tributosQueAparecen(
+  filas: readonly FilaDelLibro[],
+): readonly TipoDeTributoQueSeCarga[] {
+  const presentes = new Set(filas.flatMap((f) => f.tributos.map((t) => t.tipo)));
+  return TIPOS_DE_TRIBUTO_QUE_SE_CARGAN.filter((t) => presentes.has(t));
+}
+
 /** Los totales de las columnas: la suma exacta de las filas (centavos enteros), con las anulaciones y las notas de crédito ya con su signo. */
 export function totalesDelLibro(
   filas: readonly FilaDelLibro[],
   alicuotas: readonly AlicuotaDelLibro[],
+  tributos: readonly TipoDeTributoQueSeCarga[],
 ): TotalesDelLibro {
   const suma = (valor: (f: FilaDelLibro) => string): string =>
     textoDeImporte(filas.reduce((acumulado, f) => acumulado + centavos(valor(f)), 0n));
@@ -181,6 +198,10 @@ export function totalesDelLibro(
     noGravado: suma((f) => f.noGravado),
     exento: suma((f) => f.exento),
     iva: suma((f) => f.iva),
+    porTributo: tributos.map((tipo) => ({
+      tipo,
+      importe: suma((f) => f.tributos.find((t) => t.tipo === tipo)?.importe ?? "0.00"),
+    })),
     tributosTotal: suma((f) => f.tributosTotal),
     total: suma((f) => f.total),
     creditoFiscalComputable: suma((f) => f.creditoFiscalComputable),
@@ -196,7 +217,9 @@ export function armarElLibro(
     comprobantes.flatMap((c) => filasDeUnComprobante(c, periodo.mesDesde, periodo.mesHasta)),
   );
   const alicuotas = alicuotasQueAparecen(filas);
-  return { ...periodo, filas, alicuotas, totales: totalesDelLibro(filas, alicuotas) };
+  const tributos = tributosQueAparecen(filas);
+  const totales = totalesDelLibro(filas, alicuotas, tributos);
+  return { ...periodo, filas, alicuotas, tributos, totales };
 }
 
 export { esAlicuotaDelLibro };
