@@ -72,9 +72,9 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
   },
   // Capa Libro (L1+L2a): inventario aceptado por el orquestador, ver DEC-CAT-003.
   "vidriera.libro.desliza": {
-    porDefecto: "Desliza para ver el menú",
+    porDefecto: "Deslizá para ver el menú",
     usos: [USO_EN_EL_LIBRO],
-    fuente: { decision: "DEC-CAT-003" },
+    fuente: { decision: "DEC-CAT-077" },
   },
   "vidriera.libro.indice": {
     porDefecto: "Índice",
