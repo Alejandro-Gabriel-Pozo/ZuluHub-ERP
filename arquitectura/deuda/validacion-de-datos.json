@@ -39,10 +39,6 @@
     "prohibidos": 1,
     "duplicados": 0
   },
-  "src/modulos/fiscal/casos-de-uso/resincronizar-y-ambiente.ts": {
-    "prohibidos": 0,
-    "duplicados": 1
-  },
   "src/modulos/fiscal/dominio/certificado-pedido.ts": {
     "prohibidos": 1,
     "duplicados": 0

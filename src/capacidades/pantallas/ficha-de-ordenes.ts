@@ -55,6 +55,12 @@ export type FichaDeOrdenes = Readonly<{
   estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
 }>;
 
+const DE_LOS_BUSCADORES: FuenteDeTexto = {
+  decidio: "el dueño, hoja 4 del 22/12/2026, «3. A» y «4. A» (DEC-COM-217)",
+  donde:
+    "arquitectura/decisiones/registro/DEC-COM-217.json (hoja 4 del dueño; todavía no está en Pedernal-docs)",
+};
+
 const DE_LA_MAQUETA: FuenteDeTexto = {
   decidio:
     "el dueño: textos del prototipo aprobado `orden.html` (09/11/2026, ajustado el 18/11/2026, fila 285) y, para los nuevos («Orden»), aceptación del orquestador por delegación de textos (DDD:173)",
@@ -275,6 +281,10 @@ export const FICHA_DE_ORDENES = {
     "catalogo.dato.sin_elegir": {
       usos: ["opción vacía de la sucursal de destino (la orden sin destino)"],
       fuente: DE_LA_MAQUETA,
+    },
+    "compras.busqueda.escribi_para_ver_mas": {
+      usos: ["debajo de un buscador que quedó con más de 50"],
+      fuente: DE_LOS_BUSCADORES,
     },
     "catalogo.lista.sin_resultados": {
       usos: ["lista vacía y buscadores sin resultados"],
