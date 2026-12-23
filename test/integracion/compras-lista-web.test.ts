@@ -113,6 +113,17 @@ describe.skipIf(base === null)("composición web: lista y ficha de compras", () 
     expect(pagina.siguiente).toBeNull();
   });
 
+  it("cada línea de la ficha trae la alícuota de la ficha del producto, o null si no tiene: con ella arranca la factura", async () => {
+    const empresa = await c.escenario();
+    const m = await armar(empresa);
+    const r = valorDe(await c.casos.registrarCompra(empresa.operador, compra(m)));
+    expect((await ficha(empresa.operador, r.recepcionId)).lineas[0]?.alicuotaDeLaFicha).toBeNull();
+    await c.dueno.query("update producto set alicuota_iva = '10.5' where id = $1", [m.producto]);
+    expect((await ficha(empresa.operador, r.recepcionId)).lineas[0]?.alicuotaDeLaFicha).toBe(
+      "10.5",
+    );
+  });
+
   it("una compra con una línea «Sin precio» tiene total null, nunca cero", async () => {
     const empresa = await c.escenario();
     const m = await armar(empresa);

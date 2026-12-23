@@ -13,6 +13,8 @@ const FORMULARIO_DE_CAJA = "apps/web/ui/plantillas/caja/FormularioDeCaja.cliente
 const FORMULARIO_DE_APERTURA = "apps/web/ui/plantillas/caja/FormularioDeApertura.cliente.tsx";
 const FORMULARIO_DE_SALIDA = "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx";
 const HOJA_DE_ANULAR_LA_SALIDA = "apps/web/ui/plantillas/caja/HojaDeAnularLaSalida.cliente.tsx";
+const FORMULARIO_DE_INGRESO = "apps/web/ui/plantillas/caja/FormularioDeIngresoDeDinero.cliente.tsx";
+const HOJA_DE_ANULAR_EL_INGRESO = "apps/web/ui/plantillas/caja/HojaDeAnularElIngreso.cliente.tsx";
 const FORMULARIO_DE_CIERRE = "apps/web/ui/plantillas/caja/FormularioDeCierre.cliente.tsx";
 
 export const CAMINOS_DE_CAJA = {
@@ -283,6 +285,46 @@ export const CAMINOS_DE_CAJA = {
         "motivo-de-salida-de-dinero",
       ],
       admite: ["quien-recibio-la-salida-de-dinero", "referencia-de-salida-de-dinero"],
+    },
+    camposDeError: [],
+  },
+  // Ingreso de dinero sin ticket (DEC-CAJ-136): un medio por ingreso; la cuenta, el concepto y quién pagó son opcionales. Los rechazos salen con el genérico o con «Sin identificar» (se confirma).
+  "registrar-ingreso-de-dinero": {
+    funcion: "Registrar plata que entra a la caja sin ticket ni factura",
+    pantallas: [FORMULARIO_DE_INGRESO],
+    pasos: [
+      {
+        id: "ingreso",
+        campos: {
+          medio: "medio-de-cobro",
+          cuenta: "cuenta-de-cobro",
+          importe: "importe-del-ingreso-de-dinero",
+          concepto: "concepto-del-ingreso-de-dinero",
+          quienPago: "quien-pago-el-ingreso-de-dinero",
+        },
+      },
+    ],
+    deriva: [],
+    accion: {
+      clave: "ingresos_de_dinero.registrar",
+      requiere: ["medio-de-cobro", "importe-del-ingreso-de-dinero"],
+      admite: [
+        "cuenta-de-cobro",
+        "concepto-del-ingreso-de-dinero",
+        "quien-pago-el-ingreso-de-dinero",
+      ],
+    },
+    camposDeError: [],
+  },
+  "anular-ingreso-de-dinero": {
+    funcion: "Anular un ingreso de dinero con su motivo",
+    pantallas: [HOJA_DE_ANULAR_EL_INGRESO],
+    pasos: [{ id: "motivo", campos: { motivo: "motivo-de-anulacion-de-movimiento-de-caja" } }],
+    deriva: [],
+    accion: {
+      clave: "movimientos_caja.anular",
+      requiere: ["motivo-de-anulacion-de-movimiento-de-caja"],
+      admite: [],
     },
     camposDeError: [],
   },

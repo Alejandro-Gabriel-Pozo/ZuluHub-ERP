@@ -2545,6 +2545,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
         "nombre": "textosDeNuevaCompra"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "encabezadoDelTributo"
       }
     ],
     "fuente": {
@@ -2558,6 +2563,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
         "nombre": "textosDeNuevaCompra"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "encabezadoDelTributo"
       }
     ],
     "fuente": {
@@ -2571,6 +2581,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
         "nombre": "textosDeNuevaCompra"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "encabezadoDelTributo"
       }
     ],
     "fuente": {
@@ -2584,6 +2599,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
         "nombre": "textosDeNuevaCompra"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "encabezadoDelTributo"
       }
     ],
     "fuente": {
@@ -2597,6 +2617,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
         "nombre": "textosDeNuevaCompra"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "encabezadoDelTributo"
       }
     ],
     "fuente": {
@@ -2610,6 +2635,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
         "nombre": "textosDeNuevaCompra"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "encabezadoDelTributo"
       }
     ],
     "fuente": {

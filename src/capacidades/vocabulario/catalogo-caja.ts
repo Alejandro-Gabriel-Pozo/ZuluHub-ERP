@@ -1,4 +1,5 @@
 import { TEXTOS_DE_CAJA_FUERTE } from "./textos-de-caja-fuerte";
+import { TEXTOS_DE_INGRESO_DE_DINERO } from "./textos-de-ingreso-de-dinero";
 import { TEXTOS_DE_MOVIMIENTOS_DE_CAJA } from "./textos-de-movimientos-de-caja";
 
 /**
@@ -104,6 +105,7 @@ export const TEXTOS_DE_CAJA = {
   // DEC-CAJ-100 / DEC-CAJ-103 (aprobado por el dueño el 05/12/2026, «mensaje por motivo corregible»): una salida en efectivo, o una devolución en efectivo, que dejaría la caja por debajo de cero.
   ...TEXTOS_DE_CAJA_FUERTE,
   ...TEXTOS_DE_MOVIMIENTOS_DE_CAJA,
+  ...TEXTOS_DE_INGRESO_DE_DINERO,
   "caja.error.sin_efectivo_suficiente": {
     porDefecto: "No hay efectivo suficiente en la caja para esta salida.",
     usos: [
