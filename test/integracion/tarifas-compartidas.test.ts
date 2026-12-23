@@ -417,27 +417,236 @@ describe.skipIf(base === null)("tarifas compartidas", () => {
     expect([await foto(e.tarifa.id), await foto(e.otraTarifa)]).toEqual(antes);
   });
 
-  it("conceptos, precios y reglas de una vinculada siguen sin editarse", async () => {
+  /** El precio y la regla vigentes de una tarifa, por tipo de la empresa. */
+  const preciosDe = async (tarifaId: string) =>
+    (
+      await dueno.query<{ f: string }>(
+        `select concat_ws('|', x.que, c.tipo_de_empresa_id, x.producto_id, x.adultos, x.rige) as f from (
+           select distinct on (periodo_id, categoria_id, producto_id, adultos) 'V' as que, categoria_id, producto_id, adultos, coalesce(importe::text, '-') as rige
+             from valor_de_tarifa where tarifa_id = $1 order by periodo_id, categoria_id, producto_id, adultos, vigente_desde desc) x
+           join categoria_de_recurso c on c.id = x.categoria_id
+         union all
+         select concat_ws('|', 'R', c.tipo_de_empresa_id, y.producto_id, y.adultos, y.rige) from (
+           select distinct on (periodo_id, categoria_id, producto_id, adultos, cuando, dia_de_semana) categoria_id, producto_id, adultos, coalesce(valor::text, '-') as rige
+             from regla_de_tarifa where tarifa_id = $1 order by periodo_id, categoria_id, producto_id, adultos, cuando, dia_de_semana, vigente_desde desc) y
+           left join categoria_de_recurso c on c.id = y.categoria_id
+         order by 1`,
+        [tarifaId],
+      )
+    ).rows.map((r) => r.f);
+  const unValor = (
+    periodoId: string,
+    categoriaId: string,
+    importe: string | null,
+    adultos = 2,
+  ) => ({
+    id: id(),
+    periodoId,
+    categoriaId,
+    productoId: alojamiento,
+    clave: "ADULTOS" as const,
+    adultos,
+    armadoId: null,
+    importe,
+  });
+  const periodoDe = async (tarifaId: string) =>
+    (
+      await dueno.query<{ id: string }>(
+        "select id from periodo_de_tarifa where tarifa_id = $1 and vigente order by noches limit 1",
+        [tarifaId],
+      )
+    ).rows[0]!.id;
+
+  it("precios, reglas y conceptos llegan a todas, desde cualquiera, y repetir no duplica", async () => {
     const e = await vinculada();
+    const iguales = async () => {
+      expect(await preciosDe(e.otraTarifa)).toEqual(await preciosDe(e.tarifa.id));
+    };
+    const carga = { ...e.base, valores: [unValor(e.periodoId, e.origen.id, "61000")] };
+    valor(await tarifas.cargarValores(m.ctx(), carga));
+    const filas = await filasDe("valor_de_tarifa", e.otraTarifa);
+    expect(valor(await tarifas.cargarValores(m.ctx(), carga)).yaExistia).toBe(true);
+    expect(await filasDe("valor_de_tarifa", e.otraTarifa)).toBe(filas);
+    expect((await preciosDe(e.otraTarifa)).join()).toContain("61000");
+    await iguales();
+
+    // Desde la OTRA sucursal, con su tipo y su período.
+    const periodoAjeno = await periodoDe(e.otraTarifa);
+    const regla = {
+      ...(await actualDe(e.otraTarifa)),
+      id: id(),
+      periodoId: periodoAjeno,
+      cuando: "DIA_DE_SEMANA" as const,
+      diaDeSemana: 5,
+      productoId: alojamiento,
+      categoriaId: e.destino.id,
+      clave: "ADULTOS" as const,
+      adultos: 2,
+      armadoId: null,
+      tipo: "PORCENTAJE" as const,
+      valor: "15",
+    };
+    valor(await tarifas.cargarRegla(m.ctx(), regla));
+    expect(valor(await tarifas.cargarRegla(m.ctx(), regla)).yaExistia).toBe(true);
+    await iguales();
+
+    const producto = await productoDeBase(dueno, m.empresa, { nombre: nombreUnico("Desayuno") });
+    const alta = {
+      ...(await actualDe(e.tarifa.id)),
+      id: id(),
+      productoId: producto,
+      rol: "ADICIONAL",
+      cobro: "POR_CANTIDAD_DE_ADULTOS",
+      incluido: false,
+    };
+    const agregado = valor(await tarifas.agregarConcepto(m.ctx(), alta));
+    expect(valor(await tarifas.agregarConcepto(m.ctx(), alta)).yaExistia).toBe(true);
+    expect(await filasDe("concepto_de_tarifa", e.otraTarifa)).toBe(2);
+    valor(
+      await tarifas.cargarValores(m.ctx(), {
+        ...(await actualDe(e.tarifa.id)),
+        valores: [{ ...unValor(e.periodoId, e.origen.id, "9000"), productoId: producto }],
+      }),
+    );
+    await iguales();
+
+    const quitar = { ...(await actualDe(e.tarifa.id)), conceptoId: agregado.concepto.id };
+    expect(valor(await tarifas.quitarConcepto(m.ctx(), quitar)).yaEstaba).toBe(false);
+    expect(valor(await tarifas.quitarConcepto(m.ctx(), quitar)).yaEstaba).toBe(true);
+    await iguales();
+    expect(
+      await contar(
+        "select count(*) as n from concepto_de_tarifa where tarifa_id = $1 and vigente",
+        [e.otraTarifa],
+      ),
+    ).toBe(1);
+  });
+
+  it("un tipo asignado después de vincular no cotiza hasta que se le carga; uno sin asignar no admite precio", async () => {
+    const e = await vinculada();
+    const tarde = await deEmpresa();
+    const origen = await tipo(m.sucursal, tarde.id);
+    // La otra sucursal todavía no tiene ese tipo: el precio queda solo donde existe.
+    valor(
+      await tarifas.cargarValores(m.ctx(), {
+        ...(await actualDe(e.tarifa.id)),
+        valores: [unValor(e.periodoId, origen.id, "30000")],
+      }),
+    );
+    await tipo(e.sucursal, tarde.id);
+    expect((await preciosDe(e.otraTarifa)).join()).not.toContain("30000");
+    // La tarifa se sigue pudiendo editar y vincular a otra sucursal.
+    valor(
+      await tarifas.editarTarifa(m.ctx(), {
+        ...(await actualDe(e.tarifa.id)),
+        nombre: nombreUnico("Z"),
+        redondeo: "10",
+      }),
+    );
+    const tercera = await sucursalNueva();
+    await tipo(tercera, tarde.id);
+    const actual = await actualDe(e.tarifa.id);
+    valor(
+      await tarifas.vincularTarifa(
+        m.ctx(),
+        pedido({ id: e.tarifa.id, version: actual.versionEsperada }, [tercera]),
+      ),
+    );
+    // Volver a guardar el mismo precio lo completa donde faltaba.
+    valor(
+      await tarifas.cargarValores(m.ctx(), {
+        ...(await actualDe(e.tarifa.id)),
+        valores: [unValor(e.periodoId, origen.id, "30000")],
+      }),
+    );
+    expect((await preciosDe(e.otraTarifa)).join()).toContain("30000");
+
+    const suelto = await tipo(m.sucursal, null);
     expect(
       error(
         await tarifas.cargarValores(m.ctx(), {
-          ...e.base,
-          valores: [
-            {
-              id: id(),
-              periodoId: e.periodoId,
-              categoriaId: e.origen.id,
-              productoId: alojamiento,
-              clave: "ADULTOS",
-              adultos: 2,
-              armadoId: null,
-              importe: "1",
-            },
-          ],
+          ...(await actualDe(e.tarifa.id)),
+          valores: [unValor(e.periodoId, suelto.id, "1000")],
         }),
       ),
-    ).toBe("TARIFA_COMPARTIDA");
+    ).toBe("TIPOS_SIN_ASIGNAR");
+  });
+
+  it("la base no confirma un precio, una regla ni un concepto distinto en una sola", async () => {
+    const e = await vinculada();
+    const comunes = [e.tarifa.id, m.persona];
+    const sentencias: readonly string[] = [
+      `insert into valor_de_tarifa (empresa_id, sucursal_id, tarifa_id, periodo_id, categoria_id, producto_id, clave_de_ocupacion, adultos, importe, cargado_por)
+         select empresa_id, sucursal_id, tarifa_id, periodo_id, categoria_id, producto_id, clave_de_ocupacion, adultos, 1, $2 from valor_de_tarifa where tarifa_id = $1 limit 1`,
+      `insert into regla_de_tarifa (empresa_id, sucursal_id, tarifa_id, periodo_id, cuando, dia_de_semana, producto_id, categoria_id, clave_de_ocupacion, adultos, tipo_de_regla, valor, cargada_por)
+         select empresa_id, sucursal_id, tarifa_id, periodo_id, cuando, dia_de_semana, producto_id, categoria_id, clave_de_ocupacion, adultos, 'PORCENTAJE', 99, $2 from regla_de_tarifa where tarifa_id = $1 limit 1`,
+      `update concepto_de_tarifa set vigente = false, dado_de_baja_en = now(), dado_de_baja_por = $2 where tarifa_id = $1`,
+    ];
+    for (const sentencia of sentencias) {
+      await conAppDe(propia.base, m, async (s) => {
+        expect(await s.intentar(sentencia, comunes), sentencia).toMatchObject({ ok: true });
+        expect(await s.intentar("set constraints all immediate"), sentencia).toMatchObject({
+          ok: false,
+        });
+      });
+    }
+  });
+
+  it("dos precios a la vez desde sucursales distintas: nunca quedan distintas", async () => {
+    for (let vuelta = 0; vuelta < 5; vuelta++) {
+      const e = await vinculada();
+      const ajeno = await periodoDe(e.otraTarifa);
+      const [a, b] = await Promise.all([
+        tarifas.cargarValores(m.ctx(), {
+          ...e.base,
+          valores: [unValor(e.periodoId, e.origen.id, "70000")],
+        }),
+        tarifas.cargarValores(m.ctx(), {
+          ...(await actualDe(e.otraTarifa)),
+          valores: [unValor(ajeno, e.destino.id, "80000")],
+        }),
+      ]);
+      expect([a.ok, b.ok].filter(Boolean).length).toBeGreaterThanOrEqual(1);
+      expect(await preciosDe(e.otraTarifa)).toEqual(await preciosDe(e.tarifa.id));
+    }
+  });
+
+  it("la carga más grande (500 precios) entra entera en diez sucursales: el tope de 5000 no la alcanza", async () => {
+    const e = await escena();
+    const sucursales = [e.sucursal];
+    for (let k = 0; k < 8; k++) {
+      const s = await sucursalNueva();
+      await tipo(s, e.comun.id);
+      sucursales.push(s);
+    }
+    valor(await tarifas.vincularTarifa(m.ctx(), pedido(e.tarifa, sucursales)));
+    let actual = await actualDe(e.tarifa.id);
+    const periodos = [e.periodoId];
+    for (let mes = 3; mes <= 7; mes++) {
+      periodos.push(
+        valor(
+          await tarifas.agregarPeriodo(m.ctx(), {
+            ...actual,
+            id: id(),
+            desde: `2027-0${mes}-01`,
+            hasta: `2027-0${mes}-20`,
+          }),
+        ).periodo.id,
+      );
+      actual = await actualDe(e.tarifa.id);
+    }
+    const valores = periodos
+      .flatMap((p) => Array.from({ length: 90 }, (_, k) => unValor(p, e.origen.id, "12345", k + 3)))
+      .slice(0, 500);
+    expect(
+      valor(await tarifas.cargarValores(m.ctx(), { ...actual, valores })).cargados,
+    ).toHaveLength(500);
+    expect(
+      await contar(
+        "select count(*) as n from valor_de_tarifa v join tarifa t on t.id = v.tarifa_id where v.importe = 12345 and t.compartida_id = (select compartida_id from tarifa where id = $1)",
+        [e.tarifa.id],
+      ),
+    ).toBe(5000);
   });
 
   it("la base no confirma una propagación a medias, ni con el rol de la aplicación ni con el dueño", async () => {
@@ -773,16 +982,16 @@ describe.skipIf(base === null)("tarifas compartidas", () => {
       `select conname as nombre from pg_constraint where conrelid = 'tarifa_compartida'::regclass and contype in ('p', 'u', 'f')
         union select 'tarifa_compartida_fkey' union select 'tarifa_compartida_sucursal_uk'
         union select (regexp_matches(pg_get_functiondef(p.oid), 'CONSTRAINT = ''([a-z_]+)''', 'g'))[1]
-          from pg_proc p where p.proname in ('tarifa_compartida_validar_alta', 'tarifa_vinculada_sin_edicion', 'tarifa_vinculada_sin_partes_nuevas', 'tarifa_compartida_pareja')`,
+          from pg_proc p where p.proname in ('tarifa_compartida_validar_alta', 'tarifa_vinculada_sin_edicion', 'tarifa_vinculada_sin_partes_nuevas', 'tarifa_compartida_pareja', 'tarifa_compartida_precio_parejo')`,
     );
     for (const { nombre } of rows) {
       expect(Object.keys(ERRORES_DE_TARIFAS_POR_RESTRICCION)).toContain(nombre);
     }
     const leer = (ruta: string) => readFile(join(CARPETA_DE_MIGRACIONES, ruta), "utf8");
     const reversion = await leer("reversiones/0237_revertir_tarifa_compartida.sql");
-    const propagacion = await leer(
-      "reversiones/0239_revertir_propagacion_de_tarifa_compartida.sql",
-    );
+    const propagacion =
+      (await leer("reversiones/0240_revertir_precios_en_tarifas_compartidas.sql")) +
+      (await leer("reversiones/0239_revertir_propagacion_de_tarifa_compartida.sql"));
     await expect(dueno.query(reversion)).rejects.toMatchObject({ code: "55000" });
     await dueno.query("rollback");
     // Revertida 0239 (dentro de una transacción que se deshace), una vinculada vuelve a no editarse.
