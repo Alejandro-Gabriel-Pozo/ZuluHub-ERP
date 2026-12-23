@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CLASES_DE_MOVIMIENTO } from "./estados";
 import {
   NOMBRES_DE_MOVIMIENTO,
+  ORIGENES_DE_COBRO,
   ORIGENES_DE_EGRESO,
   ORIGENES_DE_INGRESO,
   nombreDelMovimiento,
@@ -33,6 +34,14 @@ describe("nombreDelMovimiento", () => {
     }
   });
 
+  it("el cobro de un ingreso de dinero se llama así; el origen de un cobro no le cambia el nombre a otra clase", () => {
+    expect(nombreDelMovimiento("COBRO", "INGRESO_DE_DINERO")).toBe("INGRESO_DE_DINERO");
+    expect(nombreDelMovimiento("COBRO", null)).toBe("COBRO");
+    for (const clase of CLASES_DE_MOVIMIENTO.filter((c) => c !== "COBRO")) {
+      expect(nombreDelMovimiento(clase, "INGRESO_DE_DINERO")).toBe(clase);
+    }
+  });
+
   it("las demás clases se nombran por sí mismas y el origen no les cambia el nombre", () => {
     for (const clase of CLASES_DE_MOVIMIENTO.filter(
       (c) => c !== "EGRESO_MANUAL" && c !== "INGRESO_MANUAL",
@@ -46,7 +55,12 @@ describe("nombreDelMovimiento", () => {
 
   it("toda combinación de clase y origen tiene un nombre de la lista cerrada", () => {
     for (const clase of CLASES_DE_MOVIMIENTO) {
-      for (const origen of [null, ...ORIGENES_DE_EGRESO, ...ORIGENES_DE_INGRESO]) {
+      for (const origen of [
+        null,
+        ...ORIGENES_DE_EGRESO,
+        ...ORIGENES_DE_INGRESO,
+        ...ORIGENES_DE_COBRO,
+      ]) {
         expect(NOMBRES_DE_MOVIMIENTO).toContain(nombreDelMovimiento(clase, origen));
       }
     }
@@ -54,7 +68,12 @@ describe("nombreDelMovimiento", () => {
 
   it("la lista de nombres no tiene repetidos y cubre cada clase y cada origen", () => {
     expect(new Set(NOMBRES_DE_MOVIMIENTO).size).toBe(NOMBRES_DE_MOVIMIENTO.length);
-    for (const nombre of [...CLASES_DE_MOVIMIENTO, ...ORIGENES_DE_EGRESO, ...ORIGENES_DE_INGRESO]) {
+    for (const nombre of [
+      ...CLASES_DE_MOVIMIENTO,
+      ...ORIGENES_DE_EGRESO,
+      ...ORIGENES_DE_INGRESO,
+      ...ORIGENES_DE_COBRO,
+    ]) {
       expect(NOMBRES_DE_MOVIMIENTO).toContain(nombre);
     }
   });

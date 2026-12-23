@@ -11,6 +11,8 @@ export type ProductoParaCompras = Readonly<{
   activo: boolean;
   unidadBaseId: string;
   dimension: string;
+  /** La alícuota de IVA de la ficha; `null` si no tiene. Precarga el renglón de la factura, que la decide. */
+  alicuota: string | null;
 }>;
 
 /**
@@ -25,6 +27,7 @@ export const COLUMNAS_QUE_LEE_COMPRAS = [
   "unidad_base_id",
   "dimension",
   "activo",
+  "alicuota_iva",
 ] as const;
 
 export interface ProductosParaCompras {
@@ -43,6 +46,7 @@ export function crearProductosParaCompras(db: Kysely<ComprasDb>): ProductosParaC
     activo: boolean;
     unidad_base_id: string;
     dimension: string;
+    alicuota_iva: string | null;
   }): ProductoParaCompras => ({
     id: f.id,
     nombre: f.nombre,
@@ -50,6 +54,7 @@ export function crearProductosParaCompras(db: Kysely<ComprasDb>): ProductosParaC
     activo: f.activo,
     unidadBaseId: f.unidad_base_id,
     dimension: f.dimension,
+    alicuota: f.alicuota_iva,
   });
   async function leer(empresa: EmpresaId, id: string, bloquear: boolean) {
     if (!esUuid(id)) return null;

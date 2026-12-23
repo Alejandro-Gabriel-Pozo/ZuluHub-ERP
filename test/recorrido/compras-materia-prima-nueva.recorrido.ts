@@ -184,4 +184,36 @@ describe.skipIf(base === null)("recorrido: materia prima nueva, compra y stock (
     expect(await articulos("Gaseosa con control")).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("al cargar la factura de una compra sin facturar, el IVA arranca con el de la ficha y los dos avisos aparecen sin frenar la carga", async () => {
+    await dueno().query(
+      "update producto set alicuota_iva = '10.5' where empresa_id = $1 and nombre = 'Harina de prueba'",
+      [mundo.empresa],
+    );
+    await ir("/compras/nueva");
+    await pagina.getByRole("combobox", { name: "Proveedor" }).pressSequentially("Carnes");
+    await pagina.getByRole("option", { name: /Carnes del Sur/ }).click();
+    await pagina.getByRole("combobox", { name: "Agregar producto" }).pressSequentially("Harina");
+    await pagina.getByRole("option", { name: /Harina de prueba/ }).click();
+    await pagina.getByLabel("Cantidad").pressSequentially("10");
+    await pagina.getByLabel("Precio", { exact: true }).pressSequentially("100");
+    await pagina.getByRole("button", { name: "Comprar y recibir" }).click();
+    await pagina.waitForURL(/\/compras\/[0-9a-f-]{36}$/);
+    // «Cargar factura» sobre una compra solo existe en el nivel «Con factura»: la compra se hizo sin factura y después se activa.
+    await dueno().query(
+      "insert into configuracion_de_compras (empresa_id, nivel) values ($1, 'CON_COMPROBANTE') on conflict (empresa_id) do update set nivel = 'CON_COMPROBANTE'",
+      [mundo.empresa],
+    );
+    await pagina.reload();
+    await pagina.getByRole("link", { name: "Cargar factura" }).click();
+    await pagina.waitForURL(/\/cargar-factura$/);
+    await pagina.getByLabel("Tipo").selectOption("FACTURA_A");
+    expect(await pagina.getByLabel("IVA: Harina de prueba").inputValue()).toBe("10.5");
+    await pagina.getByLabel("Cantidad facturada").fill("12");
+    await pagina.getByLabel("Precio neto").fill("130");
+    await pagina.getByText("La factura trae más cantidad que la recibida").waitFor();
+    await pagina.getByText("La factura trae otro precio que el del stock").waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });
