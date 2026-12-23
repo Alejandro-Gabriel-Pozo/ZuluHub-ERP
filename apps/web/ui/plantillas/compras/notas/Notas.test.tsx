@@ -606,6 +606,11 @@ describe("Notas de crédito (lista de la empresa)", () => {
       .toHaveAttribute("href", `/compras/facturas/${FACTURA}/notas`);
     await expect.element(page.getByText("Anulada")).toBeVisible();
     await expect.element(page.getByText("Se cargó mal")).toBeVisible();
+    // La marca y el motivo van en su renglón: no se montan sobre la fecha y el importe.
+    const [, segunda, motivo] = [
+      ...(page.getByText("Se cargó mal").element().closest("a") as HTMLElement).children,
+    ].map((h) => h.getBoundingClientRect());
+    expect(motivo?.top).toBeGreaterThanOrEqual(segunda?.bottom ?? Infinity);
     await expect.element(page.getByRole("link", { name: "Página siguiente" })).toBeVisible();
     await expect.element(page.getByRole("button")).not.toBeInTheDocument();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);

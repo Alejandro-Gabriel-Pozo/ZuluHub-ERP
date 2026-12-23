@@ -202,6 +202,7 @@ describe("pantallasVisiblesDeReservas (las pestañas)", () => {
     armados: false,
     camas: false,
     tarifas: false,
+    cortesias: false,
   };
   const pantallas = async (): Promise<Record<string, boolean>> => {
     const modulo = (await import(/* @vite-ignore */ RUTA)) as {
@@ -217,6 +218,7 @@ describe("pantallasVisiblesDeReservas (las pestañas)", () => {
       "armados.ver",
       "camas.ver",
       "tarifas.ver",
+      "estadias.dar_cortesia",
     ]);
     expect(await pantallas()).toEqual({
       ...NINGUNA_PANTALLA,
@@ -225,6 +227,7 @@ describe("pantallasVisiblesDeReservas (las pestañas)", () => {
       armados: true,
       camas: true,
       tarifas: true,
+      cortesias: true,
     });
     conPermisos(["habitaciones.ver"]);
     expect(await pantallas()).toEqual({ ...NINGUNA_PANTALLA, habitaciones: true });

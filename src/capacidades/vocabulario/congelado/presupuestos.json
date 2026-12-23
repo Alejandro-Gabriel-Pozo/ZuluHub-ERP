@@ -258,6 +258,48 @@
       "decision": "DEC-VEN-126"
     }
   },
+  "presupuestos.plantilla.razon_social": {
+    "porDefecto": "Razón social",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.cuit": {
+    "porDefecto": "CUIT",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.telefono": {
+    "porDefecto": "Teléfono",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.mail": {
+    "porDefecto": "Mail",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.web": {
+    "porDefecto": "Web",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.plantilla.direccion": {
+    "porDefecto": "Dirección",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
   "presupuestos.plantilla.datos_bancarios": {
     "porDefecto": "DATOS BANCARIOS",
     "usos": ["DE_FICHA"],
@@ -312,6 +354,56 @@
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-VEN-126"
+    }
+  },
+  "presupuestos.accion.emitir_y_enviar": {
+    "porDefecto": "Firmar y marcar como enviado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-127"
+    }
+  },
+  "presupuestos.accion.descargar": {
+    "porDefecto": "Descargar definitivo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-127"
+    }
+  },
+  "presupuestos.accion.ver_borrador": {
+    "porDefecto": "Ver borrador",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-127"
+    }
+  },
+  "presupuestos.pdf.titulo": {
+    "porDefecto": "PRESUPUESTO",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-127"
+    }
+  },
+  "presupuestos.pdf.borrador": {
+    "porDefecto": "BORRADOR – sin firma",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-127"
+    }
+  },
+  "presupuestos.pdf.emitido": {
+    "porDefecto": "emitido el {fecha}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-127"
+    },
+    "marcadores": ["fecha"]
+  },
+  "presupuestos.pdf.datos_bancarios": {
+    "porDefecto": "DATOS BANCARIOS",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-127"
     }
   }
 }

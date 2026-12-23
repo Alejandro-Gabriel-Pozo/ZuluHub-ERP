@@ -34,7 +34,7 @@ export type PropsDeLasSeccionesDeSaldo = Readonly<{
 }>;
 
 /**
- * La parte de arriba de la cuenta del proveedor (Compras CP-5b; maqueta `cuenta-corriente-proveedores.html`): las tres cifras («Debemos», «Saldo a favor», «Saldo»), «Ajustar saldo» (solo si la persona puede ajustar) y «Facturas a
+ * La parte de arriba de la cuenta del proveedor (Compras CP-5b; maqueta `cuenta-corriente-proveedores.html`): las tres cifras («Saldo», grande y primero; «Debemos» y «Saldo a favor»), «Ajustar saldo» (solo si la persona puede ajustar) y «Facturas a
  * pagar» con la marca «vencida» (que se MARCA y no bloquea nada). Mostrar no es autorizar: el servidor decide permiso y alcance en cada acción; con alcance menor que todas las sucursales la página ni dibuja esta parte.
  */
 export function SeccionDeSaldoDelProveedor({
@@ -54,6 +54,10 @@ export function SeccionDeSaldoDelProveedor({
     <>
       <section className={estilos["tarjeta"]}>
         <div className={estilos["renglon"]}>
+          <p className={`${estilos["total"] ?? ""} ${estilos["saldoGrande"] ?? ""}`}>
+            <span>{textos.saldo}</span>
+            <span>{formatearImporte(cuenta.saldo)}</span>
+          </p>
           <p className={estilos["total"]}>
             <span>{textos.debemos}</span>
             <span>{formatearImporte(cuenta.debemos)}</span>
@@ -61,10 +65,6 @@ export function SeccionDeSaldoDelProveedor({
           <p className={estilos["total"]}>
             <span>{textos.saldoAFavor}</span>
             <span>{formatearImporte(cuenta.aFavor)}</span>
-          </p>
-          <p className={estilos["total"]}>
-            <span>{textos.saldo}</span>
-            <span>{formatearImporte(cuenta.saldo)}</span>
           </p>
         </div>
         {ajustar === null ? null : (
@@ -86,7 +86,12 @@ export function SeccionDeSaldoDelProveedor({
               <span className={estilos["importe"]}>{f.pendiente}</span>
               <span className={estilos["detalle"]}>
                 {f.vence === null ? "" : `${textos.vence} ${f.vence}`}
-                {f.vencida ? ` · ${textos.vencida}` : ""}
+                {f.vencida ? (
+                  <>
+                    {" · "}
+                    <span className={estilos["vencida"]}>{textos.vencida}</span>
+                  </>
+                ) : null}
                 {` · ${textos.importe} ${f.total} · ${textos.pendiente} ${f.pendiente}`}
               </span>
             </div>

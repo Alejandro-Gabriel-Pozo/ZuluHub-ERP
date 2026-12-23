@@ -572,9 +572,9 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(await h102.getByRole("button").count()).toBe(0);
 
     // «103»: «Cancelar» pide el motivo; sin motivo no se ofrece confirmar.
-    await h103.getByRole("button", { name: "Cancelar" }).click();
+    await h103.getByRole("button", { name: "Cancelar habitación" }).click();
     const cancelar = pagina.getByRole("dialog", { name: "Cancelar · Habitación 103" });
-    const confirmar = cancelar.getByRole("button", { name: "Cancelar", exact: true });
+    const confirmar = cancelar.getByRole("button", { name: "Cancelar habitación", exact: true });
     expect(await confirmar.isDisabled()).toBe(true);
     await cancelar.getByLabel("Motivo", { exact: true }).fill("El huésped avisó que no viaja");
     expect(await confirmar.isDisabled()).toBe(false);
@@ -763,6 +763,24 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     );
     await pagina.getByText("Esta acción no está permitida").waitFor();
     expect(await sinCliente(dosHabitaciones)).toBe(2);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("«Cortesías»: desde el menú se llega al reporte del mes; el período viaja en la dirección y sin noches sin cargo dice «Sin resultados»", async () => {
+    await pagina.goto(`${mundo.url}/reservas/calendario`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Cortesías", exact: true }).click();
+    await pagina.waitForURL("**/reservas/cortesias");
+    await pagina.goto(`${mundo.url}/reservas/cortesias`);
+    await pagina.waitForLoadState("networkidle");
+    const principal = pagina.getByRole("main");
+    await principal.getByText("Sin resultados", { exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await principal.getByLabel("Desde", { exact: true }).fill("2026-01-01");
+    await principal.getByRole("button", { name: "Aplicar filtros" }).click();
+    await pagina.waitForURL(/\/reservas\/cortesias\?desde=2026-01-01&hasta=\d{4}-\d{2}-\d{2}$/);
+    await principal.getByText("Sin resultados", { exact: true }).waitFor();
     expect(vigilante.tomar()).toEqual([]);
   });
 });

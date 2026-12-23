@@ -73,6 +73,16 @@ const CORRECCION_POSTERIOR: FuenteDeTexto = {
   donde:
     "arquitectura/decisiones/registro/DEC-CAJ-115.json y DEC-CAJ-117.json; Pedernal-docs 10-ux-ui, maqueta cierre-del-dia-diferencia-de-jornada-cerrada.html (estado «Informe de la jornada original»)",
 };
+const CONFIRMAR_CANCELACION: FuenteDeTexto = {
+  decidio: "el dueño, 23/12/2026: «Cancelar cierre» pide confirmación («3 SI»); DEC-CAJ-140",
+  donde:
+    "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (por asentar en 11-especificaciones/decisiones-del-dueno-2026-12.md) y arquitectura/decisiones/registro/DEC-CAJ-140.json del repositorio de código",
+};
+const REVISADOS: FuenteDeTexto = {
+  decidio: "el dueño, 23/12/2026: «Revisados solo para ese título»; DEC-CAJ-141",
+  donde:
+    "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (por asentar en 11-especificaciones/decisiones-del-dueno-2026-12.md) y arquitectura/decisiones/registro/DEC-CAJ-141.json del repositorio de código",
+};
 const USO = "apps/web/ui/plantillas/cierre/";
 
 export const FICHA_DE_CIERRE_DEL_DIA = {
@@ -87,6 +97,7 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     "apps/web/ui/plantillas/cierre/ListaDeCobros.tsx",
     "apps/web/ui/plantillas/cierre/CorreccionesPosteriores.tsx",
     "apps/web/ui/plantillas/cierre/LineaDeConciliacion.cliente.tsx",
+    "apps/web/ui/plantillas/cierre/ModalDeCancelarCierre.cliente.tsx",
     "apps/web/ui/plantillas/cierre/ModalDeReconocer.cliente.tsx",
     "apps/web/ui/plantillas/cierre/ModalDeCorregirMedio.cliente.tsx",
     "apps/web/ui/plantillas/cierre/BotonDeAccionDelCierre.cliente.tsx",
@@ -262,7 +273,18 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     "caja.estado.abierta": { usos: ["etiqueta de la jornada abierta"], fuente: REUSADO },
     "caja.estado.cerrada": { usos: ["etiqueta y franja de la jornada cerrada"], fuente: REUSADO },
     "caja.sesion.jornada": { usos: ["cabecera «Jornada {fecha}»"], fuente: REUSADO },
-    "caja.sesion.cancelar_cierre": { usos: ["botón «Cancelar cierre»"], fuente: REUSADO },
+    "caja.sesion.cancelar_cierre": {
+      usos: ["botón «Cancelar cierre»", "título y botón de su confirmación"],
+      fuente: REUSADO,
+    },
+    "cierre.severidad.revisados": {
+      usos: ["título de lo reconocido con el día cerrado"],
+      fuente: REVISADOS,
+    },
+    "cierre.cancelar_cierre.pregunta": {
+      usos: ["confirmación de «Cancelar cierre»"],
+      fuente: CONFIRMAR_CANCELACION,
+    },
     "caja.arqueo.diferencia": {
       usos: ["línea de conciliación y de «Cobrado contra el ticket»"],
       fuente: REUSADO,
@@ -279,7 +301,10 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     "ventas.ticket.cobros": { usos: ["título del paso 1 y del bloque plegado"], fuente: REUSADO },
     "ventas.ticket.motivo": { usos: ["campo de la hoja «Corregir medio»"], fuente: REUSADO },
     "ventas.ticket.volver": {
-      usos: ["etiqueta accesible de la flecha «‹» de los pasos 2 y 3"],
+      usos: [
+        "etiqueta accesible de la flecha «‹» de los pasos 2 y 3",
+        "«Volver» de la confirmación de cancelar",
+      ],
       fuente: REUSADO,
     },
     "ventas.cobro.cuenta_de_cobro": {

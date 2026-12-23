@@ -13,7 +13,9 @@ import {
   encabezado,
   insertar,
   renglon,
+  revertirLaEmision,
   revertirLosPresupuestos,
+  sembrarEmision,
   seccion,
   siguienteNumero,
 } from "./presupuestos-apoyo";
@@ -318,6 +320,7 @@ describe.skipIf(base === null)("migración de presupuestos (SQL directo)", () =>
   it("aceptar dice si estaba vencido según el día de Argentina, y la marca no se reescribe (0220)", async () => {
     await enUnaTx(async (s) => {
       const id = await darDeAlta(s, mundo, cliente, { validez_hasta: "2026-12-22" });
+      await sembrarEmision(s, mundo, id);
       acepta(await enviar(s, id));
       const aceptar = (cuando: string, vencido: boolean) =>
         s.intentar(
@@ -361,6 +364,7 @@ describe.skipIf(base === null)("migración de presupuestos (SQL directo)", () =>
       expect(fallo(await enviar(s, id, { persona: otro.persona }))).toBe(
         "presupuesto_marca_de_persona",
       );
+      await sembrarEmision(s, mundo, id);
       acepta(await enviar(s, id));
       expect(
         fallo(
@@ -441,6 +445,8 @@ describe.skipIf(base === null)("migración de presupuestos (SQL directo)", () =>
     const c = new pg.Client({ connectionString: limpia.base.dueno });
     await c.connect();
     try {
+      // Se revierte primero la emisión (0224), que cuelga del presupuesto.
+      await c.query(await revertirLaEmision());
       await c.query(await revertirLosPresupuestos());
       const { rows } = await c.query(
         "select to_regclass('public.presupuesto') as t, to_regprocedure('public.presupuesto_validar_alta()') as f",

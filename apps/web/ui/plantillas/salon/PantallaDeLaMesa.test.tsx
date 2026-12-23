@@ -728,7 +728,13 @@ describe("PantallaDeLaMesa", () => {
       ),
     );
     await expect.element(page.getByText("Unida a la mesa 3")).toBeVisible();
-    expect(page.getByRole("button").elements()).toHaveLength(0);
+    // El único botón es «Volver» (navega; no es una acción sobre la mesa).
+    expect(
+      page
+        .getByRole("button")
+        .elements()
+        .map((b) => b.getAttribute("aria-label")),
+    ).toEqual(["Volver"]);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
@@ -1045,5 +1051,15 @@ describe("PantallaDeLaMesa", () => {
       await render(pantalla(fichaSinPlatos, accionesFalsas()));
       await expect.element(page.getByRole("button", { name: "Cobrar" }).last()).toBeDisabled();
     });
+  });
+});
+
+describe("«Volver» al salón (DEC-PAN-132)", () => {
+  it("la flecha está en la ficha y lleva al mapa del salón, sin mandar nada al servidor", async () => {
+    const acciones = accionesFalsas();
+    await render(pantalla(fichaLibre, acciones));
+    await page.getByRole("button", { name: "Volver", exact: true }).click();
+    expect(router.push).toHaveBeenCalledWith("/salon");
+    for (const accion of Object.values(acciones)) expect(accion).not.toHaveBeenCalled();
   });
 });

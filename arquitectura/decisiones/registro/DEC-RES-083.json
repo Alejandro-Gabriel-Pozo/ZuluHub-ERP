@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-083",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "En la ficha de la reserva, el botón que cancela la habitación dice «Cancelar habitación».",
+  "que_cambia": "Los dos botones rojos (el que abre la ventana y el que confirma) dejan de decir solo «Cancelar».",
+  "donde": "Dueño 23/12/2026 (vía Padre), a «¿Cambiamos «Cancelar» en la ficha de la reserva por «Cancelar habitación»?»: «SI , ES MÁS CLARO»"
+}

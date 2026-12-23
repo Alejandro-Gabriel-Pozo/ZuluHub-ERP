@@ -4,5 +4,6 @@ import type { DeclaracionDeCaso } from "../../../capacidades/permisos/declaracio
 export const DECLARACIONES_DE_CONSULTAS = {
   listarPresupuestos: { accion: "presupuestos.ver" },
   verPresupuesto: { accion: "presupuestos.ver" },
+  obtenerPdfDePresupuesto: { accion: "presupuestos.ver" },
   verPlantillaDePresupuesto: { accion: "presupuestos.configurar_documento" },
 } as const satisfies Record<string, DeclaracionDeCaso>;
