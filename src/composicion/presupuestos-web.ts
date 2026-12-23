@@ -38,12 +38,12 @@ export function traducirErrorDePresupuestos(error: unknown): unknown {
   return error;
 }
 
-const generica = (): Respuesta<never> => ({
+export const generica = (): Respuesta<never> => ({
   ok: false,
   error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA"),
 });
 
-async function correr<S, D>(
+export async function correr<S, D>(
   d: DependenciasDePresupuestosWeb,
   hacer: () => Promise<Resultado<S, unknown>>,
   presentar: (salida: S) => D,
