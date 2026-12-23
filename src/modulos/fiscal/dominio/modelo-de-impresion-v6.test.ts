@@ -143,6 +143,8 @@ describe("modelo de impresión v6: el precio neto en la Factura A", () => {
   it("la nota de crédito sobre una A con precio final hereda la forma de su factura", async () => {
     const nota = armarNotaAsociada(
       {
+        concepto: "PRODUCTOS",
+        servicio: null,
         empresaId: EMPRESA,
         emisorId: contextoDeEmision().emisorId,
         ambiente: "PRODUCCION",
