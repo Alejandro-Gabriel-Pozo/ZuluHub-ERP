@@ -23,7 +23,7 @@ export type SalidaDeVincularCobros = ResultadoDeVincular & Readonly<{ yaEstaba: 
 /**
  * Vincular cobros de caja a un comprobante cargado REGISTRADO (CVC-4a; DEC-CVC-002 y 008; guard `ventas_cargadas.vincular_cobros`, sucursal del comprobante en el alcance). Vincular NO crea ni mueve ningún cobro: solo dice
  * que ese cobro corresponde a esa factura. Un cobro está en a lo sumo UN comprobante vigente (`COBRO_YA_VINCULADO`); tiene que ser de la MISMA sucursal que el comprobante (`COBRO_DE_OTRA_SUCURSAL`), no estar anulado
- * (`COBRO_ANULADO`), no haberse usado en otro lado (`COBRO_DE_CUENTA_CORRIENTE`, `COBRO_DEVUELTO`), no se cubre más que su importe ni que lo no devuelto de su origen (`COBRO_EXCEDIDO`; 0216); lo valida la base. El comprobante se toma `FOR UPDATE`: vincular, desvincular, completar y anular a la vez se turnan; los cobros se toman en orden
+ * (`COBRO_ANULADO`), no haberse usado en otro lado (`COBRO_DE_CUENTA_CORRIENTE`, `COBRO_DEVUELTO`), no se cubre más que su importe ni que lo no devuelto de su origen (`COBRO_EXCEDIDO`; 0216) y lo vinculado no supera el total del comprobante (`COBRO_EXCEDE_EL_TOTAL`; 0222); lo valida la base. El comprobante se toma `FOR UPDATE`: vincular, desvincular, completar y anular a la vez se turnan; los cobros se toman en orden
  * fijo, así dos pedidos que se pisan no se traban. Repetición (`YA_ESTABA`): vincular lo que ya estaba vinculado a este comprobante con el mismo importe devuelve lo vigente sin escribir ni auditar. Todo en una transacción.
  */
 export function armarVincularCobros(dependencias: DependenciasDeVentaSinEmision) {

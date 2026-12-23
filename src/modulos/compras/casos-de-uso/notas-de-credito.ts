@@ -1,12 +1,14 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { DE_CREDITO, type VarianteDeNota } from "./variantes-de-nota";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { crearDirectorioDePartes } from "../../clientes/publico";
 import { razonSocialDeLaParte } from "../dominio/factura";
 import { decidirPorHuella } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
-import { huellaDeLaNota, leerNota, type ClaseDeNota } from "../dominio/nota-de-credito";
+import { huellaDeLaNota, leerNota } from "../dominio/nota-de-credito";
 import { elPagoCubreSinLaNota } from "../dominio/pago";
 import { validarElPeriodoDelComprobante } from "../dominio/periodo";
+import { cubrirDevoluciones, MAXIMO_DE_DEVOLUCIONES_POR_NOTA } from "./cubrir-devoluciones";
 import { prepararLaNota } from "./preparar-nota";
 import { auditoriaDeLosControles, columnasDeLosControles } from "./tope-de-la-diferencia";
 import { motivoDeAnulacionDesdeTexto } from "../dominio/registrar-compra";
@@ -32,6 +34,8 @@ export type EntradaDeRegistrarNotaDeCredito = Readonly<{
   /** La factura del mismo proveedor que la nota corrige. */
   facturaId: string;
   nota: unknown;
+  /** Las devoluciones de mercadería que la nota cubre (dejan de estar «Nota de crédito pendiente»). */
+  devoluciones?: readonly string[] | undefined;
 }>;
 
 export type SalidaDeRegistrarNotaDeCredito = Readonly<{
@@ -40,38 +44,14 @@ export type SalidaDeRegistrarNotaDeCredito = Readonly<{
   yaExistia: boolean;
 }>;
 
-/** Lo que cambia entre cargar una nota de crédito y una de débito: la clase, el permiso, la auditoría y el error de cada falla del vínculo con la factura. */
-export type VarianteDeNota = Readonly<{
-  clase: ClaseDeNota;
-  permiso: "notas_de_credito_de_proveedor.registrar" | "notas_de_debito_de_proveedor.registrar";
-  accion: "NOTA_DE_CREDITO_REGISTRADA" | "NOTA_DE_DEBITO_REGISTRADA";
-  sinFactura: "NOTA_DE_CREDITO_SIN_FACTURA" | "NOTA_DE_DEBITO_SIN_FACTURA";
-  otroProveedor: "NOTA_DE_CREDITO_DE_OTRO_PROVEEDOR" | "NOTA_DE_DEBITO_DE_OTRO_PROVEEDOR";
-  facturaAnulada: "NOTA_DE_CREDITO_DE_FACTURA_ANULADA" | "NOTA_DE_DEBITO_DE_FACTURA_ANULADA";
-}>;
-const DE_CREDITO: VarianteDeNota = {
-  clase: "NOTA_DE_CREDITO",
-  permiso: "notas_de_credito_de_proveedor.registrar",
-  accion: "NOTA_DE_CREDITO_REGISTRADA",
-  sinFactura: "NOTA_DE_CREDITO_SIN_FACTURA",
-  otroProveedor: "NOTA_DE_CREDITO_DE_OTRO_PROVEEDOR",
-  facturaAnulada: "NOTA_DE_CREDITO_DE_FACTURA_ANULADA",
-};
-export const DE_DEBITO: VarianteDeNota = {
-  clase: "NOTA_DE_DEBITO",
-  permiso: "notas_de_debito_de_proveedor.registrar",
-  accion: "NOTA_DE_DEBITO_REGISTRADA",
-  sinFactura: "NOTA_DE_DEBITO_SIN_FACTURA",
-  otroProveedor: "NOTA_DE_DEBITO_DE_OTRO_PROVEEDOR",
-  facturaAnulada: "NOTA_DE_DEBITO_DE_FACTURA_ANULADA",
-};
-
 /** Lo que pide cargar una nota (de crédito o de débito): la clave del gesto, el proveedor, la factura (obligatoria en la de crédito; en la de débito puede ser `null`) y la nota como dice el papel. */
 export type EntradaDeRegistrarNota = Readonly<{
   clave: string;
   proveedorId: string;
   facturaId: string | null;
   nota: unknown;
+  /** Solo la de crédito: las devoluciones que cubre. */
+  devoluciones?: readonly string[] | undefined;
 }>;
 export type EntradaDeRegistrarNotaDeDebito = EntradaDeRegistrarNota;
 
@@ -105,7 +85,23 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
     const leida = leerNota(entrada.nota, variante.clase);
     if (!leida.ok) return leida;
     const nota = leida.valor;
-    const huella = huellaDeLaNota(variante.clase, entrada.proveedorId, entrada.facturaId, nota);
+    // Ordenadas: dos pedidos con las mismas devoluciones dan la misma huella y las bloquean en el mismo orden.
+    const devoluciones = [...(entrada.devoluciones ?? [])].sort();
+    if (
+      devoluciones.length > MAXIMO_DE_DEVOLUCIONES_POR_NOTA ||
+      new Set(devoluciones).size !== devoluciones.length ||
+      !devoluciones.every(esUuid) ||
+      (devoluciones.length > 0 && variante.clase !== "NOTA_DE_CREDITO")
+    ) {
+      return err("IDENTIFICADOR_INVALIDO");
+    }
+    const huella = huellaDeLaNota(
+      variante.clase,
+      entrada.proveedorId,
+      entrada.facturaId,
+      nota,
+      devoluciones,
+    );
 
     return traducir(
       await dependencias.transacciones.ejecutar(
@@ -219,6 +215,13 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
               "la nota chocó con una restricción única que no es la clave ni el duplicado",
             );
           }
+          const cubiertas = await cubrirDevoluciones(tx, contexto, {
+            devoluciones,
+            notaId: comprobanteId,
+            proveedorId: proveedor.valor.id,
+            persona,
+          });
+          if (!cubiertas.ok) return cubiertas;
           await tx.detalleDeComprobantes.insertarImportes(
             empresaId,
             comprobanteId,
@@ -240,6 +243,7 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
               creditoFiscalComputable: c.creditoFiscalComputable,
               ...auditoriaDeLosControles({ credito, tope }),
               importes: c.importesPorAlicuota.length,
+              ...(devoluciones.length === 0 ? {} : { devoluciones }),
             },
           });
           // Al final: la nota en el libro. La de crédito, contra el cargo de su factura (ver `asentarLaNotaDeCredito`); la de débito, como cargo suelto (ver `asentarLaNotaDeDebito`).

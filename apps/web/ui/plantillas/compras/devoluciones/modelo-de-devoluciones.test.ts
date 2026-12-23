@@ -105,6 +105,7 @@ describe("armarLaListaDeDevoluciones", () => {
         motivo: "Temperatura",
         fechaNegocio: "2026-11-24",
         estado: "CONFIRMADA",
+        notaPendiente: false,
         renglones: 1,
       },
       {
@@ -114,6 +115,7 @@ describe("armarLaListaDeDevoluciones", () => {
         motivo: "Vencida",
         fechaNegocio: "2026-11-23",
         estado: "ANULADA",
+        notaPendiente: false,
         renglones: 2,
       },
     ],
@@ -158,6 +160,7 @@ describe("armarLaFichaDeDevolucion", () => {
     motivo: "Temperatura",
     fechaNegocio: "2026-11-24",
     estado: "CONFIRMADA",
+    notaPendiente: false,
     motivoDeAnulacion: null,
     remito: null,
     lineas: [{ numero: 1, producto: "Leche entera 1 L", cantidad: "24.0000", unidadId: "UNIDAD" }],
@@ -186,6 +189,7 @@ describe("armarLaFichaDeDevolucion", () => {
     const anulada: FichaDeDevolucionParaLaPantalla = {
       ...ficha,
       estado: "ANULADA",
+      notaPendiente: false,
       motivoDeAnulacion: "Error de carga",
     };
     const f = armarLaFichaDeDevolucion(anulada, textos, { devolver: true, anular: true });

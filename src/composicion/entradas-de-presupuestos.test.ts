@@ -148,7 +148,13 @@ describe("la entrada de las pantallas de Presupuestos", () => {
   });
 
   it("la respuesta del cliente es aceptado o rechazado, nada más", () => {
-    const pedido = { presupuestoId: ID, versionEsperada: "2", respuesta: "ANULADO", motivo: "" };
+    const pedido = {
+      presupuestoId: ID,
+      versionEsperada: "2",
+      respuesta: "ANULADO",
+      motivo: "",
+      confirmaVencido: false,
+    };
     expect(leerElPedidoDeResponder(pedido).ok).toBe(false);
     expect(leerElPedidoDeResponder({ ...pedido, respuesta: "ACEPTADO" })).toMatchObject({
       ok: true,
