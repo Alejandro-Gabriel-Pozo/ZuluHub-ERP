@@ -182,6 +182,8 @@ export function guardarElTipo(
       tipoId,
       versionEsperada,
       ...campos(datos, ["nombre", "encuadre"]),
+      // Solo si la ventana mostró el selector: sin él, la asignación no se toca.
+      ...(datos.has("tipoDeEmpresaId") ? campos(datos, ["tipoDeEmpresaId"]) : {}),
     }),
   );
 }

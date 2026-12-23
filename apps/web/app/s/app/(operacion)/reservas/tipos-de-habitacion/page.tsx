@@ -16,6 +16,9 @@ import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import {
   cambiarCapacidadAccion,
   crearTipoAccion,
+  crearTipoDeEmpresaAccion,
+  darDeBajaTipoDeEmpresaAccion,
+  editarTipoDeEmpresaAccion,
   desactivarTipoAccion,
   editarTipoAccion,
   reactivarTipoAccion,
@@ -37,6 +40,9 @@ export default async function PaginaDeTiposDeHabitacion() {
         nuevaClave={nuevaClaveDeReservas}
         acciones={{
           crear: (clave) => crearTipoAccion.bind(null, clave),
+          crearDeEmpresa: (clave) => crearTipoDeEmpresaAccion.bind(null, clave),
+          editarDeEmpresa: (id, version) => editarTipoDeEmpresaAccion.bind(null, id, version),
+          bajaDeEmpresa: (id, version) => darDeBajaTipoDeEmpresaAccion.bind(null, id, version),
           editar: (tipoId, version) => editarTipoAccion.bind(null, tipoId, version),
           capacidad: (clave, tipoId) => cambiarCapacidadAccion.bind(null, clave, tipoId),
           estado: (tipoId, version, reactivar) =>

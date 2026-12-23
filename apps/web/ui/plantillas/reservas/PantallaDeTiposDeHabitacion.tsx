@@ -4,10 +4,19 @@ import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.clien
 import type { ListaDeTiposArmada, PestanasArmadas } from "./modelo-de-reservas";
 import { PestanasDeReservas } from "./PestanasDeReservas";
 import estilos from "./Reservas.module.css";
-import { BotonDeEstadoDelTipo, VentanaDeCapacidad, VentanaDeTipo } from "./VentanasDeTipos.cliente";
+import {
+  BotonDeEstadoDelTipo,
+  VentanaDeBajaDeTipoDeEmpresa,
+  VentanaDeCapacidad,
+  VentanaDeTipo,
+  VentanaDeTipoDeEmpresa,
+} from "./VentanasDeTipos.cliente";
 
 type AccionesDeTipos = Readonly<{
   crear: (clave: string) => AccionDeFormulario;
+  crearDeEmpresa: (clave: string) => AccionDeFormulario;
+  editarDeEmpresa: (tipoDeEmpresaId: string, version: number) => AccionDeFormulario;
+  bajaDeEmpresa: (tipoDeEmpresaId: string, version: number) => AccionDeFormulario;
   editar: (tipoId: string, version: number) => AccionDeFormulario;
   capacidad: (clave: string, tipoId: string) => AccionDeFormulario;
   estado: (tipoId: string, version: number, reactivar: boolean) => AccionDeFormulario;
@@ -46,10 +55,58 @@ export function PantallaDeTiposDeHabitacion({
     );
   const { textos } = lista;
   const claveDeAlta = nuevaClave();
+  const claveDeAltaDeEmpresa = nuevaClave();
+  const { deEmpresa } = lista;
   return (
     <div className={estilos["raiz"]}>
       <PestanasDeReservas pestanas={pestanas} />
       {error ?? null}
+      <h2>{deEmpresa.titulo}</h2>
+      {deEmpresa.agregar === null ? null : (
+        <div>
+          <VentanaDeTipoDeEmpresa
+            key={claveDeAltaDeEmpresa}
+            abrir={deEmpresa.agregar.texto}
+            titulo={deEmpresa.agregar.texto}
+            accion={acciones.crearDeEmpresa(claveDeAltaDeEmpresa)}
+            textos={textos}
+            nombre=""
+            primaria
+          />
+        </div>
+      )}
+      <ul className={estilos["lista"]}>
+        {deEmpresa.filas.map((fila) => (
+          <li key={fila.id} className={estilos["fila"]}>
+            <div className={estilos["cabecera"]}>
+              <span>{fila.nombre}</span>
+            </div>
+            {fila.editar === null && fila.baja === null ? null : (
+              <div className={estilos["acciones"]}>
+                {fila.editar === null ? null : (
+                  <VentanaDeTipoDeEmpresa
+                    key={`editar-${String(fila.version)}`}
+                    abrir={fila.editar.texto}
+                    titulo={deEmpresa.tituloDeEditar}
+                    accion={acciones.editarDeEmpresa(fila.id, fila.version)}
+                    textos={textos}
+                    nombre={fila.nombre}
+                  />
+                )}
+                {fila.baja === null ? null : (
+                  <VentanaDeBajaDeTipoDeEmpresa
+                    key={`baja-${String(fila.version)}`}
+                    abrir={fila.baja.texto}
+                    accion={acciones.bajaDeEmpresa(fila.id, fila.version)}
+                    textos={textos}
+                    nombre={fila.nombre}
+                  />
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
       {lista.agregar === null ? null : (
         <div>
           <VentanaDeTipo
@@ -75,6 +132,7 @@ export function PantallaDeTiposDeHabitacion({
                 {fila.marca === null ? null : <Insignia tono="neutro">{fila.marca}</Insignia>}
               </div>
               <p className={estilos["detalle"]}>{fila.detalle}</p>
+              <p className={estilos["detalle"]}>{fila.deEmpresa}</p>
               {fila.proxima === null ? null : <p className={estilos["detalle"]}>{fila.proxima}</p>}
               {fila.editar === null && fila.capacidad === null && fila.estado === null ? null : (
                 <div className={estilos["acciones"]}>
@@ -88,6 +146,7 @@ export function PantallaDeTiposDeHabitacion({
                       nombre={fila.editar.nombre}
                       encuadre={fila.editar.encuadre}
                       capacidad={null}
+                      tipoDeEmpresa={fila.editar.tipoDeEmpresa}
                     />
                   )}
                   {fila.capacidad === null ? null : (

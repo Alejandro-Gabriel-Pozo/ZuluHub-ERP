@@ -26,6 +26,11 @@ import {
   reactivarLaHabitacionDeReservas,
 } from "../../../servidor/reservas";
 import {
+  darDeAltaElTipoDeEmpresa,
+  guardarElTipoDeEmpresa,
+  quitarElTipoDeEmpresa,
+} from "../../../servidor/tipos-de-empresa-de-reservas";
+import {
   cambiarElProductoDeLaHabitacionDeLaReserva,
   cancelarLaEstadia,
   editarLaHabitacionDeLaReserva,
@@ -40,6 +45,34 @@ import {
 // Las acciones de servidor de «Tipos de habitación», «Habitaciones», «Bloqueos», «Armados», «Camas», «Cargar reserva» y «Reserva» (Reservas), expuestas a Next. Finas a propósito (ADR-015, punto 2): la directiva `"use server"` tiene que ser lo primero
 // de este archivo, así que lo que hacen vive en `servidor/reservas.ts` y `servidor/armados-de-reservas.ts`. Reciben el estado anterior que pasa `useActionState`. La clave de creación, el tipo o la habitación y la versión que se vio se
 // ligan con `.bind` al armar la página: Next los cifra, no viajan en un campo. La empresa, la persona y la sucursal no viajan: las decide el servidor.
+
+export async function crearTipoDeEmpresaAccion(
+  claveDeCreacion: string,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return darDeAltaElTipoDeEmpresa(claveDeCreacion, datos);
+}
+
+export async function editarTipoDeEmpresaAccion(
+  tipoDeEmpresaId: string,
+  versionEsperada: number,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return guardarElTipoDeEmpresa(tipoDeEmpresaId, versionEsperada, datos);
+}
+
+export async function darDeBajaTipoDeEmpresaAccion(
+  tipoDeEmpresaId: string,
+  versionEsperada: number,
+  previo: ResultadoDeAccion,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return quitarElTipoDeEmpresa(tipoDeEmpresaId, versionEsperada);
+}
 
 export async function crearTipoAccion(
   claveDeCreacion: string,
