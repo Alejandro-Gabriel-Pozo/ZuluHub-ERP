@@ -763,11 +763,8 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
     ).toBe(0);
     const bueno = { ...malo, gasto: { ...malo.gasto, totalSegunFactura: "12100.00" } };
     delete (bueno.gasto as Record<string, unknown>)["motivoDeLaDiferencia"];
-    const hechos = await Promise.all([registrar(m, bueno), registrar(m, bueno)]);
-    expect(hechos.map((r) => valorDe(r).comprobanteId)).toEqual([
-      valorDe(hechos[0]!).comprobanteId,
-      valorDe(hechos[0]!).comprobanteId,
-    ]);
+    const [uno, otro] = await Promise.all([registrar(m, bueno), registrar(m, bueno)]);
+    expect(valorDe(otro).comprobanteId).toBe(valorDe(uno).comprobanteId);
     expect(await gastos(m)).toBe(1);
   });
 
