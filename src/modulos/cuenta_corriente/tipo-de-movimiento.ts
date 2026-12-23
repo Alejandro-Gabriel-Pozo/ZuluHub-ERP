@@ -9,6 +9,7 @@ import {
   ORIGEN_DE_LA_COBRANZA_A_CUENTA,
 } from "./dominio/cobranza-a-cuenta";
 import { CLASE_DEL_CARGO_DE_FACTURA } from "./dominio/cargo-de-factura";
+import { CLASE_DE_LA_COMPENSACION } from "./dominio/compensacion";
 import { CLASE_DE_LA_NOTA_DE_CREDITO_DE_VENTA } from "./dominio/nota-de-credito-de-venta";
 
 /**
@@ -23,6 +24,7 @@ export const TIPOS_DE_MOVIMIENTO = [
   "SALDO_A_FAVOR",
   "FACTURA_A_CUENTA",
   "NOTA_DE_CREDITO",
+  "COMPENSACION",
   "COMPROBANTE_ANULADO",
   "OTRO",
 ] as const;
@@ -43,7 +45,9 @@ export function tipoDeMovimiento(
   if (clase === CLASE_DE_LA_NOTA_DE_CREDITO_DE_VENTA) {
     return anulado ? "COMPROBANTE_ANULADO" : "NOTA_DE_CREDITO";
   }
-  // La compensación queda sin nombre («—») hasta que el dueño apruebe la palabra.
+  if (clase === CLASE_DE_LA_COMPENSACION) {
+    return anulado ? "COMPROBANTE_ANULADO" : "COMPENSACION";
+  }
   return "OTRO";
 }
 

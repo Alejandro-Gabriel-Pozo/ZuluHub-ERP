@@ -166,6 +166,12 @@ export const TEXTOS_DE_CUENTA_CORRIENTE = {
     usos: [DEL_MODELO],
     fuente: FUENTE,
   },
+  // La palabra del movimiento de compensación en la cuenta del cliente (DEC-CAJ-143; dueño, 23/12/2026).
+  "cuenta_corriente.movimiento.compensacion": {
+    porDefecto: "Compensación",
+    usos: [DE_LOS_TEXTOS],
+    fuente: { decision: "DEC-CAJ-143" },
+  },
   // Banner de la cuenta suspendida: «Cuenta suspendida:» y el detalle de la maqueta SIN «({persona}, {fecha})» (DEC-CCL-005).
   "cuenta_corriente.ficha.suspendida": {
     porDefecto: "Cuenta suspendida:",

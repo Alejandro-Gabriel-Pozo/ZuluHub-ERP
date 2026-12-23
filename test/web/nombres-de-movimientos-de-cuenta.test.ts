@@ -35,20 +35,22 @@ const ficha: FichaDeCuentaParaLaPantalla = {
   movimientos: [
     movimiento("FACTURA_A_CUENTA"),
     movimiento("NOTA_DE_CREDITO"),
+    movimiento("COMPENSACION"),
     movimiento("COMPROBANTE_ANULADO"),
     movimiento("OTRO"),
   ],
 };
 
 describe("nombres de los movimientos de la cuenta del cliente", () => {
-  it("factura, nota de crédito y anulación con los textos aprobados; lo demás sigue en «—»", () => {
+  it("factura, nota de crédito, compensación y anulación con los textos aprobados; lo demás sigue en «—»", () => {
     const armada = armarLaFichaDeLaCuenta(ficha, textosDeCuentaCorriente());
     expect(armada.movimientos.map((m) => m.movimiento)).toEqual([
       "Factura",
       "Nota de crédito",
+      "Compensación",
       "Anulación",
       SIN_DATO,
     ]);
-    expect(armada.movimientos.map((m) => m.anular)).toEqual([null, null, null, null]);
+    expect(armada.movimientos.map((m) => m.anular)).toEqual([null, null, null, null, null]);
   });
 });

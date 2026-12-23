@@ -12,9 +12,10 @@ const ESPERADO: Readonly<Record<string, readonly [TipoDeMovimiento, TipoDeMovimi
   CREDITO_A_FAVOR: ["SALDO_A_FAVOR", "COBRANZA_ANULADA"],
   CARGO_DE_FACTURA_A_CUENTA: ["FACTURA_A_CUENTA", "COMPROBANTE_ANULADO"],
   NOTA_DE_CREDITO_DE_VENTA: ["NOTA_DE_CREDITO", "COMPROBANTE_ANULADO"],
+  COMPENSACION: ["COMPENSACION", "COMPROBANTE_ANULADO"],
 };
 /** Sin nombre aprobado todavía. */
-const SIN_NOMBRE = ["AJUSTE_DE_SALDO", "SENA", "COMPENSACION"];
+const SIN_NOMBRE = ["AJUSTE_DE_SALDO", "SENA"];
 
 describe("tipo de movimiento de la cuenta del cliente", () => {
   const aCobrar = CLASES_DE_ASIENTO.filter((c) => c.sentido === "A_COBRAR").map((c) => c.clase);
