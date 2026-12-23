@@ -934,6 +934,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/facturas/[id]"
     },
+    "compras.devolucionesPendientesDeNota": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]/notas/nueva"
+    },
     "compras.destinatarioDePedidos": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/pedidos-de-pago/destinatario"
