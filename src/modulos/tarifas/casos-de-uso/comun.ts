@@ -72,6 +72,59 @@ export async function tarifaBloqueada(
   return ok(tarifa);
 }
 
+export type GrupoDeTarifas = Readonly<{ tarifa: Tarifa; miembros: readonly Tarifa[] }>;
+
+/**
+ * La tarifa y las que van vinculadas con ella (una sola si no está vinculada), tomadas `FOR UPDATE` en orden de id (así dos operaciones a la vez sobre el mismo grupo no se traban entre
+ * sí) y TODAS con su sucursal en el alcance de quien actúa: con una sola fuera, no se hace nada.
+ */
+export async function grupoBloqueado(
+  tx: TxDeTarifas,
+  contexto: ContextoOperativo,
+  tarifaId: string,
+): Promise<R<GrupoDeTarifas>> {
+  const { empresaId } = contexto;
+  const vista = await tx.tarifas.tarifaPorId(empresaId, tarifaId);
+  if (vista === null) return err("TARIFA_NO_ENCONTRADA");
+  const ids =
+    vista.compartidaId === null
+      ? [vista.id]
+      : await tx.tarifas.miembrosDe(empresaId, vista.compartidaId);
+  const tomadas: Tarifa[] = [];
+  for (const id of [...ids].sort()) {
+    const tomada = await tx.tarifas.bloquearTarifa(empresaId, id);
+    if (tomada === null) return err("TARIFA_NO_ENCONTRADA");
+    tomadas.push(tomada);
+  }
+  const tarifa = tomadas.find((t) => t.id === tarifaId);
+  // Entre mirar y tomar cambió de grupo: la persona vio otra cosa.
+  if (tarifa === undefined || tarifa.compartidaId !== vista.compartidaId) {
+    return err("VERSION_DESACTUALIZADA");
+  }
+  for (const miembro of tomadas) {
+    const alcance = await exigirLaSucursal(tx, contexto, miembro.sucursalId);
+    if (!alcance.ok) return alcance;
+  }
+  return ok({ tarifa, miembros: tomadas });
+}
+
+/** Como `cerrarCarga`, sobre todo el grupo: la versión esperada es la de la tarifa que se edita, y suben todas (quien mira otra vinculada ve que cambió). Devuelve la editada. */
+export async function cerrarCargaDelGrupo(
+  tx: TxDeTarifas,
+  contexto: ContextoOperativo,
+  grupo: GrupoDeTarifas,
+  versionEsperada: number,
+): Promise<R<Tarifa>> {
+  const cerrada = await cerrarCarga(tx, contexto, grupo.tarifa, versionEsperada);
+  if (!cerrada.ok) return cerrada;
+  for (const otra of grupo.miembros) {
+    if (otra.id === grupo.tarifa.id) continue;
+    const tocada = await tx.tarifas.tocarTarifa(contexto.empresaId, otra.id, otra.version);
+    if (tocada === null) throw new Error("una vinculada no se pudo marcar estando tomada");
+  }
+  return cerrada;
+}
+
 /**
  * Cierra una carga sobre la tarifa: sube su versión si es la esperada. Así dos ediciones de la misma tarifa a la vez no se pisan: la segunda, aunque haya esperado el bloqueo, encuentra
  * otra versión y recibe `VERSION_DESACTUALIZADA` sin dejar nada escrito (la transacción se revierte entera).
