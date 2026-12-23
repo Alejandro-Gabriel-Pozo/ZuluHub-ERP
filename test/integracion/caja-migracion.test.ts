@@ -2409,6 +2409,8 @@ describe.skipIf(base === null)(
             await Promise.all(
               [
                 "0233_revertir_devolucion_cubierta_no_se_anula.sql",
+                // 0230 usa el candado de 0091 y lee `movimiento_de_dinero`: se baja antes que ellos.
+                "0230_revertir_correccion_de_medio_solo_cobro_vigente.sql",
                 "0221_revertir_devolucion_cubierta_por_nota.sql",
                 "0084_revertir_compras_devoluciones.sql",
               ].map((archivo) =>
