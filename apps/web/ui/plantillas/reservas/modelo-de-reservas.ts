@@ -10,6 +10,7 @@ import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-par
 import {
   RUTA_DE_ARMADOS,
   RUTA_DE_CAMAS,
+  RUTA_DE_CORTESIAS,
   RUTA_DE_HABITACIONES,
   RUTA_DE_TARIFAS,
   RUTA_DE_TIPOS_DE_HABITACION,
@@ -241,13 +242,14 @@ export type PestanasArmadas = Readonly<{
  * decide el guard de la página); la actual siempre. Con una sola pestaña no se dibuja nada (`null`: no hay adónde cambiar). Los textos son los ya aprobados de los títulos y del grupo del menú.
  */
 export function armarLasPestanas(
-  actual: "tipos" | "habitaciones" | "armados" | "camas" | "tarifas",
+  actual: "tipos" | "habitaciones" | "armados" | "camas" | "tarifas" | "cortesias",
   puedeVer: Readonly<{
     tipos: boolean;
     habitaciones: boolean;
     armados: boolean;
     camas: boolean;
     tarifas: boolean;
+    cortesias: boolean;
   }>,
   d: DiccionarioResuelto = {},
 ): PestanasArmadas | null {
@@ -281,6 +283,12 @@ export function armarLasPestanas(
       texto: texto(d, "reservas.tarifas.titulo"),
       actual: actual === "tarifas",
       visible: actual === "tarifas" || puedeVer.tarifas === true,
+    },
+    {
+      href: RUTA_DE_CORTESIAS,
+      texto: texto(d, "cierre.control.cortesias"),
+      actual: actual === "cortesias",
+      visible: actual === "cortesias" || puedeVer.cortesias === true,
     },
   ]
     .filter((i) => i.visible)

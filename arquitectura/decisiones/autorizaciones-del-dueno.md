@@ -670,3 +670,9 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
 - Fecha: 23/12/2026
 - Cita: «Los textos estan bien, son lo más claro y generico...»
 - Origen: chat del orquestador, tras ver la maqueta completa de «Tarifas» (DEC-RES-077).
+
+## A-63. Cortesías con motivo, registro y reporte
+
+- Fecha: 22/12/2026
+- Cita: «A. Con motivo obligatorio y registro de quién y cuándo.» y «058 sí, con dos cambios»
+- Origen: transmitidas por el orquestador; asentadas en DEC-RES-058 y DEC-RES-065 (el reporte lo ven gerente y administrador, delegable).
