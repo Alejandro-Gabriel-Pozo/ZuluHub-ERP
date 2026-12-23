@@ -42,38 +42,6 @@
       "vence": "2027-02-26"
     },
     {
-      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/cuentas-de-cobro",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/caja/medios-de-pago",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/familias",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/familias/[id]/agregar",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/produccion",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/recetas",
-      "vence": "2027-02-26"
-    },
-    {
       "ruta": "web:/s/app/configuracion-fiscal/certificado-de-arca",
       "vence": "2027-02-26"
     },

@@ -300,6 +300,7 @@ const LLAMADAS_DE_CONSULTAS: Record<
   opcionesDeApertura: (c) => c.opcionesDeApertura(contexto, { cajaId: UUID }),
   resumenDeSesion: (c) => c.resumenDeSesion(contexto, { sesionId: UUID }),
   movimientosDeSesion: (c) => c.movimientosDeSesion(contexto, { sesionId: UUID }),
+  ingresosDeLaSesion: (c) => c.ingresosDeLaSesion(contexto, { sesionId: UUID }),
   prepararCierre: (c) => c.prepararCierre(contexto, { sesionId: UUID }),
   listarSesiones: (c) =>
     c.listarSesiones(contexto, { sucursalId: UUID, desde: "2026-11-01", hasta: "2026-11-09" }),
@@ -377,6 +378,7 @@ describe("P7: el guard va primero en cada caso de uso y consulta de caja", () =>
       "fichaDeSesion",
       "historialDeCajaFuerte",
       "informeDeCajaDelDia",
+      "ingresosDeLaSesion",
       "listarCajas",
       "listarCajasFuertes",
       "listarCuentasDeCobro",

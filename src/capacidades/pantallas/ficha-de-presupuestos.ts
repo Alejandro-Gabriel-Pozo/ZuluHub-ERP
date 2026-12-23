@@ -10,6 +10,12 @@ const ACEPTADA: FuenteDeTexto = {
   donde:
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (filas 173 y 174) y arquitectura/decisiones/registro/DEC-VEN-119.json del repositorio de código",
 };
+const DE_LA_PLANTILLA: FuenteDeTexto = {
+  decidio:
+    "por delegación del dueño (filas 173 y 174 de decisiones-del-dueno-2026-11.md), 23/12/2026: pantalla de la plantilla del documento (DEC-VEN-126)",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (filas 173 y 174) y arquitectura/decisiones/registro/DEC-VEN-126.json del repositorio de código",
+};
 const DE_VENCIDO: FuenteDeTexto = {
   decidio:
     "por delegación del dueño (filas 173 y 174 de decisiones-del-dueno-2026-11.md), 22/12/2026: confirmación al aceptar un presupuesto vencido (DEC-VEN-125)",
@@ -18,6 +24,7 @@ const DE_VENCIDO: FuenteDeTexto = {
 };
 const DE_LA_LISTA = "lista de presupuestos";
 const DEL_PRESUPUESTO = "formulario y detalle del presupuesto";
+const DE_LA_PAGINA_DE_PLANTILLA = "plantilla del documento de presupuestos";
 const PAGINAS = "apps/web/app/s/app/(operacion)/presupuestos";
 const PIEZAS = "apps/web/ui/plantillas/presupuestos";
 const COMUNES = [
@@ -37,6 +44,12 @@ export const FICHA_DE_PRESUPUESTOS = {
   acceso: "presupuestos.ver",
   botones: [
     {
+      id: "plantilla",
+      texto: "presupuestos.plantilla.titulo",
+      hace: { navega: "/presupuestos/plantilla" },
+      sinPermiso: "AUSENTE",
+    },
+    {
       id: "nuevo",
       texto: "presupuestos.lista.nuevo",
       hace: { navega: "/presupuestos/nuevo" },
@@ -47,6 +60,7 @@ export const FICHA_DE_PRESUPUESTOS = {
   textos: {
     "presupuestos.menu.titulo": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
     "presupuestos.lista.nuevo": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
+    "presupuestos.plantilla.titulo": { usos: [DE_LA_LISTA], fuente: DE_LA_PLANTILLA },
     "presupuestos.lista.sin_resultados": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
     "presupuestos.lista.siguientes": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
     "presupuestos.campo.numero": { usos: [DE_LA_LISTA], fuente: ACEPTADA },
@@ -158,6 +172,67 @@ export const FICHA_DE_PRESUPUESTO = {
     "fiscal.pantalla.emitir_iva": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
     "fiscal.pantalla.emitir_agregar_renglon": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
     "fiscal.pantalla.emitir_quitar_renglon": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+  },
+  estadoDeLaFicha: "EN_CONSTRUCCION",
+} as const satisfies FichaDePantalla;
+
+export const FICHA_DE_LA_PLANTILLA_DE_PRESUPUESTO = {
+  archivos: [`${PAGINAS}/plantilla/page.tsx`, `${PIEZAS}/FormularioDeLaPlantilla.cliente.tsx`],
+  rutas: ["/presupuestos/plantilla"],
+  titulo: "presupuestos.plantilla.titulo",
+  acceso: "presupuestos.configurar_documento",
+  botones: [
+    {
+      id: "guardar",
+      texto: "presupuestos.accion.guardar",
+      hace: { envia: "presupuestos.configurar_documento" },
+      sinPermiso: "AUSENTE",
+    },
+  ],
+  estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
+  textos: {
+    "presupuestos.accion.guardar": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: ACEPTADA },
+    "presupuestos.plantilla.titulo": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
+    "presupuestos.plantilla.imagen_cabecera": {
+      usos: [DE_LA_PAGINA_DE_PLANTILLA],
+      fuente: DE_LA_PLANTILLA,
+    },
+    "presupuestos.plantilla.razon_social": {
+      usos: [DE_LA_PAGINA_DE_PLANTILLA],
+      fuente: DE_LA_PLANTILLA,
+    },
+    "presupuestos.plantilla.cuit": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
+    "presupuestos.plantilla.datos_bancarios": {
+      usos: [DE_LA_PAGINA_DE_PLANTILLA],
+      fuente: DE_LA_PLANTILLA,
+    },
+    "presupuestos.plantilla.banco": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
+    "presupuestos.plantilla.tipo_de_cuenta": {
+      usos: [DE_LA_PAGINA_DE_PLANTILLA],
+      fuente: DE_LA_PLANTILLA,
+    },
+    "presupuestos.plantilla.cbu": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
+    "presupuestos.plantilla.alias": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
+    "presupuestos.plantilla.pie": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
+    "presupuestos.plantilla.telefono": {
+      usos: [DE_LA_PAGINA_DE_PLANTILLA],
+      fuente: DE_LA_PLANTILLA,
+    },
+    "presupuestos.plantilla.mail": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
+    "presupuestos.plantilla.web": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
+    "presupuestos.plantilla.direccion": {
+      usos: [DE_LA_PAGINA_DE_PLANTILLA],
+      fuente: DE_LA_PLANTILLA,
+    },
+    "presupuestos.plantilla.responsable": {
+      usos: [DE_LA_PAGINA_DE_PLANTILLA],
+      fuente: DE_LA_PLANTILLA,
+    },
+    "presupuestos.plantilla.cargo": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
+    "presupuestos.plantilla.imagen_rubrica": {
+      usos: [DE_LA_PAGINA_DE_PLANTILLA],
+      fuente: DE_LA_PLANTILLA,
+    },
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",
 } as const satisfies FichaDePantalla;

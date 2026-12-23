@@ -25,6 +25,10 @@
     "presupuestos.anular": {
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"
+    },
+    "presupuestos.configurar_documento": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     }
   }
 }

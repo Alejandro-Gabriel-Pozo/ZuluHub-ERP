@@ -1,6 +1,7 @@
 import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
 
 const DE_LOS_PRESUPUESTOS = "test/integracion/presupuestos-casos.test.ts";
+const DE_LA_PLANTILLA = "test/integracion/presupuestos-plantilla.test.ts";
 
 /** Los casos de uso de Presupuestos (P2), la acción que cada uno exige al guard (cruce X1 de ADR-003), cómo se repite sin duplicar (ADR-015 §4) y la prueba que lo fija. `tambien`: cargar contenido es escribir precios a mano (DEC-VEN-124). */
 export const DECLARACIONES = {
@@ -54,6 +55,26 @@ export const DECLARACIONES = {
       prueba: {
         archivo: DE_LOS_PRESUPUESTOS,
         it: "registrar dos veces la misma respuesta devuelve yaEstaba sin escribir ni auditar",
+      },
+    },
+  },
+  cargarImagenDePlantilla: {
+    accion: "presupuestos.configurar_documento",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: DE_LA_PLANTILLA,
+        it: "cargar dos veces la misma imagen, también a la vez, deja una fila, un objeto citado y una auditoría",
+      },
+    },
+  },
+  guardarPlantillaDePresupuesto: {
+    accion: "presupuestos.configurar_documento",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DE_LA_PLANTILLA,
+        it: "guardar dos veces lo mismo, también a la vez, deja una sola versión y una sola auditoría",
       },
     },
   },
