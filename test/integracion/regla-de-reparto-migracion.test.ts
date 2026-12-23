@@ -15,7 +15,6 @@ import { CARPETA_DE_MIGRACIONES, huellaDeCatalogo } from "./marcas-apoyo";
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 180_000, hookTimeout: 300_000 });
 
-const ARCHIVO = "0234_regla_de_reparto.sql";
 const TABLAS = ["ajuste_de_imputacion", "comprobante_de_proveedor"];
 
 describe.skipIf(base === null)("0234: la regla de reparto de un gasto", () => {
