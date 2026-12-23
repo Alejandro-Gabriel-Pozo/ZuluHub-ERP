@@ -55,6 +55,25 @@ const BAJA_DE_TEMPORADA = z.object({
   temporadaId: identificador,
 });
 
+const CARGA_DE_PRECIOS = z.object({
+  claveDeCreacion: identificador,
+  tarifaId: identificador,
+  versionEsperada: entero,
+  temporadaId: identificador,
+  /** Solo las casillas que cambiaron. Cuántas entran en una carga y qué valores valen lo decide el módulo. */
+  cambios: z.array(
+    z.object({
+      categoriaId: identificador,
+      productoId: identificador,
+      clave: texto,
+      adultos: z.number().int().nullable(),
+      armadoId: identificador.nullable(),
+      /** `null` = retirar el precio. */
+      importe: texto.nullable(),
+    }),
+  ),
+});
+
 export const leerElPedidoDeCrearTarifa = (crudo: unknown) => leer(CREAR, crudo);
 export const leerElPedidoDeEditarTarifa = (crudo: unknown) => leer(EDITAR, crudo);
 export const leerElPedidoDeUnaTarifa = (crudo: unknown) => leer(UNA, crudo);
@@ -62,3 +81,4 @@ export const leerElPedidoDeAgregarConcepto = (crudo: unknown) => leer(AGREGAR_CO
 export const leerElPedidoDeQuitarConcepto = (crudo: unknown) => leer(QUITAR_CONCEPTO, crudo);
 export const leerElPedidoDeAgregarTemporada = (crudo: unknown) => leer(AGREGAR_TEMPORADA, crudo);
 export const leerElPedidoDeBajaDeTemporada = (crudo: unknown) => leer(BAJA_DE_TEMPORADA, crudo);
+export const leerElPedidoDeCargaDePrecios = (crudo: unknown) => leer(CARGA_DE_PRECIOS, crudo);

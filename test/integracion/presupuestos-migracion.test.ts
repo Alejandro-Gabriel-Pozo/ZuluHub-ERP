@@ -13,7 +13,6 @@ import {
   encabezado,
   insertar,
   renglon,
-  revertirLaEmision,
   revertirLosPresupuestos,
   sembrarEmision,
   seccion,
@@ -445,8 +444,6 @@ describe.skipIf(base === null)("migración de presupuestos (SQL directo)", () =>
     const c = new pg.Client({ connectionString: limpia.base.dueno });
     await c.connect();
     try {
-      // Se revierte primero la emisión (0224), que cuelga del presupuesto.
-      await c.query(await revertirLaEmision());
       await c.query(await revertirLosPresupuestos());
       const { rows } = await c.query(
         "select to_regclass('public.presupuesto') as t, to_regprocedure('public.presupuesto_validar_alta()') as f",
