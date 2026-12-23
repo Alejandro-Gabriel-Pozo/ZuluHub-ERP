@@ -23,7 +23,8 @@ const VENTANAS_DE_TARIFAS = "apps/web/ui/plantillas/reservas/VentanasDeTarifas.c
 const DOMINIO_DE_TARIFAS = "src/modulos/tarifas/dominio/tarifas.ts";
 const DE_TARIFAS = (para: string): Proposito => ({
   para,
-  fuente: "maqueta de «Tarifas» aprobada por el dueño (DEC-RES-077)",
+  fuente:
+    "arquitectura/decisiones/autorizaciones-del-dueno.md (maqueta de «Tarifas» aprobada el 23/12/2026, DEC-RES-077); quién: Gerente y Administrador",
 });
 const PONER_TARIFAS = ["tarifas.crear", "tarifas.editar"] as const;
 const DOMINIO = "src/modulos/reservas/dominio/habitaciones.ts";

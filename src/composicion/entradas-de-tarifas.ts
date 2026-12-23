@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PASOS_DE_REDONDEO } from "../primitivas/dinero/variacion-de-tarifa";
 import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
 
 /**
@@ -6,8 +7,8 @@ import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
  * esquema (la empresa, la persona y la sucursal las fija el servidor). Acá se mira la FORMA; si el nombre, el redondeo o el cómo se cobra valen lo decide el módulo.
  * El `id` de la tarifa y el del concepto base son las claves de creación: las fija la página, no el navegador.
  */
-const PASO = z.string().regex(/^[0-9]{1,4}(\.[0-9]{1,2})?$/);
-const PALABRA = z.string().regex(/^[A-Z_]{1,40}$/);
+const PASO = z.enum(PASOS_DE_REDONDEO);
+const COBRO = z.enum(["POR_ARMADO", "POR_CANTIDAD_DE_ADULTOS", "POR_PERSONA_ADULTA"]);
 
 const CREAR = z.object({
   claveDeCreacion: identificador,
@@ -15,7 +16,7 @@ const CREAR = z.object({
   nombre: texto,
   redondeo: PASO,
   productoId: identificador,
-  cobro: PALABRA,
+  cobro: COBRO,
 });
 const EDITAR = z.object({
   tarifaId: identificador,

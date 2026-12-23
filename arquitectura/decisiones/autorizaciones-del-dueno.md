@@ -664,3 +664,9 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
 | Lo que el dueño no aprobó lleva su fuente, y todo texto y toda pantalla están declarados (192) | 192, 195, 197, 205, 208 | A-53, A-54, A-55, A-56, A-57                                                                         |
 | Infraestructura: Vercel (232)                                                                  | 232, 234                | A-58, A-59                                                                                           |
 | Infraestructura: Neon producción (236)                                                         | 236                     | A-60                                                                                                 |
+
+## A-62. Textos de la pantalla «Tarifas»
+
+- Fecha: 23/12/2026
+- Cita: «Los textos estan bien, son lo más claro y generico...»
+- Origen: chat del orquestador, tras ver la maqueta completa de «Tarifas» (DEC-RES-077).

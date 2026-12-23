@@ -52,6 +52,8 @@ describe.skipIf(base === null)("recorrido de tarifas", () => {
     await pagina.waitForURL("**/reservas/tarifas");
     await pagina.waitForLoadState("networkidle");
     await pagina.getByText("Todavía no hay tarifas.").waitFor();
+    await pagina.goto(`${mundo.url}/reservas/tarifas`);
+    await pagina.waitForLoadState("networkidle");
 
     await pagina.getByRole("button", { name: "Agregar tarifa" }).click();
     const alta = pagina.getByRole("dialog");
@@ -71,10 +73,15 @@ describe.skipIf(base === null)("recorrido de tarifas", () => {
   });
 
   it("la ficha: editar, pausar y reactivar; la pestaña vieja no pisa nada", async () => {
+    const { rows } = await mundo.mundo.dueno.query<{ id: string }>(
+      "select id from tarifa where empresa_id = $1",
+      [mundo.empresa],
+    );
+    const ficha = `${mundo.url}/reservas/tarifas/tarifa?id=${rows[0]?.id as string}`;
     await pagina.getByRole("main").getByRole("link", { name: "Rack", exact: true }).click();
-    await pagina.waitForURL("**/reservas/tarifas/tarifa?id=*");
+    await pagina.waitForURL(ficha);
+    await pagina.goto(`${mundo.url}/reservas/tarifas/tarifa?id=${rows[0]?.id as string}`);
     await pagina.waitForLoadState("networkidle");
-    const ficha = pagina.url();
     const vieja = pagina;
 
     ({ pagina, vigilante } = await otraPestana(contexto, vigilante, HOST_DEL_RECORRIDO));
