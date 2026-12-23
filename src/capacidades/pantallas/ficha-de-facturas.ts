@@ -85,6 +85,12 @@ const DE_ANULAR_LA_FACTURA: FuenteDeTexto = {
   donde: "Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174",
 };
 
+const DE_DISTINGUIR_LOS_ANULAR: FuenteDeTexto = {
+  decidio:
+    "el dueño, 23/12/2026 (respuesta «13 A», transmitida por el orquestador): en la ficha de la factura, cada botón de anular dice qué anula, con textos ya aprobados",
+  donde: "Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174",
+};
+
 const DE_LA_DIFERENCIA: FuenteDeTexto = {
   decidio:
     "el dueño, 07/12/2026 (DEC-COM-175): la etiqueta «Motivo de la diferencia», obligatoria solo si la diferencia supera $ 1 por alícuota; maqueta `compras-motivo-de-la-diferencia.html` aprobada el 07/12/2026",
@@ -179,13 +185,13 @@ export const FICHA_DE_FACTURAS = {
     },
     {
       id: "anular-factura",
-      texto: "ventas.ticket.anular",
+      texto: "roles.accion.comprobantes_de_proveedor.anular",
       hace: { envia: "comprobantes_de_proveedor.anular" },
       sinPermiso: "AUSENTE",
     },
     {
       id: "anular-pedido",
-      texto: "ventas.ticket.anular",
+      texto: "roles.accion.pedidos_de_pago.anular",
       hace: { envia: "pedidos_de_pago.anular" },
       sinPermiso: "AUSENTE",
     },
@@ -325,8 +331,14 @@ export const FICHA_DE_FACTURAS = {
       fuente: DE_LA_MAQUETA,
     },
     "roles.accion.comprobantes_de_proveedor.anular": {
-      usos: ["título de la hoja de anular la factura"],
-      fuente: DE_ANULAR_LA_FACTURA,
+      usos: ["botón de anular la factura y título de su hoja"],
+      fuente: DE_DISTINGUIR_LOS_ANULAR,
+    },
+    "roles.accion.pedidos_de_pago.anular": {
+      usos: [
+        "botón de anular un pedido de pago cuyo correo no salió, en el historial de la factura",
+      ],
+      fuente: DE_DISTINGUIR_LOS_ANULAR,
     },
     "compras.conciliacion.anular": {
       usos: ["botón de cada conciliación y título de su hoja, solo gerente y administrador"],
@@ -344,7 +356,7 @@ export const FICHA_DE_FACTURAS = {
     },
     "ventas.ticket.anular": {
       usos: [
-        "botón de la hoja de anular una conciliación y botón «Anular» de un pedido de pago cuyo correo no salió, en el historial",
+        "botón de confirmar en las hojas de anular una conciliación, la factura y un pedido de pago",
       ],
       fuente: DE_LA_MAQUETA,
     },
