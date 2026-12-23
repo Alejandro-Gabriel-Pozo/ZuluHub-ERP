@@ -43,4 +43,14 @@ describe("PestanasDeSeccion", () => {
     await expect.element(page.getByRole("link", { name: "Entradas 3" })).toBeVisible();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
+
+  it("las pestañas no son cajas: sin borde arriba ni a los costados, y solo la actual tiene la línea de abajo a la vista", async () => {
+    await render(<PestanasDeSeccion pestanas={pestanas} />);
+    const estilo = (nombre: string) =>
+      getComputedStyle(page.getByRole("link", { name: nombre }).element());
+    expect(estilo("Uno").borderTopStyle).toBe("none");
+    expect(estilo("Uno").borderLeftStyle).toBe("none");
+    expect(estilo("Uno").borderBottomColor).toBe("rgba(0, 0, 0, 0)");
+    expect(estilo("Dos").borderBottomColor).not.toBe("rgba(0, 0, 0, 0)");
+  });
 });
