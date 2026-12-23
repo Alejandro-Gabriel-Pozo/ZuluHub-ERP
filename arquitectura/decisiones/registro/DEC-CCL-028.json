@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-028",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "«Compensar cuentas» muestra el cliente, cada factura con «Factura» y fecha, el total de cada lado y el resultado antes de confirmar. El importe se sigue eligiendo por factura.",
+  "que_cambia": "Solo se ve más. No hay reparto automático ni asistente; el cálculo y los permisos no cambian.",
+  "donde": "Dueño, 23/12/2026: «primero el cambio mínimo con el resultado a la vista», según Padre (orquestador). apps/web/ui/plantillas/cuenta-corriente/PantallaDeCompensar.cliente.tsx"
+}

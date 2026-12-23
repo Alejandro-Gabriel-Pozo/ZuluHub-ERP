@@ -134,6 +134,8 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: compensar cuentas
     await pagina.waitForLoadState("networkidle");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
 
+    await pagina.getByText(/^Cliente: /).waitFor();
+    await pagina.getByRole("heading", { name: "Resultado" }).waitFor();
     const importes = pagina.getByRole("textbox", { name: /^Importe a compensar/ });
     await importes.nth(0).fill("600");
     await importes.nth(1).fill("500");
