@@ -6,5 +6,5 @@
   "estado": "CONFIRMADA",
   "decision": "El Libro IVA Compras muestra una columna por tipo de percepción o tributo antes de «Total». SUPUESTO: lo cargado sin clasificar va en la columna «Otro tributo».",
   "que_cambia": "Condición del dueño: «avisar cuántas percepciones quedaron en «Otro tributo».» Las columnas cierran con el total.",
-  "donde": "Dueño 23/12/2026, hoja (vía Padre): «B. Sí al bloque B, con tres aclaraciones» Dueño 22/12: «A, como control interno hasta que lo revise el contador» y lo del 04/12 (percepciones por tipo); supuesto del orquestador; libro-iva/armar-libro.ts; rótulos en textos-de-percepciones.ts"
+  "donde": "Dueño 23/12/2026, segunda tanda (vía Padre): «1 A, 2 E, 3 sí a las siete (5: G), 4 A, 5 sí.» (5: aviso de «Otro tributo» con el texto aprobado)."
 }

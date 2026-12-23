@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-137",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Aprobado el botón principal de siete pantallas (en la quinta, «Guardar») y los cambios de maqueta en Cuentas de cobro, «Poner en línea» y «Cómo se compra».",
+  "que_cambia": "En Familia, «Agregar producto» avisa si hay cambios sin guardar; el texto de ese aviso está pendiente. Pendiente de construir.",
+  "donde": "Dueño 23/12/2026, segunda tanda (vía Padre): «1 A, 2 E, 3 sí a las siete (5: G), 4 A, 5 sí.» y «También sí a los cambios de la maqueta en Cuentas de cobro, «Poner en línea» y «Cómo se compra».»"
+}

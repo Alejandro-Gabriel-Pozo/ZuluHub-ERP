@@ -5,6 +5,6 @@
   "tipo": "COMERCIAL",
   "estado": "CONFIRMADA",
   "decision": "A una diferencia que espera un documento se le vincula uno («Vincular documento») o, sin nada vinculado, se cambia lo pedido («Cambiar lo pedido»); la fila dice «Cubierto» y «Falta»",
-  "que_cambia": "Pantalla de una diferencia con sus documentos posibles. No hay desvincular: anular el documento lo deshace. Si se corrige: cambiar textos o sacar el cambio",
+  "que_cambia": "Pantalla de una diferencia con sus documentos posibles. No hay desvincular: anular el documento lo deshace. Si se corrige: cambiar textos o sacar el cambio «Tolerancias: quedan vacías hasta que las defina.»",
   "donde": "Dueño 23/12/2026, hoja (vía Padre): «B. Sí al bloque B, con tres aclaraciones» Orquestador 23/12/2026 (delegación, fila 173): rótulos aceptados; el cambio de lo pedido y los vínculos siguen pendientes del dueño. apps/web/ui/plantillas/compras/diferencias"
 }

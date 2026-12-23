@@ -3,8 +3,8 @@
   "fecha": "2026-12-23",
   "quien": "dueño",
   "tipo": "DINERO",
-  "estado": "CONFIRMADA",
+  "estado": "CORREGIDA",
   "decision": "Anular una factura de compra no revierte el costo que ya se tomó; al anular se avisa.",
-  "que_cambia": "Condición del dueño: «al anular, avisar que el costo no cambia, qué productos afecta y que se corrige con «Corregir lo recibido».»",
-  "donde": "Dueño 23/12/2026, hoja (vía Padre), punto 12: «A. 1 A, 2 A, 3 sí, 4 A, 5 B, 6 sí a los tres, 7 sí, 8 sí, 9 sí, 10 sí, 11 sí, 12 A, 13 A, 14 sí, 15 sí, 16 A, 17 sí, 18 A, 19 no.»"
+  "que_cambia": "Condición del dueño: «al anular, avisar que el costo no cambia y qué productos afecta». El aviso no menciona «Corregir lo recibido». Pendiente de construir.",
+  "donde": "Dueño 23/12/2026, segunda tanda (vía Padre): «1 A, 2 E, 3 sí a las siete (5: G), 4 A, 5 sí.» y «El aviso no menciona «Corregir lo recibido».»"
 }
