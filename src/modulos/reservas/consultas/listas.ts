@@ -11,6 +11,7 @@ import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contr
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import type { Habitacion, TipoDeLaHabitacion } from "../persistencia/repositorio-de-habitaciones";
 import type { CapacidadVigente, TipoDeHabitacion } from "../persistencia/repositorio-de-tipos";
+import type { TipoDeEmpresa } from "../persistencia/repositorio-de-tipos-de-empresa";
 import { crearConsultasDeArmados } from "./armados";
 import { crearConsultasDeBloqueos } from "./bloqueos";
 import { crearConsultasDeEstadias } from "./estadias";
@@ -116,6 +117,22 @@ function porClave<T>(filas: readonly T[], clave: (f: T) => string): Map<string, 
  */
 export function crearConsultasDeReservas(dependencias: DependenciasDeReservas) {
   return {
+    /** Los tipos de habitación activos de la EMPRESA (no son de una sucursal). */
+    listarTiposDeEmpresa: async (
+      contexto: ContextoOperativo,
+    ): Promise<R<readonly TipoDeEmpresa[]>> =>
+      dependencias.transacciones.ejecutar({ contexto, ...LECTURA }, async (tx) => {
+        const alcance = await entrar(
+          tx,
+          contexto,
+          dependencias,
+          D.listarTiposDeEmpresa.accion,
+          null,
+        );
+        if (!alcance.ok) return alcance;
+        return ok(await tx.tiposDeEmpresa.listar(contexto.empresaId));
+      }),
+
     listarTiposDeHabitacion: async (
       contexto: ContextoOperativo,
       entrada: EntradaDeLaListaDeTipos = {},

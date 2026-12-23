@@ -25,6 +25,7 @@ const TODO: AccionesDelCierre = {
   cerrar: true,
   corregirMedio: true,
   declarar: true,
+  registrarDiferencia: true,
 };
 const NADA: AccionesDelCierre = {
   empezar: false,
@@ -32,6 +33,7 @@ const NADA: AccionesDelCierre = {
   cerrar: false,
   corregirMedio: false,
   declarar: false,
+  registrarDiferencia: false,
 };
 
 const cierre = (cambios: Partial<CierreParaLaPantalla> = {}): CierreParaLaPantalla => ({
@@ -43,6 +45,7 @@ const cierre = (cambios: Partial<CierreParaLaPantalla> = {}): CierreParaLaPantal
   controles: [],
   conciliacion: null,
   cobros: null,
+  cajasDelDia: [],
   medios: [],
   correccionesPosteriores: [],
   salidas: null,

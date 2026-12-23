@@ -72,6 +72,7 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
       reactivarHabitacion: caso("reactivarHabitacion", { habitacion, yaEstaba: false }),
     }),
     consultasDeReservas: () => ({
+      listarTiposDeEmpresa: () => Promise.resolve({ ok: true, valor: [] }),
       listarTiposDeHabitacion: (_c: unknown, entrada: Record<string, unknown>) => {
         mundo.listas.push({ lista: "tipos", ...entrada });
         return Promise.resolve({

@@ -29,6 +29,7 @@ const GENERICO = "CIERRE_ACCION_NO_PERMITIDA";
 
 type Estado = "SIN_ACTIVIDAD" | "ABIERTA" | "EN_AUDITORIA" | "CERRADA";
 type Cambios = Partial<{
+  sesiones: unknown;
   hoy: unknown;
   jornadas: unknown;
   estado: unknown;
@@ -88,6 +89,10 @@ function armar(cambios: Cambios = {}) {
         cambios.movimientos ??
           ok({ movimientos: [], totalDeEgresos: pesos("0.00"), hayMas: false }),
       ),
+    ),
+    sesionesDeLaJornada: vi.fn(() => Promise.resolve(cambios.sesiones ?? ok({ sesiones: [] }))),
+    registrarDiferenciaDeJornadaCerrada: vi.fn(() =>
+      Promise.resolve(ok({ diferenciaId: "x", fechaDeEntrada: null, yaExistia: true })),
     ),
     listarNombresDeRubros: vi.fn(() => Promise.resolve(cambios.rubros ?? ok([]))),
     listarMediosDePago: vi.fn(() => Promise.resolve(cambios.medios ?? ok({ medios: [] }))),
@@ -360,6 +365,31 @@ describe("qué se lee en cada estado de la jornada", () => {
     });
     expect(c.conciliacion?.enVivo).toBe(false);
     expect(f.listarMediosDePago).not.toHaveBeenCalled();
+  });
+
+  it("CERRADA con cajas: una sesión por caja (la última) y los medios para «Registrar diferencia»; en cierre no se piden las cajas", async () => {
+    const sesion = (id: string, cajaId: string, cajaNombre: string) => ({
+      sesion: { id, cajaId, cajaNombre },
+    });
+    const { f, d } = armar({
+      estado: estadoDe("CERRADA"),
+      sesiones: ok({
+        sesiones: [
+          sesion("s1", "c1", "Caja 1"),
+          sesion("s2", "c2", "Caja 2"),
+          sesion("s3", "c1", "Caja 1"),
+        ],
+      }),
+    });
+    const c = await dato(cargar(d));
+    expect(c.cajasDelDia).toEqual([
+      { sesionId: "s3", cajaNombre: "Caja 1" },
+      { sesionId: "s2", cajaNombre: "Caja 2" },
+    ]);
+    expect(f.listarMediosDePago).toHaveBeenCalledTimes(1);
+    const enCierre = armar({ estado: estadoDe("EN_AUDITORIA") });
+    expect((await dato(cargar(enCierre.d))).cajasDelDia).toEqual([]);
+    expect(enCierre.f.sesionesDeLaJornada).not.toHaveBeenCalled();
   });
 
   it("pide los números de ticket solo si hay «Cobrado contra el ticket» y los une por id; un ticket que ventas no devuelve queda sin número", async () => {

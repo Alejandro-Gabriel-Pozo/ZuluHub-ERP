@@ -3,6 +3,7 @@ import { PRECIO_Y_CUENTA } from "./declaraciones-de-precio-y-cuenta";
 
 const DE_LOS_TIPOS = "test/integracion/reservas-tipos-de-habitacion.test.ts";
 const DE_LAS_HABITACIONES = "test/integracion/reservas-habitaciones.test.ts";
+const DE_LOS_TIPOS_DE_EMPRESA = "test/integracion/reservas-tipos-de-empresa.test.ts";
 const DE_LOS_BLOQUEOS = "test/integracion/reservas-bloqueos.test.ts";
 const DE_LAS_RESERVAS = "test/integracion/reservas-reservas.test.ts";
 const DE_LAS_ESTADIAS = "test/integracion/reservas-estadias.test.ts";
@@ -63,6 +64,36 @@ export const DECLARACIONES = {
       prueba: {
         archivo: DE_LOS_TIPOS,
         it: "reactivar un tipo dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+      },
+    },
+  },
+  crearTipoDeEmpresa: {
+    accion: "tipos_de_empresa.editar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DE_LOS_TIPOS_DE_EMPRESA,
+        it: "crear un tipo de la empresa dos veces con el mismo id deja uno y una auditoría y devuelve yaExistia; con otro nombre, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  editarTipoDeEmpresa: {
+    accion: "tipos_de_empresa.editar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: DE_LOS_TIPOS_DE_EMPRESA,
+        it: "renombrar con el nombre que ya tiene devuelve yaEstaba sin escribir ni auditar, aunque la versión sea vieja",
+      },
+    },
+  },
+  darDeBajaTipoDeEmpresa: {
+    accion: "tipos_de_empresa.editar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LOS_TIPOS_DE_EMPRESA,
+        it: "dar de baja dos veces devuelve yaEstaba la segunda sin escribir ni auditar de nuevo",
       },
     },
   },

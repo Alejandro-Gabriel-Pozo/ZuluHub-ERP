@@ -51,6 +51,17 @@ const formaDeDeclarar = z.object({
   cuentaDeCobroId: identificador.nullable(),
   importe: decimal,
 });
+const formaDeDiferencia = z.object({
+  claveDeIdempotencia: clave,
+  fechaDeNegocio: fecha,
+  sesionId: identificador,
+  medioDePagoId: identificador,
+  cuentaDeCobroId: identificador.nullable(),
+  sentido: z.enum(["SOBRANTE", "FALTANTE"]),
+  // Sin signo: el signo lo pone el servidor según sea sobrante o faltante.
+  importe: decimal.regex(/^[0-9]+(\.[0-9]+)?$/),
+  motivo: texto,
+});
 const formaDeConforme = z.object({ claveDeIdempotencia: clave, fechaDeNegocio: fecha });
 
 export type EntradaWebDeJornada = Readonly<{ fechaDeNegocio: string }>;
@@ -132,4 +143,32 @@ export function entradaDeDarElConforme(
 ): Resultado<EntradaWebDeDarElConforme, ErrorDeEntradaDeCierre> {
   const forma = leer(formaDeConforme, crudo);
   return forma.ok ? ok({ ...forma.valor }) : forma;
+}
+
+export type EntradaWebDeRegistrarDiferencia = Readonly<{
+  claveDeIdempotencia: string;
+  sesionCorregidaId: string;
+  jornadaCorregida: string;
+  medioDePagoId: string;
+  cuentaDeCobroId: string | null;
+  importe: Readonly<{ moneda: string; monto: string }>;
+  motivo: string;
+}>;
+
+/** «Registrar diferencia» de un día cerrado: el faltante viaja al caso de uso en negativo y el sobrante en positivo; la moneda la fija esta capa. */
+export function entradaDeRegistrarDiferencia(
+  crudo: unknown,
+): Resultado<EntradaWebDeRegistrarDiferencia, ErrorDeEntradaDeCierre> {
+  const forma = leer(formaDeDiferencia, crudo);
+  if (!forma.ok) return forma;
+  const v = forma.valor;
+  return ok({
+    claveDeIdempotencia: v.claveDeIdempotencia,
+    sesionCorregidaId: v.sesionId,
+    jornadaCorregida: v.fechaDeNegocio,
+    medioDePagoId: v.medioDePagoId,
+    cuentaDeCobroId: v.cuentaDeCobroId,
+    importe: { moneda: ARS, monto: v.sentido === "FALTANTE" ? `-${v.importe}` : v.importe },
+    motivo: v.motivo,
+  });
 }

@@ -1,8 +1,12 @@
 /** Los datos propios de «Ingreso de dinero» (DEC-CAJ-136), en su archivo para que el de caja no pase de 400 líneas; `DATOS_DE_CAJA` los incluye. */
 const FORMULARIO = "apps/web/ui/plantillas/caja/FormularioDeIngresoDeDinero.cliente.tsx";
-/** La hoja «Devolver» de un ingreso (DEC-CAJ-138) y las dos pantallas que eligen medio y cuenta para él. */
+/** La hoja «Devolver» de un ingreso (DEC-CAJ-138); y, para el medio y la cuenta, las pantallas que los eligen fuera de la venta: el ingreso, su devolución y la diferencia de un día cerrado. */
 export const DEV_INGRESO = "apps/web/ui/plantillas/caja/HojaDeDevolverElIngreso.cliente.tsx";
-export const INGRESO = [FORMULARIO, DEV_INGRESO] as const;
+export const INGRESO = [
+  FORMULARIO,
+  DEV_INGRESO,
+  "apps/web/ui/plantillas/cierre/RegistrarDiferencia.cliente.tsx",
+] as const;
 const INGRESO_DATO = (ficha: string, para: string) =>
   ({
     ficha,
