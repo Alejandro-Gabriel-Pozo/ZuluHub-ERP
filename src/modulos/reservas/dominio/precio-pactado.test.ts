@@ -10,6 +10,7 @@ import {
   renglonesFueraDeLasNoches,
   repartirElTotal,
   seCopiaElPrecioDeLaNoche,
+  sinNochesEnCero,
   sumaMenorQue,
 } from "./precio-pactado";
 
@@ -149,5 +150,17 @@ describe("precio pactado: dominio", () => {
     expect(alCopiarSigueSiendoDeTarifa(fila("0.00", "ADULTO", "TARIFA", "Regalo"))).toBe(false);
     expect(alCopiarSigueSiendoDeTarifa(fila("0.00", "INCLUIDO", "TARIFA"))).toBe(false);
     expect(alCopiarSigueSiendoDeTarifa(fila("0.00", "MENOR_INCLUIDO", "TARIFA"))).toBe(false);
+  });
+
+  it("la tarifa no pacta una noche que da cero; un incluido en cero no saca una noche que cobra", () => {
+    const r = (noche: string, importe: string) => ({ noche, importe });
+    const cobrada = [r("2026-12-10", "70000.00"), r("2026-12-10", "0.00")];
+    const gratis = [r("2026-12-11", "0.00"), r("2026-12-11", "0.00")];
+    expect(sinNochesEnCero([...gratis, ...cobrada, r("2026-12-12", "0.01")])).toEqual([
+      ...cobrada,
+      r("2026-12-12", "0.01"),
+    ]);
+    expect(sinNochesEnCero(gratis)).toEqual([]);
+    expect(sinNochesEnCero([])).toEqual([]);
   });
 });

@@ -141,6 +141,17 @@ export function seCopiaElPrecioDeLaNoche(renglones: readonly RenglonParaCopiar[]
   );
 }
 
+/**
+ * Las noches que la tarifa puede pactar: las que cobran algo. Una noche cuyo total es cero no se pacta a la tarifa (DEC-RES-090): queda sin precio y se regala solo con la cortesía, con su permiso y
+ * su motivo. Un concepto en cero (un incluido) sigue valiendo si la noche cobra otro. Los importes de la tarifa nunca son negativos, así que «total cero» es «ningún concepto cobra».
+ */
+export function sinNochesEnCero<R extends Readonly<{ noche: string; importe: string }>>(
+  renglones: readonly R[],
+): readonly R[] {
+  const cobran = new Set(renglones.filter((r) => !esCero(r.importe)).map((r) => r.noche));
+  return renglones.filter((r) => cobran.has(r.noche));
+}
+
 /** ¿La suma de unos importes es MENOR que la de otros? (el precio de una noche contra el de la tarifa). */
 export function sumaMenorQue(importes: readonly string[], referencia: readonly string[]): boolean {
   const total = (lista: readonly string[]) =>
