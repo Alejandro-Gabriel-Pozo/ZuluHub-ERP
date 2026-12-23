@@ -11,6 +11,7 @@ import {
   armarReactivarTarifa,
 } from "./tarifas";
 import { armarCargarValores } from "./valores";
+import { armarDesvincularTarifa, armarVincularTarifa } from "./vinculos";
 
 /**
  * Los casos de uso de las tarifas, listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que declara `DECLARACIONES` (qué acción exige cada uno y
@@ -30,6 +31,8 @@ export function crearCasosDeUsoDeTarifas(dependencias: DependenciasDeTarifas) {
     cargarRegla: armarCargarRegla(dependencias),
     cargarFeriado: armarCargarFeriado(dependencias),
     darDeBajaFeriado: armarDarDeBajaFeriado(dependencias),
+    vincularTarifa: armarVincularTarifa(dependencias),
+    desvincularTarifa: armarDesvincularTarifa(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 

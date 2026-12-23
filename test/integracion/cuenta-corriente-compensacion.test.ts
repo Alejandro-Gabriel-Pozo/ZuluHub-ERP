@@ -55,7 +55,7 @@ describe.skipIf(base === null)("cuenta corriente: compensar las cuentas de una p
     await m.cerrar();
   });
 
-  /** Una parte que es cliente Y proveedor (EPEN). */
+  /** Una parte que es cliente Y proveedor. */
   const parte = async (de: EscenarioDeVentas = e): Promise<string> => {
     const id = randomUUID();
     await m.dueno.query(

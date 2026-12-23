@@ -13,6 +13,8 @@ import {
   aplicarLosRenglones,
   revertirLosConceptos,
   revertirLosRenglones,
+  aplicarLaCompartida,
+  revertirLaCompartida,
 } from "./reservas-renglones-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
@@ -525,6 +527,7 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
       const c = new pg.Client({ connectionString: aparte.base.dueno });
       await c.connect();
       try {
+        await c.query(await revertirLaCompartida());
         await c.query(await revertirLosConceptos());
         const mundo = await crearMundo(c);
         const [habitacion, porMenor, retirado] = [
@@ -593,6 +596,7 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
         });
         const migracion = await aplicarLosConceptos();
         await c.query(migracion);
+        await c.query(await aplicarLaCompartida());
         const conceptos = async () =>
           (
             await c.query<{ producto_id: string; rol: string; cobro: string; cargado_por: string }>(
@@ -660,6 +664,7 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
         // Los renglones pactados apuntan a las tarifas: se quitan antes y se vuelven a poner al final.
         // Los presupuestos (0218) también apuntan a tarifas y tipos de habitación.
+        await c.query(await revertirLaCompartida());
         await c.query(await revertirLosPresupuestos());
         await c.query(await revertirLosRenglones());
         await c.query(reversion);

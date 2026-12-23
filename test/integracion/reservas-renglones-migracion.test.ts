@@ -12,6 +12,8 @@ import {
   aplicarLosRenglones,
   revertirLosIncluidosCopiados,
   revertirLosRenglones,
+  aplicarLaCompartida,
+  revertirLaCompartida,
 } from "./reservas-renglones-apoyo";
 import { SesionDePrueba } from "./sesiones";
 
@@ -446,11 +448,13 @@ describe.skipIf(base === null)("migración de renglones pactados (SQL directo)",
     try {
       const conTodo = await fotoDelCatalogo(c);
       const reversion = await revertirLosRenglones();
+      await c.query(await revertirLaCompartida());
       await c.query(reversion);
       const sin = await c.query<{ t: string | null }>("select to_regclass('renglon_pactado') as t");
       expect(sin.rows[0]?.t).toBeNull();
       await expect(c.query(reversion)).rejects.toThrow("no está aplicada");
       await c.query(await aplicarLosRenglones());
+      await c.query(await aplicarLaCompartida());
       expect(await fotoDelCatalogo(c)).toBe(conTodo);
     } finally {
       await c.end();

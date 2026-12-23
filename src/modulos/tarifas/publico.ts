@@ -9,7 +9,12 @@ export {
 } from "./persistencia/repositorios-de-tarifas";
 export { ERRORES_DE_TARIFAS_POR_RESTRICCION } from "./persistencia/errores-por-restriccion";
 export type { TarifasDb } from "./persistencia/esquema";
-export type { DependenciasDeTarifas, TxDeTarifas } from "./casos-de-uso/contrato";
+export type {
+  AsignacionDeTipo,
+  DependenciasDeTarifas,
+  TiposPorSucursal,
+  TxDeTarifas,
+} from "./casos-de-uso/contrato";
 export type { ErrorDeTarifas } from "./casos-de-uso/errores";
 export { crearCasosDeUsoDeTarifas, type CasosDeUsoDeTarifas } from "./casos-de-uso/casos-de-uso";
 export { DECLARACIONES as DECLARACIONES_DE_TARIFAS } from "./casos-de-uso/declaraciones";
