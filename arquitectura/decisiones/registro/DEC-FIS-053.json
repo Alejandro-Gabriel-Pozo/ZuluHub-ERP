@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-053",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: la nota de crédito toma concepto y período del comprobante que anula; su vencimiento de pago es el mayor entre el de ese comprobante y el día de la nota",
+  "que_cambia": "Solo servidor. La nota de débito no cambia ni las notas ya creadas. Lo confirman dueño y contador. Revertir: volver a usar lo que llega en el pedido",
+  "donde": "Aprobado por el orquestador el 23 de diciembre de 2026; src/modulos/fiscal/dominio/nota-asociada.ts; WSFE v4.8, error 10036"
+}
