@@ -1,0 +1,262 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import pg from "pg";
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { devolucionesQueSePuedenCubrir, registrarLaNota } from "../../src/composicion/notas-web";
+import { nuevoId, valorDe } from "./clientes-apoyo";
+import {
+  montarCompras,
+  type EscenarioDeCompras,
+  type MontajeDeCompras,
+} from "./compras-casos-apoyo";
+import { motivoDeRechazo } from "./compras-devoluciones-apoyo";
+import { codigoDe } from "./concurrencia-apoyo";
+import { nivelDeBase } from "./stock-apoyo";
+import { crearBaseAparte, cuitUnico } from "./entorno";
+import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { numeroUnico } from "./unicos";
+
+/**
+ * «Nota de crédito pendiente» (0221, DEC-COM-219), con base real: la devolución sin recepción separada nace pendiente; la nota que la cubre la resuelve en la misma transacción; anular la nota la
+ * devuelve a pendiente; repetir no duplica; dos notas a la vez sobre la misma devolución: gana una. Las devoluciones sin marca nunca salen pendientes y la marca no se puede cambiar.
+ */
+const base = inject("baseDePruebas");
+vi.setConfig({ testTimeout: 300_000 });
+
+describe.skipIf(base === null)("devolución pendiente de nota de crédito", () => {
+  let c: MontajeDeCompras;
+  let motivo: string;
+  beforeAll(async () => {
+    if (base === null) return;
+    c = await montarCompras(base);
+    motivo = await motivoDeRechazo(c.dueno);
+  });
+  afterAll(async () => {
+    if (base !== null) await c.cerrar();
+  });
+
+  /** Una compra de 10 kg con su factura A (sin recepción separada) y una devolución de 1 kg de esa compra. */
+  const armar = async () => {
+    const e: EscenarioDeCompras = await c.escenario();
+    await nivelDeBase(c.dueno, e.empresa, "PERMITIR");
+    valorDe(
+      await c.casos.configurarCompras(e.gerente, { nivel: "CON_COMPROBANTE", versionEsperada: 1 }),
+    );
+    const deposito = await c.deposito(e);
+    const { producto } = await c.articulo(e, { unidadBase: "GRAMO", dimension: "MASA" });
+    const proveedor = await c.proveedor(e.operador, { condicionIva: "RESPONSABLE_INSCRIPTO" });
+    valorDe(await c.casos.agregarPuntoDeVenta(e.gerente, { parteId: proveedor, numero: 5 }));
+    const compra = valorDe(
+      await c.casos.registrarCompraConFactura(e.operador, {
+        clave: nuevoId(),
+        sucursalId: e.sucursal,
+        proveedorId: proveedor,
+        depositoId: deposito,
+        renglones: [
+          {
+            productoId: producto,
+            unidadDeCompraId: "KILOGRAMO",
+            cantidad: "10",
+            precioPor: "UNIDAD",
+            unidadDePrecioId: "KILOGRAMO",
+            precio: "1000",
+          },
+        ],
+        factura: {
+          tipo: "FACTURA_A",
+          puntoDeVenta: 5,
+          numero: numeroUnico(),
+          fecha: "2026-10-10",
+          lineas: [{ renglon: 1, cantidadFacturada: "10000", precioNeto: "1", alicuota: "21" }],
+          totalSegunFactura: "12100.00",
+          cuitDelProveedor: cuitUnico(),
+        },
+      }),
+    );
+    const factura = compra.comprobanteId as string;
+    const recepcionId = compra.recepcionId;
+    const devolver = async () =>
+      valorDe(
+        await c.casos.devolverAlProveedor(e.gerente, {
+          clave: nuevoId(),
+          sucursalId: e.sucursal,
+          proveedorId: proveedor,
+          depositoId: deposito,
+          motivoId: motivo,
+          lineas: [{ productoId: producto, cantidad: "1000", recepcionId, lineaDeRecepcion: 1 }],
+        }),
+      ).devolucionId;
+    return { e, proveedor, factura, devolver };
+  };
+  type M = Awaited<ReturnType<typeof armar>>;
+
+  const nota = () => ({
+    tipo: "NOTA_CREDITO_A",
+    puntoDeVenta: 5,
+    numero: numeroUnico(),
+    fecha: "2026-10-20",
+    importes: [{ alicuota: "21", neto: "1000.00" }],
+    totalSegunNota: "1210.00",
+  });
+  const cargar = (
+    m: M,
+    devoluciones: readonly string[],
+    pedido = { clave: nuevoId(), nota: nota() },
+  ) =>
+    c.casos.registrarNotaDeCredito(m.e.gerente, {
+      ...pedido,
+      proveedorId: m.proveedor,
+      facturaId: m.factura,
+      devoluciones,
+    });
+  const pendiente = async (m: M, devolucionId: string) => {
+    const r = await c.consultas.obtenerDevolucion(m.e.gerente, { devolucionId });
+    if (!r.ok || r.valor === null) throw new Error("no se pudo leer la devolución");
+    return r.valor.notaPendiente;
+  };
+  const vinculos = (m: M) =>
+    c.contar("select count(*) as n from devolucion_cubierta_por_nota where empresa_id = $1", [
+      m.e.empresa,
+    ]);
+  const notas = (m: M) =>
+    c.contar(
+      "select count(*) as n from comprobante_de_proveedor where empresa_id = $1 and clase = 'NOTA_DE_CREDITO'",
+      [m.e.empresa],
+    );
+  const web = () => ({
+    casosDeUso: () => c.casos,
+    consultas: () => c.consultas,
+    respuesta: { registrar: () => undefined },
+  });
+
+  it("nace pendiente, la nota que la cubre la resuelve y anular la nota la vuelve a dejar pendiente", async () => {
+    const m = await armar();
+    const devolucion = await m.devolver();
+    expect(await pendiente(m, devolucion)).toBe(true);
+    const ofrecidas = await devolucionesQueSePuedenCubrir(web() as never, m.e.gerente, m.factura);
+    expect(ofrecidas.ok && ofrecidas.dato.map((d) => d.devolucionId)).toEqual([devolucion]);
+    const cargada = valorDe(await cargar(m, [devolucion]));
+    expect(await pendiente(m, devolucion)).toBe(false);
+    valorDe(
+      await c.casos.anularNotaDeCredito(m.e.gerente, {
+        comprobanteId: cargada.comprobanteId,
+        motivo: "Se cargó mal",
+      }),
+    );
+    expect(await pendiente(m, devolucion)).toBe(true);
+    // Anulada la nota, otra la puede cubrir.
+    valorDe(await cargar(m, [devolucion]));
+    expect(await pendiente(m, devolucion)).toBe(false);
+  });
+
+  it("la misma nota dos veces (también a la vez) deja un solo vínculo y no da error", async () => {
+    const m = await armar();
+    const devolucion = await m.devolver();
+    const pedido = { clave: nuevoId(), nota: nota() };
+    const dos = await Promise.all([
+      cargar(m, [devolucion], pedido),
+      cargar(m, [devolucion], pedido),
+    ]);
+    expect(dos.map((r) => codigoDe(r))).toEqual(["ok", "ok"]);
+    expect(codigoDe(await cargar(m, [devolucion], pedido))).toBe("ok");
+    expect(await vinculos(m)).toBe(1);
+    expect(await notas(m)).toBe(1);
+  });
+
+  it("dos notas distintas a la vez sobre la misma devolución: gana una y la otra no se carga", async () => {
+    const m = await armar();
+    const devolucion = await m.devolver();
+    c.armarBarrera(2);
+    let dos;
+    try {
+      dos = await Promise.all([cargar(m, [devolucion]), cargar(m, [devolucion])]);
+    } finally {
+      c.soltarBarrera();
+    }
+    expect(dos.map((r) => codigoDe(r)).sort()).toEqual(["DEVOLUCION_YA_CUBIERTA", "ok"]);
+    expect(await vinculos(m)).toBe(1);
+    expect(await notas(m)).toBe(1);
+  });
+
+  it("si una devolución no sirve (inexistente o de otra empresa) no se carga la nota; el empleado no puede", async () => {
+    const m = await armar();
+    const otra = await armar();
+    const ajena = await otra.devolver();
+    expect(codigoDe(await cargar(m, [nuevoId()]))).toBe("DEVOLUCION_NO_ENCONTRADA");
+    expect(codigoDe(await cargar(m, [ajena]))).toBe("DEVOLUCION_NO_ENCONTRADA");
+    const r = await registrarLaNota(web() as never, m.e.operador, "CREDITO", {
+      clave: nuevoId(),
+      facturaId: m.factura,
+      nota: nota(),
+      devoluciones: [ajena],
+    });
+    expect(r.ok).toBe(false);
+    expect(await notas(m)).toBe(0);
+    expect(await vinculos(m)).toBe(0);
+  });
+
+  it("en tres vías la devolución no se marca (el dueño pidió la marca solo sin recepción separada)", async () => {
+    const m = await armar();
+    c.encenderPerilla("recepcion_separada");
+    c.encenderPerilla("conciliacion_de_tres_vias");
+    valorDe(
+      await c.casos.configurarCompras(m.e.gerente, { nivel: "TRES_VIAS", versionEsperada: 2 }),
+    );
+    expect(await pendiente(m, await m.devolver())).toBe(false);
+  });
+
+  it("la reversión frena si hay devoluciones marcadas; sin datos, revierte y se puede volver a aplicar", async () => {
+    const m = await armar();
+    await m.devolver();
+    const leerSql = (ruta: string) => readFile(join(CARPETA_DE_MIGRACIONES, ruta), "utf8");
+    const reversion = await leerSql("reversiones/0221_revertir_devolucion_cubierta_por_nota.sql");
+    await c.dueno.query("begin");
+    await expect(c.dueno.query(reversion)).rejects.toThrow(/no se revierte sin decisión/);
+    await c.dueno.query("rollback");
+
+    const propia = await crearBaseAparte(base as NonNullable<typeof base>);
+    const dueno = new pg.Client({ connectionString: propia.base.dueno });
+    await dueno.connect();
+    try {
+      await dueno.query(`begin; ${reversion}; commit;`);
+      const hay = async () =>
+        (
+          (
+            await dueno.query(
+              "select to_regclass('public.devolucion_cubierta_por_nota') is not null as h",
+            )
+          ).rows[0] as { h: boolean }
+        ).h;
+      expect(await hay()).toBe(false);
+      await dueno.query(
+        `begin; ${await leerSql("0221_devolucion_cubierta_por_nota.sql")}; commit;`,
+      );
+      expect(await hay()).toBe(true);
+    } finally {
+      await dueno.end();
+      await propia.destruir();
+    }
+  });
+
+  it("la marca no se cambia (ni la app ni el dueño de la base) y sin marca nunca figura pendiente", async () => {
+    const m = await armar();
+    const devolucion = await m.devolver();
+    await expect(
+      c.dueno.query("update devolucion_a_proveedor set nota_pendiente = false where id = $1", [
+        devolucion,
+      ]),
+    ).rejects.toThrow(/solo cambia su estado/);
+    const { rows } = await c.dueno.query(
+      "select has_column_privilege('pedernal_app', 'devolucion_a_proveedor', 'nota_pendiente', 'UPDATE') as u",
+    );
+    expect((rows[0] as { u: boolean }).u).toBe(false);
+    // Como las ya cargadas antes de 0221: sin marca, nunca pendiente.
+    await c.dueno.query("begin");
+    await c.dueno.query("set local session_replication_role = replica");
+    await c.dueno.query("update devolucion_a_proveedor set nota_pendiente = false where id = $1", [
+      devolucion,
+    ]);
+    await c.dueno.query("commit");
+    expect(await pendiente(m, devolucion)).toBe(false);
+  });
+});

@@ -212,6 +212,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0217_alicuota_en_materia_prima_e_insumo.sql",
         "0218_presupuestos.sql",
         "0219_conceptos_de_tarifa_y_precio_por_armado.sql",
+        "0221_devolucion_cubierta_por_nota.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -405,6 +406,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0217_alicuota_en_materia_prima_e_insumo.sql",
           "0218_presupuestos.sql",
           "0219_conceptos_de_tarifa_y_precio_por_armado.sql",
+          "0221_devolucion_cubierta_por_nota.sql",
         ],
       });
     } finally {
@@ -705,6 +707,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0217_alicuota_en_materia_prima_e_insumo.sql",
         "0218_presupuestos.sql",
         "0219_conceptos_de_tarifa_y_precio_por_armado.sql",
+        "0221_devolucion_cubierta_por_nota.sql",
       ]);
     } finally {
       await aparte.destruir();

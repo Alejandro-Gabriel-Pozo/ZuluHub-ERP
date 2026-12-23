@@ -21,6 +21,20 @@ const DE_DEVOLVER = (para: string): Proposito => ({
 });
 
 export const DATOS_DE_COMPRAS_DEVOLUCIONES = {
+  "devolucion-que-cubre-la-nota": {
+    // Cuáles sirven (mismo proveedor, sin otra nota vigente) lo decide el servidor y la base al cargar la nota.
+    ficha: "src/modulos/compras/casos-de-uso/notas-de-credito.ts",
+    propositos: [
+      {
+        para: "Qué devoluciones de mercadería cubre la nota de crédito que se está cargando.",
+        fuente:
+          "Pedernal-docs, `11-especificaciones/decisiones-del-dueno-2026-11.md` filas 173 y 174; dueño 22/12/2026, hoja 5, pregunta 10 (DEC-COM-219); quién: gerente y administrador (`notas_de_credito_de_proveedor.registrar`)",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/compras/notas/FormularioDeCargarNota.cliente.tsx"],
+    ponerPor: ["notas_de_credito_de_proveedor.registrar"],
+    requiere: REQUIERE_COMPRAS,
+  },
   "proveedor-de-la-devolucion": {
     // Sin primitiva: es la elección de UN proveedor entre los del directorio; el servidor vuelve a validar que exista, sea de la empresa y tenga el rol (`PROVEEDOR_NO_ENCONTRADO`).
     ficha: "src/modulos/compras/casos-de-uso/devoluciones.ts",

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-219",
+  "fecha": "2026-12-22",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una devolución sin recepción separada queda como «Nota de crédito pendiente» hasta que una nota la cubra; al cargar la nota se tildan las «Devoluciones que cubre»",
+  "que_cambia": "Las ya cargadas no se marcan y solo se tilda al cargar la nota. Si se corrige: poder tildar después o mostrar la marca también en tres vías",
+  "donde": "Dueño 22/12/2026, hoja 5, pregunta 10, y plan aprobado por el orquestador; migraciones/0221_devolucion_cubierta_por_nota.sql"
+}

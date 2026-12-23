@@ -25,6 +25,7 @@ export type ListaDeDevolucionesParaLaPantalla = Readonly<{
     motivo: string;
     fechaNegocio: string;
     estado: EstadoDeDevolucion;
+    notaPendiente: boolean;
     renglones: number;
   }>[];
   siguiente: string | null;
@@ -38,6 +39,7 @@ export type FichaDeDevolucionParaLaPantalla = Readonly<{
   fechaNegocio: string;
   remito: Readonly<{ numero: string; fecha: string }> | null;
   estado: EstadoDeDevolucion;
+  notaPendiente: boolean;
   motivoDeAnulacion: string | null;
   lineas: readonly Readonly<{
     numero: number;
@@ -92,7 +94,12 @@ export function armarLaListaDeDevoluciones(
   const filas = lista.devoluciones.map((d): FilaArmada => {
     const titulo = `${textos.devolucion} ${String(d.numero)} · ${d.proveedor ?? SIN_DATO}`;
     const base = `${d.motivo} · ${formatearFecha(d.fechaNegocio)}`;
-    const segunda = d.estado === "ANULADA" ? `${textos.anulada} · ${base}` : base;
+    const segunda =
+      d.estado === "ANULADA"
+        ? `${textos.anulada} · ${base}`
+        : d.notaPendiente
+          ? `${textos.notaPendiente} · ${base}`
+          : base;
     return {
       id: d.devolucionId,
       href: rutaDeLaDevolucion(d.devolucionId),
@@ -116,6 +123,7 @@ export type FichaDeDevolucionArmada = Readonly<{
   /** «Devolución 14». */
   titulo: string;
   anulada: boolean;
+  notaPendiente: boolean;
   proveedorYFecha: string;
   motivo: Readonly<{ rotulo: string; valor: string }>;
   /** El remito de devolución («Remito del proveedor»); `null` si no se escribió. */
@@ -135,6 +143,7 @@ export function armarLaFichaDeDevolucion(
   return {
     titulo: `${textos.devolucion} ${String(ficha.numero)}`,
     anulada,
+    notaPendiente: ficha.notaPendiente,
     proveedorYFecha: `${ficha.proveedor ?? SIN_DATO} · ${formatearFecha(ficha.fechaNegocio)}`,
     motivo: { rotulo: textos.motivoDeLaDevolucion, valor: ficha.motivo },
     remito:

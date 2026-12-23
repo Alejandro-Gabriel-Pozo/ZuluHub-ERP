@@ -126,6 +126,8 @@ export function huellaDeLaNota(
   proveedorId: string,
   facturaId: string | null,
   nota: NotaPedida,
+  /** Las devoluciones que cubre (0221), ya ordenadas; entran solo si hay alguna (las claves ya usadas siguen dando la misma huella). */
+  devoluciones: readonly string[] = [],
 ): string {
   return huellaDeComando(
     clase === "NOTA_DE_CREDITO" ? "cargar_nota_de_credito" : "cargar_nota_de_debito",

@@ -28,6 +28,8 @@ export type DevolucionGuardada = Readonly<{
   anuladaEn: Date | null;
   motivoDeAnulacion: string | null;
   version: number;
+  /** Marcada para nota de crédito, confirmada y todavía sin una nota vigente que la cubra («Nota de crédito pendiente»). */
+  notaPendiente: boolean;
 }>;
 
 export type LineaDeDevolucionGuardada = Readonly<{
@@ -69,6 +71,8 @@ export type AltaDeDevolucion = Readonly<{
   huella: string;
   hechoEn: Date;
   registradoPor: PersonaId;
+  /** Sin recepción separada: nace esperando la nota de crédito. */
+  notaPendiente: boolean;
 }>;
 
 export type NuevaLineaDeDevolucion = LineaDeDevolucionGuardada;
@@ -88,6 +92,20 @@ export interface RepositorioDeDevoluciones {
   bloquear(empresa: EmpresaId, id: string): Promise<DevolucionGuardada | null>;
   /** `undefined` si perdió una carrera por la clave (otra transacción ya escribió la misma). */
   insertar(empresa: EmpresaId, alta: AltaDeDevolucion): Promise<string | undefined>;
+  /** La nota cubre la devolución. Repetir el mismo par no escribe dos veces; otra nota vigente sobre la misma devolución la rechaza la base. */
+  cubrirConNota(
+    empresa: EmpresaId,
+    vinculo: Readonly<{ devolucionId: string; notaId: string; registradoPor: string }>,
+  ): Promise<void>;
+  /** Las pendientes de nota de un proveedor, de la más vieja a la más nueva, dentro de las sucursales dadas (hasta `limite`). */
+  pendientesDeNota(
+    empresa: EmpresaId,
+    filtro: Readonly<{
+      proveedorId: string;
+      sucursales: "TODAS" | readonly string[];
+      limite: number;
+    }>,
+  ): Promise<readonly Readonly<{ id: string; numero: number; fechaNegocio: string }>[]>;
   insertarLineas(
     empresa: EmpresaId,
     devolucionId: string,
@@ -141,6 +159,7 @@ type FilaDeDevolucion = {
   anulada_en: Date | null;
   motivo_de_anulacion: string | null;
   version: number;
+  nota_pendiente: boolean;
 };
 
 function aDevolucion(f: FilaDeDevolucion): DevolucionGuardada {
@@ -165,8 +184,15 @@ function aDevolucion(f: FilaDeDevolucion): DevolucionGuardada {
     anuladaEn: f.anulada_en,
     motivoDeAnulacion: f.motivo_de_anulacion,
     version: f.version,
+    notaPendiente: f.nota_pendiente,
   };
 }
+
+/** «Pendiente de nota»: marcada, confirmada y sin una nota VIGENTE que la cubra (si la nota se anula, vuelve a estar pendiente). */
+const PENDIENTE_DE_NOTA = sql<boolean>`(d.nota_pendiente and d.estado = 'CONFIRMADA' and not exists (
+  select 1 from devolucion_cubierta_por_nota c
+    join comprobante_de_proveedor n on n.id = c.nota_id and n.empresa_id = c.empresa_id
+   where c.empresa_id = d.empresa_id and c.devolucion_id = d.id and n.estado = 'REGISTRADO'))`;
 
 export function crearRepositorioDeDevoluciones(db: Kysely<ComprasDb>): RepositorioDeDevoluciones {
   const seleccion = () =>
@@ -191,6 +217,7 @@ export function crearRepositorioDeDevoluciones(db: Kysely<ComprasDb>): Repositor
         "d.anulada_en as anulada_en",
         "d.motivo_de_anulacion as motivo_de_anulacion",
         "d.version as version",
+        PENDIENTE_DE_NOTA.as("nota_pendiente"),
       ]);
   return {
     async porClave(empresa, clave) {
@@ -232,11 +259,43 @@ export function crearRepositorioDeDevoluciones(db: Kysely<ComprasDb>): Repositor
           huella: alta.huella,
           hecho_en: alta.hechoEn,
           registrado_por: alta.registradoPor,
+          nota_pendiente: alta.notaPendiente,
         })
         .onConflict((oc) => oc.doNothing())
         .returning("id")
         .executeTakeFirst();
       return fila?.id;
+    },
+    async cubrirConNota(empresa, vinculo) {
+      await db
+        .insertInto("devolucion_cubierta_por_nota")
+        .values({
+          empresa_id: empresa,
+          devolucion_id: vinculo.devolucionId,
+          nota_id: vinculo.notaId,
+          registrado_por: vinculo.registradoPor,
+        })
+        .onConflict((oc) => oc.columns(["empresa_id", "devolucion_id", "nota_id"]).doNothing())
+        .execute();
+    },
+    async pendientesDeNota(empresa, filtro) {
+      if (!esUuid(filtro.proveedorId)) return [];
+      if (filtro.sucursales !== "TODAS" && filtro.sucursales.length === 0) return [];
+      let consulta = db
+        .selectFrom("devolucion_a_proveedor as d")
+        .select([
+          "d.id as id",
+          "d.numero as numero",
+          sql<string>`d.fecha_negocio::text`.as("fecha_negocio"),
+        ])
+        .where("d.empresa_id", "=", empresa)
+        .where("d.proveedor_id", "=", filtro.proveedorId)
+        .where(PENDIENTE_DE_NOTA);
+      if (filtro.sucursales !== "TODAS") {
+        consulta = consulta.where("d.sucursal_id", "in", [...filtro.sucursales]);
+      }
+      const filas = await consulta.orderBy("d.numero").limit(filtro.limite).execute();
+      return filas.map((f) => ({ id: f.id, numero: f.numero, fechaNegocio: f.fecha_negocio }));
     },
     async insertarLineas(empresa, devolucionId, lineas) {
       if (lineas.length === 0) return;

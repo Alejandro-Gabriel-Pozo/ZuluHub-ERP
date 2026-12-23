@@ -23,6 +23,8 @@ import { dejarRastroDeLosVinculosDeshechos } from "./rastro-de-vinculos-deshecho
 type R<S> = Resultado<S, ErrorDeCompras>;
 
 const directorio = crearDirectorioDePartes();
+/** Cuántas devoluciones puede cubrir una nota (y cuántas pendientes se ofrecen). */
+export const MAXIMO_DE_DEVOLUCIONES_POR_NOTA = 50;
 
 /** Lo que pide cargar una nota de crédito: la factura que corrige, la nota como dice el papel (`leerNotaDeCredito`) y la clave del gesto. */
 export type EntradaDeRegistrarNotaDeCredito = Readonly<{
@@ -32,6 +34,8 @@ export type EntradaDeRegistrarNotaDeCredito = Readonly<{
   /** La factura del mismo proveedor que la nota corrige. */
   facturaId: string;
   nota: unknown;
+  /** Las devoluciones de mercadería que la nota cubre (dejan de estar «Nota de crédito pendiente»). */
+  devoluciones?: readonly string[] | undefined;
 }>;
 
 export type SalidaDeRegistrarNotaDeCredito = Readonly<{
@@ -72,6 +76,8 @@ export type EntradaDeRegistrarNota = Readonly<{
   proveedorId: string;
   facturaId: string | null;
   nota: unknown;
+  /** Solo la de crédito: las devoluciones que cubre. */
+  devoluciones?: readonly string[] | undefined;
 }>;
 export type EntradaDeRegistrarNotaDeDebito = EntradaDeRegistrarNota;
 
@@ -105,7 +111,23 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
     const leida = leerNota(entrada.nota, variante.clase);
     if (!leida.ok) return leida;
     const nota = leida.valor;
-    const huella = huellaDeLaNota(variante.clase, entrada.proveedorId, entrada.facturaId, nota);
+    // Ordenadas: dos pedidos con las mismas devoluciones dan la misma huella y las bloquean en el mismo orden.
+    const devoluciones = [...(entrada.devoluciones ?? [])].sort();
+    if (
+      devoluciones.length > MAXIMO_DE_DEVOLUCIONES_POR_NOTA ||
+      new Set(devoluciones).size !== devoluciones.length ||
+      !devoluciones.every(esUuid) ||
+      (devoluciones.length > 0 && variante.clase !== "NOTA_DE_CREDITO")
+    ) {
+      return err("IDENTIFICADOR_INVALIDO");
+    }
+    const huella = huellaDeLaNota(
+      variante.clase,
+      entrada.proveedorId,
+      entrada.facturaId,
+      nota,
+      devoluciones,
+    );
 
     return traducir(
       await dependencias.transacciones.ejecutar(
@@ -219,6 +241,13 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
               "la nota chocó con una restricción única que no es la clave ni el duplicado",
             );
           }
+          const cubiertas = await cubrirDevoluciones(tx, contexto, {
+            devoluciones,
+            notaId: comprobanteId,
+            proveedorId: proveedor.valor.id,
+            persona,
+          });
+          if (!cubiertas.ok) return cubiertas;
           await tx.detalleDeComprobantes.insertarImportes(
             empresaId,
             comprobanteId,
@@ -240,6 +269,7 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
               creditoFiscalComputable: c.creditoFiscalComputable,
               ...auditoriaDeLosControles({ credito, tope }),
               importes: c.importesPorAlicuota.length,
+              ...(devoluciones.length === 0 ? {} : { devoluciones }),
             },
           });
           // Al final: la nota en el libro. La de crédito, contra el cargo de su factura (ver `asentarLaNotaDeCredito`); la de débito, como cargo suelto (ver `asentarLaNotaDeDebito`).
@@ -385,4 +415,37 @@ export function armarAnularNotaDeCredito(dependencias: DependenciasDeCompras) {
       ),
     );
   };
+}
+
+/** Bloquea cada devolución (la anulación toma el mismo bloqueo), la comprueba y deja el vínculo. Si una no sirve, no se carga la nota. */
+async function cubrirDevoluciones(
+  tx: TxDeCompras,
+  contexto: ContextoOperativo,
+  pedido: Readonly<{
+    devoluciones: readonly string[];
+    notaId: string;
+    proveedorId: string;
+    persona: string;
+  }>,
+): Promise<R<null>> {
+  const { empresaId } = contexto;
+  if (pedido.devoluciones.length === 0) return ok(null);
+  const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+  for (const id of pedido.devoluciones) {
+    const devolucion = await tx.devolucionesAProveedor.bloquear(empresaId, id);
+    if (
+      devolucion === null ||
+      devolucion.estado !== "CONFIRMADA" ||
+      (alcance !== "TODAS" && !alcance.some((s) => s === devolucion.sucursalId))
+    ) {
+      return err("DEVOLUCION_NO_ENCONTRADA");
+    }
+    if (devolucion.proveedorId !== pedido.proveedorId) return err("DEVOLUCION_DE_OTRO_PROVEEDOR");
+    await tx.devolucionesAProveedor.cubrirConNota(empresaId, {
+      devolucionId: id,
+      notaId: pedido.notaId,
+      registradoPor: pedido.persona,
+    });
+  }
+  return ok(null);
 }
