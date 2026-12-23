@@ -537,6 +537,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "compras.orden.ordenes_de_compra",
       ],
       [
+        "diferencias-de-compra",
+        "compras",
+        "compras",
+        "compras",
+        "diferencias_de_compra.ver",
+        "/compras/diferencias",
+        "roles.accion.diferencias_de_compra.ver",
+      ],
+      [
         "facturas",
         "compras",
         "compras",
@@ -954,6 +963,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "proveedores",
     "recepciones",
     "ordenes-de-compra",
+    "diferencias-de-compra",
     "facturas",
     "devoluciones-al-proveedor",
     "notas-de-credito",

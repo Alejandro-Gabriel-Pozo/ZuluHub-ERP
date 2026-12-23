@@ -350,6 +350,14 @@
     "apps/web/ui/plantillas/compras/devoluciones/*",
     "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
   ],
+  "test/web/ficha-de-diferencias.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/diferencias/**",
+    "apps/web/app/s/app/acciones-de-diferencias.ts",
+    "apps/web/servidor/diferencias.ts",
+    "apps/web/ui/navegacion/menu*",
+    "apps/web/ui/plantillas/compras/diferencias/*",
+    "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
+  ],
   "test/web/ficha-de-pedidos-de-pago.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/pedidos-de-pago/**",
     "apps/web/app/s/app/acciones-de-pedidos-de-pago.ts",

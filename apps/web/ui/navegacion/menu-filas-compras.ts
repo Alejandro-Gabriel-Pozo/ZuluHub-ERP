@@ -3,6 +3,7 @@ import {
   RUTA_DE_COMPRAS,
   RUTA_DE_DEVOLUCIONES,
   RUTA_DEL_DESTINATARIO_DE_PEDIDOS,
+  RUTA_DE_DIFERENCIAS,
   RUTA_DE_PEDIDOS_DE_PAGO,
   RUTA_DE_RESPUESTAS_DE_PEDIDOS,
   RUTA_DE_FACTURAS,
@@ -75,6 +76,19 @@ export const FILAS_DE_COMPRAS = [
     perilla: "conciliacion_de_tres_vias",
     href: RUTA_DE_ORDENES,
     etiqueta: "compras.orden.ordenes_de_compra",
+    departamento: null,
+  },
+  // «Diferencias de compra»: lo que la conciliación de tres vías dejó distinto, para resolver. La acción de su lectura (`diferencias_de_compra.ver`, gerente y administrador) y la perilla de tres vías, como las órdenes: sin ella la entrada no se ofrece.
+  {
+    tipo: "pantalla",
+    clave: "diferencias-de-compra",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "diferencias_de_compra.ver",
+    perilla: "conciliacion_de_tres_vias",
+    href: RUTA_DE_DIFERENCIAS,
+    etiqueta: "roles.accion.diferencias_de_compra.ver",
     departamento: null,
   },
   // «Facturas» (Compras 4, la factura de la empresa y su conciliación): la lista de facturas de la empresa. Módulo `compras` y la acción de su lectura (`comprobantes_de_proveedor.ver`, los tres roles); la perilla
