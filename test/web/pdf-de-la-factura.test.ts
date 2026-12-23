@@ -511,7 +511,8 @@ describe("las guardas: fallan cerrado, sin dibujar un PDF a medias", () => {
     if (r === undefined) throw new Error("la factura de prueba no tiene renglones");
     const desmedido = {
       ...e,
-      hoja: { ...e.hoja, renglones: [{ ...r, descripcion: "W".repeat(30000) }] },
+      // Con 2.000 ya no entra; 8.000 deja margen. Con 30.000 solo se medía más texto (1,4 s en vez de 0,1 s).
+      hoja: { ...e.hoja, renglones: [{ ...r, descripcion: "W".repeat(8000) }] },
     };
     const error = await generarPdfDeLaFactura(desmedido).then(
       () => null,

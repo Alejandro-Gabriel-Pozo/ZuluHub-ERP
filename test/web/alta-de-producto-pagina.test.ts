@@ -12,6 +12,10 @@ import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia
  * con la referencia y sin el código crudo). Un solo `h1`: «Nuevo producto». Sin entrada en la barra: se llega por la dirección.
  */
 vi.mock("server-only", () => ({}));
+// La composición de la app es servidor: se corta acá para que importar la página no la cargue entera dentro de la primera prueba (tope de 5 s).
+vi.mock("../../apps/web/app/s/app/acciones-de-sucursal", () => ({
+  elegirSucursalDeLaBarraAccion: () => Promise.resolve(null),
+}));
 // La sucursal de la barra (dueño, 02/12/2026) sale de otra consulta: acá no hay sucursales que mostrar.
 vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({
   ...(await importOriginal<typeof SucursalElegida>()),
