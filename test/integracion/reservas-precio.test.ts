@@ -82,21 +82,17 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
     if (base === null) return;
     propia = await crearBaseAparte(base);
     entornoBase = crearEntornoDePrueba(propia.base, 4);
-    entorno = crearEntornoDeReservas(
-      propia.base,
-      8,
-      (tx): TxDeReservasDePrueba => ({
-        ...tx,
-        auditoria: {
-          registrar: (e) => {
-            if (fallos.auditoria && e.entidad === "pacto_de_precio") {
-              return Promise.reject(new Error("falla de la auditoría"));
-            }
-            return tx.auditoria.registrar(e);
-          },
+    entorno = crearEntornoDeReservas(propia.base, 8, (tx): TxDeReservasDePrueba => ({
+      ...tx,
+      auditoria: {
+        registrar: (e) => {
+          if (fallos.auditoria && e.entidad === "pacto_de_precio") {
+            return Promise.reject(new Error("falla de la auditoría"));
+          }
+          return tx.auditoria.registrar(e);
         },
-      }),
-    );
+      },
+    }));
     casos = armarCasosDeReservas(entorno);
     consultas = armarConsultasDeReservas(entorno);
     tarifas = crearCasosDeUsoDeTarifas({ transacciones: entorno, reglas: REGLAS });
@@ -123,14 +119,20 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
         noche: string;
         importe: string;
         origen: string;
-      }>("select noche::text, importe::text, origen from renglon_pactado where estadia_id = $1 and estado = 'VIGENTE' order by noche", [estadiaId])
+      }>(
+        "select noche::text, importe::text, origen from renglon_pactado where estadia_id = $1 and estado = 'VIGENTE' order by noche",
+        [estadiaId],
+      )
       .then((r) => r.rows);
   const anulados = (estadiaId: string) =>
     dueno
       .query<{
         noche: string;
         motivo: string;
-      }>("select noche::text, motivo_de_anulacion as motivo from renglon_pactado where estadia_id = $1 and estado = 'ANULADO' order by noche", [estadiaId])
+      }>(
+        "select noche::text, motivo_de_anulacion as motivo from renglon_pactado where estadia_id = $1 and estado = 'ANULADO' order by noche",
+        [estadiaId],
+      )
       .then((r) => r.rows);
   const importeSuelto = async (estadiaId: string) =>
     (
@@ -1126,7 +1128,10 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
       dueno
         .query<{
           noche: string;
-        }>("select noche::text from renglon_pactado where estadia_id = $1 and estado = 'VIGENTE' and no_dormida_por_pacto_id is not null order by noche", [estadiaId])
+        }>(
+          "select noche::text from renglon_pactado where estadia_id = $1 and estado = 'VIGENTE' and no_dormida_por_pacto_id is not null order by noche",
+          [estadiaId],
+        )
         .then((r) => r.rows.map((x) => x.noche));
     const total = async (estadiaId: string) =>
       valor(await consultas.precioDeLaEstadia(m.ctx(), { estadiaId })).total;
