@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-128",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "No se vuelve a escribir ningún dato que ya existe en otro lugar: cada dato tiene un solo lugar que manda. El logo de la empresa es el principal; el de sucursal o carta solo lo reemplaza.",
+  "que_cambia": "La plantilla guarda solo cuenta bancaria, firmante, cargo y firma. SUPUESTO (padre): razón social y domicilio de Datos fiscales del emisor principal (sin ellos no se firma); CUIT de la empresa; contacto de la sucursal.",
+  "donde": "Dueño vía Padre 23/12/2026: «que este bien en todos lados y 1 solo lugar mande»; «tambien la dirección todo lo que ya exista en otro lugar»; y «si» al logo de la empresa como principal"
+}

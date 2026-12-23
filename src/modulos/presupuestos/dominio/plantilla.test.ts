@@ -1,19 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { TOPE_DE_BYTES_DE_IMAGEN, tipoDeImagenDe } from "./imagen-de-plantilla";
+import { TOPE_DE_BYTES_DE_LA_FIRMA, tipoDeImagenDe } from "./imagen-de-plantilla";
 import { datosDePlantillaDesdeEntrada, type EntradaDeDatosDePlantilla } from "./plantilla";
 
 // Todos los datos son INVENTADOS.
 const entrada = (cambios: Partial<EntradaDeDatosDePlantilla> = {}): EntradaDeDatosDePlantilla => ({
-  razonSocial: " Hostería de  Prueba SRL ",
-  cuit: "30-12345678-1",
-  banco: "Banco de Prueba",
+  banco: " Banco de  Prueba ",
   tipoDeCuenta: "Cuenta corriente",
   cbu: "0000123200000000456780",
   alias: "prueba.alias",
-  telefono: "0000 000000",
-  correo: " Administracion@Ejemplo.TEST ",
-  web: "ejemplo.test",
-  direccion: "Calle Falsa 123",
   firmante: "Persona de Prueba",
   cargo: "Gerencia",
   ...cambios,
@@ -24,16 +18,10 @@ describe("los datos de la plantilla", () => {
     expect(datosDePlantillaDesdeEntrada(entrada())).toEqual({
       ok: true,
       valor: {
-        razonSocial: "Hostería de Prueba SRL",
-        cuit: "30123456781",
         banco: "Banco de Prueba",
         tipoDeCuenta: "Cuenta corriente",
         cbu: "0000123200000000456780",
         alias: "prueba.alias",
-        telefono: "0000 000000",
-        correo: "administracion@ejemplo.test",
-        web: "ejemplo.test",
-        direccion: "Calle Falsa 123",
         firmante: "Persona de Prueba",
         cargo: "Gerencia",
       },
@@ -42,44 +30,24 @@ describe("los datos de la plantilla", () => {
 
   it("lo optativo vacío o en blanco es «no hay»", () => {
     const r = datosDePlantillaDesdeEntrada(
-      entrada({
-        banco: "",
-        tipoDeCuenta: " ",
-        cbu: "",
-        alias: "",
-        telefono: "",
-        correo: "",
-        web: "",
-        direccion: "",
-      }),
+      entrada({ banco: "", tipoDeCuenta: " ", cbu: "", alias: "" }),
     );
     expect(r.ok && r.valor).toMatchObject({
       banco: null,
       tipoDeCuenta: null,
       cbu: null,
       alias: null,
-      telefono: null,
-      correo: null,
-      web: null,
-      direccion: null,
     });
   });
 
   it.each<[string, Partial<EntradaDeDatosDePlantilla>]>([
-    ["sin razón social", { razonSocial: " " }],
-    ["sin CUIT", { cuit: "" }],
-    ["CUIT con verificador mal", { cuit: "30123456780" }],
     ["sin firmante", { firmante: "" }],
     ["sin cargo", { cargo: "" }],
     ["CBU mal", { cbu: "0000123200000000456781" }],
     ["alias mal", { alias: "corto" }],
-    ["correo mal", { correo: "sin-arroba" }],
-    ["web con esquema", { web: "javascript:alert(1)" }],
     ["banco con marcas", { banco: "<b>" }],
     ["firmante largo", { firmante: "a".repeat(101) }],
     ["tipo de cuenta largo", { tipoDeCuenta: "a".repeat(61) }],
-    ["dirección larga", { direccion: "a".repeat(201) }],
-    ["teléfono largo", { telefono: "1".repeat(41) }],
   ])("rechaza: %s", (_caso, cambios) => {
     expect(datosDePlantillaDesdeEntrada(entrada(cambios))).toEqual({
       ok: false,
@@ -97,17 +65,16 @@ describe("las imágenes", () => {
   };
 
   it("el tipo sale de los bytes", () => {
-    expect(tipoDeImagenDe(conInicio(png, 20), "FIRMA")).toEqual({ ok: true, valor: "image/png" });
-    expect(tipoDeImagenDe(conInicio([0xff, 0xd8, 0xff, 0xe0], 20), "CABECERA")).toEqual({
+    expect(tipoDeImagenDe(conInicio(png, 20))).toEqual({ ok: true, valor: "image/png" });
+    expect(tipoDeImagenDe(conInicio([0xff, 0xd8, 0xff, 0xe0], 20))).toEqual({
       ok: true,
       valor: "image/jpeg",
     });
   });
 
-  it.each(["CABECERA", "FIRMA"] as const)("el tope de %s es exacto", (clase) => {
-    const tope = TOPE_DE_BYTES_DE_IMAGEN[clase];
-    expect(tipoDeImagenDe(conInicio(png, tope), clase).ok).toBe(true);
-    expect(tipoDeImagenDe(conInicio(png, tope + 1), clase).ok).toBe(false);
+  it("el tope es exacto", () => {
+    expect(tipoDeImagenDe(conInicio(png, TOPE_DE_BYTES_DE_LA_FIRMA)).ok).toBe(true);
+    expect(tipoDeImagenDe(conInicio(png, TOPE_DE_BYTES_DE_LA_FIRMA + 1)).ok).toBe(false);
   });
 
   it.each([
@@ -117,6 +84,6 @@ describe("las imágenes", () => {
     ["un GIF", new TextEncoder().encode("GIF89a....")],
     ["un SVG", new TextEncoder().encode("<svg xmlns='x'/>")],
   ])("rechaza %s", (_caso, bytes) => {
-    expect(tipoDeImagenDe(bytes, "FIRMA")).toEqual({ ok: false, error: "IMAGEN_INVALIDA" });
+    expect(tipoDeImagenDe(bytes)).toEqual({ ok: false, error: "IMAGEN_INVALIDA" });
   });
 });

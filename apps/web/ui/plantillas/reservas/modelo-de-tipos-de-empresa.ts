@@ -3,7 +3,7 @@ import {
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 
-/** La sección «Tipos de la empresa» de «Tipos de habitación», lo que cada tipo de sucursal dice de su asignación y el selector de la ventana «Editar tipo» (maqueta «Tarifas», DEC-RES-082). */
+/** La sección «Tipos de la empresa» de «Tipos de habitación», lo que cada tipo de sucursal dice de su asignación y el selector de la ventana «Editar tipo» (maqueta «Tarifas», DEC-RES-084). */
 
 /** Un tipo de la empresa activo, como lo entrega la composición. */
 export type TipoDeEmpresaDeLaLista = Readonly<{ id: string; nombre: string; version: number }>;

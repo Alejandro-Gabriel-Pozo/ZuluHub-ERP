@@ -5,9 +5,9 @@ const USO_DEL_MODELO = "modelo de la sección (modelo-de-tipos-de-empresa.ts)";
 const USO_DEL_SERVIDOR = "error del servidor";
 const TIPOS_DE_EMPRESA: FuenteDeTexto = {
   decidio:
-    "el dueño, según lo transmitido por Padre el 23/12/2026 («Los textos estan bien, son lo más claro y generico...»; DEC-RES-082, por asentar)",
+    "el dueño, según lo transmitido por Padre el 23/12/2026 («Los textos estan bien, son lo más claro y generico...»; DEC-RES-084, por asentar)",
   donde:
-    "Pedernal-docs: por asentar; la maqueta «Tarifas» y arquitectura/decisiones/registro/DEC-RES-082.json del repositorio de código",
+    "Pedernal-docs: por asentar; la maqueta «Tarifas» y arquitectura/decisiones/registro/DEC-RES-084.json del repositorio de código",
 };
 export const BOTONES_DE_TIPOS_DE_EMPRESA = [
   {

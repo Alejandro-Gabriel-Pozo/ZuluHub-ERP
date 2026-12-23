@@ -12,7 +12,7 @@ export const PERMISOS_DE_RESERVAS = {
   "tipos_de_habitacion.editar": ["GERENTE", "ADMINISTRADOR"],
   "tipos_de_habitacion.desactivar": ["GERENTE", "ADMINISTRADOR"],
   "tipos_de_habitacion.reactivar": ["GERENTE", "ADMINISTRADOR"],
-  // La lista de tipos de la EMPRESA (B1; DEC-RES-081, SUPUESTO pendiente del dueño): gerente y administrador, delegable; no exige alcance sobre todas las sucursales (solo son nombres).
+  // La lista de tipos de la EMPRESA (B1; DEC-RES-083, SUPUESTO pendiente del dueño): gerente y administrador, delegable; no exige alcance sobre todas las sucursales (solo son nombres).
   "tipos_de_empresa.editar": ["GERENTE", "ADMINISTRADOR"],
   "habitaciones.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "habitaciones.crear": ["GERENTE", "ADMINISTRADOR"],

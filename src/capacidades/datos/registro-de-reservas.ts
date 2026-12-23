@@ -44,7 +44,7 @@ const DE_RESERVAS = (para: string): Proposito => ({
 const DE_TIPOS_DE_EMPRESA = (para: string): Proposito => ({
   para,
   fuente:
-    "arquitectura/decisiones/registro/DEC-RES-081.json y DEC-RES-082.json (plan B' de Tarifas; por asentar en Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md); quién: Gerente y Administrador (o el rol al que se delegue)",
+    "arquitectura/decisiones/registro/DEC-RES-083.json y DEC-RES-084.json (plan B' de Tarifas; por asentar en Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md); quién: Gerente y Administrador (o el rol al que se delegue)",
 });
 
 const DE_BLOQUEOS = (para: string): Proposito => ({
@@ -248,6 +248,20 @@ export const DATOS_DE_RESERVAS = {
     ],
     consumidores: [VENTANAS_DE_TARIFAS],
     ponerPor: PONER_TARIFAS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "fecha-desde-de-la-temporada": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("La primera noche de la temporada.")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "fecha-hasta-de-la-temporada": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("El día siguiente a la última noche de la temporada.")],
+    consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: ["tarifas.editar"],
     requiere: REQUIERE_RESERVAS,
   },
   "concepto-de-la-tarifa": {

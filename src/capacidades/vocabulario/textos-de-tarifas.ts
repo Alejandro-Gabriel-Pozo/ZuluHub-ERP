@@ -33,6 +33,16 @@ export const TEXTOS_DE_TARIFAS = {
   "reservas.tarifas.quitar_concepto": texto("Se quitan sus precios y reglas."),
   "reservas.error.concepto_ya_esta": texto("Ese concepto ya está en la tarifa."),
   "reservas.error.concepto_base": texto("La tarifa tiene que tener un concepto base."),
+  "reservas.tarifas.temporadas": texto("Temporadas"),
+  "reservas.tarifas.agregar_temporada": texto("Agregar temporada"),
+  "reservas.tarifas.desde": texto("Desde"),
+  "reservas.tarifas.hasta": texto("Hasta"),
+  "reservas.tarifas.ultima_noche": {
+    ...texto("Última noche: {fecha}"),
+    marcadores: ["fecha"],
+  },
+  "reservas.tarifas.sin_temporadas": texto("Todavía no hay temporadas."),
+  "reservas.error.temporada_superpuesta": texto("Las fechas se cruzan con otra temporada."),
   "reservas.error.tarifa_ya_existe": texto("Ya hay una tarifa con ese nombre."),
   "reservas.error.tarifa_cambio": texto("Otra persona cambió esta tarifa. Volvé a abrirla."),
 } as const;

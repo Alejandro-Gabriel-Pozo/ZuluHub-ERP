@@ -1,7 +1,7 @@
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 
-/** La lista de tipos de la empresa (plan B' de Tarifas, B1; maqueta «Tarifas»): DEC-RES-082. */
-const DE_TIPOS_DE_EMPRESA: FuenteDeTexto = { decision: "DEC-RES-082" };
+/** La lista de tipos de la empresa (plan B' de Tarifas, B1; maqueta «Tarifas»): DEC-RES-084. */
+const DE_TIPOS_DE_EMPRESA: FuenteDeTexto = { decision: "DEC-RES-084" };
 const deEmpresa = (porDefecto: string) =>
   ({ porDefecto, usos: ["DE_FICHA"], fuente: DE_TIPOS_DE_EMPRESA }) as const;
 

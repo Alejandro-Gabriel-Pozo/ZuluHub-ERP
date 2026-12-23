@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "PERMISOS",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Tipos de habitación de la EMPRESA (solo nombre), asignables por sucursal; editarlos es permiso delegable y SUPUESTO: no exige alcance TODAS (lo anularía). Baja rechazada si está en uso.",
-  "que_cambia": "0234 y permiso tipos_de_empresa.editar. SUPUESTOS: un tipo de sucursal dado de baja cuenta como uso; no hay reactivar. Revertir el alcance: sumar el chequeo.",
-  "donde": "Plan B' de Tarifas, tramo B1. Según Padre, el dueño dijo «B con catálogo de empresa parece lo más razonable y efectivo que C en si misma»; la opción de alcance la eligió Padre el 23/12/2026, que la lleva al dueño."
+  "decision": "SUPUESTO: quien puede ver una tarifa ve el nombre de los productos que ella cobra, aunque no tenga permiso de ver productos. Nunca el catálogo entero; agregar un concepto sigue pidiéndolo.",
+  "que_cambia": "Sin esto, una empresa sin Catálogo o un rol sin ver productos no puede abrir la ficha de la tarifa.",
+  "donde": "src/modulos/tarifas/consultas/consultas.ts; aprobado por el orquestador 23/12/2026 (lo lleva al dueño)."
 }
