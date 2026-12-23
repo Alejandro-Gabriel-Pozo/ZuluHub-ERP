@@ -234,6 +234,7 @@ export function armarEditarTipoDeHabitacion(dependencias: DependenciasDeReservas
         "TIPO_DE_EMPRESA_YA_USADO_EN_LA_SUCURSAL",
         "TIPO_DE_EMPRESA_INACTIVO",
         "TIPO_DE_EMPRESA_NO_ENCONTRADO",
+        "TIPO_CON_PRECIOS_COMPARTIDOS",
       ],
     );
   };

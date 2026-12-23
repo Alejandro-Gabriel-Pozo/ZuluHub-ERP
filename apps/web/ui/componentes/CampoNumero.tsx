@@ -81,7 +81,8 @@ export function CampoNumero({
             ref={entrada}
             className={estilos["entrada"]}
             type="text"
-            inputMode="decimal"
+            // El teclado numérico de iPhone no tiene el «-»: donde se admite el signo va el teclado completo.
+            inputMode={regla.conSigno === true ? "text" : "decimal"}
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}

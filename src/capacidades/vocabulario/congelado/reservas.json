@@ -603,6 +603,13 @@
       "decision": "DEC-RES-084"
     }
   },
+  "reservas.error.tipo_con_precios_compartidos": {
+    "porDefecto": "Este tipo tiene precios en una tarifa compartida.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
   "reservas.calendario.titulo": {
     "porDefecto": "Calendario",
     "usos": ["DE_FICHA"],
@@ -1208,6 +1215,174 @@
   },
   "reservas.error.feriado_ya_existe": {
     "porDefecto": "Ya hay un feriado en esa fecha.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.reglas": {
+    "porDefecto": "Reglas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.agregar_regla": {
+    "porDefecto": "Agregar regla",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.cuando": {
+    "porDefecto": "Cuándo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.dia_de_semana": {
+    "porDefecto": "Día de la semana",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.feriado": {
+    "porDefecto": "Feriado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.dia": {
+    "porDefecto": "Día",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.habitacion": {
+    "porDefecto": "Habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.todos_los_tipos": {
+    "porDefecto": "Todos los tipos",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.armado": {
+    "porDefecto": "Armado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.todos_los_armados": {
+    "porDefecto": "Todos los armados",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.adultos": {
+    "porDefecto": "Adultos",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.todas_las_ocupaciones": {
+    "porDefecto": "Todas las ocupaciones",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.tipo": {
+    "porDefecto": "Tipo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.porcentaje": {
+    "porDefecto": "Porcentaje",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.monto_fijo": {
+    "porDefecto": "Monto fijo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.reemplazo": {
+    "porDefecto": "Precio de reemplazo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.valor": {
+    "porDefecto": "Valor",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.dia.1": {
+    "porDefecto": "Lunes",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.dia.2": {
+    "porDefecto": "Martes",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.dia.3": {
+    "porDefecto": "Miércoles",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.dia.4": {
+    "porDefecto": "Jueves",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.dia.5": {
+    "porDefecto": "Viernes",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.dia.6": {
+    "porDefecto": "Sábado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.dia.7": {
+    "porDefecto": "Domingo",
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-RES-077"

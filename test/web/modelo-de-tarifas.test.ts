@@ -11,8 +11,15 @@ import {
 const TARIFA = {
   id: "t-1",
   temporadas: [
-    { id: "p-1", desde: "2027-01-01", hasta: "2027-03-01", precios: {}, sinPrecio: [] },
-    { id: "p-2", desde: "2027-04-01", hasta: "2027-04-02", precios: {}, sinPrecio: ["Triple"] },
+    { id: "p-1", desde: "2027-01-01", hasta: "2027-03-01", precios: {}, sinPrecio: [], reglas: [] },
+    {
+      id: "p-2",
+      desde: "2027-04-01",
+      hasta: "2027-04-02",
+      precios: {},
+      sinPrecio: ["Triple"],
+      reglas: [],
+    },
   ],
   casillas: null,
   nombre: "Rack",

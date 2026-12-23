@@ -86,6 +86,18 @@ export interface RepositorioDeTiposDeHabitacion {
     sucursales: readonly string[] | null,
     incluirInactivos: boolean,
   ): Promise<readonly TipoDeHabitacion[]>;
+  /** Los tipos de esas sucursales y a qué tipo de la empresa corresponden, tomados `FOR SHARE` (el puerto `TiposPorSucursal` de tarifas). */
+  bloquearAsignaciones(
+    empresa: EmpresaId,
+    sucursales: readonly string[],
+  ): Promise<
+    readonly Readonly<{
+      categoriaId: string;
+      sucursalId: string;
+      tipoDeEmpresaId: string | null;
+      activa: boolean;
+    }>[]
+  >;
   /** Las capacidades de varios tipos a la vez (para la lista). */
   capacidadesDe(empresa: EmpresaId, tipos: readonly string[]): Promise<readonly CapacidadVigente[]>;
 }
@@ -283,6 +295,23 @@ export function crearRepositorioDeTiposDeHabitacion(
           .orderBy("id")
           .execute()
       ).map(aTipo);
+    },
+    async bloquearAsignaciones(empresa, sucursales) {
+      if (sucursales.length === 0) return [];
+      const filas = await db
+        .selectFrom("categoria_de_recurso")
+        .select(["id", "sucursal_id", "tipo_de_empresa_id", "activa"])
+        .where("empresa_id", "=", empresa)
+        .where("sucursal_id", "in", sucursales)
+        .orderBy("id")
+        .forShare()
+        .execute();
+      return filas.map((f) => ({
+        categoriaId: f.id,
+        sucursalId: f.sucursal_id,
+        tipoDeEmpresaId: f.tipo_de_empresa_id,
+        activa: f.activa,
+      }));
     },
     async capacidadesDe(empresa, tipos) {
       if (tipos.length === 0) return [];

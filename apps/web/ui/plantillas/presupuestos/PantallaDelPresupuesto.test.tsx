@@ -30,6 +30,8 @@ describe("la ficha del presupuesto", () => {
           validezHasta: "2026-12-31",
           estado: "ENVIADO",
           vencido: false,
+          confirmarAlAceptar: false,
+          conPdf: false,
           total: "2469",
           motivoDeRechazo: null,
           motivoDeAnulacion: null,

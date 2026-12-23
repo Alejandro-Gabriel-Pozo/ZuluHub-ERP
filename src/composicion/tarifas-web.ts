@@ -51,6 +51,7 @@ export type DependenciasDeTarifasWeb = Readonly<{
     | "agregarPeriodo"
     | "darDeBajaPeriodo"
     | "cargarValores"
+    | "cargarRegla"
     | "cargarFeriado"
     | "darDeBajaFeriado"
   >;
@@ -157,7 +158,13 @@ export async function verLaTarifa(
           cobro: c.cobro,
           incluido: c.incluido,
         })),
-        temporadas: temporadasConPrecios(r.valor.periodos, conceptos, valores, tipos),
+        temporadas: temporadasConPrecios(
+          r.valor.periodos,
+          conceptos,
+          valores,
+          r.valor.reglas,
+          tipos,
+        ),
         casillas: tipos === null ? null : casillasDeLaTarifa(tipos, conceptos),
       },
     };
@@ -181,7 +188,7 @@ export async function verLosProductosParaTarifas(
 }
 
 /** ¿La tarifa es de la sucursal de trabajo? Si no, la acción sale con el genérico, como si no existiera. */
-async function esDeLaSucursal(
+export async function esDeLaSucursal(
   d: DependenciasDeTarifasWeb,
   contexto: ContextoOperativo,
   sucursalId: string,

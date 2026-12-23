@@ -2393,15 +2393,25 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
+    "tarifas.vincularTarifa": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Tarifa compartida (B2): sin pantalla hasta que la propagacion de cambios (B3) este mergeada.",
+      "tramo": "B3",
+      "vence": "2027-02-28"
+    },
+    "tarifas.desvincularTarifa": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Tarifa compartida (B2): sin pantalla hasta que la propagacion de cambios (B3) este mergeada.",
+      "tramo": "B3",
+      "vence": "2027-02-28"
+    },
     "tarifas.cargarFeriado": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/tarifas"
     },
     "tarifas.cargarRegla": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.cargarValores": {
       "estado": "CON_PANTALLA",
@@ -2791,16 +2801,12 @@
       "vence": "2027-03-10"
     },
     "reservas.ajustarPrecio": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
-      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.copiarPrecioPactado": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
-      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.pactarPrecio": {
       "estado": "SOLO_SERVIDOR",
@@ -2817,10 +2823,8 @@
       "ruta": "web:/s/app/reservas/cortesias"
     },
     "reservas.quitarRenglones": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
-      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.crearEstadia": {
       "estado": "SOLO_SERVIDOR",

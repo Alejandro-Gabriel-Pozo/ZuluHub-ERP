@@ -54,3 +54,8 @@ const aplicarLaCuenta = () => leer(MIGRACION_DE_LA_CUENTA);
 /** Los conceptos de tarifa referencian los armados: quien revierte los armados los quita antes y los vuelve a poner al final. */
 export const revertirLosConceptos = () => leer(REVERSION_DE_CONCEPTOS);
 export const aplicarLosConceptos = () => leer(MIGRACION_DE_CONCEPTOS);
+
+/** Las tarifas compartidas agregan una columna y disparadores sobre las tarifas y sobre la asignación de tipos (0234): quien revierte algo de eso las quita primero y las vuelve a poner al final. */
+export const revertirLaCompartida = () =>
+  leer(archivoDe("reversiones", "_revertir_tarifa_compartida.sql"));
+export const aplicarLaCompartida = () => leer(archivoDe(".", "_tarifa_compartida.sql"));
