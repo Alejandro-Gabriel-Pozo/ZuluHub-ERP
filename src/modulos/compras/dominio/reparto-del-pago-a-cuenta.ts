@@ -10,8 +10,8 @@ import { ORDEN_DEL_PAGO_A_CUENTA, ordenDeLaRetencion } from "./pago-a-cuenta";
  * dinero: centavos enteros (`bigint`), sin reloj ni azar, nunca `number`.
  *
  * Retención PROPORCIONAL (DEC-COM-176, dueño, 14/12/2026, «Proporcional»): cuando un pago cubre varias facturas, cada retención se reparte proporcional a lo que ESTE pago imputa a cada factura
- * (`prorratearVariosConTopes`: el piso en centavos para cada factura y el sobrante del redondeo a la primera, la regla del dueño del 21/11/2026 para los repartos internos y la de la maqueta
- * aprobada: «el redondeo, a la primera»; la suma siempre igual a la retención; ninguna factura recibe más que lo imputado). Cada retención por separado (cada certificado queda repartido igual). Lo transferido de cada
+ * (`prorratearVariosConTopes`: el centavo al mayor resto, después al de mayor importe y después al orden de las facturas, DEC-COM-218; la suma siempre igual a la retención; ninguna factura recibe más que lo
+ * imputado; rige para lo nuevo, lo ya guardado no se recalcula). Cada retención por separado (cada certificado queda repartido igual). Lo transferido de cada
  * factura es lo que le falta para llegar a lo imputado. Previene: que la retención de un pago caiga entera en las últimas facturas (la regla anterior, «en orden»).
  */
 export type CargoParaElReparto = Readonly<{
