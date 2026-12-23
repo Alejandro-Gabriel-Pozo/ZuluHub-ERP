@@ -13,8 +13,9 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
  *
  *  1. Lo que el asiento imputa a comprobantes concretos hereda el centro de costo de cada comprobante (`imputaciones`).
  *  2. El resto («a cuenta», saldo inicial) se reparte proporcional a lo pendiente de cada centro, SOLO entre los centros con pendiente POSITIVO
- *     (decisión del dueño, 21/11), con la regla de DEC-COM-218: el centavo va al mayor resto; si empatan, al de mayor pendiente; si siguen, al
- *     primero del orden fijo. Los centros van en orden fijo: por id de sucursal ascendente y `null` al final.
+ *     (decisión del dueño, 21/11), con la regla de DEC-COM-218: el centavo va al mayor resto; si empatan, al de mayor importe; si siguen, al
+ *     primero del orden fijo. El importe de cada centro es aquí su pendiente, y es el mismo criterio que «la parte de mayor importe»: a igual resto,
+ *     más pendiente da una parte mayor. Los centros van en orden fijo: por id de sucursal ascendente y `null` al final.
  *  3. Si ningún centro tiene pendiente positivo, el resto va todo a «sin centro de costo».
  * Ejemplo: 10,00 «a cuenta» con el mismo pendiente en tres centros = 3,34 / 3,33 / 3,33. Si el resto no pasa lo pendiente total, ningún centro recibe más de lo que le queda.
  *
