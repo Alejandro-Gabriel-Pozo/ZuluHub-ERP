@@ -124,6 +124,11 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
       join(import.meta.dirname, "../../migraciones", "0221_devolucion_cubierta_por_nota.sql"),
       "utf8",
     );
+    // 0233: la que nota vigente cubre no se anula.
+    const cubiertaNoSeAnula = await readFile(
+      join(import.meta.dirname, "../../migraciones", "0233_devolucion_cubierta_no_se_anula.sql"),
+      "utf8",
+    );
     const correccionDeLoRecibido = await readFile(
       join(import.meta.dirname, "../../migraciones", "0098_correccion_de_lo_recibido.sql"),
       "utf8",
@@ -156,6 +161,7 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
     );
     const fijas = [
       ...notaPendiente.matchAll(/CONSTRAINT = '(\w+)'/g),
+      ...cubiertaNoSeAnula.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...frenosDeDevoluciones.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...vinculos.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...marcas.matchAll(/CONSTRAINT = '(\w+)'/g),

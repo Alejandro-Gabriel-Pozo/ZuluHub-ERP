@@ -6,6 +6,7 @@ import {
 } from "../../../servidor/plantilla-de-presupuesto";
 import {
   anularDesdeLaHoja,
+  firmarDesdeElDetalle,
   guardarElReemplazo,
   guardarLaEdicion,
   guardarUnPresupuestoNuevo,
@@ -76,4 +77,15 @@ export async function guardarPlantillaAccion(
 ): Promise<ResultadoDeHoja> {
   void previo;
   return guardarLaPlantillaDeLaHoja(fijado, datos);
+}
+
+export async function firmarPresupuestoAccion(
+  presupuestoId: string,
+  versionEsperada: number,
+  previo: ResultadoDeHoja,
+  datos: FormData,
+): Promise<ResultadoDeHoja> {
+  void previo;
+  void datos;
+  return firmarDesdeElDetalle(presupuestoId, versionEsperada);
 }

@@ -236,6 +236,7 @@ export function cargarLaCaja(
             cuentaNombre: m.cuentaNombre,
             importe: m.importe,
             motivo: m.motivo,
+            ingreso: m.ingreso,
             anulaA: m.anulaA,
             anuladoPor: m.anuladoPor,
             registradoEn: m.registradoEn,

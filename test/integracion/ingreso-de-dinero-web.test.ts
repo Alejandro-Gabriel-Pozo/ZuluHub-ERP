@@ -6,6 +6,7 @@ import {
   anularElIngresoDeDinero,
   cargarLosIngresosDeLasSesiones,
   cargarLosMediosDelIngreso,
+  devolverElIngresoDeDinero,
   registrarElIngresoDeDinero,
   type DependenciasDeSesionDeCajaWeb,
 } from "../../src/composicion/sesion-de-caja-web";
@@ -16,6 +17,7 @@ import {
   instanteLocal,
   type MundoDeOperacion,
 } from "./caja-operacion-apoyo";
+import { personaId } from "../../src/primitivas/identificadores/marca";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 
 /**
@@ -137,10 +139,19 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
       await filas<{ id: string }>("select id from sesion_caja where empresa_id = $1", [m.empresa])
     )[0]?.id as string;
     const lista = await d.consultas().movimientosDeSesion(ctx(m, 7), { sesionId: sesion });
-    expect(lista.ok && lista.valor.movimientos.map((x) => x.nombre).sort()).toEqual([
-      "FONDO_INICIAL",
-      "INGRESO_DE_DINERO",
+    expect(
+      lista.ok && lista.valor.movimientos.map((x) => [x.nombre, x.importe.monto, x.ingreso]).sort(),
+    ).toEqual([
+      ["FONDO_INICIAL", "1000.00", null],
+      [
+        "INGRESO_DE_DINERO",
+        "250.50",
+        { concepto: "Seña de una reserva", quienPago: "Persona de ejemplo" },
+      ],
     ]);
+    // El rótulo no cambia ningún total: lo esperado por medio es el fondo más el ingreso.
+    const resumen = await d.consultas().resumenDeSesion(ctx(m, 8), { sesionId: sesion });
+    expect(resumen.ok && resumen.valor.lineas.map((l) => l.esperado.monto)).toEqual(["1250.50"]);
   });
 
   it("CONCURRENCIA: dos envíos a la vez con la misma clave son UN ingreso", async () => {
@@ -233,6 +244,117 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
     expect(await contar("movimiento_caja", m, "and clase = 'ANULACION'")).toBe(0);
   });
 
+  /** Un ingreso de 250.50 en efectivo ya registrado, su sesión y el pedido de devolverlo. */
+  const conIngreso = async () => {
+    const armado = await armar();
+    const hecho = await registrarElIngresoDeDinero(d, ctx(armado.m, 5), armado.pedido());
+    if (!hecho.ok) throw new Error(codigoDe(hecho));
+    const ingresoId = hecho.dato.movimientoDeDineroId;
+    const sesion = (
+      await filas<{ id: string }>("select id from sesion_caja where empresa_id = $1", [
+        armado.m.empresa,
+      ])
+    )[0]?.id as string;
+    const devolucion = (extra: Record<string, unknown> = {}) => ({
+      claveDeIdempotencia: clave(),
+      cajaId: armado.m.cajaId,
+      ingresoId,
+      medioDePagoId: armado.efectivo,
+      cuentaDeCobroId: null,
+      importe: "200.00",
+      motivo: "Canceló la visita",
+      ...extra,
+    });
+    const devuelto = async () => {
+      const leido = await cargarLosIngresosDeLasSesiones(d, ctx(armado.m, 20), [sesion]);
+      if (!leido.ok) throw new Error(codigoDe(leido));
+      return leido.dato[sesion]?.find((x) => x.id === ingresoId)?.devuelto.monto;
+    };
+    const salidas = () => contar("movimiento_de_dinero", armado.m, "and devuelve_a is not null");
+    return { ...armado, sesion, ingresoId, devolucion, devuelto, salidas };
+  };
+
+  it("devolver: sale del efectivo, la lista muestra lo devuelto; repetir la misma clave (también a la vez) no devuelve dos veces; anulada la devolución deja de contar", async () => {
+    const { m, devolucion, devuelto, salidas } = await conIngreso();
+    const unico = devolucion();
+    const [a, b] = await Promise.all([
+      devolverElIngresoDeDinero(d, ctx(m, 10), unico),
+      devolverElIngresoDeDinero(d, ctx(m, 10), unico),
+    ]);
+    const c = await devolverElIngresoDeDinero(d, ctx(m, 11), unico);
+    expect([codigoDe(a), codigoDe(b), codigoDe(c)]).toEqual(["OK", "OK", "OK"]);
+    expect(c.ok && c.dato.yaExistia).toBe(true);
+    expect(await salidas()).toBe(1);
+    expect(await esperado(m)).toBe("1050.50");
+    expect(await devuelto()).toBe("200.00");
+
+    const id = (
+      await filas<{ id: string }>(
+        "select id from movimiento_de_dinero where empresa_id = $1 and devuelve_a is not null",
+        [m.empresa],
+      )
+    )[0]?.id as string;
+    const anulada = await armarCaja(entorno).casos.anularDevolucion(ctx(m, 12), {
+      claveDeIdempotencia: clave(),
+      devolucionId: id,
+      motivo: "No correspondía",
+    });
+    expect(anulada.ok).toBe(true);
+    expect(await devuelto()).toBe("0.00");
+  });
+
+  it("CONCURRENCIA: dos devoluciones distintas a la vez que juntas pasan lo cobrado: entra una sola", async () => {
+    const { m, devolucion, devuelto, salidas } = await conIngreso();
+    const [a, b] = await Promise.all([
+      devolverElIngresoDeDinero(d, ctx(m, 10), devolucion()),
+      devolverElIngresoDeDinero(d, ctx(m, 10), devolucion()),
+    ]);
+    expect([codigoDe(a), codigoDe(b)].sort()).toEqual(["CAJA_ACCION_NO_PERMITIDA", "OK"]);
+    expect(await salidas()).toBe(1);
+    // Nada a medias: la que perdió no dejó egreso de caja ni auditoría.
+    expect(await contar("movimiento_caja", m, "and importe < 0")).toBe(1);
+    expect(await contar("auditoria_empresa", m, "and accion = 'INGRESO_DE_DINERO_DEVUELTO'")).toBe(
+      1,
+    );
+    expect(await devuelto()).toBe("200.00");
+    expect(await esperado(m)).toBe("1050.50");
+  });
+
+  it("devolver: el operador y otra empresa son rechazados sin escribir; el importe mal escrito tampoco entra", async () => {
+    const { m, devolucion, salidas } = await conIngreso();
+    const operador = await sumarPersona(dueno, m, "OPERADOR", true);
+    const delOperador = await devolverElIngresoDeDinero(
+      d,
+      conAhora(operador(), ctx(m, 10).ahora),
+      devolucion(),
+    );
+    expect(delOperador.ok).toBe(false);
+    const ajena = await armar();
+    const deOtra = await devolverElIngresoDeDinero(d, ctx(ajena.m, 11), devolucion());
+    expect(codigoDe(deOtra)).toBe("CAJA_ACCION_NO_PERMITIDA");
+    for (const importe of ["-5.00", "0", "1,50", 200]) {
+      const mal = await devolverElIngresoDeDinero(d, ctx(m, 12), devolucion({ importe }));
+      expect(mal.ok).toBe(false);
+    }
+    expect(await salidas()).toBe(0);
+    expect(await esperado(m)).toBe("1250.50");
+  });
+
+  it("devolver sin efectivo suficiente en la caja: avisa con su propio texto y no escribe", async () => {
+    const { m, sesion, devolucion, salidas } = await conIngreso();
+    const retiro = await d.casosDeUso().registrarMovimientoManual(ctx(m, 9), {
+      claveDeIdempotencia: clave(),
+      sesionId: sesion,
+      sentido: "EGRESO",
+      importe: { moneda: "ARS", monto: "1100.00" },
+      motivo: "Retiro a caja fuerte",
+    });
+    expect(retiro.ok).toBe(true);
+    const r = await devolverElIngresoDeDinero(d, ctx(m, 10), devolucion());
+    expect(codigoDe(r)).toBe("CAJA_SIN_EFECTIVO_SUFICIENTE");
+    expect(await salidas()).toBe(0);
+  });
+
   it("la lista de la sesión: del más reciente al más antiguo, con medio, concepto y quién; el anulado marcado; otra empresa no la ve", async () => {
     const { m, pedido } = await armar();
     const primero = await registrarElIngresoDeDinero(d, ctx(m, 5), pedido());
@@ -260,6 +382,7 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
         concepto: null,
         quienPago: null,
         anulado: false,
+        devuelto: { moneda: "ARS", monto: "0.00" },
         medios: [{ medioTipo: "EFECTIVO", medioNombre: null, cuentaNombre: null }],
       },
       {
@@ -268,6 +391,7 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
         concepto: "Seña de una reserva",
         quienPago: "Persona de ejemplo",
         anulado: true,
+        devuelto: { moneda: "ARS", monto: "0.00" },
         medios: [{ medioTipo: "EFECTIVO", medioNombre: null, cuentaNombre: null }],
       },
     ]);
@@ -276,6 +400,49 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
     expect(deOtra.ok).toBe(false);
     const sinSesiones = await cargarLosIngresosDeLasSesiones(d, ctx(m, 9), []);
     expect(sinSesiones.ok && sinSesiones.dato).toEqual({});
+  });
+
+  it("concepto y nombre con signos llegan tal cual como texto y no cambian los totales; una persona sin rol no recibe ni el concepto ni el nombre en ninguna lectura", async () => {
+    const { m, pedido } = await armar();
+    const concepto = "Leña & 'cía' (50%) #3";
+    const quien = "María O'Brien-Vasco (h.)";
+    const hecho = await registrarElIngresoDeDinero(
+      d,
+      ctx(m, 5),
+      pedido({ concepto, quienPago: quien }),
+    );
+    if (!hecho.ok) throw new Error(codigoDe(hecho));
+    const sesion = (
+      await filas<{ id: string }>("select id from sesion_caja where empresa_id = $1", [m.empresa])
+    )[0]?.id as string;
+    const lista = await d.consultas().movimientosDeSesion(ctx(m, 6), { sesionId: sesion });
+    expect(lista.ok && lista.valor.movimientos.find((x) => x.ingreso !== null)?.ingreso).toEqual({
+      concepto,
+      quienPago: quien,
+    });
+    expect(await esperado(m)).toBe("1250.50");
+
+    // Sin membresía en la empresa no hay rol, así que no hay `cajas.ver`: ninguna de las lecturas que alimentan las dos pantallas devuelve los datos.
+    const sinRol = { ...ctx(m, 7), personaId: personaId(randomUUID()) };
+    const fecha = (
+      await filas<{ fecha: string }>(
+        "select fecha_negocio::text as fecha from sesion_caja where id = $1",
+        [sesion],
+      )
+    )[0]?.fecha as string;
+    const lecturas = [
+      await d.consultas().movimientosDeSesion(sinRol, { sesionId: sesion }),
+      await armarCaja(entorno).consultas.cobrosDeLaJornada(sinRol, {
+        sucursalId: m.sucursal,
+        fechaDeNegocio: fecha,
+      }),
+      await cargarLosIngresosDeLasSesiones(d, sinRol, [sesion]),
+    ];
+    for (const lectura of lecturas) {
+      expect(lectura.ok).toBe(false);
+      expect(JSON.stringify(lectura)).not.toContain("Leña");
+      expect(JSON.stringify(lectura)).not.toContain("Vasco");
+    }
   });
 
   it("un pedido mal formado es el genérico y no escribe; los medios que se ofrecen son los activos de la empresa", async () => {

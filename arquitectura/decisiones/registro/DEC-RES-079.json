@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-079",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Al copiar el precio de una noche, un concepto que la tarifa cobra 0 se copia en 0 con la tarifa y el valor de la noche de origen: no se vuelve a cotizar el destino.",
+  "que_cambia": "Copiar precio deja de rechazar noches con un concepto no incluido cargado en 0. Sin migración.",
+  "donde": "Respuesta del orquestador del 23/12/2026 (tarea «0 no incluido»); src/modulos/reservas/dominio/precio-pactado.ts"
+}

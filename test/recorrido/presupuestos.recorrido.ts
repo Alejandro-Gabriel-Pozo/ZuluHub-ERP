@@ -150,12 +150,12 @@ describe.skipIf(base === null)("recorrido de presupuestos", () => {
     await c.query(
       `with quien as (select persona_id from membresia where empresa_id = $1 limit 1),
             firma as (
-              insert into archivo_de_presupuesto (id, empresa_id, clase, tipo_de_contenido, tamano_en_bytes, huella_sha256, clave_del_objeto, cargado_por)
-              select n.id, $1, 'FIRMA', 'image/png', 10, repeat('a', 64), 'archivos/' || $1::text || '/' || n.id::text, persona_id
+              insert into archivo_de_presupuesto (id, empresa_id, tipo_de_contenido, tamano_en_bytes, huella_sha256, clave_del_objeto, cargado_por)
+              select n.id, $1, 'image/png', 10, repeat('a', 64), 'archivos/' || $1::text || '/' || n.id::text, persona_id
                 from quien, (select gen_random_uuid() as id) n
               returning id, cargado_por)
-       insert into plantilla_de_presupuesto (id, empresa_id, version, razon_social, cuit, firmante, cargo, firma_id, huella, creada_por)
-       select gen_random_uuid(), $1, 1, 'Hostería de Prueba', '30123456781', 'Persona de Prueba', 'Gerencia', id, repeat('b', 64), cargado_por from firma`,
+       insert into plantilla_de_presupuesto (id, empresa_id, version, firmante, cargo, firma_id, huella, creada_por)
+       select gen_random_uuid(), $1, 1, 'Persona de Prueba', 'Gerencia', id, repeat('b', 64), cargado_por from firma`,
       [mundo.empresa],
     );
     await c.query("commit");
@@ -167,7 +167,7 @@ describe.skipIf(base === null)("recorrido de presupuestos", () => {
     expect(pagina.url()).toBe(`${mundo.url}/presupuestos/plantilla`);
     await pagina.getByLabel("Cargo", { exact: true }).fill("Administración");
     await pagina.getByLabel("CBU", { exact: true }).fill("0000123200000000456780");
-    await pagina.getByLabel("Mail", { exact: true }).fill("cuentas@ejemplo.test");
+    await pagina.getByLabel("Alias", { exact: true }).fill("prueba.alias");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await pagina.getByRole("button", { name: "Guardar" }).dblclick();
     // Al guardar, la página se vuelve a armar con la versión nueva.
@@ -186,19 +186,43 @@ describe.skipIf(base === null)("recorrido de presupuestos", () => {
     await pagina.waitForLoadState("networkidle");
     expect(
       await filas(
-        "select version, cargo, cbu, correo from plantilla_de_presupuesto where empresa_id = $1 order by version",
+        "select version, cargo, cbu, alias from plantilla_de_presupuesto where empresa_id = $1 order by version",
         [mundo.empresa],
       ),
     ).toEqual([
-      { version: 1, cargo: "Gerencia", cbu: null, correo: null },
+      { version: 1, cargo: "Gerencia", cbu: null, alias: null },
       {
         version: 2,
         cargo: "Administración",
         cbu: "0000123200000000456780",
-        correo: "cuentas@ejemplo.test",
+        alias: "prueba.alias",
       },
     ]);
     expect(await pagina.getByLabel("Cargo", { exact: true }).inputValue()).toBe("Administración");
     expect(vigilante.tomar()).toEqual([]);
+  });
+
+  /** Sin almacén de archivos en esta app: el borrador se dibuja (no necesita imágenes guardadas) y firmar no puede; la firma completa la cubren las pruebas de integración. */
+  it("de un borrador baja el PDF sin firma; firmar sin almacén no lo envía", async () => {
+    await pagina.goto(`${mundo.url}/presupuestos/nuevo`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina
+      .getByLabel("Cliente", { exact: true })
+      .selectOption({ label: "Organismo de Ejemplo" });
+    await pagina.getByLabel("Título", { exact: true }).fill("Almuerzo de trabajo");
+    await pagina.getByLabel("Vale hasta").fill("2030-01-31");
+    await pagina.getByLabel("Sección", { exact: true }).fill("Restaurante");
+    await llenarElRenglon("Menú del día", "1");
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.waitForURL(/\/presupuestos\/[0-9a-f-]{36}$/);
+    await pagina.waitForLoadState("networkidle");
+    const descarga = pagina.waitForEvent("download");
+    await pagina.getByRole("link", { name: "Ver borrador" }).click();
+    const archivo = await descarga;
+    expect(archivo.suggestedFilename()).toBe("Presupuesto-3-borrador.pdf");
+    await pagina.getByRole("button", { name: "Firmar y marcar como enviado" }).dblclick();
+    await pagina.getByText("Esta acción no está permitida").waitFor();
+    expect((await presupuestos()).at(-1)).toMatchObject({ numero: 3, estado: "BORRADOR" });
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
   });
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import {
+  alCopiarSigueSiendoDeTarifa,
   esCero,
   importeDeRenglon,
   importeInverso,
@@ -117,17 +118,36 @@ describe("precio pactado: dominio", () => {
     expect(sumaMenorQue(["60.00", "39.99"], ["100.00"])).toBe(true);
   });
 
-  it("el precio de una noche se copia si cobra algo y todo lo que está en cero es un incluido", () => {
-    const r = (importe: string, clave: string | null) => ({ importe, clave });
-    const base = r("70000.00", "ARMADO");
+  const fila = (
+    importe: string,
+    clave: string | null,
+    origen: "TARIFA" | "MANUAL" | "PACTADO" = "MANUAL",
+    motivoDeCortesia: string | null = null,
+  ) => ({ importe, clave, origen, motivoDeCortesia });
+
+  it("el precio de una noche se copia si cobra algo y lo que está en cero es un incluido o un cero de la tarifa", () => {
+    const base = fila("70000.00", "ARMADO", "TARIFA");
     expect(seCopiaElPrecioDeLaNoche([base])).toBe(true);
-    expect(seCopiaElPrecioDeLaNoche([r("100.00", null)])).toBe(true);
-    expect(seCopiaElPrecioDeLaNoche([base, r("0.00", "INCLUIDO")])).toBe(true);
-    expect(seCopiaElPrecioDeLaNoche([base, r("0.00", "MENOR_INCLUIDO")])).toBe(true);
-    expect(seCopiaElPrecioDeLaNoche([base, r("0.00", "MENOR")])).toBe(false);
-    expect(seCopiaElPrecioDeLaNoche([base, r("0.00", null)])).toBe(false);
-    expect(seCopiaElPrecioDeLaNoche([r("0.00", "ARMADO"), r("0.00", "INCLUIDO")])).toBe(false);
-    expect(seCopiaElPrecioDeLaNoche([r("0.00", "INCLUIDO")])).toBe(false);
+    expect(seCopiaElPrecioDeLaNoche([fila("100.00", null)])).toBe(true);
+    expect(seCopiaElPrecioDeLaNoche([base, fila("0.00", "INCLUIDO", "PACTADO")])).toBe(true);
+    expect(seCopiaElPrecioDeLaNoche([base, fila("0.00", "MENOR_INCLUIDO", "TARIFA")])).toBe(true);
+    expect(seCopiaElPrecioDeLaNoche([base, fila("0.00", "ADULTO", "TARIFA")])).toBe(true);
+    expect(seCopiaElPrecioDeLaNoche([base, fila("0.00", "MENOR", "MANUAL")])).toBe(false);
+    expect(seCopiaElPrecioDeLaNoche([base, fila("0.00", null, "PACTADO")])).toBe(false);
+    expect(seCopiaElPrecioDeLaNoche([base, fila("0.00", "ADULTO", "TARIFA", "Regalo")])).toBe(
+      false,
+    );
+    expect(seCopiaElPrecioDeLaNoche([fila("0.00", "ARMADO", "TARIFA")])).toBe(false);
+    expect(seCopiaElPrecioDeLaNoche([fila("0.00", "INCLUIDO", "PACTADO")])).toBe(false);
     expect(seCopiaElPrecioDeLaNoche([])).toBe(false);
+  });
+
+  it("al copiar, solo el cero de la tarifa (no incluido, sin motivo) conserva su origen", () => {
+    expect(alCopiarSigueSiendoDeTarifa(fila("0.00", "ADULTO", "TARIFA"))).toBe(true);
+    expect(alCopiarSigueSiendoDeTarifa(fila("0.01", "ADULTO", "TARIFA"))).toBe(false);
+    expect(alCopiarSigueSiendoDeTarifa(fila("0.00", "ADULTO", "MANUAL"))).toBe(false);
+    expect(alCopiarSigueSiendoDeTarifa(fila("0.00", "ADULTO", "TARIFA", "Regalo"))).toBe(false);
+    expect(alCopiarSigueSiendoDeTarifa(fila("0.00", "INCLUIDO", "TARIFA"))).toBe(false);
+    expect(alCopiarSigueSiendoDeTarifa(fila("0.00", "MENOR_INCLUIDO", "TARIFA"))).toBe(false);
   });
 });

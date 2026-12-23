@@ -5,7 +5,7 @@ import {
   errorDeCodigo,
   type Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
-import { restaurarConexion, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { FichaDelTicket } from "./FichaDelTicket.cliente";
 import type { DevolucionAnulada, DevolucionHecha, HojaDeDevolver } from "./modelo-de-devolver";
@@ -117,7 +117,7 @@ type Anular = (pedido: unknown) => Promise<Respuesta<DevolucionAnulada>>;
 
 function armar(
   hoja: HojaDeDevolver | null,
-  opciones: Readonly<{ devolver?: Devolver; anular?: Anular }> = {},
+  opciones: Readonly<{ devolver?: Devolver; anular?: Anular; ofreceSinNota?: boolean }> = {},
 ) {
   const devolver = vi.fn<Devolver>(opciones.devolver ?? (() => Promise.resolve(HECHA)));
   const anularDevolucion = vi.fn<Anular>(opciones.anular ?? (() => Promise.resolve(ANULADA)));
@@ -129,6 +129,7 @@ function armar(
       anular={() => Promise.resolve(GENERICO)}
       imprimir={() => Promise.resolve(GENERICO)}
       hojaDeDevolver={h}
+      ofreceSinNota={opciones.ofreceSinNota}
       devolver={devolver}
       anularDevolucion={anularDevolucion}
       esperaEntreVerificacionesMs={10}
@@ -207,6 +208,66 @@ describe("«Devolver» en la ficha del ticket", () => {
       }),
     );
     expect(page.getByRole("dialog").elements()).toHaveLength(0);
+  });
+
+  it("C2: sin el permiso la casilla «Devolver sin nota de crédito» no está; con el permiso aparece desmarcada y sin marcar el pedido no la lleva; es accesible", async () => {
+    const sin = armar(HOJA);
+    const pantalla = await render(sin.elemento(FICHA));
+    await userEvent.click(boton("Devolver"));
+    expect(page.getByRole("checkbox").elements()).toHaveLength(0);
+    await pantalla.unmount();
+
+    const con = armar(HOJA, { ofreceSinNota: true });
+    await render(con.elemento(FICHA));
+    await userEvent.click(boton("Devolver"));
+    const hoja = page.getByRole("dialog");
+    await expect
+      .element(hoja.getByRole("checkbox", { name: "Devolver sin nota de crédito" }))
+      .not.toBeChecked();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Efectivo" }), "100");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Error");
+    await userEvent.click(hoja.getByRole("button", { name: "Devolver", exact: true }));
+    await vi.waitFor(() => {
+      expect(con.devolver).toHaveBeenCalledTimes(1);
+    });
+    expect(Object.keys(con.devolver.mock.calls[0]?.[0] as object)).not.toContain(
+      "sinNotaDeCredito",
+    );
+  });
+
+  it("C2: rechazada sin marcar, se marca y se reenvía: lleva la marca y OTRA clave; el doble toque es un solo envío", async () => {
+    let entregar: (r: Respuesta<DevolucionHecha>) => void = () => undefined;
+    const { devolver, elemento } = armar(HOJA, { ofreceSinNota: true });
+    devolver.mockImplementationOnce(() => Promise.resolve(GENERICO as Respuesta<DevolucionHecha>));
+    devolver.mockImplementationOnce(
+      () =>
+        new Promise((resolver) => {
+          entregar = resolver;
+        }),
+    );
+    await render(elemento(FICHA));
+    await userEvent.click(boton("Devolver"));
+    const hoja = page.getByRole("dialog");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Efectivo" }), "100");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Error");
+    const enviar = hoja.getByRole("button", { name: "Devolver", exact: true });
+    await userEvent.click(enviar);
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+    await userEvent.click(hoja.getByRole("checkbox", { name: "Devolver sin nota de crédito" }));
+    tocar(enviar);
+    tocar(enviar);
+    await vi.waitFor(() => {
+      expect(devolver).toHaveBeenCalledTimes(2);
+    });
+    entregar(HECHA);
+    await vi.waitFor(() => {
+      expect(page.getByRole("dialog").elements()).toHaveLength(0);
+    });
+    const [primero, segundo] = devolver.mock.calls.map((c) => c[0] as Record<string, unknown>);
+    expect(segundo?.["sinNotaDeCredito"]).toBe(true);
+    expect(segundo?.["claveIdempotencia"]).not.toBe(primero?.["claveIdempotencia"]);
+    expect(devolver).toHaveBeenCalledTimes(2);
   });
 
   it("VFCP-10: «Agregar otro medio» ofrece cualquier medio activo; manda ese par con su importe junto a los del cobro y lo puede quitar", async () => {

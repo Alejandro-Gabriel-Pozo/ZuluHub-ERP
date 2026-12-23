@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-230",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La nota de crédito o débito del proveedor propone la alícuota de la factura asociada; si la factura tiene varias, queda «sin elegir» y no se puede guardar hasta elegir",
+  "que_cambia": "SUPUESTO. Cambia solo lo propuesto: se puede elegir otra y lo ya cargado no se toca. Si se corrige: proponer otro valor o uno fijo al abrir el formulario",
+  "donde": "Plan N3 aprobado por el orquestador, supuestos confirmados. apps/web/ui/plantillas/compras/notas/modelo-de-pedido-de-nota.ts"
+}

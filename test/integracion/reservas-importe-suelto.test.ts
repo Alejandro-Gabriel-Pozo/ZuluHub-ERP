@@ -192,4 +192,73 @@ describe.skipIf(base === null)("reservas: importe suelto con permiso", () => {
     expect(error(await casos.editarEstadia(otra.ctx(), cambio))).toBe("ESTADIA_NO_ENCONTRADA");
     expect(await importeDe(e.id)).toBe("1000.00");
   });
+
+  const escrito = async (estadiaId: string) =>
+    (
+      await dueno.query<{ estadias: string; constancias: string }>(
+        `select (select count(*) from estadia where id = $1::uuid) as estadias,
+                (select count(*) from auditoria_empresa where entidad_id = $1::text) as constancias`,
+        [estadiaId],
+      )
+    ).rows[0];
+  const edicion = (
+    estadiaId: string,
+    titular: string,
+    importePactado: string | null,
+    v: number,
+  ) => ({
+    estadiaId,
+    versionEsperada: v,
+    titular,
+    adultos: 2,
+    menores: 0,
+    importePactado,
+  });
+
+  it("un importe en cero no se carga, ni solo ni dentro de una reserva, aunque se repita y con permiso", async () => {
+    const conPermiso = await delegado();
+    for (const cero of ["0", "0.00", "000.0"]) {
+      const p = await pedido(cero);
+      expect(error(await casos.crearEstadia(conPermiso, p))).toBe("IMPORTE_INVALIDO");
+      expect(error(await casos.crearEstadia(conPermiso, p))).toBe("IMPORTE_INVALIDO");
+      expect(await escrito(p.id)).toEqual({ estadias: "0", constancias: "0" });
+    }
+    const bien = await pedido("5");
+    const enCero = await pedido("0");
+    const reserva = { id: id(), habitaciones: [bien, enCero] };
+    expect(error(await casos.crearReserva(m.ctx(), reserva))).toBe("IMPORTE_INVALIDO");
+    expect(await escrito(bien.id)).toEqual({ estadias: "0", constancias: "0" });
+    // El menor importe posible sí se carga, y sin permiso el cero se rechaza por permiso, como cualquier importe.
+    expect(valor(await casos.crearEstadia(m.ctx(), await pedido("0.01"))).yaExistia).toBe(false);
+    const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
+    expect(error(await casos.crearEstadia(operador(), await pedido("0")))).toBe("SIN_PERMISO");
+  });
+
+  it("al editar no se pone en cero; borrarlo o cambiarlo por otro sí, y dos a la vez no dejan cero", async () => {
+    const e = valor(await casos.crearEstadia(m.ctx(), await pedido("1000"))).estadia;
+    const aCero = edicion(e.id, "Ana Pérez", "0", e.version);
+    expect(error(await casos.editarEstadia(m.ctx(), aCero))).toBe("IMPORTE_INVALIDO");
+    expect(error(await casos.editarEstadia(m.ctx(), aCero))).toBe("IMPORTE_INVALIDO");
+    expect(await importeDe(e.id)).toBe("1000.00");
+    const dos = await Promise.all([
+      casos.editarEstadia(m.ctx(), aCero),
+      casos.editarEstadia(m.ctx(), edicion(e.id, "Ana Pérez", null, e.version)),
+    ]);
+    expect(dos.map((r) => r.ok)).toEqual([false, true]);
+    expect(await importeDe(e.id)).toBeNull();
+  });
+
+  it("un cero ya guardado no se toca: repetir el alta lo devuelve y se corrige al huésped dejándolo", async () => {
+    const p = await pedido("7");
+    const e = valor(await casos.crearEstadia(m.ctx(), p)).estadia;
+    await dueno.query("update estadia set importe_pactado = 0 where id = $1", [e.id]);
+    expect(valor(await casos.crearEstadia(m.ctx(), { ...p, importePactado: "0" })).yaExistia).toBe(
+      true,
+    );
+    // El cambio a mano de la base sube la versión de la fila.
+    const corregido = edicion(e.id, "Ana Gómez", "0", e.version + 1);
+    expect(valor(await casos.editarEstadia(m.ctx(), corregido)).yaEstaba).toBe(false);
+    expect(valor(await casos.editarEstadia(m.ctx(), corregido)).yaEstaba).toBe(true);
+    expect(await importeDe(e.id)).toBe("0.00");
+  });
 });

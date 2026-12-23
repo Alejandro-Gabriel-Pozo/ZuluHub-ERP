@@ -41,6 +41,7 @@ export type TextosDeCompras = Readonly<{
   nuevaCompra: string;
   exportar: string;
   declararPago: string;
+  facturaConDiferencias: string;
   notasDeCredito: string;
   cambiarElComprobante: string;
   cargarFactura: string;
@@ -93,6 +94,7 @@ export function textosDeCompras(): TextosDeCompras {
     nuevaCompra: texto({}, "compras.compra.nueva_compra"),
     exportar: texto({}, "compras.exportacion.exportar"),
     declararPago: texto({}, "compras.pago.declarar"),
+    facturaConDiferencias: texto({}, "compras.diferencia.sin_resolver_al_pagar"),
     notasDeCredito: texto({}, "compras.factura.notas_de_credito"),
     cambiarElComprobante: texto({}, "compras.reemplazo.cambiar_comprobante"),
     cargarFactura: texto({}, "compras.factura.cargar_factura"),

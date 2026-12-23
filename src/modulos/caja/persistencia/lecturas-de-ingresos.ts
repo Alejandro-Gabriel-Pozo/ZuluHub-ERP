@@ -6,6 +6,7 @@ import { esUuid } from "../dominio/identificadores";
 import { ORIGEN_DEL_MOVIMIENTO_DE_DINERO } from "../dominio/movimiento-de-dinero";
 import type { TipoDeMedio } from "../estados";
 import type { CajaDb } from "./esquema";
+import { DEVOLUCION_SIN_ANULAR } from "./hechos-de-un-cobro";
 
 /** Un ingreso de dinero de una sesión tal como se lista para poder anularlo. `anulado`: sus cobros tienen su anulación espejo (se anulan todos o ninguno). */
 export type IngresoDeLaSesion = Readonly<{
@@ -14,6 +15,8 @@ export type IngresoDeLaSesion = Readonly<{
   concepto: string | null;
   terceroNombre: string | null;
   anulado: boolean;
+  /** Lo devuelto hasta ahora (las devoluciones anuladas no cuentan); cero si no se devolvió nada. */
+  devuelto: Importe;
   /** Con qué se cobró, en el orden de los cobros. */
   medios: readonly Readonly<{
     medioTipo: TipoDeMedio;
@@ -22,7 +25,15 @@ export type IngresoDeLaSesion = Readonly<{
   }>[];
 }>;
 
+/** Lo que rotula el cobro de un ingreso: por qué se cobró y quién pagó (`null`: no se dijo). */
+export type DatosDeUnIngreso = Readonly<{ concepto: string | null; quienPago: string | null }>;
+
 export interface LecturasDeIngresos {
+  /** El concepto y quién pagó de los ingresos cuyo id está en la lista (los ids que no son de un ingreso de la empresa no vuelven). Solo lectura. */
+  datosDeIngresos(
+    empresa: EmpresaId,
+    ids: readonly string[],
+  ): Promise<ReadonlyMap<string, DatosDeUnIngreso>>;
   /** Los ingresos de dinero de UNA sesión, del más reciente al más antiguo, hasta `limite`. Solo lectura, con la empresa en cada filtro. */
   ingresosDeLaSesion(
     empresa: EmpresaId,
@@ -33,6 +44,24 @@ export interface LecturasDeIngresos {
 
 export function crearLecturasDeIngresos(db: Kysely<CajaDb>): LecturasDeIngresos {
   return {
+    async datosDeIngresos(empresa, ids) {
+      const validos = ids.filter(esUuid);
+      if (validos.length === 0) return new Map();
+      const { rows } = await sql<{
+        id: string;
+        concepto: string | null;
+        tercero_nombre: string | null;
+      }>`
+        select d.id, d.concepto, d.tercero_nombre
+          from movimiento_de_dinero d
+         where d.empresa_id = ${empresa}::uuid and d.sentido = 'ENTRADA' and d.id = any(${validos}::uuid[])`.execute(
+        db,
+      );
+      return new Map(
+        rows.map((f) => [f.id, { concepto: f.concepto, quienPago: f.tercero_nombre }]),
+      );
+    },
+
     async ingresosDeLaSesion(empresa, sesionId, limite) {
       if (!esUuid(sesionId)) return [];
       const { rows: actos } = await sql<{
@@ -40,11 +69,14 @@ export function crearLecturasDeIngresos(db: Kysely<CajaDb>): LecturasDeIngresos 
         importe: string;
         concepto: string | null;
         tercero_nombre: string | null;
+        devuelto: string;
       }>`
-        select d.id, d.importe::text as importe, d.concepto, d.tercero_nombre
-          from movimiento_de_dinero d
-         where d.empresa_id = ${empresa}::uuid and d.sesion_id = ${sesionId}::uuid and d.sentido = 'ENTRADA'
-         order by d.registrado_en desc, d.id desc
+        select i.id, i.importe::text as importe, i.concepto, i.tercero_nombre,
+               (select coalesce(sum(d.importe), 0)::numeric(18,2)::text from movimiento_de_dinero d
+                 where d.empresa_id = i.empresa_id and d.devuelve_a = i.id and ${DEVOLUCION_SIN_ANULAR}) as devuelto
+          from movimiento_de_dinero i
+         where i.empresa_id = ${empresa}::uuid and i.sesion_id = ${sesionId}::uuid and i.sentido = 'ENTRADA'
+         order by i.registrado_en desc, i.id desc
          limit ${limite}::integer`.execute(db);
       if (actos.length === 0) return [];
       const { rows: cobros } = await sql<{
@@ -71,6 +103,7 @@ export function crearLecturasDeIngresos(db: Kysely<CajaDb>): LecturasDeIngresos 
           concepto: acto.concepto,
           terceroNombre: acto.tercero_nombre,
           anulado: suyos.some((c) => c.anulado),
+          devuelto: importeDesdeTexto(ARS, acto.devuelto),
           medios: suyos.map((c) => ({
             medioTipo: c.medio_tipo,
             medioNombre: c.medio_nombre,

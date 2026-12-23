@@ -90,6 +90,24 @@
       "decision": "DEC-COM-206"
     }
   },
+  "compras.diferencia.sin_resolver_al_pagar": {
+    "porDefecto": "La factura tiene diferencias sin resolver.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-229"
+    }
+  },
   "compras.diferencia.esperando_documento": {
     "porDefecto": "Esperando documento",
     "usos": [

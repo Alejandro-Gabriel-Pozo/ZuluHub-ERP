@@ -11,6 +11,7 @@ import {
   RUTA_DE_ARMADOS,
   RUTA_DE_CAMAS,
   RUTA_DE_HABITACIONES,
+  RUTA_DE_TARIFAS,
   RUTA_DE_TIPOS_DE_HABITACION,
 } from "./rutas-de-reservas";
 
@@ -240,8 +241,14 @@ export type PestanasArmadas = Readonly<{
  * decide el guard de la página); la actual siempre. Con una sola pestaña no se dibuja nada (`null`: no hay adónde cambiar). Los textos son los ya aprobados de los títulos y del grupo del menú.
  */
 export function armarLasPestanas(
-  actual: "tipos" | "habitaciones" | "armados" | "camas",
-  puedeVer: Readonly<{ tipos: boolean; habitaciones: boolean; armados: boolean; camas: boolean }>,
+  actual: "tipos" | "habitaciones" | "armados" | "camas" | "tarifas",
+  puedeVer: Readonly<{
+    tipos: boolean;
+    habitaciones: boolean;
+    armados: boolean;
+    camas: boolean;
+    tarifas: boolean;
+  }>,
   d: DiccionarioResuelto = {},
 ): PestanasArmadas | null {
   const items = [
@@ -268,6 +275,12 @@ export function armarLasPestanas(
       texto: texto(d, "reservas.camas.titulo"),
       actual: actual === "camas",
       visible: actual === "camas" || puedeVer.camas === true,
+    },
+    {
+      href: RUTA_DE_TARIFAS,
+      texto: texto(d, "reservas.tarifas.titulo"),
+      actual: actual === "tarifas",
+      visible: actual === "tarifas" || puedeVer.tarifas === true,
     },
   ]
     .filter((i) => i.visible)

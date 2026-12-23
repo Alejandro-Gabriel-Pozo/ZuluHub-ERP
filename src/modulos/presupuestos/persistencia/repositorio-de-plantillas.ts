@@ -1,12 +1,11 @@
 import type { Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
-import type { ClaseDeImagen, TipoDeImagen } from "../dominio/imagen-de-plantilla";
+import type { TipoDeImagen } from "../dominio/imagen-de-plantilla";
 import type { DatosDePlantilla } from "../dominio/plantilla";
 import type { PresupuestosDb } from "./esquema";
 
 export type ImagenGuardada = Readonly<{
   id: string;
-  clase: ClaseDeImagen;
   tipo: TipoDeImagen;
   tamanoEnBytes: number;
   huellaSha256: string;
@@ -17,18 +16,13 @@ export type PlantillaGuardada = DatosDePlantilla &
   Readonly<{
     id: string;
     version: number;
-    cabeceraId: string | null;
     firmaId: string;
     huella: string;
   }>;
 
 export interface RepositorioDePlantillas {
-  /** La imagen de esa clase con ese contenido, o `null`. */
-  imagenPorContenido(
-    empresa: EmpresaId,
-    clase: ClaseDeImagen,
-    huella: string,
-  ): Promise<ImagenGuardada | null>;
+  /** La imagen con ese contenido, o `null`. */
+  imagenPorContenido(empresa: EmpresaId, huella: string): Promise<ImagenGuardada | null>;
   imagenPorId(empresa: EmpresaId, id: string): Promise<ImagenGuardada | null>;
   /** `false`: ya estaba ese id o ese contenido (no se escribe nada). */
   insertarImagen(empresa: EmpresaId, imagen: ImagenGuardada, persona: string): Promise<boolean>;
@@ -43,14 +37,7 @@ export function crearRepositorioDePlantillas(db: Kysely<PresupuestosDb>): Reposi
   const imagenes = (empresa: EmpresaId) =>
     db
       .selectFrom("archivo_de_presupuesto")
-      .select([
-        "id",
-        "clase",
-        "tipo_de_contenido",
-        "tamano_en_bytes",
-        "huella_sha256",
-        "clave_del_objeto",
-      ])
+      .select(["id", "tipo_de_contenido", "tamano_en_bytes", "huella_sha256", "clave_del_objeto"])
       .where("empresa_id", "=", empresa);
   const plantillas = (empresa: EmpresaId) =>
     db.selectFrom("plantilla_de_presupuesto").selectAll().where("empresa_id", "=", empresa);
@@ -62,7 +49,6 @@ export function crearRepositorioDePlantillas(db: Kysely<PresupuestosDb>): Reposi
       ? null
       : {
           id: f.id,
-          clase: f.clase as ClaseDeImagen,
           tipo: f.tipo_de_contenido as TipoDeImagen,
           tamanoEnBytes: f.tamano_en_bytes,
           huellaSha256: f.huella_sha256,
@@ -74,30 +60,20 @@ export function crearRepositorioDePlantillas(db: Kysely<PresupuestosDb>): Reposi
       : {
           id: f.id,
           version: f.version,
-          razonSocial: f.razon_social,
-          cuit: f.cuit,
           banco: f.banco,
           tipoDeCuenta: f.tipo_de_cuenta,
           cbu: f.cbu,
           alias: f.alias,
-          telefono: f.telefono,
-          correo: f.correo,
-          web: f.web,
-          direccion: f.direccion,
           firmante: f.firmante,
           cargo: f.cargo,
-          cabeceraId: f.cabecera_id,
           firmaId: f.firma_id,
           huella: f.huella,
         };
 
   return {
-    async imagenPorContenido(empresa, clase, huella) {
+    async imagenPorContenido(empresa, huella) {
       return aImagen(
-        await imagenes(empresa)
-          .where("clase", "=", clase)
-          .where("huella_sha256", "=", huella)
-          .executeTakeFirst(),
+        await imagenes(empresa).where("huella_sha256", "=", huella).executeTakeFirst(),
       );
     },
 
@@ -111,7 +87,6 @@ export function crearRepositorioDePlantillas(db: Kysely<PresupuestosDb>): Reposi
         .values({
           id: imagen.id,
           empresa_id: empresa,
-          clase: imagen.clase,
           tipo_de_contenido: imagen.tipo,
           tamano_en_bytes: imagen.tamanoEnBytes,
           huella_sha256: imagen.huellaSha256,
@@ -140,19 +115,12 @@ export function crearRepositorioDePlantillas(db: Kysely<PresupuestosDb>): Reposi
           id: p.id,
           empresa_id: empresa,
           version: p.version,
-          razon_social: p.razonSocial,
-          cuit: p.cuit,
           banco: p.banco,
           tipo_de_cuenta: p.tipoDeCuenta,
           cbu: p.cbu,
           alias: p.alias,
-          telefono: p.telefono,
-          correo: p.correo,
-          web: p.web,
-          direccion: p.direccion,
           firmante: p.firmante,
           cargo: p.cargo,
-          cabecera_id: p.cabeceraId,
           firma_id: p.firmaId,
           huella: p.huella,
           creada_por: persona,

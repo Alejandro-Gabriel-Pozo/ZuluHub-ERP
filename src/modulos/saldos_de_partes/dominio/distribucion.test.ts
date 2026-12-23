@@ -33,7 +33,7 @@ function repartir(
 }
 
 describe("distribuirPorCentroDeCosto", () => {
-  it("10,00 «a cuenta» con el mismo pendiente en tres centros: 3,34 / 3,33 / 3,33 (el sobrante, al primero por orden fijo)", () => {
+  it("10,00 «a cuenta» con el mismo pendiente en tres centros: 3,34 / 3,33 / 3,33 (empate de resto y de importe: gana el primero del orden fijo)", () => {
     const r = repartir(
       "10.00",
       [],
@@ -46,7 +46,7 @@ describe("distribuirPorCentroDeCosto", () => {
     expect(r.ok && texto(r.valor)).toEqual([`${A}=3.34`, `${B}=3.33`, `${C}=3.33`]);
   });
 
-  it("TODO el sobrante del redondeo va al primero por orden fijo, aunque sea más de un centavo (0,10 entre siete centros iguales: 0,04 y seis de 0,01)", () => {
+  it("los centavos sobrantes se dan de a uno (0,10 entre siete centros iguales: 0,02 a los tres primeros y 0,01 a los otros cuatro)", () => {
     const centros = ["a", "b", "c", "d", "e", "f", "g"].map(
       (c) => `00000000-0000-4000-8000-00000000000${c.charCodeAt(0) - 96}`,
     );
@@ -56,9 +56,36 @@ describe("distribuirPorCentroDeCosto", () => {
       centros.map((c) => [c, "10.00"]),
     );
     expect(r.ok && texto(r.valor)).toEqual(
-      centros.map((c, i) => `${c}=${i === 0 ? "0.04" : "0.01"}`),
+      centros.map((c, i) => `${c}=${i < 3 ? "0.02" : "0.01"}`),
     );
   });
+
+  it("a igual resto, el centavo va al de mayor pendiente aunque no sea el primero", () => {
+    const r = repartir(
+      "0.02",
+      [],
+      [
+        [A, "1.00"],
+        [B, "3.00"],
+      ],
+    );
+    expect(r.ok && texto(r.valor)).toEqual([`${B}=0.02`]);
+  });
+
+  it.each([
+    ["0.02", ["0.01", "0.01", "0.01"], [`${A}=0.01`, `${B}=0.01`]],
+    ["100.00", ["0.01", "50.00", "50.00"], [`${A}=0.01`, `${B}=50.00`, `${C}=49.99`]],
+  ])(
+    "ningún centro recibe más de lo que le queda: %s sobre %j",
+    (importe, pendientes, esperado) => {
+      const r = repartir(
+        importe,
+        [],
+        pendientes.map((p, i) => [[A, B, C][i] as string, p]),
+      );
+      expect(r.ok && texto(r.valor)).toEqual(esperado);
+    },
+  );
 
   it("lo que se imputa a comprobantes hereda su centro de costo; el resto va proporcional a lo pendiente", () => {
     const r = repartir(
@@ -197,6 +224,35 @@ describe("conSigno, distribucionDelEspejo y distribucionValida", () => {
       distribucionValida(imp("10.00"), [
         { centroDeCosto: A, importe: imp("5.00") },
         { centroDeCosto: A, importe: imp("5.00") },
+      ]),
+    ).toBe(false);
+  });
+});
+
+describe("rechazos y bordes de la distribución", () => {
+  it.each([
+    ["importe cero", { importe: imp("0.00"), imputaciones: [], pendientePorCentro: [] }],
+    [
+      "imputaciones que pasan el importe",
+      {
+        importe: imp("1.00"),
+        imputaciones: [{ centroDeCosto: A, importe: imp("2.00") }],
+        pendientePorCentro: [],
+      },
+    ],
+  ])("%s: DISTRIBUCION_INVALIDA", (_caso, entrada) => {
+    expect(distribuirPorCentroDeCosto(entrada)).toEqual({
+      ok: false,
+      error: "DISTRIBUCION_INVALIDA",
+    });
+  });
+
+  it("no valida un reparto vacío de importe cero, un renglón en cero", () => {
+    expect(distribucionValida(imp("0.00"), [])).toBe(false);
+    expect(
+      distribucionValida(imp("-10.00"), [
+        { centroDeCosto: A, importe: imp("-10.00") },
+        { centroDeCosto: B, importe: imp("0.00") },
       ]),
     ).toBe(false);
   });
