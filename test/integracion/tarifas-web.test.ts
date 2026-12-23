@@ -9,6 +9,7 @@ import {
   darDeBajaElFeriado,
   verLosFeriados,
 } from "../../src/composicion/feriados-de-tarifas-web";
+import { agregarLaRegla, quitarLaRegla } from "../../src/composicion/reglas-de-tarifas-web";
 import {
   agregarElConcepto,
   agregarLaTemporada,
@@ -594,5 +595,118 @@ describe.skipIf(base === null)("tarifas de la web", () => {
     expect((await feriadosDe(b.sucursal, b.ctx())).map((f) => f.id)).not.toContain(feriadoId);
     expect((await feriadosDe()).map((f) => f.id)).toContain(feriadoId);
     expect(codigo(await verLosFeriados(d, a.ctx(), ""))).toBe(GENERICO);
+  });
+
+  // --- Reglas (P4b) ----------------------------------------------------------
+
+  const reglaNueva = (
+    t: Awaited<ReturnType<typeof conTemporada>>,
+    version: number,
+    parcial: Record<string, string> = {},
+  ) => ({
+    claveDeCreacion: randomUUID(),
+    ...t,
+    versionEsperada: version,
+    cuando: "DIA_DE_SEMANA",
+    diaDeSemana: "6",
+    productoId: alojamiento,
+    categoriaId: "",
+    ocupacion: "",
+    tipo: "PORCENTAJE",
+    valor: "-15",
+    ...parcial,
+  });
+  const reglasDe = async (tarifaId: string) => (await temporadaDe(tarifaId)).reglas;
+  const filasDeReglas = (tarifaId: string) =>
+    contar("select count(*) as n from regla_de_tarifa where tarifa_id = $1", [tarifaId]);
+  const combinacionDe = (r: Awaited<ReturnType<typeof reglasDe>>[number]) => ({
+    cuando: r.cuando,
+    diaDeSemana: r.diaDeSemana,
+    productoId: r.productoId,
+    categoriaId: r.categoriaId,
+    clave: r.clave,
+    adultos: r.adultos,
+    armadoId: r.armadoId,
+  });
+
+  it("reglas: el mismo envío dos veces es una; «Quitar» repetido tampoco duplica", async () => {
+    const t = await conTemporada();
+    const p = reglaNueva(t, 2);
+    const uno = dato(await agregarLaRegla(d, a.ctx(), a.sucursal, p));
+    const dos = dato(await agregarLaRegla(d, a.ctx(), a.sucursal, p));
+    expect([uno.yaExistia, dos.yaExistia]).toEqual([false, true]);
+    const reglas = await reglasDe(t.tarifaId);
+    expect(reglas).toMatchObject([{ tipo: "PORCENTAJE", valor: "-15.00", clave: null }]);
+
+    const quitar = {
+      claveDeCreacion: randomUUID(),
+      ...t,
+      versionEsperada: 3,
+      combinacion: combinacionDe(reglas[0]!),
+    };
+    expect(dato(await quitarLaRegla(d, a.ctx(), a.sucursal, quitar)).yaExistia).toBe(false);
+    expect(dato(await quitarLaRegla(d, a.ctx(), a.sucursal, quitar)).yaExistia).toBe(true);
+    expect(await reglasDe(t.tarifaId)).toEqual([]);
+    expect(await filasDeReglas(t.tarifaId)).toBe(2);
+  });
+
+  it("reglas: la ocupación la arma el servidor; el signo y el rango los valida él", async () => {
+    const tipo = await tipoNuevo();
+    const t = await conTemporada();
+    const mandar = (version: number, parcial: Record<string, string>) =>
+      agregarLaRegla(d, a.ctx(), a.sucursal, reglaNueva(t, version, parcial));
+    for (const malo of [
+      { tipo: "PORCENTAJE", valor: "-101" },
+      { tipo: "PORCENTAJE", valor: "1001" },
+      { tipo: "REEMPLAZO", valor: "-5", categoriaId: tipo.id, ocupacion: "2" },
+      { tipo: "REEMPLAZO", valor: "5" },
+      { tipo: "SUMA_FIJA", valor: "--5" },
+    ]) {
+      expect((await mandar(2, malo)).ok, JSON.stringify(Object.values(malo))).toBe(false);
+    }
+    expect(await filasDeReglas(t.tarifaId)).toBe(0);
+    dato(
+      await mandar(2, {
+        tipo: "REEMPLAZO",
+        valor: "90000",
+        categoriaId: tipo.id,
+        ocupacion: "2",
+        cuando: "FERIADO",
+        diaDeSemana: "",
+      }),
+    );
+    expect(await reglasDe(t.tarifaId)).toMatchObject([
+      {
+        cuando: "FERIADO",
+        diaDeSemana: null,
+        clave: "ADULTOS",
+        adultos: 2,
+        tipoDeHabitacion: tipo.nombre,
+        valor: "90000.00",
+      },
+    ]);
+  });
+
+  it("reglas: dos a la vez desde la misma versión, entra una; operador y otra sucursal o empresa, no", async () => {
+    const t = await conTemporada();
+    const r = await Promise.all([
+      agregarLaRegla(d, a.ctx(), a.sucursal, reglaNueva(t, 2, { valor: "10" })),
+      agregarLaRegla(d, a.ctx(), a.sucursal, reglaNueva(t, 2, { valor: "20" })),
+    ]);
+    expect(r.map(codigo).sort()).toEqual(["RESERVAS_TARIFA_CAMBIO", null]);
+    const p = reglaNueva(t, 3, { diaDeSemana: "1" });
+    expect((await agregarLaRegla(d, operador(), a.sucursal, p)).ok).toBe(false);
+    expect(codigo(await agregarLaRegla(d, a.ctx(), norte, p))).toBe(GENERICO);
+    expect(codigo(await agregarLaRegla(d, b.ctx(), b.sucursal, p))).toBe(GENERICO);
+    const [vigente] = await reglasDe(t.tarifaId);
+    const quitar = {
+      claveDeCreacion: randomUUID(),
+      ...t,
+      versionEsperada: 3,
+      combinacion: combinacionDe(vigente!),
+    };
+    expect((await quitarLaRegla(d, operador(), a.sucursal, quitar)).ok).toBe(false);
+    expect(codigo(await quitarLaRegla(d, a.ctx(), norte, quitar))).toBe(GENERICO);
+    expect(await filasDeReglas(t.tarifaId)).toBe(1);
   });
 });
