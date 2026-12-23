@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { ClaveAccion } from "../../../capacidades/modulos/catalogo";
 import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
-import { exigirAccion } from "../../../capacidades/permisos/exigir";
+import { exigirAcciones } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { comprobarQueOpera, type EmpresaNoOpera } from "../../../contexto/estados";
@@ -65,9 +65,9 @@ export async function prepararCaso(
   tx: TxDePresupuestos,
   contexto: ContextoOperativo,
   reglas: ReglasDeEmpresa,
-  accion: ClaveAccion,
+  acciones: readonly [ClaveAccion, ...ClaveAccion[]],
 ): Promise<Resultado<Readonly<{ persona: PersonaId }>, ErrorPrevio>> {
-  const permiso = await exigirAccion(reglas, accion, () => tx.autorizacion.delActor(contexto));
+  const permiso = await exigirAcciones(reglas, acciones, () => tx.autorizacion.delActor(contexto));
   if (!permiso.ok) return permiso;
   const opera = comprobarQueOpera(
     contexto.empresaId,

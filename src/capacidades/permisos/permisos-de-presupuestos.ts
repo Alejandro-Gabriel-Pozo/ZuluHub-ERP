@@ -8,6 +8,8 @@ import type { RolDeEmpresa } from "./roles";
 export const PERMISOS_DE_PRESUPUESTOS = {
   "presupuestos.ver": ["GERENTE", "ADMINISTRADOR"],
   "presupuestos.preparar": ["GERENTE", "ADMINISTRADOR"],
+  // Precio a mano o descuento en un renglón (dueño, DEC-VEN-124): sin esto, «preparar» se saltearía la regla del precio de Reservas.
+  "presupuestos.ajustar_precio": ["GERENTE", "ADMINISTRADOR"],
   "presupuestos.registrar_respuesta": ["GERENTE", "ADMINISTRADOR"],
   "presupuestos.anular": ["GERENTE", "ADMINISTRADOR"],
 } as const satisfies Record<

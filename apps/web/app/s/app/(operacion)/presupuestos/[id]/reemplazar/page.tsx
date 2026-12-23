@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
-import { discriminaIvaParaEmitir } from "../../../../../../../servidor/facturacion";
 import {
   cargarUnPresupuesto,
   clientesParaElegir,
@@ -23,7 +22,6 @@ export default async function PaginaDeReemplazarPresupuesto({
     // Un estado que no admite esta operación vuelve al detalle (el servidor la rechazaría igual).
     if (!(ficha.estado === "ENVIADO" || ficha.estado === "ACEPTADO"))
       redirect(rutaDelPresupuesto(ficha.id));
-    const discrimina = await discriminaIvaParaEmitir(contexto);
     return (
       <FormularioDePresupuesto
         operacion={{
@@ -34,7 +32,6 @@ export default async function PaginaDeReemplazarPresupuesto({
         }}
         inicial={formularioDe(ficha)}
         clientes={await clientesParaElegir(contexto)}
-        discriminaIva={discrimina.ok && discrimina.dato.discriminaIva}
         guardar={reemplazarPresupuestoAccion}
       />
     );

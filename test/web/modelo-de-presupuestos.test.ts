@@ -167,7 +167,7 @@ describe("el pedido que viaja al servidor", () => {
         alicuota: "21",
       },
     ];
-    expect(contenidoDelFormulario(formulario, true)).toEqual({
+    expect(contenidoDelFormulario(formulario)).toEqual({
       parteId: "p",
       titulo: "Cena",
       subtitulo: "",
@@ -180,8 +180,6 @@ describe("el pedido que viaja al servidor", () => {
         { titulo: "Dos", descripcion: "Con vista", renglones: [] },
       ],
     });
-    const sinIva = contenidoDelFormulario(formulario, false);
-    expect(sinIva.secciones[0]!.renglones.map((r) => r.alicuota)).toEqual(["", ""]);
   });
 
   it("sin fecha ni descuento escritos, viajan vacíos", () => {
@@ -189,7 +187,7 @@ describe("el pedido que viaja al servidor", () => {
       ...formularioVacio(),
       secciones: [seccionVacia(1)],
     };
-    expect(contenidoDelFormulario(f, true).secciones[0]!.renglones[0]).toEqual({
+    expect(contenidoDelFormulario(f).secciones[0]!.renglones[0]).toEqual({
       fecha: "",
       descripcion: "",
       cantidad: "1",
@@ -226,12 +224,11 @@ describe("lo que se muestra", () => {
   });
 
   it("el renglón pide fecha y descuento además de lo de «Emitir»", () => {
-    const vista = vistaDeLosRenglonesDelPresupuesto(true);
+    const vista = vistaDeLosRenglonesDelPresupuesto();
     expect(vista.etiquetas).toMatchObject({
       fecha: "Fecha (opcional)",
       descuento: "Descuento %",
       iva: "IVA",
     });
-    expect(vistaDeLosRenglonesDelPresupuesto(false).etiquetas.iva).toBeNull();
   });
 });
