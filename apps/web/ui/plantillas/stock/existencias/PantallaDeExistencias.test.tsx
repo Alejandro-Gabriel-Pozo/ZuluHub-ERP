@@ -78,4 +78,17 @@ describe("PantallaDeExistencias", () => {
       .element(page.getByRole("link", { name: "Siguiente" }))
       .toHaveAttribute("href", "/stock/existencias?deposito=d1&despues=abc_-123");
   });
+
+  it("en el celular la cantidad queda a la derecha y la marca «Negativa» debajo de la cantidad", async () => {
+    await page.viewport(390, 844);
+    await render(pantalla());
+    const marca = page.getByText("Negativa", { exact: true }).element();
+    const fila = marca.closest("li") as HTMLElement;
+    const [nombre, cantidad] = [fila.children[0], fila.children[1]].map((el) =>
+      (el as HTMLElement).getBoundingClientRect(),
+    ) as [DOMRect, DOMRect];
+    expect(cantidad.left).toBeGreaterThan(nombre.left);
+    expect(marca.getBoundingClientRect().top).toBeGreaterThanOrEqual(cantidad.bottom - 1);
+    expect(Math.abs(marca.getBoundingClientRect().right - cantidad.right)).toBeLessThan(16);
+  });
 });
