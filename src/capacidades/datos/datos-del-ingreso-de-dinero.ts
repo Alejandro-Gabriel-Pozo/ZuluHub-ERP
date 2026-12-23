@@ -7,7 +7,7 @@ const INGRESO_DATO = (ficha: string, para: string) =>
       {
         para,
         fuente:
-          "El dueño, 18/11/2026 y 08/12/2026 (ingreso de dinero sin ticket); pantalla aceptada por Padre por delegación el 23/12/2026 (DEC-CAJ-136)",
+          "Pedernal-docs 11-especificaciones/briefs/ventas/DISENO-ingreso-y-salida-de-dinero-y-cobro-en-partes.md; pantalla aceptada por Padre por delegación el 23/12/2026 (DEC-CAJ-136)",
       },
     ],
     consumidores: [FORMULARIO],

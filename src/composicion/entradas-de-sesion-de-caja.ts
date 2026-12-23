@@ -11,6 +11,7 @@ import {
   texto,
   type ErrorDeEntrada,
 } from "./entradas-de-facturacion";
+import { CONTROL_DE_INGRESO_SIN_IDENTIFICAR } from "./errores-de-caja";
 
 /**
  * La frontera de las acciones de la pantalla «Caja» del mostrador (abrir, contar y cerrar, movimientos, ajustes y anulaciones): de lo que manda el navegador a lo que reciben los
@@ -26,9 +27,6 @@ import {
 
 /** Un importe de formulario sin signo: dígitos y, si hay, un punto con decimales. El largo, el tope y los decimales válidos los decide el dominio. */
 const montoDeLaPantalla = decimal.regex(/^[0-9]+(\.[0-9]+)?$/);
-
-/** El control que pide confirmar un ingreso sin decir quién pagó (catálogo de controles). */
-export const CONTROL_DE_INGRESO_SIN_IDENTIFICAR = "caja.ingreso_sin_identificar";
 
 /** Una línea por (medio, cuenta): el dominio rechaza la repetida y la que no es de la caja; esta cota solo evita un pedido desmesurado. */
 const MAXIMO_DE_LINEAS_DECLARADAS = 100;

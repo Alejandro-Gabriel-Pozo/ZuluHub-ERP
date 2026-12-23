@@ -16,7 +16,7 @@ import {
   entradaDeSesionDeCaja,
 } from "./entradas-de-sesion-de-caja";
 import { accionDeCaja } from "./errores-de-caja";
-import { mediosParaElegir } from "./medios-para-elegir";
+import { mediosParaElegir } from "./lectura-del-cierre";
 import type { Web } from "./web";
 
 /**

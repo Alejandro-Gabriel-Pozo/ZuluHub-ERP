@@ -56,7 +56,6 @@ import {
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
 import type { ErrorDeEntrada } from "./entradas-de-facturacion";
-import { CONTROL_DE_INGRESO_SIN_IDENTIFICAR } from "./entradas-de-sesion-de-caja";
 
 /**
  * De un error de la configuración de caja (medios de pago) al código público que sale a la pantalla (ADR-016). Dos respuestas, solo las que la maqueta
@@ -231,6 +230,9 @@ const CODIGOS_DE_OBJETO_GENERICOS: ReadonlySet<string> = new Set([
   "CONTEO_O_CONFORME_FALTANTE",
   "MOVIMIENTO_CON_ORIGEN",
 ]);
+
+/** El control que pide confirmar un ingreso sin decir quién pagó (catálogo de controles). */
+export const CONTROL_DE_INGRESO_SIN_IDENTIFICAR = "caja.ingreso_sin_identificar";
 
 /** El error del caso de uso tal como lo entiende `aRespuesta`: un código público de caja o, si no es de caja, el mismo error. */
 export function traducirErrorDeCaja(error: unknown): unknown {
