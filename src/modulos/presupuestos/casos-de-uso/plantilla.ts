@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import { accionesDeCaso } from "../../../capacidades/permisos/declaracion";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import { tipoDeImagenDe } from "../dominio/imagen-de-plantilla";
@@ -145,6 +146,18 @@ export function armarGuardarPlantilla(dependencias: DependenciasDePresupuestos) 
           return ok({ plantilla: vigente, yaEstaba: true });
         }
         if ((vigente?.version ?? 0) !== esperada) return err("VERSION_DESACTUALIZADA");
+        // El CBU o el alias (ponerlos, cambiarlos o borrarlos) piden además su permiso, que es solo del gerente. La base lo vuelve a exigir (0241).
+        if (
+          datos.valor.cbu !== (vigente?.cbu ?? null) ||
+          datos.valor.alias !== (vigente?.alias ?? null)
+        ) {
+          const permiso = await exigirAccion(
+            dependencias.reglas,
+            "presupuestos.cambiar_datos_de_cobro",
+            () => tx.autorizacion.delActor(contexto),
+          );
+          if (!permiso.ok) return permiso;
+        }
         const firma = await repo.imagenPorId(empresaId, firmaId);
         if (firma === null) return err("IMAGEN_INVALIDA");
         const plantilla: PlantillaGuardada = {
@@ -164,9 +177,17 @@ export function armarGuardarPlantilla(dependencias: DependenciasDePresupuestos) 
           accion: "PLANTILLA_DE_PRESUPUESTO_GUARDADA",
           entidad: "plantilla_de_presupuesto",
           entidadId: plantilla.id,
-          antes: vigente === null ? null : { version: vigente.version, cbu: vigente.cbu },
-          // El CBU queda en la constancia: es adonde va la plata de quien paga.
-          despues: { version: plantilla.version, cbu: plantilla.cbu, imagenId: firmaId },
+          antes:
+            vigente === null
+              ? null
+              : { version: vigente.version, cbu: vigente.cbu, alias: vigente.alias },
+          // El CBU y el alias quedan en la constancia (anterior y nuevo): es adonde va la plata de quien paga.
+          despues: {
+            version: plantilla.version,
+            cbu: plantilla.cbu,
+            alias: plantilla.alias,
+            imagenId: firmaId,
+          },
         });
         return ok({ plantilla, yaEstaba: false });
       },
