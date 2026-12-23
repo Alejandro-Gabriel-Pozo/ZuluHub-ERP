@@ -95,6 +95,8 @@ describe("modeloDeImpresion: golden de una nota de crédito A en producción (ve
   it("totales discriminados, comprobante asociado y sin leyenda de homologación", async () => {
     const nota = armarNotaAsociada(
       {
+        concepto: "PRODUCTOS",
+        servicio: null,
         empresaId: EMPRESA,
         emisorId: contextoDeEmision().emisorId,
         ambiente: "PRODUCCION",
@@ -382,6 +384,8 @@ describe("modeloDeImpresion: notas, QR y leyendas", () => {
     expect(modelo(imprimible(facturaB)).asociado).toBeNull();
     const nota = armarNotaAsociada(
       {
+        concepto: "PRODUCTOS",
+        servicio: null,
         empresaId: EMPRESA,
         emisorId: contextoDeEmision().emisorId,
         ambiente: "HOMOLOGACION",
@@ -517,6 +521,8 @@ const facturaAMonotributista = facturaArmada(
 function notaSobreFacturaAMonotributista(): ComprobanteParaImprimir {
   const nota = armarNotaAsociada(
     {
+      concepto: "PRODUCTOS",
+      servicio: null,
       empresaId: EMPRESA,
       emisorId: contextoDeEmision().emisorId,
       ambiente: "PRODUCCION",
@@ -546,6 +552,8 @@ function notaSobreFacturaAMonotributista(): ComprobanteParaImprimir {
 function notaSobreFacturaB(clase: "NOTA_CREDITO" | "NOTA_DEBITO"): ComprobanteParaImprimir {
   const nota = armarNotaAsociada(
     {
+      concepto: "PRODUCTOS",
+      servicio: null,
       empresaId: EMPRESA,
       emisorId: contextoDeEmision().emisorId,
       ambiente: "PRODUCCION",

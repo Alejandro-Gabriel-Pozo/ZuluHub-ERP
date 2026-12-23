@@ -24,7 +24,7 @@ export interface ImagenesExternas {
   /** WebP ya sin metadatos (EXIF ni XMP), de a lo sumo el lado y el peso del logo. Nunca lanza por lo que haga el tercero. */
   traerLogo(destino: DestinoValidado): Promise<Resultado<Uint8Array, ErrorDeTraida>>;
   /**
-   * El logo del PDF de la factura (DEC-FIS-053): JPEG base de 1 o 3 componentes, ya reconstruido con una lista de permitidos (sin EXIF, XMP, IPTC, perfil de color ni comentarios), de a lo sumo el lado y el peso del logo. Solo
+   * El logo del PDF de la factura (DEC-FIS-054): JPEG base de 1 o 3 componentes, ya reconstruido con una lista de permitidos (sin EXIF, XMP, IPTC, perfil de color ni comentarios), de a lo sumo el lado y el peso del logo. Solo
    * con un destino de `armarDestinoDeLogoParaPdf`. Mismas puertas que `traerLogo`. Nunca lanza por lo que haga el tercero.
    */
   traerLogoParaPdf(destino: DestinoValidado): Promise<Resultado<Uint8Array, ErrorDeTraida>>;

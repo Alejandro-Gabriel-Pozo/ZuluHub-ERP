@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-054",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "El PDF de la factura lleva el logo (el de la carta de la sucursal) arriba a la izquierda junto al nombre. Sin logo o si falla algo, el PDF sale igual, completo y sin logo.",
+  "que_cambia": "Solo se suma el recuadro de 16 mm: ningún dato fiscal se mueve ni se quita. Reimprimir muestra el logo vigente (SUPUESTO: no se fija al emitir; eso pediría dato y migración). Cada falla del logo queda en el registro.",
+  "donde": "Dueño dijo «sí» a arrancar el logo del PDF (ítem 35), vía Padre, 23/12/2026; sigue DEC-FIS-052. src/adaptadores/pdf/logo-del-pdf.ts y src/adaptadores/imagenes-externas/traedor.ts. A confirmar con el contador: RG 1415 A.I.a"
+}

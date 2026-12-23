@@ -3,7 +3,7 @@ import { analizarJpeg } from "./cabeceras-jpeg";
 import type { ErrorDeCabecera } from "./tipos-de-cabecera";
 
 /**
- * El logo JPEG que se embebe en el PDF de la factura (DEC-FIS-053). Reconstruye el JPEG con una LISTA DE PERMITIDOS de segmentos y descarta todo lo demás, sin decodificar ni recomprimir:
+ * El logo JPEG que se embebe en el PDF de la factura (DEC-FIS-054). Reconstruye el JPEG con una LISTA DE PERMITIDOS de segmentos y descarta todo lo demás, sin decodificar ni recomprimir:
  *  - Se copian: tablas de cuantización (DB), SOF0 (base secuencial, 8 bits), tablas de Huffman (C4), intervalo de reinicio (DD) y cada escaneo (DA) con sus datos, más el SOI y el EOI.
  *  - Se descartan: APP0 a APP15 (JFIF y su miniatura, EXIF, XMP, perfil ICC, Photoshop/IPTC, Adobe) y los comentarios (FE): lo que puede cargar ubicación, autor o miniaturas no llega al PDF. A diferencia de `quitarMetadatos`
  *    (fotos de la carta: solo EXIF/XMP/IPTC y deja el perfil de color), acá se saca TODO lo que no sea imagen.

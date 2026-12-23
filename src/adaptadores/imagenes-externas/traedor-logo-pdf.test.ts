@@ -23,7 +23,7 @@ import {
 import { crearTraedor, DEPENDENCIAS_DE_PRODUCCION, type DependenciasDelTraedor } from "./traedor";
 
 /**
- * El perfil del logo del PDF (DEC-FIS-053) del traedor seguro, contra servidores de bucle local: las mismas puertas que el logo WebP (S1 a S9) con otro formato. Una violación inyectada por cada
+ * El perfil del logo del PDF (DEC-FIS-054) del traedor seguro, contra servidores de bucle local: las mismas puertas que el logo WebP (S1 a S9) con otro formato. Una violación inyectada por cada
  * regla: destino, redirecciones y estados, tipo declarado, forma del JPEG, lados, progresivo y CMYK, metadatos, peso por lo que llega, tiempo, dirección de red y pedidos a la vez.
  * Nada sale de la máquina: la guarda de red real queda ACTIVA solo en «dirección no permitida».
  */

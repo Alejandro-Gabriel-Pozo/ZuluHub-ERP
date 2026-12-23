@@ -48,7 +48,7 @@ export interface DefinicionDeProveedor {
   readonly transformacion: (variante: VarianteDeFoto) => string;
   /** La que pedimos para el logo de la carta: sin recorte 4:3, nunca más grande que el lado máximo. */
   readonly transformacionDeLogo: string;
-  /** La que pedimos para el logo del PDF de la factura (DEC-FIS-053): el mismo recorte que `transformacionDeLogo`, pero JPEG (pdfkit no embebe WebP) sobre fondo blanco explícito (el papel es blanco y el JPEG no tiene transparencia). */
+  /** La que pedimos para el logo del PDF de la factura (DEC-FIS-054): el mismo recorte que `transformacionDeLogo`, pero JPEG (pdfkit no embebe WebP) sobre fondo blanco explícito (el papel es blanco y el JPEG no tiene transparencia). */
   readonly transformacionDeLogoParaPdf: string;
   /** La que pedimos para el ícono de la pestaña: `c_pad` (contain) sobre fondo liso, cuadrado de `LADO_DEL_ICONO`: el logo ancho o alto entra entero, sin recorte ni deformación. */
   readonly transformacionDeIcono: string;

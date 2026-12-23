@@ -2,8 +2,8 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
 
 /**
  * LA FICHA DE LA PANTALLA «INGRESO DE DINERO» DE LA CAJA (DEC-CAJ-136; DDD:174: toda pantalla nueva nace con ficha). Plata que entra a la caja sin ticket ni factura, con su medio, por qué se cobró y
- * quién pagó; anular el ingreso recién registrado. No tiene maqueta propia: calca «Salida de dinero». Los cinco textos nuevos (`caja.ingreso.*`) los aceptó Padre por delegación (PENDIENTE de OK del
- * dueño); el resto reusa claves aprobadas. SUPUESTOS (DEC-CAJ-136): un solo medio por ingreso (el servidor admite hasta 50) y sin lista de ingresos del día (tramo siguiente). La comprueba
+ * quién pagó; anular el ingreso recién registrado o uno de la lista de la sesión abierta. No tiene maqueta propia: calca «Salida de dinero». Los cinco textos nuevos (`caja.ingreso.*`) los aceptó Padre por delegación (PENDIENTE de OK del
+ * dueño); el resto reusa claves aprobadas. SUPUESTO (DEC-CAJ-136): un solo medio por ingreso (el servidor admite hasta 50). La comprueba
  * `test/web/ficha-de-ingreso-de-dinero.test.ts`.
  */
 const NUEVO = {
@@ -27,6 +27,7 @@ export const FICHA_DE_INGRESO_DE_DINERO = {
     "apps/web/ui/plantillas/caja/BloqueDeIngresoDeDinero.cliente.tsx",
     "apps/web/ui/plantillas/caja/FormularioDeIngresoDeDinero.cliente.tsx",
     "apps/web/ui/plantillas/caja/HojaDeAnularElIngreso.cliente.tsx",
+    "apps/web/ui/plantillas/caja/ListaDeIngresos.cliente.tsx",
     "apps/web/ui/plantillas/caja/modelo-de-ingreso-de-dinero.ts",
   ],
   rutas: ["/caja/ingreso-de-dinero"],
@@ -66,12 +67,18 @@ export const FICHA_DE_INGRESO_DE_DINERO = {
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
-    "caja.ingreso.titulo": { usos: ["título de la pantalla", "fila del menú"], fuente: NUEVO },
+    "caja.ingreso.titulo": {
+      usos: ["título de la pantalla", "fila del menú", "nombre de la lista de ingresos"],
+      fuente: NUEVO,
+    },
     "caja.ingreso.concepto": { usos: [USO_DEL_FORMULARIO], fuente: NUEVO },
     "caja.ingreso.quien": { usos: [USO_DEL_FORMULARIO], fuente: NUEVO },
     "caja.ingreso.guardar": { usos: [USO_DEL_FORMULARIO, USO_DEL_BLOQUE], fuente: NUEVO },
     "caja.ingreso.hecho": { usos: [USO_DEL_BLOQUE], fuente: NUEVO },
-    "caja.salida.sin_identificar": { usos: [USO_DEL_BLOQUE], fuente: REUTILIZADO },
+    "caja.salida.sin_identificar": {
+      usos: [USO_DEL_BLOQUE, "ListaDeIngresos.cliente.tsx"],
+      fuente: REUTILIZADO,
+    },
     "ventas.venta.validar": { usos: [USO_DEL_FORMULARIO], fuente: REUTILIZADO },
     "ventas.cobro.medio": { usos: [USO_DEL_FORMULARIO], fuente: REUTILIZADO },
     "ventas.cobro.cuenta_de_cobro": { usos: [USO_DEL_FORMULARIO], fuente: REUTILIZADO },

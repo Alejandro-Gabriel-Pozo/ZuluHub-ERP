@@ -296,7 +296,7 @@ export function armarDestinoDeLogo(
   return ok(destinoDe(partes, CLOUDINARY.transformacionDeLogo, "LOGO"));
 }
 
-/** Lo mismo para el logo del PDF de la factura (DEC-FIS-053): el mismo logo, pedido como JPEG sobre fondo blanco (`transformacionDeLogoParaPdf`). Mismas puertas que el logo: partes válidas y cuenta declarada. */
+/** Lo mismo para el logo del PDF de la factura (DEC-FIS-054): el mismo logo, pedido como JPEG sobre fondo blanco (`transformacionDeLogoParaPdf`). Mismas puertas que el logo: partes válidas y cuenta declarada. */
 export function armarDestinoDeLogoParaPdf(
   partes: PartesDeDireccion,
   cuentasDeclaradas: readonly string[],

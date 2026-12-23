@@ -10,6 +10,10 @@ import { textoDeUnaLineaDesdeTexto, type MotivoDeTextoInvalido } from "./texto-d
 export const TOPE_DE_CARACTERES_DEL_TITULO_DE_PRESUPUESTO = 200;
 export const TOPE_DE_CARACTERES_DE_LA_DESCRIPCION_DE_SECCION = 500;
 export const TOPE_DE_CARACTERES_DEL_MOTIVO_DE_PRESUPUESTO = 200;
+/** La plantilla del documento (0223): banco, firmante y cargo; tipo de cuenta; dirección. La razón social usa su propia primitiva. */
+export const TOPE_DE_CARACTERES_DEL_DATO_DE_PLANTILLA = 100;
+export const TOPE_DE_CARACTERES_DEL_TIPO_DE_CUENTA = 60;
+export const TOPE_DE_CARACTERES_DE_LA_DIRECCION_DE_PLANTILLA = 200;
 
 const conLargo =
   (maximo: number) =>
@@ -21,3 +25,8 @@ export const descripcionDeSeccionDesdeTexto = conLargo(
   TOPE_DE_CARACTERES_DE_LA_DESCRIPCION_DE_SECCION,
 );
 export const motivoDePresupuestoDesdeTexto = conLargo(TOPE_DE_CARACTERES_DEL_MOTIVO_DE_PRESUPUESTO);
+export const datoDePlantillaDesdeTexto = conLargo(TOPE_DE_CARACTERES_DEL_DATO_DE_PLANTILLA);
+export const tipoDeCuentaDesdeTexto = conLargo(TOPE_DE_CARACTERES_DEL_TIPO_DE_CUENTA);
+export const direccionDePlantillaDesdeTexto = conLargo(
+  TOPE_DE_CARACTERES_DE_LA_DIRECCION_DE_PLANTILLA,
+);

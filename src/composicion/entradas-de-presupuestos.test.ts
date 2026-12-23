@@ -3,6 +3,7 @@ import {
   leerElPedidoDeAnular,
   leerElPedidoDeCrear,
   leerElPedidoDeEditar,
+  leerElPedidoDePlantilla,
   leerElPedidoDeReemplazar,
   leerElPedidoDeResponder,
 } from "./entradas-de-presupuestos";
@@ -160,5 +161,42 @@ describe("la entrada de las pantallas de Presupuestos", () => {
       ok: true,
       valor: { versionEsperada: 2, motivo: null },
     });
+  });
+});
+
+describe("el pedido de la plantilla", () => {
+  const datos = {
+    razonSocial: "Prueba SRL",
+    cuit: "30123456781",
+    banco: "",
+    tipoDeCuenta: "",
+    cbu: "",
+    alias: "",
+    telefono: "",
+    correo: "",
+    web: "",
+    direccion: "",
+    firmante: "Persona",
+    cargo: "Gerencia",
+  };
+  const id = "01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b";
+  const pedido = { claveDeGuardado: id, versionEsperada: 0, cabeceraId: null, firmaId: id, datos };
+
+  it("deja pasar solo sus claves: lo que sobra no llega al caso de uso", () => {
+    const r = leerElPedidoDePlantilla({
+      ...pedido,
+      empresaId: "otra",
+      datos: { ...datos, empresaId: "otra" },
+    });
+    expect(r).toEqual({ ok: true, valor: pedido });
+  });
+
+  it.each([
+    ["sin la clave de guardado", { ...pedido, claveDeGuardado: "x" }],
+    ["versión negativa", { ...pedido, versionEsperada: -1 }],
+    ["firma que no es un id", { ...pedido, firmaId: "x" }],
+    ["sin un dato", { ...pedido, datos: { ...datos, cargo: undefined } }],
+  ])("rechaza: %s", (_caso, crudo) => {
+    expect(leerElPedidoDePlantilla(crudo).ok).toBe(false);
   });
 });

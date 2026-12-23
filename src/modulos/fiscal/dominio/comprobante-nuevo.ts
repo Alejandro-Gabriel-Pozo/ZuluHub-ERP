@@ -131,6 +131,8 @@ export type ContextoDeEmision = Readonly<{
   ambiente: Ambiente;
   origen: OrigenDeComprobante;
   emisor: InstantaneaDeEmisor;
+  /** El día de hoy en Argentina: el piso del vencimiento de pago que hereda una nota de crédito. */
+  hoy: FechaCivil;
 }>;
 
 export type EntradaDeComprobante = Readonly<{

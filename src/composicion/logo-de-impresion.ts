@@ -13,7 +13,7 @@ import { logoParaElQr } from "./logo-para-el-qr";
  * El logo de la empresa para la hoja impresa, como `data:`; `null` si no hay qué poner. Sale del `logoUrl` que armó `marca-de-impresion.ts` (la dirección canónica del logo de la
  * carta de la sucursal, con la cuenta ya comprobada como declarada y activa de ESA empresa) y se trae con el traedor seguro, AFUERA de la transacción de la consulta (una conexión
  * a la base no espera a un tercero). El navegador nunca pide nada afuera: la CSP solo deja imágenes propias y `data:`.
- * Cada destino pide SOLO el formato que usa (sin viaje doble): `PANTALLA` es el WebP de la hoja en pantalla; `PDF` es el JPEG sobre fondo blanco que pdfkit sí embebe (DEC-FIS-053).
+ * Cada destino pide SOLO el formato que usa (sin viaje doble): `PANTALLA` es el WebP de la hoja en pantalla; `PDF` es el JPEG sobre fondo blanco que pdfkit sí embebe (DEC-FIS-054).
  * Cierra por el lado seguro: sin dirección, dirección que ya no se lee, traedor que falla o que se cuelga, o cualquier excepción, dan `null` y la hoja o el PDF salen como sin logo; nunca rompe
  * la impresión ni bloquea un comprobante. Pero NO se calla: cada falla real queda en el registro del servidor con un motivo de lista cerrada (el código de la traída o `EXCEPCION`; nunca la
  * dirección, la empresa ni nada del cliente). La memoria es la misma de los logos de la carta, con la clave del formato, la empresa y la dirección exacta: un logo cambiado no hereda

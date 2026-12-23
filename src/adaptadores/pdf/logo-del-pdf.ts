@@ -6,7 +6,7 @@ import {
 import { err, ok, type Resultado } from "../../primitivas/resultado/resultado";
 
 /**
- * El logo del PDF (DEC-FIS-053). Entra como texto `data:image/jpeg;base64,…` y acá se vuelve a leer, sin confiar en quien lo armó: forma permitida del texto, largo acotado por el tope de peso del logo,
+ * El logo del PDF (DEC-FIS-054). Entra como texto `data:image/jpeg;base64,…` y acá se vuelve a leer, sin confiar en quien lo armó: forma permitida del texto, largo acotado por el tope de peso del logo,
  * y el JPEG pasa otra vez por la lista de permitidos de `jpegParaPdf` (sin metadatos, base, gris o YCbCr, de 1 a 240 de lado). Lo que no cierra es un error con nombre y el PDF sale sin logo.
  * Previene: embeber en una factura bytes que el traedor nunca vio (un `data:` de otro formato, un JPEG progresivo o con EXIF) si algún día otra vía arma la hoja. Chequeo: `logo-del-pdf.test.ts`.
  */

@@ -11,7 +11,7 @@ import {
 import { analizarJpeg } from "./cabeceras-jpeg";
 import { jpegParaPdf } from "./jpeg-para-pdf";
 
-/** El logo JPEG del PDF (DEC-FIS-053): lista de permitidos de segmentos, y todo lo demás fuera o rechazado. */
+/** El logo JPEG del PDF (DEC-FIS-054): lista de permitidos de segmentos, y todo lo demás fuera o rechazado. */
 const LADO = 240;
 const DQT = segmentoJpeg(0xdb, [0, ...Array.from({ length: 64 }, () => 16)]);
 const DHT = segmentoJpeg(0xc4, [0x00, ...Array.from({ length: 16 }, () => 0), 0]);

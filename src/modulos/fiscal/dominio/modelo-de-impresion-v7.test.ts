@@ -64,6 +64,8 @@ describe("modelo de impresión v7: la condición de venta", () => {
   it("golden: la nota de crédito A imprime la suya, no la de la factura que corrige", async () => {
     const nota = armarNotaAsociada(
       {
+        concepto: "PRODUCTOS",
+        servicio: null,
         empresaId: EMPRESA,
         emisorId: contextoDeEmision().emisorId,
         ambiente: "PRODUCCION",

@@ -72,7 +72,7 @@ function cabecera(p: Pincel, h: HojaConLogoListo, x: number, y: number, ancho: n
   const xDerecha = xCentro + ANCHO_DE_LA_LETRA;
 
   let yIzquierda = y + RELLENO;
-  // Con logo (DEC-FIS-053) los nombres van a su derecha y el resto del emisor, debajo de los dos, como en la hoja en pantalla (`.marca`). Sin logo el trazado es el de siempre, byte por byte.
+  // Con logo (DEC-FIS-054) los nombres van a su derecha y el resto del emisor, debajo de los dos, como en la hoja en pantalla (`.marca`). Sin logo el trazado es el de siempre, byte por byte.
   const reservado = h.logoListo === null ? 0 : mm(LOGO_EN_MM.lado + LOGO_EN_MM.separacion);
   const yDeLaMarca = yIzquierda;
   for (const nombre of [h.nombreDeFantasia, h.nombreDeLaSucursal]) {

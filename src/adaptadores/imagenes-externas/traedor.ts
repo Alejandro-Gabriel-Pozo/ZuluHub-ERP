@@ -24,7 +24,7 @@ import { err, ok, type Resultado } from "../../primitivas/resultado/resultado";
  *  - Tope de bytes por lo que LLEGA (no por lo que dice `Content-Length`), conexión de a lo sumo `conexionMs`, tiempo total de `totalMs` (cubre también la respuesta que
  *    se cuelga después de los encabezados) y de a lo sumo `simultaneas` pedidos a la vez: el resto se rechaza sin conectar.
  *  - Lo que vuelve: `Content-Type: image/webp`, cabecera RIFF/WEBP real, sin animación, de 1 a 240 de lado; se le quitan EXIF y XMP.
- *  - El logo del PDF (DEC-FIS-053) es otro perfil con las mismas puertas: `Content-Type: image/jpeg`, JPEG base de 1 o 3 componentes de 1 a 240 de lado (sin progresivo ni CMYK), reconstruido con una lista de
+ *  - El logo del PDF (DEC-FIS-054) es otro perfil con las mismas puertas: `Content-Type: image/jpeg`, JPEG base de 1 o 3 componentes de 1 a 240 de lado (sin progresivo ni CMYK), reconstruido con una lista de
  *    permitidos (`jpegParaPdf`: sin EXIF, XMP, IPTC, perfil ICC, comentarios ni miniaturas). Los lados se leen de la cabecera y los bytes se cuentan por lo que llega: nada se decodifica para medir.
  * Es la única carpeta (con el adaptador de ARCA) que importa `node:https` y `node:dns`: una regla de arquitectura lo exige (`conexiones-salientes-solo-en-adaptadores`).
  */

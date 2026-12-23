@@ -10,7 +10,7 @@ export type { EntradaDelPdf };
  * ya armó con el modelo que le dio `verModeloDeImpresion` (que exige `comprobantes.ver`, la empresa y la sucursal dentro de su transacción).
  * Es solo la puerta de la web al adaptador. Falla cerrado: cualquier fallo (un carácter que la tipografía no tiene, un renglón que no entra,
  * un defecto) sale como el error inesperado con su referencia `PD-…`, sin detalle ni texto del cliente; el detalle va al registro.
- * Es una lectura: no escribe nada y pedirla de nuevo da el mismo contenido (con el logo vigente, DEC-FIS-053).
+ * Es una lectura: no escribe nada y pedirla de nuevo da el mismo contenido (con el logo vigente, DEC-FIS-054).
  */
 export async function pdfDeLaFactura(
   respuesta: DependenciasDeRespuesta,

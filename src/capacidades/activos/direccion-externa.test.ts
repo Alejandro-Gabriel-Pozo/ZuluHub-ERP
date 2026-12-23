@@ -1226,7 +1226,7 @@ describe("armarDestinoDeLogo", () => {
   });
 });
 
-describe("armarDestinoDeLogoParaPdf (DEC-FIS-053)", () => {
+describe("armarDestinoDeLogoParaPdf (DEC-FIS-054)", () => {
   const declaradas = ["otra", "mi-cafe"];
 
   it("arma el destino del logo del PDF (golden): c_limit de 240, fondo blanco, JPEG y calidad fija, variante LOGO_PDF", () => {

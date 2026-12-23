@@ -1,0 +1,194 @@
+import { createHash } from "node:crypto";
+import type { ContextoOperativo } from "../../../contexto/contexto";
+import { accionesDeCaso } from "../../../capacidades/permisos/declaracion";
+import { err, ok } from "../../../primitivas/resultado/resultado";
+import { tipoDeImagenDe, CLASES_DE_IMAGEN } from "../dominio/imagen-de-plantilla";
+import { datosDePlantillaDesdeEntrada, type EntradaDeDatosDePlantilla } from "../dominio/plantilla";
+import type { ImagenGuardada, PlantillaGuardada } from "../persistencia/repositorio-de-plantillas";
+import { esId, huellaDe, prepararCaso, type R } from "./comun";
+import type { DependenciasDePresupuestos } from "./contrato";
+import { DECLARACIONES } from "./declaraciones";
+
+export type EntradaDeCargarImagen = Readonly<{
+  /** Lo genera quien llama: es el id de la imagen y parte de la clave del objeto. */
+  id: string;
+  clase: string;
+  bytes: Uint8Array;
+}>;
+export type SalidaDeCargarImagen = Readonly<{ imagenId: string; yaExistia: boolean }>;
+
+export type EntradaDeGuardarPlantilla = Readonly<{
+  /** Lo genera la pantalla por intento: es el id de la versión y la clave de idempotencia. */
+  id: string;
+  /** La versión que se vio al abrir la pantalla; 0 si todavía no había ninguna. */
+  versionEsperada: number;
+  datos: EntradaDeDatosDePlantilla;
+  /** `null`: sin imagen de cabecera. */
+  cabeceraId: string | null;
+  firmaId: string;
+}>;
+export type SalidaDeGuardarPlantilla = Readonly<{
+  plantilla: PlantillaGuardada;
+  yaEstaba: boolean;
+}>;
+
+/**
+ * Cargar una imagen de la plantilla (guard `presupuestos.configurar_documento`). El servidor mira los BYTES (PNG o JPG, con su tope), guarda el objeto en `archivos/<empresa>/<id>` ANTES de la
+ * transacción (el almacén nunca pisa) y después la fila. Repetición: el mismo contenido de la misma clase devuelve la imagen ya cargada, sin escribir ni auditar. Si la transacción falla
+ * queda un objeto huérfano que nadie cita.
+ */
+export function armarCargarImagenDePlantilla(dependencias: DependenciasDePresupuestos) {
+  const acciones = accionesDeCaso(DECLARACIONES.cargarImagenDePlantilla);
+  return async function cargarImagenDePlantilla(
+    contexto: ContextoOperativo,
+    entrada: EntradaDeCargarImagen,
+  ): Promise<R<SalidaDeCargarImagen>> {
+    const { empresaId } = contexto;
+    if (!esId(entrada.id)) return err("IDENTIFICADOR_INVALIDO");
+    const clase = CLASES_DE_IMAGEN.find((c) => c === entrada.clase);
+    if (clase === undefined) return err("IMAGEN_INVALIDA");
+    const tipo = tipoDeImagenDe(entrada.bytes, clase);
+    if (!tipo.ok) return tipo;
+    const huella = createHash("sha256").update(entrada.bytes).digest("hex");
+    // El permiso se mira ANTES de tocar el almacén: quien no puede configurar no deja ni un objeto.
+    const previa = await dependencias.transacciones.ejecutar(
+      { contexto },
+      async (tx): Promise<R<ImagenGuardada | null>> => {
+        const previo = await prepararCaso(tx, contexto, dependencias.reglas, acciones);
+        if (!previo.ok) return previo;
+        return ok(await tx.plantillasDePresupuesto.imagenPorContenido(empresaId, clase, huella));
+      },
+    );
+    if (!previa.ok) return previa;
+    if (previa.valor !== null) return ok({ imagenId: previa.valor.id, yaExistia: true });
+
+    const imagen: ImagenGuardada = {
+      id: entrada.id.toLowerCase(),
+      clase,
+      tipo: tipo.valor,
+      tamanoEnBytes: entrada.bytes.length,
+      huellaSha256: huella,
+      clave: `archivos/${empresaId}/${entrada.id.toLowerCase()}`,
+    };
+    const almacen = dependencias.almacen;
+    if (almacen === undefined) return err("ALMACEN_NO_DISPONIBLE");
+    try {
+      const guardado = await almacen.guardar({
+        clave: imagen.clave,
+        bytes: entrada.bytes,
+        tipoDeContenido: imagen.tipo,
+      });
+      // La clave ya tiene otra cosa: ese id se usó para otra imagen.
+      if (guardado.tipo === "OTRO_CONTENIDO") return err("CLAVE_REUTILIZADA");
+      if (guardado.tipo === "FALLO") return err("ALMACEN_NO_DISPONIBLE");
+    } catch {
+      // Sin sus variables de entorno el almacén no se arma: es «no disponible», no un error sin nombre.
+      return err("ALMACEN_NO_DISPONIBLE");
+    }
+
+    return dependencias.transacciones.ejecutar(
+      { contexto },
+      async (tx): Promise<R<SalidaDeCargarImagen>> => {
+        const previo = await prepararCaso(tx, contexto, dependencias.reglas, acciones);
+        if (!previo.ok) return previo;
+        const persona = previo.valor.persona;
+        if (!(await tx.plantillasDePresupuesto.insertarImagen(empresaId, imagen, persona))) {
+          // Otra carga del mismo contenido ganó, o el id es de otra imagen (o de otra empresa, que no se ve).
+          const ganadora = await tx.plantillasDePresupuesto.imagenPorContenido(
+            empresaId,
+            clase,
+            huella,
+          );
+          return ganadora === null
+            ? err("CLAVE_REUTILIZADA")
+            : ok({ imagenId: ganadora.id, yaExistia: true });
+        }
+        await tx.auditoria.registrar({
+          empresaId,
+          actorPersonaId: persona,
+          accion: "PLANTILLA_DE_PRESUPUESTO_IMAGEN_CARGADA",
+          entidad: "archivo_de_presupuesto",
+          entidadId: imagen.id,
+          antes: null,
+          despues: { clase, tipo: imagen.tipo, tamanoEnBytes: imagen.tamanoEnBytes },
+        });
+        return ok({ imagenId: imagen.id, yaExistia: false });
+      },
+    );
+  };
+}
+
+/**
+ * Guardar la plantilla del documento (guard `presupuestos.configurar_documento`): escribe una VERSIÓN nueva; las anteriores quedan. Repetición: el mismo id con lo mismo devuelve esa versión;
+ * pedir lo que ya dice la vigente no escribe (aunque la versión vista sea vieja). Concurrencia: dos guardados distintos sobre la misma versión, entra uno (`VERSION_DESACTUALIZADA` el otro).
+ */
+export function armarGuardarPlantilla(dependencias: DependenciasDePresupuestos) {
+  const acciones = accionesDeCaso(DECLARACIONES.guardarPlantillaDePresupuesto);
+  return async function guardarPlantillaDePresupuesto(
+    contexto: ContextoOperativo,
+    entrada: EntradaDeGuardarPlantilla,
+  ): Promise<R<SalidaDeGuardarPlantilla>> {
+    const { empresaId } = contexto;
+    const { cabeceraId, firmaId } = entrada;
+    if (!esId(entrada.id) || !esId(firmaId) || (cabeceraId !== null && !esId(cabeceraId))) {
+      return err("IDENTIFICADOR_INVALIDO");
+    }
+    const esperada = entrada.versionEsperada;
+    if (!Number.isSafeInteger(esperada) || esperada < 0) return err("VERSION_DESACTUALIZADA");
+    const datos = datosDePlantillaDesdeEntrada(entrada.datos);
+    if (!datos.ok) return datos;
+    const huella = huellaDe([
+      datos.valor,
+      cabeceraId?.toLowerCase() ?? null,
+      firmaId.toLowerCase(),
+    ]);
+    return dependencias.transacciones.ejecutar(
+      { contexto },
+      async (tx): Promise<R<SalidaDeGuardarPlantilla>> => {
+        const previo = await prepararCaso(tx, contexto, dependencias.reglas, acciones);
+        if (!previo.ok) return previo;
+        const repo = tx.plantillasDePresupuesto;
+        const mismoPedido = await repo.porId(empresaId, entrada.id);
+        if (mismoPedido !== null) {
+          return mismoPedido.huella === huella
+            ? ok({ plantilla: mismoPedido, yaEstaba: true })
+            : err("CLAVE_REUTILIZADA");
+        }
+        const vigente = await repo.vigente(empresaId);
+        if (vigente !== null && vigente.huella === huella) {
+          return ok({ plantilla: vigente, yaEstaba: true });
+        }
+        if ((vigente?.version ?? 0) !== esperada) return err("VERSION_DESACTUALIZADA");
+        const firma = await repo.imagenPorId(empresaId, firmaId);
+        if (firma?.clase !== "FIRMA") return err("IMAGEN_INVALIDA");
+        if (cabeceraId !== null) {
+          const cabecera = await repo.imagenPorId(empresaId, cabeceraId);
+          if (cabecera?.clase !== "CABECERA") return err("IMAGEN_INVALIDA");
+        }
+        const plantilla: PlantillaGuardada = {
+          ...datos.valor,
+          id: entrada.id,
+          version: esperada + 1,
+          cabeceraId,
+          firmaId,
+          huella,
+        };
+        // Otra persona guardó esa versión entre la lectura y esta fila (o el id es de otra empresa): no se escribe nada.
+        if (!(await repo.insertar(empresaId, plantilla, previo.valor.persona))) {
+          return err("VERSION_DESACTUALIZADA");
+        }
+        await tx.auditoria.registrar({
+          empresaId,
+          actorPersonaId: previo.valor.persona,
+          accion: "PLANTILLA_DE_PRESUPUESTO_GUARDADA",
+          entidad: "plantilla_de_presupuesto",
+          entidadId: plantilla.id,
+          antes: vigente === null ? null : { version: vigente.version, cbu: vigente.cbu },
+          // El CBU queda en la constancia: es adonde va la plata de quien paga.
+          despues: { version: plantilla.version, cbu: plantilla.cbu, imagenId: firmaId },
+        });
+        return ok({ plantilla, yaEstaba: false });
+      },
+    );
+  };
+}

@@ -25,7 +25,7 @@ import {
 import { imagenesDelPdf, leerElPdf } from "../utilidades/pdf";
 
 /**
- * El logo en el PDF de la factura (DEC-FIS-053), con el generador REAL y el modelo REAL. Lo que se comprueba: con logo el PDF lo lleva en cada hoja y NO pierde ni mueve ningún texto del comprobante;
+ * El logo en el PDF de la factura (DEC-FIS-054), con el generador REAL y el modelo REAL. Lo que se comprueba: con logo el PDF lo lleva en cada hoja y NO pierde ni mueve ningún texto del comprobante;
  * sin logo, o con un logo que no sirve, o si pdfkit falla al embeberlo (también a mitad del documento), el PDF sale COMPLETO y sin logo, byte por byte igual al de siempre, y la falla se avisa con su motivo.
  * El logo es sintético (bytes mínimos de un JPEG): ningún logo ni dato de un cliente real.
  */

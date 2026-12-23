@@ -27,7 +27,7 @@ export type HojaParaElPdf = Readonly<{
   leyendas: readonly string[];
   leyendasLegales: readonly string[];
   /**
-   * El logo como `data:image/jpeg;base64,…` (DEC-FIS-053), o ausente / `null` si no hay: la hoja sale sin logo y sin hueco. El adaptador NO confía en quien lo arma: lo vuelve a leer con la lista de permitidos de
+   * El logo como `data:image/jpeg;base64,…` (DEC-FIS-054), o ausente / `null` si no hay: la hoja sale sin logo y sin hueco. El adaptador NO confía en quien lo arma: lo vuelve a leer con la lista de permitidos de
    * `jpegParaPdf` y, si algo no cierra o no se puede embeber, el PDF sale completo sin logo.
    */
   logo?: string | null;

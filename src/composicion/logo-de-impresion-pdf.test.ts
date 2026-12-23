@@ -6,7 +6,7 @@ import type { ErrorDeTraida } from "../puertos/imagenes-externas";
 import { logoDeImpresion, type DependenciasDelLogo } from "./logo-de-impresion";
 
 /**
- * El logo del PDF (DEC-FIS-053): mismo camino que el de la hoja pero con el formato del PDF. Se trae SOLO el formato que se pide (sin viaje doble), con su propio destino (JPEG sobre fondo blanco) y
+ * El logo del PDF (DEC-FIS-054): mismo camino que el de la hoja pero con el formato del PDF. Se trae SOLO el formato que se pide (sin viaje doble), con su propio destino (JPEG sobre fondo blanco) y
  * su propia clave de memoria; cualquier falla da `null` y deja una línea en el registro con un motivo de lista cerrada, sin dirección, empresa ni datos del cliente.
  */
 const URL_DEL_LOGO = "https://res.cloudinary.com/mi-cuenta/image/upload/v1700000000/logo.webp";
