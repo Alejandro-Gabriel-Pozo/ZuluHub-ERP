@@ -674,11 +674,11 @@ describe.skipIf(base === null)("migración 0026: el cierre del día", () => {
           "utf8",
         );
         // Las devoluciones al proveedor (0084) apuntan a la lista del sistema de caja: se bajan antes.
-        // Antes, la nota que las cubre (0221), que apunta a ellas.
+        // Antes, la nota que las cubre (0223), que apunta a ellas.
         const deDevoluciones = (
           await Promise.all(
             [
-              "0221_revertir_devolucion_cubierta_por_nota.sql",
+              "0223_revertir_devolucion_cubierta_por_nota.sql",
               "0084_revertir_compras_devoluciones.sql",
             ].map((archivo) =>
               readFile(join(CARPETA_DE_MIGRACIONES, "reversiones", archivo), "utf8"),

@@ -17,7 +17,7 @@ import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { numeroUnico } from "./unicos";
 
 /**
- * «Nota de crédito pendiente» (0221, DEC-COM-222), con base real: la devolución sin recepción separada nace pendiente; la nota que la cubre la resuelve en la misma transacción; anular la nota la
+ * «Nota de crédito pendiente» (0223, DEC-COM-222), con base real: la devolución sin recepción separada nace pendiente; la nota que la cubre la resuelve en la misma transacción; anular la nota la
  * devuelve a pendiente; repetir no duplica; dos notas a la vez sobre la misma devolución: gana una. Las devoluciones sin marca nunca salen pendientes y la marca no se puede cambiar.
  */
 const base = inject("baseDePruebas");
@@ -221,7 +221,7 @@ describe.skipIf(base === null)("devolución pendiente de nota de crédito", () =
     const m = await armar();
     await m.devolver();
     const leerSql = (ruta: string) => readFile(join(CARPETA_DE_MIGRACIONES, ruta), "utf8");
-    const reversion = await leerSql("reversiones/0221_revertir_devolucion_cubierta_por_nota.sql");
+    const reversion = await leerSql("reversiones/0223_revertir_devolucion_cubierta_por_nota.sql");
     await c.dueno.query("begin");
     await expect(c.dueno.query(reversion)).rejects.toThrow(/no se revierte sin decisión/);
     await c.dueno.query("rollback");
@@ -241,7 +241,7 @@ describe.skipIf(base === null)("devolución pendiente de nota de crédito", () =
         ).h;
       expect(await hay()).toBe(false);
       await dueno.query(
-        `begin; ${await leerSql("0221_devolucion_cubierta_por_nota.sql")}; commit;`,
+        `begin; ${await leerSql("0223_devolucion_cubierta_por_nota.sql")}; commit;`,
       );
       expect(await hay()).toBe(true);
     } finally {
@@ -262,7 +262,7 @@ describe.skipIf(base === null)("devolución pendiente de nota de crédito", () =
       "select has_column_privilege('pedernal_app', 'devolucion_a_proveedor', 'nota_pendiente', 'UPDATE') as u",
     );
     expect((rows[0] as { u: boolean }).u).toBe(false);
-    // Como las ya cargadas antes de 0221: sin marca, nunca pendiente.
+    // Como las ya cargadas antes de 0223: sin marca, nunca pendiente.
     await c.dueno.query("begin");
     await c.dueno.query("set local session_replication_role = replica");
     await c.dueno.query("update devolucion_a_proveedor set nota_pendiente = false where id = $1", [

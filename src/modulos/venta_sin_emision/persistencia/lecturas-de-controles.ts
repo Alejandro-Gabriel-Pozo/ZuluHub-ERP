@@ -36,7 +36,12 @@ export type FacturaDelControl = Readonly<{
 
 export type FacturaSinCobro = FacturaDelControl;
 export type FacturaConDiferencia = FacturaDelControl &
-  Readonly<{ sumaDeCobros: string; diferencia: string }>;
+  Readonly<{
+    sumaDeCobros: string;
+    diferencia: string;
+    /** Lo que sobró de sus cobros sin facturar (0222): cobrado, no devuelto y no vinculado a ningún comprobante. */
+    restoSinFacturar: string;
+  }>;
 
 export type VinculoConCobroAnulado = Readonly<{
   vinculoId: string;
@@ -101,7 +106,7 @@ export interface LecturasDeControles {
     despuesDe: CursorDeComprobantes | null,
     limite: number,
   ): Promise<readonly FacturaSinCobro[]>;
-  /** Las facturas REGISTRADAS con vínculos vigentes cuyo total no es la suma de lo que cubren (la diferencia es total menos suma). */
+  /** Las facturas REGISTRADAS con vínculos vigentes cuyo total no es la suma de lo que cubren (la diferencia es total menos suma), y todo comprobante (también tique o nota) a cuyos cobros les sobra plata sin facturar. */
   diferenciasContraLaCaja(
     empresa: EmpresaId,
     alcance: Alcance,
@@ -220,22 +225,43 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
 
     async diferenciasContraLaCaja(empresa, alcance, despuesDe, limite) {
       if (alcance !== null && alcance.length === 0) return [];
-      const { rows } = await sql<FilaDeFactura & { suma: string; diferencia: string }>`
+      const { rows } = await sql<
+        FilaDeFactura & { suma: string; diferencia: string; resto: string }
+      >`
         SELECT c.id AS comprobante_id, c.sucursal_id, p.numero AS punto_numero, c.tipo, c.numero,
                c.fecha_del_comprobante::text AS fecha, c.cliente_id, c.receptor_nombre, c.total::text AS total,
-               c.a_cuenta, c.medio_de_pago_id, s.suma::text AS suma, (c.total - s.suma)::text AS diferencia
+               c.a_cuenta, c.medio_de_pago_id, s.suma::text AS suma, (c.total - s.suma)::text AS diferencia, r.resto::numeric(18,2)::text AS resto
           FROM comprobante_de_venta_cargado c
           JOIN punto_de_venta_externo p ON p.empresa_id = c.empresa_id AND p.id = c.punto_de_venta_externo_id
           JOIN (SELECT v.comprobante_id, sum(v.importe_cubierto) AS suma
                   FROM vinculo_de_cobro_de_venta_cargada v
                  WHERE v.empresa_id = ${empresa} AND v.vigente
                  GROUP BY v.comprobante_id) s ON s.comprobante_id = c.id
-         WHERE c.empresa_id = ${empresa} AND c.estado = 'REGISTRADO' AND c.clase = 'FACTURA' AND c.total <> s.suma
+         -- 0222: lo que sobró de sus cobros sin facturar. Por origen: lo que queda libre (no devuelto ni vinculado), hasta lo que sus cobros tienen sin cubrir en este comprobante.
+         CROSS JOIN LATERAL (
+           SELECT coalesce(sum(greatest(0, least(o.sin_cubrir,
+                    movimiento_de_dinero_devolvible_de_origen(${empresa}, o.origen_tipo, o.origen_id)
+                      - (SELECT coalesce(sum(w.importe_cubierto), 0)
+                           FROM vinculo_de_cobro_de_venta_cargada w
+                           JOIN cobro x ON x.empresa_id = w.empresa_id AND x.movimiento_id = w.cobro_id
+                          WHERE w.empresa_id = ${empresa} AND w.vigente AND x.origen_tipo = o.origen_tipo AND x.origen_id = o.origen_id)))), 0) AS resto
+             FROM (SELECT co.origen_tipo, co.origen_id, sum(mc.importe - v.importe_cubierto) AS sin_cubrir
+                     FROM vinculo_de_cobro_de_venta_cargada v
+                     JOIN cobro co ON co.empresa_id = v.empresa_id AND co.movimiento_id = v.cobro_id
+                     JOIN movimiento_caja mc ON mc.empresa_id = v.empresa_id AND mc.id = v.cobro_id
+                    WHERE v.empresa_id = ${empresa} AND v.comprobante_id = c.id AND v.vigente
+                    GROUP BY co.origen_tipo, co.origen_id) o) r
+         WHERE c.empresa_id = ${empresa} AND c.estado = 'REGISTRADO' AND ((c.clase = 'FACTURA' AND c.total <> s.suma) OR r.resto > 0)
            ${delAlcance(sql.ref("c.sucursal_id"), alcance)}
            ${despuesDe === null ? sql`` : sql`AND (c.fecha_del_comprobante, c.id) < (${despuesDe.fecha}::date, ${despuesDe.id}::uuid)`}
          ORDER BY c.fecha_del_comprobante DESC, c.id DESC
          LIMIT ${limite}`.execute(db);
-      return rows.map((f) => ({ ...aFactura(f), sumaDeCobros: f.suma, diferencia: f.diferencia }));
+      return rows.map((f) => ({
+        ...aFactura(f),
+        sumaDeCobros: f.suma,
+        diferencia: f.diferencia,
+        restoSinFacturar: f.resto,
+      }));
     },
 
     async vinculosConCobroAnulado(empresa, alcance, despuesDe, limite) {

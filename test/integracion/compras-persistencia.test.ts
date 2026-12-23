@@ -119,9 +119,9 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
       join(import.meta.dirname, "../../migraciones", "0084_compras_devoluciones.sql"),
       "utf8",
     );
-    // 0221: qué nota de crédito cubre cada devolución.
+    // 0223: qué nota de crédito cubre cada devolución.
     const notaPendiente = await readFile(
-      join(import.meta.dirname, "../../migraciones", "0221_devolucion_cubierta_por_nota.sql"),
+      join(import.meta.dirname, "../../migraciones", "0223_devolucion_cubierta_por_nota.sql"),
       "utf8",
     );
     const correccionDeLoRecibido = await readFile(

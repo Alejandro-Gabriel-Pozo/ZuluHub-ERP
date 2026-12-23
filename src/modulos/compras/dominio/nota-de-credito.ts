@@ -126,7 +126,7 @@ export function huellaDeLaNota(
   proveedorId: string,
   facturaId: string | null,
   nota: NotaPedida,
-  /** Las devoluciones que cubre (0221), ya ordenadas; entran solo si hay alguna (las claves ya usadas siguen dando la misma huella). */
+  /** Las devoluciones que cubre (0223), ya ordenadas; entran solo si hay alguna (las claves ya usadas siguen dando la misma huella). */
   devoluciones: readonly string[] = [],
 ): string {
   return huellaDeComando(
@@ -147,7 +147,7 @@ export function huellaDeLaNota(
       ...(nota.motivoDeLaDiferencia === undefined
         ? []
         : [`motivo-de-diferencia:${nota.motivoDeLaDiferencia}`]),
-      // Qué devoluciones cubre: con la misma clave y otros tildes es OTRO pedido (0221).
+      // Qué devoluciones cubre: con la misma clave y otros tildes es OTRO pedido (0223).
       ...devoluciones.map((d) => `devolucion:${d}`),
     ],
     nota.importes.map((i) => [i.alicuota, i.neto]),

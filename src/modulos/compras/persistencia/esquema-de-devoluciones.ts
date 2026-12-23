@@ -41,10 +41,10 @@ export type EsquemaDeDevoluciones = {
     anulada_en: DeLaBase<Date | null>;
     motivo_de_anulacion: string | null;
     version: Generated<number>;
-    /** 0221: la devolución sin recepción separada espera la nota de crédito. Se fija al crearla y no cambia. */
+    /** 0223: la devolución sin recepción separada espera la nota de crédito. Se fija al crearla y no cambia. */
     nota_pendiente: ColumnType<boolean, boolean, never>;
   };
-  /** 0221: qué nota de crédito cubre cada devolución. Solo se inserta. */
+  /** 0223: qué nota de crédito cubre cada devolución. Solo se inserta. */
   devolucion_cubierta_por_nota: {
     empresa_id: string;
     devolucion_id: string;

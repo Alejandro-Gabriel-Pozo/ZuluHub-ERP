@@ -27,7 +27,7 @@ export interface RepositorioDeLaNotaPendiente {
   ): Promise<readonly Readonly<{ id: string; numero: number; fechaNegocio: string }>[]>;
 }
 
-/** La parte del repositorio de devoluciones que vive de la nota de crédito (0221). */
+/** La parte del repositorio de devoluciones que vive de la nota de crédito (0223). */
 export function metodosDeLaNotaPendiente(db: Kysely<ComprasDb>): RepositorioDeLaNotaPendiente {
   return {
     async cubrirConNota(empresa, vinculo) {
