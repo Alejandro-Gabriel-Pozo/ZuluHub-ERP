@@ -36,6 +36,7 @@ type Parte = Pick<
   | "registrarPagoACuenta"
   | "anularPagoACuenta"
   | "pagosACuentaImputadosAlComprobante"
+  | "hayPagoImputadoDesde"
   | "comprobantesImputadosPorElPagoACuenta"
   | "centrosDeCostoDelPagoACuenta"
   | "aplicarAnticipo"
@@ -116,6 +117,23 @@ export function crearLibroDelPagoACuenta(): Parte {
         if (saldante?.origenTipo === ORIGEN_DEL_PAGO_A_CUENTA) pagos.add(saldante.origenId);
       }
       return { ok: true, valor: [...pagos].sort() };
+    },
+
+    async hayPagoImputadoDesde(tx, contexto, entrada) {
+      const tx2 = comoTxDeSaldos(tx);
+      const cargo = await cargoDelComprobante(tx2, contexto.empresaId, entrada.comprobanteId);
+      if (cargo === null) return { ok: true, valor: false };
+      for (const id of await tx2.imputaciones.saldantesImputadosDesde(
+        contexto.empresaId,
+        cargo.id,
+        entrada.desde,
+      )) {
+        const saldante = await tx2.asientos.obtener(contexto.empresaId, id);
+        if (saldante?.origenTipo === ORIGEN_DEL_PAGO_A_CUENTA) {
+          return { ok: true, valor: true };
+        }
+      }
+      return { ok: true, valor: false };
     },
 
     async centrosDeCostoDelPagoACuenta(tx, contexto, entrada) {
