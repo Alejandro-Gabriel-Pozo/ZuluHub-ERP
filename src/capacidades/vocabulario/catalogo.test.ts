@@ -530,7 +530,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.motivo.merma": "Merma",
       "stock.motivo.rotura": "Rotura",
       "stock.motivo.vencimiento": "Vencimiento",
-      // Los diecinueve de la pestaña Diferencias observadas (PR-STK-OBS; DEC-STK-023).
+      // Los dieciocho de la pestaña Diferencias observadas (PR-STK-OBS; DEC-STK-023, enmendada por DEC-STK-029).
       "stock.observada.ajustes":
         "Ajustes manuales del período: {cantidad} (declarados por quien los hizo)",
       "stock.observada.aviso":
@@ -542,8 +542,6 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.observada.intervalo_distinto": "Intervalo distinto ({dias} días)",
       "stock.observada.libro_cambio":
         "Hubo movimientos cargados con hora anterior a un conteo: el detalle puede no cerrar",
-      "stock.observada.limite":
-        "Las pruebas demuestran que el cálculo es correcto con datos conocidos. Que detecte robo, porción grande o merma en la vida real solo se sabe con datos reales.",
       "stock.observada.pantalla": "Diferencias observadas",
       "stock.observada.por_dia": "{cantidad} por día",
       "stock.observada.porcentaje": "% del consumo",

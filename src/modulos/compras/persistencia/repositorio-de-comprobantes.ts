@@ -1,4 +1,5 @@
 import { sql, type Kysely } from "kysely";
+import type { ReglaDeReparto } from "../dominio/reparto-del-gasto";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import type { TipoDeComprobanteDeProveedor } from "../dominio/comprobante";
 import type { SelloDeNivelDelComprobante } from "../dominio/niveles";
@@ -39,6 +40,8 @@ export type AltaDeComprobante = Readonly<{
   naturaleza?: "MERCADERIA" | "GASTO";
   /** El mes de IVA (primer día del mes) elegido; `null` = el mes de la fecha del comprobante. Ausente (`undefined`) no se escribe. */
   periodo?: string | null;
+  /** Solo un gasto la trae: la regla de centavos de su reparto (0235). */
+  reglaDeReparto?: ReglaDeReparto;
   /** La condición de IVA con que se calculó el crédito de un comprobante A (COM-03b); ausente no se escribe. */
   condicionDeIvaALaFecha?: string | null;
   /** El motivo del cambio de condición (COM-03b) cuando la de la fecha era distinta de la del período; ausente no se escribe. */
@@ -289,6 +292,7 @@ export function crearRepositorioDeComprobantes(db: Kysely<ComprasDb>): Repositor
           ...(alta.naturaleza === undefined && alta.periodo === undefined
             ? {}
             : { periodo: alta.periodo ?? null }),
+          ...(alta.reglaDeReparto === undefined ? {} : { regla_de_reparto: alta.reglaDeReparto }),
           ...(alta.condicionDeIvaALaFecha == null
             ? {}
             : { condicion_de_iva_a_la_fecha: alta.condicionDeIvaALaFecha }),

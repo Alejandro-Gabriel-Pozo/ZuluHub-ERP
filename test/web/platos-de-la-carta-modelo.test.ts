@@ -56,7 +56,7 @@ describe("armarLosPlatos", () => {
       { href: "/catalogo/carta-en-linea", texto: "Portada", actual: true },
       { href: rutaDeLaParte(S), texto: "Entradas", actual: false, cantidad: 3 },
       { href: rutaDeLaParte("otra"), texto: "Postres", actual: false, cantidad: 0 },
-      { href: "/catalogo/secciones/nueva", texto: "Nueva sección", actual: false },
+      { href: "/catalogo/secciones/nueva", texto: "Nueva sección", actual: false, accion: true },
     ]);
     expect(enPortada.lista).toBeNull();
     const conSin = armarLosPlatos(

@@ -20,6 +20,7 @@ export const ERRORES_DE_GASTOS_POR_RESTRICCION: Readonly<Record<string, string>>
   cp_naturaleza_nivel_ck: "NO_TRADUCIDA",
   cp_nivel_gasto_ck: "NO_TRADUCIDA",
   cp_periodo_ck: "NO_TRADUCIDA",
+  cp_regla_de_reparto_ck: "NO_TRADUCIDA",
   imputacion_de_comprobante_comprobante_fkey: "NO_TRADUCIDA",
   imputacion_de_comprobante_empresa_id_fkey: "NO_TRADUCIDA",
   imputacion_de_comprobante_no_suma_cien: "NO_TRADUCIDA",

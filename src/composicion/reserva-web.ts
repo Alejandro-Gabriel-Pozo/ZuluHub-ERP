@@ -69,7 +69,12 @@ export type HabitacionDeLaReserva = Readonly<{
   parteId: string | null;
   /** El precio en pesos (texto decimal): por noche y total. `null`: cancelada, no se presentó o no se pudo leer. */
   precio: Readonly<{
-    noches: readonly Readonly<{ noche: string; total: string | null }>[];
+    noches: readonly Readonly<{
+      noche: string;
+      total: string | null;
+      /** Los conceptos de la noche; `producto` es `null` si no se pudo nombrar. El id hace de versión al cambiarlo. */
+      conceptos: readonly Readonly<{ id: string; producto: string | null; importe: string }>[];
+    }>[];
     total: string | null;
   }> | null;
 }>;
@@ -123,6 +128,11 @@ async function yaSeAlojoElTitular(
 const porNombre = (a: HabitacionDeLaReserva, b: HabitacionDeLaReserva): number =>
   a.habitacion.localeCompare(b.habitacion, "es", { numeric: true });
 
+/** Los productos con su nombre; sin la dependencia, ninguno. */
+async function vendibles(d: DependenciasDeReservasWeb, contexto: ContextoOperativo) {
+  return (d.catalogo as NonNullable<typeof d.catalogo>)().productosVendibles(contexto);
+}
+
 /** La reserva con todas sus habitaciones. Es una LECTURA: no escribe ni audita. Sin sucursal, un id mal formado, uno inexistente o de otra sucursal: el genérico. */
 export async function verLaReserva(
   d: DependenciasDeReservasWeb,
@@ -154,13 +164,29 @@ export async function verLaReserva(
       (deLaSucursal ?? []).map((h) => [h.habitacion.id, h.tipo?.tipoId ?? null]),
     );
     const precios = new Map<string, HabitacionDeLaReserva["precio"]>();
+    const productos =
+      d.catalogo === undefined ? null : await parte(d, () => vendibles(d, contexto));
+    const nombreDelProducto = new Map((productos ?? []).map((p) => [p.id, p.nombre]));
     // De a una: cada lectura abre su transacción.
     for (const e of habitaciones) {
       if (e.estado === "CANCELADA" || e.estado === "NO_SHOW") continue;
       const precio = await parte(d, () =>
         d.consultas().precioDeLaEstadia(contexto, { estadiaId: e.id }),
       );
-      if (precio !== null) precios.set(e.id, { noches: precio.noches, total: precio.total });
+      if (precio === null) continue;
+      precios.set(e.id, {
+        total: precio.total,
+        noches: precio.noches.map((n) => ({
+          ...n,
+          conceptos: precio.renglones
+            .filter((r) => r.noche === n.noche)
+            .map((r) => ({
+              id: r.id,
+              producto: nombreDelProducto.get(r.productoId) ?? null,
+              importe: r.importe,
+            })),
+        })),
+      });
     }
     const tipoDe = (habitacionId: string): string | null => {
       const tipoId = tipoDeLaHabitacion.get(habitacionId) ?? null;

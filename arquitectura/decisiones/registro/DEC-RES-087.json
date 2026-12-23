@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-087",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Tarifa compartida (B2): vincular copia lo vigente; mientras esté vinculada no se edita (llega en B3). SUPUESTOS: tope de 5000 precios y reglas por vez; si queda una sola, se desvincula.",
+  "que_cambia": "Migración 0237, vincular y desvincular en el servidor, sin pantalla. Revertir: quitar los dos casos de uso y revertir la 0237 (frena si hay vínculos).",
+  "donde": "Plan B' de Tarifas, tramo B2. El orquestador eligió el 23/12/2026 la opción «bloquear edición hasta B3» de la pre-nota; tope de 10 sucursales según la maqueta «Tarifas»."
+}

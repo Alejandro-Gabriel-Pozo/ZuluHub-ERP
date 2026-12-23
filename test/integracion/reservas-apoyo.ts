@@ -54,7 +54,7 @@ import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
  * del módulo, la auditoría y la autorización) sobre los roles REALES. El escenario lo arma el DUEÑO de la base.
  */
 
-const REGLAS_DE_RESERVAS: ReglasDeEmpresa = {
+export const REGLAS_DE_RESERVAS: ReglasDeEmpresa = {
   catalogo: {
     ...CATALOGO_DE_MODULOS,
     reservas: { ...CATALOGO_DE_MODULOS.reservas, estado: "disponible" },
@@ -81,6 +81,7 @@ export function crearEntornoDeReservas(
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
       ...crearRepositoriosDeReservas(db),
       ...crearRepositoriosDeTarifas(db),
+      tiposPorSucursal: crearRepositoriosDeReservas(db).tiposDeHabitacion,
       productos: crearRepositorioDeProductos(db.withTables<CatalogoDb>()),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
       autorizacion,

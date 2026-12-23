@@ -311,6 +311,11 @@ describe("PantallaDeLaMesa", () => {
     const campo = page.getByLabelText("Comensales");
     await expect.element(campo).toHaveValue("3");
     const guardar = page.getByRole("button", { name: "Guardar", exact: true });
+    // Comensales y «Guardar» en un renglón: el botón va al lado del recuadro, alineado por abajo.
+    const recuadro = campo.element().getBoundingClientRect();
+    const boton = guardar.element().getBoundingClientRect();
+    expect(boton.left).toBeGreaterThanOrEqual(recuadro.right);
+    expect(Math.abs(boton.bottom - recuadro.bottom)).toBeLessThan(2);
     await expect.element(guardar).toBeDisabled();
     await userEvent.fill(campo, "5");
     await expect.element(page.getByText("Hay más comensales que sillas")).toBeVisible();
@@ -1061,5 +1066,16 @@ describe("«Volver» al salón (DEC-PAN-132)", () => {
     await page.getByRole("button", { name: "Volver", exact: true }).click();
     expect(router.push).toHaveBeenCalledWith("/salon");
     for (const accion of Object.values(acciones)) expect(accion).not.toHaveBeenCalled();
+  });
+});
+
+describe.each([390, 1280])("PantallaDeLaMesa: el total (%i px)", (ancho) => {
+  it("el total de la cuenta se escribe más grande que el resto", async () => {
+    await page.viewport(ancho, 900);
+    await render(pantalla(fichaConPlatos, accionesFalsas()));
+    await expect.element(page.getByText("$ 21.500,50")).toBeVisible();
+    const total = document.querySelector("[data-total-de-la-cuenta]") as Element;
+    const letra = (e: Element) => parseFloat(getComputedStyle(e).fontSize);
+    expect(letra(total)).toBeGreaterThan(letra(document.body));
   });
 });

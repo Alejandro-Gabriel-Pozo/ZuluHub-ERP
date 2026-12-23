@@ -6,6 +6,7 @@ import type { TarifasDb } from "./esquema";
 import { crearRepositorioDeConceptos } from "./repositorio-de-conceptos";
 import { crearRepositorioDeFeriados } from "./repositorio-de-feriados";
 import { crearRepositorioDePrecios } from "./repositorio-de-precios";
+import { crearRepositorioDeVinculos } from "./repositorio-de-vinculos";
 import {
   ES_UUID,
   type EstadoDeTarifa,
@@ -33,6 +34,7 @@ const COLUMNAS_DE_TARIFA = [
   sql<string>`trim_scale(redondeo)::text`.as("redondeo"),
   "estado",
   "version",
+  "compartida_id",
 ] as const;
 type FilaDeTarifa = {
   id: string;
@@ -42,6 +44,7 @@ type FilaDeTarifa = {
   redondeo: string;
   estado: string;
   version: number;
+  compartida_id: string | null;
 };
 const aTarifa = (f: FilaDeTarifa): Tarifa => ({
   id: f.id,
@@ -52,6 +55,7 @@ const aTarifa = (f: FilaDeTarifa): Tarifa => ({
   redondeo: f.redondeo as PasoDeRedondeo,
   estado: f.estado as EstadoDeTarifa,
   version: f.version,
+  compartidaId: f.compartida_id,
 });
 
 const COLUMNAS_DE_PERIODO = [
@@ -89,6 +93,7 @@ export function crearRepositorioDeTarifas(db: Kysely<TarifasDb>): RepositorioDeT
     ...crearRepositorioDeConceptos(db),
     ...crearRepositorioDePrecios(db),
     ...crearRepositorioDeFeriados(db),
+    ...crearRepositorioDeVinculos(db),
     async insertarTarifa(empresa, alta) {
       const fila = await db
         .insertInto("tarifa")

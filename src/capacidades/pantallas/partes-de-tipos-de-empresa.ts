@@ -45,6 +45,10 @@ export const TEXTOS_DE_LA_FICHA_DE_TIPOS_DE_EMPRESA = {
     usos: [`${USO_DEL_SERVIDOR} (baja de un tipo de la empresa en uso)`],
     fuente: TIPOS_DE_EMPRESA,
   },
+  "reservas.error.tipo_con_precios_compartidos": {
+    usos: [`${USO_DEL_SERVIDOR} (reasignar un tipo con precios en una tarifa compartida)`],
+    fuente: TIPOS_DE_EMPRESA,
+  },
   "reservas.tipos_de_empresa.titulo": { usos: [USO_DEL_MODELO], fuente: TIPOS_DE_EMPRESA },
   "reservas.tipos_de_empresa.agregar": { usos: [USO_DEL_MODELO], fuente: TIPOS_DE_EMPRESA },
   "reservas.tipos_de_empresa.editar": { usos: [USO_DEL_MODELO], fuente: TIPOS_DE_EMPRESA },

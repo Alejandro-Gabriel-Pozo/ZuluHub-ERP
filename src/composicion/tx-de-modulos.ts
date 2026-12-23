@@ -24,7 +24,7 @@ import { crearRepositoriosDePresupuestos } from "../modulos/presupuestos/publico
 import type { LecturaDelMembrete } from "../modulos/presupuestos/publico";
 import { armarMembreteDePresupuesto } from "./membrete-de-presupuesto";
 import { crearRepositoriosDeReservas } from "../modulos/reservas/publico";
-import { crearRepositoriosDeTarifas } from "../modulos/tarifas/publico";
+import { crearRepositoriosDeTarifas, type TiposPorSucursal } from "../modulos/tarifas/publico";
 import {
   armarPiezasDeFiscalParaVentaSinEmision,
   type PiezasDeFiscalParaVentaSinEmision,
@@ -51,6 +51,7 @@ import { crearRepositoriosDeVentas } from "../modulos/ventas/publico";
  * `Tx` angosta de cada módulo. Vive en su archivo para que `conexiones.ts` no pase el tope de líneas; cada módulo nuevo suma el suyo acá.
  */
 export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo> &
+  Readonly<{ tiposPorSucursal: TiposPorSucursal }> &
   ReturnType<typeof crearRepositoriosDeVentas> &
   ReturnType<typeof crearRepositoriosDeStock> &
   ReturnType<typeof crearRepositoriosDeComandas> &
@@ -102,6 +103,8 @@ export function armarPiezasDeModulosEnTx(
     ...crearRepositoriosDeVentaSinEmision(db),
     ...crearRepositoriosDeReservas(db),
     ...crearRepositoriosDeTarifas(db),
+    // Puerto de `tarifas` implementado por `reservas` (solo al vincular sucursales).
+    tiposPorSucursal: crearRepositoriosDeReservas(db).tiposDeHabitacion,
     ...crearRepositoriosDePresupuestos(db),
     membreteDePresupuesto: armarMembreteDePresupuesto(db, catalogo),
     ...armarAnonimizacionDePartesEnTx(db),

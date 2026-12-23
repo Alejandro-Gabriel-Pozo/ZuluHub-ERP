@@ -766,3 +766,59 @@ describe("PantallaDeCobro: jerarquía y ancho", () => {
     });
   });
 });
+
+describe.each([390, 1280])("PantallaDeCobro: orden visual aprobado (%i px)", (anchoDePantalla) => {
+  beforeAll(async () => {
+    await page.viewport(anchoDePantalla, 900);
+  });
+  afterAll(async () => {
+    await page.viewport(390, 844);
+  });
+  const caja = (e: Element | null | undefined) => {
+    if (!e) throw new Error("no está en la pantalla");
+    return e.getBoundingClientRect();
+  };
+  /** Dónde termina el TEXTO, no el renglón. */
+  const finDelTexto = (e: Element | null) => {
+    if (!e) throw new Error("no está en la pantalla");
+    const rango = document.createRange();
+    rango.selectNodeContents(e);
+    return rango.getBoundingClientRect().right;
+  };
+  const letra = (e: Element | null) => parseFloat(getComputedStyle(e ?? document.body).fontSize);
+
+  it.each([
+    ["1200", "vuelto"],
+    ["800", "falta"],
+  ])(
+    "al cobrar con %s, el estado va en grande, a la derecha y debajo del total",
+    async (importe, estado) => {
+      await hoja();
+      await userEvent.fill(campo("Importe"), importe);
+      const linea = document.querySelector(`[data-estado="${estado}"]`);
+      const total = document.querySelector("[data-total-del-cobro]");
+      expect(letra(linea)).toBeGreaterThan(letra(document.body));
+      expect(Math.abs(finDelTexto(linea) - caja(total).right)).toBeLessThan(2);
+      expect(caja(linea).top).toBeGreaterThan(caja(total).bottom);
+    },
+  );
+
+  it("en el resultado, «Imprimir ticket» y «Anular» comparten renglón, «Nueva venta» va sola abajo y hay una línea sobre el vuelto", async () => {
+    await hoja();
+    await userEvent.fill(campo("Importe"), "1200");
+    await userEvent.click(boton("Cobrar"));
+    await expect.element(page.getByText("Ticket N.º 12")).toBeVisible();
+    const imprimirCaja = caja(boton("Imprimir ticket").element());
+    const anularCaja = caja(boton("Anular").element());
+    const nueva = caja(boton("Nueva venta").element());
+    expect(Math.abs(imprimirCaja.top - anularCaja.top)).toBeLessThan(2);
+    expect(anularCaja.left).toBeGreaterThan(imprimirCaja.right);
+    // Más aire hasta la acción que más se toca que entre las dos de arriba.
+    expect(nueva.top - anularCaja.bottom).toBeGreaterThan(anularCaja.left - imprimirCaja.right);
+    expect(Math.abs(nueva.left - imprimirCaja.left)).toBeLessThan(2);
+    expect(Math.abs(nueva.right - anularCaja.right)).toBeLessThan(2);
+    const vuelto = document.querySelector("li[data-vuelto]") as Element;
+    expect(getComputedStyle(vuelto).borderTopStyle).toBe("solid");
+    expect(getComputedStyle(vuelto).borderTopWidth).toBe("2px");
+  });
+});
