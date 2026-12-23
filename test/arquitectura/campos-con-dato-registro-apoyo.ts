@@ -36,7 +36,7 @@ const accionesDePlataforma = (): Set<string> =>
 const LA_PROPIA_PERSONA = "LA_PROPIA_PERSONA";
 
 /** Los ÚNICOS datos que pueden declararlo (denegar por defecto). Sumar uno pide una decisión del dueño. */
-export const DATOS_DE_LA_PROPIA_PERSONA: readonly string[] = [
+const DATOS_DE_LA_PROPIA_PERSONA: readonly string[] = [
   "codigo-de-la-aplicacion",
   "codigo-de-recuperacion",
   "confirmacion-de-codigos-guardados",
