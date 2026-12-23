@@ -210,3 +210,30 @@ describe("VentaRapida con cobro", () => {
     await expect.element(cobrarBoton()).toBeDisabled();
   });
 });
+
+describe("la barra de la venta en el celular", () => {
+  const caja = (e: Element | null | undefined) => {
+    if (!e) throw new Error("no está en la pantalla");
+    return e.getBoundingClientRect();
+  };
+
+  it.each(["800.00", "9999999.00", "999999999.00"])(
+    "con un total de %s, el total se ve entero en el mismo renglón que «Ver cuenta» y «Cobrar», sin pisarlos",
+    async (monto) => {
+      await pantalla({ total: monto });
+      await agregarUna();
+      await expect.element(cobrarBoton()).toBeEnabled();
+      const total = document.querySelector("[data-total]");
+      const verCuenta = caja(document.querySelector('[aria-controls="cuenta-de-la-venta"]'));
+      const cobrar = caja(cobrarBoton().element());
+      const importe = caja(total);
+      expect(total?.scrollWidth).toBeLessThanOrEqual(total?.clientWidth ?? 0);
+      expect(importe.left).toBeGreaterThanOrEqual(verCuenta.right);
+      expect(importe.right).toBeLessThanOrEqual(cobrar.left);
+      // Un solo renglón (DEC-VEN-111): los tres se cruzan en la vertical.
+      expect(verCuenta.bottom).toBeGreaterThan(importe.top);
+      expect(cobrar.bottom).toBeGreaterThan(importe.top);
+      expect(cobrar.right).toBeLessThanOrEqual(window.innerWidth);
+    },
+  );
+});
