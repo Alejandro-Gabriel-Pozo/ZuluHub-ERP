@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-233",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El Libro IVA Compras avisa «Hay N importes en «Otro tributo». Revisalos antes de cerrar el mes.» contando los comprobantes no anulados del período; no bloquea nada",
+  "que_cambia": "Texto fiscal nuevo: no se mergea sin OK del dueño. La columna junta «Otro tributo» y lo sin clasificar; corregir exige anular y recargar. Si se corrige: otro texto o contar solo lo sin clasificar",
+  "donde": "Dueño 23/12: avisar cuántas percepciones quedaron en «Otro tributo»; redacción propuesta por Compras. src/modulos/compras/dominio/libro-iva/armar-libro.ts"
+}

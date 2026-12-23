@@ -35,6 +35,7 @@ const LIBRO: LibroIvaParaLaPantalla = {
   ],
   desde: "2026-10-01",
   hasta: "2026-10-31",
+  aviso: null,
 };
 
 describe("PantallaDelLibroIva", () => {
@@ -54,6 +55,24 @@ describe("PantallaDelLibroIva", () => {
     // Encabezado, dos filas del libro y los totales.
     expect(filas.elements()).toHaveLength(4);
     await expect.element(page.getByRole("cell", { name: "Total" })).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("con importes en «Otro tributo» muestra el aviso que resolvió el servidor, y sin ellos ninguno", async () => {
+    const aviso = "Hay 2 importes en «Otro tributo». Revisalos antes de cerrar el mes.";
+    const pantalla = (libro: LibroIvaParaLaPantalla) => (
+      <PantallaDelLibroIva
+        libro={libro}
+        textos={textosDeCompras()}
+        desde="2026-10-01"
+        hasta="2026-10-31"
+      />
+    );
+    const sin = await render(pantalla(LIBRO));
+    expect(page.getByRole("status").elements()).toHaveLength(0);
+    await sin.unmount();
+    await render(pantalla({ ...LIBRO, aviso }));
+    await expect.element(page.getByRole("status")).toHaveTextContent(aviso);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 

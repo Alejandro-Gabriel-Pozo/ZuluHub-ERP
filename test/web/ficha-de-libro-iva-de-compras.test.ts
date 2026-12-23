@@ -35,7 +35,7 @@ describe("ficha de la pantalla «Libro IVA Compras»", () => {
     }
   });
 
-  it("los dos textos nuevos son los aprobados tal cual y con su decisión; no hay otro texto propio del libro", () => {
+  it("los textos propios del libro son los de su decisión y no hay otro: los dos aprobados y el aviso de «Otro tributo» (pendiente del OK)", () => {
     expect(CATALOGO_DE_TEXTOS["compras.libro_iva.titulo"].porDefecto).toBe("Libro IVA Compras");
     expect(CATALOGO_DE_TEXTOS["compras.libro_iva.credito_fiscal_computable"].porDefecto).toBe(
       "Crédito fiscal computable",
@@ -43,13 +43,18 @@ describe("ficha de la pantalla «Libro IVA Compras»", () => {
     const propios = Object.keys(CATALOGO_DE_TEXTOS).filter((c) =>
       c.startsWith("compras.libro_iva."),
     );
+    const aviso = [
+      "compras.libro_iva.aviso_otro_tributo",
+      "compras.libro_iva.aviso_otro_tributo_uno",
+    ];
     expect(propios.sort()).toEqual([
+      ...aviso,
       "compras.libro_iva.credito_fiscal_computable",
       "compras.libro_iva.titulo",
     ]);
     for (const clave of propios) {
       expect(CATALOGO_DE_TEXTOS[clave as keyof typeof CATALOGO_DE_TEXTOS]).toMatchObject({
-        fuente: { decision: "DEC-COM-071" },
+        fuente: { decision: aviso.includes(clave) ? "DEC-COM-233" : "DEC-COM-071" },
       });
     }
   });

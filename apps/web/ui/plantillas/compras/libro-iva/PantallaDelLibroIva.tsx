@@ -1,3 +1,4 @@
+import { Aviso } from "../../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
 import { RUTA_DE_EXPORTAR_EL_LIBRO_IVA, RUTA_DEL_LIBRO_IVA } from "../rutas-de-compras";
 import type { TextosDeCompras } from "../textos-de-compras";
@@ -42,6 +43,7 @@ export function PantallaDelLibroIva({ libro, textos, desde, hasta }: PropsDePant
         hasta={hasta}
         textos={{ desde: textos.desde, hasta: textos.hasta, aplicar: textos.aplicarFiltros }}
       />
+      {libro === null || libro.aviso === null ? null : <Aviso tono="aviso">{libro.aviso}</Aviso>}
       {armado === null ? null : (
         <div className={tabla["contenedor"]}>
           <table className={tabla["tabla"]}>
