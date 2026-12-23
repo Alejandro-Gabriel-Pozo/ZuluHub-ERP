@@ -2402,10 +2402,8 @@
       "vence": "2027-03-10"
     },
     "tarifas.cargarValores": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.cotizar": {
       "estado": "SOLO_SERVIDOR",

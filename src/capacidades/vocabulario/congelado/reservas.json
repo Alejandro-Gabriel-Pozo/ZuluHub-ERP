@@ -1078,6 +1078,35 @@
       "decision": "DEC-RES-077"
     }
   },
+  "reservas.tarifas.precios": {
+    "porDefecto": "Precios",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.sin_precio": {
+    "porDefecto": "Sin precio",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.sin_cargo": {
+    "porDefecto": "Sin cargo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.faltan_precios": {
+    "porDefecto": "Faltan precios: {tipos}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    },
+    "marcadores": ["tipos"]
+  },
   "reservas.error.temporada_superpuesta": {
     "porDefecto": "Las fechas se cruzan con otra temporada.",
     "usos": ["DE_FICHA"],

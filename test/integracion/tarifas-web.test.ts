@@ -8,6 +8,7 @@ import {
   agregarElConcepto,
   agregarLaTemporada,
   cambiarElEstadoDeLaTarifa,
+  cargarLosPrecios,
   crearLaTarifa,
   darDeBajaLaTemporada,
   editarLaTarifa,
@@ -20,11 +21,14 @@ import { crearConsultasDeCatalogo } from "../../src/modulos/catalogo/publico";
 import {
   crearCasosDeUsoDeTarifas,
   crearConsultasDeTarifas,
+  MAXIMO_DE_VALORES_POR_CARGA,
 } from "../../src/modulos/tarifas/publico";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import { productoDeBase } from "./catalogo-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import {
+  armarCasosDeReservas,
+  armarConsultasDeReservas,
   crearEntornoDeReservas,
   crearMundoDeReservas,
   sumarPersonaDeReservas,
@@ -69,7 +73,9 @@ describe.skipIf(base === null)("tarifas de la web", () => {
     entorno = crearEntornoDeReservas(propia.base, 6);
     const casos = crearCasosDeUsoDeTarifas({ transacciones: entorno, reglas: REGLAS });
     const consultas = crearConsultasDeTarifas({ transacciones: entorno, reglas: REGLAS });
+    const reservas = armarConsultasDeReservas(entorno, REGLAS);
     d = {
+      reservas: () => reservas,
       casosDeUso: () => casos,
       consultas: () => consultas,
       catalogo: () => ({
@@ -336,8 +342,8 @@ describe.skipIf(base === null)("tarifas de la web", () => {
     const uno = dato(await agregarLaTemporada(d, a.ctx(), a.sucursal, p));
     const dos = dato(await agregarLaTemporada(d, a.ctx(), a.sucursal, p));
     expect([uno.yaExistia, dos.yaExistia]).toEqual([false, true]);
-    expect(await temporadasDe(tarifaId)).toEqual([
-      { id: p.claveDeCreacion, desde: "2027-01-01", hasta: "2027-03-01" },
+    expect(await temporadasDe(tarifaId)).toMatchObject([
+      { id: p.claveDeCreacion, desde: "2027-01-01", hasta: "2027-03-01", precios: {} },
     ]);
     expect(
       codigo(
@@ -395,5 +401,135 @@ describe.skipIf(base === null)("tarifas de la web", () => {
     expect(catalogo.ok).toBe(false);
     const ajena = dato(await crearLaTarifa(d, a.ctx(), a.sucursal, pedido())).tarifaId;
     expect(codigo(await verLaTarifa(d, b.ctx(), b.sucursal, ajena))).toBe(GENERICO);
+  });
+
+  // --- Precios (P3b) ---------------------------------------------------------
+
+  /** Un tipo de habitación de la sucursal, creado por su caso de uso. */
+  const tipoNuevo = async (maximoAdultos = 2) => {
+    const r = await armarCasosDeReservas(entorno, REGLAS).crearTipoDeHabitacion(a.ctx(), {
+      id: randomUUID(),
+      sucursalId: a.sucursal,
+      nombre: nombreUnico("Tipo"),
+      encuadre: "HOSPEDAJE",
+      capacidad: {
+        maximoAdultos,
+        maximoMenores: 0,
+        plazas: maximoAdultos,
+        plazasEnCamaCompartida: 0,
+        maximoCamasExtra: 0,
+        maximoCunas: 0,
+      },
+    });
+    if (!r.ok) throw new Error(String(r.error));
+    return r.valor.tipo;
+  };
+  /** Una tarifa cuyo concepto base se cobra por cantidad de adultos, con una temporada (versión 2). */
+  const conTemporada = async () => {
+    const alta = { ...pedido(), cobro: "POR_CANTIDAD_DE_ADULTOS" };
+    const tarifaId = dato(await crearLaTarifa(d, a.ctx(), a.sucursal, alta)).tarifaId;
+    const t = temporada(tarifaId, 1);
+    dato(await agregarLaTemporada(d, a.ctx(), a.sucursal, t));
+    return { tarifaId, temporadaId: t.claveDeCreacion };
+  };
+  const celda = (categoriaId: string, adultos: number, importe: string | null = "70000") => ({
+    categoriaId,
+    productoId: alojamiento,
+    clave: "ADULTOS",
+    adultos,
+    armadoId: null,
+    importe,
+  });
+  const carga = (
+    t: Awaited<ReturnType<typeof conTemporada>>,
+    version: number,
+    cambios: ReturnType<typeof celda>[],
+  ) => ({ claveDeCreacion: randomUUID(), ...t, versionEsperada: version, cambios });
+  const filas = (tarifaId: string) =>
+    contar("select count(*) as n from valor_de_tarifa where tarifa_id = $1", [tarifaId]);
+  const temporadaDe = async (tarifaId: string, ctx = a.ctx()) => {
+    const ficha = dato(await verLaTarifa(d, ctx, a.sucursal, tarifaId));
+    return { ...ficha.temporadas[0]!, casillas: ficha.casillas, version: ficha.version };
+  };
+
+  it("guardar, repetir el mismo envío, «sin cargo», retirar y «faltan precios»", async () => {
+    const tipo = await tipoNuevo();
+    const t = await conTemporada();
+    const antes = await temporadaDe(t.tarifaId);
+    expect(antes.sinPrecio).toContain(tipo.nombre);
+    expect(antes.casillas?.filter((c) => c.categoriaId === tipo.id).map((c) => c.adultos)).toEqual([
+      1, 2,
+    ]);
+
+    const p = carga(t, 2, [celda(tipo.id, 1), celda(tipo.id, 2, "0")]);
+    const uno = dato(await cargarLosPrecios(d, a.ctx(), a.sucursal, p));
+    const dos = dato(await cargarLosPrecios(d, a.ctx(), a.sucursal, p));
+    expect([uno, dos]).toEqual([
+      { cargados: 2, yaExistia: false },
+      { cargados: 2, yaExistia: true },
+    ]);
+    expect(await filas(t.tarifaId)).toBe(2);
+    const despues = await temporadaDe(t.tarifaId);
+    expect(despues.version).toBe(3);
+    expect(despues.sinPrecio).not.toContain(tipo.nombre);
+    expect(Object.values(despues.precios).sort()).toEqual(["0.00", "70000.00"]);
+
+    dato(await cargarLosPrecios(d, a.ctx(), a.sucursal, carga(t, 3, [celda(tipo.id, 1, null)])));
+    const retirado = await temporadaDe(t.tarifaId);
+    expect(Object.values(retirado.precios)).toEqual(["0.00"]);
+    expect(retirado.sinPrecio).toContain(tipo.nombre);
+  });
+
+  it("dos personas guardan precios a la vez desde la misma versión: entra una sola", async () => {
+    const tipo = await tipoNuevo();
+    const t = await conTemporada();
+    const r = await Promise.all([
+      cargarLosPrecios(d, a.ctx(), a.sucursal, carga(t, 2, [celda(tipo.id, 1, "100")])),
+      cargarLosPrecios(d, a.ctx(), a.sucursal, carga(t, 2, [celda(tipo.id, 1, "200")])),
+    ]);
+    expect(r.map(codigo).sort()).toEqual(["RESERVAS_TARIFA_CAMBIO", null]);
+    expect(await filas(t.tarifaId)).toBe(1);
+  });
+
+  it("el tope de una carga: uno más se rechaza entero y sin escribir; el tope justo entra", async () => {
+    const t = await conTemporada();
+    const porTipo = 99;
+    const tipos: string[] = [];
+    while (tipos.length * porTipo <= MAXIMO_DE_VALORES_POR_CARGA)
+      tipos.push((await tipoNuevo()).id);
+    const celdas = tipos.flatMap((id) =>
+      Array.from({ length: porTipo }, (_, i) => celda(id, i + 1)),
+    );
+    const demas = carga(t, 2, celdas.slice(0, MAXIMO_DE_VALORES_POR_CARGA + 1));
+    expect(codigo(await cargarLosPrecios(d, a.ctx(), a.sucursal, demas))).toBe(GENERICO);
+    expect(await filas(t.tarifaId)).toBe(0);
+    const justo = carga(t, 2, celdas.slice(0, MAXIMO_DE_VALORES_POR_CARGA));
+    expect(dato(await cargarLosPrecios(d, a.ctx(), a.sucursal, justo)).cargados).toBe(
+      MAXIMO_DE_VALORES_POR_CARGA,
+    );
+    expect(await filas(t.tarifaId)).toBe(MAXIMO_DE_VALORES_POR_CARGA);
+  });
+
+  it("el operador ve los precios pero no los guarda; otra sucursal u otra empresa, tampoco", async () => {
+    const tipo = await tipoNuevo();
+    const t = await conTemporada();
+    const p = carga(t, 2, [celda(tipo.id, 1)]);
+    expect((await temporadaDe(t.tarifaId, operador())).casillas).not.toBeNull();
+    expect((await cargarLosPrecios(d, operador(), a.sucursal, p)).ok).toBe(false);
+    expect(codigo(await cargarLosPrecios(d, a.ctx(), norte, p))).toBe(GENERICO);
+    expect(codigo(await cargarLosPrecios(d, b.ctx(), b.sucursal, p))).toBe(GENERICO);
+    expect(await filas(t.tarifaId)).toBe(0);
+  });
+
+  it("sin permiso para ver los tipos de habitación la ficha sale sin precios, no con error", async () => {
+    const t = await conTemporada();
+    const soloTarifas = await personaConRolPropio(dueno, {
+      empresa: a.empresa,
+      sucursal: a.sucursal,
+      acciones: ["tarifas.ver"],
+      ahora: new Date(),
+    });
+    const vista = await temporadaDe(t.tarifaId, soloTarifas);
+    expect([vista.casillas, vista.sinPrecio]).toEqual([null, []]);
   });
 });

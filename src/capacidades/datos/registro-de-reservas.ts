@@ -20,6 +20,7 @@ const VENTANAS_DE_MODIFICAR =
 const CALENDARIO_DE_HABITACIONES =
   "apps/web/ui/plantillas/reservas/CalendarioDeHabitaciones.cliente.tsx";
 const VENTANAS_DE_TARIFAS = "apps/web/ui/plantillas/reservas/VentanasDeTarifas.cliente.tsx";
+const VENTANAS_DE_PRECIOS = "apps/web/ui/plantillas/reservas/VentanasDePrecios.cliente.tsx";
 const DOMINIO_DE_TARIFAS = "src/modulos/tarifas/dominio/tarifas.ts";
 const DE_TARIFAS = (para: string): Proposito => ({
   para,
@@ -242,6 +243,20 @@ export const DATOS_DE_RESERVAS = {
     ficha: DOMINIO_DE_TARIFAS,
     propositos: [DE_TARIFAS("El día siguiente a la última noche de la temporada.")],
     consumidores: [VENTANAS_DE_TARIFAS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "precio-de-la-tarifa": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("El precio de una noche para un tipo de habitación; 0 es sin cargo.")],
+    consumidores: [VENTANAS_DE_PRECIOS],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "concepto-a-tarifar": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("De qué concepto de la tarifa se ven los precios.")],
+    consumidores: [VENTANAS_DE_PRECIOS],
     ponerPor: ["tarifas.editar"],
     requiere: REQUIERE_RESERVAS,
   },
