@@ -664,9 +664,9 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
         // Los renglones pactados apuntan a las tarifas: se quitan antes y se vuelven a poner al final.
         // Los presupuestos (0218) también apuntan a tarifas y tipos de habitación.
+        await c.query(await revertirLaCompartida());
         await c.query(await revertirLosPresupuestos());
         await c.query(await revertirLosRenglones());
-        await c.query(await revertirLaCompartida());
         await c.query(reversion);
         expect(await foto(c)).toBe("[[],[]]");
         expect(
@@ -677,11 +677,9 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
           (error: unknown) => expect((error as { code?: string }).code).toBe("55000"),
         );
         await c.query(migracion);
-        await c.query(await aplicarLaCompartida());
         expect(await foto(c)).toBe(con);
         await c.query(await aplicarLosRenglones());
         await c.query(await aplicarLosPresupuestos());
-        await c.query(await aplicarLaCompartida());
       } finally {
         await c.end();
         await aparte.destruir();
