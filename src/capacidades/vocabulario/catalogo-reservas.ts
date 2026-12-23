@@ -20,6 +20,11 @@ export const TEXTOS_DE_RESERVAS = {
     usos: ["DE_FICHA"],
     fuente: DE_LA_MAQUETA,
   },
+  "reservas.reserva.cancelar_habitacion": {
+    porDefecto: "Cancelar habitación",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-RES-081" },
+  },
   "reservas.tipos.titulo": {
     porDefecto: "Tipos de habitación",
     usos: ["DE_FICHA"],

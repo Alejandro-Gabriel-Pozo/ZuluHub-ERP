@@ -201,7 +201,7 @@ describe("armarLaReserva", () => {
 
   it("los textos de la ventana de cancelar son los del catálogo", () => {
     expect(armarLaReserva(DATOS, TODAS).ventana).toEqual({
-      cancelar: "Cancelar",
+      cancelar: "Cancelar habitación",
       volver: "Volver",
       cerrar: "Cerrar",
       motivo: "Motivo",

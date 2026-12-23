@@ -570,9 +570,9 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(await h102.getByRole("button").count()).toBe(0);
 
     // «103»: «Cancelar» pide el motivo; sin motivo no se ofrece confirmar.
-    await h103.getByRole("button", { name: "Cancelar" }).click();
+    await h103.getByRole("button", { name: "Cancelar habitación" }).click();
     const cancelar = pagina.getByRole("dialog", { name: "Cancelar · Habitación 103" });
-    const confirmar = cancelar.getByRole("button", { name: "Cancelar", exact: true });
+    const confirmar = cancelar.getByRole("button", { name: "Cancelar habitación", exact: true });
     expect(await confirmar.isDisabled()).toBe(true);
     await cancelar.getByLabel("Motivo", { exact: true }).fill("El huésped avisó que no viaja");
     expect(await confirmar.isDisabled()).toBe(false);

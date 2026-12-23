@@ -61,6 +61,7 @@ export const FICHA_DE_LA_MESA = {
     "apps/web/app/s/app/(operacion)/salon/cuenta/[mesaId]/page.tsx",
     "apps/web/app/s/app/acciones-de-salon.ts",
     "apps/web/ui/plantillas/salon/PantallaDeLaMesa.cliente.tsx",
+    "apps/web/ui/plantillas/salon/VolverAlSalon.cliente.tsx",
     "apps/web/ui/plantillas/salon/CatalogoDeLaMesa.cliente.tsx",
     "apps/web/ui/plantillas/salon/useAgregarPromocion.cliente.tsx",
     "apps/web/ui/plantillas/venta/HojaDePromocion.cliente.tsx",
@@ -194,6 +195,14 @@ export const FICHA_DE_LA_MESA = {
         decidio:
           "el dueño, 09/11/2026 (maqueta `mesas.html`, rótulo de cada tarjeta; el mismo «Mesa 5» del papel de la comanda)",
         donde: "Pedernal-docs 10-ux-ui, maqueta mesas.html, función `vLista`",
+      },
+    },
+    "ventas.ticket.volver": {
+      usos: ["etiqueta accesible de la flecha «‹» que vuelve al salón (VolverAlSalon.cliente.tsx)"],
+      fuente: {
+        decidio:
+          "el dueño, 23/12/2026: «TODA PANTALLA DEBERIA DE TENER [VOLVER]» (DEC-PAN-132); texto ya aprobado en la ficha del ticket",
+        donde: "arquitectura/decisiones/registro/DEC-PAN-132.json",
       },
     },
     "salon.texto.mesa_mesa_libre": { usos: [USO_DE_LA_PANTALLA], fuente: MAQUETA_APROBADA },

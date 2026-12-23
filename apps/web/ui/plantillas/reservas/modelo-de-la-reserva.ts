@@ -357,7 +357,7 @@ export function armarLaReserva(
       tarjetas: datos.habitaciones.map((e) => tarjetaDe(e, datos, ofertas, extras, d)),
     },
     ventana: {
-      cancelar: texto(d, "catalogo.accion.cancelar"),
+      cancelar: texto(d, "reservas.reserva.cancelar_habitacion"),
       volver: texto(d, "ventas.ticket.volver"),
       cerrar: texto(d, "salon.texto.escritorio_cerrar"),
       motivo: texto(d, "stock.accion.motivo"),
