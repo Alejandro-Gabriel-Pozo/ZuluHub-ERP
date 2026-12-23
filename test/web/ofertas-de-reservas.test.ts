@@ -62,6 +62,8 @@ const NINGUNA = {
   editarEstadia: false,
   crearCliente: false,
   reprogramarEstadia: false,
+  ajustarPrecio: false,
+  copiarPrecio: false,
   crearTarifa: false,
   editarTarifa: false,
   pausarTarifa: false,
@@ -111,6 +113,8 @@ describe("ofertasDeReservas", () => {
       "tarifas.editar",
       "tarifas.pausar",
       "tarifas.reactivar",
+      "estadias.ajustar_precio",
+      "estadias.pactar_precio",
     ]);
     expect(await ofertas()).toEqual({
       crearTipo: true,
@@ -139,6 +143,8 @@ describe("ofertasDeReservas", () => {
       editarEstadia: true,
       crearCliente: true,
       reprogramarEstadia: true,
+      ajustarPrecio: true,
+      copiarPrecio: true,
       crearTarifa: true,
       editarTarifa: true,
       pausarTarifa: true,

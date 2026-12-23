@@ -1,3 +1,4 @@
+import type { ConsultasDeCatalogo } from "../modulos/catalogo/publico";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type {
@@ -59,6 +60,9 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "reprogramarEstadia"
     | "cambiarArmadoDeLaEstadia"
     | "vincularEstadiaConCliente"
+    | "ajustarPrecio"
+    | "quitarRenglones"
+    | "copiarPrecioPactado"
   >;
   consultas: () => Pick<
     ConsultasDeReservas,
@@ -76,6 +80,8 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "precioDeLaEstadia"
     | "cortesiasPorUsuarioYDia"
   >;
+  /** Para nombrar los conceptos del precio en la ficha; sin él, o si falla, salen sin nombre. */
+  catalogo?: () => Pick<ConsultasDeCatalogo, "productosVendibles">;
   respuesta: DependenciasDeRespuesta;
 }>;
 

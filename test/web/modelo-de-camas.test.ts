@@ -34,6 +34,8 @@ const SIN: OfertasDeLaPantalla = {
   editarEstadia: false,
   crearCliente: false,
   reprogramarEstadia: false,
+  ajustarPrecio: false,
+  copiarPrecio: false,
 };
 const DATOS = {
   camas: [

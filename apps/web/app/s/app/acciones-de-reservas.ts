@@ -29,6 +29,10 @@ import {
   cambiarElProductoDeLaHabitacionDeLaReserva,
   cancelarLaEstadia,
   editarLaHabitacionDeLaReserva,
+  ajustarElPrecioDeLaNoche,
+  copiarElPrecioDeLaNoche,
+  quitarElPrecioDeLaNoche,
+  type ConceptoVisto,
   reprogramarLaHabitacionDeLaReserva,
   vincularLaHabitacionConElCliente,
   marcarElNoShowDeLaEstadia,
@@ -330,4 +334,37 @@ export async function vincularHabitacionConClienteAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return vincularLaHabitacionConElCliente(estadiaId, datos);
+}
+
+/** El precio de una noche en «Reserva»: la estadía, la clave del envío y lo que se vio los liga la página con `.bind`; repetir el envío es inocuo (misma clave). */
+export async function ajustarPrecioDeLaNocheAccion(
+  estadiaId: string,
+  clave: string,
+  vistos: readonly ConceptoVisto[],
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return ajustarElPrecioDeLaNoche(estadiaId, clave, vistos, datos);
+}
+
+export async function quitarPrecioDeLaNocheAccion(
+  estadiaId: string,
+  clave: string,
+  renglonIds: readonly string[],
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return quitarElPrecioDeLaNoche(estadiaId, clave, renglonIds, datos);
+}
+
+export async function copiarPrecioDeLaNocheAccion(
+  estadiaId: string,
+  clave: string,
+  noche: string,
+  previo: ResultadoDeAccion,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return copiarElPrecioDeLaNoche(estadiaId, clave, noche);
 }

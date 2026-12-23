@@ -52,6 +52,9 @@ export type OfertasDeReservas = Readonly<{
   editarTarifa: boolean;
   pausarTarifa: boolean;
   reactivarTarifa: boolean;
+  /** «Reserva»: «Editar» y «Quitar» el precio de una noche, y «Copiar» a las que no tienen. */
+  ajustarPrecio: boolean;
+  copiarPrecio: boolean;
 }>;
 
 const NINGUNA: OfertasDeReservas = {
@@ -85,6 +88,8 @@ const NINGUNA: OfertasDeReservas = {
   editarTarifa: false,
   pausarTarifa: false,
   reactivarTarifa: false,
+  ajustarPrecio: false,
+  copiarPrecio: false,
 };
 
 /**
@@ -125,6 +130,8 @@ export async function ofertasDeReservas(contexto: ContextoOperativo): Promise<Of
     editarTarifa: ofertaDe("tarifas.editar", permisos).permitida,
     pausarTarifa: ofertaDe("tarifas.pausar", permisos).permitida,
     reactivarTarifa: ofertaDe("tarifas.reactivar", permisos).permitida,
+    ajustarPrecio: ofertaDe("estadias.ajustar_precio", permisos).permitida,
+    copiarPrecio: ofertaDe("estadias.pactar_precio", permisos).permitida,
   };
 }
 
