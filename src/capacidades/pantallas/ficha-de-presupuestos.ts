@@ -193,15 +193,6 @@ export const FICHA_DE_LA_PLANTILLA_DE_PRESUPUESTO = {
   textos: {
     "presupuestos.accion.guardar": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: ACEPTADA },
     "presupuestos.plantilla.titulo": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
-    "presupuestos.plantilla.imagen_cabecera": {
-      usos: [DE_LA_PAGINA_DE_PLANTILLA],
-      fuente: DE_LA_PLANTILLA,
-    },
-    "presupuestos.plantilla.razon_social": {
-      usos: [DE_LA_PAGINA_DE_PLANTILLA],
-      fuente: DE_LA_PLANTILLA,
-    },
-    "presupuestos.plantilla.cuit": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
     "presupuestos.plantilla.datos_bancarios": {
       usos: [DE_LA_PAGINA_DE_PLANTILLA],
       fuente: DE_LA_PLANTILLA,
@@ -213,17 +204,6 @@ export const FICHA_DE_LA_PLANTILLA_DE_PRESUPUESTO = {
     },
     "presupuestos.plantilla.cbu": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
     "presupuestos.plantilla.alias": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
-    "presupuestos.plantilla.pie": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
-    "presupuestos.plantilla.telefono": {
-      usos: [DE_LA_PAGINA_DE_PLANTILLA],
-      fuente: DE_LA_PLANTILLA,
-    },
-    "presupuestos.plantilla.mail": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
-    "presupuestos.plantilla.web": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
-    "presupuestos.plantilla.direccion": {
-      usos: [DE_LA_PAGINA_DE_PLANTILLA],
-      fuente: DE_LA_PLANTILLA,
-    },
     "presupuestos.plantilla.responsable": {
       usos: [DE_LA_PAGINA_DE_PLANTILLA],
       fuente: DE_LA_PLANTILLA,
