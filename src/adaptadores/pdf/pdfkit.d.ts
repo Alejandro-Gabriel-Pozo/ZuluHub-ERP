@@ -37,6 +37,13 @@ declare module "pdfkit" {
     widthOfString(texto: string, opciones?: OpcionesDeTexto): number;
     currentLineHeight(conInterlineado?: boolean): number;
     rect(x: number, y: number, ancho: number, alto: number): this;
+    /** PNG o JPG; `fit` la achica sin deformar dentro de ese rectángulo. */
+    image(
+      bytes: Uint8Array,
+      x: number,
+      y: number,
+      opciones: Readonly<{ fit: readonly [number, number]; align?: "center" | "right" }>,
+    ): this;
     moveTo(x: number, y: number): this;
     lineTo(x: number, y: number): this;
     fill(color?: string): this;

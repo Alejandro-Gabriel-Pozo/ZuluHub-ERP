@@ -16,6 +16,12 @@ const DE_LA_PLANTILLA: FuenteDeTexto = {
   donde:
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (filas 173 y 174) y arquitectura/decisiones/registro/DEC-VEN-126.json del repositorio de código",
 };
+const DE_LA_FIRMA: FuenteDeTexto = {
+  decidio:
+    "PENDIENTE del dueño: propuestos para su hoja por el orquestador el 23/12/2026, sin aprobar todavía (DEC-VEN-127)",
+  donde:
+    "arquitectura/decisiones/registro/DEC-VEN-127.json del repositorio de código; falta asentarlos en Pedernal-docs cuando el dueño conteste",
+};
 const DE_VENCIDO: FuenteDeTexto = {
   decidio:
     "por delegación del dueño (filas 173 y 174 de decisiones-del-dueno-2026-11.md), 22/12/2026: confirmación al aceptar un presupuesto vencido (DEC-VEN-125)",
@@ -113,6 +119,24 @@ export const FICHA_DE_PRESUPUESTO = {
       sinPermiso: "AUSENTE",
     },
     {
+      id: "ver-borrador",
+      texto: "presupuestos.accion.ver_borrador",
+      hace: { navega: "/presupuestos/[id]/pdf" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "firmar",
+      texto: "presupuestos.accion.emitir_y_enviar",
+      hace: { envia: "presupuestos.emitir" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "descargar",
+      texto: "presupuestos.accion.descargar",
+      hace: { navega: "/presupuestos/[id]/pdf" },
+      sinPermiso: "AUSENTE",
+    },
+    {
       id: "aceptado",
       texto: "presupuestos.accion.aceptado",
       hace: { envia: "presupuestos.registrar_respuesta" },
@@ -154,6 +178,19 @@ export const FICHA_DE_PRESUPUESTO = {
     "presupuestos.accion.anular": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
     "presupuestos.campo.motivo": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
     "presupuestos.accion.aceptado": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
+    "presupuestos.accion.emitir_y_enviar": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_FIRMA },
+    "presupuestos.accion.descargar": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_FIRMA },
+    "presupuestos.accion.ver_borrador": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_FIRMA },
+    "presupuestos.pdf.titulo": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_FIRMA },
+    "presupuestos.pdf.borrador": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_FIRMA },
+    "presupuestos.pdf.emitido": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_FIRMA },
+    "presupuestos.pdf.datos_bancarios": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_FIRMA },
+    "presupuestos.plantilla.razon_social": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_PLANTILLA },
+    "presupuestos.plantilla.cuit": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_PLANTILLA },
+    "presupuestos.plantilla.telefono": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_PLANTILLA },
+    "presupuestos.plantilla.mail": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_PLANTILLA },
+    "presupuestos.plantilla.web": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_PLANTILLA },
+    "presupuestos.plantilla.direccion": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_PLANTILLA },
     "presupuestos.aviso.aceptar_vencido": { usos: [DEL_PRESUPUESTO], fuente: DE_VENCIDO },
     "presupuestos.accion.rechazado": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },
     "presupuestos.accion.reemplazar": { usos: [DEL_PRESUPUESTO], fuente: ACEPTADA },

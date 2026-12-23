@@ -259,6 +259,9 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
     const carpeta = join(CARPETA_DE_MIGRACIONES, "reversiones");
     const archivo = readdirSync(carpeta).find((a) => a.endsWith("_plantilla_de_presupuesto.sql"));
     const reversion = await readFile(join(carpeta, archivo as string), "utf8");
+    // La emisión (0224) cita la plantilla: se revierte antes, dentro de la misma transacción de prueba.
+    const deLaEmision = readdirSync(carpeta).find((a) => a.endsWith("_emision_de_presupuesto.sql"));
+    const antes = await readFile(join(carpeta, deLaEmision as string), "utf8");
     const enTransaccion = async (texto: string) => {
       await dueno.query("begin");
       try {
@@ -274,6 +277,7 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
     await dueno.query("delete from plantilla_de_presupuesto");
     await dueno.query("delete from archivo_de_presupuesto");
     await dueno.query("set local session_replication_role = origin");
+    await dueno.query(antes);
     await dueno.query(reversion);
     const quedan = await dueno.query<{ t: string | null; piso: string }>(
       "select to_regclass('public.plantilla_de_presupuesto')::text as t, (select count(*) from piso_de_plataforma where accion = 'presupuestos.configurar_documento')::text as piso",
