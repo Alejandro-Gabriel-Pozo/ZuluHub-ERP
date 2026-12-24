@@ -1,0 +1,7 @@
+{
+  "grupo": "web (compras: modelo de la factura)",
+  "archivos": "apps/web/ui/plantillas/compras/nueva/modelo-de-factura.ts",
+  "minutos": 3,
+  "pruebas": "test/web/modelo-de-factura.test.ts test/web/modelo-de-pedido-de-nota.test.ts test/web/modelo-de-reemplazo.test.ts test/web/modelo-del-motivo-de-la-diferencia.test.ts",
+  "nivel": "CRITICO"
+}
