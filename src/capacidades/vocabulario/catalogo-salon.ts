@@ -53,10 +53,10 @@ export const TEXTOS_DE_SALON = {
   "salon.texto.mesa_la_mesa_no_tiene_pedido": { porDefecto: "La mesa no tiene pedido" },
   "salon.texto.mesa_liberar_mesa": { porDefecto: "Liberar mesa" },
   "salon.texto.mesa_cambiar_de_mesa": { porDefecto: "Cambiar de mesa" },
-  // Dueño, 23/12/2026, acta A-66 punto B5 (DEC-SAL-017): se lee junto a «Cobrar» apagado cuando falta enviar platos a la cocina.
+  // Dueño, 23/12/2026 (acta A-66 punto B5) y texto reemplazado el 24/12/2026 (DEC-SAL-017): se lee junto a «Cobrar» apagado cuando hay platos «Para enviar».
   "salon.texto.mesa_enviar_antes_de_cobrar": {
-    porDefecto: "Enviá el pedido a la cocina para poder cobrar.",
-    largoMaximo: 60,
+    porDefecto: "Hay productos sin enviar. Envialos o sacalos para poder cobrar.",
+    largoMaximo: 70,
     usos: [
       {
         como: "FUNCION",
