@@ -10,11 +10,11 @@ import { PantallaSinPrecio } from "./PantallaSinPrecio";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
 describe("«Sin precio»", () => {
-  it("dibuja cada habitación con su enlace a la reserva; a 360 y 390 px, con letra ancha, ni se corre de costado ni parte fechas o el botón", async () => {
+  it("dibuja cada habitación con su enlace a la reserva; a 360, 390 y 768 px, con letra ancha y un titular largo sin espacios, ni se corre de costado ni parte fechas o el botón", async () => {
     const antes = document.body.style.fontFamily;
     document.body.style.fontFamily = "'DejaVu Sans', Verdana, sans-serif";
     try {
-      for (const ancho of [360, 390, 1280]) {
+      for (const ancho of [360, 390, 768, 1280]) {
         await page.viewport(ancho, 844);
         const { unmount } = await render(
           <PantallaSinPrecio
@@ -24,7 +24,7 @@ describe("«Sin precio»", () => {
                   estadiaId: "e1",
                   reservaId: "r1",
                   habitacion: "101",
-                  titular: "Fernández Etcheverry, María de los Ángeles",
+                  titular: "reservas.fernandezetcheverrymariadelosangeles@ejemplo.com.ar",
                   entrada: "2026-12-12",
                   salida: "2026-12-15",
                 },

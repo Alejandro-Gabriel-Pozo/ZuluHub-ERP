@@ -11,6 +11,11 @@
   vertical-align: middle;
 }
 
+/* Un titular largo sin espacios (un correo) se parte en vez de ensanchar la página. */
+.tabla td {
+  overflow-wrap: anywhere;
+}
+
 /* Las fechas y el botón no se parten. */
 .sinPartir {
   white-space: nowrap;
@@ -47,7 +52,11 @@
   .tabla td {
     padding: 0;
     border: 0;
-    overflow-wrap: anywhere;
+  }
+
+  /* Lugar para el anillo de foco del botón. */
+  .tabla td:last-child {
+    padding-top: var(--espacio-2);
   }
 
   .entera {
