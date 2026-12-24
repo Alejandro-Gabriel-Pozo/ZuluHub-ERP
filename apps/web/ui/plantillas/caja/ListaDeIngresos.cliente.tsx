@@ -56,9 +56,9 @@ export function ListaDeIngresos({
     cerrar();
     alCambiar();
   };
-  // El motivo se escribe una vez, al pie de la tarjeta del primer ingreso sin anular (arriba de la lista se leía como si fuera del formulario); con varias cajas solo se ve el de la primera (la hoja de estilo).
+  // El motivo se escribe una vez, al pie de la tarjeta del primer ingreso sin anular y sin hoja abierta (pegado a la hoja se leía como de ella; arriba de la lista se leía como si fuera del formulario); con varias cajas solo se ve el de la primera (la hoja de estilo).
   const motivo = permisoDeDevolver.motivo;
-  const primero = ingresos.find((i) => !i.anulado)?.id;
+  const primero = ingresos.find((i) => !i.anulado && i.id !== abierta?.id)?.id;
   return (
     <ul aria-label={texto({}, "caja.ingreso.titulo")}>
       {ingresos.map((ingreso) => (

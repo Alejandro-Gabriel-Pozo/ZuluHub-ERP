@@ -431,6 +431,22 @@ describe("«Anular» un ingreso en efectivo sin el permiso de devolver (DEC-CAJ-
     },
   );
 
+  it("con la hoja «Anular» de una transferencia abierta, el motivo no queda pegado a ella: pasa a la tarjeta siguiente", async () => {
+    const ingresos = [
+      listado({ id: "transferencia" }),
+      listado({ id: "efectivo", medios: EFECTIVO }),
+    ];
+    await render(sinPermiso(armar().acciones, [{ ...CAJA, ingresos }]));
+    await userEvent.click(
+      page.getByRole("button", { name: "Anular", exact: true }).elements()[0] as HTMLElement,
+    );
+    await expect.element(page.getByRole("button", { name: "Cancelar" }).last()).toBeVisible();
+    const tarjetas = enLaLista().element().querySelectorAll("li");
+    expect(motivosVisibles()).toHaveLength(1);
+    expect(tarjetas[0]?.textContent).not.toContain(MOTIVO);
+    expect(tarjetas[1]?.textContent).toContain(MOTIVO);
+  });
+
   it("recién registrado en efectivo: «Anular» apagado con el motivo, una sola vez aunque haya lista", async () => {
     const ingresos = [listado({ id: "otro", medios: EFECTIVO })];
     await render(sinPermiso(armar().acciones, [{ ...CAJA, ingresos }]));

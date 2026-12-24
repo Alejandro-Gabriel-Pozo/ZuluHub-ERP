@@ -46,7 +46,7 @@ export function HojaDeAnularElIngreso({
       rechazo={rechazo}
       motivoQueNoPuede={envio.motivoQueNoPuede}
     >
-      <p className={estilos["suave"]}>{texto({}, "caja.ingreso.anular_o_devolver")}</p>
+      <p className={estilos["observacion"]}>{texto({}, "caja.ingreso.anular_o_devolver")}</p>
       <Campo
         dato="motivo-de-anulacion-de-movimiento-de-caja"
         etiqueta={texto({}, "ventas.ticket.motivo")}
