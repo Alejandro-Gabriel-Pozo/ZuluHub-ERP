@@ -156,6 +156,10 @@ export function armarMovimientosDeSesion({ transacciones, reglas }: Dependencias
           contexto.empresaId,
           pagina.flatMap((m) => (m.origen === null ? [] : [m.origen.id])),
         );
+        const altas = await tx.movimientos.altasDe(
+          contexto.empresaId,
+          pagina.map((m) => m.id),
+        );
         const rubroDe = new Map(salidas.map((s) => [s.movimientoId, s.rubroId]));
         const totales = new Map<string, Importe>();
         for (const s of salidas) {
@@ -173,6 +177,7 @@ export function armarMovimientosDeSesion({ transacciones, reglas }: Dependencias
                     yaAnulado: m.anuladoPor !== null,
                     sesion: estado,
                     actor: { personaId: persona, puedeAnularDeOtros },
+                    desdeCaja: { alta: altas.get(m.id) ?? null },
                   })
                 : "NO_ANULABLE";
             return {
