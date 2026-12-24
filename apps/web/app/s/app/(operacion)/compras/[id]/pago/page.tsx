@@ -5,6 +5,7 @@ import { accionesDeLaCompra } from "../../../../../../../servidor/ofertas-de-com
 import {
   cargarLasCajasParaPagar,
   facturasConDiferenciasSinResolver,
+  hayModuloDeCaja,
   hoyParaElPago,
   nuevaClaveDePago,
 } from "../../../../../../../servidor/pago-de-factura";
@@ -42,8 +43,10 @@ export default async function PaginaDeDeclararElPago({ params }: PropsDePagina) 
       ) {
         return <ErrorDelDetalle error={errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA")} />;
       }
-      const cajas = await cargarLasCajasParaPagar(contexto);
-      if (!cajas.ok) return <ErrorDelDetalle error={cajas.error} />;
+      // Sin el módulo Caja se puede declarar lo que no pasa por caja (dueño, «10 A»): no se piden las cajas y «Efectivo» no se ofrece.
+      const admiteEfectivo = await hayModuloDeCaja(contexto);
+      const cajas = admiteEfectivo ? await cargarLasCajasParaPagar(contexto) : null;
+      if (cajas !== null && !cajas.ok) return <ErrorDelDetalle error={cajas.error} />;
       const conDiferencias = await facturasConDiferenciasSinResolver(contexto, [
         factura.comprobanteId,
       ]);
@@ -62,7 +65,8 @@ export default async function PaginaDeDeclararElPago({ params }: PropsDePagina) 
             )}
             importe={formatearImporte(factura.netoAPagar.monto)}
             hoy={hoy}
-            cajas={cajas.dato.cajas}
+            cajas={cajas === null ? [] : cajas.dato.cajas}
+            admiteEfectivo={admiteEfectivo}
             textos={{
               importe: textos.importe,
               fecha: textos.fecha,

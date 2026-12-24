@@ -1,3 +1,5 @@
+import { estadoDeModulos } from "../capacidades/modulos/activos";
+import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import { exigirSucursal } from "../capacidades/permisos/alcance";
 import { cajaParaCompras } from "../modulos/caja/publico";
 import type { ErrorAlAnularEgreso, ErrorAlEgresar, TxDeCaja } from "../modulos/caja/publico";
@@ -45,9 +47,25 @@ function codigoDeAnulacion(error: ErrorAlAnularEgreso): CodigoDeEgresoDeCaja {
   return error === "SESION_CERRADA" ? "CAJA_CERRADA_PARA_ANULAR" : "EGRESO_DE_CAJA_NO_ANULABLE";
 }
 
-export function crearEgresoDeCaja(): EgresoDeCaja {
+export function crearEgresoDeCaja(reglas: Pick<ReglasDeEmpresa, "catalogo">): EgresoDeCaja {
   return {
     async registrar(tx, contexto, entrada) {
+      // Sin el módulo Caja ACTIVO no sale efectivo (dueño, «10 A», 24/12/2026), aunque haya quedado una sesión abierta y el pedido venga armado a mano. Es el ÚNICO lugar por donde compras saca plata de una caja:
+      // cubre el pago de la factura, el pago a cuenta y el anticipo. Ante la duda, rechaza. Anular un egreso (`anular`) sigue permitido: es una corrección. Chequeo: `test/integracion/compras-pago-sin-caja.test.ts`.
+      const datos = await tx.autorizacion.delActor(contexto);
+      const modulos = estadoDeModulos(
+        reglas.catalogo,
+        datos.modulosActivados,
+        datos.modulosHabilitados,
+      );
+      if (!modulos.modulosActivos.has("caja")) {
+        return {
+          ok: false,
+          error: modulos.modulosEnSoloLectura.has("caja")
+            ? "MODULO_EN_SOLO_LECTURA"
+            : "MODULO_NO_ACTIVO",
+        };
+      }
       const txDeCaja = comoTxDeCaja(tx);
       let sucursalId = entrada.sucursalId;
       if (sucursalId === null) {

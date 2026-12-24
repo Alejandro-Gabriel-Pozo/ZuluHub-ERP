@@ -44,16 +44,25 @@ export type PagoEscrito = Readonly<{
 export const hayEfectivo = (filas: readonly FilaDeMedio[]): boolean =>
   filas.some((f) => f.medio === "EFECTIVO");
 
+/** Los medios que se pueden elegir: sin el módulo Caja no hay de dónde sacar efectivo y no se ofrece (dueño, «10 A», 24/12/2026). Es una ayuda: decide el servidor. */
+export const mediosDisponibles = (admiteEfectivo: boolean): readonly MedioDePago[] =>
+  MEDIOS_PARA_ELEGIR.filter((m) => admiteEfectivo || m !== "EFECTIVO");
+
 /** Se puede sumar otra fila mientras quede un tipo de medio sin usar (un medio de cada tipo por pago, DEC-1280). */
-export const sePuedeAgregarUnMedio = (filas: readonly FilaDeMedio[]): boolean =>
-  filas.length < MEDIOS_PARA_ELEGIR.length;
+export const sePuedeAgregarUnMedio = (
+  filas: readonly FilaDeMedio[],
+  admiteEfectivo: boolean,
+): boolean => filas.length < mediosDisponibles(admiteEfectivo).length;
 
 /** Los medios que ofrece una fila: el suyo y los que ninguna otra fila eligió (nunca dos filas con el mismo medio). */
 export const mediosParaLaFila = (
   filas: readonly FilaDeMedio[],
   fila: FilaDeMedio,
+  admiteEfectivo: boolean,
 ): readonly MedioDePago[] =>
-  MEDIOS_PARA_ELEGIR.filter((m) => m === fila.medio || !filas.some((f) => f.medio === m));
+  mediosDisponibles(admiteEfectivo).filter(
+    (m) => m === fila.medio || !filas.some((f) => f.medio === m),
+  );
 
 /**
  * El pago se puede enviar: hay fecha, cada fila tiene un medio de la lista sin repetirse y, con varias filas, cada una dice cuánto paga; con efectivo, también la caja y el motivo.
