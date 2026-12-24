@@ -120,5 +120,7 @@
 .acciones {
   display: flex;
   flex-wrap: wrap;
+  /* «Imprimir» es un enlace con aspecto de botón: sin esto se estira hasta el alto de «Anular» con su motivo. */
+  align-items: flex-start;
   gap: var(--espacio-3);
 }
