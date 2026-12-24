@@ -8,6 +8,7 @@ import { CampoDeArchivo } from "../../componentes/CampoDeArchivo";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { ProveedorDeEnvioDeFormulario } from "../../patrones/EnvioDeFormulario.cliente";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
+import { Superposicion } from "../../patrones/Superposicion";
 import type { ResultadoDeHoja } from "../../patrones/HojaDeAccionConMotivo.cliente";
 import { sinReiniciar } from "../../patrones/sin-reinicio";
 import { Pila } from "../../primitivas/Pila";
@@ -31,14 +32,24 @@ export type AccionesDeReferencia = Readonly<{
 
 const INICIAL: ResultadoDeHoja = { estado: "INICIAL" };
 
-/** Un formulario que envía una vez; al terminar la ficha se vuelve a leer. Con `conArchivo`, el botón se enciende cuando hay un archivo que entra. */
+/**
+ * Un formulario que envía una vez; al terminar la ficha se vuelve a leer. Con `conArchivo`, el botón se enciende cuando hay un archivo que entra. Con `pregunta`, el botón abre un cuadro y solo
+ * envía el que está adentro (DEC-VEN-138); mientras envía el cuadro no se cierra.
+ */
 function Envio({
   accion,
   rotulo,
   conArchivo = false,
-}: Readonly<{ accion: AccionConMotivo; rotulo: string; conArchivo?: boolean }>) {
+  pregunta = null,
+}: Readonly<{
+  accion: AccionConMotivo;
+  rotulo: string;
+  conArchivo?: boolean;
+  pregunta?: string | null;
+}>) {
   const [resultado, enviar, enviando] = useActionState(accion, INICIAL);
   const [archivo, setArchivo] = useState<File | null>(null);
+  const [abierta, setAbierta] = useState(false);
   const router = useRouter();
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
   useEffect(() => {
@@ -47,7 +58,7 @@ function Envio({
   }, [ruta, resultado, router]);
   const entra =
     archivo !== null && archivo.size > 0 && archivo.size <= TOPE_DE_BYTES_DE_ARCHIVO_DE_FORMULARIO;
-  return (
+  const formulario = (
     <form action={enviar} onReset={sinReiniciar}>
       <ProveedorDeEnvioDeFormulario value={enviando}>
         <Pila separacion={2}>
@@ -68,15 +79,38 @@ function Envio({
           ) : null}
           <Boton
             tipo="submit"
-            variante="secundaria"
+            variante={pregunta === null ? "secundaria" : "peligro"}
             deshabilitado={conArchivo && !entra}
             enviando={enviando || resultado.estado === "HECHO"}
           >
             {rotulo}
           </Boton>
+          {pregunta === null ? null : (
+            <Boton variante="secundaria" deshabilitado={enviando} alTocar={() => setAbierta(false)}>
+              {t("catalogo.accion.cancelar")}
+            </Boton>
+          )}
         </Pila>
       </ProveedorDeEnvioDeFormulario>
     </form>
+  );
+  if (pregunta === null) return formulario;
+  return (
+    <>
+      <Boton variante="secundaria" alTocar={() => setAbierta(true)}>
+        {rotulo}
+      </Boton>
+      <Superposicion
+        abierta={abierta}
+        titulo={pregunta}
+        proposito="confirmar"
+        alCerrar={() => setAbierta(false)}
+        cerrable={!enviando}
+        etiquetaDeCerrar={t("vidriera.producto.cerrar")}
+      >
+        {formulario}
+      </Superposicion>
+    </>
   );
 }
 
@@ -125,7 +159,13 @@ export function BloqueDeReferencia({
                 rotulo={t("presupuestos.referencia.marcar_sin_archivo")}
               />
             ) : (
-              <Envio accion={acciones.quitar} rotulo={t("presupuestos.referencia.quitar")} />
+              <Envio
+                accion={acciones.quitar}
+                rotulo={t("presupuestos.referencia.quitar")}
+                pregunta={
+                  situacion === "ARCHIVO" ? t("presupuestos.referencia.pregunta_quitar") : null
+                }
+              />
             )}
           </>
         )}

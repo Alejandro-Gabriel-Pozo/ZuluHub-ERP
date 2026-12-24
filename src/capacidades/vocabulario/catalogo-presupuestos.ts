@@ -99,6 +99,10 @@ export const TEXTOS_DE_PRESUPUESTOS = {
   "presupuestos.referencia.marcar_sin_archivo": deReferencia("Confirmar sin archivo"),
   "presupuestos.referencia.marcado_sin_archivo": deReferencia("Confirmado sin archivo"),
   "presupuestos.referencia.descargar": deReferencia("Descargar"),
+  "presupuestos.referencia.pregunta_quitar": {
+    ...t("¿Quitar este archivo del presupuesto?"),
+    fuente: { decision: "DEC-VEN-138" } as const,
+  },
   // El tope es solo de presupuestos y el mensaje lo dice (dueño, DEC-VEN-133).
   "presupuestos.referencia.archivo_grande": {
     ...t("El archivo supera el límite de 3,5 MB."),
