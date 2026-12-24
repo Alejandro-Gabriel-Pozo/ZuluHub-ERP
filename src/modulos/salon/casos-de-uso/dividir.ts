@@ -2,7 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { importeAJson, type ImporteJson } from "../../../primitivas/dinero/importe";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { copiarEstadoDeComandaEnTx } from "../../comandas/publico";
+import { copiarEstadoDeComandaEnTx, platosPendientesEnTx } from "../../comandas/publico";
 import {
   abrirCuentaEnTx,
   anularLineaEnTx,
@@ -117,6 +117,10 @@ async function dividir(
   // D1: una cuenta que ya recibió una unión no se divide (la reserva de la mesa unida quedaría abierta al cobrar las hijas). MESA_UNIDA, ya existente.
   if ((await tx.unionesYDivisiones.unionesDeDestino(empresaId, madre.id)).length > 0)
     return err("MESA_UNIDA");
+  // Dividir exige todo enviado (la pantalla ya no lo ofrece de otro modo): una hija con platos sin enviar podría quedar sin ninguno al quitarlos, y una hija vacía no se cobra ni se libera (la mesa queda trabada).
+  // Se lee en esta misma transacción, con la cuenta ya bloqueada.
+  const pendientes = await platosPendientesEnTx(tx, empresaId, madre.id);
+  if (pendientes.paraEnviar > 0 || pendientes.enEspera > 0) return err("HAY_PLATOS_SIN_ENVIAR");
   const vigentes = (await lineasDeCuenta(tx, empresaId, madre.id)).filter(
     (l) => l.estado === "VIGENTE",
   );
