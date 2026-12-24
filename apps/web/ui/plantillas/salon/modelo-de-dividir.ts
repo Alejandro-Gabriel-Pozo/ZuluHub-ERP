@@ -57,7 +57,7 @@ export type CuentaHijaArmada = Readonly<{
   cobrada: boolean;
   /** Los mismos platos, agrupados por su estado de comanda (lo que se puede hacer con cada uno en la cuenta elegida). */
   grupos: readonly GrupoArmado[];
-  /** Quedan platos para enviar o que esperan: no se puede cobrar y se dice qué hacer (DEC-SAL-017). */
+  /** Con platos «Para enviar» se dice qué hacer (DEC-SAL-017); con platos en espera tampoco se cobra, sin texto. */
   hayParaEnviar: boolean;
   hayEnEspera: boolean;
   /** Se le ofrece «Cobrar»: sin cobrar, con platos y todos enviados. */
