@@ -1,10 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
-import {
-  errorDeCodigo,
-  type Respuesta,
-} from "../../../../../src/capacidades/experiencia/respuesta";
+import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { armarLosTextosDeImprimir } from "../../patrones/papel/textos-de-imprimir";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { textosDeLaMesa, type PlatoArmado } from "./modelo-de-la-mesa";
