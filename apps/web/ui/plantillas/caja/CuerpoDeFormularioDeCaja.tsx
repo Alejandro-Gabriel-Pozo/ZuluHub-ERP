@@ -1,4 +1,4 @@
-import { useRef, type ReactNode, type SyntheticEvent } from "react";
+import { useEffect, useRef, type ReactNode, type SyntheticEvent } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Pila } from "../../primitivas/Pila";
@@ -24,6 +24,8 @@ export type PropsDeCuerpoDeFormularioDeCaja = Readonly<{
   rechazo: ErrorPublico | null;
   /** Por qué no se puede enviar ahora (sin conexión o verificando). */
   motivoQueNoPuede: string | undefined;
+  /** La hoja que reemplaza a un botón toma el foco en su primer campo al abrirse. */
+  enfocarAlAbrir?: boolean;
 }>;
 
 /**
@@ -44,8 +46,12 @@ export function CuerpoDeFormularioDeCaja({
   referenciaIncierta,
   rechazo,
   motivoQueNoPuede,
+  enfocarAlAbrir = false,
 }: PropsDeCuerpoDeFormularioDeCaja) {
   const formulario = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (enfocarAlAbrir) formulario.current?.querySelector<HTMLElement>("input")?.focus();
+  }, [enfocarAlAbrir]);
   function enviar(evento: SyntheticEvent): void {
     evento.preventDefault();
     if (!puedeEnviar) return;
