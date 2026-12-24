@@ -385,6 +385,18 @@ describe.skipIf(base === null)("caja: ingreso de dinero sin ticket", () => {
       }),
     ).toEqual({ ok: false, error: "CLAVE_REUTILIZADA" });
     expect(await foto(m)).toBe(antes);
+    // La repetición se reconoce ANTES de mirar permisos (DEC-CAJ-143): un operador, que no puede devolver, recibe lo ya hecho y no escribe.
+    const operador = await sumarPersona(dueno, m, "OPERADOR", true);
+    const repetida = await exito<{ yaExistia: boolean }>(
+      anular(
+        m,
+        r.movimientoDeDineroId,
+        { claveDeIdempotencia: clave },
+        conAhora(operador(), en(10)),
+      ),
+    );
+    expect(repetida.yaExistia).toBe(true);
+    expect(await foto(m)).toBe(antes);
   });
 
   it("ANULAR: dos anulaciones a la vez dejan UNA (la otra recibe lo hecho o INGRESO_YA_ANULADO)", async () => {

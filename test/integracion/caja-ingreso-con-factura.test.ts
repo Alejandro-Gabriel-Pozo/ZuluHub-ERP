@@ -242,6 +242,37 @@ describe.skipIf(base === null)(
       }
     });
 
+    it("CONCURRENCIA EN LA BASE (0243): una anulación por fuera del caso de uso, sin confirmar, contra un vínculo en otra conexión: nunca quedan las dos cosas", async () => {
+      const w = await mundo();
+      const acto = await ingresar(w, ["500.00"]);
+      const [cobro] = await cobrosDe(acto);
+      const c = await comprobante(w);
+      const otra = new pg.Client({ connectionString: propia.base.dueno });
+      await otra.connect();
+      await dueno.query("alter table movimiento_caja disable trigger movimiento_caja_alta");
+      try {
+        await otra.query("begin");
+        await otra.query(
+          `insert into movimiento_caja (empresa_id, sesion_id, clase, medio_de_pago_id, cuenta_de_cobro_id, importe, motivo, anula_a, clave_idempotencia, huella, registrado_por, registrado_en)
+           select empresa_id, sesion_id, 'ANULACION', medio_de_pago_id, cuenta_de_cobro_id, -importe, 'x', id, $2, $3, registrado_por, now() from movimiento_caja where id = $1`,
+          [cobro, claveNueva(), "a".repeat(64)],
+        );
+        const vinculo = vincular(w, c.id, cobro as string, "500.00");
+        // Si el vínculo no espera a la anulación, confirma primero; si espera, el `commit` lo libera.
+        await Promise.race([vinculo, new Promise((listo) => setTimeout(listo, 1000))]);
+        const confirmada = await otra.query("commit").then(
+          () => true,
+          () => false,
+        );
+        const vinculado = (await vinculo).ok;
+        expect([confirmada, vinculado].filter(Boolean)).toHaveLength(1);
+        expect((await anulaciones(w)) + (await vigentes(cobro as string))).toBe(1);
+      } finally {
+        await otra.end();
+        await dueno.query("alter table movimiento_caja enable trigger movimiento_caja_alta");
+      }
+    });
+
     it("FALLA CERRADA: sin el puerto cableado, anular un ingreso no se hace (y no escribe nada)", async () => {
       const sinPuerto = crearEntornoDeCaja(propia.base, 4, (tx) => ({
         ...tx,
