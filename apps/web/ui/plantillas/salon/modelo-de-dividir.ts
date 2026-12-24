@@ -1,3 +1,4 @@
+import type { GrupoArmado } from "./modelo-de-platos";
 import {
   cantidadPorPasos,
   cierraExactoPorPaso,
@@ -54,6 +55,11 @@ export type CuentaHijaArmada = Readonly<{
   importe: string | null;
   totalACobrar: Readonly<{ moneda: string; monto: string }> | null;
   cobrada: boolean;
+  /** Los mismos platos, agrupados por su estado de comanda (lo que se puede hacer con cada uno en la cuenta elegida). */
+  grupos: readonly GrupoArmado[];
+  /** Quedan platos para enviar o que esperan: no se puede cobrar y se dice qué hacer (DEC-SAL-017). */
+  hayParaEnviar: boolean;
+  hayEnEspera: boolean;
   /** Se le ofrece «Cobrar»: sin cobrar, con platos y todos enviados. */
   cobrable: boolean;
   /** Lo que lleva la cuenta (H11 de Usuario 0: la mesa dividida ocultaba qué había en cada una): «2 × Milanesa», su nota («Compartido») y su importe. */
