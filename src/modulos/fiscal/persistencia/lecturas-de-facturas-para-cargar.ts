@@ -1,6 +1,7 @@
 import { sql, type Kysely } from "kysely";
 import { importeDesdeTexto, type Importe } from "../../../primitivas/dinero/importe";
 import { moneda } from "../../../primitivas/dinero/moneda";
+import { ZONA_DE_ARGENTINA } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
 import {
   personaId,
   sucursalId,
@@ -99,7 +100,7 @@ export function crearLecturasDeFacturasParaCargar(
           "sucursal_id",
           "creado_en",
           // `to_char`: `pg` devolvería un `date` como un `Date` a la medianoche local.
-          sql<string>`to_char(coalesce(fecha_emision, (creado_en at time zone 'America/Argentina/Buenos_Aires')::date), 'YYYY-MM-DD')`.as(
+          sql<string>`to_char(coalesce(fecha_emision, (creado_en at time zone ${ZONA_DE_ARGENTINA})::date), 'YYYY-MM-DD')`.as(
             "fecha",
           ),
           sql<string | null>`to_char(vencimiento_pago, 'YYYY-MM-DD')`.as("vencimiento"),
