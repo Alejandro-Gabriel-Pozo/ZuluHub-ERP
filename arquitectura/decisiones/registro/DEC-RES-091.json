@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
   "decision": "Pantalla de sucursales vinculadas con los textos de la maqueta «Tarifas». SUPUESTOS: con una sola sucursal y sin vínculo no se muestra; «Faltan precios» dice todo lo que falta en el grupo.",
-  "que_cambia": "Ficha de la tarifa: vincular, desvincular y faltantes por sucursal. Los avisos de sucursal ocupada o tipo sin asignar salen antes de enviar. Sin migración.",
+  "que_cambia": "Ficha de la tarifa: vincular, desvincular y faltantes por sucursal. Los avisos de sucursal ocupada o tipo sin asignar salen antes de enviar. Una sucursal cerrada no figura en «Faltan precios» (no cotiza). Sin migración.",
   "donde": "Orquestador, 23/12/2026: pre-nota de la pantalla aprobada; textos aprobados por el dueño en DEC-RES-077 y DEC-RES-087."
 }

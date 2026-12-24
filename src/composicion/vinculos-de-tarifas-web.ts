@@ -108,6 +108,8 @@ export async function vinculosDeLaTarifa(
     const nombres = new Map(deEmpresa.valor.map((t) => [t.id, t.nombre]));
     const porNoches = new Map<string, { sucursal: string; tipos: readonly string[] }[]>();
     for (const miembro of vinculadas) {
+      // Una sucursal cerrada no cotiza, y quien no alcanza todas tampoco la puede leer (su alcance es de las abiertas): no se avisa por ella.
+      if (porId.get(miembro.sucursalId)?.activa !== true) continue;
       let suya = ficha;
       let suGrilla: TiposDeLaGrilla | null = grilla;
       if (miembro.tarifaId !== ficha.tarifa.id) {

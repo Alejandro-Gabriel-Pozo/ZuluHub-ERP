@@ -1,3 +1,4 @@
+import { crearAsignacionDeBase } from "./fixtures-identidad";
 import {
   desvincularLaSucursal,
   vincularLasSucursales,
@@ -233,6 +234,21 @@ describe.skipIf(base === null)("tarifas de la web", () => {
           [tarifaId],
         ),
       ).toBe(0);
+    });
+
+    it("recepción con una sucursal cerrada en el grupo sigue viendo la ficha de la suya", async () => {
+      const cerrada = await sucursalNueva();
+      const tarifaId = await nueva();
+      dato(await vincularLasSucursales(d, a.ctx(), a.sucursal, vinculo(tarifaId, 1, [cerrada])));
+      const contexto = await sumarPersonaDeReservas(dueno, a, "OPERADOR");
+      await crearAsignacionDeBase(dueno, a.empresa, contexto().personaId as string, cerrada);
+      await dueno.query("update sucursal set activa = false where id = $1", [cerrada]);
+      try {
+        const ficha = await verLaTarifa(d, contexto(), a.sucursal, tarifaId);
+        expect(codigo(ficha)).toBeNull();
+      } finally {
+        await dueno.query("update sucursal set activa = true where id = $1", [cerrada]);
+      }
     });
 
     it("avisa antes de enviar: el nombre ya usado en la sucursal destino", async () => {
