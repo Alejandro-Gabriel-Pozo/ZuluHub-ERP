@@ -106,6 +106,8 @@ export type MedioParaCorregir = Readonly<{
 }>;
 
 export type CierreParaLaPantalla = Readonly<{
+  /** Las mesas con cuenta abierta (impiden cerrar), por número; vacío si no hay o si salón no lo da. */
+  mesasAbiertas: readonly number[];
   /** `AAAA-MM-DD`: la jornada que se opera. */
   fechaDeNegocio: string;
   estado: EstadoConsultado;
