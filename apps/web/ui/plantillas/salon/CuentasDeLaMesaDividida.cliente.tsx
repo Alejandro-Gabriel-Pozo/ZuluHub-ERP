@@ -18,8 +18,7 @@ export type PropsDeCuentasDeLaMesaDividida = Readonly<{
   alCobrar: (cuenta: CuentaHijaArmada) => void;
 }>;
 
-const faltaEnviar = (c: CuentaHijaArmada): boolean =>
-  !c.cobrada && (c.hayParaEnviar || c.hayEnEspera);
+const faltaEnviar = (c: CuentaHijaArmada): boolean => !c.cobrada && c.hayParaEnviar;
 
 /**
  * Las cuentas de una mesa dividida (SAL-E2, S9): «Cuenta N · importe · Pendiente» o «Cobrada», y «Cobrar» en cada una que está lista (sin cobrar y con todos sus platos enviados); con platos sin enviar, apagado y con lo que hay que hacer. Cada cuenta se

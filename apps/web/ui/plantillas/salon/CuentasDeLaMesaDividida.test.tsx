@@ -100,7 +100,8 @@ describe("CuentasDeLaMesaDividida", () => {
   it("con platos sin enviar, «Cobrar» se ve apagado con lo que hay que hacer (DEC-SAL-017); la cobrada no dice nada", async () => {
     const m = montar(true, false, [
       hija(1, { cobrada: true, cobrable: false, hayParaEnviar: true }),
-      hija(2, { cobrable: false, hayEnEspera: true }),
+      hija(2, { cobrable: false, hayParaEnviar: true }),
+      hija(3, { cobrable: false, hayEnEspera: true }),
     ]);
     await render(m.vista);
     await expect.element(page.getByRole("button", { name: "Cobrar" })).toBeDisabled();
