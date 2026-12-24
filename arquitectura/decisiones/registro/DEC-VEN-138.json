@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Quitar un archivo del presupuesto pide confirmar: «¿Quitar este archivo del presupuesto?»",
-  "que_cambia": "«Confirmar, porque solo es reversible si la persona conserva el archivo.» «El archivo no se borra: queda guardado, con quién lo quitó y cuándo.» Construido: pregunta solo cuando hay archivo; en «Confirmado sin archivo» se quita al toque (dueño, hoja 10, punto 6). Con archivo cargado no se muestra el selector vacío (hoja 10, punto 6).",
+  "que_cambia": "«Confirmar, porque solo es reversible si la persona conserva el archivo.» El archivo no se borra. Hoja 10, punto 6: pregunta solo si hay archivo, y con archivo cargado no se muestra el selector vacío.",
   "donde": "Dueño 24/12/2026, hoja 9 (vía Padre), punto 15. Texto completo: acta A-70."
 }
