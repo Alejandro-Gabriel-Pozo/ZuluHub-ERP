@@ -1,21 +1,25 @@
-/* Mide lo mismo que el botón del menú. El margen derecho le quita el hueco al título: la flecha ya trae aire alrededor de su dibujo. */
+/* La flecha y la palabra, en un solo enlace: sin recuadro ni subrayado (el único botón con borde del encabezado sigue siendo el del menú), con el alto del mínimo táctil. */
 .volver {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  justify-content: center;
-  width: var(--objetivo-minimo);
+  gap: var(--espacio-1);
+  min-width: var(--objetivo-minimo);
   height: var(--objetivo-minimo);
-  margin-right: calc(var(--espacio-3) * -1);
+  padding-inline: 0 var(--espacio-2);
   border-radius: var(--radio-base);
   color: var(--color-texto);
+  font-size: var(--tipo-tamano-base);
+  font-weight: var(--tipo-peso-fuerte);
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .volver:hover {
   background: var(--color-superficie);
 }
 
-/* El contorno del foco va hacia adentro: sin hueco con el título, hacia afuera le taparía la primera letra. */
+/* El contorno del foco va hacia adentro: hacia afuera pisaría lo que tiene al lado. */
 .volver:focus-visible {
   outline-offset: calc(var(--borde-grosor-fuerte) * -2);
 }
