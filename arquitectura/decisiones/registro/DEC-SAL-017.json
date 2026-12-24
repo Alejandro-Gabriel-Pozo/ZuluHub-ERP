@@ -1,10 +1,10 @@
 {
   "id": "DEC-SAL-017",
-  "fecha": "2026-12-23",
+  "fecha": "2026-12-24",
   "quien": "dueño",
   "tipo": "CLIENTE",
-  "estado": "CONFIRMADA",
-  "decision": "Con platos sin enviar, donde no se puede cobrar se lee «Enviá el pedido a la cocina para poder cobrar.»",
-  "que_cambia": "Matiza D86 (catalogo-salon.ts: el estado comunica el motivo, sin texto) solo en pantallas con el cliente adelante, por DEC-PAN-138. Por construir.",
-  "donde": "Dueño 23/12/2026 (vía Padre), acta A-66, punto B5."
+  "estado": "CORREGIDA",
+  "decision": "Con platos sin enviar, donde no se puede cobrar se lee «Hay productos sin enviar. Envialos o sacalos para poder cobrar.»",
+  "que_cambia": "Reemplaza el texto anterior, que pedía enviar el pedido: si el cliente se arrepintió, la salida es sacar, no enviar. Sale solo con platos «Para enviar» y a quien puede cobrar. Solo en espera, «Cobrar» queda apagado sin texto (pregunta abierta).",
+  "donde": "Dueño 24/12/2026 (vía Padre): «B5 A con otro texto» y «B5. Texto: «Hay productos sin enviar. Envialos o sacalos para poder cobrar.»». Antes: acta A-66, punto B5 (23/12)."
 }

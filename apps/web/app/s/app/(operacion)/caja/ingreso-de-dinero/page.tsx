@@ -1,3 +1,5 @@
+import { ofertaConNombreDelPermiso } from "../../../../../../servidor/permisos-de-la-persona";
+import { ProveedorDelPermisoDeDevolver } from "../../../../../../ui/patrones/PermisoDeDevolver.cliente";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import {
   cargarLaCajaDeLaSucursal,
@@ -36,16 +38,19 @@ export default async function PaginaDeIngresoDeDinero() {
       nombre: caja.nombre,
       ingresos: ingresos.dato[caja.sesionId] ?? [],
     }));
+    const permisoDeDevolver = await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar");
     return (
-      <PantallaDeIngresoDeDinero
-        cajas={cajas}
-        medios={medios.dato}
-        acciones={{
-          registrar: registrarIngresoDeDineroAccion,
-          anular: anularIngresoDeDineroAccion,
-          devolver: devolverIngresoDeDineroAccion,
-        }}
-      />
+      <ProveedorDelPermisoDeDevolver permiso={permisoDeDevolver}>
+        <PantallaDeIngresoDeDinero
+          cajas={cajas}
+          medios={medios.dato}
+          acciones={{
+            registrar: registrarIngresoDeDineroAccion,
+            anular: anularIngresoDeDineroAccion,
+            devolver: devolverIngresoDeDineroAccion,
+          }}
+        />
+      </ProveedorDelPermisoDeDevolver>
     );
   });
 }

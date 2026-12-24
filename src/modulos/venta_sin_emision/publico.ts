@@ -15,6 +15,8 @@ export type {
   LecturaDeLetrasDelEmisor,
   LecturaDePuntosDelSistema,
   TxDeVentaSinEmision,
+  CuentaDelComprobante,
+  ErrorDelCargo,
 } from "./casos-de-uso/contrato";
 export { cobrosConVinculoVigente } from "./casos-de-uso/cobros-con-vinculo-vigente";
 export type { ErrorDeVentaSinEmision } from "./casos-de-uso/errores";

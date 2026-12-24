@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { destinoDeVolver, patronDe, VUELVE_A } from "./volver";
+
+/** Adónde vuelve cada ruta real: los datos salen de la dirección, lo fijo gana sobre lo que lleva datos y un dato con forma rara no arma la dirección. */
+const sinConsulta = () => null;
+
+describe("destinoDeVolver", () => {
+  it.each([
+    ["/catalogo/productos/abc-1/precios/medidas", "/catalogo/productos/abc-1/precios"],
+    ["/catalogo/productos/abc-1/opciones/g2/consumo", "/catalogo/productos/abc-1/opciones/g2"],
+    ["/catalogo/productos/nuevo", "/catalogo/productos"],
+    ["/compras/nueva", "/compras"],
+    ["/caja/cajas", "/cuenta"],
+    ["/facturacion/comprobantes/emitir/venta/t9", "/ventas/tickets-del-dia/t9"],
+    ["/ventas-cargadas/v1/anular", "/ventas-cargadas/v1"],
+  ])("%s vuelve a %s", (ruta, destino) => {
+    expect(destinoDeVolver(ruta, sinConsulta)).toBe(destino);
+  });
+
+  it.each([
+    "/",
+    "/catalogo/productos",
+    "/stock/movimientos",
+    "/compras/abc",
+    "/salon/cuenta/m1",
+    "/no-existe",
+  ])("%s no lleva la flecha de la pieza común", (ruta) => {
+    expect(destinoDeVolver(ruta, sinConsulta)).toBeNull();
+  });
+
+  it("los comprobantes de un cliente vuelven a su ficha, con el id de la consulta", () => {
+    const ruta = "/facturacion/comprobantes/por-cliente";
+    expect(destinoDeVolver(ruta, (n) => (n === "cliente" ? "c7" : null))).toBe("/clientes/c7");
+  });
+
+  it.each([null, "", "../x", "//afuera.com", "a/b", "a".repeat(65)])(
+    "con un cliente que no sirve (%s) vuelve a la lista y no arma otra dirección",
+    (valor) => {
+      expect(destinoDeVolver("/facturacion/comprobantes/por-cliente", () => valor)).toBe(
+        "/clientes",
+      );
+    },
+  );
+
+  it("el patrón fijo gana sobre el que lleva datos", () => {
+    expect(patronDe("/compras/nueva", Object.keys(VUELVE_A).concat("/compras/[id]"))).toBe(
+      "/compras/nueva",
+    );
+  });
+});

@@ -590,3 +590,51 @@ describe("Gate: CI liviano en un pull request hacia la rama de integración", ()
     expect(rojo.stderr).toContain("web: skipped");
   });
 });
+
+describe("Gate: la entrada reducida (`NEEDS` campo por campo) falla cerrada", () => {
+  const correr = (needs: string | undefined) =>
+    spawnSync("node", [join(RAIZ, "arquitectura/evaluar-gate.cjs")], {
+      encoding: "utf8",
+      env: {
+        NODE_ENV: "test",
+        PATH: process.env["PATH"] ?? "",
+        EVENTO: "pull_request",
+        ...(needs === undefined ? {} : { NEEDS: needs }),
+      },
+    });
+  /** Como la arma ci.yml: una expresión que no resuelve a nada deja el campo vacío. */
+  const entero = JSON.stringify(VERDE);
+
+  it("la entrada completa y verde sale 0 (control de las siguientes)", () => {
+    expect(correr(entero).status).toBe(0);
+  });
+
+  it.each([
+    ["sin NEEDS", undefined],
+    ["vacía", ""],
+    ["truncada", entero.slice(0, -10)],
+    ["un resultado vacío", JSON.stringify(con({ guardian: { result: "" } }))],
+    ["el resultado de dependencias vacío", JSON.stringify(con({ dependencias: { result: "" } }))],
+    ["un job rojo", JSON.stringify(con({ recorrido: { result: "failure" } }))],
+    [
+      "la mutación saltada sin el dato del plan",
+      JSON.stringify(
+        con({
+          "mutacion-plan": { result: "success", outputs: { hay: "" } },
+          mutacion: { result: "skipped" },
+        }),
+      ),
+    ],
+    [
+      "Estabilidad saltada sin el dato del plan",
+      JSON.stringify(
+        con({
+          "mutacion-plan": { result: "success", outputs: { estabilidad: "" } },
+          estabilidad: { result: "skipped" },
+        }),
+      ),
+    ],
+  ])("sale 1 (rojo): %s", (_, needs) => {
+    expect(correr(needs).status).toBe(1);
+  });
+});

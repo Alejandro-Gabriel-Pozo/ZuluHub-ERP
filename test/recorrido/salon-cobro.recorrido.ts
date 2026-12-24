@@ -379,6 +379,56 @@ describe.skipIf(base === null)(
       expect(vigilante.tomar()).toEqual([]);
     });
     // Va último: saca la sesión de caja de la que dependen las pruebas de arriba.
+    it("AGREGAR A UNA CUENTA DIVIDIDA (DEC-SAL-016): se elige la Cuenta 2, un doble toque en «Agregar» suma UN café, «Cobrar» queda apagado hasta enviarlo, y la Cuenta 1 no cambia", async () => {
+      await mesaConPedido(15, 5, 6);
+      await pagina.waitForLoadState("networkidle");
+      await agregarOtroProducto(/^Café/);
+      await pagina.getByText("1 × Café").waitFor();
+      await enviarYRecargar();
+      await pagina.getByRole("button", { name: "Dividir la cuenta" }).click();
+      const hoja = pagina.getByRole("dialog");
+      const linea = (nombre: string) => hoja.getByRole("listitem").filter({ hasText: nombre });
+      await linea("Medialuna").getByRole("button", { name: "Entero" }).click();
+      await linea("Medialuna").getByRole("button", { name: "Cuenta 1" }).click();
+      await linea("Café").getByRole("button", { name: "Entero" }).click();
+      await linea("Café").getByRole("button", { name: "Cuenta 2" }).click();
+      await hoja.getByRole("button", { name: "Confirmar división" }).click();
+      await pagina.getByText("Cuenta 2 · $ 500,00 · Pendiente").waitFor();
+
+      const lineas = await contar("linea_cuenta");
+      await pagina.getByRole("button", { name: "Cuenta 2", exact: true }).click();
+      await pagina.getByRole("button", { name: /^Café/ }).click();
+      await pagina.getByRole("button", { name: /^Agregar( ·|$)/ }).dblclick();
+      await pagina.getByText("Cuenta 2 · $ 1.000,00 · Pendiente").waitFor();
+      await pagina.getByText("Cuenta 1 · $ 800,00 · Pendiente").waitFor();
+      expect(await contar("linea_cuenta")).toBe(lineas + 1);
+      // La Cuenta 2 no se puede cobrar hasta enviar; la 1 sí.
+      await pagina
+        .getByText("Hay productos sin enviar. Envialos o sacalos para poder cobrar.")
+        .waitFor();
+      const cobrar = pagina.getByRole("button", { name: "Cobrar", exact: true });
+      expect(await cobrar.nth(0).isEnabled()).toBe(true);
+      expect(await cobrar.nth(1).isDisabled()).toBe(true);
+      for (const tamano of [CELULAR, { width: 1280, height: 900 }]) {
+        await pagina.setViewportSize(tamano);
+        await pagina.getByRole("button", { name: "Enviar a cocina" }).waitFor();
+        expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      }
+      await pagina.getByRole("button", { name: "Enviar a cocina" }).click();
+      await pagina.getByText("No hay impresora para la comanda de cocina").waitFor();
+      await pagina.reload();
+      await pagina.getByText("Cuenta 2 · $ 1.000,00 · Pendiente").waitFor();
+      await cobrar.nth(1).click();
+      await pagina.waitForURL(/\/cobrar\?cuenta=[0-9a-f-]{36}$/);
+      await pagina.locator("[data-total-del-cobro]").getByText("$ 1.000,00").waitFor();
+      await cobrar.click();
+      await pagina.getByText("Cobrado", { exact: true }).waitFor();
+      await pagina.getByRole("button", { name: "Volver a las cuentas", exact: true }).click();
+      await pagina.getByText("Cuenta 2 · $ 1.000,00 · Cobrada").waitFor();
+      await pagina.getByText("Cuenta 1 · $ 800,00 · Pendiente").waitFor();
+      expect(vigilante.tomar()).toEqual([]);
+    });
+
     it("SIN CAJA ABIERTA: al cobrar la mesa dice «Abrí la caja para cobrar» con el enlace a Caja, y «Cobrar» queda apagado", async () => {
       await mesaConPedido(14, 3, 6);
       await enviarYRecargar();

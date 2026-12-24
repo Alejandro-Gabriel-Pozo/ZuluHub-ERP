@@ -1,0 +1,10 @@
+{
+  "id": "DEC-SAL-019",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Pre-ticket de mesas: es requisito antes del primer cliente que cobre mesas, incluido HDN si las usa.",
+  "que_cambia": "Cuando se construya: dice que no es válido como factura, no registra ningún cobro y se puede mostrar en pantalla si no hay impresora. Sin construir.",
+  "donde": "Dueño 24/12/2026 (vía Padre), B6 de la hoja 4: «B6 A» y «HDN tiene platos cargados»; actas A-66 y A-68."
+}

@@ -91,6 +91,8 @@ export function armarCorregirComprobante(dependencias: DependenciasDeVentaSinEmi
             if (!conservado.ok) return conservado;
             cobroResuelto = conservado.valor;
           }
+          const revertido = await tx.cuentaDelComprobante.alAnular(contexto, anterior.id);
+          if (!revertido.ok) return revertido;
           const anulado = await tx.comprobantesCargados.anular(
             empresaId,
             anterior.id,

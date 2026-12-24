@@ -125,6 +125,8 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
         "error.invitacion_de_otra_marca",
         "error.limite_del_plan",
         "error.referencia",
+        // DEC-PAN-138: el permiso que hay que pedir, con su nombre.
+        "error.sin_permiso_con_nombre",
         // W5: uno por código público de `experiencia/respuesta.ts` (lo comprueba su prueba de contrato).
         "error.sesion_vencida",
         "error.no_disponible",

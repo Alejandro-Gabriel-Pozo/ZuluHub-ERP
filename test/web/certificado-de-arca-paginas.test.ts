@@ -20,6 +20,8 @@ vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({
     Promise.resolve({ ok: true, dato: { elegibles: [], elegida: null, efectiva: "" } }),
 }));
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
   redirect: vi.fn(),
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
