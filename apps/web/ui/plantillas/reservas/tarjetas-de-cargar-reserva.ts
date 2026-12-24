@@ -12,7 +12,7 @@ import {
  *    habitación) vuelve al primero que admite y la cama queda sin elegir; si el armado ofrece UNA cama, esa queda elegida.
  *  - **Guardar se ofrece cuando está todo**: el titular, cada tarjeta con salida posterior a la entrada, armado, cama (o la única) y al menos un adulto. Es solo una ayuda: el servidor vuelve a validar todo.
  *  - **El aviso de ocupantes no impide guardar**: solo dice cuántos son y cuántas plazas tiene el armado (decisión del dueño: el tope puede cambiar con la cama adicional o la cuna).
- *  - **Los números viajan como texto** (adultos, menores e importe): nunca como número de JavaScript.
+ *  - **Los números viajan como texto** (adultos y menores): nunca como número de JavaScript.
  */
 
 /** El formato del número de documento solo conoce tres tipos; sin tipo elegido (u otro), el del DNI. Lo usan «Cargar reserva» y «Editar» de la ficha de la reserva. */
@@ -47,8 +47,6 @@ export type Tarjeta = Readonly<{
   camaId: string;
   adultos: string;
   menores: string;
-  /** Texto decimal canónico («1234.50») o vacío. */
-  importe: string;
 }>;
 
 export type CampoDeLaTarjeta = Exclude<keyof Tarjeta, "clave">;
@@ -62,10 +60,9 @@ export const CAMPOS_DE_LA_TARJETA = [
   "camaId",
   "adultos",
   "menores",
-  "importePactado",
 ] as const;
-/** Los que pueden faltar: la cama (el servidor completa la única) y el importe (si no se pacta). */
-export const OPCIONALES_DE_LA_TARJETA: readonly string[] = ["camaId", "importePactado"];
+/** Los que pueden faltar: la cama (el servidor completa la única). */
+export const OPCIONALES_DE_LA_TARJETA: readonly string[] = ["camaId"];
 
 export const nombreDeCampo = (
   posicion: number,
@@ -134,7 +131,6 @@ export function tarjetaNueva(
       camaId: "",
       adultos: "2",
       menores: "0",
-      importe: "",
     },
     habitaciones,
   );

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-015",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "Las deudas del Guardián que vencen el 20/01 se renuevan por 90 días como máximo, con un plan y fecha de cierre por ítem.",
+  "que_cambia": "El registro de deuda no cambia con esta decisión: falta escribir el plan y las fechas de cada ítem.",
+  "donde": "Dueño 24/12/2026, hoja 11 (vía Padre), punto 11 («11 A (el plan con fecha de cierre por ítem)»); la descripción de la opción, según el orquestador. Acta A-73."
+}
