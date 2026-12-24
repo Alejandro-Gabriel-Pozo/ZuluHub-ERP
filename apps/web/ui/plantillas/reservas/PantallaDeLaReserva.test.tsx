@@ -780,6 +780,55 @@ describe("PantallaDeLaReserva", () => {
       expect(accion).toHaveBeenCalledTimes(1);
     });
 
+    it("Enter dos veces no vincula: la ventana abre con el foco en el título", async () => {
+      const accion = vi.fn(() => Promise.resolve({ error: null }));
+      await render(
+        <PantallaDeLaReserva reserva={armar(true)} acciones={{}} vincularFicha={accion} />,
+      );
+      (page.getByRole("button", { name: "Vincular cliente" }).element() as HTMLElement).focus();
+      await userEvent.keyboard("{Enter}");
+      const ventana = page.getByRole("dialog", { name: "Vincular cliente" });
+      await expect
+        .element(ventana.getByRole("heading", { name: "Vincular cliente" }))
+        .toHaveFocus();
+      await userEvent.keyboard("{Enter}");
+      await expect.element(ventana).toBeVisible();
+      expect(accion).not.toHaveBeenCalled();
+    });
+
+    it("con más de una habitación sin cliente las lista; con una sola no", async () => {
+      const listadas = async (cuantas: number) => {
+        const sinCliente = RECONOCIDO.habitaciones.map((h, i) => ({
+          ...h,
+          conCliente: i >= cuantas,
+        }));
+        const vista = await render(
+          <PantallaDeLaReserva
+            reserva={armarLaReserva(
+              { ...RECONOCIDO, habitaciones: sinCliente },
+              { editarEstadia: true },
+              {
+                productos: null,
+                clientes: null,
+                fichaDelTitular: { id: "p1", nombre: "Ana Pérez", activo: true },
+              },
+            )}
+            acciones={{}}
+            vincularFicha={vi.fn(() => Promise.resolve({ error: null }))}
+          />,
+        );
+        await userEvent.click(page.getByRole("button", { name: "Vincular cliente" }));
+        const ventana = page.getByRole("dialog", { name: "Vincular cliente" });
+        await expect.element(ventana).toBeVisible();
+        const items = ventana.element().querySelectorAll("li");
+        const textos = [...items].map((li) => li.textContent);
+        await vista.unmount();
+        return textos;
+      };
+      expect(await listadas(1)).toEqual([]);
+      expect(await listadas(2)).toEqual(["Habitación 101", "Habitación 102"]);
+    });
+
     it("desactivada: dice quién la activa, sin botones", async () => {
       await render(<PantallaDeLaReserva reserva={armar(false)} acciones={{}} />);
       await expect

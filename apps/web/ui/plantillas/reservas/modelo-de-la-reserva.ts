@@ -1,5 +1,5 @@
 import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
-import { fichaDelTitular } from "./modelo-de-la-ficha-del-titular";
+import { fichaDelTitular, tituloDeLaHabitacion } from "./modelo-de-la-ficha-del-titular";
 import {
   texto,
   type DiccionarioResuelto,
@@ -239,7 +239,7 @@ function tarjetaDe(
   const producto = [e.tipo, e.armado, e.cama].filter((x): x is string => x !== null);
   return {
     id: e.id,
-    titulo: `${texto(d, "reservas.calendario.habitacion")} ${e.habitacion}`,
+    titulo: tituloDeLaHabitacion(e.habitacion, d),
     estado,
     textoDelEstado: texto(d, TEXTO_DEL_ESTADO[estado]),
     producto: producto.length === 0 ? null : producto.join(" · "),

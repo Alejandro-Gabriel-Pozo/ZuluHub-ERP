@@ -211,6 +211,8 @@ export type FichaDelTitular =
       vincular: string;
       /** «¿Vincular a {nombre}? No se puede deshacer.», ya con el nombre. */
       pregunta: string;
+      /** «Habitación 101»…: las que van a quedar vinculadas. */
+      habitaciones: readonly string[];
       volver: string;
       cerrar: string;
     }>
