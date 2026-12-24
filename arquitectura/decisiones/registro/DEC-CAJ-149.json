@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "En «Cierre del día» cada cobro dice «Ticket N.º X» con enlace; a cuenta, «Cobro a cuenta del» y la fecha, y todos sus tickets. Sin permiso de ver tickets, el número sin enlace.",
-  "que_cambia": "SUPUESTO: el enlace abre la ficha del ticket (muestra su jornada). Abrir la lista de ese día pide cambiar consulta y pantalla, y decidir quién mira días anteriores.",
-  "donde": "Dueño 24/12/2026 (vía Padre), hoja 7, punto 3. src/composicion/origenes-de-cobros.ts"
+  "que_cambia": "El enlace abre la ficha del ticket, que muestra su jornada; no hay pantalla ni regla nueva. Abrir la lista de ese día pediría decidir quién mira días anteriores.",
+  "donde": "Dueño 24/12/2026 (vía Padre): hoja 7, punto 3, y hoja 9, punto 11, «11 A». src/composicion/origenes-de-cobros.ts"
 }
