@@ -31,7 +31,7 @@ export type SalidaDeConcepto = Readonly<{ tarifa: Tarifa; concepto: Concepto }>;
 /**
  * Agregar un concepto a una tarifa (guard `tarifas.editar`): un producto vendible, BASE o ADICIONAL, con su forma de cobro; incluido solo un ADICIONAL. Arranca SIN precios: quitar y volver a
  * agregar no recupera los anteriores (DEC-RES-067). Repetición (`CLAVE_DE_IDEMPOTENCIA`): el mismo pedido no escribe; el mismo id con otro contenido es `CLAVE_REUTILIZADA`. Concurrencia: la
- * tarifa `FOR UPDATE` y su versión; el mismo producto dos veces del mismo lado lo frena el índice único (`CONCEPTO_YA_ESTA`).
+ * tarifa tomada y su versión; el mismo producto dos veces del mismo lado lo frena el índice único (`CONCEPTO_YA_ESTA`).
  */
 export function armarAgregarConcepto(dependencias: DependenciasDeTarifas) {
   return async function agregarConcepto(
@@ -205,7 +205,7 @@ async function retirarLoCargado(
 
 /**
  * Quitar un concepto (guard `tarifas.editar`), con sus precios y reglas, todo o nada. El último BASE de la habitación no se puede quitar (`ULTIMO_CONCEPTO_BASE`; la base lo vuelve a exigir al
- * confirmar). Repetición (`YA_ESTABA`): quitar lo ya quitado no escribe ni audita. Concurrencia: la tarifa `FOR UPDATE` y su versión.
+ * confirmar). Repetición (`YA_ESTABA`): quitar lo ya quitado no escribe ni audita. Concurrencia: la tarifa tomada y su versión.
  */
 export function armarQuitarConcepto(dependencias: DependenciasDeTarifas) {
   return async function quitarConcepto(
@@ -242,7 +242,13 @@ export function armarQuitarConcepto(dependencias: DependenciasDeTarifas) {
           );
           if (!cerrada.ok) return cerrada;
           const persona = previo.valor.persona;
-          let quitadoPropio: Concepto | null = null;
+          // Primero se retira lo cargado en TODAS y recién después se dan de baja los conceptos: cada baja dispara al confirmar un control que toma su tarifa `FOR UPDATE`, lo que frena a quien
+          // pacta con ella. Encolados al final, ese bloqueo dura un instante y no lo que tarde la base en verificar miles de precios.
+          const retiradas: {
+            miembro: Tarifa;
+            suyo: Concepto;
+            retirado: Awaited<ReturnType<typeof retirarLoCargado>>;
+          }[] = [];
           for (const miembro of miembros) {
             // En las otras vinculadas es el concepto del mismo producto y lado (0240 garantiza que está).
             const suyo =
@@ -255,6 +261,10 @@ export function armarQuitarConcepto(dependencias: DependenciasDeTarifas) {
                   );
             if (suyo === undefined) throw new Error("una vinculada no tiene el mismo concepto");
             const retirado = await retirarLoCargado(tx, contexto, miembro, suyo, persona);
+            retiradas.push({ miembro, suyo, retirado });
+          }
+          let quitadoPropio: Concepto | null = null;
+          for (const { miembro, suyo, retirado } of retiradas) {
             const quitado = await tx.tarifas.darDeBajaConcepto(contexto.empresaId, suyo.id, {
               por: persona,
               en: contexto.ahora,
