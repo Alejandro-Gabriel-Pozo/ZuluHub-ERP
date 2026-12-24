@@ -59,6 +59,12 @@
   border-radius: var(--radio-base);
 }
 
+/* Un `fieldset` no se achica por debajo del ancho de su contenido (la opción más larga de un selector, una fecha): con letra grande o en 360 px corría la pantalla de costado. */
+.remito,
+.remito fieldset {
+  min-inline-size: 0;
+}
+
 .remito h3 {
   margin: 0;
   font-size: var(--tipo-tamano-medio);
@@ -66,7 +72,8 @@
 
 .fila {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Dos columnas mientras cada una alcance para un número de 8 cifras; si no (letra grande en el celular), una debajo de la otra. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
   gap: var(--espacio-3);
 }
 

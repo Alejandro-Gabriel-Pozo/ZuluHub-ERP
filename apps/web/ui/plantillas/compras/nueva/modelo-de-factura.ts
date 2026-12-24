@@ -1,3 +1,4 @@
+import type { ErrorPublico } from "../../../../../../src/capacidades/experiencia/respuesta";
 import type { ClaveDeTexto } from "../../../../../../src/capacidades/vocabulario/catalogo";
 import { periodoParaElServidor } from "../modelo-de-periodo";
 import {
@@ -286,4 +287,6 @@ export type FacturaCotizada = Readonly<{
     diferencia: string;
     tope: string;
   }>;
+  /** Solo un gasto repartido: el rechazo que daría el alta; ahí el motivo no sirve y se muestra esto en su lugar. */
+  rechazo?: ErrorPublico | null;
 }>;
