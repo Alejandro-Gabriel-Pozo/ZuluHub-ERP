@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-102",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "«La firma es respaldo, no requisito: si falla la impresora, el consumo se carga igual.»",
+  "que_cambia": "No se traba la carga a la habitación por no poder imprimir para firmar.",
+  "donde": "Dueño 24/12/2026, hoja 8 (vía Padre), punto 1. Respuesta: «1 A, 2 A, 3 A y permisos A, 4 A, 5 A, 6 A.» Texto completo: acta A-69."
+}

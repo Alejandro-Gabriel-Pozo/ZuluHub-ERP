@@ -8,6 +8,8 @@ import { VentanaDeDesvincular, VentanaDeVincular } from "./VentanasDeVinculos.cl
  * Las ventanas de «Sucursales vinculadas» en Chromium real (maqueta «Tarifas», DEC-RES-077). Previene: ofrecer «Vincular» sin ninguna sucursal elegida o cuando algo lo impide, y un envío
  * que no lleve las sucursales marcadas.
  */
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+
 const COMUN = { cancelar: "Cancelar", cerrar: "Cerrar" };
 const vincular = (impedimento: string | null) => ({
   abrir: "Vincular sucursales",
