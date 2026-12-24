@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-140",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "El botón «Desactivar» de la ficha de usuario pasa a secundario y sigue pidiendo confirmación.",
+  "que_cambia": "«18 bajarlo a secundario». «Sigue pidiendo confirmación.» Mismo criterio de un solo botón lleno (#1301). Sin construir.",
+  "donde": "Dueño 24/12/2026, hoja 9 (vía Padre), punto 18. Texto completo: acta A-70."
+}
