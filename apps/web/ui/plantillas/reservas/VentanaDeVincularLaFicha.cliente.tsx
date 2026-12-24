@@ -2,6 +2,7 @@
 
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { Texto } from "../../primitivas/Texto";
+import estilos from "./Reserva.module.css";
 import { VentanaDeReservas } from "./VentanaDeReservas.cliente";
 import type { FichaDelTitular } from "./vista-de-la-reserva";
 
@@ -30,7 +31,7 @@ export function VentanaDeVincularLaFicha({
     >
       <Texto>{ficha.pregunta}</Texto>
       {ficha.habitaciones.length < 2 ? null : (
-        <ul>
+        <ul className={estilos["habitaciones-a-vincular"]}>
           {ficha.habitaciones.map((h) => (
             <li key={h}>{h}</li>
           ))}
