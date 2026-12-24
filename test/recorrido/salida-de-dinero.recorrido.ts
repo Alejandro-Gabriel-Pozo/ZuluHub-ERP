@@ -154,7 +154,7 @@ describe.skipIf(base === null)(
       expect(await pagina.getByLabel("Motivo").inputValue()).toBe("Compra de hielo");
       // Recargar: avisa el navegador con su propio cuadro; se cancela y la pantalla sigue.
       const aviso = pagina.waitForEvent("dialog");
-      const recarga = pagina.evaluate(() => window.location.reload());
+      const recarga = pagina.evaluate("window.location.reload()");
       const cuadro = await aviso;
       expect(cuadro.type()).toBe("beforeunload");
       await cuadro.dismiss();
