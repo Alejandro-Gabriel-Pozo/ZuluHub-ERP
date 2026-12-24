@@ -237,7 +237,7 @@ export function crearRepositorioDePrecio(db: Kysely<ReservasDb>): RepositorioDeP
     },
     async totalPorNoche(empresa, estadia) {
       // Las noches de la estadía se cuentan con enteros (sin husos) y se suman las que tengan renglones fuera de ese rango, para no esconderlas.
-      const filas = await sql<{ noche: string; total: string | null }>`
+      const filas = await sql<{ noche: string; total: string | null; regalable: boolean }>`
         with vigentes as (
           select noche, importe from renglon_pactado
            where empresa_id = ${empresa} and estadia_id = ${estadia.id} and estado = 'VIGENTE'
@@ -247,7 +247,8 @@ export function crearRepositorioDePrecio(db: Kysely<ReservasDb>): RepositorioDeP
           union
           select noche from vigentes
         )
-        select n.noche::text as noche, sum(v.importe)::numeric(18,2)::text as total
+        select n.noche::text as noche, sum(v.importe)::numeric(18,2)::text as total,
+               coalesce(sum(v.importe) > 0, true) as regalable
           from noches n left join vigentes v on v.noche = n.noche
          group by n.noche
          order by n.noche`.execute(db);

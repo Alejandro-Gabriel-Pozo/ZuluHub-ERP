@@ -25,7 +25,7 @@ export type PrecioDeLaEstadia = Readonly<{
   /** La suma de los renglones (texto decimal); sin renglones, el importe suelto de la estadía; `null` si no hay ninguno. */
   total: string | null;
   /** La suma de cada noche (texto decimal) y las noches sin precio en `null`; vacío si la estadía tiene un importe suelto, que no es por noche. */
-  noches: readonly Readonly<{ noche: string; total: string | null }>[];
+  noches: readonly Readonly<{ noche: string; total: string | null; regalable: boolean }>[];
 }>;
 
 export type EntradaDeCortesias = Readonly<{
@@ -94,7 +94,11 @@ export function crearConsultasDePrecio(dependencias: DependenciasDeReservas) {
             hasta.valor,
           );
           const cuenta = new Map<string, CortesiasDeUnaPersonaEnUnDia>();
-          for (const { dia, personaId } of filas) {
+          // Llega una fila por concepto: una noche con dos conceptos regalados es UNA noche.
+          const noches = new Map(
+            filas.map((f) => [`${f.dia}|${f.personaId}|${f.estadiaId}|${f.noche}`, f]),
+          );
+          for (const { dia, personaId } of noches.values()) {
             const clave = `${dia}|${personaId}`;
             cuenta.set(clave, { dia, personaId, noches: (cuenta.get(clave)?.noches ?? 0) + 1 });
           }
