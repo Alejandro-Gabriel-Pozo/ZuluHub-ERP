@@ -1278,7 +1278,7 @@
     "porDefecto": "Otra persona está guardando cambios en esta tarifa. Esperá unos minutos y reintentá: no se pierde nada.",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-092"
+      "decision": "DEC-RES-098"
     },
     "largoMaximo": 120
   },

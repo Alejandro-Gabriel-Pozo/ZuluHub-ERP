@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-098",
+  "fecha": "2026-12-24",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "«Tampoco puede quedar trabado»: ante un guardado grande, avisar «Otra persona está guardando cambios en esta tarifa. Esperá unos minutos y reintentá: no se pierde nada.»",
+  "que_cambia": "Sale solo si esa es la causa; lo escrito sigue en pantalla; si la tarifa cambió se avisa y se ven los datos nuevos. Falta confirmar: recepción cotiza, reserva y pacta con los precios anteriores; cuánto tarda el guardado más grande; si se corta, queda todo o nada.",
+  "donde": "Dueño 24/12/2026 (vía Padre): «5 A» aprobó el texto; las condiciones las transmitió el orquestador. Pendiente de lo que confirme Tarifas. Sale de DEC-RES-092."
+}

@@ -75,13 +75,13 @@ export const TEXTOS_DE_TARIFAS = {
     largoMaximo: 120,
     fuente: { decision: "DEC-RES-092" },
   },
-  // Solo cuando otro guardado tiene la tarifa tomada y se agotó la espera (DEC-RES-092).
+  // Solo cuando otro guardado tiene la tarifa tomada y se agotó la espera (DEC-RES-098).
   "reservas.error.tarifa_en_guardado": {
     ...texto(
       "Otra persona está guardando cambios en esta tarifa. Esperá unos minutos y reintentá: no se pierde nada.",
     ),
     largoMaximo: 120,
-    fuente: { decision: "DEC-RES-092" },
+    fuente: { decision: "DEC-RES-098" },
   },
   "reservas.tarifas.feriados": texto("Feriados"),
   "reservas.tarifas.agregar_feriado": texto("Agregar feriado"),

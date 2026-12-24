@@ -28,6 +28,8 @@ export type PropsDePlantillaOperacion = Readonly<{
   franjas?: ReactNode;
   /** Marca, empresa y estado de la sesión: va dentro del encabezado, arriba del título (un solo `banner`). */
   barraSuperior?: ReactNode;
+  /** La flecha «‹» de la pantalla, entre el menú y el título (la pone el servidor: el armazón no conoce rutas). */
+  volver?: ReactNode;
   /** Barra fija al pie, por ejemplo el total y «Cobrar» del mostrador. */
   barraDeAccion?: ReactNode;
   children: ReactNode;
@@ -44,6 +46,7 @@ export function PlantillaOperacion({
   destinos,
   franjas,
   barraSuperior,
+  volver,
   barraDeAccion,
   children,
 }: PropsDePlantillaOperacion) {
@@ -57,6 +60,7 @@ export function PlantillaOperacion({
         {barraSuperior}
         <div className={estilos["cabecera"]}>
           <MenuLateral etiquetaDeNavegacion={etiquetaDeNavegacion} destinos={destinos} />
+          {volver}
           <h1 className={estilos["titulo"]}>{titulo}</h1>
         </div>
       </header>

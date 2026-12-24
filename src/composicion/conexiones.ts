@@ -1,4 +1,5 @@
 import { crearAutenticacionDeBetterAuth } from "../adaptadores/autenticacion/autenticacion-de-better-auth";
+import { sumarCuentaDelComprobante, type ConCuenta } from "./cuenta-del-comprobante-cargado";
 import {
   leerClienteDeGoogle,
   leerSecretoDeAutenticacion,
@@ -145,15 +146,14 @@ import { armarPiezasDeModulosEnTx, type PiezasDeModulosEnTx } from "./tx-de-modu
 
 /**
  * Lo que recibe el trabajo de una transacción de la puerta de la aplicación (operación, invitación
- * y sesión, rol `pedernal_app`): todos los repositorios y puertos que piden los casos de uso y las
- * consultas de empresas e identidad. Cada caso de uso declara solo lo que usa (su `Tx` angosta), y este
- * tipo los contiene a todos.
+ * y sesión, rol `pedernal_app`): todos los repositorios y puertos que piden los casos de uso y las consultas de empresas e identidad. Cada caso de uso declara solo lo que usa (su `Tx` angosta), y este tipo los contiene a todos.
  *
  * Es la `Tx` COMPUESTA (conciliación §3.3): los repositorios de varios módulos se arman sobre la MISMA transacción, así una operación que
  * cruza módulos (cobrar) es atómica con un solo `ejecutar`; un puerto `*EnTx` de otro módulo recibe esta misma `Tx`, nunca abre una propia. Cada módulo suma sus repositorios acá (los de caja, en `tx-de-caja.ts`, y los de catálogo, ventas y stock, en `tx-de-modulos.ts`, por el tope de líneas); `tipos-tx.test.ts` lo comprueba.
  */
 export type TxDeApp = PiezasDeModulosEnTx &
   PiezasDeNotasEnTx &
+  ConCuenta &
   Readonly<{
     tenants: RepositorioDeTenants;
     empresas: RepositorioDeEmpresas;
@@ -258,7 +258,7 @@ const armarTxDeLectura = (db: ConexionDeTx, a: CargaDeAutorizacionDeLectura): Tx
 
 function armarTx(db: ConexionDeTx, autorizacion: CargaDeAutorizacion): TxDeApp {
   const piezasDeModulos = armarPiezasDeModulosEnTx(db);
-  return {
+  return sumarCuentaDelComprobante({
     tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
     empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
     sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),
@@ -291,7 +291,7 @@ function armarTx(db: ConexionDeTx, autorizacion: CargaDeAutorizacion): TxDeApp {
     ...piezasDeModulos,
     niveles: crearNivelesDeControlDePostgres(db.withTables<NivelesDeControlDb>()),
     sesion: crearLecturasDeSesionDePostgres(db.withTables<SesionDb>()),
-  };
+  });
 }
 
 export function armarConexiones(opciones: OpcionesDeConexiones = {}): Conexiones {

@@ -6,7 +6,9 @@ import type {
   FacturaCandidata,
 } from "../modulos/venta_sin_emision/publico";
 import {
+  entradaDeBuscarClientes,
   entradaDeLasFacturasParaUnaNota,
+  entradaDeLosTickets,
   entradaDeLosDatosParaCargar,
   entradaDelTopeDelComprobante,
 } from "./entradas-de-venta-sin-emision";
@@ -24,7 +26,11 @@ import type { Web } from "./web";
 export type DependenciasDeDatosParaCargarWeb = Readonly<{
   consultas: () => Pick<
     ReturnType<Web["consultasDeVentaSinEmision"]>,
-    "datosParaCargarUnComprobante" | "facturasParaUnaNota" | "topeDelComprobante"
+    | "datosParaCargarUnComprobante"
+    | "facturasParaUnaNota"
+    | "topeDelComprobante"
+    | "clientesParaCargar"
+    | "ticketsParaIncluir"
   >;
   respuesta: DependenciasDeRespuesta;
 }>;
@@ -147,5 +153,48 @@ export function leerElTopeDelComprobante(
     (entrada) =>
       d.consultas().topeDelComprobante(contexto, { fecha: entrada.fecha, total: entrada.total }),
     (r) => ({ estado: r.estado }),
+  );
+}
+
+export type ClienteParaLaPantalla = Readonly<{
+  id: string;
+  nombre: string;
+  documento: string | null;
+}>;
+export type TicketParaLaPantalla = Readonly<{
+  id: string;
+  numero: number;
+  fecha: string;
+  importe: string;
+}>;
+
+/** Los clientes con cuenta habilitada para el campo «Cliente»: nombre y documento, sin saldos. */
+export function leerLosClientesParaCargar(
+  d: DependenciasDeDatosParaCargarWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<readonly ClienteParaLaPantalla[]>> {
+  return accionDeVentaSinEmision(
+    d.respuesta,
+    crudo,
+    entradaDeBuscarClientes,
+    (entrada) => d.consultas().clientesParaCargar(contexto, entrada),
+    (clientes) => clientes.map((c) => ({ id: c.id, nombre: c.nombre, documento: c.documento })),
+  );
+}
+
+/** Los tickets sin facturar de ese cliente que la factura puede incluir (vacío: no hay qué preguntar). */
+export function leerLosTicketsParaIncluir(
+  d: DependenciasDeDatosParaCargarWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<readonly TicketParaLaPantalla[]>> {
+  return accionDeVentaSinEmision(
+    d.respuesta,
+    crudo,
+    entradaDeLosTickets,
+    (entrada) => d.consultas().ticketsParaIncluir(contexto, entrada),
+    (tickets) =>
+      tickets.map((t) => ({ id: t.id, numero: t.numero, fecha: t.fecha, importe: t.importe })),
   );
 }
