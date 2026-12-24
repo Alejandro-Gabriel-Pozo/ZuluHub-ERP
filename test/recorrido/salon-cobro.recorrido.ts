@@ -442,11 +442,34 @@ describe.skipIf(base === null)(
       await anular.getByRole("button", { name: "Anular" }).click();
       await anular
         .getByText(
-          "Es el único plato de esta cuenta. Cargá primero el correcto y después anulá este.",
+          "Es el único plato de esta cuenta. Cargá primero el correcto y después anulá este. Si no hay nada para cobrar, pedile a alguien con el permiso «Cerrar cuenta sin consumo».",
         )
         .waitFor();
       await anular.getByRole("button", { name: "Cancelar" }).click();
       await pagina.getByText("Cuenta 1 · $ 800,00 · Pendiente").waitFor();
+
+      // La salida (DEC-SAL-021): «Cerrar cuenta sin consumo», con motivo. Un doble toque deja UN registro; el aviso a cocina sale y la mesa queda libre.
+      const registros = await contar("cuenta_cerrada_sin_consumo");
+      await pagina.getByRole("button", { name: "Cerrar cuenta sin consumo" }).click();
+      const cierre = pagina.getByRole("dialog");
+      await cierre.getByText("Se anulan los platos de esta cuenta y no se cobra nada.").waitFor();
+      const confirmar = cierre.getByRole("button", { name: "Cerrar sin cobrar" });
+      expect(await confirmar.isDisabled()).toBe(true);
+      await cierre.getByLabel("Motivo", { exact: true }).fill("Se fueron sin comer");
+      for (const tamano of [CELULAR, { width: 1280, height: 900 }]) {
+        await pagina.setViewportSize(tamano);
+        expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      }
+      await pagina.setViewportSize(CELULAR);
+      await confirmar.dblclick();
+      await pagina.getByText("No hay impresora para la comanda de cocina").waitFor();
+      await pagina
+        .getByText("Libre", { exact: true })
+        .or(pagina.getByText("Mesa libre"))
+        .first()
+        .waitFor();
+      expect(await contar("cuenta_cerrada_sin_consumo")).toBe(registros + 1);
+      expect(await cuentasAbiertas()).toBe(0);
       expect(vigilante.tomar()).toEqual([]);
     });
 
