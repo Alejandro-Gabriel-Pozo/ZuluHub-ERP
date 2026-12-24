@@ -20,7 +20,7 @@ vi.mock("../../../primitivas/dinero/prorrateo", async (original) => {
 });
 
 describe("reparto del gasto: un reparto con más partes que sucursales", () => {
-  it.each([REGLA_ANTERIOR, REGLA_VIGENTE])("aborta (regla %i)", (regla) => {
+  it.each([REGLA_ANTERIOR, REGLA_VIGENTE] as const)("aborta (regla %i)", (regla) => {
     expect(() =>
       repartoDelGasto(
         [{ concepto: "neto:21", importe: importeDesdeTexto(ARS, "100.00") }],
