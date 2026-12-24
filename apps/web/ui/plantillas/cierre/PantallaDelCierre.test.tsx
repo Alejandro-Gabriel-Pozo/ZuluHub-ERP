@@ -980,3 +980,65 @@ describe("lo reconocido con el día cerrado se titula «Revisados» (DEC-CAJ-141
     expect(titulos()).not.toContain("Revisados");
   });
 });
+
+describe("cerrar sin reconocer (DEC-CAJ-144)", () => {
+  it("dice qué falta; reconociendo todo, el doble toque cierra una sola vez", async () => {
+    servidor.acciones.cerrar.mockResolvedValueOnce({
+      ok: false,
+      error: errorDeCodigo("CIERRE_FALTA_RECONOCER"),
+    });
+    await render(pantalla());
+    await irAlPaso(3);
+    await boton("Cerrar el día").click();
+    await expect
+      .element(
+        page.getByText("Falta reconocer. Tocá «Reconocer» en cada punto y volvé a cerrar el día."),
+      )
+      .toBeVisible();
+    for (const control of modeloDe().porReconocer) {
+      await reconocerEn(`${control.rotulo} · ${String(control.cantidad)}`);
+    }
+    servidor.acciones.cerrar.mockClear();
+    tocar(boton("Cerrar el día"));
+    tocar(boton("Cerrar el día"));
+    await vi.waitFor(() => expect(servidor.acciones.cerrar).toHaveBeenCalledTimes(1));
+    expect(servidor.acciones.cerrar.mock.calls[0]?.[0]).toMatchObject({
+      reconocimientos: modeloDe().porReconocer.map((c) => ({ modulo: c.modulo, clave: c.clave })),
+    });
+  });
+});
+
+describe("lo que impide cerrar dice cuáles (DEC-PAN-138)", () => {
+  it.each([390, 1280])(
+    "a %i px: las mesas abiertas y el enlace al salón, sin violaciones de accesibilidad",
+    async (ancho) => {
+      await page.viewport(ancho, 844);
+      await render(
+        pantalla(
+          modeloDe({
+            mesasAbiertas: [4, 12],
+            controles: [
+              {
+                modulo: "ventas",
+                clave: "ventas.cuentas_abiertas",
+                severidad: "BLOQUEA",
+                cantidad: 2,
+                reconocido: false,
+                reconocidoPor: null,
+                reconocidoEn: null,
+                texto: null,
+              },
+            ],
+          }),
+        ),
+      );
+      const grupo = page.getByRole("group", { name: "Cuentas abiertas sin cobrar · 2" });
+      await expect.element(grupo.getByText("Mesa 4")).toBeVisible();
+      await expect.element(grupo.getByText("Mesa 12")).toBeVisible();
+      await expect
+        .element(grupo.getByRole("link", { name: "Salón" }))
+        .toHaveAttribute("href", "/salon");
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    },
+  );
+});

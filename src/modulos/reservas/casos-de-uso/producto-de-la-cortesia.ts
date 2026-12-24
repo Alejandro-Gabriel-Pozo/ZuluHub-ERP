@@ -1,0 +1,30 @@
+import type { ContextoOperativo } from "../../../contexto/contexto";
+import type { Estadia } from "../persistencia/repositorio-de-estadias";
+import type { Renglon } from "../persistencia/repositorio-de-precio";
+import type { TxDeReservas } from "./contrato";
+
+const INCLUIDOS: readonly (string | null)[] = ["INCLUIDO", "MENOR_INCLUIDO"];
+
+/**
+ * Qué producto se anota al regalar una noche sin precio. Como va en cero no cambia ningún importe: se toma el de una noche ya pactada de la estadía y, si no hay, el concepto base de la primera
+ * tarifa activa (por nombre) de su sucursal. Así la cortesía no depende de ver el catálogo ni las tarifas. `null`: no hay de dónde tomarlo.
+ */
+export async function productoDeLaCortesia(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  estadia: Estadia,
+  vigentes: readonly Renglon[],
+): Promise<string | null> {
+  const pactado = vigentes.find((r) => !INCLUIDOS.includes(r.clave));
+  if (pactado !== undefined) return pactado.productoId;
+  const tarifas = await tx.tarifas.listarTarifas(contexto.empresaId, [estadia.sucursalId]);
+  const activas = tarifas
+    .filter((t) => t.estado === "ACTIVA")
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  for (const tarifa of activas) {
+    const conceptos = await tx.tarifas.conceptosVigentes(contexto.empresaId, tarifa.id);
+    const base = conceptos.find((c) => c.rol === "BASE");
+    if (base !== undefined) return base.productoId;
+  }
+  return null;
+}

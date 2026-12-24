@@ -110,6 +110,21 @@ const QUITAR_REGLA = z.object({
   }),
 });
 
+const VINCULAR = z.object({
+  claveDeCreacion: identificador,
+  tarifaId: identificador,
+  versionEsperada: entero,
+  /** Las casillas marcadas. Cuántas pueden ir juntas lo decide el módulo. */
+  sucursales: z.array(identificador).min(1).max(100),
+});
+const DESVINCULAR = z.object({
+  tarifaId: identificador,
+  miembroId: identificador,
+  versionEsperada: entero,
+});
+
+export const leerElPedidoDeVincular = (crudo: unknown) => leer(VINCULAR, crudo);
+export const leerElPedidoDeDesvincular = (crudo: unknown) => leer(DESVINCULAR, crudo);
 export const leerElPedidoDeCrearTarifa = (crudo: unknown) => leer(CREAR, crudo);
 export const leerElPedidoDeEditarTarifa = (crudo: unknown) => leer(EDITAR, crudo);
 export const leerElPedidoDeUnaTarifa = (crudo: unknown) => leer(UNA, crudo);

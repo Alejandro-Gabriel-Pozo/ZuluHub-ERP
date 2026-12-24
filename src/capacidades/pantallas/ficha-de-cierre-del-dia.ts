@@ -41,7 +41,12 @@ export type FichaDeCierreDelDia = Readonly<{
   botones: readonly BotonDeFicha[];
   estados: Readonly<
     Record<
-      "ABIERTA" | "EN_CIERRE" | "CERRADA" | "RECHAZO_DE_NEGOCIO" | "CONTROLES_CAMBIARON",
+      | "ABIERTA"
+      | "EN_CIERRE"
+      | "CERRADA"
+      | "RECHAZO_DE_NEGOCIO"
+      | "CONTROLES_CAMBIARON"
+      | "FALTA_RECONOCER",
       ClaveDeTexto
     >
   >;
@@ -83,6 +88,11 @@ const REVISADOS: FuenteDeTexto = {
   donde:
     "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (por asentar en 11-especificaciones/decisiones-del-dueno-2026-12.md) y arquitectura/decisiones/registro/DEC-CAJ-141.json del repositorio de código",
 };
+const FALTA_RECONOCER: FuenteDeTexto = {
+  decidio: "el dueño, 23/12/2026 (hoja 4, punto B3); DEC-CAJ-144",
+  donde:
+    "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (hoja 4, punto B3) y arquitectura/decisiones/registro/DEC-CAJ-144.json del repositorio de código",
+};
 const USO = "apps/web/ui/plantillas/cierre/";
 
 export const FICHA_DE_CIERRE_DEL_DIA = {
@@ -102,6 +112,7 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     "apps/web/ui/plantillas/cierre/ModalDeCorregirMedio.cliente.tsx",
     "apps/web/ui/plantillas/cierre/BotonDeAccionDelCierre.cliente.tsx",
     "apps/web/ui/plantillas/cierre/modelo-del-cierre.ts",
+    "apps/web/ui/plantillas/cierre/detalle-del-control.ts",
     "src/composicion/cierre-del-dia-web.ts",
     "src/composicion/lectura-del-cierre.ts",
     "src/composicion/entradas-de-cierre.ts",
@@ -200,6 +211,7 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     CERRADA: "caja.estado.cerrada",
     RECHAZO_DE_NEGOCIO: "cierre.error.accion_no_permitida",
     CONTROLES_CAMBIARON: "cierre.error.controles_cambiaron",
+    FALTA_RECONOCER: "cierre.error.falta_reconocer",
   },
   textos: {
     "cierre.titulo": { usos: ["título de la pantalla y fila del menú «Caja»"], fuente: DEL_DUENO },
@@ -241,6 +253,14 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     "cierre.medio_correcto": { usos: ["campo de la hoja «Corregir medio»"], fuente: DEL_DUENO },
     "cierre.corregido_por": { usos: ["línea de un cobro corregido"], fuente: DEL_DUENO },
     "cierre.ticket_numero": { usos: ["línea «Cobrado contra el ticket»"], fuente: DEL_DUENO },
+    "salon.texto.admin_mesa_numero": {
+      usos: ["cada mesa con cuenta abierta, bajo «Cuentas abiertas sin cobrar»"],
+      fuente: REUSADO,
+    },
+    "salon.texto.grupo_salon": {
+      usos: ["enlace al salón bajo «Cuentas abiertas sin cobrar»"],
+      fuente: REUSADO,
+    },
     "cierre.diferencia_por_anulacion_de_la_mesa": {
       usos: [
         "línea «Cobrado contra el ticket» de un ticket anulado de una mesa (con el número de la mesa)",
@@ -269,6 +289,10 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     "cierre.error.controles_cambiaron": {
       usos: ["aviso propio al cerrar con controles que cambiaron"],
       fuente: DEL_DUENO,
+    },
+    "cierre.error.falta_reconocer": {
+      usos: ["aviso al cerrar sin reconocer todo"],
+      fuente: FALTA_RECONOCER,
     },
     "caja.estado.abierta": { usos: ["etiqueta de la jornada abierta"], fuente: REUSADO },
     "caja.estado.cerrada": { usos: ["etiqueta y franja de la jornada cerrada"], fuente: REUSADO },

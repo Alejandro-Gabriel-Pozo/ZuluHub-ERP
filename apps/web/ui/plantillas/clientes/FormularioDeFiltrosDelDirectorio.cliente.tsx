@@ -53,7 +53,9 @@ export function FormularioDeFiltrosDelDirectorio({
         alCambiar={setDesactivados}
       />
       <div className={estilos["acciones"]}>
-        <Boton tipo="submit">{textos.aplicar}</Boton>
+        <Boton tipo="submit" variante="secundaria">
+          {textos.aplicar}
+        </Boton>
       </div>
     </form>
   );

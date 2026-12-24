@@ -15,6 +15,7 @@ describe("códigos públicos del cierre", () => {
   it("son exactamente cuatro, cada uno con su clave de texto", () => {
     expect(CLAVES_DE_ERRORES_DE_CIERRE).toEqual({
       CIERRE_CONTROLES_CAMBIARON: "cierre.error.controles_cambiaron",
+      CIERRE_FALTA_RECONOCER: "cierre.error.falta_reconocer",
       CIERRE_ACCION_NO_PERMITIDA: "cierre.error.accion_no_permitida",
       CIERRE_DIA_EN_CIERRE: "cierre.error.en_cierre",
       CIERRE_DIA_CERRADO: "cierre.error.cerrada",

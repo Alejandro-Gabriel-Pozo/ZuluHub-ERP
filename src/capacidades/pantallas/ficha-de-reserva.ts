@@ -13,7 +13,7 @@ import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
  * y consiga que un operador con permiso abra ese enlace vincula esa reserva a ese cliente de la misma empresa, una sola vez y con constancia. Los datos del titular viajan en la dirección (aceptado por el
  * dueño). DEC-RES-049 suma, en cada habitación abierta, «Editar» (los datos del huésped de ESA habitación; `estadias.editar`), «Reprogramar» (las fechas, en la misma habitación; `estadias.reprogramar`),
  * «Cambiar producto» (armado y cama; `estadias.editar`) y «Vincular cliente» (uno ya cargado; `estadias.editar`, y la lista de Clientes con `partes.ver`), cada uno en su ventana y UN caso de uso; vincular
- * pide confirmar porque no se deshace. Una versión vieja sale con «Los datos cambiaron mientras los mirabas…»; lo demás, con el mensaje general. En cada noche de una habitación abierta, «Editar» (un importe por concepto) y «Quitar», con motivo (`estadias.ajustar_precio`), y «Copiar» a las noches sin precio (`estadias.pactar_precio`).
+ * pide confirmar porque no se deshace. Una versión vieja sale con «Los datos cambiaron mientras los mirabas…»; lo demás, con el mensaje general. En cada noche de una habitación abierta, «Editar» (un importe por concepto) y «Quitar», con motivo (`estadias.ajustar_precio`), y «Copiar» a las noches sin precio (`estadias.pactar_precio`), y «Dar una noche de cortesía» con motivo (`estadias.dar_cortesia`; DEC-RES-090).
  * Previene: un botón o un texto que nadie aprobó, y una ruta que se mueve sin que la ficha lo note.
  */
 
@@ -93,6 +93,12 @@ export const FICHA_DE_RESERVA = {
       id: "quitar-precio",
       texto: "catalogo.accion.quitar",
       hace: { envia: "estadias.ajustar_precio" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "dar-cortesia",
+      texto: "roles.accion.estadias.dar_cortesia",
+      hace: { envia: "estadias.dar_cortesia" },
       sinPermiso: "AUSENTE",
     },
     {
@@ -249,6 +255,10 @@ export const FICHA_DE_RESERVA = {
     "catalogo.precio.sin_precio": { usos: [USO_DEL_PRECIO, "noche sin precio"], fuente: PRECIO },
     "catalogo.accion.quitar": { usos: [USO_DE_LA_NOCHE, "botón y título"], fuente: DEL_PRECIO },
     "catalogo.accion.copiar": { usos: [USO_DE_LA_NOCHE, "botón"], fuente: DEL_PRECIO },
+    "roles.accion.estadias.dar_cortesia": {
+      usos: [USO_DE_LA_NOCHE, "botón y título"],
+      fuente: DEL_PRECIO,
+    },
     "ventas.cobro.importe": { usos: [USO_DE_LA_NOCHE, "campo por concepto"], fuente: DEL_PRECIO },
     "catalogo.carta.no_disponible": {
       usos: [USO_DE_LA_NOCHE, "concepto sin nombre visible"],

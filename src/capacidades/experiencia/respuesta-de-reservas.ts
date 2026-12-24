@@ -23,6 +23,8 @@ export const CLAVES_DE_ERRORES_DE_RESERVAS = {
   RESERVAS_CONCEPTO_YA_ESTA: "reservas.error.concepto_ya_esta",
   RESERVAS_CONCEPTO_BASE: "reservas.error.concepto_base",
   RESERVAS_TEMPORADA_SUPERPUESTA: "reservas.error.temporada_superpuesta",
+  RESERVAS_DEMASIADAS_SUCURSALES: "reservas.error.demasiadas_sucursales",
+  RESERVAS_DEMASIADOS_PRECIOS: "reservas.error.demasiados_precios",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeReservas = keyof typeof CLAVES_DE_ERRORES_DE_RESERVAS;

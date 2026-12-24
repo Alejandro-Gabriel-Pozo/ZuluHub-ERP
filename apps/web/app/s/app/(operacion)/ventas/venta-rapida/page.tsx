@@ -43,7 +43,7 @@ export default async function PaginaDeLaVentaRapida() {
     const clientes = await clientesParaVenderDeLaPagina(contexto);
     return (
       <>
-        <FranjaDelServicioDeLaPagina contexto={contexto} />
+        <FranjaDelServicioDeLaPagina contexto={contexto} conOtraAccionPrincipal />
         <PantallaDeVentaRapida
           secciones={venta.dato.secciones}
           productos={venta.dato.productos}

@@ -4,7 +4,7 @@ import { identificador, leer, texto } from "./entradas-de-facturacion";
 import { FECHA } from "./entradas-de-reservas";
 
 /**
- * La entrada de «Editar», «Quitar» y «Copiar» el precio de una noche en la ficha de la reserva. Lista de permitidos: la estadía, la clave del envío, la noche y los conceptos que se vieron los liga la
+ * La entrada de «Editar», «Quitar», «Copiar» y la cortesía de una noche en la ficha de la reserva. Lista de permitidos: la estadía, la clave del envío, la noche y los conceptos que se vieron los liga la
  * página con `.bind`; del formulario solo salen los importes (texto decimal) y el motivo. Qué es un importe o un motivo válido lo decide el caso de uso.
  */
 type Pedido<T> = Resultado<T, "PEDIDO_INVALIDO">;
@@ -21,10 +21,17 @@ const FORMA_DE_QUITAR = z.object({
   renglonIds: z.array(identificador).min(1).max(1000),
   motivo: texto,
 });
+const FORMA_DE_CORTESIA = z.object({
+  ...DE_UNA_ESTADIA,
+  noche: FECHA,
+  renglonIds: z.array(identificador).max(1000),
+  motivo: texto,
+});
 const FORMA_DE_COPIAR = z.object({ ...DE_UNA_ESTADIA, noche: FECHA });
 
 export type PedidoDeAjustarElPrecio = z.infer<typeof FORMA_DE_AJUSTAR>;
 export type PedidoDeQuitarElPrecio = z.infer<typeof FORMA_DE_QUITAR>;
+export type PedidoDeDarLaCortesia = z.infer<typeof FORMA_DE_CORTESIA>;
 export type PedidoDeCopiarElPrecio = z.infer<typeof FORMA_DE_COPIAR>;
 
 const con =
@@ -37,3 +44,4 @@ const con =
 export const leerElPedidoDeAjustarElPrecio = con(FORMA_DE_AJUSTAR);
 export const leerElPedidoDeQuitarElPrecio = con(FORMA_DE_QUITAR);
 export const leerElPedidoDeCopiarElPrecio = con(FORMA_DE_COPIAR);
+export const leerElPedidoDeDarLaCortesia = con(FORMA_DE_CORTESIA);

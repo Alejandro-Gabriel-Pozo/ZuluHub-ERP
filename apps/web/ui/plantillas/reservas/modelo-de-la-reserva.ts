@@ -266,6 +266,7 @@ function tarjetaDe(
       {
         ajustar: ABIERTA.has(e.estado) && puede(ofertas.ajustarPrecio),
         copiar: ABIERTA.has(e.estado) && puede(ofertas.copiarPrecio),
+        cortesia: ABIERTA.has(e.estado) && puede(ofertas.darCortesia),
       },
       d,
     ),
