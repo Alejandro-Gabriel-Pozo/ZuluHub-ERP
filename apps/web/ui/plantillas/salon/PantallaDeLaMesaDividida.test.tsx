@@ -95,6 +95,7 @@ const acciones = () => ({
   cambiarDeMesa: accion(),
   unir: accion(),
   dividir: accion(),
+  cerrarSinConsumo: accion(),
   // «Ya existía»: así no se abre ningún papel de imprimir en estas pruebas.
   enviar: vi.fn<(pedido: unknown) => Promise<Respuesta<never>>>(() =>
     Promise.resolve({ ok: true, dato: { yaExistia: true } as never }),
@@ -130,6 +131,7 @@ const pantalla = (
       cobrar: true,
       unir: false,
       dividir: false,
+      cerrarSinConsumo: false,
     }}
     rutaDeImpresoras={null}
     mesasParaUnir={null}
@@ -258,6 +260,7 @@ describe("mesa dividida: a qué cuenta se escribe", () => {
           cobrar: true,
           unir: false,
           dividir: false,
+          cerrarSinConsumo: false,
         },
       }),
     );

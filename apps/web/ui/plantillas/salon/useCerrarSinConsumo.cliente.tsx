@@ -1,0 +1,135 @@
+"use client";
+
+import { useState } from "react";
+import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import { Boton } from "../../componentes/Boton.cliente";
+import { HojaDeCerrarSinConsumo } from "./HojaDeCerrarSinConsumo.cliente";
+import {
+  ImpresionDelDocumento,
+  type AccionesDeImpresion,
+  type PropsDeImpresionDelDocumento,
+} from "./ImpresionDelDocumento.cliente";
+import type { PlatoArmado, TextosDeLaMesa } from "./modelo-de-la-mesa";
+
+/** Lo que devuelve el servidor al cerrar: un aviso «no preparar» por cada plato que ya estaba en cocina. */
+export type CierreHecho = Readonly<{
+  avisos: readonly Readonly<{ avisoId: string; trabajoId: string; sinImpresora: boolean }>[];
+  yaExistia: boolean;
+}>;
+type Accion = (pedido: unknown) => Promise<Respuesta<CierreHecho>>;
+
+type Ejecutar = <R>(
+  accion: (pedido: unknown) => Promise<Respuesta<R>>,
+  pedido: unknown,
+  alTerminar: (dato: R) => void,
+) => Promise<void>;
+
+type Cuenta = Readonly<{ cuentaId: string; platos: readonly PlatoArmado[] }>;
+
+export type PropsDeCerrarSinConsumo = Readonly<{
+  /** `null`: la persona no tiene el permiso (ayuda: el servidor decide). */
+  accion: Accion | null;
+  textos: TextosDeLaMesa;
+  ocupado: boolean;
+  error: ErrorPublico | null;
+  ejecutar: Ejecutar;
+  recargar: () => void;
+  impresion: Pick<
+    PropsDeImpresionDelDocumento,
+    "textos" | "acciones" | "deshabilitado" | "configurarImpresoras"
+  >;
+}>;
+
+/**
+ * «Cerrar cuenta sin consumo» (DEC-SAL-022): el botón de una cuenta con platos, su confirmación y los avisos a cocina que salen. Vive en la pantalla de la mesa (no dentro de la cuenta) para que los avisos
+ * sigan a la vista cuando la cuenta ya no está. Los avisos se imprimen DE A UNO: el siguiente aparece cuando el dispositivo declaró el anterior (sin impresora, todos a la vista). Sin textos propios.
+ */
+export function useCerrarSinConsumo({
+  accion,
+  textos,
+  ocupado,
+  error,
+  ejecutar,
+  recargar,
+  impresion,
+}: PropsDeCerrarSinConsumo) {
+  const [cerrando, setCerrando] = useState<Cuenta | null>(null);
+  const [avisos, setAvisos] = useState<CierreHecho["avisos"]>([]);
+  const [aLaVista, setALaVista] = useState(1);
+
+  const boton = (cuentaId: string | null, platos: readonly PlatoArmado[]) =>
+    accion === null || cuentaId === null || platos.length === 0 ? null : (
+      <div>
+        <Boton
+          variante="secundaria"
+          deshabilitado={ocupado}
+          alTocar={() => {
+            setCerrando({ cuentaId, platos });
+          }}
+        >
+          {textos.cerrarSinConsumo}
+        </Boton>
+      </div>
+    );
+
+  const acciones: AccionesDeImpresion = {
+    ...impresion.acciones,
+    declarar: async (pedido) => {
+      const respuesta = await impresion.acciones.declarar(pedido);
+      const hecho = (pedido as { trabajoId?: unknown }).trabajoId;
+      const i = avisos.findIndex((a) => a.trabajoId === hecho);
+      if (i >= 0) setALaVista((n) => Math.max(n, i + 2));
+      return respuesta;
+    },
+  };
+  const sinImpresora = avisos.every((a) => a.sinImpresora);
+
+  const hoja = (
+    <>
+      {avisos.slice(0, sinImpresora ? avisos.length : aLaVista).map((a) => (
+        <ImpresionDelDocumento
+          key={a.avisoId}
+          {...impresion}
+          acciones={acciones}
+          textoDeLaCopia={textos.reimprimir}
+          documento={{
+            clave: a.avisoId,
+            tipo: "ANULACION",
+            documentoId: a.avisoId,
+            trabajoId: a.trabajoId,
+            titulo: textos.itemAnulado,
+            sinImpresora: a.sinImpresora,
+            copia: false,
+          }}
+        />
+      ))}
+      {cerrando === null || accion === null ? null : (
+        <HojaDeCerrarSinConsumo
+          textos={textos}
+          ocupado={ocupado}
+          error={error}
+          alCancelar={() => {
+            setCerrando(null);
+          }}
+          alConfirmar={(motivo) => {
+            void ejecutar(
+              accion,
+              {
+                cuentaId: cerrando.cuentaId,
+                motivo,
+                lineasVistas: cerrando.platos.map((p) => p.id),
+              },
+              (dato) => {
+                setCerrando(null);
+                setALaVista(1);
+                setAvisos(dato.avisos);
+                recargar();
+              },
+            );
+          }}
+        />
+      )}
+    </>
+  );
+  return { boton, hoja };
+}

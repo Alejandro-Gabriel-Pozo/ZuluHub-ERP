@@ -215,9 +215,8 @@ describe.skipIf(base === null)("salón: cerrar una cuenta sin consumo", () => {
     const primero = valorDe(await cerrar(w, a.cuenta, a.lineas));
     const otra = valorDe(await cerrar(w, a.cuenta, a.lineas));
     expect(otra.yaExistia).toBe(true);
-    expect(otra.avisos.map((x) => x.trabajoId).sort()).toEqual(
-      primero.avisos.map((x) => x.trabajoId).sort(),
-    );
+    expect(primero.avisos).toHaveLength(2);
+    expect(otra.avisos).toEqual([]);
     expect(await registros(a.cuenta)).toHaveLength(1);
     expect(
       await m.contar("select count(*) as n from aviso_de_anulacion where cuenta_id = $1", [

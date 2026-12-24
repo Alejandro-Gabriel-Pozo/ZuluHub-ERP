@@ -30,7 +30,11 @@ export type EntradaDeCerrarSinConsumo = Readonly<{
 }>;
 
 /** Un aviso «no preparar» que salió (por cada plato que ya estaba en cocina). */
-export type AvisoDelCierre = Readonly<{ trabajoId: string; sinImpresora: boolean }>;
+export type AvisoDelCierre = Readonly<{
+  avisoId: string;
+  trabajoId: string;
+  sinImpresora: boolean;
+}>;
 export type SalidaDeCerrarSinConsumo = Readonly<{
   avisos: readonly AvisoDelCierre[];
   yaExistia: boolean;
@@ -72,20 +76,9 @@ async function cerrar(
   if (!clase.ok) return clase;
 
   const lineas = await lineasDeCuenta(tx, empresaId, cuenta.id);
+  // Repetir no escribe ni vuelve a avisar: como al anular un plato, el papel ya salió o lo pidió quien cerró.
   if (await tx.cierresSinConsumo.existe(empresaId, cuenta.id)) {
-    // Se perdió la respuesta: se devuelven los mismos avisos para poder imprimirlos.
-    const avisos: AvisoDelCierre[] = [];
-    for (const linea of lineas) {
-      const trabajo = await tx.impresion.trabajoOriginalDe(
-        empresaId,
-        "ANULACION",
-        idDelAviso(contexto, cuenta.id, linea.id),
-      );
-      if (trabajo !== null) {
-        avisos.push({ trabajoId: trabajo.id, sinImpresora: trabajo.impresoraId === null });
-      }
-    }
-    return ok({ avisos, yaExistia: true });
+    return ok({ avisos: [], yaExistia: true });
   }
   if (cuenta.estado !== "ABIERTA") return err("CUENTA_CERRADA");
   const vigentes = lineas.filter((l) => l.estado === "VIGENTE");
@@ -124,6 +117,7 @@ async function cerrar(
       });
       if (!anulado.ok) return anulado;
       avisos.push({
+        avisoId: anulado.valor.avisoId,
         trabajoId: anulado.valor.trabajoId,
         sinImpresora: anulado.valor.sinImpresora,
       });
