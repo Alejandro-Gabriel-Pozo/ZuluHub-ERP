@@ -19,6 +19,7 @@ import {
   type DatosDelMensaje,
   type FacturaDelMensaje,
 } from "../dominio/mensaje-del-pedido";
+import { MOTIVOS_DEL_ENVIO } from "../dominio/motivos-del-envio";
 import { REGLA_VIGENTE, type ReglaDeReparto } from "../dominio/reparto-del-gasto";
 import { repartoDelPedido, type FacturaDelPedido } from "../dominio/reparto-del-pedido";
 import type { TxDeCompras } from "./contrato";
@@ -56,10 +57,6 @@ export type DependenciasDelEnvioDelPedido = Readonly<{
   maximoDeIntentos: number;
 }>;
 
-const MOTIVO_ANULADO = "El pedido se anuló antes de enviarse";
-const MOTIVO_DEFINITIVO = "El proveedor de correo no pudo enviarlo";
-const MOTIVO_REINTENTABLE = "El envío falló y se reintenta";
-const MOTIVO_DE_ARCHIVOS = "No se pudieron leer los archivos del pedido";
 /** Lo que se lee cuando una factura no tiene sucursal (va a la administración central): la palabra ya aprobada, sin textos nuevos. */
 const SIN_SUCURSAL = "Administración";
 
@@ -144,7 +141,7 @@ export function crearManejadorDeEnviarPedidoDePago(
               resultado: "FALLO_DEFINITIVO",
               idDelProveedor: null,
               messageId: null,
-              motivo: MOTIVO_ANULADO,
+              motivo: MOTIVOS_DEL_ENVIO.PEDIDO_ANULADO,
             });
           }
           return ok({ tipo: "OMITIDO", nota: "OMITIDO: ANULADO" });
@@ -283,7 +280,7 @@ export function crearManejadorDeEnviarPedidoDePago(
         const ultimo = trabajo.intentos >= d.maximoDeIntentos;
         await registrar(d, contexto, empresaId, listo.pedidoId, {
           resultado: ultimo ? "FALLO_DEFINITIVO" : "FALLO_REINTENTABLE",
-          motivo: MOTIVO_DE_ARCHIVOS,
+          motivo: MOTIVOS_DEL_ENVIO.ARCHIVOS,
         });
         return ultimo
           ? falloDefinitivo("no se pudo leer un archivo del pedido")
@@ -319,7 +316,7 @@ export function crearManejadorDeEnviarPedidoDePago(
       const definitivo = envio.definitivo || trabajo.intentos >= d.maximoDeIntentos;
       await registrar(d, contexto, empresaId, listo.pedidoId, {
         resultado: definitivo ? "FALLO_DEFINITIVO" : "FALLO_REINTENTABLE",
-        motivo: definitivo ? MOTIVO_DEFINITIVO : MOTIVO_REINTENTABLE,
+        motivo: definitivo ? MOTIVOS_DEL_ENVIO.PROVEEDOR_DE_CORREO : MOTIVOS_DEL_ENVIO.SE_REINTENTA,
       });
       return { tipo: "ERROR", error: `correo: ${envio.motivo}`, definitivo };
     }

@@ -20,6 +20,9 @@ const USO_DE_PEDIDOS = [
   },
 ] as const;
 
+/** Por qué no salió el correo, en el detalle del pedido: el dueño pidió avisarlo; las palabras las aceptó el orquestador por delegación. */
+const DEL_MOTIVO = { decision: "DEC-COM-237" } as const;
+
 export const TEXTOS_DE_RESPUESTAS_DE_PEDIDOS = {
   "compras.pedidos_de_pago.respuestas_titulo": {
     porDefecto: "Respuestas a los pedidos de pago",
@@ -35,6 +38,36 @@ export const TEXTOS_DE_RESPUESTAS_DE_PEDIDOS = {
     porDefecto: "No se pudo enviar",
     usos: USO_DE_PEDIDOS,
     fuente: DE_LA_PANTALLA_DE_PEDIDOS,
+  },
+  "compras.pedidos_de_pago.causa_pedido_anulado": {
+    porDefecto: "El pedido se anuló antes de enviarlo",
+    usos: USO_DE_PEDIDOS,
+    fuente: DEL_MOTIVO,
+  },
+  "compras.pedidos_de_pago.causa_proveedor_de_correo": {
+    porDefecto: "El servicio de correo no lo pudo enviar",
+    usos: USO_DE_PEDIDOS,
+    fuente: DEL_MOTIVO,
+  },
+  "compras.pedidos_de_pago.causa_se_reintenta": {
+    porDefecto: "Falló el envío; se vuelve a intentar",
+    usos: USO_DE_PEDIDOS,
+    fuente: DEL_MOTIVO,
+  },
+  "compras.pedidos_de_pago.causa_archivos": {
+    porDefecto: "No se pudieron leer los archivos adjuntos",
+    usos: USO_DE_PEDIDOS,
+    fuente: DEL_MOTIVO,
+  },
+  "compras.pedidos_de_pago.causa_factura_anulada": {
+    porDefecto: "Se anuló una factura del pedido",
+    usos: USO_DE_PEDIDOS,
+    fuente: DEL_MOTIVO,
+  },
+  "compras.pedidos_de_pago.causa_deuda_cambiada": {
+    porDefecto: "Hubo un pago o cambió la deuda de una factura",
+    usos: USO_DE_PEDIDOS,
+    fuente: DEL_MOTIVO,
   },
   "compras.pedidos_de_pago.cerrar": {
     porDefecto: "Cerrar pedido",
