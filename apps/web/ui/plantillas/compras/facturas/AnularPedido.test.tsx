@@ -85,4 +85,31 @@ describe("«Anular» un pedido de pago que no salió", () => {
       .toBeVisible();
     expect(page.getByRole("button", { name: "Anular", exact: true }).query()).toBeNull();
   });
+
+  it("al anular la factura se avisa qué productos conservan su costo; sin ninguno, la hoja no avisa nada", async () => {
+    const textos = textosDeFacturas();
+    const hoja = (productos: readonly string[]) => (
+      <HojaDeAnularFactura
+        accion={() => Promise.resolve({ estado: "INICIAL" })}
+        textos={{ ...TEXTOS, titulo: textos.tituloDeAnularFactura }}
+        aviso={textos.avisoDeCostoAlAnular(productos)}
+      />
+    );
+    const abrir = page.getByRole("button", { name: textos.tituloDeAnularFactura, exact: true });
+    const vista = await render(hoja(["Harina 000", "Azúcar"]));
+    tocar(abrir);
+    await expect
+      .element(
+        page.getByText(
+          "El costo del stock no cambia. Tomaron el costo de esta factura: Harina 000, Azúcar",
+        ),
+      )
+      .toBeVisible();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    await vista.unmount();
+    await render(hoja([]));
+    tocar(abrir);
+    await expect.element(page.getByRole("dialog")).toBeVisible();
+    expect(page.getByText("El costo del stock no cambia", { exact: false }).query()).toBeNull();
+  });
 });
