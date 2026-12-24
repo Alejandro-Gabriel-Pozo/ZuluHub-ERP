@@ -3,6 +3,7 @@ import "server-only";
  * Parte dedicada de `modulos.ts` (archivo central, ver su encabezado): La base común de las ofertas de botones: lee los permisos de la persona una vez por pedido (la única llamada a permisosDelActor de servidor/) y decide si una acción se ofrece y con qué motivo.
  */
 import { cache } from "react";
+import type { ErrorPublico } from "../../../src/capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { claveDelNombreDeLaAccion } from "../../../src/capacidades/vocabulario/nombre-de-la-accion";
 import { texto } from "../../../src/capacidades/vocabulario/vocabulario";
@@ -113,5 +114,26 @@ export async function ofertaConNombreDelPermiso(
       // El tipo lo fija la prueba de roles: toda acción del catálogo tiene su nombre.
       permiso: texto({}, claveDelNombreDeLaAccion(accion) as ClaveDeTexto),
     }),
+  };
+}
+
+/**
+ * El rechazo por permiso con su salida (DEC-PAN-138): nombra el primer permiso de `acciones` que a la persona le falta. Si el error es otro, no se pudieron leer sus permisos o no le falta
+ * ninguno, sale como llegó.
+ */
+export async function errorConElPermisoQueFalta(
+  contexto: ContextoOperativo,
+  error: ErrorPublico,
+  acciones: readonly ClaveAccion[],
+): Promise<ErrorPublico> {
+  if (error.codigo !== "SIN_PERMISO") return error;
+  const permisos = await permisosDeLaPersona(contexto);
+  const falta =
+    permisos === null ? undefined : acciones.find((a) => !permisos.acciones.includes(a));
+  if (falta === undefined) return error;
+  return {
+    ...error,
+    clave: "error.sin_permiso_con_nombre",
+    parametros: { permiso: texto({}, claveDelNombreDeLaAccion(falta) as ClaveDeTexto) },
   };
 }
