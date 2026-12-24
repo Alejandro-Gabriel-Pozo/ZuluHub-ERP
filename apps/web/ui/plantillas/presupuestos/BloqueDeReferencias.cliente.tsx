@@ -61,7 +61,7 @@ function Envio({
   const formulario = (
     <form action={enviar} onReset={sinReiniciar}>
       <ProveedorDeEnvioDeFormulario value={enviando}>
-        <Pila separacion={2}>
+        <Pila separacion={pregunta === null ? 2 : 3}>
           {resultado.estado === "ERROR" ? <ErrorDeRespuesta error={resultado.error} /> : null}
           {conArchivo ? (
             <CampoDeArchivo
@@ -77,6 +77,11 @@ function Envio({
               }
             />
           ) : null}
+          {pregunta === null ? null : (
+            <Boton variante="secundaria" deshabilitado={enviando} alTocar={() => setAbierta(false)}>
+              {t("catalogo.accion.cancelar")}
+            </Boton>
+          )}
           <Boton
             tipo="submit"
             variante={pregunta === null ? "secundaria" : "peligro"}
@@ -85,11 +90,6 @@ function Envio({
           >
             {rotulo}
           </Boton>
-          {pregunta === null ? null : (
-            <Boton variante="secundaria" deshabilitado={enviando} alTocar={() => setAbierta(false)}>
-              {t("catalogo.accion.cancelar")}
-            </Boton>
-          )}
         </Pila>
       </ProveedorDeEnvioDeFormulario>
     </form>
