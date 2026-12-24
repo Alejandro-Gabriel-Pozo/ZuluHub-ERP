@@ -1,6 +1,8 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
+import type { ClaveAccion } from "../../../src/capacidades/modulos/catalogo";
+import { DECLARACIONES_DE_PRESUPUESTOS } from "../../../src/modulos/presupuestos/publico";
 import {
   anularUnPresupuesto,
   crearUnPresupuesto,
@@ -22,6 +24,7 @@ import {
 } from "../ui/plantillas/presupuestos/rutas-de-presupuestos";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalDelPedido } from "./sucursal-elegida";
 
@@ -57,10 +60,32 @@ export async function clientesParaElegir(contexto: ContextoOperativo) {
 
 type Guardado = Respuesta<Readonly<{ presupuestoId: string }>>;
 
+/** Las acciones que exige un caso de uso, de su declaración (un solo lugar). */
+const accionesDe = (caso: keyof typeof DECLARACIONES_DE_PRESUPUESTOS): readonly ClaveAccion[] => {
+  const d = DECLARACIONES_DE_PRESUPUESTOS[caso];
+  return "tambien" in d ? [d.accion, ...d.tambien] : [d.accion];
+};
+
+/** Como `conLaEmpresa`, y si el rechazo es por permiso dice cuál falta. */
+const conLaEmpresaDiciendoElPermiso = <D>(
+  caso: keyof typeof DECLARACIONES_DE_PRESUPUESTOS,
+  hacer: (contexto: ContextoOperativo) => Promise<Respuesta<D>>,
+): Promise<Respuesta<D>> =>
+  conLaEmpresa(async (contexto) => {
+    const respuesta = await hacer(contexto);
+    return respuesta.ok
+      ? respuesta
+      : {
+          ok: false,
+          error: await errorConElPermisoQueFalta(contexto, respuesta.error, accionesDe(caso)),
+        };
+  });
+
 const alGuardar = async (
+  caso: keyof typeof DECLARACIONES_DE_PRESUPUESTOS,
   hacer: (contexto: ContextoOperativo) => Promise<Guardado>,
 ): Promise<Guardado> => {
-  const respuesta = await conLaEmpresa(hacer);
+  const respuesta = await conLaEmpresaDiciendoElPermiso(caso, hacer);
   if (respuesta.ok) {
     revalidatePath(RUTA_DE_PRESUPUESTOS);
     revalidatePath(rutaDelPresupuesto(respuesta.dato.presupuestoId));
@@ -69,17 +94,19 @@ const alGuardar = async (
 };
 
 export const guardarUnPresupuestoNuevo = (pedido: unknown) =>
-  alGuardar(async (contexto) => {
+  alGuardar("crearPresupuesto", async (contexto) => {
     const sucursal = await sucursalDelPedido(contexto);
     if (!sucursal.ok) return sucursal;
     return crearUnPresupuesto(dependencias, contexto, sucursal.dato.efectiva, pedido);
   });
 
 export const guardarLaEdicion = (pedido: unknown) =>
-  alGuardar((contexto) => editarUnPresupuesto(dependencias, contexto, pedido));
+  alGuardar("editarPresupuesto", (contexto) => editarUnPresupuesto(dependencias, contexto, pedido));
 
 export const guardarElReemplazo = (pedido: unknown) =>
-  alGuardar((contexto) => reemplazarUnPresupuesto(dependencias, contexto, pedido));
+  alGuardar("reemplazarPresupuesto", (contexto) =>
+    reemplazarUnPresupuesto(dependencias, contexto, pedido),
+  );
 
 async function comoHoja(
   presupuestoId: string,
@@ -98,7 +125,7 @@ export const anularDesdeLaHoja = (
 ) =>
   comoHoja(
     presupuestoId,
-    alGuardar((contexto) =>
+    alGuardar("anularPresupuesto", (contexto) =>
       anularUnPresupuesto(dependencias, contexto, {
         presupuestoId,
         versionEsperada,
@@ -116,7 +143,7 @@ export const responderDesdeLaHoja = (
 ) =>
   comoHoja(
     presupuestoId,
-    alGuardar((contexto) =>
+    alGuardar("registrarRespuesta", (contexto) =>
       responderUnPresupuesto(dependencias, contexto, {
         presupuestoId,
         versionEsperada,
@@ -130,7 +157,7 @@ export const responderDesdeLaHoja = (
 export const firmarDesdeElDetalle = (presupuestoId: string, versionEsperada: number) =>
   comoHoja(
     presupuestoId,
-    alGuardar((contexto) =>
+    alGuardar("firmarPresupuesto", (contexto) =>
       firmarUnPresupuesto(dependencias, contexto, {
         presupuestoId,
         versionEsperada,
@@ -160,8 +187,9 @@ export async function registrarReferenciaDesdeElDetalle(
     fijado.situacion === "ARCHIVO" && archivo instanceof File
       ? new Uint8Array(await archivo.arrayBuffer())
       : undefined;
-  const respuesta = await conLaEmpresa((contexto) =>
-    registrarUnaReferencia(dependencias, contexto, { ...fijado, bytes }),
+  const respuesta = await conLaEmpresaDiciendoElPermiso(
+    "registrarReferenciaDePresupuesto",
+    (contexto) => registrarUnaReferencia(dependencias, contexto, { ...fijado, bytes }),
   );
   if (!respuesta.ok) return { estado: "ERROR", error: respuesta.error };
   const ruta = rutaDelPresupuesto(fijado.presupuestoId);

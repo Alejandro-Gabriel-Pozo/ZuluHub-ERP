@@ -204,6 +204,15 @@ export const FICHA_DE_PRESUPUESTO = {
       fuente: DE_LAS_REFERENCIAS,
     },
     "presupuestos.referencia.descargar": { usos: [DEL_PRESUPUESTO], fuente: DE_LAS_REFERENCIAS },
+    "presupuestos.error.adjuntos_no_disponibles": {
+      usos: [DEL_PRESUPUESTO],
+      fuente: {
+        decidio:
+          "Padre, 24/12/2026, por delegación del dueño: «Los adjuntos no están disponibles. Avisá al administrador.» (DEC-PAN-145)",
+        donde:
+          "arquitectura/decisiones/registro/DEC-PAN-145.json del repositorio de código; falta asentarlo en Pedernal-docs",
+      },
+    },
     "presupuestos.referencia.pregunta_quitar": {
       usos: [DEL_PRESUPUESTO],
       fuente: {

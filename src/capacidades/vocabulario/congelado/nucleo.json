@@ -40,6 +40,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/servidor/permisos-de-la-persona.ts",
         "nombre": "ofertaConNombreDelPermiso"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/servidor/permisos-de-la-persona.ts",
+        "nombre": "errorConElPermisoQueFalta"
       }
     ],
     "fuente": {

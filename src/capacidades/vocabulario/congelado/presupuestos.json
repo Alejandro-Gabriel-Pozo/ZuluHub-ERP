@@ -476,6 +476,13 @@
       "decision": "DEC-VEN-138"
     }
   },
+  "presupuestos.error.adjuntos_no_disponibles": {
+    "porDefecto": "Los adjuntos no están disponibles. Avisá al administrador.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-PAN-145"
+    }
+  },
   "presupuestos.referencia.archivo_grande": {
     "porDefecto": "El archivo supera el límite de 3,5 MB.",
     "usos": ["DE_FICHA"],

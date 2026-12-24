@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respuesta";
 import type { AccionConMotivo } from "./AccionesDelPresupuesto.cliente";
 import { BloqueDeReferencia, type ReferenciaEnPantalla } from "./BloqueDeReferencias.cliente";
 
@@ -93,6 +94,26 @@ describe("la orden de compra en el detalle", () => {
     tocar(boton("Quitar"));
     await expect.poll(() => quitar.mock.calls.length).toBe(1);
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      errorDeCodigo("PRESUPUESTOS_ADJUNTOS_NO_DISPONIBLES"),
+      "Los adjuntos no están disponibles. Avisá al administrador.",
+    ],
+    [
+      {
+        ...errorDeCodigo("SIN_PERMISO"),
+        clave: "error.sin_permiso_con_nombre" as const,
+        parametros: { permiso: "Registrar la respuesta" },
+      },
+      "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Registrar la respuesta».",
+    ],
+  ])("el rechazo del servidor se lee con su salida (%#)", async (error, mensaje) => {
+    const confirmar: AccionConMotivo = () => Promise.resolve({ estado: "ERROR", error });
+    await render(bloque("SIN_CARGAR", confirmar));
+    tocar(boton("Confirmar sin archivo"));
+    await expect.element(page.getByText(mensaje)).toBeVisible();
   });
 
   it("sin acciones (rechazado o anulado) no hay botones", async () => {

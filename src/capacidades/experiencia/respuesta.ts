@@ -26,6 +26,10 @@ import {
   PARAMETROS_DE_COMPRAS,
   type CodigoDeCompras,
 } from "./respuesta-de-compras";
+import {
+  CLAVES_DE_ERRORES_DE_PRESUPUESTOS,
+  type CodigoDePresupuestos,
+} from "./respuesta-de-presupuestos";
 import { CLAVES_DE_ERRORES_DE_RESERVAS, type CodigoDeReservas } from "./respuesta-de-reservas";
 import {
   CLAVES_DE_ERRORES_DE_SALON,
@@ -80,6 +84,7 @@ export type CodigoDeNegocio =
   | CodigoDeUsuarios
   | CodigoDeSalon
   | CodigoDeReservas
+  | CodigoDePresupuestos
   | CodigoDeVentas
   | CodigoDeStock
   | CodigoDeReceta
@@ -193,6 +198,7 @@ export const CODIGOS_PUBLICOS: Readonly<Record<CodigoPublico, DefinicionDeCodigo
   ...AVISOS_DE_USUARIOS,
   ...avisosDe(CLAVES_DE_ERRORES_DE_SALON), // la pantalla «Mesas» (`respuesta-de-salon.ts`)
   ...avisosDe(CLAVES_DE_ERRORES_DE_RESERVAS), // las pantallas de Reservas (`respuesta-de-reservas.ts`)
+  ...avisosDe(CLAVES_DE_ERRORES_DE_PRESUPUESTOS), // `respuesta-de-presupuestos.ts`
   ...avisosDe(CLAVES_DE_ERRORES_DE_VENTAS), // ventas (`respuesta-de-ventas.ts`)
   ...AVISOS_DE_STOCK,
   ...AVISOS_DE_RECETAS,

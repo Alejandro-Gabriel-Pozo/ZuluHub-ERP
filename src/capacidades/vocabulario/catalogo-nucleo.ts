@@ -41,6 +41,11 @@ export const TEXTOS_DEL_NUCLEO = {
         archivo: "apps/web/servidor/permisos-de-la-persona.ts",
         nombre: "ofertaConNombreDelPermiso",
       },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/servidor/permisos-de-la-persona.ts",
+        nombre: "errorConElPermisoQueFalta",
+      },
     ],
     fuente: { decision: "DEC-PAN-138" },
   },
