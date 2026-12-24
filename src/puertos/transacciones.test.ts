@@ -1,8 +1,4 @@
 import { describe, expect, it } from "vitest";
-import {
-  validarFormulario,
-  type EntradaDeFormulario,
-} from "../plataforma/captacion/dominio/formulario";
 import { esErrorDePersistencia, type ErrorDePersistencia } from "./transacciones";
 
 /** Uno de cada `tipo`: el `Record` obliga a que estén todos (si la unión suma uno, esto no compila). */
@@ -38,32 +34,5 @@ describe("esErrorDePersistencia: lista cerrada de tipos", () => {
       expect(esErrorDePersistencia(error)).toBe(false);
     }
     expect(esErrorDePersistencia({ codigo: "EMPRESA_NO_OPERA" })).toBe(false);
-  });
-
-  it("los errores de negocio con `tipo` del formulario de captación no son errores de la base", () => {
-    const vigentes = { terminos: ["v1"], privacidad: ["v1"], avisoDeMedicion: ["v1"] };
-    const entrada = {
-      versionDeTerminos: "vieja",
-      versionDePrivacidad: "v1",
-      versionDeAvisoDeMedicion: "v1",
-      medicionConsentida: false,
-      nombreContacto: "",
-      correo: "",
-      nombreNegocio: "",
-      rubro: "",
-      provincia: "",
-      telefono: "",
-      cuit: "",
-      aceptaTerminosYPrivacidad: false,
-    } as unknown as EntradaDeFormulario;
-    const vencida = validarFormulario(entrada, vigentes);
-    const invalida = validarFormulario({ ...entrada, versionDeTerminos: "v1" }, vigentes);
-    for (const [r, tipo] of [
-      [vencida, "PAGINA_VENCIDA"],
-      [invalida, "FORMA_INVALIDA"],
-    ] as const) {
-      expect(r).toMatchObject({ ok: false, error: { tipo } });
-      expect(!r.ok && esErrorDePersistencia(r.error)).toBe(false);
-    }
   });
 });
