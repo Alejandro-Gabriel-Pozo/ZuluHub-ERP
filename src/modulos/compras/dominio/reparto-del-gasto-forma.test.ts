@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { importeDesdeTexto } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
+import type * as Prorrateo from "../../../primitivas/dinero/prorrateo";
 import { REGLA_ANTERIOR, REGLA_VIGENTE, repartoDelGasto } from "./reparto-del-gasto";
 
 /**
@@ -8,7 +9,7 @@ import { REGLA_ANTERIOR, REGLA_VIGENTE, repartoDelGasto } from "./reparto-del-ga
  * Previene: que un reparto con partes sin sucursal a la que asignarlas siga de largo sin avisar.
  */
 vi.mock("../../../primitivas/dinero/prorrateo", async (original) => {
-  const real = await original<typeof import("../../../primitivas/dinero/prorrateo")>();
+  const real = await original<typeof Prorrateo>();
   const conUnaDeMas = <T>(partes: T[]): T[] => [...partes, ...partes.slice(0, 1)];
   return {
     ...real,
