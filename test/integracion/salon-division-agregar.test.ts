@@ -122,18 +122,21 @@ describe.skipIf(base === null)("salón: agregar a una cuenta de una mesa dividid
       },
     });
   const vigentes = (cuenta: string) =>
-    m.contar(
-      "select count(*) as n from linea_cuenta where estado = 'VIGENTE' and cuenta_id = $1",
-      [cuenta],
-    );
+    m.contar("select count(*) as n from linea_cuenta where estado = 'VIGENTE' and cuenta_id = $1", [
+      cuenta,
+    ]);
   const cuentaEnBase = async (cuenta: string) =>
-    (await m.filas<{ estado: string }>("select estado from cuenta_consumo where id = $1", [cuenta]))[0]
-      ?.estado;
+    (
+      await m.filas<{ estado: string }>("select estado from cuenta_consumo where id = $1", [cuenta])
+    )[0]?.estado;
 
   it("se agrega a una cuenta y solo a esa; repetir el mismo pedido no duplica; hay que enviarlo antes de cobrar", async () => {
     const d = await mesaDividida();
     const lineaId = nuevoId();
-    const [primera, segunda] = await Promise.all([agregar(d.uno, lineaId), agregar(d.uno, lineaId)]);
+    const [primera, segunda] = await Promise.all([
+      agregar(d.uno, lineaId),
+      agregar(d.uno, lineaId),
+    ]);
     expect([primera.ok, segunda.ok]).toContain(true);
     valorDe(await agregar(d.uno, lineaId));
     expect(await vigentes(d.uno)).toBe(2);
