@@ -77,9 +77,19 @@ describe("Cerrar cuenta sin consumo", () => {
     expect(page.getByRole("button").elements()).toHaveLength(0);
   });
 
-  it("con la parte de un plato compartido no hay botón", async () => {
+  it("con la parte de un plato compartido se ofrece y avisa que esa parte no la paga nadie (DEC-SAL-022)", async () => {
     await render(<Banco accion={cierre({ avisos: [], yaExistia: false })} compartido />);
-    expect(page.getByRole("button").elements()).toHaveLength(0);
+    await abrir();
+    await expect
+      .element(page.getByText("Esta parte queda sin cobrar: no la paga ninguna cuenta."))
+      .toBeInTheDocument();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("sin platos compartidos no muestra ese aviso", async () => {
+    await render(<Banco accion={cierre({ avisos: [], yaExistia: false })} />);
+    await abrir();
+    expect(page.getByText(/Esta parte queda sin cobrar/).elements()).toHaveLength(0);
   });
 
   it("avisa lo que pasa, exige el motivo y manda la cuenta con los platos que se vieron; axe", async () => {

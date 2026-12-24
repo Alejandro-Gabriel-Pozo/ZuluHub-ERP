@@ -199,6 +199,12 @@ export const TEXTOS_DE_SALON = {
     largoMaximo: 180,
   },
 
+  // Dueño, 24/12/2026, hoja 8 (DEC-SAL-022): antes de anular (o de cerrar sin consumo) la parte de un plato compartido.
+  "salon.texto.mesa_parte_queda_sin_cobrar": {
+    porDefecto: "Esta parte queda sin cobrar: no la paga ninguna cuenta.",
+    largoMaximo: 70,
+  },
+
   // SUPUESTO (DEC-SAL-026) del orquestador (24/12/2026), por la delegación de textos: la cuenta cambió entre que se miró y se confirmó el cierre sin consumo.
   "salon.error.cuenta_cambio": {
     porDefecto: "La cuenta cambió mientras la mirabas. Revisala y volvé a intentar.",

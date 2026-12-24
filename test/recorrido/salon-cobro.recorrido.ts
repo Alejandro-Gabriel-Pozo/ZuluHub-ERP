@@ -481,6 +481,60 @@ describe.skipIf(base === null)(
       expect(vigilante.tomar()).toEqual([]);
     });
 
+    it("COMPARTIDO (DEC-SAL-027): la parte de un plato compartido se anula desde una cuenta, avisando que queda sin cobrar; no sale papel a cocina y la otra parte sigue", async () => {
+      await mesaConPedido(16, 7, 6);
+      await pagina.waitForLoadState("networkidle");
+      await agregarOtroProducto(/^Café/);
+      await pagina.getByText("1 × Café").waitFor();
+      await agregarOtroProducto(/^Medialuna/);
+      await enviarYRecargar();
+      await pagina.getByRole("button", { name: "Dividir la cuenta" }).click();
+      const hoja = pagina.getByRole("dialog");
+      const linea = (nombre: string) => hoja.getByRole("listitem").filter({ hasText: nombre });
+      await linea("Medialuna").first().getByRole("button", { name: "Compartido" }).click();
+      await linea("Medialuna").first().getByRole("button", { name: "Cuenta 1" }).click();
+      await linea("Medialuna").first().getByRole("button", { name: "Cuenta 2" }).click();
+      await linea("Café").getByRole("button", { name: "Entero" }).click();
+      await linea("Café").getByRole("button", { name: "Cuenta 1" }).click();
+      await linea("Medialuna").nth(1).getByRole("button", { name: "Entero" }).click();
+      await linea("Medialuna").nth(1).getByRole("button", { name: "Cuenta 2" }).click();
+      await hoja.getByRole("button", { name: "Confirmar división" }).click();
+      await pagina.getByText("Cuenta 1 · $ 900,00 · Pendiente").waitFor();
+      const avisosAntes = await contar("aviso_de_anulacion");
+      await pagina.getByRole("button", { name: "Cuenta 1", exact: true }).click();
+      // El orden de la cuenta es el de la división: la parte compartida primero.
+      await pagina.getByRole("button", { name: "Anular" }).first().click();
+      const anular = pagina.getByRole("dialog");
+      await anular.getByText("Esta parte queda sin cobrar: no la paga ninguna cuenta.").waitFor();
+      await anular.getByLabel("Motivo", { exact: true }).fill("Se arrepintió");
+      for (const tamano of [CELULAR, { width: 1280, height: 900 }]) {
+        await pagina.setViewportSize(tamano);
+        expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+        await pagina.screenshot({
+          path: `${process.env["CAPTURAS"] ?? "/tmp"}/anular-compartido-${String(tamano.width)}.png`,
+        });
+      }
+      await pagina.setViewportSize(CELULAR);
+      await anular.getByRole("button", { name: "Anular" }).dblclick();
+      await pagina.getByText("Cuenta 1 · $ 500,00 · Pendiente").waitFor();
+      await pagina.getByText("Cuenta 2 · $ 1.200,00 · Pendiente").waitFor();
+      expect(await contar("aviso_de_anulacion")).toBe(avisosAntes);
+      await pagina.getByRole("button", { name: "Cuenta 2", exact: true }).click();
+      await pagina.getByRole("button", { name: "Cerrar cuenta sin consumo" }).click();
+      const cierre = pagina.getByRole("dialog");
+      await cierre.getByText("Esta parte queda sin cobrar: no la paga ninguna cuenta.").waitFor();
+      for (const tamano of [CELULAR, { width: 1280, height: 900 }]) {
+        await pagina.setViewportSize(tamano);
+        expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+        await pagina.screenshot({
+          path: `${process.env["CAPTURAS"] ?? "/tmp"}/cerrar-compartido-${String(tamano.width)}.png`,
+        });
+      }
+      await cierre.getByRole("button", { name: "Cancelar" }).click();
+      await pagina.setViewportSize(CELULAR);
+      vigilante.tomar();
+    });
+
     it("SIN CAJA ABIERTA: al cobrar la mesa dice «Abrí la caja para cobrar» con el enlace a Caja, y «Cobrar» queda apagado", async () => {
       await mesaConPedido(14, 3, 6);
       await enviarYRecargar();

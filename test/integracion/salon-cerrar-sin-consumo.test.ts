@@ -239,28 +239,6 @@ describe.skipIf(base === null)("salón: cerrar una cuenta sin consumo", () => {
     expect((await cerrar(w, a.cuenta, [])).ok).toBe(false);
   });
 
-  it("una cuenta con la parte de un plato compartido no se cierra sin consumo y no escribe nada", async () => {
-    const w = await mundo();
-    const a = await mesa(w, 2);
-    const cuentas = valorDe(
-      await m.salon.dividirCuenta(w.e.gerente, {
-        divisionId: nuevoId(),
-        cuentaId: a.cuenta,
-        partes: 2,
-        asignaciones: [
-          { lineaId: a.lineas[0] as string, forma: "COMPARTIDO", partes: [1, 2] },
-          { lineaId: a.lineas[1] as string, forma: "ENTERO", parte: 2 },
-        ],
-        sucursalDeTrabajo: w.e.sucursal,
-      }),
-    ).cuentas;
-    for (const c of cuentas) {
-      expect(await cerrar(w, c.cuentaId)).toEqual({ ok: false, error: "PLATO_COMPARTIDO" });
-      expect(await estado(c.cuentaId)).toBe("ABIERTA");
-      expect(await registros(c.cuentaId)).toEqual([]);
-    }
-  });
-
   it("sin el permiso, desde otra sucursal o desde otra empresa no se cierra nada", async () => {
     const w = await mundo();
     const otraEmpresa = await mundo();

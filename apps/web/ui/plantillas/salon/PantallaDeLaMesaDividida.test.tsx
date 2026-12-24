@@ -170,7 +170,7 @@ describe.each([390, 1280])("mesa dividida (%i px)", (ancho) => {
 });
 
 describe("mesa dividida: a qué cuenta se escribe", () => {
-  it("«Anular» un plato enviado va a la cuenta elegida; la parte de un plato compartido no lo ofrece (DEC-SAL-023)", async () => {
+  it("«Anular» un plato enviado va a la cuenta elegida; la parte de un plato compartido avisa que queda sin cobrar y se anula entera (DEC-SAL-027)", async () => {
     const a = acciones();
     await render(
       pantalla(
@@ -189,13 +189,17 @@ describe("mesa dividida: a qué cuenta se escribe", () => {
       ),
     );
     await userEvent.click(cuentaN(1));
-    expect(page.getByRole("button", { name: "Anular" }).elements()).toHaveLength(1);
-    await userEvent.click(page.getByRole("button", { name: "Anular" }));
+    expect(page.getByRole("button", { name: "Anular" }).elements()).toHaveLength(2);
+    await userEvent.click(page.getByRole("button", { name: "Anular" }).nth(1));
     const hoja = page.getByRole("dialog");
+    await expect
+      .element(hoja.getByText("Esta parte queda sin cobrar: no la paga ninguna cuenta."))
+      .toBeInTheDocument();
+    await expect.element(hoja.getByLabelText("Cantidad")).toBeDisabled();
     await userEvent.fill(hoja.getByLabelText("Motivo"), "se arrepintió");
     await userEvent.click(hoja.getByRole("button", { name: "Anular" }));
     expect(a.anular).toHaveBeenCalledWith(
-      expect.objectContaining({ cuentaId: "c1", lineaId: "a", motivo: "se arrepintió" }),
+      expect.objectContaining({ cuentaId: "c1", lineaId: "s", motivo: "se arrepintió" }),
     );
   });
 

@@ -1,0 +1,299 @@
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import {
+  crearCasosDeUsoDeStock,
+  type CasosDeUsoDeStock,
+  type TxDeStock,
+} from "../../src/modulos/stock/publico";
+import type { Transacciones } from "../../src/puertos/transacciones";
+import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
+import { articuloDeBase, depositoDeBase, existenciaDe } from "./stock-apoyo";
+import {
+  REGLAS_DE_PRUEBA_CON_STOCK,
+  nuevaClave,
+  nuevoId,
+  valorDe,
+  type EscenarioDeVentas,
+} from "./ventas-apoyo";
+
+/**
+ * DEC-SAL-027: el plato compartido. Anular la parte de una cuenta no avisa a cocina ni toca el stock mientras quede otra parte; la cocina se entera al anular la última. El stock del plato lo descuenta UNA vez la
+ * primera cuenta que lo cobra, sea cual sea la parte y el orden. Contra la base real, con repeticiones y con dos personas a la vez.
+ */
+const base = inject("baseDePruebas");
+vi.setConfig({ testTimeout: 300_000 });
+const monto = (m: string) => ({ moneda: "ARS", monto: m });
+
+describe.skipIf(base === null)("salón: plato compartido", () => {
+  let m: MundoDeSalon;
+  let stock: CasosDeUsoDeStock;
+  let proxima = 0;
+  beforeAll(async () => {
+    if (base === null) return;
+    m = await montarSalon(base, { stock: true });
+    stock = crearCasosDeUsoDeStock({
+      transacciones: m.entorno as unknown as Transacciones<TxDeStock>,
+      reglas: REGLAS_DE_PRUEBA_CON_STOCK,
+    });
+  });
+  afterAll(async () => {
+    await m.cerrar();
+  });
+
+  /** Una mesa dividida en dos: una gaseosa compartida y una entera para cada cuenta (100 cada una: cada cuenta suma 150). Hay 10 en existencia. */
+  const dividida = async () => {
+    const e: EscenarioDeVentas = await m.escenario();
+    const caja = await m.cajaAbierta(e);
+    const deposito = await depositoDeBase(m.dueno, e, { deVenta: true });
+    const gaseosa = await articuloDeBase(m.dueno, e, { clase: "REVENTA" });
+    await m.precio({
+      empresa: e.empresa,
+      producto: gaseosa.producto,
+      precio: "100",
+      desde: "2026-01-01T00:00:00Z",
+    });
+    valorDe(
+      await stock.registrarEntrada(e.gerente, {
+        clave: nuevoId(),
+        depositoId: deposito,
+        motivo: "COMPRA",
+        renglones: [{ productoId: gaseosa.producto, cantidad: "10", unidadId: "UNIDAD" }],
+      }),
+    );
+    const numero = ++proxima;
+    const mesaId = nuevoId();
+    valorDe(
+      await m.salon.crearMesa(e.gerente, {
+        mesaId,
+        sucursalId: e.sucursal,
+        numero,
+        forma: "CUADRADA",
+        tamano: "CHICA",
+        sillas: 4,
+        columna: 1 + ((numero - 1) % 7) * 2,
+        fila: 1,
+      }),
+    );
+    const cuenta = valorDe(
+      await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
+    ).cuentaId;
+    const lineas = [nuevoId(), nuevoId(), nuevoId()] as const;
+    for (const lineaId of lineas) {
+      valorDe(
+        await m.salon.agregarAlPedido(e.gerente, {
+          cuentaId: cuenta,
+          lineaId,
+          productoId: gaseosa.producto,
+          opcionIds: [],
+          cantidad: "1",
+        }),
+      );
+    }
+    valorDe(
+      await m.salon.enviarACocina(e.gerente, {
+        envioId: nuevoId(),
+        cuentaId: cuenta,
+        claveIdempotencia: nuevaClave(),
+      }),
+    );
+    const cuentas = valorDe(
+      await m.salon.dividirCuenta(e.gerente, {
+        divisionId: nuevoId(),
+        cuentaId: cuenta,
+        partes: 2,
+        asignaciones: [
+          { lineaId: lineas[0], forma: "COMPARTIDO", partes: [1, 2] },
+          { lineaId: lineas[1], forma: "ENTERO", parte: 1 },
+          { lineaId: lineas[2], forma: "ENTERO", parte: 2 },
+        ],
+        sucursalDeTrabajo: e.sucursal,
+      }),
+    ).cuentas.map((c) => c.cuentaId) as [string, string];
+    const [uno, dos] = cuentas;
+    const parte = async (cuentaId: string, compartida: boolean) =>
+      (
+        await m.filas<{ id: string }>(
+          `select id from linea_cuenta where cuenta_id = $1 and estado = 'VIGENTE' and importe_fijo is ${compartida ? "not " : ""}null`,
+          [cuentaId],
+        )
+      )[0]?.id as string;
+    return {
+      e,
+      caja,
+      deposito,
+      gaseosa,
+      mesaId,
+      uno,
+      dos,
+      parteUno: await parte(uno, true),
+      parteDos: await parte(dos, true),
+      propiaUno: await parte(uno, false),
+    };
+  };
+  type Mundo = Awaited<ReturnType<typeof dividida>>;
+
+  const anular = ({ e }: Mundo, cuentaId: string, lineaId: string, avisoId = nuevoId()) =>
+    m.salon.anularItemEnviado(e.gerente, {
+      cuentaId,
+      lineaId,
+      cantidad: "1",
+      motivo: "se arrepintió",
+      avisoId,
+    });
+  const cobrar = ({ e, caja }: Mundo, cuentaId: string, total: string) =>
+    m.salon.cobrarMesa(e.gerente, {
+      sucursalDeTrabajo: e.sucursal,
+      claveIdempotencia: nuevaClave(),
+      cuentaId,
+      ejemplarId: nuevoId(),
+      totalEsperado: monto(total),
+      cobro: {
+        cajaId: caja.cajaId,
+        cobros: [
+          {
+            medioDePagoId: caja.medios["EFECTIVO"] as string,
+            cuentaDeCobroId: null,
+            importe: monto(total),
+          },
+        ],
+      },
+    });
+  const avisos = (w: Mundo) =>
+    m.contar("select count(*) as n from aviso_de_anulacion where cuenta_id = any($1::uuid[])", [
+      [w.uno, w.dos],
+    ]);
+  const existencia = (w: Mundo) => existenciaDe(m.dueno, w.deposito, w.gaseosa.articulo);
+
+  it("anular la parte que era la «del stock» no avisa a cocina ni imprime, y la otra cuenta descuenta el plato una vez", async () => {
+    const w = await dividida();
+    const avisoId = nuevoId();
+    const hecho = valorDe(await anular(w, w.uno, w.parteUno, avisoId));
+    expect(hecho).toMatchObject({ trabajoId: "", yaExistia: false, quedan: "0.0000" });
+    // Repetir (doble clic o reintento) devuelve lo hecho sin escribir.
+    expect(valorDe(await anular(w, w.uno, w.parteUno, avisoId))).toMatchObject({
+      yaExistia: true,
+      trabajoId: "",
+    });
+    expect(await avisos(w)).toBe(0);
+    valorDe(await cobrar(w, w.uno, "100.00"));
+    expect(await existencia(w)).toBe("9.0000");
+    valorDe(await cobrar(w, w.dos, "150.00"));
+    // La entera de cada cuenta y el compartido una sola vez: 3 gaseosas.
+    expect(await existencia(w)).toBe("7.0000");
+  });
+
+  it.each([
+    ["primero la cuenta 1", 0],
+    ["primero la cuenta 2", 1],
+  ])("sin anular nada, %s: el compartido sale una sola vez", async (_, primera) => {
+    const w = await dividida();
+    const orden = primera === 0 ? [w.uno, w.dos] : [w.dos, w.uno];
+    valorDe(await cobrar(w, orden[0] as string, "150.00"));
+    expect(await existencia(w)).toBe("8.0000");
+    valorDe(await cobrar(w, orden[1] as string, "150.00"));
+    expect(await existencia(w)).toBe("7.0000");
+  });
+
+  it("anular todas las partes: la cocina se entera recién con la última, una sola vez, y el plato no se descuenta", async () => {
+    const w = await dividida();
+    valorDe(await anular(w, w.uno, w.parteUno));
+    expect(await avisos(w)).toBe(0);
+    const avisoId = nuevoId();
+    const ultima = valorDe(await anular(w, w.dos, w.parteDos, avisoId));
+    expect(ultima.trabajoId).not.toBe("");
+    expect(valorDe(await anular(w, w.dos, w.parteDos, avisoId))).toMatchObject({
+      yaExistia: true,
+    });
+    expect(await avisos(w)).toBe(1);
+    valorDe(await cobrar(w, w.uno, "100.00"));
+    valorDe(await cobrar(w, w.dos, "100.00"));
+    expect(await existencia(w)).toBe("8.0000");
+  });
+
+  it("dos personas anulan las dos partes a la vez: un solo aviso a cocina", async () => {
+    const w = await dividida();
+    const r = await Promise.all([anular(w, w.uno, w.parteUno), anular(w, w.dos, w.parteDos)]);
+    expect(r.map((x) => x.ok)).toEqual([true, true]);
+    expect(await avisos(w)).toBe(1);
+  });
+
+  it("dos personas cobran las dos cuentas a la vez: el compartido sale una sola vez", async () => {
+    const w = await dividida();
+    const r = await Promise.all([cobrar(w, w.uno, "150.00"), cobrar(w, w.dos, "150.00")]);
+    expect(r.map((x) => x.ok)).toEqual([true, true]);
+    expect(await existencia(w)).toBe("7.0000");
+  });
+
+  it("anular en parte la parte de un compartido se rechaza sin escribir", async () => {
+    const w = await dividida();
+    const r = await m.salon.anularItemEnviado(w.e.gerente, {
+      cuentaId: w.uno,
+      lineaId: w.parteUno,
+      cantidad: "0.5",
+      motivo: "se arrepintió",
+      avisoId: nuevoId(),
+    });
+    expect(r.ok).toBe(false);
+    expect(await avisos(w)).toBe(0);
+    expect(
+      await m.contar(
+        "select count(*) as n from linea_cuenta where id = $1 and estado = 'VIGENTE'",
+        [w.parteUno],
+      ),
+    ).toBe(1);
+  });
+
+  it("anular el último plato de una cuenta dividida sigue rechazado aunque sea la parte de un compartido (DEC-SAL-023)", async () => {
+    const w = await dividida();
+    valorDe(await anular(w, w.uno, w.propiaUno));
+    const r = await anular(w, w.uno, w.parteUno);
+    expect(r.ok).toBe(false);
+  });
+
+  it("cerrar sin consumo una cuenta con la parte de un compartido: no avisa por esa parte y la otra cuenta descuenta el plato", async () => {
+    const w = await dividida();
+    const vistas = (
+      await m.filas<{ id: string }>(
+        "select id from linea_cuenta where cuenta_id = $1 and estado = 'VIGENTE'",
+        [w.uno],
+      )
+    ).map((l) => l.id);
+    const cerrada = valorDe(
+      await m.salon.cerrarSinConsumo(w.e.gerente, {
+        cuentaId: w.uno,
+        motivo: "se fueron",
+        lineasVistas: vistas,
+        sucursalDeTrabajo: w.e.sucursal,
+      }),
+    );
+    // Solo la gaseosa propia de la cuenta avisa; la compartida sigue en la otra.
+    expect(cerrada.avisos).toHaveLength(1);
+    valorDe(await cobrar(w, w.dos, "150.00"));
+    expect(await existencia(w)).toBe("8.0000");
+  });
+
+  it("si se anula el ticket de la primera cuenta, la segunda al cobrarse descuenta el plato", async () => {
+    const w = await dividida();
+    valorDe(await cobrar(w, w.uno, "150.00"));
+    expect(await existencia(w)).toBe("8.0000");
+    const t = (
+      await m.filas<{ id: string; ejemplar: string }>(
+        "select t.id, e.id as ejemplar from ticket t join ticket_ejemplar e on e.ticket_id = t.id and e.numero_de_ejemplar = t.ejemplar_vigente where t.cuenta_id = $1",
+        [w.uno],
+      )
+    )[0];
+    valorDe(
+      await m.casos.anularTicket(w.e.gerente, {
+        claveIdempotencia: nuevaClave(),
+        ticketId: t?.id as string,
+        ejemplarBaseId: t?.ejemplar as string,
+        ejemplarNuevoId: nuevoId(),
+        motivo: "se cargó mal",
+        sucursalDeTrabajo: w.e.sucursal,
+        cajaId: w.caja.cajaId,
+      }),
+    );
+    expect(await existencia(w)).toBe("10.0000");
+    valorDe(await cobrar(w, w.dos, "150.00"));
+    expect(await existencia(w)).toBe("8.0000");
+  });
+});

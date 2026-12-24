@@ -7,18 +7,22 @@ import { Campo } from "../../componentes/Campo";
 import { CampoNumero } from "../../componentes/CampoNumero";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { Superposicion } from "../../patrones/Superposicion";
+import { Texto } from "../../primitivas/Texto";
 import { REGLA_DE_MEDIDA } from "../venta/ControlDeCantidad.cliente";
 import estilos from "./PantallaDeLaMesa.module.css";
 
 export type PropsDeHojaDeAnularItem = Readonly<{
   /** El plato que se anula: su nombre («2 × Milanesa») y su cantidad enviada, como texto decimal. */
   plato: Readonly<{ id: string; nombre: string; cantidad: string }>;
+  /** La parte de un plato compartido: se anula entera y se avisa (`textos.parteQuedaSinCobrar`) antes de confirmar. */
+  compartida?: boolean;
   textos: Readonly<{
     anular: string;
     motivo: string;
     cantidad: string;
     cancelar: string;
     cerrar: string;
+    parteQuedaSinCobrar?: string;
   }>;
   /** Hay un pedido en vuelo: la hoja no se cierra ni se manda otra vez. */
   ocupado: boolean;
@@ -34,6 +38,7 @@ export type PropsDeHojaDeAnularItem = Readonly<{
  */
 export function HojaDeAnularItem({
   plato,
+  compartida = false,
   textos,
   ocupado,
   error,
@@ -53,13 +58,14 @@ export function HojaDeAnularItem({
       etiquetaDeCerrar={textos.cerrar}
     >
       <div className={estilos["hoja"]}>
+        {compartida ? <Texto>{textos.parteQuedaSinCobrar}</Texto> : null}
         <CampoNumero
           dato="cantidad-de-venta"
           etiqueta={textos.cantidad}
           valor={cantidad}
           alCambiar={setCantidad}
           regla={REGLA_DE_MEDIDA}
-          deshabilitado={ocupado}
+          deshabilitado={ocupado || compartida}
         />
         <Campo
           dato="motivo-de-anulacion"
