@@ -1,0 +1,55 @@
+import { describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
+import { page } from "vitest/browser";
+import { violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
+import { PantallaDeDetalleDePedido, type PedidoDeLaFicha } from "./PantallaDeDetalleDePedido";
+import { textosDePedidos, type CausaDeNoEnviado } from "./textos-de-pedidos";
+
+/** El detalle de un pedido de pago dice por qué no salió cada correo (DEC-COM-237); sin motivo guardado no agrega nada. */
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+
+const textos = textosDePedidos();
+const pedido = (envios: PedidoDeLaFicha["envios"]): PedidoDeLaFicha => ({
+  proveedor: "Distribuidora Central",
+  total: "100.00",
+  nota: null,
+  motivoDeAnulacion: null,
+  facturas: [],
+  correo: "FALLO",
+  anulado: false,
+  cerrado: false,
+  envios,
+});
+const intento = (causa: CausaDeNoEnviado | null, enviado = false) => ({
+  intento: 1,
+  enviado,
+  registradoEn: "2026-12-23T15:00:00.000Z",
+  causa,
+});
+const detalle = (envios: PedidoDeLaFicha["envios"]) => (
+  <PantallaDeDetalleDePedido pedido={pedido(envios)} textos={textos} acciones={null} />
+);
+
+const CASOS: readonly (readonly [CausaDeNoEnviado, string])[] = [
+  ["PEDIDO_ANULADO", "El pedido se anuló antes de enviarlo"],
+  ["PROVEEDOR_DE_CORREO", "El servicio de correo no lo pudo enviar"],
+  ["SE_REINTENTA", "Falló el envío; se vuelve a intentar"],
+  ["ARCHIVOS", "No se pudieron leer los archivos adjuntos"],
+  ["FACTURA_ANULADA", "Se anuló una factura del pedido"],
+  ["DEUDA_CAMBIADA", "Hubo un pago o cambió la deuda de una factura"],
+];
+
+describe("el porqué de un correo que no salió", () => {
+  it.each(CASOS)("con la causa %s dice «%s»", async (causa, frase) => {
+    await render(detalle([intento(causa)]));
+    await expect.element(page.getByText(/^No se pudo enviar · /)).toBeVisible();
+    await expect.element(page.getByText(frase, { exact: true })).toBeVisible();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+
+  it("sin motivo guardado (datos viejos) o en un correo que salió no se agrega nada", async () => {
+    await render(detalle([intento(null), { ...intento("ARCHIVOS", true), intento: 2 }]));
+    await expect.element(page.getByText(/^No se pudo enviar · /)).toBeVisible();
+    for (const [, frase] of CASOS) expect(page.getByText(frase).query()).toBeNull();
+  });
+});

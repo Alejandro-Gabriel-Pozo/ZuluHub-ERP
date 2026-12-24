@@ -1,6 +1,7 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { ok, err, type Resultado } from "../../../primitivas/resultado/resultado";
 import { leerImporte } from "../dominio/decimal";
+import { MOTIVOS_DEL_ENVIO, type CausaDelEnvio } from "../dominio/motivos-del-envio";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 
 /**
@@ -8,12 +9,9 @@ import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
  * anular, pagar o rebajar con una nota. Entonces no sale: tampoco por las otras facturas (el total ya no vale), y nunca se recalcula ni se manda otro importe (el pedido se anula y se vuelve a pedir).
  */
 
-const DESCARTE = {
-  FACTURA_ANULADA: "Una factura del pedido se anuló antes de enviarse",
-  DEUDA_CAMBIADA: "Lo que se debe de una factura del pedido cambió antes de enviarse",
-} as const;
+type CausaDeDescarte = Extract<CausaDelEnvio, "FACTURA_ANULADA" | "DEUDA_CAMBIADA">;
 
-export type NotaDeDescarte = `OMITIDO: ${keyof typeof DESCARTE}`;
+export type NotaDeDescarte = `OMITIDO: ${CausaDeDescarte}`;
 
 export type Intento = Readonly<{
   resultado: "ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE";
@@ -70,7 +68,7 @@ export async function descartarSiYaNoCorresponde(
   const pendientes = new Map(
     abiertos.valor.map((a) => [a.comprobanteId, leerImporte(a.pendiente)]),
   );
-  let causa: keyof typeof DESCARTE | null = null;
+  let causa: CausaDeDescarte | null = null;
   for (const linea of await tx.pedidosDePago.lineasDe(empresaId, pedido.id)) {
     const c = await tx.comprobantesDeProveedor.obtener(empresaId, linea.comprobanteId);
     if (c?.estado === "ANULADO") {
@@ -99,7 +97,7 @@ export async function descartarSiYaNoCorresponde(
   if (!envios.some((e) => e.resultado === "FALLO_DEFINITIVO")) {
     await dejarConstancia(tx, empresaId, pedido.id, {
       resultado: "FALLO_DEFINITIVO",
-      motivo: DESCARTE[causa],
+      motivo: MOTIVOS_DEL_ENVIO[causa],
     });
   }
   const nota: NotaDeDescarte = `OMITIDO: ${causa}`;

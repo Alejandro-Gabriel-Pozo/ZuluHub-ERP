@@ -87,8 +87,8 @@ export function crearRepositorioDeVinculos(db: Kysely<TarifasDb>): DeVinculos {
       return fila.id;
     },
     async copiarConceptos(empresa, conceptos) {
-      if (conceptos.length === 0) return;
-      await db
+      if (conceptos.length === 0) return [];
+      const filas = await db
         .insertInto("concepto_de_tarifa")
         .values(
           conceptos.map((c: Omit<Concepto, "id" | "vigente"> & CargaDeConcepto) => ({
@@ -104,21 +104,27 @@ export function crearRepositorioDeVinculos(db: Kysely<TarifasDb>): DeVinculos {
             cargado_por: c.cargadoPor,
           })),
         )
+        .returning("id")
         .execute();
+      return filas.map((f) => f.id);
     },
     async copiarValores(empresa, valores) {
-      if (valores.length === 0) return;
-      await db
+      if (valores.length === 0) return [];
+      const filas = await db
         .insertInto("valor_de_tarifa")
         .values(valores.map((v: Omit<AltaDeValor, "id">) => filaDeValor(empresa, v)))
+        .returning("id")
         .execute();
+      return filas.map((f) => f.id);
     },
     async copiarReglas(empresa, reglas) {
-      if (reglas.length === 0) return;
-      await db
+      if (reglas.length === 0) return [];
+      const filas = await db
         .insertInto("regla_de_tarifa")
         .values(reglas.map((r: Omit<AltaDeRegla, "id">) => filaDeRegla(empresa, r)))
+        .returning("id")
         .execute();
+      return filas.map((f) => f.id);
     },
   };
 }

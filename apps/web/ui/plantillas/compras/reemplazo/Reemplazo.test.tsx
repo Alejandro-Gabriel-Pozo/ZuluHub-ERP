@@ -28,7 +28,7 @@ const GENERICO = {
   presentacion: "AVISO",
 } as const;
 const textos = textosDeReemplazo();
-const AVISO = "El costo del stock no cambia; si hace falta, usá Corregir lo recibido";
+const AVISO = "El costo del stock no cambia";
 const MOTIVO = "Reemplazada por la factura 0004-00005678";
 
 afterEach(async () => {

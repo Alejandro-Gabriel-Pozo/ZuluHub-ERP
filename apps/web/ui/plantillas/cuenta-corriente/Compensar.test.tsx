@@ -217,6 +217,51 @@ describe("PantallaDeCompensar", () => {
     },
   );
 
+  it.each(LETRAS)(
+    "en el celular cada compensación hecha es un bloque y el motivo con «Anular» entran enteros (con $letra)",
+    async ({ css }) => {
+      const sacarLetra = conLetra(css);
+      await page.viewport(358, 844);
+      await pantalla({
+        hoja: {
+          ...HOJA,
+          compensaciones: HOJA.compensaciones.map((c) => ({
+            ...c,
+            referencia: "Acuerdo firmado con la administración REF0000000000000000000000000001",
+            importe: { moneda: "ARS", monto: "12345678.90" },
+          })),
+        },
+      });
+      const motivo = page.getByRole("textbox", { name: "Motivo de la anulación (obligatorio)" });
+      await userEvent.fill(
+        motivo,
+        "Se cargó dos veces la misma factura y hay que rehacer la cuenta",
+      );
+      const campo = motivo.element() as HTMLInputElement;
+      const tabla = campo.closest("table") as HTMLElement;
+      const caja = tabla.parentElement as HTMLElement;
+      expect(caja.scrollWidth).toBeLessThanOrEqual(caja.clientWidth);
+      const bordes = caja.getBoundingClientRect();
+      for (const elemento of [campo, boton("Anular").element()]) {
+        const r = elemento.getBoundingClientRect();
+        expect(r.left).toBeGreaterThanOrEqual(bordes.left);
+        expect(r.right).toBeLessThanOrEqual(bordes.right);
+      }
+      const celda = campo.closest("td") as HTMLElement;
+      const fila = campo.closest("tr") as HTMLElement;
+      expect(celda.getBoundingClientRect().width).toBeCloseTo(
+        fila.getBoundingClientRect().width,
+        0,
+      );
+      expect(tabla.getAttribute("role")).toBe("table");
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+      await page.viewport(1280, 800);
+      expect(getComputedStyle(fila).display).toBe("table-row");
+      await page.viewport(414, 896);
+      sacarLetra();
+    },
+  );
+
   it("con los lados desiguales avisa y «Compensar» no sale; con los dos iguales se enciende", async () => {
     const { compensar } = await pantalla();
     await userEvent.fill(importeDe("A 0003-00000430"), "500");
