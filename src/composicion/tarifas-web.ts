@@ -33,6 +33,11 @@ import {
   type LecturasParaLaGrilla,
   type TemporadaParaLaPantalla,
 } from "./precios-de-tarifas";
+import {
+  vinculosDeLaTarifa,
+  type SucursalesParaVinculos,
+  type VinculosParaLaPantalla,
+} from "./vinculos-de-tarifas-web";
 
 /**
  * La pantalla «Tarifas» (T2-2, P1; maqueta aprobada por el dueño, DEC-RES-077): la lista de la sucursal de trabajo, la ficha de una tarifa, el alta con su concepto base, editar y pausar o
@@ -54,10 +59,13 @@ export type DependenciasDeTarifasWeb = Readonly<{
     | "cargarRegla"
     | "cargarFeriado"
     | "darDeBajaFeriado"
+    | "vincularTarifa"
+    | "desvincularTarifa"
   >;
   consultas: () => Pick<ConsultasDeTarifas, "listarTarifas" | "verTarifa" | "listarFeriados">;
   catalogo: () => Pick<ConsultasDeCatalogo, "productosVendibles">;
   reservas: () => LecturasParaLaGrilla;
+  sucursales: () => SucursalesParaVinculos;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -66,6 +74,8 @@ export type TarifaParaLaPantalla = Readonly<{
   nombre: string;
   redondeo: string;
   pausada: boolean;
+  /** Va junta con la de otras sucursales. */
+  compartida: boolean;
   version: number;
 }>;
 
@@ -84,6 +94,7 @@ export type FichaDeTarifaParaLaPantalla = TarifaParaLaPantalla &
     temporadas: readonly TemporadaParaLaPantalla[];
     /** Las casillas de la grilla de precios; `null` si quien mira no puede leer los tipos de habitación. */
     casillas: readonly CasillaParaLaPantalla[] | null;
+    vinculos: VinculosParaLaPantalla;
   }>;
 
 export type ListaDeTarifasParaLaPantalla = Readonly<{ tarifas: readonly TarifaParaLaPantalla[] }>;
@@ -95,6 +106,7 @@ type TarifaLeida = Readonly<{
   redondeo: string;
   estado: string;
   version: number;
+  compartidaId: string | null;
 }>;
 
 const aTarifa = (t: TarifaLeida): TarifaParaLaPantalla => ({
@@ -102,6 +114,7 @@ const aTarifa = (t: TarifaLeida): TarifaParaLaPantalla => ({
   nombre: t.nombre,
   redondeo: t.redondeo,
   pausada: t.estado === "PAUSADA",
+  compartida: t.compartidaId !== null,
   version: t.version,
 });
 
@@ -145,6 +158,8 @@ export async function verLaTarifa(
     if (!grilla.ok) return rechazo(d, grilla.error);
     const tipos = grilla.valor;
     const { conceptos, valores } = r.valor;
+    const vinculos = await vinculosDeLaTarifa(d, contexto, sucursalId, r.valor, tipos);
+    if (!vinculos.ok) return rechazo(d, vinculos.error);
     return {
       ok: true,
       dato: {
@@ -166,6 +181,7 @@ export async function verLaTarifa(
           tipos,
         ),
         casillas: tipos === null ? null : casillasDeLaTarifa(tipos, conceptos),
+        vinculos: vinculos.valor,
       },
     };
   } catch (excepcion) {

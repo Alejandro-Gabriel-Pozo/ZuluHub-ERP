@@ -1,0 +1,79 @@
+import { describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
+import { page } from "vitest/browser";
+import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { VentanaDeDesvincular, VentanaDeVincular } from "./VentanasDeVinculos.cliente";
+
+/**
+ * Las ventanas de «Sucursales vinculadas» en Chromium real (maqueta «Tarifas», DEC-RES-077). Previene: ofrecer «Vincular» sin ninguna sucursal elegida o cuando algo lo impide, y un envío
+ * que no lleve las sucursales marcadas.
+ */
+const COMUN = { cancelar: "Cancelar", cerrar: "Cerrar" };
+const vincular = (impedimento: string | null) => ({
+  abrir: "Vincular sucursales",
+  confirmar: "Vincular",
+  impedimento,
+  opciones: [
+    { sucursalId: "s-1", nombre: "Lago", impedimento: null },
+    { sucursalId: "s-2", nombre: "Sur", impedimento: "Sur ya tiene una tarifa con ese nombre." },
+  ],
+});
+
+const abrir = async () => page.getByRole("button", { name: "Vincular sucursales" }).click();
+const enviar = () => page.getByRole("button", { name: "Vincular", exact: true });
+
+describe("vincular sucursales", () => {
+  it("sin marcar no se ofrece enviar; marcada una libre, envía esa; pasa axe", async () => {
+    const accion = vi.fn((previo: unknown, datos: FormData) => {
+      void previo;
+      expect(datos.getAll("sucursales")).toEqual(["s-1"]);
+      return Promise.resolve({ error: null });
+    });
+    await render(<VentanaDeVincular vincular={vincular(null)} accion={accion} {...COMUN} />);
+    await abrir();
+    await expect.element(enviar()).toBeDisabled();
+    await page.getByLabelText("Lago").click();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await enviar().click();
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+  });
+
+  it("una sucursal que ya tiene ese nombre lo dice y no deja enviar", async () => {
+    await render(<VentanaDeVincular vincular={vincular(null)} accion={vi.fn()} {...COMUN} />);
+    await abrir();
+    await page.getByLabelText("Sur").click();
+    await expect.element(page.getByText("Sur ya tiene una tarifa con ese nombre.")).toBeVisible();
+    await expect.element(enviar()).toBeDisabled();
+  });
+
+  it("con un tipo sin asignar lo dice y no deja enviar", async () => {
+    await render(
+      <VentanaDeVincular
+        vincular={vincular("Asigná un tipo de la empresa a: Cabaña.")}
+        accion={vi.fn()}
+        {...COMUN}
+      />,
+    );
+    await abrir();
+    await expect.element(page.getByText("Asigná un tipo de la empresa a: Cabaña.")).toBeVisible();
+    await page.getByLabelText("Lago").click();
+    await expect.element(enviar()).toBeDisabled();
+  });
+
+  it("desvincular dice de cuál y qué queda", async () => {
+    const accion = vi.fn(() => Promise.resolve({ error: null }));
+    await render(
+      <VentanaDeDesvincular
+        abrir="Desvincular"
+        sucursal="Lago"
+        aviso="Queda como está y se edita por separado."
+        accion={accion}
+        {...COMUN}
+      />,
+    );
+    await page.getByRole("button", { name: "Desvincular" }).click();
+    await expect.element(page.getByText("Lago")).toBeVisible();
+    await expect.element(page.getByText("Queda como está y se edita por separado.")).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+});

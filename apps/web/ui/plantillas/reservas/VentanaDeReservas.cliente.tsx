@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState, type ReactNode } from "react";
+import { useContext, useActionState, useState, type ReactNode } from "react";
+import { ContextoDeAlcance } from "./AvisoDeAlcance.cliente";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
@@ -58,6 +59,7 @@ export function VentanaDeReservas({
   confirmacion,
   children,
 }: PropsDeVentanaDeReservas) {
+  const alcance = useContext(ContextoDeAlcance);
   const [confirmando, setConfirmando] = useState(false);
   const [resultado, enviar, enviando] = useActionState(accion, SIN_ERROR);
   // El resultado que había al abrir: la ventana queda abierta hasta que llega OTRO resultado sin error (el envío salió bien). Se deriva en vez de cerrarla desde un efecto.
@@ -88,6 +90,11 @@ export function VentanaDeReservas({
             <Pila separacion={3}>
               {resultado.error === null ? null : <ErrorDeRespuesta error={resultado.error} />}
               {children}
+              {alcance === null ? null : (
+                <p>
+                  <b>{alcance}</b>
+                </p>
+              )}
               {enConfirmacion ? <Aviso tono="aviso">{confirmacion.texto}</Aviso> : null}
               <div className={estilos["acciones"]}>
                 {pideConfirmar ? (

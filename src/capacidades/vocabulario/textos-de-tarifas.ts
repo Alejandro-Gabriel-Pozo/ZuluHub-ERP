@@ -46,6 +46,32 @@ export const TEXTOS_DE_TARIFAS = {
   "reservas.tarifas.sin_precio": texto("Sin precio"),
   "reservas.tarifas.sin_cargo": texto("Sin cargo"),
   "reservas.tarifas.faltan_precios": { ...texto("Faltan precios: {tipos}"), marcadores: ["tipos"] },
+  // Sucursales vinculadas (maqueta «Tarifas», DEC-RES-077).
+  "reservas.tarifas.sucursales_vinculadas": texto("Sucursales vinculadas"),
+  "reservas.tarifas.vincular_sucursales": texto("Vincular sucursales"),
+  "reservas.tarifas.vincular": texto("Vincular"),
+  "reservas.tarifas.desvincular": texto("Desvincular"),
+  "reservas.tarifas.queda_como_esta": texto("Queda como está y se edita por separado."),
+  "reservas.tarifas.compartida": texto("Compartida"),
+  "reservas.tarifas.se_aplica": { ...texto("Se aplica a {n} sucursales."), marcadores: ["n"] },
+  "reservas.tarifas.faltan_precios_de": {
+    ...texto("Faltan precios: {sucursal}: {tipos}"),
+    marcadores: ["sucursal", "tipos"],
+  },
+  "reservas.tarifas.asigna_tipo": {
+    ...texto("Asigná un tipo de la empresa a: {tipos}."),
+    marcadores: ["tipos"],
+  },
+  "reservas.tarifas.ya_tiene": {
+    ...texto("{sucursal} ya tiene una tarifa con ese nombre."),
+    marcadores: ["sucursal"],
+  },
+  "reservas.error.demasiadas_sucursales": texto("Se pueden vincular hasta 10 sucursales."),
+  // La segunda oración la pidió el dueño al aprobar el tope (DEC-RES-087).
+  "reservas.error.demasiados_precios": {
+    ...texto("Son demasiados precios para guardar de una vez. Cargalos en partes."),
+    fuente: { decision: "DEC-RES-087" },
+  },
   "reservas.tarifas.feriados": texto("Feriados"),
   "reservas.tarifas.agregar_feriado": texto("Agregar feriado"),
   "reservas.tarifas.fecha": texto("Fecha"),
