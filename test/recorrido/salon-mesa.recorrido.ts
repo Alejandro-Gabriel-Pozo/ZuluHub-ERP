@@ -324,19 +324,26 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     expect(await pagina.getByText("1 × Café").count()).toBe(0);
   });
 
-  it("cambiada la cuenta de la mesa 8 a la 7, «Cerrar servicio» nombra la 7 (donde está) y no la 8", async () => {
+  it("cambiada la cuenta de la mesa 8 a la 9, «Cerrar servicio» nombra la 9 (donde está) y no la 8", async () => {
+    await ir("/salon/mesas/nueva");
+    await pagina.getByLabel("Número", { exact: true }).fill("9");
+    await pagina.getByLabel(/^Columna/).fill("7");
+    await pagina.getByLabel(/^Fila/).fill("2");
+    await pagina.getByLabel(/^Sillas/).fill("4");
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.waitForURL("**/salon/mesas");
     await ir("/salon");
     await pagina.getByRole("link", { name: "Mesa 8" }).click();
     await pagina.waitForURL(/\/salon\/cuenta\/[0-9a-f-]{36}$/);
     await pagina.getByRole("button", { name: "Cambiar de mesa" }).click();
     await pagina
       .getByRole("dialog")
-      .getByRole("button", { name: /Mesa 7/ })
+      .getByRole("button", { name: /Mesa 9/ })
       .click();
     await expect
       .poll(() =>
         contar(
-          "select count(*)::text as n from cuenta_consumo c join mesa m on m.id = c.ancla_id where c.empresa_id = $1 and c.estado = 'ABIERTA' and m.numero = 7",
+          "select count(*)::text as n from cuenta_consumo c join mesa m on m.id = c.ancla_id where c.empresa_id = $1 and c.estado = 'ABIERTA' and m.numero = 9",
           [mundo.empresa],
         ),
       )
@@ -348,7 +355,7 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
       const aviso = pagina.getByRole("alert").filter({ hasText: "Mesas con cuenta abierta" });
       await aviso
         .getByRole("listitem")
-        .filter({ hasText: /^Mesa 7$/ })
+        .filter({ hasText: /^Mesa 9$/ })
         .waitFor();
       expect(
         await aviso

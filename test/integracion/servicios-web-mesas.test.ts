@@ -90,11 +90,17 @@ describe.skipIf(base === null)("cerrar servicio: las mesas se nombran por donde 
   const cerrar = (e: EscenarioDeVentas, servicioId: string, deps = d) =>
     cerrarElServicio(deps, e.operador, { servicioId });
   const abiertas = (mesas: string[]) => ({ ok: true, dato: { cerrado: false, mesas } });
+  /** La lista ordenada: con el mismo instante de apertura (reloj fijo) el orden entre dos cuentas no está fijado. */
+  const nombradas = async (e: EscenarioDeVentas, servicioId: string) => {
+    const respuesta = await cerrar(e, servicioId);
+    if (!respuesta.ok || respuesta.dato.cerrado) throw new Error("se esperaba la lista de mesas");
+    return [...respuesta.dato.mesas].sort();
+  };
 
   it("la cuenta movida de la 1 a la 2 dice «Mesa 2»; la que no se movió, igual; la etiqueta guardada no se toca", async () => {
     const { e, servicioId, mover } = await salon([1, 3]);
     await mover(1, 2);
-    expect(await cerrar(e, servicioId)).toEqual(abiertas(["Mesa 2", "Mesa 3"]));
+    expect(await nombradas(e, servicioId)).toEqual(["Mesa 2", "Mesa 3"]);
     const guardadas = await m.filas<{ etiqueta: string }>(
       "select etiqueta from cuenta_consumo where empresa_id = $1 order by etiqueta",
       [e.empresa],
@@ -107,10 +113,8 @@ describe.skipIf(base === null)("cerrar servicio: las mesas se nombran por donde 
     await mover(1, 3);
     await mover(2, 1);
     await mover(3, 2);
-    // Ahora la cuenta abierta en la 1 está en la 2 y al revés. Con el mismo instante de apertura el orden entre las dos no está fijado.
-    const respuesta = await cerrar(e, servicioId);
-    if (!respuesta.ok || respuesta.dato.cerrado) throw new Error("se esperaba la lista de mesas");
-    expect([...respuesta.dato.mesas].sort()).toEqual(["Mesa 1", "Mesa 2"]);
+    // Ahora la cuenta abierta en la 1 está en la 2 y al revés.
+    expect(await nombradas(e, servicioId)).toEqual(["Mesa 1", "Mesa 2"]);
   });
 
   it("quien cierra pero no puede ver el salón no recibe ningún número de mesa, y el servicio sigue abierto", async () => {
