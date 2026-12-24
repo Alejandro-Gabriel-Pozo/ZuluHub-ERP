@@ -51,11 +51,11 @@ describe.skipIf(base === null)(
         )[0]?.n,
       );
     /** Una mesa nueva con una medialuna agregada (sin enviar), parado en su ficha. */
-    const mesaConPedido = async (numero: number, columna: number) => {
+    const mesaConPedido = async (numero: number, columna: number, fila = 2) => {
       await ir(pagina, "/salon/mesas/nueva");
       await pagina.getByLabel("Número", { exact: true }).fill(String(numero));
       await pagina.getByLabel(/^Columna/).fill(String(columna));
-      await pagina.getByLabel(/^Fila/).fill("2");
+      await pagina.getByLabel(/^Fila/).fill(String(fila));
       await pagina.getByLabel(/^Sillas/).fill("4");
       await pagina.getByRole("button", { name: "Guardar" }).click();
       await pagina.waitForURL("**/salon/mesas");
@@ -380,7 +380,7 @@ describe.skipIf(base === null)(
     });
     // Va último: saca la sesión de caja de la que dependen las pruebas de arriba.
     it("SIN CAJA ABIERTA: al cobrar la mesa dice «Abrí la caja para cobrar» con el enlace a Caja, y «Cobrar» queda apagado", async () => {
-      await mesaConPedido(14, 3);
+      await mesaConPedido(14, 3, 6);
       await enviarYRecargar();
       // Cerrar la caja es otra pantalla: acá se saca la sesión sembrada, sin disparadores (solo esta transacción).
       const c = mundo.mundo.dueno;
@@ -391,11 +391,16 @@ describe.skipIf(base === null)(
       await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
       await pagina.waitForURL(/\/cobrar$/);
       await pagina.getByText("Abrí la caja para cobrar").waitFor();
-      await pagina.getByRole("link", { name: "Abrir caja" }).waitFor();
-      expect(await pagina.getByRole("button", { name: "Cobrar", exact: true }).isDisabled()).toBe(
-        true,
-      );
-      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      // En el celular y en la computadora.
+      for (const tamano of [CELULAR, { width: 1280, height: 900 }]) {
+        await pagina.setViewportSize(tamano);
+        await pagina.getByText("Abrí la caja para cobrar").waitFor();
+        await pagina.getByRole("link", { name: "Abrir caja" }).waitFor();
+        expect(await pagina.getByRole("button", { name: "Cobrar", exact: true }).isDisabled()).toBe(
+          true,
+        );
+        expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      }
       vigilante.tomar();
     });
   },

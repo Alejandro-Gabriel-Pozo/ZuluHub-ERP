@@ -40,6 +40,16 @@ describe("CobroDeLaMesa sin la caja lista", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("con la caja abierta no hay aviso", async () => {
+    await mesa(
+      { estado: "LISTO", cajaId: "caja-1", opciones: { medios: [], marcasDeTarjeta: [] } },
+      "/caja",
+    );
+    await expect.element(cobrar()).toBeInTheDocument();
+    await expect.element(page.getByText("Abrí la caja para cobrar")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("link", { name: "Abrir caja" })).not.toBeInTheDocument();
+  });
+
   it("quien no puede abrir la caja ve el aviso sin el enlace", async () => {
     await mesa({ estado: "ABRIR_LA_CAJA" }, null);
     await expect.element(page.getByText("Abrí la caja para cobrar")).toBeVisible();
