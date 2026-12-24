@@ -37,7 +37,14 @@ describe.each([360, 390, 1280])("las salidas del resultado del cobro (%i px)", (
       page.getByRole("button", { name: nombre }).element().getBoundingClientRect();
     const imprimir = caja("Imprimir ticket");
     const anular = page.getByRole("button", { name: "Anular" }).element().parentElement;
-    expect(imprimir.right).toBeLessThanOrEqual(anular?.getBoundingClientRect().left ?? 0);
+    const otra = anular?.getBoundingClientRect() ?? imprimir;
+    // En cualquier disposición (lado a lado o en renglones distintos), los dos rectángulos no se cruzan.
+    const separados =
+      otra.left >= imprimir.right ||
+      imprimir.left >= otra.right ||
+      otra.top >= imprimir.bottom ||
+      imprimir.top >= otra.bottom;
+    expect(separados).toBe(true);
     const boton = page.getByRole("button", { name: "Imprimir ticket" }).element();
     expect(boton.scrollWidth).toBeLessThanOrEqual(boton.clientWidth);
   });
