@@ -22,6 +22,8 @@ export type AdjuntoDeLista = Readonly<{
   /** Cuándo se confirmó (ISO 8601). */
   registradoEn: string;
   registradoPor: string;
+  /** `null` si está vigente. Un adjunto anulado sigue en la lista (dueño, DEC-COM-242): quién (id de persona), cuándo (ISO 8601) y por qué. */
+  anulacion: Readonly<{ por: string; en: string; motivo: string }> | null;
 }>;
 
 export type DescargaDeAdjunto = Readonly<{
@@ -36,7 +38,7 @@ export type DescargaDeAdjunto = Readonly<{
 const ACCION = ["comprobantes_de_proveedor.ver"] as const;
 
 /**
- * Las consultas de los adjuntos de Compras (0195): la lista de los vigentes de una factura o un pago y la descarga de uno. Ver es como ver la factura (DEC-COM-177 para un gasto repartido); la guarda es
+ * Las consultas de los adjuntos de Compras (0195): la lista de los de una factura o un pago (vigentes y ANULADOS, con quién, cuándo y por qué) y la descarga de uno (anular no borra: un anulado también se abre, DEC-COM-242). Ver es como ver la factura (DEC-COM-177 para un gasto repartido); la guarda es
  * `guarda-de-adjuntos.ts`. La descarga firma un GET de 60 s SOLO después de chequear permiso y alcance dentro de la transacción de lectura, con el tipo y el nombre fijados por nosotros.
  */
 export function armarConsultasDeAdjuntos(
@@ -53,7 +55,7 @@ export function armarConsultasDeAdjuntos(
   });
 
   return {
-    /** Los adjuntos vigentes de una factura (`COMPROBANTE`) o de un pago (`PAGO`), del más viejo al más nuevo. */
+    /** Los adjuntos de una factura (`COMPROBANTE`) o de un pago (`PAGO`), vigentes y anulados, del más viejo al más nuevo. */
     listarAdjuntos(
       contexto: Parameters<Lector>[0],
       entrada: Readonly<{ objetivo: ObjetivoDeAdjunto }>,
@@ -64,24 +66,32 @@ export function armarConsultasDeAdjuntos(
         async (tx): Promise<Resultado<readonly AdjuntoDeLista[], ErrorDeCompras>> => {
           const acceso = await exigirAccesoParaVer(lectura(tx, contexto), entrada.objetivo);
           if (!acceso.ok) return acceso;
-          const vigentes = await tx.adjuntosDeCompras.vigentesDe(
+          const historia = await tx.adjuntosDeCompras.historiaDe(
             contexto.empresaId,
             entrada.objetivo,
           );
           return ok(
-            vigentes.map((a) => ({
+            historia.map(({ adjunto: a, anulacion }) => ({
               adjuntoId: a.id,
               nombre: a.nombre,
               tipo: a.tipo,
               tamanoEnBytes: a.tamanoEnBytes,
               registradoEn: a.registradoEn.toISOString(),
               registradoPor: a.registradoPor,
+              anulacion:
+                anulacion === null
+                  ? null
+                  : {
+                      por: anulacion.por,
+                      en: anulacion.en.toISOString(),
+                      motivo: anulacion.motivo,
+                    },
             })),
           );
         },
       ).then((r) => (r.ok ? r.valor : r));
     },
-    /** La URL firmada (60 s) para bajar un adjunto vigente. El objetivo se saca del adjunto, nunca del pedido: el permiso se mira sobre el objetivo real. */
+    /** La URL firmada (60 s) para bajar un adjunto, vigente o anulado (la fila espejo de una anulación no es un adjunto). El objetivo se saca del adjunto, nunca del pedido: el permiso se mira sobre el objetivo real. */
     descargarAdjunto(contexto: Parameters<Lector>[0], entrada: Readonly<{ adjuntoId: string }>) {
       return leer(
         contexto,
@@ -92,9 +102,6 @@ export function armarConsultasDeAdjuntos(
           if (adjunto === null || adjunto.anulaA !== null) return err("ADJUNTO_NO_ENCONTRADO");
           const acceso = await exigirAccesoParaVer(lectura(tx, contexto), adjunto.objetivo);
           if (!acceso.ok) return acceso;
-          if ((await tx.adjuntosDeCompras.espejoDe(contexto.empresaId, adjunto.id)) !== null) {
-            return err("ADJUNTO_NO_ENCONTRADO");
-          }
           if (d.almacen === undefined) return err("ALMACEN_NO_DISPONIBLE");
           try {
             const url = d.almacen.firmarDescarga({
