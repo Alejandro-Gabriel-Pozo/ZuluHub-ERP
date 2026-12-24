@@ -1,407 +1,525 @@
 {
   "presupuestos.menu.titulo": {
     "porDefecto": "Presupuestos",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.lista.nuevo": {
     "porDefecto": "Nuevo presupuesto",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.campo.numero": {
     "porDefecto": "Número",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.campo.cliente": {
     "porDefecto": "Cliente",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.campo.estado": {
     "porDefecto": "Estado",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.filtro.todos": {
     "porDefecto": "Todos",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.aviso.aceptar_vencido": {
     "porDefecto": "Este presupuesto está vencido. ¿Aceptarlo igual?",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-125"
     }
   },
   "presupuestos.campo.titulo": {
     "porDefecto": "Título",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.campo.subtitulo": {
     "porDefecto": "Subtítulo",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.campo.destinatario": {
     "porDefecto": "Destinatario",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.campo.servicio_desde": {
     "porDefecto": "Servicio desde",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.campo.servicio_hasta": {
     "porDefecto": "Servicio hasta",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.campo.vale_hasta": {
     "porDefecto": "Vale hasta",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.campo.seccion": {
     "porDefecto": "Sección",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.campo.descripcion_de_seccion": {
     "porDefecto": "Descripción de la sección",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.accion.agregar_seccion": {
     "porDefecto": "Agregar sección",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.accion.quitar_seccion": {
     "porDefecto": "Quitar sección",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.campo.fecha": {
     "porDefecto": "Fecha (opcional)",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.campo.descuento": {
     "porDefecto": "Descuento %",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.campo.subtotal": {
     "porDefecto": "Subtotal de la sección",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.campo.total": {
     "porDefecto": "Total",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.accion.guardar": {
     "porDefecto": "Guardar",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.accion.editar": {
     "porDefecto": "Editar",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.accion.anular": {
     "porDefecto": "Anular",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.campo.motivo": {
     "porDefecto": "Motivo",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.accion.aceptado": {
     "porDefecto": "Registrar respuesta: aceptado",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.accion.rechazado": {
     "porDefecto": "Registrar respuesta: rechazado",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.accion.reemplazar": {
     "porDefecto": "Hacer otro que lo reemplaza",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.estado.borrador": {
     "porDefecto": "Borrador",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.estado.enviado": {
     "porDefecto": "Enviado",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.estado.aceptado": {
     "porDefecto": "Aceptado",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.estado.rechazado": {
     "porDefecto": "Rechazado",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.estado.anulado": {
     "porDefecto": "Anulado",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.estado.vencido": {
     "porDefecto": "Vencido",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.lista.sin_resultados": {
     "porDefecto": "Sin resultados",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.lista.siguientes": {
     "porDefecto": "Ver más",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-119"
     }
   },
   "presupuestos.plantilla.titulo": {
     "porDefecto": "Plantilla del documento",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-126"
     }
   },
   "presupuestos.plantilla.razon_social": {
     "porDefecto": "Razón social",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-126"
     }
   },
   "presupuestos.plantilla.cuit": {
     "porDefecto": "CUIT",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-126"
     }
   },
   "presupuestos.plantilla.telefono": {
     "porDefecto": "Teléfono",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-126"
     }
   },
   "presupuestos.plantilla.mail": {
     "porDefecto": "Mail",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-126"
     }
   },
   "presupuestos.plantilla.web": {
     "porDefecto": "Web",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-126"
     }
   },
   "presupuestos.plantilla.direccion": {
     "porDefecto": "Dirección",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-126"
     }
   },
   "presupuestos.plantilla.datos_bancarios": {
     "porDefecto": "DATOS BANCARIOS",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-126"
     }
   },
   "presupuestos.plantilla.banco": {
     "porDefecto": "Banco",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-126"
     }
   },
   "presupuestos.plantilla.tipo_de_cuenta": {
     "porDefecto": "Tipo de cuenta",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-126"
     }
   },
   "presupuestos.plantilla.cbu": {
     "porDefecto": "CBU",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-126"
     }
   },
   "presupuestos.plantilla.alias": {
     "porDefecto": "Alias",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-126"
     }
   },
   "presupuestos.plantilla.responsable": {
     "porDefecto": "Firmante",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-126"
     }
   },
   "presupuestos.plantilla.cargo": {
     "porDefecto": "Cargo",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-126"
     }
   },
   "presupuestos.plantilla.imagen_rubrica": {
     "porDefecto": "Imagen de la firma",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-126"
     }
   },
   "presupuestos.accion.emitir_y_enviar": {
     "porDefecto": "Firmar y marcar como enviado",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-127"
     }
   },
   "presupuestos.accion.descargar": {
     "porDefecto": "Descargar definitivo",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-127"
     }
   },
   "presupuestos.accion.ver_borrador": {
     "porDefecto": "Ver borrador",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-127"
     }
   },
   "presupuestos.pdf.titulo": {
     "porDefecto": "PRESUPUESTO",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-127"
     }
   },
   "presupuestos.pdf.borrador": {
     "porDefecto": "BORRADOR – sin firma",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-127"
     }
   },
   "presupuestos.pdf.emitido": {
     "porDefecto": "emitido el {fecha}",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-127"
     },
-    "marcadores": ["fecha"]
+    "marcadores": [
+      "fecha"
+    ]
   },
   "presupuestos.pdf.datos_bancarios": {
     "porDefecto": "DATOS BANCARIOS",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-VEN-127"
     }

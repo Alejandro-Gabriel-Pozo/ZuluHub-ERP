@@ -253,7 +253,9 @@
   },
   "ventas_cargadas.importar.ver_restantes": {
     "porDefecto": "Ver las {n} restantes",
-    "marcadores": ["n"],
+    "marcadores": [
+      "n"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -319,7 +321,9 @@
   },
   "ventas_cargadas.importar.error.faltan": {
     "porDefecto": "Faltan las columnas {lista}",
-    "marcadores": ["lista"],
+    "marcadores": [
+      "lista"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -333,7 +337,9 @@
   },
   "ventas_cargadas.importar.error.sobran": {
     "porDefecto": "Sobran las columnas {lista}",
-    "marcadores": ["lista"],
+    "marcadores": [
+      "lista"
+    ],
     "usos": [
       {
         "como": "FUNCION",
