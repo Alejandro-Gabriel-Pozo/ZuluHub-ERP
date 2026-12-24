@@ -6,7 +6,6 @@ import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-par
 import type { TonoDeEstado } from "../../componentes/Insignia";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { rotuloDeLaCuenta, rotuloDelMovimiento } from "../caja/modelo-de-la-caja";
-import { nombreDelTipo } from "../caja/modelo-de-medios-de-pago";
 import { detalleDelControl, type EnlaceDelControl } from "./detalle-del-control";
 import { armarElCobro, type CobroVisto, lineaDeQuien, nombreDelMedio } from "./modelo-de-cobros";
 
