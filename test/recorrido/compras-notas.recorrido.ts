@@ -3,6 +3,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { PREFIJO_DE_NAVEGADOR } from "../../src/capacidades/autenticacion/host-de-autenticacion";
 import { productoDeBase } from "../integracion/catalogo-apoyo";
+import { crearDomicilio } from "../integracion/fiscal-apoyo";
 import { crearAsignacionDeBase } from "../integracion/fixtures-identidad";
 import {
   claveDeCompra,
@@ -73,8 +74,32 @@ describe.skipIf(base === null)("recorrido de compras: notas del proveedor de una
     }
   };
 
+  const conDatosFiscales = async () => {
+    const c = mundo.mundo.dueno;
+    const emisor = (
+      await c.query<{ id: string }>(
+        "select id from emisor where empresa_id = $1 and es_principal",
+        [mundo.empresa],
+      )
+    ).rows[0]?.id as string;
+    const domicilio = await crearDomicilio(c, mundo.empresa);
+    const id = randomUUID();
+    await c.query(
+      `insert into datos_fiscales (id, empresa_id, emisor_id, razon_social, condicion_iva, domicilio_fiscal_id, inicio_actividades, iibb_numero, iibb_condicion, creado_por)
+       values ($1, $2, $3, 'Panadería Zulú SA', 'RESPONSABLE_INSCRIPTO', $4, '2020-01-01', '901-123456-7', 'LOCAL', $5)`,
+      [id, mundo.empresa, emisor, domicilio, persona],
+    );
+    await c.query(
+      `update datos_fiscales set estado = 'CONFIRMADA', numero = 1, vigente_desde = '2026-01-01T03:00:00Z'::timestamptz, confirmada_en = '2026-01-01T03:00:00Z'::timestamptz, confirmada_por = $2, motivo = 'alta' where id = $1`,
+      [id, persona],
+    );
+  };
+
   /** Una compra con su factura A (total 1210,00) cargada por SQL del dueño: la línea de la factura apunta a la recepción, que es lo que ata la factura a la compra (las tablas son de solo inserción). */
-  const compraConFactura = async (): Promise<{ recepcionId: string; comprobanteId: string }> => {
+  const compraConFactura = async (
+    /** Las alícuotas que la factura tiene guardadas (las que la nota propone); sin ninguna, como en las pruebas de nota C. */
+    alicuotas: readonly ("10.5" | "21")[] = [],
+  ): Promise<{ recepcionId: string; comprobanteId: string }> => {
     const c = mundo.mundo.dueno;
     const m = { empresa: mundo.empresa, persona, sucursal };
     const recepcionId = await recepcionDeBase(c, m, proveedor, producto);
@@ -101,6 +126,12 @@ describe.skipIf(base === null)("recorrido de compras: notas del proveedor de una
          values ($1, $2, 1, 'Bife de chorizo', 'kg', 10, 100, '21', 1000, 210, $3, 1)`,
         [mundo.empresa, comprobanteId, recepcionId],
       );
+      for (const alicuota of alicuotas) {
+        await c.query(
+          "insert into importe_por_alicuota (empresa_id, comprobante_id, alicuota, neto, iva) values ($1, $2, $3, 500, $4)",
+          [mundo.empresa, comprobanteId, alicuota, alicuota === "21" ? 105 : 52.5],
+        );
+      }
       // El cargo de la factura en el libro, como lo deja «Registrar» (L1): sin él el pago falla cerrado (una factura anterior al libro no se paga).
       const asiento = await c.query<{ id: string }>(
         `insert into asiento_de_saldo (empresa_id, parte_id, sentido, clase, importe, origen_tipo, origen_id, origen_orden, clave_idempotencia, huella, hecho_en, registrado_por)
@@ -234,6 +265,40 @@ describe.skipIf(base === null)("recorrido de compras: notas del proveedor de una
     await ir(`/compras/${recepcionId}`);
     await pagina.getByRole("link", { name: "Declarar pago" }).waitFor();
     expect(await pagina.getByText("Saldada por notas", { exact: true }).count()).toBe(0);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("una nota A propone la alícuota de su factura (10,5) y se guarda con ella; con dos alícuotas arranca «sin elegir» y «Guardar» apagado", async () => {
+    // Una nota A necesita la condición de IVA de la empresa vigente a su fecha: datos fiscales confirmados.
+    await conDatosFiscales();
+    const { comprobanteId } = await compraConFactura(["10.5"]);
+    const abrir = async (id: string) => {
+      await ir(`/compras/facturas/${id}/notas/nueva?clase=credito`);
+      await pagina.getByLabel("Tipo").selectOption("NOTA_CREDITO_A");
+      await pagina.getByLabel("Punto de venta").fill("1");
+      await pagina.getByLabel("Número").fill(String(numeroUnico()));
+      await pagina.getByLabel("Fecha").fill("2026-11-12");
+      await pagina.getByLabel("Neto").pressSequentially("200");
+      await pagina.getByLabel("Total de la nota").pressSequentially("221");
+    };
+    await abrir(comprobanteId);
+    expect(await pagina.getByLabel("IVA", { exact: true }).inputValue()).toBe("10.5");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Guardar", exact: true }).dblclick();
+    await pagina.waitForURL(`**/compras/facturas/${comprobanteId}/notas`);
+    const guardada = await mundo.mundo.dueno.query<{ alicuota: string; iva: string }>(
+      `select i.alicuota, i.iva::text as iva from importe_por_alicuota i join comprobante_de_proveedor n on n.id = i.comprobante_id and n.empresa_id = i.empresa_id
+       where n.comprobante_asociado_id = $1 and n.empresa_id = $2`,
+      [comprobanteId, mundo.empresa],
+    );
+    expect(guardada.rows).toEqual([{ alicuota: "10.5", iva: "21.00" }]);
+    const mixta = await compraConFactura(["10.5", "21"]);
+    await abrir(mixta.comprobanteId);
+    expect(await pagina.getByLabel("IVA", { exact: true }).inputValue()).toBe("");
+    expect(await pagina.getByRole("button", { name: "Guardar", exact: true }).isDisabled()).toBe(
+      true,
+    );
+    expect(await notas(mixta.comprobanteId)).toBe(0);
     expect(vigilante.tomar()).toEqual([]);
   });
 
