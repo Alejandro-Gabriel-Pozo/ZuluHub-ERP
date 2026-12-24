@@ -39,7 +39,17 @@ export function armarMembreteDePresupuesto(
   const emisores = crearRepositorioDeEmisores(db.withTables<FiscalDb>());
   const datosFiscales = crearRepositorioDeDatosFiscales(db.withTables<FiscalDb>());
   const domicilios = crearRepositorioDeDomicilios(db.withTables<FiscalDb>());
+  /** Los Datos fiscales vigentes del emisor principal (los de la factura), o `null`. */
+  const datosFiscalesVigentes = async (empresa: EmpresaId, ahora: Date) => {
+    const emisor = await emisores.delPrincipal(empresa);
+    return emisor === null
+      ? null
+      : versionVigente(await datosFiscales.confirmadas(empresa, emisor.id), ahora);
+  };
   return {
+    async razonSocial(empresa, ahora) {
+      return (await datosFiscalesVigentes(empresa, ahora))?.razonSocial ?? null;
+    },
     async leer(empresa, sucursalDelPresupuesto, ahora) {
       const datosDeLaEmpresa = await empresas.obtener(empresa);
       const sucursal = await sucursales.obtener(empresa, sucursalDelPresupuesto);
@@ -47,11 +57,7 @@ export function armarMembreteDePresupuesto(
       if (datosDeLaEmpresa === null || sucursal === null) {
         throw new Error("el membrete no se puede leer");
       }
-      const emisor = await emisores.delPrincipal(empresa);
-      const datos =
-        emisor === null
-          ? null
-          : versionVigente(await datosFiscales.confirmadas(empresa, emisor.id), ahora);
+      const datos = await datosFiscalesVigentes(empresa, ahora);
       const domicilio =
         datos === null ? null : await domicilios.obtener(empresa, datos.domicilioFiscalId);
       const logo = await logoDelPresupuesto(piezas, empresa, sucursalDelPresupuesto);

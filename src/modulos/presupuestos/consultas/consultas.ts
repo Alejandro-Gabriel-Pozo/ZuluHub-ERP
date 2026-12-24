@@ -9,7 +9,7 @@ import type { Detalle } from "../persistencia/repositorio-de-presupuestos";
 import { DECLARACIONES_DE_CONSULTAS as D } from "./declaraciones";
 import { armarObtenerPdfDePresupuesto } from "./pdf";
 import { armarObtenerArchivoDeReferencia, armarVerReferenciasDePresupuesto } from "./referencias";
-import { armarVerPlantillaDePresupuesto } from "./plantilla";
+import { armarVerPlantillaDePresupuesto, armarVerTitularPropuesto } from "./plantilla";
 
 const LECTURA = { aislamiento: "read committed", soloLectura: true } as const;
 export const PRESUPUESTOS_POR_PAGINA = 100;
@@ -26,6 +26,7 @@ export type FichaDePresupuesto = Readonly<{ presupuesto: PresupuestoListado }> &
 export function crearConsultasDePresupuestos(dependencias: DependenciasDePresupuestos) {
   return {
     verPlantillaDePresupuesto: armarVerPlantillaDePresupuesto(dependencias),
+    verTitularPropuesto: armarVerTitularPropuesto(dependencias),
     obtenerPdfDePresupuesto: armarObtenerPdfDePresupuesto(dependencias),
     verReferenciasDePresupuesto: armarVerReferenciasDePresupuesto(dependencias),
     obtenerArchivoDeReferencia: armarObtenerArchivoDeReferencia(dependencias),

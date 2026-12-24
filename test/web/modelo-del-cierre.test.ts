@@ -505,6 +505,8 @@ describe("los cobros", () => {
     anulado: false,
     correccionPosible: true,
     ultimaCorreccion: null,
+    tickets: [] as readonly { id: string; numero: number; enlace: boolean }[],
+    aCuenta: false,
     ...cambios,
   });
   const conCobros = (a: AccionesDelCierre, ...cobros: ReturnType<typeof cobro>[]) =>
@@ -519,6 +521,33 @@ describe("los cobros", () => {
     expect(de({ concepto: null, quienPago: "Juan" })?.ingreso).toBe("Ingreso de dinero · Juan");
     expect(de({ concepto: null, quienPago: null })?.ingreso).toBe("Ingreso de dinero");
     expect(de({ concepto: "Seña", quienPago: null })?.importe).toBe(de(null)?.importe);
+  });
+
+  it("cada ticket del cobro lleva «Ticket N.º X»; el enlace solo si el servidor lo dio", () => {
+    const tickets = [
+      { id: "t1", numero: 7, enlace: true },
+      { id: "t2", numero: 9, enlace: false },
+    ];
+    expect(conCobros(TODO, cobro({ tickets }))?.[0]?.tickets).toEqual([
+      { id: "t1", rotulo: "Ticket N.º 7", href: "/ventas/tickets-del-dia/t1" },
+      { id: "t2", rotulo: "Ticket N.º 9", href: null },
+    ]);
+  });
+
+  it("el cobro a cuenta se rotula «Cobro a cuenta del {fecha de la jornada}» y quién pagó, si se sabe", () => {
+    const de = (ingreso: unknown) =>
+      modelo(
+        cierre({
+          fechaDeNegocio: "2026-03-05",
+          estado: "EN_AUDITORIA",
+          cobros: { cobros: [cobro({ aCuenta: true, ingreso })], hayMas: false },
+        }),
+      ).cobros?.[0]?.ingreso;
+    expect(de({ concepto: "Seña", quienPago: "Juan" })).toBe(
+      "Cobro a cuenta del 05/03/2026 · Juan",
+    );
+    expect(de({ concepto: null, quienPago: null })).toBe("Cobro a cuenta del 05/03/2026");
+    expect(de(null)).toBe("Cobro a cuenta del 05/03/2026");
   });
 
   it("el cobro anulado lleva «Anulado»; el que no, nada", () => {

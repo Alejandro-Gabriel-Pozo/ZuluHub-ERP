@@ -2,14 +2,10 @@ import { TEXTOS_DE_COBRAR_DE_LA_MESA } from "./textos-de-cobrar-de-la-mesa";
 import { TEXTOS_DE_VOLVER_DE_LA_MESA } from "./textos-de-volver-de-la-mesa";
 import type { FichaDePantalla } from "./ficha-de-mesas";
 import { TEXTOS_DE_CAPACIDAD } from "./textos-de-capacidad-de-la-mesa";
+import { SIN_CONSUMO } from "./textos-de-cerrar-sin-consumo";
 
 /**
- * LA FICHA DE LA PANTALLA «MESA» (SAL-B, la ficha de una mesa del salón; DDD:174: toda pantalla nueva nace con ficha). Declara lo que la pantalla ofrece: ruta y archivos, el acceso, los botones con la acción de permiso
- * que cada uno envía, los estados y cada texto con SU uso y SU fuente. Misma forma que `ficha-de-mesas.ts` (el tipo se importa de ahí: una regla, un lugar) y la comprueba `ficha-de-la-mesa.test.ts` contra el catálogo
- * de textos, el de permisos y el modelo, para que no se desfase. No crea acciones ni permisos: declara los que ya existen (`cuentas.*`, `comandas.enviar`, `salon.cambiar_mesa`).
- * La hoja de producto y el buscador son los de la venta rápida (`apps/web/ui/plantillas/venta/`, con `textosDeLaVenta`); no se duplican acá. Enviar a cocina, imprimir, anular un ítem enviado, cobrar, unir y dividir
- * son de los PR que siguen (SAL-C a SAL-E2): cuando lleguen suman sus botones a esta ficha. Sin textos pendientes: «Hay platos sin pedir» (la franja sobre «Cobrar») es de SAL-D.
- * Previene: un botón o un texto que nadie aprobó, y una ruta que se mueve sin que la ficha lo note.
+ * LA FICHA DE LA PANTALLA «MESA» (SAL-B, la ficha de una mesa del salón; DDD:174: toda pantalla nueva nace con ficha). Declara lo que la pantalla ofrece: ruta y archivos, el acceso, los botones con la acción de permiso que cada uno envía, los estados y cada texto con SU uso y SU fuente. Misma forma que `ficha-de-mesas.ts` (el tipo se importa de ahí: una regla, un lugar) y la comprueba `ficha-de-la-mesa.test.ts` contra el catálogo de textos, el de permisos y el modelo, para que no se desfase. No crea acciones ni permisos: declara los que ya existen (`cuentas.*`, `comandas.enviar`, `salon.cambiar_mesa`). La hoja de producto y el buscador son los de la venta rápida (`apps/web/ui/plantillas/venta/`, con `textosDeLaVenta`); no se duplican acá. Enviar a cocina, imprimir, anular un ítem enviado, cobrar, unir y dividir son de los PR que siguen (SAL-C a SAL-E2): cuando lleguen suman sus botones a esta ficha. Sin textos pendientes: «Hay platos sin pedir» (la franja sobre «Cobrar») es de SAL-D. Previene: un botón o un texto que nadie aprobó, y una ruta que se mueve sin que la ficha lo note.
  */
 
 const MAQUETA_APROBADA = {
@@ -86,6 +82,7 @@ export const FICHA_DE_LA_MESA = {
     "apps/web/ui/plantillas/salon/CobroDeLaMesa.cliente.tsx",
     "apps/web/app/s/app/(operacion)/salon/cuenta/[mesaId]/cobrar/page.tsx",
     "apps/web/ui/patrones/papel/BotonDeImprimir.cliente.tsx",
+    ...SIN_CONSUMO.archivos,
   ],
   rutas: ["/salon/cuenta/[mesaId]", "/salon/cuenta/[mesaId]/cobrar"],
   titulo: "salon.texto.admin_mesa_numero",
@@ -181,6 +178,7 @@ export const FICHA_DE_LA_MESA = {
       hace: { envia: "cuentas.anular" },
       sinPermiso: "APAGADO",
     },
+    SIN_CONSUMO.boton,
     {
       id: "cambiar-de-mesa",
       texto: "salon.texto.mesa_cambiar_de_mesa",
@@ -191,6 +189,7 @@ export const FICHA_DE_LA_MESA = {
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
     ...TEXTOS_DE_CAPACIDAD,
+    ...SIN_CONSUMO.textos,
     "salon.texto.admin_mesa_numero": {
       usos: ["título de la pantalla («Mesa 7»)", USO_DEL_MODELO],
       fuente: {

@@ -1,5 +1,8 @@
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
-import { cargarLaPlantilla } from "../../../../../../servidor/plantilla-de-presupuesto";
+import {
+  cargarElTitularPropuesto,
+  cargarLaPlantilla,
+} from "../../../../../../servidor/plantilla-de-presupuesto";
 import { nuevaClaveDePresupuesto } from "../../../../../../servidor/presupuestos";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { FormularioDeLaPlantilla } from "../../../../../../ui/plantillas/presupuestos/FormularioDeLaPlantilla.cliente";
@@ -11,10 +14,12 @@ export default async function PaginaDeLaPlantillaDePresupuesto() {
     const respuesta = await cargarLaPlantilla(contexto);
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
     const vigente = respuesta.dato;
+    const propuesto = await cargarElTitularPropuesto(contexto, vigente !== null);
     return (
       <FormularioDeLaPlantilla
         key={vigente?.version ?? 0}
         inicial={vigente?.datos ?? null}
+        titularPropuesto={propuesto}
         firma={vigente?.firma ?? null}
         accion={guardarPlantillaAccion.bind(null, {
           claveDeGuardado: nuevaClaveDePresupuesto(),

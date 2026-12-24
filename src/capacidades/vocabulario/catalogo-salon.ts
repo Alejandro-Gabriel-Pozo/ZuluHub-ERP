@@ -194,8 +194,50 @@ export const TEXTOS_DE_SALON = {
 
   // Dueño, 24/12/2026, hoja 7 punto 1 B (DEC-SAL-023): al anular o quitar el único plato de una cuenta de una mesa dividida.
   "salon.error.unico_plato_de_la_cuenta": {
-    porDefecto: "Es el único plato de esta cuenta. Cargá primero el correcto y después anulá este.",
-    largoMaximo: 90,
+    porDefecto:
+      "Es el único plato de esta cuenta. Cargá primero el correcto y después anulá este. Si no hay nada para cobrar, pedile a alguien con el permiso «Cerrar cuenta sin consumo».",
+    largoMaximo: 180,
+  },
+
+  // SUPUESTO (DEC-SAL-026) del orquestador (24/12/2026), por la delegación de textos: la cuenta cambió entre que se miró y se confirmó el cierre sin consumo.
+  "salon.error.cuenta_cambio": {
+    porDefecto: "La cuenta cambió mientras la mirabas. Revisala y volvé a intentar.",
+    largoMaximo: 80,
+  },
+
+  // Dueño, 24/12/2026, hoja 8 punto 6 (DEC-SAL-021): «Cerrar cuenta sin consumo».
+  "salon.texto.mesa_cerrar_sin_consumo": {
+    porDefecto: "Cerrar cuenta sin consumo",
+    largoMaximo: 30,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/modelo-de-la-mesa.ts",
+        nombre: "textosDeLaMesa",
+      },
+    ],
+  },
+  "salon.texto.mesa_cerrar_sin_consumo_aviso": {
+    porDefecto: "Se anulan los platos de esta cuenta y no se cobra nada.",
+    largoMaximo: 60,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/modelo-de-la-mesa.ts",
+        nombre: "textosDeLaMesa",
+      },
+    ],
+  },
+  "salon.texto.mesa_cerrar_sin_cobrar": {
+    porDefecto: "Cerrar sin cobrar",
+    largoMaximo: 20,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/modelo-de-la-mesa.ts",
+        nombre: "textosDeLaMesa",
+      },
+    ],
   },
 
   // Capacidad operativa del salón (dueño, 02/12/2026, «Sí, corregir comensales; aprobado»; DEC-SAL-011): los siete textos nuevos que aprobó con la maqueta.

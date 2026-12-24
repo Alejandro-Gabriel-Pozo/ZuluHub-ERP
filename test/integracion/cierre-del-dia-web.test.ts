@@ -90,6 +90,9 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
       consultasDeSalon: () => ({
         numerosDeMesaDeCuentas: () => Promise.resolve(ok([])),
       }),
+      // De qué ticket es cada cobro: tiene sus pruebas en `cuenta-corriente-cobranza-a-cuenta.test.ts` (ventas y libro reales).
+      origenesDeCobros: () =>
+        Promise.resolve(ok({ puedeVerTickets: false, porOrigen: new Map<string, never>() })),
       // Compras: el nombre del rubro de las salidas (su consulta tiene sus propias pruebas).
       consultasDeRubros: () => ({
         listarNombresDeRubros: async () => {

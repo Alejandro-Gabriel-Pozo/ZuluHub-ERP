@@ -23,6 +23,8 @@ export async function puedeAdministrarMesas(contexto: ContextoOperativo): Promis
  */
 export const puedeCambiarDeMesa = (contexto: ContextoOperativo): Promise<boolean> =>
   puedeLaAccion(contexto, "salon.cambiar_mesa");
+export const puedeCerrarSinConsumo = (contexto: ContextoOperativo): Promise<boolean> =>
+  puedeLaAccion(contexto, "salon.cerrar_sin_consumo");
 export const puedeUnirMesas = (contexto: ContextoOperativo): Promise<boolean> =>
   puedeLaAccion(contexto, "salon.unir");
 export const puedeDividirCuentas = (contexto: ContextoOperativo): Promise<boolean> =>

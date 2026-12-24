@@ -1991,6 +1991,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/plantilla"
     },
+    "presupuestos.verTitularPropuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/plantilla"
+    },
     "presupuestos.verPresupuesto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/[id]"
@@ -2034,6 +2038,10 @@
     "salon.anularItemEnviado": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/comandas"
+    },
+    "salon.cerrarSinConsumo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon"
     },
     "salon.cambiarDeMesa": {
       "estado": "CON_PANTALLA",

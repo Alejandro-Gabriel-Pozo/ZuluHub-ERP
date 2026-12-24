@@ -468,7 +468,7 @@
     }
   },
   "roles.accion.presupuestos.cambiar_datos_de_cobro": {
-    "porDefecto": "Cambiar el CBU y el alias de presupuestos",
+    "porDefecto": "Cambiar los datos de cobro y de firma de presupuestos",
     "usos": [
       {
         "como": "FUNCION",
@@ -477,7 +477,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-VEN-135"
+      "decision": "DEC-VEN-137"
     }
   },
   "roles.accion.usuarios.invitar": {
@@ -2380,6 +2380,19 @@
   },
   "roles.accion.salon.dividir": {
     "porDefecto": "Dividir una cuenta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
+  "roles.accion.salon.cerrar_sin_consumo": {
+    "porDefecto": "Cerrar cuenta sin consumo",
     "usos": [
       {
         "como": "FUNCION",

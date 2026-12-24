@@ -125,6 +125,7 @@ export {
   type CuentaAbiertaDeAncla,
 } from "./casos-de-uso/lecturas-de-cuenta";
 export { idDerivado } from "./dominio/id-derivado";
+export { motivoDeAnulacion } from "./dominio/motivo";
 export {
   calcularVuelto,
   type EntradaDeVuelto,

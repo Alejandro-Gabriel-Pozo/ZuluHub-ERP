@@ -85,6 +85,7 @@ export type PresupuestosDb = {
     alias: string | null;
     firmante: string;
     cargo: string;
+    titular: string | null;
     firma_id: string;
     huella: string;
     creada_por: string;

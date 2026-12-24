@@ -60,6 +60,10 @@ export type CobroDelCierre = Readonly<{
   anulado: boolean;
   /** Solo el cobro de un ingreso de dinero: por qué se cobró y quién pagó. */
   ingreso: Readonly<{ concepto: string | null; quienPago: string | null }> | null;
+  /** El ticket cobrado o, en un cobro a cuenta, todos a los que se aplicó; `enlace`: quien mira puede verlos (lo decide el servidor). */
+  tickets: readonly Readonly<{ id: string; numero: number; enlace: boolean }>[];
+  /** El cobro a cuenta de un cliente (Cuenta corriente): su fecha es la de la jornada que se mira. */
+  aCuenta: boolean;
   /** La jornada está en cierre y quien mira puede corregir: la misma regla del caso de uso (la pantalla no decide). */
   correccionPosible: boolean;
   ultimaCorreccion: Readonly<{ por: string | null; en: string; motivo: string }> | null;
