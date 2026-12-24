@@ -700,3 +700,18 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
   - Punto 10: «seguir así como criterio adoptado. Se revisa si el contador prefiere otro plazo.»
 - Criterio general: «en toda pantalla que se usa con el cliente adelante, ningún mensaje deja sin salida. Dice qué pasa, qué puede hacer esa persona y, si no puede, quién lo resuelve.» (DEC-PAN-138).
 - Origen: el dueño lo escribió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.
+
+## A-66. Hoja 4: permisos, anular y devolver, cierre del día y salón
+
+- Fecha: 23/12/2026
+- Fecha en hora de Argentina.
+- Cita: «B1 A, B2 B sin la excepción, B3 B, B4 A, B5 A, B6 A.»
+- Condiciones y textos:
+  - B1, tal como la dijo: «Texto: «No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «{nombre del permiso}».» El motivo se lee en pantalla sin tocar nada, también en celular. El servidor sigue controlando el permiso.»
+  - B1, alcance según el orquestador: rige donde un rechazo de permiso se muestra con el cliente adelante (Caja, Ventas, Salón, Reservas), igual que DEC-PAN-138. Que todo rechazo del servidor nombre el permiso es deuda diferida: un PR de unos 200 archivos, después de llegar a main.
+  - B2, tal como la dijo: «Sin excepción por «error de carga»: - Anular un ingreso en efectivo pide siempre el permiso de devolver, que es delegable, con motivo. - Anular es solo «el dinero nunca entró o fue un error de registro». Si se le entrega plata al cliente, es una devolución. Que la pantalla lo diga. - Quien no tiene el permiso puede cargar igual el ingreso correcto y seguir atendiendo. El equivocado lo anula alguien con permiso antes de cerrar la caja. - Un ingreso no se puede anular y devolver a la vez, ni dos veces, garantizado por la base de datos. - Un ingreso ya aplicado (seña, factura o saldo a favor) no se anula sin deshacer antes la aplicación. - Decime si el mismo hueco existe al anular una venta cobrada en efectivo. Si existe, va la misma» (lo recibido se corta acá; falta el final de la frase).
+  - B3, texto elegido: «Falta reconocer. Tocá «Reconocer» en cada punto y volvé a cerrar el día.»
+  - B4, resumen del orquestador: se pueden agregar productos a cada cuenta hija de una mesa dividida; rehacer la división, no.
+  - B5, texto elegido: «Enviá el pedido a la cocina para poder cobrar.»
+  - B6, resumen del orquestador: la cuenta previa para dejar en la mesa no se construye ahora; es requisito antes del primer cliente de restaurante.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.

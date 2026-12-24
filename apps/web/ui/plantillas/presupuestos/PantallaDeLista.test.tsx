@@ -56,5 +56,10 @@ describe("la tarjeta del presupuesto", () => {
       const caja = page.getByText(texto).element().getBoundingClientRect();
       expect(document.elementFromPoint(caja.left + 2, caja.top + 2)).toBe(enlace.element());
     }
+    expect(getComputedStyle(enlace.element()).textDecorationLine).toBe("none");
+    const peso = (t: string) => Number(getComputedStyle(page.getByText(t).element()).fontWeight);
+    const color = (t: string) => getComputedStyle(page.getByText(t).element()).color;
+    expect(peso("Total $ 1.234,50")).toBeGreaterThan(peso("Vale hasta 31/12/2026"));
+    expect(color("Vale hasta 31/12/2026")).not.toBe(color("Total $ 1.234,50"));
   });
 });
