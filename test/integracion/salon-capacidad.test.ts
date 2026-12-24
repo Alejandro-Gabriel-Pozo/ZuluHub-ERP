@@ -587,6 +587,14 @@ describe.skipIf(base === null)("salón: capacidad operativa", () => {
     // Dividir m3: los comensales quedan en la cuenta madre y las hijas no suman.
     const l1 = await platoEn(c3);
     const l2 = await platoEn(c3);
+    // Dividir exige todo enviado a cocina.
+    valorDe(
+      await m.salon.enviarACocina(e2.gerente, {
+        envioId: nuevoId(),
+        cuentaId: c3,
+        claveIdempotencia: nuevaClave(),
+      }),
+    );
     valorDe(
       await m.salon.dividirCuenta(e2.gerente, {
         divisionId: nuevoId(),
