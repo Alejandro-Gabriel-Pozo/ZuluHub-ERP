@@ -826,5 +826,6 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
 - Anotaciones del orquestador sobre la flecha (no son palabras del dueño):
   - «Emitir factura» (2 rutas) y `/compras/diferencias/[id]` quedan sin flecha por ahora: habría dos «Volver» con sentido distinto y ya tienen salida propia.
   - Cambiar la flecha de Emitir (vuelve un paso) es una idea futura que necesita el OK del dueño.
+- Anotación del orquestador (no es palabra del dueño en esta hoja): DEC-COM-229, el aviso «La factura tiene diferencias sin resolver.» al pagar, pasa a CONFIRMADA sin cambiar su contenido: la decisión ya estaba citada en la entrada («Un aviso, sin bloqueo. Si tres vías») y el texto lo aceptó el orquestador (fila 173).
 - Las respuestas a una hoja no son ningún «mergeá» ni autorizan migrar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
