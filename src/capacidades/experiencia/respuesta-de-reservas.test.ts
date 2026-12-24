@@ -34,7 +34,7 @@ describe("códigos públicos de Reservas", () => {
       "Se pueden vincular hasta 10 sucursales.",
     );
     expect(texto("reservas.error.demasiados_precios")).toBe(
-      "Son demasiados precios para guardar de una vez. Cargalos en partes.",
+      "Son demasiados precios para guardar de una vez. Cargalos en partes: vinculá de a una sucursal.",
     );
     expect(texto("reservas.error.tipo_ya_existe")).toBe("Ya existe un tipo con ese nombre");
     expect(texto("reservas.error.habitacion_ya_existe")).toBe(
