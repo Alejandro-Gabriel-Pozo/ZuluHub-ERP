@@ -11,30 +11,35 @@ import type { DependenciasDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { estadiaBloqueada, resumenParaLaConstancia } from "./estadias";
 import { anularPorCambio, marcarLasNoDormidas } from "./precio-por-cambio";
+import { fichaDelHuespedEnTx, fichaYaVinculada, type FichaDelHuesped } from "./ficha-del-huesped";
 import { traducirErrores } from "./traducir";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
 
 export type EntradaDeUnaEstadia = Readonly<{ estadiaId: string }>;
 export type SalidaDeUnCambioDeEstado = Readonly<{ estadia: Estadia; yaEstaba: boolean }>;
+export type SalidaDeRegistrarEntrada = SalidaDeUnCambioDeEstado &
+  /** `null` en una repetición de una entrada cuya estadía no tiene ficha: no se vuelve a escribir. */
+  Readonly<{ ficha: FichaDelHuesped | null }>;
 
 /**
  * Registrar la entrada (check-in) de una estadía confirmada (guard `estadias.registrar_entrada`; la sucursal en el alcance): pasa a EN_CASA con quién y cuándo. Rige desde el día de la
  * entrada y hasta la noche anterior a la salida (`ENTRADA_ANTES_DE_FECHA`, `ESTADIA_VENCIDA`). Repetición (`YA_ESTABA`): una estadía que ya está en casa devuelve `yaEstaba` sin escribir ni
  * auditar; desde cualquier otro estado, `TRANSICION_NO_PERMITIDA`. Concurrencia: la estadía se toma `FOR UPDATE` y el cambio es un `UPDATE` condicionado al estado.
+ * En la misma transacción arma la ficha del huésped (`fichaDelHuespedEnTx`, DEC-RES-101), que nunca traba la entrada.
  */
 export function armarRegistrarEntrada(dependencias: DependenciasDeReservas) {
   return async function registrarEntrada(
     contexto: ContextoOperativo,
     entrada: EntradaDeUnaEstadia,
-  ): Promise<R<SalidaDeUnCambioDeEstado>> {
+  ): Promise<R<SalidaDeRegistrarEntrada>> {
     if (!ES_UUID.test(entrada.estadiaId)) return err("IDENTIFICADOR_INVALIDO");
     const hoy = hoyDelPedido(contexto);
     if (!hoy.ok) return hoy;
     return traducirErrores(
       await dependencias.transacciones.ejecutar(
         { contexto },
-        async (tx): Promise<R<SalidaDeUnCambioDeEstado>> => {
+        async (tx): Promise<R<SalidaDeRegistrarEntrada>> => {
           const previo = await prepararCaso(
             tx,
             contexto,
@@ -45,7 +50,9 @@ export function armarRegistrarEntrada(dependencias: DependenciasDeReservas) {
           const actual = await estadiaBloqueada(tx, contexto, entrada.estadiaId);
           if (!actual.ok) return actual;
           const e = actual.valor;
-          if (e.estado === "EN_CASA") return ok({ estadia: e, yaEstaba: true });
+          if (e.estado === "EN_CASA") {
+            return ok({ estadia: e, yaEstaba: true, ficha: fichaYaVinculada(e) });
+          }
           if (e.estado !== "CONFIRMADA") return err("TRANSICION_NO_PERMITIDA");
           const puede = puedeRegistrarEntrada(
             hoy.valor,
@@ -66,7 +73,20 @@ export function armarRegistrarEntrada(dependencias: DependenciasDeReservas) {
             antes: { estado: e.estado },
             despues: { estado: cambiada.estado },
           });
-          return ok({ estadia: cambiada, yaEstaba: false });
+          const ficha = await fichaDelHuespedEnTx(
+            tx,
+            contexto,
+            dependencias.reglas,
+            previo.valor.persona,
+            e,
+          );
+          // Vincular la ficha sube la versión de la estadía: se devuelve la vigente, no la de antes del vínculo.
+          if (ficha.estado !== "VINCULADA") {
+            return ok({ estadia: cambiada, yaEstaba: false, ficha });
+          }
+          const vigente = await estadiaBloqueada(tx, contexto, e.id);
+          if (!vigente.ok) return vigente;
+          return ok({ estadia: vigente.valor, yaEstaba: false, ficha });
         },
       ),
       ["TRANSICION_NO_PERMITIDA"],

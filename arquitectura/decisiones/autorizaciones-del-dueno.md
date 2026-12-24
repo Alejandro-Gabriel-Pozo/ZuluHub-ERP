@@ -745,3 +745,14 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
 
 - Notas del orquestador: SUPUESTO vigente (el dueño indicó que su respuesta alcanza: es un sistema de gestión, no contable): el sistema guarda los tres importes (impreso, computable con tope neto por alícuota y excedente no computable) y el Libro IVA usa el computable; si el contador pide otra regla, se cambia sin tocar los datos guardados. El texto «Revisá el neto, la alícuota y el IVA» NO está aprobado para usar: es un texto propuesto sin usar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.
+
+## A-69. La ficha del huésped
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita, tal como la transmitió el orquestador:
+
+  > La ficha se busca y se crea al registrar la entrada o al recibir el primer pago, no con cada reserva. Así no quedan fichas de quienes no vinieron. Se busca por tipo y número de documento, y país si es pasaporte, siempre dentro de la misma empresa. Dos personas a la vez no pueden crear la misma ficha dos veces. Si ya existe, se propone y no se pisan sus datos sin confirmar. Quien paga puede no ser el huésped: se puede elegir una empresa o agencia. Un huésped sin documento no queda trabado: rige lo de QH-12. Crear la ficha no habilita cuenta corriente.
+
+- Notas del orquestador: un huésped sin documento se registra como alta rápida, se completa después y su seña no deja saldo a favor. «Al primer pago» y «paga otro» quedan para el cobro de la estadía, después de main.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.
