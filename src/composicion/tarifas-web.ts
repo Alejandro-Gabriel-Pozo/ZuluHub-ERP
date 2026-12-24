@@ -33,6 +33,7 @@ import {
   type LecturasParaLaGrilla,
   type TemporadaParaLaPantalla,
 } from "./precios-de-tarifas";
+import { aTarifa, type TarifaParaLaPantalla } from "./tarifa-para-la-pantalla";
 import {
   vinculosDeLaTarifa,
   type SucursalesParaVinculos,
@@ -44,6 +45,7 @@ import {
  * reactivar, sus conceptos, sus temporadas y los precios de cada una. Reglas: la sucursal la fija el servidor (sin sucursal, cierra); una tarifa de otra sucursal se trata como inexistente; el permiso lo decide cada caso de uso. Lista blanca de lo que
  * sale hacia la pantalla. Chequeo: `test/integracion/tarifas-web.test.ts`.
  */
+export type { TarifaParaLaPantalla } from "./tarifa-para-la-pantalla";
 export type DependenciasDeTarifasWeb = Readonly<{
   casosDeUso: () => Pick<
     CasosDeUsoDeTarifas,
@@ -69,16 +71,6 @@ export type DependenciasDeTarifasWeb = Readonly<{
   respuesta: DependenciasDeRespuesta;
 }>;
 
-export type TarifaParaLaPantalla = Readonly<{
-  id: string;
-  nombre: string;
-  redondeo: string;
-  pausada: boolean;
-  /** Va junta con la de otras sucursales. */
-  compartida: boolean;
-  version: number;
-}>;
-
 export type ConceptoParaLaPantalla = Readonly<{
   id: string;
   productoId: string;
@@ -99,24 +91,6 @@ export type FichaDeTarifaParaLaPantalla = TarifaParaLaPantalla &
 
 export type ListaDeTarifasParaLaPantalla = Readonly<{ tarifas: readonly TarifaParaLaPantalla[] }>;
 export type ProductoParaElegir = Readonly<{ id: string; nombre: string }>;
-
-type TarifaLeida = Readonly<{
-  id: string;
-  nombre: string;
-  redondeo: string;
-  estado: string;
-  version: number;
-  compartidaId: string | null;
-}>;
-
-const aTarifa = (t: TarifaLeida): TarifaParaLaPantalla => ({
-  id: t.id,
-  nombre: t.nombre,
-  redondeo: t.redondeo,
-  pausada: t.estado === "PAUSADA",
-  compartida: t.compartidaId !== null,
-  version: t.version,
-});
 
 export const rechazo = (d: DependenciasDeTarifasWeb, error: unknown): Respuesta<never> =>
   aRespuesta(

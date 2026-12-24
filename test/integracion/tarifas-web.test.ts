@@ -1,7 +1,7 @@
 import {
   desvincularLaSucursal,
   vincularLasSucursales,
-} from "../../src/composicion/vinculos-de-tarifas-web";
+} from "../../src/composicion/acciones-de-vinculos-web";
 import { crearConsultasDeEmpresas } from "../../src/modulos/empresas/publico";
 import { randomUUID } from "node:crypto";
 import pg from "pg";

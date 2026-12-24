@@ -28,7 +28,7 @@ import {
 import {
   desvincularLaSucursal,
   vincularLasSucursales,
-} from "../../../src/composicion/vinculos-de-tarifas-web";
+} from "../../../src/composicion/acciones-de-vinculos-web";
 import { agregarLaRegla, quitarLaRegla } from "../../../src/composicion/reglas-de-tarifas-web";
 import { RUTA_DE_LA_TARIFA, RUTA_DE_TARIFAS } from "../ui/plantillas/reservas/rutas-de-reservas";
 import type { ResultadoDeAccion } from "./acciones";
