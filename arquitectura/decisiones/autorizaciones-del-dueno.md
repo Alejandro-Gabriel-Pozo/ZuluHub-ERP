@@ -842,7 +842,7 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
   - 3: se construye después de main, con las demás migraciones.
   - 4: en la nota de cocina y en «sale ahora / después» queda solo que cambió, quién y cuándo, sin el texto anterior (DEC-SAL-024).
   - 5: dividir la cuenta no se deshace (reafirma DEC-SAL-016) y antes de confirmar se avisa «Esto no se deshace. Si te equivocás, corregí plato por plato.» (DEC-SAL-025).
-  - 6: adjuntos de factura: «empleado» es el rol Empleado, que ve y descarga; quien carga la factura (gerente, administrador, operador) sube. Queda sin asentar como decisión (ver la nota siguiente).
+  - 6: adjuntos de factura: «empleado» es el rol Empleado, que ve y descarga; quien carga la factura (gerente, administrador, operador) sube. PENDIENTE: no se asienta como decisión y el orquestador lo vuelve a preguntar (ver la nota siguiente).
   - 7: trazabilidad después de main, en este orden: cargas por script que firman como gerente, registro de acceso por grupo, historial de ingresos y descargas (DEC-AUD-007).
   - 8: no hay pantalla «quién hizo qué» por ahora (DEC-PAN-143).
   - 9: las flechas propias (ficha de mesa, cobro, ticket del cliente, mesas, impresoras, clientes) también llevan la palabra «Volver», en un PR aparte (DEC-PAN-144).
