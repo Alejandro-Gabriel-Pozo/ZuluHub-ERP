@@ -331,6 +331,10 @@
     "porDefecto": "Se superpone con la mesa {numero}",
     "marcadores": ["numero"]
   },
+  "salon.error.unico_plato_de_la_cuenta": {
+    "porDefecto": "Es el único plato de esta cuenta. Cargá primero el correcto y después anulá este.",
+    "largoMaximo": 90
+  },
   "salon.texto.capacidad_sillas": {
     "porDefecto": "Sillas"
   },

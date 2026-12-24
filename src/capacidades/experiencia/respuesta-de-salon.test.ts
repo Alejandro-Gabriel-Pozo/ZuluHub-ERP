@@ -17,6 +17,7 @@ describe("códigos públicos de «Mesas»", () => {
       SALON_MESA_SUPERPUESTA: "salon.error.se_superpone_con_la_mesa",
       SALON_SILLAS_INVALIDAS: "salon.texto.admin_escribi_un_numero_del_1_al_40",
       SALON_SERVICIO_NO_ABIERTO: "salon.texto.no_hay_un_servicio_abierto",
+      SALON_UNICO_PLATO_DE_LA_CUENTA: "salon.error.unico_plato_de_la_cuenta",
       SALON_UNIR_NO_SE_PUEDEN_UNIR: "salon.texto.unir_no_se_pueden_unir",
       SALON_UNIR_MESA_LIBRE: "salon.texto.unir_mesa_libre",
       SALON_UNIR_LA_MESA_YA_TIENE_UN_COBRO: "salon.texto.unir_la_mesa_ya_tiene_un_cobro",

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-SAL-021",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "En una cuenta de una mesa dividida se puede anular un plato enviado, pero nunca el último. Se lee: «Es el único plato de esta cuenta. Cargá primero el correcto y después anulá este.»",
+  "que_cambia": "Sin «Anular» en esas cuentas un plato mal enviado no se podía sacar. La base impide que la cuenta quede vacía. Los platos compartidos todavía no se anulan desde una cuenta.",
+  "donde": "Dueño 24/12/2026 (vía Padre), hoja 7, «1 B» con condiciones; migración 0246."
+}

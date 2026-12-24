@@ -167,6 +167,12 @@ export const TEXTOS_DE_SALON = {
     marcadores: ["numero"],
   },
 
+  // Dueño, 24/12/2026, hoja 7 punto 1 B (DEC-SAL-021): al anular o quitar el único plato de una cuenta de una mesa dividida.
+  "salon.error.unico_plato_de_la_cuenta": {
+    porDefecto: "Es el único plato de esta cuenta. Cargá primero el correcto y después anulá este.",
+    largoMaximo: 90,
+  },
+
   // Capacidad operativa del salón (dueño, 02/12/2026, «Sí, corregir comensales; aprobado»; DEC-SAL-011): los siete textos nuevos que aprobó con la maqueta.
   "salon.texto.capacidad_sillas": { porDefecto: "Sillas" },
   "salon.texto.capacidad_comensales": { porDefecto: "Comensales" },
