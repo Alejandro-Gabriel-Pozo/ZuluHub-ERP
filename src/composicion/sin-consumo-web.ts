@@ -6,7 +6,7 @@ import { leerElPedidoDeCerrarSinConsumo } from "./entradas-de-cuenta-de-mesa";
 import { accionDelSalon } from "./errores-de-salon";
 
 /**
- * «Cerrar cuenta sin consumo» desde la ficha de la mesa (DEC-SAL-022). La sucursal la pone el servidor; que la cuenta sea de ella, el permiso, el estado de la cuenta y los platos
+ * «Cerrar cuenta sin consumo» desde la ficha de la mesa (DEC-SAL-021). La sucursal la pone el servidor; que la cuenta sea de ella, el permiso, el estado de la cuenta y los platos
  * vistos los decide el caso de uso dentro de su transacción. Sale solo lo necesario para imprimir los avisos a cocina: nada de importes.
  */
 export type DependenciasDeSinConsumoWeb = Readonly<{

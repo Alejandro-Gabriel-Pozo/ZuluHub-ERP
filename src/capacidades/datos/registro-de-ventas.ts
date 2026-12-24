@@ -156,9 +156,9 @@ export const DATOS_DE_VENTAS = {
         fuente: FUENTE_DE_ANULAR_UN_ITEM,
       },
       {
-        para: "Motivo, obligatorio, con el que se cierra una cuenta de mesa sin cobrar nada; queda en el registro del cierre, en los avisos a la cocina y en la auditoría (DEC-SAL-022).",
+        para: "Motivo, obligatorio, con el que se cierra una cuenta de mesa sin cobrar nada; queda en el registro del cierre, en los avisos a la cocina y en la auditoría (DEC-SAL-021).",
         fuente:
-          "Dueño 24/12/2026, hoja 8 punto 6 «6 A» (arquitectura/decisiones/registro/DEC-SAL-022.json del repositorio de código)",
+          "Dueño 24/12/2026, hoja 8 punto 6 «6 A» (arquitectura/decisiones/registro/DEC-SAL-021.json del repositorio de código)",
       },
     ],
     consumidores: [ANULAR_EL_TICKET, ANULAR_UN_ITEM_ENVIADO, CERRAR_SIN_CONSUMO],

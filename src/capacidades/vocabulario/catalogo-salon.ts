@@ -187,7 +187,7 @@ export const TEXTOS_DE_SALON = {
     largoMaximo: 180,
   },
 
-  // Dueño, 24/12/2026, hoja 8 punto 6 (DEC-SAL-022): «Cerrar cuenta sin consumo».
+  // Dueño, 24/12/2026, hoja 8 punto 6 (DEC-SAL-021): «Cerrar cuenta sin consumo».
   "salon.texto.mesa_cerrar_sin_consumo": {
     porDefecto: "Cerrar cuenta sin consumo",
     largoMaximo: 30,

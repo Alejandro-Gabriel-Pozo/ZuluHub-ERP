@@ -7,7 +7,7 @@ import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { textosDeLaMesa, type PlatoArmado } from "./modelo-de-la-mesa";
 import { useCerrarSinConsumo, type CierreHecho } from "./useCerrarSinConsumo.cliente";
 
-/** «Cerrar cuenta sin consumo» en Chromium (DEC-SAL-022): el botón solo con permiso y platos; el motivo es obligatorio; manda los platos que se vieron; un toque de más no manda dos; los avisos salen de a uno. */
+/** «Cerrar cuenta sin consumo» en Chromium (DEC-SAL-021): el botón solo con permiso y platos; el motivo es obligatorio; manda los platos que se vieron; un toque de más no manda dos; los avisos salen de a uno. */
 const platos = [{ id: "l1" }, { id: "l2" }] as unknown as readonly PlatoArmado[];
 const cierre = (dato: CierreHecho) =>
   vi.fn<(pedido: unknown) => Promise<Respuesta<CierreHecho>>>(() =>

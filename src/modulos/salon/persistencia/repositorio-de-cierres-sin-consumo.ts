@@ -13,7 +13,7 @@ export type CierreSinConsumo = Readonly<{
   cerradaEn: Date;
 }>;
 
-/** Persistencia de las cuentas cerradas sin consumo (0248): SOLO inserción, dentro de la transacción del caso de uso y filtrando siempre por la empresa. */
+/** Persistencia de las cuentas cerradas sin consumo (0249): SOLO inserción, dentro de la transacción del caso de uso y filtrando siempre por la empresa. */
 export interface RepositorioDeCierresSinConsumo {
   insertar(empresa: EmpresaId, cierre: CierreSinConsumo): Promise<void>;
   /** `true` si esa cuenta ya se cerró sin consumo (repetir el pedido no escribe). */

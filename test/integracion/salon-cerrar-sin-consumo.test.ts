@@ -19,7 +19,7 @@ import {
 } from "./ventas-apoyo";
 
 /**
- * DEC-SAL-022 y migración 0248: «Cerrar cuenta sin consumo», contra la base real. Permiso propio, sucursal y empresa; registra lo que no se cobró y avisa a cocina lo enviado; no mueve stock; libera la mesa si era
+ * DEC-SAL-021 y migración 0249: «Cerrar cuenta sin consumo», contra la base real. Permiso propio, sucursal y empresa; registra lo que no se cobró y avisa a cocina lo enviado; no mueve stock; libera la mesa si era
  * la última; repetirlo o dos personas a la vez dejan un registro; contra agregar o cobrar pasa una sola; la base no deja registrar una cuenta abierta, cobrada o por otro importe.
  */
 const base = inject("baseDePruebas");
@@ -364,7 +364,7 @@ describe.skipIf(base === null)("salón: cerrar una cuenta sin consumo", () => {
 
   it("la reversión quita la tabla y sus funciones y se puede repetir", async () => {
     const sql = await readFile(
-      join(CARPETA_DE_MIGRACIONES, "reversiones", "0248_revertir_cuenta_cerrada_sin_consumo.sql"),
+      join(CARPETA_DE_MIGRACIONES, "reversiones", "0249_revertir_cuenta_cerrada_sin_consumo.sql"),
       "utf8",
     );
     await m.dueno.query(sql);

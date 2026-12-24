@@ -1,4 +1,4 @@
--- 0248_cuenta_cerrada_sin_consumo: el registro de cada cuenta de mesa que se cierra SIN COBRAR NADA (dueño, 24/12/2026, hoja 8, punto 6 A). Es la base del reporte por día y persona y conserva lo que se dejó de cobrar: al anular los platos el total de la cuenta queda en 0.
+-- 0249_cuenta_cerrada_sin_consumo: el registro de cada cuenta de mesa que se cierra SIN COBRAR NADA (dueño, 24/12/2026, hoja 8, punto 6 A). Es la base del reporte por día y persona y conserva lo que se dejó de cobrar: al anular los platos el total de la cuenta queda en 0.
 --
 -- QUÉ HACE (solo agrega: una tabla nueva, sus disparadores, permisos y políticas; no toca ninguna fila ni ninguna restricción):
 --  Una fila por cuenta (`cuenta_cerrada_sin_consumo_cuenta_uk`): dos toques o dos personas a la vez dejan UNA.

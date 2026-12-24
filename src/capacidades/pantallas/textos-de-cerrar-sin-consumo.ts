@@ -1,8 +1,8 @@
-/** «Cerrar cuenta sin consumo» en la ficha de la mesa (DEC-SAL-022): sus archivos, su botón y sus textos, en su propio archivo para que `ficha-de-la-mesa.ts` no pase del tope de líneas. */
+/** «Cerrar cuenta sin consumo» en la ficha de la mesa (DEC-SAL-021): sus archivos, su botón y sus textos, en su propio archivo para que `ficha-de-la-mesa.ts` no pase del tope de líneas. */
 const FUENTE = {
   decidio: "el dueño, 24/12/2026 (hoja 8, punto 6 «6 A»: el permiso nuevo y los textos de la hoja)",
   donde:
-    "Pedernal-docs: respuesta del dueño del 24/12/2026 transmitida por el orquestador (hoja 8, punto 6) y arquitectura/decisiones/registro/DEC-SAL-022.json del repositorio de código",
+    "Pedernal-docs: respuesta del dueño del 24/12/2026 transmitida por el orquestador (hoja 8, punto 6) y arquitectura/decisiones/registro/DEC-SAL-021.json del repositorio de código",
 } as const;
 const de = (...usos: string[]) => ({ usos, fuente: FUENTE }) as const;
 

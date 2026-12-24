@@ -50,7 +50,7 @@ const mismos = (a: readonly string[], b: readonly string[]): boolean => {
 };
 
 /**
- * `cerrarSinConsumo` (DEC-SAL-022): cierra la cuenta de una mesa (o una hija de una división) sin cobrar nada, en UNA transacción serializable. Guard
+ * `cerrarSinConsumo` (DEC-SAL-021): cierra la cuenta de una mesa (o una hija de una división) sin cobrar nada, en UNA transacción serializable. Guard
  * `salon.cerrar_sin_consumo` (es la ÚNICA acción: es el permiso que la autoriza). Registra lo que se deja de cobrar ANTES de anular; anula cada plato como se
  * anula hoy (lo que ya fue a cocina avisa «no preparar»; el stock no se mueve porque no hay ticket), anula la cuenta con el motivo y libera lo que dependía de
  * ella (la mesa, si era la última abierta). Una cuenta cobrada se rechaza (`CUENTA_CERRADA`). Repetir devuelve `yaExistia` sin escribir. Audita

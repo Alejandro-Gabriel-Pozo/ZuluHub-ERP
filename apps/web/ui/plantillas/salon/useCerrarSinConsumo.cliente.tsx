@@ -41,7 +41,7 @@ export type PropsDeCerrarSinConsumo = Readonly<{
 }>;
 
 /**
- * «Cerrar cuenta sin consumo» (DEC-SAL-022): el botón de una cuenta con platos, su confirmación y los avisos a cocina que salen. Vive en la pantalla de la mesa (no dentro de la cuenta) para que los avisos
+ * «Cerrar cuenta sin consumo» (DEC-SAL-021): el botón de una cuenta con platos, su confirmación y los avisos a cocina que salen. Vive en la pantalla de la mesa (no dentro de la cuenta) para que los avisos
  * sigan a la vista cuando la cuenta ya no está. Los avisos se imprimen DE A UNO: el siguiente aparece cuando el dispositivo declaró el anterior (sin impresora, todos a la vista). Sin textos propios.
  */
 export function useCerrarSinConsumo({

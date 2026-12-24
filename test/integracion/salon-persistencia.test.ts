@@ -71,9 +71,9 @@ describe.skipIf(base === null)("salón: la persistencia contra el esquema real",
       join(import.meta.dirname, "../../migraciones/0171_figuras_del_salon.sql"),
       "utf8",
     );
-    // Y los de cerrar una cuenta sin consumo (0248).
+    // Y los de cerrar una cuenta sin consumo (0249).
     const sinConsumo = await readFile(
-      join(import.meta.dirname, "../../migraciones/0248_cuenta_cerrada_sin_consumo.sql"),
+      join(import.meta.dirname, "../../migraciones/0249_cuenta_cerrada_sin_consumo.sql"),
       "utf8",
     );
     const deDisparadores = [
