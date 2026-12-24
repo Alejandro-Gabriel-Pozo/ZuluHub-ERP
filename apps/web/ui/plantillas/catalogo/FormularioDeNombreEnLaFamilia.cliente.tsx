@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
+import { nombreEnLaFamiliaDesdeTexto } from "../../../../../src/primitivas/texto/nombre-en-la-familia";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
@@ -11,6 +12,7 @@ import { ProveedorDeEnvioDeFormulario } from "../../patrones/EnvioDeFormulario.c
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { sinReiniciar } from "../../patrones/sin-reinicio";
 import { Pila } from "../../primitivas/Pila";
+import { useAvisarCambiosDeLaFamilia } from "./CambiosDeLaFamilia.cliente";
 import type { FilaDeMiembroArmada } from "./modelo-de-familia";
 
 export type PropsDeFormularioDeNombreEnLaFamilia = Readonly<{
@@ -35,6 +37,11 @@ export function FormularioDeNombreEnLaFamilia({
 }: PropsDeFormularioDeNombreEnLaFamilia) {
   const [resultado, enviar, enviando] = useActionState(accion, SIN_ERROR);
   const [nombre, setNombre] = useState(campo.valorInicial);
+  // Se compara como lo va a guardar el servidor (misma regla): un espacio de más no es un cambio y, al guardar, el aviso se va.
+  const leido = nombreEnLaFamiliaDesdeTexto(nombre);
+  useAvisarCambiosDeLaFamilia(
+    puede && (leido.ok ? leido.valor : nombre.trim()) !== campo.valorInicial,
+  );
   const error = resultado.error;
   const delCampo = error?.campo === "nombreEnLaFamilia";
   return (
