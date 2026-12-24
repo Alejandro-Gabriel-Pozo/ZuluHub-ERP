@@ -7,10 +7,7 @@
   },
   "caja.medios.aviso_efectivo_doble": {
     "porDefecto": "Hay dos medios \"Efectivo\" activos. En el arqueo usá \"{real}\" y no \"{manual}\".",
-    "marcadores": [
-      "real",
-      "manual"
-    ],
+    "marcadores": ["real", "manual"],
     "usos": [
       {
         "como": "FUNCION",
@@ -457,9 +454,7 @@
   "caja.ingreso.anular_pedi_permiso": {
     "porDefecto": "Si hay que devolverle plata al cliente, pedíselo a alguien con el permiso «{permiso}».",
     "largoMaximo": 160,
-    "marcadores": [
-      "permiso"
-    ],
+    "marcadores": ["permiso"],
     "usos": [
       {
         "como": "FUNCION",

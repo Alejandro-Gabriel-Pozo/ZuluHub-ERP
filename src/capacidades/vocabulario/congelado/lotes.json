@@ -31,9 +31,7 @@
   },
   "lotes.vencimiento.vence_en_dias": {
     "porDefecto": "Vence en {dias} días",
-    "marcadores": [
-      "dias"
-    ]
+    "marcadores": ["dias"]
   },
   "lotes.vencimiento.dar_de_baja": {
     "porDefecto": "Dar de baja por vencimiento"
