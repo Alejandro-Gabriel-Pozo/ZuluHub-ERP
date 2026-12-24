@@ -67,10 +67,12 @@ export const TEXTOS_DE_TARIFAS = {
     marcadores: ["sucursal"],
   },
   "reservas.error.demasiadas_sucursales": texto("Se pueden vincular hasta 10 sucursales."),
-  // La segunda oración la pidió el dueño al aprobar el tope (DEC-RES-087).
+  // Dice la salida: vincular de a una sucursal no tiene tope (DEC-RES-092).
   "reservas.error.demasiados_precios": {
-    ...texto("Son demasiados precios para guardar de una vez. Cargalos en partes."),
-    fuente: { decision: "DEC-RES-087" },
+    ...texto(
+      "Son demasiados precios para guardar de una vez. Cargalos en partes: vinculá de a una sucursal.",
+    ),
+    fuente: { decision: "DEC-RES-092" },
   },
   "reservas.tarifas.feriados": texto("Feriados"),
   "reservas.tarifas.agregar_feriado": texto("Agregar feriado"),

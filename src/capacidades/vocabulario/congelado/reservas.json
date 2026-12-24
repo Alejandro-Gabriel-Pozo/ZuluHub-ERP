@@ -1267,10 +1267,10 @@
     }
   },
   "reservas.error.demasiados_precios": {
-    "porDefecto": "Son demasiados precios para guardar de una vez. Cargalos en partes.",
+    "porDefecto": "Son demasiados precios para guardar de una vez. Cargalos en partes: vinculá de a una sucursal.",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-087"
+      "decision": "DEC-RES-092"
     }
   },
   "reservas.tarifas.feriados": {
