@@ -514,6 +514,65 @@ describe.skipIf(base === null)("reserva de la web", () => {
     ).toBe("3");
   });
 
+  it("NOMBRES (DEC-RES-081): sin `productos.ver` la ficha nombra lo cobrado en ESA estadía (alojamiento y cochera) y nada más del catálogo; otra estadía, sucursal o empresa no suman", async () => {
+    const r = await reservar(2);
+    const [estadiaId, otra] = r.estadiaIds as [string, string];
+    const alta = async (nombre: string) => ({
+      nombre,
+      id: await productoDeBase(dueno, a.empresa, { nombre }),
+    });
+    const alojamiento = await alta(nombreUnico("Alojamiento"));
+    const cochera = await alta(nombreUnico("Cochera"));
+    const ajeno = await alta(nombreUnico("Lavandería"));
+    await alta(nombreUnico("Frigobar"));
+    const pactar = async (estadia: string, productoId: string) =>
+      expect(
+        (
+          await casos.pactarPrecio(a.ctx(), {
+            id: randomUUID(),
+            estadiaId: estadia,
+            productoId,
+            total: "200",
+          })
+        ).ok,
+      ).toBe(true);
+    await pactar(estadiaId, alojamiento.id);
+    // La segunda noche queda libre y se cobra como cochera.
+    const vigente = await consultas.precioDeLaEstadia(a.ctx(), { estadiaId });
+    const segunda = vigente.ok ? vigente.valor.renglones.filter((x) => x.noche === dia(1)) : [];
+    dato(
+      await quitarElPrecio(d, a.ctx(), a.sucursal, {
+        estadiaId,
+        id: randomUUID(),
+        renglonIds: segunda.map((x) => x.id),
+        motivo: "Prueba",
+      }),
+    );
+    await pactar(estadiaId, cochera.id);
+    await pactar(otra, ajeno.id);
+
+    const soloVer = await personaConRolPropio(dueno, {
+      empresa: a.empresa,
+      sucursal: a.sucursal,
+      acciones: ["estadias.ver"],
+      ahora: ahoraDeLaCorrida(),
+    });
+    const precio = await consultas.precioDeLaEstadia(soloVer, { estadiaId });
+    expect(precio.ok ? precio.valor.productos.map((p) => p.nombre).sort() : precio.error).toEqual(
+      [alojamiento.nombre, cochera.nombre].sort(),
+    );
+    const ficha = dato(await ver(r.reservaId, soloVer));
+    const nombres = (id: string) =>
+      ficha.habitaciones
+        .find((h) => h.id === id)
+        ?.precio?.noches.flatMap((n) => n.conceptos.map((c) => c.producto));
+    expect(nombres(estadiaId)).toEqual([alojamiento.nombre, cochera.nombre]);
+    expect(nombres(otra)).toEqual([ajeno.nombre, ajeno.nombre]);
+    sinDatos(await ver(r.reservaId, soloVer, norte));
+    sinDatos(await ver(r.reservaId, b.ctx(), b.sucursal));
+    expect((await consultas.precioDeLaEstadia(b.ctx(), { estadiaId })).ok).toBe(false);
+  });
+
   it("AISLAMIENTO: un id mal formado, inexistente, de otra empresa o de otra sucursal es el genérico, sin datos", async () => {
     const r = await reservar(1);
     const deNorte = await reservar(1, a, norte);
