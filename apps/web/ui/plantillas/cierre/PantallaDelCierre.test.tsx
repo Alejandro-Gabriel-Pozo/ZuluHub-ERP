@@ -1086,6 +1086,18 @@ describe("de qué ticket es cada cobro (hoja 7, punto 3)", () => {
     },
   );
 
+  it("varios tickets van uno al lado del otro, no uno por renglón", async () => {
+    await ventana(390);
+    await render(pantalla(conTickets(true)));
+    const tope = (n: string) =>
+      page
+        .getByRole("link", { name: `Ticket N.º ${n}` })
+        .element()
+        .getBoundingClientRect().top;
+    await expect.element(page.getByRole("link", { name: "Ticket N.º 5" })).toBeVisible();
+    expect(tope("5")).toBe(tope("3"));
+  });
+
   it("sin permiso de ver tickets: el número se lee y no es un enlace", async () => {
     await render(pantalla(conTickets(false)));
     await expect.element(page.getByText("Ticket N.º 7")).toBeVisible();
