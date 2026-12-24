@@ -69,10 +69,8 @@ describe("«Poner precio»: la nota de la ventana y el total en $ 0", () => {
     expect(nota(poner("tarifas.ver", true, true, false))).toBeNull();
   });
 
-  it("usando tarifas sin poder escribirlo, quién puede; con las dos cosas, nada", () => {
-    expect(nota(poner(null, false, true, true))).toBe(
-      "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Ajustar el precio pactado».",
-    );
+  it("usando tarifas, pueda o no escribirlo, no se anota nada al lado de «Guardar»", () => {
+    expect(nota(poner(null, false, true, true))).toBeNull();
     expect(nota(poner(null, true, true, true))).toBeNull();
   });
 

@@ -109,7 +109,7 @@ export type PonerPrecioDeLaTarjeta =
       noches: string;
       /** Lo que se dice si el total escrito deja una noche en $ 0. */
       cero: string;
-      /** Que no hay tarifa que sirva, o quién puede escribir el precio. */
+      /** Que no hay tarifa que sirva y que se puede escribir a mano. */
       nota: string | null;
     }>;
 

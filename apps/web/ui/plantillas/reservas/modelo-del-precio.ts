@@ -65,10 +65,9 @@ function ponerDe(
           : faltaTarifa,
     };
   }
-  // Con ventana: sin poder escribirlo, quién puede; sin tarifa que sirva (y pudiendo escribirlo), eso y que se puede a mano.
-  const nota = !ajustar
-    ? conPermiso("roles.accion.estadias.ajustar_precio")
-    : tarifas.length === 0 && falta === null
+  // Con ventana solo se anota algo si no hay tarifa que sirva y se puede escribir: a quien usa tarifas sin poder escribirlo no se le dice «no tenés permiso» al lado de un «Guardar» que sí anda.
+  const nota =
+    aMano && tarifas.length === 0 && falta === null
       ? `${faltaTarifa} ${texto(d, "reservas.reserva.tambien_a_mano")}`
       : null;
   return {

@@ -1,3 +1,4 @@
+import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respuesta";
 import { TOPE_DE_CARACTERES_DEL_MOTIVO_DE_CANCELACION } from "../../../../../src/primitivas/texto/motivo-de-cancelacion-de-estadia";
 import { describe, expect, it, vi, type Mock } from "vitest";
@@ -571,13 +572,8 @@ describe("PantallaDeLaReserva", () => {
       );
       const ventana = await abrir();
       await expect.element(ventana.getByText("$ 70.000,00").first()).toBeVisible();
-      await expect
-        .element(
-          ventana.getByText(
-            "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Ajustar el precio pactado».",
-          ),
-        )
-        .toBeVisible();
+      // Puede guardar con la tarifa: no se le dice que no tiene permiso.
+      expect(ventana.getByText("No tenés permiso", { exact: false }).query()).toBeNull();
       expect(await violacionesDeAccesibilidad()).toEqual([]);
       await userEvent.dblClick(ventana.getByRole("button", { name: "Guardar" }));
       await expect.element(ventana).not.toBeInTheDocument();
@@ -616,6 +612,69 @@ describe("PantallaDeLaReserva", () => {
         total: "80000.00",
         visto: JSON.stringify([{ noche: "2026-12-12", total: "80000.00" }]),
       });
+    });
+
+    it("si el servidor rechaza, el aviso recibe el foco y queda a la vista", async () => {
+      const rechaza = vi.fn(() =>
+        Promise.resolve({
+          error: {
+            codigo: "FISCAL_VERSION_DESACTUALIZADA",
+            clave: "error.fiscal_version_desactualizada",
+            presentacion: "AVISO",
+          } as ErrorPublico,
+        }),
+      );
+      await page.viewport(390, 420);
+      try {
+        await render(
+          <PantallaDeLaReserva
+            reserva={armarLaReserva(
+              conOpciones({ faltaParaLasTarifas: null, tarifas: [RACK], hayConcepto: true }),
+              { copiarPrecio: true },
+            )}
+            acciones={{}}
+            poner={{ e1: rechaza }}
+            repartos={{ e1: verElReparto }}
+          />,
+        );
+        const ventana = await abrir();
+        await userEvent.click(ventana.getByRole("button", { name: "Guardar" }));
+        const aviso = ventana.getByText("Los datos cambiaron", { exact: false });
+        await expect.element(aviso).toBeInViewport();
+        expect(document.activeElement?.contains(aviso.element())).toBe(true);
+      } finally {
+        await page.viewport(390, 844);
+      }
+    });
+
+    it("a 360 px con letra de 24 px ningún importe del reparto se parte", async () => {
+      const antes = document.documentElement.style.fontSize;
+      try {
+        document.documentElement.style.fontSize = "24px";
+        await page.viewport(360, 844);
+        const caro = {
+          ...RACK,
+          noches: [{ noche: "2026-12-12", total: "1234567.89" }],
+          total: "1234567.89",
+        };
+        await mostrar(
+          conOpciones({ faltaParaLasTarifas: null, tarifas: [caro], hayConcepto: true }),
+          { copiarPrecio: true },
+        );
+        const ventana = await abrir();
+        const importes = [...ventana.element().querySelectorAll("dd")];
+        expect(importes).toHaveLength(2);
+        for (const dd of importes) {
+          const rango = document.createRange();
+          rango.selectNodeContents(dd);
+          // Un solo renglón de texto, dentro de la pantalla.
+          expect(new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size).toBe(1);
+          expect(rango.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
+        }
+      } finally {
+        document.documentElement.style.fontSize = antes;
+        await page.viewport(390, 844);
+      }
     });
 
     it("con dos habitaciones, cada botón «Poner precio» tiene su propio nombre", async () => {
