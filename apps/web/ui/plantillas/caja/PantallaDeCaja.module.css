@@ -127,26 +127,47 @@
   border: 0;
 }
 
+/* El campo trae un ancho propio que crece con la letra: acá se achica, y el subtotal baja de renglón si no entra. */
 .billete {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--espacio-3);
+  gap: var(--espacio-1) var(--espacio-3);
+}
+
+.billete > :first-child {
+  flex: 1 1 8rem;
+  min-width: 0;
+  max-width: 17rem;
 }
 
 .subtotal {
-  min-height: var(--objetivo-minimo);
   display: flex;
   align-items: center;
+  justify-content: flex-end;
+  min-width: 7rem;
+  min-height: var(--objetivo-minimo);
+  margin-left: auto;
   white-space: nowrap;
+}
+
+.subtotal:empty {
+  min-height: 0;
 }
 
 .fila {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--espacio-3);
+  gap: var(--espacio-1) var(--espacio-3);
   margin: 0;
+}
+
+.fila > :last-child {
+  margin-left: auto;
+  text-align: right;
 }
 
 .tono[data-tono="peligro"] {

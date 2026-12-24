@@ -39,6 +39,31 @@ const formulario = (
 const billete = (rotulo: string) => page.getByLabelText(rotulo, { exact: true });
 const medio = (nombre: string) => page.getByRole("group", { name: nombre });
 
+describe.each([360, 390])("contar en el celular (%i px): la pantalla no se ensancha", (ancho) => {
+  it.each(["16px", "24px", "28px"])(
+    "con letra de %s, vacío y con billetes y monedas cargados",
+    async (letra) => {
+      await page.viewport(ancho, 1600);
+      document.documentElement.style.fontSize = letra;
+      try {
+        // El margen de los costados de la pantalla real.
+        await render(<div style={{ padding: "0 16px" }}>{formulario()}</div>);
+        const sinDesborde = () => {
+          expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+        };
+        sinDesborde();
+        await userEvent.fill(billete("$ 10.000"), "1");
+        sinDesborde();
+        await userEvent.fill(billete("$ 20.000"), "150");
+        await userEvent.fill(page.getByLabelText("Monedas"), "100,50");
+        sinDesborde();
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
+    },
+  );
+});
+
 describe("Contar", () => {
   it("el efectivo muestra lo esperado, una fila por denominación y las monedas; los demás medios, lo esperado y su cuenta; es accesible", async () => {
     await render(formulario());
