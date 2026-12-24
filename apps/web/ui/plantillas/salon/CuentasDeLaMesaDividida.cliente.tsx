@@ -21,7 +21,7 @@ export type PropsDeCuentasDeLaMesaDividida = Readonly<{
 const faltaEnviar = (c: CuentaHijaArmada): boolean => !c.cobrada && c.hayParaEnviar;
 
 /**
- * Las cuentas de una mesa dividida (SAL-E2, S9): «Cuenta N · importe · Pendiente» o «Cobrada», y «Cobrar» en cada una que está lista (sin cobrar y con todos sus platos enviados); con platos sin enviar, apagado y con lo que hay que hacer. Cada cuenta se
+ * Las cuentas de una mesa dividida (SAL-E2, S9): «Cuenta N · importe · Pendiente» o «Cobrada», y «Cobrar» en cada una que está lista (sin cobrar y con todos sus platos enviados); con platos «Para enviar», apagado y con lo que hay que hacer; solo en espera, apagado sin texto (como en la mesa sin dividir). Cada cuenta se
  * cobra sola, con su ticket; al cobrar la última la mesa queda libre. Sin textos propios: todos llegan resueltos.
  */
 export function CuentasDeLaMesaDividida({
@@ -42,7 +42,7 @@ export function CuentasDeLaMesaDividida({
             {c.importe === null ? "" : ` · ${c.importe}`}
             {` · ${c.cobrada ? textos.cobrada : textos.pendiente}`}
           </span>
-          {puedeCobrar && (c.cobrable || faltaEnviar(c)) ? (
+          {puedeCobrar && (c.cobrable || faltaEnviar(c) || (!c.cobrada && c.hayEnEspera)) ? (
             <Boton
               deshabilitado={ocupado || !c.cobrable}
               motivo={faltaEnviar(c) ? enviarAntesDeCobrar : undefined}

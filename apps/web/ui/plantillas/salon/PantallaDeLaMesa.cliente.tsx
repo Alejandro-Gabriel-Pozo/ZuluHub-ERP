@@ -183,7 +183,9 @@ export function PantallaDeLaMesa({
   const agregarProductos =
     catalogo === null || cuentaActiva === null ? null : (
       <>
-        <h3 className={estilos["subtitulo"]}>{textos.agregar}</h3>
+        <h3 className={estilos["subtitulo"]}>
+          {hija === null ? textos.agregar : `${textos.agregar} · ${hija.titulo}`}
+        </h3>
         <CatalogoDeLaMesa
           key={cuentaActiva}
           secciones={catalogo.secciones}
@@ -240,6 +242,10 @@ export function PantallaDeLaMesa({
 
       {sePuedeOperar && sinCobrar.length > 0 ? (
         <>
+          {/* Sin cuenta elegida todavía no hay catálogo: el título dice para qué son los botones. */}
+          {hija === null && catalogo !== null ? (
+            <h3 className={estilos["subtitulo"]}>{textos.agregar}</h3>
+          ) : null}
           <ElegirCuentaDeLaDivision
             cuentas={sinCobrar}
             elegida={hija?.cuentaId ?? null}

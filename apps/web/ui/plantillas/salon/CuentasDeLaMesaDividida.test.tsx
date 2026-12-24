@@ -97,17 +97,19 @@ describe("CuentasDeLaMesaDividida", () => {
     await expect.element(page.getByRole("button", { name: "Cobrar" })).toBeDisabled();
   });
 
-  it("con platos sin enviar, «Cobrar» se ve apagado con lo que hay que hacer (DEC-SAL-017); la cobrada no dice nada", async () => {
+  it("con platos «Para enviar», «Cobrar» se ve apagado con lo que hay que hacer (DEC-SAL-017); solo en espera, apagado sin texto; la cobrada no ofrece nada", async () => {
     const m = montar(true, false, [
       hija(1, { cobrada: true, cobrable: false, hayParaEnviar: true }),
       hija(2, { cobrable: false, hayParaEnviar: true }),
       hija(3, { cobrable: false, hayEnEspera: true }),
     ]);
     await render(m.vista);
-    await expect.element(page.getByRole("button", { name: "Cobrar" })).toBeDisabled();
-    await expect
-      .element(page.getByRole("button", { name: "Cobrar" }))
-      .toHaveAccessibleDescription(SIN_ENVIAR);
+    const botones = page.getByRole("button", { name: "Cobrar" });
+    expect(botones.elements()).toHaveLength(2);
+    await expect.element(botones.nth(0)).toBeDisabled();
+    await expect.element(botones.nth(0)).toHaveAccessibleDescription(SIN_ENVIAR);
+    await expect.element(botones.nth(1)).toBeDisabled();
+    await expect.element(botones.nth(1)).toHaveAccessibleDescription("");
     expect(page.getByText(SIN_ENVIAR).elements()).toHaveLength(1);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });

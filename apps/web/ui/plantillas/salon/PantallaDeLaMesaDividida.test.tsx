@@ -234,3 +234,56 @@ describe("mesa dividida: a qué cuenta se escribe", () => {
     expect(cuentaN(2).elements()).toHaveLength(0);
   });
 });
+
+describe.each([390, 1280])("mesa dividida: título y alto de los platos (%i px)", (ancho) => {
+  afterEach(() => {
+    document.documentElement.style.fontSize = "";
+  });
+
+  it("«Agregar» sobre los botones hasta elegir; elegida la cuenta, «Agregar · Cuenta 2» sobre el catálogo", async () => {
+    await page.viewport(ancho, 900);
+    await render(pantalla(acciones()));
+    const titulos = () =>
+      page
+        .getByRole("heading", { name: /^Agregar/ })
+        .elements()
+        .map((h) => h.textContent);
+    await expect.element(cuentaN(2)).toBeVisible();
+    expect(titulos()).toEqual(["Agregar"]);
+    await userEvent.click(cuentaN(2));
+    await expect.element(page.getByRole("button", { name: /^Medialuna/ })).toBeVisible();
+    expect(titulos()).toEqual(["Agregar · Cuenta 2"]);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it.each(["", "24px"])(
+    "cada plato de la lista de cuentas mide menos de 100 px (letra «%s»)",
+    async (letra) => {
+      await page.viewport(ancho, 900);
+      document.documentElement.style.fontSize = letra;
+      await render(pantalla(acciones()));
+      await expect.element(cuentaN(1)).toBeVisible();
+      const platos = [...document.querySelectorAll("li li")];
+      expect(platos.length).toBe(3);
+      for (const p of platos) expect(p.getBoundingClientRect().height).toBeLessThan(100);
+    },
+  );
+});
+
+describe("mesa sin dividir", () => {
+  it("el catálogo sigue titulado «Agregar», sin número de cuenta", async () => {
+    await render(
+      pantalla(
+        acciones(),
+        {},
+        {
+          ...dividida,
+          estado: "EN_PEDIDO",
+          cuentas: [{ ...cuenta(1, [linea("a", "ENVIADA", "Milanesa")]), parte: null }],
+        },
+      ),
+    );
+    await expect.element(page.getByRole("heading", { name: "Agregar", exact: true })).toBeVisible();
+    expect(page.getByRole("heading", { name: /Cuenta/ }).elements()).toHaveLength(0);
+  });
+});

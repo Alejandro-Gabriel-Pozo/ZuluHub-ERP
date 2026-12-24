@@ -162,6 +162,7 @@ export const FICHA_DE_DIVIDIR_LA_CUENTA = {
       usos: [
         "rótulo «Cuenta N» de cada cuenta (plantilla con la N final)",
         "botón que elige a qué cuenta agregar (ElegirCuentaDeLaDivision.cliente.tsx, DEC-SAL-016)",
+        "título del catálogo con la cuenta elegida («Agregar · Cuenta N»)",
         USO_DEL_MODELO,
       ],
       fuente: SALON_APROBADO,
