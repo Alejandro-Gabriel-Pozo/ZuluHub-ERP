@@ -2,9 +2,9 @@
   "id": "DEC-RES-101",
   "fecha": "2026-12-24",
   "quien": "dueño",
-  "tipo": "CLIENTE",
+  "tipo": "DINERO",
   "estado": "CONFIRMADA",
-  "decision": "La ficha del huésped se busca y se crea al registrar la entrada, por tipo y número de documento en la empresa; si ya existe se propone sin pisar; sin documento no queda trabado.",
-  "que_cambia": "Registrar la entrada arma la ficha: documento nuevo, crea y vincula; existente, propone; sin documento, alta rápida; pasaporte sin país, entra sin ficha. No habilita cuenta corriente. «Al primer pago» y «paga otro» quedan para el cobro.",
-  "donde": "Dueño, 24/12/2026, vía orquestador; cita literal en autorizaciones-del-dueno.md A-69. El reparto en antes y después de main lo fijó el orquestador."
+  "decision": "Cargar a la habitación: solo a una estadía con entrada registrada y sin salida; el mozo ve habitación y titular antes de confirmar; un doble clic no carga dos veces.",
+  "que_cambia": "Con la salida a la vez pasa una sola cosa: entra en el saldo o se rechaza; lo garantiza la base. Lo cargado no se cobra ni cuenta en la caja del bar: entra a caja al cobrar la estadía. Los consumos siguen a la estadía si cambia de habitación.",
+  "donde": "Dueño 24/12/2026, hoja 8 (vía Padre), punto G. Respuesta: «1 A, 2 A, 3 A y permisos A, 4 A, 5 A, 6 A.» Texto completo: acta A-69."
 }

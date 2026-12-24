@@ -6,7 +6,7 @@ import { dejarConstancia, prepararCaso } from "./comun";
 import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
 
 /**
- * La ficha del huésped al registrar la entrada (DEC-RES-101), en la MISMA transacción que la entrada. La ficha es un cliente (`parte`) del directorio; la crea su puerto (`crearEnTx`), así las
+ * La ficha del huésped al registrar la entrada (DEC-RES-105), en la MISMA transacción que la entrada. La ficha es un cliente (`parte`) del directorio; la crea su puerto (`crearEnTx`), así las
  * reglas de documento y la unicidad por empresa viven una sola vez. NUNCA traba la entrada: lo que no se puede resolver queda como `SIN_FICHA` con su motivo. Nunca pisa datos de una ficha que
  * ya existe ni la vincula sola: la propone. Concurrencia: dos entradas a la vez con el mismo documento chocan en `parte_documento_uk`; la que pierde se reintenta y recibe la propuesta.
  * Idempotencia: la clave del alta es la estadía, y una estadía ya vinculada no vuelve a escribir.

@@ -26,7 +26,7 @@ export type SalidaDeRegistrarEntrada = SalidaDeUnCambioDeEstado &
  * Registrar la entrada (check-in) de una estadía confirmada (guard `estadias.registrar_entrada`; la sucursal en el alcance): pasa a EN_CASA con quién y cuándo. Rige desde el día de la
  * entrada y hasta la noche anterior a la salida (`ENTRADA_ANTES_DE_FECHA`, `ESTADIA_VENCIDA`). Repetición (`YA_ESTABA`): una estadía que ya está en casa devuelve `yaEstaba` sin escribir ni
  * auditar; desde cualquier otro estado, `TRANSICION_NO_PERMITIDA`. Concurrencia: la estadía se toma `FOR UPDATE` y el cambio es un `UPDATE` condicionado al estado.
- * En la misma transacción arma la ficha del huésped (`fichaDelHuespedEnTx`, DEC-RES-101), que nunca traba la entrada.
+ * En la misma transacción arma la ficha del huésped (`fichaDelHuespedEnTx`, DEC-RES-105), que nunca traba la entrada.
  */
 export function armarRegistrarEntrada(dependencias: DependenciasDeReservas) {
   return async function registrarEntrada(

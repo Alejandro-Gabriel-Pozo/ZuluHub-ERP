@@ -13,7 +13,7 @@ import {
 import { nombreUnico } from "./unicos";
 
 /**
- * La ficha del huésped al registrar la entrada (DEC-RES-101), con base real y roles reales. Previene: una entrada trabada por la ficha, dos fichas del mismo documento (dos recepcionistas a la
+ * La ficha del huésped al registrar la entrada (DEC-RES-105), con base real y roles reales. Previene: una entrada trabada por la ficha, dos fichas del mismo documento (dos recepcionistas a la
  * vez), una ficha existente pisada o vinculada sin confirmar, fichas de otra empresa y escrituras de más al repetir.
  */
 

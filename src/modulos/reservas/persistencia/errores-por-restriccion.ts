@@ -255,6 +255,7 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   renglon_moneda_ck: "NO_TRADUCIDA",
   renglon_origen_ck: "NO_TRADUCIDA",
   renglon_gratis_con_motivo_ck: "CORTESIA_SIN_MOTIVO",
+  renglon_noche_sin_cargo: "CORTESIA_SIN_MOTIVO",
   renglon_cortesia_ck: "MOTIVO_INVALIDO",
   renglon_estado_ck: "NO_TRADUCIDA",
   renglon_anulacion_ck: "NO_TRADUCIDA",
