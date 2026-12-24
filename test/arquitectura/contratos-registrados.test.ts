@@ -9,7 +9,7 @@ import { HAY_GIT, RAIZ, cargarDelRepo, ejecutar, type Contrato } from "./guardia
  */
 
 /** El día de la última renovación de los vencimientos del repositorio (como en `guardian-nucleo.test.ts`). */
-const AHORA = new Date("2026-12-21T12:00:00Z");
+const AHORA = new Date("2026-12-24T12:00:00Z");
 const IDS = ["huella-canonica", "desfase-de-argentina", "zona-de-argentina"] as const;
 
 const real = HAY_GIT ? cargarDelRepo(RAIZ) : null;
