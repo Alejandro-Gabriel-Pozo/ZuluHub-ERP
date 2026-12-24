@@ -21,8 +21,8 @@ import type { Web } from "./web";
 
 /**
  * De un error del cierre del día al código público que sale a la pantalla (ADR-016). Dos respuestas, solo las que la maqueta aceptada tiene con texto (DDD:123, 14/11/2026):
- * «Cambió algo mientras mirabas. Revisá y volvé a cerrar» para `CONTROLES_CAMBIARON` (la pantalla vuelve a leer los controles) y el genérico «Esta acción no está permitida» para
- * TODO lo demás que el negocio rechaza (un control que impide cerrar, uno sin reconocer, la jornada ya cerrada o sin empezar, un medio o un cobro inválido, un aporte que
+ * «Cambió algo mientras mirabas. Revisá y volvé a cerrar» para `CONTROLES_CAMBIARON` (la pantalla vuelve a leer los controles), «Falta reconocer…» para `CONTROLES_SIN_RECONOCER` (DEC-CAJ-144) y el genérico «Esta acción no está permitida» para
+ * TODO lo demás que el negocio rechaza (un control que impide cerrar, la jornada ya cerrada o sin empezar, un medio o un cobro inválido, un aporte que
  * no respondió, la clave repetida con otro contenido, la entrada con otra forma). El guard (`MODULO_*`, `SIN_PERMISO`), la empresa que no opera y la base ya traen su propio
  * código y pasan SIN CAMBIOS. Es EXHAUSTIVA por tipo: un error nuevo de cualquier caso de uso o consulta de la pantalla no compila hasta que se le dé su código.
  * Previene: que un error del cierre, de caja, de ventas o de identidad salga crudo a la pantalla, o que se invente un texto por cada regla del dominio.
@@ -143,14 +143,15 @@ type ErrorDeObjeto = Exclude<
   { codigo: "EMPRESA_NO_OPERA" }
 >["codigo"];
 
-/** Los que valen el genérico; `CONTROLES_CAMBIARON` tiene el aviso propio. */
+/** Los demás errores con forma de objeto y su código: el genérico salvo el que se indica; `CONTROLES_CAMBIARON` va aparte. */
 const ERRORES_DE_OBJETO_GENERICOS: Readonly<
   Record<Exclude<ErrorDeObjeto, "CONTROLES_CAMBIARON">, CodigoDeCierre>
 > = {
   JORNADA_CON_IMPEDIMENTOS: GENERICO,
   APORTE_NO_DISPONIBLE: GENERICO,
   CONTROLES_QUE_BLOQUEAN: GENERICO,
-  CONTROLES_SIN_RECONOCER: GENERICO,
+  // Con su propio aviso: dice qué tocar (DEC-CAJ-144).
+  CONTROLES_SIN_RECONOCER: "CIERRE_FALTA_RECONOCER",
   MEDIO_DEL_COBRO_CAMBIO: GENERICO,
 };
 
