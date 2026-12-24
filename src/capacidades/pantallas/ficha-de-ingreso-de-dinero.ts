@@ -11,8 +11,7 @@ const NUEVO = {
   donde: "arquitectura/decisiones/registro/DEC-CAJ-136.json",
 } as const;
 const AVISO_DE_ANULAR = {
-  decidio:
-    "el dueño (hoja 7, punto 4) y el orquestador por delegación (hoja 6b, A3), 24/12/2026; DEC-CAJ-145",
+  decidio: "el dueño, 24/12/2026 (hoja 7, punto 4, y hoja 9, punto 9); DEC-CAJ-145",
   donde: "arquitectura/decisiones/registro/DEC-CAJ-145.json",
 } as const;
 const REUTILIZADO = {
