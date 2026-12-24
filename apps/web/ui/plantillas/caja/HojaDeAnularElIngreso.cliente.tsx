@@ -50,6 +50,7 @@ export function HojaDeAnularElIngreso({
       referenciaIncierta={referenciaIncierta}
       rechazo={rechazo}
       motivoQueNoPuede={envio.motivoQueNoPuede}
+      enfocarAlAbrir
     >
       <p className={estilos["observacion"]}>
         {texto({}, "caja.ingreso.anular_solo_si")}{" "}

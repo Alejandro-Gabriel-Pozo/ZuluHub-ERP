@@ -20,6 +20,7 @@ import {
   type MedioDelIngreso,
 } from "./modelo-de-ingreso-de-dinero";
 import estilos from "./PantallaDeCaja.module.css";
+import { useFocoAlCerrarLaHoja } from "./useFocoAlCerrarLaHoja";
 
 /** Las acciones de servidor de la pantalla: reciben el pedido tal cual se armó y devuelven la respuesta ya traducida. */
 export type AccionesDeIngresoDeDinero = Readonly<{
@@ -139,11 +140,12 @@ function ResultadoDelIngreso({
   alCambiar: (estado: "registrado" | "anulando" | "anulado") => void;
   alOtroIngreso: () => void;
 }>) {
+  const foco = useFocoAlCerrarLaHoja();
   const { valores } = ingreso;
   const medio = medios.find((m) => m.medioDePagoId === valores.medioDePagoId);
   const cuenta = medio?.cuentas.find((c) => c.cuentaDeCobroId === valores.cuentaDeCobroId);
   return (
-    <div className={estilos["tarjeta"]}>
+    <div ref={foco.tarjeta("resultado")} tabIndex={-1} className={estilos["tarjeta"]}>
       <div className={estilos["renglon"]}>
         <strong>{texto({}, "caja.ingreso.hecho")}</strong>
         {estado === "anulado" ? (
@@ -169,9 +171,11 @@ function ResultadoDelIngreso({
           movimientoDeDineroId={ingreso.movimientoDeDineroId}
           anular={anular}
           alAnular={() => {
+            foco.alAnular("resultado");
             alCambiar("anulado");
           }}
           alCancelar={() => {
+            foco.alCancelar("resultado");
             alCambiar("registrado");
           }}
         />
