@@ -7,7 +7,7 @@ import { destinoDeVolver } from "./volver";
 import estilos from "./VolverDeLaPantalla.module.css";
 
 /** Las áreas donde la flecha ya está puesta; crece con cada tanda hasta cubrir toda la tabla. */
-const AREAS_CON_VOLVER = ["/caja/", "/catalogo/"];
+const AREAS_CON_VOLVER: readonly string[] = ["caja", "catalogo"];
 
 /**
  * La flecha «‹» junto al título (DEC-PAN-132): un enlace al padre de la pantalla, según la tabla de `volver.ts`. Siempre a un destino fijo (no el historial): no conserva filtros ni página de la lista.
@@ -17,7 +17,7 @@ export function VolverDeLaPantalla() {
   // Fuera de Next (pruebas del armazón) no hay ruta: no se dibuja nada.
   const ruta: string = usePathname() ?? "";
   const consulta = useSearchParams();
-  if (!AREAS_CON_VOLVER.some((area) => ruta.startsWith(area))) return null;
+  if (!AREAS_CON_VOLVER.includes(ruta.split("/")[1] ?? "")) return null;
   const destino = destinoDeVolver(ruta, (nombre) => consulta.get(nombre));
   if (destino === null) return null;
   return (

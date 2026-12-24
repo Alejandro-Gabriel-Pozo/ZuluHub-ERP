@@ -8,6 +8,7 @@ import { estadoDesdeTexto, paraLaLectura, type PresupuestoListado } from "../cas
 import type { Detalle } from "../persistencia/repositorio-de-presupuestos";
 import { DECLARACIONES_DE_CONSULTAS as D } from "./declaraciones";
 import { armarObtenerPdfDePresupuesto } from "./pdf";
+import { armarObtenerArchivoDeReferencia, armarVerReferenciasDePresupuesto } from "./referencias";
 import { armarVerPlantillaDePresupuesto } from "./plantilla";
 
 const LECTURA = { aislamiento: "read committed", soloLectura: true } as const;
@@ -26,6 +27,8 @@ export function crearConsultasDePresupuestos(dependencias: DependenciasDePresupu
   return {
     verPlantillaDePresupuesto: armarVerPlantillaDePresupuesto(dependencias),
     obtenerPdfDePresupuesto: armarObtenerPdfDePresupuesto(dependencias),
+    verReferenciasDePresupuesto: armarVerReferenciasDePresupuesto(dependencias),
+    obtenerArchivoDeReferencia: armarObtenerArchivoDeReferencia(dependencias),
 
     /** Los presupuestos de las sucursales del alcance de quien mira, del número más alto al más bajo, de a una página. */
     async listarPresupuestos(

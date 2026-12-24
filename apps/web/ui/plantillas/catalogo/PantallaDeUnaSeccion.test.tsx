@@ -9,7 +9,7 @@ import { PantallaDeUnaSeccion } from "./PantallaDeUnaSeccion";
 import { armarUnaSeccion, type UnaSeccionDeLaPantalla } from "./modelo-de-secciones";
 
 /**
- * Una sección de la carta en Chromium (maqueta `productos-secciones.html`): «Nombre», «Desactivar» / «Reactivar», sus productos con «Quitar» y «Agregar producto»; el botón ‹, la marca
+ * Una sección de la carta en Chromium (maqueta `productos-secciones.html`): «Nombre», «Desactivar» / «Reactivar», sus productos con «Quitar» y «Agregar producto»; la marca
  * «Desactivado», lo que pasa al tocar (qué producto viaja), el doble toque, el error debajo, sin permiso, «Página siguiente», el teclado y axe, tamaños y sin desborde en 390 y 1280 px.
  */
 const CAFES = { id: "s-1", nombre: "Cafés", activa: true, version: 3 };
@@ -128,13 +128,6 @@ describe("PantallaDeUnaSeccion", () => {
     await expect.element(page.getByRole("link", { name: "Agregar producto" })).toBeVisible();
   });
 
-  it("el botón ‹ vuelve a la lista con su nombre accesible", async () => {
-    await render(pantalla());
-    await expect
-      .element(page.getByRole("link", { name: "Volver a la lista" }))
-      .toHaveAttribute("href", "/catalogo/secciones");
-  });
-
   it("una sección desactivada lleva la marca «Desactivado» y ofrece «Reactivar»", async () => {
     await render(pantalla(dato({ ...CAFES, activa: false })));
     await expect.element(page.getByText("Desactivado")).toBeVisible();
@@ -220,13 +213,9 @@ describe("PantallaDeUnaSeccion", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("el teclado recorre ‹, «Nombre», «Desactivar», cada «Quitar» y «Agregar producto», con el foco a la vista", async () => {
+  it("el teclado recorre «Nombre», «Desactivar», cada «Quitar» y «Agregar producto», con el foco a la vista", async () => {
     await render(pantalla());
-    await verificarFoco(
-      page.getByRole("link", { name: "Volver a la lista" }).element() as HTMLElement,
-    );
-    await userEvent.tab();
-    expect(document.activeElement?.textContent).toBe("Nombre");
+    await verificarFoco(page.getByRole("link", { name: "Nombre" }).element() as HTMLElement);
     await userEvent.tab();
     expect(document.activeElement?.textContent).toBe("Desactivar");
     await userEvent.tab();

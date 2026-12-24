@@ -28,11 +28,6 @@ const QUITAR_DELEGADO = {
   decidio: "el orquestador por delegación (filas 173 y 174; DEC-0522)",
   donde: "comentario de src/capacidades/vocabulario/catalogo-catalogo.ts",
 } as const;
-const VOLVER_SUPUESTO = {
-  decidio:
-    "SUPUESTO (DEC-0434), pendiente de aprobación del dueño: nombre accesible del botón de volver",
-  donde: "arquitectura/decisiones y comentario de src/capacidades/vocabulario/catalogo-catalogo.ts",
-} as const;
 const NO_OFRECER = {
   decidio: "el dueño (DEC-CAT-043)",
   donde: "arquitectura/decisiones/registro/DEC-CAT-043.json",
@@ -185,10 +180,6 @@ export const FICHA_DE_SECCIONES_DE_CARTA = {
     "catalogo.seccion.titulo": {
       usos: ["secciones/page.tsx", "secciones/[id]/page.tsx", "secciones/[id]/nombre/page.tsx"],
       fuente: SECCIONES,
-    },
-    "catalogo.seccion.volver_a_la_lista": {
-      usos: ["catalogo/modelo-de-secciones.ts"],
-      fuente: VOLVER_SUPUESTO,
     },
     "fiscal.pantalla.listado_pagina_siguiente": {
       usos: ["catalogo/modelo-de-secciones.ts"],

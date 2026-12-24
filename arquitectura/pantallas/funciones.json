@@ -1963,7 +1963,15 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos"
     },
+    "presupuestos.obtenerArchivoDeReferencia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
     "presupuestos.obtenerPdfDePresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
+    "presupuestos.registrarReferenciaDePresupuesto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/[id]"
     },
@@ -1980,6 +1988,10 @@
       "ruta": "web:/s/app/presupuestos/plantilla"
     },
     "presupuestos.verPresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
+    "presupuestos.verReferenciasDePresupuesto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/[id]"
     },
