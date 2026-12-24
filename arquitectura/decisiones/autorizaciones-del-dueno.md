@@ -807,3 +807,18 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
   - La pregunta fue si `presupuestos.configurar_documento`, que queda sin ningún dato delegable al pasar el cargo y el titular a solo gerente, se deja delegable solo para ver (A) o vuelve a solo gerente (B).
   - Alcance: `configurar_documento` vuelve a solo gerente; lo construye Presupuestos en 0252 (DEC-VEN-140).
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-72. Hoja 10: desayuno incluido, alta rápida, ficha del huésped, datos sin guardar, ajustar imputación y archivo del presupuesto
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «1 A, 2 A, 3 A, 4 A (textos) y A (iPhone), 5 A, 6 A (control) y A (Quitar)»
+- Anotaciones del orquestador (no son palabras del dueño), qué es cada A:
+  - 1: «Desayuno incluido»: bajo cada noche que incluye algo se lee «{producto} incluido», con el nombre del producto. Hay 0 noches en $ 0 en las tres bases reales (DEC-RES-106).
+  - 2: una ficha de alta rápida puede ser responsable de una cuenta si tiene documento cargado; cambia el modelo de datos (migración 0214 o marca de atajo), después de llegar a main (DEC-CLI-005).
+  - 3: sin documento no se crea ficha; con documento se crea al entrar o al cargarlo con el huésped en la casa (DEC-RES-105, confirmada).
+  - 4: textos «Hay cambios sin guardar» (ya existente), «Si salís ahora se pierde lo que escribiste.», «Seguir editando» y «Salir sin guardar»; en Safari de iPhone y iPad no hay aviso (límite escrito) y no se conserva borrador (DEC-PAN-141).
+  - 5: «Ajustar imputación» de Compras: la misma regla y el mismo texto de la diferencia entre sucursales que al cargar un gasto (DEC-COM-240).
+  - 6: con archivo cargado se oculta el control vacío del navegador (cambiar es «Quitar» con confirmación más «Adjuntar», sin texto nuevo); «Quitar» pregunta «¿Quitar este archivo del presupuesto?» solo si hay archivo (DEC-VEN-141).
+- Las respuestas a una hoja no son ningún «mergeá» ni autorizan migrar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
