@@ -2019,6 +2019,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/comandas"
     },
+    "salon.cerrarSinConsumo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon"
+    },
     "salon.cambiarDeMesa": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]"

@@ -14,6 +14,7 @@ const PRUEBA_DEL_GRUPO = "apps/web/ui/componentes/GrupoDeOpciones.test.tsx";
 const CONTROL_DE_CANTIDAD = "apps/web/ui/plantillas/venta/ControlDeCantidad.cliente.tsx";
 // SAL-C: anular un ítem ya enviado desde la ficha de la mesa del salón (cantidad y motivo).
 const ANULAR_UN_ITEM_ENVIADO = "apps/web/ui/plantillas/salon/HojaDeAnularItem.cliente.tsx";
+const CERRAR_SIN_CONSUMO = "apps/web/ui/plantillas/salon/HojaDeCerrarSinConsumo.cliente.tsx";
 const FUENTE_DE_ANULAR_UN_ITEM =
   "Pedernal-docs/11-especificaciones/briefs/salon/SAL-C-cocina-e-impresion.md §1 y §3 (S6, anular un ítem ya enviado con motivo obligatorio y cantidad), decisión 155 de 11-especificaciones/decisiones-del-dueno-2026-11.md (con todo auditado: quién, cuándo y por qué) y la maqueta `salon.html` (carpeta de prototipos de Pedernal-docs 10-ux-ui, aprobada el 09/11/2026)";
 const FUENTE_DE_LA_VENTA =
@@ -154,9 +155,14 @@ export const DATOS_DE_VENTAS = {
         para: "Motivo, obligatorio, con el que se anula un ítem ya enviado a cocina desde la ficha de la mesa del salón; queda en el aviso a la cocina y en la auditoría.",
         fuente: FUENTE_DE_ANULAR_UN_ITEM,
       },
+      {
+        para: "Motivo, obligatorio, con el que se cierra una cuenta de mesa sin cobrar nada; queda en el registro del cierre, en los avisos a la cocina y en la auditoría (DEC-SAL-022).",
+        fuente:
+          "Dueño 24/12/2026, hoja 8 punto 6 «6 A» (arquitectura/decisiones/registro/DEC-SAL-022.json del repositorio de código)",
+      },
     ],
-    consumidores: [ANULAR_EL_TICKET, ANULAR_UN_ITEM_ENVIADO],
-    ponerPor: ["tickets.corregir", "cuentas.anular_linea"],
+    consumidores: [ANULAR_EL_TICKET, ANULAR_UN_ITEM_ENVIADO, CERRAR_SIN_CONSUMO],
+    ponerPor: ["tickets.corregir", "cuentas.anular_linea", "salon.cerrar_sin_consumo"],
     requiere: REQUIERE_VENTAS,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;
