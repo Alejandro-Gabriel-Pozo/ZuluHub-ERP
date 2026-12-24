@@ -679,12 +679,21 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
       await admitido;
       await armados.waitFor({ state: "hidden" });
     };
-    const cargarReserva = async (titular: string, tel: string, habitaciones: string[]) => {
+    const cargarReserva = async (
+      titular: string,
+      tel: string,
+      habitaciones: string[],
+      dni?: string,
+    ) => {
       await pagina.goto(`${mundo.url}/reservas/cargar-reserva`);
       await pagina.waitForLoadState("networkidle");
       const principal = pagina.getByRole("main");
       await principal.getByLabel("Titular", { exact: true }).fill(titular);
       await principal.getByLabel("Teléfono", { exact: true }).fill(tel);
+      if (dni !== undefined) {
+        await principal.getByLabel("Tipo de documento").selectOption("DNI");
+        await principal.getByLabel("Número de documento").fill(dni);
+      }
       for (const [i, nombre] of habitaciones.entries()) {
         if (i > 0) await principal.getByRole("button", { name: "Agregar habitación" }).click();
         const grupo = principal.getByRole("group", { name: `Habitación ${i + 1}` });
@@ -708,7 +717,7 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     const crear = (principal: Locator) =>
       principal.getByRole("link", { name: "Crear cliente a partir de este huésped" });
 
-    for (const nombre of ["104", "105", "106", "107"]) await agregarHabitacion(nombre);
+    for (const nombre of ["104", "105", "106", "107", "108"]) await agregarHabitacion(nombre);
 
     // «Pérez, Ana» se aloja en la «104» (con su teléfono): ya se alojó antes.
     await cargarReserva("Pérez, Ana", telefono, ["104"]);
@@ -798,6 +807,27 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await aviso(principal).waitFor();
     expect(await crear(principal).count()).toBe(0);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+
+    // Con el documento de una ficha que ya existe (la que dejó la entrada de la «102»): en vez de crear otra, «Vincular cliente» con esa, preguntando con su nombre.
+    await cargarReserva("Ana P.", "+54 9 299 555-1111", ["108"], "12345678");
+    const conDocumento = await deLaReserva("108");
+    principal = await abrir(conDocumento);
+    expect(await crear(principal).count()).toBe(0);
+    await principal.getByRole("button", { name: "Vincular cliente" }).first().click();
+    const vincular = pagina.getByRole("dialog", { name: "Vincular cliente" });
+    await vincular.getByText("¿Vincular a Pérez, Ana? No se puede deshacer.").waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const vinculo = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await vincular.getByRole("button", { name: "Vincular cliente" }).dblclick();
+    await vinculo;
+    await vincular.waitFor({ state: "hidden" });
+    expect(await sinCliente(conDocumento)).toBe(0);
+    expect(
+      await contar(
+        "select count(*)::text as n from parte where empresa_id = $1 and documento_numero = '12345678'",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
 
     // La página de vuelta con identificadores que no sirven termina en la ficha con el mensaje general y no vincula nada.
     await pagina.goto(

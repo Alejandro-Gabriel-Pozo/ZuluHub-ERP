@@ -2,7 +2,9 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import {
   buscarPartesDentro,
   nombreParaMostrar,
+  parteDelDocumentoDentro,
   posiblesDuplicadosDe,
+  type ParteDeUnDocumento,
   rolesActivosPorParte,
   type DuplicadoDeLista,
   type EntradaDeBuscarPartes,
@@ -67,6 +69,15 @@ export function armarConsultasDePartes(leer: Lector) {
       if (!r.ok) return r;
       return r.valor === "CURSOR_INVALIDO" ? err("CURSOR_INVALIDO") : ok(r.valor);
     },
+
+    /** La parte de la empresa con ese documento (solo id, nombre y si está activa); `null` si no hay. Guard `partes.ver`. */
+    parteConDocumento: (
+      contexto: ContextoOperativo,
+      entrada: Readonly<{ tipo: string; numero: string }>,
+    ): Promise<RDeConsulta<ParteDeUnDocumento | null>> =>
+      leer(contexto, DECLARACIONES_DE_CONSULTAS.parteConDocumento.accion, (tx) =>
+        parteDelDocumentoDentro(tx, contexto, { tipo: entrada.tipo, numero: entrada.numero }),
+      ),
 
     /** La ficha de una parte con sus roles y sus vínculos activos. `null` si no existe o es de otra empresa (indistinguibles). Guard `partes.ver`. */
     fichaDeParte: (

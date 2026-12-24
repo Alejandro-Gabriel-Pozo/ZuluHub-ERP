@@ -38,7 +38,7 @@ export function armarWebDeCompras({ conexiones, reglas }: BaseDeWeb) {
         transacciones: conexiones.transaccionesDeApp(),
         reglas,
         stock: crearPuertosDeStock({ reglas }),
-        egresoDeCaja: crearEgresoDeCaja(),
+        egresoDeCaja: crearEgresoDeCaja(reglas),
         ingresoDeCaja: crearIngresoDeCaja(),
         salidasDeCaja: crearSalidasParaCompras(),
         libroDeProveedores: crearLibroDeProveedores(),

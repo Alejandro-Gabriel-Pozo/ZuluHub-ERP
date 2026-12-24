@@ -56,6 +56,8 @@ export type PropsDePanelDeCuenta = Readonly<{
   hoy: string;
   /** Las cajas abiertas de la sucursal; con efectivo se elige una. */
   cajas: readonly Readonly<{ cajaId: string; nombre: string }>[];
+  /** `false` sin el módulo Caja: no se ofrece «Efectivo». */
+  admiteEfectivo: boolean;
   /** Las facturas abiertas del proveedor, de la más antigua a la más nueva. */
   facturas: readonly FacturaAbiertaParaElegir[];
   /** Las sucursales entre las que se reparte un anticipo; sin ninguna, el reparto es «Sin sucursal» al 100. */
@@ -76,6 +78,7 @@ export function PanelDeCuenta({
   accion,
   hoy,
   cajas,
+  admiteEfectivo,
   facturas,
   sucursales,
   textos,
@@ -243,7 +246,7 @@ export function PanelDeCuenta({
                       cambiarMedio(fila.id, { medio });
                     }}
                     textoDeElegir={textos.sinElegir}
-                    opciones={mediosParaLaFila(filas, fila).map((m) => ({
+                    opciones={mediosParaLaFila(filas, fila, admiteEfectivo).map((m) => ({
                       valor: m,
                       etiqueta: textos.medios[m],
                     }))}
@@ -269,7 +272,7 @@ export function PanelDeCuenta({
                   ) : null}
                 </Pila>
               ))}
-              {sePuedeAgregarUnMedio(filas) ? (
+              {sePuedeAgregarUnMedio(filas, admiteEfectivo) ? (
                 <Boton
                   variante="secundaria"
                   alTocar={() => {
