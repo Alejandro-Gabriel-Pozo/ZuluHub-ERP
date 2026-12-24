@@ -39,6 +39,6 @@ export function textosDeAdjuntos(): TextosDeAdjuntos {
     tamanoInvalido: texto({}, "compras.adjuntos.error_tamano"),
     tope: texto({}, "compras.adjuntos.error_tope"),
     noSePudo: texto({}, "compras.adjuntos.error_subida"),
-    almacenNoDisponible: texto({}, "compras.adjuntos.error_almacen"),
+    almacenNoDisponible: texto({}, "error.adjuntos_no_disponibles"),
   };
 }

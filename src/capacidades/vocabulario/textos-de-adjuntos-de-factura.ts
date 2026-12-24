@@ -36,8 +36,4 @@ export const TEXTOS_DE_ADJUNTOS_DE_FACTURA = {
     120,
   ),
   "compras.adjuntos.error_subida": texto("No se pudo subir el archivo. Probá de nuevo.", 120),
-  "compras.adjuntos.error_almacen": texto(
-    "Los adjuntos no están disponibles. Avisá al administrador.",
-    120,
-  ),
 } as const;

@@ -59,6 +59,11 @@ export const TEXTOS_DEL_NUCLEO = {
         archivo: "src/composicion/presupuestos-web.ts",
         nombre: "traducirErrorDePresupuestos",
       },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/adjuntos/textos-de-adjuntos.ts",
+        nombre: "textosDeAdjuntos",
+      },
     ],
     fuente: { decision: "DEC-PAN-145" },
   },

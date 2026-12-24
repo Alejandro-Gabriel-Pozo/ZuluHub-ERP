@@ -93,7 +93,9 @@ describe("subir y anular adjuntos de una factura desde la pantalla", () => {
     expect(r).toMatchObject({
       ok: false,
       motivo,
-      error: { codigo: "COMPRAS_ACCION_NO_PERMITIDA" },
+      error: {
+        codigo: motivo === "ALMACEN" ? "ADJUNTOS_NO_DISPONIBLES" : "COMPRAS_ACCION_NO_PERMITIDA",
+      },
     });
   });
 

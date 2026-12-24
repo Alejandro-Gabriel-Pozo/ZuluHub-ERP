@@ -58,7 +58,9 @@ const MOTIVOS: Readonly<Record<string, MotivoDeSubida>> = {
 const rechazo = (motivo: MotivoDeSubida): ResultadoDeSubida<never> => ({
   ok: false,
   motivo,
-  error: errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA"),
+  error: errorDeCodigo(
+    motivo === "ALMACEN" ? "ADJUNTOS_NO_DISPONIBLES" : "COMPRAS_ACCION_NO_PERMITIDA",
+  ),
 });
 
 async function conMotivo<T, S>(

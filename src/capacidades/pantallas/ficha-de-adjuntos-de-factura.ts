@@ -24,7 +24,7 @@ const TEXTOS = {
   "compras.adjuntos.error_tamano": texto("archivo vacío o de más de 10 MB"),
   "compras.adjuntos.error_tope": texto("ya hay 10"),
   "compras.adjuntos.error_subida": texto("la subida falló"),
-  "compras.adjuntos.error_almacen": texto("almacén sin configurar o caído"),
+  "error.adjuntos_no_disponibles": texto("almacén sin configurar o caído"),
 };
 
 const ARCHIVOS = [

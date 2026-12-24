@@ -2071,20 +2071,6 @@
     },
     "largoMaximo": 120
   },
-  "compras.adjuntos.error_almacen": {
-    "porDefecto": "Los adjuntos no están disponibles. Avisá al administrador.",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/compras/adjuntos/textos-de-adjuntos.ts",
-        "nombre": "textosDeAdjuntos"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-COM-245"
-    },
-    "largoMaximo": 120
-  },
   "compras.cuenta.pagar_a_cuenta": {
     "porDefecto": "Pagar a cuenta",
     "usos": [
