@@ -25,6 +25,7 @@ export type PrecioLeido = Readonly<{
   }>[];
   total: string | null;
   opciones?: Readonly<{
+    faltaParaLasTarifas: "estadias.pactar_precio" | "tarifas.ver" | null;
     tarifas: readonly Readonly<{
       tarifaId: string;
       nombre: string;
@@ -36,12 +37,12 @@ export type PrecioLeido = Readonly<{
 }>;
 
 /**
- * Qué se ofrece para las noches sin precio. Sin opciones leídas, nada. Quien no puede pactar ni escribir ve quién puede; quien puede pero no tiene con qué (ni tarifa que sirva ni precio a mano),
- * quién carga una tarifa (DEC-PAN-138: ningún mensaje deja sin salida).
+ * Qué se ofrece para las noches sin precio. Sin opciones leídas, nada. Si no hay con qué (ni una tarifa ni precio a mano), se dice por qué y quién lo resuelve (DEC-PAN-138): a quien le falta un permiso
+ * para las tarifas, ese permiso; a quien las puede usar y ninguna le sirve, quién carga una. Nunca se dice que no hay tarifa a quien no las puede ver.
  */
 function ponerDe(
   precio: PrecioLeido,
-  puede: Readonly<{ pactar: boolean; ajustar: boolean }>,
+  ajustar: boolean,
   d: DiccionarioResuelto,
 ): PonerPrecioDeLaTarjeta | null {
   const opciones = precio.opciones ?? null;
@@ -53,13 +54,12 @@ function ponerDe(
     tipo: "AVISO",
     aviso: texto(d, clave, { permiso: texto(d, permiso) }),
   });
-  if (!puede.pactar && !puede.ajustar) {
-    return aviso("reservas.reserva.sin_precio_sin_permiso", "roles.accion.estadias.pactar_precio");
-  }
-  const tarifas = puede.pactar ? opciones.tarifas : [];
-  const aMano = puede.ajustar && opciones.hayConcepto;
+  const { tarifas, faltaParaLasTarifas: falta } = opciones;
+  const aMano = ajustar && opciones.hayConcepto;
   if (tarifas.length === 0 && !aMano) {
-    return aviso("reservas.reserva.falta_tarifa", "roles.accion.tarifas.crear");
+    return falta === null
+      ? aviso("reservas.reserva.falta_tarifa", "roles.accion.tarifas.crear")
+      : aviso("reservas.reserva.sin_precio_sin_permiso", `roles.accion.${falta}`);
   }
   return {
     tipo: "VENTANA",
@@ -79,7 +79,7 @@ function ponerDe(
       totalParaMostrar: formatearImporte(t.total),
     })),
     aMano,
-    nota: puede.ajustar
+    nota: ajustar
       ? null
       : texto(d, "reservas.reserva.a_mano_pide_permiso", {
           permiso: texto(d, "roles.accion.estadias.ajustar_precio"),
@@ -96,7 +96,7 @@ export function precioDe(
   precio: PrecioLeido | null,
   puede: Readonly<{
     ajustar: boolean;
-    /** `estadias.pactar_precio`: copiar un precio y ponerlo con una tarifa. */
+    /** `estadias.pactar_precio`: copiar un precio. */
     copiar: boolean;
     cortesia: boolean;
     /** La habitación está confirmada o en la casa. */
@@ -136,10 +136,7 @@ export function precioDe(
       ),
       importe: mostrar(precio.total),
     },
-    poner:
-      faltan && puede.abierta
-        ? ponerDe(precio, { pactar: puede.copiar, ajustar: puede.ajustar }, d)
-        : null,
+    poner: faltan && puede.abierta ? ponerDe(precio, puede.ajustar, d) : null,
     textos: {
       editar: texto(d, "catalogo.accion.editar"),
       quitar: texto(d, "catalogo.accion.quitar"),

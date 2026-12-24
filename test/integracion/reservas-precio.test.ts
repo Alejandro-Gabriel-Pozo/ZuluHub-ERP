@@ -257,6 +257,7 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
       expect(valor(await con("70000")).total).toBe("210000.00");
       // Sin noches sin precio no queda nada que ofrecer.
       expect(valor(await consultas.opcionesDePrecio(operador(), { estadiaId: e.id }))).toEqual({
+        faltaParaLasTarifas: null,
         tarifas: [],
         hayConcepto: false,
       });
@@ -342,6 +343,22 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
         ahora: ahoraDeLaCorrida(),
       });
       expect(error(await casos.pactarPrecio(soloAjustar, conTarifa))).toBe("SIN_PERMISO");
+      // A quien le falta un permiso para las tarifas se le dice cuál, no que no hay ninguna.
+      for (const [acciones, falta] of [
+        [["estadias.ver", "estadias.ajustar_precio"], "estadias.pactar_precio"],
+        [["estadias.ver", "estadias.pactar_precio"], "tarifas.ver"],
+        [["estadias.ver", "estadias.pactar_precio", "tarifas.ver"], null],
+      ] as const) {
+        const quien = await personaConRolPropio(dueno, {
+          empresa: m.empresa,
+          sucursal: m.sucursal,
+          acciones: [...acciones],
+          ahora: ahoraDeLaCorrida(),
+        });
+        const o = valor(await consultas.opcionesDePrecio(quien, { estadiaId: e.id }));
+        expect(o.faltaParaLasTarifas).toBe(falta);
+        expect(o.tarifas.length > 0).toBe(falta === null);
+      }
       expect(await vigentes(e.id)).toEqual([]);
       expect(await auditorias("PRECIO_PACTADO", e.id)).toBe(0);
     });

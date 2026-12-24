@@ -489,7 +489,10 @@ describe("PantallaDeLaReserva", () => {
 
     it("con tarifa se ve lo que va a quedar antes de guardar; un doble toque manda una vez; pasa axe", async () => {
       enviados.length = 0;
-      await mostrar(conOpciones({ tarifas: [RACK], hayConcepto: true }), { copiarPrecio: true });
+      await mostrar(
+        conOpciones({ faltaParaLasTarifas: null, tarifas: [RACK], hayConcepto: true }),
+        { copiarPrecio: true },
+      );
       const ventana = await abrir();
       await expect.element(ventana.getByText("$ 70.000,00").first()).toBeVisible();
       await expect
@@ -508,10 +511,13 @@ describe("PantallaDeLaReserva", () => {
 
     it("a mano pide el total y no deja guardar vacío", async () => {
       enviados.length = 0;
-      await mostrar(conOpciones({ tarifas: [], hayConcepto: true }), { ajustarPrecio: true });
+      await mostrar(conOpciones({ faltaParaLasTarifas: null, tarifas: [], hayConcepto: true }), {
+        ajustarPrecio: true,
+      });
       const ventana = await abrir();
       const guardar = ventana.getByRole("button", { name: "Guardar" });
       await expect.element(guardar).toBeDisabled();
+      expect(ventana.getByRole("combobox").query()).toBeNull();
       for (const cero of ["0", "0,00"]) {
         await userEvent.fill(ventana.getByLabelText("Importe"), cero);
         await userEvent.tab();
@@ -521,14 +527,19 @@ describe("PantallaDeLaReserva", () => {
       expect(await violacionesDeAccesibilidad()).toEqual([]);
       await userEvent.click(guardar);
       await expect.element(ventana).not.toBeInTheDocument();
-      expect(Object.fromEntries(enviados[0] as FormData)).toEqual({
-        tarifaId: "",
-        total: "80000.00",
-      });
+      // Sin tarifas no hay selector: viaja solo el total.
+      expect(Object.fromEntries(enviados[0] as FormData)).toEqual({ total: "80000.00" });
     });
 
     it("sin permiso o sin tarifa no hay botón: dice quién puede", async () => {
-      await mostrar(conOpciones({ tarifas: [RACK], hayConcepto: true }), {});
+      await mostrar(
+        conOpciones({
+          faltaParaLasTarifas: "estadias.pactar_precio",
+          tarifas: [],
+          hayConcepto: true,
+        }),
+        {},
+      );
       await expect
         .element(
           page.getByText(
@@ -540,7 +551,7 @@ describe("PantallaDeLaReserva", () => {
     });
 
     it("sin tarifa que sirva ni precio a mano, quién carga una tarifa", async () => {
-      await mostrar(conOpciones({ tarifas: [], hayConcepto: false }), {
+      await mostrar(conOpciones({ faltaParaLasTarifas: null, tarifas: [], hayConcepto: false }), {
         ajustarPrecio: true,
         copiarPrecio: true,
       });

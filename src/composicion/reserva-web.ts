@@ -80,6 +80,7 @@ export type HabitacionDeLaReserva = Readonly<{
     total: string | null;
     /** Con qué se puede poner precio a las noches sin él; `null` si no falta ninguna, la estadía está cerrada o no se pudo leer. */
     opciones: Readonly<{
+      faltaParaLasTarifas: "estadias.pactar_precio" | "tarifas.ver" | null;
       tarifas: readonly Readonly<{
         tarifaId: string;
         nombre: string;

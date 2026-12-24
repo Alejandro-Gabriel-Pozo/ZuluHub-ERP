@@ -601,7 +601,11 @@ describe.skipIf(base === null)("reserva de la web", () => {
     ).rows[0]?.r as string;
     const precio = async () => dato(await ver(reservaId)).habitaciones[0]?.precio;
     // Sin precio previo ni tarifa no hay de dónde tomar el concepto: no se ofrece ninguna forma.
-    expect((await precio())?.opciones).toEqual({ tarifas: [], hayConcepto: false });
+    expect((await precio())?.opciones).toEqual({
+      faltaParaLasTarifas: null,
+      tarifas: [],
+      hayConcepto: false,
+    });
     const producto = await productoDeBase(dueno, a.empresa, { nombre: nombreUnico("Alojamiento") });
     const pactado = await casos.pactarPrecio(a.ctx(), {
       id: randomUUID(),
@@ -620,7 +624,11 @@ describe.skipIf(base === null)("reserva de la web", () => {
         motivo: "Prueba",
       }),
     );
-    expect((await precio())?.opciones).toEqual({ tarifas: [], hayConcepto: true });
+    expect((await precio())?.opciones).toEqual({
+      faltaParaLasTarifas: null,
+      tarifas: [],
+      hayConcepto: true,
+    });
     const pedido = { estadiaId, id: randomUUID(), total: "150" };
     const poner = (p: unknown = pedido, ctx = a.ctx(), sucursal = a.sucursal) =>
       ponerElPrecio(d, ctx, sucursal, p);

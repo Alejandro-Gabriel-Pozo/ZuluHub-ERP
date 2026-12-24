@@ -39,14 +39,17 @@ export function VentanaDePonerPrecio({
       // Un total en cero no se guarda (es una cortesía, con su botón): el texto decimal tiene que traer algún dígito distinto de cero.
       completo={tarifa !== undefined || (aMano && /[1-9]/.test(total))}
     >
-      <Selector
-        dato="tarifa-del-precio"
-        etiqueta={poner.rotuloDeTarifas}
-        nombre="tarifaId"
-        valor={elegida}
-        alCambiar={setElegida}
-        opciones={poner.opciones}
-      />
+      {/* Sin tarifas no hay nada que elegir: queda solo el importe. */}
+      {poner.tarifas.length === 0 ? null : (
+        <Selector
+          dato="tarifa-del-precio"
+          etiqueta={poner.rotuloDeTarifas}
+          nombre="tarifaId"
+          valor={elegida}
+          alCambiar={setElegida}
+          opciones={poner.opciones}
+        />
+      )}
       {tarifa === undefined ? null : (
         <dl className={estilos["vistaPrevia"]}>
           {tarifa.noches.map((n) => (

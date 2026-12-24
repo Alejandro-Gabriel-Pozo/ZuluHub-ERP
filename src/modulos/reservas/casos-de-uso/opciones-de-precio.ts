@@ -32,7 +32,9 @@ export type OpcionDeTarifa = Readonly<{
   total: string;
 }>;
 export type OpcionesDePrecio = Readonly<{
-  /** Vacío sin `estadias.pactar_precio` o `tarifas.ver`, o si ninguna tarifa activa de la sucursal cotiza esta estadía. */
+  /** El permiso que le falta a la persona para usar las tarifas; `null` si puede (o si no falta ninguna noche). */
+  faltaParaLasTarifas: "estadias.pactar_precio" | "tarifas.ver" | null;
+  /** Vacío si le falta un permiso o si ninguna tarifa activa de la sucursal cotiza esta estadía. */
   tarifas: readonly OpcionDeTarifa[];
   /** Si hay de dónde tomar el concepto de un precio escrito a mano. */
   hayConcepto: boolean;
@@ -85,15 +87,22 @@ export async function opcionesDePrecioEnTx(
     ),
   );
   if (libres.size === 0 || !estaAbierta(estadia.estado)) {
-    return ok({ tarifas: [], hayConcepto: false });
+    return ok({ faltaParaLasTarifas: null, tarifas: [], hayConcepto: false });
   }
   const puede = async (accion: ClaveAccion) =>
     (await exigirAccion(reglas, accion, () => tx.autorizacion.delActor(contexto))).ok;
-  const conTarifa = (await puede("estadias.pactar_precio")) && (await puede("tarifas.ver"));
-  const tarifas = conTarifa
-    ? await tarifasQueSirven(tx, contexto, reglas, estadia, libres)
-    : ok([]);
+  const falta = !(await puede("estadias.pactar_precio"))
+    ? "estadias.pactar_precio"
+    : !(await puede("tarifas.ver"))
+      ? "tarifas.ver"
+      : null;
+  const tarifas =
+    falta === null ? await tarifasQueSirven(tx, contexto, reglas, estadia, libres) : ok([]);
   if (!tarifas.ok) return tarifas;
   const concepto = await productoDeLaCortesia(tx, contexto, estadia, vigentes);
-  return ok({ tarifas: tarifas.valor, hayConcepto: concepto !== null });
+  return ok({
+    faltaParaLasTarifas: falta,
+    tarifas: tarifas.valor,
+    hayConcepto: concepto !== null,
+  });
 }

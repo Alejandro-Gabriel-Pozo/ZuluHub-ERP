@@ -275,6 +275,7 @@ export const FICHA_DE_RESERVA = {
     "roles.accion.estadias.pactar_precio": aDecidir("nombre del permiso en el motivo"),
     "roles.accion.estadias.ajustar_precio": aDecidir("nombre del permiso en la nota"),
     "roles.accion.tarifas.crear": aDecidir("nombre del permiso en el motivo"),
+    "roles.accion.tarifas.ver": aDecidir("nombre del permiso en el motivo"),
     "fiscal.pantalla.emitir_precio": { usos: [USO_DEL_PRECIO, "título"], fuente: PRECIO },
     "ventas.venta.total": { usos: [USO_DEL_PRECIO, "total de la habitación"], fuente: PRECIO },
     "catalogo.precio.sin_precio": { usos: [USO_DEL_PRECIO, "noche sin precio"], fuente: PRECIO },
