@@ -714,10 +714,10 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
 
 - Fecha: 24/12/2026
 - Fecha en hora de Argentina.
-- Cita: «PARTE 2: 1 A pero no ahora, 2 sí con cambios en d, e y f.»
+- Cita: «PARTE 2: 1 A pero no ahora, 2 sí con cambios en d, e y f.» (el punto 2, textos de rechazo de «Devolver» un ingreso, lo asienta Caja; acá van los puntos 1 y 3 y el B6 de la hoja 4).
 - Condiciones y textos, tal como se transmitieron:
-  - IVA de la factura de compra: «A, como requisito antes de que un cliente real cargue facturas de compra. No construir nada ahora.» Para cuando se haga: «Se guarda siempre el IVA impreso, y la deuda es el total del papel.» «Si el impreso se aparta del calculado más que la tolerancia, avisa y pide motivo, para atajar errores de tipeo. No deja sin salida.» «El reparto entre sucursales sigue la regla del mayor resto.» «Mientras tanto, solo el camino 1. Nunca retocar el neto ni cargar IVA como "Otro tributo".»
-  - Corregir el costo: «Confirma que "Corregir el costo" sigue siendo requisito antes del primer cliente real.»
+  - IVA de la factura de compra: «1. A, como requisito antes de que un cliente real cargue facturas de compra. No construir nada ahora. Condiciones para cuando se haga:» «Se guarda siempre el IVA impreso, y la deuda es el total del papel.» «Si el impreso se aparta del calculado más que la tolerancia, avisa y pide motivo, para atajar errores de tipeo. No deja sin salida.» «El reparto entre sucursales sigue la regla del mayor resto.» «Mientras tanto, solo el camino 1. Nunca retocar el neto ni cargar IVA como "Otro tributo".»
+  - Corregir el costo: «3. De acuerdo. Confirma que "Corregir el costo" sigue siendo requisito antes del primer cliente real.»
   - Cuenta previa de mesas (B6 de la hoja 4): «B6 A» y «HDN tiene platos cargados».
   - Consulta pendiente al contador, anotada por el orquestador: art. 12 de la ley de IVA (crédito limitado al neto por alícuota): si el IVA impreso es mayor, ¿el excedente se registra como IVA no computable?; ¿y si es menor?
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.
