@@ -59,6 +59,14 @@ export const FICHA_DE_SERVICIOS = {
     "ventas.servicio.abierto": { usos: [USO_DE_LA_FRANJA, USO_DE_LA_LISTA], fuente: DEL_DUENO },
     "ventas.servicio.cerrado": { usos: [USO_DE_LA_LISTA, USO_DEL_DETALLE], fuente: DEL_DUENO },
     "ventas.servicio.mesas_abiertas": { usos: [USO_DE_LA_FRANJA], fuente: DEL_DUENO },
+    "ventas.servicio.mesas_abiertas_sin_lista": {
+      usos: [USO_DE_LA_FRANJA],
+      fuente: {
+        decidio: "el dueño, 24/12/2026 (DEC-CAJ-148)",
+        donde:
+          "arquitectura/decisiones/autorizaciones-del-dueno.md, acta A-70; apps/web/ui/plantillas/servicio/FranjaDelServicio.cliente.tsx",
+      },
+    },
     "ventas.servicio.total_cobrado": { usos: [USO_DEL_DETALLE], fuente: DEL_DUENO },
     "ventas.servicio.abrio": { usos: [USO_DEL_DETALLE], fuente: DEL_DUENO },
     "ventas.servicio.cerro": { usos: [USO_DEL_DETALLE], fuente: DEL_DUENO },

@@ -332,6 +332,20 @@ export const TEXTOS_DE_VENTAS = {
     ],
     fuente: { decision: "DEC-VEN-010" },
   },
+  // Debajo del encabezado cuando no hay ninguna mesa para nombrar: quien cierra el servicio no ve el salón.
+  "ventas.servicio.mesas_abiertas_sin_lista": {
+    porDefecto:
+      "Hay mesas abiertas. Avisale a quien atiende el salón para que las cobre o las libere.",
+    largoMaximo: 100,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        nombre: "textosDelServicio",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-148" },
+  },
   // El total cobrado de un servicio, en su detalle.
   "ventas.servicio.total_cobrado": {
     porDefecto: "Total cobrado",

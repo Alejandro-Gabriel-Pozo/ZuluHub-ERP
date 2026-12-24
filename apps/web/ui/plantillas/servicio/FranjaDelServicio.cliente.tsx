@@ -27,7 +27,10 @@ export type PropsDeFranjaDelServicio = Readonly<{
   /** El servicio abierto de la sucursal, o `null` si no hay. */
   servicio: ServicioAbierto | null;
   acciones: AccionesDelServicio;
-  textos: Pick<TextosDelServicio, "abrir" | "cerrar" | "abierto" | "mesasAbiertas" | "abrio">;
+  textos: Pick<
+    TextosDelServicio,
+    "abrir" | "cerrar" | "abierto" | "mesasAbiertas" | "mesasAbiertasSinLista" | "abrio"
+  >;
   /** La pantalla ya tiene su acción principal («Cobrar»): «Abrir servicio» no compite con ella. */
   conOtraAccionPrincipal?: boolean | undefined;
 }>;
@@ -43,7 +46,7 @@ function mesasDeLaRespuesta(dato: unknown): readonly string[] | null {
 /**
  * La franja «abrir/cerrar el servicio» (SAL-SRV, D7), la misma en la venta rápida y en el salón: con servicio abierto dice «Servicio N», «Abierto» y desde qué hora, y ofrece UN botón, «Cerrar servicio»;
  * sin servicio, ofrece «Abrir servicio». El servidor decide el permiso, la jornada y las mesas; la pantalla no replica ninguna regla: el rechazo se muestra como viene (el genérico) y, si cerrar se
- * rechazó porque quedan mesas con cuenta abierta, la lista de esas mesas. Cada envío es idempotente por intento (ver `useEnvioDeCaja`): el doble toque es un solo servicio. Con una respuesta hecha, la
+ * rechazó porque quedan mesas con cuenta abierta, la lista de esas mesas, o a quién avisar si no hay ninguna para nombrar (quien cierra no ve el salón; DEC-CAJ-148). Cada envío es idempotente por intento (ver `useEnvioDeCaja`): el doble toque es un solo servicio. Con una respuesta hecha, la
  * pantalla se recarga.
  */
 export function FranjaDelServicio({
@@ -109,11 +112,15 @@ export function FranjaDelServicio({
       {mesas === null ? null : (
         <div role="alert">
           <p className={estilos["suave"]}>{textos.mesasAbiertas}</p>
-          <ul className={estilos["mesas"]}>
-            {mesas.map((mesa, posicion) => (
-              <li key={`${mesa}-${String(posicion)}`}>{mesa}</li>
-            ))}
-          </ul>
+          {mesas.length === 0 ? (
+            <p className={estilos["suave"]}>{textos.mesasAbiertasSinLista}</p>
+          ) : (
+            <ul className={estilos["mesas"]}>
+              {mesas.map((mesa, posicion) => (
+                <li key={`${mesa}-${String(posicion)}`}>{mesa}</li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </section>

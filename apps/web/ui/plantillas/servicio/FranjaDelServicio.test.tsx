@@ -96,6 +96,7 @@ describe("franja del servicio", () => {
     await expect.element(page.getByText("Mesas con cuenta abierta")).toBeVisible();
     await expect.element(page.getByText("Mesa 4")).toBeVisible();
     await expect.element(page.getByText("Mesa 7")).toBeVisible();
+    expect(document.body.textContent).not.toContain("Avisale a quien atiende el salón");
     expect(cerrar.mock.calls[0]?.[0]).toEqual({ servicioId: SERVICIO.servicioId });
     expect(router.refresh).not.toHaveBeenCalled();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
@@ -107,7 +108,12 @@ describe("franja del servicio", () => {
     cerrar.mockResolvedValueOnce({ ok: true, dato: { cerrado: false, mesas: [] } });
     await render(franja(acciones, SERVICIO));
     tocar(page.getByRole("button", { name: "Cerrar servicio" }));
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Mesas con cuenta abierta");
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(
+        "Mesas con cuenta abiertaHay mesas abiertas. Avisale a quien atiende el salón para que las cobre o las libere.",
+      );
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
     expect(page.getByRole("listitem").elements()).toHaveLength(0);
     expect(router.refresh).not.toHaveBeenCalled();
     expect(await violacionesDeAccesibilidad()).toEqual([]);

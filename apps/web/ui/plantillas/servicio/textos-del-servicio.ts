@@ -13,6 +13,7 @@ export type TextosDelServicio = Readonly<{
   abierto: string;
   cerrado: string;
   mesasAbiertas: string;
+  mesasAbiertasSinLista: string;
   totalCobrado: string;
   abrio: string;
   cerro: string;
@@ -33,6 +34,7 @@ export function textosDelServicio(): TextosDelServicio {
     abierto: texto({}, "ventas.servicio.abierto"),
     cerrado: texto({}, "ventas.servicio.cerrado"),
     mesasAbiertas: texto({}, "ventas.servicio.mesas_abiertas"),
+    mesasAbiertasSinLista: texto({}, "ventas.servicio.mesas_abiertas_sin_lista"),
     totalCobrado: texto({}, "ventas.servicio.total_cobrado"),
     abrio: texto({}, "ventas.servicio.abrio"),
     cerro: texto({}, "ventas.servicio.cerro"),

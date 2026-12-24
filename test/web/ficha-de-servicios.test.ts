@@ -24,7 +24,8 @@ describe("ficha de la pantalla «Servicios»", () => {
       expect(t.usos.length).toBeGreaterThan(0);
       expect(t.fuente.decidio).toMatch(/dueño/);
       expect(t.fuente.decidio).not.toMatch(/orquestador/i);
-      expect(t.fuente.donde).toMatch(/Pedernal-docs/);
+      // Dónde quedó asentada: los documentos del negocio o el acta de autorizaciones de este repositorio.
+      expect(t.fuente.donde).toMatch(/Pedernal-docs|autorizaciones-del-dueno\.md, acta A-/);
     }
   });
 
