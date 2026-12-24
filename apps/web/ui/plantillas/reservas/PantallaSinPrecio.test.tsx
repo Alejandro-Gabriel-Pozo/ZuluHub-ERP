@@ -10,29 +10,44 @@ import { PantallaSinPrecio } from "./PantallaSinPrecio";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
 describe("«Sin precio»", () => {
-  it("dibuja cada habitación con su enlace a la reserva y a 390 px no se corre de costado", async () => {
-    await page.viewport(390, 844);
-    await render(
-      <PantallaSinPrecio
-        sinPrecio={armarLasSinPrecio({
-          filas: [
-            {
-              estadiaId: "e1",
-              reservaId: "r1",
-              habitacion: "101",
-              titular: "Pérez, Ana María de los Ángeles",
-              entrada: "2026-12-12",
-              salida: "2026-12-15",
-            },
-          ],
-        })}
-      />,
-    );
-    await expect.element(page.getByRole("row", { name: /101 Pérez/ })).toBeVisible();
-    const enlace = page.getByRole("link", { name: "Ver reserva" }).element();
-    expect(enlace.getAttribute("href")).toBe("/reservas/reserva?id=r1");
-    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
-    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  it("dibuja cada habitación con su enlace a la reserva; a 360 y 390 px, con letra ancha, ni se corre de costado ni parte fechas o el botón", async () => {
+    const antes = document.body.style.fontFamily;
+    document.body.style.fontFamily = "'DejaVu Sans', Verdana, sans-serif";
+    try {
+      for (const ancho of [360, 390, 1280]) {
+        await page.viewport(ancho, 844);
+        const { unmount } = await render(
+          <PantallaSinPrecio
+            sinPrecio={armarLasSinPrecio({
+              filas: [
+                {
+                  estadiaId: "e1",
+                  reservaId: "r1",
+                  habitacion: "101",
+                  titular: "Fernández Etcheverry, María de los Ángeles",
+                  entrada: "2026-12-12",
+                  salida: "2026-12-15",
+                },
+              ],
+            })}
+          />,
+        );
+        const enlace = page.getByRole("link", { name: "Ver reserva" }).element();
+        expect(enlace.getAttribute("href")).toBe("/reservas/reserva?id=r1");
+        await expect.element(page.getByRole("row", { name: /101/ })).toBeVisible();
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+        // Un solo renglón: el alto del texto de la fecha no pasa de dos líneas (rótulo y fecha) y el botón no crece.
+        const fecha = page.getByRole("cell", { name: "12/12/2026" }).element();
+        const linea = Number.parseFloat(getComputedStyle(fecha).lineHeight);
+        expect(fecha.getBoundingClientRect().height).toBeLessThan(linea * 3);
+        expect(enlace.getBoundingClientRect().height).toBeLessThan(linea * 3);
+        expect(await violacionesDeAccesibilidad()).toEqual([]);
+        await unmount();
+      }
+    } finally {
+      document.body.style.fontFamily = antes;
+      await page.viewport(390, 844);
+    }
   });
 
   it("sin filas dice «Sin resultados» y no dibuja la tabla", async () => {
