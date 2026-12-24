@@ -71,6 +71,14 @@ describe("la flecha de volver con el teclado", () => {
     await userEvent.tab();
     expect(document.activeElement).toBe(flecha().element());
     expect(getComputedStyle(flecha().element()).outlineStyle).toBe("solid");
+    // El contorno queda dentro de la flecha: no llega al título, que empieza donde ella termina.
+    const estilo = getComputedStyle(flecha().element());
+    expect(parseFloat(estilo.outlineOffset) + parseFloat(estilo.outlineWidth)).toBeLessThanOrEqual(
+      0,
+    );
+    expect(document.querySelector("h1")?.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      flecha().element().getBoundingClientRect().right,
+    );
     await userEvent.tab();
     expect(document.activeElement?.textContent).toBe("Primero del contenido");
   });

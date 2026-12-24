@@ -14,3 +14,8 @@
 .volver:hover {
   background: var(--color-superficie);
 }
+
+/* El contorno del foco va hacia adentro: sin hueco con el título, hacia afuera le taparía la primera letra. */
+.volver:focus-visible {
+  outline-offset: calc(var(--borde-grosor-fuerte) * -2);
+}
