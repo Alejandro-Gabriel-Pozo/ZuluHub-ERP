@@ -141,4 +141,29 @@ describe("AvisoDeCambiosSinGuardar", () => {
     await vi.waitFor(() => expect(abierto()).toBe(false));
     expect(avisaAlDescargar()).toBe(false);
   });
+
+  it("con dos formularios con datos, después de «Salir sin guardar» ninguno vuelve a preguntar", async () => {
+    const irA = vi.fn();
+    await render(
+      <>
+        <a id="salir" href="/otra-pantalla">
+          Otra pantalla
+        </a>
+        <AvisoDeCambiosSinGuardar hayCambios irA={irA} />
+        <AvisoDeCambiosSinGuardar hayCambios irA={irA} />
+      </>,
+    );
+    tocar("#salir");
+    await userEvent.click(page.getByRole("button", { name: "Salir sin guardar" }));
+    expect(irA).toHaveBeenCalledTimes(1);
+    expect(avisaAlDescargar()).toBe(false);
+  });
+
+  it.each([1280])("el cuadro de confirmar mide lo que dice (%i px)", async (ancho) => {
+    await page.viewport(ancho, 800);
+    await render(pantalla(true));
+    tocar("#salir");
+    await expect.element(page.getByRole("button", { name: "Seguir editando" })).toBeVisible();
+    expect(document.querySelector("dialog")?.getBoundingClientRect().height).toBeLessThan(400);
+  });
 });

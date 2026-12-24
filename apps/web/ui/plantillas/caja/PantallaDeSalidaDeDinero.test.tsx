@@ -94,7 +94,7 @@ describe("salida de dinero sin guardar", () => {
     await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
     await userEvent.click(page.getByRole("button", { name: "Registrar salida" }));
     await expect.element(page.getByText("Salida registrada")).toBeVisible();
-    expect(avisaAlSalir()).toBe(false);
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
   });
 });
 

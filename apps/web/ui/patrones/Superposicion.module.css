@@ -112,6 +112,15 @@
     border-radius: var(--radio-grande);
   }
 
+  /* Un cuadro de confirmar mide lo que dice: con `height: auto` se estiraba a casi todo el alto (dictamen de Diseño, 24/12/2026). */
+  .dialogo[data-proposito="confirmar"] {
+    height: fit-content;
+  }
+
+  .dialogo[data-proposito="confirmar"] .contenido {
+    max-height: 85dvh;
+  }
+
   .dialogo[data-proposito="editar"] {
     width: min(100% - 2 * var(--espacio-5), 44rem);
   }

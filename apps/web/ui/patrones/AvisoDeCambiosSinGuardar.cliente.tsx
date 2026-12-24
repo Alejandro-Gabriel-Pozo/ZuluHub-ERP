@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { texto } from "../../../../src/capacidades/vocabulario/vocabulario";
 import { Boton } from "../componentes/Boton.cliente";
 import { Pila } from "../primitivas/Pila";
+import { Texto } from "../primitivas/Texto";
 import { Superposicion } from "./Superposicion";
+
+/** La persona ya eligió salir: el aviso del navegador no le pregunta de nuevo. Una sola marca para todos los formularios de la pantalla (con dos cajas con datos, preguntaba dos veces). */
+const saliendo = { current: false };
 
 /** ¿Lo que se ve difiere de cómo estaba el formulario? Sin reglas por campo: se comparan todos los valores. */
 export function hayCambios<V extends Readonly<Record<string, unknown>>>(
@@ -43,8 +47,6 @@ export function AvisoDeCambiosSinGuardar({
   },
 }: Readonly<{ hayCambios: boolean; irA?: (direccion: string) => void }>): ReactNode {
   const [destino, setDestino] = useState<string | null>(null);
-  // La persona ya eligió salir: el aviso del navegador no le pregunta de nuevo.
-  const saliendo = useRef(false);
   useEffect(() => {
     if (!conCambios) return;
     saliendo.current = false;
@@ -80,7 +82,7 @@ export function AvisoDeCambiosSinGuardar({
       etiquetaDeCerrar={texto({}, "salon.texto.escritorio_cerrar")}
     >
       <Pila separacion={3}>
-        <p>{texto({}, "formulario.sin_guardar.detalle")}</p>
+        <Texto>{texto({}, "formulario.sin_guardar.detalle")}</Texto>
         <Boton variante="secundaria" ancho="completo" alTocar={cerrar}>
           {texto({}, "formulario.sin_guardar.seguir")}
         </Boton>
