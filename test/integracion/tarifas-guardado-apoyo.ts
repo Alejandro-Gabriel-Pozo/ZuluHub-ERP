@@ -23,7 +23,7 @@ import { nombreUnico } from "./unicos";
  * El armado de las pruebas de «guardado grande en curso»: un mundo propio con disparadores DE PRUEBA sobre `valor_de_tarifa` que frenan o hacen fallar el guardado de la sucursal
  * anotada en `prueba_freno`, a mitad de la escritura, después de la primera tanda o mientras la base verifica al confirmar.
  */
-export const CANDADO = 815_001;
+const CANDADO = 815_001;
 export const id = (): string => randomUUID();
 export const dia = (desplazamiento: number): string => {
   const r = sumarDiasCiviles(hoyDeNegocio(), desplazamiento);
