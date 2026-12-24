@@ -11,8 +11,9 @@
   white-space: nowrap;
 }
 
+/* Sin borde, el fondo es lo que la separa: un velo del color del texto se distingue sobre blanco y sobre gris. */
 .insignia[data-tono="neutro"] {
-  background: var(--color-superficie);
+  background: color-mix(in srgb, var(--color-texto) 12%, transparent);
   color: var(--color-texto);
 }
 
