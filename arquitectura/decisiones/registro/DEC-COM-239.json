@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "IVA de la factura de compra: «A, como requisito antes de que un cliente real cargue facturas de compra. No construir nada ahora.»",
-  "que_cambia": "Confirmado solo el requisito («no ahora»). ABIERTO hasta el contador: «Crédito Fiscal Computable». Respuesta provisoria del IVA impreso en el acta A-68: no construir. Tolerancia: criterio interno configurable. El texto del aviso es propuesto, sin usar.",
+  "que_cambia": "Requisito, no construir todavía. SUPUESTO vigente: se guardan IVA impreso, computable (tope neto por alícuota) y excedente no computable; el Libro IVA usa el computable. Si el contador pide otra regla se cambia sin tocar lo guardado. El texto del aviso es propuesto, sin usar.",
   "donde": "Dueño 24/12/2026 (vía Padre), acta A-68: «Mientras tanto, solo el camino 1. Nunca retocar el neto ni cargar IVA como \"Otro tributo\".» Falta consultar al contador (art. 12, ley de IVA): ¿el excedente va como IVA no computable? ¿y si el impreso es menor?"
 }
