@@ -64,6 +64,9 @@ export function exigirCuentaUsable(
   }
 }
 
+/** «Mesa 5»: cómo se nombra una mesa. */
+export const rotuloDeMesa = (numero: number): string => `Mesa ${numero}`;
+
 /** El rótulo que va en el papel de cocina («Mesa 5»): lo arma el servidor desde la mesa, nunca el cliente. */
 export async function rotuloDeLaCuenta(
   tx: TxDeSalon,
@@ -84,5 +87,5 @@ export async function rotuloDeLaCuenta(
   }
   const mesa = await tx.mesas.obtener(empresaId, mesaId);
   if (mesa === null) return err("MESA_NO_ENCONTRADA");
-  return ok(`Mesa ${mesa.numero}`);
+  return ok(rotuloDeMesa(mesa.numero));
 }
