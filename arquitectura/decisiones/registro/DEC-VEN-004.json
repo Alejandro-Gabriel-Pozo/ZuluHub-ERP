@@ -5,6 +5,6 @@
   "tipo": "PERMISOS",
   "estado": "CONFIRMADA",
   "decision": "Devolver dinero de un cobro de ticket y anular esa devolución exigen la acción «devoluciones.registrar»: gerente y administrador por defecto, sin piso de plataforma y delegable por empresa.",
-  "que_cambia": "Quién puede devolver plata de un ticket cobrado por el medio que corresponde. El operador no puede salvo que la empresa se lo delegue; anular el egreso de una devolución por el camino genérico de caja queda rechazado, así quien solo puede anular movimientos de otros no se saltea este permiso.",
+  "que_cambia": "Quién devuelve plata de un ticket cobrado. El operador no, salvo delegación; anular el egreso de una devolución por el camino genérico de caja se rechaza, así no se saltea este permiso. El mismo permiso anula un ingreso en efectivo (DEC-CAJ-143).",
   "donde": "Dueño 26/11/2026, sección «devolución con medio» de decisiones-del-dueno-2026-11.md (Q-D5, «Sí»), vía el orquestador; src/capacidades/permisos/permisos-de-caja.ts (devoluciones.registrar); src/modulos/caja/casos-de-uso/devolver-dinero.ts y anular-devolucion.ts"
 }

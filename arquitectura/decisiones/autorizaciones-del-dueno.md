@@ -676,3 +676,36 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
 - Fecha: 22/12/2026
 - Cita: «A. Con motivo obligatorio y registro de quién y cuándo.» y «058 sí, con dos cambios»
 - Origen: transmitidas por el orquestador; asentadas en DEC-RES-058 y DEC-RES-065 (el reporte lo ven gerente y administrador, delegable).
+
+## A-65. Hoja de decisiones del 23/12: diez puntos y el criterio de mensajes con el cliente adelante
+
+- Fecha: 23/12/2026
+- Fecha en hora de Argentina.
+- Cita: «1 B, 2 sí, 3 sí, 4 sí a las cuatro, 5 sí, 6 A, 7 no ahora, 8 después de B1, 9 quiero verlo antes, 10 criterio adoptado.»
+- Condiciones, tal como las dijo (el punto 8 no trajo ninguna):
+  - Punto 1: «CBU, alias, banco, tipo de cuenta, titular, firmante e imagen de la firma son solo del gerente. Lo demás de la plantilla es delegable. Cada cambio registra quién, cuándo, valor anterior y nuevo.»
+  - Punto 2: «solo los nombres de lo que figura en esa estadía, nunca el catálogo.»
+  - Punto 3: «al guardar la tarifa, avisar qué sucursales y tipos de habitación quedaron sin precio. En recepción se ve «sin tarifa», nunca $0, y quién puede pactar el precio a mano.»
+  - Punto 4: «devolver exige motivo y nunca supera lo que queda del ingreso, garantizado por la base de datos ante doble clic o dos usuarios. El permiso es delegable. Si ese ingreso ya se facturó, rige lo de siempre: nota de crédito, salvo permiso explícito con motivo. Si la caja del ingreso ya cerró, la pantalla explica cómo se resuelve.»
+  - Punto 5: ««Agregar mesa» vale si es la pantalla de configuración. Si es la que usa el mozo durante el servicio, avisame antes…»
+  - Punto 6: «el aviso también cuenta los cambios en los nombres y se ve antes de salir.»
+  - Punto 7: «no se construye ahora, pero queda como requisito antes de que un cliente real cargue facturas de compra.»
+  - Punto 9: «sacar «Cargalos en partes» de este mensaje: era para el tope de 5.000 precios… No construyas nada todavía.»
+  - Punto 10: «seguir así como criterio adoptado. Se revisa si el contador prefiere otro plazo.»
+- Criterio general: «en toda pantalla que se usa con el cliente adelante, ningún mensaje deja sin salida. Dice qué pasa, qué puede hacer esa persona y, si no puede, quién lo resuelve.» (DEC-PAN-138).
+- Origen: el dueño lo escribió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.
+
+## A-66. Hoja 4: permisos, anular y devolver, cierre del día y salón
+
+- Fecha: 23/12/2026
+- Fecha en hora de Argentina.
+- Cita: «B1 A, B2 B sin la excepción, B3 B, B4 A, B5 A, B6 A.»
+- Condiciones y textos:
+  - B1, tal como la dijo: «Texto: «No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «{nombre del permiso}».» El motivo se lee en pantalla sin tocar nada, también en celular. El servidor sigue controlando el permiso.»
+  - B1, alcance según el orquestador: rige donde un rechazo de permiso se muestra con el cliente adelante (Caja, Ventas, Salón, Reservas), igual que DEC-PAN-138. Que todo rechazo del servidor nombre el permiso es deuda diferida: un PR de unos 200 archivos, después de llegar a main.
+  - B2, tal como la dijo: «Sin excepción por «error de carga»: - Anular un ingreso en efectivo pide siempre el permiso de devolver, que es delegable, con motivo. - Anular es solo «el dinero nunca entró o fue un error de registro». Si se le entrega plata al cliente, es una devolución. Que la pantalla lo diga. - Quien no tiene el permiso puede cargar igual el ingreso correcto y seguir atendiendo. El equivocado lo anula alguien con permiso antes de cerrar la caja. - Un ingreso no se puede anular y devolver a la vez, ni dos veces, garantizado por la base de datos. - Un ingreso ya aplicado (seña, factura o saldo a favor) no se anula sin deshacer antes la aplicación. - Decime si el mismo hueco existe al anular una venta cobrada en efectivo. Si existe, va la misma» (lo recibido se corta acá; falta el final de la frase).
+  - B3, texto elegido: «Falta reconocer. Tocá «Reconocer» en cada punto y volvé a cerrar el día.»
+  - B4, resumen del orquestador: se pueden agregar productos a cada cuenta hija de una mesa dividida; rehacer la división, no.
+  - B5, texto elegido: «Enviá el pedido a la cocina para poder cobrar.»
+  - B6, resumen del orquestador: la cuenta previa para dejar en la mesa no se construye ahora; es requisito antes del primer cliente de restaurante.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.

@@ -98,6 +98,7 @@ export const FICHA_DE_FAMILIAS = {
     "apps/web/app/s/app/acciones-de-familia.ts",
     "apps/web/servidor/familia.ts",
     "apps/web/ui/plantillas/catalogo/PantallaDeLaFamilia.tsx",
+    "apps/web/ui/plantillas/catalogo/CambiosDeLaFamilia.cliente.tsx",
     "apps/web/ui/plantillas/catalogo/FormularioDeInterruptoresDeFamilia.cliente.tsx",
     "apps/web/ui/plantillas/catalogo/ListaDeMiembrosDeFamilia.cliente.tsx",
     "apps/web/ui/plantillas/catalogo/FormularioDeNombreEnLaFamilia.cliente.tsx",
@@ -183,6 +184,10 @@ export const FICHA_DE_FAMILIAS = {
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
+    "salon.texto.plano_editor_aviso_sin_guardar": {
+      usos: ["aviso junto a «Agregar producto» con cambios sin guardar"],
+      fuente: REUSADO,
+    },
     "catalogo.familia.titulo": {
       usos: ["título de la pantalla", "fila del menú de Catálogo (grupo Carta)"],
       fuente: DE_LA_MAQUETA,

@@ -61,6 +61,24 @@ describe("PantallaDeListaDeCaja", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("el único botón pleno es el de agregar; «Editar» es secundario", async () => {
+    await render(pantalla(TODO));
+    const enlaces = page.getByRole("link").elements();
+    expect(enlaces.filter((e) => e.getAttribute("data-variante") === "primaria")).toHaveLength(1);
+    await expect
+      .element(page.getByRole("link", { name: "Agregar medio" }))
+      .toHaveAttribute("data-variante", "primaria");
+    await expect
+      .element(page.getByRole("link", { name: "Editar" }).first())
+      .toHaveAttribute("data-variante", "secundaria");
+    expect(
+      page
+        .getByRole("button")
+        .elements()
+        .map((b) => b.getAttribute("data-variante")),
+    ).not.toContain("primaria");
+  });
+
   it("una tarjeta sin línea de detalle (las cajas) no deja un hueco vacío", async () => {
     await render(
       <PantallaDeListaDeCaja

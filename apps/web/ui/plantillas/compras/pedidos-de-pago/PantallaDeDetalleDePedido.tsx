@@ -5,7 +5,7 @@ import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { facturasParaElegir } from "../cuenta/modelo-de-pagos";
 import { RUTA_DE_PEDIDOS_DE_PAGO, rutaDeLaFactura } from "../rutas-de-compras";
 import { estadoDelPedido, type EstadoDelPedido } from "./modelo-de-pedidos";
-import type { TextosDePedidos } from "./textos-de-pedidos";
+import type { CausaDeNoEnviado, TextosDePedidos } from "./textos-de-pedidos";
 import estilos from "../Compras.module.css";
 
 export type PedidoDeLaFicha = EstadoDelPedido &
@@ -21,10 +21,15 @@ export type PedidoDeLaFicha = EstadoDelPedido &
       numero: number | null;
       importe: string;
     }>[];
-    envios: readonly Readonly<{ intento: number; enviado: boolean; registradoEn: string }>[];
+    envios: readonly Readonly<{
+      intento: number;
+      enviado: boolean;
+      registradoEn: string;
+      causa: CausaDeNoEnviado | null;
+    }>[];
   }>;
 
-/** El detalle de un pedido: proveedor, total, estado, facturas, nota, cada intento de correo y, si está anulado, el motivo. Los botones llegan armados (solo si hay permiso y corresponde). Página de servidor. */
+/** El detalle de un pedido: proveedor, total, estado, facturas, nota, cada intento de correo (con el porqué si no salió) y, si está anulado, el motivo. Los botones llegan armados (solo si hay permiso y corresponde). Página de servidor. */
 export function PantallaDeDetalleDePedido({
   pedido,
   textos,
@@ -66,6 +71,9 @@ export function PantallaDeDetalleDePedido({
               <span className={estilos["suave"]}>
                 {`${e.enviado ? textos.enviado : textos.noSePudoEnviar} · ${fechaYHoraParaMostrar(e.registradoEn)}`}
               </span>
+              {e.enviado || e.causa === null ? null : (
+                <span className={estilos["detalle"]}>{textos.causas[e.causa]}</span>
+              )}
             </li>
           ))}
         </ul>

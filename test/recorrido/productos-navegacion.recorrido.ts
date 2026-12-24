@@ -56,6 +56,8 @@ describe.skipIf(base === null)("recorrido de la navegación de productos", () =>
     const precios = pagina.getByRole("link", { name: "Precios", exact: true });
     await precios.waitFor();
     expect(await precios.getAttribute("href")).toBe(`/catalogo/productos/${productoId}/precios`);
+    // El único botón pleno de la ficha es «Guardar»: los enlaces a otras pantallas son secundarios.
+    expect(await precios.getAttribute("data-variante")).toBe("secundaria");
     await precios.click();
     await pagina.waitForURL(new RegExp(`/catalogo/productos/${productoId}/precios$`));
     await pagina.getByText("Precio (IVA incluido)").first().waitFor();

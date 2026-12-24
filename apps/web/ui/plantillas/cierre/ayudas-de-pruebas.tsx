@@ -193,6 +193,7 @@ export const DIA: CierreParaLaPantalla = {
   ],
   correccionesPosteriores: [],
   salidas: null,
+  mesasAbiertas: [],
 };
 
 /** Una «Corrección posterior» de ejemplo: una diferencia de −$ 2.000 en efectivo, registrada por Lucía el 04/12 a las 09:15 (hora de Buenos Aires). */

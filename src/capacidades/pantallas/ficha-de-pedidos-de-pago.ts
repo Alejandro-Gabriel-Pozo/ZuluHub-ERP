@@ -34,6 +34,11 @@ const APROBADO: FuenteDeTexto = {
   donde:
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md filas 173 y 174; DEC-COM-214 y DEC-COM-223",
 };
+const DEL_MOTIVO: FuenteDeTexto = {
+  decidio:
+    "el dueño pidió avisar que el correo no salió y por qué; el orquestador aceptó los textos por la delegación del 15/11 (filas 173 y 174), DEC-COM-237",
+  donde: "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md filas 173 y 174",
+};
 const USO = "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts";
 const texto = (para: string): TextoDeFicha => ({ usos: [USO, para], fuente: APROBADO });
 const LISTA = "apps/web/app/s/app/(operacion)/compras/pedidos-de-pago";
@@ -88,6 +93,30 @@ export const FICHA_DE_PEDIDOS_DE_PAGO = {
     "compras.pedidos_de_pago.no_se_pudo_enviar": texto(
       "estado y resultado de un intento de correo",
     ),
+    "compras.pedidos_de_pago.causa_pedido_anulado": {
+      usos: [USO, "por qué un intento de correo no salió"],
+      fuente: DEL_MOTIVO,
+    },
+    "compras.pedidos_de_pago.causa_proveedor_de_correo": {
+      usos: [USO, "por qué un intento de correo no salió"],
+      fuente: DEL_MOTIVO,
+    },
+    "compras.pedidos_de_pago.causa_se_reintenta": {
+      usos: [USO, "por qué un intento de correo no salió"],
+      fuente: DEL_MOTIVO,
+    },
+    "compras.pedidos_de_pago.causa_archivos": {
+      usos: [USO, "por qué un intento de correo no salió"],
+      fuente: DEL_MOTIVO,
+    },
+    "compras.pedidos_de_pago.causa_factura_anulada": {
+      usos: [USO, "por qué un intento de correo no salió"],
+      fuente: DEL_MOTIVO,
+    },
+    "compras.pedidos_de_pago.causa_deuda_cambiada": {
+      usos: [USO, "por qué un intento de correo no salió"],
+      fuente: DEL_MOTIVO,
+    },
     "ventas.servicio.cerrado": texto("marca de cerrado"),
     "compras.pedidos_de_pago.cerrar": texto("botón y título de la confirmación"),
     "compras.pedidos_de_pago.cerrar_aviso": texto("confirmación de cerrar"),
