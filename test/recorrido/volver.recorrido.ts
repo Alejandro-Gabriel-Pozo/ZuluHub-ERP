@@ -19,7 +19,7 @@ describe.skipIf(base === null)("recorrido de «Volver» (todas las áreas)", () 
   beforeAll(async () => {
     if (base === null) return;
     mundo = await armarMundoDelRecorrido(base, {
-      modulosAdicionales: ["caja", "catalogo", "compras", "stock", "presupuestos"],
+      modulosAdicionales: ["caja", "catalogo", "compras", "stock", "facturacion", "clientes", "presupuestos"],
       activarModulosEnDesarrollo: true,
     });
     productoId = await productoDeBase(mundo.mundo.dueno, mundo.empresa, {
