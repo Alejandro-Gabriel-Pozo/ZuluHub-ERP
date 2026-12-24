@@ -4,6 +4,7 @@ import "server-only";
  */
 import { cache } from "react";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
+import { claveDelNombreDeLaAccion } from "../../../src/capacidades/vocabulario/nombre-de-la-accion";
 import { texto } from "../../../src/capacidades/vocabulario/vocabulario";
 import {
   CATALOGO_DE_MODULOS,
@@ -92,4 +93,25 @@ export async function puedeLaAccion(
 ): Promise<boolean> {
   const permisos = await permisosDeLaPersona(contexto);
   return permisos !== null && ofertaDe(accion, permisos).permitida;
+}
+
+/**
+ * La oferta de `accion` para un botón con el cliente adelante (DEC-PAN-138): si lo que falta es el permiso, el motivo dice CUÁL, con su nombre del catálogo de roles, para saber a quién pedírselo. Los demás
+ * motivos son los de `ofertaDe`. Sin permisos leídos no se ofrece y no se afirma nada. Ocultar no es autorizar: la acción vuelve a pasar por el guard.
+ */
+export async function ofertaConNombreDelPermiso(
+  contexto: ContextoOperativo,
+  accion: ClaveAccion,
+): Promise<OfertaDeAccion> {
+  const permisos = await permisosDeLaPersona(contexto);
+  if (permisos === null) return { permitida: false, motivo: null };
+  const oferta = ofertaDe(accion, permisos);
+  if (oferta.permitida || oferta.motivo !== texto({}, "motivo.sin_permiso")) return oferta;
+  return {
+    permitida: false,
+    motivo: texto({}, "error.sin_permiso_con_nombre", {
+      // El tipo lo fija la prueba de roles: toda acción del catálogo tiene su nombre.
+      permiso: texto({}, claveDelNombreDeLaAccion(accion) as ClaveDeTexto),
+    }),
+  };
 }
