@@ -932,6 +932,21 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
         [mundo.empresa],
       ),
     ).toBe(2);
+    // La cortesía de una noche, con DOBLE toque: queda una y figura en «Cortesías».
+    await filas.first().getByRole("button", { name: "Dar una noche de cortesía" }).click();
+    const cortesia = pagina.getByRole("dialog", {
+      name: /^Dar una noche de cortesía · Habitación 301 · /,
+    });
+    await cortesia.getByLabel("Motivo", { exact: true }).fill("Aniversario");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await cortesia.getByRole("button", { name: "Guardar" }).dblclick();
+    await total("150,00").waitFor();
+    await pagina.goto(`${mundo.url}/reservas/cortesias`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina
+      .getByRole("main")
+      .getByRole("row", { name: /1 noche$/ })
+      .waitFor();
     expect(vigilante.tomar()).toEqual([]);
   });
 });

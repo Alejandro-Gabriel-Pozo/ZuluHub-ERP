@@ -137,3 +137,21 @@ matrizDeEstados("Boton", {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   },
 });
+
+describe("Boton con ícono y texto", () => {
+  it("deja aire entre las partes, y no separa un texto armado de varios trozos", async () => {
+    const importe = "$ 1,00";
+    await render(
+      <>
+        <Boton>
+          <svg width="16" height="16" aria-hidden="true" />
+          Salir
+        </Boton>
+        <Boton>Cobrar {importe}</Boton>
+      </>,
+    );
+    const [conIcono, deTexto] = [...document.querySelectorAll("button")] as HTMLElement[];
+    expect(getComputedStyle(conIcono as HTMLElement).columnGap).toBe("8px");
+    expect(deTexto?.textContent).toBe("Cobrar $ 1,00");
+  });
+});

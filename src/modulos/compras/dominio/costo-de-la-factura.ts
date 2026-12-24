@@ -65,6 +65,10 @@ export type FacturaDeLaLinea = Readonly<{ comprobanteId: string; lineaDeFactura:
 export const motivoDelCostoTomado = (f: FacturaDeLaLinea): string =>
   `${PREFIJO_DEL_MOTIVO}:${f.comprobanteId}:${f.lineaDeFactura}`;
 
+/** Con qué empieza el motivo de TODA toma de costo de esa factura (de cualquiera de sus líneas): para saber qué productos tomaron su costo. */
+export const prefijoDeLasTomasDeLaFactura = (comprobanteId: string): string =>
+  `${PREFIJO_DEL_MOTIVO}:${comprobanteId}:`;
+
 /** La factura de la que salió el costo, o `null` si el motivo no es de la forma que escribe `motivoDelCostoTomado` (una corrección de otro tipo). */
 export function leerMotivoDelCostoTomado(motivo: string): FacturaDeLaLinea | null {
   const m = FORMA_DEL_MOTIVO.exec(motivo);

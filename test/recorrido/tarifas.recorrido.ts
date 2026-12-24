@@ -1,6 +1,10 @@
+import { randomUUID } from "node:crypto";
+import { empresaId, personaId } from "../../src/primitivas/identificadores/marca";
+import { armarCasosDeReservas, crearEntornoDeReservas } from "../integracion/reservas-apoyo";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { productoDeBase } from "../integracion/catalogo-apoyo";
+import { comoEmpresa } from "../integracion/entorno";
 import { abrirAreaDelMenu } from "./apoyo/menu";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
@@ -320,4 +324,142 @@ describe.skipIf(base === null)("recorrido de tarifas", () => {
     expect(await reglas()).toBe(2);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("sucursales vinculadas: del menú a «Vincular», con doble toque queda UNA; avisa qué falta y desvincular deja cada una con lo suyo", async () => {
+    await sembrarDosSucursales();
+    await pagina.goto(`${mundo.url}/reservas/habitaciones`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Tarifas", exact: true }).click();
+    await pagina.waitForURL("**/reservas/tarifas");
+    await pagina.waitForLoadState("networkidle");
+    // Con dos sucursales abiertas la persona elige con cuál trabaja.
+    await pagina.getByRole("button", { name: "Elegí una sucursal" }).click();
+    await pagina.getByText("Casa central", { exact: true }).last().click();
+    await pagina
+      .getByRole("main")
+      .getByRole("link", { name: "Por adultos", exact: true })
+      .waitFor();
+    await pagina.getByRole("main").getByRole("link", { name: "Por adultos", exact: true }).click();
+    await pagina.waitForURL("**/reservas/tarifas/tarifa?id=*");
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("heading", { name: "Sucursales vinculadas" }).waitFor();
+
+    await pagina.getByRole("button", { name: "Vincular sucursales" }).click();
+    const ventana = pagina.getByRole("dialog");
+    await ventana.getByLabel("Lago").check();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await ventana.getByRole("button", { name: "Vincular", exact: true }).dblclick();
+    await respuesta;
+    await pagina.getByText("Faltan precios: Lago: Triple").waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from tarifa where empresa_id = $1 and compartida_id is not null",
+        [mundo.empresa],
+      ),
+    ).toBe(2);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+
+    await pagina.getByRole("button", { name: "Editar", exact: true }).click();
+    await pagina.getByRole("dialog").getByText("Se aplica a 2 sucursales.").waitFor();
+    await pagina.getByRole("dialog").getByRole("button", { name: "Cancelar" }).click();
+    await pagina.goto(`${mundo.url}/reservas/tarifas`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("main").getByText("Compartida").first().waitFor();
+    await pagina.getByRole("main").getByRole("link", { name: "Por adultos", exact: true }).click();
+    await pagina.waitForLoadState("networkidle");
+
+    const fila = pagina.getByRole("listitem").filter({ hasText: "Lago" }).first();
+    await fila.getByRole("button", { name: "Desvincular" }).click();
+    await pagina.getByText("Queda como está y se edita por separado.").waitFor();
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("dialog").getByRole("button", { name: "Desvincular" }).click(),
+    );
+    await expect.poll(() => pagina.getByText("Faltan precios: Lago: Triple").count()).toBe(0);
+    expect(
+      await contar(
+        "select count(*)::text as n from valor_de_tarifa v join tarifa t on t.id = v.tarifa_id join sucursal s on s.id = t.sucursal_id where t.empresa_id = $1 and s.nombre = 'Lago'",
+        [mundo.empresa],
+      ),
+    ).toBe(2);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  /** «Lago», con «Doble» y «Triple»; y «Doble» de la sucursal principal asignado al mismo tipo de la empresa. */
+  const sembrarDosSucursales = async (): Promise<void> => {
+    const { dueno, propia } = mundo.mundo;
+    const una = async (sql: string) =>
+      (await dueno.query<{ v: string }>(sql, [mundo.empresa])).rows[0]?.v as string;
+    const persona = await una(
+      "select persona_id as v from membresia where empresa_id = $1 and rol = 'GERENTE' limit 1",
+    );
+    const lago = await una(
+      "insert into sucursal (empresa_id, nombre) values ($1, 'Lago') returning id as v",
+    );
+    const entorno = crearEntornoDeReservas(propia.base, 2);
+    try {
+      const casos = armarCasosDeReservas(entorno);
+      const ctx = {
+        ...comoEmpresa(empresaId(mundo.empresa), personaId(persona), mundo.mundo.marcaA),
+        ahora: new Date(),
+      };
+      const valor = <T>(r: { ok: true; valor: T } | { ok: false; error: unknown }): T => {
+        if (!r.ok) throw new Error(`se esperaba ok y fue ${JSON.stringify(r.error)}`);
+        return r.valor;
+      };
+      const capacidad = {
+        maximoAdultos: 2,
+        maximoMenores: 0,
+        plazas: 2,
+        plazasEnCamaCompartida: 2,
+        maximoCamasExtra: 0,
+        maximoCunas: 0,
+      };
+      const deEmpresa = async (nombre: string) =>
+        valor(await casos.crearTipoDeEmpresa(ctx, { id: randomUUID(), nombre })).tipo.id;
+      const doble = await deEmpresa("Doble");
+      const triple = await deEmpresa("Triple");
+      const principal = (
+        await dueno.query<{ id: string; version: number; sucursal_id: string }>(
+          "select id, version, sucursal_id from categoria_de_recurso where empresa_id = $1 and nombre = 'Doble'",
+          [mundo.empresa],
+        )
+      ).rows[0]!;
+      valor(
+        await casos.editarTipoDeHabitacion(ctx, {
+          tipoId: principal.id,
+          versionEsperada: principal.version,
+          nombre: "Doble",
+          encuadre: "HOSPEDAJE",
+          tipoDeEmpresaId: doble,
+        }),
+      );
+      for (const [nombre, tipoDeEmpresaId] of [
+        ["Doble", doble],
+        ["Triple", triple],
+      ] as const) {
+        const tipo = valor(
+          await casos.crearTipoDeHabitacion(ctx, {
+            id: randomUUID(),
+            sucursalId: lago,
+            nombre,
+            encuadre: "HOSPEDAJE",
+            capacidad,
+          }),
+        ).tipo;
+        valor(
+          await casos.editarTipoDeHabitacion(ctx, {
+            tipoId: tipo.id,
+            versionEsperada: tipo.version,
+            nombre,
+            encuadre: "HOSPEDAJE",
+            tipoDeEmpresaId,
+          }),
+        );
+      }
+    } finally {
+      await entorno.cerrar();
+    }
+  };
 });

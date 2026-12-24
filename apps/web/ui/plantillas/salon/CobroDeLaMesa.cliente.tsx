@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { PantallaDeCobro } from "../cobrar/PantallaDeCobro.cliente";
+import { FranjaDeCaja } from "../venta/FranjaDeCaja.cliente";
 import type { CobroPreparado, TicketAnulado, VentaCobrada } from "../cobrar/modelo-de-cobro";
 import type { VentaACuentaDelCobro } from "../cobrar/modelo-de-vender-a-cuenta";
 import type { PapelDeTicket } from "../cobrar/PapelDelTicket.cliente";
@@ -21,6 +22,8 @@ export type PropsDeCobroDeLaMesa = Readonly<{
   /** Lo que la página resolvió en el servidor: la caja y las opciones, o por qué no se puede cobrar. */
   preparado: CobroPreparado;
   textos: TextosDeCobrar;
+  /** Adónde lleva «Abrir caja» cuando no hay caja abierta; `null` si la persona no puede abrirla (DEC-0502). */
+  rutaParaAbrirLaCaja: string | null;
   /** Los textos de «Dividir la cuenta» por porcentaje (SAL-E3): un ticket cobrado con varios cobros. */
   textosDeDividir: TextosDeDividirEnElCobro;
   /** Solo al cobrar una cuenta de una mesa dividida: sus textos y si es la última (la mesa queda libre y «Volver» lleva al salón). */
@@ -46,6 +49,7 @@ export function CobroDeLaMesa({
   total,
   preparado,
   textos,
+  rutaParaAbrirLaCaja,
   textosDeDividir,
   deLaDivision,
   aCuenta,
@@ -58,6 +62,8 @@ export function CobroDeLaMesa({
       total={total}
       preparado={preparado}
       textos={textos}
+      // Sin caja lista, «Cobrar» sale apagado: acá se dice por qué, como en la venta rápida (DEC-PAN-138).
+      aviso={<FranjaDeCaja preparado={preparado} cobro={{ textos, rutaParaAbrirLaCaja }} />}
       dividirPorPorcentaje={textosDeDividir}
       cobrar={acciones.cobrar}
       anular={acciones.anular}

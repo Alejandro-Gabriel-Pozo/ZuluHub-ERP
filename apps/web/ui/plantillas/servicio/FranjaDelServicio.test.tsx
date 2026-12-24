@@ -159,3 +159,21 @@ describe("franja del servicio en el celular: con un rechazo a la vista", () => {
     expect(Math.round(separacion)).toBe(8);
   });
 });
+
+describe("franja del servicio en una pantalla con otra acción principal", () => {
+  it("«Abrir servicio» es secundario; sin decirlo, sigue lleno", async () => {
+    const { acciones } = armar();
+    const boton = page.getByRole("button", { name: "Abrir servicio" });
+    const vista = await render(franja(acciones, null));
+    await expect.element(boton).toHaveAttribute("data-variante", "primaria");
+    await vista.rerender(
+      <FranjaDelServicio
+        servicio={null}
+        acciones={acciones}
+        textos={textosDelServicio()}
+        conOtraAccionPrincipal
+      />,
+    );
+    await expect.element(boton).toHaveAttribute("data-variante", "secundaria");
+  });
+});

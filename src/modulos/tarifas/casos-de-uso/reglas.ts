@@ -11,16 +11,17 @@ import {
 } from "../dominio/tarifas";
 import type { ReglaCargada, Tarifa } from "../persistencia/repositorio-de-tarifas";
 import {
-  cerrarCarga,
+  cerrarCargaDelGrupo,
   dejarConstancia,
   esId,
   esVersion,
   prepararCaso,
-  tarifaBloqueada,
+  grupoBloqueado,
   type R,
 } from "./comun";
 import type { DependenciasDeTarifas } from "./contrato";
 import type { ErrorDeTarifas } from "./errores";
+import { espejosDelGrupo } from "./propagacion";
 import { traducirErrores } from "./traducir";
 
 export type EntradaDeCargarRegla = Readonly<{
@@ -146,67 +147,104 @@ export function armarCargarRegla(dependencias: DependenciasDeTarifas) {
         async (tx): Promise<R<SalidaDeCargarRegla>> => {
           const previo = await prepararCaso(tx, contexto, dependencias.reglas, "tarifas.editar");
           if (!previo.ok) return previo;
-          const actual = await tarifaBloqueada(tx, contexto, entrada.tarifaId);
-          if (!actual.ok) return actual;
-          const tarifa = actual.valor;
+          const grupo = await grupoBloqueado(tx, contexto, entrada.tarifaId);
+          if (!grupo.ok) return grupo;
+          const { tarifa } = grupo.valor;
           const { empresaId } = contexto;
+          const persona = previo.valor.persona;
           const existente = await tx.tarifas.reglaPorId(empresaId, pedida.id);
           if (existente !== null) {
             return existente.tarifaId === tarifa.id && mismaRegla(pedida, existente)
               ? ok({ tarifa, regla: existente, sinCambios: false, yaExistia: true })
               : err("CLAVE_REUTILIZADA");
           }
-          const vigente = (await tx.tarifas.reglasVigentes(empresaId, tarifa.id)).find((r) =>
-            mismaCombinacion(pedida, r),
-          );
-          const igual =
-            vigente === undefined
-              ? pedida.tipo === null
-              : vigente.tipo === pedida.tipo && vigente.valor === pedida.valor;
-          if (igual) {
-            return ok({
-              tarifa,
-              regla: vigente ?? { ...pedida, tarifaId: tarifa.id },
-              sinCambios: true,
-              yaExistia: false,
-            });
+          const espejos = await espejosDelGrupo(tx, contexto, grupo.valor, [pedida]);
+          if (!espejos.ok) return espejos;
+          /** Lo que rige hoy de esa combinación en una tarifa, y si lo pedido lo cambia. */
+          const enLaTarifa = async (tarifaId: string, combinacionPedida: ReglaValidada) => {
+            const vigente = (await tx.tarifas.reglasVigentes(empresaId, tarifaId)).find((r) =>
+              mismaCombinacion(combinacionPedida, r),
+            );
+            const cambia =
+              vigente === undefined
+                ? pedida.tipo !== null
+                : vigente.tipo !== pedida.tipo || vigente.valor !== pedida.valor;
+            return { vigente, cambia };
+          };
+          const propia = await enLaTarifa(tarifa.id, pedida);
+          const ajenas = [];
+          for (const espejo of espejos.valor.slice(1)) {
+            const categoriaId = espejo.categoria(pedida.categoriaId);
+            if (categoriaId === undefined) continue;
+            // El `id` de la pedida no viaja: la copia lo recibe de la base.
+            const suya = { ...pedida, categoriaId, periodoId: espejo.periodo(pedida.periodoId) };
+            const alli = await enLaTarifa(espejo.tarifa.id, suya);
+            if (alli.cambia) ajenas.push({ tarifa: espejo.tarifa, suya, antes: alli.vigente });
           }
-          const cerrada = await cerrarCarga(tx, contexto, tarifa, entrada.versionEsperada);
+          const sinCambios = !propia.cambia;
+          const rige = propia.vigente ?? { ...pedida, tarifaId: tarifa.id };
+          if (sinCambios && ajenas.length === 0) {
+            return ok({ tarifa, regla: rige, sinCambios: true, yaExistia: false });
+          }
+          const cerrada = await cerrarCargaDelGrupo(
+            tx,
+            contexto,
+            grupo.valor,
+            entrada.versionEsperada,
+          );
           if (!cerrada.ok) return cerrada;
-          const regla = await tx.tarifas.insertarRegla(empresaId, {
-            ...pedida,
-            tarifaId: tarifa.id,
-            sucursalId: tarifa.sucursalId,
-            cargadaPor: previo.valor.persona,
-          });
-          // Con la tarifa tomada nadie insertó ese id entre medio en esta empresa; si no escribió, el id es de otra empresa.
-          if (regla === undefined) return err("CLAVE_REUTILIZADA");
-          await dejarConstancia(tx, contexto, previo.valor.persona, {
-            accion: regla.tipo === null ? "REGLA_DE_TARIFA_RETIRADA" : "REGLA_DE_TARIFA_CARGADA",
-            entidad: "regla_de_tarifa",
-            entidadId: regla.id,
-            antes: { tipo: vigente?.tipo ?? null, valor: vigente?.valor ?? null },
-            despues: {
+          const constancia = (
+            id: string,
+            tarifaId: string,
+            r: Omit<ReglaValidada, "id">,
+            antes: ReglaCargada | undefined,
+          ) =>
+            dejarConstancia(tx, contexto, persona, {
+              accion: r.tipo === null ? "REGLA_DE_TARIFA_RETIRADA" : "REGLA_DE_TARIFA_CARGADA",
+              entidad: "regla_de_tarifa",
+              entidadId: id,
+              antes: { tipo: antes?.tipo ?? null, valor: antes?.valor ?? null },
+              despues: {
+                tarifaId,
+                periodoId: r.periodoId,
+                cuando: r.cuando,
+                diaDeSemana: r.diaDeSemana,
+                productoId: r.productoId,
+                categoriaId: r.categoriaId,
+                ocupacion: r.clave,
+                adultos: r.adultos,
+                armadoId: r.armadoId,
+                tipo: r.tipo,
+                valor: r.valor,
+              },
+            });
+          let regla: ReglaCargada = rige;
+          if (!sinCambios) {
+            const hecha = await tx.tarifas.insertarRegla(empresaId, {
+              ...pedida,
               tarifaId: tarifa.id,
-              periodoId: regla.periodoId,
-              cuando: regla.cuando,
-              diaDeSemana: regla.diaDeSemana,
-              productoId: regla.productoId,
-              categoriaId: regla.categoriaId,
-              ocupacion: regla.clave,
-              adultos: regla.adultos,
-              armadoId: regla.armadoId,
-              tipo: regla.tipo,
-              valor: regla.valor,
-            },
-          });
-          return ok({ tarifa: cerrada.valor, regla, sinCambios: false, yaExistia: false });
+              sucursalId: tarifa.sucursalId,
+              cargadaPor: persona,
+            });
+            // Con la tarifa tomada nadie insertó ese id entre medio en esta empresa; si no escribió, el id es de otra empresa.
+            if (hecha === undefined) return err("CLAVE_REUTILIZADA");
+            regla = hecha;
+            await constancia(hecha.id, tarifa.id, hecha, propia.vigente);
+          }
+          for (const { tarifa: otra, suya, antes } of ajenas) {
+            const [id] = await tx.tarifas.copiarReglas(empresaId, [
+              { ...suya, tarifaId: otra.id, sucursalId: otra.sucursalId, cargadaPor: persona },
+            ]);
+            await constancia(id!, otra.id, suya, antes);
+          }
+          return ok({ tarifa: cerrada.valor, regla, sinCambios, yaExistia: false });
         },
       ),
       [
         "PERIODO_NO_ENCONTRADO",
         "PERIODO_DADO_DE_BAJA",
         "TIPO_NO_ENCONTRADO",
+        "TIPOS_SIN_ASIGNAR",
         "PRODUCTO_NO_VENDIBLE",
         "CONCEPTO_NO_ESTA_EN_LA_TARIFA",
         "ARMADO_NO_ENCONTRADO",

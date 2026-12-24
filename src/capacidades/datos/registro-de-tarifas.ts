@@ -23,6 +23,13 @@ export const DATOS_DE_TARIFAS = {
     ponerPor: PONER_TARIFAS,
     requiere: REQUIERE_RESERVAS,
   },
+  "sucursales-a-vincular": {
+    ficha: DOMINIO_DE_TARIFAS,
+    propositos: [DE_TARIFAS("Con qué sucursales se comparte la tarifa (hasta 10).")],
+    consumidores: ["apps/web/ui/plantillas/reservas/VentanasDeVinculos.cliente.tsx"],
+    ponerPor: ["tarifas.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
   "redondeo-de-la-tarifa": {
     ficha: "src/primitivas/dinero/variacion-de-tarifa.ts",
     propositos: [DE_TARIFAS("A qué múltiplo se redondea un porcentaje de la tarifa.")],

@@ -2,6 +2,7 @@ import { useId, type ReactNode, type Ref } from "react";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
 import { Boton } from "../../componentes/Boton.cliente";
+import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Texto } from "../../primitivas/Texto";
 import type { ControlVisto } from "./modelo-del-cierre";
 import estilos from "./PantallaDelCierre.module.css";
@@ -52,6 +53,11 @@ function Tarjeta({ control, boton }: Readonly<{ control: ControlVisto; boton?: R
             {fila}
           </span>
         ))}
+        {control.enlace === null ? null : (
+          <EnlaceDeAccion href={control.enlace.href} variante="secundaria">
+            {control.enlace.texto}
+          </EnlaceDeAccion>
+        )}
         <Constancia control={control} />
         {boton}
       </div>
