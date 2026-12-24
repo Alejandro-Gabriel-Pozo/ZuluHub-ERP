@@ -167,6 +167,10 @@
   grid-column: 1;
 }
 
+.salidas:has(.excepcion button:disabled) .excepcion > * {
+  flex: 1;
+}
+
 .salidas > :last-child {
   grid-column: 1 / -1;
   margin-top: var(--espacio-4);

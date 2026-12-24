@@ -273,6 +273,7 @@ describe("tras cobrar, sin permiso para devolver (DEC-PAN-138)", () => {
           const imprimir = caja("Imprimir ticket").getBoundingClientRect();
           const anular = (caja("Anular").parentElement as HTMLElement).getBoundingClientRect();
           expect(anular.top).toBeGreaterThanOrEqual(imprimir.bottom);
+          expect(anular.width).toBeCloseTo(imprimir.width, 0);
           expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
         }
       } finally {
