@@ -13,6 +13,10 @@ import { delContenido } from "./contenido-de-la-pagina";
  * inesperado con la referencia y sin el código crudo). Un solo `h1`: el nombre del producto. Sin entrada en la barra: se llega por la dirección.
  */
 vi.mock("server-only", () => ({}));
+// La composición de la app es servidor: se corta acá para que importar la página no la cargue entera dentro de la primera prueba (tope de 5 s).
+vi.mock("../../apps/web/app/s/app/acciones-de-sucursal", () => ({
+  elegirSucursalDeLaBarraAccion: () => Promise.resolve(null),
+}));
 // La sucursal de la barra (dueño, 02/12/2026) sale de otra consulta: acá no hay sucursales que mostrar.
 vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({
   ...(await importOriginal<typeof SucursalElegida>()),
@@ -129,6 +133,7 @@ const FICHA = {
   unidadBaseId: "UNIDAD",
   activo: true,
   seVende: true,
+  admiteAlicuota: true,
   seCompra: false,
   admiteControlDeStock: false,
   admiteStockPropio: false,
@@ -411,7 +416,14 @@ describe("la página de la ficha de datos de un producto", () => {
     const deAlgoQueSeVende = enlaces(await html());
     responde({
       ok: true,
-      dato: { ...FICHA, claseDeUso: "INSUMO", seVende: false, alicuota: null, seccion: null },
+      dato: {
+        ...FICHA,
+        claseDeUso: "ELABORADO",
+        seVende: false,
+        admiteAlicuota: false,
+        alicuota: null,
+        seccion: null,
+      },
     });
     expect(deAlgoQueSeVende - enlaces(await html())).toBe(1);
   });
@@ -462,8 +474,9 @@ describe("la página de la ficha de datos de un producto", () => {
       ok: true,
       dato: {
         ...FICHA,
-        claseDeUso: "MATERIA_PRIMA",
+        claseDeUso: "ELABORADO",
         seVende: false,
+        admiteAlicuota: false,
         nombreDeCocina: null,
         alicuota: null,
         seccion: null,
@@ -471,7 +484,7 @@ describe("la página de la ficha de datos de un producto", () => {
     });
     const marcado = await html();
     const t = await texto();
-    expect(t).toContain("Materia prima");
+    expect(t).toContain("Elaborado");
     expect(t).not.toContain("Nombre de cocina");
     expect(t).not.toContain("Alícuota de IVA");
     expect(t).not.toContain("Sección de la carta");
@@ -523,8 +536,9 @@ describe("la página de la ficha de datos de un producto", () => {
       ok: true,
       dato: {
         ...FICHA,
-        claseDeUso: "MATERIA_PRIMA",
+        claseDeUso: "ELABORADO",
         seVende: false,
+        admiteAlicuota: false,
         seCompra: true,
         nombreDeCocina: null,
         alicuota: null,

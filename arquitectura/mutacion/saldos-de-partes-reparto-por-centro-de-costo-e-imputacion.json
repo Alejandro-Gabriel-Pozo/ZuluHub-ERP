@@ -1,7 +1,0 @@
-{
-  "grupo": "saldos de partes (reparto por centro de costo e imputación)",
-  "archivos": "src/modulos/saldos_de_partes/dominio/distribucion.ts,src/modulos/saldos_de_partes/dominio/imputacion.ts",
-  "minutos": 3,
-  "pruebas": "src/modulos/saldos_de_partes/dominio/distribucion.test.ts src/modulos/saldos_de_partes/dominio/distribucion.propiedades.test.ts src/modulos/saldos_de_partes/dominio/imputacion.test.ts",
-  "nivel": "DINERO_EXACTO"
-}

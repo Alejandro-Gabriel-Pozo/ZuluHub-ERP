@@ -172,6 +172,12 @@ describe("el catálogo de perillas real", () => {
         base: { encendida: false },
         modulo: "cuenta_corriente",
       },
+      cargar_facturas_cargadas_a_cuenta: {
+        ambito: "EMPRESA",
+        tipo: "INTERRUPTOR",
+        base: { encendida: false },
+        modulo: "cuenta_corriente",
+      },
       corte_de_cargo_de_facturas: {
         ambito: "EMPRESA",
         tipo: "LIMITE",
@@ -201,6 +207,7 @@ describe("el catálogo de perillas real", () => {
       | "conciliacion_de_tres_vias"
       | "facturar_antes_de_cobrar"
       | "cargar_facturas_a_cuenta"
+      | "cargar_facturas_cargadas_a_cuenta"
       | "corte_de_cargo_de_facturas"
     >();
     // @ts-expect-error esa perilla no está declarada (la registra el módulo que la verifica)
@@ -254,6 +261,7 @@ describe("el catálogo de perillas real", () => {
       roles_propios_por_empresa: "administracion",
       facturar_antes_de_cobrar: "ventas",
       cargar_facturas_a_cuenta: "cuenta_corriente",
+      cargar_facturas_cargadas_a_cuenta: "cuenta_corriente",
       corte_de_cargo_de_facturas: "cuenta_corriente",
     });
   });

@@ -3,6 +3,7 @@ import "server-only";
 import { armarConexiones } from "../../../src/composicion/conexiones";
 import { armarCorreoRecibido } from "../../../src/composicion/correo-recibido-de-la-web";
 import { armarEmisionFiscal } from "../../../src/composicion/emision-fiscal";
+import { envioDePedidosDisponible } from "../../../src/composicion/envio-de-pedidos-disponible";
 import { armarSistema } from "../../../src/composicion/sistema";
 import { armarTrabajos } from "../../../src/composicion/trabajos";
 import { armarWeb } from "../../../src/composicion/web";
@@ -69,3 +70,6 @@ export const correoRecibido = armarCorreoRecibido(conexiones, {
     console.error(detalle);
   },
 });
+
+/** Si se puede mandar el pedido de pago a Administración (correo y recepción configurados). Sin eso no se ofrece. */
+export const envioDePedidosDisponibleAhora = (): boolean => envioDePedidosDisponible(conexiones);

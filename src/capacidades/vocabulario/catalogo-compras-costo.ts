@@ -1,3 +1,7 @@
+import { TEXTOS_DE_TOLERANCIAS_DE_COMPRAS } from "./textos-de-tolerancias-de-compras";
+import { TEXTOS_DE_DIFERENCIAS } from "./textos-de-diferencias";
+import { TEXTOS_DE_RESPUESTAS_DE_PEDIDOS } from "./textos-de-respuestas-de-pedidos";
+
 const USO_DE_NUEVA_COMPRA = [
   {
     como: "FUNCION",
@@ -36,6 +40,9 @@ const USO_DE_LAS_DEVOLUCIONES = [
  * texto que se agregue al módulo). Sus demás textos («Precio neto», «Cancelar», «Cerrar») ya existen y se reutilizan. También lleva los textos de las notas del proveedor (NOTAS-2c-1), porque `catalogo.ts` está en su tope de líneas y no admite otra parte.
  */
 export const TEXTOS_DE_COMPRAS_COSTO = {
+  ...TEXTOS_DE_RESPUESTAS_DE_PEDIDOS,
+  ...TEXTOS_DE_DIFERENCIAS,
+  ...TEXTOS_DE_TOLERANCIAS_DE_COMPRAS,
   "compras.factura.tomar_costo": {
     porDefecto: "Tomar el costo de la factura",
     usos: [
@@ -160,6 +167,21 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     usos: [{ como: "DATO", dato: "motivo-de-la-diferencia" }],
     fuente: { decision: "DEC-COM-175" },
   },
+  // Gasto repartido con la diferencia fuera del tope (DEC-COM-232): la diferencia la arma el servidor.
+  "compras.error.diferencia_no_se_reparte": {
+    porDefecto:
+      "La diferencia es de $ {importe} y no se reparte entre sucursales. Revisá renglones, percepciones o el total. Si el papel está así, cargala a una sola sucursal, con motivo.",
+    marcadores: ["importe"],
+    largoMaximo: 200,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/capacidades/experiencia/respuesta-de-compras.ts",
+        nombre: "CLAVES_DE_ERRORES_DE_COMPRAS",
+      },
+    ],
+    fuente: { decision: "DEC-COM-232" },
+  },
   // Datos fiscales y fecha del comprobante (COM-03b): los dos textos los aprobó el dueño el 06/12/2026 (DEC-COM-140 y DEC-COM-141). La fecha la arma el servidor.
   "compras.error.fecha_anterior_a_los_datos_fiscales": {
     porDefecto:
@@ -228,15 +250,27 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     fuente: { decision: "DEC-COM-016" },
   },
   "compras.reemplazo.costo_no_cambia": {
-    porDefecto: "El costo del stock no cambia; si hace falta, usá Corregir lo recibido",
+    porDefecto: "El costo del stock no cambia",
     usos: USO_DEL_REEMPLAZO,
-    fuente: { decision: "DEC-COM-016" },
+    fuente: { decision: "DEC-COM-236" },
   },
   // «Órdenes de compra» (N4, pantallas): `orden.html`, tabla «Textos nuevos» (aprobados por el dueño el 09/11/2026, ajustada el 18/11/2026, fila 285): «Pedido» y «Recibido» (columnas del detalle). «Orden» es la palabra del
   // título «Orden 12» de la lista y del detalle (aceptada por delegación de textos, DDD:173).
   "compras.orden.orden": { porDefecto: "Orden" },
   "compras.orden.pedido": { porDefecto: "Pedido" },
   // «Cargada por» (dueño, 18/12/2026: «Cargada por: sí»; DEC-COM-202): la etiqueta de quién cargó la factura, en el historial.
+  "compras.factura.costo_no_cambia_al_anular": {
+    porDefecto: "El costo del stock no cambia. Tomaron el costo de esta factura: {productos}",
+    marcadores: ["productos"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/facturas/textos-de-facturas.ts",
+        nombre: "textosDeFacturas",
+      },
+    ],
+    fuente: { decision: "DEC-COM-236" },
+  },
   "compras.factura.cargada_por": { porDefecto: "Cargada por", fuente: { decision: "DEC-COM-202" } },
   "compras.orden.recibido": { porDefecto: "Recibido" },
   // «Devoluciones al proveedor» (Compras N4): los tres textos nuevos de la pantalla; los demás («Devolver al proveedor», «Cantidad a devolver», «Motivo de la devolución», «Anulada», «Sin resultados»…) ya existen y se reutilizan.
@@ -252,6 +286,23 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     porDefecto: "Devolución",
     usos: USO_DE_LAS_DEVOLUCIONES,
     fuente: { decision: "DEC-COM-020" },
+  },
+  // «Nota de crédito pendiente» (DEC-COM-222): la marca de la devolución y, al cargar la nota, lo que se tilda.
+  "compras.devolucion_proveedor.nota_pendiente": {
+    porDefecto: "Nota de crédito pendiente",
+    usos: USO_DE_LAS_DEVOLUCIONES,
+    fuente: { decision: "DEC-COM-222" },
+  },
+  "compras.notas.devoluciones_que_cubre": {
+    porDefecto: "Devoluciones que cubre",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        nombre: "textosDeNotas",
+      },
+    ],
+    fuente: { decision: "DEC-COM-222" },
   },
   "compras.devolucion_proveedor.anular_devolucion": {
     porDefecto: "Anular devolución",

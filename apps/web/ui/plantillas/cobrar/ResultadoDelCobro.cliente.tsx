@@ -7,6 +7,7 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { AnularElTicket } from "./AnularElTicket.cliente";
+import { usePermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import estilos from "./Cobrar.module.css";
 import type { PapelDeTicket } from "./PapelDelTicket.cliente";
 import { TicketDelCliente } from "./TicketDelCliente.cliente";
@@ -81,6 +82,7 @@ export function ResultadoDelCobro({
   esperaEntreVerificacionesMs,
 }: PropsDeResultadoDelCobro) {
   const [anulando, setAnulando] = useState(false);
+  const permisoDeDevolver = usePermisoDeDevolver();
   const [anulado, setAnulado] = useState<Readonly<{
     ticket: TicketAnulado;
     motivo: string;
@@ -139,6 +141,7 @@ export function ResultadoDelCobro({
   const hayVuelto = !esImporteEnCero(vuelto);
   // Venta a $ 0 (maqueta `venta-rapida-v4.html:884-887`): franja informativa solo con el número, sin «Cobrado», sin medios ni vuelto y sin «Imprimir ticket».
   const aCero = esVentaACero(venta);
+  const devuelvePlata = venta.estado === "COBRADO" && !aCuenta && !aCero;
   return (
     <div className={estilos["cuerpo"]}>
       {anulando ? (
@@ -189,13 +192,13 @@ export function ResultadoDelCobro({
           </li>
         ))}
         {hayVuelto ? (
-          <li>
+          <li data-vuelto>
             <span>{textos.vuelto}</span>
             <span>{formatearImporte(vuelto)}</span>
           </li>
         ) : null}
       </ul>
-      <div className={estilos["acciones"]}>
+      <div className={estilos["salidas"]}>
         {aCero ? null : (
           <Boton
             variante="secundaria"
@@ -208,15 +211,19 @@ export function ResultadoDelCobro({
             {textos.imprimirTicket}
           </Boton>
         )}
-        <Boton
-          variante="secundaria"
-          ancho="completo"
-          alTocar={() => {
-            setAnulando(true);
-          }}
-        >
-          {textos.anular}
-        </Boton>
+        <div className={estilos["excepcion"]}>
+          <Boton
+            variante="secundaria"
+            // Anular una venta cobrada devuelve la plata (DEC-PAN-138: decir qué permiso pedir).
+            deshabilitado={devuelvePlata && !permisoDeDevolver.permitida}
+            motivo={devuelvePlata ? (permisoDeDevolver.motivo ?? undefined) : undefined}
+            alTocar={() => {
+              setAnulando(true);
+            }}
+          >
+            {textos.anular}
+          </Boton>
+        </div>
         <Boton ancho="completo" alTocar={alNuevaVenta}>
           {rotuloFinal}
         </Boton>

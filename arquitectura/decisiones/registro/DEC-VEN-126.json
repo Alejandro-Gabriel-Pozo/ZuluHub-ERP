@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-126",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CORREGIDA",
+  "decision": "Plantilla: una por empresa, con un firmante. CBU, alias, banco, tipo de cuenta, titular, firmante e imagen de la firma son solo del gerente; lo demás es delegable.",
+  "que_cambia": "Cada cambio registra quién, cuándo, valor anterior y nuevo. Los PDF emitidos no cambian. «Titular de la cuenta» quedó aclarado el 24/12 en DEC-VEN-136.",
+  "donde": "Dueño (vía Padre): hoja del 23/12, punto 5, y del 23/12, acta A-65, punto 1. Sobre los campos: «que este bien en todos lados y 1 solo lugar mande»; migraciones/0223_plantilla_de_presupuesto.sql"
+}

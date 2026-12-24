@@ -1,0 +1,67 @@
+import "server-only";
+import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
+import {
+  leerLoPedible,
+  pedirElPago,
+  type DependenciasDePedirPagoWeb,
+  type LoPedibleParaLaPantalla,
+} from "../../../src/composicion/pedir-pago-web";
+import type { ContextoOperativo } from "../../../src/contexto/contexto";
+import type { ResultadoDePedirPago } from "../ui/plantillas/compras/pedidos-de-pago/FormularioDePedirPago.cliente";
+import { rutaDeLaFichaDelProveedor } from "../ui/plantillas/compras/proveedor/modelo-de-ficha-de-proveedor";
+import { envioDePedidosDisponibleAhora, web } from "./composicion";
+import { conLaEmpresa } from "./con-la-empresa";
+import { textoDe } from "./formularios-de-caja";
+import { dependenciasDeSesion } from "./sesion";
+import { permisosDeLaPersona } from "./permisos-de-la-persona";
+
+/**
+ * «Pedir el pago de facturas a Administración»: fina (ADR-015). La empresa y quién actúa salen de la SESIÓN; el proveedor y la clave del intento se ligan con `.bind`; del formulario salen solo la nota y las facturas
+ * elegidas con su importe (`factura:<id>`). Permiso, alcance, lo pedible, importes y repetición los decide el servidor. Leer NO escribe.
+ */
+const dependencias: DependenciasDePedirPagoWeb = {
+  casosDeUso: web.casosDeUsoDeCompras,
+  consultas: web.consultasDeCompras,
+  envioConfigurado: envioDePedidosDisponibleAhora,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
+export function cargarLoPedible(
+  contexto: ContextoOperativo,
+  proveedorId: string,
+): Promise<Respuesta<LoPedibleParaLaPantalla>> {
+  return leerLoPedible(dependencias, contexto, proveedorId);
+}
+
+/** Si se ofrece pedir el pago: el permiso Y el envío configurado (sin correo o sin recepción no se ofrece). Solo ayuda para mostrar: el servidor vuelve a decidir al leer y al enviar. */
+export async function ofrecePedirElPago(contexto: ContextoOperativo): Promise<boolean> {
+  const permisos = await permisosDeLaPersona(contexto);
+  if (permisos === null || !permisos.acciones.includes("pedidos_de_pago.enviar")) return false;
+  return envioDePedidosDisponibleAhora();
+}
+
+/** Si puede elegir el destinatario (para ofrecer el enlace cuando no hay ninguno). */
+export async function puedeElegirElDestinatario(contexto: ContextoOperativo): Promise<boolean> {
+  const permisos = await permisosDeLaPersona(contexto);
+  return permisos !== null && permisos.acciones.includes("pedidos_de_pago.configurar");
+}
+
+const CAMPO_DE_FACTURA = "factura:";
+
+export async function enviarElPedidoDelFormulario(
+  proveedorId: string,
+  clave: string,
+  datos: FormData,
+): Promise<ResultadoDePedirPago> {
+  const facturas: { comprobanteId: string; importe: string }[] = [];
+  for (const [campo, valor] of datos.entries()) {
+    if (!campo.startsWith(CAMPO_DE_FACTURA) || typeof valor !== "string") continue;
+    facturas.push({ comprobanteId: campo.slice(CAMPO_DE_FACTURA.length), importe: valor });
+  }
+  const r = await conLaEmpresa((contexto) =>
+    pedirElPago(dependencias, contexto, { clave, nota: textoDe(datos, "nota"), facturas }),
+  );
+  return r.ok
+    ? { estado: "HECHO", ruta: rutaDeLaFichaDelProveedor(proveedorId) }
+    : { estado: "ERROR", error: r.error };
+}

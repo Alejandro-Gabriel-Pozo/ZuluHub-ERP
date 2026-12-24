@@ -36,6 +36,7 @@ const TODO: AccionesDeLaFactura = {
   tomarElCosto: true,
   verNotas: false,
   reemplazar: false,
+  anularPedido: false,
 };
 const textos = textosDeFacturas();
 
@@ -45,6 +46,7 @@ afterEach(async () => {
 });
 
 const FICHA: FichaDeFacturaParaLaPantalla = {
+  productosConCostoTomado: [],
   comprobanteId: ID,
   proveedor: "Distribuidora Central",
   tipo: "FACTURA_A",

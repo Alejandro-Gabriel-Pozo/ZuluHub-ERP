@@ -7,6 +7,9 @@ import {
   cerrarLaCajaConElArqueo,
   iniciarElCierreDeLaCaja,
   registrarLaSalidaDeDineroDeCaja,
+  anularElIngresoDeDineroDeCaja,
+  devolverElIngresoDeDineroDeCaja,
+  registrarElIngresoDeDineroDeCaja,
 } from "../../../servidor/sesion-de-caja";
 
 // Las acciones de servidor de la pantalla «Caja» del mostrador (abrir, contar y cerrar), expuestas a Next. Finas a propósito (ADR-015, punto 2): la directiva `"use server"` tiene que ser lo primero de
@@ -35,4 +38,16 @@ export async function registrarSalidaDeDineroAccion(entrada: unknown) {
 
 export async function anularMovimientoDeCajaAccion(entrada: unknown) {
   return anularElMovimientoDeCaja(entrada);
+}
+
+export async function registrarIngresoDeDineroAccion(entrada: unknown) {
+  return registrarElIngresoDeDineroDeCaja(entrada);
+}
+
+export async function anularIngresoDeDineroAccion(entrada: unknown) {
+  return anularElIngresoDeDineroDeCaja(entrada);
+}
+
+export async function devolverIngresoDeDineroAccion(entrada: unknown) {
+  return devolverElIngresoDeDineroDeCaja(entrada);
 }

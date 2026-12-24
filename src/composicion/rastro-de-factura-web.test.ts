@@ -65,6 +65,7 @@ describe("el historial de una factura para la pantalla", () => {
             cuando: HECHOS[0].cuando,
             persona: "a1@hotel.test",
             numeroDelPedido: null,
+            pedidoParaAnular: null,
             fechaDePago: "2026-12-17",
           },
           {
@@ -72,6 +73,7 @@ describe("el historial de una factura para la pantalla", () => {
             cuando: HECHOS[1].cuando,
             persona: "a2@hotel.test",
             numeroDelPedido: 7,
+            pedidoParaAnular: null,
             fechaDePago: null,
           },
           {
@@ -79,6 +81,7 @@ describe("el historial de una factura para la pantalla", () => {
             cuando: HECHOS[2].cuando,
             persona: null,
             numeroDelPedido: 7,
+            pedidoParaAnular: null,
             fechaDePago: null,
           },
           {
@@ -86,6 +89,7 @@ describe("el historial de una factura para la pantalla", () => {
             cuando: HECHOS[3].cuando,
             persona: null,
             numeroDelPedido: null,
+            pedidoParaAnular: null,
             fechaDePago: null,
           },
         ],

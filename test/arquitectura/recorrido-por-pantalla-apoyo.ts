@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
+import ts from "typescript";
 import {
   direccionesDeEnlaces,
   leerCodigoDeEnlaces,
@@ -19,6 +20,9 @@ import { evaluarPendientes } from "./pendientes-de-paginas-apoyo";
  * «Visita» se lee del código del recorrido con el árbol de sintaxis: una dirección (literal, plantilla o constante de texto resuelta, como
  * `ir(RUTA_DE_LA_CAJA)`) que lleva a la página. Los pasos del recorrido que parten del menú se reconocen igual por la dirección a la que
  * llegan.
+ *
+ * La raíz (`/`) no tiene segmentos y la lectura de enlaces la descarta: se la reconoce SOLO cuando es el argumento de una navegación (`ir("/")`, `goto(`…url}/`)`). Cualquier otro «/» del código (un
+ * `split("/")`, una comparación) no cuenta.
  *
  * Límites que NO ve (alarma para errores honestos, no un límite de seguridad): que el recorrido parta del menú y no de la dirección escrita
  * a mano, que llegue hasta la función ni que la ejercite (lo dice el nombre y el encabezado del recorrido, lo revisa quien lo lee); una
@@ -60,6 +64,27 @@ export function evaluarRecorridoPorPantalla(entrada: EntradaDeLaRegla): string[]
   });
 }
 
+/** Si el recorrido navega a la raíz: `ir("/")`, `x.goto("/")` o `goto(`${mundo.url}/`)`. */
+function navegaALaRaiz(archivo: string, codigo: string): boolean {
+  const fuente = ts.createSourceFile(archivo, codigo, ts.ScriptTarget.Latest, true);
+  const esLaRaiz = (n: ts.Expression): boolean => {
+    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) return n.text === "/";
+    const unico = ts.isTemplateExpression(n) && n.templateSpans.length === 1;
+    return unico && n.head.text === "" && n.templateSpans[0]?.literal.text === "/";
+  };
+  const ver = (n: ts.Node): boolean => {
+    if (ts.isCallExpression(n)) {
+      const llamado = ts.isPropertyAccessExpression(n.expression)
+        ? n.expression.name.text
+        : n.expression.getText(fuente);
+      const direccion = n.arguments[0];
+      if ((llamado === "ir" || llamado === "goto") && direccion && esLaRaiz(direccion)) return true;
+    }
+    return ts.forEachChild(n, (hijo) => ver(hijo) || undefined) ?? false;
+  };
+  return ver(fuente);
+}
+
 /** Las páginas (ids) que visita algún recorrido real. */
 export function paginasVisitadas(
   paginas: readonly Pagina[],
@@ -70,7 +95,13 @@ export function paginasVisitadas(
   const enlaces = direccionesDeEnlaces([...codigoDeApoyo, ...recorridos], esRecorrido).filter((e) =>
     esRecorrido(e.archivo),
   );
-  return new Set(paginas.filter((p) => tieneAcceso(p, enlaces)).map((p) => p.id));
+  const conRaiz = recorridos.some((r) => navegaALaRaiz(r.archivo, r.codigo));
+  const esLaRaizDeLaWeb = (p: Pagina) => p.id.startsWith("web:") && p.direccion === "/";
+  return new Set(
+    paginas
+      .filter((p) => tieneAcceso(p, enlaces) || (conRaiz && esLaRaizDeLaWeb(p)))
+      .map((p) => p.id),
+  );
 }
 
 /** Lee los recorridos de `test/recorrido` y el código de las aplicaciones (para resolver las constantes de ruta). */

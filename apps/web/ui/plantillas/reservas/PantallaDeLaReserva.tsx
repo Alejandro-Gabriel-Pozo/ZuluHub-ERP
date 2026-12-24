@@ -1,6 +1,8 @@
 import { Aviso } from "../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { AccionesDeLaHabitacion, type AccionesLigadas } from "./AccionesDeLaHabitacion.cliente";
+import { PrecioDeLaHabitacion } from "./PrecioDeLaHabitacion";
+import type { AccionesDeLaNoche } from "./VentanasDelPrecio.cliente";
 import type { ReservaArmada } from "./vista-de-la-reserva";
 import {
   BotonesDeModificar,
@@ -9,18 +11,21 @@ import {
 import estilos from "./Reserva.module.css";
 
 /**
- * «Reserva» (maqueta v1 del dueño, DEC-RES-046): el huésped y una tarjeta por habitación con su estado y las acciones de recepción que el estado y el permiso permiten. Sin dinero. El `h1` (con el
+ * «Reserva» (maqueta v1 del dueño, DEC-RES-046): el huésped y una tarjeta por habitación con su estado y las acciones de recepción que el estado y el permiso permiten. Del dinero, solo el precio por noche y el total (DEC-RES-082). El `h1` (con el
  * número) lo pone el armazón. Cada habitación abierta suma «Editar», «Reprogramar», «Cambiar producto» y «Vincular cliente» (DEC-RES-049), cada uno solo con su permiso. Si el huésped ya se alojó antes, un aviso con «Crear cliente a partir de este huésped» (solo con los permisos y si falta vincular; DEC-RES-048). Sin textos propios: todos llegan resueltos. `acciones` trae, por estadía, las acciones de servidor ya ligadas por la página.
  */
 export function PantallaDeLaReserva({
   reserva,
   acciones,
   modificar = {},
+  precios = {},
 }: Readonly<{
   reserva: ReservaArmada;
   acciones: Readonly<Record<string, AccionesLigadas>>;
   /** Por estadía, las acciones de modificar ya ligadas con la estadía y la versión que se ve (DEC-RES-049). */
   modificar?: Readonly<Record<string, AccionesDeModificar>>;
+  /** Por estadía y noche, las acciones del precio ya ligadas. */
+  precios?: Readonly<Record<string, Readonly<Record<string, AccionesDeLaNoche>>>>;
 }>) {
   return (
     <div className={estilos["raiz"]}>
@@ -69,6 +74,13 @@ export function PantallaDeLaReserva({
               {t.motivo === null ? null : <p className={estilos["suave"]}>{t.motivo}</p>}
               {t.titular === null ? null : <p className={estilos["suave"]}>{t.titular}</p>}
               {t.cliente === null ? null : <p className={estilos["suave"]}>{t.cliente}</p>}
+              {t.precio === null ? null : (
+                <PrecioDeLaHabitacion
+                  titulo={t.titulo}
+                  precio={t.precio}
+                  acciones={precios[t.id] ?? {}}
+                />
+              )}
               {t.botones.length === 0 ? null : (
                 <AccionesDeLaHabitacion
                   titulo={t.titulo}

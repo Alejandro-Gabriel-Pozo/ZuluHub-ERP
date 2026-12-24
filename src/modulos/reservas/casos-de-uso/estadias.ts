@@ -8,6 +8,7 @@ import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
   documentoDelTitular,
   importePactadoDeLaEstadia,
+  importeSueltoEnCero,
   nochesDeLaEstadia,
   personasDeLaEstadia,
 } from "../dominio/estadias";
@@ -20,15 +21,18 @@ import {
 } from "./armado-de-la-estadia";
 import { dejarConstancia, ES_UUID, exigirLaSucursal, prepararCaso } from "./comun";
 import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
+import { datosDe, mismosDatos } from "./datos-de-la-estadia";
 import type { ErrorDeReservas } from "./errores";
 import { habitacionBloqueada } from "./habitaciones";
 import {
   esElMismoPrecio,
+  exigirElPermiso,
   exigirElPermisoDelAlta,
   leerElPrecioDelAlta,
   pactarEnTx,
   type PrecioPedido,
 } from "./precio-en-tx";
+import { conLaFichaDelDocumento } from "./ficha-del-huesped";
 import { traducirErrores } from "./traducir";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
@@ -94,36 +98,6 @@ export function leerLosDatosDeLaEstadia(
     importePactado: importe.valor,
     nota,
   });
-}
-
-/** Los datos de una estadía ya cargada, con la forma de los que se leen de la pantalla. */
-export function datosDe(estadia: Estadia): DatosDeLaEstadia {
-  return {
-    titular: estadia.titular,
-    telefono: estadia.telefono,
-    email: estadia.email,
-    documentoTipo: estadia.documentoTipo,
-    documentoNumero: estadia.documentoNumero,
-    adultos: estadia.adultos,
-    menores: estadia.menores,
-    importePactado: estadia.importePactado,
-    nota: estadia.nota,
-  };
-}
-
-/** Dos datos iguales (el importe ya viene en su forma canónica de dos decimales, tanto de la pantalla como de la base). */
-export function mismosDatos(a: DatosDeLaEstadia, b: DatosDeLaEstadia): boolean {
-  return (
-    a.titular === b.titular &&
-    a.telefono === b.telefono &&
-    a.email === b.email &&
-    a.documentoTipo === b.documentoTipo &&
-    a.documentoNumero === b.documentoNumero &&
-    a.adultos === b.adultos &&
-    a.menores === b.menores &&
-    a.importePactado === b.importePactado &&
-    a.nota === b.nota
-  );
 }
 
 /** Lo que cambia entre dos estados de la estadía, sin datos de contacto (la constancia guarda identificadores, fechas, estados e importes). */
@@ -233,6 +207,7 @@ export function armarCrearEstadia(dependencias: DependenciasDeReservas) {
             contexto,
             dependencias.reglas,
             precio.valor,
+            datos.valor.importePactado,
           );
           if (!puedeDelPrecio.ok) return puedeDelPrecio;
           // La habitación se toma FOR UPDATE: darla de baja a la vez espera, y después se ve.
@@ -248,6 +223,8 @@ export function armarCrearEstadia(dependencias: DependenciasDeReservas) {
           };
           const repetida = await yaCargada();
           if (repetida !== null) return repetida;
+          // Después de la repetición: reintentar un alta que ya se guardó con 0 sigue devolviendo lo hecho.
+          if (importeSueltoEnCero(datos.valor.importePactado)) return err("IMPORTE_INVALIDO");
           const h = habitacion.valor;
           if (pedido.entrada < h.activoDesde) return err("HABITACION_AUN_NO_ACTIVA");
           if (h.inactivoDesde !== null && h.inactivoDesde < pedido.salida) {
@@ -336,8 +313,9 @@ export type SalidaDeEditarEstadia = Readonly<{ estadia: Estadia; yaEstaba: boole
 
 /**
  * Corregir los datos del huésped de una estadía abierta, confirmada o en casa (guard `estadias.editar`; la sucursal en el alcance): titular, teléfono, correo, documento, personas, importe
- * pactado y nota. Las fechas y la habitación se cambian al reprogramar. Repetición (`SIN_CAMBIOS`): editar con lo que la estadía ya tiene devuelve `yaEstaba` sin escribir ni auditar, aunque la
+ * pactado y nota (tocar el importe exige además `estadias.ajustar_precio`, DEC-RES-058). Las fechas y la habitación se cambian al reprogramar. Repetición (`SIN_CAMBIOS`): editar con lo que la estadía ya tiene devuelve `yaEstaba` sin escribir ni auditar, aunque la
  * versión sea vieja. Concurrencia: control de versión (`VERSION_DESACTUALIZADA`) sobre la estadía tomada `FOR UPDATE`; dos ediciones a la vez no se pisan.
+ * Cargar el documento de quien ya está en la casa arma su ficha en la misma transacción (DEC-RES-105).
  */
 export function armarEditarEstadia(dependencias: DependenciasDeReservas) {
   return async function editarEstadia(
@@ -362,6 +340,17 @@ export function armarEditarEstadia(dependencias: DependenciasDeReservas) {
           if (e.estado !== "CONFIRMADA" && e.estado !== "EN_CASA") return err("ESTADIA_CERRADA");
           if (mismosDatos(datosDe(e), datos.valor)) return ok({ estadia: e, yaEstaba: true });
           if (e.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
+          // Poner, cambiar o borrar el importe es escribir un precio a mano; mandar el que ya tiene, no.
+          if (datos.valor.importePactado !== e.importePactado) {
+            const puede = await exigirElPermiso(
+              tx,
+              contexto,
+              dependencias.reglas,
+              "estadias.ajustar_precio",
+            );
+            if (!puede.ok) return puede;
+            if (importeSueltoEnCero(datos.valor.importePactado)) return err("IMPORTE_INVALIDO");
+          }
           if (
             datos.valor.importePactado !== null &&
             (await tx.renglonesPactados.total(contexto.empresaId, e.id)) !== null
@@ -382,7 +371,14 @@ export function armarEditarEstadia(dependencias: DependenciasDeReservas) {
             antes: resumenParaLaConstancia(e),
             despues: resumenParaLaConstancia(cambiada),
           });
-          return ok({ estadia: cambiada, yaEstaba: false });
+          const vigente = await conLaFichaDelDocumento(
+            tx,
+            contexto,
+            dependencias.reglas,
+            previo.valor.persona,
+            { antes: e, despues: cambiada },
+          );
+          return ok({ estadia: vigente, yaEstaba: false });
         },
       ),
       [

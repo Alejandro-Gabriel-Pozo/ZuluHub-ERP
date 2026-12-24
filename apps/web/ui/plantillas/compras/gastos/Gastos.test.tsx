@@ -479,6 +479,29 @@ describe("Ajustar imputación (GS-3)", () => {
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
   });
 
+  it("el rechazo por repartir una diferencia (DEC-COM-232) se muestra en pesos y deja volver a intentar", async () => {
+    const servidor = servidorFalso(() =>
+      Promise.resolve({
+        ok: false as const,
+        error: {
+          codigo: "COMPRAS_DIFERENCIA_NO_SE_REPARTE",
+          clave: "compras.error.diferencia_no_se_reparte",
+          presentacion: "AVISO",
+          parametros: { importe: "1234.50" },
+        } as never,
+      }),
+    );
+    await render(pantalla(servidor));
+    await userEvent.fill(page.getByLabelText("Casa central"), "60");
+    await userEvent.fill(page.getByLabelText("Norte"), "40");
+    await userEvent.type(page.getByLabelText("Motivo del ajuste"), "El medidor es compartido");
+    tocar(page.getByRole("button", { name: "Guardar" }));
+    await expect
+      .element(page.getByText("La diferencia es de $ 1.234,50", { exact: false }))
+      .toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Guardar" })).toBeEnabled();
+  });
+
   it("manda solo lo declarado (el reparto, el motivo, el ajuste que vio y la clave del intento); un doble toque es UN pedido; al terminar abre la ficha", async () => {
     const servidor = servidorFalso();
     const irA = vi.fn();
@@ -803,6 +826,99 @@ describe("Nuevo gasto", () => {
     });
   });
 
+  it("repartido entre dos sucursales y fuera del tope: en el lugar del motivo va el rechazo del servidor con el importe, y no viaja ningún motivo; con una sola parte vuelve el campo", async () => {
+    const servidor = servidorFalso();
+    const rechazo = {
+      codigo: "COMPRAS_DIFERENCIA_NO_SE_REPARTE",
+      clave: "compras.error.diferencia_no_se_reparte",
+      presentacion: "AVISO",
+      parametros: { importe: "400.00" },
+    } as const;
+    const cotizarGasto = (gasto: unknown) =>
+      Promise.resolve({
+        ok: true as const,
+        dato: {
+          lineas: [{ netoDeLinea: "10000.00", ivaDeLinea: "2100.00" }],
+          totalCalculado: "12100.00",
+          totalSegunFactura: "12500.00",
+          totalCoincide: false,
+          diferenciaDelTotal: {
+            estado: "FUERA_DEL_TOPE" as const,
+            diferencia: "400.00",
+            tope: "1.00",
+          },
+          rechazo: (gasto as { seReparte: boolean }).seReparte ? (rechazo as never) : null,
+        },
+      });
+    // El alta rechaza igual, como el servidor de verdad.
+    const registrar = (pedido: unknown) => {
+      servidor.pedidos.push(pedido as Record<string, unknown>);
+      return Promise.resolve({ ok: false as const, error: rechazo as never });
+    };
+    await render(pantalla(servidor, { cotizarGasto, registrar }));
+    await cargarElGasto();
+    const texto = page.getByText(
+      "La diferencia es de $ 400,00 y no se reparte entre sucursales. Revisá renglones, percepciones o el total. Si el papel está así, cargala a una sola sucursal, con motivo.",
+    );
+    await expect.element(texto).toBeVisible();
+    await expect.element(page.getByLabelText("Motivo de la diferencia")).not.toBeInTheDocument();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    tocar(boton("Guardar"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    expect(servidor.pedidos[0]?.["gasto"]).not.toHaveProperty("motivoDeLaDiferencia");
+    // El rechazo del alta no se repite abajo: ya está junto al total.
+    await expect.element(boton("Guardar")).toBeEnabled();
+    expect(document.body.textContent?.split("no se reparte entre sucursales").length).toBe(2);
+    await userEvent.clear(page.getByLabelText("Norte"));
+    await userEvent.fill(page.getByLabelText("Casa central"), "100");
+    await expect.element(page.getByLabelText("Motivo de la diferencia")).toBeVisible();
+    await expect.element(texto).not.toBeInTheDocument();
+  });
+
+  it("con 5 sucursales, al tocar «Guardar» el aviso por repartir queda a la vista, también en un segundo intento", async () => {
+    await page.viewport(390, 700);
+    try {
+      const servidor = servidorFalso();
+      const rechazo = {
+        codigo: "COMPRAS_DIFERENCIA_NO_SE_REPARTE",
+        clave: "compras.error.diferencia_no_se_reparte",
+        presentacion: "AVISO",
+        parametros: { importe: "400.00" },
+      } as const;
+      const cotizarGasto = async (gasto: unknown) => {
+        const r = await servidor.cotizarGasto(gasto);
+        return { ok: true as const, dato: { ...r.dato, rechazo: rechazo as never } };
+      };
+      const registrar = (pedido: unknown) => {
+        servidor.pedidos.push(pedido as Record<string, unknown>);
+        return Promise.resolve({ ok: false as const, error: rechazo as never });
+      };
+      const sucursales = [
+        ...SUCURSALES,
+        { id: "1f1f1f1f-1111-4222-8333-444444444444", nombre: "Sur" },
+        { id: "2f2f2f2f-1111-4222-8333-444444444444", nombre: "Este" },
+        { id: "3f3f3f3f-1111-4222-8333-444444444444", nombre: "Oeste" },
+      ];
+      await render(pantalla(servidor, { cotizarGasto, registrar, sucursales }));
+      await cargarElGasto();
+      const texto = page.getByText("no se reparte entre sucursales", { exact: false });
+      await expect.element(texto).toBeVisible();
+      const seVeEntero = () => {
+        const caja = texto.element().getBoundingClientRect();
+        return caja.top >= 0 && caja.bottom <= window.innerHeight;
+      };
+      for (const intento of [1, 2]) {
+        boton("Guardar").element().scrollIntoView({ block: "end" });
+        expect(seVeEntero()).toBe(false);
+        tocar(boton("Guardar"));
+        await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(intento));
+        await vi.waitFor(() => expect(seVeEntero()).toBe(true));
+      }
+    } finally {
+      await page.viewport(390, 844);
+    }
+  });
+
   it("un doble toque es UN gasto, y al terminar abre la ficha del gasto", async () => {
     const servidor = servidorFalso(
       () =>
@@ -856,6 +972,26 @@ describe("Nuevo gasto", () => {
     tocar(boton("Guardar"));
     await expect.element(page.getByText("Los porcentajes tienen que sumar 100")).toBeVisible();
     expect(irA).not.toHaveBeenCalled();
+  });
+
+  it("la diferencia que no se reparte se muestra en pesos, con lo que hay que revisar (DEC-COM-232)", async () => {
+    const NO_SE_REPARTE = {
+      codigo: "COMPRAS_DIFERENCIA_NO_SE_REPARTE",
+      clave: "compras.error.diferencia_no_se_reparte",
+      parametros: { importe: "1234.50" },
+      presentacion: "AVISO",
+    } as never;
+    const servidor = servidorFalso(() => Promise.resolve({ ok: false, error: NO_SE_REPARTE }));
+    await render(pantalla(servidor));
+    await cargarElGasto();
+    tocar(boton("Guardar"));
+    await expect
+      .element(
+        page.getByText(
+          "La diferencia es de $ 1.234,50 y no se reparte entre sucursales. Revisá renglones, percepciones o el total. Si el papel está así, cargala a una sola sucursal, con motivo.",
+        ),
+      )
+      .toBeVisible();
   });
 
   it("cumple accesibilidad (axe) con el gasto cargado", async () => {

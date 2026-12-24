@@ -4,7 +4,7 @@ import type {
   GastoParaElInforme,
   RenglonDeGastoParaElInforme,
 } from "../dominio/gasto-por-rubro/datos";
-import type { ImputacionPedida } from "../dominio/reparto-del-gasto";
+import { reglaDeRepartoDesde, type ImputacionPedida } from "../dominio/reparto-del-gasto";
 import type { ComprasDb } from "./esquema";
 import { esUuid } from "./filas";
 
@@ -84,6 +84,7 @@ export function crearRepositorioDeGastoPorRubro(db: Kysely<ComprasDb>): Reposito
         iva_no_computable: string;
         renglones: unknown;
         imputaciones: unknown;
+        regla: number;
       }>`
         select c.id,
                to_char(date_trunc('month', coalesce(c.periodo, c.fecha_del_comprobante, c.fecha_negocio)), 'YYYY-MM') as mes,
@@ -99,7 +100,8 @@ export function crearRepositorioDeGastoPorRubro(db: Kysely<ComprasDb>): Reposito
                     else (select jsonb_agg(jsonb_build_object('sucursal', i.sucursal_id, 'porcentaje', i.porcentaje::text) order by i.numero)
                             from imputacion_de_comprobante i
                            where i.empresa_id = c.empresa_id and i.comprobante_id = c.id)
-               end as imputaciones
+               end as imputaciones,
+               coalesce((select a.regla_de_reparto from ajuste_de_imputacion a where a.empresa_id = c.empresa_id and a.comprobante_id = c.id order by a.numero desc limit 1), c.regla_de_reparto) as regla
           from comprobante_de_proveedor c
          where c.empresa_id = ${empresa}::uuid and c.naturaleza = 'GASTO' and c.clase = 'FACTURA' and c.estado = 'REGISTRADO'
            and date_trunc('month', coalesce(c.periodo, c.fecha_del_comprobante, c.fecha_negocio))::date between ${desde}::date and ${hasta}::date
@@ -111,6 +113,7 @@ export function crearRepositorioDeGastoPorRubro(db: Kysely<ComprasDb>): Reposito
         ivaNoComputable: f.iva_no_computable,
         renglones: lista(f.renglones, "los renglones").map(aRenglon),
         imputaciones: lista(f.imputaciones ?? [], "la imputación").map(aImputacion),
+        regla: reglaDeRepartoDesde(f.regla),
       }));
     },
     async nombresDeRubros(empresa, ids) {

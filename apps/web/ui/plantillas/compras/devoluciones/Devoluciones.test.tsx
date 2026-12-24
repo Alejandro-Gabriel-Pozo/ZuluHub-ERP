@@ -87,6 +87,7 @@ function servidorFalso(
       return Promise.resolve({
         ok: true,
         dato: {
+          compraObligatoria: false,
           lineas: [
             {
               recepcionId: ID_COMPRA,
@@ -243,11 +244,46 @@ describe("Devolver al proveedor: la hoja", () => {
     const sinCompras = servidorFalso();
     await render(
       pantalla(sinCompras, {
-        comprasParaDevolver: () => Promise.resolve({ ok: true, dato: { lineas: [] } }),
+        comprasParaDevolver: () =>
+          Promise.resolve({ ok: true, dato: { compraObligatoria: false, lineas: [] } }),
       }),
     );
     await cargarLaDevolucion("4");
     await expect.element(page.getByLabelText("Compra")).not.toBeInTheDocument();
+  });
+
+  it("sin recepción separada (compra obligatoria) sin elegir la compra no se envía; elegida, viaja con la línea", async () => {
+    const servidor = servidorFalso();
+    await render(
+      pantalla(servidor, {
+        comprasParaDevolver: () =>
+          Promise.resolve({
+            ok: true,
+            dato: {
+              compraObligatoria: true,
+              lineas: [
+                {
+                  recepcionId: ID_COMPRA,
+                  compraNumero: 14,
+                  fechaNegocio: "2026-11-24",
+                  linea: 1,
+                  productoId: ID_LECHE,
+                  recibido: "10.0000",
+                },
+              ],
+            },
+          }),
+      }),
+    );
+    await cargarLaDevolucion("4");
+    await expect.element(page.getByLabelText("Compra")).toBeVisible();
+    await expect.element(boton("Devolver al proveedor")).toBeDisabled();
+    await userEvent.selectOptions(page.getByLabelText("Compra"), `${ID_COMPRA}|1`);
+    tocar(boton("Devolver al proveedor"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    expect((servidor.pedidos[0] as { lineas: unknown[] }).lineas).toEqual([
+      { productoId: ID_LECHE, cantidad: "4", recepcionId: ID_COMPRA, lineaDeRecepcion: 1 },
+    ]);
   });
 
   it("el remito de devolución es opcional: sin escribirlo no viaja; escrito, viaja completo (número y fecha)", async () => {
@@ -344,6 +380,7 @@ const lista: ListaDeDevolucionesParaLaPantalla = {
       motivo: "Temperatura",
       fechaNegocio: "2026-11-24",
       estado: "CONFIRMADA",
+      notaPendiente: false,
       renglones: 1,
     },
   ],
@@ -391,6 +428,7 @@ const ficha: FichaDeDevolucionParaLaPantalla = {
   motivo: "Temperatura",
   fechaNegocio: "2026-11-24",
   estado: "CONFIRMADA",
+  notaPendiente: false,
   motivoDeAnulacion: null,
   remito: null,
   lineas: [{ numero: 1, producto: "Leche entera 1 L", cantidad: "24.0000", unidadId: "UNIDAD" }],

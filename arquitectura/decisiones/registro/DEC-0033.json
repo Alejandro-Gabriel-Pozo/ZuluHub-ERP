@@ -3,8 +3,8 @@
   "fecha": "2026-11-11",
   "quien": "sesión",
   "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CORREGIDA",
   "decision": "Con el control de negativo en avisar, el cierre de venta falla; la reversión dice Anulación del ticket N sin el motivo; no sale el aviso falta receta.",
   "que_cambia": "Qué pasa al vender con stock en negativo.",
-  "donde": "Pedernal-docs 11-especificaciones/decisiones-tomadas-sin-el-dueno-2026-11.md fila B8 (E5)"
+  "donde": "Reemplazada en parte por DEC-STK-025: una cuenta sin stock suficiente se deja cerrar; lo demás sigue. Pedernal-docs 11-especificaciones/decisiones-tomadas-sin-el-dueno-2026-11.md fila B8 (E5)"
 }

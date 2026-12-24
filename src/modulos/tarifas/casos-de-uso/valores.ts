@@ -4,16 +4,17 @@ import type { ClaveDeOcupacion } from "../dominio/cotizar";
 import { adultosValidos, esClaveDeOcupacion, importeDeTarifa } from "../dominio/tarifas";
 import type { Tarifa, ValorCargado } from "../persistencia/repositorio-de-tarifas";
 import {
-  cerrarCarga,
+  cerrarCargaDelGrupo,
   dejarConstancia,
   esId,
   esVersion,
   prepararCaso,
-  tarifaBloqueada,
+  grupoBloqueado,
   type R,
 } from "./comun";
 import type { DependenciasDeTarifas } from "./contrato";
 import type { ErrorDeTarifas } from "./errores";
+import { espejosDelGrupo } from "./propagacion";
 import { traducirErrores } from "./traducir";
 
 /** Cuántos valores entran en una carga (una grilla de tipos × ocupaciones × productos de un período). */
@@ -30,6 +31,8 @@ export type ValorPedido = Readonly<{
   clave: string;
   /** La cantidad de adultos en `ADULTOS`; `null` en `MENOR`. */
   adultos: number | null;
+  /** El armado, solo en la clave `ARMADO`. */
+  armadoId?: string | null | undefined;
   /** El precio de la noche (texto decimal, sin signo); `null` = retirar el valor de esa combinación. */
   importe: string | null;
 }>;
@@ -58,8 +61,10 @@ const combinacion = (
     productoId: string;
     clave: string;
     adultos: number | null;
+    armadoId: string | null;
   }>,
-) => `${v.periodoId}|${v.categoriaId}|${v.productoId}|${v.clave}|${v.adultos ?? ""}`;
+) =>
+  `${v.periodoId}|${v.categoriaId}|${v.productoId}|${v.clave}|${v.adultos ?? ""}|${v.armadoId ?? ""}`;
 
 /** Que lo pedido sea una lista (llega del navegador): sin estrechar el tipo a `any[]`, como haría `Array.isArray`. */
 const esLista = (valor: unknown): boolean => Array.isArray(valor);
@@ -82,13 +87,17 @@ function validar(
     if (clave === "ADULTOS" ? !adultosValidos(v.adultos) : v.adultos !== null) {
       return err("OCUPACION_INVALIDA");
     }
+    const armadoId = v.armadoId ?? null;
+    if (clave === "ARMADO" ? !esId(armadoId) : armadoId !== null) {
+      return err("OCUPACION_INVALIDA");
+    }
     let importe: string | null = null;
     if (v.importe !== null) {
       const leido = importeDeTarifa(v.importe);
       if (!leido.ok) return leido;
       importe = leido.valor;
     }
-    const validado = { ...v, clave, importe };
+    const validado = { ...v, clave, armadoId, importe };
     // Un mismo id o una misma combinación dos veces en la carga es un pedido mal armado, no una repetición.
     if (ids.has(v.id) || combinaciones.has(combinacion(validado))) return err("VALORES_INVALIDOS");
     ids.add(v.id);
@@ -104,6 +113,7 @@ const mismoValor = (a: ValorValidado, b: ValorCargado) =>
   a.productoId === b.productoId &&
   a.clave === b.clave &&
   a.adultos === b.adultos &&
+  a.armadoId === b.armadoId &&
   a.importe === b.importe;
 
 /**
@@ -128,16 +138,19 @@ export function armarCargarValores(dependencias: DependenciasDeTarifas) {
         async (tx): Promise<R<SalidaDeCargarValores>> => {
           const previo = await prepararCaso(tx, contexto, dependencias.reglas, "tarifas.editar");
           if (!previo.ok) return previo;
-          const actual = await tarifaBloqueada(tx, contexto, entrada.tarifaId);
-          if (!actual.ok) return actual;
-          const tarifa = actual.valor;
+          const grupo = await grupoBloqueado(tx, contexto, entrada.tarifaId);
+          if (!grupo.ok) return grupo;
+          const { tarifa } = grupo.valor;
           const { empresaId } = contexto;
-          const vigentes = new Map(
-            (await tx.tarifas.valoresVigentes(empresaId, tarifa.id)).map((v) => [
-              combinacion(v),
-              v,
-            ]),
-          );
+          const persona = previo.valor.persona;
+          const vigentesDe = async (tarifaId: string) =>
+            new Map(
+              (await tx.tarifas.valoresVigentes(empresaId, tarifaId)).map((v) => [
+                combinacion(v),
+                v,
+              ]),
+            );
+          const vigentes = await vigentesDe(tarifa.id);
           const igualAlVigente = (v: ValorValidado) =>
             (vigentes.get(combinacion(v))?.importe ?? null) === v.importe;
           const existentes = new Map(
@@ -164,11 +177,31 @@ export function armarCargarValores(dependencias: DependenciasDeTarifas) {
               yaExistia: true,
             });
           }
+          const espejos = await espejosDelGrupo(tx, contexto, grupo.valor, validados.valor);
+          if (!espejos.ok) return espejos;
           const nuevos = validados.valor.filter((v) => !igualAlVigente(v));
           const sinCambios = validados.valor.length - nuevos.length;
-          if (nuevos.length === 0)
+          // En las otras vinculadas se escribe lo que allí rige distinto (también lo que la editada ya tenía y a ellas les faltaba).
+          const ajenos = [];
+          for (const espejo of espejos.valor.slice(1)) {
+            const suyos = await vigentesDe(espejo.tarifa.id);
+            const filas = validados.valor.flatMap((v) => {
+              const categoriaId = espejo.categoria(v.categoriaId);
+              if (categoriaId === undefined || categoriaId === null) return [];
+              const fila = { ...v, categoriaId, periodoId: espejo.periodo(v.periodoId) };
+              const antes = suyos.get(combinacion(fila))?.importe ?? null;
+              return antes === fila.importe ? [] : [{ fila, antes }];
+            });
+            if (filas.length > 0) ajenos.push({ tarifa: espejo.tarifa, filas });
+          }
+          if (nuevos.length === 0 && ajenos.length === 0)
             return ok({ tarifa, cargados: [], sinCambios, yaExistia: false });
-          const cerrada = await cerrarCarga(tx, contexto, tarifa, entrada.versionEsperada);
+          const cerrada = await cerrarCargaDelGrupo(
+            tx,
+            contexto,
+            grupo.valor,
+            entrada.versionEsperada,
+          );
           if (!cerrada.ok) return cerrada;
           await tx.tarifas.insertarValores(
             empresaId,
@@ -176,26 +209,48 @@ export function armarCargarValores(dependencias: DependenciasDeTarifas) {
               ...v,
               tarifaId: tarifa.id,
               sucursalId: tarifa.sucursalId,
-              cargadoPor: previo.valor.persona,
+              cargadoPor: persona,
             })),
           );
-          for (const v of nuevos) {
-            await dejarConstancia(tx, contexto, previo.valor.persona, {
+          const constancia = (
+            id: string,
+            tarifaId: string,
+            v: Omit<ValorValidado, "id">,
+            antes: string | null,
+          ) =>
+            dejarConstancia(tx, contexto, persona, {
               accion: v.importe === null ? "VALOR_DE_TARIFA_RETIRADO" : "VALOR_DE_TARIFA_CARGADO",
               entidad: "valor_de_tarifa",
-              entidadId: v.id,
-              antes: { importe: vigentes.get(combinacion(v))?.importe ?? null },
+              entidadId: id,
+              antes: { importe: antes },
               despues: {
-                tarifaId: tarifa.id,
+                tarifaId,
                 periodoId: v.periodoId,
                 categoriaId: v.categoriaId,
                 productoId: v.productoId,
                 ocupacion: v.clave,
                 adultos: v.adultos,
+                armadoId: v.armadoId,
                 importe: v.importe,
                 moneda: "ARS",
               },
             });
+          for (const v of nuevos) {
+            await constancia(v.id, tarifa.id, v, vigentes.get(combinacion(v))?.importe ?? null);
+          }
+          for (const { tarifa: otra, filas } of ajenos) {
+            const ids = await tx.tarifas.copiarValores(
+              empresaId,
+              filas.map(({ fila }) => ({
+                ...fila,
+                tarifaId: otra.id,
+                sucursalId: otra.sucursalId,
+                cargadoPor: persona,
+              })),
+            );
+            for (const [i, { fila, antes }] of filas.entries()) {
+              await constancia(ids[i]!, otra.id, fila, antes);
+            }
           }
           return ok({
             tarifa: cerrada.valor,
@@ -209,7 +264,10 @@ export function armarCargarValores(dependencias: DependenciasDeTarifas) {
         "PERIODO_NO_ENCONTRADO",
         "PERIODO_DADO_DE_BAJA",
         "TIPO_NO_ENCONTRADO",
+        "TIPOS_SIN_ASIGNAR",
         "PRODUCTO_NO_VENDIBLE",
+        "CONCEPTO_NO_ESTA_EN_LA_TARIFA",
+        "ARMADO_NO_ENCONTRADO",
         "IMPORTE_INVALIDO",
       ],
     );

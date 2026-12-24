@@ -240,3 +240,43 @@ describe("accionDeCaja", () => {
     expect(registrados.some((x) => x.includes("relation x does not exist"))).toBe(true);
   });
 });
+
+describe("el ingreso sin decir quién pagó", () => {
+  const aviso = {
+    codigo: "CONTROL_REQUIERE_CONFIRMACION",
+    control: "caja.ingreso_sin_identificar",
+  };
+
+  it("pide confirmar con su propio código", () => {
+    expect(traducirErrorDeCaja(aviso)).toEqual({ codigo: "CAJA_INGRESO_SIN_IDENTIFICAR" });
+  });
+
+  it("otro control, otro código o solo el nombre del control pasan sin cambios", () => {
+    for (const error of [
+      { ...aviso, control: "caja.salida_sin_identificar" },
+      { ...aviso, control: "" },
+      { ...aviso, codigo: "OTRO_CODIGO" },
+      { control: "caja.ingreso_sin_identificar" },
+      "CONTROL_REQUIERE_CONFIRMACION",
+    ]) {
+      expect(traducirErrorDeCaja(error), JSON.stringify(error)).toBe(error);
+    }
+  });
+});
+
+describe("devoluciones, ingresos de dinero y caja fuerte: cada error con su código", () => {
+  it.each([
+    ["DEVOLUCION_REQUIERE_NOTA_DE_CREDITO", "CAJA_DEVOLUCION_REQUIERE_NOTA_DE_CREDITO"],
+    ["INGRESO_DE_OTRA_SUCURSAL", "CAJA_ACCION_NO_PERMITIDA"],
+    ["INGRESO_DE_CUENTA_CORRIENTE", "CAJA_ACCION_NO_PERMITIDA"],
+    ["CAJA_FUERTE_SIN_SALDO_SUFICIENTE", "CAJA_FUERTE_SIN_SALDO_SUFICIENTE"],
+    ["CAJA_FUERTE_NO_ENCONTRADA", "CAJA_ACCION_NO_PERMITIDA"],
+    ["CAJA_FUERTE_DUPLICADA", "CAJA_ACCION_NO_PERMITIDA"],
+    ["CAJA_FUERTE_YA_ARRANCADA", "CAJA_ACCION_NO_PERMITIDA"],
+    ["CAJA_FUERTE_SIN_SALDO_INICIAL", "CAJA_ACCION_NO_PERMITIDA"],
+    ["CAJA_FUERTE_SALDO_CAMBIO", "CAJA_FUERTE_SALDO_CAMBIO"],
+    ["SENTIDO_INVALIDO", "CAJA_ACCION_NO_PERMITIDA"],
+  ])("%s → %s", (error, codigo) => {
+    expect(traducirErrorDeCaja(error)).toEqual({ codigo });
+  });
+});

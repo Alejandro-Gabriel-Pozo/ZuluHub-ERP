@@ -539,6 +539,77 @@
       "decision": "DEC-RES-040"
     }
   },
+  "reservas.tipos_de_empresa.titulo": {
+    "porDefecto": "Tipos de la empresa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
+  "reservas.tipos_de_empresa.agregar": {
+    "porDefecto": "Agregar tipo de la empresa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
+  "reservas.tipos_de_empresa.editar": {
+    "porDefecto": "Editar tipo de la empresa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
+  "reservas.tipos_de_empresa.campo": {
+    "porDefecto": "Tipo de la empresa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
+  "reservas.tipos_de_empresa.asignado": {
+    "porDefecto": "Tipo de la empresa: {tipo}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    },
+    "marcadores": ["tipo"]
+  },
+  "reservas.tipos_de_empresa.sin_asignar": {
+    "porDefecto": "Sin tipo de la empresa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
+  "reservas.error.tipo_de_empresa_ya_existe": {
+    "porDefecto": "Ya hay un tipo de la empresa con ese nombre.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
+  "reservas.error.tipo_de_empresa_en_la_sucursal": {
+    "porDefecto": "Otro tipo de esta sucursal ya usa ese tipo de la empresa.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
+  "reservas.error.tipo_de_empresa_en_uso": {
+    "porDefecto": "Hay sucursales que usan este tipo.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
+  "reservas.error.tipo_con_precios_compartidos": {
+    "porDefecto": "Este tipo tiene precios en una tarifa compartida.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
   "reservas.calendario.titulo": {
     "porDefecto": "Calendario",
     "usos": ["DE_FICHA"],
@@ -780,6 +851,13 @@
       "decision": "DEC-RES-045"
     }
   },
+  "reservas.cargar_reserva.sin_armado": {
+    "porDefecto": "Ninguna habitación tiene un armado asignado.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-074"
+    }
+  },
   "reservas.reserva.titulo": {
     "porDefecto": "Reserva N.º {numero}",
     "usos": ["DE_FICHA"],
@@ -814,6 +892,13 @@
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-RES-046"
+    }
+  },
+  "reservas.reserva.cancelar_habitacion": {
+    "porDefecto": "Cancelar habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-083"
     }
   },
   "reservas.reserva.cancelada": {
@@ -858,5 +943,567 @@
       "decision": "DEC-RES-049"
     },
     "marcadores": ["nombre"]
+  },
+  "reservas.tarifas.titulo": {
+    "porDefecto": "Tarifas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.agregar": {
+    "porDefecto": "Agregar tarifa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.editar": {
+    "porDefecto": "Editar tarifa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.vacio": {
+    "porDefecto": "Todavía no hay tarifas.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.redondeo": {
+    "porDefecto": "Redondeo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.redondeo_de": {
+    "porDefecto": "Redondeo {paso}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    },
+    "marcadores": ["paso"]
+  },
+  "reservas.tarifas.pausar": {
+    "porDefecto": "Pausar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.pausada": {
+    "porDefecto": "Pausada",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.concepto_base": {
+    "porDefecto": "Concepto base",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.se_cobra": {
+    "porDefecto": "Se cobra",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.cobro.por_armado": {
+    "porDefecto": "Por armado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.cobro.por_adultos": {
+    "porDefecto": "Por cantidad de adultos",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.cobro.por_persona": {
+    "porDefecto": "Por persona adulta",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.conceptos": {
+    "porDefecto": "Conceptos",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.agregar_concepto": {
+    "porDefecto": "Agregar concepto",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.concepto": {
+    "porDefecto": "Concepto",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.rol": {
+    "porDefecto": "Rol",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.rol.base": {
+    "porDefecto": "Base",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.rol.adicional": {
+    "porDefecto": "Adicional",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.incluido": {
+    "porDefecto": "Incluido",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.cobro.por_menor": {
+    "porDefecto": "Por menor",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.quitar_concepto": {
+    "porDefecto": "Se quitan sus precios y reglas.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.error.concepto_ya_esta": {
+    "porDefecto": "Ese concepto ya está en la tarifa.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.error.concepto_base": {
+    "porDefecto": "La tarifa tiene que tener un concepto base.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.temporadas": {
+    "porDefecto": "Temporadas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.agregar_temporada": {
+    "porDefecto": "Agregar temporada",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.desde": {
+    "porDefecto": "Desde",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.hasta": {
+    "porDefecto": "Hasta",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.ultima_noche": {
+    "porDefecto": "Última noche: {fecha}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    },
+    "marcadores": ["fecha"]
+  },
+  "reservas.tarifas.sin_temporadas": {
+    "porDefecto": "Todavía no hay temporadas.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.precios": {
+    "porDefecto": "Precios",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.sin_precio": {
+    "porDefecto": "Sin precio",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.sin_cargo": {
+    "porDefecto": "Sin cargo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.faltan_precios": {
+    "porDefecto": "Faltan precios: {tipos}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    },
+    "marcadores": ["tipos"]
+  },
+  "reservas.tarifas.sucursales_vinculadas": {
+    "porDefecto": "Sucursales vinculadas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.vincular_sucursales": {
+    "porDefecto": "Vincular sucursales",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.vincular": {
+    "porDefecto": "Vincular",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.desvincular": {
+    "porDefecto": "Desvincular",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.queda_como_esta": {
+    "porDefecto": "Queda como está y se edita por separado.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.compartida": {
+    "porDefecto": "Compartida",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.se_aplica": {
+    "porDefecto": "Se aplica a {n} sucursales.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    },
+    "marcadores": ["n"]
+  },
+  "reservas.tarifas.faltan_precios_de": {
+    "porDefecto": "Faltan precios: {sucursal}: {tipos}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    },
+    "marcadores": ["sucursal", "tipos"]
+  },
+  "reservas.tarifas.asigna_tipo": {
+    "porDefecto": "Asigná un tipo de la empresa a: {tipos}.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    },
+    "marcadores": ["tipos"]
+  },
+  "reservas.tarifas.ya_tiene": {
+    "porDefecto": "{sucursal} ya tiene una tarifa con ese nombre.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    },
+    "marcadores": ["sucursal"]
+  },
+  "reservas.error.demasiadas_sucursales": {
+    "porDefecto": "Se pueden vincular hasta 10 sucursales.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.error.demasiados_precios": {
+    "porDefecto": "Son demasiados precios para guardar de una vez. Cargalos en partes: vinculá de a una sucursal.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-092"
+    },
+    "largoMaximo": 120
+  },
+  "reservas.error.tarifa_en_guardado": {
+    "porDefecto": "Otra persona está guardando cambios en esta tarifa. Esperá unos minutos y reintentá: no se pierde nada.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-098"
+    },
+    "largoMaximo": 120
+  },
+  "reservas.tarifas.feriados": {
+    "porDefecto": "Feriados",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.agregar_feriado": {
+    "porDefecto": "Agregar feriado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.fecha": {
+    "porDefecto": "Fecha",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.sin_feriados": {
+    "porDefecto": "Todavía no hay feriados.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.error.feriado_ya_existe": {
+    "porDefecto": "Ya hay un feriado en esa fecha.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.reglas": {
+    "porDefecto": "Reglas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.agregar_regla": {
+    "porDefecto": "Agregar regla",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.cuando": {
+    "porDefecto": "Cuándo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.dia_de_semana": {
+    "porDefecto": "Día de la semana",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.feriado": {
+    "porDefecto": "Feriado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.dia": {
+    "porDefecto": "Día",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.habitacion": {
+    "porDefecto": "Habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.todos_los_tipos": {
+    "porDefecto": "Todos los tipos",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.armado": {
+    "porDefecto": "Armado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.todos_los_armados": {
+    "porDefecto": "Todos los armados",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.adultos": {
+    "porDefecto": "Adultos",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.todas_las_ocupaciones": {
+    "porDefecto": "Todas las ocupaciones",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.tipo": {
+    "porDefecto": "Tipo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.porcentaje": {
+    "porDefecto": "Porcentaje",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.monto_fijo": {
+    "porDefecto": "Monto fijo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.reemplazo": {
+    "porDefecto": "Precio de reemplazo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.regla.valor": {
+    "porDefecto": "Valor",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.dia.1": {
+    "porDefecto": "Lunes",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.dia.2": {
+    "porDefecto": "Martes",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.dia.3": {
+    "porDefecto": "Miércoles",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.dia.4": {
+    "porDefecto": "Jueves",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.dia.5": {
+    "porDefecto": "Viernes",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.dia.6": {
+    "porDefecto": "Sábado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.dia.7": {
+    "porDefecto": "Domingo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.error.temporada_superpuesta": {
+    "porDefecto": "Las fechas se cruzan con otra temporada.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.error.tarifa_ya_existe": {
+    "porDefecto": "Ya hay una tarifa con ese nombre.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.error.tarifa_cambio": {
+    "porDefecto": "Otra persona cambió esta tarifa. Volvé a abrirla.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
   }
 }

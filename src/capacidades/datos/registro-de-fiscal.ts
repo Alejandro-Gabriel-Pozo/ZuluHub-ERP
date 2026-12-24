@@ -11,6 +11,18 @@ import type { DefinicionDeDato } from "./tipos-de-datos";
 const REQUIERE_ADMINISTRACION = { modulo: "administracion", estadoDeEmpresa: ["ACTIVE"] } as const;
 const CONSUMIDOR_DE_DATOS_FISCALES =
   "apps/web/ui/plantillas/configuracion-fiscal/FormularioDeDatosFiscales.cliente.tsx";
+const CONSUMIDOR_DE_PUNTO_DE_VENTA =
+  "apps/web/ui/plantillas/configuracion-fiscal/FormularioDePuntoDeVenta.cliente.tsx";
+const CONSUMIDOR_DE_PEDIDO_DE_CERTIFICADO =
+  "apps/web/ui/plantillas/configuracion-fiscal/PasoGenerarPedido.cliente.tsx";
+const PONER_PUNTO_DE_VENTA = ["puntos_de_venta.crear", "puntos_de_venta.editar"] as const;
+const FUENTE_DE_PANTALLAS = "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md";
+
+/** El domicilio propio de cada punto de venta usa los mismos datos de domicilio que el fiscal (D-63). */
+const EN_EL_PUNTO_DE_VENTA = (para: string) => ({
+  para,
+  fuente: `${FUENTE_DE_PANTALLAS} D-63 y h7-fiscal.md §B.4`,
+});
 
 export const DATOS_DE_FISCAL = {
   "razon-social-del-emisor": {
@@ -45,9 +57,10 @@ export const DATOS_DE_FISCAL = {
         fuente:
           "Pedernal-docs/11-especificaciones/h7-fiscal.md §B.3 (`domicilio_fiscal_id`) y §B.4",
       },
+      EN_EL_PUNTO_DE_VENTA("Calle del domicilio de un punto de venta."),
     ],
-    consumidores: [CONSUMIDOR_DE_DATOS_FISCALES],
-    ponerPor: ["datos_fiscales.editar"],
+    consumidores: [CONSUMIDOR_DE_DATOS_FISCALES, CONSUMIDOR_DE_PUNTO_DE_VENTA],
+    ponerPor: ["datos_fiscales.editar", ...PONER_PUNTO_DE_VENTA],
     requiere: REQUIERE_ADMINISTRACION,
   },
   "numero-de-calle-de-domicilio": {
@@ -57,9 +70,10 @@ export const DATOS_DE_FISCAL = {
         para: "Número del domicilio fiscal del emisor (hasta seis dígitos o `S/N`).",
         fuente: "Pedernal-docs/11-especificaciones/h7-fiscal.md §B.4 (domicilios y provincias)",
       },
+      EN_EL_PUNTO_DE_VENTA("Número de la calle del domicilio de un punto de venta."),
     ],
-    consumidores: [CONSUMIDOR_DE_DATOS_FISCALES],
-    ponerPor: ["datos_fiscales.editar"],
+    consumidores: [CONSUMIDOR_DE_DATOS_FISCALES, CONSUMIDOR_DE_PUNTO_DE_VENTA],
+    ponerPor: ["datos_fiscales.editar", ...PONER_PUNTO_DE_VENTA],
     requiere: REQUIERE_ADMINISTRACION,
   },
   "piso-de-domicilio": {
@@ -70,9 +84,10 @@ export const DATOS_DE_FISCAL = {
         fuente:
           "Pedernal-docs/11-especificaciones/h7-fiscal.md §B.4 (piso, departamento y CP opcionales)",
       },
+      EN_EL_PUNTO_DE_VENTA("Piso del domicilio de un punto de venta."),
     ],
-    consumidores: [CONSUMIDOR_DE_DATOS_FISCALES],
-    ponerPor: ["datos_fiscales.editar"],
+    consumidores: [CONSUMIDOR_DE_DATOS_FISCALES, CONSUMIDOR_DE_PUNTO_DE_VENTA],
+    ponerPor: ["datos_fiscales.editar", ...PONER_PUNTO_DE_VENTA],
     requiere: REQUIERE_ADMINISTRACION,
   },
   "departamento-de-domicilio": {
@@ -83,9 +98,10 @@ export const DATOS_DE_FISCAL = {
         fuente:
           "Pedernal-docs/11-especificaciones/h7-fiscal.md §B.4 (piso, departamento y CP opcionales)",
       },
+      EN_EL_PUNTO_DE_VENTA("Departamento del domicilio de un punto de venta."),
     ],
-    consumidores: [CONSUMIDOR_DE_DATOS_FISCALES],
-    ponerPor: ["datos_fiscales.editar"],
+    consumidores: [CONSUMIDOR_DE_DATOS_FISCALES, CONSUMIDOR_DE_PUNTO_DE_VENTA],
+    ponerPor: ["datos_fiscales.editar", ...PONER_PUNTO_DE_VENTA],
     requiere: REQUIERE_ADMINISTRACION,
   },
   "localidad-de-domicilio": {
@@ -95,9 +111,10 @@ export const DATOS_DE_FISCAL = {
         para: "Localidad del domicilio fiscal del emisor.",
         fuente: "Pedernal-docs/11-especificaciones/h7-fiscal.md §B.4 (domicilios y provincias)",
       },
+      EN_EL_PUNTO_DE_VENTA("Localidad del domicilio de un punto de venta."),
     ],
-    consumidores: [CONSUMIDOR_DE_DATOS_FISCALES],
-    ponerPor: ["datos_fiscales.editar"],
+    consumidores: [CONSUMIDOR_DE_DATOS_FISCALES, CONSUMIDOR_DE_PUNTO_DE_VENTA],
+    ponerPor: ["datos_fiscales.editar", ...PONER_PUNTO_DE_VENTA],
     requiere: REQUIERE_ADMINISTRACION,
   },
   "provincia-de-domicilio": {
@@ -108,9 +125,10 @@ export const DATOS_DE_FISCAL = {
         fuente:
           "Pedernal-docs/11-especificaciones/h7-fiscal.md §B.4 (`provincia`: catálogo global)",
       },
+      EN_EL_PUNTO_DE_VENTA("Provincia del domicilio de un punto de venta."),
     ],
-    consumidores: [CONSUMIDOR_DE_DATOS_FISCALES],
-    ponerPor: ["datos_fiscales.editar"],
+    consumidores: [CONSUMIDOR_DE_DATOS_FISCALES, CONSUMIDOR_DE_PUNTO_DE_VENTA],
+    ponerPor: ["datos_fiscales.editar", ...PONER_PUNTO_DE_VENTA],
     requiere: REQUIERE_ADMINISTRACION,
   },
   "codigo-postal-de-domicilio": {
@@ -121,9 +139,10 @@ export const DATOS_DE_FISCAL = {
         fuente:
           "Pedernal-docs/11-especificaciones/h7-fiscal.md §B.4 (formato del CP NO VERIFICADO: alfanumérico de 4 a 8)",
       },
+      EN_EL_PUNTO_DE_VENTA("Código postal del domicilio de un punto de venta."),
     ],
-    consumidores: [CONSUMIDOR_DE_DATOS_FISCALES],
-    ponerPor: ["datos_fiscales.editar"],
+    consumidores: [CONSUMIDOR_DE_DATOS_FISCALES, CONSUMIDOR_DE_PUNTO_DE_VENTA],
+    ponerPor: ["datos_fiscales.editar", ...PONER_PUNTO_DE_VENTA],
     requiere: REQUIERE_ADMINISTRACION,
   },
   "condicion-de-ingresos-brutos": {
@@ -175,6 +194,90 @@ export const DATOS_DE_FISCAL = {
     ],
     consumidores: ["apps/web/ui/plantillas/configuracion-fiscal/TraerDesdeArca.cliente.tsx"],
     ponerPor: ["puntos_de_venta.crear"],
+    requiere: REQUIERE_ADMINISTRACION,
+  },
+  "numero-de-punto-de-venta-propio": {
+    ficha: "src/modulos/fiscal/dominio/punto-de-venta.ts",
+    propositos: [
+      {
+        para: "Número del punto de venta de la empresa al darlo de alta o editarlo (el que está habilitado en ARCA).",
+        fuente: `${FUENTE_DE_PANTALLAS} D-66 y D-77`,
+      },
+    ],
+    consumidores: [CONSUMIDOR_DE_PUNTO_DE_VENTA],
+    ponerPor: PONER_PUNTO_DE_VENTA,
+    requiere: REQUIERE_ADMINISTRACION,
+  },
+  "sucursal-de-punto-de-venta": {
+    ficha: "src/primitivas/identificadores/marca.ts",
+    propositos: [
+      {
+        para: "Sucursal a la que pertenece el punto de venta, al darlo de alta o editarlo (al crear, solo una abierta).",
+        fuente: `${FUENTE_DE_PANTALLAS} D-78`,
+      },
+    ],
+    consumidores: [CONSUMIDOR_DE_PUNTO_DE_VENTA],
+    ponerPor: PONER_PUNTO_DE_VENTA,
+    requiere: REQUIERE_ADMINISTRACION,
+  },
+  "alias-de-certificado": {
+    ficha: "src/modulos/fiscal/dominio/certificado-pedido.ts",
+    propositos: [
+      {
+        para: "Alias del certificado de ARCA al generar el pedido; en un reemplazo viene cargado el del vigente.",
+        fuente: `${FUENTE_DE_PANTALLAS} D-90 y D-91`,
+      },
+    ],
+    consumidores: [CONSUMIDOR_DE_PEDIDO_DE_CERTIFICADO],
+    ponerPor: ["certificados.gestionar"],
+    requiere: REQUIERE_ADMINISTRACION,
+  },
+  "cuit-del-titular-del-certificado": {
+    ficha: "src/primitivas/identificacion-fiscal/cuit.ts",
+    propositos: [
+      {
+        para: "CUIT del titular del certificado al generar el pedido.",
+        fuente: `${FUENTE_DE_PANTALLAS} D-90`,
+      },
+    ],
+    consumidores: [CONSUMIDOR_DE_PEDIDO_DE_CERTIFICADO],
+    ponerPor: ["certificados.gestionar"],
+    requiere: REQUIERE_ADMINISTRACION,
+  },
+  "organizacion-del-certificado": {
+    ficha: "src/modulos/fiscal/dominio/certificado-pedido.ts",
+    propositos: [
+      {
+        para: "Organización que figura en el pedido del certificado.",
+        fuente: `${FUENTE_DE_PANTALLAS} D-90`,
+      },
+    ],
+    consumidores: [CONSUMIDOR_DE_PEDIDO_DE_CERTIFICADO],
+    ponerPor: ["certificados.gestionar"],
+    requiere: REQUIERE_ADMINISTRACION,
+  },
+  "certificado-de-arca-pegado": {
+    ficha: "src/modulos/fiscal/dominio/certificado-carga.ts",
+    propositos: [
+      {
+        para: "Texto del certificado que entregó ARCA, pegado para cargarlo (no se sube archivo).",
+        fuente: "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md D-90 (4)",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/configuracion-fiscal/PasoCargarCertificado.cliente.tsx"],
+    ponerPor: ["certificados.gestionar"],
+    requiere: REQUIERE_ADMINISTRACION,
+  },
+  "pedido-de-certificado": {
+    ficha: "src/modulos/fiscal/dominio/certificado-pedido.ts",
+    propositos: [
+      {
+        para: "Pedido de certificado generado, que se muestra una sola vez para copiarlo y subirlo a ARCA; no se escribe.",
+        fuente: "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md D-90 (3)",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/configuracion-fiscal/PasoDelPedido.cliente.tsx"],
+    ponerPor: ["certificados.gestionar"],
     requiere: REQUIERE_ADMINISTRACION,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

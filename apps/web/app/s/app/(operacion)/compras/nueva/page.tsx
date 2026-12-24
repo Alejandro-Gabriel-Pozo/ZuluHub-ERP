@@ -7,9 +7,10 @@ import { textosDeNuevaCompra } from "../../../../../../ui/plantillas/compras/nue
 import {
   agregarProveedorAccion,
   buscarProductosAccion,
-  buscarProveedoresAccion,
+  buscarProveedoresDeLaCompraAccion,
   cotizarCompraAccion,
   cotizarFacturaAccion,
+  crearProductoDeLaCompraAccion,
   registrarCompraAccion,
 } from "../../../acciones-de-comprar";
 
@@ -26,7 +27,7 @@ export default async function PaginaDeNuevaCompra() {
           hoy={hoyEnArgentina(new Date())}
           textos={textosDeNuevaCompra()}
           buscarProductos={buscarProductosAccion}
-          buscarProveedores={buscarProveedoresAccion}
+          buscarProveedores={buscarProveedoresDeLaCompraAccion}
           cotizar={cotizarCompraAccion}
           cotizarFactura={cotizarFacturaAccion}
           conFactura={previo.dato.conFactura}
@@ -34,6 +35,8 @@ export default async function PaginaDeNuevaCompra() {
           agregarProveedor={agregarProveedorAccion}
           puedeAgregarProveedor={previo.dato.puedeAgregarProveedor}
           depositos={previo.dato.depositos}
+          altaDeProducto={previo.dato.altaDeProducto}
+          crearProducto={crearProductoDeLaCompraAccion}
         />
       );
     },

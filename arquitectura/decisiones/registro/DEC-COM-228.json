@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-228",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "SUPUESTO: una devolución que una nota de crédito vigente cubre no se anula; primero se anula la nota. Se avisa con el rechazo genérico, sin texto nuevo",
+  "que_cambia": "Anular devolución puede rechazarse. Migración 0233 aditiva. Si se corrige: revertirla y sacar el control del servidor",
+  "donde": "Dueño 23/12/2026, hoja (vía Padre): «B. Sí al bloque B, con tres aclaraciones» Criterio del orquestador del 23 de diciembre de 2026; migraciones/0233_devolucion_cubierta_no_se_anula.sql"
+}

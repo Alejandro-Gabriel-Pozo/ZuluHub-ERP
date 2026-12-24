@@ -1,4 +1,4 @@
-import type { AlicuotaDelLibro } from "../modulos/compras/publico";
+import type { AlicuotaDelLibro, LibroIvaCompras } from "../modulos/compras/publico";
 import { texto } from "../capacidades/vocabulario/vocabulario";
 
 /**
@@ -56,6 +56,27 @@ export const encabezadoDelNetoPorAlicuota = (alicuota: AlicuotaDelLibro): string
   t("fiscal.pantalla.imprimir_neto_gravado", { alicuota: ALICUOTA_CON_COMA(alicuota) });
 export const encabezadoDelIvaPorAlicuota = (alicuota: AlicuotaDelLibro): string =>
   t("fiscal.pantalla.renglon_iva", { alicuota: ALICUOTA_CON_COMA(alicuota) });
+
+const CLAVE_DEL_TRIBUTO = {
+  PERCEPCION_IVA: "compras.factura.percepcion_iva",
+  PERCEPCION_OTROS_NACIONALES: "compras.factura.percepcion_otros_nacionales",
+  PERCEPCION_INGRESOS_BRUTOS: "compras.factura.percepcion_ingresos_brutos",
+  PERCEPCION_MUNICIPAL: "compras.factura.percepcion_municipal",
+  IMPUESTO_INTERNO: "compras.factura.impuesto_interno",
+  OTRO_TRIBUTO: "compras.factura.otro_tributo",
+} as const satisfies Readonly<Record<LibroIvaCompras["tributos"][number], string>>;
+
+/** El encabezado de la columna de un tributo: el mismo rótulo con el que se cargó. */
+export const encabezadoDelTributo = (tipo: LibroIvaCompras["tributos"][number]): string =>
+  t(CLAVE_DEL_TRIBUTO[tipo]);
+
+/** El aviso de lo que quedó en «Otro tributo» en el período (dueño 23/12/2026, DEC-COM-233); `null` sin nada: no se muestra. Singular y plural son claves distintas. */
+export const avisoDeOtroTributo = (cantidad: number): string | null =>
+  cantidad === 0
+    ? null
+    : cantidad === 1
+      ? t("compras.libro_iva.aviso_otro_tributo_uno")
+      : t("compras.libro_iva.aviso_otro_tributo", { cantidad: String(cantidad) });
 
 export const rotuloDeLosTotales = (): string => t("fiscal.pantalla.rotulo_total");
 

@@ -185,7 +185,7 @@ describe.skipIf(base === null)("reservas de la web: tipos de habitación y habit
       }),
     );
     const lista = dato(await verLosTiposDeHabitacion(d, a.ctx(), a.sucursal));
-    expect(Object.keys(lista).sort()).toEqual(["hoy", "tipos"]);
+    expect(Object.keys(lista).sort()).toEqual(["hoy", "tipos", "tiposDeEmpresa"]);
     expect(lista.hoy).toBe(hoyDeNegocio());
     const tipo = lista.tipos.find((t) => t.id === tipoId);
     expect(Object.keys(tipo ?? {}).sort()).toEqual(
@@ -197,6 +197,7 @@ describe.skipIf(base === null)("reservas de la web: tipos de habitación y habit
         "id",
         "nombre",
         "proximaCapacidad",
+        "tipoDeEmpresaId",
         "version",
       ].sort(),
     );

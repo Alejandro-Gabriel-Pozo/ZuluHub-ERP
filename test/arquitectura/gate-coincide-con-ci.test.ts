@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { describe, expect, it } from "vitest";
 
-/** La imagen de Postgres del CI: la copia pública de Amazon fijada por digest (el digest de `postgres:18` que ya fijan los workflows de respaldo; ver la nota en `ci.yml`). */
+/** La imagen de Postgres del CI: el espejo de Google fijado por digest (el digest de `postgres:18` que ya fijan los workflows de respaldo; ver la nota en `ci.yml`). */
 const IMAGEN_DE_POSTGRES =
-  "public.ecr.aws/docker/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328";
+  "mirror.gcr.io/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328";
 
 /**
  * El job `Gate` es el chequeo requerido de `main` y decide su veredicto a partir de dos listas de
@@ -33,6 +34,7 @@ const gate = require("../../arquitectura/evaluar-gate.cjs") as {
   ) => string[];
   OBLIGATORIOS: readonly string[];
   SOLO_EN_PULL_REQUEST: readonly string[];
+  SALIDAS_DEL_PLAN: readonly string[];
 };
 
 const CI = readFileSync(join(import.meta.dirname, "../../.github/workflows/ci.yml"), "utf8");
@@ -245,6 +247,54 @@ function leerNeeds(cuerpo: readonly string[]): string[] {
   return items;
 }
 
+/**
+ * El valor de `NEEDS` del paso del Gate con cada expresión reemplazada por lo que devuelva `valor`. `null` si no es el bloque plegado (`NEEDS: >-`) que se espera.
+ */
+function armarNeeds(texto: string, valor: (expresion: string) => string): string | null {
+  const lineas = texto.split("\n");
+  const inicio = lineas.findIndex((l) => /^ {10}NEEDS: >-$/.test(l));
+  if (inicio < 0) return null;
+  const cuerpo: string[] = [];
+  for (const linea of lineas.slice(inicio + 1)) {
+    if (!/^ {12}/.test(linea)) break;
+    cuerpo.push(linea.slice(12));
+  }
+  return cuerpo.join("\n").replace(/\$\{\{\s*(.*?)\s*\}\}/g, (_, e: string) => valor(e));
+}
+
+/**
+ * `NEEDS` tiene que traer EXACTAMENTE el resultado de cada job del `needs` del Gate y las salidas del plan de `SALIDAS_DEL_PLAN`, cada campo desde su propia expresión. Previene dos fallos: un job o un dato
+ * que el Gate deja de ver (o que llega desde otro job), y que el dato vuelva a crecer con las salidas del plan hasta no entrar en una variable de entorno.
+ */
+function verificarNeeds(elGate: JobDeCI): string[] {
+  const armado = armarNeeds(elGate.texto, (e) => JSON.stringify(e));
+  if (armado === null) return ["no es el bloque `NEEDS: >-` campo por campo"];
+  let recibido: unknown;
+  try {
+    recibido = JSON.parse(armado);
+  } catch {
+    return ["no es JSON válido"];
+  }
+  const esperado = Object.fromEntries(
+    elGate.needs.map((job) => [
+      job,
+      {
+        result: `toJSON(needs.${job}.result)`,
+        ...(job === "mutacion-plan"
+          ? {
+              outputs: Object.fromEntries(
+                gate.SALIDAS_DEL_PLAN.map((s) => [s, `toJSON(needs.mutacion-plan.outputs.${s})`]),
+              ),
+            }
+          : {}),
+      },
+    ]),
+  );
+  return isDeepStrictEqual(recibido, esperado)
+    ? []
+    : ["no coincide con el `needs` del Gate y las salidas del plan que lee"];
+}
+
 /** Todo lo que está mal en `ci.yml` respecto del Gate: una línea por problema, con el job y el motivo. */
 function verificarCI(texto: string, clasificacion: Clasificacion = CLASIFICACION): string[] {
   let jobs: Map<string, JobDeCI>;
@@ -299,11 +349,7 @@ function verificarCI(texto: string, clasificacion: Clasificacion = CLASIFICACION
         "el Gate no recibe `BORRADOR: ${{ github.event.pull_request.draft }}`: un borrador podría quedar verde sin haber corrido lo pesado",
       );
     }
-    if (!elGate.texto.includes("NEEDS: ${{ toJSON(needs) }}")) {
-      problemas.push(
-        `«${elGate.id}»: ya no le pasa \`NEEDS: \${{ toJSON(needs) }}\` a evaluar-gate`,
-      );
-    }
+    problemas.push(...verificarNeeds(elGate).map((p) => `«${elGate.id}»: NEEDS ${p}`));
   }
 
   // (e2) Borradores (dueño, 01/12/2026): al marcarlo «listo para revisión» tiene que disparar lo pesado, y al volverlo borrador, cancelarlo.
@@ -424,7 +470,7 @@ const PRUEBAS_EN_FRAGMENTOS = {
   matriz: "[1, 2, 3, 4]",
   comando: "- run: npm test",
   entorno: ["PEDERNAL_FRAGMENTO: ${{ matrix.shard }}/${{ strategy.job-total }}"],
-  topePorFragmento: 20,
+  topePorFragmento: 30,
 } as const;
 
 /** Lo que fija cada job que corre en fragmentos de `vitest --shard`. */
@@ -437,13 +483,13 @@ interface FragmentosEsperados {
 
 /**
  * `recorrido` corre en TRES fragmentos de los recorridos (la app real con Chromium y Postgres; 26/11/2026). Previene: el timeout de un job serial al borde del límite (mediana 13,7 min, máximo 15,0; dos
- * cancelaciones seguidas en c03db61a con 40 de 42 archivos en verde). Por fragmento ~6-7 min (reparto real medido: 252, 228 y 249 s de pruebas); el tope de 15 es más del doble.
+ * cancelaciones seguidas en c03db61a con 40 de 42 archivos en verde). Por fragmento ~6-7 min (reparto real medido: 252, 228 y 249 s de pruebas). El tope pasó de 15 a 25 el 22/12/2026: fragmentos en verde de hasta 14:38 y cortes a los 15 sin falla de prueba (`pruebas`: hasta 19:54, de 20 a 30).
  */
 const RECORRIDO_EN_FRAGMENTOS: FragmentosEsperados = {
   matriz: "[1, 2, 3]",
   comando: "- run: npm run test:recorrido",
   entorno: ["PEDERNAL_FRAGMENTO: ${{ matrix.shard }}/${{ strategy.job-total }}"],
-  topePorFragmento: 15,
+  topePorFragmento: 25,
 };
 
 /** Las líneas de `strategy` de un job en fragmentos y su comando de pruebas, o un motivo si no cumple. */
@@ -882,9 +928,9 @@ const CASOS: Caso[] = [
     esperado: ["pruebas", "falta `PEDERNAL_FRAGMENTO"],
   },
   {
-    nombre: "«pruebas» sube el tope por fragmento a 25 (ya no es el decidido)",
+    nombre: "«pruebas» sube el tope por fragmento a 35 (ya no es el decidido)",
     alterar: (t) =>
-      enJob(t, "pruebas", (b) => reemplazarUnico(b, "timeout-minutes: 20", "timeout-minutes: 25")),
+      enJob(t, "pruebas", (b) => reemplazarUnico(b, "timeout-minutes: 30", "timeout-minutes: 35")),
     esperado: ["pruebas", "el tope por fragmento"],
   },
   {
@@ -924,10 +970,10 @@ const CASOS: Caso[] = [
     esperado: ["recorrido", "falta `PEDERNAL_FRAGMENTO"],
   },
   {
-    nombre: "«recorrido» vuelve al tope de 20 min (ya no es el decidido por fragmento)",
+    nombre: "«recorrido» vuelve al tope de 15 min (ya no es el decidido por fragmento)",
     alterar: (t) =>
       enJob(t, "recorrido", (b) =>
-        reemplazarUnico(b, "timeout-minutes: 15", "timeout-minutes: 20"),
+        reemplazarUnico(b, "timeout-minutes: 25", "timeout-minutes: 15"),
       ),
     esperado: ["recorrido", "el tope por fragmento"],
   },
@@ -1159,7 +1205,39 @@ const CASOS: Caso[] = [
   },
   {
     nombre: "el gate deja de pasarle needs a evaluar-gate.cjs",
-    alterar: (t) => reemplazarUnico(t, "NEEDS: ${{ toJSON(needs) }}", "NEEDS: '{}'"),
+    alterar: (t) => reemplazarUnico(t, "NEEDS: >-", "NEEDS_VIEJO: >-"),
+    esperado: ["«gate»", "NEEDS"],
+  },
+  {
+    nombre: "el gate vuelve a pasar `toJSON(needs)` entero (no entra en una variable de entorno)",
+    alterar: (t) => reemplazarUnico(t, "NEEDS: >-", "NEEDS: ${{ toJSON(needs) }}\n          X: >-"),
+    esperado: ["«gate»", "NEEDS"],
+  },
+  {
+    nombre: "a NEEDS le falta el resultado de un job",
+    alterar: (t) => reemplazarUnico(t, '"web": { "result": ${{ toJSON(needs.web.result) }} },', ""),
+    esperado: ["«gate»", "NEEDS"],
+  },
+  {
+    nombre: "NEEDS informa un job con el resultado de otro",
+    alterar: (t) =>
+      reemplazarUnico(t, "toJSON(needs.pruebas.result)", "toJSON(needs.estatico.result)"),
+    esperado: ["«gate»", "NEEDS"],
+  },
+  {
+    nombre: "a NEEDS le falta una salida del plan que el Gate lee",
+    alterar: (t) =>
+      reemplazarUnico(t, ', "toca_web": ${{ toJSON(needs.mutacion-plan.outputs.toca_web) }}', ""),
+    esperado: ["«gate»", "NEEDS"],
+  },
+  {
+    nombre: "NEEDS suma una salida grande del plan",
+    alterar: (t) =>
+      reemplazarUnico(
+        t,
+        '"hay": ${{',
+        '"grupos": ${{ toJSON(needs.mutacion-plan.outputs.grupos) }}, "hay": ${{',
+      ),
     esperado: ["«gate»", "NEEDS"],
   },
   {
@@ -1215,6 +1293,24 @@ const CASOS: Caso[] = [
 ];
 
 describe("ci.yml y el Gate", () => {
+  it("lo que se le pasa al Gate no depende de los grupos de mutación y queda lejos del tope de Linux por variable de entorno", () => {
+    // Lista EXACTA: las cuatro son banderas. `grupos` y `paquetes` crecen con cada grupo de mutación (unos 695 bytes por grupo) y no pueden volver, ni declarándolos en `SALIDAS_DEL_PLAN` y en ci.yml a la vez.
+    expect([...gate.SALIDAS_DEL_PLAN].sort()).toEqual([
+      "estabilidad",
+      "hay",
+      "liviano",
+      "toca_web",
+    ]);
+    const gateDelCI = leerJobs(CI).get("gate");
+    // El peor valor de cada campo: el resultado más largo y la bandera más larga.
+    const peor = armarNeeds(gateDelCI?.texto ?? "", (e) =>
+      e.endsWith(".result)") ? '"cancelled"' : '"false"',
+    );
+    expect(peor).not.toBeNull();
+    // 2 KiB contra 131.072: sumar un job cuesta unos 60 bytes.
+    expect(Buffer.byteLength(peor ?? "", "utf8")).toBeLessThan(2048);
+  });
+
   it("el ci.yml real coincide con las listas de evaluar-gate.cjs", () => {
     expect(verificarCI(CI)).toEqual([]);
   });
@@ -1382,7 +1478,7 @@ describe("gate-rapido.yml: sus pruebas se reparten igual que las de ci.yml", () 
     ).toHaveLength(1);
     expect(
       problemasDeLosFragmentos(
-        RAPIDO.replace("timeout-minutes: 20\n    strategy", "timeout-minutes: 15\n    strategy"),
+        RAPIDO.replace("timeout-minutes: 30\n    strategy", "timeout-minutes: 15\n    strategy"),
         "gate-rapido.yml",
       ).join(),
     ).toContain("el tope por fragmento");

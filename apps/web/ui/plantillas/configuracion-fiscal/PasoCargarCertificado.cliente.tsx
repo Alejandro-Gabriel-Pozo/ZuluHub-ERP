@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
+import { AreaDeTexto } from "../../componentes/AreaDeTexto";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Pila } from "../../primitivas/Pila";
 import estilos from "./AsistenteDeCertificado.module.css";
@@ -75,19 +76,18 @@ export function PasoCargarCertificado({
           referenciaIncierta={referenciaIncierta}
           rechazo={rechazo}
         />
-        <textarea
-          className={estilos["area"]}
-          rows={10}
-          aria-labelledby={idDelTitulo}
-          aria-invalid={marcado ? true : undefined}
+        <AreaDeTexto
+          dato="certificado-de-arca-pegado"
+          idDelTitulo={idDelTitulo}
+          invalido={marcado}
+          clase={estilos["area"]}
+          filas={10}
           autoComplete="off"
           autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
-          value={pem}
-          disabled={bloqueado}
-          onChange={(evento) => {
-            setPem(evento.target.value);
+          valor={pem}
+          deshabilitado={bloqueado}
+          alCambiar={(v) => {
+            setPem(v);
             envio.reiniciar();
           }}
         />

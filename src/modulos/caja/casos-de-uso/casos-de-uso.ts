@@ -14,6 +14,9 @@ import { armarAnularMovimientoDeCaja } from "./anular-movimiento";
 import { armarCancelarCierre } from "./cancelar-cierre";
 import { armarCerrarSesion } from "./cerrar-sesion";
 import { armarCrearCaja } from "./crear-caja";
+import { armarCrearCajaFuerte } from "./crear-caja-fuerte";
+import { armarArrancarCajaFuerte, armarContarCajaFuerte } from "./contar-caja-fuerte";
+import { armarAnularTraspasoDeCajaFuerte, armarTraspasarCajaFuerte } from "./traspasar-caja-fuerte";
 import { armarCrearCuentaDeCobro } from "./crear-cuenta-de-cobro";
 import { armarCrearMedioDePago } from "./crear-medio-de-pago";
 import { armarCorregirMedioDeCobro } from "./corregir-medio-de-cobro";
@@ -32,10 +35,7 @@ import { armarRegistrarAjuste } from "./registrar-ajuste";
 import { armarRegistrarIngresoDeDinero } from "./registrar-ingreso-de-dinero";
 import { armarRegistrarDiferenciaDeJornadaCerrada } from "./registrar-diferencia-de-jornada-cerrada";
 import { armarRegistrarMovimientoManual } from "./registrar-movimiento-manual";
-import {
-  armarRegistrarSalidaDeDinero,
-  armarRegistrarSalidaDeDineroPorOtroMedio,
-} from "./registrar-salida-de-dinero";
+import { armarRegistrarSalidaDeDinero } from "./registrar-salida-de-dinero";
 
 /**
  * Los casos de uso de la caja, listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que declara
@@ -64,7 +64,6 @@ export function crearCasosDeUsoDeCaja(dependencias: DependenciasDeCaja) {
     cerrarSesion: armarCerrarSesion(dependencias),
     registrarMovimientoManual: armarRegistrarMovimientoManual(dependencias),
     registrarSalidaDeDinero: armarRegistrarSalidaDeDinero(dependencias),
-    registrarSalidaDeDineroPorOtroMedio: armarRegistrarSalidaDeDineroPorOtroMedio(dependencias),
     devolverDinero: armarDevolverDinero(dependencias),
     devolverDineroSinNotaDeCredito: armarDevolverDineroSinNotaDeCredito(dependencias),
     anularDevolucion: armarAnularDevolucion(dependencias),
@@ -77,6 +76,11 @@ export function crearCasosDeUsoDeCaja(dependencias: DependenciasDeCaja) {
     corregirMedioDeCobro: armarCorregirMedioDeCobro(dependencias),
     declararTotal: armarDeclararTotal(dependencias),
     darConformeGeneral: armarDarConformeGeneral(dependencias),
+    crearCajaFuerte: armarCrearCajaFuerte(dependencias),
+    arrancarCajaFuerte: armarArrancarCajaFuerte(dependencias),
+    traspasarCajaFuerte: armarTraspasarCajaFuerte(dependencias),
+    anularTraspasoDeCajaFuerte: armarAnularTraspasoDeCajaFuerte(dependencias),
+    contarCajaFuerte: armarContarCajaFuerte(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 

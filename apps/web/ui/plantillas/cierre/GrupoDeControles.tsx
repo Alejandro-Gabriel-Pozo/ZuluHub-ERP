@@ -2,6 +2,7 @@ import { useId, type ReactNode, type Ref } from "react";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
 import { Boton } from "../../componentes/Boton.cliente";
+import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Texto } from "../../primitivas/Texto";
 import type { ControlVisto } from "./modelo-del-cierre";
 import estilos from "./PantallaDelCierre.module.css";
@@ -19,6 +20,8 @@ type PropsDelGrupo = Readonly<{
   /** El título del grupo puede ser el título del paso (el 3): recibe el foco al llegar. */
   tituloRef?: Ref<HTMLHeadingElement>;
   controles: readonly ControlVisto[];
+  /** Con el día CERRADO lo reconocido se titula «Revisados» (DEC-CAJ-141): solo cambia el título. */
+  revisados?: boolean;
   /** Solo en «Hay que reconocer», con el día en cierre: cada control se marca para reconocerlo al cerrar. */
   marcable?: Readonly<{
     marcado: (control: ControlVisto) => boolean;
@@ -50,6 +53,11 @@ function Tarjeta({ control, boton }: Readonly<{ control: ControlVisto; boton?: R
             {fila}
           </span>
         ))}
+        {control.enlace === null ? null : (
+          <EnlaceDeAccion href={control.enlace.href} variante="secundaria">
+            {control.enlace.texto}
+          </EnlaceDeAccion>
+        )}
         <Constancia control={control} />
         {boton}
       </div>
@@ -61,7 +69,13 @@ function Tarjeta({ control, boton }: Readonly<{ control: ControlVisto; boton?: R
  * Un grupo de controles con su título aprobado: «Impide cerrar» (arriba de todo, en cualquier paso donde exista) o «Hay que reconocer» (con «Reconocer» por control, solo con el día en
  * cierre). Un grupo sin controles no se dibuja. El título dice la severidad una vez por grupo, no en cada tarjeta (maqueta aceptada, `cierre-del-dia-claridad.md` §2).
  */
-export function GrupoDeControles({ severidad, tituloRef, controles, marcable }: PropsDelGrupo) {
+export function GrupoDeControles({
+  severidad,
+  tituloRef,
+  controles,
+  revisados = false,
+  marcable,
+}: PropsDelGrupo) {
   if (controles.length === 0) return null;
   return (
     <section className={estilos["grupo"]} data-severidad={severidad}>
@@ -70,7 +84,7 @@ export function GrupoDeControles({ severidad, tituloRef, controles, marcable }: 
         tabIndex={tituloRef === undefined ? undefined : -1}
         className={estilos["tituloDelGrupo"]}
       >
-        {texto({}, TITULO[severidad])}
+        {texto({}, revisados ? "cierre.severidad.revisados" : TITULO[severidad])}
       </h2>
       <ul className={estilos["lista"]}>
         {controles.map((control) => (

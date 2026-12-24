@@ -8,6 +8,7 @@ import {
   repartoEnPartesIguales,
   resumenDelPago,
   retencionEnBlanco,
+  avisaDiferencias,
   retencionLista,
   sumaDeImportes,
   sumaDePorcentajesEnCentesimas,
@@ -276,5 +277,20 @@ describe("el modelo de la cuenta del proveedor", () => {
       expect(a?.nombre).toContain("0001-00000123");
       expect(b).toMatchObject({ nombre: "—", vence: null });
     });
+  });
+});
+
+describe("avisaDiferencias", () => {
+  const facturas = [
+    { comprobanteId: "a", conDiferencias: false },
+    { comprobanteId: "b", conDiferencias: true },
+  ];
+  it("más antigua primero: alguna abierta; eligiendo: solo las tildadas", () => {
+    expect(avisaDiferencias("ANTIGUA", facturas, {})).toBe(true);
+    expect(avisaDiferencias("ELEGIR", facturas, {})).toBe(false);
+    expect(avisaDiferencias("ELEGIR", facturas, { a: { elegida: true } })).toBe(false);
+    expect(avisaDiferencias("ELEGIR", facturas, { b: { elegida: false } })).toBe(false);
+    expect(avisaDiferencias("ELEGIR", facturas, { b: { elegida: true } })).toBe(true);
+    expect(avisaDiferencias("ANTIGUA", facturas.slice(0, 1), {})).toBe(false);
   });
 });

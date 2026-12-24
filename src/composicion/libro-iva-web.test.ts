@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { armarElLibro, type ComprobanteParaElLibro } from "../modulos/compras/publico";
-import { hojaDelLibroIva } from "./libro-iva-web";
-import { nombreDelArchivoDelLibroIva } from "./libro-iva-textos";
+import type { ContextoOperativo } from "../contexto/contexto";
+import { ok } from "../primitivas/resultado/resultado";
+import { cargarElLibroIva, hojaDelLibroIva } from "./libro-iva-web";
+import { avisoDeOtroTributo, nombreDelArchivoDelLibroIva } from "./libro-iva-textos";
 
 const base: ComprobanteParaElLibro = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -80,10 +82,88 @@ describe("hojaDelLibroIva", () => {
   });
 });
 
+describe("hojaDelLibroIva: percepciones y tributos por columna (DEC-COM-221)", () => {
+  const conTributos: ComprobanteParaElLibro = {
+    ...base,
+    tributos: [
+      { tipo: "PERCEPCION_INGRESOS_BRUTOS", importe: "33.33" },
+      { tipo: "PERCEPCION_IVA", importe: "0.10" },
+      { tipo: "PERCEPCION_SIN_CLASIFICAR", importe: "0.20" },
+      { tipo: "OTRO_TRIBUTO", importe: "1.00" },
+    ],
+    tributosTotal: "34.63",
+    totalCalculado: "1355.13",
+  };
+  const otro: ComprobanteParaElLibro = {
+    ...base,
+    id: "00000000-0000-4000-8000-000000000002",
+    numero: 124,
+    tributos: [{ tipo: "PERCEPCION_IVA", importe: "0.20" }],
+    tributosTotal: "0.20",
+    totalCalculado: "1320.70",
+  };
+  const hoja = hojaDelLibroIva(armarElLibro([conTributos, otro], rango));
+  const columna = (rotulo: string) => hoja.encabezados.indexOf(rotulo);
+  const iTotal = hoja.encabezados.indexOf("Total", 1);
+  const centavos = (celda: (typeof hoja.filas)[number][number] | undefined): bigint =>
+    celda?.tipo === "decimal" ? BigInt(celda.valor.replace(".", "")) : 0n;
+
+  it("una columna por tipo que aparece, antes de «Total», en el orden en que se cargan; las que no aparecen no salen", () => {
+    expect(hoja.encabezados.slice(columna("IVA") + 1, iTotal)).toEqual([
+      "Percepción de IVA",
+      "Percepción de Ingresos Brutos",
+      "Otro tributo",
+    ]);
+  });
+
+  it("cada fila cierra con su total, los totales por columna suman las filas y lo que no tiene ese tributo queda vacío", () => {
+    const desde = columna("Neto gravado");
+    const sumandos = [desde, columna("No gravado"), columna("Exento"), columna("IVA")];
+    const tributos = [1, 2, 3].map((n) => columna("IVA") + n);
+    for (const fila of hoja.filas) {
+      const suma = [...sumandos, ...tributos].reduce((a, i) => a + centavos(fila[i]), 0n);
+      expect(suma).toBe(centavos(fila[iTotal]));
+    }
+    const totales = hoja.filas.at(-1);
+    expect(tributos.map((i) => centavos(totales?.[i]))).toEqual([30n, 3333n, 120n]);
+    expect(hoja.filas[1]?.[tributos[1] ?? 0]).toBeNull();
+  });
+});
+
 describe("el nombre del archivo", () => {
   it("lleva el título, el período y la fecha de descarga, sin espacios", () => {
     expect(nombreDelArchivoDelLibroIva("2026-10-01", "2026-10-31", "2026-12-05")).toBe(
       "Libro_IVA_Compras_2026-10-01_2026-10-31_2026-12-05.xlsx",
     );
+  });
+});
+
+describe("el aviso de «Otro tributo» (DEC-COM-233)", () => {
+  it("sin nada no hay aviso; singular y plural con su cantidad", () => {
+    expect(avisoDeOtroTributo(0)).toBeNull();
+    expect(avisoDeOtroTributo(1)).toBe(
+      "Hay 1 importe en «Otro tributo». Revisalo antes de cerrar el mes.",
+    );
+    expect(avisoDeOtroTributo(2)).toBe(
+      "Hay 2 importes en «Otro tributo». Revisalos antes de cerrar el mes.",
+    );
+  });
+
+  it("la pantalla recibe el aviso del libro que leyó, y el archivo no lo lleva", async () => {
+    const libro = armarElLibro(
+      [{ ...base, tributos: [{ tipo: "OTRO_TRIBUTO", importe: "1.00" }] }],
+      rango,
+    );
+    const r = await cargarElLibroIva(
+      {
+        consultas: () => ({ libroIvaCompras: () => Promise.resolve(ok(libro)) }),
+        escritor: { escribir: () => Promise.resolve(new Uint8Array()) },
+        respuesta: { registrar: () => undefined },
+      },
+      {} as ContextoOperativo,
+      { desde: rango.desde, hasta: rango.hasta },
+    );
+    expect(r).toMatchObject({ ok: true, dato: { aviso: avisoDeOtroTributo(1) } });
+    expect(JSON.stringify(hojaDelLibroIva(libro).filas)).not.toContain("Revisalo");
   });
 });

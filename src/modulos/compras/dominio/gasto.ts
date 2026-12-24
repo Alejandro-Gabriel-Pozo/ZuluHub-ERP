@@ -15,7 +15,13 @@ import type { ErrorDeFactura, FacturaPedida } from "./factura";
 import { huellaDeComando } from "./huella";
 import { esUuid } from "./identificadores";
 import { leerPeriodo, periodoDeLaFecha } from "./periodo";
-import { repartoDelGasto, type ConceptoDelGasto, type ImputacionPedida } from "./reparto-del-gasto";
+import {
+  REGLA_VIGENTE,
+  repartoDelGasto,
+  type ConceptoDelGasto,
+  type ImputacionPedida,
+  type ReglaDeReparto,
+} from "./reparto-del-gasto";
 
 /**
  * Lo puro de registrar un GASTO «a pagar» (Compras, tramo GS-2; decisiones del dueño del 03/12/2026): leer lo que manda la pantalla como lista de PERMITIDOS, la huella del pedido y el reparto del cargo entre
@@ -165,15 +171,16 @@ export type ErrorDelRepartoDelCargo = "IMPUTACION_INVALIDA" | "TOTAL_INVALIDO";
 
 /**
  * El reparto del CARGO del gasto entre sucursales: lo que cada sucursal carga es la suma de sus conceptos (`repartoDelGasto`), y la diferencia entre el total que dice el papel y el calculado (a lo sumo un centavo en una
- * factura que coincide; Compras no frena por ella) se suma a la PRIMERA sucursal del orden fijo, como el sobrante del redondeo. Suman exacto el total según la factura (lo exige también la base). Una sucursal que
- * quedaría con cero no lleva fila de cargo (el libro no admite importes en cero; la imputación del gasto sí la guarda); si la diferencia dejara a la primera en negativo, o no quedara ninguna fila, `TOTAL_INVALIDO`.
+ * factura que coincide; Compras no frena por ella) se suma a la sucursal de MAYOR importe (si empatan, la primera del orden fijo; DEC-COM-232) o, en un gasto de la regla anterior, a la primera. Suman exacto el total según la factura (lo exige también la base). Una sucursal que
+ * quedaría con cero no lleva fila de cargo (el libro no admite importes en cero; la imputación del gasto sí la guarda); si la diferencia dejara a esa sucursal en negativo, o no quedara ninguna fila, `TOTAL_INVALIDO`.
  */
 export function repartoDelCargoDelGasto(
   calculado: ConceptosDelComprobante &
     Pick<ComprobanteCalculado, "totalCalculado" | "totalSegunFactura">,
   imputaciones: readonly ImputacionPedida[],
+  regla: ReglaDeReparto,
 ): Resultado<readonly RepartoDelCargo[], ErrorDelRepartoDelCargo> {
-  const partes = repartoDelGasto(conceptosDelComprobante(calculado), imputaciones);
+  const partes = repartoDelGasto(conceptosDelComprobante(calculado), imputaciones, regla);
   // Los conceptos salen del cálculo (nombres únicos, sin negativos): que el reparto los rechace sería un total que no se puede repartir.
   if (!partes.ok)
     return err(partes.error === "IMPUTACION_INVALIDA" ? partes.error : "TOTAL_INVALIDO");
@@ -181,8 +188,17 @@ export function repartoDelCargoDelGasto(
     importeDesdeTexto(ARS, calculado.totalSegunFactura),
     importeDesdeTexto(ARS, calculado.totalCalculado),
   );
+  const conDiferencia =
+    regla === REGLA_VIGENTE
+      ? partes.valor.reduce(
+          (mayor, p, i) =>
+            // Stryker disable next-line OptionalChaining: equivalente; `mayor` siempre es un índice de `partes` (la guarda es para `noUncheckedIndexedAccess`).
+            p.total.unidades > (partes.valor[mayor]?.total.unidades ?? 0n) ? i : mayor,
+          0,
+        )
+      : 0;
   const importes: Importe[] = partes.valor.map((p, i) =>
-    i === 0 ? sumar(p.total, diferencia) : p.total,
+    i === conDiferencia ? sumar(p.total, diferencia) : p.total,
   );
   if (importes.some((i) => i.unidades < 0n)) return err("TOTAL_INVALIDO");
   const reparto = partes.valor.flatMap((p, i) => {

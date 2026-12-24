@@ -13,6 +13,16 @@ export type PropsDeOpcionesExcluyentes = Readonly<{
   opciones: readonly Readonly<{ valor: string; etiqueta: string }>[];
   /** Se ve con su valor pero no se puede cambiar (el valor viaja igual en el formulario). */
   apagado?: boolean;
+  /**
+   * Las clases de la pantalla, en lugar de las del componente. Con ellas las opciones salen sueltas, sin el contenedor: la pantalla pone el suyo.
+   */
+  clases?:
+    | Readonly<{
+        opcion: string | undefined;
+        boton: string | undefined;
+        texto: string | undefined;
+      }>
+    | undefined;
 }>;
 
 /**
@@ -27,13 +37,14 @@ export function OpcionesExcluyentes({
   alCambiar,
   opciones,
   apagado = false,
+  clases,
 }: PropsDeOpcionesExcluyentes) {
-  return (
-    <div className={estilos["grupo"]}>
+  const botones = (
+    <>
       {opciones.map((opcion) => (
-        <label key={opcion.valor} className={estilos["opcion"]}>
+        <label key={opcion.valor} className={clases ? clases.opcion : estilos["opcion"]}>
           <input
-            className={estilos["boton"]}
+            className={clases ? clases.boton : estilos["boton"]}
             type="radio"
             name={apagado ? undefined : nombre}
             value={opcion.valor}
@@ -43,10 +54,11 @@ export function OpcionesExcluyentes({
               alCambiar(opcion.valor);
             }}
           />
-          <span className={estilos["texto"]}>{opcion.etiqueta}</span>
+          <span className={clases ? clases.texto : estilos["texto"]}>{opcion.etiqueta}</span>
         </label>
       ))}
       {apagado ? <input type="hidden" name={nombre} value={valor} /> : null}
-    </div>
+    </>
   );
+  return clases ? botones : <div className={estilos["grupo"]}>{botones}</div>;
 }

@@ -40,6 +40,7 @@ describe("el modelo de «Nuevo gasto»", () => {
       lineas: [{ cantidadFacturada: "1", precioNeto: "10000.00", alicuota: "21" }],
       percepciones: [],
       totalSegunFactura: "12100.00",
+      seReparte: true,
     });
     expect(
       gastoParaCotizar({
@@ -52,7 +53,17 @@ describe("el modelo de «Nuevo gasto»", () => {
       lineas: [{ cantidadFacturada: "1", precioNeto: "10000.00", alicuota: null }],
       percepciones: [{ tipo: "PERCEPCION_IVA", importe: "50.00" }],
       totalSegunFactura: "12100.00",
+      seReparte: true,
     });
+  });
+
+  it("con dos o más porcentajes escritos la cotización avisa que se reparte; con uno o ninguno, no", () => {
+    expect(gastoParaCotizar({ ...COMPLETO, porcentajes: { a: "60", b: "40" } })).toMatchObject({
+      seReparte: true,
+    });
+    for (const porcentajes of [{ a: "100" }, { a: "100", b: "" }, {}]) {
+      expect(gastoParaCotizar({ ...COMPLETO, porcentajes })).not.toHaveProperty("seReparte");
+    }
   });
 
   it("no se cotiza mientras falte el tipo, el total o el neto de algún renglón", () => {

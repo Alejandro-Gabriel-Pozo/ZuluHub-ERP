@@ -4,6 +4,8 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { comprobarQueOpera } from "../../../contexto/estados";
 import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import type { Transacciones } from "../../../puertos/transacciones";
+import type { RepositorioDeProductos } from "../../catalogo/publico";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { esId, exigirLaSucursal, type R } from "../casos-de-uso/comun";
 import type { DependenciasDeTarifas, TxDeTarifas } from "../casos-de-uso/contrato";
@@ -11,10 +13,12 @@ import {
   cotizar as cotizarConLaTarifa,
   type Cotizacion,
   type NocheSinValor,
+  type ConceptoVigente,
   type ReglaVigente,
   type ValorVigente,
 } from "../dominio/cotizar";
 import type {
+  Concepto,
   Feriado,
   Periodo,
   ReglaCargada,
@@ -34,9 +38,46 @@ const FOTO = { aislamiento: "serializable", soloLectura: true } as const;
 export type FichaDeTarifa = Readonly<{
   tarifa: Tarifa;
   periodos: readonly Periodo[];
+  /** Los conceptos vigentes: qué cobra la tarifa y cómo. */
+  conceptos: readonly Concepto[];
   valores: readonly ValorCargado[];
   reglas: readonly ReglaCargada[];
 }>;
+
+/**
+ * La ficha que se muestra: además, el nombre de cada producto que la PROPIA tarifa referencia en sus conceptos (nunca el catálogo entero). Se lee bajo `tarifas.ver`, de la misma empresa: quien
+ * ve la tarifa ve cómo se llama lo que cobra, aunque no tenga `productos.ver` (DEC-RES-081).
+ */
+export type FichaDeTarifaConNombres = FichaDeTarifa &
+  Readonly<{
+    productos: readonly Readonly<{ id: string; nombre: string }>[];
+    /** Las tarifas que van juntas con esta (incluida ella); vacío si no está vinculada. */
+    vinculadas: readonly Readonly<{ tarifaId: string; sucursalId: string; version: number }>[];
+  }>;
+
+/** La transacción de las consultas: la de tarifas más la lectura de UN producto por id. */
+export type TxDeConsultasDeTarifas = TxDeTarifas &
+  Readonly<{ productos: Pick<RepositorioDeProductos, "obtener"> }>;
+
+export type DependenciasDeConsultasDeTarifas = Readonly<{
+  transacciones: Transacciones<TxDeConsultasDeTarifas>;
+  reglas: DependenciasDeTarifas["reglas"];
+}>;
+
+/** Los nombres de los productos referenciados, sin repetir. Uno que no está en la empresa es un estado imposible (clave foránea compuesta): no se inventa un nombre. */
+async function nombresDeLoReferenciado(
+  tx: TxDeConsultasDeTarifas,
+  contexto: ContextoOperativo,
+  conceptos: readonly Concepto[],
+): Promise<FichaDeTarifaConNombres["productos"]> {
+  const salida: { id: string; nombre: string }[] = [];
+  for (const id of new Set(conceptos.map((c) => c.productoId))) {
+    const producto = await tx.productos.obtener(contexto.empresaId, id);
+    if (producto === null) throw new Error("un concepto apunta a un producto que no se puede leer");
+    salida.push({ id, nombre: producto.nombre });
+  }
+  return salida;
+}
 
 export type EntradaDeCotizar = Readonly<{
   tarifaId: string;
@@ -46,6 +87,8 @@ export type EntradaDeCotizar = Readonly<{
   salida: string;
   adultos: number;
   menores: number;
+  /** Cómo se prepara la habitación; ausente o `null` = sin especificar. */
+  armadoId?: string | null | undefined;
 }>;
 
 /** La cotización: las noches con su precio, o las noches que no tienen precio y por qué (no es un error de la lectura: la tarifa está incompleta para ese pedido). */
@@ -98,6 +141,21 @@ async function tarifaVisible(
   return alcance.ok ? ok(tarifa) : alcance;
 }
 
+async function vinculadasDe(
+  tx: TxDeTarifas,
+  contexto: ContextoOperativo,
+  tarifa: Tarifa,
+): Promise<FichaDeTarifaConNombres["vinculadas"]> {
+  if (tarifa.compartidaId === null) return [];
+  const salida: { tarifaId: string; sucursalId: string; version: number }[] = [];
+  for (const id of await tx.tarifas.miembrosDe(contexto.empresaId, tarifa.compartidaId)) {
+    const miembro = await tx.tarifas.tarifaPorId(contexto.empresaId, id);
+    if (miembro === null) throw new Error("una vinculada no se puede leer");
+    salida.push({ tarifaId: id, sucursalId: miembro.sucursalId, version: miembro.version });
+  }
+  return salida;
+}
+
 async function fichaDe(
   tx: TxDeTarifas,
   contexto: ContextoOperativo,
@@ -107,6 +165,7 @@ async function fichaDe(
   return {
     tarifa,
     periodos: await tx.tarifas.periodosDe(empresaId, tarifa.id, false),
+    conceptos: await tx.tarifas.conceptosVigentes(empresaId, tarifa.id),
     valores: (await tx.tarifas.valoresVigentes(empresaId, tarifa.id)).filter(
       (v) => v.importe !== null,
     ),
@@ -139,6 +198,7 @@ export async function cotizarEnTx(
       pausada: ficha.tarifa.estado === "PAUSADA",
       redondeo: ficha.tarifa.redondeo,
       periodos: ficha.periodos.filter((p) => p.vigente),
+      conceptos: ficha.conceptos.map((c): ConceptoVigente => c),
       // Los retirados ya no llegan (`fichaDe` los quita): acá el importe y el tipo nunca son nulos.
       valores: ficha.valores.map((v): ValorVigente => ({ ...v, importe: v.importe as string })),
       reglas: ficha.reglas.map((r): ReglaVigente => ({
@@ -153,6 +213,7 @@ export async function cotizarEnTx(
       salida: entrada.salida,
       adultos: entrada.adultos,
       menores: entrada.menores,
+      armadoId: entrada.armadoId ?? null,
       feriados: feriados.map((f) => f.fecha),
     },
   );
@@ -165,7 +226,7 @@ export async function cotizarEnTx(
  * Las consultas de las tarifas (guard `tarifas.ver`; solo las sucursales del alcance de quien mira). `cotizar` es la cuenta pura del dominio sobre lo vigente: no escribe nada y nunca
  * inventa un precio (`SIN_VALOR` con cada noche que falta y por qué).
  */
-export function crearConsultasDeTarifas(dependencias: DependenciasDeTarifas) {
+export function crearConsultasDeTarifas(dependencias: DependenciasDeConsultasDeTarifas) {
   return {
     listarTarifas: async (
       contexto: ContextoOperativo,
@@ -182,14 +243,19 @@ export function crearConsultasDeTarifas(dependencias: DependenciasDeTarifas) {
     verTarifa: async (
       contexto: ContextoOperativo,
       entrada: Readonly<{ tarifaId: string }>,
-    ): Promise<R<FichaDeTarifa>> => {
+    ): Promise<R<FichaDeTarifaConNombres>> => {
       if (!esId(entrada.tarifaId)) return err("IDENTIFICADOR_INVALIDO");
       return dependencias.transacciones.ejecutar({ contexto, ...FOTO }, async (tx) => {
         const previo = await entrar(tx, contexto, dependencias, null);
         if (!previo.ok) return previo;
         const tarifa = await tarifaVisible(tx, contexto, entrada.tarifaId);
         if (!tarifa.ok) return tarifa;
-        return ok(await fichaDe(tx, contexto, tarifa.valor));
+        const ficha = await fichaDe(tx, contexto, tarifa.valor);
+        return ok({
+          ...ficha,
+          productos: await nombresDeLoReferenciado(tx, contexto, ficha.conceptos),
+          vinculadas: await vinculadasDe(tx, contexto, tarifa.valor),
+        });
       });
     },
     cotizar: async (

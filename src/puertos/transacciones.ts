@@ -32,12 +32,26 @@ export type ErrorDePersistencia =
   | { readonly tipo: "ConcurrenciaAgotada" }
   | { readonly tipo: "Inesperado"; readonly sqlstate: string | null; readonly mensaje: string };
 
+/** Los «tipo» de `ErrorDePersistencia`, como lista cerrada ATADA al tipo: agregar uno a la unión sin sumarlo acá (o sumar uno que no está en ella) no compila. */
+const TIPOS_DE_ERROR_DE_PERSISTENCIA: Readonly<Record<ErrorDePersistencia["tipo"], true>> = {
+  Unicidad: true,
+  Superposicion: true,
+  Referencia: true,
+  Check: true,
+  AccesoDenegado: true,
+  ConcurrenciaAgotada: true,
+  Inesperado: true,
+};
+
 /**
- * Reconoce un `ErrorDePersistencia` por su campo `tipo`. Es la ÚNICA definición: quien traduce o mira errores de la base la importa y no la reescribe.
- * Lectura laxa a propósito (cualquier objeto con `tipo`, `null` no): conserva el comportamiento de las copias que reemplaza.
+ * Reconoce un `ErrorDePersistencia` por su campo `tipo`, contra la lista cerrada: un error de negocio que también tenga `tipo` no es un error de la base (todo nace cerrado).
+ * Es la ÚNICA definición: quien traduce o mira errores de la base la importa y no la reescribe.
  */
 export function esErrorDePersistencia(error: unknown): error is ErrorDePersistencia {
-  return typeof error === "object" && error !== null && "tipo" in error;
+  if (typeof error !== "object" || error === null || !("tipo" in error)) return false;
+  return (
+    typeof error.tipo === "string" && Object.hasOwn(TIPOS_DE_ERROR_DE_PERSISTENCIA, error.tipo)
+  );
 }
 
 /**

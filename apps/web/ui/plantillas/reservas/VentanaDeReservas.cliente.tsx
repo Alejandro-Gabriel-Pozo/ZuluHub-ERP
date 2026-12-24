@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useContext, useActionState, useState, type ReactNode } from "react";
+import { ContextoDeAlcance } from "./AvisoDeAlcance.cliente";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
@@ -19,6 +21,8 @@ const SIN_ERROR: Resultado = { error: null };
 export type PropsDeVentanaDeReservas = Readonly<{
   /** El texto del botón que abre la ventana («Agregar habitación», «Editar tipo»…). */
   abrir: string;
+  /** De qué es el botón, cuando hay varios iguales a la vista (la sucursal de cada «Desvincular»): se suma al nombre que escucha el lector de pantalla; no se ve. */
+  abrirDe?: string;
   /** El botón que abre: primario solo para «Agregar…». */
   varianteDeAbrir?: "primaria" | "secundaria" | "peligro";
   /** El título de la ventana («Cambiar de tipo · Doble 3»). */
@@ -43,10 +47,11 @@ export type PropsDeVentanaDeReservas = Readonly<{
 /**
  * Una ventana de las pantallas de Reservas (maqueta aprobada, DEC-RES-030): un botón que abre una `Superposicion` con el formulario, «Cancelar» y el botón que envía. Mientras corre no se
  * cierra ni se vuelve a enviar (un doble clic es un envío; y, aunque llegara el segundo, la clave de creación o la versión ligadas por la página lo vuelven inocuo). Si el servidor rechaza,
- * el error sale dentro y la ventana sigue abierta con lo escrito. Si sale bien, se cierra: la página vuelve a pedir la lista (el servidor revalida) con las versiones nuevas.
+ * el error sale dentro y la ventana sigue abierta con lo escrito (la página no se vuelve a pedir hasta cerrarla). Si sale bien, se cierra: la página vuelve a pedir la lista (el servidor revalida) con las versiones nuevas.
  */
 export function VentanaDeReservas({
   abrir,
+  abrirDe,
   varianteDeAbrir = "secundaria",
   titulo,
   accion,
@@ -58,12 +63,16 @@ export function VentanaDeReservas({
   confirmacion,
   children,
 }: PropsDeVentanaDeReservas) {
+  const alcance = useContext(ContextoDeAlcance);
+  const router = useRouter();
   const [confirmando, setConfirmando] = useState(false);
   const [resultado, enviar, enviando] = useActionState(accion, SIN_ERROR);
   // El resultado que había al abrir: la ventana queda abierta hasta que llega OTRO resultado sin error (el envío salió bien). Se deriva en vez de cerrarla desde un efecto.
   const [abiertaCon, setAbiertaCon] = useState<Resultado | null>(null);
   const abierta = abiertaCon !== null && (resultado === abiertaCon || resultado.error !== null);
   const setAbierta = (abrirla: boolean): void => {
+    // «Otra persona cambió esta tarifa. Volvé a abrirla.»: al cerrar se piden de nuevo los datos, o al reabrir vería lo viejo y volvería a ser rechazado.
+    if (!abrirla && resultado.error?.codigo === "RESERVAS_TARIFA_CAMBIO") router.refresh();
     setConfirmando(false);
     setAbiertaCon(abrirla ? resultado : null);
   };
@@ -74,6 +83,7 @@ export function VentanaDeReservas({
     <>
       <Boton variante={varianteDeAbrir} alTocar={() => setAbierta(true)}>
         {abrir}
+        {abrirDe === undefined ? null : <span className={estilos["soloLector"]}> {abrirDe}</span>}
       </Boton>
       <Superposicion
         abierta={abierta}
@@ -88,6 +98,11 @@ export function VentanaDeReservas({
             <Pila separacion={3}>
               {resultado.error === null ? null : <ErrorDeRespuesta error={resultado.error} />}
               {children}
+              {alcance === null ? null : (
+                <p>
+                  <b>{alcance}</b>
+                </p>
+              )}
               {enConfirmacion ? <Aviso tono="aviso">{confirmacion.texto}</Aviso> : null}
               <div className={estilos["acciones"]}>
                 {pideConfirmar ? (

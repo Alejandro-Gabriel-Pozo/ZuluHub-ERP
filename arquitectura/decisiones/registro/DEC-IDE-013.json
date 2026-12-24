@@ -1,0 +1,10 @@
+{
+  "id": "DEC-IDE-013",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Los códigos del segundo factor se muestran una sola vez a la propia persona, se guardan cifrados de forma irreversible y nadie más puede verlos, tampoco el gerente.",
+  "que_cambia": "Los códigos de recuperación quedan como huella irreversible; el secreto de la app es reversible por necesidad técnica y nadie lo ve. El cambio del registro de datos «LA_PROPIA_PERSONA» lo hace Guardián; sin construir.",
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 19: «A. Los códigos se muestran una sola vez, se guardan cifrados de forma irreversible y nadie más puede verlos, tampoco el gerente.»"
+}

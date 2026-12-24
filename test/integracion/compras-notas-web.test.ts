@@ -52,6 +52,7 @@ describe.skipIf(base === null)("composición web: notas del proveedor", () => {
     const harina = (await c.articulo(e, { unidadBase: "GRAMO", dimension: "MASA" })).producto;
     const proveedor = await c.proveedor(e.operador, { condicionIva: "RESPONSABLE_INSCRIPTO" });
     valorDe(await c.casos.agregarPuntoDeVenta(e.gerente, { parteId: proveedor, numero: 5 }));
+    const cuit = cuitUnico();
     const factura = valorDe(
       await c.casos.registrarFactura(e.operador, {
         clave: nuevoId(),
@@ -65,11 +66,11 @@ describe.skipIf(base === null)("composición web: notas del proveedor", () => {
             { productoId: harina, cantidadFacturada: "1000", precioNeto: "1", alicuota: "21" },
           ],
           totalSegunFactura: "1210.00",
-          cuitDelProveedor: cuitUnico(),
+          cuitDelProveedor: cuit,
         },
       }),
     ).comprobanteId;
-    return { e, proveedor, factura };
+    return { e, proveedor, factura, cuit };
   };
   type M = Awaited<ReturnType<typeof armar>>;
 
@@ -121,6 +122,111 @@ describe.skipIf(base === null)("composición web: notas del proveedor", () => {
       "select importe::text as importe, estado from pago_de_comprobante where comprobante_id = $1 order by registrado_en",
       [m.factura],
     );
+
+  /** Una factura con las alícuotas que se pidan (100 de neto por línea), en la misma empresa y con el mismo proveedor. */
+  const facturaCon = async (m: M, alicuotas: readonly string[], total: string) => {
+    const harina = (await c.articulo(m.e, { unidadBase: "GRAMO", dimension: "MASA" })).producto;
+    return valorDe(
+      await c.casos.registrarFactura(m.e.operador, {
+        clave: nuevoId(),
+        proveedorId: m.proveedor,
+        factura: {
+          tipo: "FACTURA_A",
+          puntoDeVenta: 5,
+          numero: numeroUnico(),
+          fecha: "2026-10-10",
+          lineas: alicuotas.map((alicuota) => ({
+            productoId: harina,
+            cantidadFacturada: "3000",
+            precioNeto: "1",
+            alicuota,
+          })),
+          totalSegunFactura: total,
+          cuitDelProveedor: m.cuit,
+        },
+      }),
+    ).comprobanteId;
+  };
+  const conImportes = (m: M, alicuota: string, neto: string, total: string) => ({
+    ...pedido(m, total),
+    nota: { ...pedido(m, total).nota, importes: [{ alicuota, neto }] },
+  });
+  const guardado = (id: string) =>
+    c.filas<{ alicuota: string; neto: string; iva: string }>(
+      "select alicuota, neto::text as neto, iva::text as iva from importe_por_alicuota where comprobante_id = $1",
+      [id],
+    );
+
+  it("las alícuotas que propone la nota salen de la factura, leídas en el servidor, y no cruzan empresas", async () => {
+    const m = await armar();
+    for (const [alicuotas, total] of [
+      [["21"], "3630.00"],
+      [["10.5"], "3315.00"],
+      [["27"], "3810.00"],
+      [["0"], "3000.00"],
+      [["10.5", "21"], "6945.00"],
+    ] as const) {
+      const factura = await facturaCon(m, alicuotas, total);
+      const leida = await notasDeLaFactura(d, m.e.gerente, factura);
+      expect(leida.ok ? [...leida.dato.alicuotasDeLaFactura].sort() : null).toEqual(
+        [...alicuotas].sort(),
+      );
+      try {
+        c.alcances.set(m.e.personaDelGerente, [m.e.otraSucursal]);
+        expect((await notasDeLaFactura(d, m.e.gerente, factura)).ok).toBe(false);
+      } finally {
+        c.alcances.delete(m.e.personaDelGerente);
+      }
+      expect((await notasDeLaFactura(d, (await armar()).e.gerente, factura)).ok).toBe(false);
+    }
+  });
+
+  it("NC de 2000 al 10,5 %: guarda IVA 210,00 y total 2210,00 exactos; enviada dos veces a la vez es UNA; con 21 sobre esa factura se guarda lo elegido", async () => {
+    const m = await armar();
+    const factura = await facturaCon(m, ["10.5"], "3315.00");
+    const sobre = { ...m, factura };
+    const nota = conImportes(sobre, "10.5", "2000.00", "2210.00");
+    const dos = await Promise.all([
+      registrarLaNota(d, m.e.gerente, "CREDITO", nota),
+      registrarLaNota(d, m.e.gerente, "CREDITO", nota),
+    ]);
+    const ids = dos.map((r) => (r.ok ? r.dato.comprobanteId : null));
+    expect(ids[0]).not.toBeNull();
+    expect(ids[1]).toBe(ids[0]);
+    expect(await cuantasNotas(sobre)).toBe(1);
+    expect(await guardado(ids[0] as string)).toEqual([
+      { alicuota: "10.5", neto: "2000.00", iva: "210.00" },
+    ]);
+    const elegida = await registrarLaNota(d, m.e.gerente, "DEBITO", {
+      ...conImportes(sobre, "21", "100.00", "121.00"),
+      nota: { ...conImportes(sobre, "21", "100.00", "121.00").nota, tipo: "NOTA_DEBITO_A" },
+    });
+    const id = elegida.ok ? elegida.dato.comprobanteId : "";
+    // Lo guardado es lo que se eligió, no la alícuota de la factura, y se lee igual cada vez.
+    expect(await guardado(id)).toEqual([{ alicuota: "21", neto: "100.00", iva: "21.00" }]);
+    const detalle = () => c.consultas.obtenerNotaDeDebito(m.e.gerente, { comprobanteId: id });
+    const primera = valorDe(await detalle());
+    expect(primera?.importes).toEqual([{ alicuota: "21", neto: "100.00", iva: "21.00" }]);
+    expect(valorDe(await detalle())).toEqual(primera);
+  });
+
+  it("con la pantalla manipulada el servidor rechaza: alícuota fuera de la lista y neto con coma o signo; no queda nada", async () => {
+    const m = await armar();
+    for (const [alicuota, neto] of [
+      ["22", "100.00"],
+      ["10,5", "100.00"],
+      ["", "100.00"],
+      ["21", "100,00"],
+      ["21", "-100.00"],
+      ["21", "+100.00"],
+      ["21", "1e2"],
+    ] as const) {
+      expect(
+        await registrarLaNota(d, m.e.gerente, "CREDITO", conImportes(m, alicuota, neto, "121.00")),
+      ).toMatchObject({ ok: false });
+    }
+    expect(await cuantasNotas(m)).toBe(0);
+  });
 
   it("sin notas: el neto es el total, nada acreditado ni debitado y sin saldo a favor", async () => {
     const m = await armar();

@@ -12,6 +12,10 @@ export type PropsDeBoton = Readonly<{
   deshabilitado?: boolean;
   /** Por qué no se puede tocar. Se ve junto al botón y lo describe para el lector de pantalla. */
   motivo?: string | undefined;
+  /** El id del motivo que este botón escribe, para que otro botón apagado por lo mismo lo use en `descritoPor`. */
+  idDelMotivo?: string | undefined;
+  /** El id de un motivo ya escrito en otra parte (se dice una sola vez por pantalla): describe este botón sin repetirlo. */
+  descritoPor?: string | undefined;
   /** Mientras envía el botón no se puede volver a tocar y dice `textoEnviando` («Enviando…»). */
   enviando?: boolean;
   textoEnviando?: string | undefined;
@@ -27,12 +31,15 @@ export function Boton({
   alTocar,
   deshabilitado = false,
   motivo,
+  idDelMotivo: idPedido,
+  descritoPor,
   enviando = false,
   textoEnviando,
   ancho = "auto",
   presionado,
 }: PropsDeBoton) {
-  const idDelMotivo = useId();
+  const idPropio = useId();
+  const idDelMotivo = idPedido ?? idPropio;
   const hayMotivo = motivo !== undefined && motivo !== "";
   return (
     <span className={estilos["envoltura"]} data-ancho={ancho}>
@@ -45,7 +52,7 @@ export function Boton({
         aria-disabled={enviando ? "true" : undefined}
         aria-busy={enviando ? "true" : undefined}
         aria-pressed={presionado}
-        aria-describedby={hayMotivo ? idDelMotivo : undefined}
+        aria-describedby={hayMotivo ? idDelMotivo : descritoPor}
         onClick={(evento) => {
           if (enviando) {
             evento.preventDefault();

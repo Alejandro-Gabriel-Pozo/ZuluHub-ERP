@@ -75,22 +75,19 @@ describe("FormularioDeNombreDeFamilia", () => {
     ).toEqual(["nombre"]);
   });
 
-  it("el botón ‹ vuelve a la lista con su nombre accesible y «Cancelar» también, sin enviar nada", async () => {
+  it("«Cancelar» vuelve a la lista sin enviar nada, y el formulario no trae flecha propia (la pone el armazón)", async () => {
     const accion = vi.fn(ok);
     await render(formulario(null, accion));
-    const volver = page.getByRole("link", { name: "Volver a la lista" });
-    await expect.element(volver).toHaveAttribute("href", "/catalogo/familias");
     await expect
       .element(page.getByRole("link", { name: "Cancelar" }))
       .toHaveAttribute("href", "/catalogo/familias");
+    expect(document.querySelectorAll("a")).toHaveLength(1);
     expect(accion).not.toHaveBeenCalled();
   });
 
-  it("el teclado recorre el botón ‹, el campo, «Cancelar» y «Guardar», con el foco a la vista", async () => {
+  it("el teclado recorre el campo, «Cancelar» y «Guardar», con el foco a la vista", async () => {
     await render(formulario({ id: "f1", nombre: "Cafés" }));
-    const volver = page.getByRole("link", { name: "Volver a la lista" }).element() as HTMLElement;
-    await verificarFoco(volver);
-    await userEvent.tab();
+    await verificarFoco(document.querySelector("input") as HTMLElement);
     expect(document.activeElement?.getAttribute("name")).toBe("nombre");
     await userEvent.tab();
     expect(document.activeElement?.textContent).toBe("Cancelar");

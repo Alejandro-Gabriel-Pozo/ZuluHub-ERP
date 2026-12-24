@@ -3,6 +3,8 @@ import { FranjaDelServicioDeLaPagina } from "../../../../../../pantallas/franja-
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { cobroDeLaPagina } from "../../../../../../servidor/cobrar";
 import { clientesParaVenderDeLaPagina } from "../../../../../../servidor/vender-a-cuenta";
+import { ofertaConNombreDelPermiso } from "../../../../../../servidor/permisos-de-la-persona";
+import { ProveedorDelPermisoDeDevolver } from "../../../../../../ui/patrones/PermisoDeDevolver.cliente";
 import { accionesDeLaPantallaDeCaja } from "../../../../../../servidor/ofertas-de-caja";
 import {
   cargarLaVentaRapida,
@@ -41,9 +43,10 @@ export default async function PaginaDeLaVentaRapida() {
     const cobro = await cobroDeLaPagina(contexto);
     // «Vender a cuenta corriente»: solo si la persona puede cargar a cuenta (lo decide el servidor: sin el permiso, o con el módulo cerrado, la lectura sale en el genérico) y hay clientes que elegir.
     const clientes = await clientesParaVenderDeLaPagina(contexto);
+    const permisoDeDevolver = await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar");
     return (
-      <>
-        <FranjaDelServicioDeLaPagina contexto={contexto} />
+      <ProveedorDelPermisoDeDevolver permiso={permisoDeDevolver}>
+        <FranjaDelServicioDeLaPagina contexto={contexto} conOtraAccionPrincipal />
         <PantallaDeVentaRapida
           secciones={venta.dato.secciones}
           productos={venta.dato.productos}
@@ -76,7 +79,7 @@ export default async function PaginaDeLaVentaRapida() {
               : null,
           }}
         />
-      </>
+      </ProveedorDelPermisoDeDevolver>
     );
   });
 }

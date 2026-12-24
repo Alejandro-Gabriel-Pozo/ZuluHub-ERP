@@ -36,6 +36,14 @@ describe.skipIf(base === null)(
       await p.waitForLoadState("networkidle");
       return respuesta;
     };
+    /**
+     * Una hoja que salió bien recarga la ficha (`window.location.assign`), y el botón puede irse ANTES de esa recarga: sin esperarla, el `goto` que sigue choca con ella. El `load` se escucha desde antes del envío.
+     */
+    const yEsperarLaRecarga = async (p: Page, enviar: () => Promise<unknown>) => {
+      const recarga = p.waitForEvent("load");
+      await enviar();
+      await recarga;
+    };
     const sinViolacionesDeAxe = async (p: Page = pagina) =>
       expect(await violacionesGravesDeAxe(p)).toEqual([]);
     const contar = async (sql: string, parametros: unknown[]) =>
@@ -345,6 +353,114 @@ describe.skipIf(base === null)(
       await pagina.getByText("Esta acción no está permitida").waitFor();
       await ir(pagina, `/compras/facturas/${randomUUID()}/conciliar`);
       await pagina.getByText("Esta acción no está permitida").waitFor();
+      expect(vigilante.tomar()).toEqual([]);
+    });
+
+    it("«Anular» un pedido de pago cuyo correo no salió: se ofrece en el historial, pide el motivo y un DOBLE CLIC real es UNA anulación", async () => {
+      // El pedido y su correo fallido se siembran: la pantalla de pedirlo y el trabajo que lo manda se prueban aparte.
+      await conRol("GERENTE");
+      const c = dueno();
+      const pedidoId = randomUUID();
+      await c.query("begin");
+      try {
+        // Sin disparadores (como `conRol`): el alta real exige el contexto de la persona; por eso el número va puesto.
+        await c.query("set local session_replication_role = replica");
+        await c.query(
+          `insert into pedido_de_pago (id, numero, empresa_id, proveedor_id, destinatario, token_de_respuesta, total, clave_idempotencia, huella, registrado_por)
+           select $1, 1, empresa_id, proveedor_id, 'administracion@hotel.com', $3, 100, $4, $5, $6 from comprobante_de_proveedor where id = $2`,
+          [
+            pedidoId,
+            facturaId,
+            "a".repeat(32),
+            "recorrido-anular-pedido",
+            "b".repeat(64),
+            m.persona,
+          ],
+        );
+        await c.query(
+          "insert into pedido_de_pago_factura (empresa_id, pedido_id, numero, comprobante_id, importe_pedido) values ($1, $2, 1, $3, 100)",
+          [mundo.empresa, pedidoId, facturaId],
+        );
+        await c.query(
+          "insert into envio_de_pedido (empresa_id, pedido_id, intento, resultado, motivo) values ($1, $2, 1, 'FALLO_DEFINITIVO', 'El proveedor de correo no pudo enviarlo')",
+          [mundo.empresa, pedidoId],
+        );
+        await c.query("commit");
+      } catch (error) {
+        await c.query("rollback");
+        throw error;
+      }
+      await ir(pagina, `/compras/facturas/${facturaId}`);
+      // El de la fila del pedido en el historial (el de la factura, abajo, dice otra cosa).
+      const delPedido = pagina
+        .getByRole("listitem")
+        .filter({ hasText: "Pedido" })
+        .getByRole("button", { name: "Anular un pedido de pago", exact: true });
+      await delPedido.click();
+      const hoja = pagina.getByRole("dialog");
+      await hoja.getByLabel("Motivo").fill("No salió el correo");
+      await sinViolacionesDeAxe();
+      await yEsperarLaRecarga(pagina, () =>
+        hoja.getByRole("button", { name: "Anular", exact: true }).dblclick(),
+      );
+      await expect.poll(() => delPedido.count(), { timeout: 30_000 }).toBe(0);
+      expect(
+        await contar(
+          "select count(*) as n from pedido_de_pago where empresa_id = $1 and anula_a is not null",
+          [mundo.empresa],
+        ),
+      ).toBe(1);
+      expect(vigilante.tomar()).toEqual([]);
+    });
+    it("«Anular» la factura pide el motivo y un DOBLE CLIC real es UNA anulación; la pestaña que quedó vieja reintenta y ve «Anulada», no un error", async () => {
+      const ruta = `/compras/facturas/${facturaId}`;
+      await conRol("GERENTE");
+      await ir(pagina, ruta);
+      // Con una conciliación vigente el servidor no deja anular: primero se anula esa.
+      await pagina.getByRole("button", { name: "Anular conciliación" }).first().click();
+      await yEsperarLaRecarga(pagina, () =>
+        pagina.getByRole("dialog").getByRole("button", { name: "Anular", exact: true }).click(),
+      );
+      await expect
+        .poll(() => pagina.getByRole("button", { name: "Anular conciliación" }).count(), {
+          timeout: 30_000,
+        })
+        .toBe(0);
+      vigilante.tomar();
+      const otra = await contexto.newPage();
+      try {
+        await ir(otra, ruta);
+        await ir(pagina, ruta);
+        const anuladas = () =>
+          contar(
+            "select count(*) as n from auditoria_empresa where empresa_id = $1 and accion = 'FACTURA_ANULADA'",
+            [mundo.empresa],
+          );
+        const deLaFactura = (p: Page) =>
+          p.getByRole("button", { name: "Anular una factura de proveedor", exact: true });
+        const anular = async (p: Page, confirmar: "click" | "dblclick") => {
+          await deLaFactura(p).click();
+          const hoja = p.getByRole("dialog");
+          await hoja.getByLabel("Motivo").fill("Se cargó dos veces");
+          await sinViolacionesDeAxe(p);
+          // «Anulada» también puede decirlo el historial: la insignia de la factura es una más.
+          const insignias = p.getByText("Anulada", { exact: true });
+          const antes = await insignias.count();
+          await yEsperarLaRecarga(p, () =>
+            hoja.getByRole("button", { name: "Anular", exact: true })[confirmar](),
+          );
+          await expect.poll(() => insignias.count(), { timeout: 30_000 }).toBeGreaterThan(antes);
+          await expect.poll(() => deLaFactura(p).count(), { timeout: 30_000 }).toBe(0);
+        };
+        await anular(pagina, "dblclick");
+        expect(await anuladas()).toBe(1);
+        // La otra pestaña todavía ofrece «Anular»: su intento (como un reintento tras un corte) relee la ficha.
+        await anular(otra, "click");
+        expect(await otra.getByText("Esta acción no está permitida").count()).toBe(0);
+        expect(await anuladas()).toBe(1);
+      } finally {
+        await otra.close();
+      }
       expect(vigilante.tomar()).toEqual([]);
     });
   },

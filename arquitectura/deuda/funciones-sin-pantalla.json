@@ -1,6 +1,6 @@
 {
   "caja": {
-    "legadas": 8
+    "legadas": 6
   },
   "carta": {
     "legadas": 1
@@ -18,13 +18,13 @@
     "legadas": 1
   },
   "compras": {
-    "legadas": 13
-  },
-  "cuenta_corriente": {
     "legadas": 7
   },
+  "cuenta_corriente": {
+    "legadas": 6
+  },
   "empresas": {
-    "legadas": 3
+    "legadas": 1
   },
   "fiscal": {
     "legadas": 9

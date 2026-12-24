@@ -89,3 +89,15 @@
 .reservaDelPie {
   padding-bottom: calc(2 * (var(--objetivo-minimo) + var(--espacio-3)));
 }
+
+/* Sin permiso: el pie ocupa su lugar en la ficha (pegado abajo al bajar), sin reserva a ojo. */
+section.pieEnElFlujo {
+  padding-bottom: 0;
+}
+
+.pieEnElFlujo > .pie {
+  position: sticky;
+  inset: auto;
+  bottom: 0;
+  margin: 0 calc(-1 * var(--espacio-4)) calc(-1 * var(--espacio-4));
+}

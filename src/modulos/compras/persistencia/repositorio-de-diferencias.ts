@@ -7,7 +7,12 @@ import type {
   TipoDeDiferencia,
   Tolerancias,
 } from "../dominio/diferencias";
-import { comprobanteEnElAlcance } from "./alcance-de-comprobantes";
+import {
+  crearLectorDeComprobantesConDiferencias,
+  facturaEnElAlcance,
+  type EstadoDeDiferencia,
+  type LectorDeComprobantesConDiferencias,
+} from "./comprobantes-con-diferencias";
 import type { ComprasDb } from "./esquema";
 import {
   crearLectorDeDatosParaMostrar,
@@ -15,7 +20,7 @@ import {
 } from "./datos-para-mostrar-de-diferencias";
 import { esUuid } from "./filas";
 
-export type EstadoDeDiferencia = "ABIERTA" | "ESPERANDO_DOCUMENTO" | "RESUELTA" | "ANULADA";
+export type { EstadoDeDiferencia };
 export type ResolucionGuardada = ResolucionManual | "DENTRO_DE_TOLERANCIA";
 
 export type DiferenciaGuardada = Readonly<{
@@ -45,6 +50,8 @@ export type FiltroDeListaDeDiferencias = Readonly<{
   estado: EstadoDeDiferencia | null;
   tipo: TipoDeDiferencia | null;
   comprobanteId: string | null;
+  /** Una sola, para su pantalla. Sigue valiendo el alcance de sucursal. */
+  diferenciaId: string | null;
   /** Las sucursales de quien mira (el alcance de la factura de origen, como el resto de Compras) y quién es: sin lista no se asume «todas». */
   sucursales: readonly string[] | "TODAS";
   personaId: string | null;
@@ -66,7 +73,8 @@ export type ReferenciaDePrecio = Readonly<{
  * Las diferencias de la conciliación de tres vías (N4, 0067). Se registran con su conciliación (misma transacción) y solo cambian de ABIERTA a RESUELTA o ANULADA; la base
  * impone las transiciones y fija el momento de resolver. Nada se borra.
  */
-export interface RepositorioDeDiferencias extends LectorDeDatosParaMostrar {
+export interface RepositorioDeDiferencias
+  extends LectorDeDatosParaMostrar, LectorDeComprobantesConDiferencias {
   /** Copia de los umbrales vigentes a la conciliación (solo inserción). */
   insertarToleranciaAplicada(
     empresa: EmpresaId,
@@ -189,6 +197,7 @@ export function crearRepositorioDeDiferencias(db: Kysely<ComprasDb>): Repositori
       ]);
   return {
     ...crearLectorDeDatosParaMostrar(db),
+    ...crearLectorDeComprobantesConDiferencias(db),
     async insertarToleranciaAplicada(empresa, conciliacionId, t) {
       await db
         .insertInto("tolerancia_aplicada_de_conciliacion")
@@ -351,17 +360,14 @@ export function crearRepositorioDeDiferencias(db: Kysely<ComprasDb>): Repositori
       let consulta = seleccion()
         .select(sql<string>`registrado_en::text`.as("registrado_texto"))
         .where("empresa_id", "=", empresa);
-      // El alcance es el de la FACTURA de origen, como el resto de Compras (`comprobanteEnElAlcance`): sin sucursales no se asume «todas».
       if (filtro.sucursales !== "TODAS") {
-        const alcance = comprobanteEnElAlcance(filtro.sucursales, filtro.personaId);
-        consulta = consulta.where(
-          sql<boolean>`exists (select 1 from comprobante_de_proveedor c where c.empresa_id = diferencia_de_compra.empresa_id and c.id = diferencia_de_compra.comprobante_id and ${alcance})`,
-        );
+        consulta = consulta.where(facturaEnElAlcance(filtro.sucursales, filtro.personaId));
       }
       if (filtro.estado !== null) consulta = consulta.where("estado", "=", filtro.estado);
       if (filtro.tipo !== null) consulta = consulta.where("tipo", "=", filtro.tipo);
       if (filtro.comprobanteId !== null)
         consulta = consulta.where("comprobante_id", "=", filtro.comprobanteId);
+      if (filtro.diferenciaId !== null) consulta = consulta.where("id", "=", filtro.diferenciaId);
       if (filtro.despuesDe !== null) {
         consulta = consulta.where(
           sql<boolean>`(registrado_en, id) < (${filtro.despuesDe.registradoTexto}::timestamptz, ${filtro.despuesDe.id}::uuid)`,

@@ -1872,6 +1872,19 @@
       "decision": "DEC-PAN-122"
     }
   },
+  "compras.error.anular_con_caja_cerrada": {
+    "porDefecto": "La caja ya cerró. Corregilo con un ajuste en el día de hoy, con motivo.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-compras.ts",
+        "nombre": "traducirErrorDeCompras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-216"
+    }
+  },
   "compras.error.caja_no_disponible": {
     "porDefecto": "Esa caja no se puede usar para este pago. Elegí otra.",
     "usos": [
@@ -2499,6 +2512,32 @@
     },
     "largoMaximo": 120
   },
+  "compras.factura.aviso_mas_cantidad": {
+    "porDefecto": "La factura trae más cantidad que la recibida",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/factura-de-la-compra/textos-de-factura-de-la-compra.ts",
+        "nombre": "textosDeFacturaDeLaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-220"
+    }
+  },
+  "compras.factura.aviso_otro_precio": {
+    "porDefecto": "La factura trae otro precio que el del stock",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/factura-de-la-compra/textos-de-factura-de-la-compra.ts",
+        "nombre": "textosDeFacturaDeLaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-220"
+    }
+  },
   "compras.factura.percepcion_iva": {
     "porDefecto": "Percepción de IVA",
     "usos": [
@@ -2506,6 +2545,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
         "nombre": "textosDeNuevaCompra"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "encabezadoDelTributo"
       }
     ],
     "fuente": {
@@ -2519,6 +2563,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
         "nombre": "textosDeNuevaCompra"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "encabezadoDelTributo"
       }
     ],
     "fuente": {
@@ -2532,6 +2581,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
         "nombre": "textosDeNuevaCompra"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "encabezadoDelTributo"
       }
     ],
     "fuente": {
@@ -2545,6 +2599,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
         "nombre": "textosDeNuevaCompra"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "encabezadoDelTributo"
       }
     ],
     "fuente": {
@@ -2558,6 +2617,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
         "nombre": "textosDeNuevaCompra"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "encabezadoDelTributo"
       }
     ],
     "fuente": {
@@ -2571,6 +2635,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
         "nombre": "textosDeNuevaCompra"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "encabezadoDelTributo"
       }
     ],
     "fuente": {
@@ -2619,6 +2688,33 @@
     ],
     "fuente": {
       "decision": "DEC-COM-071"
+    }
+  },
+  "compras.libro_iva.aviso_otro_tributo_uno": {
+    "porDefecto": "Hay 1 importe en «Otro tributo». Revisalo antes de cerrar el mes.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "avisoDeOtroTributo"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-233"
+    }
+  },
+  "compras.libro_iva.aviso_otro_tributo": {
+    "porDefecto": "Hay {cantidad} importes en «Otro tributo». Revisalos antes de cerrar el mes.",
+    "marcadores": ["cantidad"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "avisoDeOtroTributo"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-233"
     }
   },
   "compras.gasto_por_rubro.titulo": {
@@ -2753,6 +2849,24 @@
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-COM-026"
+    }
+  },
+  "compras.busqueda.escribi_para_ver_mas": {
+    "porDefecto": "Escribí para ver más",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/ordenes/textos-de-ordenes.ts",
+        "nombre": "textosDeOrdenes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-217"
     }
   }
 }

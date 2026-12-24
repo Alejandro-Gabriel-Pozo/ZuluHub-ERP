@@ -1,3 +1,5 @@
+import { TEXTOS_DE_COBRAR_DE_LA_MESA } from "./textos-de-cobrar-de-la-mesa";
+import { TEXTOS_DE_VOLVER_DE_LA_MESA } from "./textos-de-volver-de-la-mesa";
 import type { FichaDePantalla } from "./ficha-de-mesas";
 import { TEXTOS_DE_CAPACIDAD } from "./textos-de-capacidad-de-la-mesa";
 
@@ -61,6 +63,7 @@ export const FICHA_DE_LA_MESA = {
     "apps/web/app/s/app/(operacion)/salon/cuenta/[mesaId]/page.tsx",
     "apps/web/app/s/app/acciones-de-salon.ts",
     "apps/web/ui/plantillas/salon/PantallaDeLaMesa.cliente.tsx",
+    "apps/web/ui/plantillas/salon/VolverAlSalon.cliente.tsx",
     "apps/web/ui/plantillas/salon/CatalogoDeLaMesa.cliente.tsx",
     "apps/web/ui/plantillas/salon/useAgregarPromocion.cliente.tsx",
     "apps/web/ui/plantillas/venta/HojaDePromocion.cliente.tsx",
@@ -196,6 +199,7 @@ export const FICHA_DE_LA_MESA = {
         donde: "Pedernal-docs 10-ux-ui, maqueta mesas.html, función `vLista`",
       },
     },
+    ...TEXTOS_DE_VOLVER_DE_LA_MESA,
     "salon.texto.mesa_mesa_libre": { usos: [USO_DE_LA_PANTALLA], fuente: MAQUETA_APROBADA },
     "salon.texto.mesa_tomar_pedido": { usos: [USO_DE_LA_PANTALLA], fuente: MAQUETA_APROBADA },
     "salon.texto.mesa_la_mesa_no_tiene_pedido": {
@@ -204,6 +208,7 @@ export const FICHA_DE_LA_MESA = {
     },
     "salon.texto.mesa_liberar_mesa": { usos: [USO_DE_LA_PANTALLA], fuente: MAQUETA_APROBADA },
     "salon.texto.mesa_cambiar_de_mesa": { usos: [USO_DE_LA_PANTALLA], fuente: MAQUETA_APROBADA },
+    ...TEXTOS_DE_COBRAR_DE_LA_MESA,
     "salon.texto.mesa_pasar_a_la_mesa": {
       usos: ["título de la hoja de cambio de mesa"],
       fuente: MAQUETA_APROBADA,

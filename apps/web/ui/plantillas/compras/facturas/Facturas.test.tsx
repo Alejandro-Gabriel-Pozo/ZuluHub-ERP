@@ -48,6 +48,7 @@ const TODO: AccionesDeLaFactura = {
   tomarElCosto: true,
   verNotas: false,
   reemplazar: false,
+  anularPedido: false,
 };
 const textos = textosDeFacturas();
 
@@ -59,6 +60,7 @@ afterEach(async () => {
 const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
 
 const FICHA: FichaDeFacturaParaLaPantalla = {
+  productosConCostoTomado: [],
   comprobanteId: ID,
   proveedor: "Distribuidora Central",
   tipo: "FACTURA_A",
@@ -562,6 +564,18 @@ describe("Cargar factura", () => {
     await expect.element(boton("Cargar factura")).toBeEnabled();
   });
 
+  it("quitar el renglón borra lo escrito: al agregarlo de nuevo, cantidad, precio e IVA no vuelven", async () => {
+    await render(pantalla(servidorFalso()));
+    await cargarLaFactura();
+    await userEvent.selectOptions(page.getByLabelText("IVA: Harina 000"), "10.5");
+    await userEvent.click(boton("Quitar Harina 000"));
+    await userEvent.type(page.getByRole("combobox", { name: "Agregar producto" }), "harina");
+    await userEvent.click(page.getByRole("option", { name: /Harina 000/ }));
+    await expect.element(page.getByLabelText("Cantidad facturada")).toHaveValue("");
+    await expect.element(page.getByLabelText("Precio neto")).toHaveValue("");
+    await expect.element(page.getByLabelText("IVA: Harina 000")).toHaveValue("21");
+  });
+
   it("el pedido lleva el producto de cada línea y solo lo declarado: sin sucursal, sin depósito, sin remito y con la misma clave en todos los envíos del intento", async () => {
     const servidor = servidorFalso();
     await render(pantalla(servidor));
@@ -804,19 +818,50 @@ describe("«Reemplazar» en el detalle de la factura", () => {
   );
 
   it("se ofrece solo con el permiso de reemplazar y una factura no anulada, y lleva a «Reemplazar el comprobante»", async () => {
-    const sin = await render(detalle({ reemplazar: false }));
+    const sin = await render(detalle({ reemplazar: false, anularPedido: false }));
     await expect
       .element(page.getByRole("link", { name: "Reemplazar", exact: true }))
       .not.toBeInTheDocument();
     await sin.unmount();
-    const anulada = await render(detalle({ reemplazar: true }, { ...FICHA, estado: "ANULADA" }));
+    const anulada = await render(
+      detalle({ reemplazar: true, anularPedido: false }, { ...FICHA, estado: "ANULADA" }),
+    );
     await expect
       .element(page.getByRole("link", { name: "Reemplazar", exact: true }))
       .not.toBeInTheDocument();
     await anulada.unmount();
-    await render(detalle({ reemplazar: true }));
+    await render(detalle({ reemplazar: true, anularPedido: false }));
     await expect
       .element(page.getByRole("link", { name: "Reemplazar", exact: true }))
       .toHaveAttribute("href", `/compras/facturas/${ID}/reemplazar`);
+  });
+});
+
+describe("Cargar factura: el buscador de producto con el campo vacío", () => {
+  it("se abre al tocarlo y avisa que hay más", async () => {
+    const HAY = {
+      productoId: "3e3e3e3e-1111-4222-8333-444444444444",
+      nombre: "Azúcar",
+      unidadBase: "GRAMO",
+      clase: "MATERIA_PRIMA",
+      presentaciones: [],
+    };
+    await render(
+      <PantallaDeCargarFactura
+        hoy="2026-10-11"
+        textos={textosDeNuevaCompra()}
+        textoDelBoton="Cargar factura"
+        buscarProductos={() =>
+          Promise.resolve({ ok: true, dato: { productos: [HAY], hayMas: true } })
+        }
+        buscarProveedores={() => Promise.resolve({ ok: true, dato: [] })}
+        cotizarFactura={() => Promise.resolve({ ok: false, error: GENERICO })}
+        registrar={() => Promise.resolve({ ok: false, error: GENERICO })}
+        esperaDeLaLecturaMs={10}
+      />,
+    );
+    await userEvent.click(page.getByRole("combobox", { name: "Agregar producto" }));
+    await expect.element(page.getByRole("option", { name: /Azúcar/ })).toBeVisible();
+    await expect.element(page.getByText("Escribí para ver más")).toBeVisible();
   });
 });

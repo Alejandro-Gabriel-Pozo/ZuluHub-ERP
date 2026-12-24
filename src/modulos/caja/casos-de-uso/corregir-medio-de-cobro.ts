@@ -51,6 +51,8 @@ type ErrorPropio =
   | ErrorDeParDeCobro
   | ErrorDeJornadaNoEnAuditoria
   | "COBRO_NO_ENCONTRADO"
+  /** El cobro está anulado o devuelto (entero o en parte): moverlo de medio trasladaría plata que ya no está. */
+  | "COBRO_SIN_EFECTO"
   | "MOTIVO_INVALIDO"
   | "CLAVE_REUTILIZADA"
   | "MEDIO_DEL_COBRO_SIN_CAMBIOS"
@@ -65,6 +67,7 @@ const RESTRICCIONES_ADMITIDAS = [
   "CLAVE_DE_IDEMPOTENCIA_INVALIDA",
   "MOTIVO_INVALIDO",
   "COBRO_NO_ENCONTRADO",
+  "COBRO_SIN_EFECTO",
   "MEDIO_NO_ENCONTRADO",
   "CUENTA_DE_COBRO_NO_ENCONTRADA",
   "MEDIO_DEL_COBRO_SIN_CAMBIOS",
@@ -153,6 +156,8 @@ export function armarCorregirMedioDeCobro({ transacciones, reglas }: Dependencia
             cobro.fechaDeNegocio,
           );
           if (!enAuditoria.ok) return enAuditoria;
+          // Después de mirar la clave: repetir una corrección ya hecha devuelve lo hecho aunque el cobro se haya devuelto más tarde.
+          if (cobro.efecto !== "VIGENTE") return err("COBRO_SIN_EFECTO");
 
           const vigente = parVigenteDelCobro(cobro.original, cobro.correcciones);
           if (vigenteAlEmpezar === null) vigenteAlEmpezar = llaveDelPar(vigente);

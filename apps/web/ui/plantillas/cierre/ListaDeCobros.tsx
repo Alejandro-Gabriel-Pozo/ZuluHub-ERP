@@ -46,7 +46,7 @@ function TarjetaDeCobro({
               <span className={estilos["suave"]}> · {cobro.registradoPor}</span>
             )}
           </span>
-          {editable ? (
+          {editable && cobro.anulado === null ? (
             <Boton
               variante="secundaria"
               deshabilitado={!cobro.puedeCorregir}
@@ -59,6 +59,8 @@ function TarjetaDeCobro({
           ) : null}
         </div>
         <span>{cobro.medio}</span>
+        {cobro.ingreso === null ? null : <span>{cobro.ingreso}</span>}
+        {cobro.anulado === null ? null : <span className={estilos["suave"]}>{cobro.anulado}</span>}
         {cobro.corregidoPor === null ? null : (
           <span className={estilos["suave"]}>{cobro.corregidoPor}</span>
         )}

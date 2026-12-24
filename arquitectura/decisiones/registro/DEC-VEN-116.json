@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-116",
+  "fecha": "2026-12-22",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Un renglón puede ser libre. Escribir un precio a mano o un renglón que resta pide el permiso de ajustar precios; cada renglón libre lleva su alícuota de IVA.",
+  "que_cambia": "Quien solo prepara presupuestos no escribe precios a mano ni renglones que restan. Las dos condiciones están por verificar o construir.",
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 21: «A, con dos condiciones.» Supuesto de Padre del 22/12/2026; migraciones/0218_presupuestos.sql"
+}

@@ -5,7 +5,7 @@ import {
 } from "../../src/composicion/dividir-cuenta-web";
 import { productoDeBase } from "./catalogo-apoyo";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
-import { nuevoId, valorDe, type EscenarioDeVentas } from "./ventas-apoyo";
+import { nuevoId, valorDe, type EscenarioDeVentas, nuevaClave } from "./ventas-apoyo";
 
 /**
  * Dividir por ítems un producto de paso fraccionado (SAL-E4, DEC-SAL-010) contra una base real: «Por unidades» solo vale cuando precio × paso es un número exacto de centavos, así las cuentas suman SIEMPRE el total de la mesa. 2 kg de
@@ -60,6 +60,14 @@ describe.skipIf(base === null)("composición web: dividir un ítem de paso fracc
         productoId: helado,
         opcionIds: [],
         cantidad,
+      }),
+    );
+    // Dividir exige todo enviado a cocina.
+    valorDe(
+      await m.salon.enviarACocina(e.gerente, {
+        envioId: nuevoId(),
+        cuentaId: cuentaId,
+        claveIdempotencia: nuevaClave(),
       }),
     );
     return { cuentaId, lineaId };

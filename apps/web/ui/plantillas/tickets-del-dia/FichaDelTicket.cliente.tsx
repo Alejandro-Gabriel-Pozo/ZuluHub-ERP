@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, useId } from "react";
 import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { fechaYHoraParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import { Aviso } from "../../componentes/Aviso";
@@ -10,6 +10,7 @@ import { BotonIcono } from "../../componentes/BotonIcono";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { AnularElTicket } from "../cobrar/AnularElTicket.cliente";
+import { usePermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import estilosDeCobrar from "../cobrar/Cobrar.module.css";
 import type { PapelDeTicket } from "../cobrar/PapelDelTicket.cliente";
 import { TicketDelCliente } from "../cobrar/TicketDelCliente.cliente";
@@ -45,6 +46,8 @@ export type PropsDeFichaDelTicket = Readonly<{
   imprimir: (pedido: unknown) => Promise<Respuesta<PapelDeTicket>>;
   /** Lo cobrado por medio y las devoluciones hechas (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026); `null` si no se pudo leer (sin «Devolver» ni la sección). */
   hojaDeDevolver: DatosDeLaHoja | null;
+  /** Se ofrece «Devolver sin nota de crédito» (permiso leído por el servidor). */
+  ofreceSinNota?: boolean | undefined;
   devolver: (pedido: unknown) => Promise<Respuesta<DevolucionHecha>>;
   anularDevolucion: (pedido: unknown) => Promise<Respuesta<DevolucionAnulada>>;
   /** Genera el id del ejemplar de anulación (una vez por intento). Sin decirlo, un UUID del navegador: la página de servidor no puede pasar funciones. */
@@ -67,6 +70,7 @@ export function FichaDelTicket({
   anular,
   imprimir,
   hojaDeDevolver,
+  ofreceSinNota,
   devolver,
   anularDevolucion,
   nuevoId = () => crypto.randomUUID(),
@@ -82,6 +86,8 @@ export function FichaDelTicket({
   const [errorDelPapel, setErrorDelPapel] = useState<ErrorPublico | null>(null);
   const yaPidiendo = useRef(false);
 
+  const permisoDeDevolver = usePermisoDeDevolver();
+  const idDelMotivo = useId();
   const estaAnulado = ficha.estado === "ANULADO";
   // Releída la ficha y anulada (por esta persona o por otra): la hoja ya no tiene nada que hacer, aunque el estado local siga en «anulando».
   const hojaAbierta = anulando && !estaAnulado;
@@ -115,8 +121,33 @@ export function FichaDelTicket({
 
   const estado = estadoEscrito(ficha);
   const textoDelEstadoEscrito = textoDelEstado(estado, textos);
+  // Sin permiso para devolver (DEC-PAN-138), el motivo se escribe UNA vez, en el primer botón apagado que haya, y los demás se describen con él.
+  const sinPermiso = !permisoDeDevolver.permitida && !estaAnulado;
+  const dondeVaElMotivo = !sinPermiso
+    ? null
+    : sePuedeDevolver(ficha.estado, ficha.cobranzaId, hojaDeDevolver)
+      ? "devolver"
+      : ficha.estado === "COBRADO"
+        ? "anular"
+        : (hojaDeDevolver?.devoluciones.find((d) => !d.anulada)?.devolucionId ?? null);
+  const motivoEn = (lugar: string) =>
+    lugar === dondeVaElMotivo
+      ? { motivo: permisoDeDevolver.motivo ?? undefined, idDelMotivo }
+      : {
+          descritoPor:
+            dondeVaElMotivo === null || permisoDeDevolver.motivo === null ? undefined : idDelMotivo,
+        };
+
+  // Sin permiso el pie lleva el motivo y crece con la letra: va en el flujo (pegado abajo), así nunca tapa el final de la ficha.
   return (
-    <section className={estilosDeCobrar["vista"]} aria-labelledby="titulo-de-la-ficha">
+    <section
+      className={
+        sinPermiso
+          ? `${estilosDeCobrar["vista"] ?? ""} ${estilos["pieEnElFlujo"] ?? ""}`
+          : estilosDeCobrar["vista"]
+      }
+      aria-labelledby="titulo-de-la-ficha"
+    >
       <header className={estilosDeCobrar["encabezado"]}>
         <BotonIcono
           etiqueta={textos.volver}
@@ -131,7 +162,7 @@ export function FichaDelTicket({
       </header>
       <div
         className={
-          sePuedeDevolver(ficha.estado, ficha.cobranzaId, hojaDeDevolver)
+          !sinPermiso && sePuedeDevolver(ficha.estado, ficha.cobranzaId, hojaDeDevolver)
             ? `${estilos["cuerpo"] ?? ""} ${estilos["reservaDelPie"] ?? ""}`
             : estilos["cuerpo"]
         }
@@ -207,6 +238,9 @@ export function FichaDelTicket({
                 ) : estaAnulado ? null : (
                   <Boton
                     variante="secundaria"
+                    // Anular una devolución pide el mismo permiso que hacerla.
+                    deshabilitado={sinPermiso}
+                    {...motivoEn(d.devolucionId)}
                     alTocar={() => {
                       setAnulandoLaDevolucion(d.devolucionId);
                     }}
@@ -226,7 +260,13 @@ export function FichaDelTicket({
         {errorDelPapel === null ? null : <ErrorDeRespuesta error={errorDelPapel} />}
       </div>
       {estaAnulado ? null : (
-        <div className={estilosDeCobrar["pie"]}>
+        <div
+          className={
+            sinPermiso
+              ? `${estilosDeCobrar["pie"] ?? ""} ${estilos["pie"] ?? ""}`
+              : estilosDeCobrar["pie"]
+          }
+        >
           <div className={estilosDeCobrar["acciones"]}>
             {ficha.imprimible ? (
               <Boton
@@ -244,6 +284,8 @@ export function FichaDelTicket({
               <Boton
                 variante="secundaria"
                 ancho="completo"
+                deshabilitado={!permisoDeDevolver.permitida}
+                {...motivoEn("devolver")}
                 alTocar={() => {
                   setDevolviendo(true);
                 }}
@@ -254,6 +296,9 @@ export function FichaDelTicket({
             <Boton
               variante="secundaria"
               ancho="completo"
+              // Anular un ticket COBRADO devuelve la plata: pide el mismo permiso.
+              deshabilitado={ficha.estado === "COBRADO" && !permisoDeDevolver.permitida}
+              {...(ficha.estado === "COBRADO" ? motivoEn("anular") : {})}
               alTocar={() => {
                 setAnulando(true);
               }}
@@ -296,6 +341,7 @@ export function FichaDelTicket({
       {devolviendo && hojaDeDevolver !== null ? (
         <HojaDeDevolver
           hoja={hojaDeDevolver}
+          ofreceSinNota={ofreceSinNota}
           textos={textos}
           textosDeCobrar={textosDeCobrar}
           devolver={devolver}

@@ -7,6 +7,7 @@ import {
   entradaDeDarElConforme,
   entradaDeDeclararElTotal,
   entradaDeJornadaDelCierre,
+  entradaDeRegistrarDiferencia,
 } from "./entradas-de-cierre";
 import { accionDeCierre } from "./errores-de-cierre";
 import type { Web } from "./web";
@@ -27,7 +28,10 @@ export type DependenciasDeCierreWeb = DependenciasDeLaLecturaDelCierre &
     >;
     casosDeCaja: () => Pick<
       ReturnType<Web["casosDeUsoDeCaja"]>,
-      "corregirMedioDeCobro" | "declararTotal" | "darConformeGeneral"
+      | "corregirMedioDeCobro"
+      | "declararTotal"
+      | "darConformeGeneral"
+      | "registrarDiferenciaDeJornadaCerrada"
     >;
   }>;
 
@@ -137,6 +141,24 @@ export function darElConforme(
     crudo,
     entradaDeDarElConforme,
     (entrada) => d.casosDeCaja().darConformeGeneral(contexto, { ...entrada, sucursalId }),
+    (salida) => ({ yaExistia: salida.yaExistia }),
+  );
+}
+
+/**
+ * «Registrar diferencia» (DEC-CAJ-115): un sobrante o faltante visto en un día ya cerrado, como registro nuevo; no reabre ni modifica el día. El permiso (`movimientos_caja.ajustar`), la jornada cerrada,
+ * la sesión y el par medio/cuenta los decide el caso de uso dentro de su transacción. Repetir con la misma clave devuelve lo hecho.
+ */
+export function registrarLaDiferencia(
+  d: DependenciasDeCierreWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ yaExistia: boolean }>>> {
+  return accionDeCierre(
+    d.respuesta,
+    crudo,
+    entradaDeRegistrarDiferencia,
+    (entrada) => d.casosDeCaja().registrarDiferenciaDeJornadaCerrada(contexto, entrada),
     (salida) => ({ yaExistia: salida.yaExistia }),
   );
 }

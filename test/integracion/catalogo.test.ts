@@ -107,6 +107,7 @@ const TABLAS_DE_NEGOCIO = [
   "envio_de_pedido", // 0196
   "respuesta_de_pedido", // 0206
   "cierre_de_pedido", // 0207
+  "devolucion_cubierta_por_nota", // 0221
   "devolucion_sin_nota_de_credito", // 0197
   "nota_de_credito_aplicada_a_cuenta", // 0199
   "factura_cargada_a_cuenta", // 0209
@@ -153,6 +154,8 @@ const TABLAS_DE_NEGOCIO = [
   "sesion_caja",
   "movimiento_caja",
   "movimiento_de_dinero", // 0091
+  "caja_fuerte", // 0215
+  "movimiento_de_caja_fuerte", // 0215
   // Libro de saldos por parte (0092): `clase_de_asiento` es global y sembrada (sin `empresa_id`); los cuatro `saldo_*` los escribe solo un disparador
   "clase_de_asiento",
   "asiento_de_saldo",
@@ -275,6 +278,8 @@ const TABLAS_DE_NEGOCIO = [
   "linea_de_venta_cargada", // 0154
   "importe_por_alicuota_de_venta_cargada", // 0154
   "vinculo_de_cobro_de_venta_cargada", // 0157
+  "comprobante_cargado_a_cuenta", // 0242
+  "ticket_de_comprobante_cargado", // 0242
   "lote_de_importacion", // 0166
   "categoria_de_recurso", // 0168
   "capacidad_de_categoria", // 0168
@@ -285,6 +290,9 @@ const TABLAS_DE_NEGOCIO = [
   "valor_de_tarifa", // 0191
   "regla_de_tarifa", // 0191
   "feriado", // 0191
+  "concepto_de_tarifa", // 0219
+  "tipo_de_habitacion_de_empresa", // 0234
+  "tarifa_compartida", // 0237
   "pacto_de_precio", // renglones pactados
   "renglon_pactado",
   "folio", // la cuenta de la estadía
@@ -300,6 +308,14 @@ const TABLAS_DE_NEGOCIO = [
   "habitacion_armado", // 0175
   "reserva", // 0176
   "contador_de_reserva", // 0176
+  "contador_de_presupuesto", // 0218
+  "presupuesto", // 0218
+  "presupuesto_renglon", // 0218
+  "presupuesto_seccion", // 0218
+  "archivo_de_presupuesto", // 0223
+  "plantilla_de_presupuesto", // 0223
+  "emision_de_presupuesto", // 0224
+  "referencia_de_presupuesto", // 0225
   "figura_de_salon", // 0171
   "figura_celda", // 0171
   "version_de_conjunto", // 0181
@@ -658,6 +674,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "saldo_de_linea_de_orden:SELECT",
           "diferencia_de_compra:SELECT",
           "diferencia_de_jornada_cerrada:SELECT", // 0152
+          "caja_fuerte:SELECT", // 0215
+          "movimiento_de_caja_fuerte:SELECT", // 0215
           "punto_de_venta_externo:SELECT", // 0154
           "numero_inicial_de_punto_externo:SELECT", // 0154
           "concepto_de_venta_cargada:SELECT", // 0154
@@ -675,6 +693,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "valor_de_tarifa:SELECT", // 0191
           "regla_de_tarifa:SELECT", // 0191
           "feriado:SELECT", // 0191
+          "concepto_de_tarifa:SELECT", // 0219
+          "tipo_de_habitacion_de_empresa:SELECT", // 0234
+          "tarifa_compartida:SELECT", // 0237
           "pacto_de_precio:SELECT", // renglones pactados
           "renglon_pactado:SELECT",
           "folio:SELECT", // la cuenta de la estadía
@@ -690,6 +711,14 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "habitacion_armado:SELECT", // 0175
           "reserva:SELECT", // 0176
           "contador_de_reserva:SELECT", // 0176
+          "contador_de_presupuesto:SELECT", // 0218
+          "presupuesto:SELECT", // 0218
+          "presupuesto_renglon:SELECT", // 0218
+          "presupuesto_seccion:SELECT", // 0218
+          "archivo_de_presupuesto:SELECT", // 0223
+          "plantilla_de_presupuesto:SELECT", // 0223
+          "emision_de_presupuesto:SELECT", // 0224
+          "referencia_de_presupuesto:SELECT", // 0225
           "figura_de_salon:SELECT", // 0171
           "figura_celda:SELECT", // 0171
           "version_de_conjunto:SELECT", // 0181
@@ -701,6 +730,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "linea_cuenta_componente:SELECT", // 0181
           "componente_de_linea_opcion:SELECT", // 0181
           "vinculo_de_cobro_de_venta_cargada:SELECT", // 0157
+          "comprobante_cargado_a_cuenta:SELECT", // 0242
+          "ticket_de_comprobante_cargado:SELECT", // 0242
           "vinculo_de_diferencia:SELECT",
           "cobertura_de_documento:SELECT",
           "devolucion_a_proveedor:SELECT",
@@ -752,6 +783,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "envio_de_pedido:SELECT", // 0196
           "respuesta_de_pedido:SELECT", // 0206
           "cierre_de_pedido:SELECT", // 0207
+          "devolucion_cubierta_por_nota:SELECT", // 0221
           "devolucion_sin_nota_de_credito:SELECT", // 0197
           "nota_de_credito_aplicada_a_cuenta:SELECT", // 0199
           "factura_cargada_a_cuenta:SELECT", // 0209
@@ -983,6 +1015,15 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["vigente", "dado_de_baja_en", "dado_de_baja_por"].map(
             (c) => `pedernal_app:feriado.${c}`,
           ),
+          // 0219: el concepto de una tarifa solo se quita (no se edita)
+          ...["vigente", "dado_de_baja_en", "dado_de_baja_por"].map(
+            (c) => `pedernal_app:concepto_de_tarifa.${c}`,
+          ),
+          // 0234: la lista de tipos de la empresa (nombre y baja) y la asignación en el tipo de sucursal
+          ...["nombre", "activo"].map((c) => `pedernal_app:tipo_de_habitacion_de_empresa.${c}`),
+          "pedernal_app:categoria_de_recurso.tipo_de_empresa_id",
+          // 0237: la app solo vincula o desvincula la tarifa (la compartida no se edita)
+          "pedernal_app:tarifa.compartida_id",
           // 0172: Reservas (bloqueos); el bloqueo solo se levanta y su ocupación solo se libera (el resto no se cambia)
           ...["levantado_desde", "levantado_por", "levantado_en"].map(
             (c) => `pedernal_app:bloqueo.${c}`,
@@ -1021,6 +1062,29 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["orden", "activa"].map((c) => `pedernal_app:armado_cama.${c}`),
           ...["activa"].map((c) => `pedernal_app:habitacion_armado.${c}`),
           ...["ultimo"].map((c) => `pedernal_app:contador_de_reserva.${c}`),
+          // 0218: presupuestos (contador y encabezado; secciones y renglones son solo inserción)
+          "pedernal_app:contador_de_presupuesto.ultimo",
+          "pedernal_app:presupuesto.aceptado_vencido", // 0220
+          "pedernal_app:presupuesto.anulado_en",
+          "pedernal_app:presupuesto.anulado_por",
+          "pedernal_app:presupuesto.destinatario",
+          "pedernal_app:presupuesto.enviado_en",
+          "pedernal_app:presupuesto.enviado_por",
+          "pedernal_app:presupuesto.estado",
+          "pedernal_app:presupuesto.modo_de_precio",
+          "pedernal_app:presupuesto.motivo_de_anulacion",
+          "pedernal_app:presupuesto.motivo_de_rechazo",
+          "pedernal_app:presupuesto.parte_id",
+          "pedernal_app:presupuesto.respondido_en",
+          "pedernal_app:presupuesto.respondido_por",
+          "pedernal_app:presupuesto.revision",
+          "pedernal_app:presupuesto.servicio_desde",
+          "pedernal_app:presupuesto.servicio_hasta",
+          "pedernal_app:presupuesto.subtitulo",
+          "pedernal_app:presupuesto.titulo",
+          "pedernal_app:presupuesto.total",
+          "pedernal_app:presupuesto.validez_hasta",
+          "pedernal_app:presupuesto.version",
           ...["armado_id", "cama_id"].map((c) => `pedernal_app:estadia.${c}`),
           // 0178: la estadía se vincula una vez con un cliente y se anonimiza una vez
           ...["parte_id", "anonimizada_en"].map((c) => `pedernal_app:estadia.${c}`),
@@ -1060,6 +1124,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           // 0157: el vínculo con los cobros de caja solo cambia al desvincularse (quién y por qué; cuándo lo fija la base)
           ...["vigente", "desvinculado_por", "motivo_de_desvinculacion"].map(
             (c) => `pedernal_app:vinculo_de_cobro_de_venta_cargada.${c}`,
+          ),
+          // 0242: un ticket incluido en una factura solo se suelta (quién y cuándo).
+          ...["vigente", "soltado_por", "soltado_en"].map(
+            (c) => `pedernal_app:ticket_de_comprobante_cargado.${c}`,
           ),
           ...["autor", "tipo"].map((c) => `pedernal_plataforma:piso_de_plataforma.${c}`),
           "pedernal_app:persona.usuario_auth_id", // 0010: solo el vínculo con el usuario, y solo en INVITACION
@@ -1990,6 +2058,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "motivo",
           "numero",
           "registrado_por",
+          "regla_de_reparto", // 0235
         ].map((c) => `ajuste_de_imputacion.${c}`),
         ...[
           "ajuste_numero",
@@ -2097,6 +2166,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         ].map((c) => `respuesta_de_pedido.${c}`),
         // 0207: el cierre de un pedido de pago (solo inserción)
         ...["cerrado_por", "empresa_id", "id", "pedido_id"].map((c) => `cierre_de_pedido.${c}`),
+        // 0221: la marca de «Nota de crédito pendiente» y el vínculo devolución-nota (solo inserción)
+        "devolucion_a_proveedor.nota_pendiente",
+        ...["devolucion_id", "empresa_id", "nota_id", "registrado_por"].map(
+          (c) => `devolucion_cubierta_por_nota.${c}`,
+        ),
         // 0197: la devolución hecha sin la nota de crédito de un ticket facturado (solo inserción; sin UPDATE ni DELETE)
         ...[
           "autorizada_en",
@@ -2226,6 +2300,111 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_app")).toEqual(
         [
           ...auditoriaDeEmpresa,
+          // 0225: orden de compra y expediente
+          "referencia_de_presupuesto.id",
+          "referencia_de_presupuesto.empresa_id",
+          "referencia_de_presupuesto.sucursal_id",
+          "referencia_de_presupuesto.presupuesto_id",
+          "referencia_de_presupuesto.clase",
+          "referencia_de_presupuesto.numero",
+          "referencia_de_presupuesto.situacion",
+          "referencia_de_presupuesto.revision",
+          "referencia_de_presupuesto.tipo_de_contenido",
+          "referencia_de_presupuesto.tamano_en_bytes",
+          "referencia_de_presupuesto.huella_sha256",
+          "referencia_de_presupuesto.clave_del_objeto",
+          "referencia_de_presupuesto.registrada_por",
+          "referencia_de_presupuesto.registrada_en",
+          // 0224: el PDF firmado
+          "emision_de_presupuesto.id",
+          "emision_de_presupuesto.empresa_id",
+          "emision_de_presupuesto.sucursal_id",
+          "emision_de_presupuesto.presupuesto_id",
+          "emision_de_presupuesto.revision",
+          "emision_de_presupuesto.plantilla_id",
+          "emision_de_presupuesto.razon_social",
+          "emision_de_presupuesto.cuit",
+          "emision_de_presupuesto.domicilio",
+          "emision_de_presupuesto.telefono",
+          "emision_de_presupuesto.correo",
+          "emision_de_presupuesto.web",
+          "emision_de_presupuesto.logo_url",
+          "emision_de_presupuesto.tamano_en_bytes",
+          "emision_de_presupuesto.huella_sha256",
+          "emision_de_presupuesto.clave_del_objeto",
+          "emision_de_presupuesto.firmada_por",
+          "emision_de_presupuesto.firmada_en",
+          // 0223: la plantilla del documento y la imagen de la firma
+          "archivo_de_presupuesto.id",
+          "archivo_de_presupuesto.empresa_id",
+          "archivo_de_presupuesto.tipo_de_contenido",
+          "archivo_de_presupuesto.tamano_en_bytes",
+          "archivo_de_presupuesto.huella_sha256",
+          "archivo_de_presupuesto.clave_del_objeto",
+          "archivo_de_presupuesto.cargado_por",
+          "plantilla_de_presupuesto.id",
+          "plantilla_de_presupuesto.empresa_id",
+          "plantilla_de_presupuesto.version",
+          "plantilla_de_presupuesto.banco",
+          "plantilla_de_presupuesto.tipo_de_cuenta",
+          "plantilla_de_presupuesto.cbu",
+          "plantilla_de_presupuesto.alias",
+          "plantilla_de_presupuesto.firmante",
+          "plantilla_de_presupuesto.cargo",
+          "plantilla_de_presupuesto.firma_id",
+          "plantilla_de_presupuesto.huella",
+          "plantilla_de_presupuesto.creada_por",
+          // 0218: presupuestos
+          "contador_de_presupuesto.empresa_id",
+          "contador_de_presupuesto.ultimo",
+          "presupuesto.creado_por",
+          "presupuesto.dado_de_alta_en",
+          "presupuesto.destinatario",
+          "presupuesto.empresa_id",
+          "presupuesto.huella",
+          "presupuesto.id",
+          "presupuesto.modo_de_precio",
+          "presupuesto.numero",
+          "presupuesto.parte_id",
+          "presupuesto.reemplaza_a",
+          "presupuesto.servicio_desde",
+          "presupuesto.servicio_hasta",
+          "presupuesto.subtitulo",
+          "presupuesto.sucursal_id",
+          "presupuesto.titulo",
+          "presupuesto.total",
+          "presupuesto.validez_hasta",
+          "presupuesto_renglon.adultos",
+          "presupuesto_renglon.alicuota",
+          "presupuesto_renglon.cantidad",
+          "presupuesto_renglon.categoria_id",
+          "presupuesto_renglon.codigo",
+          "presupuesto_renglon.descripcion",
+          "presupuesto_renglon.descuento",
+          "presupuesto_renglon.empresa_id",
+          "presupuesto_renglon.entrada",
+          "presupuesto_renglon.fecha",
+          "presupuesto_renglon.importe",
+          "presupuesto_renglon.menores",
+          "presupuesto_renglon.opcion_ids",
+          "presupuesto_renglon.origen",
+          "presupuesto_renglon.posicion",
+          "presupuesto_renglon.precio_id",
+          "presupuesto_renglon.precio_unitario",
+          "presupuesto_renglon.presupuesto_id",
+          "presupuesto_renglon.producto_id",
+          "presupuesto_renglon.revision",
+          "presupuesto_renglon.salida",
+          "presupuesto_renglon.seccion_posicion",
+          "presupuesto_renglon.sucursal_id",
+          "presupuesto_renglon.tarifa_id",
+          "presupuesto_renglon.unidad",
+          "presupuesto_seccion.descripcion",
+          "presupuesto_seccion.empresa_id",
+          "presupuesto_seccion.posicion",
+          "presupuesto_seccion.presupuesto_id",
+          "presupuesto_seccion.revision",
+          "presupuesto_seccion.titulo",
           ...nivelDeControl,
           ...["empresa_id", "persona_id", "sucursal_id"].map((c) => `asignacion_sucursal.${c}`),
           ...invitacionEmitida,
@@ -2338,6 +2517,23 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "clave",
             "huella",
           ].map((c) => `diferencia_de_jornada_cerrada.${c}`),
+          ...["empresa_id", "sucursal_id", "nombre"].map((c) => `caja_fuerte.${c}`), // 0215
+          ...[
+            "empresa_id",
+            "sucursal_id",
+            "caja_fuerte_id",
+            "clase",
+            "importe",
+            "contado",
+            "motivo",
+            "sesion_id",
+            "movimiento_caja_id",
+            "anula_a",
+            "clave",
+            "huella",
+            "registrado_por",
+            "registrado_en",
+          ].map((c) => `movimiento_de_caja_fuerte.${c}`),
           // 0154: venta sin emisión (la aplicación inserta por columna; `id`, las horas, la versión y la fecha de negocio los pone la base)
           ...[
             "id",
@@ -2512,6 +2708,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "adultos",
             "importe",
             "cargado_por",
+            "armado_id", // 0219
           ].map((c) => `valor_de_tarifa.${c}`),
           ...[
             "id",
@@ -2528,6 +2725,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "tipo_de_regla",
             "valor",
             "cargada_por",
+            "armado_id", // 0219
           ].map((c) => `regla_de_tarifa.${c}`),
           ...[
             "id",
@@ -2538,6 +2736,25 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "cargado_en",
             "cargado_por",
           ].map((c) => `feriado.${c}`),
+          // 0219: ni vigente ni la baja al nacer
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "tarifa_id",
+            "producto_id",
+            "rol",
+            "cobro",
+            "incluido",
+            "cargado_en",
+            "cargado_por",
+          ].map((c) => `concepto_de_tarifa.${c}`),
+          // 0234: ni activo ni version al nacer
+          ...["id", "empresa_id", "nombre", "dado_de_alta_en", "creado_por"].map(
+            (c) => `tipo_de_habitacion_de_empresa.${c}`,
+          ),
+          // 0237
+          ...["id", "empresa_id", "creada_en", "creada_por"].map((c) => `tarifa_compartida.${c}`),
           // Renglones pactados: ni estado, ni anulación, ni la marca de cuenta al nacer
           ...[
             "id",
@@ -2784,6 +3001,25 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "importe_cubierto",
             "vinculado_por",
           ].map((c) => `vinculo_de_cobro_de_venta_cargada.${c}`),
+          // 0242: el cargo en cuenta corriente de un comprobante cargado
+          ...[
+            "empresa_id",
+            "comprobante_id",
+            "importe",
+            "asiento_id",
+            "eleccion",
+            "tickets_pendientes",
+            "cargado_por",
+            "cargado_en",
+          ].map((c) => `comprobante_cargado_a_cuenta.${c}`),
+          ...[
+            "empresa_id",
+            "comprobante_id",
+            "ticket_id",
+            "importe",
+            "vinculado_por",
+            "vinculado_en",
+          ].map((c) => `ticket_de_comprobante_cargado.${c}`),
           // 0092: el libro de saldos (la aplicación inserta por columna; `id`, `registrado_en` y `fecha_negocio` los pone la base)
           ...[
             "empresa_id",
@@ -3465,6 +3701,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "comprobante_de_proveedor.punto_de_venta",
           "comprobante_de_proveedor.reemplaza_a_id",
           "comprobante_de_proveedor.registrado_por",
+          "comprobante_de_proveedor.regla_de_reparto", // 0235
           "comprobante_de_proveedor.sucursal_de_carga_id",
           "comprobante_de_proveedor.tipo",
           "comprobante_de_proveedor.total_calculado",

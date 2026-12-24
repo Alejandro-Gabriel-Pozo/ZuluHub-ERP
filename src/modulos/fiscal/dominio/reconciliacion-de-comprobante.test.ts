@@ -228,16 +228,18 @@ describe("coincideConLoRegistrado", () => {
       fechaEmision: fecha("2026-10-01"),
       emisor: emisorInstantaneo(),
       receptor: consumidorFinal,
+      concepto: "PRODUCTOS",
+      servicio: null,
     } as const;
     const nota = armarNotaAsociada(
       autorizada,
       {
+        concepto: "PRODUCTOS",
+        servicio: null,
         condicionDeVenta: ["CONTADO"],
         clase: "NOTA_CREDITO",
         motivo: "Devolución",
         modoDePrecio: "IVA_INCLUIDO",
-        concepto: "PRODUCTOS",
-        servicio: null,
         renglones: [renglon("121.00", "1", "21")],
       },
       contextoDeEmision(),

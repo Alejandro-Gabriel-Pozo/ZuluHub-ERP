@@ -172,6 +172,12 @@ export const TEXTOS_DE_ROLES = {
     usos: usoDe("armarElFormularioDeRol"),
     fuente: { decision: "DEC-IDE-010" },
   },
+  // Presupuestos (P2): el título del grupo de sus permisos en la ficha de un rol, el nombre del módulo. Sin él la ficha de un rol se cae.
+  "roles.modulo.presupuestos": {
+    porDefecto: "Presupuestos",
+    usos: usoDe("armarElFormularioDeRol"),
+    fuente: { decision: "DEC-IDE-011" },
+  },
   "roles.historial.titulo": {
     porDefecto: "Historial",
     usos: usoDe("armarElHistorialDelRol"),

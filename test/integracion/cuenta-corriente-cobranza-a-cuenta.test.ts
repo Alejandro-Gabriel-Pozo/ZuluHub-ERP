@@ -359,6 +359,51 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
     expect(await asentar("2027-01-01")).toEqual({ ok: false, error: "VENCIMIENTO_NO_ADMITIDO" });
   });
 
+  it("BASE: la anulación de un movimiento cuyo cobro está aplicado a la cuenta corriente la rechaza la base (DEC-CAJ-143)", async () => {
+    const c = await cliente();
+    await deuda(c);
+    const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+    const r = valorDe(await cobrar(c, ["1000.00"], { caja }));
+    const antes = await foto(e);
+    // Sin el disparador de alta (arma la fila a mano): se prueba solo la regla diferida.
+    await m.dueno.query("alter table movimiento_caja disable trigger movimiento_caja_alta");
+    try {
+      await expect(
+        m.dueno.query(
+          `insert into movimiento_caja (empresa_id, sesion_id, clase, medio_de_pago_id, cuenta_de_cobro_id, importe, motivo, anula_a, clave_idempotencia, huella, registrado_por, registrado_en)
+           select empresa_id, sesion_id, 'ANULACION', medio_de_pago_id, cuenta_de_cobro_id, -importe, 'x', id, $2, $3, registrado_por, now()
+             from movimiento_caja where id = (select movimiento_id from cobro where origen_id = $1 limit 1)`,
+          [r.ingresoId, claveNueva(), HUELLA],
+        ),
+      ).rejects.toMatchObject({ constraint: "movimiento_caja_anulacion_de_ingreso_en_cuenta" });
+    } finally {
+      await m.dueno.query("alter table movimiento_caja enable trigger movimiento_caja_alta");
+    }
+    expect(await foto(e)).toBe(antes);
+  });
+
+  it("la anulación común de Caja no toca el cobro de una cobranza a cuenta: MOVIMIENTO_CON_ORIGEN y no cambia nada", async () => {
+    const c = await cliente();
+    await deuda(c);
+    const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+    const r = valorDe(await cobrar(c, ["1000.00"], { caja }));
+    const [cobro] = (
+      await m.dueno.query<{ movimiento_id: string }>(
+        "select movimiento_id from cobro where origen_id = $1",
+        [r.ingresoId],
+      )
+    ).rows;
+    const antes = await foto(e);
+    expect(
+      await m.caja.anularMovimientoDeCaja(e.gerente, {
+        claveDeIdempotencia: nuevaClave(),
+        movimientoId: cobro?.movimiento_id as string,
+        motivo: "Me equivoqué",
+      }),
+    ).toMatchObject({ ok: false, error: { codigo: "MOVIMIENTO_CON_ORIGEN" } });
+    expect(await foto(e)).toBe(antes);
+  });
+
   it("ANULAR: espejo en el libro y en la caja, los cargos vuelven a quedar abiertos; repetir con la misma clave no escribe", async () => {
     const c = await cliente();
     const cargo = await deuda(c);

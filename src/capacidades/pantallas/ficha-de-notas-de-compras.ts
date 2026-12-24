@@ -55,6 +55,12 @@ const DEL_PERIODO: FuenteDeTexto = {
   donde:
     "Pedernal-docs brief PR-PERIODO-1-periodo-de-la-compra-y-factura.md §6 (inventario de textos); arquitectura/decisiones/registro/DEC-COM-055.json",
 };
+const DE_LA_NOTA_PENDIENTE: FuenteDeTexto = {
+  decidio:
+    "el dueño, 22/12/2026, hoja 5, pregunta 10 (texto «Nota de crédito pendiente»); «Devoluciones que cubre» aceptado por delegación de textos (DEC-COM-222)",
+  donde: "Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174; DEC-COM-222",
+};
+
 const DE_LA_LISTA: FuenteDeTexto = {
   decidio:
     "el dueño aprobó «Notas de crédito» y «Factura que corrige» en la maqueta de compras del 09/11/2026 y la lista de notas (proveedor, tipo y número, fecha, factura que corrige, importe, «Anulada» con motivo) con su ajuste COM-4 (DDD:285); «Sin notas» y «Página siguiente» ya existían y se reusan, sin texto nuevo",
@@ -172,6 +178,13 @@ export const FICHA_DE_NOTAS_DE_COMPRAS = {
     "fiscal.pantalla.listado_pagina_siguiente": {
       usos: ["«Página siguiente» de la lista de notas de crédito"],
       fuente: DE_LA_LISTA,
+    },
+    "compras.notas.devoluciones_que_cubre": {
+      usos: [
+        `${USO}textos-de-notas.ts`,
+        "encabezado de los tildes de «Cargar nota» (solo crédito, con devoluciones pendientes)",
+      ],
+      fuente: DE_LA_NOTA_PENDIENTE,
     },
     "compras.notas.titulo": {
       usos: [`${USO}textos-de-notas.ts`, "título de «Notas de la factura»"],

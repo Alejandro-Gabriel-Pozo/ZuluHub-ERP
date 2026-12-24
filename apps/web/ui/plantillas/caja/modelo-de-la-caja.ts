@@ -41,6 +41,10 @@ export type MovimientoDeLaCaja = Readonly<{
   cuentaNombre: string | null;
   importe: ImporteJson;
   motivo: string | null;
+  /** El rubro de gasto de una salida (ya con su nombre); `null` si no tiene o quien mira no puede ver rubros. */
+  rubro?: string | null | undefined;
+  /** Solo el cobro de un ingreso de dinero: por qué se cobró y quién pagó. */
+  ingreso?: Readonly<{ concepto: string | null; quienPago: string | null }> | null | undefined;
   anuladoPor: string | null;
 }>;
 
@@ -50,6 +54,7 @@ type SesionDeLaCaja = Readonly<{
   horaDeCorte: string;
   lineas: readonly LineaEsperada[];
   movimientos: readonly MovimientoDeLaCaja[];
+  totalesPorRubro?: readonly Readonly<{ rubro: string; total: ImporteJson }>[] | undefined;
 }>;
 
 type LineaDeArqueo = LineaEsperada &
@@ -89,6 +94,7 @@ export const TEXTO_DEL_NOMBRE_DE_MOVIMIENTO = {
   SALIDA_DE_DINERO: "caja.salida.titulo",
   DEVOLUCION: "caja.movimiento.devolucion",
   REINTEGRO_DE_PROVEEDOR: "compras.cuenta.reintegro_del_proveedor",
+  INGRESO_DE_DINERO: "caja.ingreso.titulo",
 } as const satisfies Readonly<Record<string, ClaveDeTexto>>;
 
 /**
@@ -166,11 +172,19 @@ export type LineaDeMovimiento = Readonly<{
   id: string;
   clase: string;
   anulado: boolean;
+  rubro: string | null;
   motivo: string | null;
+  /** «Concepto · quién pagó» de un ingreso de dinero; `null` si no hay ninguno. */
+  delIngreso: string | null;
   /** «Efectivo» o «Tarjeta de débito · Posnet 1». */
   detalle: string;
   importe: string;
 }>;
+
+/** «Concepto · quién pagó» de un ingreso de dinero, con lo que haya; `null` si no es un ingreso o no se dijo nada. */
+export const datosDelIngreso = (
+  ingreso: Readonly<{ concepto: string | null; quienPago: string | null }> | null | undefined,
+): string | null => [ingreso?.concepto, ingreso?.quienPago].filter(Boolean).join(" · ") || null;
 
 /** Una línea de la lista de movimientos de la jornada (solo lectura). Marca el anulado, lleva la cuenta de un medio que no es efectivo y el motivo si hay. */
 export function lineaDeMovimiento(m: MovimientoDeLaCaja): LineaDeMovimiento {
@@ -180,10 +194,31 @@ export function lineaDeMovimiento(m: MovimientoDeLaCaja): LineaDeMovimiento {
     id: m.id,
     clase: rotuloDelMovimiento(m.nombre),
     anulado: m.anuladoPor !== null,
+    rubro: m.rubro ?? null,
     motivo: m.motivo,
+    delIngreso: datosDelIngreso(m.ingreso),
     detalle: cuenta === null ? medio : `${medio} · ${cuenta}`,
     importe: importeDeLaCajaParaMostrar(m.importe),
   };
+}
+
+export type TotalParaMostrar = Readonly<{ clave: string; rotulo: string; importe: string }>;
+
+/**
+ * El total por medio (y cuenta) de la sesión abierta: lo esperado de cada línea, que calcula el servidor sobre todos los movimientos. Con solo efectivo no se dibuja: ya está arriba
+ * («Efectivo: $ …») y repetirlo no agrega nada.
+ */
+export function totalesPorMedio(lineas: readonly LineaEsperada[]): readonly TotalParaMostrar[] {
+  if (lineas.every((l) => l.medioTipo === EFECTIVO)) return [];
+  return lineas.map((l) => {
+    const cuenta = rotuloDeLaCuenta(l.medioTipo, l.cuentaNombre);
+    const medio = rotuloDelMedio(l.medioTipo, l.medioNombre);
+    return {
+      clave: `${l.medioDePagoId}:${l.cuentaDeCobroId ?? ""}`,
+      rotulo: cuenta === null ? medio : `${medio} · ${cuenta}`,
+      importe: importeDeLaCajaParaMostrar(l.esperado),
+    };
+  });
 }
 
 /** La diferencia contra lo esperado: en rojo si falta, en aviso si sobra, sin tono si es cero. `null` si no hay. */

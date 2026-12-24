@@ -281,3 +281,51 @@ describe("prorratearConSobranteAlPrimero (propiedades)", () => {
     );
   });
 });
+
+describe("prorratear con desempate por mayor importe (DEC-COM-218)", () => {
+  /** Restos mayores por ordenamiento: (resto desc, peso desc, posición asc). */
+  function oraculoPorImporte(total: bigint, pesos: readonly bigint[]): bigint[] {
+    const s = suma(pesos);
+    const piso = pesos.map((p) => (total * p) / s);
+    const faltan = total - suma(piso);
+    const orden = pesos
+      .map((p, i) => ({ i, p, resto: (total * p) % s }))
+      .sort((a, b) => {
+        if (a.resto !== b.resto) return a.resto > b.resto ? -1 : 1;
+        if (a.p !== b.p) return a.p > b.p ? -1 : 1;
+        return a.i - b.i;
+      });
+    const extra = new Set(orden.filter((_, rango) => BigInt(rango) < faltan).map((o) => o.i));
+    return piso.map((x, i) => x + (extra.has(i) ? 1n : 0n));
+  }
+
+  const conMayorImporte = (total: bigint, pesos: bigint[]) =>
+    prorratear(
+      crearImporte(ARS, total),
+      pesos.map((p) => exacto(p)),
+      { desempate: "MAYOR_IMPORTE" },
+    ).map((p) => p.unidades);
+
+  it("coincide con el oráculo y la suma es exacta", () => {
+    fc.assert(
+      fc.property(totales, pesosEnteros, (total, pesos) => {
+        fc.pre(suma(pesos) > 0n);
+        const partes = conMayorImporte(total, pesos);
+        expect(partes).toEqual(oraculoPorImporte(total, pesos));
+        expect(suma(partes)).toBe(total);
+      }),
+    );
+  });
+
+  it("si el total no pasa la suma de los pesos, ninguna parte supera su peso", () => {
+    fc.assert(
+      fc.property(pesosEnteros, fc.bigInt({ min: 0n, max: 10n ** 12n }), (pesos, azar) => {
+        const s = suma(pesos);
+        fc.pre(s > 0n);
+        conMayorImporte(azar % (s + 1n), pesos).forEach((parte, i) => {
+          expect(parte <= (pesos[i] as bigint)).toBe(true);
+        });
+      }),
+    );
+  });
+});

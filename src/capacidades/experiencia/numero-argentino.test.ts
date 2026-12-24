@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import "../../../test/propiedades/configuracion";
+import { REGLA_DE_MONTO_FIJO_DE_TARIFA, REGLA_DE_PORCENTAJE_DE_TARIFA } from "./reglas-de-tarifa";
 import {
   canonicoDe,
   escribirNumero,
@@ -302,5 +303,42 @@ describe("mostrarNumero y canonicoDe", () => {
   it("canonicoDe devuelve el valor de lo que hay en el campo", () => {
     expect(canonicoDe("1.234,5", IMPORTE)).toBe("1234.50");
     expect(canonicoDe("", IMPORTE)).toBe("");
+  });
+});
+
+describe("el signo «-»: solo en las reglas que lo admiten", () => {
+  const MONTO = REGLA_DE_MONTO_FIJO_DE_TARIFA;
+  const SIN_SIGNO = { ...MONTO, conSigno: false };
+  const escribir = (crudo: string, regla = MONTO, cursor = crudo.length) =>
+    escribirNumero(crudo, cursor, regla);
+
+  it("apagado por defecto: el «-» no entra al escribir ni se acepta pegado", () => {
+    expect(escribir("-5", SIN_SIGNO).canonico).toBe("5.00");
+    expect(interpretarNumeroPegado("-5", SIN_SIGNO).ok).toBe(false);
+    expect(mostrarNumero("-5", SIN_SIGNO)).toBe("");
+  });
+
+  it("queda UNO solo adelante, con miles; solo el signo todavía no es un número", () => {
+    expect(escribir("-1000")).toEqual({ texto: "-1.000", canonico: "-1000.00", cursor: 6 });
+    expect(escribir("-")).toEqual({ texto: "-", canonico: "", cursor: 1 });
+    expect(escribir("--5").canonico).toBe("-5.00");
+    expect(escribir("").canonico).toBe("");
+    expect(escribir("-15", REGLA_DE_PORCENTAJE_DE_TARIFA).canonico).toBe("-15");
+    expect(mostrarNumero("-1000.00", MONTO)).toBe("-1.000,00");
+  });
+
+  it("un dígito escrito delante del signo no lo borra: el descuento no se vuelve recargo", () => {
+    expect(escribir("5-10", MONTO, 1)).toMatchObject({ texto: "-510", canonico: "-510.00" });
+    expect(escribir("10-").canonico).toBe("-10.00");
+  });
+
+  it("pegado no se adivina: «-5» sí; «--5», «5-» y solo «-», no", () => {
+    expect(interpretarNumeroPegado("-1.000", MONTO)).toMatchObject({
+      ok: true,
+      canonico: "-1000.00",
+    });
+    for (const malo of ["--5", "5-", "-", "- 5", "−5"]) {
+      expect(interpretarNumeroPegado(malo, MONTO).ok, malo).toBe(false);
+    }
   });
 });

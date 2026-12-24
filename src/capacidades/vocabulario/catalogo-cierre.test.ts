@@ -32,9 +32,16 @@ describe("catalogo-cierre: los textos aprobados, exactamente", () => {
       "cierre.control.cobros_corregidos": "Cobros corregidos",
       "cierre.control.ajustes_a_jornadas_cerradas": "Ajustes de días cerrados",
       "cierre.control.diferencias_de_jornadas_cerradas": "Diferencias de jornadas cerradas",
+      "cierre.diferencia.registrar": "Registrar diferencia",
+      "cierre.diferencia.sobrante": "Sobrante",
+      "cierre.diferencia.faltante": "Faltante",
+      "cierre.salidas.total": "Total de salidas",
       "cierre.diferencia_de_jornada.titulo": "Diferencia de jornada cerrada",
       "cierre.diferencia_de_jornada.posterior": "Corrección posterior",
       "cierre.registrado_por": "Registrado por {persona} · {cuando}",
+      "cierre.cancelar_cierre.pregunta":
+        "¿Cancelar el cierre? Se pierden las marcas de esta pantalla.",
+      "cierre.severidad.revisados": "Revisados",
       "cierre.reconocer": "Reconocer",
       "cierre.reconocido_por": "Reconocido por {persona} · {cuando}",
       "cierre.cerrada_por": "{persona} · {cuando}",
@@ -50,6 +57,8 @@ describe("catalogo-cierre: los textos aprobados, exactamente", () => {
       "cierre.error.en_cierre": "El día está en cierre. Cancelá el cierre para seguir",
       "cierre.error.cerrada": "El día ya está cerrado",
       "cierre.error.controles_cambiaron": "Cambió algo mientras mirabas. Revisá y volvé a cerrar",
+      "cierre.error.falta_reconocer":
+        "Falta reconocer. Tocá «Reconocer» en cada punto y volvé a cerrar el día.",
     });
   });
 

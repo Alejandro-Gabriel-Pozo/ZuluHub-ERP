@@ -41,7 +41,12 @@ export function PantallaDeListaDeMesas({
           )}
           {enlaceAlEditor === null ? null : (
             <div>
-              <EnlaceDeAccion href={enlaceAlEditor.href}>{enlaceAlEditor.texto}</EnlaceDeAccion>
+              <EnlaceDeAccion
+                href={enlaceAlEditor.href}
+                variante={lista.nueva === null ? "primaria" : "secundaria"}
+              >
+                {enlaceAlEditor.texto}
+              </EnlaceDeAccion>
             </div>
           )}
           {lista.capacidad === null ? null : (

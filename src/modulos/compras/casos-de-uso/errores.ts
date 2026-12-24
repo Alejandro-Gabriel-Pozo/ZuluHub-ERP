@@ -76,6 +76,8 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "CAJA_SIN_EFECTIVO_SUFICIENTE",
   "EGRESO_DE_CAJA_RECHAZADO",
   "EGRESO_DE_CAJA_NO_ANULABLE",
+  // Anular un movimiento de efectivo de una caja que ya cerró (DEC-0318): no vuelve sola, se corrige con un ajuste.
+  "CAJA_CERRADA_PARA_ANULAR",
   "LINEA_SIN_PRECIO",
   "SIN_CAMBIOS",
   "PAGO_NO_ENCONTRADO",
@@ -139,6 +141,8 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "DEVOLUCION_DE_OTRO_PRODUCTO",
   "DEVOLUCION_DE_RECEPCION_NO_CONFIRMADA",
   "DEVOLUCION_NO_ENCONTRADA",
+  // Otra nota de crédito vigente ya cubre la devolución (0221).
+  "DEVOLUCION_YA_CUBIERTA",
   "NOTA_DE_CREDITO_NO_ENCONTRADA",
   "NOTA_DE_CREDITO_SIN_FACTURA",
   "NOTA_DE_CREDITO_DE_FACTURA_ANULADA",
@@ -238,4 +242,6 @@ export type ErrorDeCompras =
   | Readonly<{ error: "FACTURA_YA_REEMPLAZADA"; reemplazoId: string | null }>
   | Readonly<{ error: "FUNCION_NO_INCLUIDA"; perilla: string }>
   /** La fecha del comprobante es anterior a la vigencia más antigua de los datos fiscales (COM-03b): `fecha` es esa vigencia, `dd/mm/aaaa` en hora de Argentina, armada por el servidor. */
-  | Readonly<{ error: "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES"; fecha: string }>;
+  | Readonly<{ error: "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES"; fecha: string }>
+  /** DEC-COM-232: el importe es la diferencia con el total del papel, en texto decimal exacto. */
+  | Readonly<{ error: "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE"; importe: string }>;

@@ -517,7 +517,7 @@ describe("el repositorio real", () => {
           base: BASE_DE_INTEGRACION,
           origen: "feat/x",
           raiz: "/no-se-lee",
-          grupos: [],
+          grupos: [{ grupo: "plata", nivel: "DINERO_EXACTO" }],
           h,
         }).perfil === "liviano",
       codeqlSoloHaciaMain: codeqlSoloHaciaMain(codeql),
@@ -557,16 +557,24 @@ describe("el repositorio real", () => {
         .map((g) => g.id)
         .sort(),
     ).toEqual([
+      // El libro de la caja fuerte (E1a, 22/12/2026): saldo, signo y piso de cero; dinero puro, 100 %.
+      "caja-caja-fuerte",
+      // El efecto de un cobro en la caja según su estado: dinero puro, 100 %.
+      "caja-efecto-del-cobro",
       // El reparto del precio de un combo entre sus platos (E8 §3.2, 14/12/2026): cálculo puro de dinero sobre `prorratear`.
       "catalogo-combos-reparto-del-precio",
+      // El reparto de un gasto entre sucursales, centavo por centavo: dinero puro, 100 %.
+      "compras-reparto-del-gasto",
       // T1b (14/12/2026): el reparto de la cobranza a cuenta del cliente entre sus deudas y el saldo a favor; cálculo puro de dinero, 100 %.
       "cuenta-corriente-reparto-de-la-cobranza-a-cuenta",
       "dinero-calculo-exacto-y-redondeo",
       "dinero-importe-prorrateo-y-moneda",
+      // El total de un presupuesto y el subtotal de sus secciones (22/12/2026, P1 de Presupuestos): suma y prorrateo exactos; 100 %.
+      "presupuestos-cotizar-total-y-renglones",
       // El reparto de un precio escrito a mano entre las noches (Reservas T3): dinero puro.
       "reservas-dominio-precio-pactado",
-      // El reparto de un asiento entre centros de costo y de un pago entre los cargos (libro de saldos): cálculo puro de dinero; 100 %.
-      "saldos-de-partes-reparto-por-centro-de-costo-e-imputacion",
+      // El reparto en centavos del libro de saldos (mayor resto y desempate): dinero puro, 100 %.
+      "saldos-de-partes-distribucion-en-centavos",
       // Food cost y margen (02/12/2026): cálculo puro de dinero con el redondeo del sistema; 100 % como el resto.
       "stock-precio-sin-iva-food-cost-y-margen",
       // Cotizar una tarifa (14/12/2026, T2 de Reservas): el precio de cada noche, cálculo puro de dinero; 100 %.

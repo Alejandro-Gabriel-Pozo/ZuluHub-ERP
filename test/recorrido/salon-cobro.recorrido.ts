@@ -4,6 +4,7 @@ import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { abrirElServicioDelSalon } from "./apoyo/servicio-abierto";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { fijarElCorteDelRecorrido } from "./apoyo/corte-de-jornada";
 
 /**
  * SAL-D: «Cobrar la mesa» de punta a punta en la app REAL construida, con un navegador real y una base real: con platos sin enviar «Cobrar» está apagado y se enciende al enviar a cocina; abre la hoja de cobro de ESA mesa con el
@@ -50,11 +51,11 @@ describe.skipIf(base === null)(
         )[0]?.n,
       );
     /** Una mesa nueva con una medialuna agregada (sin enviar), parado en su ficha. */
-    const mesaConPedido = async (numero: number, columna: number) => {
+    const mesaConPedido = async (numero: number, columna: number, fila = 2) => {
       await ir(pagina, "/salon/mesas/nueva");
       await pagina.getByLabel("Número", { exact: true }).fill(String(numero));
       await pagina.getByLabel(/^Columna/).fill(String(columna));
-      await pagina.getByLabel(/^Fila/).fill("2");
+      await pagina.getByLabel(/^Fila/).fill(String(fila));
       await pagina.getByLabel(/^Sillas/).fill("4");
       await pagina.getByRole("button", { name: "Guardar" }).click();
       await pagina.waitForURL("**/salon/mesas");
@@ -125,13 +126,14 @@ describe.skipIf(base === null)(
         [mundo.empresa],
       );
       // Un disparador exige que la sesión la abra la persona del contexto firmado: acá la siembra el dueño de la base, sin disparadores (solo esta transacción).
+      const corte = await fijarElCorteDelRecorrido(c, mundo.empresa);
       try {
         await c.query("begin");
         await c.query("set local session_replication_role = replica");
         await c.query(
           `insert into sesion_caja (empresa_id, caja_id, fecha_negocio, hora_de_corte, zona_horaria, abierta_en, abierta_por, clave_idempotencia, huella)
-           values ($1, $2, (now() at time zone 'America/Argentina/Buenos_Aires')::date, '00:00', 'America/Argentina/Buenos_Aires', now(), $3, $4, $5)`,
-          [mundo.empresa, caja, persona, `recorrido-${"a".repeat(20)}`, "0".repeat(64)],
+           values ($1, $2, ((now() at time zone 'America/Argentina/Buenos_Aires') - $6::time::interval)::date, $6::time, 'America/Argentina/Buenos_Aires', now(), $3, $4, $5)`,
+          [mundo.empresa, caja, persona, `recorrido-${"a".repeat(20)}`, "0".repeat(64), corte],
         );
         await c.query("commit");
       } catch (error) {
@@ -375,6 +377,102 @@ describe.skipIf(base === null)(
       await pagina.getByRole("button", { name: "Volver", exact: true }).click();
       await pagina.waitForURL(`${mundo.url}/salon`);
       expect(vigilante.tomar()).toEqual([]);
+    });
+    // Va último: saca la sesión de caja de la que dependen las pruebas de arriba.
+    it("AGREGAR A UNA CUENTA DIVIDIDA (DEC-SAL-016): se elige la Cuenta 2, un doble toque en «Agregar» suma UN café, «Cobrar» queda apagado hasta enviarlo, y la Cuenta 1 no cambia", async () => {
+      await mesaConPedido(15, 5, 6);
+      await pagina.waitForLoadState("networkidle");
+      await agregarOtroProducto(/^Café/);
+      await pagina.getByText("1 × Café").waitFor();
+      await enviarYRecargar();
+      await pagina.getByRole("button", { name: "Dividir la cuenta" }).click();
+      const hoja = pagina.getByRole("dialog");
+      const linea = (nombre: string) => hoja.getByRole("listitem").filter({ hasText: nombre });
+      await linea("Medialuna").getByRole("button", { name: "Entero" }).click();
+      await linea("Medialuna").getByRole("button", { name: "Cuenta 1" }).click();
+      await linea("Café").getByRole("button", { name: "Entero" }).click();
+      await linea("Café").getByRole("button", { name: "Cuenta 2" }).click();
+      await hoja.getByRole("button", { name: "Confirmar división" }).click();
+      await pagina.getByText("Cuenta 2 · $ 500,00 · Pendiente").waitFor();
+
+      const lineas = await contar("linea_cuenta");
+      await pagina.getByRole("button", { name: "Cuenta 2", exact: true }).click();
+      await pagina.getByRole("button", { name: /^Café/ }).click();
+      await pagina.getByRole("button", { name: /^Agregar( ·|$)/ }).dblclick();
+      await pagina.getByText("Cuenta 2 · $ 1.000,00 · Pendiente").waitFor();
+      await pagina.getByText("Cuenta 1 · $ 800,00 · Pendiente").waitFor();
+      expect(await contar("linea_cuenta")).toBe(lineas + 1);
+      // La Cuenta 2 no se puede cobrar hasta enviar; la 1 sí.
+      await pagina
+        .getByText("Hay productos sin enviar. Envialos o sacalos para poder cobrar.")
+        .waitFor();
+      const cobrar = pagina.getByRole("button", { name: "Cobrar", exact: true });
+      expect(await cobrar.nth(0).isEnabled()).toBe(true);
+      expect(await cobrar.nth(1).isDisabled()).toBe(true);
+      // Dejado para después, «Cobrar» sigue apagado y lo que se lee es otra cosa (DEC-SAL-020); vuelve a «Sale ahora».
+      await pagina.getByRole("button", { name: /^Sale ahora\./ }).click();
+      await pagina
+        .getByText("Hay platos en espera. Pedí que salgan o sacalos para poder cobrar.")
+        .waitFor();
+      expect(await cobrar.nth(1).isDisabled()).toBe(true);
+      await pagina.getByRole("button", { name: /^Sale después\./ }).click();
+      await pagina.getByRole("button", { name: /^Sale ahora\./ }).waitFor();
+      for (const tamano of [CELULAR, { width: 1280, height: 900 }]) {
+        await pagina.setViewportSize(tamano);
+        await pagina.getByRole("button", { name: "Enviar a cocina" }).waitFor();
+        expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      }
+      await pagina.getByRole("button", { name: "Enviar a cocina" }).click();
+      await pagina.getByText("No hay impresora para la comanda de cocina").waitFor();
+      await pagina.reload();
+      await pagina.getByText("Cuenta 2 · $ 1.000,00 · Pendiente").waitFor();
+      await cobrar.nth(1).click();
+      await pagina.waitForURL(/\/cobrar\?cuenta=[0-9a-f-]{36}$/);
+      await pagina.locator("[data-total-del-cobro]").getByText("$ 1.000,00").waitFor();
+      await cobrar.click();
+      await pagina.getByText("Cobrado", { exact: true }).waitFor();
+      await pagina.getByRole("button", { name: "Volver a las cuentas", exact: true }).click();
+      await pagina.getByText("Cuenta 2 · $ 1.000,00 · Cobrada").waitFor();
+      await pagina.getByText("Cuenta 1 · $ 800,00 · Pendiente").waitFor();
+
+      // El único plato de la Cuenta 1 no se anula (DEC-SAL-023): se dice qué hacer y la cuenta queda igual.
+      await pagina.getByRole("button", { name: "Anular" }).click();
+      const anular = pagina.getByRole("dialog");
+      await anular.getByLabel("Motivo", { exact: true }).fill("Se arrepintió");
+      await anular.getByRole("button", { name: "Anular" }).click();
+      await anular
+        .getByText(
+          "Es el único plato de esta cuenta. Cargá primero el correcto y después anulá este.",
+        )
+        .waitFor();
+      await anular.getByRole("button", { name: "Cancelar" }).click();
+      await pagina.getByText("Cuenta 1 · $ 800,00 · Pendiente").waitFor();
+      expect(vigilante.tomar()).toEqual([]);
+    });
+
+    it("SIN CAJA ABIERTA: al cobrar la mesa dice «Abrí la caja para cobrar» con el enlace a Caja, y «Cobrar» queda apagado", async () => {
+      await mesaConPedido(14, 3, 6);
+      await enviarYRecargar();
+      // Cerrar la caja es otra pantalla: acá se saca la sesión sembrada, sin disparadores (solo esta transacción).
+      const c = mundo.mundo.dueno;
+      await c.query("begin");
+      await c.query("set local session_replication_role = replica");
+      await c.query("delete from sesion_caja where empresa_id = $1", [mundo.empresa]);
+      await c.query("commit");
+      await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
+      await pagina.waitForURL(/\/cobrar$/);
+      await pagina.getByText("Abrí la caja para cobrar").waitFor();
+      // En el celular y en la computadora.
+      for (const tamano of [CELULAR, { width: 1280, height: 900 }]) {
+        await pagina.setViewportSize(tamano);
+        await pagina.getByText("Abrí la caja para cobrar").waitFor();
+        await pagina.getByRole("link", { name: "Abrir caja" }).waitFor();
+        expect(await pagina.getByRole("button", { name: "Cobrar", exact: true }).isDisabled()).toBe(
+          true,
+        );
+        expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      }
+      vigilante.tomar();
     });
   },
 );

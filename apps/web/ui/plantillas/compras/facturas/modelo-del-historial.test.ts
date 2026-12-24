@@ -9,6 +9,7 @@ const TEXTOS: TextosDelHistorial = {
   conciliaciones: "Conciliaciones",
   facturaAnulada: "Anulada",
   anulado: "Anulado",
+  anularPedido: "Anular un pedido de pago",
   cargadaPor: "Cargada por",
   quienYCuando: (persona, cuando) => `${persona} · ${cuando}`,
 };
@@ -20,6 +21,7 @@ const hecho = (
   cuando: "2026-12-17T15:30:00.000Z",
   persona,
   numeroDelPedido: null,
+  pedidoParaAnular: null,
   fechaDePago: null,
 });
 

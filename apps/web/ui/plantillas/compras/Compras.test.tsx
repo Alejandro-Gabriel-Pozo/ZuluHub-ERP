@@ -23,6 +23,7 @@ const fila = (n: number, cambios: Record<string, unknown> = {}) => ({
   recepcionId: `${UUID.slice(0, -2)}${String(10 + n)}`,
   numero: n,
   proveedor: "Carnes del Sur",
+  proveedorTieneCuit: true,
   fechaNegocio: "2026-10-31",
   estado: "RECIBIDA_SIN_FACTURAR" as const,
   total: pesos("2000.00"),
@@ -144,6 +145,7 @@ const FICHA: FichaDeCompraParaLaPantalla = {
   recepcionId: UUID,
   numero: 5,
   proveedor: "Carnes del Sur",
+  proveedorTieneCuit: true,
   fechaNegocio: "2026-10-31",
   estado: "RECIBIDA_Y_FACTURADA",
   remito: { puntoDeVenta: 1, numero: 45, fecha: "2026-10-30" },
@@ -284,5 +286,15 @@ describe("PantallaDeListaDeCompras: el enlace «Exportar»", () => {
       />,
     );
     expect(exportar()).toBeNull();
+  });
+});
+
+describe("compras: un solo botón lleno", () => {
+  it("«Aplicar filtros» es secundario", async () => {
+    await render(<PantallaDeListaDeCompras lista={lista([fila(1)])} textos={textosDeCompras()} />);
+    await expect
+      .element(page.getByRole("button", { name: "Aplicar filtros" }))
+      .toHaveAttribute("data-variante", "secundaria");
+    expect(document.querySelectorAll('[data-variante="primaria"]').length).toBeLessThanOrEqual(1);
   });
 });

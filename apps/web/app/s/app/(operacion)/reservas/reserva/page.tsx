@@ -4,10 +4,14 @@ import {
   cargarLaReserva,
   cargarLosClientesDeLaReserva,
 } from "../../../../../../servidor/reserva-de-reservas";
-import { cargarLaCargaDeReserva } from "../../../../../../servidor/reservas";
+import { cargarLaCargaDeReserva, nuevaClaveDeReservas } from "../../../../../../servidor/reservas";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import type { AccionDeFormulario } from "../../../../../../ui/patrones/FormularioDeAccion.cliente";
-import type { AccionDeLaHabitacion } from "../../../../../../ui/plantillas/reservas/vista-de-la-reserva";
+import type {
+  AccionDeLaHabitacion,
+  NocheDeLaTarjeta,
+} from "../../../../../../ui/plantillas/reservas/vista-de-la-reserva";
+import type { AccionesDeLaNoche } from "../../../../../../ui/plantillas/reservas/VentanasDelPrecio.cliente";
 import type { AccionesLigadas } from "../../../../../../ui/plantillas/reservas/AccionesDeLaHabitacion.cliente";
 import { armarLaReserva } from "../../../../../../ui/plantillas/reservas/modelo-de-la-reserva";
 import { PantallaDeLaReserva } from "../../../../../../ui/plantillas/reservas/PantallaDeLaReserva";
@@ -22,6 +26,12 @@ import {
   reprogramarHabitacionDeLaReservaAccion,
   vincularHabitacionConClienteAccion,
 } from "../../../acciones-de-reservas";
+import {
+  ajustarPrecioDeLaNocheAccion,
+  copiarPrecioDeLaNocheAccion,
+  darCortesiaDeLaNocheAccion,
+  quitarPrecioDeLaNocheAccion,
+} from "../../../acciones-del-precio";
 
 /** La acción de servidor de cada botón, ya ligada a su estadía. */
 const ligar = (accion: AccionDeLaHabitacion, estadiaId: string): AccionDeFormulario => {
@@ -37,9 +47,47 @@ const ligar = (accion: AccionDeLaHabitacion, estadiaId: string): AccionDeFormula
   }
 };
 
+/** Las acciones del precio de una noche, ya ligadas; solo las que la tarjeta ofrece. */
+const accionesDeLaNoche = (estadiaId: string, n: NocheDeLaTarjeta): AccionesDeLaNoche => ({
+  ...(n.editar
+    ? {
+        editar: ajustarPrecioDeLaNocheAccion.bind(
+          null,
+          estadiaId,
+          nuevaClaveDeReservas(),
+          n.conceptos.map(({ id, importe }) => ({ id, importe })),
+        ),
+      }
+    : {}),
+  ...(n.quitar
+    ? {
+        quitar: quitarPrecioDeLaNocheAccion.bind(
+          null,
+          estadiaId,
+          nuevaClaveDeReservas(),
+          n.conceptos.map((c) => c.id),
+        ),
+      }
+    : {}),
+  ...(n.cortesia
+    ? {
+        cortesia: darCortesiaDeLaNocheAccion.bind(
+          null,
+          estadiaId,
+          nuevaClaveDeReservas(),
+          n.noche,
+          n.conceptos.map((c) => c.id),
+        ),
+      }
+    : {}),
+  ...(n.copiar
+    ? { copiar: copiarPrecioDeLaNocheAccion.bind(null, estadiaId, nuevaClaveDeReservas(), n.noche) }
+    : {}),
+});
+
 // `/reservas/reserva?id=<reserva>` (maqueta v1 del dueño, DEC-RES-046): la reserva con el huésped y una tarjeta por habitación; cada una ofrece la entrada, la salida, «No se presentó» y «Cancelar» (con su motivo)
 // según su estado y el permiso de ESA acción (una ayuda: el servidor decide al ejecutar). De la dirección solo viene el id de la reserva: uno mal escrito, inexistente o de otra sucursal u otra empresa sale como el
-// genérico, sin datos. La empresa, la persona y la sucursal las pone el servidor. Sin dinero. Cada habitación abierta suma «Editar», «Reprogramar», «Cambiar producto» y «Vincular cliente» (DEC-RES-049), con la estadía y la versión ligadas. La estadía de cada acción se liga con `.bind`: repetir una acción es inocuo (el caso de uso devuelve lo ya hecho).
+// genérico, sin datos. La empresa, la persona y la sucursal las pone el servidor. Del dinero, solo el precio (DEC-RES-082). Cada habitación abierta suma «Editar», «Reprogramar», «Cambiar producto» y «Vincular cliente» (DEC-RES-049), con la estadía y la versión ligadas. La estadía de cada acción se liga con `.bind`: repetir una acción es inocuo (el caso de uso devuelve lo ya hecho).
 export default async function PaginaDeLaReserva({
   searchParams,
 }: {
@@ -81,9 +129,21 @@ export default async function PaginaDeLaReserva({
           : { cliente: vincularHabitacionConClienteAccion.bind(null, t.id) }),
       };
     }
+    // El precio de cada noche: la clave del envío nace acá y viaja ligada con lo que se vio.
+    const precios: Record<string, Record<string, AccionesDeLaNoche>> = {};
+    for (const t of reserva.habitaciones.tarjetas) {
+      precios[t.id] = Object.fromEntries(
+        (t.precio?.noches ?? []).map((n) => [n.noche, accionesDeLaNoche(t.id, n)]),
+      );
+    }
     return conTitulo(
       reserva.titulo,
-      <PantallaDeLaReserva reserva={reserva} acciones={acciones} modificar={modificar} />,
+      <PantallaDeLaReserva
+        reserva={reserva}
+        acciones={acciones}
+        modificar={modificar}
+        precios={precios}
+      />,
     );
   });
 }

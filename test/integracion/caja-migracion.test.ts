@@ -2404,10 +2404,20 @@ describe.skipIf(base === null)(
         try {
           const sql = await readFile(rutaDeReversion(), "utf8");
           // Las devoluciones al proveedor (0084) apuntan a la lista del sistema `valor_de_lista`: se bajan primero.
-          const deDevoluciones = await readFile(
-            join(CARPETA_DE_MIGRACIONES, "reversiones", "0084_revertir_compras_devoluciones.sql"),
-            "utf8",
-          );
+          // Antes, la nota que las cubre (0221), que apunta a ellas.
+          const deDevoluciones = (
+            await Promise.all(
+              [
+                "0233_revertir_devolucion_cubierta_no_se_anula.sql",
+                // 0230 usa el candado de 0091 y lee `movimiento_de_dinero`: se baja antes que ellos.
+                "0230_revertir_correccion_de_medio_solo_cobro_vigente.sql",
+                "0221_revertir_devolucion_cubierta_por_nota.sql",
+                "0084_revertir_compras_devoluciones.sql",
+              ].map((archivo) =>
+                readFile(join(CARPETA_DE_MIGRACIONES, "reversiones", archivo), "utf8"),
+              ),
+            )
+          ).join("\n");
           // La diferencia de jornada cerrada (0152) apunta a la sesión y a la jornada: se baja primero.
           const deLaDiferenciaDeJornada = await readFile(
             join(
@@ -2415,6 +2425,11 @@ describe.skipIf(base === null)(
               "reversiones",
               "0152_revertir_diferencia_de_jornada_cerrada.sql",
             ),
+            "utf8",
+          );
+          // La caja fuerte (0215) cuelga un disparador de `movimiento_caja` y lo referencia: se baja primero.
+          const deCajaFuerte = await readFile(
+            join(CARPETA_DE_MIGRACIONES, "reversiones", "0215_revertir_caja_fuerte.sql"),
             "utf8",
           );
           // El acto «movimiento de dinero» (0091) apunta a los movimientos de caja: se baja primero.
@@ -2466,6 +2481,14 @@ describe.skipIf(base === null)(
             ),
             "utf8",
           );
+          const deCargoEnCuenta = await readFile(
+            join(
+              CARPETA_DE_MIGRACIONES,
+              "reversiones",
+              "0242_revertir_comprobante_cargado_a_cuenta.sql",
+            ),
+            "utf8",
+          );
           const deTiques = await readFile(
             join(
               CARPETA_DE_MIGRACIONES,
@@ -2487,6 +2510,8 @@ describe.skipIf(base === null)(
             "utf8",
           );
           await c.query("begin");
+          await c.query(deCargoEnCuenta);
+          await c.query(deCajaFuerte);
           await c.query(deImportacion);
           await c.query(deTiques);
           await c.query(deVinculos);

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-142",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "La flecha de «Volver» lleva la palabra «Volver» visible al lado.",
+  "que_cambia": "Complementa DEC-PAN-132, sin reemplazarla. «Emitir factura» (2 rutas) y «/compras/diferencias/(id)» quedan sin flecha por ahora (anotación del orquestador, acta A-72). Sin construir.",
+  "donde": "Dueño 24/12/2026 (vía Padre): «con la palabra visible». Acta A-72."
+}

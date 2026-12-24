@@ -9,15 +9,24 @@ import {
 } from "./interno";
 import { exigirMismaMoneda } from "./moneda";
 
+/** A quién va el centavo cuando dos partes tienen el mismo resto: al primero de la lista (`ORDEN`, el de siempre) o al de mayor peso y, entre iguales, al primero. */
+type DesempateDeRestos = "ORDEN" | "MAYOR_IMPORTE";
+
 /**
  * Reparte `total` entre los pesos con el método de los restos mayores: cada parte es el piso o el
  * techo (en centavos) de su parte exacta, las partes suman exactamente `total` y, ante un empate de
- * restos, gana el que está primero en la lista (ADR-006).
+ * restos, gana el que está primero en la lista (ADR-006). Con `desempate: "MAYOR_IMPORTE"` (DEC-COM-218) ante un empate de restos gana
+ * primero el de mayor peso (el de mayor importe) y recién entre pesos iguales el que está primero: quien llama pasa la lista en su orden fijo.
+ * Lo fiscal, el ticket y los combos no la usan (DEC-COM-219).
  *
  * Supuestos de v1: el total no es negativo; con todos los pesos en cero y un total distinto de cero
  * es `PESOS_INVALIDOS`; con total cero devuelve ceros.
  */
-export function prorratear(total: Importe, pesos: readonly MontoExacto[]): Importe[] {
+export function prorratear(
+  total: Importe,
+  pesos: readonly MontoExacto[],
+  opciones: Readonly<{ desempate?: DesempateDeRestos }> = {},
+): Importe[] {
   if (total.unidades < 0n) {
     throw new ErrorDeValor("FUERA_DE_RANGO", "prorrateo: el total no puede ser negativo");
   }
@@ -26,7 +35,7 @@ export function prorratear(total: Importe, pesos: readonly MontoExacto[]): Impor
     exigirPesoNoNegativo(peso, "prorrateo");
   }
 
-  const partes = repartirPorRestosMayores(total.unidades, pesos, "prorrateo");
+  const partes = repartirPorRestosMayores(total.unidades, pesos, "prorrateo", opciones.desempate);
   return partes.map((unidades) => crearImporte(total.moneda, unidades));
 }
 
@@ -49,7 +58,7 @@ export function repartirPrecioUnitario(
     throw new ErrorDeValor("MONEDA_DISTINTA", "reparto de precio: pesos en monedas distintas");
   }
   for (const peso of pesos) exigirPesoNoNegativo(peso, "reparto de precio");
-  return repartirPorRestosMayores(total.unidades, pesos, "reparto de precio").map(
+  return repartirPorRestosMayores(total.unidades, pesos, "reparto de precio", undefined).map(
     crearPrecioUnitario,
   );
 }
@@ -106,6 +115,7 @@ function repartirPorRestosMayores(
   total: bigint,
   pesos: readonly MontoExacto[],
   contexto: string,
+  desempate?: DesempateDeRestos,
 ): bigint[] {
   const { enteros, suma } = pesosEnteros(pesos);
 
@@ -118,6 +128,7 @@ function repartirPorRestosMayores(
 
   const partes = enteros.map((peso, posicion) => ({
     posicion,
+    peso: desempate === "MAYOR_IMPORTE" ? peso : 0n,
     piso: (total * peso) / suma,
     resto: (total * peso) % suma,
   }));
@@ -133,11 +144,15 @@ function repartirPorRestosMayores(
   return partes.map((parte) => parte.piso + (extra.has(parte.posicion) ? 1n : 0n));
 }
 
-/** El mayor resto que aún no recibió un centavo; ante un empate gana el que está primero. */
+/** El mayor resto que aún no recibió un centavo; ante un empate gana el de mayor `peso` (cero en todos si el desempate es por orden) y, entre iguales, el que está primero. */
 function indiceDelMayorResto(
-  partes: readonly { posicion: number; resto: bigint }[],
+  partes: readonly { posicion: number; peso: bigint; resto: bigint }[],
   elegidos: ReadonlySet<number>,
 ): number {
   const candidatas = partes.filter((parte) => !elegidos.has(parte.posicion));
-  return candidatas.reduce((mejor, parte) => (parte.resto > mejor.resto ? parte : mejor)).posicion;
+  return candidatas.reduce((mejor, parte) =>
+    parte.resto > mejor.resto || (parte.resto === mejor.resto && parte.peso > mejor.peso)
+      ? parte
+      : mejor,
+  ).posicion;
 }

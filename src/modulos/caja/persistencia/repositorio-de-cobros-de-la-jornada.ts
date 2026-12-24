@@ -14,6 +14,8 @@ import {
   movimientosDeLaJornada,
   type MedioYCuentaConNombre,
 } from "./base-de-la-jornada";
+import type { EfectoDelCobro } from "../efecto-del-cobro";
+import { columnasDeEfectoDelCobro, efectoDeLaFila } from "./hechos-de-un-cobro";
 import type { CajaDb } from "./esquema";
 
 /**
@@ -43,6 +45,8 @@ export type CobroDeLaJornada = Readonly<{
   registradoPor: PersonaId;
   /** El sello de la base al cobrar (PR-7-caja): no cambia con las correcciones ni con la configuración posterior del medio. */
   datosPendientes: readonly DatoDelCobro[];
+  /** Si su plata sigue ahí (`efecto-del-cobro.ts`): solo un cobro `VIGENTE` admite corregir el medio. */
+  efecto: EfectoDelCobro;
   correcciones: readonly CorreccionDeUnCobro[];
 }>;
 
@@ -98,6 +102,7 @@ export function crearRepositorioDeCobrosDeLaJornada(
           "m.registrado_en as registrado_en",
           "m.registrado_por as registrado_por",
           "co.datos_pendientes as datos_pendientes",
+          ...columnasDeEfectoDelCobro(),
         ]);
       if (filtro.medioDePagoId !== null) {
         const medio = filtro.medioDePagoId;
@@ -175,6 +180,7 @@ export function crearRepositorioDeCobrosDeLaJornada(
           registradoEn: c.registrado_en,
           registradoPor: personaId(c.registrado_por),
           datosPendientes: c.datos_pendientes as DatoDelCobro[],
+          efecto: efectoDeLaFila(c),
           correcciones: suyas,
         };
       });

@@ -63,9 +63,20 @@ export {
   FORMA_DEL_CODIGO_DE_RENGLON,
   FORMA_DEL_SIMBOLO_DE_UNIDAD,
   LIMITES_DE_COMPROBANTE,
+  modoDePrecioAdmitido,
+  validarRenglones,
+  type ErrorDeComprobanteNuevo,
+  type RenglonAFacturar,
 } from "../dominio/comprobante-nuevo";
 export type { Ambiente } from "../dominio/comprobante-nuevo";
-export { MODOS_DE_PRECIO } from "../dominio/calculo-de-renglones";
+// Aditivo (presupuestos, P1): el cálculo de renglones y sus tipos, para cotizar con la MISMA cuenta que después se factura.
+export {
+  MODOS_DE_PRECIO,
+  calcularRenglones,
+  type CalculoDeRenglones,
+  type DatosDeCalculoDeRenglon,
+  type ModoDePrecio,
+} from "../dominio/calculo-de-renglones";
 export {
   confirmarVersion,
   estadoDeVersion,

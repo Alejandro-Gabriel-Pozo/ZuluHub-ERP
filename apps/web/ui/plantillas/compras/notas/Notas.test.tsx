@@ -49,6 +49,7 @@ const TODO: AccionesDeLasNotas = {
   anularDebito: true,
 };
 const DATOS: NotasParaLaPantalla = {
+  alicuotasDeLaFactura: ["21"],
   facturaId: FACTURA,
   tipo: "FACTURA_A",
   puntoDeVenta: 3,
@@ -215,6 +216,7 @@ const formulario = (
     hoy="2026-10-11"
     clase="credito"
     facturaId={FACTURA}
+    alicuotasDeLaFactura={["21"]}
     textos={textos}
     todaviaSePuedeAcreditar="1010.00"
     registrar={servidor.registrar}
@@ -271,6 +273,26 @@ describe("«Cargar una nota del proveedor»", () => {
     expect((servidor.pedidos[0] as { nota: { importes: unknown } }).nota.importes).toEqual([
       { alicuota: null, neto: "100000.00" },
     ]);
+  });
+
+  it("el IVA arranca con la alícuota de la factura y es el que sale; con varias, «sin elegir» y «Guardar» apagado hasta elegir", async () => {
+    const servidor = servidorFalso();
+    const una = await render(formulario(servidor, { alicuotasDeLaFactura: ["10.5"] }));
+    await completar();
+    await expect.element(page.getByLabelText("IVA")).toHaveValue("10.5");
+    await userEvent.click(boton("Guardar"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    expect(servidor.pedidos[0]).toMatchObject({
+      nota: { importes: [{ alicuota: "10.5", neto: "100000.00" }] },
+    });
+    await una.unmount();
+    await render(formulario(servidorFalso(), { alicuotasDeLaFactura: ["10.5", "21"] }));
+    await completar();
+    await expect.element(page.getByLabelText("IVA")).toHaveValue("");
+    await expect.element(boton("Guardar")).toBeDisabled();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    await userEvent.selectOptions(page.getByLabelText("IVA"), "21");
+    await expect.element(boton("Guardar")).toBeEnabled();
   });
 
   it("la clase que pide la pantalla decide los tipos que se ofrecen", async () => {
@@ -514,6 +536,7 @@ describe("«Cargar una nota del proveedor»", () => {
 
 describe("el enlace «Notas de crédito» del detalle de la factura", () => {
   const FICHA: FichaDeFacturaParaLaPantalla = {
+    productosConCostoTomado: [],
     comprobanteId: FACTURA,
     proveedor: "Distribuidora Central",
     tipo: "FACTURA_A",
@@ -533,6 +556,7 @@ describe("el enlace «Notas de crédito» del detalle de la factura", () => {
     tomarElCosto: false,
     verNotas,
     reemplazar: false,
+    anularPedido: false,
   });
   const detalle = (verNotas: boolean) => (
     <PantallaDeDetalleDeFactura
@@ -583,6 +607,11 @@ describe("Notas de crédito (lista de la empresa)", () => {
       .toHaveAttribute("href", `/compras/facturas/${FACTURA}/notas`);
     await expect.element(page.getByText("Anulada")).toBeVisible();
     await expect.element(page.getByText("Se cargó mal")).toBeVisible();
+    // La marca y el motivo van en su renglón: no se montan sobre la fecha y el importe.
+    const [, segunda, motivo] = [
+      ...(page.getByText("Se cargó mal").element().closest("a") as HTMLElement).children,
+    ].map((h) => h.getBoundingClientRect());
+    expect(motivo?.top).toBeGreaterThanOrEqual(segunda?.bottom ?? Infinity);
     await expect.element(page.getByRole("link", { name: "Página siguiente" })).toBeVisible();
     await expect.element(page.getByRole("button")).not.toBeInTheDocument();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
@@ -591,5 +620,28 @@ describe("Notas de crédito (lista de la empresa)", () => {
   it("sin filas dice «Sin notas»", async () => {
     await render(<PantallaDeListaDeNotas lista={{ notas: [], siguiente: null }} textos={textos} />);
     await expect.element(page.getByText("Sin notas")).toBeVisible();
+  });
+});
+
+describe("«Cargar nota»: las devoluciones que cubre", () => {
+  const DEVOLUCION = "1a1a1a1a-1111-4222-8333-444444444444";
+  const porCubrir = [{ devolucionId: DEVOLUCION, etiqueta: "Devolución 14 · 20/12/2026" }];
+
+  it("sin devoluciones pendientes no aparece nada", async () => {
+    await render(formulario(servidorFalso()));
+    expect(page.getByText("Devoluciones que cubre").query()).toBeNull();
+    expect(page.getByRole("checkbox").query()).toBeNull();
+  });
+
+  it("la tildada viaja en el pedido; sin tildar, no viaja el campo", async () => {
+    const registrar = vi.fn(() => new Promise<never>(() => undefined));
+    await render(formulario(servidorFalso(), { registrar, devolucionesPorCubrir: porCubrir }));
+    await completar();
+    tocar(page.getByRole("checkbox", { name: "Devolución 14 · 20/12/2026" }));
+    tocar(page.getByRole("button", { name: "Guardar", exact: true }));
+    await vi.waitFor(() => expect(registrar).toHaveBeenCalled());
+    expect((registrar.mock.calls[0] as unknown as [{ devoluciones?: string[] }])[0]).toMatchObject({
+      devoluciones: [DEVOLUCION],
+    });
   });
 });

@@ -29,6 +29,7 @@ const GENERICO = "CIERRE_ACCION_NO_PERMITIDA";
 
 type Estado = "SIN_ACTIVIDAD" | "ABIERTA" | "EN_AUDITORIA" | "CERRADA";
 type Cambios = Partial<{
+  sesiones: unknown;
   hoy: unknown;
   jornadas: unknown;
   estado: unknown;
@@ -40,6 +41,8 @@ type Cambios = Partial<{
   tickets: unknown;
   mesas: unknown;
   personas: unknown;
+  movimientos: unknown;
+  rubros: unknown;
 }>;
 
 const estadoDe = (estado: Estado, mas: Record<string, unknown> = {}) =>
@@ -81,6 +84,17 @@ function armar(cambios: Cambios = {}) {
     cobrosDeLaJornada: vi.fn(() =>
       Promise.resolve(cambios.cobros ?? ok({ cobros: [], siguiente: null })),
     ),
+    movimientosManualesDeLaJornada: vi.fn(() =>
+      Promise.resolve(
+        cambios.movimientos ??
+          ok({ movimientos: [], totalDeEgresos: pesos("0.00"), hayMas: false }),
+      ),
+    ),
+    sesionesDeLaJornada: vi.fn(() => Promise.resolve(cambios.sesiones ?? ok({ sesiones: [] }))),
+    registrarDiferenciaDeJornadaCerrada: vi.fn(() =>
+      Promise.resolve(ok({ diferenciaId: "x", fechaDeEntrada: null, yaExistia: true })),
+    ),
+    listarNombresDeRubros: vi.fn(() => Promise.resolve(cambios.rubros ?? ok([]))),
     listarMediosDePago: vi.fn(() => Promise.resolve(cambios.medios ?? ok({ medios: [] }))),
     listarCuentasDeCobro: vi.fn(() => Promise.resolve(cambios.cuentas ?? ok({ cuentas: [] }))),
     listarTickets: vi.fn(() => Promise.resolve(cambios.tickets ?? ok([]))),
@@ -103,6 +117,7 @@ function armar(cambios: Cambios = {}) {
     consultasDeCaja: () => f,
     consultasDeVentas: () => f,
     consultasDeSalon: () => f,
+    consultasDeRubros: () => f,
     consultasDeIdentidad: () => f,
     respuesta: {
       registrar: (x: string) => registrados.push(x),
@@ -176,6 +191,8 @@ const cobro = (cambios: Record<string, unknown> = {}) => ({
   registradoEn: "2026-11-09T20:00:00.000Z",
   registradoPor: P1,
   correcciones: [],
+  ingreso: null,
+  anulado: false,
   correccionPosible: true,
   ...cambios,
 });
@@ -348,6 +365,31 @@ describe("qué se lee en cada estado de la jornada", () => {
     });
     expect(c.conciliacion?.enVivo).toBe(false);
     expect(f.listarMediosDePago).not.toHaveBeenCalled();
+  });
+
+  it("CERRADA con cajas: una sesión por caja (la última) y los medios para «Registrar diferencia»; en cierre no se piden las cajas", async () => {
+    const sesion = (id: string, cajaId: string, cajaNombre: string) => ({
+      sesion: { id, cajaId, cajaNombre },
+    });
+    const { f, d } = armar({
+      estado: estadoDe("CERRADA"),
+      sesiones: ok({
+        sesiones: [
+          sesion("s1", "c1", "Caja 1"),
+          sesion("s2", "c2", "Caja 2"),
+          sesion("s3", "c1", "Caja 1"),
+        ],
+      }),
+    });
+    const c = await dato(cargar(d));
+    expect(c.cajasDelDia).toEqual([
+      { sesionId: "s3", cajaNombre: "Caja 1" },
+      { sesionId: "s2", cajaNombre: "Caja 2" },
+    ]);
+    expect(f.listarMediosDePago).toHaveBeenCalledTimes(1);
+    const enCierre = armar({ estado: estadoDe("EN_AUDITORIA") });
+    expect((await dato(cargar(enCierre.d))).cajasDelDia).toEqual([]);
+    expect(enCierre.f.sesionesDeLaJornada).not.toHaveBeenCalled();
   });
 
   it("pide los números de ticket solo si hay «Cobrado contra el ticket» y los une por id; un ticket que ventas no devuelve queda sin número", async () => {
@@ -653,6 +695,8 @@ describe("lo que la pantalla recibe", () => {
           medioNombre: null,
           cuentaNombre: "Posnet 1",
           registradoPor: "uno@ej.com",
+          anulado: false,
+          ingreso: null,
           correccionPosible: true,
           ultimaCorreccion: null,
         },
@@ -665,11 +709,21 @@ describe("lo que la pantalla recibe", () => {
           medioNombre: "Naranja",
           cuentaNombre: "Posnet 2",
           registradoPor: "dos@ej.com",
+          anulado: false,
+          ingreso: null,
           correccionPosible: false,
           ultimaCorreccion: { por: null, en: "2026-11-09T20:20:00.000Z", motivo: "Era débito" },
         },
       ],
     });
+  });
+
+  it("un cobro anulado llega marcado", async () => {
+    const { d } = armar({
+      estado: estadoDe("EN_AUDITORIA"),
+      cobros: ok({ cobros: [cobro({ anulado: true, correccionPosible: false })], siguiente: null }),
+    });
+    expect((await dato(cargar(d))).cobros?.cobros[0]?.anulado).toBe(true);
   });
 
   it("sin cursor, no hay más cobros", async () => {
@@ -678,6 +732,85 @@ describe("lo que la pantalla recibe", () => {
       cobros: ok({ cobros: [], siguiente: null }),
     });
     expect((await dato(cargar(d))).cobros).toEqual({ cobros: [], hayMas: false });
+  });
+});
+
+describe("las salidas del día (DEC-CAJ-135)", () => {
+  const movimiento = (cambios: Record<string, unknown> = {}) => ({
+    id: "mv1",
+    clase: "EGRESO_MANUAL",
+    nombre: "SALIDA_DE_DINERO",
+    rubroId: "r1",
+    anulado: false,
+    motivo: "Compra de hielo",
+    medioTipo: "EFECTIVO",
+    medioNombre: null,
+    cuentaNombre: null,
+    importe: pesos("-800.00"),
+    ...cambios,
+  });
+  const leidos = (...movimientos: unknown[]) =>
+    ok({ movimientos, totalDeEgresos: pesos("-800.00"), hayMas: false });
+  const cerrada = (cambios: Cambios) => armar({ estado: estadoDe("CERRADA"), ...cambios });
+
+  it("solo los egresos, con el nombre del rubro y el total del servidor", async () => {
+    const { f, d } = cerrada({
+      movimientos: leidos(
+        movimiento(),
+        movimiento({ id: "mv2", clase: "INGRESO_MANUAL" }),
+        movimiento({ id: "mv3", clase: "AJUSTE" }),
+        movimiento({ id: "mv4", clase: "ANULACION" }),
+        movimiento({ id: "mv5", rubroId: null, anulado: true }),
+      ),
+      rubros: ok([{ id: "r1", nombre: "Limpieza" }]),
+    });
+    const { salidas } = await dato(cargar(d));
+    expect(f.movimientosManualesDeLaJornada).toHaveBeenCalledWith(CONTEXTO, {
+      sucursalId: SUCURSAL,
+      fechaDeNegocio: HOY,
+    });
+    expect(salidas?.total).toBe("-800.00");
+    expect(salidas?.salidas).toEqual([
+      {
+        id: "mv1",
+        nombre: "SALIDA_DE_DINERO",
+        rubro: "Limpieza",
+        motivo: "Compra de hielo",
+        medioTipo: "EFECTIVO",
+        medioNombre: null,
+        cuentaNombre: null,
+        importe: "-800.00",
+        anulada: false,
+      },
+      expect.objectContaining({ id: "mv5", rubro: null, anulada: true }),
+    ]);
+  });
+
+  it("sin egresos no hay sección ni se piden rubros; sin rubro en ninguno tampoco se piden", async () => {
+    const sin = cerrada({ movimientos: leidos(movimiento({ clase: "INGRESO_MANUAL" })) });
+    expect((await dato(cargar(sin.d))).salidas).toBeNull();
+    expect(sin.f.listarNombresDeRubros).not.toHaveBeenCalled();
+    const sinRubro = cerrada({ movimientos: leidos(movimiento({ rubroId: null })) });
+    expect((await dato(cargar(sinRubro.d))).salidas?.salidas).toHaveLength(1);
+    expect(sinRubro.f.listarNombresDeRubros).not.toHaveBeenCalled();
+  });
+
+  it("si los rubros se rechazan o el rubro no está, la salida queda sin rubro y nada falla", async () => {
+    for (const rubros of [err("NO_PERMITIDO"), ok([])]) {
+      const { d } = cerrada({ movimientos: leidos(movimiento()), rubros });
+      expect((await dato(cargar(d))).salidas?.salidas[0]?.rubro).toBeNull();
+    }
+  });
+
+  it("si los movimientos se rechazan, la pantalla entera sale con el error", async () => {
+    const { d } = cerrada({ movimientos: err("SIN_PERMISO") });
+    expect(codigoDe(await cargar(d))).toBe("SIN_PERMISO");
+  });
+
+  it.each(["ABIERTA", "EN_AUDITORIA"] as const)("con la jornada %s no se leen", async (estado) => {
+    const { f, d } = armar({ estado: estadoDe(estado) });
+    expect((await dato(cargar(d))).salidas).toBeNull();
+    expect(f.movimientosManualesDeLaJornada).not.toHaveBeenCalled();
   });
 });
 

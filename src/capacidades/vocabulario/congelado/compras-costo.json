@@ -1,4 +1,425 @@
 {
+  "compras.pedidos_de_pago.respuestas_titulo": {
+    "porDefecto": "Respuestas a los pedidos de pago",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-respuestas.ts",
+        "nombre": "textosDeRespuestas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-213"
+    }
+  },
+  "compras.pedidos_de_pago.sin_enviar": {
+    "porDefecto": "Sin enviar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-223"
+    }
+  },
+  "compras.pedidos_de_pago.no_se_pudo_enviar": {
+    "porDefecto": "No se pudo enviar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-223"
+    }
+  },
+  "compras.pedidos_de_pago.causa_pedido_anulado": {
+    "porDefecto": "El pedido se anuló antes de enviarlo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-237"
+    }
+  },
+  "compras.pedidos_de_pago.causa_proveedor_de_correo": {
+    "porDefecto": "El servicio de correo no lo pudo enviar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-237"
+    }
+  },
+  "compras.pedidos_de_pago.causa_se_reintenta": {
+    "porDefecto": "Falló el envío; se vuelve a intentar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-237"
+    }
+  },
+  "compras.pedidos_de_pago.causa_archivos": {
+    "porDefecto": "No se pudieron leer los archivos adjuntos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-237"
+    }
+  },
+  "compras.pedidos_de_pago.causa_factura_anulada": {
+    "porDefecto": "Se anuló una factura del pedido",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-237"
+    }
+  },
+  "compras.pedidos_de_pago.causa_deuda_cambiada": {
+    "porDefecto": "Hubo un pago o cambió la deuda de una factura",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-237"
+    }
+  },
+  "compras.pedidos_de_pago.cerrar": {
+    "porDefecto": "Cerrar pedido",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-223"
+    }
+  },
+  "compras.pedidos_de_pago.cerrar_aviso": {
+    "porDefecto": "Las respuestas que lleguen después se descartan.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-223"
+    }
+  },
+  "compras.pedidos_de_pago.respuesta_dudosa": {
+    "porDefecto": "Dudosa",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-respuestas.ts",
+        "nombre": "textosDeRespuestas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-206"
+    }
+  },
+  "compras.pedidos_de_pago.respuesta_desconocida": {
+    "porDefecto": "Desconocida",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-respuestas.ts",
+        "nombre": "textosDeRespuestas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-206"
+    }
+  },
+  "compras.diferencia.sin_resolver_al_pagar": {
+    "porDefecto": "La factura tiene diferencias sin resolver.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-229"
+    }
+  },
+  "compras.diferencia.esperando_documento": {
+    "porDefecto": "Esperando documento",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.resuelta": {
+    "porDefecto": "Resuelta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.cantidad_distinta": {
+    "porDefecto": "Cantidad distinta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.precio_distinto": {
+    "porDefecto": "Precio distinto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.se_acepta": {
+    "porDefecto": "Se acepta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.nota_de_credito": {
+    "porDefecto": "Nota de crédito",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.nota_de_debito": {
+    "porDefecto": "Nota de débito",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.devolucion": {
+    "porDefecto": "Devolución",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.factura_complementaria": {
+    "porDefecto": "Factura complementaria",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.la_corrige_el_proveedor": {
+    "porDefecto": "La corrige el proveedor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-224"
+    }
+  },
+  "compras.diferencia.vincular_documento": {
+    "porDefecto": "Vincular documento",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-225"
+    }
+  },
+  "compras.diferencia.cambiar_lo_pedido": {
+    "porDefecto": "Cambiar lo pedido",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-225"
+    }
+  },
+  "compras.diferencia.cubierto": {
+    "porDefecto": "Cubierto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-225"
+    }
+  },
+  "compras.diferencia.falta": {
+    "porDefecto": "Falta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-diferencias.ts",
+        "nombre": "textosDeDiferencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-225"
+    }
+  },
+  "compras.tolerancia.cantidad": {
+    "porDefecto": "Cantidad de más (%)",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-tolerancias.ts",
+        "nombre": "textosDeTolerancias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-226"
+    }
+  },
+  "compras.tolerancia.precio": {
+    "porDefecto": "Precio (%)",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-tolerancias.ts",
+        "nombre": "textosDeTolerancias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-226"
+    }
+  },
+  "compras.tolerancia.importe": {
+    "porDefecto": "Importe máximo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-tolerancias.ts",
+        "nombre": "textosDeTolerancias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-226"
+    }
+  },
+  "compras.tolerancia.recepcion": {
+    "porDefecto": "Recepción de más (%)",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/diferencias/textos-de-tolerancias.ts",
+        "nombre": "textosDeTolerancias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-226"
+    }
+  },
   "compras.factura.tomar_costo": {
     "porDefecto": "Tomar el costo de la factura",
     "usos": [
@@ -226,6 +647,21 @@
       "decision": "DEC-COM-175"
     }
   },
+  "compras.error.diferencia_no_se_reparte": {
+    "porDefecto": "La diferencia es de $ {importe} y no se reparte entre sucursales. Revisá renglones, percepciones o el total. Si el papel está así, cargala a una sola sucursal, con motivo.",
+    "marcadores": ["importe"],
+    "largoMaximo": 200,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-compras.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_COMPRAS"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-232"
+    }
+  },
   "compras.error.fecha_anterior_a_los_datos_fiscales": {
     "porDefecto": "La fecha es anterior al {fecha}, desde cuando rigen los datos fiscales cargados. Cambiá la fecha o pedile a un administrador que cargue los datos de ese período.",
     "marcadores": ["fecha"],
@@ -340,7 +776,7 @@
     }
   },
   "compras.reemplazo.costo_no_cambia": {
-    "porDefecto": "El costo del stock no cambia; si hace falta, usá Corregir lo recibido",
+    "porDefecto": "El costo del stock no cambia",
     "usos": [
       {
         "como": "FUNCION",
@@ -349,7 +785,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-016"
+      "decision": "DEC-COM-236"
     }
   },
   "compras.orden.orden": {
@@ -357,6 +793,20 @@
   },
   "compras.orden.pedido": {
     "porDefecto": "Pedido"
+  },
+  "compras.factura.costo_no_cambia_al_anular": {
+    "porDefecto": "El costo del stock no cambia. Tomaron el costo de esta factura: {productos}",
+    "marcadores": ["productos"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/facturas/textos-de-facturas.ts",
+        "nombre": "textosDeFacturas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-236"
+    }
   },
   "compras.factura.cargada_por": {
     "porDefecto": "Cargada por",
@@ -396,6 +846,32 @@
     ],
     "fuente": {
       "decision": "DEC-COM-020"
+    }
+  },
+  "compras.devolucion_proveedor.nota_pendiente": {
+    "porDefecto": "Nota de crédito pendiente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/devoluciones/textos-de-devoluciones.ts",
+        "nombre": "textosDeDevoluciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-222"
+    }
+  },
+  "compras.notas.devoluciones_que_cubre": {
+    "porDefecto": "Devoluciones que cubre",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        "nombre": "textosDeNotas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-222"
     }
   },
   "compras.devolucion_proveedor.anular_devolucion": {

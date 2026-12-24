@@ -1,4 +1,4 @@
-import type { Respuesta } from "../capacidades/experiencia/respuesta";
+import type { ErrorPublico, Respuesta } from "../capacidades/experiencia/respuesta";
 import { CODIGOS_PUBLICOS, errorDeCodigo } from "../capacidades/experiencia/respuesta";
 import type { CodigoDeCaja } from "../capacidades/experiencia/respuesta-de-caja";
 import type { CodigoDeCompras } from "../capacidades/experiencia/respuesta-de-compras";
@@ -6,7 +6,7 @@ import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type { ErrorDeClientes } from "../modulos/clientes/publico";
 import type { ErrorDeCompras } from "../modulos/compras/publico";
 import type { ErrorDeStock } from "../modulos/stock/publico";
-import type { Resultado } from "../primitivas/resultado/resultado";
+import { err, type Resultado } from "../primitivas/resultado/resultado";
 import {
   aRespuesta,
   aRespuestaDeExcepcion,
@@ -61,6 +61,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   ASIGNACION_NO_CONCILIABLE: "COMPRAS_ACCION_NO_PERMITIDA",
   CAJA_DE_OTRA_SUCURSAL: "COMPRAS_CAJA_NO_DISPONIBLE",
   CAJA_EN_CIERRE: "COMPRAS_CAJA_EN_CIERRE",
+  CAJA_CERRADA_PARA_ANULAR: "COMPRAS_ANULAR_CON_CAJA_CERRADA",
   CAJA_INACTIVA: "COMPRAS_CAJA_NO_DISPONIBLE",
   CAJA_NO_ENCONTRADA: "COMPRAS_ACCION_NO_PERMITIDA",
   CANTIDAD_ASIGNADA_EXCEDE_LO_FACTURADO: "COMPRAS_ACCION_NO_PERMITIDA",
@@ -101,6 +102,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   DEVOLUCION_DE_RECEPCION_NO_CONFIRMADA: "COMPRAS_ACCION_NO_PERMITIDA",
   DEVOLUCION_EXCEDE_LO_RECIBIDO: "COMPRAS_ACCION_NO_PERMITIDA",
   DEVOLUCION_NO_ENCONTRADA: "COMPRAS_ACCION_NO_PERMITIDA",
+  DEVOLUCION_YA_CUBIERTA: "COMPRAS_ACCION_NO_PERMITIDA",
   DIFERENCIA_ANULADA: "COMPRAS_ACCION_NO_PERMITIDA",
   DIFERENCIA_NO_ENCONTRADA: "COMPRAS_ACCION_NO_PERMITIDA",
   DIFERENCIA_YA_RESUELTA: "COMPRAS_ACCION_NO_PERMITIDA",
@@ -268,6 +270,13 @@ export function traducirErrorDeCompras(error: unknown): unknown {
         parametros: { fecha: (error as { fecha?: unknown }).fecha },
       };
     }
+    if (nombre === "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE") {
+      // El importe lo calculó el servidor (texto decimal exacto); el núcleo de respuestas lo valida y, si no tiene la forma, cae al genérico.
+      return {
+        codigo: "COMPRAS_DIFERENCIA_NO_SE_REPARTE" satisfies CodigoDeCompras,
+        parametros: { importe: (error as { importe?: unknown }).importe },
+      };
+    }
     if (typeof nombre === "string") {
       return Object.hasOwn(OBJETO_CON_TEXTO_PROPIO, nombre)
         ? { codigo: OBJETO_CON_TEXTO_PROPIO[nombre] }
@@ -275,6 +284,15 @@ export function traducirErrorDeCompras(error: unknown): unknown {
     }
   }
   return error;
+}
+
+/** El error que la pantalla mostraría si el caso de uso rechazara así: para anticiparlo en una cotización, sin registrarlo como un rechazo (no se intentó nada). */
+export function rechazoDeCompras(
+  respuesta: DependenciasDeRespuesta,
+  error: ErrorDeCompras,
+): ErrorPublico | null {
+  const r = aRespuesta(err(traducirErrorDeCompras(error)), respuesta, (nada: never) => nada);
+  return r.ok ? null : r.error;
 }
 
 /**

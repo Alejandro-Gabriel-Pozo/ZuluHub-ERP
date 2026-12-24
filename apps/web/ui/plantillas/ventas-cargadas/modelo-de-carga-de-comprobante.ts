@@ -74,6 +74,9 @@ export type ValoresInicialesDeLaCarga = Readonly<{
   documento: string;
   nombre: string;
   cae: string;
+  /** El cliente que tenía y si quedó «a cuenta» (entonces al corregir se puede cambiar). */
+  cliente: Readonly<{ id: string; nombre: string; documento: string | null }> | null;
+  aCuenta: boolean;
 }>;
 /** Los textos que suma corregir: el rótulo del motivo y su ayuda («Queda registrado quién, cuándo y por qué…»). */
 export type TextosDeLaCorreccion = Readonly<{ motivo: string; ayuda: string }>;

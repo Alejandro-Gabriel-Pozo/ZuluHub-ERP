@@ -164,3 +164,12 @@ matrizDeEstados("GrupoDeOpciones", {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   },
 });
+
+describe("las casillas del grupo", () => {
+  it("usan el color de la acción principal, no el del navegador, y las cifras son de ancho parejo", async () => {
+    await render(<Probado varias />);
+    const casilla = document.querySelector("input") as HTMLInputElement;
+    expect(getComputedStyle(casilla).accentColor).not.toBe("auto");
+    expect(getComputedStyle(document.body).fontVariantNumeric).toBe("tabular-nums");
+  });
+});

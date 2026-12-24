@@ -14,12 +14,12 @@
   list-style: none;
 }
 
+/* Nombre a la izquierda; a la derecha la cantidad y, debajo, la marca «Negativa»: no cambian de lugar según el largo del nombre. */
 .tarjeta {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--espacio-3);
+  column-gap: var(--espacio-3);
   padding: var(--espacio-3);
   border: var(--borde-grosor) solid var(--color-borde);
   border-radius: var(--radio-base);
@@ -28,16 +28,32 @@
 }
 
 .titulo {
+  grid-column: 1;
+  grid-row: 1 / span 2;
   font-weight: var(--tipo-peso-fuerte);
   overflow-wrap: anywhere;
 }
 
 .cantidad {
+  grid-column: 2;
+  justify-self: end;
+  font-weight: var(--tipo-peso-fuerte);
   font-variant-numeric: tabular-nums;
+}
+
+.tarjeta > :not(.titulo, .cantidad) {
+  grid-column: 2;
+  justify-self: end;
 }
 
 .acciones {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--espacio-3);
+  gap: var(--espacio-2);
+}
+
+/* Botones más angostos para que entren más por renglón. */
+.acciones > a,
+.acciones button {
+  padding-inline: var(--espacio-3);
 }

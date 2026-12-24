@@ -23,7 +23,10 @@
     "^src/modulos/catalogo/dominio/reparto-de-conjunto\\.ts$",
     "^src/modulos/cuenta_corriente/dominio/cobranza-a-cuenta\\.ts$",
     "^src/modulos/tarifas/dominio/cotizar\\.ts$",
+    "^src/modulos/presupuestos/dominio/totales\\.ts$",
     "^src/modulos/reservas/dominio/precio-pactado\\.ts$",
+    "^src/modulos/caja/dominio/caja-fuerte\\.ts$",
+    "^src/modulos/compras/dominio/reparto-del-gasto\\.ts$",
     "^src/modulos/saldos_de_partes/dominio/(distribucion|imputacion)\\.ts$"
   ]
 }
