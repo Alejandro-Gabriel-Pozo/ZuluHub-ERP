@@ -50,6 +50,10 @@ const EN_ORDEN = [
     migracion: archivoDe(".", "_datos_de_cobro_solo_gerente.sql"),
     reversion: archivoDe("reversiones", "_revertir_datos_de_cobro_solo_gerente.sql"),
   },
+  {
+    migracion: archivoDe(".", "_titular_y_cargo_solo_gerente.sql"),
+    reversion: archivoDe("reversiones", "_revertir_titular_y_cargo_solo_gerente.sql"),
+  },
 ];
 const juntos = async (archivos: readonly string[]) =>
   (await Promise.all(archivos.map(leer))).join("\n");

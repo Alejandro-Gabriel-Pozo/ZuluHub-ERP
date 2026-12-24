@@ -37,6 +37,10 @@
     "salon.dividir": {
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"
+    },
+    "salon.cerrar_sin_consumo": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
     }
   }
 }

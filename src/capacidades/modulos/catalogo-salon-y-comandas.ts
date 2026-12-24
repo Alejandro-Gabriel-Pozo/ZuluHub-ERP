@@ -47,6 +47,7 @@ export const MODULOS_DE_SALON_Y_COMANDAS = {
       "salon.cambiar_mesa": { capacidad: null, efecto: "COMPLETA_CIERRA" },
       "salon.unir": { capacidad: null, efecto: "COMPLETA_CIERRA" },
       "salon.dividir": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+      "salon.cerrar_sin_consumo": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     },
   },
 } as const;

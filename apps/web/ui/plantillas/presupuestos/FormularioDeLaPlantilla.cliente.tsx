@@ -6,6 +6,7 @@ import {
   TOPE_DE_CARACTERES_DEL_DATO_DE_PLANTILLA,
   TOPE_DE_CARACTERES_DEL_TIPO_DE_CUENTA,
 } from "../../../../../src/primitivas/texto/textos-de-presupuesto";
+import { LARGO_MAXIMO_DEL_NOMBRE_O_RAZON_SOCIAL } from "../../../../../src/primitivas/texto/nombre-o-razon-social";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { CampoDeArchivo } from "../../componentes/CampoDeArchivo";
@@ -24,6 +25,7 @@ export type DatosEscritosDeLaPlantilla = Readonly<{
   alias: string;
   firmante: string;
   cargo: string;
+  titular: string;
 }>;
 
 type ImagenVigente = Readonly<{ id: string; enlace: string | null }>;
@@ -35,6 +37,7 @@ const VACIO: DatosEscritosDeLaPlantilla = {
   alias: "",
   firmante: "",
   cargo: "",
+  titular: "",
 };
 
 const INICIAL: ResultadoDeHoja = { estado: "INICIAL" };
@@ -46,10 +49,13 @@ const ACEPTA = "image/png,image/jpeg";
  */
 export function FormularioDeLaPlantilla({
   inicial,
+  titularPropuesto = "",
   firma,
   accion,
 }: Readonly<{
   inicial: DatosEscritosDeLaPlantilla | null;
+  /** La razón social, para cuando no hay titular guardado; se puede cambiar o borrar. */
+  titularPropuesto?: string;
   firma: ImagenVigente | null;
   accion: (previo: ResultadoDeHoja, datos: FormData) => Promise<ResultadoDeHoja>;
 }>) {
@@ -58,7 +64,10 @@ export function FormularioDeLaPlantilla({
   useEffect(() => {
     if (ruta !== null) window.location.assign(ruta);
   }, [ruta]);
-  const [datos, setDatos] = useState(inicial ?? VACIO);
+  const [datos, setDatos] = useState(() => {
+    const base = inicial ?? VACIO;
+    return base.titular === "" ? { ...base, titular: titularPropuesto } : base;
+  });
   const escrito = (nombre: keyof DatosEscritosDeLaPlantilla) => ({
     nombre,
     valor: datos[nombre],
@@ -94,6 +103,12 @@ export function FormularioDeLaPlantilla({
             {...escrito("alias")}
             dato="alias-de-la-empresa"
             etiqueta={t("presupuestos.plantilla.alias")}
+          />
+          <Campo
+            {...escrito("titular")}
+            dato="titular-de-la-cuenta-de-la-empresa"
+            etiqueta={t("presupuestos.plantilla.titular")}
+            largoMaximo={LARGO_MAXIMO_DEL_NOMBRE_O_RAZON_SOCIAL}
           />
           <Campo
             {...escrito("firmante")}

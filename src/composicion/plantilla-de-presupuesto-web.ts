@@ -23,10 +23,28 @@ export function verLaPlantilla(d: DependenciasDePresupuestosWeb, contexto: Conte
               alias: vigente.plantilla.alias ?? "",
               firmante: vigente.plantilla.firmante,
               cargo: vigente.plantilla.cargo,
+              titular: vigente.plantilla.titular ?? "",
             },
             firma: vigente.firma,
           },
   );
+}
+
+/**
+ * La razón social que se propone como titular SOLO mientras no hay ninguna plantilla guardada (DEC-VEN-136: se puede borrar, y borrado queda borrado); `""` en otro caso o si no se puede leer.
+ */
+export async function proponerElTitular(
+  d: DependenciasDePresupuestosWeb,
+  contexto: ContextoOperativo,
+  hayPlantilla: boolean,
+): Promise<string> {
+  if (hayPlantilla) return "";
+  const r = await correr(
+    d,
+    () => d.consultas().verTitularPropuesto(contexto),
+    (razonSocial) => razonSocial ?? "",
+  );
+  return r.ok ? r.dato : "";
 }
 
 /** Una imagen elegida en el formulario y el id que le puso el servidor. */

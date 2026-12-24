@@ -822,6 +822,9 @@ describe("PantallaDeLaReserva", () => {
         await expect.element(ventana).toBeVisible();
         const items = ventana.element().querySelectorAll("li");
         const textos = [...items].map((li) => li.textContent);
+        const lista = ventana.element().querySelector("ul");
+        // Sin el margen del navegador: la separa la ventana, como al resto.
+        if (lista !== null) expect(getComputedStyle(lista).marginBlock).toBe("0px");
         await vista.unmount();
         return textos;
       };

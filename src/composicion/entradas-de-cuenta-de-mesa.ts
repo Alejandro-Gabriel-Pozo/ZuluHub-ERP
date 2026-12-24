@@ -91,6 +91,13 @@ const FORMA_DE_DIVIDIR = z.object({
   asignaciones: z.array(FORMA_DE_ASIGNACION).min(1).max(MAXIMO_DE_LINEAS_A_DIVIDIR),
 });
 
+/** Cerrar una cuenta sin consumo: el motivo (lo valida el servidor) y los platos que vio quien confirma. */
+const FORMA_DE_CERRAR_SIN_CONSUMO = z.object({
+  cuentaId: identificador,
+  motivo: texto,
+  lineasVistas: z.array(identificador).max(MAXIMO_DE_LINEAS_A_DIVIDIR),
+});
+
 const FORMA_DE_AGREGAR_AL_PEDIDO = z.object({
   cuentaId: identificador,
   lineaId: identificador,
@@ -143,6 +150,10 @@ export const leerElPedidoDeCorregirComensales = (
 
 export const leerElPedidoDeUnaCuenta = (crudo: unknown): Pedido<PedidoDeUnaCuenta> =>
   leer(FORMA_DE_UNA_CUENTA, crudo);
+
+export type PedidoDeCerrarSinConsumo = z.output<typeof FORMA_DE_CERRAR_SIN_CONSUMO>;
+export const leerElPedidoDeCerrarSinConsumo = (crudo: unknown): Pedido<PedidoDeCerrarSinConsumo> =>
+  leer(FORMA_DE_CERRAR_SIN_CONSUMO, crudo);
 
 export const leerElPedidoDeCambiarDeMesa = (crudo: unknown): Pedido<PedidoDeCambiarDeMesa> =>
   leer(FORMA_DE_CAMBIAR_DE_MESA, crudo);

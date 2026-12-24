@@ -17,6 +17,7 @@ import {
   agregarAlPedidoDeLaMesaDelSalon,
   agregarPromocionAlPedidoDeLaMesaDelSalon,
   cambiarDeMesaLaCuentaDelSalon,
+  cerrarSinConsumoLaCuentaDelSalon,
   corregirLosComensalesDeLaCuentaDelSalon,
   dividirLaCuentaDelSalon,
   guardarElPlanoDelSalon,
@@ -66,6 +67,10 @@ export async function quitarSinEnviarAccion(pedido: unknown): Promise<Respuesta<
 
 export async function liberarMesaAccion(pedido: unknown): Promise<Respuesta<unknown>> {
   return liberarLaMesaDelSalon(pedido);
+}
+
+export async function cerrarSinConsumoAccion(pedido: unknown) {
+  return cerrarSinConsumoLaCuentaDelSalon(pedido);
 }
 
 export async function cambiarDeMesaAccion(pedido: unknown): Promise<Respuesta<unknown>> {

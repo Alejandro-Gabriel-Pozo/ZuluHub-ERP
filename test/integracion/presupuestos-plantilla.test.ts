@@ -51,6 +51,7 @@ const DATOS: EntradaDeDatosDePlantilla = {
   alias: "prueba.alias",
   firmante: "Persona de Prueba",
   cargo: "Gerencia",
+  titular: "Hotel de Prueba SA",
 };
 
 /** Otro CBU inventado, con sus dígitos verificadores. */
@@ -253,72 +254,50 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
     { alias: "otro.alias" },
     { alias: "" },
     { firmante: "Otra Persona de Prueba" },
+    { cargo: "Administración" },
+    { titular: "Otra Razón de Prueba SA" },
+    { titular: "" },
   ];
 
-  it("un delegado cambia el cargo, pero ninguno de los seis datos de cobro y firma; la base lo frena aunque la aplicación no", async () => {
+  it("la plantilla no se delega, y ninguno de sus datos lo cambia quien no es el gerente, ni con SQL directo", async () => {
     const mundo = await crearMundoDeReservas(entornoBase, dueno, { plan: ["presupuestos"] });
-    const delegado = await rolPropio(mundo, ["presupuestos.configurar_documento"]);
-    const guardar = async (
-      quien: typeof delegado,
-      cambios: Record<string, unknown>,
-      firma?: string,
-    ) => {
-      const actual = (await vigente(mundo))?.plantilla;
-      const p = await pedido(mundo, actual?.version ?? 0);
-      return casos.guardarPlantillaDePresupuesto(quien, {
-        ...p,
-        datos: { ...DATOS, ...cambios },
-        ...(firma === undefined ? {} : { firmaId: firma }),
-      });
-    };
-    // La primera plantilla tampoco la carga el delegado.
-    expect(error(await guardar(delegado, {}))).toBe("SIN_PERMISO");
-    valor(await guardar(mundo.ctx(), {}));
-    valor(await guardar(delegado, { cargo: "Administración" }));
+    await expect(rolPropio(mundo, ["presupuestos.configurar_documento"])).rejects.toThrow();
+    const administrador = await sumarPersonaDeReservas(dueno, mundo, "ADMINISTRADOR");
+    valor(await casos.guardarPlantillaDePresupuesto(mundo.ctx(), await pedido(mundo, 0)));
     for (const cambios of COBRO) {
-      expect(error(await guardar(delegado, cambios))).toBe("SIN_PERMISO");
+      const p = { ...(await pedido(mundo, 1)), datos: { ...DATOS, ...cambios } };
+      expect(error(await casos.guardarPlantillaDePresupuesto(administrador(), p))).toBe(
+        "SIN_PERMISO",
+      );
     }
-    // Ni con otra imagen que ya estaba cargada, ni cargando una.
     const otraImagen = await cargar(mundo, png("otra firma"));
-    expect(error(await guardar(delegado, {}, otraImagen))).toBe("SIN_PERMISO");
-    const objetos = almacen.claves().length;
-    expect(
-      error(await casos.cargarImagenDePlantilla(delegado, { id: id(), bytes: png(id()) })),
-    ).toBe("SIN_PERMISO");
-    expect(almacen.claves()).toHaveLength(objetos);
-    const version = (await vigente(mundo))?.plantilla.version ?? 0;
-    expect(version).toBe(2);
-
-    const gerenteAjeno = otra.ctx().personaId!;
-    // La versión siguiente con UN dato cambiado, escrita directo con el rol de la aplicación y el contexto de esa persona.
-    const escribir = async (persona: string, columna: string, dato: string) => {
-      const contexto = comoEmpresa(empresaId(mundo.empresa), personaId(persona));
-      const s = await SesionDePrueba.abrir(propia.base, "pedernal_app", contexto);
-      const columnas = ["banco", "tipo_de_cuenta", "cbu", "alias", "firmante", "cargo", "firma_id"];
-      const valores = columnas.map((c) => (c === columna ? "$2" : c)).join(", ");
+    const quien = administrador().personaId!;
+    const escribir = async (persona: string, cambios: Record<string, string>) => {
+      const s = await sesionDe(mundo, persona);
       try {
-        return await s.intentar(
-          `insert into plantilla_de_presupuesto (id, empresa_id, version, ${columnas.join(", ")}, huella, creada_por)
-           select $1, empresa_id, version + 1, ${valores}, huella, $3
-             from plantilla_de_presupuesto where empresa_id = $4 and version = $5`,
-          [id(), dato, persona, mundo.empresa, version],
-        );
+        return await s.intentar(...insercion(mundo, persona, 1, cambios));
       } finally {
         await s.cerrar();
       }
     };
     const frenado = { ok: false, restriccion: "plantilla_datos_de_cobro_solo_gerente" };
-    for (const [columna, dato] of [
-      ["banco", "Otro banco inventado"],
-      ["tipo_de_cuenta", "Caja de ahorro"],
-      ["cbu", OTRO_CBU],
-      ["alias", "otro.alias"],
-      ["firmante", "Otra Persona de Prueba"],
-      ["firma_id", otraImagen],
-    ] as const) {
-      await expect(escribir(delegado.personaId!, columna, dato)).resolves.toMatchObject(frenado);
+    const unoPorColumna = {
+      banco: "Otro banco inventado",
+      tipo_de_cuenta: "Caja de ahorro",
+      cbu: OTRO_CBU,
+      alias: "otro.alias",
+      titular: "Otra Razón de Prueba SA",
+      firmante: "Otra Persona de Prueba",
+      cargo: "Administración",
+      firma_id: otraImagen,
+    };
+    for (const [columna, dato] of Object.entries(unoPorColumna)) {
+      await expect(escribir(quien, { [columna]: dato })).resolves.toMatchObject(frenado);
     }
-    await expect(escribir(gerenteAjeno, "cbu", OTRO_CBU)).resolves.toMatchObject(frenado);
+    // El gerente de otra empresa, y el propio una vez dado de baja, tampoco.
+    await expect(escribir(otra.ctx().personaId!, { cbu: OTRO_CBU })).resolves.toMatchObject(
+      frenado,
+    );
     const gerente = mundo.ctx().personaId!;
     await dueno.query("alter table membresia disable trigger user");
     await dueno.query(
@@ -326,11 +305,27 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
       [mundo.empresa, gerente],
     );
     await dueno.query("alter table membresia enable trigger user");
-    await expect(escribir(gerente, "cbu", OTRO_CBU)).resolves.toMatchObject(frenado);
+    await expect(escribir(gerente, { cbu: OTRO_CBU })).resolves.toMatchObject(frenado);
+    expect(await versiones(mundo)).toBe(1);
+  });
+
+  it("el titular es optativo, se valida como razón social y vacío queda sin titular", async () => {
+    const mundo = await crearMundoDeReservas(entornoBase, dueno, { plan: ["presupuestos"] });
+    const con = async (titular: string, version: number) =>
+      casos.guardarPlantillaDePresupuesto(mundo.ctx(), {
+        ...(await pedido(mundo, version)),
+        datos: { ...DATOS, titular },
+      });
+    expect(error(await con("<b>Hotel</b>", 0))).toBe("TEXTO_INVALIDO");
+    expect(error(await con("x".repeat(201), 0))).toBe("TEXTO_INVALIDO");
+    expect(valor(await con("  ", 0)).plantilla.titular).toBeNull();
+    // Repetir sin titular no crea otra versión.
+    expect(valor(await con("", 0)).yaEstaba).toBe(true);
+    expect(valor(await con("Hotel de Prueba SA", 1)).plantilla.titular).toBe("Hotel de Prueba SA");
     expect(await versiones(mundo)).toBe(2);
   });
 
-  it("cada cambio del gerente queda con los seis datos, anterior y nuevo; repetido no suma registro", async () => {
+  it("cada cambio del gerente queda con los datos protegidos, anterior y nuevo; repetido no suma registro", async () => {
     const mundo = await crearMundoDeReservas(entornoBase, dueno, { plan: ["presupuestos"] });
     const primero = await pedido(mundo, 0);
     valor(await casos.guardarPlantillaDePresupuesto(mundo.ctx(), primero));
@@ -349,22 +344,33 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
       [mundo.empresa],
     );
     expect(rows).toHaveLength(2);
-    const seis = {
+    const protegidos = {
       banco: DATOS.banco,
       tipoDeCuenta: DATOS.tipoDeCuenta,
       cbu: DATOS.cbu,
       alias: DATOS.alias,
+      titular: DATOS.titular,
       responsable: DATOS.firmante,
+      cargo: DATOS.cargo,
       imagenId: primero.firmaId,
     };
     expect(rows[1]).toMatchObject({
-      antes: seis,
-      despues: { ...seis, banco: "Otro banco inventado" },
+      antes: protegidos,
+      despues: { ...protegidos, banco: "Otro banco inventado" },
       quien: mundo.ctx().personaId,
     });
   });
 
-  const COLUMNAS = ["banco", "tipo_de_cuenta", "cbu", "alias", "firmante", "cargo", "firma_id"];
+  const COLUMNAS = [
+    "banco",
+    "tipo_de_cuenta",
+    "cbu",
+    "alias",
+    "titular",
+    "firmante",
+    "cargo",
+    "firma_id",
+  ];
   /** La versión siguiente a `version`, escrita directo con SQL; `cambios` son columnas y su valor nuevo. */
   const insercion = (
     mundo: MundoDeReservas,
@@ -388,7 +394,7 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
       comoEmpresa(empresaId(mundo.empresa), personaId(persona)),
     );
 
-  it("con SQL directo: el gerente cambia el CBU y el delegado el cargo; la versión de otra empresa no se mezcla", async () => {
+  it("con SQL directo: el gerente cambia el CBU; la versión de otra empresa no se mezcla", async () => {
     const ajeno = await crearMundoDeReservas(entornoBase, dueno, { plan: ["presupuestos"] });
     valor(
       await casos.guardarPlantillaDePresupuesto(ajeno.ctx(), {
@@ -398,30 +404,17 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
     );
     const mundo = await crearMundoDeReservas(entornoBase, dueno, { plan: ["presupuestos"] });
     valor(await casos.guardarPlantillaDePresupuesto(mundo.ctx(), await pedido(mundo, 0)));
-    const delegado = await rolPropio(mundo, ["presupuestos.configurar_documento"]);
-    const escribir = async (persona: string, version: number, cambios: Record<string, string>) => {
-      const s = await sesionDe(mundo, persona);
-      try {
-        const r = await s.intentar(...insercion(mundo, persona, version, cambios));
-        if (r.ok) await s.confirmar();
-        return r;
-      } finally {
-        await s.cerrar();
-      }
-    };
-    // La otra empresa tiene su versión 1 con otro CBU: el cargo del delegado se compara con la versión 1 PROPIA y pasa.
-    await expect(
-      escribir(delegado.personaId!, 1, { cargo: "Administración" }),
-    ).resolves.toMatchObject({ ok: true, filas: 1 });
-    await expect(escribir(delegado.personaId!, 2, { cbu: OTRO_CBU })).resolves.toMatchObject({
-      ok: false,
-      codigo: "23514",
-    });
-    await expect(escribir(mundo.ctx().personaId!, 2, { cbu: OTRO_CBU })).resolves.toMatchObject({
-      ok: true,
-      filas: 1,
-    });
-    expect(await versiones(mundo)).toBe(3);
+    const gerente = mundo.ctx().personaId!;
+    const s = await sesionDe(mundo, gerente);
+    try {
+      await expect(
+        s.intentar(...insercion(mundo, gerente, 1, { cbu: OTRO_CBU })),
+      ).resolves.toMatchObject({ ok: true, filas: 1 });
+      await s.confirmar();
+    } finally {
+      await s.cerrar();
+    }
+    expect(await versiones(mundo)).toBe(2);
     expect(await versiones(ajeno)).toBe(1);
   });
 
@@ -464,35 +457,63 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
     }
   });
 
-  it("la reversión de 0241 frena con la plantilla delegada y repone el piso de 0223", async () => {
-    const carpeta = join(CARPETA_DE_MIGRACIONES, "reversiones");
-    const reversion = await readFile(
-      join(carpeta, "0241_revertir_datos_de_cobro_solo_gerente.sql"),
-      "utf8",
-    );
-    const piso = () =>
-      dueno.query(
-        "select accion, tipo, autor, version from piso_de_plataforma where accion like 'presupuestos.%' order by 1",
-      );
-    // Hay roles propios con la plantilla delegada (de la prueba de arriba).
-    await dueno.query("begin");
-    await expect(dueno.query(reversion)).rejects.toThrow(/delegada/);
-    await dueno.query("rollback");
-    await dueno.query("begin");
-    await dueno.query("set local session_replication_role = replica");
-    await dueno.query("delete from version_de_rol");
-    await dueno.query("set local session_replication_role = origin");
-    await dueno.query(reversion);
-    const despues = await piso();
-    await dueno.query("rollback");
-    expect(despues.rows).toEqual([
-      {
-        accion: "presupuestos.configurar_documento",
-        tipo: "SOLO_GERENTE",
-        autor: "migracion:0223",
-        version: 1,
-      },
+  it("0252 frena con la plantilla delegada o con otro piso; 0241 no se revierte antes; revertir, repetir y reaplicar", async () => {
+    const leer = (ruta: string) => readFile(join(CARPETA_DE_MIGRACIONES, ruta), "utf8");
+    const migracion = await leer("0252_titular_y_cargo_solo_gerente.sql");
+    const reversion = await leer("reversiones/0252_revertir_titular_y_cargo_solo_gerente.sql");
+    const de0241 = await leer("reversiones/0241_revertir_datos_de_cobro_solo_gerente.sql");
+    const pisos = async () =>
+      (
+        await dueno.query<{ accion: string; autor: string }>(
+          "select accion, autor from piso_de_plataforma where accion like 'presupuestos.%' order by 1",
+        )
+      ).rows;
+    // Un rol propio cualquiera, para después ponerle a mano la plantilla (con el piso puesto no se puede).
+    await rolPropio(m, ["presupuestos.ver"]);
+    const conTitular = await pisos();
+    expect(conTitular).toEqual([
+      { accion: "presupuestos.cambiar_datos_de_cobro", autor: "migracion:0241" },
+      { accion: "presupuestos.configurar_documento", autor: "migracion:0252" },
     ]);
+    const falla = async (texto: string, mensaje: RegExp) => {
+      await dueno.query("savepoint intento");
+      await expect(dueno.query(texto)).rejects.toThrow(mensaje);
+      await dueno.query("rollback to savepoint intento");
+    };
+    await dueno.query("begin");
+    try {
+      await falla(de0241, /0252 sigue aplicada/);
+      // Con titulares guardados (de las pruebas de arriba) no se borra la columna.
+      await falla(reversion, /hay titulares/);
+      await dueno.query("set local session_replication_role = replica");
+      await dueno.query("delete from plantilla_de_presupuesto");
+      await dueno.query("set local session_replication_role = origin");
+      await dueno.query(reversion);
+      expect(await pisos()).toEqual([conTitular[0]]);
+      await falla(reversion, /no está aplicada/);
+      // Un rol propio con la plantilla delegada (posible sin el piso) frena la migración.
+      await dueno.query("set local session_replication_role = replica");
+      const { rowCount } = await dueno.query(
+        `update version_de_rol set acciones = array_append(acciones, 'presupuestos.configurar_documento')
+          where (empresa_id, rol_id, numero) = (select empresa_id, rol_id, numero from version_de_rol order by numero desc limit 1)`,
+      );
+      await dueno.query("set local session_replication_role = origin");
+      if (rowCount === 0) throw new Error("la prueba necesita un rol propio");
+      await falla(migracion, /delegada/);
+      await dueno.query("set local session_replication_role = replica");
+      await dueno.query(
+        "update version_de_rol set acciones = array_remove(acciones, 'presupuestos.configurar_documento')",
+      );
+      await dueno.query("set local session_replication_role = origin");
+      await falla(
+        `insert into piso_de_plataforma (accion, tipo, autor) values ('presupuestos.configurar_documento', 'TODOS_LOS_ROLES', 'prueba'); ${migracion}`,
+        /otro piso/,
+      );
+      await dueno.query(migracion);
+      expect(await pisos()).toEqual(conTitular);
+    } finally {
+      await dueno.query("rollback");
+    }
   });
 
   it("con el módulo cerrado, como está hoy, ni el gerente pasa", async () => {
@@ -534,12 +555,13 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
     await dueno.query("set local session_replication_role = replica");
     await dueno.query("delete from plantilla_de_presupuesto");
     await dueno.query("delete from archivo_de_presupuesto");
-    // Los roles con la plantilla delegada (de las pruebas anteriores) se van: la 0241 no revierte con ellos.
-    await dueno.query("delete from version_de_rol");
     await dueno.query("set local session_replication_role = origin");
-    await dueno.query(
-      await readFile(join(carpeta, "0241_revertir_datos_de_cobro_solo_gerente.sql"), "utf8"),
-    );
+    for (const previa of [
+      "0252_revertir_titular_y_cargo_solo_gerente.sql",
+      "0241_revertir_datos_de_cobro_solo_gerente.sql",
+    ]) {
+      await dueno.query(await readFile(join(carpeta, previa), "utf8"));
+    }
     await dueno.query(antes);
     await dueno.query(reversion);
     const quedan = await dueno.query<{ t: string | null; piso: string }>(

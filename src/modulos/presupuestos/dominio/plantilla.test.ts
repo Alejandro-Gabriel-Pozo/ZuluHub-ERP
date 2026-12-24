@@ -10,6 +10,7 @@ const entrada = (cambios: Partial<EntradaDeDatosDePlantilla> = {}): EntradaDeDat
   alias: "prueba.alias",
   firmante: "Persona de Prueba",
   cargo: "Gerencia",
+  titular: " Hotel de  Prueba SA ",
   ...cambios,
 });
 
@@ -24,19 +25,21 @@ describe("los datos de la plantilla", () => {
         alias: "prueba.alias",
         firmante: "Persona de Prueba",
         cargo: "Gerencia",
+        titular: "Hotel de Prueba SA",
       },
     });
   });
 
   it("lo optativo vacío o en blanco es «no hay»", () => {
     const r = datosDePlantillaDesdeEntrada(
-      entrada({ banco: "", tipoDeCuenta: " ", cbu: "", alias: "" }),
+      entrada({ banco: "", tipoDeCuenta: " ", cbu: "", alias: "", titular: "  " }),
     );
     expect(r.ok && r.valor).toMatchObject({
       banco: null,
       tipoDeCuenta: null,
       cbu: null,
       alias: null,
+      titular: null,
     });
   });
 
@@ -46,6 +49,9 @@ describe("los datos de la plantilla", () => {
     ["CBU mal", { cbu: "0000123200000000456781" }],
     ["alias mal", { alias: "corto" }],
     ["banco con marcas", { banco: "<b>" }],
+    ["titular con marcas", { titular: "<b>Hotel</b>" }],
+    ["titular sin letras", { titular: "30-12345678-1" }],
+    ["titular largo", { titular: "a".repeat(201) }],
     ["firmante largo", { firmante: "a".repeat(101) }],
     ["tipo de cuenta largo", { tipoDeCuenta: "a".repeat(61) }],
   ])("rechaza: %s", (_caso, cambios) => {

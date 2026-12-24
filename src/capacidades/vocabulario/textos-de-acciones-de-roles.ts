@@ -187,6 +187,7 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.salon.cambiar_mesa": nombre("Cambiar una cuenta de mesa"),
   "roles.accion.salon.unir": nombre("Unir mesas"),
   "roles.accion.salon.dividir": nombre("Dividir una cuenta"),
+  "roles.accion.salon.cerrar_sin_consumo": nombre("Cerrar cuenta sin consumo"),
   "roles.accion.partes.ver": nombre("Ver clientes y proveedores"),
   "roles.accion.partes.crear": nombre("Crear clientes y proveedores"),
   "roles.accion.partes.editar": nombre("Editar clientes y proveedores"),
