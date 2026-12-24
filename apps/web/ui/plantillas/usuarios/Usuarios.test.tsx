@@ -276,3 +276,41 @@ describe("«Reactivar» en la ficha de una persona desactivada (U3, parte B)", (
     expect(page.getByRole("link", { name: "Reactivar" }).elements()).toHaveLength(0);
   });
 });
+
+describe("ficha de usuario: un solo botón lleno", () => {
+  const guardarSinEnviar: AccionDeFormulario = () => Promise.resolve({ error: null });
+  const sucursales = {
+    editor: armarElEditorDeSucursales([{ id: "s-1", nombre: "Centro", marcada: true }]),
+    accion: guardarSinEnviar,
+  };
+  const empleado = lista.usuarios[3] as (typeof lista.usuarios)[number];
+
+  it("con el rol editable, el «Guardar» lleno es el del rol y el de sucursales es secundario", async () => {
+    await render(
+      <PantallaDeFichaDeUsuario
+        ficha={armarLaFichaDeUsuario(empleado)}
+        rol={{
+          editor: {
+            rotulo: "Rol",
+            guardar: "Guardar",
+            valorInicial: "r-1",
+            opciones: [{ id: "r-1", etiqueta: "Cajero" }],
+          } as never,
+          accion: guardarSinEnviar,
+        }}
+        sucursales={sucursales}
+      />,
+    );
+    const botones = page.getByRole("button", { name: "Guardar" }).elements();
+    expect(botones.map((b) => b.getAttribute("data-variante"))).toEqual(["primaria", "secundaria"]);
+  });
+
+  it("sin rol editable, el de sucursales es el lleno", async () => {
+    await render(
+      <PantallaDeFichaDeUsuario ficha={armarLaFichaDeUsuario(empleado)} sucursales={sucursales} />,
+    );
+    await expect
+      .element(page.getByRole("button", { name: "Guardar" }))
+      .toHaveAttribute("data-variante", "primaria");
+  });
+});
