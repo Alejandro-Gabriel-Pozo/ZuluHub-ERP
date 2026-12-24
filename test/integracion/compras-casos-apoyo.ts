@@ -310,7 +310,7 @@ export async function montarCompras(
     reglas,
     stock: crearPuertosDeStock({ reglas }),
     egresoDeCaja: crearEgresoDeCaja(reglas),
-    ingresoDeCaja: crearIngresoDeCaja(),
+    ingresoDeCaja: crearIngresoDeCaja(reglas),
     salidasDeCaja: crearSalidasParaCompras(),
     libroDeProveedores: libroConFalla(),
     almacen,
