@@ -2,7 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import "../../tokens.css";
-import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import {
+  errorDeCodigo,
+  type Respuesta,
+} from "../../../../../src/capacidades/experiencia/respuesta";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { armarLosTextosDeImprimir } from "../../patrones/papel/textos-de-imprimir";
 import { textosDeLaVenta, type ProductoDeLaVenta } from "../venta/modelo-de-venta-rapida";
@@ -310,6 +313,54 @@ describe.each([390, 1280])("cerrar sin consumo en una mesa dividida (%i px)", (a
       expect(r.top).toBeLessThan(window.innerHeight);
     },
   );
+});
+
+describe.each([390, 1280])("cerrar sin consumo cuando la cuenta cambió (%i px)", (ancho) => {
+  const CAMBIO = "La cuenta cambió mientras la mirabas. Revisala y volvé a intentar.";
+  it("la confirmación se cierra, el motivo del rechazo queda a la vista y al reabrir se mandan los platos de ahora", async () => {
+    await page.viewport(ancho, 844);
+    const a = acciones();
+    a.cerrarSinConsumo
+      .mockResolvedValueOnce({ ok: false, error: errorDeCodigo("SALON_CUENTA_CAMBIO") })
+      .mockResolvedValueOnce({ ok: true, dato: { avisos: [], yaExistia: false } as never });
+    const puede = {
+      enviar: true,
+      imprimir: true,
+      reimprimir: false,
+      cobrar: true,
+      unir: false,
+      dividir: false,
+      cerrarSinConsumo: true,
+    };
+    const con = (platos: ReturnType<typeof linea>[]) => ({
+      ...dividida,
+      cuentas: [cuenta(1, [linea("a", "ENVIADA", "Milanesa")]), cuenta(2, platos)],
+    });
+    const vista = await render(pantalla(a, { puede }, con([linea("b", "ENVIADA", "Flan")])));
+    const cerrar = async () => {
+      await userEvent.click(page.getByRole("button", { name: "Cerrar cuenta sin consumo" }));
+      await userEvent.fill(page.getByRole("dialog").getByLabelText("Motivo"), "se fueron");
+      await userEvent.click(page.getByRole("button", { name: "Cerrar sin cobrar" }));
+    };
+    await userEvent.click(cuentaN(2));
+    await cerrar();
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    expect(router.refresh).toHaveBeenCalled();
+    expect(page.getByText(CAMBIO).elements()).toHaveLength(1);
+    const aviso = page.getByText(CAMBIO).element();
+    await expect.poll(() => document.activeElement?.contains(aviso)).toBe(true);
+    expect(aviso.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+    expect(aviso.getBoundingClientRect().top).toBeLessThan(window.innerHeight);
+    // Lo que trajo la recarga: otro agregó un plato.
+    await vista.rerender(
+      pantalla(a, { puede }, con([linea("b", "ENVIADA", "Flan"), linea("n", "ENVIADA", "Café")])),
+    );
+    await cerrar();
+    expect(
+      a.cerrarSinConsumo.mock.calls.map((c) => (c[0] as { lineasVistas: string[] }).lineasVistas),
+    ).toEqual([["b"], ["b", "n"]]);
+    await expect.element(page.getByText(CAMBIO)).not.toBeInTheDocument();
+  });
 });
 
 describe.each([390, 1280])("mesa dividida: título y alto de los platos (%i px)", (ancho) => {

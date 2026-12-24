@@ -192,7 +192,7 @@ export function PantallaDeLaMesa({
           <Insignia tono="info">{mesa.unida}</Insignia>
         </div>
       )}
-      {error === null ? null : <ErrorDeRespuesta error={error} />}
+      {error === null || sinConsumo.muestraElError ? null : <ErrorDeRespuesta error={error} />}
       {sinConsumo.hoja}
 
       {mesa.modo === "LIBRE" ? (
