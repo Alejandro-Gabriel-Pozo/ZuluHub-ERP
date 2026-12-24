@@ -565,6 +565,8 @@ describe("el repositorio real", () => {
       "dinero-importe-prorrateo-y-moneda",
       // El reparto de un precio escrito a mano entre las noches (Reservas T3): dinero puro.
       "reservas-dominio-precio-pactado",
+      // El reparto de un asiento entre centros de costo y de un pago entre los cargos (libro de saldos): cálculo puro de dinero; 100 %.
+      "saldos-de-partes-reparto-por-centro-de-costo-e-imputacion",
       // Food cost y margen (02/12/2026): cálculo puro de dinero con el redondeo del sistema; 100 % como el resto.
       "stock-precio-sin-iva-food-cost-y-margen",
       // Cotizar una tarifa (14/12/2026, T2 de Reservas): el precio de cada noche, cálculo puro de dinero; 100 %.

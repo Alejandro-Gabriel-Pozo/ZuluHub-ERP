@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLASES_DE_ASIENTO, SENTIDOS, claseDe } from "./clases";
+import { CLASE_DE_LA_SENA, CLASES_DE_ASIENTO, SENTIDOS, claseDe } from "./clases";
 
 describe("las clases de asiento", () => {
   it("no repiten (sentido, clase) y todas tienen un sentido y un signo conocidos", () => {
@@ -85,6 +85,32 @@ describe("las clases de asiento", () => {
       admiteVencimiento: false,
     });
     expect(claseDe("A_PAGAR", "NOTA_DE_CREDITO_DE_VENTA")).toBeNull();
+  });
+
+  it("las clases de A_PAGAR, con su signo: solo el cargo de factura admite vencimiento y solo el ajuste exige detalle", () => {
+    expect(
+      CLASES_DE_ASIENTO.filter((c) => c.sentido === "A_PAGAR").map((c) => [
+        c.clase,
+        c.signo,
+        c.exigeDetalle,
+        c.admiteVencimiento,
+      ]),
+    ).toEqual([
+      ["CARGO_DE_FACTURA_DE_COMPRA", "+", false, true],
+      ["NOTA_DE_CREDITO_DE_COMPRA", "-", false, false],
+      ["PAGO_A_PROVEEDOR", "-", false, false],
+      ["REINTEGRO_DE_PROVEEDOR", "+", false, false],
+      ["NOTA_DE_DEBITO_DE_COMPRA", "+", false, false],
+      ["CREDITO_A_FAVOR", "-", false, false],
+      ["RETENCION_PRACTICADA", "-", false, false],
+      ["AJUSTE_DE_SALDO", "±", true, false],
+      ["COMPENSACION", "-", false, false],
+    ]);
+  });
+
+  it("la clase de la seña es la de A_COBRAR que se llama así", () => {
+    expect(CLASE_DE_LA_SENA).toBe("SENA");
+    expect(claseDe("A_COBRAR", CLASE_DE_LA_SENA)?.signo).toBe("-");
   });
 
   it("claseDe distingue por sentido: una clase de otro sentido o inventada no existe", () => {

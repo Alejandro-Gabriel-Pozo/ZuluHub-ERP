@@ -165,6 +165,49 @@ describe("distribuirPorCentroDeCosto", () => {
   });
 });
 
+describe("los rechazos, uno por uno", () => {
+  const usd = (texto: string): Importe => ({ ...imp(texto), moneda: "USD" as typeof ARS });
+
+  it("cada entrada que no se puede repartir dice DISTRIBUCION_INVALIDA, también con otra moneda en una imputación o en un pendiente", () => {
+    const rechazo = { ok: false, error: "DISTRIBUCION_INVALIDA" };
+    expect(repartir("0.00")).toEqual(rechazo);
+    expect(repartir("10.00", [[A, "0.00"]])).toEqual(rechazo);
+    expect(repartir("10.00", [[A, "10.01"]])).toEqual(rechazo);
+    expect(
+      distribuirPorCentroDeCosto({
+        importe: imp("10.00"),
+        imputaciones: [{ centroDeCosto: A, importe: usd("10.00") }],
+        pendientePorCentro: [],
+      }),
+    ).toEqual(rechazo);
+    expect(
+      distribuirPorCentroDeCosto({
+        importe: imp("10.00"),
+        imputaciones: [{ centroDeCosto: A, importe: imp("10.00") }],
+        pendientePorCentro: [{ centroDeCosto: B, pendiente: usd("1.00") }],
+      }),
+    ).toEqual(rechazo);
+  });
+
+  it("«sin centro» va al final sea cual sea el lado en que se lo compare", () => {
+    expect(compararCentros(null, A)).toBe(1);
+    expect(compararCentros(A, null)).toBe(-1);
+  });
+
+  it("no es válida: un renglón en cero, un renglón en otra moneda, ni un importe cero sin renglones", () => {
+    expect(
+      distribucionValida(imp("-10.00"), [
+        { centroDeCosto: A, importe: imp("-10.00") },
+        { centroDeCosto: B, importe: imp("0.00") },
+      ]),
+    ).toBe(false);
+    expect(distribucionValida(imp("10.00"), [{ centroDeCosto: A, importe: usd("10.00") }])).toBe(
+      false,
+    );
+    expect(distribucionValida(imp("0.00"), [])).toBe(false);
+  });
+});
+
 describe("conSigno, distribucionDelEspejo y distribucionValida", () => {
   const r = [
     { centroDeCosto: A, importe: imp("3.34") },

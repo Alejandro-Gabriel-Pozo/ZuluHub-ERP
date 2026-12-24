@@ -29,8 +29,10 @@ export type ErrorDeDistribucion = "DISTRIBUCION_INVALIDA";
 /** El orden fijo de los centros: por sucursal ascendente; «sin centro de costo» al final. */
 export function compararCentros(a: CentroDeCosto, b: CentroDeCosto): number {
   if (a === b) return 0;
+  // Stryker disable next-line ConditionalExpression: `null < texto` es falso, así que la comparación de abajo también devuelve 1.
   if (a === null) return 1;
   if (b === null) return -1;
+  // Stryker disable next-line EqualityOperator: los iguales ya salieron arriba; `<` y `<=` dan lo mismo.
   return a < b ? -1 : 1;
 }
 
@@ -73,6 +75,7 @@ export function distribuirPorCentroDeCosto(
   if (resto.unidades < 0n) return err("DISTRIBUCION_INVALIDA");
 
   const renglones: Reparto[] = [...entrada.imputaciones];
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: repartir un resto de cero no deja renglones (`normalizar` descarta los ceros).
   if (resto.unidades > 0n) {
     const pesos = normalizar(
       entrada.pendientePorCentro
@@ -88,6 +91,7 @@ export function distribuirPorCentroDeCosto(
       );
       for (const [i, parte] of partes.entries()) {
         const peso = pesos[i];
+        // Stryker disable next-line ConditionalExpression: hay un peso por cada parte; la guarda es para el tipo.
         if (peso !== undefined)
           renglones.push({ centroDeCosto: peso.centroDeCosto, importe: parte });
       }
@@ -101,12 +105,14 @@ export function conSigno(reparto: readonly Reparto[], signo: "+" | "-"): Reparto
   const cero = reparto[0] === undefined ? null : importeCero(reparto[0].importe.moneda);
   return reparto.map((r) => ({
     centroDeCosto: r.centroDeCosto,
+    // Stryker disable next-line ConditionalExpression: sin renglones no hay nada que mapear, y con renglones `cero` nunca es nulo.
     importe: signo === "+" || cero === null ? r.importe : restar(cero, r.importe),
   }));
 }
 
 /** El reparto del espejo de un asiento: el del original, negado EXACTO (lo exige la base al confirmar). */
 export function distribucionDelEspejo(original: readonly Reparto[]): Reparto[] {
+  // Stryker disable next-line StringLiteral: cualquier signo que no sea "+" niega.
   return conSigno(original, "-");
 }
 
@@ -115,12 +121,14 @@ export function distribucionDelEspejo(original: readonly Reparto[]): Reparto[] {
  * importe. Es la misma regla que la base impone al confirmar (`asiento_de_saldo_verificar_distribucion`): decirlo antes evita el error recién al `COMMIT`.
  */
 export function distribucionValida(importe: Importe, reparto: readonly Reparto[]): boolean {
+  // Stryker disable next-line LogicalOperator,ConditionalExpression: cada mitad la vuelve a cubrir la suma exacta y el signo de cada renglón, salvo importe cero sin renglones, que fija la prueba «importe cero».
   if (reparto.length === 0 || importe.unidades === 0n) return false;
   const centros = new Set<CentroDeCosto>();
   let suma = importeCero(importe.moneda);
   for (const r of reparto) {
     if (centros.has(r.centroDeCosto) || r.importe.moneda !== importe.moneda) return false;
     centros.add(r.centroDeCosto);
+    // Stryker disable next-line EqualityOperator: el cero ya se rechazó (renglón) o termina rechazado por la suma (importe); `>` y `>=` dan lo mismo.
     if (r.importe.unidades === 0n || r.importe.unidades > 0n !== importe.unidades > 0n)
       return false;
     suma = sumar(suma, r.importe);
