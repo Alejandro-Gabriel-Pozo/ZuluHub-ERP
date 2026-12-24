@@ -232,6 +232,7 @@ export function PantallaDeLaMesa({
           textos={textosDeDividir}
           puedeCobrar={puede.cobrar}
           enviarAntesDeCobrar={textos.enviarAntesDeCobrar}
+          pedirAntesDeCobrar={textos.pedirAntesDeCobrar}
           elegida={hija?.cuentaId ?? null}
           ocupado={ocupado}
           alCobrar={(c) => {
@@ -323,6 +324,7 @@ export function PantallaDeLaMesa({
               mesa.hayParaEnviar || mesa.hayEnEspera || mesa.sinPlatos || mesa.totalACobrar === null
             }
             faltaEnviar={mesa.hayParaEnviar}
+            faltaPedir={mesa.hayEnEspera}
             alCobrar={() => {
               router.push(rutaDeCobrarLaMesa(mesaId));
             }}
