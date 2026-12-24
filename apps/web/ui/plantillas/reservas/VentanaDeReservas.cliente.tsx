@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useContext, useActionState, useState, type ReactNode } from "react";
+import { useContext, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { ContextoDeAlcance } from "./AvisoDeAlcance.cliente";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../componentes/Aviso";
@@ -70,6 +70,11 @@ export function VentanaDeReservas({
   // El resultado que había al abrir: la ventana queda abierta hasta que llega OTRO resultado sin error (el envío salió bien). Se deriva en vez de cerrarla desde un efecto.
   const [abiertaCon, setAbiertaCon] = useState<Resultado | null>(null);
   const abierta = abiertaCon !== null && (resultado === abiertaCon || resultado.error !== null);
+  // Con un rechazo, el foco va al aviso y lo trae a la vista: con el formulario largo quedaba arriba, fuera de la pantalla, y parecía que el botón no había hecho nada.
+  const aviso = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (resultado.error !== null) aviso.current?.focus();
+  }, [resultado]);
   const setAbierta = (abrirla: boolean): void => {
     // «Otra persona cambió esta tarifa. Volvé a abrirla.»: al cerrar se piden de nuevo los datos, o al reabrir vería lo viejo y volvería a ser rechazado.
     if (!abrirla && resultado.error?.codigo === "RESERVAS_TARIFA_CAMBIO") router.refresh();
@@ -96,7 +101,11 @@ export function VentanaDeReservas({
         <form action={enviar} onReset={sinReiniciar}>
           <ProveedorDeEnvioDeFormulario value={enviando}>
             <Pila separacion={3}>
-              {resultado.error === null ? null : <ErrorDeRespuesta error={resultado.error} />}
+              {resultado.error === null ? null : (
+                <div ref={aviso} tabIndex={-1}>
+                  <ErrorDeRespuesta error={resultado.error} />
+                </div>
+              )}
               {children}
               {alcance === null ? null : (
                 <p>
