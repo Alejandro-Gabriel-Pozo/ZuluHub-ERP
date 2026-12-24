@@ -2,7 +2,7 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
  * Los datos de la pantalla «Cargar reserva» de Reservas en el registro de datos (ver `registro.ts`): el huésped (titular, contacto y documento del titular; DEC-RES-042) y, por cada habitación, qué
- * habitación, qué noches, qué producto y cama, cuánta gente y el importe pactado. Los largos, los rangos y las formas viven UNA vez, en las primitivas y en `src/modulos/reservas/dominio/` (la ficha del
+ * habitación, qué noches, qué producto y cama, cuánta gente. Los largos, los rangos y las formas viven UNA vez, en las primitivas y en `src/modulos/reservas/dominio/` (la ficha del
  * dato): la pantalla no escribe ningún número. No se reusan los datos de «Clientes» ni «Facturación» (mismo contenido, pero otro módulo, otro permiso y otro propósito).
  */
 
@@ -150,9 +150,5 @@ export const DATOS_DE_CARGAR_RESERVA = {
     ),
     "estadias.editar",
     "Corregir cuántos menores se alojan en UNA habitación.",
-  ),
-  "importe-pactado-de-la-estadia": deLaHabitacion(
-    "src/primitivas/dinero/forma-del-importe.ts",
-    "El importe pactado de cada habitación (opcional, en pesos): texto decimal con punto y hasta dos decimales.",
   ),
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

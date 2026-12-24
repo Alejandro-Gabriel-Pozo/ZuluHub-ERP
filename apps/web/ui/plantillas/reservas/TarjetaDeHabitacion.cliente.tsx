@@ -4,7 +4,6 @@ import { useId } from "react";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
-import { CampoImporte } from "../../componentes/CampoImporte";
 import { Selector } from "../../componentes/Selector";
 import estilos from "./CargarReserva.module.css";
 import type { TextosDeCargarReserva } from "./modelo-de-cargar-reserva";
@@ -21,7 +20,7 @@ import {
 
 /**
  * Una habitación de «Cargar reserva» (maqueta v1, DEC-RES-043): la habitación, de qué día a qué día (con la línea viva de las noches), el producto que ESA habitación ofrece, la cama que ese
- * producto ofrece, cuántos adultos y menores y, si se pacta, el importe. Si los ocupantes superan las plazas del producto, un aviso (no impide guardar). Cada campo viaja en el formulario con su
+ * producto ofrece, cuántos adultos y menores. Si los ocupantes superan las plazas del producto, un aviso (no impide guardar). Cada campo viaja en el formulario con su
  * nombre `h<posición>.<campo>`; la cama con una sola opción va apagada y no viaja (el servidor la completa). «Quitar» solo sale si hay más de una habitación.
  */
 export function TarjetaDeHabitacion({
@@ -118,7 +117,7 @@ export function TarjetaDeHabitacion({
           deshabilitado={camas.length <= 1}
         />
       </div>
-      <div className={estilos["tres"]}>
+      <div className={reservas["dos"]}>
         <Campo
           dato="adultos-de-la-estadia"
           etiqueta={textos.adultos}
@@ -136,13 +135,6 @@ export function TarjetaDeHabitacion({
           autoComplete="off"
           valor={tarjeta.menores}
           alCambiar={(v) => alCambiar("menores", v)}
-        />
-        <CampoImporte
-          dato="importe-pactado-de-la-estadia"
-          etiqueta={textos.importe}
-          nombre={nombreDeCampo(posicion, "importePactado")}
-          valor={tarjeta.importe}
-          alCambiar={(v) => alCambiar("importe", v)}
         />
       </div>
       {exceso === null ? null : (
