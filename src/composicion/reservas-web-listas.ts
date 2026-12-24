@@ -83,6 +83,7 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "verReserva"
     | "precioDeLaEstadia"
     | "opcionesDePrecio"
+    | "repartoDelPrecioAMano"
     | "cortesiasPorUsuarioYDia"
     | "estadiasSinPrecio"
   >;

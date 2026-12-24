@@ -46,7 +46,7 @@ export type PrecioPedido = Readonly<{
   motivoDeCortesia?: string | null | undefined;
   /** Solo para la cortesía (total cero): la única noche sin precio que se regala (`AAAA-MM-DD`). Sin `productoId`, el concepto lo elige el servidor. */
   noche?: string | undefined;
-  /** Solo con tarifa: lo que la persona vio, noche por noche, antes de guardar. Si la tarifa ya da otra cosa, no se pacta (`VERSION_DESACTUALIZADA`). No cambia la huella: es una condición, no el pedido. */
+  /** Lo que la persona vio, noche por noche, antes de guardar (tarifa o total a mano). Si ya no es lo que quedaría, no se pacta (`VERSION_DESACTUALIZADA`). No cambia la huella: es una condición, no el pedido. */
   visto?: readonly TotalDeUnaNoche[] | undefined;
 }>;
 
@@ -65,6 +65,7 @@ export type PrecioLeido =
       total: string;
       motivoDeCortesia: string | null;
       noche: string | null;
+      visto: readonly TotalDeUnaNoche[] | null;
     }>;
 
 /** Los motivos se validan una sola vez, al leer: sin espacios de más y de 1 a 200 caracteres. */
@@ -83,11 +84,11 @@ export function leerElPrecio(pedido: PrecioPedido): Resultado<PrecioLeido, Error
   const { id, tarifaId, productoId, total, noche } = pedido;
   if (typeof id !== "string" || !ES_UUID.test(id)) return err("IDENTIFICADOR_INVALIDO");
   const manual = productoId !== undefined || total !== undefined || noche !== undefined;
+  const visto = pedido.visto === undefined ? ok(null) : leerLoVisto(pedido.visto);
   if (tarifaId !== undefined) {
     if (manual || (pedido.motivoDeCortesia ?? null) !== null) return err("PRECIO_DOBLE");
     if (typeof tarifaId !== "string" || !ES_UUID.test(tarifaId))
       return err("IDENTIFICADOR_INVALIDO");
-    const visto = pedido.visto === undefined ? ok(null) : leerLoVisto(pedido.visto);
     if (!visto.ok) return visto;
     return ok({
       id: id.toLowerCase(),
@@ -96,7 +97,8 @@ export function leerElPrecio(pedido: PrecioPedido): Resultado<PrecioLeido, Error
       visto: visto.valor,
     });
   }
-  if (pedido.visto !== undefined) return err("PRECIO_DOBLE");
+  // Elegir una noche es solo para la cortesía: ahí no hay reparto que mirar.
+  if (pedido.visto !== undefined && noche !== undefined) return err("PRECIO_DOBLE");
   if (noche !== undefined && (typeof noche !== "string" || !fechaCivilDesdeTexto(noche).ok)) {
     return err("FECHA_INVALIDA");
   }
@@ -107,6 +109,7 @@ export function leerElPrecio(pedido: PrecioPedido): Resultado<PrecioLeido, Error
   if (!canonico.ok || canonico.valor === null) return err("IMPORTE_INVALIDO");
   const cortesia = leerLaCortesia(pedido.motivoDeCortesia);
   if (!cortesia.ok) return cortesia;
+  if (!visto.ok) return visto;
   // Elegir una noche es solo para regalarla.
   if (noche !== undefined && !esCero(canonico.valor)) return err("IMPORTE_INVALIDO");
   return ok({
@@ -116,6 +119,7 @@ export function leerElPrecio(pedido: PrecioPedido): Resultado<PrecioLeido, Error
     total: canonico.valor,
     motivoDeCortesia: cortesia.valor,
     noche: noche ?? null,
+    visto: visto.valor,
   });
 }
 
@@ -313,10 +317,6 @@ export async function pactarEnTx(
     if (!deLaTarifa.ok) return deLaTarifa;
     renglones = sinNochesEnCero(deLaTarifa.valor);
     if (renglones.length === 0) return err("CORTESIA_SIN_MOTIVO");
-    // En la misma transacción que escribe: lo que se guarda es lo que la persona vio.
-    if (precio.visto !== null && !mismasNoches(precio.visto, totalesPorNoche(renglones))) {
-      return err("VERSION_DESACTUALIZADA");
-    }
   } else {
     const reparto = repartirElTotal(precio.total, libres, precio.motivoDeCortesia);
     if (!reparto.ok) return reparto;
@@ -340,6 +340,10 @@ export async function pactarEnTx(
       motivoDeCortesia: n.motivoDeCortesia,
       noDormidaPorPactoId: null,
     }));
+  }
+  // En la misma transacción que escribe: lo que se guarda es lo que la persona vio.
+  if (precio.visto !== null && !mismasNoches(precio.visto, totalesPorNoche(renglones))) {
+    return err("VERSION_DESACTUALIZADA");
   }
   const totalAntes = await tx.renglonesPactados.total(contexto.empresaId, estadia.id);
   const pactoId = await tx.renglonesPactados.insertarPacto(contexto.empresaId, {

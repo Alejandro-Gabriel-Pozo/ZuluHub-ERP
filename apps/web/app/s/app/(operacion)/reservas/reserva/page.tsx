@@ -12,6 +12,7 @@ import type {
   NocheDeLaTarjeta,
 } from "../../../../../../ui/plantillas/reservas/vista-de-la-reserva";
 import type { AccionesDeLaNoche } from "../../../../../../ui/plantillas/reservas/VentanasDelPrecio.cliente";
+import type { VerElReparto } from "../../../../../../ui/plantillas/reservas/vista-de-la-reserva";
 import type { AccionesLigadas } from "../../../../../../ui/plantillas/reservas/AccionesDeLaHabitacion.cliente";
 import { armarLaReserva } from "../../../../../../ui/plantillas/reservas/modelo-de-la-reserva";
 import { PantallaDeLaReserva } from "../../../../../../ui/plantillas/reservas/PantallaDeLaReserva";
@@ -31,6 +32,7 @@ import {
   copiarPrecioDeLaNocheAccion,
   darCortesiaDeLaNocheAccion,
   ponerPrecioAccion,
+  verRepartoAccion,
   quitarPrecioDeLaNocheAccion,
 } from "../../../acciones-del-precio";
 
@@ -138,9 +140,11 @@ export default async function PaginaDeLaReserva({
       );
     }
     const poner: Record<string, AccionDeFormulario> = {};
+    const repartos: Record<string, VerElReparto> = {};
     for (const t of reserva.habitaciones.tarjetas) {
       const p = t.precio?.poner;
       if (p?.tipo !== "VENTANA") continue;
+      repartos[t.id] = verRepartoAccion.bind(null, t.id);
       poner[t.id] = ponerPrecioAccion.bind(
         null,
         t.id,
@@ -156,6 +160,7 @@ export default async function PaginaDeLaReserva({
         modificar={modificar}
         precios={precios}
         poner={poner}
+        repartos={repartos}
       />,
     );
   });

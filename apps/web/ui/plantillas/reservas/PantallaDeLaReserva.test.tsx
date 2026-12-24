@@ -511,6 +511,19 @@ describe("PantallaDeLaReserva", () => {
       enviados.push(datos);
       return Promise.resolve({ error: null });
     });
+    // Como el servidor: partes iguales, o que quedaría en $ 0.
+    const verElReparto = vi.fn((total: string) =>
+      Promise.resolve(
+        /[1-9]/.test(total)
+          ? ({
+              tipo: "REPARTO",
+              visto: [{ noche: "2026-12-12", total }],
+              noches: [{ fecha: "12/12/2026", importe: "$ 80.000,00" }],
+              totalParaMostrar: "$ 80.000,00",
+            } as const)
+          : ({ tipo: "CERO" } as const),
+      ),
+    );
     const conOpciones = (
       opciones: NonNullable<
         NonNullable<DatosDeLaReserva["habitaciones"][number]["precio"]>["opciones"]
@@ -542,6 +555,7 @@ describe("PantallaDeLaReserva", () => {
           reserva={armarLaReserva(datos, ofertas)}
           acciones={{}}
           poner={{ e1: accion }}
+          repartos={{ e1: verElReparto }}
         />,
       );
     const abrir = async () => {
@@ -560,7 +574,7 @@ describe("PantallaDeLaReserva", () => {
       await expect
         .element(
           ventana.getByText(
-            "Para escribir el precio a mano se necesita el permiso «Ajustar el precio pactado».",
+            "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Ajustar el precio pactado».",
           ),
         )
         .toBeVisible();
@@ -571,7 +585,7 @@ describe("PantallaDeLaReserva", () => {
       expect(Object.fromEntries(enviados[0] as FormData)).toEqual({ tarifaId: "t1" });
     });
 
-    it("a mano pide el total y no deja guardar vacío", async () => {
+    it("a mano muestra el reparto antes de dejar guardar, y viaja lo que se vio", async () => {
       enviados.length = 0;
       await mostrar(conOpciones({ faltaParaLasTarifas: null, tarifas: [], hayConcepto: true }), {
         ajustarPrecio: true,
@@ -580,17 +594,28 @@ describe("PantallaDeLaReserva", () => {
       const guardar = ventana.getByRole("button", { name: "Guardar" });
       await expect.element(guardar).toBeDisabled();
       expect(ventana.getByRole("combobox").query()).toBeNull();
-      for (const cero of ["0", "0,00"]) {
-        await userEvent.fill(ventana.getByLabelText("Importe"), cero);
-        await userEvent.tab();
-        await expect.element(guardar).toBeDisabled();
-      }
-      await userEvent.fill(ventana.getByLabelText("Importe"), "80000");
+      const campo = ventana.getByLabelText("Total de las noches sin precio");
+      await userEvent.fill(campo, "0");
+      await userEvent.tab();
+      await expect
+        .element(
+          ventana.getByText("Para dejarlo en $ 0 usá «Dar una noche de cortesía».", {
+            exact: false,
+          }),
+        )
+        .not.toBeInTheDocument();
+      await expect.element(guardar).toBeDisabled();
+      await userEvent.fill(campo, "80000");
+      await expect.element(ventana.getByText("1 noche")).toBeVisible();
+      await expect.element(ventana.getByText("$ 80.000,00").first()).toBeVisible();
       expect(await violacionesDeAccesibilidad()).toEqual([]);
       await userEvent.click(guardar);
       await expect.element(ventana).not.toBeInTheDocument();
-      // Sin tarifas no hay selector: viaja solo el total.
-      expect(Object.fromEntries(enviados[0] as FormData)).toEqual({ total: "80000.00" });
+      // Sin tarifas no hay selector: viajan el total y el reparto que se vio.
+      expect(Object.fromEntries(enviados[0] as FormData)).toEqual({
+        total: "80000.00",
+        visto: JSON.stringify([{ noche: "2026-12-12", total: "80000.00" }]),
+      });
     });
 
     it("con dos habitaciones, cada botón «Poner precio» tiene su propio nombre", async () => {
@@ -628,7 +653,7 @@ describe("PantallaDeLaReserva", () => {
       await expect
         .element(
           page.getByText(
-            "Sin precio. Lo puede cargar alguien con el permiso «Ajustar el precio pactado».",
+            "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Ajustar el precio pactado».",
           ),
         )
         .toBeVisible();
@@ -647,7 +672,7 @@ describe("PantallaDeLaReserva", () => {
       await expect
         .element(
           page.getByText(
-            "No hay una tarifa que sirva. La puede cargar alguien con el permiso «Crear tarifas».",
+            "No hay una tarifa que sirva para estas noches. Pedile a alguien con el permiso «Crear tarifas» que la cargue.",
           ),
         )
         .toBeVisible();

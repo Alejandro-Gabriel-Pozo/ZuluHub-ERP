@@ -9,7 +9,12 @@ import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/comun";
-import { opcionesDePrecioEnTx, type OpcionesDePrecio } from "../casos-de-uso/opciones-de-precio";
+import {
+  opcionesDePrecioEnTx,
+  repartoAManoEnTx,
+  type OpcionesDePrecio,
+  type RepartoAMano,
+} from "../casos-de-uso/opciones-de-precio";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
@@ -170,6 +175,28 @@ export function crearConsultasDePrecio(dependencias: DependenciasDeReservas) {
           const estadia = await estadiaVisible(tx, contexto, D.opcionesDePrecio.accion, entrada);
           if (!estadia.ok) return estadia;
           return opcionesDePrecioEnTx(tx, contexto, dependencias.reglas, estadia.valor);
+        },
+      );
+    },
+    /** Cómo se repartiría un total escrito a mano, antes de guardarlo (guard `estadias.ajustar_precio`). No escribe. */
+    repartoDelPrecioAMano: async (
+      contexto: ContextoOperativo,
+      entrada: EntradaDelPrecioDeLaEstadia & Readonly<{ total: string }>,
+    ): Promise<R<RepartoAMano>> => {
+      if (typeof entrada.estadiaId !== "string" || !ES_UUID.test(entrada.estadiaId)) {
+        return err("IDENTIFICADOR_INVALIDO");
+      }
+      return dependencias.transacciones.ejecutar(
+        { contexto, ...LECTURA },
+        async (tx): Promise<R<RepartoAMano>> => {
+          const estadia = await estadiaVisible(
+            tx,
+            contexto,
+            D.repartoDelPrecioAMano.accion,
+            entrada,
+          );
+          if (!estadia.ok) return estadia;
+          return repartoAManoEnTx(tx, contexto, estadia.valor, entrada.total);
         },
       );
     },

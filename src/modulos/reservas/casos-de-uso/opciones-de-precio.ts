@@ -2,12 +2,13 @@ import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { ClaveAccion } from "../../../capacidades/modulos/catalogo";
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { estaAbierta } from "../dominio/estadias";
 import {
   nochesSinPrecio,
+  repartirElTotal,
   sinNochesEnCero,
   sumaDeImportes,
   totalesPorNoche,
@@ -104,5 +105,36 @@ export async function opcionesDePrecioEnTx(
     faltaParaLasTarifas: falta,
     tarifas: tarifas.valor,
     hayConcepto: concepto !== null,
+  });
+}
+
+export type RepartoAMano = Readonly<{
+  noches: readonly Readonly<{ noche: string; total: string }>[];
+  total: string;
+}>;
+
+/**
+ * Cómo quedaría repartido un total escrito a mano entre las noches sin precio (la misma cuenta que después pacta: partes iguales y el resto de centavos en la última, D-30). No escribe. Un total
+ * que deja alguna noche en cero es `CORTESIA_SIN_MOTIVO`: eso se hace con «Dar una noche de cortesía». La estadía llega ya comprobada.
+ */
+export async function repartoAManoEnTx(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  estadia: Estadia,
+  total: string,
+): Promise<R<RepartoAMano>> {
+  if (!estaAbierta(estadia.estado)) return err("ESTADIA_CERRADA");
+  const vigentes = await tx.renglonesPactados.vigentes(contexto.empresaId, estadia.id);
+  const libres = nochesSinPrecio(
+    estadia.entrada as FechaCivil,
+    estadia.salida as FechaCivil,
+    vigentes.map((r) => r.noche),
+  );
+  if (libres.length === 0) return err("SIN_NOCHES_SIN_PRECIO");
+  const reparto = repartirElTotal(total, libres, null);
+  if (!reparto.ok) return reparto;
+  return ok({
+    noches: reparto.valor.map((n) => ({ noche: n.noche, total: n.importe })),
+    total: sumaDeImportes(reparto.valor.map((n) => n.importe)),
   });
 }

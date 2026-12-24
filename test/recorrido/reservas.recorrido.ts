@@ -941,7 +941,9 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await parcial.waitFor();
     await principal.getByRole("button", { name: "Poner precio" }).click();
     const ponerPrecio = pagina.getByRole("dialog", { name: "Poner precio · Habitación 301" });
-    await ponerPrecio.getByLabel("Importe", { exact: true }).fill("150");
+    await ponerPrecio.getByLabel("Total de las noches sin precio").fill("150");
+    // El reparto lo muestra el servidor antes de dejar guardar.
+    await ponerPrecio.getByText("1 noche", { exact: true }).waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await ponerPrecio.getByRole("button", { name: "Guardar" }).dblclick();
     await total("300,00").waitFor();

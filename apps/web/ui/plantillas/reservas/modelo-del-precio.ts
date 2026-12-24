@@ -42,25 +42,35 @@ export type PrecioLeido = Readonly<{
  */
 function ponerDe(
   precio: PrecioLeido,
+  sinPrecio: number,
   ajustar: boolean,
+  ajustarCortesia: boolean,
   d: DiccionarioResuelto,
 ): PonerPrecioDeLaTarjeta | null {
   const opciones = precio.opciones ?? null;
   if (opciones === null) return null;
-  const aviso = (
-    clave: "reservas.reserva.sin_precio_sin_permiso" | "reservas.reserva.falta_tarifa",
-    permiso: ClaveDeTexto,
-  ): PonerPrecioDeLaTarjeta => ({
-    tipo: "AVISO",
-    aviso: texto(d, clave, { permiso: texto(d, permiso) }),
-  });
+  const conPermiso = (permiso: ClaveDeTexto) =>
+    texto(d, "error.sin_permiso_con_nombre", { permiso: texto(d, permiso) });
   const { tarifas, faltaParaLasTarifas: falta } = opciones;
   const aMano = ajustar && opciones.hayConcepto;
+  const faltaTarifa = texto(d, "reservas.reserva.falta_tarifa", {
+    permiso: texto(d, "roles.accion.tarifas.crear"),
+  });
   if (tarifas.length === 0 && !aMano) {
-    return falta !== null && opciones.hayConcepto
-      ? aviso("reservas.reserva.sin_precio_sin_permiso", "roles.accion.estadias.ajustar_precio")
-      : aviso("reservas.reserva.falta_tarifa", "roles.accion.tarifas.crear");
+    return {
+      tipo: "AVISO",
+      aviso:
+        falta !== null && opciones.hayConcepto
+          ? conPermiso("roles.accion.estadias.ajustar_precio")
+          : faltaTarifa,
+    };
   }
+  // Con ventana: sin poder escribirlo, quién puede; sin tarifa que sirva (y pudiendo escribirlo), eso y que se puede a mano.
+  const nota = !ajustar
+    ? conPermiso("roles.accion.estadias.ajustar_precio")
+    : tarifas.length === 0 && falta === null
+      ? `${faltaTarifa} ${texto(d, "reservas.reserva.tambien_a_mano")}`
+      : null;
   return {
     tipo: "VENTANA",
     abrir: texto(d, "reservas.reserva.poner_precio"),
@@ -79,11 +89,15 @@ function ponerDe(
       totalParaMostrar: formatearImporte(t.total),
     })),
     aMano,
-    nota: ajustar
-      ? null
-      : texto(d, "reservas.reserva.a_mano_pide_permiso", {
-          permiso: texto(d, "roles.accion.estadias.ajustar_precio"),
-        }),
+    etiquetaDelTotal: texto(d, "reservas.reserva.total_sin_precio"),
+    noches:
+      sinPrecio === 1
+        ? texto(d, "reservas.calendario.noche")
+        : texto(d, "reservas.calendario.noches", { n: String(sinPrecio) }),
+    cero: ajustarCortesia
+      ? texto(d, "reservas.reserva.cero_es_cortesia")
+      : conPermiso("roles.accion.estadias.dar_cortesia"),
+    nota,
   };
 }
 
@@ -107,7 +121,8 @@ export function precioDe(
   if (precio === null) return null;
   const mostrar = (importe: string | null) =>
     importe === null ? texto(d, "catalogo.precio.sin_precio") : formatearImporte(importe);
-  const faltan = precio.noches.some((n) => n.total === null);
+  const sinPrecio = precio.noches.filter((n) => n.total === null).length;
+  const faltan = sinPrecio > 0;
   return {
     titulo: texto(d, "fiscal.pantalla.emitir_precio"),
     noches: precio.noches.map((n) => {
@@ -140,7 +155,8 @@ export function precioDe(
       ),
       importe: mostrar(precio.total),
     },
-    poner: faltan && puede.abierta ? ponerDe(precio, puede.ajustar, d) : null,
+    poner:
+      faltan && puede.abierta ? ponerDe(precio, sinPrecio, puede.ajustar, puede.cortesia, d) : null,
     textos: {
       editar: texto(d, "catalogo.accion.editar"),
       quitar: texto(d, "catalogo.accion.quitar"),

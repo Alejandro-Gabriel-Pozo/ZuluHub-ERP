@@ -1,11 +1,13 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
+import type { Resultado } from "../primitivas/resultado/resultado";
 import {
   leerElPedidoDeAjustarElPrecio,
   leerElPedidoDeCopiarElPrecio,
   leerElPedidoDeDarLaCortesia,
   leerElPedidoDePonerElPrecio,
   leerElPedidoDeQuitarElPrecio,
+  leerElPedidoDeVerElReparto,
 } from "./entradas-del-precio";
 import { accionDeReservas, traducirErrorAlModificarLaEstadia } from "./errores-de-reservas";
 import type { DependenciasDeReservasWeb } from "./reservas-web-listas";
@@ -134,3 +136,43 @@ export function ponerElPrecio(
       : hecho;
   });
 }
+
+/** El reparto de un total escrito a mano, antes de guardar. Solo lee. */
+export function verElReparto(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<Respuesta<RepartoVisto>> {
+  return accionDeReservas(
+    d.respuesta,
+    sucursalId,
+    crudo,
+    leerElPedidoDeVerElReparto,
+    (p) =>
+      siEsDeLaSucursal(
+        [() => esEstadiaDeLaSucursal(d, contexto, sucursalId, p.estadiaId)],
+        async (): Promise<Resultado<RepartoVisto, unknown>> => {
+          const r = await d.consultas().repartoDelPrecioAMano(contexto, p);
+          if (r.ok) return { ok: true as const, valor: { tipo: "REPARTO" as const, ...r.valor } };
+          // Alguna noche quedaría en $ 0: no es un error del pedido, la ventana dice cómo se hace.
+          if (r.error === "CORTESIA_SIN_MOTIVO") {
+            return { ok: true as const, valor: { tipo: "CERO" as const } };
+          }
+          return r.error === "SIN_NOCHES_SIN_PRECIO"
+            ? { ok: false as const, error: "VERSION_DESACTUALIZADA" }
+            : r;
+        },
+      ),
+    (s) => s,
+    traducirErrorAlModificarLaEstadia,
+  );
+}
+
+export type RepartoVisto =
+  | Readonly<{
+      tipo: "REPARTO";
+      noches: readonly Readonly<{ noche: string; total: string }>[];
+      total: string;
+    }>
+  | Readonly<{ tipo: "CERO" }>;

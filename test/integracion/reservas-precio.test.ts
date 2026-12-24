@@ -1043,6 +1043,52 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
     });
   });
 
+  describe("a mano, con el reparto visto antes de guardar", () => {
+    const conReparto = async (estadiaId: string, total: string) => ({
+      ...aMano(estadiaId, total),
+      visto: valor(await consultas.repartoDelPrecioAMano(m.ctx(), { estadiaId, total })).noches,
+    });
+
+    it("el reparto suma exacto, con el resto en la última noche, y se guarda eso mismo", async () => {
+      const e = await estadia();
+      const pedido = await conReparto(e.id, "100");
+      const noches = pedido.visto.map((n) => n.total);
+      expect(noches).toEqual(
+        noches.length === 3 ? ["33.33", "33.33", "33.34"] : ["50.00", "50.00"],
+      );
+      expect(await vigentes(e.id)).toEqual([]);
+      valor(await casos.pactarPrecio(m.ctx(), pedido));
+      expect((await vigentes(e.id)).length).toBe(noches.length);
+    });
+
+    it("dos personas a la vez sobre las mismas noches: una sola gana", async () => {
+      const e = await estadia();
+      const [uno, dos] = [await conReparto(e.id, "100"), await conReparto(e.id, "200")];
+      const hechos = await Promise.all([
+        casos.pactarPrecio(m.ctx(), uno),
+        casos.pactarPrecio(m.ctx(), dos),
+      ]);
+      expect(hechos.filter((h) => h.ok)).toHaveLength(1);
+      expect((await vigentes(e.id)).length).toBe(uno.visto.length);
+    });
+
+    it("si las noches sin precio cambiaron desde que se miró, no se guarda nada", async () => {
+      const e = await estadia();
+      const pedido = await conReparto(e.id, "100");
+      expect(
+        error(await casos.pactarPrecio(m.ctx(), { ...pedido, visto: pedido.visto.slice(1) })),
+      ).toBe("VERSION_DESACTUALIZADA");
+      expect(await vigentes(e.id)).toEqual([]);
+    });
+
+    it("un total en $ 0 no se reparte: es una cortesía", async () => {
+      const e = await estadia();
+      expect(
+        error(await consultas.repartoDelPrecioAMano(m.ctx(), { estadiaId: e.id, total: "0" })),
+      ).toBe("CORTESIA_SIN_MOTIVO");
+    });
+  });
+
   describe("repetir no duplica", () => {
     it("pactar dos veces con la misma clave deja un solo juego de renglones y una auditoría; con otro pedido, CLAVE_REUTILIZADA", async () => {
       const e = await estadia();

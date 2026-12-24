@@ -2,7 +2,7 @@ import { ROL } from "../cuenta-corriente/roles-de-tabla";
 import { BotonesDeLaNoche, type AccionesDeLaNoche } from "./VentanasDelPrecio.cliente";
 import { VentanaDePonerPrecio } from "./VentanaDePonerPrecio.cliente";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
-import type { PrecioDeLaTarjeta } from "./vista-de-la-reserva";
+import type { PrecioDeLaTarjeta, VerElReparto } from "./vista-de-la-reserva";
 import estilos from "./Reserva.module.css";
 
 /** El precio de una habitación en la ficha (DEC-RES-082): cada noche con su importe y lo que se puede hacer con ella, y el total. `acciones` va por noche (`AAAA-MM-DD`). */
@@ -11,6 +11,7 @@ export function PrecioDeLaHabitacion({
   precio,
   acciones,
   alPoner,
+  verElReparto,
 }: Readonly<{
   /** «Habitación 101»: el título de cada ventana lo lleva. */
   titulo: string;
@@ -18,6 +19,8 @@ export function PrecioDeLaHabitacion({
   acciones: Readonly<Record<string, AccionesDeLaNoche>>;
   /** «Poner precio», ya ligada. */
   alPoner?: AccionDeFormulario | undefined;
+  /** El reparto de un total a mano, ya ligado a la estadía. */
+  verElReparto?: VerElReparto | undefined;
 }>) {
   const hayBotones = precio.noches.some((n) => n.editar || n.quitar || n.copiar || n.cortesia);
   const { poner } = precio;
@@ -61,13 +64,14 @@ export function PrecioDeLaHabitacion({
     <>
       {tabla}
       {poner?.tipo === "AVISO" ? <p className={estilos["suave"]}>{poner.aviso}</p> : null}
-      {poner?.tipo !== "VENTANA" || alPoner === undefined ? null : (
+      {poner?.tipo !== "VENTANA" || alPoner === undefined || verElReparto === undefined ? null : (
         <div className={estilos["acciones"]}>
           <VentanaDePonerPrecio
             titulo={titulo}
             poner={poner}
             accion={alPoner}
             textos={precio.textos}
+            verElReparto={verElReparto}
           />
         </div>
       )}

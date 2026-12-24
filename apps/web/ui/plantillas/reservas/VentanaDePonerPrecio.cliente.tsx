@@ -1,45 +1,90 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CampoImporte } from "../../componentes/CampoImporte";
 import { Selector } from "../../componentes/Selector";
+import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { VentanaDeReservas } from "./VentanaDeReservas.cliente";
-import type { PonerPrecioDeLaTarjeta, TextosDelPrecio } from "./vista-de-la-reserva";
+import type {
+  PonerPrecioDeLaTarjeta,
+  RepartoParaLaVentana,
+  TextosDelPrecio,
+  VerElReparto,
+} from "./vista-de-la-reserva";
 import estilos from "./Reserva.module.css";
 
+/** Cuánto se espera tras la última tecla antes de pedir el reparto, en milisegundos. */
+const ESPERA_DEL_REPARTO = 300;
+
 /**
- * «Poner precio»: con una tarifa se ve, antes de guardar, lo que va a quedar noche por noche; «A mano» pide un total que el servidor reparte. Viaja solo la tarifa elegida (o ninguna) y el total
- * escrito: el total de la tarifa que se vio lo liga la página.
+ * «Poner precio»: antes de guardar se ve lo que va a quedar, noche por noche. Con una tarifa lo liga la página; «A mano», el servidor reparte el total escrito y «Guardar» recién se enciende
+ * con ese reparto a la vista (y viaja con él: si ya no es lo que quedaría, no se guarda).
  */
 export function VentanaDePonerPrecio({
   titulo,
   poner,
   accion,
   textos,
+  verElReparto,
 }: Readonly<{
   titulo: string;
   poner: Extract<PonerPrecioDeLaTarjeta, { tipo: "VENTANA" }>;
   accion: AccionDeFormulario;
   textos: TextosDelPrecio;
+  verElReparto: VerElReparto;
 }>) {
   // La primera opción que hay: una tarifa o, sin ninguna, «A mano».
   const [elegida, setElegida] = useState(poner.opciones[0]?.valor ?? "");
   const [total, setTotal] = useState("");
   const tarifa = poner.tarifas.find((t) => t.tarifaId === elegida);
   const aMano = tarifa === undefined && poner.aMano;
+  // El reparto del total escrito. `para` dice de qué total es: uno de otro total no vale.
+  const [visto, setVisto] = useState<Readonly<{
+    para: string;
+    reparto: RepartoParaLaVentana;
+  }> | null>(null);
+  const [vuelta, setVuelta] = useState(0);
+  useEffect(() => {
+    if (!aMano || !/\d/.test(total)) return;
+    // Una respuesta vieja no pisa a la del total que se ve.
+    let vigente = true;
+    const espera = setTimeout(() => {
+      verElReparto(total).then(
+        (reparto) => {
+          if (vigente) setVisto({ para: total, reparto });
+        },
+        () => undefined,
+      );
+    }, ESPERA_DEL_REPARTO);
+    return () => {
+      vigente = false;
+      clearTimeout(espera);
+    };
+  }, [aMano, total, vuelta, verElReparto]);
+  const reparto = aMano && visto?.para === total ? visto.reparto : null;
+  const enviar: AccionDeFormulario = async (previo, datos) => {
+    if (reparto?.tipo === "REPARTO") datos.set("visto", JSON.stringify(reparto.visto));
+    const resultado = await accion(previo, datos);
+    // Rechazado (por ejemplo, otra persona puso precio a una noche): se vuelve a pedir el reparto.
+    if (resultado.error !== null) {
+      setVisto(null);
+      setVuelta((v) => v + 1);
+    }
+    return resultado;
+  };
+  const previa = tarifa ?? (reparto?.tipo === "REPARTO" ? reparto : null);
   return (
     <VentanaDeReservas
       abrir={poner.abrir}
       // Con varias habitaciones, cada botón se distingue por la suya (lo oye el lector de pantalla; no se ve).
       abrirDe={titulo}
       titulo={`${poner.abrir} · ${titulo}`}
-      accion={accion}
+      accion={enviar}
       confirmar={textos.guardar}
       cancelar={textos.volver}
       cerrar={textos.cerrar}
-      // Un total en cero no se guarda (es una cortesía, con su botón): el texto decimal tiene que traer algún dígito distinto de cero.
-      completo={tarifa !== undefined || (aMano && /[1-9]/.test(total))}
+      completo={previa !== null}
     >
       {/* Sin tarifas no hay nada que elegir: queda solo el importe. */}
       {poner.tarifas.length === 0 ? null : (
@@ -52,28 +97,33 @@ export function VentanaDePonerPrecio({
           opciones={poner.opciones}
         />
       )}
-      {tarifa === undefined ? null : (
-        <dl className={estilos["vistaPrevia"]}>
-          {tarifa.noches.map((n) => (
-            <div key={n.fecha}>
-              <dt>{n.fecha}</dt>
-              <dd>{n.importe}</dd>
-            </div>
-          ))}
-          <div>
-            <dt>{textos.total}</dt>
-            <dd>{tarifa.totalParaMostrar}</dd>
-          </div>
-        </dl>
-      )}
       {!aMano ? null : (
         <CampoImporte
           dato="total-escrito-a-mano"
-          etiqueta={textos.importe}
+          etiqueta={poner.etiquetaDelTotal}
           nombre="total"
           valor={total}
           alCambiar={setTotal}
         />
+      )}
+      {reparto?.tipo === "CERO" ? <p className={estilos["suave"]}>{poner.cero}</p> : null}
+      {reparto?.tipo === "ERROR" ? <ErrorDeRespuesta error={reparto.error} /> : null}
+      {previa === null ? null : (
+        <>
+          {tarifa !== undefined ? null : <p className={estilos["suave"]}>{poner.noches}</p>}
+          <dl className={estilos["vistaPrevia"]}>
+            {previa.noches.map((n) => (
+              <div key={n.fecha}>
+                <dt>{n.fecha}</dt>
+                <dd>{n.importe}</dd>
+              </div>
+            ))}
+            <div>
+              <dt>{textos.total}</dt>
+              <dd>{previa.totalParaMostrar}</dd>
+            </div>
+          </dl>
+        </>
       )}
       {poner.nota === null ? null : <p className={estilos["suave"]}>{poner.nota}</p>}
     </VentanaDeReservas>

@@ -23,6 +23,7 @@ import {
   copiarElPrecio,
   darLaCortesia,
   ponerElPrecio,
+  verElReparto,
   quitarElPrecio,
 } from "../../src/composicion/reserva-precio-web";
 import {
@@ -629,7 +630,24 @@ describe.skipIf(base === null)("reserva de la web", () => {
       tarifas: [],
       hayConcepto: true,
     });
-    const pedido = { estadiaId, id: randomUUID(), total: "150" };
+    const reparto = async (total: string, ctx = a.ctx(), sucursal = a.sucursal) =>
+      verElReparto(d, ctx, sucursal, { estadiaId, total });
+    // Antes de guardar, el servidor dice cómo queda; en $ 0 manda a la cortesía y desde otra sucursal o empresa no muestra nada.
+    expect(dato(await reparto("150"))).toMatchObject({ tipo: "REPARTO", total: "150.00" });
+    expect(dato(await reparto("0"))).toEqual({ tipo: "CERO" });
+    expect((await reparto("150", a.ctx(), norte)).ok).toBe(false);
+    expect((await reparto("150", b.ctx(), b.sucursal)).ok).toBe(false);
+    const visto = async (total: string) => {
+      const r = dato(await reparto(total));
+      if (r.tipo !== "REPARTO") throw new Error(r.tipo);
+      return r.noches;
+    };
+    const pedido = { estadiaId, id: randomUUID(), total: "150", visto: await visto("150") };
+    // Un reparto que no es el que quedaría (otro total) no se guarda.
+    expect(await ponerElPrecio(d, a.ctx(), a.sucursal, { ...pedido, total: "151" })).toMatchObject({
+      ok: false,
+      error: { codigo: "FISCAL_VERSION_DESACTUALIZADA" },
+    });
     const poner = (p: unknown = pedido, ctx = a.ctx(), sucursal = a.sucursal) =>
       ponerElPrecio(d, ctx, sucursal, p);
     expect((await poner(pedido, a.ctx(), norte)).ok).toBe(false);
@@ -658,7 +676,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
       tarifas: [],
       hayConcepto: true,
     });
-    dato(await poner({ estadiaId, id: randomUUID(), total: "90" }));
+    dato(await poner({ estadiaId, id: randomUUID(), total: "90", visto: await visto("90") }));
     expect((await precio())?.noches.map((n) => n.total)).toEqual(["45.00", "45.00"]);
   });
 

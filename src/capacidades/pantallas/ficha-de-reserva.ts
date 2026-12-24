@@ -51,13 +51,12 @@ const DEL_PRECIO = {
     "Pedernal-docs: textos ya aprobados de Productos y Venta; arquitectura/decisiones/registro/DEC-RES-068.json del repositorio de código",
 } as const;
 const USO_DE_PONER = "«Poner precio» (modelo-del-precio.ts, VentanaDePonerPrecio.cliente.tsx)";
-const PROVISORIO = {
-  decidio:
-    "PENDIENTE: el dueño todavía no respondió estos textos; son provisorios (DEC-RES-099) y no se publican sin su respuesta",
+const DE_LA_HOJA_9 = {
+  decidio: "El dueño respondió la hoja 9 el 24/12/2026 (DEC-RES-099, acta A-70)",
   donde:
-    "Pedernal-docs: por asentar con la respuesta del dueño; arquitectura/decisiones/registro/DEC-RES-099.json del repositorio de código",
+    "Pedernal-docs: hoja 9; arquitectura/decisiones/registro/DEC-RES-099.json del repositorio de código",
 } as const;
-const aDecidir = (uso: string) => ({ usos: [USO_DE_PONER, uso], fuente: PROVISORIO }) as const;
+const deLaHoja9 = (uso: string) => ({ usos: [USO_DE_PONER, uso], fuente: DE_LA_HOJA_9 }) as const;
 const USO_DE_LA_NOCHE = "acciones de una noche (VentanasDelPrecio.cliente.tsx)";
 const MODIFICAR = {
   decidio:
@@ -265,15 +264,16 @@ export const FICHA_DE_RESERVA = {
     "sucursal.telefono": de(USO_DEL_MODELO, "dato del huésped"),
     "clientes.formulario.email": de(USO_DEL_MODELO, "dato del huésped"),
     "clientes.formulario.nota": de(USO_DEL_MODELO, "dato del huésped"),
-    "reservas.reserva.poner_precio": aDecidir("botón y título de la ventana"),
-    "reservas.reserva.precio_a_mano": aDecidir("opción del selector"),
-    "reservas.reserva.total_parcial": aDecidir("total con noches sin precio"),
-    "reservas.reserva.sin_precio_sin_permiso": aDecidir("motivo, sin permiso"),
-    "reservas.reserva.a_mano_pide_permiso": aDecidir("nota de la ventana"),
-    "reservas.reserva.falta_tarifa": aDecidir("motivo, sin tarifa que sirva"),
+    "reservas.reserva.poner_precio": deLaHoja9("botón y título de la ventana"),
+    "reservas.reserva.precio_a_mano": deLaHoja9("opción del selector"),
+    "reservas.reserva.total_parcial": deLaHoja9("total con noches sin precio"),
+    "reservas.reserva.tambien_a_mano": deLaHoja9("nota de la ventana"),
+    "reservas.reserva.total_sin_precio": deLaHoja9("campo del total a mano"),
+    "reservas.reserva.cero_es_cortesia": deLaHoja9("total en $ 0"),
+    "reservas.reserva.falta_tarifa": deLaHoja9("motivo, sin tarifa que sirva"),
     "reservas.tarifas.titulo": { usos: [USO_DE_PONER, "rótulo del selector"], fuente: PRECIO },
-    "roles.accion.estadias.ajustar_precio": aDecidir("nombre del permiso en la nota"),
-    "roles.accion.tarifas.crear": aDecidir("nombre del permiso en el motivo"),
+    "roles.accion.estadias.ajustar_precio": deLaHoja9("nombre del permiso en la nota"),
+    "roles.accion.tarifas.crear": deLaHoja9("nombre del permiso en el motivo"),
     "ventas.ticket.estado.cortesia": {
       usos: [USO_DEL_PRECIO, "noche en $ 0"],
       fuente: {

@@ -48,10 +48,50 @@ describe("«Poner precio»: cada combinación de permisos y tarifas", () => {
           tipo: "AVISO",
           aviso:
             falta !== null && hayConcepto
-              ? "Sin precio. Lo puede cargar alguien con el permiso «Ajustar el precio pactado»."
-              : "No hay una tarifa que sirva. La puede cargar alguien con el permiso «Crear tarifas».",
+              ? "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Ajustar el precio pactado»."
+              : "No hay una tarifa que sirva para estas noches. Pedile a alguien con el permiso «Crear tarifas» que la cargue.",
         });
       }
     },
   );
+});
+
+describe("«Poner precio»: la nota de la ventana y el total en $ 0", () => {
+  const nota = (r: ReturnType<typeof poner>) => (r?.tipo === "VENTANA" ? r.nota : undefined);
+
+  it("sin tarifa que sirva y pudiendo escribirlo, lo dice y que se puede a mano", () => {
+    expect(nota(poner(null, true, true, false))).toBe(
+      "No hay una tarifa que sirva para estas noches. Pedile a alguien con el permiso «Crear tarifas» que la cargue. También podés escribir el precio a mano.",
+    );
+  });
+
+  it("sin ver las tarifas y pudiendo escribirlo, no habla de tarifas", () => {
+    expect(nota(poner("tarifas.ver", true, true, false))).toBeNull();
+  });
+
+  it("usando tarifas sin poder escribirlo, quién puede; con las dos cosas, nada", () => {
+    expect(nota(poner(null, false, true, true))).toBe(
+      "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Ajustar el precio pactado».",
+    );
+    expect(nota(poner(null, true, true, true))).toBeNull();
+  });
+
+  it("el total en $ 0 manda a la cortesía; sin ese permiso, dice cuál hace falta", () => {
+    const con = (cortesia: boolean) => {
+      const r = precioDe(
+        {
+          noches: [{ noche: "2026-12-12", total: null, regalable: true, conceptos: [] }],
+          total: null,
+          opciones: { faltaParaLasTarifas: null, tarifas: [], hayConcepto: true },
+        },
+        { ajustar: true, copiar: true, cortesia, abierta: true },
+        {},
+      )?.poner;
+      return r?.tipo === "VENTANA" ? r.cero : undefined;
+    };
+    expect(con(true)).toBe("Para dejarlo en $ 0 usá «Dar una noche de cortesía».");
+    expect(con(false)).toBe(
+      "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Dar una noche de cortesía».",
+    );
+  });
 });

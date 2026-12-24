@@ -7,9 +7,18 @@ import {
   darLaCortesiaDeLaNoche,
   ponerElPrecioDeLaEstadia,
   quitarElPrecioDeLaNoche,
+  verElRepartoDeLaEstadia,
   type ConceptoVisto,
   type TarifaVista,
 } from "../../../servidor/reserva-de-reservas";
+import type { RepartoParaLaVentana } from "../../../ui/plantillas/reservas/vista-de-la-reserva";
+
+export async function verRepartoAccion(
+  estadiaId: string,
+  total: string,
+): Promise<RepartoParaLaVentana> {
+  return verElRepartoDeLaEstadia(estadiaId, total);
+}
 
 /** El precio de una noche en «Reserva»: la estadía, la clave del envío y lo que se vio los liga la página con `.bind`; repetir el envío es inocuo (misma clave). */
 export async function ajustarPrecioDeLaNocheAccion(
