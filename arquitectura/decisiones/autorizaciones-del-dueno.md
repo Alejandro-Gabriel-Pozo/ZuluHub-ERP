@@ -820,5 +820,11 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
   - 4: textos «Hay cambios sin guardar» (ya existente), «Si salís ahora se pierde lo que escribiste.», «Seguir editando» y «Salir sin guardar»; en Safari de iPhone y iPad no hay aviso (límite escrito) y no se conserva borrador (DEC-PAN-141).
   - 5: «Ajustar imputación» de Compras: la misma regla y el mismo texto de la diferencia entre sucursales que al cargar un gasto (DEC-COM-240).
   - 6: con archivo cargado se oculta el control vacío del navegador (cambiar es «Quitar» con confirmación más «Adjuntar», sin texto nuevo); «Quitar» pregunta «¿Quitar este archivo del presupuesto?» solo si hay archivo (DEC-VEN-141).
+- Respuesta aparte, el mismo día, sobre la flecha de «Volver»:
+  - Cita: «con la palabra visible»
+  - La pregunta del orquestador fue «¿< Volver con la palabra visible o solo la flecha?» (DEC-PAN-142, complementa DEC-PAN-132).
+- Anotaciones del orquestador sobre la flecha (no son palabras del dueño):
+  - «Emitir factura» (2 rutas) y `/compras/diferencias/[id]` quedan sin flecha por ahora: habría dos «Volver» con sentido distinto y ya tienen salida propia.
+  - Cambiar la flecha de Emitir (vuelve un paso) es una idea futura que necesita el OK del dueño.
 - Las respuestas a una hoja no son ningún «mergeá» ni autorizan migrar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
