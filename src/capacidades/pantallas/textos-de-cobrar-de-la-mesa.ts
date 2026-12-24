@@ -4,9 +4,9 @@ export const TEXTOS_DE_COBRAR_DE_LA_MESA = {
     usos: ["junto a «Cobrar» apagado, con platos «Para enviar»"],
     fuente: {
       decidio:
-        "el dueño, 23/12/2026 (acta A-66, punto B5: el texto de «Cobrar» apagado con platos sin enviar)",
+        "el dueño, 24/12/2026 (texto de «Cobrar» apagado con platos sin enviar; reemplaza al de acta A-66, punto B5)",
       donde:
-        "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (hoja 4, punto B5) y arquitectura/decisiones/registro/DEC-SAL-017.json del repositorio de código",
+        "Pedernal-docs: respuesta del dueño del 24/12/2026 transmitida por el orquestador (punto B5) y arquitectura/decisiones/registro/DEC-SAL-017.json del repositorio de código",
     },
   },
 } as const;
