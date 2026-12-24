@@ -41,7 +41,7 @@ export function armarLasCerradas(
     columnas: {
       fecha: texto(d, "fiscal.pantalla.rotulo_fecha"),
       persona: texto(d, "clientes.lista.persona"),
-      cuentas: titulo,
+      cuentas: texto(d, "salon.texto.unir_cuentas"),
     },
     titulo,
     vacio: datos.filas.length === 0 ? texto(d, "catalogo.lista.sin_resultados") : null,

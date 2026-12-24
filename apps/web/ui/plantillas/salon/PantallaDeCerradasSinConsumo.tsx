@@ -25,24 +25,37 @@ export function PantallaDeCerradasSinConsumo({
           {cerradas.vacio !== null ? (
             <Texto>{cerradas.vacio}</Texto>
           ) : (
-            <table className={estilos["tabla"]} aria-label={cerradas.titulo}>
-              <thead>
-                <tr>
-                  <th scope="col">{cerradas.columnas.fecha}</th>
-                  <th scope="col">{cerradas.columnas.persona}</th>
-                  <th scope="col">{cerradas.columnas.cuentas}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {cerradas.filas.map((f) => (
-                  <tr key={f.clave}>
-                    <td>{f.fecha}</td>
-                    <td>{f.persona}</td>
-                    <td>{f.cuentas}</td>
+            <div
+              className={estilos["marcoDeTabla"]}
+              role="region"
+              aria-label={cerradas.titulo}
+              tabIndex={0}
+            >
+              <table className={estilos["tabla"]} aria-label={cerradas.titulo}>
+                <thead>
+                  <tr>
+                    <th scope="col" className={estilos["palabrasEnteras"]}>
+                      {cerradas.columnas.fecha}
+                    </th>
+                    <th scope="col" className={estilos["palabrasEnteras"]}>
+                      {cerradas.columnas.persona}
+                    </th>
+                    <th scope="col" className={estilos["palabrasEnteras"]}>
+                      {cerradas.columnas.cuentas}
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {cerradas.filas.map((f) => (
+                    <tr key={f.clave}>
+                      <td className={estilos["palabrasEnteras"]}>{f.fecha}</td>
+                      <td>{f.persona}</td>
+                      <td>{f.cuentas}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </>
       )}
