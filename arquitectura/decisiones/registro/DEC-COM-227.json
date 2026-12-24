@@ -3,9 +3,9 @@
   "fecha": "2026-12-23",
   "quien": "sesión",
   "tipo": "SIN_DECISION",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "La función de reparto admite, como opción, desempatar por mayor importe; nadie la usa todavía.",
+  "estado": "CORREGIDA",
+  "decision": "La función de reparto admite, como opción, desempatar por mayor importe; el reparto del gasto ya la usa.",
   "motivo": "Primer paso técnico de DEC-COM-218: el reparto por defecto no cambia y ningún importe calculado o guardado se mueve.",
-  "que_cambia": "Nada a la vista. Cada reparto pasa a la regla nueva en los pasos siguientes.",
-  "donde": "src/primitivas/dinero/prorrateo.ts"
+  "que_cambia": "El reparto por defecto no cambia; el del gasto ya desempata por mayor importe. Corrige que nadie la usaba todavía.",
+  "donde": "src/primitivas/dinero/prorrateo.ts; src/modulos/compras/dominio/reparto-del-gasto.ts"
 }
