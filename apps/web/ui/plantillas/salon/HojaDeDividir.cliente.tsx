@@ -6,6 +6,7 @@ import type { Asignacion } from "../../../../../src/primitivas/cuentas/division"
 import { Boton } from "../../componentes/Boton.cliente";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { Superposicion } from "../../patrones/Superposicion";
+import { Texto } from "../../primitivas/Texto";
 import { LineaDeLaDivision } from "./LineaDeLaDivision.cliente";
 import {
   BORRADOR_INICIAL,
@@ -89,7 +90,7 @@ export function HojaDeDividir({
           ))}
         </ul>
         {error === null ? null : <ErrorDeRespuesta error={error} />}
-        <p>{textos.noSeDeshace}</p>
+        <Texto>{textos.noSeDeshace}</Texto>
         <div className={estilos["acciones"]}>
           <Boton variante="secundaria" deshabilitado={ocupado} alTocar={alCancelar}>
             {textos.cancelar}
