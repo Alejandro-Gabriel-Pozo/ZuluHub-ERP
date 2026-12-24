@@ -15,6 +15,11 @@ const ARCHIVO_DE_LA_CARGA =
 const usoDeLaCarga = (nombre: string): UsosDeTexto => [
   { como: "FUNCION", archivo: ARCHIVO_DE_LA_CARGA, nombre },
 ];
+const deLosTickets = (porDefecto: string) => ({
+  porDefecto,
+  usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+  fuente: { decision: "DEC-VEN-131" } as const,
+});
 const ARCHIVO_DE_ANULAR = "apps/web/ui/plantillas/ventas-cargadas/textos-de-anular-comprobante.ts";
 const usoDeAnular = (nombre: string): UsosDeTexto => [
   { como: "FUNCION", archivo: ARCHIVO_DE_ANULAR, nombre },
@@ -68,6 +73,18 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
     largoMaximo: 120,
     usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
     fuente: { decision: "DEC-VEN-131" },
+  },
+  // 0238: la pregunta de los tickets sin facturar (textos aceptados por delegación, DEC-VEN-131).
+  "ventas_cargadas.tickets.titulo": deLosTickets("Este cliente tiene tickets sin facturar"),
+  "ventas_cargadas.tickets.incluye": deLosTickets("La factura incluye estos tickets"),
+  "ventas_cargadas.tickets.deuda_nueva": deLosTickets("Es deuda nueva"),
+  "ventas_cargadas.tickets.ticket": {
+    ...deLosTickets("Ticket N.º {numero} · {fecha} · $ {importe}"),
+    marcadores: ["numero", "fecha", "importe"],
+  },
+  "ventas_cargadas.tickets.se_suma": {
+    ...deLosTickets("Se suma a la cuenta: $ {importe}"),
+    marcadores: ["importe"],
   },
   // CVC-3c-2: la pantalla «Cargar comprobante» (maqueta v14, f2 a f16 y f49; DEC-CVC-012). Los dos últimos los aceptó el orquestador por delegación (fila 173, DEC-CVC-046).
   "ventas_cargadas.accion.cargar": {

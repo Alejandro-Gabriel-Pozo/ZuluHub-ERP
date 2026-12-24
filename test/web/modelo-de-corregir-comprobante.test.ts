@@ -18,6 +18,9 @@ const detalle = (parcial: Partial<DetalleParaCorregir> = {}): DetalleParaCorregi
   fecha: "2026-12-10",
   receptorDocumento: "20123456786",
   receptorNombre: "Distribuidora Sur",
+  clienteId: null,
+  clienteNombre: null,
+  aCuenta: false,
   cae: "74123456789012",
   lineas: [
     { conceptoId: "c1", alicuota: "21", neto: "1000.00", iva: "210.00" },

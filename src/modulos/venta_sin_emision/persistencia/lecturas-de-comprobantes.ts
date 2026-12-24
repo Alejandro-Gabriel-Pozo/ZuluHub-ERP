@@ -49,6 +49,7 @@ export type FilaDeLaListaDeComprobantes = Readonly<{
   /** El total tal como se guardó (decimal exacto, positivo). */
   total: string;
   clienteId: string | null;
+  clienteNombre: string | null;
   receptorNombre: string | null;
   /** El documento del receptor tal como se cargó (`null` = consumidor final sin identificar). */
   receptorDocumento: string | null;
@@ -143,6 +144,7 @@ type FilaSql = {
   fecha: string;
   total: string;
   cliente_id: string | null;
+  cliente_nombre: string | null;
   receptor_nombre: string | null;
   receptor_documento: string | null;
   sucursal_id: string;
@@ -177,6 +179,7 @@ const aFila = (f: FilaSql): FilaDeLaListaDeComprobantes => ({
   fecha: f.fecha,
   total: f.total,
   clienteId: f.cliente_id,
+  clienteNombre: f.cliente_nombre,
   receptorNombre: f.receptor_nombre,
   receptorDocumento: f.receptor_documento,
   sucursalId: f.sucursal_id,
@@ -209,12 +212,13 @@ const ordenarPor = (alias: string, punto: string, descendente: boolean) =>
 /** Las columnas y los cruces que comparten la lista y el detalle (el comprobante, su punto, el que lo reemplazó y la factura de una nota). */
 const COLUMNAS = sql`
   c.id, c.tipo, c.clase, p.numero AS punto_numero, c.numero, c.fecha_del_comprobante::text AS fecha, c.total::text AS total,
-  c.cliente_id, c.receptor_nombre, c.receptor_documento, c.sucursal_id, c.estado, c.motivo_de_anulacion,
+  c.cliente_id, pc.nombre AS cliente_nombre, c.receptor_nombre, c.receptor_documento, c.sucursal_id, c.estado, c.motivo_de_anulacion,
   r.id AS reemp_id, r.tipo AS reemp_tipo, rp.numero AS reemp_punto, r.numero AS reemp_numero,
   f.id AS fac_id, f.tipo AS fac_tipo, fp.numero AS fac_punto, f.numero AS fac_numero`;
 const CRUCES = sql`
   FROM comprobante_de_venta_cargado c
   JOIN punto_de_venta_externo p ON p.empresa_id = c.empresa_id AND p.id = c.punto_de_venta_externo_id
+  LEFT JOIN parte pc ON pc.empresa_id = c.empresa_id AND pc.id = c.cliente_id
   LEFT JOIN comprobante_de_venta_cargado r ON r.empresa_id = c.empresa_id AND r.reemplaza_a = c.id
   LEFT JOIN punto_de_venta_externo rp ON rp.empresa_id = r.empresa_id AND rp.id = r.punto_de_venta_externo_id
   LEFT JOIN comprobante_de_venta_cargado f ON f.empresa_id = c.empresa_id AND f.id = c.factura_asociada_id

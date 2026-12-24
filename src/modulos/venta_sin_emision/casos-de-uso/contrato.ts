@@ -32,6 +32,14 @@ export type ErrorDelCargo =
       | "FACTURA_MENOR_QUE_TICKETS"
     >;
 
+/** Un ticket que se puede incluir: lo que se muestra para elegir. El importe es texto decimal (la deuda que ya generó). */
+export type TicketParaIncluir = Readonly<{
+  id: string;
+  numero: number;
+  fecha: string;
+  importe: string;
+}>;
+
 /**
  * Lo que la cuenta corriente hace con un comprobante cargado. Este módulo NO la importa: lo arma la composición. Las dos se llaman con el comprobante ya tomado, dentro de su transacción: si devuelven
  * error, no queda nada de lo que se estaba haciendo.
@@ -52,6 +60,19 @@ export type CuentaDelComprobante = Readonly<{
     }>,
     tickets: EleccionDeTickets | null,
   ): Promise<Resultado<null, ErrorDelCargo>>;
+  /**
+   * Los tickets a cuenta sin facturar que una factura de ese cliente, sucursal y fecha podría incluir. Vacía si el cargo no corre (perilla apagada o antes del corte): no hay qué preguntar.
+   * `exceptoComprobanteId`: al corregir, los del comprobante que se reemplaza cuentan como disponibles.
+   */
+  ticketsParaIncluir(
+    contexto: ContextoOperativo,
+    pedido: Readonly<{
+      clienteId: string;
+      sucursalId: string;
+      fecha: string;
+      exceptoComprobanteId: string | null;
+    }>,
+  ): Promise<readonly TicketParaIncluir[]>;
   /** Los tickets que ese comprobante incluye hoy. */
   ticketsIncluidos(contexto: ContextoOperativo, comprobanteId: string): Promise<readonly string[]>;
   /** Revierte el cargo, si lo hubo. */

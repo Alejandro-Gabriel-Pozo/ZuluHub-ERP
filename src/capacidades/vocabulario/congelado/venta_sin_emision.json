@@ -55,6 +55,73 @@
       "decision": "DEC-VEN-131"
     }
   },
+  "ventas_cargadas.tickets.titulo": {
+    "porDefecto": "Este cliente tiene tickets sin facturar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-131"
+    }
+  },
+  "ventas_cargadas.tickets.incluye": {
+    "porDefecto": "La factura incluye estos tickets",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-131"
+    }
+  },
+  "ventas_cargadas.tickets.deuda_nueva": {
+    "porDefecto": "Es deuda nueva",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-131"
+    }
+  },
+  "ventas_cargadas.tickets.ticket": {
+    "porDefecto": "Ticket N.º {numero} · {fecha} · $ {importe}",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-131"
+    },
+    "marcadores": ["numero", "fecha", "importe"]
+  },
+  "ventas_cargadas.tickets.se_suma": {
+    "porDefecto": "Se suma a la cuenta: $ {importe}",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-131"
+    },
+    "marcadores": ["importe"]
+  },
   "ventas_cargadas.accion.cargar": {
     "porDefecto": "Cargar comprobante",
     "usos": [

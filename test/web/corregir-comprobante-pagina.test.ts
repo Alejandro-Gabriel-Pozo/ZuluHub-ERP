@@ -96,6 +96,7 @@ const detalle = (parcial: Record<string, unknown> = {}) => ({
     estado: "REGISTRADO",
     sucursalId: "s1",
     clienteId: null,
+    clienteNombre: null,
     receptorNombre: null,
     receptorDocumento: null,
     motivoDeAnulacion: null,
@@ -196,6 +197,7 @@ describe("la página «Corregir»", () => {
     expect([nulo, id, version]).toEqual([null, ID, 4]);
     expect(typeof clave).toBe("string");
     expect(conservados).toEqual({
+      clienteId: null,
       referencia: null,
       caeVencimiento: null,
       fechaDeServicioDesde: null,
@@ -233,6 +235,7 @@ describe("la página «Corregir»", () => {
 describe("la acción de corregir", () => {
   const CLAVE = "8c1d2e3f-0000-4000-8000-000000000001";
   const conservados = {
+    clienteId: null,
     referencia: "REF-1",
     caeVencimiento: "2026-12-20",
     fechaDeServicioDesde: null,

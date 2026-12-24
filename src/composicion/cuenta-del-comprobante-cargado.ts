@@ -8,7 +8,7 @@ import {
   type TxDeComprobanteACuenta,
 } from "../modulos/cuenta_corriente/publico";
 import type { CuentaDelComprobante, ErrorDelCargo } from "../modulos/venta_sin_emision/publico";
-import { importeDesdeTexto } from "../primitivas/dinero/importe";
+import { importeATexto, importeDesdeTexto } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import { err, ok } from "../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto, type FechaCivil } from "../primitivas/tiempo/fecha-civil";
@@ -99,6 +99,23 @@ export function armarCuentaDelComprobante(
         tickets,
       });
       return r.ok ? r : err(comoErrorDelCargo(r.error));
+    },
+
+    async ticketsParaIncluir(contexto, pedido) {
+      const fecha = fechaCivilDesdeTexto(pedido.fecha);
+      if (!fecha.ok || !(await laEmpresaCarga(piezas, contexto, fecha.valor))) return [];
+      const tickets = await piezas.comprobantesACuenta.ticketsSinFacturar(
+        contexto.empresaId,
+        pedido.clienteId,
+        pedido.sucursalId,
+        pedido.exceptoComprobanteId,
+      );
+      return tickets.map((t) => ({
+        id: t.ticketId,
+        numero: t.numero,
+        fecha: t.fecha,
+        importe: importeATexto(t.importe),
+      }));
     },
 
     ticketsIncluidos(contexto, comprobanteId) {

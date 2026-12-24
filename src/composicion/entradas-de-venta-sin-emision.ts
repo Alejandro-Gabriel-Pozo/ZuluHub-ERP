@@ -1,3 +1,7 @@
+import {
+  MAXIMO_DE_TICKETS_POR_FACTURA,
+  type EleccionDeTickets,
+} from "../primitivas/cuentas/eleccion-de-tickets";
 import { z } from "zod";
 import {
   BYTES_MAXIMOS_DEL_ARCHIVO,
@@ -100,6 +104,7 @@ export type EntradaWebDeCargarComprobante = Readonly<{
   fechaDeServicioDesde?: string | null | undefined;
   fechaDeServicioHasta?: string | null | undefined;
   fechaDeVencimientoDePago?: string | null | undefined;
+  tickets?: EleccionDeTickets | null | undefined;
 }>;
 
 /** Los tipos de comprobante de una venta cargada son pocos (doce, con el tique y la factura T): el límite de la lista acota el pedido; cuáles son válidos lo decide el caso de uso. */
@@ -156,6 +161,21 @@ const formaDeLasFacturasParaUnaNota = z.strictObject({
   numero: entero.optional(),
   texto: texto.optional(),
 });
+// 0238: el campo «Cliente» y los tickets que la factura puede incluir.
+const formaDeBuscarClientes = z.strictObject({ texto: texto });
+const formaDeLosTickets = z.strictObject({
+  clienteId: identificador,
+  sucursalElegida: identificador.optional(),
+  fecha: fechaDeFiltro,
+  exceptoComprobanteId: identificador.optional(),
+});
+const formaDeLaEleccionDeTickets = z.discriminatedUnion("eleccion", [
+  z.strictObject({
+    eleccion: z.literal("INCLUYE"),
+    ticketIds: z.array(identificador).min(1).max(MAXIMO_DE_TICKETS_POR_FACTURA),
+  }),
+  z.strictObject({ eleccion: z.literal("DEUDA_NUEVA") }),
+]);
 const formaDelTope = z.strictObject({ fecha: fechaDeFiltro, total: texto });
 const formaDeLaLinea = z.strictObject({
   conceptoId: identificador,
@@ -187,6 +207,7 @@ const formaDeCargarComprobante = z.strictObject({
   lineas: z.array(formaDeLaLinea).min(1).max(LINEAS_MAXIMAS_POR_COMPROBANTE),
   total: decimal,
   cobro: formaDelCobro,
+  tickets: formaDeLaEleccionDeTickets.nullable().optional(),
   referencia: texto.nullable().optional(),
   cae: texto.nullable().optional(),
   caeVencimiento: fechaDeFiltro.nullable().optional(),
@@ -223,6 +244,7 @@ const formaDeCorregirComprobante = z.strictObject({
     lineas: z.array(formaDeLaLinea).min(1).max(LINEAS_MAXIMAS_POR_COMPROBANTE),
     total: decimal,
     cobro: formaDelCobroDeLaCorreccion,
+    tickets: formaDeLaEleccionDeTickets.nullable().optional(),
     referencia: texto.nullable().optional(),
     cae: texto.nullable().optional(),
     caeVencimiento: fechaDeFiltro.nullable().optional(),
@@ -324,6 +346,22 @@ export function entradaDelTopeDelComprobante(
   crudo: unknown,
 ): Resultado<EntradaWebDelTopeDelComprobante, ErrorDeEntrada> {
   return leer(formaDelTope, crudo);
+}
+export function entradaDeBuscarClientes(
+  crudo: unknown,
+): Resultado<Readonly<{ texto: string }>, ErrorDeEntrada> {
+  return leer(formaDeBuscarClientes, crudo);
+}
+export function entradaDeLosTickets(crudo: unknown): Resultado<
+  Readonly<{
+    clienteId: string;
+    sucursalElegida?: string | undefined;
+    fecha: string;
+    exceptoComprobanteId?: string | undefined;
+  }>,
+  ErrorDeEntrada
+> {
+  return leer(formaDeLosTickets, crudo);
 }
 export function entradaDeCargarComprobante(
   crudo: unknown,

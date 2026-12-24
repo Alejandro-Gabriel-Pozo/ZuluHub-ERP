@@ -13,6 +13,12 @@ import { ProveedorDeEnvioDeFormulario } from "../../patrones/EnvioDeFormulario.c
 import { sinReiniciar } from "../../patrones/sin-reinicio";
 import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
+import { ClienteYTickets } from "./ClienteYTickets.cliente";
+import type {
+  ClienteParaElegir,
+  ResultadoDeClientes,
+  ResultadoDeTickets,
+} from "./modelo-de-cliente-y-tickets";
 import { BuscadorDeFacturaDeLaNota } from "./BuscadorDeFacturaDeLaNota.cliente";
 import {
   CLASES_DE_LA_CARGA,
@@ -42,6 +48,9 @@ export type PropsDeFormularioDeCargaDeComprobante = Readonly<{
   accion: (previo: ResultadoDeLaCarga, datos: FormData) => Promise<ResultadoDeLaCarga>;
   /** `buscarFacturasAccion` con la sucursal ya ligada: para encontrar la factura que corrige una nota (al corregir una factura no hace falta). */
   buscar?: (escrito: string) => Promise<ResultadoDeLaBusqueda>;
+  /** El campo «Cliente» y sus tickets (0238), con «Pendiente de cobro». */
+  buscarClientes: (escrito: string) => Promise<ResultadoDeClientes>;
+  buscarTickets: (clienteId: string, fecha: string) => Promise<ResultadoDeTickets>;
   datos: DatosDeLaCarga;
   textos: TextosDeLaCargaDeComprobante;
   /** Adónde lleva «Cargar otro»: la misma pantalla, que abre con otro id de intento. */
@@ -62,6 +71,8 @@ const textoDeLaSugerencia = (plantilla: string, numero: number): string =>
 export function FormularioDeCargaDeComprobante({
   accion,
   buscar,
+  buscarClientes,
+  buscarTickets,
   datos,
   textos,
   rutaDeCargar,
@@ -86,6 +97,7 @@ export function FormularioDeCargaDeComprobante({
   );
   const [cobro, setCobro] = useState(correccion === undefined ? "" : COBRO_CONSERVADO);
   const [motivo, setMotivo] = useState("");
+  const [cliente, setCliente] = useState<ClienteParaElegir | null>(inicial?.cliente ?? null);
   const [documento, setDocumento] = useState(inicial?.documento ?? "");
   const [nombre, setNombre] = useState(inicial?.nombre ?? "");
   const [cae, setCae] = useState(inicial?.cae ?? "");
@@ -322,6 +334,18 @@ export function FormularioDeCargaDeComprobante({
               ]}
             />
           )}
+          {cobro === COBRO_PENDIENTE || inicial?.aCuenta === true ? (
+            <ClienteYTickets
+              buscarClientes={buscarClientes}
+              buscarTickets={buscarTickets}
+              elegido={cliente}
+              alElegir={setCliente}
+              fecha={fecha}
+              total={totales?.total ?? ""}
+              conTickets={clase === "FACTURA"}
+              textos={textos.clienteYTickets}
+            />
+          ) : null}
           <Campo
             dato="documento-del-receptor-de-la-carga-de-comprobante"
             etiqueta={textos.numeroDeDocumento}

@@ -1,4 +1,7 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import type { TicketParaIncluir } from "../casos-de-uso/contrato";
+import type { ClienteConCuenta } from "../persistencia/lecturas-para-cargar";
+import { ES_UUID } from "../casos-de-uso/pedido-de-comprobante";
 import { parsearDecimalFijo } from "../../../primitivas/cantidad/decimal-fijo";
 import { ErrorDeValor } from "../../../primitivas/cantidad/errores";
 import { TIPOS_DE_COMPROBANTE_FISCAL } from "../../../primitivas/comprobante-fiscal/tipos-de-comprobante";
@@ -167,6 +170,66 @@ export function armarDatosParaCargar(dependencias: DependenciasDeVentaSinEmision
             resuelta.valor.id,
             busqueda.valor,
           ),
+        );
+      });
+    },
+
+    /** Los clientes con cuenta habilitada para el campo «Cliente» (guard `ventas_cargadas.cargar`): nombre y documento, sin saldos. */
+    clientesParaCargar: async (
+      contexto: ContextoOperativo,
+      entrada: Readonly<{ texto: string }>,
+    ): Promise<R<readonly ClienteConCuenta[]>> =>
+      dependencias.transacciones.ejecutar({ contexto, ...LECTURA }, async (tx) => {
+        const previo = await entrar(tx, contexto, dependencias, "ventas_cargadas.cargar");
+        if (!previo.ok) return previo;
+        return ok(await tx.lecturasParaCargar.clientesConCuenta(contexto.empresaId, entrada.texto));
+      }),
+
+    /** Ese cliente, si es de la empresa y tiene la cuenta habilitada; si no, `CLIENTE_SIN_CUENTA_HABILITADA`. Es la comprobación del servidor de lo que manda el formulario. */
+    clienteParaCargar: async (
+      contexto: ContextoOperativo,
+      entrada: Readonly<{ clienteId: string }>,
+    ): Promise<R<ClienteConCuenta>> => {
+      if (!ES_UUID.test(entrada.clienteId)) return err("IDENTIFICADOR_INVALIDO");
+      return dependencias.transacciones.ejecutar({ contexto, ...LECTURA }, async (tx) => {
+        const previo = await entrar(tx, contexto, dependencias, "ventas_cargadas.cargar");
+        if (!previo.ok) return previo;
+        const cliente = await tx.lecturasParaCargar.clienteConCuenta(
+          contexto.empresaId,
+          entrada.clienteId,
+        );
+        return cliente === null ? err("CLIENTE_SIN_CUENTA_HABILITADA") : ok(cliente);
+      });
+    },
+
+    /** Los tickets sin facturar que la factura de ese cliente podría incluir, en la sucursal de la persona (guard `ventas_cargadas.cargar`). */
+    ticketsParaIncluir: async (
+      contexto: ContextoOperativo,
+      entrada: Readonly<{
+        clienteId: string;
+        sucursalElegida?: string | null | undefined;
+        fecha: string;
+        exceptoComprobanteId?: string | null | undefined;
+      }>,
+    ): Promise<R<readonly TicketParaIncluir[]>> => {
+      if (!ES_UUID.test(entrada.clienteId)) return err("IDENTIFICADOR_INVALIDO");
+      const fecha = fechaCivilDesdeTexto(entrada.fecha);
+      if (!fecha.ok) return err("FECHA_INVALIDA");
+      return dependencias.transacciones.ejecutar({ contexto, ...LECTURA }, async (tx) => {
+        const elegibles = await entrar(tx, contexto, dependencias, "ventas_cargadas.cargar");
+        if (!elegibles.ok) return elegibles;
+        const resuelta = laSucursalDeLaPersona(
+          elegibles.valor.filter((s) => s.activa),
+          entrada.sucursalElegida ?? null,
+        );
+        if (!resuelta.ok) return resuelta;
+        return ok(
+          await tx.cuentaDelComprobante.ticketsParaIncluir(contexto, {
+            clienteId: entrada.clienteId,
+            sucursalId: resuelta.valor.id,
+            fecha: fecha.valor,
+            exceptoComprobanteId: entrada.exceptoComprobanteId ?? null,
+          }),
         );
       });
     },

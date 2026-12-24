@@ -20,5 +20,9 @@ export const DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION = {
   // CVC-3c-1: lo que alimenta el formulario de carga manual (solo lectura; quien carga).
   datosParaCargarUnComprobante: { accion: "ventas_cargadas.cargar" },
   facturasParaUnaNota: { accion: "ventas_cargadas.cargar" },
+  // 0238: el campo «Cliente» y los tickets que la factura puede incluir (solo lectura; quien carga).
+  clientesParaCargar: { accion: "ventas_cargadas.cargar" },
+  clienteParaCargar: { accion: "ventas_cargadas.cargar" },
+  ticketsParaIncluir: { accion: "ventas_cargadas.cargar" },
   topeDelComprobante: { accion: "ventas_cargadas.cargar" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

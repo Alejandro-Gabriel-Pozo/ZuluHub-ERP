@@ -45,6 +45,8 @@ export interface RepositorioDeComprobantesACuenta {
     empresa: EmpresaId,
     clienteId: string,
     sucursalId: string,
+    /** Los tickets de este comprobante (el que se corrige) cuentan como sin facturar. */
+    exceptoComprobanteId?: string | null,
   ): Promise<readonly TicketSinFacturar[]>;
   /** De esos tickets, los que están incluidos en una factura cargada vigente. */
   ticketsEnFactura(empresa: EmpresaId, ticketIds: readonly string[]): Promise<ReadonlySet<string>>;
@@ -95,7 +97,13 @@ export function crearRepositorioDeComprobantesACuenta(
         .execute();
     },
 
-    async ticketsSinFacturar(empresa, clienteId, sucursalId) {
+    async ticketsSinFacturar(empresa, clienteId, sucursalId, exceptoComprobanteId) {
+      const excepto =
+        exceptoComprobanteId !== null &&
+        exceptoComprobanteId !== undefined &&
+        esUuidCanonico(exceptoComprobanteId)
+          ? exceptoComprobanteId
+          : null;
       if (!esUuidCanonico(clienteId) || !esUuidCanonico(sucursalId)) return [];
       const filas = await db
         .selectFrom("ticket as t")
@@ -140,7 +148,8 @@ export function crearRepositorioDeComprobantesACuenta(
                 .select("v.ticket_id")
                 .whereRef("v.empresa_id", "=", "t.empresa_id")
                 .whereRef("v.ticket_id", "=", "t.id")
-                .where("v.vigente", "=", true),
+                .where("v.vigente", "=", true)
+                .$if(excepto !== null, (q) => q.where("v.comprobante_id", "<>", excepto as string)),
             ),
           ),
         )

@@ -16,6 +16,8 @@ import {
 import {
   leerLasFacturasParaUnaNota,
   leerLosDatosParaCargar,
+  leerLosClientesParaCargar,
+  leerLosTicketsParaIncluir,
   type FacturaParaLaPantalla,
   type DatosParaCargarParaLaPantalla,
   type DependenciasDeDatosParaCargarWeb,
@@ -45,10 +47,14 @@ import type {
   FacturaParaLaNota,
   ResultadoDeLaBusqueda,
 } from "../ui/plantillas/ventas-cargadas/modelo-de-carga-de-comprobante";
+import type {
+  ResultadoDeClientes,
+  ResultadoDeTickets,
+} from "../ui/plantillas/ventas-cargadas/modelo-de-cliente-y-tickets";
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
-import { textoDe } from "./formularios-de-caja";
+import { textoDe, textosDe } from "./formularios-de-caja";
 import { sucursalDelPedido } from "./sucursal-elegida";
 import { dependenciasDeSesion } from "./sesion";
 
@@ -223,6 +229,13 @@ const opcionalDe = (datos: FormData, nombre: string): string | null => {
   return escrito === "" ? null : escrito;
 };
 
+/** Lo que el formulario dice sobre los tickets sin facturar: nada, deuda nueva, o los que incluye. El servidor lo vuelve a comprobar todo. */
+const eleccionDeTicketsDe = (datos: FormData) => {
+  const eleccion = opcionalDe(datos, "eleccionDeTickets");
+  if (eleccion === null) return null;
+  return eleccion === "INCLUYE" ? { eleccion, ticketIds: textosDe(datos, "ticket") } : { eleccion };
+};
+
 /**
  * Carga la factura o la nota (CVC-3c-2 y 3c-3; la clase y la letra del formulario arman el tipo y la factura que corrige es opcional: el servidor exige la de la nota de crédito): la empresa, la persona y la sucursal las decide el servidor; la clave es el id del intento que ligó la página (doble clic y reintento son UNA carga). El cobro es un medio de pago
  * o «Pendiente de cobro» (a cuenta). Sale bien con `{ guardado }` (la pantalla ofrece «Cargar otro»); si no, devuelve el error ya traducido y el formulario conserva lo escrito.
@@ -242,6 +255,8 @@ export async function cargarElComprobanteDeLaPantalla(
       numero: enteroDe(textoDe(datos, "numero")),
       fecha: textoDe(datos, "fecha"),
       facturaAsociadaId: opcionalDe(datos, "factura"),
+      clienteId: opcionalDe(datos, "cliente"),
+      tickets: eleccionDeTicketsDe(datos),
       receptorDocumento: opcionalDe(datos, "documento"),
       receptorNombre: opcionalDe(datos, "nombre"),
       lineas: renglonesDe(datos),
@@ -257,9 +272,10 @@ export async function cargarElComprobanteDeLaPantalla(
 
 /**
  * Los datos de la factura que el papel tenía y el formulario no edita (referencia, vencimiento del CAE, período del servicio y vencimiento de pago): los liga la página con `bind` desde el detalle que leyó, así la corrección no los pierde.
- * Cliente (el que se eligió de la lista) NO viaja: el detalle no lo trae todavía (pendiente anotado en el PR).
+ * El cliente viaja: el que tenía se conserva y con «Pendiente de cobro» se puede elegir otro (0238).
  */
 export type ConservadosDeLaCorreccion = Readonly<{
+  clienteId: string | null;
   referencia: string | null;
   caeVencimiento: string | null;
   fechaDeServicioDesde: string | null;
@@ -305,6 +321,9 @@ export async function corregirElComprobanteDeLaPantalla(
         cobro: { tipo: "CONSERVAR" },
         cae: opcionalDe(datos, "cae"),
         ...conservados,
+        // Con el campo «Cliente» a la vista manda lo que dice (vacío: se le sacó); sin él, se conserva el que tenía.
+        clienteId: datos.has("cliente") ? opcionalDe(datos, "cliente") : conservados.clienteId,
+        tickets: eleccionDeTicketsDe(datos),
       },
     }),
   );
@@ -375,4 +394,34 @@ export async function anularElComprobanteDeLaPantalla(
   if (!respuesta.ok) return { error: respuesta.error };
   revalidatePath(RUTA_DE_VENTAS_CARGADAS);
   redirect(rutaDelComprobanteCargado(comprobanteId));
+}
+
+/** Los clientes con cuenta habilitada que coinciden con lo escrito. Leer NO escribe. */
+export async function buscarLosClientesDeLaPantalla(escrito: string): Promise<ResultadoDeClientes> {
+  const respuesta = await conLaEmpresa((contexto) =>
+    leerLosClientesParaCargar(dependenciasDeLaCarga, contexto, { texto: escrito }),
+  );
+  return respuesta.ok
+    ? { error: null, clientes: respuesta.dato }
+    : { error: respuesta.error, clientes: [] };
+}
+
+/** Los tickets sin facturar del cliente para la factura de esa fecha, en la sucursal que ligó la página. Leer NO escribe. */
+export async function buscarLosTicketsDeLaPantalla(
+  sucursalElegida: string,
+  exceptoComprobanteId: string | null,
+  clienteId: string,
+  fecha: string,
+): Promise<ResultadoDeTickets> {
+  const respuesta = await conLaEmpresa((contexto) =>
+    leerLosTicketsParaIncluir(dependenciasDeLaCarga, contexto, {
+      clienteId,
+      sucursalElegida,
+      fecha,
+      ...(exceptoComprobanteId === null ? {} : { exceptoComprobanteId }),
+    }),
+  );
+  return respuesta.ok
+    ? { error: null, tickets: respuesta.dato }
+    : { error: respuesta.error, tickets: [] };
 }
