@@ -483,7 +483,7 @@ describe("PantallaDeLaReserva", () => {
         />,
       );
     const abrir = async () => {
-      await userEvent.click(tarjeta("101").getByRole("button", { name: "Poner precio" }));
+      await userEvent.click(tarjeta("101").getByRole("button", { name: /^Poner precio/ }));
       return page.getByRole("dialog", { name: "Poner precio · Habitación 101" });
     };
 
@@ -570,7 +570,11 @@ describe("PantallaDeLaReserva", () => {
           ),
         )
         .toBeVisible();
-      expect(tarjeta("101").getByRole("button", { name: "Poner precio" }).query()).toBeNull();
+      expect(
+        tarjeta("101")
+          .getByRole("button", { name: /^Poner precio/ })
+          .query(),
+      ).toBeNull();
     });
 
     it("sin tarifa que sirva ni precio a mano, quién carga una tarifa", async () => {
