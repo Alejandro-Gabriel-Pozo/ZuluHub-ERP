@@ -121,7 +121,7 @@ export const ERRORES_DE_VENTAS_POR_RESTRICCION: Readonly<Record<string, string>>
   cuenta_departamento_inmutable: "INVARIANTE_DE_VENTAS",
   cuenta_departamento_no_es_departamento: "DEPARTAMENTO_NO_ENCONTRADO",
   cuenta_estado_ck: "NO_TRADUCIDA",
-  // 0246: una cuenta de una mesa dividida no queda sin platos (se ve al confirmar la transacción).
+  // 0248: una cuenta de una mesa dividida no queda sin platos (se ve al confirmar la transacción).
   cuenta_hija_sin_platos: "UNICO_PLATO_DE_LA_CUENTA",
   cuenta_etiqueta_ck: "ETIQUETA_INVALIDA",
   cuenta_id_empresa_uk: "NO_TRADUCIDA",

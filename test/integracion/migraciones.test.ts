@@ -229,6 +229,8 @@ describe.skipIf(base === null)("migraciones", () => {
         "0241_datos_de_cobro_solo_gerente.sql",
         "0242_comprobante_cargado_a_cuenta.sql",
         "0246_cuenta_dividida_sin_platos.sql",
+        "0247_noche_sin_cargo_con_motivo.sql",
+        "0248_cuenta_dividida_sin_platos.sql",
         "0249_cuenta_cerrada_sin_consumo.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
@@ -440,6 +442,8 @@ describe.skipIf(base === null)("migraciones", () => {
           "0241_datos_de_cobro_solo_gerente.sql",
           "0242_comprobante_cargado_a_cuenta.sql",
           "0246_cuenta_dividida_sin_platos.sql",
+          "0247_noche_sin_cargo_con_motivo.sql",
+          "0248_cuenta_dividida_sin_platos.sql",
           "0249_cuenta_cerrada_sin_consumo.sql",
         ],
       });
@@ -758,6 +762,8 @@ describe.skipIf(base === null)("migraciones", () => {
         "0241_datos_de_cobro_solo_gerente.sql",
         "0242_comprobante_cargado_a_cuenta.sql",
         "0246_cuenta_dividida_sin_platos.sql",
+        "0247_noche_sin_cargo_con_motivo.sql",
+        "0248_cuenta_dividida_sin_platos.sql",
         "0249_cuenta_cerrada_sin_consumo.sql",
       ]);
     } finally {

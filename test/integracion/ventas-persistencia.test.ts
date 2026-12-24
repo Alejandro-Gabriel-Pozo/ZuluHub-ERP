@@ -60,8 +60,8 @@ describe.skipIf(base === null)("ventas: la persistencia contra el esquema real",
       (await leer("0242_comprobante_cargado_a_cuenta.sql"))
         .split("-- Un ticket incluido en una factura vigente")[1]
         ?.split("-- Un comprobante con cargo")[0] ?? "";
-    // 0246: la cuenta de una mesa dividida no queda sin platos (disparador de restricción sobre la línea).
-    const de0246 = await leer("0246_cuenta_dividida_sin_platos.sql");
+    // 0248: la cuenta de una mesa dividida no queda sin platos (disparador de restricción sobre la línea).
+    const de0246 = await leer("0248_cuenta_dividida_sin_platos.sql");
     const migracion = [
       ...(await Promise.all(
         [

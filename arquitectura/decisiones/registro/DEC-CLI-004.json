@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CLI-004",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "La ficha del huésped se busca y se crea al registrar la entrada o al recibir el primer pago, no con cada reserva.",
+  "que_cambia": "Por tipo y número de documento (y país si es pasaporte), en la misma empresa y sin duplicar. Si existe, se propone y no se pisa sin confirmar. Puede pagar una empresa o agencia. Sin documento rige QH-12. No habilita cuenta corriente.",
+  "donde": "Dueño 24/12/2026, hoja 8 (vía Padre), punto 5. Respuesta: «1 A, 2 A, 3 A y permisos A, 4 A, 5 A, 6 A.» Texto completo: acta A-69."
+}

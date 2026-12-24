@@ -435,7 +435,7 @@ describe.skipIf(base === null)(
       await pagina.getByText("Cuenta 2 · $ 1.000,00 · Cobrada").waitFor();
       await pagina.getByText("Cuenta 1 · $ 800,00 · Pendiente").waitFor();
 
-      // El único plato de la Cuenta 1 no se anula (DEC-SAL-021): se dice qué hacer y la cuenta queda igual.
+      // El único plato de la Cuenta 1 no se anula (DEC-SAL-023): se dice qué hacer y la cuenta queda igual.
       await pagina.getByRole("button", { name: "Anular" }).click();
       const anular = pagina.getByRole("dialog");
       await anular.getByLabel("Motivo", { exact: true }).fill("Se arrepintió");

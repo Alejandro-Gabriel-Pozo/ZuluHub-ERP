@@ -7,7 +7,7 @@ import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 import { nuevaClave, nuevoId, valorDe, type EscenarioDeVentas } from "./ventas-apoyo";
 
 /**
- * Migración 0246 (DEC-SAL-021): una cuenta de una mesa dividida abierta no queda sin platos, por ningún camino ni con dos personas a la vez; lo decide la base. Contra la base real: anular el último se rechaza y no
+ * Migración 0248 (DEC-SAL-023): una cuenta de una mesa dividida abierta no queda sin platos, por ningún camino ni con dos personas a la vez; lo decide la base. Contra la base real: anular el último se rechaza y no
  * escribe nada; anular una parte o habiendo otro, sí; dos anulaciones de los dos últimos a la vez pasa una; anular contra cobrar pasa una; «Quitar» contra anular pasa una; la mesa sin dividir no cambia.
  */
 const base = inject("baseDePruebas");
@@ -205,7 +205,7 @@ describe.skipIf(base === null)("salón: una cuenta dividida no queda sin platos"
 
   it("la reversión quita el disparador, se puede repetir y no pierde datos", async () => {
     const sql = await readFile(
-      join(CARPETA_DE_MIGRACIONES, "reversiones", "0246_revertir_cuenta_dividida_sin_platos.sql"),
+      join(CARPETA_DE_MIGRACIONES, "reversiones", "0248_revertir_cuenta_dividida_sin_platos.sql"),
       "utf8",
     );
     const antes = await m.contar("select count(*) as n from linea_cuenta", []);

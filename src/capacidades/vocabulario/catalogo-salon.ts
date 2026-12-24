@@ -180,7 +180,7 @@ export const TEXTOS_DE_SALON = {
     marcadores: ["numero"],
   },
 
-  // Dueño, 24/12/2026, hoja 7 punto 1 B (DEC-SAL-021): al anular o quitar el único plato de una cuenta de una mesa dividida.
+  // Dueño, 24/12/2026, hoja 7 punto 1 B (DEC-SAL-023): al anular o quitar el único plato de una cuenta de una mesa dividida.
   "salon.error.unico_plato_de_la_cuenta": {
     porDefecto:
       "Es el único plato de esta cuenta. Cargá primero el correcto y después anulá este. Si no hay nada para cobrar, pedile a alguien con el permiso «Cerrar cuenta sin consumo».",

@@ -8,8 +8,10 @@ import { comoEmpresa, crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo, type Mundo } from "./fiscal-apoyo";
 import { crearEstadia, fallo } from "./reservas-estadia-cliente-apoyo";
 import {
+  aplicarLaNocheSinCargo,
   aplicarLosIncluidosCopiados,
   aplicarLosRenglones,
+  revertirLaNocheSinCargo,
   revertirLosIncluidosCopiados,
   revertirLosRenglones,
   aplicarLaCompartida,
@@ -320,6 +322,8 @@ describe.skipIf(base === null)("migración de renglones pactados (SQL directo)",
       ]) {
         expect(fallo(await cero(extra))).toBe("renglon_gratis_con_motivo_ck");
       }
+      // El incluido acompaña a algo que cobra: sola, la noche quedaría gratis (0247).
+      acepta(await insertarRenglon(s, e, p, { clave_de_ocupacion: "ARMADO" }));
       acepta(await cero({ clave_de_ocupacion: "INCLUIDO" }));
       acepta(await cero({ clave_de_ocupacion: "MENOR_INCLUIDO" }));
       acepta(await alConfirmar(s));
@@ -384,7 +388,7 @@ describe.skipIf(base === null)("migración de renglones pactados (SQL directo)",
       // Con una copia de un incluido, volver atrás frena.
       await c.query(
         `insert into renglon_pactado (empresa_id, sucursal_id, estadia_id, pacto_id, noche, producto_id, clave_de_ocupacion, cantidad, importe, origen)
-         values ($1, $2, $3, $4, '2026-12-22', $5, 'INCLUIDO', 1, 0, 'PACTADO')`,
+         values ($1, $2, $3, $4, '2026-12-20', $5, 'INCLUIDO', 1, 0, 'PACTADO')`,
         [m.empresa, m.sucursal, estadiaId, pactoId, concepto],
       );
       await expect(c.query(await revertirLosIncluidosCopiados())).rejects.toThrow("no se revierte");
@@ -393,6 +397,158 @@ describe.skipIf(base === null)("migración de renglones pactados (SQL directo)",
       await c.end();
       await conDatos.destruir();
     }
+  });
+
+  describe("0247: ninguna noche queda en cero sin motivo de cortesía", () => {
+    const REGLA = "renglon_noche_sin_cargo";
+    const incluido = { importe: "0", origen: "PACTADO", clave_de_ocupacion: "INCLUIDO" };
+    const anular = (s: SesionDePrueba, renglonId: string, pactoId: string) =>
+      s.intentar(
+        "update renglon_pactado set estado = 'ANULADO', anulado_por_pacto_id = $2, motivo_de_anulacion = 'QUITADO' where id = $1",
+        [renglonId, pactoId],
+      );
+
+    it("un alta directa de solo el incluido no confirma", async () => {
+      await enUnaEstadia(async (s, e, p) => {
+        acepta(await insertarRenglon(s, e, p, incluido));
+        expect(fallo(await alConfirmar(s))).toBe(REGLA);
+      });
+    });
+
+    it("anular directo lo cobrado y dejar el incluido no confirma; anular los dos, sí", async () => {
+      await enUnaEstadia(async (s, e, p) => {
+        const cobrado = idDe(await insertarRenglon(s, e, p));
+        const gratis = idDe(await insertarRenglon(s, e, p, incluido));
+        acepta(await alConfirmar(s));
+        acepta(await s.intentar("set constraints all deferred"));
+        acepta(await anular(s, cobrado, p));
+        acepta(await anular(s, gratis, p));
+        acepta(await alConfirmar(s));
+      });
+      await enUnaEstadia(async (s, e, p) => {
+        const cobrado = idDe(await insertarRenglon(s, e, p));
+        acepta(await insertarRenglon(s, e, p, incluido));
+        acepta(await anular(s, cobrado, p));
+        expect(fallo(await alConfirmar(s))).toBe(REGLA);
+      });
+    });
+
+    it("con la cortesía dada la noche en cero confirma, aunque además tenga el incluido", async () => {
+      await enUnaEstadia(async (s, e, p) => {
+        acepta(await insertarRenglon(s, e, p, { importe: "0", motivo_de_cortesia: "Aniversario" }));
+        acepta(await insertarRenglon(s, e, p, incluido));
+        acepta(await alConfirmar(s));
+      });
+    });
+
+    it("dos personas a la vez, cada una anulando un cobrado distinto: la segunda no deja la noche en cero", async () => {
+      const propia = await crearBaseAparte(base as NonNullable<typeof base>);
+      const c = new pg.Client({ connectionString: propia.base.dueno });
+      await c.connect();
+      const abrir = (m: Mundo) =>
+        SesionDePrueba.abrir(
+          propia.base,
+          "pedernal_app",
+          comoEmpresa(empresaId(m.empresa), personaId(m.persona)),
+        );
+      try {
+        const m = await crearMundo(c);
+        const concepto = await productoDeBase(c, m.empresa);
+        const comun = {
+          empresa_id: m.empresa,
+          sucursal_id: m.sucursal,
+          producto_id: concepto,
+        };
+        const carga = await abrir(m);
+        const estadiaId = await crearEstadia(carga, m);
+        acepta(
+          await carga.intentar("update estadia set importe_pactado = null where id = $1", [
+            estadiaId,
+          ]),
+        );
+        const pactoId = idDe(
+          await insertarPacto(carga, estadiaId, {
+            empresa_id: m.empresa,
+            sucursal_id: m.sucursal,
+            hecho_por: m.persona,
+          }),
+        );
+        const poner = async (extra: Renglon) =>
+          idDe(await insertarRenglon(carga, estadiaId, pactoId, { ...comun, ...extra }));
+        const uno = await poner({ clave_de_ocupacion: "ADULTOS" });
+        const dos = await poner({ clave_de_ocupacion: "MENOR" });
+        await poner(incluido);
+        expect((await carga.confirmar()).ok).toBe(true);
+        await carga.cerrar();
+        const a = await abrir(m);
+        const b = await abrir(m);
+        try {
+          acepta(await anular(a, uno, pactoId));
+          acepta(await anular(b, dos, pactoId));
+          const resultados = await Promise.all([a.confirmar(), b.confirmar()]);
+          expect(resultados.filter((r) => r.ok)).toHaveLength(1);
+        } finally {
+          await a.cerrar();
+          await b.cerrar();
+        }
+        const vivos = await c.query<{ n: string }>(
+          "select count(*) as n from renglon_pactado where estado = 'VIGENTE' and importe > 0",
+        );
+        expect(vivos.rows[0]?.n).toBe("1");
+      } finally {
+        await c.end();
+        await propia.destruir();
+      }
+    });
+
+    it("se revierte sin tocar datos, y no se aplica sobre una base que ya tiene una noche así", async () => {
+      const propia = await crearBaseAparte(base as NonNullable<typeof base>);
+      const c = new pg.Client({ connectionString: propia.base.dueno });
+      await c.connect();
+      try {
+        const antes = await fotoDelCatalogo(c);
+        await c.query(await revertirLaNocheSinCargo());
+        await expect(c.query(await revertirLaNocheSinCargo())).rejects.toThrow("no está aplicada");
+        const m = await crearMundo(c);
+        const concepto = await productoDeBase(c, m.empresa);
+        const s = await SesionDePrueba.abrir(
+          propia.base,
+          "pedernal_app",
+          comoEmpresa(empresaId(m.empresa), personaId(m.persona)),
+        );
+        try {
+          const estadiaId = await crearEstadia(s, m);
+          acepta(
+            await s.intentar("update estadia set importe_pactado = null where id = $1", [
+              estadiaId,
+            ]),
+          );
+          const de = { empresa_id: m.empresa, sucursal_id: m.sucursal };
+          const pactoId = idDe(await insertarPacto(s, estadiaId, { ...de, hecho_por: m.persona }));
+          acepta(
+            await insertarRenglon(s, estadiaId, pactoId, {
+              ...de,
+              producto_id: concepto,
+              ...incluido,
+            }),
+          );
+          expect((await s.confirmar()).ok).toBe(true);
+        } finally {
+          await s.cerrar();
+        }
+        await expect(c.query(await aplicarLaNocheSinCargo())).rejects.toThrow("no se aplica");
+        await c.query("set session_replication_role = replica");
+        await c.query("delete from renglon_pactado");
+        await c.query("set session_replication_role = origin");
+        await c.query(await aplicarLaNocheSinCargo());
+        await expect(c.query(await aplicarLaNocheSinCargo())).rejects.toThrow("ya está aplicada");
+        // La reversión borra la fila del registro: se vuelve a comparar el catálogo, no el registro.
+        expect(await fotoDelCatalogo(c)).toBe(antes);
+      } finally {
+        await c.end();
+        await propia.destruir();
+      }
+    });
   });
 
   it("ningún otro rol lee las tablas, y la RLS está activa y forzada", async () => {

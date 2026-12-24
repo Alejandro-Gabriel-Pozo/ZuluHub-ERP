@@ -1,4 +1,4 @@
--- 0246_cuenta_dividida_sin_platos: una cuenta hija ABIERTA de una mesa dividida no queda sin ningún plato vigente (dueño, 24/12/2026, hoja 7, punto 1 B; DEC-SAL-021). Una hija vacía no se cobra ni se libera y la mesa queda trabada.
+-- 0248_cuenta_dividida_sin_platos: una cuenta hija ABIERTA de una mesa dividida no queda sin ningún plato vigente (dueño, 24/12/2026, hoja 7, punto 1 B; DEC-SAL-023). Una hija vacía no se cobra ni se libera y la mesa queda trabada.
 --
 -- QUÉ HACE (solo agrega: una función y un disparador de restricción; no toca ninguna fila ni ninguna restricción):
 --  `cuenta_hija_sin_platos` (CONSTRAINT TRIGGER diferido, AFTER UPDATE OF estado ON linea_cuenta, solo cuando una línea pasa de VIGENTE a ANULADA): al confirmar la transacción, toma la fila de la cuenta FOR UPDATE y, si es una hija
