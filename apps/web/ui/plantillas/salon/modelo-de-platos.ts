@@ -55,6 +55,8 @@ export type PlatoArmado = Readonly<{
   /** Solo un plato todavía no enviado: «Sale ahora» (`AHORA`) o «Sale después» (`DESPUES`). */
   salida: "AHORA" | "DESPUES" | null;
   quitable: boolean;
+  /** La parte de un ítem repartido entre cuentas: no se anula desde una cuenta. */
+  compartida: boolean;
   /** La cantidad tal como la guarda la cuenta, como texto decimal sin ceros de más («2», «1.5»): es lo que se propone al anular. */
   cantidad: string;
   /** El envío en que salió; `null` si todavía no se envió. */
@@ -88,6 +90,7 @@ function armarElPlato(d: DiccionarioResuelto, l: LineaDeLaFichaDeLaPantalla): Pl
     importe: l.compartida ? null : formatearImporte(l.importe),
     salida: enviado ? null : l.comanda === "ESPERA" ? "DESPUES" : "AHORA",
     quitable: !enviado,
+    compartida: l.compartida,
     cantidad: sinCerosDeMas(l.cantidad),
     envioId: l.envioId,
     notaDeCocina: l.nota,

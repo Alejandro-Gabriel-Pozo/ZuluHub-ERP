@@ -59,6 +59,11 @@
   overflow-wrap: anywhere;
 }
 
+/* La cuenta de una mesa dividida: el título se lee arriba, a la altura de «Cobrar», aunque debajo del botón haya un motivo de varios renglones. */
+.cuentas > .plato {
+  align-items: flex-start;
+}
+
 .datos {
   display: flex;
   flex: 1 1 10rem;

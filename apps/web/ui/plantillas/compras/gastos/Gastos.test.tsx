@@ -835,7 +835,7 @@ describe("Nuevo gasto", () => {
     await render(pantalla(servidor, { cotizarGasto, registrar }));
     await cargarElGasto();
     const texto = page.getByText(
-      "La diferencia es de $ 400,00 y no se reparte entre sucursales. Revisá renglones, percepciones o el total.",
+      "La diferencia es de $ 400,00 y no se reparte entre sucursales. Revisá renglones, percepciones o el total. Si el papel está así, cargala a una sola sucursal, con motivo.",
     );
     await expect.element(texto).toBeVisible();
     await expect.element(page.getByLabelText("Motivo de la diferencia")).not.toBeInTheDocument();
@@ -965,7 +965,7 @@ describe("Nuevo gasto", () => {
     await expect
       .element(
         page.getByText(
-          "La diferencia es de $ 1.234,50 y no se reparte entre sucursales. Revisá renglones, percepciones o el total.",
+          "La diferencia es de $ 1.234,50 y no se reparte entre sucursales. Revisá renglones, percepciones o el total. Si el papel está así, cargala a una sola sucursal, con motivo.",
         ),
       )
       .toBeVisible();
