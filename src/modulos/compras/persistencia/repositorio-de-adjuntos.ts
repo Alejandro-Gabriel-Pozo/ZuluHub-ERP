@@ -49,6 +49,12 @@ export type SubidaNueva = Readonly<{
   creadaPor: PersonaId;
 }>;
 
+/** Un original del objetivo, vigente o anulado (la anulación la da su fila espejo: quién, cuándo y por qué). */
+export type AdjuntoConAnulacion = Readonly<{
+  adjunto: AdjuntoGuardado;
+  anulacion: Readonly<{ por: string; en: Date; motivo: string }> | null;
+}>;
+
 /** El adjunto nace con el MISMO id que su subida (es determinista: confirmar dos veces es el mismo adjunto) y su clave definitiva lleva ese id. */
 export type AdjuntoNuevo = Readonly<{
   subida: SubidaGuardada;
@@ -89,6 +95,11 @@ export interface RepositorioDeAdjuntos {
   ): Promise<string>;
   /** Los adjuntos VIGENTES (originales sin espejo) del objetivo, del más viejo al más nuevo. */
   vigentesDe(empresa: EmpresaId, objetivo: ObjetivoDeAdjunto): Promise<readonly AdjuntoGuardado[]>;
+  /** TODOS los originales del objetivo, también los anulados (para mostrarlos; el tope cuenta solo los vigentes), del más viejo al más nuevo. */
+  historiaDe(
+    empresa: EmpresaId,
+    objetivo: ObjetivoDeAdjunto,
+  ): Promise<readonly AdjuntoConAnulacion[]>;
 }
 
 /** El mismo texto que arma el disparador de la base para serializar las altas de un objetivo (`archivo_adjunto_validar_alta`, 0195). */
@@ -337,6 +348,33 @@ export function crearRepositorioDeAdjuntos(db: Kysely<ComprasDb>): RepositorioDe
         .orderBy("a.id")
         .execute();
       return filas.map(aAdjunto);
+    },
+    async historiaDe(empresa, objetivo) {
+      if (!esUuid(objetivo.id)) return [];
+      const columna = objetivo.tipo === "COMPROBANTE" ? "a.comprobante_id" : "a.pago_id";
+      const originales = await adjuntos()
+        .where("a.empresa_id", "=", empresa)
+        .where(columna, "=", objetivo.id)
+        .where("a.anula_a", "is", null)
+        .orderBy("a.registrado_en")
+        .orderBy("a.id")
+        .execute();
+      const espejos = await adjuntos()
+        .where("a.empresa_id", "=", empresa)
+        .where(columna, "=", objetivo.id)
+        .where("a.anula_a", "is not", null)
+        .execute();
+      const anulaciones = new Map(
+        espejos
+          .map(aAdjunto)
+          .map((e) => [
+            e.anulaA,
+            { por: e.registradoPor, en: e.registradoEn, motivo: e.motivoDeAnulacion as string },
+          ]),
+      );
+      return originales
+        .map(aAdjunto)
+        .map((adjunto) => ({ adjunto, anulacion: anulaciones.get(adjunto.id) ?? null }));
     },
   };
 }

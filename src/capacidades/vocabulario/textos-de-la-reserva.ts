@@ -58,6 +58,13 @@ export const TEXTOS_DE_LA_RESERVA = {
   "reservas.reserva.reprogramar": deModificar("Reprogramar"),
   "reservas.reserva.cambiar_producto": deModificar("Cambiar producto"),
   "reservas.reserva.vincular_cliente": deModificar("Vincular cliente"),
+  "reservas.reserva.ficha_desactivada": {
+    porDefecto:
+      "Esta persona ya tiene una ficha desactivada. Pedile a quien administra los clientes que la active.",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-RES-109" },
+    largoMaximo: 120,
+  },
   "reservas.reserva.vincular_pregunta": {
     ...deModificar("¿Vincular a {nombre}? No se puede deshacer."),
     marcadores: ["nombre"],

@@ -356,6 +356,16 @@ export async function cambiarProductoDeLaHabitacionAccion(
 }
 
 /** Vincula UNA habitación con el cliente elegido (solo se lee ese campo); repetir el mismo vínculo es inocuo. */
+/** «Vincular cliente» con la ficha que ya tiene el documento del titular: la reserva y la ficha las liga la página. */
+export async function vincularFichaDelTitularAccion(
+  reservaId: string,
+  parteId: string,
+  previo: ResultadoDeAccion,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return vincularLaReservaConElClienteDeReservas(reservaId, parteId);
+}
+
 export async function vincularHabitacionConClienteAccion(
   estadiaId: string,
   previo: ResultadoDeAccion,

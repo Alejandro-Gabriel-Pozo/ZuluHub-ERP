@@ -1,4 +1,5 @@
 import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
+import { fichaDelTitular, tituloDeLaHabitacion } from "./modelo-de-la-ficha-del-titular";
 import {
   texto,
   type DiccionarioResuelto,
@@ -87,6 +88,8 @@ export type DatosDeLaReserva = Readonly<{
 export type ExtrasDeLaReserva = Readonly<{
   productos: DatosDeCargarReserva["habitaciones"] | null;
   clientes: readonly Readonly<{ id: string; nombre: string; activo: boolean }>[] | null;
+  /** La ficha que ya tiene el documento del titular. */
+  fichaDelTitular?: Readonly<{ id: string; nombre: string; activo: boolean }> | null;
 }>;
 
 const SIN_EXTRAS: ExtrasDeLaReserva = { productos: null, clientes: null };
@@ -236,7 +239,7 @@ function tarjetaDe(
   const producto = [e.tipo, e.armado, e.cama].filter((x): x is string => x !== null);
   return {
     id: e.id,
-    titulo: `${texto(d, "reservas.calendario.habitacion")} ${e.habitacion}`,
+    titulo: tituloDeLaHabitacion(e.habitacion, d),
     estado,
     textoDelEstado: texto(d, TEXTO_DEL_ESTADO[estado]),
     producto: producto.length === 0 ? null : producto.join(" · "),
@@ -311,11 +314,14 @@ function textosDeModificar(d: DiccionarioResuelto): TextosDeModificar {
 function avisoDelHuesped(
   datos: DatosDeLaReserva,
   ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
+  hayFicha: boolean,
   d: DiccionarioResuelto,
 ): AvisoDelHuesped | null {
   const h = datos.huesped;
   if (!h.yaSeAlojo) return null;
+  // Si el documento ya es de una ficha, crear otra no tiene salida: se propone esa.
   const ofrecer =
+    !hayFicha &&
     puede(ofertas.editarEstadia) &&
     puede(ofertas.crearCliente) &&
     datos.habitaciones.some((e) => !e.conCliente);
@@ -363,7 +369,13 @@ export function armarLaReserva(
         ...conValor(texto(d, "clientes.formulario.nota"), h.nota),
       ],
     },
-    aviso: avisoDelHuesped(datos, ofertas, d),
+    aviso: avisoDelHuesped(datos, ofertas, (extras.fichaDelTitular ?? null) !== null, d),
+    ficha: fichaDelTitular(
+      datos,
+      ofertas.editarEstadia === true,
+      extras.fichaDelTitular ?? null,
+      d,
+    ),
     habitaciones: {
       titulo: texto(d, "reservas.habitaciones.titulo"),
       tarjetas: datos.habitaciones.map((e) => tarjetaDe(e, datos, ofertas, extras, d)),

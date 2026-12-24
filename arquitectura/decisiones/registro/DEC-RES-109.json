@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-109",
+  "fecha": "2026-12-24",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: si el documento del titular ya es de una ficha, la reserva ofrece «Vincular cliente» con ella en vez de «Crear cliente»; desactivada, dice quién la activa.",
+  "que_cambia": "Texto nuevo: «Esta persona ya tiene una ficha desactivada. Pedile a quien administra los clientes que la active.» No cambia permisos ni DEC-RES-105. Revertir es barato: se saca de la pantalla.",
+  "donde": "Orquestador, 24/12/2026, por delegación de textos; hallazgo de Usuario 0 sobre la ficha del huésped. apps/web/ui/plantillas/reservas/modelo-de-la-reserva.ts"
+}

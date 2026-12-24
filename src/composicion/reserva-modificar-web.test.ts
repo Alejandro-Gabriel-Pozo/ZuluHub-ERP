@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { err, ok } from "../primitivas/resultado/resultado";
-import { clientesParaLaReserva } from "./reserva-modificar-web";
+import { clientesParaLaReserva, fichaDelTitularDeLaReserva } from "./reserva-modificar-web";
 
 /**
  * Los clientes de «Vincular cliente» (DEC-RES-049): la lista sale de la búsqueda de Clientes con el rol cliente (también las desactivadas, para nombrar una ya vinculada), y es una AYUDA: sin el permiso
@@ -67,5 +67,40 @@ describe("clientesParaLaReserva", () => {
       contexto,
     );
     expect(cae).toBeNull();
+  });
+});
+
+describe("fichaDelTitularDeLaReserva", () => {
+  type Entrada = Parameters<typeof fichaDelTitularDeLaReserva>;
+  const contexto = {} as Entrada[1];
+  const con = (consulta: () => Promise<unknown>) =>
+    ({ consultas: () => ({ parteConDocumento: consulta }) }) as unknown as Entrada[0];
+  const titular = { documentoTipo: "DNI", documentoNumero: "30111222" };
+
+  it("propone la ficha del documento, con su estado", async () => {
+    const consulta = vi.fn(() =>
+      Promise.resolve({ ok: true, valor: { id: "p1", nombre: "Ana", activa: false } }),
+    );
+    expect(await fichaDelTitularDeLaReserva(con(consulta), contexto, titular)).toEqual({
+      id: "p1",
+      nombre: "Ana",
+      activo: false,
+    });
+  });
+
+  it.each([
+    [null, null],
+    ["DNI", null],
+    ["PASAPORTE", "AB123456"],
+  ])("sin documento completo o con pasaporte (%s, %s) no consulta", async (tipo, numero) => {
+    const consulta = vi.fn(() => Promise.resolve(null));
+    const sinDocumento = { documentoTipo: tipo, documentoNumero: numero };
+    expect(await fichaDelTitularDeLaReserva(con(consulta), contexto, sinDocumento)).toBeNull();
+    expect(consulta).not.toHaveBeenCalled();
+  });
+
+  it("sin permiso no propone nada", async () => {
+    const consulta = () => Promise.resolve({ ok: false, error: "SIN_PERMISO" });
+    expect(await fichaDelTitularDeLaReserva(con(consulta), contexto, titular)).toBeNull();
   });
 });

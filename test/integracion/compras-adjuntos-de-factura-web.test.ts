@@ -35,7 +35,21 @@ describe.skipIf(base === null)(
       if (base === null) return;
       c = await montarCompras(base);
       c.encenderPerilla("recepcion_separada");
-      d = { consultas: () => c.consultas, respuesta: { registrar: () => undefined } };
+      d = {
+        consultas: () => c.consultas,
+        // La identidad de verdad se prueba aparte; acá alcanza con que el id salga como correo y nunca crudo.
+        consultasDeIdentidad: () =>
+          ({
+            personasParaMostrar: (_contexto: unknown, entrada: { ids: readonly string[] }) =>
+              Promise.resolve({
+                ok: true as const,
+                valor: new Map(
+                  entrada.ids.map((id) => [id, `${id.slice(0, 8)}@hotel.test`] as const),
+                ),
+              }),
+          }) as never,
+        respuesta: { registrar: () => undefined },
+      };
     });
     afterAll(async () => {
       if (base !== null) await c.cerrar();
@@ -115,8 +129,10 @@ describe.skipIf(base === null)(
       expect(lista.map((a) => a["nombre"])).toEqual(["Factura 1.pdf", "Transferencia.pdf"]);
       expect(lista.map((a) => a["adjuntoId"])).toEqual([uno, dos]);
       for (const a of lista) {
+        expect(a["anulacion"]).toBeNull();
         expect(Object.keys(a).sort()).toEqual([
           "adjuntoId",
+          "anulacion",
           "nombre",
           "registradoEn",
           "tamanoEnBytes",
@@ -137,6 +153,38 @@ describe.skipIf(base === null)(
         await adjuntosDeLaFactura(d, e.gerente, factura),
       );
       expect(gerente.map((a) => a["adjuntoId"])).toEqual([uno, dos]);
+    });
+
+    it("un adjunto anulado sigue en la lista con cuándo, por qué y el correo de quien lo anuló, y se sigue bajando (también el empleado)", async () => {
+      const { e, factura } = await armar();
+      const id = await adjuntar(e, factura, "Factura 1.pdf", "uno");
+      valorDe(
+        await c.casos.anularAdjunto(e.gerente, { adjuntoId: id, motivo: "Se subió por error" }),
+      );
+      const lista = ok<readonly Record<string, unknown>[]>(
+        await adjuntosDeLaFactura(d, e.operador, factura),
+      );
+      expect(lista).toHaveLength(1);
+      const anulacion = lista[0]?.["anulacion"] as Record<string, unknown>;
+      expect(Object.keys(anulacion).sort()).toEqual(["en", "motivo", "por"]);
+      expect(anulacion["motivo"]).toBe("Se subió por error");
+      expect(anulacion["por"]).toBe(`${e.personaDelGerente.slice(0, 8)}@hotel.test`);
+      expect(String(anulacion["en"])).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+      expect(
+        ok<Record<string, unknown>>(await descargarElAdjunto(d, e.operador, id))["nombre"],
+      ).toBe("Factura 1.pdf");
+      // Sin permiso para ver personas, sale sin «quién» (no el id); el resto de la lista igual.
+      const sinPersonas = {
+        ...d,
+        consultasDeIdentidad: () =>
+          ({
+            personasParaMostrar: () => Promise.resolve({ ok: false, error: "SIN_PERMISO" }),
+          }) as never,
+      };
+      const callada = ok<readonly Record<string, unknown>[]>(
+        await adjuntosDeLaFactura(sinPersonas, e.operador, factura),
+      );
+      expect((callada[0]?.["anulacion"] as Record<string, unknown>)["por"]).toBeNull();
     });
 
     it("una factura ANULADA sigue mostrando sus adjuntos", async () => {

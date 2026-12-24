@@ -201,6 +201,23 @@ export type AvisoDelHuesped = Readonly<{
   crearCliente: Readonly<{ texto: string; href: string }> | null;
 }>;
 
+/** El documento del titular ya es de una ficha: se propone vincularla; si está desactivada, se dice quién la activa. */
+export type FichaDelTitular =
+  | Readonly<{
+      tipo: "VINCULAR";
+      /** Con qué cliente: la página la liga con la acción. */
+      parteId: string;
+      /** «Vincular cliente»: abre la ventana, la titula y confirma. */
+      vincular: string;
+      /** «¿Vincular a {nombre}? No se puede deshacer.», ya con el nombre. */
+      pregunta: string;
+      /** «Habitación 101»…: las que van a quedar vinculadas. */
+      habitaciones: readonly string[];
+      volver: string;
+      cerrar: string;
+    }>
+  | Readonly<{ tipo: "DESACTIVADA"; texto: string }>;
+
 export type ReservaArmada = Readonly<{
   /** «Reserva N.º 17». */
   titulo: string;
@@ -208,6 +225,8 @@ export type ReservaArmada = Readonly<{
   huesped: Readonly<{ titulo: string; datos: readonly DatoDelHuesped[] }>;
   /** `null` si el huésped no se alojó antes (o no se pudo saber). */
   aviso: AvisoDelHuesped | null;
+  /** `null` si ninguna ficha tiene el documento del titular, o todas las habitaciones ya tienen cliente. */
+  ficha: FichaDelTitular | null;
   /** «Habitaciones» y una tarjeta por habitación. */
   habitaciones: Readonly<{ titulo: string; tarjetas: readonly TarjetaDeLaReserva[] }>;
   ventana: TextosDeLaVentanaDeCancelar;

@@ -544,6 +544,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/clientes/[id]"
     },
+    "clientes.parteConDocumento": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
     "clientes.buscarPartes": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/clientes"

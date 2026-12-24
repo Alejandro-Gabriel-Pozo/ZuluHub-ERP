@@ -66,6 +66,12 @@ const MODIFICAR = {
 } as const;
 const USO_DE_MODIFICAR =
   "ventanas de modificar una habitación (VentanasDeModificarLaHabitacion.cliente.tsx)";
+const FICHA_DESACTIVADA = {
+  decidio:
+    "SUPUESTO pendiente del OK del dueño, aceptado por su delegación de textos (fila 173 del DDD): DEC-RES-109",
+  donde:
+    "Pedernal-docs: por asentar; arquitectura/decisiones/registro/DEC-RES-109.json del repositorio de código",
+} as const;
 const de = (...usos: string[]) => ({ usos, fuente: MAQUETA_V1 }) as const;
 const alModificar = (...usos: string[]) => ({ usos, fuente: MODIFICAR }) as const;
 
@@ -180,6 +186,10 @@ export const FICHA_DE_RESERVA = {
   textos: {
     "reservas.reserva.titulo": de("título de la pantalla (con el número de la reserva)"),
     "reservas.reserva.ver_reserva": de(USO_DEL_CALENDARIO),
+    "reservas.reserva.ficha_desactivada": {
+      usos: [USO_DEL_MODELO, "el documento es de una ficha desactivada"],
+      fuente: FICHA_DESACTIVADA,
+    },
     "reservas.reserva.registrar_entrada": de(
       USO_DE_LAS_ACCIONES,
       "botón de la habitación confirmada",
