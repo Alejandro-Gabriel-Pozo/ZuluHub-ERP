@@ -61,7 +61,6 @@ export type EntradaDeFichaDeMesa = Readonly<{ mesaId: string }>;
 export type { CuentaDeLaFicha, FichaDeMesa, LineaDeLaFicha } from "./ficha-de-mesa";
 
 export type EntradaDeFigurasDelPlano = Readonly<{ sucursalId: string }>;
-
 export type EntradaDeListarMesas = Readonly<{
   sucursalId: string;
   incluirInactivas?: boolean | undefined;
