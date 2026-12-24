@@ -1,0 +1,16 @@
+/* Mide lo mismo que el botón del menú. El margen derecho le quita el hueco al título: la flecha ya trae aire alrededor de su dibujo. */
+.volver {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--objetivo-minimo);
+  height: var(--objetivo-minimo);
+  margin-right: calc(var(--espacio-3) * -1);
+  border-radius: var(--radio-base);
+  color: var(--color-texto);
+}
+
+.volver:hover {
+  background: var(--color-superficie);
+}
