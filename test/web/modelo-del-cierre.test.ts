@@ -505,6 +505,8 @@ describe("los cobros", () => {
     anulado: false,
     correccionPosible: true,
     ultimaCorreccion: null,
+    tickets: [] as readonly { id: string; numero: number; enlace: boolean }[],
+    aCuenta: false,
     ...cambios,
   });
   const conCobros = (a: AccionesDelCierre, ...cobros: ReturnType<typeof cobro>[]) =>

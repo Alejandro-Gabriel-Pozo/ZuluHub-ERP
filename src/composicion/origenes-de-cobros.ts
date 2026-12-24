@@ -1,0 +1,108 @@
+import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
+import { exigirAcciones } from "../capacidades/permisos/exigir";
+import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
+import type { ContextoOperativo } from "../contexto/contexto";
+import {
+  ORIGEN_DE_LA_COBRANZA_A_CUENTA,
+  ORIGEN_DEL_CARGO_DE_VENTA,
+} from "../modulos/cuenta_corriente/publico";
+import { ok, type Resultado } from "../primitivas/resultado/resultado";
+import type { ErrorDePersistencia, Transacciones } from "../puertos/transacciones";
+import type { TxDeApp } from "./conexiones";
+
+/**
+ * DE QUÉ ES cada cobro (hoja 7, punto 3): el ticket que cobró o, si es un cobro a cuenta, TODOS los tickets a los que se aplicó. Une caja, ventas y cuenta corriente sin que se importen entre sí.
+ * Los números los ve quien ve la caja (`cajas.ver`); `puedeVerTickets` (`ventas.ver`) decide en el SERVIDOR si la pantalla los enlaza. Solo lectura.
+ */
+export type OrigenDeUnCobro = Readonly<{
+  /** El cobro de una cobranza a cuenta del cliente (Cuenta corriente). */
+  aCuenta: boolean;
+  /** Ordenados por número. */
+  tickets: readonly Readonly<{ id: string; numero: number }>[];
+}>;
+
+export type OrigenesDeCobros = Readonly<{
+  puedeVerTickets: boolean;
+  /** Por `origen.id`; el que no es de un ticket ni de una cobranza a cuenta no figura. */
+  porOrigen: ReadonlyMap<string, OrigenDeUnCobro>;
+}>;
+
+/** El origen de los cobros de un ticket (`cobro.origen_tipo`): el id es el de su cobranza. */
+const ORIGEN_DEL_COBRO_DE_TICKET = "ventas.cobranza_de_ticket";
+/** Los dos asientos que puede dejar una cobranza a cuenta: la cobranza (1) y el excedente a favor (2), que después puede aplicarse a un ticket. */
+const ORDENES_DE_LA_COBRANZA = [1, 2] as const;
+
+export type ErrorAlLeerOrigenesDeCobros = MotivoDeRechazo | ErrorDePersistencia;
+
+export function crearLecturaDeOrigenesDeCobros(
+  d: Readonly<{ transacciones: () => Transacciones<TxDeApp>; reglas: ReglasDeEmpresa }>,
+) {
+  return function origenesDeCobros(
+    contexto: ContextoOperativo,
+    origenes: readonly Readonly<{ tipo: string; id: string }>[],
+  ): Promise<Resultado<OrigenesDeCobros, ErrorAlLeerOrigenesDeCobros>> {
+    return d
+      .transacciones()
+      .ejecutar(
+        { contexto, aislamiento: "read committed", soloLectura: true },
+        async (tx): Promise<Resultado<OrigenesDeCobros, MotivoDeRechazo>> => {
+          const permiso = await exigirAcciones(d.reglas, ["cajas.ver"], () =>
+            tx.autorizacion.delActor(contexto),
+          );
+          if (!permiso.ok) return permiso;
+          const puedeVerTickets = (
+            await exigirAcciones(d.reglas, ["ventas.ver"], () => tx.autorizacion.delActor(contexto))
+          ).ok;
+          const { empresaId } = contexto;
+          const porOrigen = new Map<string, OrigenDeUnCobro>();
+
+          const deTicket = origenes.filter((o) => o.tipo === ORIGEN_DEL_COBRO_DE_TICKET);
+          for (const t of await tx.lecturasDeVentas.ticketsPorCobranzaDelContexto(
+            deTicket.map((o) => o.id),
+          )) {
+            porOrigen.set(t.cobranzaId, {
+              aCuenta: false,
+              tickets: [{ id: t.ticketId, numero: t.numero }],
+            });
+          }
+
+          const ingresos = new Set(
+            origenes.filter((o) => o.tipo === ORIGEN_DE_LA_COBRANZA_A_CUENTA).map((o) => o.id),
+          );
+          for (const ingresoId of ingresos) {
+            let aCuenta = false;
+            const cargos = new Set<string>();
+            for (const orden of ORDENES_DE_LA_COBRANZA) {
+              const asiento = await tx.asientos.porOrigen(
+                empresaId,
+                ORIGEN_DE_LA_COBRANZA_A_CUENTA,
+                ingresoId,
+                orden,
+              );
+              if (asiento === null) continue;
+              aCuenta = true;
+              for (const par of await tx.imputaciones.paresVigentesDe(empresaId, asiento.id)) {
+                if (par.saldanteId === asiento.id) cargos.add(par.saldadoId);
+              }
+            }
+            if (!aCuenta) continue;
+            const ticketIds = new Set<string>();
+            for (const cargoId of cargos) {
+              const cargo = await tx.asientos.obtener(empresaId, cargoId);
+              if (cargo !== null && cargo.origenTipo === ORIGEN_DEL_CARGO_DE_VENTA) {
+                ticketIds.add(cargo.origenId);
+              }
+            }
+            const numeros = await tx.lecturasDeVentas.numerosDeTicketsDelContexto([...ticketIds]);
+            porOrigen.set(ingresoId, {
+              aCuenta: true,
+              tickets: [...numeros]
+                .map(([id, numero]) => ({ id, numero }))
+                .sort((a, b) => a.numero - b.numero),
+            });
+          }
+          return ok({ puedeVerTickets, porOrigen });
+        },
+      );
+  };
+}

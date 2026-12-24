@@ -54,6 +54,11 @@ export type FichaDeCierreDelDia = Readonly<{
   estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
 }>;
 
+const DE_QUE_ES_EL_COBRO: FuenteDeTexto = {
+  decidio: "el dueño, 24/12/2026 (hoja 7, punto 3); DEC-CAJ-148",
+  donde:
+    "Pedernal-docs: respuesta del dueño del 24/12/2026 transmitida por el orquestador (hoja 7, punto 3) y arquitectura/decisiones/registro/DEC-CAJ-148.json del repositorio de código",
+};
 const DEL_DUENO: FuenteDeTexto = {
   decidio:
     "el dueño, 14/11/2026 (filas 123 y 126, textos «tal cual»), con la maqueta aceptada por delegación (filas 173 y 174, fila 183) y la decisión del 21/11/2026 sobre el avance entre pasos; decisiones-del-dueno-2026-11.md",
@@ -253,6 +258,14 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     "cierre.medio_correcto": { usos: ["campo de la hoja «Corregir medio»"], fuente: DEL_DUENO },
     "cierre.corregido_por": { usos: ["línea de un cobro corregido"], fuente: DEL_DUENO },
     "cierre.ticket_numero": { usos: ["línea «Cobrado contra el ticket»"], fuente: DEL_DUENO },
+    "ventas.ticket.numero": {
+      usos: ["de qué ticket es cada cobro"],
+      fuente: DE_QUE_ES_EL_COBRO,
+    },
+    "cuenta_corriente.movimiento.origen_cobro_a_cuenta": {
+      usos: ["rótulo del cobro a cuenta de un cliente"],
+      fuente: DE_QUE_ES_EL_COBRO,
+    },
     "salon.texto.admin_mesa_numero": {
       usos: ["cada mesa con cuenta abierta, bajo «Cuentas abiertas sin cobrar»"],
       fuente: REUSADO,

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { crearCajaParaCuentaCorriente } from "../../src/composicion/caja-para-cuenta-corriente";
 import { crearCobranzaACuenta } from "../../src/composicion/cobranza-a-cuenta";
+import { crearLecturaDeOrigenesDeCobros } from "../../src/composicion/origenes-de-cobros";
 import {
   cobrarAlClienteEnTx,
   type DestinoDelCobro,
@@ -180,6 +181,42 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
         [de.empresa],
       ),
     });
+
+  it("DE QUÉ ES cada cobro (hoja 7, punto 3): el cobro a cuenta nombra TODOS los tickets a los que se aplicó, en orden; otra empresa no ve nada", async () => {
+    const leer = crearLecturaDeOrigenesDeCobros({
+      transacciones: () => m.entorno as never,
+      reglas: m.reglas,
+    });
+    const c = await cliente();
+    await deuda(c);
+    await deuda(c);
+    const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+    const aDos = valorDe(await cobrar(c, ["1500.00"], { caja }));
+    const sinDeuda = await cliente();
+    const aNada = valorDe(await cobrar(sinDeuda, ["200.00"], { caja }));
+    const origenes = [aDos, aNada].map((r) => ({
+      tipo: "caja.movimiento_de_dinero",
+      id: r.ingresoId,
+    }));
+    const leido = valorDe(await leer(e.gerente, origenes));
+    expect(leido.puedeVerTickets).toBe(true);
+    const numeros = (
+      await m.filas<{ numero: number }>(
+        "select numero from ticket where empresa_id = $1 order by numero desc limit 2",
+        [e.empresa],
+      )
+    )
+      .map((t) => t.numero)
+      .reverse();
+    expect(leido.porOrigen.get(aDos.ingresoId)?.aCuenta).toBe(true);
+    expect(leido.porOrigen.get(aDos.ingresoId)?.tickets.map((t) => t.numero)).toEqual(numeros);
+    expect(leido.porOrigen.get(aNada.ingresoId)).toEqual({ aCuenta: true, tickets: [] });
+    // Un ingreso cualquiera (sin asiento) no es un cobro a cuenta: no figura.
+    const suelto = [{ tipo: "caja.movimiento_de_dinero", id: nuevoId() }];
+    expect(valorDe(await leer(e.gerente, suelto)).porOrigen.size).toBe(0);
+    const otra = await m.escenario();
+    expect(valorDe(await leer(otra.gerente, origenes)).porOrigen.size).toBe(0);
+  });
 
   it("REPARTO: con dos cargos de 1.000, cobrar 1.300 salda el más antiguo y deja 300 al otro; 2.500 salda los dos y deja 500 a favor; 500 es un cobro parcial", async () => {
     const c1 = await cliente();

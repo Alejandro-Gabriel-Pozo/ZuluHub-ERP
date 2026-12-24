@@ -114,6 +114,8 @@ export type CobroVisto = Readonly<{
   anulado: string | null;
   /** «Ingreso de dinero · concepto · quién» si el cobro es de un ingreso; `null` si no. */
   ingreso: string | null;
+  /** «Ticket N.º X» de cada ticket del cobro; `href` solo para quien puede verlos. */
+  tickets: readonly Readonly<{ id: string; rotulo: string; href: string | null }>[];
   corregidoPor: string | null;
   motivo: string | null;
 }>;
@@ -339,12 +341,25 @@ export function armarElModeloDelCierre(
             registradoPor: c.registradoPor,
             puedeCorregir: c.correccionPosible && acciones.corregirMedio,
             anulado: c.anulado ? texto({}, "caja.estado.anulado") : null,
-            ingreso:
-              c.ingreso === null
+            ingreso: c.aCuenta
+              ? [
+                  texto({}, "cuenta_corriente.movimiento.origen_cobro_a_cuenta", {
+                    fecha: fechaParaMostrar(fecha.valor),
+                  }),
+                  c.ingreso?.quienPago,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              : c.ingreso === null
                 ? null
                 : [texto({}, "caja.ingreso.titulo"), datosDelIngreso(c.ingreso)]
                     .filter(Boolean)
                     .join(" · "),
+            tickets: c.tickets.map((t) => ({
+              id: t.id,
+              rotulo: texto({}, "ventas.ticket.numero", { numero: String(t.numero) }),
+              href: t.enlace ? `/ventas/tickets-del-dia/${t.id}` : null,
+            })),
             corregidoPor:
               c.ultimaCorreccion === null
                 ? null

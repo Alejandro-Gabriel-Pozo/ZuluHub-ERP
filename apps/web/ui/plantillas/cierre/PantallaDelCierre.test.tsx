@@ -1042,3 +1042,53 @@ describe("lo que impide cerrar dice cuáles (DEC-PAN-138)", () => {
     },
   );
 });
+
+describe("de qué ticket es cada cobro (hoja 7, punto 3)", () => {
+  const conTickets = (enlace: boolean) => {
+    const [primero, segundo] = DIA.cobros?.cobros ?? [];
+    if (primero === undefined || segundo === undefined) throw new Error("faltan cobros");
+    return modeloDe({
+      cobros: {
+        hayMas: false,
+        cobros: [
+          { ...primero, tickets: [{ id: "t-7", numero: 7, enlace }] },
+          {
+            ...segundo,
+            aCuenta: true,
+            ingreso: { concepto: null, quienPago: "Pérez" },
+            tickets: [
+              { id: "t-3", numero: 3, enlace },
+              { id: "t-5", numero: 5, enlace },
+            ],
+          },
+        ],
+      },
+    });
+  };
+
+  it.each([390, 1280])(
+    "a %i px: cada ticket con su enlace a la ficha; el cobro a cuenta nombra todos",
+    async (ancho) => {
+      await ventana(ancho);
+      await render(pantalla(conTickets(true)));
+      for (const [n, id] of [
+        ["7", "t-7"],
+        ["3", "t-3"],
+        ["5", "t-5"],
+      ] as const)
+        await expect
+          .element(page.getByRole("link", { name: `Ticket N.º ${n}` }))
+          .toHaveAttribute("href", `/ventas/tickets-del-dia/${id}`);
+      await expect.element(page.getByText(/^Cobro a cuenta del .+ · Pérez$/)).toBeVisible();
+      expect(document.body.textContent).not.toContain("Ingreso de dinero");
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    },
+  );
+
+  it("sin permiso de ver tickets: el número se lee y no es un enlace", async () => {
+    await render(pantalla(conTickets(false)));
+    await expect.element(page.getByText("Ticket N.º 7")).toBeVisible();
+    expect(page.getByRole("link", { name: /Ticket/ }).elements()).toHaveLength(0);
+  });
+});

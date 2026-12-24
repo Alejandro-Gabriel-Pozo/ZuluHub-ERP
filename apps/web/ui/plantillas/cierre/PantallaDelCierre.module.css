@@ -213,3 +213,13 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--espacio-2);
 }
+
+/* «Ticket N.º X» de un cobro: se toca como un botón y se lee como enlace. */
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: var(--objetivo-minimo);
+  color: var(--accion-primaria-fondo);
+  text-decoration: underline;
+}

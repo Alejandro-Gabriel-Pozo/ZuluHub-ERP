@@ -61,6 +61,8 @@ export interface LecturasDeVentas extends LecturasDeTicket {
    * de caja, que no recibe la empresa. Ventas conoce la forma de sus tickets; el filtro por empresa sigue siendo explícito.
    */
   ticketsPorCobranzaDelContexto(cobranzas: readonly string[]): Promise<TicketPorCobranza[]>;
+  /** El número de esos tickets de la empresa DEL CONTEXTO (para nombrarlos); el que no es de la empresa no figura. */
+  numerosDeTicketsDelContexto(tickets: readonly string[]): Promise<Map<string, number>>;
   anulacionesDeLaJornada(
     empresa: EmpresaId,
     sucursal: SucursalId,
@@ -201,6 +203,17 @@ export function crearRepositorioDeLecturas(db: Kysely<VentasDb>): LecturasDeVent
 
     ticketsPorCobranzaDelContexto: (cobranzas) =>
       ticketsPorCobranza(db, sql`(select app_empresa_id())`, cobranzas),
+
+    async numerosDeTicketsDelContexto(tickets) {
+      const validos = tickets.filter(esUuid);
+      if (validos.length === 0) return new Map();
+      const filas = await sql<Fila>`
+        select t.id, t.numero from ticket t
+         where t.empresa_id = (select app_empresa_id()) and t.id = any(${validos}::uuid[])`.execute(
+        db,
+      );
+      return new Map(filas.rows.map((f) => [texto(f["id"]), numero(f["numero"])]));
+    },
 
     async anulacionesDeLaJornada(empresa, sucursal, jornada) {
       const filas = await sql<Fila>`
