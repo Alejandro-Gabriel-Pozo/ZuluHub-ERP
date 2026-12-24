@@ -7,6 +7,9 @@ import {
   crearCasosDeUsoDeTarifas,
   ERRORES_DE_TARIFAS_POR_RESTRICCION,
 } from "../../src/modulos/tarifas/publico";
+import { sucursalId } from "../../src/primitivas/identificadores/marca";
+import type { SucursalId } from "../../src/primitivas/identificadores/marca";
+import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import type { Resultado } from "../../src/primitivas/resultado/resultado";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
@@ -19,6 +22,9 @@ import {
   type MundoDeReservas,
 } from "./reservas-apoyo";
 import { productoDeBase } from "./catalogo-apoyo";
+import { aplicarLaCompartida } from "./reservas-renglones-apoyo";
+import { conAppDe } from "./fiscal-apoyo";
+import { hoyDeNegocio } from "./reloj-de-la-corrida";
 import { nombreUnico } from "./unicos";
 
 /**
@@ -54,12 +60,23 @@ describe.skipIf(base === null)("tarifas compartidas", () => {
   let m: MundoDeReservas;
   let otra: MundoDeReservas;
   let alojamiento: string;
+  let alcanceForzado: readonly SucursalId[] | null = null;
 
   beforeAll(async () => {
     if (base === null) return;
     propia = await crearBaseAparte(base);
     entornoBase = crearEntornoDePrueba(propia.base, 4);
-    entorno = crearEntornoDeReservas(propia.base, 8);
+    // `alcanceForzado` simula a quien solo alcanza algunas sucursales (hoy `tarifas.editar` es de roles que alcanzan todas).
+    entorno = crearEntornoDeReservas(propia.base, 8, (tx) => ({
+      ...tx,
+      autorizacion: {
+        delActor: (c) => tx.autorizacion.delActor(c),
+        sucursalesDelActor: (c) =>
+          alcanceForzado === null
+            ? tx.autorizacion.sucursalesDelActor(c)
+            : Promise.resolve(alcanceForzado),
+      },
+    }));
     tarifas = crearCasosDeUsoDeTarifas({ transacciones: entorno, reglas: REGLAS_DE_RESERVAS });
     reservas = armarCasosDeReservas(entorno);
     dueno = new pg.Client({ connectionString: propia.base.dueno });
@@ -273,38 +290,350 @@ describe.skipIf(base === null)("tarifas compartidas", () => {
     expect(error(await tarifas.vincularTarifa(m.ctx(), otroPedido))).toBe("CLAVE_REUTILIZADA");
   });
 
-  it("mientras está vinculada ninguna edición entra, ni por el caso de uso ni por la base", async () => {
+  /** Una tarifa vinculada entre la principal y otra sucursal, y su versión de hoy. */
+  const vinculada = async () => {
     const e = await escena();
-    valor(await tarifas.vincularTarifa(m.ctx(), pedido(e.tarifa, [e.sucursal])));
-    const actual = (
-      await dueno.query<{ version: number }>("select version from tarifa where id = $1", [
-        e.tarifa.id,
-      ])
-    ).rows[0]!.version;
-    const base = { tarifaId: e.tarifa.id, versionEsperada: actual };
-    const intentos = [
-      tarifas.editarTarifa(m.ctx(), { ...base, nombre: nombreUnico("X"), redondeo: "10" }),
-      tarifas.pausarTarifa(m.ctx(), base),
-      tarifas.agregarPeriodo(m.ctx(), {
-        ...base,
+    const p = pedido(e.tarifa, [e.sucursal]);
+    valor(await tarifas.vincularTarifa(m.ctx(), p));
+    const otraTarifa = p.destinos[0]!.tarifaId;
+    return { ...e, otraTarifa, base: await actualDe(e.tarifa.id) };
+  };
+  const actualDe = async (tarifaId: string) => ({
+    tarifaId,
+    versionEsperada: (
+      await dueno.query<{ version: number }>("select version from tarifa where id = $1", [tarifaId])
+    ).rows[0]!.version,
+  });
+  /** Lo que P1 obliga a que sea igual, tarifa por tarifa (más los precios, para ver que no se tocan). */
+  const foto = async (tarifaId: string) =>
+    (
+      await dueno.query<{ f: string }>(
+        `select concat_ws(';', t.nombre, t.redondeo, t.estado, t.version,
+           (select string_agg(p.noches::text, ',' order by p.noches) from periodo_de_tarifa p where p.tarifa_id = t.id and p.vigente),
+           (select string_agg(v.importe::text, ',' order by v.importe) from valor_de_tarifa v where v.tarifa_id = t.id)) as f
+         from tarifa t where t.id = $1`,
+        [tarifaId],
+      )
+    ).rows[0]!.f;
+  const sinVersion = async (tarifaId: string) => {
+    const partes = (await foto(tarifaId)).split(";");
+    partes.splice(3, 1);
+    return partes.join(";");
+  };
+  const auditorias = (accion: string, ids: readonly string[]) =>
+    contar(
+      "select count(*) as n from auditoria_empresa where accion = $1 and entidad_id = any($2)",
+      [accion, ids],
+    );
+
+  it("nombre, redondeo, pausa y temporadas llegan a todas, desde cualquiera, y repetir no duplica", async () => {
+    const e = await vinculada();
+    const par = [e.tarifa.id, e.otraTarifa];
+    const iguales = async () =>
+      expect(await sinVersion(e.otraTarifa)).toBe(await sinVersion(par[0]!));
+
+    const nombre = nombreUnico("Nuevo");
+    const editar = { ...e.base, nombre, redondeo: "10" as const };
+    expect(valor(await tarifas.editarTarifa(m.ctx(), editar)).yaEstaba).toBe(false);
+    expect(valor(await tarifas.editarTarifa(m.ctx(), editar)).yaEstaba).toBe(true);
+    expect(await auditorias("TARIFA_EDITADA", par)).toBe(2);
+    await iguales();
+
+    // Desde la OTRA sucursal.
+    const alta = {
+      ...(await actualDe(e.otraTarifa)),
+      id: id(),
+      desde: "2027-03-01",
+      hasta: "2027-04-01",
+    };
+    const primera = valor(await tarifas.agregarPeriodo(m.ctx(), alta));
+    expect(valor(await tarifas.agregarPeriodo(m.ctx(), alta)).yaExistia).toBe(true);
+    expect(await filasDe("periodo_de_tarifa", e.tarifa.id)).toBe(2);
+    expect(await filasDe("periodo_de_tarifa", e.otraTarifa)).toBe(2);
+    await iguales();
+
+    const baja = { ...(await actualDe(e.otraTarifa)), periodoId: primera.periodo.id };
+    expect(valor(await tarifas.darDeBajaPeriodo(m.ctx(), baja)).yaEstaba).toBe(false);
+    expect(valor(await tarifas.darDeBajaPeriodo(m.ctx(), baja)).yaEstaba).toBe(true);
+    await iguales();
+
+    const pausa = await actualDe(e.tarifa.id);
+    expect(valor(await tarifas.pausarTarifa(m.ctx(), pausa)).yaEstaba).toBe(false);
+    expect(valor(await tarifas.pausarTarifa(m.ctx(), pausa)).yaEstaba).toBe(true);
+    expect(await auditorias("TARIFA_PAUSADA", par)).toBe(2);
+    await iguales();
+    valor(await tarifas.reactivarTarifa(m.ctx(), await actualDe(e.otraTarifa)));
+    await iguales();
+    // Quien miraba la versión vieja de la otra se entera.
+    expect(error(await tarifas.pausarTarifa(m.ctx(), { ...pausa, tarifaId: e.otraTarifa }))).toBe(
+      "VERSION_DESACTUALIZADA",
+    );
+  });
+
+  it("si en una sucursal el nombre ya existe o una no está en el alcance, no cambia ninguna", async () => {
+    const e = await vinculada();
+    const antes = [await foto(e.tarifa.id), await foto(e.otraTarifa)];
+    const ajena = valor(
+      await tarifas.crearTarifa(m.ctx(), {
         id: id(),
-        desde: "2027-03-01",
-        hasta: "2027-04-01",
+        sucursalId: e.sucursal,
+        nombre: nombreUnico("Ocupado"),
+        unidadDeCobro: "UNIDAD_NOCHE",
+        redondeo: "100",
+        conceptoBase: { id: id(), productoId: alojamiento, cobro: "POR_CANTIDAD_DE_ADULTOS" },
       }),
-      tarifas.darDeBajaPeriodo(m.ctx(), { ...base, periodoId: e.periodoId }),
-    ];
-    for (const r of await Promise.all(intentos))
-      expect(r).toMatchObject({ ok: false, error: "TARIFA_COMPARTIDA" });
-    await expect(
-      dueno.query("update tarifa set redondeo = 1000 where id = $1", [e.tarifa.id]),
-    ).rejects.toMatchObject({ constraint: "tarifa_vinculada_sin_edicion" });
-    await expect(
-      dueno.query(
-        `insert into periodo_de_tarifa (empresa_id, sucursal_id, tarifa_id, noches, cargado_en, cargado_por)
-         select empresa_id, sucursal_id, id, daterange('2028-01-01', '2028-02-01'), now(), creada_por from tarifa where id = $1`,
-        [e.tarifa.id],
+    ).tarifa;
+    expect(
+      error(
+        await tarifas.editarTarifa(m.ctx(), { ...e.base, nombre: ajena.nombre, redondeo: "100" }),
       ),
-    ).rejects.toMatchObject({ code: "23514" });
+    ).toBe("TARIFA_YA_EXISTE");
+
+    alcanceForzado = [sucursalId(m.sucursal)];
+    try {
+      const intentos = [
+        await tarifas.editarTarifa(m.ctx(), {
+          ...e.base,
+          nombre: nombreUnico("X"),
+          redondeo: "10",
+        }),
+        await tarifas.pausarTarifa(m.ctx(), e.base),
+        await tarifas.agregarPeriodo(m.ctx(), {
+          ...e.base,
+          id: id(),
+          desde: "2027-05-01",
+          hasta: "2027-06-01",
+        }),
+        await tarifas.darDeBajaPeriodo(m.ctx(), { ...e.base, periodoId: e.periodoId }),
+      ];
+      for (const r of intentos)
+        expect(r).toMatchObject({ ok: false, error: "SUCURSAL_FUERA_DE_ALCANCE" });
+    } finally {
+      alcanceForzado = null;
+    }
+    expect(error(await tarifas.pausarTarifa(otra.ctx(), e.base))).toBe("TARIFA_NO_ENCONTRADA");
+    const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
+    expect(error(await tarifas.pausarTarifa(operador(), e.base))).toBe("SIN_PERMISO");
+    expect([await foto(e.tarifa.id), await foto(e.otraTarifa)]).toEqual(antes);
+  });
+
+  it("conceptos, precios y reglas de una vinculada siguen sin editarse", async () => {
+    const e = await vinculada();
+    expect(
+      error(
+        await tarifas.cargarValores(m.ctx(), {
+          ...e.base,
+          valores: [
+            {
+              id: id(),
+              periodoId: e.periodoId,
+              categoriaId: e.origen.id,
+              productoId: alojamiento,
+              clave: "ADULTOS",
+              adultos: 2,
+              armadoId: null,
+              importe: "1",
+            },
+          ],
+        }),
+      ),
+    ).toBe("TARIFA_COMPARTIDA");
+  });
+
+  it("la base no confirma una propagación a medias, ni con el rol de la aplicación ni con el dueño", async () => {
+    const e = await vinculada();
+    const antes = [await foto(e.tarifa.id), await foto(e.otraTarifa)];
+    const aMedias = [
+      `update tarifa set redondeo = 1000 where id = '${e.tarifa.id}'`,
+      `update tarifa set estado = 'PAUSADA' where id = '${e.tarifa.id}'`,
+    ];
+    for (const sentencia of aMedias) {
+      await expect(dueno.query(sentencia), sentencia).rejects.toMatchObject({
+        constraint: "tarifa_compartida_dispareja",
+      });
+    }
+    await conAppDe(propia.base, m, async (s) => {
+      expect((await s.intentar(aMedias[0]!)).ok).toBe(true);
+      expect(await s.intentar("set constraints all immediate")).toMatchObject({
+        ok: false,
+        restriccion: "tarifa_compartida_dispareja",
+      });
+    });
+    // Cargar o dar de baja una temporada exige la persona del contexto: se prueba con el rol de la aplicación.
+    const deTemporada: readonly [string, unknown[]][] = [
+      [
+        "update periodo_de_tarifa set vigente = false, dado_de_baja_en = now(), dado_de_baja_por = $2 where tarifa_id = $1",
+        [e.tarifa.id, m.persona],
+      ],
+      [
+        `insert into periodo_de_tarifa (empresa_id, sucursal_id, tarifa_id, noches, cargado_en, cargado_por)
+           select empresa_id, sucursal_id, id, daterange('2028-01-01', '2028-02-01'), now(), $2 from tarifa where id = $1`,
+        [e.tarifa.id, m.persona],
+      ],
+    ];
+    for (const [sentencia, parametros] of deTemporada) {
+      await conAppDe(propia.base, m, async (s) => {
+        expect((await s.intentar(sentencia, parametros)).ok, sentencia).toBe(true);
+        expect(await s.intentar("set constraints all immediate")).toMatchObject({
+          ok: false,
+          restriccion: "tarifa_compartida_dispareja",
+        });
+      });
+    }
+    expect([await foto(e.tarifa.id), await foto(e.otraTarifa)]).toEqual(antes);
+  });
+
+  it("editar contra pausar a la vez, desde sucursales distintas: nunca quedan distintas", async () => {
+    for (let vuelta = 0; vuelta < 5; vuelta++) {
+      const e = await vinculada();
+      const [a, b] = await Promise.all([
+        tarifas.editarTarifa(m.ctx(), { ...e.base, nombre: nombreUnico("Y"), redondeo: "10" }),
+        tarifas.pausarTarifa(m.ctx(), await actualDe(e.otraTarifa)),
+      ]);
+      expect([a.ok, b.ok].filter(Boolean).length).toBeGreaterThanOrEqual(1);
+      expect(await sinVersion(e.otraTarifa)).toBe(await sinVersion(e.tarifa.id));
+    }
+  });
+
+  it("agregar una temporada contra desvincular a la vez: o la reciben las dos o queda solo en la editada", async () => {
+    for (let vuelta = 0; vuelta < 5; vuelta++) {
+      const e = await vinculada();
+      const [alta, suelta] = await Promise.all([
+        tarifas.agregarPeriodo(m.ctx(), {
+          ...e.base,
+          id: id(),
+          desde: "2027-03-01",
+          hasta: "2027-04-01",
+        }),
+        tarifas.desvincularTarifa(m.ctx(), await actualDe(e.otraTarifa)),
+      ]);
+      expect([alta.ok, suelta.ok].filter(Boolean).length).toBeGreaterThanOrEqual(1);
+      const [propias, ajenas] = [
+        await filasDe("periodo_de_tarifa", e.tarifa.id),
+        await filasDe("periodo_de_tarifa", e.otraTarifa),
+      ];
+      if (alta.ok && !suelta.ok) expect([propias, ajenas]).toEqual([2, 2]);
+      if (!alta.ok) expect([propias, ajenas]).toEqual([1, 1]);
+      if (alta.ok && suelta.ok) expect(propias).toBe(2);
+    }
+  });
+
+  it("desvincular conserva los precios, las temporadas y las reglas de cada sucursal", async () => {
+    const e = await vinculada();
+    const tablas = [
+      "concepto_de_tarifa",
+      "periodo_de_tarifa",
+      "valor_de_tarifa",
+      "regla_de_tarifa",
+    ];
+    const cuenta = async () =>
+      Promise.all([
+        ...tablas.map((t) => filasDe(t, e.tarifa.id)),
+        ...tablas.map((t) => filasDe(t, e.otraTarifa)),
+      ]);
+    const antes = [await cuenta(), await sinVersion(e.tarifa.id), await sinVersion(e.otraTarifa)];
+    valor(await tarifas.desvincularTarifa(m.ctx(), await actualDe(e.otraTarifa)));
+    valor(await tarifas.desvincularTarifa(m.ctx(), await actualDe(e.otraTarifa)));
+    expect([await cuenta(), await sinVersion(e.tarifa.id), await sinVersion(e.otraTarifa)]).toEqual(
+      antes,
+    );
+    expect(antes[0]).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
+  });
+
+  it("una reserva hecha conserva su precio cuando la tarifa vinculada cambia", async () => {
+    const dia = (n: number) => {
+      const r = sumarDiasCiviles(hoyDeNegocio(), n);
+      if (!r.ok) throw new Error(r.error);
+      return r.valor;
+    };
+    const comun = await deEmpresa();
+    const origen = await tipo(m.sucursal, comun.id);
+    const sucursal = await sucursalNueva();
+    await tipo(sucursal, comun.id);
+    let t = valor(
+      await tarifas.crearTarifa(m.ctx(), {
+        id: id(),
+        sucursalId: m.sucursal,
+        nombre: nombreUnico("Vigente"),
+        unidadDeCobro: "UNIDAD_NOCHE",
+        redondeo: "100",
+        conceptoBase: { id: id(), productoId: alojamiento, cobro: "POR_CANTIDAD_DE_ADULTOS" },
+      }),
+    ).tarifa;
+    const periodo = valor(
+      await tarifas.agregarPeriodo(m.ctx(), {
+        id: id(),
+        tarifaId: t.id,
+        versionEsperada: t.version,
+        desde: dia(0),
+        hasta: dia(60),
+      }),
+    );
+    t = valor(
+      await tarifas.cargarValores(m.ctx(), {
+        tarifaId: t.id,
+        versionEsperada: periodo.tarifa.version,
+        valores: [
+          {
+            id: id(),
+            periodoId: periodo.periodo.id,
+            categoriaId: origen.id,
+            productoId: alojamiento,
+            clave: "ADULTOS",
+            adultos: 2,
+            armadoId: null,
+            importe: "70000",
+          },
+        ],
+      }),
+    ).tarifa;
+    valor(await tarifas.vincularTarifa(m.ctx(), pedido(t, [sucursal])));
+    const habitacion = valor(
+      await reservas.crearHabitacion(m.ctx(), {
+        id: id(),
+        sucursalId: m.sucursal,
+        nombre: nombreUnico("H"),
+        tipoId: origen.id,
+      }),
+    ).habitacion;
+    const estadia = valor(
+      await reservas.crearEstadia(m.ctx(), {
+        id: id(),
+        habitacionId: habitacion.id,
+        entrada: dia(5),
+        salida: dia(7),
+        titular: "Ana Pérez",
+        adultos: 2,
+        menores: 0,
+      }),
+    ).estadia;
+    valor(
+      await reservas.pactarPrecio(m.ctx(), { id: id(), estadiaId: estadia.id, tarifaId: t.id }),
+    );
+    const pactado = async () =>
+      (
+        await dueno.query<{ noche: string; importe: string; estado: string }>(
+          "select noche::text, importe::text, estado from renglon_pactado where estadia_id = $1 order by noche",
+          [estadia.id],
+        )
+      ).rows;
+    const antes = await pactado();
+    expect(antes).toHaveLength(2);
+    valor(
+      await tarifas.editarTarifa(m.ctx(), {
+        ...(await actualDe(t.id)),
+        nombre: t.nombre,
+        redondeo: "1000",
+      }),
+    );
+    valor(
+      await tarifas.darDeBajaPeriodo(m.ctx(), {
+        ...(await actualDe(t.id)),
+        periodoId: periodo.periodo.id,
+      }),
+    );
+    valor(await tarifas.pausarTarifa(m.ctx(), await actualDe(t.id)));
+    expect(await pactado()).toEqual(antes);
   });
 
   it("un tipo con precios en una tarifa compartida no cambia ni pierde su tipo de la empresa", async () => {
@@ -401,7 +730,7 @@ describe.skipIf(base === null)("tarifas compartidas", () => {
           redondeo: "10",
         }),
       ]);
-      expect([v.ok, ed.ok].filter(Boolean)).toHaveLength(1);
+      expect([v.ok, ed.ok].filter(Boolean).length).toBeGreaterThanOrEqual(1);
       expect(
         await contar(
           `select count(*) as n from tarifa a join tarifa b on a.compartida_id = b.compartida_id and a.id < b.id
@@ -444,22 +773,39 @@ describe.skipIf(base === null)("tarifas compartidas", () => {
       `select conname as nombre from pg_constraint where conrelid = 'tarifa_compartida'::regclass and contype in ('p', 'u', 'f')
         union select 'tarifa_compartida_fkey' union select 'tarifa_compartida_sucursal_uk'
         union select (regexp_matches(pg_get_functiondef(p.oid), 'CONSTRAINT = ''([a-z_]+)''', 'g'))[1]
-          from pg_proc p where p.proname in ('tarifa_compartida_validar_alta', 'tarifa_vinculada_sin_edicion', 'tarifa_vinculada_sin_partes_nuevas')`,
+          from pg_proc p where p.proname in ('tarifa_compartida_validar_alta', 'tarifa_vinculada_sin_edicion', 'tarifa_vinculada_sin_partes_nuevas', 'tarifa_compartida_pareja')`,
     );
     for (const { nombre } of rows) {
       expect(Object.keys(ERRORES_DE_TARIFAS_POR_RESTRICCION)).toContain(nombre);
     }
     const leer = (ruta: string) => readFile(join(CARPETA_DE_MIGRACIONES, ruta), "utf8");
     const reversion = await leer("reversiones/0237_revertir_tarifa_compartida.sql");
-    const migracion = await leer("0237_tarifa_compartida.sql");
+    const propagacion = await leer(
+      "reversiones/0239_revertir_propagacion_de_tarifa_compartida.sql",
+    );
     await expect(dueno.query(reversion)).rejects.toMatchObject({ code: "55000" });
     await dueno.query("rollback");
+    // Revertida 0239 (dentro de una transacción que se deshace), una vinculada vuelve a no editarse.
+    const e = await vinculada();
+    await dueno.query("begin");
+    try {
+      await dueno.query(propagacion);
+      await expect(
+        dueno.query("update tarifa set nombre = $2 where id = $1", [
+          e.tarifa.id,
+          nombreUnico("Rev"),
+        ]),
+      ).rejects.toMatchObject({ constraint: "tarifa_vinculada_sin_edicion" });
+    } finally {
+      await dueno.query("rollback");
+    }
     const aparte = await crearBaseAparte(base!);
     const cliente = new pg.Client({ connectionString: aparte.base.dueno });
     await cliente.connect();
     try {
+      await cliente.query(propagacion);
       await cliente.query(reversion);
-      await cliente.query(migracion);
+      await cliente.query(await aplicarLaCompartida());
       expect(
         (await cliente.query("select to_regclass('public.tarifa_compartida') as t")).rowCount,
       ).toBe(1);

@@ -1275,7 +1275,7 @@ describe.skipIf(base === null)("tarifas: casos de uso y consultas", () => {
              from pg_proc p where p.proname in ('tarifa_validar_alta', 'tarifa_validar_cambio', 'periodo_validar_alta', 'periodo_validar_cambio',
                'valor_validar_alta', 'regla_validar_alta', 'feriado_validar_alta', 'feriado_validar_cambio',
                'concepto_validar_alta', 'concepto_validar_cambio', 'tarifa_verificar_base',
-               'tarifa_compartida_validar_alta', 'tarifa_vinculada_sin_edicion', 'tarifa_vinculada_sin_partes_nuevas')`,
+               'tarifa_compartida_validar_alta', 'tarifa_vinculada_sin_edicion', 'tarifa_vinculada_sin_partes_nuevas', 'tarifa_compartida_pareja')`,
         )
       ).rows
         .map((f) => f.nombre)
