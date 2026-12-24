@@ -253,7 +253,7 @@ describe("exportarElLibroIva", () => {
   });
 
   it("si la lectura rechaza, sale ese rechazo (el mismo que ve la pantalla) y no se escribe ningún archivo", async () => {
-    const rechazo = err("SUCURSAL_FUERA_DE_ALCANCE");
+    const rechazo = err("SUCURSAL_FUERA_DE_ALCANCE" as const);
     const { r, escritas } = exportar(rechazo);
     const enLaPantalla = await cargarElLibroIva(
       {
