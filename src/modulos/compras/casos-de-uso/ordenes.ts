@@ -6,7 +6,7 @@ import { crearDirectorioDePartes } from "../../clientes/publico";
 import { decidirPorHuella } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
 import { huellaDeLaOrden, leerOrden, type OrdenPedida } from "../dominio/orden-de-compra";
-import type { OrdenGuardada } from "../persistencia/repositorio-de-ordenes";
+import type { LineaDeOrdenGuardada, OrdenGuardada } from "../persistencia/repositorio-de-ordenes";
 import { autorizar, exigirAlcanceDeSucursal, traducir } from "./comun";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
