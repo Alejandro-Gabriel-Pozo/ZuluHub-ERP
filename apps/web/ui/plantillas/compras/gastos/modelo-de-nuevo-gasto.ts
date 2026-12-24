@@ -88,6 +88,15 @@ export const idSiguienteDeRenglon = (renglones: readonly RenglonDeGastoEscrito[]
 const aLaAlicuota = (gasto: GastoEscrito, r: RenglonDeGastoEscrito): string | null =>
   discriminaIva(gasto.tipo) ? r.alicuota : null;
 
+/** Las partes del reparto: cada sucursal (o «sin sucursal») con un porcentaje escrito; las que se dejaron en blanco no entran. */
+const imputacionesEscritas = (gasto: GastoEscrito) =>
+  Object.entries(gasto.porcentajes)
+    .filter(([, porcentaje]) => porcentaje !== "")
+    .map(([clave, porcentaje]) => ({
+      sucursalId: clave === SIN_SUCURSAL ? null : clave,
+      porcentaje,
+    }));
+
 /** Lo que se manda a `cotizarGasto`; `null` mientras falta algo (nada que mostrar todavía). Las percepciones sin importe no salen. */
 export function gastoParaCotizar(gasto: GastoEscrito) {
   if (
@@ -107,6 +116,7 @@ export function gastoParaCotizar(gasto: GastoEscrito) {
     })),
     percepciones: percepcionesParaElServidor(gasto.percepciones),
     totalSegunFactura: gasto.totalSegunFactura,
+    seReparte: imputacionesEscritas(gasto).length > 1,
   };
 }
 
@@ -125,15 +135,10 @@ export function armarElPedidoDelGasto(
   gasto: GastoEscrito,
   pideCuit: boolean,
   /** Lo que cotizó el servidor (`null` si no se cotizó): su estado de la diferencia decide si el motivo sale. */
-  cuentas?: Pick<FacturaCotizada, "diferenciaDelTotal"> | null,
+  cuentas?: Pick<FacturaCotizada, "diferenciaDelTotal" | "rechazo"> | null,
 ): PedidoDeGasto | null {
   const cotizable = gastoParaCotizar(gasto);
-  const imputaciones = Object.entries(gasto.porcentajes)
-    .filter(([, porcentaje]) => porcentaje !== "")
-    .map(([clave, porcentaje]) => ({
-      sucursalId: clave === SIN_SUCURSAL ? null : clave,
-      porcentaje,
-    }));
+  const imputaciones = imputacionesEscritas(gasto);
   if (
     cotizable === null ||
     gasto.puntoDeVenta === "" ||
@@ -146,11 +151,14 @@ export function armarElPedidoDelGasto(
   ) {
     return null;
   }
-  const motivo = motivoQueSale(
-    gasto.motivo,
-    huellaDelGasto(gasto),
-    cuentas?.diferenciaDelTotal.estado ?? null,
-  );
+  // Con el rechazo por repartir, el motivo no sirve: no se manda.
+  const motivo = cuentas?.rechazo
+    ? null
+    : motivoQueSale(
+        gasto.motivo,
+        huellaDelGasto(gasto),
+        cuentas?.diferenciaDelTotal.estado ?? null,
+      );
   return {
     proveedorId,
     gasto: {

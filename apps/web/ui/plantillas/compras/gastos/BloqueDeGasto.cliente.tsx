@@ -7,6 +7,7 @@ import { CampoDeDocumento } from "../../../componentes/CampoDeDocumento";
 import { CampoImporte } from "../../../componentes/CampoImporte";
 import { CampoNumero } from "../../../componentes/CampoNumero";
 import { Selector } from "../../../componentes/Selector";
+import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { Texto } from "../../../primitivas/Texto";
 import { CamposDePercepciones } from "../CamposDePercepciones.cliente";
@@ -25,6 +26,7 @@ import {
 import type { TextosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
 import {
   SIN_SUCURSAL,
+  conElImporteEnPesos,
   conRenglon,
   huellaDelGasto,
   idSiguienteDeRenglon,
@@ -261,17 +263,21 @@ export function BloqueDeGasto({
         {cuentas === null ? null : (
           <Texto>{cuentas.totalCoincide ? textos.totalCoincide : textos.totalNoCoincide}</Texto>
         )}
-        <CampoDelMotivoDeLaDiferencia
-          motivo={gasto.motivo}
-          huella={huellaDelGasto(gasto)}
-          estado={cuentas?.diferenciaDelTotal.estado ?? null}
-          pideElServidor={pideElMotivo}
-          alCambiar={(motivo) => {
-            cambiar({ motivo });
-          }}
-          etiqueta={textos.motivoDeLaDiferencia}
-          textoDelRechazo={textos.motivoDeLaDiferenciaRequerido}
-        />
+        {cuentas?.rechazo ? (
+          <ErrorDelDetalle error={conElImporteEnPesos(cuentas.rechazo)} />
+        ) : (
+          <CampoDelMotivoDeLaDiferencia
+            motivo={gasto.motivo}
+            huella={huellaDelGasto(gasto)}
+            estado={cuentas?.diferenciaDelTotal.estado ?? null}
+            pideElServidor={pideElMotivo}
+            alCambiar={(motivo) => {
+              cambiar({ motivo });
+            }}
+            etiqueta={textos.motivoDeLaDiferencia}
+            textoDelRechazo={textos.motivoDeLaDiferenciaRequerido}
+          />
+        )}
       </fieldset>
       <fieldset className={estilos["remito"]} disabled={deshabilitado}>
         <legend>{deGastos.porcentaje}</legend>

@@ -1,3 +1,4 @@
+import { resolverElTopeDeLaDiferencia } from "./tope-de-la-diferencia";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { CLASES_COMPRABLES, productoId } from "../../catalogo/publico";
@@ -210,6 +211,8 @@ export type EntradaDeCotizarFactura = Readonly<{
   percepciones:
     readonly Readonly<{ tipo: string; importe: string; descripcion?: string | null }>[] | null;
   totalSegunFactura: string;
+  /** Solo un gasto: se va a repartir entre dos o más partes (con ello cambia qué diferencia se puede guardar). */
+  seReparte?: boolean | undefined;
 }>;
 
 export type FacturaCotizada = Pick<
@@ -228,7 +231,26 @@ export type FacturaCotizada = Pick<
   Readonly<{
     /** El estado de la diferencia con el total del papel (COM-02b), de la MISMA `evaluarDiferenciaDelTotal` que decide el tope al guardar: la pantalla lee lo que dice el servidor, no lo calcula. */
     diferenciaDelTotal: DiferenciaDelTotal;
+    /** El rechazo que daría el alta por querer repartir una diferencia fuera del tope (DEC-COM-232), de la MISMA `resolverElTopeDeLaDiferencia`: ahí el motivo no sirve. `null` si no aplica. */
+    rechazoPorRepartirse: RechazoPorRepartirse | null;
   }>;
+
+type RechazoPorRepartirse = Extract<
+  ErrorDeCompras,
+  { error: "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE" }
+>;
+
+/** Fuera del tope y repartido no entra, con motivo o sin él. Los demás desenlaces del tope (pide motivo, entra) no son de esta respuesta. */
+function rechazoPorRepartirse(
+  calculado: Parameters<typeof resolverElTopeDeLaDiferencia>[0],
+  seReparte: boolean,
+): RechazoPorRepartirse | null {
+  const tope = resolverElTopeDeLaDiferencia(calculado, null, seReparte);
+  if (tope.ok || typeof tope.error !== "object" || !("error" in tope.error)) return null;
+  return tope.error.error === "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE"
+    ? (tope.error as RechazoPorRepartirse)
+    : null;
+}
 
 export function cotizarFacturaDentro(
   entrada: EntradaDeCotizarFactura,
@@ -256,5 +278,6 @@ export function cotizarFacturaDentro(
     totalSegunFactura: c.totalSegunFactura,
     totalCoincide: c.totalCoincide,
     diferenciaDelTotal: evaluarDiferenciaDelTotal(c),
+    rechazoPorRepartirse: rechazoPorRepartirse(c, entrada.seReparte === true),
   });
 }

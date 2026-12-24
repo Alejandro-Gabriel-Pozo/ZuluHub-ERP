@@ -188,7 +188,10 @@ export function PantallaDeNuevoGasto({
         deshabilitado={!editable}
       />
 
-      {estado.tipo === "rechazado" && !pideElMotivo ? (
+      {estado.tipo === "rechazado" &&
+      !pideElMotivo &&
+      // El rechazo por repartir ya se ve junto al total: no se repite abajo.
+      estado.rechazo.codigo !== cuentas.dato?.rechazo?.codigo ? (
         <ErrorDelDetalle error={conElImporteEnPesos(estado.rechazo)} />
       ) : null}
       {estado.tipo !== "rechazado" && cuentas.error !== null ? (

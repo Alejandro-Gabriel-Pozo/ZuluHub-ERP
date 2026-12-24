@@ -803,6 +803,55 @@ describe("Nuevo gasto", () => {
     });
   });
 
+  it("repartido entre dos sucursales y fuera del tope: en el lugar del motivo va el rechazo del servidor con el importe, y no viaja ningún motivo; con una sola parte vuelve el campo", async () => {
+    const servidor = servidorFalso();
+    const rechazo = {
+      codigo: "COMPRAS_DIFERENCIA_NO_SE_REPARTE",
+      clave: "compras.error.diferencia_no_se_reparte",
+      presentacion: "AVISO",
+      parametros: { importe: "400.00" },
+    } as const;
+    const cotizarGasto = (gasto: unknown) =>
+      Promise.resolve({
+        ok: true as const,
+        dato: {
+          lineas: [{ netoDeLinea: "10000.00", ivaDeLinea: "2100.00" }],
+          totalCalculado: "12100.00",
+          totalSegunFactura: "12500.00",
+          totalCoincide: false,
+          diferenciaDelTotal: {
+            estado: "FUERA_DEL_TOPE" as const,
+            diferencia: "400.00",
+            tope: "1.00",
+          },
+          rechazo: (gasto as { seReparte: boolean }).seReparte ? (rechazo as never) : null,
+        },
+      });
+    // El alta rechaza igual, como el servidor de verdad.
+    const registrar = (pedido: unknown) => {
+      servidor.pedidos.push(pedido as Record<string, unknown>);
+      return Promise.resolve({ ok: false as const, error: rechazo as never });
+    };
+    await render(pantalla(servidor, { cotizarGasto, registrar }));
+    await cargarElGasto();
+    const texto = page.getByText(
+      "La diferencia es de $ 400,00 y no se reparte entre sucursales. Revisá renglones, percepciones o el total.",
+    );
+    await expect.element(texto).toBeVisible();
+    await expect.element(page.getByLabelText("Motivo de la diferencia")).not.toBeInTheDocument();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    tocar(boton("Guardar"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    expect(servidor.pedidos[0]?.["gasto"]).not.toHaveProperty("motivoDeLaDiferencia");
+    // El rechazo del alta no se repite abajo: ya está junto al total.
+    await expect.element(boton("Guardar")).toBeEnabled();
+    expect(document.body.textContent?.split("no se reparte entre sucursales").length).toBe(2);
+    await userEvent.clear(page.getByLabelText("Norte"));
+    await userEvent.fill(page.getByLabelText("Casa central"), "100");
+    await expect.element(page.getByLabelText("Motivo de la diferencia")).toBeVisible();
+    await expect.element(texto).not.toBeInTheDocument();
+  });
+
   it("un doble toque es UN gasto, y al terminar abre la ficha del gasto", async () => {
     const servidor = servidorFalso(
       () =>
