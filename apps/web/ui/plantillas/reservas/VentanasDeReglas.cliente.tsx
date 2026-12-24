@@ -10,6 +10,7 @@ import { CampoNumero } from "../../componentes/CampoNumero";
 import { Selector } from "../../componentes/Selector";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import type { CombinacionDeRegla, ConceptoParaRegla, TextosDeReglas } from "./modelo-de-reglas";
+import { Texto } from "../../primitivas/Texto";
 import { VentanaDeReservas } from "./VentanaDeReservas.cliente";
 
 const CAMPO_DEL_VALOR = {
@@ -178,9 +179,10 @@ export function VentanaDeQuitarRegla({
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}
       completo
+      proposito="confirmar"
     >
-      <p>{titulo}</p>
-      <p>{detalle}</p>
+      <Texto>{titulo}</Texto>
+      <Texto>{detalle}</Texto>
     </VentanaDeReservas>
   );
 }

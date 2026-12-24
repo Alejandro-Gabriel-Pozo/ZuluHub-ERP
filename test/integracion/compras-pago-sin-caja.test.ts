@@ -6,7 +6,7 @@ import { codigoDe } from "./concurrencia-apoyo";
 
 /**
  * «Declarar pago» sin el módulo Caja (dueño, «10 A», 24/12/2026): lo que no pasa por la caja se declara igual; el efectivo sigue pidiendo el módulo, aunque haya quedado una sesión de caja abierta y el pedido venga armado
- * a mano, y el rechazo no deja ni movimiento, ni pago, ni asiento. Cubre el pago de la factura, el pago a cuenta y el anticipo. Anular un pago en efectivo sigue permitido.
+ * a mano, y el rechazo no deja ni movimiento, ni pago, ni asiento. Cubre el pago de la factura, el pago a cuenta, el anticipo y el recupero de saldo del proveedor (plata que entra). Anular en efectivo sigue permitido.
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 300_000 });
@@ -143,5 +143,72 @@ describe.skipIf(base === null)("compras: pagos sin el módulo Caja", () => {
     const antes = await huella(a);
     valorDe(await c.casos.anularPago(a.m.e.gerente, { pagoId, motivo: "Se cargó mal" }));
     expect((await huella(a)).movimientos).toBe(antes.movimientos + 1);
+  });
+
+  /** Un anticipo por transferencia de 1.000: el saldo a favor que después se recupera. */
+  const conSaldoAFavor = async () => {
+    const a = await armar();
+    const { imputaciones: _i, ...anticipo } = pagoACuenta(a.m);
+    void _i;
+    const { pagoId } = valorDe(
+      await c.casos.registrarAnticipoAProveedor(a.m.e.gerente, anticipo as never),
+    );
+    return { a, credito: { tipo: "PAGO_A_CUENTA", id: pagoId, orden: 1, importe: "300.00" } };
+  };
+  const recuperar = (
+    { a, credito }: Awaited<ReturnType<typeof conSaldoAFavor>>,
+    medio: "EFECTIVO" | "TRANSFERENCIA",
+  ) => ({
+    clave: nuevoId(),
+    proveedorId: a.m.proveedor,
+    fecha: "2026-10-11",
+    medios: [{ medio, importe: "300.00" }],
+    ...(medio === "EFECTIVO" ? { ingresoDeCaja: salida(a) } : {}),
+    creditos: [credito],
+    motivo: "El proveedor devolvió el anticipo",
+  });
+  const registrar = (a: A, pedido: Record<string, unknown>) =>
+    c.casos.registrarReintegroDeProveedor(a.m.e.gerente, pedido as never);
+  const reintegros = (a: A) =>
+    c.contar("select count(*) as n from reintegro_de_proveedor where empresa_id = $1", [
+      a.m.e.empresa,
+    ]);
+
+  it("sin Caja no entra efectivo al recuperar un saldo, aunque la sesión quedó abierta: ni reintegro, ni movimiento, ni asiento; con Caja prendida, entra", async () => {
+    const s = await conSaldoAFavor();
+    const efectivo = recuperar(s, "EFECTIVO");
+    c.apagarModulo("caja");
+    const antes = await huella(s.a);
+    expect(codigoDe(await registrar(s.a, efectivo))).toBe("MODULO_NO_ACTIVO");
+    expect(await huella(s.a)).toEqual(antes);
+    expect(await reintegros(s.a)).toBe(0);
+    c.encenderModulo("caja");
+    valorDe(await registrar(s.a, efectivo));
+    expect((await huella(s.a)).movimientos).toBe(antes.movimientos + 1);
+    // Con la Caja otra vez apagada, repetir ese mismo pedido devuelve lo hecho y anularlo sigue permitido (sale con un registro nuevo).
+    c.apagarModulo("caja");
+    const repetido = valorDe(await registrar(s.a, efectivo));
+    expect(repetido.yaExistia).toBe(true);
+    expect((await huella(s.a)).movimientos).toBe(antes.movimientos + 1);
+    valorDe(
+      await c.casos.anularReintegro(s.a.m.e.gerente, {
+        clave: nuevoId(),
+        reintegroId: repetido.reintegroId,
+        motivo: "Se cargó mal",
+      }),
+    );
+    expect((await huella(s.a)).movimientos).toBe(antes.movimientos + 2);
+  });
+
+  it("sin Caja, recuperar por transferencia pasa; el mismo pedido dos veces y dos a la vez dejan un solo efecto, sin movimiento de caja", async () => {
+    const s = await conSaldoAFavor();
+    c.apagarModulo("caja");
+    const antes = await huella(s.a);
+    const pedido = recuperar(s, "TRANSFERENCIA");
+    const dos = await Promise.all([registrar(s.a, pedido), registrar(s.a, pedido)]);
+    expect(new Set(dos.map((r) => valorDe(r).reintegroId)).size).toBe(1);
+    valorDe(await registrar(s.a, pedido));
+    expect(await reintegros(s.a)).toBe(1);
+    expect((await huella(s.a)).movimientos).toBe(antes.movimientos);
   });
 });
