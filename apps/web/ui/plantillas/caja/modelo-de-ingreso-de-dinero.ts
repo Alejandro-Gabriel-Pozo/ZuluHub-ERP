@@ -101,6 +101,10 @@ export const armarElPedidoDeAnulacionDeIngreso = (
 ) => ({ claveDeIdempotencia, movimientoDeDineroId, motivo });
 
 /** Si hay algo devuelto para mostrar. */
+/** Algún cobro fue en efectivo: anularlo pide además el permiso de devolver (DEC-CAJ-143). El servidor decide igual al enviar. */
+export const tieneEfectivo = (ingreso: IngresoListado): boolean =>
+  ingreso.medios.some((m) => m.medioTipo === "EFECTIVO");
+
 export const tieneDevoluciones = (ingreso: IngresoListado): boolean =>
   /[1-9]/.test(ingreso.devuelto.monto);
 
