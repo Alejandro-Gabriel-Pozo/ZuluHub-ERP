@@ -1,3 +1,4 @@
+import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respuesta";
 import { TOPE_DE_CARACTERES_DEL_MOTIVO_DE_CANCELACION } from "../../../../../src/primitivas/texto/motivo-de-cancelacion-de-estadia";
 import { describe, expect, it, vi, type Mock } from "vitest";
@@ -267,8 +268,8 @@ describe("PantallaDeLaReserva", () => {
     for (const fila of [
       "12/12/2026 $ 70.000,00",
       "13/12/2026 Sin precio",
-      "14/12/2026 $ 0,00",
-      "Total $ 70.000,00",
+      "14/12/2026 $ 0,00 · Cortesía",
+      "Total parcial $ 70.000,00",
     ]) {
       await expect.element(tarjeta("101").getByRole("row", { name: fila })).toBeVisible();
     }
@@ -376,6 +377,68 @@ describe("PantallaDeLaReserva", () => {
       }
     });
 
+    it("a 360 y 390 px con letra de 24 px el importe no se monta sobre la fecha", async () => {
+      const antes = document.documentElement.style.fontSize;
+      try {
+        document.documentElement.style.fontSize = "24px";
+        for (const ancho of [360, 390]) {
+          await page.viewport(ancho, 1800);
+          const { unmount } = await render(
+            <PantallaDeLaReserva
+              reserva={armarLaReserva(
+                {
+                  ...CON_NOCHES,
+                  habitaciones: CON_NOCHES.habitaciones.map((h) => ({
+                    ...h,
+                    precio:
+                      h.precio === null
+                        ? null
+                        : {
+                            ...h.precio,
+                            noches: [
+                              {
+                                noche: "2026-12-12",
+                                total: "0.00",
+                                regalable: false,
+                                conceptos: [{ id: "c1", producto: null, importe: "0.00" }],
+                              },
+                              {
+                                noche: "2026-12-13",
+                                total: "1304567.89",
+                                regalable: true,
+                                conceptos: [{ id: "c2", producto: null, importe: "1304567.89" }],
+                              },
+                            ],
+                            total: "1304567.89",
+                          },
+                  })),
+                },
+                {},
+              )}
+              acciones={{}}
+            />,
+          );
+          for (const fila of tarjeta("101").element().querySelectorAll("tbody tr, tfoot tr")) {
+            // Se mide el TEXTO, no la casilla: la casilla se angosta y el texto se le escapa.
+            const delTexto = (elemento: string) => {
+              const rango = document.createRange();
+              rango.selectNodeContents(fila.querySelector(elemento) as HTMLElement);
+              return rango.getBoundingClientRect();
+            };
+            const fecha = delTexto("th");
+            const importe = delTexto("td");
+            // O están lado a lado sin tocarse, o el importe quedó entero en el renglón de abajo.
+            expect(importe.left >= fecha.right || importe.top >= fecha.bottom).toBe(true);
+          }
+          expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+          await unmount();
+        }
+      } finally {
+        document.documentElement.style.fontSize = antes;
+        await page.viewport(390, 844);
+      }
+    });
+
     it("sin permiso no hay botones", async () => {
       await conPrecios({});
       expect(noche().element().querySelector("button")).toBeNull();
@@ -440,6 +503,246 @@ describe("PantallaDeLaReserva", () => {
       expect(enviados).toHaveLength(1);
       await userEvent.click(noche().getByRole("button", { name: "Copiar" }));
       await expect.poll(() => enviados.length).toBe(2);
+    });
+  });
+
+  describe("«Poner precio» a las noches sin precio", () => {
+    const enviados: FormData[] = [];
+    const accion = vi.fn((_: unknown, datos: FormData) => {
+      enviados.push(datos);
+      return Promise.resolve({ error: null });
+    });
+    // Como el servidor: partes iguales, o que quedaría en $ 0.
+    const verElReparto = vi.fn((total: string) =>
+      Promise.resolve(
+        /[1-9]/.test(total)
+          ? ({
+              tipo: "REPARTO",
+              visto: [{ noche: "2026-12-12", total }],
+              noches: [{ fecha: "12/12/2026", importe: "$ 80.000,00" }],
+              totalParaMostrar: "$ 80.000,00",
+            } as const)
+          : ({ tipo: "CERO" } as const),
+      ),
+    );
+    const conOpciones = (
+      opciones: NonNullable<
+        NonNullable<DatosDeLaReserva["habitaciones"][number]["precio"]>["opciones"]
+      >,
+    ): DatosDeLaReserva => ({
+      ...DATOS,
+      habitaciones: [
+        habitacion({
+          precio: {
+            noches: [{ noche: "2026-12-12", total: null, regalable: true, conceptos: [] }],
+            total: null,
+            opciones,
+          },
+        }),
+      ],
+    });
+    const RACK = {
+      tarifaId: "t1",
+      nombre: "Rack",
+      noches: [{ noche: "2026-12-12", total: "70000.00" }],
+      total: "70000.00",
+    };
+    const mostrar = (
+      datos: DatosDeLaReserva,
+      ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
+    ) =>
+      render(
+        <PantallaDeLaReserva
+          reserva={armarLaReserva(datos, ofertas)}
+          acciones={{}}
+          poner={{ e1: accion }}
+          repartos={{ e1: verElReparto }}
+        />,
+      );
+    const abrir = async () => {
+      await userEvent.click(tarjeta("101").getByRole("button", { name: /^Poner precio/ }));
+      return page.getByRole("dialog", { name: "Poner precio · Habitación 101" });
+    };
+
+    it("con tarifa se ve lo que va a quedar antes de guardar; un doble toque manda una vez; pasa axe", async () => {
+      enviados.length = 0;
+      await mostrar(
+        conOpciones({ faltaParaLasTarifas: null, tarifas: [RACK], hayConcepto: true }),
+        { copiarPrecio: true },
+      );
+      const ventana = await abrir();
+      await expect.element(ventana.getByText("$ 70.000,00").first()).toBeVisible();
+      // Puede guardar con la tarifa: no se le dice que no tiene permiso.
+      expect(ventana.getByText("No tenés permiso", { exact: false }).query()).toBeNull();
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+      await userEvent.dblClick(ventana.getByRole("button", { name: "Guardar" }));
+      await expect.element(ventana).not.toBeInTheDocument();
+      expect(enviados).toHaveLength(1);
+      expect(Object.fromEntries(enviados[0] as FormData)).toEqual({ tarifaId: "t1" });
+    });
+
+    it("a mano muestra el reparto antes de dejar guardar, y viaja lo que se vio", async () => {
+      enviados.length = 0;
+      await mostrar(conOpciones({ faltaParaLasTarifas: null, tarifas: [], hayConcepto: true }), {
+        ajustarPrecio: true,
+      });
+      const ventana = await abrir();
+      const guardar = ventana.getByRole("button", { name: "Guardar" });
+      await expect.element(guardar).toBeDisabled();
+      expect(ventana.getByRole("combobox").query()).toBeNull();
+      const campo = ventana.getByLabelText("Total de las noches sin precio");
+      await userEvent.fill(campo, "0");
+      await userEvent.tab();
+      await expect
+        .element(
+          ventana.getByText("Para dejarlo en $ 0 usá «Dar una noche de cortesía».", {
+            exact: false,
+          }),
+        )
+        .not.toBeInTheDocument();
+      await expect.element(guardar).toBeDisabled();
+      await userEvent.fill(campo, "80000");
+      await expect.element(ventana.getByText("1 noche")).toBeVisible();
+      await expect.element(ventana.getByText("$ 80.000,00").first()).toBeVisible();
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+      await userEvent.click(guardar);
+      await expect.element(ventana).not.toBeInTheDocument();
+      // Sin tarifas no hay selector: viajan el total y el reparto que se vio.
+      expect(Object.fromEntries(enviados[0] as FormData)).toEqual({
+        total: "80000.00",
+        visto: JSON.stringify([{ noche: "2026-12-12", total: "80000.00" }]),
+      });
+    });
+
+    it("si el servidor rechaza, el aviso recibe el foco y queda a la vista", async () => {
+      const rechaza = vi.fn(() =>
+        Promise.resolve({
+          error: {
+            codigo: "FISCAL_VERSION_DESACTUALIZADA",
+            clave: "error.fiscal_version_desactualizada",
+            presentacion: "AVISO",
+          } satisfies ErrorPublico,
+        }),
+      );
+      await page.viewport(390, 420);
+      try {
+        await render(
+          <PantallaDeLaReserva
+            reserva={armarLaReserva(
+              conOpciones({ faltaParaLasTarifas: null, tarifas: [RACK], hayConcepto: true }),
+              { copiarPrecio: true },
+            )}
+            acciones={{}}
+            poner={{ e1: rechaza }}
+            repartos={{ e1: verElReparto }}
+          />,
+        );
+        const ventana = await abrir();
+        await userEvent.click(ventana.getByRole("button", { name: "Guardar" }));
+        const aviso = ventana.getByText("Los datos cambiaron", { exact: false });
+        await expect.element(aviso).toBeInViewport();
+        expect(document.activeElement?.contains(aviso.element())).toBe(true);
+      } finally {
+        await page.viewport(390, 844);
+      }
+    });
+
+    it("a 360 px con letra de 24 px ningún importe del reparto se parte", async () => {
+      const antes = document.documentElement.style.fontSize;
+      try {
+        document.documentElement.style.fontSize = "24px";
+        await page.viewport(360, 844);
+        const caro = {
+          ...RACK,
+          noches: [{ noche: "2026-12-12", total: "1234567.89" }],
+          total: "1234567.89",
+        };
+        await mostrar(
+          conOpciones({ faltaParaLasTarifas: null, tarifas: [caro], hayConcepto: true }),
+          { copiarPrecio: true },
+        );
+        const ventana = await abrir();
+        const importes = [...ventana.element().querySelectorAll("dd")];
+        expect(importes).toHaveLength(2);
+        for (const dd of importes) {
+          const rango = document.createRange();
+          rango.selectNodeContents(dd);
+          // Un solo renglón de texto, dentro de la pantalla.
+          expect(new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size).toBe(1);
+          expect(rango.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
+        }
+        // Cada importe, más cerca de su fecha que de la fecha de abajo.
+        const filas = [...ventana.element().querySelectorAll("dl > div")];
+        const caja = (fila: Element | undefined, que: string) =>
+          (fila?.querySelector(que) as HTMLElement).getBoundingClientRect();
+        const aSuFecha = caja(filas[0], "dd").top - caja(filas[0], "dt").bottom;
+        const aLaSiguiente = caja(filas[1], "dt").top - caja(filas[0], "dd").bottom;
+        expect(aSuFecha).toBeLessThan(aLaSiguiente);
+      } finally {
+        document.documentElement.style.fontSize = antes;
+        await page.viewport(390, 844);
+      }
+    });
+
+    it("con dos habitaciones, cada botón «Poner precio» tiene su propio nombre", async () => {
+      const una = conOpciones({ faltaParaLasTarifas: null, tarifas: [RACK], hayConcepto: true });
+      const dos: DatosDeLaReserva = {
+        ...una,
+        habitaciones: [
+          ...una.habitaciones,
+          ...una.habitaciones.map((h) => ({ ...h, id: "e2", habitacion: "102" })),
+        ],
+      };
+      await render(
+        <PantallaDeLaReserva
+          reserva={armarLaReserva(dos, { copiarPrecio: true })}
+          acciones={{}}
+          poner={{ e1: accion, e2: accion }}
+          repartos={{ e1: verElReparto, e2: verElReparto }}
+        />,
+      );
+      for (const n of ["101", "102"]) {
+        await expect
+          .element(page.getByRole("button", { name: `Poner precio Habitación ${n}`, exact: true }))
+          .toBeVisible();
+      }
+    });
+
+    it("sin permiso o sin tarifa no hay botón: dice quién puede", async () => {
+      await mostrar(
+        conOpciones({
+          faltaParaLasTarifas: "estadias.pactar_precio",
+          tarifas: [],
+          hayConcepto: true,
+        }),
+        {},
+      );
+      await expect
+        .element(
+          page.getByText(
+            "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Ajustar el precio pactado».",
+          ),
+        )
+        .toBeVisible();
+      expect(
+        tarjeta("101")
+          .getByRole("button", { name: /^Poner precio/ })
+          .query(),
+      ).toBeNull();
+    });
+
+    it("sin tarifa que sirva ni precio a mano, quién carga una tarifa", async () => {
+      await mostrar(conOpciones({ faltaParaLasTarifas: null, tarifas: [], hayConcepto: false }), {
+        ajustarPrecio: true,
+        copiarPrecio: true,
+      });
+      await expect
+        .element(
+          page.getByText(
+            "No hay una tarifa que sirva para estas noches. Pedile a alguien con el permiso «Crear tarifas» que la cargue.",
+          ),
+        )
+        .toBeVisible();
     });
   });
 

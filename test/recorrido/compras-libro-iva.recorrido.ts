@@ -26,6 +26,7 @@ describe.skipIf(base === null)("recorrido de compras: Libro IVA Compras", () => 
   let persona = "";
   let sucursal = "";
   let facturaA = "";
+  let proveedor = "";
 
   const ir = async (ruta: string) => {
     const respuesta = await pagina.goto(`${mundo.url}${ruta}`);
@@ -35,7 +36,13 @@ describe.skipIf(base === null)("recorrido de compras: Libro IVA Compras", () => 
   const sinViolacionesDeAxe = async () => expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
 
   /** Una factura de proveedor del mes de `fecha`, por SQL del dueño (como la deja el alta). */
-  const factura = async (proveedor: string, tipo: "FACTURA_A" | "FACTURA_C", fecha: string) => {
+  const factura = async (
+    proveedor: string,
+    tipo: "FACTURA_A" | "FACTURA_C",
+    fecha: string,
+    /** Importe en «Otro tributo» (0 = sin tributo). */
+    otroTributo = 0,
+  ) => {
     const c = mundo.mundo.dueno;
     const id = randomUUID();
     const a = tipo === "FACTURA_A";
@@ -44,7 +51,7 @@ describe.skipIf(base === null)("recorrido de compras: Libro IVA Compras", () => 
       await c.query(
         `insert into comprobante_de_proveedor (id, empresa_id, proveedor_id, clase, tipo, punto_de_venta, numero, fecha_del_comprobante, neto_gravado, no_gravado, exento,
            iva, tributos_total, credito_fiscal_computable, total_calculado, total_segun_factura, proveedor_razon_social, nivel, clave_idempotencia, huella, registrado_por)
-         values ($1, $2, $3, 'FACTURA', $4, 4, $5, $6, $7, 0, 0, $8, 0, $8, $9, $9, 'Carnes del Sur', 'CON_COMPROBANTE', $10, $11, $12)`,
+         values ($1, $2, $3, 'FACTURA', $4, 4, $5, $6, $7, 0, 0, $8, $13, $8, $9, $9, 'Carnes del Sur', 'CON_COMPROBANTE', $10, $11, $12)`,
         [
           id,
           mundo.empresa,
@@ -54,16 +61,23 @@ describe.skipIf(base === null)("recorrido de compras: Libro IVA Compras", () => 
           fecha,
           a ? 1000 : 500,
           a ? 210 : 0,
-          a ? 1210 : 500,
+          (a ? 1210 : 500) + otroTributo,
           claveDeCompra(),
           huellaAlAzar(),
           persona,
+          otroTributo,
         ],
       );
       if (a) {
         await c.query(
           "insert into importe_por_alicuota (empresa_id, comprobante_id, alicuota, neto, iva) values ($1, $2, '21', 1000, 210)",
           [mundo.empresa, id],
+        );
+      }
+      if (otroTributo > 0) {
+        await c.query(
+          "insert into tributo_de_comprobante (empresa_id, comprobante_id, numero, tipo, descripcion, importe) values ($1, $2, 1, 'OTRO_TRIBUTO', 'Tasa municipal', $3)",
+          [mundo.empresa, id, otroTributo],
         );
       }
       await c.query("commit");
@@ -92,11 +106,7 @@ describe.skipIf(base === null)("recorrido de compras: Libro IVA Compras", () => 
         [mundo.empresa],
       )
     ).rows[0]?.persona_id as string;
-    const proveedor = await proveedorDeBase(
-      c,
-      { empresa: mundo.empresa, persona },
-      "Carnes del Sur",
-    );
+    proveedor = await proveedorDeBase(c, { empresa: mundo.empresa, persona }, "Carnes del Sur");
     facturaA = await factura(proveedor, "FACTURA_A", "2026-10-10");
     await factura(proveedor, "FACTURA_C", "2026-10-12");
     const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
@@ -183,6 +193,31 @@ describe.skipIf(base === null)("recorrido de compras: Libro IVA Compras", () => 
     await pagina.getByRole("cell", { name: "-$ 1.210,00" }).first().waitFor();
     await pagina.getByRole("cell", { name: "Error de carga" }).waitFor();
     await sinViolacionesDeAxe();
+  });
+
+  it("lo cargado en «Otro tributo» se avisa con su cantidad (DEC-COM-233); lo anulado deja de contar y sin nada no hay aviso", async () => {
+    // Agosto: un mes aparte, para no mover las filas de las otras pruebas.
+    const agosto = "/compras/libro-iva?desde=2026-08-01&hasta=2026-08-31";
+    const uno = await factura(proveedor, "FACTURA_C", "2026-08-10", 10);
+    const aviso = pagina.getByRole("main").getByRole("status");
+    await ir(agosto);
+    await aviso
+      .getByText("Hay 1 importe en «Otro tributo». Revisalo antes de cerrar el mes.")
+      .waitFor();
+    await sinViolacionesDeAxe();
+    const dos = await factura(proveedor, "FACTURA_C", "2026-08-11", 5);
+    await ir(agosto);
+    await aviso
+      .getByText("Hay 2 importes en «Otro tributo». Revisalos antes de cerrar el mes.")
+      .waitFor();
+    await mundo.mundo.dueno.query(
+      `update comprobante_de_proveedor set estado = 'ANULADO', anulado_por = $1, anulado_en = now(), motivo_de_anulacion = 'Error de carga' where id = any($2) and empresa_id = $3`,
+      [persona, [uno, dos], mundo.empresa],
+    );
+    await ir(agosto);
+    await pagina.getByRole("columnheader", { name: "Proveedor" }).waitFor();
+    expect(await pagina.getByText("antes de cerrar el mes").count()).toBe(0);
+    expect(vigilante.tomar()).toEqual([]);
   });
 
   it("un período de más de 12 meses no baja ningún archivo: responde el motivo en texto", async () => {
