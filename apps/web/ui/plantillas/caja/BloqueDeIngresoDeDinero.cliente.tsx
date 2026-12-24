@@ -171,11 +171,11 @@ function ResultadoDelIngreso({
           movimientoDeDineroId={ingreso.movimientoDeDineroId}
           anular={anular}
           alAnular={() => {
-            foco.alAnular("resultado");
+            foco.alConfirmar("resultado");
             alCambiar("anulado");
           }}
           alCancelar={() => {
-            foco.alCancelar("resultado");
+            foco.alCancelar("resultado", "anular");
             alCambiar("registrado");
           }}
         />
