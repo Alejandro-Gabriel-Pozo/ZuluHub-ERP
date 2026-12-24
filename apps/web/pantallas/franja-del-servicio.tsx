@@ -15,7 +15,12 @@ import { abrirServicioAccion, cerrarServicioAccion } from "../app/s/app/acciones
 export async function FranjaDelServicioDeLaPagina({
   contexto,
   soloParaAbrir = false,
-}: Readonly<{ contexto: ContextoOperativo; soloParaAbrir?: boolean }>) {
+  conOtraAccionPrincipal = false,
+}: Readonly<{
+  contexto: ContextoOperativo;
+  soloParaAbrir?: boolean;
+  conOtraAccionPrincipal?: boolean;
+}>) {
   const leido = await servicioAbiertoDeLaPagina(contexto);
   const pinta = quePintaLaFranja(leido, soloParaAbrir);
   if (pinta === "NADA") return null;
@@ -25,6 +30,7 @@ export async function FranjaDelServicioDeLaPagina({
       servicio={leido.dato}
       acciones={{ abrir: abrirServicioAccion, cerrar: cerrarServicioAccion }}
       textos={textosDelServicio()}
+      conOtraAccionPrincipal={conOtraAccionPrincipal}
     />
   );
 }

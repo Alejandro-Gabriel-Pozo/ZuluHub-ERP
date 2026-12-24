@@ -31,7 +31,7 @@ import { esEstadiaDeLaSucursal, siEsDeLaSucursal } from "./reservas-web-pertenen
  *    la segunda ve lo hecho por la primera. La clave es la estadía misma: la que liga la página con `.bind`.
  *  - **El aviso «Este huésped ya se alojó antes»** (DEC-RES-045) se calcula acá, en el servidor, con los datos de la primera habitación y SIN contar las de la misma reserva; es una ayuda: sin el permiso
  *    de la consulta (`estadias.crear`) o ante cualquier fallo, no sale (nunca bloquea ni muestra error).
- *  - **El precio por noche y el total** (DEC-RES-082) salen de `precioDeLaEstadia` (`estadias.ver`), solo de una estadía no cancelada y que se presentó; si no se pudo leer, no sale nada.
+ *  - **El precio por noche y el total** (DEC-RES-082) salen de `precioDeLaEstadia` (`estadias.ver`), solo de una estadía no cancelada y que se presentó; si no se pudo leer, no sale nada. Con él salen los nombres de lo cobrado en ESA estadía, sin `productos.ver` (DEC-RES-081).
  *  - **Nada de más sale.** Lista blanca campo por campo; del dinero, solo ese precio. El documento es solo del titular (DEC-RES-042). Lo que no se pudo leer (tipo, armado o cama sin permiso
  *    para verlos) no se inventa: no sale.
  */
@@ -72,6 +72,8 @@ export type HabitacionDeLaReserva = Readonly<{
     noches: readonly Readonly<{
       noche: string;
       total: string | null;
+      /** La noche no tiene precio o cobra algo: se puede regalar. */
+      regalable: boolean;
       /** Los conceptos de la noche; `producto` es `null` si no se pudo nombrar. El id hace de versión al cambiarlo. */
       conceptos: readonly Readonly<{ id: string; producto: string | null; importe: string }>[];
     }>[];
@@ -128,11 +130,6 @@ async function yaSeAlojoElTitular(
 const porNombre = (a: HabitacionDeLaReserva, b: HabitacionDeLaReserva): number =>
   a.habitacion.localeCompare(b.habitacion, "es", { numeric: true });
 
-/** Los productos con su nombre; sin la dependencia, ninguno. */
-async function vendibles(d: DependenciasDeReservasWeb, contexto: ContextoOperativo) {
-  return (d.catalogo as NonNullable<typeof d.catalogo>)().productosVendibles(contexto);
-}
-
 /** La reserva con todas sus habitaciones. Es una LECTURA: no escribe ni audita. Sin sucursal, un id mal formado, uno inexistente o de otra sucursal: el genérico. */
 export async function verLaReserva(
   d: DependenciasDeReservasWeb,
@@ -164,9 +161,6 @@ export async function verLaReserva(
       (deLaSucursal ?? []).map((h) => [h.habitacion.id, h.tipo?.tipoId ?? null]),
     );
     const precios = new Map<string, HabitacionDeLaReserva["precio"]>();
-    const productos =
-      d.catalogo === undefined ? null : await parte(d, () => vendibles(d, contexto));
-    const nombreDelProducto = new Map((productos ?? []).map((p) => [p.id, p.nombre]));
     // De a una: cada lectura abre su transacción.
     for (const e of habitaciones) {
       if (e.estado === "CANCELADA" || e.estado === "NO_SHOW") continue;
@@ -174,6 +168,7 @@ export async function verLaReserva(
         d.consultas().precioDeLaEstadia(contexto, { estadiaId: e.id }),
       );
       if (precio === null) continue;
+      const nombreDelProducto = new Map(precio.productos.map((p) => [p.id, p.nombre]));
       precios.set(e.id, {
         total: precio.total,
         noches: precio.noches.map((n) => ({

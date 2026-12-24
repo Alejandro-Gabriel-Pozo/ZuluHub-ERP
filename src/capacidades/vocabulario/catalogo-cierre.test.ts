@@ -57,6 +57,8 @@ describe("catalogo-cierre: los textos aprobados, exactamente", () => {
       "cierre.error.en_cierre": "El día está en cierre. Cancelá el cierre para seguir",
       "cierre.error.cerrada": "El día ya está cerrado",
       "cierre.error.controles_cambiaron": "Cambió algo mientras mirabas. Revisá y volvé a cerrar",
+      "cierre.error.falta_reconocer":
+        "Falta reconocer. Tocá «Reconocer» en cada punto y volvé a cerrar el día.",
     });
   });
 

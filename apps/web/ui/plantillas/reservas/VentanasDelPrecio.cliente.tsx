@@ -15,6 +15,7 @@ export type AccionesDeLaNoche = Readonly<{
   editar?: AccionDeFormulario | undefined;
   quitar?: AccionDeFormulario | undefined;
   copiar?: AccionDeFormulario | undefined;
+  cortesia?: AccionDeFormulario | undefined;
 }>;
 
 type Comunes = Readonly<{
@@ -95,6 +96,23 @@ function VentanaDeQuitarElPrecio({ titulo, accion, textos }: Comunes) {
   );
 }
 
+function VentanaDeCortesia({ titulo, accion, textos }: Comunes) {
+  const [motivo, setMotivo] = useState("");
+  return (
+    <VentanaDeReservas
+      abrir={textos.cortesia}
+      titulo={`${textos.cortesia} · ${titulo}`}
+      accion={accion}
+      confirmar={textos.guardar}
+      cancelar={textos.volver}
+      cerrar={textos.cerrar}
+      completo={motivo.trim() !== ""}
+    >
+      <CampoDelMotivo textos={textos} valor={motivo} alCambiar={setMotivo} />
+    </VentanaDeReservas>
+  );
+}
+
 function BotonDeCopiar({ texto, accion }: Readonly<{ texto: string; accion: AccionDeFormulario }>) {
   const { error, enCurso, cambiar } = useCambioDeEstado(accion);
   return (
@@ -132,6 +150,9 @@ export function BotonesDeLaNoche({
       )}
       {!noche.quitar || acciones.quitar === undefined ? null : (
         <VentanaDeQuitarElPrecio titulo={deLaNoche} accion={acciones.quitar} textos={textos} />
+      )}
+      {!noche.cortesia || acciones.cortesia === undefined ? null : (
+        <VentanaDeCortesia titulo={deLaNoche} accion={acciones.cortesia} textos={textos} />
       )}
       {!noche.copiar || acciones.copiar === undefined ? null : (
         <BotonDeCopiar texto={textos.copiar} accion={acciones.copiar} />

@@ -29,6 +29,7 @@ import {
 import {
   ajustarPrecioDeLaNocheAccion,
   copiarPrecioDeLaNocheAccion,
+  darCortesiaDeLaNocheAccion,
   quitarPrecioDeLaNocheAccion,
 } from "../../../acciones-del-precio";
 
@@ -64,6 +65,17 @@ const accionesDeLaNoche = (estadiaId: string, n: NocheDeLaTarjeta): AccionesDeLa
           null,
           estadiaId,
           nuevaClaveDeReservas(),
+          n.conceptos.map((c) => c.id),
+        ),
+      }
+    : {}),
+  ...(n.cortesia
+    ? {
+        cortesia: darCortesiaDeLaNocheAccion.bind(
+          null,
+          estadiaId,
+          nuevaClaveDeReservas(),
+          n.noche,
           n.conceptos.map((c) => c.id),
         ),
       }

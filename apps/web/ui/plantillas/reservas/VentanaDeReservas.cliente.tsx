@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState, type ReactNode } from "react";
+import { useContext, useActionState, useState, type ReactNode } from "react";
+import { ContextoDeAlcance } from "./AvisoDeAlcance.cliente";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
@@ -19,6 +20,8 @@ const SIN_ERROR: Resultado = { error: null };
 export type PropsDeVentanaDeReservas = Readonly<{
   /** El texto del botón que abre la ventana («Agregar habitación», «Editar tipo»…). */
   abrir: string;
+  /** De qué es el botón, cuando hay varios iguales a la vista (la sucursal de cada «Desvincular»): se suma al nombre que escucha el lector de pantalla; no se ve. */
+  abrirDe?: string;
   /** El botón que abre: primario solo para «Agregar…». */
   varianteDeAbrir?: "primaria" | "secundaria" | "peligro";
   /** El título de la ventana («Cambiar de tipo · Doble 3»). */
@@ -47,6 +50,7 @@ export type PropsDeVentanaDeReservas = Readonly<{
  */
 export function VentanaDeReservas({
   abrir,
+  abrirDe,
   varianteDeAbrir = "secundaria",
   titulo,
   accion,
@@ -58,6 +62,7 @@ export function VentanaDeReservas({
   confirmacion,
   children,
 }: PropsDeVentanaDeReservas) {
+  const alcance = useContext(ContextoDeAlcance);
   const [confirmando, setConfirmando] = useState(false);
   const [resultado, enviar, enviando] = useActionState(accion, SIN_ERROR);
   // El resultado que había al abrir: la ventana queda abierta hasta que llega OTRO resultado sin error (el envío salió bien). Se deriva en vez de cerrarla desde un efecto.
@@ -74,6 +79,7 @@ export function VentanaDeReservas({
     <>
       <Boton variante={varianteDeAbrir} alTocar={() => setAbierta(true)}>
         {abrir}
+        {abrirDe === undefined ? null : <span className={estilos["soloLector"]}> {abrirDe}</span>}
       </Boton>
       <Superposicion
         abierta={abierta}
@@ -88,6 +94,11 @@ export function VentanaDeReservas({
             <Pila separacion={3}>
               {resultado.error === null ? null : <ErrorDeRespuesta error={resultado.error} />}
               {children}
+              {alcance === null ? null : (
+                <p>
+                  <b>{alcance}</b>
+                </p>
+              )}
               {enConfirmacion ? <Aviso tono="aviso">{confirmacion.texto}</Aviso> : null}
               <div className={estilos["acciones"]}>
                 {pideConfirmar ? (

@@ -62,7 +62,6 @@ describe("traducirErrorDelCierre: de un error del cierre, de caja, de ventas o d
     ["JORNADA_CON_IMPEDIMENTOS", { codigo: "JORNADA_CON_IMPEDIMENTOS", impedimentos: [] }],
     ["APORTE_NO_DISPONIBLE", { codigo: "APORTE_NO_DISPONIBLE", modulo: "caja" }],
     ["CONTROLES_QUE_BLOQUEAN", { codigo: "CONTROLES_QUE_BLOQUEAN", claves: ["caja.x"] }],
-    ["CONTROLES_SIN_RECONOCER", { codigo: "CONTROLES_SIN_RECONOCER", claves: ["caja.x"] }],
     [
       "MEDIO_DEL_COBRO_CAMBIO",
       { codigo: "MEDIO_DEL_COBRO_CAMBIO", vigente: { medioDePagoId: "x", cuentaDeCobroId: null } },
@@ -73,6 +72,12 @@ describe("traducirErrorDelCierre: de un error del cierre, de caja, de ventas o d
       expect(traducirErrorDelCierre(error)).toEqual(GENERICO);
     },
   );
+
+  it("CONTROLES_SIN_RECONOCER dice qué falta, sin las claves (DEC-CAJ-144)", () => {
+    expect(
+      traducirErrorDelCierre({ codigo: "CONTROLES_SIN_RECONOCER", claves: ["caja.x"] }),
+    ).toEqual({ codigo: "CIERRE_FALTA_RECONOCER" });
+  });
 
   it("CONTROLES_CAMBIARON tiene su aviso propio, sin los controles", () => {
     expect(

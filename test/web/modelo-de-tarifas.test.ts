@@ -25,7 +25,9 @@ const TARIFA = {
   nombre: "Rack",
   redondeo: "100",
   pausada: false,
+  compartida: false,
   version: 3,
+  vinculos: { cantidad: 0, vinculadas: [], candidatas: [], sinTipoDeEmpresa: [], faltan: {} },
   conceptos: [
     {
       id: "c-1",

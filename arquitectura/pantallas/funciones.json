@@ -2406,16 +2406,12 @@
       "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.vincularTarifa": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Tarifa compartida (B2): sin pantalla hasta que la propagacion de cambios (B3) este mergeada.",
-      "tramo": "B3",
-      "vence": "2027-02-28"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.desvincularTarifa": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Tarifa compartida (B2): sin pantalla hasta que la propagacion de cambios (B3) este mergeada.",
-      "tramo": "B3",
-      "vence": "2027-02-28"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.cargarFeriado": {
       "estado": "CON_PANTALLA",
@@ -2821,10 +2817,8 @@
       "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.pactarPrecio": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
-      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.precioDeLaEstadia": {
       "estado": "CON_PANTALLA",
