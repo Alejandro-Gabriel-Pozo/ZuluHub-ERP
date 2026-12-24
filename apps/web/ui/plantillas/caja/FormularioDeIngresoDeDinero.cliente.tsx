@@ -6,6 +6,7 @@ import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";
 import { Selector } from "../../componentes/Selector";
+import { hayCambios } from "../../patrones/AvisoDeCambiosSinGuardar.cliente";
 import { CuerpoDeFormularioDeCaja } from "./CuerpoDeFormularioDeCaja";
 import {
   INGRESO_VACIO,
@@ -97,6 +98,7 @@ export function FormularioDeIngresoDeDinero({
       referenciaIncierta={referenciaIncierta}
       rechazo={rechazo}
       motivoQueNoPuede={envio.motivoQueNoPuede}
+      conCambiosSinGuardar={hayCambios(valores, INGRESO_VACIO)}
     >
       <Selector
         dato="medio-de-cobro"
