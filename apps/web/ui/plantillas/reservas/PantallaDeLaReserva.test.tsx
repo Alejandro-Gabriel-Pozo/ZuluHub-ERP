@@ -531,6 +531,29 @@ describe("PantallaDeLaReserva", () => {
       expect(Object.fromEntries(enviados[0] as FormData)).toEqual({ total: "80000.00" });
     });
 
+    it("con dos habitaciones, cada botón «Poner precio» tiene su propio nombre", async () => {
+      const una = conOpciones({ faltaParaLasTarifas: null, tarifas: [RACK], hayConcepto: true });
+      const dos: DatosDeLaReserva = {
+        ...una,
+        habitaciones: [
+          ...una.habitaciones,
+          ...una.habitaciones.map((h) => ({ ...h, id: "e2", habitacion: "102" })),
+        ],
+      };
+      await render(
+        <PantallaDeLaReserva
+          reserva={armarLaReserva(dos, { copiarPrecio: true })}
+          acciones={{}}
+          poner={{ e1: accion, e2: accion }}
+        />,
+      );
+      for (const n of ["101", "102"]) {
+        await expect
+          .element(page.getByRole("button", { name: `Poner precio Habitación ${n}`, exact: true }))
+          .toBeVisible();
+      }
+    });
+
     it("sin permiso o sin tarifa no hay botón: dice quién puede", async () => {
       await mostrar(
         conOpciones({

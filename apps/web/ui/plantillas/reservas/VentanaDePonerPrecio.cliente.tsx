@@ -31,6 +31,8 @@ export function VentanaDePonerPrecio({
   return (
     <VentanaDeReservas
       abrir={poner.abrir}
+      // Con varias habitaciones, cada botón se distingue por la suya (lo oye el lector de pantalla; no se ve).
+      abrirDe={titulo}
       titulo={`${poner.abrir} · ${titulo}`}
       accion={accion}
       confirmar={textos.guardar}
