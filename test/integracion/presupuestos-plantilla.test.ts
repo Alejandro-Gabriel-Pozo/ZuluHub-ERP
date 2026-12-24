@@ -468,6 +468,8 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
           "select accion, autor from piso_de_plataforma where accion like 'presupuestos.%' order by 1",
         )
       ).rows;
+    // Un rol propio cualquiera, para después ponerle a mano la plantilla (con el piso puesto no se puede).
+    await rolPropio(m, ["presupuestos.ver"]);
     const conTitular = await pisos();
     expect(conTitular).toEqual([
       { accion: "presupuestos.cambiar_datos_de_cobro", autor: "migracion:0241" },

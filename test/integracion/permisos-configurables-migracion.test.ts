@@ -908,7 +908,7 @@ describe.skipIf(base === null)("migración 0094: permisos configurables (T1 de H
       const s = await comoApp(empresa);
       try {
         const p = await s.directo("select count(*)::int as n from piso_de_plataforma");
-        expect(p.ok && p.rows[0]).toEqual({ n: 30 });
+        expect(p.ok && p.rows[0]).toEqual({ n: 31 });
         // Las versiones que ve la aplicación son TODAS las de la plataforma (iguales para todas las empresas): las mismas que ve el dueño de la base, con la semilla y las de la sincronización.
         const v = await s.directo("select count(*)::int as n from version_de_plantilla");
         const delDueno = await dueno.query<{ n: number }>(
