@@ -73,7 +73,7 @@
 /* El motivo no empuja el ancho del botón: se acomoda al que el botón ya tiene, con un piso para que se pueda leer (vale también para el botón angosto). */
 .envoltura:not([data-ancho="completo"]) > .motivo {
   width: 0;
-  min-width: max(100%, 9rem);
+  min-width: max(100%, 8rem);
 }
 
 /* Botón de dos estados: marcado se distingue por el fondo y el borde fuerte, no solo por el color. */

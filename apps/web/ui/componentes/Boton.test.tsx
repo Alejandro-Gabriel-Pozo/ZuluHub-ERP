@@ -162,8 +162,8 @@ describe("Boton con motivo: el texto del motivo no ensancha el botón", () => {
     "No se puede cobrar porque la mesa todavía tiene pedidos sin enviar a la cocina.",
   ];
   const LETRAS = ["system-ui", '"DejaVu Sans", Verdana, sans-serif'];
-  /** Piso de ancho de un botón con motivo (9rem). */
-  const PISO = 144;
+  /** Piso de ancho de un botón con motivo (8rem). */
+  const PISO = 128;
   const caja = (nombre: string, nro = 0) =>
     page.getByRole("button", { name: nombre }).nth(nro).element().getBoundingClientRect();
 
@@ -201,6 +201,25 @@ describe("Boton con motivo: el texto del motivo no ensancha el botón", () => {
       },
     );
   });
+
+  it.each([360, 390, 1280])(
+    "a %i px el de ancho completo no cambia: mide lo mismo con motivo y sin él",
+    async (ancho) => {
+      await page.viewport(ancho, 800);
+      await render(
+        <div style={{ width: 320 }}>
+          <Boton ancho="completo" motivo={MOTIVOS[1]}>
+            Confirmar
+          </Boton>
+          <Boton ancho="completo">Confirmar</Boton>
+        </div>,
+      );
+      expect([caja("Confirmar", 0).width, caja("Confirmar", 1).width]).toEqual([320, 320]);
+      const motivo = document.querySelector("button")?.nextElementSibling as HTMLElement;
+      expect(getComputedStyle(motivo).minWidth).not.toContain("max(");
+      expect(motivo.getBoundingClientRect().width).toBe(320);
+    },
+  );
 
   it("en columna el botón y su motivo siguen a todo el ancho", async () => {
     await page.viewport(390, 800);
