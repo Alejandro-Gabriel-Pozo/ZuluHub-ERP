@@ -2,7 +2,7 @@
  * Los textos del módulo `salon` (prefijo `salon.`, E7 §10). Ninguno es nuevo: todos salen de los prototipos que el dueño aprobó el 09/11/2026 (D115,
  * 302 textos), con la fuente de cada grupo en su comentario (`10-ux-ui/prototipos-gastronomia/`, repositorio de documentos). Los errores sin texto
  * propio (`MESA_NO_LIBRE`, `MESA_UNIDA`, `MESA_DIVIDIDA`…) usan el mensaje genérico ya existente. «Cobrar» deshabilitado con platos
- * pendientes dice qué hacer (DEC-SAL-017, que matiza D86). Sin texto, a propósito: la cuenta de reserva. A confirmar con el dueño: «Compartido» como rótulo de una línea.
+ * pendientes dice qué hacer (DEC-SAL-017 y DEC-SAL-020, que matizan D86). Sin texto, a propósito: la cuenta de reserva. A confirmar con el dueño: «Compartido» como rótulo de una línea.
  */
 
 export const TEXTOS_DE_SALON = {
@@ -53,10 +53,10 @@ export const TEXTOS_DE_SALON = {
   "salon.texto.mesa_la_mesa_no_tiene_pedido": { porDefecto: "La mesa no tiene pedido" },
   "salon.texto.mesa_liberar_mesa": { porDefecto: "Liberar mesa" },
   "salon.texto.mesa_cambiar_de_mesa": { porDefecto: "Cambiar de mesa" },
-  // Dueño, 23/12/2026, acta A-66 punto B5 (DEC-SAL-017): se lee junto a «Cobrar» apagado cuando falta enviar platos a la cocina.
+  // Dueño, 23/12/2026 (acta A-66 punto B5) y texto reemplazado el 24/12/2026 (DEC-SAL-017): se lee junto a «Cobrar» apagado cuando hay platos «Para enviar».
   "salon.texto.mesa_enviar_antes_de_cobrar": {
-    porDefecto: "Enviá el pedido a la cocina para poder cobrar.",
-    largoMaximo: 60,
+    porDefecto: "Hay productos sin enviar. Envialos o sacalos para poder cobrar.",
+    largoMaximo: 70,
     usos: [
       {
         como: "FUNCION",
@@ -65,6 +65,19 @@ export const TEXTOS_DE_SALON = {
       },
     ],
     fuente: { decision: "DEC-SAL-017" },
+  },
+  // Dueño, 24/12/2026, hoja 7 punto 2 (DEC-SAL-020): se lee junto a «Cobrar» apagado cuando lo único que falta son los platos en espera.
+  "salon.texto.mesa_pedir_antes_de_cobrar": {
+    porDefecto: "Hay platos en espera. Pedí que salgan o sacalos para poder cobrar.",
+    largoMaximo: 70,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/modelo-de-la-mesa.ts",
+        nombre: "textosDeLaMesa",
+      },
+    ],
+    fuente: { decision: "DEC-SAL-020" },
   },
   "salon.texto.mesa_pasar_a_la_mesa": { porDefecto: "Pasar a la mesa" },
   "salon.texto.mesa_no_hay_mesas_libres": { porDefecto: "No hay mesas libres" },

@@ -382,6 +382,28 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
     expect(await foto(e)).toBe(antes);
   });
 
+  it("la anulación común de Caja no toca el cobro de una cobranza a cuenta: MOVIMIENTO_CON_ORIGEN y no cambia nada", async () => {
+    const c = await cliente();
+    await deuda(c);
+    const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+    const r = valorDe(await cobrar(c, ["1000.00"], { caja }));
+    const [cobro] = (
+      await m.dueno.query<{ movimiento_id: string }>(
+        "select movimiento_id from cobro where origen_id = $1",
+        [r.ingresoId],
+      )
+    ).rows;
+    const antes = await foto(e);
+    expect(
+      await m.caja.anularMovimientoDeCaja(e.gerente, {
+        claveDeIdempotencia: nuevaClave(),
+        movimientoId: cobro?.movimiento_id as string,
+        motivo: "Me equivoqué",
+      }),
+    ).toMatchObject({ ok: false, error: { codigo: "MOVIMIENTO_CON_ORIGEN" } });
+    expect(await foto(e)).toBe(antes);
+  });
+
   it("ANULAR: espejo en el libro y en la caja, los cargos vuelven a quedar abiertos; repetir con la misma clave no escribe", async () => {
     const c = await cliente();
     const cargo = await deuda(c);

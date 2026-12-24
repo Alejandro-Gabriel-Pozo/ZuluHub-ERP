@@ -12,8 +12,10 @@ export const PERMISOS_DE_PRESUPUESTOS = {
   "presupuestos.ajustar_precio": ["GERENTE", "ADMINISTRADOR"],
   "presupuestos.registrar_respuesta": ["GERENTE", "ADMINISTRADOR"],
   "presupuestos.anular": ["GERENTE", "ADMINISTRADOR"],
-  // La plantilla lleva el CBU que se imprime: solo el gerente (piso SOLO_GERENTE de 0223; SUPUESTO (DEC-VEN-126)).
+  // La plantilla: por omisión solo el gerente y se puede delegar (0241 sacó el piso de 0223; DEC-VEN-126).
   "presupuestos.configurar_documento": ["GERENTE"],
+  // Los datos de cobro y de firma que se imprimen: solo el gerente, no se delega (piso SOLO_GERENTE de 0241).
+  "presupuestos.cambiar_datos_de_cobro": ["GERENTE"],
   // Firmar y marcar como enviado: gerente y administrador, delegable por rol (DEC-VEN-127, a confirmar por el dueño).
   "presupuestos.emitir": ["GERENTE", "ADMINISTRADOR"],
 } as const satisfies Record<

@@ -20,8 +20,8 @@ regexes = [
 ]
 
 # Valores inventados de las pruebas de saneamiento del adaptador de ARCA (F8): comprueban que un texto con
-# <token>, <sign> o un bloque PEM sale tapado. Solo en este archivo y solo estos valores (el PEM de juguete es
-# la prueba misma: «MIIEvQ» + el texto inventado, no una clave).
+# <token>, <sign> o un bloque PEM sale tapado. Solo en este archivo y solo ese valor exacto; el bloque PEM de juguete tiene su propia excepción, abajo. Chequeo de las dos:
+# `test/arquitectura/gitleaks-saneamiento.test.ts`.
 [[allowlists]]
 description = "Valores de juguete de las pruebas de saneamiento de ARCA"
 condition = "AND"
@@ -30,7 +30,20 @@ paths = [
 ]
 regexes = [
   '''^SECRETO-0123456789$''',
-  '''(?s)^-----BEGIN PRIVATE KEY-----.*$''',
+]
+
+# El PEM de juguete de esas mismas pruebas: la línea que arma el bloque (cabecera, `\n${n}\n` y pie). Gitleaks marca desde ahí hasta la cabecera de la línea siguiente, así que se ata al commit exacto que la
+# escribió (ya está en `main`): una clave puesta en el archivo por cualquier otro commit se marca, aunque empiece igual.
+[[allowlists]]
+description = "PEM de juguete de las pruebas de saneamiento de ARCA (commit 9512671)"
+condition = "AND"
+targetRules = ["private-key"]
+commits = ["951267160345cfaeac05db0504d377c1716cbed7"]
+paths = [
+  '''^src/adaptadores/arca/saneamiento\.test\.ts$''',
+]
+regexes = [
+  '''^-----BEGIN PRIVATE KEY-----\\n\$\{n\}\\n-----END PRIVATE KEY-----''',
 ]
 
 # ADR-016 (W5): la prueba de propiedades de `aRespuesta` mete una palabra inventada en fallas de todo tipo

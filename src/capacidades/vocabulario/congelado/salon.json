@@ -109,8 +109,8 @@
     "porDefecto": "Cambiar de mesa"
   },
   "salon.texto.mesa_enviar_antes_de_cobrar": {
-    "porDefecto": "Enviá el pedido a la cocina para poder cobrar.",
-    "largoMaximo": 60,
+    "porDefecto": "Hay productos sin enviar. Envialos o sacalos para poder cobrar.",
+    "largoMaximo": 70,
     "usos": [
       {
         "como": "FUNCION",
@@ -120,6 +120,20 @@
     ],
     "fuente": {
       "decision": "DEC-SAL-017"
+    }
+  },
+  "salon.texto.mesa_pedir_antes_de_cobrar": {
+    "porDefecto": "Hay platos en espera. Pedí que salgan o sacalos para poder cobrar.",
+    "largoMaximo": 70,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/modelo-de-la-mesa.ts",
+        "nombre": "textosDeLaMesa"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-SAL-020"
     }
   },
   "salon.texto.mesa_pasar_a_la_mesa": {

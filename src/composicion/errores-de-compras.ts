@@ -1,4 +1,4 @@
-import type { Respuesta } from "../capacidades/experiencia/respuesta";
+import type { ErrorPublico, Respuesta } from "../capacidades/experiencia/respuesta";
 import { CODIGOS_PUBLICOS, errorDeCodigo } from "../capacidades/experiencia/respuesta";
 import type { CodigoDeCaja } from "../capacidades/experiencia/respuesta-de-caja";
 import type { CodigoDeCompras } from "../capacidades/experiencia/respuesta-de-compras";
@@ -6,7 +6,7 @@ import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type { ErrorDeClientes } from "../modulos/clientes/publico";
 import type { ErrorDeCompras } from "../modulos/compras/publico";
 import type { ErrorDeStock } from "../modulos/stock/publico";
-import type { Resultado } from "../primitivas/resultado/resultado";
+import { err, type Resultado } from "../primitivas/resultado/resultado";
 import {
   aRespuesta,
   aRespuestaDeExcepcion,
@@ -284,6 +284,15 @@ export function traducirErrorDeCompras(error: unknown): unknown {
     }
   }
   return error;
+}
+
+/** El error que la pantalla mostraría si el caso de uso rechazara así: para anticiparlo en una cotización, sin registrarlo como un rechazo (no se intentó nada). */
+export function rechazoDeCompras(
+  respuesta: DependenciasDeRespuesta,
+  error: ErrorDeCompras,
+): ErrorPublico | null {
+  const r = aRespuesta(err(traducirErrorDeCompras(error)), respuesta, (nada: never) => nada);
+  return r.ok ? null : r.error;
 }
 
 /**

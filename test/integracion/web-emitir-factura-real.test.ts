@@ -81,6 +81,8 @@ vi.mock("next/headers", () => ({
     }),
 }));
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
   redirect: (destino: string) => {
     throw new Error(`redirect:${destino}`);
   },

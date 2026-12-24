@@ -9,11 +9,12 @@ import {
   type SucursalId,
 } from "../../../primitivas/identificadores/marca";
 import type { OrigenParaNombrar } from "../nombre-del-movimiento";
-import { origenesDeLosMovimientos } from "./origenes-de-movimientos";
+import { altasDeLosMovimientos, origenesDeLosMovimientos } from "./origenes-de-movimientos";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { esUuid } from "../dominio/identificadores";
 import { ORIGEN_DEL_MOVIMIENTO_DE_DINERO } from "../dominio/movimiento-de-dinero";
 import type { ClaseDeMovimiento, EstadoDeSesion, TipoDeMedio } from "../estados";
+import type { AltaDelMovimiento } from "../dominio/anulacion";
 import type { CajaDb } from "./esquema";
 
 /** Un movimiento de caja tal como está guardado. `origen` solo lo tiene un cobro. */
@@ -119,6 +120,8 @@ export interface RepositorioDeMovimientos {
    * choque con una fila que esta transacción no ve aborta por serialización y el adaptador repite todo; en `read committed` devuelve `null`.
    */
   insertarSiNoExiste(nuevo: MovimientoNuevo): Promise<string | null>;
+  /** La constancia del alta de cada movimiento pedido (de dónde nació un manual); sin constancia, no figura. */
+  altasDe(empresa: EmpresaId, ids: readonly string[]): Promise<Map<string, AltaDelMovimiento>>;
   /** Todos los movimientos de la sesión, reducidos a lo que suman: con ellos se calcula el arqueo. */
   paraSumar(empresa: EmpresaId, sesionId: string): Promise<MovimientoParaSumar[]>;
   /** El esperado de cada línea (medio, cuenta) de la sesión, ordenado por medio y cuenta. Solo lectura. */
@@ -278,6 +281,7 @@ export function crearRepositorioDeMovimientos(db: Kysely<CajaDb>): RepositorioDe
       return fila === undefined ? null : fila.id;
     },
 
+    altasDe: (empresa, ids) => altasDeLosMovimientos(db, empresa, ids),
     async paraSumar(empresa, sesionId) {
       const filas = await db
         .selectFrom("movimiento_caja")

@@ -1,0 +1,7 @@
+{
+  "grupo": "tarifas (grilla: qué precios pide una temporada)",
+  "archivos": "src/modulos/tarifas/dominio/grilla.ts",
+  "minutos": 2,
+  "pruebas": "src/modulos/tarifas/dominio/grilla.test.ts",
+  "nivel": "CRITICO"
+}

@@ -1,7 +1,7 @@
 import { valorDePerilla } from "../capacidades/planes/derechos";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { EmpresaId } from "../primitivas/identificadores/marca";
-import { fechaCivilDesdeTexto } from "../primitivas/tiempo/fecha-civil";
+import { corteDeFacturas } from "./corte-de-facturas";
 import type { TxDeApp } from "./conexiones";
 
 /**
@@ -9,6 +9,7 @@ import type { TxDeApp } from "./conexiones";
  * crédito (DEC-CCL-020): el BARRIDO del cron encola una tarea por factura (clave determinista) y el MANEJADOR la carga en una transacción propia con el contexto de la persona que la emitió; nada corre dentro de la autorización fiscal.
  * Nace APAGADO: cada empresa lo enciende con la perilla `cargar_facturas_a_cuenta` y fija desde cuándo con `corte_de_cargo_de_facturas` (AAAAMMDD); las facturas anteriores al corte NO se cargan solas (regularizarlas cambia saldos reales).
  */
+export { corteDeFacturas };
 export const TRABAJO_CARGAR_FACTURA_A_CUENTA = "cuenta_corriente.cargar_factura";
 /** Cuántas facturas encola una empresa por pasada: el resto va en la siguiente. */
 export const FACTURAS_POR_EMPRESA_Y_PASADA = 25;
@@ -26,16 +27,6 @@ export type TxDelBarridoDeFacturas = Pick<
 
 /** El resultado del barrido de una empresa: lo encolado y, aparte y sin datos personales, lo que hoy no se puede cargar. */
 export type ResultadoDelBarridoDeFacturas = Readonly<{ encoladas: number; apagada: boolean }>;
-
-/** El corte AAAAMMDD de la perilla como instante (00:00 de Argentina, UTC-3); `null` si la perilla no lo fija (0, ILIMITADO o una fecha que no existe): sin corte no se carga nada. */
-export function corteDeFacturas(valor: number | "ILIMITADO"): Date | null {
-  if (valor === "ILIMITADO" || !Number.isInteger(valor) || valor < 10_000_101) return null;
-  const t = String(valor);
-  if (t.length !== 8) return null;
-  const fecha = fechaCivilDesdeTexto(`${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)}`);
-  if (!fecha.ok) return null;
-  return new Date(`${fecha.valor}T03:00:00.000Z`);
-}
 
 /** El barrido de UNA empresa (ver arriba). Con la perilla apagada o sin corte no marca ni encola nada. */
 export async function barrerLasFacturasDeUnaEmpresa(

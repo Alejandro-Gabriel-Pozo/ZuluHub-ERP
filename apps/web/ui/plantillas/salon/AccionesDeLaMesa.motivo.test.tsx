@@ -19,7 +19,10 @@ describe("«Cobrar» con motivo en las acciones de la mesa", () => {
       await render(
         <div style={{ padding: 16 }}>
           <div className={estilos["acciones"]}>
-            <Boton deshabilitado motivo="Enviá el pedido a la cocina para poder cobrar.">
+            <Boton
+              deshabilitado
+              motivo="Hay productos sin enviar. Envialos o sacalos para poder cobrar."
+            >
               Cobrar
             </Boton>
             <Boton variante="secundaria">Cambiar de mesa</Boton>

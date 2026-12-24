@@ -69,7 +69,12 @@ export interface RepositorioDeSaldos extends LecturasDeVariasPartes {
   /** El desglose por centro de costo (sucursal ascendente, «sin centro» al final): el libro crudo, con la seña retenida incluida; sin señas, su suma es `saldoDeParte`. */
   saldoPorCentroDeCosto(empresa: EmpresaId, parteId: string, sentido: Sentido): Promise<Reparto[]>;
   /** Cuánto de un asiento está imputado, su tope y si está anulado. `null` si no existe (o no tiene saldo propio: un espejo). */
-  estadoDeAsiento(empresa: EmpresaId, asientoId: string): Promise<EstadoDeAsiento | null>;
+  /** Con `bloquear`, la fila queda tomada hasta el fin de la transacción: una imputación espera a quien decide anular. */
+  estadoDeAsiento(
+    empresa: EmpresaId,
+    asientoId: string,
+    bloquear?: "bloquear",
+  ): Promise<EstadoDeAsiento | null>;
   /**
    * El estado de cuenta: TODOS los asientos de la parte en orden de registro (con las anulaciones como líneas propias, nada se oculta), cada uno con el
    * saldo corrido desde el primero. `desde` y `hasta` (fecha de negocio, inclusive) recortan lo que se devuelve pero NO el saldo corrido, que siempre
@@ -130,9 +135,9 @@ export function crearRepositorioDeSaldos(db: Kysely<SaldosDb>): RepositorioDeSal
       }));
     },
 
-    async estadoDeAsiento(empresa, asientoId) {
+    async estadoDeAsiento(empresa, asientoId, bloquear) {
       if (!esUuidCanonico(asientoId)) return null;
-      const fila = await db
+      const consulta = db
         .selectFrom("saldo_de_asiento as s")
         .select([
           sql<string>`s.tope::text`.as("tope"),
@@ -140,8 +145,8 @@ export function crearRepositorioDeSaldos(db: Kysely<SaldosDb>): RepositorioDeSal
           "s.anulado as anulado",
         ])
         .where("s.empresa_id", "=", empresa)
-        .where("s.asiento_id", "=", asientoId)
-        .executeTakeFirst();
+        .where("s.asiento_id", "=", asientoId);
+      const fila = await (bloquear ? consulta.forUpdate() : consulta).executeTakeFirst();
       return fila === undefined
         ? null
         : {

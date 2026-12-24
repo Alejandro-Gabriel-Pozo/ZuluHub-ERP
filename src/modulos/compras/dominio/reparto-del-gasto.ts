@@ -141,9 +141,7 @@ export function repartoDelGasto(
     const repartido = repartirSegunRegla(importe, pesos, regla);
     repartido.forEach((parte, indice) => {
       const destino = partes[indice];
-      // Stryker disable next-line ConditionalExpression: equivalente; `partes` y el reparto tienen siempre el mismo largo, así que el destino nunca falta (guarda para `noUncheckedIndexedAccess`).
       if (destino === undefined)
-        // Stryker disable next-line StringLiteral: equivalente; ese camino es inalcanzable y el texto solo es diagnóstico.
         throw new RangeError("el reparto no tiene la forma de la imputación");
       destino.conceptos[concepto] = parte;
       destino.total = sumar(destino.total, parte);

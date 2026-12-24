@@ -563,6 +563,8 @@ describe("el repositorio real", () => {
       "caja-efecto-del-cobro",
       // El reparto del precio de un combo entre sus platos (E8 §3.2, 14/12/2026): cálculo puro de dinero sobre `prorratear`.
       "catalogo-combos-reparto-del-precio",
+      // El reparto de un gasto entre sucursales, centavo por centavo: dinero puro, 100 %.
+      "compras-reparto-del-gasto",
       // T1b (14/12/2026): el reparto de la cobranza a cuenta del cliente entre sus deudas y el saldo a favor; cálculo puro de dinero, 100 %.
       "cuenta-corriente-reparto-de-la-cobranza-a-cuenta",
       "dinero-calculo-exacto-y-redondeo",

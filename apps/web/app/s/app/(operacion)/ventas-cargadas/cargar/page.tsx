@@ -10,7 +10,9 @@ import { PantallaDeCargaDeComprobante } from "../../../../../../ui/plantillas/ve
 import { RUTA_DE_CARGAR_COMPROBANTE } from "../../../../../../ui/plantillas/ventas-cargadas/rutas-de-ventas-cargadas";
 import { textosDeLaCargaDeComprobante } from "../../../../../../ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante";
 import {
+  buscarClientesAccion,
   buscarFacturasAccion,
+  buscarTicketsAccion,
   cargarComprobanteAccion,
 } from "../../../acciones-de-ventas-cargadas";
 
@@ -33,6 +35,8 @@ export default async function PaginaDeCargarComprobante() {
           datos.dato.sucursal.id,
         )}
         buscar={buscarFacturasAccion.bind(null, datos.dato.sucursal.id)}
+        buscarClientes={buscarClientesAccion}
+        buscarTickets={buscarTicketsAccion.bind(null, datos.dato.sucursal.id, null)}
         rutaDeCargar={RUTA_DE_CARGAR_COMPROBANTE}
       />
     );

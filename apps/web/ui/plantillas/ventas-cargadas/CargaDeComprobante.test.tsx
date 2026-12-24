@@ -65,6 +65,8 @@ const cargar = (accion: Accion, datos: DatosDeLaCarga = DATOS, buscar: Busqueda 
     textos={textos}
     accion={accion}
     buscar={buscar}
+    buscarClientes={() => Promise.resolve({ error: null, clientes: [] })}
+    buscarTickets={() => Promise.resolve({ error: null, tickets: [] })}
     rutaDeCargar="/ventas-cargadas/cargar"
   />
 );
