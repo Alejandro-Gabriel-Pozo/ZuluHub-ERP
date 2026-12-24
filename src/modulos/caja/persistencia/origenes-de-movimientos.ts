@@ -1,5 +1,6 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
+import type { AltaDelMovimiento } from "../dominio/anulacion";
 import type { OrigenParaNombrar } from "../nombre-del-movimiento";
 import type { CajaDb } from "./esquema";
 
@@ -43,4 +44,27 @@ export async function origenesDeLosMovimientos(
     }
   }
   return origenes;
+}
+
+/** La constancia del alta de cada movimiento manual pedido (`MOVIMIENTO_MANUAL_REGISTRADO`, insert-only): el que no figura no tiene constancia. Filtrado por empresa. Solo lectura. */
+export async function altasDeLosMovimientos(
+  db: Kysely<CajaDb>,
+  empresa: EmpresaId,
+  ids: readonly string[],
+): Promise<Map<string, AltaDelMovimiento>> {
+  if (ids.length === 0) return new Map();
+  const filas = await sql<{
+    entidad_id: string;
+    origen_tipo: string | null;
+    origen_id: string | null;
+  }>`
+    select entidad_id, despues ->> 'origenTipo' as origen_tipo, despues ->> 'origenId' as origen_id
+    from auditoria_empresa
+    where empresa_id = ${empresa}
+      and entidad = 'movimiento_caja'
+      and accion = 'MOVIMIENTO_MANUAL_REGISTRADO'
+      and entidad_id in (${sql.join(ids)})`.execute(db);
+  return new Map(
+    filas.rows.map((f) => [f.entidad_id, { origenTipo: f.origen_tipo, origenId: f.origen_id }]),
+  );
 }

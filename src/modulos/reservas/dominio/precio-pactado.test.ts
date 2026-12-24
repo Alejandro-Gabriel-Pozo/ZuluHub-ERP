@@ -3,6 +3,7 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import {
   alCopiarSigueSiendoDeTarifa,
   esCero,
+  hayNocheGratisSinMotivo,
   importeDeRenglon,
   importeInverso,
   laNocheSePuedePasar,
@@ -232,5 +233,22 @@ describe("leerLoVisto", () => {
         error: "IMPORTE_INVALIDO",
       });
     }
+  });
+});
+
+describe("hayNocheGratisSinMotivo", () => {
+  const r = (noche: string, importe: string, motivoDeCortesia: string | null = null) => ({
+    noche,
+    importe,
+    motivoDeCortesia,
+  });
+  it("solo un incluido en cero deja la noche gratis sin motivo", () => {
+    expect(hayNocheGratisSinMotivo([r("1", "0.00")])).toBe(true);
+    expect(hayNocheGratisSinMotivo([r("1", "100.00"), r("2", "0.00"), r("2", "0")])).toBe(true);
+  });
+  it("no la deja si la noche cobra algo, tiene la cortesía o no tiene renglones", () => {
+    expect(hayNocheGratisSinMotivo([])).toBe(false);
+    expect(hayNocheGratisSinMotivo([r("1", "0.00"), r("1", "0.01")])).toBe(false);
+    expect(hayNocheGratisSinMotivo([r("1", "0.00", "Aniversario"), r("1", "0.00")])).toBe(false);
   });
 });

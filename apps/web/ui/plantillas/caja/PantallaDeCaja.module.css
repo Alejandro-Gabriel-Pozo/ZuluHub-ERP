@@ -156,3 +156,14 @@
   color: var(--color-texto-suave);
   overflow-wrap: anywhere;
 }
+
+/* Por qué «Devolver» está apagado: una vez por pantalla, aunque haya varias cajas con ingresos. */
+.motivoDelPermiso {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--tipo-tamano-chico);
+}
+
+.bloque:has([data-motivo-del-permiso]) ~ .bloque .motivoDelPermiso {
+  display: none;
+}

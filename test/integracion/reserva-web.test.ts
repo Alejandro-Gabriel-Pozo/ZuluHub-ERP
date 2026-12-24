@@ -643,6 +643,23 @@ describe.skipIf(base === null)("reserva de la web", () => {
       ok: false,
       error: { codigo: "FISCAL_VERSION_DESACTUALIZADA" },
     });
+    // Se quitan TODAS las noches y la sucursal no tiene ninguna tarifa: el concepto sale de lo anulado y se puede volver a poner precio.
+    const todos = (await precio())?.noches.flatMap((n) => n.conceptos.map((c) => c.id)) ?? [];
+    dato(
+      await quitarElPrecio(d, a.ctx(), a.sucursal, {
+        estadiaId,
+        id: randomUUID(),
+        renglonIds: todos,
+        motivo: "Se rearma",
+      }),
+    );
+    expect((await precio())?.opciones).toEqual({
+      faltaParaLasTarifas: null,
+      tarifas: [],
+      hayConcepto: true,
+    });
+    dato(await poner({ estadiaId, id: randomUUID(), total: "90" }));
+    expect((await precio())?.noches.map((n) => n.total)).toEqual(["45.00", "45.00"]);
   });
 
   it("AISLAMIENTO: un id mal formado, inexistente, de otra empresa o de otra sucursal es el genérico, sin datos", async () => {

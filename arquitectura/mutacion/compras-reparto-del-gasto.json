@@ -1,0 +1,7 @@
+{
+  "grupo": "compras (reparto del gasto)",
+  "archivos": "src/modulos/compras/dominio/reparto-del-gasto.ts",
+  "minutos": 5,
+  "pruebas": "src/modulos/compras",
+  "nivel": "DINERO_EXACTO"
+}

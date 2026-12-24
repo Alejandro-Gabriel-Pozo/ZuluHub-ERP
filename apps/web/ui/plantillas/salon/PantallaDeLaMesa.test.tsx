@@ -1024,7 +1024,58 @@ describe("PantallaDeLaMesa", () => {
       ],
     };
 
-    it("«Cobrar» está APAGADO mientras haya platos para enviar o que esperan (el estado, sin texto nuevo) y se enciende con todo enviado", async () => {
+    const SIN_ENVIAR = "Hay productos sin enviar. Envialos o sacalos para poder cobrar.";
+    const sinPermisoDeCobrar = {
+      puede: {
+        enviar: true,
+        imprimir: true,
+        reimprimir: true,
+        cobrar: false,
+        unir: false,
+        dividir: false,
+      },
+    };
+
+    it("con platos sin enviar se lee qué hacer junto a «Cobrar», y el botón lo describe (DEC-SAL-017)", async () => {
+      await render(pantalla(fichaConPlatos, accionesFalsas()));
+      await expect.element(page.getByText(SIN_ENVIAR)).toBeVisible();
+      await expect
+        .element(page.getByRole("button", { name: "Cobrar" }))
+        .toHaveAccessibleDescription(SIN_ENVIAR);
+    });
+
+    it("con todo enviado, o sin platos, no se lee la línea", async () => {
+      await render(pantalla(todoEnviado, accionesFalsas()));
+      expect(page.getByText(SIN_ENVIAR).elements()).toHaveLength(0);
+      await render(pantalla(fichaSinPlatos, accionesFalsas()));
+      expect(page.getByText(SIN_ENVIAR).elements()).toHaveLength(0);
+    });
+
+    it("a quien no puede cobrar no se le muestra ni el botón ni la línea", async () => {
+      await render(pantalla(fichaConPlatos, accionesFalsas(), sinPermisoDeCobrar));
+      expect(page.getByText(SIN_ENVIAR).elements()).toHaveLength(0);
+      expect(page.getByRole("button", { name: "Cobrar" }).elements()).toHaveLength(0);
+    });
+
+    it("con platos solo en espera, «Cobrar» sigue apagado y sin línea (ahí no hay «Enviar a cocina»)", async () => {
+      const soloEnEspera: FichaDeLaMesaDeLaPantalla = {
+        ...fichaConPlatos,
+        cuentas: [
+          {
+            cuentaId: "c1",
+            parte: null,
+            cobrada: false,
+            total: ARS("19000.00"),
+            lineas: [linea({ lineaId: "b", comanda: "ESPERA", descripcion: "Flan" })],
+          },
+        ],
+      };
+      await render(pantalla(soloEnEspera, accionesFalsas()));
+      await expect.element(page.getByRole("button", { name: "Cobrar" })).toBeDisabled();
+      expect(page.getByText(SIN_ENVIAR).elements()).toHaveLength(0);
+    });
+
+    it("«Cobrar» está APAGADO mientras haya platos para enviar o que esperan y se enciende con todo enviado", async () => {
       await render(pantalla(fichaConPlatos, accionesFalsas()));
       await expect.element(page.getByRole("button", { name: "Cobrar" })).toBeDisabled();
       await render(pantalla(todoEnviado, accionesFalsas()));

@@ -115,7 +115,11 @@ export function precioDe(
       return {
         noche: n.noche,
         fecha: fechaParaMostrar(civil(n.noche)),
-        importe: mostrar(n.total),
+        // En $ 0 con concepto es una cortesía (la base no deja otra cosa): se dice.
+        importe:
+          conPrecio && !n.regalable
+            ? `${mostrar(n.total)} · ${texto(d, "ventas.ticket.estado.cortesia")}`
+            : mostrar(n.total),
         conceptos: n.conceptos.map((c) => ({
           id: c.id,
           nombre: c.producto ?? texto(d, "catalogo.carta.no_disponible"),

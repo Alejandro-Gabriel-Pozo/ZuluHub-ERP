@@ -968,4 +968,18 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
       .waitFor();
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("«Sin precio»: desde el menú se llega a las habitaciones sin precio y de ahí a la reserva", async () => {
+    await pagina.goto(`${mundo.url}/reservas/calendario`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Sin precio", exact: true }).click();
+    await pagina.waitForURL("**/reservas/sin-precio");
+    await pagina.goto(`${mundo.url}/reservas/sin-precio`);
+    await pagina.waitForLoadState("networkidle");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("main").getByRole("link", { name: "Ver reserva" }).first().click();
+    await pagina.waitForURL(/\/reservas\/reserva\?id=/);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

@@ -1,5 +1,6 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
+import { enTandas } from "./en-tandas";
 import type { TarifasDb } from "./esquema";
 import {
   ES_UUID,
@@ -87,43 +88,46 @@ export function crearRepositorioDeVinculos(db: Kysely<TarifasDb>): DeVinculos {
       return fila.id;
     },
     async copiarConceptos(empresa, conceptos) {
-      if (conceptos.length === 0) return [];
-      const filas = await db
-        .insertInto("concepto_de_tarifa")
-        .values(
-          conceptos.map((c: Omit<Concepto, "id" | "vigente"> & CargaDeConcepto) => ({
-            id: sql<string>`uuidv7()`,
-            empresa_id: empresa,
-            sucursal_id: c.sucursalId,
-            tarifa_id: c.tarifaId,
-            producto_id: c.productoId,
-            rol: c.rol,
-            cobro: c.cobro,
-            incluido: c.incluido,
-            cargado_en: c.cargadoEn,
-            cargado_por: c.cargadoPor,
-          })),
-        )
-        .returning("id")
-        .execute();
+      const filas = await enTandas(conceptos, (tanda) =>
+        db
+          .insertInto("concepto_de_tarifa")
+          .values(
+            tanda.map((c: Omit<Concepto, "id" | "vigente"> & CargaDeConcepto) => ({
+              id: sql<string>`uuidv7()`,
+              empresa_id: empresa,
+              sucursal_id: c.sucursalId,
+              tarifa_id: c.tarifaId,
+              producto_id: c.productoId,
+              rol: c.rol,
+              cobro: c.cobro,
+              incluido: c.incluido,
+              cargado_en: c.cargadoEn,
+              cargado_por: c.cargadoPor,
+            })),
+          )
+          .returning("id")
+          .execute(),
+      );
       return filas.map((f) => f.id);
     },
     async copiarValores(empresa, valores) {
-      if (valores.length === 0) return [];
-      const filas = await db
-        .insertInto("valor_de_tarifa")
-        .values(valores.map((v: Omit<AltaDeValor, "id">) => filaDeValor(empresa, v)))
-        .returning("id")
-        .execute();
+      const filas = await enTandas(valores, (tanda) =>
+        db
+          .insertInto("valor_de_tarifa")
+          .values(tanda.map((v: Omit<AltaDeValor, "id">) => filaDeValor(empresa, v)))
+          .returning("id")
+          .execute(),
+      );
       return filas.map((f) => f.id);
     },
     async copiarReglas(empresa, reglas) {
-      if (reglas.length === 0) return [];
-      const filas = await db
-        .insertInto("regla_de_tarifa")
-        .values(reglas.map((r: Omit<AltaDeRegla, "id">) => filaDeRegla(empresa, r)))
-        .returning("id")
-        .execute();
+      const filas = await enTandas(reglas, (tanda) =>
+        db
+          .insertInto("regla_de_tarifa")
+          .values(tanda.map((r: Omit<AltaDeRegla, "id">) => filaDeRegla(empresa, r)))
+          .returning("id")
+          .execute(),
+      );
       return filas.map((f) => f.id);
     },
   };

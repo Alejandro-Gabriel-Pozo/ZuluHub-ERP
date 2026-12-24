@@ -267,7 +267,7 @@ describe("PantallaDeLaReserva", () => {
     for (const fila of [
       "12/12/2026 $ 70.000,00",
       "13/12/2026 Sin precio",
-      "14/12/2026 $ 0,00",
+      "14/12/2026 $ 0,00 · Cortesía",
       "Total parcial $ 70.000,00",
     ]) {
       await expect.element(tarjeta("101").getByRole("row", { name: fila })).toBeVisible();

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-100",
+  "fecha": "2026-12-24",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: en la ficha, una noche en $ 0 dice «Cortesía» al lado del importe, reusando el texto ya aprobado de Venta.",
+  "que_cambia": "Recepción distingue una noche regalada. Revertir es barato: se saca el rótulo de la vista.",
+  "donde": "Orquestador, 24/12/2026. apps/web/ui/plantillas/reservas/modelo-del-precio.ts"
+}

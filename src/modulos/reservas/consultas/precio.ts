@@ -13,7 +13,7 @@ import { opcionesDePrecioEnTx, type OpcionesDePrecio } from "../casos-de-uso/opc
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
-import type { Renglon } from "../persistencia/repositorio-de-precio";
+import type { EstadiaSinPrecio, Renglon } from "../persistencia/repositorio-de-precio";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
@@ -170,6 +170,36 @@ export function crearConsultasDePrecio(dependencias: DependenciasDeReservas) {
           const estadia = await estadiaVisible(tx, contexto, D.opcionesDePrecio.accion, entrada);
           if (!estadia.ok) return estadia;
           return opcionesDePrecioEnTx(tx, contexto, dependencias.reglas, estadia.valor);
+        },
+      );
+    },
+    /** Las estadías abiertas de UNA sucursal con noches sin precio (guard `estadias.pactar_precio`; la sucursal en el alcance). Solo lee. */
+    estadiasSinPrecio: async (
+      contexto: ContextoOperativo,
+      entrada: Readonly<{ sucursalId: string }>,
+    ): Promise<R<readonly EstadiaSinPrecio[]>> => {
+      const { sucursalId } = entrada;
+      if (typeof sucursalId !== "string" || !ES_UUID.test(sucursalId)) {
+        return err("IDENTIFICADOR_INVALIDO");
+      }
+      return dependencias.transacciones.ejecutar(
+        { contexto, ...LECTURA },
+        async (tx): Promise<R<readonly EstadiaSinPrecio[]>> => {
+          const permiso = await exigirAccion(dependencias.reglas, D.estadiasSinPrecio.accion, () =>
+            tx.autorizacion.delActor(contexto),
+          );
+          if (!permiso.ok) return permiso;
+          const opera = comprobarQueOpera(
+            contexto.empresaId,
+            await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
+          );
+          if (!opera.ok) return opera;
+          const enAlcance = exigirSucursal(
+            await tx.autorizacion.sucursalesDelActor(contexto),
+            aSucursalId(sucursalId),
+          );
+          if (!enAlcance.ok) return enAlcance;
+          return ok(await tx.renglonesPactados.estadiasSinPrecio(contexto.empresaId, sucursalId));
         },
       );
     },

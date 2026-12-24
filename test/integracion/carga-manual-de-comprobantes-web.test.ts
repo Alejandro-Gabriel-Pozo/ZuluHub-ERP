@@ -258,4 +258,75 @@ describe.skipIf(base === null)("venta sin emisión: frontera web de la carga man
     expect(await cuenta(m.empresa)).toBe(antes);
     expect(await cuenta(otra.empresa)).toBe(antesOtra);
   });
+
+  /** Un cliente de la empresa; `ficha` es el estado de su cuenta (`null`: sin cuenta). */
+  async function cliente(mundo: MundoDeVentaSinEmision, ficha: string | null): Promise<string> {
+    const parte = randomUUID();
+    await dueno.query(
+      `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, documento_tipo, documento_numero, creado_por)
+       values ($1, $2, gen_random_uuid(), 'JURIDICA', 'Organismo Inventado', 'CUIT', $3, $4)`,
+      [parte, mundo.empresa, cuitUnico(), mundo.persona],
+    );
+    await dueno.query(
+      "insert into parte_rol (empresa_id, parte_id, rol) values ($1, $2, 'CUSTOMER')",
+      [mundo.empresa, parte],
+    );
+    if (ficha !== null) {
+      await dueno.query(
+        `insert into cuenta_del_cliente (empresa_id, parte_id, plazo_dias, limite, estado, motivo_de_suspension, clave_idempotencia, huella, habilitada_por)
+         values ($1, $2, 30, '100000.00', $3, case when $3 = 'SUSPENDIDA' then 'Prueba' end, $4, $5, $6)`,
+        [mundo.empresa, parte, ficha, randomUUID(), "a".repeat(64), mundo.persona],
+      );
+    }
+    return parte;
+  }
+  const aCuenta = (clienteId: string) => pedido({ clienteId, cobro: { tipo: "A_CUENTA" } });
+
+  it("con la perilla apagada el cliente queda registrado en el comprobante y no se asienta ninguna deuda", async () => {
+    const clienteId = await cliente(m, "HABILITADA");
+    const r = await cargarUnComprobante(d, m.ctx(), aCuenta(clienteId));
+    expect(r).toMatchObject({ ok: true });
+    const id = (r as { dato: { id: string } }).dato.id;
+    expect(
+      await enBase("select cliente_id, a_cuenta from comprobante_de_venta_cargado where id = $1", [
+        id,
+      ]),
+    ).toEqual([{ cliente_id: clienteId, a_cuenta: true }]);
+    expect(await enBase("select 1 from asiento_de_saldo where parte_id = $1", [clienteId])).toEqual(
+      [],
+    );
+    expect(
+      await enBase("select 1 from comprobante_cargado_a_cuenta where comprobante_id = $1", [id]),
+    ).toEqual([]);
+  });
+
+  it("el cliente del formulario se comprueba en el servidor: de otra empresa, sin cuenta, suspendido o con otro cobro no se carga nada", async () => {
+    const antes = await cuenta(m.empresa);
+    for (const clienteId of [
+      await cliente(otra, "HABILITADA"),
+      await cliente(m, null),
+      await cliente(m, "SUSPENDIDA"),
+      randomUUID(),
+    ]) {
+      expect(await cargarUnComprobante(d, m.ctx(), aCuenta(clienteId))).toMatchObject(GENERICO);
+    }
+    const conMedio = pedido({ clienteId: await cliente(m, "HABILITADA") });
+    expect(await cargarUnComprobante(d, m.ctx(), conMedio)).toMatchObject(GENERICO);
+    expect(await cuenta(m.empresa)).toBe(antes);
+  });
+
+  it("la búsqueda de clientes trae solo los de la empresa con cuenta habilitada, sin saldos, y nada sin texto", async () => {
+    const habilitado = await cliente(m, "HABILITADA");
+    await cliente(m, "SUSPENDIDA");
+    const consultas = armarConsultasDeVentaSinEmision(entorno);
+    const r = await consultas.clientesParaCargar(m.ctx(), { texto: "Inventado" });
+    expect(r.ok && r.valor.map((c) => c.id)).toContain(habilitado);
+    expect(r.ok && Object.keys(r.valor[0] ?? {}).sort()).toEqual(["documento", "id", "nombre"]);
+    expect(await consultas.clientesParaCargar(m.ctx(), { texto: "  " })).toEqual({
+      ok: true,
+      valor: [],
+    });
+    const ajena = await consultas.clientesParaCargar(otra.ctx(), { texto: "Inventado" });
+    expect(ajena.ok && ajena.valor.map((c) => c.id)).not.toContain(habilitado);
+  });
 });

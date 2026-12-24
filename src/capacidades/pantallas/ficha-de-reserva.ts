@@ -53,9 +53,9 @@ const DEL_PRECIO = {
 const USO_DE_PONER = "«Poner precio» (modelo-del-precio.ts, VentanaDePonerPrecio.cliente.tsx)";
 const PROVISORIO = {
   decidio:
-    "PENDIENTE: el dueño todavía no respondió estos textos; son provisorios (DEC-RES-092) y no se publican sin su respuesta",
+    "PENDIENTE: el dueño todavía no respondió estos textos; son provisorios (DEC-RES-099) y no se publican sin su respuesta",
   donde:
-    "Pedernal-docs: por asentar con la respuesta del dueño; arquitectura/decisiones/registro/DEC-RES-092.json del repositorio de código",
+    "Pedernal-docs: por asentar con la respuesta del dueño; arquitectura/decisiones/registro/DEC-RES-099.json del repositorio de código",
 } as const;
 const aDecidir = (uso: string) => ({ usos: [USO_DE_PONER, uso], fuente: PROVISORIO }) as const;
 const USO_DE_LA_NOCHE = "acciones de una noche (VentanasDelPrecio.cliente.tsx)";
@@ -276,6 +276,14 @@ export const FICHA_DE_RESERVA = {
     "roles.accion.estadias.ajustar_precio": aDecidir("nombre del permiso en la nota"),
     "roles.accion.tarifas.crear": aDecidir("nombre del permiso en el motivo"),
     "roles.accion.tarifas.ver": aDecidir("nombre del permiso en el motivo"),
+    "ventas.ticket.estado.cortesia": {
+      usos: [USO_DEL_PRECIO, "noche en $ 0"],
+      fuente: {
+        decidio:
+          "el dueño ya aprobó el texto «Cortesía» en Ventas; mostrarlo en la noche en $ 0 de la ficha es un SUPUESTO (DEC-RES-100) que el dueño todavía no confirmó",
+        donde: "Pedernal-docs: textos ya aprobados de Venta",
+      },
+    },
     "fiscal.pantalla.emitir_precio": { usos: [USO_DEL_PRECIO, "título"], fuente: PRECIO },
     "ventas.venta.total": { usos: [USO_DEL_PRECIO, "total de la habitación"], fuente: PRECIO },
     "catalogo.precio.sin_precio": { usos: [USO_DEL_PRECIO, "noche sin precio"], fuente: PRECIO },

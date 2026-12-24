@@ -227,9 +227,17 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
       "sin cebolla",
     );
 
+    // Con el plato sin enviar, junto a «Cobrar» apagado se lee qué hacer (DEC-SAL-017).
+    const sinEnviar = pagina.getByText(
+      "Hay productos sin enviar. Envialos o sacalos para poder cobrar.",
+    );
+    await sinEnviar.waitFor();
+    expect(await pagina.getByRole("button", { name: "Cobrar" }).isDisabled()).toBe(true);
+
     // Doble toque en «Enviar a cocina»: un solo envío y un solo diálogo de impresión.
     await pagina.getByRole("button", { name: "Enviar a cocina" }).dblclick();
     await pagina.getByText("Impresa").waitFor();
+    await sinEnviar.waitFor({ state: "detached" });
     expect(await filas("envio_de_comanda")).toBe(1);
     expect(await filas("trabajo_de_impresion")).toBe(1);
     expect(await impresiones()).toHaveLength(1);

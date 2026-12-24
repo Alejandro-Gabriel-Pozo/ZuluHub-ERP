@@ -12,6 +12,7 @@ import {
   FICHA_DE_TIPOS_DE_HABITACION,
 } from "../../src/capacidades/pantallas/ficha-de-reservas";
 import { FICHA_DE_CORTESIAS } from "../../src/capacidades/pantallas/ficha-de-cortesias";
+import { FICHA_DE_SIN_PRECIO } from "../../src/capacidades/pantallas/ficha-de-sin-precio";
 import { FICHA_DE_TARIFAS } from "../../src/capacidades/pantallas/ficha-de-tarifas";
 import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
 import { TEXTOS_DE_RESERVAS } from "../../src/capacidades/vocabulario/catalogo-reservas";
@@ -31,6 +32,7 @@ const FICHAS = [
   ["cargar-reserva", FICHA_DE_CARGAR_RESERVA],
   ["tarifas", FICHA_DE_TARIFAS],
   ["cortesias", FICHA_DE_CORTESIAS],
+  ["sin-precio", FICHA_DE_SIN_PRECIO],
 ] as const;
 
 describe.each(FICHAS)("ficha de la pantalla «%s»", (claveDeFila, ficha) => {

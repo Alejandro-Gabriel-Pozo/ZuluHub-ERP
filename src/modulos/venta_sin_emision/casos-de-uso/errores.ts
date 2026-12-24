@@ -87,5 +87,18 @@ export type ErrorDeVentaSinEmision =
   | "COBRO_EXCEDE_EL_TOTAL"
   | "COBRO_EXCEDIDO"
   | "COMPROBANTE_NO_VIGENTE"
+  /** 0242: la factura está cargada en la cuenta corriente del cliente: se cobra por ahí, no con un cobro de caja. */
+  | "COMPROBANTE_EN_CUENTA_CORRIENTE"
+  /** 0242: para cargarla «a cuenta» el cliente necesita su cuenta habilitada. */
+  | "CLIENTE_SIN_CUENTA_HABILITADA"
+  | "CUENTA_SUSPENDIDA"
+  /** 0242: su cargo ya tiene cobranzas o compensaciones: primero se deshacen. */
+  | "CARGO_CON_COBRANZAS"
+  | "CARGO_NO_ASENTADO"
+  /** 0242: el cliente tiene tickets sin facturar y no se eligió si la factura los incluye o es deuda nueva. */
+  | "FALTA_ELEGIR_TICKETS"
+  /** 0242: un ticket elegido no está disponible (otra factura, anulado, de otro cliente o sucursal). */
+  | "TICKET_NO_DISPONIBLE"
+  | "FACTURA_MENOR_QUE_TICKETS"
   | "VINCULO_NO_ENCONTRADO"
   | "COMPROBANTE_QUEDARIA_SIN_COBROS";

@@ -17,8 +17,8 @@ const deModificar = (porDefecto: string) =>
 const de = (porDefecto: string) =>
   ({ porDefecto, usos: ["DE_FICHA"], fuente: DE_LA_MAQUETA_V1 }) as const;
 
-/** «Poner precio» (1b): textos PROVISORIOS, pendientes de la respuesta del dueño (DEC-RES-092). `{permiso}` es el nombre del permiso en la pantalla de roles. */
-const PROVISORIO: FuenteDeTexto = { decision: "DEC-RES-092" };
+/** «Poner precio» (1b): textos PROVISORIOS, pendientes de la respuesta del dueño (DEC-RES-099). `{permiso}` es el nombre del permiso en la pantalla de roles. */
+const PROVISORIO: FuenteDeTexto = { decision: "DEC-RES-099" };
 const porDecidir = (porDefecto: string) =>
   ({ porDefecto, usos: ["DE_FICHA"], fuente: PROVISORIO }) as const;
 const conPermiso = (porDefecto: string) =>
