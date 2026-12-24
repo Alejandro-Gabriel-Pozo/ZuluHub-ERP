@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Si se intenta cerrar el día sin reconocer: «Falta reconocer. Tocá «Reconocer» en cada punto y volvé a cerrar el día.»",
-  "que_cambia": "Cambia solo ese mensaje; los textos y botones de «Reconocer» (DEC-PAN-135) quedan como están. Por construir.",
+  "que_cambia": "Cambia solo ese mensaje; los textos y botones de «Reconocer» (DEC-PAN-135) quedan como están. Construido: código CIERRE_FALTA_RECONOCER.",
   "donde": "Dueño 23/12/2026 (vía Padre), acta A-66, punto B3."
 }

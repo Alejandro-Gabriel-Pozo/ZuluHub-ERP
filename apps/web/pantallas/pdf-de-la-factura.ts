@@ -1,4 +1,5 @@
 import type { ModeloDeImpresionParaLaPantalla } from "../servidor/facturacion";
+import { inicioDelDiaEnArgentina } from "../../../src/primitivas/tiempo/instante-en-argentina";
 import { formatearImporte } from "../ui/patrones/formato-fiscal";
 import {
   ALTO_A4_MM,
@@ -39,7 +40,7 @@ export function entradaDelPdf(m: Modelo, logo?: string | null) {
       formatearImporte,
       textoDeLaHoja: (k: number, n: number) => textoDeLaHoja({}, k, n),
     },
-    creadoEn: new Date(`${m.fiscal.fecha}T00:00:00-03:00`),
+    creadoEn: inicioDelDiaEnArgentina(m.fiscal.fecha),
   };
 }
 

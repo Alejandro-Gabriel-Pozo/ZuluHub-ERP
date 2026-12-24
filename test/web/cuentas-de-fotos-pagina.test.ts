@@ -27,6 +27,8 @@ const mundo = vi.hoisted(
   } => ({ permisos: null, respuesta: null, llamadas: [], claves: [], ligadas: [] }),
 );
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
   redirect: (destino: string) => {
     throw new Error(`REDIRECT ${destino}`);
   },

@@ -66,6 +66,7 @@
 
 .renglon {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--espacio-3);
@@ -81,6 +82,17 @@
 .importe {
   font-weight: var(--tipo-peso-fuerte);
   white-space: nowrap;
+}
+
+/* La descripción se parte al lado del importe mientras tenga lugar; el importe baja solo cuando ya no entra, y siempre queda a la derecha. */
+.renglon > :has(+ .importe) {
+  flex: 1 1 7rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.renglon > .importe {
+  margin-left: auto;
 }
 
 .tarjeta {
@@ -155,4 +167,15 @@
   margin: 0;
   color: var(--color-texto-suave);
   overflow-wrap: anywhere;
+}
+
+/* Por qué «Devolver» está apagado: una vez por pantalla, aunque haya varias cajas con ingresos. */
+.motivoDelPermiso {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--tipo-tamano-chico);
+}
+
+.bloque:has([data-motivo-del-permiso]) ~ .bloque .motivoDelPermiso {
+  display: none;
 }

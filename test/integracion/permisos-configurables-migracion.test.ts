@@ -40,6 +40,10 @@ const REVERSION_0223 = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0223_revertir_plantilla_de_presupuesto.sql",
 );
+const REVERSION_0241 = join(
+  import.meta.dirname,
+  "../../migraciones/reversiones/0241_revertir_datos_de_cobro_solo_gerente.sql",
+);
 const REVERSION_0224 = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0224_revertir_emision_de_presupuesto.sql",
@@ -90,8 +94,8 @@ const SOLO_GERENTE_ANEXO_A = [
 ].sort();
 /** El piso solo-gerente de la anonimización de partes (0105; la semilla de 0094 se regenera mientras no esté sellada, así que también lo trae). */
 const SOLO_GERENTE_DE_0105 = ["partes.anonimizar"];
-/** La plantilla de presupuestos (0223): su migración siembra el piso aparte de la semilla de 0094. */
-const SOLO_GERENTE_DE_0223 = ["presupuestos.configurar_documento"];
+/** El CBU y el alias de presupuestos (0241, que además sacó el piso que 0223 puso sobre toda la plantilla): su piso va aparte de la semilla de 0094. */
+const SOLO_GERENTE_DE_0241 = ["presupuestos.cambiar_datos_de_cobro"];
 /** Los 5 pisos de T4: las acciones de roles y la asignación de rol son solo del gerente (vienen en la semilla de 0094; 0097 los siembra solo si faltan). */
 const SOLO_GERENTE_DE_0097 = [
   "roles.archivar",
@@ -458,7 +462,7 @@ describe.skipIf(base === null)("migración 0094: permisos configurables (T1 de H
           ...SOLO_GERENTE_ANEXO_A,
           ...SOLO_GERENTE_DE_0097,
           ...SOLO_GERENTE_DE_0105,
-          ...SOLO_GERENTE_DE_0223,
+          ...SOLO_GERENTE_DE_0241,
         ].sort(),
       );
       expect(rows.filter((r) => r.tipo === "TODOS_LOS_ROLES").map((r) => r.accion)).toEqual(
@@ -473,7 +477,7 @@ describe.skipIf(base === null)("migración 0094: permisos configurables (T1 de H
         ),
       );
       expect(
-        [...SOLO_GERENTE_ANEXO_A, ...SOLO_GERENTE_DE_0105, ...SOLO_GERENTE_DE_0223].sort(),
+        [...SOLO_GERENTE_ANEXO_A, ...SOLO_GERENTE_DE_0105, ...SOLO_GERENTE_DE_0241].sort(),
       ).toEqual(
         TODAS.filter(
           (a) =>
@@ -1071,6 +1075,7 @@ describe.skipIf(base === null)("migración 0094: permisos configurables (T1 de H
         await c.query("commit");
         // 0223 (la plantilla de presupuestos) sembró un piso aparte: su reversión también va antes, o la de 0094 frena por un piso que no es suyo.
         await c.query("begin");
+        await c.query(await readFile(REVERSION_0241, "utf8"));
         await c.query(await readFile(REVERSION_0224, "utf8"));
         await c.query(await readFile(REVERSION_0223, "utf8"));
         await c.query("commit");

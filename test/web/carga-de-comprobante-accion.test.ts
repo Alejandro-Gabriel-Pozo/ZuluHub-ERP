@@ -75,6 +75,8 @@ describe("la acción «Cargar comprobante»", () => {
         puntoId: BASE.punto,
         tipo: "FACTURA_A",
         facturaAsociadaId: null,
+        clienteId: null,
+        tickets: null,
         numero: 434,
         fecha: "2026-12-10",
         receptorDocumento: null,

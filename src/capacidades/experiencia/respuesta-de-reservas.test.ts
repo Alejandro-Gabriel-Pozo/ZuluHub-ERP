@@ -23,6 +23,7 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_TARIFA_YA_EXISTE: "reservas.error.tarifa_ya_existe",
       RESERVAS_FERIADO_YA_EXISTE: "reservas.error.feriado_ya_existe",
       RESERVAS_TARIFA_CAMBIO: "reservas.error.tarifa_cambio",
+      RESERVAS_TARIFA_EN_GUARDADO: "reservas.error.tarifa_en_guardado",
       RESERVAS_CONCEPTO_YA_ESTA: "reservas.error.concepto_ya_esta",
       RESERVAS_CONCEPTO_BASE: "reservas.error.concepto_base",
       RESERVAS_TEMPORADA_SUPERPUESTA: "reservas.error.temporada_superpuesta",
@@ -34,7 +35,7 @@ describe("códigos públicos de Reservas", () => {
       "Se pueden vincular hasta 10 sucursales.",
     );
     expect(texto("reservas.error.demasiados_precios")).toBe(
-      "Son demasiados precios para guardar de una vez. Cargalos en partes.",
+      "Son demasiados precios para guardar de una vez. Cargalos en partes: vinculá de a una sucursal.",
     );
     expect(texto("reservas.error.tipo_ya_existe")).toBe("Ya existe un tipo con ese nombre");
     expect(texto("reservas.error.habitacion_ya_existe")).toBe(

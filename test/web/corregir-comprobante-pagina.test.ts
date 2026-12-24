@@ -32,6 +32,8 @@ const mundo = vi.hoisted(
 );
 vi.mock("next/cache", () => ({ revalidatePath: (r: string) => mundo.revalidadas.push(r) }));
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
   redirect: (r: string) => {
     mundo.redirigidas.push(r);
   },
@@ -96,6 +98,7 @@ const detalle = (parcial: Record<string, unknown> = {}) => ({
     estado: "REGISTRADO",
     sucursalId: "s1",
     clienteId: null,
+    clienteNombre: null,
     receptorNombre: null,
     receptorDocumento: null,
     motivoDeAnulacion: null,
@@ -154,6 +157,8 @@ vi.mock("../../apps/web/servidor/ventas-cargadas", async (importOriginal) => ({
     }),
 }));
 vi.mock("../../apps/web/app/s/app/acciones-de-ventas-cargadas", () => ({
+  buscarClientesAccion: () => Promise.resolve({ error: null, clientes: [] }),
+  buscarTicketsAccion: { bind: () => () => Promise.resolve({ error: null, tickets: [] }) },
   corregirComprobanteAccion: {
     bind: (...ligadas: unknown[]) => {
       mundo.ligadas.push(ligadas);
@@ -196,6 +201,7 @@ describe("la página «Corregir»", () => {
     expect([nulo, id, version]).toEqual([null, ID, 4]);
     expect(typeof clave).toBe("string");
     expect(conservados).toEqual({
+      clienteId: null,
       referencia: null,
       caeVencimiento: null,
       fechaDeServicioDesde: null,
@@ -233,6 +239,7 @@ describe("la página «Corregir»", () => {
 describe("la acción de corregir", () => {
   const CLAVE = "8c1d2e3f-0000-4000-8000-000000000001";
   const conservados = {
+    clienteId: null,
     referencia: "REF-1",
     caeVencimiento: "2026-12-20",
     fechaDeServicioDesde: null,
@@ -278,6 +285,7 @@ describe("la acción de corregir", () => {
           total: "1452.00",
           cobro: { tipo: "CONSERVAR" },
           cae: null,
+          tickets: null,
           ...conservados,
         },
       },

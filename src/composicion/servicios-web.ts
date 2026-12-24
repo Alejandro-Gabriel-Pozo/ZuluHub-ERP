@@ -1,5 +1,10 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
+import {
+  ANCLA_DE_MESA,
+  rotuloDeMesa,
+  TOPE_DE_CUENTAS_POR_CONSULTA,
+} from "../modulos/salon/publico";
 import { personaId } from "../primitivas/identificadores/marca";
 import { ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
@@ -25,6 +30,7 @@ export type DependenciasDeServiciosWeb = Readonly<{
   consultas: () => ReturnType<Web["consultasDeServicio"]>;
   casosDeUso: () => Pick<ReturnType<Web["casosDeUsoDeVentas"]>, "abrirServicio" | "cerrarServicio">;
   consultasDeIdentidad: () => Pick<ReturnType<Web["consultasDeIdentidad"]>, "personasParaMostrar">;
+  consultasDeSalon: () => Pick<ReturnType<Web["consultasDeSalon"]>, "numerosDeMesaDeCuentas">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -90,7 +96,7 @@ export type ResultadoDeAbrirElServicio = Readonly<{
 
 export type ResultadoDeCerrarElServicio =
   | Readonly<{ cerrado: true; yaCerrado: boolean }>
-  /** Cerrar se rechazó porque quedan mesas con cuenta abierta: sus rótulos («Mesa 12», «Cuenta 2»), para que la franja las muestre. Nada cambió. */
+  /** Cerrar se rechazó porque quedan mesas con cuenta abierta: sus rótulos («Mesa 12», la de HOY; «Cuenta 2»), para que la franja las muestre. Nada cambió. */
   | Readonly<{ cerrado: false; mesas: readonly string[] }>;
 
 /** Los correos de estas personas, en UNA lectura; sin permiso para ver personas, `null` para todas. Cualquier otro fallo no se esconde. */
@@ -110,6 +116,52 @@ async function correosDe(
   }
   const correos = personas.ok ? personas.valor : new Map<string, string>();
   return ok((id: string): string | null => correos.get(personaId(id)) ?? null);
+}
+
+type CuentaAbiertaDeLaLectura = Readonly<{
+  cuentaId: string;
+  anclaTipo: string;
+  etiqueta: string | null;
+}>;
+
+/**
+ * Cómo se nombran las cuentas que impiden cerrar. La de una mesa, por la mesa donde está HOY y no por la etiqueta con la que se abrió («Cambiar de mesa» mueve la cuenta y no la etiqueta): se pregunta al
+ * salón, con su permiso y su alcance. Si quien cierra no puede ver el salón, esas cuentas no se nombran. Las demás (una cuenta de una división) conservan su etiqueta.
+ */
+async function rotulosDeLasAbiertas(
+  d: DependenciasDeServiciosWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  cuentas: readonly CuentaAbiertaDeLaLectura[],
+) {
+  const deMesa = cuentas.filter((c) => c.anclaTipo === ANCLA_DE_MESA).map((c) => c.cuentaId);
+  const numeros = new Map<string, number>();
+  for (let desde = 0; desde < deMesa.length; desde += TOPE_DE_CUENTAS_POR_CONSULTA) {
+    const leidos = await d.consultasDeSalon().numerosDeMesaDeCuentas(contexto, {
+      sucursalId,
+      cuentaIds: deMesa.slice(desde, desde + TOPE_DE_CUENTAS_POR_CONSULTA),
+    });
+    if (!leidos.ok) {
+      const error: unknown = leidos.error;
+      const noPuedeVerElSalon =
+        typeof error === "string"
+          ? MOTIVOS_DE_RECHAZO.has(error)
+          : typeof error === "object" &&
+            error !== null &&
+            "codigo" in error &&
+            error.codigo === "FUNCION_NO_INCLUIDA";
+      if (noPuedeVerElSalon) break;
+      return leidos;
+    }
+    for (const m of leidos.valor) numeros.set(m.cuentaId, m.numero);
+  }
+  return ok(
+    cuentas.flatMap((c) => {
+      if (c.anclaTipo !== ANCLA_DE_MESA) return [c.etiqueta ?? ""];
+      const numero = numeros.get(c.cuentaId);
+      return numero === undefined ? [] : [rotuloDeMesa(numero)];
+    }),
+  );
 }
 
 type ServicioDeLaLectura = Readonly<{
@@ -291,19 +343,16 @@ export function cerrarElServicio(
           cerrado: true,
           yaCerrado: cierre.valor.yaCerrado,
         });
-      const error: unknown = cierre.error;
+      const error = cierre.error;
       if (
         typeof error === "object" &&
-        error !== null &&
         "error" in error &&
-        error.error === "SERVICIO_CON_MESAS_ABIERTAS" &&
-        "mesas" in error &&
-        Array.isArray(error.mesas)
+        error.error === "SERVICIO_CON_MESAS_ABIERTAS"
       ) {
-        return ok<ResultadoDeCerrarElServicio>({
-          cerrado: false,
-          mesas: error.mesas.map((m: { etiqueta: string | null }) => m.etiqueta ?? ""),
-        });
+        const { sucursalId, mesas } = error;
+        const rotulos = await rotulosDeLasAbiertas(d, contexto, sucursalId, mesas);
+        if (!rotulos.ok) return rotulos;
+        return ok<ResultadoDeCerrarElServicio>({ cerrado: false, mesas: rotulos.valor });
       }
       return cierre;
     },

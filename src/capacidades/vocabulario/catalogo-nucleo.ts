@@ -31,6 +31,19 @@ export const TEXTOS_DEL_NUCLEO = {
     porDefecto: "No tenés permiso para hacer esto.",
     largoMaximo: 160,
   },
+  "error.sin_permiso_con_nombre": {
+    porDefecto: "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «{permiso}».",
+    marcadores: ["permiso"],
+    largoMaximo: 200,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/servidor/permisos-de-la-persona.ts",
+        nombre: "ofertaConNombreDelPermiso",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-138" },
+  },
 
   // Errores nuevos de marcas y planes que puede ver una empresa o la puerta de entrada.
   "error.limite_del_plan": {

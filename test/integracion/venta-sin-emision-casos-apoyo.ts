@@ -17,6 +17,12 @@ import {
 } from "../../src/adaptadores/postgres/transacciones";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
+import { armarCuentaDelComprobante } from "../../src/composicion/cuenta-del-comprobante-cargado";
+import { armarTxDeSaldos } from "../../src/composicion/libro-de-saldos";
+import { crearRepositoriosDeCuentaCorriente } from "../../src/modulos/cuenta_corriente/publico";
+import { crearLecturaDeDerechosDeUso } from "../../src/adaptadores/postgres/derechos-de-uso";
+import { CATALOGO_DE_PERILLAS } from "../../src/capacidades/planes/perillas";
+import { crearLecturaDePlanes, type PlanesDb } from "../../src/modulos/planes/publico";
 import { armarPiezasDeFiscalParaVentaSinEmision } from "../../src/composicion/venta-sin-emision-en-tx";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import {
@@ -76,14 +82,30 @@ export function crearEntornoDeVentaSinEmision(
     db: Kysely<SinTablas>,
     autorizacion: TxDeVentaSinEmisionDePrueba["autorizacion"],
   ): TxDeVentaSinEmisionDePrueba => {
+    const auditoria = crearAuditoriaDePostgres(db.withTables<AuditoriaDb>());
+    // La cuenta corriente de las facturas cargadas «a cuenta» (0242), con las mismas piezas que arma la composición.
+    const cuentaDelComprobante = armarCuentaDelComprobante(
+      {
+        ...crearRepositoriosDeCuentaCorriente(db),
+        ...armarTxDeSaldos(db),
+        auditoria,
+        autorizacion,
+        derechos: crearLecturaDeDerechosDeUso(crearLecturaDePlanes(db.withTables<PlanesDb>()), {
+          catalogoDeModulos: CATALOGO_DE_MODULOS,
+          catalogoDePerillas: CATALOGO_DE_PERILLAS,
+        }),
+      },
+      REGLAS_DE_VENTA_SIN_EMISION,
+    );
     return ajustar({
+      cuentaDelComprobante,
       db,
       tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
       sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),
       ...crearRepositoriosDeVentaSinEmision(db),
       ...armarPiezasDeFiscalParaVentaSinEmision(db),
-      auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
+      auditoria,
       autorizacion,
     });
   };
@@ -126,6 +148,8 @@ export type OpcionesDeMundoDeVentaSinEmision = Readonly<{
   plan?: readonly string[];
   /** Módulos que la empresa activó. Por defecto, los del plan. */
   activados?: readonly string[];
+  /** Las perillas del plan (por defecto, ninguna). */
+  perillas?: Readonly<Record<string, unknown>>;
   /**
    * La condición frente al IVA del emisor principal, confirmada y vigente desde 2020 (por defecto, responsable inscripto: letras A y B). `null`: sin datos fiscales confirmados
    * (la letra no se puede verificar).
@@ -142,7 +166,10 @@ export async function crearMundoDeVentaSinEmision(
   const persona = await crearPersonaDeBase(dueno);
   await crearMembresiaDeBase(dueno, e.empresa, persona.id, opciones.rol ?? "GERENTE");
   const plan = opciones.plan ?? ["venta_sin_emision"];
-  const { version } = await crearPlanPublicado(dueno, { modulos: [...plan], perillas: {} });
+  const { version } = await crearPlanPublicado(dueno, {
+    modulos: [...plan],
+    perillas: { ...(opciones.perillas ?? {}) },
+  });
   await asignarPlan(dueno, e.tenant, version, { desdeSegundos: -30 });
   for (const modulo of opciones.activados ?? plan) {
     await dueno.query("insert into modulo_de_empresa (empresa_id, modulo) values ($1, $2)", [

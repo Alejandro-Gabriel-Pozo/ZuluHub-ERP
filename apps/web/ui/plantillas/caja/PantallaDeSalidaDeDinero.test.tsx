@@ -3,6 +3,11 @@ import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { GENERICO, INESPERADO } from "./ayudas-de-pruebas";
+import {
+  importesAlLadoYALaDerecha,
+  renglonesSinPisarseNiSalirse,
+} from "./renglones-con-letra-grande";
+import estilos from "./PantallaDeCaja.module.css";
 import { PantallaDeSalidaDeDinero } from "./PantallaDeSalidaDeDinero";
 
 /**
@@ -361,5 +366,39 @@ describe("pantalla «Salida de dinero»", () => {
       (c) => c[0] as { claveDeIdempotencia: string },
     );
     expect(segundo?.claveDeIdempotencia).not.toBe(primero?.claveDeIdempotencia);
+  });
+});
+
+describe("renglones con letra grande", () => {
+  it.each([360, 390, 1280])(
+    "a %i px y 24 px de letra: la salida registrada nada se pisa ni corre la página de costado",
+    async (ancho) => {
+      await page.viewport(ancho, 1400);
+      await render(pantalla(armar().acciones));
+      await cargar();
+      await userEvent.click(page.getByRole("button", { name: "Registrar salida" }));
+      await expect.element(page.getByText("Salida registrada")).toBeVisible();
+      document.documentElement.style.fontSize = "24px";
+      try {
+        renglonesSinPisarseNiSalirse();
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
+    },
+  );
+});
+
+describe("el importe queda a la derecha", () => {
+  it("a 390 px con letra normal y una categoría larga", async () => {
+    await page.viewport(390, 1400);
+    await render(pantalla(armar().acciones));
+    await cargar();
+    await userEvent.click(page.getByRole("button", { name: "Registrar salida" }));
+    await expect.element(page.getByText("Salida registrada")).toBeVisible();
+    const rotulo = document.querySelector(`.${estilos["importe"] ?? ""}`)?.previousElementSibling;
+    if (rotulo === null || rotulo === undefined) throw new Error("falta la categoría");
+    rotulo.textContent =
+      "Gasto menor de limpieza y descartables para el evento del salón principal";
+    importesAlLadoYALaDerecha();
   });
 });

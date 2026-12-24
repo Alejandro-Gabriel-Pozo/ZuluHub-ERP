@@ -34,7 +34,7 @@ describe.skipIf(base === null)("compras: ajustar la imputación de un gasto", ()
   type M = Base & Readonly<{ gasto: string }>;
 
   /** Una empresa con proveedor, punto de venta, rubro «Electricidad» y un gasto de 12.100 imputado al 100 % a Casa central. */
-  const armar = async (): Promise<M> => {
+  const armar = async (totalSegunFactura = "12100.00"): Promise<M> => {
     const e: EscenarioDeCompras = await c.escenario();
     const proveedor = await c.proveedor(e.operador, { condicionIva: "RESPONSABLE_INSCRIPTO" });
     valorDe(await c.casos.agregarPuntoDeVenta(e.gerente, { parteId: proveedor, numero: 5 }));
@@ -54,7 +54,11 @@ describe.skipIf(base === null)("compras: ajustar la imputación de un gasto", ()
           vencimientoDePago: "2026-11-15",
           renglones: [{ rubroId: rubro, neto: "10000", alicuota: "21" }],
           percepciones: null,
-          totalSegunFactura: "12100.00",
+          totalSegunFactura,
+          // Fuera del tope ($ 1 con una alícuota) el alta a una sola parte pide el motivo.
+          ...(Math.abs(Number(totalSegunFactura) - 12100) > 1
+            ? { motivoDeLaDiferencia: "Así vino el papel" }
+            : {}),
           cuitDelProveedor: m.cuit,
           imputaciones: [{ sucursalId: e.sucursal, porcentaje: "100" }],
         },
@@ -332,6 +336,41 @@ describe.skipIf(base === null)("compras: ajustar la imputación de un gasto", ()
     ).toBe(0);
     expect((await ficha(m)).ajusteVigente).toBe(0);
     expect(valorDe(await ajustar(m))).toMatchObject({ numero: 1, yaExistia: false });
+  });
+
+  const noSeReparte = (importe: string) => ({
+    ok: false,
+    error: { error: "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE", importe },
+  });
+
+  it("TOPE (DEC-COM-232): con la diferencia fuera del tope no se reparte al ajustar (ni con motivo, ni dos veces a la vez, ni con «sin sucursal») y no se escribe nada; a una sola parte se ajusta, también con la misma clave", async () => {
+    const m = await armar("12105.00");
+    const clave = nuevoId();
+    const rechazados = await Promise.all([
+      ajustar(m, sesentaCuarenta(m), { clave }),
+      ajustar(m, sesentaCuarenta(m), { clave }),
+    ]);
+    expect(rechazados).toEqual([noSeReparte("5.00"), noSeReparte("5.00")]);
+    expect(
+      await ajustar(m, [
+        { sucursalId: m.e.sucursal, porcentaje: "50" },
+        { sucursalId: null, porcentaje: "50" },
+      ]),
+    ).toEqual(noSeReparte("5.00"));
+    expect([await ajustes(m), await auditorias(m)]).toEqual([0, 0]);
+    expect((await ficha(m)).ajusteVigente).toBe(0);
+    // El rechazo no consumió la clave: el mismo intento, a una sola parte, entra una vez.
+    const unaSola = [{ sucursalId: m.e.otraSucursal, porcentaje: "100" }];
+    expect(valorDe(await ajustar(m, unaSola, { clave }))).toMatchObject({ numero: 1 });
+    expect(valorDe(await ajustar(m, unaSola, { clave }))).toMatchObject({ yaExistia: true });
+    expect([await ajustes(m), await auditorias(m)]).toEqual([1, 1]);
+  });
+
+  it("TOPE (DEC-COM-232): en el borde ($ 1,00) se reparte; un centavo más, no", async () => {
+    const enElBorde = await armar("12101.00");
+    expect(valorDe(await ajustar(enElBorde))).toMatchObject({ numero: 1 });
+    const pasado = await armar("12098.99");
+    expect(await ajustar(pasado)).toEqual(noSeReparte("1.01"));
   });
 
   it("AUTORIZACIÓN: el operador no ajusta (SIN_PERMISO); AISLAMIENTO: un gasto de otra empresa es COMPROBANTE_NO_ENCONTRADO; un comprobante que no es un gasto tampoco", async () => {

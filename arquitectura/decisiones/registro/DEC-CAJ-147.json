@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-147",
+  "fecha": "2026-12-24",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Si la base frena la anulación en Caja de un pago o reintegro vigente, se lee: «Es de Compras. Anulá ahí el pago o el reintegro, o pedíselo a quien administra Compras.»",
+  "que_cambia": "Un texto para un rechazo que hoy ninguna pantalla provoca. Se reescribe sin tocar nada más.",
+  "donde": "Padre, 24/12/2026: lo aceptó por la delegación de textos. src/capacidades/vocabulario/catalogo-caja.ts"
+}

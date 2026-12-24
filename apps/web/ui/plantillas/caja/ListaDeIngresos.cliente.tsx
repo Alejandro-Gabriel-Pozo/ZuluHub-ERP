@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Boton } from "../../componentes/Boton.cliente";
@@ -11,9 +11,11 @@ import { HojaDeDevolverElIngreso } from "./HojaDeDevolverElIngreso.cliente";
 import {
   mediosDelIngresoListado,
   tieneDevoluciones,
+  tieneEfectivo,
   type IngresoListado,
   type MedioDelIngreso,
 } from "./modelo-de-ingreso-de-dinero";
+import { usePermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import estilos from "./PantallaDeCaja.module.css";
 
 /**
@@ -27,6 +29,7 @@ export function ListaDeIngresos({
   anular,
   devolver,
   alCambiar,
+  motivoYaEscritoEn,
 }: Readonly<{
   cajaId: string;
   medios: readonly MedioDelIngreso[];
@@ -35,11 +38,16 @@ export function ListaDeIngresos({
   devolver: (pedido: unknown) => Promise<Respuesta<unknown>>;
   /** Se anuló o se devolvió: quien la usa vuelve a leer. */
   alCambiar: () => void;
+  /** El id del motivo que ya se escribió arriba (el resultado recién registrado): la lista no lo repite y sus botones se describen con él. */
+  motivoYaEscritoEn?: string | undefined;
 }>) {
   const [abierta, setAbierta] = useState<Readonly<{
     id: string;
     hoja: "anular" | "devolver";
   }> | null>(null);
+  const permisoDeDevolver = usePermisoDeDevolver();
+  const idPropio = useId();
+  const idDelMotivo = motivoYaEscritoEn ?? idPropio;
   if (ingresos.length === 0) return null;
   const cerrar = () => {
     setAbierta(null);
@@ -48,8 +56,11 @@ export function ListaDeIngresos({
     cerrar();
     alCambiar();
   };
+  // El motivo se escribe una vez, al pie de la tarjeta del primer ingreso sin anular y sin hoja abierta (pegado a la hoja se leía como de ella; arriba de la lista se leía como si fuera del formulario); con varias cajas solo se ve el de la primera (la hoja de estilo).
+  const motivo = permisoDeDevolver.motivo;
+  const primero = ingresos.find((i) => !i.anulado && i.id !== abierta?.id)?.id;
   return (
-    <ul aria-label={texto({}, "caja.ingreso.titulo")}>
+    <ul className={estilos["lista"]} aria-label={texto({}, "caja.ingreso.titulo")}>
       {ingresos.map((ingreso) => (
         <li key={ingreso.id} className={estilos["tarjeta"]}>
           <div className={estilos["renglon"]}>
@@ -74,6 +85,8 @@ export function ListaDeIngresos({
             <div className={estilos["botones"]}>
               <Boton
                 variante="secundaria"
+                deshabilitado={!permisoDeDevolver.permitida}
+                descritoPor={motivo === null ? undefined : idDelMotivo}
                 alTocar={() => {
                   setAbierta({ id: ingreso.id, hoja: "devolver" });
                 }}
@@ -82,6 +95,9 @@ export function ListaDeIngresos({
               </Boton>
               <Boton
                 variante="secundaria"
+                // Anular un ingreso en efectivo pide el mismo permiso que devolver (DEC-CAJ-143).
+                deshabilitado={!permisoDeDevolver.permitida && tieneEfectivo(ingreso)}
+                descritoPor={motivo !== null && tieneEfectivo(ingreso) ? idDelMotivo : undefined}
                 alTocar={() => {
                   setAbierta({ id: ingreso.id, hoja: "anular" });
                 }}
@@ -106,6 +122,11 @@ export function ListaDeIngresos({
               alCancelar={cerrar}
             />
           )}
+          {motivo !== null && motivoYaEscritoEn === undefined && ingreso.id === primero ? (
+            <p id={idDelMotivo} className={estilos["motivoDelPermiso"]} data-motivo-del-permiso>
+              {motivo}
+            </p>
+          ) : null}
         </li>
       ))}
     </ul>

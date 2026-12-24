@@ -7,7 +7,6 @@ import {
   type ErrorPublico,
   type Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
-import { Boton } from "../../componentes/Boton.cliente";
 import { Insignia } from "../../componentes/Insignia";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import type { armarLosTextosDeImprimir } from "../../patrones/papel/textos-de-imprimir";
@@ -26,12 +25,12 @@ import { ComensalesDeLaCuenta } from "./ComensalesDeLaCuenta.cliente";
 import { HojaDeCambiarDeMesa } from "./HojaDeCambiarDeMesa.cliente";
 import { ImpresionDelDocumento } from "./ImpresionDelDocumento.cliente";
 import estilos from "./PantallaDeLaMesa.module.css";
-import { PlatoDeLaMesa } from "./PlatoDeLaMesa.cliente";
+import { GruposDeLaCuenta } from "./GruposDeLaCuenta.cliente";
+import { ElegirCuentaDeLaDivision } from "./ElegirCuentaDeLaDivision.cliente";
 import { UnirODividirLaMesa } from "./UnirODividirLaMesa.cliente";
 import { CuentasDeLaMesaDividida } from "./CuentasDeLaMesaDividida.cliente";
 import type { TextosDeDividir } from "./textos-de-dividir";
 import {
-  tituloDelEnvio,
   type MesaArmada,
   type MesaParaUnir,
   type MesaLibre,
@@ -141,10 +140,65 @@ export function PantallaDeLaMesa({
   const recargar = () => {
     router.refresh();
   };
-  const cocina = useCocinaDeLaMesa(mesa.cuentaId, acciones, ejecutar, recargar);
+  // En una mesa dividida se opera sobre la cuenta elegida (DEC-SAL-016): con una sola sin cobrar es esa; con más, ninguna hasta que se toca.
+  const [elegida, setElegida] = useState<string | null>(null);
+  const sinCobrar = mesa.cuentasHijas.filter((c) => !c.cobrada);
+  const sePuedeOperar = catalogo !== null || puede.enviar;
+  const hija =
+    !sePuedeOperar || sinCobrar.length === 0
+      ? null
+      : (sinCobrar.find((c) => c.cuentaId === elegida) ??
+        (sinCobrar.length === 1 ? sinCobrar[0] : null) ??
+        null);
+  const cuentaActiva = mesa.cuentaId ?? hija?.cuentaId ?? null;
+  const cocina = useCocinaDeLaMesa(cuentaActiva, acciones, ejecutar, recargar);
 
-  const agregar = useAgregarAlPedido(mesa.cuentaId, acciones.agregar, ejecutar, recargar);
-  const promociones = useAgregarPromocion(mesa.cuentaId, catalogo?.promociones, ejecutar, recargar);
+  const agregar = useAgregarAlPedido(cuentaActiva, acciones.agregar, ejecutar, recargar);
+  const promociones = useAgregarPromocion(cuentaActiva, catalogo?.promociones, ejecutar, recargar);
+  const delPedido = {
+    textos,
+    ocupado,
+    puedeEnviar: puede.enviar,
+    acciones,
+    cocina,
+    ejecutar,
+    recargar,
+  };
+  const papel =
+    cocina.documento === null ? null : (
+      <ImpresionDelDocumento
+        key={cocina.documento.clave}
+        documento={cocina.documento}
+        textos={textosDeImprimir}
+        textoDeLaCopia={textos.reimprimir}
+        acciones={acciones}
+        deshabilitado={!puede.imprimir}
+        configurarImpresoras={
+          rutaDeImpresoras === null ? null : (
+            <a href={rutaDeImpresoras}>{textos.configurarImpresoras}</a>
+          )
+        }
+      />
+    );
+  const agregarProductos =
+    catalogo === null || cuentaActiva === null ? null : (
+      <>
+        <h3 className={estilos["subtitulo"]}>
+          {hija === null ? textos.agregar : `${textos.agregar} · ${hija.titulo}`}
+        </h3>
+        <CatalogoDeLaMesa
+          key={cuentaActiva}
+          secciones={catalogo.secciones}
+          productos={catalogo.productos}
+          textos={catalogo.textos}
+          cotizar={catalogo.cotizar}
+          ocupado={ocupado}
+          alAgregar={agregar}
+          promociones={promociones}
+          rotuloDeNota={textos.notaParaLaCocina}
+        />
+      </>
+    );
 
   return (
     <div className={estilos["raiz"]}>
@@ -177,11 +231,43 @@ export function PantallaDeLaMesa({
           cuentas={mesa.cuentasHijas}
           textos={textosDeDividir}
           puedeCobrar={puede.cobrar}
+          enviarAntesDeCobrar={textos.enviarAntesDeCobrar}
+          pedirAntesDeCobrar={textos.pedirAntesDeCobrar}
+          elegida={hija?.cuentaId ?? null}
           ocupado={ocupado}
           alCobrar={(c) => {
             router.push(rutaDeCobrarLaCuenta(mesaId, c.cuentaId));
           }}
         />
+      ) : null}
+
+      {sePuedeOperar && sinCobrar.length > 0 ? (
+        <>
+          {/* Sin cuenta elegida todavía no hay catálogo: el título dice para qué son los botones. */}
+          {hija === null && catalogo !== null ? (
+            <h3 className={estilos["subtitulo"]}>{textos.agregar}</h3>
+          ) : null}
+          <ElegirCuentaDeLaDivision
+            cuentas={sinCobrar}
+            elegida={hija?.cuentaId ?? null}
+            ocupado={ocupado}
+            alElegir={(cuentaId) => {
+              setError(null);
+              setElegida(cuentaId);
+            }}
+          />
+          {papel}
+          {hija === null ? null : (
+            <GruposDeLaCuenta
+              key={hija.cuentaId}
+              {...delPedido}
+              cuentaId={hija.cuentaId}
+              grupos={hija.grupos}
+              alAnular={setAnulando}
+            />
+          )}
+          {agregarProductos}
+        </>
       ) : null}
 
       {mesa.modo === "CON_CUENTA" ? (
@@ -206,89 +292,15 @@ export function PantallaDeLaMesa({
             }}
           />
           {mesa.sinPlatos ? <p>{textos.sinPedido}</p> : null}
-          {cocina.documento === null ? null : (
-            <ImpresionDelDocumento
-              key={cocina.documento.clave}
-              documento={cocina.documento}
-              textos={textosDeImprimir}
-              textoDeLaCopia={textos.reimprimir}
-              acciones={acciones}
-              deshabilitado={!puede.imprimir}
-              configurarImpresoras={
-                rutaDeImpresoras === null ? null : (
-                  <a href={rutaDeImpresoras}>{textos.configurarImpresoras}</a>
-                )
-              }
+          {papel}
+          {cuentaActiva === null ? null : (
+            <GruposDeLaCuenta
+              {...delPedido}
+              cuentaId={cuentaActiva}
+              grupos={mesa.grupos}
+              alAnular={setAnulando}
             />
           )}
-          {mesa.grupos.map((g) => (
-            <section key={g.comanda} className={estilos["grupo"]}>
-              <h3 className={estilos["subtitulo"]}>{g.titulo}</h3>
-              <ul className={estilos["platos"]}>
-                {g.platos.map((p) => (
-                  <PlatoDeLaMesa
-                    key={p.id}
-                    plato={p}
-                    textos={textos}
-                    ocupado={ocupado}
-                    conCocina={puede.enviar}
-                    alCambiarSalida={(salida) => {
-                      if (mesa.cuentaId === null) return;
-                      void ejecutar(
-                        acciones.cambiarSalida,
-                        { cuentaId: mesa.cuentaId, lineaId: p.id, salida },
-                        recargar,
-                      );
-                    }}
-                    alCambiarNota={(nota) => {
-                      if (mesa.cuentaId === null) return;
-                      void ejecutar(
-                        acciones.cambiarNota,
-                        { cuentaId: mesa.cuentaId, lineaId: p.id, nota },
-                        recargar,
-                      );
-                    }}
-                    alQuitar={() => {
-                      if (mesa.cuentaId === null) return;
-                      void ejecutar(
-                        acciones.quitar,
-                        { cuentaId: mesa.cuentaId, lineaId: p.id },
-                        recargar,
-                      );
-                    }}
-                    alPedirQueSalga={() => {
-                      cocina.pedirQueSalga([p.id], tituloDelEnvio);
-                    }}
-                    alAnular={() => {
-                      setAnulando(p);
-                    }}
-                  />
-                ))}
-              </ul>
-              {puede.enviar && g.comanda === "PARA_ENVIAR" ? (
-                <Boton
-                  deshabilitado={ocupado}
-                  enviando={ocupado}
-                  alTocar={() => {
-                    cocina.enviar(tituloDelEnvio);
-                  }}
-                >
-                  {textos.enviarACocina}
-                </Boton>
-              ) : null}
-              {puede.enviar && g.comanda === "ESPERA" ? (
-                <Boton
-                  variante="secundaria"
-                  deshabilitado={ocupado}
-                  alTocar={() => {
-                    cocina.pedirQueSalga("TODAS", tituloDelEnvio);
-                  }}
-                >
-                  {textos.pedirQueSalgaTodo}
-                </Boton>
-              ) : null}
-            </section>
-          ))}
           {mesa.total === null ? null : (
             <p className={estilos["total"]} data-total-de-la-cuenta>
               <span>{textos.total}</span>
@@ -312,6 +324,8 @@ export function PantallaDeLaMesa({
             cobrarApagado={
               mesa.hayParaEnviar || mesa.hayEnEspera || mesa.sinPlatos || mesa.totalACobrar === null
             }
+            faltaEnviar={mesa.hayParaEnviar}
+            faltaPedir={mesa.hayEnEspera}
             alCobrar={() => {
               router.push(rutaDeCobrarLaMesa(mesaId));
             }}
@@ -341,21 +355,7 @@ export function PantallaDeLaMesa({
             }}
             alDividida={recargar}
           />
-          {catalogo === null ? null : (
-            <>
-              <h3 className={estilos["subtitulo"]}>{textos.agregar}</h3>
-              <CatalogoDeLaMesa
-                secciones={catalogo.secciones}
-                productos={catalogo.productos}
-                textos={catalogo.textos}
-                cotizar={catalogo.cotizar}
-                ocupado={ocupado}
-                alAgregar={agregar}
-                promociones={promociones}
-                rotuloDeNota={textos.notaParaLaCocina}
-              />
-            </>
-          )}
+          {agregarProductos}
         </>
       ) : null}
 

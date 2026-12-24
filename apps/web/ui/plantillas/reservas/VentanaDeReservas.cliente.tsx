@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useContext, useActionState, useState, type ReactNode } from "react";
 import { ContextoDeAlcance } from "./AvisoDeAlcance.cliente";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
@@ -46,7 +47,7 @@ export type PropsDeVentanaDeReservas = Readonly<{
 /**
  * Una ventana de las pantallas de Reservas (maqueta aprobada, DEC-RES-030): un botón que abre una `Superposicion` con el formulario, «Cancelar» y el botón que envía. Mientras corre no se
  * cierra ni se vuelve a enviar (un doble clic es un envío; y, aunque llegara el segundo, la clave de creación o la versión ligadas por la página lo vuelven inocuo). Si el servidor rechaza,
- * el error sale dentro y la ventana sigue abierta con lo escrito. Si sale bien, se cierra: la página vuelve a pedir la lista (el servidor revalida) con las versiones nuevas.
+ * el error sale dentro y la ventana sigue abierta con lo escrito (la página no se vuelve a pedir hasta cerrarla). Si sale bien, se cierra: la página vuelve a pedir la lista (el servidor revalida) con las versiones nuevas.
  */
 export function VentanaDeReservas({
   abrir,
@@ -63,12 +64,15 @@ export function VentanaDeReservas({
   children,
 }: PropsDeVentanaDeReservas) {
   const alcance = useContext(ContextoDeAlcance);
+  const router = useRouter();
   const [confirmando, setConfirmando] = useState(false);
   const [resultado, enviar, enviando] = useActionState(accion, SIN_ERROR);
   // El resultado que había al abrir: la ventana queda abierta hasta que llega OTRO resultado sin error (el envío salió bien). Se deriva en vez de cerrarla desde un efecto.
   const [abiertaCon, setAbiertaCon] = useState<Resultado | null>(null);
   const abierta = abiertaCon !== null && (resultado === abiertaCon || resultado.error !== null);
   const setAbierta = (abrirla: boolean): void => {
+    // «Otra persona cambió esta tarifa. Volvé a abrirla.»: al cerrar se piden de nuevo los datos, o al reabrir vería lo viejo y volvería a ser rechazado.
+    if (!abrirla && resultado.error?.codigo === "RESERVAS_TARIFA_CAMBIO") router.refresh();
     setConfirmando(false);
     setAbiertaCon(abrirla ? resultado : null);
   };

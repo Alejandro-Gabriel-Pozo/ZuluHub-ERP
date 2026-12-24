@@ -677,6 +677,12 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
 - Cita: «A. Con motivo obligatorio y registro de quién y cuándo.» y «058 sí, con dos cambios»
 - Origen: transmitidas por el orquestador; asentadas en DEC-RES-058 y DEC-RES-065 (el reporte lo ven gerente y administrador, delegable).
 
+## A-64. Tickets en las facturas cargadas y campo «Cliente»
+
+- Fecha: 23/12/2026
+- Cita: «1 A» y «Sí, construilo ahora»
+- Origen: transmitidas por el orquestador; la pregunta de los tickets sin facturar y sus condiciones, y el campo «Cliente» en «Cargar comprobante» y al corregir (DEC-VEN-131).
+
 ## A-65. Hoja de decisiones del 23/12: diez puntos y el criterio de mensajes con el cliente adelante
 
 - Fecha: 23/12/2026
@@ -709,3 +715,95 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
   - B5, texto elegido: «Enviá el pedido a la cocina para poder cobrar.»
   - B6, resumen del orquestador: la cuenta previa para dejar en la mesa no se construye ahora; es requisito antes del primer cliente de restaurante.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.
+
+## A-67. Hoja 5, parte 3: salida con saldo, precio sin tarifa, precio después de la salida y regla para encender Reservas
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «PARTE 3: 1 A, 2 A, 3 A, 4 A, 5 A, 6 sí con cambios.»
+- Condiciones y textos, tal como los dijo:
+  - Punto 3 (salida con saldo): «El aviso muestra el importe pendiente. Cuando exista el cobro, la primera opción es cobrar.» «"Sin precio" lleva otro aviso: no es saldo $0, falta definir el precio.» «Queda registrado quién confirmó la salida, cuándo y con cuánto saldo.» «La deuda no desaparece: pasa a la cuenta corriente solo si el cliente está identificado y habilitado. Si no, queda pendiente en la estadía y se puede cobrar después.» «Una lista muestra las salidas con saldo o sin precio.» «El saldo lo calcula el servidor al confirmar. Si cambió mientras tanto, se vuelve a avisar.»
+  - Punto 4 (precio a mano sin tarifa): «La reserva se guarda igual "Sin precio" y recepción sigue atendiendo. Quien puede pactar ve la lista de las que faltan, para resolverlas antes de la salida.» Texto: «No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «{nombre del permiso}».», visible sin tocar nada, también en celular.
+  - Punto 5 (poner precio después de la salida): «Cambiar el precio y emitir el comprobante a la vez no puede pasar: lo garantiza la base de datos.» «Queda el valor anterior y el nuevo. No se toca ninguna caja cerrada.» «Si el precio nuevo es menor que lo ya cobrado, la diferencia queda a la vista para devolver o, con cliente identificado, como saldo a favor.» «Llevarlo a $0 no va por acá: es una cortesía.» Solo gerente o administrador (delegable), con motivo y registro, y solo si todavía no se emitió comprobante; si ya se emitió rige la nota de crédito.
+  - Supuestos: «Sin precio» reemplaza a «sin tarifa»; el aviso al guardar una tarifa lista todo lo que queda sin precio en el grupo; «Poner precio» la construye Reservas con su texto de «quién puede pactar»; el tope de 5.000 lo trata Tarifas.
+  - Regla para Reservas: «No se enciende para un cliente real hasta que un recepcionista sin permisos de gerente complete un check-out entero: cuenta de la estadía, consumos a la habitación, cobro del alojamiento y salida. También tiene que estar "Poner precio". Usuario 0 repite la prueba al final.»
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.
+
+## A-68. IVA de la factura de compra, corregir el costo y cuenta previa de mesas
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «PARTE 2: 1 A pero no ahora, 2 sí con cambios en d, e y f.» (el punto 2, textos de rechazo de «Devolver» un ingreso, lo asienta Caja; acá van los puntos 1 y 3 y el B6 de la hoja 4).
+- Condiciones y textos, tal como se transmitieron:
+  - IVA de la factura de compra: «1. A, como requisito antes de que un cliente real cargue facturas de compra. No construir nada ahora. Condiciones para cuando se haga:» «Se guarda siempre el IVA impreso, y la deuda es el total del papel.» «Si el impreso se aparta del calculado más que la tolerancia, avisa y pide motivo, para atajar errores de tipeo. No deja sin salida.» «El reparto entre sucursales sigue la regla del mayor resto.» «Mientras tanto, solo el camino 1. Nunca retocar el neto ni cargar IVA como "Otro tributo".»
+  - Corregir el costo: «3. De acuerdo. Confirma que "Corregir el costo" sigue siendo requisito antes del primer cliente real.»
+  - Cuenta previa de mesas (B6 de la hoja 4): «B6 A» y «HDN tiene platos cargados».
+  - Consulta pendiente al contador, anotada por el orquestador: art. 12 de la ley de IVA (crédito limitado al neto por alícuota): si el IVA impreso es mayor, ¿el excedente se registra como IVA no computable?; ¿y si es menor?
+- Respuesta del dueño a la consulta del IVA impreso: **respuesta provisoria, sujeta al contador. No construir todavía.** Literal:
+
+  > 1. Impreso mayor que el calculado: Se guardan tres importes: IVA impreso, crédito computable (tope: neto por alícuota) y excedente no computable. En el ejemplo: 21.002,50 / 21.000,00 / 2,50. El excedente es costo o gasto, nunca "Otro tributo". La deuda es el total del papel. Libro IVA: "Impuesto Liquidado" = IVA impreso. "Crédito Fiscal Computable" queda abierto: la especificación de ARCA exige que sea idéntico al impreso si no hay prorrateo, y el art. 12 pone un tope. Lo define el contador. 2. Impreso menor: se computa solo lo impreso, nunca el calculado. 3. Tolerancia, criterio interno: por alícuota, $1 o 0,01 % del IVA calculado, lo que sea mayor. Es configurable. Dentro de ella no se pide motivo, pero se guarda igual el impreso. Fuera de ella, avisa "Revisá el neto, la alícuota y el IVA" y deja seguir con motivo. 4. Sucursales: neto, IVA computable y no computable se reparten con el mismo porcentaje y la regla del mayor resto. La suma da exactamente el papel. En el Libro IVA la factura figura una sola vez.
+
+- Notas del orquestador: SUPUESTO vigente (el dueño indicó que su respuesta alcanza: es un sistema de gestión, no contable): el sistema guarda los tres importes (impreso, computable con tope neto por alícuota y excedente no computable) y el Libro IVA usa el computable; si el contador pide otra regla, se cambia sin tocar los datos guardados. El texto «Revisá el neto, la alícuota y el IVA» NO está aprobado para usar: es un texto propuesto sin usar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.
+
+## A-69. Hoja 8: cargar consumos a la habitación, factura de la estadía, ficha del huésped y cuenta sin consumo
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «1 A, 2 A, 3 A y permisos A, 4 A, 5 A, 6 A.»
+- Condiciones y textos, tal como se transmitieron (lo que va entre «» es del dueño; el resto, resumen del orquestador):
+  - General, cargar a la habitación: «Solo a una estadía con entrada registrada y sin salida. El mozo ve habitación y titular antes de confirmar. Si la salida se registra al mismo tiempo, pasa una sola cosa primero: o el consumo entra en el saldo, o se rechaza con «La habitación {número} ya registró la salida. Cobrá este consumo en el momento.» Lo garantiza la base de datos. Un doble clic no carga dos veces. Un ticket cargado a la habitación no se puede cobrar también en la caja del bar. No cuenta como dinero en la caja del bar. Entra a caja cuando se cobra la estadía. Si el huésped cambia de habitación, los consumos siguen a la estadía.»
+  - Punto 1: «La firma es respaldo, no requisito: si falla la impresora, el consumo se carga igual.»
+  - Punto 2: «Sin tope, pero con un «sí o no» por estadía: «Permite cargar consumos a la habitación». Viene en sí. Sirve cuando paga una agencia o empresa, o cuando el huésped no deja garantía. Si está en no, el mozo ve que se cobra en el momento.»
+  - Punto 3 (A y permisos A: «Cargar consumos a la habitación» para recepción u operador, gerente y administrador, y «Ajustar la cuenta de la estadía» para gerente y administrador, delegables): «Si la estadía o el ticket ya se facturó, el ajuste a favor va con su nota de crédito. Sin ella no se completa, salvo permiso explícito con motivo, como definí el 17/12. El ajuste señala qué consumo corrige y nunca supera lo que queda de ese consumo, tampoco con dos usuarios a la vez. El informe de ventas del bar muestra el ajuste, para no contar una venta que no fue. El consumo era de otra mesa: la pantalla recuerda cargarlo donde corresponde. El stock no se descuenta dos veces. Antes de la salida, anular el ticket pide motivo y queda registrado quién lo hizo.»
+  - Punto 4: «Una sola factura como valor de fábrica por empresa, con estas salidas: en cada estadía se puede separar: alojamiento a un responsable y consumos a otro. Turista extranjero con factura T: el alojamiento y el desayuno van con reintegro. Los consumos van aparte o como excedente sin reintegro, según lo que confirme el contador. Cada ticket está en una sola factura vigente, garantizado por la base de datos. Si la factura se anula, el ticket vuelve a quedar pendiente. «No aparece como pendiente por separado» no puede ocultarlo: figura dentro de la estadía pendiente de facturar.»
+  - Punto 5: «La ficha se busca y se crea al registrar la entrada o al recibir el primer pago, no con cada reserva. Así no quedan fichas de quienes no vinieron. Se busca por tipo y número de documento, y país si es pasaporte, siempre dentro de la misma empresa. Dos personas a la vez no pueden crear la misma ficha dos veces. Si ya existe, se propone y no se pisan sus datos sin confirmar. Quien paga puede no ser el huésped: se puede elegir una empresa o agencia. Un huésped sin documento no queda trabado: rige lo de QH-12. Crear la ficha no habilita cuenta corriente.»
+  - Punto 6, resumen del orquestador: «Cerrar cuenta sin consumo» con el permiso nuevo (salon.cerrar_sin_consumo, gerente y administrador) y los cuatro textos de la hoja: botón «Cerrar cuenta sin consumo»; aviso «Se anulan los platos de esta cuenta y no se cobra nada.»; «Motivo»; confirmar «Cerrar sin cobrar». Del dueño: «Se rechaza también si la cuenta tiene un cobro parcial. Primero se devuelve. Si alguien agrega un plato o cobra mientras se cierra, pasa una sola acción. El stock se trata igual que al anular un plato hoy. El mensaje del último plato agrega la salida: «Si no hay nada para cobrar, pedile a alguien con el permiso «Cerrar cuenta sin consumo».» Un reporte muestra las cuentas cerradas sin consumo por usuario y día, igual que las cortesías.»
+  - Plato compartido: «La advertencia del plato compartido: de acuerdo con ese texto.» El texto: «Esta parte queda sin cobrar: no la paga ninguna cuenta.»
+- Alcance, anotado por el orquestador: la línea «Hoy en el hotel los consumos se anotan así: [COMPLETAR]» quedó sin completar; no es una decisión.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.
+
+## A-70. Hoja 9: «Poner precio», Caja, gasto repartido, plantilla de presupuestos y salida con datos sin guardar
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «1 ok, 2 A, 3 otro texto, 4 A, 5 ok, 6 ok, 7 A, 8 ver abajo, 9 A, 10 A, 11 A, 12 A con una condición, 13 B, 14 sí y nombre A, 15 con confirmación, 16 PR aparte, 17 sí, 18 bajarlo a secundario, 19: 1 y 2 como están, cambiar el 3.»
+- Condiciones y textos, tal como los dijo:
+  - «3. Texto: «No hay una tarifa que sirva para estas noches. Pedile a alguien con el permiso «Crear tarifas» que la cargue.» Si la persona puede ajustar el precio, se agrega: «También podés escribir el precio a mano.»»
+  - «4. Además, antes de guardar se ve el reparto: cantidad de noches, importe de cada una y total. Si las noches sin precio cambiaron mientras tanto, se avisa y no se guarda.»
+  - «7. Quien no tiene el permiso de cortesía ve el texto de la 2, con el nombre de ese permiso.»
+  - «8. Primero aclarame a qué se refiere: - Si es el renglón del desayuno dentro de una noche con precio: mostrar «Desayuno incluido» en ese renglón. - Si es la noche entera en $ 0: no puede existir por un desayuno incluido. Solo vale como cortesía, con permiso y motivo, o como promoción identificada. Decime cuántas hay, sin tocarlas.»
+  - «12. Condición: que el permiso de anular pagos de Compras sea de fábrica solo de gerente y administrador. Si lo tiene el empleado, va la B. En los dos casos pide motivo, queda registrado y no se puede anular dos veces.»
+  - «13. La regla sigue por ahora. Texto: «La diferencia es de $ {importe} y no se reparte entre sucursales. Revisá renglones, percepciones o el total. Si el papel está así, cargala a una sola sucursal, con motivo.» Es provisorio hasta que exista el campo de IVA impreso.»
+  - «14. El cargo también es solo del gerente, porque se imprime junto a la firma. Entonces ese permiso deja de ser delegable. Si hay otros datos de la plantilla que sí se delegan, van con otro permiso. Decime si alguien ya lo tiene delegado antes de cambiarlo.»
+  - «15. Confirmar, porque solo es reversible si la persona conserva el archivo. Texto: «¿Quitar este archivo del presupuesto?» El archivo no se borra: queda guardado, con quién lo quitó y cuándo.»
+  - «17. Si quien mira no puede firmar, no queda ningún botón lleno. «Anular» sigue pidiendo confirmación.»
+  - «18. Sigue pidiendo confirmación.»
+  - «19. El punto 3 cambia: si hay datos sin guardar, avisa antes de salir, también con el botón «atrás» del navegador o del celular. Empezar por los formularios de dinero, reservas y compras. El punto 1 queda así por ahora; anotá como mejora conservar los filtros.»
+- Cierre del dueño: «Esto habilita a seguir con #1309, pero NO es ningún «mergeá» ni autoriza migrar.»
+- Anotaciones del orquestador (no son palabras del dueño):
+  - El punto 8 queda abierto: no se asienta una decisión sobre «Desayuno incluido».
+  - Sobre la condición del 12: verificó que de fábrica el permiso es solo de ADMINISTRADOR y GERENTE; va la A.
+  - El nombre del permiso del punto 14 es «Cambiar los datos de cobro y de firma de presupuestos» y reemplaza lo anterior sobre que el cargo era delegable.
+- Enunciados de los puntos (resumen del orquestador, no es cita del dueño):
+  - 1: textos fijos «Poner precio», «A mano», «Total parcial».
+  - 2: sin permiso se reusa «No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «{permiso}».»
+  - 5: el precio a mano se carga como concepto «alojamiento» (supuesto).
+  - 6: la noche entera en $ 0 se muestra «$ 0,00 · Cortesía».
+  - Los puntos 1 a 7 («Poner precio») los asienta Reservas en DEC-RES-099 y DEC-RES-100 (#1309).
+  - 10: franja «Mesas con cuenta abierta» del Cierre del día, con el texto «Hay mesas abiertas. Avisale a quien atiende el salón para que las cobre o las libere.» (DEC-CAJ-148; la sigue Caja).
+  - 11: el enlace del cobro abre la ficha del ticket.
+  - 12: A, el permiso de anular pagos de Compras queda como está.
+  - 16: el control vacío con archivo cargado va en un PR aparte de Presupuestos.
+  - 18: el botón «Desactivar» de la ficha de usuario baja a secundario y sigue con confirmación (DEC-PAN-140).
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-71. Plantilla de presupuestos: el permiso de configurar el documento vuelve a solo gerente
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «Plantilla de presupuesto B»
+- Anotaciones del orquestador (no son palabras del dueño):
+  - La pregunta fue si `presupuestos.configurar_documento`, que queda sin ningún dato delegable al pasar el cargo y el titular a solo gerente, se deja delegable solo para ver (A) o vuelve a solo gerente (B).
+  - Alcance: `configurar_documento` vuelve a solo gerente; lo construye Presupuestos en 0252 (DEC-VEN-140).
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

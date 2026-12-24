@@ -13,6 +13,7 @@ export type PantallasVisiblesDeReservas = Readonly<{
   camas: boolean;
   tarifas: boolean;
   cortesias: boolean;
+  sinPrecio: boolean;
 }>;
 
 /** Qué botones de las pantallas de Reservas se ofrecen. Cambiar la capacidad cuelga de editar el tipo y cambiar de tipo, de editar la habitación (las mismas acciones que exige el caso de uso). */
@@ -157,6 +158,7 @@ export async function pantallasVisiblesDeReservas(
       camas: false,
       tarifas: false,
       cortesias: false,
+      sinPrecio: false,
     };
   return {
     tipos: ofertaDe("tipos_de_habitacion.ver", permisos).permitida,
@@ -165,5 +167,6 @@ export async function pantallasVisiblesDeReservas(
     camas: ofertaDe("camas.ver", permisos).permitida,
     tarifas: ofertaDe("tarifas.ver", permisos).permitida,
     cortesias: ofertaDe("estadias.dar_cortesia", permisos).permitida,
+    sinPrecio: ofertaDe("estadias.pactar_precio", permisos).permitida,
   };
 }

@@ -32,6 +32,7 @@ import {
   pactarEnTx,
   type PrecioPedido,
 } from "./precio-en-tx";
+import { conLaFichaDelDocumento } from "./ficha-del-huesped";
 import { traducirErrores } from "./traducir";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
@@ -314,6 +315,7 @@ export type SalidaDeEditarEstadia = Readonly<{ estadia: Estadia; yaEstaba: boole
  * Corregir los datos del huésped de una estadía abierta, confirmada o en casa (guard `estadias.editar`; la sucursal en el alcance): titular, teléfono, correo, documento, personas, importe
  * pactado y nota (tocar el importe exige además `estadias.ajustar_precio`, DEC-RES-058). Las fechas y la habitación se cambian al reprogramar. Repetición (`SIN_CAMBIOS`): editar con lo que la estadía ya tiene devuelve `yaEstaba` sin escribir ni auditar, aunque la
  * versión sea vieja. Concurrencia: control de versión (`VERSION_DESACTUALIZADA`) sobre la estadía tomada `FOR UPDATE`; dos ediciones a la vez no se pisan.
+ * Cargar el documento de quien ya está en la casa arma su ficha en la misma transacción (DEC-RES-105).
  */
 export function armarEditarEstadia(dependencias: DependenciasDeReservas) {
   return async function editarEstadia(
@@ -369,7 +371,14 @@ export function armarEditarEstadia(dependencias: DependenciasDeReservas) {
             antes: resumenParaLaConstancia(e),
             despues: resumenParaLaConstancia(cambiada),
           });
-          return ok({ estadia: cambiada, yaEstaba: false });
+          const vigente = await conLaFichaDelDocumento(
+            tx,
+            contexto,
+            dependencias.reglas,
+            previo.valor.persona,
+            { antes: e, despues: cambiada },
+          );
+          return ok({ estadia: vigente, yaEstaba: false });
         },
       ),
       [

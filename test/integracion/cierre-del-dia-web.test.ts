@@ -329,7 +329,7 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
     ).toBe(1);
   });
 
-  it("cerrar el día: sin reconocer lo que hay que reconocer es el genérico; con otra huella, «cambiaron»; bien, cierra UNA vez aunque lleguen dos a la vez, y queda con quién y cuándo", async () => {
+  it("cerrar el día: sin reconocer lo que hay que reconocer dice qué falta y no escribe; con otra huella, «cambiaron»; bien, cierra UNA vez aunque lleguen dos a la vez, y queda con quién y cuándo", async () => {
     const m = await mundo();
     const j = await listo(
       m,
@@ -357,7 +357,7 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
         ...cambios,
       });
 
-    expect(codigoDe(await cerrar({ reconocimientos: [] }))).toBe(GENERICO);
+    expect(codigoDe(await cerrar({ reconocimientos: [] }))).toBe("CIERRE_FALTA_RECONOCER");
     expect(codigoDe(await cerrar({ huellaVista: "0".repeat(64) }))).toBe(
       "CIERRE_CONTROLES_CAMBIARON",
     );

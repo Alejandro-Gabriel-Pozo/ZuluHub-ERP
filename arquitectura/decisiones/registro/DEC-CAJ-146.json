@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-146",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Desde «anular movimiento» de Caja solo se anula lo cargado en Caja (manual, ajuste, salida de dinero). Pago y reintegro de proveedor y caja fuerte se anulan donde nacieron.",
+  "que_cambia": "Antes, anularlos en Caja movía la plata y dejaba la operación vigente. Lista de permitidos: un origen nuevo nace cerrado. Sin datos ni migración.",
+  "donde": "Dueño 24/12/2026: «Si arreglar todo en el momento. Sin deuda o cabos sueltos», a «¿Querés que se arregle ya la anulación desde Caja?» (vía Padre). src/modulos/caja/dominio/anulacion.ts"
+}

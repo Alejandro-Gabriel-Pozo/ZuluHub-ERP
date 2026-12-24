@@ -7,6 +7,7 @@ import type {
   TextosDeLaCorreccion,
   ValoresInicialesDeLaCarga,
 } from "./modelo-de-carga-de-comprobante";
+import type { ResultadoDeClientes, ResultadoDeTickets } from "./modelo-de-cliente-y-tickets";
 import type { TextosDeLaCargaDeComprobante } from "./textos-de-la-carga-de-comprobante";
 
 export type PropsDePantallaDeCorregirComprobante = Readonly<{
@@ -18,6 +19,9 @@ export type PropsDePantallaDeCorregirComprobante = Readonly<{
   accion: (previo: ResultadoDeLaCarga, datos: FormData) => Promise<ResultadoDeLaCarga>;
   /** Adónde lleva «Cargar otro» (no se muestra al corregir: sale bien y vuelve al detalle). */
   rutaDeCargar: string;
+  /** `buscarClientesAccion` y `buscarTicketsAccion` (con la sucursal ligada), para el campo «Cliente» (0242). */
+  buscarClientes: (escrito: string) => Promise<ResultadoDeClientes>;
+  buscarTickets: (clienteId: string, fecha: string) => Promise<ResultadoDeTickets>;
 }>;
 
 /**
@@ -31,6 +35,8 @@ export function PantallaDeCorregirComprobante({
   inicial,
   accion,
   rutaDeCargar,
+  buscarClientes,
+  buscarTickets,
 }: PropsDePantallaDeCorregirComprobante) {
   if (datos.puntos.length === 0) return <Texto>{textos.sinPuntos}</Texto>;
   if (datos.conceptos.length === 0) return <Texto>{textos.sinConceptos}</Texto>;
@@ -41,6 +47,8 @@ export function PantallaDeCorregirComprobante({
         datos={datos}
         textos={textos}
         rutaDeCargar={rutaDeCargar}
+        buscarClientes={buscarClientes}
+        buscarTickets={buscarTickets}
         correccion={{ inicial, textos: textosDeLaCorreccion }}
       />
     </Pila>

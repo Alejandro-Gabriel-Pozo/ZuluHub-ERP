@@ -1269,6 +1269,8 @@ describe("planificador de mutación: el registro de decisiones (arquitectura/dec
       "cita un identificador de decisión en un comentario; recorre `src/modulos/compras` y `src/adaptadores/arca`, no abre el registro",
     "test/arquitectura/lint.test.ts":
       "su `readdirSync(..., { recursive })` recorre las fixtures del lint, no el repo",
+    "test/arquitectura/volver-en-todas.test.ts":
+      "su `readdirSync(..., { recursive })` recorre las páginas de `apps/web`; no abre el registro",
     "test/arquitectura/reglas.test.ts":
       "su `readdirSync(..., { recursive })` recorre `src/` y `apps/`, no `arquitectura/`",
   };

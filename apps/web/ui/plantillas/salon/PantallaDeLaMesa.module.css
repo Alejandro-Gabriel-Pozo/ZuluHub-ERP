@@ -59,6 +59,11 @@
   overflow-wrap: anywhere;
 }
 
+/* La cuenta de una mesa dividida: el título se lee arriba, a la altura de «Cobrar», aunque debajo del botón haya un motivo de varios renglones. */
+.cuentas > .plato {
+  align-items: flex-start;
+}
+
 .datos {
   display: flex;
   flex: 1 1 10rem;
@@ -73,6 +78,11 @@
 /* El detalle de lo que lleva cada cuenta de una mesa dividida: ocupa el renglón entero, bajo «Cuenta N · importe · estado». */
 .detalle {
   flex: 1 1 100%;
+}
+
+/* Dentro de la columna, el `flex-basis` de `.datos` (10rem) sería la ALTURA de cada plato. */
+.detalle > .datos {
+  flex: none;
 }
 
 .importe {

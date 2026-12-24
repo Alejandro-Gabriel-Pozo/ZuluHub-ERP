@@ -688,6 +688,94 @@ describe.skipIf(base === null)("tarifas compartidas", () => {
     ).toBe(0);
   }, 240_000);
 
+  it("de a UNA sucursal entra entera aunque pase los 5000 precios y lo que admite una sola sentencia; todo o nada, sin duplicar; y el concepto se puede quitar", async () => {
+    const e = await escena();
+    const extra = await productoDeBase(dueno, m.empresa, { nombre: nombreUnico("Extra") });
+    let actual = await actualDe(e.tarifa.id);
+    const concepto = valor(
+      await tarifas.agregarConcepto(m.ctx(), {
+        ...actual,
+        id: id(),
+        productoId: extra,
+        rol: "ADICIONAL",
+        cobro: "POR_CANTIDAD_DE_ADULTOS",
+        incluido: false,
+      }),
+    ).concepto;
+    const inicio = fechaCivilDesdeTexto("2027-03-01");
+    if (!inicio.ok) throw new Error("fecha inválida");
+    const periodos: string[] = [];
+    for (let semana = 0; semana < 67; semana++) {
+      const desde = sumarDiasCiviles(inicio.valor, semana * 7);
+      const hasta = sumarDiasCiviles(inicio.valor, semana * 7 + 7);
+      if (!desde.ok || !hasta.ok) throw new Error("fecha inválida");
+      actual = await actualDe(e.tarifa.id);
+      periodos.push(
+        valor(
+          await tarifas.agregarPeriodo(m.ctx(), {
+            ...actual,
+            id: id(),
+            desde: desde.valor,
+            hasta: hasta.valor,
+          }),
+        ).periodo.id,
+      );
+    }
+    // 6030 precios: más de lo que entra en un solo INSERT (65.535 parámetros / 11 columnas).
+    const valores = periodos.flatMap((p) =>
+      Array.from({ length: 90 }, (_, k) => ({
+        ...unValor(p, e.origen.id, "1000", k + 1),
+        productoId: extra,
+      })),
+    );
+    for (let desde = 0; desde < valores.length; desde += 500) {
+      valor(
+        await tarifas.cargarValores(m.ctx(), {
+          ...(await actualDe(e.tarifa.id)),
+          valores: valores.slice(desde, desde + 500),
+        }),
+      );
+    }
+    const preciosDeLaTarifa = (tarifaId: string) => filasDe("valor_de_tarifa", tarifaId);
+    const [uno, dos] = [e.sucursal, await sucursalNueva()];
+    await tipo(dos, e.comun.id);
+    const version = (await actualDe(e.tarifa.id)).versionEsperada;
+    const origen = { id: e.tarifa.id, version };
+
+    // Dos sucursales juntas pasan el tope: no se crea nada.
+    const juntas = pedido(origen, [uno, dos]);
+    expect(error(await tarifas.vincularTarifa(m.ctx(), juntas))).toBe("DEMASIADOS_PRECIOS");
+    const tarifasCreadas = (ids: readonly string[]) =>
+      contar("select count(*) as n from tarifa where id = any($1)", [ids]);
+    expect(await tarifasCreadas(juntas.destinos.map((d) => d.tarifaId))).toBe(0);
+
+    // De a una, dos personas a la vez: entra una sola y entera.
+    const pedidos = [pedido(origen, [uno]), pedido(origen, [dos])];
+    const hechos = await Promise.all(pedidos.map((p) => tarifas.vincularTarifa(m.ctx(), p)));
+    expect(hechos.filter((h) => h.ok)).toHaveLength(1);
+    const gana = hechos[0]!.ok ? 0 : 1;
+    const p = pedidos[gana]!;
+    const nueva = p.destinos[0]!.tarifaId;
+    expect(await preciosDeLaTarifa(nueva)).toBe(6031);
+    expect(await tarifasCreadas([pedidos[1 - gana]!.destinos[0]!.tarifaId])).toBe(0);
+    // El doble clic no duplica.
+    expect(valor(await tarifas.vincularTarifa(m.ctx(), p)).yaExistia).toBe(true);
+    expect(await preciosDeLaTarifa(nueva)).toBe(6031);
+
+    // Quitar el concepto retira sus precios en las dos, y repetirlo no escribe.
+    const quitar = { ...(await actualDe(e.tarifa.id)), conceptoId: concepto.id };
+    expect(valor(await tarifas.quitarConcepto(m.ctx(), quitar)).yaEstaba).toBe(false);
+    expect(valor(await tarifas.quitarConcepto(m.ctx(), quitar)).yaEstaba).toBe(true);
+    for (const tarifaId of [e.tarifa.id, nueva]) {
+      expect(
+        await contar(
+          "select count(*) as n from valor_de_tarifa where tarifa_id = $1 and producto_id = $2 and importe is null",
+          [tarifaId, extra],
+        ),
+      ).toBe(6030);
+    }
+  }, 400_000);
+
   // 5000 filas con su auditoría, una por una: tarda decenas de segundos y con la máquina cargada pasa del tope común.
   it("la carga más grande (500 precios) entra entera en diez sucursales: el tope de 5000 no la alcanza", async () => {
     const e = await escena();

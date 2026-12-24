@@ -278,6 +278,8 @@ const TABLAS_DE_NEGOCIO = [
   "linea_de_venta_cargada", // 0154
   "importe_por_alicuota_de_venta_cargada", // 0154
   "vinculo_de_cobro_de_venta_cargada", // 0157
+  "comprobante_cargado_a_cuenta", // 0242
+  "ticket_de_comprobante_cargado", // 0242
   "lote_de_importacion", // 0166
   "categoria_de_recurso", // 0168
   "capacidad_de_categoria", // 0168
@@ -313,6 +315,7 @@ const TABLAS_DE_NEGOCIO = [
   "archivo_de_presupuesto", // 0223
   "plantilla_de_presupuesto", // 0223
   "emision_de_presupuesto", // 0224
+  "referencia_de_presupuesto", // 0225
   "figura_de_salon", // 0171
   "figura_celda", // 0171
   "version_de_conjunto", // 0181
@@ -715,6 +718,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "archivo_de_presupuesto:SELECT", // 0223
           "plantilla_de_presupuesto:SELECT", // 0223
           "emision_de_presupuesto:SELECT", // 0224
+          "referencia_de_presupuesto:SELECT", // 0225
           "figura_de_salon:SELECT", // 0171
           "figura_celda:SELECT", // 0171
           "version_de_conjunto:SELECT", // 0181
@@ -726,6 +730,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "linea_cuenta_componente:SELECT", // 0181
           "componente_de_linea_opcion:SELECT", // 0181
           "vinculo_de_cobro_de_venta_cargada:SELECT", // 0157
+          "comprobante_cargado_a_cuenta:SELECT", // 0242
+          "ticket_de_comprobante_cargado:SELECT", // 0242
           "vinculo_de_diferencia:SELECT",
           "cobertura_de_documento:SELECT",
           "devolucion_a_proveedor:SELECT",
@@ -1118,6 +1124,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           // 0157: el vínculo con los cobros de caja solo cambia al desvincularse (quién y por qué; cuándo lo fija la base)
           ...["vigente", "desvinculado_por", "motivo_de_desvinculacion"].map(
             (c) => `pedernal_app:vinculo_de_cobro_de_venta_cargada.${c}`,
+          ),
+          // 0242: un ticket incluido en una factura solo se suelta (quién y cuándo).
+          ...["vigente", "soltado_por", "soltado_en"].map(
+            (c) => `pedernal_app:ticket_de_comprobante_cargado.${c}`,
           ),
           ...["autor", "tipo"].map((c) => `pedernal_plataforma:piso_de_plataforma.${c}`),
           "pedernal_app:persona.usuario_auth_id", // 0010: solo el vínculo con el usuario, y solo en INVITACION
@@ -2290,6 +2300,21 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_app")).toEqual(
         [
           ...auditoriaDeEmpresa,
+          // 0225: orden de compra y expediente
+          "referencia_de_presupuesto.id",
+          "referencia_de_presupuesto.empresa_id",
+          "referencia_de_presupuesto.sucursal_id",
+          "referencia_de_presupuesto.presupuesto_id",
+          "referencia_de_presupuesto.clase",
+          "referencia_de_presupuesto.numero",
+          "referencia_de_presupuesto.situacion",
+          "referencia_de_presupuesto.revision",
+          "referencia_de_presupuesto.tipo_de_contenido",
+          "referencia_de_presupuesto.tamano_en_bytes",
+          "referencia_de_presupuesto.huella_sha256",
+          "referencia_de_presupuesto.clave_del_objeto",
+          "referencia_de_presupuesto.registrada_por",
+          "referencia_de_presupuesto.registrada_en",
           // 0224: el PDF firmado
           "emision_de_presupuesto.id",
           "emision_de_presupuesto.empresa_id",
@@ -2976,6 +3001,25 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "importe_cubierto",
             "vinculado_por",
           ].map((c) => `vinculo_de_cobro_de_venta_cargada.${c}`),
+          // 0242: el cargo en cuenta corriente de un comprobante cargado
+          ...[
+            "empresa_id",
+            "comprobante_id",
+            "importe",
+            "asiento_id",
+            "eleccion",
+            "tickets_pendientes",
+            "cargado_por",
+            "cargado_en",
+          ].map((c) => `comprobante_cargado_a_cuenta.${c}`),
+          ...[
+            "empresa_id",
+            "comprobante_id",
+            "ticket_id",
+            "importe",
+            "vinculado_por",
+            "vinculado_en",
+          ].map((c) => `ticket_de_comprobante_cargado.${c}`),
           // 0092: el libro de saldos (la aplicación inserta por columna; `id`, `registrado_en` y `fecha_negocio` los pone la base)
           ...[
             "empresa_id",

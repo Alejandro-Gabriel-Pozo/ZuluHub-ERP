@@ -81,7 +81,7 @@ const USO = "apps/web/ui/plantillas/compras/gastos/";
 
 const DEL_TOPE_EN_GASTOS: FuenteDeTexto = {
   decidio:
-    "el dueño (23/12/2026: el mensaje muestra la diferencia y cómo resolverla) y el orquestador, que aceptó la redacción por su delegación",
+    "el dueño (23/12/2026: el mensaje muestra la diferencia y cómo resolverla) y, para el texto vigente, el dueño el 24/12/2026 (hoja 9, punto 13 B: provisorio hasta que exista el campo de IVA impreso)",
   donde:
     "Pedernal-docs no tiene maqueta de este texto; arquitectura/decisiones/registro/DEC-COM-232.json",
 };
@@ -242,7 +242,7 @@ export const FICHA_DE_GASTOS = {
     },
     "compras.error.diferencia_no_se_reparte": {
       usos: [
-        "el alta de un gasto repartido entre dos o más sucursales con la diferencia fuera del tope (`DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE`)",
+        "el alta y «Ajustar imputación» de un gasto repartido entre dos o más sucursales con la diferencia fuera del tope (`DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE`)",
       ],
       fuente: DEL_TOPE_EN_GASTOS,
     },

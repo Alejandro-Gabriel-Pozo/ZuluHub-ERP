@@ -108,6 +108,34 @@
   "salon.texto.mesa_cambiar_de_mesa": {
     "porDefecto": "Cambiar de mesa"
   },
+  "salon.texto.mesa_enviar_antes_de_cobrar": {
+    "porDefecto": "Hay productos sin enviar. Envialos o sacalos para poder cobrar.",
+    "largoMaximo": 70,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/modelo-de-la-mesa.ts",
+        "nombre": "textosDeLaMesa"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-SAL-017"
+    }
+  },
+  "salon.texto.mesa_pedir_antes_de_cobrar": {
+    "porDefecto": "Hay platos en espera. Pedí que salgan o sacalos para poder cobrar.",
+    "largoMaximo": 70,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/modelo-de-la-mesa.ts",
+        "nombre": "textosDeLaMesa"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-SAL-020"
+    }
+  },
   "salon.texto.mesa_pasar_a_la_mesa": {
     "porDefecto": "Pasar a la mesa"
   },
@@ -316,6 +344,10 @@
   "salon.error.se_superpone_con_la_mesa": {
     "porDefecto": "Se superpone con la mesa {numero}",
     "marcadores": ["numero"]
+  },
+  "salon.error.unico_plato_de_la_cuenta": {
+    "porDefecto": "Es el único plato de esta cuenta. Cargá primero el correcto y después anulá este.",
+    "largoMaximo": 90
   },
   "salon.texto.capacidad_sillas": {
     "porDefecto": "Sillas"
