@@ -67,7 +67,7 @@ function Envio({
           ) : null}
           <Boton
             tipo="submit"
-            variante={conArchivo ? "primaria" : "secundaria"}
+            variante="secundaria"
             deshabilitado={conArchivo && !entra}
             enviando={enviando || resultado.estado === "HECHO"}
           >
