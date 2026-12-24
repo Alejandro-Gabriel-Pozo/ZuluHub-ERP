@@ -3,8 +3,8 @@
   "fecha": "2026-12-23",
   "quien": "dueño",
   "tipo": "CLIENTE",
-  "estado": "CONFIRMADA",
+  "estado": "CORREGIDA",
   "decision": "Pantalla «Ingreso de dinero» en Caja: un medio por ingreso; sin quién pagó muestra «Sin identificar» y pide confirmar; se anula desde el resultado.",
-  "que_cambia": "Cinco textos nuevos (caja.ingreso.*). Se puede sumar varios medios por ingreso (el servidor admite 50) o una lista para anular después.",
-  "donde": "Dueño 23/12/2026 (vía Padre), acta A-65, punto 4. Padre, 23/12/2026: aprobó el plan de A3 y aceptó los textos por delegación. apps/web/ui/plantillas/caja/FormularioDeIngresoDeDinero.cliente.tsx"
+  "que_cambia": "Cinco textos nuevos (caja.ingreso.*). Anular desde el resultado, si es en efectivo, pide permiso de devolver y motivo, y la pantalla explica que anular no es devolver (DEC-CAJ-143).",
+  "donde": "Dueño 23/12/2026 (vía Padre), acta A-66, punto B2. Dueño 23/12/2026 (vía Padre), acta A-65, punto 4. Padre, 23/12/2026: aprobó el plan de A3 y aceptó los textos por delegación. apps/web/ui/plantillas/caja/FormularioDeIngresoDeDinero.cliente.tsx"
 }

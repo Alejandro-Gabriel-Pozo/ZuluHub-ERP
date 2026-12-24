@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-143",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Anular un ingreso en efectivo pide siempre el permiso de devolver (delegable) y motivo, sin excepción por error de carga. Anular es «la plata nunca entró»; entregar plata es devolver.",
+  "que_cambia": "La pantalla lo dice. Nunca anular y devolver, ni dos veces (lo garantiza la base). Aplicado: primero se deshace. Sin permiso se carga el correcto. Falta saber si la venta en efectivo tiene el mismo hueco. Por construir.",
+  "donde": "Dueño 23/12/2026 (vía Padre), acta A-66, punto B2."
+}
