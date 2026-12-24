@@ -93,6 +93,7 @@ export function VentanaDeDesvincular({
       cancelar={cancelar}
       cerrar={cerrar}
       completo
+      proposito="confirmar"
     >
       <p>
         <b>{sucursal}</b>

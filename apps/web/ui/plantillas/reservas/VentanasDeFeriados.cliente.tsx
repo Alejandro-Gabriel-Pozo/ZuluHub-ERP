@@ -60,6 +60,7 @@ export function VentanaDeBajaDeFeriado({
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}
       completo
+      proposito="confirmar"
     >
       <p>{detalle}</p>
     </VentanaDeReservas>

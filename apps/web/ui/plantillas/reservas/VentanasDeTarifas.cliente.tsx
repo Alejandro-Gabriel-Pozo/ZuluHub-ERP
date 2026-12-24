@@ -150,6 +150,7 @@ export function VentanaDeEstado({
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}
       completo
+      proposito="confirmar"
     >
       <p>{nombre}</p>
     </VentanaDeReservas>
@@ -240,6 +241,7 @@ export function VentanaDeQuitarConcepto({
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}
       completo
+      proposito="confirmar"
     >
       <p>{producto}</p>
       <p>{textos.avisoDeQuitar}</p>
@@ -312,6 +314,7 @@ export function VentanaDeBajaDeTemporada({
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}
       completo
+      proposito="confirmar"
     >
       <p>{fechas}</p>
     </VentanaDeReservas>

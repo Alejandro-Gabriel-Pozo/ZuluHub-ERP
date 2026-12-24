@@ -178,6 +178,7 @@ export function VentanaDeQuitarRegla({
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}
       completo
+      proposito="confirmar"
     >
       <p>{titulo}</p>
       <p>{detalle}</p>

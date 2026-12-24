@@ -255,6 +255,7 @@ export function VentanaDeBajaDeTipoDeEmpresa({
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}
       completo
+      proposito="confirmar"
     >
       <p>{nombre}</p>
     </VentanaDeReservas>
