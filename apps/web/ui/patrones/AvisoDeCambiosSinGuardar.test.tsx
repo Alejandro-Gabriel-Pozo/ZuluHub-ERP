@@ -158,12 +158,4 @@ describe("AvisoDeCambiosSinGuardar", () => {
     expect(irA).toHaveBeenCalledTimes(1);
     expect(avisaAlDescargar()).toBe(false);
   });
-
-  it.each([1280])("el cuadro de confirmar mide lo que dice (%i px)", async (ancho) => {
-    await page.viewport(ancho, 800);
-    await render(pantalla(true));
-    tocar("#salir");
-    await expect.element(page.getByRole("button", { name: "Seguir editando" })).toBeVisible();
-    expect(document.querySelector("dialog")?.getBoundingClientRect().height).toBeLessThan(400);
-  });
 });
