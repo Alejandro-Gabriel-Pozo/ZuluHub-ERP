@@ -5,12 +5,7 @@ const FUENTE = {
     "Pedernal-docs: respuesta del dueño del 24/12/2026 transmitida por el orquestador (hoja 8, punto 6) y arquitectura/decisiones/registro/DEC-SAL-021.json del repositorio de código",
 } as const;
 const de = (...usos: string[]) => ({ usos, fuente: FUENTE }) as const;
-const DEL_ORQUESTADOR = {
-  decidio:
-    "SUPUESTO (DEC-SAL-026) del orquestador, 24/12/2026 (delegación de textos): para que el rechazo diga qué pasó y qué hacer (DEC-PAN-138); no estaba en la hoja 8",
-  donde:
-    "mensaje del orquestador a la sesión constructora, 24/12/2026; arquitectura/decisiones/registro/DEC-SAL-026.json",
-} as const;
+// Los dos textos de rechazo (la cuenta cambió; el agregado del «único plato») son SUPUESTO (DEC-SAL-026) aceptado por el orquestador, no del dueño: esta ficha solo declara textos con fuente del dueño.
 
 const ARCHIVOS = [
   "apps/web/ui/plantillas/salon/useCerrarSinConsumo.cliente.tsx",
@@ -29,15 +24,6 @@ const TEXTOS = {
   "salon.texto.mesa_cerrar_sin_consumo": de("botón de la cuenta y título de la confirmación"),
   "salon.texto.mesa_cerrar_sin_consumo_aviso": de("confirmación de cerrar sin consumo"),
   "salon.texto.mesa_cerrar_sin_cobrar": de("botón que confirma"),
-  "salon.error.cuenta_cambio": {
-    usos: ["rechazo de «Cerrar sin cobrar» cuando la cuenta cambió"],
-    fuente: DEL_ORQUESTADOR,
-  },
-  // El agregado «Si no hay nada para cobrar, pedile a alguien con el permiso…» tampoco estaba en la hoja 8 (DEC-SAL-026).
-  "salon.error.unico_plato_de_la_cuenta": {
-    usos: ["rechazo de «Anular» el último plato de una cuenta dividida"],
-    fuente: DEL_ORQUESTADOR,
-  },
 } as const;
 
 export const SIN_CONSUMO = { archivos: ARCHIVOS, boton: BOTON, textos: TEXTOS } as const;
