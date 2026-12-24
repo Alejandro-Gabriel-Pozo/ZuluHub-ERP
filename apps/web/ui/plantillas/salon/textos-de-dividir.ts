@@ -16,6 +16,7 @@ export type TextosDeDividir = Readonly<{
   faltaAsignar: string;
   cuentaVacia: string;
   confirmarDivision: string;
+  noSeDeshace: string;
   entero: string;
   porUnidades: string;
   compartido: string;
@@ -41,6 +42,7 @@ export function textosDeDividir(d: DiccionarioResuelto = {}): TextosDeDividir {
     faltaAsignar: texto(d, "salon.texto.unir_falta_asignar"),
     cuentaVacia: texto(d, "salon.texto.unir_cuenta_vacia"),
     confirmarDivision: texto(d, "salon.texto.unir_dividir_ahora"),
+    noSeDeshace: texto(d, "salon.texto.dividir_no_se_deshace"),
     entero: texto(d, "salon.texto.unir_entero"),
     porUnidades: texto(d, "salon.texto.unir_por_unidades"),
     compartido: texto(d, "salon.texto.unir_compartido"),

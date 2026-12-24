@@ -325,6 +325,7 @@ describe.skipIf(base === null)("cargar reserva de la web", () => {
             camaId: e.twin,
             adultos: "2",
             menores: "1",
+            // Esta pantalla no carga precios: un importe que llegue no se lee.
             importePactado: "150000.5",
           }),
           habitacionDelPedido(h2, e.conVarias, { camaId: e.matri }),
@@ -377,7 +378,7 @@ describe.skipIf(base === null)("cargar reserva de la web", () => {
       documento_numero: "12345678",
       adultos: 2,
       menores: 1,
-      importe: "150000.50",
+      importe: null,
       armado_id: e.conVarias,
       cama_id: e.twin,
     });
@@ -508,7 +509,7 @@ describe.skipIf(base === null)("cargar reserva de la web", () => {
     expect(libre.numero).toBe(antes + 1);
   });
 
-  it("CREAR: lo inválido es el genérico y no escribe: sin titular, sin habitaciones, armado que la habitación no admite, importe inválido, cama de otro armado, sin adultos y noches mal", async () => {
+  it("CREAR: lo inválido es el genérico y no escribe: sin titular, sin habitaciones, armado que la habitación no admite, cama de otro armado, sin adultos y noches mal", async () => {
     const e = await escenario();
     const otra = await nuevaHabitacion([e.conUna]); // solo admite el armado de una cama
     const [h1] = e.habitaciones;
@@ -528,26 +529,6 @@ describe.skipIf(base === null)("cargar reserva de la web", () => {
         {},
       ],
       ["armado inexistente", [habitacionDelPedido(h1, randomUUID())], {}],
-      [
-        "importe con letras",
-        [habitacionDelPedido(h1, e.conVarias, { camaId: e.twin, importePactado: "abc" })],
-        {},
-      ],
-      [
-        "importe con coma",
-        [habitacionDelPedido(h1, e.conVarias, { camaId: e.twin, importePactado: "1500,50" })],
-        {},
-      ],
-      [
-        "importe negativo",
-        [habitacionDelPedido(h1, e.conVarias, { camaId: e.twin, importePactado: "-5" })],
-        {},
-      ],
-      [
-        "importe como número de JavaScript",
-        [habitacionDelPedido(h1, e.conVarias, { camaId: e.twin, importePactado: 1500.5 })],
-        {},
-      ],
       ["cama de otro armado", [habitacionDelPedido(h1, e.conVarias, { camaId: e.unica })], {}],
       ["sin adultos", [habitacionDelPedido(h1, e.conVarias, { camaId: e.twin, adultos: "0" })], {}],
       [
