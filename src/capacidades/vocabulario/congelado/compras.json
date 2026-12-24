@@ -1898,6 +1898,193 @@
       "decision": "DEC-PAN-122"
     }
   },
+  "compras.adjuntos.titulo": {
+    "porDefecto": "Adjuntos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/adjuntos/textos-de-adjuntos.ts",
+        "nombre": "textosDeAdjuntos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-244"
+    }
+  },
+  "compras.adjuntos.vacio": {
+    "porDefecto": "Sin adjuntos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/adjuntos/textos-de-adjuntos.ts",
+        "nombre": "textosDeAdjuntos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-244"
+    }
+  },
+  "compras.adjuntos.archivo": {
+    "porDefecto": "Archivo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/adjuntos/textos-de-adjuntos.ts",
+        "nombre": "textosDeAdjuntos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-244"
+    }
+  },
+  "compras.adjuntos.subir": {
+    "porDefecto": "Subir archivo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/adjuntos/textos-de-adjuntos.ts",
+        "nombre": "textosDeAdjuntos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-244"
+    }
+  },
+  "compras.adjuntos.subiendo": {
+    "porDefecto": "Subiendo…",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/adjuntos/textos-de-adjuntos.ts",
+        "nombre": "textosDeAdjuntos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-244"
+    }
+  },
+  "compras.adjuntos.descargar": {
+    "porDefecto": "Descargar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/adjuntos/textos-de-adjuntos.ts",
+        "nombre": "textosDeAdjuntos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-244"
+    }
+  },
+  "compras.adjuntos.anular": {
+    "porDefecto": "Anular",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/adjuntos/textos-de-adjuntos.ts",
+        "nombre": "textosDeAdjuntos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-244"
+    }
+  },
+  "compras.adjuntos.anulado": {
+    "porDefecto": "Anulado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/adjuntos/textos-de-adjuntos.ts",
+        "nombre": "textosDeAdjuntos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-244"
+    }
+  },
+  "compras.adjuntos.motivo": {
+    "porDefecto": "Motivo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/adjuntos/textos-de-adjuntos.ts",
+        "nombre": "textosDeAdjuntos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-244"
+    }
+  },
+  "compras.adjuntos.error_tipo": {
+    "porDefecto": "Solo se pueden subir archivos PDF, JPG o PNG.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/adjuntos/textos-de-adjuntos.ts",
+        "nombre": "textosDeAdjuntos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-244"
+    },
+    "largoMaximo": 120
+  },
+  "compras.adjuntos.error_tamano": {
+    "porDefecto": "El archivo está vacío o pesa más de 10 MB. Elegí otro.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/adjuntos/textos-de-adjuntos.ts",
+        "nombre": "textosDeAdjuntos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-244"
+    },
+    "largoMaximo": 120
+  },
+  "compras.adjuntos.error_tope": {
+    "porDefecto": "Esta factura ya tiene 10 adjuntos. Anulá uno para subir otro.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/adjuntos/textos-de-adjuntos.ts",
+        "nombre": "textosDeAdjuntos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-244"
+    },
+    "largoMaximo": 120
+  },
+  "compras.adjuntos.error_subida": {
+    "porDefecto": "No se pudo subir el archivo. Probá de nuevo.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/adjuntos/textos-de-adjuntos.ts",
+        "nombre": "textosDeAdjuntos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-244"
+    },
+    "largoMaximo": 120
+  },
+  "compras.adjuntos.error_almacen": {
+    "porDefecto": "Los adjuntos no están disponibles. Avisá al administrador.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/adjuntos/textos-de-adjuntos.ts",
+        "nombre": "textosDeAdjuntos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-244"
+    },
+    "largoMaximo": 120
+  },
   "compras.cuenta.pagar_a_cuenta": {
     "porDefecto": "Pagar a cuenta",
     "usos": [

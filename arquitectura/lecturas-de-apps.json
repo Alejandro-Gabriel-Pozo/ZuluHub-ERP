@@ -283,6 +283,12 @@
     "apps/web/ui/plantillas/stock/movimientos/*",
     "apps/web/pantallas/pantalla-de-movimiento.tsx"
   ],
+  "test/web/ficha-de-adjuntos-de-factura.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/facturas/**",
+    "apps/web/app/s/app/acciones-de-adjuntos-de-factura.ts",
+    "apps/web/servidor/adjuntos-de-factura.ts",
+    "apps/web/ui/plantillas/compras/adjuntos/*"
+  ],
   "test/web/ficha-de-facturas.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/facturas/**",
     "apps/web/app/s/app/acciones-de-facturas.ts",

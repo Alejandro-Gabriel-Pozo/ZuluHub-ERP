@@ -192,6 +192,10 @@ describe.skipIf(base === null)(
       expect(await movimientos()).toBe(0);
       expect(await pagina.getByRole("link", { name: "Conciliar", exact: true }).count()).toBe(0);
       expect(await pagina.getByRole("heading", { name: "Conciliaciones" }).count()).toBe(0);
+      // La sección de adjuntos se lee sin almacén: el empleado la ve vacía y puede cargar (subir de verdad exige el almacén: lo cubren las pruebas de componente y de integración).
+      await pagina.getByRole("heading", { name: "Adjuntos" }).waitFor();
+      await pagina.getByText("Sin adjuntos", { exact: true }).waitFor();
+      expect(await pagina.getByRole("button", { name: "Subir archivo" }).count()).toBe(1);
       await sinViolacionesDeAxe();
       expect(vigilante.tomar()).toEqual([]);
     });

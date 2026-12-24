@@ -409,7 +409,8 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     // La diferencia que no se reparte entre sucursales (DEC-COM-232).
     // El aviso al anular una factura con productos que tomaron su costo (DEC-COM-236).
     // Las seis causas por las que no salió el correo de un pedido de pago (DEC-COM-237).
-    expect(Object.keys(de("compras"))).toHaveLength(405);
+    // Los 14 de la sección «Adjuntos» de una factura (DEC-COM-244).
+    expect(Object.keys(de("compras"))).toHaveLength(419);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",
