@@ -18,6 +18,7 @@ describe("la ficha del presupuesto", () => {
     await render(
       <PantallaDelPresupuesto
         acciones={acciones}
+        referencias={[]}
         ficha={{
           id: "p1",
           numero: 7,

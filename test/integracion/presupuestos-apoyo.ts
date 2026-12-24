@@ -39,6 +39,10 @@ const EN_ORDEN = [
     reversion: archivoDe("reversiones", "_revertir_emision_de_presupuesto.sql"),
   },
   {
+    migracion: archivoDe(".", "_referencia_de_presupuesto.sql"),
+    reversion: archivoDe("reversiones", "_revertir_referencia_de_presupuesto.sql"),
+  },
+  {
     migracion: archivoDe(".", "_respuesta_sin_envio.sql"),
     reversion: archivoDe("reversiones", "_revertir_respuesta_sin_envio.sql"),
   },

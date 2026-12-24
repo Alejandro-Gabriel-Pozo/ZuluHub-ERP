@@ -15,7 +15,11 @@ const FIRMAS: readonly (readonly [TipoDeImagen, readonly number[]])[] = [
 
 export function tipoDeImagenDe(bytes: Uint8Array): Resultado<TipoDeImagen, "IMAGEN_INVALIDA"> {
   if (bytes.length > TOPE_DE_BYTES_DE_LA_FIRMA) return err("IMAGEN_INVALIDA");
-  // Vacío o más corto que la firma: no coincide con ninguna.
-  const hallado = FIRMAS.find(([, inicio]) => inicio.every((b, i) => bytes[i] === b));
-  return hallado === undefined ? err("IMAGEN_INVALIDA") : ok(hallado[0]);
+  const tipo = tipoPorSusBytes(bytes);
+  return tipo === null ? err("IMAGEN_INVALIDA") : ok(tipo);
+}
+
+/** PNG o JPG según el comienzo de los bytes; `null` si no es ninguno (vacío o más corto que la firma del formato tampoco). */
+export function tipoPorSusBytes(bytes: Uint8Array): TipoDeImagen | null {
+  return FIRMAS.find(([, inicio]) => inicio.every((b, i) => bytes[i] === b))?.[0] ?? null;
 }

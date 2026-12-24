@@ -18,9 +18,15 @@ const DE_LA_PLANTILLA: FuenteDeTexto = {
 };
 const DE_LA_FIRMA: FuenteDeTexto = {
   decidio:
-    "PENDIENTE del dueño: propuestos para su hoja por el orquestador el 23/12/2026, sin aprobar todavía (DEC-VEN-127)",
+    "El dueño, 23/12/2026, aprobó el permiso y los textos de la firma al autorizar el mergeá del #1224 (DEC-VEN-127)",
   donde:
-    "arquitectura/decisiones/registro/DEC-VEN-127.json del repositorio de código; falta asentarlos en Pedernal-docs cuando el dueño conteste",
+    "arquitectura/decisiones/registro/DEC-VEN-127.json del repositorio de código; falta asentarlo en Pedernal-docs",
+};
+const DE_LAS_REFERENCIAS: FuenteDeTexto = {
+  decidio:
+    "El dueño, 23/12/2026: «orden de compra por archivo adjunto o confirmación y lo mismo el expediente»; las palabras, supuesto de Padre (DEC-VEN-129)",
+  donde:
+    "arquitectura/decisiones/registro/DEC-VEN-129.json del repositorio de código; falta asentarlo en Pedernal-docs",
 };
 const DE_VENCIDO: FuenteDeTexto = {
   decidio:
@@ -181,6 +187,32 @@ export const FICHA_DE_PRESUPUESTO = {
     "presupuestos.accion.emitir_y_enviar": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_FIRMA },
     "presupuestos.accion.descargar": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_FIRMA },
     "presupuestos.accion.ver_borrador": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_FIRMA },
+    "presupuestos.referencia.orden_de_compra": {
+      usos: [DEL_PRESUPUESTO],
+      fuente: DE_LAS_REFERENCIAS,
+    },
+    "presupuestos.referencia.expediente": { usos: [DEL_PRESUPUESTO], fuente: DE_LAS_REFERENCIAS },
+    "presupuestos.referencia.archivo": { usos: [DEL_PRESUPUESTO], fuente: DE_LAS_REFERENCIAS },
+    "presupuestos.referencia.adjuntar": { usos: [DEL_PRESUPUESTO], fuente: DE_LAS_REFERENCIAS },
+    "presupuestos.referencia.quitar": { usos: [DEL_PRESUPUESTO], fuente: DE_LAS_REFERENCIAS },
+    "presupuestos.referencia.marcar_sin_archivo": {
+      usos: [DEL_PRESUPUESTO],
+      fuente: DE_LAS_REFERENCIAS,
+    },
+    "presupuestos.referencia.marcado_sin_archivo": {
+      usos: [DEL_PRESUPUESTO],
+      fuente: DE_LAS_REFERENCIAS,
+    },
+    "presupuestos.referencia.descargar": { usos: [DEL_PRESUPUESTO], fuente: DE_LAS_REFERENCIAS },
+    "presupuestos.referencia.archivo_grande": {
+      usos: [DEL_PRESUPUESTO],
+      fuente: {
+        decidio:
+          "El dueño, 23/12/2026: «si el archivo supera 3,5 MB, el mensaje dice el límite»; las palabras, supuesto de la sesión (DEC-VEN-133)",
+        donde:
+          "arquitectura/decisiones/registro/DEC-VEN-133.json del repositorio de código; falta asentarlo en Pedernal-docs",
+      },
+    },
     "presupuestos.pdf.titulo": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_FIRMA },
     "presupuestos.pdf.borrador": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_FIRMA },
     "presupuestos.pdf.emitido": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_FIRMA },

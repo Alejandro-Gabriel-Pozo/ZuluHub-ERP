@@ -1,10 +1,10 @@
 {
   "id": "DEC-VEN-127",
   "fecha": "2026-12-23",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Firmar y marcar como enviado: permiso propio (gerente y administrador, delegable). Arma y guarda el PDF, que no cambia después. Sin texto ni aviso sobre la firma.",
   "que_cambia": "Los textos de los botones, del PDF y del permiso son palabras nuevas sin aprobar. Quién firma se cambia en la matriz. El PDF ya emitido no se rehace.",
-  "donde": "Padre 23/12/2026 (plan de P4b). Dueño, sobre el texto de la firma: «Sobre el texto de la firma no lo quiero»; migraciones/0224_emision_de_presupuesto.sql"
+  "donde": "Dueño vía Padre 23/12/2026: «si:» a «¿Aprobás el permiso y los textos de #1224 y me das el mergeá #1224?». Sobre la firma: «Sobre el texto de la firma no lo quiero»; migraciones/0224_emision_de_presupuesto.sql"
 }

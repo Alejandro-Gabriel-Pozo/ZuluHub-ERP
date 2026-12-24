@@ -1,0 +1,7 @@
+{
+  "grupo": "presupuestos (orden de compra y expediente)",
+  "archivos": "src/modulos/presupuestos/dominio/referencia.ts",
+  "minutos": 3,
+  "pruebas": "src/modulos/presupuestos/dominio/referencia.test.ts",
+  "nivel": "SERVIDOR"
+}

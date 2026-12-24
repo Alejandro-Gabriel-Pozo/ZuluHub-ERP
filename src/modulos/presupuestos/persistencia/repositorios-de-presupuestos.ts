@@ -5,6 +5,10 @@ import {
   type RepositorioDeEmisiones,
 } from "./repositorio-de-emisiones";
 import {
+  crearRepositorioDeReferencias,
+  type RepositorioDeReferencias,
+} from "./repositorio-de-referencias";
+import {
   crearRepositorioDePresupuestos,
   type RepositorioDePresupuestos,
 } from "./repositorio-de-presupuestos";
@@ -17,6 +21,7 @@ export type RepositoriosDePresupuestos = Readonly<{
   presupuestos: RepositorioDePresupuestos;
   plantillasDePresupuesto: RepositorioDePlantillas;
   emisionesDePresupuesto: RepositorioDeEmisiones;
+  referenciasDePresupuesto: RepositorioDeReferencias;
 }>;
 
 /** Los repositorios del módulo sobre la conexión de UNA transacción. */
@@ -28,5 +33,6 @@ export function crearRepositoriosDePresupuestos(db: {
     presupuestos: crearRepositorioDePresupuestos(conTablas),
     plantillasDePresupuesto: crearRepositorioDePlantillas(conTablas),
     emisionesDePresupuesto: crearRepositorioDeEmisiones(conTablas),
+    referenciasDePresupuesto: crearRepositorioDeReferencias(conTablas),
   };
 }
