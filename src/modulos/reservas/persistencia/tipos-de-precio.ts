@@ -97,11 +97,14 @@ export interface RepositorioDePrecio {
   ): Promise<readonly Cortesia[]>;
   /** La suma de los renglones vigentes (texto decimal, la hace la base); `null` si no hay ninguno. */
   total(empresa: EmpresaId, estadiaId: string): Promise<string | null>;
-  /** La suma de los renglones vigentes de cada noche de la estadía (texto decimal), en orden; `null` en una noche sin renglones. */
+  /**
+   * La suma de los renglones vigentes de cada noche de la estadía (texto decimal), en orden; `null` en una noche sin renglones. `regalable`: la noche no tiene precio o cobra algo (la compara la
+   * base: la pantalla no hace cuentas con el importe).
+   */
   totalPorNoche(
     empresaId: string,
     estadia: Readonly<{ id: string; entrada: string; salida: string }>,
-  ): Promise<readonly Readonly<{ noche: string; total: string | null }>[]>;
+  ): Promise<readonly Readonly<{ noche: string; total: string | null; regalable: boolean }>[]>;
   /** Vacía `estadia.importe_pactado` de una estadía abierta que pasa a tener renglones. */
   quitarImporteSuelto(empresa: EmpresaId, estadiaId: string): Promise<void>;
 }

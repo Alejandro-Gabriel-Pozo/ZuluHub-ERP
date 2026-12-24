@@ -1640,11 +1640,28 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
         }),
       );
       expect((await ver()).noches).toEqual([
-        { noche: dia(5), total: null },
-        { noche: dia(6), total: "30000.00" },
-        { noche: dia(7), total: "30000.00" },
+        { noche: dia(5), total: null, regalable: true },
+        { noche: dia(6), total: "30000.00", regalable: true },
+        { noche: dia(7), total: "30000.00", regalable: true },
       ]);
       expect((await ver()).total).toBe("60000.00");
+      // El borde: un centavo se puede regalar; «0.00», no.
+      const chica = await estadia();
+      valor(await casos.pactarPrecio(m.ctx(), aMano(chica.id, "0.03")));
+      const gratis = await estadia();
+      const enCero = { ...aMano(gratis.id, "0"), motivoDeCortesia: "Borde" };
+      valor(await casos.pactarPrecio(m.ctx(), enCero));
+      for (const [estadiaId, total, regalable] of [
+        [chica.id, "0.01", true],
+        [gratis.id, "0.00", false],
+      ] as const) {
+        const { noches } = valor(await consultas.precioDeLaEstadia(m.ctx(), { estadiaId }));
+        expect(noches.map((n) => [n.total, n.regalable])).toEqual([
+          [total, regalable],
+          [total, regalable],
+          [total, regalable],
+        ]);
+      }
       const suelta = await estadia({ importePactado: "1000" });
       const precio = valor(await consultas.precioDeLaEstadia(m.ctx(), { estadiaId: suelta.id }));
       expect(precio).toMatchObject({ noches: [], total: "1000.00" });

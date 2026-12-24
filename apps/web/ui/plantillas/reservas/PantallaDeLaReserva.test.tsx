@@ -245,12 +245,14 @@ describe("PantallaDeLaReserva", () => {
               {
                 noche: "2026-12-12",
                 total: "70000.00",
+                regalable: true,
                 conceptos: [{ id: "c1", producto: "Alojamiento", importe: "70000.00" }],
               },
-              { noche: "2026-12-13", total: null, conceptos: [] },
+              { noche: "2026-12-13", total: null, regalable: true, conceptos: [] },
               {
                 noche: "2026-12-14",
                 total: "0.00",
+                regalable: false,
                 conceptos: [{ id: "c2", producto: null, importe: "0.00" }],
               },
             ],
@@ -283,12 +285,13 @@ describe("PantallaDeLaReserva", () => {
               {
                 noche: "2026-12-12",
                 total: "75000.00",
+                regalable: true,
                 conceptos: [
                   { id: "c1", producto: "Alojamiento", importe: "70000.00" },
                   { id: "c2", producto: null, importe: "5000.00" },
                 ],
               },
-              { noche: "2026-12-13", total: null, conceptos: [] },
+              { noche: "2026-12-13", total: null, regalable: true, conceptos: [] },
             ],
             total: "75000.00",
           },

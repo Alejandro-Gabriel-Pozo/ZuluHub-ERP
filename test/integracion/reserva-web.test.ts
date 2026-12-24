@@ -488,12 +488,16 @@ describe.skipIf(base === null)("reserva de la web", () => {
     dato(await regalar(gratis));
     // Las otras noches sin precio no cambian.
     expect(await totales()).toEqual(["100.00", "0.00", null]);
+    // Lo decide la base: una noche que cobra o sin precio se puede regalar; una en cero, no.
+    expect((await noches()).map((n) => n.regalable)).toEqual([true, false, true]);
     const dos = await Promise.all([regalar(pedido(dia(2))), regalar(pedido(dia(2)))]);
     expect(dos.map((r) => r.ok).sort()).toEqual([false, true]);
     // La noche con precio, regalada: sus conceptos pasan a cero.
     const primera = (await noches())[0]?.conceptos.map((c) => c.id) ?? [];
     dato(await regalar(pedido(dia(0), primera)));
     expect(await totales()).toEqual(["0.00", "0.00", "0.00"]);
+    // Ya en cero no se vuelve a ofrecer.
+    expect((await noches()).map((n) => n.regalable)).toEqual([false, false, false]);
     const reporte = await consultas.cortesiasPorUsuarioYDia(a.ctx(), {
       sucursalId: a.sucursal,
       desde: dia(-1),

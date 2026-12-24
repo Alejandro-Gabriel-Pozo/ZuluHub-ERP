@@ -19,6 +19,7 @@ export type PrecioLeido = Readonly<{
   noches: readonly Readonly<{
     noche: string;
     total: string | null;
+    regalable: boolean;
     conceptos: readonly Readonly<{ id: string; producto: string | null; importe: string }>[];
   }>[];
   total: string | null;
@@ -54,9 +55,8 @@ export function precioDe(
         editar: conPrecio && puede.ajustar,
         quitar: conPrecio && puede.ajustar,
         copiar: conPrecio && faltan && puede.copiar,
-        // Una noche que ya está toda en cero no se vuelve a regalar.
-        cortesia:
-          puede.cortesia && (!conPrecio || n.conceptos.some((c) => Number(c.importe) !== 0)),
+        // Una noche que ya está en cero no se vuelve a regalar; lo decide el servidor.
+        cortesia: puede.cortesia && n.regalable,
       };
     }),
     total: { rotulo: texto(d, "ventas.venta.total"), importe: mostrar(precio.total) },
