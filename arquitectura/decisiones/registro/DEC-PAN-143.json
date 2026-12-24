@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-143",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Por ahora no hay pantalla «quién hizo qué».",
+  "que_cambia": "El registro se sigue guardando; se ve en los historiales que ya existen. Se puede pedir más adelante.",
+  "donde": "Dueño 24/12/2026, hoja 11 (vía Padre), punto 8 («8 B»); la descripción de la opción, según el orquestador. Acta A-73."
+}

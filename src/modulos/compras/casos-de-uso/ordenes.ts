@@ -6,7 +6,7 @@ import { crearDirectorioDePartes } from "../../clientes/publico";
 import { decidirPorHuella } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
 import { huellaDeLaOrden, leerOrden, type OrdenPedida } from "../dominio/orden-de-compra";
-import type { OrdenGuardada } from "../persistencia/repositorio-de-ordenes";
+import type { LineaDeOrdenGuardada, OrdenGuardada } from "../persistencia/repositorio-de-ordenes";
 import { autorizar, exigirAlcanceDeSucursal, traducir } from "./comun";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
@@ -206,6 +206,16 @@ function esLoMismo(
   );
 }
 
+/** Los renglones que guarda la constancia: la edición pisa cantidad y precio en el lugar, y sin esto lo anterior se pierde. Importes como texto decimal. */
+const detalleDeLineas = (
+  lineas: readonly Pick<LineaDeOrdenGuardada, "productoId" | "cantidadPedida" | "precioUnitario">[],
+) =>
+  lineas.map((l) => ({
+    productoId: l.productoId,
+    cantidad: l.cantidadPedida,
+    precio: l.precioUnitario,
+  }));
+
 /**
  * Editar una orden que sigue BORRADOR: cambia el proveedor, la sucursal, la entrega y las líneas. Guard `ordenes_de_compra.crear` (editar es seguir creando). Una línea se
  * identifica por su producto: la que ya estaba cambia de cantidad y precio, la que no está entre las pedidas se retira (no se borra) y la nueva se agrega al final. Desde que
@@ -291,12 +301,20 @@ export function armarEditarOrden(dependencias: DependenciasDeCompras) {
               sucursalId: guardada.sucursalDestinoId,
               entrega: guardada.entrega,
               renglones: lineas.filter((l) => !l.retirada).length,
+              detalle: detalleDeLineas(lineas.filter((l) => !l.retirada)),
             },
             despues: {
               proveedorId: orden.proveedorId,
               sucursalId: orden.sucursalId,
               entrega: orden.entrega,
               renglones: orden.lineas.length,
+              detalle: detalleDeLineas(
+                orden.lineas.map((l) => ({
+                  productoId: l.productoId,
+                  cantidadPedida: l.cantidad,
+                  precioUnitario: l.precio,
+                })),
+              ),
             },
           });
           return ok({ version: guardada.version + 1, sinCambios: false });

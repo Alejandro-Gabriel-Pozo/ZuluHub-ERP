@@ -2836,6 +2836,14 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/reserva"
     },
+    "reservas.opcionesDePrecio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.repartoDelPrecioAMano": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
     "reservas.estadiasSinPrecio": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/sin-precio"

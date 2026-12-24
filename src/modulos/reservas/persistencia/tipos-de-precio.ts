@@ -97,6 +97,8 @@ export interface RepositorioDePrecio {
     renglonIds: readonly string[],
     pactoId: string,
   ): Promise<number>;
+  /** El producto del último concepto cobrable que tuvo la estadía y ya se anuló (ni incluido ni menor incluido); `null` si no hubo. */
+  productoAnulado(empresa: EmpresaId, estadiaId: string): Promise<string | null>;
   /** Las estadías abiertas de la sucursal con alguna noche sin precio (y sin importe suelto), por fecha de entrada. */
   estadiasSinPrecio(empresa: EmpresaId, sucursalId: string): Promise<readonly EstadiaSinPrecio[]>;
   /** Las noches sin cargo otorgadas (a mano o por ajuste) en las sucursales dadas entre dos jornadas, con quién y cuándo. */
