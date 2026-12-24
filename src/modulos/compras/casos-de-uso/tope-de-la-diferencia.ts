@@ -1,5 +1,4 @@
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { ComprobanteCalculado } from "../dominio/comprobante";
 import {
   evaluarDiferenciaDelTotal,
   resolverLaDiferencia,
@@ -25,7 +24,7 @@ export type TopeDeLaDiferencia = Readonly<{
  * ya calculó `calcularComprobante` con las líneas validadas por el servidor (las alícuotas y los totales no vienen de la pantalla) y corre ANTES de escribir nada: el rechazo no deja rastro ni consume la clave.
  */
 export function resolverElTopeDeLaDiferencia(
-  calculado: ComprobanteCalculado,
+  calculado: Parameters<typeof evaluarDiferenciaDelTotal>[0],
   motivo: string | null,
   /** `true`: el comprobante se reparte entre dos o más sucursales (DEC-COM-232): fuera del tope no entra, ni con motivo. */
   seReparte = false,

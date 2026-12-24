@@ -479,6 +479,29 @@ describe("Ajustar imputación (GS-3)", () => {
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
   });
 
+  it("el rechazo por repartir una diferencia (DEC-COM-232) se muestra en pesos y deja volver a intentar", async () => {
+    const servidor = servidorFalso(() =>
+      Promise.resolve({
+        ok: false as const,
+        error: {
+          codigo: "COMPRAS_DIFERENCIA_NO_SE_REPARTE",
+          clave: "compras.error.diferencia_no_se_reparte",
+          presentacion: "AVISO",
+          parametros: { importe: "1234.50" },
+        } as never,
+      }),
+    );
+    await render(pantalla(servidor));
+    await userEvent.fill(page.getByLabelText("Casa central"), "60");
+    await userEvent.fill(page.getByLabelText("Norte"), "40");
+    await userEvent.type(page.getByLabelText("Motivo del ajuste"), "El medidor es compartido");
+    tocar(page.getByRole("button", { name: "Guardar" }));
+    await expect
+      .element(page.getByText("La diferencia es de $ 1.234,50", { exact: false }))
+      .toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Guardar" })).toBeEnabled();
+  });
+
   it("manda solo lo declarado (el reparto, el motivo, el ajuste que vio y la clave del intento); un doble toque es UN pedido; al terminar abre la ficha", async () => {
     const servidor = servidorFalso();
     const irA = vi.fn();
