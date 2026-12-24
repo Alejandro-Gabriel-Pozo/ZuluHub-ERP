@@ -90,6 +90,8 @@ async function cerrar(
   ) {
     return err("CUENTA_CAMBIO");
   }
+  // La parte de un plato compartido (lleva importe fijo) todavía no se anula sola: avisaría a cocina un plato que otra cuenta sigue teniendo, y si es la parte que descuenta el stock, la otra se cobraría sin descontarlo.
+  if (vigentes.some((l) => l.importeFijo !== null)) return err("PLATO_COMPARTIDO");
   const rotulo = await rotuloDeLaCuenta(tx, contexto, cuenta, clase.valor);
   if (!rotulo.ok) return rotulo;
 

@@ -9,6 +9,7 @@ import { useCerrarSinConsumo, type CierreHecho } from "./useCerrarSinConsumo.cli
 
 /** «Cerrar cuenta sin consumo» en Chromium (DEC-SAL-021): el botón solo con permiso y platos; el motivo es obligatorio; manda los platos que se vieron; un toque de más no manda dos; los avisos salen de a uno. */
 const platos = [{ id: "l1" }, { id: "l2" }] as unknown as readonly PlatoArmado[];
+const compartidos = [{ id: "l1", compartida: true }] as unknown as readonly PlatoArmado[];
 const cierre = (dato: CierreHecho) =>
   vi.fn<(pedido: unknown) => Promise<Respuesta<CierreHecho>>>(() =>
     Promise.resolve({ ok: true, dato }),
@@ -22,11 +23,13 @@ const aviso = (n: number) => ({
 function Banco({
   accion,
   conPlatos = true,
+  compartido = false,
   alRecargar = () => undefined,
   alAbrir = () => undefined,
 }: Readonly<{
   accion: ReturnType<typeof cierre> | null;
   conPlatos?: boolean;
+  compartido?: boolean;
   alRecargar?: () => void;
   alAbrir?: () => void;
 }>) {
@@ -51,7 +54,7 @@ function Banco({
   });
   return (
     <main>
-      {c.boton("c1", conPlatos ? platos : [])}
+      {c.boton("c1", conPlatos ? (compartido ? compartidos : platos) : [])}
       {c.hoja}
     </main>
   );
@@ -65,6 +68,11 @@ describe("Cerrar cuenta sin consumo", () => {
     await render(<Banco accion={null} />);
     expect(page.getByRole("button").elements()).toHaveLength(0);
     await render(<Banco accion={cierre({ avisos: [], yaExistia: false })} conPlatos={false} />);
+    expect(page.getByRole("button").elements()).toHaveLength(0);
+  });
+
+  it("con la parte de un plato compartido no hay botón", async () => {
+    await render(<Banco accion={cierre({ avisos: [], yaExistia: false })} compartido />);
     expect(page.getByRole("button").elements()).toHaveLength(0);
   });
 

@@ -61,7 +61,11 @@ export function useCerrarSinConsumo({
   const [aLaVista, setALaVista] = useState(1);
 
   const boton = (cuentaId: string | null, platos: readonly PlatoArmado[]) =>
-    accion === null || cuentaId === null || platos.length === 0 ? null : (
+    accion === null ||
+    cuentaId === null ||
+    platos.length === 0 ||
+    // Con la parte de un plato compartido todavía no se ofrece (el servidor también lo rechaza).
+    platos.some((p) => p.compartida) ? null : (
       <div>
         <Boton
           variante="secundaria"
