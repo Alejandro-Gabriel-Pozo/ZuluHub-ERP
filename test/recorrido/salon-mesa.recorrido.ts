@@ -227,9 +227,17 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
       "sin cebolla",
     );
 
+    // Con el plato sin enviar, junto a «Cobrar» apagado se lee qué hacer (DEC-SAL-017).
+    const sinEnviar = pagina.getByText(
+      "Hay productos sin enviar. Envialos o sacalos para poder cobrar.",
+    );
+    await sinEnviar.waitFor();
+    expect(await pagina.getByRole("button", { name: "Cobrar" }).isDisabled()).toBe(true);
+
     // Doble toque en «Enviar a cocina»: un solo envío y un solo diálogo de impresión.
     await pagina.getByRole("button", { name: "Enviar a cocina" }).dblclick();
     await pagina.getByText("Impresa").waitFor();
+    await sinEnviar.waitFor({ state: "detached" });
     expect(await filas("envio_de_comanda")).toBe(1);
     expect(await filas("trabajo_de_impresion")).toBe(1);
     expect(await impresiones()).toHaveLength(1);
@@ -322,6 +330,50 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     await pagina.getByText("1 × Medialuna").waitFor({ state: "attached" });
     // El toque solo abrió la hoja: nada se agregó (no hay una línea «1 × Café» en la mesa).
     expect(await pagina.getByText("1 × Café").count()).toBe(0);
+  });
+
+  it("cambiada la cuenta de la mesa 8 a la 9, «Cerrar servicio» nombra la 9 (donde está) y no la 8", async () => {
+    await ir("/salon/mesas/nueva");
+    await pagina.getByLabel("Número", { exact: true }).fill("9");
+    await pagina.getByLabel(/^Columna/).fill("7");
+    await pagina.getByLabel(/^Fila/).fill("2");
+    await pagina.getByLabel(/^Sillas/).fill("4");
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.waitForURL("**/salon/mesas");
+    await ir("/salon");
+    await pagina.getByRole("link", { name: "Mesa 8" }).click();
+    await pagina.waitForURL(/\/salon\/cuenta\/[0-9a-f-]{36}$/);
+    await pagina.getByRole("button", { name: "Cambiar de mesa" }).click();
+    await pagina
+      .getByRole("dialog")
+      .getByRole("button", { name: /Mesa 9/ })
+      .click();
+    await expect
+      .poll(() =>
+        contar(
+          "select count(*)::text as n from cuenta_consumo c join mesa m on m.id = c.ancla_id where c.empresa_id = $1 and c.estado = 'ABIERTA' and m.numero = 9",
+          [mundo.empresa],
+        ),
+      )
+      .toBe(1);
+    for (const ancho of [390, 1280]) {
+      await pagina.setViewportSize({ width: ancho, height: 844 });
+      await ir("/salon");
+      await pagina.getByRole("button", { name: "Cerrar servicio" }).click();
+      const aviso = pagina.getByRole("alert").filter({ hasText: "Mesas con cuenta abierta" });
+      await aviso
+        .getByRole("listitem")
+        .filter({ hasText: /^Mesa 9$/ })
+        .waitFor();
+      expect(
+        await aviso
+          .getByRole("listitem")
+          .filter({ hasText: /^Mesa 8$/ })
+          .count(),
+      ).toBe(0);
+    }
+    await pagina.setViewportSize(CELULAR);
+    expect(vigilante.tomar()).toEqual([]);
   });
 
   it("una mesa que no existe o un id mal formado dan el genérico, sin romper la página", async () => {

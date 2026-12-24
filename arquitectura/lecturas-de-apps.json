@@ -33,6 +33,7 @@
     "apps/web/app/**/page.tsx",
     "apps/plataforma/app/**/page.tsx"
   ],
+  "test/arquitectura/volver-en-todas.test.ts": ["apps/web/app/s/app/**/page.tsx"],
   "test/arquitectura/formularios-sin-reinicio.test.ts": [
     "apps/web/**/*.tsx",
     "apps/plataforma/**/*.tsx"

@@ -104,6 +104,14 @@ describe.skipIf(base === null)("salón: un producto oculto (carta real T8)", () 
       "select id from linea_cuenta where cuenta_id = $1",
       [cuenta],
     );
+    // Dividir exige todo enviado a cocina.
+    valorDe(
+      await m.salon.enviarACocina(e.gerente, {
+        envioId: nuevoId(),
+        cuentaId: cuenta,
+        claveIdempotencia: nuevaClave(),
+      }),
+    );
     const r = valorDe(
       await m.salon.dividirCuenta(e.gerente, {
         sucursalDeTrabajo: e.sucursal,

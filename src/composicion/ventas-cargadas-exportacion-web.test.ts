@@ -30,6 +30,7 @@ const FILA: ComprobanteDeLaLista = {
   importe: "1210.00",
   tratamiento: "CON_DESGLOSE",
   clienteId: null,
+  clienteNombre: null,
   receptorNombre: '=HYPERLINK("http://x","y")',
   receptorDocumento: "30712345678",
   sucursalId: "s1",

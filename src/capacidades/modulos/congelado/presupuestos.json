@@ -30,6 +30,10 @@
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
     },
+    "presupuestos.cambiar_datos_de_cobro": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
     "presupuestos.emitir": {
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"

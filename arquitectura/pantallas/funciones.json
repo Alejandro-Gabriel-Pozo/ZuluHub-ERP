@@ -2776,6 +2776,18 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas-cargadas/cargar"
     },
+    "venta_sin_emision.clienteParaCargar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
+    },
+    "venta_sin_emision.clientesParaCargar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
+    },
+    "venta_sin_emision.ticketsParaIncluir": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
+    },
     "venta_sin_emision.facturasParaUnaNota": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas-cargadas/cargar"
@@ -2819,6 +2831,10 @@
     "reservas.pactarPrecio": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.estadiasSinPrecio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/sin-precio"
     },
     "reservas.precioDeLaEstadia": {
       "estado": "CON_PANTALLA",

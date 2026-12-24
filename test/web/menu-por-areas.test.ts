@@ -411,6 +411,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "reservas.tarifas.titulo",
       ],
       [
+        "sin-precio",
+        "ventas",
+        "reservas",
+        "reservas",
+        "estadias.pactar_precio",
+        "/reservas/sin-precio",
+        "catalogo.precio.sin_precio",
+      ],
+      [
         "cortesias",
         "ventas",
         "reservas",
@@ -976,6 +985,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "armados",
     "camas",
     "tarifas",
+    "sin-precio",
     "cortesias",
     "clientes",
     "presupuestos",

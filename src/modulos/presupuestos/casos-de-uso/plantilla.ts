@@ -1,12 +1,13 @@
 import { createHash } from "node:crypto";
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import { accionesDeCaso } from "../../../capacidades/permisos/declaracion";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import { tipoDeImagenDe } from "../dominio/imagen-de-plantilla";
 import { datosDePlantillaDesdeEntrada, type EntradaDeDatosDePlantilla } from "../dominio/plantilla";
 import type { ImagenGuardada, PlantillaGuardada } from "../persistencia/repositorio-de-plantillas";
 import { esId, huellaDe, prepararCaso, type R } from "./comun";
-import type { DependenciasDePresupuestos } from "./contrato";
+import type { DependenciasDePresupuestos, TxDePresupuestos } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
 
 export type EntradaDeCargarImagen = Readonly<{
@@ -29,8 +30,32 @@ export type SalidaDeGuardarPlantilla = Readonly<{
   yaEstaba: boolean;
 }>;
 
+/** Los seis datos que solo cambia el gerente (DEC-VEN-126), como quedan en la constancia. */
+const datosProtegidos = (
+  d: Pick<PlantillaGuardada, "banco" | "tipoDeCuenta" | "cbu" | "alias" | "firmante">,
+  imagenId: string,
+) => ({
+  banco: d.banco,
+  tipoDeCuenta: d.tipoDeCuenta,
+  cbu: d.cbu,
+  alias: d.alias,
+  // «responsable», como el rótulo de la pantalla: la auditoría rechaza las claves que dicen «firma».
+  responsable: d.firmante,
+  imagenId,
+});
+
+/** El permiso de los datos de cobro y de firma, mirado dentro de la transacción. */
+const exigirDatosDeCobro = (
+  tx: TxDePresupuestos,
+  contexto: ContextoOperativo,
+  dependencias: DependenciasDePresupuestos,
+) =>
+  exigirAccion(dependencias.reglas, "presupuestos.cambiar_datos_de_cobro", () =>
+    tx.autorizacion.delActor(contexto),
+  );
+
 /**
- * Cargar la imagen de la firma (guard `presupuestos.configurar_documento`). El servidor mira los BYTES (PNG o JPG, con su tope), guarda el objeto en `archivos/<empresa>/<id>` ANTES de la
+ * Cargar la imagen de la firma (guards `presupuestos.configurar_documento` y `presupuestos.cambiar_datos_de_cobro`: la imagen de la firma es solo del gerente). El servidor mira los BYTES (PNG o JPG, con su tope), guarda el objeto en `archivos/<empresa>/<id>` ANTES de la
  * transacción (el almacén nunca pisa) y después la fila. Repetición: el mismo contenido devuelve la imagen ya cargada, sin escribir ni auditar. Si la transacción falla
  * queda un objeto huérfano que nadie cita.
  */
@@ -51,6 +76,8 @@ export function armarCargarImagenDePlantilla(dependencias: DependenciasDePresupu
       async (tx): Promise<R<ImagenGuardada | null>> => {
         const previo = await prepararCaso(tx, contexto, dependencias.reglas, acciones);
         if (!previo.ok) return previo;
+        const permiso = await exigirDatosDeCobro(tx, contexto, dependencias);
+        if (!permiso.ok) return permiso;
         return ok(await tx.plantillasDePresupuesto.imagenPorContenido(empresaId, huella));
       },
     );
@@ -85,6 +112,9 @@ export function armarCargarImagenDePlantilla(dependencias: DependenciasDePresupu
       async (tx): Promise<R<SalidaDeCargarImagen>> => {
         const previo = await prepararCaso(tx, contexto, dependencias.reglas, acciones);
         if (!previo.ok) return previo;
+        // Se vuelve a mirar en la transacción que escribe: pudo dejar de ser gerente mientras se guardaba el objeto.
+        const permiso = await exigirDatosDeCobro(tx, contexto, dependencias);
+        if (!permiso.ok) return permiso;
         const persona = previo.valor.persona;
         if (!(await tx.plantillasDePresupuesto.insertarImagen(empresaId, imagen, persona))) {
           // Otra carga del mismo contenido ganó, o el id es de otra imagen (o de otra empresa, que no se ve).
@@ -145,6 +175,13 @@ export function armarGuardarPlantilla(dependencias: DependenciasDePresupuestos) 
           return ok({ plantilla: vigente, yaEstaba: true });
         }
         if ((vigente?.version ?? 0) !== esperada) return err("VERSION_DESACTUALIZADA");
+        // Cambiar un dato de cobro o de firma pide además su permiso, que es solo del gerente. La base lo vuelve a exigir (0241).
+        const antes = vigente === null ? null : datosProtegidos(vigente, vigente.firmaId);
+        const despues = datosProtegidos(datos.valor, firmaId.toLowerCase());
+        if (huellaDe(antes) !== huellaDe(despues)) {
+          const permiso = await exigirDatosDeCobro(tx, contexto, dependencias);
+          if (!permiso.ok) return permiso;
+        }
         const firma = await repo.imagenPorId(empresaId, firmaId);
         if (firma === null) return err("IMAGEN_INVALIDA");
         const plantilla: PlantillaGuardada = {
@@ -164,9 +201,9 @@ export function armarGuardarPlantilla(dependencias: DependenciasDePresupuestos) 
           accion: "PLANTILLA_DE_PRESUPUESTO_GUARDADA",
           entidad: "plantilla_de_presupuesto",
           entidadId: plantilla.id,
-          antes: vigente === null ? null : { version: vigente.version, cbu: vigente.cbu },
-          // El CBU queda en la constancia: es adonde va la plata de quien paga.
-          despues: { version: plantilla.version, cbu: plantilla.cbu, imagenId: firmaId },
+          antes: vigente === null ? null : { version: vigente.version, ...antes },
+          // Los datos de cobro y de firma quedan en la constancia, anterior y nuevo: es adonde va la plata de quien paga y quién firma.
+          despues: { version: plantilla.version, ...despues },
         });
         return ok({ plantilla, yaEstaba: false });
       },

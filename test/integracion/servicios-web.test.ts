@@ -8,6 +8,7 @@ import {
   serviciosParaLaPantalla,
   type DependenciasDeServiciosWeb,
 } from "../../src/composicion/servicios-web";
+import { ok } from "../../src/primitivas/resultado/resultado";
 import { crearConsultasDeIdentidad } from "../../src/modulos/identidad/publico";
 import { crearConsultasDeServicio } from "../../src/modulos/ventas/publico";
 import {
@@ -49,6 +50,7 @@ describe.skipIf(base === null)("composición web: servicios de la sucursal", () 
       consultas: () => consultas,
       casosDeUso: () => m.casos,
       consultasDeIdentidad: () => identidad,
+      consultasDeSalon: () => ({ numerosDeMesaDeCuentas: () => Promise.resolve(ok([])) }),
       respuesta: { registrar: (x) => registrados.push(x) },
     };
   });

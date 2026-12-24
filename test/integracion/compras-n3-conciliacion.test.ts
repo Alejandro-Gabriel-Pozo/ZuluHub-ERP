@@ -605,6 +605,33 @@ describe.skipIf(base === null)("compras N3: factura sola y conciliación", () =>
     }
   });
 
+  it("la fecha de una conciliación es el día de Argentina: la de las 23:30 del 31/12 es del 31, aunque en UTC ya sea 1 de enero", async () => {
+    const m = await armar();
+    const recibida = await recibir(m, m.harina.producto, "2");
+    const f = await cargarFactura(m, [linea(m.harina.producto, "2000")], 2000);
+    const { conciliacionId } = valorDe(
+      await c.casos.conciliarFactura(m.e.gerente, {
+        clave: nuevoId(),
+        comprobanteId: f.comprobanteId,
+        asignaciones: [
+          { lineaDeFactura: 1, recepcionId: recibida, lineaDeRecepcion: 1, cantidad: "2000" },
+        ],
+      }),
+    );
+    // La hora la pone la base: se fija acá (sin disparadores, la tabla es de solo inserción para la aplicación).
+    await c.dueno.query("begin");
+    await c.dueno.query("set local session_replication_role = replica");
+    await c.dueno.query("update conciliacion set registrado_en = $2 where id = $1", [
+      conciliacionId,
+      "2027-01-01T02:30:00Z",
+    ]);
+    await c.dueno.query("commit");
+    const hechas = await c.consultas.conciliacionesDeFactura(m.e.gerente, {
+      comprobanteId: f.comprobanteId,
+    });
+    expect(hechas.ok && hechas.valor?.map((h) => h.fechaNegocio)).toEqual(["2026-12-31"]);
+  });
+
   it("I4: anular dos veces una factura sola es COMPROBANTE_ANULADO y no escribe; con conciliaciones vivas o con un pago vigente no se anula", async () => {
     const m = await armar();
     const recibida = await recibir(m, m.harina.producto, "2");

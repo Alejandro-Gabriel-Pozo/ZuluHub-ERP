@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-092",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Tope de 5000 precios solo al vincular varias juntas; de a una, siempre y todo o nada. Aviso: «Son demasiados precios para guardar de una vez. Cargalos en partes: vinculá de a una sucursal.»",
+  "que_cambia": "«Tampoco puede quedar trabado» no está confirmado: sigue pendiente en DEC-RES-098.",
+  "donde": "Dueño 24/12/2026 (hora Argentina), vía Padre, sobre el tope: «Con ese texto. Aunque sea una sola sucursal, se guarda todo o nada, y un doble clic no duplica precios.» Reemplaza el alcance del tope de DEC-RES-087."
+}

@@ -34,6 +34,13 @@ export function cargarUnComprobante(
       if (punto === undefined || punto.punto.sucursalId !== sucursalElegida) {
         return err("PUNTO_NO_ENCONTRADO");
       }
+      // El cliente solo se elige con «Pendiente de cobro», y el servidor comprueba que sea de la empresa y tenga la cuenta habilitada (no se confía en la lista de la pantalla).
+      const clienteId = pedido.clienteId ?? null;
+      if (clienteId !== null) {
+        if (pedido.cobro.tipo !== "A_CUENTA") return err("COBRO_INVALIDO");
+        const cliente = await d.consultas().clienteParaCargar(contexto, { clienteId });
+        if (!cliente.ok) return cliente;
+      }
       return d.casosDeUso().cargarComprobante(contexto, pedido);
     },
     (salida) => ({ id: salida.comprobante.id, yaExistia: salida.yaExistia }),

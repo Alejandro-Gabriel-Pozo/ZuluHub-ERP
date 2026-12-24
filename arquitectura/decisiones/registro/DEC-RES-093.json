@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-093",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Salida con saldo: se avisa y se deja continuar. Queda quién, cuándo y con cuánto; pasa a cuenta corriente solo si el cliente está identificado y habilitado; si no, queda en la estadía.",
+  "que_cambia": "El saldo lo calcula el servidor al confirmar y, si cambió, vuelve a avisar. «Sin precio» tiene su propio aviso. Lista de salidas con saldo o sin precio.",
+  "donde": "Dueño, 24/12/2026 (hora de Argentina), vía orquestador. Texto literal: autorizaciones-del-dueno.md, acta A-67."
+}

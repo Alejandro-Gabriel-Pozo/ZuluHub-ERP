@@ -6,6 +6,7 @@ import type { Dato } from "../../../puertos/sin-secretos";
 import {
   decidirAnulacion,
   movimientoAnulableDe,
+  type EntradaDeAnulacion,
   type ErrorDeAnulacion,
 } from "../dominio/anulacion";
 import { sumarImportes } from "../dominio/importes";
@@ -25,6 +26,8 @@ export type EntradaDeAnularMovimientoEnTx = Readonly<{
   puedeAnularDeOtros: boolean;
   /** `true` solo desde `anularIngresoDeDinero`: ver `EntradaDeAnulacion.anulaUnIngresoDeDinero` (la única excepción a «nunca un cobro»). */
   anulaUnIngresoDeDinero?: boolean | undefined;
+  /** Solo la anulación común: ver `EntradaDeAnulacion.desdeCaja`. */
+  desdeCaja?: EntradaDeAnulacion["desdeCaja"];
   /** Lo que la constancia `MOVIMIENTO_ANULADO` suma a lo de siempre (por ejemplo, la devolución a la que pertenece el egreso). */
   constanciaExtra?: Readonly<Record<string, Dato>> | undefined;
 }>;
@@ -82,6 +85,7 @@ export async function anularMovimientoEnTx(
     sesion: estadoDeLaSesion,
     actor: { personaId: persona, puedeAnularDeOtros: entrada.puedeAnularDeOtros },
     anulaUnIngresoDeDinero: entrada.anulaUnIngresoDeDinero,
+    desdeCaja: entrada.desdeCaja,
     motivo: entrada.motivo,
   });
   if (!espejo.ok) return err(espejo.error);
