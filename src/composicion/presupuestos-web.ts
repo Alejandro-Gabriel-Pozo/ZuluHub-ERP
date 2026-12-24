@@ -34,6 +34,7 @@ export type DependenciasDePresupuestosWeb = Readonly<{
 const GENERICO = { codigo: "CATALOGO_ACCION_NO_PERMITIDA" } as const;
 
 export function traducirErrorDePresupuestos(error: unknown): unknown {
+  if (error === "ALMACEN_NO_DISPONIBLE") return "ADJUNTOS_NO_DISPONIBLES";
   if (typeof error === "string") return Object.hasOwn(CODIGOS_PUBLICOS, error) ? error : GENERICO;
   return error;
 }
