@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-237",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El detalle de un pedido de pago dice por qué no salió cada correo, con seis frases cortas aceptadas por el orquestador con la delegación del 15/11 (filas 173 y 174)",
+  "que_cambia": "Debajo de «No se pudo enviar» aparece el porqué. El dueño pidió avisar que el correo no salió y por qué. Si se corrige: cambiar las frases en el catálogo",
+  "donde": "Orquestador, 23/12/2026. src/capacidades/vocabulario/textos-de-respuestas-de-pedidos.ts"
+}

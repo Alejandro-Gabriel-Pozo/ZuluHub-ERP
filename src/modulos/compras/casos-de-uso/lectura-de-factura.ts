@@ -63,6 +63,8 @@ export type ConciliacionDeFactura = Readonly<{
 }>;
 
 export type FichaDeFacturaSeparada = Readonly<{
+  /** Los productos que tomaron el costo de esta factura (por nombre); vacío en una anulada. */
+  productosConCostoTomado: readonly string[];
   comprobanteId: string;
   proveedorId: string;
   proveedorNombre: string | null;
@@ -202,7 +204,18 @@ export async function fichaDeFacturaSeparadaDentro(
     };
   });
 
+  // Para avisar antes de anular: anular no revierte esos costos (DEC-COM-235). Una anulada ya no lo necesita.
+  const conCostoTomado =
+    fila.estado === "ANULADO"
+      ? []
+      : await tx.productosParaCompras.deVarios(contexto.empresaId, [
+          ...(await tx.correccionesDeCompra.productosConCostoTomadoDe(contexto.empresaId, fila.id)),
+        ]);
+
   return ok({
+    productosConCostoTomado: conCostoTomado
+      .map((p) => p.nombre)
+      .sort((a, b) => a.localeCompare(b, "es-AR")),
     comprobanteId: fila.id,
     proveedorId: fila.proveedorId,
     proveedorNombre: nombres.get(fila.proveedorId) ?? null,

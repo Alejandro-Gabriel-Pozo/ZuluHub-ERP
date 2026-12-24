@@ -80,7 +80,9 @@ export function PantallaDeListaDePromociones({
                     <td role="cell" className={estilos["celdaDeAcciones"]}>
                       <div className={estilos["acciones"]}>
                         {f.hrefDeEditar === null ? null : (
-                          <EnlaceDeAccion href={f.hrefDeEditar}>{textos.editar}</EnlaceDeAccion>
+                          <EnlaceDeAccion href={f.hrefDeEditar} variante="secundaria">
+                            {textos.editar}
+                          </EnlaceDeAccion>
                         )}
                         {accion === undefined ? null : (
                           <FormularioDeEstadoDeSeccion

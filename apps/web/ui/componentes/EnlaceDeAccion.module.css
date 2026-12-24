@@ -32,3 +32,12 @@
 .enlace[data-variante="secundaria"]:active {
   background: var(--color-superficie);
 }
+
+/* La opción elegida de un grupo, como el botón marcado de `Boton` (`aria-pressed`): fondo y borde, no solo el color. */
+.enlace[aria-current="true"],
+.enlace[aria-current="true"]:hover,
+.enlace[aria-current="true"]:active {
+  background: var(--color-info-suave);
+  border-color: var(--color-info);
+  color: var(--color-texto);
+}

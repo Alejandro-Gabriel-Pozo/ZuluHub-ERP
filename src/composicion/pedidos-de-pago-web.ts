@@ -1,3 +1,4 @@
+import { causaDelEnvio, type CausaDelEnvio } from "../modulos/compras/publico";
 import { z } from "zod";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
@@ -44,7 +45,13 @@ export type PedidoParaLaFicha = PedidoParaLaLista &
       numero: number | null;
       importe: string;
     }>[];
-    envios: readonly Readonly<{ intento: number; enviado: boolean; registradoEn: string }>[];
+    envios: readonly Readonly<{
+      intento: number;
+      enviado: boolean;
+      registradoEn: string;
+      /** Por qué no salió; `null` si salió o no quedó un motivo reconocible. */
+      causa: CausaDelEnvio | null;
+    }>[];
   }>;
 
 type DeLaConsulta = Readonly<{
@@ -109,6 +116,7 @@ export function fichaDelPedidoDePago(
         intento: e.intento,
         enviado: e.resultado === "ENVIADO",
         registradoEn: e.registradoEn,
+        causa: causaDelEnvio(e.motivo),
       })),
     }),
   );

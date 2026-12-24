@@ -38,6 +38,84 @@
       "decision": "DEC-COM-223"
     }
   },
+  "compras.pedidos_de_pago.causa_pedido_anulado": {
+    "porDefecto": "El pedido se anuló antes de enviarlo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-237"
+    }
+  },
+  "compras.pedidos_de_pago.causa_proveedor_de_correo": {
+    "porDefecto": "El servicio de correo no lo pudo enviar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-237"
+    }
+  },
+  "compras.pedidos_de_pago.causa_se_reintenta": {
+    "porDefecto": "Falló el envío; se vuelve a intentar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-237"
+    }
+  },
+  "compras.pedidos_de_pago.causa_archivos": {
+    "porDefecto": "No se pudieron leer los archivos adjuntos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-237"
+    }
+  },
+  "compras.pedidos_de_pago.causa_factura_anulada": {
+    "porDefecto": "Se anuló una factura del pedido",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-237"
+    }
+  },
+  "compras.pedidos_de_pago.causa_deuda_cambiada": {
+    "porDefecto": "Hubo un pago o cambió la deuda de una factura",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-237"
+    }
+  },
   "compras.pedidos_de_pago.cerrar": {
     "porDefecto": "Cerrar pedido",
     "usos": [
@@ -698,7 +776,7 @@
     }
   },
   "compras.reemplazo.costo_no_cambia": {
-    "porDefecto": "El costo del stock no cambia; si hace falta, usá Corregir lo recibido",
+    "porDefecto": "El costo del stock no cambia",
     "usos": [
       {
         "como": "FUNCION",
@@ -707,7 +785,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-016"
+      "decision": "DEC-COM-236"
     }
   },
   "compras.orden.orden": {
@@ -715,6 +793,20 @@
   },
   "compras.orden.pedido": {
     "porDefecto": "Pedido"
+  },
+  "compras.factura.costo_no_cambia_al_anular": {
+    "porDefecto": "El costo del stock no cambia. Tomaron el costo de esta factura: {productos}",
+    "marcadores": ["productos"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/facturas/textos-de-facturas.ts",
+        "nombre": "textosDeFacturas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-236"
+    }
   },
   "compras.factura.cargada_por": {
     "porDefecto": "Cargada por",

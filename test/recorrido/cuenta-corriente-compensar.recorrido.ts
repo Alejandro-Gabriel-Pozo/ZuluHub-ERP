@@ -151,6 +151,19 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: compensar cuentas
     expect(await asientos("anula_a is null")).toBe("2");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
 
+    // En el celular la compensación hecha es un bloque: el motivo y «Anular» quedan dentro de la pantalla.
+    const tamano = pagina.viewportSize() ?? { width: 1280, height: 720 };
+    await pagina.setViewportSize({ width: 390, height: 844 });
+    for (const control of [
+      pagina.getByRole("textbox", { name: "Motivo de la anulación (obligatorio)" }),
+      pagina.getByRole("button", { name: "Anular", exact: true }),
+    ]) {
+      const caja = await control.boundingBox();
+      expect(caja).not.toBeNull();
+      expect((caja?.x ?? 0) + (caja?.width ?? 0)).toBeLessThanOrEqual(390);
+    }
+    await pagina.setViewportSize(tamano);
+
     await pagina
       .getByRole("textbox", { name: "Motivo de la anulación (obligatorio)" })
       .fill("Se cargó por error");

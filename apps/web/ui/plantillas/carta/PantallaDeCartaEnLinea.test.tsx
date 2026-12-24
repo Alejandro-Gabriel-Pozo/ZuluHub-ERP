@@ -98,6 +98,16 @@ describe("PantallaDeCartaEnLinea", () => {
       },
     });
 
+  it("el único botón pleno es «Guardar»; el de poner en línea es secundario", async () => {
+    await render(pantalla());
+    const variante = (name: string) =>
+      page.getByRole("button", { name, exact: true }).element().getAttribute("data-variante");
+    expect(variante("Guardar")).toBe("primaria");
+    expect(variante("Poner en línea")).toBe("secundaria");
+    const plenos = document.querySelectorAll('[data-variante="primaria"]');
+    expect([...plenos].map((e) => e.textContent)).toEqual(["Guardar"]);
+  });
+
   it("el botón de línea está al FINAL, después del contador (DEC-CAT-047); la insignia del estado queda arriba", async () => {
     await render(pantalla());
     const boton = page.getByRole("button", { name: "Poner en línea" }).element();

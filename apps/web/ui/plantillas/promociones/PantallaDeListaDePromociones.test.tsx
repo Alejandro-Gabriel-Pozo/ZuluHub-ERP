@@ -98,6 +98,14 @@ describe("PantallaDeListaDePromociones", () => {
     expect(page.getByRole("link", { name: "Editar", exact: true }).elements()).toHaveLength(0);
   });
 
+  it("el único botón pleno es «Nueva promoción»; «Editar» es secundario", async () => {
+    await render(pantalla([promocion(1, "Menú ejecutivo"), promocion(2, "Merienda")]));
+    const plenos = document.querySelectorAll('[data-variante="primaria"]');
+    expect([...plenos].map((e) => e.textContent)).toEqual(["Nueva promoción"]);
+    for (const editar of page.getByRole("link", { name: "Editar" }).elements())
+      expect(editar.getAttribute("data-variante")).toBe("secundaria");
+  });
+
   it("sin promociones sale «Todavía no hay promociones.» y «Nueva promoción»; sin permiso, solo el aviso", async () => {
     const { unmount } = await render(pantalla([]));
     await expect.element(page.getByText("Todavía no hay promociones.")).toBeVisible();
