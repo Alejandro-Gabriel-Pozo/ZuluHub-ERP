@@ -85,15 +85,12 @@ describe.skipIf(base === null)("recorrido de los rechazos de tarifas", () => {
   it("con otro guardado en curso lo dice, conserva lo escrito y reintentar después guarda", async () => {
     await abrirLaFicha();
     const { dueno } = mundo.mundo;
-    let ventana;
+    const ventana = await editar(pagina, "Rack nuevo");
     await dueno.query("begin");
     try {
       // Lo mismo que hace un guardado: tener la tarifa tomada.
       await dueno.query("select id from tarifa where id = $1 for no key update", [tarifaId]);
-      ventana = await editar(pagina, "Rack nuevo");
-      await esperarLaAccion(pagina, () =>
-        ventana!.getByRole("button", { name: "Guardar" }).click(),
-      );
+      await esperarLaAccion(pagina, () => ventana.getByRole("button", { name: "Guardar" }).click());
       await ventana.getByText(EN_GUARDADO).waitFor();
     } finally {
       await dueno.query("rollback");
