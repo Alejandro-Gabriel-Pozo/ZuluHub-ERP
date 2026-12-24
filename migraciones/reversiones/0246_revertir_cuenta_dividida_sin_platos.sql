@@ -8,8 +8,8 @@
 --
 -- Solo borra su propia fila del registro `migracion`, para poder volver a aplicarla. Se puede repetir sin que cambie nada.
 
-DROP TRIGGER IF EXISTS cuenta_hija_con_platos ON linea_cuenta;
-DROP FUNCTION IF EXISTS cuenta_hija_con_platos();
+DROP TRIGGER IF EXISTS cuenta_hija_sin_platos ON linea_cuenta;
+DROP FUNCTION IF EXISTS cuenta_hija_sin_platos();
 
 DO $$
 BEGIN

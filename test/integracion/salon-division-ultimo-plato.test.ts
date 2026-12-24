@@ -213,7 +213,7 @@ describe.skipIf(base === null)("salón: una cuenta dividida no queda sin platos"
     await m.dueno.query(sql);
     expect(
       await m.contar(
-        "select count(*) as n from pg_trigger where tgname = 'cuenta_hija_con_platos'",
+        "select count(*) as n from pg_trigger where tgname = 'cuenta_hija_sin_platos'",
         [],
       ),
     ).toBe(0);
