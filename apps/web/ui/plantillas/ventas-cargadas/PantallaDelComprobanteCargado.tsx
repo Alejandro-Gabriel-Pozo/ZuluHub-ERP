@@ -18,7 +18,7 @@ export type PropsDePantallaDelComprobanteCargado = Readonly<{
 
 /**
  * El detalle de un comprobante cargado, de solo lectura (CVC-3b-2; maqueta v14, estado 5 recortado a lo que 3b ya lee): fecha, cliente, sucursal, total y medio de pago guardado; los conceptos con su importe (no en un
- * tique ni en una factura T: de ellos solo sale el total); «Notas sobre esta factura»; y la «Historia». El anulado muestra «Anulado» y su motivo o por cuál se reemplazó. «Anular» (CVC-3d-2a) solo con permiso y en un comprobante que no está anulado; sin «Volver» (S-4 de la ficha). El título lo pone el armazón (el único `h1`). Sin ningún texto propio: todo llega resuelto.
+ * tique ni en una factura T: de ellos solo sale el total); «Notas sobre esta factura»; y la «Historia». El anulado muestra «Anulado» y su motivo o por cuál se reemplazó. «Anular» (CVC-3d-2a) solo con permiso y en un comprobante que no está anulado; sin «Volver» propio: el de la flecha junto al título lo pone el armazón (DEC-PAN-132). El título lo pone el armazón (el único `h1`). Sin ningún texto propio: todo llega resuelto.
  */
 export function PantallaDelComprobanteCargado({
   detalle,

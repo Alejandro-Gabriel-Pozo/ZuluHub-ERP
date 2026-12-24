@@ -10,7 +10,7 @@ import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
  */
 const base = inject("baseDePruebas");
 
-describe.skipIf(base === null)("recorrido de «Volver» (caja, catálogo, compras y cuenta)", () => {
+describe.skipIf(base === null)("recorrido de «Volver» (todas las áreas)", () => {
   let mundo: MundoDelRecorrido;
   let navegador: Browser;
   let pagina: Page;
@@ -19,7 +19,7 @@ describe.skipIf(base === null)("recorrido de «Volver» (caja, catálogo, compra
   beforeAll(async () => {
     if (base === null) return;
     mundo = await armarMundoDelRecorrido(base, {
-      modulosAdicionales: ["caja", "catalogo", "compras"],
+      modulosAdicionales: ["caja", "catalogo", "compras", "stock", "presupuestos"],
       activarModulosEnDesarrollo: true,
     });
     productoId = await productoDeBase(mundo.mundo.dueno, mundo.empresa, {
@@ -95,6 +95,20 @@ describe.skipIf(base === null)("recorrido de «Volver» (caja, catálogo, compra
     await pagina.locator('a[href="/cuenta/usuarios"]').first().click();
     await pagina.waitForURL(`${mundo.url}/cuenta/usuarios`);
     await volverA("/cuenta");
+  });
+
+  it("stock: desde Existencias se entra a «Entrada» y «Volver» va a Movimientos, su padre fijo", async () => {
+    await porElMenu("/stock/existencias");
+    await pagina.getByRole("link", { name: "Entrada", exact: true }).click();
+    await pagina.waitForURL(`${mundo.url}/stock/movimientos/entrada`);
+    await volverA("/stock/movimientos");
+  });
+
+  it("presupuestos: menú → lista → «Nuevo presupuesto» y «Volver» regresa a la lista", async () => {
+    await porElMenu("/presupuestos");
+    await pagina.getByRole("link", { name: "Nuevo presupuesto", exact: true }).click();
+    await pagina.waitForURL(`${mundo.url}/presupuestos/nuevo`);
+    await volverA("/presupuestos");
   });
 
   it("al cargar la dirección directamente, la flecha ya viene con el destino correcto", async () => {

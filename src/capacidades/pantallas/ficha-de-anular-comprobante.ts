@@ -6,7 +6,7 @@ import type { FichaDeVentasCargadas } from "./ficha-de-ventas-cargadas";
  * del detalle se ofrece solo con `ventas_cargadas.anular` (gerente y administrador; el operador no) y en un comprobante que no está anulado. «Corregir» llega en 3d-2b.
  * La comprueba `test/web/ficha-de-anular-comprobante.test.ts`. Previene: un botón o un texto que nadie aprobó y una ruta que se mueve sin que la ficha lo note.
  *
- * SUPUESTOS DE 3d-2a (DEC-CVC-050): pantalla propia y no modal; sin «Volver» ni confirmación aparte (el motivo y el botón apagado hasta escribirlo son la confirmación); un comprobante ya anulado se ve como siempre, sin formulario.
+ * SUPUESTOS DE 3d-2a (DEC-CVC-050): pantalla propia y no modal; sin confirmación aparte (el motivo y el botón apagado hasta escribirlo son la confirmación); un comprobante ya anulado se ve como siempre, sin formulario. El «Volver» lo pone el armazón (DEC-PAN-132).
  */
 
 const DE_LA_MAQUETA = {
