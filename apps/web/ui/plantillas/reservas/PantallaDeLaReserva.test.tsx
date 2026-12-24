@@ -4,6 +4,7 @@ import { describe, expect, it, vi, type Mock } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import "../../tokens.css";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import type { AccionesLigadas } from "./AccionesDeLaHabitacion.cliente";
 import { armarLaReserva, type DatosDeLaReserva } from "./modelo-de-la-reserva";
@@ -317,6 +318,63 @@ describe("PantallaDeLaReserva", () => {
           }}
         />,
       );
+
+    it("de 360 a 1280 px la tabla del precio no sale de la tarjeta", async () => {
+      const grande: DatosDeLaReserva = {
+        ...CON_NOCHES,
+        habitaciones: CON_NOCHES.habitaciones.map((h) => ({
+          ...h,
+          precio: h.precio === null ? null : { ...h.precio, total: "1304567.89" },
+        })),
+      };
+      const antes = document.body.style.fontFamily;
+      try {
+        for (const letra of [antes, "'DejaVu Sans', Verdana, sans-serif"]) {
+          document.body.style.fontFamily = letra;
+          for (const ancho of [360, 390, 768, 1280]) {
+            await page.viewport(ancho, 1800);
+            const { unmount } = await render(
+              <PantallaDeLaReserva
+                reserva={armarLaReserva(grande, {
+                  ajustarPrecio: true,
+                  copiarPrecio: true,
+                  darCortesia: true,
+                })}
+                acciones={{}}
+                precios={{
+                  e1: {
+                    "2026-12-12": {
+                      editar: accion,
+                      quitar: accion,
+                      copiar: accion,
+                      cortesia: accion,
+                    },
+                    "2026-12-13": { cortesia: accion },
+                  },
+                }}
+              />,
+            );
+            const tabla = tarjeta("101").getByRole("table").element();
+            const borde = (tabla.closest("li") as HTMLElement).getBoundingClientRect().right;
+            for (const e of [tabla, ...tabla.querySelectorAll("th, td, button")]) {
+              expect(e.getBoundingClientRect().right).toBeLessThanOrEqual(borde);
+            }
+            expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+            expect(tarjeta("101").getByRole("row").elements()).toHaveLength(3);
+            const botones = [...tabla.querySelectorAll("button")];
+            botones[0]?.focus();
+            for (const boton of botones.slice(1)) {
+              await userEvent.tab();
+              expect(document.activeElement).toBe(boton);
+            }
+            await unmount();
+          }
+        }
+      } finally {
+        document.body.style.fontFamily = antes;
+        await page.viewport(390, 844);
+      }
+    });
 
     it("sin permiso no hay botones", async () => {
       await conPrecios({});
