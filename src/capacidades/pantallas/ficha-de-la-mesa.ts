@@ -1,3 +1,4 @@
+import { TEXTOS_DE_COBRAR_DE_LA_MESA } from "./textos-de-cobrar-de-la-mesa";
 import { TEXTOS_DE_VOLVER_DE_LA_MESA } from "./textos-de-volver-de-la-mesa";
 import type { FichaDePantalla } from "./ficha-de-mesas";
 import { TEXTOS_DE_CAPACIDAD } from "./textos-de-capacidad-de-la-mesa";
@@ -207,6 +208,7 @@ export const FICHA_DE_LA_MESA = {
     },
     "salon.texto.mesa_liberar_mesa": { usos: [USO_DE_LA_PANTALLA], fuente: MAQUETA_APROBADA },
     "salon.texto.mesa_cambiar_de_mesa": { usos: [USO_DE_LA_PANTALLA], fuente: MAQUETA_APROBADA },
+    ...TEXTOS_DE_COBRAR_DE_LA_MESA,
     "salon.texto.mesa_pasar_a_la_mesa": {
       usos: ["título de la hoja de cambio de mesa"],
       fuente: MAQUETA_APROBADA,

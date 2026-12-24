@@ -108,6 +108,20 @@
   "salon.texto.mesa_cambiar_de_mesa": {
     "porDefecto": "Cambiar de mesa"
   },
+  "salon.texto.mesa_enviar_antes_de_cobrar": {
+    "porDefecto": "Enviá el pedido a la cocina para poder cobrar.",
+    "largoMaximo": 60,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/modelo-de-la-mesa.ts",
+        "nombre": "textosDeLaMesa"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-SAL-017"
+    }
+  },
   "salon.texto.mesa_pasar_a_la_mesa": {
     "porDefecto": "Pasar a la mesa"
   },
