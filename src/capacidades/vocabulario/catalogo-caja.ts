@@ -112,6 +112,20 @@ export const TEXTOS_DE_CAJA = {
   ...TEXTOS_DE_CAJA_FUERTE,
   ...TEXTOS_DE_MOVIMIENTOS_DE_CAJA,
   ...TEXTOS_DE_INGRESO_DE_DINERO,
+  /** FUENTE PENDIENTE (DEC-CAJ-147): falta la aprobación del dueño; el PR no se mergea antes. */
+  "caja.error.se_anula_en_compras": {
+    porDefecto:
+      "Es de Compras. Anulá ahí el pago o el reintegro, o pedíselo a quien administra Compras.",
+    largoMaximo: 160,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-caja.ts",
+        nombre: "traducirErrorDeCaja",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-147" },
+  },
   "caja.error.sin_efectivo_suficiente": {
     porDefecto: "No hay efectivo suficiente en la caja para esta salida.",
     usos: [

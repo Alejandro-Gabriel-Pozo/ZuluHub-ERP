@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-147",
+  "fecha": "2026-12-24",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Si la base frena la anulación en Caja de un pago o reintegro vigente, se lee: «Es de Compras. Anulá ahí el pago o el reintegro, o pedíselo a quien administra Compras.»",
+  "que_cambia": "Un texto nuevo para un rechazo que hoy ninguna pantalla provoca. Se reescribe sin tocar nada más. El PR no se mergea sin el OK del dueño.",
+  "donde": "Padre, 24/12/2026: pidió un texto con salida para la regla de la base (migración 0244). src/capacidades/vocabulario/catalogo-caja.ts"
+}

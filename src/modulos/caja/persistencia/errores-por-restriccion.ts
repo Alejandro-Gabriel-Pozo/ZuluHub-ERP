@@ -127,6 +127,9 @@ export const ERRORES_DE_CAJA_POR_RESTRICCION: Readonly<Record<string, string>> =
   movimiento_de_caja_fuerte_pata_incoherente: "NO_TRADUCIDA",
   movimiento_de_caja_fuerte_anulacion_incoherente: "NO_TRADUCIDA",
   movimiento_caja_par_de_caja_fuerte: "MOVIMIENTO_NO_ANULABLE",
+  // 0244 (DEC-CAJ-146): el pago o el reintegro de proveedor sigue vigente; se anula desde Compras. Antes decide el servidor.
+  movimiento_caja_anulacion_de_pago_vigente: "MOVIMIENTO_DE_COMPRAS",
+  movimiento_caja_anulacion_de_reintegro_vigente: "MOVIMIENTO_DE_COMPRAS",
   // movimiento_caja
   movimiento_caja_pkey: "NO_TRADUCIDA",
   movimiento_caja_empresa_fkey: "NO_TRADUCIDA",
