@@ -30,7 +30,7 @@ export function PantallaSinPrecio({
               <th scope="col">{sinPrecio.columnas.titular}</th>
               <th scope="col">{sinPrecio.columnas.entrada}</th>
               <th scope="col">{sinPrecio.columnas.salida}</th>
-              <th scope="col" />
+              <td />
             </tr>
           </thead>
           <tbody>

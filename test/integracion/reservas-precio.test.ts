@@ -280,9 +280,10 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
       expect(error(await consultas.estadiasSinPrecio(soloVer, { sucursalId: m.sucursal }))).toBe(
         "SIN_PERMISO",
       );
+      // Otra empresa, aun con el id de la sucursal ajena, no ve ninguna fila.
       expect(
-        error(await consultas.estadiasSinPrecio(otra.ctx(), { sucursalId: m.sucursal })),
-      ).not.toBeNull();
+        valor(await consultas.estadiasSinPrecio(otra.ctx(), { sucursalId: m.sucursal })),
+      ).toEqual([]);
     });
   });
 
