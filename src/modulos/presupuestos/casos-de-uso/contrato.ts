@@ -14,6 +14,8 @@ import type { RepositorioDePresupuestos } from "../persistencia/repositorio-de-p
 /** Lee de donde vive cada dato lo que va en el membrete; la arma la composición sobre la conexión de la transacción. */
 export type LecturaDelMembrete = Readonly<{
   leer(empresa: EmpresaId, sucursal: SucursalId, ahora: Date): Promise<Membrete>;
+  /** La razón social vigente del emisor principal, o `null`: es la que se propone como titular de la cuenta. */
+  razonSocial(empresa: EmpresaId, ahora: Date): Promise<string | null>;
 }>;
 
 /** Lo que recibe el trabajo de una transacción de Presupuestos (ADR-004): los casos de uso solo ven estas interfaces. */

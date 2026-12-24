@@ -2356,6 +2356,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "plantilla_de_presupuesto.firma_id",
           "plantilla_de_presupuesto.huella",
           "plantilla_de_presupuesto.creada_por",
+          "plantilla_de_presupuesto.titular",
           // 0218: presupuestos
           "contador_de_presupuesto.empresa_id",
           "contador_de_presupuesto.ultimo",

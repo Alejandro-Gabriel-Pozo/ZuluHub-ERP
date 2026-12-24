@@ -114,6 +114,7 @@ describe.skipIf(base === null)("presupuestos: firmar y el PDF", () => {
           alias: "",
           firmante: "Persona de Prueba",
           cargo,
+          titular: "",
         },
         firmaId,
       }),

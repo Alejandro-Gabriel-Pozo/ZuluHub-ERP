@@ -83,6 +83,7 @@ const DATOS_DE_LA_PLANTILLA = z.object({
   alias: texto,
   firmante: texto,
   cargo: texto,
+  titular: texto,
 });
 /** La página fija el id de la versión, la versión que se vio y la firma vigente; del formulario salen solo los datos. */
 const FORMA_DE_PLANTILLA = z.object({

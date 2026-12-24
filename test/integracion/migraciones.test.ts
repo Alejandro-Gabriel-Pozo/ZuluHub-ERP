@@ -234,6 +234,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0249_cuenta_cerrada_sin_consumo.sql",
         "0250_no_anular_ingreso_aplicado.sql",
         "0251_no_anular_caja_de_compras_vigente.sql",
+        "0252_titular_y_cargo_solo_gerente.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -449,6 +450,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0249_cuenta_cerrada_sin_consumo.sql",
           "0250_no_anular_ingreso_aplicado.sql",
           "0251_no_anular_caja_de_compras_vigente.sql",
+          "0252_titular_y_cargo_solo_gerente.sql",
         ],
       });
     } finally {
@@ -771,6 +773,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0249_cuenta_cerrada_sin_consumo.sql",
         "0250_no_anular_ingreso_aplicado.sql",
         "0251_no_anular_caja_de_compras_vigente.sql",
+        "0252_titular_y_cargo_solo_gerente.sql",
       ]);
     } finally {
       await aparte.destruir();
