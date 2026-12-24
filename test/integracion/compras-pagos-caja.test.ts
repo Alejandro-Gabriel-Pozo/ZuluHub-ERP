@@ -298,13 +298,13 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
     expect(await movimientos(m.caja.sesionId)).toBe(1);
   });
 
-  it("LA BASE (0244): el egreso de un pago de factura VIGENTE no se anula por fuera; anulado desde Compras, la anulación pasa", async () => {
+  it("LA BASE (0251): el egreso de un pago de factura VIGENTE no se anula por fuera; anulado desde Compras, la anulación pasa", async () => {
     const m = await armar();
     valorDe(await c.casos.declararPago(m.e.gerente, pedido(m, m.caja.cajaId)));
     const dueno = new pg.Client({ connectionString: c.propia.base.dueno });
     await dueno.connect();
     try {
-      // Sin el disparador del alta (exige el contexto firmado): se prueba SOLO la regla diferida de 0244.
+      // Sin el disparador del alta (exige el contexto firmado): se prueba SOLO la regla diferida de 0251.
       await dueno.query("alter table movimiento_caja disable trigger movimiento_caja_alta");
       await expect(
         dueno.query(

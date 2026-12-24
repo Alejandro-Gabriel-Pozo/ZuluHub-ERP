@@ -46,7 +46,7 @@ type ErrorPropio =
   | "CLAVE_REUTILIZADA"
   | "MOVIMIENTO_NO_ENCONTRADO"
   | "MOVIMIENTO_CON_DEVOLUCION"
-  /** La base frenó la anulación de un pago o un reintegro de proveedor vigente (0244): se anula desde Compras. */
+  /** La base frenó la anulación de un pago o un reintegro de proveedor vigente (0251): se anula desde Compras. */
   | "MOVIMIENTO_DE_COMPRAS";
 
 export type ErrorAlAnularMovimientoDeCaja =

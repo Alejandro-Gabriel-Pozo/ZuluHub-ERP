@@ -1,17 +1,17 @@
--- 0244_no_anular_caja_de_compras_vigente: no se confirma la anulación en caja de un pago o de un reintegro de proveedor que siga VIGENTE: la operación se anula en la MISMA transacción (DEC-CAJ-146).
+-- 0251_no_anular_caja_de_compras_vigente: no se confirma la anulación en caja de un pago o de un reintegro de proveedor que siga VIGENTE: la operación se anula en la MISMA transacción (DEC-CAJ-146).
 -- Previene: la plata que vuelve o sale de la caja con el pago o el reintegro todavía vigentes. Hasta acá lo impedía solo el servidor.
 -- El movimiento se reconoce por su clave («egreso_pago_a_proveedor_<pago>», «ingreso_reintegro_de_proveedor_<reintegro>»), que está en la fila y no cambia. El pago puede ser de una factura
 -- (`pago_de_comprobante`, se anula con su estado) o a cuenta (`pago_a_proveedor`, se anula con un espejo). La caja fuerte ya la cuida 0215.
 -- ADITIVA: una función y un disparador; no toca datos ni filas existentes (las anulaciones ya hechas quedan como están: rige solo para las nuevas).
 -- DIFERIDO al confirmar: Compras anula el movimiento y la operación en la misma transacción; se mira cómo queda al final.
--- Reversión: migraciones/reversiones/0244_revertir_no_anular_caja_de_compras_vigente.sql
+-- Reversión: migraciones/reversiones/0251_revertir_no_anular_caja_de_compras_vigente.sql
 DO $$
 BEGIN
   IF to_regclass('public.pago_a_proveedor') IS NULL OR to_regclass('public.pago_de_comprobante') IS NULL OR to_regclass('public.reintegro_de_proveedor') IS NULL THEN
-    RAISE EXCEPTION '0244 necesita los pagos y los reintegros de proveedor aplicados antes' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0251 necesita los pagos y los reintegros de proveedor aplicados antes' USING ERRCODE = '55000';
   END IF;
   IF to_regprocedure('public.anulacion_de_caja_exigir_compra_anulada()') IS NOT NULL THEN
-    RAISE EXCEPTION '0244 ya está aplicada' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0251 ya está aplicada' USING ERRCODE = '55000';
   END IF;
 END
 $$;

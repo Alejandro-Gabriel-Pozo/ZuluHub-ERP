@@ -6,14 +6,14 @@ import { montarCompras, type MontajeDeCompras } from "./compras-casos-apoyo";
 import { armarMundo, pagoACuenta, type MundoDePagos } from "./compras-pago-a-cuenta-apoyo";
 
 /**
- * 0244 (DEC-CAJ-146): la BASE no deja confirmar la anulación en caja de un pago o un reintegro de proveedor que siga vigente. Se prueba por fuera del servidor (inserción a mano con el dueño de la base) y
+ * 0251 (DEC-CAJ-146): la BASE no deja confirmar la anulación en caja de un pago o un reintegro de proveedor que siga vigente. Se prueba por fuera del servidor (inserción a mano con el dueño de la base) y
  * anulando desde Compras, que deshace las dos cosas en la misma transacción y no la dispara. Previene: la plata que se mueve sola con la operación vigente.
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 600_000 });
 
 describe.skipIf(base === null)(
-  "caja: la base no anula un pago o un reintegro vigentes (0244)",
+  "caja: la base no anula un pago o un reintegro vigentes (0251)",
   () => {
     let c: MontajeDeCompras;
     let dueno: pg.Client;
@@ -69,7 +69,7 @@ describe.skipIf(base === null)(
           [sesionId, clase],
         )
       )[0]?.id as string;
-    /** Sin el disparador del alta (exige el contexto firmado): se prueba SOLO la regla diferida de 0244. */
+    /** Sin el disparador del alta (exige el contexto firmado): se prueba SOLO la regla diferida de 0251. */
     const anularPorFuera = async (movimientoId: string) => {
       await dueno.query("alter table movimiento_caja disable trigger movimiento_caja_alta");
       try {
@@ -120,10 +120,10 @@ describe.skipIf(base === null)(
       });
       const leer = (nombre: string) => readFileSync(nombre, "utf8");
       await dueno.query(
-        `begin; ${leer("migraciones/reversiones/0244_revertir_no_anular_caja_de_compras_vigente.sql")}; commit;`,
+        `begin; ${leer("migraciones/reversiones/0251_revertir_no_anular_caja_de_compras_vigente.sql")}; commit;`,
       );
       await dueno.query(
-        `begin; ${leer("migraciones/0244_no_anular_caja_de_compras_vigente.sql")}; commit;`,
+        `begin; ${leer("migraciones/0251_no_anular_caja_de_compras_vigente.sql")}; commit;`,
       );
       await expect(anularPorFuera(movimiento)).rejects.toMatchObject({
         constraint: "movimiento_caja_anulacion_de_reintegro_vigente",

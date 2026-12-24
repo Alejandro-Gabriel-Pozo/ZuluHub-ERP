@@ -34,6 +34,8 @@ const RESTRICCIONES_DE_DISPARADORES = [
   "movimiento_de_caja_fuerte_pata_incoherente",
   "movimiento_de_caja_fuerte_anulacion_incoherente",
   "movimiento_caja_par_de_caja_fuerte",
+  "movimiento_caja_anulacion_de_cobro_facturado",
+  "movimiento_caja_anulacion_de_ingreso_en_cuenta",
   "movimiento_caja_anulacion_de_pago_vigente",
   "movimiento_caja_anulacion_de_reintegro_vigente",
   // 0230: corregir el medio solo de un cobro vigente.
@@ -245,7 +247,7 @@ describe.skipIf(base === null)(
                             'cierre_de_caja_validar_alta', 'conciliacion_de_jornada_validar_alta', 'cierre_de_caja_verificar',
                             'diferencia_de_jornada_cerrada_validar_alta',
                             'movimiento_de_caja_fuerte_validar_alta', 'movimiento_caja_par_de_caja_fuerte',
-                            'anulacion_de_caja_exigir_compra_anulada')`,
+                            'anulacion_de_caja_exigir_compra_anulada', 'anulacion_de_ingreso_exigir_sin_aplicar')`,
       );
       const { rows: par } = await dueno.query<{ cuerpo: string }>(
         "select pg_get_functiondef(p.oid) as cuerpo from pg_proc p where p.proname = 'par_de_cobro_validar'",
