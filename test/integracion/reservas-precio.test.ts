@@ -249,7 +249,7 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
         {
           estadiaId,
           reservaId: reserva.reserva.id,
-          habitacion: expect.any(String),
+          habitacion: expect.any(String) as string,
           titular: "Ana Pérez",
           entrada: dia(40),
           salida: dia(42),
