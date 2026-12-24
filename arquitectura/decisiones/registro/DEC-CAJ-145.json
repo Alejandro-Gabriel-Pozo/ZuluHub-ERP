@@ -1,10 +1,10 @@
 {
   "id": "DEC-CAJ-145",
   "fecha": "2026-12-24",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "La hoja «Anular» de un ingreso avisa: «Anular es solo si el dinero nunca entró o se registró mal. Si le devolvés plata al cliente, usá «Devolver».»",
-  "que_cambia": "Un texto nuevo en esa hoja. No cambia reglas ni datos. Se quita o se reescribe sin tocar nada más. El PR no se mergea sin el OK del dueño.",
-  "donde": "Padre, 24/12/2026: aprobó construir B2 con el texto marcado «fuente pendiente». src/capacidades/vocabulario/textos-de-ingreso-de-dinero.ts"
+  "estado": "CONFIRMADA",
+  "decision": "La hoja «Anular» de un ingreso dice que anular es solo si el dinero nunca entró o se registró mal; después, a quien puede devolver, que use «Devolver»; al resto, a quién pedírselo.",
+  "que_cambia": "Solo textos de esa hoja; el nombre del permiso sale del catálogo. No cambia reglas ni datos.",
+  "donde": "Dueño 24/12/2026 (vía Padre), hoja 7, punto 4 («4 B con otro texto»). src/capacidades/vocabulario/textos-de-ingreso-de-dinero.ts"
 }

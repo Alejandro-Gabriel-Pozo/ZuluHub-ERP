@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
+import { claveDelNombreDeLaAccion } from "../../../../../src/capacidades/vocabulario/nombre-de-la-accion";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Campo } from "../../componentes/Campo";
+import { usePermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import { CuerpoDeFormularioDeCaja } from "./CuerpoDeFormularioDeCaja";
 import { armarElPedidoDeAnulacionDeIngreso } from "./modelo-de-ingreso-de-dinero";
 import estilos from "./PantallaDeCaja.module.css";
@@ -25,6 +28,8 @@ export function HojaDeAnularElIngreso({
   alCancelar: () => void;
 }>) {
   const [motivo, setMotivo] = useState("");
+  // Lo decide el servidor (la página pone el permiso): quien no puede devolver lee a quién pedírselo (DEC-CAJ-145).
+  const { permitida } = usePermisoDeDevolver();
   const { envio, enviarCon, rechazo, referenciaIncierta, ocupado } = useEnvioDeCaja<string>(
     (enviado, clave) =>
       anular(armarElPedidoDeAnulacionDeIngreso(clave, movimientoDeDineroId, enviado)),
@@ -46,7 +51,17 @@ export function HojaDeAnularElIngreso({
       rechazo={rechazo}
       motivoQueNoPuede={envio.motivoQueNoPuede}
     >
-      <p className={estilos["observacion"]}>{texto({}, "caja.ingreso.anular_o_devolver")}</p>
+      <p className={estilos["observacion"]}>
+        {texto({}, "caja.ingreso.anular_solo_si")}{" "}
+        {permitida
+          ? texto({}, "caja.ingreso.anular_usa_devolver")
+          : texto({}, "caja.ingreso.anular_pedi_permiso", {
+              permiso: texto(
+                {},
+                claveDelNombreDeLaAccion("devoluciones.registrar") as ClaveDeTexto,
+              ),
+            })}
+      </p>
       <Campo
         dato="motivo-de-anulacion-de-movimiento-de-caja"
         etiqueta={texto({}, "ventas.ticket.motivo")}

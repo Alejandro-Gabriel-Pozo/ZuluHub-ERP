@@ -465,3 +465,34 @@ describe("«Anular» un ingreso en efectivo sin el permiso de devolver (DEC-CAJ-
     expect(motivosVisibles()).toHaveLength(1);
   });
 });
+
+describe("el aviso de la hoja «Anular» según quién mira (DEC-CAJ-145)", () => {
+  const abrirAnular = async (permitida: boolean) => {
+    await render(
+      <ProveedorDelPermisoDeDevolver permiso={{ permitida, motivo: permitida ? null : "x" }}>
+        {pantalla(armar().acciones, [{ ...CAJA, ingresos: [listado()] }])}
+      </ProveedorDelPermisoDeDevolver>,
+    );
+    await boton("Anular").click();
+  };
+  const PRIMERA = "Anular es solo si el dinero nunca entró o se registró mal.";
+
+  it("quien puede devolver: que use «Devolver»", async () => {
+    await abrirAnular(true);
+    await expect
+      .element(page.getByText(`${PRIMERA} Si le devolvés plata al cliente, usá «Devolver».`))
+      .toBeVisible();
+  });
+
+  it("quien no puede: a quién pedírselo, con el nombre del permiso del catálogo", async () => {
+    await abrirAnular(false);
+    await expect
+      .element(
+        page.getByText(
+          `${PRIMERA} Si hay que devolverle plata al cliente, pedíselo a alguien con el permiso «Devolver dinero de un cobro».`,
+        ),
+      )
+      .toBeVisible();
+    expect(document.body.textContent).not.toContain("usá «Devolver»");
+  });
+});

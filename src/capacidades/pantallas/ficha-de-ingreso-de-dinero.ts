@@ -10,8 +10,8 @@ const NUEVO = {
   decidio: "Padre, 23/12/2026, por delegación de textos (plan de A3); pendiente de OK del dueño",
   donde: "arquitectura/decisiones/registro/DEC-CAJ-136.json",
 } as const;
-const PENDIENTE = {
-  decidio: "Padre, 24/12/2026: construir con fuente pendiente; falta la aprobación del dueño",
+const AVISO_DE_ANULAR = {
+  decidio: "el dueño, 24/12/2026 (hoja 7, punto 4); DEC-CAJ-145",
   donde: "arquitectura/decisiones/registro/DEC-CAJ-145.json",
 } as const;
 const REUTILIZADO = {
@@ -88,7 +88,9 @@ export const FICHA_DE_INGRESO_DE_DINERO = {
     "caja.ingreso.quien": { usos: [USO_DEL_FORMULARIO], fuente: NUEVO },
     "caja.ingreso.guardar": { usos: [USO_DEL_FORMULARIO, USO_DEL_BLOQUE], fuente: NUEVO },
     "caja.ingreso.hecho": { usos: [USO_DEL_BLOQUE], fuente: NUEVO },
-    "caja.ingreso.anular_o_devolver": { usos: [USO_DE_LA_HOJA], fuente: PENDIENTE },
+    "caja.ingreso.anular_solo_si": { usos: [USO_DE_LA_HOJA], fuente: AVISO_DE_ANULAR },
+    "caja.ingreso.anular_usa_devolver": { usos: [USO_DE_LA_HOJA], fuente: AVISO_DE_ANULAR },
+    "caja.ingreso.anular_pedi_permiso": { usos: [USO_DE_LA_HOJA], fuente: AVISO_DE_ANULAR },
     "caja.salida.sin_identificar": {
       usos: [USO_DEL_BLOQUE, "ListaDeIngresos.cliente.tsx"],
       fuente: REUTILIZADO,

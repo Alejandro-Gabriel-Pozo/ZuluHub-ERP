@@ -65,11 +65,36 @@ export const TEXTOS_DE_INGRESO_DE_DINERO = {
     ],
     fuente: { decision: "DEC-CAJ-136" },
   },
-  /** FUENTE PENDIENTE (DEC-CAJ-145): falta la aprobación del dueño; el PR no se mergea antes. */
-  "caja.ingreso.anular_o_devolver": {
+  /** El aviso de la hoja «Anular» de un ingreso (DEC-CAJ-145): la primera oración siempre; la segunda, según pueda o no devolver quien mira. */
+  "caja.ingreso.anular_solo_si": {
+    porDefecto: "Anular es solo si el dinero nunca entró o se registró mal.",
+    largoMaximo: 160,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/HojaDeAnularElIngreso.cliente.tsx",
+        nombre: "HojaDeAnularElIngreso",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-145" },
+  },
+  "caja.ingreso.anular_usa_devolver": {
+    porDefecto: "Si le devolvés plata al cliente, usá «Devolver».",
+    largoMaximo: 160,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/HojaDeAnularElIngreso.cliente.tsx",
+        nombre: "HojaDeAnularElIngreso",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-145" },
+  },
+  "caja.ingreso.anular_pedi_permiso": {
     porDefecto:
-      "Anular es solo si el dinero nunca entró o se registró mal. Si le devolvés plata al cliente, usá «Devolver».",
-    largoMaximo: 120,
+      "Si hay que devolverle plata al cliente, pedíselo a alguien con el permiso «{permiso}».",
+    largoMaximo: 160,
+    marcadores: ["permiso"],
     usos: [
       {
         como: "FUNCION",
