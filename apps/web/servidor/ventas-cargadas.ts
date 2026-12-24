@@ -272,7 +272,7 @@ export async function cargarElComprobanteDeLaPantalla(
 
 /**
  * Los datos de la factura que el papel tenía y el formulario no edita (referencia, vencimiento del CAE, período del servicio y vencimiento de pago): los liga la página con `bind` desde el detalle que leyó, así la corrección no los pierde.
- * El cliente viaja: el que tenía se conserva y con «Pendiente de cobro» se puede elegir otro (0238).
+ * El cliente viaja: el que tenía se conserva y con «Pendiente de cobro» se puede elegir otro (0242).
  */
 export type ConservadosDeLaCorreccion = Readonly<{
   clienteId: string | null;

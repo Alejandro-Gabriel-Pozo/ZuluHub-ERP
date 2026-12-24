@@ -4,7 +4,7 @@ import {
 } from "../../../../../src/primitivas/comprobante-fiscal/desglose";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 
-/** Lo que el campo «Cliente» y la pregunta de los tickets necesitan del servidor (0238). Puro: sin React ni servidor. */
+/** Lo que el campo «Cliente» y la pregunta de los tickets necesitan del servidor (0242). Puro: sin React ni servidor. */
 export type ClienteParaElegir = Readonly<{ id: string; nombre: string; documento: string | null }>;
 export type TicketParaElegir = Readonly<{
   id: string;

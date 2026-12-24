@@ -1,7 +1,7 @@
 import { uuidV5DeLista } from "../../../primitivas/identificadores/uuid-determinista";
 
 /**
- * El cargo de una factura CARGADA A MANO «a cuenta» en el libro de saldos (0238; dueño: «Un cargo en cuenta corriente», y las facturas a los organismos «se cargan a mano»): el mismo cargo que deja una factura
+ * El cargo de una factura CARGADA A MANO «a cuenta» en el libro de saldos (0242; dueño: «Un cargo en cuenta corriente», y las facturas a los organismos «se cargan a mano»): el mismo cargo que deja una factura
  * emitida por el sistema, con origen el comprobante cargado. La clave sale del comprobante (no del azar): un reintento repite la misma y el libro devuelve lo hecho. Puro.
  */
 export const ORIGEN_DEL_CARGO_DE_COMPROBANTE_CARGADO = "ventas_cargadas.comprobante";

@@ -161,7 +161,7 @@ const formaDeLasFacturasParaUnaNota = z.strictObject({
   numero: entero.optional(),
   texto: texto.optional(),
 });
-// 0238: el campo «Cliente» y los tickets que la factura puede incluir.
+// 0242: el campo «Cliente» y los tickets que la factura puede incluir.
 const formaDeBuscarClientes = z.strictObject({ texto: texto });
 const formaDeLosTickets = z.strictObject({
   clienteId: identificador,

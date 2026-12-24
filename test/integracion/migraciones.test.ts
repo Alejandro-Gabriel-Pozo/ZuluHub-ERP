@@ -224,7 +224,8 @@ describe.skipIf(base === null)("migraciones", () => {
         "0235_regla_de_reparto.sql",
         "0236_respuesta_sin_envio.sql",
         "0237_tarifa_compartida.sql",
-        "0238_comprobante_cargado_a_cuenta.sql",
+        "0239_propagacion_de_tarifa_compartida.sql",
+        "0242_comprobante_cargado_a_cuenta.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -430,7 +431,8 @@ describe.skipIf(base === null)("migraciones", () => {
           "0235_regla_de_reparto.sql",
           "0236_respuesta_sin_envio.sql",
           "0237_tarifa_compartida.sql",
-          "0238_comprobante_cargado_a_cuenta.sql",
+          "0239_propagacion_de_tarifa_compartida.sql",
+          "0242_comprobante_cargado_a_cuenta.sql",
         ],
       });
     } finally {
@@ -743,7 +745,8 @@ describe.skipIf(base === null)("migraciones", () => {
         "0235_regla_de_reparto.sql",
         "0236_respuesta_sin_envio.sql",
         "0237_tarifa_compartida.sql",
-        "0238_comprobante_cargado_a_cuenta.sql",
+        "0239_propagacion_de_tarifa_compartida.sql",
+        "0242_comprobante_cargado_a_cuenta.sql",
       ]);
     } finally {
       await aparte.destruir();

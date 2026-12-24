@@ -16,7 +16,7 @@ import { corteDeFacturas } from "./corte-de-facturas";
 import type { LecturaDeDerechosDeUso } from "../puertos/derechos-de-uso";
 
 /**
- * El cargo en cuenta corriente de una factura cargada a mano (0238), sobre la MISMA transacción del comprobante. Respeta la MISMA llave que las emitidas por el sistema (0209): solo con la perilla
+ * El cargo en cuenta corriente de una factura cargada a mano (0242), sobre la MISMA transacción del comprobante. Respeta la MISMA llave que las emitidas por el sistema (0209): solo con la perilla
  * `cargar_facturas_cargadas_a_cuenta` (propia: la de las emitidas no la enciende) encendida y desde su corte (acá, por la fecha del comprobante). Apagada, todo sigue igual que antes: sin cargo y sin exigir cuenta. La reversa no mira la perilla: lo
  * que se cargó se revierte aunque después se apague. Chequeo: `test/integracion/comprobante-cargado-a-cuenta.test.ts`.
  */

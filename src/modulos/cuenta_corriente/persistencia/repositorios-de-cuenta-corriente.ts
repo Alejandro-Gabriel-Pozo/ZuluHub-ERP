@@ -35,7 +35,7 @@ export type RepositoriosDeCuentaCorriente = Readonly<{
   notasAplicadas: RepositorioDeNotasAplicadas;
   /** A (0209): la marca de las facturas emitidas a mano ya cargadas a la cuenta del cliente. */
   facturasCargadas: RepositorioDeFacturasCargadas;
-  /** 0238: la marca de los comprobantes cargados a mano que dejaron su cargo en la cuenta. */
+  /** 0242: la marca de los comprobantes cargados a mano que dejaron su cargo en la cuenta. */
   comprobantesACuenta: RepositorioDeComprobantesACuenta;
   /** C (0211): las compensaciones entre las dos cuentas de una misma parte. */
   compensaciones: RepositorioDeCompensaciones;

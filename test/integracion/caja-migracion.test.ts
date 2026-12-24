@@ -2485,7 +2485,7 @@ describe.skipIf(base === null)(
             join(
               CARPETA_DE_MIGRACIONES,
               "reversiones",
-              "0238_revertir_comprobante_cargado_a_cuenta.sql",
+              "0242_revertir_comprobante_cargado_a_cuenta.sql",
             ),
             "utf8",
           );

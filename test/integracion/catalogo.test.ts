@@ -278,8 +278,8 @@ const TABLAS_DE_NEGOCIO = [
   "linea_de_venta_cargada", // 0154
   "importe_por_alicuota_de_venta_cargada", // 0154
   "vinculo_de_cobro_de_venta_cargada", // 0157
-  "comprobante_cargado_a_cuenta", // 0238
-  "ticket_de_comprobante_cargado", // 0238
+  "comprobante_cargado_a_cuenta", // 0242
+  "ticket_de_comprobante_cargado", // 0242
   "lote_de_importacion", // 0166
   "categoria_de_recurso", // 0168
   "capacidad_de_categoria", // 0168
@@ -728,8 +728,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "linea_cuenta_componente:SELECT", // 0181
           "componente_de_linea_opcion:SELECT", // 0181
           "vinculo_de_cobro_de_venta_cargada:SELECT", // 0157
-          "comprobante_cargado_a_cuenta:SELECT", // 0238
-          "ticket_de_comprobante_cargado:SELECT", // 0238
+          "comprobante_cargado_a_cuenta:SELECT", // 0242
+          "ticket_de_comprobante_cargado:SELECT", // 0242
           "vinculo_de_diferencia:SELECT",
           "cobertura_de_documento:SELECT",
           "devolucion_a_proveedor:SELECT",
@@ -1123,7 +1123,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["vigente", "desvinculado_por", "motivo_de_desvinculacion"].map(
             (c) => `pedernal_app:vinculo_de_cobro_de_venta_cargada.${c}`,
           ),
-          // 0238: un ticket incluido en una factura solo se suelta (quién y cuándo).
+          // 0242: un ticket incluido en una factura solo se suelta (quién y cuándo).
           ...["vigente", "soltado_por", "soltado_en"].map(
             (c) => `pedernal_app:ticket_de_comprobante_cargado.${c}`,
           ),
@@ -2984,7 +2984,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "importe_cubierto",
             "vinculado_por",
           ].map((c) => `vinculo_de_cobro_de_venta_cargada.${c}`),
-          // 0238: el cargo en cuenta corriente de un comprobante cargado
+          // 0242: el cargo en cuenta corriente de un comprobante cargado
           ...[
             "empresa_id",
             "comprobante_id",

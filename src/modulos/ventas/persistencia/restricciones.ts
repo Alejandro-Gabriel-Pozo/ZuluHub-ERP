@@ -63,7 +63,7 @@ export const ERRORES_DE_VENTAS_POR_RESTRICCION: Readonly<Record<string, string>>
   documento_intento_uk: "NO_TRADUCIDA",
   documento_ticket_fkey: "NO_TRADUCIDA",
   documento_ticket_no_facturable: "TICKET_NO_FACTURABLE",
-  // 0238: un ticket incluido en una factura cargada.
+  // 0242: un ticket incluido en una factura cargada.
   documento_ticket_en_factura_cargada: "TICKET_NO_FACTURABLE",
   ticket_incluido_en_factura: "TICKET_EN_FACTURA_CARGADA",
   documento_vigencia_ck: "NO_TRADUCIDA",

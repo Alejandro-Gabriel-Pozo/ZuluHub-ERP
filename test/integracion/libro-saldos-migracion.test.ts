@@ -34,8 +34,8 @@ const REVERSION_0210_QUE_CUELGA_DEL_LIBRO =
   "reversiones/0210_revertir_nota_de_credito_sobre_factura_cargada.sql";
 const REVERSION_0209_QUE_CUELGA_DEL_LIBRO =
   "reversiones/0209_revertir_cargo_de_factura_a_cuenta.sql";
-const REVERSION_0238_QUE_CUELGA_DEL_LIBRO =
-  "reversiones/0238_revertir_comprobante_cargado_a_cuenta.sql";
+const REVERSION_0242_QUE_CUELGA_DEL_LIBRO =
+  "reversiones/0242_revertir_comprobante_cargado_a_cuenta.sql";
 const AHORA = "2026-11-09T22:00:00Z";
 const AISLAMIENTOS = ["read committed", "serializable"] as const;
 type Aislamiento = (typeof AISLAMIENTOS)[number];
@@ -1450,8 +1450,8 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             f !== "0216_vinculo_de_cobros_sin_doble_aplicacion.sql" &&
             // 0222 (tope de vínculos) cuelga de 0216.
             f !== "0222_tope_de_vinculos_por_total_del_comprobante.sql" &&
-            // 0238 (factura cargada a mano a la cuenta) cuelga del libro y de 0209.
-            f !== "0238_comprobante_cargado_a_cuenta.sql"
+            // 0242 (factura cargada a mano a la cuenta) cuelga del libro y de 0209.
+            f !== "0242_comprobante_cargado_a_cuenta.sql"
           )
             await cp(join(CARPETA_DE_MIGRACIONES, f), join(carpeta, f));
         }
@@ -1568,12 +1568,12 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
           "utf8",
         );
         expect(await correr(reversionDe0211)).toBeNull();
-        // 0238 (factura cargada a mano a la cuenta) tiene FK al libro: se revierte antes, sin filas no frena.
-        const reversionDe0238 = await readFile(
-          join(CARPETA_DE_MIGRACIONES, REVERSION_0238_QUE_CUELGA_DEL_LIBRO),
+        // 0242 (factura cargada a mano a la cuenta) tiene FK al libro: se revierte antes, sin filas no frena.
+        const reversionDe0242 = await readFile(
+          join(CARPETA_DE_MIGRACIONES, REVERSION_0242_QUE_CUELGA_DEL_LIBRO),
           "utf8",
         );
-        expect(await correr(reversionDe0238)).toBeNull();
+        expect(await correr(reversionDe0242)).toBeNull();
         // 0210 (nota sobre factura cargada) cuelga de 0199 y 0209: se revierte antes que ellas, sin filas no frena.
         const reversionDe0210 = await readFile(
           join(CARPETA_DE_MIGRACIONES, REVERSION_0210_QUE_CUELGA_DEL_LIBRO),

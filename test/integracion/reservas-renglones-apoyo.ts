@@ -56,6 +56,10 @@ export const revertirLosConceptos = () => leer(REVERSION_DE_CONCEPTOS);
 export const aplicarLosConceptos = () => leer(MIGRACION_DE_CONCEPTOS);
 
 /** Las tarifas compartidas agregan una columna y disparadores sobre las tarifas y sobre la asignación de tipos (0234): quien revierte algo de eso las quita primero y las vuelve a poner al final. */
-export const revertirLaCompartida = () =>
-  leer(archivoDe("reversiones", "_revertir_tarifa_compartida.sql"));
-export const aplicarLaCompartida = () => leer(archivoDe(".", "_tarifa_compartida.sql"));
+// La propagación (0239) cuelga de la compartida: se quita antes y se vuelve a poner después.
+export const revertirLaCompartida = async () =>
+  (await leer(archivoDe("reversiones", "_revertir_propagacion_de_tarifa_compartida.sql"))) +
+  (await leer(archivoDe("reversiones", "0237_revertir_tarifa_compartida.sql")));
+export const aplicarLaCompartida = async () =>
+  (await leer(archivoDe(".", "0237_tarifa_compartida.sql"))) +
+  (await leer(archivoDe(".", "_propagacion_de_tarifa_compartida.sql")));

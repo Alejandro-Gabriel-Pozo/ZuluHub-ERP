@@ -32,7 +32,7 @@ export type TicketSinFacturar = Readonly<{
   importe: Importe;
 }>;
 
-/** La marca «este comprobante cargado a mano pasó por la cuenta» (0238) y los tickets que incluye. */
+/** La marca «este comprobante cargado a mano pasó por la cuenta» (0242) y los tickets que incluye. */
 export interface RepositorioDeComprobantesACuenta {
   /** La marca de ese comprobante, o `null` si no pasó por la cuenta. Sin `asientoId`: los tickets cubrieron todo. */
   marcaDe(

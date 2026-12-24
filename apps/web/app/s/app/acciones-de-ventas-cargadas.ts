@@ -79,14 +79,14 @@ export async function buscarFacturasAccion(
   return buscarLasFacturasDeLaPantalla(sucursalElegida, escrito);
 }
 
-/** El campo «Cliente» (0238): los clientes con cuenta habilitada que coinciden con lo escrito; solo lee. */
+/** El campo «Cliente» (0242): los clientes con cuenta habilitada que coinciden con lo escrito; solo lee. */
 export async function buscarClientesAccion(
   escrito: string,
 ): Promise<Awaited<ReturnType<typeof buscarLosClientesDeLaPantalla>>> {
   return buscarLosClientesDeLaPantalla(escrito);
 }
 
-/** Los tickets sin facturar del cliente (0238): la sucursal y el comprobante que se corrige los liga la página con `.bind`; solo lee. */
+/** Los tickets sin facturar del cliente (0242): la sucursal y el comprobante que se corrige los liga la página con `.bind`; solo lee. */
 export async function buscarTicketsAccion(
   sucursalElegida: string,
   exceptoComprobanteId: string | null,

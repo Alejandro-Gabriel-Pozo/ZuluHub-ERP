@@ -22,7 +22,7 @@ import {
 } from "./venta-sin-emision-casos-apoyo";
 
 /**
- * El cargo en cuenta corriente de una factura cargada a mano «a cuenta» (0238) con una base real: una sola deuda ante la repetición y la concurrencia, la reversa al anular o corregir, lo que no se deja
+ * El cargo en cuenta corriente de una factura cargada a mano «a cuenta» (0242) con una base real: una sola deuda ante la repetición y la concurrencia, la reversa al anular o corregir, lo que no se deja
  * (anular con cobranzas, vincular un cobro de caja), la llave de la empresa (perilla y corte) y el aislamiento. Previene: una deuda doble, una deuda viva de una factura anulada, plata cobrada con la
  * deuda abierta, y que se carguen saldos en una empresa que no lo encendió. Datos inventados.
  */
@@ -42,7 +42,7 @@ const valor = <T, E>(r: Resultado<T, E>): T => {
 const error = <T, E>(r: Resultado<T, E>): E | null => (r.ok ? null : r.error);
 
 describe.skipIf(base === null)(
-  "comprobantes cargados: la factura «a cuenta» entra en la cuenta corriente (0238)",
+  "comprobantes cargados: la factura «a cuenta» entra en la cuenta corriente (0242)",
   () => {
     let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
     let entornoBase: ReturnType<typeof crearEntornoDePrueba>;
@@ -605,7 +605,7 @@ describe.skipIf(base === null)(
       const e = await conCliente();
       const t = await ticketACuenta(e, "100.00");
       valor(await casos.cargarComprobante(e.m.ctx(), factura(e, { tickets: incluye(t) })));
-      // El control propio de tickets exige el ejemplar nuevo antes: se apaga para ver actuar al de la 0238.
+      // El control propio de tickets exige el ejemplar nuevo antes: se apaga para ver actuar al de la 0242.
       await dueno.query("alter table ticket disable trigger ticket_cambio");
       await expect(
         dueno.query("update ticket set estado = 'ANULADO' where id = $1", [t]),

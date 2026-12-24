@@ -22,7 +22,7 @@ describe("el cargo de una factura cargada a mano", () => {
     );
   });
 
-  it("el origen es el que exige la base (0238) y el detalle de la anulación no cambia", () => {
+  it("el origen es el que exige la base (0242) y el detalle de la anulación no cambia", () => {
     expect(ORIGEN_DEL_CARGO_DE_COMPROBANTE_CARGADO).toBe("ventas_cargadas.comprobante");
     expect(DETALLE_DE_LA_ANULACION_DEL_CARGO_DE_COMPROBANTE_CARGADO).toBe(
       "ANULACION-DE-COMPROBANTE-CARGADO",

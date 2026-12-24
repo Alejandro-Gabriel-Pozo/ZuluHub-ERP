@@ -37,7 +37,7 @@ export type FichaDeReemplazoDeCompras = Readonly<{
 
 const DELEGADO: FuenteDeTexto = {
   decidio:
-    "el dueño por delegación: el orquestador aceptó las etiquetas simples el 26/11/2026 (fila 173, DEC-COM-015); el motivo precargado y el aviso del costo del stock son del dueño (P-1 del 26/11/2026, DEC-COM-016)",
+    "el dueño por delegación: el orquestador aceptó las etiquetas simples el 26/11/2026 (fila 173, DEC-COM-015); el motivo precargado es del dueño (P-1 del 26/11/2026, DEC-COM-016) y el aviso del costo del stock se acortó el 23/12/2026 (DEC-COM-236)",
   donde:
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (filas 173 y 174 y respuesta P-1 del 26/11/2026); aprobación de NOTAS-2c-2 del orquestador (26/11/2026)",
 };

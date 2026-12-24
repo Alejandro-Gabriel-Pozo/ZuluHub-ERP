@@ -18,7 +18,7 @@ export const CLAVES_DE_ERRORES_DE_VENTA_SIN_EMISION = {
   // CVC-3d-1: los dos de corregir y anular. Antes salían como el genérico y el texto aprobado no llegaba a la pantalla.
   VENTA_SIN_EMISION_FACTURA_CON_NOTAS: "ventas_cargadas.error.factura_con_notas",
   VENTA_SIN_EMISION_YA_ANULADO: "ventas_cargadas.error.ya_anulado",
-  // 0238: los tickets a cuenta que la factura puede incluir (DEC-VEN-131).
+  // 0242: los tickets a cuenta que la factura puede incluir (DEC-VEN-131).
   VENTA_SIN_EMISION_FALTA_ELEGIR_TICKETS: "ventas_cargadas.error.falta_elegir_tickets",
   VENTA_SIN_EMISION_TICKET_NO_DISPONIBLE: "ventas_cargadas.error.ticket_no_disponible",
   VENTA_SIN_EMISION_FACTURA_MENOR_QUE_TICKETS: "ventas_cargadas.error.factura_menor_que_tickets",

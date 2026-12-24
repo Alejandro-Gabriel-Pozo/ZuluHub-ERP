@@ -110,7 +110,7 @@ export type TxDeVentaSinEmision = LecturaDeEstados &
     letrasDelEmisor: LecturaDeLetrasDelEmisor;
     emisoresDeLaEmpresa: LecturaDeEmisores;
     controlDelTope: ControlDelTopeDeConsumidorFinal;
-    /** El cargo de una factura «a cuenta» en la cuenta corriente del cliente y su reversa (0238): lo arma la composición sobre la MISMA transacción. */
+    /** El cargo de una factura «a cuenta» en la cuenta corriente del cliente y su reversa (0242): lo arma la composición sobre la MISMA transacción. */
     cuentaDelComprobante: CuentaDelComprobante;
     auditoria: Auditoria;
     /** Quién es el actor y qué módulos tiene la empresa, leído dentro de la transacción (sin caché). */

@@ -1,15 +1,15 @@
--- 0238_comprobante_cargado_a_cuenta: una FACTURA cargada a mano «a cuenta» deja su CARGO en la cuenta corriente del cliente, como la emitida por el sistema (0209), y el cobro lo cancela (dueño: las facturas a
+-- 0242_comprobante_cargado_a_cuenta: una FACTURA cargada a mano «a cuenta» deja su CARGO en la cuenta corriente del cliente, como la emitida por el sistema (0209), y el cobro lo cancela (dueño: las facturas a
 -- los organismos «se cargan a mano» «POR AHORA»). Solo agrega: una tabla (la marca, una por comprobante), sus validaciones, un control al anular el comprobante y otro al vincularle un cobro de caja.
 -- La factura puede INCLUIR tickets ya vendidos a cuenta al mismo cliente (dueño, «1 A», 23/12/2026): su deuda es el total MENOS la de esos tickets; un ticket está en una sola factura vigente, no se anula ni se corrige mientras esté,
 -- y no se factura además por el sistema. Queda registrado si se eligió «incluye tickets» o «es deuda nueva», quién y cuándo.
 -- No toca filas existentes ni rellena nada: las facturas cargadas antes quedan sin cargo (no se sabe si ya se cobraron por fuera).
 -- Reusa la clase de asiento `CARGO_DE_FACTURA_A_CUENTA` (0209); el origen dice de cuál de las dos es (`ventas_cargadas.comprobante`).
--- Reversión: `migraciones/reversiones/0238_revertir_comprobante_cargado_a_cuenta.sql` (FRENA con filas).
+-- Reversión: `migraciones/reversiones/0242_revertir_comprobante_cargado_a_cuenta.sql` (FRENA con filas).
 DO $$
 BEGIN
   IF to_regclass('public.comprobante_de_venta_cargado') IS NULL OR to_regclass('public.vinculo_de_cobro_de_venta_cargada') IS NULL
      OR to_regclass('public.factura_cargada_a_cuenta') IS NULL OR to_regclass('public.ticket') IS NULL OR to_regclass('public.documento_de_ticket') IS NULL OR to_regprocedure('public.solo_insercion()') IS NULL OR to_regprocedure('public.app_persona_id()') IS NULL THEN
-    RAISE EXCEPTION '0238 necesita 0154, 0157 y 0209 aplicadas antes' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0242 necesita 0154, 0157 y 0209 aplicadas antes' USING ERRCODE = '55000';
   END IF;
 END
 $$;

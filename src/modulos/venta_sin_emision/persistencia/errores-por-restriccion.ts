@@ -145,7 +145,7 @@ export const ERRORES_DE_VENTA_SIN_EMISION_POR_RESTRICCION: Readonly<Record<strin
   vcvc_comprobante_no_vigente: "COMPROBANTE_NO_VIGENTE",
   vcvc_comprobante_en_cuenta: "COMPROBANTE_EN_CUENTA_CORRIENTE",
   comprobante_anulado_con_cargo_vivo: "NO_TRADUCIDA",
-  // 0238: los tickets incluidos en una factura cargada.
+  // 0242: los tickets incluidos en una factura cargada.
   ticket_de_comprobante_vigente_uk: "TICKET_NO_DISPONIBLE",
   ticket_de_comprobante_disponible: "TICKET_NO_DISPONIBLE",
   vcvc_otra_sucursal: "COBRO_DE_OTRA_SUCURSAL",

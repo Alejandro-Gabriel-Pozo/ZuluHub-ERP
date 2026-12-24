@@ -19,7 +19,7 @@ export type PropsDePantallaDeCorregirComprobante = Readonly<{
   accion: (previo: ResultadoDeLaCarga, datos: FormData) => Promise<ResultadoDeLaCarga>;
   /** Adónde lleva «Cargar otro» (no se muestra al corregir: sale bien y vuelve al detalle). */
   rutaDeCargar: string;
-  /** `buscarClientesAccion` y `buscarTicketsAccion` (con la sucursal ligada), para el campo «Cliente» (0238). */
+  /** `buscarClientesAccion` y `buscarTicketsAccion` (con la sucursal ligada), para el campo «Cliente» (0242). */
   buscarClientes: (escrito: string) => Promise<ResultadoDeClientes>;
   buscarTickets: (clienteId: string, fecha: string) => Promise<ResultadoDeTickets>;
 }>;

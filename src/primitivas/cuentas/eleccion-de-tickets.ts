@@ -1,7 +1,7 @@
 import { esUuidCanonico } from "../identificadores/marca";
 
 /**
- * Lo que la persona eligió, al cargar una factura «a cuenta», sobre los tickets del cliente que todavía no están facturados (0238): incluir algunos en la factura, o que es deuda nueva. Un solo lugar
+ * Lo que la persona eligió, al cargar una factura «a cuenta», sobre los tickets del cliente que todavía no están facturados (0242): incluir algunos en la factura, o que es deuda nueva. Un solo lugar
  * para su forma: la comparten los comprobantes cargados, la cuenta corriente y la entrada de la web.
  */
 export type EleccionDeTickets =

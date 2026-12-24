@@ -70,7 +70,7 @@ export type CuentaDelClienteDb = {
     cargado_en: Date;
     creado_en: Generated<Date>;
   };
-  /** 0238: los tickets a cuenta que una factura cargada incluye. Solo se sueltan (al anularla), nunca se borran. */
+  /** 0242: los tickets a cuenta que una factura cargada incluye. Solo se sueltan (al anularla), nunca se borran. */
   ticket_de_comprobante_cargado: {
     id: Generated<string>;
     empresa_id: string;

@@ -1,9 +1,9 @@
--- 0238_revertir_comprobante_cargado_a_cuenta: quita la marca de los comprobantes cargados a cuenta y sus controles.
+-- 0242_revertir_comprobante_cargado_a_cuenta: quita la marca de los comprobantes cargados a cuenta y sus controles.
 -- FRENA (55000) si hay marcas: son deudas asentadas en el libro; no se descartan sin decisión del dueño.
 -- Se corre en UNA sola transacción, con el dueño de la base (evade RLS). Repetirla ya revertida avisa (55000) y no cambia nada.
 --
 --     BEGIN;
---     \i migraciones/reversiones/0238_revertir_comprobante_cargado_a_cuenta.sql
+--     \i migraciones/reversiones/0242_revertir_comprobante_cargado_a_cuenta.sql
 --     COMMIT;
 --
 -- No usa CASCADE. Borra solo la fila de esta migración del registro `migracion`.
@@ -15,7 +15,7 @@ BEGIN
     RAISE EXCEPTION 'la reversión necesita que el rol que la corre evada RLS (superusuario o BYPASSRLS)' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.comprobante_cargado_a_cuenta') IS NULL THEN
-    RAISE EXCEPTION '0238 no está aplicada' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0242 no está aplicada' USING ERRCODE = '55000';
   END IF;
   LOCK TABLE public.comprobante_cargado_a_cuenta IN ACCESS EXCLUSIVE MODE;
   SELECT count(*) INTO v_marcas FROM public.comprobante_cargado_a_cuenta;
@@ -43,7 +43,7 @@ DROP FUNCTION public.cargo_de_comprobante_validar();
 DO $$
 BEGIN
   IF to_regclass('public.migracion') IS NOT NULL THEN
-    DELETE FROM public.migracion WHERE nombre = '0238_comprobante_cargado_a_cuenta.sql';
+    DELETE FROM public.migracion WHERE nombre = '0242_comprobante_cargado_a_cuenta.sql';
   END IF;
 END
 $$;

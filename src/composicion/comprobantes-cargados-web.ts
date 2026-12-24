@@ -73,7 +73,7 @@ export type DetalleParaLaPantalla = FilaDeLaListaParaLaPantalla &
   Readonly<{
     /** La `version` del comprobante: la que anular y corregir mandan de vuelta para saber que nadie lo tocó mientras se miraba. */
     version: number;
-    /** El cliente del comprobante, si tiene (0238): para conservarlo o cambiarlo al corregir. */
+    /** El cliente del comprobante, si tiene (0242): para conservarlo o cambiarlo al corregir. */
     clienteId: string | null;
     clienteNombre: string | null;
     /** El punto de venta externo con el que se cargó (su número es `puntoNumero`): para precargar una corrección. */

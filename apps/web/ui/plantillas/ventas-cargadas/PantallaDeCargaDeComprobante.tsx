@@ -17,7 +17,7 @@ export type PropsDePantallaDeCargaDeComprobante = Readonly<{
   /** `buscarFacturasAccion` con la sucursal ya ligada. */
   buscar: (escrito: string) => Promise<ResultadoDeLaBusqueda>;
   rutaDeCargar: string;
-  /** `buscarClientesAccion` y `buscarTicketsAccion` (con la sucursal ligada), para el campo «Cliente» (0238). */
+  /** `buscarClientesAccion` y `buscarTicketsAccion` (con la sucursal ligada), para el campo «Cliente» (0242). */
   buscarClientes: (escrito: string) => Promise<ResultadoDeClientes>;
   buscarTickets: (clienteId: string, fecha: string) => Promise<ResultadoDeTickets>;
 }>;

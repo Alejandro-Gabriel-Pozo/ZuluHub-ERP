@@ -110,6 +110,46 @@ describe("PantallaDeLaFamilia", () => {
     await expect.element(page.getByRole("button", { name: "Nombre" })).toBeDisabled();
   });
 
+  it.each([390, 1280])(
+    "a %i px: sin cambios no hay aviso; con un cambio sale junto a «Agregar producto», y se va al volver atrás",
+    async (ancho) => {
+      await page.viewport(ancho, 900);
+      await render(ficha());
+      const aviso = () => page.getByText("Hay cambios sin guardar").elements();
+      expect(aviso()).toHaveLength(0);
+      const casilla = page.getByRole("checkbox").first();
+      tocar(casilla);
+      await expect.element(page.getByText("Hay cambios sin guardar")).toBeVisible();
+      const enlace = page.getByRole("link", { name: "Agregar producto" }).element();
+      expect(enlace.getAttribute("data-variante")).toBe("secundaria");
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+      tocar(casilla);
+      await vi.waitFor(() => expect(aviso()).toHaveLength(0));
+    },
+  );
+
+  it("al guardar, la ficha que vuelve del servidor no tiene aviso", async () => {
+    const { rerender } = await render(ficha());
+    tocar(page.getByRole("checkbox").first());
+    await expect.element(page.getByText("Hay cambios sin guardar")).toBeVisible();
+    const guardada = { ...FAMILIA, agruparEnCarta: !FAMILIA.agruparEnCarta };
+    const armada = armarLaFichaDeFamilia(guardada, true);
+    await rerender(
+      conArmazon(
+        <PantallaDeLaFamilia
+          ficha={armada}
+          accionDeInterruptores={ok}
+          accionesDeQuitar={Object.fromEntries(armada.miembros.map((m) => [m.productoId, ok]))}
+          accionesDeNombre={Object.fromEntries(armada.miembros.map((m) => [m.productoId, ok]))}
+        />,
+      ),
+    );
+    await vi.waitFor(() =>
+      expect(page.getByText("Hay cambios sin guardar").elements()).toHaveLength(0),
+    );
+  });
+
   it("«Guardar» manda el estado de las dos casillas (la marcada como on, la desmarcada no viaja)", async () => {
     const pedidos: Record<string, string[]>[] = [];
     const interruptores: AccionDeFormulario = (_previo, datos) => {

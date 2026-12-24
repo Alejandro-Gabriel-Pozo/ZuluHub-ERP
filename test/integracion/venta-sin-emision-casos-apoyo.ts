@@ -83,7 +83,7 @@ export function crearEntornoDeVentaSinEmision(
     autorizacion: TxDeVentaSinEmisionDePrueba["autorizacion"],
   ): TxDeVentaSinEmisionDePrueba => {
     const auditoria = crearAuditoriaDePostgres(db.withTables<AuditoriaDb>());
-    // La cuenta corriente de las facturas cargadas «a cuenta» (0238), con las mismas piezas que arma la composición.
+    // La cuenta corriente de las facturas cargadas «a cuenta» (0242), con las mismas piezas que arma la composición.
     const cuentaDelComprobante = armarCuentaDelComprobante(
       {
         ...crearRepositoriosDeCuentaCorriente(db),

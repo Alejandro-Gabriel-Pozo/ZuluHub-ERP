@@ -1595,7 +1595,7 @@ describe.skipIf(base === null)("venta sin emisión: comprobantes cargados", () =
         "vcvc_desvinculado_inmutable",
         "vcvc_inmutable",
         "cvc_c_sin_medio_ni_cobros",
-        // 0238: un ticket que no se puede incluir en la factura.
+        // 0242: un ticket que no se puede incluir en la factura.
         "ticket_de_comprobante_disponible",
       ];
       const reales = [

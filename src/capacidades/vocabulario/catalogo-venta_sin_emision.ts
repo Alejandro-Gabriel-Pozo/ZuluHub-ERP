@@ -57,7 +57,7 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
     largoMaximo: 120,
     fuente: { decision: "DEC-CVC-012" },
   },
-  // 0238: los tickets a cuenta sin facturar del cliente (DEC-VEN-131).
+  // 0242: los tickets a cuenta sin facturar del cliente (DEC-VEN-131).
   "ventas_cargadas.error.falta_elegir_tickets": {
     porDefecto: "Elegí si la factura incluye tickets o es deuda nueva.",
     usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
@@ -74,7 +74,7 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
     usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
     fuente: { decision: "DEC-VEN-131" },
   },
-  // 0238: la pregunta de los tickets sin facturar (textos aceptados por delegación, DEC-VEN-131).
+  // 0242: la pregunta de los tickets sin facturar (textos aceptados por delegación, DEC-VEN-131).
   "ventas_cargadas.tickets.titulo": deLosTickets("Este cliente tiene tickets sin facturar"),
   "ventas_cargadas.tickets.incluye": deLosTickets("La factura incluye estos tickets"),
   "ventas_cargadas.tickets.deuda_nueva": deLosTickets("Es deuda nueva"),

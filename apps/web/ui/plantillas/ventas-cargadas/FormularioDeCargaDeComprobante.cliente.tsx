@@ -48,7 +48,7 @@ export type PropsDeFormularioDeCargaDeComprobante = Readonly<{
   accion: (previo: ResultadoDeLaCarga, datos: FormData) => Promise<ResultadoDeLaCarga>;
   /** `buscarFacturasAccion` con la sucursal ya ligada: para encontrar la factura que corrige una nota (al corregir una factura no hace falta). */
   buscar?: (escrito: string) => Promise<ResultadoDeLaBusqueda>;
-  /** El campo «Cliente» y sus tickets (0238), con «Pendiente de cobro». */
+  /** El campo «Cliente» y sus tickets (0242), con «Pendiente de cobro». */
   buscarClientes: (escrito: string) => Promise<ResultadoDeClientes>;
   buscarTickets: (clienteId: string, fecha: string) => Promise<ResultadoDeTickets>;
   datos: DatosDeLaCarga;

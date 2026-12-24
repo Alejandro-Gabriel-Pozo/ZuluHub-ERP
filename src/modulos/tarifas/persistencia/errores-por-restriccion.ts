@@ -29,6 +29,7 @@ export const ERRORES_DE_TARIFAS_POR_RESTRICCION: Readonly<Record<string, string>
   tarifa_compartida_fkey: "NO_TRADUCIDA",
   tarifa_compartida_sucursal_uk: "DESTINOS_INVALIDOS",
   tarifa_vinculada_sin_edicion: "TARIFA_COMPARTIDA",
+  tarifa_compartida_dispareja: "TARIFA_COMPARTIDA",
   tarifa_vinculada_no_se_muda: "NO_TRADUCIDA",
   // El período.
   periodo_de_tarifa_pkey: "NO_TRADUCIDA",
