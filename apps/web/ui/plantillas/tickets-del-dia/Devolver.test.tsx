@@ -7,6 +7,7 @@ import {
 } from "../../../../../src/capacidades/experiencia/respuesta";
 import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
+import { ProveedorDelPermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import { FichaDelTicket } from "./FichaDelTicket.cliente";
 import type { DevolucionAnulada, DevolucionHecha, HojaDeDevolver } from "./modelo-de-devolver";
 import type { FichaDelTicketParaLaPantalla } from "./modelo-de-tickets-del-dia";
@@ -447,4 +448,31 @@ describe("las devoluciones hechas y «Anular»", () => {
     await expect.element(hoja.getByText("Esta acción no está permitida")).toBeVisible();
     expect(router.refresh).toHaveBeenCalledTimes(1);
   });
+});
+
+describe("sin permiso para devolver (DEC-PAN-138)", () => {
+  const MOTIVO =
+    "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Devolver dinero de un cobro».";
+
+  it.each([390, 1280])(
+    "a %i px: «Devolver» y «Anular» de un ticket cobrado salen apagados, con el permiso a pedir escrito una sola vez",
+    async (ancho) => {
+      await page.viewport(ancho, 844);
+      const { elemento, devolver } = armar(HOJA);
+      await render(
+        <ProveedorDelPermisoDeDevolver permiso={{ permitida: false, motivo: MOTIVO }}>
+          {elemento(FICHA)}
+        </ProveedorDelPermisoDeDevolver>,
+      );
+      await expect
+        .element(page.getByRole("button", { name: "Devolver", exact: true }))
+        .toBeDisabled();
+      await expect
+        .element(page.getByRole("button", { name: "Anular", exact: true }))
+        .toBeDisabled();
+      await expect.element(page.getByText(MOTIVO)).toBeVisible();
+      expect(page.getByText(MOTIVO).elements()).toHaveLength(1);
+      expect(devolver).not.toHaveBeenCalled();
+    },
+  );
 });

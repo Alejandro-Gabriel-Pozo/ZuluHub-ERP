@@ -14,6 +14,7 @@ import {
   type IngresoListado,
   type MedioDelIngreso,
 } from "./modelo-de-ingreso-de-dinero";
+import { usePermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import estilos from "./PantallaDeCaja.module.css";
 
 /**
@@ -40,6 +41,7 @@ export function ListaDeIngresos({
     id: string;
     hoja: "anular" | "devolver";
   }> | null>(null);
+  const permisoDeDevolver = usePermisoDeDevolver();
   if (ingresos.length === 0) return null;
   const cerrar = () => {
     setAbierta(null);
@@ -74,6 +76,8 @@ export function ListaDeIngresos({
             <div className={estilos["botones"]}>
               <Boton
                 variante="secundaria"
+                deshabilitado={!permisoDeDevolver.permitida}
+                motivo={permisoDeDevolver.motivo ?? undefined}
                 alTocar={() => {
                   setAbierta({ id: ingreso.id, hoja: "devolver" });
                 }}

@@ -10,6 +10,7 @@ import { BotonIcono } from "../../componentes/BotonIcono";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { AnularElTicket } from "../cobrar/AnularElTicket.cliente";
+import { usePermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import estilosDeCobrar from "../cobrar/Cobrar.module.css";
 import type { PapelDeTicket } from "../cobrar/PapelDelTicket.cliente";
 import { TicketDelCliente } from "../cobrar/TicketDelCliente.cliente";
@@ -85,6 +86,7 @@ export function FichaDelTicket({
   const [errorDelPapel, setErrorDelPapel] = useState<ErrorPublico | null>(null);
   const yaPidiendo = useRef(false);
 
+  const permisoDeDevolver = usePermisoDeDevolver();
   const estaAnulado = ficha.estado === "ANULADO";
   // Releída la ficha y anulada (por esta persona o por otra): la hoja ya no tiene nada que hacer, aunque el estado local siga en «anulando».
   const hojaAbierta = anulando && !estaAnulado;
@@ -247,6 +249,8 @@ export function FichaDelTicket({
               <Boton
                 variante="secundaria"
                 ancho="completo"
+                deshabilitado={!permisoDeDevolver.permitida}
+                motivo={permisoDeDevolver.motivo ?? undefined}
                 alTocar={() => {
                   setDevolviendo(true);
                 }}
@@ -257,6 +261,14 @@ export function FichaDelTicket({
             <Boton
               variante="secundaria"
               ancho="completo"
+              // Anular un ticket COBRADO devuelve la plata: pide el mismo permiso. El motivo se dice una vez (si está «Devolver», ahí).
+              deshabilitado={ficha.estado === "COBRADO" && !permisoDeDevolver.permitida}
+              motivo={
+                ficha.estado === "COBRADO" &&
+                !sePuedeDevolver(ficha.estado, ficha.cobranzaId, hojaDeDevolver)
+                  ? (permisoDeDevolver.motivo ?? undefined)
+                  : undefined
+              }
               alTocar={() => {
                 setAnulando(true);
               }}
