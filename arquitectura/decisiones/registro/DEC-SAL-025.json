@@ -1,0 +1,10 @@
+{
+  "id": "DEC-SAL-025",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Dividir la cuenta no se deshace. Antes de confirmar se avisa: «Esto no se deshace. Si te equivocás, corregí plato por plato.»",
+  "que_cambia": "Reafirma DEC-SAL-016 y agrega el aviso. Sin construir.",
+  "donde": "Dueño 24/12/2026, hoja 11 (vía Padre), punto 5 («5 A (texto del aviso ok)»); la descripción de la opción, según el orquestador. Acta A-73."
+}
