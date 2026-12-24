@@ -110,6 +110,7 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     "apps/web/ui/plantillas/cierre/PuntosDelCierre.tsx",
     "apps/web/ui/plantillas/cierre/GrupoDeControles.tsx",
     "apps/web/ui/plantillas/cierre/ListaDeCobros.tsx",
+    "apps/web/ui/plantillas/cierre/modelo-de-cobros.ts",
     "apps/web/ui/plantillas/cierre/CorreccionesPosteriores.tsx",
     "apps/web/ui/plantillas/cierre/LineaDeConciliacion.cliente.tsx",
     "apps/web/ui/plantillas/cierre/ModalDeCancelarCierre.cliente.tsx",
