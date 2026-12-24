@@ -41,7 +41,12 @@ export type FichaDeCierreDelDia = Readonly<{
   botones: readonly BotonDeFicha[];
   estados: Readonly<
     Record<
-      "ABIERTA" | "EN_CIERRE" | "CERRADA" | "RECHAZO_DE_NEGOCIO" | "CONTROLES_CAMBIARON",
+      | "ABIERTA"
+      | "EN_CIERRE"
+      | "CERRADA"
+      | "RECHAZO_DE_NEGOCIO"
+      | "CONTROLES_CAMBIARON"
+      | "FALTA_RECONOCER",
       ClaveDeTexto
     >
   >;
@@ -85,7 +90,8 @@ const REVISADOS: FuenteDeTexto = {
 };
 const FALTA_RECONOCER: FuenteDeTexto = {
   decidio: "el dueño, 23/12/2026 (hoja 4, punto B3); DEC-CAJ-144",
-  donde: "arquitectura/decisiones/registro/DEC-CAJ-144.json",
+  donde:
+    "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (hoja 4, punto B3) y arquitectura/decisiones/registro/DEC-CAJ-144.json del repositorio de código",
 };
 const USO = "apps/web/ui/plantillas/cierre/";
 
@@ -205,6 +211,7 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     CERRADA: "caja.estado.cerrada",
     RECHAZO_DE_NEGOCIO: "cierre.error.accion_no_permitida",
     CONTROLES_CAMBIARON: "cierre.error.controles_cambiaron",
+    FALTA_RECONOCER: "cierre.error.falta_reconocer",
   },
   textos: {
     "cierre.titulo": { usos: ["título de la pantalla y fila del menú «Caja»"], fuente: DEL_DUENO },
