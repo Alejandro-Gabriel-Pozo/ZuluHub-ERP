@@ -127,7 +127,6 @@ describe("armarElFormularioDeReserva", () => {
       cama: "Cama",
       adultos: "Adultos",
       menores: "Menores",
-      importe: "Importe",
       ocupantes: "Ocupantes: {n}. Plazas: {m}.",
       agregar: "Agregar habitación",
       quitar: "Quitar",
