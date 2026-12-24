@@ -18,6 +18,7 @@ const datos = {
   alias: "",
   firmante: "Persona",
   cargo: "Gerencia",
+  titular: "",
 };
 const pedido = {
   claveDeGuardado: ID,
@@ -95,6 +96,7 @@ describe("la ficha de la plantilla", () => {
           alias: null,
           firmante: "Persona",
           cargo: "Gerencia",
+          titular: "",
         },
         firma,
       }),
