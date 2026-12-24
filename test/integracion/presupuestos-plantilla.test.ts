@@ -22,7 +22,7 @@ import {
 import { personaConRolPropio } from "./roles-propios-apoyo";
 import { comoEmpresa } from "./entorno";
 import { empresaId, personaId } from "../../src/primitivas/identificadores/marca";
-import { SesionDePrueba } from "./sesiones";
+import { esperarBloqueo, SesionDePrueba } from "./sesiones";
 import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 
 /**
@@ -362,6 +362,106 @@ describe.skipIf(base === null)("presupuestos: plantilla del documento", () => {
       despues: { ...seis, banco: "Otro banco inventado" },
       quien: mundo.ctx().personaId,
     });
+  });
+
+  const COLUMNAS = ["banco", "tipo_de_cuenta", "cbu", "alias", "firmante", "cargo", "firma_id"];
+  /** La versión siguiente a `version`, escrita directo con SQL; `cambios` son columnas y su valor nuevo. */
+  const insercion = (
+    mundo: MundoDeReservas,
+    persona: string,
+    version: number,
+    cambios: Record<string, string>,
+  ) => {
+    const nombres = Object.keys(cambios);
+    const valores = COLUMNAS.map((c) => (nombres.includes(c) ? `$${5 + nombres.indexOf(c)}` : c));
+    return [
+      `insert into plantilla_de_presupuesto (id, empresa_id, version, ${COLUMNAS.join(", ")}, huella, creada_por)
+       select $1, empresa_id, version + 1, ${valores.join(", ")}, huella, $2
+         from plantilla_de_presupuesto where empresa_id = $3 and version = $4`,
+      [id(), persona, mundo.empresa, version, ...Object.values(cambios)] as unknown[],
+    ] as const;
+  };
+  const sesionDe = (mundo: MundoDeReservas, persona: string) =>
+    SesionDePrueba.abrir(
+      propia.base,
+      "pedernal_app",
+      comoEmpresa(empresaId(mundo.empresa), personaId(persona)),
+    );
+
+  it("con SQL directo: el gerente cambia el CBU y el delegado el cargo; la versión de otra empresa no se mezcla", async () => {
+    const ajeno = await crearMundoDeReservas(entornoBase, dueno, { plan: ["presupuestos"] });
+    valor(
+      await casos.guardarPlantillaDePresupuesto(ajeno.ctx(), {
+        ...(await pedido(ajeno, 0)),
+        datos: { ...DATOS, cbu: OTRO_CBU },
+      }),
+    );
+    const mundo = await crearMundoDeReservas(entornoBase, dueno, { plan: ["presupuestos"] });
+    valor(await casos.guardarPlantillaDePresupuesto(mundo.ctx(), await pedido(mundo, 0)));
+    const delegado = await rolPropio(mundo, ["presupuestos.configurar_documento"]);
+    const escribir = async (persona: string, version: number, cambios: Record<string, string>) => {
+      const s = await sesionDe(mundo, persona);
+      try {
+        const r = await s.intentar(...insercion(mundo, persona, version, cambios));
+        if (r.ok) await s.confirmar();
+        return r;
+      } finally {
+        await s.cerrar();
+      }
+    };
+    // La otra empresa tiene su versión 1 con otro CBU: el cargo del delegado se compara con la versión 1 PROPIA y pasa.
+    await expect(
+      escribir(delegado.personaId!, 1, { cargo: "Administración" }),
+    ).resolves.toMatchObject({ ok: true, filas: 1 });
+    await expect(escribir(delegado.personaId!, 2, { cbu: OTRO_CBU })).resolves.toMatchObject({
+      ok: false,
+      codigo: "23514",
+    });
+    await expect(escribir(mundo.ctx().personaId!, 2, { cbu: OTRO_CBU })).resolves.toMatchObject({
+      ok: true,
+      filas: 1,
+    });
+    expect(await versiones(mundo)).toBe(3);
+    expect(await versiones(ajeno)).toBe(1);
+  });
+
+  it("dos versiones a la vez de la misma empresa: una gana y la otra se rechaza entera", async () => {
+    const mundo = await crearMundoDeReservas(entornoBase, dueno, { plan: ["presupuestos"] });
+    valor(await casos.guardarPlantillaDePresupuesto(mundo.ctx(), await pedido(mundo, 0)));
+    const gerente = mundo.ctx().personaId!;
+    const primera = await sesionDe(mundo, gerente);
+    const segunda = await sesionDe(mundo, gerente);
+    try {
+      await expect(
+        primera.intentar(...insercion(mundo, gerente, 1, { cbu: OTRO_CBU })),
+      ).resolves.toMatchObject({ ok: true, filas: 1 });
+      const espera = segunda.directo(...insercion(mundo, gerente, 1, { alias: "otro.alias" }));
+      expect(await esperarBloqueo(dueno, segunda.pid)).toBe(true);
+      await primera.confirmar();
+      await expect(espera).resolves.toMatchObject({
+        ok: false,
+        restriccion: "plantilla_de_presupuesto_version_uk",
+      });
+    } finally {
+      await primera.cerrar();
+      await segunda.cerrar();
+    }
+    expect(await versiones(mundo)).toBe(2);
+  });
+
+  it("la aplicación no puede cambiar, borrar ni vaciar la plantilla: el control del alta no se rodea", async () => {
+    const s = await sesionDe(m, m.ctx().personaId!);
+    try {
+      for (const sql of [
+        "update plantilla_de_presupuesto set cbu = null",
+        "delete from plantilla_de_presupuesto",
+        "truncate plantilla_de_presupuesto",
+      ]) {
+        await expect(s.intentar(sql)).resolves.toMatchObject({ ok: false, codigo: "42501" });
+      }
+    } finally {
+      await s.cerrar();
+    }
   });
 
   it("la reversión de 0241 frena con la plantilla delegada y repone el piso de 0223", async () => {
