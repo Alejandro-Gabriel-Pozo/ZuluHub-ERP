@@ -33,6 +33,25 @@ describe("Boton", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("un motivo escrito una vez describe a los dos botones: el que lo escribe y el que lo señala", async () => {
+    await render(
+      <>
+        <Boton deshabilitado motivo="Pedí el permiso." idDelMotivo="por-que">
+          Devolver
+        </Boton>
+        <Boton deshabilitado descritoPor="por-que">
+          Anular
+        </Boton>
+      </>,
+    );
+    for (const nombre of ["Devolver", "Anular"])
+      await expect
+        .element(page.getByRole("button", { name: nombre }))
+        .toHaveAccessibleDescription("Pedí el permiso.");
+    expect(page.getByText("Pedí el permiso.").elements()).toHaveLength(1);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
   it("presionado: se anuncia como botón de dos estados (aria-pressed) y sin él no lo es", async () => {
     const { rerender } = await render(<Boton presionado>✓ Reconocer</Boton>);
     const boton = page.getByRole("button", { name: "✓ Reconocer" });

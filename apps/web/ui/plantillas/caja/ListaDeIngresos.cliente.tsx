@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Boton } from "../../componentes/Boton.cliente";
@@ -42,6 +42,7 @@ export function ListaDeIngresos({
     hoja: "anular" | "devolver";
   }> | null>(null);
   const permisoDeDevolver = usePermisoDeDevolver();
+  const idDelMotivo = useId();
   if (ingresos.length === 0) return null;
   const cerrar = () => {
     setAbierta(null);
@@ -50,7 +51,9 @@ export function ListaDeIngresos({
     cerrar();
     alCambiar();
   };
-  return (
+  // El motivo se escribe una vez, arriba de la lista; con varias cajas solo se ve el de la primera (la hoja de estilo), y cada «Devolver» sigue descrito por el de la suya.
+  const motivo = ingresos.some((i) => !i.anulado) ? permisoDeDevolver.motivo : null;
+  const lista = (
     <ul aria-label={texto({}, "caja.ingreso.titulo")}>
       {ingresos.map((ingreso) => (
         <li key={ingreso.id} className={estilos["tarjeta"]}>
@@ -77,7 +80,7 @@ export function ListaDeIngresos({
               <Boton
                 variante="secundaria"
                 deshabilitado={!permisoDeDevolver.permitida}
-                motivo={permisoDeDevolver.motivo ?? undefined}
+                descritoPor={motivo === null ? undefined : idDelMotivo}
                 alTocar={() => {
                   setAbierta({ id: ingreso.id, hoja: "devolver" });
                 }}
@@ -113,5 +116,15 @@ export function ListaDeIngresos({
         </li>
       ))}
     </ul>
+  );
+  return motivo === null ? (
+    lista
+  ) : (
+    <>
+      <p id={idDelMotivo} className={estilos["motivoDelPermiso"]} data-motivo-del-permiso>
+        {motivo}
+      </p>
+      {lista}
+    </>
   );
 }

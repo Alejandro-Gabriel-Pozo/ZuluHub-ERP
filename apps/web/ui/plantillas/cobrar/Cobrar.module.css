@@ -158,6 +158,15 @@
   display: flex;
 }
 
+/* Sin permiso, «Anular» lleva escrito qué pedir: pasa a su propio renglón para no tapar «Imprimir ticket» (DEC-PAN-138). */
+.salidas:has(.excepcion button:disabled) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.salidas:has(.excepcion button:disabled) .excepcion {
+  grid-column: 1;
+}
+
 .salidas > :last-child {
   grid-column: 1 / -1;
   margin-top: var(--espacio-4);

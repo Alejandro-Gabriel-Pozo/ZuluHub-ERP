@@ -264,6 +264,20 @@ describe("tras cobrar, sin permiso para devolver (DEC-PAN-138)", () => {
         .element(page.getByRole("button", { name: "Anular", exact: true }))
         .toBeDisabled();
       await expect.element(page.getByText(MOTIVO)).toBeVisible();
+      // Con la letra normal y con la grande, «Anular» y su motivo no tapan «Imprimir ticket».
+      try {
+        for (const letra of ["", "24px"]) {
+          document.documentElement.style.fontSize = letra;
+          const caja = (nombre: string) =>
+            page.getByRole("button", { name: nombre, exact: true }).element();
+          const imprimir = caja("Imprimir ticket").getBoundingClientRect();
+          const anular = (caja("Anular").parentElement as HTMLElement).getBoundingClientRect();
+          expect(anular.top).toBeGreaterThanOrEqual(imprimir.bottom);
+          expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+        }
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
     },
   );
 });

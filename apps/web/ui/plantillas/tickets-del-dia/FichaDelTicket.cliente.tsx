@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, useId } from "react";
 import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { fechaYHoraParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import { Aviso } from "../../componentes/Aviso";
@@ -87,6 +87,7 @@ export function FichaDelTicket({
   const yaPidiendo = useRef(false);
 
   const permisoDeDevolver = usePermisoDeDevolver();
+  const idDelMotivo = useId();
   const estaAnulado = ficha.estado === "ANULADO";
   // Releída la ficha y anulada (por esta persona o por otra): la hoja ya no tiene nada que hacer, aunque el estado local siga en «anulando».
   const hojaAbierta = anulando && !estaAnulado;
@@ -120,6 +121,23 @@ export function FichaDelTicket({
 
   const estado = estadoEscrito(ficha);
   const textoDelEstadoEscrito = textoDelEstado(estado, textos);
+  // Sin permiso para devolver (DEC-PAN-138), el motivo se escribe UNA vez, en el primer botón apagado que haya, y los demás se describen con él.
+  const sinPermiso = !permisoDeDevolver.permitida && !estaAnulado;
+  const dondeVaElMotivo = !sinPermiso
+    ? null
+    : sePuedeDevolver(ficha.estado, ficha.cobranzaId, hojaDeDevolver)
+      ? "devolver"
+      : ficha.estado === "COBRADO"
+        ? "anular"
+        : (hojaDeDevolver?.devoluciones.find((d) => !d.anulada)?.devolucionId ?? null);
+  const motivoEn = (lugar: string) =>
+    lugar === dondeVaElMotivo
+      ? { motivo: permisoDeDevolver.motivo ?? undefined, idDelMotivo }
+      : {
+          descritoPor:
+            dondeVaElMotivo === null || permisoDeDevolver.motivo === null ? undefined : idDelMotivo,
+        };
+
   return (
     <section className={estilosDeCobrar["vista"]} aria-labelledby="titulo-de-la-ficha">
       <header className={estilosDeCobrar["encabezado"]}>
@@ -212,6 +230,9 @@ export function FichaDelTicket({
                 ) : estaAnulado ? null : (
                   <Boton
                     variante="secundaria"
+                    // Anular una devolución pide el mismo permiso que hacerla.
+                    deshabilitado={sinPermiso}
+                    {...motivoEn(d.devolucionId)}
                     alTocar={() => {
                       setAnulandoLaDevolucion(d.devolucionId);
                     }}
@@ -250,7 +271,7 @@ export function FichaDelTicket({
                 variante="secundaria"
                 ancho="completo"
                 deshabilitado={!permisoDeDevolver.permitida}
-                motivo={permisoDeDevolver.motivo ?? undefined}
+                {...motivoEn("devolver")}
                 alTocar={() => {
                   setDevolviendo(true);
                 }}
@@ -261,14 +282,9 @@ export function FichaDelTicket({
             <Boton
               variante="secundaria"
               ancho="completo"
-              // Anular un ticket COBRADO devuelve la plata: pide el mismo permiso. El motivo se dice una vez (si está «Devolver», ahí).
+              // Anular un ticket COBRADO devuelve la plata: pide el mismo permiso.
               deshabilitado={ficha.estado === "COBRADO" && !permisoDeDevolver.permitida}
-              motivo={
-                ficha.estado === "COBRADO" &&
-                !sePuedeDevolver(ficha.estado, ficha.cobranzaId, hojaDeDevolver)
-                  ? (permisoDeDevolver.motivo ?? undefined)
-                  : undefined
-              }
+              {...(ficha.estado === "COBRADO" ? motivoEn("anular") : {})}
               alTocar={() => {
                 setAnulando(true);
               }}
