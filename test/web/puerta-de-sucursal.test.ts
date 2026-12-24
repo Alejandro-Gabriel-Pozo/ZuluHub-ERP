@@ -18,6 +18,8 @@ vi.mock("../../apps/web/app/s/app/acciones-de-sucursal", () => ({
 }));
 vi.mock("../../apps/web/servidor/composicion", () => ({ web: {} }));
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
   redirect: (destino: string) => {
     throw new Error(`REDIRECT:${destino}`);
   },

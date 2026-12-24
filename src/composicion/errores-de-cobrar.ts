@@ -52,11 +52,12 @@ const CON_FACTURA_VIGENTE = {
   codigo: "VENTAS_TICKET_CON_FACTURA_VIGENTE" satisfies CodigoDeVentas,
 } as const;
 
-/** Los motivos de cobrar o anular que la persona puede corregir y su código público (DEC-PAN-122). Lista de permitidos: solo estos tres nombres. */
+/** Los motivos de cobrar o anular que la persona puede corregir y su código público (DEC-PAN-122). Lista de permitidos: solo estos nombres. */
 const CODIGO_DE_COBRO_CORREGIBLE = {
   SIN_SESION_ABIERTA: "VENTAS_CAJA_CERRADA",
   CAJA_EN_CIERRE: "VENTAS_CAJA_EN_CIERRE",
   TICKET_ANULADO: "VENTAS_TICKET_YA_ANULADO",
+  TICKET_EN_FACTURA_CARGADA: "VENTAS_TICKET_EN_FACTURA_CARGADA",
 } as const satisfies Readonly<Record<string, CodigoDeVentas>>;
 
 function motivoDeCobroCorregible(error: unknown): CodigoDeVentas | null {

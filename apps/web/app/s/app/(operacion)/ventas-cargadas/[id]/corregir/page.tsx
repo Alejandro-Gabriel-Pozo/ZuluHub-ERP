@@ -19,7 +19,11 @@ import {
 } from "../../../../../../../ui/plantillas/ventas-cargadas/textos-de-corregir-comprobante";
 import { textosDeComprobantesCargados } from "../../../../../../../ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados";
 import { textosDeLaCargaDeComprobante } from "../../../../../../../ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante";
-import { corregirComprobanteAccion } from "../../../../acciones-de-ventas-cargadas";
+import {
+  buscarClientesAccion,
+  buscarTicketsAccion,
+  corregirComprobanteAccion,
+} from "../../../../acciones-de-ventas-cargadas";
 
 type PropsDePagina = Readonly<{ params: Promise<{ id: string }> }>;
 
@@ -68,6 +72,7 @@ export default async function PaginaDeCorregirElComprobante({ params }: PropsDeP
           detalle.dato.version,
           nuevoIdDeAltaDeVentaCargada(),
           {
+            clienteId: detalle.dato.clienteId,
             referencia,
             caeVencimiento,
             fechaDeServicioDesde,
@@ -75,6 +80,8 @@ export default async function PaginaDeCorregirElComprobante({ params }: PropsDeP
             fechaDeVencimientoDePago: detalle.dato.fechaDeVencimientoDePago,
           },
         )}
+        buscarClientes={buscarClientesAccion}
+        buscarTickets={buscarTicketsAccion.bind(null, detalle.dato.sucursalId, id)}
         rutaDeCargar={RUTA_DE_VENTAS_CARGADAS}
       />,
     );

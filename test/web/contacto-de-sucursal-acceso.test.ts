@@ -19,7 +19,12 @@ vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({
   sucursalDelPedido: () =>
     Promise.resolve({ ok: true, dato: { elegibles: [], elegida: null, efectiva: "" } }),
 }));
-vi.mock("next/navigation", () => ({ redirect: vi.fn(), useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
+  redirect: vi.fn(),
+  useRouter: () => ({ push: vi.fn() }),
+}));
 const mundo = vi.hoisted((): { permisos: unknown; fallan: boolean } => ({
   permisos: null,
   fallan: false,

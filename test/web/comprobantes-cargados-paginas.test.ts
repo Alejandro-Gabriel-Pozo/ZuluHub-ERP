@@ -15,6 +15,8 @@ import { delContenido } from "./contenido-de-la-pagina";
  */
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: () => undefined }),
   redirect: (destino: string) => {
     throw new Error(`REDIRIGE ${destino}`);
