@@ -11,6 +11,11 @@ export function instanteIsoEnArgentina(instante: Date): string {
   return `${new Date(t - DESFASE_DE_ARGENTINA_EN_MS).toISOString().slice(0, 19)}-03:00`;
 }
 
+/** El instante en que empieza el día civil `AAAA-MM-DD` en Argentina (las 00:00, que son las 03:00 UTC). Una fecha inválida da un `Date` inválido. */
+export function inicioDelDiaEnArgentina(fecha: string): Date {
+  return new Date(Date.parse(`${fecha}T00:00:00Z`) + DESFASE_DE_ARGENTINA_EN_MS);
+}
+
 /** El día civil de Argentina de un instante, `AAAA-MM-DD` (el de las 23:30 de Argentina es el suyo, no el siguiente en UTC). Un instante inválido lanza `RangeError`. */
 export function diaCivilEnArgentina(instante: Date): string {
   return new Date(instante.getTime() - DESFASE_DE_ARGENTINA_EN_MS).toISOString().slice(0, 10);

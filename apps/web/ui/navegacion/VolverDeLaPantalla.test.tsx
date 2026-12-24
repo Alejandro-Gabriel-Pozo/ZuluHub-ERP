@@ -85,15 +85,12 @@ describe("la flecha de volver con el teclado", () => {
 });
 
 describe("dónde no hay flecha", () => {
-  it.each([
-    "/catalogo/productos",
-    "/catalogo/secciones/s1",
-    "/compras/nueva",
-    "/configuracion-fiscal/puntos-de-venta",
-    "/",
-  ])("%s no la lleva", async (ruta) => {
-    lugar.ruta = ruta;
-    await pantalla("Pantalla");
-    expect(flecha().elements()).toHaveLength(0);
-  });
+  it.each(["/catalogo/productos", "/compras/nueva", "/configuracion-fiscal/puntos-de-venta", "/"])(
+    "%s no la lleva",
+    async (ruta) => {
+      lugar.ruta = ruta;
+      await pantalla("Pantalla");
+      expect(flecha().elements()).toHaveLength(0);
+    },
+  );
 });

@@ -5,5 +5,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   listarPresupuestos: { accion: "presupuestos.ver" },
   verPresupuesto: { accion: "presupuestos.ver" },
   obtenerPdfDePresupuesto: { accion: "presupuestos.ver" },
+  verReferenciasDePresupuesto: { accion: "presupuestos.ver" },
+  obtenerArchivoDeReferencia: { accion: "presupuestos.ver" },
   verPlantillaDePresupuesto: { accion: "presupuestos.configurar_documento" },
 } as const satisfies Record<string, DeclaracionDeCaso>;
