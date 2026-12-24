@@ -13,7 +13,7 @@ import type { Web } from "./web";
  *  · El objetivo es SIEMPRE la factura (`COMPROBANTE`): de esta capa no se puede pedir el adjunto de un pago, aunque el pedido lo diga (campos de más se rechazan). La descarga saca el objetivo del adjunto mismo y la consulta mira el
  *    permiso sobre ese objetivo real: un adjunto de un pago, para quien no puede pagar, es el mismo error que uno que no existe.
  *  · Quién ve qué lo decide la guarda del servidor (`guarda-de-adjuntos.ts`): la factura que la persona ya ve en su pantalla; sin acceso, el mismo error que una que no existe. La factura anulada se ve.
- *  · Todo sale campo por campo: nombre, tipo, tamaño y fecha; de los anulados (siguen en la lista y se bajan, DEC-COM-242), además cuándo, por qué y el CORREO de quien anuló (como el historial de la factura; sin permiso de ver personas, `null`). Nunca un id de persona ni la clave del objeto en el almacén. La URL de descarga es un permiso al portador de 60 s y no se registra; sin almacén configurado, el genérico.
+ *  · Todo sale campo por campo: nombre, tipo, tamaño y fecha; de los anulados (siguen en la lista y se bajan, DEC-COM-243), además cuándo, por qué y el CORREO de quien anuló (como el historial de la factura; sin permiso de ver personas, `null`). Nunca un id de persona ni la clave del objeto en el almacén. La URL de descarga es un permiso al portador de 60 s y no se registra; sin almacén configurado, el genérico.
  * Previene: bajar el archivo de otra empresa o de un pago ajeno, y que el navegador elija el objetivo. Chequeo: `test/integracion/compras-adjuntos-de-factura-web.test.ts`.
  */
 

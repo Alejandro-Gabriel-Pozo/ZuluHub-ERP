@@ -23,12 +23,11 @@ export type {
 } from "./casos-de-uso/envios";
 export type {
   EntradaDeAnularItemEnviado,
-  EntradaDeCambiarSalida,
   EntradaDeQuitarSinEnviar,
   SalidaDeAnularItemEnviado,
-  SalidaDeCambiarSalida,
   SalidaDeQuitarSinEnviar,
 } from "./casos-de-uso/anulaciones";
+export type { EntradaDeCambiarSalida, SalidaDeCambiarSalida } from "./casos-de-uso/salida";
 export type {
   EntradaDeDesactivarImpresora,
   EntradaDeEditarImpresora,

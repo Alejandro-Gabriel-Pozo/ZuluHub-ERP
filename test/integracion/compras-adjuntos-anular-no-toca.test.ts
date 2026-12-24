@@ -5,7 +5,7 @@ import { montarCompras, type MontajeDeCompras } from "./compras-casos-apoyo";
 import { armarMundo, gastoDe, pagoACuenta } from "./compras-pago-a-cuenta-apoyo";
 
 /**
- * Anular un archivo adjunto NO cambia la factura, su saldo ni los pagos (dueño, DEC-COM-242): se compara la base entera de esas tablas antes y después, y solo cambian el adjunto (su espejo) y la auditoría.
+ * Anular un archivo adjunto NO cambia la factura, su saldo ni los pagos (dueño, DEC-COM-243): se compara la base entera de esas tablas antes y después, y solo cambian el adjunto (su espejo) y la auditoría.
  * Previene: que una anulación de archivo arrastre un efecto contable.
  */
 const base = inject("baseDePruebas");

@@ -73,6 +73,17 @@ describe("repartirLoMasAntiguo", () => {
     expect(dicho(repartirLoMasAntiguo([f2], imp("-1.00")))).toBe("IMPORTE_INVALIDO");
   });
 
+  it("por id, el menor primero aunque llegue antes en la lista", () => {
+    const b = cargo("b", "2026-12-01", "2026-11-01T10:00:00Z", "10.00");
+    const c = cargo("c", "2026-12-01", "2026-11-01T10:00:00Z", "10.00");
+    expect(dicho(repartirLoMasAntiguo([b, c], imp("15.00")))).toEqual(["b=10.00", "c=5.00"]);
+  });
+
+  it("un cargo en otra moneda no se imputa", () => {
+    const enDolares = { ...f2, pendiente: { ...f2.pendiente, moneda: "USD" as typeof ARS } };
+    expect(dicho(repartirLoMasAntiguo([enDolares], imp("10.00")))).toBe("IMPORTE_INVALIDO");
+  });
+
   it("los cargos sin pendiente se saltean", () => {
     const saldado = cargo("s", "2026-11-01", "2026-10-01T10:00:00Z", "0.00");
     expect(dicho(repartirLoMasAntiguo([saldado, f2], imp("10.00")))).toEqual(["f2=10.00"]);

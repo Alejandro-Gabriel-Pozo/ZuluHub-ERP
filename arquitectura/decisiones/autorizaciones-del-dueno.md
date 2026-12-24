@@ -851,3 +851,15 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
 - Nota de Registro sobre el punto 6: en el sistema el rol que se muestra como «Empleado» es el mismo «operador», y de fábrica tiene el permiso de cargar facturas, con el que hoy también adjunta (DEC-COM-192). La descripción dice a la vez que el Empleado solo ve y descarga (como DEC-COM-203, «sin subir ni borrar») y que el operador sube. No se modificó DEC-COM-192 ni DEC-COM-203 hasta aclararlo.
 - Las respuestas a una hoja no son ningún «mergeá» ni autorizan migrar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-74. Adjuntos de factura: el Empleado sube y anula
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «A. El Empleado puede subir y anular archivos de una factura, igual que Gerente y Administrador. Condiciones (si algo ya está hecho, decime dónde): - Anular no borra: el archivo queda visible como «Anulado», con quién, cuándo y motivo, y se puede seguir abriendo. - Anular el archivo no cambia la factura, ni la deuda, ni los pagos. - El Empleado solo llega a facturas de sus sucursales. Lo valida el servidor, también al descargar. - Un doble clic no sube el archivo dos veces ni lo anula dos veces. - Pagar la factura sigue pidiendo el permiso de pagos.»
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Responde el punto 6 de la hoja 11, que había quedado pendiente en A-73. «Empleado» es el rol OPERADOR.
+  - DEC-COM-203 queda corregida en «sin subir ni borrar» (DEC-COM-242). De DEC-COM-192 no cambia quién puede: rige el permiso de cargar la factura y el alcance por sucursales; adjuntar a un pago sigue pidiendo pagar.
+  - Lo nuevo respecto de lo construido: los archivos anulados hoy no se listan ni se bajan; pasan a listarse como «Anulado» y a poder abrirse (DEC-COM-243).
+- Las respuestas a una hoja no son ningún «mergeá» ni autorizan migrar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

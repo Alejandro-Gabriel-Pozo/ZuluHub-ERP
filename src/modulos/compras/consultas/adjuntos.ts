@@ -22,7 +22,7 @@ export type AdjuntoDeLista = Readonly<{
   /** Cuándo se confirmó (ISO 8601). */
   registradoEn: string;
   registradoPor: string;
-  /** `null` si está vigente. Un adjunto anulado sigue en la lista (dueño, DEC-COM-242): quién (id de persona), cuándo (ISO 8601) y por qué. */
+  /** `null` si está vigente. Un adjunto anulado sigue en la lista (dueño, DEC-COM-243): quién (id de persona), cuándo (ISO 8601) y por qué. */
   anulacion: Readonly<{ por: string; en: string; motivo: string }> | null;
 }>;
 
@@ -38,7 +38,7 @@ export type DescargaDeAdjunto = Readonly<{
 const ACCION = ["comprobantes_de_proveedor.ver"] as const;
 
 /**
- * Las consultas de los adjuntos de Compras (0195): la lista de los de una factura o un pago (vigentes y ANULADOS, con quién, cuándo y por qué) y la descarga de uno (anular no borra: un anulado también se abre, DEC-COM-242). Ver es como ver la factura (DEC-COM-177 para un gasto repartido); la guarda es
+ * Las consultas de los adjuntos de Compras (0195): la lista de los de una factura o un pago (vigentes y ANULADOS, con quién, cuándo y por qué) y la descarga de uno (anular no borra: un anulado también se abre, DEC-COM-243). Ver es como ver la factura (DEC-COM-177 para un gasto repartido); la guarda es
  * `guarda-de-adjuntos.ts`. La descarga firma un GET de 60 s SOLO después de chequear permiso y alcance dentro de la transacción de lectura, con el tipo y el nombre fijados por nosotros.
  */
 export function armarConsultasDeAdjuntos(
