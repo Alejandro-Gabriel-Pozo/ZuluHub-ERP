@@ -261,6 +261,19 @@ export function entradaDeCotizarFactura(
   });
 }
 
+const formaDeCotizarGasto = formaDeCotizarFactura.extend({ seReparte: z.boolean().optional() });
+
+/** «Cotizar el gasto»: lo de la factura más si se va a repartir entre dos o más partes (cambia qué diferencia se puede guardar). */
+export function entradaDeCotizarGasto(
+  crudo: unknown,
+): Resultado<EntradaWebDeCotizarFactura & Readonly<{ seReparte: boolean }>, ErrorDeEntrada> {
+  const forma = leer(formaDeCotizarGasto, crudo);
+  if (!forma.ok) return forma;
+  const { seReparte, ...factura } = forma.valor;
+  const comun = entradaDeCotizarFactura(factura);
+  return comun.ok ? ok({ ...comun.valor, seReparte: seReparte === true }) : comun;
+}
+
 const formaDeRegistrar = z.object({
   clave: identificador,
   proveedorId: identificador,

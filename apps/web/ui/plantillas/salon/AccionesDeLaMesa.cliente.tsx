@@ -7,6 +7,7 @@ export type PropsDeAccionesDeLaMesa = Readonly<{
   textos: Readonly<{
     cobrar: string;
     enviarAntesDeCobrar: string;
+    pedirAntesDeCobrar: string;
     liberar: string;
     cambiarDeMesa: string;
   }>;
@@ -16,8 +17,10 @@ export type PropsDeAccionesDeLaMesa = Readonly<{
   puedeCobrar: boolean;
   /** «Cobrar» queda apagado mientras haya platos para enviar o que esperan, sin platos o sin un total en pesos. */
   cobrarApagado: boolean;
-  /** Hay platos «Para enviar»: junto a «Cobrar» apagado se lee qué hacer (DEC-SAL-017). Los otros motivos, también los platos que esperan (ahí no hay «Enviar a cocina»), siguen sin texto. */
+  /** Hay platos «Para enviar»: junto a «Cobrar» apagado se lee qué hacer (DEC-SAL-017). Los otros motivos (sin platos, sin total en pesos) siguen sin texto. */
   faltaEnviar: boolean;
+  /** Hay platos en espera: si no falta enviar, se lee que hay que pedirlos o sacarlos (DEC-SAL-020). */
+  faltaPedir: boolean;
   alCobrar: () => void;
   /** «Liberar mesa» solo en una mesa sin platos. */
   sinPlatos: boolean;
@@ -34,6 +37,7 @@ export function AccionesDeLaMesa({
   puedeCobrar,
   cobrarApagado,
   faltaEnviar,
+  faltaPedir,
   alCobrar,
   sinPlatos,
   alLiberar,
@@ -45,7 +49,13 @@ export function AccionesDeLaMesa({
       {puedeCobrar ? (
         <Boton
           deshabilitado={ocupado || cobrarApagado}
-          motivo={faltaEnviar ? textos.enviarAntesDeCobrar : undefined}
+          motivo={
+            faltaEnviar
+              ? textos.enviarAntesDeCobrar
+              : faltaPedir
+                ? textos.pedirAntesDeCobrar
+                : undefined
+          }
           alTocar={alCobrar}
         >
           {textos.cobrar}

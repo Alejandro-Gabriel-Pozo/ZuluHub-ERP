@@ -1057,7 +1057,7 @@ describe("PantallaDeLaMesa", () => {
       expect(page.getByRole("button", { name: "Cobrar" }).elements()).toHaveLength(0);
     });
 
-    it("con platos solo en espera, «Cobrar» sigue apagado y sin línea (ahí no hay «Enviar a cocina»)", async () => {
+    it("con platos solo en espera, «Cobrar» apagado dice que hay que pedirlos o sacarlos, y no el texto de enviar (DEC-SAL-020)", async () => {
       const soloEnEspera: FichaDeLaMesaDeLaPantalla = {
         ...fichaConPlatos,
         cuentas: [
@@ -1073,6 +1073,11 @@ describe("PantallaDeLaMesa", () => {
       await render(pantalla(soloEnEspera, accionesFalsas()));
       await expect.element(page.getByRole("button", { name: "Cobrar" })).toBeDisabled();
       expect(page.getByText(SIN_ENVIAR).elements()).toHaveLength(0);
+      await expect
+        .element(page.getByRole("button", { name: "Cobrar" }))
+        .toHaveAccessibleDescription(
+          "Hay platos en espera. Pedí que salgan o sacalos para poder cobrar.",
+        );
     });
 
     it("«Cobrar» está APAGADO mientras haya platos para enviar o que esperan y se enciende con todo enviado", async () => {
