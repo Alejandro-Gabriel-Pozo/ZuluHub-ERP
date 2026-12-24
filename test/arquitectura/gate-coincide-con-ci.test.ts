@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { describe, expect, it } from "vitest";
 
 /** La imagen de Postgres del CI: el espejo de Google fijado por digest (el digest de `postgres:18` que ya fijan los workflows de respaldo; ver la nota en `ci.yml`). */
@@ -33,6 +34,7 @@ const gate = require("../../arquitectura/evaluar-gate.cjs") as {
   ) => string[];
   OBLIGATORIOS: readonly string[];
   SOLO_EN_PULL_REQUEST: readonly string[];
+  SALIDAS_DEL_PLAN: readonly string[];
 };
 
 const CI = readFileSync(join(import.meta.dirname, "../../.github/workflows/ci.yml"), "utf8");
@@ -245,6 +247,54 @@ function leerNeeds(cuerpo: readonly string[]): string[] {
   return items;
 }
 
+/**
+ * El valor de `NEEDS` del paso del Gate con cada expresión reemplazada por lo que devuelva `valor`. `null` si no es el bloque plegado (`NEEDS: >-`) que se espera.
+ */
+function armarNeeds(texto: string, valor: (expresion: string) => string): string | null {
+  const lineas = texto.split("\n");
+  const inicio = lineas.findIndex((l) => /^ {10}NEEDS: >-$/.test(l));
+  if (inicio < 0) return null;
+  const cuerpo: string[] = [];
+  for (const linea of lineas.slice(inicio + 1)) {
+    if (!/^ {12}/.test(linea)) break;
+    cuerpo.push(linea.slice(12));
+  }
+  return cuerpo.join("\n").replace(/\$\{\{\s*(.*?)\s*\}\}/g, (_, e: string) => valor(e));
+}
+
+/**
+ * `NEEDS` tiene que traer EXACTAMENTE el resultado de cada job del `needs` del Gate y las salidas del plan de `SALIDAS_DEL_PLAN`, cada campo desde su propia expresión. Previene dos fallos: un job o un dato
+ * que el Gate deja de ver (o que llega desde otro job), y que el dato vuelva a crecer con las salidas del plan hasta no entrar en una variable de entorno.
+ */
+function verificarNeeds(elGate: JobDeCI): string[] {
+  const armado = armarNeeds(elGate.texto, (e) => JSON.stringify(e));
+  if (armado === null) return ["no es el bloque `NEEDS: >-` campo por campo"];
+  let recibido: unknown;
+  try {
+    recibido = JSON.parse(armado);
+  } catch {
+    return ["no es JSON válido"];
+  }
+  const esperado = Object.fromEntries(
+    elGate.needs.map((job) => [
+      job,
+      {
+        result: `toJSON(needs.${job}.result)`,
+        ...(job === "mutacion-plan"
+          ? {
+              outputs: Object.fromEntries(
+                gate.SALIDAS_DEL_PLAN.map((s) => [s, `toJSON(needs.mutacion-plan.outputs.${s})`]),
+              ),
+            }
+          : {}),
+      },
+    ]),
+  );
+  return isDeepStrictEqual(recibido, esperado)
+    ? []
+    : ["no coincide con el `needs` del Gate y las salidas del plan que lee"];
+}
+
 /** Todo lo que está mal en `ci.yml` respecto del Gate: una línea por problema, con el job y el motivo. */
 function verificarCI(texto: string, clasificacion: Clasificacion = CLASIFICACION): string[] {
   let jobs: Map<string, JobDeCI>;
@@ -299,11 +349,7 @@ function verificarCI(texto: string, clasificacion: Clasificacion = CLASIFICACION
         "el Gate no recibe `BORRADOR: ${{ github.event.pull_request.draft }}`: un borrador podría quedar verde sin haber corrido lo pesado",
       );
     }
-    if (!elGate.texto.includes("NEEDS: ${{ toJSON(needs) }}")) {
-      problemas.push(
-        `«${elGate.id}»: ya no le pasa \`NEEDS: \${{ toJSON(needs) }}\` a evaluar-gate`,
-      );
-    }
+    problemas.push(...verificarNeeds(elGate).map((p) => `«${elGate.id}»: NEEDS ${p}`));
   }
 
   // (e2) Borradores (dueño, 01/12/2026): al marcarlo «listo para revisión» tiene que disparar lo pesado, y al volverlo borrador, cancelarlo.
@@ -1159,7 +1205,39 @@ const CASOS: Caso[] = [
   },
   {
     nombre: "el gate deja de pasarle needs a evaluar-gate.cjs",
-    alterar: (t) => reemplazarUnico(t, "NEEDS: ${{ toJSON(needs) }}", "NEEDS: '{}'"),
+    alterar: (t) => reemplazarUnico(t, "NEEDS: >-", "NEEDS_VIEJO: >-"),
+    esperado: ["«gate»", "NEEDS"],
+  },
+  {
+    nombre: "el gate vuelve a pasar `toJSON(needs)` entero (no entra en una variable de entorno)",
+    alterar: (t) => reemplazarUnico(t, "NEEDS: >-", "NEEDS: ${{ toJSON(needs) }}\n          X: >-"),
+    esperado: ["«gate»", "NEEDS"],
+  },
+  {
+    nombre: "a NEEDS le falta el resultado de un job",
+    alterar: (t) => reemplazarUnico(t, '"web": { "result": ${{ toJSON(needs.web.result) }} },', ""),
+    esperado: ["«gate»", "NEEDS"],
+  },
+  {
+    nombre: "NEEDS informa un job con el resultado de otro",
+    alterar: (t) =>
+      reemplazarUnico(t, "toJSON(needs.pruebas.result)", "toJSON(needs.estatico.result)"),
+    esperado: ["«gate»", "NEEDS"],
+  },
+  {
+    nombre: "a NEEDS le falta una salida del plan que el Gate lee",
+    alterar: (t) =>
+      reemplazarUnico(t, ', "toca_web": ${{ toJSON(needs.mutacion-plan.outputs.toca_web) }}', ""),
+    esperado: ["«gate»", "NEEDS"],
+  },
+  {
+    nombre: "NEEDS suma una salida grande del plan",
+    alterar: (t) =>
+      reemplazarUnico(
+        t,
+        '"hay": ${{',
+        '"grupos": ${{ toJSON(needs.mutacion-plan.outputs.grupos) }}, "hay": ${{',
+      ),
     esperado: ["«gate»", "NEEDS"],
   },
   {
@@ -1215,6 +1293,17 @@ const CASOS: Caso[] = [
 ];
 
 describe("ci.yml y el Gate", () => {
+  it("lo que se le pasa al Gate no depende de los grupos de mutación y queda lejos del tope de Linux por variable de entorno", () => {
+    const gateDelCI = leerJobs(CI).get("gate");
+    // El peor valor de cada campo: el resultado más largo y la bandera más larga.
+    const peor = armarNeeds(gateDelCI?.texto ?? "", (e) =>
+      e.endsWith(".result)") ? '"cancelled"' : '"false"',
+    );
+    expect(peor).not.toBeNull();
+    // 2 KiB contra 131.072: sumar un job cuesta unos 60 bytes.
+    expect(Buffer.byteLength(peor ?? "", "utf8")).toBeLessThan(2048);
+  });
+
   it("el ci.yml real coincide con las listas de evaluar-gate.cjs", () => {
     expect(verificarCI(CI)).toEqual([]);
   });
