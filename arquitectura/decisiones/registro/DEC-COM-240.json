@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "En «Ajustar imputación» rige la misma regla de diferencia entre sucursales que al cargar un gasto, con el mismo texto.",
-  "que_cambia": "Cierra el paso que permitía repartir después un gasto cargado a una sola sucursal con diferencia. Sin construir.",
+  "que_cambia": "Cierra el paso que permitía repartir después un gasto cargado a una sola sucursal con diferencia. Construido en #1355; ajustar a una sola parte sigue permitido, con motivo.",
   "donde": "Dueño 24/12/2026, hoja 10 (vía Padre), punto 5 («5 A»); la descripción de la opción, según el orquestador. Acta A-72."
 }
