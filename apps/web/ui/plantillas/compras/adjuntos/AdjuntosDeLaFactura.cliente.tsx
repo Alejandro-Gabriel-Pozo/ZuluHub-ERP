@@ -113,8 +113,8 @@ export function AdjuntosDeLaFactura({
         ) : (
           <ul className={estilos["lista"]}>
             {adjuntos.map((a) => (
-              <li key={a.adjuntoId} className={estilos["linea"]}>
-                <span className={estilos["detalle"]}>{a.nombre}</span>
+              <li key={a.adjuntoId} className={estilos["tarjeta"]}>
+                <span className={estilos["titulo"]}>{a.nombre}</span>
                 <span className={estilos["suave"]}>
                   {a.anulacion === null
                     ? fechaYHoraParaMostrar(a.registradoEn)
