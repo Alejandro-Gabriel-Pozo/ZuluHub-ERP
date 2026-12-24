@@ -44,13 +44,17 @@ describe("la orden de compra en el detalle", () => {
     await expect.element(boton("Adjuntar")).toBeDisabled();
   });
 
-  it("con archivo: se descarga y se puede quitar; no se confirma", async () => {
+  it("con archivo: se descarga y se puede quitar; no se confirma ni queda un selector vacío", async () => {
     await render(bloque("ARCHIVO"));
     await expect
       .element(page.getByRole("link", { name: "Descargar" }))
       .toHaveAttribute("href", "/presupuestos/p1/referencia/ORDEN_DE_COMPRA");
     await expect.element(boton("Quitar")).toBeVisible();
     await expect.element(boton("Confirmar sin archivo")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Archivo adjunto")).toBeVisible();
+    await expect.element(boton("Adjuntar")).not.toBeInTheDocument();
+    expect(document.querySelector('input[type="file"]')).toBeNull();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
   it("confirmado: lo dice y ofrece quitar", async () => {

@@ -142,17 +142,23 @@ export function BloqueDeReferencia({
           <Texto>{t("presupuestos.referencia.marcado_sin_archivo")}</Texto>
         ) : null}
         {situacion === "ARCHIVO" ? (
-          <EnlaceDeAccion href={rutaDeLaReferencia(presupuestoId, clase)} variante="secundaria">
-            {t("presupuestos.referencia.descargar")}
-          </EnlaceDeAccion>
+          <>
+            <Texto>{t("presupuestos.referencia.archivo")}</Texto>
+            <EnlaceDeAccion href={rutaDeLaReferencia(presupuestoId, clase)} variante="secundaria">
+              {t("presupuestos.referencia.descargar")}
+            </EnlaceDeAccion>
+          </>
         ) : null}
         {acciones === null ? null : (
           <>
-            <Envio
-              accion={acciones.adjuntar}
-              rotulo={t("presupuestos.referencia.adjuntar")}
-              conArchivo
-            />
+            {/* Con un archivo cargado no hay selector vacío: para cambiarlo se quita y se adjunta otro, y queda el historial. */}
+            {situacion === "ARCHIVO" ? null : (
+              <Envio
+                accion={acciones.adjuntar}
+                rotulo={t("presupuestos.referencia.adjuntar")}
+                conArchivo
+              />
+            )}
             {situacion === "SIN_CARGAR" ? (
               <Envio
                 accion={acciones.confirmar}
