@@ -87,9 +87,9 @@ describe("la flecha de volver con el teclado", () => {
 describe("dónde no hay flecha", () => {
   it.each([
     "/catalogo/productos",
-    "/catalogo/secciones/s1",
-    "/compras/nueva",
+    "/compras",
     "/configuracion-fiscal/puntos-de-venta",
+    "/stock/lotes/corregir",
     "/",
   ])("%s no la lleva", async (ruta) => {
     lugar.ruta = ruta;

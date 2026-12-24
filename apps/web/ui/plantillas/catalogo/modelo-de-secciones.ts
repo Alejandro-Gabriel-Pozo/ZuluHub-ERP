@@ -135,8 +135,6 @@ export type UnaSeccionDeLaPantalla = Readonly<{
 export type UnaSeccionArmada = Readonly<{
   id: string;
   titulo: string;
-  /** El botón ‹ de la maqueta, de vuelta a la lista (SUPUESTO, DEC-0434, ver `catalogo-catalogo.ts`). */
-  volver: Readonly<{ href: string; etiqueta: string }>;
   /** «Desactivado»; `null` si la sección está activa. */
   marca: string | null;
   /** «Nombre»: lleva a renombrar; sin `href` (la persona no puede editar) sale apagado. */
@@ -158,11 +156,6 @@ export type UnaSeccionArmada = Readonly<{
   vistas: readonly VistaDeProducto[];
   siguiente: EnlaceArmado | null;
 }>;
-
-const volverALaLista = (d: DiccionarioResuelto) => ({
-  href: RUTA_DE_SECCIONES,
-  etiqueta: texto(d, "catalogo.seccion.volver_a_la_lista"),
-});
 
 /** Lo que la pantalla de la sección sabe de «No ofrecer hoy» (0174): qué productos están fuera de la carta en el local, si hay un local con el que se trabaja y lo que la persona puede. */
 export type FueraDeLaCartaDeLaSeccion = Readonly<{
@@ -209,7 +202,6 @@ export function armarUnaSeccion(
   return {
     id: seccion.id,
     titulo: seccion.nombre,
-    volver: volverALaLista(d),
     marca: seccion.activa ? null : texto(d, "catalogo.estado.desactivado"),
     nombre: {
       texto: texto(d, "catalogo.dato.nombre"),
@@ -323,7 +315,6 @@ export type FormularioDeSeccionArmado = Readonly<{
   nombre: Readonly<{ etiqueta: string; valorInicial: string }>;
   guardar: string;
   cancelar: EnlaceArmado;
-  volver: Readonly<{ href: string; etiqueta: string }>;
   /** Si el servidor deja guardar hoy: si no, «Guardar» sale apagado (solo una ayuda: el guard decide; DEC-0346). */
   puedeGuardar: boolean;
 }>;
@@ -331,7 +322,7 @@ export type FormularioDeSeccionArmado = Readonly<{
 /** «Guardar» se ofrece con un nombre que no esté vacío (maqueta, `nombreValido`); si el nombre es válido para el negocio lo decide el servidor. */
 export const sePuedeGuardarElNombre = (nombre: string): boolean => nombre.trim() !== "";
 
-/** El formulario del nombre: vacío para una sección nueva, con el nombre actual para renombrar. «Cancelar» y ‹ vuelven a la lista, como en la maqueta. */
+/** El formulario del nombre: vacío para una sección nueva, con el nombre actual para renombrar. «Cancelar» vuelve a la lista, como en la maqueta. */
 export function armarElFormularioDeSeccion(
   seccion: Readonly<{ nombre: string }> | null,
   puedeEditar: boolean | undefined,
@@ -344,7 +335,6 @@ export function armarElFormularioDeSeccion(
     },
     guardar: texto(d, "catalogo.accion.guardar"),
     cancelar: { href: RUTA_DE_SECCIONES, texto: texto(d, "catalogo.accion.cancelar") },
-    volver: volverALaLista(d),
     puedeGuardar: puede(puedeEditar),
   };
 }

@@ -15,6 +15,10 @@ export const VUELVE_A: Readonly<Record<string, string>> = {
   "/caja/cuenta-corriente/[parteId]/cobrar": "/caja/cuenta-corriente/[parteId]",
   "/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta": "/caja/cuenta-corriente/[parteId]",
   "/caja/cuenta-corriente/[parteId]/condiciones": "/caja/cuenta-corriente/[parteId]",
+  "/caja/cuenta-corriente/[parteId]/anular-cobranza/[ingresoId]":
+    "/caja/cuenta-corriente/[parteId]",
+  "/caja/cuenta-corriente/[parteId]/compensar": "/caja/cuenta-corriente/[parteId]",
+  "/caja/cuenta-corriente/[parteId]/saldo-a-favor": "/caja/cuenta-corriente/[parteId]",
   "/caja/cuenta-corriente/habilitar": "/caja/cuenta-corriente",
   "/caja/cuentas-de-cobro": "/cuenta",
   "/caja/cuentas-de-cobro/[id]": "/caja/cuentas-de-cobro",
@@ -25,6 +29,8 @@ export const VUELVE_A: Readonly<Record<string, string>> = {
   // Catálogo
   "/catalogo/carta-en-linea/cuentas-de-fotos": "/catalogo/carta-en-linea",
   "/catalogo/familias/[id]": "/catalogo/familias",
+  "/catalogo/familias/[id]/nombre": "/catalogo/familias/[id]",
+  "/catalogo/familias/nueva": "/catalogo/familias",
   "/catalogo/familias/[id]/agregar": "/catalogo/familias/[id]",
   "/catalogo/produccion/[id]": "/catalogo/produccion",
   "/catalogo/produccion/[id]/cerrar": "/catalogo/produccion/[id]",
@@ -52,7 +58,10 @@ export const VUELVE_A: Readonly<Record<string, string>> = {
   "/catalogo/recetas/[productoId]/versiones": "/catalogo/recetas/[productoId]",
   "/catalogo/recetas/[productoId]/versiones/comparar": "/catalogo/recetas/[productoId]/versiones",
   "/catalogo/recetas/nueva": "/catalogo/recetas",
+  "/catalogo/secciones/[id]": "/catalogo/secciones",
   "/catalogo/secciones/[id]/agregar": "/catalogo/secciones/[id]",
+  "/catalogo/secciones/[id]/nombre": "/catalogo/secciones/[id]",
+  "/catalogo/secciones/nueva": "/catalogo/secciones",
   // Compras
   "/compras/[id]/cambiar-comprobante": "/compras/[id]",
   "/compras/[id]/cargar-factura": "/compras/[id]",
@@ -120,14 +129,6 @@ export const VUELVE_A: Readonly<Record<string, string>> = {
 
 /** Pantallas que ya traen su propia forma de volver: la pieza común no agrega otra. */
 export const YA_VUELVEN: readonly string[] = [
-  "/caja/cuenta-corriente/[parteId]/anular-cobranza/[ingresoId]",
-  "/caja/cuenta-corriente/[parteId]/compensar",
-  "/caja/cuenta-corriente/[parteId]/saldo-a-favor",
-  "/catalogo/familias/[id]/nombre",
-  "/catalogo/familias/nueva",
-  "/catalogo/secciones/[id]",
-  "/catalogo/secciones/[id]/nombre",
-  "/catalogo/secciones/nueva",
   "/clientes/[id]",
   "/clientes/nuevo",
   "/compras/[id]",

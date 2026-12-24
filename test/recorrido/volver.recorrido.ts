@@ -10,7 +10,7 @@ import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
  */
 const base = inject("baseDePruebas");
 
-describe.skipIf(base === null)("recorrido de «Volver» (caja y catálogo)", () => {
+describe.skipIf(base === null)("recorrido de «Volver» (caja, catálogo, compras y cuenta)", () => {
   let mundo: MundoDelRecorrido;
   let navegador: Browser;
   let pagina: Page;
@@ -19,7 +19,7 @@ describe.skipIf(base === null)("recorrido de «Volver» (caja y catálogo)", () 
   beforeAll(async () => {
     if (base === null) return;
     mundo = await armarMundoDelRecorrido(base, {
-      modulosAdicionales: ["caja", "catalogo"],
+      modulosAdicionales: ["caja", "catalogo", "compras"],
       activarModulosEnDesarrollo: true,
     });
     productoId = await productoDeBase(mundo.mundo.dueno, mundo.empresa, {
@@ -72,6 +72,28 @@ describe.skipIf(base === null)("recorrido de «Volver» (caja y catálogo)", () 
     await pagina.waitForURL(`${mundo.url}/catalogo/productos/${productoId}/precios`);
     await volverA(`/catalogo/productos/${productoId}`);
     await volverA("/catalogo/productos");
+  });
+
+  it("catálogo: en «Nueva sección» queda una sola flecha, la del título, y vuelve a la lista", async () => {
+    await porElMenu("/catalogo/secciones");
+    await pagina.getByRole("link", { name: "Nueva sección", exact: true }).click();
+    await pagina.waitForURL(`${mundo.url}/catalogo/secciones/nueva`);
+    expect(await pagina.getByRole("link", { name: /Volver/ }).count()).toBe(1);
+    await volverA("/catalogo/secciones");
+  });
+
+  it("compras: menú → lista → «Nueva compra» y «Volver» regresa a la lista", async () => {
+    await porElMenu("/compras");
+    await pagina.getByRole("link", { name: "Nueva compra", exact: true }).click();
+    await pagina.waitForURL(`${mundo.url}/compras/nueva`);
+    await volverA("/compras");
+  });
+
+  it("cuenta: de «Cuenta» a «Usuarios» y «Volver» regresa a Cuenta", async () => {
+    await pagina.goto(`${mundo.url}/cuenta`);
+    await pagina.locator('a[href="/cuenta/usuarios"]').first().click();
+    await pagina.waitForURL(`${mundo.url}/cuenta/usuarios`);
+    await volverA("/cuenta");
   });
 
   it("al cargar la dirección directamente, la flecha ya viene con el destino correcto", async () => {

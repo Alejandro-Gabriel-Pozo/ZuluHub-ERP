@@ -38,13 +38,6 @@ export function FormularioDeNombreDeFamilia({
   const delNombre = error?.campo === "nombre";
   return (
     <div className={estilos["raiz"]}>
-      <a
-        className={estilos["volver"]}
-        href={formulario.volver.href}
-        aria-label={formulario.volver.etiqueta}
-      >
-        <span aria-hidden="true">‹</span>
-      </a>
       <form action={enviar} onReset={sinReiniciar}>
         <ProveedorDeEnvioDeFormulario value={enviando}>
           <Pila separacion={3}>

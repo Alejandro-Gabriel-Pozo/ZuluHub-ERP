@@ -267,10 +267,6 @@ export const FICHA_DE_FAMILIAS = {
       usos: ["error del campo nombre al guardar vacío"],
       fuente: REUSADO,
     },
-    "catalogo.seccion.volver_a_la_lista": {
-      usos: ["nombre accesible de la flecha ‹ del formulario del nombre"],
-      fuente: REUSADO,
-    },
     "fiscal.pantalla.listado_pagina_siguiente": {
       usos: ["enlace de la página siguiente de la pantalla de agregar"],
       fuente: REUSADO,
