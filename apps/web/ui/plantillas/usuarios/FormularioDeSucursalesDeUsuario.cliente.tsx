@@ -13,6 +13,8 @@ export type PropsDeFormularioDeSucursalesDeUsuario = Readonly<{
   /** La acción de servidor con la persona ya ligada (`bind`): lo arma la página. Recibe una casilla tildada por cada `sucursales` del formulario; ninguna es el conjunto vacío. */
   accion: AccionDeFormulario;
   editor: EditorDeSucursalesArmado;
+  /** El aspecto de «Guardar»; secundario cuando la ficha ya tiene otra acción principal (el rol). */
+  variante?: "primaria" | "secundaria";
 }>;
 
 /**
@@ -24,6 +26,7 @@ export type PropsDeFormularioDeSucursalesDeUsuario = Readonly<{
 export function FormularioDeSucursalesDeUsuario({
   accion,
   editor,
+  variante = "primaria",
 }: PropsDeFormularioDeSucursalesDeUsuario) {
   const [elegidas, setElegidas] = useState<readonly string[]>(() =>
     editor.opciones.filter((o) => o.marcada).map((o) => o.id),
@@ -43,7 +46,7 @@ export function FormularioDeSucursalesDeUsuario({
         valor={elegidas}
         alCambiar={setElegidas}
       />
-      <BotonDeEnvio>{editor.guardar}</BotonDeEnvio>
+      <BotonDeEnvio variante={variante}>{editor.guardar}</BotonDeEnvio>
     </FormularioDeAccion>
   );
 }
