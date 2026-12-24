@@ -4,14 +4,12 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
 /**
  * LA FICHA DE LAS PANTALLAS «FACTURAS» (DDD:174: toda pantalla nueva nace con ficha; Compras 4, la factura de la empresa y su conciliación, PR B). Cuatro rutas: la lista de facturas (`/compras/facturas`), «Cargar factura»
  * (`/compras/facturas/nueva`), el detalle de una factura con sus conciliaciones y «Anular conciliación» (`/compras/facturas/[id]`) y «Conciliar» (`/compras/facturas/[id]/conciliar`). La comprueba
- * `test/web/ficha-de-facturas.test.ts` contra el catálogo de textos, el de permisos y la tabla del menú. No crea acciones ni permisos. Previene: un botón o un texto que nadie aprobó, y una ruta o una fila de menú que se
- * mueve sin que la ficha lo note.
+ * `test/web/ficha-de-facturas.test.ts` contra el catálogo de textos, el de permisos y la tabla del menú. No crea acciones ni permisos. Previene: un botón o un texto que nadie aprobó, y una ruta o una fila de menú que se mueve sin que la ficha lo note.
  *
  * DIFERENCIAS CON LA MAQUETA (`compra-conciliar.html`; la maqueta manda: cada desvío lleva su fundamento y lo decide el dueño, DDD:294):
  *  1. La factura es de la EMPRESA: no tiene sucursal (respuesta del dueño a la pregunta 1, 25/11/2026, DEC-0902). Lo recibido sí es por sucursal.
  *  2. El alcance de sucursales limita la propuesta, lo recibido que se muestra y las conciliaciones visibles (pregunta 6, DEC-0934). Gerente y administrador operan en todas las sucursales (H6) y son hoy quienes tienen las acciones de conciliar; un rol propio futuro (H4b) con esas acciones quedaría limitado a sus sucursales asignadas.
- *  3. «Anular conciliación» no pide motivo (la entrada de `anularConciliacion` no lo lleva) y solo se ofrece en una conciliación no anulada que repartió solo sucursales del alcance de quien anula.
- *  4. Sin filtros en la lista (pregunta 8, DEC-0905).
+ *  3. «Anular conciliación» no pide motivo (la entrada de `anularConciliacion` no lo lleva) y solo se ofrece en una conciliación no anulada que repartió solo sucursales del alcance de quien anula. 4. Sin filtros en la lista (pregunta 8, DEC-0905).
  *  6. «Tomar el costo de la factura» (PR C, pregunta 2 del dueño, «b chica», DEC-0903): el botón va por línea recibida (por sucursal) debajo de lo recibido de cada línea de la factura, solo si esa línea de la factura cubre
  *     TODA la línea recibida y ella sola, y la persona puede corregir compras y ajustar stock. La hoja muestra el producto, la sucursal con lo recibido y el «Precio neto» ya cargado (no se escribe nada). Con el costo ya
  *     tomado la línea muestra «Precio neto: $ …» y no «Costo por unidad de stock» con su importe (desvío de la maqueta (DEC-0944, por aprobar): la lectura no tiene la condición de IVA de la empresa para calcularlo y una línea ya
@@ -332,6 +330,10 @@ export const FICHA_DE_FACTURAS = {
       usos: [
         "botón de anular un pedido de pago cuyo correo no salió, en el historial de la factura",
       ],
+      fuente: DE_ANULAR_LA_FACTURA,
+    },
+    "compras.factura.costo_no_cambia_al_anular": {
+      usos: ["aviso al anular la factura"],
       fuente: DE_ANULAR_LA_FACTURA,
     },
     "compras.conciliacion.anular": {

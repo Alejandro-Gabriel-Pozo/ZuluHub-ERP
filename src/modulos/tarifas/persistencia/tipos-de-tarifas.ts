@@ -146,9 +146,15 @@ export interface RepositorioDeTarifas {
   copiarConceptos(
     empresa: EmpresaId,
     conceptos: readonly Omit<AltaDeConcepto, "id">[],
-  ): Promise<void>;
-  copiarValores(empresa: EmpresaId, valores: readonly Omit<AltaDeValor, "id">[]): Promise<void>;
-  copiarReglas(empresa: EmpresaId, reglas: readonly Omit<AltaDeRegla, "id">[]): Promise<void>;
+  ): Promise<readonly string[]>;
+  copiarValores(
+    empresa: EmpresaId,
+    valores: readonly Omit<AltaDeValor, "id">[],
+  ): Promise<readonly string[]>;
+  copiarReglas(
+    empresa: EmpresaId,
+    reglas: readonly Omit<AltaDeRegla, "id">[],
+  ): Promise<readonly string[]>;
   tarifaPorId(empresa: EmpresaId, id: string): Promise<Tarifa | null>;
   /** La tarifa tomada `FOR UPDATE`: toda escritura sobre ella o sus partes se serializa acá. */
   bloquearTarifa(empresa: EmpresaId, id: string): Promise<Tarifa | null>;
