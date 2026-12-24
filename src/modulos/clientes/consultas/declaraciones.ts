@@ -7,5 +7,6 @@ import type { DeclaracionDeCaso } from "../../../capacidades/permisos/declaracio
 export const DECLARACIONES_DE_CONSULTAS = {
   buscarPartes: { accion: "partes.ver" },
   fichaDeParte: { accion: "partes.ver" },
+  parteConDocumento: { accion: "partes.ver" },
   posiblesDuplicados: { accion: "partes.ver" },
 } as const satisfies Record<string, DeclaracionDeCaso>;
