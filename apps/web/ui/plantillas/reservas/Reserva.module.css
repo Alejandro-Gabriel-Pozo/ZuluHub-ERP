@@ -207,7 +207,12 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--espacio-3);
+  /* Sin separación entre renglones: el importe que baja queda pegado a SU fecha y no a la siguiente. */
+  gap: 0 var(--espacio-3);
+}
+
+.vistaPrevia div + div {
+  margin-top: var(--espacio-2);
 }
 
 .vistaPrevia dd {

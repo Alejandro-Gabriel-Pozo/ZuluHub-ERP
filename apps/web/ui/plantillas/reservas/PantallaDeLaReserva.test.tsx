@@ -671,6 +671,13 @@ describe("PantallaDeLaReserva", () => {
           expect(new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size).toBe(1);
           expect(rango.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
         }
+        // Cada importe, más cerca de su fecha que de la fecha de abajo.
+        const filas = [...ventana.element().querySelectorAll("dl > div")];
+        const caja = (fila: Element | undefined, que: string) =>
+          (fila?.querySelector(que) as HTMLElement).getBoundingClientRect();
+        const aSuFecha = caja(filas[0], "dd").top - caja(filas[0], "dt").bottom;
+        const aLaSiguiente = caja(filas[1], "dt").top - caja(filas[0], "dd").bottom;
+        expect(aSuFecha).toBeLessThan(aLaSiguiente);
       } finally {
         document.documentElement.style.fontSize = antes;
         await page.viewport(390, 844);
