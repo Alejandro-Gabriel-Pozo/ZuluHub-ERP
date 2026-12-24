@@ -913,8 +913,8 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await total("200,00").waitFor();
     await filas.first().getByRole("button", { name: "Editar" }).click();
     const editar = pagina.getByRole("dialog", { name: /^Editar · Habitación 301 · / });
-    // La empresa del recorrido no tiene el catálogo, así que el concepto sale sin nombre.
-    await editar.getByLabel("Importe · No disponible").fill("150");
+    // La empresa del recorrido no tiene el catálogo y aun así ve el nombre de lo cobrado (DEC-RES-081).
+    await editar.getByLabel("Importe · Alojamiento").fill("150");
     await editar.getByLabel("Motivo", { exact: true }).fill("Temporada");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await editar.getByRole("button", { name: "Guardar" }).dblclick();
@@ -932,6 +932,21 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
         [mundo.empresa],
       ),
     ).toBe(2);
+    // La cortesía de una noche, con DOBLE toque: queda una y figura en «Cortesías».
+    await filas.first().getByRole("button", { name: "Dar una noche de cortesía" }).click();
+    const cortesia = pagina.getByRole("dialog", {
+      name: /^Dar una noche de cortesía · Habitación 301 · /,
+    });
+    await cortesia.getByLabel("Motivo", { exact: true }).fill("Aniversario");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await cortesia.getByRole("button", { name: "Guardar" }).dblclick();
+    await total("150,00").waitFor();
+    await pagina.goto(`${mundo.url}/reservas/cortesias`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina
+      .getByRole("main")
+      .getByRole("row", { name: /1 noche$/ })
+      .waitFor();
     expect(vigilante.tomar()).toEqual([]);
   });
 });

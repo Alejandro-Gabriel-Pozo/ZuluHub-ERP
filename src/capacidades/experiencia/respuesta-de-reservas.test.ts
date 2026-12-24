@@ -26,8 +26,16 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_CONCEPTO_YA_ESTA: "reservas.error.concepto_ya_esta",
       RESERVAS_CONCEPTO_BASE: "reservas.error.concepto_base",
       RESERVAS_TEMPORADA_SUPERPUESTA: "reservas.error.temporada_superpuesta",
+      RESERVAS_DEMASIADAS_SUCURSALES: "reservas.error.demasiadas_sucursales",
+      RESERVAS_DEMASIADOS_PRECIOS: "reservas.error.demasiados_precios",
     });
     const texto = (c: ClaveDeTexto) => CATALOGO_DE_TEXTOS[c].porDefecto;
+    expect(texto("reservas.error.demasiadas_sucursales")).toBe(
+      "Se pueden vincular hasta 10 sucursales.",
+    );
+    expect(texto("reservas.error.demasiados_precios")).toBe(
+      "Son demasiados precios para guardar de una vez. Cargalos en partes.",
+    );
     expect(texto("reservas.error.tipo_ya_existe")).toBe("Ya existe un tipo con ese nombre");
     expect(texto("reservas.error.habitacion_ya_existe")).toBe(
       "Ya existe una habitación con ese nombre",

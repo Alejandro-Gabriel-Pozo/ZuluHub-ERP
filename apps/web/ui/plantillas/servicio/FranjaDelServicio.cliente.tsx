@@ -28,6 +28,8 @@ export type PropsDeFranjaDelServicio = Readonly<{
   servicio: ServicioAbierto | null;
   acciones: AccionesDelServicio;
   textos: Pick<TextosDelServicio, "abrir" | "cerrar" | "abierto" | "mesasAbiertas" | "abrio">;
+  /** La pantalla ya tiene su acción principal («Cobrar»): «Abrir servicio» no compite con ella. */
+  conOtraAccionPrincipal?: boolean | undefined;
 }>;
 
 /** Lo único que se lee de la respuesta de cerrar: si quedaron mesas abiertas y cuáles. */
@@ -44,7 +46,12 @@ function mesasDeLaRespuesta(dato: unknown): readonly string[] | null {
  * rechazó porque quedan mesas con cuenta abierta, la lista de esas mesas. Cada envío es idempotente por intento (ver `useEnvioDeCaja`): el doble toque es un solo servicio. Con una respuesta hecha, la
  * pantalla se recarga.
  */
-export function FranjaDelServicio({ servicio, acciones, textos }: PropsDeFranjaDelServicio) {
+export function FranjaDelServicio({
+  servicio,
+  acciones,
+  textos,
+  conOtraAccionPrincipal = false,
+}: PropsDeFranjaDelServicio) {
   const router = useRouter();
   const [mesas, setMesas] = useState<readonly string[] | null>(null);
   const ultimaDeCerrar = useRef<readonly string[] | null>(null);
@@ -82,7 +89,7 @@ export function FranjaDelServicio({ servicio, acciones, textos }: PropsDeFranjaD
           </>
         )}
         <Boton
-          variante={servicio === null ? "primaria" : "secundaria"}
+          variante={servicio === null && !conOtraAccionPrincipal ? "primaria" : "secundaria"}
           enviando={ocupado}
           alTocar={() => {
             setMesas(null);

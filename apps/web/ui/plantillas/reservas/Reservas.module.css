@@ -127,3 +127,15 @@
   text-align: start;
   overflow-wrap: anywhere;
 }
+
+/* Lo que completa el nombre de un control solo para quien lo escucha (no se ve). */
+.soloLector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

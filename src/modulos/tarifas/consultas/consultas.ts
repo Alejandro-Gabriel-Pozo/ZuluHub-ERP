@@ -49,7 +49,11 @@ export type FichaDeTarifa = Readonly<{
  * ve la tarifa ve cómo se llama lo que cobra, aunque no tenga `productos.ver` (DEC-RES-081).
  */
 export type FichaDeTarifaConNombres = FichaDeTarifa &
-  Readonly<{ productos: readonly Readonly<{ id: string; nombre: string }>[] }>;
+  Readonly<{
+    productos: readonly Readonly<{ id: string; nombre: string }>[];
+    /** Las tarifas que van juntas con esta (incluida ella); vacío si no está vinculada. */
+    vinculadas: readonly Readonly<{ tarifaId: string; sucursalId: string; version: number }>[];
+  }>;
 
 /** La transacción de las consultas: la de tarifas más la lectura de UN producto por id. */
 export type TxDeConsultasDeTarifas = TxDeTarifas &
@@ -135,6 +139,21 @@ async function tarifaVisible(
   if (tarifa === null) return err("TARIFA_NO_ENCONTRADA");
   const alcance = await exigirLaSucursal(tx, contexto, tarifa.sucursalId);
   return alcance.ok ? ok(tarifa) : alcance;
+}
+
+async function vinculadasDe(
+  tx: TxDeTarifas,
+  contexto: ContextoOperativo,
+  tarifa: Tarifa,
+): Promise<FichaDeTarifaConNombres["vinculadas"]> {
+  if (tarifa.compartidaId === null) return [];
+  const salida: { tarifaId: string; sucursalId: string; version: number }[] = [];
+  for (const id of await tx.tarifas.miembrosDe(contexto.empresaId, tarifa.compartidaId)) {
+    const miembro = await tx.tarifas.tarifaPorId(contexto.empresaId, id);
+    if (miembro === null) throw new Error("una vinculada no se puede leer");
+    salida.push({ tarifaId: id, sucursalId: miembro.sucursalId, version: miembro.version });
+  }
+  return salida;
 }
 
 async function fichaDe(
@@ -235,6 +254,7 @@ export function crearConsultasDeTarifas(dependencias: DependenciasDeConsultasDeT
         return ok({
           ...ficha,
           productos: await nombresDeLoReferenciado(tx, contexto, ficha.conceptos),
+          vinculadas: await vinculadasDe(tx, contexto, tarifa.valor),
         });
       });
     },

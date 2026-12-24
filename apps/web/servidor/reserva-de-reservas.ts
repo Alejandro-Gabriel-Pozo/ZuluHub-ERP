@@ -12,6 +12,7 @@ import {
 import {
   ajustarElPrecio,
   copiarElPrecio,
+  darLaCortesia,
   quitarElPrecio,
 } from "../../../src/composicion/reserva-precio-web";
 import { vincularLaReservaConElCliente } from "../../../src/composicion/reserva-cliente-web";
@@ -44,8 +45,7 @@ export async function cargarLaReserva(
 ): Promise<Respuesta<ReservaParaLaPantalla>> {
   const sucursal = await sucursalDeTrabajo(contexto);
   if (!sucursal.ok) return sucursal;
-  const conNombres = { ...dependencias, catalogo: web.consultasDeCatalogo };
-  return verLaReserva(conNombres, contexto, sucursal.dato, reservaId);
+  return verLaReserva(dependencias, contexto, sucursal.dato, reservaId);
 }
 
 /** Las pantallas que muestran el estado de una estadía: la reserva y el Calendario. */
@@ -241,6 +241,27 @@ export function copiarElPrecioDeLaNoche(
   return enLaSucursal(
     (contexto, sucursalId) =>
       copiarElPrecio(dependencias, contexto, sucursalId, { estadiaId, id: clave, noche }),
+    POR_UNA_ESTADIA,
+  );
+}
+
+/** «Dar una noche de cortesía»: sin conceptos vistos, la noche no tenía precio. */
+export function darLaCortesiaDeLaNoche(
+  estadiaId: string,
+  clave: string,
+  noche: string,
+  renglonIds: readonly string[],
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal(
+    (contexto, sucursalId) =>
+      darLaCortesia(dependencias, contexto, sucursalId, {
+        estadiaId,
+        id: clave,
+        noche,
+        renglonIds,
+        motivo: textoDe(datos, "motivo"),
+      }),
     POR_UNA_ESTADIA,
   );
 }

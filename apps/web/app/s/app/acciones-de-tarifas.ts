@@ -10,9 +10,11 @@ import {
   darDeAltaLaRegla,
   darDeAltaLaTarifa,
   darDeAltaLaTemporada,
+  darDeAltaLosVinculos,
   guardarLaTarifa,
   guardarLosPrecios,
   sacarElConcepto,
+  sacarElVinculo,
   sacarLaRegla,
   type LigadoDeRegla,
 } from "../../../servidor/tarifas-de-reservas";
@@ -145,4 +147,25 @@ export async function quitarReglaAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return sacarLaRegla(ligado, combinacion);
+}
+
+export async function vincularAccion(
+  claveDeCreacion: string,
+  tarifaId: string,
+  versionEsperada: number,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return darDeAltaLosVinculos(claveDeCreacion, tarifaId, versionEsperada, datos);
+}
+
+export async function desvincularAccion(
+  tarifaId: string,
+  miembroId: string,
+  versionEsperada: number,
+  previo: ResultadoDeAccion,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return sacarElVinculo(tarifaId, miembroId, versionEsperada);
 }

@@ -1,3 +1,9 @@
+import { crearAsignacionDeBase } from "./fixtures-identidad";
+import {
+  desvincularLaSucursal,
+  vincularLasSucursales,
+} from "../../src/composicion/acciones-de-vinculos-web";
+import { crearConsultasDeEmpresas } from "../../src/modulos/empresas/publico";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
@@ -80,7 +86,9 @@ describe.skipIf(base === null)("tarifas de la web", () => {
     const casos = crearCasosDeUsoDeTarifas({ transacciones: entorno, reglas: REGLAS });
     const consultas = crearConsultasDeTarifas({ transacciones: entorno, reglas: REGLAS });
     const reservas = armarConsultasDeReservas(entorno, REGLAS);
+    const empresas = crearConsultasDeEmpresas({ transacciones: entornoBase, reglas: REGLAS });
     d = {
+      sucursales: () => empresas,
       reservas: () => reservas,
       casosDeUso: () => casos,
       consultas: () => consultas,
@@ -136,6 +144,130 @@ describe.skipIf(base === null)("tarifas de la web", () => {
   const nueva = async (nombre?: string) =>
     dato(await crearLaTarifa(d, a.ctx(), a.sucursal, pedido(nombre))).tarifaId;
 
+  const sucursalNueva = async (nombre = nombreUnico("Suc")) =>
+    (
+      await dueno.query<{ id: string }>(
+        "insert into sucursal (empresa_id, nombre) values ($1, $2) returning id",
+        [a.empresa, nombre],
+      )
+    ).rows[0]?.id as string;
+  const vinculosDe = async (tarifaId: string) =>
+    dato(await verLaTarifa(d, a.ctx(), a.sucursal, tarifaId));
+  const vinculo = (tarifaId: string, versionEsperada: number, sucursales: string[]) => ({
+    claveDeCreacion: randomUUID(),
+    tarifaId,
+    versionEsperada,
+    sucursales,
+  });
+  const vinculadasDe = (tarifaId: string) =>
+    contar(
+      "select count(*) as n from tarifa where compartida_id = (select compartida_id from tarifa where id = $1)",
+      [tarifaId],
+    );
+
+  describe("sucursales vinculadas", () => {
+    it("ofrece las otras sucursales de SU empresa; vincular dos veces es una vinculación; desvincular dos veces, una", async () => {
+      const lago = await sucursalNueva();
+      const nombre = nombreUnico("Compartible");
+      const tarifaId = await nueva(nombre);
+      const antes = (await vinculosDe(tarifaId)).vinculos;
+      expect(antes.cantidad).toBe(0);
+      expect(antes.candidatas.map((c) => c.sucursalId)).toContain(lago);
+      expect(antes.candidatas.map((c) => c.sucursalId)).not.toContain(a.sucursal);
+      expect(antes.candidatas.map((c) => c.sucursalId)).not.toContain(b.sucursal);
+
+      const p = vinculo(tarifaId, 1, [lago]);
+      expect(dato(await vincularLasSucursales(d, a.ctx(), a.sucursal, p)).yaExistia).toBe(false);
+      expect(dato(await vincularLasSucursales(d, a.ctx(), a.sucursal, p)).yaExistia).toBe(true);
+      expect(await vinculadasDe(tarifaId)).toBe(2);
+      expect(await contar("select count(*) as n from tarifa where nombre = $1", [nombre])).toBe(2);
+
+      const ficha = await vinculosDe(tarifaId);
+      expect(ficha.compartida).toBe(true);
+      expect(ficha.vinculos.cantidad).toBe(2);
+      const otra = ficha.vinculos.vinculadas.find((v) => v.tarifaId !== tarifaId)!;
+      const sacar = { tarifaId, miembroId: otra.tarifaId, versionEsperada: otra.version };
+      expect(dato(await desvincularLaSucursal(d, a.ctx(), a.sucursal, sacar)).yaEstaba).toBe(false);
+      expect(dato(await desvincularLaSucursal(d, a.ctx(), a.sucursal, sacar)).yaEstaba).toBe(true);
+      expect((await vinculosDe(tarifaId)).vinculos.cantidad).toBe(0);
+    });
+
+    it("dos personas vinculan la misma sucursal a la vez: entra una y la otra recibe el aviso", async () => {
+      for (let vuelta = 0; vuelta < 3; vuelta++) {
+        const destino = await sucursalNueva();
+        const tarifaId = await nueva();
+        const [x, y] = await Promise.all([
+          vincularLasSucursales(d, a.ctx(), a.sucursal, vinculo(tarifaId, 1, [destino])),
+          vincularLasSucursales(d, a.ctx(), a.sucursal, vinculo(tarifaId, 1, [destino])),
+        ]);
+        expect([x.ok, y.ok].filter(Boolean)).toHaveLength(1);
+        expect(codigo(x.ok ? y : x)).toBe("RESERVAS_TARIFA_CAMBIO");
+        expect(await vinculadasDe(tarifaId)).toBe(2);
+      }
+    });
+
+    it("el operador no vincula ni desvincula, y una sucursal de otra empresa no entra", async () => {
+      const destino = await sucursalNueva();
+      const tarifaId = await nueva();
+      const p = vinculo(tarifaId, 1, [destino]);
+      expect(codigo(await vincularLasSucursales(d, operador(), a.sucursal, p))).not.toBeNull();
+      expect(
+        codigo(
+          await desvincularLaSucursal(d, operador(), a.sucursal, {
+            tarifaId,
+            miembroId: tarifaId,
+            versionEsperada: 1,
+          }),
+        ),
+      ).not.toBeNull();
+      expect(
+        codigo(
+          await vincularLasSucursales(d, a.ctx(), a.sucursal, vinculo(tarifaId, 1, [b.sucursal])),
+        ),
+      ).not.toBeNull();
+      expect(
+        codigo(await vincularLasSucursales(d, a.ctx(), a.sucursal, vinculo(tarifaId, 1, []))),
+      ).toBe(GENERICO);
+      expect(
+        await contar(
+          "select count(*) as n from tarifa where compartida_id is not null and id = $1",
+          [tarifaId],
+        ),
+      ).toBe(0);
+    });
+
+    it("recepción con una sucursal cerrada en el grupo sigue viendo la ficha de la suya", async () => {
+      const cerrada = await sucursalNueva();
+      const tarifaId = await nueva();
+      dato(await vincularLasSucursales(d, a.ctx(), a.sucursal, vinculo(tarifaId, 1, [cerrada])));
+      const contexto = await sumarPersonaDeReservas(dueno, a, "OPERADOR");
+      await crearAsignacionDeBase(dueno, a.empresa, contexto().personaId as string, cerrada);
+      await dueno.query("update sucursal set activa = false where id = $1", [cerrada]);
+      try {
+        const ficha = await verLaTarifa(d, contexto(), a.sucursal, tarifaId);
+        expect(codigo(ficha)).toBeNull();
+      } finally {
+        await dueno.query("update sucursal set activa = true where id = $1", [cerrada]);
+      }
+    });
+
+    it("avisa antes de enviar: el nombre ya usado en la sucursal destino", async () => {
+      const destino = await sucursalNueva();
+      const nombre = nombreUnico("Ocupada");
+      const tarifaId = await nueva(nombre);
+      dato(await crearLaTarifa(d, a.ctx(), destino, pedido(nombre.toUpperCase())));
+      const candidata = (await vinculosDe(tarifaId)).vinculos.candidatas.find(
+        (c) => c.sucursalId === destino,
+      );
+      expect(candidata?.nombreOcupado).toBe(true);
+      expect(
+        codigo(
+          await vincularLasSucursales(d, a.ctx(), a.sucursal, vinculo(tarifaId, 1, [destino])),
+        ),
+      ).toBe("RESERVAS_TARIFA_YA_EXISTE");
+    });
+  });
+
   it("el alta repetida con las mismas claves deja una sola tarifa; la lista entrega solo lo permitido", async () => {
     const p = pedido();
     const uno = dato(await crearLaTarifa(d, a.ctx(), a.sucursal, p));
@@ -150,6 +282,7 @@ describe.skipIf(base === null)("tarifas de la web", () => {
       nombre: p.nombre,
       redondeo: "100",
       pausada: false,
+      compartida: false,
       version: 1,
     });
   });
