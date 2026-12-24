@@ -47,6 +47,11 @@ describe.skipIf(base === null)("migración de presupuestos (SQL directo)", () =>
     otro = await crearMundo(dueno);
     cliente = await crearCliente(dueno, mundo);
     ajeno = await crearCliente(dueno, otro);
+    // Quien arma la plantilla para firmar es el gerente de la empresa, como en el producto (la base lo exige desde 0241).
+    await dueno.query(
+      "insert into membresia (empresa_id, persona_id, rol, activo) values ($1, $2, 'GERENTE', true)",
+      [mundo.empresa, mundo.persona],
+    );
   });
   afterAll(async () => {
     await dueno.end();
