@@ -45,6 +45,17 @@
   line-height: 1.25;
 }
 
+/* En el celular, con «‹ Volver» el título pasa abajo, a todo el ancho, en TODAS esas pantallas (el encabezado no salta de una a otra). Sin flecha no cambia nada. */
+@media (max-width: 40rem) {
+  .cabecera:has([data-volver]) {
+    flex-wrap: wrap;
+  }
+
+  .cabecera:has([data-volver]) .titulo {
+    flex: 1 0 100%;
+  }
+}
+
 .principal {
   flex: 1;
   padding: var(--espacio-4);
