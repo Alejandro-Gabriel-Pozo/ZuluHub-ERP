@@ -250,9 +250,7 @@ describe("pantalla «Ingreso de dinero»", () => {
     async (cual) => {
       const a = armar();
       const deLaLista = cual === "de la lista";
-      await render(
-        pantalla(a.acciones, (deLaLista ? [{ ...CAJA, ingresos: [listado()] }] : [CAJA]) as never),
-      );
+      await render(pantalla(a.acciones, deLaLista ? [{ ...CAJA, ingresos: [listado()] }] : [CAJA]));
       if (!deLaLista) {
         await cargar();
         tocar(boton("Registrar ingreso"));
