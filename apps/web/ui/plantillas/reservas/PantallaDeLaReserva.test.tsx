@@ -306,7 +306,12 @@ describe("PantallaDeLaReserva", () => {
         <PantallaDeLaReserva
           reserva={armarLaReserva(CON_NOCHES, ofertas)}
           acciones={{}}
-          precios={{ e1: { "2026-12-12": { editar: accion, quitar: accion, copiar: accion } } }}
+          precios={{
+            e1: {
+              "2026-12-12": { editar: accion, quitar: accion, copiar: accion, cortesia: accion },
+              "2026-12-13": { cortesia: accion },
+            },
+          }}
         />,
       );
 
@@ -339,6 +344,27 @@ describe("PantallaDeLaReserva", () => {
         "importe-c2": "5000.00",
         motivo: "Temporada",
       });
+    });
+
+    it("«Dar una noche de cortesía» sale también en la noche sin precio, solo con su permiso, y manda el motivo; pasa axe", async () => {
+      enviados.length = 0;
+      await conPrecios({ darCortesia: true });
+      const sinPrecio = () => tarjeta("101").getByRole("row", { name: /^13\/12\/2026/ });
+      for (const fila of [noche(), sinPrecio()]) {
+        const botones = [...fila.element().querySelectorAll("button")].map((b) => b.textContent);
+        expect(botones).toEqual(["Dar una noche de cortesía"]);
+      }
+      await userEvent.click(sinPrecio().getByRole("button", { name: "Dar una noche de cortesía" }));
+      const ventana = page.getByRole("dialog", {
+        name: "Dar una noche de cortesía · Habitación 101 · 13/12/2026",
+      });
+      await expect.element(ventana.getByRole("button", { name: "Guardar" })).toBeDisabled();
+      await userEvent.fill(ventana.getByLabelText("Motivo"), "Aniversario");
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+      await userEvent.dblClick(ventana.getByRole("button", { name: "Guardar" }));
+      await expect.element(ventana).not.toBeInTheDocument();
+      expect(enviados).toHaveLength(1);
+      expect(Object.fromEntries(enviados[0] as FormData)).toEqual({ motivo: "Aniversario" });
     });
 
     it("«Quitar» exige el motivo y «Copiar» manda sin pedir nada; un doble toque manda una sola vez", async () => {

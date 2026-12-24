@@ -13,7 +13,7 @@ export function PrecioDeLaHabitacion({
   precio: PrecioDeLaTarjeta;
   acciones: Readonly<Record<string, AccionesDeLaNoche>>;
 }>) {
-  const hayBotones = precio.noches.some((n) => n.editar || n.quitar || n.copiar);
+  const hayBotones = precio.noches.some((n) => n.editar || n.quitar || n.copiar || n.cortesia);
   return (
     <table className={estilos["precio"]}>
       <caption>{precio.titulo}</caption>

@@ -1234,6 +1234,7 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
         productoId: id(),
         total: "0.00",
         motivoDeCortesia: "x",
+        noche: null,
       };
       expect(accionDelPrecio(cero)).toBe("estadias.dar_cortesia");
       expect(accionDelPrecio({ ...cero, total: "0.01" })).toBe("estadias.ajustar_precio");
@@ -1273,6 +1274,33 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
           await consultas.cortesiasPorUsuarioYDia(otra.ctx(), { desde: dia(-2), hasta: dia(1) }),
         ),
       ).toEqual([]);
+    });
+
+    it("la noche de la cortesía entra en la huella y en el alta no se acepta", async () => {
+      const e = await estadia();
+      const gratis = {
+        id: id(),
+        estadiaId: e.id,
+        noche: dia(6),
+        total: "0",
+        motivoDeCortesia: "x",
+      };
+      expect(error(await casos.pactarPrecio(m.ctx(), { ...gratis, total: "1" }))).toBe(
+        "IMPORTE_INVALIDO",
+      );
+      expect(error(await casos.pactarPrecio(m.ctx(), { ...gratis, noche: "ayer" }))).toBe(
+        "FECHA_INVALIDA",
+      );
+      const conProducto = { ...gratis, productoId: alojamiento };
+      expect(valor(await casos.pactarPrecio(m.ctx(), conProducto)).yaEstaba).toBe(false);
+      expect(valor(await casos.pactarPrecio(m.ctx(), conProducto)).yaEstaba).toBe(true);
+      expect(error(await casos.pactarPrecio(m.ctx(), { ...conProducto, noche: dia(7) }))).toBe(
+        "CLAVE_REUTILIZADA",
+      );
+      expect((await vigentes(e.id)).map((r) => r.noche)).toEqual([dia(6)]);
+      const h = await habitacion();
+      const alta = pedido(h.habitacion, { precio: conProducto });
+      expect(error(await casos.crearEstadia(m.ctx(), alta))).toBe("IDENTIFICADOR_INVALIDO");
     });
 
     it("ajustar una noche a cero cuenta como cortesía de quien ajustó", async () => {

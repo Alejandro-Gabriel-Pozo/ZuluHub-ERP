@@ -138,10 +138,21 @@
 
 .precio th {
   font-weight: inherit;
+  white-space: nowrap;
 }
 
 .precio td {
   padding: var(--espacio-1) 0 var(--espacio-1) var(--espacio-2);
   text-align: end;
   font-variant-numeric: tabular-nums;
+}
+
+/* La fecha y el importe no se parten; los botones toman el resto y bajan de renglón. */
+.precio th + td {
+  white-space: nowrap;
+}
+
+/* Cada noche separada de la siguiente: que no se toque el botón de otra. */
+.precio tbody tr {
+  border-bottom: var(--borde-grosor) solid var(--color-borde);
 }
