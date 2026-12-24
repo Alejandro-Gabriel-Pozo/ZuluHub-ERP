@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-096",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Reservas no se enciende para un cliente real hasta que un recepcionista sin permisos de gerente complete un check-out entero, y esté «Poner precio». Usuario 0 repite la prueba.",
+  "que_cambia": "Ningún paso de cuenta, consumos, cobro del alojamiento o salida puede pedir permisos de gerente.",
+  "donde": "Dueño, 24/12/2026 (hora de Argentina), vía orquestador. Texto literal: autorizaciones-del-dueno.md, acta A-67."
+}
