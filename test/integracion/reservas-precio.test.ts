@@ -271,6 +271,52 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
       expect(await auditorias("PRECIO_PACTADO", suya.id)).toBe(1);
     });
 
+    it("la tarifa cambia entre que se ve y se guarda: no se escribe nada; con lo que hay ahora, dos envíos iguales a la vez dejan un solo pacto", async () => {
+      const h = await habitacion();
+      const tarifaId = await tarifaPara(h.tipo);
+      const e = valor(await casos.crearEstadia(m.ctx(), pedido(h.habitacion))).estadia;
+      const visto = async () =>
+        valor(await consultas.opcionesDePrecio(m.ctx(), { estadiaId: e.id })).tarifas.find(
+          (t) => t.tarifaId === tarifaId,
+        )?.total as string;
+      const antes = await visto();
+      expect(antes).toBe("210000.00");
+      // Otra persona sube el precio mientras la ventana está abierta.
+      const ficha = valor(await consultasDeTarifas.verTarifa(m.ctx(), { tarifaId }));
+      valor(
+        await tarifas.cargarValores(m.ctx(), {
+          tarifaId,
+          versionEsperada: ficha.tarifa.version,
+          valores: [
+            {
+              id: id(),
+              periodoId: ficha.periodos[0]?.id as string,
+              categoriaId: h.tipo,
+              productoId: alojamiento,
+              clave: "ADULTOS",
+              adultos: 2,
+              importe: "80000",
+            },
+          ],
+        }),
+      );
+      const viejo = { id: id(), estadiaId: e.id, tarifaId, totalVisto: antes };
+      expect(error(await casos.pactarPrecio(m.ctx(), viejo))).toBe("VERSION_DESACTUALIZADA");
+      expect(await vigentes(e.id)).toEqual([]);
+      const nuevo = { id: id(), estadiaId: e.id, tarifaId, totalVisto: await visto() };
+      const dos = await Promise.all([
+        casos.pactarPrecio(m.ctx(), nuevo),
+        casos.pactarPrecio(m.ctx(), nuevo),
+      ]);
+      expect(dos.map((r) => valor(r).yaEstaba).sort()).toEqual([false, true]);
+      expect((await vigentes(e.id)).map((r) => r.importe)).toEqual([
+        "80000.00",
+        "80000.00",
+        "80000.00",
+      ]);
+      expect(await auditorias("PRECIO_PACTADO", e.id)).toBe(1);
+    });
+
     it("recepción pacta al precio de la tarifa: un renglón por noche, y coincide con la cotización", async () => {
       const h = await habitacion();
       const tarifaId = await tarifaPara(h.tipo);

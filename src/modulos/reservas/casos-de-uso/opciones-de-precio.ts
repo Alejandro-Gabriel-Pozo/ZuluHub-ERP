@@ -1,0 +1,98 @@
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
+import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
+import type { ClaveAccion } from "../../../capacidades/modulos/catalogo";
+import type { ContextoOperativo } from "../../../contexto/contexto";
+import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
+import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { estaAbierta } from "../dominio/estadias";
+import { nochesSinPrecio, sinNochesEnCero, sumaDeImportes } from "../dominio/precio-pactado";
+import type { Estadia } from "../persistencia/repositorio-de-estadias";
+import type { TxDeReservas } from "./contrato";
+import type { ErrorDeReservas } from "./errores";
+import { renglonesDeLaTarifa } from "./precio-en-tx";
+import { productoDeLaCortesia } from "./producto-de-la-cortesia";
+
+/**
+ * Con qué se le puede poner precio a las noches de una estadía que no lo tienen, para mostrarlo ANTES de guardar. La cuenta por tarifa es la misma que después pacta (`renglonesDeLaTarifa`). No
+ * escribe.
+ */
+type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
+
+export type OpcionDeTarifa = Readonly<{
+  tarifaId: string;
+  nombre: string;
+  /** Solo las noches que la tarifa cobra (una que da cero queda sin precio, DEC-RES-090). */
+  noches: readonly Readonly<{ noche: string; total: string }>[];
+  total: string;
+}>;
+export type OpcionesDePrecio = Readonly<{
+  /** Vacío sin `estadias.pactar_precio` o `tarifas.ver`, o si ninguna tarifa activa de la sucursal cotiza esta estadía. */
+  tarifas: readonly OpcionDeTarifa[];
+  /** Si hay de dónde tomar el concepto de un precio escrito a mano. */
+  hayConcepto: boolean;
+}>;
+
+/** Las tarifas activas de la sucursal cotizadas sobre las noches `libres`; la que no tiene valor o no es para ese tipo de habitación no se ofrece. */
+async function tarifasQueSirven(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  reglas: ReglasDeEmpresa,
+  estadia: Estadia,
+  libres: ReadonlySet<string>,
+): Promise<R<readonly OpcionDeTarifa[]>> {
+  const tarifas = await tx.tarifas.listarTarifas(contexto.empresaId, [estadia.sucursalId]);
+  const salida: OpcionDeTarifa[] = [];
+  const activas = tarifas
+    .filter((t) => t.estado === "ACTIVA")
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  for (const tarifa of activas) {
+    const hecho = await renglonesDeLaTarifa(tx, contexto, reglas, estadia, tarifa.id, libres);
+    if (!hecho.ok) {
+      if (hecho.error === "SIN_VALOR" || hecho.error === "TIPO_NO_ENCONTRADO") continue;
+      return hecho;
+    }
+    const renglones = sinNochesEnCero(hecho.valor);
+    if (renglones.length === 0) continue;
+    const noches = [...new Set(renglones.map((r) => r.noche))].sort();
+    salida.push({
+      tarifaId: tarifa.id,
+      nombre: tarifa.nombre,
+      noches: noches.map((noche) => ({
+        noche,
+        total: sumaDeImportes(renglones.filter((r) => r.noche === noche).map((r) => r.importe)),
+      })),
+      total: sumaDeImportes(renglones.map((r) => r.importe)),
+    });
+  }
+  return ok(salida);
+}
+
+/** La estadía llega ya comprobada (empresa, sucursal y permiso de verla). */
+export async function opcionesDePrecioEnTx(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  reglas: ReglasDeEmpresa,
+  estadia: Estadia,
+): Promise<R<OpcionesDePrecio>> {
+  const vigentes = await tx.renglonesPactados.vigentes(contexto.empresaId, estadia.id);
+  const libres = new Set<string>(
+    nochesSinPrecio(
+      estadia.entrada as FechaCivil,
+      estadia.salida as FechaCivil,
+      vigentes.map((r) => r.noche),
+    ),
+  );
+  if (libres.size === 0 || !estaAbierta(estadia.estado)) {
+    return ok({ tarifas: [], hayConcepto: false });
+  }
+  const puede = async (accion: ClaveAccion) =>
+    (await exigirAccion(reglas, accion, () => tx.autorizacion.delActor(contexto))).ok;
+  const conTarifa = (await puede("estadias.pactar_precio")) && (await puede("tarifas.ver"));
+  const tarifas = conTarifa
+    ? await tarifasQueSirven(tx, contexto, reglas, estadia, libres)
+    : ok([]);
+  if (!tarifas.ok) return tarifas;
+  const concepto = await productoDeLaCortesia(tx, contexto, estadia, vigentes);
+  return ok({ tarifas: tarifas.valor, hayConcepto: concepto !== null });
+}

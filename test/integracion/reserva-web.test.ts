@@ -603,14 +603,13 @@ describe.skipIf(base === null)("reserva de la web", () => {
     // Sin precio previo ni tarifa no hay de dónde tomar el concepto: no se ofrece ninguna forma.
     expect((await precio())?.opciones).toEqual({ tarifas: [], hayConcepto: false });
     const producto = await productoDeBase(dueno, a.empresa, { nombre: nombreUnico("Alojamiento") });
-    dato(
-      await casos.pactarPrecio(a.ctx(), {
-        id: randomUUID(),
-        estadiaId,
-        productoId: producto,
-        total: "200",
-      }),
-    );
+    const pactado = await casos.pactarPrecio(a.ctx(), {
+      id: randomUUID(),
+      estadiaId,
+      productoId: producto,
+      total: "200",
+    });
+    expect(pactado.ok).toBe(true);
     expect((await precio())?.opciones).toBeNull();
     const segunda = (await precio())?.noches[1]?.conceptos.map((c) => c.id) ?? [];
     dato(
