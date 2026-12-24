@@ -143,6 +143,13 @@
     padding-top: var(--espacio-2);
   }
 
+  /* «Anular» separado del motivo (si no, tapa el contorno del foco) y a todo el ancho. */
+  .tabla.bloques td.celdaDeAnular {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-3);
+  }
+
   .soloEnCelular {
     display: block;
     color: var(--color-texto-suave);

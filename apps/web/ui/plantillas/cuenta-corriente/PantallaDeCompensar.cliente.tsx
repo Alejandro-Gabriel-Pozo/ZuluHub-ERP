@@ -300,7 +300,7 @@ function FilaDeCompensacion({
       <td {...ROL.celda} className={estilos["numerica"]}>
         {formatearImporte(compensacion.importe.monto)}
       </td>
-      <td {...ROL.celda}>
+      <td {...ROL.celda} className={estilos["celdaDeAnular"]}>
         {hecho ? (
           <Insignia tono="exito">{textos.anulado}</Insignia>
         ) : (
