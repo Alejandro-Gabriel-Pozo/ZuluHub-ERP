@@ -403,7 +403,9 @@ describe.skipIf(base === null)(
       await pagina.getByText("Cuenta 1 · $ 800,00 · Pendiente").waitFor();
       expect(await contar("linea_cuenta")).toBe(lineas + 1);
       // La Cuenta 2 no se puede cobrar hasta enviar; la 1 sí.
-      await pagina.getByText("Enviá el pedido a la cocina para poder cobrar.").waitFor();
+      await pagina
+        .getByText("Hay productos sin enviar. Envialos o sacalos para poder cobrar.")
+        .waitFor();
       const cobrar = pagina.getByRole("button", { name: "Cobrar", exact: true });
       expect(await cobrar.nth(0).isEnabled()).toBe(true);
       expect(await cobrar.nth(1).isDisabled()).toBe(true);

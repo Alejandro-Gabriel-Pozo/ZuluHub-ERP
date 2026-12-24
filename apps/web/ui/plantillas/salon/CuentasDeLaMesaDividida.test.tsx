@@ -32,7 +32,7 @@ const cuentas = [
   hija(3, { cobrable: false }),
 ];
 
-const SIN_ENVIAR = "Enviá el pedido a la cocina para poder cobrar.";
+const SIN_ENVIAR = "Hay productos sin enviar. Envialos o sacalos para poder cobrar.";
 
 const montar = (
   puedeCobrar = true,
