@@ -184,4 +184,16 @@ export const TEXTOS_DE_CIERRE = {
     porDefecto: "Cambió algo mientras mirabas. Revisá y volvé a cerrar",
     largoMaximo: 120,
   },
+  "cierre.error.falta_reconocer": {
+    porDefecto: "Falta reconocer. Tocá «Reconocer» en cada punto y volvé a cerrar el día.",
+    largoMaximo: 120,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-cierre.ts",
+        nombre: "traducirErrorDelCierre",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-144" },
+  },
 } as const;
