@@ -68,7 +68,6 @@ describe("tarjetaNueva", () => {
       camaId: "c-single",
       adultos: "2",
       menores: "0",
-      importe: "",
     });
   });
 });
@@ -109,7 +108,7 @@ describe("normalizar y cambiarCampo", () => {
   });
 
   it("los demás campos se cambian tal cual, como texto", () => {
-    expect(cambiarCampo(nueva(), "importe", "1234.50", HABITACIONES).importe).toBe("1234.50");
+    expect(cambiarCampo(nueva(), "adultos", "3", HABITACIONES).adultos).toBe("3");
     expect(cambiarCampo(nueva(), "adultos", "3", HABITACIONES).adultos).toBe("3");
   });
 });
@@ -131,8 +130,8 @@ describe("noches, fechas y nombres", () => {
   });
 
   it("el nombre de cada campo lleva la posición de la tarjeta y se lee de vuelta", () => {
-    expect(nombreDeCampo(3, "importePactado")).toBe("h3.importePactado");
-    expect(posicionDelCampo("h3.importePactado")).toBe(3);
+    expect(nombreDeCampo(3, "menores")).toBe("h3.menores");
+    expect(posicionDelCampo("h3.menores")).toBe(3);
     expect(posicionDelCampo("h12.camaId")).toBe(12);
     expect(posicionDelCampo("titular")).toBeNull();
     expect(posicionDelCampo("h123.camaId")).toBeNull();

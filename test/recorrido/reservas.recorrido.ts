@@ -396,7 +396,6 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     const primera = principal.getByRole("group", { name: "Habitación 1" });
     await primera.getByLabel("Habitación", { exact: true }).selectOption({ label: "102 · Doble" });
     await primera.getByText("2 noches").waitFor();
-    await primera.getByLabel("Importe").fill("150000");
     await principal.getByRole("button", { name: "Agregar habitación" }).click();
     const segunda = principal.getByRole("group", { name: "Habitación 2" });
     await segunda.getByLabel("Habitación", { exact: true }).selectOption({ label: "103 · Doble" });
@@ -426,10 +425,10 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     ).toBe(2);
     expect(
       await contar(
-        "select count(*)::text as n from estadia where empresa_id = $1 and importe_pactado = 150000",
+        "select count(*)::text as n from estadia where empresa_id = $1 and importe_pactado is not null",
         [mundo.empresa],
       ),
-    ).toBe(1);
+    ).toBe(0);
     // El Calendario las muestra: una barra por habitación con el titular.
     await pagina.waitForLoadState("networkidle");
     const grilla = pagina.getByRole("main").getByRole("region", { name: "Calendario" });
@@ -576,8 +575,8 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     const h103 = tarjeta("103");
     await h102.getByText("Confirmada", { exact: true }).waitFor();
     await h103.getByText("Confirmada", { exact: true }).waitFor();
-    // El precio (DEC-RES-082): la «102» tiene su importe suelto como total; la «103», ninguno.
-    await h102.getByRole("row", { name: "Total $ 150.000,00" }).waitFor();
+    // El precio (DEC-RES-082): «Cargar reserva» no lo pide, así que ninguna lo tiene.
+    await h102.getByRole("row", { name: "Total Sin precio" }).waitFor();
     await h103.getByRole("row", { name: "Total Sin precio" }).waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     const enEstado = async (nombre: string, valor: string) =>

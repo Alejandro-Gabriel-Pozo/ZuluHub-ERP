@@ -113,7 +113,6 @@ export const FICHA_DE_CARGAR_RESERVA = {
     "reservas.calendario.noches": de(USO_DEL_MODELO, "línea viva bajo las fechas"),
     "catalogo.opciones.producto": de(USO_DEL_MODELO, "campo de la tarjeta"),
     "reservas.camas.ventana.titulo": de(USO_DEL_MODELO, "campo de la tarjeta"),
-    "ventas.cobro.importe": de(USO_DEL_MODELO, "campo de la tarjeta"),
     "reservas.habitaciones.agregar": de(USO_DEL_MODELO, USO_DEL_FORMULARIO),
     "catalogo.accion.quitar": de(USO_DEL_MODELO, USO_DE_LA_TARJETA),
     "catalogo.accion.guardar": de(USO_DEL_MODELO, USO_DEL_FORMULARIO),
