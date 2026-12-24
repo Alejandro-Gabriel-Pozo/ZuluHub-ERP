@@ -90,8 +90,8 @@
   overflow-x: auto;
 }
 
-.tabla.bloques td,
-.tabla.bloques th {
+.tabla.filasBajas td,
+.tabla.filasBajas th {
   vertical-align: middle;
 }
 
@@ -132,6 +132,7 @@
   .tabla.bloques th,
   .tabla.bloques td {
     min-width: 0;
+    overflow-wrap: anywhere;
     padding: 0;
     border-bottom: 0;
     vertical-align: top;
@@ -140,6 +141,13 @@
   .tabla.bloques td:nth-child(3) {
     grid-column: 1 / -1;
     padding-top: var(--espacio-2);
+  }
+
+  /* «Anular» separado del motivo (si no, tapa el contorno del foco) y a todo el ancho. */
+  .tabla.bloques td.celdaDeAnular {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-3);
   }
 
   .soloEnCelular {
