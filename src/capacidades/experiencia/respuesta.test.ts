@@ -58,7 +58,7 @@ describe("CODIGOS_PUBLICOS: contrato exhaustivo", () => {
   it("los errores de negocio usan `error.<código>` en minúsculas; los inesperados, el texto genérico", () => {
     for (const codigo of codigos) {
       const { clave, presentacion } = CODIGOS_PUBLICOS[codigo];
-      // Los códigos de caja, de catálogo, de ventas, de stock, de compras y de clientes viven en el archivo de textos de su módulo, que exige su prefijo a toda clave (`catalogo.test.ts`): `caja.error.<…>`, `catalogo.error.<…>`, `ventas.error.<…>`, `cierre.error.<…>`, `stock.error.<…>`, `compras.error.<…>` y `clientes.error.<…>`; y los de recetas, `receta.error.<…>`; los de usuarios, `usuarios.error.<…>`; los de reservas, `reservas.error.<…>`.
+      // Los códigos de caja, de catálogo, de ventas, de stock, de compras y de clientes viven en el archivo de textos de su módulo, que exige su prefijo a toda clave (`catalogo.test.ts`): `caja.error.<…>`, `catalogo.error.<…>`, `ventas.error.<…>`, `cierre.error.<…>`, `stock.error.<…>`, `compras.error.<…>` y `clientes.error.<…>`; y los de recetas, `receta.error.<…>`; los de usuarios, `usuarios.error.<…>`; los de reservas, `reservas.error.<…>`;
       // El de producción reutiliza el texto ya aprobado de lotes (`lotes.error.sin_permiso`: «Esta acción no está permitida»), sin texto nuevo.
       if (
         presentacion === "AVISO" &&
