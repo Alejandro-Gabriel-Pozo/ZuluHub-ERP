@@ -21,9 +21,7 @@ describe("PantallaDeCerradasSinConsumo", () => {
     await expect.element(page.getByRole("cell", { name: "gerente@hotel.test" })).toBeVisible();
     await expect.element(page.getByRole("cell", { name: "No disponible" })).toBeVisible();
     await expect.element(page.getByRole("cell", { name: "23/12/2026" })).toBeVisible();
-    await expect
-      .element(page.getByRole("columnheader", { name: "Cuentas" }))
-      .toBeVisible();
+    await expect.element(page.getByRole("columnheader", { name: "Cuentas" })).toBeVisible();
     await expect.element(page.getByLabelText("Desde")).toHaveValue("2026-12-01");
     await expect.element(page.getByLabelText("Hasta")).toHaveValue("2026-12-24");
     expect(await violacionesDeAccesibilidad()).toEqual([]);
