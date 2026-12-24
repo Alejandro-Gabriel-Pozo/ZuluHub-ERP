@@ -213,6 +213,17 @@ describe.skipIf(base === null)(
       for (const c of [pagada, vieja, apagada]) expect(await asientosDe(c)).toBe(0);
     });
 
+    it("la llave de las facturas del sistema no enciende la de las cargadas a mano", async () => {
+      const soloDelSistema = await armar({
+        cargar_facturas_a_cuenta: { tipo: "INTERRUPTOR", encendida: true },
+        corte_de_cargo_de_facturas: ENCENDIDA.corte_de_cargo_de_facturas,
+      });
+      const c = valor(
+        await casos.cargarComprobante(soloDelSistema.m.ctx(), factura(soloDelSistema)),
+      ).comprobante.id;
+      expect([await asientosDe(c), await deudaDe(soloDelSistema)]).toEqual([0, null]);
+    });
+
     it("una cargada con la llave apagada y prendida después queda sin cargo y se anula como siempre", async () => {
       const e = await armar({});
       const c = valor(await casos.cargarComprobante(e.m.ctx(), factura(e))).comprobante;
@@ -302,6 +313,11 @@ describe.skipIf(base === null)(
         "select asiento_id as id from comprobante_cargado_a_cuenta where comprobante_id = $1",
         [comprobanteId],
       );
+      return imputarCobranza(e, cargo!.id, importe);
+    }
+
+    /** Una cobranza del cliente de la escena imputada al asiento `cargoId`. */
+    async function imputarCobranza(e: Escena, cargoId: string, importe: string) {
       return entorno.ejecutar({ contexto: e.m.ctx() }, async (tx) => {
         const libro = armarTxDeSaldos(tx.db);
         const ctx = e.m.ctx();
@@ -322,7 +338,7 @@ describe.skipIf(base === null)(
         if (!cobranza.ok) return cobranza;
         return imputarEnTx(libro, ctx, {
           saldanteId: cobranza.valor.asientoId,
-          repartos: [{ saldadoId: cargo!.id, importe: monto }],
+          repartos: [{ saldadoId: cargoId, importe: monto }],
           clave: id(),
         });
       });
@@ -545,6 +561,25 @@ describe.skipIf(base === null)(
         deuda: "710.00",
         quien: e.m.persona,
       });
+    });
+
+    it("un ticket a cuenta que ya se cobró se puede incluir y se descuenta igual: no se debe dos veces", async () => {
+      const e = await conCliente();
+      const t = await ticketACuenta(e, "300.00");
+      const [cargo] = await filas<{ id: string }>(
+        "select id from asiento_de_saldo where origen_tipo = 'ventas.ticket' and origen_id = $1",
+        [t],
+      );
+      valor(await imputarCobranza(e, cargo!.id, "300.00"));
+      expect(await deudaDe(e)).toBe("0.00");
+      // Sigue contando como «sin facturar»: sin elegir no se guarda.
+      expect(error(await casos.cargarComprobante(e.m.ctx(), factura(e)))).toBe(
+        "FALTA_ELEGIR_TICKETS",
+      );
+      const c = valor(await casos.cargarComprobante(e.m.ctx(), factura(e, { tickets: incluye(t) })))
+        .comprobante.id;
+      expect(await deudaDe(e)).toBe("910.00");
+      expect(await eleccionDe(c)).toMatchObject({ eleccion: "INCLUYE_TICKETS", deuda: "910.00" });
     });
 
     it("«es deuda nueva» suma el total y queda quién lo eligió; una factura por menos que los tickets no guarda nada", async () => {
