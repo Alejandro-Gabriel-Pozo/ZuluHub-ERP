@@ -16,7 +16,7 @@ import { traducirErrores } from "./traducir";
 
 /** Cuántas sucursales puede tener una tarifa compartida (dueño, maqueta «Tarifas»: «Se pueden vincular hasta 10 sucursales.»). */
 export const MAXIMO_DE_SUCURSALES_VINCULADAS = 10;
-/** SUPUESTO (DEC-RES-087): cuántos precios y reglas se copian como mucho en una sola vinculación. */
+/** Cuántos precios y reglas se copian como mucho al vincular VARIAS sucursales juntas (DEC-RES-087 y DEC-RES-092). De a una no hay tope: es la salida. */
 export const MAXIMO_DE_PRECIOS_COPIADOS = 5000;
 
 export type EntradaDeVincularTarifa = Readonly<{
@@ -109,8 +109,9 @@ export function armarVincularTarifa(dependencias: DependenciasDeTarifas) {
           ]);
           if (tiposSinAsignar(contenido, asignaciones).length > 0) return err("TIPOS_SIN_ASIGNAR");
           if (
+            entrada.destinos.length > 1 &&
             (contenido.valores.length + contenido.reglas.length) * entrada.destinos.length >
-            MAXIMO_DE_PRECIOS_COPIADOS
+              MAXIMO_DE_PRECIOS_COPIADOS
           ) {
             return err("DEMASIADOS_PRECIOS");
           }
