@@ -465,6 +465,12 @@ describe.skipIf(base === null)(
       await pagina.setViewportSize(CELULAR);
       await confirmar.dblclick();
       await pagina.getByText("No hay impresora para la comanda de cocina").waitFor();
+      // El aviso a cocina queda a la vista de quien cerró.
+      const caja = await pagina
+        .getByText("No hay impresora para la comanda de cocina")
+        .boundingBox();
+      expect(caja?.y).toBeGreaterThanOrEqual(0);
+      expect(caja?.y).toBeLessThan(CELULAR.height);
       await pagina
         .getByText("Libre", { exact: true })
         .or(pagina.getByText("Mesa libre"))
