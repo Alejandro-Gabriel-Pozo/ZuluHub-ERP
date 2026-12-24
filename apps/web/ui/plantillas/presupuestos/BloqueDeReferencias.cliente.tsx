@@ -15,6 +15,7 @@ import { Texto } from "../../primitivas/Texto";
 import type { AccionConMotivo } from "./AccionesDelPresupuesto.cliente";
 import { t } from "./modelo-de-presupuestos";
 import { rutaDeLaReferencia } from "./rutas-de-presupuestos";
+import estilos from "./Presupuestos.module.css";
 
 export type ReferenciaEnPantalla = Readonly<{
   situacion: "ARCHIVO" | "CONFIRMADA" | "SIN_CARGAR";
@@ -100,7 +101,7 @@ export function BloqueDeReferencia({
   );
   const { situacion } = referencia;
   return (
-    <section aria-label={titulo}>
+    <section aria-label={titulo} className={estilos["seccion"]}>
       <Pila separacion={2}>
         <Texto como="h3">{titulo}</Texto>
         {situacion === "CONFIRMADA" ? (
