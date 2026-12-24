@@ -230,6 +230,25 @@ describe("MenuLateral: un solo botón, las áreas se abren de a una", () => {
     expect(abiertas()).toEqual(["Ventas"]);
   });
 
+  it("tocar una entrada cierra el menú, aunque algo frene la salida, con el foco en su botón; con Ctrl no", async () => {
+    await render(armar("Familias"));
+    await abrirElMenu();
+    const frenar = (e: Event) => e.preventDefault();
+    window.addEventListener("click", frenar);
+    const tocar = (opciones: MouseEventInit) =>
+      page
+        .getByRole("link", { name: "Productos" })
+        .element()
+        .dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ...opciones }));
+    const boton = page.getByRole("button", { name: NOMBRE });
+    tocar({ ctrlKey: true });
+    await expect.element(boton).toHaveAttribute("aria-expanded", "true");
+    tocar({});
+    await expect.element(boton).toHaveAttribute("aria-expanded", "false");
+    expect(document.activeElement).toBe(boton.element());
+    window.removeEventListener("click", frenar);
+  });
+
   it("volver con «atrás» (la página sale del caché) no deja el menú abierto", async () => {
     await render(armar("Familias"));
     await abrirElMenu();
