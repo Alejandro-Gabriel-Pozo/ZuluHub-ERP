@@ -443,4 +443,74 @@ describe.skipIf(base === null)("salón: dividir la cuenta", () => {
       expect(vigentesEnMadre).toBe(a.ok ? 3 : 2);
     }
   });
+
+  it.each([
+    ["para enviar", undefined],
+    ["en espera", "DESPUES" as const],
+  ])(
+    "dividir con un plato %s se rechaza con HAY_PLATOS_SIN_ENVIAR y no escribe nada: ni división, ni cuentas, ni líneas movidas",
+    async (_, salida) => {
+      const p = await mesaConLineas([{ cantidad: "1" }]);
+      const sinEnviar = nuevoId();
+      valorDe(
+        await m.salon.agregarAlPedido(e.gerente, {
+          cuentaId: p.cuenta,
+          lineaId: sinEnviar,
+          productoId: barato,
+          opcionIds: [],
+          cantidad: "1",
+          ...(salida === undefined ? {} : { salida }),
+        }),
+      );
+      const cuentasAntes = await m.contar("select count(*) as n from cuenta_consumo", []);
+      expect(
+        await dividir(p.cuenta, 2, [
+          { lineaId: p.ids[0] as string, forma: "ENTERO", parte: 1 },
+          { lineaId: sinEnviar, forma: "ENTERO", parte: 2 },
+        ]),
+      ).toEqual({ ok: false, error: "HAY_PLATOS_SIN_ENVIAR" });
+      expect(await m.contar("select count(*) as n from cuenta_consumo", [])).toBe(cuentasAntes);
+      expect(
+        await m.contar("select count(*) as n from division_de_cuenta where cuenta_madre_id = $1", [
+          p.cuenta,
+        ]),
+      ).toBe(0);
+      expect(
+        await m.contar(
+          "select count(*) as n from linea_cuenta where estado = 'VIGENTE' and cuenta_id = $1",
+          [p.cuenta],
+        ),
+      ).toBe(2);
+    },
+  );
+
+  it("agregar a la vez que se divide, con el plato nuevo ya asignado: ninguna cuenta hija queda con un plato sin enviar", async () => {
+    for (let vuelta = 0; vuelta < 4; vuelta++) {
+      const p = await mesaConLineas([{ cantidad: "1" }]);
+      const nuevo = nuevoId();
+      const asignaciones = [
+        { lineaId: p.ids[0] as string, forma: "ENTERO" as const, parte: 1 },
+        { lineaId: nuevo, forma: "ENTERO" as const, parte: 2 },
+      ];
+      const agregar = () =>
+        m.salon.agregarAlPedido(e.administrador, {
+          cuentaId: p.cuenta,
+          lineaId: nuevo,
+          productoId: barato,
+          opcionIds: [],
+          cantidad: "1",
+        });
+      // En los dos órdenes de llegada.
+      const [d] =
+        vuelta % 2 === 0
+          ? await Promise.all([dividir(p.cuenta, 2, asignaciones), agregar()])
+          : (await Promise.all([agregar(), dividir(p.cuenta, 2, asignaciones)])).reverse();
+      expect(d?.ok).toBe(false);
+      expect(
+        await m.contar("select count(*) as n from division_de_cuenta where cuenta_madre_id = $1", [
+          p.cuenta,
+        ]),
+      ).toBe(0);
+    }
+  });
 });
