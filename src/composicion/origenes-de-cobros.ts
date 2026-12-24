@@ -6,9 +6,14 @@ import {
   ORIGEN_DE_LA_COBRANZA_A_CUENTA,
   ORIGEN_DEL_CARGO_DE_VENTA,
 } from "../modulos/cuenta_corriente/publico";
+import type {
+  RepositorioDeAsientos,
+  RepositorioDeImputaciones,
+} from "../modulos/saldos_de_partes/publico";
+import type { LecturasDeVentas } from "../modulos/ventas/publico";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
 import type { ErrorDePersistencia, Transacciones } from "../puertos/transacciones";
-import type { TxDeApp } from "./conexiones";
+import type { CargaDeAutorizacion } from "../puertos/autorizacion";
 
 /**
  * DE QUÉ ES cada cobro (hoja 7, punto 3): el ticket que cobró o, si es un cobro a cuenta, TODOS los tickets a los que se aplicó. Une caja, ventas y cuenta corriente sin que se importen entre sí.
@@ -27,6 +32,17 @@ export type OrigenesDeCobros = Readonly<{
   porOrigen: ReadonlyMap<string, OrigenDeUnCobro>;
 }>;
 
+/** Lo que usa de la transacción de la aplicación, y nada más. */
+type TxDeOrigenes = Readonly<{
+  autorizacion: CargaDeAutorizacion;
+  lecturasDeVentas: Pick<
+    LecturasDeVentas,
+    "ticketsPorCobranzaDelContexto" | "numerosDeTicketsDelContexto"
+  >;
+  asientos: Pick<RepositorioDeAsientos, "porOrigen" | "obtener">;
+  imputaciones: Pick<RepositorioDeImputaciones, "paresVigentesDe">;
+}>;
+
 /** El origen de los cobros de un ticket (`cobro.origen_tipo`): el id es el de su cobranza. */
 const ORIGEN_DEL_COBRO_DE_TICKET = "ventas.cobranza_de_ticket";
 /** Los dos asientos que puede dejar una cobranza a cuenta: la cobranza (1) y el excedente a favor (2), que después puede aplicarse a un ticket. */
@@ -35,7 +51,7 @@ const ORDENES_DE_LA_COBRANZA = [1, 2] as const;
 export type ErrorAlLeerOrigenesDeCobros = MotivoDeRechazo | ErrorDePersistencia;
 
 export function crearLecturaDeOrigenesDeCobros(
-  d: Readonly<{ transacciones: () => Transacciones<TxDeApp>; reglas: ReglasDeEmpresa }>,
+  d: Readonly<{ transacciones: () => Transacciones<TxDeOrigenes>; reglas: ReglasDeEmpresa }>,
 ) {
   return function origenesDeCobros(
     contexto: ContextoOperativo,
