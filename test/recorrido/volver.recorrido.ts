@@ -78,6 +78,7 @@ describe.skipIf(base === null)("recorrido de «Volver» (caja, catálogo, compra
     await porElMenu("/catalogo/secciones");
     await pagina.getByRole("link", { name: "Nueva sección", exact: true }).click();
     await pagina.waitForURL(`${mundo.url}/catalogo/secciones/nueva`);
+    await volver().waitFor();
     expect(await pagina.getByRole("link", { name: /Volver/ }).count()).toBe(1);
     await volverA("/catalogo/secciones");
   });
