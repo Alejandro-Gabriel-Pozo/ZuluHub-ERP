@@ -5,6 +5,10 @@ import {
   confirmarLaImportacionDeLaPantalla,
   subirElReporteDeLaPantalla,
 } from "../../../servidor/importacion-de-comprobantes";
+import {
+  buscarLosClientesDeLaPantalla,
+  buscarLosTicketsDeLaPantalla,
+} from "../../../servidor/clientes-de-ventas-cargadas";
 import type {
   ResultadoDeConfirmar,
   ResultadoDeSubir,
@@ -12,8 +16,6 @@ import type {
 import {
   anularElComprobanteDeLaPantalla,
   buscarLasFacturasDeLaPantalla,
-  buscarLosClientesDeLaPantalla,
-  buscarLosTicketsDeLaPantalla,
   cargarElComprobanteDeLaPantalla,
   corregirElComprobanteDeLaPantalla,
   type ConservadosDeLaCorreccion,

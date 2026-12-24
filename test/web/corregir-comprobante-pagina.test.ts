@@ -155,6 +155,8 @@ vi.mock("../../apps/web/servidor/ventas-cargadas", async (importOriginal) => ({
     }),
 }));
 vi.mock("../../apps/web/app/s/app/acciones-de-ventas-cargadas", () => ({
+  buscarClientesAccion: () => Promise.resolve({ error: null, clientes: [] }),
+  buscarTicketsAccion: { bind: () => () => Promise.resolve({ error: null, tickets: [] }) },
   corregirComprobanteAccion: {
     bind: (...ligadas: unknown[]) => {
       mundo.ligadas.push(ligadas);
@@ -281,6 +283,8 @@ describe("la acción de corregir", () => {
           total: "1452.00",
           cobro: { tipo: "CONSERVAR" },
           cae: null,
+          clienteId: null,
+          tickets: null,
           ...conservados,
         },
       },

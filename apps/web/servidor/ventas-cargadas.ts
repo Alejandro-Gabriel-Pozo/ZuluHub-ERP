@@ -16,8 +16,6 @@ import {
 import {
   leerLasFacturasParaUnaNota,
   leerLosDatosParaCargar,
-  leerLosClientesParaCargar,
-  leerLosTicketsParaIncluir,
   type FacturaParaLaPantalla,
   type DatosParaCargarParaLaPantalla,
   type DependenciasDeDatosParaCargarWeb,
@@ -47,14 +45,11 @@ import type {
   FacturaParaLaNota,
   ResultadoDeLaBusqueda,
 } from "../ui/plantillas/ventas-cargadas/modelo-de-carga-de-comprobante";
-import type {
-  ResultadoDeClientes,
-  ResultadoDeTickets,
-} from "../ui/plantillas/ventas-cargadas/modelo-de-cliente-y-tickets";
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
-import { textoDe, textosDe } from "./formularios-de-caja";
+import { eleccionDeTicketsDe } from "./clientes-de-ventas-cargadas";
+import { textoDe } from "./formularios-de-caja";
 import { sucursalDelPedido } from "./sucursal-elegida";
 import { dependenciasDeSesion } from "./sesion";
 
@@ -229,13 +224,6 @@ const opcionalDe = (datos: FormData, nombre: string): string | null => {
   return escrito === "" ? null : escrito;
 };
 
-/** Lo que el formulario dice sobre los tickets sin facturar: nada, deuda nueva, o los que incluye. El servidor lo vuelve a comprobar todo. */
-const eleccionDeTicketsDe = (datos: FormData) => {
-  const eleccion = opcionalDe(datos, "eleccionDeTickets");
-  if (eleccion === null) return null;
-  return eleccion === "INCLUYE" ? { eleccion, ticketIds: textosDe(datos, "ticket") } : { eleccion };
-};
-
 /**
  * Carga la factura o la nota (CVC-3c-2 y 3c-3; la clase y la letra del formulario arman el tipo y la factura que corrige es opcional: el servidor exige la de la nota de crédito): la empresa, la persona y la sucursal las decide el servidor; la clave es el id del intento que ligó la página (doble clic y reintento son UNA carga). El cobro es un medio de pago
  * o «Pendiente de cobro» (a cuenta). Sale bien con `{ guardado }` (la pantalla ofrece «Cargar otro»); si no, devuelve el error ya traducido y el formulario conserva lo escrito.
@@ -394,34 +382,4 @@ export async function anularElComprobanteDeLaPantalla(
   if (!respuesta.ok) return { error: respuesta.error };
   revalidatePath(RUTA_DE_VENTAS_CARGADAS);
   redirect(rutaDelComprobanteCargado(comprobanteId));
-}
-
-/** Los clientes con cuenta habilitada que coinciden con lo escrito. Leer NO escribe. */
-export async function buscarLosClientesDeLaPantalla(escrito: string): Promise<ResultadoDeClientes> {
-  const respuesta = await conLaEmpresa((contexto) =>
-    leerLosClientesParaCargar(dependenciasDeLaCarga, contexto, { texto: escrito }),
-  );
-  return respuesta.ok
-    ? { error: null, clientes: respuesta.dato }
-    : { error: respuesta.error, clientes: [] };
-}
-
-/** Los tickets sin facturar del cliente para la factura de esa fecha, en la sucursal que ligó la página. Leer NO escribe. */
-export async function buscarLosTicketsDeLaPantalla(
-  sucursalElegida: string,
-  exceptoComprobanteId: string | null,
-  clienteId: string,
-  fecha: string,
-): Promise<ResultadoDeTickets> {
-  const respuesta = await conLaEmpresa((contexto) =>
-    leerLosTicketsParaIncluir(dependenciasDeLaCarga, contexto, {
-      clienteId,
-      sucursalElegida,
-      fecha,
-      ...(exceptoComprobanteId === null ? {} : { exceptoComprobanteId }),
-    }),
-  );
-  return respuesta.ok
-    ? { error: null, tickets: respuesta.dato }
-    : { error: respuesta.error, tickets: [] };
 }

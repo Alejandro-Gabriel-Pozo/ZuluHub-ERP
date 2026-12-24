@@ -9,7 +9,6 @@ import type { VentaSinEmisionDb } from "./esquema";
  */
 
 export type EstadoDeFiltro = "CARGADO" | "ANULADO";
-
 export type FiltroDeLaLista = Readonly<{
   /** La UNA sucursal en la que se mira (ya validada contra el alcance). */
   sucursalId: string;
@@ -24,12 +23,9 @@ export type FiltroDeLaLista = Readonly<{
 }>;
 
 /** Otro comprobante nombrado desde uno (el que lo reemplazó, el que reemplaza, la factura de una nota). */
-export type ReferenciaAComprobante = Readonly<{
-  id: string;
-  tipo: string;
-  puntoNumero: number;
-  numero: number;
-}>;
+export type ReferenciaAComprobante = Readonly<
+  Record<"id" | "tipo", string> & Record<"puntoNumero" | "numero", number>
+>;
 
 /** El comprobante que otro reemplaza (al corregirlo): con por qué, quién y cuándo se lo anuló, que es la corrección que cuenta la historia del nuevo. */
 export type ComprobanteReemplazado = ReferenciaAComprobante &

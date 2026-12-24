@@ -43,6 +43,8 @@ describe("valoresParaCorregir", () => {
       documento: "20123456786",
       nombre: "Distribuidora Sur",
       cae: "74123456789012",
+      cliente: null,
+      aCuenta: false,
     });
   });
 
