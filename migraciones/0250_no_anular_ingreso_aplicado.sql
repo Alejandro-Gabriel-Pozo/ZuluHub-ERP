@@ -1,16 +1,16 @@
--- 0243_no_anular_ingreso_aplicado: un ingreso de dinero ya APLICADO no se anula sin deshacer antes la aplicación (DEC-CAJ-143; dueño, 23/12/2026). Aplicado = algún cobro del ingreso sigue vinculado a una
+-- 0250_no_anular_ingreso_aplicado: un ingreso de dinero ya APLICADO no se anula sin deshacer antes la aplicación (DEC-CAJ-143; dueño, 23/12/2026). Aplicado = algún cobro del ingreso sigue vinculado a una
 -- factura cargada, o el ingreso tiene un asiento vigente en la cuenta corriente. Hasta acá lo impedía solo el caso de uso.
 -- ADITIVA: una función y un disparador; no toca datos ni filas existentes (las anulaciones ya hechas quedan como están: rige solo para las nuevas).
 -- DIFERIDO al confirmar: anular una cobranza a cuenta anula el cobro y espeja el asiento en la MISMA transacción; se mira cómo queda al final.
 -- Concurrencia: toma el mismo candado por origen que vincular un cobro (0216); quien anula ya tiene la sesión FOR UPDATE, que el vínculo pide antes que ese candado.
--- Reversión: migraciones/reversiones/0243_revertir_no_anular_ingreso_aplicado.sql
+-- Reversión: migraciones/reversiones/0250_revertir_no_anular_ingreso_aplicado.sql
 DO $$
 BEGIN
   IF to_regprocedure('public.ventas_cargadas_disponible_del_cobro(uuid,uuid)') IS NULL THEN
-    RAISE EXCEPTION '0243 necesita 0216 aplicada antes' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0250 necesita 0216 aplicada antes' USING ERRCODE = '55000';
   END IF;
   IF to_regprocedure('public.anulacion_de_ingreso_exigir_sin_aplicar()') IS NOT NULL THEN
-    RAISE EXCEPTION '0243 ya está aplicada' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0250 ya está aplicada' USING ERRCODE = '55000';
   END IF;
 END
 $$;

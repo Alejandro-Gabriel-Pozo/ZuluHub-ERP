@@ -129,7 +129,7 @@ describe.skipIf(base === null)(
       expect(await vigentes(cobro as string)).toBe(0);
     });
 
-    /** Una anulación escrita por fuera del caso de uso (sin el disparador del alta, que exige el contexto firmado): acá se prueba SOLO la regla de 0243. */
+    /** Una anulación escrita por fuera del caso de uso (sin el disparador del alta, que exige el contexto firmado): acá se prueba SOLO la regla de 0250. */
     const anularPorSql = async (cobroId: string) => {
       await dueno.query("alter table movimiento_caja disable trigger movimiento_caja_alta");
       try {
@@ -143,7 +143,7 @@ describe.skipIf(base === null)(
       }
     };
 
-    it("LA BASE (0243, DEC-CAJ-143): anular por fuera del caso de uso un cobro facturado se rechaza; lo anulado antes de la regla queda como está", async () => {
+    it("LA BASE (0250, DEC-CAJ-143): anular por fuera del caso de uso un cobro facturado se rechaza; lo anulado antes de la regla queda como está", async () => {
       const w = await mundo();
       const acto = await ingresar(w, ["500.00"]);
       const [cobro] = await cobrosDe(acto);
@@ -156,11 +156,11 @@ describe.skipIf(base === null)(
       // Revertir, anular como se podía antes y volver a aplicar: la fila queda y la regla vuelve a regir.
       const leer = (nombre: string) => readFileSync(nombre, "utf8");
       await dueno.query(
-        `begin; ${leer("migraciones/reversiones/0243_revertir_no_anular_ingreso_aplicado.sql")}; commit;`,
+        `begin; ${leer("migraciones/reversiones/0250_revertir_no_anular_ingreso_aplicado.sql")}; commit;`,
       );
       await anularPorSql(cobro as string);
       await dueno.query(
-        `begin; ${leer("migraciones/0243_no_anular_ingreso_aplicado.sql")}; commit;`,
+        `begin; ${leer("migraciones/0250_no_anular_ingreso_aplicado.sql")}; commit;`,
       );
       expect(await anulaciones(w)).toBe(1);
     });
@@ -242,7 +242,7 @@ describe.skipIf(base === null)(
       }
     });
 
-    it("CONCURRENCIA EN LA BASE (0243): una anulación por fuera del caso de uso, sin confirmar, contra un vínculo en otra conexión: nunca quedan las dos cosas", async () => {
+    it("CONCURRENCIA EN LA BASE (0250): una anulación por fuera del caso de uso, sin confirmar, contra un vínculo en otra conexión: nunca quedan las dos cosas", async () => {
       const w = await mundo();
       const acto = await ingresar(w, ["500.00"]);
       const [cobro] = await cobrosDe(acto);
