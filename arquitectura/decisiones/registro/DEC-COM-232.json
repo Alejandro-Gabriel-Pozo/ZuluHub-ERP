@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CORREGIDA",
   "decision": "SUPUESTO: en un gasto nuevo, el centavo de diferencia entre el total del papel y el calculado va a la sucursal de mayor importe; si empatan, a la primera del orden fijo.",
-  "que_cambia": "Construido; el mensaje no tiene «Cargalos en partes»: nada que sacar. Dueño: «quiero verlo antes». Hallazgo: crédito fiscal y Libro IVA salen del IVA calculado y la deuda del total del papel; no hay campo de IVA impreso. Opciones A/B/C sin respuesta.",
-  "donde": "Dueño 23/12/2026 (vía Padre), acta A-65, punto 9. Antes: segunda tanda, «B. Supuestos: de acuerdo, con estos cambios»"
+  "que_cambia": "«La regla sigue por ahora.» Texto de rechazo nuevo, provisorio: en el acta A-70. Nota: verificación de Compras pendiente: que «cargala a una sola sucursal, con motivo» se pueda hacer hoy; si no, el texto no sale.",
+  "donde": "Dueño 24/12/2026, hoja 9 (vía Padre), punto 13 B. Texto completo: acta A-70."
 }
