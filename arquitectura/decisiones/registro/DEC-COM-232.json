@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CORREGIDA",
   "decision": "SUPUESTO: en un gasto nuevo, el centavo de diferencia entre el total del papel y el calculado va a la sucursal de mayor importe; si empatan, a la primera del orden fijo.",
-  "que_cambia": "«La regla sigue por ahora.» Texto de rechazo nuevo, provisorio: en el acta A-70. Nota: verificación de Compras pendiente: que «cargala a una sola sucursal, con motivo» se pueda hacer hoy; si no, el texto no sale.",
+  "que_cambia": "«La regla sigue por ahora.» Texto de rechazo nuevo (acta A-70), ya puesto por #1345; provisorio hasta que exista el campo de IVA impreso. Compras verificó que con una sola sucursal se carga con motivo.",
   "donde": "Dueño 24/12/2026, hoja 9 (vía Padre), punto 13 B. Texto completo: acta A-70."
 }
