@@ -12,6 +12,10 @@ import {
   repartirElTotal,
   seCopiaElPrecioDeLaNoche,
   sinNochesEnCero,
+  leerLoVisto,
+  mismasNoches,
+  sumaDeImportes,
+  totalesPorNoche,
   sumaMenorQue,
 } from "./precio-pactado";
 
@@ -163,6 +167,72 @@ describe("precio pactado: dominio", () => {
     ]);
     expect(sinNochesEnCero(gratis)).toEqual([]);
     expect(sinNochesEnCero([])).toEqual([]);
+  });
+});
+
+describe("sumaDeImportes", () => {
+  it("suma exacta en texto con dos decimales; sin ninguno, cero", () => {
+    expect(sumaDeImportes(["0.10", "0.20", "70000"])).toBe("70000.30");
+    expect(sumaDeImportes([])).toBe("0.00");
+  });
+});
+
+describe("totalesPorNoche y mismasNoches", () => {
+  const visto = [
+    { noche: "2026-12-12", total: "70.00" },
+    { noche: "2026-12-13", total: "30.00" },
+  ];
+  it("suma cada noche y las ordena por fecha", () => {
+    expect(
+      totalesPorNoche([
+        { noche: "2026-12-13", importe: "30" },
+        { noche: "2026-12-12", importe: "50" },
+        { noche: "2026-12-12", importe: "20" },
+      ]),
+    ).toEqual(visto);
+    expect(totalesPorNoche([])).toEqual([]);
+  });
+  it("iguales sin importar el orden; distintos si cambia una noche, un importe, falta o se repite", () => {
+    expect(mismasNoches([...visto].reverse(), visto)).toBe(true);
+    const [a, b] = visto as [(typeof visto)[number], (typeof visto)[number]];
+    // Plata que pasa de una noche a otra sin cambiar el total.
+    expect(
+      mismasNoches(
+        [
+          { ...a, total: "60.00" },
+          { ...b, total: "40.00" },
+        ],
+        visto,
+      ),
+    ).toBe(false);
+    expect(mismasNoches([a, { ...b, noche: "2026-12-14" }], visto)).toBe(false);
+    expect(mismasNoches([a], visto)).toBe(false);
+    expect(mismasNoches(visto, [a])).toBe(false);
+    expect(mismasNoches([a, a], visto)).toBe(false);
+    expect(mismasNoches([a, a], [a, a])).toBe(false);
+  });
+});
+
+describe("leerLoVisto", () => {
+  it("deja cada importe en la forma canónica", () => {
+    expect(leerLoVisto([{ noche: "2026-12-12", total: "70" }])).toEqual({
+      ok: true,
+      valor: [{ noche: "2026-12-12", total: "70.00" }],
+    });
+    expect(leerLoVisto([])).toEqual({ ok: true, valor: [] });
+  });
+  it("rechaza lo que no es una lista, una fecha que no existe y un importe ausente, mal escrito o numérico", () => {
+    expect(leerLoVisto("70")).toEqual({ ok: false, error: "IMPORTE_INVALIDO" });
+    // Un objeto que «se lee» como fecha tampoco es un texto.
+    for (const noche of ["2026-02-30", 5, { toString: () => "2026-12-12" }]) {
+      expect(leerLoVisto([{ noche, total: "1" }])).toEqual({ ok: false, error: "FECHA_INVALIDA" });
+    }
+    for (const total of [null, undefined, "-1", "1,5", 70]) {
+      expect(leerLoVisto([{ noche: "2026-12-12", total }])).toEqual({
+        ok: false,
+        error: "IMPORTE_INVALIDO",
+      });
+    }
   });
 });
 
