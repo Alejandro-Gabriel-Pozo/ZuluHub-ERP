@@ -1294,6 +1294,13 @@ const CASOS: Caso[] = [
 
 describe("ci.yml y el Gate", () => {
   it("lo que se le pasa al Gate no depende de los grupos de mutación y queda lejos del tope de Linux por variable de entorno", () => {
+    // Lista EXACTA: las cuatro son banderas. `grupos` y `paquetes` crecen con cada grupo de mutación (unos 695 bytes por grupo) y no pueden volver, ni declarándolos en `SALIDAS_DEL_PLAN` y en ci.yml a la vez.
+    expect([...gate.SALIDAS_DEL_PLAN].sort()).toEqual([
+      "estabilidad",
+      "hay",
+      "liviano",
+      "toca_web",
+    ]);
     const gateDelCI = leerJobs(CI).get("gate");
     // El peor valor de cada campo: el resultado más largo y la bandera más larga.
     const peor = armarNeeds(gateDelCI?.texto ?? "", (e) =>
