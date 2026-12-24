@@ -1,12 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
-import {
-  errorDeCodigo,
-  type ErrorPublico,
-  type Respuesta,
-} from "../../../../../src/capacidades/experiencia/respuesta";
+import { useEffect, useRef, useState } from "react";
+import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Insignia } from "../../componentes/Insignia";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import type { armarLosTextosDeImprimir } from "../../patrones/papel/textos-de-imprimir";
@@ -43,6 +39,8 @@ import { useAgregarAlPedido } from "./useAgregarAlPedido.cliente";
 import { VolverAlSalon } from "./VolverAlSalon.cliente";
 import { useAgregarPromocion, type PromocionesDeLaMesa } from "./useAgregarPromocion.cliente";
 import { useCocinaDeLaMesa } from "./useCocinaDeLaMesa.cliente";
+import { useCerrarSinConsumo } from "./useCerrarSinConsumo.cliente";
+import { useUnaAccionALaVez } from "./useUnaAccionALaVez.cliente";
 import type { CapacidadDeLaMesa } from "./modelo-de-la-capacidad";
 
 export type PropsDePantallaDeLaMesa = Readonly<{
@@ -65,6 +63,7 @@ export type PropsDePantallaDeLaMesa = Readonly<{
     cobrar: boolean;
     unir: boolean;
     dividir: boolean;
+    cerrarSinConsumo: boolean;
   }>;
   /** Las mesas a las que se puede unir esta (`mesasParaUnir`); `null` si no se pudieron leer: no se ofrece unir. */
   mesasParaUnir: readonly MesaParaUnir[] | null;
@@ -81,9 +80,6 @@ export type PropsDePantallaDeLaMesa = Readonly<{
     promociones?: PromocionesDeLaMesa;
   }> | null;
 }>;
-
-/** El error que se muestra: el de la respuesta o, si el pedido ni llegó a una respuesta, el genérico de «no permitido». */
-const ERROR_SIN_RESPUESTA: ErrorPublico = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
 
 /**
  * La ficha de la mesa (SAL-B, S2; maqueta `salon.html` y `salida.html`): mesa libre → «Tomar pedido»; mesa con una cuenta → los platos agrupados por su estado de comanda, el total, agregar productos (la hoja de la
@@ -107,36 +103,13 @@ export function PantallaDeLaMesa({
   catalogo,
 }: PropsDePantallaDeLaMesa) {
   const router = useRouter();
-  const [ocupado, setOcupado] = useState(false);
-  const [error, setError] = useState<ErrorPublico | null>(null);
+  const { ocupado, error, setError, ejecutar } = useUnaAccionALaVez();
+  const elError = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error?.codigo === "SALON_CUENTA_CAMBIO") elError.current?.focus();
+  }, [error]);
   const [cambiando, setCambiando] = useState(false);
   const [anulando, setAnulando] = useState<PlatoArmado | null>(null);
-  // El pedido en vuelo: una sola cosa a la vez, también contra dos toques en el mismo instante (el estado se repinta tarde; la referencia no).
-  const enVuelo = useRef(false);
-
-  const ejecutar = async <R,>(
-    accion: (pedido: unknown) => Promise<Respuesta<R>>,
-    pedido: unknown,
-    alTerminar: (dato: R) => void,
-  ) => {
-    if (enVuelo.current) return;
-    enVuelo.current = true;
-    setOcupado(true);
-    setError(null);
-    try {
-      const respuesta = await accion(pedido);
-      if (respuesta.ok) {
-        alTerminar(respuesta.dato);
-      } else {
-        setError(respuesta.error);
-      }
-    } catch {
-      setError(ERROR_SIN_RESPUESTA);
-    } finally {
-      enVuelo.current = false;
-      setOcupado(false);
-    }
-  };
   const recargar = () => {
     router.refresh();
   };
@@ -155,6 +128,25 @@ export function PantallaDeLaMesa({
 
   const agregar = useAgregarAlPedido(cuentaActiva, acciones.agregar, ejecutar, recargar);
   const promociones = useAgregarPromocion(cuentaActiva, catalogo?.promociones, ejecutar, recargar);
+  const enlaceDeImpresoras =
+    rutaDeImpresoras === null ? null : <a href={rutaDeImpresoras}>{textos.configurarImpresoras}</a>;
+  const sinConsumo = useCerrarSinConsumo({
+    accion: puede.cerrarSinConsumo ? acciones.cerrarSinConsumo : null,
+    textos,
+    ocupado,
+    error,
+    olvidarElError: () => {
+      setError(null);
+    },
+    ejecutar,
+    recargar,
+    impresion: {
+      textos: textosDeImprimir,
+      acciones,
+      deshabilitado: !puede.imprimir,
+      configurarImpresoras: enlaceDeImpresoras,
+    },
+  });
   const delPedido = {
     textos,
     ocupado,
@@ -173,11 +165,7 @@ export function PantallaDeLaMesa({
         textoDeLaCopia={textos.reimprimir}
         acciones={acciones}
         deshabilitado={!puede.imprimir}
-        configurarImpresoras={
-          rutaDeImpresoras === null ? null : (
-            <a href={rutaDeImpresoras}>{textos.configurarImpresoras}</a>
-          )
-        }
+        configurarImpresoras={enlaceDeImpresoras}
       />
     );
   const agregarProductos =
@@ -208,7 +196,12 @@ export function PantallaDeLaMesa({
           <Insignia tono="info">{mesa.unida}</Insignia>
         </div>
       )}
-      {error === null ? null : <ErrorDeRespuesta error={error} />}
+      {error === null ? null : (
+        <div ref={elError} tabIndex={-1}>
+          <ErrorDeRespuesta error={error} />
+        </div>
+      )}
+      {sinConsumo.hoja}
 
       {mesa.modo === "LIBRE" ? (
         <AbrirLaMesa
@@ -266,6 +259,12 @@ export function PantallaDeLaMesa({
               alAnular={setAnulando}
             />
           )}
+          {hija === null
+            ? null
+            : sinConsumo.boton(
+                hija.cuentaId,
+                hija.grupos.flatMap((g) => g.platos),
+              )}
           {agregarProductos}
         </>
       ) : null}
@@ -355,6 +354,10 @@ export function PantallaDeLaMesa({
             }}
             alDividida={recargar}
           />
+          {sinConsumo.boton(
+            mesa.cuentaId,
+            mesa.grupos.flatMap((g) => g.platos),
+          )}
           {agregarProductos}
         </>
       ) : null}

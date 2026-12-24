@@ -1,5 +1,6 @@
 import { aliasDeCuentaDesdeTexto, cbuDesdeTexto } from "../../../primitivas/banco/cbu";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { nombreODenominacionDesdeTexto } from "../../../primitivas/texto/nombre-o-razon-social";
 import {
   datoDePlantillaDesdeTexto,
   tipoDeCuentaDesdeTexto,
@@ -7,7 +8,7 @@ import {
 
 /**
  * Lo que se escribe en la PLANTILLA del documento, llevado a su forma canónica: solo lo que no existe en otro lugar (DEC-VEN-126). Obligatorios: firmante y cargo (y la imagen de la firma, que va
- * aparte); la cuenta bancaria es optativa y vacío es «no hay». Puro: sin base, reloj ni azar.
+ * aparte); la cuenta bancaria y su titular son optativos y vacío es «no hay». Puro: sin base, reloj ni azar.
  */
 export type EntradaDeDatosDePlantilla = Readonly<{
   banco: string;
@@ -16,6 +17,7 @@ export type EntradaDeDatosDePlantilla = Readonly<{
   alias: string;
   firmante: string;
   cargo: string;
+  titular: string;
 }>;
 
 export type DatosDePlantilla = Readonly<{
@@ -25,6 +27,7 @@ export type DatosDePlantilla = Readonly<{
   alias: string | null;
   firmante: string;
   cargo: string;
+  titular: string | null;
 }>;
 
 export type ErrorDePlantilla = "TEXTO_INVALIDO";
@@ -50,6 +53,7 @@ export function datosDePlantillaDesdeEntrada(
     alias: optativo(e.alias, aliasDeCuentaDesdeTexto),
     firmante: exigido(e.firmante, datoDePlantillaDesdeTexto),
     cargo: exigido(e.cargo, datoDePlantillaDesdeTexto),
+    titular: optativo(e.titular, nombreODenominacionDesdeTexto),
   };
   return malo ? err("TEXTO_INVALIDO") : ok(datos);
 }

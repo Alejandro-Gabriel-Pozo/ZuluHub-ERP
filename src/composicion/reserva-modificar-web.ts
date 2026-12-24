@@ -220,3 +220,28 @@ export async function clientesParaLaReserva(
     return null;
   }
 }
+
+/**
+ * La ficha que ya tiene el documento del titular, para proponer vincularla en vez de crear otra. Solo lee, con `partes.ver`: sin él, sin documento completo, con pasaporte (la estadía no guarda el país) o ante
+ * cualquier fallo, `null` y la pantalla queda como siempre.
+ */
+export async function fichaDelTitularDeLaReserva(
+  d: Readonly<{
+    consultas: () => Pick<ReturnType<Web["consultasDeClientes"]>, "parteConDocumento">;
+    respuesta: DependenciasDeRespuesta;
+  }>,
+  contexto: ContextoOperativo,
+  titular: Readonly<{ documentoTipo: string | null; documentoNumero: string | null }>,
+): Promise<ClienteDeLaReserva | null> {
+  const { documentoTipo: tipo, documentoNumero: numero } = titular;
+  if (tipo === null || numero === null || tipo === "PASAPORTE") return null;
+  try {
+    const hallada = await d.consultas().parteConDocumento(contexto, { tipo, numero });
+    if (!hallada.ok || hallada.valor === null) return null;
+    const { id, nombre, activa } = hallada.valor;
+    return { id, nombre, activo: activa };
+  } catch (excepcion) {
+    void aRespuestaDeExcepcion(excepcion, d.respuesta);
+    return null;
+  }
+}

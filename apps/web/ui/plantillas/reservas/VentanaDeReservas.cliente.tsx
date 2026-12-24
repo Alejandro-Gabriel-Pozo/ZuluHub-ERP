@@ -36,6 +36,8 @@ export type PropsDeVentanaDeReservas = Readonly<{
   cerrar: string;
   /** Si ya están los datos para enviar; si no, el botón que envía sale apagado (el servidor vuelve a decidir). */
   completo: boolean;
+  /** «confirmar» para lo que solo se confirma: el foco inicial va al título y no al botón que actúa (dos Enter seguidos no alcanzan). Por defecto, «editar». */
+  proposito?: "editar" | "confirmar" | undefined;
   /**
    * Para lo que no se deshace (vincular un cliente, DEC-RES-049): el botón que envía primero pide confirmar en la misma ventana, con `texto`, el botón `confirmar` (que envía) y «Volver» (`cancelar`, que
    * vuelve al paso anterior sin cerrar). Sin esto, envía directo.
@@ -60,6 +62,7 @@ export function VentanaDeReservas({
   cancelar,
   cerrar,
   completo,
+  proposito = "editar",
   confirmacion,
   children,
 }: PropsDeVentanaDeReservas) {
@@ -93,7 +96,7 @@ export function VentanaDeReservas({
       <Superposicion
         abierta={abierta}
         titulo={titulo}
-        proposito="editar"
+        proposito={proposito}
         alCerrar={() => setAbierta(false)}
         cerrable={!enviando}
         etiquetaDeCerrar={cerrar}

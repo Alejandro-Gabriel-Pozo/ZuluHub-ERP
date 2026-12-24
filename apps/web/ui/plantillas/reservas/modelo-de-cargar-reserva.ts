@@ -57,7 +57,6 @@ export type TextosDeCargarReserva = Readonly<{
   cama: string;
   adultos: string;
   menores: string;
-  importe: string;
   ocupantes: string;
   agregar: string;
   quitar: string;
@@ -107,7 +106,6 @@ function textosDeCargarReserva(d: DiccionarioResuelto): TextosDeCargarReserva {
     cama: texto(d, "reservas.camas.ventana.titulo"),
     adultos: texto(d, "reservas.cargar_reserva.adultos"),
     menores: texto(d, "reservas.cargar_reserva.menores"),
-    importe: texto(d, "ventas.cobro.importe"),
     ocupantes: texto(d, "reservas.cargar_reserva.ocupantes"),
     agregar: texto(d, "reservas.habitaciones.agregar"),
     quitar: texto(d, "catalogo.accion.quitar"),

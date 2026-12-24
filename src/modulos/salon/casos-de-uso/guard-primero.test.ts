@@ -38,6 +38,7 @@ const LLAMADAS: Record<keyof typeof DECLARACIONES, (c: Casos) => Promise<unknown
   anularItemEnviado: (c) => c.anularItemEnviado(contextoDeParidad, ENTRADA),
   unirMesas: (c) => c.unirMesas(contextoDeParidad, ENTRADA),
   dividirCuenta: (c) => c.dividirCuenta(contextoDeParidad, ENTRADA),
+  cerrarSinConsumo: (c) => c.cerrarSinConsumo(contextoDeParidad, ENTRADA),
 };
 
 const llamar = (nombre: keyof typeof DECLARACIONES, puede: readonly string[]) => {

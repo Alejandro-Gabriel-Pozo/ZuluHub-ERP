@@ -119,6 +119,16 @@ export const DECLARACIONES = {
       },
     },
   },
+  cerrarSinConsumo: {
+    accion: "salon.cerrar_sin_consumo",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/salon-cerrar-sin-consumo.test.ts",
+        it: "repetir cerrarSinConsumo devuelve yaExistia: un registro, un aviso por plato enviado y la cuenta anulada una vez",
+      },
+    },
+  },
   cambiarDeMesa: {
     accion: "salon.cambiar_mesa",
     repeticion: {

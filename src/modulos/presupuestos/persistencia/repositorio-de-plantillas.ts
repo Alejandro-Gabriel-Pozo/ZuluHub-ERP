@@ -66,6 +66,7 @@ export function crearRepositorioDePlantillas(db: Kysely<PresupuestosDb>): Reposi
           alias: f.alias,
           firmante: f.firmante,
           cargo: f.cargo,
+          titular: f.titular,
           firmaId: f.firma_id,
           huella: f.huella,
         };
@@ -121,6 +122,7 @@ export function crearRepositorioDePlantillas(db: Kysely<PresupuestosDb>): Reposi
           alias: p.alias,
           firmante: p.firmante,
           cargo: p.cargo,
+          titular: p.titular,
           firma_id: p.firmaId,
           huella: p.huella,
           creada_por: persona,

@@ -771,6 +771,10 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
     sinGuard:
       "no es una consulta: junta en una transacción de solo lectura las que ya hace el pedido, y cada una exige SU acción al guard",
   },
+  origenesDeCobros: {
+    sinGuard:
+      "no es un grupo de casos: la lectura exige `cajas.ver` (y pregunta `ventas.ver` para el enlace) dentro de su transacción de solo lectura",
+  },
   consultasDeSesion: { sinGuard: "contexto SESION: todavía no hay empresa; acota la base (RLS)" },
   // Corrección de atomicidad de «Guardar» en la ficha del producto (revisión de #924): las dos escrituras corren en UNA
   // transacción abierta por la composición (`ficha-de-producto-web.ts`), no por `armarEditarProducto`/`armarEditarSeccionDeCartaDeProducto`.

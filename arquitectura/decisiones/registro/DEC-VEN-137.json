@@ -5,6 +5,6 @@
   "tipo": "PERMISOS",
   "estado": "CONFIRMADA",
   "decision": "Permiso «Cambiar los datos de cobro y de firma de presupuestos», solo del gerente y no delegable; incluye el cargo, porque se imprime junto a la firma.",
-  "que_cambia": "Reemplaza DEC-VEN-135, donde el cargo se delegaba. Cargo y titular quedan protegidos; lo que sí se delegue va con otro permiso. Nadie lo tiene delegado: la 0241 no está aplicada en ninguna base real. Sin construir.",
+  "que_cambia": "Reemplaza DEC-VEN-135, donde el cargo se delegaba. Cargo y titular quedan protegidos; lo que sí se delegue va con otro permiso. Nadie lo tiene delegado: la 0241 no está aplicada en ninguna base real. Construido en 0252.",
   "donde": "Dueño 24/12/2026, hoja 9 (vía Padre), punto 14 («14 sí y nombre A»). Lo del titular y de la 0241, según el orquestador. Texto completo: acta A-70."
 }

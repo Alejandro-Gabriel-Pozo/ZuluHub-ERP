@@ -746,6 +746,110 @@ describe("PantallaDeLaReserva", () => {
     });
   });
 
+  describe("el documento del titular ya es de una ficha", () => {
+    const RECONOCIDO: DatosDeLaReserva = {
+      ...DATOS,
+      huesped: { ...DATOS.huesped, yaSeAlojo: true },
+    };
+    const armar = (activo: boolean, editarEstadia = true) =>
+      armarLaReserva(
+        RECONOCIDO,
+        { editarEstadia, crearCliente: true },
+        {
+          productos: null,
+          clientes: null,
+          fichaDelTitular: { id: "p1", nombre: "Ana Pérez", activo },
+        },
+      );
+    const CREAR = "Crear cliente a partir de este huésped";
+
+    it("ofrece vincular con esa ficha, pregunta con su nombre y manda una vez; no ofrece crear otra", async () => {
+      const accion = vi.fn(() => Promise.resolve({ error: null }));
+      await render(
+        <PantallaDeLaReserva reserva={armar(true)} acciones={{}} vincularFicha={accion} />,
+      );
+      expect(page.getByRole("link", { name: CREAR }).query()).toBeNull();
+      await userEvent.click(page.getByRole("button", { name: "Vincular cliente" }));
+      const ventana = page.getByRole("dialog", { name: "Vincular cliente" });
+      await expect
+        .element(ventana.getByText("¿Vincular a Ana Pérez? No se puede deshacer."))
+        .toBeVisible();
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+      await userEvent.dblClick(ventana.getByRole("button", { name: "Vincular cliente" }));
+      await expect.element(ventana).not.toBeInTheDocument();
+      expect(accion).toHaveBeenCalledTimes(1);
+    });
+
+    it("Enter dos veces no vincula: la ventana abre con el foco en el título", async () => {
+      const accion = vi.fn(() => Promise.resolve({ error: null }));
+      await render(
+        <PantallaDeLaReserva reserva={armar(true)} acciones={{}} vincularFicha={accion} />,
+      );
+      (page.getByRole("button", { name: "Vincular cliente" }).element() as HTMLElement).focus();
+      await userEvent.keyboard("{Enter}");
+      const ventana = page.getByRole("dialog", { name: "Vincular cliente" });
+      await expect
+        .element(ventana.getByRole("heading", { name: "Vincular cliente" }))
+        .toHaveFocus();
+      await userEvent.keyboard("{Enter}");
+      await expect.element(ventana).toBeVisible();
+      expect(accion).not.toHaveBeenCalled();
+    });
+
+    it("con más de una habitación sin cliente las lista; con una sola no", async () => {
+      const listadas = async (cuantas: number) => {
+        const sinCliente = RECONOCIDO.habitaciones.map((h, i) => ({
+          ...h,
+          conCliente: i >= cuantas,
+        }));
+        const vista = await render(
+          <PantallaDeLaReserva
+            reserva={armarLaReserva(
+              { ...RECONOCIDO, habitaciones: sinCliente },
+              { editarEstadia: true },
+              {
+                productos: null,
+                clientes: null,
+                fichaDelTitular: { id: "p1", nombre: "Ana Pérez", activo: true },
+              },
+            )}
+            acciones={{}}
+            vincularFicha={vi.fn(() => Promise.resolve({ error: null }))}
+          />,
+        );
+        await userEvent.click(page.getByRole("button", { name: "Vincular cliente" }));
+        const ventana = page.getByRole("dialog", { name: "Vincular cliente" });
+        await expect.element(ventana).toBeVisible();
+        const items = ventana.element().querySelectorAll("li");
+        const textos = [...items].map((li) => li.textContent);
+        const lista = ventana.element().querySelector("ul");
+        // Sin el margen del navegador: la separa la ventana, como al resto.
+        if (lista !== null) expect(getComputedStyle(lista).marginBlock).toBe("0px");
+        await vista.unmount();
+        return textos;
+      };
+      expect(await listadas(1)).toEqual([]);
+      expect(await listadas(2)).toEqual(["Habitación 101", "Habitación 102"]);
+    });
+
+    it("desactivada: dice quién la activa, sin botones", async () => {
+      await render(<PantallaDeLaReserva reserva={armar(false)} acciones={{}} />);
+      await expect
+        .element(
+          page.getByText(
+            "Esta persona ya tiene una ficha desactivada. Pedile a quien administra los clientes que la active.",
+          ),
+        )
+        .toBeVisible();
+      expect(page.getByRole("button", { name: "Vincular cliente" }).query()).toBeNull();
+      expect(page.getByRole("link", { name: CREAR }).query()).toBeNull();
+    });
+
+    it("sin permiso de editar la estadía no se propone nada", () => {
+      expect(armar(true, false).ficha).toBeNull();
+    });
+  });
+
   describe("el aviso «Este huésped ya se alojó antes» (DEC-RES-048)", () => {
     const RECURRENTE: DatosDeLaReserva = {
       ...DATOS,

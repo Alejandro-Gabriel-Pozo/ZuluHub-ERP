@@ -40,6 +40,7 @@ type Cambios = Partial<{
   cuentas: unknown;
   tickets: unknown;
   mesas: unknown;
+  origenes: unknown;
   personas: unknown;
   movimientos: unknown;
   rubros: unknown;
@@ -98,6 +99,9 @@ function armar(cambios: Cambios = {}) {
     listarMediosDePago: vi.fn(() => Promise.resolve(cambios.medios ?? ok({ medios: [] }))),
     listarCuentasDeCobro: vi.fn(() => Promise.resolve(cambios.cuentas ?? ok({ cuentas: [] }))),
     listarTickets: vi.fn(() => Promise.resolve(cambios.tickets ?? ok([]))),
+    origenesDeCobros: vi.fn(() =>
+      Promise.resolve(cambios.origenes ?? ok({ puedeVerTickets: false, porOrigen: new Map() })),
+    ),
     numerosDeMesaDeCuentas: vi.fn(() => Promise.resolve(cambios.mesas ?? ok([]))),
     personasParaMostrar: vi.fn(() => Promise.resolve(cambios.personas ?? ok(new Map()))),
     iniciarAuditoria: vi.fn(() => Promise.resolve(ok({ yaEstabaEnAuditoria: false }))),
@@ -119,6 +123,7 @@ function armar(cambios: Cambios = {}) {
     consultasDeSalon: () => f,
     consultasDeRubros: () => f,
     consultasDeIdentidad: () => f,
+    origenesDeCobros: f.origenesDeCobros,
     respuesta: {
       registrar: (x: string) => registrados.push(x),
       azar: () => new Uint8Array([9, 9, 9, 9]),
@@ -687,6 +692,8 @@ describe("lo que la pantalla recibe", () => {
       hayMas: true,
       cobros: [
         {
+          tickets: [],
+          aCuenta: false,
           cobroId: "cobro-1",
           importe: "18400.00",
           medioDePagoId: "m1",
@@ -701,6 +708,8 @@ describe("lo que la pantalla recibe", () => {
           ultimaCorreccion: null,
         },
         {
+          tickets: [],
+          aCuenta: false,
           cobroId: "cobro-2",
           importe: "18400.00",
           medioDePagoId: "m9",
@@ -716,6 +725,37 @@ describe("lo que la pantalla recibe", () => {
         },
       ],
     });
+  });
+
+  it.each([true, false])(
+    "de qué es cada cobro: pregunta por los orígenes de los cobros y el enlace sale del permiso del servidor (puede ver tickets: %s)",
+    async (puedeVerTickets) => {
+      const { f, d } = armar({
+        estado: estadoDe("EN_AUDITORIA"),
+        cobros: ok({ cobros: [cobro()], siguiente: null }),
+        origenes: ok({
+          puedeVerTickets,
+          porOrigen: new Map([["o1", { aCuenta: true, tickets: [{ id: "t1", numero: 7 }] }]]),
+        }),
+      });
+      const c = await dato(cargar(d));
+      expect(f.origenesDeCobros).toHaveBeenCalledWith(CONTEXTO, [
+        { tipo: "ventas.cobranza_de_ticket", id: "o1", orden: 1 },
+      ]);
+      expect(c.cobros?.cobros[0]).toMatchObject({
+        aCuenta: true,
+        tickets: [{ id: "t1", numero: 7, enlace: puedeVerTickets }],
+      });
+    },
+  );
+
+  it("si la lectura de los orígenes se rechaza, la pantalla sale con el error y no con los cobros a medias", async () => {
+    const { d } = armar({
+      estado: estadoDe("EN_AUDITORIA"),
+      cobros: ok({ cobros: [cobro()], siguiente: null }),
+      origenes: err("SIN_PERMISO"),
+    });
+    expect(codigoDe(await cargar(d))).toBe("SIN_PERMISO");
   });
 
   it("un cobro anulado llega marcado", async () => {

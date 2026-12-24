@@ -6,7 +6,7 @@ import { ArmazonDeOperacion } from "../plantillas/sesion/ArmazonDeOperacion";
 import { VolverDeLaPantalla } from "./VolverDeLaPantalla.cliente";
 
 /**
- * La flecha «‹» junto al título en Chromium: es un enlace al padre, mide como el botón del menú y no lo toca, el foco va menú → Volver → contenido, y un título largo o sin espacios no ensancha la
+ * «‹ Volver» junto al título en Chromium: es un enlace al padre con la palabra visible, del alto del botón del menú y sin tocarlo, el foco va menú → Volver → contenido, y un título largo o sin espacios no ensancha la
  * página (ni con la letra del equipo ni con una ancha).
  */
 const lugar = vi.hoisted(() => ({ ruta: "/catalogo/productos/p1", consulta: "" }));
@@ -37,20 +37,33 @@ afterEach(async () => {
   await page.viewport(390, 844);
 });
 
-describe.each([360, 390, 1280])("la flecha de volver (%i px)", (ancho) => {
-  it("es un enlace al padre, de 48 px, a 12 px del menú y antes del título", async () => {
+const caja = (el: Element | null) => (el as Element).getBoundingClientRect();
+const titulo = () => document.querySelector("h1") as Element;
+
+describe.each([360, 390, 768, 1280])("«‹ Volver» (%i px)", (ancho) => {
+  it("es un enlace al padre, con la palabra visible una sola vez, de 48 px de alto y a 12 px del menú", async () => {
     await page.viewport(ancho, 800);
     await pantalla("Editar producto");
     await expect.element(flecha()).toHaveAttribute("href", "/catalogo/productos");
-    const volver = flecha().element().getBoundingClientRect();
-    const boton = menu().getBoundingClientRect();
-    expect([volver.width, volver.height]).toEqual([48, 48]);
-    expect([boton.width, boton.height]).toEqual([48, 48]);
-    expect(Math.round(volver.left - boton.right)).toBe(12);
-    expect(document.querySelector("h1")?.getBoundingClientRect().left).toBeGreaterThanOrEqual(
-      volver.right,
-    );
+    const enlace = flecha().element();
+    expect(enlace.textContent).toBe("Volver");
+    expect(enlace.hasAttribute("aria-label")).toBe(false);
+    expect(caja(enlace).height).toBe(48);
+    expect(Math.round(caja(enlace).left - caja(menu()).right)).toBe(12);
     expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+  });
+
+  it("hasta 40rem el título va abajo, a todo el ancho; más ancho, en el mismo renglón", async () => {
+    await page.viewport(ancho, 800);
+    await pantalla("Editar producto");
+    const enlace = flecha().element();
+    if (ancho <= 640) {
+      expect(caja(titulo()).top).toBeGreaterThanOrEqual(caja(enlace).bottom);
+      expect(caja(titulo()).left).toBe(caja(menu()).left);
+    } else {
+      expect(caja(titulo()).left).toBeGreaterThanOrEqual(caja(enlace).right);
+      expect(caja(titulo()).top).toBeLessThan(caja(enlace).bottom);
+    }
   });
 
   it.each(LETRAS)(
@@ -71,16 +84,42 @@ describe("la flecha de volver con el teclado", () => {
     await userEvent.tab();
     expect(document.activeElement).toBe(flecha().element());
     expect(getComputedStyle(flecha().element()).outlineStyle).toBe("solid");
-    // El contorno queda dentro de la flecha: no llega al título, que empieza donde ella termina.
+    // El contorno queda dentro del enlace: no pisa el botón del menú ni el título.
     const estilo = getComputedStyle(flecha().element());
     expect(parseFloat(estilo.outlineOffset) + parseFloat(estilo.outlineWidth)).toBeLessThanOrEqual(
       0,
     );
-    expect(document.querySelector("h1")?.getBoundingClientRect().left).toBeGreaterThanOrEqual(
-      flecha().element().getBoundingClientRect().right,
-    );
     await userEvent.tab();
     expect(document.activeElement?.textContent).toBe("Primero del contenido");
+  });
+});
+
+describe("con la letra del navegador en 24 px", () => {
+  afterEach(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+
+  it.each([360, 390, 1280])(
+    "a %i px: el alto crece, la palabra no se parte y no hay desborde",
+    async (ancho) => {
+      document.documentElement.style.setProperty("font-size", "24px");
+      await page.viewport(ancho, 800);
+      await pantalla("Corregir la numeración del punto de venta");
+      const enlace = flecha().element();
+      expect(caja(enlace).height).toBe(72);
+      expect(caja(enlace).right).toBeLessThanOrEqual(window.innerWidth);
+      expect(enlace.scrollWidth).toBeLessThanOrEqual(enlace.clientWidth);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    },
+  );
+});
+
+describe("sin flecha, el encabezado no cambia", () => {
+  it("a 390 px el título sigue en el renglón del menú", async () => {
+    lugar.ruta = "/catalogo/productos";
+    await page.viewport(390, 844);
+    await pantalla("Productos");
+    expect(caja(titulo()).left).toBeGreaterThan(caja(menu()).right);
   });
 });
 

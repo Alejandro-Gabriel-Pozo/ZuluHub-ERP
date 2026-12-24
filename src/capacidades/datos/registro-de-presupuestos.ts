@@ -87,6 +87,10 @@ export const DATOS_DE_PRESUPUESTOS = {
   "tipo-de-cuenta-de-la-empresa": deLaPlantilla(TEXTOS, "El tipo de esa cuenta."),
   "cbu-de-la-empresa": deLaPlantilla("src/primitivas/banco/cbu.ts", "El CBU para transferir."),
   "alias-de-la-empresa": deLaPlantilla("src/primitivas/banco/cbu.ts", "El alias para transferir."),
+  "titular-de-la-cuenta-de-la-empresa": deLaPlantilla(
+    "src/primitivas/texto/nombre-o-razon-social.ts",
+    "A nombre de quién está la cuenta.",
+  ),
   "texto-de-la-plantilla": deLaPlantilla(TEXTOS, "El firmante y su cargo."),
   "imagen-de-la-plantilla": deLaPlantilla(
     "src/modulos/presupuestos/dominio/imagen-de-plantilla.ts",

@@ -3,12 +3,11 @@ import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/ca
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { fechaCivilDesdeTexto } from "../../../../../src/primitivas/tiempo/fecha-civil";
 import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
-import { fechaYHoraParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import type { TonoDeEstado } from "../../componentes/Insignia";
 import { formatearImporte } from "../../patrones/formato-fiscal";
-import { datosDelIngreso, rotuloDeLaCuenta, rotuloDelMovimiento } from "../caja/modelo-de-la-caja";
-import { nombreDelTipo } from "../caja/modelo-de-medios-de-pago";
+import { rotuloDeLaCuenta, rotuloDelMovimiento } from "../caja/modelo-de-la-caja";
 import { detalleDelControl, type EnlaceDelControl } from "./detalle-del-control";
+import { armarElCobro, type CobroVisto, lineaDeQuien, nombreDelMedio } from "./modelo-de-cobros";
 
 /**
  * El modelo de vista de «Cierre del día» (maqueta aceptada `cierre-del-dia.html`, tres pasos; `Pedernal-docs/11-especificaciones/conceptos/pantalla-cierre-del-dia.md`): de lo que entrega
@@ -101,23 +100,6 @@ export type LineaVista = Readonly<{
   tonoDeDiferencia: "peligro" | "aviso" | "neutro";
 }>;
 
-export type CobroVisto = Readonly<{
-  cobroId: string;
-  importe: string;
-  /** El medio y la cuenta VIGENTES: el diálogo «Corregir medio» no ofrece el mismo par. */
-  medioDePagoId: string;
-  cuentaDeCobroId: string | null;
-  medio: string;
-  registradoPor: string | null;
-  puedeCorregir: boolean;
-  /** «Anulado», o `null`: un cobro anulado no ofrece «Corregir medio». */
-  anulado: string | null;
-  /** «Ingreso de dinero · concepto · quién» si el cobro es de un ingreso; `null` si no. */
-  ingreso: string | null;
-  corregidoPor: string | null;
-  motivo: string | null;
-}>;
-
 /** Una «Corrección posterior» (DEC-CAJ-115): el renglón de una diferencia de jornada cerrada, ya con sus textos; solo lectura. */
 export type CorreccionPosteriorVista = Readonly<{
   id: string;
@@ -153,6 +135,8 @@ export type MedioVisto = Readonly<{
   /** Las cuentas activas de la sucursal que el medio admite (`id` y nombre). Vacío si el medio no lleva cuenta. */
   cuentas: readonly Readonly<{ id: string; nombre: string }>[];
 }>;
+
+export type { CobroVisto };
 
 export type ModeloDelCierre = Readonly<{
   fechaDeNegocio: string;
@@ -211,16 +195,6 @@ function claveDeTextoDe(clave: string): ClaveDeTexto | null {
     : null;
 }
 
-/** «Reconocido por {persona} · {fecha y hora}», o `null` si la persona no se conoce (no se inventa un nombre). */
-const lineaDeQuien = (
-  clave: ClaveDeTexto,
-  quien: string | null,
-  cuando: string | null,
-): string | null =>
-  quien === null || cuando === null
-    ? null
-    : texto({}, clave, { persona: quien, cuando: fechaYHoraParaMostrar(cuando) });
-
 function armarLosControles(
   cierre: CierreParaLaPantalla,
 ): readonly (ControlVisto & Readonly<{ severidad: string }>)[] | null {
@@ -245,9 +219,6 @@ function armarLosControles(
   }
   return controles;
 }
-
-const nombreDelMedio = (tipo: string, nombre: string | null): string =>
-  nombre ?? nombreDelTipo(tipo);
 
 function armarLaLinea(
   l: NonNullable<CierreParaLaPantalla["conciliacion"]>["lineas"][number],
@@ -327,34 +298,7 @@ export function armarElModeloDelCierre(
     cobros:
       cierre.cobros === null
         ? null
-        : cierre.cobros.cobros.map((c) => ({
-            cobroId: c.cobroId,
-            importe: formatearImporte(c.importe),
-            medioDePagoId: c.medioDePagoId,
-            cuentaDeCobroId: c.cuentaDeCobroId,
-            medio:
-              c.cuentaNombre === null
-                ? nombreDelMedio(c.medioTipo, c.medioNombre)
-                : `${nombreDelMedio(c.medioTipo, c.medioNombre)} · ${c.cuentaNombre}`,
-            registradoPor: c.registradoPor,
-            puedeCorregir: c.correccionPosible && acciones.corregirMedio,
-            anulado: c.anulado ? texto({}, "caja.estado.anulado") : null,
-            ingreso:
-              c.ingreso === null
-                ? null
-                : [texto({}, "caja.ingreso.titulo"), datosDelIngreso(c.ingreso)]
-                    .filter(Boolean)
-                    .join(" · "),
-            corregidoPor:
-              c.ultimaCorreccion === null
-                ? null
-                : lineaDeQuien(
-                    "cierre.corregido_por",
-                    c.ultimaCorreccion.por,
-                    c.ultimaCorreccion.en,
-                  ),
-            motivo: c.ultimaCorreccion === null ? null : c.ultimaCorreccion.motivo,
-          })),
+        : cierre.cobros.cobros.map((c) => armarElCobro(c, fecha.valor, acciones.corregirMedio)),
     hayMasCobros: cierre.cobros !== null && cierre.cobros.hayMas,
     medios: cierre.medios.map((m) => ({
       medioDePagoId: m.medioDePagoId,

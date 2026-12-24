@@ -205,6 +205,7 @@
     "rubros_de_gasto.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "salidas_de_dinero.registrar": ["ADMINISTRADOR", "GERENTE"],
     "salon.cambiar_mesa": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "salon.cerrar_sin_consumo": ["ADMINISTRADOR", "GERENTE"],
     "salon.dividir": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "salon.unir": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "series.resincronizar": ["GERENTE"],

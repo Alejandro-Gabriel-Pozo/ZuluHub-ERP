@@ -22,7 +22,6 @@ const TARJETA = (i: number, resto: Record<string, string> = {}): Record<string, 
   [`h${i}.camaId`]: `cama-${i}`,
   [`h${i}.adultos`]: "2",
   [`h${i}.menores`]: "0",
-  [`h${i}.importePactado`]: "1500.50",
   ...resto,
 });
 
@@ -60,7 +59,6 @@ describe("pedidoDeLaReserva", () => {
           camaId: "cama-0",
           adultos: "2",
           menores: "0",
-          importePactado: "1500.50",
         },
         {
           id: "e-1",
@@ -71,13 +69,12 @@ describe("pedidoDeLaReserva", () => {
           camaId: "cama-1",
           adultos: "2",
           menores: "0",
-          importePactado: "1500.50",
         },
       ],
     });
   });
 
-  it("lo opcional vacío o que falta es ausente: contacto, documento, nota, cama e importe", () => {
+  it("lo opcional vacío o que falta es ausente: contacto, documento, nota, cama", () => {
     const pedido = pedidoDeLaReserva(
       "r",
       IDS,
@@ -88,7 +85,7 @@ describe("pedidoDeLaReserva", () => {
         documentoTipo: "",
         documentoNumero: "",
         nota: "",
-        ...TARJETA(0, { "h0.camaId": "", "h0.importePactado": "" }),
+        ...TARJETA(0, { "h0.camaId": "" }),
       }),
     );
     expect(Object.keys(pedido).sort()).toEqual(["claveDeCreacion", "habitaciones", "titular"]);
