@@ -60,6 +60,7 @@ const panel = (
     accion={accion}
     hoy="2026-12-04"
     cajas={CAJAS}
+    admiteEfectivo
     facturas={FACTURAS}
     sucursales={SUCURSALES}
     textos={textos}
@@ -556,6 +557,7 @@ describe("SeccionDeCuenta", () => {
       facturas={FACTURAS}
       sucursales={SUCURSALES}
       cajas={CAJAS}
+      admiteEfectivo
       hoy="2026-12-04"
       acciones={acciones}
       textos={textos}
@@ -602,5 +604,17 @@ describe("SeccionDeCuenta", () => {
     await render(seccion({ pagar: false, anularPago: false }));
     expect(page.getByText("Pagos").elements()).toHaveLength(0);
     expect(page.getByRole("button").elements()).toHaveLength(0);
+  });
+});
+
+describe("PanelDeCuenta sin el módulo Caja", () => {
+  it.each(["PAGO", "ANTICIPO"] as const)("en %s no se ofrece «Efectivo»", async (tipo) => {
+    const accion = vi.fn<Accion>();
+    await render(panel(accion, tipo, { admiteEfectivo: false, cajas: [] }));
+    await abrir(tipo === "PAGO" ? textos.pagarACuenta : textos.registrarAnticipo);
+    const medio = page.getByLabelText("Medio 1").element() as HTMLSelectElement;
+    const ofrecidos = [...medio.options].map((o) => o.value);
+    expect(ofrecidos).toContain("TRANSFERENCIA");
+    expect(ofrecidos).not.toContain("EFECTIVO");
   });
 });

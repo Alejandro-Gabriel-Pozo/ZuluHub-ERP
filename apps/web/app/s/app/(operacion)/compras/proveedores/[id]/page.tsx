@@ -111,6 +111,7 @@ export default async function PaginaDeLaFichaDelProveedor({
                     }))}
                     sucursales={cuenta.sucursales}
                     cajas={cuenta.cajas}
+                    admiteEfectivo={cuenta.admiteEfectivo}
                     hoy={cuenta.hoy}
                     acciones={{
                       pagar: pagarACuentaAccion.bind(

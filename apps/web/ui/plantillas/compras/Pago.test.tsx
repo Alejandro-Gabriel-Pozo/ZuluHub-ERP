@@ -109,10 +109,37 @@ const PAGADA = {
 };
 
 describe("FormularioDeDeclararPago", () => {
+  it("sin el módulo Caja no se ofrece «Efectivo», y la transferencia se declara como siempre", async () => {
+    const accion = vi.fn<AccionDeDeclarar>(() => Promise.resolve(DECLARAR_PAGO_INICIAL));
+    await render(
+      <FormularioDeDeclararPago
+        admiteEfectivo={false}
+        accion={accion}
+        importe="$ 2.420,00"
+        hoy="2026-11-24"
+        cajas={[]}
+        textos={textosDelFormulario()}
+      />,
+    );
+    const medio = page.getByLabelText("Medio").element() as HTMLSelectElement;
+    expect([...medio.options].map((o) => o.value)).toEqual([
+      "",
+      "TARJETA_DEBITO",
+      "TARJETA_CREDITO",
+      "TRANSFERENCIA",
+      "QR",
+      "OTRO",
+    ]);
+    await userEvent.selectOptions(page.getByLabelText("Medio"), "TRANSFERENCIA");
+    await expect.element(page.getByRole("button", { name: "Declarar pago" })).toBeEnabled();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+
   it("el importe se muestra pero no es un campo; «Declarar pago» queda apagado sin medio; con transferencia viajan solo la fecha y el medio; sin violaciones de accesibilidad", async () => {
     const accion = vi.fn<AccionDeDeclarar>(() => Promise.resolve(DECLARAR_PAGO_INICIAL));
     await render(
       <FormularioDeDeclararPago
+        admiteEfectivo
         accion={accion}
         importe="$ 2.420,00"
         hoy="2026-11-24"
@@ -141,6 +168,7 @@ describe("FormularioDeDeclararPago", () => {
     const accion = vi.fn<AccionDeDeclarar>(() => Promise.resolve(DECLARAR_PAGO_INICIAL));
     await render(
       <FormularioDeDeclararPago
+        admiteEfectivo
         accion={accion}
         importe="$ 2.420,00"
         hoy="2026-11-24"
@@ -168,6 +196,7 @@ describe("FormularioDeDeclararPago", () => {
     const accion = vi.fn<AccionDeDeclarar>(() => Promise.resolve(DECLARAR_PAGO_INICIAL));
     await render(
       <FormularioDeDeclararPago
+        admiteEfectivo
         accion={accion}
         importe="$ 2.420,00"
         hoy="2026-11-24"
@@ -202,6 +231,7 @@ describe("FormularioDeDeclararPago", () => {
     const accion = vi.fn<AccionDeDeclarar>(() => Promise.resolve(DECLARAR_PAGO_INICIAL));
     await render(
       <FormularioDeDeclararPago
+        admiteEfectivo
         accion={accion}
         importe="$ 2.420,00"
         hoy="2026-11-24"
@@ -227,6 +257,7 @@ describe("FormularioDeDeclararPago", () => {
     const accion = vi.fn<AccionDeDeclarar>(() => Promise.resolve(DECLARAR_PAGO_INICIAL));
     await render(
       <FormularioDeDeclararPago
+        admiteEfectivo
         accion={accion}
         importe="$ 2.420,00"
         hoy="2026-11-24"
@@ -253,6 +284,7 @@ describe("FormularioDeDeclararPago", () => {
     });
     await render(
       <FormularioDeDeclararPago
+        admiteEfectivo
         accion={accion}
         importe="$ 2.420,00"
         hoy="2026-11-24"
@@ -278,6 +310,7 @@ describe("FormularioDeDeclararPago", () => {
     );
     await render(
       <FormularioDeDeclararPago
+        admiteEfectivo
         accion={accion}
         importe="$ 2.420,00"
         hoy="2026-11-24"
