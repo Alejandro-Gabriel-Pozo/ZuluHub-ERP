@@ -13,7 +13,9 @@ import {
   ajustarElPrecio,
   copiarElPrecio,
   darLaCortesia,
+  ponerElPrecio,
   quitarElPrecio,
+  verElReparto,
 } from "../../../src/composicion/reserva-precio-web";
 import { vincularLaReservaConElCliente } from "../../../src/composicion/reserva-cliente-web";
 import {
@@ -30,6 +32,11 @@ import { web } from "./composicion";
 import { dependenciasDeSesion } from "./sesion";
 import { dependencias, enLaSucursal, sucursalDeTrabajo } from "./reservas";
 import { textoDe } from "./formularios-de-caja";
+import { conLaEmpresa } from "./con-la-empresa";
+import { fechaParaMostrar } from "../../../src/primitivas/tiempo/fecha-para-mostrar";
+import { formatearImporte } from "../ui/patrones/formato-fiscal";
+import { civil } from "../ui/plantillas/reservas/fechas-del-calendario";
+import type { RepartoParaLaVentana } from "../ui/plantillas/reservas/vista-de-la-reserva";
 
 /**
  * El servidor de la pantalla «Reserva» de Reservas (maqueta v1 del dueño; DEC-RES-046). La empresa y la persona las pone `conLaEmpresa`; la sucursal, `sucursalDelPedido` (la efectiva del
@@ -261,6 +268,67 @@ export function darLaCortesiaDeLaNoche(
         noche,
         renglonIds,
         motivo: textoDe(datos, "motivo"),
+      }),
+    POR_UNA_ESTADIA,
+  );
+}
+
+/** Lo que se vio de una tarifa al abrir la ficha: lo liga la página. */
+export type TarifaVista = Readonly<{
+  tarifaId: string;
+  visto: readonly Readonly<{ noche: string; total: string }>[];
+}>;
+
+/** El reparto de un total escrito a mano, ya con formato, antes de guardar. Solo lee: sin `revalidatePath`. */
+export async function verElRepartoDeLaEstadia(
+  estadiaId: string,
+  total: string,
+): Promise<RepartoParaLaVentana> {
+  const respuesta = await conLaEmpresa(async (contexto) => {
+    const sucursal = await sucursalDeTrabajo(contexto);
+    return sucursal.ok
+      ? verElReparto(dependencias, contexto, sucursal.dato, { estadiaId, total })
+      : sucursal;
+  });
+  if (!respuesta.ok) return { tipo: "ERROR", error: respuesta.error };
+  const reparto = respuesta.dato;
+  if (reparto.tipo === "CERO") return reparto;
+  return {
+    tipo: "REPARTO",
+    visto: reparto.noches,
+    noches: reparto.noches.map((n) => ({
+      fecha: fechaParaMostrar(civil(n.noche)),
+      importe: formatearImporte(n.total),
+    })),
+    totalParaMostrar: formatearImporte(reparto.total),
+  };
+}
+
+/** El reparto que viaja con «Guardar»; si no se entiende, va vacío y la entrada lo rechaza. */
+function repartoVisto(texto: string): unknown {
+  try {
+    return JSON.parse(texto) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
+/** «Poner precio»: con la tarifa elegida y lo que se vio noche por noche, o con el total escrito a mano. */
+export function ponerElPrecioDeLaEstadia(
+  estadiaId: string,
+  clave: string,
+  tarifas: readonly TarifaVista[],
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  const tarifa = tarifas.find((t) => t.tarifaId === textoDe(datos, "tarifaId"));
+  return enLaSucursal(
+    (contexto, sucursalId) =>
+      ponerElPrecio(dependencias, contexto, sucursalId, {
+        estadiaId,
+        id: clave,
+        ...(tarifa === undefined
+          ? { total: textoDe(datos, "total"), visto: repartoVisto(textoDe(datos, "visto")) }
+          : { tarifaId: tarifa.tarifaId, visto: tarifa.visto }),
       }),
     POR_UNA_ESTADIA,
   );

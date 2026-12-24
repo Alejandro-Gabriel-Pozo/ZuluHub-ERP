@@ -1,0 +1,7 @@
+{
+  "grupo": "saldos de partes (dominio)",
+  "archivos": "src/modulos/saldos_de_partes/dominio/**/*.ts,!src/modulos/saldos_de_partes/dominio/distribucion.ts,!src/modulos/saldos_de_partes/dominio/imputacion.ts",
+  "minutos": 5,
+  "pruebas": "src/modulos/saldos_de_partes",
+  "nivel": "CRITICO"
+}

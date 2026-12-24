@@ -3,6 +3,7 @@
  * y lo consumen `PantallaDeLaReserva.tsx` y `AccionesDeLaHabitacion.cliente.tsx`. Este archivo no importa el vocabulario: el navegador lo carga entero. Las pruebas están en
  * `test/web/modelo-de-la-reserva.test.ts`.
  */
+import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 
 export type EstadoDeLaTarjeta = "confirmada" | "en_casa" | "finalizada" | "cancelada" | "no_show";
 
@@ -71,12 +72,54 @@ export type NocheDeLaTarjeta = Readonly<{
   cortesia: boolean;
 }>;
 
+/** El reparto de un total escrito a mano, como lo calculó el servidor. */
+export type RepartoParaLaVentana =
+  | Readonly<{
+      tipo: "REPARTO";
+      /** Viaja con «Guardar»: si ya no es lo que quedaría, no se guarda. */
+      visto: readonly Readonly<{ noche: string; total: string }>[];
+      noches: readonly Readonly<{ fecha: string; importe: string }>[];
+      totalParaMostrar: string;
+    }>
+  | Readonly<{ tipo: "CERO" }>
+  | Readonly<{ tipo: "ERROR"; error: ErrorPublico }>;
+
+export type VerElReparto = (total: string) => Promise<RepartoParaLaVentana>;
+
+/** «Poner precio» a las noches sin precio: el botón con su ventana, o el motivo por el que no se puede y quién lo resuelve. */
+export type PonerPrecioDeLaTarjeta =
+  | Readonly<{ tipo: "AVISO"; aviso: string }>
+  | Readonly<{
+      tipo: "VENTANA";
+      abrir: string;
+      rotuloDeTarifas: string;
+      /** Las tarifas y, si la persona puede y hay concepto, «A mano» (valor `""`). */
+      opciones: readonly Readonly<{ valor: string; etiqueta: string }>[];
+      /** Lo que va a quedar con cada tarifa, noche por noche. */
+      tarifas: readonly Readonly<{
+        tarifaId: string;
+        /** Cada noche con su importe en texto decimal: viaja ligado para que el servidor compruebe que nada cambió. */
+        visto: readonly Readonly<{ noche: string; total: string }>[];
+        noches: readonly Readonly<{ fecha: string; importe: string }>[];
+        totalParaMostrar: string;
+      }>[];
+      aMano: boolean;
+      etiquetaDelTotal: string;
+      /** «1 noche» o «3 noches»: cuántas se van a pactar a mano. */
+      noches: string;
+      /** Lo que se dice si el total escrito deja una noche en $ 0. */
+      cero: string;
+      /** Que no hay tarifa que sirva y que se puede escribir a mano. */
+      nota: string | null;
+    }>;
+
 export type TextosDelPrecio = Readonly<{
   editar: string;
   quitar: string;
   copiar: string;
   cortesia: string;
   importe: string;
+  total: string;
   motivo: string;
   guardar: string;
   volver: string;
@@ -86,6 +129,7 @@ export type TextosDelPrecio = Readonly<{
 export type PrecioDeLaTarjeta = Readonly<{
   titulo: string;
   noches: readonly NocheDeLaTarjeta[];
+  poner: PonerPrecioDeLaTarjeta | null;
   textos: TextosDelPrecio;
   total: Readonly<{ rotulo: string; importe: string }>;
 }>;
