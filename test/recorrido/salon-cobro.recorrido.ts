@@ -378,5 +378,25 @@ describe.skipIf(base === null)(
       await pagina.waitForURL(`${mundo.url}/salon`);
       expect(vigilante.tomar()).toEqual([]);
     });
+    // Va último: saca la sesión de caja de la que dependen las pruebas de arriba.
+    it("SIN CAJA ABIERTA: al cobrar la mesa dice «Abrí la caja para cobrar» con el enlace a Caja, y «Cobrar» queda apagado", async () => {
+      await mesaConPedido(14, 3);
+      await enviarYRecargar();
+      // Cerrar la caja es otra pantalla: acá se saca la sesión sembrada, sin disparadores (solo esta transacción).
+      const c = mundo.mundo.dueno;
+      await c.query("begin");
+      await c.query("set local session_replication_role = replica");
+      await c.query("delete from sesion_caja where empresa_id = $1", [mundo.empresa]);
+      await c.query("commit");
+      await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
+      await pagina.waitForURL(/\/cobrar$/);
+      await pagina.getByText("Abrí la caja para cobrar").waitFor();
+      await pagina.getByRole("link", { name: "Abrir caja" }).waitFor();
+      expect(await pagina.getByRole("button", { name: "Cobrar", exact: true }).isDisabled()).toBe(
+        true,
+      );
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      vigilante.tomar();
+    });
   },
 );
