@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
-import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { HojaDeCerrarSinConsumo } from "./HojaDeCerrarSinConsumo.cliente";
 import {
   ImpresionDelDocumento,
@@ -66,12 +65,6 @@ export function useCerrarSinConsumo({
   useEffect(() => {
     if (avisos.length > 0) losAvisos.current?.focus();
   }, [avisos]);
-  // Cerrada la confirmación, el «la cuenta cambió» se lee arriba, a la vista y con el foco (no abajo, junto al botón que quedó).
-  const cambio = cerrando === null && error?.codigo === "SALON_CUENTA_CAMBIO" ? error : null;
-  const elCambio = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (cambio !== null) elCambio.current?.focus();
-  }, [cambio]);
   // Si la cuenta cambió mientras se confirmaba, se cierra la confirmación (lo que mostraba es viejo) y se recarga: al reabrirla se mandan los platos de ahora.
   const cerrar: Accion | null =
     accion === null
@@ -119,11 +112,6 @@ export function useCerrarSinConsumo({
 
   const hoja = (
     <>
-      {cambio === null ? null : (
-        <div ref={elCambio} tabIndex={-1}>
-          <ErrorDeRespuesta error={cambio} />
-        </div>
-      )}
       {avisos.length === 0 ? null : (
         <div ref={losAvisos} tabIndex={-1} className={estilos["impresion"]}>
           {avisos.slice(0, sinImpresora ? avisos.length : aLaVista).map((a) => (
@@ -173,6 +161,5 @@ export function useCerrarSinConsumo({
       )}
     </>
   );
-  // `muestraElError`: el error general ya se lee acá; la pantalla no lo repite.
-  return { boton, hoja, muestraElError: cambio !== null };
+  return { boton, hoja };
 }

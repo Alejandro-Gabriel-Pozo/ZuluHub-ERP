@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Insignia } from "../../componentes/Insignia";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
@@ -104,6 +104,10 @@ export function PantallaDeLaMesa({
 }: PropsDePantallaDeLaMesa) {
   const router = useRouter();
   const { ocupado, error, setError, ejecutar } = useUnaAccionALaVez();
+  const elError = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error?.codigo === "SALON_CUENTA_CAMBIO") elError.current?.focus();
+  }, [error]);
   const [cambiando, setCambiando] = useState(false);
   const [anulando, setAnulando] = useState<PlatoArmado | null>(null);
   const recargar = () => {
@@ -192,7 +196,11 @@ export function PantallaDeLaMesa({
           <Insignia tono="info">{mesa.unida}</Insignia>
         </div>
       )}
-      {error === null || sinConsumo.muestraElError ? null : <ErrorDeRespuesta error={error} />}
+      {error === null ? null : (
+        <div ref={elError} tabIndex={-1}>
+          <ErrorDeRespuesta error={error} />
+        </div>
+      )}
       {sinConsumo.hoja}
 
       {mesa.modo === "LIBRE" ? (
