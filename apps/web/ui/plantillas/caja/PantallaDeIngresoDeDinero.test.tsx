@@ -81,6 +81,24 @@ async function cargar(quien = "Persona de ejemplo") {
 const enLaLista = () => page.getByRole("list", { name: "Ingreso de dinero" });
 const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
 
+/** ¿El navegador avisaría al salir ahora? (El aviso de datos sin guardar, DEC-PAN-141.) */
+function avisaAlSalir(): boolean {
+  const evento = new Event("beforeunload", { cancelable: true });
+  window.dispatchEvent(evento);
+  return evento.defaultPrevented;
+}
+
+describe("ingreso de dinero sin guardar", () => {
+  it("vacío no avisa; con algo escrito avisa; «Cancelar» lo apaga", async () => {
+    await render(pantalla(armar().acciones));
+    expect(avisaAlSalir()).toBe(false);
+    await cargar();
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    await userEvent.click(boton("Cancelar"));
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
+  });
+});
+
 describe("pantalla «Ingreso de dinero»", () => {
   it("sin caja abierta: «Abrí la caja para cobrar» y «Abrir caja»", async () => {
     await render(pantalla(armar().acciones, []));
@@ -273,6 +291,25 @@ describe("pantalla «Ingreso de dinero»", () => {
       });
     },
   );
+
+  it("la hoja «Devolver» toma el foco en «Medio»; al cancelar vuelve a «Devolver» y al devolver queda en la tarjeta", async () => {
+    const a = armar();
+    await render(pantalla(a.acciones, [{ ...CAJA, ingresos: [listado()] }] as never));
+    await boton("Devolver").click();
+    await expect.element(enLaLista().getByLabelText("Medio")).toHaveFocus();
+    await enLaLista().getByRole("button", { name: "Cancelar", exact: true }).click();
+    await expect.element(boton("Devolver")).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.selectOptions(enLaLista().getByLabelText("Medio"), "m-tr");
+    await userEvent.selectOptions(enLaLista().getByLabelText("Cuenta de cobro"), "cu-1");
+    await userEvent.fill(enLaLista().getByLabelText("Importe"), "300");
+    await userEvent.fill(enLaLista().getByLabelText("Motivo"), "Se arrepintió");
+    await boton("Devolver").click();
+    await vi.waitFor(() => {
+      expect(router.refresh).toHaveBeenCalledTimes(1);
+      expect(document.activeElement?.tagName).toBe("LI");
+    });
+  });
 
   it("desde la lista: «Anular» pide motivo, un doble toque es una anulación de ESE ingreso y vuelve a leer la pantalla", async () => {
     const a = armar();

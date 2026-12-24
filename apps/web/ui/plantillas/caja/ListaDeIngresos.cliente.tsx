@@ -117,11 +117,11 @@ export function ListaDeIngresos({
               movimientoDeDineroId={ingreso.id}
               anular={anular}
               alAnular={() => {
-                foco.alAnular(ingreso.id);
+                foco.alConfirmar(ingreso.id);
                 hecho();
               }}
               alCancelar={() => {
-                foco.alCancelar(ingreso.id);
+                foco.alCancelar(ingreso.id, "anular");
                 cerrar();
               }}
             />
@@ -131,8 +131,14 @@ export function ListaDeIngresos({
               ingresoId={ingreso.id}
               medios={medios}
               devolver={devolver}
-              alDevolver={hecho}
-              alCancelar={cerrar}
+              alDevolver={() => {
+                foco.alConfirmar(ingreso.id);
+                hecho();
+              }}
+              alCancelar={() => {
+                foco.alCancelar(ingreso.id, "devolver");
+                cerrar();
+              }}
             />
           )}
           {motivo !== null && motivoYaEscritoEn === undefined && ingreso.id === primero ? (

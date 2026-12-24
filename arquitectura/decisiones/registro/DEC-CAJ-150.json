@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-150",
+  "fecha": "2026-12-24",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La frase de DEC-CAJ-148 sale en «Cerrar servicio», en lugar del título «Mesas con cuenta abierta», solo cuando no hay ninguna mesa para nombrar (quien cierra no ve el salón).",
+  "que_cambia": "El dueño eligió «al cerrar la caja»; la pieza con ese título es la de Cerrar servicio. Si la quería en el Cierre del día, se suma ahí. El control de cuentas abiertas no cambia.",
+  "donde": "apps/web/ui/plantillas/servicio/FranjaDelServicio.cliente.tsx"
+}
