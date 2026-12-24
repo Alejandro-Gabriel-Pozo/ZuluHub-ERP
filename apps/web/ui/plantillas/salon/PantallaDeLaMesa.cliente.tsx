@@ -312,6 +312,7 @@ export function PantallaDeLaMesa({
             cobrarApagado={
               mesa.hayParaEnviar || mesa.hayEnEspera || mesa.sinPlatos || mesa.totalACobrar === null
             }
+            faltaEnviar={mesa.hayParaEnviar || mesa.hayEnEspera}
             alCobrar={() => {
               router.push(rutaDeCobrarLaMesa(mesaId));
             }}

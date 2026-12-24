@@ -90,6 +90,7 @@ export type TextosDeLaMesa = Readonly<{
   cerrar: string;
   enviarACocina: string;
   cobrar: string;
+  enviarAntesDeCobrar: string;
   enviadoACocina: string;
   pedirQueSalga: string;
   pedirQueSalgaTodo: string;
@@ -127,6 +128,7 @@ export function textosDeLaMesa(d: DiccionarioResuelto = {}): TextosDeLaMesa {
     cerrar: texto(d, "vidriera.producto.cerrar"),
     enviarACocina: texto(d, "comandas.texto.envio_enviar_a_cocina"),
     cobrar: texto(d, "ventas.cobro.cobrar"),
+    enviarAntesDeCobrar: texto(d, "salon.texto.mesa_enviar_antes_de_cobrar"),
     enviadoACocina: texto(d, "comandas.texto.envio_enviado_a_cocina"),
     pedirQueSalga: texto(d, "comandas.texto.salida_pedir_que_salga"),
     pedirQueSalgaTodo: texto(d, "comandas.texto.salida_pedir_que_salga_todo"),

@@ -1,8 +1,8 @@
 /**
  * Los textos del módulo `salon` (prefijo `salon.`, E7 §10). Ninguno es nuevo: todos salen de los prototipos que el dueño aprobó el 09/11/2026 (D115,
  * 302 textos), con la fuente de cada grupo en su comentario (`10-ux-ui/prototipos-gastronomia/`, repositorio de documentos). Los errores sin texto
- * propio (`MESA_NO_LIBRE`, `MESA_UNIDA`, `MESA_DIVIDIDA`…) usan el mensaje genérico ya existente. Sin texto, a propósito: «Cobrar» deshabilitado con
- * platos pendientes (D86: el estado comunica el motivo) y la cuenta de reserva. A confirmar con el dueño: «Compartido» como rótulo de una línea.
+ * propio (`MESA_NO_LIBRE`, `MESA_UNIDA`, `MESA_DIVIDIDA`…) usan el mensaje genérico ya existente. «Cobrar» deshabilitado con platos
+ * pendientes dice qué hacer (DEC-SAL-017, que matiza D86). Sin texto, a propósito: la cuenta de reserva. A confirmar con el dueño: «Compartido» como rótulo de una línea.
  */
 
 export const TEXTOS_DE_SALON = {
@@ -53,6 +53,19 @@ export const TEXTOS_DE_SALON = {
   "salon.texto.mesa_la_mesa_no_tiene_pedido": { porDefecto: "La mesa no tiene pedido" },
   "salon.texto.mesa_liberar_mesa": { porDefecto: "Liberar mesa" },
   "salon.texto.mesa_cambiar_de_mesa": { porDefecto: "Cambiar de mesa" },
+  // Dueño, 23/12/2026, acta A-66 punto B5 (DEC-SAL-017): se lee junto a «Cobrar» apagado cuando falta enviar platos a la cocina.
+  "salon.texto.mesa_enviar_antes_de_cobrar": {
+    porDefecto: "Enviá el pedido a la cocina para poder cobrar.",
+    largoMaximo: 60,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/modelo-de-la-mesa.ts",
+        nombre: "textosDeLaMesa",
+      },
+    ],
+    fuente: { decision: "DEC-SAL-017" },
+  },
   "salon.texto.mesa_pasar_a_la_mesa": { porDefecto: "Pasar a la mesa" },
   "salon.texto.mesa_no_hay_mesas_libres": { porDefecto: "No hay mesas libres" },
 

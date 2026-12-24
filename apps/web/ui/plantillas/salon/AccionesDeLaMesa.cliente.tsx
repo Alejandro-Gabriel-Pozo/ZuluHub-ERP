@@ -4,13 +4,20 @@ import { Boton } from "../../componentes/Boton.cliente";
 import estilos from "./PantallaDeLaMesa.module.css";
 
 export type PropsDeAccionesDeLaMesa = Readonly<{
-  textos: Readonly<{ cobrar: string; liberar: string; cambiarDeMesa: string }>;
+  textos: Readonly<{
+    cobrar: string;
+    enviarAntesDeCobrar: string;
+    liberar: string;
+    cambiarDeMesa: string;
+  }>;
   /** Una acción está en vuelo: ninguna otra sale. */
   ocupado: boolean;
   /** «Cobrar» se ofrece solo a quien puede (ayuda: el servidor decide). */
   puedeCobrar: boolean;
-  /** «Cobrar» queda apagado mientras haya platos para enviar o que esperan, sin platos o sin un total en pesos: es un ESTADO, sin texto nuevo. */
+  /** «Cobrar» queda apagado mientras haya platos para enviar o que esperan, sin platos o sin un total en pesos. */
   cobrarApagado: boolean;
+  /** Hay platos para enviar o que esperan: junto a «Cobrar» apagado se lee qué hacer (DEC-SAL-017). Los otros motivos siguen sin texto. */
+  faltaEnviar: boolean;
   alCobrar: () => void;
   /** «Liberar mesa» solo en una mesa sin platos. */
   sinPlatos: boolean;
@@ -26,6 +33,7 @@ export function AccionesDeLaMesa({
   ocupado,
   puedeCobrar,
   cobrarApagado,
+  faltaEnviar,
   alCobrar,
   sinPlatos,
   alLiberar,
@@ -35,7 +43,11 @@ export function AccionesDeLaMesa({
   return (
     <div className={estilos["acciones"]}>
       {puedeCobrar ? (
-        <Boton deshabilitado={ocupado || cobrarApagado} alTocar={alCobrar}>
+        <Boton
+          deshabilitado={ocupado || cobrarApagado}
+          motivo={faltaEnviar ? textos.enviarAntesDeCobrar : undefined}
+          alTocar={alCobrar}
+        >
           {textos.cobrar}
         </Boton>
       ) : null}
