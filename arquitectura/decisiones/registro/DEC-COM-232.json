@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CORREGIDA",
   "decision": "SUPUESTO: en un gasto nuevo, el centavo de diferencia entre el total del papel y el calculado va a la sucursal de mayor importe; si empatan, a la primera del orden fijo.",
-  "que_cambia": "Texto del rechazo con el importe. Construido. Sobre la factura real que no entra por esto: «no se construye ahora, pero queda como requisito antes de que un cliente real cargue facturas de compra.»",
-  "donde": "Dueño 23/12/2026, hoja (vía Padre), acta A-65, punto 7. Dueño 23/12/2026, segunda tanda (vía Padre): «B. Supuestos: de acuerdo, con estos cambios»"
+  "que_cambia": "Texto del rechazo con el importe. Construido. Dueño: «quiero verlo antes». Hallazgo: el crédito fiscal y el Libro IVA salen del IVA calculado y la deuda del total del papel; no hay campo de IVA impreso. Opciones A/B/C en manos del dueño, sin respuesta.",
+  "donde": "Dueño 23/12/2026 (vía Padre), acta A-65, punto 9. Antes: segunda tanda, «B. Supuestos: de acuerdo, con estos cambios»"
 }

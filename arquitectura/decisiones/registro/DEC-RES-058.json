@@ -5,6 +5,6 @@
   "tipo": "PERMISOS",
   "estado": "CORREGIDA",
   "decision": "Recepción pacta a tarifa o, en noche agregada, al precio de la reserva (promo o cortesía menor que tarifa: gerente o admin). Sin cargo = cortesía: permiso propio, motivo y reporte.",
-  "que_cambia": "Construido: cortesía con permiso, motivo y reporte; copiar precio estricto. Sumado: al guardar la tarifa avisar sucursales y tipos sin precio; recepción ve «sin tarifa», nunca $0, y quién puede pactar a mano.",
-  "donde": "Dueño 23/12/2026, hoja (vía Padre), acta A-65, punto 3. Dueño 22/12/2026, vía Padre: «058 sí, con dos cambios» (noche agregada: tarifa o precio de la reserva; sin cargo es cortesía con permiso propio). Y: «Los permisos tienen que ser delegables al operador igual»."
+  "que_cambia": "Construido: permiso de cortesía, motivo, quién y cuándo y reporte. Copiar precio estricto (dueño 22/12: «A (estricto). Reemplaza mi regla anterior.»): lo que no es de tarifa y es menor que ella, o sin tarifa, pide ajustar.",
+  "donde": "Dueño 22/12/2026, vía Padre: «058 sí, con dos cambios» (noche agregada: tarifa o precio de la reserva; sin cargo es cortesía con permiso propio). Y: «Los permisos tienen que ser delegables al operador igual»."
 }
