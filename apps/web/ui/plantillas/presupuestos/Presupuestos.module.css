@@ -44,6 +44,16 @@
   color: var(--color-texto);
   font-weight: var(--tipo-peso-fuerte);
   overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+/* El segundo renglón de la tarjeta: «Vale hasta» acompaña en gris y el total se lee primero. */
+.tarjeta .fila + .fila > :first-child {
+  color: var(--color-texto-suave);
+}
+
+.tarjeta .fila + .fila > :last-child {
+  font-weight: var(--tipo-peso-fuerte);
 }
 
 .abrir::after {

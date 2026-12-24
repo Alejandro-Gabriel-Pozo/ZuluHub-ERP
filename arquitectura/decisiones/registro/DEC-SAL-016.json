@@ -1,0 +1,10 @@
+{
+  "id": "DEC-SAL-016",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "En una mesa dividida se pueden agregar productos a cada cuenta hija; la división no se rehace.",
+  "que_cambia": "Corrige en parte DEC-SAL-002, que no dejaba agregar platos a una cuenta hija. Por construir.",
+  "donde": "Dueño 23/12/2026 (vía Padre), acta A-66, punto B4."
+}

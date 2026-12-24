@@ -49,6 +49,7 @@ const cierre = (cambios: Partial<CierreParaLaPantalla> = {}): CierreParaLaPantal
   medios: [],
   correccionesPosteriores: [],
   salidas: null,
+  mesasAbiertas: [],
   ...cambios,
 });
 
@@ -296,6 +297,20 @@ describe("los controles", () => {
       ],
       ["Diferencias de arqueo", []],
     ]);
+  });
+
+  it("«Cuentas abiertas sin cobrar» dice qué mesas y enlaza al salón; sin las mesas no inventa nada ni ofrece el enlace (DEC-PAN-138)", () => {
+    const abiertas = control({
+      clave: "ventas.cuentas_abiertas",
+      severidad: "BLOQUEA",
+      cantidad: 2,
+    });
+    const con = modelo(cierre({ controles: [abiertas], mesasAbiertas: [4, 12] }));
+    expect(con.bloquean.map((c) => [c.detalle, c.enlace])).toEqual([
+      [["Mesa 4", "Mesa 12"], { href: "/salon", texto: "Salón" }],
+    ]);
+    const sin = modelo(cierre({ controles: [abiertas] }));
+    expect(sin.bloquean.map((c) => [c.detalle, c.enlace])).toEqual([[[], null]]);
   });
 
   it("todos los controles de caja y de ventas tienen su texto aprobado, y todos los textos existen en el catálogo", async () => {
