@@ -3,8 +3,8 @@
   "fecha": "2026-12-23",
   "quien": "dueño",
   "tipo": "CLIENTE",
-  "estado": "CONFIRMADA",
+  "estado": "CORREGIDA",
   "decision": "Botón principal: Cajas «Agregar caja», Medios de pago «Agregar medio», Clientes con cuenta corriente «Habilitar cliente», Carta en línea, Familia y Producto «Guardar», Promociones «Nueva promoción».",
-  "que_cambia": "En Familia «G» es «Guardar» y «P» era «Agregar producto», que avisa si hay cambios sin guardar (texto pendiente). También los cambios de maqueta en Cuentas de cobro, «Poner en línea» y «Cómo se compra». Por construir.",
-  "donde": "Dueño 23/12/2026, segunda tanda (vía Padre): «1 A, 2 E, 3 sí a las siete (5: G), 4 A, 5 sí.» y «También sí a los cambios de la maqueta en Cuentas de cobro, «Poner en línea» y «Cómo se compra».»"
+  "que_cambia": "En Familia «G» es «Guardar» y «P» era «Agregar producto», que avisa si hay cambios sin guardar (texto pendiente). También los cambios de maqueta en Cuentas de cobro, «Poner en línea» y «Cómo se compra». El aviso cuenta también los cambios en los nombres y se ve antes de salir.",
+  "donde": "Dueño 23/12/2026 (vía Padre), acta A-65, punto 6. Dueño 23/12/2026, segunda tanda (vía Padre): «1 A, 2 E, 3 sí a las siete (5: G), 4 A, 5 sí.» y «También sí a los cambios de la maqueta en Cuentas de cobro, «Poner en línea» y «Cómo se compra».»"
 }
