@@ -5,6 +5,6 @@
   "tipo": "COMERCIAL",
   "estado": "CONFIRMADA",
   "decision": "Orden de compra y expediente: se adjunta el archivo o se confirma que está; no son un texto escrito.",
-  "que_cambia": "SUPUESTO (padre): las palabras de la pantalla, quien registra respuestas los carga (borrador, enviado o aceptado, sin depender de la firma), PDF, PNG o JPG hasta 3,5 MB, y quitar deja el historial.",
+  "que_cambia": "SUPUESTO (padre): las palabras de la pantalla (rótulo «Expediente» a secas, sin nombrar GDE en el núcleo; 23/12), quien registra respuestas los carga (borrador, enviado o aceptado, sin depender de la firma), PDF, PNG o JPG hasta 3,5 MB, y quitar deja el historial.",
   "donde": "Dueño vía Padre 23/12/2026: «si, orden de compra por archivo adjunto o confirmación y lo mismo el expediente»; migraciones/0225_referencia_de_presupuesto.sql"
 }

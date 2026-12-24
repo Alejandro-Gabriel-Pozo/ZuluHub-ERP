@@ -18,13 +18,13 @@ const DE_LA_PLANTILLA: FuenteDeTexto = {
 };
 const DE_LA_FIRMA: FuenteDeTexto = {
   decidio:
-    "Dueño, 23/12/2026, aprobó el permiso y los textos de la firma al autorizar el mergeá del #1224 (DEC-VEN-127)",
+    "El dueño, 23/12/2026, aprobó el permiso y los textos de la firma al autorizar el mergeá del #1224 (DEC-VEN-127)",
   donde:
     "arquitectura/decisiones/registro/DEC-VEN-127.json del repositorio de código; falta asentarlo en Pedernal-docs",
 };
 const DE_LAS_REFERENCIAS: FuenteDeTexto = {
   decidio:
-    "Dueño, 23/12/2026: «orden de compra por archivo adjunto o confirmación y lo mismo el expediente»; las palabras, supuesto de Padre (DEC-VEN-129)",
+    "El dueño, 23/12/2026: «orden de compra por archivo adjunto o confirmación y lo mismo el expediente»; las palabras, supuesto de Padre (DEC-VEN-129)",
   donde:
     "arquitectura/decisiones/registro/DEC-VEN-129.json del repositorio de código; falta asentarlo en Pedernal-docs",
 };
@@ -208,8 +208,9 @@ export const FICHA_DE_PRESUPUESTO = {
       usos: [DEL_PRESUPUESTO],
       fuente: {
         decidio:
-          "Dueño, 23/12/2026: «si el archivo supera 3,5 MB, el mensaje dice el límite»; las palabras, supuesto de la sesión (DEC-VEN-133)",
-        donde: "arquitectura/decisiones/registro/DEC-VEN-133.json del repositorio de código",
+          "El dueño, 23/12/2026: «si el archivo supera 3,5 MB, el mensaje dice el límite»; las palabras, supuesto de la sesión (DEC-VEN-133)",
+        donde:
+          "arquitectura/decisiones/registro/DEC-VEN-133.json del repositorio de código; falta asentarlo en Pedernal-docs",
       },
     },
     "presupuestos.pdf.titulo": { usos: [DEL_PRESUPUESTO], fuente: DE_LA_FIRMA },

@@ -92,7 +92,7 @@ export const TEXTOS_DE_PRESUPUESTOS = {
   "presupuestos.pdf.emitido": { ...deFirma("emitido el {fecha}"), marcadores: ["fecha"] },
   "presupuestos.pdf.datos_bancarios": deFirma("DATOS BANCARIOS"),
   "presupuestos.referencia.orden_de_compra": deReferencia("Orden de compra"),
-  "presupuestos.referencia.expediente": deReferencia("Expediente GDE"),
+  "presupuestos.referencia.expediente": deReferencia("Expediente"),
   "presupuestos.referencia.archivo": deReferencia("Archivo adjunto"),
   "presupuestos.referencia.adjuntar": deReferencia("Adjuntar"),
   "presupuestos.referencia.quitar": deReferencia("Quitar"),

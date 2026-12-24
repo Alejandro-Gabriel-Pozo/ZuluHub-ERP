@@ -414,7 +414,7 @@
     }
   },
   "presupuestos.referencia.expediente": {
-    "porDefecto": "Expediente GDE",
+    "porDefecto": "Expediente",
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-VEN-129"
