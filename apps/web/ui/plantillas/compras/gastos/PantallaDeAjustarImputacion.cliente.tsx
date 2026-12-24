@@ -17,7 +17,7 @@ import {
   porcentajesIniciales,
   type ImputacionVigente,
 } from "./modelo-de-ajuste";
-import { SIN_SUCURSAL } from "./modelo-de-nuevo-gasto";
+import { SIN_SUCURSAL, conElImporteEnPesos } from "./modelo-de-nuevo-gasto";
 import type { TextosDeGastos } from "./textos-de-gastos";
 import estilos from "../nueva/NuevaCompra.module.css";
 
@@ -128,7 +128,9 @@ export function PantallaDeAjustarImputacion({
         deshabilitado={!editable}
       />
 
-      {estado.tipo === "rechazado" ? <ErrorDelDetalle error={estado.rechazo} /> : null}
+      {estado.tipo === "rechazado" ? (
+        <ErrorDelDetalle error={conElImporteEnPesos(estado.rechazo)} />
+      ) : null}
       {incierto ? (
         <Aviso
           tono="aviso"
