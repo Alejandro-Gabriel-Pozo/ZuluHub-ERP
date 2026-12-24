@@ -6,6 +6,7 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { Superposicion } from "../../patrones/Superposicion";
+import { Texto } from "../../primitivas/Texto";
 import type { TextosDeLaMesa } from "./modelo-de-la-mesa";
 import estilos from "./PantallaDeLaMesa.module.css";
 
@@ -45,7 +46,7 @@ export function HojaDeCerrarSinConsumo({
       etiquetaDeCerrar={textos.cerrar}
     >
       <div className={estilos["hoja"]}>
-        <p>{textos.cerrarSinConsumoAviso}</p>
+        <Texto>{textos.cerrarSinConsumoAviso}</Texto>
         <Campo
           dato="motivo-de-anulacion"
           etiqueta={textos.motivo}

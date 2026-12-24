@@ -269,6 +269,49 @@ describe("mesa dividida: a qué cuenta se escribe", () => {
   });
 });
 
+describe.each([390, 1280])("cerrar sin consumo en una mesa dividida (%i px)", (ancho) => {
+  it.each([true, false])(
+    "los avisos a cocina quedan a la vista y con el foco (sin impresora: %s)",
+    async (sinImpresora) => {
+      await page.viewport(ancho, 844);
+      const a = acciones();
+      a.cerrarSinConsumo.mockResolvedValue({
+        ok: true,
+        dato: {
+          avisos: [{ avisoId: "av-1", trabajoId: "tr-1", sinImpresora }],
+          yaExistia: false,
+        } as never,
+      });
+      // El diálogo de impresión del navegador no se abre en la prueba.
+      a.imprimir.mockImplementation(() => new Promise<never>(() => undefined));
+      a.papel.mockImplementation(() => new Promise<never>(() => undefined));
+      await render(
+        pantalla(a, {
+          puede: {
+            enviar: true,
+            imprimir: true,
+            reimprimir: false,
+            cobrar: true,
+            unir: false,
+            dividir: false,
+            cerrarSinConsumo: true,
+          },
+        }),
+      );
+      await userEvent.click(cuentaN(2));
+      await userEvent.click(page.getByRole("button", { name: "Cerrar cuenta sin consumo" }));
+      await userEvent.fill(page.getByRole("dialog").getByLabelText("Motivo"), "se fueron");
+      await userEvent.click(page.getByRole("button", { name: "Cerrar sin cobrar" }));
+      const aviso = page.getByRole("region", { name: "Ítem anulado" });
+      await expect.element(aviso).toBeInTheDocument();
+      await expect.poll(() => document.activeElement?.contains(aviso.element())).toBe(true);
+      const r = aviso.element().getBoundingClientRect();
+      expect(r.top).toBeGreaterThanOrEqual(0);
+      expect(r.top).toBeLessThan(window.innerHeight);
+    },
+  );
+});
+
 describe.each([390, 1280])("mesa dividida: título y alto de los platos (%i px)", (ancho) => {
   afterEach(() => {
     document.documentElement.style.fontSize = "";

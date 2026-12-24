@@ -193,6 +193,7 @@ export function PantallaDeLaMesa({
         </div>
       )}
       {error === null ? null : <ErrorDeRespuesta error={error} />}
+      {sinConsumo.hoja}
 
       {mesa.modo === "LIBRE" ? (
         <AbrirLaMesa
@@ -329,10 +330,6 @@ export function PantallaDeLaMesa({
               setCambiando(true);
             }}
           />
-          {sinConsumo.boton(
-            mesa.cuentaId,
-            mesa.grupos.flatMap((g) => g.platos),
-          )}
           <UnirODividirLaMesa
             mesa={mesa}
             textos={textos}
@@ -349,11 +346,13 @@ export function PantallaDeLaMesa({
             }}
             alDividida={recargar}
           />
+          {sinConsumo.boton(
+            mesa.cuentaId,
+            mesa.grupos.flatMap((g) => g.platos),
+          )}
           {agregarProductos}
         </>
       ) : null}
-
-      {sinConsumo.hoja}
 
       {anulando === null ? null : (
         <AnularEnLaMesa

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
 import { HojaDeCerrarSinConsumo } from "./HojaDeCerrarSinConsumo.cliente";
@@ -10,6 +10,7 @@ import {
   type PropsDeImpresionDelDocumento,
 } from "./ImpresionDelDocumento.cliente";
 import type { PlatoArmado, TextosDeLaMesa } from "./modelo-de-la-mesa";
+import estilos from "./PantallaDeLaMesa.module.css";
 
 /** Lo que devuelve el servidor al cerrar: un aviso «no preparar» por cada plato que ya estaba en cocina. */
 export type CierreHecho = Readonly<{
@@ -59,6 +60,20 @@ export function useCerrarSinConsumo({
   const [cerrando, setCerrando] = useState<Cuenta | null>(null);
   const [avisos, setAvisos] = useState<CierreHecho["avisos"]>([]);
   const [aLaVista, setALaVista] = useState(1);
+  // Los avisos a cocina se ven y reciben el foco apenas salen: quien cierra tiene que saber si la cocina se enteró.
+  const losAvisos = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (avisos.length > 0) losAvisos.current?.focus();
+  }, [avisos]);
+  // Si la cuenta cambió mientras se confirmaba, se recarga para que lo que se revise sea lo de ahora.
+  const cerrar: Accion | null =
+    accion === null
+      ? null
+      : async (pedido) => {
+          const respuesta = await accion(pedido);
+          if (!respuesta.ok && respuesta.error.codigo === "SALON_CUENTA_CAMBIO") recargar();
+          return respuesta;
+        };
 
   const boton = (cuentaId: string | null, platos: readonly PlatoArmado[]) =>
     accion === null ||
@@ -94,24 +109,28 @@ export function useCerrarSinConsumo({
 
   const hoja = (
     <>
-      {avisos.slice(0, sinImpresora ? avisos.length : aLaVista).map((a) => (
-        <ImpresionDelDocumento
-          key={a.avisoId}
-          {...impresion}
-          acciones={acciones}
-          textoDeLaCopia={textos.reimprimir}
-          documento={{
-            clave: a.avisoId,
-            tipo: "ANULACION",
-            documentoId: a.avisoId,
-            trabajoId: a.trabajoId,
-            titulo: textos.itemAnulado,
-            sinImpresora: a.sinImpresora,
-            copia: false,
-          }}
-        />
-      ))}
-      {cerrando === null || accion === null ? null : (
+      {avisos.length === 0 ? null : (
+        <div ref={losAvisos} tabIndex={-1} className={estilos["impresion"]}>
+          {avisos.slice(0, sinImpresora ? avisos.length : aLaVista).map((a) => (
+            <ImpresionDelDocumento
+              key={a.avisoId}
+              {...impresion}
+              acciones={acciones}
+              textoDeLaCopia={textos.reimprimir}
+              documento={{
+                clave: a.avisoId,
+                tipo: "ANULACION",
+                documentoId: a.avisoId,
+                trabajoId: a.trabajoId,
+                titulo: textos.itemAnulado,
+                sinImpresora: a.sinImpresora,
+                copia: false,
+              }}
+            />
+          ))}
+        </div>
+      )}
+      {cerrando === null || cerrar === null ? null : (
         <HojaDeCerrarSinConsumo
           textos={textos}
           ocupado={ocupado}
@@ -121,7 +140,7 @@ export function useCerrarSinConsumo({
           }}
           alConfirmar={(motivo) => {
             void ejecutar(
-              accion,
+              cerrar,
               {
                 cuentaId: cerrando.cuentaId,
                 motivo,

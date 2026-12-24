@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
-import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import {
+  errorDeCodigo,
+  type Respuesta,
+} from "../../../../../src/capacidades/experiencia/respuesta";
 import { armarLosTextosDeImprimir } from "../../patrones/papel/textos-de-imprimir";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { textosDeLaMesa, type PlatoArmado } from "./modelo-de-la-mesa";
@@ -104,6 +107,26 @@ describe("Cerrar cuenta sin consumo", () => {
     await render(<Banco accion={cierre({ avisos: [], yaExistia: false })} alAbrir={alAbrir} />);
     await abrir();
     expect(alAbrir).toHaveBeenCalledTimes(1);
+  });
+
+  it("si la cuenta cambió, se recarga y la confirmación sigue abierta; otro rechazo no recarga", async () => {
+    for (const [codigo, veces] of [
+      ["SALON_CUENTA_CAMBIO", 1],
+      ["CATALOGO_ACCION_NO_PERMITIDA", 0],
+    ] as const) {
+      const accion = vi.fn<(pedido: unknown) => Promise<Respuesta<CierreHecho>>>(() =>
+        Promise.resolve({ ok: false, error: errorDeCodigo(codigo) }),
+      );
+      const alRecargar = vi.fn();
+      const vista = await render(<Banco accion={accion} alRecargar={alRecargar} />);
+      await abrir();
+      await userEvent.fill(page.getByRole("dialog").getByLabelText("Motivo"), "se fueron");
+      await userEvent.click(page.getByRole("button", { name: "Cerrar sin cobrar" }));
+      await expect.poll(() => accion.mock.calls.length).toBe(1);
+      expect(alRecargar).toHaveBeenCalledTimes(veces);
+      await expect.element(page.getByRole("dialog")).toBeVisible();
+      await vista.unmount();
+    }
   });
 
   it("sin impresora, los avisos a cocina quedan a la vista", async () => {
