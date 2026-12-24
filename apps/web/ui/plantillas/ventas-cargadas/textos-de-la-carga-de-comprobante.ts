@@ -1,4 +1,5 @@
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
+import type { TextosDeClienteYTickets } from "./ClienteYTickets.cliente";
 import { ALICUOTAS_DE_UN_CONCEPTO } from "./modelo-de-ventas-cargadas";
 
 /**
@@ -43,6 +44,7 @@ export type TextosDeLaCargaDeComprobante = Readonly<{
   sinConceptos: string;
   sinPuntos: string;
   elegir: string;
+  clienteYTickets: TextosDeClienteYTickets;
   alicuotas: Readonly<Record<string, string>>;
 }>;
 
@@ -84,6 +86,15 @@ export function textosDeLaCargaDeComprobante(): TextosDeLaCargaDeComprobante {
     sinConceptos: texto({}, "ventas_cargadas.carga.sin_conceptos"),
     sinPuntos: texto({}, "ventas_cargadas.carga.sin_puntos"),
     elegir: texto({}, "selector.elegir_una_opcion"),
+    clienteYTickets: {
+      cliente: texto({}, "fiscal.pantalla.rotulo_cliente"),
+      quitar: texto({}, "catalogo.accion.quitar"),
+      titulo: texto({}, "ventas_cargadas.tickets.titulo"),
+      incluye: texto({}, "ventas_cargadas.tickets.incluye"),
+      deudaNueva: texto({}, "ventas_cargadas.tickets.deuda_nueva"),
+      ticket: texto({}, "ventas_cargadas.tickets.ticket"),
+      seSuma: texto({}, "ventas_cargadas.tickets.se_suma"),
+    },
     alicuotas: Object.fromEntries(
       ALICUOTAS_DE_UN_CONCEPTO.map(([valor, clave]) => [valor, texto({}, clave)]),
     ),

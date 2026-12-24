@@ -43,7 +43,21 @@ export function corregirUnComprobante(
     d.respuesta,
     crudo,
     entradaDeCorregirComprobante,
-    (entrada) => d.casosDeUso().corregirComprobante(contexto, entrada),
+    async (entrada) => {
+      // Un cliente DISTINTO del que tenía se comprueba como en la carga; el que ya tenía se conserva aunque después se le haya suspendido la cuenta.
+      const clienteId = entrada.corregido.clienteId ?? null;
+      if (clienteId !== null) {
+        const anterior = await d
+          .consultas()
+          .detalleDelComprobanteCargado(contexto, entrada.comprobanteId);
+        if (!anterior.ok) return anterior;
+        if (anterior.valor.clienteId !== clienteId) {
+          const cliente = await d.consultas().clienteParaCargar(contexto, { clienteId });
+          if (!cliente.ok) return cliente;
+        }
+      }
+      return d.casosDeUso().corregirComprobante(contexto, entrada);
+    },
     (salida) => ({ id: salida.comprobante.id, yaExistia: salida.yaExistia }),
   );
 }

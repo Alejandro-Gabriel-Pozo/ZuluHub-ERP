@@ -55,6 +55,11 @@ describe.skipIf(base === null)("ventas: la persistencia contra el esquema real",
     // De 0181 (E8) solo los sellos de la línea: el contenido del combo es del catálogo, que traduce lo suyo.
     const de0181 =
       (await leer("0181_combos.sql")).split("-- Disparadores de los sellos de la línea")[1] ?? "";
+    // De 0242 solo lo que protege a las tablas de ventas (un ticket incluido en una factura cargada).
+    const de0242 =
+      (await leer("0242_comprobante_cargado_a_cuenta.sql"))
+        .split("-- Un ticket incluido en una factura vigente")[1]
+        ?.split("-- Un comprobante con cargo")[0] ?? "";
     const migracion = [
       ...(await Promise.all(
         [
@@ -68,6 +73,7 @@ describe.skipIf(base === null)("ventas: la persistencia contra el esquema real",
       )),
       de0038,
       de0181,
+      de0242,
     ].join("\n");
     const deDisparadores = [...migracion.matchAll(/CONSTRAINT = '(\w+)'/g)].map(
       (m) => m[1] as string,
