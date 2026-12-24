@@ -9,6 +9,7 @@ import {
 } from "./caja-configuracion-apoyo";
 import { crearMundoDeCobro, type MundoDeCobro } from "./caja-cobrar-apoyo";
 import { claveNueva, conAhora, instanteLocal, pesos } from "./caja-operacion-apoyo";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 
 /**
  * El ingreso de dinero a la caja sin ticket (PR-E1) con una base real: `registrarIngresoDeDinero` y `anularIngresoDeDinero`. Cubre: el feliz (uno y dos medios), la idempotencia (la misma
@@ -144,6 +145,16 @@ describe.skipIf(base === null)("caja: ingreso de dinero sin ticket", () => {
       importe: pesos("700.00"),
     },
   ];
+  /** Sin efectivo: lo anula quien lo cargó (DEC-CAJ-143 pide el permiso de devolver solo para el efectivo). */
+  const porTransferencia = (m: MundoDeCobro) => ({
+    cobros: [
+      {
+        medioDePagoId: m.medios.TRANSFERENCIA,
+        cuentaDeCobroId: m.cuentas.banco,
+        importe: pesos("500.00"),
+      },
+    ],
+  });
   const exito = async <T>(
     promesa: Promise<{ ok: boolean; valor?: T; error?: unknown }>,
   ): Promise<T> => {
@@ -448,10 +459,10 @@ describe.skipIf(base === null)("caja: ingreso de dinero sin ticket", () => {
     const operadorA = await sumarPersona(dueno, m, "OPERADOR", true);
     const operadorB = await sumarPersona(dueno, m, "OPERADOR", true);
     const deA = await exito<{ movimientoDeDineroId: string }>(
-      ingresar(m, {}, conAhora(operadorA(), en(5))),
+      ingresar(m, porTransferencia(m), conAhora(operadorA(), en(5))),
     );
     const deB = await exito<{ movimientoDeDineroId: string }>(
-      ingresar(m, {}, conAhora(operadorA(), en(5))),
+      ingresar(m, porTransferencia(m), conAhora(operadorA(), en(5))),
     );
     const antes = await foto(m);
     const otro = await anular(m, deA.movimientoDeDineroId, {}, conAhora(operadorB(), en(10)));
@@ -471,5 +482,94 @@ describe.skipIf(base === null)("caja: ingreso de dinero sin ticket", () => {
       ok: false,
       error: "INGRESO_NO_ENCONTRADO",
     });
+  });
+
+  it("DEC-CAJ-143: un ingreso en efectivo (también mixto) solo lo anula quien puede devolver; sin el permiso no escribe, se carga el correcto y lo anula otro; uno sin efectivo lo anula quien lo cargó", async () => {
+    const m = await mundo();
+    await abrir(m);
+    const operador = await sumarPersona(dueno, m, "OPERADOR", true);
+    const como = (minutos: number) => conAhora(operador(), en(minutos));
+    const enEfectivo = await exito<{ movimientoDeDineroId: string }>(ingresar(m, {}, como(5)));
+    const mixto = await exito<{ movimientoDeDineroId: string }>(
+      ingresar(m, { cobros: dosMedios(m) }, como(5)),
+    );
+    const antes = await foto(m);
+    for (const equivocado of [enEfectivo, mixto]) {
+      expect(await anular(m, equivocado.movimientoDeDineroId, {}, como(10))).toEqual({
+        ok: false,
+        error: "SIN_PERMISO",
+      });
+    }
+    expect(await foto(m)).toBe(antes);
+    // Sigue atendiendo: carga el correcto.
+    await exito(ingresar(m, {}, como(11)));
+    const soloTransferencia = await exito<{ movimientoDeDineroId: string }>(
+      ingresar(
+        m,
+        {
+          cobros: [
+            {
+              medioDePagoId: m.medios.TRANSFERENCIA,
+              cuentaDeCobroId: m.cuentas.banco,
+              importe: pesos("300.00"),
+            },
+          ],
+        },
+        como(12),
+      ),
+    );
+    expect((await anular(m, soloTransferencia.movimientoDeDineroId, {}, como(13))).ok).toBe(true);
+    // El equivocado lo anula alguien con el permiso, con la caja abierta.
+    expect((await anular(m, enEfectivo.movimientoDeDineroId)).ok).toBe(true);
+    expect((await anular(m, mixto.movimientoDeDineroId)).ok).toBe(true);
+  });
+
+  it("DEC-CAJ-143: el permiso es delegable: un rol propio con anular y devolver anula su ingreso en efectivo; sin devolver, no", async () => {
+    const m = await mundo();
+    await abrir(m);
+    const empleado = (acciones: readonly string[]) =>
+      personaConRolPropio(dueno, {
+        empresa: m.empresa,
+        sucursal: m.sucursal,
+        acciones: [
+          "cajas.ver",
+          "ingresos_de_dinero.registrar",
+          "movimientos_caja.anular",
+          ...acciones,
+        ],
+        ahora: en(5),
+      });
+    const sin = await empleado([]);
+    const con = await empleado(["devoluciones.registrar"]);
+    const deSin = await exito<{ movimientoDeDineroId: string }>(ingresar(m, {}, sin));
+    const deCon = await exito<{ movimientoDeDineroId: string }>(ingresar(m, {}, con));
+    const antes = await foto(m);
+    expect(await anular(m, deSin.movimientoDeDineroId, {}, sin)).toEqual({
+      ok: false,
+      error: "SIN_PERMISO",
+    });
+    expect(await foto(m)).toBe(antes);
+    expect((await anular(m, deCon.movimientoDeDineroId, {}, con)).ok).toBe(true);
+  });
+
+  it("CONCURRENCIA (DEC-CAJ-143): anular y devolver el mismo ingreso a la vez, en los dos órdenes: entra una sola", async () => {
+    for (const invertido of [false, true]) {
+      const m = await mundo();
+      await abrir(m);
+      const ingreso = await exito<{ movimientoDeDineroId: string }>(ingresar(m));
+      const a = () => anular(m, ingreso.movimientoDeDineroId);
+      const d = () =>
+        casos().devolverIngresoDeDinero(ctxEn(m, 10), {
+          claveDeIdempotencia: claveNueva(),
+          cajaId: m.cajaId,
+          ingresoId: ingreso.movimientoDeDineroId,
+          medioDePagoId: m.medios.EFECTIVO,
+          cuentaDeCobroId: null,
+          importe: pesos("100.00"),
+          motivo: "Se cancela",
+        });
+      const r = await Promise.all(invertido ? [d(), a()] : [a(), d()]);
+      expect(r.filter((x) => x.ok)).toHaveLength(1);
+    }
   });
 });

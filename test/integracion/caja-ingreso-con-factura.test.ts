@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
@@ -126,6 +127,42 @@ describe.skipIf(base === null)(
       expect((await anular(w, acto)).ok).toBe(true);
       expect(await anulaciones(w)).toBe(1);
       expect(await vigentes(cobro as string)).toBe(0);
+    });
+
+    /** Una anulación escrita por fuera del caso de uso (sin el disparador del alta, que exige el contexto firmado): acá se prueba SOLO la regla de 0243. */
+    const anularPorSql = async (cobroId: string) => {
+      await dueno.query("alter table movimiento_caja disable trigger movimiento_caja_alta");
+      try {
+        await dueno.query(
+          `insert into movimiento_caja (empresa_id, sesion_id, clase, medio_de_pago_id, cuenta_de_cobro_id, importe, motivo, anula_a, clave_idempotencia, huella, registrado_por, registrado_en)
+           select empresa_id, sesion_id, 'ANULACION', medio_de_pago_id, cuenta_de_cobro_id, -importe, 'x', id, $2, $3, registrado_por, now() from movimiento_caja where id = $1`,
+          [cobroId, claveNueva(), "a".repeat(64)],
+        );
+      } finally {
+        await dueno.query("alter table movimiento_caja enable trigger movimiento_caja_alta");
+      }
+    };
+
+    it("LA BASE (0243, DEC-CAJ-143): anular por fuera del caso de uso un cobro facturado se rechaza; lo anulado antes de la regla queda como está", async () => {
+      const w = await mundo();
+      const acto = await ingresar(w, ["500.00"]);
+      const [cobro] = await cobrosDe(acto);
+      const c = await comprobante(w);
+      valor(await vincular(w, c.id, cobro as string, "500.00"));
+      await expect(anularPorSql(cobro as string)).rejects.toMatchObject({
+        constraint: "movimiento_caja_anulacion_de_cobro_facturado",
+      });
+      expect(await anulaciones(w)).toBe(0);
+      // Revertir, anular como se podía antes y volver a aplicar: la fila queda y la regla vuelve a regir.
+      const leer = (nombre: string) => readFileSync(nombre, "utf8");
+      await dueno.query(
+        `begin; ${leer("migraciones/reversiones/0243_revertir_no_anular_ingreso_aplicado.sql")}; commit;`,
+      );
+      await anularPorSql(cobro as string);
+      await dueno.query(
+        `begin; ${leer("migraciones/0243_no_anular_ingreso_aplicado.sql")}; commit;`,
+      );
+      expect(await anulaciones(w)).toBe(1);
     });
 
     it("DEVOLVER (T1a, DEC-CVC-029): un ingreso con un cobro vinculado no se devuelve y no escribe nada; desvinculado, sí", async () => {
