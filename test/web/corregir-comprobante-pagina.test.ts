@@ -283,7 +283,6 @@ describe("la acción de corregir", () => {
           total: "1452.00",
           cobro: { tipo: "CONSERVAR" },
           cae: null,
-          clienteId: null,
           tickets: null,
           ...conservados,
         },

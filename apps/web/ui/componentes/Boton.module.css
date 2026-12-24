@@ -13,6 +13,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--espacio-2);
   min-width: var(--objetivo-minimo);
   min-height: var(--objetivo-minimo);
   padding: var(--espacio-2) var(--espacio-5);

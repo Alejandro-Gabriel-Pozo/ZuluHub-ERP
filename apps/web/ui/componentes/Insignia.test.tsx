@@ -42,3 +42,41 @@ describe("Insignia", () => {
     `);
   });
 });
+
+describe("la insignia en una columna", () => {
+  it("mide lo que dice, sin estirarse, y no lleva borde", async () => {
+    await render(
+      <div style={{ display: "flex", flexDirection: "column", width: "20rem" }}>
+        <Insignia tono="exito">Cobrado</Insignia>
+      </div>,
+    );
+    const insignia = document.querySelector("[data-tono]") as HTMLElement;
+    const columna = insignia.parentElement as HTMLElement;
+    expect(insignia.getBoundingClientRect().width).toBeLessThan(
+      columna.getBoundingClientRect().width / 2,
+    );
+    expect(getComputedStyle(insignia).borderTopStyle).toBe("none");
+  });
+});
+
+describe.each(["system-ui", '"DejaVu Sans", Verdana, sans-serif'])(
+  "la insignia neutra sin borde (letra %s)",
+  (letra) => {
+    it("sobre la superficie gris no tiene el mismo color de fondo que su contenedor, y se lee", async () => {
+      document.documentElement.style.setProperty("--tipo-familia-cuerpo", letra);
+      await render(
+        <div style={{ background: "var(--color-superficie)" }}>
+          <Insignia tono="neutro">Pendiente</Insignia>
+        </div>,
+      );
+      const insignia = document.querySelector("[data-tono]") as HTMLElement;
+      const fondo = getComputedStyle(insignia).backgroundColor;
+      expect(fondo).not.toBe(
+        getComputedStyle(insignia.parentElement as HTMLElement).backgroundColor,
+      );
+      expect(fondo).not.toBe("rgba(0, 0, 0, 0)");
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+      document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
+    });
+  },
+);
