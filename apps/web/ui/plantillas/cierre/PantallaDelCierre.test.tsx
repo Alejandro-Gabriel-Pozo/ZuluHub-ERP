@@ -980,3 +980,30 @@ describe("lo reconocido con el día cerrado se titula «Revisados» (DEC-CAJ-141
     expect(titulos()).not.toContain("Revisados");
   });
 });
+
+describe("cerrar sin reconocer (DEC-CAJ-144)", () => {
+  it("dice qué falta; reconociendo todo, el doble toque cierra una sola vez", async () => {
+    servidor.acciones.cerrar.mockResolvedValueOnce({
+      ok: false,
+      error: errorDeCodigo("CIERRE_FALTA_RECONOCER"),
+    });
+    await render(pantalla());
+    await irAlPaso(3);
+    await boton("Cerrar el día").click();
+    await expect
+      .element(
+        page.getByText("Falta reconocer. Tocá «Reconocer» en cada punto y volvé a cerrar el día."),
+      )
+      .toBeVisible();
+    for (const control of modeloDe().porReconocer) {
+      await reconocerEn(`${control.rotulo} · ${String(control.cantidad)}`);
+    }
+    servidor.acciones.cerrar.mockClear();
+    tocar(boton("Cerrar el día"));
+    tocar(boton("Cerrar el día"));
+    await vi.waitFor(() => expect(servidor.acciones.cerrar).toHaveBeenCalledTimes(1));
+    expect(servidor.acciones.cerrar.mock.calls[0]?.[0]).toMatchObject({
+      reconocimientos: modeloDe().porReconocer.map((c) => ({ modulo: c.modulo, clave: c.clave })),
+    });
+  });
+});

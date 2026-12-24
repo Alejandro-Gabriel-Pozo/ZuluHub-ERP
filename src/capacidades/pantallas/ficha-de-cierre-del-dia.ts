@@ -83,6 +83,10 @@ const REVISADOS: FuenteDeTexto = {
   donde:
     "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (por asentar en 11-especificaciones/decisiones-del-dueno-2026-12.md) y arquitectura/decisiones/registro/DEC-CAJ-141.json del repositorio de código",
 };
+const FALTA_RECONOCER: FuenteDeTexto = {
+  decidio: "el dueño, 23/12/2026 (hoja 4, punto B3); DEC-CAJ-144",
+  donde: "arquitectura/decisiones/registro/DEC-CAJ-144.json",
+};
 const USO = "apps/web/ui/plantillas/cierre/";
 
 export const FICHA_DE_CIERRE_DEL_DIA = {
@@ -269,6 +273,10 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     "cierre.error.controles_cambiaron": {
       usos: ["aviso propio al cerrar con controles que cambiaron"],
       fuente: DEL_DUENO,
+    },
+    "cierre.error.falta_reconocer": {
+      usos: ["aviso al cerrar sin reconocer todo"],
+      fuente: FALTA_RECONOCER,
     },
     "caja.estado.abierta": { usos: ["etiqueta de la jornada abierta"], fuente: REUSADO },
     "caja.estado.cerrada": { usos: ["etiqueta y franja de la jornada cerrada"], fuente: REUSADO },
