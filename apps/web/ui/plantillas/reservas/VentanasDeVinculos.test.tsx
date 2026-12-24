@@ -71,9 +71,31 @@ describe("vincular sucursales", () => {
         {...COMUN}
       />,
     );
-    await page.getByRole("button", { name: "Desvincular" }).click();
-    await expect.element(page.getByText("Lago")).toBeVisible();
+    await page.getByRole("button", { name: "Desvincular Lago", exact: true }).click();
+    await expect.element(page.getByRole("dialog").getByText("Lago", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Queda como está y se edita por separado.")).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("con varias sucursales, cada botón se anuncia con la suya y se ve igual", async () => {
+    await render(
+      <>
+        {["Casa central", "Lago"].map((sucursal) => (
+          <VentanaDeDesvincular
+            key={sucursal}
+            abrir="Desvincular"
+            sucursal={sucursal}
+            aviso="Queda como está y se edita por separado."
+            accion={() => Promise.resolve({ error: null })}
+            {...COMUN}
+          />
+        ))}
+      </>,
+    );
+    for (const nombre of ["Desvincular Casa central", "Desvincular Lago"]) {
+      await expect.element(page.getByRole("button", { name: nombre, exact: true })).toBeVisible();
+    }
+    expect(page.getByRole("button", { name: "Desvincular", exact: true }).query()).toBeNull();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 });

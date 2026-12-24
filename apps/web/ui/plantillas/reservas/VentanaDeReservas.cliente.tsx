@@ -20,6 +20,8 @@ const SIN_ERROR: Resultado = { error: null };
 export type PropsDeVentanaDeReservas = Readonly<{
   /** El texto del botón que abre la ventana («Agregar habitación», «Editar tipo»…). */
   abrir: string;
+  /** De qué es el botón, cuando hay varios iguales a la vista (la sucursal de cada «Desvincular»): se suma al nombre que escucha el lector de pantalla; no se ve. */
+  abrirDe?: string;
   /** El botón que abre: primario solo para «Agregar…». */
   varianteDeAbrir?: "primaria" | "secundaria" | "peligro";
   /** El título de la ventana («Cambiar de tipo · Doble 3»). */
@@ -48,6 +50,7 @@ export type PropsDeVentanaDeReservas = Readonly<{
  */
 export function VentanaDeReservas({
   abrir,
+  abrirDe,
   varianteDeAbrir = "secundaria",
   titulo,
   accion,
@@ -76,6 +79,7 @@ export function VentanaDeReservas({
     <>
       <Boton variante={varianteDeAbrir} alTocar={() => setAbierta(true)}>
         {abrir}
+        {abrirDe === undefined ? null : <span className={estilos["soloLector"]}> {abrirDe}</span>}
       </Boton>
       <Superposicion
         abierta={abierta}

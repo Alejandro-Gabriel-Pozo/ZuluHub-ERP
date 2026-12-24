@@ -86,6 +86,7 @@ export function VentanaDeDesvincular({
   return (
     <VentanaDeReservas
       abrir={abrir}
+      abrirDe={sucursal}
       titulo={abrir}
       accion={accion}
       confirmar={abrir}
