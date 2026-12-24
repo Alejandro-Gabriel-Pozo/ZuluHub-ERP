@@ -247,9 +247,7 @@ function rechazoPorRepartirse(
 ): RechazoPorRepartirse | null {
   const tope = resolverElTopeDeLaDiferencia(calculado, null, seReparte);
   if (tope.ok || typeof tope.error !== "object" || !("error" in tope.error)) return null;
-  return tope.error.error === "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE"
-    ? (tope.error as RechazoPorRepartirse)
-    : null;
+  return tope.error.error === "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE" ? tope.error : null;
 }
 
 export function cotizarFacturaDentro(
