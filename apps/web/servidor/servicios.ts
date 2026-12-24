@@ -28,6 +28,7 @@ const dependencias: DependenciasDeServiciosWeb = {
   consultas: web.consultasDeServicio,
   casosDeUso: web.casosDeUsoDeVentas,
   consultasDeIdentidad: web.consultasDeIdentidad,
+  consultasDeSalon: web.consultasDeSalon,
   respuesta: dependenciasDeSesion.respuesta,
 };
 
