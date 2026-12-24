@@ -807,3 +807,59 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
   - La pregunta fue si `presupuestos.configurar_documento`, que queda sin ningún dato delegable al pasar el cargo y el titular a solo gerente, se deja delegable solo para ver (A) o vuelve a solo gerente (B).
   - Alcance: `configurar_documento` vuelve a solo gerente; lo construye Presupuestos en 0252 (DEC-VEN-140).
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-72. Hoja 10: desayuno incluido, alta rápida, ficha del huésped, datos sin guardar, ajustar imputación y archivo del presupuesto
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «1 A, 2 A, 3 A, 4 A (textos) y A (iPhone), 5 A, 6 A (control) y A (Quitar)»
+- Anotaciones del orquestador (no son palabras del dueño), qué es cada A:
+  - 1: «Desayuno incluido»: bajo cada noche que incluye algo se lee «{producto} incluido», con el nombre del producto. Hay 0 noches en $ 0 en las tres bases reales (DEC-RES-106).
+  - 2: una ficha de alta rápida puede ser responsable de una cuenta si tiene documento cargado; hoy lo rechaza la base (migración 0214) y cambiarlo requiere una migración nueva (número a asignar) o una marca de atajo, después de llegar a main (DEC-CLI-005).
+  - 3: sin documento no se crea ficha; con documento se crea al entrar o al cargarlo con el huésped en la casa (DEC-RES-105, confirmada).
+  - 4: textos «Hay cambios sin guardar» (ya existente), «Si salís ahora se pierde lo que escribiste.», «Seguir editando» y «Salir sin guardar»; en Safari de iPhone y iPad no hay aviso (límite escrito) y no se conserva borrador (DEC-PAN-141).
+  - 5: «Ajustar imputación» de Compras: la misma regla y el mismo texto de la diferencia entre sucursales que al cargar un gasto (DEC-COM-240).
+  - 6: con archivo cargado se oculta el control vacío del navegador (cambiar es «Quitar» con confirmación más «Adjuntar», sin texto nuevo); «Quitar» pregunta «¿Quitar este archivo del presupuesto?» solo si hay archivo (DEC-VEN-141).
+- Respuesta aparte, el mismo día, sobre la flecha de «Volver»:
+  - Cita: «con la palabra visible»
+  - La pregunta del orquestador fue «¿< Volver con la palabra visible o solo la flecha?» (DEC-PAN-142, complementa DEC-PAN-132).
+- Sobre «Emitir factura» y las diferencias, cita del dueño: «ok dale por ahora que no choquen»
+- Anotaciones del orquestador sobre la flecha (no son palabras del dueño):
+  - «Emitir factura» (2 rutas) y `/compras/diferencias/[id]` quedan sin flecha por ahora: habría dos «Volver» con sentido distinto y ya tienen salida propia.
+  - Cambiar la flecha de Emitir (vuelve un paso) es una idea futura que necesita el OK del dueño.
+- Anotación del orquestador (no es palabra del dueño en esta hoja): DEC-COM-229, el aviso «La factura tiene diferencias sin resolver.» al pagar, pasa a CONFIRMADA sin cambiar su contenido: la decisión ya estaba citada en la entrada («Un aviso, sin bloqueo. Si tres vías») y el texto lo aceptó el orquestador (fila 173).
+- Las respuestas a una hoja no son ningún «mergeá» ni autorizan migrar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-73. Hoja 11: valor anterior del huésped, cocina, dividir la cuenta, adjuntos, trazabilidad, flechas «Volver», declarar pago y deudas del Guardián
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «1 A, 2 A, 3 A, 4 A, 5 A (texto del aviso ok), 6 A, 7 A (orden 6, 7, 5, 4), 8 B, 9 A, 10 A, 11 A (el plan con fecha de cierre por ítem)»
+- Anotaciones del orquestador (no son palabras del dueño), qué es cada letra:
+  - 1: del huésped se guarda el valor anterior de documento, teléfono y correo y se puede ver (reponer es reescribirlo a mano), con quién lo cambió y cuándo; se vacía al anonimizar (DEC-RES-107).
+  - 2: lo ve solo gerente o administrador, con un permiso nuevo (DEC-RES-108).
+  - 3: se construye después de main, con las demás migraciones.
+  - 4: en la nota de cocina y en «sale ahora / después» queda solo que cambió, quién y cuándo, sin el texto anterior (DEC-SAL-024).
+  - 5: dividir la cuenta no se deshace (reafirma DEC-SAL-016) y antes de confirmar se avisa «Esto no se deshace. Si te equivocás, corregí plato por plato.» (DEC-SAL-025).
+  - 6: adjuntos de factura: «empleado» es el rol Empleado, que ve y descarga; quien carga la factura (gerente, administrador, operador) sube. PENDIENTE: no se asienta como decisión y el orquestador lo vuelve a preguntar (ver la nota siguiente).
+  - 7: trazabilidad después de main, en este orden: cargas por script que firman como gerente, registro de acceso por grupo, historial de ingresos y descargas (DEC-AUD-007).
+  - 8: no hay pantalla «quién hizo qué» por ahora (DEC-PAN-143).
+  - 9: las flechas propias (ficha de mesa, cobro, ticket del cliente, mesas, impresoras, clientes) también llevan la palabra «Volver», en un PR aparte (DEC-PAN-144).
+  - 10: sin el módulo Caja se puede declarar un pago que no pasa por la caja (transferencia, cheque); el efectivo lo sigue pidiendo (DEC-COM-241).
+  - 11: las deudas del Guardián que vencen el 20/01 se renuevan por 90 días como máximo, con plan y fecha de cierre por ítem (DEC-CI-015).
+- Nota de Registro sobre el punto 6: en el sistema el rol que se muestra como «Empleado» es el mismo «operador», y de fábrica tiene el permiso de cargar facturas, con el que hoy también adjunta (DEC-COM-192). La descripción dice a la vez que el Empleado solo ve y descarga (como DEC-COM-203, «sin subir ni borrar») y que el operador sube. No se modificó DEC-COM-192 ni DEC-COM-203 hasta aclararlo.
+- Las respuestas a una hoja no son ningún «mergeá» ni autorizan migrar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-74. Adjuntos de factura: el Empleado sube y anula
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «A. El Empleado puede subir y anular archivos de una factura, igual que Gerente y Administrador. Condiciones (si algo ya está hecho, decime dónde): - Anular no borra: el archivo queda visible como «Anulado», con quién, cuándo y motivo, y se puede seguir abriendo. - Anular el archivo no cambia la factura, ni la deuda, ni los pagos. - El Empleado solo llega a facturas de sus sucursales. Lo valida el servidor, también al descargar. - Un doble clic no sube el archivo dos veces ni lo anula dos veces. - Pagar la factura sigue pidiendo el permiso de pagos.»
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Responde el punto 6 de la hoja 11, que había quedado pendiente en A-73. «Empleado» es el rol OPERADOR.
+  - DEC-COM-203 queda corregida en «sin subir ni borrar» (DEC-COM-242). De DEC-COM-192 no cambia quién puede: rige el permiso de cargar la factura y el alcance por sucursales; adjuntar a un pago sigue pidiendo pagar.
+  - Lo nuevo respecto de lo construido: los archivos anulados hoy no se listan ni se bajan; pasan a listarse como «Anulado» y a poder abrirse (DEC-COM-243).
+- Las respuestas a una hoja no son ningún «mergeá» ni autorizan migrar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

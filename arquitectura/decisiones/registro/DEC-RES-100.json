@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-100",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "«6 ok»: en la ficha, una noche en $ 0 dice «Cortesía» al lado del importe.",
+  "que_cambia": "Recepción distingue una noche regalada.",
+  "donde": "Dueño 24/12/2026, hoja 9 punto 6 (vía Padre). Texto completo: acta A-70. apps/web/ui/plantillas/reservas/modelo-del-precio.ts"
+}

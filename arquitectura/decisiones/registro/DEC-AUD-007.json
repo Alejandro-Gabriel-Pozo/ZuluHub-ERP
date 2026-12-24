@@ -1,0 +1,10 @@
+{
+  "id": "DEC-AUD-007",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Trazabilidad, después de main y en este orden: cargas por script (6), registro de acceso por grupo (7), historial de ingresos (5) y descargas (4).",
+  "que_cambia": "Los números son los de la tabla «Lo que falta» del inventario de trazabilidad (#1354). Sin construir.",
+  "donde": "Dueño 24/12/2026, hoja 11 (vía Padre), punto 7 («7 A (orden 6, 7, 5, 4)»); la descripción de la opción, según el orquestador. Acta A-73."
+}
