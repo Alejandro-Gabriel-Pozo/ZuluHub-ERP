@@ -453,6 +453,8 @@ describe.skipIf(base === null)(
       await pagina.getByRole("button", { name: "Cerrar cuenta sin consumo" }).click();
       const cierre = pagina.getByRole("dialog");
       await cierre.getByText("Se anulan los platos de esta cuenta y no se cobra nada.").waitFor();
+      // Lo que volvió mal del «Anular» de recién no se arrastra a esta confirmación.
+      expect(await cierre.getByText(/Es el único plato/).count()).toBe(0);
       const confirmar = cierre.getByRole("button", { name: "Cerrar sin cobrar" });
       expect(await confirmar.isDisabled()).toBe(true);
       await cierre.getByLabel("Motivo", { exact: true }).fill("Se fueron sin comer");

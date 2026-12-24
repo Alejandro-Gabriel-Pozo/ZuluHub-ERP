@@ -131,6 +131,9 @@ export function PantallaDeLaMesa({
     textos,
     ocupado,
     error,
+    olvidarElError: () => {
+      setError(null);
+    },
     ejecutar,
     recargar,
     impresion: {

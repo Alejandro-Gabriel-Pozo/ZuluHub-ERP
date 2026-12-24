@@ -23,10 +23,12 @@ function Banco({
   accion,
   conPlatos = true,
   alRecargar = () => undefined,
+  alAbrir = () => undefined,
 }: Readonly<{
   accion: ReturnType<typeof cierre> | null;
   conPlatos?: boolean;
   alRecargar?: () => void;
+  alAbrir?: () => void;
 }>) {
   const nada = () => Promise.resolve({ ok: true as const, dato: {} as never });
   const c = useCerrarSinConsumo({
@@ -34,6 +36,7 @@ function Banco({
     textos: textosDeLaMesa(),
     ocupado: false,
     error: null,
+    olvidarElError: alAbrir,
     ejecutar: async (a, pedido, alTerminar) => {
       const r = await a(pedido);
       if (r.ok) alTerminar(r.dato);
@@ -86,6 +89,13 @@ describe("Cerrar cuenta sin consumo", () => {
     });
     await expect.element(hoja).not.toBeInTheDocument();
     expect(alRecargar).toHaveBeenCalledTimes(1);
+  });
+
+  it("al abrir la confirmación se olvida lo que volvió mal de otra acción", async () => {
+    const alAbrir = vi.fn();
+    await render(<Banco accion={cierre({ avisos: [], yaExistia: false })} alAbrir={alAbrir} />);
+    await abrir();
+    expect(alAbrir).toHaveBeenCalledTimes(1);
   });
 
   it("sin impresora, los avisos a cocina quedan a la vista", async () => {

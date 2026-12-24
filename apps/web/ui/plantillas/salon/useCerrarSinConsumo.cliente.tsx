@@ -32,6 +32,8 @@ export type PropsDeCerrarSinConsumo = Readonly<{
   textos: TextosDeLaMesa;
   ocupado: boolean;
   error: ErrorPublico | null;
+  /** Se llama al abrir la confirmación: lo que volvió mal de OTRA acción no es de esta. */
+  olvidarElError: () => void;
   ejecutar: Ejecutar;
   recargar: () => void;
   impresion: Pick<
@@ -49,6 +51,7 @@ export function useCerrarSinConsumo({
   textos,
   ocupado,
   error,
+  olvidarElError,
   ejecutar,
   recargar,
   impresion,
@@ -64,6 +67,7 @@ export function useCerrarSinConsumo({
           variante="secundaria"
           deshabilitado={ocupado}
           alTocar={() => {
+            olvidarElError();
             setCerrando({ cuentaId, platos });
           }}
         >
