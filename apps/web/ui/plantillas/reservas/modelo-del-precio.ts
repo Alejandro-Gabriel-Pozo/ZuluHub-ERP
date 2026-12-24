@@ -37,8 +37,8 @@ export type PrecioLeido = Readonly<{
 }>;
 
 /**
- * Qué se ofrece para las noches sin precio. Sin opciones leídas, nada. Si no hay con qué (ni una tarifa ni precio a mano), se dice por qué y quién lo resuelve (DEC-PAN-138): a quien le falta un permiso
- * para las tarifas, ese permiso; a quien las puede usar y ninguna le sirve, quién carga una. Nunca se dice que no hay tarifa a quien no las puede ver.
+ * Qué se ofrece para las noches sin precio. Sin opciones leídas, nada. Si no hay con qué (ni una tarifa ni precio a mano), se dice quién lo resuelve (DEC-PAN-138) nombrando un permiso que ALCANCE:
+ * «Ajustar el precio pactado» basta solo para escribirlo a mano; el de tarifa no (pide además verlas). Sin concepto de dónde tomarlo, o viendo las tarifas y que ninguna sirva, hace falta una tarifa.
  */
 function ponerDe(
   precio: PrecioLeido,
@@ -57,9 +57,9 @@ function ponerDe(
   const { tarifas, faltaParaLasTarifas: falta } = opciones;
   const aMano = ajustar && opciones.hayConcepto;
   if (tarifas.length === 0 && !aMano) {
-    return falta === null
-      ? aviso("reservas.reserva.falta_tarifa", "roles.accion.tarifas.crear")
-      : aviso("reservas.reserva.sin_precio_sin_permiso", `roles.accion.${falta}`);
+    return falta !== null && opciones.hayConcepto
+      ? aviso("reservas.reserva.sin_precio_sin_permiso", "roles.accion.estadias.ajustar_precio")
+      : aviso("reservas.reserva.falta_tarifa", "roles.accion.tarifas.crear");
   }
   return {
     tipo: "VENTANA",

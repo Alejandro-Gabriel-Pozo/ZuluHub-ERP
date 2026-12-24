@@ -376,6 +376,68 @@ describe("PantallaDeLaReserva", () => {
       }
     });
 
+    it("a 360 y 390 px con letra de 24 px el importe no se monta sobre la fecha", async () => {
+      const antes = document.documentElement.style.fontSize;
+      try {
+        document.documentElement.style.fontSize = "24px";
+        for (const ancho of [360, 390]) {
+          await page.viewport(ancho, 1800);
+          const { unmount } = await render(
+            <PantallaDeLaReserva
+              reserva={armarLaReserva(
+                {
+                  ...CON_NOCHES,
+                  habitaciones: CON_NOCHES.habitaciones.map((h) => ({
+                    ...h,
+                    precio:
+                      h.precio === null
+                        ? null
+                        : {
+                            ...h.precio,
+                            noches: [
+                              {
+                                noche: "2026-12-12",
+                                total: "0.00",
+                                regalable: false,
+                                conceptos: [{ id: "c1", producto: null, importe: "0.00" }],
+                              },
+                              {
+                                noche: "2026-12-13",
+                                total: "1304567.89",
+                                regalable: true,
+                                conceptos: [{ id: "c2", producto: null, importe: "1304567.89" }],
+                              },
+                            ],
+                            total: "1304567.89",
+                          },
+                  })),
+                },
+                {},
+              )}
+              acciones={{}}
+            />,
+          );
+          for (const fila of tarjeta("101").element().querySelectorAll("tbody tr, tfoot tr")) {
+            // Se mide el TEXTO, no la casilla: la casilla se angosta y el texto se le escapa.
+            const delTexto = (elemento: string) => {
+              const rango = document.createRange();
+              rango.selectNodeContents(fila.querySelector(elemento) as HTMLElement);
+              return rango.getBoundingClientRect();
+            };
+            const fecha = delTexto("th");
+            const importe = delTexto("td");
+            // O están lado a lado sin tocarse, o el importe quedó entero en el renglón de abajo.
+            expect(importe.left >= fecha.right || importe.top >= fecha.bottom).toBe(true);
+          }
+          expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+          await unmount();
+        }
+      } finally {
+        document.documentElement.style.fontSize = antes;
+        await page.viewport(390, 844);
+      }
+    });
+
     it("sin permiso no hay botones", async () => {
       await conPrecios({});
       expect(noche().element().querySelector("button")).toBeNull();
@@ -566,7 +628,7 @@ describe("PantallaDeLaReserva", () => {
       await expect
         .element(
           page.getByText(
-            "Sin precio. Lo puede cargar alguien con el permiso «Pactar el precio con la tarifa».",
+            "Sin precio. Lo puede cargar alguien con el permiso «Ajustar el precio pactado».",
           ),
         )
         .toBeVisible();

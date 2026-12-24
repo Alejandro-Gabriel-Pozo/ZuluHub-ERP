@@ -177,12 +177,18 @@
   }
 
   .precio tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  /* Si fecha e importe no entran juntos, el importe baja entero, a la derecha. */
+  .precio th + td {
+    margin-left: auto;
   }
 
   .precio td + td {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
     padding-top: 0;
     padding-left: 0;
   }

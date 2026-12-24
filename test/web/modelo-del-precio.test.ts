@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { precioDe } from "../../apps/web/ui/plantillas/reservas/modelo-del-precio";
 
 /**
- * «Poner precio» en la ficha: qué sale según lo que la persona puede y lo que hay. Previene: decirle «No hay una tarifa que sirva» a quien en realidad no puede ver las tarifas, y ofrecer una
+ * «Poner precio» en la ficha: qué sale según lo que la persona puede y lo que hay. Previene: nombrar un permiso que no alcanza para cargar el precio, y ofrecer una
  * ventana sin nada para elegir.
  */
 const RACK = { tarifaId: "t1", nombre: "Rack", noches: [], total: "1.00" };
@@ -25,10 +25,6 @@ const poner = (falta: Falta, ajustar: boolean, hayConcepto: boolean, hayTarifas:
   )?.poner;
 
 describe("«Poner precio»: cada combinación de permisos y tarifas", () => {
-  const PERMISO: Readonly<Record<string, string>> = {
-    "estadias.pactar_precio": "«Pactar el precio con la tarifa»",
-    "tarifas.ver": "«Ver las tarifas»",
-  };
   const casos = ([null, "estadias.pactar_precio", "tarifas.ver"] as const).flatMap((falta) =>
     [true, false].flatMap((ajustar) =>
       [true, false].flatMap((hayConcepto) =>
@@ -47,12 +43,13 @@ describe("«Poner precio»: cada combinación de permisos y tarifas", () => {
         expect(r).toMatchObject({ tipo: "VENTANA", aMano });
         expect(r?.tipo === "VENTANA" ? r.tarifas.length : -1).toBe(conTarifa ? 1 : 0);
       } else {
+        // El permiso que se nombra alcanza por sí solo; sin concepto, o viendo las tarifas, falta una tarifa.
         expect(r).toEqual({
           tipo: "AVISO",
           aviso:
-            falta === null
-              ? "No hay una tarifa que sirva. La puede cargar alguien con el permiso «Crear tarifas»."
-              : `Sin precio. Lo puede cargar alguien con el permiso ${PERMISO[falta] ?? ""}.`,
+            falta !== null && hayConcepto
+              ? "Sin precio. Lo puede cargar alguien con el permiso «Ajustar el precio pactado»."
+              : "No hay una tarifa que sirva. La puede cargar alguien con el permiso «Crear tarifas».",
         });
       }
     },

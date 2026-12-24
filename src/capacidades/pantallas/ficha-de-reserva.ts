@@ -272,10 +272,8 @@ export const FICHA_DE_RESERVA = {
     "reservas.reserva.a_mano_pide_permiso": aDecidir("nota de la ventana"),
     "reservas.reserva.falta_tarifa": aDecidir("motivo, sin tarifa que sirva"),
     "reservas.tarifas.titulo": { usos: [USO_DE_PONER, "rótulo del selector"], fuente: PRECIO },
-    "roles.accion.estadias.pactar_precio": aDecidir("nombre del permiso en el motivo"),
     "roles.accion.estadias.ajustar_precio": aDecidir("nombre del permiso en la nota"),
     "roles.accion.tarifas.crear": aDecidir("nombre del permiso en el motivo"),
-    "roles.accion.tarifas.ver": aDecidir("nombre del permiso en el motivo"),
     "ventas.ticket.estado.cortesia": {
       usos: [USO_DEL_PRECIO, "noche en $ 0"],
       fuente: {
