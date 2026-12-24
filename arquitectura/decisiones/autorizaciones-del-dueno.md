@@ -797,3 +797,13 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
   - 16: el control vacío con archivo cargado va en un PR aparte de Presupuestos.
   - 18: el botón «Desactivar» de la ficha de usuario baja a secundario y sigue con confirmación (DEC-PAN-140).
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-71. Plantilla de presupuestos: el permiso de configurar el documento vuelve a solo gerente
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «Plantilla de presupuesto B»
+- Anotaciones del orquestador (no son palabras del dueño):
+  - La pregunta fue si `presupuestos.configurar_documento`, que queda sin ningún dato delegable al pasar el cargo y el titular a solo gerente, se deja delegable solo para ver (A) o vuelve a solo gerente (B).
+  - Alcance: `configurar_documento` vuelve a solo gerente; lo construye Presupuestos en 0252 (DEC-VEN-140).
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
