@@ -15,10 +15,6 @@ export const VUELVE_A: Readonly<Record<string, string>> = {
   "/caja/cuenta-corriente/[parteId]/cobrar": "/caja/cuenta-corriente/[parteId]",
   "/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta": "/caja/cuenta-corriente/[parteId]",
   "/caja/cuenta-corriente/[parteId]/condiciones": "/caja/cuenta-corriente/[parteId]",
-  "/caja/cuenta-corriente/[parteId]/anular-cobranza/[ingresoId]":
-    "/caja/cuenta-corriente/[parteId]",
-  "/caja/cuenta-corriente/[parteId]/compensar": "/caja/cuenta-corriente/[parteId]",
-  "/caja/cuenta-corriente/[parteId]/saldo-a-favor": "/caja/cuenta-corriente/[parteId]",
   "/caja/cuenta-corriente/habilitar": "/caja/cuenta-corriente",
   "/caja/cuentas-de-cobro": "/cuenta",
   "/caja/cuentas-de-cobro/[id]": "/caja/cuentas-de-cobro",
@@ -129,6 +125,9 @@ export const VUELVE_A: Readonly<Record<string, string>> = {
 
 /** Pantallas que ya traen su propia forma de volver: la pieza común no agrega otra. */
 export const YA_VUELVEN: readonly string[] = [
+  "/caja/cuenta-corriente/[parteId]/anular-cobranza/[ingresoId]",
+  "/caja/cuenta-corriente/[parteId]/compensar",
+  "/caja/cuenta-corriente/[parteId]/saldo-a-favor",
   "/clientes/[id]",
   "/clientes/nuevo",
   "/compras/[id]",
