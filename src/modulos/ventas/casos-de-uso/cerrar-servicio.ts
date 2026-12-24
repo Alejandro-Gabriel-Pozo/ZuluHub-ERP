@@ -46,7 +46,12 @@ async function cerrar(
     return ok({ servicioId: servicio.id, yaCerrado: true });
   }
   const mesas = await tx.servicios.cuentasConAnclaAbiertas(empresaId, servicio.sucursalId);
-  if (mesas.length > 0) return err({ error: "SERVICIO_CON_MESAS_ABIERTAS", mesas });
+  if (mesas.length > 0)
+    return err({
+      error: "SERVICIO_CON_MESAS_ABIERTAS",
+      sucursalId: servicio.sucursalId,
+      mesas,
+    });
   const cerrado = await tx.servicios.cerrar(empresaId, servicio.id, persona.valor, contexto.ahora);
   if (!cerrado) return ok({ servicioId: servicio.id, yaCerrado: true });
   await tx.auditoria.registrar({

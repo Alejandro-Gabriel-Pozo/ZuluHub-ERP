@@ -100,7 +100,11 @@ export type ErrorDeVentas =
   /** SAL-SRV (D6): una caja de la sucursal se está cerrando; no se abre un servicio nuevo hasta que se cancele o termine el cierre. */
   | "CAJA_EN_CIERRE"
   /** SAL-SRV (D3): cerrar con cuentas de mesa abiertas se rechaza y devuelve cuáles son (la pantalla las muestra). */
-  | Readonly<{ error: "SERVICIO_CON_MESAS_ABIERTAS"; mesas: readonly CuentaConAnclaAbierta[] }>
+  | Readonly<{
+      error: "SERVICIO_CON_MESAS_ABIERTAS";
+      sucursalId: string;
+      mesas: readonly CuentaConAnclaAbierta[];
+    }>
   | "CUENTA_NO_ENCONTRADA"
   /** R2 mínimo: el cliente que se carga al cerrar no existe en la empresa, no está activo o no es cliente (un solo motivo: no distingue lo que hay en otra empresa). */
   | "CLIENTE_NO_VALIDO"
