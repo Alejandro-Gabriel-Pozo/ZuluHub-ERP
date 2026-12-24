@@ -158,6 +158,8 @@ export const DIA: CierreParaLaPantalla = {
         correccionPosible: true,
         anulado: false,
         ingreso: null,
+        tickets: [],
+        aCuenta: false,
         ultimaCorreccion: null,
       },
       {
@@ -172,6 +174,8 @@ export const DIA: CierreParaLaPantalla = {
         correccionPosible: true,
         anulado: false,
         ingreso: null,
+        tickets: [],
+        aCuenta: false,
         ultimaCorreccion: null,
       },
     ],

@@ -25,6 +25,7 @@ import { conLaEmpresa } from "./con-la-empresa";
 import { cargarLasSucursalesDelGasto } from "./gastos";
 import {
   cargarLasCajasParaPagar,
+  hayModuloDeCaja,
   facturasConDiferenciasSinResolver,
   hoyParaElPago,
 } from "./pago-de-factura";
@@ -74,7 +75,8 @@ export async function cargarLoDeLaCuenta(contexto: ContextoOperativo, proveedorI
   if (hoy === null) return null;
   const cuenta = await cargarLaCuenta(contexto, proveedorId);
   if (!cuenta.ok) return null;
-  const cajas = permisos.pagar ? await cargarLasCajasParaPagar(contexto) : null;
+  const admiteEfectivo = permisos.pagar && (await hayModuloDeCaja(contexto));
+  const cajas = admiteEfectivo ? await cargarLasCajasParaPagar(contexto) : null;
   return {
     permisos,
     hoy,
@@ -88,6 +90,7 @@ export async function cargarLoDeLaCuenta(contexto: ContextoOperativo, proveedorI
         )
       : new Set<string>(),
     sucursales: await cargarLasSucursalesDelGasto(contexto),
+    admiteEfectivo,
     cajas: cajas !== null && cajas.ok ? cajas.dato.cajas : [],
   };
 }

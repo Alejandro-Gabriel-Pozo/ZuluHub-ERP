@@ -1,5 +1,6 @@
 import { crearCasosDeUsoDeCierre, crearConsultasDeCierre } from "../modulos/cierre/publico";
 import { APORTES_AL_CIERRE } from "./aportes-al-cierre";
+import { crearLecturaDeOrigenesDeCobros } from "./origenes-de-cobros";
 import { perezoso } from "./perezoso";
 import type { BaseDeWeb } from "./web-base";
 
@@ -15,6 +16,13 @@ export function armarWebDeCierre({ conexiones, reglas }: BaseDeWeb) {
         transacciones: conexiones.transaccionesDeApp(),
         reglas,
         aportes: APORTES_AL_CIERRE,
+      }),
+    ),
+    /** De qué ticket es cada cobro: lo leen «Cierre del día» y la lista de la caja. */
+    origenesDeCobros: perezoso(() =>
+      crearLecturaDeOrigenesDeCobros({
+        transacciones: conexiones.transaccionesDeApp,
+        reglas,
       }),
     ),
     consultasDeCierre: perezoso(() =>

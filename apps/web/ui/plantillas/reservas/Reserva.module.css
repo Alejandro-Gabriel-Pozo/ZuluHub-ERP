@@ -224,3 +224,8 @@
 .vistaPrevia div:last-child {
   font-weight: var(--tipo-peso-fuerte);
 }
+
+/* La lista de «Vincular cliente»: sin el margen del navegador, separada como el resto de la ventana. */
+.habitaciones-a-vincular {
+  margin: 0;
+}

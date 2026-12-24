@@ -172,6 +172,7 @@ describe("el pedido de la plantilla", () => {
     alias: "",
     firmante: "Persona",
     cargo: "Gerencia",
+    titular: "",
   };
   const id = "01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b";
   const pedido = { claveDeGuardado: id, versionEsperada: 0, firmaId: id, datos };

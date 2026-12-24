@@ -1450,6 +1450,10 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             f !== "0216_vinculo_de_cobros_sin_doble_aplicacion.sql" &&
             // 0222 (tope de vínculos) cuelga de 0216.
             f !== "0222_tope_de_vinculos_por_total_del_comprobante.sql" &&
+            // 0250 (no anular un ingreso aplicado) necesita 0216.
+            f !== "0250_no_anular_ingreso_aplicado.sql" &&
+            // 0251 (no anular en caja lo de compras) necesita los pagos y reintegros de proveedor (0133, 0136).
+            !f.startsWith("0251_") &&
             // 0242 (factura cargada a mano a la cuenta) cuelga del libro y de 0209.
             f !== "0242_comprobante_cargado_a_cuenta.sql"
           )

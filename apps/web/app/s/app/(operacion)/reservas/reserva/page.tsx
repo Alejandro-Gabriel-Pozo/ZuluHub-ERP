@@ -1,6 +1,7 @@
 import { conTitulo, pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { ofertasDeReservas } from "../../../../../../servidor/ofertas-de-reservas";
 import {
+  cargarLaFichaDelTitular,
   cargarLaReserva,
   cargarLosClientesDeLaReserva,
 } from "../../../../../../servidor/reserva-de-reservas";
@@ -25,6 +26,7 @@ import {
   registrarEntradaAccion,
   registrarSalidaAccion,
   reprogramarHabitacionDeLaReservaAccion,
+  vincularFichaDelTitularAccion,
   vincularHabitacionConClienteAccion,
 } from "../../../acciones-de-reservas";
 import {
@@ -105,9 +107,15 @@ export default async function PaginaDeLaReserva({
     const [productos, clientes] = ofertas.editarEstadia
       ? [await cargarLaCargaDeReserva(contexto), await cargarLosClientesDeLaReserva(contexto)]
       : [null, null];
+    // La ficha del documento se busca solo si se puede vincular y a alguna habitación le falta cliente.
+    const faltaVincular =
+      ofertas.editarEstadia && respuesta.dato.habitaciones.some((h) => !h.conCliente);
     const reserva = armarLaReserva(respuesta.dato, ofertas, {
       productos: productos?.ok === true ? productos.dato.habitaciones : null,
       clientes,
+      fichaDelTitular: faltaVincular
+        ? await cargarLaFichaDelTitular(contexto, respuesta.dato.huesped)
+        : null,
     });
     const acciones: Record<string, AccionesLigadas> = {};
     const modificar: Record<string, AccionesDeModificar> = {};
@@ -161,6 +169,11 @@ export default async function PaginaDeLaReserva({
         precios={precios}
         poner={poner}
         repartos={repartos}
+        vincularFicha={
+          reserva.ficha?.tipo === "VINCULAR"
+            ? vincularFichaDelTitularAccion.bind(null, respuesta.dato.id, reserva.ficha.parteId)
+            : undefined
+        }
       />,
     );
   });

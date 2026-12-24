@@ -28,9 +28,7 @@ export function leerTomarElCosto(
       : {};
   const clave = v["clave"];
   const recepcionId = v["recepcionId"];
-  // Stryker disable next-line ConditionalExpression: `esUuid` ya rechaza lo que no es texto; el `typeof` solo le da el tipo a TypeScript
   if (typeof clave !== "string" || !esUuid(clave)) return err("IDENTIFICADOR_INVALIDO");
-  // Stryker disable next-line ConditionalExpression: igual que la clave
   if (typeof recepcionId !== "string" || !esUuid(recepcionId)) return err("IDENTIFICADOR_INVALIDO");
   const linea = v["linea"];
   if (

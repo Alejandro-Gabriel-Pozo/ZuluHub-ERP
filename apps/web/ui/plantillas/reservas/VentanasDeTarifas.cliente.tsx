@@ -11,6 +11,7 @@ import { Casilla } from "../../componentes/Casilla";
 import { Selector } from "../../componentes/Selector";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import type { Opcion, TextosDeTarifas } from "./modelo-de-tarifas";
+import { Texto } from "../../primitivas/Texto";
 import { VentanaDeReservas } from "./VentanaDeReservas.cliente";
 
 /**
@@ -150,8 +151,9 @@ export function VentanaDeEstado({
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}
       completo
+      proposito="confirmar"
     >
-      <p>{nombre}</p>
+      <Texto>{nombre}</Texto>
     </VentanaDeReservas>
   );
 }
@@ -240,9 +242,10 @@ export function VentanaDeQuitarConcepto({
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}
       completo
+      proposito="confirmar"
     >
-      <p>{producto}</p>
-      <p>{textos.avisoDeQuitar}</p>
+      <Texto>{producto}</Texto>
+      <Texto>{textos.avisoDeQuitar}</Texto>
     </VentanaDeReservas>
   );
 }
@@ -312,8 +315,9 @@ export function VentanaDeBajaDeTemporada({
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}
       completo
+      proposito="confirmar"
     >
-      <p>{fechas}</p>
+      <Texto>{fechas}</Texto>
     </VentanaDeReservas>
   );
 }

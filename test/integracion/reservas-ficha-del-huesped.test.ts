@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { crearConsultasDeClientes } from "../../src/modulos/clientes/publico";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { hoyDeNegocio } from "./reloj-de-la-corrida";
@@ -8,6 +9,7 @@ import {
   armarCasosDeReservas,
   crearEntornoDeReservas,
   crearMundoDeReservas,
+  REGLAS_DE_RESERVAS,
   type MundoDeReservas,
 } from "./reservas-apoyo";
 import { nombreUnico } from "./unicos";
@@ -232,6 +234,32 @@ describe.skipIf(base === null)("reservas: ficha del huésped al registrar la ent
     const r = await entrar(otra, e);
     expect(r.ficha).toMatchObject({ estado: "VINCULADA", nueva: true });
     expect((await fichas(otra)).map((f) => f.id)).toEqual([await parteDe(e)]);
+  });
+
+  it("la consulta por documento solo ve las fichas de ESA empresa y dice si está desactivada", async () => {
+    const consultas = crearConsultasDeClientes({
+      transacciones: entorno,
+      reglas: REGLAS_DE_RESERVAS,
+    });
+    const e = await nuevaEstadia(m, {
+      titular: "Con Consulta",
+      documentoTipo: "DNI",
+      documentoNumero: "30111008",
+    });
+    await entrar(m, e);
+    const de = async (mundo: MundoDeReservas, numero: string, tipo = "DNI") => {
+      const r = await consultas.parteConDocumento(mundo.ctx(), { tipo, numero });
+      if (!r.ok) throw new Error(JSON.stringify(r.error));
+      return r.valor;
+    };
+    const ficha = { id: await parteDe(e), nombre: "Con Consulta", activa: true };
+    expect(await de(m, "30111008")).toEqual(ficha);
+    expect(await de(m, "30.111.008")).toEqual(ficha);
+    expect(await de(otra, "30111008")).toBeNull();
+    expect(await de(m, "30999999")).toBeNull();
+    expect(await de(m, "no es un documento")).toBeNull();
+    await dueno.query("update parte set estado = 'INACTIVA' where id = $1", [ficha.id]);
+    expect(await de(m, "30111008")).toEqual({ ...ficha, activa: false });
   });
 
   it("sin permiso para crear clientes la entrada se registra igual, sin ficha", async () => {

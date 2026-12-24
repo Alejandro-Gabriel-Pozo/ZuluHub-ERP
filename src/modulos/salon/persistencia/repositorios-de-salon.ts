@@ -1,5 +1,9 @@
 import type { Kysely } from "kysely";
 import type { SalonDb } from "./esquema";
+import {
+  crearRepositorioDeCierresSinConsumo,
+  type RepositorioDeCierresSinConsumo,
+} from "./repositorio-de-cierres-sin-consumo";
 import { crearRepositorioDeFiguras, type RepositorioDeFiguras } from "./repositorio-de-figuras";
 import { crearRepositorioDeMesas, type RepositorioDeMesas } from "./repositorio-de-mesas";
 import {
@@ -17,6 +21,7 @@ export type RepositoriosDeSalon = Readonly<{
   figuras: RepositorioDeFiguras;
   ocupaciones: RepositorioDeOcupaciones;
   unionesYDivisiones: RepositorioDeUnionesYDivisiones;
+  cierresSinConsumo: RepositorioDeCierresSinConsumo;
 }>;
 
 export function crearRepositoriosDeSalon(db: {
@@ -28,5 +33,6 @@ export function crearRepositoriosDeSalon(db: {
     figuras: crearRepositorioDeFiguras(conexion),
     ocupaciones: crearRepositorioDeOcupaciones(conexion),
     unionesYDivisiones: crearRepositorioDeUnionesYDivisiones(conexion),
+    cierresSinConsumo: crearRepositorioDeCierresSinConsumo(conexion),
   };
 }

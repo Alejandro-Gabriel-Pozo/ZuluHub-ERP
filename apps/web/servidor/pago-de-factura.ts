@@ -18,6 +18,7 @@ import type {
 } from "../ui/plantillas/compras/pago/resultado-de-pago";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { permisosDeLaPersona } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalDelPedido } from "./sucursal-elegida";
 
@@ -111,6 +112,12 @@ export async function cargarLasCajasParaPagar(
   if (!sucursal.ok) return sucursal;
   if (sucursal.dato.efectiva === "") return SIN_SUCURSAL;
   return cajasAbiertasParaPagar(dependencias, contexto, sucursal.dato.efectiva);
+}
+
+/** ¿La empresa tiene el módulo Caja activo? Sin él no se ofrece «Efectivo» ni se piden las cajas. Sin permisos leídos, no (todo nace cerrado). Es una ayuda: al pagar decide el servidor. */
+export async function hayModuloDeCaja(contexto: ContextoOperativo): Promise<boolean> {
+  const permisos = await permisosDeLaPersona(contexto);
+  return permisos !== null && permisos.modulos.activos.includes("caja");
 }
 
 /** El día de hoy en Argentina (`AAAA-MM-DD`), con el reloj del servidor: es la fecha que trae el formulario y su tope. */

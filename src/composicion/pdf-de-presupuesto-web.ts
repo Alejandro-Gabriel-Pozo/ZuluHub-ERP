@@ -61,12 +61,15 @@ function iva(alicuota: string | null): string {
 export function hojaDelPresupuesto(d: DocumentoDePresupuesto): HojaDePresupuesto {
   const p = d.plantilla;
   const m = d.membrete;
-  const bancarios = [
+  const cuenta = [
     ...par("presupuestos.plantilla.banco", p.banco),
     ...par("presupuestos.plantilla.tipo_de_cuenta", p.tipoDeCuenta),
     ...par("presupuestos.plantilla.cbu", p.cbu),
     ...par("presupuestos.plantilla.alias", p.alias),
   ];
+  // El titular es de la cuenta: sin ningún dato de la cuenta no se imprime solo.
+  const bancarios =
+    cuenta.length === 0 ? [] : [...cuenta, ...par("presupuestos.plantilla.titular", p.titular)];
   const pie = [
     ...par("presupuestos.plantilla.telefono", m.telefono),
     ...par("presupuestos.plantilla.mail", m.correo),

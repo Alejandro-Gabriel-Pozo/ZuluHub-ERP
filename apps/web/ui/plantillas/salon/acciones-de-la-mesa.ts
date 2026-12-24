@@ -1,5 +1,6 @@
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import type { AccionesDeImpresion } from "./ImpresionDelDocumento.cliente";
+import type { CierreHecho } from "./useCerrarSinConsumo.cliente";
 import type { AccionesDeLaCocina } from "./useCocinaDeLaMesa.cliente";
 
 export type Accion = (pedido: unknown) => Promise<Respuesta<unknown>>;
@@ -18,4 +19,5 @@ export type AccionesDelServidorDeLaMesa = AccionesDeLaCocina &
     cambiarDeMesa: Accion;
     unir: Accion;
     dividir: Accion;
+    cerrarSinConsumo: (pedido: unknown) => Promise<Respuesta<CierreHecho>>;
   }>;
