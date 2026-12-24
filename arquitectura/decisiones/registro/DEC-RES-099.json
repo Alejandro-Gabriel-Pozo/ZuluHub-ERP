@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-099",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "«1 ok, 2 A, 3 otro texto, 4 A, 5 ok»: textos de «Poner precio»; sin permiso, el mensaje de siempre; a mano es «Total de las noches sin precio» y se ve el reparto antes de guardar.",
+  "que_cambia": "«No hay una tarifa que sirva para estas noches. Pedile a alguien con el permiso «Crear tarifas» que la cargue.» y «También podés escribir el precio a mano.» A mano se anota como alojamiento. En $ 0: «Para dejarlo en $ 0 usá «Dar una noche de cortesía».»",
+  "donde": "Dueño 24/12/2026, hoja 9 puntos 1–5 y 7 (vía Padre). Texto completo: acta A-70. src/capacidades/vocabulario/textos-de-la-reserva.ts"
+}

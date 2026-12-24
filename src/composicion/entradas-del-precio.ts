@@ -27,11 +27,34 @@ const FORMA_DE_CORTESIA = z.object({
   renglonIds: z.array(identificador).max(1000),
   motivo: texto,
 });
+// «Poner precio»: con una tarifa (y lo que se vio noche por noche) o un total escrito a mano; nunca las dos cosas.
+const FORMA_DE_PONER = z.union([
+  z.strictObject({
+    ...DE_UNA_ESTADIA,
+    tarifaId: identificador,
+    visto: z
+      .array(z.strictObject({ noche: FECHA, total: texto }))
+      .min(1)
+      .max(1000),
+  }),
+  z.strictObject({
+    ...DE_UNA_ESTADIA,
+    total: texto,
+    // El reparto que se vio antes de guardar.
+    visto: z
+      .array(z.strictObject({ noche: FECHA, total: texto }))
+      .min(1)
+      .max(1000),
+  }),
+]);
+const FORMA_DE_REPARTO = z.strictObject({ estadiaId: identificador, total: texto });
 const FORMA_DE_COPIAR = z.object({ ...DE_UNA_ESTADIA, noche: FECHA });
 
 export type PedidoDeAjustarElPrecio = z.infer<typeof FORMA_DE_AJUSTAR>;
 export type PedidoDeQuitarElPrecio = z.infer<typeof FORMA_DE_QUITAR>;
 export type PedidoDeDarLaCortesia = z.infer<typeof FORMA_DE_CORTESIA>;
+export type PedidoDePonerElPrecio = z.infer<typeof FORMA_DE_PONER>;
+export type PedidoDeVerElReparto = z.infer<typeof FORMA_DE_REPARTO>;
 export type PedidoDeCopiarElPrecio = z.infer<typeof FORMA_DE_COPIAR>;
 
 const con =
@@ -43,5 +66,7 @@ const con =
 
 export const leerElPedidoDeAjustarElPrecio = con(FORMA_DE_AJUSTAR);
 export const leerElPedidoDeQuitarElPrecio = con(FORMA_DE_QUITAR);
+export const leerElPedidoDePonerElPrecio = con(FORMA_DE_PONER);
+export const leerElPedidoDeVerElReparto = con(FORMA_DE_REPARTO);
 export const leerElPedidoDeCopiarElPrecio = con(FORMA_DE_COPIAR);
 export const leerElPedidoDeDarLaCortesia = con(FORMA_DE_CORTESIA);
