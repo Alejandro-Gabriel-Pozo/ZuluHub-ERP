@@ -1276,6 +1276,46 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
       ).toEqual([]);
     });
 
+    it("el reporte cuenta noches, no conceptos: una noche con dos conceptos regalados es una", async () => {
+      const antes = await nochesDe(m.persona);
+      const e = await estadia();
+      const r = valor(await casos.pactarPrecio(m.ctx(), aMano(e.id)));
+      const cochera = await productoDeBase(dueno, m.empresa, { nombre: nombreUnico("Cochera") });
+      // Un segundo concepto en una noche, como el que deja una tarifa con adicionales.
+      const conCochera = async (renglonId: string | undefined) =>
+        dueno.query(
+          `insert into renglon_pactado (empresa_id, sucursal_id, estadia_id, pacto_id, noche, producto_id, clave_de_ocupacion, cantidad, importe, origen, estado)
+         select empresa_id, sucursal_id, estadia_id, pacto_id, noche, $2, 'ADULTO', 1, 1, 'MANUAL', 'VIGENTE' from renglon_pactado where id = $1`,
+          [renglonId, cochera],
+        );
+      /** Regala la noche entera (sus dos conceptos) y devuelve cuántas noches suma el reporte. */
+      const regalar = async (primera: (typeof r.renglones)[number] | undefined) => {
+        await conCochera(primera?.id);
+        const deLaNoche = (
+          await dueno.query<{ id: string }>(
+            "select id from renglon_pactado where estadia_id = $1 and noche = $2 and estado = 'VIGENTE'",
+            [e.id, primera?.noche],
+          )
+        ).rows;
+        expect(deLaNoche).toHaveLength(2);
+        valor(
+          await casos.ajustarPrecio(m.ctx(), {
+            id: id(),
+            estadiaId: e.id,
+            cambios: deLaNoche.map((f) => ({
+              renglonId: f.id,
+              importe: "0",
+              motivoDeCortesia: "Aniversario",
+            })),
+            motivo: "Aniversario",
+          }),
+        );
+        return (await nochesDe(m.persona)) - antes;
+      };
+      expect(await regalar(r.renglones[0])).toBe(1);
+      expect(await regalar(r.renglones[1])).toBe(2);
+    });
+
     it("la noche de la cortesía entra en la huella y en el alta no se acepta", async () => {
       const e = await estadia();
       const gratis = {

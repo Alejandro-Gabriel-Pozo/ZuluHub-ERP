@@ -94,7 +94,11 @@ export function crearConsultasDePrecio(dependencias: DependenciasDeReservas) {
             hasta.valor,
           );
           const cuenta = new Map<string, CortesiasDeUnaPersonaEnUnDia>();
-          for (const { dia, personaId } of filas) {
+          // Llega una fila por concepto: una noche con dos conceptos regalados es UNA noche.
+          const noches = new Map(
+            filas.map((f) => [`${f.dia}|${f.personaId}|${f.estadiaId}|${f.noche}`, f]),
+          );
+          for (const { dia, personaId } of noches.values()) {
             const clave = `${dia}|${personaId}`;
             cuenta.set(clave, { dia, personaId, noches: (cuenta.get(clave)?.noches ?? 0) + 1 });
           }
