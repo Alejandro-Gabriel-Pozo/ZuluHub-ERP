@@ -138,8 +138,16 @@ export function FichaDelTicket({
             dondeVaElMotivo === null || permisoDeDevolver.motivo === null ? undefined : idDelMotivo,
         };
 
+  // Sin permiso el pie lleva el motivo y crece con la letra: va en el flujo (pegado abajo), así nunca tapa el final de la ficha.
   return (
-    <section className={estilosDeCobrar["vista"]} aria-labelledby="titulo-de-la-ficha">
+    <section
+      className={
+        sinPermiso
+          ? `${estilosDeCobrar["vista"] ?? ""} ${estilos["pieEnElFlujo"] ?? ""}`
+          : estilosDeCobrar["vista"]
+      }
+      aria-labelledby="titulo-de-la-ficha"
+    >
       <header className={estilosDeCobrar["encabezado"]}>
         <BotonIcono
           etiqueta={textos.volver}
@@ -154,7 +162,7 @@ export function FichaDelTicket({
       </header>
       <div
         className={
-          sePuedeDevolver(ficha.estado, ficha.cobranzaId, hojaDeDevolver)
+          !sinPermiso && sePuedeDevolver(ficha.estado, ficha.cobranzaId, hojaDeDevolver)
             ? `${estilos["cuerpo"] ?? ""} ${estilos["reservaDelPie"] ?? ""}`
             : estilos["cuerpo"]
         }
@@ -252,7 +260,13 @@ export function FichaDelTicket({
         {errorDelPapel === null ? null : <ErrorDeRespuesta error={errorDelPapel} />}
       </div>
       {estaAnulado ? null : (
-        <div className={estilosDeCobrar["pie"]}>
+        <div
+          className={
+            sinPermiso
+              ? `${estilosDeCobrar["pie"] ?? ""} ${estilos["pie"] ?? ""}`
+              : estilosDeCobrar["pie"]
+          }
+        >
           <div className={estilosDeCobrar["acciones"]}>
             {ficha.imprimible ? (
               <Boton

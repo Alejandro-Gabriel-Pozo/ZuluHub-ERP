@@ -159,6 +159,7 @@
 
 /* Por qué «Devolver» está apagado: una vez por pantalla, aunque haya varias cajas con ingresos. */
 .motivoDelPermiso {
+  margin: 0;
   color: var(--color-texto-suave);
   font-size: var(--tipo-tamano-chico);
 }

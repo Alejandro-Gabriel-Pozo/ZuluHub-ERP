@@ -51,9 +51,10 @@ export function ListaDeIngresos({
     cerrar();
     alCambiar();
   };
-  // El motivo se escribe una vez, arriba de la lista; con varias cajas solo se ve el de la primera (la hoja de estilo), y cada «Devolver» sigue descrito por el de la suya.
-  const motivo = ingresos.some((i) => !i.anulado) ? permisoDeDevolver.motivo : null;
-  const lista = (
+  // El motivo se escribe una vez, al pie de la tarjeta del primer ingreso sin anular (arriba de la lista se leía como si fuera del formulario); con varias cajas solo se ve el de la primera (la hoja de estilo).
+  const motivo = permisoDeDevolver.motivo;
+  const primero = ingresos.find((i) => !i.anulado)?.id;
+  return (
     <ul aria-label={texto({}, "caja.ingreso.titulo")}>
       {ingresos.map((ingreso) => (
         <li key={ingreso.id} className={estilos["tarjeta"]}>
@@ -113,18 +114,13 @@ export function ListaDeIngresos({
               alCancelar={cerrar}
             />
           )}
+          {motivo !== null && ingreso.id === primero ? (
+            <p id={idDelMotivo} className={estilos["motivoDelPermiso"]} data-motivo-del-permiso>
+              {motivo}
+            </p>
+          ) : null}
         </li>
       ))}
     </ul>
-  );
-  return motivo === null ? (
-    lista
-  ) : (
-    <>
-      <p id={idDelMotivo} className={estilos["motivoDelPermiso"]} data-motivo-del-permiso>
-        {motivo}
-      </p>
-      {lista}
-    </>
   );
 }

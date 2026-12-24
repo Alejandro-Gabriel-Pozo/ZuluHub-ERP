@@ -480,23 +480,60 @@ describe("sin permiso para devolver (DEC-PAN-138)", () => {
     },
   );
 
-  it("a 390 px el pie fijo no tapa el final de la ficha", async () => {
-    await page.viewport(390, 560);
-    const { elemento } = armar(HOJA);
-    await render(
-      <ProveedorDelPermisoDeDevolver permiso={{ permitida: false, motivo: MOTIVO }}>
-        {elemento(FICHA)}
-      </ProveedorDelPermisoDeDevolver>,
-    );
-    const pie = (boton("Anular").element().closest("section") as HTMLElement)
-      .lastElementChild as HTMLElement;
-    const cuerpo = pie.previousElementSibling as HTMLElement;
-    window.scrollTo(0, document.documentElement.scrollHeight);
-    const ultimo = cuerpo.lastElementChild as HTMLElement;
-    expect(ultimo.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-      pie.getBoundingClientRect().top,
-    );
-  });
+  const DEVUELTA: HojaDeDevolver = {
+    ...HOJA,
+    devoluciones: [
+      {
+        devolucionId: "d1",
+        importe: monto("7000.00"),
+        motivo: "Cobro de más",
+        registradaEn: "2026-11-18T01:00:00.000Z",
+        registradaPor: null,
+        anulada: false,
+      },
+    ],
+  };
+  const CASOS = [360, 390].flatMap((ancho) =>
+    ["", "24px"].flatMap((letra) =>
+      (
+        [
+          ["con la hoja", HOJA],
+          ["con una devolución", DEVUELTA],
+          ["sin la hoja", null],
+        ] as const
+      ).map(([caso, hoja]) => ({ ancho, letra, caso, hoja })),
+    ),
+  );
+
+  it.each(CASOS)(
+    "a $ancho px $letra, $caso: al final de la ficha el pie no tapa el contenido",
+    async ({ ancho, letra, hoja }) => {
+      await page.viewport(ancho, 700);
+      document.documentElement.style.fontSize = letra;
+      try {
+        const { elemento } = armar(hoja);
+        await render(
+          // El mismo margen que le da `PlantillaOperacion` a cada pantalla: el pie lo ocupa hasta los bordes.
+          <main style={{ padding: "var(--espacio-4)" }}>
+            <ProveedorDelPermisoDeDevolver permiso={{ permitida: false, motivo: MOTIVO }}>
+              {elemento(FICHA, hoja)}
+            </ProveedorDelPermisoDeDevolver>
+          </main>,
+        );
+        await expect.element(page.getByText(MOTIVO)).toBeVisible();
+        const pie = (boton("Imprimir ticket").element().closest("section") as HTMLElement)
+          .lastElementChild as HTMLElement;
+        const cuerpo = pie.previousElementSibling as HTMLElement;
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        expect(
+          (cuerpo.lastElementChild as HTMLElement).getBoundingClientRect().bottom,
+        ).toBeLessThanOrEqual(pie.getBoundingClientRect().top);
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
+    },
+  );
 
   it("con una devolución hecha, su «Anular» también sale apagado y el motivo sigue una sola vez", async () => {
     const { elemento } = armar({

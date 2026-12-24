@@ -4,6 +4,8 @@ import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respue
 import { page, userEvent } from "vitest/browser";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { GENERICO, INESPERADO } from "./ayudas-de-pruebas";
+import { ProveedorDelPermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
+import type { IngresoListado } from "./modelo-de-ingreso-de-dinero";
 import { PantallaDeIngresoDeDinero } from "./PantallaDeIngresoDeDinero";
 
 /**
@@ -26,7 +28,11 @@ const MEDIOS = [
     cuentas: [{ cuentaDeCobroId: "cu-1", nombre: "Banco" }],
   },
 ];
-const CAJA = { cajaId: "caja-1", nombre: "Caja 1", ingresos: [] };
+const CAJA = {
+  cajaId: "caja-1",
+  nombre: "Caja 1",
+  ingresos: [] as IngresoListado[],
+};
 const listado = (cambios: Record<string, unknown> = {}) => ({
   id: "ing-9",
   importe: { monto: "800.00" },
@@ -363,4 +369,30 @@ describe("pantalla «Ingreso de dinero»", () => {
     expect(page.getByRole("list", { name: "Ingreso de dinero" }).elements()).toHaveLength(0);
     expect(router.refresh).toHaveBeenCalledTimes(1);
   });
+});
+
+describe("«Devolver» sin permiso en la pantalla entera (DEC-PAN-138)", () => {
+  const MOTIVO =
+    "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Devolver dinero de un cobro».";
+
+  it.each([390, 1280])(
+    "a %i px: el motivo va en la tarjeta del primer ingreso, no entre «Registrar ingreso» y la lista",
+    async (ancho) => {
+      await page.viewport(ancho, 844);
+      const ingresos = [listado({ id: "a", anulado: true }), listado(), listado({ id: "c" })];
+      await render(
+        <ProveedorDelPermisoDeDevolver permiso={{ permitida: false, motivo: MOTIVO }}>
+          {pantalla(armar().acciones, [{ ...CAJA, ingresos }])}
+        </ProveedorDelPermisoDeDevolver>,
+      );
+      await expect.element(page.getByText(MOTIVO)).toBeVisible();
+      const motivo = page.getByText(MOTIVO).element();
+      const tarjetas = enLaLista().element().querySelectorAll("li");
+      expect(motivo.closest("li")).toBe(tarjetas[1]);
+      expect(tarjetas[1]?.lastElementChild).toBe(motivo);
+      for (const devolver of page.getByRole("button", { name: "Devolver" }).elements())
+        await expect.element(devolver).toHaveAccessibleDescription(MOTIVO);
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    },
+  );
 });
