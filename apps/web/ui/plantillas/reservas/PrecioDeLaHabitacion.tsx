@@ -1,3 +1,4 @@
+import { ROL } from "../cuenta-corriente/roles-de-tabla";
 import { BotonesDeLaNoche, type AccionesDeLaNoche } from "./VentanasDelPrecio.cliente";
 import type { PrecioDeLaTarjeta } from "./vista-de-la-reserva";
 import estilos from "./Reserva.module.css";
@@ -13,17 +14,19 @@ export function PrecioDeLaHabitacion({
   precio: PrecioDeLaTarjeta;
   acciones: Readonly<Record<string, AccionesDeLaNoche>>;
 }>) {
-  const hayBotones = precio.noches.some((n) => n.editar || n.quitar || n.copiar);
+  const hayBotones = precio.noches.some((n) => n.editar || n.quitar || n.copiar || n.cortesia);
   return (
-    <table className={estilos["precio"]}>
+    <table {...ROL.tabla} className={estilos["precio"]}>
       <caption>{precio.titulo}</caption>
-      <tbody>
+      <tbody {...ROL.grupo}>
         {precio.noches.map((n) => (
-          <tr key={n.noche}>
-            <th scope="row">{n.fecha}</th>
-            <td>{n.importe}</td>
+          <tr {...ROL.fila} key={n.noche}>
+            <th {...ROL.encabezadoDeFila} scope="row">
+              {n.fecha}
+            </th>
+            <td {...ROL.celda}>{n.importe}</td>
             {!hayBotones ? null : (
-              <td>
+              <td {...ROL.celda}>
                 <div className={estilos["acciones"]}>
                   <BotonesDeLaNoche
                     titulo={titulo}
@@ -37,11 +40,13 @@ export function PrecioDeLaHabitacion({
           </tr>
         ))}
       </tbody>
-      <tfoot>
-        <tr>
-          <th scope="row">{precio.total.rotulo}</th>
-          <td>{precio.total.importe}</td>
-          {!hayBotones ? null : <td />}
+      <tfoot {...ROL.grupo}>
+        <tr {...ROL.fila}>
+          <th {...ROL.encabezadoDeFila} scope="row">
+            {precio.total.rotulo}
+          </th>
+          <td {...ROL.celda}>{precio.total.importe}</td>
+          {!hayBotones ? null : <td {...ROL.celda} />}
         </tr>
       </tfoot>
     </table>

@@ -7,6 +7,7 @@ import {
 } from "../../../../../src/capacidades/experiencia/respuesta";
 import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
+import { ProveedorDelPermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import { FichaDelTicket } from "./FichaDelTicket.cliente";
 import type { DevolucionAnulada, DevolucionHecha, HojaDeDevolver } from "./modelo-de-devolver";
 import type { FichaDelTicketParaLaPantalla } from "./modelo-de-tickets-del-dia";
@@ -446,5 +447,116 @@ describe("las devoluciones hechas y «Anular»", () => {
     await userEvent.click(hoja.getByRole("button", { name: "Anular", exact: true }));
     await expect.element(hoja.getByText("Esta acción no está permitida")).toBeVisible();
     expect(router.refresh).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("sin permiso para devolver (DEC-PAN-138)", () => {
+  const MOTIVO =
+    "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Devolver dinero de un cobro».";
+
+  it.each([390, 1280])(
+    "a %i px: «Devolver» y «Anular» de un ticket cobrado salen apagados, con el permiso a pedir escrito una sola vez",
+    async (ancho) => {
+      await page.viewport(ancho, 844);
+      const { elemento, devolver } = armar(HOJA);
+      await render(
+        <ProveedorDelPermisoDeDevolver permiso={{ permitida: false, motivo: MOTIVO }}>
+          {elemento(FICHA)}
+        </ProveedorDelPermisoDeDevolver>,
+      );
+      await expect
+        .element(page.getByRole("button", { name: "Devolver", exact: true }))
+        .toBeDisabled();
+      await expect
+        .element(page.getByRole("button", { name: "Anular", exact: true }))
+        .toBeDisabled();
+      await expect.element(page.getByText(MOTIVO)).toBeVisible();
+      expect(page.getByText(MOTIVO).elements()).toHaveLength(1);
+      for (const nombre of ["Devolver", "Anular"])
+        await expect
+          .element(page.getByRole("button", { name: nombre, exact: true }))
+          .toHaveAccessibleDescription(MOTIVO);
+      expect(devolver).not.toHaveBeenCalled();
+    },
+  );
+
+  const DEVUELTA: HojaDeDevolver = {
+    ...HOJA,
+    devoluciones: [
+      {
+        devolucionId: "d1",
+        importe: monto("7000.00"),
+        motivo: "Cobro de más",
+        registradaEn: "2026-11-18T01:00:00.000Z",
+        registradaPor: null,
+        anulada: false,
+      },
+    ],
+  };
+  const CASOS = [360, 390].flatMap((ancho) =>
+    ["", "24px"].flatMap((letra) =>
+      (
+        [
+          ["con la hoja", HOJA],
+          ["con una devolución", DEVUELTA],
+          ["sin la hoja", null],
+        ] as const
+      ).map(([caso, hoja]) => ({ ancho, letra, caso, hoja })),
+    ),
+  );
+
+  it.each(CASOS)(
+    "a $ancho px $letra, $caso: al final de la ficha el pie no tapa el contenido",
+    async ({ ancho, letra, hoja }) => {
+      await page.viewport(ancho, 700);
+      document.documentElement.style.fontSize = letra;
+      try {
+        const { elemento } = armar(hoja);
+        await render(
+          // El mismo margen que le da `PlantillaOperacion` a cada pantalla: el pie lo ocupa hasta los bordes.
+          <main style={{ padding: "var(--espacio-4)" }}>
+            <ProveedorDelPermisoDeDevolver permiso={{ permitida: false, motivo: MOTIVO }}>
+              {elemento(FICHA, hoja)}
+            </ProveedorDelPermisoDeDevolver>
+          </main>,
+        );
+        await expect.element(page.getByText(MOTIVO)).toBeVisible();
+        const pie = (boton("Imprimir ticket").element().closest("section") as HTMLElement)
+          .lastElementChild as HTMLElement;
+        const cuerpo = pie.previousElementSibling as HTMLElement;
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        expect(
+          (cuerpo.lastElementChild as HTMLElement).getBoundingClientRect().bottom,
+        ).toBeLessThanOrEqual(pie.getBoundingClientRect().top);
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
+    },
+  );
+
+  it("con una devolución hecha, su «Anular» también sale apagado y el motivo sigue una sola vez", async () => {
+    const { elemento } = armar({
+      ...HOJA,
+      devoluciones: [
+        {
+          devolucionId: "d1",
+          importe: monto("7000.00"),
+          motivo: "Cobro de más",
+          registradaEn: "2026-11-18T01:00:00.000Z",
+          registradaPor: null,
+          anulada: false,
+        },
+      ],
+    });
+    await render(
+      <ProveedorDelPermisoDeDevolver permiso={{ permitida: false, motivo: MOTIVO }}>
+        {elemento(FICHA)}
+      </ProveedorDelPermisoDeDevolver>,
+    );
+    const deLaDevolucion = document.querySelector("[data-devolucion] button") as HTMLButtonElement;
+    await expect.element(deLaDevolucion).toBeDisabled();
+    await expect.element(deLaDevolucion).toHaveAccessibleDescription(MOTIVO);
+    expect(page.getByText(MOTIVO).elements()).toHaveLength(1);
   });
 });

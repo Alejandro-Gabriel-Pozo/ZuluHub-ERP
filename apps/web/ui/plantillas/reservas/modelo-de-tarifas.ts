@@ -23,6 +23,12 @@ import {
   type ReglaDeLaFicha,
   type TextosDeReglas,
 } from "./modelo-de-reglas";
+import {
+  armarLosVinculos,
+  avisoDeAlcance,
+  type VinculosArmados,
+  type VinculosDeLaFicha,
+} from "./modelo-de-vinculos";
 import { rutaDeLaTarifa } from "./rutas-de-reservas";
 
 /**
@@ -34,6 +40,7 @@ export type TarifaDeLaLista = Readonly<{
   nombre: string;
   redondeo: string;
   pausada: boolean;
+  compartida: boolean;
   version: number;
 }>;
 
@@ -124,6 +131,8 @@ type FilaDeTarifa = Readonly<{
   /** «Redondeo $ 100». */
   detalle: string;
   pausada: string | null;
+  /** «Compartida»; `null` si no está vinculada. */
+  compartida: string | null;
 }>;
 
 const marcaDePausada = (pausada: boolean, d: DiccionarioResuelto): string | null =>
@@ -162,6 +171,7 @@ export function armarLasTarifas(
       href: rutaDeLaTarifa(t.id),
       detalle: detalleDe(t.redondeo, d),
       pausada: marcaDePausada(t.pausada, d),
+      compartida: t.compartida ? texto(d, "reservas.tarifas.compartida") : null,
     })),
     textos: textosDeTarifas(d),
   };
@@ -192,8 +202,8 @@ type FilaDeTemporada = Readonly<{
   darDeBaja: boolean;
   /** La grilla de la temporada; `null` sin tipos de habitación o conceptos a tarifar que mostrar. */
   precios: Readonly<{ conceptos: readonly PreciosDeUnConcepto[]; editar: boolean }> | null;
-  /** «Faltan precios: Triple»; `null` si no falta ninguno. */
-  faltan: string | null;
+  /** «Faltan precios: Triple», o una línea por sucursal en una vinculada; vacío si no falta ninguno. */
+  faltan: readonly string[];
   /** Las reglas de la temporada; `null` sin nada que mostrar ni que agregar. */
   reglas: Readonly<{
     titulo: string;
@@ -227,6 +237,9 @@ export type TarifaArmada = Readonly<{
   textos: TextosDeTarifas;
   grilla: TextosDeLaGrilla;
   textosDeReglas: TextosDeReglas;
+  vinculos: VinculosArmados;
+  /** «Se aplica a 2 sucursales.» en las ventanas de una vinculada; `null` si no lo está. */
+  alcance: string | null;
 }>;
 
 /** «Del … al … · N noches»: `hasta` es el día siguiente a la última noche. Una fecha que no lo es lanza. */
@@ -256,6 +269,7 @@ export function armarLaTarifa(
         reglas: readonly ReglaDeLaFicha[];
       }>[];
       casillas: readonly CasillaDeLaFicha[] | null;
+      vinculos: VinculosDeLaFicha;
     }>,
   ofertas: OfertasDeTarifas,
   volver: string,
@@ -331,9 +345,16 @@ export function armarLaTarifa(
         precios:
           conceptos.length === 0 ? null : { conceptos, editar: ofertas.editarTarifa === true },
         faltan:
-          p.sinPrecio.length === 0
-            ? null
-            : texto(d, "reservas.tarifas.faltan_precios", { tipos: p.sinPrecio.join(", ") }),
+          t.vinculos.cantidad > 0
+            ? (t.vinculos.faltan[p.id] ?? []).map((f) =>
+                texto(d, "reservas.tarifas.faltan_precios_de", {
+                  sucursal: f.sucursal,
+                  tipos: f.tipos.join(", "),
+                }),
+              )
+            : p.sinPrecio.length === 0
+              ? []
+              : [texto(d, "reservas.tarifas.faltan_precios", { tipos: p.sinPrecio.join(", ") })],
       };
     }),
     agregarTemporada:
@@ -341,5 +362,7 @@ export function armarLaTarifa(
     textos,
     grilla: textosDeLaGrilla(d),
     textosDeReglas: textosDeReglas(d),
+    vinculos: armarLosVinculos(t.vinculos, ofertas.editarTarifa, d),
+    alcance: avisoDeAlcance(t.vinculos.cantidad, d),
   };
 }

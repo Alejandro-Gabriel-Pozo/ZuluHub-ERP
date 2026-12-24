@@ -24,6 +24,7 @@
     "^src/modulos/tarifas/dominio/cotizar\\.ts$",
     "^src/modulos/presupuestos/dominio/totales\\.ts$",
     "^src/modulos/reservas/dominio/precio-pactado\\.ts$",
-    "^src/modulos/caja/dominio/caja-fuerte\\.ts$"
+    "^src/modulos/caja/dominio/caja-fuerte\\.ts$",
+    "^src/modulos/compras/dominio/reparto-del-gasto\\.ts$"
   ]
 }

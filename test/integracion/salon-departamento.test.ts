@@ -196,6 +196,14 @@ describe.skipIf(base === null)("salón: el departamento sale del producto", () =
       "select id from linea_cuenta where cuenta_id = $1 order by id",
       [cuenta],
     );
+    // Dividir exige todo enviado a cocina.
+    valorDe(
+      await m.salon.enviarACocina(e.gerente, {
+        envioId: nuevoId(),
+        cuentaId: cuenta,
+        claveIdempotencia: nuevaClave(),
+      }),
+    );
     const r = valorDe(
       await m.salon.dividirCuenta(e.gerente, {
         sucursalDeTrabajo: e.sucursal,

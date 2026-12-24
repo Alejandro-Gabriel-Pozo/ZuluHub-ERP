@@ -442,7 +442,23 @@ jobs:
       - name: Todos los jobs en verde
         run: node arquitectura/evaluar-gate.cjs
         env:
-          NEEDS: ${{ toJSON(needs) }}
+          # Solo lo que el Gate LEE: el resultado de cada job de `needs` y las salidas del plan de `SALIDAS_DEL_PLAN` (evaluar-gate.cjs). Nunca `toJSON(needs)` entero: con las salidas `grupos` y
+          # `paquetes` pasaba los 131.072 bytes que Linux admite por variable de entorno («Argument list too long»). Así el tamaño depende de la cantidad de jobs, no de los grupos de mutación.
+          NEEDS: >-
+            {
+              "estatico": { "result": ${{ toJSON(needs.estatico.result) }} },
+              "guardian": { "result": ${{ toJSON(needs.guardian.result) }} },
+              "pruebas": { "result": ${{ toJSON(needs.pruebas.result) }} },
+              "seguridad": { "result": ${{ toJSON(needs.seguridad.result) }} },
+              "flujos": { "result": ${{ toJSON(needs.flujos.result) }} },
+              "dependencias": { "result": ${{ toJSON(needs.dependencias.result) }} },
+              "estabilidad": { "result": ${{ toJSON(needs.estabilidad.result) }} },
+              "mutacion-plan": { "result": ${{ toJSON(needs.mutacion-plan.result) }}, "outputs": { "hay": ${{ toJSON(needs.mutacion-plan.outputs.hay) }}, "estabilidad": ${{ toJSON(needs.mutacion-plan.outputs.estabilidad) }}, "liviano": ${{ toJSON(needs.mutacion-plan.outputs.liviano) }}, "toca_web": ${{ toJSON(needs.mutacion-plan.outputs.toca_web) }} } },
+              "mutacion": { "result": ${{ toJSON(needs.mutacion.result) }} },
+              "web": { "result": ${{ toJSON(needs.web.result) }} },
+              "componentes": { "result": ${{ toJSON(needs.componentes.result) }} },
+              "recorrido": { "result": ${{ toJSON(needs.recorrido.result) }} }
+            }
           # Estabilidad saltada por el plan solo vale en un pull request; en push a main se aceptan saltados el plan, la mutación y Estabilidad (y solo
           # ahí); en la nocturna y a pedido, ninguno.
           EVENTO: ${{ github.event_name }}

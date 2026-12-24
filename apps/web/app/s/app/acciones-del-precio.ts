@@ -4,6 +4,7 @@ import type { ResultadoDeAccion } from "../../../servidor/acciones";
 import {
   ajustarElPrecioDeLaNoche,
   copiarElPrecioDeLaNoche,
+  darLaCortesiaDeLaNoche,
   quitarElPrecioDeLaNoche,
   type ConceptoVisto,
 } from "../../../servidor/reserva-de-reservas";
@@ -39,4 +40,16 @@ export async function copiarPrecioDeLaNocheAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return copiarElPrecioDeLaNoche(estadiaId, clave, noche);
+}
+
+export async function darCortesiaDeLaNocheAccion(
+  estadiaId: string,
+  clave: string,
+  noche: string,
+  renglonIds: readonly string[],
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return darLaCortesiaDeLaNoche(estadiaId, clave, noche, renglonIds, datos);
 }

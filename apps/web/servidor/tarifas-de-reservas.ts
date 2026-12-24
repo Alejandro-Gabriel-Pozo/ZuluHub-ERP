@@ -25,6 +25,10 @@ import {
   verLosFeriados,
   type FeriadoParaLaPantalla,
 } from "../../../src/composicion/feriados-de-tarifas-web";
+import {
+  desvincularLaSucursal,
+  vincularLasSucursales,
+} from "../../../src/composicion/acciones-de-vinculos-web";
 import { agregarLaRegla, quitarLaRegla } from "../../../src/composicion/reglas-de-tarifas-web";
 import { RUTA_DE_LA_TARIFA, RUTA_DE_TARIFAS } from "../ui/plantillas/reservas/rutas-de-reservas";
 import type { ResultadoDeAccion } from "./acciones";
@@ -43,6 +47,7 @@ export const dependenciasDeTarifas: DependenciasDeTarifasWeb = {
   consultas: web.consultasDeTarifas,
   catalogo: web.consultasDeCatalogo,
   reservas: web.consultasDeReservas,
+  sucursales: web.consultasDeEmpresas,
   respuesta: dependenciasDeSesion.respuesta,
 };
 
@@ -270,5 +275,35 @@ export function sacarLaRegla(
 ): Promise<ResultadoDeAccion> {
   return enLaSucursal((contexto, sucursalId) =>
     quitarLaRegla(dependenciasDeTarifas, contexto, sucursalId, { ...ligado, combinacion }),
+  );
+}
+
+export function darDeAltaLosVinculos(
+  claveDeCreacion: string,
+  tarifaId: string,
+  versionEsperada: number,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    vincularLasSucursales(dependenciasDeTarifas, contexto, sucursalId, {
+      claveDeCreacion,
+      tarifaId,
+      versionEsperada,
+      sucursales: datos.getAll("sucursales"),
+    }),
+  );
+}
+
+export function sacarElVinculo(
+  tarifaId: string,
+  miembroId: string,
+  versionEsperada: number,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    desvincularLaSucursal(dependenciasDeTarifas, contexto, sucursalId, {
+      tarifaId,
+      miembroId,
+      versionEsperada,
+    }),
   );
 }
