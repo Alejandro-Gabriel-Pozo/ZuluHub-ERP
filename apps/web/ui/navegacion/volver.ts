@@ -199,7 +199,7 @@ export function patronDe(ruta: string, patrones: readonly string[]): string | nu
 }
 
 /** Todas las rutas clasificadas acá: hace falta la lista entera para no confundir `/x/nuevo` con `/x/[id]`. */
-export const PATRONES_CLASIFICADOS: readonly string[] = [
+const PATRONES_CLASIFICADOS: readonly string[] = [
   ...Object.keys(VUELVE_A),
   ...YA_VUELVEN,
   ...Object.keys(SIN_VOLVER),
