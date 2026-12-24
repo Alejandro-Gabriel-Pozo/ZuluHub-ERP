@@ -152,9 +152,16 @@ export function sinNochesEnCero<R extends Readonly<{ noche: string; importe: str
   return renglones.filter((r) => cobran.has(r.noche));
 }
 
+/** La suma exacta de unos importes, como texto decimal de dos decimales; sin ninguno, «0.00». */
+export function sumaDeImportes(importes: readonly string[]): string {
+  return importeATexto(
+    importes.reduce((a, i) => sumar(a, importeDesdeTexto(ARS, i)), importeCero(ARS)),
+  );
+}
+
 /** ¿La suma de unos importes es MENOR que la de otros? (el precio de una noche contra el de la tarifa). */
 export function sumaMenorQue(importes: readonly string[], referencia: readonly string[]): boolean {
   const total = (lista: readonly string[]) =>
-    lista.reduce((a, i) => sumar(a, importeDesdeTexto(ARS, i)), importeCero(ARS)).unidades;
+    importeDesdeTexto(ARS, sumaDeImportes(lista)).unidades;
   return total(importes) < total(referencia);
 }

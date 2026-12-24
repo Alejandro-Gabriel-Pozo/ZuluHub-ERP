@@ -30,6 +30,7 @@ import {
   ajustarPrecioDeLaNocheAccion,
   copiarPrecioDeLaNocheAccion,
   darCortesiaDeLaNocheAccion,
+  ponerPrecioAccion,
   quitarPrecioDeLaNocheAccion,
 } from "../../../acciones-del-precio";
 
@@ -136,6 +137,17 @@ export default async function PaginaDeLaReserva({
         (t.precio?.noches ?? []).map((n) => [n.noche, accionesDeLaNoche(t.id, n)]),
       );
     }
+    const poner: Record<string, AccionDeFormulario> = {};
+    for (const t of reserva.habitaciones.tarjetas) {
+      const p = t.precio?.poner;
+      if (p?.tipo !== "VENTANA") continue;
+      poner[t.id] = ponerPrecioAccion.bind(
+        null,
+        t.id,
+        nuevaClaveDeReservas(),
+        p.tarifas.map(({ tarifaId, total }) => ({ tarifaId, total })),
+      );
+    }
     return conTitulo(
       reserva.titulo,
       <PantallaDeLaReserva
@@ -143,6 +155,7 @@ export default async function PaginaDeLaReserva({
         acciones={acciones}
         modificar={modificar}
         precios={precios}
+        poner={poner}
       />,
     );
   });

@@ -71,12 +71,35 @@ export type NocheDeLaTarjeta = Readonly<{
   cortesia: boolean;
 }>;
 
+/** «Poner precio» a las noches sin precio: el botón con su ventana, o el motivo por el que no se puede y quién lo resuelve. */
+export type PonerPrecioDeLaTarjeta =
+  | Readonly<{ tipo: "AVISO"; aviso: string }>
+  | Readonly<{
+      tipo: "VENTANA";
+      abrir: string;
+      rotuloDeTarifas: string;
+      /** Las tarifas y, si la persona puede y hay concepto, «A mano» (valor `""`). */
+      opciones: readonly Readonly<{ valor: string; etiqueta: string }>[];
+      /** Lo que va a quedar con cada tarifa, noche por noche. */
+      tarifas: readonly Readonly<{
+        tarifaId: string;
+        /** El total como texto decimal: viaja ligado para que el servidor compruebe que no cambió. */
+        total: string;
+        noches: readonly Readonly<{ fecha: string; importe: string }>[];
+        totalParaMostrar: string;
+      }>[];
+      aMano: boolean;
+      /** Puede usar tarifas pero no escribir el precio: quién puede. */
+      nota: string | null;
+    }>;
+
 export type TextosDelPrecio = Readonly<{
   editar: string;
   quitar: string;
   copiar: string;
   cortesia: string;
   importe: string;
+  total: string;
   motivo: string;
   guardar: string;
   volver: string;
@@ -86,6 +109,7 @@ export type TextosDelPrecio = Readonly<{
 export type PrecioDeLaTarjeta = Readonly<{
   titulo: string;
   noches: readonly NocheDeLaTarjeta[];
+  poner: PonerPrecioDeLaTarjeta | null;
   textos: TextosDelPrecio;
   total: Readonly<{ rotulo: string; importe: string }>;
 }>;

@@ -1,3 +1,4 @@
+import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
 import {
   texto,
   type DiccionarioResuelto,
@@ -5,7 +6,7 @@ import {
 import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { civil } from "./fechas-del-calendario";
-import type { PrecioDeLaTarjeta } from "./vista-de-la-reserva";
+import type { PonerPrecioDeLaTarjeta, PrecioDeLaTarjeta } from "./vista-de-la-reserva";
 
 /** Qué del precio se le ofrece a la persona en «Reserva»: «Editar» y «Quitar» una noche, «Copiar» a las que no tienen y regalar una noche. */
 export type OfertasDelPrecio = Readonly<{
@@ -23,7 +24,68 @@ export type PrecioLeido = Readonly<{
     conceptos: readonly Readonly<{ id: string; producto: string | null; importe: string }>[];
   }>[];
   total: string | null;
+  opciones?: Readonly<{
+    tarifas: readonly Readonly<{
+      tarifaId: string;
+      nombre: string;
+      noches: readonly Readonly<{ noche: string; total: string }>[];
+      total: string;
+    }>[];
+    hayConcepto: boolean;
+  }> | null;
 }>;
+
+/**
+ * Qué se ofrece para las noches sin precio. Sin opciones leídas, nada. Quien no puede pactar ni escribir ve quién puede; quien puede pero no tiene con qué (ni tarifa que sirva ni precio a mano),
+ * quién carga una tarifa (DEC-PAN-138: ningún mensaje deja sin salida).
+ */
+function ponerDe(
+  precio: PrecioLeido,
+  puede: Readonly<{ pactar: boolean; ajustar: boolean }>,
+  d: DiccionarioResuelto,
+): PonerPrecioDeLaTarjeta | null {
+  const opciones = precio.opciones ?? null;
+  if (opciones === null) return null;
+  const aviso = (
+    clave: "reservas.reserva.sin_precio_sin_permiso" | "reservas.reserva.falta_tarifa",
+    permiso: ClaveDeTexto,
+  ): PonerPrecioDeLaTarjeta => ({
+    tipo: "AVISO",
+    aviso: texto(d, clave, { permiso: texto(d, permiso) }),
+  });
+  if (!puede.pactar && !puede.ajustar) {
+    return aviso("reservas.reserva.sin_precio_sin_permiso", "roles.accion.estadias.pactar_precio");
+  }
+  const tarifas = puede.pactar ? opciones.tarifas : [];
+  const aMano = puede.ajustar && opciones.hayConcepto;
+  if (tarifas.length === 0 && !aMano) {
+    return aviso("reservas.reserva.falta_tarifa", "roles.accion.tarifas.crear");
+  }
+  return {
+    tipo: "VENTANA",
+    abrir: texto(d, "reservas.reserva.poner_precio"),
+    rotuloDeTarifas: texto(d, "reservas.tarifas.titulo"),
+    opciones: [
+      ...tarifas.map((t) => ({ valor: t.tarifaId, etiqueta: t.nombre })),
+      ...(aMano ? [{ valor: "", etiqueta: texto(d, "reservas.reserva.precio_a_mano") }] : []),
+    ],
+    tarifas: tarifas.map((t) => ({
+      tarifaId: t.tarifaId,
+      total: t.total,
+      noches: t.noches.map((n) => ({
+        fecha: fechaParaMostrar(civil(n.noche)),
+        importe: formatearImporte(n.total),
+      })),
+      totalParaMostrar: formatearImporte(t.total),
+    })),
+    aMano,
+    nota: puede.ajustar
+      ? null
+      : texto(d, "reservas.reserva.a_mano_pide_permiso", {
+          permiso: texto(d, "roles.accion.estadias.ajustar_precio"),
+        }),
+  };
+}
 
 /**
  * El precio de una habitación en la ficha (DEC-RES-082): cada noche con su importe o «Sin precio», y el total. Solo da formato; no suma ni calcula. Con un importe suelto no hay noches, solo el total.
@@ -32,7 +94,14 @@ export type PrecioLeido = Readonly<{
  */
 export function precioDe(
   precio: PrecioLeido | null,
-  puede: Readonly<{ ajustar: boolean; copiar: boolean; cortesia: boolean }>,
+  puede: Readonly<{
+    ajustar: boolean;
+    /** `estadias.pactar_precio`: copiar un precio y ponerlo con una tarifa. */
+    copiar: boolean;
+    cortesia: boolean;
+    /** La habitación está confirmada o en la casa. */
+    abierta: boolean;
+  }>,
   d: DiccionarioResuelto,
 ): PrecioDeLaTarjeta | null {
   if (precio === null) return null;
@@ -59,13 +128,25 @@ export function precioDe(
         cortesia: puede.cortesia && n.regalable,
       };
     }),
-    total: { rotulo: texto(d, "ventas.venta.total"), importe: mostrar(precio.total) },
+    total: {
+      // Con noches sin precio, la suma es solo de lo cargado.
+      rotulo: texto(
+        d,
+        faltan && precio.total !== null ? "reservas.reserva.total_parcial" : "ventas.venta.total",
+      ),
+      importe: mostrar(precio.total),
+    },
+    poner:
+      faltan && puede.abierta
+        ? ponerDe(precio, { pactar: puede.copiar, ajustar: puede.ajustar }, d)
+        : null,
     textos: {
       editar: texto(d, "catalogo.accion.editar"),
       quitar: texto(d, "catalogo.accion.quitar"),
       copiar: texto(d, "catalogo.accion.copiar"),
       cortesia: texto(d, "roles.accion.estadias.dar_cortesia"),
       importe: texto(d, "ventas.cobro.importe"),
+      total: texto(d, "ventas.venta.total"),
       motivo: texto(d, "stock.accion.motivo"),
       guardar: texto(d, "catalogo.accion.guardar"),
       volver: texto(d, "ventas.ticket.volver"),

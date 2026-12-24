@@ -22,6 +22,7 @@ import {
   ajustarElPrecio,
   copiarElPrecio,
   darLaCortesia,
+  ponerElPrecio,
   quitarElPrecio,
 } from "../../src/composicion/reserva-precio-web";
 import {
@@ -312,7 +313,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
     expect(Object.values(v.huesped)).not.toContain("150000");
     expect(JSON.stringify(Object.keys(h ?? {}))).not.toContain("importe");
     // DEC-RES-082: con un importe suelto no hay noches, solo el total, en texto decimal.
-    expect(h?.precio).toEqual({ noches: [], total: "150000.00" });
+    expect(h?.precio).toEqual({ noches: [], opciones: null, total: "150000.00" });
   });
 
   it("PRECIO: una habitación cancelada no lo muestra; si la lectura del precio falla, la ficha se ve igual y sin precio", async () => {
@@ -322,7 +323,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
     const v = dato(await ver(r.reservaId));
     const precioDe = (id: string) => v.habitaciones.find((h) => h.id === id)?.precio;
     expect(precioDe(primera)).toBeNull();
-    expect(precioDe(segunda)).toEqual({ noches: [], total: "150000.00" });
+    expect(precioDe(segunda)).toEqual({ noches: [], opciones: null, total: "150000.00" });
     const sinPrecio: DependenciasDeReservasWeb = {
       ...d,
       consultas: () => ({
@@ -571,6 +572,70 @@ describe.skipIf(base === null)("reserva de la web", () => {
     sinDatos(await ver(r.reservaId, soloVer, norte));
     sinDatos(await ver(r.reservaId, b.ctx(), b.sucursal));
     expect((await consultas.precioDeLaEstadia(b.ctx(), { estadiaId })).ok).toBe(false);
+  });
+
+  it("PONER PRECIO: la ficha ofrece las noches sin precio; a mano entra una sola vez, otra pestaña recibe que los datos cambiaron, y otra sucursal o empresa no escribe", async () => {
+    const { armadoId } = await armadoDe(a);
+    const estadiaId = randomUUID();
+    dato(
+      await crearLaReserva(d, a.ctx(), a.sucursal, {
+        claveDeCreacion: randomUUID(),
+        titular: "Río, Mar",
+        habitaciones: [
+          {
+            id: estadiaId,
+            habitacionId: await nuevaHabitacion(a, a.sucursal, armadoId),
+            entrada: dia(0),
+            salida: dia(2),
+            armadoId,
+            adultos: "2",
+            menores: "0",
+          },
+        ],
+      }),
+    );
+    const reservaId = (
+      await dueno.query<{ r: string }>("select reserva_id as r from estadia where id = $1", [
+        estadiaId,
+      ])
+    ).rows[0]?.r as string;
+    const precio = async () => dato(await ver(reservaId)).habitaciones[0]?.precio;
+    // Sin precio previo ni tarifa no hay de dónde tomar el concepto: no se ofrece ninguna forma.
+    expect((await precio())?.opciones).toEqual({ tarifas: [], hayConcepto: false });
+    const producto = await productoDeBase(dueno, a.empresa, { nombre: nombreUnico("Alojamiento") });
+    dato(
+      await casos.pactarPrecio(a.ctx(), {
+        id: randomUUID(),
+        estadiaId,
+        productoId: producto,
+        total: "200",
+      }),
+    );
+    expect((await precio())?.opciones).toBeNull();
+    const segunda = (await precio())?.noches[1]?.conceptos.map((c) => c.id) ?? [];
+    dato(
+      await quitarElPrecio(d, a.ctx(), a.sucursal, {
+        estadiaId,
+        id: randomUUID(),
+        renglonIds: segunda,
+        motivo: "Prueba",
+      }),
+    );
+    expect((await precio())?.opciones).toEqual({ tarifas: [], hayConcepto: true });
+    const pedido = { estadiaId, id: randomUUID(), total: "150" };
+    const poner = (p: unknown = pedido, ctx = a.ctx(), sucursal = a.sucursal) =>
+      ponerElPrecio(d, ctx, sucursal, p);
+    expect((await poner(pedido, a.ctx(), norte)).ok).toBe(false);
+    expect((await poner(pedido, b.ctx(), b.sucursal)).ok).toBe(false);
+    expect((await poner({ ...pedido, productoId: producto })).ok).toBe(false);
+    expect((await poner({ ...pedido, total: "0" })).ok).toBe(false);
+    dato(await poner());
+    dato(await poner());
+    expect((await precio())?.noches.map((n) => n.total)).toEqual(["100.00", "150.00"]);
+    expect(await poner({ ...pedido, id: randomUUID() })).toMatchObject({
+      ok: false,
+      error: { codigo: "FISCAL_VERSION_DESACTUALIZADA" },
+    });
   });
 
   it("AISLAMIENTO: un id mal formado, inexistente, de otra empresa o de otra sucursal es el genérico, sin datos", async () => {

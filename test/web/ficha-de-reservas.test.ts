@@ -97,7 +97,7 @@ describe("ficha de la pantalla «reserva»", () => {
     expect(acciones).toContain(ficha.acceso);
     for (const b of ficha.botones) if ("envia" in b.hace) expect(acciones).toContain(b.hace.envia);
     // DEC-RES-049: «Editar», «Cambiar producto» y «Vincular cliente» envían `estadias.editar` (como «Crear cliente…»); «Reprogramar», `estadias.reprogramar`.
-    // El precio de una noche: «Editar» y «Quitar» ajustan; «Copiar» pacta.
+    // El precio de una noche: «Editar» y «Quitar» ajustan; «Copiar» y «Poner precio» pactan.
     expect(ficha.botones.map((b) => ("envia" in b.hace ? b.hace.envia : null)).sort()).toEqual([
       "estadias.ajustar_precio",
       "estadias.ajustar_precio",
@@ -108,6 +108,7 @@ describe("ficha de la pantalla «reserva»", () => {
       "estadias.editar",
       "estadias.editar",
       "estadias.marcar_no_show",
+      "estadias.pactar_precio",
       "estadias.pactar_precio",
       "estadias.registrar_entrada",
       "estadias.registrar_salida",

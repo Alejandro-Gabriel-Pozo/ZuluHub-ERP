@@ -1,4 +1,5 @@
 import { Aviso } from "../../componentes/Aviso";
+import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { AccionesDeLaHabitacion, type AccionesLigadas } from "./AccionesDeLaHabitacion.cliente";
 import { PrecioDeLaHabitacion } from "./PrecioDeLaHabitacion";
@@ -19,6 +20,7 @@ export function PantallaDeLaReserva({
   acciones,
   modificar = {},
   precios = {},
+  poner = {},
 }: Readonly<{
   reserva: ReservaArmada;
   acciones: Readonly<Record<string, AccionesLigadas>>;
@@ -26,6 +28,8 @@ export function PantallaDeLaReserva({
   modificar?: Readonly<Record<string, AccionesDeModificar>>;
   /** Por estadía y noche, las acciones del precio ya ligadas. */
   precios?: Readonly<Record<string, Readonly<Record<string, AccionesDeLaNoche>>>>;
+  /** Por estadía, «Poner precio» ya ligada. */
+  poner?: Readonly<Record<string, AccionDeFormulario>>;
 }>) {
   return (
     <div className={estilos["raiz"]}>
@@ -79,6 +83,7 @@ export function PantallaDeLaReserva({
                   titulo={t.titulo}
                   precio={t.precio}
                   acciones={precios[t.id] ?? {}}
+                  alPoner={poner[t.id]}
                 />
               )}
               {t.botones.length === 0 ? null : (

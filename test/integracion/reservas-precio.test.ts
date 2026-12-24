@@ -232,6 +232,45 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
   };
 
   describe("con tarifa: el importe lo calcula el servidor", () => {
+    it("las opciones de la ficha dan la misma cuenta que el pacto; si la tarifa ya no da lo que se vio, no se escribe nada; a mano sin producto se anota como alojamiento", async () => {
+      const h = await habitacion();
+      const tarifaId = await tarifaPara(h.tipo);
+      const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
+      const e = valor(await casos.crearEstadia(operador(), pedido(h.habitacion))).estadia;
+      const opciones = valor(await consultas.opcionesDePrecio(operador(), { estadiaId: e.id }));
+      expect(opciones.hayConcepto).toBe(true);
+      const opcion = opciones.tarifas.find((t) => t.tarifaId === tarifaId);
+      expect(opcion?.total).toBe("210000.00");
+      expect(opcion?.noches).toEqual(
+        [dia(5), dia(6), dia(7)].map((noche) => ({ noche, total: "70000.00" })),
+      );
+      const con = (totalVisto: string) =>
+        casos.pactarPrecio(operador(), { id: id(), estadiaId: e.id, tarifaId, totalVisto });
+      expect(error(await con("200000"))).toBe("VERSION_DESACTUALIZADA");
+      expect(await vigentes(e.id)).toEqual([]);
+      expect(await auditorias("PRECIO_PACTADO", e.id)).toBe(0);
+      expect(valor(await con("210000")).total).toBe("210000.00");
+      // Sin noches sin precio no queda nada que ofrecer.
+      expect(valor(await consultas.opcionesDePrecio(operador(), { estadiaId: e.id }))).toEqual({
+        tarifas: [],
+        hayConcepto: false,
+      });
+      expect(
+        error(await consultas.opcionesDePrecio(otra.ctx(), { estadiaId: e.id })),
+      ).not.toBeNull();
+
+      const suya = await estadia();
+      const aManoSinProducto = { id: id(), estadiaId: suya.id, total: "100" };
+      expect(error(await casos.pactarPrecio(operador(), aManoSinProducto))).not.toBeNull();
+      const dos = await Promise.all([
+        casos.pactarPrecio(m.ctx(), aManoSinProducto),
+        casos.pactarPrecio(m.ctx(), aManoSinProducto),
+      ]);
+      expect(dos.map((r) => valor(r).yaEstaba).sort()).toEqual([false, true]);
+      expect((await vigentes(suya.id)).map((r) => r.importe)).toEqual(["33.33", "33.33", "33.34"]);
+      expect(await auditorias("PRECIO_PACTADO", suya.id)).toBe(1);
+    });
+
     it("recepción pacta al precio de la tarifa: un renglón por noche, y coincide con la cotización", async () => {
       const h = await habitacion();
       const tarifaId = await tarifaPara(h.tipo);

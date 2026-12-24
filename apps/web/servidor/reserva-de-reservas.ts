@@ -13,6 +13,7 @@ import {
   ajustarElPrecio,
   copiarElPrecio,
   darLaCortesia,
+  ponerElPrecio,
   quitarElPrecio,
 } from "../../../src/composicion/reserva-precio-web";
 import { vincularLaReservaConElCliente } from "../../../src/composicion/reserva-cliente-web";
@@ -261,6 +262,27 @@ export function darLaCortesiaDeLaNoche(
         noche,
         renglonIds,
         motivo: textoDe(datos, "motivo"),
+      }),
+    POR_UNA_ESTADIA,
+  );
+}
+
+/** «Poner precio»: con la tarifa elegida y el total que se vio, o con el total escrito a mano. */
+export function ponerElPrecioDeLaEstadia(
+  estadiaId: string,
+  clave: string,
+  tarifas: readonly Readonly<{ tarifaId: string; total: string }>[],
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  const tarifa = tarifas.find((t) => t.tarifaId === textoDe(datos, "tarifaId"));
+  return enLaSucursal(
+    (contexto, sucursalId) =>
+      ponerElPrecio(dependencias, contexto, sucursalId, {
+        estadiaId,
+        id: clave,
+        ...(tarifa === undefined
+          ? { total: textoDe(datos, "total") }
+          : { tarifaId: tarifa.tarifaId, totalVisto: tarifa.total }),
       }),
     POR_UNA_ESTADIA,
   );

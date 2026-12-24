@@ -5,6 +5,7 @@ import {
   ajustarElPrecioDeLaNoche,
   copiarElPrecioDeLaNoche,
   darLaCortesiaDeLaNoche,
+  ponerElPrecioDeLaEstadia,
   quitarElPrecioDeLaNoche,
   type ConceptoVisto,
 } from "../../../servidor/reserva-de-reservas";
@@ -52,4 +53,15 @@ export async function darCortesiaDeLaNocheAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return darLaCortesiaDeLaNoche(estadiaId, clave, noche, renglonIds, datos);
+}
+
+export async function ponerPrecioAccion(
+  estadiaId: string,
+  clave: string,
+  tarifas: readonly Readonly<{ tarifaId: string; total: string }>[],
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return ponerElPrecioDeLaEstadia(estadiaId, clave, tarifas, datos);
 }

@@ -4,6 +4,7 @@ import {
   leerElPedidoDeAjustarElPrecio,
   leerElPedidoDeCopiarElPrecio,
   leerElPedidoDeDarLaCortesia,
+  leerElPedidoDePonerElPrecio,
   leerElPedidoDeQuitarElPrecio,
 } from "./entradas-del-precio";
 import { accionDeReservas, traducirErrorAlModificarLaEstadia } from "./errores-de-reservas";
@@ -114,4 +115,22 @@ export function darLaCortesia(
           motivo: p.motivo,
         }),
   );
+}
+
+/**
+ * «Poner precio» a las noches que no lo tienen, con una tarifa (`estadias.pactar_precio`) o con un total escrito a mano (`estadias.ajustar_precio`), que el servidor reparte con el resto en la última
+ * y anota como alojamiento. Si mientras tanto otra persona les puso precio, o la tarifa ya da otro total que el que se vio, sale «Los datos cambiaron mientras los mirabas…» y no se escribe nada.
+ */
+export function ponerElPrecio(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<Respuesta<Hecho>> {
+  return sobreLaEstadia(d, contexto, sucursalId, crudo, leerElPedidoDePonerElPrecio, async (p) => {
+    const hecho = await d.casosDeUso().pactarPrecio(contexto, p);
+    return !hecho.ok && hecho.error === "SIN_NOCHES_SIN_PRECIO"
+      ? { ok: false as const, error: "VERSION_DESACTUALIZADA" }
+      : hecho;
+  });
 }

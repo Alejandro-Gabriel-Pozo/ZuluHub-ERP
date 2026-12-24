@@ -268,7 +268,7 @@ describe("PantallaDeLaReserva", () => {
       "12/12/2026 $ 70.000,00",
       "13/12/2026 Sin precio",
       "14/12/2026 $ 0,00",
-      "Total $ 70.000,00",
+      "Total parcial $ 70.000,00",
     ]) {
       await expect.element(tarjeta("101").getByRole("row", { name: fila })).toBeVisible();
     }
@@ -440,6 +440,112 @@ describe("PantallaDeLaReserva", () => {
       expect(enviados).toHaveLength(1);
       await userEvent.click(noche().getByRole("button", { name: "Copiar" }));
       await expect.poll(() => enviados.length).toBe(2);
+    });
+  });
+
+  describe("«Poner precio» a las noches sin precio", () => {
+    const enviados: FormData[] = [];
+    const accion = vi.fn((_: unknown, datos: FormData) => {
+      enviados.push(datos);
+      return Promise.resolve({ error: null });
+    });
+    const conOpciones = (
+      opciones: NonNullable<
+        NonNullable<DatosDeLaReserva["habitaciones"][number]["precio"]>["opciones"]
+      >,
+    ): DatosDeLaReserva => ({
+      ...DATOS,
+      habitaciones: [
+        habitacion({
+          precio: {
+            noches: [{ noche: "2026-12-12", total: null, regalable: true, conceptos: [] }],
+            total: null,
+            opciones,
+          },
+        }),
+      ],
+    });
+    const RACK = {
+      tarifaId: "t1",
+      nombre: "Rack",
+      noches: [{ noche: "2026-12-12", total: "70000.00" }],
+      total: "70000.00",
+    };
+    const mostrar = (
+      datos: DatosDeLaReserva,
+      ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
+    ) =>
+      render(
+        <PantallaDeLaReserva
+          reserva={armarLaReserva(datos, ofertas)}
+          acciones={{}}
+          poner={{ e1: accion }}
+        />,
+      );
+    const abrir = async () => {
+      await userEvent.click(tarjeta("101").getByRole("button", { name: "Poner precio" }));
+      return page.getByRole("dialog", { name: "Poner precio · Habitación 101" });
+    };
+
+    it("con tarifa se ve lo que va a quedar antes de guardar; un doble toque manda una vez; pasa axe", async () => {
+      enviados.length = 0;
+      await mostrar(conOpciones({ tarifas: [RACK], hayConcepto: true }), { copiarPrecio: true });
+      const ventana = await abrir();
+      await expect.element(ventana.getByText("$ 70.000,00").first()).toBeVisible();
+      await expect
+        .element(
+          ventana.getByText(
+            "Para escribir el precio a mano se necesita el permiso «Ajustar el precio pactado».",
+          ),
+        )
+        .toBeVisible();
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+      await userEvent.dblClick(ventana.getByRole("button", { name: "Guardar" }));
+      await expect.element(ventana).not.toBeInTheDocument();
+      expect(enviados).toHaveLength(1);
+      expect(Object.fromEntries(enviados[0] as FormData)).toEqual({ tarifaId: "t1" });
+    });
+
+    it("a mano pide el total y no deja guardar vacío", async () => {
+      enviados.length = 0;
+      await mostrar(conOpciones({ tarifas: [], hayConcepto: true }), { ajustarPrecio: true });
+      const ventana = await abrir();
+      const guardar = ventana.getByRole("button", { name: "Guardar" });
+      await expect.element(guardar).toBeDisabled();
+      await userEvent.fill(ventana.getByLabelText("Importe"), "80000");
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+      await userEvent.click(guardar);
+      await expect.element(ventana).not.toBeInTheDocument();
+      expect(Object.fromEntries(enviados[0] as FormData)).toEqual({
+        tarifaId: "",
+        total: "80000.00",
+      });
+    });
+
+    it("sin permiso o sin tarifa no hay botón: dice quién puede", async () => {
+      await mostrar(conOpciones({ tarifas: [RACK], hayConcepto: true }), {});
+      await expect
+        .element(
+          page.getByText(
+            "Sin precio. Lo puede cargar alguien con el permiso «Pactar el precio con la tarifa».",
+          ),
+        )
+        .toBeVisible();
+      expect(tarjeta("101").getByRole("button", { name: "Poner precio" }).query()).toBeNull();
+    });
+
+    it("sin tarifa que sirva ni precio a mano, quién carga una tarifa", async () => {
+      await mostrar(conOpciones({ tarifas: [], hayConcepto: false }), {
+        ajustarPrecio: true,
+        copiarPrecio: true,
+      });
+      await expect
+        .element(
+          page.getByText(
+            "No hay una tarifa que sirva. La puede cargar alguien con el permiso «Crear tarifas».",
+          ),
+        )
+        .toBeVisible();
     });
   });
 

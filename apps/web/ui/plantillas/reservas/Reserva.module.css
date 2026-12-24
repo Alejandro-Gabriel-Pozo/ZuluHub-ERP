@@ -122,7 +122,7 @@
 
 .precio {
   width: 100%;
-  max-width: 32rem;
+  max-width: 36rem;
   border-collapse: collapse;
 }
 
@@ -190,4 +190,24 @@
   .precio td + td:empty {
     display: none;
   }
+}
+
+/* Lo que va a quedar con la tarifa elegida: fecha a la izquierda, importe a la derecha. */
+.vistaPrevia {
+  margin: 0;
+}
+
+.vistaPrevia div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.vistaPrevia dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.vistaPrevia div:last-child {
+  font-weight: var(--tipo-peso-fuerte);
 }

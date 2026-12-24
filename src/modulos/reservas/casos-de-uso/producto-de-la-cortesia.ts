@@ -6,8 +6,8 @@ import type { TxDeReservas } from "./contrato";
 const INCLUIDOS: readonly (string | null)[] = ["INCLUIDO", "MENOR_INCLUIDO"];
 
 /**
- * Qué producto se anota al regalar una noche sin precio. Como va en cero no cambia ningún importe: se toma el de una noche ya pactada de la estadía y, si no hay, el concepto base de la primera
- * tarifa activa (por nombre) de su sucursal. Así la cortesía no depende de ver el catálogo ni las tarifas. `null`: no hay de dónde tomarlo.
+ * Qué producto (el concepto de alojamiento) se anota cuando quien carga no elige uno: al regalar una noche sin precio y al escribir el precio a mano desde la ficha. No cambia ningún importe: se toma el de una noche ya pactada de la estadía y, si no hay, el concepto base de la primera
+ * tarifa activa (por nombre) de su sucursal. Así no dependen de ver el catálogo ni las tarifas. `null`: no hay de dónde tomarlo.
  */
 export async function productoDeLaCortesia(
   tx: TxDeReservas,

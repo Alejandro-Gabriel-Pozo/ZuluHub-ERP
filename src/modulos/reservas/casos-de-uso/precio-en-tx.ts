@@ -16,6 +16,7 @@ import {
   nochesSinPrecio,
   repartirElTotal,
   sinNochesEnCero,
+  sumaDeImportes,
 } from "../dominio/precio-pactado";
 import { vigenteYProxima } from "../dominio/vigencia";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
@@ -42,14 +43,16 @@ export type PrecioPedido = Readonly<{
   motivoDeCortesia?: string | null | undefined;
   /** Solo para la cortesía (total cero): la única noche sin precio que se regala (`AAAA-MM-DD`). Sin `productoId`, el concepto lo elige el servidor. */
   noche?: string | undefined;
+  /** Solo con tarifa: el total que la persona vio antes de guardar. Si la tarifa ya da otro, no se pacta (`VERSION_DESACTUALIZADA`). No cambia la huella: es una condición, no el pedido. */
+  totalVisto?: string | undefined;
 }>;
 
 export type PrecioLeido =
-  | Readonly<{ id: string; modo: "TARIFA"; tarifaId: string }>
+  | Readonly<{ id: string; modo: "TARIFA"; tarifaId: string; totalVisto: string | null }>
   | Readonly<{
       id: string;
       modo: "MANUAL";
-      /** `null` solo en la cortesía de una noche: lo elige el servidor. */
+      /** `null`: lo elige el servidor (`productoDeLaCortesia`, el concepto de alojamiento). */
       productoId: string | null;
       total: string;
       motivoDeCortesia: string | null;
@@ -76,13 +79,21 @@ export function leerElPrecio(pedido: PrecioPedido): Resultado<PrecioLeido, Error
     if (manual || (pedido.motivoDeCortesia ?? null) !== null) return err("PRECIO_DOBLE");
     if (typeof tarifaId !== "string" || !ES_UUID.test(tarifaId))
       return err("IDENTIFICADOR_INVALIDO");
-    return ok({ id: id.toLowerCase(), modo: "TARIFA", tarifaId: tarifaId.toLowerCase() });
+    const visto =
+      pedido.totalVisto === undefined ? null : importePactadoDeLaEstadia(pedido.totalVisto);
+    if (visto !== null && (!visto.ok || visto.valor === null)) return err("IMPORTE_INVALIDO");
+    return ok({
+      id: id.toLowerCase(),
+      modo: "TARIFA",
+      tarifaId: tarifaId.toLowerCase(),
+      totalVisto: visto === null ? null : visto.valor,
+    });
   }
+  if (pedido.totalVisto !== undefined) return err("PRECIO_DOBLE");
   if (noche !== undefined && (typeof noche !== "string" || !fechaCivilDesdeTexto(noche).ok)) {
     return err("FECHA_INVALIDA");
   }
-  const sinProducto = productoId === undefined && noche !== undefined;
-  if (!sinProducto && (typeof productoId !== "string" || !ES_UUID.test(productoId))) {
+  if (productoId !== undefined && (typeof productoId !== "string" || !ES_UUID.test(productoId))) {
     return err("IDENTIFICADOR_INVALIDO");
   }
   const canonico = importePactadoDeLaEstadia(total);
@@ -295,6 +306,13 @@ export async function pactarEnTx(
     if (!deLaTarifa.ok) return deLaTarifa;
     renglones = sinNochesEnCero(deLaTarifa.valor);
     if (renglones.length === 0) return err("CORTESIA_SIN_MOTIVO");
+    // En la misma transacción que escribe: lo que se guarda es lo que la persona vio.
+    if (
+      precio.totalVisto !== null &&
+      sumaDeImportes(renglones.map((r) => r.importe)) !== precio.totalVisto
+    ) {
+      return err("VERSION_DESACTUALIZADA");
+    }
   } else {
     const reparto = repartirElTotal(precio.total, libres, precio.motivoDeCortesia);
     if (!reparto.ok) return reparto;
@@ -353,8 +371,11 @@ export function leerElPrecioDelAlta(
 ): Resultado<PrecioLeido | null, ErrorDeReservas> {
   if (entrada.precio === undefined) return ok(null);
   if ((entrada.importePactado ?? null) !== null) return err("PRECIO_DOBLE");
-  // Elegir una noche es para una estadía que ya existe.
-  if (entrada.precio.noche !== undefined) return err("IDENTIFICADOR_INVALIDO");
+  // Elegir una noche es para una estadía que ya existe; y en el alta el producto lo manda quien carga.
+  const { noche, tarifaId, productoId } = entrada.precio;
+  if (noche !== undefined || (tarifaId === undefined && productoId === undefined)) {
+    return err("IDENTIFICADOR_INVALIDO");
+  }
   return leerElPrecio(entrada.precio);
 }
 

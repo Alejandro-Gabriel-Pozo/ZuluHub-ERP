@@ -11,6 +11,7 @@ import {
   repartirElTotal,
   seCopiaElPrecioDeLaNoche,
   sinNochesEnCero,
+  sumaDeImportes,
   sumaMenorQue,
 } from "./precio-pactado";
 
@@ -162,5 +163,12 @@ describe("precio pactado: dominio", () => {
     ]);
     expect(sinNochesEnCero(gratis)).toEqual([]);
     expect(sinNochesEnCero([])).toEqual([]);
+  });
+});
+
+describe("sumaDeImportes", () => {
+  it("suma exacta en texto con dos decimales; sin ninguno, cero", () => {
+    expect(sumaDeImportes(["0.10", "0.20", "70000"])).toBe("70000.30");
+    expect(sumaDeImportes([])).toBe("0.00");
   });
 });

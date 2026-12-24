@@ -1,13 +1,19 @@
 import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
+import type { ClaveAccion } from "../../../capacidades/modulos/catalogo";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { comprobarQueOpera } from "../../../contexto/estados";
 import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
+import { fechaCivilDesdeTexto, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/comun";
+import { renglonesDeLaTarifa } from "../casos-de-uso/precio-en-tx";
+import { productoDeLaCortesia } from "../casos-de-uso/producto-de-la-cortesia";
+import { estaAbierta } from "../dominio/estadias";
+import { nochesSinPrecio, sinNochesEnCero, sumaDeImportes } from "../dominio/precio-pactado";
+import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import type { Renglon } from "../persistencia/repositorio-de-precio";
@@ -45,6 +51,56 @@ export type PrecioDeLaEstadia = Readonly<{
   noches: readonly Readonly<{ noche: string; total: string | null; regalable: boolean }>[];
 }>;
 
+/** Lo que daría cada tarifa en las noches que todavía no tienen precio, con la MISMA cuenta que después las pacta. */
+export type OpcionDeTarifa = Readonly<{
+  tarifaId: string;
+  nombre: string;
+  /** Solo las noches que la tarifa cobra (una que da cero queda sin precio, DEC-RES-090). */
+  noches: readonly Readonly<{ noche: string; total: string }>[];
+  total: string;
+}>;
+export type OpcionesDePrecio = Readonly<{
+  /** Vacío sin `estadias.pactar_precio` o `tarifas.ver`, o si ninguna tarifa activa de la sucursal cotiza esta estadía. */
+  tarifas: readonly OpcionDeTarifa[];
+  /** Si hay de dónde tomar el concepto de un precio escrito a mano. */
+  hayConcepto: boolean;
+}>;
+
+/** Las tarifas activas de la sucursal cotizadas sobre las noches `libres`; la que no tiene valor o no es para ese tipo de habitación no se ofrece. */
+async function tarifasQueSirven(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  reglas: DependenciasDeReservas["reglas"],
+  estadia: Estadia,
+  libres: ReadonlySet<string>,
+): Promise<R<readonly OpcionDeTarifa[]>> {
+  const tarifas = await tx.tarifas.listarTarifas(contexto.empresaId, [estadia.sucursalId]);
+  const salida: OpcionDeTarifa[] = [];
+  const activas = tarifas
+    .filter((t) => t.estado === "ACTIVA")
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  for (const tarifa of activas) {
+    const hecho = await renglonesDeLaTarifa(tx, contexto, reglas, estadia, tarifa.id, libres);
+    if (!hecho.ok) {
+      if (hecho.error === "SIN_VALOR" || hecho.error === "TIPO_NO_ENCONTRADO") continue;
+      return hecho;
+    }
+    const renglones = sinNochesEnCero(hecho.valor);
+    if (renglones.length === 0) continue;
+    const noches = [...new Set(renglones.map((r) => r.noche))].sort();
+    salida.push({
+      tarifaId: tarifa.id,
+      nombre: tarifa.nombre,
+      noches: noches.map((noche) => ({
+        noche,
+        total: sumaDeImportes(renglones.filter((r) => r.noche === noche).map((r) => r.importe)),
+      })),
+      total: sumaDeImportes(renglones.map((r) => r.importe)),
+    });
+  }
+  return ok(salida);
+}
+
 export type EntradaDeCortesias = Readonly<{
   /** Solo las de esa sucursal (tiene que estar en el alcance); sin dato, todas las del alcance. */
   sucursalId?: string | undefined;
@@ -61,6 +117,30 @@ export type CortesiasDeUnaPersonaEnUnDia = Readonly<{
 
 /** El precio pactado de una estadía (guard `estadias.ver`; la sucursal de la estadía en el alcance de quien mira). El total lo suma la base. */
 export function crearConsultasDePrecio(dependencias: DependenciasDeReservas) {
+  /** La estadía que la persona puede mirar: con la acción pedida, la empresa operando y la sucursal en su alcance. */
+  const estadiaVisible = async (
+    tx: TxDeReservas,
+    contexto: ContextoOperativo,
+    accion: ClaveAccion,
+    entrada: EntradaDelPrecioDeLaEstadia,
+  ): Promise<R<Estadia>> => {
+    const permiso = await exigirAccion(dependencias.reglas, accion, () =>
+      tx.autorizacion.delActor(contexto),
+    );
+    if (!permiso.ok) return permiso;
+    const opera = comprobarQueOpera(
+      contexto.empresaId,
+      await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
+    );
+    if (!opera.ok) return opera;
+    const estadia = await tx.estadias.porId(contexto.empresaId, entrada.estadiaId);
+    if (estadia === null) return err("ESTADIA_NO_ENCONTRADA");
+    const alcance = exigirSucursal(
+      await tx.autorizacion.sucursalesDelActor(contexto),
+      aSucursalId(estadia.sucursalId),
+    );
+    return alcance.ok ? ok(estadia) : alcance;
+  };
   return {
     /**
      * Las noches sin cargo por persona y por jornada (guard `estadias.dar_cortesia`; solo las sucursales del alcance de quien mira). Cuenta las otorgadas, sigan o no vigentes. Solo lee.
@@ -127,6 +207,51 @@ export function crearConsultasDePrecio(dependencias: DependenciasDeReservas) {
         },
       );
     },
+    /**
+     * Con qué se le puede poner precio a las noches que no lo tienen (guard `estadias.ver`; las tarifas, además, `estadias.pactar_precio` y `tarifas.ver`). No escribe.
+     */
+    opcionesDePrecio: async (
+      contexto: ContextoOperativo,
+      entrada: EntradaDelPrecioDeLaEstadia,
+    ): Promise<R<OpcionesDePrecio>> => {
+      if (typeof entrada.estadiaId !== "string" || !ES_UUID.test(entrada.estadiaId)) {
+        return err("IDENTIFICADOR_INVALIDO");
+      }
+      return dependencias.transacciones.ejecutar(
+        { contexto, ...LECTURA },
+        async (tx): Promise<R<OpcionesDePrecio>> => {
+          const estadia = await estadiaVisible(tx, contexto, D.opcionesDePrecio.accion, entrada);
+          if (!estadia.ok) return estadia;
+          const vigentes = await tx.renglonesPactados.vigentes(
+            contexto.empresaId,
+            estadia.valor.id,
+          );
+          const libres = new Set<string>(
+            nochesSinPrecio(
+              estadia.valor.entrada as FechaCivil,
+              estadia.valor.salida as FechaCivil,
+              vigentes.map((r) => r.noche),
+            ),
+          );
+          if (libres.size === 0 || !estaAbierta(estadia.valor.estado)) {
+            return ok({ tarifas: [], hayConcepto: false });
+          }
+          const puede = async (accion: ClaveAccion) =>
+            (
+              await exigirAccion(dependencias.reglas, accion, () =>
+                tx.autorizacion.delActor(contexto),
+              )
+            ).ok;
+          const conTarifa = (await puede("estadias.pactar_precio")) && (await puede("tarifas.ver"));
+          const tarifas = conTarifa
+            ? await tarifasQueSirven(tx, contexto, dependencias.reglas, estadia.valor, libres)
+            : ok([]);
+          if (!tarifas.ok) return tarifas;
+          const concepto = await productoDeLaCortesia(tx, contexto, estadia.valor, vigentes);
+          return ok({ tarifas: tarifas.valor, hayConcepto: concepto !== null });
+        },
+      );
+    },
     precioDeLaEstadia: async (
       contexto: ContextoOperativo,
       entrada: EntradaDelPrecioDeLaEstadia,
@@ -137,22 +262,9 @@ export function crearConsultasDePrecio(dependencias: DependenciasDeReservas) {
       return dependencias.transacciones.ejecutar(
         { contexto, ...LECTURA },
         async (tx): Promise<R<PrecioDeLaEstadia>> => {
-          const permiso = await exigirAccion(dependencias.reglas, D.precioDeLaEstadia.accion, () =>
-            tx.autorizacion.delActor(contexto),
-          );
-          if (!permiso.ok) return permiso;
-          const opera = comprobarQueOpera(
-            contexto.empresaId,
-            await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
-          );
-          if (!opera.ok) return opera;
-          const estadia = await tx.estadias.porId(contexto.empresaId, entrada.estadiaId);
-          if (estadia === null) return err("ESTADIA_NO_ENCONTRADA");
-          const alcance = exigirSucursal(
-            await tx.autorizacion.sucursalesDelActor(contexto),
-            aSucursalId(estadia.sucursalId),
-          );
-          if (!alcance.ok) return alcance;
+          const hallada = await estadiaVisible(tx, contexto, D.precioDeLaEstadia.accion, entrada);
+          if (!hallada.ok) return hallada;
+          const estadia = hallada.valor;
           const renglones = await tx.renglonesPactados.vigentes(contexto.empresaId, estadia.id);
           const total = await tx.renglonesPactados.total(contexto.empresaId, estadia.id);
           const suelto = renglones.length === 0 && estadia.importePactado !== null;

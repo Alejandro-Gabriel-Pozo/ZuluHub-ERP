@@ -50,6 +50,14 @@ const DEL_PRECIO = {
   donde:
     "Pedernal-docs: textos ya aprobados de Productos y Venta; arquitectura/decisiones/registro/DEC-RES-068.json del repositorio de código",
 } as const;
+const USO_DE_PONER = "«Poner precio» (modelo-del-precio.ts, VentanaDePonerPrecio.cliente.tsx)";
+const PROVISORIO = {
+  decidio:
+    "PENDIENTE: el dueño todavía no respondió estos textos; son provisorios (DEC-RES-092) y no se publican sin su respuesta",
+  donde:
+    "Pedernal-docs: por asentar con la respuesta del dueño; arquitectura/decisiones/registro/DEC-RES-092.json del repositorio de código",
+} as const;
+const aDecidir = (uso: string) => ({ usos: [USO_DE_PONER, uso], fuente: PROVISORIO }) as const;
 const USO_DE_LA_NOCHE = "acciones de una noche (VentanasDelPrecio.cliente.tsx)";
 const MODIFICAR = {
   decidio:
@@ -72,6 +80,7 @@ export const FICHA_DE_RESERVA = {
     "apps/web/ui/plantillas/reservas/modelo-del-precio.ts",
     "apps/web/ui/plantillas/reservas/PrecioDeLaHabitacion.tsx",
     "apps/web/ui/plantillas/reservas/VentanasDelPrecio.cliente.tsx",
+    "apps/web/ui/plantillas/reservas/VentanaDePonerPrecio.cliente.tsx",
     "apps/web/ui/plantillas/reservas/vista-de-la-reserva.ts",
     "apps/web/ui/plantillas/reservas/rutas-de-reservas.ts",
     "apps/web/app/s/app/(operacion)/reservas/vincular-cliente/page.tsx",
@@ -83,6 +92,12 @@ export const FICHA_DE_RESERVA = {
   titulo: "reservas.reserva.titulo",
   acceso: "estadias.ver",
   botones: [
+    {
+      id: "poner-precio",
+      texto: "reservas.reserva.poner_precio",
+      hace: { envia: "estadias.pactar_precio" },
+      sinPermiso: "AUSENTE",
+    },
     {
       id: "editar-precio",
       texto: "catalogo.accion.editar",
@@ -250,6 +265,16 @@ export const FICHA_DE_RESERVA = {
     "sucursal.telefono": de(USO_DEL_MODELO, "dato del huésped"),
     "clientes.formulario.email": de(USO_DEL_MODELO, "dato del huésped"),
     "clientes.formulario.nota": de(USO_DEL_MODELO, "dato del huésped"),
+    "reservas.reserva.poner_precio": aDecidir("botón y título de la ventana"),
+    "reservas.reserva.precio_a_mano": aDecidir("opción del selector"),
+    "reservas.reserva.total_parcial": aDecidir("total con noches sin precio"),
+    "reservas.reserva.sin_precio_sin_permiso": aDecidir("motivo, sin permiso"),
+    "reservas.reserva.a_mano_pide_permiso": aDecidir("nota de la ventana"),
+    "reservas.reserva.falta_tarifa": aDecidir("motivo, sin tarifa que sirva"),
+    "reservas.tarifas.titulo": { usos: [USO_DE_PONER, "rótulo del selector"], fuente: PRECIO },
+    "roles.accion.estadias.pactar_precio": aDecidir("nombre del permiso en el motivo"),
+    "roles.accion.estadias.ajustar_precio": aDecidir("nombre del permiso en la nota"),
+    "roles.accion.tarifas.crear": aDecidir("nombre del permiso en el motivo"),
     "fiscal.pantalla.emitir_precio": { usos: [USO_DEL_PRECIO, "título"], fuente: PRECIO },
     "ventas.venta.total": { usos: [USO_DEL_PRECIO, "total de la habitación"], fuente: PRECIO },
     "catalogo.precio.sin_precio": { usos: [USO_DEL_PRECIO, "noche sin precio"], fuente: PRECIO },

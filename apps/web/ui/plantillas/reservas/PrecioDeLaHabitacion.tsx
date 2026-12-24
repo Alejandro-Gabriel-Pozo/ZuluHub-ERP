@@ -1,5 +1,7 @@
 import { ROL } from "../cuenta-corriente/roles-de-tabla";
 import { BotonesDeLaNoche, type AccionesDeLaNoche } from "./VentanasDelPrecio.cliente";
+import { VentanaDePonerPrecio } from "./VentanaDePonerPrecio.cliente";
+import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import type { PrecioDeLaTarjeta } from "./vista-de-la-reserva";
 import estilos from "./Reserva.module.css";
 
@@ -8,14 +10,18 @@ export function PrecioDeLaHabitacion({
   titulo,
   precio,
   acciones,
+  alPoner,
 }: Readonly<{
   /** «Habitación 101»: el título de cada ventana lo lleva. */
   titulo: string;
   precio: PrecioDeLaTarjeta;
   acciones: Readonly<Record<string, AccionesDeLaNoche>>;
+  /** «Poner precio», ya ligada. */
+  alPoner?: AccionDeFormulario | undefined;
 }>) {
   const hayBotones = precio.noches.some((n) => n.editar || n.quitar || n.copiar || n.cortesia);
-  return (
+  const { poner } = precio;
+  const tabla = (
     <table {...ROL.tabla} className={estilos["precio"]}>
       <caption>{precio.titulo}</caption>
       <tbody {...ROL.grupo}>
@@ -50,5 +56,21 @@ export function PrecioDeLaHabitacion({
         </tr>
       </tfoot>
     </table>
+  );
+  return (
+    <>
+      {tabla}
+      {poner?.tipo === "AVISO" ? <p className={estilos["suave"]}>{poner.aviso}</p> : null}
+      {poner?.tipo !== "VENTANA" || alPoner === undefined ? null : (
+        <div className={estilos["acciones"]}>
+          <VentanaDePonerPrecio
+            titulo={titulo}
+            poner={poner}
+            accion={alPoner}
+            textos={precio.textos}
+          />
+        </div>
+      )}
+    </>
   );
 }

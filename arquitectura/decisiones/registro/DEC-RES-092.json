@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-092",
+  "fecha": "2026-12-24",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Textos provisorios de «Poner precio» en la ficha, hasta que el dueño los responda. SUPUESTO: a mano no se elige producto; se anota como alojamiento (el concepto ya cobrado o el base de una tarifa).",
+  "que_cambia": "Ficha de la reserva: botón y ventana «Poner precio», «Total parcial» cuando faltan noches y el motivo con quién lo resuelve. No se mergea sin la respuesta del dueño.",
+  "donde": "Orquestador, 24/12/2026: pre-nota 1b aprobada. src/capacidades/vocabulario/textos-de-la-reserva.ts"
+}

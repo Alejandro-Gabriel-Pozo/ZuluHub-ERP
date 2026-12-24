@@ -17,7 +17,26 @@ const deModificar = (porDefecto: string) =>
 const de = (porDefecto: string) =>
   ({ porDefecto, usos: ["DE_FICHA"], fuente: DE_LA_MAQUETA_V1 }) as const;
 
+/** «Poner precio» (1b): textos PROVISORIOS, pendientes de la respuesta del dueño (DEC-RES-092). `{permiso}` es el nombre del permiso en la pantalla de roles. */
+const PROVISORIO: FuenteDeTexto = { decision: "DEC-RES-092" };
+const porDecidir = (porDefecto: string) =>
+  ({ porDefecto, usos: ["DE_FICHA"], fuente: PROVISORIO }) as const;
+const conPermiso = (porDefecto: string) =>
+  ({ ...porDecidir(porDefecto), marcadores: ["permiso"] }) as const;
+
 export const TEXTOS_DE_LA_RESERVA = {
+  "reservas.reserva.poner_precio": porDecidir("Poner precio"),
+  "reservas.reserva.precio_a_mano": porDecidir("A mano"),
+  "reservas.reserva.total_parcial": porDecidir("Total parcial"),
+  "reservas.reserva.sin_precio_sin_permiso": conPermiso(
+    "Sin precio. Lo puede cargar alguien con el permiso «{permiso}».",
+  ),
+  "reservas.reserva.a_mano_pide_permiso": conPermiso(
+    "Para escribir el precio a mano se necesita el permiso «{permiso}».",
+  ),
+  "reservas.reserva.falta_tarifa": conPermiso(
+    "No hay una tarifa que sirva. La puede cargar alguien con el permiso «{permiso}».",
+  ),
   "reservas.reserva.titulo": { ...de("Reserva N.º {numero}"), marcadores: ["numero"] },
   "reservas.reserva.ver_reserva": de("Ver reserva"),
   "reservas.reserva.registrar_entrada": de("Registrar entrada"),

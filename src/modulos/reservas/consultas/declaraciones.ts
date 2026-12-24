@@ -13,6 +13,7 @@ export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   verEstadia: { accion: "estadias.ver" },
   verReserva: { accion: "estadias.ver" },
   precioDeLaEstadia: { accion: "estadias.ver" },
+  opcionesDePrecio: { accion: "estadias.ver" },
   /** El reporte de noches sin cargo por persona y día: lo ve quien puede darlas (SUPUESTO DEC-RES-065). */
   cortesiasPorUsuarioYDia: { accion: "estadias.dar_cortesia" },
   cuentaDeLaEstadia: { accion: "folios.ver" },

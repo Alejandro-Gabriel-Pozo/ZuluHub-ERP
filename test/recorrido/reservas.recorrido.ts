@@ -923,7 +923,9 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     const quitar = pagina.getByRole("dialog", { name: /^Quitar · Habitación 301 · / });
     await quitar.getByLabel("Motivo", { exact: true }).fill("Error de carga");
     await quitar.getByRole("button", { name: "Quitar" }).click();
-    await total("150,00").waitFor();
+    // Con una noche sin precio, la suma se anuncia como parcial.
+    const parcial = principal.getByRole("row", { name: "Total parcial $ 150,00" });
+    await parcial.waitFor();
     await filas.first().getByRole("button", { name: "Copiar" }).click();
     await total("300,00").waitFor();
     expect(
@@ -932,6 +934,23 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
         [mundo.empresa],
       ),
     ).toBe(2);
+    // «Poner precio» a mano a la noche que se quedó sin él, con DOBLE toque: un solo pacto.
+    await filas.last().getByRole("button", { name: "Quitar" }).click();
+    await quitar.getByLabel("Motivo", { exact: true }).fill("Se cobra aparte");
+    await quitar.getByRole("button", { name: "Quitar" }).click();
+    await parcial.waitFor();
+    await principal.getByRole("button", { name: "Poner precio" }).click();
+    const ponerPrecio = pagina.getByRole("dialog", { name: "Poner precio · Habitación 301" });
+    await ponerPrecio.getByLabel("Importe", { exact: true }).fill("150");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await ponerPrecio.getByRole("button", { name: "Guardar" }).dblclick();
+    await total("300,00").waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from auditoria_empresa where empresa_id = $1 and accion = 'PRECIO_PACTADO'",
+        [mundo.empresa],
+      ),
+    ).toBe(3);
     // La cortesía de una noche, con DOBLE toque: queda una y figura en «Cortesías».
     await filas.first().getByRole("button", { name: "Dar una noche de cortesía" }).click();
     const cortesia = pagina.getByRole("dialog", {
