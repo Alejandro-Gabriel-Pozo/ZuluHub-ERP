@@ -1,3 +1,4 @@
+import { TEXTOS_DE_COBRAR_DE_LA_MESA } from "./textos-de-cobrar-de-la-mesa";
 import { TEXTOS_DE_VOLVER_DE_LA_MESA } from "./textos-de-volver-de-la-mesa";
 import type { FichaDePantalla } from "./ficha-de-mesas";
 import { TEXTOS_DE_CAPACIDAD } from "./textos-de-capacidad-de-la-mesa";
@@ -52,12 +53,6 @@ const PROMOCION_APROBADA = {
     "el dueño (textos ya aprobados y en uso: «Promociones», DEC-CAT-056, y «Elige uno», DEC-CAT-061), reutilizados sin cambios en la venta de una promoción (E8-T10, PR-E1b)",
   donde:
     "Pedernal-docs 10-ux-ui, maqueta «Promociones: lista, guardado, errores y lugar a elegir» y arquitectura/decisiones/registro/DEC-CAT-056.json y DEC-CAT-061.json",
-} as const;
-const AVISO_SIN_ENVIAR = {
-  decidio:
-    "el dueño, 23/12/2026 (acta A-66, punto B5: el texto de «Cobrar» apagado con platos sin enviar)",
-  donde:
-    "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (hoja 4, punto B5) y arquitectura/decisiones/registro/DEC-SAL-017.json del repositorio de código",
 } as const;
 const USO_DE_IMPRIMIR = "BotonDeImprimir.cliente.tsx";
 const USO_DEL_MODELO = "modelo-de-la-mesa.ts (ficha de la mesa)";
@@ -213,10 +208,7 @@ export const FICHA_DE_LA_MESA = {
     },
     "salon.texto.mesa_liberar_mesa": { usos: [USO_DE_LA_PANTALLA], fuente: MAQUETA_APROBADA },
     "salon.texto.mesa_cambiar_de_mesa": { usos: [USO_DE_LA_PANTALLA], fuente: MAQUETA_APROBADA },
-    "salon.texto.mesa_enviar_antes_de_cobrar": {
-      usos: ["junto a «Cobrar» apagado, con platos sin enviar o en espera"],
-      fuente: AVISO_SIN_ENVIAR,
-    },
+    ...TEXTOS_DE_COBRAR_DE_LA_MESA,
     "salon.texto.mesa_pasar_a_la_mesa": {
       usos: ["título de la hoja de cambio de mesa"],
       fuente: MAQUETA_APROBADA,

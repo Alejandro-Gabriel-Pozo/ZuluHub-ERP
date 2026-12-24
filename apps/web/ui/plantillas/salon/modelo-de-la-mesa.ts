@@ -19,13 +19,11 @@ import { conNumero } from "./textos-de-dividir";
  * El modelo de vista de la ficha de la mesa (SAL-B; maqueta `salon.html`, orden de salida `salida.html`, aprobadas el 09/11/2026): de lo que entrega el servidor (`cargarLaFichaDeLaMesa`), lo que se ve y NADA más.
  * Puro: sin React ni servidor. Los textos salen del catálogo (`salon.texto.*`, `comandas.texto.*`, `ventas.venta.*`); no se arma ningún texto nuevo, solo se eligen los aprobados.
  * Reglas (cada una con su prueba en `test/web/salon-mesa-modelo.test.ts`):
- *  - **Tres modos y solo uno ofrece acciones**: mesa libre («Tomar pedido»), mesa con UNA cuenta (agregar, quitar, orden de salida, liberar, cambiar de mesa) y mesa de solo lectura (unida o dividida: su unir y su
- *    dividir son otros PR; sin acciones). Cualquier otra forma (varias cuentas sin ser hijas, estado desconocido) también es de solo lectura: ante la duda no se ofrece nada.
+ *  - **Tres modos y solo uno ofrece acciones**: mesa libre («Tomar pedido»), mesa con UNA cuenta (agregar, quitar, orden de salida, liberar, cambiar de mesa) y mesa de solo lectura (unida o dividida: su unir y su dividir son otros PR; sin acciones). Cualquier otra forma (varias cuentas sin ser hijas, estado desconocido) también es de solo lectura: ante la duda no se ofrece nada.
  *  - **Los platos se agrupan por su estado de comanda**: «Para enviar», «Esperan para después» y «Enviadas», en ese orden y solo los grupos que tienen platos. Solo un plato todavía no enviado se puede quitar
  *    o cambiar de «Sale ahora» a «Sale después»; uno enviado no ofrece ni lo uno ni lo otro (para eso, anular el ítem enviado: SAL-C).
  *  - **«Liberar mesa» solo con la cuenta sin ningún plato**; con platos no se ofrece (el servidor también lo rechaza).
- *  - **El dinero llega como texto decimal con su moneda** y se muestra con `formatearImporte`; la cantidad, con `formatearCantidad`. Nunca pasa por `number`. Una moneda distinta de ARS no se muestra como pesos.
- *  - **Nada de precios calculados acá**: el importe de cada plato y el total son los que da el servidor.
+ *  - **El dinero llega como texto decimal con su moneda** y se muestra con `formatearImporte`; la cantidad, con `formatearCantidad`. Nunca pasa por `number`. Una moneda distinta de ARS no se muestra como pesos. **Nada de precios calculados acá**: el importe de cada plato y el total son los que da el servidor.
  */
 
 type Importe = Readonly<{ moneda: string; monto: string }>;
