@@ -106,6 +106,7 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     "apps/web/ui/plantillas/cierre/ModalDeCorregirMedio.cliente.tsx",
     "apps/web/ui/plantillas/cierre/BotonDeAccionDelCierre.cliente.tsx",
     "apps/web/ui/plantillas/cierre/modelo-del-cierre.ts",
+    "apps/web/ui/plantillas/cierre/detalle-del-control.ts",
     "src/composicion/cierre-del-dia-web.ts",
     "src/composicion/lectura-del-cierre.ts",
     "src/composicion/entradas-de-cierre.ts",
