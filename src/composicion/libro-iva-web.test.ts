@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { armarElLibro, type ComprobanteParaElLibro } from "../modulos/compras/publico";
 import type { ContextoOperativo } from "../contexto/contexto";
-import { ok } from "../primitivas/resultado/resultado";
-import { cargarElLibroIva, hojaDelLibroIva } from "./libro-iva-web";
-import { avisoDeOtroTributo, nombreDelArchivoDelLibroIva } from "./libro-iva-textos";
+import { err, ok } from "../primitivas/resultado/resultado";
+import type { HojaDePlanilla } from "../primitivas/planilla/celda";
+import { cargarElLibroIva, exportarElLibroIva, hojaDelLibroIva } from "./libro-iva-web";
+import {
+  avisoDeOtroTributo,
+  nombreDelArchivoDelLibroIva,
+  textoDeLaClase,
+} from "./libro-iva-textos";
 
 const base: ComprobanteParaElLibro = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -165,5 +170,91 @@ describe("el aviso de «Otro tributo» (DEC-COM-233)", () => {
     );
     expect(r).toMatchObject({ ok: true, dato: { aviso: avisoDeOtroTributo(1) } });
     expect(JSON.stringify(hojaDelLibroIva(libro).filas)).not.toContain("Revisalo");
+  });
+});
+
+describe("las columnas por alícuota y la clase del comprobante", () => {
+  const solo = (
+    n: number,
+    alicuota: "21" | "10.5",
+    neto: string,
+    iva: string,
+  ): ComprobanteParaElLibro => ({
+    ...base,
+    id: `00000000-0000-4000-8000-00000000000${n}`,
+    numero: n,
+    importesPorAlicuota: [{ alicuota, neto, iva }],
+    netoGravado: neto,
+    iva,
+    creditoFiscalComputable: iva,
+  });
+  const hoja = hojaDelLibroIva(
+    armarElLibro([solo(2, "21", "1000.00", "210.00"), solo(3, "10.5", "200.00", "21.00")], rango),
+  );
+  const decimal = (valor: string) => ({ tipo: "decimal", valor, decimales: 2 });
+  const deLaFila = (n: number, rotulo: string) => hoja.filas[n]?.[hoja.encabezados.indexOf(rotulo)];
+
+  it("cada importe va en la columna de SU alícuota; la que el comprobante no tiene queda vacía", () => {
+    expect(deLaFila(0, "Neto gravado 21 %")).toEqual(decimal("1000.00"));
+    expect(deLaFila(0, "IVA 21 %")).toEqual(decimal("210.00"));
+    expect(deLaFila(0, "Neto gravado 10,5 %")).toBeNull();
+    expect(deLaFila(0, "IVA 10,5 %")).toBeNull();
+    expect(deLaFila(1, "Neto gravado 10,5 %")).toEqual(decimal("200.00"));
+    expect(deLaFila(1, "IVA 10,5 %")).toEqual(decimal("21.00"));
+    expect(deLaFila(1, "Neto gravado 21 %")).toBeNull();
+    expect(deLaFila(1, "IVA 21 %")).toBeNull();
+  });
+
+  it("la clase sale con su nombre", () => {
+    expect(textoDeLaClase("FACTURA")).toBe("Factura");
+    expect(textoDeLaClase("NOTA_DE_DEBITO")).toBe("Nota de débito");
+    expect(textoDeLaClase("NOTA_DE_CREDITO")).toBe("Nota de crédito");
+  });
+});
+
+describe("exportarElLibroIva", () => {
+  const contexto = { ahora: new Date("2026-12-05T15:00:00Z") } as ContextoOperativo;
+  const pedido = { desde: rango.desde, hasta: rango.hasta };
+  const exportar = (
+    respuestaDelLibro:
+      ReturnType<typeof ok<ReturnType<typeof armarElLibro>>> | ReturnType<typeof err>,
+  ) => {
+    const escritas: (readonly HojaDePlanilla[])[] = [];
+    const r = exportarElLibroIva(
+      {
+        consultas: () => ({
+          libroIvaCompras: () => Promise.resolve(respuestaDelLibro as never),
+        }),
+        escritor: {
+          escribir: (hojas) => {
+            escritas.push(hojas);
+            return Promise.resolve(new Uint8Array([1, 2, 3]));
+          },
+        },
+        respuesta: { registrar: () => undefined },
+      },
+      contexto,
+      pedido,
+    );
+    return { r, escritas };
+  };
+
+  it("el archivo lleva la MISMA hoja que la pantalla, con el nombre del período y la fecha de descarga", async () => {
+    const libro = armarElLibro([base], rango);
+    const { r, escritas } = exportar(ok(libro));
+    expect(await r).toEqual({
+      ok: true,
+      dato: {
+        nombre: "Libro_IVA_Compras_2026-10-01_2026-10-31_2026-12-05.xlsx",
+        contenido: new Uint8Array([1, 2, 3]),
+      },
+    });
+    expect(escritas).toEqual([[hojaDelLibroIva(libro)]]);
+  });
+
+  it("si la lectura rechaza, no se escribe ningún archivo", async () => {
+    const { r, escritas } = exportar(err("SIN_PERMISO"));
+    expect(await r).toMatchObject({ ok: false });
+    expect(escritas).toEqual([]);
   });
 });
