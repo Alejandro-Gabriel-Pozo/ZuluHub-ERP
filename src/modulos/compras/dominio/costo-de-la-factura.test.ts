@@ -5,6 +5,7 @@ import {
   leerMotivoDelCostoTomado,
   leerTomarElCosto,
   motivoDelCostoTomado,
+  prefijoDeLasTomasDeLaFactura,
 } from "./costo-de-la-factura";
 import { MAXIMO_DE_RENGLONES_DE_UNA_COMPRA } from "./registrar-compra";
 
@@ -45,6 +46,12 @@ describe("leerTomarElCosto", () => {
     ["clave que no es texto", { clave: 5, recepcionId: RECEPCION, linea: 1 }],
     ["recepción que no es UUID", { clave: CLAVE, recepcionId: "abc", linea: 1 }],
     ["recepción que no es texto", { clave: CLAVE, recepcionId: 7, linea: 1 }],
+    // Una lista de un solo texto se convierte en ese texto al compararla con la forma de UUID: la frena el control de tipo, no la forma.
+    ["clave que es una lista con un UUID", { clave: [CLAVE], recepcionId: RECEPCION, linea: 1 }],
+    [
+      "recepción que es una lista con un UUID",
+      { clave: CLAVE, recepcionId: [RECEPCION], linea: 1 },
+    ],
   ])("rechaza %s", (_n, valor) => {
     expect(leerTomarElCosto(valor)).toEqual({ ok: false, error: "IDENTIFICADOR_INVALIDO" });
   });
@@ -81,6 +88,17 @@ describe("el motivo del costo tomado", () => {
       comprobanteId: FACTURA,
       lineaDeFactura: 12,
     });
+  });
+
+  it("el prefijo alcanza a las tomas de cualquier línea de esa factura y a ninguna de otra", () => {
+    const prefijo = prefijoDeLasTomasDeLaFactura(FACTURA);
+    expect(prefijo).toBe(`COSTO-TOMADO-DE-LA-FACTURA:${FACTURA}:`);
+    for (const lineaDeFactura of [1, 12]) {
+      const motivo = motivoDelCostoTomado({ comprobanteId: FACTURA, lineaDeFactura });
+      expect(motivo.startsWith(prefijo)).toBe(true);
+    }
+    const otra = motivoDelCostoTomado({ comprobanteId: OTRA_FACTURA, lineaDeFactura: 1 });
+    expect(otra.startsWith(prefijo)).toBe(false);
   });
 
   it("entra en lo que la base acepta como texto de catálogo (sin guion bajo)", () => {
