@@ -55,7 +55,7 @@ export async function fichaDelHuespedEnTx(
     email: estadia.email,
     // Sin documento queda como alta rápida (`es_atajo`): se completa después.
     documento: conDocumento
-      ? { tipo: estadia.documentoTipo as string, numero: estadia.documentoNumero as string }
+      ? { tipo: estadia.documentoTipo, numero: estadia.documentoNumero }
       : null,
   });
   if (!alta.ok) {
