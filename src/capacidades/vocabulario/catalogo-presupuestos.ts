@@ -81,6 +81,10 @@ export const TEXTOS_DE_PRESUPUESTOS = {
   "presupuestos.plantilla.tipo_de_cuenta": dePlantilla("Tipo de cuenta"),
   "presupuestos.plantilla.cbu": dePlantilla("CBU"),
   "presupuestos.plantilla.alias": dePlantilla("Alias"),
+  "presupuestos.plantilla.titular": {
+    ...dePlantilla("Titular de la cuenta"),
+    fuente: { decision: "DEC-VEN-136" } as const,
+  },
   "presupuestos.plantilla.responsable": dePlantilla("Firmante"),
   "presupuestos.plantilla.cargo": dePlantilla("Cargo"),
   "presupuestos.plantilla.imagen_rubrica": dePlantilla("Imagen de la firma"),

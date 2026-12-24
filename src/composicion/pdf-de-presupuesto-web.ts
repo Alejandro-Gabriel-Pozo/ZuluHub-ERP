@@ -66,6 +66,7 @@ export function hojaDelPresupuesto(d: DocumentoDePresupuesto): HojaDePresupuesto
     ...par("presupuestos.plantilla.tipo_de_cuenta", p.tipoDeCuenta),
     ...par("presupuestos.plantilla.cbu", p.cbu),
     ...par("presupuestos.plantilla.alias", p.alias),
+    ...par("presupuestos.plantilla.titular", p.titular),
   ];
   const pie = [
     ...par("presupuestos.plantilla.telefono", m.telefono),

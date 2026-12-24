@@ -273,6 +273,14 @@ export const FICHA_DE_LA_PLANTILLA_DE_PRESUPUESTO = {
     },
     "presupuestos.plantilla.cbu": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
     "presupuestos.plantilla.alias": { usos: [DE_LA_PAGINA_DE_PLANTILLA], fuente: DE_LA_PLANTILLA },
+    "presupuestos.plantilla.titular": {
+      usos: [DE_LA_PAGINA_DE_PLANTILLA],
+      fuente: {
+        decidio: 'El dueño, 24/12/2026: «Campo nuevo "Titular de la cuenta"» (DEC-VEN-136)',
+        donde:
+          "arquitectura/decisiones/registro/DEC-VEN-136.json del repositorio de código; falta asentarlo en Pedernal-docs",
+      },
+    },
     "presupuestos.plantilla.responsable": {
       usos: [DE_LA_PAGINA_DE_PLANTILLA],
       fuente: DE_LA_PLANTILLA,

@@ -2,6 +2,7 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import {
   guardarLaPlantilla,
+  proponerElTitular,
   verLaPlantilla,
   type ImagenElegida,
 } from "../../../src/composicion/plantilla-de-presupuesto-web";
@@ -30,6 +31,9 @@ export type FijadoPorLaPagina = Readonly<{
 
 export const cargarLaPlantilla = (contexto: ContextoOperativo) =>
   verLaPlantilla(dependencias, contexto);
+
+export const cargarElTitularPropuesto = (contexto: ContextoOperativo) =>
+  proponerElTitular(dependencias, contexto);
 
 async function imagenElegida(datos: FormData, campo: string): Promise<ImagenElegida | null> {
   const archivo = datos.get(campo);

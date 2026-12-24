@@ -56,3 +56,21 @@ export function armarVerPlantillaDePresupuesto(dependencias: DependenciasDePresu
     );
   };
 }
+
+/** La razón social de los Datos fiscales, para proponerla como «Titular de la cuenta» (DEC-VEN-136): solo a quien puede cambiar los datos de cobro. */
+export function armarVerTitularPropuesto(dependencias: DependenciasDePresupuestos) {
+  return async function verTitularPropuesto(
+    contexto: ContextoOperativo,
+  ): Promise<R<string | null>> {
+    return dependencias.transacciones.ejecutar(
+      { contexto, ...LECTURA },
+      async (tx): Promise<R<string | null>> => {
+        const previo = await prepararCaso(tx, contexto, dependencias.reglas, [
+          D.verTitularPropuesto.accion,
+        ]);
+        if (!previo.ok) return previo;
+        return ok(await tx.membreteDePresupuesto.razonSocial(contexto.empresaId, contexto.ahora));
+      },
+    );
+  };
+}
