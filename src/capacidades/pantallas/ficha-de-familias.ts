@@ -185,7 +185,7 @@ export const FICHA_DE_FAMILIAS = {
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
     "salon.texto.plano_editor_aviso_sin_guardar": {
-      usos: ["aviso junto a «Agregar producto» con interruptores sin guardar"],
+      usos: ["aviso junto a «Agregar producto» con cambios sin guardar"],
       fuente: REUSADO,
     },
     "catalogo.familia.titulo": {

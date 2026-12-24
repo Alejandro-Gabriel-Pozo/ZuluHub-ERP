@@ -129,6 +129,70 @@ describe("PantallaDeLaFamilia", () => {
     },
   );
 
+  it.each([390, 1280])(
+    "a %i px: cambiar solo un nombre avisa a la vista sin tener que bajar; los espacios de más no cuentan y volver atrás lo saca",
+    async (ancho) => {
+      await page.viewport(ancho, 600);
+      await render(ficha());
+      const aviso = () => page.getByText("Hay cambios sin guardar").elements();
+      const campo = page.getByLabelText("Nombre dentro de la familia").first();
+      const guardado = (campo.element() as HTMLInputElement).value;
+      await campo.fill(`  ${guardado}  `);
+      expect(aviso()).toHaveLength(0);
+      await campo.fill("Otro nombre");
+      await expect.element(page.getByText("Hay cambios sin guardar")).toBeVisible();
+      const cajaDelAviso = page
+        .getByText("Hay cambios sin guardar")
+        .element()
+        .getBoundingClientRect();
+      expect(cajaDelAviso.bottom).toBeLessThanOrEqual(window.innerHeight);
+      expect(campo.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(cajaDelAviso.top);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      await campo.fill(guardado);
+      await vi.waitFor(() => expect(aviso()).toHaveLength(0));
+    },
+  );
+
+  it("con un interruptor y un nombre cambiados, deshacer uno solo no saca el aviso; deshacer los dos sí", async () => {
+    await render(ficha());
+    const aviso = page.getByText("Hay cambios sin guardar");
+    const campo = page.getByLabelText("Nombre dentro de la familia").first();
+    const guardado = (campo.element() as HTMLInputElement).value;
+    const casilla = page.getByRole("checkbox").first();
+    tocar(casilla);
+    await campo.fill("Otro nombre");
+    tocar(casilla);
+    await expect.element(aviso).toBeVisible();
+    await campo.fill(guardado);
+    await vi.waitFor(() => expect(aviso.elements()).toHaveLength(0));
+  });
+
+  it("al guardar un nombre, la ficha que vuelve del servidor no tiene aviso", async () => {
+    const { rerender } = await render(ficha());
+    await page.getByLabelText("Nombre dentro de la familia").first().fill("Otro nombre ");
+    await expect.element(page.getByText("Hay cambios sin guardar")).toBeVisible();
+    const guardada = {
+      ...FAMILIA,
+      miembros: FAMILIA.miembros.map((m, i) =>
+        i === 0 ? { ...m, nombreEnLaFamilia: "Otro nombre" } : m,
+      ),
+    };
+    const armada = armarLaFichaDeFamilia(guardada, true);
+    await rerender(
+      conArmazon(
+        <PantallaDeLaFamilia
+          ficha={armada}
+          accionDeInterruptores={ok}
+          accionesDeQuitar={Object.fromEntries(armada.miembros.map((m) => [m.productoId, ok]))}
+          accionesDeNombre={Object.fromEntries(armada.miembros.map((m) => [m.productoId, ok]))}
+        />,
+      ),
+    );
+    await vi.waitFor(() =>
+      expect(page.getByText("Hay cambios sin guardar").elements()).toHaveLength(0),
+    );
+  });
+
   it("al guardar, la ficha que vuelve del servidor no tiene aviso", async () => {
     const { rerender } = await render(ficha());
     tocar(page.getByRole("checkbox").first());

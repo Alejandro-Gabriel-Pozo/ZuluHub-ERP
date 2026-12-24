@@ -3,8 +3,8 @@
   "fecha": "2026-12-23",
   "quien": "dueño",
   "tipo": "PERMISOS",
-  "estado": "CONFIRMADA",
-  "decision": "SUPUESTO: quien puede ver una tarifa ve el nombre de los productos que ella cobra, aunque no tenga permiso de ver productos. Nunca el catálogo entero; agregar un concepto sigue pidiéndolo.",
-  "que_cambia": "Sin esto, una empresa sin Catálogo o un rol sin ver productos no puede abrir la ficha de la tarifa.",
-  "donde": "Dueño 23/12/2026, hoja (vía Padre), punto 4: «A. 1 A, 2 A, 3 sí, 4 A, 5 B, 6 sí a los tres, 7 sí, 8 sí, 9 sí, 10 sí, 11 sí, 12 A, 13 A, 14 sí, 15 sí, 16 A, 17 sí, 18 A, 19 no.» src/modulos/tarifas/consultas/consultas.ts; aprobado por el orquestador 23/12/2026 (lo lleva al dueño)."
+  "estado": "CORREGIDA",
+  "decision": "SUPUESTO: quien ve una tarifa o la ficha de una estadía ve los nombres de lo que figura en ella, aunque no tenga permiso de ver productos. Nunca el catálogo; agregar un concepto sí lo pide.",
+  "que_cambia": "Condición del dueño sobre la ficha de la estadía: «solo los nombres de lo que figura en esa estadía, nunca el catálogo.» Sin esto, una empresa sin Catálogo no puede abrir la ficha de la tarifa.",
+  "donde": "Dueño (vía Padre): hoja del 23/12, punto 4, y del 23/12, acta A-65, punto 2. src/modulos/tarifas/consultas/consultas.ts"
 }
