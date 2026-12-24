@@ -10,6 +10,7 @@ import {
   prepararComando,
   traducir,
 } from "./comun";
+import { dejarConstanciaDeLinea } from "./constancia-de-linea";
 import type { DependenciasDeComandas, TxDeComandas } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
 import type { ErrorDeComandas } from "./errores";
@@ -65,6 +66,8 @@ async function cambiar(
   if (!(await tx.envios.cambiarSalida(empresaId, linea.id, entrada.salida))) {
     return err("LINEA_YA_ENVIADA");
   }
+  const cambio = { cuentaId: cuenta.id, lineaId: linea.id, persona: persona.valor };
+  await dejarConstanciaDeLinea(tx, contexto, { ...cambio, que: "SALIDA", salida: entrada.salida });
   return ok({ salida: entrada.salida, yaEstaba: false });
 }
 
