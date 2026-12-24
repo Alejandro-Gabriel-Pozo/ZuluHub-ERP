@@ -70,6 +70,7 @@ export function PantallaDeFichaDeUsuario({
             .join("|")}
           accion={sucursales.accion}
           editor={sucursales.editor}
+          variante={rol === null ? "primaria" : "secundaria"}
         />
       )}
       {ficha.desactivar === null || desactivar === undefined ? null : (
@@ -79,7 +80,12 @@ export function PantallaDeFichaDeUsuario({
       )}
       {ficha.reactivar === null ? null : (
         <div className={estilos["acciones"]}>
-          <EnlaceDeAccion href={ficha.reactivar.href}>{ficha.reactivar.texto}</EnlaceDeAccion>
+          <EnlaceDeAccion
+            href={ficha.reactivar.href}
+            variante={rol === null && sucursales === null ? "primaria" : "secundaria"}
+          >
+            {ficha.reactivar.texto}
+          </EnlaceDeAccion>
         </div>
       )}
     </div>

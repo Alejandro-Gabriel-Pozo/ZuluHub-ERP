@@ -31,7 +31,7 @@ export function FormularioDeFiltrosDeCompras({
   const [desde, setDesde] = useState(filtro.desde ?? "");
   const [hasta, setHasta] = useState(filtro.hasta ?? "");
   return (
-    <FormularioDeFiltros accion={accion} aplicar={textos.aplicar}>
+    <FormularioDeFiltros accion={accion} aplicar={textos.aplicar} variante="secundaria">
       <OpcionesExcluyentes
         dato="estado-de-compra-de-busqueda"
         nombre="estado"
