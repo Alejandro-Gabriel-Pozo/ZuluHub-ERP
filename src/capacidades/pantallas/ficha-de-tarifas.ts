@@ -180,6 +180,7 @@ export const FICHA_DE_TARIFAS = {
     "reservas.tarifas.ya_tiene": de(USO_DEL_MODELO),
     "reservas.error.demasiadas_sucursales": de("respuesta del servidor"),
     "reservas.error.demasiados_precios": de("respuesta del servidor"),
+    "reservas.error.tarifa_en_guardado": de("respuesta del servidor"),
     "reservas.capacidad.resumen.adultos": de(USO_DEL_MODELO, "columna de la grilla"),
     "reservas.capacidad.resumen.adulto": de(USO_DEL_MODELO, "columna de la grilla"),
     "reservas.tarifas.feriados": de(USO_DEL_MODELO, "título de la sección"),
