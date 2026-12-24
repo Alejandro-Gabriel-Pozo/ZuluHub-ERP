@@ -11,6 +11,14 @@ BEGIN
      OR to_regclass('public.version_de_plantilla') IS NULL OR to_regclass('public.version_de_rol') IS NULL THEN
     RAISE EXCEPTION '0252 necesita 0094, 0223 y 0241 aplicadas antes' USING ERRCODE = '55000';
   END IF;
+  -- El control de delegados mira los roles de TODAS las empresas: si quien migra no evade RLS vería cero filas y pasaría en falso.
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND (rolsuper OR rolbypassrls)) THEN
+    RAISE EXCEPTION '0252 necesita que el rol que migra evada RLS (superusuario o BYPASSRLS)' USING ERRCODE = '55000';
+  END IF;
+  -- Un piso distinto ya puesto por la plataforma no se pisa ni se ignora: se frena.
+  IF EXISTS (SELECT 1 FROM public.piso_de_plataforma WHERE accion = 'presupuestos.configurar_documento' AND tipo <> 'SOLO_GERENTE') THEN
+    RAISE EXCEPTION 'la plantilla del presupuesto ya tiene otro piso: resolverlo antes de migrar' USING ERRCODE = '55000';
+  END IF;
   -- Con las tablas tomadas, nadie delega entre el control y el piso.
   LOCK TABLE public.version_de_plantilla, public.version_de_rol IN SHARE ROW EXCLUSIVE MODE;
   IF EXISTS (

@@ -15,6 +15,10 @@ BEGIN
   IF to_regprocedure('public.presupuesto_datos_de_cobro_solo_gerente()') IS NULL THEN
     RAISE EXCEPTION '0241 no está aplicada' USING ERRCODE = '55000';
   END IF;
+  -- 0252 reemplazó la función: revertir 0241 con ella puesta dejaría los datos de cobro sin control.
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'plantilla_de_presupuesto' AND column_name = 'titular') THEN
+    RAISE EXCEPTION '0252 sigue aplicada: revertirla primero' USING ERRCODE = '55000';
+  END IF;
   LOCK TABLE public.version_de_plantilla, public.version_de_rol IN SHARE ROW EXCLUSIVE MODE;
   IF EXISTS (
        SELECT 1 FROM public.version_de_plantilla v
