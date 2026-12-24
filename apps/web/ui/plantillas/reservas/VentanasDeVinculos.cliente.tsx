@@ -5,6 +5,7 @@ import { Aviso } from "../../componentes/Aviso";
 import { Casilla } from "../../componentes/Casilla";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import type { VinculosArmados } from "./modelo-de-vinculos";
+import { Texto } from "../../primitivas/Texto";
 import { VentanaDeReservas } from "./VentanaDeReservas.cliente";
 
 type Vincular = NonNullable<NonNullable<VinculosArmados>["vincular"]>;
@@ -95,10 +96,10 @@ export function VentanaDeDesvincular({
       completo
       proposito="confirmar"
     >
-      <p>
+      <Texto>
         <b>{sucursal}</b>
-      </p>
-      <p>{aviso}</p>
+      </Texto>
+      <Texto>{aviso}</Texto>
     </VentanaDeReservas>
   );
 }

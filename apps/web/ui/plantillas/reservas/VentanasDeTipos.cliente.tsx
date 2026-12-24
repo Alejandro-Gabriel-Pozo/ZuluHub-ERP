@@ -19,6 +19,7 @@ import {
 } from "./modelo-de-reservas";
 import type { SelectorDeTipoDeEmpresa } from "./modelo-de-tipos-de-empresa";
 import estilos from "./Reservas.module.css";
+import { Texto } from "../../primitivas/Texto";
 import { VentanaDeReservas } from "./VentanaDeReservas.cliente";
 
 /**
@@ -257,7 +258,7 @@ export function VentanaDeBajaDeTipoDeEmpresa({
       completo
       proposito="confirmar"
     >
-      <p>{nombre}</p>
+      <Texto>{nombre}</Texto>
     </VentanaDeReservas>
   );
 }

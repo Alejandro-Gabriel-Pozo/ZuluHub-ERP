@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Campo } from "../../componentes/Campo";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import type { TextosDeFeriados } from "./modelo-de-feriados";
+import { Texto } from "../../primitivas/Texto";
 import { VentanaDeReservas } from "./VentanaDeReservas.cliente";
 
 /** «Agregar feriado» y «Dar de baja» (maqueta aprobada, DEC-RES-077). La validez la decide el servidor. */
@@ -62,7 +63,7 @@ export function VentanaDeBajaDeFeriado({
       completo
       proposito="confirmar"
     >
-      <p>{detalle}</p>
+      <Texto>{detalle}</Texto>
     </VentanaDeReservas>
   );
 }
