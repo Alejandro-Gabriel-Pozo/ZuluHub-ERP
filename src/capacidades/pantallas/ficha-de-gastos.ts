@@ -242,7 +242,7 @@ export const FICHA_DE_GASTOS = {
     },
     "compras.error.diferencia_no_se_reparte": {
       usos: [
-        "el alta de un gasto repartido entre dos o más sucursales con la diferencia fuera del tope (`DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE`)",
+        "el alta y «Ajustar imputación» de un gasto repartido entre dos o más sucursales con la diferencia fuera del tope (`DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE`)",
       ],
       fuente: DEL_TOPE_EN_GASTOS,
     },

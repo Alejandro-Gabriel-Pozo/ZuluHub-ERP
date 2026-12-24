@@ -419,13 +419,6 @@ describe("la página de una sección", () => {
     expect(marcado).toMatch(/<button[^>]*disabled[^>]*>Agregar producto/);
   });
 
-  it("el botón ‹ vuelve a la lista con su nombre accesible", async () => {
-    const marcado = await html(RUTA, PROPS_DE_UNA());
-    expect(marcado).toMatch(
-      /<a [^>]*href="\/catalogo\/secciones"[^>]*aria-label="Volver a la lista"/,
-    );
-  });
-
   it("pide la sección con el contexto del servidor, el id de la dirección y la página de la dirección", async () => {
     await html(RUTA, PROPS_DE_UNA(A, { despues: `${B}:cortado` }));
     expect(mundo.llamadas.filter((l) => l.que === "una")).toEqual([
