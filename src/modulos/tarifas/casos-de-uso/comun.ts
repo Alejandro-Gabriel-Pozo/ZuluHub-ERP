@@ -60,7 +60,7 @@ export async function exigirLaSucursal(
 export type GrupoDeTarifas = Readonly<{ tarifa: Tarifa; miembros: readonly Tarifa[] }>;
 
 /**
- * La tarifa y las que van vinculadas con ella (una sola si no está vinculada), tomadas `FOR UPDATE` en orden de id (así dos operaciones a la vez sobre el mismo grupo no se traban entre
+ * La tarifa y las que van vinculadas con ella (una sola si no está vinculada), tomadas (`FOR NO KEY UPDATE`) en orden de id (así dos operaciones a la vez sobre el mismo grupo no se traban entre
  * sí) y TODAS con su sucursal en el alcance de quien actúa: con una sola fuera, no se hace nada (DEC-RES-088 y DEC-RES-089).
  */
 export async function grupoBloqueado(
@@ -78,6 +78,7 @@ export async function grupoBloqueado(
   const tomadas: Tarifa[] = [];
   for (const id of [...ids].sort()) {
     const tomada = await tx.tarifas.bloquearTarifa(empresaId, id);
+    if (tomada === "EN_GUARDADO") return err("TARIFA_EN_GUARDADO");
     if (tomada === null) return err("TARIFA_NO_ENCONTRADA");
     tomadas.push(tomada);
   }
@@ -122,7 +123,7 @@ async function cerrarCarga(
 ): Promise<R<Tarifa>> {
   if (tarifa.version !== versionEsperada) return err("VERSION_DESACTUALIZADA");
   const tocada = await tx.tarifas.tocarTarifa(contexto.empresaId, tarifa.id, tarifa.version);
-  // Con la tarifa tomada FOR UPDATE nadie la cambió entre medio: si no escribió, es un estado imposible y no se confirma nada.
+  // Con la tarifa tomada nadie la cambió entre medio: si no escribió, es un estado imposible y no se confirma nada.
   if (tocada === null) throw new Error("la tarifa no se pudo marcar estando tomada");
   return ok(tocada);
 }

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-SAL-021",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "«Cerrar cuenta sin consumo» con permiso propio (gerente y administrador): anula los platos, pide motivo y no cobra nada.",
+  "que_cambia": "Se rechaza con un cobro parcial (primero se devuelve). Con un plato nuevo o un cobro a la vez pasa una sola acción. El stock, como al anular un plato. El mensaje del último plato dice a quién pedirlo. Reporte de cerradas por usuario y día.",
+  "donde": "Dueño 24/12/2026, hoja 8 (vía Padre), punto 6. Respuesta: «1 A, 2 A, 3 A y permisos A, 4 A, 5 A, 6 A.» Texto completo: acta A-69."
+}

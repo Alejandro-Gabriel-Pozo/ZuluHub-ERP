@@ -64,9 +64,9 @@ export function traducirErrorAlModificarLaEstadia(error: unknown): unknown {
 
 /** Las tarifas (DEC-RES-066): la versión vieja tiene su aviso propio; lo demás, como `traducirErrorDeReservas`. */
 export function traducirErrorDeTarifas(error: unknown): unknown {
-  return error === "VERSION_DESACTUALIZADA"
-    ? { codigo: "RESERVAS_TARIFA_CAMBIO" }
-    : traducirErrorDeReservas(error);
+  if (error === "VERSION_DESACTUALIZADA") return { codigo: "RESERVAS_TARIFA_CAMBIO" };
+  if (error === "TARIFA_EN_GUARDADO") return { codigo: "RESERVAS_TARIFA_EN_GUARDADO" };
+  return traducirErrorDeReservas(error);
 }
 
 /** El genérico ya como respuesta: un pedido sin la forma pedida, sin sucursal con la que trabajar, o de un tipo o una habitación que no es de esa sucursal. */

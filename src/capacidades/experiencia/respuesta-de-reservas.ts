@@ -20,6 +20,7 @@ export const CLAVES_DE_ERRORES_DE_RESERVAS = {
   RESERVAS_TARIFA_YA_EXISTE: "reservas.error.tarifa_ya_existe",
   RESERVAS_FERIADO_YA_EXISTE: "reservas.error.feriado_ya_existe",
   RESERVAS_TARIFA_CAMBIO: "reservas.error.tarifa_cambio",
+  RESERVAS_TARIFA_EN_GUARDADO: "reservas.error.tarifa_en_guardado",
   RESERVAS_CONCEPTO_YA_ESTA: "reservas.error.concepto_ya_esta",
   RESERVAS_CONCEPTO_BASE: "reservas.error.concepto_base",
   RESERVAS_TEMPORADA_SUPERPUESTA: "reservas.error.temporada_superpuesta",
