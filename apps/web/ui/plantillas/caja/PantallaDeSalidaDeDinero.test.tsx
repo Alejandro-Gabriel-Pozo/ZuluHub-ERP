@@ -3,6 +3,7 @@ import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { GENERICO, INESPERADO } from "./ayudas-de-pruebas";
+import { renglonesSinPisarseNiSalirse } from "./renglones-con-letra-grande";
 import { PantallaDeSalidaDeDinero } from "./PantallaDeSalidaDeDinero";
 
 /**
@@ -362,4 +363,23 @@ describe("pantalla «Salida de dinero»", () => {
     );
     expect(segundo?.claveDeIdempotencia).not.toBe(primero?.claveDeIdempotencia);
   });
+});
+
+describe("renglones con letra grande", () => {
+  it.each([360, 390, 1280])(
+    "a %i px y 24 px de letra: la salida registrada nada se pisa ni corre la página de costado",
+    async (ancho) => {
+      await page.viewport(ancho, 1400);
+      await render(pantalla(armar().acciones));
+      await cargar();
+      await userEvent.click(page.getByRole("button", { name: "Registrar salida" }));
+      await expect.element(page.getByText("Salida registrada")).toBeVisible();
+      document.documentElement.style.fontSize = "24px";
+      try {
+        renglonesSinPisarseNiSalirse();
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
+    },
+  );
 });

@@ -496,3 +496,27 @@ describe("el aviso de la hoja «Anular» según quién mira (DEC-CAJ-145)", () =
     expect(document.body.textContent).not.toContain("usá «Devolver»");
   });
 });
+
+describe("«Ingreso de dinero» con letra grande", () => {
+  it.each([360, 390])(
+    "a %i px y 24 px: un importe largo recién registrado y la lista no corren la página de costado",
+    async (ancho) => {
+      await page.viewport(ancho, 844);
+      document.documentElement.style.fontSize = "24px";
+      try {
+        const ingresos = [listado({ importe: { monto: "1234567.89" } })];
+        await render(pantalla(armar().acciones, [{ ...CAJA, ingresos }]));
+        await userEvent.selectOptions(page.getByLabelText("Medio"), "m-tr");
+        await userEvent.selectOptions(page.getByLabelText("Cuenta de cobro"), "cu-1");
+        await userEvent.fill(page.getByLabelText("Importe"), "1234567,89");
+        await userEvent.fill(page.getByLabelText("Por qué se cobró"), "Seña");
+        await userEvent.fill(page.getByLabelText("Quién pagó"), "Persona de ejemplo");
+        await userEvent.click(boton("Registrar ingreso"));
+        await expect.element(page.getByText("Ingreso registrado")).toBeVisible();
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
+    },
+  );
+});

@@ -60,7 +60,7 @@ export function ListaDeIngresos({
   const motivo = permisoDeDevolver.motivo;
   const primero = ingresos.find((i) => !i.anulado && i.id !== abierta?.id)?.id;
   return (
-    <ul aria-label={texto({}, "caja.ingreso.titulo")}>
+    <ul className={estilos["lista"]} aria-label={texto({}, "caja.ingreso.titulo")}>
       {ingresos.map((ingreso) => (
         <li key={ingreso.id} className={estilos["tarjeta"]}>
           <div className={estilos["renglon"]}>
