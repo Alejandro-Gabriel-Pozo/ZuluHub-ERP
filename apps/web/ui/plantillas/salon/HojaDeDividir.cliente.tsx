@@ -89,6 +89,7 @@ export function HojaDeDividir({
           ))}
         </ul>
         {error === null ? null : <ErrorDeRespuesta error={error} />}
+        <p>{textos.noSeDeshace}</p>
         <div className={estilos["acciones"]}>
           <Boton variante="secundaria" deshabilitado={ocupado} alTocar={alCancelar}>
             {textos.cancelar}

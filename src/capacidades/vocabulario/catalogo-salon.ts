@@ -113,6 +113,18 @@ export const TEXTOS_DE_SALON = {
     porDefecto: "El centavo que sobra va a la Cuenta 1",
   },
   "salon.texto.unir_division_hecha": { porDefecto: "División confirmada" },
+  // Dueño, 24/12/2026, hoja 11 punto 5 (DEC-SAL-025): en la hoja de dividir, antes de confirmar.
+  "salon.texto.dividir_no_se_deshace": {
+    porDefecto: "Esto no se deshace. Si te equivocás, corregí plato por plato.",
+    largoMaximo: 70,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/textos-de-dividir.ts",
+        nombre: "textosDeDividir",
+      },
+    ],
+  },
   "salon.texto.unir_unir_con_otra_mesa": { porDefecto: "Unir con otra mesa" },
   "salon.texto.unir_unir_la_mesa": { porDefecto: "Unir la mesa" },
   "salon.texto.unir_en_la_mesa": { porDefecto: "en la mesa" },
