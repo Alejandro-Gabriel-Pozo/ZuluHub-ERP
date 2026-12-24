@@ -1,6 +1,6 @@
 /**
- * Los textos de la sección «Adjuntos» del detalle de una factura (prefijo `compras.adjuntos.`). Los aceptó el orquestador sobre el inventario de la sesión (delegación fila 173, 24/12/2026; DEC-COM-244); «Anulado» y «Archivo» son SUPUESTO
- * (DEC-COM-244) hasta que se confirmen. Su propio archivo para que `catalogo-compras.ts` no pase el tope de líneas.
+ * Los textos de la sección «Adjuntos» del detalle de una factura (prefijo `compras.adjuntos.`). Los aceptó el orquestador sobre el inventario de la sesión (delegación fila 173, 24/12/2026; DEC-COM-245); «Anulado» y «Archivo» son SUPUESTO
+ * (DEC-COM-245) hasta que se confirmen. Su propio archivo para que `catalogo-compras.ts` no pase el tope de líneas.
  */
 const usos = [
   {
@@ -12,7 +12,7 @@ const usos = [
 const texto = (porDefecto: string, largoMaximo?: number) => ({
   porDefecto,
   usos,
-  fuente: { decision: "DEC-COM-244" } as const,
+  fuente: { decision: "DEC-COM-245" } as const,
   ...(largoMaximo === undefined ? {} : { largoMaximo }),
 });
 

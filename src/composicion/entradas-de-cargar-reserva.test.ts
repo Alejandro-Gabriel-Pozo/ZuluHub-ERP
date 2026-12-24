@@ -3,7 +3,7 @@ import { leerElPedidoDeCrearReserva } from "./entradas-de-cargar-reserva";
 
 /**
  * La entrada de «Cargar reserva» (maqueta v1, DEC-RES-043): lista de permitidos (solo las claves del esquema; empresa, persona y sucursal no se pueden mandar), la forma de cada dato (ids, fechas,
- * adultos y menores de uno o dos dígitos, hasta veinte habitaciones) y lo opcional ausente. Previene: que el navegador fije la empresa o la sucursal, un id sin forma o un número de JavaScript como importe.
+ * adultos y menores de uno o dos dígitos, hasta veinte habitaciones) y lo opcional ausente. Previene: que el navegador fije la empresa o la sucursal, un id sin forma o un precio cargado desde acá.
  */
 const ID = "11111111-1111-4111-8111-111111111111";
 const HAB = "22222222-2222-4222-8222-222222222222";
@@ -60,18 +60,23 @@ describe("leerElPedidoDeCrearReserva", () => {
             camaId: CAMA,
             adultos: 3,
             menores: 12,
-            importePactado: "10.50",
           },
         ],
       },
     });
   });
 
+  it("un importe que llegue no se lee: la reserva se carga sin precio", () => {
+    const r = leerElPedidoDeCrearReserva(
+      pedido({ habitaciones: [habitacion({ importePactado: 1500.5 })] }),
+    );
+    expect(r.ok && Object.keys(r.valor.habitaciones[0] ?? {})).not.toContain("importePactado");
+  });
+
   it("lo opcional que falta queda sin dato", () => {
     const r = leerElPedidoDeCrearReserva(pedido());
     expect(r.ok && r.valor.habitaciones[0]).toMatchObject({
       camaId: undefined,
-      importePactado: undefined,
     });
     expect(r.ok && r.valor.telefono).toBeUndefined();
     expect(r.ok && r.valor.nota).toBeUndefined();
@@ -127,7 +132,6 @@ describe("leerElPedidoDeCrearReserva", () => {
     ["adultos negativos", { adultos: "-1" }],
     ["adultos como número de JavaScript", { adultos: 2 }],
     ["menores vacíos", { menores: "" }],
-    ["importe como número de JavaScript", { importePactado: 1500.5 }],
   ])("una habitación con %s es inválida", (_caso, resto) => {
     expect(leerElPedidoDeCrearReserva(pedido({ habitaciones: [habitacion(resto)] }))).toEqual({
       ok: false,

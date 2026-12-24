@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { err, ok } from "../primitivas/resultado/resultado";
 import type { ContextoOperativo } from "../contexto/contexto";
-import { guardarLaPlantilla, verLaPlantilla } from "./plantilla-de-presupuesto-web";
+import {
+  guardarLaPlantilla,
+  proponerElTitular,
+  verLaPlantilla,
+} from "./plantilla-de-presupuesto-web";
 import type { DependenciasDePresupuestosWeb } from "./presupuestos-web";
 
 /**
@@ -18,6 +22,7 @@ const datos = {
   alias: "",
   firmante: "Persona",
   cargo: "Gerencia",
+  titular: "",
 };
 const pedido = {
   claveDeGuardado: ID,
@@ -95,6 +100,7 @@ describe("la ficha de la plantilla", () => {
           alias: null,
           firmante: "Persona",
           cargo: "Gerencia",
+          titular: "",
         },
         firma,
       }),
@@ -103,5 +109,28 @@ describe("la ficha de la plantilla", () => {
       ok: true,
       dato: { version: 3, datos, firma },
     });
+  });
+});
+
+describe("la razón social propuesta como titular", () => {
+  function conRazonSocial(razonSocial: string | null) {
+    const ver = vi.fn(() => Promise.resolve(ok(razonSocial)));
+    const d = {
+      consultas: () => ({ verTitularPropuesto: ver }),
+      respuesta: { registrar: () => undefined },
+    } as unknown as DependenciasDePresupuestosWeb;
+    return { d, ver };
+  }
+
+  it("sin plantilla guardada viene propuesta; sin Datos fiscales, vacía", async () => {
+    const { d } = conRazonSocial("Hostería de Prueba SRL");
+    expect(await proponerElTitular(d, contexto, false)).toBe("Hostería de Prueba SRL");
+    expect(await proponerElTitular(conRazonSocial(null).d, contexto, false)).toBe("");
+  });
+
+  it("con una plantilla guardada no se propone: el titular borrado no vuelve, tampoco al cambiar otro dato", async () => {
+    const { d, ver } = conRazonSocial("Hostería de Prueba SRL");
+    expect(await proponerElTitular(d, contexto, true)).toBe("");
+    expect(ver).not.toHaveBeenCalled();
   });
 });

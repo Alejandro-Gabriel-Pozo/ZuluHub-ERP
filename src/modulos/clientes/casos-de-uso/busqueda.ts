@@ -6,7 +6,12 @@ import {
   normalizarParaBusqueda,
   ordenarCoincidencias,
 } from "../dominio/busqueda";
-import { documentoBuscadoDesdeTexto } from "../dominio/documento";
+import {
+  documentoBuscadoDesdeTexto,
+  documentoDeParteDesdeDatos,
+  documentoNormalizado,
+  type DatosDeDocumento,
+} from "../dominio/documento";
 import { razonesDeDuplicado } from "../dominio/duplicados";
 import { esRolDeParte, type RolDeParte } from "../dominio/roles";
 import type { Parte } from "../persistencia/modelo";
@@ -87,6 +92,25 @@ export function rolesActivosPorParte(
 
 /** El nombre para mostrar de una parte (el que usan las listas y las fichas). */
 export const nombreParaMostrar = (parte: Parte): string => nombreCompletoDeParte(parte);
+
+export type ParteDeUnDocumento = Readonly<{ id: string; nombre: string; activa: boolean }>;
+
+/** La parte de ESTA empresa con ese documento (de una persona), activa o no; `null` si no hay ninguna o lo escrito no es un documento completo. */
+export async function parteDelDocumentoDentro(
+  tx: Pick<TxDeConsultasDeClientes, "partes">,
+  contexto: ContextoOperativo,
+  datos: DatosDeDocumento,
+): Promise<ParteDeUnDocumento | null> {
+  const documento = documentoDeParteDesdeDatos("HUMANA", datos);
+  if (!documento.ok) return null;
+  const parte = await tx.partes.porDocumento(
+    contexto.empresaId,
+    documentoNormalizado(documento.valor),
+  );
+  return parte === null
+    ? null
+    : { id: parte.id, nombre: nombreParaMostrar(parte), activa: parte.estado === "ACTIVA" };
+}
 
 /**
  * Buscar partes (E9 §3.1): documento idéntico primero, luego los nombres que empiezan con lo escrito y al final los que lo contienen; paginada por la

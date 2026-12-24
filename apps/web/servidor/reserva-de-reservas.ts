@@ -21,6 +21,7 @@ import { vincularLaReservaConElCliente } from "../../../src/composicion/reserva-
 import {
   cambiarElProductoDeLaHabitacion,
   clientesParaLaReserva,
+  fichaDelTitularDeLaReserva,
   editarLaHabitacion,
   reprogramarLaHabitacion,
   vincularLaHabitacionConCliente,
@@ -193,6 +194,18 @@ export function cargarLosClientesDeLaReserva(
   return clientesParaLaReserva(
     { consultas: web.consultasDeClientes, respuesta: dependenciasDeSesion.respuesta },
     contexto,
+  );
+}
+
+/** La ficha que ya tiene el documento del titular, para proponerla; `null` sin permiso de Clientes, sin documento o si no hay. */
+export function cargarLaFichaDelTitular(
+  contexto: ContextoOperativo,
+  titular: Readonly<{ documentoTipo: string | null; documentoNumero: string | null }>,
+): Promise<ClienteDeLaReserva | null> {
+  return fichaDelTitularDeLaReserva(
+    { consultas: web.consultasDeClientes, respuesta: dependenciasDeSesion.respuesta },
+    contexto,
+    titular,
   );
 }
 

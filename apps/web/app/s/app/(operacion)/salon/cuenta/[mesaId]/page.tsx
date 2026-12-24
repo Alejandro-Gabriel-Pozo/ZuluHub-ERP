@@ -15,6 +15,7 @@ import {
   nuevoIdDeCuentaDeMesa,
 } from "../../../../../../../servidor/salon";
 import {
+  puedeCerrarSinConsumo,
   puedeCobrarLaMesa,
   puedeDividirCuentas,
   puedeUnirMesas,
@@ -44,6 +45,7 @@ import {
   corregirComensalesAccion,
   dividirCuentaAccion,
   cambiarDeMesaAccion,
+  cerrarSinConsumoAccion,
   cambiarNotaAccion,
   cambiarSalidaAccion,
   unirMesasAccion,
@@ -115,6 +117,7 @@ export default async function PaginaDeLaMesa({ params }: PropsDePagina) {
       cobrar: (conCuenta || mesa.cuentasHijas.length > 0) && (await puedeCobrarLaMesa(contexto)),
       unir: conCuenta && (await puedeUnirMesas(contexto)),
       dividir: conCuenta && (await puedeDividirCuentas(contexto)),
+      cerrarSinConsumo: conPedido && (await puedeCerrarSinConsumo(contexto)),
     };
     // Las mesas a las que se puede unir esta: solo si se ofrece unir; si no se pudo leer el mapa, no se ofrece.
     const mapa = cocina.unir ? await cargarElMapaDeMesas({ filtro: "TODAS" }) : null;
@@ -151,6 +154,7 @@ export default async function PaginaDeLaMesa({ params }: PropsDePagina) {
             cambiarDeMesa: cambiarDeMesaAccion,
             unir: unirMesasAccion,
             dividir: dividirCuentaAccion,
+            cerrarSinConsumo: cerrarSinConsumoAccion,
             enviar: enviarACocinaAccion,
             pedirQueSalga: pedirQueSalgaAccion,
             anular: anularItemEnviadoAccion,

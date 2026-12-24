@@ -987,6 +987,14 @@
       "decision": "DEC-RES-049"
     }
   },
+  "reservas.reserva.ficha_desactivada": {
+    "porDefecto": "Esta persona ya tiene una ficha desactivada. Pedile a quien administra los clientes que la active.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-109"
+    },
+    "largoMaximo": 120
+  },
   "reservas.reserva.vincular_pregunta": {
     "porDefecto": "¿Vincular a {nombre}? No se puede deshacer.",
     "usos": ["DE_FICHA"],

@@ -335,6 +335,13 @@
       "decision": "DEC-VEN-126"
     }
   },
+  "presupuestos.plantilla.titular": {
+    "porDefecto": "Titular de la cuenta",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-136"
+    }
+  },
   "presupuestos.plantilla.responsable": {
     "porDefecto": "Firmante",
     "usos": ["DE_FICHA"],

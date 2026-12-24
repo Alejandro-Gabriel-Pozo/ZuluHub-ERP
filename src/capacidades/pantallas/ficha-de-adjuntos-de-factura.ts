@@ -6,7 +6,7 @@ const FUENTE = {
   decidio:
     "El orquestador por delegación del dueño (fila 173), 24/12/2026, sobre el inventario de Pagos",
   donde:
-    "Pedernal-docs, decisiones-del-dueno-2026-11.md, fila 173 (la delegación); DEC-COM-244; permisos DEC-COM-192 y 242, tamaño DEC-COM-193, anulados DEC-COM-243",
+    "Pedernal-docs, decisiones-del-dueno-2026-11.md, fila 173 (la delegación); DEC-COM-245; permisos DEC-COM-192 y 242, tamaño DEC-COM-193, anulados DEC-COM-243",
 };
 const texto = (uso: string) => ({ usos: [`adjuntos de la factura: ${uso}`], fuente: FUENTE });
 

@@ -1908,7 +1908,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-244"
+      "decision": "DEC-COM-245"
     }
   },
   "compras.adjuntos.vacio": {
@@ -1921,7 +1921,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-244"
+      "decision": "DEC-COM-245"
     }
   },
   "compras.adjuntos.archivo": {
@@ -1934,7 +1934,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-244"
+      "decision": "DEC-COM-245"
     }
   },
   "compras.adjuntos.subir": {
@@ -1947,7 +1947,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-244"
+      "decision": "DEC-COM-245"
     }
   },
   "compras.adjuntos.subiendo": {
@@ -1960,7 +1960,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-244"
+      "decision": "DEC-COM-245"
     }
   },
   "compras.adjuntos.descargar": {
@@ -1973,7 +1973,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-244"
+      "decision": "DEC-COM-245"
     }
   },
   "compras.adjuntos.anular": {
@@ -1986,7 +1986,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-244"
+      "decision": "DEC-COM-245"
     }
   },
   "compras.adjuntos.anulado": {
@@ -1999,7 +1999,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-244"
+      "decision": "DEC-COM-245"
     }
   },
   "compras.adjuntos.motivo": {
@@ -2012,7 +2012,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-244"
+      "decision": "DEC-COM-245"
     }
   },
   "compras.adjuntos.error_tipo": {
@@ -2025,7 +2025,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-244"
+      "decision": "DEC-COM-245"
     },
     "largoMaximo": 120
   },
@@ -2039,7 +2039,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-244"
+      "decision": "DEC-COM-245"
     },
     "largoMaximo": 120
   },
@@ -2053,7 +2053,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-244"
+      "decision": "DEC-COM-245"
     },
     "largoMaximo": 120
   },
@@ -2067,7 +2067,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-244"
+      "decision": "DEC-COM-245"
     },
     "largoMaximo": 120
   },
@@ -2081,7 +2081,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-244"
+      "decision": "DEC-COM-245"
     },
     "largoMaximo": 120
   },

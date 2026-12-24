@@ -34,6 +34,7 @@ const dependencias: DependenciasDeCierreWeb = {
   consultasDeSalon: web.consultasDeSalon,
   consultasDeRubros: web.consultasDeCompras,
   consultasDeIdentidad: web.consultasDeIdentidad,
+  origenesDeCobros: (contexto, origenes) => web.origenesDeCobros()(contexto, origenes),
   respuesta: dependenciasDeSesion.respuesta,
 };
 

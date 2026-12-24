@@ -175,7 +175,6 @@ export function crearLaReserva(
               documentoNumero: p.documentoNumero,
               adultos: h.adultos,
               menores: h.menores,
-              importePactado: h.importePactado,
             })),
           }),
       ),

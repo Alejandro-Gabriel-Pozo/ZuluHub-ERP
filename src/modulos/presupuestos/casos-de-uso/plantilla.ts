@@ -30,17 +30,22 @@ export type SalidaDeGuardarPlantilla = Readonly<{
   yaEstaba: boolean;
 }>;
 
-/** Los seis datos que solo cambia el gerente (DEC-VEN-126), como quedan en la constancia. */
+/** Los datos que solo cambia el gerente (DEC-VEN-126, DEC-VEN-136, DEC-VEN-140), como quedan en la constancia. */
 const datosProtegidos = (
-  d: Pick<PlantillaGuardada, "banco" | "tipoDeCuenta" | "cbu" | "alias" | "firmante">,
+  d: Pick<
+    PlantillaGuardada,
+    "banco" | "tipoDeCuenta" | "cbu" | "alias" | "titular" | "firmante" | "cargo"
+  >,
   imagenId: string,
 ) => ({
   banco: d.banco,
   tipoDeCuenta: d.tipoDeCuenta,
   cbu: d.cbu,
   alias: d.alias,
+  titular: d.titular,
   // «responsable», como el rótulo de la pantalla: la auditoría rechaza las claves que dicen «firma».
   responsable: d.firmante,
+  cargo: d.cargo,
   imagenId,
 });
 
@@ -157,7 +162,9 @@ export function armarGuardarPlantilla(dependencias: DependenciasDePresupuestos) 
     if (!Number.isSafeInteger(esperada) || esperada < 0) return err("VERSION_DESACTUALIZADA");
     const datos = datosDePlantillaDesdeEntrada(entrada.datos);
     if (!datos.ok) return datos;
-    const huella = huellaDe([datos.valor, firmaId.toLowerCase()]);
+    // El titular entra en la huella solo si tiene valor: las versiones guardadas antes de tenerlo se siguen reconociendo.
+    const { titular, ...sinTitular } = datos.valor;
+    const huella = huellaDe([titular === null ? sinTitular : datos.valor, firmaId.toLowerCase()]);
     return dependencias.transacciones.ejecutar(
       { contexto },
       async (tx): Promise<R<SalidaDeGuardarPlantilla>> => {
@@ -175,7 +182,7 @@ export function armarGuardarPlantilla(dependencias: DependenciasDePresupuestos) 
           return ok({ plantilla: vigente, yaEstaba: true });
         }
         if ((vigente?.version ?? 0) !== esperada) return err("VERSION_DESACTUALIZADA");
-        // Cambiar un dato de cobro o de firma pide además su permiso, que es solo del gerente. La base lo vuelve a exigir (0241).
+        // Cambiar un dato de cobro o de firma pide además su permiso, que es solo del gerente. La base lo vuelve a exigir (0241, 0252).
         const antes = vigente === null ? null : datosProtegidos(vigente, vigente.firmaId);
         const despues = datosProtegidos(datos.valor, firmaId.toLowerCase());
         if (huellaDe(antes) !== huellaDe(despues)) {
