@@ -6,6 +6,7 @@ import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Campo } from "../../componentes/Campo";
 import { CuerpoDeFormularioDeCaja } from "./CuerpoDeFormularioDeCaja";
 import { armarElPedidoDeAnulacionDeIngreso } from "./modelo-de-ingreso-de-dinero";
+import estilos from "./PantallaDeCaja.module.css";
 import { useEnvioDeCaja } from "./useEnvioDeCaja";
 
 /**
@@ -45,6 +46,7 @@ export function HojaDeAnularElIngreso({
       rechazo={rechazo}
       motivoQueNoPuede={envio.motivoQueNoPuede}
     >
+      <p className={estilos["suave"]}>{texto({}, "caja.ingreso.anular_o_devolver")}</p>
       <Campo
         dato="motivo-de-anulacion-de-movimiento-de-caja"
         etiqueta={texto({}, "ventas.ticket.motivo")}

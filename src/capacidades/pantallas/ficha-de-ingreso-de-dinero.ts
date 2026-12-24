@@ -10,6 +10,10 @@ const NUEVO = {
   decidio: "Padre, 23/12/2026, por delegación de textos (plan de A3); pendiente de OK del dueño",
   donde: "arquitectura/decisiones/registro/DEC-CAJ-136.json",
 } as const;
+const PENDIENTE = {
+  decidio: "Padre, 24/12/2026: construir con fuente pendiente; falta la aprobación del dueño",
+  donde: "arquitectura/decisiones/registro/DEC-CAJ-145.json",
+} as const;
 const REUTILIZADO = {
   decidio: "el dueño, ya aprobado en otras pantallas de Caja y de cobro",
   donde: "src/capacidades/vocabulario/catalogo-caja.ts y catalogo-ventas.ts",
@@ -84,6 +88,7 @@ export const FICHA_DE_INGRESO_DE_DINERO = {
     "caja.ingreso.quien": { usos: [USO_DEL_FORMULARIO], fuente: NUEVO },
     "caja.ingreso.guardar": { usos: [USO_DEL_FORMULARIO, USO_DEL_BLOQUE], fuente: NUEVO },
     "caja.ingreso.hecho": { usos: [USO_DEL_BLOQUE], fuente: NUEVO },
+    "caja.ingreso.anular_o_devolver": { usos: [USO_DE_LA_HOJA], fuente: PENDIENTE },
     "caja.salida.sin_identificar": {
       usos: [USO_DEL_BLOQUE, "ListaDeIngresos.cliente.tsx"],
       fuente: REUTILIZADO,

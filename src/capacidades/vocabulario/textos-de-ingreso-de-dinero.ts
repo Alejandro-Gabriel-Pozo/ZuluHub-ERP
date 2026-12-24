@@ -65,4 +65,18 @@ export const TEXTOS_DE_INGRESO_DE_DINERO = {
     ],
     fuente: { decision: "DEC-CAJ-136" },
   },
+  /** FUENTE PENDIENTE (DEC-CAJ-145): falta la aprobación del dueño; el PR no se mergea antes. */
+  "caja.ingreso.anular_o_devolver": {
+    porDefecto:
+      "Anular es solo si el dinero nunca entró o se registró mal. Si le devolvés plata al cliente, usá «Devolver».",
+    largoMaximo: 120,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/HojaDeAnularElIngreso.cliente.tsx",
+        nombre: "HojaDeAnularElIngreso",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-145" },
+  },
 } as const;
