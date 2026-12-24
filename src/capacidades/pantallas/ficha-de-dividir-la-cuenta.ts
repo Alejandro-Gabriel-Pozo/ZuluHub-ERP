@@ -101,6 +101,14 @@ export const FICHA_DE_DIVIDIR_LA_CUENTA = {
       usos: ["estado de la cuenta sin nada", USO_DEL_MODELO],
       fuente: UNIR_APROBADO,
     },
+    "salon.texto.dividir_no_se_deshace": {
+      usos: ["aviso en la hoja, antes de «Confirmar división»", USO_DEL_MODELO],
+      fuente: {
+        decidio: "el dueño, 24/12/2026 (hoja 11, punto 5: el texto del aviso)",
+        donde:
+          "Pedernal-docs: respuesta del dueño del 24/12/2026 transmitida por el orquestador (hoja 11, punto 5); acta A-73 y arquitectura/decisiones/registro/DEC-SAL-025.json del repositorio de código",
+      },
+    },
     "salon.texto.unir_dividir_ahora": {
       usos: ["botón «Confirmar división»", USO_DEL_MODELO],
       fuente: UNIR_APROBADO,
