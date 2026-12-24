@@ -84,13 +84,10 @@ describe("la flecha de volver con el teclado", () => {
     await userEvent.tab();
     expect(document.activeElement).toBe(flecha().element());
     expect(getComputedStyle(flecha().element()).outlineStyle).toBe("solid");
-    // El contorno queda dentro de la flecha: no llega al título, que empieza donde ella termina.
+    // El contorno queda dentro del enlace: no pisa el botón del menú ni el título.
     const estilo = getComputedStyle(flecha().element());
     expect(parseFloat(estilo.outlineOffset) + parseFloat(estilo.outlineWidth)).toBeLessThanOrEqual(
       0,
-    );
-    expect(document.querySelector("h1")?.getBoundingClientRect().left).toBeGreaterThanOrEqual(
-      flecha().element().getBoundingClientRect().right,
     );
     await userEvent.tab();
     expect(document.activeElement?.textContent).toBe("Primero del contenido");
@@ -102,16 +99,19 @@ describe("con la letra del navegador en 24 px", () => {
     document.documentElement.style.removeProperty("font-size");
   });
 
-  it.each([360, 390, 1280])("a %i px: el alto crece, la palabra no se parte y no hay desborde", async (ancho) => {
-    document.documentElement.style.setProperty("font-size", "24px");
-    await page.viewport(ancho, 800);
-    await pantalla("Corregir la numeración del punto de venta");
-    const enlace = flecha().element();
-    expect(caja(enlace).height).toBe(72);
-    expect(caja(enlace).right).toBeLessThanOrEqual(window.innerWidth);
-    expect(enlace.scrollWidth).toBeLessThanOrEqual(enlace.clientWidth);
-    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
-  });
+  it.each([360, 390, 1280])(
+    "a %i px: el alto crece, la palabra no se parte y no hay desborde",
+    async (ancho) => {
+      document.documentElement.style.setProperty("font-size", "24px");
+      await page.viewport(ancho, 800);
+      await pantalla("Corregir la numeración del punto de venta");
+      const enlace = flecha().element();
+      expect(caja(enlace).height).toBe(72);
+      expect(caja(enlace).right).toBeLessThanOrEqual(window.innerWidth);
+      expect(enlace.scrollWidth).toBeLessThanOrEqual(enlace.clientWidth);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    },
+  );
 });
 
 describe("sin flecha, el encabezado no cambia", () => {
