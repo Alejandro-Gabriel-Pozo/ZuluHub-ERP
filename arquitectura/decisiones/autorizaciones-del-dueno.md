@@ -815,7 +815,7 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
 - Cita: «1 A, 2 A, 3 A, 4 A (textos) y A (iPhone), 5 A, 6 A (control) y A (Quitar)»
 - Anotaciones del orquestador (no son palabras del dueño), qué es cada A:
   - 1: «Desayuno incluido»: bajo cada noche que incluye algo se lee «{producto} incluido», con el nombre del producto. Hay 0 noches en $ 0 en las tres bases reales (DEC-RES-106).
-  - 2: una ficha de alta rápida puede ser responsable de una cuenta si tiene documento cargado; cambia el modelo de datos (migración 0214 o marca de atajo), después de llegar a main (DEC-CLI-005).
+  - 2: una ficha de alta rápida puede ser responsable de una cuenta si tiene documento cargado; hoy lo rechaza la base (migración 0214) y cambiarlo requiere una migración nueva (número a asignar) o una marca de atajo, después de llegar a main (DEC-CLI-005).
   - 3: sin documento no se crea ficha; con documento se crea al entrar o al cargarlo con el huésped en la casa (DEC-RES-105, confirmada).
   - 4: textos «Hay cambios sin guardar» (ya existente), «Si salís ahora se pierde lo que escribiste.», «Seguir editando» y «Salir sin guardar»; en Safari de iPhone y iPad no hay aviso (límite escrito) y no se conserva borrador (DEC-PAN-141).
   - 5: «Ajustar imputación» de Compras: la misma regla y el mismo texto de la diferencia entre sucursales que al cargar un gasto (DEC-COM-240).
@@ -823,6 +823,7 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
 - Respuesta aparte, el mismo día, sobre la flecha de «Volver»:
   - Cita: «con la palabra visible»
   - La pregunta del orquestador fue «¿< Volver con la palabra visible o solo la flecha?» (DEC-PAN-142, complementa DEC-PAN-132).
+- Sobre «Emitir factura» y las diferencias, cita del dueño: «ok dale por ahora que no choquen»
 - Anotaciones del orquestador sobre la flecha (no son palabras del dueño):
   - «Emitir factura» (2 rutas) y `/compras/diferencias/[id]` quedan sin flecha por ahora: habría dos «Volver» con sentido distinto y ya tienen salida propia.
   - Cambiar la flecha de Emitir (vuelve un paso) es una idea futura que necesita el OK del dueño.

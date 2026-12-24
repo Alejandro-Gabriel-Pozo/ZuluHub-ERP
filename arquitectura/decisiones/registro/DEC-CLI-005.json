@@ -5,6 +5,6 @@
   "tipo": "DATOS",
   "estado": "CONFIRMADA",
   "decision": "Una ficha de alta rápida puede ser responsable de una cuenta solo si tiene documento cargado.",
-  "que_cambia": "Cambia el modelo de datos (migración 0214 o marca de atajo, según el orquestador). Se hace después de llegar a main. Sin construir.",
+  "que_cambia": "Hoy lo rechaza la base (migración 0214); cambiarlo requiere una migración nueva (número a asignar) o una marca de atajo. Se hace después de llegar a main. Sin construir.",
   "donde": "Dueño 24/12/2026, hoja 10 (vía Padre), punto 2 («2 A»); la descripción de la opción, según el orquestador. Acta A-72."
 }
