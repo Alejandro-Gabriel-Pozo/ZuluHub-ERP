@@ -21,3 +21,20 @@ export function renglonesSinPisarseNiSalirse(): void {
   }
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
 }
+
+/** Con letra normal en el celular y una descripción larga: el importe arranca a la altura de la descripción y termina en el borde derecho de su renglón. */
+export function importesAlLadoYALaDerecha(): void {
+  const importes = [
+    ...document.querySelectorAll<HTMLElement>(`.${estilos["importe"] ?? ""}`),
+  ].filter((i) => i.parentElement?.classList.contains(estilos["renglon"] ?? "") === true);
+  expect(importes.length).toBeGreaterThan(0);
+  for (const importe of importes) {
+    const renglon = (importe.parentElement as HTMLElement).getBoundingClientRect();
+    const caja = importe.getBoundingClientRect();
+    expect(Math.abs(caja.right - renglon.right)).toBeLessThanOrEqual(1);
+    const descripcion = importe.previousElementSibling;
+    if (descripcion !== null) {
+      expect(Math.abs(caja.top - descripcion.getBoundingClientRect().top)).toBeLessThanOrEqual(4);
+    }
+  }
+}

@@ -12,7 +12,10 @@ import {
   PERMISOS_TODOS,
   accionesDelServidor,
 } from "./ayudas-de-pruebas";
-import { renglonesSinPisarseNiSalirse } from "./renglones-con-letra-grande";
+import {
+  importesAlLadoYALaDerecha,
+  renglonesSinPisarseNiSalirse,
+} from "./renglones-con-letra-grande";
 import type { AccionesDeLaPantallaDeCaja } from "./lista-de-caja";
 import type { CajaDeLaPantalla } from "./modelo-de-la-caja";
 import { PantallaDeCaja } from "./PantallaDeCaja";
@@ -440,4 +443,25 @@ describe("renglones con letra grande", () => {
       }
     },
   );
+});
+
+describe("el importe queda a la derecha", () => {
+  it("a 390 px con letra normal y una descripción larga", async () => {
+    await page.viewport(390, 1400);
+    const larga = "Compra de hielo, limpieza y descartables para el evento del salón principal";
+    const sesion = CAJA_ABIERTA.sesion;
+    if (sesion === null) throw new Error("la caja abierta tiene sesión");
+    await render(
+      pantalla({
+        ...CAJA_ABIERTA,
+        sesion: {
+          ...sesion,
+          movimientos: sesion.movimientos.map((m) =>
+            m.motivo === null ? m : { ...m, motivo: larga },
+          ),
+        },
+      }),
+    );
+    importesAlLadoYALaDerecha();
+  });
 });
