@@ -60,6 +60,15 @@ export type Cortesia = Readonly<{
 }>;
 
 /** Los renglones de una estadía son de SOLO INSERCIÓN: lo único que cambia es anularlos (una vez). La base impide dos vigentes iguales y que contradigan a la estadía. */
+export type EstadiaSinPrecio = Readonly<{
+  estadiaId: string;
+  reservaId: string;
+  habitacion: string;
+  titular: string;
+  entrada: string;
+  salida: string;
+}>;
+
 export interface RepositorioDePrecio {
   pactoPorId(empresa: EmpresaId, id: string): Promise<Pacto | null>;
   /** `undefined` si ya había un pacto con ese id (de esta empresa o de otra: no se distingue). */
@@ -88,6 +97,8 @@ export interface RepositorioDePrecio {
     renglonIds: readonly string[],
     pactoId: string,
   ): Promise<number>;
+  /** Las estadías abiertas de la sucursal con alguna noche sin precio (y sin importe suelto), por fecha de entrada. */
+  estadiasSinPrecio(empresa: EmpresaId, sucursalId: string): Promise<readonly EstadiaSinPrecio[]>;
   /** Las noches sin cargo otorgadas (a mano o por ajuste) en las sucursales dadas entre dos jornadas, con quién y cuándo. */
   cortesias(
     empresa: EmpresaId,
