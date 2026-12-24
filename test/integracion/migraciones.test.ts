@@ -232,6 +232,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0247_noche_sin_cargo_con_motivo.sql",
         "0248_cuenta_dividida_sin_platos.sql",
         "0250_no_anular_ingreso_aplicado.sql",
+        "0251_no_anular_caja_de_compras_vigente.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -445,6 +446,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0247_noche_sin_cargo_con_motivo.sql",
           "0248_cuenta_dividida_sin_platos.sql",
           "0250_no_anular_ingreso_aplicado.sql",
+          "0251_no_anular_caja_de_compras_vigente.sql",
         ],
       });
     } finally {
@@ -765,6 +767,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0247_noche_sin_cargo_con_motivo.sql",
         "0248_cuenta_dividida_sin_platos.sql",
         "0250_no_anular_ingreso_aplicado.sql",
+        "0251_no_anular_caja_de_compras_vigente.sql",
       ]);
     } finally {
       await aparte.destruir();
