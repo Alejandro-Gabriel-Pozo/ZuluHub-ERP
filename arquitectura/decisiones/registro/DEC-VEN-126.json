@@ -6,5 +6,5 @@
   "estado": "CORREGIDA",
   "decision": "Plantilla: una por empresa, con un firmante. CBU, alias, banco, tipo de cuenta, titular, firmante e imagen de la firma son solo del gerente; lo demás es delegable.",
   "que_cambia": "Cada cambio registra quién, cuándo, valor anterior y nuevo. Los PDF emitidos no cambian. «Titular» no existe como campo: pendiente de aclarar con el dueño (¿de la cuenta o el firmante?); mientras, se construyen los otros seis.",
-  "donde": "Dueño (vía Padre): hoja del 23/12, punto 5, y del 24/12, acta A-65, punto 1. Sobre los campos: «que este bien en todos lados y 1 solo lugar mande»; migraciones/0223_plantilla_de_presupuesto.sql"
+  "donde": "Dueño (vía Padre): hoja del 23/12, punto 5, y del 23/12, acta A-65, punto 1. Sobre los campos: «que este bien en todos lados y 1 solo lugar mande»; migraciones/0223_plantilla_de_presupuesto.sql"
 }

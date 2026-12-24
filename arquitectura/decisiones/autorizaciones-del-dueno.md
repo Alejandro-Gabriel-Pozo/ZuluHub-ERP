@@ -677,9 +677,10 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
 - Cita: «A. Con motivo obligatorio y registro de quién y cuándo.» y «058 sí, con dos cambios»
 - Origen: transmitidas por el orquestador; asentadas en DEC-RES-058 y DEC-RES-065 (el reporte lo ven gerente y administrador, delegable).
 
-## A-65. Hoja de decisiones del 24/12: diez puntos y el criterio de mensajes con el cliente adelante
+## A-65. Hoja de decisiones del 23/12: diez puntos y el criterio de mensajes con el cliente adelante
 
-- Fecha: 24/12/2026
+- Fecha: 23/12/2026
+- Fecha en hora de Argentina.
 - Cita: «1 B, 2 sí, 3 sí, 4 sí a las cuatro, 5 sí, 6 A, 7 no ahora, 8 después de B1, 9 quiero verlo antes, 10 criterio adoptado.»
 - Condiciones, tal como las dijo (el punto 8 no trajo ninguna):
   - Punto 1: «CBU, alias, banco, tipo de cuenta, titular, firmante e imagen de la firma son solo del gerente. Lo demás de la plantilla es delegable. Cada cambio registra quién, cuándo, valor anterior y nuevo.»

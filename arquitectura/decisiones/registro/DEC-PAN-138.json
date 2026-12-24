@@ -1,10 +1,10 @@
 {
   "id": "DEC-PAN-138",
-  "fecha": "2026-12-24",
+  "fecha": "2026-12-23",
   "quien": "dueño",
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Con el cliente adelante, ningún mensaje deja sin salida: dice qué pasa, qué puede hacer esa persona y, si no puede, quién lo resuelve.",
   "que_cambia": "Matiza «mensaje genérico antes que uno por acción» (Interfaz sobria, CLAUDE.md §2, acta A-45) y DEC-PAN-122, SOLO en pantallas con el cliente adelante.",
-  "donde": "Dueño 24/12/2026 (vía Padre), criterio general, acta A-65."
+  "donde": "Dueño 23/12/2026 (vía Padre), criterio general, acta A-65."
 }

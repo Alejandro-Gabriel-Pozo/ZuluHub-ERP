@@ -6,5 +6,5 @@
   "estado": "CORREGIDA",
   "decision": "Tarifa compartida (B2): vincular copia lo vigente; mientras esté vinculada no se edita (llega en B3). SUPUESTOS: tope de 5000 precios y reglas por vez; si queda una sola, se desvincula.",
   "que_cambia": "«Si se pasan los 5000 precios, no se guarda nada y se explica por qué. Al desvincularse, la sucursal conserva sus precios.» Tope: «Cargalos en partes.» Al guardar, avisar sucursales y tipos sin precio; recepción ve «sin tarifa», nunca $0, y quién puede pactar a mano.",
-  "donde": "Dueño (vía Padre): hoja del 23/12, punto 3, y del 24/12, acta A-65, punto 3; tope de 10 sucursales según la maqueta «Tarifas»."
+  "donde": "Dueño (vía Padre): hoja del 23/12, punto 3, y del 23/12, acta A-65, punto 3; tope de 10 sucursales según la maqueta «Tarifas»."
 }
