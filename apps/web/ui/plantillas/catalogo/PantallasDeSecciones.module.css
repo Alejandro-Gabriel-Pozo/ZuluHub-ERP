@@ -5,21 +5,6 @@
   min-width: 0;
 }
 
-.volver {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  align-self: flex-start;
-  min-width: var(--objetivo-minimo);
-  min-height: var(--objetivo-minimo);
-  border: var(--borde-grosor-fuerte) solid var(--color-borde);
-  border-radius: var(--radio-base);
-  background: var(--color-fondo);
-  color: var(--color-texto);
-  font-weight: var(--tipo-peso-fuerte);
-  text-decoration: none;
-}
-
 .lista {
   display: flex;
   flex-direction: column;
