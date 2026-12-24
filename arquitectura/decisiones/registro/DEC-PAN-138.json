@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CORREGIDA",
   "decision": "Con el cliente adelante, ningún mensaje deja sin salida: dice qué pasa, qué puede hacer esa persona y, si no puede, quién lo resuelve.",
-  "que_cambia": "Matiza «genérico antes que uno por acción» (acta A-45) y DEC-PAN-122 con el cliente adelante. Sin permiso se lee, sin tocar nada y también en celular: «No tenés permiso para hacer esto. Pedíselo a alguien con el permiso (nombre del permiso).» Controla el servidor.",
+  "que_cambia": "Matiza Interfaz sobria (A-45) y DEC-PAN-122. Sin permiso, en Caja, Ventas, Salón y Reservas se lee sin tocar nada: «No tenés permiso para hacer esto. Pedíselo a alguien con el permiso (nombre del permiso).» Controla el servidor. En todo rechazo: deuda diferida.",
   "donde": "Dueño 23/12/2026 (vía Padre), acta A-66, punto B1. Dueño 23/12/2026 (vía Padre), criterio general, acta A-65."
 }
