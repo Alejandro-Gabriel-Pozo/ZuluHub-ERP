@@ -34,6 +34,9 @@ export const FICHA_DE_DIVIDIR_LA_CUENTA = {
     "apps/web/ui/plantillas/salon/HojaDeDividir.cliente.tsx",
     "apps/web/ui/plantillas/salon/LineaDeLaDivision.cliente.tsx",
     "apps/web/ui/plantillas/salon/CuentasDeLaMesaDividida.cliente.tsx",
+    "apps/web/ui/plantillas/salon/ElegirCuentaDeLaDivision.cliente.tsx",
+    "apps/web/ui/plantillas/salon/GruposDeLaCuenta.cliente.tsx",
+    "apps/web/ui/plantillas/salon/modelo-de-platos.ts",
     "apps/web/ui/plantillas/salon/UnirODividirLaMesa.cliente.tsx",
     "apps/web/ui/plantillas/salon/modelo-de-dividir.ts",
     "apps/web/ui/plantillas/salon/textos-de-dividir.ts",
@@ -156,7 +159,12 @@ export const FICHA_DE_DIVIDIR_LA_CUENTA = {
       fuente: SALON_APROBADO,
     },
     "salon.texto.dividir_cuenta_n": {
-      usos: ["rótulo «Cuenta N» de cada cuenta (plantilla con la N final)", USO_DEL_MODELO],
+      usos: [
+        "rótulo «Cuenta N» de cada cuenta (plantilla con la N final)",
+        "botón que elige a qué cuenta agregar (ElegirCuentaDeLaDivision.cliente.tsx, DEC-SAL-016)",
+        "título del catálogo con la cuenta elegida («Agregar · Cuenta N»)",
+        USO_DEL_MODELO,
+      ],
       fuente: SALON_APROBADO,
     },
     "salon.texto.dividir_pendiente": {

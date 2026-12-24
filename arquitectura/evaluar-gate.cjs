@@ -1,5 +1,5 @@
 /**
- * Veredicto del job `Gate` (el chequeo requerido de `main`) a partir de `toJSON(needs)`.
+ * Veredicto del job `Gate` (el chequeo requerido de `main`) a partir de `NEEDS`: el resultado de cada job y las salidas del plan de `SALIDAS_DEL_PLAN`, con la forma de `needs` (ci.yml lo arma campo por campo).
  *
  * Previene dos fallos opuestos: (1) que un job fallido, cancelado o saltado por culpa de otro job
  * caído cuente como verde (`skipped` solo vale donde el flujo lo prevé); (2) que la mutación
@@ -47,6 +47,12 @@ const SOLO_EN_PULL_REQUEST = ["dependencias"];
 const SALTABLES_EN_PUSH = ["mutacion-plan", "mutacion", "estabilidad"];
 
 /**
+ * Las ÚNICAS salidas del plan que el Gate lee. El paso de ci.yml pasa exactamente estas (`gate-coincide-con-ci.test.ts`); pedir otra lanza, así que agregar una lectura obliga a declararla acá y en ci.yml.
+ * Previene: volver a pasar `toJSON(needs)` entero, que con las salidas grandes del plan no entra en una variable de entorno y dejaba el Gate en rojo sin evaluar nada.
+ */
+const SALIDAS_DEL_PLAN = ["hay", "estabilidad", "liviano", "toca_web"];
+
+/**
  * @param {Readonly<Record<string, { result?: string, outputs?: Record<string, string> }>>} needs
  * @param {string} [evento] el evento que disparó la corrida (`github.event_name`); sin él, nada se acepta saltado por filtro
  * @param {string} [base] la rama base del pull request (`github.base_ref`); sin ella, el CI liviano no se reconoce
@@ -66,7 +72,11 @@ function evaluarGate(needs, evento, base, borrador) {
     evento === "push" && SALTABLES_EN_PUSH.includes(job) && resultado(job) === "skipped";
 
   const planTerminoBien = resultado("mutacion-plan") === "success";
-  const salidaDelPlan = (nombre) => needs["mutacion-plan"]?.outputs?.[nombre];
+  const salidaDelPlan = (nombre) => {
+    if (!SALIDAS_DEL_PLAN.includes(nombre))
+      throw new Error(`salida del plan sin declarar: ${nombre}`);
+    return needs["mutacion-plan"]?.outputs?.[nombre];
+  };
   const liviano =
     evento === "pull_request" &&
     base === BASE_DE_INTEGRACION &&
@@ -171,6 +181,7 @@ module.exports = {
   OBLIGATORIOS,
   SOLO_EN_PULL_REQUEST,
   SALTABLES_EN_PUSH,
+  SALIDAS_DEL_PLAN,
 };
 
 if (require.main === module) principal();

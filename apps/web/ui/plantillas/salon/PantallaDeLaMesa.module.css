@@ -75,6 +75,11 @@
   flex: 1 1 100%;
 }
 
+/* Dentro de la columna, el `flex-basis` de `.datos` (10rem) sería la ALTURA de cada plato. */
+.detalle > .datos {
+  flex: none;
+}
+
 .importe {
   font-weight: var(--tipo-peso-fuerte);
 }
