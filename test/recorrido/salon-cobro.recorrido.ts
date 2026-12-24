@@ -1,7 +1,7 @@
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
-import { abrirElMenuLateral } from "./apoyo/menu";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { abrirElServicioDelSalon } from "./apoyo/servicio-abierto";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
@@ -482,8 +482,8 @@ describe.skipIf(base === null)(
 
       // El reporte (por jornada y persona) se abre desde el menú y muestra la que se acaba de cerrar.
       await ir(pagina, "/salon");
-      await abrirElMenuLateral(pagina);
-      await pagina.getByRole("link", { name: "Cerrar cuenta sin consumo" }).click();
+      const menu = await abrirAreaDelMenu(pagina, "Ventas");
+      await menu.getByRole("link", { name: "Cerrar cuenta sin consumo" }).click();
       await pagina.waitForURL(`${mundo.url}/salon/cerradas-sin-consumo`);
       const tabla = pagina.getByRole("table");
       await tabla.waitFor();

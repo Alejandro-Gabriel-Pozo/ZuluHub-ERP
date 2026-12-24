@@ -29,15 +29,16 @@ describe("PantallaDeCerradasSinConsumo", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("un período sin cuentas lo dice y no arma tabla; sin lectura va solo el error", async () => {
+  it("un período sin cuentas lo dice y no arma tabla", async () => {
     await render(
       <PantallaDeCerradasSinConsumo cerradas={armarLasCerradas({ ...datos, filas: [] })} />,
     );
     expect(page.getByRole("table").elements()).toHaveLength(0);
-    const sinLectura = await render(
-      <PantallaDeCerradasSinConsumo cerradas={null} error={<p>falló</p>} />,
-    );
-    await expect.element(sinLectura.getByText("falló")).toBeVisible();
-    expect(sinLectura.getByRole("button").elements()).toHaveLength(0);
+  });
+
+  it("sin lectura va solo el error", async () => {
+    await render(<PantallaDeCerradasSinConsumo cerradas={null} error={<p>falló</p>} />);
+    await expect.element(page.getByText("falló")).toBeVisible();
+    expect(page.getByRole("button").elements()).toHaveLength(0);
   });
 });
