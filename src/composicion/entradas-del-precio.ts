@@ -27,9 +27,16 @@ const FORMA_DE_CORTESIA = z.object({
   renglonIds: z.array(identificador).max(1000),
   motivo: texto,
 });
-// «Poner precio»: con una tarifa (y el total que se vio) o un total escrito a mano; nunca las dos cosas.
+// «Poner precio»: con una tarifa (y lo que se vio noche por noche) o un total escrito a mano; nunca las dos cosas.
 const FORMA_DE_PONER = z.union([
-  z.strictObject({ ...DE_UNA_ESTADIA, tarifaId: identificador, totalVisto: texto }),
+  z.strictObject({
+    ...DE_UNA_ESTADIA,
+    tarifaId: identificador,
+    visto: z
+      .array(z.strictObject({ noche: FECHA, total: texto }))
+      .min(1)
+      .max(1000),
+  }),
   z.strictObject({ ...DE_UNA_ESTADIA, total: texto }),
 ]);
 const FORMA_DE_COPIAR = z.object({ ...DE_UNA_ESTADIA, noche: FECHA });

@@ -6,7 +6,12 @@ import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { estaAbierta } from "../dominio/estadias";
-import { nochesSinPrecio, sinNochesEnCero, sumaDeImportes } from "../dominio/precio-pactado";
+import {
+  nochesSinPrecio,
+  sinNochesEnCero,
+  sumaDeImportes,
+  totalesPorNoche,
+} from "../dominio/precio-pactado";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
@@ -54,14 +59,10 @@ async function tarifasQueSirven(
     }
     const renglones = sinNochesEnCero(hecho.valor);
     if (renglones.length === 0) continue;
-    const noches = [...new Set(renglones.map((r) => r.noche))].sort();
     salida.push({
       tarifaId: tarifa.id,
       nombre: tarifa.nombre,
-      noches: noches.map((noche) => ({
-        noche,
-        total: sumaDeImportes(renglones.filter((r) => r.noche === noche).map((r) => r.importe)),
-      })),
+      noches: totalesPorNoche(renglones),
       total: sumaDeImportes(renglones.map((r) => r.importe)),
     });
   }

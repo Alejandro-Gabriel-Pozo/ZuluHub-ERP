@@ -83,8 +83,8 @@ export type PonerPrecioDeLaTarjeta =
       /** Lo que va a quedar con cada tarifa, noche por noche. */
       tarifas: readonly Readonly<{
         tarifaId: string;
-        /** El total como texto decimal: viaja ligado para que el servidor compruebe que no cambió. */
-        total: string;
+        /** Cada noche con su importe en texto decimal: viaja ligado para que el servidor compruebe que nada cambió. */
+        visto: readonly Readonly<{ noche: string; total: string }>[];
         noches: readonly Readonly<{ fecha: string; importe: string }>[];
         totalParaMostrar: string;
       }>[];

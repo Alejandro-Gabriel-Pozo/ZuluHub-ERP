@@ -16,7 +16,10 @@ import {
   nochesSinPrecio,
   repartirElTotal,
   sinNochesEnCero,
-  sumaDeImportes,
+  leerLoVisto,
+  mismasNoches,
+  totalesPorNoche,
+  type TotalDeUnaNoche,
 } from "../dominio/precio-pactado";
 import { vigenteYProxima } from "../dominio/vigencia";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
@@ -43,12 +46,17 @@ export type PrecioPedido = Readonly<{
   motivoDeCortesia?: string | null | undefined;
   /** Solo para la cortesía (total cero): la única noche sin precio que se regala (`AAAA-MM-DD`). Sin `productoId`, el concepto lo elige el servidor. */
   noche?: string | undefined;
-  /** Solo con tarifa: el total que la persona vio antes de guardar. Si la tarifa ya da otro, no se pacta (`VERSION_DESACTUALIZADA`). No cambia la huella: es una condición, no el pedido. */
-  totalVisto?: string | undefined;
+  /** Solo con tarifa: lo que la persona vio, noche por noche, antes de guardar. Si la tarifa ya da otra cosa, no se pacta (`VERSION_DESACTUALIZADA`). No cambia la huella: es una condición, no el pedido. */
+  visto?: readonly TotalDeUnaNoche[] | undefined;
 }>;
 
 export type PrecioLeido =
-  | Readonly<{ id: string; modo: "TARIFA"; tarifaId: string; totalVisto: string | null }>
+  | Readonly<{
+      id: string;
+      modo: "TARIFA";
+      tarifaId: string;
+      visto: readonly TotalDeUnaNoche[] | null;
+    }>
   | Readonly<{
       id: string;
       modo: "MANUAL";
@@ -79,17 +87,16 @@ export function leerElPrecio(pedido: PrecioPedido): Resultado<PrecioLeido, Error
     if (manual || (pedido.motivoDeCortesia ?? null) !== null) return err("PRECIO_DOBLE");
     if (typeof tarifaId !== "string" || !ES_UUID.test(tarifaId))
       return err("IDENTIFICADOR_INVALIDO");
-    const visto =
-      pedido.totalVisto === undefined ? null : importePactadoDeLaEstadia(pedido.totalVisto);
-    if (visto !== null && (!visto.ok || visto.valor === null)) return err("IMPORTE_INVALIDO");
+    const visto = pedido.visto === undefined ? ok(null) : leerLoVisto(pedido.visto);
+    if (!visto.ok) return visto;
     return ok({
       id: id.toLowerCase(),
       modo: "TARIFA",
       tarifaId: tarifaId.toLowerCase(),
-      totalVisto: visto === null ? null : visto.valor,
+      visto: visto.valor,
     });
   }
-  if (pedido.totalVisto !== undefined) return err("PRECIO_DOBLE");
+  if (pedido.visto !== undefined) return err("PRECIO_DOBLE");
   if (noche !== undefined && (typeof noche !== "string" || !fechaCivilDesdeTexto(noche).ok)) {
     return err("FECHA_INVALIDA");
   }
@@ -307,10 +314,7 @@ export async function pactarEnTx(
     renglones = sinNochesEnCero(deLaTarifa.valor);
     if (renglones.length === 0) return err("CORTESIA_SIN_MOTIVO");
     // En la misma transacción que escribe: lo que se guarda es lo que la persona vio.
-    if (
-      precio.totalVisto !== null &&
-      sumaDeImportes(renglones.map((r) => r.importe)) !== precio.totalVisto
-    ) {
+    if (precio.visto !== null && !mismasNoches(precio.visto, totalesPorNoche(renglones))) {
       return err("VERSION_DESACTUALIZADA");
     }
   } else {

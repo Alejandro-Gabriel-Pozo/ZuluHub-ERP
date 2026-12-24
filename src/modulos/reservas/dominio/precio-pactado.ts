@@ -7,7 +7,7 @@ import {
 } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
+import { fechaCivilDesdeTexto, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { nochesDe } from "../../../primitivas/tiempo/noches";
 import { repartirEnNoches } from "../../../primitivas/tiempo/repartir-en-noches";
 import type { ClaveDeRenglon } from "../../tarifas/publico";
@@ -157,6 +157,49 @@ export function sumaDeImportes(importes: readonly string[]): string {
   return importeATexto(
     importes.reduce((a, i) => sumar(a, importeDesdeTexto(ARS, i)), importeCero(ARS)),
   );
+}
+
+export type TotalDeUnaNoche = Readonly<{ noche: string; total: string }>;
+
+/** Lo que cobra cada noche, en orden de fecha. */
+export function totalesPorNoche(
+  renglones: readonly Readonly<{ noche: string; importe: string }>[],
+): readonly TotalDeUnaNoche[] {
+  return [...new Set(renglones.map((r) => r.noche))].sort().map((noche) => ({
+    noche,
+    total: sumaDeImportes(renglones.filter((r) => r.noche === noche).map((r) => r.importe)),
+  }));
+}
+
+/** ¿Lo visto es exactamente lo que se va a guardar? Las mismas noches, cada una una vez y con el mismo importe (ambos en la forma canónica de dos decimales). */
+export function mismasNoches(
+  visto: readonly TotalDeUnaNoche[],
+  actual: readonly TotalDeUnaNoche[],
+): boolean {
+  const porNoche = new Map(visto.map((v) => [v.noche, v.total]));
+  return (
+    visto.length === actual.length &&
+    porNoche.size === visto.length &&
+    actual.every((a) => porNoche.get(a.noche) === a.total)
+  );
+}
+
+/** Lo que se vio, como llega de afuera: cada noche con una fecha real y su importe, que queda en la forma canónica. */
+export function leerLoVisto(
+  visto: unknown,
+): Resultado<readonly TotalDeUnaNoche[], "IMPORTE_INVALIDO" | "FECHA_INVALIDA"> {
+  if (!Array.isArray(visto)) return err("IMPORTE_INVALIDO");
+  const salida: TotalDeUnaNoche[] = [];
+  for (const { noche, total } of visto as readonly Readonly<{
+    noche: unknown;
+    total: unknown;
+  }>[]) {
+    if (typeof noche !== "string" || !fechaCivilDesdeTexto(noche).ok) return err("FECHA_INVALIDA");
+    const importe = importePactadoDeLaEstadia(total);
+    if (!importe.ok || importe.valor === null) return err("IMPORTE_INVALIDO");
+    salida.push({ noche, total: importe.valor });
+  }
+  return ok(salida);
 }
 
 /** ¿La suma de unos importes es MENOR que la de otros? (el precio de una noche contra el de la tarifa). */

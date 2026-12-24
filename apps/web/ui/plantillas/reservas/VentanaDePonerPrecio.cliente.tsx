@@ -36,7 +36,8 @@ export function VentanaDePonerPrecio({
       confirmar={textos.guardar}
       cancelar={textos.volver}
       cerrar={textos.cerrar}
-      completo={tarifa !== undefined || (aMano && total !== "")}
+      // Un total en cero no se guarda (es una cortesía, con su botón): el texto decimal tiene que traer algún dígito distinto de cero.
+      completo={tarifa !== undefined || (aMano && /[1-9]/.test(total))}
     >
       <Selector
         dato="tarifa-del-precio"

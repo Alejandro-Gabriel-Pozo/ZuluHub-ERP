@@ -145,7 +145,7 @@ export default async function PaginaDeLaReserva({
         null,
         t.id,
         nuevaClaveDeReservas(),
-        p.tarifas.map(({ tarifaId, total }) => ({ tarifaId, total })),
+        p.tarifas.map(({ tarifaId, visto }) => ({ tarifaId, visto })),
       );
     }
     return conTitulo(

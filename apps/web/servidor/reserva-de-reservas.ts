@@ -267,11 +267,17 @@ export function darLaCortesiaDeLaNoche(
   );
 }
 
-/** «Poner precio»: con la tarifa elegida y el total que se vio, o con el total escrito a mano. */
+/** Lo que se vio de una tarifa al abrir la ficha: lo liga la página. */
+export type TarifaVista = Readonly<{
+  tarifaId: string;
+  visto: readonly Readonly<{ noche: string; total: string }>[];
+}>;
+
+/** «Poner precio»: con la tarifa elegida y lo que se vio noche por noche, o con el total escrito a mano. */
 export function ponerElPrecioDeLaEstadia(
   estadiaId: string,
   clave: string,
-  tarifas: readonly Readonly<{ tarifaId: string; total: string }>[],
+  tarifas: readonly TarifaVista[],
   datos: FormData,
 ): Promise<ResultadoDeAccion> {
   const tarifa = tarifas.find((t) => t.tarifaId === textoDe(datos, "tarifaId"));
@@ -282,7 +288,7 @@ export function ponerElPrecioDeLaEstadia(
         id: clave,
         ...(tarifa === undefined
           ? { total: textoDe(datos, "total") }
-          : { tarifaId: tarifa.tarifaId, totalVisto: tarifa.total }),
+          : { tarifaId: tarifa.tarifaId, visto: tarifa.visto }),
       }),
     POR_UNA_ESTADIA,
   );

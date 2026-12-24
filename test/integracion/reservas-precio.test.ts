@@ -244,12 +244,17 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
       expect(opcion?.noches).toEqual(
         [dia(5), dia(6), dia(7)].map((noche) => ({ noche, total: "70000.00" })),
       );
-      const con = (totalVisto: string) =>
-        casos.pactarPrecio(operador(), { id: id(), estadiaId: e.id, tarifaId, totalVisto });
-      expect(error(await con("200000"))).toBe("VERSION_DESACTUALIZADA");
+      const con = (importe: string) =>
+        casos.pactarPrecio(operador(), {
+          id: id(),
+          estadiaId: e.id,
+          tarifaId,
+          visto: [dia(5), dia(6), dia(7)].map((noche) => ({ noche, total: importe })),
+        });
+      expect(error(await con("60000"))).toBe("VERSION_DESACTUALIZADA");
       expect(await vigentes(e.id)).toEqual([]);
       expect(await auditorias("PRECIO_PACTADO", e.id)).toBe(0);
-      expect(valor(await con("210000")).total).toBe("210000.00");
+      expect(valor(await con("70000")).total).toBe("210000.00");
       // Sin noches sin precio no queda nada que ofrecer.
       expect(valor(await consultas.opcionesDePrecio(operador(), { estadiaId: e.id }))).toEqual({
         tarifas: [],
@@ -278,9 +283,9 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
       const visto = async () =>
         valor(await consultas.opcionesDePrecio(m.ctx(), { estadiaId: e.id })).tarifas.find(
           (t) => t.tarifaId === tarifaId,
-        )?.total as string;
+        )?.noches ?? [];
       const antes = await visto();
-      expect(antes).toBe("210000.00");
+      expect(antes.map((n) => n.total)).toEqual(["70000.00", "70000.00", "70000.00"]);
       // Otra persona sube el precio mientras la ventana está abierta.
       const ficha = valor(await consultasDeTarifas.verTarifa(m.ctx(), { tarifaId }));
       valor(
@@ -300,10 +305,10 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
           ],
         }),
       );
-      const viejo = { id: id(), estadiaId: e.id, tarifaId, totalVisto: antes };
+      const viejo = { id: id(), estadiaId: e.id, tarifaId, visto: antes };
       expect(error(await casos.pactarPrecio(m.ctx(), viejo))).toBe("VERSION_DESACTUALIZADA");
       expect(await vigentes(e.id)).toEqual([]);
-      const nuevo = { id: id(), estadiaId: e.id, tarifaId, totalVisto: await visto() };
+      const nuevo = { id: id(), estadiaId: e.id, tarifaId, visto: await visto() };
       const dos = await Promise.all([
         casos.pactarPrecio(m.ctx(), nuevo),
         casos.pactarPrecio(m.ctx(), nuevo),
@@ -315,6 +320,30 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
         "80000.00",
       ]);
       expect(await auditorias("PRECIO_PACTADO", e.id)).toBe(1);
+    });
+
+    it("si lo visto reparte distinto entre las noches aunque el total sea el mismo, no se escribe; con ajustar y sin pactar, mandar una tarifa es SIN_PERMISO", async () => {
+      const h = await habitacion();
+      const tarifaId = await tarifaPara(h.tipo);
+      const e = valor(await casos.crearEstadia(m.ctx(), pedido(h.habitacion))).estadia;
+      // La tarifa cobra 70.000 cada noche; lo visto decía 60.000, 80.000 y 70.000: mismo total.
+      const movida = ["60000.00", "80000.00", "70000.00"].map((total, i) => ({
+        noche: dia(5 + i),
+        total,
+      }));
+      const conTarifa = { id: id(), estadiaId: e.id, tarifaId };
+      expect(error(await casos.pactarPrecio(m.ctx(), { ...conTarifa, visto: movida }))).toBe(
+        "VERSION_DESACTUALIZADA",
+      );
+      const soloAjustar = await personaConRolPropio(dueno, {
+        empresa: m.empresa,
+        sucursal: m.sucursal,
+        acciones: ["estadias.ajustar_precio"],
+        ahora: ahoraDeLaCorrida(),
+      });
+      expect(error(await casos.pactarPrecio(soloAjustar, conTarifa))).toBe("SIN_PERMISO");
+      expect(await vigentes(e.id)).toEqual([]);
+      expect(await auditorias("PRECIO_PACTADO", e.id)).toBe(0);
     });
 
     it("recepción pacta al precio de la tarifa: un renglón por noche, y coincide con la cotización", async () => {

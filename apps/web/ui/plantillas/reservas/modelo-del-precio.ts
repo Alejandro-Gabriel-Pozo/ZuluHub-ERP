@@ -71,7 +71,7 @@ function ponerDe(
     ],
     tarifas: tarifas.map((t) => ({
       tarifaId: t.tarifaId,
-      total: t.total,
+      visto: t.noches.map(({ noche, total }) => ({ noche, total })),
       noches: t.noches.map((n) => ({
         fecha: fechaParaMostrar(civil(n.noche)),
         importe: formatearImporte(n.total),

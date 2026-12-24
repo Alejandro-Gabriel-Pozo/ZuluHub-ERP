@@ -512,6 +512,11 @@ describe("PantallaDeLaReserva", () => {
       const ventana = await abrir();
       const guardar = ventana.getByRole("button", { name: "Guardar" });
       await expect.element(guardar).toBeDisabled();
+      for (const cero of ["0", "0,00"]) {
+        await userEvent.fill(ventana.getByLabelText("Importe"), cero);
+        await userEvent.tab();
+        await expect.element(guardar).toBeDisabled();
+      }
       await userEvent.fill(ventana.getByLabelText("Importe"), "80000");
       expect(await violacionesDeAccesibilidad()).toEqual([]);
       await userEvent.click(guardar);

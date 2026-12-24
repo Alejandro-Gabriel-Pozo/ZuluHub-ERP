@@ -8,6 +8,7 @@ import {
   ponerElPrecioDeLaEstadia,
   quitarElPrecioDeLaNoche,
   type ConceptoVisto,
+  type TarifaVista,
 } from "../../../servidor/reserva-de-reservas";
 
 /** El precio de una noche en «Reserva»: la estadía, la clave del envío y lo que se vio los liga la página con `.bind`; repetir el envío es inocuo (misma clave). */
@@ -58,7 +59,7 @@ export async function darCortesiaDeLaNocheAccion(
 export async function ponerPrecioAccion(
   estadiaId: string,
   clave: string,
-  tarifas: readonly Readonly<{ tarifaId: string; total: string }>[],
+  tarifas: readonly TarifaVista[],
   previo: ResultadoDeAccion,
   datos: FormData,
 ): Promise<ResultadoDeAccion> {
