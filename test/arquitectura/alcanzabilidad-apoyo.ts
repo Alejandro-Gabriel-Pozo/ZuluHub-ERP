@@ -252,7 +252,7 @@ export function leerCodigoDeEnlaces(raiz: string): Fuente[] {
 }
 
 /** Archivos que nombran pantallas sin llevar a ellas. Lista exacta: sumar uno afloja la regla. */
-export const TABLAS_QUE_NO_ENLAZAN: readonly string[] = ["apps/web/ui/navegacion/volver.ts"];
+const TABLAS_QUE_NO_ENLAZAN: readonly string[] = ["apps/web/ui/navegacion/volver.ts"];
 
 const desenvolver = (nodo: ts.Expression): ts.Expression => {
   let actual = nodo;
