@@ -263,6 +263,7 @@ export function PantallaDeLaMesa({
               {...delPedido}
               cuentaId={hija.cuentaId}
               grupos={hija.grupos}
+              alAnular={setAnulando}
             />
           )}
           {agregarProductos}
