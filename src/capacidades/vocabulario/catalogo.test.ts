@@ -127,6 +127,8 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
         "error.referencia",
         // DEC-PAN-138: el permiso que hay que pedir, con su nombre.
         "error.sin_permiso_con_nombre",
+        // DEC-PAN-145: el almacén de archivos caído.
+        "error.adjuntos_no_disponibles",
         // W5: uno por código público de `experiencia/respuesta.ts` (lo comprueba su prueba de contrato).
         "error.sesion_vencida",
         "error.no_disponible",
