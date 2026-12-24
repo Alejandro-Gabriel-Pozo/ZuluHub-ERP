@@ -18,6 +18,7 @@ import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { cajasDelDia } from "./cajas-del-dia";
 import { correrYTraducir } from "./errores-de-cierre";
 import { mesasDelCierre } from "./mesas-del-cierre";
+import type { crearLecturaDeOrigenesDeCobros } from "./origenes-de-cobros";
 import type { Web } from "./web";
 
 /**
@@ -54,6 +55,8 @@ export type DependenciasDeLaLecturaDelCierre = Readonly<{
   consultasDeVentas: () => Pick<ReturnType<Web["consultasDeVentas"]>, "listarTickets">;
   consultasDeSalon: () => Pick<ReturnType<Web["consultasDeSalon"]>, "numerosDeMesaDeCuentas">;
   consultasDeIdentidad: () => Pick<ReturnType<Web["consultasDeIdentidad"]>, "personasParaMostrar">;
+  /** De qué ticket es cada cobro (`origenes-de-cobros.ts`). */
+  origenesDeCobros: ReturnType<typeof crearLecturaDeOrigenesDeCobros>;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -252,6 +255,15 @@ async function cargar(
     sumar(cobro.registradoPor);
     for (const correccion of cobro.correcciones) sumar(correccion.corregidaPor);
   }
+  const origenes =
+    cobros === null
+      ? null
+      : exigir(
+          await d.origenesDeCobros(
+            contexto,
+            cobros.cobros.map((c) => c.origen),
+          ),
+        );
   const correos = await correosDe(d, contexto, personas);
   const quien = (id: string | null): string | null =>
     // Stryker disable next-line ConditionalExpression: sin persona no hay clave en el mapa, así que preguntarle igual da `null` (solo estrecha el tipo para `get`).
@@ -309,7 +321,13 @@ async function cargar(
         : {
             cobros: cobros.cobros.map((c) => {
               const ultima = c.correcciones[c.correcciones.length - 1];
+              const origen = origenes?.porOrigen.get(c.origen.id);
               return {
+                tickets: (origen?.tickets ?? []).map((t) => ({
+                  ...t,
+                  enlace: origenes?.puedeVerTickets === true,
+                })),
+                aCuenta: origen?.aCuenta === true,
                 cobroId: c.cobroId,
                 importe: monto(c.importe),
                 medioDePagoId: c.vigente.medioDePagoId,

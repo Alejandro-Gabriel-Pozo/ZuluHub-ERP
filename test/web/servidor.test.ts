@@ -105,6 +105,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "lecturasCompartidas",
       "memoriaDeImagenesDelPortal",
       "memoriaDeLogos",
+      "origenesDeCobros",
       "portalPublico",
       "raizPublicaDelPortal",
       "reglasDeCatalogo",
