@@ -2764,6 +2764,18 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas-cargadas/cargar"
     },
+    "venta_sin_emision.clienteParaCargar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
+    },
+    "venta_sin_emision.clientesParaCargar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
+    },
+    "venta_sin_emision.ticketsParaIncluir": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
+    },
     "venta_sin_emision.facturasParaUnaNota": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas-cargadas/cargar"

@@ -1,3 +1,4 @@
+import type { UsosDeTexto } from "./uso-y-fuente-de-texto";
 import { TEXTOS_DE_ANULAR_UN_TICKET_COBRADO } from "./textos-de-anular-un-ticket-cobrado";
 /**
  * Los textos del módulo `ventas` (prefijo `ventas.`). Nació vacío (E0-T4): cada etapa que construye el módulo suma acá los suyos, cada uno con su
@@ -16,6 +17,13 @@ const USO_DE_TEXTOS_DE_TICKETS_DEL_DIA = {
 } as const;
 const FUENTE_DE_DEVOLVER_EN_LA_FICHA = { decision: "DEC-VEN-005" } as const;
 
+const AL_TRADUCIR_UN_COBRO: UsosDeTexto = [
+  {
+    como: "FUNCION",
+    archivo: "src/composicion/errores-de-cobrar.ts",
+    nombre: "traducirErrorDeCobrar",
+  },
+];
 export const TEXTOS_DE_VENTAS = {
   // El genérico aprobado por el dueño el 30/10/2026 («Interfaz sobria»: mensaje genérico antes que uno por acción; `CLAUDE.md`); el mismo texto ya aprobado de `caja.error.accion_no_permitida`
   // (maqueta `medios.html`, 09/11/2026). Fuente de que ventas lo use: `servidor-del-mostrador-minimo.md` §8, «Los seis avisos sin texto usan el genérico».
@@ -204,36 +212,24 @@ export const TEXTOS_DE_VENTAS = {
   // Motivos que la persona puede corregir (DEC-PAN-122; tabla de textos aprobada por el dueño el 05/12/2026).
   "ventas.error.caja_cerrada": {
     porDefecto: "Hay que abrir la caja para cobrar.",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "src/composicion/errores-de-cobrar.ts",
-        nombre: "traducirErrorDeCobrar",
-      },
-    ],
+    usos: AL_TRADUCIR_UN_COBRO,
     fuente: { decision: "DEC-PAN-122" },
   },
   "ventas.error.caja_en_cierre": {
     porDefecto: "La caja está en cierre. Cancelá el cierre para seguir vendiendo.",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "src/composicion/errores-de-cobrar.ts",
-        nombre: "traducirErrorDeCobrar",
-      },
-    ],
+    usos: AL_TRADUCIR_UN_COBRO,
     fuente: { decision: "DEC-PAN-122" },
   },
   "ventas.error.ticket_ya_anulado": {
     porDefecto: "Ese ticket ya está anulado.",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "src/composicion/errores-de-cobrar.ts",
-        nombre: "traducirErrorDeCobrar",
-      },
-    ],
+    usos: AL_TRADUCIR_UN_COBRO,
     fuente: { decision: "DEC-PAN-122" },
+  },
+  // 0242: un ticket incluido en una factura cargada no se anula (DEC-VEN-131).
+  "ventas.error.ticket_en_factura": {
+    porDefecto: "El ticket está en una factura. Primero anulá la factura.",
+    usos: AL_TRADUCIR_UN_COBRO,
+    fuente: { decision: "DEC-VEN-131" },
   },
   "ventas.error.ticket_con_factura_vigente": {
     porDefecto: "Primero acreditá la factura con una nota de crédito",

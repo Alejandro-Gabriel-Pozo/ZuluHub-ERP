@@ -42,6 +42,8 @@ const INICIAL: ValoresInicialesDeLaCarga = {
   documento: "20123456786",
   nombre: "Distribuidora Sur",
   cae: "74123456789012",
+  cliente: null,
+  aCuenta: false,
 };
 const GENERICO = {
   codigo: "VENTA_SIN_EMISION_ACCION_NO_PERMITIDA",
@@ -57,6 +59,8 @@ const corregir = (accion: Accion) => (
     inicial={INICIAL}
     accion={accion}
     rutaDeCargar="/ventas-cargadas"
+    buscarClientes={() => Promise.resolve({ error: null, clientes: [] })}
+    buscarTickets={() => Promise.resolve({ error: null, tickets: [] })}
   />
 );
 const SIN_RESULTADO: ResultadoDeLaCarga = { error: null, guardado: null };

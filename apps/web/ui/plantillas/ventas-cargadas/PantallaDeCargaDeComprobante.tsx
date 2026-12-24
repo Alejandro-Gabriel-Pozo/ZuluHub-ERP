@@ -6,6 +6,7 @@ import type {
   ResultadoDeLaBusqueda,
   ResultadoDeLaCarga,
 } from "./modelo-de-carga-de-comprobante";
+import type { ResultadoDeClientes, ResultadoDeTickets } from "./modelo-de-cliente-y-tickets";
 import type { TextosDeLaCargaDeComprobante } from "./textos-de-la-carga-de-comprobante";
 
 export type PropsDePantallaDeCargaDeComprobante = Readonly<{
@@ -16,6 +17,9 @@ export type PropsDePantallaDeCargaDeComprobante = Readonly<{
   /** `buscarFacturasAccion` con la sucursal ya ligada. */
   buscar: (escrito: string) => Promise<ResultadoDeLaBusqueda>;
   rutaDeCargar: string;
+  /** `buscarClientesAccion` y `buscarTicketsAccion` (con la sucursal ligada), para el campo «Cliente» (0242). */
+  buscarClientes: (escrito: string) => Promise<ResultadoDeClientes>;
+  buscarTickets: (clienteId: string, fecha: string) => Promise<ResultadoDeTickets>;
 }>;
 
 /**
@@ -28,6 +32,8 @@ export function PantallaDeCargaDeComprobante({
   accion,
   buscar,
   rutaDeCargar,
+  buscarClientes,
+  buscarTickets,
 }: PropsDePantallaDeCargaDeComprobante) {
   if (datos.puntos.length === 0) return <Texto>{textos.sinPuntos}</Texto>;
   if (datos.conceptos.length === 0) return <Texto>{textos.sinConceptos}</Texto>;
@@ -39,6 +45,8 @@ export function PantallaDeCargaDeComprobante({
         datos={datos}
         textos={textos}
         rutaDeCargar={rutaDeCargar}
+        buscarClientes={buscarClientes}
+        buscarTickets={buscarTickets}
       />
     </Pila>
   );

@@ -176,6 +176,13 @@ export const CATALOGO_DE_PERILLAS = {
     base: { encendida: false },
     modulo: "cuenta_corriente",
   },
+  // 0242 (dueño, «1 A», 23/12/2026): las facturas cargadas a mano tienen su propia llave, apagada; comparten el corte de arriba.
+  cargar_facturas_cargadas_a_cuenta: {
+    ambito: "EMPRESA",
+    tipo: "INTERRUPTOR",
+    base: { encendida: false },
+    modulo: "cuenta_corriente",
+  },
   corte_de_cargo_de_facturas: {
     ambito: "EMPRESA",
     tipo: "LIMITE",
