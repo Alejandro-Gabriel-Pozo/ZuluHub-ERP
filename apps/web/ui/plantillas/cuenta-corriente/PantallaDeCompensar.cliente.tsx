@@ -136,20 +136,23 @@ export function PantallaDeCompensar({
       {vigentes.length === 0 ? null : (
         <section>
           <h2>{textos.hechas}</h2>
-          <div className={estilos["contenedorDeTabla"]}>
-            <table className={estilos["tabla"]}>
-              <thead>
-                <tr>
-                  <th scope="col">{textos.movimiento}</th>
-                  <th scope="col" className={estilos["numerica"]}>
+          {/* En el celular cada compensación es un bloque, como los movimientos de arriba: fecha y referencia, importe, y el motivo con «Anular» debajo. */}
+          <div className={estilos["contenedorDeBloques"]}>
+            <table {...ROL.tabla} className={`${estilos["tabla"]} ${estilos["bloques"]}`}>
+              <thead {...ROL.grupo}>
+                <tr {...ROL.fila}>
+                  <th {...ROL.columna} scope="col">
+                    {textos.movimiento}
+                  </th>
+                  <th {...ROL.columna} scope="col" className={estilos["numerica"]}>
                     {textos.importe}
                   </th>
-                  <th scope="col" className={estilos["columnaDelMotivo"]}>
+                  <th {...ROL.columna} scope="col" className={estilos["columnaDelMotivo"]}>
                     <span className={estilos["suave"]}>{textos.anular}</span>
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody {...ROL.grupo}>
                 {vigentes.map((c) => (
                   <FilaDeCompensacion
                     key={c.compensacionId}
@@ -199,7 +202,10 @@ function LadoDeLaCompensacion({
     <section>
       <h2>{titulo}</h2>
       <div className={estilos["contenedorDeBloques"]}>
-        <table {...ROL.tabla} className={`${estilos["tabla"]} ${estilos["bloques"]}`}>
+        <table
+          {...ROL.tabla}
+          className={`${estilos["tabla"]} ${estilos["bloques"]} ${estilos["filasBajas"]}`}
+        >
           <thead {...ROL.grupo}>
             <tr {...ROL.fila}>
               <th {...ROL.columna} scope="col">
@@ -286,13 +292,15 @@ function FilaDeCompensacion({
   useRefrescarAlTerminar(hecho);
   const puedeAnular = puede && motivo.trim() !== "" && !hecho && !envio.bloqueado;
   return (
-    <tr>
-      <td>
+    <tr {...ROL.fila}>
+      <td {...ROL.celda}>
         {formatearFecha(compensacion.fecha)}
         {compensacion.referencia === null ? null : ` · ${compensacion.referencia}`}
       </td>
-      <td className={estilos["numerica"]}>{formatearImporte(compensacion.importe.monto)}</td>
-      <td>
+      <td {...ROL.celda} className={estilos["numerica"]}>
+        {formatearImporte(compensacion.importe.monto)}
+      </td>
+      <td {...ROL.celda}>
         {hecho ? (
           <Insignia tono="exito">{textos.anulado}</Insignia>
         ) : (

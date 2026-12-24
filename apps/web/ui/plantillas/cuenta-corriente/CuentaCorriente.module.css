@@ -90,8 +90,8 @@
   overflow-x: auto;
 }
 
-.tabla.bloques td,
-.tabla.bloques th {
+.tabla.filasBajas td,
+.tabla.filasBajas th {
   vertical-align: middle;
 }
 
@@ -132,6 +132,7 @@
   .tabla.bloques th,
   .tabla.bloques td {
     min-width: 0;
+    overflow-wrap: anywhere;
     padding: 0;
     border-bottom: 0;
     vertical-align: top;
