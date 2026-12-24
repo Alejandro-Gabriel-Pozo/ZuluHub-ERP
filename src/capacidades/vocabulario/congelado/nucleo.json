@@ -135,5 +135,47 @@
     "fuente": {
       "decision": "DEC-CAT-037"
     }
+  },
+  "formulario.sin_guardar.detalle": {
+    "porDefecto": "Si salís ahora se pierde lo que escribiste.",
+    "largoMaximo": 160,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/patrones/AvisoDeCambiosSinGuardar.cliente.tsx",
+        "nombre": "AvisoDeCambiosSinGuardar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-141"
+    }
+  },
+  "formulario.sin_guardar.seguir": {
+    "porDefecto": "Seguir editando",
+    "largoMaximo": 40,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/patrones/AvisoDeCambiosSinGuardar.cliente.tsx",
+        "nombre": "AvisoDeCambiosSinGuardar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-141"
+    }
+  },
+  "formulario.sin_guardar.salir": {
+    "porDefecto": "Salir sin guardar",
+    "largoMaximo": 40,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/patrones/AvisoDeCambiosSinGuardar.cliente.tsx",
+        "nombre": "AvisoDeCambiosSinGuardar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-141"
+    }
   }
 }

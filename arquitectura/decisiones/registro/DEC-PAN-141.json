@@ -1,0 +1,11 @@
+{
+  "id": "DEC-PAN-141",
+  "fecha": "2026-12-24",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: al salir con datos sin guardar el cuadro dice «Hay cambios sin guardar», «Si salís ahora se pierde lo que escribiste.», «Seguir editando» y «Salir sin guardar».",
+  "que_cambia": "Primera tanda: Salida e Ingreso de dinero. En iPhone y iPad el navegador no avisa al recargar, cerrar o volver atrás. Revertir o cambiar la frase: un solo lugar del catálogo.",
+  "donde": "Dueño 24/12/2026, hoja 9 punto 19 (pide el aviso); textos propuestos por el ingeniero y aceptados por el orquestador para la hoja 10.",
+  "motivo": "No cambia datos ni dinero: decide solo cómo se avisa. No conserva borradores ni toca claves de idempotencia."
+}

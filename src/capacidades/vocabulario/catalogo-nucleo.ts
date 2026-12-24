@@ -119,4 +119,41 @@ export const TEXTOS_DEL_NUCLEO = {
     ],
     fuente: { decision: "DEC-CAT-037" },
   },
+  // Aviso al salir con datos sin guardar (DEC-PAN-141). El título reusa «Hay cambios sin guardar» del salón.
+  "formulario.sin_guardar.detalle": {
+    porDefecto: "Si salís ahora se pierde lo que escribiste.",
+    largoMaximo: 160,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/patrones/AvisoDeCambiosSinGuardar.cliente.tsx",
+        nombre: "AvisoDeCambiosSinGuardar",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-141" },
+  },
+  "formulario.sin_guardar.seguir": {
+    porDefecto: "Seguir editando",
+    largoMaximo: 40,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/patrones/AvisoDeCambiosSinGuardar.cliente.tsx",
+        nombre: "AvisoDeCambiosSinGuardar",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-141" },
+  },
+  "formulario.sin_guardar.salir": {
+    porDefecto: "Salir sin guardar",
+    largoMaximo: 40,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/patrones/AvisoDeCambiosSinGuardar.cliente.tsx",
+        nombre: "AvisoDeCambiosSinGuardar",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-141" },
+  },
 } as const;

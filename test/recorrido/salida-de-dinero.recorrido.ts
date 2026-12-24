@@ -137,8 +137,37 @@ describe.skipIf(base === null)(
       expect(vigilante.tomar()).toEqual([]);
     });
 
-    it("con la caja abierta: carga la salida y con DOBLE TOQUE queda una sola; el esperado en efectivo baja", async () => {
+    it("con algo escrito y sin guardar, ir a otra pantalla avisa: «Seguir editando» conserva lo escrito y «Salir sin guardar» sale", async () => {
       await abrirLaCaja();
+      await pagina.goto(`${mundo.url}/caja/salida-de-dinero`);
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByLabel("Motivo").fill("Compra de hielo");
+      const irACaja = async () => {
+        await abrirElMenuLateral(pagina);
+        const entrada = menu().locator('a[href="/caja"]');
+        await entrada.waitFor({ state: "attached" });
+        await entrada.dispatchEvent("click");
+      };
+      await irACaja();
+      await pagina.getByRole("heading", { name: "Hay cambios sin guardar" }).waitFor();
+      await pagina.getByRole("button", { name: "Seguir editando" }).click();
+      expect(await pagina.getByLabel("Motivo").inputValue()).toBe("Compra de hielo");
+      // Recargar: avisa el navegador con su propio cuadro; se cancela y la pantalla sigue.
+      const aviso = pagina.waitForEvent("dialog");
+      const recarga = pagina.evaluate(() => window.location.reload());
+      const cuadro = await aviso;
+      expect(cuadro.type()).toBe("beforeunload");
+      await cuadro.dismiss();
+      await recarga;
+      expect(await pagina.getByLabel("Motivo").inputValue()).toBe("Compra de hielo");
+      await irACaja();
+      await pagina.getByRole("button", { name: "Salir sin guardar" }).click();
+      await pagina.waitForURL(/\/caja$/);
+      expect(await contar("movimiento_de_dinero")).toBe(0);
+      vigilante.tomar();
+    });
+
+    it("con la caja abierta: carga la salida y con DOBLE TOQUE queda una sola; el esperado en efectivo baja", async () => {
       await pagina.goto(`${mundo.url}/caja/salida-de-dinero`);
       await pagina.waitForLoadState("networkidle");
       // El retiro del dueño no lleva rubro ni sucursal; el gasto menor sí, y sin rubro el botón queda apagado.
