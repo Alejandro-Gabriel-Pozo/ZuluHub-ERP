@@ -20,7 +20,10 @@ export type CodigoDeEgresoDeCaja =
   | "EGRESO_DE_CAJA_NO_ANULABLE"
   | "CAJA_CERRADA_PARA_ANULAR"
   | "CLAVE_REUTILIZADA"
-  | "SIN_PERMISO";
+  | "SIN_PERMISO"
+  // El módulo Caja no está activo (o está en solo lectura): no sale efectivo.
+  | "MODULO_NO_ACTIVO"
+  | "MODULO_EN_SOLO_LECTURA";
 
 /**
  * El puerto de egreso de efectivo que declara compras y IMPLEMENTA la composición con caja (E9 T10b, D-E9-7: compras no importa caja). Corre en la transacción del

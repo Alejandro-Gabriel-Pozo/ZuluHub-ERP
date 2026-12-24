@@ -26,6 +26,8 @@ export type PropsDeSeccionDeCuenta = Readonly<{
   facturas: readonly FacturaAbiertaParaElegir[];
   sucursales: readonly Readonly<{ id: string; nombre: string }>[];
   cajas: readonly Readonly<{ cajaId: string; nombre: string }>[];
+  /** `false` sin el módulo Caja: no se ofrece «Efectivo». */
+  admiteEfectivo: boolean;
   hoy: string;
   /** Las acciones ya ligadas al proveedor, a la clave de cada intento y a la ruta de la ficha (`.bind` en la página). */
   acciones: Readonly<{
@@ -53,6 +55,7 @@ export function SeccionDeCuenta({
   facturas,
   sucursales,
   cajas,
+  admiteEfectivo,
   hoy,
   acciones,
   textos,
@@ -61,7 +64,7 @@ export function SeccionDeCuenta({
   if (!permisos.pagar && !permisos.anularPago) return null;
   const armados = armarLosPagos(pagos, textos);
   const sinAplicar = permisos.pagar ? anticiposParaAplicar(anticipos) : [];
-  const panel = { hoy, cajas, facturas, sucursales, textos };
+  const panel = { hoy, cajas, admiteEfectivo, facturas, sucursales, textos };
   return (
     <section className={estilos["tarjeta"]}>
       <h3 className={estilos["seccion"]}>{textos.pagos}</h3>
