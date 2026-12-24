@@ -30,7 +30,7 @@ describe("la orden de compra en el detalle", () => {
   // Va primero: una acción que nunca responde (las de abajo) deja en espera a las siguientes, porque React las encadena.
   it.each([
     [
-      errorDeCodigo("PRESUPUESTOS_ADJUNTOS_NO_DISPONIBLES"),
+      errorDeCodigo("ADJUNTOS_NO_DISPONIBLES"),
       "Los adjuntos no están disponibles. Avisá al administrador.",
     ],
     [

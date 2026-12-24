@@ -107,10 +107,6 @@ export const TEXTOS_DE_PRESUPUESTOS = {
     ...t("¿Quitar este archivo del presupuesto?"),
     fuente: { decision: "DEC-VEN-138" } as const,
   },
-  "presupuestos.error.adjuntos_no_disponibles": {
-    ...t("Los adjuntos no están disponibles. Avisá al administrador."),
-    fuente: { decision: "DEC-PAN-145" } as const,
-  },
   // El tope es solo de presupuestos y el mensaje lo dice (dueño, DEC-VEN-133).
   "presupuestos.referencia.archivo_grande": {
     ...t("El archivo supera el límite de 3,5 MB."),

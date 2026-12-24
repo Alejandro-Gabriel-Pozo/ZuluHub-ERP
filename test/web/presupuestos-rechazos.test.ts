@@ -36,10 +36,8 @@ const pedido = () => ({}) as ContextoOperativo;
 
 describe("el almacén de archivos caído", () => {
   it("dice que los adjuntos no están y a quién avisar, no «no está permitida»", () => {
-    expect(traducirErrorDePresupuestos("ALMACEN_NO_DISPONIBLE")).toBe(
-      "PRESUPUESTOS_ADJUNTOS_NO_DISPONIBLES",
-    );
-    expect(leer(errorDeCodigo("PRESUPUESTOS_ADJUNTOS_NO_DISPONIBLES"))).toBe(
+    expect(traducirErrorDePresupuestos("ALMACEN_NO_DISPONIBLE")).toBe("ADJUNTOS_NO_DISPONIBLES");
+    expect(leer(errorDeCodigo("ADJUNTOS_NO_DISPONIBLES"))).toBe(
       "Los adjuntos no están disponibles. Avisá al administrador.",
     );
   });

@@ -50,6 +50,19 @@ export const TEXTOS_DEL_NUCLEO = {
     fuente: { decision: "DEC-PAN-138" },
   },
 
+  "error.adjuntos_no_disponibles": {
+    porDefecto: "Los adjuntos no están disponibles. Avisá al administrador.",
+    largoMaximo: 160,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/presupuestos-web.ts",
+        nombre: "traducirErrorDePresupuestos",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-145" },
+  },
+
   // Errores nuevos de marcas y planes que puede ver una empresa o la puerta de entrada.
   "error.limite_del_plan": {
     porDefecto: "El plan de la empresa llegó a su límite: {limite}.",

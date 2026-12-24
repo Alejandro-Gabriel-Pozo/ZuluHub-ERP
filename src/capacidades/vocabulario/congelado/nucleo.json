@@ -51,6 +51,20 @@
       "decision": "DEC-PAN-138"
     }
   },
+  "error.adjuntos_no_disponibles": {
+    "porDefecto": "Los adjuntos no están disponibles. Avisá al administrador.",
+    "largoMaximo": 160,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/presupuestos-web.ts",
+        "nombre": "traducirErrorDePresupuestos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-145"
+    }
+  },
   "error.limite_del_plan": {
     "porDefecto": "El plan de la empresa llegó a su límite: {limite}.",
     "largoMaximo": 160,
