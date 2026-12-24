@@ -21,6 +21,7 @@ import type { DependenciasDeSalon, TxDeSalon } from "./contrato";
 import {
   ANCLA_DE_MESA,
   claseDeCuenta,
+  rotuloDeMesa,
   exigirCuentaUsable,
   MOTIVO_MESA_LIBERADA,
 } from "./cuenta-de-mesa";
@@ -100,7 +101,7 @@ async function tomar(
     sucursalId: mesa.sucursalId,
     departamentoId: entrada.departamentoId,
     ancla,
-    etiqueta: `Mesa ${mesa.numero}`,
+    etiqueta: rotuloDeMesa(mesa.numero),
   });
   if (!abierta.ok) return abierta;
   if (abierta.valor.yaExistia) {
