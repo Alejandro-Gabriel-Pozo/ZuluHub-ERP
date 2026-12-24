@@ -1,4 +1,5 @@
 import type PDFDocument from "pdfkit";
+import type { ImagenDelPdf } from "pdfkit";
 import { exigirTextoSoportado } from "./caracteres-del-pdf";
 import { LogoNoSePudoEmbeber } from "./logo-del-pdf";
 
@@ -49,8 +50,8 @@ export type Pincel = Readonly<{
   recuadro: (x: number, y: number, ancho: number, alto: number, grosor: number) => void;
   linea: (x1: number, y1: number, x2: number, y2: number, grosor: number) => void;
   relleno: (x: number, y: number, ancho: number, alto: number, color: string) => void;
-  /** El logo (JPEG ya limpio) entero y centrado en un cuadrado de `lado`. Si pdfkit no lo puede embeber lanza `LogoNoSePudoEmbeber`. No hace nada al medir. */
-  imagen: (bytes: Uint8Array, x: number, y: number, lado: number) => void;
+  /** El logo (ya escrito en el documento con `escribirImagen`) entero y centrado en un cuadrado de `lado`. Si pdfkit no lo puede dibujar lanza `LogoNoSePudoEmbeber`. No hace nada al medir. */
+  imagen: (imagen: ImagenDelPdf, x: number, y: number, lado: number) => void;
   /** Cuadraditos negros (los módulos del QR) en UN solo trazado: sin costuras entre vecinos. */
   cuadrados: (cuadrados: readonly (readonly [number, number, number, number])[]) => void;
 }>;
@@ -115,14 +116,10 @@ export function crearPincel(doc: PDFDocument, dibujar: boolean): Pincel {
     relleno: (x, y, ancho, altoDelRelleno, color) => {
       if (dibujar) doc.rect(x, y, ancho, altoDelRelleno).fill(color);
     },
-    imagen: (bytes, x, y, lado) => {
+    imagen: (imagen, x, y, lado) => {
       if (!dibujar) return;
       try {
-        doc.image(Buffer.from(bytes), x, y, {
-          fit: [lado, lado],
-          align: "center",
-          valign: "center",
-        });
+        doc.image(imagen, x, y, { fit: [lado, lado], align: "center", valign: "center" });
       } catch {
         throw new LogoNoSePudoEmbeber();
       }

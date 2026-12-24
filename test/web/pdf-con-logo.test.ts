@@ -61,14 +61,15 @@ const generar = (m: Modelo, logo: string | null | undefined, falla?: (m: string)
 afterEach(() => vi.restoreAllMocks());
 
 describe("el PDF con logo", () => {
-  it("lo lleva en cada hoja (una imagen DCT por hoja, también con varias hojas)", async () => {
+  it("se escribe una sola vez en el archivo y se dibuja en cada hoja, también con varias", async () => {
     const m = modeloDe(70);
     const sin = await generar(m, undefined);
     const con = await generar(m, LOGO);
-    const hojas = (await leerElPdf(con)).length;
-    expect(hojas).toBeGreaterThan(1);
+    const hojas = await imagenesDelPdf(con);
+    expect(hojas.length).toBeGreaterThan(1);
+    expect(hojas.map((imagenes) => imagenes.length)).toEqual(hojas.map(() => 1));
     expect(cuenta(sin, "/DCTDecode")).toBe(0);
-    expect(cuenta(con, "/DCTDecode")).toBe(hojas);
+    expect(cuenta(con, "/DCTDecode")).toBe(1);
   });
 
   it("no pierde ni agrega ningún texto del comprobante: los mismos trozos que sin logo", async () => {
@@ -185,6 +186,18 @@ describe("el logo que no sirve no rompe el PDF: sale completo, sin logo y con el
     expect(avisos).toEqual(["EMBEBIDO"]);
     expect(Buffer.from(pdf).equals(await sinLogo(m))).toBe(true);
     expect((await leerElPdf(pdf)).length).toBeGreaterThan(1);
+  });
+
+  it("si pdfkit no puede ni abrirlo, el PDF sale completo sin logo", async () => {
+    vi.spyOn(PDFDocument.prototype, "openImage").mockImplementation(() => {
+      throw new Error("no se puede abrir");
+    });
+    const avisos: string[] = [];
+    const m = modeloDe(3);
+    const pdf = await generar(m, LOGO, (motivo) => avisos.push(motivo));
+    vi.restoreAllMocks();
+    expect(Buffer.from(pdf).equals(await sinLogo(m))).toBe(true);
+    expect(avisos).toEqual(["EMBEBIDO"]);
   });
 
   it("un aviso que lanza no tapa el PDF", async () => {

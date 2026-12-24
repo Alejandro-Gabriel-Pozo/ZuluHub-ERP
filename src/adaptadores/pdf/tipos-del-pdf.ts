@@ -1,3 +1,4 @@
+import type { ImagenDelPdf } from "pdfkit";
 import type { FilaDelPdf } from "./pincel-del-pdf";
 
 /**
@@ -52,8 +53,8 @@ export type HojaParaElPdf = Readonly<{
   cae: FilaDelPdf;
 }>;
 
-/** La hoja ya con el logo leído y limpio (`null` si no hay o no sirve): lo que dibujan los bloques. */
-export type HojaConLogoListo = HojaParaElPdf & Readonly<{ logoListo: Uint8Array | null }>;
+/** La hoja ya con el logo leído, limpio y escrito en el documento (`null` si no hay o no sirve): lo que dibujan los bloques. */
+export type HojaConLogoListo = HojaParaElPdf & Readonly<{ logoListo: ImagenDelPdf | null }>;
 
 /** Las alturas MEDIDAS de las piezas de la hoja, en píxeles de CSS (96 por pulgada): lo que el paginador de la hoja espera. */
 export type MedidasDeLaHoja = Readonly<{

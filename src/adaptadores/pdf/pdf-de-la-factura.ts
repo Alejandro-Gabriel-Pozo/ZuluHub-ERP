@@ -2,6 +2,7 @@ import PDFDocument from "pdfkit";
 import { qrDeFacturaComoMatriz } from "../qr/qr-de-factura";
 import { encabezado, pie, type DatosDelPie, type QrParaElPdf } from "./bloques-del-pdf";
 import { exigirTextoSoportado } from "./caracteres-del-pdf";
+import { escribirImagen } from "./imagenes-del-pdf";
 import { LogoNoSePudoEmbeber, logoListoParaElPdf, type MotivoDeFallaDelLogo } from "./logo-del-pdf";
 import { ANCHO_DEL_QR_MM } from "./medidas-del-papel";
 import { crearPincel, mm, PX_POR_PT, type Pincel } from "./pincel-del-pdf";
@@ -196,11 +197,10 @@ export async function generarPdfDeLaFactura(
 
 async function armarElPdf(
   entrada: EntradaDelPdf,
-  logoListo: Uint8Array | null,
+  logo: Uint8Array | null,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const { reglas } = entrada;
-  const hoja: HojaConLogoListo = { ...entrada.hoja, logoListo };
-  const titulo = `${hoja.rotulo} ${hoja.letra} ${hoja.numero}`;
+  const titulo = `${entrada.hoja.rotulo} ${entrada.hoja.letra} ${entrada.hoja.numero}`;
   exigirTextoSoportado(titulo);
   const ancho = mm(reglas.papel.anchoMm);
   const alto = mm(reglas.papel.altoMm);
@@ -218,6 +218,14 @@ async function armarElPdf(
     doc.on("error", rechazar);
   });
 
+  // El logo se escribe UNA vez, con la misma pieza que las demás imágenes de un PDF, y cada hoja solo lo dibuja. `Buffer`: pdfkit toma cualquier otro arreglo de bytes como la ruta de un archivo.
+  const logoListo =
+    logo === null
+      ? null
+      : await escribirImagen(doc, Buffer.from(logo)).catch(() => {
+          throw new LogoNoSePudoEmbeber();
+        });
+  const hoja: HojaConLogoListo = { ...entrada.hoja, logoListo };
   doc.addPage();
   const util = ancho - 2 * margen;
   const anchos = anchosDeLasColumnas(hoja.columnas, util);
