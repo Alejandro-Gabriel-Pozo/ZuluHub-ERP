@@ -858,6 +858,57 @@
       "decision": "DEC-RES-074"
     }
   },
+  "reservas.reserva.poner_precio": {
+    "porDefecto": "Poner precio",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-099"
+    }
+  },
+  "reservas.reserva.precio_a_mano": {
+    "porDefecto": "A mano",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-099"
+    }
+  },
+  "reservas.reserva.total_parcial": {
+    "porDefecto": "Total parcial",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-099"
+    }
+  },
+  "reservas.reserva.falta_tarifa": {
+    "porDefecto": "No hay una tarifa que sirva para estas noches. Pedile a alguien con el permiso «{permiso}» que la cargue.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-099"
+    },
+    "marcadores": ["permiso"],
+    "largoMaximo": 120
+  },
+  "reservas.reserva.tambien_a_mano": {
+    "porDefecto": "También podés escribir el precio a mano.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-099"
+    }
+  },
+  "reservas.reserva.total_sin_precio": {
+    "porDefecto": "Total de las noches sin precio",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-099"
+    }
+  },
+  "reservas.reserva.cero_es_cortesia": {
+    "porDefecto": "Para dejarlo en $ 0 usá «Dar una noche de cortesía».",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-099"
+    }
+  },
   "reservas.reserva.titulo": {
     "porDefecto": "Reserva N.º {numero}",
     "usos": ["DE_FICHA"],
