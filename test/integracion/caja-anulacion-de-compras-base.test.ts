@@ -59,7 +59,7 @@ describe.skipIf(base === null)(
           ingresoDeCaja: { cajaId: caja.cajaId, motivo: "Reintegro del proveedor" },
           creditos: [{ tipo: "PAGO_A_CUENTA", id: anticipo, orden: 1, importe: "300.00" }],
           motivo: "El proveedor devolvió el anticipo",
-        } as never),
+        }),
       ).reintegroId;
 
     const movimientoDe = async (sesionId: string, clase: string): Promise<string> =>
