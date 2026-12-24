@@ -229,6 +229,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0241_datos_de_cobro_solo_gerente.sql",
         "0242_comprobante_cargado_a_cuenta.sql",
         "0247_noche_sin_cargo_con_motivo.sql",
+        "0248_cuenta_dividida_sin_platos.sql",
         "0250_no_anular_ingreso_aplicado.sql",
         "0251_no_anular_caja_de_compras_vigente.sql",
       ]);
@@ -441,6 +442,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0241_datos_de_cobro_solo_gerente.sql",
           "0242_comprobante_cargado_a_cuenta.sql",
           "0247_noche_sin_cargo_con_motivo.sql",
+          "0248_cuenta_dividida_sin_platos.sql",
           "0250_no_anular_ingreso_aplicado.sql",
           "0251_no_anular_caja_de_compras_vigente.sql",
         ],
@@ -760,6 +762,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0241_datos_de_cobro_solo_gerente.sql",
         "0242_comprobante_cargado_a_cuenta.sql",
         "0247_noche_sin_cargo_con_motivo.sql",
+        "0248_cuenta_dividida_sin_platos.sql",
         "0250_no_anular_ingreso_aplicado.sql",
         "0251_no_anular_caja_de_compras_vigente.sql",
       ]);
