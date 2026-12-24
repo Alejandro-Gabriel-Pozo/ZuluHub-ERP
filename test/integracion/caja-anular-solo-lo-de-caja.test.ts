@@ -45,7 +45,7 @@ describe.skipIf(base === null)(
           ingresoDeCaja: { cajaId: caja.cajaId, motivo: "Reintegro del proveedor" },
           creditos: [{ tipo: "PAGO_A_CUENTA", id: pagoId, orden: 1, importe: "300.00" }],
           motivo: "El proveedor devolvió el anticipo",
-        } as never),
+        }),
       ).reintegroId;
     const pagoEnEfectivo = async ({ m, caja }: Armado) => {
       const { imputaciones: _i, ...pedido } = pagoACuenta(m, {
@@ -139,7 +139,7 @@ describe.skipIf(base === null)(
           clave: nuevoId(),
           pagoId,
           motivo: "Se cargó mal",
-        } as never),
+        }),
       );
       expect(await anulacionesDe(movimiento)).toBe(1);
     });
@@ -176,7 +176,7 @@ describe.skipIf(base === null)(
             sentido,
             importe: { moneda: "ARS", monto: "50.00" },
             motivo: "Cambio",
-          } as never),
+          }),
         );
         expect((await enLaLista(a.m, a.caja.sesionId, movimientoId))?.anulablePorElActor).toBe(
           true,
