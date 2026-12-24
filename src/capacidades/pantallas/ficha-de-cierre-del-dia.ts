@@ -55,9 +55,9 @@ export type FichaDeCierreDelDia = Readonly<{
 }>;
 
 const DE_QUE_ES_EL_COBRO: FuenteDeTexto = {
-  decidio: "el dueño, 24/12/2026 (hoja 7, punto 3); DEC-CAJ-148",
+  decidio: "el dueño, 24/12/2026 (hoja 7, punto 3); DEC-CAJ-149",
   donde:
-    "Pedernal-docs: respuesta del dueño del 24/12/2026 transmitida por el orquestador (hoja 7, punto 3) y arquitectura/decisiones/registro/DEC-CAJ-148.json del repositorio de código",
+    "Pedernal-docs: respuesta del dueño del 24/12/2026 transmitida por el orquestador (hoja 7, punto 3) y arquitectura/decisiones/registro/DEC-CAJ-149.json del repositorio de código",
 };
 const DEL_DUENO: FuenteDeTexto = {
   decidio:
