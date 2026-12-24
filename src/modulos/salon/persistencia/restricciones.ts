@@ -116,4 +116,18 @@ export const ERRORES_DE_SALON_POR_RESTRICCION: Readonly<Record<string, string>> 
   ocupacion_sucursal_fkey: "NO_TRADUCIDA",
   ocupacion_sucursal_invalida: "NO_TRADUCIDA",
   union_capacidad_ck: "NO_TRADUCIDA",
+  // 0248: cerrar una cuenta sin consumo. Que sea UNA por cuenta, abierta, sin ticket y por su total lo decide la base si dos acciones se pisan.
+  cuenta_cerrada_sin_consumo_cuenta_abierta: "CUENTA_CERRADA",
+  cuenta_cerrada_sin_consumo_importe_real: "CUENTA_CAMBIO",
+  cuenta_cerrada_sin_consumo_anulada: "NO_TRADUCIDA",
+  cuenta_cerrada_sin_consumo_cuenta_uk: "NO_TRADUCIDA",
+  cuenta_cerrada_sin_consumo_id_empresa_uk: "NO_TRADUCIDA",
+  cuenta_cerrada_sin_consumo_pkey: "NO_TRADUCIDA",
+  cuenta_cerrada_sin_consumo_cuenta_fkey: "NO_TRADUCIDA",
+  cuenta_cerrada_sin_consumo_sucursal_fkey: "NO_TRADUCIDA",
+  cuenta_cerrada_sin_consumo_empresa_id_fkey: "NO_TRADUCIDA",
+  cuenta_cerrada_sin_consumo_cerrada_por_fkey: "NO_TRADUCIDA",
+  cuenta_cerrada_sin_consumo_moneda_ck: "NO_TRADUCIDA",
+  cuenta_cerrada_sin_consumo_importe_ck: "NO_TRADUCIDA",
+  cuenta_cerrada_sin_consumo_motivo_ck: "NO_TRADUCIDA",
 };

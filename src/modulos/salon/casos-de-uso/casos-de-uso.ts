@@ -9,6 +9,7 @@ import { armarFiguras } from "./figuras";
 import { armarMesas } from "./mesas";
 import { armarOcupacion } from "./ocupacion";
 import { armarPedido } from "./pedido";
+import { armarSinConsumo } from "./sin-consumo";
 import { armarUnion } from "./unir";
 
 /**
@@ -27,6 +28,7 @@ export function crearCasosDeUsoDeSalon(dependencias: DependenciasDeSalon) {
     ...armarEnvios(dependencias),
     ...armarUnion(dependencias),
     ...armarDivision(dependencias),
+    ...armarSinConsumo(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 

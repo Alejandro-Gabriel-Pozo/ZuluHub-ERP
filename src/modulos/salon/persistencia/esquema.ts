@@ -101,6 +101,19 @@ export type SalonDb = {
     cuenta_id: string;
     creado_en: Generated<Date>;
   };
+  cuenta_cerrada_sin_consumo: {
+    id: Generated<string>;
+    empresa_id: string;
+    sucursal_id: string;
+    cuenta_id: string;
+    jornada: Generated<string>;
+    moneda: string;
+    importe: string;
+    motivo: string;
+    cerrada_por: string;
+    cerrada_en: Date;
+    creado_en: Generated<Date>;
+  };
   ocupacion_de_mesa: {
     empresa_id: string;
     cuenta_id: string;
@@ -196,6 +209,19 @@ export const COLUMNAS_DE_SALON = {
     "creado_en",
   ],
   parte_de_division: ["empresa_id", "division_id", "numero", "cuenta_id", "creado_en"],
+  cuenta_cerrada_sin_consumo: [
+    "id",
+    "empresa_id",
+    "sucursal_id",
+    "cuenta_id",
+    "jornada",
+    "moneda",
+    "importe",
+    "motivo",
+    "cerrada_por",
+    "cerrada_en",
+    "creado_en",
+  ],
   ocupacion_de_mesa: [
     "empresa_id",
     "cuenta_id",

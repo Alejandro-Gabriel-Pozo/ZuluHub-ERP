@@ -2391,6 +2391,19 @@
       "decision": "DEC-IDE-002"
     }
   },
+  "roles.accion.salon.cerrar_sin_consumo": {
+    "porDefecto": "Cerrar cuenta sin consumo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
   "roles.accion.partes.ver": {
     "porDefecto": "Ver clientes y proveedores",
     "usos": [
