@@ -13,6 +13,7 @@ import { esUuid } from "../dominio/identificadores";
 import { autorizar, traducir } from "./comun";
 import type { DependenciasDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
+import { resolverElTopeDeLaDiferencia } from "./tope-de-la-diferencia";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
@@ -37,7 +38,8 @@ export type SalidaDeAjustarImputacion = Readonly<{
  * AJUSTAR LA IMPUTACIÓN de un gasto ya guardado (Compras, tramo GS-3; diseño §5.4; decisión del dueño del 04/12/2026). Corrige el reparto por sucursal SIN tocar el cargo, el IVA, el libro de saldos ni los pagos (la deuda
  * por sucursal sigue con el reparto original: decisión 17, opción A, y la pantalla lo avisa): entra un reparto nuevo (porcentajes que suman 100,00) y un MOTIVO obligatorio, y se guarda como un ajuste más (solo inserción;
  * la imputación original no se toca). Guard `gastos.ajustar_imputacion` (gerente y administrador). El alcance: quien ajusta tiene que alcanzar TODAS las sucursales del reparto vigente y del nuevo («sin sucursal» exige
- * TODAS). Un gasto anulado no se ajusta (`COMPROBANTE_ANULADO`).
+ * TODAS). Un gasto anulado no se ajusta (`COMPROBANTE_ANULADO`). Un gasto con la
+ * diferencia fuera del tope no se reparte entre dos o más partes (`DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE`, DEC-COM-232).
  *
  * Idempotencia: la clave de la pantalla + la huella del pedido; la misma clave y el mismo contenido devuelven `yaExistia` sin escribir ni auditar de nuevo, y la misma clave con otro contenido es `CLAVE_REUTILIZADA`. Un reparto
  * igual al vigente no escribe nada (`yaEstaba`). Concurrencia: el comprobante se BLOQUEA (se serializa contra anular, pagar y otro ajuste; no toca el libro) y quien ajusta manda el número del ajuste que vio
@@ -114,6 +116,22 @@ export function armarAjustarImputacionDeGasto(dependencias: DependenciasDeCompra
               yaExistia: false,
               yaEstaba: true,
             });
+          }
+          // La misma regla del alta (DEC-COM-232): con una diferencia fuera del tope no se reparte; queda la salida de una sola parte, que ya lleva el motivo del ajuste.
+          if (nuevo.length > 1) {
+            const tope = resolverElTopeDeLaDiferencia(
+              {
+                totalCalculado: comprobante.totalCalculado,
+                totalSegunFactura: comprobante.totalSegunFactura,
+                importesPorAlicuota: await tx.detalleDeComprobantes.importesDe(
+                  empresaId,
+                  comprobante.id,
+                ),
+              },
+              null,
+              true,
+            );
+            if (!tope.ok) return tope;
           }
           const numero = vigente.ajusteNumero + 1;
           await tx.gastos.insertarAjuste(empresaId, comprobante.id, {
