@@ -117,7 +117,7 @@ export function TarjetaDeHabitacion({
           deshabilitado={camas.length <= 1}
         />
       </div>
-      <div className={reservas["dos"]}>
+      <div className={estilos["ocupantes"]}>
         <Campo
           dato="adultos-de-la-estadia"
           etiqueta={textos.adultos}
