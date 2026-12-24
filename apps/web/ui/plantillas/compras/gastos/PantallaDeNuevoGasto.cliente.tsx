@@ -107,6 +107,9 @@ export function PantallaDeNuevoGasto({
 
   const { estado } = envio;
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
+  // El rechazo por repartir ya se ve junto al total: abajo no se repite y el aviso se trae a la vista.
+  const porRepartir =
+    estado.tipo === "rechazado" && estado.rechazo.codigo === cuentas.dato?.rechazo?.codigo;
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
   const editable = !envio.enCurso && !incierto && !hecho;
@@ -181,6 +184,7 @@ export function PantallaDeNuevoGasto({
         sucursales={sucursales}
         cuentas={cuentas.dato}
         pideElMotivo={pideElMotivo}
+        rechazadoPorRepartir={porRepartir ? estado : null}
         pideCuit={pideCuit}
         textos={textos}
         deGastos={deGastos}
@@ -188,7 +192,7 @@ export function PantallaDeNuevoGasto({
         deshabilitado={!editable}
       />
 
-      {estado.tipo === "rechazado" && !pideElMotivo ? (
+      {estado.tipo === "rechazado" && !pideElMotivo && !porRepartir ? (
         <ErrorDelDetalle error={conElImporteEnPesos(estado.rechazo)} />
       ) : null}
       {estado.tipo !== "rechazado" && cuentas.error !== null ? (

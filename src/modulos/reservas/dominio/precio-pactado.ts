@@ -142,6 +142,22 @@ export function seCopiaElPrecioDeLaNoche(renglones: readonly RenglonParaCopiar[]
 }
 
 /**
+ * ¿Alguna noche queda en $ 0 sin que nadie haya dado la cortesía? Es decir: tiene renglones, todos en cero, y ninguno dice por qué. Una noche sin renglones es «sin precio», no una noche gratis.
+ */
+export function hayNocheGratisSinMotivo(
+  renglones: readonly Readonly<{
+    noche: string;
+    importe: string;
+    motivoDeCortesia: string | null;
+  }>[],
+): boolean {
+  const conJustificacion = new Set(
+    renglones.filter((r) => !esCero(r.importe) || r.motivoDeCortesia !== null).map((r) => r.noche),
+  );
+  return renglones.some((r) => !conJustificacion.has(r.noche));
+}
+
+/**
  * Las noches que la tarifa puede pactar: las que cobran algo. Una noche cuyo total es cero no se pacta a la tarifa (DEC-RES-090): queda sin precio y se regala solo con la cortesía, con su permiso y
  * su motivo. Un concepto en cero (un incluido) sigue valiendo si la noche cobra otro. Los importes de la tarifa nunca son negativos, así que «total cero» es «ningún concepto cobra».
  */

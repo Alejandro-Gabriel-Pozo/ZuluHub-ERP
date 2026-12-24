@@ -226,6 +226,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0237_tarifa_compartida.sql",
         "0239_propagacion_de_tarifa_compartida.sql",
         "0240_precios_en_tarifas_compartidas.sql",
+        "0241_datos_de_cobro_solo_gerente.sql",
         "0242_comprobante_cargado_a_cuenta.sql",
         "0246_cuenta_dividida_sin_platos.sql",
       ]);
@@ -435,6 +436,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0237_tarifa_compartida.sql",
           "0239_propagacion_de_tarifa_compartida.sql",
           "0240_precios_en_tarifas_compartidas.sql",
+          "0241_datos_de_cobro_solo_gerente.sql",
           "0242_comprobante_cargado_a_cuenta.sql",
           "0246_cuenta_dividida_sin_platos.sql",
         ],
@@ -751,6 +753,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0237_tarifa_compartida.sql",
         "0239_propagacion_de_tarifa_compartida.sql",
         "0240_precios_en_tarifas_compartidas.sql",
+        "0241_datos_de_cobro_solo_gerente.sql",
         "0242_comprobante_cargado_a_cuenta.sql",
         "0246_cuenta_dividida_sin_platos.sql",
       ]);

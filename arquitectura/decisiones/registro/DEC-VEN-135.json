@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-135",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Cambiar banco, tipo de cuenta, CBU, alias, firmante o imagen de la firma es un permiso propio, solo del gerente. El cargo se delega. Es un tope de edición: verlos y que salgan en el PDF no cambia.",
+  "que_cambia": "Permiso «Cambiar el CBU y el alias de presupuestos». Configurar la plantilla deja de tener piso y se puede delegar. La base lo vuelve a exigir.",
+  "donde": "Orquestador, 23/12/2026, sobre DEC-VEN-126; migraciones/0241_datos_de_cobro_solo_gerente.sql"
+}

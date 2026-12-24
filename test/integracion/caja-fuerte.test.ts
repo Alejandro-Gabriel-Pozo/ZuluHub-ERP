@@ -330,7 +330,7 @@ describe.skipIf(base === null)("caja fuerte", () => {
   it("no se anula dejando la fuerte en negativo, ni un saldo inicial, ni desde la pantalla de movimientos de caja", async () => {
     const { m, fuerte } = await preparado("1000.00", "0.00");
     const t = valorDe(await traspasar(m, fuerte, "A_LA_FUERTE", "100.00"));
-    valorDe(await traspasar(m, fuerte, "A_LA_CAJA", "60.00"));
+    const vuelta = valorDe(await traspasar(m, fuerte, "A_LA_CAJA", "60.00"));
     const antes = await foto(m);
     expect(
       await casos().anularTraspasoDeCajaFuerte(ctxEn(m), {
@@ -338,14 +338,28 @@ describe.skipIf(base === null)("caja fuerte", () => {
         motivo: "Error",
       }),
     ).toEqual({ ok: false, error: "CAJA_FUERTE_SIN_SALDO_SUFICIENTE" });
-    // La pata de caja no se puede anular sola: rompería el par.
+    // La pata de caja no se puede anular sola: rompería el par (nació en la caja fuerte).
     expect(
       await casos().anularMovimientoDeCaja(ctxEn(m), {
         claveDeIdempotencia: claveNueva(),
         movimientoId: t.movimientoDeCajaId,
         motivo: "Error",
       }),
-    ).toEqual({ ok: false, error: "MOVIMIENTO_NO_ANULABLE" });
+    ).toMatchObject({
+      ok: false,
+      error: { codigo: "MOVIMIENTO_CON_ORIGEN", origenTipo: "CAJA_FUERTE" },
+    });
+    // Tampoco la pata que ENTRÓ a la caja.
+    expect(
+      await casos().anularMovimientoDeCaja(ctxEn(m), {
+        claveDeIdempotencia: claveNueva(),
+        movimientoId: vuelta.movimientoDeCajaId,
+        motivo: "Error",
+      }),
+    ).toMatchObject({
+      ok: false,
+      error: { codigo: "MOVIMIENTO_CON_ORIGEN", origenTipo: "CAJA_FUERTE" },
+    });
     const [inicial] = await filas<{ id: string }>(
       "select id from movimiento_de_caja_fuerte where caja_fuerte_id = $1 and clase = 'SALDO_INICIAL'",
       [fuerte],
