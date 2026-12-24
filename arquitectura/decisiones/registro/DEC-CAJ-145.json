@@ -1,10 +1,10 @@
 {
   "id": "DEC-CAJ-145",
   "fecha": "2026-12-24",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "La hoja «Anular» de un ingreso dice que anular es solo si el dinero nunca entró o se registró mal; después, a quien puede devolver, que use «Devolver»; al resto, a quién pedírselo.",
-  "que_cambia": "Solo textos; el permiso sale del catálogo. SUPUESTO del orquestador: las frases de quien sí puede devolver (hoja 6b, A3) van sin OK literal del dueño y pasan a la próxima hoja.",
-  "donde": "Dueño 24/12/2026 (vía Padre), hoja 7 punto 4: dictó la frase de quien no puede devolver. Padre, 24/12/2026: aceptó las otras por delegación. textos-de-ingreso-de-dinero.ts"
+  "que_cambia": "Solo textos de esa hoja; el nombre del permiso sale del catálogo. No cambia reglas ni datos.",
+  "donde": "Dueño 24/12/2026 (vía Padre): hoja 7 punto 4 («4 B con otro texto») y hoja 9 punto 9, «9 A». src/capacidades/vocabulario/textos-de-ingreso-de-dinero.ts"
 }

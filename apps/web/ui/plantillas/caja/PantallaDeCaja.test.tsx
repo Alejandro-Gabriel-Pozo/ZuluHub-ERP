@@ -12,6 +12,7 @@ import {
   PERMISOS_TODOS,
   accionesDelServidor,
 } from "./ayudas-de-pruebas";
+import { renglonesSinPisarseNiSalirse } from "./renglones-con-letra-grande";
 import type { AccionesDeLaPantallaDeCaja } from "./lista-de-caja";
 import type { CajaDeLaPantalla } from "./modelo-de-la-caja";
 import { PantallaDeCaja } from "./PantallaDeCaja";
@@ -423,4 +424,20 @@ describe("sin ninguna caja en la sucursal", () => {
       .element(page.getByText("Pedile a quien administra que la cree.", { exact: false }))
       .toBeVisible();
   });
+});
+
+describe("renglones con letra grande", () => {
+  it.each([360, 390, 1280])(
+    "a %i px y 24 px de letra: la caja abierta nada se pisa ni corre la página de costado",
+    async (ancho) => {
+      await page.viewport(ancho, 1400);
+      document.documentElement.style.fontSize = "24px";
+      try {
+        await render(pantalla(CAJA_ABIERTA));
+        renglonesSinPisarseNiSalirse();
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
+    },
+  );
 });
