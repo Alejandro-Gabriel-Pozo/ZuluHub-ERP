@@ -3,15 +3,17 @@
   align-items: center;
   gap: var(--espacio-1);
   padding: 0 var(--espacio-2);
-  border: var(--borde-grosor) solid currentcolor;
+  /* Mide lo que dice: en una columna no se estira de lado a lado. */
+  width: fit-content;
   border-radius: var(--radio-grande);
   font-size: var(--tipo-tamano-chico);
   font-weight: var(--tipo-peso-fuerte);
   white-space: nowrap;
 }
 
+/* Sin borde, el fondo es lo que la separa: un velo del color del texto se distingue sobre blanco y sobre gris. */
 .insignia[data-tono="neutro"] {
-  background: var(--color-superficie);
+  background: color-mix(in srgb, var(--color-texto) 12%, transparent);
   color: var(--color-texto);
 }
 
