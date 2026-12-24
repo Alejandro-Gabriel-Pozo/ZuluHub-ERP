@@ -8,4 +8,6 @@ export const DECLARACIONES_DE_CONSULTAS = {
   fichaDeMesa: { accion: "mesas.ver" },
   capacidadDelSalon: { accion: "mesas.ver" },
   numerosDeMesaDeCuentas: { accion: "mesas.ver" },
+  // Reporte de cuentas cerradas sin consumo (DEC-SAL-021): lo ve quien puede cerrarlas.
+  cerradasSinConsumo: { accion: "salon.cerrar_sin_consumo" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

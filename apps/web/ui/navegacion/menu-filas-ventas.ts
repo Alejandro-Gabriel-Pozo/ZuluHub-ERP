@@ -21,7 +21,7 @@ import {
   RUTA_DE_HABITACIONES,
   RUTA_DE_TIPOS_DE_HABITACION,
 } from "../plantillas/reservas/rutas-de-reservas";
-import { RUTA_DEL_SALON } from "../plantillas/salon/rutas-del-salon";
+import { RUTA_DE_CERRADAS_SIN_CONSUMO, RUTA_DEL_SALON } from "../plantillas/salon/rutas-del-salon";
 import { RUTA_DEL_LISTADO } from "../plantillas/facturacion/filtros-del-listado";
 import { RUTA_DE_SERVICIOS } from "../plantillas/servicio/modelo-del-servicio";
 import { RUTA_DE_LA_VENTA, RUTA_DE_TICKETS_DEL_DIA } from "../plantillas/venta/rutas-de-venta";
@@ -185,6 +185,19 @@ export const FILAS_DE_VENTAS = [
     perilla: "salon",
     href: RUTA_DEL_SALON,
     etiqueta: "salon.texto.grupo_salon",
+    departamento: null,
+  },
+  // El reporte de cuentas cerradas sin consumo (DEC-SAL-021): lo ve quien puede cerrarlas.
+  {
+    tipo: "pantalla",
+    clave: "cerradas-sin-consumo",
+    area: "ventas",
+    grupo: "salon",
+    modulo: "salon",
+    accion: "salon.cerrar_sin_consumo",
+    perilla: "salon",
+    href: RUTA_DE_CERRADAS_SIN_CONSUMO,
+    etiqueta: "salon.texto.mesa_cerrar_sin_consumo",
     departamento: null,
   },
   // «Mesas» (S-1; `menu-por-areas.html`: «Mesas», pantalla dentro del grupo Salón del área Ventas): módulo `salon` (hoy en desarrollo: la entrada no se muestra) y acción `mesas.ver`.
