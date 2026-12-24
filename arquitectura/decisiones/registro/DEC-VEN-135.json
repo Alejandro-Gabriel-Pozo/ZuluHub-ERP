@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "PERMISOS",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Cambiar el CBU o el alias de la plantilla es un permiso propio, solo del gerente. Banco, tipo de cuenta, firmante e imagen de la firma se delegan con la plantilla.",
+  "decision": "Cambiar banco, tipo de cuenta, CBU, alias, firmante o imagen de la firma de la plantilla es un permiso propio, solo del gerente. El cargo se delega con la plantilla. «Solo del gerente» es editar: los ve quien configura la plantilla y salen en el PDF.",
   "que_cambia": "Permiso «Cambiar el CBU y el alias de presupuestos». Configurar la plantilla deja de tener piso y se puede delegar. La base lo vuelve a exigir.",
   "donde": "Orquestador, 23/12/2026, sobre DEC-VEN-126; migraciones/0241_datos_de_cobro_solo_gerente.sql"
 }

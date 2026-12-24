@@ -1,4 +1,4 @@
--- 0241_revertir_datos_de_cobro_solo_gerente: quita el control del CBU y el alias y vuelve a dejar la plantilla solo para el gerente, con el piso de 0223 tal como estaba.
+-- 0241_revertir_datos_de_cobro_solo_gerente: quita el control de los datos de cobro y de firma y vuelve a dejar la plantilla solo para el gerente, con el piso de 0223 tal como estaba.
 -- FRENA (55000) si la lista vigente de alguna plantilla de rol o de algún rol propio ya tiene delegada la plantilla: reponer el piso la contradiría; primero se le saca el permiso.
 -- Se corre en UNA sola transacción, con el dueño de la base (evade RLS). Repetirla ya revertida avisa (55000) y no cambia nada.
 --

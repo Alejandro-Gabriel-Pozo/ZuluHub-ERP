@@ -16,7 +16,7 @@ export const MODULO_DE_PRESUPUESTOS = {
     "presupuestos.registrar_respuesta": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "presupuestos.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "presupuestos.configurar_documento": { capacidad: null, efecto: "CREA_AMPLIA" },
-    // Cambiar el CBU o el alias: aparte de configurar la plantilla y solo del gerente (piso de 0241; DEC-VEN-126 y 135).
+    // Cambiar los datos de cobro y de firma: aparte de configurar la plantilla y solo del gerente (piso de 0241; DEC-VEN-126 y 135).
     "presupuestos.cambiar_datos_de_cobro": { capacidad: null, efecto: "CREA_AMPLIA" },
     "presupuestos.emitir": { capacidad: null, efecto: "COMPLETA_CIERRA" },
   },
