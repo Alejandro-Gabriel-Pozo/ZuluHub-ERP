@@ -2,7 +2,7 @@
 
 # Trazabilidad: usuarios, configuración, accesos y auditoría
 
-Solo lectura sobre `/home/user/ZuluHub-ERP` (HEAD 253d7964d). No se ejecutó nada contra bases. ✅ = quién/cuándo/antes-después en la misma transacción. ⚠️ = parcial. ❌ = sin rastro. Rutas relativas al repo. `id/` = `src/modulos/identidad/casos-de-uso/`, `fi/` = `src/modulos/fiscal/casos-de-uso/`, `pl/` = `src/plataforma/casos-de-uso/`, `pg/` = `src/adaptadores/postgres/`.
+Solo lectura sobre el repositorio (HEAD 253d7964d). No se ejecutó nada contra bases. ✅ = quién/cuándo/antes-después en la misma transacción. ⚠️ = parcial. ❌ = sin rastro. Rutas relativas al repo. `id/` = `src/modulos/identidad/casos-de-uso/`, `fi/` = `src/modulos/fiscal/casos-de-uso/`, `pl/` = `src/plataforma/casos-de-uso/`, `pg/` = `src/adaptadores/postgres/`.
 
 ## 1. Usuarios, roles, permisos, sucursales, invitaciones, sesiones
 
