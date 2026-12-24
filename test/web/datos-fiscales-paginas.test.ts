@@ -25,6 +25,8 @@ vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({
 }));
 const redirigido = vi.hoisted(() => ({ hacia: [] as string[] }));
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
   redirect: (destino: string) => {
     redirigido.hacia.push(destino);
     throw new Error(`REDIRECT ${destino}`);

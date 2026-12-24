@@ -19,7 +19,11 @@ vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({
     Promise.resolve({ ok: true, dato: { elegibles: [], elegida: null, efectiva: "" } }),
 }));
 // La hoja de motivo de la ficha pide el router de la app (`useRouter`, para volver a leer la ficha tras un rechazo): al dibujarla a texto fuera de la app no hay router montado.
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined }) }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ refresh: () => undefined }),
+}));
 const mundo = vi.hoisted(
   (): {
     permisos: unknown;

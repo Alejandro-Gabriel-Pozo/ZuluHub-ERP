@@ -52,6 +52,8 @@ export type PropsDeArmazonDeOperacion = Readonly<{
   modulos?: readonly DestinoDeModulo[];
   /** La sucursal con la que se trabaja y la acción que la cambia; sin ella (sin permiso para listar sucursales) la barra no dice nada de sucursal. */
   sucursal?: Readonly<{ armada: SucursalDeLaBarraArmada; accion: AccionDeFormulario }>;
+  /** La flecha «‹» junto al título; la pone el servidor. */
+  volver?: ReactNode;
   diccionario?: DiccionarioResuelto;
   children: ReactNode;
 }>;
@@ -69,6 +71,7 @@ export function ArmazonDeOperacion({
   empresa,
   modulos = [],
   sucursal,
+  volver,
   diccionario = {},
   children,
 }: PropsDeArmazonDeOperacion) {
@@ -116,6 +119,7 @@ export function ArmazonDeOperacion({
       // `destinosDeOperacion` devuelve siempre de 3 a 5 (lo prueba su propiedad); la plantilla lo exige por tipo.
       destinos={destinos as PropsDePlantillaOperacion["destinos"]}
       franjas={<FranjaSinConexion texto={texto(diccionario, "conexion.sin_conexion")} />}
+      {...(volver === undefined ? {} : { volver })}
       barraSuperior={
         <BarraSuperior
           marca={marca}
