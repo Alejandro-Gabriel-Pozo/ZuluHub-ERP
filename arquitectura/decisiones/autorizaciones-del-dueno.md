@@ -714,7 +714,7 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
 
 - Fecha: 24/12/2026
 - Fecha en hora de Argentina.
-- Cita: «3: A con condiciones. 4: A. 5: A con condiciones. Supuestos: «sí a los cuatro».»
+- Cita: «PARTE 3: 1 A, 2 A, 3 A, 4 A, 5 A, 6 sí con cambios.»
 - Condiciones y textos, tal como los dijo:
   - Punto 3 (salida con saldo): «El aviso muestra el importe pendiente. Cuando exista el cobro, la primera opción es cobrar.» «"Sin precio" lleva otro aviso: no es saldo $0, falta definir el precio.» «Queda registrado quién confirmó la salida, cuándo y con cuánto saldo.» «La deuda no desaparece: pasa a la cuenta corriente solo si el cliente está identificado y habilitado. Si no, queda pendiente en la estadía y se puede cobrar después.» «Una lista muestra las salidas con saldo o sin precio.» «El saldo lo calcula el servidor al confirmar. Si cambió mientras tanto, se vuelve a avisar.»
   - Punto 4 (precio a mano sin tarifa): «La reserva se guarda igual "Sin precio" y recepción sigue atendiendo. Quien puede pactar ve la lista de las que faltan, para resolverlas antes de la salida.» Texto: «No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «{nombre del permiso}».», visible sin tocar nada, también en celular.
