@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-097",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "«Sin precio» reemplaza a «sin tarifa»; el aviso de una tarifa lista todo lo que queda sin precio en el grupo; «Poner precio» es de Reservas; el tope de 5.000 lo trata Tarifas.",
+  "que_cambia": "Fija el texto y reparte las tareas entre Reservas y Tarifas.",
+  "donde": "Dueño, 24/12/2026 (hora de Argentina), vía orquestador. Texto literal: autorizaciones-del-dueno.md, acta A-67."
+}

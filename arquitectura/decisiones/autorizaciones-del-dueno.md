@@ -709,3 +709,16 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
   - B5, texto elegido: «Enviá el pedido a la cocina para poder cobrar.»
   - B6, resumen del orquestador: la cuenta previa para dejar en la mesa no se construye ahora; es requisito antes del primer cliente de restaurante.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.
+
+## A-67. Hoja 5, parte 3: salida con saldo, precio sin tarifa, precio después de la salida y regla para encender Reservas
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «3: A con condiciones. 4: A. 5: A con condiciones. Supuestos: «sí a los cuatro».»
+- Condiciones y textos, tal como los dijo:
+  - Punto 3 (salida con saldo): «El aviso muestra el importe pendiente. Cuando exista el cobro, la primera opción es cobrar.» «"Sin precio" lleva otro aviso: no es saldo $0, falta definir el precio.» «Queda registrado quién confirmó la salida, cuándo y con cuánto saldo.» «La deuda no desaparece: pasa a la cuenta corriente solo si el cliente está identificado y habilitado. Si no, queda pendiente en la estadía y se puede cobrar después.» «Una lista muestra las salidas con saldo o sin precio.» «El saldo lo calcula el servidor al confirmar. Si cambió mientras tanto, se vuelve a avisar.»
+  - Punto 4 (precio a mano sin tarifa): «La reserva se guarda igual "Sin precio" y recepción sigue atendiendo. Quien puede pactar ve la lista de las que faltan, para resolverlas antes de la salida.» Texto: «No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «{nombre del permiso}».», visible sin tocar nada, también en celular.
+  - Punto 5 (poner precio después de la salida): «Cambiar el precio y emitir el comprobante a la vez no puede pasar: lo garantiza la base de datos.» «Queda el valor anterior y el nuevo. No se toca ninguna caja cerrada.» «Si el precio nuevo es menor que lo ya cobrado, la diferencia queda a la vista para devolver o, con cliente identificado, como saldo a favor.» «Llevarlo a $0 no va por acá: es una cortesía.» Solo gerente o administrador (delegable), con motivo y registro, y solo si todavía no se emitió comprobante; si ya se emitió rige la nota de crédito.
+  - Supuestos: «Sin precio» reemplaza a «sin tarifa»; el aviso al guardar una tarifa lista todo lo que queda sin precio en el grupo; «Poner precio» la construye Reservas con su texto de «quién puede pactar»; el tope de 5.000 lo trata Tarifas.
+  - Regla para Reservas: «No se enciende para un cliente real hasta que un recepcionista sin permisos de gerente complete un check-out entero: cuenta de la estadía, consumos a la habitación, cobro del alojamiento y salida. También tiene que estar "Poner precio". Usuario 0 repite la prueba al final.»
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.
