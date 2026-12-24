@@ -3,8 +3,8 @@
   "fecha": "2026-12-24",
   "quien": "dueño",
   "tipo": "CLIENTE",
-  "estado": "CONFIRMADA",
-  "decision": "Anular la parte de un plato compartido no avisa a cocina ni toca el stock del plato; la cocina se entera recién cuando se anulan todas las partes.",
-  "que_cambia": "La primera cuenta que cobra una parte descuenta el stock del plato, una sola vez. Antes de confirmar se avisa que esa parte no la paga nadie (DEC-SAL-022).",
-  "donde": "Dueño 24/12/2026, transmitido por el orquestador (punto d). Todavía sin acta literal en autorizaciones-del-dueno.md."
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Plato compartido: la cocina se entera y el stock cambia solo si se anulan todas las partes; la pantalla avisa que la parte anulada no la paga nadie.",
+  "que_cambia": "La primera cuenta que cobra una parte descuenta el stock del plato, una sola vez. El texto del aviso es el de DEC-SAL-022.",
+  "donde": "Dueño, respuesta a la hoja 7, punto 1 (sin acta aún; transmitida por Padre)."
 }

@@ -199,7 +199,7 @@ export const TEXTOS_DE_SALON = {
     largoMaximo: 180,
   },
 
-  // Dueño, 24/12/2026, hoja 8 (DEC-SAL-022): antes de anular (o de cerrar sin consumo) la parte de un plato compartido.
+  // Dueño, 24/12/2026 (DEC-SAL-022 el texto, DEC-SAL-027 la regla): antes de anular (o de cerrar sin consumo) la parte de un plato compartido.
   "salon.texto.mesa_parte_queda_sin_cobrar": {
     porDefecto: "Esta parte queda sin cobrar: no la paga ninguna cuenta.",
     largoMaximo: 70,
