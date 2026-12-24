@@ -762,3 +762,38 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
   - Plato compartido: «La advertencia del plato compartido: de acuerdo con ese texto.» El texto: «Esta parte queda sin cobrar: no la paga ninguna cuenta.»
 - Alcance, anotado por el orquestador: la línea «Hoy en el hotel los consumos se anotan así: [COMPLETAR]» quedó sin completar; no es una decisión.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.
+
+## A-70. Hoja 9: «Poner precio», Caja, gasto repartido, plantilla de presupuestos y salida con datos sin guardar
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «1 ok, 2 A, 3 otro texto, 4 A, 5 ok, 6 ok, 7 A, 8 ver abajo, 9 A, 10 A, 11 A, 12 A con una condición, 13 B, 14 sí y nombre A, 15 con confirmación, 16 PR aparte, 17 sí, 18 bajarlo a secundario, 19: 1 y 2 como están, cambiar el 3.»
+- Condiciones y textos, tal como los dijo:
+  - «3. Texto: «No hay una tarifa que sirva para estas noches. Pedile a alguien con el permiso «Crear tarifas» que la cargue.» Si la persona puede ajustar el precio, se agrega: «También podés escribir el precio a mano.»»
+  - «4. Además, antes de guardar se ve el reparto: cantidad de noches, importe de cada una y total. Si las noches sin precio cambiaron mientras tanto, se avisa y no se guarda.»
+  - «7. Quien no tiene el permiso de cortesía ve el texto de la 2, con el nombre de ese permiso.»
+  - «8. Primero aclarame a qué se refiere: - Si es el renglón del desayuno dentro de una noche con precio: mostrar «Desayuno incluido» en ese renglón. - Si es la noche entera en $ 0: no puede existir por un desayuno incluido. Solo vale como cortesía, con permiso y motivo, o como promoción identificada. Decime cuántas hay, sin tocarlas.»
+  - «12. Condición: que el permiso de anular pagos de Compras sea de fábrica solo de gerente y administrador. Si lo tiene el empleado, va la B. En los dos casos pide motivo, queda registrado y no se puede anular dos veces.»
+  - «13. La regla sigue por ahora. Texto: «La diferencia es de $ {importe} y no se reparte entre sucursales. Revisá renglones, percepciones o el total. Si el papel está así, cargala a una sola sucursal, con motivo.» Es provisorio hasta que exista el campo de IVA impreso.»
+  - «14. El cargo también es solo del gerente, porque se imprime junto a la firma. Entonces ese permiso deja de ser delegable. Si hay otros datos de la plantilla que sí se delegan, van con otro permiso. Decime si alguien ya lo tiene delegado antes de cambiarlo.»
+  - «15. Confirmar, porque solo es reversible si la persona conserva el archivo. Texto: «¿Quitar este archivo del presupuesto?» El archivo no se borra: queda guardado, con quién lo quitó y cuándo.»
+  - «17. Si quien mira no puede firmar, no queda ningún botón lleno. «Anular» sigue pidiendo confirmación.»
+  - «18. Sigue pidiendo confirmación.»
+  - «19. El punto 3 cambia: si hay datos sin guardar, avisa antes de salir, también con el botón «atrás» del navegador o del celular. Empezar por los formularios de dinero, reservas y compras. El punto 1 queda así por ahora; anotá como mejora conservar los filtros.»
+- Cierre del dueño: «Esto habilita a seguir con #1309, pero NO es ningún «mergeá» ni autoriza migrar.»
+- Anotaciones del orquestador (no son palabras del dueño):
+  - El punto 8 queda abierto: no se asienta una decisión sobre «Desayuno incluido».
+  - Sobre la condición del 12: verificó que de fábrica el permiso es solo de ADMINISTRADOR y GERENTE; va la A.
+  - El nombre del permiso del punto 14 es «Cambiar los datos de cobro y de firma de presupuestos» y reemplaza lo anterior sobre que el cargo era delegable.
+- Enunciados de los puntos (resumen del orquestador, no es cita del dueño):
+  - 1: textos fijos «Poner precio», «A mano», «Total parcial».
+  - 2: sin permiso se reusa «No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «{permiso}».»
+  - 5: el precio a mano se carga como concepto «alojamiento» (supuesto).
+  - 6: la noche entera en $ 0 se muestra «$ 0,00 · Cortesía».
+  - Los puntos 1 a 7 («Poner precio») los asienta Reservas en DEC-RES-099 y DEC-RES-100 (#1309).
+  - 10: franja «Mesas con cuenta abierta» del Cierre del día, con el texto «Hay mesas abiertas. Avisale a quien atiende el salón para que las cobre o las libere.» (DEC-CAJ-148; la sigue Caja).
+  - 11: el enlace del cobro abre la ficha del ticket.
+  - 12: A, el permiso de anular pagos de Compras queda como está.
+  - 16: el control vacío con archivo cargado va en un PR aparte de Presupuestos.
+  - 18: el botón «Desactivar» de la ficha de usuario baja a secundario y sigue con confirmación (DEC-PAN-140).
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
