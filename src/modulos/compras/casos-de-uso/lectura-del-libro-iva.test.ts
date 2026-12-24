@@ -80,8 +80,9 @@ describe("libroIvaComprasDentro", () => {
   });
 
   it.each([
-    ["2026-10-32", "2026-10-31"],
-    ["2026-10-01", "2026-02-30"],
+    // Fechas que no existen en un rango que, sin mirarlas, sería válido.
+    ["2026-02-30", "2026-10-31"],
+    ["2026-10-01", "2026-10-32"],
     ["2026-10-31", "2026-10-01"],
     ["2025-01-01", "2026-10-31"],
   ])("período inválido (%s a %s): se rechaza sin leer", async (desde, hasta) => {
@@ -108,6 +109,15 @@ describe("libroIvaComprasDentro", () => {
     const r = await libroIvaComprasDentro(b.tx, contexto, octubre);
     expect(r.ok && r.valor.filas.length).toBe(TANDA);
     expect(b.lecturas).toEqual([null, "c00500"]);
+  });
+
+  it("si al leer ya se pasó el tope, no sigue leyendo tandas", async () => {
+    const b = base(muchos(TANDA * 3), { cuenta: 1 });
+    expect(await libroIvaComprasDentro(b.tx, contexto, octubre, 1)).toEqual({
+      ok: false,
+      error: "LIBRO_DEMASIADO_GRANDE",
+    });
+    expect(b.lecturas).toEqual([null]);
   });
 
   it("el tope vale por lo contado, por lo leído y por las filas que resultan; en el borde entra", async () => {

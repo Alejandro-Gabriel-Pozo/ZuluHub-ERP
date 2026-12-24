@@ -252,9 +252,20 @@ describe("exportarElLibroIva", () => {
     expect(escritas).toEqual([[hojaDelLibroIva(libro)]]);
   });
 
-  it("si la lectura rechaza, no se escribe ningún archivo", async () => {
-    const { r, escritas } = exportar(err("SIN_PERMISO"));
-    expect(await r).toMatchObject({ ok: false });
+  it("si la lectura rechaza, sale ese rechazo (el mismo que ve la pantalla) y no se escribe ningún archivo", async () => {
+    const rechazo = err("SUCURSAL_FUERA_DE_ALCANCE");
+    const { r, escritas } = exportar(rechazo);
+    const enLaPantalla = await cargarElLibroIva(
+      {
+        consultas: () => ({ libroIvaCompras: () => Promise.resolve(rechazo) }),
+        escritor: { escribir: () => Promise.resolve(new Uint8Array()) },
+        respuesta: { registrar: () => undefined },
+      },
+      contexto,
+      pedido,
+    );
+    expect(enLaPantalla.ok).toBe(false);
+    expect(await r).toEqual(enLaPantalla);
     expect(escritas).toEqual([]);
   });
 });
