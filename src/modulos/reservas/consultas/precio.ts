@@ -8,7 +8,7 @@ import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/comun";
-import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
+import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import type { Renglon } from "../persistencia/repositorio-de-precio";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
@@ -18,10 +18,27 @@ type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
 // Serializable (la de fábrica): los renglones y su suma salen de una sola foto.
 const LECTURA = { soloLectura: true } as const;
 
+/** Los nombres de lo que figura en los renglones, sin repetir. Uno que no está en la empresa es un estado imposible (clave foránea compuesta): no se inventa un nombre. */
+async function nombresDeLoCobrado(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  renglones: readonly Renglon[],
+): Promise<PrecioDeLaEstadia["productos"]> {
+  const salida: { id: string; nombre: string }[] = [];
+  for (const id of new Set(renglones.map((r) => r.productoId))) {
+    const producto = await tx.productos.obtener(contexto.empresaId, id);
+    if (producto === null) throw new Error("un renglón apunta a un producto que no se puede leer");
+    salida.push({ id, nombre: producto.nombre });
+  }
+  return salida;
+}
+
 export type EntradaDelPrecioDeLaEstadia = Readonly<{ estadiaId: string }>;
 export type PrecioDeLaEstadia = Readonly<{
   /** Los renglones vigentes, por noche. */
   renglones: readonly Renglon[];
+  /** El nombre de cada producto que figura en esos renglones, y ningún otro (DEC-RES-081): se ve con `estadias.ver`, sin `productos.ver` ni el módulo Catálogo. */
+  productos: readonly Readonly<{ id: string; nombre: string }>[];
   /** La suma de los renglones (texto decimal); sin renglones, el importe suelto de la estadía; `null` si no hay ninguno. */
   total: string | null;
   /** La suma de cada noche (texto decimal) y las noches sin precio en `null`; vacío si la estadía tiene un importe suelto, que no es por noche. */
@@ -141,6 +158,7 @@ export function crearConsultasDePrecio(dependencias: DependenciasDeReservas) {
           const suelto = renglones.length === 0 && estadia.importePactado !== null;
           return ok({
             renglones,
+            productos: await nombresDeLoCobrado(tx, contexto, renglones),
             total: total ?? estadia.importePactado,
             noches: suelto
               ? []
